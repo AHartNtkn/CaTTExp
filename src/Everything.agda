@@ -595,6 +595,7 @@ import CaTTExp.Binder.GenHeadsExamples
 import CaTTExp.Binder.FreeAsInit
 import CaTTExp.Uniform.MarksRepaired
 import CaTTExp.Uniform.ObjectMarks
+import CaTTExp.Uniform.PartialCase
 import CaTTExp.Uniform.SplitMarks
 import CaTTExp.Uniform.SplitMarksPerObject
 import CaTTExp.Dag.Table

@@ -115,3 +115,40 @@ module Erase {L : Set} (inner : L → Bool) (M : Monoid)
   -- two paths with the same projection have the same value
   coherent : ∀ v w → π v ≡ π w → ev v ≡ ev w
   coherent v w e = trans (factor v) (trans (cong ev e) (sym (factor w)))
+
+------------------------------------------------------------------------
+-- Part 3. Generator support (S11 (g)–(j)). Since 2026-11-29 a uniform
+-- head can be accepted in the Gray partial case, whose witness projects
+-- to a cell that is neither τ nor an identity; such a witness is not a
+-- two-tier witness, so the inclusion `incl` of Part 1 holds only for
+-- non-partial heads. With that weaker input, all-`ord` acceptance is
+-- two-tier acceptance on non-partial heads, and every head beyond
+-- two-tier is a partial uniform head. (Its type is inhabited in two-tier
+-- L by the translation of lax-sc-completeness.md Theorem 6.4, on paper.)
+
+record Oracle′ (H : Set) : Set where
+  field
+    scU scG part : H → Bool
+    incl′ : ∀ h → T (scU h) → T (not (part h)) → T (scG h)
+
+module Rules′ {H : Set} (O : Oracle′ H) where
+  open Oracle′ O
+
+  accept : Bool → H → Bool
+  accept allOrd h = scU h ∨ (allOrd ∧ scG h)
+
+  private
+    notT : ∀ {b} → T (not b) → T b → ⊥
+    notT {true}  () _
+    notT {false} _  ()
+
+  recovers′ : ∀ h → T (not (part h)) → accept true h ≡ scG h
+  recovers′ h np with scU h | incl′ h
+  ... | true  | i = sym (T-≡ (i tt np))
+  ... | false | _ = refl
+
+  beyond : ∀ h → T (accept true h) → T (not (scG h)) → T (scU h) × T (part h)
+  beyond h acc ng with scU h | part h | incl′ h
+  ... | true  | true  | _ = tt , tt
+  ... | true  | false | i = ⊥-elim (notT ng (i tt tt))
+  ... | false | _     | _ = ⊥-elim (notT ng acc)

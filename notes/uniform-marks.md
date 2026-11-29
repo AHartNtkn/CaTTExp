@@ -343,3 +343,71 @@ Spec §3.6 now states the repaired rule set.
   - `old-ps-222` / `new-ps-222` (both bracketings);
   - `new-accepts-21`, `new-accepts-12`, `new-accepts-211L` and `new-ps-bin`.
 - What is not checked in Agda: soundness of (1) itself. That is the r2 theorem, which enters through the `letter` field of `Sem′` / `letters` of `OpModel`, as before.
+
+## 9. The Gray partial case (ledger S11 (j), 2026-11-29)
+
+### 9.1 The case
+
+Spec §2.2 now uses generator support (S11 (g)). So a head can be accepted with a forced value c whose projection π(c) is a non-identity cell of 𝔉(Γ) other than τ_Γ. The standard instance is the join head h(A, B) : BCA → ABC on ΣD² ∨ ΣD². Its forced value is the single letter h, with π(h) = (A ⊗ β₁) whiskered (§4.6).
+
+Chapter 3's rules covered only the operation case (π(c) = τ_Γ) and the coherence case (π(c) an identity), so such heads got no `inv`. That is sound. The question is whether it is incomplete, and what the rule should be.
+
+### 9.2 The rule
+
+Read the partial case as the operation case, with TopGray(Γ) replaced by the Gray generators of the path π(c):
+
+```
+(OP-inv_S′), partial case   Gray partial case, forced value c; premises (a′) and (b) of
+                            (OP-inv_S′) on the top letters of c                             ⇒  inv
+(PART-ord)                  Gray partial case, Δ ⊢ γ(aᵢ) ord for i = 1, …, n, and every
+                            whiskered Gray generator g of π(c) has g[γ] inv by the
+                            two-tier rules of §3.3                                            ⇒  inv
+(OP-ps_S′), partial case    the premises of the partial (OP-inv_S′), hd ≥ 1                   ⇒  ps
+```
+
+π(c) and its generators are computed by the side-condition procedure of spec §2.3, like TopGray(Γ).
+
+**Theorem 9.1 (soundness) [proved].** Both rules are sound in every strict model.
+
+*Proof.*
+- **(OP-inv_S′), partial.** The proof of Theorem 8.1 never uses π(c) = τ_Γ.
+  - Each top letter of c has an invertible image, by cases (i)–(iii) and (b), each of which is a statement about the letter itself.
+  - Lemma 4.1 concludes, for any path of top letters.
+- **(PART-ord).** Every object a₁, …, aₙ is sent to an `ord` object, so the model kills every inner letter of the head's hom. By the argument of `ord-recovers-two-tier.md` Theorem 2.2, the map F_{V+S}(Γ) → 𝒦 then factors through 𝔉(Γ), so σ(c) = σ̄(π(c)).
+  - π(c) is a ∗-path of whiskered Gray generators g.
+  - Each σ̄(g) is the model's g[γ], which is invertible by the two-tier factor rules. This is sound for such models by Theorem 2.3 there.
+  - A composite of invertible cells is invertible.
+- **(OP-ps_S′), partial.** From (OP-inv_S′) and (INV⇒PS). ∎
+
+### 9.3 Completeness
+
+- **Against two-tier L + `ord` [argued].** Let every object be `ord`, and let H be a partial head with translation e = T(H) (`lax-sc-completeness.md` Theorem 6.4). Then e is a composite of the Gray operation heads of the generators g of π(c), each over its wedge of disks with TopGray = {g}.
+  - Two-tier L derives e inv through (OP-inv) exactly when every g[γ] is inv by the factor rules. Those are the premises of (PART-ord).
+  - The other routes to `inv` are the same on both sides. (OBJ-k) reads the target's mark. (COH-inv) does not apply, since e is not an identity. (DES-inv) needs an inverse former.
+  - So uniform L + `ord` judges H inv exactly when two-tier L judges T(H) inv.
+  - The step "e is that composite" is how Theorem 6.4's FULL produces e for a single path. It is argued, not checked.
+- **With some object not `ord`.** There is no two-tier comparison. The letter rule is as complete as single-letter propagation allows.
+  - For the join it is exact in every algebra: h propagates from A exactly when ῑ₋ is invertible, and never from B (§8.6).
+  - For partial values whose top letters are K, J, shifted joins or letters on composite operands, §8.6 shows that no one-input rule holds in every algebra, or that propagation is undecidable. So no rule is missing there.
+
+**The gap that was open.** Take the join with every object `ord` and β₁ inv. Two-tier L + `ord` derives inv for T(h), because (INV-fac) holds on A ⊗ β₁. The letter rule does not, because the join propagates only from A. (PART-ord) closes this gap.
+
+### 9.4 Agda (`Uniform/PartialCase.agda`)
+
+- **The rule.** `asOp` reads a partial head as an operation-case `Head` with `grayTops` := the generators of π(c). So every operation-case theorem of `MarksRepaired` applies verbatim:
+  - `sound-part`, from `sound′`;
+  - `sound-part-op`, from `sound-op`, with Lemma 4.1 connected;
+  - `setting-mono-part`;
+  - `part-ord` and `part-letters`: the two readings, by definition.
+- **Examples on the join, by `refl`:**
+  - A inv with the matching split, or with an `iord` target: inv;
+  - A inv in setting ∅ or with the other split: not;
+  - B inv: never;
+  - every object `ord` and β₁ inv: inv, while the letter rule alone (`letters-β₁`) gives no;
+  - the old rule (`before`): no partial head inv.
+- **Not checked in Agda:**
+  - that Lemma 4.1 and Theorem 8.1 ignore τ: the Sem′ fields are paper inputs, as before;
+  - the factorization through 𝔉 for all-`ord` heads (Theorem 2.2 of the `ord` note);
+  - the completeness argument of §9.3;
+  - the join's data itself, which is cited from §4.6: its single letter h, π(h) = A ⊗ β₁, and the side of the A-cylinder (taken as left).
+- `OrdCoh.Rules′` records the weaker inclusion for the `ord` exactness theorem (`recovers′`, `beyond`).

@@ -642,3 +642,9 @@ import CaTTExp.Dag.Check
 import CaTTExp.Dag.QEq
 import CaTTExp.Dag.Run
 import CaTTExp.Dag.Sound
+import CaTTExp.Dag.TmEq
+import CaTTExp.Dag.ExTable
+import CaTTExp.Dag.ExSem
+import CaTTExp.Dag.RCTab
+import CaTTExp.Dag.ConeD
+import CaTTExp.Dag.ConeSim

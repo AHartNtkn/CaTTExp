@@ -1,6 +1,6 @@
 # Which semistrict definitional equalities are conservative over CaTT-style theories? (round 2)
 
-*Round-2 prompt (2026-11-24) with Researcher Responses 1–258 (2026-11-25). Status and checks: [`semistrict-surface-conservativity-r2-summary-2026-11-25.md`](semistrict-surface-conservativity-r2-summary-2026-11-25.md). Follow-up: [`../outbox/semistrict-surface-conservativity-r3.md`](../outbox/semistrict-surface-conservativity-r3.md).*
+*Round-2 prompt (2026-11-24) with Researcher Responses 1–258 (2026-11-25). Status and checks: [`semistrict-surface-conservativity-r2-summary-2026-11-25.md`](semistrict-surface-conservativity-r2-summary-2026-11-25.md). Follow-up: [`../answered/semistrict-surface-conservativity-r3-2026-11-27.md`](../answered/semistrict-surface-conservativity-r3-2026-11-27.md).*
 
 *A self-contained problem. Standard higher category theory is the only background assumed. This is the second round. The first round's prompt and its 267 responses are reproduced in the repository file `notes/conjectures/answered/semistrict-surface-conservativity-2026-11-24.md` ("Response n" below refers to them). §2 summarises what they settled. Those results are taken as known and are not re-asked.*
 

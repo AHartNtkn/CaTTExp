@@ -1075,3 +1075,49 @@ Now take $Y$ free for $W$ on the given raw computad and use that map for its gen
 **Validation and remaining scope.** On a suspended tree with two top inputs, the checker raises each slot separately through two successive dimensions. For each of the two strict temporal schedules it computes the change with the stationary factor in its required position and checks both signed faces against substitution of the preceding schedule. It also forms the heads at the two opaque readouts and uses the first change to reach a declaration attached at a compound readout, with a fresh target. Agda checks the fourteen new judgments with the Gray full-support checker. The strict contextual-letter argument supplies the witness for general $E$. Reproduce with `python3 -B tools/semistrict_surface_directed_temporal_faces.py DIR` and `agda --safe --no-libraries -i src -i DIR DIR/DirectedTemporalFaces.agda`. [Checker and generated-judgment construction](../../../tools/semistrict_surface_directed_temporal_faces.py)
 
 For $n>2$, $W$ still allows conversions below the two ranks handled here. Applying the reduction at a smaller query degree would change the boundary whose inhabitation is being tested. Returning the same degree-$n$ query through those lower conversions is still required for Q1(a). The full-rule generic word test is also open in general.
+
+## Verification (2026-11-29, thread "Process new researcher responses")
+
+*Citation: "R3.n" is Researcher Response n above. The Agda block in Response 1 is extracted from this file, which is now at `notes/conjectures/answered/semistrict-surface-conservativity-r3-2026-11-27.md`.*
+
+**Summary of what the 19 responses settle.**
+
+| Part | Result | Where | Status here |
+|---|---|---|---|
+| Q2 | If a surface has a counterexample in degree n, every finite context has a finite extension (disjoint union with the counterexample) that fails in degree n. So if Q1 fails, no nonempty extension-closed class of conservative contexts exists. Also, the class of all conservative contexts is extension-closed iff the surface is conservative everywhere. | R3.1 | **verified** (argument checked; Agda block passes) |
+| Q1(b) | **≈_{A,U,I} is conservative over CaTT in every finite context and degree**, and so are the other three binary surfaces containing I. The proof is by rank induction: a span of raw globular trivial fibrations from each D_{r−1}-algebra to a D_r-algebra. | R3.2–R3.5 | **researcher proof, read at construction level, not independently verified** |
+| Q1(c) | **Catt_sua is conservative over CaTT in every finite context and degree.** The rank step goes through a planar operad of corollas and its simplicial resolution, followed by the same span return. | R3.6–R3.11 | **researcher proof, read at construction level, not independently verified** |
+| Q1(a) | Open for both coherence forms. Partial results: R3.12–R3.19. | R3.12–R3.19 | partial results read; the two key reductions checked at argument level (below) |
+
+**Checks run** (from the repository root unless noted; all pass):
+- `tools/semistrict_surface_temporal_ideals.py`: 11,664 paths and 10,512 arrows, then 5,000 and 4,520; 110 horn attachments.
+- `tools/semistrict_surface_flag_realization.py --agda-dir D`: 51 folded flags at rank 3, rank 4 and for the ternary head. The emitted `FoldedFlag3`, `FoldedFlag4` and `FoldedOpaque4` type-check with `agda --safe --no-libraries -i src -i D` (Agda 2.7.0.1).
+- `tools/semistrict_surface_evaluation_depth.py`: 1,178 arrows, 984 product flags, 80 head instances, 900 serial flags, 29,450 substitutions.
+- `tools/semistrict_surface_insertion_clusters.py` (without the Rice binary): 6,749 splices, and 8 readings with 51 flags at ranks 3 and 4.
+- `tools/semistrict_surface_lower_factorizations.py`: 12,455 words, 151,500 factorizations.
+- `tools/semistrict_surface_joint_readings.py --agda-dir D`: the emitted `JointBarReadings` type-checks.
+- `tools/semistrict_surface_directed_temporal_faces.py D`: the emitted `DirectedTemporalFaces` type-checks.
+- Agda, `--safe --no-libraries -i src`: `Surface/SpanReturn.agda`, `Surface/SplitCoverReturn.agda`, `Surface/BarSeam.agda`, and the `ExtensionClosure` block of R3.1.
+- **Not rerun:** the parts of `insertion_clusters`, `lower_charts`, `mixed_residuals`, `pruned_cluster_grid` and `formal_readouts` that call Rice's `catt-strict` checker (revision 577993375). That binary is not built in this environment.
+
+**Agda honesty (the three modules added with the responses).** All three are short and have no postulates. Each proves an abstract bookkeeping lemma whose real content is a hypothesis:
+- `SpanReturn` lifts a telescope declaration by declaration along a chain of spans. Its hypotheses are the two fibrewise surjections (`liftL`, `liftR`). Constructing those lifts is R3.5's mathematics, which is not in Agda.
+- `SplitCoverReturn.Attachment` proves return of extensions along a split-cover pushout from `split` and `agree`. `Reachability.Pushout` takes `return-cut`, the in-cover path of R3.17, as a hypothesis.
+- `BarSeam` composes edge lifts along a zigzag, given `compare` and `lift-edge`.
+
+The statements match how the responses describe them ("the construction of the two lifts is the mathematical argument above"). None is weaker than claimed. None of them checks the conservativity theorems themselves.
+
+**Checked by reading.**
+- *R3.1, Q2.* The disjoint-union raw model H_X ⊔ H_Γ is checked: a coherence tuple labels a connected pasting diagram, so it lies in one summand. The empty context has no surface terms. The Agda proves the "class of all conservative contexts" equivalence. Verified.
+- *R3.1, side findings.* (i) S = (x, a : 1ₓ → 1ₓ) is not a retract of a globular context by raw substitutions: the only strict 2-cell on an empty path in a free strict category on a globular set is the identity. Checked. (ii) **For a non-Steiner computad, ν(λΓ) is not the free strict ω-category on Γ.** On one object with loops f, g, the words fg and gf have the same Steiner 1-chain. Checked. The round-3 prompt's §1.1, and notes that write ν(λΓ) for arbitrary finite Γ, should read "the free strict ω-category on the polygraph Γ" there. On pasting arities (where the head tests take place) the two agree. (iii) A first failure of (b) or (c) at an old degree-n boundary would appear at a rank r with 3 ≤ r ≤ n − 3. Checked.
+- *R3.19 (rank reduction for (a)).* The proof has three steps. First, a head with a degree-m input is monotone in that slot for the reachability preorder, via a thickened head whose witness has a single moving input. Second, mutual reachability is therefore a congruence at fixed lower data. Third, the quotient model at degree m has unique cells above and receives every V-head. Checked at argument level. The conclusion is that, in the variable rule, only equations through degree n − 2 matter for an old degree-n query. For the full-support rule the same reduction is equivalent to a per-word test on trees, which is open.
+- *R3.16–R3.17 (reflection by covers).* The return argument along split-cover attachments matches the Agda. The criterion that a uniqueness quotient preserves old reachability iff each identified pair is already mutually reachable was checked. The two remaining return questions are stated precisely at the end of R3.17.
+- *R3.15.* The Segal map of the bar presentation fails injectivity on components (u = b ▷ e and v = e ◁ b). The unitor example a = l;(b;l̄), d = r;(b;r̄) shows that injectivity on old globe values would be a false strengthening. Checked by hand on the stated readings.
+
+**Read at construction level only.** These carry the positive answers to (b) and (c):
+- R3.2–R3.5: the temporal factorization lattices and inner-anodyne attachments (R3.2), the oriental realizations (R3.3), the homotopy algebra and Bergner rigidification (R3.4), and the span comparison through cosimplicial resolutions and the cylinder lift (R3.5).
+- R3.6–R3.11: the planar corolla presentation, the positive-insertion resolution, the lower-slot and pruning charts, the mixed contractions on U-normal trees, the normalized chart comparison, and the operadic comparison with Berger–Moerdijk.
+
+Each uses the raw model structure of R1.3, left properness (unit-condition r6), positional lifting R2.261, and the published Catt_sua confluence. **These two results should be cited as researcher proofs, not independently verified,** like the round-1 and round-2 positive answers.
+
+**Consequences.** `../../surface-conservativity.md` §4 and §7. Over plain CaTT, Conjecture SC-P's open half is answered positively: every subset of {A, U, I} is conservative in every finite context (binary surfaces; researcher proof). Catt_sua is conservative over CaTT in every finite context, which extends the published pasting-context result. Over uniform L, (a) is still open, and the follow-up prompt is `../outbox/semistrict-surface-conservativity-r4.md`.

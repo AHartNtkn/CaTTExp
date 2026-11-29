@@ -559,3 +559,34 @@ So **(B1) is dominated**: wherever a larger rule than (D) is wanted, (E) gives t
 **Decision (2026-11-25).** **(D) stands.** It is the most general rule (standard 4), it derives every coherence whose type has a single filler, and Lemma F's failure costs a non-canonical cell, not a canonical coherence. An open question is not a reason against it (standard 1).
 
 **What would overturn it.** A negative answer to (i′): a (D)-formable type that F_{V+S} inhabits with full support but G does not. The first candidate is B's boundary if b ∉ G. Then the kernel would reject a judgment that every admissible theory validates, and **(E)** is the replacement, not (B1). The question goes to the outbox as `conjectures/outbox/forced-inhabitation.md`, and the computation for b is the first in-house step.
+
+### 5.9 Two answers that together locate a defect in the operation clause (2026-11-29)
+
+*Thread "Process new researcher responses". Sources: `conjectures/answered/forced-inhabitation-2026-11-27.md` and `conjectures/answered/uniform-primitive-generation-2026-11-27.md`, both verified 2026-11-29.*
+
+**(i′) holds, in the form it was asked.** Every hom-type between cells of G that F_{V+S} inhabits is inhabited by a cell of G, in every setting and dimension. This includes types whose inhabitants have partial support. In particular b is forced, so B's boundary is inhabited in G by path (2), and the "what would overturn it" clause of §5.8 does not fire. (E) is not needed for inhabitation.
+
+**But G was defined with a different support than the spec's.** The forced-lift prompts (forced-lift-generation, forced-inhabitation) call a witness full when its projected support contains **every generator of Γ**. `spec/02-lax-core.md` §2.2 asks that π(c) have **full support in 𝔉(Γ)**. By Lemma 2.2.1 that means the whole Steiner basis of 𝔉(Γ), so the operation case is π(c) = τ_Γ in τ_Γ's own degree. The two readings agree for ν. They differ for 𝔉 and F_{V+S}, where the top basis element is a tensor of generators, not a generator. Example: the binary join h(A, B) : BCA → ABC on L = ΣD² ∨ ΣD² has degree 4. Its projection contains A and B but not the degree-5 element A ⊗ B. It is a forced witness under generator support (every native head through degree 5 is forced, §5.7). Under the spec's reading it is neither an operation case nor a coherence case.
+
+**The spec's rule loses that type.** uniform-primitive-generation proves the following, in every setting and even when every lift is admitted:
+- every degree-4 cell reachable from the spec's heads by substitution and composition is built from 4-generators, the prisms r and t, ι, composition and whiskers;
+- in that graph BCA does not reach ABC (checked by hand and by `scripts/e6/t_binary_interval.py`).
+
+So the type BCA → ABC over L is (D)-formable, since its faces are term images. F_{V+S} inhabits it by h, which is forced on its arity, so this is a canonical coherence. Yet no term of uniform L as specified inhabits it. **This is exactly the failure §5.8 named as grounds to overturn the rule**, but caused by the support notion, not by forcedness. It is also a failure of FULL for uniform L (S30, `lax-sc-completeness.md` §6).
+
+**The options, compared on this evidence.**
+- *(D-basis), the spec as written.* It rejects h's type. That is a lost canonical coherence.
+- *(D-gen), the forced lift with generator support in the operation clause of the V + S row* (the coherence clause is unchanged). This is the rule G of the two prompts. By forced-inhabitation it inhabits every type between term images that F_{V+S} inhabits. It names h directly, and B's type through path (2). The ν row is unchanged, because there generator support equals basis support. The 𝔉 row should keep basis support: it has no forcedness condition, and under generator support two different cells (for example βα and αβ on ΣD¹ ∨ ΣD¹) would both pass.
+- *(E), forced plus native letter heads.* It also names h, as a letter head. It names more cells than (D-gen), for example B itself, at the cost of a tag-level modelling input.
+
+Under standard 4, (D-gen) is the most general rule that loses no inhabitation. It has the fewest accepted heads that still cover every inhabited type. **Recommendation: adopt (D-gen) for the V + S row.** The decision and the spec change are with the S11 thread, which owns this rule.
+
+Two points need checking before the spec changes:
+1. *The projection statement.* Spec §2.6 says every accepted uniform coherence projects to an accepted two-tier coherence. Under (D-gen) that is no longer literally true: π(h) is not a single graySide head. Soundness in Gray models has to go through the free-model map instead, interpreting the head as the image of c along F_{V+S}(Δ) → 𝔉(Δ) → the model. That argument is on paper only.
+2. *Decidability.* The forced-lift check (`DecideForced.forced?`) is unchanged; only the fullness predicate passed to it changes.
+
+**Agda (standard 9, owner S11 thread).** Three steps:
+- encode the six-schedule interval on ΣD² ∨ ΣD² and machine-check that BCA does not reach ABC without h. That is the defect of (D-basis) on its smallest instance;
+- instantiate `Uniform/ForcedLift.agda`'s fullness predicate at generator support;
+- check that h's head is accepted and forced there.
+

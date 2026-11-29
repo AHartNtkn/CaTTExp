@@ -800,3 +800,25 @@ The six-schedule interval and the positive weight of the contextual
 loop can be checked independently with `python3 -B scripts/e6/t_binary_interval.py`
 and `python3 -B scripts/e6/interchange_loop_weights.py`. The degree-five
 loop uses the two subdivisions in (K69).
+
+## Verification (2026-11-29, thread "Process new researcher responses")
+
+**Status: verified for the main counterexample (Q1) by reading, by hand on the six-schedule graph, and by the checkers. Q2 and Q3 were checked at argument level.** **Q1 is false**: uniform L as specified cannot name the binary join h(A, B) on ΣD² ∨ ΣD², in any setting, even if every lift is admitted in the operation clause. Consequences are in `../../lax-sc-completeness.md` §6 and `../../design-decisions.md` §5.9.
+
+**Checks run** (all pass):
+- `python3 -B scripts/e6/check_uniform_primitive_generation.py`: the two-by-two prism has 5 source and 5 target classes. The three cube placements have 5/5, 12/12 and 5/5 raw schedules. On the stationary edge, the two routes specialize to the same bare swap and fall in different equation classes.
+- `python3 -B scripts/e6/t_binary_interval.py`: the degree-4 interval on L = ΣD² ∨ ΣD² has six schedules. Its D(L) edges are S → V₀ → V₁ → T, S → U₁ and U₀ → U₁, U₀ → T, with sinks T and U₁. Matching S = BCA, V₀ = CBA, V₁ = CAB, T = ACB, U₁ = BAC and U₀ = ABC gives exactly the response's edge list. From BCA the reachable set is {CBA, CAB, ACB, BAC}, which does not contain ABC. Checked by hand.
+
+**The counterexample, checked by reading.**
+- *The definition matches the spec.* The operation clause asks for π(c) = τ_P in τ_P's own degree d(P) = 1 + Σ dim Θᵢ. This is the spec's operation case (`spec/02-lax-core.md` §2.2 and Lemma 2.2.1, which reads full support in 𝔉(Γ) as the whole Steiner basis). It is also the clause used in `lax-sc-completeness.md` §6. So the result applies to uniform L as specified, under the forced lift and under any designated lift.
+- *Every generated degree-4 value lies in D(X).* D(X) is the set of values built from 4-generators, identities, the prisms r and t, ι, chronological composition and fixed whiskers. Two facts were checked. In an outer interval of hom height ≤ 1 every 3-cell is an identity. A proper join h needs proper 3-inputs on disjoint intervals. So an operation of degree 4, whose arity has total hom height 3, has a D-spelling, and h's unit cases are a prism or an identity. Substitution preserves D-spellings, and coherences give identities.
+- *h is not in D(L).* By the graph above. (K45) supplies h(A, B) : BCA → ABC in every V + S.
+- *So the type BCA → ABC over ΣD² ∨ ΣD² is inhabited in F_{V+S}, both of its faces are term images, and no uniform-L term inhabits it.* This is an inhabitation failure, not only a failure to name a particular cell. Under the generator-support reading of the forced-lift prompts, h is forced on its own arity (forced-lift-generation, verified 2026-11-25), so that reading names it.
+
+**Q2.** Under the unique-lift clause every degree-4 value of 𝒯(Σ[2] ∨ Σ[2]) is an identity (the partitions of total height 3: one height-3 column, a height-2 column with a line, three lines). Read. The case analysis uses the complete-rectangle sorting fact and the positive (K34) loop to rule out uniqueness. The loop is inserted whenever both sides of a rectangle have length ≥ 2. So H ∉ 𝒯, and only H⁰ is in 𝒯. Under any choice satisfying Q2's condition, the single column D⁴ ∗₁ D³ gives a padded head that collapses to ι(A, B). Substituting the two outer crossings then yields H and all its powers. Read and accepted.
+
+**Q3.** X = (1_{h₁} ∗₀ 1_{h₂}) ∗₀ J on three blocks. Every positive power is outside the closure even with every lift. Read. The key step is that the 4-source of any generating head must keep a proper join after collapse to either L_i, and that at most two columns of height ≥ 2 cannot cover the right span of L₁ and the left span of L₂ in order. This is a statement about cells, not about inhabitation: X^k : w → w has the identity as another inhabitant of its type.
+
+**Closure description.** 𝒯(Γ)_j is an effective increasing union of finite sets, so membership is r.e. Read.
+
+**Not re-derived:** (K30), (K32), (K34), (K45), (K58), (K69) and the T₁₂ weights, which are verified results of the lax-interchange rounds.

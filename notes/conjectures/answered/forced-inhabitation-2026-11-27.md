@@ -139,3 +139,27 @@ If “the pair is inhabited in \(G\)” in Q2 is required even for native letter
 The [occurrence checker](../../../scripts/e6/check_forced_inhabitation.py) constructs the two face words at each raising row, counts the contributions of their proper tags and checks the moving-face component of the tensor differential. On 120 disks through bidegree (12,12), all 1,006 tags with a nonzero change have the predicted direction. All 256 differential-column checks pass. On the smaller bridge the only negative change of the marked seed count is the positive row of the left raise on (4,3). Run `python3 -B scripts/e6/check_forced_inhabitation.py` from the repository root.
 
 The [seed and bridge checker](../../../scripts/e6/check_forced_lift_generation.py) independently replays (2) and checks its full Gray tableau. The [operand checks](../../../scripts/e6/check_all_degree_presentation.py) pass on 7,040 hemisphere occurrences, and the [unit checks](../../../scripts/e6/check_interchange_effective_rank.py) agree with projected tableaux for 6,192 bridge heights. The finite runs test the disk and unit calculations. The dimension induction and the signed occurrence argument cover arbitrary pasting diagrams, including those with loops.
+
+## Verification (2026-11-29, thread "Process new researcher responses")
+
+**Status: verified at argument level; Q3 checked with the checker. One scope caveat changes what the answer means for the spec (below).** Consequences are in `../../design-decisions.md` §5.9.
+
+**Checks run** (from the repository root, all pass):
+- `python3 -B scripts/e6/check_forced_inhabitation.py`: 120 disks through (12,12), 1,006 one-sided tag counts, 256 moving-face differential columns, and "only the positive (4,3) bridge can consume the marked J".
+- `python3 -B scripts/e6/check_forced_lift_generation.py`: W, K, J bypass searches as in the 2026-11-25 verification; path (2) replayed with its Gray table.
+- `python3 -B scripts/e6/check_all_degree_presentation.py` (7,040 operand hemisphere checks) and `check_interchange_effective_rank.py` (6,192 bridge heights).
+
+**Q3 (the smaller bridge b is forced).** Checked by reading together with the checker. The marked count (top occurrences of the cut-zero J(x⁰, y)) is 1 at the source D⁰⁰X_v⁰ and 0 at the target X_u⁰D¹⁰. The case analysis of degree-6 heads shows that only placements of b can lower it, and the padding test makes the only such placement the direct edge. So deleting the direct edge leaves the target unreachable, which is the (N3) test. Hence b ∈ G, and path (2) (forced square, then b) puts a cell of G on B's boundary. **B's type is inhabited by a generated cell.**
+
+**Q2 (bypass by smaller rank).** Read. The rank (n − 1 − k, s + t) is well founded on the native tags of a fixed degree. The contraction argument (contract the moving generator v; every summand of the top chain must involve v, so the chain is v ⊗ z with z fixed by the endpoints) is correct as stated and is the step that rules out same-rank competitors. The two qualifications are recorded: the bypass need not be "exchange then smaller bridge", and from degree 7 on a native letter can have a non-generated face (b₅⁰ on the (4,4) pair, whose source contains B).
+
+**Q1 (every inhabited hom between generated cells has a generated inhabitant).** Read for structure. The induction proves together that C_j = G_j, that paths between generated vertices stay generated, and reflection. The checked pieces are:
+- monotonicity of each unallowed tag count along directed paths (the E₃₃ seed and raised rows were checked against the response's description of the r5 raising recursion);
+- replacing each step by a generated cell with the same faces and Gray value (the bypass from Q2, applied to the step's operands);
+- support preservation under that replacement (positive Gray tableaux: the closed support of a composite is the union of the supports of its pieces).
+
+Not re-derived: the per-declaration unit-specialization case analysis in the substitution step (item 3 of the G ⊆ C induction). That step uses effective-rank preservation, r10 Response 2 and the r5 tables, which were verified earlier.
+
+**Scope caveat (important).** §2 of the prompt defines full support as "supp(e) contains every **generator** of Γ". That is a weaker condition than the operation clause of `spec/02-lax-core.md` §2.2. There, "π(c) has full support in 𝔉(Γ)" means the closed Steiner support is the whole basis of 𝔉(Γ), so by Lemma 2.2.1 the operation case is π(c) = τ_Γ. The two readings differ in 𝔉 and F_{V+S}, not in ν. For example, the binary join h(A, B) : BCA → ABC on ΣD² ∨ ΣD² has degree 4. Its projection contains both generators but not the degree-5 basis element A ⊗ B. So h is a forced witness in the prompt's sense (forced-lift-generation verification: every native head through degree 5 is forced). It is not an operation-case head under the spec's rule.
+
+So this answer proves inhabitation completeness for the forced-lift rule **measured by generator support**. The companion answer `uniform-primitive-generation-2026-11-27.md` shows that the spec's rule, measured by full basis support, cannot inhabit h's type at all, even with every lift allowed. Together they show that the spec's uniform-L operation clause loses a canonical coherence, and that the generator-support reading repairs this. See `../../design-decisions.md` §5.9.

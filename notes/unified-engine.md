@@ -142,7 +142,41 @@ In V + S the current clause list is sound and not complete:
 
 **U1.3 is false over the class of all admissible theories** (`conjectures/answered/free-model-invertibility-2026-11-27.md`, researcher, verified 2026-11-29). For any P ⊆ {3, 4, …} there is an admissible E_P with V ⊆ E_P ⊆ 𝔉 and exactly V's free algebras on pasting diagrams. E_P adds laws whose premise is that a generator has an inverse, which positivity makes vacuous on free algebras. On Σ[2] ∨ Σ[4] with one marked 2-generator, a computable family of degree-5 letters c_p has q(c_p) invertible iff p ∈ P. Taking P non-recursive makes the problem undecidable for one fixed r.e. admissible theory. Letterwise invertibility fails as well, already for V + L(d): a two-letter path becomes an identity although neither letter becomes invertible.
 
-The quantifier over all admissible E was too broad. The kernel uses five fixed theories, V + S for the four S and 𝔉, none of which has conditional laws. **Conjecture U1.3′.** For each of these five theories, invertibility in F_T(Δ)[M⁻¹] is decidable uniformly in (Δ, M, c), with an explicit criterion. Outbox: `conjectures/outbox/free-model-invertibility-r2.md` (ready to send, 2026-11-29). The in-house attempt continues.
+The quantifier over all admissible E was too broad. The kernel uses five fixed theories, V + S for the four S and 𝔉, none of which has conditional laws. **Conjecture U1.3′.** For each of these five theories, invertibility in F_T(Δ)[M⁻¹] is decidable uniformly in (Δ, M, c), with an explicit criterion. Outbox: `conjectures/outbox/free-model-invertibility-r2.md` (ready to send, 2026-11-29). In house: proved through dimension 3 (Proposition U1.4 below); dimension 4 is next.
+
+**Proposition U1.4 (U1.3′ through dimension 3) [proved on paper, 2026-11-29; one input marked].** Let T be any of the five theories, Γ a finite pasting diagram and M a set of its generators. Write n_M(F) for the number of occurrences of 2-generators outside M in a 2-cell F (2-cells of F_T(Γ) are free paths of whiskered 2-generators, so n_M is well defined). Then for a cell c of F_T(Γ):
+1. a 1-cell c is invertible in F_T(Γ)[M⁻¹] iff every 1-generator in c is in M;
+2. a 2-cell c is invertible iff n_M(c) = 0;
+3. a 3-cell c is invertible iff every letter of some (equivalently, every) path representing c is either a whiskered 3-generator in M or a whiskered crossing ι(F, G) of 2-cells along a 0-cell with n_M(F) · n_M(G) = 0.
+
+The same holds with a set O of objects, since no letter of dimension ≤ 3 is inner. Invertibility in dimension ≤ 3 is therefore **letterwise, the same in all five theories, and decidable in linear time** in a term for c: the weight w_M(c) below is computed by structural recursion on any term, with no normal form and no letter decomposition, and c is invertible iff w_M(c) = 0.
+
+*Proof.* "If": a whiskered invertible cell is invertible, since whiskering is a strict functor. A 2-cell with n_M = 0 is a composite of whiskered generators of M. A crossing ι(F, G) with F invertible is the image of the top cell of F_T(ΣD¹ ∨ ΣD¹) under the substitution α ↦ F, β ↦ G (requirement 5), and (G1) on the disk tree with two leaves of hom-dimension 1 makes it invertible in every algebra of V + S whenever either input is. Every 𝔉-algebra is a V + S-algebra through π₁, so the same holds for 𝔉.
+
+"Only if" uses one **weight algebra 𝒦_M**. 𝒦_M has one object, and its hom is the strict ω-category H defined as follows:
+- H has one object e;
+- the 1-cells of H are the natural numbers, composed by +;
+- a 2-cell n ⇒ m of H is a natural number x, for every n and m, and both compositions of 2-cells are +;
+- H is codiscrete above dimension 2.
+
+H is a strict ω-category, since ℕ is commutative. Composition H ⊗ H → H for the lax Gray tensor is a strict ω-functor:
+- on pairs of 1-cells it is (n, m) ↦ n + m;
+- on a cell paired with an identity it is the identity of that cell;
+- on the square of two 1-cells it is n ⊗ m ↦ (n + m ⇒ m + n, value n·m).
+
+These assignments respect the relations of the 2-truncation of H ⊗ H. Composing squares is bilinear, and squares with a unit factor are units because n·0 = 0. Above dimension 2, H is codiscrete, so maps into it are determined by the 2-truncation. Associativity and the unit laws hold because n·m is a symmetric bilinear form. So 𝒦_M is a category enriched in strict ω-categories over the lax Gray tensor. Input [A], used throughout the notes as "the strict model": such a category is an 𝔉-algebra, hence a T-algebra for each T through π₁.
+
+The map σ : F_T(Γ) → 𝒦_M sends:
+- objects and 1-generators to units;
+- a 2-generator α to the 1-cell n_α of H, which is 0 if α ∈ M and 1 otherwise;
+- a 3-generator A : P ⇛ Q to the 2-cell (n(P) ⇒ n(Q), w_A), where w_A is 0 if A ∈ M and 1 otherwise;
+- every higher generator to the unique cell (H is codiscrete above dimension 2).
+
+σ sends every generator in M to an invertible cell: the inverse of (n ⇒ m, 0) is (m ⇒ n, 0). So σ extends to F_T(Γ)[M⁻¹]. On a 3-cell, the value w_M(c) := σ(c) ∈ ℕ is additive along ∗₂, unchanged by whiskering, and equal to n_M(F)·n_M(G) on a crossing ι(F, G), because σ factors through π₁. A 2-cell (n ⇒ m, x) of H is invertible only if x = 0. So if q(c) is invertible, then w_M(c) = 0, and that forces every letter to have weight 0. Parts 1 and 2 are the same argument with the analogous models one dimension down: a category ℕ, codiscrete above, counting 1-generators outside M; and 𝒦_M itself for 2-cells. ∎
+
+*The marked input.* Part 3's "if" direction assumes that the letters of dimension 3 on an arbitrary pasting diagram are whiskered 3-generators and crossings. This is r10's "2-word and 3-event description" through degree three, stated there for Γ_{m,n} ("the only proper 3-operations are crossings"), and the degree-three part is shared by all four settings. The "only if" direction and the decision procedure do not use this assumption.
+
+**Where dimension 4 differs.** In dimension 4 inner letters appear: binary subdivisions (K15), inner interchangers along a 1-cell, and the naturality and route cells. π₁ sends them to identities, so every model that factors through 𝔉 gives them weight 0. Yet in V they are not all invertible: by (G2), an inner interchanger with an invertible left input is invertible exactly when the left split holds. So the dimension-4 criterion needs a second family of separating models that do not factor through 𝔉. The candidates are the r5/r10 models of V + S with non-trivial inner letters. The weight algebra still gives the necessary condition "the outer weight is 0" in every dimension, if it is extended with ℕ-valued products over the factors of each Gray top atom. The next step is a dimension-4 criterion on Γ_{m,n}: an outer weight condition, plus (G2) for every inner letter, plus S. It should be checked against the degree-four records (P, F, G, Q) of r10.
 
 The consequences for the design are unchanged, because the paragraph below already allows both outcomes. One point is new: a decision procedure, or even a letterwise criterion, has to be stated per theory. It cannot be inherited from statements about all admissible extensions. In particular the per-letter tests (G1)/(G2), proved for the four V + S, do not carry over to arbitrary admissible extensions: adding one conditional law can make a bare generating square invertible.
 
@@ -271,7 +305,7 @@ The kernel checks four classes of contexts: pasting contexts (⊢ps), positive c
 
 | Item | What | Owner |
 |---|---|---|
-| S37(a) | Conjecture U1.3 is **refuted** over all admissible E (2026-11-29, `conjectures/answered/free-model-invertibility-2026-11-27.md`). Open: U1.3′, the same for the five fixed theories V + S and 𝔉. Outbox `conjectures/outbox/free-model-invertibility-r2.md` (ready to send); in-house attempt continues (first step: the 2-dimensional pasting diagrams in V, where the letters are known) | this thread |
+| S37(a) | Conjecture U1.3 is **refuted** over all admissible E (2026-11-29, `conjectures/answered/free-model-invertibility-2026-11-27.md`). Proved through dimension 3 in house (Proposition U1.4, 2026-11-29: letterwise, the same in all five theories, decided by an ℕ-valued weight; one input marked, the degree-3 letter inventory). Open: U1.3′ from dimension 4, the same for the five fixed theories V + S and 𝔉. Outbox `conjectures/outbox/free-model-invertibility-r2.md` (ready to send); in-house attempt continues (first step: the 2-dimensional pasting diagrams in V, where the letters are known) | this thread |
 | S37(b) | Spec: restate chapter 3's propagation rules as clauses of (COH), and §3.6/(COH-ord) as U2. Unblocked: PR #627 (S36) merged 2026-11-25 | this thread |
 | S37(c) | Agda: re-express the separate mark encodings (`Gray/Marks`, `Uniform/MarksRepaired`, `Uniform/SplitMarks`) as clause lists over `FreeModelMark`, so that one substitution proof covers them; then honesty review | this thread |
 | S37(d) | (PW) is the single input for S36(a) and S36(b) (Proposition U3.2) | MKL (S36), notified |

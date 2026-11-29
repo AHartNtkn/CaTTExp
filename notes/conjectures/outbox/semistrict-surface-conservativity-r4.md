@@ -35,7 +35,7 @@ Support is measured in the Steiner bases of the relevant Gray-enriched or strict
 
 | Kernel | F(Γ) | Interchange |
 |---|---|---|
-| ν (ordinary **CaTT**) | ν(λΓ), the free strict ω-category | strict at every level |
+| ν (ordinary **CaTT**) | the free strict ω-category on the polygraph Γ (ν(λΓ) when Γ is strong Steiner) | strict at every level |
 | 𝔉 (the **Gray variant CaTT_G**) | the free category enriched in strict ω-categories with the lax Gray tensor | strict inside each hom; directed across objects |
 | E (**CaTT_E**), for admissible E (§1.3) | F_E(Γ) | directed at every level |
 
@@ -76,7 +76,7 @@ Such a theory E is **admissible** if its free objects on finite pasting diagrams
 1. They have an explicit combinatorial description by generators with explicit boundaries.
 2. Two cells of the same dimension that use the same generators, counted in the expanded basis, are equal.
 3. Every elementary interchanger exists, and its reverse does not.
-4. Making every interchanger along a k-cell with k ≥ 1 an identity gives 𝔉(Γ). Making every interchanger an identity gives ν(λΓ).
+4. Making every interchanger along a k-cell with k ≥ 1 an identity gives 𝔉(Γ). Making every interchanger an identity gives ν(λΓ), the free strict ω-category (on pasting diagrams the two agree).
 5. They are closed under substitution of cells for generators.
 
 The projection of §1.1 is the composite of requirement 4. For E, π denotes the first map, to 𝔉(Γ), and support is measured there. The expanded basis of F_E(Γ) is infinite already on Σ[2] ∨ Σ[2].

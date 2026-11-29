@@ -138,7 +138,13 @@ In V + S the current clause list is sound and not complete:
 
 **What the certificates line does and does not show.** Invertibility in free L-models is not recursively enumerable, even for one fixed finite marked computad (`marking-alternatives.md` §10). The computad there is built from a Turing machine and has loops: it is not a pasting context. The r2 undecidability result for letters on composite operands likewise uses matching contexts with group relators. Over a **pasting** context Δ with a set of marked generators, nothing is known either way. Free algebras on pasting diagrams have no non-identity invertible cells (positivity, (M5)), and the question is how much the localization at M adds.
 
-**Conjecture U1.3 (outbox `conjectures/outbox/free-model-invertibility.md`).** For every admissible theory E between V and T₁₂, invertibility of a cell in F_E(Δ)[M⁻¹] is decidable, uniformly in the pasting diagram Δ, the marked set M and the cell.
+**Conjecture U1.3 (as first stated; refuted 2026-11-29).** For every admissible theory E between V and T₁₂, invertibility of a cell in F_E(Δ)[M⁻¹] is decidable, uniformly in the pasting diagram Δ, the marked set M and the cell.
+
+**U1.3 is false over the class of all admissible theories** (`conjectures/answered/free-model-invertibility-2026-11-27.md`, researcher, verified 2026-11-29). For any P ⊆ {3, 4, …} there is an admissible E_P with V ⊆ E_P ⊆ 𝔉 and exactly V's free algebras on pasting diagrams. E_P adds laws whose premise is that a generator has an inverse, which positivity makes vacuous on free algebras. On Σ[2] ∨ Σ[4] with one marked 2-generator, a computable family of degree-5 letters c_p has q(c_p) invertible iff p ∈ P. Taking P non-recursive makes the problem undecidable for one fixed r.e. admissible theory. Letterwise invertibility fails as well, already for V + L(d): a two-letter path becomes an identity although neither letter becomes invertible.
+
+The quantifier over all admissible E was too broad. The kernel uses five fixed theories, V + S for the four S and 𝔉, none of which has conditional laws. **Conjecture U1.3′.** For each of these five theories, invertibility in F_T(Δ)[M⁻¹] is decidable uniformly in (Δ, M, c), with an explicit criterion. Outbox: `conjectures/outbox/free-model-invertibility-r2.md` (ready to send, 2026-11-29). The in-house attempt continues.
+
+The consequences for the design are unchanged, because the paragraph below already allows both outcomes. One point is new: a decision procedure, or even a letterwise criterion, has to be stated per theory. It cannot be inherited from statements about all admissible extensions. In particular the per-letter tests (G1)/(G2), proved for the four V + S, do not carry over to arbitrary admissible extensions: adding one conditional law can make a bare generating square invertible.
 
 If U1.3 holds, (COH) is a kernel rule that is complete for heads in the sense of §2.5, and the chapter-3 rule list becomes its decision procedure. If it fails, the clause list stays the kernel's rule, as a decidable sufficient criterion, exactly as principle 0.6 allows. Either way the judgment's form, its metatheory (§2.4) and its soundness (§2.3) are the same, so nothing has to wait on the answer.
 
@@ -265,7 +271,7 @@ The kernel checks four classes of contexts: pasting contexts (⊢ps), positive c
 
 | Item | What | Owner |
 |---|---|---|
-| S37(a) | Conjecture U1.3: decidability of invertibility in F_E(Δ)[M⁻¹] for pasting Δ. Outbox `conjectures/outbox/free-model-invertibility.md`; in-house attempt continues (first step: the 2-dimensional pasting diagrams in V, where the letters are known) | this thread |
+| S37(a) | Conjecture U1.3 is **refuted** over all admissible E (2026-11-29, `conjectures/answered/free-model-invertibility-2026-11-27.md`). Open: U1.3′, the same for the five fixed theories V + S and 𝔉. Outbox `conjectures/outbox/free-model-invertibility-r2.md` (ready to send); in-house attempt continues (first step: the 2-dimensional pasting diagrams in V, where the letters are known) | this thread |
 | S37(b) | Spec: restate chapter 3's propagation rules as clauses of (COH), and §3.6/(COH-ord) as U2. Unblocked: PR #627 (S36) merged 2026-11-25 | this thread |
 | S37(c) | Agda: re-express the separate mark encodings (`Gray/Marks`, `Uniform/MarksRepaired`, `Uniform/SplitMarks`) as clause lists over `FreeModelMark`, so that one substitution proof covers them; then honesty review | this thread |
 | S37(d) | (PW) is the single input for S36(a) and S36(b) (Proposition U3.2) | MKL (S36), notified |

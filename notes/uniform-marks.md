@@ -381,11 +381,34 @@ Read the partial case as the operation case, with TopGray(Γ) replaced by the Gr
 
 ### 9.3 Completeness
 
-- **Against two-tier L + `ord` [argued].** Let every object be `ord`, and let H be a partial head with translation e = T(H) (`lax-sc-completeness.md` Theorem 6.4). Then e is a composite of the Gray operation heads of the generators g of π(c), each over its wedge of disks with TopGray = {g}.
-  - Two-tier L derives e inv through (OP-inv) exactly when every g[γ] is inv by the factor rules. Those are the premises of (PART-ord).
-  - The other routes to `inv` are the same on both sides. (OBJ-k) reads the target's mark. (COH-inv) does not apply, since e is not an identity. (DES-inv) needs an inverse former.
-  - So uniform L + `ord` judges H inv exactly when two-tier L judges T(H) inv.
-  - The step "e is that composite" is how Theorem 6.4's FULL produces e for a single path. It is argued, not checked.
+- **Against two-tier L + `ord`, through the canonical translation [proved; Agda `PartialComplete.can-iff`].** Let every object be `ord`, and let H be a partial head with forced value c. The translation T of `lax-sc-completeness.md` Theorem 6.4 may send H to any two-tier term with image π(c). Take the canonical one:
+
+  e_can = comp(conn, whisk(G(g₁)), …, whisk(G(g_m)), conn),
+
+  where:
+  - g₁, …, g_m are the whiskered Gray generators of the ∗_{d−1}-path π(c) ((F1) read in 𝔉);
+  - G(gᵢ) is the Gray operation head of gᵢ over its wedge of disks, so TopGray = {gᵢ};
+  - `whisk` whiskers it into the hom of H;
+  - `comp` is the composition head over a linear chain;
+  - `conn` are the coherence-case connectors that EL supplies between the syntactic boundaries.
+
+  **Theorem 9.2.** Two-tier L derives e_can inv if and only if uniform L derives H inv by (OBJ-k) or (PART-ord). Here (PART-ord)'s premise "g[γ] inv by the two-tier rules" includes (OBJ-k) at g's own 0-target.
+
+  *Proof.* Two-tier `inv` is syntax-directed, so a derivation for a `coh` term ends in (COH-inv), (OP-inv) or (OBJ-k). It cannot end in (mark) or (DES-inv), because e_can is neither a variable nor an inverse. Apply this to each head of e_can:
+  - A connector is in the coherence case, so it is inv.
+  - The composition head's TopGray is its composed cells, each a single positive factor. So (OP-inv) holds iff every component is inv.
+  - A whiskering head's TopGray is the whiskered cell with lower-dimensional whiskers. So (OP-inv) with (INV-fac) holds iff G(gᵢ) is inv.
+  - G(gᵢ) is inv iff (OBJ-k) holds at its 0-target or the factor rules hold on gᵢ[γ].
+  - The whiskered components and e_can lie in H's hom and share H's (OBJ-k) flag.
+
+  Unfolding gives exactly the uniform condition. ∎ The Agda (`inv2`, `can`, `invH`, `can-iff`) checks the unfolding for every path and every marking. It also checks that `invH` agrees with the encoded rule (`part-ord-can`) and the join examples (`join-β₁` true, `join-B` false). The three clause shapes listed above are paper inputs, stated in the module header.
+
+- **Against other translations [open, S11 (j′)].** Two-tier `inv` is a judgment on syntax, so a different term e′ with image π(c) could in principle be derivably inv without e_can being so.
+  - Expected answer: e′ is inv only if e_can is. Every generator g of π(c) must occur in TopGray of some head of e′ with the same substituted factors, because Steiner chains of 𝔉 are positive and no generator of a path can cancel.
+  - The difficulty is (OBJ-k) at an intermediate 0-target of a component head of e′ that is larger than g's wedge.
+  - The statement is restricted to e_can until this is settled. `lax-sc-completeness.md` Remark 6.5 (S30 thread) fixes T(H) := e_can on partial heads; Theorem 6.4 uses only the image, so the choice is free and the comparison through T is exact.
+  - Remark 6.5 also argues paper input (b), that π(c) is a ∗_{d−1}-path of whiskered generators each realised by its operation head. It relies on Steiner generation of the homs of 𝔉 (cited without a theorem number) and on Theorem 1 one dimension down for the whiskers. It is argued, not checked in Agda.
+  - The S30 thread notes that the "same substituted factors" step holds only after substitution. By `Gray/SupportG`, g in the top of e′ gives an occurrence H[σ] in e′ and a tuple of TopGray(H) whose substitution F_σ contains g. The tuple's own entries are variables of H, not g's factors: an outer head can supply the shape (w₁, w₂) while σ(w₁), σ(w₂) supply α and β. So (j′) must be stated with "some occurrence H[σ] with g ∈ F_σ(TopGray H)". With that reading the S30 thread sees no obstacle to the support step (the induction of `Strict/G/SuppFV` run in reverse). The (OBJ-k) difficulty above remains.
 - **With some object not `ord`.** There is no two-tier comparison. The letter rule is as complete as single-letter propagation allows.
   - For the join it is exact in every algebra: h propagates from A exactly when ῑ₋ is invertible, and never from B (§8.6).
   - For partial values whose top letters are K, J, shifted joins or letters on composite operands, §8.6 shows that no one-input rule holds in every algebra, or that propagation is undecidable. So no rule is missing there.
@@ -408,6 +431,7 @@ Read the partial case as the operation case, with TopGray(Γ) replaced by the Gr
 - **Not checked in Agda:**
   - that Lemma 4.1 and Theorem 8.1 ignore τ: the Sem′ fields are paper inputs, as before;
   - the factorization through 𝔉 for all-`ord` heads (Theorem 2.2 of the `ord` note);
-  - the completeness argument of §9.3;
+  - the clause shapes of two-tier `inv` on the heads of e_can (§9.3; the unfolding itself is `PartialComplete.can-iff`);
   - the join's data itself, which is cited from §4.6: its single letter h, π(h) = A ⊗ β₁, and the side of the A-cylinder (taken as left).
+- **Scope of the encoded (PART-ord).** Spec (PART-ord) and Theorem 9.2 also allow (OBJ-k) at each generator's own 0-target (`snd g` in `PartialComplete.invH`). `PHead` carries no such flag, so `PartialCase.part-ord` encodes the case with no generator flags, and `part-ord-can` links it to Theorem 9.2 only there. This is sound, since adding a flag only makes more heads inv. The flagged form is checked by `can-iff` directly, which quantifies over every flag.
 - `OrdCoh.Rules′` records the weaker inclusion for the `ord` exactness theorem (`recovers′`, `beyond`).

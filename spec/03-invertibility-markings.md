@@ -128,6 +128,7 @@ ps* is the right notion of "pseudo" in the sense of P. An r-cell of Fun^lax(B, C
 The rules of §3.3 are stated over U(Γ). Over V + S(Γ) (chapter 2, §2.3) they are restated by reading the **forced lift** c of a coherence (its interpretation, §2.2; formerly called the designated lift) through the Gray projection π. Every letter of c is **outer** (π sends it to a whiskered Gray generator) or **inner** (π sends it to an identity). In the premises below, "in S(Γ)" means carried by every object a₁, …, aₙ of Γ (the meet; conservative, since each such object carries it). The cases are:
 - the **Gray operation case**, π(c) = τ_Γ;
 - the **Gray coherence case**, π(c) an identity, which is either the coherence case (⟦t⟧ = ⟦u⟧ in F_{V+S}(Γ)) or an **inner coherence** (⟦t⟧ ≠ ⟦u⟧, as for an inner interchanger).
+- since 2026-11-29 (generator support in the V + S operation clause, chapter 2, §2.2), a third case: the **Gray partial case**, π(c) a cell that is neither τ_Γ nor an identity, such as the binary join h(A, B) on ΣD² ∨ ΣD². No propagation rule below applies to it yet, so it derives no `inv` judgment. That is sound but possibly incomplete against two-tier L + `ord`. Open: ledger S11 (j).
 
 TopGray(Γ) is the set of top generators of U(Γ). inner-top(Γ, A) holds iff some lift of the head has an inner letter of top dimension; both are computed by the procedure of §2.3. ord-tgt means that Δ ⊢ γ(aₙ) iord (§3.2; `ord` entails `iord`).
 

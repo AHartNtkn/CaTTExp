@@ -446,6 +446,7 @@ import CaTTExp.Uniform.GridExamples
 import CaTTExp.Uniform.RuleFin
 import CaTTExp.Uniform.KernelDec
 import CaTTExp.Uniform.ForcedLift
+import CaTTExp.Uniform.JoinInterval
 import CaTTExp.Uniform.GridFive
 import CaTTExp.Uniform.GridFiveExamples
 import CaTTExp.Uniform.GridLink

@@ -128,7 +128,7 @@ ps* is the right notion of "pseudo" in the sense of P. An r-cell of Fun^lax(B, C
 The rules of §3.3 are stated over U(Γ). Over V + S(Γ) (chapter 2, §2.3) they are restated by reading the **forced lift** c of a coherence (its interpretation, §2.2; formerly called the designated lift) through the Gray projection π. Every letter of c is **outer** (π sends it to a whiskered Gray generator) or **inner** (π sends it to an identity). In the premises below, "in S(Γ)" means carried by every object a₁, …, aₙ of Γ (the meet; conservative, since each such object carries it). The cases are:
 - the **Gray operation case**, π(c) = τ_Γ;
 - the **Gray coherence case**, π(c) an identity, which is either the coherence case (⟦t⟧ = ⟦u⟧ in F_{V+S}(Γ)) or an **inner coherence** (⟦t⟧ ≠ ⟦u⟧, as for an inner interchanger).
-- since 2026-11-29 (generator support in the V + S operation clause, chapter 2, §2.2), a third case: the **Gray partial case**, π(c) a cell that is neither τ_Γ nor an identity, such as the binary join h(A, B) on ΣD² ∨ ΣD². No propagation rule below applies to it yet, so it derives no `inv` judgment. That is sound but possibly incomplete against two-tier L + `ord`. Open: ledger S11 (j).
+- since 2026-11-29 (generator support in the V + S operation clause, chapter 2, §2.2), a third case: the **Gray partial case**, π(c) a cell that is neither τ_Γ nor an identity, such as the binary join h(A, B) : BCA → ABC on ΣD² ∨ ΣD², with π(h) = (A ⊗ β₁) whiskered. It is read as the operation case with TopGray(Γ) replaced by the whiskered Gray generators of the path π(c): (OP-inv_S′) and (OP-ps_S′) apply to the top letters of c, and with every object `ord` the rule (PART-ord) below applies (ledger S11 (j), `notes/uniform-marks.md` §9).
 
 TopGray(Γ) is the set of top generators of U(Γ). inner-top(Γ, A) holds iff some lift of the head has an inner letter of top dimension; both are computed by the procedure of §2.3. ord-tgt means that Δ ⊢ γ(aₙ) iord (§3.2; `ord` entails `iord`).
 
@@ -146,7 +146,7 @@ TopGray(Γ) is the set of top generators of U(Γ). inner-top(Γ, A) holds iff so
              its marks are the two-tier rules of §3.3
 
 (COH-inv)    coherence case                                                   ⇒  inv
-(OP-inv_S′)  Gray operation case, forced lift c; every outer top letter ℓ
+(OP-inv_S′)  Gray operation or partial case, forced lift c; every outer top letter ℓ
              of c has generators of Γ as operands and is one of
                (i)   a whiskered Gray cell G(x₁, …, xₙ), with g[γ] inv,
                (ii)  an outer cylinder whose moving input x has x[γ] inv,
@@ -161,6 +161,9 @@ TopGray(Γ) is the set of top generators of U(Γ). inner-top(Γ, A) holds iff so
              xᵢ[γ] inv, and (1) no node on the path from leaf i to the root
              has two children of dimension ≥ 2                                ⇒  g[γ] inv
 (PS-fac_V)   g has exactly two factors, d₁, d₂ ≥ 1, and x₂[γ] ps*            ⇒  g[γ] inv
+(PART-ord)   Gray partial case, Δ ⊢ γ(aᵢ) ord for i = 1, …, n, and every
+             whiskered Gray generator g of π(c) has g[γ] inv by the
+             two-tier rules of §3.3                                            ⇒  inv
 (ORD)        inner coherence, ord-tgt                                          ⇒  inv
 (INN-fac_S)  inner coherence whose head is the elementary inner interchanger,
              with (left split ∈ S(Γ) and its left input inv) or (R ∈ S(Γ) and its right input inv)
@@ -182,7 +185,7 @@ The Gray cells g[γ] are the operation-case coherences over wedges of disks, as 
 - **Why the operands must be generators of Γ.** A premise read only on the Gray generator g[γ] would not be sound, because (IL) is false on free algebras, with any split marks. The letter E(Z, b), with Z an inner square composed with a generator x, has Gray cell G(x, b). A substitution contracting x makes that Gray cell an identity, while the letter becomes E(I, b), which is not invertible. Requiring the operands of the letter to be generators of Γ removes the gap.
 - **Both split conditions are exact.** An inner interchanger with an invertible input need not be invertible without the matching split. Invertible elementary inner interchangers do not make the other inner letters invertible. So `ord` has to quantify over all inner letters, and (INN-fac_S) is as strong as possible.
 
-**`ord` everywhere is two-tier L** (`notes/ord-recovers-two-tier.md`, ledger S16(b)). With every object variable marked `ord`, (COH-ord) accepts exactly the two-tier heads, and the uniform rule set derives exactly two-tier L's terms, types and marks (there, Corollary 3.2, **proved on paper**). **Agda-checked** (`Uniform/OrdCoh.agda`, `recovers`, `conservative`): only the Boolean form of the acceptance rule, on abstract side conditions, assuming the inclusion SC_{V+S} ⇒ SC_𝔉 of S2. S2 is closed under the S1 reading of the side condition. (COH-ord) is sound in every strict model whose `ord` objects have trivial inner letters: such a model kills every inner letter of the head, so its map out of F_{V+S}(Γ) factors through the quotient 𝔉(Γ) (requirement 4). The path-level form of that factorization is **Agda-checked** (`OrdCoh.Erase.factor`); the algebra-level step is proved on paper. With no `ord` marks, nothing changes.
+**`ord` everywhere is two-tier L** (`notes/ord-recovers-two-tier.md`, ledger S16(b)). With every object variable marked `ord`, (COH-ord) accepts the two-tier heads, and the uniform rule set derives exactly two-tier L's types and marks, with terms corresponding up to the translation of `notes/lax-sc-completeness.md` Theorem 6.4 (there, Corollary 3.2 and §3.1, **proved on paper**). Since generator support (2026-11-29) uniform L also accepts partial heads such as the join h, which two-tier L rejects as single heads but inhabits by composites; on them (PART-ord) gives exactly the marks of the composite (`uniform-marks.md` §9.3, argued). **Agda** `OrdCoh.Rules′` (`recovers′`, `beyond`): all-`ord` acceptance is two-tier acceptance on non-partial heads, and every extra head is partial. **Agda-checked** (`Uniform/OrdCoh.agda`, `recovers`, `conservative`): only the Boolean form of the acceptance rule, on abstract side conditions, assuming the inclusion SC_{V+S} ⇒ SC_𝔉 of S2. S2 is closed under the S1 reading of the side condition. (COH-ord) is sound in every strict model whose `ord` objects have trivial inner letters: such a model kills every inner letter of the head, so its map out of F_{V+S}(Γ) factors through the quotient 𝔉(Γ) (requirement 4). The path-level form of that factorization is **Agda-checked** (`OrdCoh.Erase.factor`); the algebra-level step is proved on paper. With no `ord` marks, nothing changes.
 
 **Why `ord` must change the side condition.** A mark that only made inner letters invertible would not give two-tier L's coherences, **with any split marks**. With such a mark on every object, the uniform rule set would derive `inv` and `ps` only for forced lifts whose outer top letters have generator operands and are of kinds (i)–(iii).
 - **The loop.** The loop H : w ⇛ w on Σ[2] ∨ Σ[2] (a whiskered inner interchanger) and 1_w have the same Gray image. In a V + S algebra in which every inner letter is invertible they still differ, and no higher cell joins them. Inverting the inner letters therefore creates no cell H ⇛ 1_w.

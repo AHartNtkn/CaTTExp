@@ -20,6 +20,10 @@
 -- and Theorem 8.1 do not use π(c) = τ_Γ, and that an all-`ord` model
 -- sends c to the composite of the images of π(c)'s Gray generators
 -- (uniform-marks.md §9).
+-- Scope: spec (PART-ord) also allows (OBJ-k) at each generator's own
+-- 0-target. PHead carries no such flag, so `part-ord` encodes the case
+-- with no generator flags; the flagged form is checked by
+-- PartialComplete.can-iff, which quantifies over every flag.
 --
 -- Examples on the join h(A, B) (components: 0, 1, 2 objects, 3 = A,
 -- 4 = B, 5 = β₁), by evaluation:

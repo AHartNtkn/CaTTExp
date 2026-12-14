@@ -152,3 +152,36 @@ substitution:  an iord variable may be sent to an iord or ord variable; an ord v
 
 - **Soundness.** As before. (ORD) and the (OP-inv_S′) premises are proved under the invertible reading (`uniform-marks.md` Theorems 4.3 and 8.1). (COH-ord) is proved under the trivial reading (Theorem 2.2). `ord` ⇒ `iord` makes every `iord` rule sound for `ord` objects.
 - **Surface.** Which of the two marks a person writes by default, and with what keyword, is a surface question. It belongs with Q3.3 (scope of `ord`) in spec §3.7.
+
+## 7. `ord` closed along `inv` 1-generators: (COH-ord⁺) (2026-12-14, thread "Take over orphaned invertibility and colimit items", ledger E15(a))
+
+*Input: the verified free-model r4 answer, `conjectures/answered/free-model-invertibility-r4-2026-12-14.md`, Part A (saturated quotient with every object trivialized is the Gray localization) and Part B (selector closure along marked 1-isomorphisms).*
+
+**The semantics is the saturated one.** A model's `ord` object C kills every inner letter landing in a hom 𝒦(X, C), on every input, not only on cells of the free algebra on the arity (§3.6 of the spec: "every inner letter whose hom lands in 𝒦(X, C) is trivial"). So the quotient that a head's side condition should be read in is r4's saturated algebra A^sat, not the original-only quotient. For heads with every object `ord`, r4 Part A says A^sat is exactly 𝔉 with the `inv` generators inverted. So (COH-ord)'s 𝔉 test and the top-row test (G3) are **exact** in every degree, not only sound.
+
+**The rule.** For a head over Γ with objects a₀, …, aₙ, let O be the set of aᵢ sent to `ord` objects and E the set of 1-generators of Γ sent to `inv` cells, as undirected edges between consecutive objects. cl_E(O) is the union of the connected components of the graph (a₀ … aₙ; E) that meet O.
+
+```
+(COH-ord⁺)   a₁, …, aₙ ∈ cl_E(O),  SC_𝔉(Γ, t → u)   ⊢  coh_{Γ, t → u}[γ]
+```
+
+(COH-ord) is the case E = ∅. For example, with Γ = a₀ → a₁ → a₂, a₂ `ord` and the 1-generator a₁ → a₂ sent to an `inv` cell, (COH-ord) does not apply (a₁ is not `ord`) and (COH-ord⁺) does.
+
+**Soundness [argued, r4 Part B §1–2; Agda rule-level and semantic step].** Let p : a → b be the composite of the marked 1-cells along a path in E, or their inverses. It is a strict 1-isomorphism in the strict model (strict inverses, spec §3.6), and an equivalence in the intended model. Right fixed action by p is a functor on positive hom degrees with inverse the action of p⁻. So a cell z is an identity iff z ▷ p is. If ℓ is an inner letter landing in a, then ℓ ▷ p is an inner letter landing in b, because the Gray comparison preserves fixed actions and identities. So if b's image kills its inner letters, so does a's. By induction along paths, every object of cl_E(O) kills its inner letters, and the head factors through 𝔉 exactly as in Theorem 2.2. In the intended model the same holds because the property is invariant under equivalence of objects.
+
+**Exactness.** By r4 Part B, Corollary of §2: when O meets every component, A^sat is the Gray localization G_M. So (COH-ord⁺) is exact for such heads in the saturated reading.
+
+**Mixed heads.** The same closure applies to the mixed row of spec §2.3. Replacing O by cl_E(O) does not change the saturated quotient (r4 Part B §2), so the sound sub-procedure may count every object of cl_E(O) as `ord`. For the original-only reading only the directed closure pre_E(O) is available (r4 Part B §4), but the kernel's semantics is saturated. What stays open for E15(a) is the case where some component of the graph contains no `ord` object. r4 Part E shows that W(A, B) stays non-invertible under full inverse saturation, with first failure in degree 5. Decidability there (r4 Q1) is still open, and its generalization with `split` objects is `conjectures/outbox/free-model-invertibility-r5.md`.
+
+**Agda** (`Uniform/OrdClosure.agda`, `--safe`, type-checked locally with Agda 2.6.3):
+- `cl k`: the closure after k rounds of adding neighbours.
+- `ord⇒ord⁺`: (COH-ord⁺) accepts every head that (COH-ord) accepts.
+- `no-edges-same`: with no marked edges, the two rules coincide.
+- `rounds-mono`: more rounds accept more heads.
+- `within-two-tier⁺`: (COH-ord⁺) never accepts beyond two-tier L.
+- `reflect-id`: fixed action by an invertible 1-cell reflects identities.
+- `cl-sound`: in a letter-level model where each marked edge gives fixed actions in both directions sending inner letters to inner letters, killing on O implies killing on cl k O, for every k.
+- An evaluated example: the three-object case above.
+
+Two things are not formalized: that n + 1 rounds reach the whole component (soundness holds at every k), and the hypothesis that padding preserves innerness.
+

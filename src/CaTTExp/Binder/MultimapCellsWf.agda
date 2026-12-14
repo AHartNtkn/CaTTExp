@@ -9,7 +9,7 @@ open import CaTTExp.Gray.Biclosed.Syntax
 open import CaTTExp.Gray.Biclosed.Typing hiding (canon)
 open import CaTTExp.Gray.Biclosed.Strengthen
 open import CaTTExp.Gray.Biclosed.Subst using (_⊢_∶_; ⊢in; sub-wf)
-open import CaTTExp.Binder.Multimap using (atomFm)
+open import CaTTExp.Binder.Multimap using (atomFmS)
 open import CaTTExp.Binder.MultimapCells
 open import CaTTExp.Binder.MultimapCellsStrengthen
   using (T-if; F-if; dec; inl; inr; ptTy; blankFrom; blank; lookup-blank; mapM-if; nthY-just; lookup-map; lookup-idx;
@@ -21,7 +21,7 @@ open import CaTTExp.Binder.MultimapSorted using (module Ren)
 open import CaTTExp.Binder.Multimap using (sortedT; sortedY)
 
 ------------------------------------------------------------------------
--- okTy and atomFm under a renaming of atoms into range.
+-- okTyS and atomFmS under a renaming of atoms into range.
 
 private
   ∧-l : ∀ a b → T (a ∧ b) → T a
@@ -31,11 +31,12 @@ private
   ∧-in : ∀ {a b} → T a → T b → T (a ∧ b)
   ∧-in {true} _ q = q
 
-module OkRen (as vs : List Nat) where
+module OkRen (sh? : Shape → Bool) (as vs : List Nat) where
   private ρ = renOf as vs
 
-  atomFm-ren : ∀ k x → T (atomFm k x) → atF x ⊆ as → T (atomFm (length as) (sF (fo ρ) x))
+  atomFm-ren : ∀ k x → T (atomFmS sh? k x) → atF x ⊆ as → T (atomFmS sh? (length as) (sF (fo ρ) x))
   atomFm-ren k (obj i)  _ h = idx-lt as i (h i (∨-l (i ==ℕ i) _ (==ℕ-refl i)))
+  atomFm-ren k (rep Θ)  p _ = p
   atomFm-ren k (x ⊗ y)  p h = ∧-in (atomFm-ren k x (∧-l _ _ p) (⊆-l (atF x) (atF y) as h)) (atomFm-ren k y (∧-r _ _ p) (⊆-r (atF x) (atF y) as h))
   atomFm-ren k (x \\ y) p h = ∧-in (atomFm-ren k x (∧-l _ _ p) (⊆-l (atF x) (atF y) as h)) (atomFm-ren k y (∧-r _ _ p) (⊆-r (atF x) (atF y) as h))
   atomFm-ren k (x // y) p h = ∧-in (atomFm-ren k x (∧-l _ _ p) (⊆-l (atF x) (atF y) as h)) (atomFm-ren k y (∧-r _ _ p) (⊆-r (atF x) (atF y) as h))
@@ -48,7 +49,7 @@ module OkRen (as vs : List Nat) where
     len-sFs (_ ∷ ys) = cong suc (len-sFs ys)
   inputs-sY (hom _ _ A _ _) = inputs-sY A
 
-  okTy-ren : ∀ k A → T (okTy k A) → atY A ⊆ as → T (okTy (length as) (sY ρ A))
+  okTy-ren : ∀ k A → T (okTyS sh? k A) → atY A ⊆ as → T (okTyS sh? (length as) (sY ρ A))
   okTy-ren k (op ((x ∷ []) ▸ z)) p h =
     ∧-in (atomFm-ren k x (∧-l _ _ p) (λ i q → h i (elem-++l i (atF x ++ []) (atF z) (elem-++l i (atF x) [] q))))
          (atomFm-ren k z (∧-r _ _ p) (λ i q → h i (elem-++r i (atF x ++ []) (atF z) q)))
@@ -113,7 +114,7 @@ wfFrom-intro acc (B ∷ Ψ) h =
 
 open import CaTTExp.Binder.MultimapCellsCanon using (module Idem; atY-concatAt)
 
-module SubWf (k : Nat) (Φ : Ctx) (w : T (wfCtx Φ)) (b : Tm) {B : CTy} (eB : infer Φ b ≡ just B)
+module SubWf (sh? : Shape → Bool) (k : Nat) (Φ : Ctx) (w : T (wfCtx Φ)) (b : Tm) {B : CTy} (eB : infer Φ b ≡ just B)
              (wB : T (wf Φ B)) (ab : ∀ i → In (supAtomsOf Φ b) i → T (i <ℕ k)) where
 
   open Idem k Φ w b eB wB ab
@@ -190,13 +191,13 @@ module SubWf (k : Nat) (Φ : Ctx) (w : T (wfCtx Φ)) (b : Tm) {B : CTy} (eB : in
   all-introN P []       h = tt
   all-introN P (x ∷ xs) h = ∧-in (h x (∨-l (x ==ℕ x) _ (==ℕ-refl x))) (all-introN P xs (λ i q → h i (∨-r (i ==ℕ x) _ q)))
 
-  open OkRen asb vs using (okTy-ren)
+  open OkRen sh? asb vs using (okTy-ren)
   open AtRen asb vs using (atT-ren; atY-ren; concatAt-ren)
 
   S-asb : ∀ i → In S i → In asb i
   S-asb = S-in
 
-  module _ (oks : ∀ j {A} → lookup Φ j ≡ just A → T (okTy k A)) (okB : T (okTy k B))
+  module _ (oks : ∀ j {A} → lookup Φ j ≡ just A → T (okTyS sh? k A)) (okB : T (okTyS sh? k B))
            (srt : ∀ j {A} → lookup Φ j ≡ just A → T (sortedY k A)) (srtb : T (sortedT k b)) (srtB : T (sortedY k B)) where
 
     open Ren asb vs using (sortedT-ren; sortedY-ren)
@@ -220,7 +221,7 @@ module SubWf (k : Nat) (Φ : Ctx) (w : T (wfCtx Φ)) (b : Tm) {B : CTy} (eB : in
     B-sorted = sortedY-ren k B (λ i r → S-in i (elem-++r i (concatAt (map (nthY Φ) vs)) _
                                   (elem-++r i (atT b) _ (subst (λ X → In (atYM X) i) (sym eB) r)))) srtB
 
-    entries-ok : T (all (okTy (length asb)) Φ′)
+    entries-ok : T (all (okTyS sh? (length asb)) Φ′)
     entries-ok = all-introL _ Φ′ (λ p {A′} eA′ →
       let l′ = lt-m eA′
           open AtPos p l′
@@ -230,7 +231,7 @@ module SubWf (k : Nat) (Φ : Ctx) (w : T (wfCtx Φ)) (b : Tm) {B : CTy} (eB : in
           sub : atY A ⊆ asb
           sub i r = S-in i (elem-++l i (concatAt (map (nthY Φ) vs)) _
                       (atY-concatAt (nthY Φ) vs j jvs i (subst (λ X → In (atY X) i) (sym (nthY-just Φ j eA)) r)))
-      in subst (λ X → T (okTy (length asb) X)) (sym e′) (okTy-ren k A (oks j eA) sub))
+      in subst (λ X → T (okTyS sh? (length asb) X)) (sym e′) (okTy-ren k A (oks j eA) sub))
 
     toS : ∀ x → In (concatAt (map (nthY Φ) vs) ++ atT b) x → In S x
     toS x xin with elem-split x (concatAt (map (nthY Φ) vs)) (atT b) xin
@@ -244,7 +245,7 @@ module SubWf (k : Nat) (Φ : Ctx) (w : T (wfCtx Φ)) (b : Tm) {B : CTy} (eB : in
           (x , xin , e) = In-map-inv ra (concatAt (map (nthY Φ) vs) ++ atT b) i q″
       in subst (λ z → T (z <ℕ length asb)) (sym e) (idx-lt asb x (S-in x (toS x xin))))
 
-    B-ok : T (okTy (length asb) (sY ρ B))
+    B-ok : T (okTyS sh? (length asb) (sY ρ B))
     B-ok = okTy-ren k B okB (λ i r → S-in i (elem-++r i (concatAt (map (nthY Φ) vs)) _
                                 (elem-++r i (atT b) _ (subst (λ X → In (atYM X) i) (sym eB) r))))
 
@@ -259,14 +260,14 @@ module SubWf (k : Nat) (Φ : Ctx) (w : T (wfCtx Φ)) (b : Tm) {B : CTy} (eB : in
            (idx-lt asb x (S-in x (elem-++r x (concatAt (map (nthY Φ) vs)) _
                                    (elem-++r x (atT b) _ (subst (λ X → In (atYM X) x) (sym eB) xin))))))
 
-    sub-mmcTy : mmcTy (cidx (canon k Φ b)) ≡ just (sY ρ B)
+    sub-mmcTy : mmcTyS sh? (cidx (canon k Φ b)) ≡ just (sY ρ B)
     sub-mmcTy =
-      trans (T-if (isCanon (cidx (canon k Φ b)) ∧ all (okTy (length asb)) Φ′ ∧ wfCtx Φ′ ∧ atomsBelow (length asb) Φ′ b′
+      trans (T-if (isCanon (cidx (canon k Φ b)) ∧ all (okTyS sh? (length asb)) Φ′ ∧ wfCtx Φ′ ∧ atomsBelow (length asb) Φ′ b′
                    ∧ all (sortedY (length asb)) Φ′ ∧ sortedT (length asb) b′)
                   (∧-in isCanon-sub (∧-in entries-ok (∧-in wfCtx-Φ′ (∧-in atoms-ok (∧-in entries-sorted b-sorted))))))
-        (trans (cong (λ X → X >>= λ A → if okTy (length asb) A ∧ wf Φ′ A ∧ all (λ i → i <ℕ length asb) (atY A)
+        (trans (cong (λ X → X >>= λ A → if okTyS sh? (length asb) A ∧ wf Φ′ A ∧ all (λ i → i <ℕ length asb) (atY A)
                                               ∧ sortedY (length asb) A
                                          then just A else nothing) infer-b′)
-               (T-if (okTy (length asb) (sY ρ B) ∧ wf Φ′ (sY ρ B) ∧ all (λ i → i <ℕ length asb) (atY (sY ρ B))
+               (T-if (okTyS sh? (length asb) (sY ρ B) ∧ wf Φ′ (sY ρ B) ∧ all (λ i → i <ℕ length asb) (atY (sY ρ B))
                         ∧ sortedY (length asb) (sY ρ B))
                      (∧-in B-ok (∧-in B-wf (∧-in B-at B-sorted)))))

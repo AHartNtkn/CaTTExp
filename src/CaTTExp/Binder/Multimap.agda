@@ -42,9 +42,11 @@
 -- here node: its template's data variable is given, and its head
 -- variable, if any, is an atom (`MultimapSorted.dataInst-heads`). Until
 -- 2026-12-14 the check also asked the image to be non-representable
--- (the two-sort discipline, `Gray.Biclosed.SortDisc`). The head types
--- themselves still use atoms only (`atomFm` rejects shapes), so an
--- instance whose types mention ⟦Θ⟧ is still not a head (ledger S26m (3)).
+-- (the two-sort discipline, `Gray.Biclosed.SortDisc`). The mm heads'
+-- types use atoms only (`atomFm` = `atomFmS noShape` rejects shapes);
+-- shapes ⟦Θ⟧ in head types are admitted by the cell heads mmc of
+-- `MultimapCells` when their signature supplies the shape objects
+-- (`Binder.OneSignature`: ⟦Dⁿ⟧ = μ(Δ_{Dⁿ}), ledger S26m (3)).
 --
 -- The construction is over any set B of formers into which the Gray
 -- object formers and the mm heads inject, so it sits beside DES, INIT
@@ -86,14 +88,28 @@ mmi k Φ t ==MM mmi l Ψ u = (k ==ℕ l) ∧ GB.eqCtx Φ Ψ ∧ GB.eqTm t u
 ------------------------------------------------------------------------
 -- Atom formulas and unary multimap types.
 
--- Built from obj i, i < k, with ⊗, \ and /.
+-- Built from obj i, i < k, and the shapes ⟦Θ⟧ = rep Θ that sh? admits,
+-- with ⊗, \ and /. Under one sort (spec §8.1, §8.8) a shape is an
+-- ordinary object, chapter 7's free object μ(Δ_Θ); which shapes a
+-- signature can name as kernel objects is the parameter sh?
+-- (`MultimapCells.CellsConstruction`'s shpT, ledger S26m (3)). The
+-- data atom shp Θ (⟦Θ⟧♭, the retired two-sort GB-shape bridge) is
+-- never admitted.
+atomFmS : (GB.Shape → Bool) → Nat → GB.Fm → Bool
+atomFmS sh? k (GB.obj i)  = i <ℕ k
+atomFmS sh? k (GB.rep Θ)  = sh? Θ
+atomFmS sh? k (GB.shp _)  = false
+atomFmS sh? k (x GB.⊗ y)  = atomFmS sh? k x ∧ atomFmS sh? k y
+atomFmS sh? k (x GB.\\ y) = atomFmS sh? k x ∧ atomFmS sh? k y
+atomFmS sh? k (x GB.// y) = atomFmS sh? k x ∧ atomFmS sh? k y
+
+-- No shape admitted: the standalone signatures (mm heads, GCF).
+noShape : GB.Shape → Bool
+noShape _ = false
+
+-- Atom formulas proper: obj i, i < k, with ⊗, \ and /.
 atomFm : Nat → GB.Fm → Bool
-atomFm k (GB.obj i)  = i <ℕ k
-atomFm k (GB.rep _)  = false
-atomFm k (GB.shp _)  = false
-atomFm k (x GB.⊗ y)  = atomFm k x ∧ atomFm k y
-atomFm k (x GB.\\ y) = atomFm k x ∧ atomFm k y
-atomFm k (x GB.// y) = atomFm k x ∧ atomFm k y
+atomFm = atomFmS noShape
 
 -- A unary operation type (X ▸ Z) over atoms below k.
 unaryTy : Nat → GB.CTy → Maybe (GB.Fm × GB.Fm)

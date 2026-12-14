@@ -20,7 +20,7 @@
 module CaTTExp.Binder.MultimapCellsComm where
 
 open import CaTTExp.Prelude
-open import CaTTExp.Binder.Multimap using (MMI; mmi; atomFm)
+open import CaTTExp.Binder.Multimap using (MMI; mmi; atomFmS)
 open import CaTTExp.Binder.MultimapCells
 open import CaTTExp.Binder.GrayForm using (GBF)
 import CaTTExp.Binder.Syntax as Syntax
@@ -64,11 +64,15 @@ wf-entry Φ j {A} w e =
   ag : Agree (GT.take j Φ) Φ (varsY A)
   ag i q = lookup-take Φ j i (wf-deps Φ j w e i q)
 
-module _ (K B : Set) (injG : GBF → B) (injC : MMI → B) (unitB : B) where
+-- The hypothesis on shpT: an admitted shape's object is fixed by every
+-- substitution (it is closed). For GCF (no shape admitted) it is vacuous.
+module _ (K B : Set) (injG : GBF → B) (injC : MMI → B) (unitB : B)
+         (sh? : GB.Shape → Bool) (shpT : GB.Shape → Syntax.Tm K B)
+         (sub-shp : ∀ Θ → T (sh? Θ) → ∀ σ → Syntax._[_]tm K B (shpT Θ) σ ≡ shpT Θ) where
 
   open Syntax K B
   open SL K B using (<→≢; <-suc; <-self; ==-refl; +-suc; +-zero)
-  open CellsConstruction K B injG injC unitB
+  open CellsConstruction K B injG injC unitB sh? shpT
 
   ----------------------------------------------------------------------
   -- Substitutions of variables.
@@ -152,9 +156,9 @@ module _ (K B : Set) (injG : GBF → B) (injC : MMI → B) (unitB : B) where
     --------------------------------------------------------------------
     -- Formulas.
 
-    commF : ∀ x → T (atomFm k x) → atF x ⊆ asb → fmV (GT.sF (GT.fo ρ) x) [ σb ]tm ≡ fmV x
+    commF : ∀ x → T (atomFmS sh? k x) → atF x ⊆ asb → fmV (GT.sF (GT.fo ρ) x) [ σb ]tm ≡ fmV x
     commF (GB.obj i)  _ h = σb-ra i (h i (∨-l (i ==ℕ i) _ (==ℕ-refl i)))
-    commF (GB.rep _)  () _
+    commF (GB.rep Θ)  p _ = sub-shp Θ p σb
     commF (GB.shp _)  () _
     commF (x GB.⊗ y)  p h = cong₂ _⊗ᵗ_  (commF x (∧-l _ _ p) (⊆-l (atF x) (atF y) asb h)) (commF y (∧-r _ _ p) (⊆-r (atF x) (atF y) asb h))
     commF (x GB.\\ y) p h = cong₂ _\\ᵗ_ (commF x (∧-l _ _ p) (⊆-l (atF x) (atF y) asb h)) (commF y (∧-r _ _ p) (⊆-r (atF x) (atF y) asb h))
@@ -199,7 +203,7 @@ module _ (K B : Set) (injG : GBF → B) (injC : MMI → B) (unitB : B) where
     --------------------------------------------------------------------
     -- Types.
 
-    commTy : ∀ C → T (okTy k C) → T (GT.wf Φ C) → varsY C ⊆ vs → atY C ⊆ asb →
+    commTy : ∀ C → T (okTyS sh? k C) → T (GT.wf Φ C) → varsY C ⊆ vs → atY C ⊆ asb →
              trTy K′ Φ′ (GT.sY ρ C) [ σb ]ty ≡ trTy k Φ C
     commTy (GB.op ((x ∷ []) GB.▸ z)) p _ _ h =
       cong₂ (arr ⋆) (commF x (∧-l _ _ p) (λ i q → h i (elem-++l i (atF x ++ []) (atF z) (elem-++l i (atF x) [] q))))
@@ -226,7 +230,7 @@ module _ (K B : Set) (injG : GBF → B) (injC : MMI → B) (unitB : B) where
     --------------------------------------------------------------------
     -- The entries of the support, and the type of b.
 
-    comm-entry : ∀ v → In vs v → T (okTy k (nthY Φ v)) →
+    comm-entry : ∀ v → In vs v → T (okTyS sh? k (nthY Φ v)) →
                  trTy K′ Φ′ (GT.sY ρ (nthY Φ v)) [ σb ]ty ≡ trTy k Φ (nthY Φ v)
     comm-entry v p ok =
       let (A , eA) = lookup-some Φ v (CB.vs-lt v p)
@@ -236,7 +240,7 @@ module _ (K B : Set) (injG : GBF → B) (injC : MMI → B) (unitB : B) where
            (subst (λ X → varsY X ⊆ vs) (sym A≡) (CB.vs-closed v eA p))
            (CB.entries-at v p)
 
-    comm-res : T (okTy k Bb) → trTy K′ Φ′ (GT.sY ρ Bb) [ σb ]ty ≡ trTy k Φ Bb
+    comm-res : T (okTyS sh? k Bb) → trTy K′ Φ′ (GT.sY ρ Bb) [ σb ]ty ≡ trTy k Φ Bb
     comm-res ok = commTy Bb ok wB CB.bvsY
       (λ i q → CB.S-in i (elem-++r i (concatAt (GT.map (nthY Φ) vs)) _
                            (elem-++r i (atT b) _ (subst (λ X → In (atYM X) i) (sym eB) q))))

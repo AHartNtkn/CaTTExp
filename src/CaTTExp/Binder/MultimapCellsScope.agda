@@ -12,7 +12,7 @@
 module CaTTExp.Binder.MultimapCellsScope where
 
 open import CaTTExp.Prelude
-open import CaTTExp.Binder.Multimap using (MMI; mmi; atomFm)
+open import CaTTExp.Binder.Multimap using (MMI; mmi; atomFmS)
 open import CaTTExp.Binder.MultimapCells
 open import CaTTExp.Binder.GrayForm using (GBF)
 import CaTTExp.Binder.Syntax as Syntax
@@ -43,11 +43,17 @@ private
   self zero    = tt
   self (suc n) = self n
 
-module _ (K B : Set) (injG : GBF → B) (injC : MMI → B) (unitB : B) where
+-- The hypotheses on shpT: every shape's object is locally closed, and
+-- an admitted shape's object is scoped at every n (it mentions no
+-- free variable). For GCF (no shape admitted) the second is vacuous.
+module _ (K B : Set) (injG : GBF → B) (injC : MMI → B) (unitB : B)
+         (sh? : GB.Shape → Bool) (shpT : GB.Shape → Syntax.Tm K B)
+         (lc-shp : ∀ Θ → T (Syntax.lcTm? K B 0 (shpT Θ)))
+         (sc-shp : ∀ n Θ → T (sh? Θ) → T (Syntax.scTm? K B n (shpT Θ))) where
 
   open Syntax K B
   open SL K B using (T∧; ∧T; <-+; <-trans)
-  open CellsConstruction K B injG injC unitB
+  open CellsConstruction K B injG injC unitB sh? shpT
 
   ----------------------------------------------------------------------
   -- Substitutions of variables.
@@ -66,15 +72,15 @@ module _ (K B : Set) (injG : GBF → B) (injC : MMI → B) (unitB : B) where
 
   lc-fmV : ∀ x → T (lcTm? 0 (fmV x))
   lc-fmV (GB.obj _)  = tt
-  lc-fmV (GB.rep _)  = tt
+  lc-fmV (GB.rep Θ)  = lc-shp Θ
   lc-fmV (GB.shp _)  = tt
   lc-fmV (x GB.⊗ y)  = ∧T (lc-fmV x) (lc-fmV y)
   lc-fmV (x GB.\\ y) = ∧T (lc-fmV x) (lc-fmV y)
   lc-fmV (x GB.// y) = ∧T (lc-fmV x) (lc-fmV y)
 
-  sc-fmV : ∀ k n x → (∀ i → T (i <ℕ k) → T (i <ℕ n)) → T (atomFm k x) → T (scTm? n (fmV x))
+  sc-fmV : ∀ k n x → (∀ i → T (i <ℕ k) → T (i <ℕ n)) → T (atomFmS sh? k x) → T (scTm? n (fmV x))
   sc-fmV k n (GB.obj i)  lt p = lt i p
-  sc-fmV k n (GB.rep _)  lt ()
+  sc-fmV k n (GB.rep Θ)  lt p = sc-shp n Θ p
   sc-fmV k n (GB.shp _)  lt ()
   sc-fmV k n (x GB.⊗ y)  lt p = ∧T (sc-fmV k n x lt (∧-l _ _ p)) (sc-fmV k n y lt (∧-r _ _ p))
   sc-fmV k n (x GB.\\ y) lt p = ∧T (sc-fmV k n x lt (∧-l _ _ p)) (sc-fmV k n y lt (∧-r _ _ p))
@@ -160,7 +166,7 @@ module _ (K B : Set) (injG : GBF → B) (injC : MMI → B) (unitB : B) where
     eqMaybe-sound : ∀ m B → T (GT.eqMaybeTy m B) → m ≡ just B
     eqMaybe-sound (just A) B p = cong just (GB.eqTy-sound A B p)
 
-    sc-trTy : ∀ C → T (okTy k C) → T (GT.wf Φ C) → Below j (varsY C) → T (scTy? n (trTy k Φ C))
+    sc-trTy : ∀ C → T (okTyS sh? k C) → T (GT.wf Φ C) → Below j (varsY C) → T (scTy? n (trTy k Φ C))
     sc-trTy (GB.op ((x ∷ []) GB.▸ z)) p _ _ =
       ∧T (sc-fmV k n x atom-lt (∧-l _ _ p)) (sc-fmV k n z atom-lt (∧-r _ _ p))
     sc-trTy (GB.op ([] GB.▸ z)) p _ _ = ∧T tt (sc-fmV k n z atom-lt p)

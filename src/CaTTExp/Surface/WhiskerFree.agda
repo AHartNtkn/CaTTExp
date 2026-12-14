@@ -27,7 +27,8 @@
 --       every degree (`HasSesqui`). FreeAll.presP4ω is a concrete
 --       instance; the full V + S is one on paper.
 --   val, vs : the head valuation and its soundness (`ValSound`: every
---       accepted head's value is a cell of F_P(Δ) with the boundary its
+--       accepted head's value is a cell of F_P(Δ), using only Δ's
+--       generators, with the boundary its
 --       type prescribes). For uniform L, val is the forced lift (spec
 --       §2.2) and vs is the definition of acceptance.
 --   val-BK, val-LK : the value of a whisker head is the whiskered
@@ -35,6 +36,14 @@
 --       action right_{k+1,n} / left_{k+1,n} (j ≥ 1) of its two top
 --       generators. For uniform L: Lemma 6.2 again (forced with value
 --       the whiskered composite).
+--
+-- Not proved here (open-issues S50): (a) that the parameters side-BK0/
+-- BK/LK, vs and val-BK/LK are jointly satisfiable by a concrete side
+-- and val; (d) that ≐ (hence Base, Unit and the generated ≈) is
+-- non-degenerate for a concrete P, e.g. by a model separating distinct
+-- generators. Uniform L itself (side = its side condition, val = the
+-- forced lift, P = V + S) is an instance on paper only; `side` returning
+-- Bool presupposes a decidable side condition (cf. E15(a)).
 --
 -- Proved here: headR/headL (the image of a whisker head whose
 -- whiskering cell is an identity is the image of the whiskered cell,

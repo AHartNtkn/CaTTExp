@@ -20,8 +20,8 @@
 --     t →_A u is a generator of dimension dim A + 1 with faces ⟦t⟧, ⟦u⟧)
 --     and the generic environment η Γ, which is good with no hypothesis
 --     (`GoodEnv-η`);
---   * soundness: if every accepted head's value is a cell of F_P(Δ)
---     with the boundary its type prescribes (`ValSound`), then every
+--   * soundness: if every accepted head's value is a cell of F_P(Δ) (using
+--     only Δ's generators) with the boundary its type prescribes (`ValSound`), then every
 --     well-typed term t : A over Γ has an image that is a cell of
 --     F_P(Γ) with the boundary A prescribes (`Sound.sound-tm`). The
 --     step from heads to their instances is requirement 5

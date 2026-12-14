@@ -39,7 +39,7 @@
 --
 -- `presP4ω` is a concrete presentation: SigP's sesquicategory structure
 -- in every degree n ≥ 1, plus SigP's comparison operations and
--- equations (through degree 4, the transcription of
+-- equations (through degree 4 (directed `rules` excluded), the transcription of
 -- scripts/e6/reachability_theory.py). It is NOT the full presentation
 -- of V: V has comparison operations in every degree (an elementary
 -- interchanger for every pair k < l, spec §2.3), and those beyond

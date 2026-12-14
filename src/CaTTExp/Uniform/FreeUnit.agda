@@ -317,9 +317,8 @@ unitL k j {C} {Q} {c} dC eC dQ eQ dc ec pQ pc =
   where dF = fs-typed false (suc j) k dC eC
 
 ------------------------------------------------------------------------
--- Typing, boundaries and congruence of the whiskers (used to check that
--- the whiskered composite has the boundary of a whisker head,
--- Surface.WhiskerFreeVals).
+-- Typing, boundaries and congruence of the whiskers (for the planned
+-- joint-satisfiability check of open-issues S50(a); not yet used).
 
 private
   compOp∈ : ∀ k → _

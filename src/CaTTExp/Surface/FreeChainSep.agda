@@ -10,10 +10,12 @@
 -- dim B of a type arr B (var a) (var b), the chain δ_a under the source
 -- sign and δ_b under the target sign) and δ_i at level d. Its faces
 -- are then exactly the tables of its face variables (`gsrc-ok`,
--- `gtgt-ok`), so CaTTExp.Uniform.FreeChain.ChainEqs gives a FreeAll
--- model of presS on `genSet Γ`, and by soundness:
+-- `gtgt-ok`), so CaTTExp.Uniform.FreeChain.ChainEqs and
+-- CaTTExp.Uniform.FreeChainP4.ChainP4 give FreeAll models of presS and
+-- of presP4ω on `genSet Γ`, and by soundness, in F_presS(Γ) and (module
+-- `P4`) in F_presP4ω(Γ):
 --
---   * gen-distinct: gen d i ≐ gen d′ j in F_presS(Γ) forces i ≡ j;
+--   * gen-distinct: gen d i ≐ gen d′ j forces i ≡ j;
 --   * gen-not-id:   gen d i ≐ idT k c is impossible when k < d (in
 --                   particular for d = suc k, the dimension of idT k c).
 --
@@ -26,6 +28,7 @@ open Signature ∅
 import CaTTExp.Subst as SubstM
 open import CaTTExp.Uniform.FreeAll hiding (Sub; sub)
 open import CaTTExp.Uniform.FreeChain
+open import CaTTExp.Uniform.FreeChainP4 using (module ChainP4)
 
 module CaTTExp.Surface.FreeChainSep
   (side : Ctx → Ty → Tm → Tm → Bool)
@@ -137,27 +140,35 @@ module Sep (Γ : Ctx) (vc : VarCtx Γ) where
             (≡→≗ (sym (trans (cong (λ m → ev (tgtI m (η Γ))) e) (cong ev (lookup-η Γ b A eb)))))
 
   open ChainEqs (genSet Γ) (gT Γ) gsrc-ok gtgt-ok public using (chainModel; sound≗)
+  open ChainP4 (genSet Γ) (gT Γ) gsrc-ok gtgt-ok public using (chainModelP4; sound≗P4)
 
   ----------------------------------------------------------------------
-  -- Separation.
+  -- Separation, for any relation contained in equality of tables.
 
-  gen-distinct : ∀ {d d′ i j} → ¬ (i ≡ j) → ¬ (gen d i ≐ gen d′ j)
-  gen-distinct {d} {d′} {i} {j} ne p with sound≗ p | ord3 d d′
-  ... | e | EQ refl =
-    1≢0 (trans (sym (trans (tr-eq d false (gT Γ d i) false i) (trans (gT-eq Γ d i false i) (δ-same i))))
-        (trans (e d false i) (trans (tr-eq d false (gT Γ d j) false i) (trans (gT-eq Γ d j false i)
-               (δ-diff j i (λ q → ne (sym q)))))))
-  ... | e | LT q =
-    1≢0 (trans (sym (trans (tr-eq d′ false (gT Γ d′ j) false j) (trans (gT-eq Γ d′ j false j) (δ-same j))))
-        (trans (sym (e d′ false j)) (tr-gt d false (gT Γ d i) d′ false j q)))
-  ... | e | GT q =
-    1≢0 (trans (sym (trans (tr-eq d false (gT Γ d i) false i) (trans (gT-eq Γ d i false i) (δ-same i))))
-        (trans (e d false i) (tr-gt d′ false (gT Γ d′ j) d false i q)))
+  module Separate (_≈′_ : FTm → FTm → Set) (snd′ : ∀ {x y} → x ≈′ y → ev x ≗ ev y) where
+    gen-distinct : ∀ {d d′ i j} → ¬ (i ≡ j) → ¬ (gen d i ≈′ gen d′ j)
+    gen-distinct {d} {d′} {i} {j} ne p with snd′ p | ord3 d d′
+    ... | e | EQ refl =
+      1≢0 (trans (sym (trans (tr-eq d false (gT Γ d i) false i) (trans (gT-eq Γ d i false i) (δ-same i))))
+          (trans (e d false i) (trans (tr-eq d false (gT Γ d j) false i) (trans (gT-eq Γ d j false i)
+                 (δ-diff j i (λ q → ne (sym q)))))))
+    ... | e | LT q =
+      1≢0 (trans (sym (trans (tr-eq d′ false (gT Γ d′ j) false j) (trans (gT-eq Γ d′ j false j) (δ-same j))))
+          (trans (sym (e d′ false j)) (tr-gt d false (gT Γ d i) d′ false j q)))
+    ... | e | GT q =
+      1≢0 (trans (sym (trans (tr-eq d false (gT Γ d i) false i) (trans (gT-eq Γ d i false i) (δ-same i))))
+          (trans (e d false i) (tr-gt d′ false (gT Γ d′ j) d false i q)))
 
-  gen-not-id : ∀ {d i k c} → T (k <ℕ d) → ¬ (gen d i ≐ idT k c)
-  gen-not-id {d} {i} {k} {c} kd p =
-    1≢0 (trans (sym (trans (tr-eq d false (gT Γ d i) false i) (trans (gT-eq Γ d i false i) (δ-same i))))
-        (trans (sound≗ p d false i) (tr-gt k false (ev c) d false i kd)))
+    gen-not-id : ∀ {d i k c} → T (k <ℕ d) → ¬ (gen d i ≈′ idT k c)
+    gen-not-id {d} {i} {k} {c} kd p =
+      1≢0 (trans (sym (trans (tr-eq d false (gT Γ d i) false i) (trans (gT-eq Γ d i false i) (δ-same i))))
+          (trans (snd′ p d false i) (tr-gt k false (ev c) d false i kd)))
+
+  -- in F_presS(Γ)
+  open Separate _≐_ sound≗ public
+
+  -- in F_presP4ω(Γ), the comparison layer included
+  module P4 = Separate (Free._≐_ presP4ω (genSet Γ)) sound≗P4
 
 ------------------------------------------------------------------------
 -- Example: Γ₀ = (x : ⋆, y : ⋆, f : x → y).
@@ -180,3 +191,6 @@ module Example where
 
   f-not-id : ¬ (gen 1 2 ≐ idT 0 (gen 0 0))
   f-not-id = gen-not-id tt
+
+  f-not-id-P4 : ¬ (Free._≐_ presP4ω (genSet Γ₀) (gen 1 2) (idT 0 (gen 0 0)))
+  f-not-id-P4 = P4.gen-not-id tt

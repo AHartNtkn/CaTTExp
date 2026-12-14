@@ -505,6 +505,7 @@ import CaTTExp.Uniform.FreeP
 import CaTTExp.Uniform.FreeAll
 import CaTTExp.Uniform.FreeUnit
 import CaTTExp.Uniform.FreeChain
+import CaTTExp.Uniform.FreeChainP4
 import CaTTExp.Uniform.FreeP0
 import CaTTExp.Uniform.SuppAlg
 import CaTTExp.Uniform.GrayTab

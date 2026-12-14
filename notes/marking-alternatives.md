@@ -360,17 +360,8 @@ The response to `invertibility-certificates-r3.md` is filed with its verificatio
    - Since no fragment is maximal, further rules are added only when a construction needs them. Each needs a soundness proof of this kind.
 3. **Users who meet an invertible cell outside the evidence layer** declare it marked `inv` as a hypothesis, as in §9.2 item 3. That is the "ground axiom" extension of §10.2, made locally and explicitly.
 4. **Formalization (S21, this thread).** Encode (INV-clock) checking in `Gray/MarksSaturation.agda`, with the §9 example certified by it. The rule's soundness is the paper clock criterion; Agda checks only the certificate's well-typedness.
-   - **Done 2026-12-14** (`clock`, Example 4), in the r3 answer's convention: one object, words acting by post-composition. §10.2's "covers the §9 example" holds for the §9 pattern restated in that convention (x : a → a, tf := f ▹₀ t). §9 as written uses x : a → b and pre-composition, the mirror image. The mirror is not automatic in lax Gray models, so it is open (ledger S21 (e′)).
-   - **Analysis of the mirror (2026-12-14).**
-     - Reversing only the 1-cells turns lax interchangers into oplax ones, so the r3 proof does not transfer by that duality.
-     - The full dual, which reverses cells of every dimension, does preserve laxness. In the strict case, Ara–Maltsiniotis (arXiv 1607.00668) show that the odd dual and the even dual each swap the factors of the Gray tensor, so their composite preserves the order.
-     - Under the full dual:
-       - pre-composition becomes post-composition;
-       - u : s ⇒ t and v : t ⇒ s trade places, and the four hypotheses become the duals of the original four, so their invertibility is unchanged;
-       - f : 1_x ⇛ 1_x stays a cell between identities;
-       - invertible comparisons stay invertible.
-     - So for x : a → a, the pre-composition rule holds in M exactly when the post-composition rule holds in M's full dual, which is again a strict lax Gray model of the same kind. **[proved for strict models, modulo the cited duality; weak case sketch]**
-     - What stays open is x : a → b, with two objects, in either convention. The r3 proof works in the single hom of one object, so a hom H(b, a) acted on by H(a, a) is an extension of it, not an instance. §9's literal example has this form.
+   - **Done 2026-12-14** (`clock`, Example 4), in the r3 answer's convention. The words are endomorphisms of a acting by pre-composition (left whiskering, diagrammatic order), and x : a → b, which r3 states the criterion for explicitly ("typed equally for the action on a hom from a to a different object"). Example 4 is the §9 four-mark example itself, certified as r3 does it (s = 1_a, t = p, one prefix 1_a pointing to itself via the unit comparison). Soundness is r3's clock criterion, on paper.
+   - *Mirror (post-composition), not adopted.* A first encoding used post-composition and was corrected after review. A post-composition rule would follow from r3's rule in the full dual, which reverses every dimension and preserves laxness in the strict case (Ara–Maltsiniotis' Gray-tensor dualities). The argument also needs u, v to swap roles and each comparison to be replaced by its inverse. **[sketch]** No construction needs that rule, so it is not part of the layer.
 
 ## 11. Follow-up (2026-11-24): is invertibility special at all?
 

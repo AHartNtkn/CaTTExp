@@ -40,16 +40,16 @@
 --    dimension is CaTTExp.Gray.DesSideL (side-comp, side-id); here it
 --    is checked by evaluation on the examples (`wt`).
 --  * (INV-clock) (`clock`, S21 (e), 2026-12-14) is encoded in the
---    setting of the verified r3 answer: one object a, s, t and the words
---    endomorphisms of a acting by post-composition (tq := q ▹₀ t,
---    w′s := s ;₀ w′), x : a → a and f : 1_x ⇛ 1_x. The checker checks
---    the shapes, the evidence for the four hypotheses, a nonempty prefix
+--    convention of the verified r3 answer: s, t and the words are
+--    endomorphisms of an object a acting by pre-composition (left
+--    whiskering in diagrammatic order: tq := t ◃₀ q, w′s := w′ ;₀ s),
+--    x : a → b (r3 states the criterion for this two-object action as
+--    well as for b = a) and f : 1_x ⇛ 1_x. The checker checks the
+--    shapes, the evidence for the four hypotheses, a nonempty prefix
 --    list with in-range successor indices and checked comparisons
---    w ⇒ σ(w)·s, and that the cell is w₀f. Soundness is the clock
+--    w ⇒ σ(w)s, and that the cell is w₀f. Soundness is the clock
 --    criterion of the r3 answer, on paper, not encoded. Example 4 is the
---    §9 clock pattern in this convention; §9 itself states it with
---    x : a → b and pre-composition, the mirror image, which this rule
---    does not cover (ledger S21 (e′)).
+--    §9 / r3 four-mark example, certified as in r3.
 --  * The term t itself is assumed well-typed, as in `Gray.Marks`; the new
 --    terms introduced by evidence are type-checked (`wt`), and their types
 --    are then read off syntactically (`typeOf`), which agrees with the
@@ -67,7 +67,7 @@ open import CaTTExp.Gray.Pure
 open import CaTTExp.Gray.Marks ∅
 open import CaTTExp.Gray.Examples
   using (HComp; ichTy; comp; idc; vcomp; D₁)
-open import CaTTExp.DerivedBoundary using (rwT)
+open import CaTTExp.DerivedBoundary using (rwT; lwT)
 open import CaTTExp.Derived using (Dsk; dskSub)
 open import CaTTExp.GrayCtx.Natural using (dbl; aL)
 
@@ -172,48 +172,51 @@ mutual
      ∧ checkEv ms Γ l eL ∧ checkEv ms Γ r eR
   introN ms Γ t s s′ l r _ eL eR = false
 
-  -- (INV-clock) in the setting of the verified r3 answer (one object a;
-  -- s, t, words w : a → a; the action of a word is post-composition, so
-  -- tq := q ▹₀ t and w′s := s ;₀ w′; x : a → a and f : 1_x ⇛ 1_x a cell
-  -- of hom degree two). Checked: the shapes, evidence that u;v,
-  -- (tu);(tv), (tv);(tu) and tf are invertible, a nonempty W whose
-  -- successor indices are in range, for each entry a comparison
-  -- w ⇒ σ(w)·s with evidence, and that the cell is w₀f.
+  -- (INV-clock) in the setting of the verified r3 answer: s, t and the
+  -- words are endomorphisms of an object a, acting by pre-composition
+  -- (left whiskering, diagrammatic order: tq := t ◃₀ q, and the word
+  -- w′s := w′ ;₀ s acts as s first, then w′); x : a → b, possibly b = a,
+  -- and f : 1_x ⇛ 1_x a cell of hom degree two in the hom (a, b).
+  -- Checked: the shapes, evidence that u;v, (tu);(tv), (tv);(tu) and tf
+  -- are invertible, a nonempty W whose successor indices are in range,
+  -- for each entry a word w : a → a and a comparison w ⇒ σ(w)s with
+  -- evidence, and that the cell is w₀f.
   clockOK : Marks → Ctx → (c u v f t s : Tm) → Maybe Ty → Maybe Ty →
             Ev → Ev → Ev → Ev → List (Tm × Nat × Tm × Ev) → Bool
-  clockOK ms Γ c u v f t s (just (arr ⋆ a a′)) (just (arr (arr A₁ i i′) j j′)) e₁ e₂ e₃ e₄
-          W@((w₀ , _ , _ , _) ∷ _) =
-       (a ==Tm a′)
+  clockOK ms Γ c u v f t s (just (arr ⋆ a a′)) (just (arr (arr (arr ⋆ a″ b) i i′) j j′))
+          e₁ e₂ e₃ e₄ W@((w₀ , _ , _ , _) ∷ _) =
+       (a ==Tm a′) ∧ (a ==Tm a″)
      ∧ wt Γ u ∧ wt Γ v ∧ wt Γ f ∧ wt Γ t ∧ wt Γ s
      ∧ eqTy (typeOf Γ t) A₀
      ∧ eqTy (typeOf Γ u) (arr A₀ s t) ∧ eqTy (typeOf Γ v) (arr A₀ t s)
-     ∧ eqTy (just A₁) A₀ ∧ (j ==Tm j′) ∧ (j ==Tm idN i A₀) ∧ (i ==Tm i′)
+     ∧ (j ==Tm j′) ∧ (j ==Tm idN i Ax) ∧ (i ==Tm i′)
      ∧ checkEv ms Γ (compN 1 u (arr A₀ s t) s v) e₁
-     ∧ checkEv ms Γ (compN 1 tu (TU) tsW tv) e₂
-     ∧ checkEv ms Γ (compN 1 tv (TV) ttW tu) e₃
+     ∧ checkEv ms Γ (compN 1 tu TU tsW tv) e₂
+     ∧ checkEv ms Γ (compN 1 tv TV ttW tu) e₃
      ∧ checkEv ms Γ tf e₄
      ∧ wordsOK W
-     ∧ (c ==Tm whiskF w₀)
+     ∧ (c ==Tm act w₀)
     where
-      A₀ : Ty
+      A₀ Ax : Ty
       A₀ = arr ⋆ a a
-      post : Tm → Tm
-      post w = comp a a w a t        -- w then t, i.e. t·w as a word
+      Ax = arr ⋆ a b
+      pre : Tm → Tm
+      pre w = comp a a t a w           -- t then w, i.e. the word t·w acting on w's cells
       tsW ttW : Tm
-      tsW = post s
-      ttW = post t
+      tsW = pre s
+      ttW = pre t
       tu tv : Tm
-      tu = rwT 0 1 u (arr A₀ s t) a t
-      tv = rwT 0 1 v (arr A₀ t s) a t
+      tu = lwT 0 1 t a u (arr A₀ s t)
+      tv = lwT 0 1 t a v (arr A₀ t s)
       TU TV : Ty
       TU = arr A₀ tsW ttW
       TV = arr A₀ ttW tsW
       F : Ty
-      F = arr (arr A₀ i i) j j
+      F = arr (arr Ax i i) j j
+      act : Tm → Tm                    -- w f := w ◃₀ f
+      act w = lwT 0 2 w a f F
       tf : Tm
-      tf = rwT 0 2 f F a t
-      whiskF : Tm → Tm
-      whiskF w = rwT 0 2 f F a w
+      tf = act t
       nthW : Nat → List (Tm × Nat × Tm × Ev) → Maybe Tm
       nthW _       []                  = nothing
       nthW zero    ((w , _ , _ , _) ∷ _) = just w
@@ -227,7 +230,7 @@ mutual
           entryOK nothing   = false
           entryOK (just w′) =
                wt Γ w ∧ eqTy (typeOf Γ w) A₀ ∧ wt Γ cmp
-             ∧ eqTy (typeOf Γ cmp) (arr A₀ w (comp a a s a w′))
+             ∧ eqTy (typeOf Γ cmp) (arr A₀ w (comp a a w′ a s))   -- w ⇒ w′ ; s
              ∧ checkEv ms Γ cmp e
   clockOK ms Γ c u v f t s _ _ e₁ e₂ e₃ e₄ W = false
 
@@ -420,53 +423,56 @@ module Ex3 where
   _ = refl
 
 ------------------------------------------------------------------------
--- Example 4 (S21 (e)): (INV-clock) on the clock pattern of
--- notes/marking-alternatives.md §9 in the convention of the r3 answer
--- (one object, action by post-composition): s = 1_a, t = p, one prefix
--- word 1_a that is its own successor, with the unitor 1_a ⇒ 1_a ; 1_a
--- as comparison. The four hypotheses are made invertible by declared
+-- Example 4 (S21 (e)): (INV-clock) certifies the example of
+-- notes/marking-alternatives.md §9 (the r2/r3 four-mark example), as
+-- the r3 answer does: s = 1_a, t = p, one prefix word 1_a that is its
+-- own successor, with the unitor 1_a ⇒ 1_a ; 1_a as comparison; the
+-- root is 1_a ◃₀ f. The four hypotheses are made invertible by declared
 -- inverse data (cells l, r marked inv, with the identity as inverse),
 -- so that u, v and f stay unmarked.
+-- Γb: a0 b1, p2 : a → a, u3 : 1_a ⇒ p, v4 : p ⇒ 1_a, x5 : a → b,
+--     f6 : 1_x ⇛ 1_x.
 
 module Ex4 where
   open import CaTTExp.Gray.Examples using (comp)
-  aₐ pₐ uₐ vₐ xₐ fₐ : Tm
+  aₐ bₐ pₐ uₐ vₐ xₐ fₐ : Tm
   aₐ = v 0
-  pₐ = v 1
-  uₐ = v 2
-  vₐ = v 3
-  xₐ = v 4
-  fₐ = v 5
+  bₐ = v 1
+  pₐ = v 2
+  uₐ = v 3
+  vₐ = v 4
+  xₐ = v 5
+  fₐ = v 6
 
-  A₀ : Ty
+  A₀ Ax : Ty
   A₀ = arr ⋆ aₐ aₐ
+  Ax = arr ⋆ aₐ bₐ
 
   sₐ : Tm
   sₐ = idc aₐ
 
   Fₐ : Ty
-  Fₐ = arr (arr A₀ xₐ xₐ) (idN xₐ A₀) (idN xₐ A₀)
+  Fₐ = arr (arr Ax xₐ xₐ) (idN xₐ Ax) (idN xₐ Ax)
 
   Γb : Ctx
-  Γb = ε ▸ ⋆ ▸ A₀ ▸ arr A₀ sₐ pₐ ▸ arr A₀ pₐ sₐ ▸ A₀ ▸ Fₐ
+  Γb = ε ▸ ⋆ ▸ ⋆ ▸ A₀ ▸ arr A₀ sₐ pₐ ▸ arr A₀ pₐ sₐ ▸ Ax ▸ Fₐ
 
   -- the four hypothesis cells, as clockOK builds them
-  post : Tm → Tm
-  post w = comp aₐ aₐ w aₐ pₐ
+  pre : Tm → Tm
+  pre w = comp aₐ aₐ pₐ aₐ w
   tu tv tf uv tutv tvtu : Tm
-  tu   = rwT 0 1 uₐ (arr A₀ sₐ pₐ) aₐ pₐ
-  tv   = rwT 0 1 vₐ (arr A₀ pₐ sₐ) aₐ pₐ
-  tf   = rwT 0 2 fₐ Fₐ aₐ pₐ
+  tu   = lwT 0 1 pₐ aₐ uₐ (arr A₀ sₐ pₐ)
+  tv   = lwT 0 1 pₐ aₐ vₐ (arr A₀ pₐ sₐ)
+  tf   = lwT 0 2 pₐ aₐ fₐ Fₐ
   uv   = compN 1 uₐ (arr A₀ sₐ pₐ) sₐ vₐ
-  tutv = compN 1 tu (arr A₀ (post sₐ) (post pₐ)) (post sₐ) tv
-  tvtu = compN 1 tv (arr A₀ (post pₐ) (post sₐ)) (post pₐ) tu
+  tutv = compN 1 tu (arr A₀ (pre sₐ) (pre pₐ)) (pre sₐ) tv
+  tvtu = compN 1 tv (arr A₀ (pre pₐ) (pre sₐ)) (pre pₐ) tu
 
   tyOr : Maybe Ty → Ty
   tyOr (just A) = A
   tyOr nothing  = ⋆
 
   -- inverse data with the identity as inverse, for an endo-cell c : m → m
-  -- of type C = arr B m m, as two declared cells
   lTy rTy : Tm → Ty → Ty
   lTy c (arr B m m′) = arr (arr B m m) (compN (dim B) (idN m B) (arr B m m) m c) (idN m B)
   lTy c ⋆            = ⋆
@@ -487,8 +493,8 @@ module Ex4 where
   _ = refl
 
   msc : Marks
-  msc = (6 , minv) ∷ (7 , minv) ∷ (8 , minv) ∷ (9 , minv)
-      ∷ (10 , minv) ∷ (11 , minv) ∷ (12 , minv) ∷ (13 , minv) ∷ []
+  msc = (7 , minv) ∷ (8 , minv) ∷ (9 , minv) ∷ (10 , minv)
+      ∷ (11 , minv) ∷ (12 , minv) ∷ (13 , minv) ∷ (14 , minv) ∷ []
 
   idOf : Ty → Tm
   idOf (arr B m m′) = idN m B
@@ -505,32 +511,37 @@ module Ex4 where
   W : List (Tm × Nat × Tm × Ev)
   W = (sₐ , 0 , unitor , jud) ∷ []
 
-  root : Tm                        -- w₀ f = f ▹₀ 1_a
-  root = rwT 0 2 fₐ Fₐ aₐ sₐ
+  root : Tm                        -- w₀ f = 1_a ◃₀ f
+  root = lwT 0 2 sₐ aₐ fₐ Fₐ
 
-  -- the hypotheses check one by one
-  _ : checkEv msc Γc uv (ev uv C₁ 6) ≡ true
+  E₁ E₂ E₃ E₄ : Ev
+  E₁ = ev uv C₁ 7
+  E₂ = ev tutv C₂ 9
+  E₃ = ev tvtu C₃ 11
+  E₄ = ev tf C₄ 13
+
+  -- the hypotheses check one by one; u, v, f are not inv
+  _ : checkEv msc Γc uv E₁ ≡ true
   _ = refl
-  _ : checkEv msc Γc tf (ev tf C₄ 12) ≡ true
+  _ : checkEv msc Γc tf E₄ ≡ true
   _ = refl
   _ : (msc , Γc) ⊢ unitor inv ≡ true
   _ = refl
+  _ : (msc , Γc) ⊢ fₐ inv ≡ false
+  _ = refl
 
   -- (INV-clock) certifies the root; the judgment alone does not
-  _ : checkEv msc Γc root
-        (clock uₐ vₐ fₐ pₐ sₐ (ev uv C₁ 6) (ev tutv C₂ 8) (ev tvtu C₃ 10) (ev tf C₄ 12) W)
-      ≡ true
+  _ : checkEv msc Γc root (clock uₐ vₐ fₐ pₐ sₐ E₁ E₂ E₃ E₄ W) ≡ true
   _ = refl
   _ : (msc , Γc) ⊢ root inv ≡ false
   _ = refl
-  -- controls: without the f hypothesis's evidence, or with an empty or
-  -- out-of-range prefix list, it fails
-  _ : checkEv msc Γc root
-        (clock uₐ vₐ fₐ pₐ sₐ (ev uv C₁ 6) (ev tutv C₂ 8) (ev tvtu C₃ 10) jud W)
-      ≡ false
+  -- controls: no evidence for tf; an out-of-range successor; an empty
+  -- prefix list; the certificate aimed at f instead of 1_a ◃₀ f
+  _ : checkEv msc Γc root (clock uₐ vₐ fₐ pₐ sₐ E₁ E₂ E₃ jud W) ≡ false
   _ = refl
-  _ : checkEv msc Γc root
-        (clock uₐ vₐ fₐ pₐ sₐ (ev uv C₁ 6) (ev tutv C₂ 8) (ev tvtu C₃ 10) (ev tf C₄ 12)
-           ((sₐ , 1 , unitor , jud) ∷ []))
-      ≡ false
+  _ : checkEv msc Γc root (clock uₐ vₐ fₐ pₐ sₐ E₁ E₂ E₃ E₄ ((sₐ , 1 , unitor , jud) ∷ [])) ≡ false
+  _ = refl
+  _ : checkEv msc Γc root (clock uₐ vₐ fₐ pₐ sₐ E₁ E₂ E₃ E₄ []) ≡ false
+  _ = refl
+  _ : checkEv msc Γc fₐ (clock uₐ vₐ fₐ pₐ sₐ E₁ E₂ E₃ E₄ W) ≡ false
   _ = refl

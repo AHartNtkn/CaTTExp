@@ -329,6 +329,13 @@ Transport laws would still matter for:
 
 Whether V^tr is admissible is asked as Q3 of `conjectures/outbox/free-model-invertibility-r4.md`. If it is, (PT) and the INIT step can be stated over V^tr-algebras without changing the kernel's side-condition theory.
 
+### 9.4′ After the r4 answer (2026-12-14): V^tr is admissible
+
+The verified answer `conjectures/answered/free-model-invertibility-r4-2026-12-14.md` (Q3) shows that V^tr is admissible: all five requirements hold, and free equality stays decidable. V^tr is V plus exterior transport on both sides for every head. What this changes here:
+- *In V^tr-algebras the two readings coincide.* With transports on both sides, every contextual letter equals a bare letter with whiskered operands. So contextual `ord` is bare `ord`, and the argument of Proposition U3.2 applies: the inner marks are locality classes for maps between compact objects, hence reflective. INIT with X marked `iord` or `ord` is then sound in every algebra of a transport-closed admissible theory (U3.2 is at sketch level).
+- *The kernel's model class is every admissible theory* (spec §2.3), and V^tr-algebras are only some of them. The project has no mechanism for choosing a model class (no settings, `design-decisions.md` §1.8). So INIT-ord does not enter the kernel on this basis. The general question, closure of the contextual class under λ-filtered colimits in every admissible theory, stays open (S36(b)).
+- *The Hom clause* needs (PT), transport along the cotensor's transposition. Exterior transport of heads does not give it, so (PT) stays open (S36(c)).
+
 ### 9.5 Open, after this section
 
 - (b) INIT with `X : ⋆^{iord}` or `⋆^{ord}`: closure of the contextual class under λ-filtered colimits in locally presentable strict models (then reflective, by 9.3 and the reflection theorem); in-house, T1M.

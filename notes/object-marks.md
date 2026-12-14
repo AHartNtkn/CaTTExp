@@ -384,3 +384,13 @@ Consequences:
   - A genuine lax limit needs surjectivity onto cones as well. T does not have it, and the free V-algebra with a chosen lax limit is the place to look.
   - Added to the prompt as an observation and as the first fallback. The in-house attempt continues on (Inj).
 
+**Update 2026-12-14: lax limits of (I)-objects, and the ObsSplit reading** (`conjectures/answered/split-objects-lax-limits-2026-12-14.md`, verified).
+- *(I) is not closed under lax limits.* The lax arrow object of a (I)-object C can fail (I). The witness uses Q = G(M) with M₃ = M₄ = M₅ = ℤ, d₅ = 1, and an altered inner square ι₄(a, b) = (0, 0, ab(a + b)) on the arrow object. The split pair has labels 6 and 4. It still fails with an invertible cone comparison. For finite directed graphs, closure holds exactly when the graph is discrete. So dropping `lim-spl` was correct; only products of (I)-objects are (I).
+- *ObsSplit.* Close the Split pairs under postwhiskering by global 1-cells and outer unary cylinders against global 2-cells, and require every resulting equation that lands at C. Then:
+  - ObsSplit ⇒ (I);
+  - `ord` ⇒ ObsSplit;
+  - ObsSplit is closed under detecting cones of every shape and marking.
+  So ObsSplit has the three properties this section needs: it gives kernel soundness, it is implied by `ord`, and it would restore the `split` case of (O-lim) for all limits.
+- *Open.* Whether ObsSplit is minimal, and whether (II) implies it. Neither is needed for the three properties above.
+- Adopting ObsSplit is the split-marks thread's decision (S48(c)).
+

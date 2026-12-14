@@ -32,7 +32,10 @@
 -- S : T → μ (`SAlg`).  With h : μ → T from initiality, S ∘ h ≅ id by
 -- uniqueness, so μ is a retract up to natural isomorphism of the trunc 0
 -- category T, hence trunc 0.  No function extensionality is used.
--- The hypothesis is satisfiable: T itself is an initial inv-model
+-- The hypothesis is satisfiable: when every A₀ o is trunc 0 (T is
+-- defined only under this hypothesis), T itself is an initial inv-model
+-- in the sense of `InitialInv`, whose uniqueness clause asks for a
+-- natural isomorphism of underlying functors, not an algebra 2-cell
 -- (`TC-initial`: existence by `SAlg`; uniqueness because every pseudo
 -- endomap h of T has an arrow t → h t, built by induction on t from
 -- the square of h and, at s_j⁻, from TInv's η and ε; T is a thin

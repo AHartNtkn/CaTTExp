@@ -24,7 +24,8 @@
 --                    the ps* factor of (PS-fac). (OBJ-k) is kept.)
 --    `checkEv` decides it by structural recursion on the evidence. The
 --    evidence `jud` coincides with the judgment by definition
---    (`jud-conservative`, which holds by refl), and the layer fixes both
+--    (`jud-conservative`, via `judgeM-conservative`: the checker reads
+--    term marks, `checkEv ms = checkEvT ms []`), and the layer fixes both
 --    examples. inv-intro checks that the evidence terms s, s′, l, r are
 --    well-typed in Γ with the certified checker (`wt`).
 --
@@ -45,7 +46,8 @@
 --    whiskering in diagrammatic order: tq := t ◃₀ q, w′s := w′ ;₀ s),
 --    x : a → b (r3 states the criterion for this two-object action as
 --    well as for b = a) and f : 1_x ⇛ 1_x. The checker checks the
---    shapes, the evidence for the four hypotheses, a nonempty prefix
+--    shapes, that the four hypothesis cells are well typed, the
+--    evidence for the four hypotheses, a nonempty prefix
 --    list with in-range successor indices and checked comparisons
 --    w ⇒ σ(w)s, and that the cell is w₀f. Soundness is the clock
 --    criterion of the r3 answer, on paper, not encoded. Example 4 is the
@@ -186,8 +188,8 @@ mutual
   -- and f : 1_x ⇛ 1_x a cell of hom degree two in the hom (a, b).
   -- Checked: the shapes, that the four cells u;v, (tu);(tv), (tv);(tu)
   -- and tf are well typed (so that the checks substitute, MarksEvSubst)
-  -- with evidence that they are invertible, a nonempty W whose successor indices are in range,
-  -- for each entry a word w : a → a and a comparison w ⇒ σ(w)s with
+  -- with evidence that they are invertible, a nonempty W whose
+  -- successor indices are in range, for each entry a word w : a → a and a comparison w ⇒ σ(w)s with
   -- evidence, and that the cell is w₀f.
   clockOK : Marks → TMarks → Ctx → (c u v f t s : Tm) → Maybe Ty → Maybe Ty →
             Ev → Ev → Ev → Ev → List (Tm × Nat × Tm × Ev) → Bool

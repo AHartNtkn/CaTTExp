@@ -334,6 +334,7 @@ import CaTTExp.Strict.Lift
 import CaTTExp.Strict.FreeGlob
 import CaTTExp.Gray.Marks
 import CaTTExp.Gray.MarksClauses
+import CaTTExp.Gray.ObjSeg
 import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples
 import CaTTExp.Gray.MarksSaturation
@@ -474,6 +475,7 @@ import CaTTExp.Descent.DJOneTruncated
 -- F11f: HITs via INIT (notes/higher-inductive.md)
 import CaTTExp.HIT.DependentElim
 import CaTTExp.HIT.DirectedSquash
+import CaTTExp.HIT.LaxRec
 -- F12b: coinductive objects from INIT (notes/coinductive.md)
 import CaTTExp.Coinductive.Streams
 import CaTTExp.Coinductive.ConstArity

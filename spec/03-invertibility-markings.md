@@ -86,6 +86,8 @@ Below, `coh_{Γ,A}[γ]` is an L-coherence and g ranges over the generators of U(
 (PS-fac)    some dⱼ ≥ 1 with xⱼ[γ] ps*, and some i < j with dᵢ ≥ 1    ⇒  g[γ] inv
 (INV⇒PS)    t inv and hd(t) ≥ 1                                      ⇒  t ps
 (OBJ-k)     the 0-target of t is C, C grpd_k, hd(t) ≥ k              ⇒  t inv
+(OBJ-seg)   g = x₁ ⊗ … ⊗ xₙ, some p < m with Σ_{p<h≤m} dₕ ≥ k and the
+            0-target of xₘ[γ] grpd_k                                  ⇒  g[γ] inv
 ```
 
 Pseudo is **one-sided**: (PS-fac) needs the *later* factor to be pseudo. (INV-fac) and (INV-obj) are symmetric.
@@ -107,6 +109,7 @@ Pseudo is **one-sided**: (PS-fac) needs the *later* factor to be pseudo. (INV-fa
 - Lemma 2.2 (pseudo factor), via C1′ of the gray-vs-cartesian theorem, gives (PS-fac).
 - Lemma 2.3 (pasting composites of invertible cells are invertible) gives (OP-inv) and (OP-ps).
 - (OBJ-k): Campion's Gray tensor on Cat_n is the reflection τ_n of the one on Cat_ω.
+- (OBJ-seg) (added 2026-12-14, `notes/uniform-marks.md` §9.5): the block (p, m] is inv by (OBJ-k), then Lemma 2.1. Without it the rules are incomplete: α ⊗ β ⊗ δ with the middle object `grpd_2` is invertible, and is derivably inv as G(G(α, β), δ) but not as one head. With it the rules decide `inv` exactly at 𝔉 with any `inv`, `ord` and `grpd_k` marks (Proposition 9.3 there). Over V + S its analogue (OBJ-node_V) treats such a node of the bracketing tree as an invertible leaf in criterion (1) (sound, argued).
 - The strict model (strict ω-Cat with the Ara–Maltsiniotis tensor and strict inverses) is covered by the same arguments with functoriality in place of localisation.
 
 **Non-collapse.** No rule makes an unmarked interchanger invertible: every derivation of `inv` ends in (COH-inv), a mark, or a rule with a marked premise. So L with marks is still strictly more general than P.

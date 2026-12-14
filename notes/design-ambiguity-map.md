@@ -4,6 +4,8 @@
 
 *Update 2026-12-14 (LSF, `limits-free-soundness.md`): D2, D4, D14 and E8 are closed; E11, C5a, B4, B17, B20, B21, B23 and C3 are reduced to [argued] steps awaiting an independent check. The rows of §2 for limits, free objects and derived constructions are updated in the ledger.*
 
+*Update 2026-12-14 (review, `limits-free-soundness.md` §10): the independent check is done. Proposition C (restated), C5w, Proposition T and C3a pass. §5's universal-property route to transfor composition is circular, so B4 composition is proved only where the composite context is homotopical (B4-g open). B17 covers unmarked diagram generators only (B17-m, B17-o open).*
+
 ## 0. Reading guide
 
 Every open item falls into one of three kinds.

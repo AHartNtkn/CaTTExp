@@ -10,10 +10,10 @@
 --   (COH-inv)  coherence-case coh                               ⇒ inv
 --   (OP-inv)   op-case coh, every top generator g has g[γ] inv  ⇒ inv
 --   (OP-ps)    op-case coh, every top g: g[γ] inv, or some xⱼ in g
---              with dⱼ ≥ 1 and xⱼ[γ] ps*                        ⇒ ps
+--              with dⱼ ≥ 1 and xⱼ[γ] ps                         ⇒ ps
 --   (INV-fac)  some i, dᵢ ≥ 1, xᵢ[γ] inv                        ⇒ g[γ] inv
 --   (INV-obj)  all dᵢ = 0 and all xᵢ[γ] inv                     ⇒ g[γ] inv
---   (PS-fac)   some j, dⱼ ≥ 1, xⱼ[γ] ps*, some i < j, dᵢ ≥ 1     ⇒ g[γ] inv
+--   (PS-fac)   some j, dⱼ ≥ 1, xⱼ[γ] ps, some i < j, dᵢ ≥ 1      ⇒ g[γ] inv
 --   (INV⇒PS)   t inv and hd(t) ≥ 1                              ⇒ t ps
 --   (PS*)      hd(t) = 0, or t ps and (hd(t) = 1, or s ps* and
 --              u ps* for t : s → u)                             ⇒ t ps*
@@ -25,8 +25,11 @@
 -- new term formers, which the core syntax does not have. Nothing
 -- below derives a term; the judgments only classify existing terms.
 --
--- (PS-fac) and (OP-ps) take ps* premises, as in the revised §1.2; the
--- variant with plain ps premises is Conjecture 2.2′ and is not encoded.
+-- (PS-fac) and (OP-ps) take top-only ps premises (2026-12-14, ledger
+-- S47; sound by Theorem 2.2′ of notes/invertibility-markings.md §2).
+-- The earlier rule with ps* premises is kept for comparison in
+-- CaTTExp.Gray.MarksPsRelax (`psFac*`, `grayPs*`, `judge*`), which
+-- also proves the new premises are implied by the old ones.
 --
 -- Encoding choices: `inv`, `ps` and `ps*` are computed together on raw terms
 -- (`judge`), with the type of a term read off syntactically (lookup
@@ -116,7 +119,7 @@ pos (suc _) = true
 -- (PS-fac): scanning left to right, `seen` records a positive factor.
 psFac : Bool → List (Nat × IP) → Bool
 psFac seen []             = false
-psFac seen ((d , j) ∷ xs) = (seen ∧ pos d ∧ jpss j) ∨ psFac (seen ∨ pos d) xs
+psFac seen ((d , j) ∷ xs) = (seen ∧ pos d ∧ jps j) ∨ psFac (seen ∨ pos d) xs
 
 -- g[γ] inv, from the dimensions and judgments of its factors.
 grayInv : List (Nat × IP) → Bool
@@ -127,7 +130,7 @@ grayInv xs =
 
 -- The premise of (OP-ps) for one top generator.
 grayPs : List (Nat × IP) → Bool
-grayPs xs = grayInv xs ∨ any (λ x → pos (fst x) ∧ jpss (snd x)) xs
+grayPs xs = grayInv xs ∨ any (λ x → pos (fst x) ∧ jps (snd x)) xs
 
 -- The factors of a generator: dimension and judgment of each image.
 facOf : List El → List IP → Tuple → List (Nat × IP)

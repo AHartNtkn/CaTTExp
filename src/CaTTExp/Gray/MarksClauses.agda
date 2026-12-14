@@ -5,7 +5,7 @@
 -- U1 reads a coherence's marks from the marks of its arguments
 -- through one judgment, (COH).  The kernel decides (COH) by a list of
 -- clauses, each "when <head data>, if <positive formula over atoms
--- 'argument w has inv / ps*'>".  `CaTTExp.Binder.FreeModelMarkPos`
+-- 'argument w has inv / ps'>".  `CaTTExp.Binder.FreeModelMarkPos`
 -- proves, for its own (binder-syntax) clause type, that such clause
 -- lists inherit renaming, substitution and upward closure from
 -- monotonicity alone.  This module proves the same shape (positive
@@ -47,13 +47,13 @@ open import CaTTExp.Gray.Marks 𝕊
 -- marks of the arguments.
 
 data Kind : Set where
-  kinv kpss : Kind
+  kinv kps : Kind
 
 open import CaTTExp.PosFormula (Nat × Kind) public
 
 val : List IP → Nat × Kind → Bool
 val comps (w , kinv) = jinv (nthIP w comps)
-val comps (w , kpss) = jpss (nthIP w comps)
+val comps (w , kps) = jps (nthIP w comps)
 
 ------------------------------------------------------------------------
 -- The bodies.
@@ -61,12 +61,12 @@ val comps (w , kpss) = jpss (nthIP w comps)
 invFacB objB psAnyB : List El → Tuple → Pos
 invFacB cs g = anyP (λ w → gd (pos (dimOf cs w)) (atom (w , kinv))) g
 objB    cs g = allP (λ w → gd (not (pos (dimOf cs w))) (atom (w , kinv))) g
-psAnyB  cs g = anyP (λ w → gd (pos (dimOf cs w)) (atom (w , kpss))) g
+psAnyB  cs g = anyP (λ w → gd (pos (dimOf cs w)) (atom (w , kps))) g
 
 psFacB : List El → Bool → Tuple → Pos
 psFacB cs seen []       = no
 psFacB cs seen (w ∷ ws) =
-  gd (seen ∧ pos (dimOf cs w)) (atom (w , kpss)) ∨ᵖ psFacB cs (seen ∨ pos (dimOf cs w)) ws
+  gd (seen ∧ pos (dimOf cs w)) (atom (w , kps)) ∨ᵖ psFacB cs (seen ∨ pos (dimOf cs w)) ws
 
 grayInvB grayPsB : List El → Tuple → Pos
 grayInvB cs g = invFacB cs g ∨ᵖ (objB cs g ∨ᵖ psFacB cs false g)
@@ -101,15 +101,15 @@ module _ (cs : List El) (comps : List IP) where
   psFac-eval seen []      = refl
   psFac-eval seen (w ∷ g) =
     cong₂ _∨_
-      (trans (sym (∧-assoc seen (pos (dimOf cs w)) (jpss (nthIP w comps))))
-             (sym (gd-eval v (seen ∧ pos (dimOf cs w)) (atom (w , kpss)))))
+      (trans (sym (∧-assoc seen (pos (dimOf cs w)) (jps (nthIP w comps))))
+             (sym (gd-eval v (seen ∧ pos (dimOf cs w)) (atom (w , kps)))))
       (psFac-eval (seen ∨ pos (dimOf cs w)) g)
 
   psAny-eval : ∀ g →
-    any (λ x → pos (fst x) ∧ jpss (snd x)) (facOf cs comps g) ≡ evalP v (psAnyB cs g)
+    any (λ x → pos (fst x) ∧ jps (snd x)) (facOf cs comps g) ≡ evalP v (psAnyB cs g)
   psAny-eval []      = refl
   psAny-eval (w ∷ g) =
-    cong₂ _∨_ (sym (gd-eval v (pos (dimOf cs w)) (atom (w , kpss)))) (psAny-eval g)
+    cong₂ _∨_ (sym (gd-eval v (pos (dimOf cs w)) (atom (w , kps)))) (psAny-eval g)
 
   grayInv-eval : ∀ g → grayInv (facOf cs comps g) ≡ evalP v (grayInvB cs g)
   grayInv-eval g =

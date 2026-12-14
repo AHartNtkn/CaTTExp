@@ -38,13 +38,13 @@ open import CaTTExp.Uniform.Marks using (Setting; innerLaw; rSplit; GCase; isCoh
 open import CaTTExp.Uniform.MarksRepaired hiding (Pos)
 
 data Kind : Set where
-  kinv kpss kiord kord : Kind
+  kinv kps kiord kord : Kind
 
 open import CaTTExp.PosFormula (Nat × Kind) public
 
 valC : List Comp → Nat × Kind → Bool
 valC cs (w , kinv)  = jinv (jdg (nthC w cs))
-valC cs (w , kpss)  = jpss (jdg (nthC w cs))
+valC cs (w , kps)  = jps (jdg (nthC w cs))
 valC cs (w , kiord) = isI (om (nthC w cs))
 valC cs (w , kord)  = isO (om (nthC w cs))
 
@@ -59,7 +59,7 @@ objB : BTree → Pos
 objB t = allP (λ x → gd (not (pos (fst x))) (atom (snd x , kinv))) (leaves t)
 
 psBinB : BTree → Pos
-psBinB (node (leaf d₁ _) (leaf d₂ j)) = gd (pos d₁ ∧ pos d₂) (atom (j , kpss))
+psBinB (node (leaf d₁ _) (leaf d₂ j)) = gd (pos d₁ ∧ pos d₂) (atom (j , kps))
 psBinB (leaf _ _)                     = no
 psBinB (node (leaf _ _) (node _ _))   = no
 psBinB (node (node _ _) _)            = no
@@ -71,12 +71,12 @@ grayInvUB t = critB t ∨ᵖ (objB t ∨ᵖ psBinB t)
 gInvFacB gObjB gPsAnyB : List (Nat × Nat) → Pos
 gInvFacB g = anyP (λ x → gd (pos (fst x)) (atom (snd x , kinv))) g
 gObjB    g = allP (λ x → gd (not (pos (fst x))) (atom (snd x , kinv))) g
-gPsAnyB  g = anyP (λ x → gd (pos (fst x)) (atom (snd x , kpss))) g
+gPsAnyB  g = anyP (λ x → gd (pos (fst x)) (atom (snd x , kps))) g
 
 gPsFacB : Bool → List (Nat × Nat) → Pos
 gPsFacB seen []            = no
 gPsFacB seen ((d , i) ∷ g) =
-  gd (seen ∧ pos d) (atom (i , kpss)) ∨ᵖ gPsFacB (seen ∨ pos d) g
+  gd (seen ∧ pos d) (atom (i , kps)) ∨ᵖ gPsFacB (seen ∨ pos d) g
 
 gInvB gPsB : List (Nat × Nat) → Pos
 gInvB g = gInvFacB g ∨ᵖ (gObjB g ∨ᵖ gPsFacB false g)
@@ -141,8 +141,8 @@ module Eval (S : Setting) (h : Head) (cs : List Comp) where
 
   psBin-eval : ∀ t → psBin cs t ≡ evalP v (psBinB t)
   psBin-eval (node (leaf d₁ _) (leaf d₂ j)) =
-    trans (sym (∧-assoc (pos d₁) (pos d₂) (jpss (jdg (nthC j cs)))))
-          (sym (gd-eval v (pos d₁ ∧ pos d₂) (atom (j , kpss))))
+    trans (sym (∧-assoc (pos d₁) (pos d₂) (jps (jdg (nthC j cs)))))
+          (sym (gd-eval v (pos d₁ ∧ pos d₂) (atom (j , kps))))
   psBin-eval (leaf _ _)                   = refl
   psBin-eval (node (leaf _ _) (node _ _)) = refl
   psBin-eval (node (node _ _) _)          = refl
@@ -168,15 +168,15 @@ module Eval (S : Setting) (h : Head) (cs : List Comp) where
   gPsFac-eval seen []            = refl
   gPsFac-eval seen ((d , i) ∷ g) =
     cong₂ _∨_
-      (trans (sym (∧-assoc seen (pos d) (jpss (jdg (nthC i cs)))))
-             (sym (gd-eval v (seen ∧ pos d) (atom (i , kpss)))))
+      (trans (sym (∧-assoc seen (pos d) (jps (jdg (nthC i cs)))))
+             (sym (gd-eval v (seen ∧ pos d) (atom (i , kps)))))
       (gPsFac-eval (seen ∨ pos d) g)
 
   gPsAny-eval : ∀ g →
-    any (λ x → pos (fst x) ∧ jpss (snd x)) (facs cs g) ≡ evalP v (gPsAnyB g)
+    any (λ x → pos (fst x) ∧ jps (snd x)) (facs cs g) ≡ evalP v (gPsAnyB g)
   gPsAny-eval []      = refl
   gPsAny-eval (x ∷ g) =
-    cong₂ _∨_ (sym (gd-eval v (pos (fst x)) (atom (snd x , kpss)))) (gPsAny-eval g)
+    cong₂ _∨_ (sym (gd-eval v (pos (fst x)) (atom (snd x , kps)))) (gPsAny-eval g)
 
   gInv-eval : ∀ g → grayInv (facs cs g) ≡ evalP v (gInvB g)
   gInv-eval g = cong₂ _∨_ (gInvFac-eval g) (cong₂ _∨_ (gObj-eval g) (gPsFac-eval false g))

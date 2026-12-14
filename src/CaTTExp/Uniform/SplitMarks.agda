@@ -2,6 +2,13 @@
 -- Split marks: the two crossing laws as object marks in the context
 -- (ledger S31; notes/design-decisions.md §1.8; spec §2.3, §3.6).
 --
+-- SUPERSEDED 2026-12-14 (notes/split-marks-review.md, ledger S48): the
+-- split marks are no longer part of the kernel. The rules this module
+-- checks are kept as a record of the removed design; the current rules
+-- are CaTTExp.Uniform.NoSplitMarks (MarksRepaired at the setting ∅).
+-- `law-trivial` (Degree4) is still used: it is why `ord` implies the
+-- split laws inside the mixed-`ord` decision device.
+--
 -- Until 2026-11-24 the inner composite-crossing law (left split) and
 -- the right split R were file-level switches: a development declared a
 -- setting S ⊆ {inner law, R} once, and every coherence was checked in

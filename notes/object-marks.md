@@ -1,5 +1,7 @@
 # Object marks on object terms (ledger S36)
 
+*2026-12-14 (ledger S48, `split-marks-review.md`): `lsplit` and `rsplit` are no longer object marks. The statements below about them are historical; the atoms are now `trunc n`, `grpd_k`, `iord`, `ord`.*
+
 Owner: MKL. Agda: `src/CaTTExp/Uniform/ObjectMarks.agda`. Spec: §3.2, §9.1.
 
 ## 0. Summary

@@ -10,11 +10,11 @@ The lax core keeps all of chapter 1: the same syntax, the same judgments, the sa
 
 - **Plain CaTT, written P** (chapter 1). The side condition is Finster–Mimram's *variable check*: a coherence of type t → u is accepted if t and u each use every variable of Δ, or if t uses exactly the variables of Δ's source boundary and u those of its target boundary (chapter 1, §1.4). Interchange is an equation here, so the two composites are the same cell, and coherences between them are accepted in both directions and are invertible. In 𝒦 this means α and β commute up to an invertible cell: transformations are pseudo. The device that decides the check is the free strict ω-category ν(λΔ) on Δ.
 - **Two-tier L.** The side condition is the *crossing-aware check*. When a cell in the hom 𝒦(x, y) and a cell in 𝒦(y, z) are composed across the object y, swapping their order is a **directed** step, the interchanger χ_{α,β} : (f◁β);(α▷g′) → (α▷g);(f′◁β). So the coherence from "β first" to "α first" is accepted and the reverse is rejected: transformations are lax, and χ is their naturality cell. Inside one hom, where cells compose within a single object's hom, interchange stays an equation, as in P. Hence "two tiers": directed across objects, strict within a hom. Its device is the free Gray-enriched category 𝔉(Δ), whose homs are Gray tensors (§2.5). The implemented checker runs this version with a stronger coherence clause (§2.5).
-- **Uniform L.** The crossing-aware check at **every** level, also inside a hom. For two 2-cells a, b composed inside one hom, swapping them is again a directed step, so Eckmann–Hilton becomes a pair of directed cells b ∗ a ⇛ a ∗ b and a ∗ b ⇛ b ∗ a, not inverse to each other (§2.3, example (c)). This is **the kernel**. Its device is the free object F_{V+S}(Δ), where V is the least theory in which every interchanger is a directed cell. S(Δ) is the marking of Δ's objects by crossing laws (left split, right split R), and V + S(Δ) imposes each law only on the crossings landing in an object marked with it; with no marks the device is F_V(Δ). The split marks are explained in §2.3.
+- **Uniform L.** The crossing-aware check at **every** level, also inside a hom. For two 2-cells a, b composed inside one hom, swapping them is again a directed step, so Eckmann–Hilton becomes a pair of directed cells b ∗ a ⇛ a ∗ b and a ∗ b ⇛ b ∗ a, not inverse to each other (§2.3, example (c)). This is **the kernel**. Its device is the free object F_V(Δ), where V is the least theory in which every interchanger is a directed cell; the inner letters landing in objects marked `ord` (chapter 3) are set to identities (§2.3).
 
 | Version | Side condition | Decided in | Role |
 |---|---|---|---|
-| **uniform L** | crossing-aware at every level | F_{V+S(Δ)}(Δ) | **the kernel** (§2.3) |
+| **uniform L** | crossing-aware at every level | F_V(Δ), `ord` objects killed | **the kernel** (§2.3) |
 | **two-tier L** | crossing-aware across objects, an equation within a hom | 𝔉(Δ) | the implemented checker, with a stronger coherence clause (§2.5) |
 | **plain CaTT (P)** | variable check, interchange an equation | ν(λΔ) | the reference instance of chapter 1 (§2.2) |
 
@@ -46,7 +46,7 @@ Var is Finster–Mimram's syntactic set of variables used by a term and its type
 
 For 𝕋 = ν the image equality is automatic: two parallel terms that use every variable both have full support in ν(λΓ), so they are equal by support-determines-cells. So the ν row is exactly plain CaTT's variable check. For 𝔉 and F_{V+S} the image equality is a real condition, and it is what keeps interchange directed: "β first" and "α first" use the same variables but have different images (example (a)).
 
-**Interpretation of the coherence (the forced lift).** For ν and 𝔉, c is unique by support-determines-cells, and it is the interpretation. In F_{V+S}(Γ) it need not be unique: distinct cells can share a Gray image and stay unconnected even after every inner letter is inverted (the loop H against 1_w on Σ[2] ∨ Σ[2]; the strip routes u, v of §2.3 (b) without lsplit; ledger E13). The rule therefore carries one more condition for 𝕋 = V + S:
+**Interpretation of the coherence (the forced lift).** For ν and 𝔉, c is unique by support-determines-cells, and it is the interpretation. In F_{V+S}(Γ) it need not be unique: distinct cells can share a Gray image and stay unconnected even after every inner letter is inverted (the loop H against 1_w on Σ[2] ∨ Σ[2]; the strip routes u, v of §2.3 (b) without the left split; ledger E13). The rule therefore carries one more condition for 𝕋 = V + S:
 
 ```
 (forced)  all simple witnesses have the same value.
@@ -54,7 +54,7 @@ For 𝕋 = ν the image equality is automatic: two parallel terms that use every
 
 A *witness* is a path of letters ⟦t⟧ → ⟦u⟧ in F_{V+S}(Γ) that satisfies the clause above (its projection has full support, or it is the empty path in the coherence case). It is *simple* if it visits no vertex twice. The head is accepted iff a witness exists and (forced) holds, and the coherence is interpreted by that common value c_{Γ,A}. Every witness yields a simple one by cutting out cycles: a cycle projects to an identity of the loop-free 𝔉(Γ), so it adds no support. For ν and 𝔉, (forced) always holds, so the P and two-tier rows are unchanged.
 - In the coherence case the only simple path ⟦t⟧ → ⟦t⟧ is the empty one, so (forced) holds and c is the identity, whatever loops ⟦t⟧ carries.
-- In the operation case (forced) is a real condition. Example: the strip head of §2.3 (b) is rejected when C is unmarked or marked rsplit only, because u and v are both simple witnesses. Both cells remain terms: u is coh_ι[A₁ ∗ A₂, B], and v is a composite of two coherences.
+- In the operation case (forced) is a real condition. Example: the strip head of §2.3 (b) is rejected when C is not `ord`, because u and v are both simple witnesses. Both cells remain terms: u is coh_ι[A₁ ∗ A₂, B], and v is a composite of two coherences.
 
 Because substitution never changes a coherence's head, ⟦coh_{Γ,A}[σ]⟧ := σ_*(c_{Γ,A}) is stable under substitution (requirement 5). The value is determined by the free object alone, so every letter-preserving isomorphism of free objects (for example the duality of §2.7) respects it.
 
@@ -83,9 +83,9 @@ By support-determines-cells the operation clause is the support condition `supp(
 
 **Source.** `notes/design-decisions.md` §1.1; `notes/pseudo-vs-gray.md` §3.2–3.3, §3.6 (Theorem 2); `notes/lax-sc-completeness.md` §3–4; `notes/semantics-gaps.md` §2; ledger E1, S11, S29, S30.
 
-## 2.3 The kernel: the side condition computed in V + S(Δ)
+## 2.3 The kernel: the side condition computed in V, with `ord` objects killed
 
-Throughout, V + S for S ⊆ {left split, R} is V with the laws of S added everywhere; the kernel uses V + S(Δ), which imposes each law only where the marks of the coherence's own context put it (below). When every object of Δ carries the same set S, V + S(Δ) = V + S on Δ.
+Throughout, V + S for a set S of laws is V with the laws of S added. The kernel's acceptance reads V and the `ord` marks of the coherence's own context, nothing else (below). The theories V + S for S ⊆ {left split, R} appear only as decision devices and in statements about the generality of V.
 
 ### The theory V
 
@@ -99,35 +99,27 @@ An **admissible** theory is a strict theory on the T₁₂ signature (strict ass
 
 **V** is the forced base B together with the guarded round-5 equations. On every finite pasting diagram Γ, F_V(Γ) maps generator-preservingly into F_E(Γ) for every admissible E. So a directed cell or an equality exists in F_V(Γ) **iff** it exists in every admissible theory. V is the least admissible theory on pasting diagrams.
 
-### The split marks
+### The split laws (devices, not marks)
 
-Two laws of T₁₂ are **visible** on pasting diagrams, meaning that imposing them changes some free object F(Γ):
+Two laws of T₁₂ are **visible** on pasting diagrams in degree 4, meaning that imposing them changes some free object F(Γ):
 - the **left split** (the inner composite-crossing law): the direct crossing of A₁ ∗ A₂ past B equals the paste of the crossings of A₁ and of A₂;
 - the **right split** R: the mirror statement, splitting a composite right operand.
 
-Both are splits of an interchanger along a k-cell with k ≥ 1, so both sides of each law are built from inner letters, identities, composition and whiskering only. (The splits along a 0-cell, for outer interchangers, are axioms of the base B, so they are in V.) At degree 4 this is **Agda-checked** (`Join/SwitchLaws.law-inner`, `Uniform/SplitMarks.Degree4.law-trivial`; that the two sides are parallel is by the typing of T, not mechanized); in higher degrees the law schema is the same at every level k ≥ 1 (`notes/closed-structure.md` §D.4.3), on paper.
+Both are splits of an interchanger along a k-cell with k ≥ 1, so both sides of each law are built from inner letters, identities, composition and whiskering only. (The splits along a 0-cell, for outer interchangers, are axioms of the base B, so they are in V.) At degree 4 this is **Agda-checked** (`Join/SwitchLaws.law-inner`, `Uniform/SplitMarks.Degree4.law-trivial`). So both laws hold wherever the inner letters are trivial, in particular in the homs into an `ord` object. The four theories V + S, S ⊆ {left split, R}, are admissible and pairwise distinct (K73):
 
-A split is a property of a particular object, like `iord` and `ord` (chapter 3, §3.6): it says how crossings inside the homs into that object behave. So it is a **mark on an object variable**, written in the context:
+| Theory | Cells on the suspended 2 × 3 interval |
+|---|---|
+| V | 49 |
+| V + R | 14 |
+| V + left split | 29 |
+| V + both (T₁₂'s degree-4 profile) | 2 |
 
-```
-(C : ⋆)^lsplit     every inner crossing in a hom 𝒦(X, C) satisfies the left split
-(C : ⋆)^rsplit     every inner crossing in a hom 𝒦(X, C) satisfies the right split
-```
+**They are not object marks.** No object carries a split as a hypothesis, and V + S for S ≠ ∅ never decides acceptance on its own. The reasons, in `notes/split-marks-review.md`:
+- the two splits are not a canonical list. Over V there are infinitely many independent visible admissible laws, for example the power splits S_{d,p} in degree 5 (crossing of X^{dp} past Y equals the paste of p crossings of X^d), which do not hold even in T₁₂ (r9 Responses 2–3). The two degree-4 splits are singled out only by being T₁₂'s;
+- the general version, a mark for an arbitrary law, cannot be checked: admissibility is undecidable (r8) and not closed under unions (r9 Response 4);
+- the equational mode that the aims require, `ord`, kills every inner letter. Its quotient is 𝔉 (requirement 4), so it needs neither check.
 
-`ord` implies both, because it makes inner letters into C trivial and both sides of each split are pure inner. A substitution may send a variable marked lsplit (rsplit) to any object term on which lsplit (rsplit) is derivable, for example one marked `ord` or a set (`trunc 0 ⇒ ord`), as for the other object marks (chapter 3, §3.2; ledger S36). An unmarked object assumes neither law.
-
-For a pasting context Γ with objects a₀, …, aₙ, each object possibly marked, write **S(Γ)** for the marking aᵢ ↦ (the splits aᵢ carries), with `ord` counting as carrying both. **V + S(Γ)** is the theory generated by V and every instance of the left split (right split) whose crossing lands in an object aⱼ marked `lsplit` (`rsplit`). The generated theory also derives the whiskerings of these instances out of their hom, which may land elsewhere. That is sound, because Gray composition preserves equalities. The crossing of an instance lands in aⱼ when its hom is 𝒦(aᵢ, aⱼ). a₀ is the target of no hom of Γ, so its marks are irrelevant, as for (COH-ord). When every object a₁, …, aₙ carries the same set S, V + S(Γ) is V + S; on a single hom (n = 1) this is always the case. The four uniform markings give pairwise distinct free objects:
-
-| marks on every object | Theory | Cells on the suspended 2 × 3 interval |
-|---|---|---|
-| none | V | 49 |
-| rsplit | V + R | 14 |
-| lsplit | V + left split | 29 |
-| lsplit, rsplit (or `ord`) | T₁₂'s pasting profile | 2 |
-
-A mixed marking lies between: F_{V+S∧}(Γ) → F_{V+S(Γ)}(Γ) → F_{T₁₂}(Γ), where S∧ is the set of splits carried by every aᵢ (the generating instances are nested; the nesting of the split-law congruences is Agda-checked on untyped raw degree-4 terms, `Uniform/SplitMarksPerObject.agda`, `meet→perObject`, `perObject→all`). Equality and reachability in F_{V+S(Γ)}(Γ) are decidable by the procedure below, with the selected ground instances restricted to those landing in marked objects (`notes/design-decisions.md` §1.9).
-
-The other laws once catalogued (the prime left splits L_p and the divisibility laws D_{d,p}) are **invisible** on pasting diagrams, because every chronological 3-endomorphism of a free object on a pasting diagram is an identity. They change no free object, so they are not marks.
+What a split would have given is available from `iord` (invertibility consequences, chapter 3, §3.6) or `ord` (coherences). The open question whether the whole family of composite-crossing laws is admissible, which would make one canonical mark between V and `iord`, is ledger S48(a).
 
 **Rule (one rule, U2 of `notes/unified-engine.md` §3; ledger S38).** The kernel's `coh` rule is the rule of §2.2 computed in one free object, read off the coherence's own (possibly marked) pasting context Δ:
 
@@ -137,21 +129,19 @@ The other laws once catalogued (the prime left splits L_p and the divisibility l
               Γ ⊢ coh_{Δ, t →_A u}[σ] : (t →_A u)[σ]
 ```
 
-μ_Δ^eq keeps only the **equational** object marks of a₁, …, aₙ: `ord`, `lsplit`, `rsplit` (and those entailed, §3.2). F(Δ, μ_Δ^eq) is F_V(Δ) with each mark's equations imposed on the inner letters whose hom lands in a marked object: a split mark imposes its split, `ord` sets the inner letters equal to identities. Invertibility marks (`inv`, `iord`, `grpd_k`) never enter acceptance; they act only on the mark judgment (chapter 3), because inverting a generator of a pasting diagram can create loops. The three cases that were once separate rules are instances:
+μ_Δ^eq keeps only the **equational** object marks of a₁, …, aₙ, which means `ord` (also when entailed, §3.2). F(Δ, μ_Δ^eq) is F_V(Δ) with the inner letters whose hom lands in an `ord` object set equal to identities. Invertibility marks (`inv`, `iord`, `grpd_k`) never enter acceptance; they act only on the mark judgment (chapter 3), because inverting a generator of a pasting diagram can create loops. The cases:
 
-| Marks on a₁, …, aₙ | F(Δ, μ_Δ^eq) | Decision procedure |
+| `ord` marks on a₁, …, aₙ | F(Δ, μ_Δ^eq) | Decision procedure |
 |---|---|---|
-| splits only (or none) | F_{V+S(Δ)}(Δ) | below |
+| none | F_V(Δ) | below |
 | every aᵢ `ord` | 𝔉(Δ) (requirement 4) | the 𝔉 row of §2.2; this is (COH-ord), chapter 3, §3.6, now an instance |
-| some but not all aᵢ `ord` | F_m(Δ): F_{V+S(Δ)}(Δ) with the inner letters into the `ord` objects set to identities (ledger E15) | **sound sub-procedure:** accept when SC holds in F_{V+S(Δ)}(Δ), with `ord` counting as both splits; an exact procedure for F_m is ledger E15(a) |
+| some but not all aᵢ `ord` | F_m(Δ): F_V(Δ) with the inner letters into the `ord` objects set to identities (ledger E15) | **sound sub-procedure:** accept when SC holds in the device F_{V+S(Δ)}(Δ), the theory generated by V and the split instances whose crossing lands in an `ord` object; an exact procedure for F_m is ledger E15(a) |
 
-The mixed row's sub-procedure is sound for the rule's semantics: every model of the mixed marks factors through F_{V+S(Δ)}(Δ), so a head accepted there is valid. It may accept fewer heads than the exact F_m test would. σ must respect Δ's marks. With no marked object in Δ, the side condition computes in V, the least admissible theory. There is no setting, no file header and no default: every assumption a coherence uses is a mark in its own context (chapter 0, §0.1).
+The mixed row's device is sound for the rule's semantics: the split laws hold at `ord` objects, so every model of the marks factors through F_{V+S(Δ)}(Δ), and a head accepted there is valid. It may accept fewer heads than the exact F_m test would. Its theory sits between V and V + both splits, as the nesting of per-object split laws shows (Agda-checked on untyped raw degree-4 terms, `Uniform/SplitMarksPerObject.agda`, with the landing function "lands in an `ord` object"). It is decidable by r10 Response 3 with the ground instances filtered by landing object (`notes/design-decisions.md` §1.9). σ must respect Δ's marks. With no `ord` object in Δ, the side condition computes in V, the least admissible theory. There is no setting, no file header and no default: every assumption a coherence uses is a mark in its own context (chapter 0, §0.1).
 
-**Why marks and not a file setting** (ledger S31, `notes/design-decisions.md` §1.8). A law declared once per development would be the only assumption not stated in the context, and it would split developments into four classes with one-way imports. A mark says the same thing about the objects it is placed on and nothing about others. For a context with at least one hom, marking every object a₁, …, aₙ with a set S gives S(Δ) = S, the same side condition as such a per-development law set (`Uniform/SplitMarks.uniform-recovers`), so the marks lose nothing.
+**Why not a law as a hypothesis.** A declared cell κ : u ≅ v is not seen by the side condition, so its two uses in a three-fold composite are unrelated until the user declares a 6-cell, then a 7-cell, without end (`notes/design-decisions.md` §1.4(c)). A mark acts through the side condition, as `ord` does, so all of the law's higher coherences come from the oracle. That is why `ord` is an equational mark, and why no other law can enter as a hypothesis (§3.9).
 
-**Why the laws are not hypotheses either.** A declared cell κ : u ≅ v is not seen by the side condition, so its two uses in a three-fold composite are unrelated until the user declares a 6-cell, then a 7-cell, without end (`notes/design-decisions.md` §1.4(c)). A mark acts through the side condition, as `ord` does, so all of the law's higher coherences come from the oracle.
-
-**Substitution only strengthens.** If every object of Δ′ carries at least the marks of the corresponding object of Δ, then every law instance of V + S(Δ) is one of V + S(Δ′) (for re-marking one context, `SplitMarksPerObject.mark-mono`; for a substitution, on paper), the identity on letters maps F_{V+S(Δ)} to F_{V+S(Δ′)} and sends cells to cells, so a coherence accepted over Δ is accepted over Δ′. The step from a map of free objects to SC is Agda-checked for any map that sends letters to letters and full supports to full supports (`Uniform/Rule.agda`, `Transport.sc-map`). On the grid layer the comparison maps are checked (`Grid.nf-compare`).
+**Substitution only strengthens.** If every `ord` object of Δ goes to an `ord` object, the identity on letters maps F(Δ, μ_Δ^eq) to the free object of the substituted head and sends cells to cells, so a coherence accepted over Δ stays accepted. The step from a map of free objects to SC is Agda-checked for any map that sends letters to letters and full supports to full supports (`Uniform/Rule.agda`, `Transport.sc-map`). On the grid layer the comparison maps are checked (`Grid.nf-compare`).
 
 **Side condition and decision procedure.** SC_{V+S}(Δ, t →_A u) is decided as follows.
 1. Compute ⟦t⟧ and ⟦u⟧ in F_{V+S}(Δ) (normal forms by rank increments; r9 (K65), r10 Response 1).
@@ -172,15 +162,15 @@ Equality and reachability in F_{V+S}(Γ) are decidable for every law set S, in e
 - The reverse, `coh_{Δ, (α▷g);(f′◁β) → (f◁β);(α▷g′)}`, is rejected whatever the marks: requirement 3 for every admissible theory, and in the Gray quotient no term at all has that type (below).
 - There is no horizontal composite: a cell from f ; g to f′ ; g′ has hom-dimension 1, so it cannot use the generator α ⊗ β, which has hom-dimension 2, and no such cell has full support.
 
-**Example (b): the strip, where the marks matter.** Inside a hom, take composable inner cells A₁, A₂ and a cell B in interchange position (the strip C_{2,1}). Let u = ι(A₁ ∗ A₂, B), the direct inner crossing, and v the paste of ι(A₁, B) and ι(A₂, B). (This is the inner strip, not the outer W-strip: W is the outer lift, and the W-strip stays distinct under every mark short of `ord`, ledger E13.) Let C be the object the strip's hom lands in.
-- C unmarked, or marked rsplit only: ⟦u⟧ ≠ ⟦v⟧ and neither reaches the other, so neither `coh(u → v)` nor `coh(v → u)` is accepted. In the tagged model of (K44) they really differ.
-- C marked lsplit (or `ord`): ⟦u⟧ = ⟦v⟧, and both use every variable, so `coh(u → v)` and `coh(v → u)` are both accepted, in the coherence case, and are invertible.
+**Example (b): the strip, where `ord` matters.** Inside a hom, take composable inner cells A₁, A₂ and a cell B in interchange position (the strip C_{2,1}). Let u = ι(A₁ ∗ A₂, B), the direct inner crossing, and v the paste of ι(A₁, B) and ι(A₂, B). (This is the inner strip, not the outer W-strip: W is the outer lift, and the W-strip stays distinct under every mark short of `ord`, ledger E13.) Let C be the object the strip's hom lands in.
+- C not `ord`: ⟦u⟧ ≠ ⟦v⟧ in F_V and neither reaches the other, so neither `coh(u → v)` nor `coh(v → u)` is accepted. In the tagged model of (K44) they really differ. Marking C `iord` does not change this, because `iord` never enters acceptance.
+- C `ord`: the inner letters into C are killed, ⟦u⟧ = ⟦v⟧, and both use every variable, so `coh(u → v)` and `coh(v → u)` are both accepted, in the coherence case, and are invertible. (In V + left split they would also be equal. That theory is used only as a device, §2.3.)
 - The law cannot be added as a declared cell instead: a declared cell κ : u ≅ v is not seen by the side condition, so its two uses in a three-fold composite are unrelated until the user declares a 6-cell, then a 7-cell, without end (`notes/design-decisions.md` §1.4(c)).
 
-**Example (c): inside an object.** In one object C, take two 2-cells of C composable along a 1-cell (the context Σ(ΣD¹ ∨ ΣD¹) placed in the hom 𝒦(X, C)). Uniform L gives a directed interchanger one dimension up, as for transformations across objects; two-tier L and P make it invertible. Directed Eckmann–Hilton is therefore a pair of directed cells b ∗ a ⇛ a ∗ b and a ∗ b ⇛ b ∗ a, not inverse to each other, and it is invertible only with the `ord` mark, or with a split mark on C and an `inv` input (chapter 3, §3.6 Example (a)). The rule-level computation is checked by evaluation (`Uniform/Marks.agda`; with split marks, `Uniform/SplitMarks.agda`, `eh-lsplit`). The run on the actual F_V waits for the uniform checker (ledger S3).
+**Example (c): inside an object.** In one object C, take two 2-cells of C composable along a 1-cell (the context Σ(ΣD¹ ∨ ΣD¹) placed in the hom 𝒦(X, C)). Uniform L gives a directed interchanger one dimension up, as for transformations across objects; two-tier L and P make it invertible. Directed Eckmann–Hilton is therefore a pair of directed cells b ∗ a ⇛ a ∗ b and a ∗ b ⇛ b ∗ a, not inverse to each other, and it is invertible only with C marked `iord` or `ord` (chapter 3, §3.6 Example (a)). The rule-level computation is checked by evaluation (`Uniform/NoSplitMarks.agda`, `ehK-iord`, `ehK-ord`, `ehK-both-inv`). The run on the actual F_V waits for the uniform checker (ledger S3).
 
 **Semantics.**
-- **Admissible theories.** A coherence over Δ holds in every algebra of an admissible theory in which the objects assigned to Δ's marked objects satisfy their marks: each generating instance of V + S(Δ) lands in some aⱼ marked with its law, in a hom 𝒦(aᵢ, aⱼ), so the assignment sends it to an instance in a hom 𝒦(γaᵢ, γaⱼ), where it holds; equalities are preserved by composition and whiskering, so the algebra's map out of F_V(Δ) factors through F_{V+S(Δ)}(Δ). This is the factorization argument of (COH-ord), proved on paper (`notes/design-decisions.md` §1.8, §1.9). In particular a coherence over an unmarked context is valid in every admissible theory.
+- **Admissible theories.** A coherence over Δ holds in every algebra of an admissible theory in which the objects assigned to Δ's `ord` objects have trivial inner letters: the algebra's map out of F_V(Δ) kills the inner letters landing in them, so it factors through F(Δ, μ_Δ^eq), and through the mixed-row device, whose extra equations are split instances landing in `ord` objects, where they hold. This is the factorization argument of (COH-ord), proved on paper (`notes/design-decisions.md` §1.9 for the device). In particular a coherence over an unmarked context is valid in every admissible theory.
 - **Gray-enriched models.** By requirement 4 every cell of F_{V+S}(Γ) projects to a cell of 𝔉(Γ). An accepted head need not project to an accepted two-tier head: π(h) for the binary join is neither τ_Γ nor an identity. Instead each accepted head with value c is **translated** into a derivable two-tier term (of L^V) of the translated type whose 𝔉-image is π(c), which exists by two-tier fullness (`notes/lax-sc-completeness.md` Theorem 1). By induction every uniform term then translates into a two-tier term with the projected image. So every model of two-tier L (in particular strict ω-Cat with lax transformations, and every oriented (∞,ω)-category) is a model of uniform L, interpreting each coherence through its translation (`notes/lax-sc-completeness.md` Theorem 6.4, **on paper**). In the coherence case the translation is the same head, as before.
 - **What uniform L adds.** It is the most general row of the ordering, which is why it is the kernel. A consequence for models: objects need not be ordinary ω-categories, since their own compositions may interchange directedly (Gepner–Heine's oriented categories are examples of such objects).
 
@@ -189,7 +179,7 @@ Equality and reachability in F_{V+S}(Γ) are decidable for every law set S, in e
 - The four law sets V + S are admissible and distinct: **proved** (r9 Responses 2–5, K73) and computed (`scripts/e6/interchange_fibre_decorations.py`).
 - Reachability in a finite closed universe, with no length bound: **Agda-checked** (`Uniform/FiniteGraph.agda`, PR #380). The bounded-path version (`Join/BoundedReach.agda`) applies only to loop-free layers (S14).
 - The comparison maps between law sets extend functorially to the cospan completions, and the split laws keep seed lists: **Agda-checked** (`Join/SwitchCospan.agda`, `Join/SwitchLaws.agda`), with the link between raw syntax and the completion by inspection only (ledger E12 items (a)–(c), owner LCORE).
-- The rule (coh) as a single condition on F_{V+S(Δ)}, with S(Δ) read from split marks: **stated here** (ledger S31); monotonicity in the marks: **Agda-checked** (`Uniform/SplitMarks.agda`, `meet-mono`, `invM-mono` for the marks rules; `Uniform/SplitMarksPerObject.agda`, `mark-mono`, `const-⊆`/`const-⊇`, `meet→perObject`, `perObject→all` for the per-object laws on raw degree-4 syntax), with substitution itself on paper; `ord` carries both splits by definition, justified by: at degree 4 both sides of each law are pure-inner (**Agda-checked**, `law-inner`, `Degree4.law-trivial`), and their equality under `ord` (parallel identities) is on paper, in the projected form recommended by the independent check (ledger S1), with the forced-lift condition (§2.2; ledger S11). Lemma F (forced heads generate every cell between term images): **false** from degree 6 on (`notes/design-decisions.md` §5.7, S11); the rule stands after re-derivation (§5.8), and inhabitation of formable types is open (S11).
+- The rule (coh) as a single condition on F(Δ, μ_Δ^eq), read from `ord` marks only: **stated here** (ledger S38, S48); the mixed-row device between V and V + both splits: **Agda-checked** on raw degree-4 syntax (`Uniform/SplitMarksPerObject.agda`, `meet→perObject`, `perObject→all`, `mark-mono`), with substitution itself on paper; the split laws hold at `ord` objects, justified by: at degree 4 both sides of each law are pure-inner (**Agda-checked**, `law-inner`, `Degree4.law-trivial`), and their equality under `ord` (parallel identities) is on paper, in the projected form recommended by the independent check (ledger S1), with the forced-lift condition (§2.2; ledger S11). Lemma F (forced heads generate every cell between term images): **false** from degree 6 on (`notes/design-decisions.md` §5.7, S11); the rule stands after re-derivation (§5.8), and inhabitation of formable types is open (S11).
 - **The checker for (coh), relative to the free objects: Agda-checked** (`Uniform/Kernel.agda`, `Uniform/Rule.agda`; `notes/uniform-checker.md`). For any family of free-object layers with a grading bound, SC is decidable, the judgments are those of `TypingWith` at that side condition, and the checker is sound and complete. The layers of F_{V+S} in every degree are not yet constructed in Agda, so this is the kernel checker relative to them (ledger S3a).
 - **The law-set layer: Agda-checked** (`Uniform/Grid.agda`, `Uniform/GridExamples.agda`). For every law set, equality of 4-cells on suspended m × n grids is decided, with normal forms and computable comparison maps. The counts 2, 1, 2, 1 (1 × 2), 2, 2, 1, 1 (2 × 1) and 49, 14, 29, 2 (2 × 3) are computed, and so is example (b) as an equality statement. Directed 5-cells between these 4-cells are not modelled (ledger S3b).
 - The implemented checker for actual developments is still two-tier L (§2.5).
@@ -203,7 +193,7 @@ Equality and reachability in F_{V+S}(Γ) are decidable for every law set S, in e
 | coherence case (⟦t⟧ = ⟦u⟧) | yes | the reversed coherence satisfies the same side condition; Benjamin–Markakis's argument goes through unchanged |
 | operation case on a single hom, in the Gray quotient | no, as in CaTT | |
 | elementary interchanger, any marks | **no** | requirement 3; in the Gray quotient the reverse type is uninhabited (Agda-checked, below) |
-| a crossing of a composite against the paste of crossings | if the hom's target object is marked with the matching split (or `ord`): yes, as a coherence case; otherwise there is no cell either way | §2.3 example (b) |
+| a crossing of a composite against the paste of crossings | if the hom's target object is `ord`: yes, as a coherence case; otherwise there is no cell either way | §2.3 example (b) |
 | interchanger with an invertible or pseudo factor | only through the marks of chapter 3 | chapter 3 |
 
 **Status.** For two-tier L, non-degeneracy (no term of the reverse interchanger's type) is **Agda-checked** with no hypothesis (`Strict/ReverseInterchanger.agda`, `no-reverse-interchanger`, from strict-model soundness `Strict/Soundness.agda`; ledger E3). For V + S it is requirement 3 (**proved**, r8).
@@ -239,7 +229,7 @@ This is not the kernel's default theory. Marking every object `ord` in uniform L
 **Status.**
 - Every model of P is a model of two-tier L (change of base along X ⊗ Y → X × Y): **proved** (`notes/pseudo-vs-gray.md` §2.4).
 - Uniform to two-tier: by translation through two-tier fullness (§2.3 *Semantics*; `notes/lax-sc-completeness.md` Theorem 6.4), **proved on paper**.
-- The converse directions (P = two-tier L + "every interchanger invertible", two-tier = uniform + `ord`) are the subject of chapter 3. The second holds exactly with `ord` on every object and the rule (COH-ord) (§3.6). Without (COH-ord) it would fail for coherences under every split mark: the loop H and 1_w, and the outer W-strip, have equal Gray images and stay unconnected after every inner letter is inverted (ledger E13). For the first, the relative coherence lemma for 𝔉 → ν now holds (ledger E5).
+- The converse directions (P = two-tier L + "every interchanger invertible", two-tier = uniform + `ord`) are the subject of chapter 3. The second holds exactly with `ord` on every object and the rule (COH-ord) (§3.6). Without (COH-ord) it would fail for coherences even with both split laws added: the loop H and 1_w, and the outer W-strip, have equal Gray images and stay unconnected after every inner letter is inverted (ledger E13). For the first, the relative coherence lemma for 𝔉 → ν now holds (ledger E5).
 
 ## 2.7 Dualities
 
@@ -247,7 +237,7 @@ CaTT has a duality D_J for every J ⊆ {1, 2, …}: reverse the cells whose dime
 
 **Statement (Theorem D4).** For every law set S:
 - D_J sends every uniform-L derivation to a uniform-L derivation iff **J = ∅**;
-- D_J sends uniform L to the oplax core (every elementary interchanger reversed) iff **J = all**. The image of V + S is the oplax core with mirror(S), which exchanges the left split and R: V + {left} goes to V^∘ + {R}, and V + {R} to V^∘ + {left}. On marks, D_all exchanges lsplit and rsplit;
+- D_J sends uniform L to the oplax core (every elementary interchanger reversed) iff **J = all**. The image of V + S is the oplax core with mirror(S), which exchanges the left split and R: V + {left} goes to V^∘ + {R}, and V + {R} to V^∘ + {left}.;
 - every other J maps some accepted coherence to a rejected type. Its image is a mixed core D_J(V + S), which can be checked by running the V + S checker on the dualised input.
 
 **Why.** D_J sends the elementary interchanger of two (l+1)-cells juxtaposed along a k-cell to the reverse type iff a_{k+1} + a_{l+1} + a_{l+2} is odd, where a_m = [m ∈ J]. Two necessary conditions follow:
@@ -265,8 +255,6 @@ Together these force J = ∅. Neither alone does: J = {1,2,4,5,7,…} passes the
 **Source.** `notes/closed-structure.md` §D.4; ledger D8.
 
 ## 2.8 Open surface questions
-
-How the split marks are supplied by the surface is part of Q3.3 (chapter 3).
 
 **Q2.2. How a horizontal composite across objects is written.** The kernel has no horizontal composite; there are two layerings, ∂⁻τ (later factor first) and ∂⁺τ (earlier factor first), related by the directed interchanger from ∂⁻ to ∂⁺.
 - *Option A: no notation; the user writes the layering they mean.* Nothing hidden; every composite of transformations across objects is written twice as long.

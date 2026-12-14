@@ -622,6 +622,7 @@ import CaTTExp.Uniform.MarksRepaired
 import CaTTExp.Uniform.Exact1
 import CaTTExp.Uniform.Exact1Gray
 import CaTTExp.Uniform.MarksRepairedClauses
+import CaTTExp.Uniform.NoSplitMarks
 import CaTTExp.Uniform.ObjectMarks
 import CaTTExp.Uniform.PartialCase
 import CaTTExp.Uniform.PartialComplete

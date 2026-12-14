@@ -43,7 +43,7 @@ The kernel has **no definitional equality** beyond syntactic identity of terms a
 
 Every universal property is stated as the existence of cells: a structure map, a comparison cell, and a witness that the comparison is invertible where invertibility is meant. In the kernel, an equation is proved by exhibiting a cell, never by a conversion check.
 
-**This is a property of the kernel only.** The surface may add computation rules (§0.5). For example, rewrite rules may strictify two of associators, unitors and interchange. Each such rule is justified by a formalized conservativity proof, not by a definitional equality in the kernel.
+**This is a property of the kernel only.** The surface may add computation rules (§0.5), each justified by a formalized conservativity proof, not by a definitional equality in the kernel. Which strictifications pass that test is fixed by evidence, not by choice (§0.5, Q0.3): interchange never, associators and unitors only where every object is `ord`.
 
 Rule classes are those of the published CaTT variants, each with its precedent:
 - context formation, type formation, substitution, and the `coh` rule with a side condition computed on its own pasting context (Finster–Mimram);
@@ -85,14 +85,18 @@ The **kernel** is an explicit, decidable system. It has:
 
 The **surface** is the language a person writes.
 - It may infer marks, choose default bracketings or layerings, and offer notation and implicit arguments.
-- It may have **computation rules** the kernel lacks. Rewrite rules may strictify two of associators, unitors and interchange, and similar rules may be added for other structure (ledger S6, S19).
+- It may have **computation rules** the kernel lacks, and similar rules may be added for other structure (ledger S6, S19). Each one must pass the conservativity test below, and for strictness that test has been settled:
+  - **Interchange can never be strictified** over L. Identifying the two layerings of a horizontal pair already fails on ΣD¹ ∨ ΣD¹ in dimension 3 (`notes/surface-conservativity.md` Proposition 4.6, Agda).
+  - **Strict associators and unitors** (the binary surface equality ≈_{A,U}) are conservative over two-tier L, which is uniform L at `ord` objects (`notes/surface-conservativity.md` Proposition 5.1, on paper, resting on a researcher proof not yet independently verified).
+  - They are **not** conservative over the uniform kernel at objects that are not `ord`. They fail over V and V + R in degree 5 and over every split setting and every partial Gray quotient in degree 6 or higher (`notes/conjectures/answered/semistrict-surface-conservativity-r4-2026-12-14.md`, verified; Agda `Surface/SemistrictCounterexampleA.agda`). The reason is that an inner square with an invertible input need not be invertible, so declaring an equivalence to be an identity is unsound in a hom with directed inner interchange. Even strict units alone fail.
+  - So a surface may make associators and unitors definitional only in contexts whose objects are all `ord`. Elsewhere it may insert them by an elaboration layer that returns kernel terms. Whether more is possible (strictness per `ord` instance in mixed contexts, or strictness of 1-cell composition everywhere) is open (ledger S19; `notes/conjectures/outbox/surface-equality-uniform-kernel.md`). The choice among these options is Q0.3.
 - It may not change what is derivable. Every surface layer (elaborator, rewrite system, tactic) is **proved conservative** over the kernel: every surface derivation corresponds to a kernel derivation of the corresponding judgment, and the surface derives nothing the kernel does not.
 
 **Trust comes from proof, not from re-checking.** Each conservativity proof is formalized once. The layer's output is then trusted on the strength of that proof and is not sent back through the kernel term by term, which would make checking slow and memory-hungry. **Everything is formalized**: the kernel, its checker, and every layer above it. The kernel is kept separate because it is the reference theory that the conservativity proofs target, not because it is the only formalized part.
 
 This spec fixes the kernel and leaves every surface choice open. Each chapter lists its open surface questions, with options and a practical comparison.
 
-*Source:* Anthony, in this project's chat (2026-11-21): keeping the kernel and surface apart is essential. Anthony, spec walkthrough (2026-11-22): surface computation rules, and trust by formalized conservativity (ledger S6, S19). The conservativity proof for strictified associators and unitors is ledger S19 (b)–(c).
+*Source:* Anthony, in this project's chat (2026-11-21): keeping the kernel and surface apart is essential. Anthony, spec walkthrough (2026-11-22): surface computation rules, and trust by formalized conservativity (ledger S6, S19). Which strictifications are conservative: ledger S19, `notes/surface-conservativity.md` §4.4 and §5 (redesign of 2026-12-14 after the round-4 answer).
 
 ## 0.6 Decidability of checking
 
@@ -115,3 +119,11 @@ Decidability is not the same as efficiency. Several side conditions are decidabl
 - *Option A: as in the kernel* (`x : ⊤ → C`). Nothing to elaborate; every element is visibly a functor, so lax naturality at elements is visible.
 - *Option B: elements as variables of type C* (`x : C`), elaborated to `⊤ → C`. Reads like ordinary mathematics; the elaborator must insert ⊤ and whiskerings everywhere, and error messages must translate back.
 - **Decided (Anthony, 2026-11-22): Option A, as in the kernel** (`x : ⊤ → C`, `f : x ⇒ y`, `x ; F`), by the Q0.1 principle. Abbreviations such as `El(C) := ⊤ → C` are left to users. This requires the surface to support user-defined abbreviations (definitions unfolded by elaboration, covered by the conservativity obligation of §0.5).
+
+**Q0.3. Where may associators and unitors be definitional?** (Added 2026-12-14, ledger S19; `notes/surface-conservativity.md` §5.) The evidence fixes the bounds (§0.5): never interchange, and never ≈_{A,U} at objects that are not `ord`. Within those bounds:
+- *Option R1: in all-`ord` contexts.* A context whose object variables are all `ord` gets the full ≈_{A,U}. Any other context gets syntactic identity only. Proved conservative (Proposition 5.1, resting on a researcher proof not yet independently verified). A single lax object in the context switches strictness off everywhere in it.
+- *Option R2: per instance at `ord` objects.* A law applies wherever all the objects it mentions are `ord`, in any context. It keeps the strictness of the `ord` part of a mixed development. Conservativity is **open**.
+- *Option W1: 1-cell composition strict everywhere.* Functor composition is strictly associative and unital, and nothing above dimension 1 is. Conservativity is **open**. No known counterexample applies, since every known one strictifies three consecutive dimensions.
+- *Option T: insertion by elaboration.* No definitional equality. The elaborator inserts associators and unitors as kernel terms and reports where none exist. Always sound, and combinable with R1 or R2.
+- *Option D: none.* Dominated by R1.
+- *Worked example.* Take functors F₁ : C → D, F₂ : D → E, F₃ : E → F and H : F → 𝒦, with C, D, E, F `ord` and 𝒦 unmarked. R1 gives no strictness at all, because 𝒦 is in the context. R2 identifies F₁ ; (F₂ ; F₃) with (F₁ ; F₂) ; F₃, but not (F₂ ; F₃) ; H with F₂ ; (F₃ ; H). W1 identifies both, but not α ▷ (F₂ ; F₃) with (α ▷ F₂) ▷ F₃. T accepts both and inserts the associators. Details and the counterexample context: `notes/surface-conservativity.md` §5.2.

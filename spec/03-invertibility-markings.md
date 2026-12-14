@@ -168,7 +168,17 @@ TopGray(Γ) is the set of top generators of U(Γ). inner-top(Γ, A) holds iff so
 (INN-fac_S)  inner coherence whose head is the elementary inner interchanger,
              with (left split ∈ S(Γ) and its left input inv) or (R ∈ S(Γ) and its right input inv)
                                                                                ⇒  inv
+(INN-fac_χ)  inner coherence whose head is the elementary inner interchanger,
+             with its right input a literal cut-0 crossing χ(a, b) and its left
+             input inv, or its left input a literal cut-0 crossing and its right
+             input inv (no split mark needed: (20)/(21) are in the base B)    ⇒  inv
+(COH-cert)   any case; the head carries a certificate: a path u over Δ ∪ M⁻ and
+             finite derivations of c ∗ u = 1 and u ∗ c = 1 in the presentation
+             of F(Δ, μ_γ) (unified-engine.md §2.1), each step an instance of
+             the relation table of chapter 2 with its guards checked          ⇒  inv
 ```
+**Exactness (2026-12-14, `notes/design-decisions.md` §6).** For heads read through 𝔉 (accepted by (COH-ord), and all of two-tier L) the two-tier rules plus (PART-ord) decide `inv` exactly: they are the top-row test of the verified r2 answer (Proposition 6.1 there). Over V + S without `ord` the clause list is sound and **provably incomplete**: invertibility is not letterwise there (a cell h(A, B) · e₁ on a 3-dimensional pasting diagram becomes invertible while every representing path contains the non-invertible letter h(A, B); `notes/conjectures/answered/free-model-invertibility-r2-2026-12-03.md`). (COH-cert) restores completeness: every true instance has a certificate, and checking one is finite. Certificates are found by the elaborator's bounded search, never by the kernel. Whether U1 is decidable in V + S is open (ledger S37(a)). (INN-fac_χ) is **Agda-checked** from the unit and split laws at the fixed crossing input (`Uniform/InnerInv.agda`, `LeftAt.left-inv-at`, `RightAt.right-inv-at`; independent honesty review passed 2026-12-14); that (20)/(21) supply those laws for a literal crossing is read off the relation table, not encoded; (COH-cert) is sound by definition of F(Δ, μ) and not yet in Agda.
+
 The Gray cells g[γ] are the operation-case coherences over wedges of disks, as in §3.1. Over V + S they are judged by (INV-fac_V), (INV-obj) and (PS-fac_V), which replace (INV-fac) and (PS-fac) of §3.3; the two-tier rules stay in force for heads accepted by (COH-ord), whose models factor through 𝔉. (INV⇒PS), (PS*), (OBJ-k), (DES) and the mark rule are unchanged. Examples of (1): a cell with one positive factor always passes; (1, p) and (p, 1) pass from either factor; (2, 2) fails (W(A, B)); on (2, 1, 1) with the first factor invertible the left bracketing passes and the right bracketing W(A, χ(b, c)) fails, although both have the same Gray atom. (PS-fac_V) is the definition of ps* (§3.4), so it is sound by definition. A variable marked `ord`, `lsplit` or `rsplit`, like one marked `grpd_k`, may be sent by a substitution to any object term with the mark derivable (§3.2; ledger S36).
 
 **Side condition and decision procedure.** Finite, given the side-condition procedure of §2.3. That procedure is not yet implemented (ledger S3), so the Agda encoding takes its output as a parameter.
@@ -289,7 +299,7 @@ Grpd_k(C : ⋆)   :=  ∀ t with 0-target C and hd(t) ≥ k.  t [Inv]
 - (S-intro) Clause cells with evidence for their marks: for Inv this is inv-intro (§3.7).
 - (S-∀) Instances of ∀-clauses: for Ps this is (PS-fac), for Grpd_k it is (OBJ-k). ∀-clauses have no intro (`notes/marking-alternatives.md` Prop. 8.2).
 - (S-sub) Substitution into a scheme-marked variable supplies evidence (S21(c)).
-- (S-coh′) A coherence-case coh carries P when P passes the **generic check**: P's base is a disk, and at the generic identity t₀ = 1_u over Dⁿ⁻¹, each clause cell can be chosen as a coherence-case coh over Dⁿ⁻¹, recursively for the schemes the clauses name. Proved on paper; Agda-checked on examples (`Gray/MarkSchemes.agda`, evidence `cohS`). The earlier form, "every scheme whose clause types are built from t and earlier clause cells", is false: an arrow from the target of t back to its source fails at 1_f (`notes/mark-schemes.md` §8.2, §9.1).
+- (S-coh′) A coherence-case coh carries P when P passes the **generic check**: P's base is a disk, and at the generic identity t₀ = 1_u over Dⁿ⁻¹, each clause cell can be chosen as a coherence-case coh over Dⁿ⁻¹, recursively for the schemes the clauses name. Proved on paper; Agda-checked on examples (`Gray/MarkSchemes.agda`, evidence `cohS`). The simpler condition "every scheme whose clause types are built from t and earlier clause cells" is false: an arrow from the target of t back to its source fails at 1_f (`notes/mark-schemes.md` §8.2, §9.1).
 
 **What stays specific to Inv.**
 - *Closure.* (COH-inv), (OP-inv), (INV-fac), (INV-obj), (DES-inv) and (PS-fac) remain kernel rules of the Inv scheme. Closure is a theorem about particular schemes, not about all of them: idempotent structure is not closed under composition.

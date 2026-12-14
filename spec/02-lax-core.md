@@ -164,7 +164,7 @@ Equality and reachability in F_{V+S}(Γ) are decidable for every law set S, in e
 - The reverse, `coh_{Δ, (α▷g);(f′◁β) → (f◁β);(α▷g′)}`, is rejected whatever the marks: requirement 3 for every admissible theory, and in the Gray quotient no term at all has that type (below).
 - There is no horizontal composite: a cell from f ; g to f′ ; g′ has hom-dimension 1, so it cannot use the generator α ⊗ β, which has hom-dimension 2, and no such cell has full support.
 
-**Example (b): the strip, where the marks matter.** Inside a hom, take composable inner cells A₁, A₂ and a cell B in interchange position (the strip C_{2,1}). Let u = ι(A₁ ∗ A₂, B), the direct inner crossing, and v the paste of ι(A₁, B) and ι(A₂, B). (Earlier versions wrote W here. W is the outer lift, and the outer W-strip behaves differently: it stays distinct under every mark short of `ord`, ledger E13.) Let C be the object the strip's hom lands in.
+**Example (b): the strip, where the marks matter.** Inside a hom, take composable inner cells A₁, A₂ and a cell B in interchange position (the strip C_{2,1}). Let u = ι(A₁ ∗ A₂, B), the direct inner crossing, and v the paste of ι(A₁, B) and ι(A₂, B). (This is the inner strip, not the outer W-strip: W is the outer lift, and the W-strip stays distinct under every mark short of `ord`, ledger E13.) Let C be the object the strip's hom lands in.
 - C unmarked, or marked rsplit only: ⟦u⟧ ≠ ⟦v⟧ and neither reaches the other, so neither `coh(u → v)` nor `coh(v → u)` is accepted. In the tagged model of (K44) they really differ.
 - C marked lsplit (or `ord`): ⟦u⟧ = ⟦v⟧, and both use every variable, so `coh(u → v)` and `coh(v → u)` are both accepted, in the coherence case, and are invertible.
 - The law cannot be added as a declared cell instead: a declared cell κ : u ≅ v is not seen by the side condition, so its two uses in a three-fold composite are unrelated until the user declares a 6-cell, then a 7-cell, without end (`notes/design-decisions.md` §1.4(c)).
@@ -226,7 +226,7 @@ This is not the kernel's default theory. Marking every object `ord` in uniform L
 
 ## 2.6 The generality ordering
 
-**Statement.** Every uniform-L derivation translates into a two-tier derivation whose terms have the projected images: a head accepted by SC_{V+S} becomes a two-tier term (possibly a composite of heads) with image π(c). If SC_𝔉(Γ, A) then SC_ν(Γ, A′) for the image A′ of A under the collapse. So every two-tier derivation is a CaTT derivation, up to the collapse of Gray molecules to cartesian composites. (Before 2026-11-29 the first part read "if SC_{V+S}(Γ, A) then SC_𝔉(Γ, A)". Under generator support that is false for single heads, for example the binary join, so the ordering is stated for derivations.)
+**Statement.** Every uniform-L derivation translates into a two-tier derivation whose terms have the projected images: a head accepted by SC_{V+S} becomes a two-tier term (possibly a composite of heads) with image π(c). If SC_𝔉(Γ, A) then SC_ν(Γ, A′) for the image A′ of A under the collapse. So every two-tier derivation is a CaTT derivation, up to the collapse of Gray molecules to cartesian composites. The ordering is stated for derivations, not single heads: "if SC_{V+S}(Γ, A) then SC_𝔉(Γ, A)" is false under generator support, for example for the binary join.
 
 **Status.**
 - Every model of P is a model of two-tier L (change of base along X ⊗ Y → X × Y): **proved** (`notes/pseudo-vs-gray.md` §2.4).

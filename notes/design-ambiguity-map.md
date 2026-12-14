@@ -29,9 +29,9 @@ Chapter 3 currently decides `inv` and `ps` by a fixed list of propagation clause
 
 - Over all admissible theories it is undecidable (verified 2026-11-29).
 - For the five fixed theories (𝔉 and the four V + S settings), the in-house result decides it letterwise through dimension 3 (U1.4).
-- **New, unfiled:** a researcher answer to `outbox/free-model-invertibility-r2.md` was appended on 2026-12-03 and has not been verified. It claims three things. Invertibility is decidable in every dimension at the Gray endpoint 𝔉, by a top-row test on Steiner tableaux. In all four directed theories the **letterwise test fails**: there is a two-letter counterexample on a 3-dimensional diagram, with a separating algebra. Whole-term invertibility there is only semi-decidable by certificate search, and whether it is decidable remains open.
+- **Filed and verified 2026-12-14 (thread "Settle the uniform-L mark judgment"; decision in `design-decisions.md` §6):** a researcher answer to `free-model-invertibility-r2.md` (now in `answered/`), appended 2026-12-03. It claims three things. Invertibility is decidable in every dimension at the Gray endpoint 𝔉, by a top-row test on Steiner tableaux. In all four directed theories the **letterwise test fails**: there is a two-letter counterexample on a 3-dimensional diagram, with a separating algebra. Whole-term invertibility there is only semi-decidable by certificate search, and whether it is decidable remains open.
 
-If verified, the kernel has to choose one of three readings of `inv` in V + S:
+It was verified. The kernel had to choose one of three readings of `inv` in V + S:
 1. keep the clause list (decidable, sound, provably incomplete);
 2. adopt U1 with a certificate (evidence) premise, which makes `inv` checkable but not inferable (this is S21's evidence layer, §3.7, still "proposed");
 3. adopt U1 at 𝔉 only and use clauses in V + S.
@@ -42,7 +42,7 @@ Related open design items in the same area:
 - **S35(d):** mark schemes beyond Inv, Ps and Grpd_k (projections, ∀-clauses).
 - **S11 (j′):** completeness of PART-ord against non-canonical translations (completeness against the canonical one was proved, #645).
 
-What would settle it: verify the r2 answer, then compare readings 1–3 on worked examples (standard 3), with E15 and S36 decided in the same pass, since U2 and U3 of `unified-engine.md` cover them.
+**Settled 2026-12-14** (`design-decisions.md` §6): readings 1 and 3 coincide at 𝔉 (the clause list is already exact there, Proposition 6.1), and in V + S the kernel takes reading 1 plus reading 2: the clause list, the new clause (INN-fac_χ), and the certificate premise (COH-cert). What remains is decidability in V + S (`outbox/free-model-invertibility-r3.md`, together with E15(a)) and the Agda encoding of (COH-cert).
 
 ### 1.3 Limits, colimits and free objects (chapters 6, 7) (D, small)
 
@@ -104,7 +104,7 @@ The largest gap is that **no checker implements the kernel's actual rule.** The 
 ## 4. Ledger state found by this audit
 
 1. **Every owner is finished.** All 63 earlier threads are resolved, the last on 2026-12-07. Under the ledger's own rule ("a thread that has finished its task does not own anything"), every row not closed is unowned. About 95 rows are affected, including every "in progress" row. The thread table at the top of `open-issues.md` still says "active" for most of them. `open-issues.md` now has an ownership-audit section mapping each open row to a proposed new thread (T1–T7). The coordinator starts those threads.
-2. **An unverified researcher answer is sitting in the outbox.** `outbox/free-model-invertibility-r2.md` received Researcher Response 1 on 2026-12-03 (commit 0ffd2f9c, with two scripts in `scripts/e6/`). The ledger still lists it as "ready to send", with "Sent, awaiting response: none". It needs verification and filing to `answered/` (proposed T1).
+2. **(Resolved 2026-12-14: verified and filed.) An unverified researcher answer was sitting in the outbox.** `outbox/free-model-invertibility-r2.md` received Researcher Response 1 on 2026-12-03 (commit 0ffd2f9c, with two scripts in `scripts/e6/`). The ledger still lists it as "ready to send", with "Sent, awaiting response: none". It needs verification and filing to `answered/` (proposed T1).
 3. **S23 vs S37(g):** S23 is still listed as open, but S37(g) adopted ⟦Γ⟧ := μ(Δ_Γ) (proposed T3).
 4. **Spec walkthrough paused** at chapter 2 with its thread resolved. The surface questions have no thread (proposed T7).
 5. Rows whose status cell is an owner name and whose owner cell is a status (S28, S29, S31–S34) are swapped columns. They are cosmetic and left as they are.

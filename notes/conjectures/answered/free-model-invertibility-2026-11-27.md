@@ -165,4 +165,4 @@ Even on *generator* operands the visible switch bits cannot give an exact test a
 
 **Scope.** The construction works by changing the theory only on inverse-bearing assignments, which the free algebras never see. The quantifier "for every admissible E" in Q1 therefore makes the question undecidable for a reason unrelated to pasting diagrams. **For the five theories the kernel actually uses (V + S for the four S, and 𝔉), Q1 and Q2 are not answered.** The response says so ("the individual decision problems for the four specified V + S and for the Gray endpoint remain separate"). The generator-operand example in the last paragraph shows something more. Even for single generating squares, the switch bits do not determine invertibility uniformly across admissible extensions. So a criterion has to be stated per theory.
 
-**Follow-up:** `../outbox/free-model-invertibility-r2.md` (general prompt for the fixed theories, 2026-11-29).
+**Follow-up:** `free-model-invertibility-r2-2026-12-03.md` (general prompt for the fixed theories, 2026-11-29).

@@ -6,7 +6,11 @@ Owner: thread "Redesign surface equality after conservativity failure" (S19). Th
 
 - Truth: known. Rice, PhD thesis (2024), Thm 4.2.10 / Cor 4.2.11, via Catt_su.
 - Agda: everything else in Prop. 5.2 is mechanised (`Surface/InsertionTop.agda`, the `SupPs` hypothesis). Step 4 is what discharges `SupPs` at pasting contexts.
-- Elementary proof: found on paper (below). Disc lemma + pruning induction. Agda: in progress.
+- Elementary proof: found on paper (below). Disc lemma + pruning induction.
+- **Agda: done (2026-12-14), by a more direct route** (`Surface/SupportPsCount.agda`, `Surface/SupportPsLemmaD.agda`, `Surface/SupportPsMain.agda`; independent honesty review passed). `support-ps : Γ ⊢ps → Γ ⊢tm t ∶ B → supCtx Γ (support Γ B t) ⊢ps` for every typed t (stronger than `SupPs`, which asks it only for gaps). The mechanised proof differs from the paper route below:
+  - Induction on the pasting derivation Γ ⊢ps z ∶ C, not on |Γ| by peaks. The invariant: Γ|S has a pasting derivation, and every spine variable of z (z, its target, its target's target, …) that lies in S is a current variable of Γ|S. At a pse step Γ′ = Γ, y : A, f : x → y, the induction hypothesis is applied to t[πL] in Γ, where πL = (id, y ↦ x, f ↦ id_x) prunes the last peak only. Cases: f ∈ S (Γ′|S is Γ|S₀ followed by the pse step on x); y, f ∉ S (Γ′|S = Γ|S); y ∈ S, x, f ∉ S (Γ′|S is Γ|S₀ with x renamed to y, using that every variable after x has x as an iterated target); x, y ∈ S, f ∉ S (impossible, Lemma D).
+  - **Lemma D without discs.** No typed t : B in Γ′ has x, y ∈ Var(t : B) and f ∉ Var(t : B). Proof by induction on dim B. At dim B = dim A this is the doubling lemma: by naturality of the strict semantics along πL, the top chain of t would contain x with multiplicity 2, but chains of terms have multiplicity ≤ 1. Above, Lemma L and a flow argument on the chain equation push x and y into a boundary term of B. The disc lemma and repeated pruning are not needed.
+- Consequences in Agda (`SupportPsMain`): `supPs` (InsertionTop's `SupPs` at every pasting context), `complete-ps`, `kc-ps` (kernel conversion at every pasting context), and `conservative-ps` / `conservative-at`: Surface/Conservativity's theorem with its (KC)-at-pasting-contexts hypothesis discharged. The only hypothesis left at a pasting context is (SC), `SideResp E`.
 
 ## In-house plan (being worked on)
 

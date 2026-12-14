@@ -693,3 +693,9 @@ import CaTTExp.Strict.GrayTensor.Shape
 import CaTTExp.Strict.GrayTensor.Resize
 import CaTTExp.Strict.GrayTensor.ShapeNu
 import CaTTExp.Strict.GrayTensor.Examples1
+import CaTTExp.Strict.GrayTensor.Layout
+import CaTTExp.Strict.GrayTensor.MapTensor
+import CaTTExp.Strict.GrayTensor.Assoc
+import CaTTExp.Strict.GrayTensor.Unitors
+import CaTTExp.Strict.GrayTensor.ShapeMaps
+import CaTTExp.Strict.GrayTensor.Examples2

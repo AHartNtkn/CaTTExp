@@ -20,10 +20,8 @@ open import CaTTExp.Strict.Atoms using (unit)
 open import CaTTExp.Strict.GlobBasis using (GData; D¹; point; Σg)
 open import CaTTExp.Strict.Expr using (Functor)
 open import CaTTExp.Strict.GrayTensor.Shape
+open import CaTTExp.Strict.GrayTensor.Unitors using (pointS)
 open import CaTTExp.Strict.GrayTensor.ShapeNu
-
-pointS : Shape
-pointS = globS point 1 (λ { zero _ → s≤s z≤n ; (suc i) (s≤s ()) })
 
 arrowS : Shape
 arrowS = globS D¹ 2 λ { zero _ → s≤s z≤n ; (suc zero) _ → s≤s (s≤s z≤n) ; (suc (suc zero)) _ → s≤s z≤n

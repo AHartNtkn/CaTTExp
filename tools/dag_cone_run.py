@@ -291,6 +291,7 @@ def emit(prefix, Gamma, gamma_agda, gamma_import, entries, outdir, split=True,
         cmod = base + 'CtxCheck'
     else:
         qmod, cmod = qtable
+    assert split, 'the generated comments say ConeRCS (split = true)'
     gamma_agda = '(Shape.%s)' % gamma_agda
     sp = 'true' if split else 'false'
     args = 'coneRS coneXS coneVS coneBS coneCS queryS coneES coneV0 %s %s coneGS coneG qCtx' % (sp, gamma_agda)

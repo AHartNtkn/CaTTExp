@@ -3,7 +3,8 @@
 -- tables written as strings, and what an accepted run proves.
 --
 -- coneCertified: if runCone accepts, then ConeGenS split (ConeRCS when
--- split = true), with the oracle rcTab ents orRC rc1, returns a context
+-- split = true), with the oracle rcTab R ents orRC rc1 (R the decoded
+-- term table rs, ents the decoded entries: oracleOf rs es), returns a context
 -- K, and the evaluation of K is the unfolding of the query table qs at
 -- qg (Run.queryCtxOf). A context certificate for the same query table
 -- (Dag.Sound.certifiedCtxQ) then shows that evCtx K is well formed.
@@ -66,7 +67,8 @@ headN : List Nat → Maybe Nat
 headN (m ∷ _) = just m
 headN []      = nothing
 
--- The key maps are hash tables (tries take keys below 4^16 buckets):
+-- The key maps are hash tables (a NatMap key must be below 16·4^16, so
+-- keys are hashed mod 2^34):
 -- a key hashes to a bucket holding (key, node) rows, scanned for the
 -- key. Collisions only cost time; a wrong row is never trusted (the run
 -- checks the node it gets).

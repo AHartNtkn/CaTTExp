@@ -9,7 +9,8 @@
 --   complete-ps, kc-ps : gen_Var is a complete one-head generator at
 --     every pasting context, hence kernel conversion there (Theorem B).
 --   conservative-ps : with the side-condition hypothesis (SC), every
---     surface term over a pasting context Γ elaborates to a ≈-equal
+--     surface term t : B over a pasting context Γ, with B a kernel
+--     type (Γ ⊢ty B), elaborates to a ≈-equal
 --     kernel term of the same type (Surface/Conservativity's (KC)
 --     hypothesis at pasting contexts is discharged); conservative-at
 --     does the same at any Γ given kernel conversion at Γ itself.

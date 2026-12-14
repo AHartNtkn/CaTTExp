@@ -18,10 +18,10 @@
 --               (by kc-from-gen, i.e. Theorem B).
 --
 -- This is Prop. 5.2 as stated (completeness at every Γ in which the
--- support of every gap is a pasting context). NOT proved here: step 4,
--- that every pasting context Γ is such a Γ (so SupPs, hence Complete,
--- is not discharged at any concrete nontrivial Γ); conservativity
--- (which needs EL at every pasting context and (SC) for ≈g).
+-- support of every gap is a pasting context). Step 4, that every
+-- pasting context Γ is such a Γ, is proved in Surface/SupportPsMain
+-- (`supPs`, `complete-ps`, `kc-ps`, and conservativity at pasting
+-- contexts given (SC) for ≈g, `conservative-ps`).
 -- ImageCatt's caveat applies: ≈g is generated from equality in ν(λΓ).
 ------------------------------------------------------------------------
 module CaTTExp.Surface.InsertionTop where

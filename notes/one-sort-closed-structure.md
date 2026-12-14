@@ -10,6 +10,7 @@
   - **S1:** one sort, and keep the multimap judgment. Probes are chapter 7's free objects. GB-shape becomes vacuous (ι_Θ = 1), the sort discipline disappears, and there is one ⊤ (S26m).
   - **S2:** no multimap judgment. This needs a primitive that turns elements of an internal hom into ambient cells functorially in every dimension. That is the lax-functor question S43, so S2 cannot be decided before S43.
 - **Verdict on the evidence so far: S1.** Adoption waits on one proof: Response 2's exactness argument re-run without the sort split (§4, item S40(a)). Conservativity under S1 is C5⁺, which K2 needs anyway for ⟦Θ⟧♭.
+- **S40(a) status (2026-12-14).** The independent check failed the §7 sketch: step 3′ misreads the construction and step 4′ is false as stated (§7.1). A repaired argument, with models under P and preservation proved by gluing for pure contexts, is in §7.2 and awaits its own independent check. Adoption of S1 waits on that check.
 
 ## 1. The step that fails
 
@@ -98,7 +99,8 @@ Write **C5⁺** for ledger C5 stated for the whole kernel (chapters 1–9): for 
 - A counterexample to C5⁺. That would hit S0's ⟦Θ⟧♭ too, and conservativity of S1 would then fail where S0's probe copy is protected.
 
 **Open items (owner: this thread).**
-- **S40(a)** Re-run Response 2's localisation and initiality argument (`closed-structure.md` F.7.4 §4, steps 1–5) with one sort, i.e. with data-to-probe maps allowed. Sketch in §7; independent check requested.
+- **S40(a)** Re-run Response 2's localisation and initiality argument (`closed-structure.md` F.7.4 §4, steps 1–5) with one sort, i.e. with data-to-probe maps allowed. Sketch in §7. **Checked 2026-12-14: the sketch fails (§7.1). Repaired argument in §7.2 (exactness for models under P; pure-probe preservation by gluing, for generators with outputs in 𝒜); independent check of §7.2 requested.** Owner of the repair: thread "Review the one-sort closed-structure argument".
+- **S40(c)** Pure-probe preservation for generators with outputs outside 𝒜 (e.g. ⊗-headed), §7.2. Not needed for Prop. S40.1. Owner: thread "Review the one-sort closed-structure argument".
 - **S40(b)** If S40(a) holds: the spec change for chapter 8 (delete GB-shape and the sort discipline, read ⟦Θ⟧ as the free object), and the Agda change (`Gray/Biclosed` sort discipline, one ⊤).
 - **S2** is recorded as dependent on S43 (lax functors), owned by the thread that has S43.
 
@@ -112,4 +114,57 @@ Response 2 builds the free data model as a reflection L : Psh → Loc of a presh
 
 So, on this sketch, exactness holds under S1 with the same proof outline, and the sort discipline was used only to make step 4 syntactic. **What the check should look at:** whether the table maps of the rows with C := ⟦Θ⟧ (e.g. the left evaluation row into a representable) are among the maps J inverts. If so, the residual A\y⟦Θ⟧ must exist in Loc and be computed by the right adjoint, which holds because Loc is presentable and closed. Also whether adding generators with a probe output keeps the cellular description (5) of Response 2. They are compact.
 
-**Status of the verdict.** If the independent check of this section passes, S1 is adopted (S40(b)). If it fails, S0 stays, and the failure goes into `design-decisions.md` §4 as the reason K3 is rejected.
+**Status of the verdict.** *Superseded 2026-12-14: the check failed this sketch (§7.1); the repair in §7.2 takes its place.* If the independent check of this section passes, S1 is adopted (S40(b)). If it fails, S0 stays, and the failure goes into `design-decisions.md` §4 as the reason K3 is rejected.
+
+### 7.1 Independent check of §7 [2026-12-14, thread "Review the one-sort closed-structure argument"]
+
+**Verdict: §7 does not prove S40(a) as written.** Step 3′ misdescribes Response 2's construction, its last inference does not follow, and step 4′ is false as stated. Step 5 is fine. The defects are in the proof, not in the claim: §7.2 gives a repaired argument that does prove S40(a) at argument level, for a reformulated class of models and a stated class of signatures. Because this reviewer wrote §7.2, it needs its own independent check before S1 is adopted.
+
+Sources checked: Response 2 (`conjectures/answered/gray-biclosed-coherence-r3-2026-11-20.md`, "The free data model over lax grids" through the proof of Theorem (3)), `closed-structure.md` F.7.4 §2 and §4, and the D7c check record in `open-issues.md`.
+
+**(A) Step 3′ localises the wrong objects.**
+- Response 2 does not reflect a presheaf category on the probe base. It reflects the presentable ∞-category of planar multicategories in spaces *under U*. U is the probe multicategory P, extended by identities on the data colours, with the distinguished corollas marked. The objects being localised are whole models. The probes are colours of U, and their pure operation spaces are fixed by U ("with the probe part fixed").
+- So "the representable y⟦Θ⟧ is J-local" is not a statement about anything Theorem (3) uses. The computation in step 3′ does show something true: the presheaf G ↦ Cat_ω(G, Θ) on grids passes the grid Segal and completeness tests. Its correct use is that the grid tests on one-hole homs with a pure word and probe output are already satisfied by U. It says nothing about the new spaces S1 creates, the mixed homs O(Γ; ⟦Θ⟧) with data in Γ.
+- "The table maps are inverted because Cat_ω is itself a model" does not follow. Cat_ω being local says that the Cat_ω multicategory is local. It does not make any other object local.
+- "Data-to-probe homs ... are computed in Psh by mapping into the representable, so the reflection does not change them" has no counterpart in the construction. In the free model, data-to-probe homs are whatever the generators and rows produce.
+
+**(B) Step 4′ is false as stated.** It claims that for Σ with no generator whose output is a probe, the pure homs of 𝓕_Σ are P's. Counterexample: Σ = {x : (⟦D⁰⟧ ▸ ⟦D⁰⟧\⟦D¹⟧)}. Under S1, ⟦D⁰⟧\⟦D¹⟧ is a data formula and x is an element generator with data output. Then e^ℓ ∘ (1, x) : (⟦D⁰⟧, ⟦D⁰⟧ ▸ ⟦D¹⟧) is pure. By the probe-pair row it is a unary pure operation (⟦D⁰⟧ ▸ ⟦D¹⟧). Suppose it were connected to some p ∈ P(D⁰, D¹) = {s, t}. By (3), the two models in Cat_ω that send x to the source and to the target of D¹ would both send it to p, a contradiction. So 𝓕_Σ has a pure operation that is not in P. This is a hypothesis into a probe in disguise, since x curries to a pure generator, so it is harmless for conservativity. But the step's criterion ("no generator with probe output") is the wrong one.
+
+**(C) Response 2's preservation argument genuinely fails under one sort.** Step 4′ does not re-prove preservation. It is worth recording why the original proof cannot simply be re-run.
+- The original proof extends a pure multicategory Q by a point at every data-output profile and uses that a pure-output tree has only pure vertices. Under S1 a pure-output tree can contain data edges, for example e^ℓ ∘ (1, c(t)).
+- Points at all profiles with a data input: the tree (⟦Δ⟧ ▸ A ▸ ⟦Θ⟧) must compose to an element c(Δ, Θ) ∈ Q(Δ; Θ) with σ ∘ c = c for every σ. In P at Θ = D¹, taking σ = const_s and σ = const_t forces c = s and c = t. So no such extension exists.
+- Empty spaces at profiles with a data input and probe output: this is a multicategory, since every tree with such an output, or with a data edge and a pure root, has a vertex of that kind. It is not local: the left evaluation row at C = ⟦Θ⟧ maps the point O(Γ; A\⟦Θ⟧) to the empty O(A, Γ; ⟦Θ⟧).
+- Equivalently, the right Kan extension along pure trees ⊂ all trees is not Segal, because the total-composite face brings Q(Δ; Θ) into a tree whose vertices are all points.
+
+**(D) Missing table maps and tests.** §7 leaves "whether the table maps of the rows with C := ⟦Θ⟧ are among J" as a question. Under S1 they must be imposed, together with the pair row in every outer context including probe outputs, residuals A\C and C/A for every A and C including probes, and the grid tests on every one-hole hom including pure words with any output. Without these, the local objects are not one-sorted biclosed models.
+
+**What holds.** Step 5 (formula (3) from the reflection and the free-corolla property) carries over. §7's conclusion that the sort discipline was used only to make step 4 syntactic is right, but the semantic step 4 also needs a new proof. §7.2 supplies it.
+
+### 7.2 Repaired argument for S40(a) [argument level, 2026-12-14; independent check requested]
+
+**Setting.** As in Response 2, but one-sorted:
+- Profiles: every ordered list of colours with any output colour. Pure lists keep their operations from U.
+- Tests: the Segal maps; the three rows and the unit instance in every outer context and for every A, C (probes included); the grid Segal and completeness tests on every one-hole hom G ↦ O(W(G); Z), with any word W and any output Z.
+- **Data models under P.** A model is a local object under U. Its probe part is *not* fixed: it receives a strong monoidal functor from P, not necessarily fully faithful. (Response 2 fixes it. Under one sort, a hypothesis y : (A ▸ ⟦Θ⟧) composed with an element of A yields new pure maps, so the probe part cannot be fixed for every Σ.)
+
+**Theorem S40(a)′.**
+1. (Exactness.) For every signature Σ, 𝓕_Σ := L(∐_{f ∈ Σ} F(p_f)) exists, and formula (3) holds for every data model M under P.
+2. (Probe colours are free objects.) In every data model, the image of ⟦Θ⟧ has the universal property of chapter 7's free object μ(Δ_Θ): maps out of it, to any colour, are Θ-shaped diagrams of cells of the target.
+3. (Pure-probe preservation.) If every generator of Σ has an output in the class 𝒜 generated by: atoms, X\T and T/X with T ∈ 𝒜 and X arbitrary, then η : P → 𝓕_Σ is an equivalence on pure operation spaces. This covers Σ = ∅, all generators with an atomic output (element generators x : (⟦Φ⟧ ▸ T), data arrows between atoms), and hence every pure context.
+
+*Proof of 1.* The category under U is presentable and the tests form a set, so L exists. The cellular description (5) holds because the test domains are still finite colimits of free corollas, which are compact. Formula (3) is the reflection and the free-corolla property, exactly as in Response 2. No preservation step enters, because the probe part is not fixed. The identification of local objects follows Response 2's paragraph "To identify the local objects": the pair and unit rows in every outer context make the operation spaces those of a monoidal ∞-category, with one sort and the unit ⟦D⁰⟧. The two evaluation rows give both residuals for all A, C. The grid tests make every one-hole hom an (∞,ω)-category. Cat_ω, with P → Cat_ω the inclusion, is such a model by Campion's biclosedness and the grid nerve theorem.
+
+*Proof of 2.* Maps ⟦Θ⟧ → Z are the one-hole hom O(⟦Θ⟧; Z) at the grid or globe Θ. Its cells are O(⟦Dᵏ⟧; Z). The grid Segal test, now imposed for every output Z including probes, says that the first is the space of Θ-shaped diagrams in the second, because Θ is a retract of a grid (Response 2's retract remark). This is the universal property of μ(Δ_Θ) at every target. This is the correct form of §7's step 3′.
+
+*Proof of 3 (gluing, after Hasegawa and item 31 of the r3 prompt).*
+- **Nerve.** Let N : 𝓕 → Cat_ω send X to the presheaf G ↦ O_𝓕(⟦G⟧; X) on grids. It lies in Cat_ω by the grid tests at pure words, and it is lax monoidal: pairing O(G; X) × O(G′; Y) → O(G ⊗ G′; X ⊗ Y) induces a map out of the Day product, and that map factors through its reflection, the Gray product, since the target is local.
+- **Glued model.** Gl has objects (S, X, s) with S ∈ Cat_ω, X ∈ 𝓕 and s : S → N X. Its operation spaces are the pullbacks Cat_ω(S₁ ⊗ … ⊗ Sₙ, S_Z) ×_{Cat_ω(⊗S, N Z)} O_𝓕(X₁, …, Xₙ; Z). Gl is monoidal, by gluing along a lax monoidal functor. It is biclosed, with (S, X, s)\(T, Y, t) = ((S\T) ×_{S\NY} N(X\Y), X\Y) and symmetrically for /. That uses only that Cat_ω is biclosed with pullbacks. One-hole homs of Gl are pullbacks of one-hole homs that pass the grid tests, so they pass them too. Gl is under P through Θ ↦ (Θ, ⟦Θ⟧, η), using Yoneda on grids for the comparison Θ → N⟦Θ⟧. The projection π : Gl → 𝓕 is a model map under P.
+- **Interpretation.** Send each atom A to the *full* object (N A, A, id). Full objects are closed under T ↦ X\T and T/X for arbitrary X: in the formula above, t = id makes the pullback N(X\Y). So every formula in 𝒜 is interpreted by a full object. A generator f : (S₁, …, Sₙ ▸ T) with T ∈ 𝒜 then lifts as (the composite ⊗Sᵢ¹ → ⊗N Sᵢ → N(⊗Sᵢ) → N T, f). By (3) this gives a model map s : 𝓕_Σ → Gl under P, and π ∘ s ≃ id, since both are model maps 𝓕_Σ → 𝓕_Σ under P agreeing on the generators.
+- **Fullness.** The Gl hom from (Δ, ⟦Δ⟧, η) to (Θ, ⟦Θ⟧, η) is Cat_ω(Δ, Θ) ×_{O(⟦Δ⟧; ⟦Θ⟧)} O(⟦Δ⟧; ⟦Θ⟧) ≃ P(Δ, Θ), and π acts on it as η. So η has the retraction induced by s (π ∘ s ≃ id), and s ∘ η ≃ id on P because s is under P. So η is an equivalence on unary pure homs. Multi-input pure homs reduce to unary ones by the probe-pair and unit rows. ∎
+
+**What this does not cover.** Generators with an output outside 𝒜, for example x : (⟦Φ⟧ ▸ A ⊗ B), are not handled. The glued tensor of full objects is not full, so the lift of x fails. No counterexample is known, and a polarity argument suggests that pure maps grow only when a probe sits at the head of an output formula, as in (B). This is item **S40(c)**. Proposition S40.1 concerns pure contexts, where Σ = ∅, so S40(c) does not block S1. S0 covered such generators syntactically, so S1 currently proves preservation for a smaller class of signatures than S0 did.
+
+**Points the independent check should look at.**
+- The ∞-categorical gluing: a lax monoidal functor between monoidal ∞-categories gives a monoidal lax pullback, and the residual formula above gives its biclosedness, with coherences.
+- That the reformulation to models *under* P (probe part not fixed) is harmless for the kernel's use of exactness. For signatures in 𝒜, part 3 shows 𝓕_Σ's probe part is P anyway, so 𝓕_Σ is also a model in Response 2's sense.
+- That π ∘ s ≃ id follows from (3) for models under P with the atom interpretation fixed. The atoms go to A under π ∘ s, and the generators to themselves.

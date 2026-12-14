@@ -29,9 +29,10 @@
 --     dimension).
 --
 -- So ≐ is not degenerate for presS, and Unit is not trivially
--- satisfied at generators. This does not cover presP4ω's comparison
--- layer (the strict reading of the comparison operations would be
--- needed, degree ≤ 4 only).
+-- satisfied at generators. The comparison operations of presP4ω are
+-- read strictly here (`cmpCut`; a comparison is the identity on the
+-- composite of its operands), and CaTTExp.Uniform.FreeChainP4 checks
+-- that this reading satisfies the comparison layer too.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Join.Finite using (_∈L_; here; there)
@@ -151,6 +152,13 @@ open Cell public
 ------------------------------------------------------------------------
 -- Interpretation of FreeAll terms, given tables for the generators.
 
+-- The comparison operations are read strictly: a comparison cell is
+-- the identity on the composite of its two operands along its cut
+-- (in a strict ω-category every interchange comparison is an identity).
+cmpCut : S.CmpOp → Nat
+cmpCut S.iotaO = 1
+cmpCut _       = 0
+
 module Eval (genTab : Nat → Nat → Tab) where
 
   ev : FTm → Tab
@@ -161,7 +169,7 @@ module Eval (genTab : Nat → Nat → Tab) where
   ev (comp n x y)    = cut n (along (n ∸ 1) (ev x) (ev y))
   ev (lft k n x y)   = cut n (along (k ∸ 1) (cut k (ev x)) (ev y))
   ev (rgt k n x y)   = cut n (along (k ∸ 1) (ev x) (cut k (ev y)))
-  ev (cmp o x y)     = λ _ _ _ → 0
+  ev (cmp o x y)     = cut (S.cmpDim o ∸ 1) (along (cmpCut o) (ev x) (ev y))
 
   -- schema terms, under a valuation of their variables
   evS : (String → Tab) → S.Tm → Tab
@@ -172,7 +180,7 @@ module Eval (genTab : Nat → Nat → Tab) where
   evS ρ (S.comp n x y)   = cut n (along (n ∸ 1) (evS ρ x) (evS ρ y))
   evS ρ (S.lft k n x y)  = cut n (along (k ∸ 1) (cut k (evS ρ x)) (evS ρ y))
   evS ρ (S.rgt k n x y)  = cut n (along (k ∸ 1) (evS ρ x) (cut k (evS ρ y)))
-  evS ρ (S.cmp o x y)    = λ _ _ _ → 0
+  evS ρ (S.cmp o x y)    = cut (S.cmpDim o ∸ 1) (along (cmpCut o) (evS ρ x) (evS ρ y))
 
   ev-sub : ∀ σ s → ev (sub σ s) ≡ evS (λ x → ev (σ x)) s
   ev-sub σ (S.v _ x)       = refl
@@ -182,7 +190,7 @@ module Eval (genTab : Nat → Nat → Tab) where
   ev-sub σ (S.comp n x y)  = cong₂ (λ A B → cut n (along (n ∸ 1) A B)) (ev-sub σ x) (ev-sub σ y)
   ev-sub σ (S.lft k n x y) = cong₂ (λ A B → cut n (along (k ∸ 1) (cut k A) B)) (ev-sub σ x) (ev-sub σ y)
   ev-sub σ (S.rgt k n x y) = cong₂ (λ A B → cut n (along (k ∸ 1) A (cut k B))) (ev-sub σ x) (ev-sub σ y)
-  ev-sub σ (S.cmp o x y)   = refl
+  ev-sub σ (S.cmp o x y)   = cong₂ (λ A B → cut (S.cmpDim o ∸ 1) (along (cmpCut o) A B)) (ev-sub σ x) (ev-sub σ y)
 
 ------------------------------------------------------------------------
 -- Arithmetic on comparisons.
@@ -654,7 +662,11 @@ module Chain (GS : GenSet) (genTab : Nat → Nat → Tab)
   Cell-ev (comp n x y)  = Cell-cut n _
   Cell-ev (lft k n x y) = Cell-cut n _
   Cell-ev (rgt k n x y) = Cell-cut n _
-  Cell-ev (cmp o x y)   = Cell-zero _
+  Cell-ev (cmp S.chiO x y)  = Cell-cut-suc 2 _
+  Cell-ev (cmp S.rO x y)    = Cell-cut-suc 3 _
+  Cell-ev (cmp S.tO x y)    = Cell-cut-suc 3 _
+  Cell-ev (cmp S.iotaO x y) = Cell-cut-suc 3 _
+  Cell-ev (cmp S.hO x y)    = Cell-cut-suc 3 _
 
   evM : FTm → Maybe Tab
   evM X = just (ev X)

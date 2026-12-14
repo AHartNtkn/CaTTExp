@@ -10,7 +10,7 @@
 -- Proof.
 --  (1) ≈g preserves the downward closure of the free variables
 --      (`≈g-cl`): image-equal typed terms have the same variables
---      Var(t : A) (`img-var`, by Lemma L, the top-variable key of
+--      Var(t : A) up to downward closure (`img-var`, by Lemma L, the top-variable key of
 --      InsertionTop and induction on the type), and the closure is a
 --      congruence stable under typed substitution.
 --  (2) The sets the side condition compares Var(t : A) with (all of Δ,
@@ -30,10 +30,19 @@ import CaTTExp.Derived as D
 open D using (_⊎_; inj₁; inj₂)
 import CaTTExp.Subst ∅ cattSide as Sb
 open import CaTTExp.Strict.Bag using (count; at; _≈_)
-open import CaTTExp.Strict.PsFacts ∅ using (tup)
+open import CaTTExp.Strict.PsFacts ∅
+  using (tup; dimv; dimM; ps-facts; PsFacts; lastL; ti; lastL-split; tgt-last; tgt-dims; src-dims; tgt-below; src-below; elem-Below)
+open import CaTTExp.Strict.PsCover ∅ using (cover; Cover)
+open import CaTTExp.Strict.Dim ∅ D.closed using (ctx-dims; ≈?-elem)
+open import CaTTExp.Surface.Conservativity ∅ cattSide D.closed using (SideResp; KCAt; _⊢ˢtm_∶_; module SurfaceEq)
+open import CaTTExp.Surface.SupportPsMain using (conservative-ps; conservative-at)
+open import CaTTExp.Strict.Lambda ∅ using (_≤_; z≤n; s≤s)
 open import CaTTExp.Strict.Cell using (Tower; base; step; _≈w_; ≈w-trans; ≈w-sym)
 open import CaTTExp.Surface.LemmaL using (InCl; base; step; bind; mono; closedCl; lemL; Top; sup-tm; sup-ty)
 open import CaTTExp.Surface.InsertionClosure using (_⊆_; module Clo; elem-++; support-cl; fv-ty[])
+
+open import CaTTExp.Surface.InsertionClosure using () renaming (All-elem to All-elem′; lookup-sc to lookup-sc′)
+open import CaTTExp.Strict.Dim ∅ D.closed using () renaming (elem-downFrom to elem-downFrom′)
 open import CaTTExp.Surface.InsertionRename using (elem-++l; elem-++r)
 open import CaTTExp.Surface.InsertionTop using (top-key; f₀; Pos)
 open import CaTTExp.Surface.Conservativity ∅ cattSide D.closed using (Pw; pw⟨⟩; pw,)
@@ -306,3 +315,261 @@ mutual
 ≈G-cl : ∀ {Γ A A′} → Γ IC.∣ A ≈G A′ → fvTy A ∼[ Γ ] fvTy A′
 ≈G-cl IC.G⋆             = ≲i (λ ()) , ≲i (λ ())
 ≈G-cl (IC.Garr e a b) = ∼-++ (≈G-cl e) (∼-++ (≈g-cl a) (≈g-cl b))
+
+------------------------------------------------------------------------
+-- (2) The boundaries of a pasting context are downward closed.
+
+private
+  ≡→T : ∀ {b} → b ≡ true → T b
+  ≡→T refl = tt
+
+  T→≡ : ∀ {b} → T b → b ≡ true
+  T→≡ {true} _ = refl
+
+  t≢f : true ≡ false → ⊥
+  t≢f ()
+
+  ==→≡ : ∀ a b → (a ==ℕ b) ≡ true → a ≡ b
+  ==→≡ a b e = ==ℕ-sound a b (≡→T e)
+
+  <-irr : ∀ n → T (n <ℕ n) → ⊥
+  <-irr zero    ()
+  <-irr (suc n) p = <-irr n p
+
+  <-trans′ : ∀ a b c → T (a <ℕ b) → T (b <ℕ c) → T (a <ℕ c)
+  <-trans′ zero    (suc b) (suc c) _ _ = tt
+  <-trans′ (suc a) (suc b) (suc c) p q = <-trans′ a b c p q
+
+  <-suc′ : ∀ i n → T (i <ℕ n) → T (i <ℕ suc n)
+  <-suc′ zero    n       _ = tt
+  <-suc′ (suc i) (suc n) p = <-suc′ i n p
+
+  n<sn : ∀ n → T (n <ℕ suc n)
+  n<sn zero    = tt
+  n<sn (suc n) = n<sn n
+
+  <→≢′ : ∀ i n → T (i <ℕ n) → (i ==ℕ n) ≡ false
+  <→≢′ zero    (suc n) _ = refl
+  <→≢′ (suc i) (suc n) p = <→≢′ i n p
+
+  <suc-≢ : ∀ a b → T (a <ℕ suc b) → (a ==ℕ b) ≡ false → T (a <ℕ b)
+  <suc-≢ zero    zero    _ ()
+  <suc-≢ zero    (suc b) _ _ = tt
+  <suc-≢ (suc a) (suc b) p q = <suc-≢ a b p q
+
+  <s-split : ∀ a b → T (a <ℕ suc b) → T (a <ℕ b) ⊎ (a ≡ b)
+  <s-split a b p with a ==ℕ b in e
+  ... | true  = inj₂ (==→≡ a b e)
+  ... | false = inj₁ (<suc-≢ a b p e)
+
+  -- a < b and b < suc c give a < c
+  <-<s : ∀ a b c → T (a <ℕ b) → T (b <ℕ suc c) → T (a <ℕ c)
+  <-<s zero    (suc b) zero    _ ()
+  <-<s zero    (suc b) (suc c) _ _ = tt
+  <-<s (suc a) (suc b) (suc c) p q = <-<s a b c p q
+
+  ≤→T : ∀ {a b} → a ≤ b → T (a <ℕ suc b)
+  ≤→T z≤n     = tt
+  ≤→T (s≤s p) = ≤→T p
+
+  one-elem : ∀ i N → elem i (N ∷ []) ≡ true → (i ==ℕ N) ≡ true
+  one-elem i N q with i ==ℕ N
+  ... | true = refl
+  one-elem i N () | false
+
+  snoc-old : ∀ v xs y → elem v xs ≡ true → elem v (snoc xs y) ≡ true
+  snoc-old v xs y m = elem-++l v xs (y ∷ []) m
+
+  snoc-new : ∀ xs y → elem y (snoc xs y) ≡ true
+  snoc-new xs y = elem-++r y xs (y ∷ []) (hd y [])
+
+  drop-keep : ∀ v xs l → elem v xs ≡ true → lastL xs ≡ just l → (v ==ℕ l) ≡ false → elem v (dropLastᴸ xs) ≡ true
+  drop-keep v xs l m e ne with elem-++ v (dropLastᴸ xs) (l ∷ []) (subst (λ ys → elem v ys ≡ true) (lastL-split xs l e) m)
+  ... | inj₁ a = a
+  ... | inj₂ b = ⊥-elim (t≢f (trans (sym (one-elem v l b)) ne))
+
+  lookup-wk₂′ : ∀ Γ X Y v → T (v <ℕ len Γ) → lookup (Γ ▸ X ▸ Y) v ≡ lookup Γ v
+  lookup-wk₂′ Γ X Y v p rewrite <→≢′ v (suc (len Γ)) (<-suc′ v (len Γ) p) | <→≢′ v (len Γ) p = refl
+
+  dimv-y : ∀ Γ X Y → dimv (Γ ▸ X ▸ Y) (len Γ) ≡ dim X
+  dimv-y Γ X Y rewrite <→≢′ (len Γ) (suc (len Γ)) (n<sn (len Γ)) | ==-refl′ (len Γ) = refl
+
+  dimv-f : ∀ Γ X Y → dimv (Γ ▸ X ▸ Y) (suc (len Γ)) ≡ dim Y
+  dimv-f Γ X Y rewrite ==-refl′ (len Γ) = refl
+
+-- every variable of dimension < i is in ∂⁺ᵢ (the target analogue of
+-- PsCover.cover's `low`)
+tlow : ∀ {Γ z C} → Γ ⊢ps z ∶ C → ∀ i v → T (v <ℕ len Γ) → T (dimv Γ v <ℕ i) → elem v (tgtVars i Γ) ≡ true
+tlow pss i zero    _ _ = refl
+tlow pss i (suc v) () _
+tlow (psd d) = tlow d
+tlow (pse {Γ} {x} {A} d) i v lv dv with <s-split v (suc (len Γ)) lv
+... | inj₂ refl = new (i <ℕ dim A) refl (dim A ==ℕ i) refl
+  where
+  dA : T (suc (dim A) <ℕ i)
+  dA = subst (λ k → T (k <ℕ i)) (dimv-f Γ A (arr A (var x) (var (len Γ)))) dv
+  new : ∀ b₁ → (i <ℕ dim A) ≡ b₁ → ∀ b₂ → (dim A ==ℕ i) ≡ b₂ →
+        elem (suc (len Γ)) (if b₁ then tgtVars i Γ else if b₂ then snoc (dropLastᴸ (tgtVars i Γ)) (len Γ)
+                             else snoc (snoc (tgtVars i Γ) (len Γ)) (suc (len Γ))) ≡ true
+  new true  e₁ _ _ = ⊥-elim (<-irr i (<-trans′ i (dim A) i (≡→T e₁) (<-trans′ (dim A) (suc (dim A)) i (n<sn (dim A)) dA)))
+  new false _ true e₂ = ⊥-elim (<-irr i (subst (λ k → T (suc k <ℕ i)) (==→≡ (dim A) i e₂) dA |> λ p → <-trans′ i (suc i) i (n<sn i) p))
+    where
+    _|>_ : ∀ {X Y : Set} → X → (X → Y) → Y
+    a |> f = f a
+  new false _ false _ = snoc-new (snoc (tgtVars i Γ) (len Γ)) (suc (len Γ))
+... | inj₁ q with <s-split v (len Γ) q
+...   | inj₂ refl = new (i <ℕ dim A) refl (dim A ==ℕ i) refl
+  where
+  dA : T (dim A <ℕ i)
+  dA = subst (λ k → T (k <ℕ i)) (dimv-y Γ A (arr A (var x) (var (len Γ)))) dv
+  new : ∀ b₁ → (i <ℕ dim A) ≡ b₁ → ∀ b₂ → (dim A ==ℕ i) ≡ b₂ →
+        elem (len Γ) (if b₁ then tgtVars i Γ else if b₂ then snoc (dropLastᴸ (tgtVars i Γ)) (len Γ)
+                       else snoc (snoc (tgtVars i Γ) (len Γ)) (suc (len Γ))) ≡ true
+  new true  e₁ _ _ = ⊥-elim (<-irr i (<-trans′ i (dim A) i (≡→T e₁) dA))
+  new false _ true e₂ = ⊥-elim (<-irr i (subst (λ k → T (k <ℕ i)) (==→≡ (dim A) i e₂) dA))
+  new false _ false _ = snoc-old (len Γ) (snoc (tgtVars i Γ) (len Γ)) (suc (len Γ)) (snoc-new (tgtVars i Γ) (len Γ))
+...   | inj₁ r = old (i <ℕ dim A) refl (dim A ==ℕ i) refl
+  where
+  dv′ : T (dimv Γ v <ℕ i)
+  dv′ = subst (λ k → T (k <ℕ i)) (cong dimM (lookup-wk₂′ Γ A (arr A (var x) (var (len Γ))) v r)) dv
+  m : elem v (tgtVars i Γ) ≡ true
+  m = tlow d i v r dv′
+  lx : lookup Γ x ≡ just A
+  lx = PsFacts.dang (ps-facts d)
+  old : ∀ b₁ → (i <ℕ dim A) ≡ b₁ → ∀ b₂ → (dim A ==ℕ i) ≡ b₂ →
+        elem v (if b₁ then tgtVars i Γ else if b₂ then snoc (dropLastᴸ (tgtVars i Γ)) (len Γ)
+                 else snoc (snoc (tgtVars i Γ) (len Γ)) (suc (len Γ))) ≡ true
+  old true  _ _ _ = m
+  old false _ true e₂ = snoc-old v (dropLastᴸ (tgtVars i Γ)) (len Γ) (drop-keep v (tgtVars i Γ) x m last ne)
+    where
+    i≤ : T (i <ℕ suc (dim A))
+    i≤ = subst (λ k → T (i <ℕ suc k)) (sym (==→≡ (dim A) i e₂)) (n<sn i)
+    last : lastL (tgtVars i Γ) ≡ just x
+    last = trans (tgt-last d i i≤) (cong just ti-x)
+      where
+      ti-x : ti i x A ≡ x
+      ti-x rewrite e₂ = refl
+    ne : (v ==ℕ x) ≡ false
+    ne with v ==ℕ x in e
+    ... | false = refl
+    ... | true = ⊥-elim (<-irr i (subst (λ k → T (k <ℕ i)) dvx dv′))
+      where
+      dvx : dimv Γ v ≡ i
+      dvx rewrite ==→≡ v x e | lx = ==→≡ (dim A) i e₂
+  old false _ false _ = snoc-old v (snoc (tgtVars i Γ) (len Γ)) (suc (len Γ)) (snoc-old v (tgtVars i Γ) (len Γ) m)
+
+-- downward closure of the sets the side condition compares with
+cl-tgt : ∀ {Γ z C} → Γ ⊢ps z ∶ C → ∀ i → Clo.Cl Γ (tgtVars i Γ)
+cl-tgt {Γ} d i {p} {B} mp e {w} mw =
+  tlow d i w (<-trans′ w p (len Γ) wp (elem-Below (len Γ) p (tgtVars i Γ) (tgt-below i Γ) mp))
+    (<-<s (dimv Γ w) (dimv Γ p) i dw (tgt-dims d i p mp))
+  where
+  wΓ = fst (D.ps-wf d)
+  wp : T (w <ℕ p)
+  wp = All-elem′ (lookup-sc′ wΓ e) mw
+  dw : T (dimv Γ w <ℕ dimv Γ p)
+  dw rewrite e = ≤→T (ctx-dims wΓ e w mw)
+
+cl-src : ∀ {Γ z C} → Γ ⊢ps z ∶ C → ∀ i → Clo.Cl Γ (srcVars i Γ)
+cl-src {Γ} d i {p} {B} mp e {w} mw =
+  Cover.low (cover d i) w (<-trans′ w p (len Γ) wp (elem-Below (len Γ) p (srcVars i Γ) (src-below i Γ) mp))
+    (<-<s (dimv Γ w) (dimv Γ p) i dw (src-dims d i p mp))
+  where
+  wΓ = fst (D.ps-wf d)
+  wp : T (w <ℕ p)
+  wp = All-elem′ (lookup-sc′ wΓ e) mw
+  dw : T (dimv Γ w <ℕ dimv Γ p)
+  dw rewrite e = ≤→T (ctx-dims wΓ e w mw)
+
+cl-all : ∀ {Γ} → Γ ⊢ctx → Clo.Cl Γ (varsCtx Γ)
+cl-all {Γ} wΓ {p} {B} mp e {w} mw =
+  elem-downFrom′ (len Γ) w (<-trans′ w p (len Γ) (All-elem′ (lookup-sc′ wΓ e) mw) (fst (Sb.ctx-lookup D.closed wΓ e)))
+
+------------------------------------------------------------------------
+-- (3) Assembly.
+
+private
+  ∧-l : ∀ a b → T (a ∧ b) → T a
+  ∧-l true  b p = tt
+  ∧-r : ∀ a b → T (a ∧ b) → T b
+  ∧-r true  b p = p
+  ∧-i : ∀ a b → T a → T b → T (a ∧ b)
+  ∧-i true b _ q = q
+  ∨-e : ∀ a b → T (a ∨ b) → T a ⊎ T b
+  ∨-e true  b p = inj₁ tt
+  ∨-e false b p = inj₂ p
+  ∨-il : ∀ a b → T a → T (a ∨ b)
+  ∨-il true b _ = tt
+  ∨-ir : ∀ a b → T b → T (a ∨ b)
+  ∨-ir true  b _ = tt
+  ∨-ir false b p = p
+
+  all-i : ∀ xs ys → (∀ v → elem v xs ≡ true → elem v ys ≡ true) → T (⊆? xs ys)
+  all-i []       ys h = tt
+  all-i (x ∷ xs) ys h = ∧-i (elem x ys) (all (λ z → elem z ys) xs) (≡→T (h x (hd x xs))) (all-i xs ys (λ v m → h v (tl v x xs m)))
+    where
+    tl : ∀ i x xs → elem i xs ≡ true → elem i (x ∷ xs) ≡ true
+    tl i x xs m with i ==ℕ x
+    ... | true  = refl
+    ... | false = m
+
+  ≈?-i : ∀ xs ys → (∀ v → elem v xs ≡ elem v ys) → T (≈? xs ys)
+  ≈?-i xs ys h = ∧-i (⊆? xs ys) (⊆? ys xs) (all-i xs ys (λ v m → trans (sym (h v)) m)) (all-i ys xs (λ v m → trans (h v) m))
+
+-- the side condition's comparison transfers along closure-equivalence
+-- to a typed term, when the compared set is downward closed
+transfer : ∀ {Δ X t A t′ A′} → Δ ⊢ctx → Clo.Cl Δ X → Δ ⊢tm t′ ∶ A′ →
+           fvTmTy t A ∼[ Δ ] fvTmTy t′ A′ → T (≈? (fvTmTy t A) X) → T (≈? (fvTmTy t′ A′) X)
+transfer {Δ} {X} {t} {A} {t′} {A′} wΔ clX dt′ (p , q) s = ≈?-i (fvTmTy t′ A′) X λ v → both v
+  where
+  hX : ∀ v → elem v (fvTmTy t A) ≡ elem v X
+  hX = ≈?-elem (fvTmTy t A) X s
+  to : ∀ v → elem v (fvTmTy t′ A′) ≡ true → elem v X ≡ true
+  to v m = closedCl {X = X} clX (mono (λ {j} mj → trans (sym (hX j)) mj) (≲o q m))
+  from : ∀ v → elem v X ≡ true → elem v (fvTmTy t′ A′) ≡ true
+  from v m = closedCl {X = fvTmTy t′ A′} (support-cl wΔ dt′) (≲o p (trans (hX v) m))
+  both : ∀ v → elem v (fvTmTy t′ A′) ≡ elem v X
+  both v with elem v (fvTmTy t′ A′) in e₁ | elem v X in e₂
+  ... | true  | true  = refl
+  ... | false | false = refl
+  ... | true  | false = ⊥-elim (t≢f (trans (sym (to v e₁)) e₂))
+  ... | false | true  = ⊥-elim (t≢f (trans (sym (from v e₂)) e₁))
+
+-- (SC) for plain CaTT with the surface equality generated by image
+-- equality
+sideResp : SideResp IC.E
+sideResp {Δ} {A} {t} {u} {A′} {t′} {u′} (ps d) (arr-wf dt′ du′) (IC.Garr eA et eu) sd
+  with ∨-e (isCoh Δ A t u) (isOp Δ A t u) sd
+... | inj₁ c = ∨-il (isCoh Δ A′ t′ u′) (isOp Δ A′ t′ u′) (pair (varsCtx Δ) (varsCtx Δ) (cl-all wΔ) (cl-all wΔ) c)
+  where
+  wΔ = fst (D.ps-wf d)
+  pair : ∀ X Y → Clo.Cl Δ X → Clo.Cl Δ Y → T (≈? (fvTmTy t A) X ∧ ≈? (fvTmTy u A) Y) →
+         T (≈? (fvTmTy t′ A′) X ∧ ≈? (fvTmTy u′ A′) Y)
+  pair X Y cX cY h =
+    ∧-i (≈? (fvTmTy t′ A′) X) (≈? (fvTmTy u′ A′) Y)
+      (transfer {X = X} {t} {A} wΔ cX dt′ (∼-++ (≈g-cl et) (≈G-cl eA)) (∧-l (≈? (fvTmTy t A) X) (≈? (fvTmTy u A) Y) h))
+      (transfer {X = Y} {u} {A} wΔ cY du′ (∼-++ (≈g-cl eu) (≈G-cl eA)) (∧-r (≈? (fvTmTy t A) X) (≈? (fvTmTy u A) Y) h))
+... | inj₂ o = ∨-ir (isCoh Δ A′ t′ u′) (isOp Δ A′ t′ u′) (pair (∂⁻ Δ) (∂⁺ Δ) (cl-src d _) (cl-tgt d _) o)
+  where
+  wΔ = fst (D.ps-wf d)
+  pair : ∀ X Y → Clo.Cl Δ X → Clo.Cl Δ Y → T (≈? (fvTmTy t A) X ∧ ≈? (fvTmTy u A) Y) →
+         T (≈? (fvTmTy t′ A′) X ∧ ≈? (fvTmTy u′ A′) Y)
+  pair X Y cX cY h =
+    ∧-i (≈? (fvTmTy t′ A′) X) (≈? (fvTmTy u′ A′) Y)
+      (transfer {X = X} {t} {A} wΔ cX dt′ (∼-++ (≈g-cl et) (≈G-cl eA)) (∧-l (≈? (fvTmTy t A) X) (≈? (fvTmTy u A) Y) h))
+      (transfer {X = Y} {u} {A} wΔ cY du′ (∼-++ (≈g-cl eu) (≈G-cl eA)) (∧-r (≈? (fvTmTy t A) X) (≈? (fvTmTy u A) Y) h))
+
+------------------------------------------------------------------------
+-- Conservativity of the surface over plain CaTT at every pasting
+-- context, with no remaining hypothesis; and at any context Γ given
+-- kernel conversion at Γ itself.
+
+open SurfaceEq IC.E using (_∣_≈t_)
+
+conservative-ps-catt : ∀ {Γ t B} → Γ ⊢ps → Γ ⊢ty B → _⊢ˢtm_∶_ IC.E Γ t B →
+                       Σ Tm λ t′ → (Γ ⊢tm t′ ∶ B) × (Γ ∣ t′ ≈t t)
+conservative-ps-catt = conservative-ps sideResp
+
+conservative-at-catt : ∀ {Γ t B} → KCAt IC.E Γ → Γ ⊢ty B → _⊢ˢtm_∶_ IC.E Γ t B →
+                       Σ Tm λ t′ → (Γ ⊢tm t′ ∶ B) × (Γ ∣ t′ ≈t t)
+conservative-at-catt = conservative-at sideResp

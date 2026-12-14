@@ -32,7 +32,7 @@
 --
 -- Prop. 5.2 step 1(i) and (iii) and the conditional instantiation of
 -- Complete for gen_Var are in Surface/InsertionTop (complete-genVar,
--- kc-genVar); step 4 (supports are pasting) is not proved.
+-- kc-genVar); step 4 (supports are pasting) is Surface/SupportPsMain.
 ------------------------------------------------------------------------
 module CaTTExp.Surface.LemmaL where
 

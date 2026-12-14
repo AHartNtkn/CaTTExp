@@ -382,6 +382,7 @@ import CaTTExp.Surface.InsertionTop
 import CaTTExp.Surface.SupportPsCount
 import CaTTExp.Surface.SupportPsLemmaD
 import CaTTExp.Surface.SupportPsMain
+import CaTTExp.Surface.SideRespCatt
 import CaTTExp.Surface.TheoremB
 import CaTTExp.Surface.WhiskerPure
 import CaTTExp.Surface.WhiskerGrayCheck

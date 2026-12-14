@@ -15,7 +15,7 @@
 --
 -- are both typed cells of FreeP (`a-typed`, `b-typed`) and are not
 -- equal (`a≠b`), in each of the four settings V, V + left split,
--- V + right split, V + both splits (`Settings`). The split laws are
+-- V + right split, V + both splits (`Result`). The split laws are
 -- the schemas "20" and "21" of SigP with the literal crossing replaced
 -- by an arbitrary 3-cell.
 --
@@ -98,25 +98,14 @@ extra VLR = leftSplit ∷ rightSplit ∷ []
 
 
 ------------------------------------------------------------------------
--- The checks, by computation.
+-- The checks, by computation. One model, for V with both splits; the
+-- other settings have fewer equations (`Mono`).
 
-private
-  all-++ : ∀ {A : Set} (q : A → Bool) xs ys → T (all q xs) → T (all q ys) → T (all q (xs ++ ys))
-  all-++ q []       ys _ t = t
-  all-++ q (x ∷ xs) ys t u with q x
-  ... | true = all-++ q xs ys t u
+eqsLR : List Schema
+eqsLR = equationsUpTo 4 ++ leftSplit ∷ rightSplit ∷ []
 
-eqsP-ok : T (all okSchema (equationsUpTo 4))
-eqsP-ok = tt
-
-extra-ok : ∀ s → T (all okSchema (extra s))
-extra-ok V   = tt
-extra-ok VL  = tt
-extra-ok VR  = tt
-extra-ok VLR = tt
-
-eqsOf-ok : ∀ s → T (all okSchema ((equationsUpTo 4 ++ extra s)))
-eqsOf-ok s = all-++ okSchema (equationsUpTo 4) (extra s) eqsP-ok (extra-ok s)
+eqsLR-ok : T (all okSchema eqsLR)
+eqsLR-ok = tt
 
 opsP-ok : T (all okOp opsP)
 opsP-ok = tt
@@ -137,9 +126,9 @@ opsP-ok = tt
 gens-ok : T (all (genOK (envFrom ρ)) gs)
 gens-ok = tt
 
-module Settings (s : Setting) where
-  open ModelJ opsP ((equationsUpTo 4 ++ extra s)) gs ρ opsP-ok (eqsOf-ok s) gens-ok public
-  open Free opsP ((equationsUpTo 4 ++ extra s)) gs using (_≐_)
+module Sep where
+  open ModelJ opsP eqsLR gs ρ opsP-ok eqsLR-ok gens-ok public
+  open Free opsP eqsLR gs using (_≐_)
 
   -- The tags: a reads X, b reads Y.
   ev-a : evΓ a ≡ just (nt false false true true true , mX)
@@ -290,9 +279,24 @@ module Mono (es es′ : List Schema) (inc : ∀ {e} → e ∈L es → e ∈L es�
 ------------------------------------------------------------------------
 -- The result, in each setting.
 
+private
+  incl : ∀ {X : Set} xs (ys zs : List X) → (∀ {z} → z ∈L ys → z ∈L zs) →
+         ∀ {z} → z ∈L (xs ++ ys) → z ∈L (xs ++ zs)
+  incl []       ys zs h m         = h m
+  incl (x ∷ xs) ys zs h here      = here
+  incl (x ∷ xs) ys zs h (there m) = there (incl xs ys zs h m)
+
+  extra⊆ : ∀ s {e} → e ∈L extra s → e ∈L (leftSplit ∷ rightSplit ∷ [])
+  extra⊆ V ()
+  extra⊆ VL here = here
+  extra⊆ VR here = there here
+  extra⊆ VLR m = m
+
 module Result (s : Setting) where
-  open Free opsP ((equationsUpTo 4 ++ extra s)) gs
-  open Mono (equationsUpTo 4) ((equationsUpTo 4 ++ extra s)) (λ m → ∈-++ˡ (extra s) m)
+  open Free opsP (equationsUpTo 4 ++ extra s) gs
+  open Mono (equationsUpTo 4) (equationsUpTo 4 ++ extra s) (λ m → ∈-++ˡ (extra s) m)
+  module Up = Mono (equationsUpTo 4 ++ extra s) eqsLR
+                (incl (equationsUpTo 4) (extra s) (leftSplit ∷ rightSplit ∷ []) (extra⊆ s))
 
   a-typed : Typed a
   a-typed = mono-T Typing.a-typed
@@ -301,4 +305,4 @@ module Result (s : Setting) where
   b-typed = mono-T Typing.b-typed
 
   a≠b : ¬ (a ≐ b)
-  a≠b = Settings.a≠b s
+  a≠b d = Sep.a≠b (Up.mono-≐ d)

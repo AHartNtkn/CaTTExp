@@ -27,15 +27,13 @@
 --    the invN evidence for x. The target ps* is not evaluated; the
 --    hypotheses read only z′'s declared ps mark and x's evidence.
 --
--- Not covered here: commuting the evidence forms themselves (can,
--- inv-intro, clock) with substitution, i.e. carrying a source
--- derivation `checkEv ms Γ t e = true` with e ≠ jud to the target.
--- The checker of Gray.MarksSaturation consults variable marks only;
--- that step needs the checker re-parameterised by term marks.
+-- The evidence forms themselves (can, inv-intro, clock) commute with
+-- substitution in Gray.MarksEvSubst (fuel shift 0).
 --
--- Fuel. As in Gray.MarksSubst, the statement carries a fuel shift N;
--- that fuel = dimension is enough for derivable terms is argued, not
--- proved (Gray.MarksSubst header).
+-- Fuel. As in Gray.MarksSubst, the statement carries a fuel shift N.
+-- For variable marks, fuel = dimension is enough for derivable terms
+-- (Gray.MarksFuel, fuel-stable); for the term-mark judgment that is
+-- open.
 ------------------------------------------------------------------------
 module CaTTExp.Gray.MarksTermSubst where
 

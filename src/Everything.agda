@@ -658,6 +658,7 @@ import CaTTExp.Uniform.Exact1Gray
 import CaTTExp.Uniform.JoinTagModel
 import CaTTExp.Uniform.JoinTransport
 import CaTTExp.Uniform.G24Commutator
+import CaTTExp.Uniform.InnerTrivial
 import CaTTExp.Uniform.MarksRepairedClauses
 import CaTTExp.Uniform.NoSplitMarks
 import CaTTExp.Uniform.ObjectMarks

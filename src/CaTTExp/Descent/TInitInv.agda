@@ -32,13 +32,13 @@
 -- S : T → μ (`SAlg`).  With h : μ → T from initiality, S ∘ h ≅ id by
 -- uniqueness, so μ is a retract up to natural isomorphism of the trunc 0
 -- category T, hence trunc 0.  No function extensionality is used.
+-- The hypothesis is satisfiable: T itself is an initial inv-model
+-- (`TC-initial`: existence by `SAlg`; uniqueness because every pseudo
+-- endomap h of T has an arrow t → h t, built by induction on t from
+-- the square of h and, at s_j⁻, from TInv's η and ε; T is a thin
+-- groupoid, so these arrows assemble into a natural isomorphism).
 --
 -- What is NOT machine-checked:
---   * satisfiability of `InitialInv`: T is the expected initial
---     inv-model; `TInv` and `SAlg` give the existence half of its
---     initiality, but `uniq` for T is not proved here (TInit proves
---     the analogue `W-initial` for unmarked signatures), so the theorem
---     is shown only for initial inv-models given as hypotheses;
 --   * that INIT's μΔ for a context with inv-marked operations, read in
 --     Cat, satisfies `InitialInv` (as for TInit: argued);
 --   * inv marks on operations with parameters or arity ≠ 1, and inv
@@ -556,3 +556,68 @@ module InvSig (Op₀ : Set) (A₀ : Op₀ → Cat) (ar₀ : Op₀ → Nat)
         subst μ.IsIso (sym (rep f))
           (iso-∘ (iso-∘ (ν.θ-iso y) (F-iso SI.SF {H.F₀ x} {H.F₀ y} (T-grpd {H.F₀ x} {H.F₀ y} (H.F₁ f))))
                  (inv-iso (ν.θ-iso x)))
+
+    --------------------------------------------------------------------
+    -- The hypothesis is satisfiable: T is an initial inv-model.
+
+    private
+      cmp : ∀ x y z → Tm.Hom y z → Tm.Hom x y → Tm.Hom x z
+      cmp x y z g f = Tm._∘_ {x} {y} {z} g f
+
+      iv : ∀ x y → Tm.Hom x y → Tm.Hom y x
+      iv x y f = Cat.IsIso.inv (T-grpd {x} {y} f)
+
+    module Ends (h : AlgMap TC βT TC βT) where
+      private
+        H = AlgMap.fun h
+        module H = Functor H
+        module sq = NatIso (AlgMap.sq h)
+        module TI = InvData TInv
+        H₀ = H.F₀
+        H₁ : ∀ x y → Tm.Hom x y → Tm.Hom (H₀ x) (H₀ y)
+        H₁ x y f = H.F₁ {x} {y} f
+        sT : J → Tree → Tree
+        sT j t = node (fwd j) tt (t ∷ [])
+        rT₀ : J → Tree → Tree
+        rT₀ j t = node (bwd j) tt (t ∷ [])
+
+      mutual
+        -- An arrow t → H t, by induction on t.
+        toH : ∀ t → Tm.Hom t (H₀ t)
+        toH (node (bop⁺ o) a ts) =
+          cmp (node (bop⁺ o) a ts) (node (bop⁺ o) a (vmap H₀ ts)) (H₀ (node (bop⁺ o) a ts))
+            (iv (H₀ (node (bop⁺ o) a ts)) (node (bop⁺ o) a (vmap H₀ ts)) (sq.θ (bop o , a , ts)))
+            (βT₁ {bop o , a , ts} {bop o , a , vmap H₀ ts} (refl , (Cat.id (A₀ o) , toHV ts)))
+        toH (node (fwd j) a (t ∷ [])) =
+          cmp (sT j t) (sT j (H₀ t)) (H₀ (sT j t))
+            (iv (H₀ (sT j t)) (sT j (H₀ t)) (sq.θ (ivop j , tt , t ∷ [])))
+            (βT₁ {ivop j , tt , t ∷ []} {ivop j , tt , H₀ t ∷ []} (refl , (tt , (toH t , tt))))
+        toH (node (bwd j) a (t ∷ [])) =
+          cmp u (rT₀ j (sT j u)) (H₀ u)
+            (cmp (rT₀ j (sT j u)) (rT₀ j (sT j (H₀ u))) (H₀ u)
+               (iv (H₀ u) (rT₀ j (sT j (H₀ u))) (NatIso.θ (TI.η j) (H₀ u)))
+               (Functor.F₁ (rT j) {sT j u} {sT j (H₀ u)} f))
+            (NatIso.θ (TI.η j) u)
+          where
+          u = rT₀ j t
+          -- s u → t → H t → H (s u) → s (H u)
+          f : Tm.Hom (sT j u) (sT j (H₀ u))
+          f = cmp (sT j u) (H₀ (sT j u)) (sT j (H₀ u))
+                (sq.θ (ivop j , tt , u ∷ []))
+                (cmp (sT j u) (H₀ t) (H₀ (sT j u))
+                   (H₁ t (sT j u) (iv (sT j u) t (NatIso.θ (TI.ε j) t)))
+                   (cmp (sT j u) t (H₀ t) (toH t) (NatIso.θ (TI.ε j) t)))
+
+        toHV : ∀ {n} (ts : Vec Tree n) → VT.VH ts (vmap H₀ ts)
+        toHV []       = tt
+        toHV (t ∷ ts) = toH t , toHV ts
+
+    TC-initial : InitialInv TC βT
+    TC-initial = record
+      { init = λ Y β Yi → Interp.SAlg Y β Yi
+      ; uniq = λ h h' →
+          let module E = Ends h ; module E' = Ends h' in record
+          { θ = λ t → cmp (Functor.F₀ (AlgMap.fun h) t) t (Functor.F₀ (AlgMap.fun h') t)
+                          (E'.toH t) (iv t (Functor.F₀ (AlgMap.fun h) t) (E.toH t))
+          ; θ-iso = λ t → T-grpd {Functor.F₀ (AlgMap.fun h) t} {Functor.F₀ (AlgMap.fun h') t} _
+          ; nat = λ {x} {y} _ → wthin {norm (Functor.F₀ (AlgMap.fun h) x)} {norm (Functor.F₀ (AlgMap.fun h') y)} _ _ } }

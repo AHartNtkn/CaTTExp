@@ -94,6 +94,8 @@ import CaTTExp.Gray.Biclosed.Steiner.TensorSteiner
 import CaTTExp.Gray.Biclosed.Steiner.CellData
 import CaTTExp.Gray.Biclosed.Steiner.TensorUnital
 import CaTTExp.Gray.Biclosed.Steiner.LoopFree
+import CaTTExp.Gray.Biclosed.Steiner.LoopFreeTensor
+import CaTTExp.Gray.Biclosed.Steiner.LoopFreeExamples
 import CaTTExp.Gray.Biclosed.Mirror
 import CaTTExp.Gray.Biclosed.FunSets
 import CaTTExp.Gray.Biclosed.ShapeRow

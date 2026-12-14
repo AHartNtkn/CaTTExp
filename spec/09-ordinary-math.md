@@ -231,7 +231,7 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
 
 ## 9.6 Function sets
 
-**Rules (two rows of the chapter 8 table).** Function sets come from A\B. Two structural principles are rows of the F.7.4 table, so they get (GB-cut) and (GB-dcut) like every other row. GB-shape is adopted (chapter 8, §8.8; ledger S13). L-× is adopted (2026-12-14, `notes/design-decisions.md` §7; ledger F8b): its independent check passed and its general case is proved relative to cited theorems. Neither replaces a use of a universe: they relate ⊗ to ×.
+**Rules (two rows of the chapter 8 table).** Function sets come from A\B. Two structural principles are rows of the F.7.4 table, so they get (GB-cut) and (GB-dcut) like every other row. GB-shape is adopted (chapter 8, §8.8; ledger S13). L-× is adopted (2026-12-14, `notes/design-decisions.md` §8; ledger F8b): its independent check passed and its general case is proved relative to cited theorems. Neither replaces a use of a universe: they relate ⊗ to ×.
 ```
 (GB-shape)  ⊢ ι_Θ : (⟦Θ⟧ ▸ ⟦Θ⟧♭)        for each pasting shape Θ   (⟦Θ⟧♭ the free object of chapter 7)
             row: H = (L, ⟦Θ⟧♭, R ▸ Z),   B = (L, ⟦Θ⟧, R ▸ Z),      r(x) = x ∘ᵢ ι_Θ

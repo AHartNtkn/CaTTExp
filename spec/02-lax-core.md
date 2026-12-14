@@ -129,15 +129,23 @@ A mixed marking lies between: F_{V+S∧}(Γ) → F_{V+S(Γ)}(Γ) → F_{T₁₂}
 
 The other laws once catalogued (the prime left splits L_p and the divisibility laws D_{d,p}) are **invisible** on pasting diagrams, because every chronological 3-endomorphism of a free object on a pasting diagram is an identity. They change no free object, so they are not marks.
 
-**Rule.** The kernel's `coh` rule is the rule of §2.2 with 𝕋 = V + S(Δ), where Δ is the coherence's own (possibly marked) pasting context:
+**Rule (one rule, U2 of `notes/unified-engine.md` §3; ledger S38).** The kernel's `coh` rule is the rule of §2.2 computed in one free object, read off the coherence's own (possibly marked) pasting context Δ:
 
 ```
-Δ ⊢ps     Δ ⊢ t →_A u     SC_{V+S(Δ)}(Δ, t →_A u)     Γ ⊢ σ : Δ
-──────────────────────────────────────────────────────────────────── (coh)
+Δ ⊢ps     Δ ⊢ t →_A u     SC_{F(Δ, μ_Δ^eq)}(Δ, t →_A u)     Γ ⊢ σ : Δ
+────────────────────────────────────────────────────────────────────────── (coh)
               Γ ⊢ coh_{Δ, t →_A u}[σ] : (t →_A u)[σ]
 ```
 
-σ must respect Δ's marks. With no marked object in Δ, the side condition computes in V, the least admissible theory. A head all of whose objects a₁, …, aₙ are `ord` is also accepted by (COH-ord), on SC_𝔉 (chapter 3, §3.6). There is no setting, no file header and no default: every assumption a coherence uses is a mark in its own context (chapter 0, §0.1).
+μ_Δ^eq keeps only the **equational** object marks of a₁, …, aₙ: `ord`, `lsplit`, `rsplit` (and those entailed, §3.2). F(Δ, μ_Δ^eq) is F_V(Δ) with each mark's equations imposed on the inner letters whose hom lands in a marked object: a split mark imposes its split, `ord` sets the inner letters equal to identities. Invertibility marks (`inv`, `iord`, `grpd_k`) never enter acceptance; they act only on the mark judgment (chapter 3), because inverting a generator of a pasting diagram can create loops. The three cases that were once separate rules are instances:
+
+| Marks on a₁, …, aₙ | F(Δ, μ_Δ^eq) | Decision procedure |
+|---|---|---|
+| splits only (or none) | F_{V+S(Δ)}(Δ) | below |
+| every aᵢ `ord` | 𝔉(Δ) (requirement 4) | the 𝔉 row of §2.2; this is (COH-ord), chapter 3, §3.6, now an instance |
+| some but not all aᵢ `ord` | F_m(Δ): F_{V+S(Δ)}(Δ) with the inner letters into the `ord` objects set to identities (ledger E15) | **sound sub-procedure:** accept when SC holds in F_{V+S(Δ)}(Δ), with `ord` counting as both splits; an exact procedure for F_m is ledger E15(a) |
+
+The mixed row's sub-procedure is sound for the rule's semantics: every model of the mixed marks factors through F_{V+S(Δ)}(Δ), so a head accepted there is valid. It may accept fewer heads than the exact F_m test would. σ must respect Δ's marks. With no marked object in Δ, the side condition computes in V, the least admissible theory. There is no setting, no file header and no default: every assumption a coherence uses is a mark in its own context (chapter 0, §0.1).
 
 **Why marks and not a file setting** (ledger S31, `notes/design-decisions.md` §1.8). A law declared once per development would be the only assumption not stated in the context, and it would split developments into four classes with one-way imports. A mark says the same thing about the objects it is placed on and nothing about others. For a context with at least one hom, marking every object a₁, …, aₙ with a set S gives S(Δ) = S, the same side condition as such a per-development law set (`Uniform/SplitMarks.uniform-recovers`), so the marks lose nothing.
 

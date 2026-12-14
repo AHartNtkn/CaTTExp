@@ -9,7 +9,7 @@
 - **Two one-sort presentations.**
   - **S1:** one sort, and keep the multimap judgment. Probes are chapter 7's free objects. GB-shape becomes vacuous (ι_Θ = 1), the sort discipline disappears, and there is one ⊤ (S26m).
   - **S2:** no multimap judgment. This needs a primitive that turns elements of an internal hom into ambient cells functorially in every dimension. That is the lax-functor question S43, so S2 cannot be decided before S43.
-- **Verdict on the evidence so far: S1.** Adoption waits on one proof: Response 2's exactness argument re-run without the sort split (§4, item S40(a)). Conservativity under S1 is C5⁺, which K2 needs anyway for ⟦Θ⟧♭.
+- **Adopted 2026-12-14 (`design-decisions.md` §10), with amendment A1 (§7.3).** Earlier verdict: S1. Adoption waits on one proof: Response 2's exactness argument re-run without the sort split (§4, item S40(a)). Conservativity under S1 is C5⁺, which K2 needs anyway for ⟦Θ⟧♭.
 - **S40(a) status (2026-12-14).** The independent check failed the §7 sketch: step 3′ misreads the construction and step 4′ is false as stated (§7.1). A repaired argument, with models under P and preservation proved by gluing for pure contexts, is in §7.2. **Its independent check passed (§7.3)**, with one amendment: the S1 model class must make the unit ⟦D⁰⟧ terminal (A1), which part 2 needs to match chapter 7's ⊤ and which parts 1 and 3 survive. S40(a) is closed for chapter 8, and S1 can be adopted (S40(b)).
 
 ## 1. The step that fails
@@ -92,6 +92,8 @@ Write **C5⁺** for ledger C5 stated for the whole kernel (chapters 1–9): for 
 
 ## 6. Verdict and open items
 
+**Adopted 2026-12-14** (`design-decisions.md` §10; spec chapters 6–9). The spec states A1 in chapter 8 §8.1.
+
 **S1, on the evidence so far.** It removes a sort, a bridge rule and a duplicate ⊤ (P3, P5, P6). It keeps decidability and soundness. Its conservativity rests on C5⁺, which S0 also needs, and it yields the stronger "exactly L" form. Its one new obligation is S40(a).
 
 **What would overturn this.**
@@ -101,7 +103,7 @@ Write **C5⁺** for ledger C5 stated for the whole kernel (chapters 1–9): for 
 **Open items (owner: this thread).**
 - **S40(a)** Re-run Response 2's localisation and initiality argument (`closed-structure.md` F.7.4 §4, steps 1–5) with one sort, i.e. with data-to-probe maps allowed. Sketch in §7. **Checked 2026-12-14: the sketch fails (§7.1). Repaired argument in §7.2 (exactness for models under P; pure-probe preservation by gluing, for generators with outputs in 𝒜); independent check of §7.2 requested.** **Independent check 2026-12-14 (§7.3): passes with amendment A1 (terminal unit in the S1 model class, verified there). Closed for chapter 8.** Repair written by thread "Review the one-sort closed-structure argument"; check by thread "Check the repaired one-sort argument".
 - **S40(c)** Pure-probe preservation for generators with outputs outside 𝒜 (e.g. ⊗-headed), §7.2. Not needed for Prop. S40.1. Owner: thread "Review the one-sort closed-structure argument".
-- **S40(b)** S40(a) holds (§7.3), so: the spec change, stating A1 (⟦D⁰⟧ is the unit and is ⊤) in chapter 8's model class, for chapter 8 (delete GB-shape and the sort discipline, read ⟦Θ⟧ as the free object), and the Agda change (`Gray/Biclosed` sort discipline, one ⊤).
+- **S40(b)** Spec part **done 2026-12-14** (T3). Agda part open (T3). S40(a) holds (§7.3), so: the spec change, stating A1 (⟦D⁰⟧ is the unit and is ⊤) in chapter 8's model class, for chapter 8 (delete GB-shape and the sort discipline, read ⟦Θ⟧ as the free object), and the Agda change (`Gray/Biclosed` sort discipline, one ⊤).
 - **S2** is recorded as dependent on S43 (lax functors), owned by the thread that has S43.
 
 ## 7. S40(a): the exactness argument with one sort [sketch, 2026-12-14; independent check requested]

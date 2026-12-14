@@ -353,6 +353,8 @@ Reasons:
 
 ## 4. Free objects and probes: rule GB-shape
 
+*Superseded 2026-12-14 by §10 (one sort): the probe sort is identified with chapter 7's free objects, and GB-shape is retired. This section is kept as the record of the two-sort design.*
+
 *Added 2026-11-21 by the thread "Write the consolidated system spec" (SPEC), at the coordinator's request after `ordinary-math.md` §6.5.2 (FSET, PR #361). Ledger rows S13 and F8a.*
 
 ### 4.1 The gap
@@ -785,3 +787,43 @@ U2's object marks are exactly those that impose equations on inner letters. On p
 - ~~(S-coh′) is suspension-stable in uniform L (S35 (e′)).~~ Settled 2026-12-14 (`mark-schemes.md` §9.1, Lemma D): general suspension stability of coherence-case acceptance is false in uniform L (the stationary split (7) suspends to the inner strip), but the generic check only evaluates over disks, where F_V(Dᵐ) is the strict globe, so the check is suspension-stable.
 
 **What would overturn this.** A scheme whose generic rules are unsound for a reason the closure certificate cannot see would send (a) back to (i) plus named extra schemes. The likely place to look is a proof-relevant scheme's projections.
+
+---
+
+## 10. One sort in chapter 8: shapes are free objects (2026-12-14, ledger S40)
+
+*Thread T3 "Decide colimit and free-object primitives". Evidence: `one-sort-closed-structure.md` (§0–§6 comparison, Prop. S40.1; §7.2 repaired exactness; §7.3 independent check).*
+
+### 10.1 The options
+
+- **S0 (two sorts, status quo since 2026-11-21).** Chapter 8's probes ⟦Θ⟧ are a sort of their own; chapter 7's free objects ⟦Θ⟧♭ are data objects; GB-shape (§4, K2) relates them, one rule per shape; context entries obey a sort discipline; Agda has two ⊤ heads.
+- **S1 (one sort, keep the multimap judgment).** ⟦Θ⟧ is the free object. Any object may stand in any position. The unit of ⊗ is ⊤ = lim_ε. GB-shape becomes the identity.
+- **S2 (no multimap judgment).** Multimaps as maps out of ⊗, rows as INIT/REP instances. Depends on lax functors (S43); not decided here.
+
+### 10.2 What each derives (worked examples)
+
+- *Element versus point.* S0: ⊤ → C and ( ▸ C) are related only through GB-shape at D⁰. S1: the unit row at ⊤ is the identification. Both derive the projection (A, W ▸ A) and κ_{A,W}.
+- *Cotensor.* S0: chapter 6's lim_{Θ°}(const C) and C/⟦Θ⟧ agree via GB-shape. S1: they represent the same functor directly.
+- *The counterexample to the old step 4.* x : (⟦D⁰⟧ ▸ ⟦D⁰⟧\⟦D¹⟧) is a pure-shaped multimap built from a data input. S0 rules it out by the sort discipline. S1 allows it, so the old conservativity proof (GB-ext step 4) does not apply; S1's conservativity is proved differently (Prop. S40.1, relative to C5⁺).
+
+### 10.3 Comparison
+
+| | S0 | S1 |
+|---|---|---|
+| sorts, bridge rules | two sorts, one GB-shape per Θ | one sort, none |
+| decidability | Lemma GB-dec | Lemma GB-dec (⟦Θ⟧ is a recognisable head) |
+| soundness in Cat_ω | proved | proved (probes and free objects are both Θ) |
+| exactness | Response 2 | re-proved, §7.2, checked §7.3, with A1 |
+| conservativity over L | pure part by sort discipline; ⟦Θ⟧♭ part needs C5⁺ | "exactly L up to equivalence", relative to C5⁺ (Prop. S40.1) |
+| Agda | two ⊤, `SortDisc` | one ⊤ (`Binder/OneTop`), `SortDisc` to be removed |
+
+C5⁺ is needed by both, so it does not separate them.
+
+### 10.4 Decision
+
+**S1 is adopted**, with **amendment A1**: chapter 8's model class requires the unit to be terminal (every multimap space into the unit is contractible). A1 is a locality test, holds in Cat_ω and in the glued model, and is what makes ⟦D⁰⟧ ≃ ⊤ hold as chapter 7 reads it. Spec: chapter 8 §8.1 and §8.8, chapter 7 §7.5, chapter 6 §6.6, chapter 9 §9.6.
+
+Open around it: S40(c) (preservation for generators with ⊗-headed outputs), owned by thread "Review the one-sort closed-structure argument"; the Agda change (S40(b) Agda part, S26m (1)), owned by T3.
+
+**What would overturn this.** A counterexample to C5⁺ that hits pure contexts in S1 but not S0's protected probe copy; or a defect in §7.2 found later. Either sends chapter 8 back to S0 with §4's GB-shape.
+

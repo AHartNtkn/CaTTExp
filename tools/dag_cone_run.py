@@ -271,7 +271,7 @@ def streams(tb):
 
 def emit(prefix, Gamma, gamma_agda, gamma_import, entries, outdir, split=True,
          qtable=None, check_entries=True):
-    """Write CaTTExp.Generated.<prefix>{Data,Check}. qtable: None to emit a
+    """Write CaTTExp.Generated.<prefix>{Data,Check,WF,Oracle,Sound,Self}. qtable: None to emit a
     fresh query table and context certificate for the final context
     (small cases), or (module, queryS name, qCtx name) of an existing one."""
     tb = build_tables(Gamma, entries, split)

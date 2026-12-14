@@ -540,7 +540,14 @@ Consequences. Equal Var_k gives equal FV(− : A) for parallel terms of type A. 
 
 *Consequences.*
 - The inserted head's value is an identity in F, so it is a unit in Theorem B's sense. This is the analogue of `InsertionUnit.unit-head`, on paper.
-- Theorem B's recursion for deeper type gaps over uniform L still needs the uniform whiskering interface, which is not built (§0 table). So kernel conversion for uniform L follows only once that interface exists. Owner: this thread.
+- Theorem B's recursion for deeper type gaps over uniform L needs the whiskering interface of §3.2: (E), (Inv), (Dim), (W), Wh-wf, and Wh-≈. With ≈ the image equality in F_m and Unit = "the value is an identity", the hypotheses hold on paper [argued, 2026-12-14]:
+  - (Inv) and (Dim) are syntactic.
+  - (E) is Lemma 1.3 for F_m. Congruence and substitution stability follow from compositionality of the interpretation, and from the fact that substitution along an object-mark-respecting map sends cells to cells (spec §2.3, "Substitution only strengthens").
+  - The whiskering heads over the linear trees Σʲ(D¹ ∨ Dᵐ⁻ʲ ∨ D¹) are operation-case heads. They are forced with value the whiskered composite (`lax-sc-completeness.md` Lemma 6.2 and §6.2, linear diagrams, where F = ν, Lemmas 6.6–6.8). So they are accepted in every setting, which gives (W) and Wh-wf.
+  - Wh-≈: whiskering by identity-valued cells leaves the image unchanged, because composition in F_{V+S} is strictly unital. Associators and unitors are identities there.
+
+  So kernel conversion holds for uniform L wherever EL does, in particular on pasting contexts by Prop. 5.4, on paper.
+  - The Agda instance is blocked on an Agda model of F_{V+S} images in all degrees. The repo has the kernel relative to abstract layers (`Uniform/KernelDec`) and constructs only the degree-four grid layer (`Uniform/Grid`), so `TheoremB.Hyp`/`Thm` cannot yet be instantiated with a concrete Unit for uniform L. Owner: this thread. It is blocked on that construction, which is not on any thread's list. Adjacent work meanwhile: the renaming lemma for gen_Var.
 - *Covered:* every gap whose two sides have equal images, subject to the kernel/rule caveat. That includes associator and unitor gaps, since composition heads over linear trees are forced with value the composite (`lax-sc-completeness.md` §6.2), and Split instances at `split`/`ord` objects.
 - *Not covered:* directed gaps. For the support candidate, unequal images over Γ give unequal images over Δ, so the head is accepted iff the operation clause holds and the head is forced. The strip head is unforced, since u and v are both simple witnesses. It is still closed by one head over a different arity, u = coh_ι[A₁ ∗ A₂, B]. That is why such gaps go to the bounded search.
 

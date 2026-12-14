@@ -403,7 +403,7 @@ Read the partial case as the operation case, with TopGray(Γ) replaced by the Gr
 
   Unfolding gives exactly the uniform condition. ∎ The Agda (`inv2`, `can`, `invH`, `can-iff`) checks the unfolding for every path and every marking. It also checks that `invH` agrees with the encoded rule (`part-ord-can`) and the join examples (`join-β₁` true, `join-B` false). The three clause shapes listed above are paper inputs, stated in the module header.
 
-- **Against other translations [open, S11 (j′)].** Two-tier `inv` is a judgment on syntax, so a different term e′ with image π(c) could in principle be derivably inv without e_can being so.
+- **Against other translations [settled 2026-12-14, §9.5: the expected answer is false with `grpd_k` marks, and a missing rule (OBJ-seg) is added; without `grpd_k` marks it is true].** History follows. Two-tier `inv` is a judgment on syntax, so a different term e′ with image π(c) could in principle be derivably inv without e_can being so.
   - Expected answer: e′ is inv only if e_can is. Every generator g of π(c) must occur in TopGray of some head of e′ with the same substituted factors, because Steiner chains of 𝔉 are positive and no generator of a path can cancel.
   - The difficulty is (OBJ-k) at an intermediate 0-target of a component head of e′ that is larger than g's wedge.
   - The statement is restricted to e_can until this is settled. `lax-sc-completeness.md` Remark 6.5 (S30 thread) fixes T(H) := e_can on partial heads; Theorem 6.4 uses only the image, so the choice is free and the comparison through T is exact.
@@ -435,3 +435,43 @@ Read the partial case as the operation case, with TopGray(Γ) replaced by the Gr
   - the join's data itself, which is cited from §4.6: its single letter h, π(h) = A ⊗ β₁, and the side of the A-cylinder (taken as left).
 - **Scope of the encoded (PART-ord).** Spec (PART-ord) and Theorem 9.2 also allow (OBJ-k) at each generator's own 0-target (`snd g` in `PartialComplete.invH`). `PHead` carries no such flag, so `PartialCase.part-ord` encodes the case with no generator flags, and `part-ord-can` links it to Theorem 9.2 only there. This is sound, since adding a flag only makes more heads inv. The flagged form is checked by `can-iff` directly, which quantifies over every flag.
 - `OrdCoh.Rules′` records the weaker inclusion for the `ord` exactness theorem (`recovers′`, `beyond`).
+
+### 9.5 Other translations, and the rule (OBJ-seg) (ledger S11 (j′), 2026-12-14)
+
+*Thread "Settle the uniform-L mark judgment". Input: the exact test at 𝔉 (`conjectures/answered/free-model-invertibility-r2-2026-12-03.md`, verified), here extended to `grpd_k` objects.*
+
+**Proposition 9.3 (exact test at 𝔉 with `grpd_k` objects) [proved on paper].** Let Γ = ΣΘ₁ ∨ … ∨ ΣΘₙ with objects a₀, …, aₙ, M a set of positive-dimensional generators, and G a set of pairs (m, k) meaning "aₘ is `grpd_k`". Localize 𝔉(Γ) at M and at every cell of hom-dimension ≥ k in a hom into aₘ, for (m, k) ∈ G. A global (r+1)-cell c in the hom (aᵢ, aⱼ), r > 0, becomes invertible iff every basis tensor b_{i+1} ⊗ … ⊗ b_j in its top row (degrees d_h) has
+- (i) a positive-dimensional factor that is the desuspension of a generator in M, or
+- (ii) a segment i ≤ p < m ≤ j with (m, k) ∈ G and Σ_{p<h≤m} d_h ≥ k.
+
+*Sufficiency.* For (ii), the atom of the tensor is the enriched composite of the atoms of the blocks (i, p], (p, m], (m, j]. The middle block is a cell of hom-dimension ≥ k into aₘ, which is inverted. Ara–Lucas Prop. 6.4 and whiskering then make the composite invertible. (i) is the r2 argument.
+
+*Necessity.* Take the r2 test algebra A, the free graded algebra on the positive basis elements with slot names, and give the hom (i, j) the cone P_{ij}: arbitrary coefficients on words that contain a marked letter, or contain a segment (ii) inside (i, j] (degree of the letters with slot in (p, m]); nonnegative coefficients otherwise. Then:
+- A product of positive chains is positive, since a segment of a factor word stays a segment of the product word.
+- The units and the j_h are positive. So the homs ν(A, P_{ij}) with the products form a Gray-enriched category (ν is lax monoidal, as in r2).
+- A cell of dimension d ≥ k in a hom (i, m) with (m, k) ∈ G has its top words of degree d, with all their letters in slots (i, m]. So it has an inverse table, and the assignment extends over the localization.
+- A tensor failing (i) and (ii) has a strictly positive coefficient on a word in no relaxed class. So, as in r2, no inverse exists. ∎
+
+**Corollary 9.4 (the expected answer to (j′) is false).** Take Γ = ΣD¹ ∨ ΣD¹ ∨ ΣD¹, with 2-cells α, β, δ in consecutive homs, every object `ord`, a₂ marked `grpd_2`, and no cell marks. Consider the Gray cell α ⊗ β ⊗ δ (the operation head over Γ, hd 3).
+- *Two-tier rules of §3.3 reject e_can.* (INV-fac): no factor is inv, since β has hd 1 < 2 and a₂'s mark does not reach it. (OBJ-k) at the target a₃: a₃ is unmarked.
+- *They accept another translation.* e′ = G(G(α, β), δ), the binary Gray cell whose first factor is the Gray cell α ⊗ β. That factor is a term of hd 2 with 0-target a₂, so it is inv by (OBJ-k), and (INV-fac) makes e′ inv.
+- *The cell is invertible* by Proposition 9.3 (ii), with segment (0, 2].
+
+So (PART-ord), the operation clause and (INV-fac) are **incomplete** with `grpd_k` objects: (OBJ-k) at an intermediate object is the obstacle the old analysis named, and it is real.
+
+**The repair: (OBJ-seg).** Add to the two-tier rules (spec §3.3):
+```
+(OBJ-seg)   g = x₁ ⊗ … ⊗ xₙ, some p < m with Σ_{p<h≤m} dₕ ≥ k and the
+            0-target of xₘ[γ] grpd_k                                    ⇒  g[γ] inv
+```
+- The case m = p + 1 is (OBJ-k) on xₘ followed by (INV-fac).
+- *Soundness in (∞,ω).* Write g as the Gray composite of the blocks (≤ p), (p, m] and (> m), by associativity. The middle block is a cell of hd ≥ k into a `grpd_k` object, so it is inv by (OBJ-k). Lemma 2.1 of `invertibility-markings.md` makes each composite with it invertible. The strict case is the sufficiency proof above.
+- *Exactness.* With (OBJ-seg), the two-tier clause list decides U1 at 𝔉 exactly, with any `inv`, `ord` and `grpd_k` marks. Per top generator, (INV-fac) ∨ (INV-obj) ∨ (OBJ-seg) is conditions (i) ∨ (ii) of Proposition 9.3, and `design-decisions.md` Proposition 6.1 carries over.
+- *Hence (j′) holds after the repair.* If any two-tier term e′ with image π(c) is derivably inv, it is invertible in the localized 𝔉(Γ) by soundness. By Proposition 9.3, (PART-ord) with (OBJ-seg) accepts the head.
+- *Without `grpd_k` marks* this holds already without (OBJ-seg), by the r2 test alone.
+
+**Over V + S.** The analogue is (OBJ-node_V): in (INV-fac_V), a node of the bracketing tree whose leaves are the slots (p, m], with Σ dₕ ≥ k and the 0-target of xₘ[γ] `grpd_k`, counts as an invertible leaf of dimension Σ dₕ in criterion (1). It is sound in every V + S-algebra, **argued, not yet written out**: the lift along the tree is the lift along the collapsed tree with the node's Gray cell substituted (closure under substitution), that cell is inv by (OBJ-k), and (G1) applies to the collapsed tree. It is adopted with this status.
+
+Since dimensions are ≥ 0, the best segment starts at the first factor, so (OBJ-seg) is a test on prefix sums: some m with 0-target `grpd_k` and Σ_{h≤m} dₕ ≥ k.
+
+**Agda.** `Gray/ObjSeg.agda`, by evaluation on factor data: the Corollary 9.4 shape is rejected by the old (INV-fac)/(INV-obj) test (`cor94-old`) and accepted with (OBJ-seg) (`cor94-new`); one factor of hom-dimension 2 into a `grpd_2` target fires (`single-objk`, the case m = p + 1); a `grpd_3` middle target is not reached (`cor94-k3`). Soundness is the paper argument above.

@@ -11,13 +11,13 @@ Names follow `notes/conventions.md` §3.2: A\C has evaluation (A, A\C ▸ C), ta
 (GB-form)   Γ ⊢ A : ⋆    Γ ⊢ B : ⋆   ⟹   Γ ⊢ A ⊗ B : ⋆,   Γ ⊢ A\B : ⋆,   Γ ⊢ B/A : ⋆
 Γ ⊢ t : (X₁, …, Xₙ ▸ Z)        n ≥ 0; a map X₁ ⊗ … ⊗ Xₙ → Z, the list never bracketed
 ```
-- With n = 1 a multimap is an ambient 1-cell. With one representable input it is a **probe diagram**: (⟦Δ⟧ ▸ C) is a Δ-shaped diagram in C in the probe sense. By rule GB-shape (§8.8) it is the same as a map out of chapter 7's free object on Δ, and a point ( ▸ C) is the same as an element ⊤ → C of chapter 6. Without that rule neither identification is derivable.
+- With n = 1 a multimap is an ambient 1-cell. With one shape input it is a **shape diagram**: (⟦Δ⟧ ▸ C) is a map out of chapter 7's free object ⟦Δ⟧ = μ(Δ_Δ), i.e. a Δ-shaped diagram in C. A point ( ▸ C) is a map out of the unit, which is ⊤ = lim_ε, i.e. an element ⊤ → C of chapter 6.
 - A **time slot** is an input position holding a representable ⟦Θ⟧. (B, ⟦Dᵏ⟧ ▸ C) is a lax k-cell between maps B → C; (⟦Dᵏ⟧, B ▸ C) is an oplax one; a slot between two data inputs gives mixed cells. Faces are restrictions along ⟦s⟧, ⟦t⟧ : ⟦Dᵏ⁻¹⟧ → ⟦Dᵏ⟧.
 - **Invertible cells** are the `inv` mark of chapter 3 at a time slot, realised as an extra slot in the rightmost gap all of whose cells are invertible.
 - **Substitution** is planar, as in a planar multicategory. An L substitution σ : Θ′ → Θ restricts a time slot along ⟦σ⟧, so composition inside a one-hole hom is L's coherence with its side condition in V + S.
-- **Sort discipline.** Representables are the probe sort. The output of a row, and every object variable in an output position, is non-representable (an atom, ⊗, \ or /). A context entry whose output is representable has only representable inputs.
+- **One sort of objects (decided 2026-12-14, `notes/design-decisions.md` §10; ledger S40).** The shapes ⟦Θ⟧ in multimap types are chapter 7's free objects, not a separate probe sort. Any object, a free object included, may stand in any input or output position, and context entries are unrestricted. The unit of the tensor is ⊤ = lim_ε, which is terminal (amendment A1: every multimap space into the unit is contractible, because ⊤ has `uni`), and ⟦D⁰⟧ ≃ ⊤ by Yoneda. The former two-sort reading, and the rule GB-shape that bridged it, are retired (§8.8).
 
-**Status.** **Agda-checked** (`src/CaTTExp/Gray/Biclosed/Syntax`, `Typing`: formulas, multimap types, cell types with a gap and a mode, a checker; the collar term `glue` has a stated typing rule standing for an L composite not derived in Agda). **Source:** `notes/closed-structure.md` F.7.4 §1.
+**Status.** **Agda-checked** (`src/CaTTExp/Gray/Biclosed/Syntax`, `Typing`: formulas, multimap types, cell types with a gap and a mode, a checker; the collar term `glue` has a stated typing rule standing for an L composite not derived in Agda). The Agda encodes the former two-sort discipline (`SortDisc`). Moving it to one sort is open (ledger S40(b)). **Source:** `notes/closed-structure.md` F.7.4 §1.
 
 ## 8.2 Corollas
 
@@ -62,7 +62,7 @@ At n = 0, c is currying (or factorization) and ε : r(c) ⊨ b. At n = 1 with b 
 - The naive bijection (B ⊗ C, ⟦D¹⟧ ▸ D) ≅ (B, ⟦D¹⟧ ▸ C\D) is **not** derivable: the left row keeps the time slot after C. This matches the counterexample at B = C = D¹ that makes the naive all-levels rule unsound.
 - In the context (h : (Q, X ▸ Z)), no template has the reverse of a square at a time slot as its goal.
 
-**Semantics.** In Cat_ω, ⊗ is Campion's Gray tensor and \, / are its two closures (arXiv 2311.00205); the probe base is the Gray maps of pasting shapes. Every template is sound by Response 2's extension lemma (a row is an equivalence iff every relative disk lifts). **Exactness:** the free data model is initial among data models over the lax-grid model (Response 2, theorem (3)); naming c and ε is that reflection.
+**Semantics.** In Cat_ω, ⊗ is Campion's Gray tensor and \, / are its two closures (arXiv 2311.00205); the probe base is the Gray maps of pasting shapes. Every template is sound by Response 2's extension lemma (a row is an equivalence iff every relative disk lifts). **Exactness:** the free model is initial among models under the lax-grid probe base, with one sort and the terminal unit (Response 2, theorem (3), re-run for one sort in `notes/one-sort-closed-structure.md` Theorem S40(a)′ with amendment A1, independently checked); naming c and ε is that reflection.
 
 **Status.**
 - Soundness and exactness: **proved** (verified researcher answer, `notes/conjectures/answered/gray-biclosed-coherence-r3-2026-11-20.md`, Response 2). Lemma GB-ext (element generators, probes as bound arguments, the L probe base through its interpretation): **proved** at argument level and independently checked (D7c, closed). Soundness of the combination depends on L's soundness in Cat_ω (E11).
@@ -71,22 +71,26 @@ At n = 0, c is currying (or factorization) and ε : r(c) ⊨ b. At n = 1 with b 
 
 **Source.** `notes/closed-structure.md` F.7.4 §2–4, §7; `notes/design-decisions.md` §3; ledger D7, D7c–D7g.
 
-**Further rows (§8.8 and chapter 9, §9.6).** Two rows are added to the five above. GB-shape is adopted (§8.8), and L-× is proposed (ledger F8b): GB-shape (chapter 7's free objects ⟦Θ⟧♭ are represented by the probes ⟦Θ⟧, which at Θ = D⁰ is weakening by ⊤), and L-× (contraction: maps out of A × W into a `grpd_2` target are multimaps (A, W ▸ B)). With them, function sets are A\B and F8 is derived. Without them the kernel has no projection out of ⊗ (graded countermodel, `notes/ordinary-math.md` Theorem 6.4).
+**Further row (chapter 9, §9.6).** L-× is added to the five rows above (`notes/design-decisions.md` §8): contraction, maps out of A × W into a `grpd_2` target are multimaps (A, W ▸ B). Weakening, (L, ⊤, R ▸ Z) ≃ (L, R ▸ Z), is the unit row itself, since the unit is ⊤ (one sort, §8.1); before 2026-12-14 it needed the bridge rule GB-shape (§8.8). With them, function sets are A\B and F8 is derived. Without them the kernel has no projection out of ⊗ (graded countermodel, `notes/ordinary-math.md` Theorem 6.4).
 
 ## 8.4 Derived rules
 
 All of these are derived, none primitive:
-- **(lhom):** [Θ, C] := C/⟦Θ⟧, the lax cotensor for **probe** diagrams. `notes/internal-hom.md` §5.1 states (lhom) for maps out of free objects (Δ ⊳ C), and chapter 6, §6.5 defines a lax cotensor as a limit. Both agree with C/⟦Θ⟧ by GB-shape (§8.8), since all three represent the same functor. Abstraction restricts φ : (⟦Δ⊗Θ⟧ ▸ C) by the probe-pair row to (⟦Δ⟧, ⟦Θ⟧ ▸ C) and applies c of the right row at n = 0; β is ε at n = 0; η is c at n = 1; naturality in Δ and C are n = 1 instances.
-- **B ⊗ ⟦Θ⟧** (the earlier E.2 rule, read with Θ a probe; E.2 with Θ a free object needs GB-shape): u_B := c_{right,0}(m_{B,⟦Θ⟧}), h♯ := c_{pair,0}(e^r ∘ (h, 1)), and its uniqueness is the n = 1 pair row. ⟦Δ⟧ ⊗ Θ ≃ ⟦Δ ⊗ Θ⟧ because both represent the same operation space.
+- **(lhom):** [Θ, C] := C/⟦Θ⟧, the lax cotensor for shape diagrams. `notes/internal-hom.md` §5.1 states (lhom) for maps out of free objects (Δ ⊳ C), and chapter 6, §6.5 defines a lax cotensor as a limit. Both agree with C/⟦Θ⟧, since under one sort (§8.1) all three represent the same functor. Abstraction restricts φ : (⟦Δ⊗Θ⟧ ▸ C) by the probe-pair row to (⟦Δ⟧, ⟦Θ⟧ ▸ C) and applies c of the right row at n = 0; β is ε at n = 0; η is c at n = 1; naturality in Δ and C are n = 1 instances.
+- **B ⊗ ⟦Θ⟧** (the earlier E.2 rule; under one sort Θ is a free object): u_B := c_{right,0}(m_{B,⟦Θ⟧}), h♯ := c_{pair,0}(e^r ∘ (h, 1)), and its uniqueness is the n = 1 pair row. ⟦Δ⟧ ⊗ Θ ≃ ⟦Δ ⊗ Θ⟧ because both represent the same operation space.
 - **Probe absorption** and **E.1's warning:** (B⊗C, ⟦Dᵏ⟧ ▸ D) ≃ (B, C, ⟦Dᵏ⟧ ▸ D) by the pair row, and the right row curries C together with the time slot, giving (B ▸ D/(C ⊗ ⟦Dᵏ⟧)).
 - **(A\C)/B ≃ A\(C/B):** canonical but not literal; both represent (A, Φ, B ▸ C).
 - 2-functoriality of A ⊗ – on lax cells and of – ⊗ B on oplax cells.
 
 ## 8.5 Conservativity over L
 
-No biclosed rule enters a derivation of a pure judgment (⟦Δ₁⟧, …, ⟦Δₖ⟧ ▸ ⟦Θ⟧), by the sort discipline. So the pure judgments are those of L + p + pt, whatever the split marks. The pure fragment is the free planar multicategory on L's substitutions, p and pt, **with no equations between them**: p ∘ (σ, τ) and (σ ⊗ τ) ∘ p are distinct terms. The stronger claim "pure judgments are exactly L's" is not made.
+A **pure judgment** is (⟦Δ₁⟧, …, ⟦Δₖ⟧ ▸ ⟦Θ⟧) in a context with no hypotheses into a free object.
 
-**Status.** **Proved** at argument level (GB-ext step 4, independently checked). **Source:** `notes/closed-structure.md` F.7.4 §4, §6.
+**Statement (one sort, Proposition S40.1 of `notes/one-sort-closed-structure.md`).** Assume C5⁺: for every pasting context Θ, the cells of ⟦Θ⟧ in the whole kernel are the images of L-terms over Θ up to invertible cells (ledger C5, for chapters 1–9). Then every pure judgment is connected by an invertible cell to the image of an L substitution Θ ⊢ σ : Δ₁ ⊗ … ⊗ Δₖ, and likewise for cells between them. So the pure judgments are exactly L's, up to equivalence.
+- Semantic form, without C5⁺: for a signature whose generators all have outputs in 𝒜 (atoms, and X\T, T/X with T ∈ 𝒜), the free model's pure operation spaces are the probe base's (Theorem S40(a)′ part 3, by gluing along the nerve). This covers every pure context. Generators with ⊗-headed outputs are open (ledger S40(c)).
+- C5⁺ is not a new obligation: chapter 7's free objects needed it under the former two-sort reading too.
+
+**Status.** **Proved** at argument level, relative to C5⁺, whose non-collapse half is proved under L (𝔖) and whose weak half is blocked on E11 (C5a). The semantic form is independently checked (`notes/one-sort-closed-structure.md` §7.3). **Source:** `notes/one-sort-closed-structure.md` §2, §7. *Superseded form (two sorts, until 2026-12-14):* by the sort discipline no biclosed rule entered a pure derivation, so the pure judgments were those of L + p + pt with no equations (GB-ext step 4).
 
 ## 8.6 What the closed structure does not change
 
@@ -119,40 +123,15 @@ The object duality (–)^K and the ambient duality D_J act differently on the bi
 
 **Status.** The mirror's action on the rows: **Agda-checked** (`src/CaTTExp/Gray/Biclosed/Mirror.agda`: `mirRow-invol`, `H-mir`, `B-mir`, `rmap-mir`, `rowsOf-mir`, no postulates). The action on directed cuts, collars and probe restrictions: **stated** (argued in the note). The core classification it relies on: chapter 2, §2.7. **Source.** `notes/closed-structure.md` §D.5; ledger D8.
 
-## 8.8 Rule GB-shape: free objects and probes
+## 8.8 Free objects and shapes: one sort (GB-shape retired)
 
-A kernel rule, chosen by the evidence (standard 3) as option K2 of the comparison below. **Source:** `notes/design-decisions.md` §4; ledger S13, F8a.
+**Decision (2026-12-14, `notes/design-decisions.md` §10; ledger S40).** The shapes ⟦Θ⟧ of this chapter are chapter 7's free objects, and the unit is ⊤ = lim_ε. The bridge rule GB-shape (adopted 2026-11-21 as option K2 of `notes/design-decisions.md` §4) is retired: its corolla ι_Θ is the identity, and its row is the identity restriction.
 
-**Why a rule is needed.** Without it, free objects (chapter 7) and probes (§8.1) are unrelated. Elements ⊤ → C and points ( ▸ C) are then unrelated, and ⊗ has no projections. (lhom) in data form, E.2's B ⊗ Θ with Θ a free object, and chapter 6's lax cotensor as a limit would also not agree with their chapter 8 counterparts (`notes/design-decisions.md` §4.2).
+**What this gives.** Every bridge GB-shape supplied is now true by definition: elements ⊤ → C are points ( ▸ C); maps out of ⟦Θ⟧ are shape diagrams (⟦Θ⟧ ▸ C); weakening is the unit row at ⊤; the projections out of ⊗ and the comparison κ_{A,W} come from it as before (chapter 9, §9.6); chapter 6's lax cotensor lim_{Θ°}(const C) and C/⟦Θ⟧ represent the same functor; and ⟦Δ⟧ ⊗ ⟦Θ⟧ ≃ ⟦Δ ⊗ Θ⟧ by the pair and probe-pair rows.
 
-**Rule.**
-```
-(GB-shape)  ⊢ ι_Θ : (⟦Θ⟧ ▸ ⟦Θ⟧♭)        for each pasting shape Θ   (⟦Θ⟧♭ the free object of chapter 7)
-            row: H = (L, ⟦Θ⟧♭, R ▸ Z),   B = (L, ⟦Θ⟧, R ▸ Z),      r(x) = x ∘ᵢ ι_Θ
-```
-- (GB-cut) and (GB-dcut) apply as for every row. GB-dcut puts its time slot at a fixed gap of L or R, as for the pair row. The row adds no slot of its own.
-- With Θ = Dᵏ beside a data input, the converted probe reads as a time slot (§8.1).
-- **Derived.** With the pair and probe-pair rows, ⟦Δ⟧♭ ⊗ ⟦Θ⟧♭ ≃ ⟦Δ ⊗ Θ⟧♭, since both represent (⟦Δ⟧, ⟦Θ⟧ ▸ –) on data objects. This is true in Cat_ω.
+**Why.** One sort removes a duplicate copy of every pasting shape, a bridge rule per shape, the sort discipline on context entries, and a second ⊤ (ledger S26m). It keeps decidability (Lemma GB-dec: ⟦Θ⟧ is a syntactically recognisable head) and soundness in Cat_ω (probes and free objects are both Θ there). The two-sort reading was kept because the old conservativity proof used it. Under one sort, conservativity holds in the stronger form of §8.5 relative to C5⁺, which the two-sort reading needed anyway for ⟦Θ⟧♭. Exactness was re-proved for one sort and independently checked (amendment A1: the unit is terminal).
 
-**Options compared.**
-
-| | K0 status quo | K1 GB-shape at D⁰ (weakening) | K2 GB-shape at every Θ | K3 one sort |
-|---|---|---|---|---|
-| Elements = points | no | yes | yes | yes |
-| Shape diagrams = probe diagrams | no | globes only; others unknown | yes | yes |
-| Conservative over L (§8.5) | yes | yes | yes | **no** |
-| Decidable | yes | yes | yes (one template family per Θ, bounded by the goal) | — |
-| Sound in Cat_ω | yes | yes | yes | yes |
-
-**Worked example.** Take two composable arrows of elements x → y → z in C, i.e. a map out of chapter 7's ⟦D¹ ∨ D¹⟧♭. In K2 the shape row turns it into a probe diagram (⟦D¹ ∨ D¹⟧ ▸ C), which C/⟦D¹ ∨ D¹⟧ classifies. In K1 each arrow transfers separately: an arrow of elements is (⊤, ⟦D¹⟧ ▸ C) by the time-slot reading, and the ⊤ row and then the unit row turn it into (⟦D¹⟧ ▸ C). Gluing the two at y as one probe diagram needs a pasting rule for probes, which does not exist. In K0 nothing transfers.
-
-**Decision: K2.** It is the most general option that keeps conservativity (standard 4). K3 loses conservativity, and K0 and K1 derive strictly less. What would overturn it: a failure of exactness for some Θ (K1 would then be the choice). If K1 is shown to derive the shape row at every Θ, K1 is a smaller presentation of the same theory.
-
-**Status.**
-- Soundness in Cat_ω: **proved** (ι_Θ is the identity).
-- Exactness: **independently checked** at argument level (ledger S13). By the left and right rows, the whole row family is one locality condition: the data atom ⟦Θ⟧♭ represents (⟦Θ⟧ ▸ –) on data through ι_Θ. Steps 3–5 of GB-ext are unchanged, so conservativity over L holds.
-- Scope of that check: it treats ⟦Θ⟧♭ as a data atom. Identifying the atom with chapter 7's free object (LIFT) is sound in Cat_ω. Exactness of the combination with chapter 7 lies outside GB-ext, as for every chapter other than this one.
-- Weakening row (Θ = D⁰) in Agda over the abstract interface: `Gray/Biclosed/FunSets.agda` (F8d).
+**Status.** Soundness: **proved** (Cat_ω). Exactness for one sort: **proved** at argument level, independently checked (`notes/one-sort-closed-structure.md` §7.2–7.3). Conservativity: §8.5. Agda: the former two-sort discipline is what `Gray/Biclosed/SortDisc` encodes, and the one-sort change is ledger S40(b). A single ⊤ that is lim_ε, recognised by INIT: `Binder/OneTop`.
 
 ## 8.9 Open surface questions
 

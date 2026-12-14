@@ -19,10 +19,10 @@
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Init
 
-module CaTTExp.Binder.InitLawsGen (K B : Set) (inj : Former → B) (top? : K → Bool) where
+module CaTTExp.Binder.InitLawsGen (K B : Set) (inj : Former → B) (top? : K → Bool) (topB? : B → Bool) where
 
 open import CaTTExp.Binder.Syntax K B
-open Construction K B inj top?
+open ConstructionT K B inj top? topB?
 open import CaTTExp.Binder.SyntaxLemmas K B
 open import CaTTExp.Naturality.DimOne using (K₁)
 open import CaTTExp.Binder.CylOne 𝕊c using (K₁-scB)
@@ -298,6 +298,7 @@ module _ (σ : Sub) (l : LC σ) where
 
   isTop-[] : ∀ t → T (isTop? t) → T (isTop? (t [ σ ]tm))
   isTop-[] (cst _) p = p
+  isTop-[] (bnd _ zero ε ⟨⟩) p = p
 
   marksAt-[] : ∀ Δ j → marksAt (Δ [ σ ]tel) j ≡ marksAt Δ j
   marksAt-[] ε j = refl

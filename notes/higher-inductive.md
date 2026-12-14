@@ -137,9 +137,32 @@ Drop `grpd`: Δ⃗_sq := `(X, g : ⊤ → X, sq : π₁ ⇒ π₂)`.
 
 *Proof.* Let Idem be the 1-category with one object ∗ and endomorphisms {1, e}, e ∘ e = e. Put g = ∗ and sq_{(∗,∗)} = e. Every naturality square (along pairs from {1, e}²) reads `e ∘ e = e ∘ e` or `e = e ∘ e`, so sq is natural: (Idem, ∗, e) is a model (strict naturality is in particular pseudo and lax). A strong model morphism ⊤ → Idem would need an invertible cell h(sq_⊤) ≅ sq_Idem, i.e. 1_∗ ≅ e, and e is not invertible. Since there is a model morphism Idem → ⊤, the initial model maps to Idem, so it is not ⊤. ∎
 
-[conj] The initial model is Idem (as an (∞,1)-category, Lurie's walking idempotent, whose (∞,1)-nerve is the 1-category). The 1-categorical version is immediate: a morphism to (B, b, α) must send e ↦ α_{b,b}, which is idempotent by naturality. The ∞-version needs the coherence of the idempotent built from α. Row F11e.
+**Two readings of `sq`.** A cell variable's filler is an operation out of its source tensored with a globe (spec §9.3), so in the ambient Cat_ω the cell `sq` is a **lax** transformation π₁ ⇒ π₂ (Gray reading). The question as first posed (row F11e) was about the **pseudo** reading, where `sq` is a natural transformation with invertible naturality cells. The answers differ.
 
-*Reformulation (2026-11-23).* A transformation α : π₁ ⇒ π₂ of functors B × B → B is a point of the end ∫_{(x,y) ∈ B×B} Hom_B(x, y) (a limit over the twisted arrow category, not over B × B). Naturality along (f, 1) and (1, g) says that α_{–,y} is a cocone over id_B with vertex y, and that α_{x,–} is a cone over id_B with vertex x. So Mod(B) ≃ B^≃ × ∫ Hom_B. For B = Idem this space is discrete and equal to {e}: Fun(Idem × Idem, Idem) is a 1-category, because functor ∞-categories into a 1-category are 1-categories. So there are no higher terms on the Idem side. The open step is the other half of initiality: for an arbitrary model (B, b, α), is the space of strong morphisms Idem → B contractible? Such a morphism is a coherent idempotent h on b (Lurie, HTT §4.4.5) with h_*e identified with α restricted along h × h.
+*Reformulation (2026-11-23).* A transformation α : π₁ ⇒ π₂ of functors B × B → B is a point of the end ∫_{(x,y) ∈ B×B} Hom_B(x, y) (a limit over the twisted arrow category, not over B × B). Naturality along (f, 1) and (1, g) says that α_{–,y} is a cocone over id_B with vertex y, and that α_{x,–} is a cone over id_B with vertex x. So Mod(B) ≃ B^≃ × ∫ Hom_B. For B = Idem this space is discrete and equal to {e}: Fun(Idem × Idem, Idem) is a 1-category, because functor ∞-categories into a 1-category are 1-categories.
+
+**Theorem S (pseudo reading) [proved here, relative to the recalled facts named in the proof].** With `sq` pseudo-natural, (Idem, ∗, e) is the initial model of Δ⃗_sq in Cat_ω, Idem being the nerve of the 1-category (Lurie's walking idempotent).
+
+*Proof.* Let M = (B, b, α) be a model. We show that the space Map_Mod(Idem, M) of strong morphisms is contractible.
+
+1. *Reduction to (∞,1).* Idem is an (∞,1)-category, so maps Idem → B factor uniquely through ι₁B, the (∞,1)-category obtained by discarding the non-invertible cells of dimension ≥ 2 (the right adjoint of Cat_(∞,1) ⊂ Cat_ω) **[recall]**. α has invertible naturality cells and ι₁ preserves products, so α restricts to a natural transformation on ι₁B, and the invertible modification of a strong morphism lives in ι₁ as well. So Map_Mod(Idem, M) ≃ Map_Mod(Idem, ι₁M), and B may be taken to be an (∞,1)-category.
+2. *Reduction to one object.* Let B_b ⊂ B be the full subcategory on the objects equivalent to b. Components α_{x,y} : x → y between objects of B_b lie in B_b, and Fun(B_b × B_b, B_b) → Fun(B_b × B_b, B) is fully faithful, so α restricts to M_b = (B_b, b, α|) and the inclusion is a strong morphism. A strong morphism out of Idem sends ∗ to an object equivalent to b, so it factors uniquely through M_b. So B may be taken to be B E, the one-object ∞-category of the E₁-monoid E = End_B(b) in spaces. Pointed functors B M → B E are E₁-maps M → E **[recall]**; write M₀ = {1, e} for the monoid of Idem.
+3. *Model structures are coherent zeros.* For E₁-maps f, g : K → E, Nat(Bf, Bg) is the end over Tw(BK), i.e. the space of K-bimodule maps K → E with E acted on by g on the left and f on the right **[recall]**. For f = p₁, g = p₂ : E × E → E the two actions come from different factors, so
+
+   Z(E) := Nat(p₁, p₂) ≃ ( Map_{LMod_E}(∗, E) )^{h E}
+
+   (homotopy fixed points of left multiplication, then of the residual right multiplication). A point a of Z(E) is a coherent two-sided zero of E.
+4. **Lemma Z.** Z(E) is empty or contractible. *Proof.* Let a ∈ Z(E) and F_L := Map_{LMod_E}(∗, E). The left-module map φ_a : ∗ → E underlying a exhibits ∗ as a retract of E in LMod_E (∗ → E → ∗ is the identity). Applying Map_{LMod_E}(–, E) and Map_{LMod_E}(E, E) ≃ E (evaluation at 1), F_L is a retract of E, and the composite idempotent on E is y ↦ a·y. The right-absorption part of a gives a homotopy from y ↦ a·y to the constant map at a. A retract of a space by an idempotent homotopic to a constant is contractible (id = r s = r (s r) s ≃ r ∘ const ∘ s). So F_L ≃ ∗, and Z(E) = F_L^{hE} ≃ ∗. ∎
+5. *The mapping space.* A strong morphism Idem → (B E, a) is an E₁-map c : M₀ → E with a path, in N_c := Nat(c p₁, c p₂) (functors B(M₀ × M₀) → B E), from the whiskering of e to the restriction of a. By step 3, N_c is the homotopy fixed points of M₀ × M₀^op acting on E through c on both sides. B M₀ = Idem, and a limit over Idem of spaces is the splitting of the idempotent **[recall, HTT §4.4.5]**, so N_c ≃ cEc, the splitting of x ↦ c x c. Both endpoints lie in cEc: c(e) is its unit and a is a coherent zero of it. If they are connected, unit ≃ zero in the monoid cEc, so cEc ≃ ∗ (x ≃ x·1 ≃ x·a ≃ a), and the path space is contractible. So Map_Mod(Idem, M) is the union J of those components of Map_{E₁}(M₀, E) on which c ≃ a in cEc.
+6. *J is contractible.* Coherent idempotents on the object of B E are retract diagrams (Y, i : Y → ∗, r : ∗ → Y, r i ≃ 1) in the idempotent completion of B E **[recall, HTT §4.4.5: Fun(Idem, C) ≃ Fun(Idem⁺, C) ≃ Fun(Ret, C) for idempotent complete C]**. For the idempotent a, Y_a is the terminal right E-module ∗ in PSh(B E) = RMod_E, which is a retract of the representable E because a is right-absorbing. End(Y_c) ≃ cEc, Hom(Y_c, ∗) ≃ Ec and Hom(∗, Y_c) ≃ cE. For c ∈ J all three are contractible (c ≃ a and a absorbs), and likewise for a. Two such objects are equivalent through ∗, by an equivalence unique up to a contractible choice. So the retract diagrams with Y ≃ Y_a form the space Σ_{Y ≃ Y_a} Hom(Y, ∗) × Hom(∗, Y) × Path(r i, 1), which is contractible since BAut(Y_a) ⊂ End(Y_a) ≃ ∗. This space is J. ∎
+
+So the directed squash of ⊤, read pseudo-naturally, is the walking idempotent. Its truncation level is 1 (a 1-category), so it is a directed recursive constructor whose initial model is computed exactly. 1-truncated shadow (existence and uniqueness of the strong morphism into every model, in 1-categories): **[agda]** `CaTTExp.HIT.DirectedSquash` (`idem-rec`, `idem-uni`).
+
+**Prop C″ (lax reading) [proved here].** With `sq` a lax transformation, Idem is **not** initial.
+
+*Proof.* Let B be the one-object bicategory with hom the monoidal category (Set_∗, ∨) of pointed sets under wedge. Put b = ∗, sq_{∗,∗} = s := S⁰, and for 1-cells (f, g) of B × B let the lax naturality cell α_{f,g} : g ∨ s → s ∨ f collapse g to the base point and include s. It is natural in pointed maps of f and g, α_{1,1} is the identity, and pasting α_{f,g} then α_{f′,g′} gives α_{f′∨f, g′∨g} (both collapse g′ and g and include s), so this is a lax model (the other orientation, s ∨ f → g ∨ s, works the same way). A strong morphism F : Idem → (B, ∗, s) must have F(e) ≅ s and, F being a functor, F(e) ∨ F(e) ≅ F(e ∘ e) = F(e). But S⁰ ∨ S⁰ has three points and S⁰ two. So there is no strong morphism, and Idem is not initial. ∎
+
+The obstruction is that α_{1,s} : s ∨ s → s is not invertible; strong morphisms out of Idem require exactly these naturality cells, at the image of e, to be invertible. **[conj] (F11e(c))** The initial lax model is the delooping of the free monoidal (∞,1)-category on an object s with natural maps g ⊗ s → s and s → s ⊗ f (a non-unital "absorbing" structure); its truncation level is not known. Row F11e. The general question (every projection signature) is ready to send: `conjectures/outbox/lax-squash-initial-model.md`.
 
 ---
 
@@ -157,15 +180,35 @@ This needs no condition on Δ (recursive constructors, marks and cells included)
 
 ---
 
-## 6. Families over cellular μΔ (descent) [sketch]
+## 6. Families over cellular μΔ (descent) [proved here, relative to B6]
 
-By Theorem A a cellular μΔ is a finite colimit, so DESC-glue applies, given a description of cocartesian fibrations over each attaching piece A ⊠ ⟦Dᵏ⟧. For k = 1 that is G₁ and G⁺ (§9.4). For k ≥ 2:
+*Rewritten 2026-12-14 (UFREE, ledger F11c) for the one-schema DESC of spec §9.2 (`universe-free-principles.md` §3.4). The earlier sketch inducted on k through DESC-glue over Σ and DESC-or along the Gray cylinder. With DESC stated over a computed shape Desc^μ(Γ; γ) for every finite Γ, no induction is needed.*
 
-**Prop G_k [sketch].** Cocartesian fibrations over ⟦Dᵏ⟧ (and relative to a base A) are glued from data (fibres over the two ends, a pair of parallel transport (k−1)-cells, and a k-cell between them), with uniqueness at every level.
+**The tensor as a colimit.** The rules have no Gray-tensor former. As the lax cotensor is lim_{Θ°}(const X) (spec §6.5), put
 
-*Sketch.* ⟦Dᵏ⟧ = Σ⟦D^{k−1}⟧ is the pushout of ⊤ ← ⟦D^{k−1}⟧ ⊗ ∂⟦D¹⟧ → ⟦D^{k−1}⟧ ⊗ ⟦D¹⟧ (I2 of `homotopy-polygraphs.md`). DESC-glue over this pushout reduces to the Gray cylinder ⟦D^{k−1}⟧ ⊗ ⟦D¹⟧, which is DESC-or along the cylinder relative to the base ⟦D^{k−1}⟧, exactly as G⁺ is obtained (§9.4). Induct on k. ∎ (Same status as G⁺: paper only. Row F11c.)
+  A ⊠ ⟦Θ⟧ := colim^lax_Θ[const A]        (Θ a finite context, every variable unmarked).
 
-*Examples.* Over the directed circle, a cocartesian family is a fibre F with an endofunctor φ : F → F. For F = ℕ, φ = succ, encode–decode gives Hom_{BN}(b, b) ≃ ℕ, i.e. T-graph's computation. Over S¹, a family is F with an automorphism, and F = ℤ, φ = succ gives ΩS¹ ≃ ℤ (§9.5).
+**Lemma T (orientation) [proved here].** Up to unit coherences, Cocone(Θ; X)[const A] is a Θ-shaped diagram in Hom(A, X), and Cone(Θ°; A)[const X] is one too. So maps A ⊠ ⟦Θ⟧ → X and maps A → [⟦Θ⟧, X] carry the same data, which is the form in which Lemma 1 uses ⊠.
+*Proof.* For a constant diagram every positive generator goes to an identity, so the cone cell over t : σt → τt (Def. 2.1 of `specified-cones.md`) becomes, after whiskering units, p_t : p_{τt} → p_{σt}: every direction is reversed, so Cone(Θ°)[const] is a Θ-diagram. The cocone is O(Cone(OΘ)) (Def. 3.1 there). A generator t of Hom-dimension m (ambient dimension m + 1) is reversed once by the cone, once more if m is odd (by OΘ), and once more if m + 1 is odd (by the outer O): two reversals in total, so Cocone(Θ)[const] is a Θ-diagram, in t's own direction. In dimension 1 this is spec §6.3's q_f : q_x → f ∗ q_y. ∎
+
+Turning "up to unit coherences" into an equivalence of contexts is the step B6 makes for A = ⊤ (free object = lax colimit of the point, `specified-cones.md` §6: proved for dim Θ ≤ 1, B20 for dim 2, open above). B6's maps φ, ψ use only that the constant diagram sends positive generators to identities, so they apply verbatim with ⊤ replaced by any A; the relative form is the same item.
+
+**Prop G_k (cocartesian fibrations over A ⊠ ⟦Dᵏ⟧) [proved here, relative to B6 at Dᵏ].** For every k ≥ 0 and every object A, restriction gives an equivalence, with the LIFT clauses at every level,
+
+  Fib(A ⊠ ⟦Dᵏ⟧)  ≃  Desc^∅(Dᵏ; const A).
+
+Unfolded, a point of the right side is: cocartesian fibrations E_{x⁻}, E_{x⁺} → A over the two ends; for each pair of parallel generators e⁻, e⁺ of dimension j < k, maps (j = 1) or j-cells E_{e⁻}, E_{e⁺} between the data one level down, each lying over the identity of A by an invertible cylinder cell; and a k-cell E_c : E_{c⁻} → E_{c⁺} over the identity. The pair of parallel transport (k−1)-cells and the k-cell between them are the data the old statement named.
+*Proof.* A ⊠ ⟦Dᵏ⟧ is colim^∅_{Dᵏ}[const A] by definition, so DESC₀ and DESC_{≥1} at Γ = Dᵏ, μ = ∅, γ = const A are the claim. Every map into ⊤ is cocartesian, and over the identity of A the cylinder cells are the "lies over" cells, so Desc^∅ unfolds as stated. The identification with the ⟦Dᵏ⟧ of Lemma 1 and Theorem A is Lemma T plus B6 at Dᵏ. ∎
+
+So **G₁ is fully derived** (B6 is proved for graphs), G₂ rests on B20 (whose φψ ≃ id is proved on paper), and G_k for k ≥ 3 on B6 in dimension k. All three are LSF's rows; F11c itself has no other open step.
+
+**Families over a free object in one step.** For A_i = ⊤ throughout, μΔ = ⟦Γ_Δ⟧ for the polygraph Γ_Δ (Theorem A), and the same argument with Γ = Γ_Δ instead of Dᵏ gives
+
+  Fib(⟦Γ_Δ⟧)  ≃  Desc^∅(Γ_Δ; ⊤)  =  lax Γ_Δ-shaped diagrams of objects,
+
+with no iteration over the cells. This is straightening over free objects, as one instance of DESC (relative to B6 at Γ_Δ). For general sources A_i, μΔ is the iterated pushout of Theorem A, and DESC with μ = all over each pushout reduces families over μΔ to families over the pieces A_i ⊠ ⟦K_i⟧ and A_i ⊠ ⟦K_{0,i}⟧, which are instances of the displayed equivalence at Θ = K_i, K_{0,i} (disks and spheres; DESC needs no pasting condition on Θ).
+
+*Examples.* Over the directed circle ⟦L⟧, L = (x, s : x → x), Desc^∅(L; ⊤) is a fibre F with an endomap φ : F → F. For F = ℕ, φ = succ, encode–decode gives Hom_{⟦L⟧}(x, x) ≃ ℕ, i.e. T-graph's computation. Over S¹ (s marked `inv`, so μ = {s} and the comparison over s is invertible) a family is F with an automorphism, and F = ℤ, φ = succ gives ΩS¹ ≃ ℤ (§9.5).
 
 Recursive μΔ (§4) are not finite colimits, so DESC does not build families over them directly. Theorem D still eliminates into any given family. Families *defined by induction* over a base need INIT over a base (§8).
 
@@ -232,7 +275,7 @@ Row F11b (closed). Not derivable from single-sort INIT in an obvious way; non-de
 | F11 | HITs and directed HITs as INIT instances: this note; spec §9.3 examples | HIT (this thread) |
 | F11a | Spec: Hom targets are cut from the lax cotensor; external constructors under P | HIT |
 | F11b | INIT over a base and multi-sorted (R-U as written violates §9.3) | HIT; spec change after review |
-| F11c | G_k: cocartesian fibrations over ⟦Dᵏ⟧ from DESC-or (needed for families over cellular μΔ) | HIT |
+| F11c | G_k: an instance of DESC at (Dᵏ, ∅, const A), §6; relative to B6 at Dᵏ (G₁ fully derived) | UFREE (closed; B6/B20 with LSF) |
 | F11d | T-init-asph and T-init-pol as h-level clauses; directed case waits on B24 (HPOL) | HIT |
-| F11e | Directed squash: is the initial model the walking idempotent? | HIT |
+| F11e | Directed squash: the walking idempotent is initial in the pseudo reading (Theorem S); not in the lax reading (Prop C″); the lax initial model is open (F11e(c)) | UFREE |
 | F11f | Agda: Theorem D over an abstract category of models (`CaTTExp.HIT.DependentElim`); Prop C′ and the §2.3 collapse (`CaTTExp.HIT.DirectedSquash`); 1-truncated; honesty review passed, merged (PR #503) | HIT (done) |

@@ -1,6 +1,14 @@
 # Chapter 3. Invertibility markings
 
-The lax core makes every interchanger directed. Pseudo transformations, ordinary ω-categories and groupoids are recovered by **marks**. For ordinary ω-categories the mark is `ord`, which makes inner letters trivial and acts through the side condition (rule (COH-ord)). With every object marked `ord`, uniform L derives exactly two-tier L (§3.6; ledger S16(b)). Marks are proof-irrelevant judgments on terms and object variables, propagated by syntax-directed rules. Marks add no new definitional equalities. They add only the inverse term formers that ICaTT has, without its equations.
+The lax core makes every interchanger directed. Pseudo transformations, ordinary ω-categories and groupoids are recovered by **marks**. For ordinary ω-categories the mark is `ord`, which makes inner letters trivial and acts through the side condition (rule (COH-ord)). With every object marked `ord`, uniform L derives exactly two-tier L (§3.6; ledger S16(b)). Marks are proof-irrelevant judgments on terms and object variables.
+
+**One judgment (U1 of `notes/unified-engine.md` §2; ledger S38).** The mark judgment Γ ⊢ t m has one rule per kind of term: (mark) on variables, the constant's declared marks, a head's declared marks (DES-inv, INIT, LIFT and the other formers), and for a coherence
+
+```
+(COH)    the forced value c of coh_{Δ,A} has m in F(Δ, μ_γ)      ⟹  Γ ⊢ coh_{Δ,A}[γ] m
+```
+
+where μ_γ(x) = { m : Γ ⊢ x[γ] m } is the marking pulled back along γ and F(Δ, μ) is F(Δ, μ_Δ^eq) (chapter 2, §2.3) with, for each `inv` variable, an inverse adjoined, for each `iord` object the inner letters into it inverted, and for each `grpd_k` object the cells of hom-dimension ≥ k into it inverted. "c has `inv`" means its image has a two-sided inverse. Every propagation rule below is a **clause** of (COH): a decidable sufficient condition, sound by the one factorization argument (a model with the marks receives a map from F(Δ, μ)), Theorem U1.1. The clause list is exact for P (§3.3, Proposition U1.2) and for every head read through 𝔉 (`notes/design-decisions.md` Proposition 6.1). Over V + S it is sound and provably incomplete, and (COH-cert) of §3.6 is the clause that makes the rule complete. `ps` is read from argument marks only, through the clauses (OP-ps), (PS-fac) and their uniform forms. The Agda form is `Binder/FreeModelMark.agda`: the judgment with (VAR), (CST), (HEAD), (COH), renaming, substitution and upward closure proved once for any clause list satisfying one monotonicity hypothesis. Marks add no new definitional equalities. They add only the inverse term formers that ICaTT has, without its equations.
 
 **Pseudo = L + marks.** P (plain CaTT with pseudo transformations) has exactly the models of L in which every mixed cell of every dimension is invertible (Theorem 3.5.1). So the kernel does not need a separate pseudo core.
 
@@ -64,7 +72,7 @@ There is no β or η, so ICaTT's `can`/`rec` equations have nothing to say. Sinc
 
 (DES-inv) is needed because no other rule makes an inverse invertible: without it, composites involving t⁻ˡ would not be derivably inv (`notes/marking-alternatives.md` §3.2). It is sound (t⁻ˡ has inverse t) and syntax-directed. Agda: with the destructors, ledger E4.
 
-### Propagation
+### Propagation (clauses of (COH))
 
 Below, `coh_{Γ,A}[γ]` is an L-coherence and g ranges over the generators of U(Γ) of top dimension D = dim U(Γ).
 
@@ -78,6 +86,8 @@ Below, `coh_{Γ,A}[γ]` is an L-coherence and g ranges over the generators of U(
 (PS-fac)    some dⱼ ≥ 1 with xⱼ[γ] ps*, and some i < j with dᵢ ≥ 1    ⇒  g[γ] inv
 (INV⇒PS)    t inv and hd(t) ≥ 1                                      ⇒  t ps
 (OBJ-k)     the 0-target of t is C, C grpd_k, hd(t) ≥ k              ⇒  t inv
+(OBJ-seg)   g = x₁ ⊗ … ⊗ xₙ, some p < m with Σ_{p<h≤m} dₕ ≥ k and the
+            0-target of xₘ[γ] grpd_k                                  ⇒  g[γ] inv
 ```
 
 Pseudo is **one-sided**: (PS-fac) needs the *later* factor to be pseudo. (INV-fac) and (INV-obj) are symmetric.
@@ -99,6 +109,7 @@ Pseudo is **one-sided**: (PS-fac) needs the *later* factor to be pseudo. (INV-fa
 - Lemma 2.2 (pseudo factor), via C1′ of the gray-vs-cartesian theorem, gives (PS-fac).
 - Lemma 2.3 (pasting composites of invertible cells are invertible) gives (OP-inv) and (OP-ps).
 - (OBJ-k): Campion's Gray tensor on Cat_n is the reflection τ_n of the one on Cat_ω.
+- (OBJ-seg) (added 2026-12-14, `notes/uniform-marks.md` §9.5): the block (p, m] is inv by (OBJ-k), then Lemma 2.1. Without it the rules are incomplete: α ⊗ β ⊗ δ with the middle object `grpd_2` is invertible, and is derivably inv as G(G(α, β), δ) but not as one head. With it the rules decide `inv` exactly at 𝔉 with any `inv`, `ord` and `grpd_k` marks (Proposition 9.3 there). Over V + S its analogue (OBJ-node_V) treats such a node of the bracketing tree as an invertible leaf in criterion (1) (sound, argued).
 - The strict model (strict ω-Cat with the Ara–Maltsiniotis tensor and strict inverses) is covered by the same arguments with functoriality in place of localisation.
 
 **Non-collapse.** No rule makes an unmarked interchanger invertible: every derivation of `inv` ends in (COH-inv), a mark, or a rule with a marked premise. So L with marks is still strictly more general than P.
@@ -144,6 +155,8 @@ TopGray(Γ) is the set of top generators of U(Γ). inner-top(Γ, A) holds iff so
              Δ ⊢ γ(aᵢ) ord for i = 1, …, n                   ⊢  coh^ord_{Γ, t → u}[γ];
              (a₀ is the target of no hom of Γ, so its mark is irrelevant)
              its marks are the two-tier rules of §3.3
+             (since 2026-12-14 this is the all-`ord` instance of the one (coh)
+             rule of chapter 2, §2.3, not a separate rule; ledger S38)
 
 (COH-inv)    coherence case                                                   ⇒  inv
 (OP-inv_S′)  Gray operation or partial case, forced lift c; every outer top letter ℓ
@@ -168,8 +181,18 @@ TopGray(Γ) is the set of top generators of U(Γ). inner-top(Γ, A) holds iff so
 (INN-fac_S)  inner coherence whose head is the elementary inner interchanger,
              with (left split ∈ S(Γ) and its left input inv) or (R ∈ S(Γ) and its right input inv)
                                                                                ⇒  inv
+(INN-fac_χ)  inner coherence whose head is the elementary inner interchanger,
+             with its right input a literal cut-0 crossing χ(a, b) and its left
+             input inv, or its left input a literal cut-0 crossing and its right
+             input inv (no split mark needed: (20)/(21) are in the base B)    ⇒  inv
+(COH-cert)   any case; the head carries a certificate: a path u over Δ ∪ M⁻ and
+             finite derivations of c ∗ u = 1 and u ∗ c = 1 in the presentation
+             of F(Δ, μ_γ) (unified-engine.md §2.1), each step an instance of
+             the relation table of chapter 2 with its guards checked          ⇒  inv
 ```
-The Gray cells g[γ] are the operation-case coherences over wedges of disks, as in §3.1. Over V + S they are judged by (INV-fac_V), (INV-obj) and (PS-fac_V), which replace (INV-fac) and (PS-fac) of §3.3; the two-tier rules stay in force for heads accepted by (COH-ord), whose models factor through 𝔉. (INV⇒PS), (PS*), (OBJ-k), (DES) and the mark rule are unchanged. Examples of (1): a cell with one positive factor always passes; (1, p) and (p, 1) pass from either factor; (2, 2) fails (W(A, B)); on (2, 1, 1) with the first factor invertible the left bracketing passes and the right bracketing W(A, χ(b, c)) fails, although both have the same Gray atom. (PS-fac_V) is the definition of ps* (§3.4), so it is sound by definition. A variable marked `ord`, `lsplit` or `rsplit`, like one marked `grpd_k`, may be sent by a substitution to any object term with the mark derivable (§3.2; ledger S36).
+**Exactness (2026-12-14, `notes/design-decisions.md` §6).** For heads read through 𝔉 (accepted by (COH-ord), and all of two-tier L) the two-tier rules plus (PART-ord) decide `inv` exactly: they are the top-row test of the verified r2 answer (Proposition 6.1 there). Over V + S without `ord` the clause list is sound and **provably incomplete**: invertibility is not letterwise there (a cell h(A, B) · e₁ on a 3-dimensional pasting diagram becomes invertible while every representing path contains the non-invertible letter h(A, B); `notes/conjectures/answered/free-model-invertibility-r2-2026-12-03.md`). (COH-cert) restores completeness: every true instance has a certificate, and checking one is finite. Certificates are found by the elaborator's bounded search, never by the kernel. Whether U1 is decidable in V + S is open (ledger S37(a)). (INN-fac_χ) is **Agda-checked** from the unit and split laws at the fixed crossing input (`Uniform/InnerInv.agda`, `LeftAt.left-inv-at`, `RightAt.right-inv-at`; independent honesty review passed 2026-12-14); that (20)/(21) supply those laws for a literal crossing is read off the relation table, not encoded; (COH-cert) is sound by definition of F(Δ, μ) and not yet in Agda.
+
+The Gray cells g[γ] are the operation-case coherences over wedges of disks, as in §3.1. Over V + S they are judged by (INV-fac_V), (INV-obj) and (PS-fac_V), which replace (INV-fac) and (PS-fac) of §3.3; the two-tier rules stay in force for heads accepted by (COH-ord), whose models factor through 𝔉. Read as clauses of (COH), the list is a **union**: a head that is accepted both over V + S(Δ) and by (COH-ord) may use either set, since both are sound for it (Agda `Uniform/MarksRepairedClauses.agda`: the encoded rule, which branched on "all objects `ord`", is contained in the positive union invV ∨ (allOrd ∧ invT), which is monotone in the argument marks; `Gray/MarksClauses.agda`: the two-tier coherence rules are positive bodies; ledger S37(c)). (INV⇒PS), (PS*), (OBJ-k), (DES) and the mark rule are unchanged. Examples of (1): a cell with one positive factor always passes; (1, p) and (p, 1) pass from either factor; (2, 2) fails (W(A, B)); on (2, 1, 1) with the first factor invertible the left bracketing passes and the right bracketing W(A, χ(b, c)) fails, although both have the same Gray atom. (PS-fac_V) is the definition of ps* (§3.4), so it is sound by definition. A variable marked `ord`, `lsplit` or `rsplit`, like one marked `grpd_k`, may be sent by a substitution to any object term with the mark derivable (§3.2; ledger S36).
 
 **Side condition and decision procedure.** Finite, given the side-condition procedure of §2.3. That procedure is not yet implemented (ledger S3), so the Agda encoding takes its output as a parameter.
 
@@ -273,7 +296,7 @@ The note proposed M1; the choice is left open here.
 - *What B needs.* Marks on an object range over a finite set: none, `iord`, `ord`, `lsplit`, `rsplit` and their combinations, with `ord` implying the rest. Every rule is monotone in the marks. So the assignments that make a proof check form an up-closed subset of a finite lattice, and finding its minimal elements is decidable, though naively exponential in the number of objects. The minimum need not be unique. In the worked example with a and b both marked `inv`, {C `lsplit`} and {C `rsplit`} each suffice through (INN-fac_S) and are incomparable. So B must report the minimal choices when there are several and let the author pick, or accept a written mark (A) that settles it.
 - *Recommendation: D with used-only scoping, combined with B, with written marks always accepted.* Sections remove the repetition that makes A tedious; inference keeps every statement as general as its proof allows; a mark written in the section settles the cases where the weakest marks are not unique. Costs: B's decision procedure over mark assignments and D's used-only discharge (strengthening), each with its conservativity proof. The choice is Anthony's (ledger S6).
 
-## 3.9 Marks as declared towers (schemes) [proposal]
+## 3.9 Marks as declared towers (schemes) [adopted 2026-12-14]
 
 An `inv` mark is a finite name for an infinite tower: (DES) gives the first level, and the marks on λ_t and ρ_t give the rest. It never touches the side condition. So it is one instance of a general form, a **scheme**: a finite marked context extension over a generic cell of dimension n, suspension-stable, read coinductively. A scheme is written inline in the mark, like μΔ in chapter 9, so files carry no meaning.
 
@@ -289,14 +312,16 @@ Grpd_k(C : ⋆)   :=  ∀ t with 0-target C and hd(t) ≥ k.  t [Inv]
 - (S-intro) Clause cells with evidence for their marks: for Inv this is inv-intro (§3.7).
 - (S-∀) Instances of ∀-clauses: for Ps this is (PS-fac), for Grpd_k it is (OBJ-k). ∀-clauses have no intro (`notes/marking-alternatives.md` Prop. 8.2).
 - (S-sub) Substitution into a scheme-marked variable supplies evidence (S21(c)).
-- (S-coh′) A coherence-case coh carries P when P passes the **generic check**: P's base is a disk, and at the generic identity t₀ = 1_u over Dⁿ⁻¹, each clause cell can be chosen as a coherence-case coh over Dⁿ⁻¹, recursively for the schemes the clauses name. Proved on paper; Agda-checked on examples (`Gray/MarkSchemes.agda`, evidence `cohS`). The earlier form, "every scheme whose clause types are built from t and earlier clause cells", is false: an arrow from the target of t back to its source fails at 1_f (`notes/mark-schemes.md` §8.2, §9.1).
+- (S-coh′) A coherence-case coh carries P when P passes the **generic check**: P's base is a disk, and at the generic identity t₀ = 1_u over Dⁿ⁻¹, each clause cell can be chosen as a coherence-case coh over Dⁿ⁻¹, recursively for the schemes the clauses name. Proved on paper; Agda-checked on examples (`Gray/MarkSchemes.agda`, evidence `cohS`). The simpler condition "every scheme whose clause types are built from t and earlier clause cells" is false: an arrow from the target of t back to its source fails at 1_f (`notes/mark-schemes.md` §8.2, §9.1).
 
 **What stays specific to Inv.**
 - *Closure.* (COH-inv), (OP-inv), (INV-fac), (INV-obj), (DES-inv) and (PS-fac) remain kernel rules of the Inv scheme. Closure is a theorem about particular schemes, not about all of them: idempotent structure is not closed under composition.
 - *Closure for user schemes.* No decidable closure criterion exists (verified researcher answer, `notes/mark-schemes.md` §8). A user scheme gets a closure rule only through a closure certificate (a finite postfixed family of paste templates with recipes, §9.2 there).
 - *Proof-irrelevance.* Inv is a **property scheme** (its towers are unique up to contractible choice in the intended semantics), so projections may depend on t only. Other schemes are proof-relevant, and their projections take evidence, as in §3.7. LAdj (adjoints at every level, two triangles) is **not** a property; the half-adjoint scheme HAdj (one triangle, η and ε invertible) is, with the support of Inv (`notes/mark-schemes.md` §9.3).
 
-**Not schemes.** `ord`, `iord`, `lsplit` and `rsplit` remain object modes acting through the side condition. Their coherence towers range over every pasting shape (E12, E13), which no finite scheme can name.
+**Decision (2026-12-14, `notes/design-decisions.md` §9; ledger S39).** Schemes are the kernel form of cell marks: Inv, Ps and Grpd_k are built-in instances, whose closure rules (§3.3, §3.6) are their closure certificates, and a user scheme gets closure, and entailment to another scheme, only by a checked certificate. In U1 a P-marked variable adjoins P's clause cells to F(Δ, μ). Entailment between built-in marks is **defined** as inclusion of saturated orthogonality classes (U3); the table of §3.2 is its list of proved instances. Soundness of the generic rules is still a sketch, and projections, ∀-clauses and certificates are not yet in Agda (ledger S35 (d), (f)).
+
+**Not schemes.** `ord`, `lsplit` and `rsplit` are the equational object modes of U2. They are a forced finite list: the visible laws on pasting diagrams are exactly the two splits, and `ord` kills every inner letter. `iord` is a U1 invertibility mark over inner letters of every shape. All four remain object modes. Their coherence towers range over every pasting shape (E12, E13), which no finite scheme can name.
 
 **Gain.** Towers the `inv` marks cannot express become declarable, for example right inverses at every level and adjoints at every level. Every judgment of §3.3–§3.7 is unchanged.
 

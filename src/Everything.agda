@@ -333,6 +333,9 @@ import CaTTExp.Strict.AtomSum
 import CaTTExp.Strict.Lift
 import CaTTExp.Strict.FreeGlob
 import CaTTExp.Gray.Marks
+import CaTTExp.Gray.MarksClauses
+import CaTTExp.Gray.ObjSeg
+import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples
 import CaTTExp.Gray.MarksSaturation
 import CaTTExp.Gray.MarkSchemes
@@ -342,6 +345,7 @@ import CaTTExp.GrayDualityUniform
 import CaTTExp.SU
 import CaTTExp.SUExamples
 import CaTTExp.Surface.Conservativity
+import CaTTExp.Surface.HeadTranslation
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.TheoremB
 import CaTTExp.Surface.WhiskerPure
@@ -465,11 +469,13 @@ import CaTTExp.Uniform.InnerInv
 import CaTTExp.Uniform.Marks
 import CaTTExp.Uniform.OrdCoh
 import CaTTExp.Descent.PushoutNotUniversal
+import CaTTExp.Parametricity.LaxNaturalityFails
 import CaTTExp.Descent.CocartLemmas
 import CaTTExp.Descent.DJOneTruncated
 -- F11f: HITs via INIT (notes/higher-inductive.md)
 import CaTTExp.HIT.DependentElim
 import CaTTExp.HIT.DirectedSquash
+import CaTTExp.HIT.LaxRec
 -- F12b: coinductive objects from INIT (notes/coinductive.md)
 import CaTTExp.Coinductive.Streams
 import CaTTExp.Coinductive.ConstArity
@@ -485,6 +491,7 @@ import CaTTExp.Descent.RelCollage
 import CaTTExp.Descent.TruncGrpdModel
 import CaTTExp.Descent.TruncHomInv
 import CaTTExp.Descent.TInit
+import CaTTExp.Descent.TInitInv
 import CaTTExp.Descent.InitNotDesc
 import CaTTExp.Descent.EncodeDecode
 import CaTTExp.Descent.EncodeDecodeDJ
@@ -593,9 +600,11 @@ import CaTTExp.Binder.GenHeadsLaws
 import CaTTExp.Binder.GenHeadsPresup
 import CaTTExp.Binder.GenHeadsExamples
 import CaTTExp.Binder.FreeAsInit
+import CaTTExp.Binder.OneTop
 import CaTTExp.Uniform.MarksRepaired
 import CaTTExp.Uniform.Exact1
 import CaTTExp.Uniform.Exact1Gray
+import CaTTExp.Uniform.MarksRepairedClauses
 import CaTTExp.Uniform.ObjectMarks
 import CaTTExp.Uniform.PartialCase
 import CaTTExp.Uniform.PartialComplete

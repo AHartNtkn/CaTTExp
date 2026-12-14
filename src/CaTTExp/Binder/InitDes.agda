@@ -136,7 +136,7 @@ module Over (𝕊₀ : Old.Signature) (top? : Old.Signature.K 𝕊₀ → Bool) 
   open Signature 𝕊
   open CaTTExp.Binder.Laws 𝕊 using (BinderLaws; Closed)
   private
-    module IL = CaTTExp.Binder.InitLawsGen K IDF ini top?
+    module IL = CaTTExp.Binder.InitLawsGen K IDF ini top? (λ _ → false)
     module DL = CaTTExp.Binder.DesLawsGen K IDF dz
 
   -- The stability laws, former by former.

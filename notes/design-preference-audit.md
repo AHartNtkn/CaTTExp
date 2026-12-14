@@ -92,7 +92,7 @@ Ordered by how directly they contradict something Anthony said.
 
 **Why he would object.** P4 says specialise only for a concrete reason, and the reason given covers only the all-lax case. The intermediate option, lax on some variables and strong on marked ones, as for partially lax limits, was not analysed. §7.4's free object as a lax colimit of the point suggests that some lax initiality problems do have solutions.
 
-**Fix.** State marked INIT (model morphisms lax on unmarked variables, strong on marked ones) and characterise the markings for which initial models exist. A conjecture: they exist when every unmarked variable is a cell variable, or an operation whose target X enters only through lax cotensors in the direction that matches the morphism's laxness. Attempt a proof, and write an outbox prompt asking for the general characterisation (standard 11). Fits T4, or this thread until T4 exists.
+**Fix.** State marked INIT (model morphisms lax on unmarked variables, strong on marked ones) and characterise the markings for which initial models exist. A conjecture: they exist when every unmarked variable is a cell variable, or an operation whose target X enters only through lax cotensors in the direction that matches the morphism's laxness. Attempt a proof, and write an outbox prompt asking for the general characterisation (standard 11). Owned by T4.
 
 ### 2.8 History and duplication in the spec (P12) — S45
 
@@ -120,5 +120,5 @@ Ordered by how directly they contradict something Anthony said.
 | S41 | §0.3 rule classes and §1.6 head table (a, c): done in this PR. Desc(Γ; E) shape and named heads for DESC's conclusions (b) | unowned (proposed T4) |
 | S42 | One descent statement; U3-derived mark clauses; U-⊔ | unowned (proposed T4) |
 | S43 | Laxification former A^lax replacing dcoh_S | unowned (proposed T4) |
-| S44 | Marked (partially lax) INIT | this thread until T4 starts, then T4 |
+| S44 | Marked (partially lax) INIT | "Finish the universe-free ordinary-math rules" (T4) |
 | S45 | History in the spec | closed (this PR) |

@@ -154,9 +154,9 @@ Later chapters extend the kernel by adding heads, families of heads indexed by s
 | 3 | `t⁻ˡ`, `t⁻ʳ`, `λ_t`, `ρ_t` (DES), for t with `t inv` | (u, v, t : u → v) with t marked `inv` | v → u, v → u, t⁻ˡ ; t → id_v, t ; t⁻ʳ → id_u |
 | 8 | `⊗`, `\`, `/` and the multimap formers | (A, B : ⋆) and the row's variables | ⋆, and the row's cells |
 | 8 | the corollas `m_{U,V}`, `e^ℓ_{A,C}`, `e^r_{A,C}`, `p_{Δ,Θ}`, `pt` (§8.2) and the shape row `ι_Θ` (§8.8) | as in §8.2, §8.8 | multimap types |
-| 9 | `dcoh_S`, one per support set S (§9.8) | a lax-functor variable F : A ⇝ B and parallel F-image terms u, v | u → v |
+| 9 | `glue^μ_Γ`, `gp^μ_Γ` and its cocartesian structure, and the DESC_{k} fillers, one family per finite context Γ and marking μ (§9.2) | γ (the diagram) followed by Desc^μ(Γ; γ) (for the fillers: two parallel cells of Fib(S) and θ) | ⋆; glue → colim^μ_Γ[γ]; the LIFT cells |
 
-Two kernel rules are not yet in this form. DESC (chapter 9, §9.2) concludes that a glued fibration p : E → X exists without naming a head for E or p, and its premises are described as "the higher compatibility cells the diagram's shape requires" rather than as a computed context; giving it a descent-data shape Desc(Γ; E) and named heads is ledger S41(b). The lax-functor variable F : A ⇝ B that dcoh_S takes is a context entry that §1.1's grammar does not have (ledger S41, S43). Chapter 8's multimap judgment `t : (X₁, …, Xₙ ▸ Z)` is a judgment form beyond §1.2's four (ledger S40).
+DESC (chapter 9, §9.2) is in this form: its premises are the computed context Desc^μ(Γ; γ), built from Γ by the cylinder construction of chapter 5, and its conclusions are the heads above (ledger S41(b)). Lax functors (§9.8) need no head and no new context entry: they are substitutions into a computed context, and dcoh_S is a derived term (ledger S43). Chapter 8's multimap judgment `t : (X₁, …, Xₙ ▸ Z)` is a judgment form beyond §1.2's four (ledger S40).
 
 A use such as Θ ⊢ uni^w_{Γ,n}[σ] with σ : Horn_n(Γ, γ; c) in chapter 6 is h[σ′] with σ′ = (γ, c, σ) : H_n(Γ), the diagram and the horn data packed into one substitution. The binder INIT is not a head (it binds variables); see below.
 

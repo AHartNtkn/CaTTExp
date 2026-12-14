@@ -186,8 +186,8 @@ It keeps decidability of the judgment, because the scheme's own closure is certi
 - (a) **(PW)** for V + S: is post-whiskering an inner letter the inner letter of the whiskered operands? It is needed for the inner half of (O-lim). Either prove it from requirement 5 and the letter calculus, or find a countermodel and drop that half.
 - (b) **INIT with `X : ⋆^{iord}` or `⋆^{ord}`**: closure of the marked class in strict models.
 - (c) **More formers.**
-  - `ord` on Hom_C(a, b) from `ord` on C.
-  - ⟦Γ′⟧ trunc (dim Γ′) for pasting contexts. Strictly this holds by the Fun^lax argument of §3.5; the weak reading would need ⟦Γ′⟧ to be the strict free object.
+  - `ord` on Hom_C(a, b) from `ord` on C: reduced to (PW) and (PT), §8.2.
+  - ~~⟦Γ′⟧ trunc (dim Γ′) for pasting contexts.~~ Done: (O-pd), §8.1 (strict reading proved, sketch level; weak reading a sketch).
   - ~~`grpd_k` for coproducts.~~ Done by (O-colim), §7.
   - All are sufficient conditions only, so the judgment stays sound and incomplete.
 - (d) **The weak reading.** The marks are sound in strict models, like the rest of chapter 3. The weak reading of `ord` is not written out (`ord-recovers-two-tier.md` §5).
@@ -242,3 +242,39 @@ X is unmarked, so the tower is built in the ambient category, with no reflection
 - *Why "all cells" matter in §9.7.* For the object index I = ⟦ΣD¹⟧ (two objects, 1-cells f, g, a 2-cell α : f ⇒ g) and fibres ⊤, the total space is ⟦ΣD¹⟧ itself, and inverting its cocartesian 1-arrows f, g leaves α non-invertible: the functor to the one-object 2-category with 2-cell monoid ℕ sending α ↦ 1 inverts f and g but not α. The pseudo colimit is |ΣD¹| ≃ ⊤. So spec §9.7's "localisation at the cocartesian arrows" must invert the cocartesian cells of every dimension; with only arrows it is correct for (∞,1)-indexes. Corrected in spec §9.7.
 
 **Status.** (O-colim), (O-colimI): proved, modulo the existence of core_k and the standard Gray description of lax cocones. (O-init-g): sketch, at the level of T-init's soundness proof. Agda (`Uniform/ObjectMarks.agda`, 2026-12-14): a former `colim` (pseudo colimits, covering (O-colim) and (O-colimI) together, since the judgment reads only the object vertices or fibres), the clause (O-init-g) on `mu` gated by T-init's shape flag (which implies this clause's side condition) and by an unmarked X, the per-former facts as fields `colim-grpd` and `mu-ginit`, and `md-up`, `md-subst`, `sound` extended; independent honesty review passed (nits fixed). Lax colimits have no `Ob` representation.
+
+## 8. Further formers and the weak reading (S36 (c), (d); T1M, 2026-12-14)
+
+### 8.1 Pasting contexts: ⟦Γ′⟧ trunc (dim Γ′)
+
+```
+(O-pd)   Γ′ a pasting context of dimension n  ⟹  ⟦Γ′⟧ trunc n
+```
+
+- *Strict models [proved, sketch as in §3.5].* ⟦Γ′⟧ is the free strict ω-category on the pasting diagram, a strict n-category. Fun^lax(X, C) is a strict n-category when C is (§3.5: a k-transfor with k > n has all its components above dimension n, so they are identities). So every cell of level > n into ⟦Γ′⟧ is an identity. T-graph is the case n = 1 for the pasting contexts among graphs.
+- *Weak reading [⟦Γ′⟧ itself: proved relative to cited theorems; mapping objects: sketch].* The pushouts that assemble a Θ_n-object from its cells are preserved by the inclusion of strict n-categories into (∞, n)-categories (Campion, *An (∞,n)-categorical pasting theorem*, arXiv 2311.00200; extended by Chanavat, arXiv 2603.22242), and the inclusion of (∞, n)-categories into Cat_ω preserves colimits (it has a right adjoint, the (∞, n)-core; §7.1(2)). So ⟦Γ′⟧ in Cat_ω is the strict free object. Representable Θ_n-objects are gaunt (discrete complete Segal Θ_n-spaces, Rezk), so ⟦Γ′⟧'s own cells above level n are identities. The mark reads `trunc n` on the lax mapping objects 𝒦(X, ⟦Γ′⟧), which needs the n-truncation localisation to be compatible with X ⊗ − (n-truncated objects an exponential ideal for the Gray hom). That compatibility is the open input and is not argued here; §7.1(1) gives only closure under limits. **[sketch]**
+- *Agda.* Former `pd n` with clause `trunc (n + 2) ⊒ m`, and per-former field `pd-id` (`Uniform/ObjectMarks.agda`).
+
+### 8.2 `ord` on Hom_C(a, b) from `ord` on C [reduced to two transport statements]
+
+A cell of 𝒦(X, Hom_C(a, b)) is, through the leg Hom_C(a, b) → [⟦D¹⟧, C] and the cotensor adjunction, a cell of 𝒦(X ⊗ ⟦D¹⟧, C) with constant ends. An inner letter ℓ into Hom_C(a, b) is sent:
+1. by the leg to p ▷ ℓ, which is an inner letter into [⟦D¹⟧, C] given **(PW)** (§3.4, ledger S36(a), r3 Q4);
+2. by transposition to a cell into C, which is an inner letter given **(PT)**: transposition along 𝒦(X, [K, C]) ≅ 𝒦(X ⊗ K, C) sends inner letters to inner letters.
+
+With both, `ord` on C kills the transposed letter. The transposition is a bijection on cells, and post-composition with the pullback leg is injective on cells, so ℓ is trivial. So C `ord` ⟹ Hom_C(a, b) `ord`, and likewise for `iord` and the splits, **conditional on (PW) and (PT)**.
+- In strict Gray-enriched categories and strict ω-categories both statements hold, since both sides are identities. So the clause is sound in the strict models of chapter 3 that factor through 𝔉.
+- (PT) is the same kind of statement as (PW): exterior transport of letters along a structural operation, here the Gray cylinder rather than whiskering. If r3 Q4 is answered by a uniform argument over the heads, (PT) should follow the same way. It is not added to the outbox prompt, which is phrased for free algebras on pasting diagrams, where the cylinder is not available. It stays an in-house item under S36(a).
+- Until then the kernel keeps the existing route: Hom_C(a, b) is `ord` when C is `trunc 2` (through `trunc`, unconditional).
+
+### 8.3 Colimit closure of the inner marks
+
+§7 shows that `grpd_k` is closed under pseudo colimits because it is colocal. For `iord`, `ord` and the splits, closure under colimits is the same question as S36(b): INIT with an inner mark on X needs the marked class to be closed under the colimits of the Adámek construction. It is merged into (b), not tracked separately. In the intended (∞, ω) model every object is expected to be `ord` (`ord-recovers-two-tier.md` §2), so there the question is empty.
+
+### 8.4 The weak reading (S36 (d)) [definition; soundness open]
+
+The weak reading of the marks in an oriented (∞, ω)-category 𝒦 whose homs carry V + S-algebra structure:
+- `trunc n`, `grpd_k`: as in §3, read on mapping objects (n-truncated; invertible above hom-dimension k).
+- `iord`: every inner letter into C is invertible.
+- `ord`: for every context Γ landing in C, the algebra map F_{V+S}(Γ) → 𝒦 sends each inner letter to an identity up to a contractible space of choices. Equivalently, it factors through the Gray quotient 𝔉(Γ) on the homs into C, essentially uniquely. This is the reading under which (COH-ord) is interpreted through the two-tier interpretation of the full subcategory on the `ord` objects (`ord-recovers-two-tier.md` §5).
+
+The entailments of §2 hold in this reading by the same dimension count (Lemma 2.1). The open part is soundness of the per-former clauses in this reading for `ord` (limits need the weak form of (PW)), owned by T1M under S36(d).

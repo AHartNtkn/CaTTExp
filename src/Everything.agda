@@ -340,6 +340,7 @@ import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples
 import CaTTExp.Gray.MarksSaturation
 import CaTTExp.Gray.MarkSchemes
+import CaTTExp.Schemes.Tower
 import CaTTExp.Gray.MarksSubst
 import CaTTExp.GrayDuality
 import CaTTExp.GrayDualityUniform
@@ -467,6 +468,7 @@ import CaTTExp.Uniform.GrayTab
 import CaTTExp.Uniform.FreeGray
 import CaTTExp.Uniform.KernelToy
 import CaTTExp.Uniform.InnerInv
+import CaTTExp.Uniform.CohCert
 import CaTTExp.Uniform.Marks
 import CaTTExp.Uniform.OrdCoh
 import CaTTExp.Descent.PushoutNotUniversal
@@ -604,6 +606,8 @@ import CaTTExp.Binder.FreeAsInit
 import CaTTExp.Binder.OneTop
 import CaTTExp.Binder.OneSignature
 import CaTTExp.Uniform.MarksRepaired
+import CaTTExp.Uniform.Exact1
+import CaTTExp.Uniform.Exact1Gray
 import CaTTExp.Uniform.MarksRepairedClauses
 import CaTTExp.Uniform.ObjectMarks
 import CaTTExp.Uniform.PartialCase

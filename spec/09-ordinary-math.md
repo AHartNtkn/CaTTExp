@@ -50,6 +50,7 @@ Introduction and closure rules:
 (O-colim)  every object vertex of γ grpd_k; every positive-dimensional variable of Γ marked by μ
            or inv  ⟹  colim^μ_Γ[γ] grpd_k;  likewise the pseudo colimit over an object I
            of a family with grpd_k fibres, for any I       (S36, object-marks.md §7)
+(O-pd)     Γ′ a pasting context of dimension n  ⟹  ⟦Γ′⟧ trunc n   (S36, object-marks.md §8.1)
 (O-init-g) Δ as in T-init, X unmarked, fixed objects of the sources grpd_k, ⊗ only at k = 1
            ⟹  μΔ grpd_k                                    (S36, object-marks.md §7)
 (T-hom)    C trunc n,  a, b : ⊤ → C  ⟹  Hom_C(a, b) trunc (n − 1)          (n ≥ −1)

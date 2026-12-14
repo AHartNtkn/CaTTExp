@@ -334,6 +334,7 @@ import CaTTExp.Strict.Lift
 import CaTTExp.Strict.FreeGlob
 import CaTTExp.Gray.Marks
 import CaTTExp.Gray.MarksClauses
+import CaTTExp.Gray.ObjSeg
 import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples
 import CaTTExp.Gray.MarksSaturation

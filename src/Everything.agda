@@ -346,6 +346,7 @@ import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples
 import CaTTExp.Gray.MarksPsRelax
 import CaTTExp.Gray.MarksPsRelaxExamples
+import CaTTExp.Gray.MarksNoPsStar
 import CaTTExp.Gray.MarksSaturation
 import CaTTExp.Gray.MarksTerm
 import CaTTExp.Gray.MarksTermSubst

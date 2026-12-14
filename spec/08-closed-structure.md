@@ -14,7 +14,7 @@ Names follow `notes/conventions.md` §3.2: A\C has evaluation (A, A\C ▸ C), ta
 - With n = 1 a multimap is an ambient 1-cell. With one shape input it is a **shape diagram**: (⟦Δ⟧ ▸ C) is a map out of chapter 7's free object ⟦Δ⟧ = μ(Δ_Δ), i.e. a Δ-shaped diagram in C. A point ( ▸ C) is a map out of the unit, which is ⊤ = lim_ε, i.e. an element ⊤ → C of chapter 6.
 - A **time slot** is an input position holding a representable ⟦Θ⟧. (B, ⟦Dᵏ⟧ ▸ C) is a lax k-cell between maps B → C; (⟦Dᵏ⟧, B ▸ C) is an oplax one; a slot between two data inputs gives mixed cells. Faces are restrictions along ⟦s⟧, ⟦t⟧ : ⟦Dᵏ⁻¹⟧ → ⟦Dᵏ⟧.
 - **Invertible cells** are the `inv` mark of chapter 3 at a time slot, realised as an extra slot in the rightmost gap all of whose cells are invertible.
-- **Substitution** is planar, as in a planar multicategory. An L substitution σ : Θ′ → Θ restricts a time slot along ⟦σ⟧, so composition inside a one-hole hom is L's coherence with its side condition in V + S.
+- **Substitution** is planar, as in a planar multicategory. An L substitution σ : Θ′ → Θ restricts a time slot along ⟦σ⟧, so composition inside a one-hole hom is L's coherence with its side condition (computed in V, with `ord` objects killed, chapter 2, §2.3).
 - **One sort of objects (decided 2026-12-14, `notes/design-decisions.md` §10; ledger S40).** The shapes ⟦Θ⟧ in multimap types are chapter 7's free objects, not a separate probe sort. Any object, a free object included, may stand in any input or output position, and context entries are unrestricted. The unit of the tensor is ⊤ = lim_ε, which is terminal (amendment A1: every multimap space into the unit is contractible, because ⊤ has `uni`), and ⟦D⁰⟧ ≃ ⊤ by Yoneda. The former two-sort reading, and the rule GB-shape that bridged it, are retired (§8.8).
 
 **Status.** **Agda-checked** (`src/CaTTExp/Gray/Biclosed/Syntax`, `Typing`: formulas, multimap types, cell types with a gap and a mode, a checker; the collar term `glue` has a stated typing rule standing for an L composite not derived in Agda). One sort in Agda (2026-12-14): `Gray/Biclosed/OneSort` (kernel instances with no sort condition, closed under substitutions whose object part is shp-free; the step-4′ instance accepted; A1's carrier fact in the poset model: the unit is the one-point poset), and the mm/mmc heads' here-node check no longer asks for data-sortedness (`Binder/Multimap`); shapes in head types are Agda-checked on instances (2026-12-14, ledger S26m (3); that every admitted ⟦Θ⟧ is typed ⋆, and the presupposition law of that signature, are open: S26m (3b), S26i), for the shapes generated from the disks by Θ ⊠ D⁰, D⁰ ⊠ Θ, Θ ⊠ D¹ and D¹ ⊠ Θ (iterated) whenever the Gray cylinder construction returns a context: in `Binder/OneSignature` an mmc head's type may mention such a ⟦Θ⟧, read as INIT's free object μ(Δ_⟨Θ⟩) on the shape's pure context (`Binder/MultimapCells`' `CellsConstruction` is parametric in which shapes are admitted and their objects); the data of ⟦D⁰⟧ ≃ ⊤ is checked there (both maps and both 2-cells well typed: e ; ! ⇒ id by `uni`, id ⇒ ! ; e by INIT's uni_0; that the 2-cells are invertible is not checked, ledger S26e); a tensor Θ ⊠ Θ′ in which neither factor is D⁰ or D¹ (e.g. D² ⊠ D²) waits on a pure context for it (ledger D3). `SortDisc` and `ShapeRow` are kept as the record of the two-sort design. **Source:** `notes/closed-structure.md` F.7.4 §1.
@@ -94,7 +94,7 @@ A **pure judgment** is (⟦Δ₁⟧, …, ⟦Δₖ⟧ ▸ ⟦Θ⟧) in a context
 
 ## 8.6 What the closed structure does not change
 
-L's coherence rule and its side condition in V + S; the marks of chapter 3; the pseudo hom (cartesian, `notes/internal-hom.md` §5.4–5.5).
+L's coherence rule and its side condition (chapter 2, §2.3); the marks of chapter 3; the pseudo hom (cartesian, `notes/internal-hom.md` §5.4–5.5).
 
 ## 8.7 Dualities
 
@@ -113,8 +113,8 @@ The object duality (–)^K and the ambient duality D_J act differently on the bi
 
   The mirror maps the row table of §8.3 to itself, the vertex types H and B to their mirrors, and the restriction r to its mirror. Directed cuts go to directed cuts. Collars go to collars after inverting the reversed ones.
 - **What breaks the symmetry is L.** A probe restriction along ⟦σ⟧ mirrors to the restriction along ⟦D_K σ⟧. That is a kernel restriction for every σ iff D_K is a symmetry of the core.
-  - Under uniform L, in every theory V + S, only K = ∅ is a symmetry (chapter 2, §2.7). So no non-trivial duality is a symmetry of L + biclosed rules.
-  - The op mirror lands in the biclosed system over the mixed core D_odd(V + S).
+  - Under uniform L only K = ∅ is a symmetry (chapter 2, §2.7). So no non-trivial duality is a symmetry of L + biclosed rules.
+  - The op mirror lands in the biclosed system over the mixed core D_odd(V).
   - K = all keeps ⊗'s order and lands over the oplax core, with the inner law and R exchanged.
   - Under two-tier L, op is a core symmetry, so the op mirror is a symmetry of two-tier L + biclosed rules.
 - **Other K** turn ⊗ into the twisted tensor ⊗_ε, which is not a formula. They have no action on the biclosed rules.

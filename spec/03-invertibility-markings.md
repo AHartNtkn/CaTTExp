@@ -12,7 +12,7 @@ where μ_γ(x) = { m : Γ ⊢ x[γ] m } is the marking pulled back along γ and 
 
 **Pseudo = L + marks.** P (plain CaTT with pseudo transformations) has exactly the models of L in which every mixed cell of every dimension is invertible (Theorem 3.5.1). So the kernel does not need a separate pseudo core.
 
-The rules below are stated over the **two-tier** unfolding U(Γ) = Θ₁ ⊗ … ⊗ Θₙ of chapter 2, §2.5, which is where they are proved and machine-checked. Their restatement over F_{V+S}(Γ), read through the Gray projection, is §3.6.
+The rules below are stated over the **two-tier** unfolding U(Γ) = Θ₁ ⊗ … ⊗ Θₙ of chapter 2, §2.5, which is where they are proved and machine-checked. Their restatement over F_V(Γ), the kernel's device (chapter 2, §2.3), read through the Gray projection, is §3.6.
 
 ## 3.1 Notation
 
@@ -27,17 +27,18 @@ The rules below are stated over the **two-tier** unfolding U(Γ) = Θ₁ ⊗ …
 ```
 Γ ⊢ t inv        t is invertible
 Γ ⊢ t ps         t is pseudo: for every cell y with hd(y) ≥ 1 composed before t, the Gray cell y ⊗ t is invertible
-Γ ⊢ t ps*        t is recursively pseudo: hd(t) = 0, or t ps and (hd(t) ≥ 2 ⇒ both boundaries ps*)
 Γ ⊢ C grpd_k     the object C has only invertible cells from hom-dimension k up (k ≥ 1)
 ```
 
-Declarations may carry marks: `(x : A)^inv`, `(x : A)^ps`, `(x : A)^{ps*}` (the ps mark on x with ps* on the boundary terms of A), and for object variables `(C : ⋆)^{grpd_k}`. A marked variable has its mark:
+Declarations may carry marks: `(x : A)^inv`, `(x : A)^ps`, and for object variables `(C : ⋆)^{grpd_k}`. A marked variable has its mark:
 
 ```
 (x : A)^m ∈ Γ
 ────────────── (mark)
   Γ ⊢ x m
 ```
+
+**Recursively pseudo is a definition, not a judgment** (ledger S49(a), `notes/vestigial-review.md` §3.1). Write t ps* for: hd(t) = 0, or t ps and (hd(t) ≥ 2 ⇒ both boundaries of t are ps*). It is an abbreviation over the ps judgment, never a premise of a rule, and no declaration carries it: "x is a pseudo r-cell in the sense of P" is written by marking x and the cell variables of its iterated boundaries `ps`. **Agda-checked** (`Gray/MarksNoPsStar.agda`: `forget-judge`, `inv-same`, `ps-same`, the inv and ps judgments are those of the rule set with no ps* component; `pss-is-psStar`, the encoded ps* is this definition over ps).
 
 A substitution Δ ⊢ γ : Γ must preserve marks: Δ ⊢ x[γ] m for every marked x. For object variables this is the judgment on object terms below: a marked object variable may be sent to **any object term** whose mark is derivable.
 
@@ -119,9 +120,9 @@ Pseudo is **one-sided**: (PS-fac) needs the *later* factor to be pseudo. (INV-fa
 
 ## 3.4 Recursive pseudo
 
-ps* is the right notion of "pseudo" in the sense of P. An r-cell of Fun^lax(B, C) is strong iff its adjunct Dʳ ⊗ B → C inverts **all** mixed cells, including those on boundary faces (C1″, verified). A pseudo mark on a 2-cell (hd 1) is already ps*. For modifications and higher, the mark is needed on every cell: there is a modification between two strong transformations that is not strong (B = D¹, C = D³), so ps* on the boundary does not give ps on the cell.
+The defined predicate ps* (§3.2) is the right notion of "pseudo" in the sense of P. An r-cell of Fun^lax(B, C) is strong iff its adjunct Dʳ ⊗ B → C inverts **all** mixed cells, including those on boundary faces (C1″, verified). A pseudo mark on a 2-cell (hd 1) is already ps*. For modifications and higher, the mark is needed on every cell: there is a modification between two strong transformations that is not strong (B = D¹, C = D³), so ps* on the boundary does not give ps on the cell.
 
-(PS-fac) and (OP-ps) take top-only ps premises (§3.3). ps* is not needed for propagation: a cell of Fun^lax(X, D) is invertible iff its adjunct inverts the cells x ⊗ top (Theorem 2.2′), so ps in the sense of the judgment is "pseudo at the top", and Proposition 2.4 proves the rules sound with it. ps* remains the notion of P: the pseudo hom, and (PS*).
+(PS-fac) and (OP-ps) take top-only ps premises (§3.3). ps* is not needed for propagation: a cell of Fun^lax(X, D) is invertible iff its adjunct inverts the cells x ⊗ top (Theorem 2.2′), so ps in the sense of the judgment is "pseudo at the top", and Proposition 2.4 proves the rules sound with it. ps* remains the notion of P, used to state the pseudo hom, and it is defined from ps (§3.2).
 
 **Status.** C1″ **proved** (verified researcher answer, `notes/conjectures/gray-vs-cartesian.md`). Theorem 2.2′ **proved** (verified researcher answer, `notes/conjectures/answered/lax-functor-invertibility-2026-12-14.md`), and the rules use ps premises (ledger S47). **Source:** `notes/invertibility-markings.md` §1.3, §2.
 
@@ -179,14 +180,15 @@ TopGray(Γ) is the set of top generators of U(Γ). inner-top(Γ, A) holds iff so
              with its right input a literal cut-0 crossing χ(a, b) and its left
              input inv, or its left input a literal cut-0 crossing and its right
              input inv ((20)/(21) are in the base B)    ⇒  inv
-(COH-cert)   any case; the head carries a certificate: a path u over Δ ∪ M⁻ and
+(COH-cert)   any case; the judgment is given a certificate as a premise (data of
+             the mark derivation, not of the term; ledger S49(b)): a path u over Δ ∪ M⁻ and
              finite derivations of c ∗ u = 1 and u ∗ c = 1 in the presentation
              of F(Δ, μ_γ) (unified-engine.md §2.1), each step an instance of
              the relation table of chapter 2 with its guards checked          ⇒  inv
 ```
 **Exactness (2026-12-14, `notes/design-decisions.md` §6).** For heads read through 𝔉 (accepted by (COH-ord), and all of two-tier L) the two-tier rules plus (PART-ord) decide `inv` exactly: they are the top-row test of the verified r2 answer (Proposition 6.1 there). Over V + S without `ord` the clause list is sound and **provably incomplete**: invertibility is not letterwise there (a cell h(A, B) · e₁ on a 3-dimensional pasting diagram becomes invertible while every representing path contains the non-invertible letter h(A, B); `notes/conjectures/answered/free-model-invertibility-r2-2026-12-03.md`). (COH-cert) restores completeness: every true instance has a certificate, and checking one is finite. Certificates are found by the elaborator's bounded search, never by the kernel. Whether U1 is decidable in V + S is open (ledger S37(a)). (INN-fac_χ) is **Agda-checked** from the unit and split laws at the fixed crossing input (`Uniform/InnerInv.agda`, `LeftAt.left-inv-at`, `RightAt.right-inv-at`; independent honesty review passed 2026-12-14); that (20)/(21) supply those laws for a literal crossing is read off the relation table, not encoded; (COH-cert) is sound by definition of F(Δ, μ); its certificate checker is **Agda-checked** for any presentation with a sound and complete step test (`Uniform/CohCert.agda`: `check-sound`, `check-complete`, so the clause is exactly invertibility in the presented quotient), with the relation table of chapter 2 as the instance not encoded.
 
-The Gray cells g[γ] are the operation-case coherences over wedges of disks, as in §3.1. Over V + S they are judged by (INV-fac_V), (INV-obj) and (PS-fac_V), which replace (INV-fac) and (PS-fac) of §3.3; the two-tier rules stay in force for heads accepted by (COH-ord), whose models factor through 𝔉. Read as clauses of (COH), the list is a **union**: a head that is accepted both over F_V(Δ) and by (COH-ord) may use either set, since both are sound for it (Agda `Uniform/MarksRepairedClauses.agda`: the encoded rule, which branched on "all objects `ord`", is contained in the positive union invV ∨ (allOrd ∧ invT), which is monotone in the argument marks; `Gray/MarksClauses.agda`: the two-tier coherence rules are positive bodies; ledger S37(c)). (INV⇒PS), (PS*), (OBJ-k), (DES) and the mark rule are unchanged. Examples of (1): a cell with one positive factor always passes; (1, p) and (p, 1) pass from either factor; (2, 2) fails (W(A, B)); on (2, 1, 1) with the first factor invertible the left bracketing passes and the right bracketing W(A, χ(b, c)) fails, although both have the same Gray atom. (PS-fac_V) is the definition of ps (§3.2), so it is sound by definition; its premise was ps* until 2026-12-14 (ledger S47), but the boundary part was never used. A variable marked `iord` or `ord`, like one marked `grpd_k`, may be sent by a substitution to any object term with the mark derivable (§3.2; ledger S36).
+The Gray cells g[γ] are the operation-case coherences over wedges of disks, as in §3.1. Over F_V they are judged by (INV-fac_V), (INV-obj) and (PS-fac_V), which replace (INV-fac) and (PS-fac) of §3.3; the two-tier rules stay in force for heads accepted by (COH-ord), whose models factor through 𝔉. Read as clauses of (COH), the list is a **union**: a head that is accepted both over F_V(Δ) and by (COH-ord) may use either set, since both are sound for it (Agda `Uniform/MarksRepairedClauses.agda`: the encoded rule, which branched on "all objects `ord`", is contained in the positive union invV ∨ (allOrd ∧ invT), which is monotone in the argument marks; `Gray/MarksClauses.agda`: the two-tier coherence rules are positive bodies; ledger S37(c)). (INV⇒PS), (OBJ-k), (DES) and the mark rule are unchanged. Examples of (1): a cell with one positive factor always passes; (1, p) and (p, 1) pass from either factor; (2, 2) fails (W(A, B)); on (2, 1, 1) with the first factor invertible the left bracketing passes and the right bracketing W(A, χ(b, c)) fails, although both have the same Gray atom. (PS-fac_V) is the definition of ps (§3.2), so it is sound by definition; its premise was ps* until 2026-12-14 (ledger S47), but the boundary part was never used. A variable marked `iord` or `ord`, like one marked `grpd_k`, may be sent by a substitution to any object term with the mark derivable (§3.2; ledger S36).
 
 **Side condition and decision procedure.** Finite, given the side-condition procedure of §2.3. That procedure is not yet implemented (ledger S3), so the Agda encoding takes its output as a parameter.
 
@@ -231,7 +233,7 @@ This is the lax / pseudo / strict pattern of §0.4 applied to interchange inside
 ## 3.7 The form of the marks, and saturation
 
 The marks are proof-irrelevant judgments. This form was compared against an equation-free invertibility type (ICaTT without equations), marked arrow types, complicial thinness and modes in `notes/marking-alternatives.md` (ledger S17).
-- **What was forced.** Pseudo is a property of lax cells (Theorem 3.5.1), so marks rather than a second sort of cell. `ps*` is forced by C1″. `ord` must act through the side condition (E13), so `ord` and `grpd_k` are modes on objects in any form.
+- **What was forced.** Pseudo is a property of lax cells (Theorem 3.5.1), so marks rather than a second sort of cell. C1″ forces strongness to be read on every boundary, which the defined predicate ps* over `ps` expresses (§3.2); it needs no judgment of its own. `ord` must act through the side condition (E13), so `ord` and `grpd_k` are modes on objects in any form.
 - **What was not forced.** Proof-irrelevant judgments rather than evidence terms. That was a choice.
 - **Its cost.** `inv` is not *saturated*: it is not closed under ICaTT's inv-intro. In Γ₁ = (x : a → b)(y : b → a)(l : y;x ⇛ 1)^inv(r : x;y ⇛ 1)^inv, x is invertible in every model, but x is not derivably inv (**Agda-checked**, `Gray/MarksSaturation.agda`). In fact no 1-cell a → b is derivably inv (**proved** on paper). One dimension up, the naturality cell of a lax transformation at such an x is invertible in every model and not derivably so (**Agda-checked**).
 - **Theorem (saturation vs decidability).** No sound judgment on raw terms is decidable, uniformly in Γ, if it contains the marked variables and the coherence-case cohs and is closed under inv-intro, (OP-inv), (INV-fac), (DES) and (DES-inv). This holds already for one object, 1-cells and inv-marked 2-cells. **Proved** (`notes/marking-alternatives.md` Theorem 3.3), by reduction of the unit problem of finitely presented monoids (Narendran–Ó'Dúnlaing–Otto 1991).
@@ -275,9 +277,9 @@ Evidence `!` is the judgment, by definition. Evidence is checked structurally, a
 
 The note proposed M1; the choice is left open here.
 
-**Q3.2. Whether `ps` and `ps*` are both visible.** The kernel has both.
-- *Option A: expose only `ps*`, written "pseudo".* Matches the meaning in P; every pseudo modification must have pseudo boundaries anyway.
-- *Option B: expose both.* `ps` alone is the more general building block, and since 2026-12-14 it is exactly the premise of (PS-fac), (OP-ps) and (PS-fac_V) (ledger S47). Worked example: a pseudo modification m : β ⇛ β′ between lax transformations. Under A it cannot be declared at all (ps* needs β, β′ pseudo), so its naturality cells α ⊗ m are not derivably invertible. Under B it is declared `ps`, and they are. Under A every statement about such an m must be restated with pseudo boundaries, which is a weaker theorem.
+**Q3.2. Whether the surface offers a `pseudo` abbreviation.** The kernel has the judgment `ps` only; ps* is defined from it (§3.2).
+- *Option A: offer `pseudo` as notation for ps on a cell and on the cell variables of its iterated boundaries.* Matches the meaning in P and saves writing the boundary marks; elaborates to kernel `ps` marks.
+- *Option B: no abbreviation; the user writes `ps` on each variable.* Nothing hidden. Worked example: a pseudo modification m : β ⇛ β′ between lax transformations is declared `ps` in either option, and its naturality cells α ⊗ m are derivably invertible (ledger S47). Under A, `pseudo` on m would also mark β and β′, which is a stronger hypothesis and a weaker theorem.
 
 **Q3.3. How object marks are supplied.** Under uniform L, inner interchange is directed in every object unless marked. The same question applies to `iord`. Whatever the surface does, the kernel context it produces carries every mark on its variable, so a mark is always a hypothesis of the statement proved. Files carry no meaning, so no option is a per-file default (chapter 0, §0.1). (Whatever the scope, with (COH-ord) an `ord` object is ordinary in the full two-tier sense, whatever the marks of other objects, §3.6. Heads that mix `ord` and non-`ord` objects use the uniform rule until ledger E15 is settled.)
 - *Option A: per object declaration* (`(C : ⋆)^ord`). Precise; most objects in ordinary use need the mark.
@@ -295,15 +297,16 @@ An `inv` mark is a finite name for an infinite tower: (DES) gives the first leve
 
 ```
 Inv(t : u → v)  :=  ∃ s, s′ : v → u.  ∃ l : s ; t → 1_v [Inv].  ∃ r : t ; s′ → 1_u [Inv]
-Ps(t)           :=  ∀ y with hd(y) ≥ 1 composed before t.  (y ⊗ t) [Inv]      (ps* as in §3.4)
+Ps(t)           :=  ∀ y with hd(y) ≥ 1 composed before t.  (y ⊗ t) [Inv]      (ps* is defined from Ps, §3.2)
 Grpd_k(C : ⋆)   :=  ∀ t with 0-target C and hd(t) ≥ k.  t [Inv]
+Trunc_n(C : ⋆)  :=  ∀ u, v parallel cells into C of level ≥ n + 1.  ∃ f : u → v [Inv]      (n ≥ −2; at n = −2 the cells are objects c and the clause gives c → C)
 ```
 
 **Generic rules.**
 - (S-mark) A marked variable carries its scheme.
 - (S-proj) Projections onto the ∃-clauses: for Inv these are (DES).
 - (S-intro) Clause cells with evidence for their marks: for Inv this is inv-intro (§3.7).
-- (S-∀) Instances of ∀-clauses: for Ps this is (PS-fac), for Grpd_k it is (OBJ-k). ∀-clauses have no intro (`notes/marking-alternatives.md` Prop. 8.2).
+- (S-∀) Instances of ∀-clauses: for Ps this is (PS-fac), for Grpd_k it is (OBJ-k), for Trunc_n with (S-proj) it is (T-fill) and (T-ctr) of chapter 9, §9.1, whose formers fill and ctr are Trunc_n's projections. ∀-clauses have no intro (`notes/marking-alternatives.md` Prop. 8.2).
 - (S-sub) Substitution into a scheme-marked variable supplies evidence (S21(c)).
 - (S-coh′) A coherence-case coh carries P when P passes the **generic check**: P's base is a disk, and at the generic identity t₀ = 1_u over Dⁿ⁻¹, each clause cell can be chosen as a coherence-case coh over Dⁿ⁻¹, recursively for the schemes the clauses name. Proved on paper; Agda-checked on examples (`Gray/MarkSchemes.agda`, evidence `cohS`). The simpler condition "every scheme whose clause types are built from t and earlier clause cells" is false: an arrow from the target of t back to its source fails at 1_f (`notes/mark-schemes.md` §8.2, §9.1).
 
@@ -312,7 +315,7 @@ Grpd_k(C : ⋆)   :=  ∀ t with 0-target C and hd(t) ≥ k.  t [Inv]
 - *Closure for user schemes.* No decidable closure criterion exists (verified researcher answer, `notes/mark-schemes.md` §8). A user scheme gets a closure rule only through a closure certificate (a finite postfixed family of paste templates with recipes, §9.2 there).
 - *Proof-irrelevance.* Inv is a **property scheme** (its towers are unique up to contractible choice in the intended semantics), so projections may depend on t only. Other schemes are proof-relevant, and their projections take evidence, as in §3.7. LAdj (adjoints at every level, two triangles) is **not** a property; the half-adjoint scheme HAdj (one triangle, η and ε invertible) is, with the support of Inv (`notes/mark-schemes.md` §9.3).
 
-**Decision (2026-12-14, `notes/design-decisions.md` §9; ledger S39).** Schemes are the kernel form of cell marks: Inv, Ps and Grpd_k are built-in instances, whose closure rules (§3.3, §3.6) are their closure certificates, and a user scheme gets closure, and entailment to another scheme, only by a checked certificate. In U1 a P-marked variable adjoins P's clause cells to F(Δ, μ). Entailment between built-in marks is **defined** as inclusion of saturated orthogonality classes (U3); the table of §3.2 is its list of proved instances. Soundness of the generic rules is still a sketch, and projections, ∀-clauses and certificates are not yet in Agda (ledger S35 (d), (f)).
+**Decision (2026-12-14, `notes/design-decisions.md` §9; ledger S39).** Schemes are the kernel form of cell marks: Inv, Ps, Grpd_k and Trunc_n (the h-level `trunc n` of chapter 9, ledger S49(e)) are built-in instances, whose closure rules (§3.3, §3.6) are their closure certificates, and a user scheme gets closure, and entailment to another scheme, only by a checked certificate. In U1 a P-marked variable adjoins P's clause cells to F(Δ, μ). Entailment between built-in marks is **defined** as inclusion of saturated orthogonality classes (U3); the table of §3.2 is its list of proved instances. Soundness of the generic rules is still a sketch, and projections, ∀-clauses and certificates are not yet in Agda (ledger S35 (d), (f)).
 
 **Not schemes.** `ord` is the one equational object mode of U2: it kills every inner letter, so its quotient is 𝔉 (requirement 4) and needs no admissibility check. No other law on inner letters is a mark. The visible laws over V form an infinite family that is not closed under unions, and admissibility is undecidable, so a declared law could not be checked (chapter 2, §2.3; `notes/split-marks-review.md`). `iord` is a U1 invertibility mark over inner letters of every shape. Both remain object modes. Their coherence towers range over every pasting shape (E12, E13), which no finite scheme can name.
 

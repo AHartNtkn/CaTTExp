@@ -122,3 +122,5 @@ Ordered by how directly they contradict something Anthony said.
 | S43 | Laxification former A^lax replacing dcoh_S | unowned (proposed T4) |
 | S44 | Marked (partially lax) INIT | "Finish the universe-free ordinary-math rules" (T4) |
 | S45 | History in the spec | closed (this PR) |
+
+*Follow-up 2026-12-14:* the review for vestigial elements (`vestigial-review.md`, ledger S49) applied the S48 test to every element.

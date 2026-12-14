@@ -584,3 +584,37 @@ The outbox prompt was answered.
 |---|---|---|
 | B21-g | LSF | input supplied by Theorem 2.3 and Corollary 2.2; write-up of §11.4 with F_k = Σ(Dᵏ ⊗ Γ) for cyclic Γ remains |
 | P ⊗ S reverse order | LSF | open, non-blocking (no consumer); not posed |
+
+### 11.13 B21 at every level for every finite globular Γ (LSF, 2026-12-14) [argued]
+
+This is the write-up §11.12 left to LSF. Lemma G, read literally, needs every initial segment of F_k = Σ(Dᵏ ⊗ Γ) to be homotopical. For cyclic Γ the segments that cut a block {e ⊗ t : e ∈ Dᵏ} in the middle are not of the form S ⊗ P, so Theorem 2.3 does not cover them. The argument below avoids those segments. It uses globular naturality, and Theorem 2.3 only for the full contexts.
+
+**Setting.** C_k(Γ) and F_k(Γ) are built generator by generator from Γ. Beyond the shared ⊤ and c, they have one block of generators {e ⊗ t : e a cell of Dᵏ} for each generator t of Γ. The types in the block of t are the universal types of the block of top in C_k(Dᵐ), resp. F_k(Dᵐ) (m = dim t), substituted along C_k(χ_t), resp. F_k(χ_t), where χ_t : ∂Dᵐ → Γ_{<t} is t's boundary. This holds because the transfor and cylinder lift rules are natural in substitutions (`specified-cones.md` §4.1, §6.5). So, cellularly,
+
+```
+Free_∞ C_k(Γ_{≤t}) ≃ Free_∞ C_k(Γ_{<t}) ⊔^h_{Free_∞ C_k(∂Dᵐ)} Free_∞ C_k(Dᵐ),
+```
+
+and likewise for F_k. No injectivity of χ_t is used.
+
+**A natural φ_k.** Define terms Φ_{e,m} over F_k(Dᵐ), for e a cell of Dᵏ and m ≥ 0, by recursion on (m, dim e). Φ_{e,m} is the (L1) lift, in the strongly loop-free Steiner context F_k(Dᵐ), of the strict generator e ⊗ top. Its prescribed type is the type of e ⊗ top in C_k(Dᵐ), with each lower generator e′ ⊗ top replaced by Φ_{e′,m}, and each e′ ⊗ (face) replaced by Φ_{e′,m−1} substituted along the face inclusion D^{m−1} → Dᵐ. F_k(Dᵐ) and its support-closed segments are strong Steiner, so (L1) applies. Put
+
+```
+φ_k(e ⊗ t) := Φ_{e, dim t}[F_k(χ̄_t)],    χ̄_t : Dᵐ → Γ the characteristic map of t.
+```
+
+This is well defined for every Γ, loops included. Two faces of Dᵐ that χ̄_t identifies receive the same term, because each lower term is a single universal term substituted along the composite characteristic map. φ_k extends φ (§11.3), and each generator goes to a term whose strict image is the corresponding generator.
+
+**Free_∞(φ_k) is an equivalence.** Use induction on the generators t of Γ. On the universal pieces, φ_k restricts to φ_k(Dᵐ) and φ_k(∂Dᵐ). Dᵐ and ∂Dᵐ are strongly loop-free Steiner, so §11.4's theorem makes Free_∞(φ_k(Dᵐ)) and Free_∞(φ_k(∂Dᵐ)) equivalences. By naturality, Free_∞(φ_k) on Γ_{≤t} is the induced map of the homotopy pushouts above. It is an equivalence on all three corners (induction for Γ_{<t}), hence an equivalence. ∎
+
+**Homotopicality and the explicit inverse.** F_k(Γ) = Σ(Dᵏ ⊗ Γ), in coTr's orientation, is homotopical for every finite globular Γ (§11.12: Corollary 2.2, both orders, with suspension). F(φ_k) is an isomorphism: it is S21 through Ara–Lucas (§11.10), which holds for every Γ. So c_{C_k} = F(φ_k)⁻¹ ∘ c_{F_k} ∘ Free_∞(φ_k) is an equivalence, and C_k(Γ) is homotopical too. Corollary G′ needs only that A and B are homotopical for the (L1) inverse ψ and for the kernel reading of Proposition T's homotopies (§10.5). So **C_k(Γ) ≃ F_k(Γ) as contexts, for every finite globular Γ and every level k.** **B21-g: closed at argument level.**
+
+*Remarks.*
+1. The equivalence Free_∞(φ_k) uses only §11.4 on globes and the naturality of the constructions. Theorem 2.3 is used only for homotopicality, which the explicit inverse and the kernel reading need.
+2. The same argument works for any context Q in place of Γ whose generators have strong-Steiner universal shapes, meaning the closure of each generator is a globe. For general homotopical Q, the universal shape of a generator is a globe with a non-globular boundary, and Proposition W with Theorem 2.3 replaces the per-shape step.
+3. No Agda follows from this: it is a semantic argument, and no rule set changes.
+
+| Item | Owner | Status |
+|---|---|---|
+| B21-g | LSF | **closed at argument level** (this section); an independent check is welcome |
+| P ⊗ S, reverse order, unrestricted S | LSF | open, non-blocking (no consumer); not posed |

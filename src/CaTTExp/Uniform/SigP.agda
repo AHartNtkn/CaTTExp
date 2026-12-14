@@ -43,7 +43,9 @@ data CmpOp : Set where
 -- directed 5-cells of `rules` (W, N_L, N_R, U_r, U_t), and the cut-one
 -- head h₁ of the degree-5 table of
 -- answered/directed-interchange-all-degree-presentation-2026-11-22.md
--- §5, which `rules` (and scripts/e6/reachability_theory.py) lack.
+-- §5 (the shifted join; cf. `shifted_join` in
+-- scripts/e6/response12_degree_five.py), which `rules` (and
+-- scripts/e6/reachability_theory.py) lack.
 data Tag : Set where
   sqT : Nat → Tag
   wT nLT nRT urT utT h1T : Tag

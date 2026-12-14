@@ -762,8 +762,9 @@ private
 module ModelG5 (gens : List Gen) (gens-ok : T (all (GenCheck.okGen gens) gens)) =
   ModelG (opsP ++ ops5) (equationsUpTo 4) gens (all-++ okOp opsP ops5 opsP-ok ops5-ok) eqsP-ok gens-ok
 
--- The check is not vacuous here either: h₁ with the target of its
--- last step changed from ι(F′, G′) to ι(F, G′) is refused.
+-- The check is not vacuous here either: changing the last step of h₁'s
+-- target from ι(F′, G′) to ι(F, G′) breaks parallelism of its two
+-- boundary terms in the Gray reading (their 3-target levels differ).
 h1BadTgt : Tm
 h1BadTgt = vertical (ctx (just (paste u G)) (paste X w′) nothing)
                     (ctx nothing (paste u Y) (just (paste F′ w′)) ∷ cmp iotaO F G′ ∷ [])
@@ -773,7 +774,7 @@ h1BadTgt = vertical (ctx (just (paste u G)) (paste X w′) nothing)
   F = src X ; F′ = tgt X ; G = src Y ; G′ = tgt Y
   u = src F ; w′ = tgt G
 
-h1-bad : okOp (record h1Op { tgtO = h1BadTgt }) ≡ false
+h1-bad : okEqG (OpSpec.args h1Op) (OpSpec.guardsO h1Op) (tF 4 (OpSpec.srcO h1Op)) (tF 4 h1BadTgt) ≡ false
 h1-bad = refl
 
 ------------------------------------------------------------------------

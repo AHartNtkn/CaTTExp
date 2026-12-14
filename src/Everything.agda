@@ -339,6 +339,8 @@ import CaTTExp.Gray.MarksClauses
 import CaTTExp.Gray.ObjSeg
 import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples
+import CaTTExp.Gray.MarksPsRelax
+import CaTTExp.Gray.MarksPsRelaxExamples
 import CaTTExp.Gray.MarksSaturation
 import CaTTExp.Gray.MarksTerm
 import CaTTExp.Gray.MarksTermSubst

@@ -12,7 +12,8 @@
 --   * the factor rules for a Gray cell of kind (i) after the r2 answer
 --     (E14(b), uniform-marks.md §8.6): (INV-fac) carries criterion (1)
 --     on the bracketing tree, (PS-fac) is kept only for a binary pair
---     with the ps* factor last, and the ps* branch of (OP-ps_S′) is
+--     with the ps factor last (top-only ps since 2026-12-14, ledger S47;
+--     it was ps* before), and the ps* branch of (OP-ps_S′) is
 --     removed                              (crit, crit-sound, crit-complete, grayInvU)
 --   * two object marks, `iord` (inner letters invertible) and `ord`
 --     (inner letters trivial), ord ⇒ iord;
@@ -182,10 +183,11 @@ crit-complete cs (node l r) (inR p , c , o) =
 objInv : List Comp → BTree → Bool
 objInv cs t = all (λ x → not (pos (fst x)) ∧ jinv (jdg (nthC (snd x) cs))) (leaves t)
 
--- (PS-fac), kept only where it is the definition of ps*: exactly two
--- factors, both positive, the later one ps*.
+-- (PS-fac_V), kept only where it is the definition of ps: exactly two
+-- factors, both positive, the later one ps (top-only; relaxed from ps*
+-- on 2026-12-14, ledger S47, since only the definition of ps is used).
 psBin : List Comp → BTree → Bool
-psBin cs (node (leaf d₁ _) (leaf d₂ j)) = pos d₁ ∧ pos d₂ ∧ jpss (jdg (nthC j cs))
+psBin cs (node (leaf d₁ _) (leaf d₂ j)) = pos d₁ ∧ pos d₂ ∧ jps (jdg (nthC j cs))
 psBin cs _                              = false
 
 -- g[γ] inv for a Gray cell over V + S.
@@ -274,7 +276,7 @@ invV S h cs =
   ∨ (isInner (case h) ∧ (iordTgt h cs ∨ innFac S (elemIC h) cs))        -- (ORD), (INN-fac_S)
   ∨ (isOp (case h) ∧ all (letterInv S h cs) (liftTops h) ∧ innerOK h cs) -- (OP-inv_S′)
 -- (OP-ps_S′) without the ps* branch: the premises of (OP-inv_S′). ps
--- enters case (i) only through psBin, the definition of ps*.
+-- enters case (i) only through psBin, the definition of ps.
 psV S h cs =
   isOp (case h) ∧ all (letterInv S h cs) (liftTops h) ∧ innerOK h cs     -- (OP-ps_S′)
 
@@ -324,12 +326,14 @@ new-rejects = refl
 ------------------------------------------------------------------------
 -- The r2 shapes (uniform-marks.md §8.6). One pure Gray top letter on
 -- three unmarked objects (components 0, 1, 2) and factors from
--- component 3 on. `iv` is an inv factor, `ps` a ps* one.
+-- component 3 on. `iv` is an inv factor, `ps` a ps* one, `pt` a ps
+-- factor that is not ps* (a pseudo modification with lax boundaries).
 
 private
-  iv ps : Comp
+  iv ps pt : Comp
   iv = comp (ip true true true) noM
   ps = comp (ip false true true) noM
+  pt = comp (ip false true false) noM
 
   grayHead : BTree → Head
   grayHead t = head grayOpC (leaves t ∷ [])
@@ -380,10 +384,43 @@ new-ps-222 : (psU S₂ (grayHead t222L) (obj ∷ obj ∷ obj ∷ unm ∷ ps ∷ 
            × (psU S₂ (grayHead t222R) (obj ∷ obj ∷ obj ∷ unm ∷ ps ∷ unm ∷ []) ≡ false)
 new-ps-222 = refl , refl
 
--- A binary pair with the ps* factor last is still inv (definition of ps*).
+-- A binary pair with the ps* factor last is still inv (definition of ps).
 new-ps-bin : invU S₂ (grayHead (node (leaf 2 3) (leaf 2 4)))
                      (obj ∷ obj ∷ obj ∷ unm ∷ ps ∷ []) ≡ true
 new-ps-bin = refl
+
+-- (PS-fac_V) with top-only ps (ledger S47). The ps*-premise version
+-- `psBin*` rejects a binary pair whose later factor is ps but not ps*;
+-- the current `psBin` accepts it. Three factors stay rejected with a ps
+-- middle input, as with ps*.
+psBin* : List Comp → BTree → Bool
+psBin* cs (node (leaf d₁ _) (leaf d₂ j)) = pos d₁ ∧ pos d₂ ∧ jpss (jdg (nthC j cs))
+psBin* cs _                              = false
+
+private
+  binPt : List Comp
+  binPt = obj ∷ obj ∷ obj ∷ unm ∷ pt ∷ []
+
+old-rejects-ps-bin : psBin* binPt (node (leaf 2 3) (leaf 2 4)) ≡ false
+old-rejects-ps-bin = refl
+new-accepts-ps-bin : (psBin binPt (node (leaf 2 3) (leaf 2 4)) ≡ true)
+                   × (invU S₂ (grayHead (node (leaf 2 3) (leaf 2 4))) binPt ≡ true)
+new-accepts-ps-bin = refl , refl
+
+new-ps-222-top : (psU S₂ (grayHead t222L) (obj ∷ obj ∷ obj ∷ unm ∷ pt ∷ unm ∷ []) ≡ false)
+               × (psU S₂ (grayHead t222R) (obj ∷ obj ∷ obj ∷ unm ∷ pt ∷ unm ∷ []) ≡ false)
+new-ps-222-top = refl , refl
+
+-- psBin* implies psBin on every input: the relaxed rule is more general.
+psBin*⇒psBin : ∀ cs t → (∀ j → T (jpss (jdg (nthC j cs))) → T (jps (jdg (nthC j cs))))
+             → T (psBin* cs t) → T (psBin cs t)
+psBin*⇒psBin cs (node (leaf d₁ _) (leaf d₂ j)) h p with pos d₁ | pos d₂
+... | true  | true  = h j p
+... | true  | false = p
+... | false | _     = p
+psBin*⇒psBin cs (leaf _ _)                  h p = p
+psBin*⇒psBin cs (node (leaf _ _) (node _ _)) h p = p
+psBin*⇒psBin cs (node (node _ _) _)          h p = p
 
 ------------------------------------------------------------------------
 -- (ORD) needs only iord on the target; ord on every object gives the

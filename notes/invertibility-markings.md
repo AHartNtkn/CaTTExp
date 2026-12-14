@@ -152,7 +152,7 @@ Write Eᵏ := Dᵏ[top⁻¹] for the walking invertible k-cell. In Cat_ω, Eᵏ 
 
 The argument uses C1′ and the definition of composition, nothing else; it is order-independent in the sense that it never uses which factor of Dᵐ ⊗ Dʳ comes first.
 
-**Conjecture 2.2′ (top-only pseudo).** The same holds when β is only ps (its adjunct inverts the mixed cells c ⊗ top_r, not necessarily those on boundary faces). It would follow from the criterion "a cell σ of Fun^lax(X, D) is invertible iff its adjunct inverts the cells x ⊗ top for every cell x of X", equivalently "X ⊗ (Dⁿ → Eⁿ) is the localisation of X ⊗ Dⁿ at {x ⊗ top}". For X = D¹ and n = 1 this is Lemma S3 of the verified gray-vs-cartesian response; the general case is open. Not used by any rule as revised.
+**Conjecture 2.2′ (top-only pseudo).** The same holds when β is only ps (its adjunct inverts the mixed cells c ⊗ top_r, not necessarily those on boundary faces). It would follow from the criterion "a cell σ of Fun^lax(X, D) is invertible iff its adjunct inverts the cells x ⊗ top for every cell x of X", equivalently "X ⊗ (Dⁿ → Eⁿ) is the localisation of X ⊗ Dⁿ at {x ⊗ top}". For X = D¹ and n = 1 this is Lemma S3 of the verified gray-vs-cartesian response; the general case is open. Not used by any rule as revised. *2026-12-14:* B17's marked case reduces to this criterion for X a globe (`limits-free-soundness.md` §10.8). The general question is posed in `conjectures/outbox/lax-functor-invertibility.md`.
 
 **Corollary (PS-fac).** For g with xⱼ ps\*, dⱼ ≥ 1, and some i < j with dᵢ ≥ 1: the block x₁ ⊗ … ⊗ x_{j−1} has positive dimension, so (block) ⊗ xⱼ is invertible by Lemma 2.2, and then ⊗ (rest) stays invertible as in the previous corollary. ∎
 

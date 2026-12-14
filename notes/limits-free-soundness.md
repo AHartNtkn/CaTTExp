@@ -298,10 +298,18 @@ Route 2 (one-rank lifting in the context of two composable transfors, r8 Respons
 
 | Item | Owner | Status |
 |---|---|---|
-| B17-m: marked diagram generators (localized weight) in every dimension | REV | open |
-| B17-o: convention check of ⟦Dᵏ, −⟧ʳ against the Tr_n templates | REV | open (routine) |
+| B17-m: marked diagram generators (localized weight) in every dimension | REV | reduced to Conjecture 2.2′'s criterion; prompt `outbox/lax-functor-invertibility.md` (§10.8) |
+| B17-o: convention check of ⟦Dᵏ, −⟧ʳ against the Tr_n templates | REV | **closed** (§10.8) |
 | B4-g: composition of transfors for non-homotopical Γ (local-filler route, §10.4) | REV | open |
 | Semantic equivalence of φ for B20, B21, B23 and C3 (I) | LSF | open (row content) |
 | Mark clauses sound in S_L(∞Cat) (condition (b) of C′) | T1 (U1, S37) | already tracked |
 | T-c: the collapse Cyl(A) → A for non-homotopical A (§10.5, point 2) | REV | open |
 | Kernel certification (`inv`) of Proposition T's cylinder cells | T1 | already tracked (§9.4 item 3) |
+
+### 10.8 Repair work, round 1 (REV)
+
+**B17-o: closed (conventions agree).** The strict cotensor ⟦Dᵏ, X⟧ʳ = Hom_oplax(Dᵏ, X) has n-cells Dⁿ ⊗ Dᵏ → X in Ara–Maltsiniotis's tensor (`limits-metatheory.md` §1.1; `conventions.md` §3.2). In that tensor the source of a square traverses the second factor first (`conventions.md` §3.1, computed from the Leibniz formula). Gepner–Heine's ⊠ is the Steiner tensor with the same orientation, and Campion's tensor extends it (unit-condition r5, Q2(b), checked against Gepner–Heine §2.8). Their (−) ⊠ C ⊣ Fun^oplax(C, −) (Notation 3.1.3) is therefore the ∞-extension of AM's (−) ⊗ B ⊣ Hom_oplax(B, −), with the same factor order. So §4's ⟦Dᵏ, −⟧ʳ is Fun^oplax(Dᵏ, −), and its n-cells are maps Dⁿ ⊗ Dᵏ → X exactly as in the strict Theorem A. Direct check at n = k = 1: in D¹_t ⊗ D¹_i with H = 𝒦(c, D y) and the cone cell p_f : p_y ⇒ p_x ∗₀ f, the square's source is (0⊗i);(t⊗1) = p⁻_f ∗₁ (m_x ∗₀ f) and its target is (t⊗0);(1⊗i) = m_y ∗₁ p⁺_f. That is literally Tr₁'s m_f (`specified-cones.md` §4.1). Higher (n, k) follow on both sides from the same tensor differential with the Koszul sign. So no orientation mismatch exists between the strict and ∞ sides. What remains is purely strict and already part of the strict matching: that Tr_n's iterated partial cylinders over x present AM's Dⁿ ⊗ Dᵏ in every rank.
+
+**B17-m: reduced to one general statement.** Under coherent marking, the cone cells and all transfor comparison variables over a marked k-generator x are marked. Semantically, marking inverts them, so the syntactic side at stage j becomes Dⁿ ⊗ Dᵏ with the atoms e ⊗ τ_k inverted, for every cell e of Dⁿ. The localized weight replaces Dᵏ by the walking k-equivalence ℰᵏ, so the semantic side becomes maps Dⁿ ⊗ ℰᵏ → H (Dⁿ ⊗ − is a left adjoint). There is a comparison map from the first to the second: X ⊗ (Dᵏ → ℰᵏ) inverts every atom (unit-condition r4, the invertibility argument at "If one positive input is invertible"). B17-m holds iff this map is an equivalence for X = Dⁿ. That is exactly the criterion of `invertibility-markings.md` Conjecture 2.2′: invertibility in Fun^lax(X, Z) is detected by the atoms x ⊗ top. It is known for X = D¹, k = 1 (gray-vs-cartesian Lemma S3). A short literature search found no general statement. Following standards 2, 11 and 12, it is posed in general (every X, both variables) as **`conjectures/outbox/lax-functor-invertibility.md`**, ready to send. The same answer would also settle Conjecture 2.2′ and let `ps` replace `ps*` in (PS-fac). In-house next step: the case X = Dᵐ by induction on m, using the cell-attachment presentation of Dᵐ ⊗ Dᵏ.
+
+**Still open, owner REV:** B17-m (prompt out; in-house attempt continues), B4-g, T-c.

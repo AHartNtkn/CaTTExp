@@ -739,3 +739,49 @@ Reasons: C2 removes two head families (P6, P5 of `design-preference-audit.md`), 
 **X2: L-× is adopted** as a row of the chapter 8 table. F8 is derived under L for every `grpd_2` target and retires as a primitive there (it keeps its statement under P). F8c (whether K derives F8 by an unrelated route) is moot and closed. X2 is the most general sound option (standard 4) and the only one that derives F8 beyond sets.
 
 **What would overturn this.** A failure of one of the cited theorems (Campion's strong Gray-monoidality of τ_k, or product preservation by τ_k). The row would then be restricted to `trunc 0` targets (X1), whose soundness does not depend on them.
+
+## 9. Cell marks as schemes, entailment derived, object modes forced (2026-12-14, ledger S39)
+
+*Thread "Settle the uniform-L mark judgment". Inputs: `mark-schemes.md` §6–§9 (verified closure answer of 2026-11-25); `unified-engine.md` §2 (U1), §3 (U2), §4 (U3); spec §3.2, §3.9.*
+
+**The question.** S35 answered that invertibility has no principled claim to special treatment, and `mark-schemes.md` §6 concluded by standard 4 that schemes are the general form. Spec §3.9 still says "[proposal]", and the kernel still has a fixed menu of atoms with a hand-written entailment table. There are three parts.
+
+### 9.1 (a) Schemes as the kernel form of cell marks
+
+**Options.**
+- (i) Keep the fixed menu `inv`, `ps`, `ps*`.
+- (ii) Schemes in the kernel, with Inv, Ps and Grpd_k as built-in instances.
+
+**Comparison** (`mark-schemes.md` §6, updated):
+- *Every current judgment.* Both keep them all, since the built-in schemes keep their rules.
+- *What (ii) adds.* Towers that (i) cannot declare: one-sided inverses at every level, the property scheme HAdj, full dualizability.
+- *Closure.* Under (i) it is per built-in mark. Under (ii) it is per scheme, by a closure certificate (§9.2 there), whose checking is decidable. The built-in closure rules ((COH-inv), (OP-inv), (INV-fac), (DES-inv), (PS-fac), (OBJ-k)) are the built-in schemes' certificates, already proved.
+- *Rule classes (standard 5).* The same: ICaTT's inv-intro and destructors, indexed by a scheme, with no equations.
+
+**How (ii) fits U1.** A scheme P is a finite marked context extension over a generic cell. In F(Δ, μ) a P-marked variable adjoins P's ∃-clause cells, which are new generators with their boundaries, just as `inv` adjoins x⁻ and two equations. So (COH) for P reads "the forced value carries a P-tower in F(Δ, μ)". Its clauses are the scheme's closure certificate, together with (S-coh′) for coherence-case heads. U1 needs no new rule form.
+
+**Decision: (ii).** It derives strictly more and loses nothing. Its obligations are listed as owned items (§9.4).
+
+### 9.2 (b) Entailment derived, not tabulated
+
+U3 reads each mark as right orthogonality to a set J_m. Then m ⊑ m′ exactly when J_{m′} lies in the saturation of J_m (`unified-engine.md` Proposition U3.1(3)). **Decision.**
+- *The kernel's entailment is defined as this inclusion.* The table of spec §3.2 stays as the list of proved instances:
+  - `trunc n ⇒ ord` and `grpd_k ⇒ iord` come from Lemma 2.1 of `object-marks.md` (inner letters have hom-dimension ≥ 2);
+  - `ord ⇒ iord, lsplit, rsplit` holds because killing a letter inverts it and makes both sides of a split identities;
+  - the remaining entries are the obvious inclusions.
+- *User schemes.* P ⊑ Q is accepted only with an **entailment certificate**: recipes building Q's clause cells from a generic P-tower, of the same form as a closure certificate (decidable checking, sound by the greatest postfixed point). Inclusion of saturations is not decidable in general, so the kernel never infers entailment for user schemes.
+
+### 9.3 (c) Object modes as U2's equational marks
+
+U2's object marks are exactly those that impose equations on inner letters. On pasting diagrams the laws that change some free object are exactly the two splits (spec §2.3, "visible"). Killing every inner letter (`ord`) is the largest such quotient that stays below 𝔉's requirement 4. **So the equational object modes are a forced finite list:** `lsplit`, `rsplit` and `ord`, generating the lattice none < lsplit, rsplit < both < `ord`. They are not user-extensible: an invisible law changes no free object and so no judgment. `iord` and `grpd_k` are invertibility marks. They act through U1, never through acceptance (U2). `grpd_k` is the scheme Grpd_k. `iord` is a ∀-tower over inner letters of every shape, which no finite scheme names (`mark-schemes.md` §4.1), so it stays a built-in U1 mark.
+
+### 9.4 What remains (owner: this thread)
+
+- Soundness of the generic scheme rules ((S-mark), (S-proj), (S-intro), (S-∀), (S-sub)) is a sketch in `mark-schemes.md` §2. The proof is due.
+- Agda work, S35 (d) and (f):
+  - projections on evidence and ∀-clauses;
+  - closure certificates as data, with the RInv instance;
+  - the entailment certificate.
+- (S-coh′) is suspension-stable in uniform L (S35 (e′)).
+
+**What would overturn this.** A scheme whose generic rules are unsound for a reason the closure certificate cannot see would send (a) back to (i) plus named extra schemes. The likely place to look is a proof-relevant scheme's projections.

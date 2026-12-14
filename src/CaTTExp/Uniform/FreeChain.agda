@@ -32,6 +32,7 @@
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Join.Finite using (_∈L_; here; there)
+open import CaTTExp.Join.Quiver using (_⊎_; inj₁; inj₂)
 open import Agda.Builtin.String using (String)
 import CaTTExp.Uniform.SigP as S
 open import CaTTExp.Uniform.FreeAll
@@ -1057,3 +1058,222 @@ module SchemaLaws (genTab : Nat → Nat → Tab) where
         l1 = paste-ge ρ (S.paste l f) r N k (fst plf) refl kN (Cell-≗ (snd plf) (Cell-cut N _)) cR
         pfr = paste-ge ρ f r N k refl refl kN cf cR
         r1 = paste-le ρ l (S.paste f r) k N refl (fst pfr) kN cL (Cell-≗ (snd pfr) (Cell-cut N _))
+
+    -- the "inside" schemas: level j = suc j′ with k < j ≤ n
+    module Inside (j′ : Nat) (kj′ : T (k′ <ℕ j′)) (jn : T (j′ <ℕ n))
+                  (cL : Cell k L) (cM : Cell (suc j′) LL) (cf : Cell N FF) where
+      private
+        j = suc j′
+        m = v j "m"
+        jN : T (j <ℕ suc N)
+        jN = <-suc j′ n jn
+        j′N : T (j′ <ℕ N)
+        j′N = <-suc j′ n jn
+        kj : T (k <ℕ suc j)
+        kj = <-suc k′ j′ kj′
+        k′j : T (k′ <ℕ j)
+        k′j = <-suc k′ j′ kj′
+        jj : T (j <ℕ suc j)
+        jj = n<sn j
+        aL : Above j′ L
+        aL = Cell-Above j′ cL kj′
+        plf = paste-le ρ l f k N refl refl kN cL cf
+        plm = paste-le ρ l m k j refl refl kj cL cM
+        pfl = paste-ge ρ f l N k refl refl kN cf cL
+        pml = paste-ge ρ m l j k refl refl kj cM cL
+        clf = Cell-≗ (snd plf) (Cell-cut N _)
+        clm = Cell-≗ (snd plm) (Cell-cut j _)
+        cfl = Cell-≗ (snd pfl) (Cell-cut N _)
+        cml = Cell-≗ (snd pml) (Cell-cut j _)
+
+      insLf : evS ρ (S.paste l (S.paste f m)) ≗ evS ρ (S.paste (S.paste l f) (S.paste l m))
+      insLf =
+        ≗-trans (snd l1) (≗-trans (ca≗ N k′ ≗-refl (snd pfm))
+       (≗-trans (ca≗ N k′ ≗-refl (cut-along N j′ cf cM NN jN j′N))
+       (≗-trans (trunc-≗ N false (distL k′ j′ L FF LL kj′ aL))
+       (≗-trans (ca≗ N j′ (≗-sym (cut-along N k′ cL cf kN NN k′N)) (≗-sym (cut-along j k′ cL cM kj jj k′j)))
+       (≗-trans (ca≗ N j′ (≗-sym (snd plf)) (≗-sym (snd plm))) (≗-sym (snd r1)))))))
+        where
+        pfm = paste-ge ρ f m N j refl refl jN cf cM
+        l1 = paste-le ρ l (S.paste f m) k N refl (fst pfm) kN cL (Cell-≗ (snd pfm) (Cell-cut N _))
+        r1 = paste-ge ρ (S.paste l f) (S.paste l m) N j (fst plf) (fst plm) jN clf clm
+
+      insLt : evS ρ (S.paste l (S.paste m f)) ≗ evS ρ (S.paste (S.paste l m) (S.paste l f))
+      insLt =
+        ≗-trans (snd l1) (≗-trans (ca≗ N k′ ≗-refl (snd pmf))
+       (≗-trans (ca≗ N k′ ≗-refl (cut-along N j′ cM cf jN NN j′N))
+       (≗-trans (trunc-≗ N false (distL k′ j′ L LL FF kj′ aL))
+       (≗-trans (ca≗ N j′ (≗-sym (cut-along j k′ cL cM kj jj k′j)) (≗-sym (cut-along N k′ cL cf kN NN k′N)))
+       (≗-trans (ca≗ N j′ (≗-sym (snd plm)) (≗-sym (snd plf))) (≗-sym (snd r1)))))))
+        where
+        pmf = paste-le ρ m f j N refl refl jN cM cf
+        l1 = paste-le ρ l (S.paste m f) k N refl (fst pmf) kN cL (Cell-≗ (snd pmf) (Cell-cut N _))
+        r1 = paste-le ρ (S.paste l m) (S.paste l f) j N (fst plm) (fst plf) jN clm clf
+
+      insRf : evS ρ (S.paste (S.paste f m) l) ≗ evS ρ (S.paste (S.paste f l) (S.paste m l))
+      insRf =
+        ≗-trans (snd l1) (≗-trans (ca≗ N k′ (snd pfm) ≗-refl)
+       (≗-trans (ca≗ N k′ (cut-along N j′ cf cM NN jN j′N) ≗-refl)
+       (≗-trans (trunc-≗ N false (distR k′ j′ FF LL L kj′ aL))
+       (≗-trans (ca≗ N j′ (≗-sym (cut-along N k′ cf cL NN kN k′N)) (≗-sym (cut-along j k′ cM cL jj kj k′j)))
+       (≗-trans (ca≗ N j′ (≗-sym (snd pfl)) (≗-sym (snd pml))) (≗-sym (snd r1)))))))
+        where
+        pfm = paste-ge ρ f m N j refl refl jN cf cM
+        l1 = paste-ge ρ (S.paste f m) l N k (fst pfm) refl kN (Cell-≗ (snd pfm) (Cell-cut N _)) cL
+        r1 = paste-ge ρ (S.paste f l) (S.paste m l) N j (fst pfl) (fst pml) jN cfl cml
+
+      insRt : evS ρ (S.paste (S.paste m f) l) ≗ evS ρ (S.paste (S.paste m l) (S.paste f l))
+      insRt =
+        ≗-trans (snd l1) (≗-trans (ca≗ N k′ (snd pmf) ≗-refl)
+       (≗-trans (ca≗ N k′ (cut-along N j′ cM cf jN NN j′N) ≗-refl)
+       (≗-trans (trunc-≗ N false (distR k′ j′ LL FF L kj′ aL))
+       (≗-trans (ca≗ N j′ (≗-sym (cut-along j k′ cM cL jj kj k′j)) (≗-sym (cut-along N k′ cf cL NN kN k′N)))
+       (≗-trans (ca≗ N j′ (≗-sym (snd pml)) (≗-sym (snd pfl))) (≗-sym (snd r1)))))))
+        where
+        pmf = paste-le ρ m f j N refl refl jN cM cf
+        l1 = paste-ge ρ (S.paste m f) l N k (fst pmf) refl kN (Cell-≗ (snd pmf) (Cell-cut N _)) cL
+        r1 = paste-le ρ (S.paste m l) (S.paste f l) j N (fst pml) (fst pfl) jN cml cfl
+
+------------------------------------------------------------------------
+-- Every equation of presS holds in the chain model.
+
+module ChainEqs (GS : GenSet) (genTab : Nat → Nat → Tab)
+  (gsrc-ok : ∀ {n i} → GenSet.G GS (suc n) i →
+             Eval.ev genTab (sF (suc n) (gen (suc n) i)) ≗ Eval.ev genTab (GenSet.gs GS i))
+  (gtgt-ok : ∀ {n i} → GenSet.G GS (suc n) i →
+             Eval.ev genTab (tF (suc n) (gen (suc n) i)) ≗ Eval.ev genTab (GenSet.gt GS i))
+  where
+  open Eval genTab
+  open Terms genTab
+  open Chain GS genTab gsrc-ok gtgt-ok
+  open SchemaLaws genTab
+
+  private
+    +-suc′ : ∀ a b → a + suc b ≡ suc (a + b)
+    +-suc′ zero    b = refl
+    +-suc′ (suc a) b = cong suc (+-suc′ a b)
+
+    +-zero′ : ∀ a → a + zero ≡ a
+    +-zero′ zero    = refl
+    +-zero′ (suc a) = cong suc (+-zero′ a)
+
+    lt-plus : ∀ a k → T (k <ℕ (a + suc k))
+    lt-plus zero    k = n<sn k
+    lt-plus (suc a) k = <-suc k (a + suc k) (lt-plus a k)
+
+    ∸-lt : ∀ a b n → T (a <ℕ (n ∸ b)) → T ((a + b) <ℕ n)
+    ∸-lt a zero    n       p = subst (λ x → T (x <ℕ n)) (sym (+-zero′ a)) p
+    ∸-lt a (suc b) zero    ()
+    ∸-lt a (suc b) (suc n) p = subst (λ x → T (x <ℕ suc n)) (sym (+-suc′ a b)) (∸-lt a b n p)
+
+    level : ∀ n {k} → k ∈L S.upFrom n 1 → Σ Nat λ k′ → (k ≡ suc k′) × T (k′ <ℕ n)
+    level n m with ∈-upFrom⁻ n 1 m
+    ... | j , jn , e = j , trans e (+-suc′ j 0 ∙ cong suc (+-zero′ j)) , jn
+      where _∙_ : ∀ {a b c : Nat} → a ≡ b → b ≡ c → a ≡ c
+            _∙_ = trans
+
+    inside-idx : ∀ n k′ {j} → j ∈L S.upFrom (n ∸ suc k′) (suc (suc k′)) →
+                 Σ Nat λ j′ → (j ≡ suc j′) × (T (k′ <ℕ j′) × T (j′ <ℕ n))
+    inside-idx n k′ m with ∈-upFrom⁻ (n ∸ suc k′) (suc (suc k′)) m
+    ... | j₀ , jl , e = j₀ + suc k′ , trans e (+-suc′ j₀ (suc k′)) , lt-plus j₀ k′ , ∸-lt j₀ (suc k′) n jl
+
+    ∈-cm⁻ : ∀ {A B : Set} {f : A → List B} xs {z : B} → z ∈L S.concatMapS f xs → Σ A λ x → (x ∈L xs) × (z ∈L f x)
+    ∈-cm⁻ {f = f} xs m = ∈-concatMap⁻ f xs m
+
+  EqHolds : Sub → S.Schema → Set
+  EqHolds σ e = ev (sub σ (S.Schema.lhs e)) ≗ ev (sub σ (S.Schema.rhs e))
+
+  toE : ∀ e σ → evS ρ[ σ ] (S.Schema.lhs e) ≗ evS ρ[ σ ] (S.Schema.rhs e) → EqHolds σ e
+  toE e σ = toS σ (S.Schema.lhs e) (S.Schema.rhs e)
+
+  private
+    sideL : ∀ {e σ} n k′ (kn : T (k′ <ℕ n)) → e ∈L S.sesquiSide (suc n) (suc k′) true →
+            ArgsC σ (S.Schema.vars e) → EqHolds σ e
+    sideL {e} {σ} n k′ kn here ha =
+      toE e σ (PerK.presIdL ρ[ σ ] n k′ kn (cellV σ "l" (snd (ha here))) (cellV σ "F" (snd (ha (there here)))))
+    sideL {e} {σ} n k′ kn (there here) ha =
+      toE e σ (PerK.presCompL ρ[ σ ] n k′ kn (cellV σ "l" (snd (ha here))) (cellV σ "f" (snd (ha (there here))))
+                 (cellV σ "g" (snd (ha (there (there here))))))
+    sideL {e} {σ} n k′ kn (there (there here)) ha =
+      toE e σ (PerK.idActL ρ[ σ ] n k′ kn (cellV σ "f" (snd (ha here))))
+    sideL {e} {σ} n k′ kn (there (there (there here))) ha =
+      toE e σ (PerK.actL ρ[ σ ] n k′ kn (cellV σ "l" (snd (ha here))) (cellV σ "m" (snd (ha (there here))))
+                 (cellV σ "f" (snd (ha (there (there here))))))
+    sideL {e} {σ} n k′ kn (there (there (there (there m)))) ha
+      with ∈-cm⁻ (S.upFrom (n ∸ suc k′) (suc (suc k′))) m
+    ... | j , jm , q with inside-idx n k′ jm | q
+    ...   | j′ , refl , kj′ , jn | here =
+      toE e σ (PerK.Inside.insLf ρ[ σ ] n k′ kn j′ kj′ jn (cellV σ "l" (snd (ha here)))
+                 (cellV σ "m" (snd (ha (there here)))) (cellV σ "f" (snd (ha (there (there here))))))
+    ...   | j′ , refl , kj′ , jn | there here =
+      toE e σ (PerK.Inside.insLt ρ[ σ ] n k′ kn j′ kj′ jn (cellV σ "l" (snd (ha here)))
+                 (cellV σ "m" (snd (ha (there here)))) (cellV σ "f" (snd (ha (there (there here))))))
+
+    sideR : ∀ {e σ} n k′ (kn : T (k′ <ℕ n)) → e ∈L S.sesquiSide (suc n) (suc k′) false →
+            ArgsC σ (S.Schema.vars e) → EqHolds σ e
+    sideR {e} {σ} n k′ kn here ha =
+      toE e σ (PerK.presIdR ρ[ σ ] n k′ kn (cellV σ "l" (snd (ha here))) (cellV σ "F" (snd (ha (there here)))))
+    sideR {e} {σ} n k′ kn (there here) ha =
+      toE e σ (PerK.presCompR ρ[ σ ] n k′ kn (cellV σ "l" (snd (ha here))) (cellV σ "f" (snd (ha (there here))))
+                 (cellV σ "g" (snd (ha (there (there here))))))
+    sideR {e} {σ} n k′ kn (there (there here)) ha =
+      toE e σ (PerK.idActR ρ[ σ ] n k′ kn (cellV σ "f" (snd (ha here))))
+    sideR {e} {σ} n k′ kn (there (there (there here))) ha =
+      toE e σ (PerK.actR ρ[ σ ] n k′ kn (cellV σ "l" (snd (ha here))) (cellV σ "m" (snd (ha (there here))))
+                 (cellV σ "f" (snd (ha (there (there here))))))
+    sideR {e} {σ} n k′ kn (there (there (there (there m)))) ha
+      with ∈-cm⁻ (S.upFrom (n ∸ suc k′) (suc (suc k′))) m
+    ... | j , jm , q with inside-idx n k′ jm | q
+    ...   | j′ , refl , kj′ , jn | here =
+      toE e σ (PerK.Inside.insRf ρ[ σ ] n k′ kn j′ kj′ jn (cellV σ "l" (snd (ha here)))
+                 (cellV σ "m" (snd (ha (there here)))) (cellV σ "f" (snd (ha (there (there here))))))
+    ...   | j′ , refl , kj′ , jn | there here =
+      toE e σ (PerK.Inside.insRt ρ[ σ ] n k′ kn j′ kj′ jn (cellV σ "l" (snd (ha here)))
+                 (cellV σ "m" (snd (ha (there here)))) (cellV σ "f" (snd (ha (there (there here))))))
+
+    perK : ∀ {e σ} n → e ∈L S.concatMapS (S.sesquiPerK (suc n)) (S.upFrom n 1) →
+           ArgsC σ (S.Schema.vars e) → EqHolds σ e
+    perK {e} {σ} n m ha with ∈-concatMap⁻ (S.sesquiPerK (suc n)) (S.upFrom n 1) m
+    ... | k , km , p with level n km
+    ...   | k′ , refl , kn with ∈-++⁻ (S.sesquiSide (suc n) (suc k′) true) p
+    ...     | inj₁ q = sideL n k′ kn q ha
+    ...     | inj₂ p′ with ∈-++⁻ (S.sesquiSide (suc n) (suc k′) false) p′
+    ...       | inj₁ q = sideR n k′ kn q ha
+    ...       | inj₂ here =
+      toE e σ (PerK.commS ρ[ σ ] n k′ kn (cellV σ "l" (snd (ha here))) (cellV σ "f" (snd (ha (there here))))
+                 (cellV σ "r" (snd (ha (there (there here))))))
+
+  sat-eq′ : ∀ {e σ} → Pres.Eq presS e → ArgsC σ (S.Schema.vars e) → GuardsC σ (S.Schema.guards e) → EqHolds σ e
+  sat-eq′ {e} {σ} (n , here) ha _ =
+    toE e σ (assocS ρ[ σ ] n (cellV σ "x0" (snd (ha here))) (cellV σ "x1" (snd (ha (there here))))
+               (cellV σ "x2" (snd (ha (there (there here))))))
+  sat-eq′ {e} {σ} (n , there here) ha _ = toE e σ (lunitS ρ[ σ ] n (cellV σ "x0" (snd (ha here))))
+  sat-eq′ {e} {σ} (n , there (there here)) ha _ = toE e σ (runitS ρ[ σ ] n (cellV σ "x0" (snd (ha here))))
+  sat-eq′ (zero , there (there (there m))) ha _ = perK zero m ha
+  sat-eq′ {e} {σ} (suc n , there (there (there here))) ha _ = toE e σ (globsS ρ[ σ ] n)
+  sat-eq′ {e} {σ} (suc n , there (there (there (there here)))) ha _ = toE e σ (globtS ρ[ σ ] n)
+  sat-eq′ (suc n , there (there (there (there (there m))))) ha _ = perK (suc n) m ha
+
+  ----------------------------------------------------------------------
+  -- The model and its soundness.
+
+  open Models presS GS
+  open Free presS GS
+
+  chainModel : Model
+  chainModel = record
+    { M = Tab ; _≈_ = _≗_ ; ≈-refl = ≗-refl ; ≈-sym = ≗-sym ; ≈-trans = ≗-trans ; ev = evM
+    ; def-gen = λ _ → tt ; def-s = λ _ _ → tt ; def-t = λ _ _ → tt ; def-op = λ _ _ _ _ → tt
+    ; cong-s = λ {n} e → trunc-≗ (n ∸ 1) false e
+    ; cong-t = λ {n} e → trunc-≗ (n ∸ 1) true e
+    ; cong-op = cong-op′
+    ; sat-eq = sat-eq′
+    ; sat-src = sat-src′ ; sat-tgt = sat-tgt′
+    ; sat-gsrc = gsrc-ok ; sat-gtgt = gtgt-ok
+    }
+
+  open Soundness chainModel using (sound)
+
+  -- ≐ in F_presS(Γ) implies equal chain tables.
+  sound≗ : ∀ {x y} → x ≐ y → ev x ≗ ev y
+  sound≗ = sound

@@ -162,7 +162,7 @@ So the directed squash of ⊤, read pseudo-naturally, is the walking idempotent.
 
 *Proof.* Let B be the one-object bicategory with hom the monoidal category (Set_∗, ∨) of pointed sets under wedge. Put b = ∗, sq_{∗,∗} = s := S⁰, and for 1-cells (f, g) of B × B let the lax naturality cell α_{f,g} : g ∨ s → s ∨ f collapse g to the base point and include s. It is natural in pointed maps of f and g, α_{1,1} is the identity, and pasting α_{f,g} then α_{f′,g′} gives α_{f′∨f, g′∨g} (both collapse g′ and g and include s), so this is a lax model (the other orientation, s ∨ f → g ∨ s, works the same way). A strong morphism F : Idem → (B, ∗, s) must have F(e) ≅ s and, F being a functor, F(e) ∨ F(e) ≅ F(e ∘ e) = F(e). But S⁰ ∨ S⁰ has three points and S⁰ two. So there is no strong morphism, and Idem is not initial. ∎
 
-The obstruction is that α_{1,s} : s ∨ s → s is not invertible; strong morphisms out of Idem require exactly these naturality cells, at the image of e, to be invertible. **[conj] (F11e(c))** The initial lax model is the delooping of the free monoidal (∞,1)-category on an object s with natural maps g ⊗ s → s and s → s ⊗ f (a non-unital "absorbing" structure); its truncation level is not known. Row F11e.
+The obstruction is that α_{1,s} : s ∨ s → s is not invertible; strong morphisms out of Idem require exactly these naturality cells, at the image of e, to be invertible. **[conj] (F11e(c))** The initial lax model is the delooping of the free monoidal (∞,1)-category on an object s with natural maps g ⊗ s → s and s → s ⊗ f (a non-unital "absorbing" structure); its truncation level is not known. Row F11e. The general question (every projection signature) is ready to send: `conjectures/outbox/lax-squash-initial-model.md`.
 
 ---
 

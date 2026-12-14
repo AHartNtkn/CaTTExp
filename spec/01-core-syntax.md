@@ -148,7 +148,7 @@ Later chapters extend the kernel by adding heads, families of heads indexed by s
 | 6 | `λ_{Γ,g}`, one per entry g of the cone shape | Γ | the type of g in Cone(Γ; lim_Γ[id]) |
 | 6 | `uni^w_{Γ,n}`, `uni^y_{Γ,n}` | the generic horn H_n(Γ): Γ, an apex c : ⋆, and the horn variables of Horn_n(Γ, id; c) | the filler's cell, and the comparison component y |
 | 6 | `colim_Γ`, the cocone components, `couni` | as for limits, with the cocone shapes | as for limits (read as INIT instances, see below) |
-| 3 | `t⁻ˡ`, `t⁻ʳ`, `λ_t`, `ρ_t` (DES), for t with `t inv` | (u, v, t : u → v) with t marked `inv` | v → u, v → u, t⁻ˡ ; t → id_v, t ; t⁻ʳ → id_u |
+| 3 | `t⁻ˡ`, `t⁻ʳ`, `λ_t`, `ρ_t` (DES: the projections of the Inv scheme, §3.3, §3.9), for t with `t inv` | (u, v, t : u → v) with t marked `inv` | v → u, v → u, t⁻ˡ ; t → id_v, t ; t⁻ʳ → id_u |
 | 8 | `⊗`, `\`, `/` and the multimap formers | (A, B : ⋆) and the row's variables | ⋆, and the row's cells |
 | 8 | the corollas `m_{U,V}`, `e^ℓ_{A,C}`, `e^r_{A,C}`, `p_{Δ,Θ}`, `pt` (§8.2) and the shape row `ι_Θ` (§8.8) | as in §8.2, §8.8 | multimap types |
 | 9 | `glue^μ_Γ`, `gp^μ_Γ` and its cocartesian structure, and the DESC_{k} fillers, one family per finite context Γ and marking μ (§9.2) | γ (the diagram) followed by Desc^μ(Γ; γ) (for the fillers: two parallel cells of Fib(S) and θ) | ⋆; glue → colim^μ_Γ[γ]; the LIFT cells |

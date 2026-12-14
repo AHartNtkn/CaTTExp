@@ -210,3 +210,127 @@ Under one sort (S40), with unit ⊤ = lim_ε and ⟦D⁰⟧ ≃ ⊤ (§8.1), fou
 | S37(e′) colimit heads | ORPH (thread "Take over orphaned invertibility and colimit items"), since 2026-12-14 |
 | E15(a), S37(a) via r4 | ORPH, since 2026-12-14; r4 with the researchers |
 | S40(b), (c) | ORPH, since 2026-12-14 |
+
+## 7. Unifying the kept list (2026-12-14, ledger S49(h))
+
+Anthony read the §5 "kept" list as the special cases that stand out. This section takes each item as a target for unification, not as a keep-or-remove decision. Since §5 was written, `split` has returned as one canonical mark (S48(c)) and (COH-ord⁺) has been added (E15). This section uses that state.
+
+### 7.1 The two-inverse destructors: collapsed into the Inv scheme
+
+- (DES) is (S-proj) of the Inv scheme. t⁻ˡ, t⁻ʳ, λ_t, ρ_t are the projections onto its ∃-clauses, and `λ_t inv`, `ρ_t inv` are the projections of its clause marks. Spec §3.3 and §1.6 now say so.
+- **What resists:** `t⁻ˡ inv`, `t⁻ʳ inv`. They could become clause marks (Inv(t) := ∃ s [Inv], s′ [Inv], l [Inv], r [Inv]), which is coinductively fine and semantically redundant. The cost is that Inv's intro would then ask for inverse data for s and s′, and ICaTT's inv-intro would stop being Inv's generic intro (`Gray/MarkSchemes.inv₁-instance`). So they stay as one closure rule of Inv.
+- "Two inverses" is not a special case. Bi-invertibility is the simplest invertibility scheme that is a property: quasi-inverse data is not a property (§9.1's Altenkirch–Scoccola example), and HAdj needs a triangle.
+
+### 7.2 The per-former h-level clauses: partly collapsed
+
+- **One principle (U3):**
+  - (T-var) and (O-init) read declared marks;
+  - (T-cum) and the entailments are inclusions of locality classes;
+  - (T-lim) is one clause for every atom and marking.
+  - For the inner atoms, closure under limits needed its own proof (the transfor entry lemma), so "locality class" is not yet one argument for every atom. Whether `iord`, `ord` and `split` are enriched locality classes, which would make (T-lim) a single proof, is open.
+- **Resists, with reason:** (T-unit), (T-hom), (T-hom⁻), (T-init), (O-colim), (O-pd), (O-init-g). Each is a theorem about one class, with the same status as Inv's closure rules in §3.9. No general colimit or INIT clause exists: truncation is not closed under colimits (the circle is a colimit of points), and (T-init) with cell variables is undecidable (Adian–Rabin, §9.1). (O-colim) for `grpd_k` is coreflectivity of Cat_{k−1}, but `grpd_k` is the only coreflective atom, so a "coreflective atoms" clause would have one instance.
+- Spec §9.1 now sorts the clauses into these kinds.
+
+### 7.3 `iord`, `split`, `ord`: already one family; the menu resists
+
+- All three are quotients of the inner letters landing in an object. `iord` inverts them and acts on the mark judgment (U1). `split` imposes the Split laws and `ord` sets the letters to identities; both act on acceptance (U2).
+- There is one (coh) rule and one mark rule. The entailments are inclusions of quotients.
+- The finite menu resists replacement by "any quotient". Admissibility of law sets is undecidable (r8) and not closed under unions (r9 R4). Inverting cannot act through the side condition, because it creates loops.
+- `ord` is 𝒦's case, `iord` the pseudo step, and `split` the one canonical admissible composite-crossing family (S48(c)).
+- Spec §3.6 now has a short paragraph saying this.
+
+### 7.4 The forced lift: collapsed into the side condition
+
+- The side condition of every row is: "a simple full-support witness exists, and all such have one value", the unique filler of the type in the device.
+- On ν and 𝔉 this equals SC, because support determines cells and there are no loops. **Agda** `Uniform/ForcedUniform.agda` (`sc⇒forced`, `forced⇔sc`) proves the reduction for any layer whose full-support witnesses with the same endpoints have equal values and where cutting a cycle keeps full support. The two properties are hypotheses, cited from the support facts; no ν or 𝔉 layer is built in Agda yet. Independent honesty review: PASS WITH FIXES (wording), applied.
+- **What resists:** the restriction to *simple* witnesses. Uniqueness over all witnesses would reject every head whose witnesses pass a looped vertex, the identity coherence included, and loops are real in F_V (Lemma F is false). A simple path is the canonical loop-free representative of a witness.
+- A candidate that drops "simple": quotient the values by the loops at their endpoints. It is not attempted, because loop groups are not known to act freely or decidably.
+
+### 7.5 The mixed-`ord` device: one rule, approximated
+
+- The mixed row is the one (coh) rule over F(Δ, μ_Δ^eq), decided with `ord` read through its entailed `split` where the exact quotient F_m is not known to be decidable.
+- (COH-ord⁺) already makes it exact on every component that meets an `ord` object. It does not subsume the rest: heads with a component of non-`ord` objects remain.
+- **Resists until E15(a).** Equality in F_m is uniformly r.e. (r5 Part D), so acceptance in the coherence case could be certified like (COH-cert). The operation case's forced condition quantifies over all simple witnesses, so it cannot be certified that way. ORPH's decision stands: no new researcher round without a sharper question.
+
+### 7.6 (L-×): the locality reading of `grpd_2`; not a limit instance
+
+- By soundness and maximality, `B grpd_2` holds exactly when B is local for every κ_{A,W} : A ⊗ W → A × W. So L-× is the U3 reading of `grpd_2`, used as a row.
+- **It resists being an instance of limits.** It is about maps *out of* a product, and the graded and filtered countermodels (§9.6) prove it is not derivable from the other rules.
+- A general "row along the generating maps of a locality mark" schema would have this as its only instance, so it would add a rule class without removing one.
+- Spec §9.6 now says what L-× is.
+
+### 7.7 Summary
+
+| Item | Outcome |
+|---|---|
+| Two-inverse destructors | collapsed: (DES) = Inv's (S-proj); `t⁻ˡ inv` stays one closure rule |
+| h-level clauses | partly collapsed: entailments, (T-lim), (O-init) are one principle; the colimit, INIT and hom clauses resist (per-class theorems) |
+| `iord` / `split` / `ord` | already one family (U1/U2); the finite menu resists (undecidable admissibility) |
+| Forced lift | collapsed: one side condition for every row (Agda); "simple" resists (loops) |
+| Mixed-`ord` device | one rule, approximated; resists until E15(a) |
+| (L-×) | the locality reading of `grpd_2`; not a limit instance (proved non-derivable) |
+
+## 8. Are the object marks locality classes? (ledger S49(h), the locality question; 2026-12-14)
+
+§7.2 left open whether `iord`, `ord` and `split` are locality classes in the strong (enriched) sense, which would make (T-lim) one proof for every atom. The answer splits into three parts. The strong sense is not the right notion over the kernel's model class. A weaker uniform notion does cover `trunc n`, `grpd_k`, `ord` and `iord`. `split` provably cannot be brought under it while keeping `ord` ⇒ `split`.
+
+### 8.1 The strong sense needs transport, which V lacks
+
+Enriched locality means: C is local for a class J of maps when 𝒦(j, C) : 𝒦(B, C) → 𝒦(A, C) is an isomorphism of hom structures for every j : A → B in J. Closure under genuine lax limits then follows in one line, *provided* the cone construction is natural in the apex: precomposition with j must commute with forming the cone entries, which are postwhiskerings and the cut-0 principals E(–, λ_α) (`object-marks.md` §10, the all-shapes answer, §1). That is an exterior transport law for the principals.
+- V does not have it. Exterior transport already fails for the inner naturality head N_L (degree 5) and for the outer join h (degree 4) (`conjectures/answered/free-model-invertibility-r3-2026-12-14.md`, Q4 and C.1). Above degree 4 the only top-word equations of V are subdivisions and transports of the *unary* cut-0 heads; higher principals are rigid ([P] §§2, 4, as quoted there).
+- So in a general V-algebra, 𝒦(–, C) is not a functor into V-algebras, and "C is local" in the strong sense is not a usable notion for the inner marks. This is the semantic content of (PW)'s failure (`unified-engine.md` §4, U3.2). In V^tr-algebras (exterior transport on both sides for every head; admissible by the r4 answer, Q3) the bare and contextual readings coincide, and `ord`, `iord` are locality classes (U3.2, sketch). The kernel's model class is every admissible theory, so this does not reach the kernel (`object-marks.md` §9.4′).
+- `trunc n` and `grpd_k` are locality classes in the reading of spec §9.1 (mapping objects, J_m between finite computads; U3.1). Their (T-lim) is the locality argument.
+
+### 8.2 The uniform notion: entry-stable conditions
+
+What Proposition 9.3 and the all-shapes answer (Q1, Part A) actually use is weaker than locality and needs no transport.
+
+**Definition.** A *contextual condition* is a family Z = (Z_Γ) indexed by pasting diagrams Γ, with Z_Γ a set of cells of F_V(Γ) of positive hom degree in homs (aᵢ, aₙ) into the last object. It is **entry-stable** if it is closed under the two cone-entry operations:
+- postwhiskering by a new final 1-generator q : aₙ → aₙ₊₁ (Γ ↦ Γ ∨ [1]);
+- the cut-0 principal E(–, λ) against a new generator λ of any dimension landing in a new last object.
+The *kill* mark of Z holds at C if every algebra map φ : F_V(Γ) → 𝒦 with φ(aₙ) = C sends Z_Γ to identities. The *invert* mark is the same with "strictly invertible" in place of "identity" (the saturated reading: operands not in the image of φ are allowed, as in the all-shapes answer, §1).
+
+**Proposition 8.2 [proved at the level of the all-shapes answer A.5].** For every entry-stable Z, the kill mark and the invert mark of Z are closed under genuine lax limits over every finite computad, with any marking.
+
+*Proof.* This is A.5 with Z in place of the Gray-null cells. Let L be a genuine lax limit of D and c ∈ Z_Γ with φ(aₙ) = L. Under 𝒦(X, L) ≅ Cone_J(X, D), the entries of φ(c) are φ′ of the postwhiskering q ▷ c (at a vertex) and of E(c, λ_α) (at a generator α), for the extension φ′ of φ that sends the new generators to the legs and the cone cells. Entry-stability puts these in Z at a diagram whose last object goes to D_v, so the vertex mark makes them identities (respectively strictly invertible). The transfor entry lemma (A.1–A.4: a transfor whose generating entries are identities, respectively strictly invertible, is an identity, respectively strictly invertible, in positive hom degree) gives the same for φ(c). ∎
+
+**Instances, in the strict models of chapter 3:**
+
+| Atom | Type | Z_Γ | Why entry-stable |
+|---|---|---|---|
+| `trunc n` | kill | cells of hom degree ≥ n + 1 | entries do not lower hom degree (a k-generator's entry has degree n + k) |
+| `grpd_k` | invert | cells of hom degree ≥ k | the same |
+| `ord` | kill | contextual cells with identity Gray image | postwhiskerings and principals are tensor atoms, so a Gray-null input gives a Gray-null output (all-shapes answer, §1) |
+| `iord` | invert | the same | the same |
+
+So for these four atoms, (T-lim) is one proof, the transfor entry lemma, plus a one-line stability check per atom. This is the uniform statement §7.2 asked for, with "entry-stable" in place of "enriched-local".
+
+### 8.3 `split` cannot be entry-stable while `ord` ⇒ `split`
+
+For an equation-type mark (a family of parallel pairs to be equated), Proposition 8.2 has the same proof with detection in place of reflection: genuine lax limits detect, so an entry-stable pair family gives a limit-closed mark.
+
+**Proposition 8.3 [proved, from verified results].** Let 𝒮 be any family of parallel pairs that contains the contextual Split instances and is closed under the two entry operations, with its equations required at C for every assignment of the global parameters. Then saturated `ord` does not imply "the equations of 𝒮 hold at C".
+
+*Proof.* The all-shapes answer, Part C (verified): there is a saturated `ord` target C and a contextual Split pair u, v with E₃,₄(u, Z) ▷ p ≠ E₃,₄(v, Z) ▷ p. The observation is one principal followed by one final 1-whiskering, so it lies in 𝒮, and its equation fails at C. ∎
+
+So every limit-closed reading of `split` that is implied by `ord` must close under limits by some argument other than entry-stability. The adopted reading P = `ord` ∨ H (`object-marks.md` §10, fourth decision) does exactly this: its non-`ord` branch H is *global* (it constrains every object B with a 1-cell B → C) and its limit closure composes a 1-cell with a leg. In particular `split` is not an enriched locality class in any reading with `ord` ⇒ `split` in which locality would imply entry-stability, and the (T-lim) clause for `split` stays a separate argument. This is a reason, not a gap: the evidence rules out the one-proof form for `split`.
+
+### 8.4 What stays open: a local limit-closed reading of `split`
+
+Part C's principal is an arbitrary one. The all-shapes answer (A.5) notes that along a genuine universal cone the entries are standard transfor entries, which behave better. This leaves room for a *local* reading that is not entry-stable as a syntactic family.
+
+**Candidate (cotensor hull).** For a condition S on objects, let S♯(C) hold if S holds at every genuine lax cotensor C^W, for W a finite computad with any marking.
+- S♯ ⇒ S (W the point).
+- `ord` ⇒ (I)♯: `ord` is closed under genuine lax limits (Q1), so C^W is `ord`, and `ord` ⇒ (I) (§10).
+- Every object of a V + Split algebra with genuine lax limits satisfies (I)♯, since every object there satisfies (I).
+- (I)♯ depends only on cells into C and their cone transfors, so it is local in the sense the S48(c) research question asks for, unlike H.
+- **Open: is (I)♯ closed under genuine lax limits?** For graph-indexed limits the in-house argument goes through as far as (I) at the apex: a cone cell λ : f q_v ⇒ q_w factors as λ = λ̂ ▷ κ through the universal 2-cell κ of the lax arrow object D_w^{[1]}; the middle transport of the unary cylinder (base equation (8) of [P]) gives cyl(λ, u) = cyl(κ, λ̂ ▷ u); and λ̂ ▷ u = λ̂ ▷ v by (I) at D_w^{[1]}. Two steps are missing. (a) For a higher generator the same factoring needs middle transport of the higher principals, which V does not have. (b) (I)♯ at the apex needs (I) at L^W, not only at L. That needs lax cotensors to commute with lax limits, and the Gray tensor is not symmetric (J ⊗ W against W ⊗ J).
+
+Posed per standards 11 and 12 as the general question (which contextual conditions give marks closed under genuine lax limits, and whether the cotensor hull is always the largest local one), with `split` as the motivating instance: `conjectures/outbox/local-marks-lax-limits.md`. In-house work continues on (a) for 2-generators.
+
+### 8.5 Outcome for §7.2
+
+- (T-lim) for `trunc n`, `grpd_k`, `ord`, `iord`: one proof (Proposition 8.2). Spec §9.1 is corrected: the uniform principle for the inner atoms is entry-stability, not locality, which V does not support.
+- (T-lim) for `split`: provably not that proof under `ord` ⇒ `split` (Proposition 8.3). It stays the P-argument.
+- Open: a local limit-closed reading of `split` (§8.4), in the outbox; owner this thread.
+- No kernel rule changes, so standard 9 asks for no new Agda work. `Uniform/ObjectMarks.agda` keeps `lim-innId`, `lim-innInv` and `lim-spl` as per-former assumption fields. Factoring the first two (and the strict `trunc`/`grpd` fields) through one entry-lemma field would need a transfor model in Agda, which does not exist yet.

@@ -492,6 +492,7 @@ import CaTTExp.Uniform.GridExamples
 import CaTTExp.Uniform.RuleFin
 import CaTTExp.Uniform.KernelDec
 import CaTTExp.Uniform.ForcedLift
+import CaTTExp.Uniform.ForcedUniform
 import CaTTExp.Uniform.JoinInterval
 import CaTTExp.Uniform.GridFive
 import CaTTExp.Uniform.GridFiveExamples
@@ -661,6 +662,7 @@ import CaTTExp.Uniform.G24Commutator
 import CaTTExp.Uniform.InnerTrivial
 import CaTTExp.Uniform.GrayHom
 import CaTTExp.Uniform.GraySquares
+import CaTTExp.Uniform.Gray3
 import CaTTExp.Uniform.MarksRepairedClauses
 import CaTTExp.Uniform.NoSplitMarks
 import CaTTExp.Uniform.ObjectMarks
@@ -685,3 +687,8 @@ import CaTTExp.Dag.RCTab
 import CaTTExp.Dag.ConeD
 import CaTTExp.Dag.ConeSim
 import CaTTExp.Dag.ConeRun
+import CaTTExp.Strict.GrayTensor.OmegaS
+import CaTTExp.Strict.GrayTensor.Shape
+import CaTTExp.Strict.GrayTensor.Resize
+import CaTTExp.Strict.GrayTensor.ShapeNu
+import CaTTExp.Strict.GrayTensor.Examples1

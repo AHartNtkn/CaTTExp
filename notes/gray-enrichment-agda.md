@@ -39,3 +39,42 @@ equation of SigP or a face of a trivialized degree-4 operation.
 Steps: (1) the record, with sources; (2) the data from a model; (3) the axioms one by one;
 (4) an example (the free algebra on a small pasting diagram) to show the hypotheses are met.
 The all-degree theorem (Part A §1.3–§1.5) waits on S50(b) and a formal ω-dimensional Gray tensor.
+
+## D3 refined (2026-12-14): Forest–Mimram's lax Gray categories as the independent definition
+
+Source for the definition: S. Forest, S. Mimram, *Coherence of Gray categories via rewriting*
+(FSCD 2018; journal version, §2.2 "Gray categories"): a **lax Gray category** is a 3-precategory with
+an interchanger 3-cell X_{φ,ψ} : (φ *₀ g) *₁ (f′ *₀ ψ) ⇛ (f *₀ ψ) *₁ (φ *₀ g′) for 0-composable 2-cells
+φ : f ⇒ f′, ψ : g ⇒ g′ (not required invertible), subject to
+(i) compatibility with identities, *₁-composition in each argument, *₀-whiskering on the outside, and
+sliding a 1-cell across (X_{φ *₀ f, ψ} = X_{φ, f *₀ ψ}); (ii) the exchange law for 3-cells along
+1-cells; (iii) compatibility of X with 3-cells in each argument (two equations).
+
+In V's signature through degree 4 (SigP): X is χ (cmp chiO, (2,2), cut 0). The degree-4 operations are
+r, t (naturality of χ in a 3-cell), ι (3,3, cut 1: in-hom interchange of 3-cells), h (join). A
+3-dimensional Gray category has no non-identity 4-cells, so the D3 statement trivializes **all** four
+degree-4 comparison operations (more than Part A's internal families: r, t, h sit at cut 0; their
+trivialization is the 3-truncation). Expected matching:
+
+| FM axiom | in P_{4-ops = 1} |
+|---|---|
+| (i) identities | SigP "chi left/right degeneracy" |
+| (i) *₁ in first / second argument | outerEqs "7a" / "7b" |
+| (i) outer whiskering, sliding | "chi left/right/balanced whisker" |
+| (ii) exchange of 3-cells | faces of ι agree (`faces-agreeM`), cf. `GrayHom.interchangeTop 3` |
+| (iii) naturality in each argument | faces of r, t agree (`faces-agreeM`) |
+| 3-precategory axioms | `sesqui n`, n ≤ 3 (to be matched against FM's definition of precategory) |
+
+Plan: write FM's axioms afresh as SigP schemas (`Gray3.agda`), define a model to be a lax Gray
+category when it satisfies them, and prove every model of P (through degree 4) with the degree-4
+comparison operations trivialized is one, each axiom by `sat-eq` on the matching SigP schema (after
+checking the two schemas agree) or by `faces-agreeM`.
+
+## D3 done (2026-12-14)
+
+`Uniform/Gray3.agda`: `gray3` (the ten axioms, V's orientation of χ), `Def.LaxGray3`,
+`Theorem.lax-gray`. Only r, t, ι are trivialized (h is not needed). The definition is from
+Forest–Mimram, *Rewriting in Gray categories with applications to coherence* (arXiv:2109.05369, §2.2);
+the FSCD 2018 paper has the invertible version. Remaining toward Part A §1 in all degrees: lower
+positive cuts (placements), strict ω-homs, the Gray tensor composition (S50(b) and a formal
+ω-dimensional Gray tensor).

@@ -41,7 +41,10 @@ Use rules:
 (T-inv)   C trunc n,  n ≥ 0,  u a cell into C of level n + 1             ⟹   u inv
 (T-ctr)   C trunc (−2),  c : ⋆                                          ⟹   ctr(c) : c → C
 ```
-Introduction and closure rules:
+Introduction and closure rules. They are of three kinds (ledger S49(h), `notes/vestigial-review.md` §7.2):
+- **one principle for every atom.** (T-var) and (O-init) read declared marks. (T-cum) and the other entailments are inclusions of locality classes (U3, §3.9). (T-lim) is one clause for every atom and every marking. For `trunc n`, `grpd_k`, `ord` and `iord` it is also one proof: each is the kill or invert mark of a contextual condition stable under the cone-entry operations, and the transfor entry lemma closes every such mark under genuine lax limits (`notes/vestigial-review.md` §8.2). The inner atoms are not locality classes in the enriched sense over V, which lacks the exterior transport that sense needs (§8.1). For `split` the closure is a separate argument through its reading `ord` ∨ H (§3.2). No entry-stable reading of `split` is implied by `ord` (§8.3);
+- **closure certificates of particular schemes**, with the same status as Inv's closure rules in §3.9: (T-unit), (T-hom), (T-hom⁻), (T-init), (O-colim), (O-pd), (O-init-g). Each is a theorem about one class, not about all of them. Truncation is not closed under colimits, for example (the circle is a colimit of points), so no general colimit or INIT clause exists;
+- **derived:** (T-coprod), (T-trunc), (T-graph), (T-loc), below.
 ```
 (T-var)    declarations may carry a truncation  C : ⋆^{≤n};  substitutions must certify it
 (T-cum)    C trunc n  ⟹  C trunc (n+1)
@@ -257,6 +260,7 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
             S empty or one time slot in the last gap
 ```
 - The unit row at ⊤ is **weakening**: (L, ⊤, R ▸ Z) ≃ (L, R ▸ Z). From it come the projections out of ⊗, and the comparison κ_{A,W} : (A, W ▸ A × W) by ×'s `uni`. It also identifies chapter 6's elements ⊤ → C with chapter 8's points ( ▸ C).
+- **What L-× is.** By its soundness and its maximality (below), `B grpd_2` holds exactly when B is local for every comparison κ_{A,W} : A ⊗ W → A × W. So L-× is the locality reading (U3) of `grpd_2`, used as a row. It is not an instance of the limit rules: it concerns maps *out of* A × W, which no universal property of the product gives, and the graded and filtered countermodels below show it is not derivable from the other rules (ledger S49(h)).
 - L-× is **contraction** at (∞,1)-category targets: maps A × W → B are multimaps (A, W ▸ B). Its set instance (B trunc 0, only n = 0, 1 carry content) is (L-set).
 
 **Derived (F8).** With [A, B] := A\B, the exponential rules (exp), (exp-λ) and (exp-uni) at every level are derived for every B with `B grpd_2`, in particular for sets. Here ev := the L-× cut of e^ℓ, λf := the left-row cut of f ∘ κ, and β comes from L-×'s uniqueness. T-exp follows: `B trunc n ⟹ A\B trunc n`, since the left row keeps the time slot last. Under L, F8 is not a primitive. Under P it keeps its §6.5.1 statement as the general cartesian exponential.

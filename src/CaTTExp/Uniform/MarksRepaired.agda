@@ -31,7 +31,9 @@
 --   * `iord` on the target suffices for (ORD)       (iord-ORD)
 --   * with every object `ord`, the rules are the two-tier ones
 --                                                    (coh-ord-two-tier)
---   * monotonicity in the setting and in the marks  (setting-mono′, mark-mono′)
+--   * monotonicity in the setting                  (setting-mono′); in the
+--     argument marks only for the positive restatement invU⁺
+--     (MarksRepairedClauses.invU⁺-mono): invU itself branches on allOrd
 --   * sound′ reduces soundness to the paper theorems given as fields of
 --     Sem′ (uniform-marks.md 4.3, 4.4, 8.1; ord-recovers-two-tier.md
 --     2.2/2.3; and `compose` = decomposition of the coherence image into

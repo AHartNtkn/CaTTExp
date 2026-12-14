@@ -369,6 +369,7 @@ import CaTTExp.Surface.SemistrictCounterexampleA
 import CaTTExp.Surface.Insertion
 import CaTTExp.Surface.InsertionExamples
 import CaTTExp.Surface.InsertionUnit
+import CaTTExp.Surface.InsertionComplete
 import CaTTExp.Surface.TheoremB
 import CaTTExp.Surface.WhiskerPure
 import CaTTExp.Surface.WhiskerGrayCheck

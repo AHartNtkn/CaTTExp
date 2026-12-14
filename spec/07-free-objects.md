@@ -41,6 +41,8 @@ At dimension 0:
 ```
 At dimension 1: given F, G : ⟦Γ⟧ → C and a lax transformation of diagrams θ between their restrictions, a transformation ⟨θ⟩ : F → G with an invertible cell relating its restriction to θ. Higher dimensions follow the pattern, with Diag(Γ, C)'s higher cells shaped by the cylinders Γ ⊗ Dᵏ of chapter 5.
 
+**Reading (decided 2026-12-14, `notes/design-decisions.md` §7; ledger S23).** ⟦Γ⟧ is the initial model μ(Δ_Γ) of chapter 9, §9.3, where Δ_Γ is X with Γ placed in 𝒦(⊤, X): an object variable of Γ becomes an element ⊤ → X, a cell variable a cell between composites with target X. Δ_Γ is positive. (FREE) is INIT-form, (GEN) is the generic model, LIFT₀ is INIT-J1 with J2, and LIFT_n is INIT's level n through the cotensor [⟦Dⁿ⟧, C]: a Δ_Γ-model in that cotensor is an n-cell of Diag(Γ, C), shaped by the cylinder Γ ⊗ Dⁿ (`notes/unified-engine.md` Corollary U4.2 and Lemma U4.5, argument level). The rules of this section are the derived forms a user writes. This chapter comes before chapter 9 for exposition only. Agda: `Binder/FreeAsInit`.
+
 **Side condition and decision procedure.** Γ ⊢ (decidable, chapter 1). No free-variable condition: the rule asserts nothing about Γ, it names its free object.
 
 **Example.**
@@ -73,7 +75,7 @@ R : Hom(C[x : a → b], D)  →  Hom(C, D) ×_{Diag(∂Dⁿ, D)} Diag(Dⁿ, D)
 ```
 The initial object 0 is ⟦ε⟧.
 
-**Why A1 is the primitive.** The notes compare A1 (one object per context) and A2 (initial object plus one-cell attachment) and leave both open (`notes/free-objects.md` §4.4). The comparison there turns on one structural fact: **A2 = A1 + pushouts along boundary inclusions**, and with general pseudo pushouts the two are interderivable, A1 being the smaller addition. The kernel has pseudo pushouts: the all-marked colimit of a span (chapter 6, §6.3). R-A in ordinary mathematics (chapter 9) also uses A1's form; there R-A and R-A⁺ are instances of the initial-model rule INIT (§9.3), and whether every free object ⟦Γ⟧ of A1 is one is ledger S23. So the spec takes A1 as primitive and derives ATTACH. Chapter 8's probes ⟦Δ⟧ are a separate sort, not free objects (§7.5). This is **stated here**, by that argument, and recorded in `notes/free-objects.md` §4.4 (ledger S10).
+**Why A1 is the primitive.** The notes compare A1 (one object per context) and A2 (initial object plus one-cell attachment) and leave both open (`notes/free-objects.md` §4.4). The comparison there turns on one structural fact: **A2 = A1 + pushouts along boundary inclusions**, and with general pseudo pushouts the two are interderivable, A1 being the smaller addition. The kernel has pseudo pushouts: the all-marked colimit of a span (chapter 6, §6.3). R-A in ordinary mathematics (chapter 9) also uses A1's form; there R-A and R-A⁺ are instances of the initial-model rule INIT (§9.3), and every free object ⟦Γ⟧ of A1 is one (§7.2, Reading). So the spec takes A1 as primitive and derives ATTACH. Chapter 8's probes ⟦Δ⟧ are a separate sort, not free objects (§7.5). This is **stated here**, by that argument, and recorded in `notes/free-objects.md` §4.4 (ledger S10).
 
 **Example.** ℤ in chapter 9 is a localisation of the loop ⟦x, s : x → x⟧, a finite pushout. Under A1 + pushouts it needs no further primitive.
 
@@ -83,7 +85,7 @@ The initial object 0 is ⟦ε⟧.
 
 **Statement.** ⟦Γ⟧ ≃ laxcolim_Γ(const ⊤). This would make (FREE) derivable from the colimit rules.
 
-**Status.** Semantically **proved** (`notes/limits-representables.md` §10.3). Syntactically, with the specified cocone: φ (family ⇒ cocone) exists in every dimension; the full equivalence is **proved** for graphs (machine-checked on 6 graphs) and in dimension 2 (ψ and one homotopy machine-checked on 9 shapes, the other on paper); dimension ≥ 3 and higher cocone morphisms are open (B6, B20, B21, owner CONE). Until it is proved, (FREE) stays a primitive. **Source:** `notes/specified-cones.md` §6.
+**Status.** Semantically **proved** (`notes/limits-representables.md` §10.3). Syntactically, with the specified cocone: φ (family ⇒ cocone) exists in every dimension; the full equivalence is **proved** for graphs (machine-checked on 6 graphs) and in dimension 2 (ψ and one homotopy machine-checked on 9 shapes, the other on paper); dimension ≥ 3 and higher cocone morphisms are open (B6, B20, B21). Since both sides are INIT instances (§7.2 Reading; chapter 6, §6.3 Reading), the statement reduces by the Morita lemma to an equivalence of the two contexts whose comparison cells are unitor coherences, which RC supplies (`notes/unified-engine.md` §5.3, "Consequence for §7.4"). The higher cocone morphisms disappear: they are INIT's levels on both sides. Writing that context equivalence out is open. (FREE) no longer needs to be derived from it, since it is an INIT instance. **Source:** `notes/specified-cones.md` §6.
 
 ## 7.5 Free objects and chapter 8's probes
 

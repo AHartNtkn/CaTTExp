@@ -2,6 +2,8 @@
 
 *Ledger item E11 (2026-11-18). This note records what is not yet known about the models of CaTT-style theories over ωCat (P, L, and CaTT itself), so that no note has to assume it silently. These are long-term problems. Each section says what is known (with sources), what is open, and what can be done now. Markers: **[paper]** checked against the source, with the place; **[proved]** argued here; **[conj]** open.*
 
+*Update 2026-12-14 (LSF).* (S1)–(S4) and L's coherator are settled by the verified unit-condition r4/r5 answers, and the lists of open items below predate them. What remains of E11 is interpreting the ambient kernel (object formers, LIFT, limits, marks) with strict substitution. `limits-free-soundness.md` §3 reduces it to one existence check per rule.
+
 Orientation conventions are in `conventions.md`.
 
 ---

@@ -682,7 +682,7 @@ row "shape at slot i":   H = (L, ⟦Θ⟧♭, R ▸ Z),   B = (L, ⟦Θ⟧, R �
   - The comparison κ_{A,W} : (A, W ▸ A × W) is the pairing of the two projections. It is obtained by ×'s `uni` at the apex A ⊗ W, applied to the pair-row cuts of π^⊗_A and π^⊗_W, and then restricted along m_{A,W}. Its naturality in A and W is the n = 1 instance of ×'s `uni`.
 - *Independent use.* The shape row at Θ = D⁰ gives (⊤ ▸ C) ≃ ( ▸ C), so chapter 6's elements and chapter 8's points become the same thing. At general Θ it says that maps out of chapter 7's ⟦Θ⟧♭ are the probe diagrams (⟦Θ⟧ ▸ C). The current kernel has neither identification (Theorem 6.4 (a)).
 
-**(L-×), contraction at (∞,1)-category targets [proposal].** For object variables A, W and B with `B grpd_2`, there is the row:
+**(L-×), contraction at (∞,1)-category targets [adopted 2026-12-14, `design-decisions.md` §8].** For object variables A, W and B with `B grpd_2`, there is the row:
 ```
 row "contraction":   H = (A × W, S ▸ B),   B' = (A, W, S ▸ B),   r(x) = x ∘₀ κ_{A,W}
 ```

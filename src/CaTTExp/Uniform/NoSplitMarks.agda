@@ -16,7 +16,7 @@
 --     target `iord` (or `ord`)                       (join-needs-iord)
 --   * the new rule accepts nothing the old one rejected, at any old
 --     setting: removing the marks only removes judgments
---                                                    (invK-⊆)
+--                                                    (invK-⊆, psK-⊆)
 --   * directed Eckmann–Hilton (spec §3.6 Example (a)): with C unmarked,
 --     an invertible input no longer suffices; with C `iord` or `ord`,
 --     (ORD) makes it invertible; the mark of a₀ is ignored
@@ -34,7 +34,7 @@ open import CaTTExp.Prelude
 open import CaTTExp.Pure using (∅)
 open import CaTTExp.Gray.Marks ∅ using (ip; jinv)
 open import CaTTExp.Uniform.Marks
-  using (Setting; setting; innerLaw; rSplit; _≤S_; innerC; sndT; ∨-false)
+  using (Setting; setting; innerLaw; rSplit; _≤S_; innerC; sndT; ∨-false; ∧-intro; isOp)
 open import CaTTExp.Uniform.MarksRepaired
 
 S∅ : Setting
@@ -63,6 +63,25 @@ S∅-least S = (λ ()) , (λ ())
 
 invK-⊆ : ∀ S h cs → T (invK h cs) → T (invU S h cs)
 invK-⊆ S = setting-mono′ (S∅-least S)
+
+private
+  ∧-mono : ∀ {a a′ b b′} → (T a → T a′) → (T b → T b′) → T (a ∧ b) → T (a′ ∧ b′)
+  ∧-mono {true} {a′} f g p = ∧-intro {a′} (f tt) (g p)
+
+  all-mono : ∀ {A : Set} (p q : A → Bool) → (∀ x → T (p x) → T (q x)) →
+             ∀ xs → T (all p xs) → T (all q xs)
+  all-mono p q f []       _ = tt
+  all-mono p q f (x ∷ xs) t = ∧-mono {p x} (f x) (all-mono p q f xs) t
+
+psK-⊆ : ∀ S h cs → T (psK h cs) → T (psU S h cs)
+psK-⊆ S h cs p with allOrd h cs
+... | true  = p
+... | false =
+  ∧-mono {isOp (case h)} (λ x → x)
+    (∧-mono {all (letterInv S∅ h cs) (liftTops h)}
+       (all-mono _ _ (λ ℓ → ∧-mono {pure ℓ} (λ x → x) (kindInv-mono (S∅-least S) h cs ℓ)) (liftTops h))
+       (λ x → x))
+    p
 
 ------------------------------------------------------------------------
 -- Directed Eckmann–Hilton. Components: X, C, a, b; C is component 1,
@@ -93,6 +112,7 @@ ehK-iord = refl
 ehK-ord : invK ehHead (unm ∷ obj ordM ∷ unm ∷ unm ∷ []) ≡ true
 ehK-ord = refl
 
--- a₀ is the target of no hom, so its mark does not help
+-- an `ord` mark on a₀ alone does not help: (ORD) reads the target C,
+-- and (COH-ord) needs every object of the head `ord`
 ehK-src-ignored : invK ehHead (obj ordM ∷ unm ∷ unm ∷ unm ∷ []) ≡ false
 ehK-src-ignored = refl

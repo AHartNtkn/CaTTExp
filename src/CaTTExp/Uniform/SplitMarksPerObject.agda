@@ -16,8 +16,9 @@
 -- Since 2026-12-14 (notes/split-marks-review.md, ledger S48) objects
 -- carry no split marks. The one use left is the mixed-`ord` decision
 -- device of spec §2.3: there `mk o` is "both splits" when o is `ord` and
--- "none" otherwise, and these theorems say that this device sits between
--- V and the all-splits theory.
+-- "none" otherwise, and these theorems say that the split laws this device
+-- adds sit between no splits and both splits (as relations on raw
+-- degree-4 terms; V's own equations are not modelled here).
 --
 -- Proved (no postulates):
 --   * with constant marks s, the per-object laws are exactly the

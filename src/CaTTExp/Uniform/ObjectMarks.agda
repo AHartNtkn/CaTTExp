@@ -4,8 +4,8 @@
 --
 -- Before S36 an object mark (`grpd_k`, `iord`, `ord`; until 2026-12-14
 -- also the split marks `lsplit`, `rsplit`, now removed from the kernel,
--- notes/split-marks-review.md) could only be sent by a substitution to an object
--- *variable* with the same mark, and constants carried none. Lemmas
+-- notes/split-marks-review.md) could only be sent by a substitution
+-- to an object *variable* with the same mark, and constants carried none. Lemmas
 -- over `C : ⋆ ord` therefore did not apply to ℕ, ℤ, limits, ⟦Γ⟧ or
 -- ‖A‖_n. This module merges the h-levels of chapter 9 (`trunc n`, the
 -- declaration mark ⋆^{≤n}) and the object marks of chapter 3 into one
@@ -743,7 +743,6 @@ private
 
 cert-ℕ : Cert ρL ρ₀ σℕ
 cert-ℕ _ = tt
-
 
 lemma-at-ℕ : T (md ρ₀ (sub σℕ (var 0)) iord)
 lemma-at-ℕ = md-subst ρL ρ₀ σℕ cert-ℕ (var 0) iord tt

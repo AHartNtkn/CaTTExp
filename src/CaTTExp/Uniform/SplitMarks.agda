@@ -6,8 +6,9 @@
 -- split marks are no longer part of the kernel. The rules this module
 -- checks are kept as a record of the removed design; the current rules
 -- are CaTTExp.Uniform.NoSplitMarks (MarksRepaired at the setting ∅).
--- `law-trivial` (Degree4) is still used: it is why `ord` implies the
--- split laws inside the mixed-`ord` decision device.
+-- `law-trivial` (Degree4) is still the Agda part of why `ord` implies
+-- the split laws inside the mixed-`ord` decision device; the rest of
+-- that argument (two parallel identities agree) is on paper.
 --
 -- Until 2026-11-24 the inner composite-crossing law (left split) and
 -- the right split R were file-level switches: a development declared a

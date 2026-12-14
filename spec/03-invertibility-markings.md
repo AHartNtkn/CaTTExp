@@ -218,7 +218,7 @@ This is the lax / pseudo / strict pattern of §0.4 applied to interchange inside
 **Status.**
 - Rules: **stated here**, following `notes/uniform-marks.md` §3.
 - (ORD) and (COH-inv): **proved** (§4.3 there).
-- Without split marks: the rule set is `MarksRepaired` at the setting ∅, **Agda-checked** (`Uniform/NoSplitMarks.agda`: `innFac-dead`, `join-needs-iord`, and `invK-⊆`, so it accepts nothing the earlier rules with split marks rejected).
+- Without split marks: the rule set is `MarksRepaired` at the setting ∅, **Agda-checked** (`Uniform/NoSplitMarks.agda`: `innFac-dead`, `join-needs-iord`, and `invK-⊆`, `psK-⊆`, so it accepts nothing the earlier rules with split marks rejected).
 - Outer cylinders: **proved**.
 - (OP-inv_S′): **proved** in every model (`notes/uniform-marks.md` Theorem 8.1). (INV-fac_V): **proved**, exactly, by the verified r2 answer (§8.6 there); (PS-fac_V): by the definition of ps (relaxed from ps*, ledger S47). The ps* branch and (PS-fac) with three or more factors: **refuted** in every setting, and removed.
 - **Agda-checked, factor rules** (`Uniform/MarksRepaired.agda`): criterion (1) is a Boolean `crit` on bracketing trees, proved equivalent to the per-leaf statement (`crit-sound`, `crit-complete`); case (i) uses `grayInvU` = (INV-fac_V) ∨ (INV-obj) ∨ (PS-fac_V), with (PS-fac_V) reading ps (`new-accepts-ps-bin`; the ps* version `psBin*` rejects that pair, and `psBin*⇒psBin`); `psV` has no ps* branch. By evaluation, the pre-r2 rule accepts (2, 2), right-bracketed (2, 1, 1) and the (2, 2, 2) ps* shape and the current rule rejects all three; (2, 1), (1, 2), left-bracketed (2, 1, 1) and a binary pair with ps* last are accepted. Soundness of (1) itself is the r2 theorem, a paper input to the `letter` field.

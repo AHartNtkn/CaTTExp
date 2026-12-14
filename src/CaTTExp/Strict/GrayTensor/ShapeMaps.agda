@@ -5,7 +5,7 @@
 -- `θ ⊗M φ` : ShapeMap (S ⊗S T) (S′ ⊗S T′), the Gray tensor of the
 -- underlying maps of complexes (CaTTExp.Strict.GrayTensor.MapTensor:
 -- k ⊗ l ↦ θ(k) ⊗ φ(l)); the degree and augmentation checks use the
--- Steiner hypotheses (Shape.H) of the target shapes.
+-- Steiner hypotheses (Shape.H) of the source shapes.
 -- Nothing is postulated.
 ------------------------------------------------------------------------
 module CaTTExp.Strict.GrayTensor.ShapeMaps where
@@ -56,8 +56,8 @@ _⊗M_ : ∀ {S S′ T T′} → ShapeMap S S′ → ShapeMap T T′ → ShapeMa
 _⊗M_ {S} {S′} {T} {T′} θ φ = record
   { Q  = M.Q⊗
   ; ch = M.ch⊗
-  ; dq = M.dq⊗ (Shape.H S′) (Shape.H T′)
-  ; aq = M.aq⊗ (Shape.H S′) (Shape.H T′)
+  ; dq = M.dq⊗
+  ; aq = M.aq⊗
   }
   where
   module θ = ShapeMap θ

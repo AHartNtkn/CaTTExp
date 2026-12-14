@@ -18,7 +18,8 @@
 -- `Q⊗` is the matrix of θ ⊗ φ in the layout of TensorLay.B⊗, and the
 -- three checks ChainQ, DegQ, AugQ hold for it (`ch⊗`, `dq⊗`, `aq⊗`),
 -- so θ ⊗ φ is a map of complexes and ν(θ ⊗ φ) a strict functor.
--- No Hyp is needed. Nothing is postulated.
+-- The checks use the Steiner hypotheses (Hyp) of the source bases
+-- only, through the generator decomposition gen⊗. Nothing is postulated.
 ------------------------------------------------------------------------
 module CaTTExp.Strict.GrayTensor.MapTensor where
 
@@ -276,7 +277,7 @@ module TensorMap {N N′ M M′ : Nat} (B : Basis N) (B′ : Basis N′) (C : Ba
     X = unflat gK (unit i)
 
   -- the image of the generator k ⊗ l
-  module Gen (HB′ : Hyp B′) (HC′ : Hyp C′) (i : Nat) (l : i < N * M) where
+  module Gen (i : Nat) (l : i < N * M) where
     open TensorOrd B C HB HC using (gen⊗)
 
     k  = fst (gen⊗ i l)
@@ -300,14 +301,14 @@ module TensorMap {N N′ M M′ : Nat} (B : Basis N) (B′ : Basis N′) (C : Ba
       mapV-outer []      x = refl
       mapV-outer (a ∷ f) x = cong₂ _∷_ (lin-⊙ a x Qφ) (mapV-outer f x)
 
-  dq⊗ : Hyp B′ → Hyp C′ → LinHom.DegQ L.B⊗ L′.B⊗ Q⊗
-  dq⊗ HB′ HC′ i l =
+  dq⊗ : LinHom.DegQ L.B⊗ L′.B⊗ Q⊗
+  dq⊗ i l =
     trans (cong₂ (λ g v → prj g L′.gdeg⊗ v) gi (Qat i l))
       (trans (cong (λ v → prj (at 0 gK k + at 0 C.gdeg m) L′.gdeg⊗ (flatA gK′ v)) Fm-gen)
         (trans (SupS→prj _ L′.gdeg⊗ _ (L′.supS-flat _ (outer (at 0c Qθ k) (at 0c Qφ m)) sup))
           (sym (trans (Qat i l) (cong (flatA gK′) Fm-gen)))))
     where
-    open Gen HB′ HC′ i l
+    open Gen i l
     sθ : ∀ k′ → at 0 (at 0c Qθ k) k′ ≡ 0 ⊎ at 0 gK′ k′ ≡ at 0 gK k
     sθ k′ = deg-at (at 0 gK k) gK′ (at 0c Qθ k) k′ (dqθ k kN)
     sφ : ∀ m′ → at 0 (at 0c Qφ m) m′ ≡ 0 ⊎ at 0 gL′ m′ ≡ at 0 C.gdeg m
@@ -326,15 +327,15 @@ module TensorMap {N N′ M M′ : Nat} (B : Basis N) (B′ : Basis N′) (C : Ba
         hd m′ (inj₁ z) = inj₁ z
         hd m′ (inj₂ e′) = inj₂ (cong₂ _+_ e e′)
 
-  aq⊗ : Hyp B′ → Hyp C′ → LinHom.AugQ L.B⊗ L′.B⊗ Q⊗
-  aq⊗ HB′ HC′ i l =
+  aq⊗ : LinHom.AugQ L.B⊗ L′.B⊗ Q⊗
+  aq⊗ i l =
     trans (cong (augm L′.gdeg⊗) (trans (Qat i l) (cong (flatA gK′) Fm-gen)))
       (trans (L′.augm-flat (outer (at 0c Qθ k) (at 0c Qφ m)))
         (trans (augM-outer gK′ gL′ (at 0c Qθ k) (at 0c Qφ m))
           (trans (cong₂ _*_ (aqθ k kN) (aqφ m mM))
             (trans (if* (at 0 gK k) (at 0 C.gdeg m)) (cong (λ g → if g ==ℕ 0 then 1 else 0) (sym gi))))))
     where
-    open Gen HB′ HC′ i l
+    open Gen i l
     if* : ∀ a b → (if a ==ℕ 0 then 1 else 0) * (if b ==ℕ 0 then 1 else 0) ≡ (if a + b ==ℕ 0 then 1 else 0)
     if* zero    zero    = refl
     if* zero    (suc b) = refl

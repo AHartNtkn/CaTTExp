@@ -60,9 +60,10 @@ indexing is over a ⊗-closed class and not Θ alone.
    `Assoc` (`assocM : (S ⊗ T) ⊗ U → S ⊗ (T ⊗ U)`, via the rearrangement α and the sign lemma
    `sg-+`, compared on the Leibniz expansions), `Unitors` (`lunitM : T → D⁰ ⊗ T`,
    `runitM : S → S ⊗ D⁰`), `Layout` (flatten/unflatten lemmas), `Examples2` (computed matrices).
-   Every map comes with ChainQ, DegQ, AugQ, so ν of it is a strict functor (`νM`). A by-product
-   seen in the examples: in the snake layout (rows of odd degree reversed) the matrix of α is the
-   identity, and so are those of λ, ρ. **Part 2b (still to do, owner GTEN):** composition of shape
+   Every map comes with ChainQ, DegQ, AugQ, so ν of it is a strict functor (`νM`). In the snake
+   layout (rows of odd degree reversed) the matrix of α is the identity in general (on both sides
+   the innermost index runs backwards exactly when deg k + deg l is odd), and so are those of λ, ρ;
+   this is checked on examples only and not used by the proofs. **Part 2b (still to do, owner GTEN):** composition of shape
    maps; functoriality of `_⊗M_`; inverses of α, λ, ρ (as maps of shapes); naturality of α, λ, ρ
    in shape maps. Increment 3's definitions need only part 2a; part 2b is needed for increment 4.
 3. Bimorphisms and Gray-enriched categories (the definitions above).

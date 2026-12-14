@@ -6,11 +6,13 @@
 --     x⊗(x,f,y), f⊗(y,f,x), y⊗(x,f,y));
 --   * `t-λ`, `t-ρ`: the unitors on λD¹ and on the square are identity
 --     matrices: the layouts of D⁰ ⊗ T, T and S ⊗ D⁰, S agree;
---   * `t-α`: the associator on (λD¹)⊗³ is the identity matrix (27
---     generators): the snake layouts of (A⊗B)⊗C and A⊗(B⊗C) agree on
---     this example (rows of odd degree reversed on both sides), while
---     the general proof `assocM` (Assoc) goes through the rearrangement
---     α and the Leibniz signs, not through this coincidence.
+--   * `t-α`, `t-α-glob`: the associator on (λD¹)⊗³ (27 generators)
+--     and on globe ⊗ arrow ⊗ globe (75) is the identity matrix. This is
+--     a general fact about the snake layout (rows of odd degree
+--     reversed): on both sides the innermost index runs backwards
+--     exactly when deg k + deg l is odd. It is checked here on examples
+--     only; the general proof `assocM` (Assoc) goes through the
+--     rearrangement α and the Leibniz signs and does not use it.
 ------------------------------------------------------------------------
 module CaTTExp.Strict.GrayTensor.Examples2 where
 

@@ -600,6 +600,7 @@ import CaTTExp.Binder.GenHeadsLaws
 import CaTTExp.Binder.GenHeadsPresup
 import CaTTExp.Binder.GenHeadsExamples
 import CaTTExp.Binder.FreeAsInit
+import CaTTExp.Binder.OneTop
 import CaTTExp.Uniform.MarksRepaired
 import CaTTExp.Uniform.MarksRepairedClauses
 import CaTTExp.Uniform.ObjectMarks

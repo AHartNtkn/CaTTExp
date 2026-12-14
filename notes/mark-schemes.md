@@ -63,7 +63,7 @@ Grpd_k(C : ⋆)   :=  ∀ t with 0-target C and hd(t) ≥ k.  t [Inv].
 - (S-sub) is precomposition;
 - (S-∀) is the meaning of a ∀-clause.
 
-**[sketch]**; nothing here depends on which scheme it is. The scheme-specific rules (closure, §4.2) need their own soundness proofs, as now.
+**[sketch]**, now **proved** in §9.5 (Theorem 9.5, final-coalgebra reading); nothing here depends on which scheme it is. The scheme-specific rules (closure, §4.2) need their own soundness proofs, as now.
 
 ## 3. What a general scheme can express that `inv` marks cannot
 
@@ -216,7 +216,7 @@ The old sketch assumed that a clause type built from t's boundary stays a cohere
 
 **Condition (generic check).** Let P be a scheme of dimension n whose base is the disk Dⁿ, with no restrictions on t such as "t is an endomorphism". Work over the disk Dⁿ⁻¹ with top variable u, and put t₀ = 1_u. For i = 1, …, k, let cᵢ be the coh over Dⁿ⁻¹ of the clause type Aᵢ instantiated at (bd t₀, t₀, c₁, …, c_{i−1}). P **passes** if every cᵢ is accepted in the coherence case, and every scheme named by a clause mark passes too.
 
-The recursion is over finitely many scheme names. In two-tier L no 1-cell coh is in the coherence case (even 1_x is an operation), so the check is made at n = 2, the lowest dimension with coherence-case cells, and the suspended instances above rely on the assumption below. For a scheme of base dimension 1 the theorem says nothing about 1-cells, since none are coherence-case.
+The recursion is over finitely many scheme names. In two-tier L no 1-cell coh is in the coherence case (even 1_x is an operation), so the check is made at n = 2, the lowest dimension with coherence-case cells, and the suspended instances above follow from the corollary below. For a scheme of base dimension 1 the theorem says nothing about 1-cells, since none are coherence-case.
 
 **Theorem (S-coh′).** If P passes, then every coherence-case coh c = coh_{Γ,A}[γ] carries P. Its clause cells, at every level, are coherence-case cohs over Γ substituted by γ.
 
@@ -236,7 +236,22 @@ The recursion is over finitely many scheme names. In two-tier L no 1-cell coh is
 
 The condition is sufficient, not necessary. A clause whose endpoints are equal but not full, such as 1_a → 1_a on the ultimate source, is refused although an identity would fill it.
 
-**Assumption.** The check at the base dimension stands for the suspended instances. This needs coherence-case acceptance to be stable under suspension, which is not proved for the uniform side condition here **[assumption]**.
+**Suspension (S35 (e′), settled 2026-12-14).** The scheme is applied to cells of every dimension n + k by suspension, so the check at the base dimension must stand for the suspended instances. Two facts settle this.
+
+1. *Coherence-case acceptance is not suspension-stable in general in uniform L.* The stationary split (7) of the bottom table of B is an equation of V at cut 0: a block crossing equals each of its two subdivisions (`conjectures/answered/directed-interchange-all-degree-presentation-2026-11-22.md` §2, items 1 and the 2-word paragraph). So over a context with a composite crossing a cell at cut 0, the head "crossing of the composite → paste of the two crossings" is in the coherence case. Its suspension is the inner strip of spec §2.3 Example (b), where ⟦u⟧ ≠ ⟦v⟧ unless the target object carries `lsplit` (or `ord`). So the suspended head is rejected over an unmarked context. A general proof that "accepted at n implies accepted at n + k" is therefore impossible, and none is used.
+2. *Over disks it is stable, and that is all (S-coh′) needs.* The generic check only ever evaluates over a disk Dᵐ.
+
+**Lemma D (the free V-algebra on a disk is the disk).** Every cell of F_V(Dᵐ) is a cell of the globe Dᵐ or an identity on one; equivalently F_V(Dᵐ) is the free strict ω-category on Dᵐ, and the same holds for F_{V+S} for every S.
+
+*Proof.* Induction on the number of heads in an operation term over Dᵐ. In the globe every proper cell of dimension ≥ 1 has the same 0-source a and 0-target b ≠ a, and in general the two proper k-cells s_k ≠ t_k of the globe are its only k-cells. So no composite, whiskering or interchange head along a cut k can take two inputs that are both proper above dimension k: that would need t_k(x) = s_k(y) with both proper, i.e. t_k = s_k. Hence every head application in a term over Dᵐ has all but at most one input degenerate along its cut. The strict unit laws of V and the declared unit values of the heads of B on degenerate inputs (an identity, or a lower head on the remaining inputs; K58 in `conjectures/answered/lax-interchange-every-dimension-r8-2026-11-20.md`, recorded for the full table in the 2026-11-22 presentation §2, item 2 and the K58 paragraph) rewrite the head to a term with fewer heads. A term with no heads is a generator or an identity. Laws of S only add equations, and the quotient map is the identity on this already-strict object. ∎
+
+**Corollary (suspension stability of the generic check).** For a scheme P of base dimension n and every k ≥ 0, the generic check of the k-fold suspended scheme over D^{n+k−1} passes iff the generic check at the base passes.
+
+*Proof.* By Lemma D both checks compute in strict globes: each clause value is an identity (step 3 of the theorem), and each endpoint is the strict evaluation of the clause type at (bd t₀, t₀, c₁, …). Strict suspension Σᵏ : Dᵐ → D^{m+k} is an isomorphism onto the globe one level up that commutes with strict evaluation of operations and is injective on cells, and the suspended generic identity is Σᵏ(1_u) = 1_{Σᵏu}. So endpoints agree at the base iff they agree after suspension. Fullness is syntactic: an endpoint mentions the top variable u iff its suspension mentions Σᵏu. The marked clause schemes recurse over the same finite set of names. ∎
+
+So the theorem holds for the suspended instances with no assumption. In particular the check is computable once, at the base dimension, by evaluating the clause endpoints in the strict globe. The counterexample in 1 shows why the corollary must go through Lemma D and not through a general suspension argument: for coherences over non-disk contexts the theorem is still applied, but only through the substitution in its proof (φ out of the free disk algebra), never by suspending an accepted head.
+
+The status is **proved on paper**, relying on the unit-value table of B as recorded in the verified presentation. Agda for Lemma D over the modelled layers is not written (the F_V layers are not constructed in Agda, ledger S3a).
 
 **Agda.** In `Gray/MarkSchemes.agda`:
 - evidence `cohS`, with the generic check `genericOK` at dimension 2;
@@ -297,3 +312,41 @@ The family "pastes of Gray cells with an Inv factor and coherence-case cells" is
   - the binary subdivision of W at (2, 2) fails in every setting (the outer W-strip, E13), so the uniform recipe is blocked there.
 
   Whether the factor rule holds at all at (2, 2), in every algebra of V + S, is E14(b), already out as `outbox/invertibility-in-directed-interchange-r2.md` Q1. Per standard 11 this item is merged into that line rather than given its own prompt. If E14(b) is negative, (INV-fac) at (2, 2) leaves the kernel, and the admissibility question disappears. If it is positive, a non-uniform construction is needed, which the researcher's search provides in presheaf syntax.
+
+### 9.5 Soundness of the generic scheme rules [proved, relative to the soundness of the unmarked kernel] (T1M, 2026-12-14)
+
+This replaces the **[sketch]** under "Soundness" in §2. Nothing in it depends on which scheme it is.
+
+**Setting.** Fix a finite set 𝒩 of scheme names, closed under the names used in clause marks and ∀-clauses (mutual recursion allowed). Fix a model M of the unmarked kernel, so that every context Γ has a set ⟦Γ⟧ of interpretations, every term t over Γ a cell ⟦t⟧γ of M, and substitution is interpreted by composition: ⟦t[σ]⟧γ = ⟦t⟧(⟦σ⟧γ). That is the soundness of the unmarked kernel, assumed here. Write Cell for the set of cells of M, of all dimensions. A scheme of base dimension n is applied to a cell of dimension n + k through its k-fold suspension, so "Aᵢ instantiated at x" makes sense for every cell x of dimension ≥ n.
+
+**Towers.** For each P ∈ 𝒩 define a functor on 𝒩 × Cell-indexed families of sets, X ↦ F(X), by
+
+  F(X)_P(x) := Σ_{c₁, …, c_k} [cᵢ ∈ Aᵢ(x, c_{<i})] × Π_{i marked Qᵢ} X_{Qᵢ}(cᵢ) × Π_{(Π, s, Q) a ∀-clause} Π_{π ∈ ⟦Π⟧(x)} X_Q(s[x, π]).
+
+Here cᵢ ranges over the cells of the instantiated clause type, and ⟦Π⟧(x) is the set of interpretations of the parameter context over x. F is a polynomial functor on a presheaf category over a set (a finite sum of finite products of reindexings and dependent products over sets), so it has a final coalgebra (Tow, out : Tow → F(Tow)), with out an isomorphism (Lambek). Tow_P(x) is the set of **P-towers** on x. Towers are data, so this reading is proof-relevant. Property schemes (§9.3) are those where each Tow_P(x) has at most one element, up to the evident equivalence.
+
+**Interpretation of marked contexts and evidence.** A context with marked variables (x : A)^P is interpreted by the set of pairs (γ, τ) with γ an interpretation of the underlying context and τ assigning to each marked variable x a tower τ_x ∈ Tow_P(⟦x⟧γ). An evidence term e for `Γ ⊢ t : P` is interpreted, by recursion on e, as a function (γ, τ) ↦ ⟦e⟧(γ, τ) ∈ Tow_P(⟦t⟧γ).
+
+**Theorem 9.5.** If `Γ ⊢ t : P by e` is derivable with the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), and with closure certificates (§9.2), entailment certificates (`design-decisions.md` §9.2) and (S-coh′) (§9.1) as the scheme-specific sources of evidence, then ⟦e⟧ is well defined and lands in Tow_P(⟦t⟧γ) for every interpretation (γ, τ).
+
+*Proof.* Induction on the derivation.
+1. **(S-mark).** e = hyp(x), and ⟦e⟧(γ, τ) := τ_x.
+2. **(S-proj).** Let out(⟦e⟧) = (c⃗, ε⃗, φ⃗). Put ⟦πᵢ(t; e)⟧ := cᵢ. It has the clause type, because F says so. Its evidence is the component εᵢ ∈ Tow_{Qᵢ}(cᵢ). The projection depends on e, as stated in §2. For a property scheme it does not, up to the uniqueness of towers.
+3. **(S-∀).** The component φ at the ∀-clause (Π, s, Q), applied to the interpretation of the given Π-instance, is a Q-tower on ⟦s[t, π]⟧.
+4. **(S-intro).** Only for schemes without ∀-clauses, as §2 already requires: ∀-clauses have no intro rule. Given cells with the clause types and evidence eᵢ for the marked clauses, put ⟦intro(c⃗; e⃗)⟧ := out⁻¹(⟦c⃗⟧, ⟦e⃗⟧). This is well typed, since F(Tow)_P(x) has no ∀-factor here.
+5. **(S-sub).** A substitution σ : Γ → Δ with evidence ε_y for each marked variable y of Δ is interpreted as (γ, τ) ↦ (⟦σ⟧γ, (⟦ε_y⟧(γ, τ))_y), an interpretation of Δ. By the substitution property of the unmarked kernel, together with the evident one for evidence terms (proved by the same recursion), a derivation over Δ interpreted at this point gives a tower on ⟦t[σ]⟧γ.
+6. **Certificates (coinduction).**
+   - A closure certificate (§9.2) gives a family 𝒮 of templates and, for each template, recipes for the ∃-clauses whose marked clause cells are again instances of 𝒮, generic towers, or coherence-case cells.
+   - Interpreted in M, the instances form a family R ⊆ 𝒩 × Cell together with a map R → F(R ⊔ Tow) that is the recipe. Generic towers are taken from τ. The coherence-case cells use (S-coh′), whose own instances form a family of the same kind.
+   - The final coalgebra gives the unique coalgebra map R ⊔ Tow → Tow that is the identity on Tow. It sends each instance to a tower. This is the greatest-postfixed-point argument (BM 2406.12127 §3.4) in coalgebraic form.
+   - An entailment certificate P ⊑ Q is the same construction with R := {(Q, x) : x has a P-tower}.
+   - (S-coh′) is the special case where 𝒮 is the coherence-case cohs of passing schemes, and the recipes are step 2 of its proof.
+7. **Decidability is not used.** The interpretation needs only that evidence terms are finite and well typed. That is what the checker decides. ∎
+
+**What this does and does not cover.**
+- *(COH) over marked contexts.* By `design-decisions.md` §9.1, a P-marked variable adjoins its clause cells to F(Δ, μ) as generators, unfolded level by level. A tower τ gives an algebra map F(Δ, μ) → M extending γ, sending the adjoined cells to the tower's components. So a head accepted over F(Δ, μ) is interpreted by the image of its forced value, and soundness of (COH) over scheme-marked contexts reduces to soundness of the unmarked rule over the free object, which is assumed.
+  - For `inv` the kernel uses the stronger localisation F[M⁻¹, O] (U1), and that needs the Inv-specific fact that an Inv-tower makes the cell invertible in M. This is (COH-inv)'s own soundness, not a generic rule.
+- *Scheme-specific closure rules* (Inv's (INV-fac), (OP-inv), Ps's (PS-fac), (OBJ-k), (OBJ-seg)) keep their own soundness proofs, as before. The built-in ones are recorded as built-in certificates (`design-decisions.md` §9.1). The certificate form of each is item S35(f), which is Agda work.
+- *Weak models.* Nothing above uses strictness. The theorem holds in any model of the unmarked kernel. Towers there are towers of cells of that model.
+
+**Agda.** Not written. The natural encoding is a coinductive record for Tow over an abstract model interface, with the five rules as functions and a certificate as a coalgebra. It belongs with S35(d), (f) (projections, ∀-clauses, certificates) and is owned by T1M.

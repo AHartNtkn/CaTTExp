@@ -111,6 +111,64 @@ Its semantic content (the collage with these homs is a cocartesian fibration wit
 
 **R-U's fibre clauses [proved here, relative to INIT].** If U is built by INIT (§4.3), its fibre over `node(ts)` is computed by Lambek's lemma plus DESC-grpd over the set Θ₀ (pullback along a point of a set preserves the colimits in Φ). No separate fibre clause is needed.
 
+### 3.4 One descent schema (S41(b), S42) [proposal; derivations proved here, sketch]
+
+*Added 2026-12-14 by UFREE, answering the design-preference audit (`design-preference-audit.md` §2.4(b), §2.5): DESC was seven clauses with informally described premises and no named conclusions.*
+
+**The computed shape.** Let Γ be a finite context (the index of a diagram), μ a marking of some of its positive-dimensional variables, and γ a diagram over Γ (a substitution, as for every limit and colimit rule of chapter 6). The **descent-data context** Desc^μ(Γ; γ) is computed from Γ by the cylinder construction of chapter 5:
+- take the Gray cylinder Γ ⊗ D¹, substitute γ for its end Γ × {1}, and mark `inv` every transversal cell over a positive-dimensional variable (the cylinder cell of an object variable x is a map p_x : E_x → γ(x); that of a k-cell variable c is an invertible (k+1)-cell saying that E_c lies over γ(c));
+- for each object variable x, add the cocartesian structure of p_x (the left adjoint ℓ_x and its invertible unit, §3.1);
+- for each **marked** 1-cell variable f : x → y, mark `inv` the comparison E_x → γ(x) ×_{γ(y)} E_y (the square over γ(f) is a pullback).
+
+So a substitution into Desc^μ(Γ; γ) is exactly a Γ-shaped diagram E of cocartesian fibrations over γ, with arbitrary maps E_f over unmarked arrows and cartesian ones over marked arrows: the lax gluing data of DESC-or, and for μ = everything the gluing data of DESC-glue. This is the same move as chapter 5's Cone(Γ): a context function computed by recursion on the variables of Γ, whose higher compatibility cells are the cylinder's, not described in words.
+
+**The schema.** Let S := colim^μ_Γ[γ] be the partially lax colimit (chapter 6, lax along unmarked variables). Restriction along the cocone legs is a substitution map
+
+  R_μ : Fib(S) → Desc^μ(Γ; γ),    (E, p, ℓ, unit) ↦ (ι_x*E, the restricted maps and cells),
+
+where Fib(S) is the context of a cocartesian fibration over S. **DESC is the LIFT schema of chapter 7 (§7.1) for R_μ**, with named heads:
+
+```
+(DESC₀)     e : Desc^μ(Γ; γ)
+            ⟹  glue^μ_Γ(e) : ⋆,   gp^μ_Γ(e) : glue^μ_Γ(e) → S  with its cocartesian structure,
+                and an invertible cell  R_μ(glue, gp) ≅ e   (a level-1 cell of Desc^μ, i.e. a
+                substitution into its cylinder)
+(DESC_{k+1}) u, u′ parallel k-cells of Fib(S),  θ : R_μ u → R_μ u′
+            ⟹  a cell v : u → u′ over S  and an invertible cell  R_μ v ≅ θ
+(DESC-univ)  μ marks every positive-dimensional variable  ⟹  the comparison
+            colim_Γ[E] → glue^μ_Γ(e), induced by the cocone of restrictions, is inv
+(DESC-tr)   Y a groupoid: families over Y with n-truncated fibres descend uniquely
+            along the unit Y → ‖Y‖_{n+1}
+```
+
+DESC₁ is "maps over S between glued fibrations are glued from compatible maps"; DESC₁ at u = u′ with θ invertible, together with DESC₀, is uniqueness of gluing; the higher levels are uniqueness at every level. DESC-univ is a mark clause on the heads, in the style of (UNI-inv). The new heads glue, gp, their cocartesian structure and the DESC_{k} fillers go into spec §1.6's table. DESC-univ is stated only for the all-marked case because universality fails at oriented colimits (§3.2).
+
+**What the old clauses become.**
+
+| Old clause | Now |
+|---|---|
+| DESC-glue, DESC-uni | DESC₀ and DESC_{≥1} at μ = all |
+| DESC-or | DESC₀ and DESC_{≥1} at a general μ |
+| DESC-univ | the mark clause DESC-univ |
+| DESC-pb | a theorem of the definition of cocartesian fibration (RV, FYL §5.2), as before |
+| DESC-grpd for diagrams of groupoids | **derived**: Lemma G0 below makes every map into a groupoid cocartesian, so the schema applies with no condition |
+| DESC-grpd for coproducts (finite discrete index), U-⊔ | **derived**: Prop. U below |
+| DESC-grpd for a general groupoid index of arbitrary objects | **derived** from the object-mark clause (O-colim) (`object-marks.md` §7: a pseudo colimit of grpd objects is grpd, for any index, so colim_K ⊤ is grpd); proof as for Prop. U with ⊤ ⊔ ⊤ replaced by colim_K ⊤ |
+| DESC-tr | still its own clause; whether it follows from the finite-colimit schema is the outbox question `conjectures/outbox/truncation-descent.md` (does finite descent imply DESC-tr?) |
+
+So the descent part of the list is **one LIFT schema over a computed shape, one mark clause, and DESC-tr**.
+
+**Lemma G0 [proved here, sketch].** If B is a groupoid (every cell invertible, by marks), every map p : E → B is a cocartesian fibration. *Proof.* Put ℓ(e, f : pe → b) := 1_e. The unit (e, f) → r(1_e) = (e, 1_{pe}) is (1_e, f⁻¹), invertible. For τ : e′ → e″ in E, maps 1_e → τ in [⟦D¹⟧, E] are determined by their first component u : e → e′, and so are maps (e, f) → (e′, pτ) in p ↓ B, since the second component is forced to be pτ ∘ pu ∘ f⁻¹ (unique up to a contractible choice because f is invertible). So ℓ ⊣ r with invertible unit. The inverses come from (DES). ∎
+
+**Prop. U (universality and disjointness of finite coproducts) [proved here, sketch].** From DESC with μ = all, along the coproduct (a colimit over a discrete index):
+1. *Disjointness.* The summand inclusion i_A : A → A ⊔ B and ∅ → B are cocartesian (no arrow leaves A; ∅ vacuously). DESC₀ glues id_A over A and ∅ → B over B to some E → A ⊔ B, and DESC-univ gives E ≃ A ⊔ ∅ ≃ A over A ⊔ B, so A ×_{A⊔B} B ≃ ∅.
+2. *Every map into 2 := ⊤ ⊔ ⊤ is cocartesian.* By step 1 the homs of 2 between different summands are empty, and within a summand they are those of ⊤, so 2 is a groupoid (discrete) and Lemma G0 applies.
+3. *Universality for every map.* For any c : W → A ⊔ B, compose with A ⊔ B → 2. W → 2 is cocartesian (step 2), so DESC-univ gives W ≃ W₀ ⊔ W₁ with W_i the fibre over i. The map A ⊔ B → 2 is the gluing of A → ⊤ and B → ⊤ (DESC₀ and DESC₁), so its fibres are A and B, and W_0 ≃ W ×_{A⊔B} A. ∎
+
+So U-⊔ (ledger F12d) is a **theorem of DESC**, not a rule. U-∅ (pullbacks of ∅ are ∅) is the case of an empty coproduct: any map W → ∅ is cocartesian (vacuous lifts), and DESC-univ over the empty diagram gives W ≃ ∅. F12d's role ("a rule weaker than DESC, in case DESC is restricted") is then a remark: U-⊔ and U-∅ are what remains of DESC if DESC is ever restricted to coproducts.
+
+**Status.** The schema and the table: proposal, adopted into spec §9.2 (2026-12-14). Soundness is the soundness of the old clauses (researcher answer, verified 2026-11-21), since DESC₀/DESC_{≥1} say exactly what DESC-glue, DESC-uni and DESC-or said, now over a computed shape. Lemma G0 and Prop. U: [sketch]. DESC-tr: open as an instance (outbox).
+
 ---
 
 ## 4. Candidate C: initial models of positive contexts (INIT), the impredicative quantifier
@@ -240,7 +298,7 @@ This is a non-derivability result for T-hom⁻. Non-admissibility would need T-h
 
 The 1-truncated shadow is **[agda]** `CaTTExp.Descent.TruncGrpdModel`. It shows trunc′ is closed under T-cum, T-unit, products, comma objects, T-hom and T-coprod, and that `[1]` is not trunc′ ≥ 1 (the relative premise is not encoded). T-init and general weighted limits are argued, not encoded.
 
-**Soundness checks, 1-truncated [agda].** `CaTTExp.Descent.TruncHomInv` covers T-hom⁻ on global points: sound at n = −1, the counterexample at n = 0, sound at n = 0 with the groupoid premise, and vacuous at n ≥ 1. `CaTTExp.Descent.TInit` covers T-init at n = 0 for finitary signatures without cells: any 2-categorically initial algebra with trunc 0 parameters is trunc 0, and the tree category is such an algebra. Inv marks and the content at n ≥ 1 stay argued.
+**Soundness checks, 1-truncated [agda].** `CaTTExp.Descent.TruncHomInv` covers T-hom⁻ on global points: sound at n = −1, the counterexample at n = 0, sound at n = 0 with the groupoid premise, and vacuous at n ≥ 1. `CaTTExp.Descent.TInit` covers T-init at n = 0 for finitary signatures without cells: any 2-categorically initial algebra with trunc 0 parameters is trunc 0, and the tree category is such an algebra. `CaTTExp.Descent.TInitInv` (2026-12-14) adds inv marks on unary parameter-free operations (ℤ's s): any 2-categorically initial inv-model with trunc 0 parameters is trunc 0, by a retract onto normal-form trees with formal inverses; that tree category is itself initial (`TC-initial`), so the hypothesis is satisfiable. Inv marks on operations with parameters or higher arity, and the content at n ≥ 1, stay argued.
 
 **Status of T-init's derivability [conj].** The syntax-directed rules never conclude `μΔ trunc n` directly. But for some contexts, μΔ may be shown n-truncated by encode–decode, with a code family built by INIT over `μΔ × μΔ` and then T-hom⁻, as HoTT does for W-types. So T-init may be derivable from T-hom⁻ + INIT + DESC; this is open **[conj]**, F10g. Two general clauses replace two rules about specific objects (T-graph, T-loc), and every future INIT instance gets its truncation level from T-init with no new rule.
 

@@ -777,11 +777,11 @@ U2's object marks are exactly those that impose equations on inner letters. On p
 
 ### 9.4 What remains (owner: this thread)
 
-- Soundness of the generic scheme rules ((S-mark), (S-proj), (S-intro), (S-∀), (S-sub)) is a sketch in `mark-schemes.md` §2. The proof is due.
+- ~~Soundness of the generic scheme rules ((S-mark), (S-proj), (S-intro), (S-∀), (S-sub)) is a sketch in `mark-schemes.md` §2. The proof is due.~~ Proved 2026-12-14 (`mark-schemes.md` §9.5, Theorem 9.5): towers are the final coalgebra of a polynomial functor, the rules are its projections, Lambek inverse and reindexing, and certificates are coalgebras. Agda for it joins S35 (d), (f).
 - Agda work, S35 (d) and (f):
   - projections on evidence and ∀-clauses;
   - closure certificates as data, with the RInv instance;
   - the entailment certificate.
-- (S-coh′) is suspension-stable in uniform L (S35 (e′)).
+- ~~(S-coh′) is suspension-stable in uniform L (S35 (e′)).~~ Settled 2026-12-14 (`mark-schemes.md` §9.1, Lemma D): general suspension stability of coherence-case acceptance is false in uniform L (the stationary split (7) suspends to the inner strip), but the generic check only evaluates over disks, where F_V(Dᵐ) is the strict globe, so the check is suspension-stable.
 
 **What would overturn this.** A scheme whose generic rules are unsound for a reason the closure certificate cannot see would send (a) back to (i) plus named extra schemes. The likely place to look is a proof-relevant scheme's projections.

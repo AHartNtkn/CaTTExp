@@ -11,7 +11,8 @@
 -- each scheme is presented at dimensions 1 and 2, and the clause marks
 -- that land in dimension 3 name a scheme with no encoded presentation
 -- (`InvHi`, `RInvHi`), which accepts only the evidence forms that do not
--- need one: `hyp`, `old` (Inv only) and `cohS` (by assumed suspension).
+-- need one: `hyp`, `old` (Inv only) and `cohS` (by suspension, on paper:
+-- notes/mark-schemes.md §9.1 Lemma D).
 --
 -- Evidence that t carries scheme S:
 --   hyp            t is a variable marked S in the context
@@ -40,7 +41,8 @@
 --    counterexample to the earlier (S-coh) sketch) fails, and 1_f is
 --    refused for it. That the generic check implies the rule for every
 --    coherence-case coh is on paper (§9.1); the dimension-3 names reuse
---    the dimension-2 check by suspension invariance, assumed.
+--    the dimension-2 check by suspension invariance (on paper, §9.1 Lemma D;
+--    not checked here).
 --  * RInv, "t has a right inverse whose counit has a right inverse, and
 --    so on", evaluated on two contexts, including a two-level tower
 --    closed by a hypothesis at dimension 3. That the `inv` marks cannot
@@ -51,7 +53,7 @@
 -- Scope, stated honestly:
 --  * Schemes are presented at dimensions 1 and 2 only. The dimension-3
 --    names (`InvHi`, `RInvHi`) have no presentation; besides `hyp` (and
---    `old` for Inv) they accept `cohS`, through the suspension assumption.
+--    `old` for Inv) they accept `cohS`, through suspension invariance (paper, Lemma D).
 --  * The scheme marks `sm` are assumed well-formed: `hyp` does not check
 --    the dimension of the marked variable, and `old e` does not check
 --    the dimension of t (the S21 layer's `inv` is one predicate across

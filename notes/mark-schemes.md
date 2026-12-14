@@ -349,4 +349,9 @@ Here cᵢ ranges over the cells of the instantiated clause type, and ⟦Π⟧(x)
 - *Scheme-specific closure rules* (Inv's (INV-fac), (OP-inv), Ps's (PS-fac), (OBJ-k), (OBJ-seg)) keep their own soundness proofs, as before. The built-in ones are recorded as built-in certificates (`design-decisions.md` §9.1). The certificate form of each is item S35(f), which is Agda work.
 - *Weak models.* Nothing above uses strictness. The theorem holds in any model of the unmarked kernel. Towers there are towers of cells of that model.
 
-**Agda.** Not written. The natural encoding is a coinductive record for Tow over an abstract model interface, with the five rules as functions and a certificate as a coalgebra. It belongs with S35(d), (f) (projections, ∀-clauses, certificates) and is owned by T1M.
+**Agda** (`src/CaTTExp/Schemes/Tower.agda`, 2026-12-14). Over an abstract scheme signature (the data of F), `Tow` is a coinductive record. The module has:
+- projections and their towers (S-proj), the ∀-component (S-∀), and `intro` with its computation laws (S-intro, only where there are no ∀-instances);
+- evidence composed with substitutions (S-sub);
+- `Cert R` and `unfold` for closure certificates, and `Entail` for entailment certificates.
+
+The instance is a strict toy model, the Inv scheme over the endofunctions of Bool. Towers give two-sided inverses, a constant function has none, the two bijections have towers, and closure of Inv under composition is a closure certificate (`compCert`, `tow-comp`). This is S35 (d)'s projections and ∀-clauses and S35 (f)'s certificates, at the level of the semantics. It does not check that the kernel's syntax denotes a signature (the unmarked kernel's soundness), nor uniqueness of the coalgebra map.

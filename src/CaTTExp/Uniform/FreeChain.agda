@@ -152,9 +152,10 @@ open Cell public
 ------------------------------------------------------------------------
 -- Interpretation of FreeAll terms, given tables for the generators.
 
--- The comparison operations are read strictly: a comparison cell is
--- the identity on the composite of its two operands along its cut
--- (in a strict ω-category every interchange comparison is an identity).
+-- The comparison operations, and the tagged operations (cut
+-- S.tagCut), are read strictly: such a cell is the identity on the
+-- composite of its two operands along its cut (in a strict ω-category
+-- every interchange comparison is an identity).
 cmpCut : S.CmpOp → Nat
 cmpCut S.iotaO = 1
 cmpCut _       = 0
@@ -170,6 +171,7 @@ module Eval (genTab : Nat → Nat → Tab) where
   ev (lft k n x y)   = cut n (along (k ∸ 1) (cut k (ev x)) (ev y))
   ev (rgt k n x y)   = cut n (along (k ∸ 1) (ev x) (cut k (ev y)))
   ev (cmp o x y)     = cut (S.cmpDim o ∸ 1) (along (cmpCut o) (ev x) (ev y))
+  ev (opT t x y)     = cut (S.tagBase t) (along (S.tagCut t) (ev x) (ev y))
 
   -- schema terms, under a valuation of their variables
   evS : (String → Tab) → S.Tm → Tab
@@ -181,6 +183,7 @@ module Eval (genTab : Nat → Nat → Tab) where
   evS ρ (S.lft k n x y)  = cut n (along (k ∸ 1) (cut k (evS ρ x)) (evS ρ y))
   evS ρ (S.rgt k n x y)  = cut n (along (k ∸ 1) (evS ρ x) (cut k (evS ρ y)))
   evS ρ (S.cmp o x y)    = cut (S.cmpDim o ∸ 1) (along (cmpCut o) (evS ρ x) (evS ρ y))
+  evS ρ (S.opT t x y)    = cut (S.tagBase t) (along (S.tagCut t) (evS ρ x) (evS ρ y))
 
   ev-sub : ∀ σ s → ev (sub σ s) ≡ evS (λ x → ev (σ x)) s
   ev-sub σ (S.v _ x)       = refl
@@ -191,6 +194,7 @@ module Eval (genTab : Nat → Nat → Tab) where
   ev-sub σ (S.lft k n x y) = cong₂ (λ A B → cut n (along (k ∸ 1) (cut k A) B)) (ev-sub σ x) (ev-sub σ y)
   ev-sub σ (S.rgt k n x y) = cong₂ (λ A B → cut n (along (k ∸ 1) A (cut k B))) (ev-sub σ x) (ev-sub σ y)
   ev-sub σ (S.cmp o x y)   = cong₂ (λ A B → cut (S.cmpDim o ∸ 1) (along (cmpCut o) A B)) (ev-sub σ x) (ev-sub σ y)
+  ev-sub σ (S.opT t x y)   = cong₂ (λ A B → cut (S.tagBase t) (along (S.tagCut t) A B)) (ev-sub σ x) (ev-sub σ y)
 
 ------------------------------------------------------------------------
 -- Arithmetic on comparisons.
@@ -463,6 +467,98 @@ cut-along m κ {p} {q} {A} {B} eA eB pm qm κm = cut-cell m {along κ A B} (Cell
 ------------------------------------------------------------------------
 -- Schema terms: pastes, faces and units of cells.
 
+------------------------------------------------------------------------
+-- The top-cut elementary square in every degree m = k + 2, read
+-- strictly.  Both boundary composites of SigP.squareOp m,
+--   sqSrcT m F G = comp m (lft (m-1) m (src F) G) (rgt (m-1) m F (tgt G))
+--   sqTgtT m F G = comp m (rgt (m-1) m F (src G)) (lft (m-1) m (tgt F) G),
+-- evaluate (sqSTab, sqTTab) to the composite cut m (along k F G), for
+-- arbitrary tables F, G (no adjacency hypothesis is needed).
+sqSTab sqTTab : Nat → Tab → Tab → Tab
+sqSTab k F G = cut (suc (suc k)) (along (suc k)
+  (cut (suc (suc k)) (along k (cut (suc k) (trunc (suc k) false F)) G))
+  (cut (suc (suc k)) (along k F (cut (suc k) (trunc (suc k) true G)))))
+sqTTab k F G = cut (suc (suc k)) (along (suc k)
+  (cut (suc (suc k)) (along k F (cut (suc k) (trunc (suc k) false G))))
+  (cut (suc (suc k)) (along k (cut (suc k) (trunc (suc k) true F)) G)))
+
+private
+  sq-lt1 : ∀ k → (k <ℕ suc k) ≡ true
+  sq-lt1 zero = refl
+  sq-lt1 (suc k) = sq-lt1 k
+  sq-lt2 : ∀ k → (k <ℕ suc (suc k)) ≡ true
+  sq-lt2 zero = refl
+  sq-lt2 (suc k) = sq-lt2 k
+  sq-nlt1 : ∀ k → (suc k <ℕ k) ≡ false
+  sq-nlt1 zero = refl
+  sq-nlt1 (suc k) = sq-nlt1 k
+  sq-ne1 : ∀ k → (suc k ==ℕ k) ≡ false
+  sq-ne1 zero = refl
+  sq-ne1 (suc k) = sq-ne1 k
+  sq-nlt2 : ∀ k → (suc (suc k) <ℕ k) ≡ false
+  sq-nlt2 zero = refl
+  sq-nlt2 (suc k) = sq-nlt2 k
+  sq-ne2 : ∀ k → (suc (suc k) ==ℕ k) ≡ false
+  sq-ne2 zero = refl
+  sq-ne2 (suc k) = sq-ne2 k
+  sq+comm : ∀ a b → a + b ≡ b + a
+  sq+comm zero zero = refl
+  sq+comm zero (suc b) = cong suc (sq+comm zero b)
+  sq+comm (suc a) b = trans (cong suc (sq+comm a b)) (sym (+-suc b a))
+    where
+    +-suc : ∀ b a → b + suc a ≡ suc (b + a)
+    +-suc zero a = refl
+    +-suc (suc b) a = cong suc (+-suc b a)
+
+  sq+0 : ∀ a → a + 0 ≡ a
+  sq+0 zero = refl
+  sq+0 (suc a) = cong suc (sq+0 a)
+  sq-gap : ∀ k i → T (k <ℕ i) → T (i <ℕ suc k) → ⊥
+  sq-gap zero (suc i) _ ()
+  sq-gap (suc k) (suc i) p q = sq-gap k i p q
+
+sq-src : ∀ k F G → sqSTab k F G ≗ cut (suc (suc k)) (along k F G)
+sq-src k F G i b c with ord3 i k
+... | LT p rewrite T→≡ p | T→≡ (<-trans′ i k (suc k) p (subst T (sym (sq-lt1 k)) tt))
+                 | T→≡ (<-trans′ i k (suc (suc k)) p (subst T (sym (sq-lt2 k)) tt)) = refl
+... | EQ refl rewrite <-irr k | ==-refl k | sq-lt1 k | sq-lt2 k with b
+...   | true = refl
+...   | false = refl
+sq-src k F G i b c | GT p with ord3 i (suc k)
+... | LT q = ⊥-elim (sq-gap k i p q)
+... | EQ refl rewrite sq-nlt1 k | sq-ne1 k | <-irr k | ==-refl k | sq-lt1 k with b
+...   | true = refl
+...   | false = refl
+sq-src k F G i b c | GT p | GT q with ord3 i (suc (suc k))
+... | LT r = ⊥-elim (sq-gap (suc k) i q r)
+... | EQ refl rewrite sq-nlt2 k | sq-ne2 k | sq-nlt1 k | sq-ne1 k | <-irr k | ==-refl k =
+  trans (cong (G (suc (suc k)) false c +_) (sq+0 (F (suc (suc k)) false c))) (sq+comm (G (suc (suc k)) false c) (F (suc (suc k)) false c))
+... | GT r = trans (tr-gt (suc (suc k)) false (along (suc k)
+  (cut (suc (suc k)) (along k (cut (suc k) (trunc (suc k) false F)) G))
+  (cut (suc (suc k)) (along k F (cut (suc k) (trunc (suc k) true G))))) i b c r)
+  (sym (tr-gt (suc (suc k)) false (along k F G) i b c r))
+
+sq-tgt : ∀ k F G → sqTTab k F G ≗ cut (suc (suc k)) (along k F G)
+sq-tgt k F G i b c with ord3 i k
+... | LT p rewrite T→≡ p | T→≡ (<-trans′ i k (suc k) p (subst T (sym (sq-lt1 k)) tt))
+                 | T→≡ (<-trans′ i k (suc (suc k)) p (subst T (sym (sq-lt2 k)) tt)) = refl
+... | EQ refl rewrite <-irr k | ==-refl k | sq-lt1 k | sq-lt2 k with b
+...   | true = refl
+...   | false = refl
+sq-tgt k F G i b c | GT p with ord3 i (suc k)
+... | LT q = ⊥-elim (sq-gap k i p q)
+... | EQ refl rewrite sq-nlt1 k | sq-ne1 k | <-irr k | ==-refl k | sq-lt1 k with b
+...   | true = refl
+...   | false = refl
+sq-tgt k F G i b c | GT p | GT q with ord3 i (suc (suc k))
+... | LT r = ⊥-elim (sq-gap (suc k) i q r)
+... | EQ refl rewrite sq-nlt2 k | sq-ne2 k | sq-nlt1 k | sq-ne1 k | <-irr k | ==-refl k =
+  cong (_+ G (suc (suc k)) false c) (sq+0 (F (suc (suc k)) false c))
+... | GT r = trans (tr-gt (suc (suc k)) false (along (suc k)
+  (cut (suc (suc k)) (along k F (cut (suc k) (trunc (suc k) false G))))
+  (cut (suc (suc k)) (along k (cut (suc k) (trunc (suc k) true F)) G))) i b c r)
+  (sym (tr-gt (suc (suc k)) false (along k F G) i b c r))
+
 module Terms (genTab : Nat → Nat → Tab) where
   open Eval genTab
 
@@ -667,6 +763,7 @@ module Chain (GS : GenSet) (genTab : Nat → Nat → Tab)
   Cell-ev (cmp S.tO x y)    = Cell-cut-suc 3 _
   Cell-ev (cmp S.iotaO x y) = Cell-cut-suc 3 _
   Cell-ev (cmp S.hO x y)    = Cell-cut-suc 3 _
+  Cell-ev (opT t x y)       = Cell-cut-suc (S.tagBase t) _
 
   evM : FTm → Maybe Tab
   evM X = just (ev X)

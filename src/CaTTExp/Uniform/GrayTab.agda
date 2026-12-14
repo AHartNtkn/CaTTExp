@@ -195,6 +195,10 @@ module Eval {O K : Set} (gen : Nat → String → Tab O K)
   ev (lft k n x y) = apply (lftSh k n) (in2 (ev x) (ev y))
   ev (rgt k n x y) = apply (rgtSh k n) (in2 (ev x) (ev y))
   ev (cmp o x y)   = cm o (ev x) (ev y)
+  -- tagged operations are outside P (degree ≤ 4); no Gray reading
+  -- of them is claimed here: they are read as the identity table of
+  -- their dimension on their first argument's table
+  ev (opT t x y)   = apply (idSh (tagBase t)) (in1 (ev x))
 
 -- The argument dimensions of each comparison.
 argDims : CmpOp → Nat × Nat
@@ -242,6 +246,7 @@ leaves (comp _ x y)  = leaves x ++ leaves y
 leaves (lft _ _ x y) = leaves x ++ leaves y
 leaves (rgt _ _ x y) = leaves x ++ leaves y
 leaves (cmp _ x y)   = leaves x ++ leaves y
+leaves (opT _ x y)   = leaves x ++ leaves y
 
 ------------------------------------------------------------------------
 -- Congruence.
@@ -309,6 +314,7 @@ module _ {O K : Set} where
     (in2-cong (ev-cong c x (λ m → h (∈-++ˡ (leaves y) m))) (ev-cong c y (λ m → h (∈-++ʳ (leaves x) m))))
   ev-cong c (cmp o x y)   h =
     c o (ev-cong c x (λ m → h (∈-++ˡ (leaves y) m))) (ev-cong c y (λ m → h (∈-++ʳ (leaves x) m)))
+  ev-cong c (opT t x y)   h = apply-cong (idSh (tagBase t)) (in1-cong (ev-cong c x (λ m → h (∈-++ˡ (leaves y) m))))
 
   env-cong : ∀ {X X′ Y Y′ : Tab O K} → X ≈T X′ → Y ≈T Y′ → ∀ d nm → env X Y d nm ≈T env X′ Y′ d nm
   env-cong a b d nm = if-cong _≈T_ (primStringEquality nm "x0") a b
@@ -432,6 +438,8 @@ module Hom {O O′ K L : Set} (ρo : O → O′) (ρ : K → SExp L) where
   ev-hom {gen} {gen′} {cm} {cm′} hc cc (cmp o x y) h =
     ≈T-trans (hc o (Eval.ev gen cm x) (Eval.ev gen cm y))
       (cc o (ev-hom hc cc x (λ m → h (∈-++ˡ (leaves y) m))) (ev-hom hc cc y (λ m → h (∈-++ʳ (leaves x) m))))
+  ev-hom {gen} {gen′} {cm} {cm′} hc cc (opT t x y) h =
+    apply-hom′ (idSh (tagBase t)) (in1 (Eval.ev gen cm x)) (in1 (Eval.ev gen′ cm′ x)) (λ _ → ev-hom hc cc x (λ m → h (∈-++ˡ (leaves y) m)))
 
   two {gen} {gen′} {cm} {cm′} hc cc x y h i =
     ≈T-trans (in2-hom (Eval.ev gen cm x) (Eval.ev gen cm y) i)

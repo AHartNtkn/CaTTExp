@@ -662,6 +662,7 @@ import CaTTExp.Uniform.JoinTransport
 import CaTTExp.Uniform.G24Commutator
 import CaTTExp.Uniform.InnerTrivial
 import CaTTExp.Uniform.GrayHom
+import CaTTExp.Uniform.GraySquares
 import CaTTExp.Uniform.Gray3
 import CaTTExp.Uniform.MarksRepairedClauses
 import CaTTExp.Uniform.NoSplitMarks

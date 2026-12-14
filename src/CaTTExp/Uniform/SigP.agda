@@ -37,6 +37,14 @@ module CaTTExp.Uniform.SigP where
 data CmpOp : Set where
   chiO rO tO iotaO hO : CmpOp
 
+-- Operation tags beyond the five binary comparisons (S50 (b);
+-- notes/uniform-checker.md §1.10): the elementary top-cut square on two
+-- n-cells, in every degree n (sqT n; δ is sqT 4), and the other
+-- directed 5-cells of `rules` (W, N_L, N_R, U_r, U_t).
+data Tag : Set where
+  sqT : Nat → Tag
+  wT nLT nRT urT utT : Tag
+
 data Tm : Set where
   v    : Nat → String → Tm             -- a variable of the given dimension
   sF   : Nat → Tm → Tm                 -- s_n of an n-cell
@@ -46,10 +54,25 @@ data Tm : Set where
   lft  : Nat → Nat → Tm → Tm → Tm      -- left_{k,n}: a k-cell acting on an n-cell
   rgt  : Nat → Nat → Tm → Tm → Tm      -- right_{k,n}: an n-cell acted on by a k-cell
   cmp  : CmpOp → Tm → Tm → Tm
+  opT  : Tag → Tm → Tm → Tm            -- a tagged operation on two cells
 
 cmpDim : CmpOp → Nat
 cmpDim chiO = 3
 cmpDim _    = 4
+
+-- the dimension of a tagged operation's result is suc (tagBase t)
+tagBase : Tag → Nat
+tagBase (sqT n) = n
+tagBase _       = 4
+
+-- the cut along which its two operands meet
+tagCut : Tag → Nat
+tagCut (sqT n) = n ∸ 2
+tagCut wT      = 0
+tagCut nLT     = 1
+tagCut nRT     = 1
+tagCut urT     = 0
+tagCut utT     = 0
 
 dim : Tm → Nat
 dim (v d _)       = d
@@ -60,6 +83,7 @@ dim (comp n _ _)  = n
 dim (lft _ n _ _) = n
 dim (rgt _ n _ _) = n
 dim (cmp o _ _)   = cmpDim o
+dim (opT t _ _)   = suc (tagBase t)
 
 -- Top composition or a single primitive whisker, arguments in order.
 paste : Tm → Tm → Tm
@@ -579,3 +603,36 @@ operationsUpTo N = concatMapL sesquiOps (range 1 (suc N)) ++ compOps
 
 equationsUpTo : Nat → List Schema
 equationsUpTo N = concatMapL sesqui (range 1 (suc N)) ++ comparisons ++ outerEqs
+
+------------------------------------------------------------------------
+-- The directed 5-cell schemas of `rules` as operations (S50 (b)): the
+-- operation tagged t applied to the schema's two variables, with the
+-- schema's guards, source lhs and target rhs. δ is the square sqT 4
+-- (below), so it is not repeated here.
+
+ruleOp : Tag → Schema → List OpSpec
+ruleOp t (schema nm (x ∷ y ∷ []) gs l r) = opSpec nm (x ∷ y ∷ []) gs (opT t x y) l r ∷ []
+ruleOp t _ = []
+
+ruleOps : List OpSpec
+ruleOps = go (just wT ∷ nothing ∷ just nLT ∷ just nRT ∷ just urT ∷ just utT ∷ []) rules
+  where
+  go : List (Maybe Tag) → List Schema → List OpSpec
+  go (just t ∷ ts)  (e ∷ es) = ruleOp t e ++ go ts es
+  go (nothing ∷ ts) (e ∷ es) = go ts es
+  go _              _        = []
+
+-- The elementary square at the top cut on two n-cells F, G composable
+-- along their (n−2)-boundary:
+--   (s F ◁ G)·(F ▷ t G)  ⇒  (F ▷ s G)·(t F ◁ G).
+-- At n = 3 this is ι's boundary, at n = 4 δ's.
+sqSrcT sqTgtT : Nat → Tm → Tm → Tm
+sqSrcT n F G = comp n (lft (n ∸ 1) n (src F) G) (rgt (n ∸ 1) n F (tgt G))
+sqTgtT n F G = comp n (rgt (n ∸ 1) n F (src G)) (lft (n ∸ 1) n (tgt F) G)
+
+squareOp : Nat → OpSpec
+squareOp n = opSpec ("square " & showN n) (F ∷ G ∷ []) (adjacent F G (n ∸ 2) ∷ [])
+                    (opT (sqT n) F G) (sqSrcT n F G) (sqTgtT n F G)
+  where
+  F G : Tm
+  F = v n "F" ; G = v n "G"

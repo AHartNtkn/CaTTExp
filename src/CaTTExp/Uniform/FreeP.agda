@@ -47,6 +47,7 @@ sub σ (comp n x y)  = comp n (sub σ x) (sub σ y)
 sub σ (lft k n x y) = lft k n (sub σ x) (sub σ y)
 sub σ (rgt k n x y) = rgt k n (sub σ x) (sub σ y)
 sub σ (cmp o x y)   = cmp o (sub σ x) (sub σ y)
+sub σ (opT t x y)   = opT t (sub σ x) (sub σ y)
 
 varName : Tm → String
 varName (v _ x) = x

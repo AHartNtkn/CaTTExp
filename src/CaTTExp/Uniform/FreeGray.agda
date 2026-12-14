@@ -141,6 +141,8 @@ module _ {O K : Set} where
     clean-ev (lft k n x y) = clean-apply (lftSh k n) (in2 (ev x) (ev y))
     clean-ev (rgt k n x y) = clean-apply (rgtSh k n) (in2 (ev x) (ev y))
     clean-ev (cmp o x y)   = clean-cmAll o (ev x) (ev y)
+    -- placeholder: opT is outside P (degree ≤ 4); no reading of it is claimed
+    clean-ev (opT t x y)   = clean-apply (idSh (tagBase t)) (in1 (ev x))
 
     dm-ev : ∀ u → dm (ev u) ≡ dim u
     dm-ev (v d x)       = gc-dm d x
@@ -151,6 +153,7 @@ module _ {O K : Set} where
     dm-ev (lft k n x y) = refl
     dm-ev (rgt k n x y) = refl
     dm-ev (cmp o x y)   = dm-cmAll o (ev x) (ev y)
+    dm-ev (opT t x y)   = refl
 
 -- The reading commutes with substitution.
 sub-ev : ∀ {O K} (gt : Nat → String → Tab O K) (σ : Sub) u →
@@ -163,6 +166,7 @@ sub-ev gt σ (comp n x y)  = cong₂ (λ X Y → apply (compSh n) (in2 X Y)) (su
 sub-ev gt σ (lft k n x y) = cong₂ (λ X Y → apply (lftSh k n) (in2 X Y)) (sub-ev gt σ x) (sub-ev gt σ y)
 sub-ev gt σ (rgt k n x y) = cong₂ (λ X Y → apply (rgtSh k n) (in2 X Y)) (sub-ev gt σ x) (sub-ev gt σ y)
 sub-ev gt σ (cmp o x y)   = cong₂ (cmAll o) (sub-ev gt σ x) (sub-ev gt σ y)
+sub-ev gt σ (opT t x y)   = cong (λ X → apply (idSh (tagBase t)) (in1 X)) (sub-ev gt σ x)
 
 ------------------------------------------------------------------------
 -- Symbolic letters and the table of a schema variable.

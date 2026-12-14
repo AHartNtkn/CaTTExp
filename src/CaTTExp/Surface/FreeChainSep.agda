@@ -12,8 +12,11 @@
 -- are then exactly the tables of its face variables (`gsrc-ok`,
 -- `gtgt-ok`), so CaTTExp.Uniform.FreeChain.ChainEqs and
 -- CaTTExp.Uniform.FreeChainP4.ChainP4 give FreeAll models of presS and
--- of presP4ω on `genSet Γ`, and by soundness, in F_presS(Γ) and (module
--- `P4`) in F_presP4ω(Γ):
+-- of presP4ω and presP5ω on `genSet Γ` (presP5ω: the degree-5 rule
+-- operations and the top-cut square in every degree), and of
+-- trivialize presP5ω IsSquare (squares set to identities), and by
+-- soundness, in F_presS(Γ) and (modules `P4`, `P5`, `Sq`) in
+-- F_presP4ω(Γ), F_presP5ω(Γ), F_{trivialize presP5ω IsSquare}(Γ):
 --
 --   * gen-distinct: gen d i ≐ gen d′ j forces i ≡ j;
 --   * gen-not-id:   gen d i ≐ idT k c is impossible when k < d (in
@@ -28,7 +31,8 @@ open Signature ∅
 import CaTTExp.Subst as SubstM
 open import CaTTExp.Uniform.FreeAll hiding (Sub; sub)
 open import CaTTExp.Uniform.FreeChain
-open import CaTTExp.Uniform.FreeChainP4 using (module ChainP4)
+open import CaTTExp.Uniform.FreeChainP4 using (module ChainP4; module ChainP5)
+open import CaTTExp.Uniform.InnerTrivial using (trivialize)
 
 module CaTTExp.Surface.FreeChainSep
   (side : Ctx → Ty → Tm → Tm → Bool)
@@ -141,6 +145,7 @@ module Sep (Γ : Ctx) (vc : VarCtx Γ) where
 
   open ChainEqs (genSet Γ) (gT Γ) gsrc-ok gtgt-ok public using (chainModel; sound≗)
   open ChainP4 (genSet Γ) (gT Γ) gsrc-ok gtgt-ok public using (chainModelP4; sound≗P4)
+  open ChainP5 (genSet Γ) (gT Γ) gsrc-ok gtgt-ok public using (chainModelP5; sound≗P5; chainModelSq; sound≗Sq)
 
   ----------------------------------------------------------------------
   -- Separation, for any relation contained in equality of tables.
@@ -170,6 +175,12 @@ module Sep (Γ : Ctx) (vc : VarCtx Γ) where
   -- in F_presP4ω(Γ), the comparison layer included
   module P4 = Separate (Free._≐_ presP4ω (genSet Γ)) sound≗P4
 
+  -- in F_presP5ω(Γ), with the degree-5 operations and the squares
+  module P5 = Separate (Free._≐_ presP5ω (genSet Γ)) sound≗P5
+
+  -- with the squares set to identities in every degree
+  module Sq = Separate (Free._≐_ (trivialize presP5ω IsSquare) (genSet Γ)) sound≗Sq
+
 ------------------------------------------------------------------------
 -- Example: Γ₀ = (x : ⋆, y : ⋆, f : x → y).
 
@@ -194,3 +205,9 @@ module Example where
 
   f-not-id-P4 : ¬ (Free._≐_ presP4ω (genSet Γ₀) (gen 1 2) (idT 0 (gen 0 0)))
   f-not-id-P4 = P4.gen-not-id tt
+
+  f-not-id-P5 : ¬ (Free._≐_ presP5ω (genSet Γ₀) (gen 1 2) (idT 0 (gen 0 0)))
+  f-not-id-P5 = P5.gen-not-id tt
+
+  f-not-id-Sq : ¬ (Free._≐_ (trivialize presP5ω IsSquare) (genSet Γ₀) (gen 1 2) (idT 0 (gen 0 0)))
+  f-not-id-Sq = Sq.gen-not-id tt

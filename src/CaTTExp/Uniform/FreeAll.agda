@@ -53,7 +53,7 @@ open import CaTTExp.Join.Finite using (_∈L_; here; there)
 open import CaTTExp.Join.Quiver using (_⊎_; inj₁; inj₂)
 open import Agda.Builtin.String using (String)
 import CaTTExp.Uniform.SigP as S
-open S using (CmpOp; OpSpec; opSpec; Schema; schema; Guard; cmpDim)
+open S using (CmpOp; Tag; OpSpec; opSpec; Schema; schema; Guard; cmpDim)
 
 module CaTTExp.Uniform.FreeAll where
 
@@ -69,6 +69,7 @@ data FTm : Set where
   lft  : Nat → Nat → FTm → FTm → FTm
   rgt  : Nat → Nat → FTm → FTm → FTm
   cmp  : CmpOp → FTm → FTm → FTm
+  opT  : Tag → FTm → FTm → FTm
 
 dimF : FTm → Nat
 dimF (gen d _)       = d
@@ -79,6 +80,7 @@ dimF (comp n _ _)    = n
 dimF (lft _ n _ _)   = n
 dimF (rgt _ n _ _)   = n
 dimF (cmp o _ _)     = cmpDim o
+dimF (opT t _ _)     = suc (S.tagBase t)
 
 ------------------------------------------------------------------------
 -- Instantiating schema variables.
@@ -95,6 +97,7 @@ sub σ (S.comp n x y)  = comp n (sub σ x) (sub σ y)
 sub σ (S.lft k n x y) = lft k n (sub σ x) (sub σ y)
 sub σ (S.rgt k n x y) = rgt k n (sub σ x) (sub σ y)
 sub σ (S.cmp o x y)   = cmp o (sub σ x) (sub σ y)
+sub σ (S.opT t x y)   = opT t (sub σ x) (sub σ y)
 
 varName : S.Tm → String
 varName (S.v _ x) = x
@@ -192,6 +195,7 @@ _⊛_ : (Nat → FTm) → FTm → FTm
 θ ⊛ lft k n x y   = lft k n (θ ⊛ x) (θ ⊛ y)
 θ ⊛ rgt k n x y   = rgt k n (θ ⊛ x) (θ ⊛ y)
 θ ⊛ cmp o x y     = cmp o (θ ⊛ x) (θ ⊛ y)
+θ ⊛ opT t x y     = opT t (θ ⊛ x) (θ ⊛ y)
 
 -- Schema terms contain no generators, so substitution commutes with
 -- instantiation.
@@ -204,6 +208,7 @@ _⊛_ : (Nat → FTm) → FTm → FTm
 ⊛-sub θ σ (S.lft k n x y) = cong₂ (lft k n) (⊛-sub θ σ x) (⊛-sub θ σ y)
 ⊛-sub θ σ (S.rgt k n x y) = cong₂ (rgt k n) (⊛-sub θ σ x) (⊛-sub θ σ y)
 ⊛-sub θ σ (S.cmp o x y)   = cong₂ (cmp o) (⊛-sub θ σ x) (⊛-sub θ σ y)
+⊛-sub θ σ (S.opT t x y)   = cong₂ (opT t) (⊛-sub θ σ x) (⊛-sub θ σ y)
 
 ⊛-⊛ : ∀ θ φ x → θ ⊛ (φ ⊛ x) ≡ (λ i → θ ⊛ φ i) ⊛ x
 ⊛-⊛ θ φ (gen _ i)     = refl
@@ -214,6 +219,7 @@ _⊛_ : (Nat → FTm) → FTm → FTm
 ⊛-⊛ θ φ (lft k n x y) = cong₂ (lft k n) (⊛-⊛ θ φ x) (⊛-⊛ θ φ y)
 ⊛-⊛ θ φ (rgt k n x y) = cong₂ (rgt k n) (⊛-⊛ θ φ x) (⊛-⊛ θ φ y)
 ⊛-⊛ θ φ (cmp o x y)   = cong₂ (cmp o) (⊛-⊛ θ φ x) (⊛-⊛ θ φ y)
+⊛-⊛ θ φ (opT t x y)   = cong₂ (opT t) (⊛-⊛ θ φ x) (⊛-⊛ θ φ y)
 
 -- ⊛ only reads θ at the generators that occur.
 data GensBelow (m : Nat) : FTm → Set where
@@ -225,6 +231,7 @@ data GensBelow (m : Nat) : FTm → Set where
   gb-lft  : ∀ {k n x y} → GensBelow m x → GensBelow m y → GensBelow m (lft k n x y)
   gb-rgt  : ∀ {k n x y} → GensBelow m x → GensBelow m y → GensBelow m (rgt k n x y)
   gb-cmp  : ∀ {o x y} → GensBelow m x → GensBelow m y → GensBelow m (cmp o x y)
+  gb-opT  : ∀ {t x y} → GensBelow m x → GensBelow m y → GensBelow m (opT t x y)
 
 ⊛-ext : ∀ {m θ φ x} → (∀ i → T (i <ℕ m) → θ i ≡ φ i) → GensBelow m x → θ ⊛ x ≡ φ ⊛ x
 ⊛-ext e (gb-gen p)    = e _ p
@@ -235,6 +242,7 @@ data GensBelow (m : Nat) : FTm → Set where
 ⊛-ext e (gb-lft g h)  = cong₂ (lft _ _) (⊛-ext e g) (⊛-ext e h)
 ⊛-ext e (gb-rgt g h)  = cong₂ (rgt _ _) (⊛-ext e g) (⊛-ext e h)
 ⊛-ext e (gb-cmp g h)  = cong₂ (cmp _) (⊛-ext e g) (⊛-ext e h)
+⊛-ext e (gb-opT g h)  = cong₂ (opT _) (⊛-ext e g) (⊛-ext e h)
 
 ------------------------------------------------------------------------
 -- Requirement 5: closure under substitution of cells for generators.
@@ -268,6 +276,7 @@ module Subst (P : Pres) (nv : OpsNV P) (GS HS : GenSet) (θ : Nat → FTm)
     dim-sub-nv σ σ′ (S.lft k n x y) _ = refl
     dim-sub-nv σ σ′ (S.rgt k n x y) _ = refl
     dim-sub-nv σ σ′ (S.cmp o x y)   _ = refl
+    dim-sub-nv σ σ′ (S.opT t x y)   _ = refl
 
   typed⊛ : ∀ {x} → Typed x → B.Typed (θ ⊛ x)
   dim⊛   : ∀ {x} → Typed x → dimF (θ ⊛ x) ≡ dimF x
@@ -438,6 +447,23 @@ presP4ω = record
 
 presP4ω-sesqui : HasSesqui presP4ω
 presP4ω-sesqui = (λ n m → inj₁ (n , m)) , (λ n m → inj₁ (n , m))
+
+-- The top-cut elementary square on m-cells, for every m ≥ 2
+-- (`S.squareOp m`, applied as `opT (sqT m) F G`; m = 4 is δ).
+IsSquare : S.OpSpec → Set
+IsSquare o = Σ Nat (λ k → o ≡ S.squareOp (suc (suc k)))
+
+-- presP4ω plus the five rule operations of SigP.ruleOps (W, N_L, N_R,
+-- U_r, U_t) and the top-cut squares IsSquare in every degree ≥ 2
+-- (δ = squareOp 4); S50 (b), step 1; no equations added yet.
+presP5ω : Pres
+presP5ω = record
+  { Op = λ o → Pres.Op presP4ω o ⊎ (o ∈L S.ruleOps ⊎ IsSquare o)
+  ; Eq = Pres.Eq presP4ω
+  }
+
+presP5ω-sesqui : HasSesqui presP5ω
+presP5ω-sesqui = (λ n m → inj₁ (inj₁ (n , m))) , (λ n m → inj₁ (n , m))
 
 -- Adding equations (a set S of laws: V + S) keeps the sesquicategory
 -- structure.

@@ -280,6 +280,7 @@ import CaTTExp.Strict.Recon
 import CaTTExp.Strict.ReverseInterchanger
 import CaTTExp.Strict.CheckCells
 import CaTTExp.Strict.PsFacts
+import CaTTExp.Strict.PsCover
 import CaTTExp.Strict.Lambda
 import CaTTExp.Strict.ConstFree
 import CaTTExp.Strict.Interp
@@ -376,6 +377,7 @@ import CaTTExp.Surface.InsertionAccept
 import CaTTExp.Surface.InsertionSupCtx
 import CaTTExp.Surface.InsertionClosure
 import CaTTExp.Surface.InsertionSide
+import CaTTExp.Surface.LemmaL
 import CaTTExp.Surface.TheoremB
 import CaTTExp.Surface.WhiskerPure
 import CaTTExp.Surface.WhiskerGrayCheck

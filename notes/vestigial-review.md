@@ -334,3 +334,56 @@ Posed per standards 11 and 12 as the general question (which contextual conditio
 - (T-lim) for `split`: provably not that proof under `ord` ⇒ `split` (Proposition 8.3). It stays the P-argument.
 - Open: a local limit-closed reading of `split` (§8.4), in the outbox; owner this thread.
 - No kernel rule changes, so standard 9 asks for no new Agda work. `Uniform/ObjectMarks.agda` keeps `lim-innId`, `lim-innInv` and `lim-spl` as per-former assumption fields. Factoring the first two (and the strict `trunc`/`grpd` fields) through one entry-lemma field would need a transfor model in Agda, which does not exist yet.
+
+## 9. L-× as one member of a family (ledger S49(i); 2026-12-14)
+
+Anthony asked why L-× is product-specific: if maps out of a product need this rule, why is it not one member of a family of rules for maps out of other limit constructions? This section finds the general statement, sorts its members, and generalizes L-× where the evidence allows.
+
+### 9.1 The general statement
+
+`B grpd_k` means B ∈ Cat_{k−1} (spec §3.2 semantics), and Cat_{k−1} ⊂ Cat_ω is reflective with reflector τ_{k−1}. So:
+
+> **(Loc-k)** For every map c : X → Y with τ_{k−1}(c) an equivalence and every B with `B grpd_k`, precomposition c* : Map(Y, B) → Map(X, B) is an equivalence.
+
+This is the U3 reading of `grpd_k` (its locality class is exactly the τ_{k−1}-equivalences), and it is sound by reflectivity alone. L-× is its instance at k = 2 and c = κ_{A,W} : A ⊗ W → A × W, because τ₁ is strong monoidal for the Gray tensor and preserves finite products, so τ₁(κ) is an equivalence (Campion Thm 3.14 / Cor. 3.15; Goldthorpe Lemma 3.0.3; the verified answer `gray-cartesian-local-targets-2026-11-21.md`).
+
+A kernel rule needs a *syntactic* family of comparisons. The candidates are the comparisons from a lax construction to its stricter counterpart.
+
+### 9.2 The members, sorted
+
+| Comparison c | τ_{k−1}(c) an equivalence? | In the kernel |
+|---|---|---|
+| lax colimit → colimit with more generators marked (any marking M ⊆ M′) | yes, for k ≤ the least dimension of the generators in M′ \ M | **derived**: a cocone into a `grpd_k` object has its cells of hom-dimension ≥ k invertible by (OBJ-k), so it is already a cocone for M′, and the colimit's universal property gives the map |
+| INIT with an X marked `grpd_k` | yes | **derived**: (O-init) and INIT's universal property |
+| ⊤ (the empty product): (L, ⊤, R ▸ Z) ≃ (L, R ▸ Z) | yes, for every B (an equivalence outright) | the unit row (weakening) |
+| binary product: κ_{A,W} : A ⊗ W → A × W | yes for k ≤ 2; no for k ≥ 3 (D¹ ⊗ D¹ is the lax square in Cat₂) | **L-×**; not derivable (graded and filtered countermodels, §7.6) |
+| lax or pseudo limit → stricter limit, or the reverse (maps out of a limit) | **no, not even for k = 1** | not a rule (countermodel below) |
+| lax cotensor C^W → strict cotensor | no in general | not a rule; the kernel has no syntax for maps out of a cotensor |
+
+*Countermodel for the limit row.* Take the cospan pt →⁰ D¹ ←¹ pt in Cat_ω, where D¹ = {0 → 1}. A lax cone needs cells 0 ⇒ q_c and 1 ⇒ q_c, so q_c is constantly 1, and the lax limit is pt. A pseudo cone needs 0 ≅ q_c ≅ 1, so the pseudo (and strict) limit is ∅. The comparison ∅ → pt is not inverted by τ₀: Map(pt, Bool) has two points and Map(∅, Bool) one. So no target class containing the sets is local for comparisons between limits of different laxness. The oplax orientation fails the same way, with 0 and 1 swapped.
+
+**Why the product is special.** Two things have to hold at once. (i) τ_{k−1} has to invert the comparison. For colimits it always does, because τ is a left adjoint; for general limits it does not (the cospan). (ii) The lax side has to have *syntactic maps out*, so the rule says something. For colimits the universal property already supplies maps out, so those members are derived and need no rule. Among limits, only the products have a lax counterpart with known maps out: the Gray tensor, whose maps out are chapter 8's multimaps. So the binary product is the only member that is both sound and new. This is the reason, not an accident of how the rule was found.
+
+### 9.3 A second premise for the same row: a groupoid factor
+
+Read L-× as "κ_{A,W} is local at B". Then the premise on B is one sufficient condition, not the only one:
+
+**Proposition 9.3 [proved].** In Cat_ω (Campion's inductive or coinductively complete model), κ_{A,W} is an equivalence whenever A or W is an ∞-groupoid. Hence (A × W, S ▸ B) ≃ (A, W, S ▸ B) for every B, when `A grpd_1` or `W grpd_1`.
+
+*Proof.* The inclusion of ∞-groupoids S ⊂ Cat_ω is left adjoint to the core functor, so it preserves colimits, and every space is the colimit of the constant diagram at pt indexed by itself: A ≃ colim_A pt. – ⊗ W preserves colimits (⊗ is closed on both sides), and so does – × W (Cat_ω is cartesian closed). κ is natural, and κ_{pt,W} is the unitor W ≃ W (the unit of ⊗ is terminal). So κ_{A,W} ≃ colim_A κ_{pt,W} is an equivalence. The case W ∈ S is the mirror case, using the other closure. For a time slot S = ⟦Dᵏ⟧, apply the same argument to – ⊗ Dᵏ, which also preserves colimits. ∎
+
+- *Not derivable from the kernel.* In the filtered model 𝒬 of `ordinary-math.md` Theorem 6.4(b), A = W = y(1) are pointwise discrete, so `grpd_1`, but A ⊗ W = y(2) and A × W = y(1). The identity of y(2) is a multimap (A, W ▸ y(2)), and there is no map y(1) → y(2). The kernel holds in 𝒬 (sketch level), so the source premise is new content.
+- *Consequence.* With it, F8 is derived for every A with `A grpd_1` and **every** B: [A, B] := A\B is the cartesian exponential (Agda below). For example ℕ\B is the cartesian exponential B^ℕ (maps W → ℕ\B are maps ℕ × W → B) for an arbitrary B, a category or an (∞, 2)-category included, where the target premise covers only (∞, 1)-categories. Distributivity Bool × W ≃ W ⊔ W for every W follows, since ⊗ preserves colimits.
+- *Not a separate rule.* L-× keeps one row with the premise "B grpd_2, or A grpd_1, or W grpd_1". The premise is still syntax-directed (chapter 3), so decidability is unchanged.
+
+### 9.4 Most general form, and what is open
+
+- The target premise is maximal: if κ_{A,W}* is an equivalence into B for all A, W, then `B grpd_2` (proved, spec §9.6).
+- **Open (S49(i)(1)):** maximality of the source premise. If A is not an ∞-groupoid, is there a W (for example D¹) with κ_{A,W} not an equivalence? Expected yes: a non-invertible 1-cell f of A gives a 2-cell f ⊗ e of A ⊗ D¹ that κ sends to an identity. That 2-cell has to be shown non-invertible.
+- **Open (S49(i)(2)):** whether the source premise is derivable from the kernel *with* the target-premise L-×. 𝒬 refutes both, so it does not separate them. A model of the kernel with target-premise L-× in which κ_{Bool,W} is not invertible for some non-(∞, 1) W would separate them.
+- **Open (S49(i)(3)), the general question:** the exact class of triples (A, W, B) with B κ_{A,W}-local, and more generally, for which lax-to-strict comparisons c of finite limit constructions τ_{k−1}(c) is an equivalence, and with which k. This is one question, and it is posed generally in `conjectures/outbox/gray-cartesian-locality-classes.md`.
+
+### 9.5 Changes
+
+- Spec §9.6: L-× takes the premise "B grpd_2, or A grpd_1, or W grpd_1"; a paragraph places it in the family of §9.2; the semantics gains Proposition 9.3.
+- **Agda** `Gray/Biclosed/FunSetsLoc.agda`: the row with a general premise `Loc A W B` (`ContrLoc`); FunSets' row is the instance `Loc A W B := isSet B` (`contr⇒loc`); F8 derived for every pair with `∀ W → Loc A W B` (`ExpLoc`: `ev`, `lam`, `β`, `η`, `uni`); the three premises as fields of `LxRow`, with `exp-tgt` (every A, a `grpd_2` target) and `exp-src` (a `grpd_1` source, every target). Type-checked locally (Agda 2.6.3). 1-truncated, like FunSets; the soundness of the premises is semantic and is not proved in Agda; the countermodels are not encoded.

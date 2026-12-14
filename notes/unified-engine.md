@@ -75,7 +75,7 @@ Each current rule is a sufficient condition for (COH) in one model class. The ta
 | (OP-inv), (OP-inv_S′) | the value is a path whose top letters are invertible in F(Δ, μ_γ) (cases (i)–(iii)) |
 | (INV-fac), (INV-fac_V) | a Gray cell with an invertible factor is invertible in F(Δ, μ_γ) along criterion (1) |
 | (INV-obj) | a Gray cell with all factors objects and all `inv` |
-| (PS-fac), (PS-fac_V) | the definition of ps*, applied to an argument |
+| (PS-fac), (PS-fac_V) | the definition of ps, applied to an argument (premises relaxed from ps* to ps 2026-12-14, ledger S47) |
 | (OBJ-k) on coherences | the value lands in a hom into a `grpd_k` object, inverted by the relations |
 | (ORD) | the value is an inner coherence, and inner letters into an `ord`/`iord` target are inverted or trivial |
 | (INN-fac_S) | the split relation plus an invertible input inverts the inner interchanger (M6) |

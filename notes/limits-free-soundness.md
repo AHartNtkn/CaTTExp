@@ -431,3 +431,36 @@ This is the semantic input §10.5 asked for. It does not use Proposition T, and 
 | B21-g: Step B for globular Γ with directed cycles (homotopicality of Σ(Dᵏ ⊗ Γ), or the semantic route) | LSF | open |
 | B23-n: the level-n horn comparison (strict identification of Tr_n with Dⁿ ⊗ (c ⋆ Γ)) | LSF | open |
 | Kernel form of C3 (I) | T1 (U1, S37) | already tracked |
+
+### 11.8 Independent review of §11 (REV, 2026-12-14)
+
+| Item | Verdict |
+|---|---|
+| Lemma F | **pass**, one wording fix (below) |
+| Lemma G, Corollary G′ | **pass** |
+| §11.3, B20 for every globular Γ | **pass** |
+| S21 and the B21 theorem | **pass**, one wording fix: the direction of the Steiner comparison |
+| S23 and the B23 theorem | **pass**. The signs were recomputed. The example "Γ strongly loop-free Steiner ⇒ Tr₁(Γ; c) homotopical" needed a lemma that no note proved. It is proved below as Lemma PC |
+| Proposition I | **pass** |
+| Kernel form of C3 (I) | **gap in attribution**: the proviso is not T1's condition C′(b) (below) |
+
+**Lemma F, point 1.** The sentence "they lie in the same component of Map(∂D, Free_∞Q)" is true, since c_Q is an equivalence and c_Q⟦S⟧ = c_Q⟦S′⟧ literally. But point 1 does not need it. c_{(Q, x : S′)} is the map of homotopy pushouts induced by the map of spans (c_Q, id, id), from Free_∞Q ← ∂D → D along ⟦S′⟧ to F(Q) ← ∂D → D along π(S′) = π(S). The square commutes strictly. Each leg is an equivalence. The target pushout is F(Q, x : S), because Q and (Q, x : S) are homotopical. So the comparison is an equivalence. Point 2 and Lemma G then check as written: σ = (x ↦ κ) has strict image the identity; naturality of c and two-out-of-three give the equivalence under Free_∞Q; the fibre over u is s ↦ ⟦κ⟧(u, s). In Lemma G, the A-side fibre over φ*(u) is hom_X(type(g)(φ*u)) = hom_X(type(g)[φ](u)). F(φ) is an isomorphism because it is a map of polygraphs that is bijective on generators and boundary-preserving, and by induction it is an isomorphism on the lower skeleta.
+
+**§11.3.** φ(q_t) is a unary operation-case coherence over D^{m+1}. Its strict image is the unique (m+1)-cell of F(D^{m+1}) with non-identical boundary, so χ_t sends it to s_t. The initial segments of ΣΓ in Γ's order are free on globular sets. Pass for every globular Γ.
+
+**S21, direction.** F(C_k) is not known in advance to be ν of a complex, so "λ is injective on cells of ν(K)" can only be used inside ν(K_F) = F(F_k). Build the strict functor F(C_k) → ν(K_F) generator by generator, sending each generator to the corresponding atom. Its boundary condition holds because the image of the boundary cell and the atom's boundary are cells of ν(K_F) with the same chain (S21), and λ is injective there. That functor is bijective on generators and boundary-preserving, hence an isomorphism. The identification F_k ≅ Σ(Dᵏ ⊗ Γ) also checks on chains: ∂m_x = s⁺_x − s⁻_x − i ⊗ (c − ⊤) = s⁺_x − s⁻_x, as for Σ(i ⊗ x). The loop-free case uses the verified fallback of the D3 answer (strongly loop-free ⊗ loop-free is loop-free, its Lemma 6.1, both positions).
+
+**S23.** Recomputed with ∂(c ⋆ v) = v − c ⋆ ∂v and ∂(j ⊗ t) = ∂j ⊗ t − j ⊗ ∂t, ∂j = (−) − (+). Both sides give p⁺_t − p⁻_t + m_{∂⁺t} − m_{∂⁻t} under the bijection. Pass.
+
+**Lemma PC [proved here].** If Γ is strongly loop-free, then so is Tr₁(Γ; c), the partial cylinder of c ⋆ Γ over the p's with c and Γ fixed.
+
+*Proof.* Tr₁'s complex is the quotient of D¹ ⊗ (c ⋆ Γ) that deletes i ⊗ f and identifies 0 ⊗ f = 1 ⊗ f for f ∈ F = {c} ∪ Γ. D¹ ⊗ (c ⋆ Γ) is strongly loop-free (Ara–Maltsiniotis: joins and Gray products preserve strong loop-freeness). The quotient can delete edges of the relation ≤_N (by cancellation or deletion) but cannot create them, so every edge of the quotient lifts to an edge of D¹ ⊗ (c ⋆ Γ). A cycle in the quotient that never uses a merged vertex lifts to a cycle upstairs, which is impossible. Now consider a cycle through a merged vertex f.
+- *f ∈ Γ.* Every edge out of an element of Γ goes to an element of Γ. Edges are a < b for a ∈ supp ∂⁻b, or b ∈ supp ∂⁺a. Γ's boundaries lie in Γ. A p-element contains t ∈ Γ only positively, since ∂p_t = t − p_{∂t}, so p_t < t and never t < p_t. And c occurs in no positive part. So the cycle lies in Γ, which is strongly loop-free.
+- *f = c.* Nothing is below c: c is in no ∂⁺, and it has no boundary. So c lies on no cycle.
+∎
+
+For Tr_n with n ≥ 2, the fixed set also contains the lower transfor variables, so the argument does not apply as it stands. §11 does not need that case, and it belongs with B23-n. A script checks Lemma PC directly on six shapes (arrow, two composable arrows, span, triangle, 2-globe, 3-globe): `tools/tr1_partial_cylinder_slf.py`, all strongly loop-free. Lemma PC also supplies the step that §5 route 2 and REV §10.4 took for granted ("cone contexts are joins and Gray products of strong-Steiner contexts"). Those are partial cylinders, not plain Gray products. With Lemma PC, the §10.4 verdict on route 2 stands.
+
+**Proposition I.** Checked against the verified criterion (Q1 for the boundary atoms, any X; Q3 for the basis of Dⁿ) and against Lemma T (`free-objects-proofs.md` §2.2a: x↑ is a composite of associators, counits, unitors and a transport cylinder, all invertible). The atoms over τ_{k+1} of Dⁿ ⊗ D^{k+1} are b ⊗ τ_{k+1} for b ∈ ∂Dⁿ (φ's) and d ⊗ τ_{k+1} = (d ⊗ τ_k)↑ (Lemma T's). The free target generator d ⊗ τ_k⁺ is not an atom over τ_{k+1}, so it needs no check. Pass. (I) no longer depends on C3a semantically.
+
+**Kernel form: misattributed proviso.** The step "provided the marked free model satisfies (U)" is not condition (b) of C′ (soundness of the mark clauses in S_L(∞Cat)), and not U1/S37. It is a unit condition for the marked free model Free_CaTT(Δ, μ). It plausibly follows from the verified (U), which holds for every computad-cofibrant model. The destructors and their `inv` marks ((DES), (DES-inv): t⁻ˡ, t⁻ʳ, λ_t, ρ_t, again marked) generate a cellular tower, so the marked free model is a free model on an infinite computad. The step left is to show that this tower presents FHM's ℰ, i.e. that its realization is the localization at the marked cells. Then (U) applies directly. **New item C3-IK (owner LSF):** identify the marked free model as computad-cofibrant with realization the localization at its marked cells.

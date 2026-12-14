@@ -102,9 +102,9 @@ private
   psFac-mono : ∀ seen {xs ys} → Pw FR xs ys → psFac seen xs ⇒B psFac seen ys
   psFac-mono seen [] ()
   psFac-mono seen {(d , j) ∷ xs} {(.d , j') ∷ ys} ((refl , r) ∷ p) =
-    ∨-mono {seen ∧ pos d ∧ jpss j} {_} {seen ∧ pos d ∧ jpss j'}
-      (∧-mono {seen} {pos d ∧ jpss j} {seen} {pos d ∧ jpss j'} (λ q → q)
-        (∧-mono {pos d} {jpss j} {pos d} {jpss j'} (λ q → q) (snd (snd r))))
+    ∨-mono {seen ∧ pos d ∧ jps j} {_} {seen ∧ pos d ∧ jps j'}
+      (∧-mono {seen} {pos d ∧ jps j} {seen} {pos d ∧ jps j'} (λ q → q)
+        (∧-mono {pos d} {jps j} {pos d} {jps j'} (λ q → q) (fst (snd r))))
       (psFac-mono (seen ∨ pos d) p)
 
   grayInv-mono : ∀ {xs ys} → Pw FR xs ys → grayInv xs ⇒B grayInv ys
@@ -116,7 +116,7 @@ private
   grayPs-mono : ∀ {xs ys} → Pw FR xs ys → grayPs xs ⇒B grayPs ys
   grayPs-mono p =
     ∨-mono (grayInv-mono p)
-      (any-mono (λ { {a} {b} (e , r) → subst (λ n → (pos (fst a) ∧ jpss (snd a)) ⇒B (pos n ∧ jpss (snd b))) e (∧-mono (λ q → q) (snd (snd r))) }) p)
+      (any-mono (λ { {a} {b} (e , r) → subst (λ n → (pos (fst a) ∧ jps (snd a)) ⇒B (pos n ∧ jps (snd b))) e (∧-mono (λ q → q) (fst (snd r))) }) p)
 
 invC-mono : ∀ Θ A t u {cs cs'} → Pw IP≤ cs cs' → invC Θ A t u cs ⇒B invC Θ A t u cs'
 invC-mono Θ A t u p =

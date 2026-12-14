@@ -362,3 +362,11 @@ The verified answer `conjectures/answered/free-model-invertibility-r4-2026-12-14
 - *`ord` ⇒ `split` becomes open.* A Split step inside an earlier hom can reach a hom into aₙ inside the operand of a binary outer letter, W(u, B) against W(v, B). These cells do not have identity Gray image (it is a whiskered B), so `ord` says nothing about them. This is the mechanism of the free-model r3 answer's failure of the target-only quotient (E15(b)).
 
 **Status.** The kernel rule and its soundness do not depend on the choice: both readings make every accepted head sound. What depends on it is the derived clause "limits of `split` objects are `split`" (`lim-spl` in `Uniform/ObjectMarks.agda`, an assumption field), and whether a lemma over a `split` variable may be applied to an `ord` object. The spec keeps reading (I), so `ord` ⇒ `split` holds, and `lim-spl` stays conditional on (Cyl-Split). Both open statements are transport facts about V. They go into the next free-model round with the `split` objects (ledger S48(e)), not into a separate prompt (standard 11).
+
+**Update 2026-12-14: (Cyl-Split) is false** (`conjectures/answered/free-model-invertibility-r5-2026-12-14.md`, Part A, verified). The counterexample has degree 5, the first possible degree. It uses Δ = Σ(Σ[2] ∨ Σ[1]) extended by λ : g₀ ⇒ g₁ from object 1 to object 2, with O_split = {2}. The left split pair u = I(F₁F₂, G) and v = (two-square paste) lands at object 1. The cells cyl(λ, u) and cyl(λ, v) are parallel and have equal Gray tableaux. They are separated by a count of inner four-heads (1 against 2) in an all-degree receiving algebra where every split at 2 holds. The failure persists with left laws only, with right laws only, with both, and after adding exterior one-cell transport (V^tr).
+
+Consequences:
+- Under reading (I), the edge-component step of `lim-spl` has no proof. The clause is not refuted, because the countermodel is not shown to be a lax limit, but it cannot be derived along this route.
+- Reading (II) proves `lim-spl`, but `ord` ⇒ `split` is open under it.
+- Choosing between (I) without `lim-spl`, (II), or a third reading is S48(c). It goes to the split-marks thread.
+

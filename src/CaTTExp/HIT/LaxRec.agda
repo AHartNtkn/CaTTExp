@@ -4,7 +4,8 @@
 -- Context  Δ = (X, z : ⊤ → X, s : X → X),  μΔ = ℕ.  A model on a
 -- category C is a point y and an endofunctor t.  With z MARKED (strong)
 -- and s UNMARKED (lax), a marked-lax morphism ℕ ⇝ (C, y, t) is
---   h : ℕ → Ob C,  φ : h 0 ≅ y  (invertible: z is marked),
+--   h : ℕ → Ob C,  φ : h 0 ≅ y  (invertible: z is marked; φ⁻¹ is the
+--                                §1 comparison y → h 0),
 --   c n : t (h n) → h (n+1)     (any arrow: s is lax; the lax
 --                                orientation w_N ∘ S(h) ⇒ h ∘ w of §1).
 -- A cell (h, φ, c) ⇒ (h', φ', c') is θ n : h n → h' n with
@@ -18,18 +19,24 @@
 -- Prop F for this context, fully lax (z lax as well, comparison
 -- y → h 0): in the model ([1], 0, id) the strict morphism (const 0) and
 -- the lax morphism (const 1) are both lax morphisms and are not
--- isomorphic (`two-lax-morphisms`, `not-iso`), so the hom category is not
+-- isomorphic (`strict-o`, `lax-l`, `not-iso`), so the hom category is not
 -- contractible.
 --
 -- Scope and honesty notes.
---   * 1-truncated: categories with hom-sets; cells are equalities.
+--   * 1-truncated: cells are equalities.
 --     ℕ is the discrete category, so a functor out of it is a family of
 --     objects.  The (∞,ω) theorem and its general proof (the comma model
 --     of §2) are on paper, NOT formalised; this module checks the
 --     statement for one context.
 --   * "Initial" is checked as existence and uniqueness of the cell
 --     (pointwise equality of components), which is initiality in a
---     1-category of lax morphisms.
+--     1-category of lax morphisms.  `Cat` has no hom-set field, so
+--     uniqueness is stated componentwise, not as equality of records.
+--   * φ is stored as a map h 0 → y; the §1 comparison for the marked
+--     point runs y → h 0 and is φ's inverse.
+--   * Prop F is checked in the model ([1], o, id) only (t = id, point
+--     o), with cells and isomorphisms of fully lax morphisms defined
+--     (`FullCell`, `FullIso`) and `not-iso` refuting an isomorphism.
 ------------------------------------------------------------------------
 module CaTTExp.HIT.LaxRec where
 
@@ -130,12 +137,29 @@ record FullLax : Set where
     c0 : Le o (h zero)
     c  : (n : Nat) → Le (h n) (h (suc n))
 
-two-lax-morphisms : FullLax × FullLax
-two-lax-morphisms =
-    record { h = λ _ → o ; c0 = refl-o ; c = λ _ → refl-o }
-  , record { h = λ _ → l ; c0 = o≤l    ; c = λ _ → refl-l }
+-- Cells of fully lax morphisms (the modification condition of §1;
+-- in a poset the equations are automatic, so a cell is a family of
+-- arrows θ n : h n → h' n).
+FullCell : FullLax → FullLax → Set
+FullCell L L' = (n : Nat) → Le (FullLax.h L n) (FullLax.h L' n)
 
--- The first is strict (all comparisons identities); an isomorphism
--- between the two would need an invertible arrow o → l in [1].
-not-iso : (f : Le o l) (g : Le l o) → ⊥
-not-iso f ()
+-- An isomorphism of fully lax morphisms: cells both ways.  (In a poset
+-- the composites are automatically the identity cells.)
+FullIso : FullLax → FullLax → Set
+FullIso L L' = FullCell L L' × FullCell L' L
+
+-- The strict morphism (const o) and the lax morphism (const 1): both
+-- are fully lax morphisms into the model ([1], o, id).
+strict-o lax-l : FullLax
+strict-o = record { h = λ _ → o ; c0 = refl-o ; c = λ _ → refl-o }
+lax-l    = record { h = λ _ → l ; c0 = o≤l    ; c = λ _ → refl-l }
+
+-- They are not isomorphic: the inverse cell would need an arrow l → o.
+not-iso : FullIso strict-o lax-l → ⊥
+not-iso (θ , κ) with κ zero
+... | ()
+
+-- There is a (non-invertible) cell from the strict one to the lax one,
+-- as Theorem L predicts (rec is initial).
+strict→lax : FullCell strict-o lax-l
+strict→lax _ = o≤l

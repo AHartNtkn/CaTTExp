@@ -19,7 +19,7 @@
 --     where they are related by a 2-cell instead.
 --
 -- Scope and honesty notes.
---   * 1-truncated: categories with hom-sets, strict naturality, and
+--   * 1-truncated: strict naturality, and
 --     strong model morphisms whose invertible cells are equalities
 --     (between 1-categories the only invertible modification is an
 --     identity, so the sq-cell is the equation F(sq) ≡ sq').  The
@@ -32,7 +32,8 @@
 --   * (3) below: the 1-truncated shadow of Theorem S (F11e): into every
 --     model there is a strong morphism from Idem (`idem-rec`), and any
 --     two are related by a natural isomorphism compatible with the
---     point comparisons (`idem-uni`).  This is initiality in the
+--     point comparisons (`idem-uni`), and that natural iso is unique
+--     (`idem-uni-unique`).  This is initiality in the
 --     2-category of 1-categories.  The (∞,1) statement (contractible
 --     mapping spaces, coherent idempotents) is Theorem S of the note,
 --     on paper; it is NOT formalised.  The lax reading (Prop C″) is
@@ -250,3 +251,19 @@ module _ (C : Cat) (N : SqModel C) where
         (m'.φ ∘ I'.inv) ∘ m.φ   ≡⟨ cong (_∘ m.φ) I'.right ⟩
         id ∘ m.φ                ≡⟨ idl _ ⟩
         m.φ ∎
+
+  -- The comparison cell is unique: any natural iso compatible with the
+  -- point comparisons has the component of `idem-uni`.
+  idem-uni-unique : (m m' : StrongMor Idem C idem-model N) (ι : MorIso m m')
+    → MorIso.θ ι ≡ MorIso.θ (idem-uni m m')
+  idem-uni-unique m m' ι =
+    θ'                       ≡⟨ sym (idl _) ⟩
+    id ∘ θ'                  ≡⟨ cong (_∘ θ') (sym I'.left) ⟩
+    (I'.inv ∘ m'.φ) ∘ θ'     ≡⟨ assoc _ _ _ ⟩
+    I'.inv ∘ (m'.φ ∘ θ')     ≡⟨ cong (I'.inv ∘_) (MorIso.pt ι) ⟩
+    I'.inv ∘ m.φ ∎
+    where
+      module m  = StrongMor m
+      module m' = StrongMor m'
+      module I' = IsIso m'.φ-iso
+      θ' = MorIso.θ ι

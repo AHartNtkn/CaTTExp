@@ -21,7 +21,9 @@
 --     every setting the mark can produce                 (diag-self-dual)
 --   * directed Eckmann–Hilton (spec §3.6 Example (a)): with C split,
 --     either input invertible suffices; unmarked, neither does; the
---     mark of a₀ is ignored             (ehS-a, ehS-b, ehS-none, ehS-src)
+--     mark of a₀ is ignored; the mark alone does not suffice
+--                                   (ehS-a, ehS-b, ehS-none, ehS-src,
+--                                    ehS-noinv)
 -- Not mechanized: the decision procedure of the side condition in
 -- V + Split(Δ) (the researcher answer §7–8, with the landing filter of
 -- design-decisions.md §1.9; on paper); that the laws of SplitMarks'
@@ -154,3 +156,7 @@ ehS-none = refl
 
 ehS-src : invS onX ehHead csA ≡ false
 ehS-src = refl
+
+-- the mark alone is not enough: one input must be invertible
+ehS-noinv : invS onC ehHead (unm ∷ unm ∷ unm ∷ unm ∷ []) ≡ false
+ehS-noinv = refl

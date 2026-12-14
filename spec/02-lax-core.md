@@ -239,7 +239,7 @@ CaTT has a duality D_J for every J ⊆ {1, 2, …}: reverse the cells whose dime
 
 **Statement (Theorem D4).** For every law set S:
 - D_J sends every uniform-L derivation to a uniform-L derivation iff **J = ∅**;
-- D_J sends uniform L to the oplax core (every elementary interchanger reversed) iff **J = all**. The image of V + S is the oplax core with mirror(S), which exchanges the left split and R: V + {left} goes to V^∘ + {R}, and V + {R} to V^∘ + {left}. V + Split goes to V^∘ + Split, so D_all preserves the `split` mark (`Uniform/SplitMark.agda`, `diag-self-dual`);
+- D_J sends uniform L to the oplax core (every elementary interchanger reversed) iff **J = all**. The image of V + S is the oplax core with mirror(S), which exchanges the left split and R: V + {left} goes to V^∘ + {R}, and V + {R} to V^∘ + {left}. V + Split goes to V^∘ + Split, so D_all preserves the `split` mark (on paper, from Theorem D4; on the setting abstraction, `Uniform/SplitMark.agda`, `diag-self-dual`);
 - every other J maps some accepted coherence to a rejected type. Its image is a mixed core D_J(V + S), which can be checked by running the V + S checker on the dualised input.
 
 **Why.** D_J sends the elementary interchanger of two (l+1)-cells juxtaposed along a k-cell to the reverse type iff a_{k+1} + a_{l+1} + a_{l+2} is odd, where a_m = [m ∈ J]. Two necessary conditions follow:

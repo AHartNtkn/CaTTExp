@@ -32,7 +32,9 @@
 -- the hypothesis (PW) of §3.4 there (ledger S36(a)); since 2026-12-14 it is
 -- proved on paper without (PW) under the contextual reading of the inner
 -- marks (§9 there, Proposition 9.3), for iord and ord; for split
--- (`lim-spl`) it is open (ledger S48(c)). Still open: `mu-decl` for the
+-- (`lim-spl`) it is open (ledger S48(c)). `innId⇒spl` (Base: trivial inner
+-- letters give every split law) is the paper fact that both sides of
+-- each law are pure inner (Agda at degree 4: SplitMarks.Degree4). Still open: `mu-decl` for the
 -- inner atoms (iord, ord, split) is INIT's soundness for a class
 -- not known to be closed (§3.6 there, ledger S36(b)); for trunc and grpd
 -- atoms `mu-decl` is INIT's soundness for reflective classes (§9.1).
@@ -114,8 +116,8 @@ ord     ⊒ trunc _  = false
 ord     ⊒ grpd _   = false
 iord    ⊒ iord     = true
 iord    ⊒ _        = false
-split  ⊒ split   = true
-split  ⊒ _        = false
+split   ⊒ split    = true
+split   ⊒ _        = false
 
 ent-refl : ∀ a → T (a ⊒ a)
 ent-refl (trunc t) = ≤?-refl t
@@ -524,7 +526,7 @@ record Base : Set₁ where
     inner-inv  : ∀ C → (∀ j → T (3 ≤? j) → InvAt C j) → InnInv C
     innId⇒inv  : ∀ C → InnId C → InnInv C
     innId⇒spl   : ∀ C → InnId C → Spl C
-    
+
 module Semantics (B : Base) where
   open Base B
 
@@ -809,5 +811,8 @@ private
 cert-ℕ : Cert ρL ρ₀ σℕ
 cert-ℕ _ = tt
 
-lemma-at-ℕ : T (md ρ₀ (sub σℕ (var 0)) split)
-lemma-at-ℕ = md-subst ρL ρ₀ σℕ cert-ℕ (var 0) split tt
+lemma-at-ℕ : T (md ρ₀ (sub σℕ (var 0)) iord)
+lemma-at-ℕ = md-subst ρL ρ₀ σℕ cert-ℕ (var 0) iord tt
+
+lemma-at-ℕ-split : T (md ρ₀ (sub σℕ (var 0)) split)
+lemma-at-ℕ-split = md-subst ρL ρ₀ σℕ cert-ℕ (var 0) split tt

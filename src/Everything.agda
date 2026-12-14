@@ -685,3 +685,8 @@ import CaTTExp.Dag.RCTab
 import CaTTExp.Dag.ConeD
 import CaTTExp.Dag.ConeSim
 import CaTTExp.Dag.ConeRun
+import CaTTExp.Strict.GrayTensor.OmegaS
+import CaTTExp.Strict.GrayTensor.Shape
+import CaTTExp.Strict.GrayTensor.Resize
+import CaTTExp.Strict.GrayTensor.ShapeNu
+import CaTTExp.Strict.GrayTensor.Examples1

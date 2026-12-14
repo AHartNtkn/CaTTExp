@@ -108,16 +108,17 @@ The first line is the lax naturality square α_x ; Gf ⇒ Ff ; α_y of `notes/co
 
 ### 5.3.2 The Gray tensor M ⊗ Dⁿ for every Steiner context
 
-**Input.** A context M with a strong Steiner basis and n ≥ 1.
+**Input.** A context M with a loop-free unital Steiner basis (not necessarily strongly loop-free) and n ≥ 1. The same for Dⁿ ⊗ M.
 
 **Output.** A context T_n M with F(T_n M) ≅ F(M) ⊗ Dⁿ, and a translation of terms over M into terms over T_n M.
 
 **Algorithm.** For each generator x of M and each cell y of Dⁿ, a variable x_y : B[Θ_{x,y}], where B is the **boundary template** for the pair of shapes. Terms translate structurally: ⟦coh[σ], y⟧ = C[σ̂_y], where C is the **coherence template**. Templates are checked by signed, dimension-indexed free-variable sets.
 - Boundary templates exist once strict d-cells lift with prescribed boundary, which RC in dimension ≤ d − 1 gives (Lemma 2 of the answer). With §5.1, templates exist in every dimension.
+- For loop-free M, M ⊗ Dⁿ and Dⁿ ⊗ M are loop-free Steiner (strongly loop-free ⊗ loop-free is loop-free, with odd duality for the other order: `notes/conjectures/answered/loop-free-steiner-tensor-2026-12-14.md` §6.1, §8, verified), hence homotopical (Campion, arXiv 2311.00200, Rem. 1.5), so RC holds there by §5.1's homotopical clause. When M is strong Steiner the explicit descent of §5.1 computes the lifts. Otherwise they are found by search, which terminates because a lift exists.
 
 **Example.** M = the walking arrow, n = 1: T₁M is the lax square. M = the composable pair: T₁M is the cylinder of 5.3.1.
 
-**Semantics.** Sound and canonical for every Steiner M and every n, and literally functorial in substitutions.
+**Semantics.** Sound and canonical for every Steiner M and every n, and literally functorial in substitutions. For loop-free M, F(T_n M) ≅ ν(K(M) ⊗ K(Dⁿ)) also presents Campion's Gray tensor M ⊗_∞ Dⁿ (same answer, eq. (30)). This does not extend to binary tensors M ⊗ N of two loop-free contexts: there is an 8 + 8 counterexample, in which the product basis is not loop-free and ν(K ⊗ L) has a 2-cell that the strict and ∞ Gray tensors lack (same answer, §3–5). The rule only tensors with globes.
 
 **Status.** The rule: **proved** (verified researcher answer, `notes/conjectures/answered/gray-tensor-of-contexts-rule-2026-11-18.md`); existence of templates in every dimension follows from §5.1. Agda (ledger D3, GCTX): templates (B) and (C) and the translation for M ⊗ D¹ and D¹ ⊗ M, (B) certified for p ≤ 4 in both orders, T₁M certified for the walking arrow, triangle and lax square. **Open in Agda:** q ≥ 2, more C-templates, (B) for all p, typing of T₁M for every M (D3). Associativity of iterated tensors up to coherence (G4) reduces to RC, hence holds; the Gray cube's two bracketings agree on 26 of 27 generators on the nose (`GrayCtx/Cube.agda`, D4).
 

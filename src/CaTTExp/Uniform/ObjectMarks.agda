@@ -33,12 +33,14 @@
 -- proved on paper without (PW) under the contextual reading of the inner
 -- marks (§9 there, Proposition 9.3), for iord and ord. For split
 -- (`lim-spl`) it is proved on paper under the observation reading
--- ObsSplit of `split` (§10 there, ledger S48(c)): for graph-indexed
+-- ObsSplit⁺ of `split` (§10 there, ledger S48(c)): for graph-indexed
 -- limits by the verified split-objects-lax-limits answer (§9.3), for
 -- indexing shapes with higher generators argued in house (ObsSplit⁺).
--- Under the bare instance reading it is false (same answer, §3–6). `innId⇒spl` (Base: trivial inner
--- letters give every split law) is the paper fact that both sides of
--- each law are pure inner (Agda at degree 4: SplitMarks.Degree4). Still open: `mu-decl` for the
+-- Under the bare instance reading it is false (same answer, §3–6). `innId⇒spl` (Base: `ord` ⇒ ObsSplit⁺)
+-- is the paper fact that every observed side has identity Gray image,
+-- with a boundary induction (object-marks.md §10); the instance part
+-- (`ord` ⇒ (I)) is that both sides of each law are pure inner (Agda at
+-- degree 4: SplitMarks.Degree4). Still open: `mu-decl` for the
 -- inner atoms (iord, ord, split) is INIT's soundness for a class
 -- not known to be closed (§3.6 there, ledger S36(b)); for trunc and grpd
 -- atoms `mu-decl` is INIT's soundness for reflective classes (§9.1).
@@ -529,9 +531,11 @@ record Base : Set₁ where
     inner-id   : ∀ C → (∀ j → T (3 ≤? j) → IdAt C j)  → InnId C
     inner-inv  : ∀ C → (∀ j → T (3 ≤? j) → InvAt C j) → InnInv C
     innId⇒inv  : ∀ C → InnId C → InnInv C
-    -- Spl C reads `split` as ObsSplit (object-marks.md §10): every Split
-    -- equation observed at C through postwhiskerings and outer cylinders.
-    -- innId⇒spl is `ord` ⇒ ObsSplit (saturated `ord`; on paper, §10).
+    -- Spl C reads `split` as ObsSplit⁺ (object-marks.md §10): every Split
+    -- equation observed at C through postwhiskerings and cut-0 outer
+    -- letters with global fixed operands. innId⇒spl is `ord` ⇒ ObsSplit⁺
+    -- (saturated `ord`): verified for the unary-cylinder family (answer
+    -- §9.2), argued in house for the full family (check pending).
     innId⇒spl   : ∀ C → InnId C → Spl C
 
 module Semantics (B : Base) where
@@ -614,7 +618,7 @@ record Formers (B : Base) : Set₁ where
     lim-inv   : ∀ vs j → AllO vs (λ v → InvAt v j) → InvAt (limₘ vs) j
     lim-innId  : ∀ vs → AllO vs InnId  → InnId (limₘ vs)            -- §9 (contextual)
     lim-innInv : ∀ vs → AllO vs InnInv → InnInv (limₘ vs)           -- §9 (contextual)
-    lim-spl    : ∀ vs → AllO vs Spl → Spl (limₘ vs)                  -- §10, ObsSplit reading (S48(c))
+    lim-spl    : ∀ vs → AllO vs Spl → Spl (limₘ vs)                  -- §10, ObsSplit⁺ reading (S48(c))
     cop-tr    : ∀ A B t → T (2 ≤? t) → Holds A (trunc t) → Holds B (trunc t) →
                 Holds (copₘ A B) (trunc t)                           -- T-coprod
     mu-decl   : ∀ xs ps ok → AllH (muₘ xs ps ok) xs                  -- (O-init); for inner atoms open, S36(b)
@@ -824,7 +828,7 @@ lemma-at-ℕ = md-subst ρL ρ₀ σℕ cert-ℕ (var 0) iord tt
 lemma-at-ℕ-split : T (md ρ₀ (sub σℕ (var 0)) split)
 lemma-at-ℕ-split = md-subst ρL ρ₀ σℕ cert-ℕ (var 0) split tt
 
--- (O-lim) for `split` (ledger S48(c), ObsSplit reading): a limit of
+-- (O-lim) for `split` (ledger S48(c), ObsSplit⁺ reading): a limit of
 -- `split` objects is `split`; a limit of `ord` objects is `ord`, hence
 -- `split`; a limit with an unmarked vertex is not derivably `split`.
 private

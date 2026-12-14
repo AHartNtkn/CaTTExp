@@ -1,0 +1,79 @@
+# Agda plan: the lax Gray tensor of strict ω-categories
+
+Owner: thread "Formalize the Gray tensor of strict ω-categories" (GTEN). Ledger: E16.
+Consumer: thread "Machine-check the (PW) counterexample in Agda", E15 / `gray-enrichment-agda.md`: a
+V-free definition of "Gray-enriched" in every degree, to state that a V-algebra with its internal
+operations trivialized is Gray-enriched (r4 answer, Part A §1).
+
+## Source
+
+Ara–Maltsiniotis, *Joint et tranches pour les ∞-catégories strictes* (arXiv:1607.00668), App. A:
+the lax Gray tensor ⊗ on ∞-Cat (strict ω-categories) is the unique functor that preserves colimits
+in each variable and satisfies ν(K) ⊗ ν(L) ≅ ν(K ⊗ L) for strong Steiner complexes K, L (Steiner,
+*Omega-categories and chain complexes*, 2004, §7; ⊗ of complexes with the Leibniz rule). ∞-Cat with
+⊗ is monoidal (biclosed); a Gray-enriched category is a category enriched in (∞-Cat, ⊗).
+
+## Design
+
+**No quotients.** The library is `--safe` without quotient types, so C ⊗ D for arbitrary C, D is not
+built as an ω-category. It is given by its universal property: maps C ⊗ D → E are *lax Gray
+bimorphisms*. This is all that enrichment uses.
+
+**Shapes.** A shape is a finite basis with `Hyp` (ordered unital, `Strict/Generation`) and the degree
+conditions `DegP`, `DegM`. Every Batanin tree gives one (`Strict/GlobBasis.treeG`), so Θ ⊆ shapes;
+shapes are closed under ⊗ (`Strict/TensorBasis`, `Strict/TensorUnit.Hyp⊗`, plus `DegP`/`DegM` of
+the tensor, to be added). A *cell of shape K* in C is a strict functor ν(K) → C. A map of shapes
+K′ → K is a morphism of complexes (`Strict/NuMap.Hom`).
+
+**Bimorphism.** A lax Gray bimorphism C, D ⇝ E assigns to every pair of shapes K, L and cells
+x : ν(K) → C, y : ν(L) → D a functor F(x, y) : ν(K ⊗ L) → E, such that
+- F respects ≈ of cells (pointwise), and
+- F(x ∘ ν θ, y) ≈ F(x, y) ∘ ν(θ ⊗ L) and F(x, y ∘ ν φ) ≈ F(x, y) ∘ ν(K ⊗ φ) for maps of shapes θ, φ.
+
+Why this is Hom(C ⊗ D, E): C is the colimit of its Θ-cells (density of Θ in ∞-Cat, Berger 2002;
+Weber 2007), ⊗ preserves colimits in each variable and ν(K) ⊗ ν(L) ≅ ν(K ⊗ L) on shapes, so
+Hom(C ⊗ D, E) is the end over pairs of cells of Hom(ν(K ⊗ L), E). Indexing over all shapes rather
+than Θ alone gives the same end (Θ is a dense full subcategory of shapes, and shape maps are all the
+functors ν(K′) → ν(K) by Steiner's full faithfulness on strong Steiner complexes, cited, Steiner
+2004 Thm 5.11; not formalized). This comparison is cited, not proved; the in-repo validations below
+test the definition.
+
+**Setoid targets.** Targets are setoid strict ω-categories (Steiner's axioms up to an equivalence ≈;
+composability up to ≈), since the consumer's FreeAll models are setoid partial algebras.
+`Strict/Omega.ωCat` embeds (≈ is ≡). Sources ν(K) are ordinary `ωCat`s.
+
+**Gray-enriched category.** Objects; hom setoid ω-categories 𝒢(a, b); composition bimorphisms
+m : 𝒢(a, b), 𝒢(b, c) ⇝ 𝒢(a, c); identities 1_a, a 0-cell of 𝒢(a, a); associativity
+m(m(x, y), z) ∘ ν(α) ≈ m(x, m(y, z)) with α the Steiner associator K ⊗ (L ⊗ M) ≅ (K ⊗ L) ⊗ M; unit
+laws m(1_a, y) ∘ ν(λ) ≈ y and m(x, 1_b) ∘ ν(ρ) ≈ x with the unitors (1_a read as a cell of the point
+shape λD⁰). Applying m to m(x, y) is possible because ν(K ⊗ L) is itself a shape: this is why the
+indexing is over a ⊗-closed class and not Θ alone.
+
+## Increments (each reviewed for honesty, standard 8, then merged)
+
+1. Setoid strict ω-categories and functors into them; the embedding of `ωCat`; shapes and their
+   closure under ⊗ (`DegP`, `DegM` of the tensor basis).
+2. Maps of shapes: the tensor θ ⊗ φ of morphisms of complexes (Leibniz sign), functoriality; the
+   associator and unitors as isomorphisms of complexes; ν of each.
+3. Bimorphisms and Gray-enriched categories (the definitions above).
+4. Validation: (a) every category enriched in (ωCat, ×) is Gray-enriched, through the comparison
+   ν(K ⊗ L) → ν(K) × ν(L) (built from the augmentation L → λD⁰); (b) on shapes,
+   bimorphisms ν(K), ν(L) ⇝ E correspond to functors ν(K ⊗ L) → E (needs λ of functors, i.e.
+   Steiner's full faithfulness, which then gets formalized).
+5. Cellwise characterization, for constructing instances: bimorphisms correspond to an assignment
+   x ⊗ y on pairs of globular cells with the boundaries of the atoms of ν(λDⁱ ⊗ λDʲ) and the
+   compatibilities with composition and identities. Needs freeness of ν on atoms (`Strict/Lift`)
+   for setoid targets.
+
+## Interface agreed with the consumer (2026-12-14)
+
+- Carriers stay plain types with ≈ (no quotient); composability is up to ≈; composites are partial
+  (only defined on composable pairs).
+- The consumer states its theorem against the **cellwise form** (increment 5): atoms x ⊗ y ↦ V's
+  principal disk operation on the two cells. The equivalence of the cellwise form with the
+  bimorphism form is proved here.
+- The boundary words of x ⊗ y are explicit functions, first for i, j ≤ 2, to compare with SigP faces
+  and `Uniform/Gray3.agda`.
+- Orientation: Steiner/AM (`conventions.md` §2). For φ : f ⇒ f′ in 𝒢(a, b), ψ : g ⇒ g′ in 𝒢(b, c),
+  composition diagrammatic, φ ⊗ ψ : (f ◁ ψ)·(φ ▷ g′) ⇛ (φ ▷ g)·(f′ ◁ ψ), which is V's χ (and
+  Forest–Mimram's X reversed). To be confirmed against the computed boundary of ⟨e ⊗ e⟩.

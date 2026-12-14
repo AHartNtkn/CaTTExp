@@ -22,3 +22,10 @@ These prompts were written as the next incremental round of a researcher line an
 | `sd-cocartesian.md` | The cocartesianness of U_{k−2}: Sd(µ) → Sd⊳_{[0,k−2]}(µ) is proved in-house (`relative-coherence.md` §7.15: Chanavat's Lemma 2.50 argument with Campion's Prop. 4.15 and an At-heredity lemma; independently checked 2026-11-21). Q1 yes; Q2 cocartesian for cuts j ≥ k − 2. |
 
 The answered rounds of the same lines (in `../answered/`) are unchanged. The three responses received on 2026-11-18 for naturality r8, gray-contexts r8 and fibration r6 were filed in `../answered/` with no incremental follow-up; their open items are covered by `relative-coherence-all-dimensions.md`, `homotopy-polygraphs.md` and `fibration-presentations-all-dimensions.md`.
+
+
+**Retired 2026-12-14 as answered in-house.**
+
+| Retired prompt | Reason |
+|---|---|
+| `icatt-rec-admissibility.md` | Q1 and Q2 answered in-house: rec is admissible in equation-free ICaTT (`../../icatt-rec-admissibility.md`, independently checked). |

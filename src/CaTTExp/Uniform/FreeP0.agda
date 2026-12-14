@@ -86,6 +86,7 @@ mutual
   loS (lft _ _ u f) = loS u
   loS (rgt _ _ f u) = loS f
   loS (cmp o x y)   = loS x
+  -- placeholder: opT is outside P (degree ≤ 4); no reading of it is claimed
   loS (opT t x y)   = loS x
 
   hiS : Tm → Sym
@@ -97,6 +98,7 @@ mutual
   hiS (lft _ n u f) = if n ==ℕ 0 then loS u else hiS f
   hiS (rgt _ n f u) = if n ==ℕ 0 then loS f else hiS u
   hiS (cmp o x y)   = if isIota o then hiS x else hiS y
+  -- placeholder: opT is outside P (degree ≤ 4); no reading of it is claimed
   hiS (opT t x y)   = if tagCut t ==ℕ 0 then hiS y else hiS x
 
 ------------------------------------------------------------------------
@@ -113,6 +115,7 @@ module Values (ρl ρh : String → String) where
     lo (lft _ _ u f) = lo u
     lo (rgt _ _ f u) = lo f
     lo (cmp o x y)   = lo x
+    -- placeholder: opT is outside P (degree ≤ 4); no reading of it is claimed
     lo (opT t x y)   = lo x
 
     hi : Tm → String
@@ -124,6 +127,7 @@ module Values (ρl ρh : String → String) where
     hi (lft _ n u f) = if n ==ℕ 0 then lo u else hi f
     hi (rgt _ n f u) = if n ==ℕ 0 then lo f else hi u
     hi (cmp o x y)   = if isIota o then hi x else hi y
+    -- placeholder: opT is outside P (degree ≤ 4); no reading of it is claimed
     hi (opT t x y)   = if tagCut t ==ℕ 0 then hi y else hi x
 
   -- A cell of dimension 0 is its own 0-source and 0-target.

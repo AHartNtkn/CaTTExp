@@ -448,13 +448,14 @@ presP4ω = record
 presP4ω-sesqui : HasSesqui presP4ω
 presP4ω-sesqui = (λ n m → inj₁ (n , m)) , (λ n m → inj₁ (n , m))
 
--- presP4ω with the six directed 5-cells of SigP.rules as operations
--- (S50 (b), step 1; their equations are not added yet).
 -- The top-cut elementary square on m-cells, for every m ≥ 2
 -- (`S.squareOp m`, applied as `opT (sqT m) F G`; m = 4 is δ).
 IsSquare : S.OpSpec → Set
 IsSquare o = Σ Nat (λ k → o ≡ S.squareOp (suc (suc k)))
 
+-- presP4ω plus the five rule operations of SigP.ruleOps (W, N_L, N_R,
+-- U_r, U_t) and the top-cut squares IsSquare in every degree ≥ 2
+-- (δ = squareOp 4); S50 (b), step 1; no equations added yet.
 presP5ω : Pres
 presP5ω = record
   { Op = λ o → Pres.Op presP4ω o ⊎ (o ∈L S.ruleOps ⊎ IsSquare o)

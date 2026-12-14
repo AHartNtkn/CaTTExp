@@ -141,6 +141,7 @@ module _ {O K : Set} where
     clean-ev (lft k n x y) = clean-apply (lftSh k n) (in2 (ev x) (ev y))
     clean-ev (rgt k n x y) = clean-apply (rgtSh k n) (in2 (ev x) (ev y))
     clean-ev (cmp o x y)   = clean-cmAll o (ev x) (ev y)
+    -- placeholder: opT is outside P (degree ≤ 4); no reading of it is claimed
     clean-ev (opT t x y)   = clean-apply (idSh (tagBase t)) (in1 (ev x))
 
     dm-ev : ∀ u → dm (ev u) ≡ dim u

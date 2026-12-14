@@ -333,6 +333,8 @@ import CaTTExp.Strict.AtomSum
 import CaTTExp.Strict.Lift
 import CaTTExp.Strict.FreeGlob
 import CaTTExp.Gray.Marks
+import CaTTExp.Gray.MarksClauses
+import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples
 import CaTTExp.Gray.MarksSaturation
 import CaTTExp.Gray.MarkSchemes
@@ -342,6 +344,7 @@ import CaTTExp.GrayDualityUniform
 import CaTTExp.SU
 import CaTTExp.SUExamples
 import CaTTExp.Surface.Conservativity
+import CaTTExp.Surface.HeadTranslation
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.TheoremB
 import CaTTExp.Surface.WhiskerPure
@@ -594,6 +597,7 @@ import CaTTExp.Binder.GenHeadsPresup
 import CaTTExp.Binder.GenHeadsExamples
 import CaTTExp.Binder.FreeAsInit
 import CaTTExp.Uniform.MarksRepaired
+import CaTTExp.Uniform.MarksRepairedClauses
 import CaTTExp.Uniform.ObjectMarks
 import CaTTExp.Uniform.PartialCase
 import CaTTExp.Uniform.PartialComplete

@@ -1,9 +1,9 @@
 # Are strict associativity and units conservative over CaTT-style theories with directed interchange at every level? (round 4)
 
-*A self-contained problem. Standard higher category theory is the only background assumed. This is the fourth round. The earlier prompts and their responses are reproduced in three repository files:*
-- *`notes/conjectures/answered/semistrict-surface-conservativity-2026-11-24.md` (round 1, "R1.n");*
-- *`notes/conjectures/answered/semistrict-surface-conservativity-r2-2026-11-25.md` (round 2, "R2.n");*
-- *`notes/conjectures/answered/semistrict-surface-conservativity-r3-2026-11-27.md` (round 3, "R3.n").*
+*A self-contained problem. Standard higher category theory is the only background assumed. This is the fourth round. The earlier prompts and their responses are public at these permanent links; "Rk.n" cites Researcher Response n of round k:*
+- *round 1 ("R1.n"): <https://github.com/AHartNtkn/CaTTExp/blob/c2cdef046006f3bc3dab12db61bed38d969599b3/notes/conjectures/answered/semistrict-surface-conservativity-2026-11-24.md>*
+- *round 2 ("R2.n"): <https://github.com/AHartNtkn/CaTTExp/blob/c2cdef046006f3bc3dab12db61bed38d969599b3/notes/conjectures/answered/semistrict-surface-conservativity-r2-2026-11-25.md>*
+- *round 3 ("R3.n"): <https://github.com/AHartNtkn/CaTTExp/blob/c2cdef046006f3bc3dab12db61bed38d969599b3/notes/conjectures/answered/semistrict-surface-conservativity-r3-2026-11-27.md>*
 
 *§2 summarises what is settled. Those results are taken as known and are not re-asked.*
 
@@ -81,7 +81,7 @@ Such a theory E is **admissible** if its free objects on finite pasting diagrams
 
 The projection of §1.1 is the composite of requirement 4. For E, π denotes the first map, to 𝔉(Γ), and support is measured there. The expanded basis of F_E(Γ) is infinite already on Σ[2] ∨ Σ[2].
 
-**Known facts about these theories** (proved elsewhere; full constructions in the repository files `notes/conjectures/answered/lax-interchange-every-dimension-r8-2026-11-20.md`, `-r9-2026-11-20.md` and `-r10-2026-11-20.md`):
+**Known facts about these theories** (proved elsewhere; full constructions in the researcher responses at <https://github.com/AHartNtkn/CaTTExp/blob/c2cdef046006f3bc3dab12db61bed38d969599b3/notes/conjectures/answered/lax-interchange-every-dimension-r8-2026-11-20.md> (Response 1: the least theory V), <https://github.com/AHartNtkn/CaTTExp/blob/c2cdef046006f3bc3dab12db61bed38d969599b3/notes/conjectures/answered/lax-interchange-every-dimension-r9-2026-11-20.md> (Responses 2–5: the four settings) and <https://github.com/AHartNtkn/CaTTExp/blob/c2cdef046006f3bc3dab12db61bed38d969599b3/notes/conjectures/answered/lax-interchange-every-dimension-r10-2026-11-20.md> (Response 3: decidability)):
 - **The least theory V.** On finite pasting diagrams there is a least admissible theory V: F_V(Γ) maps generator-preservingly into F_E(Γ) for every admissible E.
 - **Settings.** Two further laws change free objects on pasting diagrams: the *inner law* (crossing a composite A₁ ∗ A₂ past B equals the paste of the two crossings) and its mirror *R*. All four of V, V + R, V + inner law and V + both are admissible and pairwise distinct.
 - **Decidability.** Equality and reachability in F_{V+S′}(Γ) are decidable for each of the four settings S′, in every dimension.

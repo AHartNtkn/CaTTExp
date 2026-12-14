@@ -151,7 +151,12 @@ Later chapters extend the kernel by adding heads, families of heads indexed by s
 | 7 | `⟦Γ⟧`, one per context Γ | ε (a constant) | ⋆ |
 | 7 | `η_{Γ,x}`, one per variable x of Γ | ε | the type of the generator x as a cell of ⟦Γ⟧ (§7.2) |
 | 7 | `⟨–⟩_Γ` and its fillers | C : ⋆ followed by Diag(Γ, C) | ⟦Γ⟧ → C, and the LIFT cells |
+| 3 | `t⁻ˡ`, `t⁻ʳ`, `λ_t`, `ρ_t` (DES), for t with `t inv` | (u, v, t : u → v) with t marked `inv` | v → u, v → u, t⁻ˡ ; t → id_v, t ; t⁻ʳ → id_u |
 | 8 | `⊗`, `\`, `/` and the multimap formers | (A, B : ⋆) and the row's variables | ⋆, and the row's cells |
+| 8 | the corollas `m_{U,V}`, `e^ℓ_{A,C}`, `e^r_{A,C}`, `p_{Δ,Θ}`, `pt` (§8.2) and the shape row `ι_Θ` (§8.8) | as in §8.2, §8.8 | multimap types |
+| 9 | `dcoh_S`, one per support set S (§9.8) | a lax-functor variable F : A ⇝ B and parallel F-image terms u, v | u → v |
+
+Two kernel rules are not yet in this form. DESC (chapter 9, §9.2) concludes that a glued fibration p : E → X exists without naming a head for E or p, and its premises are described as "the higher compatibility cells the diagram's shape requires" rather than as a computed context; giving it a descent-data shape Desc(Γ; E) and named heads is ledger S41(b). The lax-functor variable F : A ⇝ B that dcoh_S takes is a context entry that §1.1's grammar does not have (ledger S41, S43). Chapter 8's multimap judgment `t : (X₁, …, Xₙ ▸ Z)` is a judgment form beyond §1.2's four (ledger S40).
 
 A use such as Θ ⊢ uni^w_{Γ,n}[σ] with σ : Horn_n(Γ, γ; c) in chapter 6 is h[σ′] with σ′ = (γ, c, σ) : H_n(Γ), the diagram and the horn data packed into one substitution. The binder INIT is not a head (it binds variables); see below.
 

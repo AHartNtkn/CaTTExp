@@ -24,6 +24,8 @@ Literature searches were done on 2026-11-18. Each file ends with a "Literature s
 Owners and status of the follow-up work these problems leave are tracked in `notes/open-issues.md`.
 
 
+- **Ready to send (2026-12-14):**
+  - `outbox/gray-tensor-homotopical-polygraphs.md` (B21-g): is S ⊗ P homotopical for every homotopical polygraph P and strongly loop-free Steiner S? Fallback: P free on a globular set (loops allowed), S = Dᵏ.
 - **Solved:**
   - `answered/lax-functor-invertibility-2026-12-14.md` (B17-m, Conjecture 2.2′): answered (researcher, verified 2026-12-14). Invertibility in Fun^lax(X, Z) and Fun^oplax(X, Z) is detected by the atoms x ⊗ τₙ, for every X.
   - `answered/loop-free-steiner-tensor-2026-12-14.md` (D3): answered (researcher, verified 2026-12-14). Loop-free Steiner complexes are not closed under ⊗ (minimal 8 + 8 counterexample, also not torsion-free, with a categorical obstruction), but K ⊗ Dⁿ and Dⁿ ⊗ K are loop-free for every loop-free K.

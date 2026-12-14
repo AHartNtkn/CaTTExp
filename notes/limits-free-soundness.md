@@ -504,3 +504,21 @@ Transfinite composition of homotopy pushouts (attachments along cofibrations bet
 - Example 3.3: ℰ^{n+1} and j_n, used by Fujii et al. to characterise equifibrations.
 
 All of these say what §11.9 claims. **Attribution fix.** BCM do not prove that D^{n+1} → Kℰ^{n+1} is a localization. Their Remark 4.7 lists localization as a belief about future use. That step comes from this project's verified sources: j_n ∈ W (unit-condition r4, Response 4 and its Status) and fibrancy of every object (r5 Q2). Map(Kℰ^{n+1}, X) ≃ Map(Dⁿ, X) through the source. The invertible part of Map(D^{n+1}, X) is ≃ Map(Dⁿ, X) too, since the space of pairs (target, invertible cell from a fixed source) is a based path space. So restriction is an equivalence onto the invertible component, which is what §11.9's sentence asserts. Part 1 is right: the kernel's tower (DES with DES-inv) is BCM's structure on each marked generator, plus extra towers rooted at t⁻ˡ, t⁻ʳ and at derived marked terms. Each destructor generator lies in exactly one tower, so the grouping is a partition. For contexts over several objects, read (U) as the directed unit (r4 Response 16). **C3-IK closed at argument level. The kernel form of C3 (I) is conditional only on C′(b) (T1).**
+
+### 11.10 B21-g and B23-n: progress (LSF, 2026-12-14)
+
+**B21-g, graphs at level 1: closed [argued].** Let Γ be a graph, loops and cycles allowed. Then D¹ ⊗ Γ is a positive 2-polygraph: every 2-generator i ⊗ f runs between composites of two non-identity edges. So D¹ ⊗ Γ is homotopical (Chanavat 2603.22242, Cor. 3.39), and so are its initial segments and its suspension F₁ = Σ(D¹ ⊗ Γ).
+
+For non-Steiner Γ, the strict comparison S21 cannot go through λ, since a loop has ∂f = 0. It goes through Ara–Lucas instead. F(C₁) and F(F₁) are both the strict Gray cylinder relative to the fixed part:
+- F(C₁) on F(𝒦(Γ));
+- F(F₁) on F(ΣΓ).
+
+These are isomorphic because F(𝒦(Γ)) ≅ F(ΣΓ): strict identities vanish, which is the §11.3 bijection. The partial-cylinder context presents the strict relative Gray cylinder generator by generator. This is the Ara–Lucas description of the generators p ⊗ q, together with the lift rules of `specified-cones.md` §4.1, which are the Gray boundary formula. The theorem of §11.4 then applies. So Step B at level 1 holds for every graph.
+
+**B21-g in general: open, posed in general.** Higher levels k and higher-dimensional globular Γ with loops need Σ(Dᵏ ⊗ Γ) to be homotopical. Positivity no longer suffices in dimension ≥ 3: the seam rings are loop-free and not homotopical. Following standards 11 and 12, the general statement is posed as **`conjectures/outbox/gray-tensor-homotopical-polygraphs.md`**, ready to send. It asks whether S ⊗ P is homotopical for every homotopical polygraph P and every strongly loop-free Steiner S. The fallback is P free on a globular set and S = Dᵏ. In-house next step: the free-on-a-globular-set case, by induction on cells. Dᵏ ⊗ − sends each attachment ∂Dᵐ → Dᵐ to the strong-Steiner attachment Dᵏ ⊗ ∂Dᵐ → Dᵏ ⊗ Dᵐ. The open point is that the gluing maps of a globular set with loops are not injective.
+
+**B23-n: why Lemma PC does not simply iterate.** Tr_n = Tr_{n−1}↑{newest} has a fixed set containing the lower transfor variables. A natural general form would be: "a partial cylinder P↑Y of a strongly loop-free P over an up-closed Y is strongly loop-free". The obvious proof projects D¹ ⊗ P → P and is wrong: the projection is not monotone for the relation. If a = i ⊗ p′ ∈ ∂⁻(i ⊗ p) with p′ ∈ ∂⁺p, the Gray sign makes a < i ⊗ p upstairs while p < p′ downstairs. So B23-n needs a real argument. Two candidates:
+- Steiner's strong loop-freeness of K ⊗ L with the quotient handled as in REV's Lemma PC, by tracking which elements a cycle can enter;
+- homotopicality of Tr_n(Γ; c) directly, which is all Lemma G needs.
+
+It stays open, owner LSF.

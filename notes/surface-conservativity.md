@@ -485,7 +485,15 @@ The independent honesty review passed with wording fixes, which have been applie
    - It factors as an active map Dⁿ → S followed by an inert map S ↪ Γ: the active/inert (generic/free) factorization of Θ (Berger–Melliès–Weber, *Monads with arities and their associated theories*, 2012).
    - Inert maps are the sub-pasting-diagram inclusions. An active map has full closed support in S. So the closed support of the cell, which is Var(u : C) by step 1, is a sub-pasting diagram.
    - The epi–mono factorization cited earlier was the wrong tool. Its mono part need not be a sub-tree inclusion: the inner face [1] → [2] picking f;g is a mono, but its closed support is all of [2].
-   - That the canonical pasting order of Γ restricts to the inert sub-tree's own order is plausible and not yet written out. It matters, because ⊢ps is order-sensitive. ∎
+   - *Restricted order* [argued in full, 2026-12-14]. The variables of the support S, listed in Γ's order, form a Finster–Mimram pasting derivation of S. This matters because ⊢ps is order-sensitive. The proof is by induction on dim Γ, using the wedge–suspension normal form.
+     - *Normal form.* Every pasting context is uniquely Γ = ΣΓ₁ ∨ … ∨ ΣΓₘ over objects x₀, …, xₘ (m ≥ 0), with each Γₖ a pasting context of smaller dimension. Its Finster–Mimram listing is x₀, then for k = 1, …, m the block "xₖ, then the listing of Γₖ with each variable suspended between x_{k−1} and xₖ". The pse rule adds a target and an arrow, psd backtracks, and this concatenation is what the rules produce.
+     - *Shape of the support.* An inert sub-diagram S ⊆ Γ is either a single object xₖ, or ΣSᵢ ∨ … ∨ ΣSⱼ over the contiguous objects x_{i−1}, …, xⱼ (1 ≤ i ≤ j ≤ m), with each Sₖ an inert sub-diagram of Γₖ. This is the description of inert maps of Θ as wreath products of inert maps of Δ (Berger 2007).
+     - *Restricting the listing.*
+       - Restricting Γ's listing to S keeps x_{i−1} first, since it precedes every variable of blocks i..j.
+       - Then, for k = i, …, j, it keeps xₖ followed by the restriction of Γₖ's suspended listing to Sₖ.
+       - Suspension commutes with restriction. By induction, the restriction of Γₖ's listing to Sₖ is Sₖ's own listing. So the result is exactly S's listing in normal form.
+       - The single-object case is the listing (xₖ).
+     - The base case, dimension 0, is Γ = (x₀) and S = Γ. ∎
 
 **Lemma 5.3 (Lemma L) [proved on paper, 2026-12-14; independent check: correct, minor wording fixes applied].** Plain CaTT over the empty signature (constant-free terms), any context Γ. With closed constant types it holds as well: a constant has no free variables, and F1 and F2 then need the repo's `closed` hypothesis.
 
@@ -560,7 +568,7 @@ Consequences. Equal Var_k gives equal FV(− : A) for parallel terms of type A. 
 Inputs not checked in Agda (Prop. 5.2):
 - Lemma L (on paper as Lemma 5.3);
 - downward closure and renaming;
-- step 4's restricted order.
+- step 4's citation of the inert factorization and of the wreath-product description of inert maps (the restricted order itself is now written out).
 
 `coh-not-op`, `coh-wf`, `sound-top` and checker completeness are in Agda. `Surface/InsertionComplete.agda` (2026-12-14; independent honesty review passed, wording fixes applied) proves `insert-complete` (insert succeeds whenever a listed candidate types) and `full-gap` (step 3 with Δ = Γ, ι = id: both u, u′ full on a pasting Γ ⇒ the self-candidate is accepted and kept by the filter). No instance of `Complete` is in Agda: the self-candidate generator alone gives it only at the point D⁰, and the general instance needs renaming and Lemma L. Lemma 1.3 is not needed.
 
@@ -573,7 +581,7 @@ Not formalized: a candidate generator (the finite enumeration above), any instan
 
 **What is left to do (this thread).**
 - Specify T as a procedure: the one-head step, the Theorem B recursion, and the filler tactics as fallbacks. Prove its correctness in Agda: every returned term is well-typed at the requested type. Theorem A's elaborator (`Surface/Conservativity.agda`) and `TheoremB.kc-from-el` are the templates. The one-head step is a direct instance of the coh rule.
-- Completeness on pasting contexts: Proposition 5.2 (on paper; independently checked, fixes applied; Lemma L proved on paper as Lemma 5.3, independently checked; open inputs: renaming, the restricted order of step 4). Agda: the generator gen_Var needs CaTT renaming/strengthening and the sub-context construction. Also search for a complete algorithm in arbitrary contexts over two-tier L and P, or for a proof that none exists. Asked as a general prompt `coherence-insertion-algorithm.md`, **answered 2026-12-14, verified (`conjectures/answered/coherence-insertion-algorithm-2026-12-14.md`)**:
+- Completeness on pasting contexts: Proposition 5.2 (on paper; independently checked, fixes applied; Lemma L proved on paper as Lemma 5.3, independently checked; open inputs: renaming; the restricted order of step 4 is written out, from the cited description of inert maps). Agda: the generator gen_Var needs CaTT renaming/strengthening and the sub-context construction. Also search for a complete algorithm in arbitrary contexts over two-tier L and P, or for a proof that none exists. Asked as a general prompt `coherence-insertion-algorithm.md`, **answered 2026-12-14, verified (`conjectures/answered/coherence-insertion-algorithm-2026-12-14.md`)**:
   - Over CaTT and CaTT_G, in every context and degree, insertion is computable by proof enumeration. This needs the conservativity premise. The bound is total recursive, not elementary, so it is not a practical compiler.
   - Over V and V + R (degree 5) and over V + left and V + both (degree 6), solvability of conversion problems is Σ₁-complete. So no total insertion procedure and no computable size bound exists, and the certificate alone cannot decide solvability. The reduction is an ordered-label strict algebra encoding semi-Thue reachability.
   - So a practical T needs this section's constructive one-head step (Prop. 5.2) plus the Theorem B recursion. Any sub-congruence the surface adopts over a directed kernel (outbox `surface-equality-uniform-kernel.md`) should come with its own insertion or decidability clause.

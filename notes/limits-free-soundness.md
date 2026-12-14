@@ -25,8 +25,8 @@ Propagating them, plus two literature results the notes had not connected (§1),
 | C5a | blocked on E11 | **reduced** to the per-rule existence table of §3 (Proposition C5w, [argued]) |
 | B17 | open | **reduced to known inputs**, for every finite Γ, under the weak reading of bases (§4, [argued]) |
 | B4 | composition over higher generators, soundness | composition is **derivable** from the limit's own universal property (§5); soundness = §3's table plus B17 |
-| C3 | (L) conditional; C3a, C3b, (I) | (L) **unconditional at every level** (C1 now holds on Dⁿ ⊗ Dᵏ). C3a, (I), C3b reduced by the transfer principle (§6) |
-| B20, B21, B23 | in progress | **reduced** to semantic equivalences by the transfer principle (§6, [argued]); B20's dimension-≥3 blocker (C1 at depth dim Γ − 1) is gone |
+| C3 | (L) conditional; C3a, C3b, (I) | (L) **unconditional at every level** (C1 now holds on Dⁿ ⊗ Dᵏ). C3a argued (§9.2, passed review). (I) **semantically proved** by the invertibility criterion (§11.6); its kernel form is T1's marked (U) |
+| B20, B21, B23 | in progress | **§11 (after review):** B20 holds for every globular Γ in every dimension (Lemma G, [argued]); B21 at every level for loop-free Steiner Γ (B21-g open for directed cycles); B23 for homotopical Tr₁ (B23-n open) |
 | B22 | in progress | unchanged (an Agda task; proposed T6 owns the formal checks of cones) |
 | B24 | (b), (c) in progress | unchanged in substance. The retirement of r9 (no rule checks homotopicality) still holds; §1 adds the literature classes to the decidable list |
 
@@ -315,3 +315,119 @@ Route 2 (one-rank lifting in the context of two composable transfors, r8 Respons
 **B17-m: closed 2026-12-14.** The criterion is proved for every X and n (researcher, verified: `conjectures/answered/lax-functor-invertibility-2026-12-14.md`). With X = Dⁿ, Dⁿ ⊗ (Dᵏ → ℰᵏ) is the localization at the atoms e ⊗ τ_k, so the comparison above is an equivalence and the marked syntactic shapes present the localized-weight limit in every dimension.
 
 **Still open, owner REV:** B4-g, T-c.
+
+## 11. The semantic equivalences for B20, B21, B23 and C3 (I) (2026-12-14, LSF)
+
+§10.5 left one gap per application of Proposition T: a proof that the realization of the *specific* φ is an equivalence. This section gives those proofs. B20 and B23 do not need the lax-colimit or Gray-adjunction comparisons that §6 cited. Both follow from one lemma about substitutions that match generators one to one (Lemma G). C3 (I) follows from the lax-functor invertibility criterion (verified 2026-12-14). Everything here is **[argued]**.
+
+| Row | Result here | Hypothesis | Left |
+|---|---|---|---|
+| B20 (B6, every dimension) | Free_∞(φ) is an equivalence for Prop. 6.2's φ. So 𝒦(Γ) ≃ ΣΓ, with ψ built explicitly by lifting (§11.3) | every globular Γ | independent check; the certified `inv` form (T1) |
+| B21 (Step B, every level k) | Free_∞(φ_k) is an equivalence, for any φ_k given by lifting (§11.4) | Γ strongly loop-free Steiner, or loop-free Steiner (via the D3 answer) | Γ globular with directed cycles (B21-g, LSF); independent check |
+| B23 | Tr₁(Γ; c) ≃ Cone((D¹)^op ⊗ Γ; c)[π]; strict comparison checked on chains for every Γ (§11.5) | Tr₁(Γ; c) homotopical, e.g. Γ strong Steiner | the level-n form (B23-n, LSF); independent check |
+| C3 (I) | φ̃ is invertible in Fun^lax(Dⁿ, ⟦C⟧) (§11.6) | none | the kernel form: turning the semantic inverse into terms needs T1's marked (U) (U1, S37) |
+
+### 11.1 Inputs
+
+- **(X)** Free models on finite contexts are built by cellular attachments, and each attachment is a homotopy pushout (unit-condition r5, Known (X); for contexts over several objects, the directed model structure, r5 Q2 and r4 Response 16, as in §10.3 point 3). So for every (∞,ω)-category X, Map(Free_∞(A, g : S), X) is the pullback of Map(Free_∞A, X) → Map(∂Dᵐ, X) ← Map(Dᵐ, X). Its fibre over u is hom_X(S(u)), the space of cells of X with boundary ⟦S⟧(u).
+- **(H)** Γ is *homotopical* when the comparison c_Γ : Free_∞(Γ) → F(Γ), the realization of the strict-image map, is an equivalence (§1.1). c is natural in substitutions: c_B ∘ Free_∞(σ) = F(σ) ∘ c_A for σ : B ⊢ A. Homotopical contexts include strongly loop-free Steiner contexts (r9 item 8, Campion) and loop-free Steiner contexts (Campion 2311.00200 Rem. 1.5) (§1). Contexts free on a globular set are homotopical too. They satisfy RC_id(∞) by operadic contraction (relative-coherence r8, Response 17, base case: "free on a globular set … strictification lifts prescribed boundaries by operadic contraction"), and RC_id(∞) ⟺ homotopical (r8 Response 18). This covers globular contexts with loops.
+- **(L1)** One-rank lifting (r8 Response 18): in a homotopical context, a strict cell whose boundary is the strict image of a given parallel pair of terms lifts to a term with that boundary.
+
+### 11.2 Lemma F and Lemma G
+
+**Lemma F (reshaping a generator).** Let Q be a context, S a type over Q, and suppose Q and (Q, x : S) are homotopical. Let κ be a term over (Q, x : S) whose strict image is x, and let S′ be its type. Then:
+1. (Q, x : S′) is homotopical;
+2. for every X and every u : Free_∞Q → X, the map hom_X(S(u)) → hom_X(S′(u)), s ↦ ⟦κ⟧(u, s), is an equivalence of spaces.
+
+*Proof.* π(κ) = x, so π(S′) = π(S) and F(Q, x : S′) = F(Q, x : S). The two attaching maps ⟦S⟧, ⟦S′⟧ : ∂D → Free_∞Q agree after c_Q, which is an equivalence. So they lie in the same component of Map(∂D, Free_∞Q), and the homotopy pushouts along them are equivalent under Free_∞Q (§10.3 point 4).
+- *Point 1.* (Q, x : S) is homotopical, so the strict square F(Q) ← ∂D → D → F(Q, x : S) is a homotopy pushout. That square is the same for S′.
+- *Point 2.* The substitution x ↦ κ is a map (Q, x : S) ⊢ (Q, x : S′) under Q. Its strict image is the identity of F(Q, x : S). By naturality of c and two-out-of-three, its realization Free_∞(Q, x : S′) → Free_∞(Q, x : S) is an equivalence under Free_∞Q. Mapping into X and taking fibres over u (input (X)) gives the map of point 2. ∎
+
+**Lemma G (generator-wise reshaping).** Let A, B be finite contexts and φ : B ⊢ A a substitution. Suppose there is an order-preserving bijection g ↦ g′ from the generators of A to those of B (each in declaration order) such that:
+- φ(g) is a term over B_{≤g′} with strict image g′;
+- every initial segment B_{≤g′} is homotopical.
+
+Then Free_∞(φ) is an equivalence. Moreover A is homotopical and F(φ) is an isomorphism.
+
+*Proof.* By Yoneda it is enough that φ* : Map(Free_∞B, X) → Map(Free_∞A, X) is an equivalence, naturally in X. Use induction along the bijection. φ restricts to B_{≤g′} ⊢ A_{≤g} because the bijection preserves order. By (X), the restriction maps Map(Free_∞B_{≤g′}, X) → Map(Free_∞B_{<g′}, X) and its analogue for A are fibrations of spaces. φ* is a map between them, and it is an equivalence on the bases by induction. Over u, the fibre map sends s ∈ hom_X(type(g′)(u)) to ⟦φ(g)⟧(u, s) ∈ hom_X(type(g)[φ](u)). This is Lemma F with Q = B_{<g′}, S = type(g′), κ = φ(g), S′ = type(g)[φ]. So it is an equivalence, and so is the total map.
+
+F(φ) sends generators bijectively to generators, compatibly with types, so it is an isomorphism. Then c_A = F(φ)⁻¹ ∘ c_B ∘ Free_∞(φ) is an equivalence. ∎
+
+**Corollary G′.** Under the hypotheses of Lemma G, φ is an equivalence of contexts. The inverse ψ : A ⊢ B can be written down. Define ψ(g′) generator by generator: it is the lift (L1), in the homotopical A, of the strict cell F(φ)⁻¹(g′) at the prescribed type type(g′)[ψ]. The homotopies ψφ ≃ id and φψ ≃ id are cylinder cells given by Proposition T. Their kernel reading passes for these contexts, since A and B are homotopical (§10.5, "pass for homotopical A"). So T-c is not needed here. The certified `inv` form stays with T1 (§9.4 item 3).
+
+### 11.3 B20: the free object is the lax colimit of the point, in every dimension
+
+Take A = 𝒦(Γ), B = ΣΓ, φ as in Prop. 6.2 (`specified-cones.md` §6.2), and the bijection ⊤ ↦ ⊤, c ↦ c, q_t ↦ s_t, in the declaration order of Γ.
+- *φ(q_t) lies over B_{≤s_t} and has strict image s_t.* φ(q_x) = s_x. For dim t = m ≥ 1, φ(q_t) = coh_{D^{m+1}, A→B}[χ_t] with χ_t classifying s_t. The proof of Prop. 6.2 shows it uses exactly cl(s_t). A coherence over the disk D^{m+1} has as strict image its unique top cell (strict models interpret coherences as composites, relative-coherence §1), which χ_t sends to s_t.
+- *Initial segments of ΣΓ are homotopical.* They are free on globular sets, input (H).
+
+So Lemma G applies for **every globular Γ, in every dimension**. 𝒦(Γ) is homotopical, and 𝒦(Γ) ≃ ΣΓ by Corollary G′.
+
+This replaces the route of `specified-cones.md` §6.4 (ψ by transport, then Conjecture N at depth dim Γ − 1 for H′). The explicit ψ, H, H′ of Theorem 6.3 and Prop. 6.4/6.5 remain valid as explicit witnesses in dimension ≤ 2. For dimension ≥ 3, ψ comes from (L1) and the homotopies from Proposition T.
+
+*Remark (F11c's relative form).* The same proof applies to colim^lax_{Dᵏ}[const A] whenever the family-side context is homotopical: φ's components are again unary coherences over disks. The family side for a general A is not globular, so this needs a homotopicality check per A. F11c only uses Dᵏ.
+
+### 11.4 B21: Step B at every level
+
+Let C_k be the level-k cocone transfor context over the constant diagram (coTr_k(Γ; c) with the diagram substituted by const ⊤). Let F_k be the family transfor context of the same orientation, the iterated partial cylinder of ΣΓ over the s's with ⊤ and c fixed (`specified-cones.md` §6.5). They have the same generators.
+
+**Strict comparison (S21) [argued, chain level, every Γ, every k].** F(C_k) ≅ F(F_k) along the generator bijection. On chains, the join gives ∂(v ⋆ c) = ∂v ⋆ c + (−1)^{|v|+1} v for |v| ≥ 1 and ∂(x ⋆ c) = c − x. The constant diagram sends every positive generator of Γ to 0 and every object to ⊤. So ∂q_t = q_{∂t} for |t| ≥ 1 and ∂q_x = c − ⊤. These are ΣΓ's ∂s_t = s_{∂t} and ∂s_x = c − ⊤. The partial cylinders over q's and over s's then agree: e ⊗ t = 0 = e ⊗ c = e ⊗ ⊤ for positive e, since those generators are fixed. When F_k is loop-free unital Steiner, Steiner's theorem (math/0403237, the ν ⊣ λ equivalence on loop-free unital complexes) turns the chain-level match into the ω-categorical one. Compare boundary cells by induction along the generators: λ is injective on cells of ν(K).
+
+**Theorem.** If F_k is homotopical, Free_∞(φ_k) is an equivalence for every substitution φ_k : F_k ⊢ C_k that extends φ and sends each generator to a term of strict image the corresponding generator. Such a φ_k exists: build it generator by generator by (L1) in F_k, using S21 for the strict boundaries. Hence C_k ≃ F_k (Corollary G′).
+
+F_k is the suspension of a Gray product Dᵏ ⊗ Γ, in coTr's orientation. It is homotopical, with homotopical initial segments, in these cases:
+- Γ strongly loop-free Steiner, by Gray products and suspension (Ara–Maltsiniotis App. A);
+- Γ loop-free Steiner: Dᵏ ⊗ Γ is loop-free by Lemma 6.1 of the D3 answer, Γ ⊗ Dᵏ by its odd duality (`conjectures/answered/loop-free-steiner-tensor-2026-12-14.md` §6.1, §8), and loop-free Steiner complexes are homotopical by input (H).
+
+Initial segments of a (strongly) loop-free unital Steiner basis that are closed under supports are again of that kind.
+
+So B21 holds at every level for these Γ. This includes every graph without directed cycles, since such a graph is strongly loop-free.
+
+**Left: B21-g (owner LSF).** Γ globular with a directed cycle, for example the endo-arrow, at level k ≥ 1. The question is whether Σ(Dᵏ ⊗ Γ) is homotopical. Level 0 holds for every globular Γ (§11.3). If F_k is not homotopical, then by r8 Response 18 F_k fails RC_id(∞), and the generator-wise route has no lifting tool. The fallback is the semantic route: B17's dual presents C_k, and the cell-attachment argument of §4 applied to ΣΓ presents F_k. That route needs the strict "collapsed Gray cylinder = suspension" identification in ∞Cat.
+
+### 11.5 B23: horns are cones, with (D¹)^op
+
+Take A = Cone(J ⊗ Γ; c)[π] with J = (+ → −), B = Tr₁(Γ; c), and the bijection c ↦ c, diagram generators to themselves, p_{t^±} ↦ p^±_t, p_{t↑} ↦ m_t.
+
+**Strict comparison (S23) [argued, chain level, every Γ].** Conventions: ∂(c ⋆ v) = v − c ⋆ ∂v, so that p_f : p_y ⇒ p_x ∗₀ f as in `specified-cones.md` §4.4, and ∂(j ⊗ t) = ∂j ⊗ t − j ⊗ ∂t with ∂j = (−) − (+). Since π kills t↑,
+
+```
+∂p_{t↑} = −p_{∂(t↑)} = p_{t⁺} − p_{t⁻} + p_{(∂⁺t)↑} − p_{(∂⁻t)↑}.
+```
+
+On the Tr₁ side, m_t = i ⊗ p_t (transfor index first, diagram fixed so i ⊗ t = 0), and
+
+```
+∂m_t = ∂i ⊗ p_t − i ⊗ ∂p_t = p⁺_t − p⁻_t + m_{∂⁺t} − m_{∂⁻t}.
+```
+
+These are the same formula under the bijection, for every dimension of t. At t = f this is §4.4's matching of p_{f↑} with m_f : p⁻_f ∗₁ (m_x ∗₀ f) ⇛ m_y ∗₁ p⁺_f. Tr₁(Γ; c) is a partial cylinder of a join, so it is strong Steiner when Γ is (§5, route 2; REV §10.4). Steiner's theorem turns the chain match into F(A) ≅ F(B), as in §11.4.
+
+**Theorem.** If Tr₁(Γ; c) is homotopical (for instance Γ strongly loop-free Steiner), build φ : Tr₁(Γ; c) ⊢ Cone(J ⊗ Γ; c)[π] by (L1) in Tr₁, generator by generator, with strict images given by S23. Its values are §4.4's "m up to unitors and κ's". Lemma G gives Free_∞(φ) an equivalence, and Corollary G′ gives **Tr₁(Γ; c) ≃ Cone((D¹)^op ⊗ Γ; c)[π]**. B17 no longer uses this comparison (§4), so B23 is now a consistency result, not a dependency.
+
+**Left: B23-n (owner LSF).** The level-n form Tr_n(Γ; c) ≃ Cone((Dⁿ)° ⊗ Γ; c)[π], where (−)° reverses cells of every dimension (for n = 1 this is (D¹)^op). The same chain computation gives ∂p_{e⊗t} = −p_{∂e⊗t} − (−1)^{|e|} p_{e⊗∂t} against ∂(e ⊗ p_t) = ∂e ⊗ p_t − (−1)^{|e|} e ⊗ p_{∂t}. These agree once ∂e is negated, which is what (−)° does. What remains is identifying Tr_n's strict complex with Dⁿ ⊗ (c ⋆ Γ) relative to (c, Γ). That is the strict half of B17-o's last sentence. The rest is Lemma G, as for n = 1.
+
+### 11.6 C3 (I): the lift φ̃ is invertible
+
+Setting of `free-objects-proofs.md` §2.2a: φ is an invertible (k + 1)-cell of Diag(∂Dⁿ, C), y a k-cell of Diag(Dⁿ, C) with r(y) = φ's source, and φ̃ the lift from (L). A (k + 1)-cell of Diag(X, C) is a map X ⊗ D^{k+1} → C, i.e. a (k + 1)-cell of Fun^lax(X, C) in the convention of the criterion.
+
+**Proposition I [argued].** ⟦φ̃⟧ is invertible in Fun^lax(Dⁿ, ⟦C⟧).
+
+*Proof.* By the criterion with Q3 (`conjectures/answered/lax-functor-invertibility-2026-12-14.md`, verified: for Steiner X, a cell of Fun^lax(X, Z) is invertible iff its adjunct inverts the atoms b ⊗ τ_{k+1}, b in the basis), it is enough that φ̃'s component at every basis cell b of Dⁿ is invertible.
+- *b in ∂Dⁿ.* The component is φ's. φ is invertible in Fun^lax(∂Dⁿ, ⟦C⟧), so by the criterion's "only if" direction (Q1, any X) its atoms are invertible.
+- *b the top cell d.* b ⊗ τ_{k+1} = (d ⊗ τ_k)↑ is one of the new top variables x↑ of Step 1. Lemma T makes every new x↑ invertible: a composite of coherences, counits and transport cylinders, invertible by Benjamin–Markakis–Sarti.
+
+So ⟦φ̃⟧ is invertible. ∎
+
+This is the semantic input §10.5 asked for. It does not use Proposition T, and it does not use Diag's composition. So, semantically, (I) no longer depends on C3a. With Ara–Lucas in the strict model, C3b's semantic content is complete in both models.
+
+**Kernel form.** Syntactically, (I) asks for terms: an inverse ψ in Diag, using C3a's composition and identities (§9.2, §10.6), together with unit and counit cells. The atom components of φ̃ have `inv` marks: the boundary ones by restriction of φ's mark, the top ones by (COH)/(HEAD) closure. Free_CaTT(Δ, μ) with these marks realizes to the localization Dⁿ ⊗ D^{k+1}[atoms⁻¹] ≃ Dⁿ ⊗ ℰ^{k+1} (Q1). In that localization ψ, η, ε exist. C5w's essential surjectivity at prescribed endpoints (§10.2) then turns them into terms one component at a time, provided the marked free model satisfies (U). That proviso is T1's U1/S37 (the mark clauses sound in S_L(∞Cat), condition (b) of C′), already tracked. The alternative, a direct (PI) recursion, is no longer needed for soundness, so it is not pursued.
+
+### 11.7 Open items after §11
+
+| Item | Owner | Status |
+|---|---|---|
+| Independent check of Lemmas F, G, S21, S23 and Proposition I | requested (REV or a fresh reviewer) | open |
+| B21-g: Step B for globular Γ with directed cycles (homotopicality of Σ(Dᵏ ⊗ Γ), or the semantic route) | LSF | open |
+| B23-n: the level-n horn comparison (strict identification of Tr_n with Dⁿ ⊗ (c ⋆ Γ)) | LSF | open |
+| Kernel form of C3 (I) | T1 (U1, S37) | already tracked |

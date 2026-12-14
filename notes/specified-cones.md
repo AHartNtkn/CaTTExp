@@ -426,6 +426,8 @@ This gives `LHS ⇛ X ∗₂ (id_{q_x} ∗₁ q_α)`, where X is a 3-term in whi
 
 **Status.** Step 1 consists of explicit coherences. Step 2 uses BMOSV depth 1 [cited] in a non-pasting context. Neither step is machine-checked: H′ in dimension 2 is not in the Agda. Dimension ≥ 3 needs ψ by transport along invertible spheres (`lax-colimit-of-point.md`, "What is known"), then the same two steps with depth `dim Γ − 1` lifts, which is Conjecture N.
 
+**Update 2026-12-14 (LSF, `limits-free-soundness.md` §11).** B6 at level 0 now holds for every globular Γ in every dimension, by a general lemma (Lemma G there): φ sends each generator to a term with strict image its partner, and ΣΓ is free on a globular set, hence homotopical. ψ follows by one-rank lifting and the homotopies by Proposition T. Step B holds at every level for loop-free Steiner Γ (§11.4 there). The explicit witnesses above remain the dimension-≤ 2 instances.
+
 ### 6.5 Step B (B21): the maps at level 1, for graphs
 
 Step B compares higher cocone morphisms over the constant diagram with family morphisms. At level 1, the constant instance of `coTr₁(Γ)` is the cylinder of 𝒦 in the direction of the q's. Because cocone transfors put the diagram index first (§4.2), its top cells run `m_x ∗₁ q′_f ⇛ q_f ∗₁ (id_⊤ ∗₀ m_y)`. That is the cylinder `𝒦↑Y` of §4.1 with its new top cells reversed. The family side is the cylinder `ΣΓ↑Y` with the same orientation. An equivalence at level 1 needs `φ↑`, `ψ↑` and homotopies between the cylinders. All the constructions below work for either orientation, by reversing the invertible cells used.

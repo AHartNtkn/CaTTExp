@@ -18,7 +18,10 @@
 --       on s_r for every r ≥ 1  (`δ-vanishes`): every normalized
 --       𝔽₂-cochain is a cocycle and the only coboundary is 0;
 --   (3) so the cochain φ_m (1 on s_m, 0 elsewhere) is a cocycle and is
---       not a coboundary, for every m  (`φ-cocycle`, `φ-not-coboundary`).
+--       not a coboundary, for every m ≥ 1  (`φ-cocycle`,
+--       `φ-not-coboundary`; m = 0 is trivial: no degree −1 cochains);
+--   (4) s_r is the only nondegenerate r-simplex  (`nondeg-unique`),
+--       which with (2) gives "every normalized cochain is a cocycle".
 --
 -- What is NOT encoded: that normalized cochains compute H*(BC₂; 𝔽₂);
 -- the Eilenberg–MacLane construction (K(𝔽₂, m)_q is a point for q < m,
@@ -156,6 +159,8 @@ length' : Simplex → Nat
 length' []      = 0
 length' (_ ∷ w) = suc (length' w)
 
+-- φ m is true on every word of length m; read through val (as all
+-- cochains are), it is 1 on s_m only, by nondeg-unique.
 φ : Nat → Cochain
 φ m w = length' w ==ℕ m
 
@@ -178,3 +183,11 @@ length-s (suc m) = cong suc (length-s m)
                    ¬ (δ ψ (s (suc m)) ≡ val (φ (suc m)) (s (suc m)))
 φ-not-coboundary m ψ eq with trans (sym (δ-vanishes ψ m)) (trans eq (φ-on-sₘ (suc m)))
 ... | ()
+
+------------------------------------------------------------------------
+-- (4) s_r is the only nondegenerate r-simplex.
+
+nondeg-unique : (w : Simplex) → nondeg w ≡ true → w ≡ s (length' w)
+nondeg-unique []          _ = refl
+nondeg-unique (true ∷ w)  h = cong (true ∷_) (nondeg-unique w h)
+nondeg-unique (false ∷ w) ()

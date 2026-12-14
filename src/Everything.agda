@@ -395,6 +395,9 @@ import CaTTExp.Surface.TowerDim
 import CaTTExp.Surface.ImageGray
 import CaTTExp.Surface.ImageFree
 import CaTTExp.Surface.WhiskerFree
+import CaTTExp.Surface.WhiskerFreeVals
+import CaTTExp.Surface.WhiskerFreeSat
+import CaTTExp.Surface.WhiskerFreeConcrete
 import CaTTExp.Gray.WhiskerSigma
 import CaTTExp.Gray.SingleHomSide
 import CaTTExp.Gray.WhiskerSide

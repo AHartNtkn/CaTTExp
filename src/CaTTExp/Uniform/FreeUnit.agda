@@ -317,8 +317,8 @@ unitL k j {C} {Q} {c} dC eC dQ eQ dc ec pQ pc =
   where dF = fs-typed false (suc j) k dC eC
 
 ------------------------------------------------------------------------
--- Typing, boundaries and congruence of the whiskers (for the planned
--- joint-satisfiability check of open-issues S50(a); not yet used).
+-- Typing, boundaries and congruence of the whiskers (used by
+-- Surface.WhiskerFreeVals, open-issues S50(a)).
 
 private
   compOp∈ : ∀ k → _

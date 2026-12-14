@@ -37,9 +37,11 @@
 --       generators. For uniform L: Lemma 6.2 again (forced with value
 --       the whiskered composite).
 --
--- Not proved here (open-issues S50): (a) that the parameters side-BK0/
--- BK/LK, vs and val-BK/LK are jointly satisfiable by a concrete side
--- and val; (d) that ≐ (hence Base, Unit and the generated ≈) is
+-- Joint satisfiability (open-issues S50(a)): Surface.WhiskerFreeSat
+-- gives a concrete side (accepting exactly the whisker heads) and val
+-- satisfying every parameter, for any P with OpsNV and HasSesqui;
+-- Surface.WhiskerFreeConcrete instantiates it at presP4ω.
+-- Not proved here (open-issues S50): (d) that ≐ (hence Base, Unit and the generated ≈) is
 -- non-degenerate for a concrete P, e.g. by a model separating distinct
 -- generators. Uniform L itself (side = its side condition, val = the
 -- forced lift, P = V + S) is an instance on paper only; `side` returning

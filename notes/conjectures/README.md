@@ -4,6 +4,8 @@
 
 This folder holds problem statements written to be **self-contained**: a reader who knows higher category theory but nothing about this project should be able to work on any file here alone.
 
+**No repository paths in outbox prompts (adopted 2026-12-14).** Researchers receive only the pasted prompt, never the repository. An outbox prompt must not contain local paths (`notes/...`, `src/...`), relative Markdown links, or "see the repository file X". Inline every definition and result the questions depend on. Where a prior response is too long to inline and must be cited, link it by a permanent GitHub URL pinned to a commit, written in angle brackets so no trailing punctuation joins it, `<https://github.com/AHartNtkn/CaTTExp/blob/<full-sha>/notes/conjectures/answered/<file>.md>`, and name the response and section to read (for example "Researcher Response 1, §2"). Before marking a prompt ready to send, check it with `grep -nE '\]\(|notes/|src/|answered/' outbox/<name>.md` and make sure every hit is a pinned github.com URL.
+
 **Project standard (adopted 2026-11-18).** "Unproved" is a reason to investigate, never a reason to reject a design. When a design note rests on an unproved claim:
 1. The note attempts a proof and records how far the attempt got.
 2. Where the attempt stalls, the remaining gap is written up here as a well-posed problem.

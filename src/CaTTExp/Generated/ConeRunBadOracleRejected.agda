@@ -4,8 +4,12 @@
 module CaTTExp.Generated.ConeRunBadOracleRejected where
 
 open import CaTTExp.Prelude
-open import CaTTExp.Dag.ConeOracle using (runOracle)
+open import CaTTExp.Dag.ConeOracle using (runOracle; runSound)
+import CaTTExp.ConesExamples as Shape
 open import CaTTExp.Generated.ConeRunBadOracleData
 
 rejected : runOracle coneK coneRS coneJS coneFS coneES ≡ false
 rejected = refl
+
+rejectedSelf : runSound coneK coneRS coneJS coneFS coneXS coneVS coneBS coneCS coneES coneGS coneV0 true (Shape.TermCones.Mult) coneG ≡ false
+rejectedSelf = refl

@@ -37,3 +37,7 @@ import CaTTExp.Generated.ConeRunArrSound
 import CaTTExp.Generated.ConeRunMultSound
 import CaTTExp.Generated.ConeRunMultTabSound
 import CaTTExp.Generated.ConeRunBadOracleRejected
+import CaTTExp.Generated.RCDescentTableCheck
+import CaTTExp.Generated.ConeRunArrSelf
+import CaTTExp.Generated.ConeRunMultSelf
+import CaTTExp.Generated.ConeRunMultTabSelf

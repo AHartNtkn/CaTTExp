@@ -52,7 +52,7 @@ def main():
     bad = ents + [(G, A, t, u, t) for (G, A, t, u, w) in ents]
     R.emit('ConeRunBadOracle', MULT, 'TermCones.Mult', 'CaTTExp.ConesExamples', bad, out,
            check_entries=False)
-    for suf in ('Check', 'WF', 'Oracle', 'Sound', 'CtxCheck', 'CtxData', 'CtxQTable'):
+    for suf in ('Check', 'WF', 'Oracle', 'Sound', 'Self', 'CtxCheck', 'CtxData', 'CtxQTable'):
         os.remove(os.path.join(out, 'ConeRunBadOracle%s.agda' % suf))
     with open(os.path.join(out, 'ConeRunBadOracleRejected.agda'), 'w') as f:
         f.write('\n'.join([
@@ -61,10 +61,13 @@ def main():
             '-- itself: the oracle check rejects it (by refl).',
             'module CaTTExp.Generated.ConeRunBadOracleRejected where', '',
             'open import CaTTExp.Prelude',
-            'open import CaTTExp.Dag.ConeOracle using (runOracle)',
+            'open import CaTTExp.Dag.ConeOracle using (runOracle; runSound)',
+            'import CaTTExp.ConesExamples as Shape',
             'open import CaTTExp.Generated.ConeRunBadOracleData', '',
             'rejected : runOracle coneK coneRS coneJS coneFS coneES ≡ false',
-            'rejected = refl', '']))
+            'rejected = refl', '',
+            'rejectedSelf : runSound coneK coneRS coneJS coneFS coneXS coneVS coneBS coneCS coneES coneGS coneV0 true (Shape.TermCones.Mult) coneG ≡ false',
+            'rejectedSelf = refl', '']))
 
 
 if __name__ == '__main__':

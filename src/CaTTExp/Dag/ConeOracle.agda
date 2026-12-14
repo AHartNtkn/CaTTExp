@@ -19,9 +19,16 @@
 --                  table entries are typed unconditionally.
 --   oracleSound  : the end-to-end statement on strings: if runOracle
 --                  accepts, then SoundRC (oracleOf rs es).
+--   tableTyped   : and every entry, unfolded, is a typed answer to its
+--                  query (a certificate for an answer table on its own,
+--                  e.g. one the descent computed: tools/rc_cert.py).
 --   soundCone    : joins oracleSound with ConeRun.wellFormed: there is
 --                  a sound RC oracle with which ConeRCS returns a
 --                  well-formed context.
+--   soundConeSelf: the same conclusion from one boolean (runSound) over
+--                  one item table, with no query table and no separate
+--                  context certificate (the final context is the table
+--                  context g, which carries its own typing claims).
 --
 -- The claims strings js and fs are certificate data for the same item
 -- table rs that the cone run uses (they are untrusted, like everything
@@ -41,7 +48,8 @@ open import CaTTExp.Dag.ExTable using (Entry; entry)
 open import CaTTExp.Dag.Run using (nums; natmap; claims; itemOf; Rof; Jof; Fof; tablesOK; queryCtxOf)
 open import CaTTExp.Dag.Sound using (module Concrete; module Generic)
 open import CaTTExp.Dag.Lemmas using (true-T; just-inj)
-open import CaTTExp.Dag.ConeRun using (oracleOf; entriesOf; runCone; wellFormed)
+open import CaTTExp.Dag.ConeRun using (oracleOf; entriesOf; dtysOf; runCone; wellFormed; module Self)
+open import CaTTExp.Dag.ExTable using (DTy)
 import CaTTExp.Dag.RCTab
 import CaTTExp.Dag.Unfold
 import CaTTExp.Dag.Check
@@ -139,6 +147,22 @@ module Tab (K : Nat) (Rt : NatMap) (Jt : Trie NatMap) (Ft : NatMap) where
              x ≡ x′ → y ≡ y′ → z ≡ z′ → v ≡ v′ → P x y z v → P x′ y′ z′ v′
     subst₄ P refl refl refl refl h = h
 
+  -- Every entry, read in ordinary syntax, is a typed answer to its query.
+  EntryTyped : Entry → Set
+  EntryTyped (entry g B s r n) = ⟦ g ⟧c ⊢tm ⟦ n ⟧ ∶ arr ⟦ B ⟧ty ⟦ s ⟧ ⟦ r ⟧
+
+  AllE : (Entry → Set) → List Entry → Set
+  AllE P []       = ⊤
+  AllE P (e ∷ es) = P e × AllE P es
+
+  entriesTyped : T (tablesOK K Rt Jt Ft) → ∀ es → T (entsOK es) → AllE EntryTyped es
+  entriesTyped ok []                       p = tt
+  entriesTyped ok (entry g B s r n ∷ es) p =
+    snd (Concrete.root-sound K Rt Jt Ft ok g n (arrᵣ B s r) (∧-fst p₀)
+           (eqRM-sound (J g n) (arrᵣ B s r) (∧-snd {isCtx (R g)} p₀))) ,
+    entriesTyped ok es (∧-snd {isCtx (R g) ∧ eqRM (J g n) (arrᵣ B s r)} p)
+    where p₀ = ∧-fst p
+
 ------------------------------------------------------------------------
 -- On strings
 
@@ -160,6 +184,19 @@ oracleSound K rs js fs es acc =
   Ft = natmap (nums fs)
   p  = true-T acc
 
+-- Every entry of an accepted table is a typed answer to its query.
+tableTyped : ∀ K (rs js fs es : List String) → runOracle K rs js fs es ≡ true →
+             Tab.AllE K (natmap (nums rs)) (claims (nums js)) (natmap (nums fs))
+               (Tab.EntryTyped K (natmap (nums rs)) (claims (nums js)) (natmap (nums fs)))
+               (entriesOf es)
+tableTyped K rs js fs es acc =
+  Tab.entriesTyped K Rt Jt Ft (∧-fst p) (entriesOf es) (∧-snd {tablesOK K Rt Jt Ft} p)
+  where
+  Rt = natmap (nums rs)
+  Jt = claims (nums js)
+  Ft = natmap (nums fs)
+  p  = true-T acc
+
 -- The whole statement: a sound oracle with which the cone construction
 -- returns a well-formed context.
 soundCone : ∀ K (rs js fs xs vs bs cs qs es : List String) v0n split Γ gs g qg →
@@ -170,3 +207,49 @@ soundCone : ∀ K (rs js fs xs vs bs cs qs es : List String) v0n split Γ gs g q
               (ConeGenS.coneO split (fillCore rc) eqCore Γ ≡ ret K′) × (evCtx K′ ⊢ctx)))
 soundCone K rs js fs xs vs bs cs qs es v0n split Γ gs g qg okO okC wf =
   oracleOf rs es , (oracleSound K rs js fs es okO , wellFormed rs xs vs bs cs qs es v0n split Γ gs g qg okC wf)
+
+------------------------------------------------------------------------
+-- One self-contained check (G6(b)): the cone run, the oracle and the
+-- final context, all over one item table with typing claims, decoded
+-- once. No query table and no separate context certificate: the run's
+-- final context is the table context g (ConeRun.Self), and g carries
+-- its own claims.
+
+runSound : Nat → (rs js fs xs vs bs cs es gs : List String) (v0n : Nat) (split : Bool)
+           (Γ : ExCtx) (g : Nat) → Bool
+runSound K rs js fs xs vs bs cs es gs v0n split Γ g =
+  go (natmap (nums rs)) (claims (nums js)) (natmap (nums fs)) (natmap (nums xs))
+     (natmap (nums vs)) (natmap (nums bs)) (natmap (nums cs)) (entriesOf es) (dtysOf gs)
+  where
+  go : NatMap → Trie NatMap → NatMap → NatMap → NatMap → NatMap → NatMap →
+       List Entry → List DTy → Bool
+  go Rt Jt Ft Xt Vt Bt Ct ents ΓD =
+    tablesOK K Rt Jt Ft ∧ (Tab.entsOK K Rt Jt Ft ents ∧
+      (CaTTExp.Dag.Check.isCtx K (Rof K Rt Jt Ft) (Jof K Rt Jt Ft) (Fof K Rt Jt Ft) (Rof K Rt Jt Ft g) ∧
+       Self.allOKS Rt Xt Vt Bt Ct ents v0n split Γ ΓD g))
+
+soundConeSelf : ∀ K (rs js fs xs vs bs cs es gs : List String) v0n split Γ g →
+                runSound K rs js fs xs vs bs cs es gs v0n split Γ g ≡ true →
+                Σ RC (λ rc → SoundRC rc × Σ ExCtx (λ K′ →
+                  (ConeGenS.coneO split (fillCore rc) eqCore Γ ≡ ret K′) × (evCtx K′ ⊢ctx)))
+soundConeSelf K rs js fs xs vs bs cs es gs v0n split Γ g acc =
+  oracleOf rs es ,
+  (orRC-sound (Tab.rcTab-sound K Rt Jt Ft tabs ents (∧-fst p₁)) rc1-sound ,
+   (fst run , (fst (snd run) , subst _⊢ctx (sym (snd (snd run))) wg)))
+  where
+  Rt = natmap (nums rs)
+  Jt = claims (nums js)
+  Ft = natmap (nums fs)
+  ents = entriesOf es
+  ΓD = dtysOf gs
+  R = Rof K Rt Jt Ft
+  isCtx = CaTTExp.Dag.Check.isCtx K R (Jof K Rt Jt Ft) (Fof K Rt Jt Ft)
+  p  = true-T acc
+  tabs = ∧-fst p
+  p₁ = ∧-snd {tablesOK K Rt Jt Ft} p
+  p₂ = ∧-snd {Tab.entsOK K Rt Jt Ft ents} p₁
+  cg : T (isCtx (R g))
+  cg = ∧-fst p₂
+  wg = fst (snd (Concrete.sem K Rt Jt Ft tabs g)) cg
+  run = Self.cone-self Rt (natmap (nums xs)) (natmap (nums vs)) (natmap (nums bs)) (natmap (nums cs))
+          ents v0n split Γ ΓD g (Concrete.dec K Rt Jt Ft tabs) (∧-snd {isCtx (R g)} p₂)

@@ -301,6 +301,52 @@ module Check (Rt Xt Vt Bt Ct Qt : NatMap) (ents : List Entry) (v0n : Nat)
     cone-run = fst sim , (fst (snd sim) , trans (snd (snd (snd sim))) (trans (sym chain) (sym qeq)))
 
 ------------------------------------------------------------------------
+-- The same run with no query table: the result is compared with the
+-- term-table context g itself (used by Dag.ConeOracle.soundConeSelf,
+-- where g carries its own typing claims). Decreasing is a hypothesis
+-- here, since the caller's table check (Dag.Run.tablesOK) gives it.
+
+module Self (Rt Xt Vt Bt Ct : NatMap) (ents : List Entry) (v0n : Nat)
+            (split : Bool) (Γ : ExCtx) (ΓD : List DTy) (g : Nat) where
+  open Tables Rt Xt Vt Bt Ct Rt ents v0n split Γ
+  open Check Rt Xt Vt Bt Ct Rt ents v0n split Γ ΓD g g using (teleGo; resOK)
+
+  allOKS : Bool
+  allOKS = nodesOK ∧ (v0OK ∧ (is-just (teleGo 0 ΓD Γ) ∧ resOK (D.coneO ΓD)))
+
+  private
+    resOK-ret : ∀ o → T (resOK o) → Σ (List DTy) (λ KD → o ≡ ret KD)
+    resOK-ret (ret KD) _ = KD , refl
+
+  module _ (dec : U.Decreasing) (p : T allOKS) where
+    private
+      p₁ = ∧-snd {nodesOK} p
+      p₂ = ∧-snd {v0OK} p₁
+
+      ok : AllOK
+      ok n nd e = found-ok nodeOf okXI (λ _ → tt) Xt (∧-fst p) n e
+
+      v0 : itOf v0n ≡ just (xv 0)
+      v0 = isX-sound (itOf v0n) (xv 0) (∧-fst p₁)
+
+      tele : Tl.Tele dec ok v0 0 ΓD Γ
+      tele = fromJ (teleGo 0 ΓD Γ) (∧-fst p₂) dec ok v0
+
+      run = resOK-ret (D.coneO ΓD) (∧-snd {is-just (teleGo 0 ΓD Γ)} p₂)
+      KD = fst run
+
+      sim = Tl.cone-sim dec ok v0 tele (snd run)
+
+      chain : U.⟦ g ⟧c ≡ ctxL (D.revR (map evR KD) [])
+      chain = fromJ (chainD (suc g) g (RofC g) refl (D.revR (map evR KD) []))
+                    (subst (λ o → T (resOK o)) (snd run) (∧-snd {is-just (teleGo 0 ΓD Γ)} p₂)) dec
+
+    cone-self : Σ ExCtx (λ K →
+                  (ConeGenS.coneO split (fillCore (CaTTExp.Dag.RCTab.rcTab RofC ents orRC rc1)) eqCore Γ ≡ ret K) ×
+                  (evCtx K ≡ U.⟦ g ⟧c))
+    cone-self = fst sim , (fst (snd sim) , trans (snd (snd (snd sim))) (sym chain))
+
+------------------------------------------------------------------------
 -- Entry point for generated modules.
 
 runCone : (rs xs vs bs cs qs es : List String) (v0n : Nat) (split : Bool) (Γ : ExCtx)

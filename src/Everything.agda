@@ -390,6 +390,8 @@ import CaTTExp.Surface.WhiskerImage
 import CaTTExp.Surface.ImageCatt
 import CaTTExp.Surface.TowerDim
 import CaTTExp.Surface.ImageGray
+import CaTTExp.Surface.ImageFree
+import CaTTExp.Surface.WhiskerFree
 import CaTTExp.Gray.WhiskerSigma
 import CaTTExp.Gray.SingleHomSide
 import CaTTExp.Gray.WhiskerSide
@@ -489,6 +491,8 @@ import CaTTExp.Uniform.GridPresent
 import CaTTExp.Uniform.WordPresent
 import CaTTExp.Uniform.SigP
 import CaTTExp.Uniform.FreeP
+import CaTTExp.Uniform.FreeAll
+import CaTTExp.Uniform.FreeUnit
 import CaTTExp.Uniform.FreeP0
 import CaTTExp.Uniform.SuppAlg
 import CaTTExp.Uniform.GrayTab

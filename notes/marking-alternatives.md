@@ -360,6 +360,7 @@ The response to `invertibility-certificates-r3.md` is filed with its verificatio
    - Since no fragment is maximal, further rules are added only when a construction needs them. Each needs a soundness proof of this kind.
 3. **Users who meet an invertible cell outside the evidence layer** declare it marked `inv` as a hypothesis, as in §9.2 item 3. That is the "ground axiom" extension of §10.2, made locally and explicitly.
 4. **Formalization (S21, this thread).** Encode (INV-clock) checking in `Gray/MarksSaturation.agda`, with the §9 example certified by it. The rule's soundness is the paper clock criterion; Agda checks only the certificate's well-typedness.
+   - **Done 2026-12-14** (`clock`, Example 4), in the r3 answer's convention: one object, words acting by post-composition. §10.2's "covers the §9 example" holds for the §9 pattern restated in that convention (x : a → a, tf := f ▹₀ t). §9 as written uses x : a → b and pre-composition, the mirror image. The mirror is not automatic in lax Gray models, so it is open (ledger S21 (e′)).
 
 ## 11. Follow-up (2026-11-24): is invertibility special at all?
 

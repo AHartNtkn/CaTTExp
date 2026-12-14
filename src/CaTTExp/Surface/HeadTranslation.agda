@@ -12,7 +12,10 @@
 --
 --     T(var i)            = var i
 --     T(coh Δ (t→u) σ)    = real Δ (T A) (T t) (T u) [ T σ ]
---     T(cst k)            = cst k.
+--     T(cst k)            = cst k,
+--
+-- and coh Δ ⋆ σ (ill-typed: coh-wf requires an arrow) homomorphically,
+-- only so that T is total.
 --
 -- This module proves the syntactic half of that theorem, for every
 -- pair of side conditions and every realizer `real`:
@@ -20,12 +23,20 @@
 --   (Real)  if coh_{Δ, t →_A u} is a well-formed accepted source head
 --           and its translated type is a target type over T Δ, then
 --           real Δ (T A) (T t) (T u) is a target term of that type
---           over T Δ;
+--           over T Δ (the premise on the translated type is supplied by
+--           the proof, by induction, so a realizer may assume it; on a
+--           pasting context T Δ is Δ, since it contains no coh). `real`
+--           receives no derivations, so building it from Theorem 1 uses
+--           the checker's decision of head acceptance;
 --   (Sc)    real Δ … is a term over Δ (scoped by len Δ);
---   (Cst)   T fixes the types of constants;
+--   (Cst)   T fixes the types of constants, which are arity-disciplined
+--           (cst-fix, cst-ar), and both signatures have closed constant
+--           types (closed₁, closed₂);
 -- imply
---   * T commutes with substitution on well-typed source syntax
---     (`tr-tm-sub`, `tr-ty-sub`), and
+--   * T commutes with substitution on arity-disciplined syntax
+--     (`ArTm`/`ArTy`: every coh applies a substitution of its context's
+--     length), which includes all well-typed source syntax (`ar-tm`,
+--     `ar-ty`) (`tr-tm-sub`, `tr-ty-sub`), and
 --   * every source judgment translates to a target judgment
 --     (`tr-ctx`, `tr-ty`, `tr-tm`, `tr-sub`).
 --

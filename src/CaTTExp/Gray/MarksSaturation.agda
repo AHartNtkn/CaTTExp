@@ -552,10 +552,12 @@ module Ex4 where
 -- with x marked inv, a ps-marked z : x ⇛ x is ps* (its boundary is inv,
 -- hence ps*). Over Γ, x is unmarked but has checked inverse data, and
 -- the ps-marked z′ : x ⇛ x is not ps*: the judgment of z′'s boundary
--- reads only variable marks, and no evidence form upgrades it. (PS-fac)
--- needs the later factor ps*, so α ⊗ z is inv over Δ and its image is
--- not derivably inv over Γ by `jud`; that no other evidence certifies
--- it is argued on paper in §12, not checked here.
+-- reads only variable marks (`can` upgrades only the inv component of
+-- the top coh's arguments). Inferred from (PS-fac), not evaluated here
+-- (the Gray cell α ⊗ z is not built): α ⊗ z is inv over Δ and its image
+-- is not derivably inv over Γ by `jud`; that no other evidence certifies
+-- it is argued on paper in §12.
+-- Fragment of §12's contexts (α, f, f′ and the third object omitted):
 -- Δ: a0 b1, g2 g′3 : a → b, x4 : g ⇒ g′, z5 : x ⇛ x.
 -- Γ: a0 b1, g2 g′3, x4 : g ⇒ g′, y5 : g′ ⇒ g, l6 : y;x → 1_{g′},
 --    r7 : x;y → 1_g, z8 : x ⇛ x.

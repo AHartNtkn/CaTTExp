@@ -9,7 +9,7 @@ open import Agda.Builtin.String using (String)
 open import CaTTExp.Uniform.SigP
 open import CaTTExp.Uniform.FreeP
 open import CaTTExp.Uniform.FreeP0 using (_≟Str_)
-open import CaTTExp.Uniform.GrayTab using (Tab; lo; top; module Eval; cmAll; _≈T_)
+open import CaTTExp.Uniform.GrayTab using (Tab; lo; top; module Eval; cmAll; tgAll; _≈T_)
 open import CaTTExp.Uniform.SuppAlg using (_≈S_)
 import CaTTExp.Uniform.FreeGray as FG
 open FG using (genTab; lookupG; module ModelG; module GenCheck)
@@ -34,7 +34,7 @@ module Discharge (gens : List Gen) (wf : WF gens)
   open ModelG opsP eqsP gens FG.opsP-ok FG.eqsP-ok gens-ok using (sound)
 
   evG : Tm → Tab String String
-  evG = Eval.ev (genTab gens) cmAll
+  evG = Eval.ev (genTab gens) cmAll tgAll
 
   sep0 : ∀ {a b} → v 0 a ≐ v 0 b → a ≡ b
   sep0 d = fst (snd (sound d))

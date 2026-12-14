@@ -564,8 +564,8 @@ outer-ok = tt
 ops-ok : T (all (λ o → schOK (srcSch o) ∧ schOK (tgtSch o)) S.compOps)
 ops-ok = tt
 
--- the degree-5 operations (S50 (b), step 1): boundaries of the five
--- `ruleOps` (W, N_L, N_R, U_r, U_t), read strictly
+-- the degree-5 operations (S50 (b), steps 1-2): boundaries of the six
+-- `ruleOps` (W, N_L, N_R, U_r, U_t, h₁), read strictly
 ops5-ok : T (all (λ o → schOK (srcSch o) ∧ schOK (tgtSch o)) S.ruleOps)
 ops5-ok = tt
 
@@ -646,8 +646,8 @@ private
   len []       = 0
   len (_ ∷ xs) = suc (len xs)
 
-ruleOps-five : len S.ruleOps ≡ 5
-ruleOps-five = refl
+ruleOps-six : len S.ruleOps ≡ 6
+ruleOps-six = refl
 
 module ChainP5 (GS : GenSet) (genTab : Nat → Nat → Tab)
   (gsrc-ok : ∀ {n i} → GenSet.G GS (suc n) i →
@@ -682,7 +682,8 @@ module ChainP5 (GS : GenSet) (genTab : Nat → Nat → Tab)
     cong-op5 (there (there here)) h = trunc-≗ 4 false (along-≗ 1 (h here) (h (there here)))
     cong-op5 (there (there (there here))) h = trunc-≗ 4 false (along-≗ 0 (h here) (h (there here)))
     cong-op5 (there (there (there (there here)))) h = trunc-≗ 4 false (along-≗ 0 (h here) (h (there here)))
-    cong-op5 (there (there (there (there (there ()))))) h
+    cong-op5 (there (there (there (there (there here))))) h = trunc-≗ 4 false (along-≗ 1 (h here) (h (there here)))
+    cong-op5 (there (there (there (there (there (there ())))))) h
 
     sk∸k : ∀ k → suc k ∸ k ≡ 1
     sk∸k zero = refl

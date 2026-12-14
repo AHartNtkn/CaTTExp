@@ -2,7 +2,7 @@
 
 A free object makes a context into an object: ⟦Γ⟧ is the free ω-category on the computad Γ, and maps ⟦Γ⟧ → C are the same as Γ-shaped diagrams in C. The universal property is an equivalence stated as filler rules, one per dimension, with no definitional β or η.
 
-**Notation.** Free objects are data objects. Chapter 8's probes are a different sort, also written ⟦Θ⟧ there. Where both appear (chapter 9, §9.6, and `notes/design-decisions.md` §4), the free object is written ⟦Θ⟧♭. No current rule relates the two (§7.5).
+**Notation.** Free objects are ordinary objects. Chapter 8's shapes ⟦Θ⟧ are these same free objects (one sort, §7.5). The notation ⟦Θ⟧♭ in older notes (`notes/design-decisions.md` §4) marked the free object when chapter 8 had a separate probe sort; that reading is retired.
 
 ## 7.1 How a universal property is stated
 
@@ -75,7 +75,7 @@ R : Hom(C[x : a → b], D)  →  Hom(C, D) ×_{Diag(∂Dⁿ, D)} Diag(Dⁿ, D)
 ```
 The initial object 0 is ⟦ε⟧.
 
-**Why A1 is the primitive.** The notes compare A1 (one object per context) and A2 (initial object plus one-cell attachment) and leave both open (`notes/free-objects.md` §4.4). The comparison there turns on one structural fact: **A2 = A1 + pushouts along boundary inclusions**, and with general pseudo pushouts the two are interderivable, A1 being the smaller addition. The kernel has pseudo pushouts: the all-marked colimit of a span (chapter 6, §6.3). R-A in ordinary mathematics (chapter 9) also uses A1's form; there R-A and R-A⁺ are instances of the initial-model rule INIT (§9.3), and every free object ⟦Γ⟧ of A1 is one (§7.2, Reading). So the spec takes A1 as primitive and derives ATTACH. Chapter 8's probes ⟦Δ⟧ are a separate sort, not free objects (§7.5). This is **stated here**, by that argument, and recorded in `notes/free-objects.md` §4.4 (ledger S10).
+**Why A1 is the primitive.** The notes compare A1 (one object per context) and A2 (initial object plus one-cell attachment) and leave both open (`notes/free-objects.md` §4.4). The comparison there turns on one structural fact: **A2 = A1 + pushouts along boundary inclusions**, and with general pseudo pushouts the two are interderivable, A1 being the smaller addition. The kernel has pseudo pushouts: the all-marked colimit of a span (chapter 6, §6.3). R-A in ordinary mathematics (chapter 9) also uses A1's form; there R-A and R-A⁺ are instances of the initial-model rule INIT (§9.3), and every free object ⟦Γ⟧ of A1 is one (§7.2, Reading). So the spec takes A1 as primitive and derives ATTACH. Chapter 8's shapes ⟦Δ⟧ are these free objects (§7.5). This is **stated here**, by that argument, and recorded in `notes/free-objects.md` §4.4 (ledger S10).
 
 **Example.** ℤ in chapter 9 is a localisation of the loop ⟦x, s : x → x⟧, a finite pushout. Under A1 + pushouts it needs no further primitive.
 
@@ -87,13 +87,13 @@ The initial object 0 is ⟦ε⟧.
 
 **Status.** Semantically **proved** (`notes/limits-representables.md` §10.3). Syntactically, with the specified cocone: φ (family ⇒ cocone) exists in every dimension; the full equivalence is **proved** for graphs (machine-checked on 6 graphs) and in dimension 2 (ψ and one homotopy machine-checked on 9 shapes, the other on paper); dimension ≥ 3 and higher cocone morphisms are open (B6, B20, B21). Since both sides are INIT instances (§7.2 Reading; chapter 6, §6.3 Reading), the statement reduces by the Morita lemma to an equivalence of the two contexts whose comparison cells are unitor coherences, which RC supplies (`notes/unified-engine.md` §5.3, "Consequence for §7.4"). The higher cocone morphisms disappear: they are INIT's levels on both sides. Writing that context equivalence out is open. (FREE) no longer needs to be derived from it, since it is an INIT instance. **Source:** `notes/specified-cones.md` §6.
 
-## 7.5 Free objects and chapter 8's probes
+## 7.5 Free objects and chapter 8's shapes
 
-**Rule.** GB-shape (chapter 8, §8.8) relates the free object ⟦Θ⟧ of this chapter (data sort) to the probe ⟦Θ⟧ of chapter 8 (probe sort). It gives a corolla ι_Θ from the probe to the free object, and a row that makes maps out of the free object the same as probe diagrams. In particular, an element ⊤ → C (⊤ ≃ ⟦D⁰⟧) is the same as a point ( ▸ C) of chapter 8.
+**Decision.** One sort (2026-12-14, `notes/design-decisions.md` §10; ledger S40). The shapes ⟦Θ⟧ in chapter 8's multimap types are the free objects of §7.2, so maps out of ⟦Θ⟧ and shape diagrams (⟦Θ⟧ ▸ C) are the same judgment, and an element ⊤ → C (⊤ ≃ ⟦D⁰⟧) is a point ( ▸ C) by the unit row. The bridge rule GB-shape, adopted 2026-11-21 when the two were separate sorts, is retired (chapter 8, §8.8).
 
-**Why a rule is needed.** Without GB-shape, a graded countermodel satisfies every other rule and separates elements from points (`notes/ordinary-math.md` Theorem 6.4 (a)).
+**Why the identification matters.** With two sorts and no bridge, a graded countermodel satisfies every other rule and separates elements from points (`notes/ordinary-math.md` Theorem 6.4 (a)). One sort removes that gap by construction.
 
-**Status.** Adopted (`notes/design-decisions.md` §4; ledger S13). Sound in Cat_ω. Exactness has been checked with ⟦Θ⟧♭ as a data atom. Its identification with the free object of §7.2 is sound in Cat_ω, and its exactness together with LIFT is outside that check.
+**Status.** Sound in Cat_ω (both are Θ). Exactness of chapter 8 with one sort: **proved** at argument level and independently checked, with amendment A1, the unit is terminal (`notes/one-sort-closed-structure.md` §7.2–7.3). Conservativity: chapter 8, §8.5. Generators with ⊗-headed outputs: open (ledger S40(c)).
 
 ## 7.6 Open surface questions
 

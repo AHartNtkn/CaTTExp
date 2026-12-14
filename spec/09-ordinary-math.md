@@ -245,28 +245,27 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
 
 ## 9.6 Function sets
 
-**Rules (two rows of the chapter 8 table).** Function sets come from A\B. Two structural principles are rows of the F.7.4 table, so they get (GB-cut) and (GB-dcut) like every other row. GB-shape is adopted (chapter 8, §8.8; ledger S13). L-× is adopted (2026-12-14, `notes/design-decisions.md` §8; ledger F8b): its independent check passed and its general case is proved relative to cited theorems. Neither replaces a use of a universe: they relate ⊗ to ×.
+**Rules (rows of the chapter 8 table).** Function sets come from A\B. Two structural principles are rows of the F.7.4 table, so they get (GB-cut) and (GB-dcut) like every other row. Weakening is the unit row, because chapter 8 has one sort and its unit is ⊤ (chapter 8, §8.1, §8.8; ledger S40; it was the bridge rule GB-shape until 2026-12-14). L-× is adopted (2026-12-14, `notes/design-decisions.md` §8; ledger F8b): its independent check passed and its general case is proved relative to cited theorems. Neither replaces a use of a universe: they relate ⊗ to ×.
 ```
-(GB-shape)  ⊢ ι_Θ : (⟦Θ⟧ ▸ ⟦Θ⟧♭)        for each pasting shape Θ   (⟦Θ⟧♭ the free object of chapter 7)
-            row: H = (L, ⟦Θ⟧♭, R ▸ Z),   B = (L, ⟦Θ⟧, R ▸ Z),      r(x) = x ∘ᵢ ι_Θ
+(unit)      row: H = (L, ⊤, R ▸ Z),      B = (L, R ▸ Z)                ⊤ = lim_ε = ⟦D⁰⟧, the unit of ⊗
 
 (L-×)       B grpd_2:
             row: H = (A × W, S ▸ B),     B' = (A, W, S ▸ B),        r(x) = x ∘₀ κ_{A,W}
             S empty or one time slot in the last gap
 ```
-- GB-shape at Θ = D⁰, with ⟦D⁰⟧♭ ≃ ⊤, is **weakening**: (L, ⊤, R ▸ Z) ≃ (L, R ▸ Z). From it come the projections out of ⊗, and the comparison κ_{A,W} : (A, W ▸ A × W) by ×'s `uni`. It also identifies chapter 6's elements ⊤ → C with chapter 8's points ( ▸ C).
+- The unit row at ⊤ is **weakening**: (L, ⊤, R ▸ Z) ≃ (L, R ▸ Z). From it come the projections out of ⊗, and the comparison κ_{A,W} : (A, W ▸ A × W) by ×'s `uni`. It also identifies chapter 6's elements ⊤ → C with chapter 8's points ( ▸ C).
 - L-× is **contraction** at (∞,1)-category targets: maps A × W → B are multimaps (A, W ▸ B). Its set instance (B trunc 0, only n = 0, 1 carry content) is (L-set).
 
 **Derived (F8).** With [A, B] := A\B, the exponential rules (exp), (exp-λ) and (exp-uni) at every level are derived for every B with `B grpd_2`, in particular for sets. Here ev := the L-× cut of e^ℓ, λf := the left-row cut of f ∘ κ, and β comes from L-×'s uniqueness. T-exp follows: `B trunc n ⟹ A\B trunc n`, since the left row keeps the time slot last. Under L, F8 is not a primitive. Under P it keeps its §6.5.1 statement as the general cartesian exponential.
 
 **Side condition and decision procedure.** Template matching as in chapter 8 (Lemma GB-dec). L-× also reads `B grpd_2`, which is syntax-directed (chapter 3).
 
-**Why new rules.** Without them the kernel derives no projection (A, W ▸ A), no comparison κ, and no unitor (W, ⊤ ▸ W). A graded countermodel shows this: Day convolution on ℕ-graded ω-categories, where the ⊗-unit is not ⊤. With GB-shape and even F8, (L-set) is still not derivable: a filtered countermodel has A ⊗ W = y(2) and A × W = y(1). The h-level rules give no maps out of products.
+**Why new rules.** Without them the kernel derives no projection (A, W ▸ A), no comparison κ, and no unitor (W, ⊤ ▸ W). A graded countermodel shows this: Day convolution on ℕ-graded ω-categories, where the ⊗-unit is not ⊤. With weakening and even F8, (L-set) is still not derivable: a filtered countermodel has A ⊗ W = y(2) and A × W = y(1). The h-level rules give no maps out of products.
 
 **Example.** For g : ℕ → ℕ\ℕ, the diagonal n ↦ g(n)(n) + 1 needs ev out of ℕ × (ℕ\ℕ), i.e. contraction (L-×). The pointwise sum of two sequences needs only weakening.
 
 **Semantics.** Both rules are sound in Cat_ω.
-- GB-shape: ⟦Θ⟧ and ⟦Θ⟧♭ are both Θ.
+- Weakening: the unit of Campion's Gray tensor is the point, which is terminal.
 - L-× at sets: π₀(A ⊗ W) = π₀A × π₀W.
 - L-× at all `grpd_2` targets: the (∞,1)-reflection τ₁ sends ⊗ to × (Campion, (OBJ-1)), and τ₁ preserves products.
 - Maximality: if κ* is an equivalence into B for all A, W, then `B grpd_2`. So L-× has the most general target class.

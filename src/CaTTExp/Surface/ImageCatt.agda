@@ -20,9 +20,9 @@
 -- equality in ν(λΓ) (CaTTExp.Surface.Generated). So `kc-from-el` holds
 -- for plain CaTT with this ≈ with no open module parameter: relative
 -- coherence (ELAt) at Γ implies kernel conversion (KC) at Γ.
--- `conservative-from-el` still takes the side-condition hypothesis
--- (SC, `SideResp`) as an argument; SC for this ≈ is not proved here
--- (it is part of Lemma 1.3 of the note).
+-- `conservative-from-el` takes the side-condition hypothesis (SC,
+-- `SideResp`) as an argument; SC for this ≈ is proved in
+-- Surface/SideRespCatt (`sideResp`).
 ------------------------------------------------------------------------
 module CaTTExp.Surface.ImageCatt where
 

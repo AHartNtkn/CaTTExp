@@ -280,6 +280,7 @@ import CaTTExp.Strict.Recon
 import CaTTExp.Strict.ReverseInterchanger
 import CaTTExp.Strict.CheckCells
 import CaTTExp.Strict.PsFacts
+import CaTTExp.Strict.PsCover
 import CaTTExp.Strict.Lambda
 import CaTTExp.Strict.ConstFree
 import CaTTExp.Strict.Interp
@@ -376,6 +377,12 @@ import CaTTExp.Surface.InsertionAccept
 import CaTTExp.Surface.InsertionSupCtx
 import CaTTExp.Surface.InsertionClosure
 import CaTTExp.Surface.InsertionSide
+import CaTTExp.Surface.LemmaL
+import CaTTExp.Surface.InsertionTop
+import CaTTExp.Surface.SupportPsCount
+import CaTTExp.Surface.SupportPsLemmaD
+import CaTTExp.Surface.SupportPsMain
+import CaTTExp.Surface.SideRespCatt
 import CaTTExp.Surface.TheoremB
 import CaTTExp.Surface.WhiskerPure
 import CaTTExp.Surface.WhiskerGrayCheck
@@ -392,6 +399,10 @@ import CaTTExp.Surface.TowerDim
 import CaTTExp.Surface.ImageGray
 import CaTTExp.Surface.ImageFree
 import CaTTExp.Surface.WhiskerFree
+import CaTTExp.Surface.WhiskerFreeVals
+import CaTTExp.Surface.WhiskerFreeSat
+import CaTTExp.Surface.WhiskerFreeConcrete
+import CaTTExp.Surface.FreeChainSep
 import CaTTExp.Gray.WhiskerSigma
 import CaTTExp.Gray.SingleHomSide
 import CaTTExp.Gray.WhiskerSide
@@ -493,6 +504,8 @@ import CaTTExp.Uniform.SigP
 import CaTTExp.Uniform.FreeP
 import CaTTExp.Uniform.FreeAll
 import CaTTExp.Uniform.FreeUnit
+import CaTTExp.Uniform.FreeChain
+import CaTTExp.Uniform.FreeChainP4
 import CaTTExp.Uniform.FreeP0
 import CaTTExp.Uniform.SuppAlg
 import CaTTExp.Uniform.GrayTab

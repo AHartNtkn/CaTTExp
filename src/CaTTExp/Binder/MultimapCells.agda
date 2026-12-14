@@ -52,8 +52,10 @@
 -- mm, mmc trusts `infer`, so it inherits `glue`'s stated typing rule;
 -- like mm, it also asks that its context, term and type pass the
 -- here-node scope check `sortedT`/`sortedY` (one sort since 2026-12-14:
--- no sort discipline, every AdmI instance over the atoms is allowed;
--- see `Multimap`, `MultimapSorted`, `Gray.Biclosed.OneSort`).
+-- no sort discipline in here nodes; see `Multimap`, `MultimapSorted`,
+-- `Gray.Biclosed.OneSort`). The heads' own types still use atoms only
+-- (`atomFm` rejects shapes); shapes in head types are open, ledger
+-- S26m (3).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Binder.Syntax as Syntax

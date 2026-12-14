@@ -42,7 +42,9 @@
 -- here node: its template's data variable is given, and its head
 -- variable, if any, is an atom (`MultimapSorted.dataInst-heads`). Until
 -- 2026-12-14 the check also asked the image to be non-representable
--- (the two-sort discipline, `Gray.Biclosed.SortDisc`).
+-- (the two-sort discipline, `Gray.Biclosed.SortDisc`). The head types
+-- themselves still use atoms only (`atomFm` rejects shapes), so an
+-- instance whose types mention ⟦Θ⟧ is still not a head (ledger S26m (3)).
 --
 -- The construction is over any set B of formers into which the Gray
 -- object formers and the mm heads inject, so it sits beside DES, INIT

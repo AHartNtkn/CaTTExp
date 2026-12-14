@@ -8,8 +8,9 @@
 -- (`SortDisc`: kernel instances KInst are the data-sorted AdmI
 -- instances) is dropped, and the bridge GB-shape (`shp`, `iP`,
 -- `shapeR`, module `ShapeRow`) is retired: those constructors stay in
--- the syntax only as the record of the two-sort design, and the
--- one-sort kernel is the fragment that does not use them.
+-- the syntax only as the record of the two-sort design. OInst below
+-- excludes the shape row and shp-valued object substitutions; it does
+-- not restrict Γ or the term arguments (which could mention iP).
 --
 -- Results (no postulates):
 --   * here-adm   : every here node that `infer` accepts is an AdmI
@@ -17,11 +18,13 @@
 --                  against the template context);
 --   * OInst      : one-sort kernel instances: AdmI instances over a
 --                  template whose row is not the retired shape row and
---                  whose substitution is shp-free; no sort condition;
+--                  whose object substitution is shp-free (Γ and the term
+--                  arguments are not restricted); no sort condition;
+--                  OInst and the two-sort KInst are incomparable;
 --   * oinst→inst : they are AdmI instances, so `inst-typed` and
 --                  `inst-dir` apply;
---   * oinst-subst: closed under every well-typed shp-free
---                  substitution (no data-sortedness asked of it);
+--   * oinst-subst: closed under every well-typed substitution whose
+--                  object part is shp-free (no data-sortedness asked);
 --   * the step-4′ instance (notes/one-sort-closed-structure.md §7.1):
 --                  the left-evaluation c at n = 0 with the template's
 --                  data variable sent to ⟦D⁰⟧, of type
@@ -29,10 +32,13 @@
 --                  (`step4-infers`), is a one-sort kernel instance
 --                  (`step4-oinst`), and its recorded substitution is
 --                  data-sorted for no S (`step4-not-dsub`), so the
---                  two-sort kernel rejected exactly this instance;
---   * unit-terminal (amendment A1, spec §8.1) in the poset model: the
---                  unit ⟦D⁰⟧ is the one-point poset, so every multimap
---                  space into it has exactly one element.
+--                  two-sort kernel rejected this here node;
+--   * unit-subsingleton, unit-inhabited (towards A1, spec §8.1) in the
+--                  poset model: the unit ⟦D⁰⟧ is interpreted as the
+--                  one-point poset (its carrier has exactly one element),
+--                  so any two multimaps into it agree pointwise.  No
+--                  multimap space is constructed here, and uniqueness up
+--                  to the model's equality ≈c is not stated.
 ------------------------------------------------------------------------
 module CaTTExp.Gray.Biclosed.OneSort where
 
@@ -186,11 +192,10 @@ unit-point u q with inC-nat 0 u q
 ... | zero , refl , _ = refl
 ... | suc _ , _ , ()
 
--- any two elements of the unit agree, so every multimap space into it
--- (functions from input tuples to IF ⟦D⁰⟧, with their monotonicity
--- witnesses) has at most one underlying function; defC gives one.
-unit-terminal : ∀ u v → IF (rep (disk 0)) u → IF (rep (disk 0)) v → u ≡ v
-unit-terminal u v p q = trans (unit-point u p) (sym (unit-point v q))
+-- any two elements of the unit agree (so two multimaps into it agree
+-- pointwise on their values); defC gives one element.
+unit-subsingleton : ∀ u v → IF (rep (disk 0)) u → IF (rep (disk 0)) v → u ≡ v
+unit-subsingleton u v p q = trans (unit-point u p) (sym (unit-point v q))
 
 unit-inhabited : IF (rep (disk 0)) (defC (fmC (rep (disk 0))))
 unit-inhabited = tt

@@ -17,17 +17,19 @@
 -- arity scoped entry by entry, the type scoped and locally closed),
 -- as in CaTTExp.Binder.HeadSpec.
 --
--- Checked by `refl`:
+-- Checked by `refl` (the first four):
 --   * the curry head and the curried 2-cell of MultimapCellsExamples
 --     are accepted here, with the same types;
 --   * a point x : ( ▸ A) is a kernel map lim_ε → A, and f ∘ x has
 --     type lim_ε → B;
 --   * the zero of ℕ = μ(X, z : ⊤ → X, s : X → X), an INIT generator of
 --     type lim_ε → ℕ, is a point of ℕ for the mmc head f ∘ x;
---   * terminality: uni^w_{ε,0} sends the source of every point to the
---     same ⊤ (c → lim_ε);
---   * no separate unit head exists: the former set has no such
---     constructor.
+--   * terminality, existence: uni^w_{ε,0} : c → lim_ε is typed (`bang`);
+--     uniqueness is uni_{ε,1}, checked in OneTop.
+-- By inspection: no separate unit head exists (`OSF` has no such
+-- constructor). `point-map`, `zero-point`, `curry-ty` check `infer`
+-- (which runs the side conditions); `curry-cell-wf`, `zero-point-wf`
+-- also check well-formedness of the type.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P

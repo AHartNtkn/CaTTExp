@@ -673,3 +673,69 @@ So readings 1 and 3 of the ambiguity map (§1.2 there) coincide at 𝔉. The onl
 - **Open, with owners:** decidability of U1 in V + S (`conjectures/outbox/free-model-invertibility-r3.md`, in-house attempt continues in this thread); a kernel head whose forced value breaks letterwise (needs S3's procedure); the Agda encoding of (COH-cert) (certificate checker over an abstract relation table, this thread, S37(c)).
 
 **What would overturn this.** A decision procedure for V + S would make (COH-cert) redundant, and then it would be replaced. If certificates are judged out of style for the kernel (standard 5), the fallback is option 1, which is sound and incomplete, with the incompleteness documented.
+
+---
+
+## 7. Colimits and free objects: primitive heads or INIT instances (2026-12-14)
+
+*Thread "Decide colimit and free-object primitives" (T3). Ledger rows S37(e), S37(g), S23. Evidence: `unified-engine.md` §5.3 (Proposition U4.1, Corollary U4.2, Lemmas U4.3 and U4.5) and §5.5.*
+
+### 7.1 The options
+
+**C1. Separate primitives (spec before this decision).** colim, ucocone and couni over coTr_n (spec §6.3); FREE, GEN and LIFT_k (spec §7.2); INIT (spec §9.3).
+- Derives: everything below.
+- Semantics: couni at every level over a general Γ is sound in the strict model (dual of Theorem A). Its (∞,ω) soundness for general Γ is the dual of B17, which is open. LIFT_k's (∞,ω) soundness rests on C3's open items (C3a, C3b, C3 (I)).
+
+**C2. Covariant formers as INIT instances.** colim_Γ[γ] := μ(Cocone(Γ; X)[γ]), ⟦Γ⟧ := μ(Δ_Γ). ucocone and GEN are the generic model η. couni_n and LIFT_n are INIT's level n (INIT-J1, J2 and the cotensor levels). lim stays the contravariant primitive (REP).
+- Derives: the same objects. The universal properties agree at every level by Lemma U4.5 (argument level), with level 0–1 at sketch level (§5.3).
+- Semantics: INIT is sound in Cat_ω for every positive context (verified 2026-11-21), and both contexts are positive. So colimits and free objects get (∞,ω) soundness at every level from that one theorem, with no B17 dual and no C3.
+- Cost: the user-facing couni with a coTr_n premise becomes a derived rule. Deriving its *syntax* needs the context equivalence between coTr_n(Γ; c)[γ] and the transposed cocone context (S37(e′)). Until that equivalence is written out for all Γ, a level-n cocone transfor is given to the kernel as a model in [⟦Dⁿ⟧, c].
+
+**C3. Everything as a limit.** Initial models as lim of the forgetful diagram over the models (`unified-engine.md` §5.5). Interderivable with INIT on positive contexts (Proposition U4.4), but the premise of its universal property is a coherent natural family over all models, which needs a parametricity principle the kernel does not have. Not a candidate for the kernel's statement; it is the semantic reading of C2.
+
+### 7.2 Worked examples
+
+1. **Pushout of a span B ← A → C, both legs marked.** C1: colim over the span context with couni. C2: μ(X, q_B : B → X, q_C : C → X, q_A : A → X, q_f : q_A ⇒ f ; q_B inv, q_g : q_A ⇒ g ; q_C inv). A map out is a model, i.e. two maps out of B and C with an invertible square, which is the pseudo pushout's universal property. Same object, same level-0 data.
+2. **A cocone morphism over an unmarked arrow f : x → y (n = 1).** C1: couni_1 over coTr₁, with m_f : m_x ∗₁ q⁺_f ⇛ q⁻_f ∗₁ (f ∗₀ m_y) unrestricted. C2: a model in [⟦D¹⟧, c], whose q_f transposes to exactly that m_f (Lemma U4.5 step 4). Same data, unrestricted in both.
+3. **⟦D¹⟧.** C1: FREE on (x, y, f). C2: μ(X, e_x, e_y : ⊤ → X, e_f : e_x ⇒ e_y), already checked in Agda (`Binder/FreeAsInit`, `d1-tel`, `d1-lift0`).
+4. **(∞,ω) soundness of a lax colimit over a 3-dimensional Γ.** C1: open (B17 dual). C2: an instance of the verified INIT theorem.
+
+### 7.3 Decision
+
+**C2.** colim and ⟦Γ⟧ are read as INIT instances. The spec states colim's and FREE's rules as derived forms of INIT. lim stays the one contravariant primitive.
+
+Reasons: C2 removes two head families (P6, P5 of `design-preference-audit.md`), it is the most general form (one schema), and it gives soundness at every level from a verified theorem where C1 has open items. The only thing it does not yet give is the derivation of couni's coTr_n *syntax*, which is a convenience form of the same universal property (S37(e′)).
+
+**What would overturn this.** A failure of Lemma U4.5 for some Γ (a cocone datum in coTr_n that is not a model in the cotensor, or the reverse), found while writing out S37(e′). The colimit would then keep its own head at the failing levels.
+
+---
+
+## 8. Contraction at (∞,1)-category targets: rule L-× (2026-12-14)
+
+*Thread T3. Ledger rows F8, F8a, F8b, F8c. Evidence: `ordinary-math.md` §6.5.2, the verified answer `conjectures/answered/gray-cartesian-local-targets-2026-11-21.md`, and the independent check of Proposition 6.6 recorded in F8b.*
+
+### 8.1 The options
+
+- **X0. No contraction.** Function sets stay the primitive F8 (exp, exp-λ, exp-uni). [A, B] and A\B are then unrelated objects even for sets (Theorem 6.4 (b)), and the diagonal of g : ℕ → ℕ\ℕ is not expressible through A\B.
+- **X1. L-set only** (contraction at `trunc 0` targets). Sound outright (Proposition 6.6 (i)). Derives F8 for sets only.
+- **X2. L-× at `grpd_2` targets.** The row H = (A × W, S ▸ B) → (A, W, S ▸ B), r(x) = x ∘₀ κ, for `B grpd_2`. Sound at every `grpd_2` target relative to cited theorems (Campion Thm 3.14, Cor. 3.15; Goldthorpe Lemma 3.0.3), maximal (Proposition 6.6 (ii): any target with contraction is `grpd_2`), and it derives F8 for every `grpd_2` B (Proposition 6.5).
+- **X3. Contraction at every target.** Unsound: by maximality it would force every target to be `grpd_2`.
+
+### 8.2 Worked examples
+
+1. **Cantor's diagonal** n ↦ g(n)(n) + 1 for g : ℕ → ℕ\ℕ needs ev out of ℕ × (ℕ\ℕ). X0: only through the separate F8 object [ℕ, ℕ], which is not ℕ\ℕ. X1, X2: ev := the L-× cut of e^ℓ.
+2. **Functions into a 1-category.** Maps ℕ × W → C for an (∞,1)-category C as multimaps (ℕ, W ▸ C). X1: no. X2: yes.
+3. **A directed target.** For B = ⟦D²⟧ (not `grpd_2`), maps D¹ × D¹ → B and D¹ ⊗ D¹ → B differ (the Gray square has a non-invertible 2-cell). X2 does not apply, correctly; X3 would identify them.
+
+### 8.3 Checks
+
+- *Sort discipline and conservativity over L (spec §8.5).* The row's output B is a data object, and its premise is a mark on a data object. No pure judgment is derived through it, so GB-ext step 4 is unaffected.
+- *Decidability (Lemma GB-dec).* One more template family, matched on a goal whose first input is a product A × W, and the side condition `B grpd_2` is syntax-directed (chapter 3).
+- *Mirror duality (spec §8.7).* × is symmetric and `grpd_2` is preserved by every duality, so the mirror of the row is the row with A and W swapped. The row table stays closed under the mirror.
+- *Locality reading.* L-× is locality of `grpd_2` objects at κ (`unified-engine.md` §4.1). In Cat_ω this is not an extra condition: κ-local objects are exactly the (∞,1)-categories (verified answer). The exactness result for G2 (§3) is about the biclosed fragment and is not affected; L-× only adds a sound rule at marked targets.
+
+### 8.4 Decision
+
+**X2: L-× is adopted** as a row of the chapter 8 table. F8 is derived under L for every `grpd_2` target and retires as a primitive there (it keeps its statement under P). F8c (whether K derives F8 by an unrelated route) is moot and closed. X2 is the most general sound option (standard 4) and the only one that derives F8 beyond sets.
+
+**What would overturn this.** A failure of one of the cited theorems (Campion's strong Gray-monoidality of τ_k, or product preservation by τ_k). The row would then be restricted to `trunc 0` targets (X1), whose soundness does not depend on them.

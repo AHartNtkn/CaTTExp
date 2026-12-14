@@ -264,13 +264,30 @@ Three conventions for higher levels coexist: lim, LIFT and GB-cut state a filler
 
 ### 5.3 What is proved
 
-**Proposition U4.1 [sketch].** colim_Γ[γ] and μ(Cocone(Γ; X)[γ]) have the same universal property at every level.
+**Proposition U4.1 [argument level; levels 0–1 sketch, level n via Lemma U4.5 below].** colim_Γ[γ] and μ(Cocone(Γ; X)[γ]) have the same universal property at every level.
 
 *Argument.*
 - The cocone context is positive. Each leg q_x : γ(x) → X has an X-free source and target X. Each higher q_t is a cell between composites of earlier operations, with target X. A marked diagram variable gives an `inv` mark on its q_t, which INIT allows.
 - Level 0: INIT-J1 gives, for a cocone σ with apex A, a map μ → A with an invertible comparison, which is couni at n = 0 with J2's invertible components.
 - Level 1: INIT's derived level is a model morphism into the cotensor [⟦D¹⟧, A]. A model in that cotensor is a cocone whose cells may be non-invertible (Δ's cell variables carry no `inv` unless marked), so it is a lax cocone transfor. The model morphism's comparisons are invertible. That is couni at n = 1: a filler with an invertible comparison over a lax transfor.
-- Level n: the same with [⟦Dⁿ⟧, A], given that Tr_n(Γ; c) is the context of cocone models in that cotensor. Chapter 5 defines Tr_n as the iterated cylinder of the cone, so this identification is the open step. It needs the orientation conventions of `conventions.md` §4 checked against the cotensor's.
+- Level n: the same with [⟦Dⁿ⟧, A], given that coTr_n(Γ; c) is the context of cocone models in that cotensor. Written out below (Lemma U4.5), at argument level (2026-12-14).
+
+**Lemma U4.5 (cotensor transposition) [argument level; strict model proved relative to cited results].** Call Δ *hom-shaped in X* if every entry is a cell of 𝒦(B_i, X) for an X-free object B_i, whose boundary is built from earlier entries, X-free cells and whiskering by X-free maps B_i → B_j. Cocone(Γ; X)[γ] (B = γ(x)) and Δ_Γ (B = ⊤) are hom-shaped. Then a model of Δ in the cotensor [⟦Dⁿ⟧, A], with fixed boundary model in [⟦∂Dⁿ⟧, A], is the same as a substitution of the relative cylinder context in which each entry t of Δ is replaced by its Gray cylinder **entry index first, transfor index second**, t ⊗ Dⁿ, relative to t ⊗ ∂Dⁿ.
+
+*Argument.*
+1. *Transposition at one hom.* Take [⟦Dⁿ⟧, A] := A/⟦Dⁿ⟧ (chapter 8: maps W → [⟦Dⁿ⟧, A] are multimaps (W, ⟦Dⁿ⟧ ▸ A), i.e. maps W ⊗ Dⁿ → A). L's homs are 𝒦(B, A) = Hom_lax(B, A), with maps Y → 𝒦(B, A) the maps B ⊗ Y → A (`conventions.md` §3.2, §4). Then the j-cells of 𝒦(B, [⟦Dⁿ⟧, A]) are maps B ⊗ Dʲ ⊗ Dⁿ → A, and so are the j-cells of Hom_oplax(Dⁿ, 𝒦(B, A)) (AM §A.18: Hom_oplax(X, Y)_j = Hom(Dʲ ⊗ X, Y), and Hom(B ⊗ Z, A) ≅ Hom(Z, Hom_lax(B, A))). So 𝒦(B, [⟦Dⁿ⟧, A]) ≅ Hom_oplax(Dⁿ, 𝒦(B, A)), naturally in B, because both sides are functorial in B through the B ⊗ – factor.
+2. *Entrywise.* Whiskering by an X-free map u : B_i → B_j is precomposition, a strict functor 𝒦(B_j, –) → 𝒦(B_i, –), and Hom_oplax(Dⁿ, –) is a functor. So a Δ-model in [⟦Dⁿ⟧, A] is a Δ-shaped family in the ω-categories Hom_oplax(Dⁿ, 𝒦(B_i, A)), compatible with whiskering. An m-dimensional entry (an m-cell of its hom) becomes a map Dᵐ ⊗ Dⁿ → 𝒦(B_i, A). Its objects-level content (j = 0) is an n-cell of the hom with its boundary, which is what INIT's derived level uses.
+3. *Comparison with chapter 5.* coTr_n(Γ; c) := O(Tr_n(OΓ; c)) (spec §5.4.3). Tr_n is the iterated relative cylinder, which is Dⁿ ⊗ (cone part) relative to the boundary, transfor index first (`limits-metatheory.md` Theorem A, strict model, every finite computad; `specified-cones.md` §4.1–4.2). O is the odd dual, and (X ⊗ Y)^op ≅ Y^op ⊗ X^op (AM Prop. A.20–A.22). Since (Dⁿ)^op ≅ Dⁿ, coTr_n is (cocone part) ⊗ Dⁿ, entry index first, which is step 2's shape.
+4. *The arrow, checked by hand.* For q_f : q_x ⇒ γf ∗₀ q_y (a 1-cell of H = 𝒦(γx, A)) and the transfor index i : 0 → 1, the Leibniz formula (`conventions.md` §2, ∂^α(x ⊗ y) = ∂^α x ⊗ y ∪ x ⊗ ∂^{(−1)^{dim x}α} y) gives, for q_f ⊗ i,
+   ∂⁻ = (q_x ⊗ i) then (q_f ⊗ 1) = m_x ∗₁ q⁺_f,   ∂⁺ = (q_f ⊗ 0) then (γf ∗₀ q_y) ⊗ i = q⁻_f ∗₁ (γf ∗₀ m_y),
+   so m_f : m_x ∗₁ q⁺_f ⇛ q⁻_f ∗₁ (f ∗₀ m_y). This is coTr₁'s cell over an arrow (`specified-cones.md` §4.2) exactly, with q⁻ the source end. So the orientation conventions agree, which was the check §5.3 asked for.
+5. *Marks.* A marked diagram variable t gives `q_t inv` in Δ, so a model in [⟦Dⁿ⟧, A] must certify invertibility of its q_t, i.e. of the transposed comparison m_t. That is coTr_n's certified comparison over marked generators (spec §6.2's side condition). Unmarked comparisons are unrestricted on both sides. ∎
+
+**Proposition U4.1 at level n [argument level].** By Lemma U4.5 with Δ = Cocone(Γ; X)[γ], INIT's derived level n for μ(Cocone(Γ; X)[γ]) is couni at level n: a model morphism μ → [⟦Dⁿ⟧, c] with its strong (invertible) comparisons is a filler over a coTr_n datum with invertible comparison transfor (couni's J2). Level 0 and 1 are as above. In the strict model this is proved relative to Theorem A and AM's tensor dualities. In the kernel, deriving couni's *syntax* (a coTr_n substitution as premise) from INIT's needs a context equivalence between coTr_n(Γ; c)[γ] and the transposed cocone context. Both are strong Steiner with the same strict image, so RC (spec §5.1) supplies the comparison cells, and Lemma U4.3 transports the universal property. Writing that equivalence out for every Γ is of the same kind as B23 ("horns are cones") and is recorded as S37(e′).
+
+**Lemma U4.5 also settles S23's higher levels.** With Δ = Δ_Γ (B = ⊤), the n-cells of Diag(Γ, C) are Γ ⊗ Dⁿ relative to Γ ⊗ ∂Dⁿ, entry index first, which is chapter 7's description of LIFT_n's premises (spec §7.2, cylinders Γ ⊗ Dᵏ). So LIFT_n is INIT's derived level n for μ(Δ_Γ), for every n, at argument level.
+
+**Finding: chapter 6's lax cotensor is indexed by Θ°.** A cone over the constant diagram at c on Θ with apex W has p_f : p_y ⇒ p_x ∗₀ 1_c ≅ p_x for f : x → y, and p_α : p_g ⇛ p_f for α : f ⇒ g (spec §5.4.1 with the diagram constant). So every direction is reversed: lim_Θ(const c) represents W ↦ Hom(W ⊗ Θ°, c), where ° is the total dual. Hence lim_Θ(const c) ≃ c/⟦Θ°⟧, not c/⟦Θ⟧, and its elements are Θ°-diagrams. For globes, (Dⁿ)° ≅ Dⁿ with source and target swapped at every level, so INIT's levels are unaffected once the ends are named. For a general pasting shape the two differ (D¹ ∨ D² against D² ∨ D¹). Fix (spec §6.5, §6.6): define [⟦Θ⟧, C] := lim_{Θ°}(const C). Θ° is again a pasting context.
 
 **Corollary U4.2 (S23) [by definition].** Define ⟦Γ⟧ := μ(X, Γ placed in 𝒦(⊤, X)). The context is positive: each object variable becomes an element ⊤ → X, each cell a cell between composites with target X. FREE, GEN and LIFT_0 are INIT-form and INIT-J1. LIFT_1 at strong cells is INIT-J2, and at lax cells it is INIT's derived level through [⟦D¹⟧, C]. So S23's question, whether every free object is an INIT instance, is answered yes by taking this as the definition. The comparison with chapter 7's computad reading uses Hom(⊤, C) ≃ C (spec §6.6).
 
@@ -285,6 +302,45 @@ Three conventions for higher levels coexist: lim, LIFT and GB-cut state a filler
 - **DESC** is about families p : E → X, not about a represented object. It states its gluing and uniqueness by the same filler pattern, but over a category of fibrations, which is not an object of the theory. It stays a rule (F12 shows it is independent of INIT).
 - **GB-shape** identifies two kinds of context entries, a probe and a diagram of its shape. It is the axiom that makes Lemma U4.3 apply across the two sorts. It stays a rule.
 - **L-×** becomes a locality statement (§4.2 item 4), not a representability.
+
+### 5.5 Could limits be the one schema, with initial objects a special case? (Anthony, 2026-12-14)
+
+*Thread "Decide colimit and free-object primitives" (T3).* The question: make (∞,∞)-limits (lax, weighted) the one universal construction, so that initial objects, colimits and free objects are special cases rather than INIT being a separate primitive.
+
+**Which limit an initial object is.** An initial object is not the limit of the empty diagram (that is the terminal object ⊤). It is the colimit of the empty diagram, or equivalently the **limit of the identity diagram** (Freyd): in a category M with lim(id_M), that limit is initial. For INIT the relevant M is Mod_Δ, the models of Δ with strong morphisms, and the limit form is μΔ := lim of the forgetful diagram U : Mod_Δ → 𝒦 (the impredicative reading ∀Δ. X of spec §9.3, with strong naturality).
+
+**Proposition U4.4 [proved here, sketch].**
+- (a) For arbitrary Δ, lim U is strictly weaker than an initial model. Take Δ = (X, t : ⊤ → ⊤ ⊔ ⊤). X does not occur in t, so Mod_Δ ≃ 𝒦 ⊔ 𝒦 and U is the codiagonal. Then lim U = lim(id_𝒦) × lim(id_𝒦) = ∅ × ∅ = ∅ exists, but Mod_Δ has two components and no initial object.
+- (b) For Δ positive in X (spec §9.3), lim U, if it exists, carries a model structure and is initial, and conversely μΔ with its legs rec_σ is lim U. *Argument.* Structure: for an operation o : S(X) → T(X), define o on L := lim U by its legs, S(L) → S(A) → T(A) at each model (A, σ), followed by T applied to the limit legs. S is covariant (sources may use any covariant operation) and T preserves limits (the target condition), so T(L) = lim T(A) and the legs assemble; naturality along strong model morphisms comes from theirs. Cell variables transfer the same way. Initiality is Freyd's argument: the leg π_L : L → L at L itself is a model morphism with π_A ∘ π_L ≅ π_A for every model, so π_L ≅ 1_L by uniqueness of factorization through the limit; then for any model morphism h : L → A, h ≅ h ∘ π_L ≅ π_A by naturality of the cone along h. Higher levels go through cotensors on both sides. Conversely a limit of a diagram with an initial object is its value there. ∎
+
+So the target condition of positivity is exactly what makes the limit form correct. On positive contexts the two forms are interderivable, and they are two presentations of one rule.
+
+**Comparing the two presentations.**
+
+| | INIT form (maps out) | limit form (maps in) |
+|---|---|---|
+| introduction | μΔ, generic model η (INIT-form) | lim U, legs π_σ for each model σ (one leg head per model, like `ucone`) |
+| universal property | J1: one model σ gives rec_σ; J2: two model morphisms out of μΔ are equal | factorization: a cone, i.e. a family W → A **natural in every strong model morphism**, factors uniquely through lim U |
+| premise of the universal property | one model σ : Δ[A/X] (a substitution) | a family indexed by a generic model (A, σ), with naturality cells along every model morphism and their coherences at every level |
+| ℕ = μ(X, z, s) | recursion from (A, a, f); uniqueness from J2 | a cone is a family W → A for every model (A, a, f), natural in model morphisms; z and s on lim U are derived (Proposition U4.4 (b)) |
+| Δ = (X, t : ⊤ → ⊤ ⊔ ⊤) | rejected by positivity | must also be rejected: otherwise the rule gives ∅, a wrong answer (U4.4 (a)) |
+| universes, definitional equalities | none | none (the generic model is a bound variable, as in INIT) |
+| what the kernel must supply | nothing beyond substitution | naturality of an arbitrary kernel term in a bound model, along model morphisms, coherently at every level |
+
+The last row is the deciding difference. A cone premise is a term t(A, σ) over the generic model together with its naturality along every strong model morphism h, and their coherences. The kernel has a construction for the naturality of a term in its context variables only for coherences (chapter 5, §5.2, through RC). It has none for terms built from object formers (lim, INIT, GB-cuts) or for terms over a bound object. So either the user supplies the whole coherent family, which is infinite data for a finite rule, or the kernel needs a new parametricity principle, which is a new kind of rule. The INIT form needs neither, because its premise is a single model.
+
+**Can a finitely indexed limit do it?** Every limit rule of chapter 6 is indexed by a finite context Γ. Initial models are not limits or colimits indexed by finite contexts: INIT is not derivable from finite limits, finite colimits and DESC (researcher answer verified 2026-11-22, `conjectures/answered/universe-free-initial-models-r2-2026-11-22.md`; spec §9.3). The index Mod_Δ is large, and the only finite syntax that names it is Δ with X bound. That is INIT's binding form (spec §0.2), not a universe: no object classifies models.
+
+**What the uniform view does buy.** The common pattern is a representability statement over a finite context with one distinguished object, which is U4 (§5.2):
+- **Contravariant instance (REP):** maps *into* the universal object are Δ-data. lim_Γ[γ] is REP over Cone(Γ; X)[γ]. ⊤, ×, pullbacks, commas, homs and cotensors are its instances (chapter 6), and weighted limits are lim over a display (spec §6.4).
+- **Covariant instance (INIT):** maps *out of* the universal object are Δ-data, with Δ positive in X. colim_Γ[γ] is INIT over Cocone(Γ; X)[γ] once Proposition U4.1 holds at every level (ledger S37(e)), and ⟦Γ⟧ is INIT over Δ_Γ (Corollary U4.2, adopted in the Agda binder kernel).
+- By U4.4 (b), every covariant instance is *also* a limit in the large sense, lim U over its models. So the statement "every universal construction is a limit" is true semantically. The kernel states the covariant ones in the maps-out form because that form needs no parametricity.
+
+Why colimits do not come from limits by duality of derivations: under L, full duality reverses the interchanger (spec §6.3). colim in 𝒦 is lim in 𝒦^{op₁}, which has the other Gray orientation. The design handles this at the level of shapes: Cocone(Γ; c) = O(Cone(OΓ; c)) and coTr_k = O(Tr_k(O–)) (spec §5.4.3). With U4.1 the separate colimit rule disappears anyway, as an INIT instance.
+
+**Conclusion (by the evidence).** Initial objects are limits (of the identity of the model category), and on positive contexts the limit form and INIT are interderivable (U4.4). As a kernel rule the maps-out form is the one to state, because the limit form's premise is a coherent natural family over all models, which needs a parametricity principle the kernel lacks. The uniform schema the kernel can actually have is U4 with two variances: lim as REP, and INIT, colim and ⟦Γ⟧ as covariant instances. That last step is S37(e), which this thread owns.
+
+**(∞,∞) versus (∞,ω).** The semantics in the notes is Cat_(∞,ω) in Campion's inductive and coinductively complete models (spec §9.6). "(∞,∞)" usually names the coinductive completion. Nothing above depends on the choice. INIT's soundness proof works in any presentable carrier category, which covers both.
 
 ## 6. U5. Naming cells that are not forced
 
@@ -309,9 +365,9 @@ The kernel checks four classes of contexts: pasting contexts (⊢ps), positive c
 | S37(b) | **Done 2026-12-14** (thread "Settle the uniform-L mark judgment", = S38): spec §2.3 one (coh) rule over F(Δ, μ_Δ^eq), spec ch. 3 one (COH) judgment with clauses. Was: Spec: restate chapter 3's propagation rules as clauses of (COH), and §3.6/(COH-ord) as U2. Unblocked: PR #627 (S36) merged 2026-11-25 | this thread |
 | S37(c) | Agda: re-express the separate mark encodings (`Gray/Marks`, `Uniform/MarksRepaired`, `Uniform/SplitMarks`) as clause lists over `FreeModelMark`, so that one substitution proof covers them; then honesty review | this thread |
 | S37(d) | (PW) is the single input for S36(a) and S36(b) (Proposition U3.2) | MKL (S36), notified |
-| S37(e) | U4: write out REP's soundness, Proposition U4.1 at level n (the Tr_n / cotensor identification), and the §7.4 reduction as a construction | this thread |
+| S37(e) | U4: REP soundness, Proposition U4.1 at level n, the §7.4 reduction. **Level n done at argument level (2026-12-14, Lemma U4.5)**: cotensor transposition, orientation checked against coTr₁ by the Leibniz formula. Decision: colim := μ(Cocone(Γ; X)[γ]) (`design-decisions.md` §7). Remainder S37(e′): the syntactic context equivalence coTr_n(Γ; c)[γ] ≃ transposed cocone context by RC, for every Γ (B23-type) | "Decide colimit and free-object primitives" (T3) |
 | S37(f) | dcoh_S as an (E)-style rule: precedent for (E)-style intrinsic naming; not an inhabitation loss for (D), since both O₃ fillers are composites of forced cells; (i′) stays open | S11 owner ("Settle the designated-lift choice"), notified |
-| S37(g) | U4 for the Agda binder kernel: lim, colim and ⟦Γ⟧ as INIT/REP instances instead of separate head families (relevant to S26g, S26k, S26m) | COLIM, evaluated 2026-11-25 (PR #630): ⟦Γ⟧ := μ(Δ_Γ) adopted, colim as μ(Cocone) held until S37(e), lim unchanged |
+| S37(g) | U4 for the Agda binder kernel: lim, colim and ⟦Γ⟧ as INIT/REP instances instead of separate head families (relevant to S26g, S26k, S26m) | COLIM, evaluated 2026-11-25 (PR #630): ⟦Γ⟧ := μ(Δ_Γ) adopted, colim as μ(Cocone) held until S37(e), lim unchanged; 2026-12-14 (T3): colim adopted as μ(Cocone) in the spec, Agda binder kernel follows (S26g) |
 
 ## 9. Sources
 

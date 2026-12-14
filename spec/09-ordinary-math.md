@@ -255,12 +255,14 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
 ```
 (unit)      row: H = (L, ⊤, R ▸ Z),      B = (L, R ▸ Z)                ⊤ = lim_ε = ⟦D⁰⟧, the unit of ⊗
 
-(L-×)       B grpd_2:
+(L-×)       B grpd_2,  or  A grpd_1,  or  W grpd_1:
             row: H = (A × W, S ▸ B),     B' = (A, W, S ▸ B),        r(x) = x ∘₀ κ_{A,W}
             S empty or one time slot in the last gap
 ```
 - The unit row at ⊤ is **weakening**: (L, ⊤, R ▸ Z) ≃ (L, R ▸ Z). From it come the projections out of ⊗, and the comparison κ_{A,W} : (A, W ▸ A × W) by ×'s `uni`. It also identifies chapter 6's elements ⊤ → C with chapter 8's points ( ▸ C).
 - **What L-× is.** By its soundness and its maximality (below), `B grpd_2` holds exactly when B is local for every comparison κ_{A,W} : A ⊗ W → A × W. So L-× is the locality reading (U3) of `grpd_2`, used as a row. It is not an instance of the limit rules: it concerns maps *out of* A × W, which no universal property of the product gives, and the graded and filtered countermodels below show it is not derivable from the other rules (ledger S49(h)).
+- **Its family** (ledger S49(i), `notes/vestigial-review.md` §9). `B grpd_k` is locality for every comparison that τ_{k−1} inverts. Among the comparisons from a lax construction to a stricter one, the colimit members (more generators marked) are derived from (OBJ-k) and the colimit's universal property, and the empty product is the unit row. The members for limits other than products are false even at sets (the cospan pt →⁰ D¹ ←¹ pt has lax limit pt and pseudo limit ∅). The binary product is the only member that is both sound and not derived, because ⊗ is the only lax counterpart of a limit whose maps out the kernel knows (chapter 8's multimaps).
+- **The source premises.** κ_{A,W} is an equivalence outright when A or W is an ∞-groupoid (`vestigial-review.md` Proposition 9.3), so the row holds at every target B. So F8 holds for every `grpd_1` source A and every target: ℕ\B is the cartesian exponential B^ℕ for every B (maps W → ℕ\B are maps ℕ × W → B). This is not derivable without the premise (the filtered model 𝒬 below, with A = W = y(1)).
 - L-× is **contraction** at (∞,1)-category targets: maps A × W → B are multimaps (A, W ▸ B). Its set instance (B trunc 0, only n = 0, 1 carry content) is (L-set).
 
 **Derived (F8).** With [A, B] := A\B, the exponential rules (exp), (exp-λ) and (exp-uni) at every level are derived for every B with `B grpd_2`, in particular for sets. Here ev := the L-× cut of e^ℓ, λf := the left-row cut of f ∘ κ, and β comes from L-×'s uniqueness. T-exp follows: `B trunc n ⟹ A\B trunc n`, since the left row keeps the time slot last. Under L, F8 is not a primitive. Under P it keeps its §6.5.1 statement as the general cartesian exponential.
@@ -275,12 +277,13 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
 - Weakening: the unit of Campion's Gray tensor is the point, which is terminal.
 - L-× at sets: π₀(A ⊗ W) = π₀A × π₀W.
 - L-× at all `grpd_2` targets: the (∞,1)-reflection τ₁ sends ⊗ to × (Campion, (OBJ-1)), and τ₁ preserves products.
-- Maximality: if κ* is an equivalence into B for all A, W, then `B grpd_2`. So L-× has the most general target class.
+- L-× with a `grpd_1` source: an ∞-groupoid A is colim_A pt in Cat_ω, and – ⊗ W and – × W both preserve colimits, so κ_{A,W} ≃ colim_A κ_{pt,W} is an equivalence (likewise for W, and with a time slot).
+- Maximality: if κ* is an equivalence into B for all A, W, then `B grpd_2`. So L-× has the most general target class. Maximality of the source premise is open (S49(i)).
 
 **Status.**
 - Non-derivability (two countermodels), maximality, the set instance of L-×, and the derivation of F8: **proved** (note level). Soundness of each countermodel for every chapter-1–9 rule is at sketch level.
 - L-× at general `grpd_2` targets: **proved relative to cited theorems** (Campion Thm 3.14 / Cor. 3.15; Goldthorpe Lemma 3.0.3; researcher answer verified 2026-11-21, `notes/conjectures/answered/gray-cartesian-local-targets-2026-11-21.md`). Holds in the inductive and coinductively complete models of Cat_ω.
-- Agda (1-truncated derivation over the abstract model interface): in progress.
+- Agda (1-truncated derivation over the abstract model interface): `Gray/Biclosed/FunSets.agda` (target premise) and `FunSetsLoc.agda` (general premise `Loc A W B`; F8 at every pair with ∀ W. Loc A W B; `exp-tgt`, `exp-src`).
 - Whether the kernel without L-× derives the cartesian F8 by an unrelated route (F8c): moot and closed, since L-× is adopted and F8 is derived.
 
 **Source:** `notes/ordinary-math.md` §6.5.1–6.5.2; ledger F8, F8a–F8d.

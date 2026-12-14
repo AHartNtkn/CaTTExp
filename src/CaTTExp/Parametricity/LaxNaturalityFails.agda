@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- Ledger S45 (notes/parametricity.md §3).
+-- Ledger S46 (notes/parametricity.md §3).
 --
 -- Naive "every term is natural in its variables along lax cylinders"
 -- is false for the non-coherence heads.  Two independent witnesses,

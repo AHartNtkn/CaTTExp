@@ -1,4 +1,4 @@
-# Parametricity for every term, not only coherences (ledger S45)
+# Parametricity for every term, not only coherences (ledger S46)
 
 *Thread "Find a parametricity rule for non-coherence terms", 2026-12-14. Anthony asked (project chat, 2026-12-14) what stands in the way of making the theory significantly more elegant and uniform. One blocker had no owner: the kernel builds naturality of a term in its variables only for coherences (the RC construction, `relative-coherence.md`), not for terms built from lim, colim, INIT, inverses or the closed-structure formers. That is why universal constructions cannot all be presented as limits: the limit form of INIT needs a family over every model that is natural along every model morphism (thread "Decide colimit and free-object primitives", Proposition U4.4, `unified-engine.md` §5.5). Fixed constraints: no universes, no definitional equalities beyond CaTT's, universal properties witnessed by cells, rule classes in the style of published CaTT variants, most general version first.*
 
@@ -161,7 +161,7 @@ Both are admissible translations rather than rules, provided each head's transla
 
 **Most general version (standard 4).** Both forms are instances of **P_K**: for a finite shape K (a category, or a computad for lax shapes), the interpretation lifts to Fun(K, 𝒦), or to Gray-lax functors for lax K, so that evaluation at each maximal object of K and the constant-diagram functor preserve every former. K = Λ is Form R. K = the walking arrow, read Gray-laxly, is Form D. The variance checks of Form D are where evaluation at the *non*-maximal object fails to preserve a former (§6.1 item 1). Spines of spans give the all-level coherence. This is what the outbox prompt asks.
 
-## 8. Open items (all owned by this thread, ledger S45)
+## 8. Open items (all owned by this thread, ledger S46)
 
 1. **P_K in general**, with the R-translation of every head admissible. Out to researcher: `conjectures/outbox/diagram-parametricity.md`. In-house attempts continue: the coh row (tight N from RC with inverted generators) and the μΔ row (the Ran argument) are the first to write out in full.
 2. **All-level coherence** of the graph lemma (spines of spans; composite graph against graph of composite). Without it, the limit form of INIT is justified only at level 1.

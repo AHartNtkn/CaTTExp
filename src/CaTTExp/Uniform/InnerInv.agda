@@ -33,6 +33,9 @@
 -- Theorems.
 --   left-inv  : F has a two-sided inverse ⇒ ι(F, G) has one (left split)
 --   right-inv : G has a two-sided inverse ⇒ ι(F, G) has one (right split)
+--   left-inv-at / right-inv-at : the same, assuming the unit and split
+--     laws only at the fixed other input (used for a literal crossing,
+--     where the base B already has the restricted splits (20)/(21)).
 -- K is used (the library is --safe with K), only to transport along
 -- equalities of 2-cells.
 ------------------------------------------------------------------------
@@ -170,6 +173,29 @@ record RightSplit (S : Slice) : Set where
              ι F (G₁ ∗B G₂) ≅
              (lw (f ◁ G₁) (ι F G₂) ⨾⟨ sym (∗-assoc _ _ _) ⟩ rw (ι F G₁) (f′ ◁ G₂))
 
+-- The same laws at one fixed input.  In the base B of every setting,
+-- (20) gives `LeftSplitAt` for every G that is a literal cut-0
+-- crossing χ(a, b), and (21) gives `RightSplitAt` for every literal
+-- crossing F (lax construction answer, §2.3; free-model r2 answer,
+-- verification 2026-12-14).  So the restricted theorems below need
+-- no switch.
+
+record LeftSplitAt (S : Slice) {g g′ : Slice.B1 S} (G : Slice.B2 S g g′) : Set where
+  open Slice S
+  field
+    unitL : ∀ {f} → ι (1A {f}) G ≅ 1₃ {X = f ◁ G}
+    splitL : ∀ {f f′ f″} (F₁ : A2 f f′) (F₂ : A2 f′ f″) →
+             ι (F₁ ∗A F₂) G ≅
+             (rw (ι F₁ G) (F₂ ▷ g′) ⨾⟨ ∗-assoc _ _ _ ⟩ lw (F₁ ▷ g) (ι F₂ G))
+
+record RightSplitAt (S : Slice) {f f′ : Slice.A1 S} (F : Slice.A2 S f f′) : Set where
+  open Slice S
+  field
+    unitR : ∀ {g} → ι F (1B {g}) ≅ 1₃ {X = F ▷ g}
+    splitR : ∀ {g g′ g″} (G₁ : B2 g g′) (G₂ : B2 g′ g″) →
+             ι F (G₁ ∗B G₂) ≅
+             (lw (f ◁ G₁) (ι F G₂) ⨾⟨ sym (∗-assoc _ _ _) ⟩ rw (ι F G₁) (f′ ◁ G₂))
+
 ------------------------------------------------------------------------
 -- Generic facts about Het (K is used through pattern matching).
 
@@ -266,16 +292,18 @@ module SliceFacts (S : Slice) where
   absorbL {X = X} {Y} Z e = trans (sym (∗-assoc X Y Z)) (trans (cong (_∗ Z) e) (∗-idl Z))
 
 ------------------------------------------------------------------------
--- Theorem (left): with the left split, an interchanger whose left
--- input is invertible is invertible.
+-- Theorem (left, at one G): if the unit law and the left split hold
+-- for this right input G (every F₁, F₂), then ι(F, G) is invertible
+-- whenever F is.  Only these instances of the split are used.
 
-module Left (S : Slice) (LS : LeftSplit S) where
+module LeftAt (S : Slice) {g g′ : Slice.B1 S} (G : Slice.B2 S g g′)
+              (LA : LeftSplitAt S G) where
   open Slice S
-  open LeftSplit LS
+  open LeftSplitAt LA
   open SliceFacts S
 
-  left-inv : ∀ {f f′ g g′} (F : A2 f f′) (G : B2 g g′) → InvA F → Inv3 (ι F G)
-  left-inv {f} {f′} {g} {g′} F G iF = record { inv = ψ ; linv = het-≡ lin ; rinv = het-≡ rin }
+  left-inv-at : ∀ {f f′} (F : A2 f f′) → InvA F → Inv3 (ι F G)
+  left-inv-at {f} {f′} F iF = record { inv = ψ ; linv = het-≡ lin ; rinv = het-≡ rin }
     where
       open IsIso iF renaming (inv to F′; linv to e₁; rinv to e₂)
       P = ι F G
@@ -294,9 +322,9 @@ module Left (S : Slice) (LS : LeftSplit S) where
         1₃
           ≡⟨ sym (rw-1 (F ▷ g′)) ⟩ₕ
         rw 1₃ (F ▷ g′)
-          ≅⟨ rw-het (F ▷ g′) (het-sym (het-trans (ι-F G e₁) (unitL G))) ⟩
+          ≅⟨ rw-het (F ▷ g′) (het-sym (het-trans (ι-F G e₁) unitL)) ⟩
         rw (ι (F ∗A F′) G) (F ▷ g′)
-          ≅⟨ rw-het (F ▷ g′) (splitL F F′ G) ⟩
+          ≅⟨ rw-het (F ▷ g′) (splitL F F′) ⟩
         rw (rw P (F′ ▷ g′) ⨾⟨ ∗-assoc _ _ _ ⟩ lw (F ▷ g) Q) (F ▷ g′)
           ≅⟨ rw-⨾⟨⟩ (rw P (F′ ▷ g′)) (∗-assoc _ _ _) (lw (F ▷ g) Q) (F ▷ g′) ⟩
         (rw (rw P (F′ ▷ g′)) (F ▷ g′) ⨾⟨ _ ⟩ rw (lw (F ▷ g) Q) (F ▷ g′))
@@ -321,9 +349,9 @@ module Left (S : Slice) (LS : LeftSplit S) where
         1₃
           ≡⟨ sym (lw-1 (F ▷ g)) ⟩ₕ
         lw (F ▷ g) 1₃
-          ≅⟨ lw-het (F ▷ g) (het-sym (het-trans (ι-F G e₂) (unitL G))) ⟩
+          ≅⟨ lw-het (F ▷ g) (het-sym (het-trans (ι-F G e₂) unitL)) ⟩
         lw (F ▷ g) (ι (F′ ∗A F) G)
-          ≅⟨ lw-het (F ▷ g) (splitL F′ F G) ⟩
+          ≅⟨ lw-het (F ▷ g) (splitL F′ F) ⟩
         lw (F ▷ g) (rw Q (F ▷ g′) ⨾⟨ ∗-assoc _ _ _ ⟩ lw (F′ ▷ g) P)
           ≅⟨ lw-⨾⟨⟩ (F ▷ g) (rw Q (F ▷ g′)) (∗-assoc _ _ _) (lw (F′ ▷ g) P) ⟩
         (lw (F ▷ g) (rw Q (F ▷ g′)) ⨾⟨ _ ⟩ lw (F ▷ g) (lw (F′ ▷ g) P))
@@ -339,16 +367,18 @@ module Left (S : Slice) (LS : LeftSplit S) where
         (ψ ⨾ P) ∎ₕ)
 
 ------------------------------------------------------------------------
--- Theorem (right): with the right split R, an interchanger whose right
--- input is invertible is invertible.
+-- Theorem (right, at one F): if the unit law and the right split hold
+-- for this left input F (every G₁, G₂), then ι(F, G) is invertible
+-- whenever G is.
 
-module Right (S : Slice) (RS : RightSplit S) where
+module RightAt (S : Slice) {f f′ : Slice.A1 S} (F : Slice.A2 S f f′)
+               (RA : RightSplitAt S F) where
   open Slice S
-  open RightSplit RS
+  open RightSplitAt RA
   open SliceFacts S
 
-  right-inv : ∀ {f f′ g g′} (F : A2 f f′) (G : B2 g g′) → InvB G → Inv3 (ι F G)
-  right-inv {f} {f′} {g} {g′} F G iG = record { inv = ψ ; linv = het-≡ lin ; rinv = het-≡ rin }
+  right-inv-at : ∀ {g g′} (G : B2 g g′) → InvB G → Inv3 (ι F G)
+  right-inv-at {g} {g′} G iG = record { inv = ψ ; linv = het-≡ lin ; rinv = het-≡ rin }
     where
       open IsIso iG renaming (inv to G′; linv to e₁; rinv to e₂)
       P = ι F G
@@ -368,9 +398,9 @@ module Right (S : Slice) (RS : RightSplit S) where
         1₃
           ≡⟨ sym (rw-1 (f′ ◁ G)) ⟩ₕ
         rw 1₃ (f′ ◁ G)
-          ≅⟨ rw-het (f′ ◁ G) (het-sym (het-trans (ι-G F e₁) (unitR F))) ⟩
+          ≅⟨ rw-het (f′ ◁ G) (het-sym (het-trans (ι-G F e₁) unitR)) ⟩
         rw (ι F (G ∗B G′)) (f′ ◁ G)
-          ≅⟨ rw-het (f′ ◁ G) (splitR F G G′) ⟩
+          ≅⟨ rw-het (f′ ◁ G) (splitR G G′) ⟩
         rw (lw (f ◁ G) Q ⨾⟨ sym (∗-assoc _ _ _) ⟩ rw P (f′ ◁ G′)) (f′ ◁ G)
           ≅⟨ rw-⨾⟨⟩ (lw (f ◁ G) Q) (sym (∗-assoc _ _ _)) (rw P (f′ ◁ G′)) (f′ ◁ G) ⟩
         (rw (lw (f ◁ G) Q) (f′ ◁ G) ⨾⟨ _ ⟩ rw (rw P (f′ ◁ G′)) (f′ ◁ G))
@@ -391,9 +421,9 @@ module Right (S : Slice) (RS : RightSplit S) where
         1₃
           ≡⟨ sym (lw-1 (f ◁ G)) ⟩ₕ
         lw (f ◁ G) 1₃
-          ≅⟨ lw-het (f ◁ G) (het-sym (het-trans (ι-G F e₂) (unitR F))) ⟩
+          ≅⟨ lw-het (f ◁ G) (het-sym (het-trans (ι-G F e₂) unitR)) ⟩
         lw (f ◁ G) (ι F (G′ ∗B G))
-          ≅⟨ lw-het (f ◁ G) (splitR F G′ G) ⟩
+          ≅⟨ lw-het (f ◁ G) (splitR G′ G) ⟩
         lw (f ◁ G) (lw (f ◁ G′) P ⨾⟨ sym (∗-assoc _ _ _) ⟩ rw Q (f′ ◁ G))
           ≅⟨ lw-⨾⟨⟩ (f ◁ G) (lw (f ◁ G′) P) (sym (∗-assoc _ _ _)) (rw Q (f′ ◁ G)) ⟩
         (lw (f ◁ G) (lw (f ◁ G′) P) ⨾⟨ _ ⟩ lw (f ◁ G) (rw Q (f′ ◁ G)))
@@ -411,3 +441,22 @@ module Right (S : Slice) (RS : RightSplit S) where
                   ≅⟨ het-sym (cast-het srcEq tgtEq ψ₀) ⟩
                 ψ ∎ₕ) ⟩
         (P ⨾ ψ) ∎ₕ)
+
+------------------------------------------------------------------------
+-- The unrestricted theorems are the instances at every G (resp. F).
+
+module Left (S : Slice) (LS : LeftSplit S) where
+  open Slice S
+  open LeftSplit LS
+
+  left-inv : ∀ {f f′ g g′} (F : A2 f f′) (G : B2 g g′) → InvA F → Inv3 (ι F G)
+  left-inv F G = LeftAt.left-inv-at S G
+    (record { unitL = unitL G ; splitL = λ F₁ F₂ → splitL F₁ F₂ G }) F
+
+module Right (S : Slice) (RS : RightSplit S) where
+  open Slice S
+  open RightSplit RS
+
+  right-inv : ∀ {f f′ g g′} (F : A2 f f′) (G : B2 g g′) → InvB G → Inv3 (ι F G)
+  right-inv F G = RightAt.right-inv-at S F
+    (record { unitR = unitR F ; splitR = λ G₁ G₂ → splitR F G₁ G₂ }) G

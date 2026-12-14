@@ -129,15 +129,23 @@ A mixed marking lies between: F_{V+S∧}(Γ) → F_{V+S(Γ)}(Γ) → F_{T₁₂}
 
 The other laws once catalogued (the prime left splits L_p and the divisibility laws D_{d,p}) are **invisible** on pasting diagrams, because every chronological 3-endomorphism of a free object on a pasting diagram is an identity. They change no free object, so they are not marks.
 
-**Rule.** The kernel's `coh` rule is the rule of §2.2 with 𝕋 = V + S(Δ), where Δ is the coherence's own (possibly marked) pasting context:
+**Rule (one rule, U2 of `notes/unified-engine.md` §3; ledger S38).** The kernel's `coh` rule is the rule of §2.2 computed in one free object, read off the coherence's own (possibly marked) pasting context Δ:
 
 ```
-Δ ⊢ps     Δ ⊢ t →_A u     SC_{V+S(Δ)}(Δ, t →_A u)     Γ ⊢ σ : Δ
-──────────────────────────────────────────────────────────────────── (coh)
+Δ ⊢ps     Δ ⊢ t →_A u     SC_{F(Δ, μ_Δ^eq)}(Δ, t →_A u)     Γ ⊢ σ : Δ
+────────────────────────────────────────────────────────────────────────── (coh)
               Γ ⊢ coh_{Δ, t →_A u}[σ] : (t →_A u)[σ]
 ```
 
-σ must respect Δ's marks. With no marked object in Δ, the side condition computes in V, the least admissible theory. A head all of whose objects a₁, …, aₙ are `ord` is also accepted by (COH-ord), on SC_𝔉 (chapter 3, §3.6). There is no setting, no file header and no default: every assumption a coherence uses is a mark in its own context (chapter 0, §0.1).
+μ_Δ^eq keeps only the **equational** object marks of a₁, …, aₙ: `ord`, `lsplit`, `rsplit` (and those entailed, §3.2). F(Δ, μ_Δ^eq) is F_V(Δ) with each mark's equations imposed on the inner letters whose hom lands in a marked object: a split mark imposes its split, `ord` sets the inner letters equal to identities. Invertibility marks (`inv`, `iord`, `grpd_k`) never enter acceptance; they act only on the mark judgment (chapter 3), because inverting a generator of a pasting diagram can create loops. The three cases that were once separate rules are instances:
+
+| Marks on a₁, …, aₙ | F(Δ, μ_Δ^eq) | Decision procedure |
+|---|---|---|
+| splits only (or none) | F_{V+S(Δ)}(Δ) | below |
+| every aᵢ `ord` | 𝔉(Δ) (requirement 4) | the 𝔉 row of §2.2; this is (COH-ord), chapter 3, §3.6, now an instance |
+| some but not all aᵢ `ord` | F_m(Δ): F_{V+S(Δ)}(Δ) with the inner letters into the `ord` objects set to identities (ledger E15) | **sound sub-procedure:** accept when SC holds in F_{V+S(Δ)}(Δ), with `ord` counting as both splits; an exact procedure for F_m is ledger E15(a) |
+
+The mixed row's sub-procedure is sound for the rule's semantics: every model of the mixed marks factors through F_{V+S(Δ)}(Δ), so a head accepted there is valid. It may accept fewer heads than the exact F_m test would. σ must respect Δ's marks. With no marked object in Δ, the side condition computes in V, the least admissible theory. There is no setting, no file header and no default: every assumption a coherence uses is a mark in its own context (chapter 0, §0.1).
 
 **Why marks and not a file setting** (ledger S31, `notes/design-decisions.md` §1.8). A law declared once per development would be the only assumption not stated in the context, and it would split developments into four classes with one-way imports. A mark says the same thing about the objects it is placed on and nothing about others. For a context with at least one hom, marking every object a₁, …, aₙ with a set S gives S(Δ) = S, the same side condition as such a per-development law set (`Uniform/SplitMarks.uniform-recovers`), so the marks lose nothing.
 
@@ -164,7 +172,7 @@ Equality and reachability in F_{V+S}(Γ) are decidable for every law set S, in e
 - The reverse, `coh_{Δ, (α▷g);(f′◁β) → (f◁β);(α▷g′)}`, is rejected whatever the marks: requirement 3 for every admissible theory, and in the Gray quotient no term at all has that type (below).
 - There is no horizontal composite: a cell from f ; g to f′ ; g′ has hom-dimension 1, so it cannot use the generator α ⊗ β, which has hom-dimension 2, and no such cell has full support.
 
-**Example (b): the strip, where the marks matter.** Inside a hom, take composable inner cells A₁, A₂ and a cell B in interchange position (the strip C_{2,1}). Let u = ι(A₁ ∗ A₂, B), the direct inner crossing, and v the paste of ι(A₁, B) and ι(A₂, B). (Earlier versions wrote W here. W is the outer lift, and the outer W-strip behaves differently: it stays distinct under every mark short of `ord`, ledger E13.) Let C be the object the strip's hom lands in.
+**Example (b): the strip, where the marks matter.** Inside a hom, take composable inner cells A₁, A₂ and a cell B in interchange position (the strip C_{2,1}). Let u = ι(A₁ ∗ A₂, B), the direct inner crossing, and v the paste of ι(A₁, B) and ι(A₂, B). (This is the inner strip, not the outer W-strip: W is the outer lift, and the W-strip stays distinct under every mark short of `ord`, ledger E13.) Let C be the object the strip's hom lands in.
 - C unmarked, or marked rsplit only: ⟦u⟧ ≠ ⟦v⟧ and neither reaches the other, so neither `coh(u → v)` nor `coh(v → u)` is accepted. In the tagged model of (K44) they really differ.
 - C marked lsplit (or `ord`): ⟦u⟧ = ⟦v⟧, and both use every variable, so `coh(u → v)` and `coh(v → u)` are both accepted, in the coherence case, and are invertible.
 - The law cannot be added as a declared cell instead: a declared cell κ : u ≅ v is not seen by the side condition, so its two uses in a three-fold composite are unrelated until the user declares a 6-cell, then a 7-cell, without end (`notes/design-decisions.md` §1.4(c)).
@@ -226,7 +234,7 @@ This is not the kernel's default theory. Marking every object `ord` in uniform L
 
 ## 2.6 The generality ordering
 
-**Statement.** Every uniform-L derivation translates into a two-tier derivation whose terms have the projected images: a head accepted by SC_{V+S} becomes a two-tier term (possibly a composite of heads) with image π(c). If SC_𝔉(Γ, A) then SC_ν(Γ, A′) for the image A′ of A under the collapse. So every two-tier derivation is a CaTT derivation, up to the collapse of Gray molecules to cartesian composites. (Before 2026-11-29 the first part read "if SC_{V+S}(Γ, A) then SC_𝔉(Γ, A)". Under generator support that is false for single heads, for example the binary join, so the ordering is stated for derivations.)
+**Statement.** Every uniform-L derivation translates into a two-tier derivation whose terms have the projected images: a head accepted by SC_{V+S} becomes a two-tier term (possibly a composite of heads) with image π(c). If SC_𝔉(Γ, A) then SC_ν(Γ, A′) for the image A′ of A under the collapse. So every two-tier derivation is a CaTT derivation, up to the collapse of Gray molecules to cartesian composites. The ordering is stated for derivations, not single heads: "if SC_{V+S}(Γ, A) then SC_𝔉(Γ, A)" is false under generator support, for example for the binary join.
 
 **Status.**
 - Every model of P is a model of two-tier L (change of base along X ⊗ Y → X × Y): **proved** (`notes/pseudo-vs-gray.md` §2.4).

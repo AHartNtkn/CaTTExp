@@ -25,6 +25,7 @@ Owners and status of the follow-up work these problems leave are tracked in `not
 
 
 - **Ready to send (2026-12-14):**
+  - `outbox/coherence-insertion-algorithm.md` (S19, surface design): an algorithm computing the kernel term behind a strict-associativity-and-unit conversion over CaTT and CaTT_G in every finite context and degree (existence is known, constructions are not), and decidability of solvability over CaTT_E.
   - `outbox/diagram-parametricity-r4.md` (S46): (HR) for every head of the Gray-shaped CaTT with the inverse destructors stated explicitly, every dimension, with substitution and composite-cylinder coherence; the general lemma asked is relative fullness against the free Gray category with the invertible cells inverted.
 - **Sent 2026-12-14, with researchers:**
   - `outbox/gray-catt-invertible-mixed-cells-r3.md` (E5): over every pasting context and in every dimension, parallel L⁺ terms with equal strict image are joined by an L⁺ term; CaTT ≃ L⁺ with translated contexts and boundary transport.

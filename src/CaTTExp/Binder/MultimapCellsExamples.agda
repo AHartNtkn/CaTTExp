@@ -19,7 +19,7 @@
 --    atom), each otherwise well typed; a cell at gap 0 (oplax, not a
 --    kernel cell); β not a 2-cell from f to g.
 --  * The sort check: an instance that infers but sends the template's
---    data variable to a representable is not sorted (`unsorted`).
+--    data variable to a representable is accepted under one sort (`one-sort`).
 --  * Nullary multimaps: a point x : ( ▸ A) is a kernel map ⊤ → A, with
 --    ⊤ the `unit` head (lim_ε's rule); f ∘ x is the map ⊤ → B, and whiskering
 --    a cell α : x ⇒ y between points (gap 0, the only gap) by f is a
@@ -149,10 +149,10 @@ open import CaTTExp.Binder.Embed using (module CaTT)
 open CaTT P.∅ (cellBinders P.K) using (tm-iff; ctx-iff; ty-iff; sub-iff) public
 
 ------------------------------------------------------------------------
--- The sort check (`Multimap.sortedT`). The same curry instance with the
--- template's data variable sent to the representable ⟦D⁰⟧ infers (it is
--- an AdmI instance) but is not a kernel instance (KInst): the check
--- rejects it, so no mm or mmc head is built on it.
+-- One sort (spec §8.1, decided 2026-12-14). The same curry instance with
+-- the template's data variable sent to the representable ⟦D⁰⟧ infers
+-- (an AdmI instance) and now passes the here-node check: there is no
+-- sort discipline. Until 2026-12-14 `sortedT` rejected it (two-sort KInst).
 
 r0 : GB.Fm
 r0 = GB.rep (GB.disk 0)
@@ -160,11 +160,19 @@ r0 = GB.rep (GB.disk 0)
 Fr : GB.CTy
 Fr = GB.op (((o0 GB.⊗ o1) ∷ []) GB.▸ r0)
 
-unsortedT : GB.Tm
-unsortedT = GB.here (GB.tmpl evL 1 GB.inv 0) GB.gc (o0 ∷ o1 ∷ r0 ∷ []) (fm 0 ∷ [])
+shapeT : GB.Tm
+shapeT = GB.here (GB.tmpl evL 1 GB.inv 0) GB.gc (o0 ∷ o1 ∷ r0 ∷ []) (fm 0 ∷ [])
 
-unsorted : is-just (GT.infer (Fr ∷ []) unsortedT) ∷ sortedT 2 unsortedT ∷ [] ≡ true ∷ false ∷ []
-unsorted = refl
+one-sort : is-just (GT.infer (Fr ∷ []) shapeT) ∷ sortedT 2 shapeT ∷ [] ≡ true ∷ true ∷ []
+one-sort = refl
+
+-- the scope part of the check still bites: a data variable whose image
+-- has a head variable that is not an atom below k is rejected
+scopeT : GB.Tm
+scopeT = GB.here (GB.tmpl evL 1 GB.inv 0) GB.gc (o0 ∷ o1 ∷ o2 ∷ []) (fm 0 ∷ [])
+
+out-of-scope : sortedT 2 scopeT ∷ sortedT 3 scopeT ∷ [] ≡ false ∷ true ∷ []
+out-of-scope = refl
 
 ------------------------------------------------------------------------
 -- Nullary multimaps: points as kernel maps out of ⊤ (lim_ε's rule).

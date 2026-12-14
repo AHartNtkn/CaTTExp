@@ -96,6 +96,7 @@ import CaTTExp.Gray.Biclosed.Steiner.TensorUnital
 import CaTTExp.Gray.Biclosed.Mirror
 import CaTTExp.Gray.Biclosed.FunSets
 import CaTTExp.Gray.Biclosed.ShapeRow
+import CaTTExp.Gray.Biclosed.OneSort
 import CaTTExp.Gray.NBE.Base
 import CaTTExp.Gray.NBE.Syntax
 import CaTTExp.Gray.NBE.Termination
@@ -605,6 +606,7 @@ import CaTTExp.Binder.GenHeadsPresup
 import CaTTExp.Binder.GenHeadsExamples
 import CaTTExp.Binder.FreeAsInit
 import CaTTExp.Binder.OneTop
+import CaTTExp.Binder.OneSignature
 import CaTTExp.Uniform.MarksRepaired
 import CaTTExp.Uniform.Exact1
 import CaTTExp.Uniform.Exact1Gray

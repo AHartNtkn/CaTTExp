@@ -30,3 +30,6 @@ import CaTTExp.CoconeRCThree
 import CaTTExp.Generated.DagSmallCheck
 import CaTTExp.Generated.DagMidCheck
 import CaTTExp.Generated.DagCtxSmallCheck
+import CaTTExp.Generated.ConeRunArrCheck
+import CaTTExp.Generated.ConeRunMultCheck
+import CaTTExp.Generated.ConeRunBadCheck

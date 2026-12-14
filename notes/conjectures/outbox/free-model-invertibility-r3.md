@@ -61,11 +61,15 @@ Fix S, Γ, M, O_inv, O_triv as above.
 
 **Q2 (main, if Q1 is positive).** Give the criterion for invertibility as a finite test on a cell (for example, on a normal form or on a finite family of separating algebras, extending (G3), (D3) and the weight algebras), and say how it depends on S.
 
-**Q3 (fallback, only if Q1 and Q2 are out of reach).** Q1 restricted to O_triv = ∅, or to M = ∅, or to Γ of dimension at most 4.
+**Q3 (main, the target-only quotient).** Let Γ = ΣΘ₁ ∨ … ∨ ΣΘₙ with outer objects a₀, …, aₙ, and take O_triv = {aₙ}, M = O_inv = ∅. For each S, is the comparison map F_S(Γ)/{aₙ} → 𝔉(Γ) bijective on the hom (a₀, aₙ), for every Γ and in every dimension? If not, describe its kernel exactly: which pairs of cells of the hom (a₀, aₙ) have the same Gray image but stay distinct after the inner letters landing in aₙ are set to identities. A natural candidate for a separation is a binary outer letter, such as the lift W(A₁ ∗ ℓ, B) of a binary globe tensor, whose operand carries an inner letter ℓ of an earlier hom (aᵢ, aⱼ), j < n. In V the binary subdivisions that would split such an operand exist only in guarded form. A countermodel, or a proof that every such letter reduces to an operand-pure outer letter modulo inner letters of the hom (a₀, aₙ), answers the question.
+
+**Q4 (main, exterior transport across every head).** In every V + S-algebra, for every contextual inner letter ℓ(A₁, …, A_r) in a hom 𝒦(X, C) and every 1-cell p : X′ → X, is p ▷ ℓ(A₁, …, A_r) = ℓ(p ▷ A₁, …, p ▷ A_r)? Equivalently, does this equation hold in F_S of the pasting diagram [p] ∨ (arity of ℓ)? The base B contains it for the elementary interchanger ι ("1-whiskering preserves ι", and (9) with exterior 1-whiskering) and for the outer unaries (the three transports (8)). We ask for every inner letter of every degree: the naturality cells N_L, N_R, the temporal exchange δ, the route cells, the binary subdivisions (K15), the auxiliary lifts and the shifted joins. Please give a proof for all heads in every degree, or a head and an algebra where it fails. The same question for outer letters is of interest, but secondary.
+
+**Q5 (fallback, only if Q1–Q4 are out of reach).** Q1 restricted to O_triv = ∅, or to M = ∅, or to Γ of dimension at most 4; Q3 and Q4 through degree 5.
 
 ## 4. What counts as a solution
 
-A complete answer to Q1 (positive or negative) for the four theories in every dimension; or a complete answer to Q2; or an answer to Q3.
+A complete answer to any of Q1–Q4 (positive or negative) for the four theories in every dimension; otherwise an answer to Q5.
 
 ## 5. Literature (searched 2026-11-25, 2026-11-29 and 2026-12-14)
 

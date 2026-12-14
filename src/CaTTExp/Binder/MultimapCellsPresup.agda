@@ -34,7 +34,7 @@ open import CaTTExp.Prelude
 import CaTTExp.Pure as P
 open import CaTTExp.Binder.Signature
 open import CaTTExp.Binder.MultimapCells
-open import CaTTExp.Binder.Multimap using (MMI; mmi; atoms; mctx; mterm; atomFm; sortedT; sortedY)
+open import CaTTExp.Binder.Multimap using (MMI; mmi; atoms; mctx; mterm; atomFm; noShape; sortedT; sortedY)
 import CaTTExp.Binder.HeadSpec as HS
 import CaTTExp.Binder.Laws as BL
 import CaTTExp.Gray.Biclosed.Syntax as GB
@@ -66,6 +66,10 @@ open Hd.Typed cattSide varMark using (HeadOK; head-presup)
 open BL 𝕊 using (Closed; BinderLaws)
 open import CaTTExp.Binder.Presup 𝕊 cattSide varMark using (PresupLaws; tm-ty; tm-ctx)
 open GCInterface K
+
+-- GCF's shape object (never read: GCF admits no shape).
+shpGC : GB.Shape → Tm
+shpGC _ = topT
 
 closed : Closed
 closed ()
@@ -166,7 +170,7 @@ ext-varsOf A σ []       p = refl
 ext-varsOf A σ (j ∷ js) p = trans (ext-varsOf A (σ ,ₛ var j) js (scTy-suc A p)) (ext-ty A σ (var j) p)
 
 lenₛ-varsOf : ∀ ρ js → lenₛ (varsOf ρ js) ≡ lenₛ ρ + GT.length js
-lenₛ-varsOf = CM.lenₛ-varsOf K B gform mmc unit
+lenₛ-varsOf = CM.lenₛ-varsOf K B gform mmc unit noShape shpGC (λ _ ())
 
 ------------------------------------------------------------------------
 -- Prefixes of an arity, entry by entry.
@@ -292,8 +296,8 @@ module _ (k : Nat) (Φ : GB.Ctx) (V : CtxOK k Φ) where
     let (ok , wj , bj) = entry j l in
     ∧T (honest-pre j (<-suc j (GT.length Φ) l))
        (∧T (subst (λ n → T (scTy? n (trTy k Φ (nthY Φ j)))) (sym (len-pre k Φ j))
-              (SC.Sc.sc-trTy K B gform mmc unit k Φ dd j (nthY Φ j) ok wj bj))
-           (SC.lc-trTy K B gform mmc unit k Φ (nthY Φ j)))
+              (SC.Sc.sc-trTy K B gform mmc unit noShape shpGC (λ _ → tt) (λ _ _ ()) k Φ dd j (nthY Φ j) ok wj bj))
+           (SC.lc-trTy K B gform mmc unit noShape shpGC (λ _ → tt) (λ _ _ ()) k Φ (nthY Φ j)))
 
   honest-arity : T (honest? (arity k Φ))
   honest-arity = subst (λ G → T (honest? G)) (pre-arity k Φ) (honest-pre (GT.length Φ) (<-self (GT.length Φ)))
@@ -398,7 +402,7 @@ module Along (k : Nat) (Φ : GB.Ctx) (V : CtxOK k Φ) (atΦ : ∀ i → In (conc
             (_ , b) = MR.filter-In-inv _ (upTo (GT.length Φ)) v vin
         in entry-at v (MR.upTo-In-inv (GT.length Φ) v b) i r
 
-      module A = CM.At K B gform mmc unit k Φ w s eS wS ab
+      module A = CM.At K B gform mmc unit noShape shpGC (λ _ ()) k Φ w s eS wS ab
       open A using (K′; σb; σb-rr)
       open A.CB using (asb; vs; ρ; rr; Φ′; m)
 
@@ -409,7 +413,7 @@ module Along (k : Nat) (Φ : GB.Ctx) (V : CtxOK k Φ) (atΦ : ∀ i → In (conc
       oksΦ = oks
 
       mmc-eq : mmcTy h ≡ just (GT.sY ρ S)
-      mmc-eq = MW.SubWf.sub-mmcTy k Φ w s eS wS ab oksΦ okS srt srs srS
+      mmc-eq = MW.SubWf.sub-mmcTy noShape k Φ w s eS wS ab oksΦ okS srt srs srS
 
       res-eq : resC h ≡ trTy K′ Φ′ (GT.sY ρ S)
       res-eq = resC-just h mmc-eq
@@ -426,11 +430,11 @@ module Along (k : Nat) (Φ : GB.Ctx) (V : CtxOK k Φ) (atΦ : ∀ i → In (conc
       sc-res : T (scTy? (len (arity K′ Φ′)) (resC h))
       sc-res = subst (λ X → T (scTy? (len (arity K′ Φ′)) X)) (sym res-eq)
                  (subst (λ n → T (scTy? n (trTy K′ Φ′ (GT.sY ρ S)))) (sym (len-arity K′ Φ′ Vc))
-                   (SC.Sc.sc-trTy K B gform mmc unit K′ Φ′ ddc (GT.length Φ′) (GT.sY ρ S) (MmcOK.okA okc) (MmcOK.wA okc)
+                   (SC.Sc.sc-trTy K B gform mmc unit noShape shpGC (λ _ → tt) (λ _ _ ()) K′ Φ′ ddc (GT.length Φ′) (GT.sY ρ S) (MmcOK.okA okc) (MmcOK.wA okc)
                       (wf-scope Φ′ (GT.sY ρ S) (MmcOK.wA okc))))
 
       lc-res : T (lcTy? 0 (resC h))
-      lc-res = subst (λ X → T (lcTy? 0 X)) (sym res-eq) (SC.lc-trTy K B gform mmc unit K′ Φ′ (GT.sY ρ S))
+      lc-res = subst (λ X → T (lcTy? 0 X)) (sym res-eq) (SC.lc-trTy K B gform mmc unit noShape shpGC (λ _ → tt) (λ _ _ ()) K′ Φ′ (GT.sY ρ S))
 
       ok : T (bside (mmc h) 0 ε)
       ok = ∧T (subst (λ m → T (is-just m)) (sym mmc-eq) tt)
@@ -438,7 +442,7 @@ module Along (k : Nat) (Φ : GB.Ctx) (V : CtxOK k Φ) (atΦ : ∀ i → In (conc
 
       -- The support, below j.
       vs<j : ∀ v → In vs v → T (v <ℕ j)
-      vs<j = SC.Sc.sup-below K B gform mmc unit k Φ dd′ j s eS bT bY
+      vs<j = SC.Sc.sup-below K B gform mmc unit noShape shpGC (λ _ → tt) (λ _ _ ()) k Φ dd′ j s eS bT bY
 
       -- The arguments, a prefix at a time.
       σa : Sub
@@ -493,7 +497,7 @@ module Along (k : Nat) (Φ : GB.Ctx) (V : CtxOK k Φ) (atΦ : ∀ i → In (conc
         ep = entry K′ Φ′ Vc p lp
         scp : T (scTy? (lenₛ (σp p)) (trTy K′ Φ′ Cp))
         scp = subst (λ n → T (scTy? n (trTy K′ Φ′ Cp))) (sym (len-σp p (<-suc p m l)))
-                (SC.Sc.sc-trTy K B gform mmc unit K′ Φ′ ddc p Cp (fst ep) (fst (snd ep)) (snd (snd ep)))
+                (SC.Sc.sc-trTy K B gform mmc unit noShape shpGC (λ _ → tt) (λ _ _ ()) K′ Φ′ ddc p Cp (fst ep) (fst (snd ep)) (snd (snd ep)))
         okv : T (okTy k (nthY Φ v))
         okv = fst (entry k Φ V v (v<Φ v (vs<j v vin)))
         tyeq : trTy k Φ (nthY Φ v) ≡ trTy K′ Φ′ Cp [ σp p ]ty

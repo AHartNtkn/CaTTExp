@@ -53,16 +53,22 @@
 -- like mm, it also asks that its context, term and type pass the
 -- here-node scope check `sortedT`/`sortedY` (one sort since 2026-12-14:
 -- no sort discipline in here nodes; see `Multimap`, `MultimapSorted`,
--- `Gray.Biclosed.OneSort`). The heads' own types still use atoms only
--- (`atomFm` rejects shapes); shapes in head types are open, ledger
--- S26m (3).
+-- `Gray.Biclosed.OneSort`). Shapes in head types (ledger S26m (3)):
+-- the construction is parametric in a predicate sh? on shapes and an
+-- object shpT Θ for each (`CellsConstruction`); formulas may mention
+-- ⟦Θ⟧ = rep Θ where sh? Θ holds (`atomFmS`, `okTyS`, `mmcTyS`), read as
+-- shpT Θ. The standalone signature GCF here admits no shape (noShape),
+-- so `okTy`, `mmcTy` and the presupposition law `MultimapCellsPresup`
+-- are about atom types only; `Binder.OneSignature` admits the
+-- shapes with a built pure context (`OneSignature.shapeCtx`), with
+-- ⟦Θ⟧ = μ(Δ_⟨Θ⟩) (INIT's free object).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Binder.Syntax as Syntax
 open import CaTTExp.Binder.Embed using (Binders)
 open import CaTTExp.Binder.HeadSpec using (HeadSpec; specBinders)
 open import CaTTExp.Binder.GrayForm
-open import CaTTExp.Binder.Multimap using (MMI; mmi; atoms; mctx; mterm; _==MM_; ==MM-sound; atomFm; sortedT; sortedY)
+open import CaTTExp.Binder.Multimap using (MMI; mmi; atoms; mctx; mterm; _==MM_; ==MM-sound; atomFm; atomFmS; noShape; sortedT; sortedY)
 import CaTTExp.Gray.Biclosed.Syntax as GB
 import CaTTExp.Gray.Biclosed.Typing as GT
 import CaTTExp.Gray.Biclosed.SubstDef as GS
@@ -80,11 +86,16 @@ inputs : GB.CTy → Nat
 inputs (GB.op (xs GB.▸ _))  = GT.length xs
 inputs (GB.hom _ _ A _ _)   = inputs A
 
+-- Formulas over the k atoms and the shapes sh? admits (`atomFmS`).
+okTyS : (GB.Shape → Bool) → Nat → GB.CTy → Bool
+okTyS sh? k (GB.op ((x ∷ []) GB.▸ z)) = atomFmS sh? k x ∧ atomFmS sh? k z
+okTyS sh? k (GB.op ([] GB.▸ z))       = atomFmS sh? k z
+okTyS sh? k (GB.op _)                 = false
+okTyS sh? k (GB.hom _ g A _ _)        = (g ==ℕ inputs A) ∧ okTyS sh? k A
+
+-- No shapes: the standalone signature GCF.
 okTy : Nat → GB.CTy → Bool
-okTy k (GB.op ((x ∷ []) GB.▸ z)) = atomFm k x ∧ atomFm k z
-okTy k (GB.op ([] GB.▸ z))       = atomFm k z
-okTy k (GB.op _)                 = false
-okTy k (GB.hom _ g A _ _)        = (g ==ℕ inputs A) ∧ okTy k A
+okTy = okTyS noShape
 
 ------------------------------------------------------------------------
 -- Supports.
@@ -225,19 +236,33 @@ isCanon (mmi k Φ t) = cidx (canon k Φ t) ==MM mmi k Φ t
 atomsBelow : Nat → GB.Ctx → GB.Tm → Bool
 atomsBelow k Φ t = all (λ i → i <ℕ k) (concatAt Φ ++ atT t)
 
-mmcTy : MMI → Maybe GB.CTy
-mmcTy (mmi k Φ t) =
-  if isCanon (mmi k Φ t) ∧ all (okTy k) Φ ∧ GT.wfCtx Φ ∧ atomsBelow k Φ t ∧ all (sortedY k) Φ ∧ sortedT k t
-  then (GT.infer Φ t >>= λ A → if okTy k A ∧ GT.wf Φ A ∧ all (λ i → i <ℕ k) (atY A) ∧ sortedY k A
+mmcTyS : (GB.Shape → Bool) → MMI → Maybe GB.CTy
+mmcTyS sh? (mmi k Φ t) =
+  if isCanon (mmi k Φ t) ∧ all (okTyS sh? k) Φ ∧ GT.wfCtx Φ ∧ atomsBelow k Φ t ∧ all (sortedY k) Φ ∧ sortedT k t
+  then (GT.infer Φ t >>= λ A → if okTyS sh? k A ∧ GT.wf Φ A ∧ all (λ i → i <ℕ k) (atY A) ∧ sortedY k A
                                then just A else nothing)
   else nothing
+
+mmcTy : MMI → Maybe GB.CTy
+mmcTy = mmcTyS noShape
 
 ------------------------------------------------------------------------
 -- The construction, as a HeadSpec family (CaTTExp.Binder.HeadSpec):
 -- arity and type are written with free variables (atom i is var i,
 -- entry j is var (k + j)), and HeadSpec closes them.
 
-module CellsConstruction (K B : Set) (injG : GBF → B) (injC : MMI → B) (unitB : B) where
+--
+-- Shapes (ledger S26m (3); spec §8.1, §8.8, one sort). sh? says which
+-- shapes ⟦Θ⟧ = rep Θ head types may mention, and shpT Θ is the kernel
+-- object read for ⟦Θ⟧: in `Binder.OneSignature`, sh? admits the shapes
+-- with a built pure context ⟨Θ⟩ (`shapeCtx`) and shpT Θ is INIT's free
+-- object μ(Δ_⟨Θ⟩). shpT is only
+-- read at shapes sh? admits (`fmV` is only applied to formulas that
+-- pass `atomFmS sh?`); the lemmas about fmV take hypotheses on shpT at
+-- those shapes (`MultimapCellsScope`, `MultimapCellsComm`). GCF admits
+-- no shape (noShape).
+module CellsConstruction (K B : Set) (injG : GBF → B) (injC : MMI → B) (unitB : B)
+                         (sh? : GB.Shape → Bool) (shpT : GB.Shape → Syntax.Tm K B) where
 
   open Syntax K B
   open GrayFormConstruction K B injG public
@@ -249,8 +274,8 @@ module CellsConstruction (K B : Set) (injG : GBF → B) (injC : MMI → B) (unit
 
   fmV : GB.Fm → Tm
   fmV (GB.obj i)  = var i
-  fmV (GB.rep _)  = var 0   -- unreachable under atomFm
-  fmV (GB.shp _)  = var 0   -- unreachable under atomFm
+  fmV (GB.rep Θ)  = shpT Θ  -- read only where sh? Θ holds
+  fmV (GB.shp _)  = var 0   -- unreachable: atomFmS never admits shp
   fmV (x GB.⊗ y)  = fmV x ⊗ᵗ fmV y
   fmV (x GB.\\ y) = fmV x \\ᵗ fmV y
   fmV (x GB.// y) = fmV x //ᵗ fmV y
@@ -298,7 +323,7 @@ module CellsConstruction (K B : Set) (injG : GBF → B) (injC : MMI → B) (unit
   arity k Φ = cellsTel k Φ (atomsTel k) Φ
 
   resC : MMI → Ty
-  resC b with mmcTy b
+  resC b with mmcTyS sh? b
   ... | just A  = trTy (atoms b) (mctx b) A
   ... | nothing = ⋆
 
@@ -336,7 +361,7 @@ _       ==GC _       = false
 
 module GCInterface (K : Set) where
   open Syntax K GCF
-  open CellsConstruction K GCF gform mmc unit public
+  open CellsConstruction K GCF gform mmc unit noShape (λ _ → bnd unit 0 ε ⟨⟩) public
 
   hctxGC : GCF → Nat → Ctx
   hctxGC (gform _) _ = ε ▸ ⋆ ▸ ⋆

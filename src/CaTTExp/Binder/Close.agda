@@ -61,6 +61,33 @@ mutual
   sc-clSub d ⟨⟩       = tt
   sc-clSub d (τ ,ₛ t) = ∧T (sc-clSub d τ) (sc-clTm d t)
 
+-- Closing at depth d syntax that is locally closed at d gives syntax
+-- locally closed at d + 1 (the new bound variables are bvar d).
+mutual
+  lc-clTy : ∀ d A → T (lcTy? d A) → T (lcTy? (suc d) (clTy d A))
+  lc-clTy d ⋆           _ = tt
+  lc-clTy d (arr A t u) p =
+    let (a , q) = T∧ {lcTy? d A} p ; (b , c) = T∧ {lcTm? d t} q in
+    ∧T (lc-clTy d A a) (∧T (lc-clTm d t b) (lc-clTm d u c))
+
+  lc-clTm : ∀ d t → T (lcTm? d t) → T (lcTm? (suc d) (clTm d t))
+  lc-clTm d (var j)       _ = <-self d
+  lc-clTm d (bvar e j)    p = <-suc e d p
+  lc-clTm d (coh Θ A τ)   p = lc-clSub d τ p
+  lc-clTm d (cst k)       _ = tt
+  lc-clTm d (bnd b y Δ τ) p =
+    let (a , c) = T∧ {lcTel? (suc d) Δ} p in ∧T (lc-clTel (suc d) Δ a) (lc-clSub d τ c)
+
+  lc-clTel : ∀ d Δ → T (lcTel? d Δ) → T (lcTel? (suc d) (clTel d Δ))
+  lc-clTel d ε             _ = tt
+  lc-clTel d (Δ ▸[ _ ] A) p =
+    let (a , b) = T∧ {lcTel? d Δ} p in ∧T (lc-clTel d Δ a) (lc-clTy d A b)
+
+  lc-clSub : ∀ d τ → T (lcSub? d τ) → T (lcSub? (suc d) (clSub d τ))
+  lc-clSub d ⟨⟩       _ = tt
+  lc-clSub d (τ ,ₛ t) p =
+    let (a , b) = T∧ {lcSub? d τ} p in ∧T (lc-clSub d τ a) (lc-clTm d t b)
+
 ------------------------------------------------------------------------
 -- Opening the closure is substitution.
 

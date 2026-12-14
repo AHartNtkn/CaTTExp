@@ -216,7 +216,7 @@ The old sketch assumed that a clause type built from t's boundary stays a cohere
 
 **Condition (generic check).** Let P be a scheme of dimension n whose base is the disk Dⁿ, with no restrictions on t such as "t is an endomorphism". Work over the disk Dⁿ⁻¹ with top variable u, and put t₀ = 1_u. For i = 1, …, k, let cᵢ be the coh over Dⁿ⁻¹ of the clause type Aᵢ instantiated at (bd t₀, t₀, c₁, …, c_{i−1}). P **passes** if every cᵢ is accepted in the coherence case, and every scheme named by a clause mark passes too.
 
-The recursion is over finitely many scheme names. In two-tier L no 1-cell coh is in the coherence case (even 1_x is an operation), so the check is made at n = 2, the lowest dimension with coherence-case cells, and the suspended instances above rely on the assumption below. For a scheme of base dimension 1 the theorem says nothing about 1-cells, since none are coherence-case.
+The recursion is over finitely many scheme names. In two-tier L no 1-cell coh is in the coherence case (even 1_x is an operation), so the check is made at n = 2, the lowest dimension with coherence-case cells, and the suspended instances above follow from the corollary below. For a scheme of base dimension 1 the theorem says nothing about 1-cells, since none are coherence-case.
 
 **Theorem (S-coh′).** If P passes, then every coherence-case coh c = coh_{Γ,A}[γ] carries P. Its clause cells, at every level, are coherence-case cohs over Γ substituted by γ.
 
@@ -236,7 +236,22 @@ The recursion is over finitely many scheme names. In two-tier L no 1-cell coh is
 
 The condition is sufficient, not necessary. A clause whose endpoints are equal but not full, such as 1_a → 1_a on the ultimate source, is refused although an identity would fill it.
 
-**Assumption.** The check at the base dimension stands for the suspended instances. This needs coherence-case acceptance to be stable under suspension, which is not proved for the uniform side condition here **[assumption]**.
+**Suspension (S35 (e′), settled 2026-12-14).** The scheme is applied to cells of every dimension n + k by suspension, so the check at the base dimension must stand for the suspended instances. Two facts settle this.
+
+1. *Coherence-case acceptance is not suspension-stable in general in uniform L.* The stationary split (7) of the bottom table of B is an equation of V at cut 0: a block crossing equals each of its two subdivisions (`conjectures/answered/directed-interchange-all-degree-presentation-2026-11-22.md` §2, items 1 and the 2-word paragraph). So over a context with a composite crossing a cell at cut 0, the head "crossing of the composite → paste of the two crossings" is in the coherence case. Its suspension is the inner strip of spec §2.3 Example (b), where ⟦u⟧ ≠ ⟦v⟧ unless the target object carries `lsplit` (or `ord`). So the suspended head is rejected over an unmarked context. A general proof that "accepted at n implies accepted at n + k" is therefore impossible, and none is used.
+2. *Over disks it is stable, and that is all (S-coh′) needs.* The generic check only ever evaluates over a disk Dᵐ.
+
+**Lemma D (the free V-algebra on a disk is the disk).** Every cell of F_V(Dᵐ) is a cell of the globe Dᵐ or an identity on one; equivalently F_V(Dᵐ) is the free strict ω-category on Dᵐ, and the same holds for F_{V+S} for every S.
+
+*Proof.* Induction on the number of heads in an operation term over Dᵐ. In the globe every proper cell of dimension ≥ 1 has the same 0-source a and 0-target b ≠ a, and in general the two proper k-cells s_k ≠ t_k of the globe are its only k-cells. So no composite, whiskering or interchange head along a cut k can take two inputs that are both proper above dimension k: that would need t_k(x) = s_k(y) with both proper, i.e. t_k = s_k. Hence every head application in a term over Dᵐ has all but at most one input degenerate along its cut. The strict unit laws of V and the declared unit values of the heads of B on degenerate inputs (an identity, or a lower head on the remaining inputs; K58 in `conjectures/answered/lax-interchange-every-dimension-r8-2026-11-20.md`, recorded for the full table in the 2026-11-22 presentation §2, item 2 and the K58 paragraph) rewrite the head to a term with fewer heads. A term with no heads is a generator or an identity. Laws of S only add equations, and the quotient map is the identity on this already-strict object. ∎
+
+**Corollary (suspension stability of the generic check).** For a scheme P of base dimension n and every k ≥ 0, the generic check of the k-fold suspended scheme over D^{n+k−1} passes iff the generic check at the base passes.
+
+*Proof.* By Lemma D both checks compute in strict globes: each clause value is an identity (step 3 of the theorem), and each endpoint is the strict evaluation of the clause type at (bd t₀, t₀, c₁, …). Strict suspension Σᵏ : Dᵐ → D^{m+k} is an isomorphism onto the globe one level up that commutes with strict evaluation of operations and is injective on cells, and the suspended generic identity is Σᵏ(1_u) = 1_{Σᵏu}. So endpoints agree at the base iff they agree after suspension. Fullness is syntactic: an endpoint mentions the top variable u iff its suspension mentions Σᵏu. The marked clause schemes recurse over the same finite set of names. ∎
+
+So the theorem holds for the suspended instances with no assumption. In particular the check is computable once, at the base dimension, by evaluating the clause endpoints in the strict globe. The counterexample in 1 shows why the corollary must go through Lemma D and not through a general suspension argument: for coherences over non-disk contexts the theorem is still applied, but only through the substitution in its proof (φ out of the free disk algebra), never by suspending an accepted head.
+
+The status is **proved on paper**, relying on the unit-value table of B as recorded in the verified presentation. Agda for Lemma D over the modelled layers is not written (the F_V layers are not constructed in Agda, ledger S3a).
 
 **Agda.** In `Gray/MarkSchemes.agda`:
 - evidence `cohS`, with the generic check `genericOK` at dimension 2;

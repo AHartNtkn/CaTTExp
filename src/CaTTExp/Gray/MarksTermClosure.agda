@@ -323,3 +323,18 @@ module Inst5 where
   -- … and over the target, by the theorem
   tgt₅ : T (jpss (judgeM 3 msΓ (AdmitS msΓ Δw (mapC cert₅ σw ++ [])) Δw (v 8)))
   tgt₅ = snd (snd (closure-judge dσ hs cert₅ 3 dz)) src₅
+
+  -- A two-stage certificate: the stage (x, !) is admitted only because
+  -- the stage below it certifies x by its inverse data.
+  cert₂ : List (Tm × Ev)
+  cert₂ = (x₅ , jud) ∷ cert₅
+
+  _ : AdmitS msΓ Γ₅ ((x₅ , jud) ∷ []) ≡ []
+  _ = refl
+  _ : AdmitS msΓ Γ₅ cert₂ ≡ (x₅ , minv) ∷ (x₅ , minv) ∷ []
+  _ = refl
+
+  src₂ : T (jpss (judgeM 3 msΓ (AdmitS msΓ Γ₅ cert₂) Γ₅ (v 8)))
+  src₂ = tt
+  tgt₂ : T (jpss (judgeM 3 msΓ (AdmitS msΓ Δw (mapC cert₂ σw ++ [])) Δw (v 8)))
+  tgt₂ = snd (snd (closure-judge dσ hs cert₂ 3 dz)) src₂

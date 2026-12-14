@@ -134,11 +134,12 @@ The table is closed under composition (Agda `ent-trans`). It is not complete: `g
   - `md-subst`;
   - `ent-sound`: the table of §2 in every `Base`, from the reading of the marks, the fact "identities are invertible", Lemma 2.1 as two fields, and `ord ⇒ iord, lsplit, rsplit`;
   - `sound`: every derivable judgment holds in every model given the per-former facts of `Formers`.
-- **Not checked:** the per-former facts themselves (§§3.2–3.6) and Lemma 2.1. These are paper inputs, listed as fields, and the inner-mark limit fields are marked (PW).
+- **Not checked:** the per-former facts themselves (§§3.2–3.6, and `colim-grpd`, `mu-ginit` of §7) and Lemma 2.1. These are paper inputs, listed as fields, and the inner-mark limit fields are marked (PW).
 - **Examples by evaluation:**
   - `ord`: ℕ, ⊤ ⊔ ⊤, ‖A‖₀, ‖A‖₁, ⟦Γ′⟧, a limit of ℕ and Hom of a `trunc 2` object;
   - not `ord`: ‖A‖₂, S¹ (only `grpd_1` and `iord`), a groupoid variable (`iord`, not `ord`), a limit involving a groupoid;
-  - not `trunc 0`: μ(X, A → X) over an unmarked A.
+  - not `trunc 0`: μ(X, A → X) over an unmarked A;
+  - (§7, added 2026-12-14) a pseudo colimit of ⊤'s is `grpd_1` and `iord` but neither `trunc 0` nor `ord`; a colimit of a groupoid and ℕ is `grpd_1`; one with an unmarked vertex is not; μ(X, G → X, …) over a groupoid G is `grpd_1` but not `trunc 0`, and not `grpd_1` when Δ has cell variables.
 - **Substitution example:** a lemma over `(C : ⋆)^ord` applied at ℕ, `lemma-at-ℕ`.
 
 ## 4. Options compared (project rules 3 and 4)
@@ -218,7 +219,7 @@ A left-orthogonal class on mapping spaces is closed under every colimit whose ma
 (O-init-g)  Δ positive in X (§9.3), no cell variables except inv marks given by
             bi-invertibility data; every fixed object in the sources of Δ's operations
             carries grpd_k; the sources use finite limits, colimits, ×, cotensors by
-            fixed objects, and ⊗ only if k = 1
+            fixed objects, and ⊗ only if k = 1; X carries no mark in Δ
             ⟹  μΔ  grpd_k
 ```
 
@@ -230,14 +231,14 @@ A left-orthogonal class on mapping spaces is closed under every colimit whose ma
 - a cotensor [A, X] with X `grpd_k` is `grpd_k`, for any A. A j-cell of [A, X] has components j-cells of X and coherence cells of dimension ≥ j; for j ≥ k all of these are invertible, so the j-cell is;
 - A ⊗ X for groupoids A, X is A × X (the Gray tensor of groupoids is cartesian), hence k = 1. For k ≥ 2 the Gray tensor leaves the class: ⟦D¹⟧ ⊗ ⟦D¹⟧ has a non-invertible 2-cell although ⟦D¹⟧ is `grpd_2`.
 
-The tower's stages are `grpd_k` by induction, its limit stages are pseudo colimits of chains, `grpd_k` by (O-colim), and inverting an `inv`-marked operation is a localisation, again a pseudo colimit. ∎
+X is unmarked, so the tower is built in the ambient category, with no reflection step (for a marked X each stage would be reflected into the marked class, and whether those reflections preserve `grpd_k` is not settled here; (O-init) covers the marked case when the mark is itself `grpd`). The tower's stages are `grpd_k` by induction, its limit stages are pseudo colimits of chains, `grpd_k` by (O-colim), and inverting an `inv`-marked operation is a localisation, again a pseudo colimit. ∎
 
 ### 7.3 What these give, and worked examples
 
 - **colim_K ⊤ is a groupoid for every K**, not only for `grpd_1` K. It is the instance of (O-colimI) with fibres ⊤, and it is the groupoidification |K|. This is what spec §9.2's "descent for all maps along a groupoid-indexed colimit" uses; the stronger form removes the hypothesis on K from that clause's side condition.
 - **T-init-grpd**: with groupoid parameters, μΔ is a groupoid by (O-init-g) at k = 1. This is the clause F10g's encode–decode derivation of T-init for groupoid parameters needs.
 - *Why the colimit must be pseudo (k ≥ 2).* The lax colimit over D¹ of the constant diagram at ⟦D¹⟧ is ⟦D¹⟧ ⊗ ⟦D¹⟧, the lax square. Index and values are 1-categories (`grpd_2`), the result has a non-invertible 2-cell. So (O-colim) cannot drop the marking condition, and the lax case is covered only through `inv` variables.
-- *Why μΔ needs no cell variables.* (X, b : ⊤ → X, l : b → b) has no parameters at all, and μΔ is the directed circle BN, not a groupoid. With `l inv` it is S¹, a groupoid, as the clause allows.
+- *Why μΔ needs no cell variables.* (X, b : ⊤ → X, l : b → b) has no parameters at all, and μΔ is the directed circle BN, not a groupoid. With `l inv` it is S¹, a groupoid, but (O-init-g) does not cover it: l is a cell variable, excluded as in T-init (which would otherwise conclude S¹ trunc 0). S¹'s `grpd_1` comes from (O-init) when X is declared `grpd`.
 - *Why "all cells" matter in §9.7.* For the object index I = ⟦ΣD¹⟧ (two objects, 1-cells f, g, a 2-cell α : f ⇒ g) and fibres ⊤, the total space is ⟦ΣD¹⟧ itself, and inverting its cocartesian 1-arrows f, g leaves α non-invertible: the functor to the one-object 2-category with 2-cell monoid ℕ sending α ↦ 1 inverts f and g but not α. The pseudo colimit is |ΣD¹| ≃ ⊤. So spec §9.7's "localisation at the cocartesian arrows" must invert the cocartesian cells of every dimension; with only arrows it is correct for (∞,1)-indexes. Corrected in spec §9.7.
 
-**Status.** (O-colim), (O-colimI): proved, modulo the existence of core_k and the standard Gray description of lax cocones. (O-init-g): sketch, at the level of T-init's soundness proof. Agda: the three clauses are added to the clause list of `Uniform/ObjectMarks.agda` as further per-former facts (the module's `sound` is relative to per-former facts, so this is mechanical) [to do, T1M].
+**Status.** (O-colim), (O-colimI): proved, modulo the existence of core_k and the standard Gray description of lax cocones. (O-init-g): sketch, at the level of T-init's soundness proof. Agda (`Uniform/ObjectMarks.agda`, 2026-12-14): a former `colim` (pseudo colimits, covering (O-colim) and (O-colimI) together, since the judgment reads only the object vertices or fibres), the clause (O-init-g) on `mu` gated by T-init's shape flag (which implies this clause's side condition) and by an unmarked X, the per-former facts as fields `colim-grpd` and `mu-ginit`, and `md-up`, `md-subst`, `sound` extended; independent honesty review passed (nits fixed). Lax colimits have no `Ob` representation.

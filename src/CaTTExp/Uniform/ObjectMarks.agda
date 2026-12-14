@@ -19,7 +19,8 @@
 --   * soundness in every strict model satisfying the per-former facts
 --     listed in `Formers`                            (ent-sound, sound)
 --   * examples by evaluation: ℕ, ⊤ ⊔ ⊤, ‖A‖₀, ‖A‖₁, ⟦Γ⟧ are `ord`; ‖A‖₂ and a
---     groupoid are not derivably `ord`; a groupoid is `iord`.
+--     groupoid are not derivably `ord`; a groupoid is `iord`; colim of ⊤'s
+--     is a groupoid but not a set; μΔ with groupoid parameters is a groupoid.
 --
 -- What is not checked here: the per-former facts themselves (fields of
 -- `Base` and `Formers`). Those are the strict readings of the chapter 9
@@ -35,9 +36,13 @@
 -- colimit, by its object vertices or fibres) with clause (O-colim), and
 -- the clause (O-init-g) on `mu`; their per-former facts `colim-grpd` and
 -- `mu-ginit` are proved on paper in §7 there (grpd_k is colocal: the
--- k-core is a right adjoint), not here. The shape flag of `mu` also
--- gates (O-init-g), whose side condition (no cell variables, no ⊗ for
--- k ≥ 2) is the same syntactic check.
+-- k-core is a right adjoint), not here. `colim` denotes a pseudo
+-- colimit only: the side condition of (O-colim) (every variable of the
+-- index marked or inv; or an object index) is built into the former,
+-- and lax colimits have no `Ob` representation. (O-init-g) is gated by
+-- the T-init shape flag of `mu` and by X being unmarked; T-init's shape
+-- implies (O-init-g)'s broader paper side condition, so the Agda clause
+-- covers that case only.
 -- The T-init shape flag of `mu` is taken from the syntax (it is the
 -- decidable positivity/shape check of §9.3, not recomputed here).
 ------------------------------------------------------------------------
@@ -200,12 +205,13 @@ data Ob : Set where
   trO             : Nat → Ob → Ob            -- ‖A‖_n, with t = n + 2
   hom             : Ob → Ob                  -- Hom_C(a, b)
   cop             : Ob → Ob → Ob             -- A ⊔ B
-  colim           : List Ob → Ob             -- pseudo colim^μ_Γ[γ] (μ marks every variable),
+  colim           : List Ob → Ob             -- pseudo colim^μ_Γ[γ] (every variable marked or inv),
                                              -- or the pseudo colimit over an object I, by its
                                              -- object vertices / fibres (O-colim)
   mu              : List Mk → List Ob → Bool → Ob
                     -- μΔ: the marks of X in Δ, the parameters, and whether
-                    -- Δ has T-init's shape (no cell variables, sources from
+                    -- Δ has T-init's shape (no cell variables except inv marks
+                    -- on operations given by bi-invertibility data; sources from
                     -- coproducts, finite products and parameters)
 
 -- The largest h-level n ≥ 0 whose `trunc n` entails m (t = n + 2), used by
@@ -385,7 +391,7 @@ mutual
   md ρ (hom C)       m = md ρ C (homQ m)                   -- T-hom
   md ρ (cop A B)     m = mdCop ρ A B (tlevel m)            -- T-coprod
   md ρ (colim vs)    m = mdG ρ vs (glevel m)                -- (O-colim)
-  md ρ (mu xs ps ok) m = has xs m ∨ (ok ∧ (mdMu ρ ps (tlevel m) ∨ mdG ρ ps (glevel m)))
+  md ρ (mu xs ps ok) m = has xs m ∨ (ok ∧ (mdMu ρ ps (tlevel m) ∨ mdMuG ρ xs ps (glevel m)))
                                                            -- (O-init), T-init, (O-init-g)
 
   mdAll : Env → List Ob → Mk → Bool
@@ -403,6 +409,11 @@ mutual
   mdG : Env → List Ob → Maybe Nat → Bool
   mdG ρ vs nothing  = false
   mdG ρ vs (just g) = mdAll ρ vs (grpd g)
+
+  -- (O-init-g) is stated for an unmarked X only (object-marks.md §7.2).
+  mdMuG : Env → List Mk → List Ob → Maybe Nat → Bool
+  mdMuG ρ []      ps x = mdG ρ ps x
+  mdMuG ρ (_ ∷ _) ps x = false
 
 ------------------------------------------------------------------------
 -- Upward closure under entailment.
@@ -431,7 +442,7 @@ mutual
       (∧-map {ok} {ok} (λ x → x)
         (∨-map {mdMu ρ ps (tlevel a)} {mdMu ρ ps (tlevel m)}
           (mdMu-up ρ ps (tlevel a) (tlevel m) (tlevel-mono a m e))
-          (mdG-up ρ ps (glevel a) (glevel m) (glevel-mono a m e))))
+          (mdMuG-up ρ xs ps (glevel a) (glevel m) (glevel-mono a m e))))
       p
 
   mdAll-up : ∀ ρ vs a m → T (a ⊒ m) → T (mdAll ρ vs a) → T (mdAll ρ vs m)
@@ -455,6 +466,10 @@ mutual
   mdG-up ρ vs nothing  y        _ ()
   mdG-up ρ vs (just s) nothing  () _
   mdG-up ρ vs (just s) (just t) l p = mdAll-up ρ vs (grpd s) (grpd t) l p
+
+  mdMuG-up : ∀ ρ xs ps x y → T (tle x y) → T (mdMuG ρ xs ps x) → T (mdMuG ρ xs ps y)
+  mdMuG-up ρ []      ps x y l p = mdG-up ρ ps x y l p
+  mdMuG-up ρ (_ ∷ _) ps x y l ()
 
 ------------------------------------------------------------------------
 -- Substitution. A substitution σ certifies the declared marks if every
@@ -504,7 +519,7 @@ mutual
     ∨-map {has xs m} {has xs m} (λ x → x)
       (∧-map {ok} {ok} (λ x → x)
         (∨-map {mdMu ρ ps (tlevel m)} {mdMu ρ′ (subAll σ ps) (tlevel m)}
-          (mdMu-subst ρ ρ′ σ c ps (tlevel m)) (mdG-subst ρ ρ′ σ c ps (glevel m)))) p
+          (mdMu-subst ρ ρ′ σ c ps (tlevel m)) (mdMuG-subst ρ ρ′ σ c xs ps (glevel m)))) p
 
   mdAll-subst : ∀ ρ ρ′ σ → Cert ρ ρ′ σ → ∀ vs m → T (mdAll ρ vs m) → T (mdAll ρ′ (subAll σ vs) m)
   mdAll-subst ρ ρ′ σ c []       m p = tt
@@ -526,6 +541,11 @@ mutual
   mdG-subst : ∀ ρ ρ′ σ → Cert ρ ρ′ σ → ∀ vs x → T (mdG ρ vs x) → T (mdG ρ′ (subAll σ vs) x)
   mdG-subst ρ ρ′ σ c vs nothing  ()
   mdG-subst ρ ρ′ σ c vs (just g) p = mdAll-subst ρ ρ′ σ c vs (grpd g) p
+
+  mdMuG-subst : ∀ ρ ρ′ σ → Cert ρ ρ′ σ → ∀ xs ps x → T (mdMuG ρ xs ps x) →
+                T (mdMuG ρ′ xs (subAll σ ps) x)
+  mdMuG-subst ρ ρ′ σ c []      ps x p = mdG-subst ρ ρ′ σ c ps x p
+  mdMuG-subst ρ ρ′ σ c (_ ∷ _) ps x ()
 
 ------------------------------------------------------------------------
 -- Semantics: strict models. `IdAt C j` says that every cell of level
@@ -647,8 +667,8 @@ record Formers (B : Base) : Set₁ where
                 AllO ps (λ p → Holds p (trunc t)) → Holds (muₘ xs ps ok) (trunc t)  -- T-init
     colim-grpd : ∀ vs g → AllO vs (λ v → Holds v (grpd g)) → Holds (colimₘ vs) (grpd g)
                                                                      -- (O-colim): grpd is colocal
-    mu-ginit  : ∀ xs ps ok g → T ok →
-                AllO ps (λ p → Holds p (grpd g)) → Holds (muₘ xs ps ok) (grpd g)    -- (O-init-g)
+    mu-ginit  : ∀ ps ok g → T ok →
+                AllO ps (λ p → Holds p (grpd g)) → Holds (muₘ [] ps ok) (grpd g)    -- (O-init-g), X unmarked
 
 module Soundness (B : Base) (F : Formers B) where
   open Base B
@@ -702,9 +722,9 @@ module Soundness (B : Base) (F : Formers B) where
       sound (cop A B) m p = soundCop A B m (tlevel m) refl p
       sound (colim vs) m p = soundColim vs m (glevel m) refl p
       sound (mu xs ps ok′) m p =
-        ∨-elim (has xs m) (ok′ ∧ (mdMu ρ ps (tlevel m) ∨ mdG ρ ps (glevel m)))
+        ∨-elim (has xs m) (ok′ ∧ (mdMu ρ ps (tlevel m) ∨ mdMuG ρ xs ps (glevel m)))
           (has-sound (muₘ xs (⟦ ps ⟧* η) ok′) xs m (mu-decl xs (⟦ ps ⟧* η) ok′))
-          (λ q → ∨-elim (mdMu ρ ps (tlevel m)) (mdG ρ ps (glevel m))
+          (λ q → ∨-elim (mdMu ρ ps (tlevel m)) (mdMuG ρ xs ps (glevel m))
                    (soundMu xs ps ok′ m (tlevel m) refl (fstT ok′ q))
                    (soundMuG xs ps ok′ m (glevel m) refl (fstT ok′ q))
                    (sndT ok′ q))
@@ -736,12 +756,13 @@ module Soundness (B : Base) (F : Formers B) where
         ent-sound (colimₘ (⟦ vs ⟧* η)) (grpd g) m (glevel-sound m g e)
           (colim-grpd (⟦ vs ⟧* η) g (soundAll vs (grpd g) p))
 
-      soundMuG : ∀ xs ps ok′ m x → glevel m ≡ x → T ok′ → T (mdG ρ ps x) →
+      soundMuG : ∀ xs ps ok′ m x → glevel m ≡ x → T ok′ → T (mdMuG ρ xs ps x) →
                  Holds (⟦ mu xs ps ok′ ⟧ η) m
-      soundMuG xs ps ok′ m nothing  _ _ ()
-      soundMuG xs ps ok′ m (just g) e o p =
-        ent-sound (muₘ xs (⟦ ps ⟧* η) ok′) (grpd g) m (glevel-sound m g e)
-          (mu-ginit xs (⟦ ps ⟧* η) ok′ g o (soundAll ps (grpd g) p))
+      soundMuG (_ ∷ _) ps ok′ m x        _ _ ()
+      soundMuG []      ps ok′ m nothing  _ _ ()
+      soundMuG []      ps ok′ m (just g) e o p =
+        ent-sound (muₘ [] (⟦ ps ⟧* η) ok′) (grpd g) m (glevel-sound m g e)
+          (mu-ginit (⟦ ps ⟧* η) ok′ g o (soundAll ps (grpd g) p))
 
 ------------------------------------------------------------------------
 -- Examples, by evaluation. Variable 0 is a parameter A with no marks,

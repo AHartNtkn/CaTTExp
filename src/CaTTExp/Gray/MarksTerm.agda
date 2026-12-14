@@ -13,9 +13,8 @@
 --   the counterexample of §12 (Gray.MarksSaturation, Example 5) is
 --   repaired: admitting the image of x as a term mark, certified by its
 --   inverse data, makes z′ ps* again.
--- Not proved here: admissibility of substitution with evidence for the
--- term-mark judgment (the extension of Gray.MarksSubst to term marks);
--- that is the remaining part of S21 (c).
+-- Admissibility of substitution with evidence for this judgment is
+-- proved in Gray.MarksTermSubst.
 ------------------------------------------------------------------------
 module CaTTExp.Gray.MarksTerm where
 

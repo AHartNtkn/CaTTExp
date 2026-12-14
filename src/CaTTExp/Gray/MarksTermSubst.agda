@@ -15,9 +15,12 @@
 --    inv-marked variable x of the source, evidence e_x with
 --    checkEv ms' Δ σ(x) e_x = true, then admitting those terms as term
 --    marks over Δ (`Admitted`) carries every judgment of the source,
---    which has variable marks only, to the target, with fuel shift 0
---    for inv. ps-marked variables still need their images judged ps:
---    ps is declared, never certified (S21 (b)).
+--    which has variable marks only, to the target. The inv evidence
+--    imposes no fuel requirement; the shift N is constrained only by
+--    the ps hypothesis: ps-marked variables still need their images
+--    judged ps, since ps is declared, never certified (S21 (b)).
+--    Scope: the empty signature, as in Gray.MarksTerm; the bounded
+--    variant Gray.MarksBSubst is not extended.
 --
 -- 3. Example 5 of Gray.MarksSaturation as an instance of `admissible`:
 --    the ps* of z over Δ is carried to z′ over Γ by the theorem, using

@@ -186,7 +186,7 @@ If U1.3 holds, (COH) is a kernel rule that is complete for heads in the sense of
 
 ## 3. U2. Object marks act on acceptance through the same free model
 
-*2026-12-14 (ledger S48): the split marks are gone, so μ_Δ^{eq} is the `ord` marks alone; the split rows below and in the U3 table are historical (`split-marks-review.md`).*
+*2026-12-14 (ledger S48): the two split marks were replaced by one mark `split` (the whole family Split), so μ_Δ^{eq} is the `split` and `ord` marks; read the split rows below with V + Split(Δ) (`split-marks-review.md` §7).*
 
 The side condition of (coh) is a test in the free object of the head's theory. Today that theory is chosen three ways: V + S(Δ) from the split marks, 𝔉 by the separate rule (COH-ord) when every object is `ord`, and nothing yet for mixed heads (E15). Under U2 there is one rule:
 

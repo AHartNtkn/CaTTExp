@@ -32,13 +32,13 @@
 -- the hypothesis (PW) of §3.4 there (ledger S36(a)); since 2026-12-14 it is
 -- proved on paper without (PW) under the contextual reading of the inner
 -- marks (§9 there, Proposition 9.3), for iord and ord. For split
--- (`lim-spl`) it is proved on paper under the observation reading
--- ObsSplit⁺ of `split` (§10 there, ledger S48(c)): for graph-indexed
--- limits by the verified split-objects-lax-limits answer (§9.3), for
--- indexing shapes with higher generators argued in house (ObsSplit⁺).
--- Under the bare instance reading it is false (same answer, §3–6). `innId⇒spl` (Base: `ord` ⇒ ObsSplit⁺)
--- is the paper fact that every observed side has identity Gray image,
--- with a boundary induction (object-marks.md §10); the instance part
+-- (`lim-spl`) it is proved on paper for graph-indexed limits under the
+-- observation reading ObsSplit of `split` (§10 there, ledger S48(c);
+-- verified split-objects-lax-limits answer, §9.3), and the rule is
+-- restricted to those (`limQ`). Under the bare instance reading it is
+-- false (same answer, §3–6). `innId⇒spl` (Base: `ord` ⇒ ObsSplit)
+-- is the verified paper fact that every observed side has identity Gray
+-- image, with a boundary induction (split-objects-lax-limits answer §9.2); the instance part
 -- (`ord` ⇒ (I)) is that both sides of each law are pure inner (Agda at
 -- degree 4: SplitMarks.Degree4). Still open: `mu-decl` for the
 -- inner atoms (iord, ord, split) is INIT's soundness for a class
@@ -196,7 +196,8 @@ has-up (x ∷ xs) a m e p =
 data Ob : Set where
   var             : Nat → Ob
   top bot graph   : Ob                       -- ⊤, ⊥, ⟦Γ⟧ (finite graph, possibly localised)
-  lim             : List Ob → Ob             -- lim_{Γ^μ}[γ], by its object vertices
+  lim             : Bool → List Ob → Ob      -- lim_{Γ^μ}[γ], by its object vertices; the flag
+                                             -- says Γ is 1-dimensional (indexed by a graph)
   trO             : Nat → Ob → Ob            -- ‖A‖_n, with t = n + 2
   hom             : Ob → Ob                  -- Hom_C(a, b)
   cop             : Ob → Ob → Ob             -- A ⊔ B
@@ -338,6 +339,60 @@ homQ-mono split m p with m
 ... | iord    = ⊥-elim p
 
 ------------------------------------------------------------------------
+-- The mark a limit needs on its vertices for (O-lim) to give m on the
+-- limit. Every atom passes to every limit, except `split`, which passes
+-- only to limits indexed by a graph (flag true). For other limits,
+-- `split` is derived only through `ord`. Reason (ledger S48(c),
+-- object-marks.md §10): `split` is read as ObsSplit, which `ord`
+-- implies and which is closed under graph-indexed limits (verified
+-- split-objects-lax-limits answer, §9); no observation-closed reading
+-- implied by `ord` is closed under limits with higher indexing
+-- generators (verified observed-split-limits answer).
+
+limQ : Bool → Mk → Mk
+limQ g     (trunc t) = trunc t
+limQ g     (grpd k)  = grpd k
+limQ g     iord      = iord
+limQ g     ord       = ord
+limQ true  split     = split
+limQ false split     = ord
+
+limQ-true : ∀ m → limQ true m ≡ m
+limQ-true (trunc _) = refl
+limQ-true (grpd _)  = refl
+limQ-true iord      = refl
+limQ-true ord       = refl
+limQ-true split     = refl
+
+limQ-mono : ∀ g a m → T (a ⊒ m) → T (limQ g a ⊒ limQ g m)
+limQ-mono true  a m p rewrite limQ-true a | limQ-true m = p
+limQ-mono false (trunc t) (trunc _) p = p
+limQ-mono false (trunc t) (grpd _)  p = p
+limQ-mono false (trunc t) iord      p = p
+limQ-mono false (trunc t) ord       p = p
+limQ-mono false (trunc t) split     p = p
+limQ-mono false (grpd g)  (grpd _)  p = p
+limQ-mono false (grpd g)  iord      p = p
+limQ-mono false (grpd g)  (trunc _) ()
+limQ-mono false (grpd g)  ord       ()
+limQ-mono false (grpd g)  split     ()
+limQ-mono false ord       iord      p = p
+limQ-mono false ord       ord       p = p
+limQ-mono false ord       split     p = p
+limQ-mono false ord       (trunc _) ()
+limQ-mono false ord       (grpd _)  ()
+limQ-mono false iord      iord      p = p
+limQ-mono false iord      (trunc _) ()
+limQ-mono false iord      (grpd _)  ()
+limQ-mono false iord      ord       ()
+limQ-mono false iord      split     ()
+limQ-mono false split     split     p = tt
+limQ-mono false split     (trunc _) ()
+limQ-mono false split     (grpd _)  ()
+limQ-mono false split     iord      ()
+limQ-mono false split     ord       ()
+
+------------------------------------------------------------------------
 -- The judgment Γ ⊢ C m, decidable by construction. ρ gives the declared
 -- marks of the object variables.
 
@@ -350,7 +405,7 @@ mutual
   md ρ top           m = trunc 0 ⊒ m                       -- T-unit
   md ρ bot           m = trunc 1 ⊒ m                       -- T-unit
   md ρ graph         m = trunc 3 ⊒ m                       -- T-graph, T-loc
-  md ρ (lim vs)      m = mdAll ρ vs m                      -- (O-lim)
+  md ρ (lim g vs)    m = mdAll ρ vs (limQ g m)             -- (O-lim)
   md ρ (trO t A)     m = trunc t ⊒ m                       -- T-trunc
   md ρ (hom C)       m = md ρ C (homQ m)                   -- T-hom
   md ρ (cop A B)     m = mdCop ρ A B (tlevel m)            -- T-coprod
@@ -397,7 +452,7 @@ mutual
   md-up ρ top           a m e p = ent-trans (trunc 0) a m p e
   md-up ρ bot           a m e p = ent-trans (trunc 1) a m p e
   md-up ρ graph         a m e p = ent-trans (trunc 3) a m p e
-  md-up ρ (lim vs)      a m e p = mdAll-up ρ vs a m e p
+  md-up ρ (lim g vs)    a m e p = mdAll-up ρ vs (limQ g a) (limQ g m) (limQ-mono g a m e) p
   md-up ρ (trO t A)     a m e p = ent-trans (trunc t) a m p e
   md-up ρ (hom C)       a m e p = md-up ρ C (homQ a) (homQ m) (homQ-mono a m e) p
   md-up ρ (cop A B)     a m e p = mdCop-up ρ A B (tlevel a) (tlevel m) (tlevel-mono a m e) p
@@ -448,7 +503,7 @@ mutual
   sub σ top           = top
   sub σ bot           = bot
   sub σ graph         = graph
-  sub σ (lim vs)      = lim (subAll σ vs)
+  sub σ (lim g vs)    = lim g (subAll σ vs)
   sub σ (trO t A)     = trO t (sub σ A)
   sub σ (hom C)       = hom (sub σ C)
   sub σ (cop A B)     = cop (sub σ A) (sub σ B)
@@ -477,7 +532,7 @@ mutual
   md-subst ρ ρ′ σ c top           m p = p
   md-subst ρ ρ′ σ c bot           m p = p
   md-subst ρ ρ′ σ c graph         m p = p
-  md-subst ρ ρ′ σ c (lim vs)      m p = mdAll-subst ρ ρ′ σ c vs m p
+  md-subst ρ ρ′ σ c (lim g vs)    m p = mdAll-subst ρ ρ′ σ c vs (limQ g m) p
   md-subst ρ ρ′ σ c (trO t A)     m p = p
   md-subst ρ ρ′ σ c (hom C)       m p = md-subst ρ ρ′ σ c C (homQ m) p
   md-subst ρ ρ′ σ c (cop A B)     m p = mdCop-subst ρ ρ′ σ c A B (tlevel m) p
@@ -531,11 +586,12 @@ record Base : Set₁ where
     inner-id   : ∀ C → (∀ j → T (3 ≤? j) → IdAt C j)  → InnId C
     inner-inv  : ∀ C → (∀ j → T (3 ≤? j) → InvAt C j) → InnInv C
     innId⇒inv  : ∀ C → InnId C → InnInv C
-    -- Spl C reads `split` as ObsSplit⁺ (object-marks.md §10): every Split
-    -- equation observed at C through postwhiskerings and cut-0 outer
-    -- letters with global fixed operands. innId⇒spl is `ord` ⇒ ObsSplit⁺
-    -- (saturated `ord`): verified for the unary-cylinder family (answer
-    -- §9.2), argued in house for the full family (check pending).
+    -- Spl C reads `split` as ObsSplit (object-marks.md §10): every Split
+    -- equation observed at C through postwhiskerings by 1-cells and outer
+    -- unary cylinders against 2-cells. innId⇒spl is `ord` ⇒ ObsSplit
+    -- (saturated `ord`; verified split-objects-lax-limits answer §9.2).
+    -- The larger family ObsSplit⁺ is not implied by `ord`
+    -- (observed-split-limits answer).
     innId⇒spl   : ∀ C → InnId C → Spl C
 
 module Semantics (B : Base) where
@@ -601,7 +657,7 @@ record Formers (B : Base) : Set₁ where
   open Semantics B
   field
     ⊤ₘ ⊥ₘ grₘ : Obj
-    limₘ      : List Obj → Obj
+    limₘ      : Bool → List Obj → Obj
     trₘ       : Nat → Obj → Obj
     homₘ      : Obj → Obj
     copₘ      : Obj → Obj → Obj
@@ -614,11 +670,11 @@ record Formers (B : Base) : Set₁ where
     tr-id     : ∀ t A j → T (t ≤? j) → IdAt (trₘ t A) j            -- T-trunc
     hom-id    : ∀ C j → IdAt C (suc j)  → IdAt (homₘ C) j          -- T-hom
     hom-inv   : ∀ C j → InvAt C (suc j) → InvAt (homₘ C) j
-    lim-id    : ∀ vs j → AllO vs (λ v → IdAt v j)  → IdAt (limₘ vs) j    -- T-lim
-    lim-inv   : ∀ vs j → AllO vs (λ v → InvAt v j) → InvAt (limₘ vs) j
-    lim-innId  : ∀ vs → AllO vs InnId  → InnId (limₘ vs)            -- §9 (contextual)
-    lim-innInv : ∀ vs → AllO vs InnInv → InnInv (limₘ vs)           -- §9 (contextual)
-    lim-spl    : ∀ vs → AllO vs Spl → Spl (limₘ vs)                  -- §10, ObsSplit⁺ reading (S48(c))
+    lim-id    : ∀ g vs j → AllO vs (λ v → IdAt v j)  → IdAt (limₘ g vs) j    -- T-lim
+    lim-inv   : ∀ g vs j → AllO vs (λ v → InvAt v j) → InvAt (limₘ g vs) j
+    lim-innId  : ∀ g vs → AllO vs InnId  → InnId (limₘ g vs)        -- §9 (contextual)
+    lim-innInv : ∀ g vs → AllO vs InnInv → InnInv (limₘ g vs)       -- §9 (contextual)
+    lim-spl    : ∀ vs → AllO vs Spl → Spl (limₘ true vs)             -- §10, ObsSplit reading, graph-indexed (S48(c))
     cop-tr    : ∀ A B t → T (2 ≤? t) → Holds A (trunc t) → Holds B (trunc t) →
                 Holds (copₘ A B) (trunc t)                           -- T-coprod
     mu-decl   : ∀ xs ps ok → AllH (muₘ xs ps ok) xs                  -- (O-init); for inner atoms open, S36(b)
@@ -641,7 +697,7 @@ module Soundness (B : Base) (F : Formers B) where
     ⟦ top ⟧         η = ⊤ₘ
     ⟦ bot ⟧         η = ⊥ₘ
     ⟦ graph ⟧       η = grₘ
-    ⟦ lim vs ⟧      η = limₘ (⟦ vs ⟧* η)
+    ⟦ lim g vs ⟧    η = limₘ g (⟦ vs ⟧* η)
     ⟦ trO t A ⟧     η = trₘ t (⟦ A ⟧ η)
     ⟦ hom C ⟧       η = homₘ (⟦ C ⟧ η)
     ⟦ cop A B ⟧     η = copₘ (⟦ A ⟧ η) (⟦ B ⟧ η)
@@ -653,12 +709,13 @@ module Soundness (B : Base) (F : Formers B) where
     ⟦ [] ⟧*     η = []
     ⟦ v ∷ vs ⟧* η = ⟦ v ⟧ η ∷ ⟦ vs ⟧* η
 
-  lim-holds : ∀ vs m → AllO vs (λ v → Holds v m) → Holds (limₘ vs) m
-  lim-holds vs (trunc t) h = λ j q → lim-id vs j (AllO-map vs (λ v hv → hv j q) h)
-  lim-holds vs (grpd g)  h = λ j q → lim-inv vs j (AllO-map vs (λ v hv → hv j q) h)
-  lim-holds vs iord      h = lim-innInv vs h
-  lim-holds vs ord       h = lim-innId vs h
-  lim-holds vs split    h = lim-spl vs h
+  lim-holds : ∀ g vs m → AllO vs (λ v → Holds v (limQ g m)) → Holds (limₘ g vs) m
+  lim-holds g     vs (trunc t) h = λ j q → lim-id g vs j (AllO-map vs (λ v hv → hv j q) h)
+  lim-holds g     vs (grpd k)  h = λ j q → lim-inv g vs j (AllO-map vs (λ v hv → hv j q) h)
+  lim-holds g     vs iord      h = lim-innInv g vs h
+  lim-holds g     vs ord       h = lim-innId g vs h
+  lim-holds true  vs split     h = lim-spl vs h
+  lim-holds false vs split     h = ent-sound (limₘ false vs) ord split tt (lim-innId false vs h)
 
   hom-holds : ∀ C m → Holds C (homQ m) → Holds (homₘ C) m
   hom-holds C (trunc t) h = λ j q → hom-id C j (h (suc j) q)
@@ -674,7 +731,7 @@ module Soundness (B : Base) (F : Formers B) where
       sound top      m p = ent-sound ⊤ₘ (trunc 0) m p (λ j _ → ⊤-id j)
       sound bot      m p = ent-sound ⊥ₘ (trunc 1) m p (λ j q → ⊥-id j q)
       sound graph    m p = ent-sound grₘ (trunc 3) m p (λ j q → gr-id j q)
-      sound (lim vs) m p = lim-holds (⟦ vs ⟧* η) m (soundAll vs m p)
+      sound (lim g vs) m p = lim-holds g (⟦ vs ⟧* η) m (soundAll vs (limQ g m) p)
       sound (trO t A) m p =
         ent-sound (trₘ t (⟦ A ⟧ η)) (trunc t) m p (λ j q → tr-id t (⟦ A ⟧ η) j q)
       sound (hom C)  m p = hom-holds (⟦ C ⟧ η) m (sound C (homQ m) p)
@@ -771,9 +828,9 @@ homC-ord  : md ρ₀ (hom (var 2)) ord ≡ true            -- C trunc 2 ⇒ Hom 
 homC-ord  = refl
 C-ord     : md ρ₀ (var 2) ord ≡ false
 C-ord     = refl
-lim-ord   : md ρ₀ (lim (ℕ ∷ hom (var 2) ∷ [])) ord ≡ true
+lim-ord   : md ρ₀ (lim false (ℕ ∷ hom (var 2) ∷ [])) ord ≡ true
 lim-ord   = refl
-lim-ord′  : md ρ₀ (lim (ℕ ∷ var 1 ∷ [])) ord ≡ false
+lim-ord′  : md ρ₀ (lim false (ℕ ∷ var 1 ∷ [])) ord ≡ false
 lim-ord′  = refl
 ℕA-trunc  : md ρ₀ (mu [] (var 0 ∷ []) true) (trunc 2) ≡ false   -- A unmarked
 ℕA-trunc  = refl
@@ -828,19 +885,24 @@ lemma-at-ℕ = md-subst ρL ρ₀ σℕ cert-ℕ (var 0) iord tt
 lemma-at-ℕ-split : T (md ρ₀ (sub σℕ (var 0)) split)
 lemma-at-ℕ-split = md-subst ρL ρ₀ σℕ cert-ℕ (var 0) split tt
 
--- (O-lim) for `split` (ledger S48(c), ObsSplit⁺ reading): a limit of
--- `split` objects is `split`; a limit of `ord` objects is `ord`, hence
--- `split`; a limit with an unmarked vertex is not derivably `split`.
+-- (O-lim) for `split` (ledger S48(c), ObsSplit reading): a graph-indexed
+-- limit of `split` objects is `split`; a limit with higher indexing
+-- generators is `split` only when its vertices are `ord`; a limit of
+-- `ord` objects is `ord`, hence `split`, whatever its shape.
 private
   ρS : Env
   ρS zero    = []
   ρS (suc _) = split ∷ []
 
-lim-split      : md ρS (lim (var 1 ∷ var 2 ∷ [])) split ≡ true
+lim-split      : md ρS (lim true (var 1 ∷ var 2 ∷ [])) split ≡ true
 lim-split      = refl
-lim-split-ord  : md ρS (lim (var 1 ∷ [])) ord ≡ false
+lim-split-hi   : md ρS (lim false (var 1 ∷ var 2 ∷ [])) split ≡ false
+lim-split-hi   = refl
+lim-split-ord  : md ρS (lim true (var 1 ∷ [])) ord ≡ false
 lim-split-ord  = refl
-lim-unmarked   : md ρS (lim (var 0 ∷ var 1 ∷ [])) split ≡ false
+lim-unmarked   : md ρS (lim true (var 0 ∷ var 1 ∷ [])) split ≡ false
 lim-unmarked   = refl
-lim-ord-split  : md ρ₀ (lim (var 3 ∷ ℕ ∷ [])) split ≡ true
+lim-ord-split  : md ρ₀ (lim false (var 3 ∷ ℕ ∷ [])) split ≡ true
 lim-ord-split  = refl
+lim-grpd-hi    : md ρ₀ (lim false (var 1 ∷ ℕ ∷ [])) (grpd 0) ≡ true
+lim-grpd-hi    = refl

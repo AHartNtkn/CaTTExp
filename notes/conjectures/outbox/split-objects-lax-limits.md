@@ -40,6 +40,12 @@ The signature also has one naturality cell per varying argument (Leibniz-signed)
 
 The counterexample of [C] is a V-algebra in which object 1 does not satisfy (I) and object 2 does. It is not known whether object 1 there, or some object in some other V-algebra, is the apex of a detecting cone over objects satisfying (I).
 
+**Observation (a reduction).** Let T = F_{V+Split({2})}(Γ′) for the diagram Γ′ = Δ ∨ ΣD¹ of the (Cyl-Split) item, with objects 0, 1, 2. In T, object 2 satisfies (I): an algebra map φ : F_V(Γ) → T with φ(aₙ) = 2 sends a contextual Split instance landing in aₙ to a substitution instance of Split landing in 2, which holds in T. Object 1 does not satisfy (I), since u ≠ v in T ([C] Part A separates their cylinders in a quotient of T). The legs g₀, g₁ : 1 → 2 and λ : g₀ ⇒ g₁ form a lax cone with apex 1 over the identity arrow of 2. Its only nontrivial hom into 1 is T(0, 1), because the hom from 1 to 1 has only identity cells and there is no hom from 2 to 1. So the cone is detecting as soon as the following holds:
+
+(Inj) for parallel cells c ≠ c′ of T(0, 1), at least one of g₀ ▷ c ≠ g₀ ▷ c′, g₁ ▷ c ≠ g₁ ▷ c′, cyl(λ, c) ≠ cyl(λ, c′) holds.
+
+(Inj) would give a negative answer to Q1 for detecting cones over the walking arrow. The pair u, v is consistent with it: their whiskerings agree and their cylinders differ. A genuine lax limit would also need every lax cone to come from a cell, which T does not provide.
+
 ## 2. Questions
 
 **Q1 (main).** Is the class of objects satisfying (I) closed under detecting lax cones, in every V-algebra, for every finite indexing computad and every partial marking of the cone cells as invertible? If not, give the exact dividing line: a condition on the indexing shape or the marking (for example, every λ_f invertible, or only discrete shapes) under which closure holds, with a counterexample for every shape outside it. A counterexample should be an explicit V-algebra with a genuine lax limit (an isomorphism 𝒦(X, L) ≅ lax cones), not only a detecting cone. The lax arrow object of an object satisfying (I) (the lax limit of an identity arrow, or of an arrow D_f : D_v → D_w between two such objects) is the first test case.
@@ -48,7 +54,7 @@ The counterexample of [C] is a V-algebra in which object 1 does not satisfy (I) 
 
 **Q3 (main, if Q1 is negative).** Is there a reading of "Split holds at C", between (I) and (II), that is satisfied by every ord object, is closed under detecting lax cones, and still implies (I)? If so, give the smallest such reading. If not, give an obstruction.
 
-**Q4 (fallback, only if Q1–Q3 are out of reach).** Q1 for the lax arrow object alone. Q1 with every λ_f invertible. Q2 restricted to cells of degree ≤ 6.
+**Q4 (fallback, only if Q1–Q3 are out of reach).** (Inj) of §1. Q1 for the lax arrow object alone. Q1 with every λ_f invertible. Q2 restricted to cells of degree ≤ 6.
 
 ## 3. What counts as a solution
 

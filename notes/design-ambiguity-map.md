@@ -2,6 +2,8 @@
 
 *Compiled 2026-12-14 by the thread "Map remaining design ambiguities", from `spec/` (main @ 0ffd2f9c), `notes/design-decisions.md`, `notes/open-issues.md`, `notes/conjectures/` and the outbox. Ledger IDs refer to `open-issues.md`. This note is a map, not a decision record: each item points to the ledger row that tracks it.*
 
+*Update 2026-12-14 (LSF, `limits-free-soundness.md`): D2, D4, D14 and E8 are closed; E11, C5a, B4, B17, B20, B21, B23 and C3 are reduced to [argued] steps awaiting an independent check. The rows of §2 for limits, free objects and derived constructions are updated in the ledger.*
+
 ## 0. Reading guide
 
 Every open item falls into one of three kinds.

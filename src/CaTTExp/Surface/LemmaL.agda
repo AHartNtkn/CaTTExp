@@ -30,9 +30,9 @@
 --     candidate closes a gap u ⇝ u′ between parallel typed terms with
 --     the same top variables, once supCtx Γ (support Γ C u) ⊢ps.
 --
--- NOT proved here: that ≈-equal terms have the same top variables
--- (Prop. 5.2 step 1(i) and (iii)), and step 4 (supports are pasting).
--- Hence `Complete` for gen_Var is still not instantiated.
+-- Prop. 5.2 step 1(i) and (iii) and the conditional instantiation of
+-- Complete for gen_Var are in Surface/InsertionTop (complete-genVar,
+-- kc-genVar); step 4 (supports are pasting) is not proved.
 ------------------------------------------------------------------------
 module CaTTExp.Surface.LemmaL where
 

@@ -14,8 +14,9 @@
 -- together with, for each j, a functor r_j : X → X and natural
 -- isomorphisms id ≅ r_j ∘ s_j and s_j ∘ r_j ≅ id (`InvData`): the
 -- 1-truncated reading of "s_j is invertible".  Morphisms are TInit's
--- pseudo algebra maps (an `inv` mark is a property, so it adds no data
--- to morphisms).  Initiality (`InitialInv`) is TInit's 2-categorical
+-- pseudo algebra maps: InvData is structure, but a pseudo map preserves
+-- it up to isomorphism automatically (s_j is an equivalence), so
+-- morphisms carry no extra data.  Initiality (`InitialInv`) is TInit's 2-categorical
 -- notion restricted to inv-models: every inv-model receives a pseudo
 -- map, and any two pseudo endomaps are naturally isomorphic.
 --
@@ -34,7 +35,8 @@
 --
 -- What is NOT machine-checked:
 --   * satisfiability of `InitialInv`: T is the expected initial
---     inv-model, but its initiality is not proved here (TInit proves
+--     inv-model; `TInv` and `SAlg` give the existence half of its
+--     initiality, but `uniq` for T is not proved here (TInit proves
 --     the analogue `W-initial` for unmarked signatures), so the theorem
 --     is shown only for initial inv-models given as hypotheses;
 --   * that INIT's μΔ for a context with inv-marked operations, read in
@@ -43,13 +45,14 @@
 --     marks given by bi-invertibility data rather than by an inverse
 --     functor with two natural isomorphisms (in Cat the two readings
 --     agree, which is not encoded);
+--   * index sets J without decidable equality;
 --   * n ≥ 1 (vacuous in 1-categories) and the ω-categorical model.
 ------------------------------------------------------------------------
 module CaTTExp.Descent.TInitInv where
 
 open import CaTTExp.Prelude
 open import CaTTExp.Descent.CocartLemmas
-open import CaTTExp.Descent.TruncGrpdModel using (Lvl; l0; T0; Trunc; IsGrpd; Thin; One)
+open import CaTTExp.Descent.TruncGrpdModel using (l0; T0; Trunc; IsGrpd; Thin; One)
 open import CaTTExp.Descent.TInit
 
 data Dec (P : Set) : Set where
@@ -132,6 +135,9 @@ module InvSig (Op₀ : Set) (A₀ : Op₀ → Cat) (ar₀ : Op₀ → Nat)
   ----------------------------------------------------------------------
   -- Normal forms of trees over Op⁺.
 
+  -- The rebuilt nodes use tt for the One parameter (⊤ has eta), and
+  -- functors such as rT need not produce normal trees: hom-sets of T
+  -- are always compared after `norm`.
   cancF : (j j' : J) → Tree → Dec (j ≡ j') → Tree
   cancF j j' w (yes _) = w
   cancF j j' w (no _)  = node (fwd j) tt (node (bwd j') tt (w ∷ []) ∷ [])

@@ -133,7 +133,7 @@ Ps and Grpd_k quantify over cells that do not exist yet: every y composed before
 ## 5. Machine check
 
 `src/CaTTExp/Gray/MarkSchemes.agda` (checks under `--safe`, Agda 2.7.0.1, no postulates):
-- **Schemes as data.** Clause types over the disk context, clause marks naming schemes. Inv and RInv are presented at dimensions 1 and 2. Clause marks that land in dimension 3 name schemes without a presentation, which accept `hyp`, the existing evidence layer for Inv, and (since §9.1) `cohS` through the suspension assumption.
+- **Schemes as data.** Clause types over the disk context, clause marks naming schemes. Inv and RInv are presented at dimensions 1 and 2. Clause marks that land in dimension 3 name schemes without a presentation, which accept `hyp`, the existing evidence layer for Inv, and (since §9.1) `cohS` through suspension invariance (§9.1 Corollary, on paper, not encoded).
 - **Generic checker `checkS`.** Evidence `hyp`, `old e` (the S21 layer, Inv schemes only) and `intro cs es`. Clause cells are type-checked with the certified checker, and their types are compared with the instantiated clause types.
 - **`inv₁-instance`, `inv₂-instance`.** For every marked context, term t, candidate cells s, s′, l, r and S21 evidence eL, eR, the generic intro of the Inv scheme, with the unit cells' evidence given as `old eL`, `old eR`, gives the same answer as `inv₁` / `inv₂` of `Gray/MarksSaturation.agda`. So ICaTT's inv-intro is the generic intro of one scheme. Scheme evidence of other forms on the unit cells (`hyp`, nested `intro`) is outside the theorem and can accept more, since scheme hypotheses are invisible to the S21 layer.
 - **The Inv tower is connected inside the mechanism.** Inv₁'s unit cells are marked Inv₂, and an example derives Inv₁ for x in Γ₁ from scheme hypotheses on l and r alone, with a wrong-scheme control.
@@ -142,7 +142,7 @@ Ps and Grpd_k quantify over cells that do not exist yet: every y composed before
 - **Reviewed** by an independent agent (2026-11-24): honest. Its findings were all fixed: Inv₁'s unit cells had been marked with the dimension-3 name, the theorem scope was stated too broadly, and a negative example failed for an arity reason.
 - The Γ₁ example of `MarksSaturation` re-derived through the generic intro.
 
-**Not encoded:** projections as term formers (no destructors in the core syntax, E4), ∀-clauses (they are the existing rules, reached through `old`), presentations at dimensions ≥ 3 (suspension is assumed for `cohS` only), the (S-coh′) theorem itself (only its check and examples are encoded, §9.1), and (S-sub).
+**Not encoded:** projections as term formers (no destructors in the core syntax, E4), ∀-clauses (they are the existing rules, reached through `old`), presentations at dimensions ≥ 3 (suspension invariance for `cohS` is the §9.1 Corollary, on paper), the (S-coh′) theorem itself (only its check and examples are encoded, §9.1), and (S-sub).
 
 ## 6. Verdict by the evidence
 
@@ -249,6 +249,8 @@ The condition is sufficient, not necessary. A clause whose endpoints are equal b
 
 *Proof.* By Lemma D both checks compute in strict globes: each clause value is an identity (step 3 of the theorem), and each endpoint is the strict evaluation of the clause type at (bd t₀, t₀, c₁, …). Strict suspension Σᵏ : Dᵐ → D^{m+k} is an isomorphism onto the globe one level up that commutes with strict evaluation of operations and is injective on cells, and the suspended generic identity is Σᵏ(1_u) = 1_{Σᵏu}. So endpoints agree at the base iff they agree after suspension. Fullness is syntactic: an endpoint mentions the top variable u iff its suspension mentions Σᵏu. The marked clause schemes recurse over the same finite set of names. ∎
 
+**Two-tier L.** There the side condition is evaluated in the Gray quotient 𝔉(Dᵐ). On a disk, 𝔉 has one hom with a single factor, so 𝔉(Dᵐ) = ν(λDᵐ) is the free strict ω-category on the globe: the globe's cells plus identities, since no two proper cells compose along any cut. So the corollary holds for two-tier L directly, with no appeal to B's unit values. Where the coherence case asks for full Gray support instead of every variable (the checker `graySide` of `Gray/Pure.agda`), the fullness step is the same: a cell of the globe has full support iff it mentions the top generator, which Σᵏ preserves and reflects.
+
 So the theorem holds for the suspended instances with no assumption. In particular the check is computable once, at the base dimension, by evaluating the clause endpoints in the strict globe. The counterexample in 1 shows why the corollary must go through Lemma D and not through a general suspension argument: for coherences over non-disk contexts the theorem is still applied, but only through the substitution in its proof (φ out of the free disk algebra), never by suspending an accepted head.
 
 The status is **proved on paper**, relying on the unit-value table of B as recorded in the verified presentation. Agda for Lemma D over the modelled layers is not written (the F_V layers are not constructed in Agda, ledger S3a).
@@ -349,4 +351,16 @@ Here cᵢ ranges over the cells of the instantiated clause type, and ⟦Π⟧(x)
 - *Scheme-specific closure rules* (Inv's (INV-fac), (OP-inv), Ps's (PS-fac), (OBJ-k), (OBJ-seg)) keep their own soundness proofs, as before. The built-in ones are recorded as built-in certificates (`design-decisions.md` §9.1). The certificate form of each is item S35(f), which is Agda work.
 - *Weak models.* Nothing above uses strictness. The theorem holds in any model of the unmarked kernel. Towers there are towers of cells of that model.
 
-**Agda.** Not written. The natural encoding is a coinductive record for Tow over an abstract model interface, with the five rules as functions and a certificate as a coalgebra. It belongs with S35(d), (f) (projections, ∀-clauses, certificates) and is owned by T1M.
+**Agda** (`src/CaTTExp/Schemes/Tower.agda`, 2026-12-14). Over an abstract scheme signature (the data of F), `Tow` is a coinductive record. The module has:
+- projections and their towers (S-proj), the ∀-component (S-∀), and `intro` with its computation laws (S-intro, only where there are no ∀-instances);
+- `Cert R` and `unfold` for closure certificates, and `Entail` for entailment certificates.
+
+The instance is a strict toy model, the Inv scheme over the endofunctions of Bool. Towers give two-sided inverses, the two constant functions have none, the two bijections have towers, and closure of Inv under composition is a closure certificate (`compCert`, `tow-comp`). In that strict model the composition certificate is non-recursive: its unit cells collapse to the identity cell, and only the identity cell's certificate corecurses. This is S35 (d)'s projections and ∀-clauses and S35 (f)'s certificates, at the level of the semantics. (S-sub) appears only as precomposition at a fixed cell.
+
+Not checked:
+- that the kernel's syntax denotes a signature (the unmarked kernel's soundness);
+- a syntax of evidence terms and the interpretation ⟦e⟧, so the induction of Theorem 9.5 itself is not formalized, only the operation for each case;
+- §9.2 certificates as syntax and their interpretation as coalgebras;
+- (S-coh′) as a certificate source;
+- uniqueness of the coalgebra map;
+- the other half of Lambek.

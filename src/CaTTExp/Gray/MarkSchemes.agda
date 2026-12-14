@@ -11,7 +11,9 @@
 -- each scheme is presented at dimensions 1 and 2, and the clause marks
 -- that land in dimension 3 name a scheme with no encoded presentation
 -- (`InvHi`, `RInvHi`), which accepts only the evidence forms that do not
--- need one: `hyp`, `old` (Inv only) and `cohS` (by assumed suspension).
+-- need one: `hyp`, `old` (Inv only) and `cohS` (by suspension, on paper:
+-- notes/mark-schemes.md §9.1 Corollary; for two-tier L, as here, see its
+-- two-tier paragraph: 𝔉(Dᵐ) is the globe).
 --
 -- Evidence that t carries scheme S:
 --   hyp            t is a variable marked S in the context
@@ -40,7 +42,8 @@
 --    counterexample to the earlier (S-coh) sketch) fails, and 1_f is
 --    refused for it. That the generic check implies the rule for every
 --    coherence-case coh is on paper (§9.1); the dimension-3 names reuse
---    the dimension-2 check by suspension invariance, assumed.
+--    the dimension-2 check by suspension invariance (on paper, §9.1 Corollary via Lemma D;
+--    not checked here).
 --  * RInv, "t has a right inverse whose counit has a right inverse, and
 --    so on", evaluated on two contexts, including a two-level tower
 --    closed by a hypothesis at dimension 3. That the `inv` marks cannot
@@ -51,7 +54,7 @@
 -- Scope, stated honestly:
 --  * Schemes are presented at dimensions 1 and 2 only. The dimension-3
 --    names (`InvHi`, `RInvHi`) have no presentation; besides `hyp` (and
---    `old` for Inv) they accept `cohS`, through the suspension assumption.
+--    `old` for Inv) they accept `cohS`, through suspension invariance (paper, §9.1 Corollary).
 --  * The scheme marks `sm` are assumed well-formed: `hyp` does not check
 --    the dimension of the marked variable, and `old e` does not check
 --    the dimension of t (the S21 layer's `inv` is one predicate across
@@ -64,7 +67,8 @@
 --  * No ∀-clauses (ps, grpd_k): their entailments are the existing rules
 --    of Gray.Marks, reached through `old`.
 --  * Soundness of the generic rules is on paper (notes/mark-schemes.md
---    §3): a scheme-marked variable is the infinite unfolded context,
+--    §9.5, Theorem 9.5; its semantic operations, not the induction, are
+--    in CaTTExp.Schemes.Tower): a scheme-marked variable is the infinite unfolded context,
 --    and intro supplies its first level plus evidence for the rest.
 ------------------------------------------------------------------------
 module CaTTExp.Gray.MarkSchemes where
@@ -170,8 +174,8 @@ bd _ _                            = nothing
 -- accepted by the certified checker and is in the coherence case.
 -- Coherence-case cells of dimension 1 do not exist in two-tier L, so the
 -- check is made at dimension 2. The dimension-3 names inherit the check
--- of their dimension-2 presentation: that is the suspension-invariance
--- assumption of §9.1, stated there and not encoded.
+-- of their dimension-2 presentation: suspension invariance, proved on
+-- paper (§9.1 Corollary, two-tier paragraph), not encoded.
 
 D¹ : Ctx
 D¹ = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (v 0) (v 1)
@@ -197,9 +201,9 @@ genOK _                    = false
 -- the clause marks are InvHi / RInvHi, which reuse the dimension-2 check.
 genericOK : SName → Bool
 genericOK Inv₂   = genOK (present Inv₂)
-genericOK InvHi  = genOK (present Inv₂)     -- suspension (assumed)
+genericOK InvHi  = genOK (present Inv₂)     -- suspension (paper: §9.1 Corollary; not checked)
 genericOK RInv₂  = genOK (present RInv₂)
-genericOK RInvHi = genOK (present RInv₂)    -- suspension (assumed)
+genericOK RInvHi = genOK (present RInv₂)    -- suspension (paper: §9.1 Corollary; not checked)
 genericOK Back₂  = genOK (present Back₂)
 genericOK _      = false                    -- dimension 1: never needed
 
@@ -434,7 +438,7 @@ _ = refl
 -- cohS closes a tower one level down: 1_f carries RInv₂ by intro, with
 -- right inverse 1_f and counit the coherence 1_f;1_f ⇛ 1_f, whose
 -- dimension-3 tower is given by cohS. No hypothesis is used, but the
--- cohS step relies on the suspension assumption (genericOK RInvHi).
+-- cohS step relies on suspension invariance (genericOK RInvHi; paper, §9.1 Corollary).
 ρ₀ : Tm
 ρ₀ = coh D¹ (arr (arr (arr ⋆ (v 0) (v 1)) (v 2) (v 2))
                  (vcomp (v 0) (v 1) (v 2) (v 2) t₀ (v 2) t₀) t₀) (idₛ D¹)

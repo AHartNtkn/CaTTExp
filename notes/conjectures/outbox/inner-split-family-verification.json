@@ -1,0 +1,182 @@
+{
+  "polynomials": {
+    "detected_naive_errors": {
+      "J_proper_formula_at_unit_x": "1",
+      "K_proper_formula_at_unit_x": "1",
+      "old_double_H_charge": "-1 + r",
+      "outer_J_with_passive_charges_one": "-X - Y + C*Y + F*X"
+    },
+    "proper_charge_positivity": {
+      "H_R": "1 + C*Y",
+      "J": "1 + C*Y + F*X + X*Y",
+      "K": "F*X",
+      "double_H": "1 + r",
+      "other_proper_head": "1",
+      "outer_H_L": "A*B",
+      "outer_unary": "A*B",
+      "shifted_h": "1 + A*B",
+      "square": "A*B"
+    },
+    "symbolic_identities": [
+      {
+        "common_polynomial": "B*a1 + B*a2",
+        "name": "left_split"
+      },
+      {
+        "common_polynomial": "A*b1 + A*b2",
+        "name": "right_split"
+      },
+      {
+        "common_polynomial": "A*B*n",
+        "name": "repeated_loop_split"
+      },
+      {
+        "common_polynomial": "2 + A*B",
+        "name": "shifted_W"
+      },
+      {
+        "common_polynomial": "1 + p + F*X",
+        "name": "E32"
+      },
+      {
+        "common_polynomial": "2 + q + C*Y",
+        "name": "E23"
+      },
+      {
+        "common_polynomial": "2 + p + q + C*Y + F*X + X*Y",
+        "name": "double_seed_P"
+      },
+      {
+        "common_polynomial": "2 + p + q + C*Y + F*X + X*Y",
+        "name": "double_seed_P_prime"
+      },
+      {
+        "common_polynomial": "2 + p + q + C*Y + F*X + X*Y",
+        "name": "double_seed_L"
+      },
+      {
+        "common_polynomial": "2 + p + q + C*Y + F*X + X*Y",
+        "name": "double_seed_R_prime"
+      },
+      {
+        "common_polynomial": "2 + p + q + C*Y + F*X + X*Y",
+        "name": "double_seed_D"
+      },
+      {
+        "common_polynomial": "2 + r",
+        "name": "E33_top"
+      },
+      {
+        "common_polynomial": "2 + X*Y",
+        "name": "E33_consecutive_rank_correction"
+      },
+      {
+        "common_polynomial": "1 + C*Y + F*X + X*Y",
+        "name": "outer_J_actual_passive_charges"
+      },
+      {
+        "common_polynomial": "1 + X + Y + X*Y",
+        "name": "positive_cut_J"
+      },
+      {
+        "common_polynomial": "2 + q + C*Y",
+        "name": "unit_x_P"
+      },
+      {
+        "common_polynomial": "2 + q + C*Y",
+        "name": "unit_x_P_prime"
+      },
+      {
+        "common_polynomial": "2 + q + C*Y",
+        "name": "unit_x_L"
+      },
+      {
+        "common_polynomial": "2 + q + C*Y",
+        "name": "unit_x_R_prime"
+      },
+      {
+        "common_polynomial": "2 + q + C*Y",
+        "name": "unit_x_D"
+      },
+      {
+        "common_polynomial": "1",
+        "name": "unit_x_E33_top"
+      },
+      {
+        "common_polynomial": "1 + p + F*X",
+        "name": "unit_y_P"
+      },
+      {
+        "common_polynomial": "1 + p + F*X",
+        "name": "unit_y_P_prime"
+      },
+      {
+        "common_polynomial": "1 + p + F*X",
+        "name": "unit_y_L"
+      },
+      {
+        "common_polynomial": "1 + p + F*X",
+        "name": "unit_y_R_prime"
+      },
+      {
+        "common_polynomial": "1 + p + F*X",
+        "name": "unit_y_D"
+      },
+      {
+        "common_polynomial": "1",
+        "name": "unit_y_E33_top"
+      },
+      {
+        "common_polynomial": "1",
+        "name": "both_units_P"
+      },
+      {
+        "common_polynomial": "1",
+        "name": "both_units_P_prime"
+      },
+      {
+        "common_polynomial": "1",
+        "name": "both_units_L"
+      },
+      {
+        "common_polynomial": "1",
+        "name": "both_units_R_prime"
+      },
+      {
+        "common_polynomial": "1",
+        "name": "both_units_D"
+      },
+      {
+        "common_polynomial": "0",
+        "name": "both_units_E33_top"
+      }
+    ],
+    "symbolic_identity_count": 33
+  },
+  "scope": {
+    "excluded": "complete implementation or formal proof of the globular term theory",
+    "symbolic": "exact identities in polynomial rings over the integers",
+    "windows": "finite exhaustive check; universal argument is in the report"
+  },
+  "status": "passed",
+  "windows": {
+    "context_comparisons": 2883,
+    "cut_positions": "all integers and half-integers from -1/2 to total+1/2",
+    "directions": [
+      "left",
+      "right"
+    ],
+    "input_masses": {
+      "maximum": 8,
+      "minimum": 0
+    },
+    "positive_overlap_checks": 512,
+    "separated_window_comparisons": 16780,
+    "surrounding_color_words_maximum_length": 4,
+    "translations": [
+      0,
+      3
+    ],
+    "window_comparisons": 78732
+  }
+}

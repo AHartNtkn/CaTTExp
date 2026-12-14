@@ -62,7 +62,7 @@ Templates for T_n M exist once strict cells of M ⊗ Dⁿ lift with prescribed b
 
 - **M strong Steiner:** M ⊗ Dⁿ is strong Steiner (Ara–Maltsiniotis, 1607.00668, App. A). Already in spec §5.3.2.
 - **M an acyclic directed complex:** Gray products of acyclic complexes are acyclic (Hadzihasanovic Prop. 8.3.28), and acyclic complexes have frame-acyclic molecules (Prop. 8.3.15), so M ⊗ Dⁿ is in class 2. **New.**
-- **M loop-free Steiner but not strong:** open. Theorem H needs M ⊗ Dⁿ in a homotopical class. Whether the Steiner tensor of loop-free unital bases is loop-free is the gap; Ara–Maltsiniotis prove stability only for strong Steiner.
+- **M loop-free Steiner but not strong:** **settled 2026-12-14** (researcher, verified: `conjectures/answered/loop-free-steiner-tensor-2026-12-14.md` §8): K ⊗ G[n] and G[n] ⊗ K are loop-free for every loop-free unital K (strongly loop-free ⊗ loop-free is loop-free, plus odd duality), so M ⊗ Dⁿ is loop-free Steiner, hence homotopical (Campion Rem. 1.5), and Theorem H gives the templates. The binary tensor of two loop-free complexes is not loop-free in general (8 + 8 counterexample), which no rule needs. Earlier text: open. Theorem H needs M ⊗ Dⁿ in a homotopical class. Whether the Steiner tensor of loop-free unital bases is loop-free is the gap; Ara–Maltsiniotis prove stability only for strong Steiner.
 
 The spec rule (§5.3.2) is stated for strong-Steiner M, so nothing in the kernel is ambiguous here. Widening it (standard 4) needs the open lemma: **is K(M) ⊗ K(Dⁿ) loop-free, or torsion-free, for every loop-free unital Steiner complex K(M)?** LSF keeps this (§8).
 
@@ -212,7 +212,7 @@ Steiner proves stability under ⊗ only for strongly loop-free bases (math/04032
 ### 9.4 Open items after round 2 (all LSF)
 
 1. Independent check of Propositions C, C5w, T (with 9.1), the B17 argument, §5 and 9.2. **Done 2026-12-14, §10**: C (restated), C5w, T, C3a pass; §5 route 1 fails; B17 and §9.1 have gaps, listed in §10.7.
-2. D3 lemma: out-of-house prompt ready (`outbox/loop-free-steiner-tensor.md`); in-house counterexample search.
+2. D3 lemma: answered 2026-12-14 (`conjectures/answered/loop-free-steiner-tensor-2026-12-14.md`, see §1.4); in-house counterexample search.
 3. The certified (`inv`) form of Proposition T's homotopies depends on T1's mark judgment; recorded there, not blocking.
 
 ## 10. Independent review (2026-12-14)
@@ -298,7 +298,7 @@ Route 2 (one-rank lifting in the context of two composable transfors, r8 Respons
 
 | Item | Owner | Status |
 |---|---|---|
-| B17-m: marked diagram generators (localized weight) in every dimension | REV | reduced to Conjecture 2.2′'s criterion; prompt `outbox/lax-functor-invertibility.md` (§10.8) |
+| B17-m: marked diagram generators (localized weight) in every dimension | REV | **closed 2026-12-14** (criterion proved, `conjectures/answered/lax-functor-invertibility-2026-12-14.md`; §10.8) |
 | B17-o: convention check of ⟦Dᵏ, −⟧ʳ against the Tr_n templates | REV | **closed** (§10.8) |
 | B4-g: composition of transfors for non-homotopical Γ (local-filler route, §10.4) | REV | open |
 | Semantic equivalence of φ for B20, B21, B23 and C3 (I) | LSF | open (row content) |
@@ -312,4 +312,6 @@ Route 2 (one-rank lifting in the context of two composable transfors, r8 Respons
 
 **B17-m: reduced to one general statement.** Under coherent marking, the cone cells and all transfor comparison variables over a marked k-generator x are marked. Semantically, marking inverts them, so the syntactic side at stage j becomes Dⁿ ⊗ Dᵏ with the atoms e ⊗ τ_k inverted, for every cell e of Dⁿ. The localized weight replaces Dᵏ by the walking k-equivalence ℰᵏ, so the semantic side becomes maps Dⁿ ⊗ ℰᵏ → H (Dⁿ ⊗ − is a left adjoint). There is a comparison map from the first to the second: X ⊗ (Dᵏ → ℰᵏ) inverts every atom (unit-condition r4, the invertibility argument at "If one positive input is invertible"). B17-m holds iff this map is an equivalence for X = Dⁿ. That is exactly the criterion of `invertibility-markings.md` Conjecture 2.2′: invertibility in Fun^lax(X, Z) is detected by the atoms x ⊗ top. It is known for X = D¹, k = 1 (gray-vs-cartesian Lemma S3). A short literature search found no general statement. Following standards 2, 11 and 12, it is posed in general (every X, both variables) as **`conjectures/outbox/lax-functor-invertibility.md`**, ready to send. The same answer would also settle Conjecture 2.2′ and let `ps` replace `ps*` in (PS-fac). In-house next step: the case X = Dᵐ by induction on m, using the cell-attachment presentation of Dᵐ ⊗ Dᵏ.
 
-**Still open, owner REV:** B17-m (prompt out; in-house attempt continues), B4-g, T-c.
+**B17-m: closed 2026-12-14.** The criterion is proved for every X and n (researcher, verified: `conjectures/answered/lax-functor-invertibility-2026-12-14.md`). With X = Dⁿ, Dⁿ ⊗ (Dᵏ → ℰᵏ) is the localization at the atoms e ⊗ τ_k, so the comparison above is an equivalence and the marked syntactic shapes present the localized-weight limit in every dimension.
+
+**Still open, owner REV:** B4-g, T-c.

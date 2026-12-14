@@ -1,4 +1,37 @@
-# Invertibility in lax and oplax functor categories: resolution
+# Detecting invertible cells of lax functor (∞,ω)-categories by their Gray atoms
+
+## Setting and notation
+
+Work in Cat_(∞,ω), the ∞-category of (∞,ω)-categories, with *coinductive* equivalences: a k-cell is invertible if it has an inverse up to invertible (k+1)-cells, coinductively. Equivalently, work in the coinductively complete (hypercomplete) theory.
+
+Let ⊗ be Campion's Gray tensor product on Cat_(∞,ω) (arXiv 2311.00205, Theorem A). It is the unique biclosed monoidal structure for which the inclusion of Gray cubes is strong monoidal. Restricted to strongly loop-free Steiner complexes, it is the Steiner tensor (Cor. 3.5). Orientation: in D¹ ⊗ D¹ the 2-cell's source traverses the second factor first. This agrees with Ara–Maltsiniotis and with Gepner–Heine's ⊠ (arXiv 2510.10504, §2.8). Write Fun^lax(X, −) for the right adjoint of X ⊗ (−) and Fun^oplax(X, −) for the right adjoint of (−) ⊗ X. A map W → Fun^lax(X, Z) is the same as a map X ⊗ W → Z.
+
+Dⁿ is the n-globe, with top cell τₙ. ℰⁿ is the walking coinductive n-equivalence: Dⁿ with τₙ freely made invertible. Equivalently, it is the pushout of Dⁿ along the inclusion of the forward cell into the free walking equivalence (Fujii–Hoshino–Maehara, arXiv 2511.09849, and Ozornova–Rovelli–Walde, arXiv 2603.11005, Def. 5.14). Let u : Dⁿ → ℰⁿ be the inclusion.
+
+For an (∞,ω)-category X, call the *atoms over τₙ* the cells x ⊗ τₙ of X ⊗ Dⁿ, for x ranging over all cells of X (all dimensions, objects included). When X is a Steiner complex, these are generators of the Steiner tensor.
+
+## What is known
+
+1. **Invertible input gives invertible atoms.** X ⊗ u : X ⊗ Dⁿ → X ⊗ ℰⁿ sends every atom x ⊗ τₙ with dim x ≥ 1 to an invertible cell. The objects' atoms x ⊗ τₙ (x an object) are sent to invertible cells too, since they are images of τₙ. (In the Steiner case: tensoring a collapse with the other factor sends the total atom to an identity on the smaller box.)
+2. **The 2-categorical case.** In strict 2-categories, an equivalence in the 2-category of lax transformations has invertible components and invertible naturality cells, and conversely. For X = D¹ and n = 1 in Cat_(∞,ω), the same holds: a lax transformation whose component and naturality cell are invertible is invertible in Fun^lax.
+3. **Recursive (boundary-inclusive) version.** An r-cell of Fun^lax(B, C) is "strong" (factors through the cartesian product) iff its adjunct inverts **all** mixed cells, including those on boundary faces. Inverting the mixed cells over the top cell alone does not suffice for strongness. Counterexample: B = D¹, C = D³, a modification between two strong transformations that is not strong.
+4. **Strict case.** The folk model structure on strict ω-categories is monoidal for the Gray tensor (Ara–Lucas, arXiv 1909.13564).
+5. **(∞,2) case.** Gagna–Harpaz–Lanari and Haugseng (arXiv 2002.01037) treat lax transformations of (∞,2)-categories.
+
+## Questions
+
+**Q1 (main).** For every (∞,ω)-category X and every n ≥ 1, is X ⊗ u : X ⊗ Dⁿ → X ⊗ ℰⁿ the localization of X ⊗ Dⁿ at the set of atoms {x ⊗ τₙ : x a cell of X}? That is, for every Z, is restriction along X ⊗ u an equivalence from Map(X ⊗ ℰⁿ, Z) onto the union of components of Map(X ⊗ Dⁿ, Z) consisting of maps that send every atom to an invertible cell? Equivalently: is an n-cell σ of Fun^lax(X, Z) invertible iff its adjunct X ⊗ Dⁿ → Z inverts every atom x ⊗ τₙ? If the answer is no, give a counterexample, and the smallest set of cells whose inversion does give X ⊗ ℰⁿ.
+
+**Q2.** The same for the other variable: is u ⊗ X : Dⁿ ⊗ X → ℰⁿ ⊗ X the localization at {τₙ ⊗ x}? Equivalently, is invertibility in Fun^oplax(X, Z) detected by the atoms?
+
+**Q3 (fallback, only if Q1 is out of reach in general).** Q1 for X a strongly loop-free Steiner complex (for instance a globe Dᵐ or a Gray product of globes), where the atoms are generators.
+
+A proof, a counterexample, or a published reference settles a question.
+
+
+# Researcher Response 1
+
+## Invertibility in lax and oplax functor categories: resolution
 
 ## Result
 
@@ -458,3 +491,23 @@ All three questions in the attached note are settled by the proof above.
 **[ORW]** Viktoriya Ozornova, Martina Rovelli, and Tashi Walde, *Cores and localizations of \((\infty,\infty)\)-categories*, arXiv:2603.11005v2. Remark 2.2; Definition 5.14 and Remark 5.15; Lemma 5.23 and Definition 5.25. [Full text](https://arxiv.org/html/2603.11005v2).
 
 **[AL]** Dimitri Ara and Maxime Lucas, *The folk model category structure on strict omega-categories is monoidal*, arXiv:1909.13564v2. Theorem 2.8 and Section 2.9 give the Steiner generation and tensor facts used above. Proposition 6.10 gives the analogous criterion for strictly invertible cells; it is not being used to identify strict invertibility with the coinductive invertibility in this note. [Full text](https://arxiv.org/html/1909.13564v2).
+
+## Verification (2026-12-14, thread "Process new researcher responses")
+
+**Verdict: verified.** Q1, Q2, Q3 all yes, with the full mapping-space statement.
+
+Checked:
+
+1. **Reduction to collapses (5):** in the coinductively complete theory the walking coinductive equivalence is contractible (Ozornova–Rovelli–Walde 2603.11005, Lemma 5.23, Def. 5.25), and suspension preserves cell localizations (hom-wise argument, §2.2). So u_n ≃ q_n : Dⁿ → Dⁿ⁻¹ under Dⁿ.
+2. **Colimits of localizations (§2.1)** and the pushout presentation (8): standard, proofs correct.
+3. **Campion's Lemma 3.6** (the pushout for □¹ ⊗ ΣC) checked against arXiv 2311.00205v1; Cor. 3.5 and 3.15 and Ex. 4.3 (cube density, with 2209.09376) exist as cited.
+4. **Interval theorem, base case:** with vertices (i, j), a_i = i ⊗ e, h_j = e ⊗ j and b : h₁ ∘ a₀ ⇒ a₁ ∘ h₀ (source traverses the second factor first, the stated convention). Collapsing a₀, a₁ leaves two parallel arrows, the pushout with D² gives D², and q₂ collapses b; the composite I ⊗ I → I is the unique map with the right vertex map, i.e. I ⊗ q₁.
+5. **Induction step:** the three span maps are localizations; the two whiskered cells h_t ∗₀ a₀, a₁ ∗₀ h_s are inverted by any map inverting a₀, a₁ (whiskering by a 1-cell is a functor on homs, n ≥ 2). Correct.
+6. **Arbitrary X (§7):** cube density, tensor preserving colimits in each variable, and the converse via (21) (the top cell of Dᵐ ⊗ Dⁿ⁻¹ in dimension m + n is an identity) give localization at all of S_n(X), not only at cube images.
+7. **Q2** by the odd duality (A ⊗ B)^op ≃ B^op ⊗ A^op (Gepner–Heine 2510.10504 Prop. 3.1.7; Ara–Maltsiniotis A.20). **Q3**: basis generators suffice, since a d-cell of a free Steiner category is a pasting of basis cells, and its tensor with τ_n is a pasting of the b ⊗ τ_n (b ∈ B_d) and identities.
+8. **§10** (identity modification in Fun^lax(I, BBℕ)) is a correct example that top-atom inversion does not make boundary transformations strong. It corrects the wording of known item 3 of the prompt (the nonstrong modification between strong transformations shows something else), not any rule.
+
+**Consequences.**
+- **Conjecture 2.2′ of `invertibility-markings.md` is now a theorem.** For y with hd(y) = m ≥ 1 and β with hd(β) = r ≥ 1 only ps (adjunct inverts c ⊗ τ_r for every positive-dimensional cell c): the adjunct of y ⊗ β sends an atom x ⊗ τ_{m+r} to y♭(x ⊗ τ_m) ⊗ τ_r, and y♭(x ⊗ τ_m) has dimension ≥ m ≥ 1, so β♭ inverts it; by Q1, y ⊗ β is invertible. So (PS-fac) is sound with ps premises (standard 4: the more general rule).
+- **B17-m closes:** with X = Dⁿ, the comparison of §10.8 of `limits-free-soundness.md` (Dⁿ ⊗ Dᵏ with the atoms e ⊗ τ_k inverted vs Dⁿ ⊗ ℰᵏ) is an equivalence (Q1 with X = Dⁿ, the map Dⁿ ⊗ (Dᵏ → ℰᵏ)), so the marked syntactic shapes present the localized-weight limit in every dimension.
+- No follow-up prompt: the question is closed.

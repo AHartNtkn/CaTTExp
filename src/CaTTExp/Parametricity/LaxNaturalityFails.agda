@@ -15,8 +15,10 @@
 --       lim⁻ → lim⁺ would be a map ⊤ → ∅.  The mirror cylinder
 --       (C↑ = const b1, lax cell on the f-square) refutes the opposite
 --       orientation, so no choice of lax/oplax convention rescues it.
---       With an invertible (here: equality) g-square the cylinder
---       does not exist, as expected: tightness is the missing hypothesis.
+--       No cylinder with both squares equalities exists for these
+--       diagrams (no-tight-cylinder).  The positive direction (tight
+--       cylinders make strict limits natural) is NOT encoded; see
+--       notes/parametricity.md §5.
 --
 --   (B) Internal homs are contravariant.  For the object term [A, B]
 --       with A selected (A↑ : A⁻ → A⁺) and B fixed: A⁻ = ∅, A⁺ = ⊤,
@@ -26,7 +28,11 @@
 --
 -- What is NOT encoded: that posets/sets sit inside Cat_ω as the
 -- relevant 0- and 1-truncated objects, and that strict pullbacks and
--- exponentials of sets/posets are the ones computed here (standard).
+-- exponentials of sets/posets are the ones computed here (standard);
+-- that ≤2 is a partial order beyond the reflexivity/transitivity
+-- lemmas below (antisymmetry is not needed); and that the components
+-- A↑ = B↑ = id_⊤ (written out below) are the only maps ⊤ → ⊤, so the
+-- squares listed are all the data of the lax transformation.
 ------------------------------------------------------------------------
 module CaTTExp.Parametricity.LaxNaturalityFails where
 
@@ -42,6 +48,14 @@ _≤2_ : Two → Two → Bool
 b0 ≤2 _  = true
 b1 ≤2 b0 = false
 b1 ≤2 b1 = true
+
+≤2-refl : (x : Two) → T (x ≤2 x)
+≤2-refl b0 = tt
+≤2-refl b1 = tt
+
+≤2-trans : (x y z : Two) → T (x ≤2 y) → T (y ≤2 z) → T (x ≤2 z)
+≤2-trans b0 _  _  _ _ = tt
+≤2-trans b1 b1 b1 _ _ = tt
 
 -- A cospan of posets with apex-free legs ⊤ → C ← ⊤ (A = B = ⊤).
 -- Strict pullback of  f : ⊤ → C ,  g : ⊤ → C  is { tt | f tt ≡ g tt }.
@@ -65,14 +79,22 @@ lim⁺-empty : ¬ Pullback f⁺ g⁺
 lim⁺-empty (_ , _ , ())
 
 -- The cylinder.  A↑ = B↑ = id_⊤, C↑ = const b0.
+A↑ B↑ : ⊤ → ⊤
+A↑ x = x
+B↑ x = x
+
 C↑ : ⊤ → Two
 C↑ _ = b0
 
--- Lax squares in the orientation  C↑ ∘ h⁻ ≤ h⁺ ∘ (id)  for h = f, g.
-f-square : T (C↑ (f⁻ tt) ≤2 f⁺ tt)
+-- Lax squares in the orientation  C↑ ∘ h⁻ ≤ h⁺ ∘ A↑/B↑  for h = f, g.
+f-square : T (C↑ (f⁻ tt) ≤2 f⁺ (A↑ tt))
 f-square = tt
 
-g-square : T (C↑ (g⁻ tt) ≤2 g⁺ tt)
+-- The f-square in fact commutes.
+f-square-tight : C↑ (f⁻ tt) ≡ f⁺ (A↑ tt)
+f-square-tight = refl
+
+g-square : T (C↑ (g⁻ tt) ≤2 g⁺ (B↑ tt))
 g-square = tt
 
 -- ... and the g-square is genuinely lax: it is not an equality.
@@ -98,6 +120,10 @@ g-square' = tt
 f-square'-not-tight : ¬ (f⁺ tt ≡ C↑' (f⁻ tt))
 f-square'-not-tight ()
 
+-- ... while the mirror g-square commutes.
+g-square'-tight : g⁺ tt ≡ C↑' (g⁻ tt)
+g-square'-tight = refl
+
 -- Tightness is exactly what fails: no constant C↑ makes both squares
 -- equalities (it would force b0 ≡ b1).
 no-tight-cylinder : (c : Two) → ¬ ((c ≡ f⁺ tt) × (c ≡ g⁺ tt))
@@ -107,16 +133,14 @@ no-tight-cylinder c (p , q) with trans (sym p) q
 ------------------------------------------------------------------------
 -- (B) The internal hom is contravariant in its first argument.
 
-data Empty : Set where
-
 A⁻ A⁺ B : Set
-A⁻ = Empty
+A⁻ = ⊥
 A⁺ = ⊤
-B  = Empty
+B  = ⊥
 
--- A↑ : A⁻ → A⁺ exists (the cylinder on the variable A).
-A↑ : A⁻ → A⁺
-A↑ ()
+-- Aᵘ : A⁻ → A⁺ exists (the cylinder on the variable A).
+Aᵘ : A⁻ → A⁺
+Aᵘ ()
 
 hom⁻ : A⁻ → B          -- [∅, ∅] is inhabited
 hom⁻ ()
@@ -130,4 +154,4 @@ no-hom↑ k = hom⁺-empty (k hom⁻)
 
 -- The contravariant map exists, as it must: precompose with A↑.
 hom↓ : (A⁺ → B) → (A⁻ → B)
-hom↓ k a = k (A↑ a)
+hom↓ k a = k (Aᵘ a)

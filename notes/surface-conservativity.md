@@ -451,6 +451,12 @@ T closes the gap with kernel terms, and the elaborated term is an ordinary kerne
 - *Bounded chains of insertions are decidable* by finite search. Unbounded search is semi-decidable.
 - *Cost.* Each inserted head costs one side-condition check: linear in the support for two-tier with sharing, and decidable but expensive over V + S (spec §2.6). The output grows by one head per mismatch per boundary level, so it is linear in the number of conversion steps times the depth of the boundary. Nothing is re-checked afterwards; T's correctness theorem types its output.
 
+**Agda (2026-12-14).** `Surface/Insertion.agda` formalizes the one-head step for any kernel. `insert` returns either nothing or a kernel term with a derivation of exactly the requested type, decided by the certified checker; the term is one candidate's head (`insert-sound`, `insert-one-head`). `Surface/InsertionExamples.agda` checks, by evaluation:
+- plain CaTT: the associator gap (f;g);h ⇝ f;(g;h) and the unit gap 1_x ; f ⇝ f are closed;
+- two-tier L: βα ⇝ αβ (the interchanger) is closed, and the reverse gap is refused for every candidate list (`rev-refused-any`, from `no-reverse-interchanger`).
+
+The independent honesty review passed with wording fixes, which have been applied. Not formalized: a candidate generator (anti-unification), the Theorem B recursion for deeper gaps, congruence steps, the filler fallbacks, and any completeness statement.
+
 **What is left to do (this thread).**
 - Specify T as a procedure: the one-head step, the Theorem B recursion, and the filler tactics as fallbacks. Prove its correctness in Agda: every returned term is well-typed at the requested type. Theorem A's elaborator (`Surface/Conservativity.agda`) and `TheoremB.kc-from-el` are the templates. The one-head step is a direct instance of the coh rule.
 - Prove the anti-unification claim, including the operation case.

@@ -29,9 +29,16 @@
 --    well-typed in Γ with the certified checker (`wt`).
 --
 -- Scope, stated honestly:
---  * inv-intro is encoded for cells of dimension 1 and 2 only (the
---    composite in the unit types is built with `comp` and `vcomp`). The
---    general rule uses the suspended composite and is not encoded.
+--  * inv-intro in every dimension (`invN`, S21 (a), 2026-12-14): the
+--    unit types use the composite c ;ₖ h of CaTTExp.DerivedBoundary
+--    (`rwT k 0`) and the identity coherence over the disk. At dimensions
+--    1 and 2 these are literally `comp`/`idc` and `vcomp`/`id2`
+--    (`comp-agree` …), so `invN` decides exactly what `inv₁`/`inv₂`
+--    decide there (`invN-agree₁`, `invN-agree₂`). Example 3 certifies a
+--    3-cell equivalence given by data, which the judgment alone misses.
+--    That the certified checker accepts these unit types in every
+--    dimension is CaTTExp.Gray.DesSideL (side-comp, side-id); here it
+--    is checked by evaluation on the examples (`wt`).
 --  * The term t itself is assumed well-typed, as in `Gray.Marks`; the new
 --    terms introduced by evidence are type-checked (`wt`), and their types
 --    are then read off syntactically (`typeOf`), which agrees with the
@@ -49,6 +56,9 @@ open import CaTTExp.Gray.Pure
 open import CaTTExp.Gray.Marks ∅
 open import CaTTExp.Gray.Examples
   using (HComp; ichTy; comp; idc; vcomp; D₁)
+open import CaTTExp.DerivedBoundary using (rwT)
+open import CaTTExp.Derived using (Dsk; dskSub)
+open import CaTTExp.GrayCtx.Natural using (dbl; aL)
 
 v : Nat → Tm
 v = var
@@ -56,6 +66,16 @@ v = var
 -- identity 2-cell on f : x → y
 id2 : Tm → Tm → Tm → Tm
 id2 x y f = coh D₁ (arr (arr ⋆ (v 0) (v 1)) (v 2) (v 2)) ⟪ x ∷ y ∷ f ∷ [] ⟫
+
+-- The general composite and identity (S21 (a)): c ;ₖ h of
+-- CaTTExp.DerivedBoundary for two (n+1)-cells along their n-boundary,
+-- and the identity coherence over the disk Dⁿ. At n = 0, 1 they are
+-- literally `comp`/`idc` and `vcomp`/`id2` (comp-agree, … below).
+compN : Nat → (s : Tm) → Ty → (z t : Tm) → Tm
+compN n s S z t = rwT n 0 s S z t
+
+idN : Tm → Ty → Tm
+idN v A = coh (Dsk (dim A)) (arr (aL (dim A)) (var (dbl (dim A))) (var (dbl (dim A)))) (dskSub v A)
 
 -- t is a well-typed term of Γ (certified checker)
 wt : Ctx → Tm → Bool
@@ -72,6 +92,7 @@ data Ev : Set where
   jud  : Ev
   inv₁ : (s s′ l r : Tm) → Ev → Ev → Ev
   inv₂ : (s s′ l r : Tm) → Ev → Ev → Ev
+  invN : (s s′ l r : Tm) → Ev → Ev → Ev     -- inv-intro in every dimension
   can  : List (Nat × Ev) → Ev
 
 subList : Sub → List Tm
@@ -94,6 +115,7 @@ mutual
   checkEv ms Γ t jud = (ms , Γ) ⊢ t inv
   checkEv ms Γ t (inv₁ s s′ l r eL eR) = intro₁ ms Γ t s s′ l r (typeOf Γ t) eL eR
   checkEv ms Γ t (inv₂ s s′ l r eL eR) = intro₂ ms Γ t s s′ l r (typeOf Γ t) eL eR
+  checkEv ms Γ t (invN s s′ l r eL eR) = introN ms Γ t s s′ l r (typeOf Γ t) eL eR
   checkEv ms Γ (coh Θ (arr A t u) γ) (can es) =
     invC Θ A t u (upgrade ms Γ (subList γ) es (judgeSub (fuelOf Γ (coh Θ (arr A t u) γ)) ms Γ γ))
     ∨ objRule ms (just (arr A t u [ γ ]ty))
@@ -121,6 +143,18 @@ mutual
      ∧ checkEv ms Γ l eL ∧ checkEv ms Γ r eR
   intro₂ ms Γ t s s′ l r _ eL eR = false
 
+  -- ICaTT's inv-intro for t : u → v of any dimension (u, v : A):
+  -- l : s ; t → 1_v and r : t ; s′ → 1_u, composites along dim A.
+  introN : Marks → Ctx → (t s s′ l r : Tm) → Maybe Ty → Ev → Ev → Bool
+  introN ms Γ t s s′ l r (just (arr A u w)) eL eR =
+       wt Γ s ∧ wt Γ s′ ∧ wt Γ l ∧ wt Γ r
+     ∧ eqTy (typeOf Γ s)  (arr A w u)
+     ∧ eqTy (typeOf Γ s′) (arr A w u)
+     ∧ eqTy (typeOf Γ l)  (arr (arr A w w) (compN (dim A) s (arr A w u) w t) (idN w A))
+     ∧ eqTy (typeOf Γ r)  (arr (arr A u u) (compN (dim A) t (arr A u w) u s′) (idN u A))
+     ∧ checkEv ms Γ l eL ∧ checkEv ms Γ r eR
+  introN ms Γ t s s′ l r _ eL eR = false
+
   -- upgrade the argument judgments by checked evidence
   upgrade : Marks → Ctx → List Tm → List (Nat × Ev) → List IP → List IP
   upgrade ms Γ ts []             js = js
@@ -133,6 +167,25 @@ mutual
 -- The evidence layer is conservative over the judgment.
 jud-conservative : ∀ ms Γ t → checkEv ms Γ t jud ≡ (ms , Γ) ⊢ t inv
 jud-conservative ms Γ t = refl
+
+-- The general builders agree with the dimension-1 and -2 ones, so the
+-- general inv-intro decides exactly what inv₁ and inv₂ decide there.
+comp-agree : ∀ a b s t → comp b a s b t ≡ compN 0 s (arr ⋆ b a) b t
+comp-agree a b s t = refl
+idc-agree : ∀ b → idc b ≡ idN b ⋆
+idc-agree b = refl
+vcomp-agree : ∀ X Y f g s t → vcomp X Y g f s g t ≡ compN 1 s (arr (arr ⋆ X Y) g f) g t
+vcomp-agree X Y f g s t = refl
+id2-agree : ∀ X Y f → id2 X Y f ≡ idN f (arr ⋆ X Y)
+id2-agree X Y f = refl
+
+invN-agree₁ : ∀ ms Γ t a b s s′ l r eL eR → typeOf Γ t ≡ just (arr ⋆ a b) →
+              checkEv ms Γ t (invN s s′ l r eL eR) ≡ checkEv ms Γ t (inv₁ s s′ l r eL eR)
+invN-agree₁ ms Γ t a b s s′ l r eL eR e rewrite e = refl
+
+invN-agree₂ : ∀ ms Γ t X Y f g s s′ l r eL eR → typeOf Γ t ≡ just (arr (arr ⋆ X Y) f g) →
+              checkEv ms Γ t (invN s s′ l r eL eR) ≡ checkEv ms Γ t (inv₂ s s′ l r eL eR)
+invN-agree₂ ms Γ t X Y f g s s′ l r eL eR e rewrite e = refl
 
 ------------------------------------------------------------------------
 -- Example 1: an equivalence of objects given by data.
@@ -243,3 +296,49 @@ _ = refl
 -- invertible by this data, so the check fails.
 _ : checkEv ms₂ Γ₂ nat (can ((8 , inv₂ y₂ y₂ l₂ r₂ jud jud) ∷ [])) ≡ false
 _ = refl
+
+------------------------------------------------------------------------
+-- Example 3 (S21 (a)): a 3-cell that is an equivalence by data.
+-- Γ₃: X0 Y1 f2 g3 : X → Y, p4 q5 : f ⇒ g, x6 : p ⇛ q, y7 : q ⇛ p,
+--     l8 : y;x → 1_q, r9 : x;y → 1_p (4-cells).
+
+module Ex3 where
+  X₃ Y₃ f₃ g₃ p₃ q₃ x₃ y₃ l₃ r₃ : Tm
+  X₃ = v 0
+  Y₃ = v 1
+  f₃ = v 2
+  g₃ = v 3
+  p₃ = v 4
+  q₃ = v 5
+  x₃ = v 6
+  y₃ = v 7
+  l₃ = v 8
+  r₃ = v 9
+
+  A₂ : Ty
+  A₂ = arr (arr ⋆ X₃ Y₃) f₃ g₃
+
+  Γ₃ : Ctx
+  Γ₃ = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ X₃ Y₃ ▸ arr ⋆ X₃ Y₃ ▸ A₂ ▸ A₂
+         ▸ arr A₂ p₃ q₃ ▸ arr A₂ q₃ p₃
+         ▸ arr (arr A₂ q₃ q₃) (compN 2 y₃ (arr A₂ q₃ p₃) q₃ x₃) (idN q₃ A₂)
+         ▸ arr (arr A₂ p₃ p₃) (compN 2 x₃ (arr A₂ p₃ q₃) p₃ y₃) (idN p₃ A₂)
+
+  _ : is-just (checkCtx Γ₃) ≡ true
+  _ = refl
+
+  ms₃ : Marks
+  ms₃ = (8 , minv) ∷ (9 , minv) ∷ []
+
+  -- the defect one dimension higher: x is not derivably inv …
+  _ : (ms₃ , Γ₃) ⊢ x₃ inv ≡ false
+  _ = refl
+  -- … and the general inv-intro certifies it
+  _ : checkEv ms₃ Γ₃ x₃ (invN y₃ y₃ l₃ r₃ jud jud) ≡ true
+  _ = refl
+  -- wrong evidence (l and r swapped) is rejected
+  _ : checkEv ms₃ Γ₃ x₃ (invN y₃ y₃ r₃ l₃ jud jud) ≡ false
+  _ = refl
+  -- the dimension-specific rules do not apply to a 3-cell
+  _ : checkEv ms₃ Γ₃ x₃ (inv₂ y₃ y₃ l₃ r₃ jud jud) ≡ false
+  _ = refl

@@ -342,6 +342,7 @@ import CaTTExp.GrayDualityUniform
 import CaTTExp.SU
 import CaTTExp.SUExamples
 import CaTTExp.Surface.Conservativity
+import CaTTExp.Surface.HeadTranslation
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.TheoremB
 import CaTTExp.Surface.WhiskerPure

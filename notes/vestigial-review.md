@@ -210,3 +210,62 @@ Under one sort (S40), with unit ⊤ = lim_ε and ⟦D⁰⟧ ≃ ⊤ (§8.1), fou
 | S37(e′) colimit heads | ORPH (thread "Take over orphaned invertibility and colimit items"), since 2026-12-14 |
 | E15(a), S37(a) via r4 | ORPH, since 2026-12-14; r4 with the researchers |
 | S40(b), (c) | ORPH, since 2026-12-14 |
+
+## 7. Unifying the kept list (2026-12-14, ledger S49(h))
+
+Anthony read the §5 "kept" list as the special cases that stand out. This section takes each item as a target for unification, not as a keep-or-remove decision. Since §5 was written, `split` has returned as one canonical mark (S48(c)) and (COH-ord⁺) has been added (E15). This section uses that state.
+
+### 7.1 The two-inverse destructors: collapsed into the Inv scheme
+
+- (DES) is (S-proj) of the Inv scheme. t⁻ˡ, t⁻ʳ, λ_t, ρ_t are the projections onto its ∃-clauses, and `λ_t inv`, `ρ_t inv` are the projections of its clause marks. Spec §3.3 and §1.6 now say so.
+- **What resists:** `t⁻ˡ inv`, `t⁻ʳ inv`. They could become clause marks (Inv(t) := ∃ s [Inv], s′ [Inv], l [Inv], r [Inv]), which is coinductively fine and semantically redundant. The cost is that Inv's intro would then ask for inverse data for s and s′, and ICaTT's inv-intro would stop being Inv's generic intro (`Gray/MarkSchemes.inv₁-instance`). So they stay as one closure rule of Inv.
+- "Two inverses" is not a special case. Bi-invertibility is the simplest invertibility scheme that is a property: quasi-inverse data is not a property (§9.1's Altenkirch–Scoccola example), and HAdj needs a triangle.
+
+### 7.2 The per-former h-level clauses: partly collapsed
+
+- **One principle (U3):**
+  - (T-var) and (O-init) read declared marks;
+  - (T-cum) and the entailments are inclusions of locality classes;
+  - (T-lim) is one clause for every atom and marking.
+  - For the inner atoms, closure under limits needed its own proof (the transfor entry lemma), so "locality class" is not yet one argument for every atom. Whether `iord`, `ord` and `split` are enriched locality classes, which would make (T-lim) a single proof, is open.
+- **Resists, with reason:** (T-unit), (T-hom), (T-hom⁻), (T-init), (O-colim), (O-pd), (O-init-g). Each is a theorem about one class, with the same status as Inv's closure rules in §3.9. No general colimit or INIT clause exists: truncation is not closed under colimits (the circle is a colimit of points), and (T-init) with cell variables is undecidable (Adian–Rabin, §9.1). (O-colim) for `grpd_k` is coreflectivity of Cat_{k−1}, but `grpd_k` is the only coreflective atom, so a "coreflective atoms" clause would have one instance.
+- Spec §9.1 now sorts the clauses into these kinds.
+
+### 7.3 `iord`, `split`, `ord`: already one family; the menu resists
+
+- All three are quotients of the inner letters landing in an object. `iord` inverts them and acts on the mark judgment (U1). `split` imposes the Split laws and `ord` sets the letters to identities; both act on acceptance (U2).
+- There is one (coh) rule and one mark rule. The entailments are inclusions of quotients.
+- The finite menu resists replacement by "any quotient". Admissibility of law sets is undecidable (r8) and not closed under unions (r9 R4). Inverting cannot act through the side condition, because it creates loops.
+- `ord` is 𝒦's case, `iord` the pseudo step, and `split` the one canonical admissible composite-crossing family (S48(c)).
+- Spec §3.6 now has a short paragraph saying this.
+
+### 7.4 The forced lift: collapsed into the side condition
+
+- The side condition of every row is: "a simple full-support witness exists, and all such have one value", the unique filler of the type in the device.
+- On ν and 𝔉 this equals SC, because support determines cells and there are no loops. **Agda** `Uniform/ForcedUniform.agda` (`sc⇒forced`, `forced⇔sc`) proves the reduction for any layer whose full-support witnesses with the same endpoints have equal values and where cutting a cycle keeps full support. The two properties are hypotheses, cited from the support facts; no ν or 𝔉 layer is built in Agda yet. Independent honesty review: PASS WITH FIXES (wording), applied.
+- **What resists:** the restriction to *simple* witnesses. Uniqueness over all witnesses would reject every head whose witnesses pass a looped vertex, the identity coherence included, and loops are real in F_V (Lemma F is false). A simple path is the canonical loop-free representative of a witness.
+- A candidate that drops "simple": quotient the values by the loops at their endpoints. It is not attempted, because loop groups are not known to act freely or decidably.
+
+### 7.5 The mixed-`ord` device: one rule, approximated
+
+- The mixed row is the one (coh) rule over F(Δ, μ_Δ^eq), decided with `ord` read through its entailed `split` where the exact quotient F_m is not known to be decidable.
+- (COH-ord⁺) already makes it exact on every component that meets an `ord` object. It does not subsume the rest: heads with a component of non-`ord` objects remain.
+- **Resists until E15(a).** Equality in F_m is uniformly r.e. (r5 Part D), so acceptance in the coherence case could be certified like (COH-cert). The operation case's forced condition quantifies over all simple witnesses, so it cannot be certified that way. ORPH's decision stands: no new researcher round without a sharper question.
+
+### 7.6 (L-×): the locality reading of `grpd_2`; not a limit instance
+
+- By soundness and maximality, `B grpd_2` holds exactly when B is local for every κ_{A,W} : A ⊗ W → A × W. So L-× is the U3 reading of `grpd_2`, used as a row.
+- **It resists being an instance of limits.** It is about maps *out of* a product, and the graded and filtered countermodels (§9.6) prove it is not derivable from the other rules.
+- A general "row along the generating maps of a locality mark" schema would have this as its only instance, so it would add a rule class without removing one.
+- Spec §9.6 now says what L-× is.
+
+### 7.7 Summary
+
+| Item | Outcome |
+|---|---|
+| Two-inverse destructors | collapsed: (DES) = Inv's (S-proj); `t⁻ˡ inv` stays one closure rule |
+| h-level clauses | partly collapsed: entailments, (T-lim), (O-init) are one principle; the colimit, INIT and hom clauses resist (per-class theorems) |
+| `iord` / `split` / `ord` | already one family (U1/U2); the finite menu resists (undecidable admissibility) |
+| Forced lift | collapsed: one side condition for every row (Agda); "simple" resists (loops) |
+| Mixed-`ord` device | one rule, approximated; resists until E15(a) |
+| (L-×) | the locality reading of `grpd_2`; not a limit instance (proved non-derivable) |

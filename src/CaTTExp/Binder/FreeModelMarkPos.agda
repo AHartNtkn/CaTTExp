@@ -11,6 +11,8 @@
 --   (INV-fac)    when: Gray cell;       body: ⋁ over factors i with dᵢ ≥ 1, "xᵢ inv"
 --   (ORD)        when: inner coherence; body: "aₙ ord" (or iord)
 --   (INN-fac_S)  when: inner interchanger; body: (lsplit ∧ left inv) ∨ (rsplit ∧ right inv)
+--                (an example only: the split marks and this clause were
+--                removed from the kernel on 2026-12-14, ledger S48)
 -- and so on. A positive body is monotone in the marking, so every
 -- clause list satisfies the hypotheses of CaTTExp.Binder.FreeModelMark
 -- and inherits renaming, substitution and the kernel's checker. The

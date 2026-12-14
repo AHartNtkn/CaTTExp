@@ -113,7 +113,7 @@ The object duality (–)^K and the ambient duality D_J act differently on the bi
 
   The mirror maps the row table of §8.3 to itself, the vertex types H and B to their mirrors, and the restriction r to its mirror. Directed cuts go to directed cuts. Collars go to collars after inverting the reversed ones.
 - **What breaks the symmetry is L.** A probe restriction along ⟦σ⟧ mirrors to the restriction along ⟦D_K σ⟧. That is a kernel restriction for every σ iff D_K is a symmetry of the core.
-  - Under uniform L, whatever the split marks, only K = ∅ is a symmetry (chapter 2, §2.7). So no non-trivial duality is a symmetry of L + biclosed rules.
+  - Under uniform L, in every theory V + S, only K = ∅ is a symmetry (chapter 2, §2.7). So no non-trivial duality is a symmetry of L + biclosed rules.
   - The op mirror lands in the biclosed system over the mixed core D_odd(V + S).
   - K = all keeps ⊗'s order and lands over the oplax core, with the inner law and R exchanged.
   - Under two-tier L, op is a core symmetry, so the op mirror is a symmetry of two-tier L + biclosed rules.

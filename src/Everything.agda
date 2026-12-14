@@ -488,6 +488,7 @@ import CaTTExp.Uniform.Marks
 import CaTTExp.Uniform.OrdCoh
 import CaTTExp.Descent.PushoutNotUniversal
 import CaTTExp.Parametricity.LaxNaturalityFails
+import CaTTExp.Parametricity.InitParamNotCovariant
 import CaTTExp.Descent.CocartLemmas
 import CaTTExp.Descent.DJOneTruncated
 -- F11f: HITs via INIT (notes/higher-inductive.md)
@@ -624,6 +625,7 @@ import CaTTExp.Uniform.MarksRepaired
 import CaTTExp.Uniform.Exact1
 import CaTTExp.Uniform.Exact1Gray
 import CaTTExp.Uniform.MarksRepairedClauses
+import CaTTExp.Uniform.NoSplitMarks
 import CaTTExp.Uniform.ObjectMarks
 import CaTTExp.Uniform.PartialCase
 import CaTTExp.Uniform.PartialComplete

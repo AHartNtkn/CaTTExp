@@ -1,5 +1,7 @@
 # Object marks on object terms (ledger S36)
 
+*2026-12-14 (ledger S48, `split-marks-review.md`): `lsplit` and `rsplit` are no longer object marks. The statements below about them are historical; the atoms are now `trunc n`, `grpd_k`, `iord`, `ord`.*
+
 Owner: MKL. Agda: `src/CaTTExp/Uniform/ObjectMarks.agda`. Spec: §3.2, §9.1.
 
 ## 0. Summary
@@ -21,7 +23,7 @@ Owner: MKL. Agda: `src/CaTTExp/Uniform/ObjectMarks.agda`. Spec: §3.2, §9.1.
   - [proved, Agda] The judgment is decidable, closed under entailment, and stable under substitution into marked variables (`md-up`, `md-subst`).
   - [proved, Agda, relative to the per-former facts] It is sound in strict models.
   - [proved on paper] The per-former facts, except as noted next.
-  - [conditional] The limit clause for the inner marks (`iord`, `ord`, the splits) needs a hypothesis (PW) on V + S (§3.4).
+  - [proved on paper, §9] The limit clause for the inner marks (`iord`, `ord`) holds in every algebra once the marks are read contextually (every cell with identity Gray image landing in C). This contextual reading is also the one (COH-ord)'s mixed form needs. (PW), which the r3 answer shows false in V, is not used. *(Until 2026-12-14 this clause was conditional on (PW), §3.4.)*
   - [open] INIT with an inner mark on X needs closure of the marked class (§3.6).
 - **Consequences.** ℕ, ℤ, Bool, every set, every 1-category object (⟦Γ⟧ of a graph, ‖A‖₁), limits of these, and Hom of a 2-truncated object are all `ord`. So every lemma over `(C : ⋆)^ord` applies to them. A groupoid is `iord`, though not derivably `ord`.
 
@@ -110,7 +112,7 @@ The table is closed under composition (Agda `ent-trans`). It is not complete: `g
   - Given (PW), each projection of an inner letter into lim D is an inner letter into Dᵢ, and the legs are jointly faithful. So `iord`, `ord` and the splits pass to the limit.
   - (PW) holds in strict Gray-enriched categories and in strict ω-categories, where both sides are identities.
   - Both sides are parallel and have the same Gray image. In V + S such pairs are not always equal: E13 gives the loop H against 1_w. So (PW) is a real hypothesis. It is expected from requirement 5, taking the substitution A′ ↦ p ▷ A on the context of ℓ, but that does not by itself identify the two cells.
-  - **[conditional on (PW); ledger S36(a)]**
+  - **[conditional on (PW) under the bare reading; superseded 2026-12-14 by §9: under the contextual reading the clause holds in every algebra, without (PW). (PW) itself is false in V, verified r3 answer Q4.]**
   - Without (PW), a limit of `trunc 1` objects is still `ord` through `trunc`, which is unconditional.
 
 **3.5 (O-coprod), (O-graph).**
@@ -178,15 +180,15 @@ It keeps decidability of the judgment, because the scheme's own closure is certi
 - **§3.6.** ord-tgt and (COH-ord) read the judgment on γ(aᵢ).
 - **§9.1.**
   - `trunc n` is one atom of the chapter 3 family.
-  - T-lim holds for every atom (inner atoms conditional on (PW)), and (O-init) is added.
+  - T-lim holds for every atom (inner atoms under the contextual reading of §9, no (PW)), and (O-init) is added.
   - The relation to `grpd_k` gains `trunc n ⇒ ord` (n ≤ 1) and `grpd_k ⇒ iord` (k ≤ 2).
 
 ## 6. Open (ledger S36)
 
-- (a) **(PW)** for V + S: is post-whiskering an inner letter the inner letter of the whiskered operands? It is needed for the inner half of (O-lim). Either prove it from requirement 5 and the letter calculus, or find a countermodel and drop that half.
+- (a) ~~**(PW)** for V + S.~~ **Answered and closed 2026-12-14.** (PW) is false in V: p ▷ N_L(X, G) ≠ N_L(p ▷ X, p ▷ G) in degree 5, and for the outer join already in degree 4 (r3 answer, Q4). The inner half of (O-lim) does not need it under the contextual reading of the marks, §9, which is now the definition.
 - (b) **INIT with `X : ⋆^{iord}` or `⋆^{ord}`**: closure of the marked class in strict models.
 - (c) **More formers.**
-  - `ord` on Hom_C(a, b) from `ord` on C: reduced to (PW) and (PT), §8.2.
+  - `ord` on Hom_C(a, b) from `ord` on C: reduced to (PT) alone (§8.2; the (PW) half is removed by §9).
   - ~~⟦Γ′⟧ trunc (dim Γ′) for pasting contexts.~~ Done: (O-pd), §8.1 (strict reading proved, sketch level; weak reading a sketch).
   - ~~`grpd_k` for coproducts.~~ Done by (O-colim), §7.
   - All are sufficient conditions only, so the judgment stays sound and incomplete.
@@ -258,10 +260,10 @@ X is unmarked, so the tower is built in the ambient category, with no reflection
 ### 8.2 `ord` on Hom_C(a, b) from `ord` on C [reduced to two transport statements]
 
 A cell of 𝒦(X, Hom_C(a, b)) is, through the leg Hom_C(a, b) → [⟦D¹⟧, C] and the cotensor adjunction, a cell of 𝒦(X ⊗ ⟦D¹⟧, C) with constant ends. An inner letter ℓ into Hom_C(a, b) is sent:
-1. by the leg to p ▷ ℓ, which is an inner letter into [⟦D¹⟧, C] given **(PW)** (§3.4, ledger S36(a), r3 Q4);
+1. by the leg to p ▷ ℓ, which is a contextual inner letter landing in [⟦D¹⟧, C], with no hypothesis, under the reading of §9 (this step used to cite (PW));
 2. by transposition to a cell into C, which is an inner letter given **(PT)**: transposition along 𝒦(X, [K, C]) ≅ 𝒦(X ⊗ K, C) sends inner letters to inner letters.
 
-With both, `ord` on C kills the transposed letter. The transposition is a bijection on cells, and post-composition with the pullback leg is injective on cells, so ℓ is trivial. So C `ord` ⟹ Hom_C(a, b) `ord`, and likewise for `iord` and the splits, **conditional on (PW) and (PT)**.
+With both, `ord` on C kills the transposed letter. The transposition is a bijection on cells, and post-composition with the pullback leg is injective on cells, so ℓ is trivial. So C `ord` ⟹ Hom_C(a, b) `ord`, and likewise for `iord`, **conditional on (PT)** (step 1 needs nothing under §9).
 - In strict Gray-enriched categories and strict ω-categories both statements hold, since both sides are identities. So the clause is sound in the strict models of chapter 3 that factor through 𝔉.
 - (PT) is the same kind of statement as (PW): exterior transport of letters along a structural operation, here the Gray cylinder rather than whiskering. If r3 Q4 is answered by a uniform argument over the heads, (PT) should follow the same way. It is not added to the outbox prompt, which is phrased for free algebras on pasting diagrams, where the cylinder is not available. It stays an in-house item under S36(a).
 - Until then the kernel keeps the existing route: Hom_C(a, b) is `ord` when C is `trunc 2` (through `trunc`, unconditional).
@@ -277,4 +279,59 @@ The weak reading of the marks in an oriented (∞, ω)-category 𝒦 whose homs 
 - `iord`: every inner letter into C is invertible.
 - `ord`: for every context Γ landing in C, the algebra map F_{V+S}(Γ) → 𝒦 sends each inner letter to an identity up to a contractible space of choices. Equivalently, it factors through the Gray quotient 𝔉(Γ) on the homs into C, essentially uniquely. This is the reading under which (COH-ord) is interpreted through the two-tier interpretation of the full subcategory on the `ord` objects (`ord-recovers-two-tier.md` §5).
 
-The entailments of §2 hold in this reading by the same dimension count (Lemma 2.1). The open part is soundness of the per-former clauses in this reading for `ord` (limits need the weak form of (PW)), owned by T1M under S36(d).
+The entailments of §2 hold in this reading by the same dimension count (Lemma 2.1). The open part is soundness of the per-former clauses in this reading for `ord`, owned by T1M under S36(d). This reading is already contextual (it quantifies over every context landing in C), so the limit clause does not need a weak form of (PW) (§9.3). What remains for limits is the coherent version of "legs jointly detect identities".
+
+## 9. The contextual reading of the inner marks, and (PW) after the r3 answer (S36(a); T1M, 2026-12-14)
+
+### 9.1 What the r3 answer showed
+
+The verified answer `conjectures/answered/free-model-invertibility-r3-2026-12-14.md` (Q4) shows that (PW) of §3.4 fails in V, for every S. Exterior left 1-whiskering does not preserve the degree-5 naturality head: p ▷ N_L(X, G) ≠ N_L(p ▷ X, p ▷ G). For the outer join it fails already in degree 4: p ▷ h(A, B) ≠ h(p ▷ A, B). The cause is that the presentation has no transport equations for these heads. It is not a semantic obstruction.
+
+§3.4 needed (PW) only because it read the inner marks on **bare** letters: "ord on C" meant that a letter ℓ(A, B) with operands in the homs into C is trivial. The leg image q ▷ ℓ of a letter into a limit is not bare, so reading D's mark on it needed (PW).
+
+### 9.2 The contextual reading (adopted as the definition)
+
+Write π for the Gray projection F_V(Γ) → 𝔉(Γ) on a pasting diagram Γ with last object aₙ.
+
+> **C is `ord`** iff for every pasting diagram Γ and every algebra map φ : F_V(Γ) → 𝒦 with φ(aₙ) = C, φ sends every cell c of a hom (aᵢ, aₙ) with π(c) an identity to an identity.
+> **C is `iord`**: the same with "to an invertible cell".
+
+*Equivalent form.* Every cell of F_V(Γ) is a path of contextual letters (a head applied to operands, with pads at every lower rank, exterior pads included). In the free strict structure 𝔉(Γ), an identity is not a composite of non-identities, so a path has identity Gray image iff each of its letters does. So the definition is equivalent to: φ kills (inverts) every *contextual* inner letter landing in aₙ, in the semantic sense of the r3 answer (Gray image an identity). That is exactly the designated set O_triv (O_inv) of the r3 prompt and of E15's F_m.
+
+*Why this is the reading the mixed rule needs.* The exact mixed form of (COH-ord) (E15's F_m(Γ), spec §2.3; the kernel currently uses a weaker sound sub-procedure for mixed heads) kills, in the side condition, every contextual inner letter landing in an `ord` object. That includes q ▷ ℓ, where ℓ is an inner letter of an earlier hom into an unmarked object and q is a 1-cell into the marked one. For the factorization argument of `design-decisions.md` §1.8 to apply, the model must kill φ(q ▷ ℓ) = φ(q) ▷ φ(ℓ). The bare reading does not give that without a right-pad transport law, which fails in V like (PW). So under the bare reading the exact mixed rule would be unsound. The contextual reading is the one E15's target needs. For the all-`ord` form of (COH-ord) the two readings agree, since every hom of the context then lands in an `ord` object and whiskering preserves identities.
+
+*Entailments.* §2 is unchanged. A cell with identity Gray image has global degree ≥ 3, i.e. hom-dimension ≥ 2 in 𝒦(φ(a₀), C) (Lemma 2.1 extended to contextual letters: a pad does not lower the degree). So `trunc n ⇒ ord` (n ≤ 1) and `grpd_k ⇒ iord` (k ≤ 2) hold as before. In 𝔉-models and strict ω-categories every object is `ord`, as before.
+
+### 9.3 The inner half of (O-lim), with no (PW)
+
+**Proposition 9.3 [proved, at the level of §3.4].** In every algebra of every admissible theory, under the reading of 9.2, a limit (any marking) of `ord` (`iord`) objects is `ord` (`iord`).
+
+*Proof.* Let φ : F_V(Γ) → 𝒦 with φ(aₙ) = L = lim D, and c a cell of a hom (aᵢ, aₙ) with π(c) = 1. As in the `trunc` half of §3.4, a cell of 𝒦(X, L) is determined by its components:
+- at each vertex v, q_v ▷ (–), the post-whiskering by the leg;
+- where the cone is lax, for each edge f : v → w with cone cell λ_f : f q_v ⇒ q_w, the interchange of λ_f with the cell.
+
+It is an identity (invertible) iff every component is.
+
+1. *Vertex components.* Let Γ′ = Γ ∨ [1], with the new 1-generator q : aₙ → aₙ₊₁. φ extends to φ′ with q ↦ q_v and aₙ₊₁ ↦ D_v. The cell q ▷ c of F_V(Γ′) is the image of c under the generator-preserving inclusion, whiskered. Its Gray image is q ▷ π(c) = 1 and it lands in aₙ₊₁, so `ord` on D_v gives φ′(q ▷ c) = q_v ▷ φ(c) = 1.
+2. *Edge components.* Let Γ″ = Γ ∨ ΣD¹, with a new 2-generator λ : g ⇒ g′ between two new 1-generators aₙ → aₙ₊₁. Send g ↦ f q_v (a composite, which is allowed: φ″ only has to be an algebra map), g′ ↦ q_w, λ ↦ λ_f, aₙ₊₁ ↦ D_w. The interchange of λ with c is a cell of F_V(Γ″) whose Gray image is the Gray interchange of λ with an identity, so an identity. It lands in aₙ₊₁, so `ord` on D_w kills its image, which is the edge component.
+
+All components are identities (invertible), so φ(c) is too. ∎
+
+No step moves a pad across a head. Step 1 whiskers the cell c as a whole and asks D_v's mark about the padded cell, which the contextual reading covers directly. (PW) would be needed only to rewrite q ▷ ℓ(A, B) as the bare ℓ(q ▷ A, q ▷ B).
+
+### 9.4 Decision on transport laws
+
+The r3 answer leaves two options open: add head-transport equations to the theory (the transport closure V^tr), or keep the inner half of the limit rule independent of (PW). By 9.3, the second option costs nothing: the clause holds in every admissible theory. The kernel therefore **keeps V** and the inner half of (O-lim), with the marks read as in 9.2. This is the most general option (standard 4): the class of models stays every algebra of every admissible theory.
+
+Transport laws would still matter for:
+- *the Hom clause* (§8.2), now conditional on (PT) alone: does transposition along the cotensor send contextual inner letters to contextual inner letters?
+- *INIT with an inner mark on X* (S36(b)). Proposition U3.2 (`unified-engine.md`) obtained locality from (PW). Under the contextual reading, `ord` quantifies over diagrams whose other objects are arbitrary, so locality for a set of maps between compact objects is not automatic. What INIT needs is reflectivity of the `ord` class. By the reflection theorem (Adámek–Rosický 2.48), in a locally presentable 𝒦 it suffices that the class be closed under limits (9.3) and λ-filtered colimits for some λ. The filtered-colimit closure is the open step.
+
+Whether V^tr is admissible is asked as Q3 of `conjectures/outbox/free-model-invertibility-r4.md`. If it is, (PT) and the INIT step can be stated over V^tr-algebras without changing the kernel's side-condition theory.
+
+### 9.5 Open, after this section
+
+- (b) INIT with `X : ⋆^{iord}` or `⋆^{ord}`: closure of the contextual class under λ-filtered colimits in locally presentable strict models (then reflective, by 9.3 and the reflection theorem); in-house, T1M.
+- (c) the Hom clause: (PT); in-house, T1M; tied to r4 Q3.
+- (d) the weak reading: the coherent version of 9.3; in-house, T1M.
+- The Agda field comments for `lim-innId` / `lim-innInv` in `Uniform/ObjectMarks.agda` now cite §9 instead of (PW). The split atoms were removed (ledger S48).

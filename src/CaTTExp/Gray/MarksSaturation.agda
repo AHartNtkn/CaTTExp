@@ -24,7 +24,8 @@
 --                    the ps* factor of (PS-fac). (OBJ-k) is kept.)
 --    `checkEv` decides it by structural recursion on the evidence. The
 --    evidence `jud` coincides with the judgment by definition
---    (`jud-conservative`, which holds by refl), and the layer fixes both
+--    (`jud-conservative`, via `judgeM-conservative`: the checker reads
+--    term marks, `checkEv ms = checkEvT ms []`), and the layer fixes both
 --    examples. inv-intro checks that the evidence terms s, s′, l, r are
 --    well-typed in Γ with the certified checker (`wt`).
 --
@@ -45,7 +46,8 @@
 --    whiskering in diagrammatic order: tq := t ◃₀ q, w′s := w′ ;₀ s),
 --    x : a → b (r3 states the criterion for this two-object action as
 --    well as for b = a) and f : 1_x ⇛ 1_x. The checker checks the
---    shapes, the evidence for the four hypotheses, a nonempty prefix
+--    shapes, that the four hypothesis cells are well typed, the
+--    evidence for the four hypotheses, a nonempty prefix
 --    list with in-range successor indices and checked comparisons
 --    w ⇒ σ(w)s, and that the cell is w₀f. Soundness is the clock
 --    criterion of the r3 answer, on paper, not encoded. Example 4 is the
@@ -65,6 +67,7 @@ module CaTTExp.Gray.MarksSaturation where
 open import CaTTExp.Prelude
 open import CaTTExp.Gray.Pure
 open import CaTTExp.Gray.Marks ∅
+open import CaTTExp.Gray.MarksTermJudge
 open import CaTTExp.Gray.Examples
   using (HComp; ichTy; comp; idc; vcomp; D₁)
 open import CaTTExp.DerivedBoundary using (rwT; lwT)
@@ -125,76 +128,84 @@ upInv _       []       = []
 upInv zero    (j ∷ js) = ip true (jps j) (jpss j) ∷ js
 upInv (suc n) (j ∷ js) = j ∷ upInv n js
 
+-- the word at index k of W
+nthW : Nat → List (Tm × Nat × Tm × Ev) → Maybe Tm
+nthW _       []                    = nothing
+nthW zero    ((w , _ , _ , _) ∷ _) = just w
+nthW (suc k) (_ ∷ ws)              = nthW k ws
+
 mutual
-  checkEv : Marks → Ctx → Tm → Ev → Bool
-  checkEv ms Γ t jud = (ms , Γ) ⊢ t inv
-  checkEv ms Γ t (inv₁ s s′ l r eL eR) = intro₁ ms Γ t s s′ l r (typeOf Γ t) eL eR
-  checkEv ms Γ t (inv₂ s s′ l r eL eR) = intro₂ ms Γ t s s′ l r (typeOf Γ t) eL eR
-  checkEv ms Γ t (invN s s′ l r eL eR) = introN ms Γ t s s′ l r (typeOf Γ t) eL eR
-  checkEv ms Γ c (clock u v f t s e₁ e₂ e₃ e₄ W) =
-    clockOK ms Γ c u v f t s (typeOf Γ s) (typeOf Γ f) e₁ e₂ e₃ e₄ W
-  checkEv ms Γ (coh Θ (arr A t u) γ) (can es) =
-    invC Θ A t u (upgrade ms Γ (subList γ) es (judgeSub (fuelOf Γ (coh Θ (arr A t u) γ)) ms Γ γ))
+  checkEvT : Marks → TMarks → Ctx → Tm → Ev → Bool
+  checkEvT ms tm Γ t jud = jinv (judgeM (fuelOf Γ t) ms tm Γ t)
+  checkEvT ms tm Γ t (inv₁ s s′ l r eL eR) = intro₁ ms tm Γ t s s′ l r (typeOf Γ t) eL eR
+  checkEvT ms tm Γ t (inv₂ s s′ l r eL eR) = intro₂ ms tm Γ t s s′ l r (typeOf Γ t) eL eR
+  checkEvT ms tm Γ t (invN s s′ l r eL eR) = introN ms tm Γ t s s′ l r (typeOf Γ t) eL eR
+  checkEvT ms tm Γ c (clock u v f t s e₁ e₂ e₃ e₄ W) =
+    clockOK ms tm Γ c u v f t s (typeOf Γ s) (typeOf Γ f) e₁ e₂ e₃ e₄ W
+  checkEvT ms tm Γ (coh Θ (arr A t u) γ) (can es) =
+    invC Θ A t u (upgrade ms tm Γ (subList γ) es (judgeSubM (fuelOf Γ (coh Θ (arr A t u) γ)) ms tm Γ γ))
     ∨ objRule ms (just (arr A t u [ γ ]ty))
-  checkEv ms Γ _ (can es) = false
+  checkEvT ms tm Γ _ (can es) = false
 
   -- ICaTT's inv-intro for t : a → b.
-  intro₁ : Marks → Ctx → (t s s′ l r : Tm) → Maybe Ty → Ev → Ev → Bool
-  intro₁ ms Γ t s s′ l r (just (arr ⋆ a b)) eL eR =
+  intro₁ : Marks → TMarks → Ctx → (t s s′ l r : Tm) → Maybe Ty → Ev → Ev → Bool
+  intro₁ ms tm Γ t s s′ l r (just (arr ⋆ a b)) eL eR =
        wt Γ s ∧ wt Γ s′ ∧ wt Γ l ∧ wt Γ r
      ∧ eqTy (typeOf Γ s)  (arr ⋆ b a)
      ∧ eqTy (typeOf Γ s′) (arr ⋆ b a)
      ∧ eqTy (typeOf Γ l)  (arr (arr ⋆ b b) (comp b a s b t) (idc b))
      ∧ eqTy (typeOf Γ r)  (arr (arr ⋆ a a) (comp a b t a s′) (idc a))
-     ∧ checkEv ms Γ l eL ∧ checkEv ms Γ r eR
-  intro₁ ms Γ t s s′ l r _ eL eR = false
+     ∧ checkEvT ms tm Γ l eL ∧ checkEvT ms tm Γ r eR
+  intro₁ ms tm Γ t s s′ l r _ eL eR = false
 
   -- ICaTT's inv-intro for a 2-cell t : f ⇒ g : X → Y.
-  intro₂ : Marks → Ctx → (t s s′ l r : Tm) → Maybe Ty → Ev → Ev → Bool
-  intro₂ ms Γ t s s′ l r (just (arr (arr ⋆ X Y) f g)) eL eR =
+  intro₂ : Marks → TMarks → Ctx → (t s s′ l r : Tm) → Maybe Ty → Ev → Ev → Bool
+  intro₂ ms tm Γ t s s′ l r (just (arr (arr ⋆ X Y) f g)) eL eR =
        wt Γ s ∧ wt Γ s′ ∧ wt Γ l ∧ wt Γ r
      ∧ eqTy (typeOf Γ s)  (arr (arr ⋆ X Y) g f)
      ∧ eqTy (typeOf Γ s′) (arr (arr ⋆ X Y) g f)
      ∧ eqTy (typeOf Γ l)  (arr (arr (arr ⋆ X Y) g g) (vcomp X Y g f s g t) (id2 X Y g))
      ∧ eqTy (typeOf Γ r)  (arr (arr (arr ⋆ X Y) f f) (vcomp X Y f g t f s′) (id2 X Y f))
-     ∧ checkEv ms Γ l eL ∧ checkEv ms Γ r eR
-  intro₂ ms Γ t s s′ l r _ eL eR = false
+     ∧ checkEvT ms tm Γ l eL ∧ checkEvT ms tm Γ r eR
+  intro₂ ms tm Γ t s s′ l r _ eL eR = false
 
   -- ICaTT's inv-intro for t : u → v of any dimension (u, v : A):
   -- l : s ; t → 1_v and r : t ; s′ → 1_u, composites along dim A.
-  introN : Marks → Ctx → (t s s′ l r : Tm) → Maybe Ty → Ev → Ev → Bool
-  introN ms Γ t s s′ l r (just (arr A u w)) eL eR =
+  introN : Marks → TMarks → Ctx → (t s s′ l r : Tm) → Maybe Ty → Ev → Ev → Bool
+  introN ms tm Γ t s s′ l r (just (arr A u w)) eL eR =
        wt Γ s ∧ wt Γ s′ ∧ wt Γ l ∧ wt Γ r
      ∧ eqTy (typeOf Γ s)  (arr A w u)
      ∧ eqTy (typeOf Γ s′) (arr A w u)
      ∧ eqTy (typeOf Γ l)  (arr (arr A w w) (compN (dim A) s (arr A w u) w t) (idN w A))
      ∧ eqTy (typeOf Γ r)  (arr (arr A u u) (compN (dim A) t (arr A u w) u s′) (idN u A))
-     ∧ checkEv ms Γ l eL ∧ checkEv ms Γ r eR
-  introN ms Γ t s s′ l r _ eL eR = false
+     ∧ checkEvT ms tm Γ l eL ∧ checkEvT ms tm Γ r eR
+  introN ms tm Γ t s s′ l r _ eL eR = false
 
   -- (INV-clock) in the setting of the verified r3 answer: s, t and the
   -- words are endomorphisms of an object a, acting by pre-composition
   -- (left whiskering, diagrammatic order: tq := t ◃₀ q, and the word
   -- w′s := w′ ;₀ s acts as s first, then w′); x : a → b, possibly b = a,
   -- and f : 1_x ⇛ 1_x a cell of hom degree two in the hom (a, b).
-  -- Checked: the shapes, evidence that u;v, (tu);(tv), (tv);(tu) and tf
-  -- are invertible, a nonempty W whose successor indices are in range,
-  -- for each entry a word w : a → a and a comparison w ⇒ σ(w)s with
+  -- Checked: the shapes, that the four cells u;v, (tu);(tv), (tv);(tu)
+  -- and tf are well typed (so that the checks substitute, MarksEvSubst)
+  -- with evidence that they are invertible, a nonempty W whose
+  -- successor indices are in range, for each entry a word w : a → a and a comparison w ⇒ σ(w)s with
   -- evidence, and that the cell is w₀f.
-  clockOK : Marks → Ctx → (c u v f t s : Tm) → Maybe Ty → Maybe Ty →
+  clockOK : Marks → TMarks → Ctx → (c u v f t s : Tm) → Maybe Ty → Maybe Ty →
             Ev → Ev → Ev → Ev → List (Tm × Nat × Tm × Ev) → Bool
-  clockOK ms Γ c u v f t s (just (arr ⋆ a a′)) (just (arr (arr (arr ⋆ a″ b) i i′) j j′))
+  clockOK ms tm Γ c u v f t s (just (arr ⋆ a a′)) (just (arr (arr (arr ⋆ a″ b) i i′) j j′))
           e₁ e₂ e₃ e₄ W@((w₀ , _ , _ , _) ∷ _) =
        (a ==Tm a′) ∧ (a ==Tm a″)
      ∧ wt Γ u ∧ wt Γ v ∧ wt Γ f ∧ wt Γ t ∧ wt Γ s
      ∧ eqTy (typeOf Γ t) A₀
      ∧ eqTy (typeOf Γ u) (arr A₀ s t) ∧ eqTy (typeOf Γ v) (arr A₀ t s)
      ∧ (j ==Tm j′) ∧ (j ==Tm idN i Ax) ∧ (i ==Tm i′)
-     ∧ checkEv ms Γ (compN 1 u (arr A₀ s t) s v) e₁
-     ∧ checkEv ms Γ (compN 1 tu TU tsW tv) e₂
-     ∧ checkEv ms Γ (compN 1 tv TV ttW tu) e₃
-     ∧ checkEv ms Γ tf e₄
-     ∧ wordsOK W
+     ∧ wt Γ uv ∧ wt Γ tutv ∧ wt Γ tvtu ∧ wt Γ tf
+     ∧ checkEvT ms tm Γ uv e₁
+     ∧ checkEvT ms tm Γ tutv e₂
+     ∧ checkEvT ms tm Γ tvtu e₃
+     ∧ checkEvT ms tm Γ tf e₄
+     ∧ wordsOK ms tm Γ a s W W
      ∧ (c ==Tm act w₀)
     where
       A₀ Ax : Ty
@@ -215,37 +226,43 @@ mutual
       F = arr (arr Ax i i) j j
       act : Tm → Tm                    -- w f := w ◃₀ f
       act w = lwT 0 2 w a f F
-      tf : Tm
-      tf = act t
-      nthW : Nat → List (Tm × Nat × Tm × Ev) → Maybe Tm
-      nthW _       []                  = nothing
-      nthW zero    ((w , _ , _ , _) ∷ _) = just w
-      nthW (suc k) (_ ∷ ws)            = nthW k ws
-      wordsOK : List (Tm × Nat × Tm × Ev) → Bool
-      wordsOK [] = true
-      wordsOK ((w , k , cmp , e) ∷ ws) =
-        entryOK (nthW k W) ∧ wordsOK ws
-        where
-          entryOK : Maybe Tm → Bool
-          entryOK nothing   = false
-          entryOK (just w′) =
-               wt Γ w ∧ eqTy (typeOf Γ w) A₀ ∧ wt Γ cmp
-             ∧ eqTy (typeOf Γ cmp) (arr A₀ w (comp a a w′ a s))   -- w ⇒ w′ ; s
-             ∧ checkEv ms Γ cmp e
-  clockOK ms Γ c u v f t s _ _ e₁ e₂ e₃ e₄ W = false
+      tf uv tutv tvtu : Tm
+      tf   = act t
+      uv   = compN 1 u (arr A₀ s t) s v
+      tutv = compN 1 tu TU tsW tv
+      tvtu = compN 1 tv TV ttW tu
+  clockOK ms tm Γ c u v f t s _ _ e₁ e₂ e₃ e₄ W = false
+
+  -- the entries of W: for each, a word w : a → a and a comparison
+  -- w ⇒ w′ ; s with evidence, where w′ is the word at the entry's index
+  wordsOK : Marks → TMarks → Ctx → (a s : Tm) → List (Tm × Nat × Tm × Ev) → List (Tm × Nat × Tm × Ev) → Bool
+  wordsOK ms tm Γ a s W [] = true
+  wordsOK ms tm Γ a s W ((w , k , cmp , e) ∷ ws) =
+    entryOK ms tm Γ a s w cmp e (nthW k W) ∧ wordsOK ms tm Γ a s W ws
+
+  entryOK : Marks → TMarks → Ctx → (a s w cmp : Tm) → Ev → Maybe Tm → Bool
+  entryOK ms tm Γ a s w cmp e nothing   = false
+  entryOK ms tm Γ a s w cmp e (just w′) =
+       wt Γ w ∧ eqTy (typeOf Γ w) (arr ⋆ a a) ∧ wt Γ cmp
+     ∧ eqTy (typeOf Γ cmp) (arr (arr ⋆ a a) w (comp a a w′ a s))   -- w ⇒ w′ ; s
+     ∧ checkEvT ms tm Γ cmp e
 
   -- upgrade the argument judgments by checked evidence
-  upgrade : Marks → Ctx → List Tm → List (Nat × Ev) → List IP → List IP
-  upgrade ms Γ ts []             js = js
-  upgrade ms Γ ts ((i , e) ∷ es) js = upgrade ms Γ ts es (upAt (nthTm i ts) i e js)
+  upgrade : Marks → TMarks → Ctx → List Tm → List (Nat × Ev) → List IP → List IP
+  upgrade ms tm Γ ts []             js = js
+  upgrade ms tm Γ ts ((i , e) ∷ es) js = upgrade ms tm Γ ts es (upAt (nthTm i ts) i e js)
     where
     upAt : Maybe Tm → Nat → Ev → List IP → List IP
-    upAt (just a) i e js = if checkEv ms Γ a e then upInv i js else js
+    upAt (just a) i e js = if checkEvT ms tm Γ a e then upInv i js else js
     upAt nothing  i e js = js
+
+-- The checker of the evidence layer, over variable marks only.
+checkEv : Marks → Ctx → Tm → Ev → Bool
+checkEv ms Γ = checkEvT ms [] Γ
 
 -- The evidence layer is conservative over the judgment.
 jud-conservative : ∀ ms Γ t → checkEv ms Γ t jud ≡ (ms , Γ) ⊢ t inv
-jud-conservative ms Γ t = refl
+jud-conservative ms Γ t = cong jinv (judgeM-conservative (fuelOf Γ t) ms Γ t)
 
 -- The general builders agree with the dimension-1 and -2 ones, so the
 -- general inv-intro decides exactly what inv₁ and inv₂ decide there.

@@ -341,6 +341,10 @@ import CaTTExp.Gray.MarksExamples
 import CaTTExp.Gray.MarksSaturation
 import CaTTExp.Gray.MarksTerm
 import CaTTExp.Gray.MarksTermSubst
+import CaTTExp.Gray.MarksTermJudge
+import CaTTExp.Gray.MarksEvSubst
+import CaTTExp.Gray.MarksTermFuel
+import CaTTExp.Gray.MarksTermClosure
 import CaTTExp.Gray.MarkSchemes
 import CaTTExp.Schemes.Tower
 import CaTTExp.Gray.MarksSubst

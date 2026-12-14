@@ -97,6 +97,8 @@ import CaTTExp.Gray.Biclosed.Steiner.LoopFree
 import CaTTExp.Gray.Biclosed.Steiner.LoopFreeTensor
 import CaTTExp.Gray.Biclosed.Steiner.LoopFreeExamples
 import CaTTExp.Gray.Biclosed.Steiner.LoopFreeObstruction
+import CaTTExp.Gray.Biclosed.Steiner.LoopFreeTensorOdd
+import CaTTExp.Gray.Biclosed.Steiner.LoopFreeOddExamples
 import CaTTExp.Gray.Biclosed.Mirror
 import CaTTExp.Gray.Biclosed.FunSets
 import CaTTExp.Gray.Biclosed.ShapeRow

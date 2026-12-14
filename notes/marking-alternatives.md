@@ -394,7 +394,4 @@ Anthony asked why invertibility is not handled like any other declared infinite 
 
 This is how ICaTT handles it in effect, since its evidence is a term. It adds no definitional equality. The semantics is unchanged: a term mark is a cell that is invertible (or pseudo) in every model, by its evidence.
 
-**Status and owner (T1M).** The counterexample is on paper. Next:
-1. encode it by evaluation in `Gray/MarksSaturation.agda`;
-2. encode term marks;
-3. prove admissibility in Agda.
+**Status and owner (T1M).** The step that evidence cannot reach is **Agda-checked by evaluation** (`Gray/MarksSaturation.agda`, Example 5): over Δ, z is `ps*`; over Γ, x has checked evidence, but x is not derivably `inv` and z′ is `ps` without being `ps*`. That no evidence at all certifies α ⊗ z over Γ is the paper argument above. Next: encode term marks, and prove admissibility in Agda.

@@ -545,3 +545,66 @@ module Ex4 where
   _ = refl
   _ : checkEv msc Γc fₐ (clock uₐ vₐ fₐ pₐ sₐ E₁ E₂ E₃ E₄ W) ≡ false
   _ = refl
+
+------------------------------------------------------------------------
+-- Example 5 (S21 (c), notes/marking-alternatives.md §12): the step of
+-- the substitution counterexample that evidence cannot reach. Over Δ,
+-- with x marked inv, a ps-marked z : x ⇛ x is ps* (its boundary is inv,
+-- hence ps*). Over Γ, x is unmarked but has checked inverse data, and
+-- the ps-marked z′ : x ⇛ x is not ps*: the judgment of z′'s boundary
+-- reads only variable marks, and no evidence form upgrades it. (PS-fac)
+-- needs the later factor ps*, so α ⊗ z is inv over Δ and its image is
+-- not derivably inv over Γ by `jud`; that no other evidence certifies
+-- it is argued on paper in §12, not checked here.
+-- Δ: a0 b1, g2 g′3 : a → b, x4 : g ⇒ g′, z5 : x ⇛ x.
+-- Γ: a0 b1, g2 g′3, x4 : g ⇒ g′, y5 : g′ ⇒ g, l6 : y;x → 1_{g′},
+--    r7 : x;y → 1_g, z8 : x ⇛ x.
+
+module Ex5 where
+  a₅ b₅ g₅ g′₅ x₅ y₅ : Tm
+  a₅  = v 0
+  b₅  = v 1
+  g₅  = v 2
+  g′₅ = v 3
+  x₅  = v 4
+  y₅  = v 5
+
+  Ab : Ty
+  Ab = arr ⋆ a₅ b₅
+
+  X : Ty
+  X = arr Ab g₅ g′₅
+
+  Δ₅ : Ctx
+  Δ₅ = ε ▸ ⋆ ▸ ⋆ ▸ Ab ▸ Ab ▸ X ▸ arr X x₅ x₅
+
+  msΔ : Marks
+  msΔ = (4 , minv) ∷ (5 , mps) ∷ []
+
+  Γ₅ : Ctx
+  Γ₅ = ε ▸ ⋆ ▸ ⋆ ▸ Ab ▸ Ab ▸ X ▸ arr Ab g′₅ g₅
+         ▸ arr (arr Ab g′₅ g′₅) (compN 1 y₅ (arr Ab g′₅ g₅) g′₅ x₅) (idN g′₅ Ab)
+         ▸ arr (arr Ab g₅ g₅) (compN 1 x₅ X g₅ y₅) (idN g₅ Ab)
+         ▸ arr X x₅ x₅
+
+  msΓ : Marks
+  msΓ = (6 , minv) ∷ (7 , minv) ∷ (8 , mps) ∷ []
+
+  _ : is-just (checkCtx Δ₅) ≡ true
+  _ = refl
+  _ : is-just (checkCtx Γ₅) ≡ true
+  _ = refl
+
+  -- over Δ: z is ps*
+  _ : (msΔ , Δ₅) ⊢ v 5 ps* ≡ true
+  _ = refl
+  -- over Γ: x carries its mark by checked evidence …
+  _ : checkEv msΓ Γ₅ x₅ (invN y₅ y₅ (v 6) (v 7) jud jud) ≡ true
+  _ = refl
+  -- … but x is not derivably inv, and z′ is ps but not ps*
+  _ : (msΓ , Γ₅) ⊢ x₅ inv ≡ false
+  _ = refl
+  _ : (msΓ , Γ₅) ⊢ v 8 ps ≡ true
+  _ = refl
+  _ : (msΓ , Γ₅) ⊢ v 8 ps* ≡ false
+  _ = refl

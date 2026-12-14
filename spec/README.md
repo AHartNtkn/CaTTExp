@@ -22,7 +22,7 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 ## The two layers
 
 - The **kernel** is the set of judgments and rules that a checker must implement and that the semantics interprets. It has no defaults, no implicit arguments, no notation and no elaboration. Everything in a kernel chapter is stated so that it can be decided mechanically.
-- The **surface** is what a person writes. Besides notation, defaults and implicit arguments, it may have computation rules the kernel lacks. An example is strict associators and unitors. Interchange can never be strictified over L, and associators and unitors may be definitional only where every object is `ord` (§0.5, Q0.3).
+- The **surface** is what a person writes. Besides notation, defaults and implicit arguments, it may have computation rules the kernel lacks. The adopted surface has no definitional strictness. Associators, unitors and other accepted coherences are inserted automatically as kernel terms (§0.5, Q0.3).
   - Every surface feature, and every other extension of the kernel, comes with a proof that it is **conservative** over the kernel, and that proof is formalized. Its output is then trusted on the strength of that proof, not re-checked by the kernel term by term.
   - Everything is formalized: the kernel, its checker, and every extension.
   - This spec makes **no** surface decisions. Each chapter ends with a section *Open surface questions*, which lists the choices a surface language must make, with the options and a practical comparison, and leaves the choice open.

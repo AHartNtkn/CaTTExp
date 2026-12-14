@@ -35,14 +35,14 @@
 -- indexing computad and marking (verified split-ord-lax-limits-all-shapes
 -- answer, Q1: genuine lax limits reflect identities and strict inverses
 -- in positive hom degree). For split (`lim-spl`) it is proved on paper
--- under the reading P = ord ∨ H of `split` (§10 there, ledger S48(c);
--- same answer, Q2), for every shape and marking. Under the bare instance
--- reading it is false (split-objects-lax-limits answer, §3–6).
--- `innId⇒spl` (Base: `ord` ⇒ P) holds because P is a disjunction with
--- `ord` as a disjunct. P ⇒ (I) (the instances the kernel uses): the H
--- disjunct gives (I) at C by taking B = C; the `ord` disjunct gives it
--- because both sides of each law are pure inner (Agda at degree 4:
--- SplitMarks.Degree4). The limit facts are for genuine lax limits. Still open: `mu-decl` for the
+-- under the reading ParObsSplit of `split` (§10 there, ledger S48(c);
+-- verified local-marks-lax-limits answer, Part C), for every genuine
+-- finite lax limit and marking. Under the bare instance reading it is
+-- false (split-objects-lax-limits answer, §3–6).
+-- `innId⇒spl` (Base: `ord` ⇒ ParObsSplit) is verified in the same answer.
+-- ParObsSplit ⇒ (I) (the instances the kernel uses) is the empty
+-- observation; `ord` ⇒ (I) holds because both sides of each law are pure
+-- inner (Agda at degree 4: SplitMarks.Degree4). Still open: `mu-decl` for the
 -- inner atoms (iord, ord, split) is INIT's soundness for a class
 -- not known to be closed (§3.6 there, ledger S36(b)); for trunc and grpd
 -- atoms `mu-decl` is INIT's soundness for reflective classes (§9.1).
@@ -533,9 +533,10 @@ record Base : Set₁ where
     inner-id   : ∀ C → (∀ j → T (3 ≤? j) → IdAt C j)  → InnId C
     inner-inv  : ∀ C → (∀ j → T (3 ≤? j) → InvAt C j) → InnInv C
     innId⇒inv  : ∀ C → InnId C → InnInv C
-    -- Spl C reads `split` as P(C) = ord(C) ∨ H(C) (object-marks.md §10),
-    -- where H(C): every object with a 1-cell into C satisfies the Split
-    -- instances landing in it. innId⇒spl is `ord` ⇒ P (a disjunct).
+    -- Spl C reads `split` as ParObsSplit(C) (object-marks.md §10): every
+    -- pair of Split sides observed by a finite word of postwhiskerings and
+    -- cut-0 principals, landing at C, is equal whenever the two observed
+    -- values are parallel. innId⇒spl is `ord` ⇒ ParObsSplit (verified).
     innId⇒spl   : ∀ C → InnId C → Spl C
 
 module Semantics (B : Base) where
@@ -618,7 +619,7 @@ record Formers (B : Base) : Set₁ where
     lim-inv   : ∀ vs j → AllO vs (λ v → InvAt v j) → InvAt (limₘ vs) j
     lim-innId  : ∀ vs → AllO vs InnId  → InnId (limₘ vs)            -- §9.3; every shape (verified, Q1)
     lim-innInv : ∀ vs → AllO vs InnInv → InnInv (limₘ vs)           -- §9.3; every shape (verified, Q1)
-    lim-spl    : ∀ vs → AllO vs Spl → Spl (limₘ vs)                  -- §10, reading P = ord ∨ H, every shape (verified, Q2)
+    lim-spl    : ∀ vs → AllO vs Spl → Spl (limₘ vs)                  -- §10, ParObsSplit, every shape (verified)
     cop-tr    : ∀ A B t → T (2 ≤? t) → Holds A (trunc t) → Holds B (trunc t) →
                 Holds (copₘ A B) (trunc t)                           -- T-coprod
     mu-decl   : ∀ xs ps ok → AllH (muₘ xs ps ok) xs                  -- (O-init); for inner atoms open, S36(b)
@@ -828,7 +829,7 @@ lemma-at-ℕ = md-subst ρL ρ₀ σℕ cert-ℕ (var 0) iord tt
 lemma-at-ℕ-split : T (md ρ₀ (sub σℕ (var 0)) split)
 lemma-at-ℕ-split = md-subst ρL ρ₀ σℕ cert-ℕ (var 0) split tt
 
--- (O-lim) for `split` (ledger S48(c), reading P = ord ∨ H): a limit of
+-- (O-lim) for `split` (ledger S48(c), ParObsSplit reading): a limit of
 -- `split` objects is `split`; a limit of `ord` objects is `ord`, hence
 -- `split`; a limit with an unmarked vertex is not derivably `split`.
 private

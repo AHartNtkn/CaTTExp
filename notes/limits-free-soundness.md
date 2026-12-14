@@ -554,3 +554,15 @@ So the outbox question (`gray-tensor-homotopical-polygraphs`) reduces, for globe
 |---|---|---|
 | B23-n | LSF | **closed at argument level** (this section); an independent check is welcome |
 | B21-g | LSF | open; reduced to (Cyl), the S = D¹ case of the outbox prompt (with researchers) |
+
+**REV check of §11.11 (2026-12-14).**
+
+*B23-n: pass.* The ◁-argument is correct. Killing e ⊗ x (e positive, x ∈ F) only deletes edges, and merging σ₀ ⊗ x with τ₀ ⊗ x touches only fixed elements. A fixed element of Γ occurs in a non-fixed boundary only positively, through σ₀ ⊗ ∂p_t or τ₀ ⊗ ∂p_t with ∂p_t = t − p_{∂t}. c occurs only negatively. Nothing in F reaches c. The script `tools/trn_relative_tensor_slf.py` was re-run (n ≤ 4, six shapes, all pass) and read: it builds Q_n exactly as defined. **The input marked "not re-derived" (Tr_n's generators have Q_n's chain formula) is checked here.** Tr_{k+1} = Tr_k↑{newest} adds (top_k ⊗ p_t)⁺ ↔ t_k ⊗ p_t and i ⊗ (top_k ⊗ p_t) ↔ top_{k+1} ⊗ p_t. The cylinder boundary is ∂(i ⊗ y) = y⁺ − y − i ⊗ ∂y, with i ⊗ (fixed or lower) = 0. For y = top_k ⊗ p_t, this leaves −i ⊗ ((−1)^k top_k ⊗ (−p_{∂t})) = (−1)^k i ⊗ (top_k ⊗ p_{∂t}). In D^{k+1} ⊗ K relative to F, the term is (−1)^{k+1} top_{k+1} ⊗ ∂p_t = (−1)^k top_{k+1} ⊗ p_{∂t}. The signs agree, and the face terms (t_k − s_k) ⊗ p_t match y⁺ − y. So Tr_n's complex is Q_n by induction on n. B23-n is closed at argument level.
+
+*Proposition W: pass at the level of B17's input 4.* The step "a term is determined up to equivalence by its strict image" has to be applied locally. Each e ⊗ g's type is a substitution instance, along S ⊗ χ_g, of a term over the homotopical S ⊗ Dᵐ, and Q itself need not be homotopical. So it is exactly B17's input-4 argument: fillers over homotopical local shapes are equivalent to the ∞-Gray images, then naturality in substitutions. That is the same standard as §4, which passed (§10.3).
+
+*Corollary and retract reduction: pass.* F(S ⊗ Q) ≅ S ⊗ F(Q) is Ara–Lucas's freeness of Gray tensors of polygraphs. Dᵏ → □ᵏ (atom to top atom) and the collapse □ᵏ → Dᵏ are maps of augmented directed complexes, and their composite is the identity, so naturality of the comparison applies. The induction □ᵏ ⊠ F(Q) → D¹ ⊠ (□ᵏ⁻¹ ⊗ F(Q)) → D¹ ⊗ (□ᵏ⁻¹ ⊗ F(Q)) uses (Cyl) at Q′ = □ᵏ⁻¹ ⊗ Q, which is homotopical by induction. Two small additions for the use in B21-g:
+1. B21 needs Σ(Dᵏ ⊗ Γ), so it also needs suspension to preserve homotopicality. That holds because Σ preserves the cellular homotopy pushouts and F(ΣP) = ΣF(P).
+2. B21 uses coTr's tensor orientation. If that is Γ ⊗ Dᵏ, (Cyl) must be read for Q ⊗ D¹, by the odd duality (A ⊗ B)^op ≃ B^op ⊗ A^op, which preserves homotopicality.
+
+B21-g stays open, pinned to (Cyl).

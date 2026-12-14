@@ -32,6 +32,9 @@
 -- inner atoms (iord, ord, lsplit, rsplit) is INIT's soundness for a class
 -- not known to be closed (§3.6 there, ledger S36(b)); for trunc and grpd
 -- atoms `mu-decl` is INIT's soundness for reflective classes (§9.1).
+-- Added 2026-12-14 (object-marks.md §8.1): the former `pd n` for ⟦Γ′⟧ of
+-- a pasting context of dimension n, clause (O-pd), per-former fact
+-- `pd-id` (paper, §8.1), not proved here.
 -- Added 2026-12-14 (object-marks.md §7): the former `colim` (a pseudo
 -- colimit, by its object vertices or fibres) with clause (O-colim), and
 -- the clause (O-init-g) on `mu`; their per-former facts `colim-grpd` and
@@ -205,6 +208,7 @@ data Ob : Set where
   trO             : Nat → Ob → Ob            -- ‖A‖_n, with t = n + 2
   hom             : Ob → Ob                  -- Hom_C(a, b)
   cop             : Ob → Ob → Ob             -- A ⊔ B
+  pd              : Nat → Ob                 -- ⟦Γ′⟧, Γ′ a pasting context of dimension n (O-pd)
   colim           : List Ob → Ob             -- pseudo colim^μ_Γ[γ] (every variable marked or inv),
                                              -- or the pseudo colimit over an object I, by its
                                              -- object vertices / fibres (O-colim)
@@ -390,6 +394,7 @@ mutual
   md ρ (trO t A)     m = trunc t ⊒ m                       -- T-trunc
   md ρ (hom C)       m = md ρ C (homQ m)                   -- T-hom
   md ρ (cop A B)     m = mdCop ρ A B (tlevel m)            -- T-coprod
+  md ρ (pd n)        m = trunc (suc (suc n)) ⊒ m           -- (O-pd)
   md ρ (colim vs)    m = mdG ρ vs (glevel m)                -- (O-colim)
   md ρ (mu xs ps ok) m = has xs m ∨ (ok ∧ (mdMu ρ ps (tlevel m) ∨ mdMuG ρ xs ps (glevel m)))
                                                            -- (O-init), T-init, (O-init-g)
@@ -436,6 +441,7 @@ mutual
   md-up ρ (trO t A)     a m e p = ent-trans (trunc t) a m p e
   md-up ρ (hom C)       a m e p = md-up ρ C (homQ a) (homQ m) (homQ-mono a m e) p
   md-up ρ (cop A B)     a m e p = mdCop-up ρ A B (tlevel a) (tlevel m) (tlevel-mono a m e) p
+  md-up ρ (pd n)        a m e p = ent-trans (trunc (suc (suc n))) a m p e
   md-up ρ (colim vs)    a m e p = mdG-up ρ vs (glevel a) (glevel m) (glevel-mono a m e) p
   md-up ρ (mu xs ps ok) a m e p =
     ∨-map {has xs a} {has xs m} (has-up xs a m e)
@@ -486,6 +492,7 @@ mutual
   sub σ (trO t A)     = trO t (sub σ A)
   sub σ (hom C)       = hom (sub σ C)
   sub σ (cop A B)     = cop (sub σ A) (sub σ B)
+  sub σ (pd n)        = pd n
   sub σ (colim vs)    = colim (subAll σ vs)
   sub σ (mu xs ps ok) = mu xs (subAll σ ps) ok
 
@@ -514,6 +521,7 @@ mutual
   md-subst ρ ρ′ σ c (trO t A)     m p = p
   md-subst ρ ρ′ σ c (hom C)       m p = md-subst ρ ρ′ σ c C (homQ m) p
   md-subst ρ ρ′ σ c (cop A B)     m p = mdCop-subst ρ ρ′ σ c A B (tlevel m) p
+  md-subst ρ ρ′ σ c (pd n)        m p = p
   md-subst ρ ρ′ σ c (colim vs)    m p = mdG-subst ρ ρ′ σ c vs (glevel m) p
   md-subst ρ ρ′ σ c (mu xs ps ok) m p =
     ∨-map {has xs m} {has xs m} (λ x → x)
@@ -647,6 +655,7 @@ record Formers (B : Base) : Set₁ where
     homₘ      : Obj → Obj
     copₘ      : Obj → Obj → Obj
     colimₘ    : List Obj → Obj
+    pdₘ       : Nat → Obj
     muₘ       : List Mk → List Obj → Bool → Obj
     ⊤-id      : ∀ j → IdAt ⊤ₘ j                                    -- ⊤ trunc −2
     ⊥-id      : ∀ j → T (1 ≤? j) → IdAt ⊥ₘ j                       -- ⊥ trunc −1
@@ -665,6 +674,7 @@ record Formers (B : Base) : Set₁ where
     mu-decl   : ∀ xs ps ok → AllH (muₘ xs ps ok) xs                  -- (O-init); for inner atoms open, S36(b)
     mu-tinit  : ∀ xs ps ok t → T ok → T (2 ≤? t) →
                 AllO ps (λ p → Holds p (trunc t)) → Holds (muₘ xs ps ok) (trunc t)  -- T-init
+    pd-id     : ∀ n j → T (suc (suc n) ≤? j) → IdAt (pdₘ n) j          -- (O-pd)
     colim-grpd : ∀ vs g → AllO vs (λ v → Holds v (grpd g)) → Holds (colimₘ vs) (grpd g)
                                                                      -- (O-colim): grpd is colocal
     mu-ginit  : ∀ ps ok g → T ok →
@@ -685,6 +695,7 @@ module Soundness (B : Base) (F : Formers B) where
     ⟦ trO t A ⟧     η = trₘ t (⟦ A ⟧ η)
     ⟦ hom C ⟧       η = homₘ (⟦ C ⟧ η)
     ⟦ cop A B ⟧     η = copₘ (⟦ A ⟧ η) (⟦ B ⟧ η)
+    ⟦ pd n ⟧        η = pdₘ n
     ⟦ colim vs ⟧    η = colimₘ (⟦ vs ⟧* η)
     ⟦ mu xs ps ok ⟧ η = muₘ xs (⟦ ps ⟧* η) ok
 
@@ -720,6 +731,7 @@ module Soundness (B : Base) (F : Formers B) where
         ent-sound (trₘ t (⟦ A ⟧ η)) (trunc t) m p (λ j q → tr-id t (⟦ A ⟧ η) j q)
       sound (hom C)  m p = hom-holds (⟦ C ⟧ η) m (sound C (homQ m) p)
       sound (cop A B) m p = soundCop A B m (tlevel m) refl p
+      sound (pd n)   m p = ent-sound (pdₘ n) (trunc (suc (suc n))) m p (λ j q → pd-id n j q)
       sound (colim vs) m p = soundColim vs m (glevel m) refl p
       sound (mu xs ps ok′) m p =
         ∨-elim (has xs m) (ok′ ∧ (mdMu ρ ps (tlevel m) ∨ mdMuG ρ xs ps (glevel m)))
@@ -833,6 +845,15 @@ colimG-grpd₁   : md ρ₀ (colim (var 1 ∷ ℕ ∷ [])) (grpd 0) ≡ true
 colimG-grpd₁   = refl
 colimA-grpd₁   : md ρ₀ (colim (var 0 ∷ [])) (grpd 0) ≡ false    -- A unmarked
 colimA-grpd₁   = refl
+-- (O-pd): a pasting context of dimension 1 is ord; of dimension 2 it is
+-- trunc 2 but not derivably ord.
+pd1-ord : md ρ₀ (pd 1) ord ≡ true
+pd1-ord = refl
+pd2-tr  : md ρ₀ (pd 2) (trunc 4) ≡ true
+pd2-tr  = refl
+pd2-ord : md ρ₀ (pd 2) ord ≡ false
+pd2-ord = refl
+
 -- (O-init-g): μ(X, a : G → X, s : X → X) with G a groupoid is a groupoid.
 muG-grpd₁      : md ρ₀ (mu [] (var 1 ∷ []) true) (grpd 0) ≡ true
 muG-grpd₁      = refl

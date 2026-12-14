@@ -1,5 +1,7 @@
 # Object marks on object terms (ledger S36)
 
+*2026-12-14 (ledger S48, `split-marks-review.md`): `lsplit` and `rsplit` are no longer object marks. The statements below about them are historical; the atoms are now `trunc n`, `grpd_k`, `iord`, `ord`.*
+
 Owner: MKL. Agda: `src/CaTTExp/Uniform/ObjectMarks.agda`. Spec: §3.2, §9.1.
 
 ## 0. Summary
@@ -332,4 +334,4 @@ Whether V^tr is admissible is asked as Q3 of `conjectures/outbox/free-model-inve
 - (b) INIT with `X : ⋆^{iord}` or `⋆^{ord}`: closure of the contextual class under λ-filtered colimits in locally presentable strict models (then reflective, by 9.3 and the reflection theorem); in-house, T1M.
 - (c) the Hom clause: (PT); in-house, T1M; tied to r4 Q3.
 - (d) the weak reading: the coherent version of 9.3; in-house, T1M.
-- The Agda field comments for `lim-innId` / `lim-innInv` in `Uniform/ObjectMarks.agda` now cite §9 instead of (PW). The split atoms are being removed (ledger S48).
+- The Agda field comments for `lim-innId` / `lim-innInv` in `Uniform/ObjectMarks.agda` now cite §9 instead of (PW). The split atoms were removed (ledger S48).

@@ -15,15 +15,18 @@
 -- up to their dimension, and the model's equality is pointwise
 -- equality of tables.
 --
--- `chainModel` is a FreeAll model of `presS` (SigP's sesquicategory
--- operations and equations in every degree, no comparison layer) on
--- the generators of any variable context (all types built from
--- variables), each generator read as its type's boundary table plus
--- itself at the top. By FreeAll.Soundness:
+-- `ChainEqs.chainModel` is a FreeAll model of `presS` (SigP's
+-- sesquicategory operations and equations in every degree, no
+-- comparison layer) on any generators whose tables have the right
+-- faces (`gsrc-ok`, `gtgt-ok`); `ChainEqs.sound≗`: ≐ in F_presS(Γ)
+-- implies equal tables. CaTTExp.Surface.FreeChainSep builds the
+-- generator tables of any variable context (all faces variables) and
+-- proves from this:
 --
 --   * gen-distinct: distinct generators of a variable context are not
 --     ≐ in F_presS(Γ);
---   * gen-not-id: no generator is ≐ an identity idT k c.
+--   * gen-not-id: no generator is ≐ an identity idT k c (k < its
+--     dimension).
 --
 -- So ≐ is not degenerate for presS, and Unit is not trivially
 -- satisfied at generators. This does not cover presP4ω's comparison

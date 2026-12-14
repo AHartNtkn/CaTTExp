@@ -52,7 +52,7 @@ Rule classes are those of the published CaTT variants, each with its precedent:
 - inductive judgments in the style of `⊢ps` (for example `inv`, `ps`, positivity);
 - binding formers in Lawvere's style (§0.2): one, INIT.
 
-Three kernel constructs are not yet in one of these classes, and each is an open finding rather than an accepted class: chapter 8's multimap judgment with its cut rules (ledger S40), DESC's informally shaped premises and unnamed conclusions (S41(b)), and the lax-functor context entry used by dcoh_S (S43). §1.6 lists every head.
+One kernel construct is not yet in one of these classes, and it is an open finding rather than an accepted class: chapter 8's multimap judgment with its cut rules (ledger S40). DESC is a family of heads over a computed shape, like the limit rules (S41(b)), and lax functors are substitutions into a computed context with dcoh_S derived (S43). §1.6 lists every head.
 
 *Source:* project standard 5; `notes/design-decisions.md` §1.1 (laws of T are never definitional); Anthony, spec walkthrough 2026-11-22 (surface computation rules; ledger S6, S19).
 

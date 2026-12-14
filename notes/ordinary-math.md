@@ -867,6 +867,25 @@ For lax functors between *arbitrary* objects, a context entry `F : A ⇝ B` (A a
 
 So dcoh has the same shape as L's rule (`pseudo-vs-gray.md` §3), with the lesson of both: **a directed coherence is decided by supports, not by boundaries**, and the term records its support. Under this reading the rule is sound for strict targets B through dimension 3 by Gagna (arXiv 2004.14220, Lemma 1.3.19, Thms 4.0.6, 5.0.17), and for weak B it is taken as the definition: normalised oplax functors A ⇝ B are maps `c_∞N(A) → B`. Conjecture LF is closed as stated (refuted, with the positive replacement above). The remaining question is the CaTT-side comparison, which is shared with the rest of the semantic gap.
 
+### 7.4 One mechanism: the computed context A^lax (S43) [proved here, sketch]
+
+*Added 2026-12-14 by UFREE, answering the design-preference audit (`design-preference-audit.md` §2.6): lax functors came in by two mechanisms, maps out of P^lax for finite loop-free shapes and a context entry F : A ⇝ B with dcoh_S.*
+
+The two mechanisms have the **same scope**. §7.3's A is a finite category whose nerve has finitely many non-degenerate simplices, and §7.2's P is a finite loop-free shape; in both cases the lax-functor classifier is c_∞N(A), Street's ω-categorical nerve realisation, and Λ(A) is a finite strongly loop-free unital Steiner complex (verified researcher answer, F6a). So there is one construction:
+
+**Definition (A^lax, a computed context).** For a finite category A with finitely many non-degenerate simplices, A^lax is the finite context with one variable for each non-degenerate n-simplex σ of N(A), of dimension n, whose source and target are the composites, in the earlier variables, given by the oriental boundary of σ (the atom of σ in Λ(A)). It is computed from A by recursion on n, like the shapes of chapter 5. For P a finite loop-free shape, P^lax of §7.2 is A^lax for A = ⟦P⟧'s underlying category: gluing orientals along the simplices is the same recursion.
+
+**A lax functor is a substitution.** A normalised oplax functor A ⇝ B is a substitution F : A^lax ⇒ B, equivalently a map ⟦A^lax⟧ → B (chapter 7). This needs the free object of A^lax to be c_∞N(A): Λ(A) is strongly loop-free, so A^lax is a strong-Steiner context; strong-Steiner contexts satisfy RC in every dimension, and RC is equivalent to homotopicality, so ⟦A^lax⟧ ≃ F(A^lax) = νΛ(A) = c_∞N(A) (spec chapter 4 and §5.1; `relative-coherence.md`; Campion's weak freeness, arXiv 2311.00200 Thm 5.11, gives the same).
+
+**dcoh_S is a derived term.** Let u, v be parallel n-terms over A^lax and S a set of non-degenerate (n+1)-simplices with ∂(Σ_S σ) = w_n(v) − w_n(u). In νΛ(A), a cell with (n+1)-part Σ_S σ and boundary (π(u), π(v)) exists exactly when the equation holds, and it is unique (F6a). It is a composite of the atoms σ ∈ S, so some CaTT term t over A^lax, a composite of the variables σ ∈ S whiskered by lower cells, has that strict image. Its boundary terms have the same strict images as u and v, and RC on the strong-Steiner context A^lax connects them, so pre- and post-composing with the RC cells gives a term dcoh_S(u, v) : u → v with strict image the S-cell. Different S give terms with different strict images, which is the O₃ example. The choice of t and of the RC cells is unique up to invertible cells (RC's uniqueness), so dcoh_S is well defined as a cell up to an invertible cell, which is all CaTT asks of a derived term.
+
+**Consequences.**
+- The context-entry kind F : A ⇝ B is unnecessary: it is a substitution into the computed context A^lax, and its "action on elements, arrows and higher cells" is the substitution applied to the variables of A^lax.
+- dcoh_S is not a head. It is a derived term (a coherence-style composite plus RC cells), and its support S is recorded by the term's strict image, so the reason the rule named S (the O₃ example) is kept.
+- Spec §9.8 has one mechanism; §1.6 loses the dcoh_S row and §0.3 loses the lax-functor entry as a construct outside the classes.
+
+**What stays open (S43(b)).** An object former A ↦ A^lax for *arbitrary* objects A of the system (not finite categories) is not needed by any current construction, and it is not given. Known: for (∞,2)-categories the lax 2-functor classifier exists and has a model-independent universal property (Gaitsgory–Rozenblyum's envelope; Gloßner, arXiv:2510.27557, Thm 3.6, as an initial object of a non-full subcategory of the slice); normalised oplax functors of (∞,2)-categories in two models are compared by Abellán (arXiv:2311.12746). For (∞,ω) sources no classifier is known to me. For an (∞,1)-category A the candidate is the coend ∫^{[n]∈Δ} (n-simplices of A) ⊗ O_n, which needs the groupoid core of Fun([n], A); the rules have no core former (`universe-free-principles.md` §6a), so it is not expressible yet. Row S43(b), owner UFREE.
+
 ---
 
 ## 8. Open items left by this note

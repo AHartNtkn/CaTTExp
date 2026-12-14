@@ -277,7 +277,9 @@ Checking is decidable: recipes are type-checked, and membership is syntactic. So
 - *(a):* by §9.1.
 - *(d):* layer the paste into a vertical composite of whiskered top cells (a coherence-case coh relates the paste to a layering, as in spec §2.4 "two layerings"), then apply (b) and (c).
 
-This matches the researcher's postfixed-family proof for RInv. LAdj is the same with two clauses. **Agda:** not yet encoded. It needs generic recipes over templates (open, SCHEME).
+This matches the researcher's postfixed-family proof for RInv. LAdj is the same with two clauses.
+
+**Agda (T1M, 2026-12-14): `Schemes/CertSyntax.agda`.** Over an abstract kernel (contexts, terms, environments carrying the towers of marked variables, basic evidence for (S-mark)/(S-proj), substitutions with the substitution lemma, recipes with their interpretation as clause data and syntactic marked positions), a certificate is a family of templates (name, generic context, root, recipe) with, at each marked position of each recipe, a membership witness: basic evidence (a generic P-cell or its own clause cell, at any depth), or root j [σ] for a template j, by syntactic equality. Proved: the instances form a postfixed family, so `step : Cert R` and every instance carries a tower whose clause data is the recipe's; and membership is decidable given hints (a template and σ), from Boolean equality on names and terms. Instance: Bi(t) := ∃ s : t⁻ [Bi], t∘s = 1, s∘t = 1 over the endofunctions of Bool. Closure under composition is a one-template certificate whose marked clause s_g ∘ s_f is the template's root along x ↦ s_g, y ↦ s_f, so the certificate genuinely corecurses (the marked component of the composite's tower is, by refl, the certificate's tower on (s_g, s_f)). Not formalized: a concrete CaTT kernel as an instance (its semantic fields are the unmarked kernel's soundness); recipe checking; finding σ; finiteness of 𝒮; ∀-clauses in templates; coherence-case members (S-coh′); suspension as a member case (covered only if the kernel's substitutions include it); substitution images needing certificate evidence (handled by enlarging the family); RInv in a non-strict model.
 
 ### 9.3 A coherent-adjunction scheme that is a property [proved, modulo standard facts]
 
@@ -360,7 +362,7 @@ The instance is a strict toy model, the Inv scheme over the endofunctions of Boo
 Not checked:
 - that the kernel's syntax denotes a signature (the unmarked kernel's soundness);
 - a syntax of evidence terms and the interpretation ⟦e⟧, so the induction of Theorem 9.5 itself is not formalized, only the operation for each case;
-- §9.2 certificates as syntax and their interpretation as coalgebras;
+- §9.2 certificates as syntax and their interpretation as coalgebras (now in `Schemes/CertSyntax.agda`, over an abstract kernel; see §9.2);
 - (S-coh′) as a certificate source;
 - uniqueness of the coalgebra map;
 - the other half of Lambek.

@@ -1,7 +1,8 @@
 {-# OPTIONS --guardedness #-}
 ------------------------------------------------------------------------
--- Soundness of the generic mark-scheme rules (notes/mark-schemes.md
--- §9.5, Theorem 9.5; ledger S35 (d), (f), S39).
+-- Semantic operations behind the soundness of the generic mark-scheme
+-- rules (notes/mark-schemes.md §9.5, Theorem 9.5, whose induction is on
+-- paper; ledger S35 (d), (f), S39).
 --
 -- A scheme signature over a model fixes, for each scheme name P and
 -- cell x of the model, the set of tuples of clause cells with the
@@ -12,7 +13,6 @@
 -- its final coalgebra, here a coinductive record `Tow`.
 --
 -- Checked here, for every signature:
---   (S-mark)  a marked variable's tower is a hypothesis: nothing to do;
 --   (S-proj)  `proj`, `projEv`: clause cells and their towers;
 --   (S-∀)     `all∀`: the tower at every ∀-instance;
 --   (S-intro) `intro`, for a name with no ∀-instances at x, with the
@@ -23,7 +23,8 @@
 --             maps definitionally (`unfold-proj`, `unfold-projEv`,
 --             `unfold-all∀`); an entailment certificate is the case
 --             R := {(Q, y) : y has a P-tower for a claimed P ⊑ Q} (`Entail`).
--- Recorded but holding by definition: (S-sub) `subst-ev`, evidence as a
+-- Holding by definition: (S-mark), a marked variable's tower is the
+-- hypothesis itself; and (S-sub) `subst-ev`, evidence as a
 -- function of the marked variables' towers precomposed with a
 -- substitution, at a fixed cell; the cell-level equation
 -- ⟦t[σ]⟧γ = ⟦t⟧(⟦σ⟧γ) is the unmarked kernel's substitution lemma.

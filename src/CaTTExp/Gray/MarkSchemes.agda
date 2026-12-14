@@ -12,8 +12,8 @@
 -- that land in dimension 3 name a scheme with no encoded presentation
 -- (`InvHi`, `RInvHi`), which accepts only the evidence forms that do not
 -- need one: `hyp`, `old` (Inv only) and `cohS` (by suspension, on paper:
--- notes/mark-schemes.md §9.1 Corollary, via Lemma D; stated for the
--- uniform side condition, and a fortiori for the strict one used here).
+-- notes/mark-schemes.md §9.1 Corollary; for two-tier L, as here, see its
+-- two-tier paragraph: 𝔉(Dᵐ) is the globe).
 --
 -- Evidence that t carries scheme S:
 --   hyp            t is a variable marked S in the context
@@ -174,8 +174,8 @@ bd _ _                            = nothing
 -- accepted by the certified checker and is in the coherence case.
 -- Coherence-case cells of dimension 1 do not exist in two-tier L, so the
 -- check is made at dimension 2. The dimension-3 names inherit the check
--- of their dimension-2 presentation: that is the suspension-invariance
--- assumption of §9.1, stated there and not encoded.
+-- of their dimension-2 presentation: suspension invariance, proved on
+-- paper (§9.1 Corollary, two-tier paragraph), not encoded.
 
 D¹ : Ctx
 D¹ = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (v 0) (v 1)

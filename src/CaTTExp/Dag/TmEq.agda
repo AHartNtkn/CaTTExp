@@ -9,8 +9,9 @@
 -- differing ids. The answer is `nothing` when the fuel runs out or an
 -- item is missing.
 --
--- Soundness and completeness (dEqT-ok): when the table is decreasing,
--- an answer `just x` is x ≡ (⟦ a ⟧ ==Tm ⟦ b ⟧). The hash-consing is not
+-- Correctness (dEqT-ok): when the table is decreasing, an answer
+-- `just x`, true or false, is x ≡ (⟦ a ⟧ ==Tm ⟦ b ⟧). (Partial
+-- correctness: nothing shows the fuel suffices for an answer.) The hash-consing is not
 -- trusted: it only makes the comparisons short.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude

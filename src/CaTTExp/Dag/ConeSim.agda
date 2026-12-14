@@ -4,8 +4,9 @@
 -- ConeRCS (CaTTExp.ConeRC, ConeGenS with fillCore and eqCore), for the
 -- oracle `rcTab ents orRC rc1`.
 --
--- Status (2026-12-14): partial. Proved here, for one stage (AtSim):
--- the run agrees with ConeGenS.At on dim, faces, eq, fillE, fixS, fixT,
+-- Status (2026-12-14): partial. Proved here, for one stage (AtSim,
+-- given CtxOK K KD for the stage's context): whenever the run returns,
+-- ConeGenS.At returns what it stands for, on dim, faces, eq, fillE, fixS, fixT,
 -- transport, compose, nz, and the mutual block P, Ps, liftG (straight
 -- and horizontal-split cases), R, Tc. NOT yet stated or proved: PK/TK,
 -- projTy, build, extend (maintaining CtxOK) and the main result below,

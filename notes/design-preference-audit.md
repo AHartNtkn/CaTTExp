@@ -100,7 +100,7 @@ Ordered by how directly they contradict something Anthony said.
 
 ## 3. Checked and consistent
 
-- **Split marks (P8).** The per-file switches became object marks `lsplit`, `rsplit` rather than being deleted. This matches his S32 clarification: what he rejected was choosing a class of models, and a mark on an object is a hypothesis in the context, discharged by substitution, like any other assumption (P10). Deleting them would have kept `ord` while banning its weaker parts, which runs against P4. The only remaining issue is presentation, covered by S38 and S39(c).
+- **Split marks (P8).** The per-file switches became object marks `lsplit`, `rsplit` rather than being deleted. This matches his S32 clarification: what he rejected was choosing a class of models, and a mark on an object is a hypothesis in the context, discharged by substitution, like any other assumption (P10). Deleting them would have kept `ord` while banning its weaker parts, which runs against P4. The only remaining issue is presentation, covered by S38 and S39(c). **Revisited 2026-12-14 (ledger S48, `split-marks-review.md`):** removed after all. The two splits are not a canonical list (r9 Response 3), `ord` has infinitely many weaker parts that no kernel can offer, and `iord` is the canonical one.
 - **Strictness (P9).** Chapter 2 now presents the side condition as a combinatorial test, with strict free objects only as its decision device (S29, done).
 - **⊢hpol (P11).** Moved above the kernel (§0.6, S24).
 - **Postulates (P10).** The signature is closed to users (§1.6, S28). The fallback "a development that needs a cell outside `inv` declares it `inv` as a hypothesis" (§3.7) is a context mark, not a postulate.

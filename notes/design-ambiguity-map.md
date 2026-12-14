@@ -21,7 +21,7 @@ In one sentence: the **kernel** is close to fully specified. What remains is one
 ### 1.1 Core rules (chapters 1, 2, 4): settled, with one reopening risk
 
 - Chapter 1 (syntax, pasting contexts, `coh`, heads and binders) is fixed and Agda-checked.
-- The lax core's side condition is fixed: it computes in F_{V+S(Δ)}, with S(Δ) read from per-object split marks (`design-decisions.md` §1.7–1.9). The operation clause uses the forced lift with **generator support**, (D-gen), adopted 2026-11-29 (§5.10). The coherence clause is Var-shaped in every row (S30, PR #591).
+- The lax core's side condition is fixed: it computes in F_V with the inner letters into `ord` objects killed (split marks removed 2026-12-14, `design-decisions.md` §11, ledger S48). The operation clause uses the forced lift with **generator support**, (D-gen), adopted 2026-11-29 (§5.10). The coherence clause is Var-shaped in every row (S30, PR #591).
 - Context checking is fixed: bases are read weakly, and `⊢hpol` is an optimisation above the kernel (§2.7, S24).
 - **Reopening risk (P, S30).** (D-gen) rests on Lemma 6.2 of `lax-sc-completeness.md`. Two inputs of its clause 2 are only [argued]: F = ν on linear diagrams, and that the sesquicategory compositions reduce to ∗_{d−1} and whiskering. `design-decisions.md` §5.10 states that a failure of either reopens the choice between (D-gen) and (E). Soundness of uniform L in two-tier models also goes through Theorem 6.4 (translation by two-tier fullness), on paper only.
 

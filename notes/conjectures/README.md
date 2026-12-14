@@ -28,6 +28,7 @@ Owners and status of the follow-up work these problems leave are tracked in `not
   - `outbox/free-model-invertibility-r4.md` (E15(a), S36(a), S37(a)): decidability and a criterion for equality and invertibility in F_V(Γ)[M⁻¹, O_inv]/O_triv in every dimension; the saturated quotient; whether the transport closure V^tr is admissible.
   - `outbox/diagram-parametricity-r2.md` (S46): every term of the Gray-based theory has an admissible translation into diagrams of every finite shape K, with diagram initial models from iterated INIT over bases; spans and spines; a lax variance discipline.
   - `outbox/gray-side-condition-shared-cost-r3.md` (E9): reduce unary-length unambiguous-grammar slice equality to equality of accepted shared coherence terms, or give a deterministic polynomial algorithm.
+  - `outbox/inner-split-family.md` (S48(a)): is V plus every composite-crossing law (left and right, every inner cut and degree) admissible; if not, the largest admissible subfamily or its non-existence. Decides whether one canonical object mark between V and `iord` exists.
   - `outbox/gray-tensor-homotopical-polygraphs.md` (B21-g): is S ⊗ P homotopical for every homotopical polygraph P and strongly loop-free Steiner S? Fallback: P free on a globular set (loops allowed), S = Dᵏ.
 - **Solved:**
   - `answered/lax-squash-initial-model-2026-12-14.md` (F11e(c)): answered (researcher, verified 2026-12-14). Initial models of every lax projection signature; a 1-category iff no points or no cells; the pseudo initial model is the localization at the naturality 2-cells.

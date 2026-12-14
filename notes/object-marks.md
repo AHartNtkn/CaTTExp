@@ -1,6 +1,6 @@
 # Object marks on object terms (ledger S36)
 
-*2026-12-14 (ledger S48, `split-marks-review.md` §7): `lsplit` and `rsplit` were replaced by one mark `split` (the whole family Split). Read the statements below about `lsplit` with `split` in its place; those about `rsplit` are historical. The atoms are `trunc n`, `grpd_k`, `iord`, `ord`, `split`. The limit clause for `split` is open (S48(c)).*
+*2026-12-14 (ledger S48, `split-marks-review.md` §7): `lsplit` and `rsplit` were replaced by one mark `split` (the whole family Split). Read the statements below about `lsplit` with `split` in its place; those about `rsplit` are historical. The atoms are `trunc n`, `grpd_k`, `iord`, `ord`, `split`. The limit clause for `split` is not a rule; a limit is `split` through `ord` only (S48(c), §10).*
 
 Owner: MKL. Agda: `src/CaTTExp/Uniform/ObjectMarks.agda`. Spec: §3.2, §9.1.
 
@@ -361,7 +361,7 @@ The verified answer `conjectures/answered/free-model-invertibility-r4-2026-12-14
 - *Kernel soundness* holds, since (II) implies (I).
 - *`ord` ⇒ `split` becomes open.* A Split step inside an earlier hom can reach a hom into aₙ inside the operand of a binary outer letter, W(u, B) against W(v, B). These cells do not have identity Gray image (it is a whiskered B), so `ord` says nothing about them. This is the mechanism of the free-model r3 answer's failure of the target-only quotient (E15(b)).
 
-**Status.** The kernel rule and its soundness do not depend on the choice: both readings make every accepted head sound. What depends on it is the derived clause "limits of `split` objects are `split`" (`lim-spl` in `Uniform/ObjectMarks.agda`, an assumption field), and whether a lemma over a `split` variable may be applied to an `ord` object. The spec keeps reading (I), so `ord` ⇒ `split` holds, and `lim-spl` stays conditional on (Cyl-Split). Both open statements are transport facts about V. They go into the next free-model round with the `split` objects (ledger S48(e)), not into a separate prompt (standard 11).
+**Status.** The kernel rule and its soundness do not depend on the choice: both readings make every accepted head sound. What depends on it is the derived clause "limits of `split` objects are `split`" (`lim-spl` in `Uniform/ObjectMarks.agda`, an assumption field), and whether a lemma over a `split` variable may be applied to an `ord` object. The spec keeps reading (I), so `ord` ⇒ `split` holds, and `lim-spl` stays conditional on (Cyl-Split). *(Superseded by the decision below: (Cyl-Split) is false, and the field `lim-spl` was removed 2026-12-14.)* Both open statements are transport facts about V. They go into the next free-model round with the `split` objects (ledger S48(e)), not into a separate prompt (standard 11).
 
 **Update 2026-12-14: (Cyl-Split) is false** (`conjectures/answered/free-model-invertibility-r5-2026-12-14.md`, Part A, verified). The counterexample has degree 5, the first possible degree. It uses Δ = Σ(Σ[2] ∨ Σ[1]) extended by λ : g₀ ⇒ g₁ from object 1 to object 2, with O_split = {2}. The left split pair u = I(F₁F₂, G) and v = (two-square paste) lands at object 1. The cells cyl(λ, u) and cyl(λ, v) are parallel and have equal Gray tableaux. They are separated by a count of inner four-heads (1 against 2) in an all-degree receiving algebra where every split at 2 holds. The failure persists with left laws only, with right laws only, with both, and after adding exterior one-cell transport (V^tr).
 
@@ -369,4 +369,18 @@ Consequences:
 - Under reading (I), the edge-component step of `lim-spl` has no proof. The clause is not refuted, because the countermodel is not shown to be a lax limit, but it cannot be derived along this route.
 - Reading (II) proves `lim-spl`, but `ord` ⇒ `split` is open under it.
 - Choosing between (I) without `lim-spl`, (II), or a third reading is S48(c). It goes to the split-marks thread.
+
+**Decision 2026-12-14 (S48(c), split-marks thread): reading (I), and (O-lim) gives `split` on a limit only through `ord`.**
+- *Why (I).* It is the weakest reading the kernel's soundness uses (each generating instance of V + Split(Δ) lands in a `split` object), so a lemma over a `split` variable applies to the most objects (standard 4). (II) is a strictly stronger hypothesis: it asks C to absorb consequences of Split laws imposed at other objects. It also loses `ord` ⇒ `split`, which is what lets a `split` lemma apply to ℕ, sets and every `ord` object, until Q2 of the prompt below is answered.
+- *What changes.* The limit rule is not derived for `split`: (O-lim) asks the vertices for `ord` when the goal is `split`. The limit is then `ord` (Proposition 9.3), and `ord` ⇒ `split` (§10, reading (I); `innId⇒spl`). Products of `split` objects are still `split` on paper (vertex components only, no cylinder), but `lim` does not record its shape, so this is not a rule. **Agda** `Uniform/ObjectMarks.agda`: `limQ`, `limQ-mono`, the `lim-spl` field removed from `Formers`, `lim-holds` for `split` through `lim-innId` and `innId⇒spl`; examples `lim-split-not`, `lim-split-var`, `lim-ord-split`, `lim-grpd-still`. Spec §3.2.
+- *What is open, and how it is pursued.* Whether lax limits of objects satisfying (I) satisfy (I) (not refuted: the countermodel is not shown to be a lax limit), whether `ord` implies (II), and whether some reading between (I) and (II) has both properties. All three are posed as one prompt, `conjectures/outbox/split-objects-lax-limits.md` (ready to send). If Q1 there is positive, the `split` case of (O-lim) is restored. If Q1 is negative and Q2 or Q3 is positive, the reading is revisited.
+- *In-house attempt (2026-12-14).* The detecting-cone version of the question reduces to one injectivity statement about the r5 example. Let T = F_{V+Split({2})}(Γ′), where Γ′ is r5's Δ ∨ ΣD¹ with objects 0, 1, 2.
+  - Object 2 satisfies (I) in T. Algebra maps send contextual Split instances landing in aₙ to substitution instances landing in 2.
+  - Object 1 does not satisfy (I), since u ≠ v (r5 Part A).
+  - (g₀, g₁, λ) is a lax cone with apex 1 over id₂. Its only nontrivial hom into 1 is T(0, 1).
+  - So the cone is detecting iff **(Inj)**: parallel cells of T(0, 1) with equal g₀- and g₁-whiskerings and equal λ-cylinders are equal.
+  - (Inj) would refute Q1 for detecting cones over the walking arrow, with no new model needed. It is consistent with u, v, whose whiskerings agree and whose cylinders differ.
+  - Evidence for (Inj): r5's receiving algebra sends cyl(λ, z) to the count w(z) of proper inner four-heads of z, so the cylinder remembers the inner structure of its moving argument. A proof needs a normal form for T(0, 1) and for the cylinder images, which the transport-closure decision procedure (r5 Part B) gives in principle.
+  - A genuine lax limit needs surjectivity onto cones as well. T does not have it, and the free V-algebra with a chosen lax limit is the place to look.
+  - Added to the prompt as an observation and as the first fallback. The in-house attempt continues on (Inj).
 

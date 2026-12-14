@@ -36,7 +36,7 @@ Each row's free objects map onto the next row's, so (§2.6) every derivation in 
 SC_𝕋(Γ, t →_A u)   :⟺   (coherence)  ⟦t⟧_𝕋 = ⟦u⟧_𝕋  and  Var(t : A) = Var(u : A) = Var(Γ)
                      or   (operation)  F_𝕋(Γ) has a cell  c : ⟦t⟧_𝕋 → ⟦u⟧_𝕋  whose projection π(c)
                                        has full support:  for 𝕋 = ν, 𝔉, in the whole Steiner basis
-                                       (of ν(λΓ), resp. 𝔉(Γ));  for 𝕋 = V + S, generator support,
+                                       (of ν(λΓ), resp. 𝔉(Γ));  for 𝕋 = V (and its quotients, §2.3), generator support,
                                        i.e. supp π(c) contains every generator of Γ.
 ```
 

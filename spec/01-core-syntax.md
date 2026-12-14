@@ -147,14 +147,13 @@ Later chapters extend the kernel by adding heads, families of heads indexed by s
 | 6 | `lim_Γ`, one per finite context Γ | Γ (the diagram) | ⋆ |
 | 6 | `λ_{Γ,g}`, one per entry g of the cone shape | Γ | the type of g in Cone(Γ; lim_Γ[id]) |
 | 6 | `uni^w_{Γ,n}`, `uni^y_{Γ,n}` | the generic horn H_n(Γ): Γ, an apex c : ⋆, and the horn variables of Horn_n(Γ, id; c) | the filler's cell, and the comparison component y |
-| 6 | `colim_Γ`, the cocone components, `couni` | as for limits, with the cocone shapes | as for limits |
-| 7 | `⟦Γ⟧`, one per context Γ | ε (a constant) | ⋆ |
-| 7 | `η_{Γ,x}`, one per variable x of Γ | ε | the type of the generator x as a cell of ⟦Γ⟧ (§7.2) |
-| 7 | `⟨–⟩_Γ` and its fillers | C : ⋆ followed by Diag(Γ, C) | ⟦Γ⟧ → C, and the LIFT cells |
+| 6 | `colim_Γ`, the cocone components, `couni` | as for limits, with the cocone shapes | as for limits (read as INIT instances, see below) |
 | 3 | `t⁻ˡ`, `t⁻ʳ`, `λ_t`, `ρ_t` (DES), for t with `t inv` | (u, v, t : u → v) with t marked `inv` | v → u, v → u, t⁻ˡ ; t → id_v, t ; t⁻ʳ → id_u |
 | 8 | `⊗`, `\`, `/` and the multimap formers | (A, B : ⋆) and the row's variables | ⋆, and the row's cells |
 | 8 | the corollas `m_{U,V}`, `e^ℓ_{A,C}`, `e^r_{A,C}`, `p_{Δ,Θ}`, `pt` (§8.2) and the shape row `ι_Θ` (§8.8) | as in §8.2, §8.8 | multimap types |
 | 9 | `glue^μ_Γ`, `gp^μ_Γ` and its cocartesian structure, and the DESC_{k} fillers, one family per finite context Γ and marking μ (§9.2) | γ (the diagram) followed by Desc^μ(Γ; γ) (for the fillers: two parallel cells of Fib(S) and θ) | ⋆; glue → colim^μ_Γ[γ]; the LIFT cells |
+
+**Free objects are not heads.** Chapter 7's ⟦Γ⟧, η_{Γ,x} and ⟨–⟩_Γ with its LIFT fillers are INIT terms: ⟦Γ⟧ := μ(Δ_Γ), η_{Γ,x} is the generic model at x, and ⟨σ⟩ with its LIFT_n cells is rec with INIT's level n (chapter 7, §7.2 Reading; ledger S23, S49(c)). They are notation for those terms, not kernel formers. The colimit heads have the same reading, colim_Γ[γ] := μ(Cocone(Γ; X)[γ]) (chapter 6, §6.3), but they stay in the table until couni's coTr_n premise is derived from INIT's in L, which needs Conjecture U4.6-L (ledger S37(e′)); if it holds they leave the table too.
 
 DESC (chapter 9, §9.2) is in this form: its premises are the computed context Desc^μ(Γ; γ), built from Γ by the cylinder construction of chapter 5, and its conclusions are the heads above (ledger S41(b)). Lax functors (§9.8) need no head and no new context entry: they are substitutions into a computed context, and dcoh_S is a derived term (ledger S43). Chapter 8's multimap judgment `t : (X₁, …, Xₙ ▸ Z)` is a judgment form beyond §1.2's four (ledger S40).
 

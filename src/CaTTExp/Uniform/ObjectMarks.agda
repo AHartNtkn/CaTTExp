@@ -28,8 +28,10 @@
 -- rules (T-lim, T-hom, T-coprod, T-graph, T-init, INIT's mark) and the
 -- dimension count "inner letters have hom-dimension ≥ 2"; they are
 -- proved on paper in notes/object-marks.md §3, with two exceptions that
--- are open: the limit clause for the inner marks (`lim-innId` etc.) uses
--- the hypothesis (PW) of §3.4 there (ledger S36(a)), and `mu-decl` for the
+-- were open: the limit clause for the inner marks (`lim-innId` etc.) used
+-- the hypothesis (PW) of §3.4 there (ledger S36(a)); since 2026-12-14 it is
+-- proved on paper without (PW) under the contextual reading of the inner
+-- marks (§9 there, Proposition 9.3). Still open: `mu-decl` for the
 -- inner atoms (iord, ord) is INIT's soundness for a class
 -- not known to be closed (§3.6 there, ledger S36(b)); for trunc and grpd
 -- atoms `mu-decl` is INIT's soundness for reflective classes (§9.1).
@@ -541,8 +543,8 @@ record Formers (B : Base) : Set₁ where
     hom-inv   : ∀ C j → InvAt C (suc j) → InvAt (homₘ C) j
     lim-id    : ∀ vs j → AllO vs (λ v → IdAt v j)  → IdAt (limₘ vs) j    -- T-lim
     lim-inv   : ∀ vs j → AllO vs (λ v → InvAt v j) → InvAt (limₘ vs) j
-    lim-innId  : ∀ vs → AllO vs InnId  → InnId (limₘ vs)            -- (PW)
-    lim-innInv : ∀ vs → AllO vs InnInv → InnInv (limₘ vs)           -- (PW)
+    lim-innId  : ∀ vs → AllO vs InnId  → InnId (limₘ vs)            -- §9 (contextual)
+    lim-innInv : ∀ vs → AllO vs InnInv → InnInv (limₘ vs)           -- §9 (contextual)
     cop-tr    : ∀ A B t → T (2 ≤? t) → Holds A (trunc t) → Holds B (trunc t) →
                 Holds (copₘ A B) (trunc t)                           -- T-coprod
     mu-decl   : ∀ xs ps ok → AllH (muₘ xs ps ok) xs                  -- (O-init); for inner atoms open, S36(b)

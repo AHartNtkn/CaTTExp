@@ -853,3 +853,11 @@ Open around it: S40(c) (preservation for generators with ⊗-headed outputs), ow
 
 **What would overturn this.** A development or a named class of objects that needs a split hypothesis that `iord` or `ord` cannot replace. With S48(a) answered positively, that would bring in option C, not A.
 
+---
+
+## 12. One split mark (2026-12-14, ledger S48(a))
+
+The question §11 left open was answered: V + Split, the whole family of composite-crossing laws at every inner cut and degree, is admissible and decidable, and its algebras are those whose interchangers are functorial in each variable (`conjectures/answered/inner-split-family-2026-12-14.md`, verified). By the comparison in `split-marks-review.md` §7, option C is adopted. The kernel has one equational mark `split` besides `ord`. It is canonical (the whole family, self-dual under D_all), it describes objects whose inner interchange is as structured as the ambient outer one, and it is strictly weaker than `ord` for every consequence of the split laws, so standard 4 takes it. The two separate marks of §1.8 stay removed. Spec §2.3, §3.6; Agda `Uniform/SplitMark.agda`. Open: S48(c), (d), (e).
+
+**What would overturn this.** A defect in the answer's charge argument, or in the per-object filter (S48(d)). Either sends the kernel back to §11 (option B).
+

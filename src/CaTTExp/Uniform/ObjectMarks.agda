@@ -2,10 +2,10 @@
 -- Object marks on object terms (ledger S36; notes/object-marks.md;
 -- spec §3.2, §9.1).
 --
--- Before S36 an object mark (`grpd_k`, `iord`, `ord`; until 2026-12-14
--- also the split marks `lsplit`, `rsplit`, now removed from the kernel,
--- notes/split-marks-review.md) could only be sent by a substitution
--- to an object *variable* with the same mark, and constants carried none. Lemmas
+-- Before S36 an object mark (`grpd_k`, `iord`, `ord`, `split`; the two
+-- marks `lsplit`, `rsplit` were replaced by the one mark `split` on
+-- 2026-12-14, notes/split-marks-review.md §7) could only be sent by a
+-- substitution to an object *variable* with the same mark, and constants carried none. Lemmas
 -- over `C : ⋆ ord` therefore did not apply to ℕ, ℤ, limits, ⟦Γ⟧ or
 -- ‖A‖_n. This module merges the h-levels of chapter 9 (`trunc n`, the
 -- declaration mark ⋆^{≤n}) and the object marks of chapter 3 into one
@@ -31,8 +31,11 @@
 -- were open: the limit clause for the inner marks (`lim-innId` etc.) used
 -- the hypothesis (PW) of §3.4 there (ledger S36(a)); since 2026-12-14 it is
 -- proved on paper without (PW) under the contextual reading of the inner
--- marks (§9 there, Proposition 9.3). Still open: `mu-decl` for the
--- inner atoms (iord, ord) is INIT's soundness for a class
+-- marks (§9 there, Proposition 9.3), for iord and ord; for split
+-- (`lim-spl`) it is open (ledger S48(c)). `innId⇒spl` (Base: trivial inner
+-- letters give every split law) is the paper fact that both sides of
+-- each law are pure inner (Agda at degree 4: SplitMarks.Degree4). Still open: `mu-decl` for the
+-- inner atoms (iord, ord, split) is INIT's soundness for a class
 -- not known to be closed (§3.6 there, ledger S36(b)); for trunc and grpd
 -- atoms `mu-decl` is INIT's soundness for reflective classes (§9.1).
 -- Added 2026-12-14 (object-marks.md §8.1): the former `pd n` for ⟦Γ′⟧ of
@@ -83,38 +86,45 @@ suc m ≤? suc n = m ≤? n
 --   grpd g    `C grpd_k`  with k = g + 1   (k ≥ 1)
 --   iord      inner letters into C invertible
 --   ord       inner letters into C trivial (with (COH-ord))
+--   split     every composite-crossing law for inner crossings into C
 
 data Mk : Set where
   trunc grpd : Nat → Mk
-  iord ord : Mk
+  iord ord split : Mk
 
 -- a ⊒ b : the mark a entails the mark b.
 --   trunc n ⇒ trunc n′ (n ≤ n′);  trunc n ⇒ grpd_k (k ≥ n + 1);
---   trunc n ⇒ ord, iord (n ≤ 1);
+--   trunc n ⇒ ord, iord, split (n ≤ 1);
 --   grpd_k ⇒ grpd_k′ (k ≤ k′);  grpd_k ⇒ iord (k ≤ 2);
---   ord ⇒ iord.
+--   ord ⇒ iord, split.
 infix 4 _⊒_
 _⊒_ : Mk → Mk → Bool
 trunc t ⊒ trunc t′ = t ≤? t′
 trunc t ⊒ grpd g   = t ≤? suc (suc g)
 trunc t ⊒ iord     = t ≤? 3
 trunc t ⊒ ord      = t ≤? 3
+trunc t ⊒ split   = t ≤? 3
 grpd g  ⊒ grpd g′  = g ≤? g′
 grpd g  ⊒ iord     = g ≤? 1
 grpd _  ⊒ trunc _  = false
 grpd _  ⊒ ord      = false
+grpd _  ⊒ split   = false
 ord     ⊒ iord     = true
 ord     ⊒ ord      = true
+ord     ⊒ split   = true
 ord     ⊒ trunc _  = false
 ord     ⊒ grpd _   = false
 iord    ⊒ iord     = true
 iord    ⊒ _        = false
+split   ⊒ split    = true
+split   ⊒ _        = false
 
 ent-refl : ∀ a → T (a ⊒ a)
 ent-refl (trunc t) = ≤?-refl t
 ent-refl (grpd g)  = ≤?-refl g
 ent-refl iord      = tt
 ent-refl ord       = tt
+ent-refl split    = tt
 
 ent-trans : ∀ a b c → T (a ⊒ b) → T (b ⊒ c) → T (a ⊒ c)
 -- b = trunc
@@ -122,9 +132,11 @@ ent-trans (trunc a) (trunc b) (trunc c) p q = ≤?-trans a b c p q
 ent-trans (trunc a) (trunc b) (grpd c)  p q = ≤?-trans a b _ p q
 ent-trans (trunc a) (trunc b) iord      p q = ≤?-trans a b 3 p q
 ent-trans (trunc a) (trunc b) ord       p q = ≤?-trans a b 3 p q
+ent-trans (trunc a) (trunc b) split    p q = ≤?-trans a b 3 p q
 ent-trans (grpd _)  (trunc _) _ () _
 ent-trans iord      (trunc _) _ () _
 ent-trans ord       (trunc _) _ () _
+ent-trans split    (trunc _) _ () _
 -- b = grpd
 ent-trans (trunc a) (grpd b) (grpd c) p q = ≤?-trans a (suc (suc b)) (suc (suc c)) p q
 ent-trans (trunc a) (grpd b) iord     p q = ≤?-trans a (suc (suc b)) 3 p q
@@ -132,21 +144,31 @@ ent-trans (grpd a)  (grpd b) (grpd c) p q = ≤?-trans a b c p q
 ent-trans (grpd a)  (grpd b) iord     p q = ≤?-trans a b 1 p q
 ent-trans _ (grpd _) (trunc _) _ ()
 ent-trans _ (grpd _) ord       _ ()
+ent-trans _ (grpd _) split    _ ()
 ent-trans iord   (grpd _) _ () _
 ent-trans ord    (grpd _) _ () _
+ent-trans split (grpd _) _ () _
 -- b = ord
 ent-trans (trunc a) ord iord   p q = p
 ent-trans (trunc a) ord ord    p q = p
+ent-trans (trunc a) ord split p q = p
 ent-trans ord       ord c      p q = q
 ent-trans _ ord (trunc _) _ ()
 ent-trans _ ord (grpd _)  _ ()
 ent-trans (grpd _) ord _ () _
 ent-trans iord     ord _ () _
--- b = iord
+ent-trans split   ord _ () _
+-- b = iord, split
 ent-trans a iord   iord   p q = p
 ent-trans _ iord   (trunc _) _ ()
 ent-trans _ iord   (grpd _)  _ ()
 ent-trans _ iord   ord       _ ()
+ent-trans _ iord   split    _ ()
+ent-trans a split split p q = p
+ent-trans _ split (trunc _) _ ()
+ent-trans _ split (grpd _)  _ ()
+ent-trans _ split iord      _ ()
+ent-trans _ split ord       _ ()
 
 -- A declared mark list entails m if one of its atoms does.
 has : List Mk → Mk → Bool
@@ -191,6 +213,7 @@ tlevel (trunc (suc (suc n))) = just (suc (suc n))
 tlevel (grpd g)              = just (suc (suc g))
 tlevel iord                  = just 3
 tlevel ord                   = just 3
+tlevel split                = just 3
 
 tle : Maybe Nat → Maybe Nat → Bool
 tle nothing  _        = true
@@ -206,12 +229,15 @@ tlevel-mono (trunc (suc (suc n))) (trunc (suc (suc k))) p = p
 tlevel-mono (trunc (suc (suc n))) (grpd g) p = p
 tlevel-mono (trunc (suc (suc n))) iord     p = p
 tlevel-mono (trunc (suc (suc n))) ord      p = p
+tlevel-mono (trunc (suc (suc n))) split   p = p
 tlevel-mono (grpd g) (grpd g′) p = p
 tlevel-mono (grpd g) iord      p = p
 tlevel-mono (grpd g) (trunc _) ()
 tlevel-mono (grpd g) ord       ()
+tlevel-mono (grpd g) split    ()
 tlevel-mono ord iord      _ = tt
 tlevel-mono ord ord       _ = tt
+tlevel-mono ord split    _ = tt
 tlevel-mono ord (trunc _) ()
 tlevel-mono ord (grpd _)  ()
 tlevel-mono iord   m p with m
@@ -219,6 +245,13 @@ tlevel-mono iord   m p with m
 ... | trunc _ = ⊥-elim p
 ... | grpd _  = ⊥-elim p
 ... | ord     = ⊥-elim p
+... | split  = ⊥-elim p
+tlevel-mono split m p with m
+... | split = tt
+... | trunc _ = ⊥-elim p
+... | grpd _  = ⊥-elim p
+... | ord     = ⊥-elim p
+... | iord    = ⊥-elim p
 
 tlevel-sound : ∀ m t → tlevel m ≡ just t → T (2 ≤? t) × T (trunc t ⊒ m)
 tlevel-sound (trunc zero)          t ()
@@ -227,6 +260,7 @@ tlevel-sound (trunc (suc (suc n))) _ refl = tt , ≤?-refl n
 tlevel-sound (grpd g) _ refl = tt , ≤?-refl g
 tlevel-sound iord     _ refl = tt , tt
 tlevel-sound ord      _ refl = tt , tt
+tlevel-sound split   _ refl = tt , tt
 
 -- The largest g whose `grpd g` entails m, used by (O-colim) and (O-init-g),
 -- which conclude only `grpd` atoms (object-marks.md §7).
@@ -235,24 +269,29 @@ glevel (grpd g)  = just g
 glevel iord      = just 1
 glevel (trunc _) = nothing
 glevel ord       = nothing
+glevel split    = nothing
 
 glevel-mono : ∀ a m → T (a ⊒ m) → T (tle (glevel a) (glevel m))
 glevel-mono (trunc _) m _ = tt
 glevel-mono ord       m _ = tt
+glevel-mono split    m _ = tt
 glevel-mono (grpd g) (grpd g′) p = p
 glevel-mono (grpd g) iord      p = p
 glevel-mono (grpd g) (trunc _) ()
 glevel-mono (grpd g) ord       ()
+glevel-mono (grpd g) split    ()
 glevel-mono iord iord      _ = tt
 glevel-mono iord (trunc _) ()
 glevel-mono iord (grpd _)  ()
 glevel-mono iord ord       ()
+glevel-mono iord split    ()
 
 glevel-sound : ∀ m g → glevel m ≡ just g → T (grpd g ⊒ m)
 glevel-sound (grpd g) _ refl = ≤?-refl g
 glevel-sound iord     _ refl = tt
 glevel-sound (trunc _) g ()
 glevel-sound ord       g ()
+glevel-sound split    g ()
 
 -- The query a mark on Hom_C(a, b) makes of C (T-hom: cells into the hom
 -- of level h are cells into C of level h + 1).
@@ -261,18 +300,22 @@ homQ (trunc t) = trunc (suc t)
 homQ (grpd g)  = grpd (suc g)
 homQ iord      = grpd 2          -- C grpd_3 ⇒ Hom grpd_2 ⇒ iord
 homQ ord       = trunc 4         -- C trunc 2 ⇒ Hom trunc 1 ⇒ ord
+homQ split    = trunc 4
 
 homQ-mono : ∀ a m → T (a ⊒ m) → T (homQ a ⊒ homQ m)
 homQ-mono (trunc t) (trunc _) p = p
 homQ-mono (trunc t) (grpd _)  p = p
 homQ-mono (trunc t) iord      p = p
 homQ-mono (trunc t) ord       p = p
+homQ-mono (trunc t) split    p = p
 homQ-mono (grpd g) (grpd _)  p = p
 homQ-mono (grpd g) iord      p = p
 homQ-mono (grpd g) (trunc _) ()
 homQ-mono (grpd g) ord       ()
+homQ-mono (grpd g) split    ()
 homQ-mono ord iord      _ = tt
 homQ-mono ord ord       _ = tt
+homQ-mono ord split    _ = tt
 homQ-mono ord (trunc _) ()
 homQ-mono ord (grpd _)  ()
 homQ-mono iord m p with m
@@ -280,6 +323,13 @@ homQ-mono iord m p with m
 ... | trunc _ = ⊥-elim p
 ... | grpd _  = ⊥-elim p
 ... | ord     = ⊥-elim p
+... | split  = ⊥-elim p
+homQ-mono split m p with m
+... | split = tt
+... | trunc _ = ⊥-elim p
+... | grpd _  = ⊥-elim p
+... | ord     = ⊥-elim p
+... | iord    = ⊥-elim p
 
 ------------------------------------------------------------------------
 -- The judgment Γ ⊢ C m, decidable by construction. ρ gives the declared
@@ -469,12 +519,13 @@ record Base : Set₁ where
   field
     Obj                : Set
     IdAt InvAt         : Obj → Nat → Set
-    InnId InnInv : Obj → Set
+    InnId InnInv Spl : Obj → Set
     id⇒inv     : ∀ C j → IdAt C j → InvAt C j
     -- every inner letter into C has hom-dimension ≥ 2 (notes §3, Lemma 3.1)
     inner-id   : ∀ C → (∀ j → T (3 ≤? j) → IdAt C j)  → InnId C
     inner-inv  : ∀ C → (∀ j → T (3 ≤? j) → InvAt C j) → InnInv C
     innId⇒inv  : ∀ C → InnId C → InnInv C
+    innId⇒spl   : ∀ C → InnId C → Spl C
 
 module Semantics (B : Base) where
   open Base B
@@ -484,6 +535,7 @@ module Semantics (B : Base) where
   Holds C (grpd g)  = ∀ j → T (suc (suc g) ≤? j) → InvAt C j
   Holds C iord      = InnInv C
   Holds C ord       = InnId C
+  Holds C split    = Spl C
 
   ent-sound : ∀ C a b → T (a ⊒ b) → Holds C a → Holds C b
   ent-sound C (trunc t) (trunc t′) p h = λ j q → h j (≤?-trans t t′ j p q)
@@ -491,12 +543,15 @@ module Semantics (B : Base) where
     λ j q → id⇒inv C j (h j (≤?-trans t (suc (suc g)) j p q))
   ent-sound C (trunc t) ord    p h = inner-id C (λ j q → h j (≤?-trans t 3 j p q))
   ent-sound C (trunc t) iord   p h = innId⇒inv C (ent-sound C (trunc t) ord p h)
+  ent-sound C (trunc t) split p h = innId⇒spl C (ent-sound C (trunc t) ord p h)
   ent-sound C (grpd g) (grpd g′) p h = λ j q → h j (≤?-trans (suc (suc g)) (suc (suc g′)) j p q)
   ent-sound C (grpd g) iord      p h = inner-inv C (λ j q → h j (≤?-trans (suc (suc g)) 3 j p q))
   ent-sound C (grpd g) (trunc _) ()
   ent-sound C (grpd g) ord       ()
+  ent-sound C (grpd g) split    ()
   ent-sound C ord iord      _ h = innId⇒inv C h
   ent-sound C ord ord       _ h = h
+  ent-sound C ord split    _ h = innId⇒spl C h
   ent-sound C ord (trunc _) ()
   ent-sound C ord (grpd _)  ()
   ent-sound C iord m p h with m
@@ -504,6 +559,13 @@ module Semantics (B : Base) where
   ... | trunc _ = ⊥-elim p
   ... | grpd _  = ⊥-elim p
   ... | ord     = ⊥-elim p
+  ... | split  = ⊥-elim p
+  ent-sound C split m p h with m
+  ... | split  = h
+  ... | trunc _ = ⊥-elim p
+  ... | grpd _  = ⊥-elim p
+  ... | ord     = ⊥-elim p
+  ... | iord    = ⊥-elim p
 
   AllH : Obj → List Mk → Set
   AllH C []       = ⊤
@@ -545,6 +607,7 @@ record Formers (B : Base) : Set₁ where
     lim-inv   : ∀ vs j → AllO vs (λ v → InvAt v j) → InvAt (limₘ vs) j
     lim-innId  : ∀ vs → AllO vs InnId  → InnId (limₘ vs)            -- §9 (contextual)
     lim-innInv : ∀ vs → AllO vs InnInv → InnInv (limₘ vs)           -- §9 (contextual)
+    lim-spl    : ∀ vs → AllO vs Spl → Spl (limₘ vs)                  -- open, S48(c)
     cop-tr    : ∀ A B t → T (2 ≤? t) → Holds A (trunc t) → Holds B (trunc t) →
                 Holds (copₘ A B) (trunc t)                           -- T-coprod
     mu-decl   : ∀ xs ps ok → AllH (muₘ xs ps ok) xs                  -- (O-init); for inner atoms open, S36(b)
@@ -584,12 +647,14 @@ module Soundness (B : Base) (F : Formers B) where
   lim-holds vs (grpd g)  h = λ j q → lim-inv vs j (AllO-map vs (λ v hv → hv j q) h)
   lim-holds vs iord      h = lim-innInv vs h
   lim-holds vs ord       h = lim-innId vs h
+  lim-holds vs split    h = lim-spl vs h
 
   hom-holds : ∀ C m → Holds C (homQ m) → Holds (homₘ C) m
   hom-holds C (trunc t) h = λ j q → hom-id C j (h (suc j) q)
   hom-holds C (grpd g)  h = λ j q → hom-inv C j (h (suc j) q)
   hom-holds C iord      h = ent-sound (homₘ C) (grpd 1) iord tt (hom-holds C (grpd 1) h)
   hom-holds C ord       h = ent-sound (homₘ C) (trunc 3) ord tt (hom-holds C (trunc 3) h)
+  hom-holds C split    h = ent-sound (homₘ C) (trunc 3) split tt (hom-holds C (trunc 3) h)
 
   module _ (ρ : Env) (η : Nat → Obj) (ok : ∀ i → AllH (η i) (ρ i)) where
     mutual
@@ -748,3 +813,6 @@ cert-ℕ _ = tt
 
 lemma-at-ℕ : T (md ρ₀ (sub σℕ (var 0)) iord)
 lemma-at-ℕ = md-subst ρL ρ₀ σℕ cert-ℕ (var 0) iord tt
+
+lemma-at-ℕ-split : T (md ρ₀ (sub σℕ (var 0)) split)
+lemma-at-ℕ-split = md-subst ρL ρ₀ σℕ cert-ℕ (var 0) split tt

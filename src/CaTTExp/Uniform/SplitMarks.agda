@@ -3,9 +3,10 @@
 -- (ledger S31; notes/design-decisions.md §1.8; spec §2.3, §3.6).
 --
 -- SUPERSEDED 2026-12-14 (notes/split-marks-review.md, ledger S48): the
--- split marks are no longer part of the kernel. The rules this module
--- checks are kept as a record of the removed design; the current rules
--- are CaTTExp.Uniform.NoSplitMarks (MarksRepaired at the setting ∅).
+-- two marks lsplit, rsplit were replaced by one mark `split` (both laws,
+-- every degree). The kernel uses only the diagonal of this module's
+-- marks, smark b b, through CaTTExp.Uniform.SplitMark; the separate bits
+-- are kept as a record of the removed design.
 -- `law-trivial` (Degree4) is still the Agda part of why `ord` implies
 -- the split laws inside the mixed-`ord` decision device; the rest of
 -- that argument (two parallel identities agree) is on paper.

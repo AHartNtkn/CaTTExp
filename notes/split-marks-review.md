@@ -4,6 +4,8 @@
 
 ## 0. Verdict
 
+*Update, later on 2026-12-14 (§7): the open question of option C was answered (V + Split is admissible and decidable, with a structural description). By the evidence in §7, the kernel now has one mark `split` for the whole family. The two separate marks stay removed.*
+
 **No. They do not fall out of the project's aims. They are a leftover of the route by which the uniform core was found, and they are removed from the kernel (option B below).**
 
 The deciding facts:
@@ -117,3 +119,30 @@ Let users declare an equational law on the inner letters of an object, as scheme
 
 - **Option C's question** (ledger S48(a), owner: this thread). Is V + (every composite-crossing law, both sides, every inner cut and degree) admissible, and does anything need it? Posed in general form in `conjectures/outbox/inner-split-family.md`. If it is admissible **and** a development or a named model class needs a hypothesis strictly between V and `iord`, C is added as one mark. That is a conservative extension. **Answered 2026-12-14 (verified, `conjectures/answered/inner-split-family-2026-12-14.md`): admissible**, in every dimension, with decidable equality and reachability, and with a natural algebra class (interchangers functorial in each variable at every cut, as in Gray categories). The first condition is met; the second (a development or model class that needs it) is open.
 - **What would overturn B.** A construction or a named class of objects (for example, a class of oriented categories whose inner interchange satisfies exactly one split) whose development needs a split hypothesis that `iord` or `ord` cannot replace.
+
+## 7. Option C adopted (2026-12-14, after the inner-split-family answer)
+
+**What the answer settled** (`conjectures/answered/inner-split-family-2026-12-14.md`, verified):
+- V + Split is admissible in every dimension, with decidable equality and reachability. The left-only family and the family restricted to degree ≤ 6 are admissible too, and the invariant covers every subfamily (§10 there).
+- Its algebras are exactly the V-algebras whose interchangers are functorial in each variable at every cut, the "strict cubical V-algebras" of §9 there. That is the axiom by which a Gray category's interchanger is functorial, and the one that V's own outer interchanger already satisfies (the cut-0 splits are in the base B).
+
+**Re-deciding C by the evidence.** §4 held C back for two reasons. One was that its admissibility was open, which is now settled. The other was that no development needed it. Under standard 1 the second is not a reason against. The concrete reasons for C are these:
+- *It is canonical.* The objection to A was arbitrariness: two degree-4 members of an infinite family, picked because they are T₁₂'s. Split is the whole family, with a universal description that does not mention T₁₂. It is self-dual under D_all (the mirror exchanges left and right inside the family), whereas A's two marks were swapped by D_all.
+- *It is a property of objects that the aims name.* Spec §0.1 and §2.3 list objects whose own composition interchanges directedly (Gepner–Heine's oriented categories) as models that uniform L admits beyond 𝒦. `split` says that such an object's inner interchange is as structured as the ambient outer interchange: directed, but functorial in each variable. That is the natural intermediate between V (no structure) and `ord` (trivial).
+- *It is more general than the only alternative for its consequences.* Without it, every consequence of a split law needs `ord` (coherences) or `iord` (invertibility). With it, a lemma about the inner strip u ≅ v holds for every `split` object, a strictly larger class than the `ord` objects. A lemma that inverts directed Eckmann–Hilton from one invertible input holds for `split` objects whose inner letters need not be invertible. By standard 4, the weaker hypothesis wins when it is checkable, and now it is.
+- *It costs one mark.* The per-object machinery is the §1.9 filter on a single family. The mark rules are `MarksRepaired` at the diagonal settings (∅ or both). Nothing about unmarked contexts changes.
+
+**Worked examples, with C.**
+- Inner strip: `coh(u → v)` and `coh(v → u)` are accepted when C is `split` or `ord`, and are invertible (coherence case). With C unmarked or only `iord`, there is no cell.
+- Directed EH₁ in C: invertible from `split` and a `inv`, or from `split` and b `inv` (either input, since both splits hold), or from `iord`, or from `ord` (`Uniform/SplitMark.agda`: `ehS-a`, `ehS-b`; `NoSplitMarks`: `ehK-iord`).
+- An interchanger and its reverse: unchanged.
+- Gray invertibility test: with both splits it is exact through degree 5 instead of 4 (free-model r3), so `split` targets get a slightly more complete mark judgment.
+
+**Decision.** The kernel has the equational object marks `split` and `ord`, with `ord` ⇒ `split`. Acceptance computes in F_{V+Split(Δ)}(Δ), with the inner letters into `ord` objects killed (spec §2.3). The mark rules restore (INN-fac_S) in the form "target `split`, either input `inv`", and the split branch of (OP-inv_S′)(iii) as "every object `split`" (spec §3.6). Agda: `Uniform/SplitMark.agda` (new), and `Uniform/ObjectMarks.agda` with the atom `split`.
+
+**Open (owner: this thread).**
+- S48(c): the limit clause for `split` (a limit of `split` objects is `split`). §9 of `object-marks.md` proves it for `iord` and `ord` under the contextual reading, and the same argument should apply to Split, but it is not written out. It is a field of `Formers` in `ObjectMarks.agda` until then.
+- S48(d): decidability of the per-object selection, V + Split(Δ). The answer's procedure (§7–8) with the §1.9 landing filter, argued on paper. The answer's §10 covers admissibility of every subfamily, and the filter keeps the enumeration effective. It has not been independently checked.
+
+**What would overturn this.** A defect in the answer's charge argument, or a failure of the per-object filter (S48(d)). Either would send the kernel back to option B, which loses nothing that unmarked contexts can derive.
+

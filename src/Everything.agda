@@ -630,6 +630,7 @@ import CaTTExp.Uniform.NoSplitMarks
 import CaTTExp.Uniform.ObjectMarks
 import CaTTExp.Uniform.PartialCase
 import CaTTExp.Uniform.PartialComplete
+import CaTTExp.Uniform.SplitMark
 import CaTTExp.Uniform.SplitMarks
 import CaTTExp.Uniform.SplitMarksPerObject
 import CaTTExp.Dag.Table

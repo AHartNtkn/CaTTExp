@@ -1,7 +1,9 @@
 ------------------------------------------------------------------------
--- The uniform mark rules without split marks (2026-12-14;
+-- The uniform mark rules for heads without split marks (2026-12-14;
 -- notes/split-marks-review.md; spec §2.3, §3.6).
 --
+-- (Later the same day one mark `split` was added back,
+-- CaTTExp.Uniform.SplitMark; this module is its unmarked case.)
 -- Until 2026-12-14 the kernel had two object marks `lsplit`, `rsplit`
 -- (CaTTExp.Uniform.SplitMarks), and a head computed its rules in the
 -- setting S(Γ) read from them. They are removed: no object carries a

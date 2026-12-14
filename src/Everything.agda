@@ -366,6 +366,8 @@ import CaTTExp.Surface.Conservativity
 import CaTTExp.Surface.HeadTranslation
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.SemistrictCounterexampleA
+import CaTTExp.Surface.Insertion
+import CaTTExp.Surface.InsertionExamples
 import CaTTExp.Surface.TheoremB
 import CaTTExp.Surface.WhiskerPure
 import CaTTExp.Surface.WhiskerGrayCheck
@@ -645,3 +647,9 @@ import CaTTExp.Dag.Check
 import CaTTExp.Dag.QEq
 import CaTTExp.Dag.Run
 import CaTTExp.Dag.Sound
+import CaTTExp.Dag.TmEq
+import CaTTExp.Dag.ExTable
+import CaTTExp.Dag.ExSem
+import CaTTExp.Dag.RCTab
+import CaTTExp.Dag.ConeD
+import CaTTExp.Dag.ConeSim

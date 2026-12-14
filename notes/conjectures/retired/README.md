@@ -29,3 +29,4 @@ The answered rounds of the same lines (in `../answered/`) are unchanged. The thr
 | Retired prompt | Reason |
 |---|---|
 | `icatt-rec-admissibility.md` | Q1 and Q2 answered in-house: rec is admissible in equation-free ICaTT (`../../icatt-rec-admissibility.md`, independently checked). |
+| `surface-equality-uniform-kernel.md` (2026-12-14, S19: which sub-congruences of ≈_{A,U} are conservative over CaTT with directed interchange; Conjecture B) | Retired the same day, unsent. The surface no longer uses definitional strictness: Anthony prefers automatic coherence insertion (`../../surface-conservativity.md` §5.5), so the answer would change no rule or design |

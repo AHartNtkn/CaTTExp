@@ -180,14 +180,16 @@ module ConeGenS (split : Bool) (fillH : Fill) (eqH : Eq) (Γ : ExCtx) where
 
     -- Face-by-face transport (§2): make the r-faces of W equal to
     -- L r and R r, for r = 1, …, m in turn.
+    -- (The loop is top level in At so that CaTTExp.Dag.ConeSim can
+    -- reason about it.)
+    transportGo : Nat → (Nat → Ex) → (Nat → Ex) → Nat → Nat → Ex → Out Ex
+    transportGo m L R zero    r W = ret W
+    transportGo m L R (suc f) r W =
+      if m <ℕ r then ret W
+      else (fixS r (L r) W ⟫= λ W₁ → fixT r W₁ (R r) ⟫= λ W₂ → transportGo m L R f (suc r) W₂)
+
     transport : Nat → (Nat → Ex) → (Nat → Ex) → Ex → Out Ex
-    transport m L R W = go m 1 W
-      where
-      go : Nat → Nat → Ex → Out Ex
-      go zero    r W = ret W
-      go (suc f) r W =
-        if m <ℕ r then ret W
-        else (fixS r (L r) W ⟫= λ W₁ → fixT r W₁ (R r) ⟫= λ W₂ → go f (suc r) W₂)
+    transport m L R W = transportGo m L R m 1 W
 
     -- X ∗_j Y after correcting Y (§3, (23)).
     compose : Nat → Ex → Ex → Out Ex

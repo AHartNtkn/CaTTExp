@@ -187,6 +187,57 @@ It keeps decidability of the judgment, because the scheme's own closure is certi
 - (c) **More formers.**
   - `ord` on Hom_C(a, b) from `ord` on C.
   - ⟦Γ′⟧ trunc (dim Γ′) for pasting contexts. Strictly this holds by the Fun^lax argument of §3.5; the weak reading would need ⟦Γ′⟧ to be the strict free object.
-  - `grpd_k` for coproducts.
+  - ~~`grpd_k` for coproducts.~~ Done by (O-colim), §7.
   - All are sufficient conditions only, so the judgment stays sound and incomplete.
 - (d) **The weak reading.** The marks are sound in strict models, like the rest of chapter 3. The weak reading of `ord` is not written out (`ord-recovers-two-tier.md` §5).
+
+## 7. `grpd_k` on colimits and on initial models (S36, for S42(b), DESC-grpd and F10g; T1M, 2026-12-14)
+
+The universe-free rules need two clauses that the clause list of §1 lacks: "colim_K ⊤ is a groupoid" (spec §9.2, descent for all maps along a groupoid-indexed colimit) and "μΔ is a groupoid when its parameters are" (F10g, the encode–decode derivation of T-init for groupoid parameters). Both are instances of one fact about `grpd_k`, stated here in its general form.
+
+### 7.1 The U3 reason: `grpd_k` is colocal as well as local
+
+By U3 a mark is a class of objects. For `grpd_k` (cells of hom-dimension ≥ k invertible, i.e. C is an (∞, k−1)-category) the class has two descriptions.
+
+1. *Local.* C is `grpd_k` iff C is right orthogonal to the localisations ⟦Dᵐ⟧ → ⟦Dᵐ⟧[top⁻¹] for m ≥ k. Right-orthogonal classes are closed under limits, which is the `grpd_k` half of (O-lim).
+2. *Colocal.* The inclusion of (∞, k−1)-categories has a right adjoint, the k-core core_k(Y) (keep every cell of dimension < k and the invertible ones above; in strict models it exists, since invertible cells are closed under composition and whiskering). So C is `grpd_k` iff C is left orthogonal, on mapping spaces, to every counit core_k(Y) → Y: Map(C, core_k Y) → Map(C, Y) is an equivalence.
+
+A left-orthogonal class on mapping spaces is closed under every colimit whose mapping space is a limit of mapping spaces: Map(colim F, Y) ≃ lim Map(F(i), Y). That holds for pseudo colimits. It fails for lax ones, whose universal property is an equivalence of Gray mapping objects [colim^lax F, Y] ≃ lim^lax [F(i), Y], and [C, core_k Y] → [C, Y] is not an equivalence of mapping objects (it is one on underlying spaces only).
+
+`trunc n` is local but not colocal: S¹ is the pushout ⊤ ⊔_{⊤⊔⊤} ⊤ of `trunc (−2)` objects. So the colimit clause below is special to the `grpd_k` atoms. Whether `ord`, `iord` and the split marks are colocal is part of open item (c).
+
+### 7.2 The clauses
+
+```
+(O-colim)   every object vertex of γ carries grpd_k, and every positive-dimensional variable
+            of Γ is marked by μ or marked inv in Γ
+            ⟹  colim^μ_Γ[γ]  grpd_k                                     (any k ≥ 1)
+(O-colimI)  E → I a cocartesian fibration (a diagram indexed by the object I, §9.7),
+            every fibre grpd_k
+            ⟹  the pseudo colimit  colim_I E  grpd_k                    (any I, any k ≥ 1)
+(O-init-g)  Δ positive in X (§9.3), no cell variables except inv marks given by
+            bi-invertibility data; every fixed object in the sources of Δ's operations
+            carries grpd_k; the sources use finite limits, colimits, ×, cotensors by
+            fixed objects, and ⊗ only if k = 1
+            ⟹  μΔ  grpd_k
+```
+
+**Proof of (O-colim) and (O-colimI) [proved, modulo standard facts].** A pseudo cocone F ⇒ ΔY has components F(i) → Y and invertible naturality cells. Since each F(i) is `grpd_k`, each component factors through core_k Y. Each naturality cell is an invertible cell of the Gray hom [F(i), Y], so all its constituent cells are invertible cells of Y, and those of dimension < k lie in core_k Y anyway. So pseudo cocones into Y and into core_k Y agree, naturally in Y, and the colimit is left orthogonal to the counits, hence `grpd_k` by 7.1(2). In (O-colim), a variable marked `inv` in Γ has a lax cocone cell that is invertible (a lax transformation's naturality cell over an invertible cell is invertible, by its unit and composition laws), so the colimit is pseudo there too. Coproducts are the case Γ discrete, which settles the "`grpd_k` for coproducts" bullet of §6(c).
+
+**Proof of (O-init-g) [proved, sketch].** μΔ is the colimit of the Adámek tower ∅ → F∅ → F²∅ → … (transfinite, as in T-init's soundness, spec §9.1), where F is the source functor read off Δ. F preserves `grpd_k` when its fixed objects do:
+- finite limits by (O-lim); colimits by (O-colim);
+- × with a fixed `grpd_k` object by (O-lim);
+- a cotensor [A, X] with X `grpd_k` is `grpd_k`, for any A. A j-cell of [A, X] has components j-cells of X and coherence cells of dimension ≥ j; for j ≥ k all of these are invertible, so the j-cell is;
+- A ⊗ X for groupoids A, X is A × X (the Gray tensor of groupoids is cartesian), hence k = 1. For k ≥ 2 the Gray tensor leaves the class: ⟦D¹⟧ ⊗ ⟦D¹⟧ has a non-invertible 2-cell although ⟦D¹⟧ is `grpd_2`.
+
+The tower's stages are `grpd_k` by induction, its limit stages are pseudo colimits of chains, `grpd_k` by (O-colim), and inverting an `inv`-marked operation is a localisation, again a pseudo colimit. ∎
+
+### 7.3 What these give, and worked examples
+
+- **colim_K ⊤ is a groupoid for every K**, not only for `grpd_1` K. It is the instance of (O-colimI) with fibres ⊤, and it is the groupoidification |K|. This is what spec §9.2's "descent for all maps along a groupoid-indexed colimit" uses; the stronger form removes the hypothesis on K from that clause's side condition.
+- **T-init-grpd**: with groupoid parameters, μΔ is a groupoid by (O-init-g) at k = 1. This is the clause F10g's encode–decode derivation of T-init for groupoid parameters needs.
+- *Why the colimit must be pseudo (k ≥ 2).* The lax colimit over D¹ of the constant diagram at ⟦D¹⟧ is ⟦D¹⟧ ⊗ ⟦D¹⟧, the lax square. Index and values are 1-categories (`grpd_2`), the result has a non-invertible 2-cell. So (O-colim) cannot drop the marking condition, and the lax case is covered only through `inv` variables.
+- *Why μΔ needs no cell variables.* (X, b : ⊤ → X, l : b → b) has no parameters at all, and μΔ is the directed circle BN, not a groupoid. With `l inv` it is S¹, a groupoid, as the clause allows.
+- *Why "all cells" matter in §9.7.* For the object index I = ⟦ΣD¹⟧ (two objects, 1-cells f, g, a 2-cell α : f ⇒ g) and fibres ⊤, the total space is ⟦ΣD¹⟧ itself, and inverting its cocartesian 1-arrows f, g leaves α non-invertible: the functor to the one-object 2-category with 2-cell monoid ℕ sending α ↦ 1 inverts f and g but not α. The pseudo colimit is |ΣD¹| ≃ ⊤. So spec §9.7's "localisation at the cocartesian arrows" must invert the cocartesian cells of every dimension; with only arrows it is correct for (∞,1)-indexes. Corrected in spec §9.7.
+
+**Status.** (O-colim), (O-colimI): proved, modulo the existence of core_k and the standard Gray description of lax cocones. (O-init-g): sketch, at the level of T-init's soundness proof. Agda: the three clauses are added to the clause list of `Uniform/ObjectMarks.agda` as further per-former facts (the module's `sound` is relative to per-former facts, so this is mechanical) [to do, T1M].

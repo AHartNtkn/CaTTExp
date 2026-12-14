@@ -31,6 +31,13 @@
 -- inner atoms (iord, ord, lsplit, rsplit) is INIT's soundness for a class
 -- not known to be closed (§3.6 there, ledger S36(b)); for trunc and grpd
 -- atoms `mu-decl` is INIT's soundness for reflective classes (§9.1).
+-- Added 2026-12-14 (object-marks.md §7): the former `colim` (a pseudo
+-- colimit, by its object vertices or fibres) with clause (O-colim), and
+-- the clause (O-init-g) on `mu`; their per-former facts `colim-grpd` and
+-- `mu-ginit` are proved on paper in §7 there (grpd_k is colocal: the
+-- k-core is a right adjoint), not here. The shape flag of `mu` also
+-- gates (O-init-g), whose side condition (no cell variables, no ⊗ for
+-- k ≥ 2) is the same syntactic check.
 -- The T-init shape flag of `mu` is taken from the syntax (it is the
 -- decidable positivity/shape check of §9.3, not recomputed here).
 ------------------------------------------------------------------------
@@ -193,6 +200,9 @@ data Ob : Set where
   trO             : Nat → Ob → Ob            -- ‖A‖_n, with t = n + 2
   hom             : Ob → Ob                  -- Hom_C(a, b)
   cop             : Ob → Ob → Ob             -- A ⊔ B
+  colim           : List Ob → Ob             -- pseudo colim^μ_Γ[γ] (μ marks every variable),
+                                             -- or the pseudo colimit over an object I, by its
+                                             -- object vertices / fibres (O-colim)
   mu              : List Mk → List Ob → Bool → Ob
                     -- μΔ: the marks of X in Δ, the parameters, and whether
                     -- Δ has T-init's shape (no cell variables, sources from
@@ -270,6 +280,42 @@ tlevel-sound ord      _ refl = tt , tt
 tlevel-sound lsplit   _ refl = tt , tt
 tlevel-sound rsplit   _ refl = tt , tt
 
+-- The largest g whose `grpd g` entails m, used by (O-colim) and (O-init-g),
+-- which conclude only `grpd` atoms (object-marks.md §7).
+glevel : Mk → Maybe Nat
+glevel (grpd g)  = just g
+glevel iord      = just 1
+glevel (trunc _) = nothing
+glevel ord       = nothing
+glevel lsplit    = nothing
+glevel rsplit    = nothing
+
+glevel-mono : ∀ a m → T (a ⊒ m) → T (tle (glevel a) (glevel m))
+glevel-mono (trunc _) m _ = tt
+glevel-mono ord       m _ = tt
+glevel-mono lsplit    m _ = tt
+glevel-mono rsplit    m _ = tt
+glevel-mono (grpd g) (grpd g′) p = p
+glevel-mono (grpd g) iord      p = p
+glevel-mono (grpd g) (trunc _) ()
+glevel-mono (grpd g) ord       ()
+glevel-mono (grpd g) lsplit    ()
+glevel-mono (grpd g) rsplit    ()
+glevel-mono iord iord      _ = tt
+glevel-mono iord (trunc _) ()
+glevel-mono iord (grpd _)  ()
+glevel-mono iord ord       ()
+glevel-mono iord lsplit    ()
+glevel-mono iord rsplit    ()
+
+glevel-sound : ∀ m g → glevel m ≡ just g → T (grpd g ⊒ m)
+glevel-sound (grpd g) _ refl = ≤?-refl g
+glevel-sound iord     _ refl = tt
+glevel-sound (trunc _) g ()
+glevel-sound ord       g ()
+glevel-sound lsplit    g ()
+glevel-sound rsplit    g ()
+
 -- The query a mark on Hom_C(a, b) makes of C (T-hom: cells into the hom
 -- of level h are cells into C of level h + 1).
 homQ : Mk → Mk
@@ -338,8 +384,9 @@ mutual
   md ρ (trO t A)     m = trunc t ⊒ m                       -- T-trunc
   md ρ (hom C)       m = md ρ C (homQ m)                   -- T-hom
   md ρ (cop A B)     m = mdCop ρ A B (tlevel m)            -- T-coprod
-  md ρ (mu xs ps ok) m = has xs m ∨ (ok ∧ mdMu ρ ps (tlevel m))
-                                                           -- (O-init), T-init
+  md ρ (colim vs)    m = mdG ρ vs (glevel m)                -- (O-colim)
+  md ρ (mu xs ps ok) m = has xs m ∨ (ok ∧ (mdMu ρ ps (tlevel m) ∨ mdG ρ ps (glevel m)))
+                                                           -- (O-init), T-init, (O-init-g)
 
   mdAll : Env → List Ob → Mk → Bool
   mdAll ρ []       m = true
@@ -352,6 +399,10 @@ mutual
   mdMu : Env → List Ob → Maybe Nat → Bool
   mdMu ρ ps nothing  = false
   mdMu ρ ps (just t) = mdAll ρ ps (trunc t)
+
+  mdG : Env → List Ob → Maybe Nat → Bool
+  mdG ρ vs nothing  = false
+  mdG ρ vs (just g) = mdAll ρ vs (grpd g)
 
 ------------------------------------------------------------------------
 -- Upward closure under entailment.
@@ -374,9 +425,13 @@ mutual
   md-up ρ (trO t A)     a m e p = ent-trans (trunc t) a m p e
   md-up ρ (hom C)       a m e p = md-up ρ C (homQ a) (homQ m) (homQ-mono a m e) p
   md-up ρ (cop A B)     a m e p = mdCop-up ρ A B (tlevel a) (tlevel m) (tlevel-mono a m e) p
+  md-up ρ (colim vs)    a m e p = mdG-up ρ vs (glevel a) (glevel m) (glevel-mono a m e) p
   md-up ρ (mu xs ps ok) a m e p =
     ∨-map {has xs a} {has xs m} (has-up xs a m e)
-      (∧-map {ok} {ok} (λ x → x) (mdMu-up ρ ps (tlevel a) (tlevel m) (tlevel-mono a m e)))
+      (∧-map {ok} {ok} (λ x → x)
+        (∨-map {mdMu ρ ps (tlevel a)} {mdMu ρ ps (tlevel m)}
+          (mdMu-up ρ ps (tlevel a) (tlevel m) (tlevel-mono a m e))
+          (mdG-up ρ ps (glevel a) (glevel m) (glevel-mono a m e))))
       p
 
   mdAll-up : ∀ ρ vs a m → T (a ⊒ m) → T (mdAll ρ vs a) → T (mdAll ρ vs m)
@@ -396,6 +451,11 @@ mutual
   mdMu-up ρ ps (just s) nothing  () _
   mdMu-up ρ ps (just s) (just t) l p = mdAll-up ρ ps (trunc s) (trunc t) l p
 
+  mdG-up : ∀ ρ vs x y → T (tle x y) → T (mdG ρ vs x) → T (mdG ρ vs y)
+  mdG-up ρ vs nothing  y        _ ()
+  mdG-up ρ vs (just s) nothing  () _
+  mdG-up ρ vs (just s) (just t) l p = mdAll-up ρ vs (grpd s) (grpd t) l p
+
 ------------------------------------------------------------------------
 -- Substitution. A substitution σ certifies the declared marks if every
 -- declared atom of variable i is derivable for σ i; then every derived
@@ -411,6 +471,7 @@ mutual
   sub σ (trO t A)     = trO t (sub σ A)
   sub σ (hom C)       = hom (sub σ C)
   sub σ (cop A B)     = cop (sub σ A) (sub σ B)
+  sub σ (colim vs)    = colim (subAll σ vs)
   sub σ (mu xs ps ok) = mu xs (subAll σ ps) ok
 
   subAll : (Nat → Ob) → List Ob → List Ob
@@ -438,9 +499,12 @@ mutual
   md-subst ρ ρ′ σ c (trO t A)     m p = p
   md-subst ρ ρ′ σ c (hom C)       m p = md-subst ρ ρ′ σ c C (homQ m) p
   md-subst ρ ρ′ σ c (cop A B)     m p = mdCop-subst ρ ρ′ σ c A B (tlevel m) p
+  md-subst ρ ρ′ σ c (colim vs)    m p = mdG-subst ρ ρ′ σ c vs (glevel m) p
   md-subst ρ ρ′ σ c (mu xs ps ok) m p =
     ∨-map {has xs m} {has xs m} (λ x → x)
-      (∧-map {ok} {ok} (λ x → x) (mdMu-subst ρ ρ′ σ c ps (tlevel m))) p
+      (∧-map {ok} {ok} (λ x → x)
+        (∨-map {mdMu ρ ps (tlevel m)} {mdMu ρ′ (subAll σ ps) (tlevel m)}
+          (mdMu-subst ρ ρ′ σ c ps (tlevel m)) (mdG-subst ρ ρ′ σ c ps (glevel m)))) p
 
   mdAll-subst : ∀ ρ ρ′ σ → Cert ρ ρ′ σ → ∀ vs m → T (mdAll ρ vs m) → T (mdAll ρ′ (subAll σ vs) m)
   mdAll-subst ρ ρ′ σ c []       m p = tt
@@ -458,6 +522,10 @@ mutual
   mdMu-subst : ∀ ρ ρ′ σ → Cert ρ ρ′ σ → ∀ ps x → T (mdMu ρ ps x) → T (mdMu ρ′ (subAll σ ps) x)
   mdMu-subst ρ ρ′ σ c ps nothing  ()
   mdMu-subst ρ ρ′ σ c ps (just t) p = mdAll-subst ρ ρ′ σ c ps (trunc t) p
+
+  mdG-subst : ∀ ρ ρ′ σ → Cert ρ ρ′ σ → ∀ vs x → T (mdG ρ vs x) → T (mdG ρ′ (subAll σ vs) x)
+  mdG-subst ρ ρ′ σ c vs nothing  ()
+  mdG-subst ρ ρ′ σ c vs (just g) p = mdAll-subst ρ ρ′ σ c vs (grpd g) p
 
 ------------------------------------------------------------------------
 -- Semantics: strict models. `IdAt C j` says that every cell of level
@@ -558,6 +626,7 @@ record Formers (B : Base) : Set₁ where
     trₘ       : Nat → Obj → Obj
     homₘ      : Obj → Obj
     copₘ      : Obj → Obj → Obj
+    colimₘ    : List Obj → Obj
     muₘ       : List Mk → List Obj → Bool → Obj
     ⊤-id      : ∀ j → IdAt ⊤ₘ j                                    -- ⊤ trunc −2
     ⊥-id      : ∀ j → T (1 ≤? j) → IdAt ⊥ₘ j                       -- ⊥ trunc −1
@@ -576,6 +645,10 @@ record Formers (B : Base) : Set₁ where
     mu-decl   : ∀ xs ps ok → AllH (muₘ xs ps ok) xs                  -- (O-init); for inner atoms open, S36(b)
     mu-tinit  : ∀ xs ps ok t → T ok → T (2 ≤? t) →
                 AllO ps (λ p → Holds p (trunc t)) → Holds (muₘ xs ps ok) (trunc t)  -- T-init
+    colim-grpd : ∀ vs g → AllO vs (λ v → Holds v (grpd g)) → Holds (colimₘ vs) (grpd g)
+                                                                     -- (O-colim): grpd is colocal
+    mu-ginit  : ∀ xs ps ok g → T ok →
+                AllO ps (λ p → Holds p (grpd g)) → Holds (muₘ xs ps ok) (grpd g)    -- (O-init-g)
 
 module Soundness (B : Base) (F : Formers B) where
   open Base B
@@ -592,6 +665,7 @@ module Soundness (B : Base) (F : Formers B) where
     ⟦ trO t A ⟧     η = trₘ t (⟦ A ⟧ η)
     ⟦ hom C ⟧       η = homₘ (⟦ C ⟧ η)
     ⟦ cop A B ⟧     η = copₘ (⟦ A ⟧ η) (⟦ B ⟧ η)
+    ⟦ colim vs ⟧    η = colimₘ (⟦ vs ⟧* η)
     ⟦ mu xs ps ok ⟧ η = muₘ xs (⟦ ps ⟧* η) ok
 
     ⟦_⟧* : List Ob → (Nat → Obj) → List Obj
@@ -626,10 +700,14 @@ module Soundness (B : Base) (F : Formers B) where
         ent-sound (trₘ t (⟦ A ⟧ η)) (trunc t) m p (λ j q → tr-id t (⟦ A ⟧ η) j q)
       sound (hom C)  m p = hom-holds (⟦ C ⟧ η) m (sound C (homQ m) p)
       sound (cop A B) m p = soundCop A B m (tlevel m) refl p
+      sound (colim vs) m p = soundColim vs m (glevel m) refl p
       sound (mu xs ps ok′) m p =
-        ∨-elim (has xs m) (ok′ ∧ mdMu ρ ps (tlevel m))
+        ∨-elim (has xs m) (ok′ ∧ (mdMu ρ ps (tlevel m) ∨ mdG ρ ps (glevel m)))
           (has-sound (muₘ xs (⟦ ps ⟧* η) ok′) xs m (mu-decl xs (⟦ ps ⟧* η) ok′))
-          (λ q → soundMu xs ps ok′ m (tlevel m) refl (fstT ok′ q) (sndT ok′ q))
+          (λ q → ∨-elim (mdMu ρ ps (tlevel m)) (mdG ρ ps (glevel m))
+                   (soundMu xs ps ok′ m (tlevel m) refl (fstT ok′ q))
+                   (soundMuG xs ps ok′ m (glevel m) refl (fstT ok′ q))
+                   (sndT ok′ q))
           p
 
       soundAll : ∀ vs m → T (mdAll ρ vs m) → AllO (⟦ vs ⟧* η) (λ v → Holds v m)
@@ -651,6 +729,19 @@ module Soundness (B : Base) (F : Formers B) where
       soundMu xs ps ok′ m (just t) e o p =
         ent-sound (muₘ xs (⟦ ps ⟧* η) ok′) (trunc t) m (snd (tlevel-sound m t e))
           (mu-tinit xs (⟦ ps ⟧* η) ok′ t o (fst (tlevel-sound m t e)) (soundAll ps (trunc t) p))
+
+      soundColim : ∀ vs m x → glevel m ≡ x → T (mdG ρ vs x) → Holds (⟦ colim vs ⟧ η) m
+      soundColim vs m nothing  _ ()
+      soundColim vs m (just g) e p =
+        ent-sound (colimₘ (⟦ vs ⟧* η)) (grpd g) m (glevel-sound m g e)
+          (colim-grpd (⟦ vs ⟧* η) g (soundAll vs (grpd g) p))
+
+      soundMuG : ∀ xs ps ok′ m x → glevel m ≡ x → T ok′ → T (mdG ρ ps x) →
+                 Holds (⟦ mu xs ps ok′ ⟧ η) m
+      soundMuG xs ps ok′ m nothing  _ _ ()
+      soundMuG xs ps ok′ m (just g) e o p =
+        ent-sound (muₘ xs (⟦ ps ⟧* η) ok′) (grpd g) m (glevel-sound m g e)
+          (mu-ginit xs (⟦ ps ⟧* η) ok′ g o (soundAll ps (grpd g) p))
 
 ------------------------------------------------------------------------
 -- Examples, by evaluation. Variable 0 is a parameter A with no marks,
@@ -705,6 +796,29 @@ lim-ord′  : md ρ₀ (lim (ℕ ∷ var 1 ∷ [])) ord ≡ false
 lim-ord′  = refl
 ℕA-trunc  : md ρ₀ (mu [] (var 0 ∷ []) true) (trunc 2) ≡ false   -- A unmarked
 ℕA-trunc  = refl
+
+-- (O-colim): colim_K ⊤ is a groupoid for every K (its fibres are ⊤), so
+-- it is iord; a pseudo colimit of groupoids is a groupoid; colimits do
+-- not inherit trunc or ord (S¹ is a pushout of points).
+colimTop-grpd₁ : md ρ₀ (colim (top ∷ [])) (grpd 0) ≡ true
+colimTop-grpd₁ = refl
+colimTop-iord  : md ρ₀ (colim (top ∷ top ∷ [])) iord ≡ true
+colimTop-iord  = refl
+colimTop-tr    : md ρ₀ (colim (top ∷ top ∷ [])) (trunc 2) ≡ false
+colimTop-tr    = refl
+colimTop-ord   : md ρ₀ (colim (top ∷ [])) ord ≡ false
+colimTop-ord   = refl
+colimG-grpd₁   : md ρ₀ (colim (var 1 ∷ ℕ ∷ [])) (grpd 0) ≡ true
+colimG-grpd₁   = refl
+colimA-grpd₁   : md ρ₀ (colim (var 0 ∷ [])) (grpd 0) ≡ false    -- A unmarked
+colimA-grpd₁   = refl
+-- (O-init-g): μ(X, a : G → X, s : X → X) with G a groupoid is a groupoid.
+muG-grpd₁      : md ρ₀ (mu [] (var 1 ∷ []) true) (grpd 0) ≡ true
+muG-grpd₁      = refl
+muG-tr         : md ρ₀ (mu [] (var 1 ∷ []) true) (trunc 2) ≡ false
+muG-tr         = refl
+muG-cell       : md ρ₀ (mu [] (var 1 ∷ []) false) (grpd 0) ≡ false  -- cell variables: no
+muG-cell       = refl
 
 -- A lemma over (C : ⋆)^ord applies to ℕ: σ sends its variable to ℕ, and
 -- certifies the declaration.

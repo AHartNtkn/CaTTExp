@@ -47,6 +47,11 @@ Introduction and closure rules:
 (T-lim)    every object vertex of γ has trunc n  ⟹  lim_{Γ^μ}[γ] trunc n   (any marking;
            likewise for every object mark of §3.2, the inner ones given (PW), S36(a))
 (O-init)   X carries the object mark m in Δ  ⟹  μΔ m         (read off Δ; S36)
+(O-colim)  every object vertex of γ grpd_k; every positive-dimensional variable of Γ marked by μ
+           or inv  ⟹  colim^μ_Γ[γ] grpd_k;  likewise the pseudo colimit over an object I
+           of a family with grpd_k fibres, for any I       (S36, object-marks.md §7)
+(O-init-g) Δ as in T-init, fixed objects of the sources grpd_k, ⊗ only at k = 1
+           ⟹  μΔ grpd_k                                    (S36, object-marks.md §7)
 (T-hom)    C trunc n,  a, b : ⊤ → C  ⟹  Hom_C(a, b) trunc (n − 1)          (n ≥ −1)
 (T-hom⁻)   (s, t) : [⟦D¹⟧, C] → C × C  relatively trunc (n − 1)
            ⟹  C trunc n                       (n = −1 or n ≥ 1; at n = 0 also C grpd_1)
@@ -80,7 +85,7 @@ Derived:
 **Status.**
 - T-fill, T-inv, T-ctr: **Agda-checked** as coherences over fixed non-pasting contexts, with a certified checker and examples (`src/CaTTExp/Trunc/`, F9). Closure under limits and homs: **proved** (note level, F3).
 - T-coprod: **proved**, from DESC (Prop. U).
-- T-init and T-hom⁻: **paper only**. Both are semantically sound (sketch) and are introduction rules of `trunc` in their own right, as T-coprod is for ⊔. T-hom⁻ is not derivable: if `trunc n` is read as "n-truncated groupoid" (and relative `trunc n` as "relatively n-truncated and conservative"), every other rule stays sound and T-hom⁻ fails at ⟦D¹⟧. So without T-hom⁻ not even ⟦D¹⟧ trunc 1 is derivable, and T-graph and T-loc, including their relativised forms, rest on it (proved, sketch; the 1-truncated shadow is in `CaTTExp.Descent.TruncGrpdModel`, which does not encode the relative premise; F10f, F10g). Non-admissibility is not claimed. T-init is derivable by encode–decode only for groupoid parameters, and then only given a clause that μΔ is a groupoid when its parameters are (the rules have no core former) and an n = −2 base case; for directed parameters no derivation is known. So T-init stays a clause (F10g).
+- T-init and T-hom⁻: **paper only**. Both are semantically sound (sketch) and are introduction rules of `trunc` in their own right, as T-coprod is for ⊔. T-hom⁻ is not derivable: if `trunc n` is read as "n-truncated groupoid" (and relative `trunc n` as "relatively n-truncated and conservative"), every other rule stays sound and T-hom⁻ fails at ⟦D¹⟧. So without T-hom⁻ not even ⟦D¹⟧ trunc 1 is derivable, and T-graph and T-loc, including their relativised forms, rest on it (proved, sketch; the 1-truncated shadow is in `CaTTExp.Descent.TruncGrpdModel`, which does not encode the relative premise; F10f, F10g). Non-admissibility is not claimed. T-init is derivable by encode–decode only for groupoid parameters, and then only given a clause that μΔ is a groupoid when its parameters are, now the object-mark clause (O-init-g) of §9.1 (2026-12-14), and an n = −2 base case; for directed parameters no derivation is known. So T-init stays a clause (F10g).
 - T-graph and T-loc: **paper only**, by encode–decode (§9.4) relative to T-init and T-hom⁻ (F10d).
 - Open: F3b (Hedberg route), F3c.
 
@@ -115,7 +120,7 @@ DESC₀ is gluing; DESC₁ says that maps over S between glued fibrations are gl
 (U-∅)   f : W → ∅       ⟹   f inv          (the initial object is strict)
 ```
   derived rules, not kernel rules (decided 2026-12-14, ledger F12d). Facts that matter only if DESC is ever restricted: they are not derivable from the non-DESC rules (Models D and R), they are strictly weaker than descent for all maps along groupoid-indexed colimits (the frame 2 satisfies them but not disjointness), and they are sound in strict ω-categories (Agda: `Descent/CoprodUniversality`, `Descent/CoprodUniversalityOmega`; independently checked 2026-12-14). `notes/descent-vs-init.md` §5b.
-- **Descent for all maps along a groupoid-indexed colimit** of arbitrary objects: as for coproducts, through colim_K ⊤, given that colim_K ⊤ is a groupoid when K is marked `grpd_1` (an object-mark clause, ledger S42(b)).
+- **Descent for all maps along a groupoid-indexed colimit** of arbitrary objects: as for coproducts, through colim_K ⊤, which is a groupoid for every K by the object-mark clause (O-colim) of §9.1 (`notes/object-marks.md` §7; ledger S36, S42(b)).
 
 Localisations and sequential colimits are finite pushouts (§9.7), so DESC for finite diagrams already covers colimits indexed by objects.
 
@@ -134,7 +139,7 @@ Localisations and sequential colimits are finite pushouts (§9.7), so DESC for f
 
 **Status.**
 - Soundness of every clause: **proved** (researcher answer, verified 2026-11-21, `notes/conjectures/answered/universe-free-descent-and-initial-models-2026-11-21.md`). The schema says what the earlier seven clauses said, now over a computed shape with named heads (ledger S41(b), S42; `notes/universe-free-principles.md` §3.4).
-- Lemma G0, U-⊔ and U-∅ from DESC: **proved** (sketch, §3.4 there). The groupoid-indexed case for arbitrary objects needs the object-mark clause for colim_K ⊤ (S42(b)).
+- Lemma G0, U-⊔ and U-∅ from DESC: **proved** (sketch, §3.4 there). The groupoid-indexed case for arbitrary objects uses the object-mark clause (O-colim) for colim_K ⊤ (proved, `notes/object-marks.md` §7).
 - Whether DESC-tr follows from the finite-colimit schema: **open**, ready to send as `notes/conjectures/outbox/truncation-descent.md`.
 - The counterexample to unrestricted descent: **Agda-checked** (`CaTTExp.Descent.PushoutNotUniversal`; that [2] is that pushout is cited, Ayala–Francis Ex. 1.6).
 - Agda for the derivations from DESC (T-coprod, EX, encode–decode): open (F10f part 3).
@@ -278,7 +283,7 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
 
 **Construction (no new rule).** A diagram indexed by an object I is a cocartesian fibration E → I (G, §9.4). Then
 - the lax colimit is the total space E;
-- the pseudo colimit is a finite localisation of E at the cocartesian arrows;
+- the pseudo colimit is a finite localisation of E at the cocartesian cells of every dimension (for an index with non-invertible higher cells, inverting only the cocartesian arrows is not enough: I = ⟦ΣD¹⟧ with fibres ⊤, `notes/object-marks.md` §7.3);
 - a left Kan extension is a comma object followed by a localisation;
 - a sequential colimit is a pseudo coequaliser of the total family.
 

@@ -113,6 +113,6 @@ ehK-ord : invK ehHead (unm ∷ obj ordM ∷ unm ∷ unm ∷ []) ≡ true
 ehK-ord = refl
 
 -- an `ord` mark on a₀ alone does not help: (ORD) reads the target C,
--- and (COH-ord) needs every object of the head `ord`
+-- and (COH-ord) needs a₁ … aₙ `ord` (a₀'s mark is irrelevant)
 ehK-src-ignored : invK ehHead (obj ordM ∷ unm ∷ unm ∷ unm ∷ []) ≡ false
 ehK-src-ignored = refl

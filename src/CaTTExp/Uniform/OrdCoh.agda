@@ -51,8 +51,9 @@ record Oracle (H : Set) : Set where
 module Rules {H : Set} (O : Oracle H) where
   open Oracle O
 
-  -- `allOrd h` : every object variable of the head's pasting context is
-  -- sent by the substitution to an object variable marked `ord`.
+  -- `allOrd h` : every object variable a₁ … aₙ of the head's pasting
+  -- context (a₀'s mark is irrelevant: no hom lands in it) is sent by the
+  -- substitution to an object variable marked `ord`.
   -- (COH)     : the uniform coherence rule, always available.
   -- (COH-ord) : the two-tier side condition, available when allOrd.
   accept : Bool → H → Bool

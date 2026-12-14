@@ -86,7 +86,7 @@ iordB : Head → Pos
 iordB h = atom (tgt h , kiord)
 
 allOrdB : Head → Pos
-allOrdB h = allP (λ i → atom (i , kord)) (objs h)
+allOrdB h = allP (λ i → atom (i , kord)) (ordObjs h)
 
 innFacB : Setting → Maybe (Nat × Nat) → Pos
 innFacB S nothing        = no
@@ -266,14 +266,14 @@ private
 invU⇒invU⁺ : ∀ S h cs → T (invU S h cs) → T (evalP (valC cs) (invU⁺B S h))
 invU⇒invU⁺ S h cs x with allOrd h cs in eo
 ... | true  = ∨-inr (evalP (valC cs) (invVB S h))
-                (∧-intro (toT (trans (sym eo) (Eval.allOrd-eval S h cs (objs h))) tt)
+                (∧-intro (toT (trans (sym eo) (Eval.allOrd-eval S h cs (ordObjs h))) tt)
                          (toT (Eval.invT-clause S h cs) x))
 ... | false = ∨-inl (evalP (valC cs) (allOrdB h ∧ᵖ invTB h)) (toT (Eval.invV-clause S h cs) x)
 
 psU⇒psU⁺ : ∀ S h cs → T (psU S h cs) → T (evalP (valC cs) (psU⁺B S h))
 psU⇒psU⁺ S h cs x with allOrd h cs in eo
 ... | true  = ∨-inr (evalP (valC cs) (psVB S h))
-                (∧-intro (toT (trans (sym eo) (Eval.allOrd-eval S h cs (objs h))) tt)
+                (∧-intro (toT (trans (sym eo) (Eval.allOrd-eval S h cs (ordObjs h))) tt)
                          (toT (Eval.psT-clause S h cs) x))
 ... | false = ∨-inl (evalP (valC cs) (allOrdB h ∧ᵖ psTB h)) (toT (Eval.psV-clause S h cs) x)
 

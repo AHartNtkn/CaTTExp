@@ -24,9 +24,10 @@ Literature searches were done on 2026-11-18. Each file ends with a "Literature s
 Owners and status of the follow-up work these problems leave are tracked in `notes/open-issues.md`.
 
 
+- **Ready to send (2026-12-14):**
+  - `outbox/surface-equality-uniform-kernel.md` (S19, after the round-4 counterexample): characterize the sub-congruences of ≈_{A,U} that are conservative over CaTT with directed interchange at every level, with objects marked to have trivial inner interchange; Conjecture B (strictness at marked objects together with 1-cell strictness is conservative and maximal).
 - **Sent 2026-12-14, with researchers:**
   - `outbox/free-model-invertibility-r5.md` (E15(a) with the split + `ord` combination, S48(c), S48(e)): r4's questions over V + Split(O_split), with a set O_split of objects carrying the inner split laws, plus (Cyl-Split), the cylinder transport of a split. Contains r4 as O_split = ∅; ready to send.
-  - `outbox/surface-equality-uniform-kernel.md` (S19, after the round-4 counterexample): characterize the sub-congruences of ≈_{A,U} that are conservative over CaTT with directed interchange at every level, with objects marked to have trivial inner interchange; Conjecture B (strictness at marked objects together with 1-cell strictness is conservative and maximal).
   - `outbox/diagram-parametricity-r3.md` (S46): for every coherence head of the Gray-shaped CaTT, the track between its two instances in the generic strong-cylinder context has an invertible inhabitant, compatibly with substitution and cylinder composition.
   - `outbox/gray-catt-invertible-mixed-cells-r3.md` (E5): over every pasting context and in every dimension, parallel L⁺ terms with equal strict image are joined by an L⁺ term; CaTT ≃ L⁺ with translated contexts and boundary transport.
 - **Solved:**

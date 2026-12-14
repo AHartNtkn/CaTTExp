@@ -108,7 +108,14 @@ Derived:
             ⟹  p : E → S cocartesian with  ι_k*p ≃ p_k  and the gluing maps recovered as
             transport;  uniqueness at every level.  No universality clause.
 ```
-DESC-pb is a theorem of the definition (Riehl–Verity, FYL §5.2) and is listed for completeness. DESC-univ says that base change along a cocartesian fibration preserves colimits. DESC-glue and DESC-uni are effectiveness. Localisations and sequential colimits are finite pushouts (§9.7), so DESC for finite diagrams already covers colimits indexed by objects.
+DESC-pb is a theorem of the definition (Riehl–Verity, FYL §5.2) and is listed for completeness. "Indexed by a finite set" includes the empty set.
+
+**Derived: universality of finite coproducts (U-⊔, U-∅).** DESC-univ in its DESC-grpd form, at a two-element and at the empty index set, is
+```
+(U-⊔)   f : W → A ⊔ B   ⟹   the comparison  (W ×_{A⊔B} A) ⊔ (W ×_{A⊔B} B) → W  inv
+(U-∅)   f : W → ∅       ⟹   f inv          (the initial object is strict)
+```
+They are listed as derived rules, not kernel rules (decided 2026-12-14, ledger F12d). Facts that matter only if DESC is ever restricted: they are not derivable from the non-DESC rules (Models D and R), they are strictly weaker than DESC-grpd (the frame 2 satisfies them but not disjointness), and they are sound in strict ω-categories (Agda: `Descent/CoprodUniversality`, `Descent/CoprodUniversalityOmega`; independently checked 2026-12-14). `notes/descent-vs-init.md` §5b. DESC-univ says that base change along a cocartesian fibration preserves colimits. DESC-glue and DESC-uni are effectiveness. Localisations and sequential colimits are finite pushouts (§9.7), so DESC for finite diagrams already covers colimits indexed by objects.
 
 **Side condition and decision procedure.** The diagram is finite syntax. "Indexed by a groupoid" is read off the index context: discrete, or marked `grpd_1` (chapter 3). The gluing data are terms and cells the user supplies, and checking them is ordinary type checking.
 
@@ -152,6 +159,7 @@ A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morph
 (higher)     derived: a level-k cell between model morphisms is a model morphism into the
              cotensor [⟦Dᵏ⟧, A] with the pointwise model
 ```
+The cotensor is chapter 8's A/⟦Dᵏ⟧ (maps W → [⟦Dᵏ⟧, A] are W ⊗ Dᵏ → A), with source and target the restrictions to the two faces of Dᵏ. Chapter 6's limit over (Dᵏ)° is the same object with the ends named the other way (chapter 6, §6.5). For a context hom-shaped in X (cocone contexts, Δ_Γ), a model in this cotensor is the Gray cylinder of Δ with the entry index first (`notes/unified-engine.md` Lemma U4.5).
 "Invertible" here is chapter 3's judgment `inv`: INIT concludes `rec_y inv`, `uni inv` and `uni_y inv`, and the inverses and their witnesses at every level come from (DES) and (DES-inv), with no further formers. A model σ must certify every `inv` mark of Δ, since substitutions preserve marks (§3.2). The three conclusions are syntax-directed axioms on INIT's head formers, like (mark), so `inv` stays decidable: it is not closed under inv-intro, which is what the saturation theorem of §3.7 needs for undecidability. Where a model's mark needs a cell that is invertible only by data, the evidence layer of §3.7 supplies it. DES is not yet in Agda (ledger E4).
 
 The rule binds the object variable X in a premise, forms an ordinary object μΔ, states its universal property by cells, and makes no judgment a term. It is the kind of binding former §0.2 allows, not a universe.
@@ -223,7 +231,7 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
 
 ## 9.6 Function sets
 
-**Rules (two rows of the chapter 8 table).** Function sets come from A\B. Two structural principles are rows of the F.7.4 table, so they get (GB-cut) and (GB-dcut) like every other row. GB-shape is adopted (chapter 8, §8.8; ledger S13). L-× is proposed and awaits its independent check (F8b). Neither replaces a use of a universe: they relate ⊗ to ×.
+**Rules (two rows of the chapter 8 table).** Function sets come from A\B. Two structural principles are rows of the F.7.4 table, so they get (GB-cut) and (GB-dcut) like every other row. GB-shape is adopted (chapter 8, §8.8; ledger S13). L-× is adopted (2026-12-14, `notes/design-decisions.md` §8; ledger F8b): its independent check passed and its general case is proved relative to cited theorems. Neither replaces a use of a universe: they relate ⊗ to ×.
 ```
 (GB-shape)  ⊢ ι_Θ : (⟦Θ⟧ ▸ ⟦Θ⟧♭)        for each pasting shape Θ   (⟦Θ⟧♭ the free object of chapter 7)
             row: H = (L, ⟦Θ⟧♭, R ▸ Z),   B = (L, ⟦Θ⟧, R ▸ Z),      r(x) = x ∘ᵢ ι_Θ
@@ -253,7 +261,7 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
 - Non-derivability (two countermodels), maximality, the set instance of L-×, and the derivation of F8: **proved** (note level). Soundness of each countermodel for every chapter-1–9 rule is at sketch level.
 - L-× at general `grpd_2` targets: **proved relative to cited theorems** (Campion Thm 3.14 / Cor. 3.15; Goldthorpe Lemma 3.0.3; researcher answer verified 2026-11-21, `notes/conjectures/answered/gray-cartesian-local-targets-2026-11-21.md`). Holds in the inductive and coinductively complete models of Cat_ω.
 - Agda (1-truncated derivation over the abstract model interface): in progress.
-- Open: whether the kernel derives the cartesian F8 by an unrelated route (moot once L-× is adopted).
+- Whether the kernel without L-× derives the cartesian F8 by an unrelated route (F8c): moot and closed, since L-× is adopted and F8 is derived.
 
 **Source:** `notes/ordinary-math.md` §6.5.1–6.5.2; ledger F8, F8a–F8d.
 

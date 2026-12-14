@@ -62,7 +62,9 @@ So the cells the limit rules need from the core are coherences over pasting cont
 
 **Why a separate instance.** Full duality is not a symmetry of L: it reverses the interchanger. So colimit rules are not obtained by dualising derivations. Colimit transfors have the opposite Gray factor order (diagram index first) and need no second interchange direction.
 
-**Status.** **Proved** consistent as a design (`notes/limits-metatheory.md` §8); shapes chapter 5, §5.4.3. **Source:** `notes/limits-representables.md` §4.3.
+**Reading (decided 2026-12-14, `notes/design-decisions.md` §6).** colim_Γ[γ] is the initial model μ(Cocone(Γ; X)[γ]) of chapter 9, §9.3. The cocone context is positive in X: each leg q_x : γ(x) → X has an X-free source, each higher q_t has target a composite ending in X, and a marked diagram variable gives an `inv` mark on q_t. (ucocone) is INIT's generic model, couni at level 0 is INIT-J1 with J2, and couni at level n is INIT's level n through the cotensor [⟦Dⁿ⟧, c]: a cocone model in that cotensor is a coTr_n datum (`notes/unified-engine.md` Lemma U4.5, argument level; the orientation agrees, diagram index first). The rules above stay as the user-facing derived forms. Writing couni's coTr_n premise as derived syntax for every Γ needs a context equivalence by RC (ledger S37(e′)).
+
+**Status.** **Proved** consistent as a design (`notes/limits-metatheory.md` §8); shapes chapter 5, §5.4.3. As an INIT instance, sound in Cat_ω at every level by INIT's soundness theorem (chapter 9, §9.3). **Source:** `notes/limits-representables.md` §4.3; `notes/unified-engine.md` §5.3.
 
 ## 6.4 Weighted limits
 
@@ -88,8 +90,10 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 | pullback, equalizer | all-marked lim over the cospan, the parallel pair | — |
 | comma f ↓ g | cospan, one leg marked | arrows are all cells, not only invertible ones |
 | hom object Hom_C(b, a) | comma of two elements | the full hom (`notes/limits-metatheory.md` §5.4) |
-| lax cotensor [⟦Θ⟧, C] | lim over Θ of the constant diagram | directly from the limit rules |
+| lax cotensor [⟦Θ⟧, C] | lim over Θ° (Θ with every direction reversed) of the constant diagram | directly from the limit rules; Θ° because cone cells over a constant diagram run backwards (below) |
 | ℕ-like object Hom_{⟦x, s : x → x⟧}(x, x) | hom object in a free object | discrete (proved) |
+
+**Why Θ°.** A cone over the constant diagram at C with apex W has, for f : x → y, a cell p_f : p_y ⇒ p_x ∗₀ 1_C ≅ p_x, and for α : f ⇒ g a cell p_α : p_g ⇛ p_f (the cone of chapter 5, §5.4.1, with the diagram constant). So lim_Θ(const C) represents maps W ⊗ Θ° → C, and its elements are Θ°-diagrams. For a globe, (Dⁿ)° ≅ Dⁿ with source and target swapped at every level, so the two readings differ only in which end is called the source. For a general pasting shape they differ (D¹ ∨ D² against D² ∨ D¹). Θ° is again a pasting context (`notes/unified-engine.md` §5.3, finding of 2026-12-14).
 
 ## 6.6 Elements and representables
 
@@ -99,7 +103,7 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 
 **Semantics.** Hom(1, C) ≃ C in ωCat. Disks are not dense; pasting diagrams Θ are, so extensionality principles must be indexed by Θ (`notes/free-objects-proofs.md` §6; chapter 9, §9.5).
 
-**Chapter 8's points.** A point of C in chapter 8 is a nullary multimap ( ▸ C). Rule GB-shape (chapter 8, §8.8) makes it the same as an element ⊤ → C. Without GB-shape the two are unrelated (`notes/ordinary-math.md` Theorem 6.4 (a)). Likewise, GB-shape makes the lax cotensor of §6.5, defined here as a limit, equivalent to chapter 8's C/⟦Θ⟧.
+**Chapter 8's points.** A point of C in chapter 8 is a nullary multimap ( ▸ C). Rule GB-shape (chapter 8, §8.8) makes it the same as an element ⊤ → C. Without GB-shape the two are unrelated (`notes/ordinary-math.md` Theorem 6.4 (a)). Likewise, GB-shape makes the lax cotensor of §6.5, defined here as the limit over Θ°, equivalent to chapter 8's C/⟦Θ⟧: both represent maps W ⊗ Θ → C.
 
 **Status.** Elements elaborate to well-typed kernel terms: **Agda-checked** (`CaTTExp.Suspension`, `elements-at`; ledger C8(1)). **Source:** `notes/limits-representables.md` §5.1.
 

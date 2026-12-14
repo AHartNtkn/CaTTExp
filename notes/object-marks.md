@@ -335,3 +335,23 @@ Whether V^tr is admissible is asked as Q3 of `conjectures/outbox/free-model-inve
 - (c) the Hom clause: (PT); in-house, T1M; tied to r4 Q3.
 - (d) the weak reading: the coherent version of 9.3; in-house, T1M.
 - The Agda field comments for `lim-innId` / `lim-innInv` in `Uniform/ObjectMarks.agda` now cite §9 instead of (PW). The split atoms were removed (ledger S48).
+
+## 10. The limit clause for `split` (S48(c), 2026-12-14)
+
+*Thread "Decide whether split marks belong in the kernel". The mark `split` (spec §2.3) says that the composite-crossing laws Split hold in the homs into C. §9's argument for `ord` and `iord` reads a mark on cells with identity Gray image. `split` is not of that kind: it identifies two parallel cells u, v that may both be non-identities in a model. So §9.3 does not transfer as it stands. There are two readings.*
+
+**(I) Instance reading.** C is `split` iff for every pasting diagram Γ and algebra map φ : F_V(Γ) → 𝒦 with φ(aₙ) = C, φ(u) = φ(v) for every contextual instance u = v of Split (the instance with pads at every rank, exterior pads included) whose crossing lands in aₙ.
+- *Kernel soundness* needs exactly this. Each generating instance of V + Split(Δ) lands in a `split` object aⱼ, and it holds under φ (apply (I) to the prefix of Δ ending at aⱼ, then pad). Algebra maps preserve equalities through every operation, so φ factors through F_{V+Split(Δ)}(Δ).
+- *`ord` ⇒ `split`* holds. Both sides of an instance landing in aₙ are cells of a hom into aₙ with identity Gray image, so §9.2's `ord` sends both to identities, and they are parallel.
+- *Limit closure.* Run §9.3's component argument with "equal" in place of "identity". Cells of 𝒦(X, lim D) are equal iff all their components are.
+  - The vertex components are fine. q ▷ u = q ▷ v is a contextual instance (one more exterior pad) landing in aₙ₊₁, so D_v `split` gives equality.
+  - The edge components need the outer cylinder of λ_f against u to equal its cylinder against v. In V the outer cylinder satisfies the unary subdivision laws in its moving argument (base B), but nothing relates its value on the single letter ι(F₁ ∗ F₂, G) to its value on the paste. This is a transport statement of the same kind as the head transports that the free-model r3 answer found missing (Q4 there).
+
+  So under (I) the clause reduces to **(Cyl-Split)**: for every instance u = v of Split and every 2-cell λ composable after it at cut 0, cyl(λ, u) and cyl(λ, v) are equal modulo the instances of Split landing in λ's target. It holds in V^tr if the transport closure contains the cylinder transports, which is asked as Q3 of the sent prompt `free-model-invertibility-r4.md`.
+
+**(II) Congruence reading.** C is `split` iff φ identifies every pair of parallel cells of homs (aᵢ, aₙ) that are equal in F_{V+Split}(Γ).
+- *Limit closure holds* by §9.3's argument. q ▷ c = q ▷ c′ and cyl(λ, c) = cyl(λ, c′) hold in F_{V+Split} of the extended diagrams, because equality there is a congruence. The two cells land in aₙ₊₁, so D_v and D_w `split` give equality of every component.
+- *Kernel soundness* holds, since (II) implies (I).
+- *`ord` ⇒ `split` becomes open.* A Split step inside an earlier hom can reach a hom into aₙ inside the operand of a binary outer letter, W(u, B) against W(v, B). These cells do not have identity Gray image (it is a whiskered B), so `ord` says nothing about them. This is the mechanism of the free-model r3 answer's failure of the target-only quotient (E15(b)).
+
+**Status.** The kernel rule and its soundness do not depend on the choice: both readings make every accepted head sound. What depends on it is the derived clause "limits of `split` objects are `split`" (`lim-spl` in `Uniform/ObjectMarks.agda`, an assumption field), and whether a lemma over a `split` variable may be applied to an `ord` object. The spec keeps reading (I), so `ord` ⇒ `split` holds, and `lim-spl` stays conditional on (Cyl-Split). Both open statements are transport facts about V. They go into the next free-model round with the `split` objects (ledger S48(e)), not into a separate prompt (standard 11).

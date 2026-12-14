@@ -207,6 +207,6 @@ Under one sort (S40), with unit ⊤ = lim_ε and ⟦D⁰⟧ ≃ ⊤ (§8.1), fou
 | S49(e) Trunc_n | done (this thread) |
 | S49(f) chapter 8 leftovers | this thread (analysis) |
 | S49(g) V's leastness and the weak model class | this thread |
-| S37(e′) colimit heads | U46R (finished), reported to the coordinator |
-| E15(a), S37(a) via r4 | T1M (finished), reported to the coordinator; r4 ready for Anthony to send |
-| S40(b), (c) | one-sort review (finished), reported to the coordinator |
+| S37(e′) colimit heads | ORPH (thread "Take over orphaned invertibility and colimit items"), since 2026-12-14 |
+| E15(a), S37(a) via r4 | ORPH, since 2026-12-14; r4 with the researchers |
+| S40(b), (c) | ORPH, since 2026-12-14 |

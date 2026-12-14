@@ -86,7 +86,7 @@ What none of these covers is the **ambient** theory: the kernel's object formers
 
 **Observation (the kernel is cellular).** Every kernel rule introduces a term former with a typed boundary. There are no definitional equations beyond syntactic identity of terms; universal properties are witnessed by cells (standard 5). Side conditions only decide *which* formers exist; they impose no equations. So the syntactic category of the kernel (contexts and substitutions) is freely generated: a term is a former applied to a substitution, and substitution acts by `op[σ][τ] = op[σ ∘ τ]`.
 
-**Proposition C (cellular soundness) [argued].** Let X be a strict-substitution model of the kernel's coherence fragment (a globular-sum-preserving presheaf on 𝕋_L, extended to finite computads). Suppose that for every former `op` with arity context Δ and output type B over Δ, and for every point a ∈ X(Δ), the set of cells of X of type ⟦B⟧(a) is non-empty. Then any choice function f_op(a) ∈ X(⟦B⟧(a)), one per former, extends uniquely to a sound interpretation of the whole kernel in X, strictly compatible with substitution.
+**Proposition C (cellular soundness) [argued; reviewed §10.1: holds only as restated there].** Let X be a strict-substitution model of the kernel's coherence fragment (a globular-sum-preserving presheaf on 𝕋_L, extended to finite computads). Suppose that for every former `op` with arity context Δ and output type B over Δ, and for every point a ∈ X(Δ), the set of cells of X of type ⟦B⟧(a) is non-empty. Then any choice function f_op(a) ∈ X(⟦B⟧(a)), one per former, extends uniquely to a sound interpretation of the whole kernel in X, strictly compatible with substitution.
 
 *Proof.* Define ⟦op[σ]⟧ := f_op(⟦σ⟧), by recursion on terms. Compatibility with substitution: ⟦op[σ][τ]⟧ = ⟦op[σ ∘ τ]⟧ = f_op(⟦σ ∘ τ⟧) = f_op(⟦σ⟧ ∘ ⟦τ⟧) = ⟦op[σ]⟧[⟦τ⟧], where the third step is the induction hypothesis for substitutions and the last is how X acts on points. Typing: ⟦op[σ]⟧ has type ⟦B⟧(⟦σ⟧) = ⟦B[σ]⟧ by the choice and the induction hypothesis on types. No equation of the syntax has to be checked, because there are none beyond these. ∎
 
@@ -112,7 +112,7 @@ The rows for chapters 6 and 7 that LSF owns are the third to sixth. Their only o
 
 ### 3.4 C5a: the weak half of conservativity
 
-**Proposition C5w [argued].** Assume the existence table of §3.3 for the rules a closed derivation can use. Let Γ be a finite context and t, u parallel CaTT terms over Γ. If a closed cell `t[η_Γ] → u[η_Γ]` is derivable, then there is a CaTT term w : t → u over Γ.
+**Proposition C5w [argued; reviewed §10.2: passes].** Assume the existence table of §3.3 for the rules a closed derivation can use. Let Γ be a finite context and t, u parallel CaTT terms over Γ. If a closed cell `t[η_Γ] → u[η_Γ]` is derivable, then there is a CaTT term w : t → u over Γ.
 
 *Proof.* Interpret in X = S_L(∞Cat) by Proposition C, choosing ⟦Γ⟧ := Free_∞(Γ). A closed k-cell of ⟦Γ⟧ is a cell of the hom 𝒦(⊤, Free_∞(Γ)) ≃ Free_∞(Γ), and ⟦t[η_Γ]⟧ is the image of t under the canonical map e : Free_CaTT(Γ) → S(Free_∞(Γ)). The restriction t : 𝕋_L → 𝕋 presents the inclusion of ordinary into oriented categories (unit-condition r5 **[verified]**), so the ordinary hom carries the CaTT structure, and e is the unit at a computad-cofibrant model. By (U) (unit-condition r4 **[verified]**), e ∈ W, the FHM ω-weak equivalences. An ω-weak equivalence is ω-essentially surjective on every hom: for parallel t, u in the source and a cell c : e(t) → e(u), there is w : t → u in the source with e(w) equivalent to c. Cells of Free_CaTT(Γ) are CaTT terms over Γ (Benjamin–Markakis–Sarti 2405.00398; Dean–Finster–Markakis–Reutter–Vicary). ∎
 
@@ -122,7 +122,7 @@ So C5a is no longer blocked on E11 as a research problem. It is conditional on t
 
 ## 4. B17: Theorem A in (∞,ω) for every finite Γ
 
-**Claim [argued].** Let Γ be any finite context and D a Γ-shaped diagram in ∞Cat. Build L_Γ by the cell-attachment formula of `limits-metatheory.md` §1.3: one pullback `L_{j−1} ×_{⟦∂Dᵏ, D b⟧ʳ} ⟦Dᵏ, D b⟧ʳ` per generator, with the attaching sphere S_j given by interpreting the syntactic boundary of the cone cell. Then 𝒦(c, L_Γ) represents the cones and transfors of the **specified shapes** Cone(Γ; c), Tr_n(Γ; c), read weakly.
+**Claim [argued; reviewed §10.3: passes for unmarked diagram generators only].** Let Γ be any finite context and D a Γ-shaped diagram in ∞Cat. Build L_Γ by the cell-attachment formula of `limits-metatheory.md` §1.3: one pullback `L_{j−1} ×_{⟦∂Dᵏ, D b⟧ʳ} ⟦Dᵏ, D b⟧ʳ` per generator, with the attaching sphere S_j given by interpreting the syntactic boundary of the cone cell. Then 𝒦(c, L_Γ) represents the cones and transfors of the **specified shapes** Cone(Γ; c), Tr_n(Γ; c), read weakly.
 
 *Inputs.*
 1. Lemma 1 (cotensors commute with homs) and Lemma 2 (𝒦(c, −) preserves limits) in ∞Cat: the verified response to `oriented-lax-limits.md` (mixed currying, Gepner–Heine Notation 3.1.3) **[verified]**.
@@ -140,7 +140,7 @@ So C5a is no longer blocked on E11 as a research problem. It is conditional on t
 
 `limits-metatheory.md` §6.2 left composition (m;n)_g over generators of dimension ≥ 2 open, reduced to C1. Two independent routes now close it.
 
-- **From the universal property (no RC needed).** Let m : P → Q and n : Q → R be transfors between cones with apex c. The limit rules turn cones into 1-cells J⁻¹(P), J⁻¹(Q), J⁻¹(R) : c → lim D and transfors into 2-cells J⁻¹(m) : J⁻¹(P) ⇒ J⁻¹(Q) and J⁻¹(n) of the hom 𝒦(c, lim D). Put m;n := λ ∘ (J⁻¹(m) ∗₁ J⁻¹(n)), the image under the universal cone λ, with J2's cells comparing its ends to P and R. Every ingredient is a kernel rule (J1, J2, composition in the hom), so composition is derivable whenever the limit exists, for every Γ. Its components agree with the explicit dimension ≤ 1 formula up to the J2 cells.
+- **[Retracted on review, §10.4: circular.]** **From the universal property (no RC needed).** Let m : P → Q and n : Q → R be transfors between cones with apex c. The limit rules turn cones into 1-cells J⁻¹(P), J⁻¹(Q), J⁻¹(R) : c → lim D and transfors into 2-cells J⁻¹(m) : J⁻¹(P) ⇒ J⁻¹(Q) and J⁻¹(n) of the hom 𝒦(c, lim D). Put m;n := λ ∘ (J⁻¹(m) ∗₁ J⁻¹(n)), the image under the universal cone λ, with J2's cells comparing its ends to P and R. Every ingredient is a kernel rule (J1, J2, composition in the hom), so composition is derivable whenever the limit exists, for every Γ. Its components agree with the explicit dimension ≤ 1 formula up to the J2 cells.
 - **Directly, for globular Γ with a Steiner basis.** The context of two composable transfors is the partial cylinder of Cone(Γ; c) over D¹ ∨ D¹, which is strong Steiner when Γ is (joins and Gray products preserve strong Steiner). The strict composite is a cell of its free strict ω-category with the required boundary, and Response 18's one-rank lifting (strict cells lift at prescribed faces in an RC context) gives (m;n)_g.
 
 B4.1 (substitution) was already proved. B4.3 (soundness) is the existence table of §3.3, with B17 from §4. B4's paper side is therefore complete modulo the [argued] steps here. What remains is their independent check (§8).
@@ -149,7 +149,7 @@ B4.1 (substitution) was already proved. B4.3 (soundness) is the existence table 
 
 Several rows (B20, B21, B23, C3's (I)) ask for an **equivalence of contexts**: substitutions both ways, plus homotopies to the identities given by cells. Under the weak reading they reduce to semantics.
 
-**Proposition T [argued].** Let A, B be finite contexts and φ : B ⊢ A a substitution (a map Free(A) → Free(B) of CaTT models). If Free_∞(φ) is an equivalence of (∞,ω)-categories, then there is a substitution ψ : A ⊢ B with φψ and ψφ homotopic to the identities.
+**Proposition T [argued; reviewed §10.5: passes; applications need their own semantic input].** Let A, B be finite contexts and φ : B ⊢ A a substitution (a map Free(A) → Free(B) of CaTT models). If Free_∞(φ) is an equivalence of (∞,ω)-categories, then there is a substitution ψ : A ⊢ B with φψ and ψφ homotopic to the identities.
 
 *Proof.* In the model structure on CaTT models (unit-condition r5 **[verified]**: cofibrantly generated, all objects fibrant), free models on finite computads are cofibrant. Free(φ) is a weak equivalence by (U) and two-out-of-three. A weak equivalence between bifibrant objects is a homotopy equivalence (Whitehead). Its homotopy inverse is a strict map Free(B) → Free(A), which is a substitution, since maps out of a free model are assignments of generators. ∎
 
@@ -179,7 +179,7 @@ No researcher prompt is written this round. Each open item above is either a che
 
 ## 9. Round 2 (2026-12-14)
 
-### 9.1 Proposition T's cylinder input [argued]
+### 9.1 Proposition T's cylinder input [argued; reviewed §10.5: passes, but Cyl(A) is an infinite computad]
 
 r5's model structure has generating cofibrations I = {∂D_n → D_n} (free models) and generating trivial cofibrations J = {j_n : 𝒞ⁿ → ℰⁿ⁺¹}, the source inclusion of an n-cell into FHM's weak walking (n+1)-equivalence (`conjectures/answered/catt-models-unit-condition-r4-2026-11-20.md`, saturation criterion; r5 Q2). For a finite context A define
 
@@ -195,7 +195,7 @@ So a map Free(Cyl(A)) → X is a pair of maps f, g : Free(A) → X together with
 
 **Reading of Proposition T.** Two substitutions f, g : B ⊢ A are homotopic iff there is a substitution B ⊢ Cyl(A) restricting to f and g, i.e. one cylinder cell per generator of A, coherently with the lower ones, each coinductively invertible. That is the kernel reading §6 asked for. One caveat: coinductive invertibility is semantic. Whether the kernel's `inv` clause list certifies the cells Proposition T produces is the question T1 owns (U1, S22). Where a rule needs certified cells, state it with `inv` on those cells as a hypothesis. Item 2 of §8 is closed at argument level.
 
-### 9.2 C3a: Diag's vertical composition, for strong-Steiner Γ [argued]
+### 9.2 C3a: Diag's vertical composition, for strong-Steiner Γ [argued; reviewed §10.6: passes, identities added]
 
 Let Γ be strong Steiner, so every T_kΓ = Γ ⊗ Dᵏ and Γ ⊗ (Dᵏ ∨_j Dᵏ) is strong Steiner (Ara–Maltsiniotis App. A; Dᵏ ∨_j Dᵏ is a pasting context), and G3 gives Γ ⊗ (Dᵏ ∨_j Dᵏ) = Γ⊗Dᵏ ∪_{Γ⊗D^j} Γ⊗Dᵏ on the nose.
 
@@ -211,6 +211,97 @@ Steiner proves stability under ⊗ only for strongly loop-free bases (math/04032
 
 ### 9.4 Open items after round 2 (all LSF)
 
-1. Independent check of Propositions C, C5w, T (with 9.1), the B17 argument, §5 and 9.2.
+1. Independent check of Propositions C, C5w, T (with 9.1), the B17 argument, §5 and 9.2. **Done 2026-12-14, §10**: C (restated), C5w, T, C3a pass; §5 route 1 fails; B17 and §9.1 have gaps, listed in §10.7.
 2. D3 lemma: out-of-house prompt ready (`outbox/loop-free-steiner-tensor.md`); in-house counterexample search.
 3. The certified (`inv`) form of Proposition T's homotopies depends on T1's mark judgment; recorded there, not blocking.
+
+## 10. Independent review (2026-12-14)
+
+*Thread "Review limits and free-objects soundness proofs" (REV, `cmsg_018pe2CvdFGDdsWgn8Tjn5gbTFHHPv69WdaCGt8hhfXuqD`). Each step was checked against the cited verified answers and spec chapters, not against this note's own reasoning. Verdicts: **pass**, **pass as restated** (the claim is right once its statement is corrected; the correction is written here), **gap** (a step is missing; the item stays open with an owner), **fail** (the argument does not work).*
+
+| Item | Verdict | Effect on rows |
+|---|---|---|
+| Proposition C (§3.2) | **pass as restated** (§10.1): the statement ignores marks and the order in which choices depend on each other | E11: check done for the restated form; the rest of E11 is the existence table |
+| C5w (§3.4) | **pass** (§10.2); the step §3.4 flagged is not needed | C5a: check done; C5a is conditional only on the table |
+| B17 argument (§4) | **pass for unmarked diagram generators; gap for marked ones** (§10.3); one convention check owed | B17 stays "reduced"; two new sub-items, owner REV |
+| §5 route 1 (universal property) | **fail**: circular (§10.4) | B4 composition for general Γ reopens |
+| §5 route 2 (RC lifting) | **pass** for strong-Steiner Γ, and whenever the composite context is homotopical | B4 composition holds there |
+| Proposition T (§6) | **pass** (§10.5), for CaTT contexts; L-contexts need the directed model structure (available) | — |
+| Cylinder object (§9.1) | **pass** for homotopical A (RC gives the collapse); for other A the collapse is sub-item T-c. Overclaim: Cyl(A) is not a context (§10.5) | the kernel reading is "finite cylinder cells, coinductively invertible" |
+| §6 applications (B20, B21, B23, C3 (I)) | **gap**: each needs its own proof that Free_∞(φ) is an equivalence (§10.5) | rows stay "reduced"; that semantic input is now their content |
+| C3a (§9.2) | **pass** for strong-Steiner Γ, after adding identities (§10.6); the last paragraph's "in general by the universal property" has route 1's circularity and is withdrawn | C3: C3a done at argument level for strong-Steiner Γ |
+
+### 10.1 Proposition C
+
+The proof idea is right: no syntactic equation relates two terms, so choices made once per point never have to agree with each other, and strict substitution in X does the rest (spec ch. 1 §1.6: "They add no new definitional equalities"; ch. 3 intro: "Marks add no new definitional equalities"). But the statement has three defects.
+
+1. **Choices depend on earlier choices.** The output type of LIFT, J1, J2 mentions ⟦Γ⟧ or lim D. Its interpretation ⟦B⟧(a) is only defined after those object formers have been interpreted, and whether it has a filler depends on that choice (§3.3 says so: "the objects chosen must be the universal ones"). So "suppose for every former the set of cells of type ⟦B⟧(a) is non-empty, then any choice function extends" cannot be stated as written. Read with the earlier choices fixed, "any choice function" is false: a non-universal ⟦Γ⟧ leaves LIFT without fillers.
+2. **Marks are judgments, not terms.** The kernel has the judgment Γ ⊢ t m (spec ch. 3, §3.1–3.3). Marked variables may only be substituted by terms whose marks are derivable (ch. 3, "A substitution must preserve marks"). Heads carry declared marks (DES-inv, INIT, LIFT, J2's outputs in `inv`). COH's side condition reads the argument marks μ_γ. So the arity of a former is a marked context (Δ, μ), the points are the valuations satisfying μ's semantic content, a chosen filler must satisfy the head's declared marks, and every mark clause must be sound in X. That last condition is a property of X, not a choice. Proposition C as stated says nothing about it.
+3. **Not every kernel rule is a head.** DESC concludes without naming a head (ledger S41(b)); chapter 8's multimap judgment is a fifth judgment form (S40); dcoh_S's lax-functor entry is outside the grammar (S43) (spec ch. 1, §1.6, last paragraph). Proposition C does not cover them.
+
+**Proposition C′ (restated) [reviewed].** Let X be a strict-substitution model of the coherence fragment. List the heads in an order in which each head's arity and output type mention only earlier heads. Suppose, by recursion along that order, with the earlier heads already interpreted:
+- (a) for each head h with marked arity (Δ, μ) and output type B, and each point a ∈ X(Δ, μ) (a valuation whose μ-marked cells have μ's semantic content), there is a cell of type ⟦B⟧(a) with the semantic content of h's declared marks;
+- (b) each clause of the mark judgment (VAR), (CST), (HEAD), (COH) is sound in X. For (COH) this is the factorization of Theorem U1.1: X with its marks receives a map from F(Δ, μ).
+
+Then any choice of fillers as in (a) extends uniquely to an interpretation of every term, type and mark judgment built from these heads, strictly compatible with substitution. DESC, the multimap judgment and lax-functor entries are excluded until S40, S41(b) and S43 put them in head form.
+
+*Proof.* As in §3.2, by recursion on terms. Substitution is admissible and preserves marks (spec ch. 1 §1.6, Agda-checked), so op[σ][τ] = op[σ ∘ τ] is a well-formed identity of syntax and ⟦σ ∘ τ⟧ again satisfies μ. Marks are interpreted as properties, and (b) makes every derivable mark hold. ∎
+
+What C′ adds to §3.3's table is condition (b) for the clause list in X = S_L(∞Cat). That is the table's "inv, ps marks" row, already owned by T1 (U1, S37). So the reduction of E11 to the table stands. Only the statement changed.
+
+### 10.2 C5w
+
+The chain checks against the verified sources: (U) holds for every computad-cofibrant CaTT model (unit-condition r4, Status, Response 13); an FHM ω-weak equivalence is essentially surjective on every hom at prescribed endpoints (its definition); cells of Free_CaTT(Γ) are CaTT terms over Γ. Two points.
+
+- **The step §3.4 asked to check is not needed.** The map that matters is ẽ : Free_CaTT(Γ) → X(⊤, ⟦Γ⟧), the CaTT map sending the generators to ⟦η_Γ⟧, with the hom's CaTT structure from t : 𝕋_L → 𝕋 (unit-condition r5, the single-hom fragment) and the fixed-pole hom identified as in r4 (the fixed-pole hom presheaf of M_Z is M_{Z(x,y)}). Then ⟦t[η_Γ]⟧ = ẽ(t) literally, since ⟦−⟧ is the CaTT structure evaluated at ⟦η_Γ⟧. And ẽ ∈ W: its realization is Free_∞(Γ) → 𝒦(⊤, Free_∞(Γ)) ≃ Free_∞(Γ), classifying ⟦η_Γ⟧, which is the identity up to equivalence for the universal choice of ⟦Γ⟧. By (U) and two-out-of-three, ẽ ∈ W. Even if the endpoints only matched up to equivalence, conjugating the cell by those equivalences would give a cell with the literal endpoints, so nothing depends on literal equality.
+- **The conclusion is existence only.** C5w gives some CaTT term w : t → u. It does not say that the derived cell is w up to a higher cell. That stronger form follows the same way (essential surjectivity one dimension up) but is not claimed.
+
+Verdict: pass. C5a's only remaining condition is the existence table for the rules a closed derivation uses.
+
+### 10.3 B17
+
+Checked: input 1 against the verified response to `conjectures/oriented-lax-limits.md` (mixed currying "by associativity alone" from Gepner–Heine Notation 3.1.3; pullback preservation since Fun^lax(c, −) is a right adjoint); input 3 against unit-condition r5 Known (Campion 2311.00205 Cor. 3.5, strongly loop-free Steiner complexes include strong monoidally); input 4 against relative-coherence r8 Response 18 and its C1 corollary (every partial cylinder P↑Y is strong Steiner, so the generic filler over the collapsed Gray cell exists at any depth). The induction is sound at the level it is written, with these findings.
+
+1. **Gap: marked diagram generators.** The argument identifies stage j with the unrestricted cotensor pullback ⟦Dᵏ, H⟧ʳ. That is the cone category only when the comparison variables over x_j are unmarked. Under L, comparison variables over marked diagram generators are marked declarations, and under P every positive-dimensional one is (`limits-metatheory.md` §5.3, the P/L table). The represented object is then the limit for the localized weight. The verification of `oriented-lax-limits.md` checked that identification only at the first morphism level ("in higher dimensions it is argued … not line by line"). So §4's claim "for every finite Γ" holds for diagrams with no marked generators, under L. **New item B17-m (owner REV):** the marked case, i.e. that the syntactic shapes with marked comparison variables present the localized-weight limit in every dimension.
+2. **Convention check owed (B17-o, owner REV).** Strictly, n-cells of ⟦Dᵏ, X⟧ʳ are maps Dⁿ ⊗ Dᵏ → X with ⊗ Ara–Maltsiniotis's tensor (`limits-metatheory.md` §1.1). In ∞Cat, Gepner–Heine give (−) ⊠ C ⊣ Fun^oplax(C, −), and their ⊠ is the Steiner tensor with the source traversing the second factor first (unit-condition r5, Q2(b)). §4 must fix ⟦Dᵏ, −⟧ʳ as the right adjoint of (−) ⊗ Dᵏ for Campion's tensor in the same convention as the strict templates, and check that the Dⁿ ⊗ Dᵏ templates of Tr_n match that order. Mixed currying holds for any associative biclosed tensor, so this is a convention check, not a mathematical gap. B23 shows that orientation slips do happen here, so it should be done explicitly.
+3. **Citation fix.** The cone and transfor contexts live over several objects (cells in the homs 𝒦(c, D b)), so they are L-contexts. Input 2 needs the directed comparison: cellular attachments of free L-models are homotopy pushouts in the directed model structure (unit-condition r5 Q2; the directed unit r4 Response 16). The argument is unchanged.
+4. "Pullbacks along equivalent spheres are equivalent" needs the two attaching maps to be equivalent as maps into the base, not only the spheres as objects. Input 4 gives exactly that.
+
+### 10.4 §5, route 1: circular
+
+J1 does not apply to an arbitrary transfor m : P → Q. It applies to a horn Horn_n(Γ, γ; c), whose boundary variables are *substituted by F(∂w)* (`limits-metatheory.md` §5.3). So J⁻¹(m) exists only after m has been conjugated to a transfor F(w⁻) → F(w⁺). That conjugation is T̃ := e⁻¹ ; T ; d, which is transfor composition (`limits-metatheory.md` §5.3, endpoint reduction, which cites §6.2 for it). The output λ ∘ (J⁻¹(m) ∗₁ J⁻¹(n)) also goes from F(J⁻¹P) to F(J⁻¹R), not from P to R, and fixing its endpoints with the J2 comparisons is composition again. So route 1 assumes what it defines. It does not give composition for every Γ.
+
+Route 2 (one-rank lifting in the context of two composable transfors, r8 Response 18) passes whenever that context is homotopical: for strong-Steiner Γ, since cone contexts are joins and Gray products of strong-Steiner contexts, and more generally by Theorem H.
+
+**B4 for general Γ reopens (item B4-g, owner REV).** A proposed route, unchecked: every component (m;n)_g can be built locally. Glue m_g and n_g by a filler over Dᵏ ⊗ (D¹ ∨ D¹), then correct its boundary by comparison cells between "(m;n) acting on a boundary term w" and "m then n acting on w". Those comparisons are built by induction on the structure of w as substitution instances of fillers over Q ⊗ (D¹ ∨ D¹) ⊗ D¹ for pasting contexts Q. All of these shapes are Gray products of pasting contexts, hence strong Steiner, so this would need RC only on them, as B17's input 4 does. Whether the comparisons are coherent in all dimensions is the step to check.
+
+### 10.5 Proposition T and the cylinder
+
+**Proposition T: pass.** Free models on finite computads are cofibrant; every object is fibrant (unit-condition r5, Q2); Free(φ) ∈ W by (U), naturality of the unit and two-out-of-three; a weak equivalence between bifibrant objects is a homotopy equivalence; a strict map out of a free model is a substitution. Left homotopies between bifibrant objects can be taken through any fixed good cylinder object, so §9.1's choice is legitimate.
+
+**Cylinder (§9.1): pass as a cylinder object.** Free(A) ⊔ Free(A) → Free(Cyl(A)) is a relative computad. i₀ ∈ W by the attachment argument; r4's own fixed-boundary cylinder (the two endpoint copies glued along the boundary, included in ℰⁿ⁺¹, retracted by identity equivalence data) is the same construction one cell at a time. Three corrections:
+
+1. **Cyl(A) is not a context.** ℰⁿ⁺¹ is FHM's weak walking equivalence: the two-sided coinductive tower of inverses and cancellations, with generators in every rank above n (unit-condition r4: "continue on the cancellations, as in the two-sided coinductive tower"; "any subsequent generator of rank k ≥ n+1"). So Cyl(A) is an infinite computad, and "a substitution B ⊢ Cyl(A)" is infinite data the kernel cannot write. What the kernel can state is finite: a substitution B ⊢ A↑Var(A) (one cylinder cell per generator), with each cylinder cell coinductively invertible. The `inv` caveat at the end of §9.1 is the right one, and it is the whole gap between the semantic and the kernel reading, not a side remark.
+2. **The collapse needs a reason.** "a↑ ↦ the unit coherence" is too quick for an arbitrary A. The collapsed endpoints of a↑ are parallel terms with the same strict image, but A need not be homotopical, so RC in A is not available. They are substitution instances of terms over a smaller local context built from a and the pasting contexts of the terms in its boundary. If that local context satisfies RC_id(∞) (for instance when it has a globular lower skeleton, relative-coherence r8 Response 17), it supplies the invertible collapse cell and its ℰ-labelling. In general this is sub-item **T-c (owner REV)**. It affects only the "one cylinder cell per generator" reading. Proposition T's proof works with any good cylinder object, which exists by factoring the fold map.
+3. **L-contexts.** The applications use contexts over several objects. For them use the directed model structure (r5 Q2: generators the suspended j_n plus j_* : {x} → D), and label the cylinder cells over object generators with D instead of ℰ¹ (r5: "any coinductively invertible global arrow admits such a labelling"). The directed unit (r4 Response 16) replaces (U). The proof is otherwise unchanged.
+
+**Applications: gap.** Proposition T needs, for each application, that Free_∞(φ) is an equivalence for the *specific* φ. §6 asserts this in one sentence per row. For B23, it needs both Tr₁(Γ) and Cone((D¹)^op ⊗ Γ)[π] to represent lax transfors (B17 twice, including B17-o's orientation) and the realization of the explicit φ to be the Gray-adjunction equivalence. For B20/B21, it needs the realization of Prop. 6.2's φ to be the comparison of two presentations of the lax colimit of the point. For C3 (I), it needs the lift φ̃ to be an equivalence in ∞Cat. These are the remaining content of those rows (owner LSF, as before), not consequences of Proposition T.
+
+### 10.6 C3a (§9.2)
+
+**Pass for strong-Steiner Γ.** The comultiplication lift is one-rank lifting at prescribed faces in the strong-Steiner context Γ ⊗ (Dᵏ ∨_j Dᵏ). Boundaries are automatic: the boundary of a generator's image is its boundary term pushed along the already-built part of δ_Γ, whose strict image is the strict comultiplication's by induction. Strictness on the Γ factor holds because Γ ⊗ Dᵏ is an initial segment of (Γ, x) ⊗ Dᵏ in template order. On the D factor, the two lifts have equal strict images, and RC_id(∞) in the strong-Steiner context makes the space of lifts contractible. That gives invertible comparison cells and all their higher coherences, which is what "coherently by induction" needs. Two amendments:
+
+- **Identities.** (I) needs unit and counit cells *into identities*, so Diag also needs identity k-cells. Lift the strict codegeneracy F(Γ) ⊗ Dᵏ → F(Γ) ⊗ D^{k−1} to a substitution Γ ⊗ D^{k−1} ⊢ Γ ⊗ Dᵏ in the same way, by one-rank lifting in Γ ⊗ D^{k−1}, choosing the lifts for (Γ, x) by extending those for Γ. Compatibility with the decomposition follows exactly as for δ.
+- **Withdrawn:** "in general by the universal property once ⟦Γ⟧ exists (compose in the hom 𝒦(⟦Γ⟧, C) and transport along LIFT)". Transporting along LIFT's comparison cells needs composition in Diag, as in §10.4. For non-strong-Steiner Γ, what stands is "whenever Γ ⊗ (Dᵏ ∨_j Dᵏ) and Γ ⊗ D^{k−1} are homotopical" (Theorem H).
+
+### 10.7 Open items after the review
+
+| Item | Owner | Status |
+|---|---|---|
+| B17-m: marked diagram generators (localized weight) in every dimension | REV | open |
+| B17-o: convention check of ⟦Dᵏ, −⟧ʳ against the Tr_n templates | REV | open (routine) |
+| B4-g: composition of transfors for non-homotopical Γ (local-filler route, §10.4) | REV | open |
+| Semantic equivalence of φ for B20, B21, B23 and C3 (I) | LSF | open (row content) |
+| Mark clauses sound in S_L(∞Cat) (condition (b) of C′) | T1 (U1, S37) | already tracked |
+| T-c: the collapse Cyl(A) → A for non-homotopical A (§10.5, point 2) | REV | open |
+| Kernel certification (`inv`) of Proposition T's cylinder cells | T1 | already tracked (§9.4 item 3) |

@@ -27,8 +27,9 @@
 --   * terminality, existence: uni^w_{ε,0} : c → lim_ε is typed (`bang`);
 --     uniqueness is uni_{ε,1}, checked in OneTop.
 --   * shapes (ledger S26m (3)): ⟦Θ⟧ := μ(Δ_⟨Θ⟩) (`shpT`, INIT's free
---     object, as in FreeAsInit but with ⊤ = lim_ε) for the disks and
---     their Gray tensors with D⁰ and D¹ (`shapeCtx`); μ(Δ_{D⁰}), μ(Δ_{D¹}),
+--     object, as in FreeAsInit but with ⊤ = lim_ε) for the shapes generated
+--     from the disks by Θ ⊠ D⁰, D⁰ ⊠ Θ, Θ ⊠ D¹, D¹ ⊠ Θ (iterated), whenever
+--     the cylinder construction returns a context (`shapeCtx`); μ(Δ_{D⁰}), μ(Δ_{D¹}),
 --     μ(Δ_{D²}), ⟦D¹ ⊠ D¹⟧, ⟦D¹ ⊠ D²⟧, ⟦D² ⊠ D¹⟧ are well typed; an mmc head
 --     g ∘ f with g : ⟦D¹⟧ → A is accepted with type ⟦D¹⟧ → B, and one
 --     with g : ⟦D¹ ⊠ D¹⟧ → A too; g ∘ η_x is a point of A; the biclosed
@@ -36,12 +37,15 @@
 --     shapes and the retired ⟦Θ⟧♭ are rejected;
 --   * ⟦D⁰⟧ ≃ ⊤ (amendment A1): e = η_1 : ⊤ → ⟦D⁰⟧, ! : ⟦D⁰⟧ → ⊤,
 --     e ; ! ⇒ id by uni^w_{ε,1} and id ⇒ ! ; e by INIT's uni_0, all
---     well typed (`counit-wf`, `unit-wf`).
+--     well typed (`counit-wf`, `unit-wf`); the 2-cells carry no inv
+--     mark, so this is the data of the equivalence, not its
+--     invertibility (ledger S26e).
 -- shpT satisfies the hypotheses of MultimapCellsScope and
 -- MultimapCellsComm (`lc-shp`, `sc-shp`, `sub-shp`, proved for every
 -- shape), so their lemmas apply here (`lc-trTyOS`, `sc-trTyOS`,
 -- `CommOS`). Not proved: that shpT Θ is typed ⋆ at every admitted Θ
--- (checked on the instances above by `refl`); that is part of this
+-- (checked on the instances above by `refl`; iterated tensors such as
+-- (D¹ ⊠ D¹) ⊠ D¹ are admitted but no instance of them is checked); that is part of this
 -- signature's presupposition law, which waits on INIT's (ledger S26i).
 -- By inspection: no separate unit head exists (`OSF` has no such
 -- constructor). `point-map`, `zero-point`, `curry-ty` check `infer`
@@ -143,13 +147,16 @@ one = bnd topF 0 ε ⟨⟩
 -- ⊤ = lim_ε), for the shapes Θ whose pure context ⟨Θ⟩ is built
 -- (`shapeCtx`):
 --   ⟨Dⁿ⟩      = Dⁿ                  (`Cones.Disk`)
---   ⟨Θ ⊠ D⁰⟩  = ⟨D⁰ ⊠ Θ⟩ = ⟨Θ⟩      (D⁰ is the unit of the Gray tensor)
+--   ⟨Θ ⊠ D⁰⟩  = ⟨D⁰ ⊠ Θ⟩ = ⟨Θ⟩      (D⁰ is the unit of the Gray tensor:
+--                                  presented by ⟨Θ⟩ itself)
 --   ⟨Θ ⊠ D¹⟩  = ⟨Θ⟩ ⊗ D¹            (`GrayCtx.Cylinder`, cyl right 1)
 --   ⟨D¹ ⊠ Θ⟩  = D¹ ⊗ ⟨Θ⟩            (cyl left 1)
 -- in the Steiner orientation of notes/gray-cylinders.md §1 (maps out
 -- of Γ ⊗ D¹ are lax transformations). These are the shapes admitted in
--- head types (shapeSh?). Not built, so not admitted: Dⁿ ⊠ Dᵐ with
--- n, m ≥ 2 (the cylinder construction tensors with paths only), and
+-- head types (shapeSh?); the clauses recurse, so iterated tensors such
+-- as (D¹ ⊠ D¹) ⊠ D¹ are admitted when `cyl` returns a context. Not
+-- built, so not admitted: any Θ ⊠ Θ′ in which neither factor is D⁰ or
+-- D¹, e.g. D² ⊠ D² (the cylinder construction tensors with paths only), and
 -- the abstract named shapes, which GB.Syntax gives no content.
 
 -- (⊤, X, e_0, …, e_{j−1}) for ΣΓ's first 2 + j entries.
@@ -458,7 +465,7 @@ bang : tyOf (ε ▸ ⋆) uni0 ≡ just (arr ⋆ (var 0) one)
 bang = refl
 
 ------------------------------------------------------------------------
--- Shapes in head types: ⟦Dⁿ⟧ = μ(Δ_{Dⁿ}) (ledger S26m (3)).
+-- Shapes in head types: ⟦Θ⟧ = μ(Δ_⟨Θ⟩) (ledger S26m (3)).
 
 D0 D1 : P.Ctx
 D0 = Disk 0

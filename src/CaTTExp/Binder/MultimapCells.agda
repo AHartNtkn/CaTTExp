@@ -59,8 +59,9 @@
 -- ⟦Θ⟧ = rep Θ where sh? Θ holds (`atomFmS`, `okTyS`, `mmcTyS`), read as
 -- shpT Θ. The standalone signature GCF here admits no shape (noShape),
 -- so `okTy`, `mmcTy` and the presupposition law `MultimapCellsPresup`
--- are about atom types only; `Binder.OneSignature` admits the disks,
--- with ⟦Dⁿ⟧ = μ(Δ_{Dⁿ}) (INIT's free object).
+-- are about atom types only; `Binder.OneSignature` admits the
+-- shapes with a built pure context (`OneSignature.shapeCtx`), with
+-- ⟦Θ⟧ = μ(Δ_⟨Θ⟩) (INIT's free object).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Binder.Syntax as Syntax
@@ -253,8 +254,9 @@ mmcTy = mmcTyS noShape
 --
 -- Shapes (ledger S26m (3); spec §8.1, §8.8, one sort). sh? says which
 -- shapes ⟦Θ⟧ = rep Θ head types may mention, and shpT Θ is the kernel
--- object read for ⟦Θ⟧: in `Binder.OneSignature`, sh? admits the disks
--- and shpT (disk n) is INIT's free object μ(Δ_{Dⁿ}). shpT is only
+-- object read for ⟦Θ⟧: in `Binder.OneSignature`, sh? admits the shapes
+-- with a built pure context ⟨Θ⟩ (`shapeCtx`) and shpT Θ is INIT's free
+-- object μ(Δ_⟨Θ⟩). shpT is only
 -- read at shapes sh? admits (`fmV` is only applied to formulas that
 -- pass `atomFmS sh?`); the lemmas about fmV take hypotheses on shpT at
 -- those shapes (`MultimapCellsScope`, `MultimapCellsComm`). GCF admits

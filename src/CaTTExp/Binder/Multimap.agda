@@ -46,7 +46,8 @@
 -- types use atoms only (`atomFm` = `atomFmS noShape` rejects shapes);
 -- shapes ⟦Θ⟧ in head types are admitted by the cell heads mmc of
 -- `MultimapCells` when their signature supplies the shape objects
--- (`Binder.OneSignature`: ⟦Dⁿ⟧ = μ(Δ_{Dⁿ}), ledger S26m (3)).
+-- (`Binder.OneSignature`: ⟦Θ⟧ = μ(Δ_⟨Θ⟩) for the shapes with a built
+-- pure context, ledger S26m (3)).
 --
 -- The construction is over any set B of formers into which the Gray
 -- object formers and the mm heads inject, so it sits beside DES, INIT

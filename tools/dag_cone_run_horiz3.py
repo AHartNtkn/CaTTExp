@@ -33,7 +33,9 @@ def main():
     tb = R.emit('ConeRunHoriz3', C.HORIZ3, 'Horiz3', 'CaTTExp.ConeShapesThree',
                 [tuple(a) for a in ans], sys.argv[3],
                 qtable=('CaTTExp.Generated.DagHoriz3ConeQTable', 'CaTTExp.Generated.DagHoriz3ConeCheck'))
-    same = tuple(tb['Kev']) == tuple(Kref)
+    # compare by hash-consed ids (== on shared terms is exponential)
+    T = tb['T']
+    same = T.ctx(tuple(tb['Kev'])) == T.ctx(tuple(Kref))
     print('nodes', len(tb['rows']), 'items', len(tb['T'].items), 'entries used', tb['used'],
           'final context equals the certified one:', same, time.time() - t0, flush=True)
     if not same:

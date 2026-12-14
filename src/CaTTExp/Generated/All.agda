@@ -33,3 +33,7 @@ import CaTTExp.Generated.DagCtxSmallCheck
 import CaTTExp.Generated.ConeRunArrWF
 import CaTTExp.Generated.ConeRunMultWF
 import CaTTExp.Generated.ConeRunBadCheck
+import CaTTExp.Generated.ConeRunArrSound
+import CaTTExp.Generated.ConeRunMultSound
+import CaTTExp.Generated.ConeRunMultTabSound
+import CaTTExp.Generated.ConeRunBadOracleRejected

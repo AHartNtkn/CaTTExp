@@ -447,7 +447,9 @@ T closes the gap with kernel terms, and the elaborated term is an ordinary kerne
   Whether a complete algorithm exists over two-tier L and P is **open**.
 
 **Decidability and cost.**
-- *The one-head step is decidable.* The candidate (Δ, σ, w, w′) can be taken to be the anti-unifier of u and u′: abstract the maximal common subterms that are not themselves built by heads, and take Δ to be the dependency closure of the abstracted variables, which must be a pasting context. There are finitely many candidates, bounded by the number of subterm occurrences. The side condition is decidable in every row (spec §2.3; two-tier `Gray/Fast.agda`). **[argued]**: the anti-unifier is the most general candidate, so if any (Δ, σ) works, a pasting context through which the anti-unifier factors works. This needs the side condition to be stable under the corresponding substitution, which holds for the coherence case (images, requirement 5) and is to be checked for the operation case.
+- *The one-head step is decidable* **[proved on paper, 2026-12-14; corrects an earlier claim]**. A single head of type C, u → u′ over Γ is coh_Δ(w → w′)[σ] with w[σ] = u and w′[σ] = u′. So (w, w′) is a generalization of (u, u′) over a pasting context, and every variable of Δ is sent to a subterm of u, u′ or C. Up to renaming there are finitely many such (Δ, w, w′, σ), bounded by the number of subterm occurrences. Enumerating them and running the side-condition check (decidable in every row) decides whether a one-head filler exists.
+  - An earlier version said that the anti-unifier (least general generalization) alone suffices. That is false in general, for two reasons. The anti-unifier's variable context need not be a pasting context. And the operation-case side condition is not stable under specializing the head's type.
+  - Worst-case cost is exponential in the number of shared subterms. The anti-unifier is the natural first candidate.
 - *Bounded chains of insertions are decidable* by finite search. Unbounded search is semi-decidable.
 - *Cost.* Each inserted head costs one side-condition check: linear in the support for two-tier with sharing, and decidable but expensive over V + S (spec §2.6). The output grows by one head per mismatch per boundary level, so it is linear in the number of conversion steps times the depth of the boundary. Nothing is re-checked afterwards; T's correctness theorem types its output.
 
@@ -459,8 +461,7 @@ The independent honesty review passed with wording fixes, which have been applie
 
 **What is left to do (this thread).**
 - Specify T as a procedure: the one-head step, the Theorem B recursion, and the filler tactics as fallbacks. Prove its correctness in Agda: every returned term is well-typed at the requested type. Theorem A's elaborator (`Surface/Conservativity.agda`) and `TheoremB.kc-from-el` are the templates. The one-head step is a direct instance of the coh rule.
-- Prove the anti-unification claim, including the operation case.
-- State completeness on pasting contexts (from EL), and search for a complete algorithm in arbitrary contexts over two-tier L and P, or for a proof that none exists.
+- State completeness on pasting contexts (from EL), and search for a complete algorithm in arbitrary contexts over two-tier L and P, or for a proof that none exists. Asked as a general prompt: `conjectures/outbox/coherence-insertion-algorithm.md` (ready to send).
 
 **Status of the definitional facts after the redesign.**
 - Proposition 5.1 remains a true-as-far-as-checked statement about what *would* be conservative. An independent check of Response 222 (2026-12-14, this thread) found no error and explained why the round-4 obstruction does not arise over 𝔉: inner squares are identities there, and cross-hom interchangers satisfy both split laws. It did not verify two sketched steps (the normal forms of the site, and the rigidification assembly). It found three scope gaps in Proposition 5.1:

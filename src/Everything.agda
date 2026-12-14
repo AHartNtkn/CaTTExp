@@ -398,6 +398,10 @@ import CaTTExp.Surface.TowerDim
 import CaTTExp.Surface.ImageGray
 import CaTTExp.Surface.ImageFree
 import CaTTExp.Surface.WhiskerFree
+import CaTTExp.Surface.WhiskerFreeVals
+import CaTTExp.Surface.WhiskerFreeSat
+import CaTTExp.Surface.WhiskerFreeConcrete
+import CaTTExp.Surface.FreeChainSep
 import CaTTExp.Gray.WhiskerSigma
 import CaTTExp.Gray.SingleHomSide
 import CaTTExp.Gray.WhiskerSide
@@ -499,6 +503,7 @@ import CaTTExp.Uniform.SigP
 import CaTTExp.Uniform.FreeP
 import CaTTExp.Uniform.FreeAll
 import CaTTExp.Uniform.FreeUnit
+import CaTTExp.Uniform.FreeChain
 import CaTTExp.Uniform.FreeP0
 import CaTTExp.Uniform.SuppAlg
 import CaTTExp.Uniform.GrayTab

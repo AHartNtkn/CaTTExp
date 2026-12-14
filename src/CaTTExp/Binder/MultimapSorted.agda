@@ -1,11 +1,11 @@
 ------------------------------------------------------------------------
 -- The sort check of the mm and mmc heads (ledger S26j).
 --
---  * dataInst-dsub: a here node passes `dataInst k` only when its
---    instance substitution is data-sorted in the sense of
---    `Gray.Biclosed.SortDisc` (DSub from the template's data variable
---    to the atoms below k), so a sorted term that infers uses only
---    kernel instances (KInst), with every atom data-sorted;
+--  * dataInst-heads: a here node passes `dataInst k` only when its
+--    template's data variable is given and its image's head variable,
+--    if any, is an atom below k. Under one sort (spec §8.1, 2026-12-14)
+--    this is a scope check only; until then it also asked the image to
+--    be non-representable (two-sort DSub, `Gray.Biclosed.SortDisc`);
 --  * sortedT-ren, sortedY-ren: renaming atoms into range and entries
 --    onto a support keeps a term or type sorted (used for canonical
 --    heads, `MultimapCellsWf`).
@@ -16,7 +16,7 @@ open import CaTTExp.Prelude
 open import CaTTExp.Gray.Biclosed.Syntax
 open import CaTTExp.Gray.Biclosed.Typing hiding (canon)
 open import CaTTExp.Gray.Biclosed.Templates using (_∈_; here!; there!)
-open import CaTTExp.Gray.Biclosed.SortDisc using (nonRep; headVar; tmplData; DSub; fromMaybe)
+open import CaTTExp.Gray.Biclosed.SortDisc using (headVar; tmplData; fromMaybe)
 open import CaTTExp.Binder.Multimap using (headBelow; dataFm; dataInst; sortedT; sortedTs; sortedY)
 open import CaTTExp.Binder.MultimapCells using (atF; atFs; atT; atTs; atY; renOf; idx; upTo)
 open import CaTTExp.Binder.MultimapCellsSupport using (In; _⊆_)
@@ -51,13 +51,14 @@ all-∈ P (x ∷ xs) a i (there! p) = all-∈ P xs (∧-r (P x) _ a) i p
 upTo-∈ : ∀ k j → T (j <ℕ k) → j ∈ upTo k
 upTo-∈ k j l = elem→∈′ j (upTo k) (upTo-elem k j l)
 
--- A sorted here node's instance is data-sorted, with the atoms below k
--- as the data-sorted variables.
-dataInst-dsub : ∀ k t φs ts → T (dataInst k t φs) → DSub (tmplData t) (upTo k) (instS φs ts)
-dataInst-dsub k t φs ts d i i∈ =
+-- A here node passing the check has its template's data variable given,
+-- with image's head variable, if any, an atom below k. (No sort
+-- condition: under one sort the image may be a shape.)
+dataInst-heads : ∀ k t φs → T (dataInst k t φs) →
+                 ∀ i → i ∈ tmplData t → T (i <ℕ length φs) × (∀ j → headVar (nthF φs i) ≡ just j → j ∈ upTo k)
+dataInst-heads k t φs d i i∈ =
   let p = all-∈ (dataFm k φs) (tmplData t) d i i∈
-      q = ∧-r (i <ℕ length φs) _ p
-  in ∧-l _ _ q , λ j e → upTo-∈ k j (hb (headVar (nthF φs i)) e (∧-r (nonRep (nthF φs i)) _ q))
+  in ∧-l _ _ p , λ j e → upTo-∈ k j (hb (headVar (nthF φs i)) e (∧-r (i <ℕ length φs) _ p))
   where
   hb : ∀ {j} m → m ≡ just j → T (headBelow k m) → T (j <ℕ k)
   hb (just j) refl p = p
@@ -84,14 +85,6 @@ atF-nth (x ∷ xs) (suc i) l j p = elem-++r j (atF x) (atFs xs) (atF-nth xs i l 
 module Ren (as vs : List Nat) where
   private ρ = renOf as vs
 
-  nonRep-ren : ∀ x → T (nonRep x) → T (nonRep (sF (fo ρ) x))
-  nonRep-ren (obj _)  _ = tt
-  nonRep-ren (rep _)  ()
-  nonRep-ren (shp _)  _ = tt
-  nonRep-ren (_ ⊗ _)  _ = tt
-  nonRep-ren (_ \\ _) _ = tt
-  nonRep-ren (_ // _) _ = tt
-
   head-ren : ∀ x → atF x ⊆ as → T (headBelow (length as) (headVar (sF (fo ρ) x)))
   head-ren (obj i)  h = idx-lt as i (h i (∨-l (i ==ℕ i) _ (==ℕ-refl i)))
   head-ren (rep _)  h = tt
@@ -103,12 +96,10 @@ module Ren (as vs : List Nat) where
   dataFm-ren : ∀ k φs i → atFs φs ⊆ as → T (dataFm k φs i) → T (dataFm (length as) (sFs (fo ρ) φs) i)
   dataFm-ren k φs i h p =
     let l = ∧-l _ _ p
-        q = ∧-r (i <ℕ length φs) _ p
         e = nthF-sFs′ (fo ρ) φs i l
     in ∧-in (subst (λ n → T (i <ℕ n)) (sym (length-sFs (fo ρ) φs)) l)
-            (∧-in (subst (λ x → T (nonRep x)) (sym e) (nonRep-ren (nthF φs i) (∧-l _ _ q)))
-                  (subst (λ x → T (headBelow (length as) (headVar x))) (sym e)
-                     (head-ren (nthF φs i) (λ j r → h j (atF-nth φs i l j r)))))
+            (subst (λ x → T (headBelow (length as) (headVar x))) (sym e)
+               (head-ren (nthF φs i) (λ j r → h j (atF-nth φs i l j r))))
 
   mutual
     sortedT-ren : ∀ k u → atT u ⊆ as → T (sortedT k u) → T (sortedT (length as) (sT ρ u))

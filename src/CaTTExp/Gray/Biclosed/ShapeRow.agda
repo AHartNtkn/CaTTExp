@@ -1,6 +1,12 @@
 ------------------------------------------------------------------------
 -- K2 (GB-shape): the shape row, at every Θ.
 --
+-- RETIRED 2026-12-14 (spec §8.8; design-decisions §10; ledger S40(b)):
+-- under one sort ⟦Θ⟧ is the free object and GB-shape is the identity.
+-- `shp`, `iP` and `shapeR` remain in the syntax only as the record of
+-- the two-sort design; the one-sort kernel (`OneSort.OInst`) excludes
+-- the shape row and shp-valued object substitutions.
+--
 -- The row (design-decisions §4.7, spec §8.8):
 --   H = (L, ⟦Θ⟧♭, R ▸ Z),  B = (L, ⟦Θ⟧, R ▸ Z),  r(x) = x ∘ᵢ ι_Θ,
 -- with ι_Θ : (⟦Θ⟧ ▸ ⟦Θ⟧♭) the shape map (Syntax: shp, iP, shapeR).

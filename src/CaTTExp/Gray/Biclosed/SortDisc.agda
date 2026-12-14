@@ -1,6 +1,12 @@
 ------------------------------------------------------------------------
 -- D7e follow-up: the sort discipline of F.7.4 §2 under substitution.
 --
+-- RETIRED 2026-12-14 (spec §8.1, §8.8; design-decisions §10; ledger
+-- S40(b)): chapter 8 now has one sort, and the kernel's instances are
+-- `Gray.Biclosed.OneSort.OInst`, with no data-sortedness condition.
+-- This module is kept as the machine-checked record of the two-sort
+-- design; `step4-not-dsub` in OneSort shows an instance it excluded.
+--
 -- The kernel's instances (KInst) are the AdmI instances (Instances.agda)
 -- whose substitution is data-sorted: it sends the template's output
 -- variable to a non-representable formula whose head variable, if any,

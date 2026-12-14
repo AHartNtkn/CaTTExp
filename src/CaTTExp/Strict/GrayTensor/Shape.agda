@@ -9,8 +9,10 @@
 --     unitality: Steiner 2004 Def. 3.4–3.6 in the ordered form),
 --   * `DegP B`, `DegM B` (CaTTExp.Strict.BasisCheck: ∂^± of a generator
 --     sits in degree deg − 1, and is zero in degree 0), and
---   * a length `len` bounding every degree: cells of ν(K) are tables of
---     length `len` (CaTTExp.Strict.Nu.nu K len), and every cell is one.
+--   * a length `len` bounding every degree (deg < len): ν(K) is taken as
+--     CaTTExp.Strict.Nu.nu K len, whose cells are tables of length
+--     len + 1 (cells of dimension ≤ len). Every cell of ν(K) is one
+--     because the rows at or above len are zero (argued, not formalized).
 --
 -- `_⊗S_` is the Gray tensor of shapes: the layout B⊗ of
 -- CaTTExp.Strict.TensorBasis (Steiner 2004 §7, the Leibniz rule

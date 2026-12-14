@@ -2,8 +2,9 @@
 -- ν of shapes and of maps of shapes (ledger E16, increment 1).
 --
 -- `νS S` is ν(S) as a setoid ω-category (≈ is ≡): the cells of the
--- shape's complex, as tables of length `len S` (CaTTExp.Strict.Nu);
--- every cell of ν(S) is one, since every degree of S is below len S.
+-- shape's complex, as tables of length len S + 1 (CaTTExp.Strict.Nu,
+-- nu K (len S)); every cell of ν(S) is one, since every degree of S is
+-- below len S (argued, not formalized).
 -- A cell of shape S in a setoid ω-category 𝒞 is a functor νS S → 𝒞
 -- (`CellOf S 𝒞`).
 --
@@ -14,7 +15,7 @@
 -- morphisms, which include degeneracies), DegQ and AugQ. ν(θ) applies
 -- θ to every table entry (NuMap) and changes the length from len S to
 -- len T (Resize.resize; T has no chains above len T). By Steiner's
--- theorem (2004, Thm 5.11, cited, not formalized) these are all the
+-- theorem (2004, §5, full faithfulness of ν on Steiner complexes; cited, not formalized) these are all the
 -- functors ν(S) → ν(T) of strong Steiner complexes.
 -- Nothing is postulated.
 ------------------------------------------------------------------------

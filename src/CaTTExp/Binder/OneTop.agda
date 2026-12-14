@@ -28,10 +28,9 @@
 --   * negative: an X-free target lim over a one-point base (not ⊤) is
 --     rejected by positivity, where the same entry with target ⊤ passes.
 --
--- Not here: the closed-structure heads (mm/mmc, the Gray formers of
--- MultimapCells) in the same signature. Under the one-sort reading of
--- chapter 8 (notes/one-sort-closed-structure.md, S40) their unit is
--- this ⊤ too; that merge waits on S40's decision.
+-- The closed-structure heads (mmc, the Gray formers of MultimapCells)
+-- join this signature in CaTTExp.Binder.OneSignature, with their point
+-- object this same ⊤ (one sort, S40, adopted 2026-12-14).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P

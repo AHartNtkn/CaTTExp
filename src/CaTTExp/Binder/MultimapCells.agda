@@ -50,9 +50,10 @@
 -- commute with the renaming onto a support (`MultimapCellsComm`).
 -- Step 1's heads keep their presupposition law (`MultimapPresup`). Like
 -- mm, mmc trusts `infer`, so it inherits `glue`'s stated typing rule;
--- like mm, it also asks that its context, term and type be sorted
--- (every template instance data-sorted, as the kernel's KInst; `infer`
--- alone admits the larger AdmI, see `MultimapSorted`).
+-- like mm, it also asks that its context, term and type pass the
+-- here-node scope check `sortedT`/`sortedY` (one sort since 2026-12-14:
+-- no sort discipline, every AdmI instance over the atoms is allowed;
+-- see `Multimap`, `MultimapSorted`, `Gray.Biclosed.OneSort`).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Binder.Syntax as Syntax
@@ -306,7 +307,9 @@ module CellsConstruction (K B : Set) (injG : GBF → B) (injC : MMI → B) (unit
 -- The Gray object formers and the mmc heads together.
 
 -- `unit` is the point object ⊤: a head with exactly the rule of
--- `LimHeads`' lim_ε (`unit-is-lim` below), not lim_ε itself.
+-- `LimHeads`' lim_ε (`unit-is-lim` below), not lim_ε itself. In the
+-- combined signature `Binder.OneSignature` the point object is lim_ε
+-- itself (S26m (1)); this standalone instance keeps its own head.
 data GCF : Set where
   gform : GBF → GCF
   mmc   : MMI → GCF

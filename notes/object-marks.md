@@ -187,7 +187,7 @@ It keeps decidability of the judgment, because the scheme's own closure is certi
 - (b) **INIT with `X : ⋆^{iord}` or `⋆^{ord}`**: closure of the marked class in strict models.
 - (c) **More formers.**
   - `ord` on Hom_C(a, b) from `ord` on C: reduced to (PW) and (PT), §8.2.
-  - ~~⟦Γ′⟧ trunc (dim Γ′) for pasting contexts.~~ Done: (O-pd), §8.1 (weak reading via Campion's pasting theorem).
+  - ~~⟦Γ′⟧ trunc (dim Γ′) for pasting contexts.~~ Done: (O-pd), §8.1 (strict reading proved, sketch level; weak reading a sketch).
   - ~~`grpd_k` for coproducts.~~ Done by (O-colim), §7.
   - All are sufficient conditions only, so the judgment stays sound and incomplete.
 - (d) **The weak reading.** The marks are sound in strict models, like the rest of chapter 3. The weak reading of `ord` is not written out (`ord-recovers-two-tier.md` §5).
@@ -252,7 +252,7 @@ X is unmarked, so the tower is built in the ambient category, with no reflection
 ```
 
 - *Strict models [proved, sketch as in §3.5].* ⟦Γ′⟧ is the free strict ω-category on the pasting diagram, a strict n-category. Fun^lax(X, C) is a strict n-category when C is (§3.5: a k-transfor with k > n has all its components above dimension n, so they are identities). So every cell of level > n into ⟦Γ′⟧ is an identity. T-graph is the case n = 1 for the pasting contexts among graphs.
-- *Weak reading [proved relative to cited theorems].* The pushouts that assemble a Θ_n-object from its cells are preserved by the inclusion of strict n-categories into (∞, n)-categories (Campion, *An (∞,n)-categorical pasting theorem*, arXiv 2311.00200; extended by Chanavat, arXiv 2603.22242). So ⟦Γ′⟧ in Cat_ω is the strict free object. Representable Θ_n-objects are gaunt (discrete complete Segal Θ_n-spaces, Rezk), so their invertible cells are identities, and cells above level n are invertible. Hence they are n-truncated. Mapping objects into an n-truncated object are n-truncated, since n-truncated objects form a right-orthogonal class (§7.1(1)). **[the last step is a sketch]**
+- *Weak reading [⟦Γ′⟧ itself: proved relative to cited theorems; mapping objects: sketch].* The pushouts that assemble a Θ_n-object from its cells are preserved by the inclusion of strict n-categories into (∞, n)-categories (Campion, *An (∞,n)-categorical pasting theorem*, arXiv 2311.00200; extended by Chanavat, arXiv 2603.22242), and the inclusion of (∞, n)-categories into Cat_ω preserves colimits (it has a right adjoint, the (∞, n)-core; §7.1(2)). So ⟦Γ′⟧ in Cat_ω is the strict free object. Representable Θ_n-objects are gaunt (discrete complete Segal Θ_n-spaces, Rezk), so ⟦Γ′⟧'s own cells above level n are identities. The mark reads `trunc n` on the lax mapping objects 𝒦(X, ⟦Γ′⟧), which needs the n-truncation localisation to be compatible with X ⊗ − (n-truncated objects an exponential ideal for the Gray hom). That compatibility is the open input and is not argued here; §7.1(1) gives only closure under limits. **[sketch]**
 - *Agda.* Former `pd n` with clause `trunc (n + 2) ⊒ m`, and per-former field `pd-id` (`Uniform/ObjectMarks.agda`).
 
 ### 8.2 `ord` on Hom_C(a, b) from `ord` on C [reduced to two transport statements]
@@ -261,7 +261,7 @@ A cell of 𝒦(X, Hom_C(a, b)) is, through the leg Hom_C(a, b) → [⟦D¹⟧, C
 1. by the leg to p ▷ ℓ, which is an inner letter into [⟦D¹⟧, C] given **(PW)** (§3.4, ledger S36(a), r3 Q4);
 2. by transposition to a cell into C, which is an inner letter given **(PT)**: transposition along 𝒦(X, [K, C]) ≅ 𝒦(X ⊗ K, C) sends inner letters to inner letters.
 
-With both, `ord` on C kills the transposed letter, and the transposition is a bijection on cells, so ℓ is trivial. So C `ord` ⟹ Hom_C(a, b) `ord`, and likewise for `iord` and the splits, **conditional on (PW) and (PT)**.
+With both, `ord` on C kills the transposed letter. The transposition is a bijection on cells, and post-composition with the pullback leg is injective on cells, so ℓ is trivial. So C `ord` ⟹ Hom_C(a, b) `ord`, and likewise for `iord` and the splits, **conditional on (PW) and (PT)**.
 - In strict Gray-enriched categories and strict ω-categories both statements hold, since both sides are identities. So the clause is sound in the strict models of chapter 3 that factor through 𝔉.
 - (PT) is the same kind of statement as (PW): exterior transport of letters along a structural operation, here the Gray cylinder rather than whiskering. If r3 Q4 is answered by a uniform argument over the heads, (PT) should follow the same way. It is not added to the outbox prompt, which is phrased for free algebras on pasting diagrams, where the cylinder is not available. It stays an in-house item under S36(a).
 - Until then the kernel keeps the existing route: Hom_C(a, b) is `ord` when C is `trunc 2` (through `trunc`, unconditional).

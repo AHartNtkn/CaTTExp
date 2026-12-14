@@ -496,7 +496,7 @@ Inputs not checked in Agda:
 - downward closure and renaming;
 - step 4's restricted order.
 
-`coh-not-op`, `coh-wf`, `sound-top` and checker completeness are in Agda; the instance itself is not. Lemma 1.3 is not needed.
+`coh-not-op`, `coh-wf`, `sound-top` and checker completeness are in Agda. `Surface/InsertionComplete.agda` (2026-12-14; independent honesty review passed, wording fixes applied) proves `insert-complete` (insert succeeds whenever a listed candidate types) and `full-gap` (step 3 with Δ = Γ, ι = id: both u, u′ full on a pasting Γ ⇒ the self-candidate is accepted and kept by the filter). No instance of `Complete` is in Agda: the self-candidate generator alone gives it only at the point D⁰, and the general instance needs renaming and Lemma L. Lemma 1.3 is not needed.
 
 *What this settles, and what it shows about the open case.*
 - Over plain CaTT, the one-head step is complete wherever gap supports are pasting, with the trivial generator. No enumeration and no Theorem B transport is needed at the top level. Theorem B handles the deeper type gaps (`kc-from-gen`).

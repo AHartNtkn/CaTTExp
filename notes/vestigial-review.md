@@ -313,7 +313,7 @@ For an equation-type mark (a family of parallel pairs to be equated), Propositio
 
 *Proof.* The all-shapes answer, Part C (verified): there is a saturated `ord` target C and a contextual Split pair u, v with E₃,₄(u, Z) ▷ p ≠ E₃,₄(v, Z) ▷ p. The observation is one principal followed by one final 1-whiskering, so it lies in 𝒮, and its equation fails at C. ∎
 
-So every limit-closed reading of `split` that is implied by `ord` must close under limits by some argument other than entry-stability. The adopted reading P = `ord` ∨ H (`object-marks.md` §10, fourth decision) does exactly this: its non-`ord` branch H is *global* (it constrains every object B with a 1-cell B → C) and its limit closure composes a 1-cell with a leg. In particular `split` is not an enriched locality class in any reading with `ord` ⇒ `split` in which locality would imply entry-stability, and the (T-lim) clause for `split` stays a separate argument. This is a reason, not a gap: the evidence rules out the one-proof form for `split`.
+So every limit-closed reading of `split` that is implied by `ord` must close under limits by some argument other than entry-stability. The reading adopted at the time, P = `ord` ∨ H (superseded 2026-12-14 by ParObsSplit, `object-marks.md` §10 fifth decision, which also escapes Proposition 8.3 because its premise is conditional on actual parallelism rather than an unconditional entry-stable equation), (`object-marks.md` §10, fourth decision) does exactly this: its non-`ord` branch H is *global* (it constrains every object B with a 1-cell B → C) and its limit closure composes a 1-cell with a leg. In particular `split` is not an enriched locality class in any reading with `ord` ⇒ `split` in which locality would imply entry-stability, and the (T-lim) clause for `split` stays a separate argument. This is a reason, not a gap: the evidence rules out the one-proof form for `split`.
 
 ### 8.4 What stays open: a local limit-closed reading of `split`
 
@@ -331,7 +331,7 @@ Posed per standards 11 and 12 as the general question (which contextual conditio
 ### 8.5 Outcome for §7.2
 
 - (T-lim) for `trunc n`, `grpd_k`, `ord`, `iord`: one proof (Proposition 8.2). Spec §9.1 is corrected: the uniform principle for the inner atoms is entry-stability, not locality, which V does not support.
-- (T-lim) for `split`: provably not that proof under `ord` ⇒ `split` (Proposition 8.3). It stays the P-argument.
+- (T-lim) for `split`: provably not that proof under `ord` ⇒ `split` (Proposition 8.3). It stays a separate argument: the P-argument at the time, now ParObsSplit's skeleton-wise entry induction with a parallelism premise (local-marks-lax-limits answer, Part C).
 - Open: a local limit-closed reading of `split` (§8.4), in the outbox; owner this thread.
 - No kernel rule changes, so standard 9 asks for no new Agda work. `Uniform/ObjectMarks.agda` keeps `lim-innId`, `lim-innInv` and `lim-spl` as per-former assumption fields. Factoring the first two (and the strict `trunc`/`grpd` fields) through one entry-lemma field would need a transfor model in Agda, which does not exist yet.
 

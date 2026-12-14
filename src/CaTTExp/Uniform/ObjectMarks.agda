@@ -41,8 +41,8 @@
 -- false (split-objects-lax-limits answer, §3–6).
 -- `innId⇒spl` (Base: `ord` ⇒ ParObsSplit) is verified in the same answer.
 -- ParObsSplit ⇒ (I) (the instances the kernel uses) is the empty
--- observation; that both sides of each law are pure inner is at degree 4
--- in Agda (SplitMarks.Degree4). Still open: `mu-decl` for the
+-- observation; `ord` ⇒ (I) holds because both sides of each law are pure
+-- inner (Agda at degree 4: SplitMarks.Degree4). Still open: `mu-decl` for the
 -- inner atoms (iord, ord, split) is INIT's soundness for a class
 -- not known to be closed (§3.6 there, ledger S36(b)); for trunc and grpd
 -- atoms `mu-decl` is INIT's soundness for reflective classes (§9.1).

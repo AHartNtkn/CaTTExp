@@ -453,9 +453,9 @@ presP4ω-sesqui = (λ n m → inj₁ (n , m)) , (λ n m → inj₁ (n , m))
 IsSquare : S.OpSpec → Set
 IsSquare o = Σ Nat (λ k → o ≡ S.squareOp (suc (suc k)))
 
--- presP4ω plus the five rule operations of SigP.ruleOps (W, N_L, N_R,
--- U_r, U_t) and the top-cut squares IsSquare in every degree ≥ 2
--- (δ = squareOp 4); S50 (b), step 1; no equations added yet.
+-- presP4ω plus the six rule operations of SigP.ruleOps (W, N_L, N_R,
+-- U_r, U_t, h₁) and the top-cut squares IsSquare in every degree ≥ 2
+-- (δ = squareOp 4); S50 (b), steps 1-2; no equations added yet.
 presP5ω : Pres
 presP5ω = record
   { Op = λ o → Pres.Op presP4ω o ⊎ (o ∈L S.ruleOps ⊎ IsSquare o)

@@ -14,20 +14,23 @@
 --
 -- i.e. the quotient theory V_{in=1} of Part A §1.1 when P = V and In is
 -- the internal families (V itself is not formalized yet, see below).
--- Proved here, in every degree, for the free algebra only:
+-- Proved here, in every degree:
 --
 --   faces-agree : in F_{trivialize P In}(Γ), for every o ∈ In and every
 --                 admissible assignment, the source and target of o(x⃗)
---                 are equal cells.
+--                 are equal cells;
+--   faces-agreeM : the same in every model of trivialize P In (values of
+--                  the two faces are equal), in every degree.
 --
 -- For example, for an elementary interchanger ι(F, G) : (uG)(Fv′) ⇛
 -- (Fv)(u′G) this is the strict interchange of the square: the free-
 -- algebra form of the second and third sentences of Part A §1.2 ("Its
 -- elementary interchanger at every positive global cut is an identity.
 -- The two faces of that identity are therefore equal."). §1.2 speaks of
--- an arbitrary V_{in=1}-algebra C; the passage from the free algebra to
--- arbitrary algebras (e.g. through FreeAll's Models/Soundness) is not
--- done here, and no concrete ι is instantiated in this module.
+-- an arbitrary V_{in=1}-algebra C: that form is `FacesM.faces-agreeM`
+-- below, for every FreeAll model of `trivialize P In`. No concrete ι is
+-- instantiated in this module (see GrayHom for the interchange
+-- statement built on it).
 --
 -- Scope, stated honestly. This is only that first step. The rest of
 -- Part A §1 (square-in-rectangle placements giving strict homs; the
@@ -38,7 +41,9 @@
 -- operations only through degree 4), and a formal Gray tensor. The
 -- typedness and dimension of the instantiated source are hypotheses of
 -- `faces-agree` (they follow from typedness of o(x⃗) on paper; FreeAll
--- has no "≐ implies typed" lemma to derive them here).
+-- has no "≐ implies typed" lemma to derive them here). `faces-agreeM`
+-- instead takes the dimensions dimF (sub σ applied) ≡ suc m and
+-- dimF (sub σ srcO) ≡ m as hypotheses and derives definedness.
 ------------------------------------------------------------------------
 module CaTTExp.Uniform.InnerTrivial where
 
@@ -101,3 +106,71 @@ module Faces (P : Pres) (In : OpSpec → Set) (GS : GenSet)
     tgt-id′ : ∀ {n} → n ≡ suc m →
               tF n (idT (n ∸ 1) (sub σ (OpSpec.srcO o))) ≐ sub σ (OpSpec.srcO o)
     tgt-id′ refl = tgt-id m ts ds
+
+------------------------------------------------------------------------
+-- The same step in an arbitrary algebra: every model of
+-- `trivialize P In` (FreeAll.Models, over any generator set; an
+-- arbitrary algebra C is a model over the generator set of all its
+-- cells, on paper; not formalized here) has equal values on the two faces of each trivialized
+-- operation.
+
+module FacesM (P : Pres) (In : OpSpec → Set) (GS : GenSet)
+              (sesqui : HasSesqui P)
+              (inP : ∀ {o} → In o → Pres.Op P o)
+              (notSel : ∀ {o} → In o → isSelector o ≡ false)
+              (𝕄 : Models.Model (trivialize P In) GS) where
+
+  open Models (trivialize P In) GS
+  open Model 𝕄
+
+  private
+    idOp : Nat → OpSpec
+    idOp m = S.opSpec (primStringAppend "id" (primShowNat (suc m ∸ 1))) (S.v m "x0" ∷ []) []
+                      (S.idT m (S.v m "x0")) (S.v m "x0") (S.v m "x0")
+
+    lift-def : ∀ {a m′} → (just a) ≈M m′ → Defined m′
+    lift-def {m′ = just b} _ = tt
+
+    def-face : ∀ {m x y} → Defined (ev x) → dimF x ≡ suc m →
+               ev (sF (suc m) x) ≈M ev y → Defined (ev y)
+    def-face {m} {x} {y} dx e r with ev (sF (suc m) x) | def-s {m} {x} dx e
+    ... | just a | _ = lift-def {a} {ev y} r
+
+    tF-id : ∀ m {x} → Defined (ev x) → dimF x ≡ m → ev (tF (suc m) (idT m x)) ≈M ev x
+    tF-id m {x} dx ex = sat-tgt {o = idOp m} {σ = λ _ → x} (fst sesqui m (there (there here))) refl
+                          (λ { here → dx , ex }) (λ ())
+
+  faces-agreeM : ∀ {o σ m} → In o →
+                 ArgsM σ (OpSpec.args o) → GuardsM σ (OpSpec.guardsO o) →
+                 S.dim (OpSpec.applied o) ≡ suc m →
+                 dimF (sub σ (OpSpec.applied o)) ≡ suc m →
+                 dimF (sub σ (OpSpec.srcO o)) ≡ m →
+                 ev (sub σ (OpSpec.srcO o)) ≈M ev (sub σ (OpSpec.tgtO o))
+  faces-agreeM {o} {σ} {m} io ha hg dm da ds = go dm
+    where
+    A Sx Tx : FTm
+    A  = sub σ (OpSpec.applied o)
+    Sx = sub σ (OpSpec.srcO o)
+    Tx = sub σ (OpSpec.tgtO o)
+
+    defA : Defined (ev A)
+    defA = def-op (inP io) (notSel io) ha hg
+
+    go : S.dim (OpSpec.applied o) ≡ suc m → ev Sx ≈M ev Tx
+    go e = ≈M-sym {ev Tx} {ev Sx} (≈M-trans {ev Tx} {ev (tF (suc m) A)} {ev Sx}
+             (≈M-sym {ev (tF (suc m) A)} {ev Tx} tgtA)
+             (≈M-trans {ev (tF (suc m) A)} {ev (tF (suc m) (idT m Sx))} {ev Sx}
+               (cong-t {suc m} {A} {idT m Sx} idv) (tF-id m defS ds)))
+      where
+      srcA : ev (sF (suc m) A) ≈M ev Sx
+      srcA = subst (λ d → ev (sF d A) ≈M ev Sx) e (sat-src (inP io) (notSel io) ha hg)
+
+      tgtA : ev (tF (suc m) A) ≈M ev Tx
+      tgtA = subst (λ d → ev (tF d A) ≈M ev Tx) e (sat-tgt (inP io) (notSel io) ha hg)
+
+      defS : Defined (ev Sx)
+      defS = def-face {m} {A} {Sx} defA da srcA
+
+      idv : ev A ≈M ev (idT m Sx)
+      idv = subst (λ d → ev A ≈M ev (idT (d ∸ 1) Sx)) e
+              (sat-eq {e = idEq o} {σ = σ} (inj₂ (o , io , refl)) ha hg)

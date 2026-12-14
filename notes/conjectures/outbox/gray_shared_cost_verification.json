@@ -1,0 +1,108 @@
+{
+  "counts": {
+    "composed_substitution_stacks": 1,
+    "equal_top_unequal_table_counterexamples": 1,
+    "exponential_dead_subcircuits_pruned": 1,
+    "fixed_template_stack_additive_bounds": 1,
+    "fixed_template_stack_frames": 512,
+    "operation_matrix_equalities": 1048,
+    "operation_separators": 1,
+    "ordered_circuit_operation_comparisons": 1048,
+    "ordered_circuit_operation_selectors": 1,
+    "ordered_circuit_substitution_batches": 55,
+    "ordered_circuit_substitution_rows": 9430,
+    "parallel_query_operation_row_checks": 12,
+    "parallel_query_top_only_false_positives": 1,
+    "projection_tables": 53870,
+    "reconstructed_rows": 10434,
+    "replacement_roots_reused_by_identity": 1,
+    "sparse_live_cone_bounds": 10,
+    "substitution_projection_equalities": 21519,
+    "tensor_convolution_circuit_rows": 10,
+    "total_projection_identities": 32,
+    "validated_cells": 2113
+  },
+  "cube_composition_closure_sizes": {
+    "0": 1,
+    "1": 3,
+    "2": 11,
+    "3": 57
+  },
+  "equal_top_counterexample": {
+    "bare_target_degree_zero_basis": 4,
+    "equal_top_basis_index": 2,
+    "meaning": "A common top row does not determine unknown lower boundaries.",
+    "parallel": false,
+    "whiskered_target_degree_zero_basis": 6
+  },
+  "fixed_template_stack": {
+    "final_target_gates": 1541,
+    "frames": 512,
+    "immutable_template_gates": 8,
+    "maximum_gates_added_per_frame": 5
+  },
+  "max_cube_dimension": 6,
+  "ordered_circuit_statistics": {
+    "dead_repeated_squaring_depth": 32,
+    "maximum_cloned_source_cone": 105,
+    "maximum_source_gate_count": 105,
+    "maximum_target_gate_count": 139,
+    "operation_check_gate_count": 700
+  },
+  "parallel_operation_query_counterexample": {
+    "both_operation_top_comparisons_match": true,
+    "candidate_endpoints_distinct": true,
+    "candidate_endpoints_parallel": true,
+    "coherence_clause": false,
+    "context": "Suspension of a 3-globe followed by a 1-cell.",
+    "lower_row_mismatches": [
+      [
+        0,
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        2
+      ],
+      [
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "operation_clause": false
+  },
+  "scope": "Finite exact checks; mathematical proofs are in gray-side-condition-shared-cost-resolution.md.",
+  "separator_basis": [
+    0,
+    0,
+    2,
+    1,
+    0
+  ],
+  "separator_target_minus_source": -1,
+  "status": "all exact assertions passed"
+}

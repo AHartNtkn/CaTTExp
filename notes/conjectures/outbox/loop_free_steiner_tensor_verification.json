@@ -1,0 +1,589 @@
+{
+  "all_assertions_passed": true,
+  "arithmetic": "exact integers; Python standard library only",
+  "factor": {
+    "basis_by_degree": [
+      [
+        "x",
+        "y",
+        "z"
+      ],
+      [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      [
+        "A"
+      ]
+    ],
+    "basis_counts": [
+      3,
+      4,
+      1
+    ],
+    "differentials": {
+      "x": [],
+      "y": [],
+      "z": [],
+      "a": [
+        {
+          "basis": "y",
+          "coefficient": 1
+        },
+        {
+          "basis": "x",
+          "coefficient": -1
+        }
+      ],
+      "b": [
+        {
+          "basis": "z",
+          "coefficient": 1
+        },
+        {
+          "basis": "y",
+          "coefficient": -1
+        }
+      ],
+      "c": [
+        {
+          "basis": "y",
+          "coefficient": 1
+        },
+        {
+          "basis": "x",
+          "coefficient": -1
+        }
+      ],
+      "d": [
+        {
+          "basis": "z",
+          "coefficient": 1
+        },
+        {
+          "basis": "y",
+          "coefficient": -1
+        }
+      ],
+      "A": [
+        {
+          "basis": "c",
+          "coefficient": 1
+        },
+        {
+          "basis": "d",
+          "coefficient": 1
+        },
+        {
+          "basis": "a",
+          "coefficient": -1
+        },
+        {
+          "basis": "b",
+          "coefficient": -1
+        }
+      ]
+    },
+    "vertex_augmentation": 1,
+    "d_squared_zero_and_augmentation_axioms_verified": true,
+    "unital": true,
+    "loop_free": true,
+    "loop_free_orders": {
+      "0": [
+        "a",
+        "c",
+        "A",
+        "b",
+        "d"
+      ],
+      "1": [
+        "A"
+      ]
+    },
+    "strongly_loop_free": false,
+    "strong_incidence_cycle": [
+      "y",
+      "b",
+      "A",
+      "c",
+      "y"
+    ]
+  },
+  "tensor": {
+    "basis_counts": [
+      9,
+      24,
+      22,
+      8,
+      1
+    ],
+    "basis_size": 64,
+    "d_squared_zero_and_augmentation_axioms_verified": true,
+    "unital": true,
+    "loop_free": false,
+    "tensor_atom_formula_verified": true,
+    "cycles": [
+      {
+        "level": 1,
+        "cycle": [
+          [
+            "y",
+            "A"
+          ],
+          [
+            "b",
+            "d"
+          ],
+          [
+            "A",
+            "y"
+          ],
+          [
+            "c",
+            "a"
+          ],
+          [
+            "y",
+            "A"
+          ]
+        ],
+        "witnesses": [
+          {
+            "from": [
+              "y",
+              "A"
+            ],
+            "to": [
+              "b",
+              "d"
+            ],
+            "common_basis_elements": [
+              [
+                "y",
+                "d"
+              ]
+            ]
+          },
+          {
+            "from": [
+              "b",
+              "d"
+            ],
+            "to": [
+              "A",
+              "y"
+            ],
+            "common_basis_elements": [
+              [
+                "b",
+                "y"
+              ]
+            ]
+          },
+          {
+            "from": [
+              "A",
+              "y"
+            ],
+            "to": [
+              "c",
+              "a"
+            ],
+            "common_basis_elements": [
+              [
+                "c",
+                "y"
+              ]
+            ]
+          },
+          {
+            "from": [
+              "c",
+              "a"
+            ],
+            "to": [
+              "y",
+              "A"
+            ],
+            "common_basis_elements": [
+              [
+                "y",
+                "a"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "cycle": [
+          [
+            "b",
+            "A"
+          ],
+          [
+            "A",
+            "a"
+          ],
+          [
+            "A",
+            "d"
+          ],
+          [
+            "c",
+            "A"
+          ],
+          [
+            "b",
+            "A"
+          ]
+        ],
+        "witnesses": [
+          {
+            "from": [
+              "b",
+              "A"
+            ],
+            "to": [
+              "A",
+              "a"
+            ],
+            "common_basis_elements": [
+              [
+                "b",
+                "a"
+              ]
+            ]
+          },
+          {
+            "from": [
+              "A",
+              "a"
+            ],
+            "to": [
+              "A",
+              "d"
+            ],
+            "common_basis_elements": [
+              [
+                "A",
+                "y"
+              ]
+            ]
+          },
+          {
+            "from": [
+              "A",
+              "d"
+            ],
+            "to": [
+              "c",
+              "A"
+            ],
+            "common_basis_elements": [
+              [
+                "c",
+                "d"
+              ]
+            ]
+          },
+          {
+            "from": [
+              "c",
+              "A"
+            ],
+            "to": [
+              "b",
+              "A"
+            ],
+            "common_basis_elements": [
+              [
+                "y",
+                "A"
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "forest_T1_cycle": [
+      [
+        "y",
+        "A"
+      ],
+      [
+        "b",
+        "d"
+      ],
+      [
+        "A",
+        "y"
+      ],
+      [
+        "c",
+        "a"
+      ],
+      [
+        "y",
+        "A"
+      ]
+    ]
+  },
+  "extra_2_cell_table": {
+    "source_0": [
+      "x",
+      "x"
+    ],
+    "target_0": [
+      "z",
+      "z"
+    ],
+    "source_1_path": [
+      [
+        "x",
+        "a"
+      ],
+      [
+        "a",
+        "y"
+      ],
+      [
+        "y",
+        "b"
+      ],
+      [
+        "b",
+        "z"
+      ]
+    ],
+    "target_1_path": [
+      [
+        "c",
+        "x"
+      ],
+      [
+        "y",
+        "c"
+      ],
+      [
+        "d",
+        "y"
+      ],
+      [
+        "z",
+        "d"
+      ]
+    ],
+    "source_1_chain": [
+      {
+        "basis": [
+          "x",
+          "a"
+        ],
+        "coefficient": 1
+      },
+      {
+        "basis": [
+          "a",
+          "y"
+        ],
+        "coefficient": 1
+      },
+      {
+        "basis": [
+          "y",
+          "b"
+        ],
+        "coefficient": 1
+      },
+      {
+        "basis": [
+          "b",
+          "z"
+        ],
+        "coefficient": 1
+      }
+    ],
+    "target_1_chain": [
+      {
+        "basis": [
+          "c",
+          "x"
+        ],
+        "coefficient": 1
+      },
+      {
+        "basis": [
+          "y",
+          "c"
+        ],
+        "coefficient": 1
+      },
+      {
+        "basis": [
+          "d",
+          "y"
+        ],
+        "coefficient": 1
+      },
+      {
+        "basis": [
+          "z",
+          "d"
+        ],
+        "coefficient": 1
+      }
+    ],
+    "equal_source_and_target_2_chain": [
+      {
+        "basis": [
+          "y",
+          "A"
+        ],
+        "coefficient": 1
+      },
+      {
+        "basis": [
+          "b",
+          "d"
+        ],
+        "coefficient": 1
+      },
+      {
+        "basis": [
+          "A",
+          "y"
+        ],
+        "coefficient": 1
+      },
+      {
+        "basis": [
+          "c",
+          "a"
+        ],
+        "coefficient": 1
+      }
+    ],
+    "all_nu_table_equations_verified": true
+  },
+  "exact_2_cell_reachability": {
+    "product_vertices": 9,
+    "generating_edges": 24,
+    "paths_including_identities": 281,
+    "parallel_path_pairs": 11929,
+    "generating_2_cells": 22,
+    "complete_positive_2_chain_bound": {
+      "horizontal_A_copies_at_most": 1,
+      "vertical_A_copies_at_most": 1,
+      "square_coefficient_sum_at_most": 4,
+      "nonnegative_2_chains_checked": 77520
+    },
+    "strict_2_reachability_pairs": 794,
+    "chain_2_reachability_pairs": 795,
+    "additional_chain_2_reachability_pairs": 1,
+    "sole_additional_pair": {
+      "source": [
+        [
+          "x",
+          "a"
+        ],
+        [
+          "a",
+          "y"
+        ],
+        [
+          "y",
+          "b"
+        ],
+        [
+          "b",
+          "z"
+        ]
+      ],
+      "target": [
+        [
+          "c",
+          "x"
+        ],
+        [
+          "y",
+          "c"
+        ],
+        [
+          "d",
+          "y"
+        ],
+        [
+          "z",
+          "d"
+        ]
+      ]
+    },
+    "paths_from_xx_to_zz": 96,
+    "strict_pairs_from_xx_to_zz": 451,
+    "chain_pairs_from_xx_to_zz": 452,
+    "paths_reachable_from_witness_source": 12,
+    "witness_strictly_reachable": false,
+    "witness_chain_reachable": true,
+    "linear_1_cochain_increases": {
+      "on_each_A_copy_boundary": 2,
+      "on_each_square_boundary": 1
+    }
+  },
+  "parity_checks": {
+    "factor_and_square_odd_dual_atom_formulas_verified": true,
+    "factor_and_square_odd_dual_loop_relations_verified": true,
+    "odd_dual_is_an_involution": true,
+    "square_odd_dual_transposition_verified": true,
+    "globe_checks": [
+      {
+        "dimension": 0,
+        "globe_basis_size": 1,
+        "globe_and_odd_dual_strong": true,
+        "right_tensor_unital_and_loop_free": true,
+        "left_tensor_unital_and_loop_free": true,
+        "both_tensor_atom_formulas_verified": true,
+        "both_odd_dual_transpositions_verified": true
+      },
+      {
+        "dimension": 1,
+        "globe_basis_size": 3,
+        "globe_and_odd_dual_strong": true,
+        "right_tensor_unital_and_loop_free": true,
+        "left_tensor_unital_and_loop_free": true,
+        "both_tensor_atom_formulas_verified": true,
+        "both_odd_dual_transpositions_verified": true
+      },
+      {
+        "dimension": 2,
+        "globe_basis_size": 5,
+        "globe_and_odd_dual_strong": true,
+        "right_tensor_unital_and_loop_free": true,
+        "left_tensor_unital_and_loop_free": true,
+        "both_tensor_atom_formulas_verified": true,
+        "both_odd_dual_transpositions_verified": true
+      },
+      {
+        "dimension": 3,
+        "globe_basis_size": 7,
+        "globe_and_odd_dual_strong": true,
+        "right_tensor_unital_and_loop_free": true,
+        "left_tensor_unital_and_loop_free": true,
+        "both_tensor_atom_formulas_verified": true,
+        "both_odd_dual_transpositions_verified": true
+      },
+      {
+        "dimension": 4,
+        "globe_basis_size": 9,
+        "globe_and_odd_dual_strong": true,
+        "right_tensor_unital_and_loop_free": true,
+        "left_tensor_unital_and_loop_free": true,
+        "both_tensor_atom_formulas_verified": true,
+        "both_odd_dual_transpositions_verified": true
+      }
+    ]
+  },
+  "minimum_size_proof": "The universal proof that both factors need at least eight basis elements is in the accompanying report; it is not inferred from the finite sanity checks."
+}

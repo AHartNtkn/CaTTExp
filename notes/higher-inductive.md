@@ -162,7 +162,16 @@ So the directed squash of ⊤, read pseudo-naturally, is the walking idempotent.
 
 *Proof.* Let B be the one-object bicategory with hom the monoidal category (Set_∗, ∨) of pointed sets under wedge. Put b = ∗, sq_{∗,∗} = s := S⁰, and for 1-cells (f, g) of B × B let the lax naturality cell α_{f,g} : g ∨ s → s ∨ f collapse g to the base point and include s. It is natural in pointed maps of f and g, α_{1,1} is the identity, and pasting α_{f,g} then α_{f′,g′} gives α_{f′∨f, g′∨g} (both collapse g′ and g and include s), so this is a lax model (the other orientation, s ∨ f → g ∨ s, works the same way). A strong morphism F : Idem → (B, ∗, s) must have F(e) ≅ s and, F being a functor, F(e) ∨ F(e) ≅ F(e ∘ e) = F(e). But S⁰ ∨ S⁰ has three points and S⁰ two. So there is no strong morphism, and Idem is not initial. ∎
 
-The obstruction is that α_{1,s} : s ∨ s → s is not invertible; strong morphisms out of Idem require exactly these naturality cells, at the image of e, to be invertible. **[conj] (F11e(c))** The initial lax model is the delooping of the free monoidal (∞,1)-category on an object s with natural maps g ⊗ s → s and s → s ⊗ f (a non-unital "absorbing" structure); its truncation level is not known. Row F11e. The general question (every projection signature) is ready to send: `conjectures/outbox/lax-squash-initial-model.md`.
+The obstruction is that α_{1,s} : s ∨ s → s is not invertible; strong morphisms out of Idem require exactly these naturality cells, at the image of e, to be invertible.
+
+**Theorem S′ (lax reading, every projection signature) [researcher, verified 2026-12-14] (F11e(c)).** For a lax projection signature Σ (each cell α_j : π_{s_j} ⇒ π_{t_j} on X^{k_j}, plus m point constants) the initial model μΣ in Cat_(∞,2) exists and is built by the transfinite cell-attachment X_{n+1} = X_n ⊔ C(X_n), C(X) = ⊔_j [1] ⊗ X^{k_j}. Then:
+1. μΣ is an (∞,1)-category, equivalently a 1-category, **iff m = 0 or r = 0** (r the number of cells). The pointed-wedge model above generalizes to every arity and index pair, including s_j = t_j.
+2. Homs between distinct named points are empty for all-diagonal signatures; otherwise every hom between named points has a non-identity 2-endomorphism.
+3. For α : π₁ ⇒ π₁ on X² the homs have **unbounded** truncation level (detected in Dold–Kan models).
+4. The pseudo initial model is the localization M_pseudo ≃ M_lax[W⁻¹] at the naturality 2-cells, with no strong map M_pseudo → M_lax when m, r > 0. For Δ⃗_sq this says: **Idem is the localization of the lax initial model at its naturality 2-cells.**
+5. For Δ⃗_sq the homotopy 2-category truncation τ₂ of End(∗) is the strict monoidal category presented by δ : a → a², μ : a² → a with five equations, with explicit hom-set counts by normal forms.
+
+Whether the components of the coherent binary hom are contractible (so End(∗) is a 1-category up to 2-cells) is left open; nothing in the kernel depends on it, so it has no follow-up. Source and check: `conjectures/answered/lax-squash-initial-model-2026-12-14.md`, evidence `tools/researcher-checks/lax-squash-initial-model-evidence.zip`. Row F11e.
 
 ---
 
@@ -277,5 +286,5 @@ Row F11b (closed). Not derivable from single-sort INIT in an obvious way; non-de
 | F11b | INIT over a base and multi-sorted (R-U as written violates §9.3) | HIT; spec change after review |
 | F11c | G_k: an instance of DESC at (Dᵏ, ∅, const A), §6; relative to B6 at Dᵏ (G₁ fully derived) | UFREE (closed; B6/B20 with LSF) |
 | F11d | T-init-asph and T-init-pol as h-level clauses; directed case waits on B24 (HPOL) | HIT |
-| F11e | Directed squash: the walking idempotent is initial in the pseudo reading (Theorem S); not in the lax reading (Prop C″); the lax initial model is open (F11e(c)) | UFREE |
+| F11e | Directed squash: the walking idempotent is initial in the pseudo reading (Theorem S); not in the lax reading (Prop C″); the lax initial model is computed for every projection signature, and Idem is its localization (Theorem S′, F11e(c) answered 2026-12-14) | UFREE |
 | F11f | Agda: Theorem D over an abstract category of models (`CaTTExp.HIT.DependentElim`); Prop C′ and the §2.3 collapse (`CaTTExp.HIT.DirectedSquash`); 1-truncated; honesty review passed, merged (PR #503) | HIT (done) |

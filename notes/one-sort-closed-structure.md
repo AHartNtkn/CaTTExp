@@ -207,3 +207,28 @@ Sanity checks: the counterexample of §7.1 (B) has output ⟦D⁰⟧\⟦D¹⟧ w
 - S40(c) (preservation for generators with an output outside 𝒜, e.g. ⊗-headed): still open, not needed for Prop. S40.1. Owner unchanged: thread "Review the one-sort closed-structure argument".
 - S40(b) (spec and Agda change) is now unblocked on the exactness side. Owner: T3 "Decide colimit and free-object primitives". The spec change should state A1 (⟦D⁰⟧ is the unit and is ⊤) explicitly as part of chapter 8's model class.
 - Combined exactness of chapter 8 with chapters 6, 7 and 9 in one model was outside the S0 checks too (spec §7.5). Under S1, gluing extends to the limit and INIT rules only if Gl has them. That is not checked here and is not claimed by §7.2. It is not a new obligation created by S1: S0 left the same question open for GB-shape with LIFT, and the S13 check recorded it as a precision outside GB-ext's scope, as for every non-biclosed chapter. Under S1 one piece of it is settled: LIFT at the probe colours holds in every chapter 8 model, by part 2 with A1.
+
+### 7.4 S40(c): generators with outputs outside 𝒜 [2026-12-14, thread "Take over orphaned invertibility and colimit items"]
+
+**Result.** As posed, S40(c) is false: preservation fails for some ⊗-headed outputs, and the failure is correct semantically. Two things hold for every signature: P is a retract of every pure hom, and the remaining question is surjectivity. That question is restated as Conjecture S40(c)′ below, with a polarity condition.
+
+Conventions as in §7.2 and §7.3: models are local objects under P, with A1 (the unit I = ⟦D⁰⟧ is terminal), and 𝒜 is generated from the data atoms and I by X\T and T/X. Call an occurrence of a colour in a formula *positive* if it sits in a factor of a tensor, or in T of X\T or T/X, recursively through positive positions. Occurrences inside an X of X\T or T/X are *negative*.
+
+**Proposition S40.2 (no collapse, every Σ) [argument level].** For every signature Σ and all pasting shapes Δ⃗, Θ, η : P(Δ⃗; Θ) → O_{𝓕_Σ}(⟦Δ⃗⟧; ⟦Θ⟧) has a left inverse up to homotopy.
+
+*Proof.* Cat_ω, with P → Cat_ω the inclusion, is a model under P satisfying A1 (§7.2 part 1, §7.3). Send every data atom to D⁰. Every formula then goes to a nonempty ω-category, because Gray tensors of nonempty ω-categories are nonempty and Hom_lax(S, T) is nonempty when T is (constant maps). So every generator x : (Γ ▸ F) can be sent to some map ⊗e(Γ) → e(F), for example a constant one. By formula (3) this gives a model map e : 𝓕_Σ → Cat_ω under P. On pure homs e ∘ η is the inclusion P(Δ⃗; Θ) = Cat_ω(⊗Δ⃗, Θ) → Cat_ω(⊗Δ⃗, Θ), the identity. ∎
+
+So distinct maps of P are never identified, and P's pure homs are retracts of 𝓕_Σ's for every Σ. Preservation (§7.2 part 3) is the extra claim that η is also essentially surjective.
+
+**Counterexample to S40(c) as posed.** Let Σ = {x : ( ▸ ⟦D¹⟧ ⊗ A)} with A a data atom. By A1 there is ! : (A ▸ I). The pair and unit rows give z := ρ ∘ (1 ⊗ !) ∘ x : ( ▸ ⟦D¹⟧), with ρ : ⟦D¹⟧ ⊗ I ≃ ⟦D¹⟧. P( ; D¹) = Cat_ω(D⁰, D¹) = {0, 1}. Take the Cat_ω models with A ↦ D⁰ and x ↦ (0, ∗) or x ↦ (1, ∗). They send z to 0 and to 1 respectively. If z were equivalent to η(i), every model under P would send z to i. So z is a new element, and η is not surjective on O( ; ⟦D¹⟧).
+- This is the hypothetical reading of §7.1 (B) again. In Cat_ω a point of D¹ ⊗ A projects to a point of D¹, so the new element is correct, not a defect.
+- Under S0 the same Σ preserved P only because data-to-probe homs were empty, so ! did not exist. In that sense S0 was incomplete for this Σ, not stronger.
+- The output has a probe ⟦D¹⟧ in a positive position. That is the common feature of this example and §7.1 (B).
+
+**Conjecture S40(c)′ (polarity).** If no generator output of Σ has a positive occurrence of a probe ⟦Θ⟧ with Θ ≠ D⁰, then η is an equivalence on pure homs.
+- This contains §7.2 part 3: formulas of 𝒜 have only data atoms and I in positive positions.
+- The new cases are tensors, for example x : (⟦Φ⟧ ▸ A ⊗ B), and residuals into them, for example (A ⊗ B)\C.
+- The model e of Proposition S40.2 explains the condition. For such outputs e(F) is terminal (D⁰ ⊗ D⁰ = D⁰ and Hom_lax(S, D⁰) = D⁰), so generators carry no choice in e. A positive non-D⁰ probe is exactly what lets a generator carry a choice of a point of a shape.
+- *Why §7.2's gluing does not extend directly.* A full object is (N A, A, id). N is only lax monoidal, so N A ⊗ N B → N(A ⊗ B) is not an equivalence and the glued tensor of full objects is not full. A lift of x : (⟦Φ⟧ ▸ A ⊗ B) needs ⊗Φ → N(A ⊗ B) to factor through N A ⊗ N B. Interpreting atoms with S-part ∅ makes every generator with an atom-headed input lift trivially, but not generators like x whose inputs are all probes. Interpreting atoms with S-part D⁰ needs elements I → A, which 𝓕_Σ does not have.
+
+**Status.** Proposition S40.2 and the counterexample settle the part of S40(c) that §7.2 left open about *whether* ⊗-headed outputs preserve P: in general they do not. S40(c)′ is the remaining question. It concerns hypothetical contexts only. Proposition S40.1 (pure contexts, Σ = ∅) is unaffected. Owner: thread "Take over orphaned invertibility and colimit items"; in-house attempt continues.

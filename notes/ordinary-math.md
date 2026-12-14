@@ -95,31 +95,69 @@ Introduction rules (how a truncation is established):
 
 ### 2.3 Proofs
 
-**Proposition 2.1 (T-inv above level n + 1 is derivable) [proved here].** If C trunc n and u : a → b is a cell into C of level k ≥ n + 2, then u is invertible.
+**Levels below 1 (precision, F3c 2026-12-14).** T-inv concerns cells of level ≥ 1 only. A level-0 cell is a map c → C, and "every map into a proposition is an equivalence" is false (⊥ → ⊤). So for n < 0 the rule T-inv is vacuous, and C trunc (−1) and C trunc (−2) are given by T-fill (which at n + 1 ≤ 0 does include parallel maps) and, for −2, T-ctr. This is how `CaTTExp.Trunc.Typing` already encodes the rule (`TI j` inverts a cell of level j + 1 ≥ 1); the statements below are read this way.
+
+**Proposition 2.1 (T-inv above level n + 1) [proved here].** If C trunc n and u : a → b is a cell into C of level k ≥ max(n + 2, 1), then u is invertible.
 *Proof.* a and b are parallel of level k − 1 ≥ n + 1, so T-fill gives w = fill(b, a) : b → a. Then u·w and 1_b are parallel of level k, and T-fill gives an invertible cell between them; likewise w·u and 1_a. So w is a two-sided inverse up to invertible higher cells, which is the coinductive notion of invertibility used throughout (Benjamin–Markakis). ∎
 
-So T-inv is only needed at level n + 1. The rule keeps it at that level.
+So T-inv is only needed at level n + 1. The rule keeps it at that level. The same argument gives the form used below: **(Fill ⇒ Inv)** if an object L has fillers (not necessarily invertible ones) for all parallel pairs of level ≥ m, then every cell into L of level ≥ max(m + 1, 1) is invertible, and so is every such filler. The coinduction is on the set of cells of level ≥ max(m + 1, 1): each has a two-sided inverse up to cells that lie in the same set.
 
-**Proposition 2.2 (T-lim) [proved here, sketch].** If every object vertex of a finite diagram γ has trunc n, then so does `L = lim_{Γ^μ}[γ]`, for any marking μ.
-*Proof.* Let u, v : B be parallel cells into L of level k ≥ n + 1. Under the repaired limit rules, cells into L correspond to *cone transfors* (`ctrf` shapes):
-1. Post-compose u and v with the universal cone (`ucone`). This gives two parallel level-k cone transfors.
-2. Build a level-(k+1) cone transfor between them variable by variable, in the order of the `ctrf` context. Each new component is a cell into a vertex `γ(x)` of level ≥ k + 1 ≥ n + 1, between two composites that are already parallel because the earlier components were chosen. So T-fill for `γ(x)` provides it, invertibly. Components over positive-dimensional diagram variables are also cells into vertices, of even higher level.
-3. The `uni` rule (J1) lifts this cone transfor to a cell `u' : u → v` up to the invertible J2 cells, and composing with those gives the filler. Invertibility: every component is invertible, and the universal property reflects invertibility (an ω-functor that is essentially surjective at every level reflects equivalences, by the coinductive argument of Proposition 2.1).
+**What "proved" means for T-lim and T-hom.** They are clauses of the `trunc` judgment (spec §9.1), so the claim is **soundness**: in every model of the limit rules (spec §6.1–6.2: (lim), (ucone), and J1/J2 for every horn whose shape exists), the conclusion holds whenever the premises do. Invertibility is semantic (coinductive) here. The fillers themselves are *derivable* terms (they are `uni` terms over horns built from T-fill, below); only their invertibility needs the semantic step, since the `inv` judgment is not closed under inv-intro (spec §3.7).
 
-For T-inv at level n + 1: a level-(n+1) cell into L has components of level ≥ n + 1 in the vertices, all invertible, so its cone transfor is invertible, and so is the cell. ∎
+**Setting (the specified shapes).** Fix a diagram Δ ⊢ γ : Γ, its limit L, and an apex c. Recall from spec §6.2 that a level-k cell w : u → v into L is produced by `uni` from a point of Horn_k(Γ, γ; c): the boundary ∂w (substituted by F(∂w)) together with one **top variable** y_t of Tr_k(Γ; c)[γ] for each variable t of Γ, in Γ's order. Three facts about the shapes (`specified-cones.md` §2, §4) are all the proofs use.
 
-The proof uses the two facts that every cone component lands in a vertex and that `uni` reflects invertibility. It is independent of the marking. It does use the repaired rules: under the unchanged CaTT_lim the cone categories are wrong (§10.1 there), though the conclusion would still hold for them.
+- **(S1) Targets.** Every top variable over t is a cell of 𝒦(c, γ(x_t)), where x_t is the 0-target of t. *Proof:* p_t's type ends in `… ∗₀ t` and its source is p_{τt}, which has the same 0-target by induction (Lemma 2.2 there); the cylinder `K↑Y` replaces a variable by copies with the same 0-boundary.
+- **(S2) Levels.** In Tr_k the top variable over a generator t of dimension m is a cell of level k + m into γ(x_t). (Tr₁ over an object: m_x : p⁻_x ⇒ p⁺_x, level 1; over an arrow: m_f, level 2.)
+- **(S3) Types.** y_t : a_t → b_t, where a_t and b_t are terms in the boundary variables and the top variables y_s with s before t. Once the earlier y_s are given (as any cells of the right types), a_t and b_t are well-typed and **parallel**, because Horn_k is a well-formed context and substitution preserves typing (A1). The marked declarations of Horn_k are the comparison variables over marked generators of Γ (Def. 4.2 there); a point of the horn must give them `inv` evidence.
 
-**Proposition 2.3 (T-hom) [proved here, sketch].** If C trunc n with n ≥ −1, then H = Hom_C(a, b) trunc (n − 1).
-*Proof.* H is the partially lax limit of `x, y : ⋆, z : ⋆, f : x → z, g : y → z` with g marked, at `x, y ↦ ⊤`, `z ↦ C`, `f ↦ a`, `g ↦ b` (`limits-representables.md` §6.2). A level-k cell of cones into H has: trivial components at x and y; a level-k component θ_z into C; an invertible level-(k+1) component θ_g relating θ_z to the identity on b (because the g-leg is constant at b); and a level-(k+1) component θ_f into C.
+The shapes exist for every globular Γ of dimension ≤ 2 and every k (Theorems 4.3, 4.4 there; spec chapter 5), and over higher-dimensional Γ as far as C1 reaches. T-lim is claimed for exactly the Γ for which `uni` is available, so this is not an extra restriction.
 
-Take two parallel level-k cone cells θ, θ′ with k ≥ n. We need a level-(k+1) filler Φ.
-- Φ_z: θ_z and θ′_z are both connected to identities by the invertible θ_g and θ′_g. Take Φ_z := (θ′_g)⁻¹ · θ_g, suitably whiskered. It is invertible.
-- Φ_g, Φ_f: level k + 2 ≥ n + 2 cells into C between parallel composites. T-fill for C gives them, invertibly.
+**Proposition 2.2 (T-lim) [proved here].** If every object vertex γ(x) has trunc n, then L = lim_{Γ^μ}[γ] trunc n, for any marking μ.
 
-Then `uni` lifts Φ. For T-inv at level n: such a cell has θ_z invertible (through θ_g), and θ_f of level n + 1, invertible by T-inv for C. For n = −1 the conclusion is trunc (−2), which also needs T-ctr for H: a map `c → H` is a cone, and its only non-trivial datum is a level-1 cell `a ∘ ! → b ∘ !` into C, which T-fill provides because `a ∘ !` and `b ∘ !` are level-0 cells and n + 1 = 0. ∎
+*Proof.* *T-fill.* Let u, v be parallel cells into L of level k ≥ n + 1 (for n < 0 this includes k = 0: two maps c → L). Build a point of Horn_{k+1} with boundary (u, v): choose the top variables y_t in Γ's order. By (S2) y_t has level k + 1 + dim t, and by (S3) its type a_t → b_t is a parallel pair of level k + dim t ≥ n + 1 into γ(x_t) (S1). T-fill for γ(x_t) gives y_t := fill(a_t, b_t), which is invertible, so the marked declarations are satisfied. J1 gives uni : u → v.
 
-The marked leg g is what lowers the level: it pins θ_z down, so the "free" data starts one level higher. For a comma object with neither leg marked, only T-lim's level n is available, which is correct (lax comma objects of sets need not be sets; they are posets of arrows, e.g. the arrow category of a 1-category).
+*T-inv (n ≥ 0).* Let w : u → v be a cell into L of level n + 1. By (Fill ⇒ Inv) with m = n + 1, it suffices to give some cell v → u. Build a point of Horn_{n+1} with boundary (v, u). Over an object x, the top variable needs a level-(n+1) cell F(v)_x → F(u)_x into γ(x); F(w)_x = w ▷ λ_x is a level-(n+1) cell F(u)_x → F(v)_x into γ(x), invertible by T-inv for γ(x), so take its inverse. Over a generator t of dimension m ≥ 1, y_t has level n + 1 + m and its type is a parallel pair of level n + m ≥ n + 1, so T-fill for γ(x_t) gives it, invertibly. J1 gives a cell v → u.
+
+*T-ctr (n = −2).* A point of Horn₀ = Cone(Γ; c)[γ]: over an object x take ctr(c) : c → γ(x); over t of dimension m ≥ 1, y_t is a level-m cell between parallel cells of level m − 1 ≥ −1, so T-fill for γ(x_t) gives it, invertibly. J1 gives c → L.
+
+*Invertibility of the fillers* follows from (Fill ⇒ Inv) with m = n + 1. ∎
+
+The proof never inverts a component of F(w) over a positive-dimensional generator, and never composes transfors (so it does not depend on B4-g). It is independent of the marking. Only the components over objects are inverted, and those are cells into the vertices.
+
+**Proposition 2.3 (T-hom) [proved here, relative to (M)].** If C trunc n with n ≥ −1, then H = Hom_C(a, b) trunc (n − 1).
+
+Here H is the limit over the cospan Γ_H = (x, y, z : ⋆, f : x → z, g : y → z) with g marked, at x, y ↦ ⊤, z ↦ C, f ↦ a, g ↦ b (spec §6.5; the orientation of a and b is immaterial to the proof). The proof uses one property of partially lax limits beyond J1/J2:
+
+- **(M) Marked legs.** For a marked generator g and any cell w into L, the component F(w)_g is invertible.
+
+(M) is the semantic requirement spec §6.1 states for partially lax limits ("m_b invertible in every dimension"). It holds in strict models, where 𝒦(c, L) is the ω-category of partially lax cones and transfors (Theorem A of `limits-metatheory.md`), whose comparison cells over marked generators are invertible by definition. For w = uni[σ] it also follows from J1/J2 alone: E : T ⇛ F(w) has invertible components, T's component over g is invertible (it is a marked declaration of the horn), and E_g relates T_g to F(w)_g through whiskerings of the invertible E_y, E_z by 1-cells.
+
+*Proof.* Write F_y, F_z, F_f, F_g for the components of F(–) over the generators, and recall that by (S2) the top variables of Horn_{k+1} over x, y, z have level k + 1 and those over f, g have level k + 2, into ⊤, ⊤, C, C, C respectively.
+
+*Levels ≥ n + 1 (T-fill at k ≥ n + 1).* As in Proposition 2.2: every top variable is a cell between parallel cells of level ≥ k ≥ n + 1 into ⊤ or C, and ⊤ trunc (−2), C trunc n give fillers.
+
+*Level n (T-fill at k = n).* Let u, v be parallel cells into H of level n. The top variables over x and y are fillers in ⊤ (any level ≥ −1). The top variables over f and g have level n + 2, between parallel cells of level n + 1 into C, so T-fill for C gives them, invertibly, once the top variable y_z over z is chosen. So it suffices to give **some** level-(n+1) cell y_z : F_z(u) → F_z(v) into C. The g-components give it. F_g(u) relates F_z(u), pasted with the boundary component X⁺ := F_g(∂⁺u) (absent when n = 0), to X⁻ := F_g(∂⁻u) pasted with F_y(u) ∗₀ b, and likewise for v, with the same X^± because u ∥ v. Choose ε : F_y(u) → F_y(v) in ⊤ by T-fill. Then
+
+  y_z ∗ X⁺  :=  F_g(u)⁻¹ ; (X⁻ ∗ (ε ∗₀ b)) ; F_g(v),
+
+rebracketed by the same associators the Tr bracketing uses (coherences over pasting contexts, invertible), and y_z is obtained from it by cancelling X⁺. F_g(u), F_g(v) and X⁺ are invertible by (M). (For n = 0 the formula is y_z := F_g(u) ; (ε ∗₀ b) ; F_g(v)⁻¹ with the n = 0 orientation of the cone cell, p_g : p_z ⇒ p_y ∗₀ b.) J1 gives the filler u → v.
+
+*T-inv at level n (n ≥ 1, so that the conclusion trunc (n − 1) has an inv clause at level n ≥ 1).* Let w : u → v be a cell into H of level n. By (Fill ⇒ Inv) with m = n it suffices to give a cell v → u, i.e. a point of Horn_n with boundary (v, u). Its top variables over x, y, z have level n, over f, g level n + 1.
+- *F_z(w) is invertible.* F_g(w) is a level-(n+1) cell into C, invertible by T-inv for C, relating F_z(w) pasted with F_g(v) to F_g(u) pasted with F_y(w) ∗₀ b. F_y(w) is a level-n ≥ 1 cell into ⊤, invertible by Proposition 2.1; F_g(u), F_g(v) are invertible by (M). So F_z(w) is invertible, and over z we take y_z := F_z(w)⁻¹.
+- *Over x and y:* fillers in ⊤.
+- *Over f:* the required type is F_f(v)'s side pasted with y_x ∗₀ a, to y_z pasted with F_f(u)'s side. F_f(w) is a level-(n+1) cell into C, invertible by T-inv for C, between the same data with F_z(w), F_x(w) in place of y_z, y_x. Whiskering F_f(w)⁻¹ by y_z = F_z(w)⁻¹ and by the inverse of the ⊤-cell F_x(w), and composing with the unit cells F_z(w) ; F_z(w)⁻¹ ≅ 1 and the corresponding ⊤-cells, gives a cell of the required type. This is a cell of level n + 1 into C built from invertible cells, so it is invertible (needed only if f is marked, which it is not).
+- *Over g:* the same construction from F_g(w)⁻¹; it is invertible, as the marked declaration requires.
+J1 gives v → u.
+
+*n = 0.* The conclusion is H trunc (−1): fillers at levels ≥ 0, done above with X^± absent. No inv clause is needed.
+
+*n = −1.* The conclusion is H trunc (−2). T-fill at level ≥ 0: y_z is a level-1 cell between level-0 cells into C, and C trunc (−1) fills at level ≥ 0, so (M) is not used. T-ctr: the cone with p_x, p_y := ctr(c), p_z := b ∘ !, p_g := the unit coherence (invertible), and p_f : b ∘ ! ⇒ a ∘ ! from T-fill for C at level 0.
+
+*Invertibility of the fillers* follows from (Fill ⇒ Inv) with m = n. ∎
+
+The marked leg g is what lowers the level: through (M) it pins y_z down to the g-data, so the free choices start one level higher. For a comma object with neither leg marked, only T-lim's level n is available, which is correct (lax comma objects of sets need not be sets; they are posets of arrows, e.g. the arrow category of a 1-category).
+
+**Comparison with the earlier sketch.** The 2026-11 sketch post-composed with `ucone`, built a "level-(k+1) cone transfor", and then needed `uni` to reflect invertibility. The horn form of spec §6.2 makes both steps unnecessary: J1 directly gives a cell with boundary (u, v), and invertibility comes from (Fill ⇒ Inv), which needs only the existence of fillers. T-hom's sketch used (M) implicitly ("θ_z is pinned by θ_g"); it is now stated, and it is the only input beyond J1/J2.
 
 **Proposition 2.4 (soundness of the base rules) [paper].**
 - *T-graph:* by `free-on-graph.md` (solved, verified), F_ω(G) → F_1(G) is a trivial fibration, so ⟦Γ⟧ ≃ F_1(Γ) is a 1-category; functor categories into a 1-category are 1-categories, so all cells into ⟦Γ⟧ of level ≥ 2 are fillable and level-2 cells invertible.

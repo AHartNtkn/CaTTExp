@@ -17,7 +17,8 @@
 -- is ConeRCS rc Γ.) It is one-directional: if the run fails or misses,
 -- nothing is claimed.
 --
--- The hypotheses are checked properties of the tables: the term table
+-- The hypotheses are decidable properties of the tables (to be
+-- discharged for a concrete table, e.g. by refl): the term table
 -- is decreasing, every node passes its local check (AllOK), the node
 -- v0n is the variable 0, and ΓD stands for the diagram Γ (Tele 0 ΓD Γ:
 -- entry i of ΓD stands for entry i of Γ, with variables below i). The key maps

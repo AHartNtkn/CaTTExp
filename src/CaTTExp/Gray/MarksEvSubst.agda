@@ -6,8 +6,8 @@
 -- judgment (`checkEvT ms tm`, with `checkEv ms = checkEvT ms []`).
 -- Evidence mentions terms (inverses, witnesses, words); `evSub e σ`
 -- applies σ to all of them. Theorem `checkEvT-[]`: for Γ ⊢ t : A,
--- Δ ⊢ σ : Γ and σ respecting the marks with no fuel shift
--- (`RespM 0`, Gray.MarksTermSubst), evidence that checks for t over Γ
+-- Δ ⊢ σ : Γ and σ respecting the marks at any fuel shift N
+-- (`RespM N`, Gray.MarksTermSubst), evidence that checks for t over Γ
 -- is carried to evidence that checks for t[σ] over Δ:
 --
 --   checkEvT ms tm Γ t e = true  ⇒  checkEvT ms' tm' Δ (t[σ]) (evSub e σ) = true
@@ -15,11 +15,10 @@
 -- for every evidence form: `!` (the judgment), `can`, inv-intro
 -- (`inv₁`, `inv₂`, `invN`) and `clock`.
 --
--- Fuel shift 0: the checker runs the judgment at fuel = dimension, and
--- substitution preserves dimension, so `RespM 0` is what makes the
--- statement fuel-exact. A shift N > 0 would need fuel stability for
--- the term-mark judgment, which is not proved here (for variable
--- marks it is Gray.MarksFuel).
+-- Fuel: the checker runs the judgment at fuel = dimension, and the
+-- substitution lemma lands at fuel dimension + N; fuel stability of the
+-- term-mark judgment (Gray.MarksTermFuel) closes the gap, so any shift
+-- N is allowed.
 ------------------------------------------------------------------------
 module CaTTExp.Gray.MarksEvSubst where
 
@@ -28,6 +27,8 @@ open import CaTTExp.Gray.Pure
 open import CaTTExp.Gray.Marks ∅
 open import CaTTExp.Gray.MarksTermJudge
 open import CaTTExp.Gray.MarksTerm using (Admitted)
+open import CaTTExp.Gray.MarksTermFuel using (fuel-stableM; sub-fuel-stableM; dimOK)
+open import CaTTExp.Gray.Cover using (_≤_)
 import CaTTExp.Gray.MarksSaturation as Sat
 open import CaTTExp.Gray.MarksSaturation
   using (Ev; jud; inv₁; inv₂; invN; clock; can; checkEvT; intro₁; intro₂; introN;
@@ -85,10 +86,6 @@ private
 
   ∧-intro : ∀ {a b} → T a → T b → T (a ∧ b)
   ∧-intro {true} _ q = q
-
-  +0 : ∀ n → n + 0 ≡ n
-  +0 zero    = refl
-  +0 (suc n) = cong suc (+0 n)
 
 ------------------------------------------------------------------------
 -- Typing, type comparison and term comparison under substitution.
@@ -194,7 +191,7 @@ nthW-sub (suc k) (_ ∷ W)               σ = nthW-sub k W σ
 ------------------------------------------------------------------------
 -- The theorem.
 
-module _ {ms tm ms' tm' Γ Δ σ} (sd : Δ ⊢sub σ ∶ Γ) (rs : RespM 0 ms tm ms' tm' Δ σ) where
+module _ {N ms tm ms' tm' Γ Δ σ} (sd : Δ ⊢sub σ ∶ Γ) (rs : RespM N ms tm ms' tm' Δ σ) where
 
   private
     -- the common shape of inv-intro
@@ -390,10 +387,11 @@ module _ {ms tm ms' tm' Γ Δ σ} (sd : Δ ⊢sub σ ∶ Γ) (rs : RespM 0 ms tm
     checkEvT-[] : ∀ {t A} e → Γ ⊢tm t ∶ A → T (checkEvT ms tm Γ t e) →
                   T (checkEvT ms' tm' Δ (t [ σ ]tm) (evSub e σ))
     checkEvT-[] {t} {A} jud d p =
-      subst (λ n → T (jinv (judgeM n ms' tm' Δ (t [ σ ]tm))))
-        (sym (trans (fuelOf-eq Δ (t [ σ ]tm) (typeOf-[] sd d)) (trans (dim-[] A σ) (sym (+0 (dim A))))))
-        (fst (judgeM-[] (dim A) d sd rs)
-          (subst (λ n → T (jinv (judgeM n ms tm Γ t))) (fuelOf-eq Γ t (typeOf-sound d)) p))
+      subst (λ n → T (jinv (judgeM n ms' tm' Δ (t [ σ ]tm)))) (sym (fuelOf-eq Δ (t [ σ ]tm) (typeOf-[] sd d)))
+        (subst (λ j → T (jinv j)) (fuel-stableM ms' tm' N (substL d sd))
+          (subst (λ n → T (jinv (judgeM (n + N) ms' tm' Δ (t [ σ ]tm)))) (sym (dim-[] A σ))
+            (fst (judgeM-[] (dim A) d sd rs)
+              (subst (λ n → T (jinv (judgeM n ms tm Γ t))) (fuelOf-eq Γ t (typeOf-sound d)) p))))
     checkEvT-[] {t} {A} (inv₁ s s′ l r eL eR) d p
       rewrite typeOf-sound d | typeOf-[] sd d = intro₁-[] A p
       where
@@ -461,11 +459,15 @@ module _ {ms tm ms' tm' Γ Δ σ} (sd : Δ ⊢sub σ ∶ Γ) (rs : RespM 0 ms tm
       F F′ : Nat
       F  = dim (B [ γ ]ty)
       F′ = dim (B [ γ ∘ σ ]ty)
-      eF : F + 0 ≡ F′
-      eF = trans (+0 F) (trans (dim-[] B γ) (sym (dim-[] B (γ ∘ σ))))
+      eF : F ≡ F′
+      eF = trans (dim-[] B γ) (sym (dim-[] B (γ ∘ σ)))
+      leΘ : dimCtx Θ ≤ F
+      leΘ = subst (dimCtx Θ ≤_) (sym (dim-[] B γ)) (dimOK pΘ aw ok)
       js : Pw IP≤ (judgeSubM F ms tm Γ γ) (judgeSubM F′ ms' tm' Δ (γ ∘ σ))
       js = subst (λ n → Pw IP≤ (judgeSubM F ms tm Γ γ) (judgeSubM n ms' tm' Δ (γ ∘ σ))) eF
-             (judgeSubM-[] F γd sd rs)
+             (subst (Pw IP≤ (judgeSubM F ms tm Γ γ))
+                (sub-fuel-stableM ms' tm' F N (sub∘ closed wΘ γd sd) leΘ)
+                (judgeSubM-[] F γd sd rs))
       up : Pw IP≤ (upgrade ms tm Γ (subList γ) es (judgeSubM F ms tm Γ γ))
                   (upgrade ms' tm' Δ (subList (γ ∘ σ)) (cSub es σ) (judgeSubM F′ ms' tm' Δ (γ ∘ σ)))
       up = upgrade-[] es (args-∘ σ γd) js
@@ -519,9 +521,10 @@ module _ {ms tm ms' tm' Γ Δ σ} (sd : Δ ⊢sub σ ∶ Γ) (rs : RespM 0 ms tm
 -- Substitution with evidence, for the whole evidence layer: evidence
 -- over Γ (variable marks only) is carried to evidence over Δ that
 -- reads the term marks admitted by the evidence σ supplies for the
--- inv-marked variables (Gray.MarksTermSubst.admissible, fuel shift 0).
+-- inv-marked variables (Gray.MarksTermSubst.admissible), at any fuel
+-- shift.
 
-admissible-ev : ∀ {ms ms' Γ Δ t A σ evs} e → Γ ⊢tm t ∶ A → Δ ⊢sub σ ∶ Γ → EvSub 0 ms ms' Δ σ evs →
+admissible-ev : ∀ {N ms ms' Γ Δ t A σ evs} e → Γ ⊢tm t ∶ A → Δ ⊢sub σ ∶ Γ → EvSub N ms ms' Δ σ evs →
                 T (checkEv ms Γ t e) → T (checkEvT ms' (Admitted ms' Δ evs) Δ (t [ σ ]tm) (evSub e σ))
 admissible-ev e d sd s = checkEvT-[] sd (evResp sd s) e d
 

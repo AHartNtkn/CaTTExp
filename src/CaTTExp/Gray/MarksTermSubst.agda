@@ -28,12 +28,11 @@
 --    hypotheses read only z′'s declared ps mark and x's evidence.
 --
 -- The evidence forms themselves (can, inv-intro, clock) commute with
--- substitution in Gray.MarksEvSubst (fuel shift 0).
+-- substitution in Gray.MarksEvSubst.
 --
 -- Fuel. As in Gray.MarksSubst, the statement carries a fuel shift N.
--- For variable marks, fuel = dimension is enough for derivable terms
--- (Gray.MarksFuel, fuel-stable); for the term-mark judgment that is
--- open.
+-- Fuel = dimension is enough for derivable terms: Gray.MarksFuel for
+-- variable marks, Gray.MarksTermFuel for term marks.
 ------------------------------------------------------------------------
 module CaTTExp.Gray.MarksTermSubst where
 

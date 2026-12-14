@@ -429,7 +429,7 @@ T closes the gap with kernel terms, and the elaborated term is an ordinary kerne
 
 **What it always discharges.**
 1. *Every ≈_{A,U} generator, in every kernel row.* A clause-(i) or clause-(ii) instance is by definition a pair (w[σ], w′[σ]) of words over a pasting context with equal strict images. All kernels are strictly associative and unital, so the images agree and the coherence-case head coh_Δ(w → w′) is accepted. The variable form needs w and w′ to use every variable of Δ; take Δ to be their common support, which is a pasting sub-context. So **every single associativity or unit step is inserted by one head, over V, V + S, two-tier and P alike.** This includes the steps whose *definitional* use is unsound over V (§5.1). The difference is that T inserts the cell and does not declare it an identity.
-2. *Every conversion inside a pasting context, in every row.* EL holds on pasting contexts: for uniform L in the variable form, `lax-sc-completeness.md` §6 (on paper); for two-tier L^V, Corollary 4.4. So Theorem B's transport always succeeds there. This covers every coherence statement written over its own arity, the main place where users write bracketings.
+2. *Every conversion inside a pasting context, in every row.* EL holds on pasting contexts: for uniform L in the variable form, `lax-sc-completeness.md` §6 (on paper); for two-tier L^V, Corollary 4.4. So Theorem B's transport always succeeds there for plain CaTT and two-tier L, where the whiskering interface is built; for uniform L it also needs the uniform whiskering interface, which is not built yet (Prop. 5.4). This covers every coherence statement written over its own arity, the main place where users write bracketings.
 3. *Every conversion whose steps are local.* A conversion is local when each step's redex, together with the head arguments it sits under, lies in the image of one pasting context. Congruence under a head h[τ] with τ ≈ τ′ is then again one insertion, over the pasting context obtained by substituting the redex's arity into h's.
 4. *Directed steps in their allowed direction.* The one-head step does not care whether the inserted head is in the coherence case or the operation case. So T also inserts interchangers and naturality cells whenever the needed direction is the one the side condition accepts: χ, but not χ reversed.
 5. *Graph, globular and localised contexts, by the certified filler tactics* (spec §9.9, Agda: `GraphFillerTotal`, `FillTotal.fill-ok`). They are total on parallel pairs with the same normal form.
@@ -516,7 +516,41 @@ Facts about a pasting context Δ of dimension d ≥ 1, in Finster–Mimram's sen
 
 Consequences. Equal Var_k gives equal FV(− : A) for parallel terms of type A. With (i) this is step 1(iii). As a by-product, the non-genuine operation case is impossible over a pasting context of dimension ≥ 1. The repo's `op-flat` handles it without needing this.
 
-Inputs not checked in Agda:
+**Proposition 5.4 (uniform kernel: one-head completeness for equal-image gaps on pasting contexts) [argued, 2026-12-14; independent check: correct with fixes, applied].**
+- *Same argument as before.* This is the argument of Prop. 4.3 / Corollary 4.4 and `lax-sc-completeness.md` §6 item 1 (EL for uniform L on pasting contexts), restated as a statement about the inserter, with the forced lift and marks made explicit.
+- *Setting.* Uniform L with side condition SC_{V+S} (spec §2.2–2.3), in a pasting context Γ whose marks are equational object marks only (`split`, `ord`). It excludes the `inv`-closure of (COH-ord⁺) that counts an object as `ord` when an `inv` 1-generator joins it to an `ord` object. With that closure the claim fails; see below. F means F_m(Γ). Let u, u′ : C be kernel terms over Γ with ⟦u⟧ = ⟦u′⟧ in F.
+- *Candidate.* Let Δ := Var(u : C), with the marks restricted from Γ, ũ, ũ′, C̃ the terms renumbered over Δ, and ι : Γ → Δ the inclusion.
+- *Claim.* The candidate (Δ, C̃, ũ, ũ′, ι) satisfies the rule's coherence clause, and its value is the identity.
+
+*Proof.*
+1. *Δ is a pasting sub-context, and Var(u′ : C) = Δ.* On derivable uniform terms (D-gen) over a pasting context, Var is the set of variables in the closed support of π⟦t⟧, and it is a pasting sub-context (`lax-sc-completeness.md` Lemma 6.1, on paper). The two-tier Agda (`Strict/G/SuppFV`, `Gray/CohCaseVarSound`) covers L^V only, and only the non-object part of Var. π factors through F_m, because the Split laws and the `ord` identities involve only inner letters. So ⟦u⟧ = ⟦u′⟧ gives π⟦u⟧ = π⟦u′⟧, hence equal closed supports.
+2. *Renaming.* We get Δ ⊢ ũ, ũ′ : C̃ and Γ ⊢ ι : Δ, as in Prop. 5.2 step 2. ι respects marks.
+3. *⟦ũ⟧ = ⟦ũ′⟧ in F_m(Δ).* Without marks this is Lemma V (ii) (above; proved on paper by retraction, `lax-sc-completeness.md` §6): F(Δ) → F(Γ) has a left inverse. With equational object marks, do two things:
+   - first restrict to the homs over Δ's object range. They form F_m of Γ restricted to that range, because every relation is local to a hom and composition only widens the range;
+   - then retract there, fixing objects, so marks are respected.
+
+   *Counterexample with the `inv` closure.* Take Γ = ΣΘ ∨ Σ(f), with Θ the inner strip, f : a₁ → a₂ marked `inv`, a₂ `ord` and a₁ unmarked.
+   - In F_m(Γ), a₁ counts as `ord`, so the strip routes u and v have equal images.
+   - Var(u) = ΣΘ omits f. So over Δ, a₁ is plain, and u and v are distinct and unrelated (spec §2.3 (b)).
+4. *The coherence clause holds over Δ:* the images are equal, and Var(ũ : C̃) = Var(ũ′ : C̃) = Δ. In the coherence case the only simple witness is the empty path, so (forced) holds and the value is the identity (Agda: `Uniform/ForcedLift`, coherence case forced at the identity). ∎
+
+*Kernel versus rule.* `insert` uses the kernel's checker, which in the mixed-`ord` row is only a sound sub-procedure: it computes in F_{V+Split(Δ)} with `ord` counted as `split`, and the exact F_m is E15(a). So the guarantee for T, as opposed to the rule, holds in these cases:
+- for heads whose context has no marks, `split` marks only, or every object `ord`;
+- in the mixed row, for gaps equal in F_{V+Split} with `ord` counted as `split`.
+
+*Consequences.*
+- The inserted head's value is an identity in F, so it is a unit in Theorem B's sense. This is the analogue of `InsertionUnit.unit-head`, on paper.
+- Theorem B's recursion for deeper type gaps over uniform L still needs the uniform whiskering interface, which is not built (§0 table). So kernel conversion for uniform L follows only once that interface exists. Owner: this thread.
+- *Covered:* every gap whose two sides have equal images, subject to the kernel/rule caveat. That includes associator and unitor gaps, since composition heads over linear trees are forced with value the composite (`lax-sc-completeness.md` §6.2), and Split instances at `split`/`ord` objects.
+- *Not covered:* directed gaps. For the support candidate, unequal images over Γ give unequal images over Δ, so the head is accepted iff the operation clause holds and the head is forced. The strip head is unforced, since u and v are both simple witnesses. It is still closed by one head over a different arity, u = coh_ι[A₁ ∗ A₂, B]. That is why such gaps go to the bounded search.
+
+*Inputs not checked in Agda (Prop. 5.4):*
+- `lax-sc-completeness.md` Lemma 6.1;
+- renaming;
+- the range restriction and retraction of step 3 with marks;
+- the linear-tree forcedness of §6.2.
+
+Inputs not checked in Agda (Prop. 5.2):
 - Lemma L (on paper as Lemma 5.3);
 - downward closure and renaming;
 - step 4's restricted order.
@@ -539,7 +573,7 @@ Not formalized: a candidate generator (the finite enumeration above), any instan
 - **What the surface promises (2026-12-14, after the answer above).** T is a semi-decision procedure with a guaranteed core. It never changes what the kernel accepts, because every output is a kernel term checked by the kernel.
   1. *Guaranteed core: always closed, no search.*
      - Over plain CaTT: every gap whose support is a pasting context, by one head over the support (Prop. 5.2), and deeper type gaps by the Theorem B recursion (`kc-from-gen`). This covers every pasting context.
-     - Over the uniform kernel, the analogue is open, owned by this thread. The intended statement is the same one-head step with the D-gen side condition. It covers associator and unitor gaps and interchange gaps in their own direction, on gap supports that are pasting. Expected route: the coherence case is forced at the identity whatever the context (§S11), so a head over a pasting support with both ends full is accepted.
+     - Over the uniform kernel: Proposition 5.4 above. Its core is the gaps between terms with equal images in the free object (associators, unitors, and Split instances at marked objects), over pasting contexts. These are closed by one coherence-case head over the gap's support. Directed gaps (interchangers, crossings) are *not* in the guaranteed core. A one-head closure over the gap's support exists exactly when the operation clause holds there and the head is forced. That can fail, for example on the strip with two routes (§2.3 (b) of spec chapter 2). Otherwise they go to item 2 or 3. (Corrected 2026-12-14: an earlier version of this item listed directed interchange gaps in the core.)
   2. *Bounded search, then an error.* Outside the core, T runs the finite enumeration of candidates and composites up to a budget. On failure it reports the residual gap (u ⇝ u′ at type C, with its support). Over CaTT and CaTT_G an unbounded search would always succeed when a filler exists, but no elementary bound exists. Over V, V + R, V + left and V + both no total procedure exists (Σ₁-complete), so an error here is unavoidable in principle, not a missing feature.
   3. *Hints are certificates, and they need no new rule.* Solvability is Σ₁, so every solvable gap has a checkable certificate: a kernel term e : u → u′. The user can always write it, as an ordinary kernel term at that position. A lighter hint names only the head, meaning the pasting context Δ and substitution σ of a candidate, or a short composite of candidates; T then checks it with `insert` instead of searching. Both are surface syntax over existing kernel terms. No kernel rule, definitional equality or universe is added (standard 5). So no certificate mechanism beyond "write the term, or name the head" is needed.
 

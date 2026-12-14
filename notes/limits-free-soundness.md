@@ -212,7 +212,7 @@ Steiner proves stability under ⊗ only for strongly loop-free bases (math/04032
 ### 9.4 Open items after round 2 (all LSF)
 
 1. Independent check of Propositions C, C5w, T (with 9.1), the B17 argument, §5 and 9.2. **Done 2026-12-14, §10**: C (restated), C5w, T, C3a pass; §5 route 1 fails; B17 and §9.1 have gaps, listed in §10.7.
-2. D3 lemma: answered 2026-12-14 (`conjectures/answered/loop-free-steiner-tensor-2026-12-14.md`, see §1.4); in-house counterexample search.
+2. D3 lemma: answered 2026-12-14 (`conjectures/answered/loop-free-steiner-tensor-2026-12-14.md`, see §1.4); in-house counterexample search. **Spec widened** (§5.3.2: loop-free unital Steiner M, 2026-12-14). Agda: `Gray/Biclosed/Steiner/LoopFree.agda` (level-n loop-freeness with heights; the counterexample K is loop-free, not strong, and K ⊗ K has the level-1 cycle). Open in Agda: the strong ⊗ loop-free lemma (6.1) and the missing strict 2-cell.
 3. The certified (`inv`) form of Proposition T's homotopies depends on T1's mark judgment; recorded there, not blocking.
 
 ## 10. Independent review (2026-12-14)

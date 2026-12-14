@@ -232,7 +232,7 @@ So distinct maps of P are never identified, and P's pure homs are retracts of �
 - The model e of Proposition S40.2 explains the condition. For such outputs e(F) is terminal (D⁰ ⊗ D⁰ = D⁰ and Hom_lax(S, D⁰) = D⁰), so generators carry no choice in e. A positive non-D⁰ probe is exactly what lets a generator carry a choice of a point of a shape.
 - *Why §7.2's gluing does not extend directly.* A full object is (N A, A, id). N is only lax monoidal, so N A ⊗ N B → N(A ⊗ B) is not an equivalence and the glued tensor of full objects is not full. A lift of x : (⟦Φ⟧ ▸ A ⊗ B) needs ⊗Φ → N(A ⊗ B) to factor through N A ⊗ N B. Interpreting atoms with S-part ∅ makes every generator with an atom-headed input lift trivially, but not generators like x whose inputs are all probes. Interpreting atoms with S-part D⁰ needs elements I → A, which 𝓕_Σ does not have.
 
-**Status.** Proposition S40.2 and the counterexample settle the part of S40(c) that §7.2 left open about *whether* ⊗-headed outputs preserve P: in general they do not. S40(c)′ is the remaining question. It concerns hypothetical contexts only. Proposition S40.1 (pure contexts, Σ = ∅) is unaffected. Owner: thread "Take over orphaned invertibility and colimit items"; in-house attempt continues. Posed in general (shape-to-shape spaces of 𝓕_Σ for every Σ, polarity as Q2) in `conjectures/outbox/biclosed-extension-conservativity.md` (ready to send, standards 11, 12).
+**Status.** Proposition S40.2 and the counterexample settle the part of S40(c) that §7.2 left open about *whether* ⊗-headed outputs preserve P: in general they do not. S40(c)′ is the remaining question. It concerns hypothetical contexts only. Proposition S40.1 (pure contexts, Σ = ∅) is unaffected. Owner: thread "Take over orphaned invertibility and colimit items"; in-house attempt continues. Posed in general (shape-to-shape spaces of 𝓕_Σ for every Σ, polarity as Q2) in `conjectures/outbox/biclosed-extension-conservativity.md` (standards 11, 12); answered and verified, see §7.5.
 
 **Independent check of §7.4 (2026-12-14, thread "Review cocone unitality and S40(c) results") [passes].** This reviewer did not write §7.4.
 - *Proposition S40.2.* Correct. Every chapter 8 formula goes to a nonempty ω-category under atoms ↦ D⁰ (probes go to nonempty shapes, Gray tensors and Hom_lax into a nonempty target are nonempty, I ↦ D⁰), so (3) gives a model map e under P. Being under P makes e ∘ η ≃ the inclusion P(Δ⃗; Θ) = Cat_ω(⊗Δ⃗, Θ), so e is a left inverse on pure homs. Cat_ω satisfies A1. The proposition is about chapter 8's formulas only; formulas built with chapters 6, 7, 9 formers are outside it, as is combined exactness (§7.3).
@@ -240,3 +240,23 @@ So distinct maps of P are never identified, and P's pure homs are retracts of �
 - *Conjecture S40(c)′.* Its polarity notion counts an occurrence inside an X of X\T as negative however deeply nested, so a doubly negative ⟦D¹⟧, as in (⟦D¹⟧\A)\B, counts as negative. This matches the explanation through e: e(F) depends only on positive positions, since Hom_lax(S, D⁰) = D⁰ for every S. No counterexample found in a short search (maps into a probe arise only from P, the evaluations at X\⟦Θ⟧ or ⟦Θ⟧/X, and generators with ⟦Θ⟧ positive). Not proved here. The outbox prompt `conjectures/outbox/biclosed-extension-conservativity.md` is self-contained and leads with the general question (Q1, Q2), per standards 2 and 11.
 - *Wording.* Added that §7.1 (B) already refuted the unrestricted claim, and reworded "S0 was incomplete".
 
+
+### 7.5 S40(c)′ proved, with an exact criterion [researcher, verified 2026-12-14, `conjectures/answered/biclosed-extension-conservativity-2026-12-14.md`]
+
+The general prompt was answered in full.
+
+**Theorem B (polarity) proves Conjecture S40(c)′.** If every generator output lies in T ::= I | A | T ⊗ T | X\T | T/X, with X arbitrary and shapes equivalent to I allowed in place of I, then η : P → 𝓕_Σ is fully faithful on P. The notion of positive position is the one §7.4 used: a path may go through tensor factors and residual codomains, and never into a residual domain. So a doubly negative ⟦D¹⟧, as in (⟦D¹⟧\A)\B, is allowed. The theorem holds for any small monoidal ∞-category with terminal unit (amendment A1), with the contextual grid-sheaf conditions, and in the strict ω-categorical variant. The proof is §7.2's gluing with one change. §7.4 noted that the glued tensor of full objects is not full, because N is only lax monoidal. The proof replaces the nerve by a comma category whose comparison functor is strong monoidal.
+
+**Theorem A (exact criterion, Gray shapes).** Erase every shape to I and write U_Σ(F) for derivability of ⇒ F° from Σ° in the Lambek calculus with unit and weakening (no exchange, no contraction). Put E_Σ(⟦Θ⟧) = [Θ ≄ I], E_Σ(I) = E_Σ(A) = false, E(F ⊗ G) = E(F) ∨ E(G), and E(X\T) = E(T/X) = U(X) ∧ E(T). Then the following are equivalent:
+1. η is fully faithful on all shape spaces.
+2. π₀ P(I, D¹) → π₀ 𝓕_Σ(I, ⟦D¹⟧) is surjective.
+3. Every generator x : (F₁, …, F_k ▸ F) with all U(F_i) has ¬E(F).
+
+So every failure shows up as a new point I → ⟦D¹⟧. No failure is confined to higher homotopy. When condition 3 holds, 𝓕_Σ(⟦Δ₁⟧, …, ⟦Δ_k⟧; ⟦Θ⟧) ≃ P(Δ₁ ⊗ ⋯ ⊗ Δ_k, Θ). The criterion is decidable for finite Σ by finite-antichain saturation, and an executable checker exists (`tools/researcher-checks/biclosed-extension-conservativity-evidence.zip`).
+
+**Consequences.**
+- §7.4's counterexample x : ( ▸ ⟦D¹⟧ ⊗ A) fails condition 3. §7.1 (B)'s ⟦D⁰⟧\⟦D¹⟧ fails it too, since U(I) holds.
+- A positive probe is harmless when its generator has an uninhabited input, or when a residual domain on its path is uninhabited. Example: x : ( ▸ A\⟦D¹⟧) is conservative unless A gets an element.
+- For chapter 8 this settles S40(c): the hypothetical contexts in which pure-shape homs are unchanged are exactly those passing condition 3, and S40(c)′'s syntactic class is a sufficient subclass. The scope is chapter 8's formulas, as for Proposition S40.2. Formulas built with the formers of chapters 6, 7 and 9 are outside it.
+
+**Status.** S40(c) is closed. A spec remark, that the criterion holds for chapter 8 hypothetical contexts, is optional. It is left to the owner (ORPH), together with S26m (3).

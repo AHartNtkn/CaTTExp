@@ -33,7 +33,7 @@
 --     model there is a strong morphism from Idem (`idem-rec`), and any
 --     two are related by a natural isomorphism compatible with the
 --     point comparisons (`idem-uni`), and that natural iso is unique
---     (`idem-uni-unique`).  This is initiality in the
+--     (`idem-uni-unique`, stated on the component θ).  This is initiality in the
 --     2-category of 1-categories.  The (∞,1) statement (contractible
 --     mapping spaces, coherent idempotents) is Theorem S of the note,
 --     on paper; it is NOT formalised.  The lax reading (Prop C″) is

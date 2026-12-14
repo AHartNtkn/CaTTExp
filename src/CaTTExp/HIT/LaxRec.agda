@@ -17,8 +17,8 @@
 -- marked-lax morphism.
 --
 -- Prop F for this context, fully lax (z lax as well, comparison
--- y → h 0): in the model ([1], 0, id) the strict morphism (const 0) and
--- the lax morphism (const 1) are both lax morphisms and are not
+-- y → h 0): in the model ([1], o, id) the strict morphism (const o) and
+-- the lax morphism (const l) are both lax morphisms and are not
 -- isomorphic (`strict-o`, `lax-l`, `not-iso`), so the hom category is not
 -- contractible.
 --
@@ -148,7 +148,7 @@ FullCell L L' = (n : Nat) → Le (FullLax.h L n) (FullLax.h L' n)
 FullIso : FullLax → FullLax → Set
 FullIso L L' = FullCell L L' × FullCell L' L
 
--- The strict morphism (const o) and the lax morphism (const 1): both
+-- The strict morphism (const o) and the lax morphism (const l): both
 -- are fully lax morphisms into the model ([1], o, id).
 strict-o lax-l : FullLax
 strict-o = record { h = λ _ → o ; c0 = refl-o ; c = λ _ → refl-o }
@@ -160,6 +160,6 @@ not-iso (θ , κ) with κ zero
 ... | ()
 
 -- There is a (non-invertible) cell from the strict one to the lax one,
--- as Theorem L predicts (rec is initial).
+-- as Theorem L predicts for the fully lax marking (rec = strict-o is initial).
 strict→lax : FullCell strict-o lax-l
 strict→lax _ = o≤l

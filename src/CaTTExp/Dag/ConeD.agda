@@ -17,9 +17,9 @@
 --     (rc1) on the unfolded query, as in `rcTab ents orRC rc1`.
 --
 -- The functions mirror ConeGenS clause by clause, with Out for every
--- step that can fail here. CaTTExp.Dag.ConeSim is to prove that when
--- this run returns a context, ConeRCS returns the context it stands for
--- (so far it proves the per-stage lemmas, not this statement).
+-- step that can fail here. CaTTExp.Dag.ConeSim proves (cone-sim) that
+-- when this run returns a context, ConeRCS returns the context it
+-- stands for.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Pure hiding (build)

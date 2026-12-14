@@ -4,24 +4,23 @@
 -- ConeRCS (CaTTExp.ConeRC, ConeGenS with fillCore and eqCore), for the
 -- oracle `rcTab ents orRC rc1`.
 --
--- Status (2026-12-14): partial. Proved here, for one stage (AtSim,
--- given CtxOK K KD for the stage's context): whenever the run returns,
--- ConeGenS.At returns what it stands for, on dim, faces, eq, fillE, fixS, fixT,
--- transport, compose, nz, and the mutual block P, Ps, liftG (straight
--- and horizontal-split cases), R, Tc. NOT yet stated or proved: PK/TK,
--- projTy, build, extend (maintaining CtxOK) and the main result below,
--- so nothing here yet ties a run's output to ConeRCS.
+-- Main result (cone-sim, at the end): if the run on node ids returns a
+-- context KD, then ConeGenS returns a context K that KD stands for
+-- (EntryOK: RepTy plus the fuel check, entry by entry), and the
+-- evaluation of K is the context the term table gives for KD:
 --
--- Intended main result (cone-sim): if the run on node ids returns a context KD,
--- then ConeGenS returns a context K that KD stands for (RepTy, entry by
--- entry), and the evaluation of K is the context the term table gives
--- for KD:
+--   Tele 0 ΓD Γ → D.coneO ΓD ≡ ret KD →
+--     Σ K. S.coneO ≡ ret K × All2 (EntryOK (length KD)) KD K
+--                          × evCtx K ≡ ctxL (D.revR (map evR KD) [])
 --
---   D.coneO ΓD ≡ ret KD  →  Σ K. coneO ≡ ret K  ×  evCtx K ≡ ctxGoR ε (map evR KD)
+-- (S = ConeGenS split (fillCore rc) eqCore Γ, so with split = true this
+-- is ConeRCS rc Γ.) It is one-directional: if the run fails or misses,
+-- nothing is claimed.
 --
 -- The hypotheses are checked properties of the tables: the term table
 -- is decreasing, every node passes its local check (AllOK), the node
--- v0n is the variable 0, and ΓD stands for the diagram Γ. The key maps
+-- v0n is the variable 0, and ΓD stands for the diagram Γ (Tele 0 ΓD Γ:
+-- entry i of ΓD stands for entry i of Γ, with variables below i). The key maps
 -- bnode and rnode are not trusted (a node they return is checked to
 -- have the item asked for).
 --
@@ -36,7 +35,7 @@ open import CaTTExp.Cones
 open import CaTTExp.ConeRC
 open import CaTTExp.Dag.Table
 open import CaTTExp.Dag.ExTable
-open import CaTTExp.Dag.Lemmas using (just-inj)
+open import CaTTExp.Dag.Lemmas using (just-inj; _⊎_; inl; inr)
 import CaTTExp.Dag.Unfold
 import CaTTExp.Dag.TmEq
 import CaTTExp.Dag.ExSem
@@ -84,6 +83,19 @@ module _ {A A' B B' : Set} {Rel : B → A → Set} {Rel' : B' → A' → Set} wh
   bindG {d = ret m}  (e , (refl , r)) h = h e m r
   bindG {d = miss q} _ h = tt
   bindG {d = fail}   _ h = tt
+
+module _ {A A' B B' : Set} {Rel : B → A → Set} {Rel' : B' → A' → Set} where
+  -- A step of the run whose counterpart in the construction is pure.
+  pureBindG : ∀ {e : A} {o : Out A'} {d : Out B} {k' : B → Out B'} →
+              SimG Rel (ret e) d → (∀ m → Rel m e → SimG Rel' o (k' m)) →
+              SimG Rel' o (d ⟫= k')
+  pureBindG {d = ret m}  (e' , (refl , r)) h = h m r
+  pureBindG {d = miss q} _ h = tt
+  pureBindG {d = fail}   _ h = tt
+
+simG-ret : ∀ {A B : Set} {Rel : B → A → Set} {o : Out A} {d : Out B} {m : B} →
+           SimG Rel o d → d ≡ ret m → Σ A (λ e → (o ≡ ret e) × Rel m e)
+simG-ret s refl = s
 
 module _ {A B : Set} {Rel : B → A → Set} where
   pureG : ∀ {e : A} (d : Out B) → (∀ m → d ≡ ret m → Rel m e) → SimG Rel (ret e) d
@@ -558,3 +570,250 @@ module AtSim (K : ExCtx) (KD : List DTy) (cok : CtxOK K KD) where
     Tc-sim : ∀ f {u eu} → Rep N u eu → Sim (SA.Tc f eu) (DA.Tc f u)
     Tc-sim f {u} {eu} r = subst (λ j → Sim (SA.R f j eu) (DA.R f (DA.dimK u) u)) (sym (dim-sim r))
                             (R-sim f (DA.dimK u) r)
+
+  ----------------------------------------------------------------------
+  -- PK, TK and projTy
+
+  PK-sim : ∀ {u eu} → Rep N u eu → Sim (SA.PK eu) (DA.PK u)
+  PK-sim = P-sim fuel
+
+  TK-sim : ∀ {u eu} → Rep N u eu → Sim (SA.TK eu) (DA.TK u)
+  TK-sim = Tc-sim fuel
+
+  projTy-sim : ∀ x {AD A} → RepTy N AD A →
+               SimG (RepTy N) (S.projTy K x A) (D.projTy KD x AD)
+  projTy-sim x tob =
+    pureBindG {Rel = Rep N} {Rel' = RepTy N} (vD-sim (length Γ)) (λ c rc →
+    pureBindG {Rel = Rep N} {Rel' = RepTy N} (vD-sim x) (λ vx rvx →
+    retG {Rel = RepTy N} (thom tob rc rvx)))
+  projTy-sim x (thom rA rs rt) =
+    bindG {Rel = Rep N} {Rel' = RepTy N} (PK-sim rt) (λ ept pt rpt →
+    pureBindG {Rel = Rep N} {Rel' = RepTy N} (vD-sim x) (λ vx rvx →
+    bindG {Rel = Rep N} {Rel' = RepTy N} (TK-sim rvx) (λ el l rl →
+    retG {Rel = RepTy N} (thom (tyE-rep pt ept rpt) rpt rl))))
+
+------------------------------------------------------------------------
+-- Lists and numbers
+
+private
+  subst₂ : ∀ {A B : Set} (P : A → B → Set) {a a' b b'} → a ≡ a' → b ≡ b' → P a b → P a' b'
+  subst₂ P refl refl p = p
+
+  ret-inj : ∀ {A : Set} {a b : A} → ret a ≡ ret b → a ≡ b
+  ret-inj refl = refl
+
+  bind-inv : ∀ {A B : Set} (d : Out A) {k : A → Out B} {r : B} →
+             (d ⟫= k) ≡ ret r → Σ A (λ m → (d ≡ ret m) × (k m ≡ ret r))
+  bind-inv (ret m) e = m , (refl , e)
+  bind-inv (miss q) ()
+  bind-inv fail ()
+
+  if-inv : ∀ {A : Set} b {x : Out A} {r : A} → (if b then x else fail) ≡ ret r → T b × (x ≡ ret r)
+  if-inv true  e = tt , e
+  if-inv false ()
+
+  length-snoc : ∀ {A : Set} (xs : List A) y → length (xs ++ y ∷ []) ≡ suc (length xs)
+  length-snoc []       y = refl
+  length-snoc (x ∷ xs) y = cong suc (length-snoc xs y)
+
+  ++-[] : ∀ {A : Set} (xs : List A) → xs ++ [] ≡ xs
+  ++-[] []       = refl
+  ++-[] (x ∷ xs) = cong (x ∷_) (++-[] xs)
+
+  ++-assoc : ∀ {A : Set} (xs ys zs : List A) → (xs ++ ys) ++ zs ≡ xs ++ (ys ++ zs)
+  ++-assoc []       ys zs = refl
+  ++-assoc (x ∷ xs) ys zs = cong (x ∷_) (++-assoc xs ys zs)
+
+  nth-snoc-lt : ∀ {A : Set} (d : A) xs y i → T (i <ℕ length xs) → nth d (xs ++ y ∷ []) i ≡ nth d xs i
+  nth-snoc-lt d (x ∷ xs) y zero    p = refl
+  nth-snoc-lt d (x ∷ xs) y (suc i) p = nth-snoc-lt d xs y i p
+
+  nth-snoc-eq : ∀ {A : Set} (d : A) xs y → nth d (xs ++ y ∷ []) (length xs) ≡ y
+  nth-snoc-eq d []       y = refl
+  nth-snoc-eq d (x ∷ xs) y = nth-snoc-eq d xs y
+
+  All2-len : ∀ {A B : Set} {P : A → B → Set} {as bs} → All2 P as bs → length as ≡ length bs
+  All2-len []₂       = refl
+  All2-len (p ∷₂ qs) = cong suc (All2-len qs)
+
+  All2-snoc : ∀ {A B : Set} {P : A → B → Set} {as bs a b} → All2 P as bs → P a b →
+              All2 P (as ++ a ∷ []) (bs ++ b ∷ [])
+  All2-snoc []₂       q = q ∷₂ []₂
+  All2-snoc (p ∷₂ qs) q = p ∷₂ All2-snoc qs q
+
+  All2-map : ∀ {A B : Set} {P Q : A → B → Set} {as bs} → (∀ {a b} → P a b → Q a b) →
+             All2 P as bs → All2 Q as bs
+  All2-map f []₂       = []₂
+  All2-map f (p ∷₂ qs) = f p ∷₂ All2-map f qs
+
+  lt-s : ∀ n → T (n <ℕ suc n)
+  lt-s zero    = tt
+  lt-s (suc n) = lt-s n
+
+  lt-ss : ∀ n → T (n <ℕ suc (suc n))
+  lt-ss zero    = tt
+  lt-ss (suc n) = lt-ss n
+
+  lt-add : ∀ n l → T (n <ℕ suc (n + l))
+  lt-add zero    l = tt
+  lt-add (suc n) l = lt-add n l
+
+  +-suc : ∀ n l → suc (n + l) ≡ n + suc l
+  +-suc zero    l = refl
+  +-suc (suc n) l = cong suc (+-suc n l)
+
+  lt-cases : ∀ i n → T (i <ℕ suc n) → T (i <ℕ n) ⊎ (i ≡ n)
+  lt-cases zero    zero    _ = inr refl
+  lt-cases zero    (suc n) _ = inl tt
+  lt-cases (suc i) zero    ()
+  lt-cases (suc i) (suc n) p with lt-cases i n p
+  ... | inl q = inl q
+  ... | inr q = inr (cong suc q)
+
+  entry-mono : ∀ {N M D A} → T (N <ℕ suc M) → EntryOK N D A → EntryOK M D A
+  entry-mono le (r , p) = repTy-mono le r , p
+
+  -- The type a node claims passes evTyOK 64 (every node passes its
+  -- local check; a missing node claims ob).
+  evTyOK-tyOf : ∀ m → T (evTyOK 64 (tyOf m))
+  evTyOK-tyOf m with X m in xe
+  ... | nothing = tt
+  ... | just nd =
+      ∧-snd {XNode.hv nd <ℕ 64} (∧-snd {XNode.ht nd <ℕ 64}
+        (∧-snd {okIt m nd (XNode.it nd)} (ok m nd xe)))
+
+------------------------------------------------------------------------
+-- Extending a context by one variable
+
+-- CtxOK without the condition that the context is not empty.
+record CtxOK₀ (K : ExCtx) (KD : List DTy) : Set where
+  field
+    rel₀ : All2 (EntryOK (length KD)) KD K
+    inv₀ : Inv (length KD) K
+
+toOK₀ : ∀ {K KD} → CtxOK K KD → CtxOK₀ K KD
+toOK₀ c = record { rel₀ = CtxOK.rel c ; inv₀ = CtxOK.inv c }
+
+extendI-ok : ∀ {K KD BD B KD'} → CtxOK₀ K KD → RepTy (length KD) BD B →
+             ∀ mm → vnode (length KD) ≡ mm → D.extendI KD BD mm ≡ ret KD' →
+             (KD' ≡ KD ++ BD ∷ []) × CtxOK₀ (K ++ B ∷ []) (KD ++ BD ∷ [])
+extendI-ok c rB nothing ve ()
+extendI-ok {K} {KD} {BD} {B} {KD'} c rB (just m) ve e =
+  sym (ret-inj (snd ie)) ,
+  record { rel₀ = subst (λ M → All2 (EntryOK M) (KD ++ BD ∷ []) (K ++ B ∷ [])) (sym (length-snoc KD BD)) rel′
+         ; inv₀ = subst (λ M → Inv M (K ++ B ∷ [])) (sym (length-snoc KD BD)) inv′ }
+  where
+  open CtxOK₀ c
+  N₀ = length KD
+  ie = if-inv (tyOf m ==D BD) e
+  tyEq : tyOf m ≡ BD
+  tyEq = ==D-sound (tyOf m) BD (fst ie)
+  lenK : N₀ ≡ length K
+  lenK = All2-len rel₀
+
+  rel′ : All2 (EntryOK (suc N₀)) (KD ++ BD ∷ []) (K ++ B ∷ [])
+  rel′ = All2-snoc (All2-map (entry-mono (lt-ss N₀)) rel₀)
+                   (repTy-mono (lt-ss N₀) rB , subst (λ D' → T (evTyOK 64 D')) tyEq (evTyOK-tyOf m))
+
+  inv′ : Inv (suc N₀) (K ++ B ∷ [])
+  inv′ i n lt vn with lt-cases i N₀ lt
+  ... | inl p =
+    subst (RepTy (suc N₀) (tyOf n)) (sym (nth-snoc-lt ob K B i (subst (λ L → T (i <ℕ L)) lenK p)))
+      (repTy-mono (lt-ss N₀) (inv₀ i n p vn))
+  ... | inr refl =
+    subst₂ (RepTy (suc N₀))
+      (trans (sym tyEq) (cong tyOf (just-inj (trans (sym ve) vn))))
+      (trans (sym (nth-snoc-eq ob K B)) (cong (nth ob (K ++ B ∷ [])) (sym lenK)))
+      (repTy-mono (lt-ss N₀) rB)
+
+extend-ok : ∀ {K KD BD B KD'} → CtxOK₀ K KD → RepTy (length KD) BD B →
+            D.extend KD BD ≡ ret KD' →
+            (KD' ≡ KD ++ BD ∷ []) × CtxOK₀ (K ++ B ∷ []) (KD ++ BD ∷ [])
+extend-ok {KD = KD} c rB e = extendI-ok c rB (vnode (length KD)) refl e
+
+------------------------------------------------------------------------
+-- The diagram: entry i of ΓD stands for entry i of Γ, with variables
+-- below i.
+
+infixr 5 _∷t_
+data Tele : Nat → List DTy → ExCtx → Set where
+  []t  : ∀ {N} → Tele N [] []
+  _∷t_ : ∀ {N D A Ds As} → RepTy N D A → Tele (suc N) Ds As → Tele N (D ∷ Ds) (A ∷ As)
+
+tele-app : ∀ {N Ds As Es Bs} → Tele N Ds As → Tele (N + length Ds) Es Bs →
+           Tele N (Ds ++ Es) (As ++ Bs)
+tele-app {N} {Es = Es} {Bs = Bs} []t t = subst (λ M → Tele M Es Bs) (+-zero N) t
+  where
+  +-zero : ∀ n → n + 0 ≡ n
+  +-zero zero    = refl
+  +-zero (suc n) = cong suc (+-zero n)
+tele-app {N} {Es = Es} {Bs = Bs} (_∷t_ {Ds = Ds} r ts) t =
+  r ∷t tele-app ts (subst (λ M → Tele M Es Bs) (sym (+-suc N (length Ds))) t)
+
+tele-all : ∀ {N Ds As} → Tele N Ds As → All2 (RepTy (N + length Ds)) Ds As
+tele-all []t = []₂
+tele-all {N} (_∷t_ {Ds = Ds} {As = As} r ts) =
+  repTy-mono (lt-add N (suc (length Ds))) r
+  ∷₂ subst (λ M → All2 (RepTy M) Ds As) (+-suc N (length Ds)) (tele-all ts)
+
+extendAll-ok : ∀ {K KD Bs Bs' KD'} → CtxOK₀ K KD → Tele (length KD) Bs Bs' →
+               D.extendAll KD Bs ≡ ret KD' → CtxOK₀ (K ++ Bs') KD'
+extendAll-ok {K} c []t e = subst₂ CtxOK₀ (sym (++-[] K)) (ret-inj e) c
+extendAll-ok {K} {KD} {B ∷ Bs} {B' ∷ Bs'} c (r ∷t ts) e with bind-inv (D.extend KD B) e
+... | KD″ , (e₁ , e₂) with extend-ok c r e₁
+... | eq , c′ =
+  subst (λ L → CtxOK₀ L _) (++-assoc K (B' ∷ []) Bs')
+    (extendAll-ok (subst (CtxOK₀ (K ++ B' ∷ [])) (sym eq) c′)
+                  (subst (λ M → Tele M Bs Bs') (sym (trans (cong length eq) (length-snoc KD B))) ts)
+                  e₂)
+
+------------------------------------------------------------------------
+-- build, and the main result
+
+build-ok : ∀ x {K KD As AsD KD'} → CtxOK K KD → All2 (RepTy (length KD)) AsD As →
+           D.build x KD AsD ≡ ret KD' →
+           Σ ExCtx (λ K' → (S.build x K As ≡ ret K') × CtxOK K' KD')
+build-ok x {K} c []₂ e = K , (refl , subst (CtxOK K) (ret-inj e) c)
+build-ok x {K} {KD} {A ∷ As} {AD ∷ AsD} c (rA ∷₂ rs) e with bind-inv (D.projTy KD x AD) e
+... | BD , (e₁ , e₂) with bind-inv (D.extend KD BD) e₂
+... | KD″ , (e₃ , e₄) with simG-ret (AtSim.projTy-sim K KD c x rA) e₁
+... | B , (eS , rB) with extend-ok (toOK₀ c) rB e₃
+... | eq , c₀ with build-ok (suc x) {K ++ B ∷ []} {KD″} {As} {AsD} cK rs′ e₄
+  where
+  lenEq : length KD″ ≡ suc (length KD)
+  lenEq = trans (cong length eq) (length-snoc KD BD)
+  cK : CtxOK (K ++ B ∷ []) KD″
+  cK = record { rel = CtxOK₀.rel₀ c₀′ ; inv = CtxOK₀.inv₀ c₀′
+              ; pos = subst (λ L → T (0 <ℕ L)) (sym lenEq) tt }
+    where c₀′ = subst (CtxOK₀ (K ++ B ∷ [])) (sym eq) c₀
+  rs′ : All2 (RepTy (length KD″)) AsD As
+  rs′ = subst (λ M → All2 (RepTy M) AsD As) (sym lenEq) (All2-map (repTy-mono (lt-ss (length KD))) rs)
+... | K′ , (eB , cK′) =
+  K′ , (trans (cong (λ o → o ⟫= λ B₁ → S.build (suc x) (K ++ B₁ ∷ []) As) eS) eB , cK′)
+
+-- Main result: when the run on node ids returns a context KD, ConeRCS
+-- (ConeGenS split with fillCore and eqCore, for the oracle rc) returns
+-- a context K that KD stands for, entry by entry, and the evaluation of
+-- K is the context the term table gives for KD.
+cone-sim : ∀ {ΓD KD} → Tele 0 ΓD Γ → D.coneO ΓD ≡ ret KD →
+           Σ ExCtx (λ K → (S.coneO ≡ ret K) ×
+                          (All2 (EntryOK (length KD)) KD K ×
+                           (evCtx K ≡ ctxL (D.revR (map evR KD) []))))
+cone-sim {ΓD} {KD} tele e with bind-inv (D.extendAll [] (ΓD ++ dob ∷ [])) e
+... | K₀ , (e₁ , e₂) with build-ok 0 {Γ ++ ob ∷ []} {K₀} {Γ} {ΓD} c₁ rs e₂
+  where
+  c₀ : CtxOK₀ (Γ ++ ob ∷ []) K₀
+  c₀ = extendAll-ok {K = []} {KD = []}
+         (record { rel₀ = []₂ ; inv₀ = λ i n () })
+         (tele-app tele (tob ∷t []t)) e₁
+  lenΓ : length ΓD ≡ length Γ
+  lenΓ = All2-len (tele-all tele)
+  lenK₀ : length K₀ ≡ suc (length ΓD)
+  lenK₀ = trans (All2-len (CtxOK₀.rel₀ c₀)) (trans (length-snoc Γ ob) (cong suc (sym lenΓ)))
+  c₁ : CtxOK (Γ ++ ob ∷ []) K₀
+  c₁ = record { rel = CtxOK₀.rel₀ c₀ ; inv = CtxOK₀.inv₀ c₀
+              ; pos = subst (λ L → T (0 <ℕ L)) (sym lenK₀) tt }
+  rs : All2 (RepTy (length K₀)) ΓD Γ
+  rs = subst (λ M → All2 (RepTy M) ΓD Γ) (sym lenK₀)
+         (All2-map (repTy-mono (lt-ss (length ΓD))) (tele-all tele))
+... | K , (eB , cK) = K , (eB , (CtxOK.rel cK , AtSim.evCtx-sim K KD cK))

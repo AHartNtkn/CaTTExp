@@ -50,7 +50,7 @@
 
 ## 3. Questions
 
-**Q1 (main).** Is the following true for every finite L-context Δ: if Δ is homwise strong Steiner (§1), then ELid(Δ) and FULL(Δ) hold in every dimension? Equivalently, by item 3, prove the relative mixed normalization theorem of item 8 for every homwise strong Steiner Δ. If it is false, give a context and the least dimension where it fails. Then state a correct sufficient condition that a type checker can test (for example on the finite hom presentations of item 7's test), and that covers every lax cocone context of item 6 for every Γ and n.
+**Q1 (main).** Do ELid(Δ) and FULL(Δ) hold in every dimension for every finite L-context Δ whose strict quotient F(Δ) is ν(K), with K strong Steiner and having the variables as basis? (This is the condition under which plain CaTT has relative coherence, item 1. Item 7 shows that it does not make the Gray homs Steiner, so a proof cannot simply cite Steiner homs.) Prove it, or give a context and the least dimension where it fails. If it fails, answer the same question with the hypothesis "homwise strong Steiner" (§1) in its place, which holds for every lax cocone context of item 6. Equivalently, prove the relative mixed normalization theorem of item 8 under the right hypothesis. Whatever the outcome, state a sufficient condition that a type checker can test and that covers every lax cocone context of item 6, for every Γ and n.
 
 **Q2 (main, characterization).** Characterize the finite contexts with ELid and FULL in every dimension. In particular, is ELid(Δ) in every dimension equivalent to a weak-lax unit condition: the free weak oriented (∞,ω)-category on Δ agrees with 𝔉(Δ), in a stated homotopy theory with weak equivalences characterized by the globular lifting property of item 3?
 

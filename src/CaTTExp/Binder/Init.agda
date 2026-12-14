@@ -122,7 +122,11 @@ b ==F c = code b ==ℕ code c
 -- of formers into which INIT's inject (`inj`), so that INIT can sit
 -- beside other binders (DES, CaTTExp.Binder.InitDes).
 
-module Construction (K B : Set) (inj : Former → B) (top? : K → Bool) where
+-- `topB?` recognises binder occurrences bnd b 0 ε ⟨⟩ as ⊤ (ledger S26m:
+-- ⊤ may be the head lim_ε itself rather than a base constant).
+-- `Construction` is the instance with no such former.
+
+module ConstructionT (K B : Set) (inj : Former → B) (top? : K → Bool) (topB? : B → Bool) where
 
   open Syntax K B
 
@@ -186,8 +190,9 @@ module Construction (K B : Set) (inj : Former → B) (top? : K → Bool) where
   -- Positivity.
 
   isTop? : Tm → Bool
-  isTop? (cst k) = top? k
-  isTop? _       = false
+  isTop? (cst k)            = top? k
+  isTop? (bnd b zero ε ⟨⟩)  = topB? b
+  isTop? _                  = false
 
   -- Does the syntax mention a variable of the binder at depth d?
   mutual
@@ -537,6 +542,9 @@ module Construction (K B : Set) (inj : Former → B) (top? : K → Bool) where
 
 ------------------------------------------------------------------------
 -- The signature: constants from a base, binding formers INIT's.
+
+module Construction (K B : Set) (inj : Former → B) (top? : K → Bool) =
+  ConstructionT K B inj top? (λ _ → false)
 
 record Base : Set₁ where
   field

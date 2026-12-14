@@ -30,7 +30,7 @@ private
 
 open Signature 𝕊
 open Laws 𝕊
-open import CaTTExp.Binder.InitLawsGen K Former (λ b → b) top? public
+open import CaTTExp.Binder.InitLawsGen K Former (λ b → b) top? (λ _ → false) public
 
 ------------------------------------------------------------------------
 -- The laws (CaTTExp.Binder.InitLawsGen, with B = Former).

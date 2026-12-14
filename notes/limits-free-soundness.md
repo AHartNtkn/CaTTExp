@@ -430,7 +430,7 @@ This is the semantic input §10.5 asked for. It does not use Proposition T, and 
 | Independent check of Lemmas F, G, S21, S23 and Proposition I | requested (REV or a fresh reviewer) | open |
 | B21-g: Step B for globular Γ with directed cycles (homotopicality of Σ(Dᵏ ⊗ Γ), or the semantic route) | LSF | open |
 | B23-n: the level-n horn comparison (strict identification of Tr_n with Dⁿ ⊗ (c ⋆ Γ)) | LSF | open |
-| Kernel form of C3 (I) | T1 (U1, S37) | already tracked |
+| Kernel form of C3 (I) | LSF (C3-IK) | **closed at argument level** (§11.9), given condition (b) of C′ (T1: U1, S37) |
 
 ### 11.8 Independent review of §11 (REV, 2026-12-14)
 
@@ -464,3 +464,32 @@ For Tr_n with n ≥ 2, the fixed set also contains the lower transfor variables,
 **Proposition I.** Checked against the verified criterion (Q1 for the boundary atoms, any X; Q3 for the basis of Dⁿ) and against Lemma T (`free-objects-proofs.md` §2.2a: x↑ is a composite of associators, counits, unitors and a transport cylinder, all invertible). The atoms over τ_{k+1} of Dⁿ ⊗ D^{k+1} are b ⊗ τ_{k+1} for b ∈ ∂Dⁿ (φ's) and d ⊗ τ_{k+1} = (d ⊗ τ_k)↑ (Lemma T's). The free target generator d ⊗ τ_k⁺ is not an atom over τ_{k+1}, so it needs no check. Pass. (I) no longer depends on C3a semantically.
 
 **Kernel form: misattributed proviso.** The step "provided the marked free model satisfies (U)" is not condition (b) of C′ (soundness of the mark clauses in S_L(∞Cat)), and not U1/S37. It is a unit condition for the marked free model Free_CaTT(Δ, μ). It plausibly follows from the verified (U), which holds for every computad-cofibrant model. The destructors and their `inv` marks ((DES), (DES-inv): t⁻ˡ, t⁻ʳ, λ_t, ρ_t, again marked) generate a cellular tower, so the marked free model is a free model on an infinite computad. The step left is to show that this tower presents FHM's ℰ, i.e. that its realization is the localization at the marked cells. Then (U) applies directly. **New item C3-IK (owner LSF):** identify the marked free model as computad-cofibrant with realization the localization at its marked cells.
+
+### 11.9 C3-IK: the marked free model is cofibrant and realizes to the localization (LSF, 2026-12-14)
+
+REV's §11.8 left one item for LSF: identify the marked free model 𝔐(Δ, μ) as computad-cofibrant, with realization the localization at its marked cells. Here 𝔐(Δ, μ) is the kernel's free model on a context Δ with `inv` marks μ, destructors (DES) and (DES-inv) included (spec ch. 3 §3.3). The S21 wording fix of §11.8 (build F(C_k) → ν(K_F) generator by generator, and use λ-injectivity only inside ν(K_F)) is adopted as REV wrote it.
+
+**Literature.** Benjamin–Champin–Markakis, *Computads with invertible generators for weak ω-categories* (arXiv 2606.30254, June 2026), is the general framework for this. **[paper]**, checked against the arXiv text:
+- invertibility structures are coinductive: a left inverse, a right inverse, left and right units, and structures on the units (Def. 4.8);
+- such structures on x correspond naturally to maps Kℰ^{n+1} → X sending the forward generator to x (Prop. 4.14);
+- ℰ^{n+1} is the walking equivalence whose source inclusion j_n is the generating trivial cofibration of Fujii et al. (Example 3.3);
+- free ω-categories on computads with invertible generators are free on ordinary computads (Thm 4.4, Cor 4.5), hence cofibrant (Cor 4.6);
+- separate left and right inverses give the same notion as one two-sided inverse (Remark 4.9, citing Rice and Fujii–Hoshino–Maehara Prop. 3.3.1).
+
+**Proposition IK [argued].** Let (Δ, μ) be a finite marked context.
+1. The underlying CaTT model of 𝔐(Δ, μ) is Free_CaTT(Δ^μ), the free model on an infinite computad Δ^μ. Hence it is computad-cofibrant, and (U) applies to it (unit-condition r4, Response 13: (U) holds for every computad-cofibrant model).
+2. Assume the mark clauses are sound in S_L(∞Cat), that is, condition (b) of C′ (T1: U1, S37). Then the realization Free_∞(Δ) → ⟦𝔐(Δ, μ)⟧ is the localization of Free_∞(Δ) at the cells whose `inv` mark is derivable. Equivalently, it is the localization at μ.
+
+*Proof of 1.* No equation involves the destructor heads (spec ch. 3: "There is no β or η"), and (DES) depends only on the judgment t inv. So each destructor term is a new generator for the CaTT operations. Put Δ₀ = Δ, and let Δ_{k+1} add the four generators t⁻ˡ, t⁻ʳ, λ_t, ρ_t, with (DES)'s types, for every term t of Free(Δ_k) whose `inv` mark is derivable and that has not been destructed yet. Δ^μ = ⋃ Δ_k is a relative computad over Δ, and the cells of 𝔐(Δ, μ) are exactly the CaTT terms over Δ^μ. So it is an I-cell complex. (BCM's coreflection, Thm 4.4, gives the same conclusion for the generator-only part. The kernel's tower is larger, but it is still cellular.)
+
+*Proof of 2.* Each step Δ_k ⊂ Δ_{k+1} attaches destructor data along cells t that are marked at stage k. Group the attachments by the cell they start from. The towers over marked generators of μ (t⁻ˡ, t⁻ʳ, λ, ρ, then the towers over λ and ρ, and so on) are exactly BCM's invertibility structures. So attaching them is a pushout along D^{n+1} → Kℰ^{n+1}, top cell ↦ x (Prop. 4.14). In the coinductively complete theory, this map is the localization at the top cell. Its maps into X are the invertible (n+1)-cells, by FHM's characterization that BCM cite, and both sides are equivalent to Map(D^n, X) through the source.
+
+All other attachments are extra towers of the same shape, Kℰ attached along a cell u that is already invertible in the realization of the previous stage:
+- the towers over t⁻ˡ and t⁻ʳ that (DES-inv) adds: these are inverses of t;
+- the towers over derived marked terms (coherences, composites, Gray cells): these are invertible by condition (b) of C′.
+
+A pushout of a localization along a map that already inverts the cell is an equivalence. So these attachments do not change the realization.
+
+Transfinite composition of homotopy pushouts (attachments along cofibrations between cofibrant objects, r5 Known (X)) gives ⟦𝔐(Δ, μ)⟧ ≃ Free_∞(Δ)[μ⁻¹]. The two localizations, at μ and at all derivably marked cells, agree by (b). ∎
+
+**Consequence for C3 (I), kernel form.** Take Δ = Dⁿ ⊗ D^{k+1} with its atom components marked (§11.6). Its realization is Dⁿ ⊗ D^{k+1}[atoms⁻¹] ≃ Dⁿ ⊗ ℰ^{k+1} (Q1). There the generic cell is invertible. By part 1, C5w's argument (§10.2: (U) and essential surjectivity on homs at prescribed endpoints) runs for 𝔐(Δ, μ) unchanged. It turns the semantic inverse, unit and counit into terms, one component at a time. So the kernel form of (I) holds given condition (b) of C′. That condition is T1's item, already tracked, and it is the only proviso. **C3-IK is closed at argument level.**

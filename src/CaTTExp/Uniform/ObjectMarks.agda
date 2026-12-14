@@ -31,7 +31,12 @@
 -- were open: the limit clause for the inner marks (`lim-innId` etc.) used
 -- the hypothesis (PW) of §3.4 there (ledger S36(a)); since 2026-12-14 it is
 -- proved on paper without (PW) under the contextual reading of the inner
--- marks (§9 there, Proposition 9.3), for iord and ord. For split
+-- marks (§9 there, Proposition 9.3), for iord and ord, for graph-indexed
+-- limits (flag true); for flag false (higher indexing generators) it rests
+-- on an in-house repair (§10 there, third decision) that awaits an
+-- independent check and a stipulation (components reflect identities and,
+-- for iord, invertibility). `split` on unflagged limits (lim-holds false …
+-- split, through lim-innId) depends on it too. For split
 -- (`lim-spl`) it is proved on paper for graph-indexed limits under the
 -- observation reading ObsSplit of `split` (§10 there, ledger S48(c);
 -- verified split-objects-lax-limits answer, §9.3), and the rule is
@@ -672,8 +677,8 @@ record Formers (B : Base) : Set₁ where
     hom-inv   : ∀ C j → InvAt C (suc j) → InvAt (homₘ C) j
     lim-id    : ∀ g vs j → AllO vs (λ v → IdAt v j)  → IdAt (limₘ g vs) j    -- T-lim
     lim-inv   : ∀ g vs j → AllO vs (λ v → InvAt v j) → InvAt (limₘ g vs) j
-    lim-innId  : ∀ g vs → AllO vs InnId  → InnId (limₘ g vs)        -- §9 (contextual)
-    lim-innInv : ∀ g vs → AllO vs InnInv → InnInv (limₘ g vs)       -- §9 (contextual)
+    lim-innId  : ∀ g vs → AllO vs InnId  → InnId (limₘ g vs)        -- §9.3 for g = true; g = false: §10 repair, unchecked
+    lim-innInv : ∀ g vs → AllO vs InnInv → InnInv (limₘ g vs)       -- §9.3 for g = true; g = false: §10 repair, unchecked
     lim-spl    : ∀ vs → AllO vs Spl → Spl (limₘ true vs)             -- §10, ObsSplit reading, graph-indexed (S48(c))
     cop-tr    : ∀ A B t → T (2 ≤? t) → Holds A (trunc t) → Holds B (trunc t) →
                 Holds (copₘ A B) (trunc t)                           -- T-coprod

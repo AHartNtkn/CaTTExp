@@ -10,7 +10,7 @@
   - **S1:** one sort, and keep the multimap judgment. Probes are chapter 7's free objects. GB-shape becomes vacuous (ι_Θ = 1), the sort discipline disappears, and there is one ⊤ (S26m).
   - **S2:** no multimap judgment. This needs a primitive that turns elements of an internal hom into ambient cells functorially in every dimension. That is the lax-functor question S43, so S2 cannot be decided before S43.
 - **Verdict on the evidence so far: S1.** Adoption waits on one proof: Response 2's exactness argument re-run without the sort split (§4, item S40(a)). Conservativity under S1 is C5⁺, which K2 needs anyway for ⟦Θ⟧♭.
-- **S40(a) status (2026-12-14).** The independent check failed the §7 sketch: step 3′ misreads the construction and step 4′ is false as stated (§7.1). A repaired argument, with models under P and preservation proved by gluing for pure contexts, is in §7.2 and awaits its own independent check. Adoption of S1 waits on that check.
+- **S40(a) status (2026-12-14).** The independent check failed the §7 sketch: step 3′ misreads the construction and step 4′ is false as stated (§7.1). A repaired argument, with models under P and preservation proved by gluing for pure contexts, is in §7.2. **Its independent check passed (§7.3)**, with one amendment: the S1 model class must make the unit ⟦D⁰⟧ terminal (A1), which part 2 needs to match chapter 7's ⊤ and which parts 1 and 3 survive. S40(a) is closed for chapter 8, and S1 can be adopted (S40(b)).
 
 ## 1. The step that fails
 
@@ -99,9 +99,9 @@ Write **C5⁺** for ledger C5 stated for the whole kernel (chapters 1–9): for 
 - A counterexample to C5⁺. That would hit S0's ⟦Θ⟧♭ too, and conservativity of S1 would then fail where S0's probe copy is protected.
 
 **Open items (owner: this thread).**
-- **S40(a)** Re-run Response 2's localisation and initiality argument (`closed-structure.md` F.7.4 §4, steps 1–5) with one sort, i.e. with data-to-probe maps allowed. Sketch in §7. **Checked 2026-12-14: the sketch fails (§7.1). Repaired argument in §7.2 (exactness for models under P; pure-probe preservation by gluing, for generators with outputs in 𝒜); independent check of §7.2 requested.** Owner of the repair: thread "Review the one-sort closed-structure argument".
+- **S40(a)** Re-run Response 2's localisation and initiality argument (`closed-structure.md` F.7.4 §4, steps 1–5) with one sort, i.e. with data-to-probe maps allowed. Sketch in §7. **Checked 2026-12-14: the sketch fails (§7.1). Repaired argument in §7.2 (exactness for models under P; pure-probe preservation by gluing, for generators with outputs in 𝒜); independent check of §7.2 requested.** **Independent check 2026-12-14 (§7.3): passes with amendment A1 (terminal unit in the S1 model class, verified there). Closed for chapter 8.** Repair written by thread "Review the one-sort closed-structure argument"; check by thread "Check the repaired one-sort argument".
 - **S40(c)** Pure-probe preservation for generators with outputs outside 𝒜 (e.g. ⊗-headed), §7.2. Not needed for Prop. S40.1. Owner: thread "Review the one-sort closed-structure argument".
-- **S40(b)** If S40(a) holds: the spec change for chapter 8 (delete GB-shape and the sort discipline, read ⟦Θ⟧ as the free object), and the Agda change (`Gray/Biclosed` sort discipline, one ⊤).
+- **S40(b)** S40(a) holds (§7.3), so: the spec change, stating A1 (⟦D⁰⟧ is the unit and is ⊤) in chapter 8's model class, for chapter 8 (delete GB-shape and the sort discipline, read ⟦Θ⟧ as the free object), and the Agda change (`Gray/Biclosed` sort discipline, one ⊤).
 - **S2** is recorded as dependent on S43 (lax functors), owned by the thread that has S43.
 
 ## 7. S40(a): the exactness argument with one sort [sketch, 2026-12-14; independent check requested]
@@ -140,7 +140,7 @@ Sources checked: Response 2 (`conjectures/answered/gray-biclosed-coherence-r3-20
 
 **What holds.** Step 5 (formula (3) from the reflection and the free-corolla property) carries over. §7's conclusion that the sort discipline was used only to make step 4 syntactic is right, but the semantic step 4 also needs a new proof. §7.2 supplies it.
 
-### 7.2 Repaired argument for S40(a) [argument level, 2026-12-14; independent check requested]
+### 7.2 Repaired argument for S40(a) [argument level, 2026-12-14; independently checked 2026-12-14, passes with amendment A1 (§7.3)]
 
 **Setting.** As in Response 2, but one-sorted:
 - Profiles: every ordered list of colours with any output colour. Pure lists keep their operations from U.
@@ -168,3 +168,40 @@ Sources checked: Response 2 (`conjectures/answered/gray-biclosed-coherence-r3-20
 - The ∞-categorical gluing: a lax monoidal functor between monoidal ∞-categories gives a monoidal lax pullback, and the residual formula above gives its biclosedness, with coherences.
 - That the reformulation to models *under* P (probe part not fixed) is harmless for the kernel's use of exactness. For signatures in 𝒜, part 3 shows 𝓕_Σ's probe part is P anyway, so 𝓕_Σ is also a model in Response 2's sense.
 - That π ∘ s ≃ id follows from (3) for models under P with the atom interpretation fixed. The atoms go to A under π ∘ s, and the generators to themselves.
+
+### 7.3 Independent check of §7.2 [2026-12-14, thread "Check the repaired one-sort argument"]
+
+**Verdict: §7.2 passes at argument level, with one amendment (A1) that this check supplies and verifies.** S40(a) is closed for chapter 8 alone. Combined exactness with the other chapters stays outside, as it was under S0 (spec §7.5, "its exactness together with LIFT is outside that check"). This reviewer did not write §7 or §7.2.
+
+Sources checked: Response 2 (`conjectures/answered/gray-biclosed-coherence-r3-2026-11-20.md`, "The free data model over lax grids" through the proof of Theorem (3)), `closed-structure.md` F.7.4 §2 and §4, spec §7.2 and §7.5, and §3 (S1) of this note.
+
+**Part 1 (exactness for models under P): holds.** Allowing every profile, imposing the rows, the unit instance and the grid and completeness tests at every profile, and not fixing the probe part, still gives a set of test maps between compact objects of a presentable undercategory. Response 2's reflection argument, its cellular description (5) and the derivation of (3) from the free-corolla property do not use the sort split. Response 2's "unary mixed homs are empty" disappears, and the identification of local objects otherwise goes through as stated. Not fixing the probe part is forced, as §7.2 says: a hypothesis y : (A ▸ ⟦Θ⟧) composed with an element of A gives new pure maps. Cat_ω with the inclusion of P is a model by Campion's biclosedness and the grid nerve theorem.
+
+**Part 2 (probe colours are free objects): holds relative to the unit I; needs A1 for chapter 7's ⊤.** The grid test at the one-hole hom with W the bare hole and any output Z makes G ↦ O(⟦G⟧; Z) an object 𝒞_Z of Cat_ω. So O(⟦Θ⟧; Z) ≃ Cat_ω(Θ, 𝒞_Z) for grids, and for globes and tensor words by the retract remark. The cells of 𝒞_Z are O(⟦Dᵏ⟧; Z), i.e. elements I → Z and cells between them, using the unit row. Directed cells between maps out of ⟦Θ⟧ are O(⟦Dⁿ⟧, ⟦Θ⟧; Z) ≃ Cat_ω(Dⁿ ⊗ Θ, 𝒞_Z) by the probe-pair row, which is the cylinder shape of spec §7.2's LIFT_n. But chapter 7's μ(Δ_Θ) places Θ in 𝒦(⊤, X) with ⊤ = lim_ε terminal. §7.2's model class does not make I terminal, and in its free model it is not (O(A; I) is not contractible for a data atom A). So, as stated, part 2 gives the universal property relative to I, not chapter 7's.
+
+**A1 (terminal unit).** Under S1, ⟦D⁰⟧ = μ(Δ_{D⁰}) ≃ ⊤ by Yoneda (both represent elements), and ⟦D⁰⟧ is the unit of chapter 8's unit row (§3, "One ⊤"). So the S1 model class must include the test *O(Γ; I) is contractible for every list Γ*. This is a contractibility condition on operation spaces, hence locality at a set of maps between compact objects. With it:
+- Part 1 is unchanged: one more family of test maps.
+- Part 2 now gives chapter 7's universal property, since I ≃ ⊤.
+- Cat_ω satisfies it: the Gray unit is the terminal ω-category.
+- Part 3 survives. In 𝓕, N I(G) = O(⟦G⟧; I) ≃ pt, so N I ≃ D⁰. Gl's unit is (D⁰, I, u), and O_Gl(X₁, …, Xₙ; (D⁰, I, u)) = Cat_ω(⊗Sᵢ, D⁰) ×_{Cat_ω(⊗Sᵢ, N I)} O_𝓕(X⃗; I) ≃ pt ×_pt pt ≃ pt. So Gl satisfies the new test, s exists, and the rest of part 3 is unchanged.
+- Side benefit: since N I ≃ D⁰, the unit (D⁰, I, u) is *full*, so 𝒜 may also be generated from I as well as the atoms. Generators with output I were harmless anyway, since the hom into Gl's unit is contractible.
+
+**Part 3 (pure-probe preservation by gluing): holds.** Each point §7.2 asked about:
+1. *Nerve.* N X(G) = O_𝓕(⟦G⟧; X), with 𝓕 = 𝓕_Σ. N is the restricted Yoneda functor along the strong monoidal η : P → 𝓕. The Yoneda embedding of a monoidal ∞-category into Day convolution is strong monoidal (Glasman, "Day convolution for ∞-categories"). Restriction η^* is lax monoidal as the right adjoint of the strong monoidal η_! (Lurie, HA 7.3.2.7). And N lands in Cat_ω ⊂ PSh(grids), whose Gray product is the reflected Day product (Keidar–Neuhauser Cor. 4.16), so N is lax monoidal into Cat_ω with all coherences. This is the coherent form of §7.2's pairing argument.
+2. *Gluing.* Take Gl^⊗ := Cat_ω^⊗ ×_{Cat_ω^⊗} Fun(Δ¹, Cat_ω)^⊗ ×_{Cat_ω^⊗} 𝓕^⊗, a pullback of ∞-operads along ev₀ and N ∘ ev₁, with pointwise Gray structure on Fun(Δ¹, Cat_ω). Its multimorphism spaces are the pullbacks displayed in §7.2. It is representable: the tensor (S ⊗ S′, X ⊗ X′, μ ∘ (s ⊗ s′)) represents, because the equivalence O_𝓕(X⊗X′; Z) ≃ O_𝓕(X, X′; Z) is compatible with the maps to Cat_ω(S ⊗ S′, N Z), as N(g ∘ m) ≃ N g ∘ μ. So Gl is a monoidal ∞-category.
+3. *Residual formula.* A map (W, V, w) → ((S\T) ×_{S\NY} N(X\Y), X\Y, pr) is: φ : S ⊗ W → T, f : X ⊗ V → Y, and one homotopy t ∘ φ ≃ N f ∘ μ ∘ (s ⊗ w). The second component of the map into the pullback is forced by g = curry f, up to contractible choice. The homotopy transposes correctly because the adjunct of κ ∘ N g ∘ w (κ : N(X\Y) → S\NY the transpose of N(e) ∘ μ ∘ (s ⊗ 1)) is N(e ∘ (1 ⊗ g)) ∘ μ ∘ (s ⊗ w) = N f ∘ μ ∘ (s ⊗ w). That is exactly a map (S, X, s) ⊗ (W, V, w) → (T, Y, t), naturally in (W, V, w). The right residual is symmetric. Biclosed monoidal gives the evaluation rows in every context by representing Γ.
+4. *Grid tests in Gl.* Each one-hole hom is a pullback of G ↦ Cat_ω(P ⊗ G ⊗ Q, T) = Map(G, two-sided hom), of the corresponding presheaf for N Z, and of 𝓕's one-hole hom. All three are univalent grid sheaves, and limits of local objects are local.
+5. *π ∘ s ≃ id.* Both are maps under U from 𝓕_Σ to a local object. Both send each atom A to A (π(N A, A, id) = A) and each generator f to f (the fibre of O_Gl over f is contractible, because the target is full). Formula (3) makes that space of maps contractible, and a homotopy under U fixes the probe colours, so it restricts to the homs between them.
+6. *Fullness.* O_𝓕(⟦Δ⟧; ⟦Θ⟧) → Cat_ω(Δ, N⟦Θ⟧), f ↦ N f ∘ η_Δ, is the Yoneda equivalence (it sends f to f applied to id_{⟦Δ⟧}). So the Gl hom is ≃ Cat_ω(Δ, Θ) = P(Δ, Θ), and π acts on it as η. Then ρ := s on that hom satisfies η ∘ ρ ≃ id (from step 5) and ρ ∘ η ≃ id (s is under P).
+
+Sanity checks: the counterexample of §7.1 (B) has output ⟦D⁰⟧\⟦D¹⟧ with a probe at the head, which is not in 𝒜, so it is correctly excluded. Element generators x : ( ▸ A) with A an atom only add, through A → I → ⟦Θ⟧ under A1, constant maps already in P.
+
+**Corrections to §7.2's text (wording, no change to the argument).**
+- The last "point to check" says that for Σ in 𝒜, 𝓕_Σ "is also a model in Response 2's sense". It is not. A one-sorted model has nullary data operations (O( ; A\A) ≃ O(A; A) ∋ 1) and nonempty data-to-probe homs (e^ℓ ∘ (pt, 1) ∈ O(I\⟦Θ⟧; ⟦Θ⟧)), and Response 2's profiles exclude both. What part 3 shows is that 𝓕_Σ's *probe part* is P, which is the property Response 2's "probe part fixed" asks for.
+- In part 3, the 𝓕 of the nerve is 𝓕_Σ itself.
+
+**Open items after this check.**
+- S40(a): **closed** for chapter 8, with A1 part of the S1 model class.
+- S40(c) (preservation for generators with an output outside 𝒜, e.g. ⊗-headed): still open, not needed for Prop. S40.1. Owner unchanged: thread "Review the one-sort closed-structure argument".
+- S40(b) (spec and Agda change) is now unblocked on the exactness side. Owner: T3 "Decide colimit and free-object primitives". The spec change should state A1 (⟦D⁰⟧ is the unit and is ⊤) explicitly as part of chapter 8's model class.
+- Combined exactness of chapter 8 with chapters 6, 7 and 9 in one model was outside the S0 checks too (spec §7.5). Under S1, gluing extends to the limit and INIT rules only if Gl has them. That is not checked here and is not claimed by §7.2. It is not a new obligation created by S1: S0 left the same question open for GB-shape with LIFT, and the S13 check recorded it as a precision outside GB-ext's scope, as for every non-biclosed chapter. Under S1 one piece of it is settled: LIFT at the probe colours holds in every chapter 8 model, by part 2 with A1.

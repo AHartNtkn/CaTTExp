@@ -158,6 +158,10 @@ TopGray(Γ) is the set of top generators of U(Γ). inner-top(Γ, A) holds iff so
              its marks are the two-tier rules of §3.3
              (since 2026-12-14 this is the all-`ord` instance of the one (coh)
              rule of chapter 2, §2.3, not a separate rule; ledger S38)
+(COH-ord⁺)   as (COH-ord), with "aᵢ marked ord" weakened to "aᵢ joined to an `ord`
+             object of Γ by 1-generators of Γ sent to `inv` cells" (2026-12-14,
+             `notes/ord-recovers-two-tier.md` §7; Agda `Uniform/OrdClosure.agda`);
+             (COH-ord) is the case with no such generators
 
 (COH-inv)    coherence case                                                   ⇒  inv
 (OP-inv_S′)  Gray operation or partial case, forced lift c; every outer top letter ℓ

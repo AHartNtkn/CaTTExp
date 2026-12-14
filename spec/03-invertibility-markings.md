@@ -69,6 +69,8 @@ The former rules are §9.1's h-level rules, with T-lim extended to every atom, p
 Γ ⊢ t⁻ˡ inv      Γ ⊢ t⁻ʳ inv                                              (DES-inv)
 ```
 
+**(DES) is the projection rule of the Inv scheme** (§3.9, (S-proj); ledger S49(h)). Inv(t) has the ∃-clauses s, s′, l, r, with l and r marked Inv; t⁻ˡ, t⁻ʳ, λ_t, ρ_t are those projections, and `λ_t inv`, `ρ_t inv` are the projections of the clause marks. The one part of (DES-inv) that is not a projection, `t⁻ˡ inv` and `t⁻ʳ inv`, is a closure rule of Inv (an inverse of an invertible cell is invertible). It is kept as a rule rather than added as a clause mark on s, s′, because the mark would make Inv's intro ask for inverse data for s and s′. ICaTT's inv-intro would then no longer be Inv's generic intro (`Gray/MarkSchemes.agda`, `inv₁-instance`). Bi-invertibility (two inverses, no triangle) is the simplest invertibility scheme that is a property; quasi-inverse data is not one (§9.1, "Why T-init has no cell variables"), and the half-adjoint scheme HAdj needs a triangle (§3.9).
+
 There is no β or η, so ICaTT's `can`/`rec` equations have nothing to say. Since `inv` is a judgment, the destructors depend on t only.
 
 (DES-inv) is needed because no other rule makes an inverse invertible: without it, composites involving t⁻ˡ would not be derivably inv (`notes/marking-alternatives.md` §3.2). It is sound (t⁻ˡ has inverse t) and syntax-directed. Agda: with the destructors, ledger E4.
@@ -224,6 +226,8 @@ So invertibility alone does not make an object an ordinary ω-category up to coh
 - `ord` (inner letters trivial) adds (COH-ord) and gives two-tier L.
 
 This is the lax / pseudo / strict pattern of §0.4 applied to interchange inside an object: unmarked, `iord`, `ord`. Across it sits `split` (interchange functorial in each variable, chapter 2, §2.3), which is independent of `iord`. `ord` implies both. An `iord` variable may be sent to an `iord` or `ord` variable, and an `ord` variable only to an `ord` variable. Source: `notes/uniform-marks.md` §8; `notes/conjectures/answered/invertibility-in-directed-interchange-2026-11-21.md`.
+
+**One family of object marks** (ledger S49(h), `notes/vestigial-review.md` §7.3). `iord`, `split` and `ord` are each a quotient of the inner letters landing in the object. `iord` inverts them, so it acts on the mark judgment through F(Δ, μ) (U1). `split` imposes the Split laws and `ord` sets them to identities, so both act on acceptance through F(Δ, μ_Δ^eq) (U2). There is one (coh) rule and one mark rule; the three marks are three choices of quotient, and their entailments (`ord` ⇒ `split`, `ord` ⇒ `iord`) are inclusions of the quotients. The menu cannot be replaced by "any quotient of the inner letters", because admissibility of a law set is undecidable and not closed under unions (chapter 2, §2.3). Inverting inner letters cannot act through the side condition, because it creates loops.
 
 **Status.**
 - Rules: **stated here**, following `notes/uniform-marks.md` §3.

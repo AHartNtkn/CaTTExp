@@ -16,25 +16,41 @@
 --   (S-proj)  `proj`, `projEv`: clause cells and their towers;
 --   (S-∀)     `all∀`: the tower at every ∀-instance;
 --   (S-intro) `intro`, for a name with no ∀-instances at x, with the
---             computation laws `proj-intro`, `projEv-intro` (Lambek);
---   (S-sub)   `subst-ev`: evidence read as a function of the towers of
---             the marked variables composes with a substitution;
+--             computation laws `proj-intro`, `projEv-intro` (out ∘ intro
+--             = id, one half of Lambek; the other half is not proved);
 --   certificates: a coalgebra `Cert R` of the functor on R ⊔ Tow gives
 --             `unfold : R P x → Tow P x`, commuting with the structure
---             maps definitionally (`unfold-proj`); an entailment
---             certificate is the case R := Tow P (`entail`).
+--             maps definitionally (`unfold-proj`, `unfold-projEv`,
+--             `unfold-all∀`); an entailment certificate is the case
+--             R := {(Q, y) : y has a P-tower for a claimed P ⊑ Q} (`Entail`).
+-- Recorded but holding by definition: (S-sub) `subst-ev`, evidence as a
+-- function of the marked variables' towers precomposed with a
+-- substitution, at a fixed cell; the cell-level equation
+-- ⟦t[σ]⟧γ = ⟦t⟧(⟦σ⟧γ) is the unmarked kernel's substitution lemma.
 -- Instance (a strict toy model, `Toy` below): the Inv scheme over the
--- monoid of endofunctions of Bool with identity higher cells. Inv
--- towers exist exactly on the two bijections (`inv-sound` extracts a
--- two-sided inverse from any tower; `towId`, `towNot` build them), and
--- closure of Inv under composition is a closure certificate
--- (`compCert`, `tow-comp`), the RInv/Inv recipe (c) of §9.2 in this
--- model.
+-- monoid of endofunctions of Bool with identity higher cells. Any tower
+-- gives a two-sided inverse (`inv-sound`), so the two constant functions
+-- have none (`noTowCt`, `noTowCf`); the two bijections have towers
+-- (`towId`, `towNot`). Closure of Inv under composition is a closure
+-- certificate (`compCert`, `tow-comp`): s := s_g ∘ s_f as in recipe (c)
+-- of §9.2 (stated there for RInv), but in this strict model the unit
+-- cells collapse to the identity higher cell, so the certificate is
+-- non-recursive (it never returns `inl`); the only corecursive
+-- certificate in the toy is `stepU` for the identity cell. The toy
+-- also compresses all identity higher cells into one cell `unit`.
 --
--- Not checked here: that the kernel's syntax denotes such a signature
--- (the interpretation of clause types and ∀-parameter contexts in a
--- model is the unmarked kernel's soundness, assumed in §9.5), and
--- uniqueness of the coalgebra map (existence is what soundness uses).
+-- Not checked here:
+--  * that the kernel's syntax denotes such a signature (the
+--    interpretation of clause types and ∀-parameter contexts in a model
+--    is the unmarked kernel's soundness, assumed in §9.5);
+--  * a syntax of evidence terms and derivations, and the interpretation
+--    ⟦e⟧ by recursion: the induction of Theorem 9.5 itself is not
+--    formalized, only the semantic operation for each of its cases;
+--  * §9.2 certificates as syntax (paste templates, recipes, suspension,
+--    membership) and their interpretation as a coalgebra R → F(R ⊔ Tow);
+--    `Cert` is the semantic coalgebra only; (S-coh′) as a certificate
+--    source is not instantiated;
+--  * uniqueness of the coalgebra map (existence is what soundness uses).
 ------------------------------------------------------------------------
 module CaTTExp.Schemes.Tower where
 
@@ -113,6 +129,12 @@ module Generic (S : Sig) where
 
     unfold-proj : ∀ {P x} (r : R P x) → proj (unfold r) ≡ F.fcl (step r)
     unfold-proj r = refl
+
+    unfold-projEv : ∀ {P x} (r : R P x) i → projEv (unfold r) i ≡ go (F.fmk (step r) i)
+    unfold-projEv r i = refl
+
+    unfold-all∀ : ∀ {P x} (r : R P x) j → all∀ (unfold r) j ≡ go (F.ffa (step r) j)
+    unfold-all∀ r j = refl
 
   -- Entailment certificates: a family E of claimed entailments P ⊑ Q,
   -- with recipes building Q's clause shape from a generic P-tower; the
@@ -238,6 +260,25 @@ module Toy where
           absurd ()
   ...   | (true , false)  = absurd q
     where absurd : (false , false) ≡ idF → ⊥
+          absurd ()
+  ...   | (true , true)   = absurd q
+    where absurd : (true , true) ≡ idF → ⊥
+          absurd ()
+
+  cfF : Fn
+  cfF = false , false
+
+  noTowCf : Tow inv (base cfF) → ⊥
+  noTowCf t with inv-sound cfF t
+  ... | s , s′ , p , q with s′
+  ...   | (false , false) = absurd q
+    where absurd : (false , false) ≡ idF → ⊥
+          absurd ()
+  ...   | (false , true)  = absurd q
+    where absurd : (false , false) ≡ idF → ⊥
+          absurd ()
+  ...   | (true , false)  = absurd q
+    where absurd : (true , true) ≡ idF → ⊥
           absurd ()
   ...   | (true , true)   = absurd q
     where absurd : (true , true) ≡ idF → ⊥

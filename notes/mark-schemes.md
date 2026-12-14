@@ -354,4 +354,12 @@ Here cᵢ ranges over the cells of the instantiated clause type, and ⟦Π⟧(x)
 - evidence composed with substitutions (S-sub);
 - `Cert R` and `unfold` for closure certificates, and `Entail` for entailment certificates.
 
-The instance is a strict toy model, the Inv scheme over the endofunctions of Bool. Towers give two-sided inverses, a constant function has none, the two bijections have towers, and closure of Inv under composition is a closure certificate (`compCert`, `tow-comp`). This is S35 (d)'s projections and ∀-clauses and S35 (f)'s certificates, at the level of the semantics. It does not check that the kernel's syntax denotes a signature (the unmarked kernel's soundness), nor uniqueness of the coalgebra map.
+The instance is a strict toy model, the Inv scheme over the endofunctions of Bool. Towers give two-sided inverses, the two constant functions have none, the two bijections have towers, and closure of Inv under composition is a closure certificate (`compCert`, `tow-comp`). In that strict model the composition certificate is non-recursive: its unit cells collapse to the identity cell, and only the identity cell's certificate corecurses. This is S35 (d)'s projections and ∀-clauses and S35 (f)'s certificates, at the level of the semantics. (S-sub) appears only as precomposition at a fixed cell.
+
+Not checked:
+- that the kernel's syntax denotes a signature (the unmarked kernel's soundness);
+- a syntax of evidence terms and the interpretation ⟦e⟧, so the induction of Theorem 9.5 itself is not formalized, only the operation for each case;
+- §9.2 certificates as syntax and their interpretation as coalgebras;
+- (S-coh′) as a certificate source;
+- uniqueness of the coalgebra map;
+- the other half of Lambek.

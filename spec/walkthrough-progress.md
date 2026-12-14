@@ -22,6 +22,7 @@ Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026
   - **Decided:** Option A, diagrammatic only; principle: align surface with kernel, ignore historical convention. Application written `x ; F`.
 - [x] Q0.2 (surface question): Are objects written as types or as terms?
   - **Decided:** Option A, kernel form `x : ⊤ → C` (also settles Q6.1). Users define abbreviations like `El(C) := ⊤ → C` themselves; surface must support user-defined abbreviations.
+- [ ] Q0.3 (surface question, added 2026-12-14, S19): Where may associators and unitors be definitional? The bounds are forced by evidence: never interchange; over the uniform kernel ≈_{A,U} fails outside `ord` objects (round-4 answer). Options R1 (all-`ord` contexts, proved), R2 (per `ord` instance, open), W1 (1-cell strictness, open), T (insertion by elaboration), D. **This narrows the S19 (0.5) decision below**, "surface may strictify 2 of 3": over L only {A, U}, and over the uniform kernel only at `ord` objects.
 
 ## Chapter 1. Core syntax
 
@@ -142,7 +143,7 @@ Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026
 - S27 (1.5): how kernel extensions enter (closed constants vs substitution-applied heads) is under-specified; metatheory doesn't cover limit formers.
 - S26 (1.1): §1.6 forbids the binders §0.2 allows.
 - S24 (0.6): `⊢hpol` is an optimisation but sits in the kernel; move it to the conservative-extension layer.
-- S19 (0.5): Anthony's decisions: surface may strictify 2 of 3 by rewrite rules; surface layers trusted by Agda-proved conservativity, no kernel re-check; everything formalized.
+- S19 (0.5): Anthony's decisions: surface may strictify 2 of 3 by rewrite rules; surface layers trusted by Agda-proved conservativity, no kernel re-check; everything formalized. **Narrowed 2026-12-14 by evidence** (Q0.3): over L interchange never; A,U only where every object is `ord` (round-4 counterexample over the uniform kernel).
 - S18 (0.5): the spec carries history ("an earlier version of this section").
 - S17 (0.4): alternatives to the form of the marking system never compared.
 - S16 (0.4): marks no longer recovered two-tier L from uniform L. Resolved by PR #404 / #406.

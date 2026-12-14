@@ -114,9 +114,8 @@ module Discharge (gens : List Gen) (wf : WF gens)
 
 ------------------------------------------------------------------------
 -- Example: a --f, f′--> b --g--> c with α : f ⇒ f′. The hypotheses are
--- checked by computation. The composites f·g and f′·g are distinct
--- 1-cells, and every typed 1-cell (for instance the source of the
--- whiskering α ▷ g) is ≐ to one of the paths of the diagram.
+-- checked by computation, and the composites f·g and f′·g are distinct
+-- 1-cells.
 
 module ExampleE1 where
   open import Agda.Builtin.String using (primStringEquality)

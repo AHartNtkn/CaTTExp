@@ -4,7 +4,8 @@
 --
 -- FreeP gives the free algebra of P (through degree four) on a list of
 -- generators as two judgments, Typed and ≐. This module computes its
--- cells of dimension 0 and 1 on any well-formed generator list:
+-- cells of dimension 0 and 1 on any well-formed generator list (with
+-- unique names and Gray-globular faces for sep0 and distinctness):
 --
 --   * every typed 0-cell is ≐ to a 0-generator          (`cell0`);
 --   * every typed 1-cell is ≐ to the composite of a valid path of

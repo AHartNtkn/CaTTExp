@@ -192,7 +192,7 @@ The first piece of S3a's raw syntax that is not specific to grids. `scripts/e6/r
 
 ### 1.9 Exactness in degrees 0 and 1 (`Exact1.agda`, `Exact1Gray.agda`; 2026-12-14, ledger S3a, Route step 2 base case)
 
-The cells of FreeP of dimension 0 and 1, on any well-formed generator list, are exactly the generators and the paths.
+The cells of FreeP of dimension 0 and 1, on any generator list that is well formed, has unique names and Gray-globular faces, are exactly the generators and the paths.
 
 - **Statement.** Fix a generator list `gens` that is well formed (`WF`: every face of an (n+1)-generator names an n-generator; decided by `wf?`, `wf-sound`). Then:
   - `cell0`: every typed 0-cell is ≐ to `v 0 a` for a 0-generator a.
@@ -203,9 +203,10 @@ The cells of FreeP of dimension 0 and 1, on any well-formed generator list, are 
 - **Proof.** Induction on `Typed` with an invariant NF: a 0-cell is ≐ to a 0-generator, a 1-cell is ≐ to a valid path, and a cell of dimension n ≥ 2 has both (n−1)-faces satisfying NF. Generators use `WF`; faces are immediate. For operations (`allNF`), every one of P's 25 operations through degree four is shown to preserve NF, by one clause each in opsP's order:
   - id0 and comp1: paths compose by concatenation (`concat`, from the associativity and unit schemas), with matching ends by `sep0`;
   - the other 18 sesquicategory operations: their boundaries are whiskerings or composites one dimension down (`viaBnd`), and the target side's guard comes from the globularity schemas;
-  - χ: its boundaries are 2-cell composites of whiskerings, whose middle guard holds on the nose;
+  - χ: its boundaries are 2-cell composites of whiskerings, whose middle guard holds by the whiskerings' boundaries (both sides are ≐ to the same 1-cell composite);
   - r, t, ι, h: their boundaries are composites of 3-cells. Typing those composites needs equalities of 2-cells, which are derived from the operations' boundaries (≐-src, ≐-tgt), globularity of degree 2 and 3, and congruence of comp1, comp2 and the 1-whiskerings. About ten such equalities per operation; h is the longest.
 - **Example** (`Exact1Gray.ExampleE1`): on a ⇉ b → c with α : f ⇒ f′, all hypotheses hold by computation and f·g and f′·g are distinct 1-cells.
+- **Nit.** `uniq` (each generator is the first with its name) is checked by hand in the example; `wf?` and `okGen` are Boolean deciders.
 - **Not covered.** Degrees 2 and 3 (the rest of Route step 2). The degree-1 invariant is the base of that induction: the degree-2 normal forms (lists of whiskered generators) will need the same per-operation clauses one dimension up, and the 2-cell equalities proved here for r, t, ι, h are instances of what degree 2 must decide in general.
 
 ## 2. What this does not check (the trust boundary)

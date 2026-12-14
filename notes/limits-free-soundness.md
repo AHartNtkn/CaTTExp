@@ -611,7 +611,7 @@ This is well defined for every Γ, loops included. Two faces of Dᵐ that χ̄_t
 
 *Remarks.*
 1. The equivalence Free_∞(φ_k) uses only §11.4 on globes and the naturality of the constructions. Theorem 2.3 is used only for homotopicality, which the explicit inverse and the kernel reading need.
-2. The same argument works for any context Q in place of Γ whose generators have strong-Steiner universal shapes, meaning the closure of each generator is a globe. For general homotopical Q, the universal shape of a generator is a globe with a non-globular boundary, and Proposition W with Theorem 2.3 replaces the per-shape step.
+2. The same argument works for any context Q in place of Γ whose generators have strong-Steiner universal shapes, meaning the closure of each generator is a globe. For general homotopical Q this is **not established**: with composite boundaries C_k(χ_t) is a lift substitution, not a renaming, so the strict square and the naturality need their own check (REV, §11.13 review). Nothing depends on it.
 3. No Agda follows from this: it is a semantic argument, and no rule set changes.
 
 | Item | Owner | Status |

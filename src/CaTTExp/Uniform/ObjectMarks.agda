@@ -39,9 +39,10 @@
 -- same answer, Q2), for every shape and marking. Under the bare instance
 -- reading it is false (split-objects-lax-limits answer, §3–6).
 -- `innId⇒spl` (Base: `ord` ⇒ P) holds because P is a disjunction with
--- `ord` as a disjunct; that P ⇒ (I) (the instances the kernel uses) is
--- the paper fact that both sides of each law are pure inner (Agda at
--- degree 4: SplitMarks.Degree4). Still open: `mu-decl` for the
+-- `ord` as a disjunct. P ⇒ (I) (the instances the kernel uses): the H
+-- disjunct gives (I) at C by taking B = C; the `ord` disjunct gives it
+-- because both sides of each law are pure inner (Agda at degree 4:
+-- SplitMarks.Degree4). The limit facts are for genuine lax limits. Still open: `mu-decl` for the
 -- inner atoms (iord, ord, split) is INIT's soundness for a class
 -- not known to be closed (§3.6 there, ledger S36(b)); for trunc and grpd
 -- atoms `mu-decl` is INIT's soundness for reflective classes (§9.1).

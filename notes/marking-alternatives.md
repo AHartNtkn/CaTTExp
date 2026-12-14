@@ -360,7 +360,39 @@ The response to `invertibility-certificates-r3.md` is filed with its verificatio
    - Since no fragment is maximal, further rules are added only when a construction needs them. Each needs a soundness proof of this kind.
 3. **Users who meet an invertible cell outside the evidence layer** declare it marked `inv` as a hypothesis, as in §9.2 item 3. That is the "ground axiom" extension of §10.2, made locally and explicitly.
 4. **Formalization (S21, this thread).** Encode (INV-clock) checking in `Gray/MarksSaturation.agda`, with the §9 example certified by it. The rule's soundness is the paper clock criterion; Agda checks only the certificate's well-typedness.
+   - **Done 2026-12-14** (`clock`, Example 4), in the r3 answer's convention. The words are endomorphisms of a acting by pre-composition (left whiskering, diagrammatic order), and x : a → b, which r3 states the criterion for explicitly ("typed equally for the action on a hom from a to a different object"). Example 4 is the §9 four-mark example, with each contraction mark given as inverse data (two marked cells with the identity as inverse), certified as r3 does it (s = 1_a, t = p, one prefix 1_a pointing to itself via the unit comparison). Soundness is r3's clock criterion, on paper.
+   - *Mirror (post-composition), not adopted.* A first encoding used post-composition and was corrected after review. A post-composition rule would follow from r3's rule in the full dual, which reverses every dimension and preserves laxness in the strict case (Ara–Maltsiniotis' Gray-tensor dualities). The argument also needs u, v to swap roles and each comparison to be replaced by its inverse. **[sketch]** No construction needs that rule, so it is not part of the layer.
 
 ## 11. Follow-up (2026-11-24): is invertibility special at all?
 
 Anthony asked why invertibility is not handled like any other declared infinite tower. The answer is in `mark-schemes.md` (ledger S35). The `inv` mark already is a finite name for a tower. ICaTT's inv-intro (the evidence former `inv` of §6) is the generic intro of the Inv scheme. What is specific to invertibility is closure across shapes and being a property. The evidence layer of §6 becomes the general, proof-relevant form for all schemes.
+
+## 12. Substitution into marked variables with evidence (ledger S21 (c); T1M, 2026-12-14)
+
+**The question.** Let σ : Γ → Δ be a substitution that supplies, for each marked variable x of Δ, evidence that σ(x) carries x's marks over Γ. Is every evidence derivation over Δ carried to one over Γ? In symbols: Δ ⊢ t inv by e implies Γ ⊢ t[σ] inv by some e′.
+
+**Finding: not with the layer as defined [argued on paper; the key step Agda-checked, Example 5].** The judgment reads the marks only of variables. Evidence can upgrade only the `inv` component of the arguments of the top coh (`can`). But the judgment uses more than that: through (PS-fac), it uses the derived `ps*` of a later factor, and `ps*` descends into that factor's boundary terms. Those boundary terms are judged afresh, and evidence cannot reach them.
+
+*Counterexample.*
+- **Δ:** objects a, b, c; f, f′ : a → b and α : f ⇒ f′; g, g′ : b → c and x : g ⇒ g′, marked `inv`; z : x ⇛ x, marked `ps`. Let t := α ⊗ z, the Gray cell with α first.
+- **Over Δ:**
+  - z is `ps` by its mark;
+  - z is `ps*`, since its boundary x is `inv`, hence `ps` and, in dimension 2, `ps*`;
+  - so t is `inv` by (PS-fac), with α positive and before z.
+- **Γ:** the same cells with x unmarked, together with declared inverse data for x (y : g′ ⇒ g, and l, r marked `inv`), and z′ : x ⇛ x marked `ps`. Let σ be the evident identity on names, so t[σ] = t.
+- **x carries its mark.** x has evidence inv(x; y, y, l, r; !, !) over Γ.
+- **No evidence for t over Γ.**
+  - `!` fails: x is not derivably `inv` (§3; `Gray/MarksSaturation.agda`, Example 1 is the 1-dimensional case). So z′ is not derivably `ps*`, and (PS-fac) does not fire.
+  - `can` can make the boundary arguments x of the Gray cell `inv`, but z′'s `ps*` is judged on z′'s own type and ignores the upgrade.
+  - inv-intro (`inv₁`, `inv₂` fail by dimension, since t is a 4-cell; `invN`) needs core-syntax terms s, s′ : Q → P (for t : P → Q) and l, r with checkable evidence. Typing ignores marks, so such terms would exist in every strict lax Gray model of the underlying unmarked Γ. In a model where z′ goes to a non-invertible 3-cell with a directed Gray cell α ⊗ z′, for example the free strict Gray model on Γ, there is no 4-cell Q → P. **[sketch: the absence of such a cell in that model is not written out]**
+  - `clock` needs the cell to be syntactically w₀ ◃₀ f with f : 1_i ⇛ 1_i. z′ : x ⇛ x with x not an identity does not fit.
+  - Evidence for α or z′ would be unsound, since neither is invertible.
+- **Yet t is invertible in every model of Γ.** There x is invertible, hence z′'s boundary is pseudo, so z′ is `ps*` and (PS-fac) applies semantically. So the layer is sound but not closed under substitution.
+
+**Repair (proposal): certified term marks.** Let the marks of a context range over terms as well as variables. A term mark (u : m) is admitted when u carries evidence for m. The judgment then reads `hasMark` by syntactic equality of terms. Substitution with evidence acts on marks: the marks over Γ after σ are Γ's own marks together with {σ(x) : m | (x : m) ∈ Δ}, each certified by its supplied evidence. Admissibility would then follow from two facts **[argued, not proved]**:
+- the judgment's own substitution lemma (`Gray/MarksSubst.agda`, `Gray/MarksBSubst.agda`) extended from variable marks to term marks, where a variable's mark is carried to the mark of its image;
+- `can`, `inv`-intro and `clock` commute with substitution. They are checked by type-checking terms and by syntactic comparisons (`==Tm`, `eqTy`), which are stable under substitution, and by recursive calls to the judgment, which rely on the first fact. That lemma carries a fuel shift whose stability is argued, not proved (`MarksSubst.agda` header), and the repair inherits this.
+
+This is how ICaTT handles it in effect, since its evidence is a term. It adds no definitional equality. The semantics is unchanged: a term mark is a cell that is invertible (or pseudo) in every model, by its evidence.
+
+**Status and owner (T1M).** The step that evidence cannot reach is **Agda-checked by evaluation** (`Gray/MarksSaturation.agda`, Example 5): over Δ, z is `ps*`; over Γ, x has checked evidence, but x is not derivably `inv` and z′ is `ps` without being `ps*`. That no evidence at all certifies α ⊗ z over Γ is the paper argument above. **Repair encoded (2026-12-14):** `Gray/MarksTerm.agda` adds term marks (a list of (term, mark) pairs consulted before the variable marks), proves conservativity (with no term marks the judgment is literally `Gray.Marks.judge`, `judgeM-conservative`), admits a term mark only when its evidence checks (`Admitted`), and repairs Example 5 by evaluation: with x′s checked `invN` evidence admitted as a term mark, z′ is `ps*` over Γ again; without it, z′ is not; swapped evidence admits nothing. Still open (T1M): the admissibility proof itself, i.e. extending the substitution lemma to term marks.

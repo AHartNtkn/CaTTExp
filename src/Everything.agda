@@ -339,6 +339,7 @@ import CaTTExp.Gray.ObjSeg
 import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples
 import CaTTExp.Gray.MarksSaturation
+import CaTTExp.Gray.MarksTerm
 import CaTTExp.Gray.MarkSchemes
 import CaTTExp.Schemes.Tower
 import CaTTExp.Gray.MarksSubst

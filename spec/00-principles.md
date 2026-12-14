@@ -6,7 +6,7 @@ These are the constraints every later chapter satisfies. They are design commitm
 
 The system is a type theory in the style of CaTT (Finster–Mimram). It is not built to capture a chosen model or a chosen class of models. Models are a tool for justifying rules: a rule is explained by reading it in a model and checked by proving it sound there. Among candidate rules, the kernel takes the most general one by the ordering of §0.4.
 
-**One system, not a family of model classes.** Every development is checked by the same rules. No declaration, switch or setting lets a development choose the class of models it is about. Every assumption is a context variable or a mark on one, such as the crossing-law marks of chapter 2, §2.3. **Files carry no meaning**: what a judgment means depends only on its context and its terms, never on the file it is written in. A file is only a container for declarations: nothing that affects what a statement means or whether it checks (marks, laws, defaults, scoping of assumptions) is attached to it, so splitting, merging or reordering files never changes a judgment, and neither the kernel nor the surface has per-file settings or defaults (ledger S31, S32).
+**One system, not a family of model classes.** Every development is checked by the same rules. No declaration, switch or setting lets a development choose the class of models it is about. Every assumption is a context variable or a mark on one, such as the object marks `iord` and `ord` of chapter 3, §3.6. **Files carry no meaning**: what a judgment means depends only on its context and its terms, never on the file it is written in. A file is only a container for declarations: nothing that affects what a statement means or whether it checks (marks, laws, defaults, scoping of assumptions) is attached to it, so splitting, merging or reordering files never changes a judgment, and neither the kernel nor the surface has per-file settings or defaults (ledger S31, S32).
 
 **The reference model.** The model the later chapters use to explain and check rules is **the ω-category of ω-categories with lax transformations**. That object is not an ω-category: it is an *oriented category*, a category enriched in ω-categories for the lax Gray tensor (Gepner–Heine, arXiv 2510.10504; strictly, Ara–Maltsiniotis's ∞-Cat_lax, arXiv 1607.00668, Ex. C.18). Write 𝒦 for it. It is a reference, not a target: the kernel's rules also have models that are not of this kind (chapter 2, §2.3: objects whose own compositions interchange directedly). Read in 𝒦:
 
@@ -43,7 +43,7 @@ The kernel has **no definitional equality** beyond syntactic identity of terms a
 
 Every universal property is stated as the existence of cells: a structure map, a comparison cell, and a witness that the comparison is invertible where invertibility is meant. In the kernel, an equation is proved by exhibiting a cell, never by a conversion check.
 
-**This is a property of the kernel only.** The surface may add computation rules (§0.5). For example, rewrite rules may strictify two of associators, unitors and interchange. Each such rule is justified by a formalized conservativity proof, not by a definitional equality in the kernel.
+**This is a property of the kernel only.** The adopted surface has no definitional strictness either. It supplies associators, unitors and other accepted coherences automatically, as kernel terms (§0.5).
 
 Rule classes are those of the published CaTT variants, each with its precedent:
 - context formation, type formation, substitution, and the `coh` rule with a side condition computed on its own pasting context (Finster–Mimram);
@@ -54,7 +54,7 @@ Rule classes are those of the published CaTT variants, each with its precedent:
 
 One kernel construct is not yet in one of these classes, and it is an open finding rather than an accepted class: chapter 8's multimap judgment with its cut rules (ledger S40). DESC is a family of heads over a computed shape, like the limit rules (S41(b)), and lax functors are substitutions into a computed context with dcoh_S derived (S43). §1.6 lists every head.
 
-*Source:* project standard 5; `notes/design-decisions.md` §1.1 (laws of T are never definitional); Anthony, spec walkthrough 2026-11-22 (surface computation rules; ledger S6, S19).
+*Source:* project standard 5; `notes/design-decisions.md` §1.1 (laws of T are never definitional); ledger S6, S19 (surface conveniences).
 
 ## 0.4 Lax by default, the most general version first
 
@@ -69,7 +69,7 @@ Where a construction has lax, pseudo and strict versions, the kernel takes the *
 - *From two-tier L to P:* by marks. P is two-tier L with every interchanger invertible, and the relative coherence lemma for 𝔉 → ν holds (ledger E5).
 - *From uniform L to two-tier L:* by marks, with `ord` read as "the inner letters into this object are trivial".
   - The rule (COH-ord) accepts a head all of whose objects are `ord` on the two-tier side condition. With every object marked `ord`, uniform L then derives exactly two-tier L: the same terms, types and marks (chapter 3, §3.6; ledger S16(b)).
-  - The mark has to act through the side condition. A mark that only makes inner letters invertible does **not** give two-tier coherences, whatever the split marks. The loop H and 1_w, and the outer W-strip, share a Gray image and stay unconnected after every inner letter is inverted (ledger E13).
+  - The mark has to act through the side condition. A mark that only makes inner letters invertible does **not** give two-tier coherences, even with the split laws added. The loop H and 1_w, and the outer W-strip, share a Gray image and stay unconnected after every inner letter is inverted (ledger E13).
   - Heads that mix `ord` and non-`ord` objects use the uniform rule (ledger E15).
 
 Specialisation happens only for a concrete, recorded reason. The one recorded stop is at directed interchange: dropping the interchanger altogether (ω-sesquicategories) would lose the naturality cells that every lax transformation of 𝒦 has.
@@ -85,14 +85,23 @@ The **kernel** is an explicit, decidable system. It has:
 
 The **surface** is the language a person writes.
 - It may infer marks, choose default bracketings or layerings, and offer notation and implicit arguments.
-- It may have **computation rules** the kernel lacks. Rewrite rules may strictify two of associators, unitors and interchange, and similar rules may be added for other structure (ledger S6, S19).
+- It has **no definitional strictness**. Strictness was only ever meant as a convenience, and the convenience comes instead from **automatic coherence insertion**. Where a term's type matches the expected type only up to associativity, units or other equal strict images, the elaborator inserts the missing cells as kernel terms. Each inserted cell is one coherence head that the kernel's side condition accepts, or a whiskered composite of such heads (`notes/surface-conservativity.md` §5.5).
+  - It **always** discharges single associativity and unit steps, in every row. It discharges every conversion inside a pasting context, and every conversion whose steps fit in pasting arities. It also inserts directed cells (interchangers, naturality cells) in the direction the side condition accepts.
+  - It **reports an error** where no kernel cell exists: the reverse of an interchanger, or a context like the round-4 counterexample. It can also fail on non-local conversions over two-tier L or P, where a kernel cell exists but no algorithm for finding it is known (open).
+  - Each insertion is decidable: one side-condition check per inserted head. The output grows linearly in the number of conversion steps.
+  - Because its output is kernel syntax, insertion needs a correctness proof (it returns well-typed terms of the requested type) and **no conservativity theorem**.
+- Why not definitional strictness: whether a definitional equality is safe is a theorem, not a choice.
+  - *Interchange* can never be strictified over L: already on ΣD¹ ∨ ΣD¹ in dimension 3 (`notes/surface-conservativity.md` Proposition 4.6, Agda).
+  - *Associators and unitors* (the binary ≈_{A,U}) would be conservative at objects that are all `ord` (Proposition 5.1 there, resting on a researcher proof that has been checked at construction level only).
+  - They are **not** conservative at other objects. They fail over V and V + R in degree 5, and over every split setting and every partial Gray quotient in degree 6 or more, even with units alone (`notes/conjectures/answered/semistrict-surface-conservativity-r4-2026-12-14.md`, verified; Agda `Surface/SemistrictCounterexampleA.agda`). The reason is that an inner square with an invertible input need not be invertible.
+  - Insertion has none of these restrictions. It inserts the cell rather than declaring it an identity.
 - It may not change what is derivable. Every surface layer (elaborator, rewrite system, tactic) is **proved conservative** over the kernel: every surface derivation corresponds to a kernel derivation of the corresponding judgment, and the surface derives nothing the kernel does not.
 
 **Trust comes from proof, not from re-checking.** Each conservativity proof is formalized once. The layer's output is then trusted on the strength of that proof and is not sent back through the kernel term by term, which would make checking slow and memory-hungry. **Everything is formalized**: the kernel, its checker, and every layer above it. The kernel is kept separate because it is the reference theory that the conservativity proofs target, not because it is the only formalized part.
 
 This spec fixes the kernel and leaves every surface choice open. Each chapter lists its open surface questions, with options and a practical comparison.
 
-*Source:* Anthony, in this project's chat (2026-11-21): keeping the kernel and surface apart is essential. Anthony, spec walkthrough (2026-11-22): surface computation rules, and trust by formalized conservativity (ledger S6, S19). The conservativity proof for strictified associators and unitors is ledger S19 (b)–(c).
+*Source:* Anthony, in this project's chat (2026-11-21): keeping the kernel and surface apart is essential. Anthony, spec walkthrough (2026-11-22): strictness is endorsed only as an opt-in convenience of the user-facing language, never the core; layers trusted by formalized proofs (ledger S6, S19). The "two of three" he mentioned then is the theorem that strictifying all three loses information, not a choice. Anthony, 2026-12-14: prefers automatic insertion to strictness switches. Which strictifications would be conservative: `notes/surface-conservativity.md` §4.4, §5.
 
 ## 0.6 Decidability of checking
 
@@ -115,3 +124,15 @@ Decidability is not the same as efficiency. Several side conditions are decidabl
 - *Option A: as in the kernel* (`x : ⊤ → C`). Nothing to elaborate; every element is visibly a functor, so lax naturality at elements is visible.
 - *Option B: elements as variables of type C* (`x : C`), elaborated to `⊤ → C`. Reads like ordinary mathematics; the elaborator must insert ⊤ and whiskerings everywhere, and error messages must translate back.
 - **Decided (Anthony, 2026-11-22): Option A, as in the kernel** (`x : ⊤ → C`, `f : x ⇒ y`, `x ; F`), by the Q0.1 principle. Abbreviations such as `El(C) := ⊤ → C` are left to users. This requires the surface to support user-defined abbreviations (definitions unfolded by elaboration, covered by the conservativity obligation of §0.5).
+
+**Q0.3. How is coherence bureaucracy handled for the user?** (Added 2026-12-14, ledger S19, `notes/surface-conservativity.md` §5.)
+- **Answered (Anthony, 2026-12-14): automatic coherence insertion, no definitional strictness.** Anthony was offered two designs. One was a set of strictness switches, each allowed exactly where its conservativity theorem holds. The other was an elaborator that inserts associators and unitors as kernel terms everywhere. He chose the elaborator, as an "auto" feature.
+- *What the switches would have allowed (theorems, not choices):*
+  - strict associators and units only where every object is `ord`;
+  - strict 1-cell composition everywhere unknown;
+  - strict interchange never over L.
+- *Worked example.* Take functors F₁ : C → D, F₂ : D → E, F₃ : E → F and H : F → 𝒦, with 𝒦 a lax object (not `ord`).
+  - A lemma proved about (F₁ ; F₂) ; F₃ is used where F₁ ; (F₂ ; F₃) is expected. The elaborator inserts the associator head, accepted in every row.
+  - The same works for (F₂ ; F₃) ; H against F₂ ; (F₃ ; H). A strictness switch would have to be refused here, because 𝒦 is not `ord`.
+  - Asking for the reverse of an interchanger, or for the round-4 counterexample's cell, gives an error report naming the gap.
+- *Still open (S19):* specifying the inserter and formalizing its correctness, and whether a complete algorithm exists in arbitrary contexts over two-tier L and P.

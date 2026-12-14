@@ -21,7 +21,7 @@ In one sentence: the **kernel** is close to fully specified. What remains is one
 ### 1.1 Core rules (chapters 1, 2, 4): settled, with one reopening risk
 
 - Chapter 1 (syntax, pasting contexts, `coh`, heads and binders) is fixed and Agda-checked.
-- The lax core's side condition is fixed: it computes in F_{V+S(Δ)}, with S(Δ) read from per-object split marks (`design-decisions.md` §1.7–1.9). The operation clause uses the forced lift with **generator support**, (D-gen), adopted 2026-11-29 (§5.10). The coherence clause is Var-shaped in every row (S30, PR #591).
+- The lax core's side condition is fixed: it computes in F_V with the inner letters into `ord` objects killed (split marks removed 2026-12-14, `design-decisions.md` §11, ledger S48). The operation clause uses the forced lift with **generator support**, (D-gen), adopted 2026-11-29 (§5.10). The coherence clause is Var-shaped in every row (S30, PR #591).
 - Context checking is fixed: bases are read weakly, and `⊢hpol` is an optimisation above the kernel (§2.7, S24).
 - **Reopening risk (P, S30).** (D-gen) rests on Lemma 6.2 of `lax-sc-completeness.md`. Two inputs of its clause 2 are only [argued]: F = ν on linear diagrams, and that the sesquicategory compositions reduce to ∗_{d−1} and whiskering. `design-decisions.md` §5.10 states that a failure of either reopens the choice between (D-gen) and (E). Soundness of uniform L in two-tier models also goes through Theorem 6.4 (translation by two-tier fullness), on paper only.
 
@@ -68,7 +68,7 @@ DESC and INIT are the two general principles, and neither derives the other (F12
 
 ### 1.6 Surface language (D, deliberately left to Anthony)
 
-The spec makes no surface decisions. Anthony decided Q0.1, Q0.2 (which also settles Q6.1), Q1.1–Q1.3, and S6/S19 (the surface may strictify two of associators, unitors and interchange, and is trusted by formalized conservativity). The walkthrough stopped before chapter 2 (`spec/walkthrough-progress.md`; its thread was resolved 2026-12-02). Twenty questions remain open: Q2.1–Q2.3, Q3.1–Q3.3, Q4.1–Q4.2, Q5.1–Q5.2, Q6.2–Q6.3, Q7.1–Q7.2, Q8.1–Q8.3 and Q9.1–Q9.4. Each has options and a comparison in its chapter.
+The spec makes no surface decisions. Anthony decided Q0.1, Q0.2 (which also settles Q6.1), Q1.1–Q1.3, and Q0.3 (2026-12-14: no definitional strictness; associators and unitors inserted automatically as kernel terms). Correction 2026-12-14: an earlier version of this line said he decided "the surface may strictify two of associators, unitors and interchange"; that was him recounting a theorem, not a decision (S6/S19). The walkthrough stopped before chapter 2 (`spec/walkthrough-progress.md`; its thread was resolved 2026-12-02). Twenty questions remain open: Q2.1–Q2.3, Q3.1–Q3.3, Q4.1–Q4.2, Q5.1–Q5.2, Q6.2–Q6.3, Q7.1–Q7.2, Q8.1–Q8.3 and Q9.1–Q9.4. Each has options and a comparison in its chapter.
 
 The one surface feature already chosen has an open proof obligation. **S19(a): strict associativity and units over a kernel with directed interchange.** The prompt is ready to send: `notes/conjectures/outbox/semistrict-surface-conservativity-r4.md`. It is proved over plain CaTT and two-tier L, but not over uniform L.
 

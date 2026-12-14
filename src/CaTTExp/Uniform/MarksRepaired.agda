@@ -227,8 +227,16 @@ open Head public
 iordTgt : Head → List Comp → Bool
 iordTgt h cs = isI (om (nthC (tgt h) cs))
 
+-- (COH-ord) reads the marks of a₁ … aₙ only: no hom of the pasting
+-- context lands in a₀, so a₀'s mark is irrelevant (spec §2.3, §3.6).
+-- `objs h` lists a₀ first; `ordObjs h` drops it.
+ordObjs : Head → List Nat
+ordObjs h with objs h
+... | []     = []
+... | _ ∷ is = is
+
 allOrd : Head → List Comp → Bool
-allOrd h cs = all (λ i → isO (om (nthC i cs))) (objs h)
+allOrd h cs = all (λ i → isO (om (nthC i cs))) (ordObjs h)
 
 innFac : Setting → Maybe (Nat × Nat) → List Comp → Bool
 innFac S nothing        cs = false

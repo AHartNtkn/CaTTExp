@@ -68,16 +68,21 @@ paste x y with dim x | dim y
               else if p <ℕ q then lft p q x y
               else rgt q p x y
 
+iterS : Nat → (Tm → Tm) → Tm → Tm
+iterS zero    f x = x
+iterS (suc k) f x = iterS k f (f x)
+
 private
   iter : Nat → (Tm → Tm) → Tm → Tm
-  iter zero    f x = x
-  iter (suc k) f x = iter k f (f x)
+  iter = iterS
+
+-- One face step (the former where-clause of `face`).
+faceStep : Bool → Tm → Tm
+faceStep tgt y = (if tgt then tF else sF) (dim y) y
 
 -- The d-dimensional source or target face.
 face : Nat → Bool → Tm → Tm
-face d tgt x = iter (dim x ∸ d) step x
-  where step : Tm → Tm
-        step y = (if tgt then tF else sF) (dim y) y
+face d tgt x = iter (dim x ∸ d) (faceStep tgt) x
 
 src tgt : Tm → Tm
 src x = face (dim x ∸ 1) false x
@@ -143,6 +148,11 @@ record Block : Set where
     final   : List Tm
 open Block
 
+-- upFrom k i = i, i+1, …, i+k−1 (range a b below is upFrom (b ∸ a) a).
+upFrom : Nat → Nat → List Nat
+upFrom zero    i = []
+upFrom (suc k) i = i ∷ upFrom k (suc i)
+
 private
   len : ∀ {A : Set} → List A → Nat
   len []       = 0
@@ -154,10 +164,7 @@ private
   nth (_ ∷ xs) (suc i) = nth xs i
 
   range : Nat → Nat → List Nat
-  range a b = go (b ∸ a) a
-    where go : Nat → Nat → List Nat
-          go zero    i = []
-          go (suc k) i = i ∷ go k (suc i)
+  range a b = upFrom (b ∸ a) a
 
   rev : ∀ {A : Set} → List A → List A
   rev = go []
@@ -249,6 +256,15 @@ binaryJoin A B = record
 
 ------------------------------------------------------------------------
 -- The sesquicategory structure in dimension n ≥ 1.
+--
+-- The per-k pieces (sesquiActOps, sesquiPerK, sesquiSide) are top-level
+-- so that membership in sesquiOps n and sesqui n can be proved for a
+-- symbolic n (CaTTExp.Uniform.FreeAll). They are the former where-
+-- clauses of sesquiOps and sesqui, unchanged.
+
+concatMapS : ∀ {A B : Set} → (A → List B) → List A → List B
+concatMapS f []       = []
+concatMapS f (x ∷ xs) = f x ++ concatMapS f xs
 
 private
   showN : Nat → String
@@ -259,21 +275,10 @@ private
   infixr 5 _&_
 
   concatMapL : ∀ {A B : Set} → (A → List B) → List A → List B
-  concatMapL f []       = []
-  concatMapL f (x ∷ xs) = f x ++ concatMapL f xs
+  concatMapL = concatMapS
 
-sesquiOps : Nat → List OpSpec
-sesquiOps n =
-  opSpec ("s" & showN n) (x ∷ []) [] (sF n x) (v 0 "?") (v 0 "?") ∷
-  opSpec ("t" & showN n) (x ∷ []) [] (tF n x) (v 0 "?") (v 0 "?") ∷
-  opSpec ("id" & showN (n ∸ 1)) (base ∷ []) [] (idT (n ∸ 1) base) base base ∷
-  opSpec ("comp" & showN n) (x ∷ y ∷ []) (adjacent x y (n ∸ 1) ∷ []) (comp n x y) (src x) (tgt y) ∷
-  concatMapL actOps (range 1 n)
-  where
-  x y base : Tm
-  x = v n "x0" ; y = v n "x1" ; base = v (n ∸ 1) "x0"
-  actOps : Nat → List OpSpec
-  actOps k =
+sesquiActOps : Nat → Nat → List OpSpec
+sesquiActOps n k =
     opSpec ("left" & showN k & "_" & showN n) (u ∷ f ∷ [])
       (adjacent u f (k ∸ 1) ∷ []) (lft k n u f) (paste u (src f)) (paste u (tgt f)) ∷
     opSpec ("right" & showN k & "_" & showN n) (f′ ∷ u′ ∷ [])
@@ -282,32 +287,19 @@ sesquiOps n =
     u f u′ f′ : Tm
     u = v k "x0" ; f = v n "x1" ; u′ = v k "x1" ; f′ = v n "x0"
 
-sesqui : Nat → List Schema
-sesqui n =
-  schema ("associativity " & showN n) (x ∷ y ∷ z ∷ [])
-    (adjacent x y (n ∸ 1) ∷ adjacent y z (n ∸ 1) ∷ [])
-    (paste (paste x y) z) (paste x (paste y z)) ∷
-  schema ("left unit " & showN n) (x ∷ []) [] (paste (unit (src x)) x) x ∷
-  schema ("right unit " & showN n) (x ∷ []) [] (paste x (unit (tgt x))) x ∷
-  globular ++ concatMapL perK (range 1 n)
+sesquiOps : Nat → List OpSpec
+sesquiOps n =
+  opSpec ("s" & showN n) (x ∷ []) [] (sF n x) (v 0 "?") (v 0 "?") ∷
+  opSpec ("t" & showN n) (x ∷ []) [] (tF n x) (v 0 "?") (v 0 "?") ∷
+  opSpec ("id" & showN (n ∸ 1)) (base ∷ []) [] (idT (n ∸ 1) base) base base ∷
+  opSpec ("comp" & showN n) (x ∷ y ∷ []) (adjacent x y (n ∸ 1) ∷ []) (comp n x y) (src x) (tgt y) ∷
+  concatMapL (sesquiActOps n) (range 1 n)
   where
-  x y z : Tm
-  x = v n "x0" ; y = v n "x1" ; z = v n "x2"
-  globular : List Schema
-  globular = if n <ℕ 2 then [] else
-    (schema ("globular source " & showN n) (x ∷ []) [] (src (src x)) (src (tgt x)) ∷
-     schema ("globular target " & showN n) (x ∷ []) [] (tgt (src x)) (tgt (tgt x)) ∷ [])
+  x y base : Tm
+  x = v n "x0" ; y = v n "x1" ; base = v (n ∸ 1) "x0"
 
-  perK : Nat → List Schema
-  perK k = side true ++ side false ++
-    schema ("commuting left and right actions " & showN k & "," & showN n) (l ∷ f ∷ rr ∷ [])
-      (adjacent l f (k ∸ 1) ∷ adjacent f rr (k ∸ 1) ∷ [])
-      (paste (paste l f) rr) (paste l (paste f rr)) ∷ []
-    where
-    l ll f g F rr : Tm
-    l = v k "l" ; ll = v k "m" ; f = v n "f" ; g = v n "g" ; F = v (n ∸ 1) "F" ; rr = v k "r"
-    side : Bool → List Schema
-    side left =
+sesquiSide : Nat → Nat → Bool → List Schema
+sesquiSide n k left =
       schema (nm & " preserves identities " & showN k & "," & showN n) (l ∷ F ∷ [])
         (glue l F ∷ []) (act l (unit F)) (unit (act l F)) ∷
       schema (nm & " preserves composition " & showN k & "," & showN n) (l ∷ f ∷ g ∷ [])
@@ -318,6 +310,8 @@ sesqui n =
         (glue l ll ∷ glue ll f ∷ []) (act pair f) (act l (act ll f)) ∷
       concatMapL inside (range (suc k) n)
       where
+      l ll f g F : Tm
+      l = v k "l" ; ll = v k "m" ; f = v n "f" ; g = v n "g" ; F = v (n ∸ 1) "F"
       nm : String
       nm = if left then "left" else "right"
       act : Tm → Tm → Tm
@@ -339,6 +333,31 @@ sesqui n =
           where a b : Tm
                 a = if il then m else f
                 b = if il then f else m
+
+sesquiPerK : Nat → Nat → List Schema
+sesquiPerK n k = sesquiSide n k true ++ sesquiSide n k false ++
+    schema ("commuting left and right actions " & showN k & "," & showN n) (l ∷ f ∷ rr ∷ [])
+      (adjacent l f (k ∸ 1) ∷ adjacent f rr (k ∸ 1) ∷ [])
+      (paste (paste l f) rr) (paste l (paste f rr)) ∷ []
+    where
+    l f rr : Tm
+    l = v k "l" ; f = v n "f" ; rr = v k "r"
+
+sesqui : Nat → List Schema
+sesqui n =
+  schema ("associativity " & showN n) (x ∷ y ∷ z ∷ [])
+    (adjacent x y (n ∸ 1) ∷ adjacent y z (n ∸ 1) ∷ [])
+    (paste (paste x y) z) (paste x (paste y z)) ∷
+  schema ("left unit " & showN n) (x ∷ []) [] (paste (unit (src x)) x) x ∷
+  schema ("right unit " & showN n) (x ∷ []) [] (paste x (unit (tgt x))) x ∷
+  globular ++ concatMapL (sesquiPerK n) (range 1 n)
+  where
+  x y z : Tm
+  x = v n "x0" ; y = v n "x1" ; z = v n "x2"
+  globular : List Schema
+  globular = if n <ℕ 2 then [] else
+    (schema ("globular source " & showN n) (x ∷ []) [] (src (src x)) (src (tgt x)) ∷
+     schema ("globular target " & showN n) (x ∷ []) [] (tgt (src x)) (tgt (tgt x)) ∷ [])
 
 ------------------------------------------------------------------------
 -- The comparison operations χ, r, t, ι, h.

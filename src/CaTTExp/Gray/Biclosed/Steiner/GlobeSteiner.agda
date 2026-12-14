@@ -317,6 +317,14 @@ module _ (n : Nat) where
     ... | w′ , p , dw′ with gb-pos α w′ d dw′
     ...   | w , q , dw rewrite p = w , q , dw
 
+  -- exported for LoopFreeOddExamples: faces of a globe cell
+  globe-down : ∀ α k m z → down α k (ind (enumG n) m) z ≡ ind (enumG n) (iterB α k m) z
+  globe-down = down-eq
+
+  globe-iter : ∀ α k d (x : GCell n) → gdeg x ≡ k + d →
+               Σ (GCell n) (λ w → (iterB α k (just x) ≡ just w) × (gdeg w ≡ d))
+  globe-iter = iter-just
+
   unital : ∀ α x → T (unitAt α x)
   unital α x with iter-just α (gdeg x) 0 x (sym (+-zero (gdeg x)))
   ... | w , p , _ =

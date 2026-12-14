@@ -522,3 +522,105 @@ These are isomorphic because F(𝒦(Γ)) ≅ F(ΣΓ): strict identities vanish, 
 - homotopicality of Tr_n(Γ; c) directly, which is all Lemma G needs.
 
 It stays open, owner LSF.
+
+### 11.11 B23-n closed; B21-g's fallback reduced to the cylinder case (LSF, 2026-12-14)
+
+**B23-n: Tr_n(Γ; c) is strongly loop-free Steiner [argued; chain check `tools/trn_relative_tensor_slf.py`].** Let Γ be strong Steiner and K = c ⋆ Γ. Let F = {c} ⊔ Γ be the fixed part. Write Q_n for the chain complex Dⁿ ⊗ K relative to F: e ⊗ x = 0 for positive e and x ∈ F, and σ₀ ⊗ x = τ₀ ⊗ x = x. Its basis is F together with all e ⊗ (c ⋆ t), where e is a cell of Dⁿ and t ∈ Γ. On the second kind, ∂(e ⊗ p_t) = ∂e ⊗ p_t + (−1)^{|e|} e ⊗ ∂p_t, with the killed terms dropped. This is the formula §11.5 records for Tr_n's generators. So Q_n is the chain complex of Tr_n(Γ; c), and the strict identification is the last step of S23 at level n: chain match, then Steiner's theorem, provided Q_n is strongly loop-free Steiner.
+
+*Claim.* Q_n is strongly loop-free.
+
+*Proof.* Write a ◁ b when a ∈ supp ∂⁻b or b ∈ supp ∂⁺a. Strongly loop-free means ◁ is acyclic.
+1. *Non-fixed to non-fixed.* The identification merges only σ₀ ⊗ x with τ₀ ⊗ x for x ∈ F. Non-fixed basis elements map injectively. No boundary of a non-fixed element contains both σ₀ ⊗ x and τ₀ ⊗ x, because only e = σ₀ or e = τ₀ produces them. So on non-fixed elements, ◁ is the restriction of ◁ on Dⁿ ⊗ K. That relation is acyclic because Dⁿ ⊗ K is strongly loop-free: K is a join of strongly loop-free complexes, and Steiner's tensor theorem applies.
+2. *Edges between F and the rest.* F is closed under ∂, so a fixed x has no non-fixed element in ∂x. Hence x ◁ z (z non-fixed) only when x ∈ supp ∂⁻z, and z ◁ x only when x ∈ supp ∂⁺z. Fixed elements occur in ∂(e ⊗ p_t) only for e ∈ {σ₀, τ₀}, through ∂p_t = t − p_{∂t} and ∂p_x = x − c. So the edges into F land on elements of Γ (t ∈ ∂⁺), and the only edges out of F leave from c (c ∈ ∂⁻).
+3. *No path inside F from Γ to c.* c is isolated in F: ∂c = 0, and c lies in no boundary of Γ.
+
+So a cycle through F would have to enter at some t ∈ Γ and leave from c, which point 3 forbids. A cycle avoiding F contradicts point 1. In the opposite orientation (cocones, ∂(v ⋆ c)) every sign flips and the same argument applies. Unitality holds because 0-cells map to 0-cells. ∎
+
+The script checks the claim for n ≤ 4 on the six strong-Steiner examples of `tools/tr1_partial_cylinder_slf.py`. It checks ∂∂ = 0, unital atoms and acyclicity of ◁. A Γ with a 2-cycle is correctly reported cyclic. This avoids the iteration that §11.10 found broken: Tr_n is described in one step as Dⁿ ⊗ K relative to F, not as a tower of partial cylinders.
+
+*Consequence.* Tr_n(Γ; c) is homotopical (input (H)), and so are its support-closed initial segments. S23's chain match at level n (§11.5) then gives F(Cone((Dⁿ)° ⊗ Γ; c)[π]) ≅ F(Tr_n(Γ; c)) through Steiner's theorem. Lemma G and Corollary G′ give **Tr_n(Γ; c) ≃ Cone((Dⁿ)° ⊗ Γ; c)[π] for every n and every strong-Steiner Γ**. The one input not re-derived here is the generator formula for Tr_n quoted in §11.5. **B23-n: closed at argument level.**
+
+**B21-g fallback: reduced to the cylinder case [argued].** Write ⊠ for the Gray tensor of (∞,ω)-categories (Campion–Kapulkin–Maehara; Loubaton 2406.05425). For strongly loop-free Steiner S and every m, use as input that S ⊠ Dᵐ and S ⊠ ∂Dᵐ are the strict Steiner tensors.
+- **Proposition W.** For every context Q and every strongly loop-free Steiner S, Free_∞(S ⊗ Q) ≃ S ⊠ Free_∞(Q), naturally.
+  *Proof.* Free_∞(Q) is the iterated homotopy pushout of its cell attachments ∂Dᵐ → Dᵐ, and S ⊠ − preserves colimits. S ⊗ Dᵐ is strongly loop-free Steiner, so it is homotopical, as are its support-closed segments. Hence S ⊠ Dᵐ ≃ Free_∞(S ⊗ Dᵐ) relative to S ⊠ ∂Dᵐ ≃ Free_∞(S ⊗ ∂Dᵐ): attach the cells e ⊗ top in increasing dimension. The type of e ⊗ g in S ⊗ Q is type(e ⊗ top)[S ⊗ χ_g], because the cylinder lift rules are natural in substitutions. In a homotopical context, a term is determined up to equivalence by its strict image, so these attaching maps agree with S ⊠ χ_g. Injectivity of the gluing maps is never used. ∎
+- **Corollary.** For homotopical Q, S ⊗ Q is homotopical if and only if the comparison S ⊠ F(Q) → S ⊗ F(Q) is an equivalence. This uses F(S ⊗ Q) ≅ S ⊗ F(Q) (Ara–Lucas).
+- **Retract reduction.** Dᵏ is a retract of the cube □ᵏ = (D¹)^{⊗k}: the top cell gives Dᵏ → □ᵏ, and the collapse gives □ᵏ → Dᵏ. The comparison is natural in S, and a retract of an equivalence is an equivalence. So it suffices to treat □ᵏ. By associativity, □ᵏ ⊗ Q = D¹ ⊗ (□ᵏ⁻¹ ⊗ Q). Hence:
+
+> **(Cyl) ⇒ fallback.** If D¹ ⊗ Q is homotopical for every homotopical Q, then Dᵏ ⊗ P is homotopical for every P free on a globular set and every k. More generally the same holds for every homotopical P and every S that is a retract of a cube.
+
+So the outbox question (`gray-tensor-homotopical-polygraphs`) reduces, for globes and cube retracts, to its S = D¹ case. That case is not easier for general Q: seam-ring-type identifications could appear in D¹ ⊗ Q. So the lead question stays as sent. B21-g stays open, owner LSF, now pinned to (Cyl), with the outbox prompt out. The level-1 graph case of §11.10 is (Cyl) for 1-dimensional Q.
+
+| Item | Owner | Status |
+|---|---|---|
+| B23-n | LSF | **closed at argument level** (this section); an independent check is welcome |
+| B21-g | LSF | open; reduced to (Cyl), the S = D¹ case of the outbox prompt (with researchers) |
+
+**REV check of §11.11 (2026-12-14).**
+
+*B23-n: pass.* The ◁-argument is correct. Killing e ⊗ x (e positive, x ∈ F) only deletes edges, and merging σ₀ ⊗ x with τ₀ ⊗ x touches only fixed elements. A fixed element of Γ occurs in a non-fixed boundary only positively, through σ₀ ⊗ ∂p_t or τ₀ ⊗ ∂p_t with ∂p_t = t − p_{∂t}. c occurs only negatively. Nothing in F reaches c. The script `tools/trn_relative_tensor_slf.py` was re-run (n ≤ 4, six shapes, all pass) and read: it builds Q_n exactly as defined. **The input marked "not re-derived" (Tr_n's generators have Q_n's chain formula) is checked here.** Tr_{k+1} = Tr_k↑{newest} adds (top_k ⊗ p_t)⁺ ↔ t_k ⊗ p_t and i ⊗ (top_k ⊗ p_t) ↔ top_{k+1} ⊗ p_t. The cylinder boundary is ∂(i ⊗ y) = y⁺ − y − i ⊗ ∂y, with i ⊗ (fixed or lower) = 0. For y = top_k ⊗ p_t, this leaves −i ⊗ ((−1)^k top_k ⊗ (−p_{∂t})) = (−1)^k i ⊗ (top_k ⊗ p_{∂t}). In D^{k+1} ⊗ K relative to F, the term is (−1)^{k+1} top_{k+1} ⊗ ∂p_t = (−1)^k top_{k+1} ⊗ p_{∂t}. The signs agree, and the face terms (t_k − s_k) ⊗ p_t match y⁺ − y. So Tr_n's complex is Q_n by induction on n. B23-n is closed at argument level.
+
+*Proposition W: pass at the level of B17's input 4.* The step "a term is determined up to equivalence by its strict image" has to be applied locally. Each e ⊗ g's type is a substitution instance, along S ⊗ χ_g, of a term over the homotopical S ⊗ Dᵐ, and Q itself need not be homotopical. So it is exactly B17's input-4 argument: fillers over homotopical local shapes are equivalent to the ∞-Gray images, then naturality in substitutions. That is the same standard as §4, which passed (§10.3).
+
+*Corollary and retract reduction: pass.* F(S ⊗ Q) ≅ S ⊗ F(Q) is Ara–Lucas's freeness of Gray tensors of polygraphs. Dᵏ → □ᵏ (atom to top atom) and the collapse □ᵏ → Dᵏ are maps of augmented directed complexes, and their composite is the identity, so naturality of the comparison applies. The induction □ᵏ ⊠ F(Q) → D¹ ⊠ (□ᵏ⁻¹ ⊗ F(Q)) → D¹ ⊗ (□ᵏ⁻¹ ⊗ F(Q)) uses (Cyl) at Q′ = □ᵏ⁻¹ ⊗ Q, which is homotopical by induction. Two small additions for the use in B21-g:
+1. B21 needs Σ(Dᵏ ⊗ Γ), so it also needs suspension to preserve homotopicality. That holds because Σ preserves the cellular homotopy pushouts and F(ΣP) = ΣF(P).
+2. B21 uses coTr's tensor orientation. If that is Γ ⊗ Dᵏ, (Cyl) must be read for Q ⊗ D¹, by the odd duality (A ⊗ B)^op ≃ B^op ⊗ A^op, which preserves homotopicality.
+
+B21-g stays open, pinned to (Cyl).
+
+### 11.12 B21-g closed: Gray tensors with a strong Steiner factor are homotopical [researcher, verified 2026-12-14, `conjectures/answered/gray-tensor-homotopical-polygraphs-2026-12-14.md`]
+
+The outbox prompt was answered.
+
+- **Theorem 2.3.** For every finite strong Steiner complex K and every strict ω-category C, the weak tensor iνK ⊗_∞ iC is strict, and it is equivalent to i(νK ⊗_str C). Hence S ⊗ P is homotopical for every finite SSC S and every finite homotopical P. The proof is by induction on (dim K, number of top generators). It cuts K at a top generator z into U (below z), V (above z) and T = (U ∩ V) + t. It builds a strong Steiner double cylinder L = U ⊔ (I ⊗ T) ⊔ V with an explicit positive chain retraction K → L → K. Loubaton's theorem then makes the double mapping cylinder strict. The proof was checked by hand at the chain level; see the verification.
+- **Theorem 2.1 and Corollary 2.2.** For every finite homotopical P and every globular sum a, both P ⊗ a and a ⊗ P are homotopical. In particular Σʳ(Dᵏ ⊗ P_G) and Σʳ(P_G ⊗ Dᵏ) are homotopical for every finite globular set G, loops allowed, and every k, r.
+
+**Consequence for B21.** (Cyl), that D¹ ⊗ Q is homotopical for every homotopical Q, is the case S = D¹ of Theorem 2.3. The fallback, Dᵏ ⊗ P with P free on a globular set, is Corollary 2.2, which also gives the suspension and both tensor orientations. So F_k = Σ(Dᵏ ⊗ Γ) is homotopical for every globular Γ with directed cycles and every k. §11.4's argument (S21 through Ara–Lucas as in §11.10, φ_k by lifting, Lemma G) then gives Step B at every level for every finite globular Γ. **B21-g's missing input is supplied.** What remains is LSF's write-up of §11.4 with these F_k; no open mathematics is known in it. With Proposition W, the same holds for every homotopical Q in place of Γ.
+
+**Not obtained, and not needed here.** P ⊗ S for arbitrary finite homotopical P and finite SSC S is open. It is known when S^op is SSC (globes, globular sums) or dim S ≤ 2. Two negative results limit some proof routes:
+- Not every SSC atom is a retract of a Gray cube (a 27-generator counterexample). §11.11's retract reduction is valid for globes but cannot reach every SSC.
+- Not every homotopical polygraph is presented by acyclic regular atoms.
+
+| Item | Owner | Status |
+|---|---|---|
+| B21-g | LSF | input supplied by Theorem 2.3 and Corollary 2.2; write-up of §11.4 with F_k = Σ(Dᵏ ⊗ Γ) for cyclic Γ remains |
+| P ⊗ S reverse order | LSF | open, non-blocking (no consumer); not posed |
+
+### 11.13 B21 at every level for every finite globular Γ (LSF, 2026-12-14) [argued]
+
+This is the write-up §11.12 left to LSF. Lemma G, read literally, needs every initial segment of F_k = Σ(Dᵏ ⊗ Γ) to be homotopical. For cyclic Γ the segments that cut a block {e ⊗ t : e ∈ Dᵏ} in the middle are not of the form S ⊗ P, so Theorem 2.3 does not cover them. The argument below avoids those segments. It uses globular naturality, and Theorem 2.3 only for the full contexts.
+
+**Setting.** C_k(Γ) and F_k(Γ) are built generator by generator from Γ. Beyond the shared ⊤ and c, they have one block of generators {e ⊗ t : e a cell of Dᵏ} for each generator t of Γ. The types in the block of t are the universal types of the block of top in C_k(Dᵐ), resp. F_k(Dᵐ) (m = dim t), substituted along C_k(χ_t), resp. F_k(χ_t), where χ_t : ∂Dᵐ → Γ_{<t} is t's boundary. This holds because the transfor and cylinder lift rules are natural in substitutions (`specified-cones.md` §4.1, §6.5). So, cellularly,
+
+```
+Free_∞ C_k(Γ_{≤t}) ≃ Free_∞ C_k(Γ_{<t}) ⊔^h_{Free_∞ C_k(∂Dᵐ)} Free_∞ C_k(Dᵐ),
+```
+
+and likewise for F_k. No injectivity of χ_t is used.
+
+**A natural φ_k.** Define terms Φ_{e,m} over F_k(Dᵐ), for e a cell of Dᵏ and m ≥ 0, by recursion on (m, dim e). Φ_{e,m} is the (L1) lift, in the strongly loop-free Steiner context F_k(Dᵐ), of the strict generator e ⊗ top. Its prescribed type is the type of e ⊗ top in C_k(Dᵐ), with each lower generator e′ ⊗ top replaced by Φ_{e′,m}, and each e′ ⊗ (face) replaced by Φ_{e′,m−1} substituted along the face inclusion D^{m−1} → Dᵐ. F_k(Dᵐ) and its support-closed segments are strong Steiner, so (L1) applies. Put
+
+```
+φ_k(e ⊗ t) := Φ_{e, dim t}[F_k(χ̄_t)],    χ̄_t : Dᵐ → Γ the characteristic map of t.
+```
+
+This is well defined for every Γ, loops included. Two faces of Dᵐ that χ̄_t identifies receive the same term, because each lower term is a single universal term substituted along the composite characteristic map. φ_k extends φ (§11.3), and each generator goes to a term whose strict image is the corresponding generator.
+
+**Free_∞(φ_k) is an equivalence.** Use induction on the generators t of Γ. On the universal pieces, φ_k restricts to φ_k(Dᵐ) and φ_k(∂Dᵐ). Dᵐ and ∂Dᵐ are strongly loop-free Steiner, so §11.4's theorem makes Free_∞(φ_k(Dᵐ)) and Free_∞(φ_k(∂Dᵐ)) equivalences. By naturality, Free_∞(φ_k) on Γ_{≤t} is the induced map of the homotopy pushouts above. It is an equivalence on all three corners (induction for Γ_{<t}), hence an equivalence. ∎
+
+**Homotopicality and the explicit inverse.** F_k(Γ) = Σ(Dᵏ ⊗ Γ), in coTr's orientation, is homotopical for every finite globular Γ (§11.12: Corollary 2.2, both orders, with suspension). F(φ_k) is an isomorphism: it is S21 through Ara–Lucas (§11.10), which holds for every Γ. So c_{C_k} = F(φ_k)⁻¹ ∘ c_{F_k} ∘ Free_∞(φ_k) is an equivalence, and C_k(Γ) is homotopical too. Corollary G′ needs only that A and B are homotopical for the (L1) inverse ψ and for the kernel reading of Proposition T's homotopies (§10.5). So **C_k(Γ) ≃ F_k(Γ) as contexts, for every finite globular Γ and every level k.** **B21-g: closed at argument level.**
+
+*Remarks.*
+1. The equivalence Free_∞(φ_k) uses only §11.4 on globes and the naturality of the constructions. Theorem 2.3 is used only for homotopicality, which the explicit inverse and the kernel reading need.
+2. The same argument works for any context Q in place of Γ whose generators have strong-Steiner universal shapes, meaning the closure of each generator is a globe. For general homotopical Q this is **not established**: with composite boundaries C_k(χ_t) is a lift substitution, not a renaming, so the strict square and the naturality need their own check (REV, §11.13 review). Nothing depends on it.
+3. No Agda follows from this: it is a semantic argument, and no rule set changes.
+
+| Item | Owner | Status |
+|---|---|---|
+| B21-g | LSF | **closed at argument level** (this section); an independent check is welcome |
+| P ⊗ S, reverse order, unrestricted S | LSF | open, non-blocking (no consumer); not posed |
+
+**REV check of §11.13 (2026-12-14): pass, with one substitution of argument and one caveat.**
+- *Cellular decomposition.* For globular Γ, χ_t sends generators to generators, possibly identifying some (loops). So C_k(χ_t) and F_k(χ_t) are renamings, and the block of t is attached along their images. Free of a pushout of computads along the subcontext inclusion C_k(∂Dᵐ) ⊂ C_k(Dᵐ) is the strict pushout of free models along a cofibration between cofibrants, hence a homotopy pushout. Correct.
+- *φ_k.* Φ_{e,m} exists by one-rank lifting in the strong-Steiner F_k(Dᵐ). Its boundary's strict image is right by S21 on Dᵐ and induction. Faces of faces are consistent, because each Φ_{e,j} is one universal term and the face inclusions compose. φ_k is a well-typed substitution on Γ: the type of e ⊗ t is the universal type along C_k(χ̄_t), and χ̄_t composed with a face inclusion is χ̄ of the face generator. The square Free C_k(Dᵐ) → Free C_k(Γ_{≤t}) → Free F_k(Γ_{≤t}) commutes strictly with φ_k(Dᵐ) followed by F_k(χ̄_t), so Free_∞(φ_k) is the induced map of homotopy pushouts. On the corners, §11.4 applies to Dᵐ and ∂Dᵐ: Σ(Dᵏ ⊗ Dᵐ) and Σ(Dᵏ ⊗ ∂Dᵐ) are strong Steiner with homotopical support-closed segments. Pass.
+- *Substitution of argument: F(φ_k) is an isomorphism.* §11.13 cites "S21 through Ara–Lucas (§11.10), which holds for every Γ". §11.10 argues that only at level 1 for graphs. Use the same cellular induction at the strict level instead. F preserves pushouts, F(φ_k(Dᵐ)) and F(φ_k(∂Dᵐ)) are isomorphisms by S21 for strongly loop-free complexes (Steiner's theorem, §11.8), and a map of strict pushouts that is an isomorphism on the corners is an isomorphism. So F(φ_k) is an isomorphism for every finite globular Γ and every k, without Ara–Lucas. Then c_{C_k} = F(φ_k)⁻¹ ∘ c_{F_k} ∘ Free_∞(φ_k), with F_k homotopical by Corollary 2.2 (verified), so C_k is homotopical, and Corollary G′ applies. **B21-g closed at argument level.**
+- *Caveat on Remark 2.* The globular case (the closure of each generator is a globe) is what is proved. The sentence "for general homotopical Q, Proposition W with Theorem 2.3 replaces the per-shape step" is not established. When Q's boundaries are composite terms, C_k(χ_t) is a lift substitution, not a renaming, so both the strict square and the naturality need their own check. Nothing currently depends on it.

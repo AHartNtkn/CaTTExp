@@ -10,8 +10,8 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 |---|---|---|---|
 | 0 | [`00-principles.md`](00-principles.md) | No universes; universal properties witnessed by cells; lax by default; the kernel/surface split | both |
 | 1 | [`01-core-syntax.md`](01-core-syntax.md) | Pasting shapes, contexts, types, terms, substitution, the coherence rule | kernel |
-| 2 | [`02-lax-core.md`](02-lax-core.md) | The lax core L: directed coherence, the side condition computed in V + S(Δ), the split marks | kernel |
-| 3 | [`03-invertibility-markings.md`](03-invertibility-markings.md) | Marks `inv`, `ps`, `ps*`, `grpd_k`, `ord`; pseudo = L + marks | kernel |
+| 2 | [`02-lax-core.md`](02-lax-core.md) | The lax core L: directed coherence, the side condition computed in V with `ord` objects killed | kernel |
+| 3 | [`03-invertibility-markings.md`](03-invertibility-markings.md) | Marks `inv`, `ps`, `grpd_k`, `trunc n`, `iord`, `ord`; pseudo = L + marks | kernel |
 | 4 | [`04-context-checking.md`](04-context-checking.md) | Pasting contexts for `coh`; arbitrary bases read weakly. §4.4 (the `⊢hpol` fast path) is above the kernel | kernel (§4.4: conservative extension) |
 | 5 | [`05-derived-constructions.md`](05-derived-constructions.md) | Gray tensor of contexts, cylinders, naturality, cones, as algorithms | derived |
 | 6 | [`06-limits-representables.md`](06-limits-representables.md) | Limits and representables | kernel extension |
@@ -22,7 +22,7 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 ## The two layers
 
 - The **kernel** is the set of judgments and rules that a checker must implement and that the semantics interprets. It has no defaults, no implicit arguments, no notation and no elaboration. Everything in a kernel chapter is stated so that it can be decided mechanically.
-- The **surface** is what a person writes. Besides notation, defaults and implicit arguments, it may have computation rules the kernel lacks. An example is rewrite rules that strictify two of associators, unitors and interchange (§0.5).
+- The **surface** is what a person writes. Besides notation, defaults and implicit arguments, it may have computation rules the kernel lacks. The adopted surface has no definitional strictness. Associators, unitors and other accepted coherences are inserted automatically as kernel terms (§0.5, Q0.3).
   - Every surface feature, and every other extension of the kernel, comes with a proof that it is **conservative** over the kernel, and that proof is formalized. Its output is then trusted on the strength of that proof, not re-checked by the kernel term by term.
   - Everything is formalized: the kernel, its checker, and every extension.
   - This spec makes **no** surface decisions. Each chapter ends with a section *Open surface questions*, which lists the choices a surface language must make, with the options and a practical comparison, and leaves the choice open.

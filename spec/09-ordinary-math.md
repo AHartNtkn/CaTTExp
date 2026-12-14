@@ -27,11 +27,13 @@ The list is fixed. A new inductive object, quotient, truncation or recursively d
 
 **Notation.** As in chapter 6 (§6.5), [⟦Θ⟧, C] is the **lax** cotensor, whose 1-cells are lax squares. So the fibre of [⟦D¹⟧, C] → C × C over (a, b) is the full Hom_C(a, b), which T-hom⁻, the definition of cocartesian fibration and INIT's higher clause all need; the cartesian cotensor would give only the invertible 2-cells of C as 1-cells of that fibre (ledger F11a).
 
-The notes state this chapter under P (pseudo ambient) and say where L differs. For **discrete targets P and L agree**, because every 2-cell of the target is already invertible. Restating the non-discrete parts over V + S is ledger S8.
+The notes state this chapter under P (pseudo ambient) and say where L differs. For **discrete targets P and L agree**, because every 2-cell of the target is already invertible. Restating the non-discrete parts over uniform L is ledger S8.
 
 ## 9.1 h-levels
 
 **Rule.** For n ≥ −2, the judgment `Γ ⊢ C trunc n` ("C is an n-category": every cell into C of level > n is invertible and fillable). It is a judgment, not a type. `trunc n` is one atom of the family of object marks of chapter 3 (§3.2, ledger S36): one judgment on object terms, one entailment relation, and substitution of a marked variable by any object term with the derived mark.
+
+`trunc n` is the built-in scheme Trunc_n of chapter 3, §3.9: (T-fill) and (T-ctr) are its projections at instances of its ∀-clause, and (T-inv) is (OBJ-k) of chapter 3 through the entailment `trunc n ⇒ grpd_{n+1}` of §3.2, so none of the three is a separate mechanism (ledger S49(e)).
 
 Use rules:
 ```
@@ -141,7 +143,7 @@ Localisations and sequential colimits are finite pushouts (§9.7), so DESC for f
 **Status.**
 - Soundness of every clause: **proved** (researcher answer, verified 2026-11-21, `notes/conjectures/answered/universe-free-descent-and-initial-models-2026-11-21.md`). The schema says what the earlier seven clauses said, now over a computed shape with named heads (ledger S41(b), S42; `notes/universe-free-principles.md` §3.4).
 - Lemma G0, U-⊔ and U-∅ from DESC: **proved** (sketch, §3.4 there). The groupoid-indexed case for arbitrary objects uses the object-mark clause (O-colim) for colim_K ⊤ (proved, `notes/object-marks.md` §7).
-- Whether DESC-tr follows from the finite-colimit schema: **open**, ready to send as `notes/conjectures/outbox/truncation-descent.md`.
+- Whether DESC-tr follows from the finite-colimit schema: **open**. First round answered 2026-12-14 (`notes/conjectures/answered/truncation-descent-2026-12-14.md`, partial): TD(−1) is fully faithful from finite descent alone, and all levels follow from van Kampen external sequential colimits, which the kernel does not have. Follow-up `notes/conjectures/outbox/truncation-descent-r2.md`.
 - The counterexample to unrestricted descent: **Agda-checked** (`CaTTExp.Descent.PushoutNotUniversal`; that [2] is that pushout is cited, Ayala–Francis Ex. 1.6).
 - Agda for the derivations from DESC (T-coprod, EX, encode–decode): open (F10f part 3).
 - **Not derivable** from INIT and the other non-DESC rules: **proved** (sketch, `notes/descent-vs-init.md` §3, F12). INIT holds in every locally presentable cartesian closed category with discrete homs. In Set, gluing along a non-identity automorphism fails (ΩS¹ ≄ ℤ there); in the lattice 2, disjointness of coproducts fails; in Pos, universality and EX fail. Agda, 0-truncated shadow: `CaTTExp.Descent.InitNotDesc` (F12a).

@@ -1,0 +1,212 @@
+# Which design elements follow from the aims? (2026-12-14, ledger S49)
+
+*Thread "Remove vestigial design elements". Anthony (2026-12-14): "the design should be reviewed for other vestigial elements that don't follow from the big picture aims." The precedent is `split-marks-review.md` (S48): `lsplit`/`rsplit` came from the research route (T₁₂), not from the aims, and were removed. This note applies the same test to every element of spec chapters 0–9 (standards 3, 4: options with a practical comparison, evidence decides, most general version).*
+
+## 0. Result
+
+**Removed or demoted (evidence decisive):**
+1. **`ps*` as a kernel judgment** (S49(a), §3.1). Since S47 no rule reads it. It is now a defined abbreviation over `ps`. Agda: `Gray/MarksNoPsStar.agda`.
+2. **Free-object heads in the §1.6 head table** (S49(c), §3.2). ⟦Γ⟧, η_{Γ,x}, ⟨–⟩ and LIFT are INIT terms (S23 closed). They are notation, not kernel formers.
+3. **The law-set parameter "V + S" in kernel statements** (S49(d), §3.3). After S48 the kernel computes in V with `ord` objects killed. Chapters 3, 5, 8 and 9 no longer describe the kernel's theory as V + S.
+4. **`trunc n` as its own mechanism** (S49(e), §3.4). It is the built-in scheme Trunc_n. (T-fill), (T-ctr) and (T-inv) are scheme instances, with no change to what is derivable.
+
+**Open (not decisive), each with an owner:** the `inv` clause list against (COH-cert), and where certificates live (S49(b), §4.1); chapter 8's one-sort leftovers, GB-pt, the unit row at ⟦D⁰⟧, GB-probe and the inv mode (S49(f), §4.2); whether V's leastness depends on the T₁₂ signature and on the decision-device requirements (S49(g), §4.3); the colimit heads (S37(e′), §4.4).
+
+**Kept** with the reason from the aims: §5.
+
+## 1. The aims, and the test
+
+CaTTExp designs a CaTT-style proof assistant whose reference reading is 𝒦, the ω-category of ω-categories with lax transformations (§0.1). It is one system, with no choice of model class (S31, S32); models justify rules and are not targets. Its commitments:
+- **A1.** CaTT-style rule classes with published precedents (§0.3).
+- **A2.** The most general version by derivability (§0.4): uniform L, with less general systems recovered by marks (lax / pseudo / strict).
+- **A3.** No universes (§0.2).
+- **A4.** No definitional equalities; universal properties are cells (§0.3).
+- **A5.** A minimal, decidable kernel, with conveniences and fast paths above it, proved conservative (§0.5, §0.6, the ⊢hpol precedent).
+- **A6.** Enough ordinary mathematics (chapter 9 criterion).
+- **A7.** Few general principles rather than a growing list of special rules (P5, P6 of `design-preference-audit.md`).
+
+**The test.** An element belongs if one of these commitments requires it, or if it is an instance of a general mechanism that one of them requires. It is **vestigial** if it is history of the research route, a workaround, a special case of a mechanism the kernel already has, or derivable from other kernel rules.
+
+## 2. Inventory
+
+| Element | Where | Verdict | Reason |
+|---|---|---|---|
+| CaTT core: contexts, types, coh, substitution, ⊢ps | ch. 1 | keep | A1 |
+| Heads h[σ] with Valid(h) | §1.1, §1.6 | keep | A1 (CaTT_lim's class) |
+| INIT binder | §1.1, §9.3 | keep | A3, A6 (the one Lawvere binder) |
+| lim, λ, uni over Cone/Horn | ch. 6 | keep | A1 (CaTT_lim), A2 (lax by default) |
+| colim heads | §1.6, §6.3 | open, §4.4 | INIT instance, but derived syntax needs U4.6-L |
+| ⟦Γ⟧, η, ⟨–⟩ heads | §1.6, §7.2 | **removed from the head table**, §3.2 | INIT instance (S23) |
+| Side condition in V; forced lift; generator support | ch. 2 | keep, with one open question, §4.3 | A2; forced lift is the more general rule (§2.2) |
+| Admissibility requirements 1–2 and the T₁₂ signature | §2.3 | open, §4.3 | decision-device requirements; does leastness depend on them? |
+| Mixed-`ord` device V + S(Δ) | §2.3 | keep as a workaround | sound sub-procedure until E15(a) gives the exact F_m test |
+| "V + S" as the kernel's theory | ch. 3, 5, 8, 9 | **reworded**, §3.3 | S48 left a parameter the kernel no longer has |
+| Two-tier L, `graySide` checker | §2.5 | keep (not kernel) | implemented checker; formalization gap (T6) |
+| `inv` with DES (two inverses) | §3.3 | keep | ICaTT precedent (A1); the Inv scheme |
+| `ps` | §3.2 | keep | the pseudo step of A2 |
+| `ps*` | §3.2, §3.4 | **removed as a judgment**, §3.1 | derivable from `ps` since S47 |
+| `iord`, `ord` | §3.6 | keep | A2: the steps from uniform to two-tier L (S48 §2) |
+| `grpd_k` | §3.2 | keep | Grpd_k scheme; an h-level of ω-categories |
+| `trunc n` with fill, ctr, T-inv | §9.1 | **restated** as scheme Trunc_n, §3.4 | special case of the scheme mechanism |
+| `inv` clause list ((OP-inv_S′), (INV-fac_V), (PS-fac_V), (INN-fac_χ), (OBJ-seg), (ORD), (PART-ord), …) | §3.3, §3.6 | open, §4.1 | each is a special case of (COH-cert) in derivability |
+| (COH-cert) "the head carries a certificate" | §3.6 | **reworded**: a premise of the mark derivation, §4.1 | marks are proof-irrelevant (§3 preamble) |
+| Evidence layer, (INV-clock) | §3.7 [proposal] | open, §4.1 | one special infinite-tower pattern |
+| Entailment table | §3.2 | keep | the list of proved instances of U3 inclusion (S39(b)) |
+| Schemes | §3.9 | keep | A7 (P7) |
+| Weak reading of bases; ⊢hpol above the kernel | ch. 4 | keep | A5 |
+| Chapter 5 (no rules) | ch. 5 | keep | derived algorithms |
+| Multimap judgment and cuts | ch. 8 | open (S40, not this note) | no published precedent (S41(c)) |
+| GB-pt, unit row at ⟦D⁰⟧, GB-probe, inv mode | §8.1–8.3 | open, §4.2 | one-sort leftovers? |
+| (unit) and (L-×) rows | §9.6 | keep | A6; L-× has the maximal target class (proved) |
+| DESC (one LIFT schema), DESC-univ, DESC-tr | §9.2 | keep; DESC-tr open | A6; DESC-tr's derivability is with the researchers (`truncation-descent.md`) |
+| h-level clauses per former | §9.1 | keep | a syntax-directed judgment needs one clause per former |
+| Lax functors as A^lax; filler tactics | §9.8, §9.9 | keep | no rule; S43 closed |
+
+## 3. Changes made
+
+### 3.1 `ps*` (S49(a))
+
+**Evidence.**
+- Since S47 the premises of (PS-fac), (OP-ps) and (PS-fac_V) are top-only `ps`. (OP-ps_S′) has no ps* branch, because it is unsound.
+- No rule of the kernel has ps* as a premise.
+- ps* is "hd 0, or ps and both boundaries ps*". That is a recursive conjunction of `ps` judgments on a term and its boundary terms.
+- C1″, cited in §3.7 as forcing ps*, forces strongness to be read on every boundary. A conjunction of `ps` marks says exactly that.
+- The declaration form `(x : A)^{ps*}` also asserted marks on the earlier boundary terms of A, which a declaration cannot do. It amounts to marking x and the boundary variables `ps`.
+
+**Options.**
+- *A: keep ps* as a judgment.* It costs a second judgment and a declaration form whose meaning involves earlier terms, and it gains nothing derivable.
+- *B: make it a definition (adopted).* Every inv and ps judgment is unchanged. "Pseudo in P's sense" is still expressible.
+- *C: drop `ps` and keep only ps*.* This is less general. A pseudo modification between lax transformations could not be declared, and its naturality cells would lose invertibility (S47).
+
+**Agda** (type-checked locally, Agda 2.6.3, `--safe`), `Gray/MarksNoPsStar.agda`:
+- `forget-judge`: for every fuel, marks, context and term, `judge` with its ps* component dropped equals `judge₀`, the rule set with no ps* component.
+- `inv-same`, `ps-same`: hence every inv and ps judgment is unchanged.
+- `pss-def`, `pss-is-psStar`: the encoded ps* equals a predicate defined from `judge₀`'s ps alone.
+- The uniform rules (`Uniform/MarksRepaired`) never read the ps* field.
+- Independent honesty review: PASS WITH FIXES. All three fixes were comment wording and have been applied.
+
+**Spec.** §3.2 (the judgment list and declarations, plus the new definition paragraph), §3.4, §3.6, §3.7, §3.9, Q3.2 (now a surface question about a `pseudo` abbreviation), README.
+
+### 3.2 Free-object heads (S49(c))
+
+- S23 is closed: ⟦Γ⟧ := μ(Δ_Γ), LIFT_n is INIT's level n by Lemma U4.5 (argument level), and the Agda is `Binder/FreeAsInit`.
+- The §1.6 table still listed ⟦Γ⟧, η_{Γ,x} and ⟨–⟩ as kernel heads. Listing a primitive and its derivation side by side is exactly the vestigial pattern.
+- The rows are replaced by a paragraph: they are notation for INIT terms.
+- S26k (separate Agda heads `Binder.FreeObj`, `GenHeads`) is superseded as kernel work. Those modules stay as the record and as examples.
+- Removal costs nothing derivable. The INIT fragments that the Agda does not yet cover (S26b: rec_y and uni_y at cell variables) are formalization lag of INIT, already tracked.
+
+### 3.3 The law-set parameter (S49(d))
+
+- S48 left "V + S" in kernel descriptions: "side condition in V + S" (§8.1, §8.6), "Uniform V + S" (§5.0 table), F_{V+S} as the device (§3 preamble, §3.6), "over V + S" (§9 preamble), and the 𝕋 = V + S row of §2.2.
+- These are reworded to V, or to the side condition of §2.3.
+- Results that really quantify over all four law sets (r2's exactness "in all four settings", K73, Theorem D4) keep their form, since they are about those theories.
+- §2.3's own decision procedure still uses V + S(Δ) for the mixed-`ord` device, which is correct.
+
+### 3.4 `trunc n` as a scheme (S49(e))
+
+- `trunc n` had its own formers (fill, ctr) and rules (T-fill, T-inv, T-ctr), outside the scheme mechanism that §3.9 adopted for Inv, Ps and Grpd_k.
+- It has a scheme's shape: Trunc_n(C) := ∀ u, v parallel into C of level ≥ n + 1. ∃ f : u → v [Inv]. This is the same ∀-then-∃ nesting as Ps, whose ∀-clause ends in [Inv].
+- Read that way:
+  - (T-fill) and (T-ctr) are (S-∀) followed by (S-proj);
+  - fill and ctr are the projections;
+  - (T-inv) is (OBJ-k) through `trunc n ⇒ grpd_{n+1}`.
+- Spec §3.9 and §9.1 now say so. Nothing derivable changes, so no Agda work is needed. The Agda of the T-rules (`Trunc/`) is unchanged.
+
+## 4. Open candidates
+
+### 4.1 The `inv` clause list, (COH-cert), and where certificates live (S49(b))
+
+**Evidence.**
+- (COH) is "the forced value has `inv` in F(Δ, μ_γ)" (U1).
+- Every `inv` clause of (COH) is a lemma "in F(Δ, μ_γ) the value is invertible whenever …" (`unified-engine.md` §2.2). That is how each one is proved sound.
+- (COH-cert) is complete for that predicate: every invertible value has a finite certificate (`Uniform/CohCert.check-complete`).
+- So with (COH-cert) present, the clauses add **no derivable `inv` judgment**. They are decidable sufficient tests for something the kernel already derives.
+- That is the ⊢hpol situation, which §0.6 resolves by putting the test above the kernel.
+- `design-decisions.md` §6 recorded only the other direction: a decision procedure would make (COH-cert) redundant.
+
+**Options.**
+
+| | A: clauses + (COH-cert) (status quo) | B: (COH-cert) only in the kernel; clauses above it | C: U1 decided exactly, if S37(a) is positive |
+|---|---|---|---|
+| inv judgments derived | U1 | U1 | U1 |
+| kernel size | clause list + certificate checker | certificate checker | one decision procedure |
+| every inv coherence needs a certificate in the kernel | no | yes, supplied by the elaborator | no |
+| conservativity obligation | — | clause ⇒ certificate: clause soundness in F (paper) + `check-complete` (Agda) | — |
+| available now | yes | yes | waits on `free-model-invertibility-r4.md` |
+
+*Worked example.* For a composite f ; g of two `inv` 1-cells:
+- under A, (OP-inv) applies and no data is needed;
+- under B, the kernel derivation carries the certificate u = g⁻ ; f⁻ with two short derivations, which the elaborator emits from (OP-inv);
+- under C, the decision procedure accepts it.
+
+**Where the certificate lives.**
+- The spec said "the head carries a certificate". That makes two terms that differ only in their certificate distinct terms, contradicting "marks are proof-irrelevant judgments" (§3 preamble). It also disagrees with `design-decisions.md` §6, which calls the certificate a premise of the mark judgment.
+- The spec now says premise (§3.6). That is decisive, and it changes nothing derivable.
+- The next step is to make (COH-cert)'s certificate, inv-intro, `can` and (INV-clock) forms of the one evidence judgment Γ ⊢ t inv by e of §3.7. Today they are three certificate mechanisms.
+- (INV-clock) is a single special infinite-tower pattern. The general form is a cyclic (regular coinductive) certificate with a guard condition, of which the clock is one instance. Whether a decidable guard condition is sound for every cyclic certificate is the question to settle before the evidence layer leaves [proposal].
+
+**Why not decided now.**
+- C would replace both A and B, and its question is ready to send (`conjectures/outbox/free-model-invertibility-r4.md`).
+- B's cost, certificates in every kernel `inv` derivation, is only worth paying if C fails.
+
+**Plan.** If r4 is positive, take C. If it is negative, take B with evidence-form certificates.
+
+**Owner:** this thread (the analysis, and the cyclic-certificate guard question). r4 is ready for Anthony to send.
+
+### 4.2 Chapter 8 after one sort (S49(f))
+
+Under one sort (S40), with unit ⊤ = lim_ε and ⟦D⁰⟧ ≃ ⊤ (§8.1), four things look like leftovers of the two-sort design.
+- **GB-pt**, pt : ( ▸ ⟦D⁰⟧). ⟦D⁰⟧ = μ(X, x : ⊤ → X), and its generic model η_x : ⊤ → ⟦D⁰⟧ is a point by the unit row at ⊤. So pt looks derivable.
+- **The unit row at ⟦D⁰⟧** (§8.3) and **the unit row at ⊤** (§9.6). There are two unit rows for equivalent objects. The ⟦D⁰⟧ row should follow from the ⊤ row by precomposition with the equivalence ⊤ ≃ ⟦D⁰⟧ (INIT: ⊤ with the identity is the initial pointed object). That needs "precomposition with an equivalence is an equivalence of multimap spaces", which should follow from the cut rules but has not been checked.
+- **GB-probe**, p_{Δ,Θ}. By INIT on ⟦Δ⟧ and the right row, a multimap (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) is a Δ-model in ⟦Δ ⊗ Θ⟧/⟦Θ⟧. Its data are maps ⟦Θ⟧ ⊗ ⟦Dᵏ⟧ → ⟦Δ ⊗ Θ⟧ for the cells of Δ, which the generators f ⊗ θ of Δ ⊗ Θ supply through the cylinders of chapter 5. So p may be derivable. Whether the probe-pair row is then an equivalence is the substantive content (⟦Δ⟧ ⊗ ⟦Θ⟧ ≃ ⟦Δ ⊗ Θ⟧).
+- **The inv mode at a time slot** (§8.1, "an extra slot in the rightmost gap"). This is a second invertibility mechanism beside chapter 3's `inv` mark.
+
+**Removal costs.** Each removal shrinks the corolla and row list. GB-probe's removal would also make S40(c)'s ⊗-headed generators less special. None of the four is decisive yet: the first two need the equivalence-precomposition lemma, the third the INIT construction, the fourth an argument that `inv` marks on multimap cells give the same judgments.
+
+**Owner:** this thread (analysis). The rest of S40 (the multimap judgment itself, S40(b), (c)) belongs to the one-sort review, which is finished, so it is reported to the coordinator as unowned.
+
+### 4.3 Is V least for a reason in the aims? (S49(g))
+
+- V is least among **admissible** theories (§2.3): strict theories on the **T₁₂ signature** satisfying requirements 1–5.
+  - Requirements 3–5 state aims: directed interchange, recovery of two-tier L and CaTT, substitution.
+  - Requirements 1–2 are decision-device requirements: an explicit description, and support determining cells in the expanded basis.
+  - The signature (elementary χ for each k < l, Leibniz-signed naturality cells, higher cells between routes) is the research route's T₁₂.
+- A theory outside that class with fewer equalities between parallel cells would accept fewer coherence-case heads, and so would be more general by A2. Requirement 2 is an equality-adding condition.
+- So "V is the most general possible choice" (`design-decisions.md` §1.7) holds relative to a class whose boundary came partly from the research route. This is the same pattern as S48, at the level of the theory rather than the marks.
+- The aims-level question: for the weak models uniform L is meant for (objects whose own composition interchanges directedly, §2.3 "What uniform L adds"), is every V-coherence sound? If not, which class is the right one, and does it have a decidable least member?
+- Today soundness is proved for strict admissible algebras (by construction) and for two-tier models (by translation, Theorem 6.4). It is not proved for weak models with directed inner interchange.
+- **Not vestigial yet.** Requirements 1–2 have a reason in A5 (decidability), and no smaller sound theory is known.
+- **Owner:** this thread. The next step is the precise statement of the weak model class and of the soundness question. If an in-house attempt does not progress, it becomes a general outbox prompt (standards 2, 11, 12).
+
+### 4.4 Colimit heads (S37(e′))
+
+- colim_Γ[γ] := μ(Cocone(Γ; X)[γ]) is the reading (§6.3).
+- Deriving couni's user-facing coTr_n syntax from INIT in L needs Conjecture U4.6-L, which is in the outbox (`gray-catt-relative-coherence-steiner.md`).
+- If it holds, the colim heads leave the §1.6 table as the free-object heads did (§3.2). §1.6 now says so.
+- **Owner:** U46R, which is finished, so this is reported as unowned.
+
+## 5. Kept, and why
+
+- **`iord` and `ord`.** These are the lax / pseudo / strict steps for interchange inside an object. `ord` must act through the side condition (E13).
+- **The mixed-`ord` device.** It is a sound workaround until E15(a) gives the exact F_m test (r4).
+- **(L-×).** It has the maximal target class (proved), and without it there are no maps out of products.
+- **The forced lift.** It is the more general rule by A2 (§2.2).
+- **Generator support in V and basis support in 𝔉.** Each is forced in its row (§2.2).
+- **DES with two inverses.** This is ICaTT's form, the Inv scheme.
+- **Two-tier L.** It is an implemented checker and a point of the generality ordering, not kernel.
+- **The h-level clauses per former.** A syntax-directed judgment on object terms needs one clause per former.
+
+## 6. Owners
+
+| Item | Owner |
+|---|---|
+| S49(a) `ps*` | done (this thread) |
+| S49(b) clause list vs (COH-cert); evidence-form certificates; cyclic guard | this thread; r4 ready for Anthony to send |
+| S49(c) free-object heads | done (this thread) |
+| S49(d) "V + S" wording | done (this thread) |
+| S49(e) Trunc_n | done (this thread) |
+| S49(f) chapter 8 leftovers | this thread (analysis) |
+| S49(g) V's leastness and the weak model class | this thread |
+| S37(e′) colimit heads | ORPH (thread "Take over orphaned invertibility and colimit items"), since 2026-12-14 |
+| E15(a), S37(a) via r4 | ORPH, since 2026-12-14; r4 with the researchers |
+| S40(b), (c) | ORPH, since 2026-12-14 |

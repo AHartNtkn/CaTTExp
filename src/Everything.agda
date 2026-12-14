@@ -97,6 +97,8 @@ import CaTTExp.Gray.Biclosed.Steiner.LoopFree
 import CaTTExp.Gray.Biclosed.Steiner.LoopFreeTensor
 import CaTTExp.Gray.Biclosed.Steiner.LoopFreeExamples
 import CaTTExp.Gray.Biclosed.Steiner.LoopFreeObstruction
+import CaTTExp.Gray.Biclosed.Steiner.LoopFreeTensorOdd
+import CaTTExp.Gray.Biclosed.Steiner.LoopFreeOddExamples
 import CaTTExp.Gray.Biclosed.Mirror
 import CaTTExp.Gray.Biclosed.FunSets
 import CaTTExp.Gray.Biclosed.ShapeRow
@@ -344,6 +346,7 @@ import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples
 import CaTTExp.Gray.MarksPsRelax
 import CaTTExp.Gray.MarksPsRelaxExamples
+import CaTTExp.Gray.MarksNoPsStar
 import CaTTExp.Gray.MarksSaturation
 import CaTTExp.Gray.MarksTerm
 import CaTTExp.Gray.MarksTermSubst
@@ -362,6 +365,17 @@ import CaTTExp.SUExamples
 import CaTTExp.Surface.Conservativity
 import CaTTExp.Surface.HeadTranslation
 import CaTTExp.Surface.StrictInterchange
+import CaTTExp.Surface.SemistrictCounterexampleA
+import CaTTExp.Surface.Insertion
+import CaTTExp.Surface.InsertionExamples
+import CaTTExp.Surface.InsertionUnit
+import CaTTExp.Surface.InsertionComplete
+import CaTTExp.Surface.InsertionSupport
+import CaTTExp.Surface.InsertionRename
+import CaTTExp.Surface.InsertionAccept
+import CaTTExp.Surface.InsertionSupCtx
+import CaTTExp.Surface.InsertionClosure
+import CaTTExp.Surface.InsertionSide
 import CaTTExp.Surface.TheoremB
 import CaTTExp.Surface.WhiskerPure
 import CaTTExp.Surface.WhiskerGrayCheck
@@ -376,6 +390,8 @@ import CaTTExp.Surface.WhiskerImage
 import CaTTExp.Surface.ImageCatt
 import CaTTExp.Surface.TowerDim
 import CaTTExp.Surface.ImageGray
+import CaTTExp.Surface.ImageFree
+import CaTTExp.Surface.WhiskerFree
 import CaTTExp.Gray.WhiskerSigma
 import CaTTExp.Gray.SingleHomSide
 import CaTTExp.Gray.WhiskerSide
@@ -475,6 +491,8 @@ import CaTTExp.Uniform.GridPresent
 import CaTTExp.Uniform.WordPresent
 import CaTTExp.Uniform.SigP
 import CaTTExp.Uniform.FreeP
+import CaTTExp.Uniform.FreeAll
+import CaTTExp.Uniform.FreeUnit
 import CaTTExp.Uniform.FreeP0
 import CaTTExp.Uniform.SuppAlg
 import CaTTExp.Uniform.GrayTab
@@ -484,9 +502,11 @@ import CaTTExp.Uniform.InnerInv
 import CaTTExp.Uniform.CohCert
 import CaTTExp.Uniform.Marks
 import CaTTExp.Uniform.OrdCoh
+import CaTTExp.Uniform.OrdClosure
 import CaTTExp.Descent.PushoutNotUniversal
 import CaTTExp.Parametricity.LaxNaturalityFails
 import CaTTExp.Parametricity.InitParamNotCovariant
+import CaTTExp.Parametricity.BC2Cochains
 import CaTTExp.Descent.CocartLemmas
 import CaTTExp.Descent.DJOneTruncated
 -- F11f: HITs via INIT (notes/higher-inductive.md)
@@ -623,9 +643,11 @@ import CaTTExp.Uniform.MarksRepaired
 import CaTTExp.Uniform.Exact1
 import CaTTExp.Uniform.Exact1Gray
 import CaTTExp.Uniform.MarksRepairedClauses
+import CaTTExp.Uniform.NoSplitMarks
 import CaTTExp.Uniform.ObjectMarks
 import CaTTExp.Uniform.PartialCase
 import CaTTExp.Uniform.PartialComplete
+import CaTTExp.Uniform.SplitMark
 import CaTTExp.Uniform.SplitMarks
 import CaTTExp.Uniform.SplitMarksPerObject
 import CaTTExp.Dag.Table
@@ -637,3 +659,10 @@ import CaTTExp.Dag.Check
 import CaTTExp.Dag.QEq
 import CaTTExp.Dag.Run
 import CaTTExp.Dag.Sound
+import CaTTExp.Dag.TmEq
+import CaTTExp.Dag.ExTable
+import CaTTExp.Dag.ExSem
+import CaTTExp.Dag.RCTab
+import CaTTExp.Dag.ConeD
+import CaTTExp.Dag.ConeSim
+import CaTTExp.Dag.ConeRun

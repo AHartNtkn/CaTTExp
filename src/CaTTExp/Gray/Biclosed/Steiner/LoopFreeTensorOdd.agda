@@ -15,11 +15,10 @@
 -- applies.  Height:
 --   Hₙ (i, x) = h′ₙ x · Mₙ + [deg x ≤ n] h^a_{n − deg x} i,
 --   h′ₙ = h if γ = +, b ∸ h if γ = −.
--- `oddLF` is the theorem.  `OddHeight` is checked by evaluation for
--- the codes Dⁿ ⊗ 1 with n ≤ 3 (`LoopFreeOddExamples.odd-globe0..3`),
--- giving M ⊗ Dⁿ loop-free
--- for M = the 8-cell K of `LoopFree` (`KD-loopFree0..3`); a uniform
--- OddHeight for all globes is an open item.
+-- `oddLF` is the theorem.  `unitOdd` moves an OddHeight on an atom to
+-- the atom times the unit code.  `LoopFreeOddExamples.oddGlobe` gives
+-- an OddHeight on every globe, hence M ⊗ Dⁿ loop-free for every n and
+-- M = the 8-cell K of `LoopFree` (`KD-loopFree`).
 -- No postulates.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude using (Nat)
@@ -430,3 +429,54 @@ module _ (a : AC) (K : Code) (o : AtomOK a) (os : AllOK K)
 
   oddLF : LF.LoopFree BT
   oddLF = record { h = H ; up = up }
+
+------------------------------------------------------------------------
+-- An OddHeight on an atom gives one on the atom times the unit code
+
+module _ (a : AC) (o : AtomOK a) (OA : OddHeight (fbA a)) where
+  private
+    BA = fbA a
+    BT = codeFB (a ∷ [])
+    EA = enumA a
+    hA′ = OddHeight.h OA
+
+    CA : ∀ i → CD.CellData BA i
+    CA i = CD.Atom.atomCD BA (AtomOK.degs o) (AtomOK.chain o) (AtomOK.unital o) i
+
+    CT : ∀ u → CD.CellData BT u
+    CT u = code-CD (a ∷ []) (o ∷ᵒ []ᵒ) u
+
+    hT : El (a ∷ []) → Nat
+    hT (i , tt) = hA′ i
+
+    ∸-zero : ∀ p q → T (p <ℕ suc q) → p ∸ q ≡ 0
+    ∸-zero zero    zero    _ = refl
+    ∸-zero zero    (suc q) _ = refl
+    ∸-zero (suc p) zero    ()
+    ∸-zero (suc p) (suc q) l = ∸-zero p q l
+
+    -- a common cell of a unit-code face is one of the atom's face
+    toA : ∀ β q i j → NZ (LF.face BT β q (i , tt) (j , tt)) → (j ≡ i) ⊎ NZ (LF.face BA β q i j)
+    toA β q i j nz with ≤-or-> q (deg (a ∷ []) (i , tt))
+    ... | inj₁ lq with sel-nz ((degA a j + 0) ==ℕ q) (CD.CellData.ch (CA i) β (degA a j) j * 1)
+                      (T-subst (cong NZb (face-ch BT (CT (i , tt)) β q lq (j , tt))) nz)
+    ...   | e , p = inj₂ (face-nz BA (CA i) β q j
+                       (T-subst (cong (λ k → NZb (CD.CellData.ch (CA i) β k j))
+                                      (trans (sym (+-zero (degA a j))) (==-sound _ q e)))
+                                (nz-*ˡ (CD.CellData.ch (CA i) β (degA a j) j) 1 p)))
+    toA β q i j nz | inj₂ gq =
+      inj₁ (cong fst (sym (δ-nz (enumEl (a ∷ [])) (i , tt) (j , tt)
+        (T-subst (cong (λ k → NZb (SS.down BT β k (δ (enumEl (a ∷ [])) (i , tt)) (j , tt)))
+                       (∸-zero (deg (a ∷ []) (i , tt)) q (<-step (deg (a ∷ []) (i , tt)) q gq)))
+                 nz))))
+
+    supT : ∀ β (sup : ∀ q x y → NZ (LF.face BA (flip (suc q) β) q x y) → (y ≡ x) ⊎ T (if β then (hA′ x <ℕ hA′ y) else (hA′ y <ℕ hA′ x)))
+           q u v → NZ (LF.face BT (flip (suc q) β) q u v) → (v ≡ u) ⊎ T (if β then (hT u <ℕ hT v) else (hT v <ℕ hT u))
+    supT β sup q (i , tt) (j , tt) nz with toA (flip (suc q) β) q i j nz
+    ... | inj₁ e = inj₁ (cong (_, tt) e)
+    ... | inj₂ p with sup q i j p
+    ...   | inj₁ e = inj₁ (cong (_, tt) e)
+    ...   | inj₂ c = inj₂ c
+
+  unitOdd : OddHeight BT
+  unitOdd = record { h = hT ; sup⁺ = supT true (OddHeight.sup⁺ OA) ; sup⁻ = supT false (OddHeight.sup⁻ OA) }

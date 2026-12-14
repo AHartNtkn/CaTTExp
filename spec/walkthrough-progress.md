@@ -2,7 +2,7 @@
 
 Anthony's piece-by-piece walkthrough of `spec/`, run in the project thread *Walk me through the system spec*. One piece per message; the next piece starts only when Anthony says to continue. `[x]` covered, `[ ]` not yet. Questions he raised, and decisions he made on open surface questions, are logged under each piece (decisions are also recorded in the chapter and in `notes/open-issues.md` S6).
 
-Spec version at start: main @ 2d75c32 (2026-11-21).
+Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026-12-14 (main @ 64137c3) in the thread *Resume the spec walkthrough*.
 
 ## Chapter 0. Principles
 
@@ -44,7 +44,7 @@ Spec version at start: main @ 2d75c32 (2026-11-21).
 - [ ] 2.5 The two-tier fragment and the implemented checker
 - [ ] 2.6 The generality ordering
 - [ ] 2.7 Dualities
-- [ ] Q2.1 (surface question): Which setting a development starts in.
+- [x] Q2.1 (surface question): Which setting a development starts in. *Removed before it was walked (S31, 2026-11-24): file-level switch settings were replaced by per-object split marks; how those are supplied is part of Q3.3.*
 - [ ] Q2.2 (surface question): How a horizontal composite across objects is written.
 - [ ] Q2.3 (surface question): How a failed side condition is reported.
 

@@ -18,7 +18,8 @@
 --      one 2-cell A : a + b ⇒ c + d.
 --   * `K-steiner`: every Steiner condition of StrongSteiner except the
 --     strong loop-freeness check holds, by evaluation;
---   * `K-not-strong`: that check fails (A <₁ c <₁ y <₁ b <₁ A);
+--   * `K-not-strong`: that check fails, and `K-no-height`: no strong
+--     height exists, by the explicit cycle A <₁ c <₁ y <₁ b <₁ A;
 --   * `K-loopFree`: K is loop-free (explicit heights, checked);
 --   * `KK-cycle`: in K ⊗ K (the tensor code of TensorSteiner) the level-1
 --     relation has the 4-cycle y⊗A < b⊗d < A⊗y < c⊗a < y⊗A, so
@@ -119,6 +120,13 @@ module _ where
 
   K-not-strong : strongSteiner? ≡ false
   K-not-strong = refl
+
+  -- the explicit <₁-cycle A <₁ c <₁ y <₁ b <₁ A, so no strong height exists
+  K-cycle⁺ : Path⁺ A′ A′
+  K-cycle⁺ = _∷ᵖ_ {y = c′} tt (_∷ᵖ_ {y = y′} tt (_∷ᵖ_ {y = b′} tt (one tt)))
+
+  K-no-height : Height → ⊥
+  K-no-height H = acyclic H K-cycle⁺
 
 -- Heights: level 0 puts a, c below b, d; level 1 has no relations;
 -- levels ≥ 2 are vacuous, since K has no cell of degree > 2.

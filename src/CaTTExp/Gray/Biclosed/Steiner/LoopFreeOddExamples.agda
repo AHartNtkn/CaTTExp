@@ -2,17 +2,17 @@
 -- The order M ⊗ Dⁿ of spec §5.3.2 for M = the 8-cell K of `LoopFree`
 -- (ledger D3).
 --
--- `OddCheck` turns a finite Boolean check into an `OddHeight`: for
--- q below the top degree N the condition is evaluated, and for q ≥ N
--- every face ⟨x⟩^α_q is δ x, so a common cell is x itself.
--- `odd-globe n` is the odd-dual height on Dⁿ ⊗ 1 for n ≤ 3:
+-- `oddGlobe n` is an odd-dual height on Dⁿ, for every n:
 --   h top = n,
---   h (src q) = q if q odd, 2n − q if q even,
---   h (tgt q) = 2n − q if q odd, q if q even,
--- checked by evaluation.  With `LoopFreeTensorOdd.oddLF` this gives
--- K ⊗ Dⁿ loop-free (`KD-loopFree`), the order mirror of
--- `LoopFreeExamples.DK-loopFree`.  A uniform odd-dual height for all
--- n is an open item.
+--   h (src q) = n + (n ∸ q) if q even, q if q odd,
+--   h (tgt q) = q if q even, n + (n ∸ q) if q odd.
+-- Below deg x the face ⟨x⟩^β_q is the single side cell of level q
+-- (`faceG`), every cell x of degree d has d ≤ h x ≤ n + (n ∸ d)
+-- (`range`), and the cell in the odd-dual α-face at level q has height
+-- n + (n ∸ q) for α = + and q for α = − (`hO-side`).
+-- `LoopFreeTensorOdd.unitOdd` moves it to Dⁿ ⊗ 1, and `oddLF` gives
+-- K ⊗ Dⁿ loop-free for every n (`KD-loopFree`), the order mirror of
+-- `LoopFreeExamples.DK-loopFree`.
 -- No postulates.
 ------------------------------------------------------------------------
 module CaTTExp.Gray.Biclosed.Steiner.LoopFreeOddExamples where
@@ -22,7 +22,8 @@ open import CaTTExp.Gray.Biclosed.Steiner.Arith
 open import CaTTExp.Gray.Biclosed.Steiner.Sum
 open import CaTTExp.Gray.Biclosed.Steiner.Codes
 open import CaTTExp.Gray.Biclosed.Steiner.StrongSteiner
-open import CaTTExp.Gray.Biclosed.Steiner.GlobeSteiner using (globes-all)
+open import CaTTExp.Gray.Biclosed.Steiner.GlobeSteiner
+  using (globes-all; iterB; globe-down; globe-iter; ind-nz; gdeg-side)
 open import CaTTExp.Gray.Biclosed.Steiner.LoopFree
   using (module LF; KFB; K-steiner; K-loopFree)
 open import CaTTExp.Gray.Biclosed.Steiner.TensorSteiner (λ _ → KFB) using (codeFB)
@@ -30,23 +31,63 @@ open import CaTTExp.Gray.Biclosed.Steiner.TensorUnital (λ _ → KFB)
   using (AtomOK; AllOK; []ᵒ; _∷ᵒ_)
 open import CaTTExp.Gray.Biclosed.Steiner.LoopFreeTensor (λ _ → KFB) using (NZ)
 open import CaTTExp.Gray.Biclosed.Steiner.LoopFreeTensorOdd (λ _ → KFB)
-  using (OddHeight; oddLF)
+  using (OddHeight; oddLF; unitOdd)
 
 ------------------------------------------------------------------------
--- From a finite check to an OddHeight
+-- Arithmetic
 
 private
-  ∨-cases : ∀ {p q} → T (p ∨ q) → T p ⊎ T q
-  ∨-cases {true}  _ = inj₁ tt
-  ∨-cases {false} r = inj₂ r
+  ≤-refl : ∀ a → T (a <ℕ suc a)
+  ≤-refl zero    = tt
+  ≤-refl (suc a) = ≤-refl a
 
-  notT : ∀ {a} → T (not a) → T a → ⊥
-  notT {true} () _
+  le-lt : ∀ a b c → T (a <ℕ suc b) → T (b <ℕ c) → T (a <ℕ c)
+  le-lt zero    b       (suc c) _ _ = tt
+  le-lt (suc a) zero    c       () _
+  le-lt (suc a) (suc b) (suc c) p q = le-lt a b c p q
 
-  lt-or-ge : ∀ q N → T (q <ℕ N) ⊎ T (N <ℕ suc q)
+  lt-le : ∀ a b c → T (a <ℕ b) → T (b <ℕ suc c) → T (a <ℕ c)
+  lt-le zero    (suc b) (suc c) _ _ = tt
+  lt-le zero    (suc b) zero    _ ()
+  lt-le (suc a) (suc b) (suc c) p q = lt-le a b c p q
+  lt-le (suc a) (suc b) zero    _ ()
+
+  lt-or-ge : ∀ q d → T (q <ℕ d) ⊎ T (d <ℕ suc q)
   lt-or-ge q       zero    = inj₂ tt
-  lt-or-ge zero    (suc N) = inj₁ tt
-  lt-or-ge (suc q) (suc N) = lt-or-ge q N
+  lt-or-ge zero    (suc d) = inj₁ tt
+  lt-or-ge (suc q) (suc d) = lt-or-ge q d
+
+  ∸-zero : ∀ a q → T (a <ℕ suc q) → a ∸ q ≡ 0
+  ∸-zero zero    zero    _ = refl
+  ∸-zero zero    (suc q) _ = refl
+  ∸-zero (suc a) zero    ()
+  ∸-zero (suc a) (suc q) p = ∸-zero a q p
+
+  -- q < d gives d ∸ q = suc k and d = suc k + q
+  ∸-pos : ∀ d q → T (q <ℕ d) → Σ Nat (λ k → (d ∸ q ≡ suc k) × (d ≡ suc k + q))
+  ∸-pos (suc d) zero    _ = d , refl , cong suc (sym (+-zero d))
+  ∸-pos (suc d) (suc q) p with ∸-pos d q p
+  ... | k , e , f = k , e , trans (cong suc f) (cong suc (sym (+-suc k q)))
+
+  -- a < b ≤ m gives m ∸ b < m ∸ a
+  ∸-anti : ∀ m a b → T (a <ℕ b) → T (b <ℕ suc m) → T ((m ∸ b) <ℕ (m ∸ a))
+  ∸-anti (suc m) zero    (suc b) _ q = ∸-lt′ m b
+    where ∸-lt′ : ∀ P r → T ((P ∸ r) <ℕ suc P)
+          ∸-lt′ zero    zero    = tt
+          ∸-lt′ zero    (suc r) = tt
+          ∸-lt′ (suc P) zero    = ≤-refl P
+          ∸-lt′ (suc P) (suc r) = st (P ∸ r) (suc P) (∸-lt′ P r)
+            where st : ∀ a b → T (a <ℕ b) → T (a <ℕ suc b)
+                  st zero    b       _ = tt
+                  st (suc a) zero    ()
+                  st (suc a) (suc b) p = st a b p
+  ∸-anti (suc m) (suc a) (suc b) p q = ∸-anti m a b p q
+  ∸-anti zero    zero    (suc b) _ ()
+  ∸-anti zero    (suc a) (suc b) _ ()
+
+  le-+ : ∀ a b → T (a <ℕ suc (a + b))
+  le-+ zero    b = tt
+  le-+ (suc a) b = le-+ a b
 
   le-trans : ∀ a b c → T (a <ℕ suc b) → T (b <ℕ suc c) → T (a <ℕ suc c)
   le-trans zero    b       c       _ _ = tt
@@ -54,13 +95,14 @@ private
   le-trans (suc a) (suc b) zero    _ ()
   le-trans (suc a) (suc b) (suc c) p q = le-trans a b c p q
 
-  ∸-zero : ∀ a q → T (a <ℕ suc q) → a ∸ q ≡ 0
-  ∸-zero zero    q       _ = ∸-zeroˡ q
-    where ∸-zeroˡ : ∀ q → zero ∸ q ≡ 0
-          ∸-zeroˡ zero    = refl
-          ∸-zeroˡ (suc q) = refl
-  ∸-zero (suc a) zero    ()
-  ∸-zero (suc a) (suc q) p = ∸-zero a q p
+  lt-le′ : ∀ a b → T (a <ℕ b) → T (a <ℕ suc b)
+  lt-le′ zero    b       _ = tt
+  lt-le′ (suc a) zero    ()
+  lt-le′ (suc a) (suc b) p = lt-le′ a b p
+
+  <-+l : ∀ a b c → T (b <ℕ c) → T (a + b <ℕ a + c)
+  <-+l zero    b c p = p
+  <-+l (suc a) b c p = <-+l a b c p
 
   δ-nz : ∀ {A : Set} (E : Enum A) x y → NZ (δ E x y) → x ≡ y
   δ-nz E x y p = go (eqb E x y) refl p
@@ -69,87 +111,129 @@ private
       go true  e _ = eqb-sound E (subst T (sym e) tt)
       go false e ()
 
-module OddCheck (B : FB) (N : Nat) (h : Cell B → Nat) where
-  private
-    E  = enumC B
-    cs = els E
+------------------------------------------------------------------------
+-- The odd-dual height on a globe, for every n
 
-  cmp : Bool → Cell B → Cell B → Bool
-  cmp true  x y = h x <ℕ h y
-  cmp false x y = h y <ℕ h x
+toℕ-< : ∀ {n} (i : Fin n) → T (toℕ i <ℕ n)
+toℕ-< {suc n} fz     = tt
+toℕ-< {suc n} (fs i) = toℕ-< i
 
-  -- every common cell of the odd-dual α-face at level q is x or moves h
-  okq : Bool → Nat → Bool
-  okq α q = allb cs (λ x → allb cs (λ y →
-              (LF.face B (flip (suc q) α) q x y ==ℕ 0) ∨ eqb E y x ∨ cmp α x y))
+-- h top = n; the "high" cell of level q (src q for even q, tgt q for
+-- odd q) gets n + (n ∸ q), the "low" one gets q
+hO : ∀ n → GCell n → Nat
+hO n top     = n
+hO n (src i) = if even (toℕ i) then (n + (n ∸ toℕ i)) else toℕ i
+hO n (tgt i) = if even (toℕ i) then toℕ i else (n + (n ∸ toℕ i))
 
-  bounded : Bool
-  bounded = allb cs (λ x → fdeg B x <ℕ suc N)
+private
+  gdeg-≤ : ∀ {n} (x : GCell n) → T (gdeg x <ℕ suc n)
+  gdeg-≤ {n} top = ≤-refl n
+  gdeg-≤ {n} (src i) = lt-le′ (toℕ i) n (toℕ-< i)
+  gdeg-≤ {n} (tgt i) = lt-le′ (toℕ i) n (toℕ-< i)
 
-  module _ (bnd : T bounded) (chk : ∀ α q → T (q <ℕ N) → T (okq α q)) where
-    private
-      sup : ∀ α q x y → NZ (LF.face B (flip (suc q) α) q x y) → (y ≡ x) ⊎ T (cmp α x y)
-      sup α q x y nz with lt-or-ge q N
-      ... | inj₁ lt with ∨-cases {LF.face B (flip (suc q) α) q x y ==ℕ 0}
-                           (allE E _ (allE E _ (chk α q lt) x) y)
-      ...   | inj₁ z = ⊥-elim (notT nz z)
-      ...   | inj₂ r with ∨-cases {eqb E y x} r
-      ...     | inj₁ e = inj₁ (eqb-sound E e)
-      ...     | inj₂ c = inj₂ c
-      sup α q x y nz | inj₂ ge =
-        inj₁ (sym (δ-nz E x y
-          (subst (λ k → NZ (SS.down B (flip (suc q) α) k (δ E x) y))
-                 (∸-zero (fdeg B x) q
-                   (le-trans (fdeg B x) N q (allE E (λ x → fdeg B x <ℕ suc N) bnd x) ge))
-                 nz)))
+  -- deg x ≤ h x ≤ n + (n ∸ deg x)
+  range : ∀ {n} (x : GCell n) → T (gdeg x <ℕ suc (hO n x)) × T (hO n x <ℕ suc (n + (n ∸ gdeg x)))
+  range {n} top = ≤-refl n , le-+ n (n ∸ n)
+  range {n} (src i) = go (even (toℕ i))
+    where
+      lo : T (toℕ i <ℕ suc (n + (n ∸ toℕ i)))
+      lo = le-trans (toℕ i) n (n + (n ∸ toℕ i)) (lt-le′ (toℕ i) n (toℕ-< i)) (le-+ n (n ∸ toℕ i))
+      go : ∀ b → T (toℕ i <ℕ suc (if b then (n + (n ∸ toℕ i)) else toℕ i)) ×
+                 T ((if b then (n + (n ∸ toℕ i)) else toℕ i) <ℕ suc (n + (n ∸ toℕ i)))
+      go true  = lo , ≤-refl (n + (n ∸ toℕ i))
+      go false = ≤-refl (toℕ i) , lo
+  range {n} (tgt i) = go (even (toℕ i))
+    where
+      lo : T (toℕ i <ℕ suc (n + (n ∸ toℕ i)))
+      lo = le-trans (toℕ i) n (n + (n ∸ toℕ i)) (lt-le′ (toℕ i) n (toℕ-< i)) (le-+ n (n ∸ toℕ i))
+      go : ∀ b → T (toℕ i <ℕ suc (if b then toℕ i else (n + (n ∸ toℕ i)))) ×
+                 T ((if b then toℕ i else (n + (n ∸ toℕ i))) <ℕ suc (n + (n ∸ toℕ i)))
+      go true  = ≤-refl (toℕ i) , lo
+      go false = lo , ≤-refl (n + (n ∸ toℕ i))
 
-    oddHeight : OddHeight B
-    oddHeight = record { h = h ; sup⁺ = sup true ; sup⁻ = sup false }
+  even-suc : ∀ d → even (suc d) ≡ not (even d)
+  even-suc zero          = refl
+  even-suc (suc zero)    = refl
+  even-suc (suc (suc d)) = even-suc d
+
+  -- the cell of level q in the odd-dual α-face is high for α = +, low for α = −
+  hO-side : ∀ {n} α (j : Fin n) →
+            hO n (side (flip (suc (toℕ j)) α) j) ≡ (if α then (n + (n ∸ toℕ j)) else toℕ j)
+  hO-side {n} α j = go α (even (toℕ j)) (even-suc (toℕ j)) refl
+    where
+      go : ∀ α b → even (suc (toℕ j)) ≡ not b → even (toℕ j) ≡ b →
+           hO n (side (flip (suc (toℕ j)) α) j) ≡ (if α then (n + (n ∸ toℕ j)) else toℕ j)
+      go true  true  es ev rewrite es | ev = refl
+      go true  false es ev rewrite es | ev = refl
+      go false true  es ev rewrite es | ev = refl
+      go false false es ev rewrite es | ev = refl
+
+  gb-side : ∀ {n} β (x w : GCell n) → gb β x ≡ just w → Σ (Fin n) (λ j → w ≡ side β j)
+  gb-side {zero}  β top          w ()
+  gb-side {suc m} β top          _ refl = fromℕ m , refl
+  gb-side         β (src fz)     w ()
+  gb-side         β (src (fs i)) _ refl = inject₁ i , refl
+  gb-side         β (tgt fz)     w ()
+  gb-side         β (tgt (fs i)) _ refl = inject₁ i , refl
+
+  iter-side : ∀ n β k (m : Maybe (GCell n)) w → iterB n β (suc k) m ≡ just w → Σ (Fin n) (λ j → w ≡ side β j)
+  iter-side n β k m w e with iterB n β k m
+  ... | nothing = ⊥-elim (nj e)
+    where nj : nothing ≡ just w → ⊥
+          nj ()
+  ... | just v  = gb-side β v w e
+
+  just-inj : ∀ {A : Set} {a b : A} → just a ≡ just b → a ≡ b
+  just-inj refl = refl
+
+  -- below the degree of x, a face of a globe cell is one side cell of level q
+  faceG : ∀ n β q (x y : GCell n) → T (q <ℕ gdeg x) → NZ (LF.face (globeFB n) β q x y) →
+          Σ (Fin n) (λ j → (y ≡ side β j) × (toℕ j ≡ q))
+  faceG n β q x y lq nz with ∸-pos (gdeg x) q lq
+  ... | k , e , f with globe-iter n β (suc k) q x f
+  ...   | w , iw , dw with iter-side n β k (just x) y (ey k e)
+    where
+      ey : ∀ k → gdeg x ∸ q ≡ suc k → iterB n β (suc k) (just x) ≡ just y
+      ey k e = ind-nz n (iterB n β (suc k) (just x)) y
+                 (subst NZ (globe-down n β (suc k) (just x) y)
+                   (subst (λ k′ → NZ (SS.down (globeFB n) β k′ (ind (enumG n) (just x)) y)) e nz))
+  ...     | j , yj = j , yj , trans (sym (gdeg-side β j)) (trans (cong gdeg (sym yj)) (trans (cong gdeg yw) dw))
+    where
+      yw : y ≡ w
+      yw = just-inj (trans (sym (ind-nz n (iterB n β (suc k) (just x)) y
+                 (subst NZ (globe-down n β (suc k) (just x) y)
+                   (subst (λ k′ → NZ (SS.down (globeFB n) β k′ (ind (enumG n) (just x)) y)) e nz)))) iw)
+
+  cmpO : ∀ n → Bool → GCell n → GCell n → Bool
+  cmpO n true  x y = hO n x <ℕ hO n y
+  cmpO n false x y = hO n y <ℕ hO n x
+
+  supO : ∀ n α q (x y : GCell n) → NZ (LF.face (globeFB n) (flip (suc q) α) q x y) → (y ≡ x) ⊎ T (cmpO n α x y)
+  supO n α q x y nz with lt-or-ge q (gdeg x)
+  ... | inj₂ ge =
+    inj₁ (sym (δ-nz (enumG n) x y
+      (subst (λ k → NZ (SS.down (globeFB n) (flip (suc q) α) k (δ (enumG n) x) y))
+             (∸-zero (gdeg x) q ge) nz)))
+  ... | inj₁ lq with faceG n (flip (suc q) α) q x y lq nz
+  ...   | j , refl , refl = inj₂ (go α (hO-side α j) (range x))
+    where
+      d = gdeg x
+      q′ = toℕ j
+      go : ∀ α → hO n (side (flip (suc q′) α) j) ≡ (if α then (n + (n ∸ q′)) else q′) →
+           T (d <ℕ suc (hO n x)) × T (hO n x <ℕ suc (n + (n ∸ d))) →
+           T (cmpO n α x (side (flip (suc q′) α) j))
+      go true  e (_ , hi) =
+        subst (λ v → T (hO n x <ℕ v)) (sym e)
+          (le-lt (hO n x) (n + (n ∸ d)) (n + (n ∸ q′)) hi
+            (<-+l n (n ∸ d) (n ∸ q′) (∸-anti n q′ d lq (gdeg-≤ x))))
+      go false e (lo , _) =
+        subst (λ v → T (v <ℕ hO n x)) (sym e) (lt-le q′ d (hO n x) lq lo)
+
+oddGlobe : ∀ n → OddHeight (globeFB n)
+oddGlobe n = record { h = hO n ; sup⁺ = supO n true ; sup⁻ = supO n false }
 
 ------------------------------------------------------------------------
--- The odd-dual height on a globe
-
-DG : Nat → FB
-DG n = codeFB (globe n ∷ [])
-
-hD : ∀ n → Cell (DG n) → Nat
-hD n (top   , _) = n
-hD n (src i , _) = if even (toℕ i) then ((n + n) ∸ toℕ i) else toℕ i
-hD n (tgt i , _) = if even (toℕ i) then toℕ i else ((n + n) ∸ toℕ i)
-
-module OG (n : Nat) = OddCheck (DG n) n (hD n)
-
-odd-globe0 : OddHeight (DG 0)
-odd-globe0 = OG.oddHeight 0 tt c
-  where c : ∀ α q → T (q <ℕ 0) → T (OG.okq 0 α q)
-        c α q ()
-
-odd-globe1 : OddHeight (DG 1)
-odd-globe1 = OG.oddHeight 1 tt c
-  where c : ∀ α q → T (q <ℕ 1) → T (OG.okq 1 α q)
-        c true  zero _ = tt
-        c false zero _ = tt
-
-odd-globe2 : OddHeight (DG 2)
-odd-globe2 = OG.oddHeight 2 tt c
-  where c : ∀ α q → T (q <ℕ 2) → T (OG.okq 2 α q)
-        c true  zero       _ = tt
-        c false zero       _ = tt
-        c true  (suc zero) _ = tt
-        c false (suc zero) _ = tt
-
-odd-globe3 : OddHeight (DG 3)
-odd-globe3 = OG.oddHeight 3 tt c
-  where c : ∀ α q → T (q <ℕ 3) → T (OG.okq 3 α q)
-        c true  zero             _ = tt
-        c false zero             _ = tt
-        c true  (suc zero)       _ = tt
-        c false (suc zero)       _ = tt
-        c true  (suc (suc zero)) _ = tt
-        c false (suc (suc zero)) _ = tt
-
-------------------------------------------------------------------------
--- K ⊗ Dⁿ is loop-free for n ≤ 3
+-- K ⊗ Dⁿ is loop-free for every n
 
 private
   module SK = SS KFB
@@ -177,18 +261,10 @@ private
                  ; chain = SS.StrongSteiner.chain (globes-all n)
                  ; unital = SS.StrongSteiner.unital (globes-all n) }
 
-  KD : ∀ n → OddHeight (DG n) → LF.LoopFree (codeFB (named 0 ∷ globe n ∷ []))
+  KD : ∀ n → OddHeight (codeFB (globe n ∷ [])) → LF.LoopFree (codeFB (named 0 ∷ globe n ∷ []))
   KD n OK = oddLF (named 0) (globe n ∷ []) okK (okG n ∷ᵒ []ᵒ) K-loopFree OK
 
-KD-loopFree0 : LF.LoopFree (codeFB (named 0 ∷ globe 0 ∷ []))
-KD-loopFree0 = KD 0 odd-globe0
-
-KD-loopFree1 : LF.LoopFree (codeFB (named 0 ∷ globe 1 ∷ []))
-KD-loopFree1 = KD 1 odd-globe1
-
-KD-loopFree2 : LF.LoopFree (codeFB (named 0 ∷ globe 2 ∷ []))
-KD-loopFree2 = KD 2 odd-globe2
-
-KD-loopFree3 : LF.LoopFree (codeFB (named 0 ∷ globe 3 ∷ []))
-KD-loopFree3 = KD 3 odd-globe3
+-- K ⊗ Dⁿ is loop-free for every n
+KD-loopFree : ∀ n → LF.LoopFree (codeFB (named 0 ∷ globe n ∷ []))
+KD-loopFree n = KD n (unitOdd (globe n) (okG n) (oddGlobe n))
 

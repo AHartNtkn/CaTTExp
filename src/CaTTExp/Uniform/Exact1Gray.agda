@@ -95,11 +95,9 @@ module Discharge (gens : List Gen) (wf : WF gens)
     ... | no ne    | _        = no λ { refl → ne refl }
     ... | yes _    | no ne    = no λ { refl → ne refl }
 
-  -- Given CmpNF4: the 1-cells of P are exactly the valid paths, and
-  -- their equality is decidable.
-  module Decide (c4 : CmpNF4) where
-    open Main c4 public
-
+  -- The 1-cells of P are exactly the valid paths, and their equality
+  -- is decidable.
+  module Decide where
     Path1 : Tm → Set
     Path1 x = Σ String λ a → Σ (List String) λ fs → Σ String λ b → VPath a fs b × (x ≐ reify a fs)
 
@@ -113,3 +111,45 @@ module Discharge (gens : List Gen) (wf : WF gens)
 
     dec1 : ∀ {x y} → Typed x → dim x ≡ 1 → Typed y → dim y ≡ 1 → Dec (x ≐ y)
     dec1 tx dx ty dy = decide (cell1 tx dx) (cell1 ty dy)
+
+------------------------------------------------------------------------
+-- Example: a --f, f′--> b --g--> c with α : f ⇒ f′. The hypotheses are
+-- checked by computation. The composites f·g and f′·g are distinct
+-- 1-cells, and every typed 1-cell (for instance the source of the
+-- whiskering α ▷ g) is ≐ to one of the paths of the diagram.
+
+module ExampleE1 where
+  open import Agda.Builtin.String using (primStringEquality)
+
+  gs : List Gen
+  gs = gen "a" 0 "" "" ∷ gen "b" 0 "" "" ∷ gen "c" 0 "" "" ∷
+       gen "f" 1 "a" "b" ∷ gen "f'" 1 "a" "b" ∷ gen "g" 1 "b" "c" ∷
+       gen "alpha" 2 "f" "f'" ∷ []
+
+  private
+    uniq : ∀ {g} → g ∈L gs → lookupG gs (gname g) ≡ just g
+    uniq here = refl
+    uniq (there here) = refl
+    uniq (there (there here)) = refl
+    uniq (there (there (there here))) = refl
+    uniq (there (there (there (there here)))) = refl
+    uniq (there (there (there (there (there here))))) = refl
+    uniq (there (there (there (there (there (there here)))))) = refl
+    uniq (there (there (there (there (there (there (there ()))))))) 
+
+  open Discharge gs (wf-sound gs tt) tt uniq
+  open Free opsP eqsP gs using (_≐_)
+
+  pf : VPath "a" ("f" ∷ "g" ∷ []) "c"
+  pf  = vcons (gen "f" 1 "a" "b") (there (there (there here))) refl
+          (vcons (gen "g" 1 "b" "c") (there (there (there (there (there here))))) refl
+            (vnil (gen "c" 0 "" "" , there (there here) , refl , refl)))
+
+  pg : VPath "a" ("f'" ∷ "g" ∷ []) "c"
+  pg = vcons (gen "f'" 1 "a" "b") (there (there (there (there here)))) refl
+         (vcons (gen "g" 1 "b" "c") (there (there (there (there (there here))))) refl
+           (vnil (gen "c" 0 "" "" , there (there here) , refl , refl)))
+
+  fg≠f′g : ¬ (comp 1 (v 1 "f") (v 1 "g") ≐ comp 1 (v 1 "f'") (v 1 "g"))
+  fg≠f′g d with snd (path-inj pf pg d)
+  ... | ()

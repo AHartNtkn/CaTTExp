@@ -10,24 +10,26 @@
 --   * every typed 1-cell is ≐ to the composite of a valid path of
 --     1-generators, or to the identity of a 0-generator   (`cell1`);
 --   * two valid paths give ≐ cells only if they are the same path
---     (`path-inj`, through the Gray model of FreeGray).
+--     (`Exact1Gray.path-inj`, through the Gray model of FreeGray).
 --
 -- So the 1-cells of P on a pasting diagram are exactly its paths, and
--- equality of 1-cells is decided by comparing paths (`dec1`).
+-- equality of 1-cells is decided by comparing paths (`Exact1Gray.dec1`).
 --
 -- The proof is by induction on Typed with the invariant NF: a 0-cell
 -- is ≐ to a 0-generator, a 1-cell is ≐ to a path, and a cell of
 -- dimension n ≥ 2 has both of its (n−1)-faces satisfying NF. The
 -- generator and face cases are direct. In the operation case, each
 -- operation of P must preserve NF: given NF of the arguments, NF of
--- the result. For the twenty sesquicategory operations of degrees
--- 1–4 this is proved here (`sesquiNF`), and also for χ (`chiNF`). For
--- r, t, ι and h it is a hypothesis (`CmpNF4`): their boundaries are
--- composites of 3-cells, and typing those composites needs equalities
--- of 2-cells, which is the degree-2 step. So the degree-1 theorem for
--- all of FreeP is stated over `CmpNF4`, and it holds unconditionally
--- for the free sesquicategory part (terms built without r, t, ι, h,
--- see `typed-NF`'s use of the hypothesis).
+-- the result (`allNF`). This is proved for all 25 operations of P
+-- through degree four: the twenty sesquicategory operations, χ, and
+-- r, t, ι, h (`NF-r`, `NF-t`, `NF-iota`, `NF-h`). For the comparisons
+-- of degree four, the boundaries are composites of 3-cells, so their
+-- typing needs a few equalities of 2-cells, derived from the
+-- operations' boundaries, globularity and congruence. The theorem
+-- (`typed-NF`, `cell0`, `cell1`, opened from `Main cmpNF4`) has no
+-- hypothesis beyond the generator list being well formed and sep0;
+-- Exact1Gray discharges sep0 and proves distinctness (`path-inj`) and
+-- decidability (`dec1`) from FreeGray's model.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Join.Quiver using (_⊎_; inj₁; inj₂; Dec; yes; no)
@@ -583,7 +585,7 @@ module OnGens (gens : List Gen) (wf : WF gens)
     g2 = ≐-trans g (globS2 ty dy)
 
   ----------------------------------------------------------------------
-  -- Every operation preserves NF, given r, t, ι and h.
+  -- Every operation preserves NF.
 
   NFargs : Sub → List Tm → Set
   NFargs σ as = ∀ {a} → a ∈L as → NF (dim a) (σ (varName a))
@@ -592,7 +594,8 @@ module OnGens (gens : List Gen) (wf : WF gens)
   OpNF o = ∀ {σ} → ArgsOK σ (OpSpec.args o) → GuardsOK σ (OpSpec.guardsO o) → NFargs σ (OpSpec.args o) →
            NF (dim (OpSpec.applied o)) (sub σ (OpSpec.applied o))
 
-  -- The open part: the four comparison operations of degree four.
+  -- The four comparison operations of degree four, proved below
+  -- (`cmpNF4`); kept as a record so that `allNF` can be stated first.
   record CmpNF4 : Set where
     field
       r-nf    : OpNF (fst (pk 21))
@@ -637,7 +640,8 @@ module OnGens (gens : List Gen) (wf : WF gens)
   allNF c (there (there (there (there (there (there (there (there (there (there (there (there (there (there (there (there (there (there (there (there (there (there (there (there (there ())))))))))))))))))))))))))
 
   ----------------------------------------------------------------------
-  -- The theorem: every typed term satisfies NF (given CmpNF4).
+  -- The theorem: every typed term satisfies NF, for any proof that the
+  -- four degree-four comparisons preserve NF (instantiated by cmpNF4).
 
   private
     isVar : Tm → Bool
@@ -684,3 +688,402 @@ module OnGens (gens : List Gen) (wf : WF gens)
             Σ String λ a → Σ (List String) λ fs → Σ String λ b → VPath a fs b × (x ≐ reify a fs)
     cell1 {x} d e = subst (λ k → NF k x) e (typed-NF d)
 
+
+  ----------------------------------------------------------------------
+  -- Boundaries, typing and congruence of the whiskerings and composites
+  -- that occur in the boundaries of r, t, ι, h.
+
+  module _ {U F : Tm} (tu : Typed U) (tf : Typed F) where
+    private
+      a2 : ∀ {p q} → dim U ≡ p → dim F ≡ q → ArgsOK (σ2 U F) (v p "x0" ∷ v q "x1" ∷ [])
+      a2 du df = args2 tu du tf df
+      a2′ : ∀ {p q} → dim F ≡ p → dim U ≡ q → ArgsOK (σ2 F U) (v p "x0" ∷ v q "x1" ∷ [])
+      a2′ df du = args2 tf df tu du
+
+    -- left2_3 (opsP 10): U : 2-cell, F : 3-cell.
+    typed-lft23 : dim U ≡ 2 → dim F ≡ 3 → tF 2 U ≐ sF 2 (sF 3 F) → Typed (lft 2 3 U F)
+    typed-lft23 du df g = t-op {σ = σ2 U F} (snd (pk 10)) refl (a2 du df) (λ { here → g })
+    src-lft23 : dim U ≡ 2 → dim F ≡ 3 → tF 2 U ≐ sF 2 (sF 3 F) → sF 3 (lft 2 3 U F) ≐ comp 2 U (sF 3 F)
+    src-lft23 du df g = ≐-src {σ = σ2 U F} (snd (pk 10)) refl (a2 du df) (λ { here → g })
+    tgt-lft23 : dim U ≡ 2 → dim F ≡ 3 → tF 2 U ≐ sF 2 (sF 3 F) → tF 3 (lft 2 3 U F) ≐ comp 2 U (tF 3 F)
+    tgt-lft23 du df g = ≐-tgt {σ = σ2 U F} (snd (pk 10)) refl (a2 du df) (λ { here → g })
+
+    -- right2_3 (opsP 11): F : 3-cell, U : 2-cell.
+    typed-rgt23 : dim F ≡ 3 → dim U ≡ 2 → tF 2 (tF 3 F) ≐ sF 2 U → Typed (rgt 2 3 F U)
+    typed-rgt23 df du g = t-op {σ = σ2 F U} (snd (pk 11)) refl (a2′ df du) (λ { here → g })
+    src-rgt23 : dim F ≡ 3 → dim U ≡ 2 → tF 2 (tF 3 F) ≐ sF 2 U → sF 3 (rgt 2 3 F U) ≐ comp 2 (sF 3 F) U
+    src-rgt23 df du g = ≐-src {σ = σ2 F U} (snd (pk 11)) refl (a2′ df du) (λ { here → g })
+    tgt-rgt23 : dim F ≡ 3 → dim U ≡ 2 → tF 2 (tF 3 F) ≐ sF 2 U → tF 3 (rgt 2 3 F U) ≐ comp 2 (tF 3 F) U
+    tgt-rgt23 df du g = ≐-tgt {σ = σ2 F U} (snd (pk 11)) refl (a2′ df du) (λ { here → g })
+
+    -- left1_3 (opsP 8): U : 1-cell, F : 3-cell.
+    typed-lft13 : dim U ≡ 1 → dim F ≡ 3 → tF 1 U ≐ sF 1 (sF 2 (sF 3 F)) → Typed (lft 1 3 U F)
+    typed-lft13 du df g = t-op {σ = σ2 U F} (snd (pk 8)) refl (a2 du df) (λ { here → g })
+    src-lft13 : dim U ≡ 1 → dim F ≡ 3 → tF 1 U ≐ sF 1 (sF 2 (sF 3 F)) → sF 3 (lft 1 3 U F) ≐ lft 1 2 U (sF 3 F)
+    src-lft13 du df g = ≐-src {σ = σ2 U F} (snd (pk 8)) refl (a2 du df) (λ { here → g })
+    tgt-lft13 : dim U ≡ 1 → dim F ≡ 3 → tF 1 U ≐ sF 1 (sF 2 (sF 3 F)) → tF 3 (lft 1 3 U F) ≐ lft 1 2 U (tF 3 F)
+    tgt-lft13 du df g = ≐-tgt {σ = σ2 U F} (snd (pk 8)) refl (a2 du df) (λ { here → g })
+
+    -- right1_3 (opsP 9): F : 3-cell, U : 1-cell.
+    typed-rgt13 : dim F ≡ 3 → dim U ≡ 1 → tF 1 (tF 2 (tF 3 F)) ≐ sF 1 U → Typed (rgt 1 3 F U)
+    typed-rgt13 df du g = t-op {σ = σ2 F U} (snd (pk 9)) refl (a2′ df du) (λ { here → g })
+    src-rgt13 : dim F ≡ 3 → dim U ≡ 1 → tF 1 (tF 2 (tF 3 F)) ≐ sF 1 U → sF 3 (rgt 1 3 F U) ≐ rgt 1 2 (sF 3 F) U
+    src-rgt13 df du g = ≐-src {σ = σ2 F U} (snd (pk 9)) refl (a2′ df du) (λ { here → g })
+    tgt-rgt13 : dim F ≡ 3 → dim U ≡ 1 → tF 1 (tF 2 (tF 3 F)) ≐ sF 1 U → tF 3 (rgt 1 3 F U) ≐ rgt 1 2 (tF 3 F) U
+    tgt-rgt13 df du g = ≐-tgt {σ = σ2 F U} (snd (pk 9)) refl (a2′ df du) (λ { here → g })
+
+  module _ {X Y : Tm} (tx : Typed X) (ty : Typed Y) where
+    -- comp3 (opsP 7) and χ (opsP 20).
+    typed-comp3 : dim X ≡ 3 → dim Y ≡ 3 → tF 3 X ≐ sF 3 Y → Typed (comp 3 X Y)
+    typed-comp3 dx dy g = t-op {σ = σ2 X Y} (snd (pk 7)) refl (args2 tx dx ty dy) (λ { here → g })
+    src-comp3 : dim X ≡ 3 → dim Y ≡ 3 → tF 3 X ≐ sF 3 Y → sF 3 (comp 3 X Y) ≐ sF 3 X
+    src-comp3 dx dy g = ≐-src {σ = σ2 X Y} (snd (pk 7)) refl (args2 tx dx ty dy) (λ { here → g })
+    tgt-comp3 : dim X ≡ 3 → dim Y ≡ 3 → tF 3 X ≐ sF 3 Y → tF 3 (comp 3 X Y) ≐ tF 3 Y
+    tgt-comp3 dx dy g = ≐-tgt {σ = σ2 X Y} (snd (pk 7)) refl (args2 tx dx ty dy) (λ { here → g })
+
+    typed-chi : dim X ≡ 2 → dim Y ≡ 2 → tF 1 (tF 2 X) ≐ sF 1 (sF 2 Y) → Typed (cmp chiO X Y)
+    typed-chi dx dy g = t-op {σ = σ2 X Y} (snd (pk 20)) refl (args2 tx dx ty dy) (λ { here → g })
+    src-chi : dim X ≡ 2 → dim Y ≡ 2 → (g : tF 1 (tF 2 X) ≐ sF 1 (sF 2 Y)) →
+              sF 3 (cmp chiO X Y) ≐ comp 2 (lft 1 2 (sF 2 X) Y) (rgt 1 2 X (tF 2 Y))
+    src-chi dx dy g = ≐-src {σ = σ2 X Y} (snd (pk 20)) refl (args2 tx dx ty dy) (λ { here → g })
+    tgt-chi : dim X ≡ 2 → dim Y ≡ 2 → (g : tF 1 (tF 2 X) ≐ sF 1 (sF 2 Y)) →
+              tF 3 (cmp chiO X Y) ≐ comp 2 (rgt 1 2 X (sF 2 Y)) (lft 1 2 (tF 2 X) Y)
+    tgt-chi dx dy g = ≐-tgt {σ = σ2 X Y} (snd (pk 20)) refl (args2 tx dx ty dy) (λ { here → g })
+
+  -- Congruence of comp2, left1_2 and right1_2 in both arguments.
+  cong-comp2 : ∀ {X Y X′ Y′} →
+    Typed X → dim X ≡ 2 → Typed Y → dim Y ≡ 2 → tF 2 X ≐ sF 2 Y →
+    Typed X′ → dim X′ ≡ 2 → Typed Y′ → dim Y′ ≡ 2 → tF 2 X′ ≐ sF 2 Y′ →
+    X ≐ X′ → Y ≐ Y′ → comp 2 X Y ≐ comp 2 X′ Y′
+  cong-comp2 {X} {Y} {X′} {Y′} tx dx ty dy g tx′ dx′ ty′ dy′ g′ eX eY =
+    ≐-op {σ = σ2 X Y} {τ = σ2 X′ Y′} (snd (pk 3)) refl (args2 tx dx ty dy) (λ { here → g })
+      (args2 tx′ dx′ ty′ dy′) (λ { here → g′ }) (λ { here → eX ; (there here) → eY })
+
+  cong-lft12 : ∀ {U F U′ F′} →
+    Typed U → dim U ≡ 1 → Typed F → dim F ≡ 2 → tF 1 U ≐ sF 1 (sF 2 F) →
+    Typed U′ → dim U′ ≡ 1 → Typed F′ → dim F′ ≡ 2 → tF 1 U′ ≐ sF 1 (sF 2 F′) →
+    U ≐ U′ → F ≐ F′ → lft 1 2 U F ≐ lft 1 2 U′ F′
+  cong-lft12 {U} {F} {U′} {F′} tu du tf df g tu′ du′ tf′ df′ g′ eU eF =
+    ≐-op {σ = σ2 U F} {τ = σ2 U′ F′} (snd (pk 4)) refl (args2 tu du tf df) (λ { here → g })
+      (args2 tu′ du′ tf′ df′) (λ { here → g′ }) (λ { here → eU ; (there here) → eF })
+
+  cong-rgt12 : ∀ {F U F′ U′} →
+    Typed F → dim F ≡ 2 → Typed U → dim U ≡ 1 → tF 1 (tF 2 F) ≐ sF 1 U →
+    Typed F′ → dim F′ ≡ 2 → Typed U′ → dim U′ ≡ 1 → tF 1 (tF 2 F′) ≐ sF 1 U′ →
+    F ≐ F′ → U ≐ U′ → rgt 1 2 F U ≐ rgt 1 2 F′ U′
+  cong-rgt12 {F} {U} {F′} {U′} tf df tu du g tf′ df′ tu′ du′ g′ eF eU =
+    ≐-op {σ = σ2 F U} {τ = σ2 F′ U′} (snd (pk 5)) refl (args2 tf df tu du) (λ { here → g })
+      (args2 tf′ df′ tu′ du′) (λ { here → g′ }) (λ { here → eF ; (there here) → eU })
+
+  ----------------------------------------------------------------------
+  -- ι preserves NF.
+
+  NF-iota : ∀ {X Y} → Typed X → dim X ≡ 3 → Typed Y → dim Y ≡ 3 → tF 2 (tF 3 X) ≐ sF 2 (sF 3 Y) →
+            NF 3 X → NF 3 Y → NF 4 (cmp iotaO X Y)
+  NF-iota {X} {Y} tx dx ty dy g nx ny =
+    viaBnd {o = fst (pk 23)} {σ = σ2 X Y} 2 (snd (pk 23)) refl (args2 tx dx ty dy) (λ { here → g }) refl
+      (NF-comp3 (typed-lft23 sX ty refl dy g1) refl (typed-rgt23 tY tx dx refl g2) refl
+                (≐-trans (tgt-lft23 sX ty refl dy g1) (≐-sym (src-rgt23 tY tx dx refl g2)))
+                (NF-lft23 sX ty refl dy g1 (fst nx) ny) (NF-rgt23 tY tx dx refl g2 nx (snd ny)))
+      (NF-comp3 (typed-rgt23 sY tx dx refl g) refl (typed-lft23 tX ty refl dy g) refl
+                (≐-trans (tgt-rgt23 sY tx dx refl g) (≐-sym (src-lft23 tX ty refl dy g)))
+                (NF-rgt23 sY tx dx refl g nx (fst ny)) (NF-lft23 tX ty refl dy g (snd nx) ny))
+    where
+    sX = t-s tx dx ; tX = t-t tx dx ; sY = t-s ty dy ; tY = t-t ty dy
+    g1 : tF 2 (sF 3 X) ≐ sF 2 (sF 3 Y)
+    g1 = ≐-trans (globT3 tx dx) g
+    g2 : tF 2 (tF 3 X) ≐ sF 2 (tF 3 Y)
+    g2 = ≐-trans g (globS3 ty dy)
+
+  ----------------------------------------------------------------------
+  -- r preserves NF (x0 a 3-cell, x1 a 2-cell).
+
+  NF-r : ∀ {X Y} → Typed X → dim X ≡ 3 → Typed Y → dim Y ≡ 2 → tF 1 (tF 2 (tF 3 X)) ≐ sF 1 (sF 2 Y) →
+         NF 3 X → NF 2 Y → NF 4 (cmp rO X Y)
+  NF-r {X} {Y} tx dx ty dy g nx ny =
+    viaBnd {o = fst (pk 21)} {σ = σ2 X Y} 2 (snd (pk 21)) refl (args2 tx dx ty dy) (λ { here → g }) refl
+      (NF-comp3 tKK refl tBB refl gKB
+        (NF-chi sX3 refl ty dy gK (fst nx) ny)
+        (NF-rgt23 tC tA′ refl refl gB (NF-rgt13 sY2 tx dx refl g nx (fst ny)) (NF-lft12 tt2X ty refl dy g (snd (snd nx)) ny)))
+      (NF-comp3 tE refl tKK′ refl gEK
+        (NF-lft23 tL tR refl refl gE (NF-lft12 ss2X ty refl dy gL (fst (fst nx)) ny) (NF-rgt13 tY2 tx dx refl gR nx (snd ny)))
+        (NF-chi tX3 refl ty dy g (snd nx) ny))
+    where
+    sX3 = t-s tx dx ; tX3 = t-t tx dx ; sY2 = t-s ty dy ; tY2 = t-t ty dy
+    tt2X = t-t tX3 refl ; ss2X = t-s sX3 refl
+    gK : tF 1 (tF 2 (sF 3 X)) ≐ sF 1 (sF 2 Y)
+    gK = ≐-trans (≐-t (globT3 tx dx)) g
+    -- source: χ(s₃X, Y) ∗₃ ((X ▷ s₂Y) ▷₂ (t₂t₃X ◁ Y))
+    tKK = typed-chi sX3 ty refl dy gK
+    tA′ = typed-rgt13 sY2 tx dx refl g
+    tC = typed-lft12 tt2X ty refl dy g
+    gB : tF 2 (tF 3 (rgt 1 3 X (sF 2 Y))) ≐ sF 2 (lft 1 2 (tF 2 (tF 3 X)) Y)
+    gB = ≐-trans (≐-t (tgt-rgt13 sY2 tx dx refl g))
+           (≐-trans (tgt-rgt12 sY2 tX3 refl refl g) (≐-sym (src-lft12 tt2X ty refl dy g)))
+    tBB = typed-rgt23 tC tA′ refl refl gB
+    tR12 = typed-rgt12 sY2 sX3 refl refl gK
+    tL12 = typed-lft12 (t-t sX3 refl) ty refl dy gK
+    gKB : tF 3 (cmp chiO (sF 3 X) Y) ≐ sF 3 (rgt 2 3 (rgt 1 3 X (sF 2 Y)) (lft 1 2 (tF 2 (tF 3 X)) Y))
+    gKB = ≐-trans (tgt-chi sX3 ty refl dy gK)
+            (≐-trans (cong-comp2 tR12 refl tL12 refl
+                        (≐-trans (tgt-rgt12 sY2 sX3 refl refl gK) (≐-sym (src-lft12 (t-t sX3 refl) ty refl dy gK)))
+                        (t-s tA′ refl) refl tC refl
+                        (≐-trans (≐-t (src-rgt13 sY2 tx dx refl g))
+                          (≐-trans (tgt-rgt12 sY2 sX3 refl refl gK)
+                            (≐-trans (cong-comp1 (t-t sX3 refl) refl sY2 refl gK tt2X refl sY2 refl g
+                                                 (globT3 tx dx) (≐-refl sY2))
+                                     (≐-sym (src-lft12 tt2X ty refl dy g)))))
+                        (≐-sym (src-rgt13 sY2 tx dx refl g))
+                        (cong-lft12 (t-t sX3 refl) refl ty dy gK tt2X refl ty dy g (globT3 tx dx) (≐-refl ty)))
+              (≐-sym (src-rgt23 tC tA′ refl refl gB)))
+    -- target: ((s₂s₃X ◁ Y) ◁₂ (X ▷ t₂Y)) ∗₃ χ(t₃X, Y)
+    gL : tF 1 (sF 2 (sF 3 X)) ≐ sF 1 (sF 2 Y)
+    gL = ≐-trans (globT2 sX3 refl) gK
+    tL = typed-lft12 ss2X ty refl dy gL
+    gR : tF 1 (tF 2 (tF 3 X)) ≐ sF 1 (tF 2 Y)
+    gR = ≐-trans g (globS2 ty dy)
+    tR = typed-rgt13 tY2 tx dx refl gR
+    gR′ : tF 1 (tF 2 (sF 3 X)) ≐ sF 1 (tF 2 Y)
+    gR′ = ≐-trans gK (globS2 ty dy)
+    gE : tF 2 (lft 1 2 (sF 2 (sF 3 X)) Y) ≐ sF 2 (sF 3 (rgt 1 3 X (tF 2 Y)))
+    gE = ≐-trans (tgt-lft12 ss2X ty refl dy gL)
+           (≐-sym (≐-trans (≐-s (src-rgt13 tY2 tx dx refl gR)) (src-rgt12 tY2 sX3 refl refl gR′)))
+    tE = typed-lft23 tL tR refl refl gE
+    tKK′ = typed-chi tX3 ty refl dy g
+    gL2 : tF 1 (sF 2 (tF 3 X)) ≐ sF 1 (sF 2 Y)
+    gL2 = ≐-trans (globT2 tX3 refl) g
+    tL′ = typed-lft12 (t-s tX3 refl) ty refl dy gL2
+    tR′ = typed-rgt12 tY2 tX3 refl refl gR
+    gEK : tF 3 (lft 2 3 (lft 1 2 (sF 2 (sF 3 X)) Y) (rgt 1 3 X (tF 2 Y))) ≐ sF 3 (cmp chiO (tF 3 X) Y)
+    gEK = ≐-trans (tgt-lft23 tL tR refl refl gE)
+            (≐-trans (cong-comp2 tL refl (t-t tR refl) refl
+                        (≐-trans (tgt-lft12 ss2X ty refl dy gL)
+                          (≐-trans (cong-comp1 ss2X refl tY2 refl (≐-trans gL (globS2 ty dy))
+                                               (t-s tX3 refl) refl tY2 refl (≐-trans (globT2 tX3 refl) gR)
+                                               (globS3 tx dx) (≐-refl tY2))
+                            (≐-sym (≐-trans (≐-s (tgt-rgt13 tY2 tx dx refl gR)) (src-rgt12 tY2 tX3 refl refl gR)))))
+                        tL′ refl tR′ refl
+                        (≐-trans (tgt-lft12 (t-s tX3 refl) ty refl dy gL2) (≐-sym (src-rgt12 tY2 tX3 refl refl gR)))
+                        (cong-lft12 ss2X refl ty dy gL (t-s tX3 refl) refl ty dy gL2 (globS3 tx dx) (≐-refl ty))
+                        (tgt-rgt13 tY2 tx dx refl gR))
+              (≐-sym (src-chi tX3 ty refl dy g)))
+
+  ----------------------------------------------------------------------
+  -- t preserves NF (x0 a 2-cell, x1 a 3-cell).
+
+  NF-t : ∀ {X Y} → Typed X → dim X ≡ 2 → Typed Y → dim Y ≡ 3 → tF 1 (tF 2 X) ≐ sF 1 (sF 2 (sF 3 Y)) →
+         NF 2 X → NF 3 Y → NF 4 (cmp tO X Y)
+  NF-t {X} {Y} tx dx ty dy g nx ny =
+    viaBnd {o = fst (pk 22)} {σ = σ2 X Y} 2 (snd (pk 22)) refl (args2 tx dx ty dy) (λ { here → g }) refl
+      (NF-comp3 tBB refl tKK refl gBK
+        (NF-rgt23 tC tA refl refl gB (NF-lft13 sX2 ty refl dy gA (fst nx) ny) (NF-rgt12 tt2Y tx dx refl gC nx (snd (snd ny))))
+        (NF-chi tx dx tY3 refl gK nx (snd ny)))
+      (NF-comp3 tK′ refl tE refl gKE
+        (NF-chi tx dx sY3 refl g nx (fst ny))
+        (NF-lft23 tR tL refl refl gE (NF-rgt12 ss2Y tx dx refl g nx (fst (fst ny))) (NF-lft13 tX2 ty refl dy g (snd nx) ny)))
+    where
+    sX2 = t-s tx dx ; tX2 = t-t tx dx ; sY3 = t-s ty dy ; tY3 = t-t ty dy
+    tt2Y = t-t tY3 refl ; ss2Y = t-s sY3 refl
+    -- source: ((s₂X ◁ Y) ▷₂ (X ▷ t₂t₃Y)) ∗₃ χ(X, t₃Y)
+    gA : tF 1 (sF 2 X) ≐ sF 1 (sF 2 (sF 3 Y))
+    gA = ≐-trans (globT2 tx dx) g
+    gA2 : tF 1 (sF 2 X) ≐ sF 1 (sF 2 (tF 3 Y))
+    gA2 = ≐-trans gA (≐-s (globS3 ty dy))
+    gK : tF 1 (tF 2 X) ≐ sF 1 (sF 2 (tF 3 Y))
+    gK = ≐-trans g (≐-s (globS3 ty dy))
+    gC : tF 1 (tF 2 X) ≐ sF 1 (tF 2 (tF 3 Y))
+    gC = ≐-trans gK (globS2 tY3 refl)
+    tA = typed-lft13 sX2 ty refl dy gA
+    tC = typed-rgt12 tt2Y tx dx refl gC
+    gB : tF 2 (tF 3 (lft 1 3 (sF 2 X) Y)) ≐ sF 2 (rgt 1 2 X (tF 2 (tF 3 Y)))
+    gB = ≐-trans (≐-t (tgt-lft13 sX2 ty refl dy gA))
+           (≐-trans (tgt-lft12 sX2 tY3 refl refl gA2) (≐-sym (src-rgt12 tt2Y tx dx refl gC)))
+    tBB = typed-rgt23 tC tA refl refl gB
+    tKK = typed-chi tx tY3 dx refl gK
+    gBK : tF 3 (rgt 2 3 (lft 1 3 (sF 2 X) Y) (rgt 1 2 X (tF 2 (tF 3 Y)))) ≐ sF 3 (cmp chiO X (tF 3 Y))
+    gBK = ≐-trans (tgt-rgt23 tC tA refl refl gB)
+            (≐-trans (cong-comp2 (t-t tA refl) refl tC refl gB
+                        (typed-lft12 sX2 tY3 refl refl gA2) refl tC refl
+                        (≐-trans (tgt-lft12 sX2 tY3 refl refl gA2) (≐-sym (src-rgt12 tt2Y tx dx refl gC)))
+                        (tgt-lft13 sX2 ty refl dy gA) (≐-refl tC))
+              (≐-sym (src-chi tx tY3 dx refl gK)))
+    -- target: χ(X, s₃Y) ∗₃ ((X ▷ s₂s₃Y) ◁₂ (t₂X ◁ Y))
+    tK′ = typed-chi tx sY3 dx refl g
+    tR = typed-rgt12 ss2Y tx dx refl g
+    tL = typed-lft13 tX2 ty refl dy g
+    gE : tF 2 (rgt 1 2 X (sF 2 (sF 3 Y))) ≐ sF 2 (sF 3 (lft 1 3 (tF 2 X) Y))
+    gE = ≐-trans (tgt-rgt12 ss2Y tx dx refl g)
+           (≐-sym (≐-trans (≐-s (src-lft13 tX2 ty refl dy g)) (src-lft12 tX2 sY3 refl refl g)))
+    tE = typed-lft23 tR tL refl refl gE
+    tL′ = typed-lft12 tX2 sY3 refl refl g
+    gKE : tF 3 (cmp chiO X (sF 3 Y)) ≐ sF 3 (lft 2 3 (rgt 1 2 X (sF 2 (sF 3 Y))) (lft 1 3 (tF 2 X) Y))
+    gKE = ≐-trans (tgt-chi tx sY3 dx refl g)
+            (≐-sym (≐-trans (src-lft23 tR tL refl refl gE)
+                     (cong-comp2 tR refl (t-s tL refl) refl
+                        gE
+                        tR refl tL′ refl
+                        (≐-trans (tgt-rgt12 ss2Y tx dx refl g) (≐-sym (src-lft12 tX2 sY3 refl refl g)))
+                        (≐-refl tR) (src-lft13 tX2 ty refl dy g))))
+
+  ----------------------------------------------------------------------
+  -- h preserves NF (x0, x1 3-cells).
+
+  NF-h : ∀ {X Y} → Typed X → dim X ≡ 3 → Typed Y → dim Y ≡ 3 → tF 1 (tF 2 (tF 3 X)) ≐ sF 1 (sF 2 (sF 3 Y)) →
+         NF 3 X → NF 3 Y → NF 4 (cmp hO X Y)
+  NF-h {X} {Y} tx dx ty dy g nx ny =
+    viaBnd {o = fst (pk 24)} {σ = σ2 X Y} 2 (snd (pk 24)) refl (args2 tx dx ty dy) (λ { here → g }) refl
+      (NF-comp3 tPQ refl tS refl gOut
+        (NF-comp3 tP refl tQ refl gPQ
+          (NF-rgt23 tC tA refl refl gB (NF-lft13 ss2X ty refl dy gA (fst (fst nx)) ny)
+                                       (NF-rgt12 tt2Y sX3 refl refl gC (fst nx) (snd (snd ny))))
+          (NF-chi sX3 refl tY3 refl gQ (fst nx) (snd ny)))
+        (NF-rgt23 tC2 tA2 refl refl gS (NF-rgt13 ss2Y tx dx refl g nx (fst (fst ny)))
+                                       (NF-lft12 tt2X tY3 refl refl gS1 (snd (snd nx)) (snd ny))))
+      (NF-comp3 tPQ′ refl tS′ refl gOut′
+        (NF-comp3 tP′ refl tQ′ refl gPQ′
+          (NF-lft23 tL1 tR1 refl refl gP′ (NF-lft12 ss2X sY3 refl refl gL1 (fst (fst nx)) (fst ny))
+                                          (NF-rgt13 tt2Y tx dx refl gR1 nx (snd (snd ny))))
+          (NF-rgt23 tC3 tA3 refl refl gQ′ (NF-lft13 ss2X ty refl dy gL1 (fst (fst nx)) ny)
+                                          (NF-rgt12 tt2Y tX3 refl refl gR1 (snd nx) (snd (snd ny)))))
+        (NF-chi tX3 refl tY3 refl gS1 (snd nx) (snd ny)))
+    where
+    sX3 = t-s tx dx ; tX3 = t-t tx dx ; sY3 = t-s ty dy ; tY3 = t-t ty dy
+    ss2X = t-s sX3 refl ; tt2X = t-t tX3 refl ; ss2Y = t-s sY3 refl ; tt2Y = t-t tY3 refl
+    st2X = t-s tX3 refl ; ts2Y = t-t sY3 refl
+    gS1 : tF 1 (tF 2 (tF 3 X)) ≐ sF 1 (sF 2 (tF 3 Y))
+    gS1 = ≐-trans g (≐-s (globS3 ty dy))
+    -- source, first factor: t's source at (s₃X, Y).
+    gt : tF 1 (tF 2 (sF 3 X)) ≐ sF 1 (sF 2 (sF 3 Y))
+    gt = ≐-trans (≐-t (globT3 tx dx)) g
+    gA : tF 1 (sF 2 (sF 3 X)) ≐ sF 1 (sF 2 (sF 3 Y))
+    gA = ≐-trans (globT2 sX3 refl) gt
+    gA2 : tF 1 (sF 2 (sF 3 X)) ≐ sF 1 (sF 2 (tF 3 Y))
+    gA2 = ≐-trans gA (≐-s (globS3 ty dy))
+    gQ : tF 1 (tF 2 (sF 3 X)) ≐ sF 1 (sF 2 (tF 3 Y))
+    gQ = ≐-trans gt (≐-s (globS3 ty dy))
+    gC : tF 1 (tF 2 (sF 3 X)) ≐ sF 1 (tF 2 (tF 3 Y))
+    gC = ≐-trans gQ (globS2 tY3 refl)
+    tA = typed-lft13 ss2X ty refl dy gA
+    tC = typed-rgt12 tt2Y sX3 refl refl gC
+    gB : tF 2 (tF 3 (lft 1 3 (sF 2 (sF 3 X)) Y)) ≐ sF 2 (rgt 1 2 (sF 3 X) (tF 2 (tF 3 Y)))
+    gB = ≐-trans (≐-t (tgt-lft13 ss2X ty refl dy gA))
+           (≐-trans (tgt-lft12 ss2X tY3 refl refl gA2) (≐-sym (src-rgt12 tt2Y sX3 refl refl gC)))
+    tP = typed-rgt23 tC tA refl refl gB
+    tQ = typed-chi sX3 tY3 refl refl gQ
+    gPQ : tF 3 (rgt 2 3 (lft 1 3 (sF 2 (sF 3 X)) Y) (rgt 1 2 (sF 3 X) (tF 2 (tF 3 Y)))) ≐ sF 3 (cmp chiO (sF 3 X) (tF 3 Y))
+    gPQ = ≐-trans (tgt-rgt23 tC tA refl refl gB)
+            (≐-trans (cong-comp2 (t-t tA refl) refl tC refl gB
+                        (typed-lft12 ss2X tY3 refl refl gA2) refl tC refl
+                        (≐-trans (tgt-lft12 ss2X tY3 refl refl gA2) (≐-sym (src-rgt12 tt2Y sX3 refl refl gC)))
+                        (tgt-lft13 ss2X ty refl dy gA) (≐-refl tC))
+              (≐-sym (src-chi sX3 tY3 refl refl gQ)))
+    tPQ = typed-comp3 tP tQ refl refl gPQ
+    -- source, second factor: (X ▷ s₂s₃Y) ▷₂ (t₂t₃X ◁ t₃Y).
+    tA2 = typed-rgt13 ss2Y tx dx refl g
+    tC2 = typed-lft12 tt2X tY3 refl refl gS1
+    gS : tF 2 (tF 3 (rgt 1 3 X (sF 2 (sF 3 Y)))) ≐ sF 2 (lft 1 2 (tF 2 (tF 3 X)) (tF 3 Y))
+    gS = ≐-trans (≐-t (tgt-rgt13 ss2Y tx dx refl g))
+           (≐-trans (tgt-rgt12 ss2Y tX3 refl refl g)
+             (≐-trans (cong-comp1 tt2X refl ss2Y refl g tt2X refl (t-s tY3 refl) refl gS1
+                                  (≐-refl tt2X) (globS3 ty dy))
+               (≐-sym (src-lft12 tt2X tY3 refl refl gS1))))
+    tS = typed-rgt23 tC2 tA2 refl refl gS
+    tR′ = typed-rgt12 (t-s tY3 refl) sX3 refl refl gQ
+    tL′ = typed-lft12 (t-t sX3 refl) tY3 refl refl gQ
+    gOut : tF 3 (comp 3 (rgt 2 3 (lft 1 3 (sF 2 (sF 3 X)) Y) (rgt 1 2 (sF 3 X) (tF 2 (tF 3 Y))))
+                        (cmp chiO (sF 3 X) (tF 3 Y)))
+           ≐ sF 3 (rgt 2 3 (rgt 1 3 X (sF 2 (sF 3 Y))) (lft 1 2 (tF 2 (tF 3 X)) (tF 3 Y)))
+    gOut = ≐-trans (tgt-comp3 tP tQ refl refl gPQ)
+             (≐-trans (tgt-chi sX3 tY3 refl refl gQ)
+               (≐-trans (cong-comp2 tR′ refl tL′ refl
+                           (≐-trans (tgt-rgt12 (t-s tY3 refl) sX3 refl refl gQ)
+                                    (≐-sym (src-lft12 (t-t sX3 refl) tY3 refl refl gQ)))
+                           (t-s tA2 refl) refl tC2 refl
+                           (≐-trans (≐-t (src-rgt13 ss2Y tx dx refl g))
+                             (≐-trans (tgt-rgt12 ss2Y sX3 refl refl gt)
+                               (≐-trans (cong-comp1 (t-t sX3 refl) refl ss2Y refl gt tt2X refl (t-s tY3 refl) refl gS1
+                                                    (globT3 tx dx) (globS3 ty dy))
+                                        (≐-sym (src-lft12 tt2X tY3 refl refl gS1)))))
+                           (≐-trans (cong-rgt12 sX3 refl (t-s tY3 refl) refl gQ sX3 refl ss2Y refl gt
+                                                (≐-refl sX3) (≐-sym (globS3 ty dy)))
+                                    (≐-sym (src-rgt13 ss2Y tx dx refl g)))
+                           (cong-lft12 (t-t sX3 refl) refl tY3 refl gQ tt2X refl tY3 refl gS1
+                                       (globT3 tx dx) (≐-refl tY3)))
+                 (≐-sym (src-rgt23 tC2 tA2 refl refl gS))))
+    -- target, first factor: (s₂s₃X ◁ s₃Y) ◁₂ (X ▷ t₂t₃Y).
+    gL1 : tF 1 (sF 2 (sF 3 X)) ≐ sF 1 (sF 2 (sF 3 Y))
+    gL1 = gA
+    gR1 : tF 1 (tF 2 (tF 3 X)) ≐ sF 1 (tF 2 (tF 3 Y))
+    gR1 = ≐-trans gS1 (globS2 tY3 refl)
+    gR1s : tF 1 (tF 2 (sF 3 X)) ≐ sF 1 (tF 2 (tF 3 Y))
+    gR1s = ≐-trans (≐-t (globT3 tx dx)) gR1
+    tL1 = typed-lft12 ss2X sY3 refl refl gL1
+    tR1 = typed-rgt13 tt2Y tx dx refl gR1
+    gm1 : tF 1 (sF 2 (sF 3 X)) ≐ sF 1 (tF 2 (sF 3 Y))
+    gm1 = ≐-trans gL1 (globS2 sY3 refl)
+    gm2 : tF 1 (sF 2 (tF 3 X)) ≐ sF 1 (tF 2 (tF 3 Y))
+    gm2 = ≐-trans (globT2 tX3 refl) gR1
+    e12 : comp 1 (sF 2 (sF 3 X)) (tF 2 (sF 3 Y)) ≐ comp 1 (sF 2 (tF 3 X)) (tF 2 (tF 3 Y))
+    e12 = cong-comp1 ss2X refl ts2Y refl gm1 st2X refl tt2Y refl gm2 (globS3 tx dx) (globT3 ty dy)
+    gm1′ : tF 1 (sF 2 (sF 3 X)) ≐ sF 1 (tF 2 (tF 3 Y))
+    gm1′ = ≐-trans gL1 (≐-trans (≐-s (globS3 ty dy)) (globS2 tY3 refl))
+    gP′ : tF 2 (lft 1 2 (sF 2 (sF 3 X)) (sF 3 Y)) ≐ sF 2 (sF 3 (rgt 1 3 X (tF 2 (tF 3 Y))))
+    gP′ = ≐-trans (tgt-lft12 ss2X sY3 refl refl gL1)
+            (≐-trans (cong-comp1 ss2X refl ts2Y refl gm1 ss2X refl tt2Y refl gm1′ (≐-refl ss2X) (globT3 ty dy))
+              (≐-sym (≐-trans (≐-s (src-rgt13 tt2Y tx dx refl gR1)) (src-rgt12 tt2Y sX3 refl refl gR1s))))
+    tP′ = typed-lft23 tL1 tR1 refl refl gP′
+    -- target, second factor: (s₂s₃X ◁ Y) ▷₂ (t₃X ▷ t₂t₃Y).
+    tA3 = typed-lft13 ss2X ty refl dy gL1
+    tC3 = typed-rgt12 tt2Y tX3 refl refl gR1
+    gQ′ : tF 2 (tF 3 (lft 1 3 (sF 2 (sF 3 X)) Y)) ≐ sF 2 (rgt 1 2 (tF 3 X) (tF 2 (tF 3 Y)))
+    gQ′ = ≐-trans (≐-t (tgt-lft13 ss2X ty refl dy gL1))
+            (≐-trans (tgt-lft12 ss2X tY3 refl refl gA2)
+              (≐-trans (cong-comp1 ss2X refl tt2Y refl gm1′ st2X refl tt2Y refl gm2 (globS3 tx dx) (≐-refl tt2Y))
+                (≐-sym (src-rgt12 tt2Y tX3 refl refl gR1))))
+    tQ′ = typed-rgt23 tC3 tA3 refl refl gQ′
+    gPQ′ : tF 3 (lft 2 3 (lft 1 2 (sF 2 (sF 3 X)) (sF 3 Y)) (rgt 1 3 X (tF 2 (tF 3 Y))))
+           ≐ sF 3 (rgt 2 3 (lft 1 3 (sF 2 (sF 3 X)) Y) (rgt 1 2 (tF 3 X) (tF 2 (tF 3 Y))))
+    gPQ′ = ≐-trans (tgt-lft23 tL1 tR1 refl refl gP′)
+             (≐-trans (cong-comp2 tL1 refl (t-t tR1 refl) refl
+                         (≐-trans (tgt-lft12 ss2X sY3 refl refl gL1)
+                           (≐-trans e12 (≐-sym (≐-trans (≐-s (tgt-rgt13 tt2Y tx dx refl gR1))
+                                                        (src-rgt12 tt2Y tX3 refl refl gR1)))))
+                         (t-s tA3 refl) refl tC3 refl
+                         (≐-trans (≐-t (src-lft13 ss2X ty refl dy gL1))
+                           (≐-trans (tgt-lft12 ss2X sY3 refl refl gL1)
+                             (≐-trans e12 (≐-sym (src-rgt12 tt2Y tX3 refl refl gR1)))))
+                         (≐-sym (src-lft13 ss2X ty refl dy gL1))
+                         (tgt-rgt13 tt2Y tx dx refl gR1))
+               (≐-sym (src-rgt23 tC3 tA3 refl refl gQ′)))
+    tPQ′ = typed-comp3 tP′ tQ′ refl refl gPQ′
+    -- target, last factor: χ(t₃X, t₃Y).
+    tS′ = typed-chi tX3 tY3 refl refl gS1
+    gS′1 : tF 1 (sF 2 (tF 3 X)) ≐ sF 1 (sF 2 (tF 3 Y))
+    gS′1 = ≐-trans (globT2 tX3 refl) gS1
+    tL3 = typed-lft12 st2X tY3 refl refl gS′1
+    gOut′ : tF 3 (comp 3 (lft 2 3 (lft 1 2 (sF 2 (sF 3 X)) (sF 3 Y)) (rgt 1 3 X (tF 2 (tF 3 Y))))
+                         (rgt 2 3 (lft 1 3 (sF 2 (sF 3 X)) Y) (rgt 1 2 (tF 3 X) (tF 2 (tF 3 Y)))))
+            ≐ sF 3 (cmp chiO (tF 3 X) (tF 3 Y))
+    gOut′ = ≐-trans (tgt-comp3 tP′ tQ′ refl refl gPQ′)
+              (≐-trans (tgt-rgt23 tC3 tA3 refl refl gQ′)
+                (≐-trans (cong-comp2 (t-t tA3 refl) refl tC3 refl gQ′
+                            tL3 refl tC3 refl
+                            (≐-trans (tgt-lft12 st2X tY3 refl refl gS′1) (≐-sym (src-rgt12 tt2Y tX3 refl refl gR1)))
+                            (≐-trans (tgt-lft13 ss2X ty refl dy gL1)
+                                     (cong-lft12 ss2X refl tY3 refl gA2 st2X refl tY3 refl gS′1
+                                                 (globS3 tx dx) (≐-refl tY3)))
+                            (≐-refl tC3))
+                  (≐-sym (src-chi tX3 tY3 refl refl gS1))))
+
+  ----------------------------------------------------------------------
+  -- So every operation of P preserves NF, and the theorem holds outright.
+
+  cmpNF4 : CmpNF4
+  cmpNF4 = record
+    { r-nf    = λ ha hg nf → NF-r (fst (ha here)) (snd (ha here)) (fst (ha (there here))) (snd (ha (there here))) (hg here) (nf here) (nf (there here))
+    ; t-nf    = λ ha hg nf → NF-t (fst (ha here)) (snd (ha here)) (fst (ha (there here))) (snd (ha (there here))) (hg here) (nf here) (nf (there here))
+    ; iota-nf = λ ha hg nf → NF-iota (fst (ha here)) (snd (ha here)) (fst (ha (there here))) (snd (ha (there here))) (hg here) (nf here) (nf (there here))
+    ; h-nf    = λ ha hg nf → NF-h (fst (ha here)) (snd (ha here)) (fst (ha (there here))) (snd (ha (there here))) (hg here) (nf here) (nf (there here))
+    }
+
+  open Main cmpNF4 public

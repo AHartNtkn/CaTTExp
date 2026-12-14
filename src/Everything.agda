@@ -594,6 +594,8 @@ import CaTTExp.Binder.GenHeadsPresup
 import CaTTExp.Binder.GenHeadsExamples
 import CaTTExp.Binder.FreeAsInit
 import CaTTExp.Uniform.MarksRepaired
+import CaTTExp.Uniform.Exact1
+import CaTTExp.Uniform.Exact1Gray
 import CaTTExp.Uniform.ObjectMarks
 import CaTTExp.Uniform.PartialCase
 import CaTTExp.Uniform.PartialComplete

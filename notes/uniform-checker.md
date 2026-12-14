@@ -186,9 +186,27 @@ The first piece of S3a's raw syntax that is not specific to grids. `scripts/e6/r
      - **Result.** All of P through degree four passes by computation (`opsP-ok`, `eqsP-ok`, about a minute). A swapped χ is refused (`χ-swap`). The Python prototype (`scripts/sigp_check/gray_proto.py`, same 166 checks) caught every deliberately wrong formula tried (h with the 2-source, ι as a product, k = 1 whiskers as unions).
      - **Example.** On a ⇉ b ⇉ c with α : f ⇒ f′ and β : g ⇒ g′ (`ExampleG`), the two whiskered composites (α g)(f′ β) and (f β)(α g′) are both typed (`left-typed`, `right-typed`) and are distinct cells (`left≠right`), although they have the same 0-boundary. FreeP0 could not separate them.
      - **Not yet proved.** That this model separates *every* pair of distinct cells through degree three. That is (K45)'s exactness, and it needs step 2.
-  2. **Identification, by normal forms.** Show that every typed term through degree three is ≐-equal to a Gray normal form. This is the exactness half of (K45), and it is where most of the proof lies.
+  2. **Identification, by normal forms.** Show that every typed term through degree three is ≐-equal to a Gray normal form. This is the exactness half of (K45), and it is where most of the proof lies. **Degrees 0 and 1 done (2026-12-14, §1.9).**
   3. **Degree four.** Over each Gray value, the 4-cells of P are the finite comparison fibre of (K65). Its presentation goes through `Present` and `WordPresent`, with letters read from `SigP`'s ι, r, t and h. `Grid` is the case of suspended grids.
   4. **Above degree four** (ledger S25, verified 2026-11-23). A cell is a typed list of transport-normalized whole records with a Boolean two-neighbour filter (no native fork at a junction), computed by the interval formula of `conjectures/answered/directed-interchange-closed-form-above-four-2026-11-23.md`. The Agda work is the record type, the two fork tables, transport normalization, and confluence from same-axis gluing (formula (1)) and the mixed-overlap exclusion. The d = 5 end-piece lemma can enter as a decided finite check.
+
+### 1.9 Exactness in degrees 0 and 1 (`Exact1.agda`, `Exact1Gray.agda`; 2026-12-14, ledger S3a, Route step 2 base case)
+
+The cells of FreeP of dimension 0 and 1, on any well-formed generator list, are exactly the generators and the paths.
+
+- **Statement.** Fix a generator list `gens` that is well formed (`WF`: every face of an (n+1)-generator names an n-generator; decided by `wf?`, `wf-sound`). Then:
+  - `cell0`: every typed 0-cell is ≐ to `v 0 a` for a 0-generator a.
+  - `cell1`: every typed 1-cell is ≐ to `reify a fs`, the right-nested composite of a valid path a = s(f₁), t(fᵢ) = s(fᵢ₊₁), or the identity `idT 0 (v 0 a)` when the path is empty.
+  - `path-inj` (`Exact1Gray`): two valid paths with ≐ composites have the same start and the same list of generators.
+  - `dec1` (`Exact1Gray`): ≐ is decidable on typed 1-cells.
+  The distinctness half uses FreeGray's Gray model, so it needs FreeGray's hypotheses on `gens` (`GenCheck.okGen`, decided) and that each generator is the first one with its name (`uniq`). The completeness half takes one more parameter, `sep0` (0-generators with ≐ names are equal), which `Exact1Gray.Discharge` derives from the same model.
+- **Proof.** Induction on `Typed` with an invariant NF: a 0-cell is ≐ to a 0-generator, a 1-cell is ≐ to a valid path, and a cell of dimension n ≥ 2 has both (n−1)-faces satisfying NF. Generators use `WF`; faces are immediate. For operations (`allNF`), every one of P's 25 operations through degree four is shown to preserve NF, by one clause each in opsP's order:
+  - id0 and comp1: paths compose by concatenation (`concat`, from the associativity and unit schemas), with matching ends by `sep0`;
+  - the other 18 sesquicategory operations: their boundaries are whiskerings or composites one dimension down (`viaBnd`), and the target side's guard comes from the globularity schemas;
+  - χ: its boundaries are 2-cell composites of whiskerings, whose middle guard holds on the nose;
+  - r, t, ι, h: their boundaries are composites of 3-cells. Typing those composites needs equalities of 2-cells, which are derived from the operations' boundaries (≐-src, ≐-tgt), globularity of degree 2 and 3, and congruence of comp1, comp2 and the 1-whiskerings. About ten such equalities per operation; h is the longest.
+- **Example** (`Exact1Gray.ExampleE1`): on a ⇉ b → c with α : f ⇒ f′, all hypotheses hold by computation and f·g and f′·g are distinct 1-cells.
+- **Not covered.** Degrees 2 and 3 (the rest of Route step 2). The degree-1 invariant is the base of that induction: the degree-2 normal forms (lists of whiskered generators) will need the same per-operation clauses one dimension up, and the 2-cell equalities proved here for r, t, ι, h are instances of what degree 2 must decide in general.
 
 ## 2. What this does not check (the trust boundary)
 

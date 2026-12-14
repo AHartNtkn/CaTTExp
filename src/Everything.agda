@@ -487,6 +487,7 @@ import CaTTExp.Uniform.InnerInv
 import CaTTExp.Uniform.CohCert
 import CaTTExp.Uniform.Marks
 import CaTTExp.Uniform.OrdCoh
+import CaTTExp.Uniform.OrdClosure
 import CaTTExp.Descent.PushoutNotUniversal
 import CaTTExp.Parametricity.LaxNaturalityFails
 import CaTTExp.Parametricity.InitParamNotCovariant

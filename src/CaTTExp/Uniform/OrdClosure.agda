@@ -173,9 +173,10 @@ module Rules⁺ {H : Set} (O : Oracle H) where
 -- Part 2. The semantic step.
 
 -- (r4 Part B §1.)  Right fixed action R by an invertible 1-cell p, with
--- R′ the action of p⁻: R′ ∘ R = id and R ∘ R′ = id (associativity and
--- cancellation), and both preserve identities (they are functors in
--- positive hom degree).  Then z is an identity iff R z is.
+-- R′ the action of p⁻.  Only R′ ∘ R = id and "R′ preserves identities"
+-- are needed (the field R-id, and R ∘ R′ = id, which also hold, are not
+-- used), so the record assumes less than r4 Part B §1 provides.  Then z
+-- is an identity iff R z is.
 record FixedAction (X Y : Set) (IdX : X → Set) (IdY : Y → Set) : Set where
   field
     R    : X → Y

@@ -24,8 +24,10 @@
 -- one, term by term. That needs, for a derivable coh, that the image
 -- under γ of a cell of positive hom-dimension in Θ has a type of
 -- dimension ≥ 2 (typing of γ and dim-[]). This is argued on paper in
--- notes/invertibility-markings.md §2; the two lemmas above are the
--- rule-level content. Soundness of the relaxed rules is Theorem 2.2′
+-- notes/invertibility-markings.md §2. The lemmas above are about the
+-- rule premises only: `pss⇒ps` is stated for the new `judge`, and a
+-- term-level proof would also need its analogue for `judge*` and a
+-- simultaneous induction over the inv, ps and ps* components. Soundness of the relaxed rules is Theorem 2.2′
 -- (paper, from the verified researcher answer), not encoded.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude

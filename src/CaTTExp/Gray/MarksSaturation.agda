@@ -20,8 +20,8 @@
 --                    over the L rules: the upgraded arguments feed (OP-inv),
 --                    (INV-fac) and (INV-obj) through `invC`; only the inv
 --                    component is upgraded, so an argument made inv by
---                    evidence does not become ps or ps* and cannot serve as
---                    the ps* factor of (PS-fac). (OBJ-k) is kept.)
+--                    evidence does not become ps or ps*. (OBJ-k) is kept.
+--                    Since ledger S47 (PS-fac) reads ps, not ps*.)
 --    `checkEv` decides it by structural recursion on the evidence. The
 --    evidence `jud` coincides with the judgment by definition
 --    (`jud-conservative`, via `judgeM-conservative`: the checker reads
@@ -570,10 +570,11 @@ module Ex4 where
 -- hence ps*). Over Γ, x is unmarked but has checked inverse data, and
 -- the ps-marked z′ : x ⇛ x is not ps*: the judgment of z′'s boundary
 -- reads only variable marks (`can` upgrades only the inv component of
--- the top coh's arguments). Inferred from (PS-fac), not evaluated here
--- (the Gray cell α ⊗ z is not built): α ⊗ z is inv over Δ and its image
--- is not derivably inv over Γ by `jud`; that no other evidence certifies
--- it is argued on paper in §12.
+-- the top coh's arguments). Before ledger S47, when (PS-fac) read ps*,
+-- this made α ⊗ z′ not derivably inv over Γ (§12). Since S47 (PS-fac)
+-- reads ps, which z′ has by its mark, so only the ps* component of the
+-- judgment is lost under the substitution; the evaluations below are
+-- about that component and remain correct.
 -- Fragment of §12's contexts (α, f, f′ and the third object omitted):
 -- Δ: a0 b1, g2 g′3 : a → b, x4 : g ⇒ g′, z5 : x ⇛ x.
 -- Γ: a0 b1, g2 g′3, x4 : g ⇒ g′, y5 : g′ ⇒ g, l6 : y;x → 1_{g′},

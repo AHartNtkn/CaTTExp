@@ -63,6 +63,7 @@ Thread ids used below:
 | KERN | "Formalize the uniform kernel checker" `cmsg_018pe2CvdFGDdsWgn8Tjn5gb5CM8r7ynR9WJ1TrDdNVdHs` | active (added 2026-12-14): the T6 rows of the ownership audit below |
 | UFREE | "Finish the universe-free ordinary-math rules" `cmsg_018pe2CvdFGDdsWgn8Tjn5gbG91nK7unoR2M3jcT9R1U1e` | active (added 2026-12-14): the T4 rows of the ownership audit below (F1, F1b, F3b, F3c, F4b, F4c, F5, F5b–F5d, F6, F8, F9, F10, F10d, F10f, F10g, F11a, F11c–F11f) and S41(b), S42, S43, S44 |
 | PARAM | "Find a parametricity rule for non-coherence terms" `cmsg_018pe2CvdFGDdsWgn8Tjn5gbPwZXWurrBZRAdGsDLNu1No` | active (added 2026-12-14): owns S46 (`parametricity.md`) |
+| U46R | "Review Lemma U4.6 context equivalence" `cmsg_018pe2CvdFGDdsWgn8Tjn5gbE6Kbaud2NZu3VtK46Wi3ft` | active (added 2026-12-14): independent check of Lemma U4.6 done (correct in P, fails in L); owns S37(e′) in L (Conjecture U4.6-L, outbox `gray-catt-relative-coherence-steiner.md`, in-house attempt) and unitality of the transposed cocone context |
 
 ### Ownership audit (2026-12-14)
 

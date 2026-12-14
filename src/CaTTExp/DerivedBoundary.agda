@@ -3,7 +3,7 @@
 -- of CaTTExp.Derived.
 --
 --   rwT k j c C z h = c ▹ₖ h  (c : C an n-cell, n = j+k+1, h : t_k c → z)
---   lwT k j h H z c C = h ◃ₖ c  (h : H a (k+1)-cell into s_k c, z = t_k c)
+--   lwT k j h x c C = h ◃ₖ c  (h a (k+1)-cell from x into s_k c)
 --
 -- rwT-wf, lwT-wf: these are well typed whenever c and h are.
 -- rwT-ty, lwT-ty: their types, by the boundary of c: for j ≥ 1 and

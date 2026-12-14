@@ -29,9 +29,27 @@
 --    well-typed in Γ with the certified checker (`wt`).
 --
 -- Scope, stated honestly:
---  * inv-intro is encoded for cells of dimension 1 and 2 only (the
---    composite in the unit types is built with `comp` and `vcomp`). The
---    general rule uses the suspended composite and is not encoded.
+--  * inv-intro in every dimension (`invN`, S21 (a), 2026-12-14): the
+--    unit types use the composite c ;ₖ h of CaTTExp.DerivedBoundary
+--    (`rwT k 0`) and the identity coherence over the disk. At dimensions
+--    1 and 2 these are literally `comp`/`idc` and `vcomp`/`id2`
+--    (`comp-agree` …), so `invN` decides exactly what `inv₁`/`inv₂`
+--    decide there (`invN-agree₁`, `invN-agree₂`). Example 3 certifies a
+--    3-cell equivalence given by data, which the judgment alone misses.
+--    That the certified checker accepts these unit types in every
+--    dimension is CaTTExp.Gray.DesSideL (side-comp, side-id); here it
+--    is checked by evaluation on the examples (`wt`).
+--  * (INV-clock) (`clock`, S21 (e), 2026-12-14) is encoded in the
+--    convention of the verified r3 answer: s, t and the words are
+--    endomorphisms of an object a acting by pre-composition (left
+--    whiskering in diagrammatic order: tq := t ◃₀ q, w′s := w′ ;₀ s),
+--    x : a → b (r3 states the criterion for this two-object action as
+--    well as for b = a) and f : 1_x ⇛ 1_x. The checker checks the
+--    shapes, the evidence for the four hypotheses, a nonempty prefix
+--    list with in-range successor indices and checked comparisons
+--    w ⇒ σ(w)s, and that the cell is w₀f. Soundness is the clock
+--    criterion of the r3 answer, on paper, not encoded. Example 4 is the
+--    §9 / r3 four-mark example, certified as in r3.
 --  * The term t itself is assumed well-typed, as in `Gray.Marks`; the new
 --    terms introduced by evidence are type-checked (`wt`), and their types
 --    are then read off syntactically (`typeOf`), which agrees with the
@@ -49,6 +67,9 @@ open import CaTTExp.Gray.Pure
 open import CaTTExp.Gray.Marks ∅
 open import CaTTExp.Gray.Examples
   using (HComp; ichTy; comp; idc; vcomp; D₁)
+open import CaTTExp.DerivedBoundary using (rwT; lwT)
+open import CaTTExp.Derived using (Dsk; dskSub)
+open import CaTTExp.GrayCtx.Natural using (dbl; aL)
 
 v : Nat → Tm
 v = var
@@ -56,6 +77,16 @@ v = var
 -- identity 2-cell on f : x → y
 id2 : Tm → Tm → Tm → Tm
 id2 x y f = coh D₁ (arr (arr ⋆ (v 0) (v 1)) (v 2) (v 2)) ⟪ x ∷ y ∷ f ∷ [] ⟫
+
+-- The general composite and identity (S21 (a)): c ;ₖ h of
+-- CaTTExp.DerivedBoundary for two (n+1)-cells along their n-boundary,
+-- and the identity coherence over the disk Dⁿ. At n = 0, 1 they are
+-- literally `comp`/`idc` and `vcomp`/`id2` (comp-agree, … below).
+compN : Nat → (s : Tm) → Ty → (z t : Tm) → Tm
+compN n s S z t = rwT n 0 s S z t
+
+idN : Tm → Ty → Tm
+idN v A = coh (Dsk (dim A)) (arr (aL (dim A)) (var (dbl (dim A))) (var (dbl (dim A)))) (dskSub v A)
 
 -- t is a well-typed term of Γ (certified checker)
 wt : Ctx → Tm → Bool
@@ -72,6 +103,11 @@ data Ev : Set where
   jud  : Ev
   inv₁ : (s s′ l r : Tm) → Ev → Ev → Ev
   inv₂ : (s s′ l r : Tm) → Ev → Ev → Ev
+  invN : (s s′ l r : Tm) → Ev → Ev → Ev     -- inv-intro in every dimension
+  -- (INV-clock), S21 (e): u, v, f, t, s, evidence for the four
+  -- hypotheses, and the prefix words W: (w, successor index, comparison
+  -- w ⇒ σ(w)·s, its evidence)
+  clock : (u v f t s : Tm) → Ev → Ev → Ev → Ev → List (Tm × Nat × Tm × Ev) → Ev
   can  : List (Nat × Ev) → Ev
 
 subList : Sub → List Tm
@@ -94,6 +130,9 @@ mutual
   checkEv ms Γ t jud = (ms , Γ) ⊢ t inv
   checkEv ms Γ t (inv₁ s s′ l r eL eR) = intro₁ ms Γ t s s′ l r (typeOf Γ t) eL eR
   checkEv ms Γ t (inv₂ s s′ l r eL eR) = intro₂ ms Γ t s s′ l r (typeOf Γ t) eL eR
+  checkEv ms Γ t (invN s s′ l r eL eR) = introN ms Γ t s s′ l r (typeOf Γ t) eL eR
+  checkEv ms Γ c (clock u v f t s e₁ e₂ e₃ e₄ W) =
+    clockOK ms Γ c u v f t s (typeOf Γ s) (typeOf Γ f) e₁ e₂ e₃ e₄ W
   checkEv ms Γ (coh Θ (arr A t u) γ) (can es) =
     invC Θ A t u (upgrade ms Γ (subList γ) es (judgeSub (fuelOf Γ (coh Θ (arr A t u) γ)) ms Γ γ))
     ∨ objRule ms (just (arr A t u [ γ ]ty))
@@ -121,6 +160,80 @@ mutual
      ∧ checkEv ms Γ l eL ∧ checkEv ms Γ r eR
   intro₂ ms Γ t s s′ l r _ eL eR = false
 
+  -- ICaTT's inv-intro for t : u → v of any dimension (u, v : A):
+  -- l : s ; t → 1_v and r : t ; s′ → 1_u, composites along dim A.
+  introN : Marks → Ctx → (t s s′ l r : Tm) → Maybe Ty → Ev → Ev → Bool
+  introN ms Γ t s s′ l r (just (arr A u w)) eL eR =
+       wt Γ s ∧ wt Γ s′ ∧ wt Γ l ∧ wt Γ r
+     ∧ eqTy (typeOf Γ s)  (arr A w u)
+     ∧ eqTy (typeOf Γ s′) (arr A w u)
+     ∧ eqTy (typeOf Γ l)  (arr (arr A w w) (compN (dim A) s (arr A w u) w t) (idN w A))
+     ∧ eqTy (typeOf Γ r)  (arr (arr A u u) (compN (dim A) t (arr A u w) u s′) (idN u A))
+     ∧ checkEv ms Γ l eL ∧ checkEv ms Γ r eR
+  introN ms Γ t s s′ l r _ eL eR = false
+
+  -- (INV-clock) in the setting of the verified r3 answer: s, t and the
+  -- words are endomorphisms of an object a, acting by pre-composition
+  -- (left whiskering, diagrammatic order: tq := t ◃₀ q, and the word
+  -- w′s := w′ ;₀ s acts as s first, then w′); x : a → b, possibly b = a,
+  -- and f : 1_x ⇛ 1_x a cell of hom degree two in the hom (a, b).
+  -- Checked: the shapes, evidence that u;v, (tu);(tv), (tv);(tu) and tf
+  -- are invertible, a nonempty W whose successor indices are in range,
+  -- for each entry a word w : a → a and a comparison w ⇒ σ(w)s with
+  -- evidence, and that the cell is w₀f.
+  clockOK : Marks → Ctx → (c u v f t s : Tm) → Maybe Ty → Maybe Ty →
+            Ev → Ev → Ev → Ev → List (Tm × Nat × Tm × Ev) → Bool
+  clockOK ms Γ c u v f t s (just (arr ⋆ a a′)) (just (arr (arr (arr ⋆ a″ b) i i′) j j′))
+          e₁ e₂ e₃ e₄ W@((w₀ , _ , _ , _) ∷ _) =
+       (a ==Tm a′) ∧ (a ==Tm a″)
+     ∧ wt Γ u ∧ wt Γ v ∧ wt Γ f ∧ wt Γ t ∧ wt Γ s
+     ∧ eqTy (typeOf Γ t) A₀
+     ∧ eqTy (typeOf Γ u) (arr A₀ s t) ∧ eqTy (typeOf Γ v) (arr A₀ t s)
+     ∧ (j ==Tm j′) ∧ (j ==Tm idN i Ax) ∧ (i ==Tm i′)
+     ∧ checkEv ms Γ (compN 1 u (arr A₀ s t) s v) e₁
+     ∧ checkEv ms Γ (compN 1 tu TU tsW tv) e₂
+     ∧ checkEv ms Γ (compN 1 tv TV ttW tu) e₃
+     ∧ checkEv ms Γ tf e₄
+     ∧ wordsOK W
+     ∧ (c ==Tm act w₀)
+    where
+      A₀ Ax : Ty
+      A₀ = arr ⋆ a a
+      Ax = arr ⋆ a b
+      pre : Tm → Tm
+      pre w = comp a a t a w           -- t then w, i.e. the word t·w acting on w's cells
+      tsW ttW : Tm
+      tsW = pre s
+      ttW = pre t
+      tu tv : Tm
+      tu = lwT 0 1 t a u (arr A₀ s t)
+      tv = lwT 0 1 t a v (arr A₀ t s)
+      TU TV : Ty
+      TU = arr A₀ tsW ttW
+      TV = arr A₀ ttW tsW
+      F : Ty
+      F = arr (arr Ax i i) j j
+      act : Tm → Tm                    -- w f := w ◃₀ f
+      act w = lwT 0 2 w a f F
+      tf : Tm
+      tf = act t
+      nthW : Nat → List (Tm × Nat × Tm × Ev) → Maybe Tm
+      nthW _       []                  = nothing
+      nthW zero    ((w , _ , _ , _) ∷ _) = just w
+      nthW (suc k) (_ ∷ ws)            = nthW k ws
+      wordsOK : List (Tm × Nat × Tm × Ev) → Bool
+      wordsOK [] = true
+      wordsOK ((w , k , cmp , e) ∷ ws) =
+        entryOK (nthW k W) ∧ wordsOK ws
+        where
+          entryOK : Maybe Tm → Bool
+          entryOK nothing   = false
+          entryOK (just w′) =
+               wt Γ w ∧ eqTy (typeOf Γ w) A₀ ∧ wt Γ cmp
+             ∧ eqTy (typeOf Γ cmp) (arr A₀ w (comp a a w′ a s))   -- w ⇒ w′ ; s
+             ∧ checkEv ms Γ cmp e
+  clockOK ms Γ c u v f t s _ _ e₁ e₂ e₃ e₄ W = false
+
   -- upgrade the argument judgments by checked evidence
   upgrade : Marks → Ctx → List Tm → List (Nat × Ev) → List IP → List IP
   upgrade ms Γ ts []             js = js
@@ -133,6 +246,25 @@ mutual
 -- The evidence layer is conservative over the judgment.
 jud-conservative : ∀ ms Γ t → checkEv ms Γ t jud ≡ (ms , Γ) ⊢ t inv
 jud-conservative ms Γ t = refl
+
+-- The general builders agree with the dimension-1 and -2 ones, so the
+-- general inv-intro decides exactly what inv₁ and inv₂ decide there.
+comp-agree : ∀ a b s t → comp b a s b t ≡ compN 0 s (arr ⋆ b a) b t
+comp-agree a b s t = refl
+idc-agree : ∀ b → idc b ≡ idN b ⋆
+idc-agree b = refl
+vcomp-agree : ∀ X Y f g s t → vcomp X Y g f s g t ≡ compN 1 s (arr (arr ⋆ X Y) g f) g t
+vcomp-agree X Y f g s t = refl
+id2-agree : ∀ X Y f → id2 X Y f ≡ idN f (arr ⋆ X Y)
+id2-agree X Y f = refl
+
+invN-agree₁ : ∀ ms Γ t a b s s′ l r eL eR → typeOf Γ t ≡ just (arr ⋆ a b) →
+              checkEv ms Γ t (invN s s′ l r eL eR) ≡ checkEv ms Γ t (inv₁ s s′ l r eL eR)
+invN-agree₁ ms Γ t a b s s′ l r eL eR e rewrite e = refl
+
+invN-agree₂ : ∀ ms Γ t X Y f g s s′ l r eL eR → typeOf Γ t ≡ just (arr (arr ⋆ X Y) f g) →
+              checkEv ms Γ t (invN s s′ l r eL eR) ≡ checkEv ms Γ t (inv₂ s s′ l r eL eR)
+invN-agree₂ ms Γ t X Y f g s s′ l r eL eR e rewrite e = refl
 
 ------------------------------------------------------------------------
 -- Example 1: an equivalence of objects given by data.
@@ -243,3 +375,173 @@ _ = refl
 -- invertible by this data, so the check fails.
 _ : checkEv ms₂ Γ₂ nat (can ((8 , inv₂ y₂ y₂ l₂ r₂ jud jud) ∷ [])) ≡ false
 _ = refl
+
+------------------------------------------------------------------------
+-- Example 3 (S21 (a)): a 3-cell that is an equivalence by data.
+-- Γ₃: X0 Y1 f2 g3 : X → Y, p4 q5 : f ⇒ g, x6 : p ⇛ q, y7 : q ⇛ p,
+--     l8 : y;x → 1_q, r9 : x;y → 1_p (4-cells).
+
+module Ex3 where
+  X₃ Y₃ f₃ g₃ p₃ q₃ x₃ y₃ l₃ r₃ : Tm
+  X₃ = v 0
+  Y₃ = v 1
+  f₃ = v 2
+  g₃ = v 3
+  p₃ = v 4
+  q₃ = v 5
+  x₃ = v 6
+  y₃ = v 7
+  l₃ = v 8
+  r₃ = v 9
+
+  A₂ : Ty
+  A₂ = arr (arr ⋆ X₃ Y₃) f₃ g₃
+
+  Γ₃ : Ctx
+  Γ₃ = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ X₃ Y₃ ▸ arr ⋆ X₃ Y₃ ▸ A₂ ▸ A₂
+         ▸ arr A₂ p₃ q₃ ▸ arr A₂ q₃ p₃
+         ▸ arr (arr A₂ q₃ q₃) (compN 2 y₃ (arr A₂ q₃ p₃) q₃ x₃) (idN q₃ A₂)
+         ▸ arr (arr A₂ p₃ p₃) (compN 2 x₃ (arr A₂ p₃ q₃) p₃ y₃) (idN p₃ A₂)
+
+  _ : is-just (checkCtx Γ₃) ≡ true
+  _ = refl
+
+  ms₃ : Marks
+  ms₃ = (8 , minv) ∷ (9 , minv) ∷ []
+
+  -- the defect one dimension higher: x is not derivably inv …
+  _ : (ms₃ , Γ₃) ⊢ x₃ inv ≡ false
+  _ = refl
+  -- … and the general inv-intro certifies it
+  _ : checkEv ms₃ Γ₃ x₃ (invN y₃ y₃ l₃ r₃ jud jud) ≡ true
+  _ = refl
+  -- wrong evidence (l and r swapped) is rejected
+  _ : checkEv ms₃ Γ₃ x₃ (invN y₃ y₃ r₃ l₃ jud jud) ≡ false
+  _ = refl
+  -- the dimension-specific rules do not apply to a 3-cell
+  _ : checkEv ms₃ Γ₃ x₃ (inv₂ y₃ y₃ l₃ r₃ jud jud) ≡ false
+  _ = refl
+
+------------------------------------------------------------------------
+-- Example 4 (S21 (e)): (INV-clock) certifies the example of
+-- notes/marking-alternatives.md §9 (the r2/r3 four-mark example), as
+-- the r3 answer does: s = 1_a, t = p, one prefix word 1_a that is its
+-- own successor, with the unitor 1_a ⇒ 1_a ; 1_a as comparison; the
+-- root is 1_a ◃₀ f. The four hypotheses are made invertible by declared
+-- inverse data (cells l, r marked inv, with the identity as inverse),
+-- so that u, v and f stay unmarked.
+-- Γb: a0 b1, p2 : a → a, u3 : 1_a ⇒ p, v4 : p ⇒ 1_a, x5 : a → b,
+--     f6 : 1_x ⇛ 1_x.
+
+module Ex4 where
+  open import CaTTExp.Gray.Examples using (comp)
+  aₐ bₐ pₐ uₐ vₐ xₐ fₐ : Tm
+  aₐ = v 0
+  bₐ = v 1
+  pₐ = v 2
+  uₐ = v 3
+  vₐ = v 4
+  xₐ = v 5
+  fₐ = v 6
+
+  A₀ Ax : Ty
+  A₀ = arr ⋆ aₐ aₐ
+  Ax = arr ⋆ aₐ bₐ
+
+  sₐ : Tm
+  sₐ = idc aₐ
+
+  Fₐ : Ty
+  Fₐ = arr (arr Ax xₐ xₐ) (idN xₐ Ax) (idN xₐ Ax)
+
+  Γb : Ctx
+  Γb = ε ▸ ⋆ ▸ ⋆ ▸ A₀ ▸ arr A₀ sₐ pₐ ▸ arr A₀ pₐ sₐ ▸ Ax ▸ Fₐ
+
+  -- the four hypothesis cells, as clockOK builds them
+  pre : Tm → Tm
+  pre w = comp aₐ aₐ pₐ aₐ w
+  tu tv tf uv tutv tvtu : Tm
+  tu   = lwT 0 1 pₐ aₐ uₐ (arr A₀ sₐ pₐ)
+  tv   = lwT 0 1 pₐ aₐ vₐ (arr A₀ pₐ sₐ)
+  tf   = lwT 0 2 pₐ aₐ fₐ Fₐ
+  uv   = compN 1 uₐ (arr A₀ sₐ pₐ) sₐ vₐ
+  tutv = compN 1 tu (arr A₀ (pre sₐ) (pre pₐ)) (pre sₐ) tv
+  tvtu = compN 1 tv (arr A₀ (pre pₐ) (pre sₐ)) (pre pₐ) tu
+
+  tyOr : Maybe Ty → Ty
+  tyOr (just A) = A
+  tyOr nothing  = ⋆
+
+  -- inverse data with the identity as inverse, for an endo-cell c : m → m
+  lTy rTy : Tm → Ty → Ty
+  lTy c (arr B m m′) = arr (arr B m m) (compN (dim B) (idN m B) (arr B m m) m c) (idN m B)
+  lTy c ⋆            = ⋆
+  rTy c (arr B m m′) = arr (arr B m m) (compN (dim B) c (arr B m m) m (idN m B)) (idN m B)
+  rTy c ⋆            = ⋆
+
+  C₁ C₂ C₃ C₄ : Ty
+  C₁ = tyOr (typeOf Γb uv)
+  C₂ = tyOr (typeOf Γb tutv)
+  C₃ = tyOr (typeOf Γb tvtu)
+  C₄ = tyOr (typeOf Γb tf)
+
+  Γc : Ctx
+  Γc = Γb ▸ lTy uv C₁ ▸ rTy uv C₁ ▸ lTy tutv C₂ ▸ rTy tutv C₂
+          ▸ lTy tvtu C₃ ▸ rTy tvtu C₃ ▸ lTy tf C₄ ▸ rTy tf C₄
+
+  _ : is-just (checkCtx Γc) ≡ true
+  _ = refl
+
+  msc : Marks
+  msc = (7 , minv) ∷ (8 , minv) ∷ (9 , minv) ∷ (10 , minv)
+      ∷ (11 , minv) ∷ (12 , minv) ∷ (13 , minv) ∷ (14 , minv) ∷ []
+
+  idOf : Ty → Tm
+  idOf (arr B m m′) = idN m B
+  idOf ⋆            = v 0
+
+  ev : Tm → Ty → Nat → Ev
+  ev c C k = invN (idOf C) (idOf C) (v k) (v (suc k)) jud jud
+
+  unitor : Tm                      -- 1_a ⇒ 1_a ; 1_a
+  unitor = coh D₁′ (arr (arr ⋆ (v 0) (v 0)) (idc (v 0)) (comp (v 0) (v 0) (idc (v 0)) (v 0) (idc (v 0))))
+               ⟪ aₐ ∷ [] ⟫
+    where D₁′ = ε ▸ ⋆
+
+  W : List (Tm × Nat × Tm × Ev)
+  W = (sₐ , 0 , unitor , jud) ∷ []
+
+  root : Tm                        -- w₀ f = 1_a ◃₀ f
+  root = lwT 0 2 sₐ aₐ fₐ Fₐ
+
+  E₁ E₂ E₃ E₄ : Ev
+  E₁ = ev uv C₁ 7
+  E₂ = ev tutv C₂ 9
+  E₃ = ev tvtu C₃ 11
+  E₄ = ev tf C₄ 13
+
+  -- the hypotheses check one by one; u, v, f are not inv
+  _ : checkEv msc Γc uv E₁ ≡ true
+  _ = refl
+  _ : checkEv msc Γc tf E₄ ≡ true
+  _ = refl
+  _ : (msc , Γc) ⊢ unitor inv ≡ true
+  _ = refl
+  _ : (msc , Γc) ⊢ fₐ inv ≡ false
+  _ = refl
+
+  -- (INV-clock) certifies the root; the judgment alone does not
+  _ : checkEv msc Γc root (clock uₐ vₐ fₐ pₐ sₐ E₁ E₂ E₃ E₄ W) ≡ true
+  _ = refl
+  _ : (msc , Γc) ⊢ root inv ≡ false
+  _ = refl
+  -- controls: no evidence for tf; an out-of-range successor; an empty
+  -- prefix list; the certificate aimed at f instead of 1_a ◃₀ f
+  _ : checkEv msc Γc root (clock uₐ vₐ fₐ pₐ sₐ E₁ E₂ E₃ jud W) ≡ false
+  _ = refl
+  _ : checkEv msc Γc root (clock uₐ vₐ fₐ pₐ sₐ E₁ E₂ E₃ E₄ ((sₐ , 1 , unitor , jud) ∷ [])) ≡ false
+  _ = refl
+  _ : checkEv msc Γc root (clock uₐ vₐ fₐ pₐ sₐ E₁ E₂ E₃ E₄ []) ≡ false
+  _ = refl
+  _ : checkEv msc Γc fₐ (clock uₐ vₐ fₐ pₐ sₐ E₁ E₂ E₃ E₄ W) ≡ false
+  _ = refl

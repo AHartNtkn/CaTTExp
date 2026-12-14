@@ -1,6 +1,14 @@
 # Chapter 3. Invertibility markings
 
-The lax core makes every interchanger directed. Pseudo transformations, ordinary ω-categories and groupoids are recovered by **marks**. For ordinary ω-categories the mark is `ord`, which makes inner letters trivial and acts through the side condition (rule (COH-ord)). With every object marked `ord`, uniform L derives exactly two-tier L (§3.6; ledger S16(b)). Marks are proof-irrelevant judgments on terms and object variables, propagated by syntax-directed rules. Marks add no new definitional equalities. They add only the inverse term formers that ICaTT has, without its equations.
+The lax core makes every interchanger directed. Pseudo transformations, ordinary ω-categories and groupoids are recovered by **marks**. For ordinary ω-categories the mark is `ord`, which makes inner letters trivial and acts through the side condition (rule (COH-ord)). With every object marked `ord`, uniform L derives exactly two-tier L (§3.6; ledger S16(b)). Marks are proof-irrelevant judgments on terms and object variables.
+
+**One judgment (U1 of `notes/unified-engine.md` §2; ledger S38).** The mark judgment Γ ⊢ t m has one rule per kind of term: (mark) on variables, the constant's declared marks, a head's declared marks (DES-inv, INIT, LIFT and the other formers), and for a coherence
+
+```
+(COH)    the forced value c of coh_{Δ,A} has m in F(Δ, μ_γ)      ⟹  Γ ⊢ coh_{Δ,A}[γ] m
+```
+
+where μ_γ(x) = { m : Γ ⊢ x[γ] m } is the marking pulled back along γ and F(Δ, μ) is F(Δ, μ_Δ^eq) (chapter 2, §2.3) with, for each `inv` variable, an inverse adjoined, for each `iord` object the inner letters into it inverted, and for each `grpd_k` object the cells of hom-dimension ≥ k into it inverted. "c has `inv`" means its image has a two-sided inverse. Every propagation rule below is a **clause** of (COH): a decidable sufficient condition, sound by the one factorization argument (a model with the marks receives a map from F(Δ, μ)), Theorem U1.1. The clause list is exact for P (§3.3, Proposition U1.2) and for every head read through 𝔉 (`notes/design-decisions.md` Proposition 6.1). Over V + S it is sound and provably incomplete, and (COH-cert) of §3.6 is the clause that makes the rule complete. `ps` is read from argument marks only, through the clauses (OP-ps), (PS-fac) and their uniform forms. The Agda form is `Binder/FreeModelMark.agda`: the judgment with (VAR), (CST), (HEAD), (COH), renaming, substitution and upward closure proved once for any clause list satisfying one monotonicity hypothesis. Marks add no new definitional equalities. They add only the inverse term formers that ICaTT has, without its equations.
 
 **Pseudo = L + marks.** P (plain CaTT with pseudo transformations) has exactly the models of L in which every mixed cell of every dimension is invertible (Theorem 3.5.1). So the kernel does not need a separate pseudo core.
 
@@ -64,7 +72,7 @@ There is no β or η, so ICaTT's `can`/`rec` equations have nothing to say. Sinc
 
 (DES-inv) is needed because no other rule makes an inverse invertible: without it, composites involving t⁻ˡ would not be derivably inv (`notes/marking-alternatives.md` §3.2). It is sound (t⁻ˡ has inverse t) and syntax-directed. Agda: with the destructors, ledger E4.
 
-### Propagation
+### Propagation (clauses of (COH))
 
 Below, `coh_{Γ,A}[γ]` is an L-coherence and g ranges over the generators of U(Γ) of top dimension D = dim U(Γ).
 
@@ -144,6 +152,8 @@ TopGray(Γ) is the set of top generators of U(Γ). inner-top(Γ, A) holds iff so
              Δ ⊢ γ(aᵢ) ord for i = 1, …, n                   ⊢  coh^ord_{Γ, t → u}[γ];
              (a₀ is the target of no hom of Γ, so its mark is irrelevant)
              its marks are the two-tier rules of §3.3
+             (since 2026-12-14 this is the all-`ord` instance of the one (coh)
+             rule of chapter 2, §2.3, not a separate rule; ledger S38)
 
 (COH-inv)    coherence case                                                   ⇒  inv
 (OP-inv_S′)  Gray operation or partial case, forced lift c; every outer top letter ℓ

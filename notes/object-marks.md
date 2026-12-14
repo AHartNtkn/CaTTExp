@@ -1,6 +1,6 @@
 # Object marks on object terms (ledger S36)
 
-*2026-12-14 (ledger S48, `split-marks-review.md` §7): `lsplit` and `rsplit` were replaced by one mark `split` (the whole family Split). Read the statements below about `lsplit` with `split` in its place; those about `rsplit` are historical. The atoms are `trunc n`, `grpd_k`, `iord`, `ord`, `split`. The limit clause for `split` is open (S48(c)).*
+*2026-12-14 (ledger S48, `split-marks-review.md` §7): `lsplit` and `rsplit` were replaced by one mark `split` (the whole family Split). Read the statements below about `lsplit` with `split` in its place; those about `rsplit` are historical. The atoms are `trunc n`, `grpd_k`, `iord`, `ord`, `split`. The limit clause for `split` is not a rule; a limit is `split` through `ord` only (S48(c), §10).*
 
 Owner: MKL. Agda: `src/CaTTExp/Uniform/ObjectMarks.agda`. Spec: §3.2, §9.1.
 
@@ -369,4 +369,10 @@ Consequences:
 - Under reading (I), the edge-component step of `lim-spl` has no proof. The clause is not refuted, because the countermodel is not shown to be a lax limit, but it cannot be derived along this route.
 - Reading (II) proves `lim-spl`, but `ord` ⇒ `split` is open under it.
 - Choosing between (I) without `lim-spl`, (II), or a third reading is S48(c). It goes to the split-marks thread.
+
+**Decision 2026-12-14 (S48(c), split-marks thread): reading (I), and (O-lim) gives `split` on a limit only through `ord`.**
+- *Why (I).* It is the weakest reading the kernel's soundness uses (each generating instance of V + Split(Δ) lands in a `split` object), so a lemma over a `split` variable applies to the most objects (standard 4). (II) is a strictly stronger hypothesis: it asks C to absorb consequences of Split laws imposed at other objects. It also loses `ord` ⇒ `split`, which is what lets a `split` lemma apply to ℕ, sets and every `ord` object, until Q2 of the prompt below is answered.
+- *What changes.* The limit rule is not derived for `split`: (O-lim) asks the vertices for `ord` when the goal is `split`. The limit is then `ord`, and `ord` ⇒ `split` (Proposition 9.3). Products of `split` objects are still `split` on paper (vertex components only, no cylinder), but `lim` does not record its shape, so this is not a rule. **Agda** `Uniform/ObjectMarks.agda`: `limQ`, `limQ-mono`, the `lim-spl` field removed from `Formers`, `lim-holds` for `split` through `lim-innId` and `innId⇒spl`; examples `lim-split-not`, `lim-ord-split`, `lim-grpd-still`. Spec §3.2.
+- *What is open, and how it is pursued.* Whether lax limits of objects satisfying (I) satisfy (I) (not refuted: the countermodel is not shown to be a lax limit), whether `ord` implies (II), and whether some reading between (I) and (II) has both properties. All three are posed as one prompt, `conjectures/outbox/split-objects-lax-limits.md` (ready to send). If Q1 there is positive, the `split` case of (O-lim) is restored. If Q1 is negative and Q2 or Q3 is positive, the reading is revisited.
+- *In-house attempt.* For a detecting cone, φ(u) = φ(v) in 𝒦(X, L) iff the edge components agree, and the edge component of an inner crossing in L is the interchange of cylinder data. Split at D_w constrains only instances landing in D_w, and [C]'s count of proper inner four-heads in the hom into L is the natural invariant to carry into a lax arrow object. The construction would need the countermodel of r5 Part A to be extended by a genuine lax arrow object over object 2. That is the first test case named in the prompt.
 

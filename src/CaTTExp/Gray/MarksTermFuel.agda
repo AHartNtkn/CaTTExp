@@ -3,7 +3,7 @@
 -- the analogue of Gray.MarksFuel.Stable for variable marks: for a
 -- derivable Γ ⊢ t : A, judgeM n t ≡ judgeM (dim A) t for every
 -- n ≥ dim A, and likewise for the judgments of a derivable substitution
--- above the dimension of its domain. Term marks are read without fuel,
+-- Γ ⊢ γ : Δ at every n ≥ dimCtx Δ. Term marks are read without fuel,
 -- so the proof is that of Gray.MarksFuel with one more disjunct. DimOK
 -- is discharged for two-tier L by Gray.CohDim.
 ------------------------------------------------------------------------

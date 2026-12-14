@@ -566,3 +566,21 @@ So the outbox question (`gray-tensor-homotopical-polygraphs`) reduces, for globe
 2. B21 uses coTr's tensor orientation. If that is Γ ⊗ Dᵏ, (Cyl) must be read for Q ⊗ D¹, by the odd duality (A ⊗ B)^op ≃ B^op ⊗ A^op, which preserves homotopicality.
 
 B21-g stays open, pinned to (Cyl).
+
+### 11.12 B21-g closed: Gray tensors with a strong Steiner factor are homotopical [researcher, verified 2026-12-14, `conjectures/answered/gray-tensor-homotopical-polygraphs-2026-12-14.md`]
+
+The outbox prompt was answered.
+
+- **Theorem 2.3.** For every finite strong Steiner complex K and every strict ω-category C, the weak tensor iνK ⊗_∞ iC is strict, and it is equivalent to i(νK ⊗_str C). Hence S ⊗ P is homotopical for every finite SSC S and every finite homotopical P. The proof is by induction on (dim K, number of top generators). It cuts K at a top generator z into U (below z), V (above z) and T = (U ∩ V) + t. It builds a strong Steiner double cylinder L = U ⊔ (I ⊗ T) ⊔ V with an explicit positive chain retraction K → L → K. Loubaton's theorem then makes the double mapping cylinder strict. The proof was checked by hand at the chain level; see the verification.
+- **Theorem 2.1 and Corollary 2.2.** For every finite homotopical P and every globular sum a, both P ⊗ a and a ⊗ P are homotopical. In particular Σʳ(Dᵏ ⊗ P_G) and Σʳ(P_G ⊗ Dᵏ) are homotopical for every finite globular set G, loops allowed, and every k, r.
+
+**Consequence for B21.** (Cyl), that D¹ ⊗ Q is homotopical for every homotopical Q, is the case S = D¹ of Theorem 2.3. The fallback, Dᵏ ⊗ P with P free on a globular set, is Corollary 2.2, which also gives the suspension and both tensor orientations. So F_k = Σ(Dᵏ ⊗ Γ) is homotopical for every globular Γ with directed cycles and every k. §11.4's argument (S21 through Ara–Lucas as in §11.10, φ_k by lifting, Lemma G) then gives Step B at every level for every finite globular Γ. **B21-g's missing input is supplied.** What remains is LSF's write-up of §11.4 with these F_k; no open mathematics is known in it. With Proposition W, the same holds for every homotopical Q in place of Γ.
+
+**Not obtained, and not needed here.** P ⊗ S for arbitrary finite homotopical P and finite SSC S is open. It is known when S^op is SSC (globes, globular sums) or dim S ≤ 2. Two negative results limit some proof routes:
+- Not every SSC atom is a retract of a Gray cube (a 27-generator counterexample). §11.11's retract reduction is valid for globes but cannot reach every SSC.
+- Not every homotopical polygraph is presented by acyclic regular atoms.
+
+| Item | Owner | Status |
+|---|---|---|
+| B21-g | LSF | input supplied by Theorem 2.3 and Corollary 2.2; write-up of §11.4 with F_k = Σ(Dᵏ ⊗ Γ) for cyclic Γ remains |
+| P ⊗ S reverse order | LSF | open, non-blocking (no consumer); not posed |

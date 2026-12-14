@@ -58,6 +58,24 @@ Thread ids used below:
 | UNIFY | "Unify the engine's disparate mechanisms" `cmsg_018pe2CvdFGDdsWgn8Tjn5gbGVdQ1izHetWjeca9iJcVf4` | active (added 2026-11-25): owns S37 (a), (b), (c), (e) (`unified-engine.md`, `src/CaTTExp/Binder/FreeModelMark*.agda`) |
 | TOPR | "Implement the top-rank descent step" `cmsg_018pe2CvdFGDdsWgn8Tjn5gbWJjfZwmziVGE9HnzUFMcUb` | done (2026-11-26): C1e and C1f closed |
 
+### Ownership audit (2026-12-14)
+
+*Thread "Map remaining design ambiguities" `cmsg_018pe2CvdFGDdsWgn8Tjn5gbVGBbsLHq5fXvPr4T2VsNNK`; full map in `design-ambiguity-map.md`.*
+
+**Every thread in the table above is finished** (all resolved by 2026-12-07). By the rule in "How to use this file", none of them owns anything. So every row below that is not closed is **unowned** until a new thread takes it, whatever its Owner cell says; the "active" entries above are stale. The coordinator starts the threads proposed here (standard 0). Until a thread exists, its row's owner reads "unowned (proposed Tn)".
+
+| Proposed thread | Kind | Rows |
+|---|---|---|
+| T1 "Settle the uniform-L mark judgment" | design + proof | verify and file the 2026-12-03 answer in `outbox/free-model-invertibility-r2.md`; S37(a), (c), (d); E15; S36; S35(d), (e′), (f); S11 (j′); S21; E4 (DES) |
+| T2 "Close lax side-condition completeness" | proof | S30 (Lemma 6.2's [argued] inputs, Theorem 6.4); E5 (Conjecture 3.2); E12 items (a)–(c); E9 bound |
+| T3 "Decide colimit and free-object primitives" | design + proof | S37(e), (g); S23 (stale: ⟦Γ⟧ := μ(Δ_Γ) adopted by S37(g)); S26m; F8b (adopt L-× and record it), F8a check, F8c; F12d (adopt or drop U-⊔, independent check) |
+| T4 "Finish the universe-free ordinary-math rules" | proof + Agda | F10, F10d, F10f, F10g; F11a, F11c, F11d, F11e, F11f; F3b, F3c; F1, F1b, F4b, F4c, F5, F5b–F5d, F6, F8, F9 (remaining parts) |
+| T5 "Prove soundness of limits and free objects" | proof | E11; C5, C5a; B4; B7 remainder; B17; C3; C7; B6, B20, B21, B23; D2, D3 (non-strong-Steiner remainder); D4; D14; C2; E8; B24 (b), (c); B14 (remaining recognition criterion) |
+| T6 "Formalize the uniform kernel checker and trusted tools" | Agda | S3 (S3a, S3d); S20; G6; B19 (Agda for dimension ≥ 3 boundaries); C1c; C1d/S26h; B22; B1–B3, B15, B16; B26; A5; C5c, C5d; D6 checks; D7g, D7g-link; D15; S26b–S26g, S26i–S26k, S27(e′); E1 and E6 remainders; E7 mechanical run |
+| T7 "Resume the spec walkthrough and surface choices" | surface (Anthony's choices) | spec walkthrough from chapter 2 (`spec/walkthrough-progress.md`): Q2.1–Q9.4; E10/S6; S19 (send `outbox/semistrict-surface-conservativity-r4.md`, keep (a) going in house) |
+
+Rows not listed are closed or have no remaining open part.
+
 ---
 
 ## A. Core CaTT metatheory (Agda)
@@ -296,11 +314,13 @@ Design note: `ordinary-math.md` (added 2026-11-18 by OMATH). Rows F1–F6 are it
 
 **Paste-ready prompts live in `conjectures/outbox/`.** Each is standalone and contains only the prompt (no status metadata; Anthony appends responses). Sent/unsent status is tracked here and in `conjectures/README.md`. Every follow-up round gets a new filename (`<name>-r2.md`, `<name>-r3.md`, …), so a file that has received a response is never reused. The outbox holds only unsent or awaiting-response prompts; answered prompts move, with response and verification, to `conjectures/answered/`.
 
-**Ready to send (2026-11-29):** `free-model-invertibility-r2.md` (S37(a)), `semistrict-surface-conservativity-r4.md` (S19 (a)).
+**Ready to send (2026-11-29):** `semistrict-surface-conservativity-r4.md` (S19 (a)). (`free-model-invertibility-r2.md` was sent and answered; see below.)
 
 **Sent and answered 2026-11-27, filed and verified 2026-11-29:** `forced-inhabitation.md` (S11: yes, with the support-notion caveat), `free-model-invertibility.md` (S37(a): no over all admissible E), `uniform-primitive-generation.md` (S30: no; spec operation clause loses h(A, B)'s type), `semistrict-surface-conservativity-r3.md` (S19: (b), (c) yes in every context, researcher proofs; (a) open). All in `answered/` with date suffix -2026-11-27.
 
 **Sent, awaiting response:** none.
+
+**Response received, not yet verified (found 2026-12-14):** `free-model-invertibility-r2.md` (S37(a)) has Researcher Response 1 appended (commit 0ffd2f9c, 2026-12-03, with `scripts/e6/check_marked_gray_rows.py` and `check_marked_join_prefix.py`). Claimed: decidable in every dimension at the Gray endpoint (top-row test); the letterwise test fails in all four directed theories (two-letter counterexample, separating algebra); whole-term decidability there open (semi-decidable). To verify and file in `answered/`: proposed thread T1 (ownership audit above).
 
 **Sent and answered 2026-11-25:** `mark-scheme-closure.md` (S35), `invertibility-in-directed-interchange-r2.md` (E14) and `forced-lift-generation.md` (S11), all moved to `answered/` with verification. `semistrict-surface-conservativity-r2.md` (S19; 258 responses, last at 13:53 UTC) filed 2026-11-25 in `answered/` with a summary; follow-up `semistrict-surface-conservativity-r3.md` is ready to send. None from MALT (`invertibility-certificates` r1, r2 and r3 answered and verified 2026-11-23; in `answered/`). None from MKL. (`invertibility-in-directed-interchange.md` was answered 2026-11-21 and moved to `answered/`.) (`sd-cocartesian.md`, written 2026-11-21, was retired unsent the same day: closed in-house.)
 

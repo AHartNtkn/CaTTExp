@@ -170,9 +170,47 @@ Several rows (B20, B21, B23, C3's (I)) ask for an **equivalence of contexts**: s
 ## 8. Open items left by this note, all owned by LSF
 
 1. **Independent check** of Proposition C, C5w, the B17 argument (§4), the B4 route (§5) and Proposition T (§6). These are [argued] here, and standard practice in this project is a second check before a row closes. Until then the rows read "reduced", not "closed".
-2. **Proposition T's cylinder input:** confirm that the invertible cylinder A ⊗ J is a cylinder object in r5's model structure, or construct one that is the free model on a context.
-3. **D3 widening:** is the Steiner tensor of a loop-free unital Steiner complex with K(Dⁿ) loop-free, or torsion-free? An in-house attempt first; if it stalls, a general prompt (all loop-free Steiner K and L, not only Dⁿ).
-4. **C3a:** define Diag's vertical composition for strong-Steiner Γ and check the decomposition against it.
+2. **Proposition T's cylinder input:** confirm that the invertible cylinder A ⊗ J is a cylinder object in r5's model structure, or construct one that is the free model on a context. *(Round 2: §9.1.)*
+3. **D3 widening:** is the Steiner tensor of a loop-free unital Steiner complex with K(Dⁿ) loop-free, or torsion-free? An in-house attempt first; if it stalls, a general prompt (all loop-free Steiner K and L, not only Dⁿ). *(Round 2: prompt written, §9.3.)*
+4. **C3a:** define Diag's vertical composition for strong-Steiner Γ and check the decomposition against it. *(Round 2: §9.2.)*
 5. **B22** (Agda typing of the specified cone for all m) stays with the formal-checks thread (proposed T6). LSF does not take it.
 
 No researcher prompt is written this round. Each open item above is either a check of an argument written here or a small combinatorial lemma; none is a speculative line that is stalling (standard 12).
+
+## 9. Round 2 (2026-12-14)
+
+### 9.1 Proposition T's cylinder input [argued]
+
+r5's model structure has generating cofibrations I = {∂D_n → D_n} (free models) and generating trivial cofibrations J = {j_n : 𝒞ⁿ → ℰⁿ⁺¹}, the source inclusion of an n-cell into FHM's weak walking (n+1)-equivalence (`conjectures/answered/catt-models-unit-condition-r4-2026-11-20.md`, saturation criterion; r5 Q2). For a finite context A define
+
+> **Cyl(A)** := the full cylinder context A↑Var(A) (two copies a⁻, a⁺ and a cylinder cell a↑ : a_x → b_x per generator, `specified-cones.md` §4.1), with, for each a↑ of dimension n + 1, a copy of ℰⁿ⁺¹ attached along the inclusion of its top cell e ↦ a↑.
+
+So a map Free(Cyl(A)) → X is a pair of maps f, g : Free(A) → X together with, for each generator a, a cylinder cell f(a)_x → g(a)_x that is **coinductively invertible** (it carries an ℰ-labelling).
+
+*Claim.* Free(A) ⊔ Free(A) → Free(Cyl(A)) → Free(A) is a cylinder object.
+
+- The first map is a relative computad, hence an I-cofibration.
+- The collapse Cyl(A) → A sends a^± ↦ a and a↑ ↦ the unit coherence (an invertible coherence, which has an ℰ-labelling by Benjamin–Markakis–Sarti 2406.12127). It retracts i₀ : Free(A) → Free(Cyl(A)), so by two-out-of-three it is enough that i₀ ∈ W.
+- i₀ is built generator by generator. Each step attaches a free n-cell a⁺ and an invertible (n+1)-cell from the already present cell a_x to the staircase b_x around a⁺. Its realization E is the homotopy pushout (cellular attachments between cofibrants, r5 Known (X)) along the inclusion of a point into the space of pairs (t, invertible e : s → t′) with s fixed and t′ the conjugate of t by already invertible lower cylinder cells. That space is a based path space, hence contractible, so E(step) is an equivalence, and E detects W on cofibrants. ∎
+
+**Reading of Proposition T.** Two substitutions f, g : B ⊢ A are homotopic iff there is a substitution B ⊢ Cyl(A) restricting to f and g, i.e. one cylinder cell per generator of A, coherently with the lower ones, each coinductively invertible. That is the kernel reading §6 asked for. One caveat: coinductive invertibility is semantic. Whether the kernel's `inv` clause list certifies the cells Proposition T produces is the question T1 owns (U1, S22). Where a rule needs certified cells, state it with `inv` on those cells as a hypothesis. Item 2 of §8 is closed at argument level.
+
+### 9.2 C3a: Diag's vertical composition, for strong-Steiner Γ [argued]
+
+Let Γ be strong Steiner, so every T_kΓ = Γ ⊗ Dᵏ and Γ ⊗ (Dᵏ ∨_j Dᵏ) is strong Steiner (Ara–Maltsiniotis App. A; Dᵏ ∨_j Dᵏ is a pasting context), and G3 gives Γ ⊗ (Dᵏ ∨_j Dᵏ) = Γ⊗Dᵏ ∪_{Γ⊗D^j} Γ⊗Dᵏ on the nose.
+
+- **Comultiplication.** The strict comultiplication Dᵏ → Dᵏ ∨_j Dᵏ induces F(Γ) ⊗ Dᵏ → F(Γ) ⊗ (Dᵏ ∨_j Dᵏ). Lift it to a substitution δ_Γ : Γ ⊗ (Dᵏ ∨_j Dᵏ) ⊢ Γ ⊗ Dᵏ generator by generator, in the declaration order of Γ ⊗ Dᵏ: each generator's strict image is a cell with already-lifted boundary, and RC on the strong-Steiner target lifts strict cells at prescribed faces (r8 Response 18, one-rank lifting).
+- **Composition.** For k-cells φ, ψ of Diag(Γ, C) composable along j, put ψ ∘_j φ := [φ, ψ] ∘ δ_Γ.
+- **Compatibility (C3a).** Choose the lifts for (Γ, x) by extending those for Γ: the generators of Γ ⊗ Dᵏ come first in (Γ, x) ⊗ Dᵏ. Then restriction to Diag(Γ, C) commutes with composition **on the nose**. On the Diag(D, C) factor, δ_{(Γ,x)} restricted along x and δ_D are lifts of the same strict cells. Their boundaries differ only by the Gray translation of x's boundary terms (C-templates), so RC on the strong-Steiner context (Γ, x) ⊗ (Dᵏ ∨_j Dᵏ) gives invertible comparison cells, coherently by induction on dimension. So the decomposition map of C3 is compatible with composition strictly on one factor and up to invertible cells on the other. That is what the pseudo-pullback reading needs (C3, Lemma 4).
+
+With 9.1, (I) and (PI) follow from Proposition T (§6), and C3b from (L) and (I). C3 is reduced to the [argued] steps of this note, for strong-Steiner Γ. For other Γ, Diag's composition exists whenever Γ ⊗ (Dᵏ ∨_j Dᵏ) is homotopical (Theorem H in place of the strong-Steiner RC), and in general by the universal property once ⟦Γ⟧ exists (compose in the hom 𝒦(⟦Γ⟧, C) and transport along LIFT).
+
+### 9.3 D3 lemma: written up for researchers
+
+Steiner proves stability under ⊗ only for strongly loop-free bases (math/0403237, Example 3.10, checked 2026-12-14), and Ara–Maltsiniotis likewise. A first in-house attempt for K ⊗ I fails at one step. A relation a <_k b in K ⊗ I projects to K at levels k or k − 1. At level k − 1 the sign of the I-factor flips the side (⟨x⟩^∓ in place of ⟨x⟩^±), so the projected relation is not a <_{k−1} relation, and loop-freeness of K says nothing about it. This is the speculative-and-stalled case of standard 12. It is posed in general (all loop-free K, L; the monoidal statement in (∞,ω)) as **`conjectures/outbox/loop-free-steiner-tensor.md`**, ready to send. The in-house attempt continues: look for a counterexample among small loop-free, not strongly loop-free complexes tensored with I.
+
+### 9.4 Open items after round 2 (all LSF)
+
+1. Independent check of Propositions C, C5w, T (with 9.1), the B17 argument, §5 and 9.2.
+2. D3 lemma: out-of-house prompt ready (`outbox/loop-free-steiner-tensor.md`); in-house counterexample search.
+3. The certified (`inv`) form of Proposition T's homotopies depends on T1's mark judgment; recorded there, not blocking.

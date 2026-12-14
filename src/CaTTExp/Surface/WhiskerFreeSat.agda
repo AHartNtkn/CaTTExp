@@ -22,9 +22,10 @@
 -- no parameter left except P, nv, hs, so `Inst.Instance.kc-from-el`
 -- holds outright for this side condition.
 --
--- What this does and does not show: the hypotheses are consistent, and
--- the theorem is not vacuous, for a side condition that accepts exactly
--- the whisker heads. It is not uniform L's side condition (which also
+-- What this does and does not show: the hypotheses are jointly
+-- satisfiable, by a side condition that accepts exactly the whisker
+-- heads (`sideW-sound`, `sideW-complete`). It does not show that the
+-- conclusion has content: non-degeneracy of ≐ is open-issues S50(d). It is not uniform L's side condition (which also
 -- accepts every other forced head); that instance is on paper.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
@@ -159,7 +160,8 @@ private
   orElse (just p) _ = just p
   orElse nothing  m = m
 
--- first (k, j) with k < b′, j < b and f k j, scanning from the top
+-- findJ f k n: the first j < n (from the top) with f k j, k fixed;
+-- findK f b n: the first (k, j) with k < n, j < b and f k j.
 findJ : (Nat → Nat → Bool) → Nat → Nat → Maybe (Nat × Nat)
 findJ f k zero    = nothing
 findJ f k (suc n) = sel (f k n) (k , n) (findJ f k n)
@@ -228,10 +230,10 @@ findK-complete f k j b (suc n) h p q with k ==ℕ n in e
 ------------------------------------------------------------------------
 -- The side condition and the valuation.
 
--- opaque, so that unification never unfolds the syntactic comparison
+-- abstract, so that unification never unfolds the syntactic comparison
 -- of a context against BK k j / LK k j; the definitions are exported
 -- as the equations isBK-def / isLK-def.
-opaque
+abstract
   isBK isLK : Ctx → Ty → Nat → Nat → Bool
   isBK Δ B k j = (Δ ==Ctx BK k j) ∧ (B ==Ty wK k j)
   isLK Δ B k j = (Δ ==Ctx LK k j) ∧ (B ==Ty lK k j)
@@ -482,6 +484,27 @@ valSound {Δ} {A} {t} {u} _ _ _ h with fB Δ (arr A t u) in e
        Judg.Good (genSet Δ′) Y B (η Δ′) × GensBelow (len Δ′) Y
   go refl refl refl = vals-LK k j
 ...   | nothing = ⊥-elim h
+
+------------------------------------------------------------------------
+-- sideW accepts exactly the whisker heads.
+
+sideW-sound : ∀ Δ A t u → T (sideW Δ A t u) →
+  (∃ λ k → ∃ λ j → (Δ ≡ BK k j) × (arr A t u ≡ wK k j)) ⊎
+  (∃ λ k → ∃ λ j → (Δ ≡ LK k j) × (arr A t u ≡ lK k j))
+sideW-sound Δ A t u h with fB Δ (arr A t u) in e
+... | just (k , j) = inj₁ (k , j , isBK-sound Δ (arr A t u) k j (findK-sound (isBK Δ (arr A t u)) (len Δ) (len Δ) e))
+... | nothing with fL Δ (arr A t u) in e′
+...   | just (k , j) = inj₂ (k , j , isLK-sound Δ (arr A t u) k j (findK-sound (isLK Δ (arr A t u)) (len Δ) (len Δ) e′))
+...   | nothing = ⊥-elim h
+
+sideW-complete-BK : ∀ k j A t u → wK k j ≡ arr A t u → T (sideW (BK k j) A t u)
+sideW-complete-BK k j A t u e =
+  ∨-introˡ (subst (λ B → T (isJ (fB (BK k j) B))) e (subst (λ m → T (isJ m)) (sym (fB-eq k j)) tt))
+
+sideW-complete-LK : ∀ k j A t u → lK k j ≡ arr A t u → T (sideW (LK k j) A t u)
+sideW-complete-LK k j A t u e =
+  ∨-introʳ {isJ (fB (LK k j) (arr A t u))}
+    (subst (λ B → T (isJ (fL (LK k j) B))) e (subst (λ m → T (isJ m)) (sym (fL-eq k j)) tt))
 
 ------------------------------------------------------------------------
 -- WhiskerFree with every hypothesis discharged.

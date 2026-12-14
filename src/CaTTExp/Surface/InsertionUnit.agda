@@ -37,11 +37,12 @@
 -- NOT proved here:
 --  * Completeness of any generator. `Complete` is a hypothesis, and it
 --    is not shown to hold at any nontrivial Γ. No candidate generator
---    (e.g. the finite enumeration of §5.5) is defined. On pasting
---    contexts completeness is expected (§5.5, "What is left to do"),
---    but it is not yet written out even on paper, and it would also
---    need Lemma 1.3 (the generated ≈ is contained in image equality of
---    whole towers), which is not proved. In general contexts it is open
+--    (e.g. the finite enumeration of §5.5) is defined. Proposition 5.2
+--    of the note argues, on paper, that the generator over Var(u : C)
+--    is complete wherever gap supports are pasting contexts; it uses
+--    only top-chain equality (`sound-top`), not Lemma 1.3. In general
+--    contexts completeness fails for this ≈ (f;g vs g;f on two loops);
+--    the broader question is asked in
 --    (outbox prompt notes/conjectures/outbox/coherence-insertion-algorithm.md).
 --  * Operation-case heads: unit-head does not apply to them. Their top
 --    chain is the sum of the images of the top variables, in general

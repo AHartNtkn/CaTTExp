@@ -18,8 +18,11 @@
 --     are the same.
 --   * exp-tgt: the exponential for every A when B grpd_2 (FunSets'
 --     case), and exp-src: the exponential for every B when A grpd_1.
---     The second is new: function objects out of a groupoid (a set
---     such as ℕ in particular) into an arbitrary object.
+--     The second is new as a rule (its soundness is semantic): given
+--     the field loc-src, function objects out of a grpd_1 object into
+--     an arbitrary object.
+--   grpd₁ and grpd₂ are abstract predicates on formulas, as isSet is
+--   in FunSets; every result is conditional on an LxRow / ContrLoc.
 --   * contr⇒loc: FunSets' record Contr is the instance
 --     Loc A W B := isSet B.
 -- Scope: 1-truncated, as in FunSets (≈ stands for an invertible cell).

@@ -21,12 +21,12 @@
 --
 -- Checked here by `refl` with the certified checker and plain CaTT's
 -- side condition:
---   * ⊤ has type ⋆; uni at n = 0, 1 over ε have the types above;
+--   * ⊤ has type ⋆; uni^w over ε at n = 0 and n = 1 have the types above;
 --   * ℕ := μ(X, z : ⊤ → X, s : X → X) with ⊤ = lim_ε is accepted, and
 --     rec is typed at a model;
 --   * Δ_{D¹} (the free object on the arrow) with ⊤ = lim_ε is accepted;
---   * negative: a target lim over a one-point base (not ⊤) is rejected
---     by positivity, and so is the uni head as a target.
+--   * negative: an X-free target lim over a one-point base (not ⊤) is
+--     rejected by positivity, where the same entry with target ⊤ passes.
 --
 -- Not here: the closed-structure heads (mm/mmc, the Gray formers of
 -- MultimapCells) in the same signature. Under the one-sort reading of
@@ -149,6 +149,14 @@ bang = refl
 uni1-valid : sideOf (lu (uniF P.ε 1)) 0 ε ≡ true
 uni1-valid = refl
 
+-- n = 1: any two maps u, u′ : c → ⊤ are connected by u ⇒ u′.
+uni1 : Tm
+uni1 = bnd (lu (uniF P.ε 1)) 0 ε (⟨⟩ ,ₛ var 0 ,ₛ var 1 ,ₛ var 2)
+
+conn : tyOf (ε ▸ ⋆ ▸ arr ⋆ (var 0) one ▸ arr ⋆ (var 0) one) uni1
+     ≡ just (arr (arr ⋆ (var 0) one) (var 1) (var 2))
+conn = refl
+
 -- ℕ := μ(X, z : ⊤ → X, s : X → X) with ⊤ = lim_ε.
 Δℕ : Ctx
 Δℕ = ε ▸ ⋆ ▸ arr ⋆ one X ▸ arr ⋆ X X
@@ -177,7 +185,7 @@ D1-free : tyOf ε (bnd (ini μ) 0 ΔD1 ⟨⟩) ≡ just ⋆
 D1-free = refl
 
 -- Negative: lim over a one-point base is not ⊤, so it is not an
--- allowed parameter target; neither is a uni head.
+-- allowed X-free target.
 pt : P.Ctx
 pt = P.ε P.▸ P.⋆
 

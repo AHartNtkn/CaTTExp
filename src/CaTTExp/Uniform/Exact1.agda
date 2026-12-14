@@ -657,6 +657,7 @@ module OnGens (gens : List Gen) (wf : WF gens)
     dim-sub σ (lft k n x y) _ = refl
     dim-sub σ (rgt k n x y) _ = refl
     dim-sub σ (cmp o x y)   _ = refl
+    dim-sub σ (opT t x y)   _ = refl
 
     ∈-all′ : ∀ {A : Set} (p : A → Bool) {x} xs → T (all p xs) → x ∈L xs → T (p x)
     ∈-all′ p (x ∷ xs) t here      = ∧-fst t

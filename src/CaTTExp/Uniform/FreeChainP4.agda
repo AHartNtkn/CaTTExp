@@ -33,6 +33,7 @@ open import Agda.Builtin.String using (String)
 import CaTTExp.Uniform.SigP as S
 open import CaTTExp.Uniform.FreeAll
 open import CaTTExp.Uniform.FreeChain
+open import CaTTExp.Uniform.InnerTrivial using (trivialize; idEq)
 open import CaTTExp.Uniform.FreeP0 using (_≟Str_)
 open import CaTTExp.Uniform.Arith using (_≟N_)
 
@@ -129,6 +130,7 @@ sv (S.comp n x y)  = strunc n false (salong (n ∸ 1) (sv x) (sv y))
 sv (S.lft k n x y) = strunc n false (salong (k ∸ 1) (strunc k false (sv x)) (sv y))
 sv (S.rgt k n x y) = strunc n false (salong (k ∸ 1) (sv x) (strunc k false (sv y)))
 sv (S.cmp o x y)   = strunc (S.cmpDim o ∸ 1) false (salong (cmpCut o) (sv x) (sv y))
+sv (S.opT t x y)   = strunc (S.tagBase t) false (salong (S.tagCut t) (sv x) (sv y))
 
 ------------------------------------------------------------------------
 -- Denotation.
@@ -159,6 +161,7 @@ Occ ρ (S.comp n x y)  = Occ ρ x × Occ ρ y
 Occ ρ (S.lft k n x y) = Occ ρ x × Occ ρ y
 Occ ρ (S.rgt k n x y) = Occ ρ x × Occ ρ y
 Occ ρ (S.cmp o x y)   = Occ ρ x × Occ ρ y
+Occ ρ (S.opT t x y)   = Occ ρ x × Occ ρ y
 
 den-var : ∀ ρ d x → Cell d (ρ x) → ⌜ varTab d x ⌝ ρ ≗ ρ x
 den-var ρ d x cx i b c with ord3 i d
@@ -193,6 +196,9 @@ module Den (genTab : Nat → Nat → Tab) where
   den-sv ρ (S.cmp o x y) (ox , oy) =
     ≗-trans (den-trunc ρ (S.cmpDim o ∸ 1) false _) (trunc-≗ (S.cmpDim o ∸ 1) false
       (≗-trans (den-along ρ (cmpCut o) (sv x) (sv y)) (along-≗ (cmpCut o) (den-sv ρ x ox) (den-sv ρ y oy))))
+  den-sv ρ (S.opT t x y) (ox , oy) =
+    ≗-trans (den-trunc ρ (S.tagBase t) false _) (trunc-≗ (S.tagBase t) false
+      (≗-trans (den-along ρ (S.tagCut t) (sv x) (sv y)) (along-≗ (S.tagCut t) (den-sv ρ x ox) (den-sv ρ y oy))))
 
 ------------------------------------------------------------------------
 -- Vanishing above a bound on the variables' dimensions.
@@ -206,6 +212,7 @@ bnd M (S.comp n x y)  = bnd M x ∧ bnd M y
 bnd M (S.lft k n x y) = bnd M x ∧ bnd M y
 bnd M (S.rgt k n x y) = bnd M x ∧ bnd M y
 bnd M (S.cmp o x y)   = bnd M x ∧ bnd M y
+bnd M (S.opT t x y)   = bnd M x ∧ bnd M y
 
 Zero : Nat → STab → Set
 Zero M A = ∀ j b → T (M <ℕ j) → A j b ≡ []
@@ -246,6 +253,9 @@ vanish M (S.rgt k n x y) h =
 vanish M (S.cmp o x y) h =
   z-trunc M (S.cmpDim o ∸ 1) false _ (z-along M (cmpCut o) (sv x) (sv y)
     (vanish M x (fst (T∧ (bnd M x) h))) (vanish M y (snd (T∧ (bnd M x) h))))
+vanish M (S.opT t x y) h =
+  z-trunc M (S.tagBase t) false _ (z-along M (S.tagCut t) (sv x) (sv y)
+    (vanish M x (fst (T∧ (bnd M x) h))) (vanish M y (snd (T∧ (bnd M x) h))))
 
 ------------------------------------------------------------------------
 -- Occurrence check against the variable list.
@@ -268,6 +278,7 @@ isV-sound d x (S.comp _ _ _) ()
 isV-sound d x (S.lft _ _ _ _) ()
 isV-sound d x (S.rgt _ _ _ _) ()
 isV-sound d x (S.cmp _ _ _) ()
+isV-sound d x (S.opT _ _ _) ()
 
 memV : Nat → String → List S.Tm → Bool
 memV d x []       = false
@@ -287,6 +298,7 @@ occOK vs (S.comp n x y)  = occOK vs x ∧ occOK vs y
 occOK vs (S.lft k n x y) = occOK vs x ∧ occOK vs y
 occOK vs (S.rgt k n x y) = occOK vs x ∧ occOK vs y
 occOK vs (S.cmp o x y)   = occOK vs x ∧ occOK vs y
+occOK vs (S.opT t x y)   = occOK vs x ∧ occOK vs y
 
 CellsV : (String → Tab) → List S.Tm → Set
 CellsV ρ vs = ∀ {a} → a ∈L vs → Cell (S.dim a) (ρ (varName a))
@@ -303,6 +315,8 @@ occ-sound ρ vs (S.lft k n x y) h cs =
 occ-sound ρ vs (S.rgt k n x y) h cs =
   occ-sound ρ vs x (fst (T∧ (occOK vs x) h)) cs , occ-sound ρ vs y (snd (T∧ (occOK vs x) h)) cs
 occ-sound ρ vs (S.cmp o x y) h cs =
+  occ-sound ρ vs x (fst (T∧ (occOK vs x) h)) cs , occ-sound ρ vs y (snd (T∧ (occOK vs x) h)) cs
+occ-sound ρ vs (S.opT t x y) h cs =
   occ-sound ρ vs x (fst (T∧ (occOK vs x) h)) cs , occ-sound ρ vs y (snd (T∧ (occOK vs x) h)) cs
 
 ------------------------------------------------------------------------
@@ -550,6 +564,11 @@ outer-ok = tt
 ops-ok : T (all (λ o → schOK (srcSch o) ∧ schOK (tgtSch o)) S.compOps)
 ops-ok = tt
 
+-- the degree-5 operations (S50 (b), step 1): boundaries of the five
+-- `ruleOps` (W, N_L, N_R, U_r, U_t), read strictly
+ops5-ok : T (all (λ o → schOK (srcSch o) ∧ schOK (tgtSch o)) S.ruleOps)
+ops5-ok = tt
+
 private
   ≡→≗ : ∀ {A B : Tab} → A ≡ B → A ≗ B
   ≡→≗ refl = ≗-refl
@@ -618,3 +637,144 @@ module ChainP4 (GS : GenSet) (genTab : Nat → Nat → Tab)
   -- ≐ in F_presP4ω(Γ) implies equal chain tables.
   sound≗P4 : ∀ {x y} → x ≐ y → ev x ≗ ev y
   sound≗P4 = sound
+
+------------------------------------------------------------------------
+-- The chain model of presP5ω (presP4ω plus the degree-5 operations).
+
+private
+  len : ∀ {A : Set} → List A → Nat
+  len []       = 0
+  len (_ ∷ xs) = suc (len xs)
+
+ruleOps-five : len S.ruleOps ≡ 5
+ruleOps-five = refl
+
+module ChainP5 (GS : GenSet) (genTab : Nat → Nat → Tab)
+  (gsrc-ok : ∀ {n i} → GenSet.G GS (suc n) i →
+             Eval.ev genTab (sF (suc n) (gen (suc n) i)) ≗ Eval.ev genTab (GenSet.gs GS i))
+  (gtgt-ok : ∀ {n i} → GenSet.G GS (suc n) i →
+             Eval.ev genTab (tF (suc n) (gen (suc n) i)) ≗ Eval.ev genTab (GenSet.gt GS i))
+  where
+  open Eval genTab
+  open Chain GS genTab gsrc-ok gtgt-ok using (cellV; toS; ρ[_]; ArgsC; GuardsC; evM)
+  open ChainP4 GS genTab gsrc-ok gtgt-ok using (chainModelP4)
+  open Check genTab
+  module M4 = Models presP4ω GS
+  open Models presP5ω GS
+  open Free presP5ω GS
+
+  private
+    fromS : ∀ σ s t → ev (sub σ s) ≗ ev (sub σ t) → evS ρ[ σ ] s ≗ evS ρ[ σ ] t
+    fromS σ s t e = ≗-trans (≡→≗ (sym (ev-sub σ s))) (≗-trans e (≡→≗ (ev-sub σ t)))
+
+    runSch : ∀ e σ → T (schOK e) → ArgsC σ (Sch.vs e) → GuardsC σ (Sch.gs e) →
+             ev (sub σ (Sch.lhs e)) ≗ ev (sub σ (Sch.rhs e))
+    runSch e σ ok ha hg =
+      toS σ (Sch.lhs e) (Sch.rhs e)
+        (sound-sch e ρ[ σ ] ok (λ {a} m → cellV σ (varName a) (snd (ha m)))
+                               (λ {g} m → fromS σ (fst g) (snd g) (hg m)))
+
+    cong-op5 : ∀ {o σ τ} → o ∈L S.ruleOps →
+               (∀ {a} → a ∈L S.OpSpec.args o → ev (σ (varName a)) ≗ ev (τ (varName a))) →
+               ev (sub σ (S.OpSpec.applied o)) ≗ ev (sub τ (S.OpSpec.applied o))
+    cong-op5 here h = trunc-≗ 4 false (along-≗ 0 (h here) (h (there here)))
+    cong-op5 (there here) h = trunc-≗ 4 false (along-≗ 1 (h here) (h (there here)))
+    cong-op5 (there (there here)) h = trunc-≗ 4 false (along-≗ 1 (h here) (h (there here)))
+    cong-op5 (there (there (there here))) h = trunc-≗ 4 false (along-≗ 0 (h here) (h (there here)))
+    cong-op5 (there (there (there (there here)))) h = trunc-≗ 4 false (along-≗ 0 (h here) (h (there here)))
+    cong-op5 (there (there (there (there (there ()))))) h
+
+    sk∸k : ∀ k → suc k ∸ k ≡ 1
+    sk∸k zero = refl
+    sk∸k (suc k) = sk∸k k
+
+    src-v : ∀ k x → S.src (S.v (suc (suc k)) x) ≡ S.sF (suc (suc k)) (S.v (suc (suc k)) x)
+    src-v k x rewrite sk∸k k = refl
+    tgt-v : ∀ k x → S.tgt (S.v (suc (suc k)) x) ≡ S.tF (suc (suc k)) (S.v (suc (suc k)) x)
+    tgt-v k x rewrite sk∸k k = refl
+
+    Fv Gv : Nat → S.Tm
+    Fv k = S.v (suc (suc k)) "F"
+    Gv k = S.v (suc (suc k)) "G"
+
+    evS-sqSrc : ∀ k ρ → evS ρ (S.sqSrcT (suc (suc k)) (Fv k) (Gv k)) ≡ sqSTab k (ρ "F") (ρ "G")
+    evS-sqSrc k ρ rewrite src-v k "F" | tgt-v k "G" = refl
+    evS-sqTgt : ∀ k ρ → evS ρ (S.sqTgtT (suc (suc k)) (Fv k) (Gv k)) ≡ sqTTab k (ρ "F") (ρ "G")
+    evS-sqTgt k ρ rewrite src-v k "G" | tgt-v k "F" = refl
+
+    -- squares: both boundaries are the composite along the cut k
+    sq-src-ok : ∀ k σ → trunc (suc (suc k)) false (cut (suc (suc k)) (along k (ev (σ "F")) (ev (σ "G"))))
+                        ≗ ev (sub σ (S.sqSrcT (suc (suc k)) (Fv k) (Gv k)))
+    sq-src-ok k σ =
+      ≗-trans (trunc-cut-same (suc (suc k)) false _)
+      (≗-trans (≗-sym (sq-src k (ev (σ "F")) (ev (σ "G"))))
+               (≡→≗ (sym (trans (ev-sub σ (S.sqSrcT (suc (suc k)) (Fv k) (Gv k)))
+                                 (evS-sqSrc k (λ x → ev (σ x)))))))
+    sq-tgt-ok : ∀ k σ → trunc (suc (suc k)) true (cut (suc (suc k)) (along k (ev (σ "F")) (ev (σ "G"))))
+                        ≗ ev (sub σ (S.sqTgtT (suc (suc k)) (Fv k) (Gv k)))
+    sq-tgt-ok k σ =
+      ≗-trans (trunc-cut-same (suc (suc k)) true _)
+      (≗-trans (≗-sym (sq-tgt k (ev (σ "F")) (ev (σ "G"))))
+               (≡→≗ (sym (trans (ev-sub σ (S.sqTgtT (suc (suc k)) (Fv k) (Gv k)))
+                                 (evS-sqTgt k (λ x → ev (σ x)))))))
+
+    -- a square equals the identity on its source (idEq), read strictly
+    sq-id-ok : ∀ k σ → ev (sub σ (S.opT (S.sqT (suc (suc k))) (Fv k) (Gv k)))
+                       ≗ ev (sub σ (S.idT (suc (suc k)) (S.sqSrcT (suc (suc k)) (Fv k) (Gv k))))
+    sq-id-ok k σ =
+      ≗-trans (≗-sym (trunc-cut-same (suc (suc k)) false X))
+      (≗-trans (≗-sym (trunc-cut-same (suc (suc k)) false (cut (suc (suc k)) X)))
+               (trunc-≗ (suc (suc k)) false (sq-src-ok k σ)))
+      where X = along k (ev (σ "F")) (ev (σ "G"))
+
+    op5OK : ∀ {o} → o ∈L S.ruleOps → T (schOK (srcSch o)) × T (schOK (tgtSch o))
+    op5OK {o} m = T∧ (schOK (srcSch o)) (all-∈ (λ o → schOK (srcSch o) ∧ schOK (tgtSch o)) S.ruleOps ops5-ok m)
+
+  chainModelP5 : Model
+  chainModelP5 = record
+    { M = Tab ; _≈_ = _≗_ ; ≈-refl = ≗-refl ; ≈-sym = ≗-sym ; ≈-trans = ≗-trans ; ev = evM
+    ; def-gen = λ _ → tt ; def-s = λ _ _ → tt ; def-t = λ _ _ → tt ; def-op = λ _ _ _ _ → tt
+    ; cong-s = λ {n} e → trunc-≗ (n ∸ 1) false e
+    ; cong-t = λ {n} e → trunc-≗ (n ∸ 1) true e
+    ; cong-op = λ { (inj₁ m) h → M4.Model.cong-op chainModelP4 m h
+                  ; (inj₂ (inj₁ m)) h → cong-op5 m h
+                  ; (inj₂ (inj₂ (k , refl))) h →
+                      trunc-≗ (suc (suc k)) false (along-≗ k (h here) (h (there here))) }
+    ; sat-eq = λ m ha hg → M4.Model.sat-eq chainModelP4 m ha hg
+    ; sat-src = λ { (inj₁ m) ns ha hg → M4.Model.sat-src chainModelP4 m ns ha hg
+                  ; {o} {σ} (inj₂ (inj₁ m)) _ ha hg → runSch (srcSch o) σ (fst (op5OK m)) ha hg
+                  ; {_} {σ} (inj₂ (inj₂ (k , refl))) _ _ _ → sq-src-ok k σ }
+    ; sat-tgt = λ { (inj₁ m) ns ha hg → M4.Model.sat-tgt chainModelP4 m ns ha hg
+                  ; {o} {σ} (inj₂ (inj₁ m)) _ ha hg → runSch (tgtSch o) σ (snd (op5OK m)) ha hg
+                  ; {_} {σ} (inj₂ (inj₂ (k , refl))) _ _ _ → sq-tgt-ok k σ }
+    ; sat-gsrc = gsrc-ok ; sat-gtgt = gtgt-ok
+    }
+
+  open Soundness chainModelP5 using (sound)
+
+  -- ≐ in F_presP5ω(Γ) implies equal chain tables.
+  sound≗P5 : ∀ {x y} → x ≐ y → ev x ≗ ev y
+  sound≗P5 = sound
+
+  -- The same tables model the squares set to identities
+  -- (InnerTrivial.trivialize presP5ω IsSquare: square = id on its
+  -- source, in every degree), so that quotient is not degenerate.
+  module MS = Models (trivialize presP5ω IsSquare) GS
+
+  chainModelSq : MS.Model
+  chainModelSq = record
+    { M = Tab ; _≈_ = _≗_ ; ≈-refl = ≗-refl ; ≈-sym = ≗-sym ; ≈-trans = ≗-trans ; ev = evM
+    ; def-gen = λ _ → tt ; def-s = λ _ _ → tt ; def-t = λ _ _ → tt ; def-op = λ _ _ _ _ → tt
+    ; cong-s = λ {n} e → trunc-≗ (n ∸ 1) false e
+    ; cong-t = λ {n} e → trunc-≗ (n ∸ 1) true e
+    ; cong-op = Model.cong-op chainModelP5
+    ; sat-eq = λ { (inj₁ m) ha hg → Model.sat-eq chainModelP5 m ha hg
+                 ; {_} {σ} (inj₂ (_ , (k , refl) , refl)) _ _ → sq-id-ok k σ }
+    ; sat-src = Model.sat-src chainModelP5
+    ; sat-tgt = Model.sat-tgt chainModelP5
+    ; sat-gsrc = gsrc-ok ; sat-gtgt = gtgt-ok
+    }
+
+  -- ≐ in F_{trivialize presP5ω IsSquare}(Γ) implies equal chain tables.
+  sound≗Sq : ∀ {x y} → Free._≐_ (trivialize presP5ω IsSquare) GS x y → ev x ≗ ev y
+  sound≗Sq = MS.Soundness.sound chainModelSq

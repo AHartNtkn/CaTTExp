@@ -444,9 +444,9 @@ n<sn (suc n) = n<sn n
 <-suc (suc a) (suc b) p = <-suc a b p
 
 -- cutting a composite of cells
-cut-along : ∀ {p q m κ A B} → Cell p A → Cell q B → T (p <ℕ suc m) → T (q <ℕ suc m) → T (κ <ℕ m) →
+cut-along : ∀ m κ {p q A B} → Cell p A → Cell q B → T (p <ℕ suc m) → T (q <ℕ suc m) → T (κ <ℕ m) →
             cut m (along κ A B) ≗ along κ A B
-cut-along {p} {q} {m} {κ} {A} {B} eA eB pm qm κm = cut-cell m {along κ A B} (Cell-along eA eB pm qm κm) (n<sn m)
+cut-along m κ {p} {q} {A} {B} eA eB pm qm κm = cut-cell m {along κ A B} (Cell-along eA eB pm qm κm) (n<sn m)
 
 ------------------------------------------------------------------------
 -- Schema terms: pastes, faces and units of cells.
@@ -725,7 +725,7 @@ module Chain (GS : GenSet) (genTab : Nat → Nat → Tab)
                (≗-trans (snd (paste-le ρ[ σ ] (S.v (suc k′) "x0") (S.src (S.v (suc n) "x1")) (suc k′) n refl
                                  (fst (src-var ρ[ σ ] n "x1")) kn cU cS))
                (≗-trans (trunc-≗ n false (along-≗ k′ ≗-refl (srcS σ n "x1")))
-                        (cut-along cU (Cell-trunc n false F) kn (n<sn n) kn)))))))
+                        (cut-along n k′ cU (Cell-trunc n false F) kn (n<sn n) kn)))))))
     where
     U = ρ[ σ ] "x0"
     F = ρ[ σ ] "x1"
@@ -743,7 +743,7 @@ module Chain (GS : GenSet) (genTab : Nat → Nat → Tab)
                (≗-trans (snd (paste-ge ρ[ σ ] (S.src (S.v (suc n) "x0")) (S.v (suc k′) "x1") n (suc k′)
                                  (fst (src-var ρ[ σ ] n "x0")) refl kn cS cU))
                (≗-trans (trunc-≗ n false (along-≗ k′ (srcS σ n "x0") ≗-refl))
-                        (cut-along (Cell-trunc n false F) cU (n<sn n) kn kn)))))))
+                        (cut-along n k′ (Cell-trunc n false F) cU (n<sn n) kn kn)))))))
     where
     F = ρ[ σ ] "x0"
     U = ρ[ σ ] "x1"
@@ -780,7 +780,7 @@ module Chain (GS : GenSet) (genTab : Nat → Nat → Tab)
                (≗-trans (snd (paste-le ρ[ σ ] (S.v (suc k′) "x0") (S.tgt (S.v (suc n) "x1")) (suc k′) n refl
                                  (fst (tgt-var ρ[ σ ] n "x1")) kn cU cS))
                (≗-trans (trunc-≗ n false (along-≗ k′ ≗-refl (tgtS σ n "x1")))
-                        (cut-along cU (Cell-trunc n true F) kn (n<sn n) kn)))))))
+                        (cut-along n k′ cU (Cell-trunc n true F) kn (n<sn n) kn)))))))
     where
     U = ρ[ σ ] "x0"
     F = ρ[ σ ] "x1"
@@ -798,7 +798,7 @@ module Chain (GS : GenSet) (genTab : Nat → Nat → Tab)
                (≗-trans (snd (paste-ge ρ[ σ ] (S.tgt (S.v (suc n) "x0")) (S.v (suc k′) "x1") n (suc k′)
                                  (fst (tgt-var ρ[ σ ] n "x0")) refl kn cS cU))
                (≗-trans (trunc-≗ n false (along-≗ k′ (tgtS σ n "x0") ≗-refl))
-                        (cut-along (Cell-trunc n true F) cU (n<sn n) kn kn)))))))
+                        (cut-along n k′ (Cell-trunc n true F) cU (n<sn n) kn kn)))))))
     where
     F = ρ[ σ ] "x0"
     U = ρ[ σ ] "x1"
@@ -806,3 +806,254 @@ module Chain (GS : GenSet) (genTab : Nat → Nat → Tab)
     cU = cellV σ "x1" (snd (ha (there here)))
     cS : Cell n (evS ρ[ σ ] (S.tgt (S.v (suc n) "x0")))
     cS = Cell-≗ (tgtS σ n "x0") (Cell-trunc n true F)
+
+------------------------------------------------------------------------
+-- The equation schemas hold in the chain model.
+
+module SchemaLaws (genTab : Nat → Nat → Tab) where
+  open Eval genTab
+  open Terms genTab
+
+  ca≗ : ∀ m κ {A A′ B B′} → A ≗ A′ → B ≗ B′ → cut m (along κ A B) ≗ cut m (along κ A′ B′)
+  ca≗ m κ ea eb = trunc-≗ m false (along-≗ κ ea eb)
+
+  private
+    v = S.v
+    ≤N : ∀ n → T (n <ℕ suc (suc n))
+    ≤N n = <-suc n (suc n) (n<sn n)
+    sm∸m : ∀ m → suc m ∸ m ≡ 1
+    sm∸m zero    = refl
+    sm∸m (suc m) = sm∸m m
+
+  -- source/target of any term of dimension suc m
+  src-gen : ∀ ρ t m → S.dim t ≡ suc m → (S.dim (S.src t) ≡ m) × (evS ρ (S.src t) ≗ trunc m false (evS ρ t))
+  src-gen ρ t m e rewrite e | sm∸m m | e = refl , ≗-refl
+
+  tgt-gen : ∀ ρ t m → S.dim t ≡ suc m → (S.dim (S.tgt t) ≡ m) × (evS ρ (S.tgt t) ≗ trunc m true (evS ρ t))
+  tgt-gen ρ t m e rewrite e | sm∸m m | e = refl , ≗-refl
+
+  unit-of : ∀ ρ t d → S.dim t ≡ d → (S.dim (S.unit t) ≡ suc d) × (evS ρ (S.unit t) ≗ cut d (evS ρ t))
+  unit-of ρ t d e rewrite e = refl , ≗-refl
+
+  -- associativity and units, N = suc n
+  assocS : ∀ ρ n → Cell (suc n) (ρ "x0") → Cell (suc n) (ρ "x1") → Cell (suc n) (ρ "x2") →
+           evS ρ (S.paste (S.paste (v (suc n) "x0") (v (suc n) "x1")) (v (suc n) "x2"))
+           ≗ evS ρ (S.paste (v (suc n) "x0") (S.paste (v (suc n) "x1") (v (suc n) "x2")))
+  assocS ρ n cX cY cZ =
+    ≗-trans (snd l1) (≗-trans (ca≗ N n (snd pxy) ≗-refl)
+   (≗-trans (ca≗ N n (cut-along N n cX cY (n<sn N) (n<sn N) (n<sn n)) ≗-refl)
+   (≗-trans (trunc-≗ N false (along-assoc n _ _ _))
+   (≗-trans (ca≗ N n ≗-refl (≗-sym (cut-along N n cY cZ (n<sn N) (n<sn N) (n<sn n))))
+   (≗-trans (ca≗ N n ≗-refl (≗-sym (snd pyz))) (≗-sym (snd r1)))))))
+    where
+    N = suc n
+    x = v N "x0" ; y = v N "x1" ; z = v N "x2"
+    pxy = paste-le ρ x y N N refl refl (n<sn N) cX cY
+    pyz = paste-le ρ y z N N refl refl (n<sn N) cY cZ
+    l1 = paste-le ρ (S.paste x y) z N N (fst pxy) refl (n<sn N) (Cell-≗ (snd pxy) (Cell-cut N _)) cZ
+    r1 = paste-le ρ x (S.paste y z) N N refl (fst pyz) (n<sn N) cX (Cell-≗ (snd pyz) (Cell-cut N _))
+
+  lunitS : ∀ ρ n → Cell (suc n) (ρ "x0") →
+           evS ρ (S.paste (S.unit (S.src (v (suc n) "x0"))) (v (suc n) "x0")) ≗ ρ "x0"
+  lunitS ρ n cX =
+    ≗-trans (snd l1) (≗-trans (ca≗ N n eU ≗-refl)
+   (≗-trans (trunc-≗ N false (unitL n X)) (cut-cell N cX (n<sn N))))
+    where
+    N = suc n
+    x = v N "x0"
+    X = ρ "x0"
+    s = src-gen ρ x n refl
+    u = unit-of ρ (S.src x) n (fst s)
+    eU : evS ρ (S.unit (S.src x)) ≗ trunc n false X
+    eU = ≗-trans (snd u) (≗-trans (trunc-≗ n false (snd s)) (trunc-cut-same n false X))
+    l1 = paste-le ρ (S.unit (S.src x)) x N N (fst u) refl (n<sn N) (Cell-≗ eU (Cell-up (Cell-trunc n false X) (≤N n))) cX
+
+  runitS : ∀ ρ n → Cell (suc n) (ρ "x0") →
+           evS ρ (S.paste (v (suc n) "x0") (S.unit (S.tgt (v (suc n) "x0")))) ≗ ρ "x0"
+  runitS ρ n cX =
+    ≗-trans (snd l1) (≗-trans (ca≗ N n ≗-refl eU)
+   (≗-trans (trunc-≗ N false (unitR n X)) (cut-cell N cX (n<sn N))))
+    where
+    N = suc n
+    x = v N "x0"
+    X = ρ "x0"
+    s = tgt-gen ρ x n refl
+    u = unit-of ρ (S.tgt x) n (fst s)
+    eU : evS ρ (S.unit (S.tgt x)) ≗ trunc n true X
+    eU = ≗-trans (snd u) (≗-trans (trunc-≗ n false (snd s)) (≗-sym (un (Cell-trunc n true X))))
+    l1 = paste-le ρ x (S.unit (S.tgt x)) N N refl (fst u) (n<sn N) cX (Cell-≗ eU (Cell-up (Cell-trunc n true X) (≤N n)))
+
+  -- globularity, N = suc (suc n)
+  globsS : ∀ ρ n → evS ρ (S.src (S.src (v (suc (suc n)) "x0"))) ≗ evS ρ (S.src (S.tgt (v (suc (suc n)) "x0")))
+  globsS ρ n =
+    ≗-trans (snd (src-gen ρ (S.src x) n (fst s1)))
+   (≗-trans (trunc-≗ n false (snd s1))
+   (≗-trans (trunc-trunc n (suc n) false false X (n<sn n))
+   (≗-trans (≗-sym (trunc-trunc n (suc n) false true X (n<sn n)))
+   (≗-trans (trunc-≗ n false (≗-sym (snd t1))) (≗-sym (snd (src-gen ρ (S.tgt x) n (fst t1))))))))
+    where
+    x = v (suc (suc n)) "x0"
+    X = ρ "x0"
+    s1 = src-gen ρ x (suc n) refl
+    t1 = tgt-gen ρ x (suc n) refl
+
+  globtS : ∀ ρ n → evS ρ (S.tgt (S.src (v (suc (suc n)) "x0"))) ≗ evS ρ (S.tgt (S.tgt (v (suc (suc n)) "x0")))
+  globtS ρ n =
+    ≗-trans (snd (tgt-gen ρ (S.src x) n (fst s1)))
+   (≗-trans (trunc-≗ n true (snd s1))
+   (≗-trans (trunc-trunc n (suc n) true false X (n<sn n))
+   (≗-trans (≗-sym (trunc-trunc n (suc n) true true X (n<sn n)))
+   (≗-trans (trunc-≗ n true (≗-sym (snd t1))) (≗-sym (snd (tgt-gen ρ (S.tgt x) n (fst t1))))))))
+    where
+    x = v (suc (suc n)) "x0"
+    X = ρ "x0"
+    s1 = src-gen ρ x (suc n) refl
+    t1 = tgt-gen ρ x (suc n) refl
+
+  -- the schemas of one action level k = suc k′ < N = suc n
+  module PerK (ρ : String → Tab) (n k′ : Nat) (kn : T (k′ <ℕ n)) where
+    N k : Nat
+    N = suc n
+    k = suc k′
+    L = ρ "l" ; LL = ρ "m" ; FF = ρ "f" ; G = ρ "g" ; F₀ = ρ "F" ; R = ρ "r"
+    l = v k "l" ; ll = v k "m" ; f = v N "f" ; g = v N "g" ; F = v n "F" ; r = v k "r"
+
+    private
+      kN : T (k <ℕ suc N)
+      kN = <-suc k′ n kn
+      k′N : T (k′ <ℕ N)
+      k′N = <-suc k′ n kn
+      NN : T (N <ℕ suc N)
+      NN = n<sn N
+      nN : T (n <ℕ N)
+      nN = n<sn n
+      kk : T (k <ℕ suc k)
+      kk = n<sn k
+      k′k : T (k′ <ℕ k)
+      k′k = n<sn k′
+
+    module _ (cL : Cell k L) (cF : Cell n F₀) where
+      presIdL : evS ρ (S.paste l (S.unit F)) ≗ evS ρ (S.unit (S.paste l F))
+      presIdL =
+        ≗-trans (snd l1) (≗-trans (ca≗ N k′ ≗-refl (cut-cell n cF (n<sn n)))
+       (≗-trans (cut-cell N cA (≤N n)) (≗-trans (≗-sym (cut-cell n cA (n<sn n))) (≗-trans (≗-sym (trunc-cut-same n false _))
+       (≗-trans (trunc-≗ n false (≗-sym (snd plF))) (≗-sym (snd u)))))))
+        where
+        l1 = paste-le ρ l (S.unit F) k N refl refl kN cL (Cell-cut-suc n F₀)
+        plF = paste-le ρ l F k n refl refl kn cL cF
+        u = unit-of ρ (S.paste l F) n (fst plF)
+        cA : Cell n (along k′ L F₀)
+        cA = Cell-along cL cF kn (n<sn n) kn
+
+      presIdR : evS ρ (S.paste (S.unit F) l) ≗ evS ρ (S.unit (S.paste F l))
+      presIdR =
+        ≗-trans (snd l1) (≗-trans (ca≗ N k′ (cut-cell n cF (n<sn n)) ≗-refl)
+       (≗-trans (cut-cell N cA (≤N n)) (≗-trans (≗-sym (cut-cell n cA (n<sn n))) (≗-trans (≗-sym (trunc-cut-same n false _))
+       (≗-trans (trunc-≗ n false (≗-sym (snd pFl))) (≗-sym (snd u)))))))
+        where
+        l1 = paste-ge ρ (S.unit F) l N k refl refl kN (Cell-cut-suc n F₀) cL
+        pFl = paste-ge ρ F l n k refl refl kn cF cL
+        u = unit-of ρ (S.paste F l) n (fst pFl)
+        cA : Cell n (along k′ F₀ L)
+        cA = Cell-along cF cL (n<sn n) kn kn
+
+    module _ (cL : Cell k L) (cf : Cell N FF) (cg : Cell N G) where
+      private
+        pfg = paste-le ρ f g N N refl refl NN cf cg
+        cfg = Cell-≗ (snd pfg) (Cell-cut N _)
+
+      presCompL : evS ρ (S.paste l (S.paste f g)) ≗ evS ρ (S.paste (S.paste l f) (S.paste l g))
+      presCompL =
+        ≗-trans (snd l1) (≗-trans (ca≗ N k′ ≗-refl (snd pfg))
+       (≗-trans (ca≗ N k′ ≗-refl (cut-along N n cf cg NN NN nN))
+       (≗-trans (trunc-≗ N false (distL k′ n L FF G kn (Cell-Above n cL kn)))
+       (≗-trans (ca≗ N n (≗-sym (cut-along N k′ cL cf kN NN k′N)) (≗-sym (cut-along N k′ cL cg kN NN k′N)))
+       (≗-trans (ca≗ N n (≗-sym (snd plf)) (≗-sym (snd plg))) (≗-sym (snd r1)))))))
+        where
+        l1 = paste-le ρ l (S.paste f g) k N refl (fst pfg) kN cL cfg
+        plf = paste-le ρ l f k N refl refl kN cL cf
+        plg = paste-le ρ l g k N refl refl kN cL cg
+        r1 = paste-le ρ (S.paste l f) (S.paste l g) N N (fst plf) (fst plg) NN
+               (Cell-≗ (snd plf) (Cell-cut N _)) (Cell-≗ (snd plg) (Cell-cut N _))
+
+      presCompR : evS ρ (S.paste (S.paste f g) l) ≗ evS ρ (S.paste (S.paste f l) (S.paste g l))
+      presCompR =
+        ≗-trans (snd l1) (≗-trans (ca≗ N k′ (snd pfg) ≗-refl)
+       (≗-trans (ca≗ N k′ (cut-along N n cf cg NN NN nN) ≗-refl)
+       (≗-trans (trunc-≗ N false (distR k′ n FF G L kn (Cell-Above n cL kn)))
+       (≗-trans (ca≗ N n (≗-sym (cut-along N k′ cf cL NN kN k′N)) (≗-sym (cut-along N k′ cg cL NN kN k′N)))
+       (≗-trans (ca≗ N n (≗-sym (snd pfl)) (≗-sym (snd pgl))) (≗-sym (snd r1)))))))
+        where
+        l1 = paste-ge ρ (S.paste f g) l N k (fst pfg) refl kN cfg cL
+        pfl = paste-ge ρ f l N k refl refl kN cf cL
+        pgl = paste-ge ρ g l N k refl refl kN cg cL
+        r1 = paste-le ρ (S.paste f l) (S.paste g l) N N (fst pfl) (fst pgl) NN
+               (Cell-≗ (snd pfl) (Cell-cut N _)) (Cell-≗ (snd pgl) (Cell-cut N _))
+
+    module _ (cf : Cell N FF) where
+      private
+        fcF = face-var ρ k′ false N "f" k′N
+        fcT = face-var ρ k′ true N "f" k′N
+        uF = unit-of ρ (S.face k′ false f) k′ (fst fcF)
+        uT = unit-of ρ (S.face k′ true f) k′ (fst fcT)
+        eUF : evS ρ (S.unit (S.face k′ false f)) ≗ trunc k′ false FF
+        eUF = ≗-trans (snd uF) (≗-trans (trunc-≗ k′ false (snd fcF)) (trunc-cut-same k′ false FF))
+        eUT : evS ρ (S.unit (S.face k′ true f)) ≗ trunc k′ true FF
+        eUT = ≗-trans (snd uT) (≗-trans (trunc-≗ k′ false (snd fcT)) (≗-sym (un (Cell-trunc k′ true FF))))
+
+      idActL : evS ρ (S.paste (S.unit (S.face k′ false f)) f) ≗ FF
+      idActL =
+        ≗-trans (snd l1) (≗-trans (ca≗ N k′ eUF ≗-refl)
+       (≗-trans (trunc-≗ N false (unitL k′ FF)) (cut-cell N cf NN)))
+        where
+        l1 = paste-le ρ (S.unit (S.face k′ false f)) f k N (fst uF) refl kN
+               (Cell-≗ eUF (Cell-up (Cell-trunc k′ false FF) (≤N k′))) cf
+
+      idActR : evS ρ (S.paste f (S.unit (S.face k′ true f))) ≗ FF
+      idActR =
+        ≗-trans (snd l1) (≗-trans (ca≗ N k′ ≗-refl eUT)
+       (≗-trans (trunc-≗ N false (unitR k′ FF)) (cut-cell N cf NN)))
+        where
+        l1 = paste-ge ρ f (S.unit (S.face k′ true f)) N k refl (fst uT) kN cf
+               (Cell-≗ eUT (Cell-up (Cell-trunc k′ true FF) (≤N k′)))
+
+    module _ (cL : Cell k L) (cM : Cell k LL) (cf : Cell N FF) where
+      actL : evS ρ (S.paste (S.paste l ll) f) ≗ evS ρ (S.paste l (S.paste ll f))
+      actL =
+        ≗-trans (snd l1) (≗-trans (ca≗ N k′ (snd pll) ≗-refl)
+       (≗-trans (ca≗ N k′ (cut-along k k′ cL cM kk kk k′k) ≗-refl)
+       (≗-trans (trunc-≗ N false (along-assoc k′ L LL FF))
+       (≗-trans (ca≗ N k′ ≗-refl (≗-sym (cut-along N k′ cM cf kN NN k′N)))
+       (≗-trans (ca≗ N k′ ≗-refl (≗-sym (snd pmf))) (≗-sym (snd r1)))))))
+        where
+        pll = paste-le ρ l ll k k refl refl kk cL cM
+        l1 = paste-le ρ (S.paste l ll) f k N (fst pll) refl kN (Cell-≗ (snd pll) (Cell-cut k _)) cf
+        pmf = paste-le ρ ll f k N refl refl kN cM cf
+        r1 = paste-le ρ l (S.paste ll f) k N refl (fst pmf) kN cL (Cell-≗ (snd pmf) (Cell-cut N _))
+
+      actR : evS ρ (S.paste f (S.paste ll l)) ≗ evS ρ (S.paste (S.paste f ll) l)
+      actR =
+        ≗-trans (snd l1) (≗-trans (ca≗ N k′ ≗-refl (snd pml))
+       (≗-trans (ca≗ N k′ ≗-refl (cut-along k k′ cM cL kk kk k′k))
+       (≗-trans (trunc-≗ N false (≗-sym (along-assoc k′ FF LL L)))
+       (≗-trans (ca≗ N k′ (≗-sym (cut-along N k′ cf cM NN kN k′N)) ≗-refl)
+       (≗-trans (ca≗ N k′ (≗-sym (snd pfm)) ≗-refl) (≗-sym (snd r1)))))))
+        where
+        pml = paste-le ρ ll l k k refl refl kk cM cL
+        l1 = paste-ge ρ f (S.paste ll l) N k refl (fst pml) kN cf (Cell-≗ (snd pml) (Cell-cut k _))
+        pfm = paste-ge ρ f ll N k refl refl kN cf cM
+        r1 = paste-ge ρ (S.paste f ll) l N k (fst pfm) refl kN (Cell-≗ (snd pfm) (Cell-cut N _)) cL
+
+    module _ (cL : Cell k L) (cf : Cell N FF) (cR : Cell k R) where
+      commS : evS ρ (S.paste (S.paste l f) r) ≗ evS ρ (S.paste l (S.paste f r))
+      commS =
+        ≗-trans (snd l1) (≗-trans (ca≗ N k′ (snd plf) ≗-refl)
+       (≗-trans (ca≗ N k′ (cut-along N k′ cL cf kN NN k′N) ≗-refl)
+       (≗-trans (trunc-≗ N false (along-assoc k′ L FF R))
+       (≗-trans (ca≗ N k′ ≗-refl (≗-sym (cut-along N k′ cf cR NN kN k′N)))
+       (≗-trans (ca≗ N k′ ≗-refl (≗-sym (snd pfr))) (≗-sym (snd r1)))))))
+        where
+        plf = paste-le ρ l f k N refl refl kN cL cf
+        l1 = paste-ge ρ (S.paste l f) r N k (fst plf) refl kN (Cell-≗ (snd plf) (Cell-cut N _)) cR
+        pfr = paste-ge ρ f r N k refl refl kN cf cR
+        r1 = paste-le ρ l (S.paste f r) k N refl (fst pfr) kN cL (Cell-≗ (snd pfr) (Cell-cut N _))

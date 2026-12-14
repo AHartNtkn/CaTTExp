@@ -370,6 +370,12 @@ import CaTTExp.Surface.Insertion
 import CaTTExp.Surface.InsertionExamples
 import CaTTExp.Surface.InsertionUnit
 import CaTTExp.Surface.InsertionComplete
+import CaTTExp.Surface.InsertionSupport
+import CaTTExp.Surface.InsertionRename
+import CaTTExp.Surface.InsertionAccept
+import CaTTExp.Surface.InsertionSupCtx
+import CaTTExp.Surface.InsertionClosure
+import CaTTExp.Surface.InsertionSide
 import CaTTExp.Surface.TheoremB
 import CaTTExp.Surface.WhiskerPure
 import CaTTExp.Surface.WhiskerGrayCheck
@@ -659,3 +665,4 @@ import CaTTExp.Dag.ExSem
 import CaTTExp.Dag.RCTab
 import CaTTExp.Dag.ConeD
 import CaTTExp.Dag.ConeSim
+import CaTTExp.Dag.ConeRun

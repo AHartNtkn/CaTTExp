@@ -375,6 +375,7 @@ import CaTTExp.Surface.InsertionRename
 import CaTTExp.Surface.InsertionAccept
 import CaTTExp.Surface.InsertionSupCtx
 import CaTTExp.Surface.InsertionClosure
+import CaTTExp.Surface.InsertionSide
 import CaTTExp.Surface.TheoremB
 import CaTTExp.Surface.WhiskerPure
 import CaTTExp.Surface.WhiskerGrayCheck

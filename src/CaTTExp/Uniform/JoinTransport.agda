@@ -30,6 +30,8 @@
 --     can create an equality of 4-cells in V's presentation (degree-5
 --     cells are between 4-cells, not equations of them), but that
 --     statement about V is not formalized here.
+--   * Type-checks in about three minutes (Agda 2.6.3), almost all of it
+--     the degree-4 equation check `eqsLR-fail`.
 --   * That a and b are parallel (the researcher's claim) is not
 --     machine-checked here; only typedness and distinctness are.
 ------------------------------------------------------------------------
@@ -104,11 +106,11 @@ extra VLR = leftSplit ∷ rightSplit ∷ []
 eqsLR : List Schema
 eqsLR = equationsUpTo 4 ++ leftSplit ∷ rightSplit ∷ []
 
-eqsLR-ok : T (all okSchema eqsLR)
-eqsLR-ok = tt
+eqsLR-fail : failing eqsLR ≡ []
+eqsLR-fail = refl
 
-opsP-ok : T (all okOp opsP)
-opsP-ok = tt
+opsP-fail : failingOps opsP ≡ []
+opsP-fail = refl
 
 -- The values of the generators: x′ is the marked object.
 ρ : String → Maybe Val
@@ -127,11 +129,11 @@ gens-ok : T (all (genOK (envFrom ρ)) gs)
 gens-ok = tt
 
 module Sep where
-  open ModelJ opsP eqsLR gs ρ opsP-ok eqsLR-ok gens-ok public
+  open ModelJ opsP eqsLR gs ρ opsP-fail eqsLR-fail gens-ok public
   open Free opsP eqsLR gs using (_≐_)
 
   -- The tags: a reads X, b reads Y.
-  ev-a : evΓ a ≡ just (nt false false true true true , mX)
+  ev-a : evΓ a ≡ just (nt true false true true true , mX)
   ev-a = refl
 
   ev-b : evΓ b ≡ just (nt true false true true true , mY)

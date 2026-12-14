@@ -642,6 +642,9 @@ import CaTTExp.Binder.OneSignature
 import CaTTExp.Uniform.MarksRepaired
 import CaTTExp.Uniform.Exact1
 import CaTTExp.Uniform.Exact1Gray
+import CaTTExp.Uniform.JoinTagModel
+import CaTTExp.Uniform.JoinTransport
+import CaTTExp.Uniform.G24Commutator
 import CaTTExp.Uniform.MarksRepairedClauses
 import CaTTExp.Uniform.NoSplitMarks
 import CaTTExp.Uniform.ObjectMarks

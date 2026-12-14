@@ -36,9 +36,17 @@
 -- transpositions and every other tile to 1. That it respects the pad
 -- congruence and both splits is checked by computation over all tiles
 -- (`pads-ok`, `splits-ok`); the tile list is complete (`tile-complete`,
--- from `sched-complete`). The reproduction found what the researcher's
--- Tietze computation suggests: X and Y occur in no split relation (as
--- the whole or as a factor), up to (K15) on the pads.
+-- from `sched-complete`). (The Python reproduction,
+-- scripts/e6/g24_commutator_check.py, also finds that X and Y occur in
+-- no split relation, as the whole or as a factor, up to (K15) on the
+-- pads; that statement is not itself proved here, only the consequence
+-- that the homomorphism above exists.)
+--
+-- Part N §2 lists, besides the splits, "lower-label equality and the
+-- structural identifications". On this interval there is no inversion
+-- through degree three, so we read these as the identification of
+-- tiles whose pads are (K15)-equal (`pad-P`, `pad-Q`) and free
+-- cancellation; if they meant more, `_≈_` would lack those relations.
 --
 -- Scope, stated honestly: that this finite presentation is the exact
 -- localized degree-four groupoid of V on Γ₂,₄ (the answer's Part N §2,

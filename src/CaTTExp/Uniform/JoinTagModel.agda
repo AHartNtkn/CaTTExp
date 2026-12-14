@@ -16,10 +16,10 @@
 --
 -- The tag of a 4-cell multiplies along composition and is unchanged
 -- by whiskering. The letters r, t, ι get Z when both relevant inputs
--- are proper, else 1. The join h(A, B) gets 1 if A is an identity,
--- Z if B is an identity with proper 2-faces (so that h(u, 1_w) = r(u, w)),
--- and otherwise X or Y according to whether A's 0-source is unmarked or
--- marked. So p ▷ h(A, B) reads X while h(p ▷ A, B) reads Y.
+-- are proper, else 1. The join h(A, B) gets 1 unless A's 3-source is
+-- proper and B's 2-face is proper; then Z if B's 3-source is not proper
+-- (so that h(u, 1_w) = r(u, w)), and otherwise X or Y according to
+-- whether A's 0-source is unmarked or marked. So p ▷ h(A, B) reads X while h(p ▷ A, B) reads Y.
 --
 -- The join factorization h(A, B) · ē = r̄₁ holds because ē reads Z
 -- whenever h reads X or Y, and X·Z = Y·Z = Z: the monoid is not
@@ -725,14 +725,31 @@ okOp o = okEq as gs (sF (dim ap) ap) (OpSpec.srcO o) ∧ okEq as gs (tF (dim ap)
          subNames (varsOf ap) (names as) ∧ checkDef as gs ap
   where as = OpSpec.args o ; gs = OpSpec.guardsO o ; ap = OpSpec.applied o
 
--- Which schemas fail (for diagnosis).
+-- Which schemas fail (for diagnosis). An empty list of failures is the
+-- check (`failing-ok`); Agda decides `failing es ≡ []` by `refl` much
+-- faster than `T (all okSchema es)` by `tt`.
+failG : ∀ {A : Set} → (A → Bool) → (A → String) → List A → List String
+failG p nm []       = []
+failG p nm (x ∷ xs) = if p x then failG p nm xs else (nm x ∷ failG p nm xs)
+
+failG-ok : ∀ {A : Set} (p : A → Bool) (nm : A → String) xs → failG p nm xs ≡ [] → T (all p xs)
+failG-ok p nm []       _ = tt
+failG-ok p nm (x ∷ xs) h with p x
+... | true  = failG-ok p nm xs h
+... | false with h
+...   | ()
+
 failing : List Schema → List String
-failing []       = []
-failing (e ∷ es) = if okSchema e then failing es else (Schema.name e ∷ failing es)
+failing = failG okSchema Schema.name
 
 failingOps : List OpSpec → List String
-failingOps []       = []
-failingOps (o ∷ os) = if okOp o then failingOps os else (OpSpec.opName o ∷ failingOps os)
+failingOps = failG okOp OpSpec.opName
+
+failing-ok : ∀ es → failing es ≡ [] → T (all okSchema es)
+failing-ok = failG-ok okSchema Schema.name
+
+failingOps-ok : ∀ os → failingOps os ≡ [] → T (all okOp os)
+failingOps-ok = failG-ok okOp OpSpec.opName
 
 ------------------------------------------------------------------------
 -- Soundness of the checks.
@@ -974,10 +991,19 @@ agree-names evf as σ τ pw mx with ∈-map⁻ varName as mx
 
 module ModelJ (ops : List OpSpec) (eqs : List Schema) (gens : List Gen)
               (ρ : String → Maybe Val)
-              (ops-ok  : T (all okOp ops))
-              (eqs-ok  : T (all okSchema eqs))
+              (ops-fail : failingOps ops ≡ [])
+              (eqs-fail : failing eqs ≡ [])
               (gens-ok : T (all (genOK (envFrom ρ)) gens)) where
   open Models ops eqs gens
+
+  -- The checks are taken as empty failure lists: Agda 2.6.3 checks
+  -- `refl : failing eqs ≡ []` quickly, but is very slow whenever it has
+  -- to compare a type `T (all okSchema eqs)` for a concrete list.
+  ops-ok : T (all okOp ops)
+  ops-ok = failingOps-ok ops ops-fail
+
+  eqs-ok : T (all okSchema eqs)
+  eqs-ok = failing-ok eqs eqs-fail
 
   envΓ : Env
   envΓ = envFrom ρ

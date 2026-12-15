@@ -386,9 +386,36 @@ Read L-× as "κ_{A,W} is local at B". Then the premise on B is one sufficient c
 - **Open (S49(i)(2)):** whether the source premise is derivable from the kernel *with* the target-premise L-×. 𝒬 refutes both, so it does not separate them. An in-house attempt (2026-12-15) also fails to separate them: 𝒬 with the marks read as "a constant sequence, pointwise marked". There the target premise reduces to Cat_ω through colim, which is strong monoidal for Day convolution and commutes with finite products, but the source premise also holds, since const a ⊗ W = a ⊗ W_m. Either answer leaves the rule sound. It decides only whether the source premise is redundant. Low priority; owner this thread.
 - **Open (S49(i)(3)), the general question:** the exact class of triples (A, W, B) with B κ_{A,W}-local, and more generally, for which lax-to-strict comparisons c of finite limit constructions τ_{k−1}(c) is an equivalence, and with which k. This is one question, and it is posed generally in `conjectures/outbox/gray-cartesian-locality-classes.md`. *Answered 2026-12-15, verified, complete* (`conjectures/answered/gray-cartesian-locality-classes-2026-12-15.md`): exact marking criterion for every triple; A is a space iff A ⊗ I → A × I is an equivalence; locality for A ∈ Cat_j, W ∈ Cat_ℓ depends only on c_{j+ℓ}B; for (∞,1)-factors, B is local iff A ⊗ W → c₂B inverts the interchange 2-cells; marked-limit locality is decided by two weight diagrams; pullbacks have no Gray counterpart and τ₁ preserves pullbacks over C iff C ∈ Cat_1.
 
-- **Further generalization, recorded but not adopted.** Theorem 1.3 of the answer gives the sharp two-sided bound: if every cell of A below dimension p and of W below q is invertible, every target in Cat_{p+q−1} (that is, `grpd_{p+q}`) is local. The current row has the cases (p, q) = (1, 1), giving L-×'s target premise, and p = ∞ or q = ∞, giving the source premises. The intermediate cases need a new *lower*-invertibility atom on objects ("all cells below dimension p are invertible"), which the kernel does not have. It is not adopted, because no use is known (standard 4 asks for the most general version of an existing rule, not for new atoms without a use). If the thread "Derive L-× by defining grpd_k as local" introduces such an atom, the row extends to the full bound with no new rule shape.
+- **Further generalization: adopted 2026-12-15** (§9.6 below).
 
 ### 9.5 Changes
 
 - Spec §9.6: L-× takes the premise "B grpd_2, or A grpd_1, or W grpd_1"; a paragraph places it in the family of §9.2; the semantics gains Proposition 9.3.
 - **Agda** `Gray/Biclosed/FunSetsLoc.agda`: the row with a general premise `Loc A W B` (`ContrLoc`); FunSets' row is the instance `Loc A W B := isSet B` (`contr⇒loc`); F8 derived for every pair with `∀ W → Loc A W B` (`ExpLoc`: `ev`, `lam`, `β`, `η`, `uni`); the three premises as fields of `LxRow`, with `exp-tgt` (every A, a `grpd_2` target) and `exp-src` (a `grpd_1` source, every target). Type-checked locally (Agda 2.6.3). 1-truncated, like FunSets; the soundness of the premises is semantic and is not proved in Agda; the countermodels are not encoded.
+
+### 9.6 The graded row (adopted 2026-12-15)
+
+The coordinator pointed out that "no use is known" is not a reason to specialize (standard 4). So the two-sided bound of Theorem 1.3 is adopted.
+
+- **The atom.** `C linv_p` (p ≥ 1): every cell of C of dimension d, 1 ≤ d < p, is invertible. It is read on C's own cells. On every hom 𝒦(X, C) it would be false in general, because an n-cell of a lax hom has components of dimension above n. It cannot be derived from existing atoms: `grpd_k` constrains the cells *above* k, and `grpd_1` (all cells) is linv_∞.
+- **Its rules.**
+  - Declarations.
+  - grpd_1 ⇒ linv_p, and linv_p ⇒ linv_p′ for p′ ≤ p.
+  - On formers it is read through grpd_1. A limit, colimit, hom or INIT object is linv_p when it is grpd_1.
+  - Sharper clauses, sound on paper but not in the decision procedure:
+    - limits with a dimension shift: vertices linv_{p+d} ⇒ the limit is linv_p, for an indexing computad of dimension d, because an n-cell of the limit is invertible iff its entries, of dimensions n to n + d, are;
+    - Hom_C linv_p from C linv_{p+1};
+    - colimits and INIT. The linv_p objects are coreflective: keep the invertible cells below p and every cell above, which gives a right adjoint to the inclusion. So the class is closed under colimits.
+  - **One paper obligation is in the decision procedure.** (O-init) gives μΔ the marks declared on X, linv_p included (Agda `mu-decl`). Its soundness is INIT's soundness when X ranges over the coreflective class: the class is closed under colimits, so the Adámek tower of the construction stays inside it. With the coreflector, the initial algebra among models whose X is linv_p is the ambient initial algebra of the restricted functor. That is argued here at sketch level and has not been checked independently.
+  - The conjunctive entailment linv_p ∧ grpd_p ⇒ grpd_1 is sound, but it has no place in the unary entailment table, so it is omitted.
+- **The row.** L-× reads "A linv_p, W linv_q, B grpd_{p+q}" with p, q ∈ {1, …, ∞}, where linv_1 and grpd_∞ are no condition and linv_∞ = grpd_1.
+  - (1, 1) is the original premise. (∞, q) and (p, ∞) are the source premises (Theorem 1.2, Proposition 9.3).
+  - The finite cases are Theorem 1.3, which is sharp.
+  - The time slot works because B/Dᵏ stays in Cat_{p+q−1}.
+  - The side condition stays decidable: try the largest derivable p and q.
+- **What it does not cover.** Theorem 1.4 (upper bounds on A and W make locality depend on the core c_{j+ℓ}B) and Theorem 1.5 (the exact criterion for (∞, 1)-factors: interchange 2-cells inverted in c₂B) are not mark conditions on B alone. They would need a premise on the core of B or on maps out of A ⊗ W. They are not adopted, because no rule class of the kernel reads such premises. That is a concrete obstruction of form: these conditions are not atoms of the mark judgment.
+- **Agda.**
+  - `Uniform/ObjectMarks.agda`: the atom `linv l`, its entailments (`ent-refl`, `ent-trans`), the former queries (`limQ`, new, plus the `homQ`, `glevel` and `tlevel` cases), `md-up`, `md-subst`, `ent-sound` and `sound`. New Base fields `LowInv`, `inv⇒low`, `low-mono`; no new Formers field. Examples `G-linv`, `ℕ-linv`, `V-linv2`, `V-linv4`, `V-grpd₁`, `limGℕ-linv`, `limV-linv`.
+  - `Gray/Biclosed/FunSetsLoc.agda`: `LxGraded` with the single field `loc`. `graded⇒row` derives the three earlier premises as the instances (1, 1), (∞, 1) and (1, ∞). `exp-graded` gives F8 at a linv_p source and a grpd_{p+1} target.
+  - Both type-checked locally (Agda 2.6.3). Independent honesty review: PASS WITH FIXES (comment, notes and spec wording); the fixes are applied.
+

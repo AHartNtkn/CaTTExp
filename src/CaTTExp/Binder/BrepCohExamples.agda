@@ -1,0 +1,399 @@
+------------------------------------------------------------------------
+-- Examples for CaTTExp.Binder.BrepCoh (ledger S52 (b2), (b5)), checked
+-- by the certified checker (CaTTExp.Binder.CheckWith, plain CaTT's
+-- side condition). Every statement is `refl`.
+--
+-- Positive, at the arrow diagram Θ = (x, y, f : x → y), θ := (⊤, X, z)
+-- over Δ = (X, z : ⊤ → X, s : X → X), with the cone body of
+-- BrepExamples (apex ⊤, legs id_⊤ and z, the cone cell over z):
+--   * βG⁻ and βG at each of the three cone cells, at a model σ;
+--   * coneG and coneG⁻ at each cone cell, along a model morphism;
+--   * uni at the arrow diagram, with f := Λc and γ := the βG⁻
+--     components at the variable model;
+--   * every inverse law, of Brep's pairs and of these.
+-- At pt (ℕ):
+--   * uni with c := f ; π_X and γ the identity-up-to-coherence
+--     cylinder has exactly the type of Brep's η at f;
+--   * coneG at pt has exactly the type of Brep's cone rule;
+--   * natW (Λ(g ; c) ⇒ g ; Λc) and tri (η_f ▹ π_σ ⇛ β_{f;π_X});
+--   * every result type is well formed.
+-- Negative: a cone cell out of range, a diagram with a 2-cell (not
+-- covered by K₁), a γ of the wrong type, g mentioning Δ, a `cell`
+-- former for one of Brep's own pairs.
+------------------------------------------------------------------------
+open import CaTTExp.Prelude
+import CaTTExp.Pure as P
+open import CaTTExp.Binder.Brep using (BF; brep; kAll; kLeg; kLam; kBeta; kBetaI; kEta; kEtaI; kCone; kConeI; pt)
+open import CaTTExp.Binder.BrepCoh
+open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
+
+module CaTTExp.Binder.BrepCohExamples where
+
+data NK : Set where
+  ⊤c : NK
+
+base : CBase
+base = record
+  { K         = NK
+  ; _==K_     = λ _ _ → true
+  ; ==K-sound = λ { ⊤c ⊤c _ → refl }
+  ; ty        = λ _ → Syntax.⋆
+  ; Valid     = λ _ → ⊤
+  ; valid?    = λ _ → just tt
+  ; top?      = λ _ → true
+  }
+  where import CaTTExp.Binder.Syntax NK CF as Syntax
+
+𝕊 = cohSig base coneShape
+
+open import CaTTExp.Binder.Signature
+open Signature 𝕊
+open import CaTTExp.Binder.Typing 𝕊
+open import CaTTExp.Binder.CheckWith 𝕊 cattSide varMark
+open CohConstruction NK (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) (λ _ → true) coneShape
+  using (tag; comp; allTm; legTm; lamOf; morPre2; shiftTel; cellTy)
+
+open import CaTTExp.Binder.Init using (module ConstructionT)
+open ConstructionT NK CF (λ _ → old (brep kAll pt)) (λ _ → true) (λ _ → false) using (𝕊c)
+open import CaTTExp.Naturality.DimOne using (K₁)
+import CaTTExp.Binder.Cyl 𝕊c K₁ as Cy
+
+ok : ∀ {a} {A : Set a} → Maybe A → Bool
+ok = is-just
+
+tyOf : Ctx → Tm → Maybe Ty
+tyOf Γ t = infer Γ t >>= λ r → just (fst r)
+
+wfTy : Ctx → Tm → Bool
+wfTy Γ t = ok (tyOf Γ t >>= λ A → ctx? (Γ ▸ A) >>= λ _ → just tt)
+
+X : Tm
+X = bvar 0 0
+
+one : Tm
+one = cst ⊤c
+
+idT : Tm → Tm
+idT x = coh (ε ▸ ⋆) (arr ⋆ (var 0) (var 0)) (⟨⟩ ,ₛ x)
+
+------------------------------------------------------------------------
+-- Δ = (X, z, s), models.
+
+Δℕ : Ctx
+Δℕ = ε ▸ ⋆ ▸ arr ⋆ one X ▸ arr ⋆ X X
+
+Γm : Ctx
+Γm = ε ▸ ⋆ ▸ arr ⋆ one (var 0) ▸ arr ⋆ (var 0) (var 0)
+
+σm : Sub
+σm = ⟨⟩ ,ₛ var 0 ,ₛ var 1 ,ₛ var 2
+
+-- Two models and a model morphism between them, opened.
+Γc : Ctx
+Γc = openTel 0 (Δℕ ⧺ shiftTel 3 Δℕ ⧺ morPre2 Δℕ 3)
+
+_ : ok (ctx? Γc) ≡ true
+_ = refl
+
+------------------------------------------------------------------------
+-- The arrow diagram, θ := (⊤, X, z).
+
+Arr : P.Ctx
+Arr = P.ε P.▸ P.⋆ P.▸ P.⋆ P.▸ P.arr P.⋆ (P.var 0) (P.var 1)
+
+TθA : Ctx
+TθA = Δℕ ▸ tag ⋆ one ▸ tag ⋆ X ▸ tag (arr ⋆ one X) (bvar 0 1)
+
+allA : Tm
+allA = allTm Arr TθA
+
+-- The cone body over θ with apex ⊤ (BrepExamples).
+cellF : Tm
+cellF = coh (ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1))
+            (cellTy Arr 2 (var 0 ∷ var 1 ∷ var 2 ∷ var 0 ∷ idT (var 0) ∷ var 2 ∷ []))
+            (⟨⟩ ,ₛ one ,ₛ X ,ₛ bvar 0 1)
+
+lamTelA : Ctx
+lamTelA = TθA ▸ tag ⋆ one ▸ tag (arr ⋆ one one) (idT one) ▸ tag (arr ⋆ one X) (bvar 0 1)
+              ▸ tag (cellTy Arr 2 (one ∷ X ∷ bvar 0 1 ∷ one ∷ idT one ∷ bvar 0 1 ∷ [])) cellF
+
+lamA : Tm
+lamA = bnd (old (brep kLam Arr)) 0 lamTelA ⟨⟩
+
+_ : tyOf ε lamA ≡ just (arr ⋆ one allA)
+_ = refl
+
+βGI βGf : Nat → Sub → Tm
+βGI g σ = bnd (cell pBetaG bwd Arr) g lamTelA σ
+βGf g σ = bnd (cell pBetaG fwd Arr) g lamTelA σ
+
+-- βG⁻ at the object x (θ_x = ⊤): c_x[σ] = id_⊤ ⇒ Λc ; π_σx.
+_ : tyOf Γm (βGI 0 σm) ≡ just (arr (arr ⋆ one one) (idT one)
+      (Cy.lwT 0 0 lamA one (legTm Arr TθA 0 σm) (arr ⋆ allA one)))
+_ = refl
+
+-- All three cells, both directions: well typed, result well formed.
+_ : wfTy Γm (βGI 0 σm) ∷ wfTy Γm (βGI 1 σm) ∷ wfTy Γm (βGI 2 σm) ∷
+    wfTy Γm (βGf 0 σm) ∷ wfTy Γm (βGf 1 σm) ∷ wfTy Γm (βGf 2 σm) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- The component at the cone cell over z is a 3-cell (the cell's own
+-- type is a 2-cell type).
+_ : (tyOf Γm (βGI 2 σm) >>= λ A → just (dim A)) ≡ just 3
+_ = refl
+
+-- No cell 3.
+_ : ok (tyOf Γm (βGI 3 σm)) ≡ false
+_ = refl
+
+-- coneG at each cell, along h.
+coneGA : Dir → Nat → Tm
+coneGA d g = bnd (cell pConeG d Arr) g TθA (fresh 0 9)
+
+_ : wfTy Γc (coneGA fwd 0) ∷ wfTy Γc (coneGA fwd 1) ∷ wfTy Γc (coneGA fwd 2) ∷
+    wfTy Γc (coneGA bwd 0) ∷ wfTy Γc (coneGA bwd 1) ∷ wfTy Γc (coneGA bwd 2) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- At the object y (θ_y = X): π_σy ; h_X ⇒ π_τy.
+_ : tyOf Γc (coneGA fwd 1)
+    ≡ just (arr (arr ⋆ allA (var 3))
+                (comp (legTm Arr TθA 1 (fresh 0 3)) (arr ⋆ allA (var 0)) (var 3) (var 6))
+                (legTm Arr TθA 1 (⟨⟩ ,ₛ var 3 ,ₛ var 4 ,ₛ var 5)))
+_ = refl
+
+-- uni at the arrow diagram: f := Λc, γ := the βG⁻ components at the
+-- variable model (inside the telescope).
+γA : Nat → Tm
+γA g = bnd (cell pBetaG bwd Arr) g lamTelA (⟨⟩ ,ₛ bvar 0 0 ,ₛ bvar 0 1 ,ₛ bvar 0 2)
+
+-- The types of the γ tags, as the side condition computes them.
+open CohConstruction NK (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) (λ _ → true) coneShape
+  using (compTy; uniD; partsN; Parts)
+
+γTy : Nat → Ty
+γTy g with partsN 3 7 lamTelA
+... | just p  = compTy (uniD Arr p one (idT one ∷ bvar 0 1 ∷ cellF ∷ []) lamA (γA 0 ∷ γA 1 ∷ γA 2 ∷ [])) Arr g
+... | nothing = ⋆
+
+uniTelA : Ctx
+uniTelA = lamTelA ▸ tag (arr ⋆ one allA) lamA ▸ tag (γTy 0) (γA 0) ▸ tag (γTy 1) (γA 1) ▸ tag (γTy 2) (γA 2)
+
+uniA : Dir → Tm
+uniA d = bnd (cell pUni d Arr) 0 uniTelA ⟨⟩
+
+_ : tyOf ε (uniA fwd) ∷ tyOf ε (uniA bwd) ∷ []
+    ≡ just (arr (arr ⋆ one allA) lamA lamA) ∷ just (arr (arr ⋆ one allA) lamA lamA) ∷ []
+_ = refl
+
+-- γ's cells swapped: rejected.
+_ : ok (tyOf ε (bnd (cell pUni fwd Arr) 0
+          (lamTelA ▸ tag (arr ⋆ one allA) lamA ▸ tag (γTy 1) (γA 1) ▸ tag (γTy 0) (γA 0) ▸ tag (γTy 2) (γA 2)) ⟨⟩))
+    ≡ false
+_ = refl
+
+-- Inverse laws at the arrow diagram.
+lawsA : List Bool
+lawsA =
+  wfTy Γm (bnd (law lawL pBetaG Arr) 2 lamTelA σm) ∷ wfTy Γm (bnd (law lawR pBetaG Arr) 2 lamTelA σm) ∷
+  wfTy Γm (bnd (law lawL pBetaG Arr) 0 lamTelA σm) ∷
+  wfTy Γc (bnd (law lawL pConeG Arr) 2 TθA (fresh 0 9)) ∷ wfTy Γc (bnd (law lawR pConeG Arr) 1 TθA (fresh 0 9)) ∷
+  wfTy ε (bnd (law lawL pUni Arr) 0 uniTelA ⟨⟩) ∷ wfTy ε (bnd (law lawR pUni Arr) 0 uniTelA ⟨⟩) ∷ []
+
+_ : lawsA ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- pt: ℕ := ∀(X, z, s).X.
+
+Tθ : Ctx
+Tθ = Δℕ ▸ tag ⋆ X
+
+ℕ : Tm
+ℕ = allTm pt Tθ
+
+πat : Sub → Tm
+πat σ = legTm pt Tθ 0 σ
+
+πX : Tm
+πX = πat (⟨⟩ ,ₛ bvar 0 0 ,ₛ bvar 0 1 ,ₛ bvar 0 2)
+
+zero′ : Tm
+zero′ = bnd (old (brep kLam pt)) 0 (Tθ ▸ tag ⋆ one ▸ tag (arr ⋆ one X) (bvar 0 1)) ⟨⟩
+
+sBody : Tm
+sBody = comp πX (arr ⋆ ℕ X) X (bvar 0 2)
+
+sTel : Ctx
+sTel = Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ X) sBody
+
+suc′ : Tm
+suc′ = bnd (old (brep kLam pt)) 0 sTel ⟨⟩
+
+eTel : Ctx
+eTel = Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ ℕ) suc′
+
+-- coneG at pt has the type of Brep's cone rule.
+_ : tyOf Γc (bnd (cell pConeG fwd pt) 0 Tθ (fresh 0 9)) ≡ tyOf Γc (bnd (old (brep kCone pt)) 0 Tθ (fresh 0 9))
+_ = refl
+
+-- βG⁻ at pt, beside Brep's β⁻ (both well formed).
+_ : wfTy Γm (bnd (cell pBetaG bwd pt) 0 sTel σm) ∷ wfTy Γm (bnd (old (brep kBetaI pt)) 0 sTel σm) ∷ []
+    ≡ true ∷ true ∷ []
+_ = refl
+
+-- uni at pt with c := f ; π_X (f := suc), γ := the coherence from the
+-- composite f ; π_X to the left whisker of f by π_X (the cylinder's
+-- b-side), so that uni : Λ(f ; π_X) ⇒ f, the type of Brep's η at f.
+fπ : Tm
+fπ = comp suc′ (arr ⋆ ℕ ℕ) X πX
+
+fπTel : Ctx
+fπTel = Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ X) fπ
+
+γTyPt : Ty
+γTyPt with partsN 1 3 fπTel
+... | just p  = compTy (uniD pt p ℕ (fπ ∷ []) suc′ []) pt 0
+... | nothing = ⋆
+
+lwFπ : Tm
+lwFπ = Cy.lwT 0 0 suc′ ℕ πX (arr ⋆ ℕ X)
+
+_ : γTyPt ≡ arr (arr ⋆ ℕ X) fπ lwFπ
+_ = refl
+
+-- The pure coherence over x → y → z from the composite to the left
+-- whisker.
+PC3 : Ctx
+PC3 = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ ⋆ ▸ arr ⋆ (var 1) (var 3)
+
+γpt : Tm
+γpt = coh PC3 (arr (arr ⋆ (var 0) (var 3))
+                   (comp (var 2) (arr ⋆ (var 0) (var 1)) (var 3) (var 4))
+                   (Cy.lwT 0 0 (var 2) (var 0) (var 4) (arr ⋆ (var 1) (var 3))))
+          (⟨⟩ ,ₛ ℕ ,ₛ ℕ ,ₛ suc′ ,ₛ X ,ₛ πX)
+
+uniTelPt : Ctx
+uniTelPt = fπTel ▸ tag (arr ⋆ ℕ ℕ) suc′ ▸ tag γTyPt γpt
+
+_ : tyOf ε (bnd (cell pUni fwd pt) 0 uniTelPt ⟨⟩) ≡ tyOf ε (bnd (old (brep kEta pt)) 0 eTel ⟨⟩)
+_ = refl
+
+_ : wfTy ε (bnd (cell pUni fwd pt) 0 uniTelPt ⟨⟩) ≡ true
+_ = refl
+
+------------------------------------------------------------------------
+-- (C1) at pt.
+
+-- natW: c := π_X ; s over W := ℕ, g := zero : ⊤ → ℕ.
+natTel : Ctx
+natTel = sTel ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) zero′
+
+natW : Dir → Tm
+natW d = bnd (cell pNatW d pt) 0 natTel ⟨⟩
+
+_ : tyOf ε (natW fwd)
+    ≡ just (arr (arr ⋆ one ℕ)
+                (lamOf Tθ one (arr ⋆ one X) (comp zero′ (arr ⋆ one ℕ) X sBody))
+                (comp zero′ (arr ⋆ one ℕ) ℕ suc′))
+_ = refl
+
+_ : wfTy ε (natW fwd) ∷ wfTy ε (natW bwd) ∷ []
+    ≡ true ∷ true ∷ []
+_ = refl
+
+-- g may not mention Δ.
+_ : ok (tyOf ε (bnd (cell pNatW fwd pt) 0 (sTel ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) (bvar 0 1)) ⟨⟩)) ≡ false
+_ = refl
+
+-- tri at f := suc, at the model σm: a 3-cell between η_f ▹ π_σ and
+-- β_{f;π_X}.
+triT : Dir → Tm
+triT d = bnd (cell pTri d pt) 0 eTel σm
+
+_ : (tyOf Γm (triT fwd) >>= λ A → just (dim A)) ∷ (tyOf Γm (triT bwd) >>= λ A → just (dim A)) ∷ []
+    ≡ just 3 ∷ just 3 ∷ []
+_ = refl
+
+_ : wfTy Γm (triT fwd) ∷ wfTy Γm (triT bwd) ∷ [] ≡ true ∷ true ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- Inverse laws at pt: Brep's pairs and the new ones.
+
+lawsPt : List Bool
+lawsPt =
+  wfTy Γm (bnd (law lawL pBeta pt) 0 sTel σm) ∷ wfTy Γm (bnd (law lawR pBeta pt) 0 sTel σm) ∷
+  wfTy ε  (bnd (law lawL pEta pt) 0 eTel ⟨⟩) ∷ wfTy ε (bnd (law lawR pEta pt) 0 eTel ⟨⟩) ∷
+  wfTy Γc (bnd (law lawL pCone pt) 0 Tθ (fresh 0 9)) ∷ wfTy Γc (bnd (law lawR pCone pt) 0 Tθ (fresh 0 9)) ∷
+  wfTy ε  (bnd (law lawL pNatW pt) 0 natTel ⟨⟩) ∷ wfTy ε (bnd (law lawR pNatW pt) 0 natTel ⟨⟩) ∷
+  wfTy Γm (bnd (law lawL pTri pt) 0 eTel σm) ∷ wfTy Γm (bnd (law lawR pTri pt) 0 eTel σm) ∷ []
+
+_ : lawsPt ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- The law for β at σm, exactly: β⁻ ; β ⇒ id at c[σ] = π_σ ; f.
+βpt βIpt : Tm
+βpt  = bnd (old (brep kBeta pt)) 0 sTel σm
+βIpt = bnd (old (brep kBetaI pt)) 0 sTel σm
+
+cσ πΛ : Tm
+cσ = comp (πat σm) (arr ⋆ ℕ (var 0)) (var 0) (var 2)
+πΛ = comp suc′ (arr ⋆ ℕ ℕ) (var 0) (πat σm)
+
+open import CaTTExp.Binder.Des using (module DesConstruction)
+open DesConstruction NK CF (λ _ → old (brep kAll pt)) using () renaming (comp to vcomp; idc to idcell)
+
+_ : tyOf Γm (bnd (law lawL pBeta pt) 0 sTel σm)
+    ≡ just (arr (arr (arr ⋆ ℕ (var 0)) cσ cσ)
+                (vcomp 1 (⟨⟩ ,ₛ ℕ ,ₛ var 0) cσ πΛ βIpt cσ βpt)
+                (idcell 1 (⟨⟩ ,ₛ ℕ ,ₛ var 0) cσ))
+_ = refl
+
+------------------------------------------------------------------------
+-- Negative.
+
+-- A diagram with a 2-cell (the 2-disk): its cone cell over the 2-cell
+-- has a ∗₁-composite in its type, which K₁ does not cover.
+D2 : P.Ctx
+D2 = P.ε P.▸ P.⋆ P.▸ P.⋆ P.▸ P.arr P.⋆ (P.var 0) (P.var 1) P.▸ P.arr P.⋆ (P.var 0) (P.var 1)
+         P.▸ P.arr (P.arr P.⋆ (P.var 0) (P.var 1)) (P.var 2) (P.var 3)
+
+-- Over Δ empty, θ the variables of a context Γ₂ = D².
+Γ₂ : Ctx
+Γ₂ = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ arr ⋆ (var 0) (var 1) ▸ arr (arr ⋆ (var 0) (var 1)) (var 2) (var 3)
+
+TθD : Ctx
+TθD = ε ▸ tag ⋆ (var 0) ▸ tag ⋆ (var 1) ▸ tag (arr ⋆ (var 0) (var 1)) (var 2)
+        ▸ tag (arr ⋆ (var 0) (var 1)) (var 3) ▸ tag (arr (arr ⋆ (var 0) (var 1)) (var 2) (var 3)) (var 4)
+
+-- The limit and its legs exist; coneG is rejected at the cell over
+-- the 2-cell (index 4) and accepted below it.
+_ : ok (tyOf Γ₂ (allTm D2 TθD)) ∷ ok (tyOf Γ₂ (legTm D2 TθD 4 ⟨⟩)) ∷
+    ok (tyOf Γ₂ (bnd (cell pConeG fwd D2) 4 TθD ⟨⟩)) ∷ []
+    ≡ true ∷ true ∷ false ∷ []
+_ = refl
+
+-- `cell` is not a former for Brep's own pairs.
+_ : ok (tyOf Γm (bnd (cell pBeta fwd pt) 0 sTel σm)) ≡ false
+_ = refl
+
+-- Below the 2-cell, coneG over the 2-disk is accepted (the cell over
+-- the arrow f, index 2).
+_ : wfTy Γ₂ (bnd (cell pConeG fwd D2) 2 TθD ⟨⟩) ≡ true
+_ = refl
+
+-- βG⁻ at pt has exactly the type of Brep's β⁻ (the cylinder's left
+-- whisker at an object is Brep's composite).
+_ : tyOf Γm (bnd (cell pBetaG bwd pt) 0 sTel σm) ≡ tyOf Γm (bnd (old (brep kBetaI pt)) 0 sTel σm)
+_ = refl
+
+-- Every comparison and law is inv for the mark judgment with (HEAD-inv)
+-- at cohInv?; Brep's Λ is not.
+open import CaTTExp.Binder.HeadMark 𝕊 cattSide cohInv? using (headMark)
+
+_ : headMark Γm minv (βGI 2 σm) ∷ headMark Γc minv (coneGA bwd 1) ∷
+    headMark Γm minv (bnd (law lawL pBeta pt) 0 sTel σm) ∷ headMark ε minv lamA ∷ []
+    ≡ true ∷ true ∷ true ∷ false ∷ []
+_ = refl

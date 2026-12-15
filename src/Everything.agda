@@ -674,6 +674,10 @@ import CaTTExp.Binder.BrepInit
 import CaTTExp.Binder.BrepInitExamples
 import CaTTExp.Binder.BrepLim
 import CaTTExp.Binder.BrepLimExamples
+-- BREP at a general diagram (cone comparisons as cylinders), inverse
+-- laws, (C1) at pt (ledger S52 (b2), (b5)).
+import CaTTExp.Binder.BrepCoh
+import CaTTExp.Binder.BrepCohExamples
 import CaTTExp.Binder.OneTop
 import CaTTExp.Binder.OneSignature
 import CaTTExp.Uniform.MarksRepaired

@@ -7,7 +7,7 @@
 - **L-× cannot be defined away.** Under any locality definition of the h-level marks whose generators and closure rules are intrinsic to the marks (§2, reading R1), L-× is not derivable, in any of its premise forms (Theorem 3.1). The filtered model 𝒬 satisfies every such definition and refutes L-×. The 1-truncated core is machine-checked: `src/CaTTExp/Locality/FilteredNoKappa.agda`.
 - **What L-× really says.** It is not a substitute for cartesian internal homs: 𝒬 is cartesian closed and still refutes L-× (ordinary-math.md Theorem 6.4(b)). L-× is a *compatibility between two monoidal structures*: after (∞,1)-reflection the Gray tensor becomes the cartesian product (Campion, τ₁ strong monoidal into ×). Cartesian internal homs (F8) are a *consequence* of L-×, not its source.
 - **What the move can do with L-×.** Put κ into the defining generator table of `grpd_2` (reading R2, §4). Then L-× stops being a separately named row and becomes the κ-entry of one locality schema (Loc) that also contains (OBJ-k). This is a change of presentation. The derivable judgments are exactly those of the current kernel (Proposition 4.1). The content of L-× moves into the semantic soundness of the rules that introduce the mark, which already needed Campion's theorem. Nothing is gained in strength or lost.
-- **What the move does remove (new).** Read the use rules of `trunc n` and `grpd_k` as a locality table with parameters on both sides. Then (T-hom), (T-hom⁻), (T-exp) for both residuals, and (T-lim) for these atoms become consequences of the definition (§5, sketch). They are no longer per-former closure certificates. vestigial-review.md §7.2 had listed (T-hom) and (T-hom⁻) as resisting. The exceptions in (T-hom⁻) (n = −1 or n ≥ 1; at n = 0 also `grpd_1`) are exactly the levels where the generators are suspensions (Lemma 5.2). This independently confirms the shape of the existing rule.
+- **What the move does remove (new).** Read the use rules of `trunc n` and `grpd_k` as a locality table (slot last, as now). Then (T-hom), (T-hom⁻) and (T-lim) for these atoms become consequences of the current rules (§5.2, sketch, independently checked). The right-residual (T-exp) needs a widening of the use rules to every gap (§5.3, proposal). They are no longer per-former closure certificates. vestigial-review.md §7.2 had listed (T-hom) and (T-hom⁻) as resisting. The exceptions in (T-hom⁻) (n = −1 or n ≥ 1; at n = 0 also `grpd_1`) are exactly the levels where the generators are suspensions (Lemma 5.2). This independently confirms the shape of the existing rule.
 - **Sweep (§6).** Every inelegant element found in the spec is listed there with its owner. All have owners. The new ones from this note (S51(b), (c)) are owned by this thread.
 
 ## 1. The question
@@ -58,7 +58,7 @@ Not checked: the soundness of the rest of the kernel in 𝒬 (sketch level, as i
 | Rule | Under R2 | Why |
 |---|---|---|
 | (OBJ-k), (OBJ-seg), L-× (target premise) | instances of (Loc-k) | σ- and κ-entries; (OBJ-seg) is (OBJ-k) on a block |
-| L-× source premise (A or W `grpd_1`) | **stays a rule** | it holds for every B, so it is not a locality statement about B; see §5.3 |
+| L-× source premise (A or W `grpd_1`) | **stays a rule** | it holds for every B, so it is not a locality statement about B; see §5.4 |
 | entailments `trunc n ⇒ grpd_{n+1}`, `grpd_k ⇒ grpd_{k′}`, `grpd_k ⇒ iord` | generator inclusions | E_{k′} ⊆ E_k; E_{n+1} ⊆ E^{tr}_n; inner letters have hom-dimension ≥ 2 |
 | (T-lim) at `grpd_k`, `trunc n` | derived | maps into a limit are a limit of maps; lax cone cells need the time slot in either gap, which R2's table has |
 | (T-exp), both residuals | derived | Map(Y, A\B) ≃ Map(A ⊗ Y, B), and the table is closed under A ⊗ – (parameters on both sides) |
@@ -77,28 +77,43 @@ Not checked: the soundness of the rest of the kernel in 𝒬 (sketch level, as i
 
 ### 5.1 The parametrized table
 
-Take the use rules of `trunc n` and `grpd_k` as a locality table with parameters on both sides:
-- G^{grpd}_k = {Z ⊗ σ_m ⊗ Z′ : m ≥ k}, read through (OBJ-k): every cell of hom-dimension ≥ k into C, in any gap, is invertible;
-- G^{tr}_n = G^{grpd}_{n+1} ∪ {Z ⊗ (∂Dᵐ⁺¹ ↪ Dᵐ⁺¹) ⊗ Z′ : m ≥ n + 1}, read through (T-fill): parallel cells of level ≥ n + 1 have a filler, unique up to invertible cells.
+Read the use rules of `trunc n` and `grpd_k` as a locality table with a **left** parameter (the slot last, which is the current scope of (OBJ-k) and (T-fill): cells of 𝒦(Z, C)):
+- G^{grpd}_k = {Z ⊗ σ_m : m ≥ k}, read through (OBJ-k): every cell of hom-dimension ≥ k into C is invertible;
+- for n ≥ 0, G^{tr}_n = G^{grpd}_{n+1} ∪ {Z ⊗ (∂Dᵐ⁺¹ ↪ Dᵐ⁺¹) : m ≥ n + 1}, read through (T-fill): parallel cells of level ≥ n + 1 have a filler, unique up to invertible cells;
+- for n = −1, −2, G^{tr}_n is the boundary entries only (m ≥ n + 1). `grpd_k` exists only for k ≥ 1, and over these tables the local objects are only ∅ and pt, so σ-entries would be redundant.
 
-Parameters on both sides mean that the use rules apply to multimaps with the time slot in any gap. Under one sort this is (OBJ-k) and (T-fill) applied to cells of 𝒦(Z, C/Z′). It is sound because τ is strong monoidal on both sides. Whether the current rules already apply in every gap, or need this one-line generalization, is S51(b)(1).
+This defining table stays left-parametrized. A two-sided defining table would break §5.2: Hom would have to be shown local for Z ⊗ g ⊗ Z′, and that is not a pushout of table entries (independent check, 2026-12-15).
 
 ### 5.2 (T-hom) and (T-hom⁻)
 
-**Lemma 5.2 [sketch].** For m ≥ 1, σ_{m+1} = Σσ_m and ∂Dᵐ⁺¹ ↪ Dᵐ⁺¹ = Σ(∂Dᵐ ↪ Dᵐ). Also ∂D¹ ↪ D¹ = Σ(∅ ↪ pt). Here ΣX is the pushout of ∂D¹ ← ∂D¹ ⊗ X → D¹ ⊗ X. σ₁ : D¹ → D⁰ is not a suspension.
+Write Σ_r X := ∂D¹ ⊔_{X ⊗ ∂D¹} (X ⊗ D¹), the right Gray cylinder with its ends collapsed. With the spec's lax convention, maps W → [⟦D¹⟧, C] are maps W ⊗ D¹ → C (spec §6.5, §8.4), and Σ_r X has two objects and hom X. The identification of the suspension with the collapsed cylinder in Cat_ω is standard, but a citation is still owed.
 
-**(T-hom) derived [sketch].** Hom_C(a, b) is the fibre of [⟦D¹⟧, C] → C × C over (a, b), so it is a limit. Maps W → [⟦D¹⟧, C] are maps out of W ⊗ D¹ (lax squares; spec §9 notation). So [⟦D¹⟧, C] is local for c whenever C is local for c ⊗ D¹, which is a table entry with a parameter. (T-lim) then makes the fibre local for the generators of one level down. In particular Hom_C(a, b) is local for Z ⊗ σ_m (m ≥ n) and for the boundary inclusions at m ≥ n, so it is `trunc (n − 1)`. The level shift is Lemma 5.2: a generator of level m into Hom is a suspended generator of level m + 1 into C, through the pushout defining Σ. Locality for a map of pushout diagrams with local components is derived (Proposition 4.1).
+**Lemma 5.2 [checked].** For m ≥ 1, σ_{m+1} = Σ_r σ_m and ∂Dᵐ⁺¹ ↪ Dᵐ⁺¹ = Σ_r(∂Dᵐ ↪ Dᵐ). Also ∂D¹ ↪ D¹ = Σ_r(∅ ↪ pt). σ₁ : D¹ → D⁰ is not a suspension, since every Σ_r f has a codomain with two objects. The identities hold for either orientation of the cylinder, because globes, spheres and σ_m are invariant under the duality.
 
-**(T-hom⁻) derived [sketch], with exactly its stated exceptions.** Suppose the boundary map [⟦D¹⟧, C] → C × C is relatively `trunc (n − 1)`, meaning that for each generator g of G^{tr}_{n−1}, the square of map objects for g is a pullback. Z ⊗ – preserves the pushout defining Σ. So for a generator Σg of G^{tr}_n, Map(Z ⊗ Σg, C) is the fibre over Map(Z, C)² of the relative square, and so C is local for Σg. By Lemma 5.2 this reaches every generator of G^{tr}_n exactly when each is a suspension:
-- n ≥ 1: all are, so C is `trunc n`;
-- n = −1: the generators of `trunc (−1)` are the boundary inclusions from ∂D¹ ↪ D¹ = Σ(∅ ↪ pt) up, so C is `trunc (−1)`;
-- n = 0: σ₁ : D¹ → D⁰ is in G^{tr}_0 and is not a suspension, so the hypothesis does not give it. The extra premise `C grpd_1` supplies exactly σ₁.
+**(T-hom) derived under the current rules [sketch, independently checked].** Take a cell (Y, ⟦Dᵐ⟧ ▸ Hom_C(a, b)). It is (Y, ⟦Dᵐ⟧, ⟦D¹⟧ ▸ C) with both ends constant at a and b. The probe-pair row merges the two adjacent slots into (Y, ⟦Dᵐ ⊗ D¹⟧ ▸ C). Because the ends factor through Y, the map factors through Y ⊗ Σ_r Dᵐ = Y ⊗ Dᵐ⁺¹. That is a disk cell (Y, ⟦Dᵐ⁺¹⟧ ▸ C) with the slot last, so the current (OBJ-k) and (T-fill) apply at level m + 1. In locality form, Σ_r(Z ⊗ Y) = (Z ⊗ Σ_r Y) ⊔_{Z ⊗ ∂D¹} ∂D¹, so Σ_r(Z ⊗ g) is a map of pushout diagrams whose components are Z ⊗ Σ_r g (a G^{tr}_n entry, by Lemma 5.2) and identities. The levels check out for every n ≥ −1.
 
-These are exactly the side conditions of (T-hom⁻) in spec §9.1 ("n = −1 or n ≥ 1; at n = 0 also C grpd_1"). The match is evidence that the locality reading is the right account of these clauses.
+**(T-hom⁻) derived under the current rules [sketch, independently checked], with exactly its stated exceptions.** Read "the boundary map [⟦D¹⟧, C] → C × C is relatively `trunc (n − 1)`" as right orthogonality: for each left-parametrized generator Z ⊗ g of G^{tr}_{n−1}, the square of map objects is a pullback. This matches the spec's "covers the homs over every generalised point". The spec gives no rules for the relative judgment, so this reading is a choice of definition. Then Map(Z ⊗ Σ_r Y, C) = Map(Z ⊗ Y, [⟦D¹⟧, C]) ×_{Map(Z⊗Y, C)²} Map(Z, C)². Pulling the pullback square back along Map(Z, C)² → Map(Z ⊗ Y, C)² makes C local for Z ⊗ Σ_r g. By Lemma 5.2 this reaches every generator of G^{tr}_n exactly when each is a suspension:
+- n ≥ 1: all of them are, so C is `trunc n`;
+- n = −1: the boundary entries from ∂D¹ ↪ D¹ = Σ_r(∅ ↪ pt) up are suspensions, so C is `trunc (−1)`;
+- n = 0: the σ-entries of G^{tr}_0 are not reached (σ₁ is not a suspension, and G^{tr}_{−1} has no σ-entries). The extra premise `C grpd_1` supplies them.
 
-**(T-unit), the ⊤ half.** ⊤ is local for every map, because Map(–, ⊤) is contractible by ⊤'s universal property. So `⊤ trunc (−2)` is derived. The ⊥ half (`⊥ trunc (−1)`) needs ⊥ to be strict initial, which is a fact about ⊥ and not about the table. It stays.
+These are exactly the side conditions of (T-hom⁻) in spec §9.1 ("n = −1 or n ≥ 1; at n = 0 also C grpd_1"), and the [1] counterexample there confirms that n = 0 needs the extra premise.
 
-### 5.3 What stays
+**(T-unit), the ⊤ half.** ⊤ is local for every map, since Map(–, ⊤) is contractible by ⊤'s universal property. So `⊤ trunc (−2)` is derived. The ⊥ half needs ⊥ to be strict initial, which is a fact about ⊥ and not about the table, so it stays.
+
+**Consequence.** (T-hom), (T-hom⁻) and the ⊤ half of (T-unit) are derivable from the current use rules, the probe-pair row, the lax cotensor's universal property and colimit universal properties. They can move from spec §9.1's certificate list to "derived" with no change to any rule. Standard 9 applies (S51(b)(3)): encode (T-hom) and (T-hom⁻) as derived rules over an abstract interface.
+
+### 5.3 The right residual needs a wider use rule (S51(b)(2))
+
+- A mixed cell (Z, ⟦Dᵐ⟧, Z′ ▸ C) is a cell of 𝒦(Z, C/Z′), not a cell with 0-target C. The pair row only gives (Z, ⟦Dᵐ⟧ ⊗ Z′ ▸ C), which is not a disk cell, so no current rule applies to it.
+- Spec §9.6 derives (T-exp) only for A\B. A search of spec/ and notes/ finds no rule that gives `B trunc n ⟹ B/A trunc n` (or the `grpd_k` version) for general A. For A = ⟦Θ⟧ a free shape, (T-lim) on the lax cotensor C/⟦Θ⟧ ≃ lim_{Θ°}(const C) gives it, up to transport along that equivalence. Non-derivability for general A is not proved, so the right statement is "neither stated nor derived".
+- **Proposal.** Widen the scope of (OBJ-k) and (T-fill) to time slots in every gap. Keep the defining table of §5.1 left-parametrized: the any-gap scope is a widening of the use rules only. Soundness:
+  - for `grpd_k`, C ∈ Cat_{k−1} implies C/Z′ ∈ Cat_{k−1}, since τ_{k−1}(c ⊗ Z′) ≃ τc ⊗ τZ′ (Campion Thm 3.14);
+  - for `trunc n`, Map(X, C/Z′) ≃ Map(τ_n(X ⊗ Z′), C) is n-truncated when C is.
+- It gives (T-exp) for the right residual, possibly the cone cells of (T-lim) in the other orientation, and the time-slot step of the graded L-× row being prepared by "Remove vestigial design elements". The mode of `inv` at a middle-gap slot (S49(f)) has to be fixed alongside it.
+- Status: proposal, sound in Cat_ω. Next step: an independent check, then adoption in spec §3.3 and §9.1.
+
+### 5.4 What stays
 
 - **The source premise of L-×** (A or W `grpd_1` ⟹ κ_{A,W} an equivalence). This is about maps *out of* A ⊗ W and A × W for every B, so no locality reading of a mark on B reaches it. Its proof in Cat_ω (vestigial-review.md Proposition 9.3) uses the *coreflective* side: S ⊂ Cat_ω preserves colimits, so A ≃ colim_A pt. In kernel terms it would follow from "– ⊗ W preserves colimits indexed by a `grpd_1` object" (spec §9.7) together with DESC's universality along groupoid-indexed colimits. At the constant family that principle *is* the source premise, so this is a restatement rather than a derivation. 𝒬 refutes it (y(1) ⊗ y(1) = y(2) is not the total space y(1) × y(1)). Whether one general colimit-compatibility principle of ⊗ would derive both this premise and other rules is S51(c).
 - **(O-colim)** (colimits of `grpd_k` objects with the positive generators marked are `grpd_k`). It is also a coreflective fact: Cat_{k−1} ↪ Cat_ω has a right adjoint, so it preserves colimits. Locality classes are not closed under colimits in general (the circle). So the source premise and (O-colim) are both instances of "the inclusion of `grpd_k` objects preserves colimits". Unifying them is S51(c).
@@ -111,11 +126,11 @@ Anthony asked (2026-12-14) for every part of the design that might be defined ou
 | # | Element | Could it be defined away? | Status | Owner |
 |---|---|---|---|---|
 | 1 | L-× (target premise) | only relocated into the `grpd_2` table (R2); not derivable from any intrinsic locality definition | **proved** (Theorem 3.1, Agda) | this thread (S51(a)); done |
-| 2 | (T-hom), (T-hom⁻), (T-exp), (T-lim) at `trunc`/`grpd`, (T-unit) at ⊤ | yes, as consequences of the parametrized locality table | sketch; one check open (S51(b)(1): use rules in every gap) | this thread (S51(b)) |
+| 2 | (T-hom), (T-hom⁻), (T-lim) at `trunc`/`grpd`, (T-unit) at ⊤; right-residual (T-exp) | the first four are derived from the current use rules; right (T-exp) needs the any-gap widening | sketch, independently checked (§5.2); widening proposed (§5.3) | this thread (S51(b)) |
 | 3 | L-× source premise; (O-colim) | possibly one coreflective principle (the inclusion of `grpd_k` objects preserves colimits) | open | this thread (S51(c)); the derivability question S49(i)(2) stays with "Remove vestigial design elements" |
 | 4 | `inv` clause list vs (COH-cert) | the clauses are redundant in derivability given (COH-cert) | open; r4 with researchers | "Remove vestigial design elements" (S49(b)) |
 | 5 | Leftover destructor rule `t⁻ˡ inv`, `t⁻ʳ inv` | as clause marks of the Inv scheme (Inv(t) := ∃ s [Inv], …) | resists (would change ICaTT's inv-intro); kept as one closure rule | "Remove vestigial design elements" (S49(h), §7.1) |
-| 6 | Per-former h-level clauses | (T-hom), (T-hom⁻), (T-exp) and (T-lim) via item 2; (O-*) and (T-init) are facts about particular objects | partly closed by item 2 | this thread (item 2); the rest are kept with reasons (§5.3) |
+| 6 | Per-former h-level clauses | (T-hom), (T-hom⁻), (T-exp) and (T-lim) via item 2; (O-*) and (T-init) are facts about particular objects | partly closed by item 2 | this thread (item 2); the rest are kept with reasons (§5.4) |
 | 7 | Mixed-`ord` device V + S(Δ) | exact once F_m is decidable (E15(a)) | open; r4 with researchers | ORPH ("Take over orphaned invertibility and colimit items") |
 | 8 | Fixed `iord`/`split`/`ord` menu | "any admissible quotient" | resists: admissibility is undecidable (r8) and not closed under unions (r9) | T1M ("Settle the uniform-L mark judgment", S39) |
 | 9 | `split`'s separate limit argument | ParObsSplit is local but not entry-stable (vestigial-review.md §8.3–8.4) | adopted; non-vacuity in limit-complete algebras open | "Decide whether split marks belong in the kernel" (S48(c)) |
@@ -127,7 +142,7 @@ Anthony asked (2026-12-14) for every part of the design that might be defined ou
 
 ## 7. Update: the locality-classes answer (2026-12-15)
 
-The researcher answer `conjectures/answered/gray-cartesian-locality-classes-2026-12-15.md` (verified, PR #834) bears on R2 and on §5.3.
+The researcher answer `conjectures/answered/gray-cartesian-locality-classes-2026-12-15.md` (verified, PR #834) bears on R2 and on §5.4.
 - *R2's κ-entry, in its most general form (standard 4).* Theorem 1.3: if every cell of A below dimension p and every cell of W below dimension q is invertible, then every target in Cat_{p+q−1} is κ_{A,W}-local, and this is sharp. So the κ-entries of the R2 table are κ_{A,W} ∈ E_k for k ≤ p(A) + p(W). Here p = 1 is no condition at all (which is the current L-×), and a space has p = ∞ (which gives the source premise, at every k). In R2 the target premise and the source premise therefore become one family of table entries indexed by p(A) + p(W). This is still a relocation and not a derivation (Theorem 3.1 applies unchanged). It does make the row one statement instead of three disjuncts. Theorem 1.4 warns that for A ∈ Cat_j and W ∈ Cat_ℓ, locality depends on the core c_{j+ℓ}B and not on τ_{j+ℓ}B. So the entries have to be read as locality and not as "τ inverts κ".
 - *A source-side definition of `grpd_1`.* Theorem 1.2: A is a space iff κ_{A,I} is an equivalence (I = D¹), iff κ_{A,W} is for every W. This is a second exact characterization of `grpd_1`, about maps *out of* A ⊗ I. Taking it as the definition would make the source premise a consequence (from κ_{A,I} to every W, by Theorem 1.2), but then (OBJ-1) at A, which is about maps *into* A, would need a rule. The two characterizations are semantically equivalent and syntactically unrelated. Either way, one rule links them. This is the same conservation as Theorem 3.1, seen from the source side, and it is recorded under S51(c).
 - Theorem 1.2 also settles the maximality of the source premise (S49(i)(1), owned by "Remove vestigial design elements").

@@ -251,6 +251,7 @@ import CaTTExp.Naturality.Typing
 import CaTTExp.Naturality.Boundary
 import CaTTExp.Naturality.CylCtx
 import CaTTExp.Naturality.DimOne
+import CaTTExp.Naturality.DimOneRev
 import CaTTExp.Naturality.Solve
 import CaTTExp.Naturality.General
 import CaTTExp.Naturality.Ladder
@@ -586,6 +587,7 @@ import CaTTExp.Binder.DesSideCatt
 import CaTTExp.Binder.DesExamples
 import CaTTExp.Binder.Embed
 import CaTTExp.Binder.Cyl
+import CaTTExp.Binder.CylRev
 import CaTTExp.Binder.CylLaws
 import CaTTExp.Binder.CylOne
 import CaTTExp.Binder.CylOK

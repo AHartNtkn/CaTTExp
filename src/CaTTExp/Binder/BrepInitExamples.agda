@@ -19,11 +19,12 @@
 -- telescopes (a model and two model morphisms from the generic model),
 -- translated: so the check also says that INIT's model-morphism data,
 -- translated, are model morphisms out of BREP's generic model.
--- Cell variables whose boundaries are operation variables (the circle's
--- loop, a 2-cell between two endomaps): the generic model's cell, i.e.
--- INIT-form, checks. Negative: uni_y is not translated (B.1 step 5),
--- and J1 at a cell needs β on cells (the note's "(higher)" line), not
--- encoded.
+-- Cell variables whose boundaries are entries (the circle's loop, a
+-- 2-cell between two endomaps, 3-cells over ⊤ and over a sort): the
+-- generic cell (INIT-form), J1 at the cell (β on cells) and J2 check.
+-- 2-cells with composite boundaries: the boundary-corrected generic
+-- cell checks; J1 at it and J2 over it are recorded as negatives.
+-- Negative: uni_y is not translated (B.1 step 5).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -151,8 +152,9 @@ module Param where
 -- Cell variables whose boundaries are operation variables. The
 -- generic model's cell is Λ on a cell body (no boundary correction is
 -- needed: its ends are Λ of the ends' bodies, which are the generic
--- operations). J1 and J2 at such telescopes need β on cells (the
--- note's "(higher)" line, not encoded) and are rejected.
+-- operations). J1 at the cell is β on the cell body (the cylinder of
+-- the body along β), and J2 is unchanged: its cone rule along π_{X,Δ}
+-- now has the cell's component.
 
 -- The circle (X, b : ⊤ → X, l : b ⇒ b): l_L := Λ l.
 module Circle where
@@ -224,4 +226,67 @@ module ThreeCellSort where
   _ : agree S.ε (S.bnd η 5 Δm S.⟨⟩) ∷ agree (S.openTel 0 Δm) (S.bnd recY 5 Δm (S.fresh 0 6)) ∷
       agree (uniArgs Δm) (S.bnd uni 0 Δm (S.fresh 0 18)) ∷ []
       ≡ true ∷ true ∷ true ∷ []
+  _ = refl
+
+------------------------------------------------------------------------
+-- Composite boundaries (B.1 step 1, boundary corrections). The generic
+-- cell of a 2-cell whose boundaries are composites of earlier entries
+-- is cor⁺ a ∗₁ Λ(body) ∗₁ cor⁻ b (CaTTExp.Binder.BrepInit), and has
+-- exactly INIT's type: a composite target (c : z ⇒ z ; s), a composite
+-- source (z ; s ⇒ z), composites on both sides over a sort source
+-- (f ; g ⇒ g ; f), and an identity (id_X ⇒ f).
+--
+-- Not yet: J1 at such a cell, and J2 over such a telescope (whose cone
+-- rule along π_{X,Δ} needs J1 at the variable model). The image of
+-- rec_c is β at Λ's body, which types but at the uncorrected cylinder;
+-- turning it into INIT's needs the β–η triangle and the inverse law of
+-- the two cylinders, coherence cells BREP does not state yet (ledger
+-- S52 (b3)/(b5)). Both are recorded as negatives below.
+
+module Composite where
+  X one : S.Tm
+  X   = S.bvar 0 0
+  one = S.cst ⊤c
+
+  PC2 : S.Ctx
+  PC2 = S.ε S.▸ S.⋆ S.▸ S.⋆ S.▸ S.arr S.⋆ (S.var 0) (S.var 1) S.▸ S.⋆ S.▸ S.arr S.⋆ (S.var 1) (S.var 3)
+
+  -- f ; g for f : a → b, g : b → c.
+  cmp : S.Tm → S.Tm → S.Tm → S.Tm → S.Tm → S.Tm
+  cmp a b c f g = S.coh PC2 (S.arr S.⋆ (S.var 0) (S.var 3)) (S.⟨⟩ S.,ₛ a S.,ₛ b S.,ₛ f S.,ₛ c S.,ₛ g)
+
+  idc : S.Tm → S.Tm
+  idc x = S.coh (S.ε S.▸ S.⋆) (S.arr S.⋆ (S.var 0) (S.var 0)) (S.⟨⟩ S.,ₛ x)
+
+  -- (X, z : ⊤ → X, s : X → X, c : z ⇒ z ; s)
+  Δc : S.Ctx
+  Δc = S.ε S.▸ S.⋆ S.▸ S.arr S.⋆ one X S.▸ S.arr S.⋆ X X
+         S.▸ S.arr (S.arr S.⋆ one X) (S.bvar 0 1) (cmp one X X (S.bvar 0 1) (S.bvar 0 2))
+
+  -- (X, z, s, c′ : z ; s ⇒ z)
+  Δc′ : S.Ctx
+  Δc′ = S.ε S.▸ S.⋆ S.▸ S.arr S.⋆ one X S.▸ S.arr S.⋆ X X
+          S.▸ S.arr (S.arr S.⋆ one X) (cmp one X X (S.bvar 0 1) (S.bvar 0 2)) (S.bvar 0 1)
+
+  -- (X, f, g : X → X, a : f ; g ⇒ g ; f)
+  Δfg : S.Ctx
+  Δfg = S.ε S.▸ S.⋆ S.▸ S.arr S.⋆ X X S.▸ S.arr S.⋆ X X
+          S.▸ S.arr (S.arr S.⋆ X X) (cmp X X X (S.bvar 0 1) (S.bvar 0 2)) (cmp X X X (S.bvar 0 2) (S.bvar 0 1))
+
+  -- (X, f : X → X, u : id_X ⇒ f)
+  Δu : S.Ctx
+  Δu = S.ε S.▸ S.⋆ S.▸ S.arr S.⋆ X X S.▸ S.arr (S.arr S.⋆ X X) (idc X) (S.bvar 0 1)
+
+  -- INIT-form: the corrected generic cells.
+  _ : agree S.ε (S.bnd η 3 Δc S.⟨⟩) ∷ agree S.ε (S.bnd η 3 Δc′ S.⟨⟩) ∷
+      agree S.ε (S.bnd η 3 Δfg S.⟨⟩) ∷ agree S.ε (S.bnd η 2 Δu S.⟨⟩) ∷ []
+      ≡ true ∷ true ∷ true ∷ true ∷ []
+  _ = refl
+
+  -- J1 at the operations still holds; J1 at c and J2 do not yet.
+  _ : agree (S.openTel 0 Δc) (S.bnd recY 1 Δc (S.fresh 0 4)) ∷
+      agree (S.openTel 0 Δc) (S.bnd recY 2 Δc (S.fresh 0 4)) ∷
+      agree (S.openTel 0 Δc) (S.bnd recY 3 Δc (S.fresh 0 4)) ∷
+      agree (uniArgs Δc) (S.bnd uni 0 Δc (S.fresh 0 12)) ∷ []
+      ≡ true ∷ true ∷ false ∷ false ∷ []
   _ = refl

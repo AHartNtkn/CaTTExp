@@ -17,7 +17,9 @@
 --                                 over Γ, Δ (any Θ); for Θ = pt also
 --                                 on cells: a k-cell body α between
 --                                 bodies gives Λα : Λ∂⁻α → Λ∂⁺α      (BREP-intro, higher)
---   β, β⁻    a model σ            π_σ ∘ Λc ⇒ c[σ]  and back          (BREP-β)
+--   β, β⁻    a model σ            π_σ ∘ Λc ⇒ c[σ]  and back; for a   (BREP-β,
+--                                 cell body, the cylinder of the     higher)
+--                                 body along β (below)
 --   η, η⁻    none                 Λ(π_{X,Δ} ∘ f) ⇒ f  and back       (BREP-η)
 --   cone,    two models σ, τ and  h_T ∘ π_σ ⇒ π_τ  and back          (BREP-cone)
 --   cone⁻    a model morphism
@@ -30,8 +32,8 @@
 -- syntax it is the whisker coherence rwT 0 0 f _ _ g of
 -- CaTTExp.Binder.Cyl.) Here pt = (a : ⋆) is the one-object diagram, so
 -- Φ(W) = (W → T) with T := θ_a, the case Φ = X_i of INIT among others.
--- β, η, the cone rule and Λ on cells are stated for pt only, and β for
--- map bodies only (no β on cells); see the scope notes.
+-- β, η, the cone rule and Λ on cells are stated for pt only; β (and
+-- β⁻) on maps and on cells of every dimension; see the scope notes.
 --
 -- How bodies are passed. A binder's arguments live in the surrounding
 -- context, but Λ's body c lives over Γ, Δ. The binder occurrence
@@ -67,8 +69,13 @@
 --     universal cone (CaTTExp.Binder.BrepLim); BREP also has Λ at every
 --     Θ (dimension 0, without β/η, so it does not give uni) and the
 --     full Λ, β, η at pt, which LimHeads lacks.
---   * β only for map bodies: there is no β on cells (the "(higher)"
---     line of the note), so J1 at cell variables is not available.
+--   * β on cells (ledger S52 (b3)): for a k-cell body α (k ≥ 2), β_α is
+--     the naturality cylinder of α along β (BetaCyl below): at a 2-cell
+--     α : a ⇒ b, (Λα ▹ π_σ) ∗₁ β_b ⇛ β_a ∗₁ α. This is what J1 at a
+--     cell variable needs (CaTTExp.Binder.BrepInit). η and the cone rule
+--     are not extended to cells (η on cells, and the cone rule's
+--     compatibility with cells, are coherence clauses (C1)/(C2),
+--     ledger S52 (b5)).
 --   * Targets. A strict fragment of the note's target condition: θ
 --     sends each object of Θ to a sort of Δ or to an object mentioning
 --     no variable of Δ (INIT's `tgtOK`). Finite-limit targets such as

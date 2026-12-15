@@ -67,6 +67,14 @@ indexing is over a ⊗-closed class and not Θ alone.
    maps; functoriality of `_⊗M_`; inverses of α, λ, ρ (as maps of shapes); naturality of α, λ, ρ
    in shape maps. Increment 3's definitions need only part 2a; part 2b is needed for increment 4.
 3. Bimorphisms and Gray-enriched categories (the definitions above).
+   **Status (2026-12-15):** `Enriched.agda`: `Bimorphism 𝒞 𝒟 ℰ` (F S T : CellOf S 𝒞 → CellOf T 𝒟 →
+   CellOf (S ⊗S T) ℰ, respecting ≃F, natural in each shape along `θ ⊗M idM`, `idM ⊗M φ`) and
+   `GrayCat` (Ob, Hom : setoid ω-categories, `comp` bimorphisms, `idc a : CellOf pointS (Hom a a)`,
+   `assoc` reindexed along `assocS`, `unit-l`/`unit-r` along `lunitS`/`runitS`); sanity instance
+   `terminal`. Reindexing `x ⟨ θ ⟩ = x ∘F νM θ` is opaque with `⟨⟩-app` (its action on cells), and
+   `_⊗S_`, `idM`, `_⊗M_` are defined by copatterns: otherwise Agda unfolds ν of maps between
+   tensor shapes while checking the law types. The comparison with AM's tensor (density of Θ,
+   AM Thm A.15) is cited in the module header, not formalized; increment 4 checks it on cases.
 4. Validation: (a) every category enriched in (ωCat, ×) is Gray-enriched, through the comparison
    ν(K ⊗ L) → ν(K) × ν(L) (built from the augmentation L → λD⁰); (b) on shapes,
    bimorphisms ν(K), ν(L) ⇝ E correspond to functors ν(K ⊗ L) → E (needs λ of functors, i.e.

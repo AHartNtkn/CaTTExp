@@ -66,9 +66,11 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    Every map comes with ChainQ, DegQ, AugQ, so ν of it is a strict functor (`νM`). In the snake
    layout (rows of odd degree reversed) the matrix of α is the identity in general (on both sides
    the innermost index runs backwards exactly when deg k + deg l is odd), and so are those of λ, ρ;
-   this is checked on examples only and not used by the proofs. **Part 2b (still to do, owner GTEN):** composition of shape
-   maps; functoriality of `_⊗M_`; inverses of α, λ, ρ (as maps of shapes); naturality of α, λ, ρ
-   in shape maps. Increment 3's definitions need only part 2a; part 2b is needed for increment 4.
+   this is checked on examples only and not used by the proofs. **Part 2b:** done (2026-12-15): `Compose` (action `MapFacts.f` of a shape map on all
+   chains; composition `_∘M_`; `invM`: a matrix inverse to θ on chains is a shape map, its checks
+   following from θ's), `Inverses` (`lunitInv`, `runitInv`, `assocInv` with both inverse laws on
+   chains). **Still to do (owner GTEN):** functoriality of `_⊗M_` on chains; naturality of α, λ, ρ in
+   shape maps; functoriality of ν on shape maps (νM (ψ ∘M θ) ≃F νM ψ ∘F νM θ). Increment 3's definitions need only part 2a; part 2b is needed for increment 4.
 3. Bimorphisms and Gray-enriched categories (the definitions above).
    **Status (2026-12-15):** `Enriched.agda`: `Bimorphism 𝒞 𝒟 ℰ` (F S T : CellOf S 𝒞 → CellOf T 𝒟 →
    CellOf (S ⊗S T) ℰ, respecting ≃F, natural in each shape along `θ ⊗M idM`, `idM ⊗M φ`) and

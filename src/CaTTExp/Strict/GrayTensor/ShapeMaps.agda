@@ -27,13 +27,14 @@ private
   ==-refl′ zero    = refl
   ==-refl′ (suc n) = ==-refl′ n
 
-  prj-unit : ∀ {m} (gs : Vec Nat m) k j → k < m → at 0 gs k ≡ j → prj j gs (unit k) ≡ unit k
-  prj-unit (g ∷ gs) zero    j _       e rewrite e | ==-refl′ j = cong (1 ∷_) (prj-0 j gs)
-  prj-unit (g ∷ gs) (suc k) j (s≤s l) e = cong₂ _∷_ (if-z (g ==ℕ j)) (prj-unit gs k j l e)
-    where
-    if-z : ∀ b → (if b then 0 else 0) ≡ 0
-    if-z true  = refl
-    if-z false = refl
+-- a unit vector is fixed by the projection onto its own degree
+prj-unit : ∀ {m} (gs : Vec Nat m) k j → k < m → at 0 gs k ≡ j → prj j gs (unit k) ≡ unit k
+prj-unit (g ∷ gs) zero    j _       e rewrite e | ==-refl′ j = cong (1 ∷_) (prj-0 j gs)
+prj-unit (g ∷ gs) (suc k) j (s≤s l) e = cong₂ _∷_ (if-z (g ==ℕ j)) (prj-unit gs k j l e)
+  where
+  if-z : ∀ b → (if b then 0 else 0) ≡ 0
+  if-z true  = refl
+  if-z false = refl
 
 module IdM (S : Shape) where
   open Shape S using (N; B)

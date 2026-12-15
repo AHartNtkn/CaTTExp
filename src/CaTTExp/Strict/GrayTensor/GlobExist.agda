@@ -5,7 +5,7 @@
 -- Data (`GlobePairData`): for all p, q and cells x : λDᵖ → 𝒞,
 -- y : λDᵠ → 𝒟, a cell κ₀(x, y) of ℰ, with
 --   (K) κ₀ respects ≃F of x and y (`κ₀-cong`),
---   (D) κ₀(x, y) has dimension p + q (`κ₀-dim`),
+--   (D) κ₀(x, y) is a (p+q)-cell: src_{p+q} κ₀(x, y) ≈ κ₀(x, y) (`κ₀-dim`),
 --   (B) the (p+q−1)-source and -target of κ₀(x, y) are the values of the
 --       attaching words of the top atom of λDᵖ ⊗ λDᵠ (`topW`, the words of
 --       ShapeFree.stdWords), read with the values κ₀(x⟨ι_a⟩, y⟨ι_b⟩) on

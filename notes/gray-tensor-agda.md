@@ -160,7 +160,7 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    map sending ⟨x⟩ to ⟨x′⟩ sends ⟨s x⟩ to ⟨s x′⟩ and ⟨t x⟩ to ⟨t x′⟩, from s s = s t, t s = t t;
    `reach`: every non-top generator of λDⁿ is a face one degree down; `Images.img`, `agree`: two
    maps λDᵈ → globS D sending the top atom to the same ⟨k⟩ agree on all chains). `GlobExist`:
-   `GlobePairData` = κ₀(x, y) for all globe pairs with (K) ≃F-congruence, (D) dimension p + q,
+   `GlobePairData` = κ₀(x, y) for all globe pairs with (K) ≃F-congruence, (D) src_{p+q} κ₀ ≈ κ₀ (a (p+q)-cell),
    (B) the boundaries of κ₀(x, y) are the 5a attaching words of the top atom of λDᵖ ⊗ λDᵠ read with
    the values κ₀(x⟨ι_a⟩, y⟨ι_b⟩) on its lower atoms. `GlobCell.cell`: for globular S, T and any
    x, y, a functor ν(S ⊗ T) → ℰ with value κ₀(x⟨ι_k⟩, y⟨ι_l⟩) on each atom ⟨k⊗l⟩ (words: the top

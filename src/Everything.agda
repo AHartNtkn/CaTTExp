@@ -523,6 +523,7 @@ import CaTTExp.Uniform.FreeGray
 import CaTTExp.Uniform.KernelToy
 import CaTTExp.Uniform.InnerInv
 import CaTTExp.Uniform.CohCert
+import CaTTExp.Uniform.OptionB
 import CaTTExp.Uniform.Marks
 import CaTTExp.Uniform.OrdCoh
 import CaTTExp.Uniform.OrdClosure

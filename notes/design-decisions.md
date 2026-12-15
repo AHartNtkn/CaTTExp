@@ -680,6 +680,17 @@ So readings 1 and 3 of the ambiguity map (§1.2 there) coincide at 𝔉. The onl
 
 **What would overturn this.** A decision procedure for V + S would make (COH-cert) redundant, and then it would be replaced. If certificates are judged out of style for the kernel (standard 5), the fallback is option 1, which is sound and incomplete, with the incompleteness documented.
 
+### 6.7 Option B adopted (2026-12-15, ledger S49(b))
+
+The 2026-12-14 decision kept the clause list in the kernel beside (COH-cert). Option B moves the clauses above the kernel, keeping (COH-cert) only. It was deferred in case option C (an exact decision procedure, r4) would replace both. Re-derived on the evidence:
+- **Same judgments.** Every clause is sound in every model (§3.6 *Semantics*). The free localised algebra F(Δ, μ_γ) is one of those models, so a clause instance makes c invertible in the presented quotient. By `check-complete` it then has a certificate. Conversely, a certificate is already a kernel derivation. So the certificate-only kernel and the union kernel derive the same `inv` judgments (**Agda** `Uniform/OptionB.agda`, over the abstract presentation, with clause soundness as a hypothesis).
+- **Same inference.** The elaborator runs the clauses and turns each instance into a certificate. Enumeration terminates on every true instance, so no inference is lost. Explicit per-clause certificate builders are an efficiency matter, not a soundness one.
+- **What changes.** The kernel's `inv` rule list for coherence heads has one entry, plus (OP-ps_S′) for `ps`. The clause list becomes a library of derived rules, whose exactness results (§6.2, the factor rules, the letter kinds) are facts about which instances the elaborator finds cheaply.
+- **Why waiting for C is not a reason.** C would replace the certificate premise with a decision procedure. That is a change to the one remaining rule, and B makes it smaller. Unknown is not a reason against (standard 1).
+- **Cost.** Kernel checking of an `inv` judgment reads a certificate, which can be long. This is the same check (COH-cert) already needed.
+
+**What would overturn this.** A clause instance that is not sound in F(Δ, μ_γ). That would also make it unsound as a clause, so it would be a defect of the clause, not of B.
+
 ---
 
 ## 7. Colimits and free objects: primitive heads or INIT instances (2026-12-14)

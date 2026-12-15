@@ -44,10 +44,13 @@ composability up to ≈), since the consumer's FreeAll models are setoid partial
 
 **Gray-enriched category.** Objects; hom setoid ω-categories 𝒢(a, b); composition bimorphisms
 m : 𝒢(a, b), 𝒢(b, c) ⇝ 𝒢(a, c); identities 1_a, a 0-cell of 𝒢(a, a); associativity
-m(m(x, y), z) ∘ ν(α) ≈ m(x, m(y, z)) with α the Steiner associator K ⊗ (L ⊗ M) ≅ (K ⊗ L) ⊗ M; unit
+m(m(x, y), z) ≈ m(x, m(y, z)) ∘ ν(α) with α the Steiner associator (K ⊗ L) ⊗ M → K ⊗ (L ⊗ M)
+(the forward map suffices; its inverse is increment 2b); unit
 laws m(1_a, y) ∘ ν(λ) ≈ y and m(x, 1_b) ∘ ν(ρ) ≈ x with the unitors (1_a read as a cell of the point
 shape λD⁰). Applying m to m(x, y) is possible because ν(K ⊗ L) is itself a shape: this is why the
-indexing is over a ⊗-closed class and not Θ alone.
+indexing is over a ⊗-closed class and not Θ alone. Functoriality of composition in each variable is
+not a separate law: composites in 𝒢(a, b) are restrictions of pasting cells along shape maps, so it
+is carried by naturality, via the cited density of Θ and Steiner's full faithfulness (2004 Thm 5.11).
 
 ## Increments (each reviewed for honesty, standard 8, then merged)
 

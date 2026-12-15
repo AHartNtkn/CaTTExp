@@ -24,8 +24,12 @@
 -- comparison with AM's tensor is cited, not formalized here; increment
 -- 4 checks the definition on the cases where it can be compared
 -- directly (cartesian enrichment; shapes). Naturality in each variable
--- separately is equivalent to joint naturality because θ ⊗ φ factors
--- as (θ ⊗ id)(id ⊗ φ) (functoriality of ⊗M: increment 2b).
+-- separately should be equivalent to joint naturality because θ ⊗ φ
+-- factors as (θ ⊗ id)(id ⊗ φ) and ν preserves composition; neither fact
+-- is formalized yet (increment 2b). Functoriality of composition in each
+-- variable is not a separate field: it is carried by naturality along
+-- shape maps (composites are restrictions of pasting cells), relying on
+-- the cited density and Steiner's full faithfulness (2004 Thm 5.11).
 --
 -- A Gray-enriched category has hom setoid ω-categories, composition
 -- bimorphisms, identities as 0-cells (cells of shape D⁰), and

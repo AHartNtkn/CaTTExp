@@ -241,9 +241,9 @@ This is the argument of ordinary-math.md Proposition 6.6(ii) (maximality of L-×
 
 - (GRPD-intro): **sound** (sketch, independently checked; §9.3′ Q1, which also proves Lemma L in Cat_ω).
 - (TRUNC-intro): **sound** (sketch, independently checked; §9.3′ Q2).
-- Derivations §9.2: sketch. (T-lim) with cone cells and right (T-exp) (which needs S51(b)(2)) are not machine-checked.
+- Derivations §9.2: sketch. Machine-checked over abstract interfaces: (T-unit), (T-lim) at products and at the lax arrow object (with its cone cell), (T-hom) and cumulativity (GrpdIntro, TruncIntro). Right (T-exp) is not machine-checked here (see ExpRight.agda for its use form).
 - **Adopted 2026-12-15** in spec §3.9 as the ∀-intro of the Grpd_k and Trunc_n schemes. The per-former clauses stay as syntax-directed shortcuts (admissible, §9.4).
 - **Agda** (standard 9, S51(d)(2), type-checked locally, Agda 2.6.3, `--safe`; independent honesty review PASS WITH FIXES, applied):
   - `Locality/LaxInvertible.agda`: Lemma L for *strictly* invertible lax transformations out of D¹ in an abstract strict 2-category, using UIP via K. Invertibility up to invertible modifications is not covered.
   - `Locality/GrpdIntro.agda`: (GRPD-intro) and (OBJ-k) as hypotheses over an abstract interface, from which (T-unit), (T-lim) at binary products (no cone cells, so the higher-level part of (T-lim) is not exercised), (T-hom) and cumulativity are derived. It includes a non-vacuity model.
-  - Not yet encoded: (TRUNC-intro), whose soundness is open, and (T-lim) with cone cells.
+  - `Locality/TruncIntro.agda` (2026-12-15, honesty review PASS WITH FIXES, applied) adds (TRUNC-intro) for n ≥ 0 and (T-lim) at the lax arrow object for `grpd_k` and `trunc n`. Those derivations use the use rules one level up for the cone-cell entry, with the transfor entry lemma assumed as interface fields. It also proves the i = 1 free-to-based step of §9.3′ Q2 in a groupoid and includes a non-vacuity model. Not encoded: n = −1, general computads (k-generators raise the level by k), and the higher-i and realization steps of Q2.

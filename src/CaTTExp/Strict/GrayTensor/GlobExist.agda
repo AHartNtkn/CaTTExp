@@ -2,30 +2,38 @@
 -- Cells of S ⊗ T from values on pairs of globes, for globular S and T
 -- (ledger E16, increment 5d, first step).
 --
--- Data (`GlobePairData`): for all n, m and cells x : λDⁿ → 𝒞,
--- y : λDᵐ → 𝒟, a cell κ₀(x, y) of ℰ, with
---   (K) κ₀ respects ≃F of x and y,
---   (D) κ₀(x, y) has dimension n + m,
---   (B) the boundaries of κ₀(x, y) are the values of the attaching words
---       of the top atom of λDⁿ ⊗ λDᵐ, read with the values
---       κ₀(x⟨ι_a⟩, y⟨ι_b⟩) on its lower atoms ⟨a ⊗ b⟩.
--- All three hold for κ₀(x, y) = Φ(x, y)(top) for a bimorphism Φ.
+-- Data (`GlobePairData`): for all p, q and cells x : λDᵖ → 𝒞,
+-- y : λDᵠ → 𝒟, a cell κ₀(x, y) of ℰ, with
+--   (K) κ₀ respects ≃F of x and y (`κ₀-cong`),
+--   (D) κ₀(x, y) has dimension p + q (`κ₀-dim`),
+--   (B) the (p+q−1)-source and -target of κ₀(x, y) are the values of the
+--       attaching words of the top atom of λDᵖ ⊗ λDᵠ (`topW`, the words of
+--       ShapeFree.stdWords), read with the values κ₀(x⟨ι_a⟩, y⟨ι_b⟩) on
+--       its lower atoms ⟨a ⊗ b⟩ (`κ₀-bd`; `Vals.val`).
+-- Every bimorphism gives such data (GlobExistBim.FromBim.globeData).
 --
 -- Result (`GlobCell.cell`): for globular shapes S = globS D₁, T = globS D₂
--- (every Batanin tree, in particular every globe) and cells x : S → 𝒞,
--- y : T → 𝒟, a functor ν(S ⊗ T) → ℰ whose value on each atom ⟨k ⊗ l⟩ is
--- κ₀(x⟨ι_k⟩, y⟨ι_l⟩) (`cell-atom`).
+-- (presented by a GData: globes, and every Batanin tree) and cells
+-- x : S → 𝒞, y : T → 𝒟, a functor ν(S ⊗ T) → ℰ whose value on each atom
+-- ⟨k ⊗ l⟩ is κ₀(x⟨ι_k⟩, y⟨ι_l⟩) up to ≈ (`cell-atom`, `cell-atom′`).
+-- For the data of a bimorphism Φ it is Φ(x, y) up to ≃F
+-- (GlobExistBim.Recover.recover). Naturality of `cell` in maps of
+-- shapes, and shapes that are not globular, are not covered here.
 --
 -- Proof: atom maps between globular shapes send generators to
 -- generators (CaTTExp.Strict.GrayTensor.GlobSends), so ν(ι_k ⊗ ι_l)
--- sends every atom of λDⁿ ⊗ λDᵐ to an atom of S ⊗ T. Renaming the
--- attaching words of the top atom of λDⁿ ⊗ λDᵐ along it gives checked
--- attaching words for ⟨k ⊗ l⟩ (`GlobWords`), and (B) for
--- (x⟨ι_k⟩, y⟨ι_l⟩), with (K) and the agreement of maps that send the top
--- atom to the same atom (`GlobSends.Images.agree`), is the boundary
--- condition of the atom values for these words. Then freeness of ν
+-- sends every atom of λDᵖ ⊗ λDᵠ to an atom of S ⊗ T (`AtomR.rA`).
+-- Renaming the attaching words of the top atom of λDᵖ ⊗ λDᵠ along it
+-- gives checked attaching words for ⟨k ⊗ l⟩ (`GlobCell.words`). (B) for
+-- (x⟨ι_k⟩, y⟨ι_l⟩), with (K), reindexing along composites (`⟨⟩-∘`) and
+-- the agreement of maps that send the top atom to the same atom
+-- (`Transport.H`, from GlobSends.Images.agree), is the boundary condition
+-- of the atom values for these words (`AtomV.bdk`). Then freeness of ν
 -- (CaTTExp.Strict.GrayTensor.Free.ShapeFree.WithWords). Nothing is
 -- postulated.
+--
+-- `val`, `topA`, `topW`, `topD` are opaque (with `-def` lemmas): they
+-- appear in a record field type, and Agda normalizes those.
 ------------------------------------------------------------------------
 module CaTTExp.Strict.GrayTensor.GlobExist where
 

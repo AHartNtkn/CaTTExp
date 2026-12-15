@@ -6,7 +6,10 @@
 -- of Φ, (D) and (B) are the dimension and boundary conditions of the atom
 -- values of Φ(x, y) (ShapeFree.WithWords.restrictW), whose values on the
 -- lower atoms ⟨a ⊗ b⟩ are κ₀(x⟨ι_a⟩, y⟨ι_b⟩) by Cellwise.Atomic.
--- Nothing is postulated.
+--
+-- `Recover.recover`: for globular S, T, the cell GlobExist.GlobCell.cell
+-- built from this data agrees with Φ(x, y) up to ≃F (both have the same
+-- values on atoms; ShapeFree.unique). Nothing is postulated.
 ------------------------------------------------------------------------
 module CaTTExp.Strict.GrayTensor.GlobExistBim where
 
@@ -26,11 +29,12 @@ open import CaTTExp.Strict.GrayTensor.Globes using (globeShape)
 open import CaTTExp.Strict.GrayTensor.AtomMap using (atomMap)
 open import CaTTExp.Strict.GrayTensor.Cellwise using (module Atomic; pos; degB; topG)
 open import CaTTExp.Strict.GrayTensor.Globes using (globe-top<)
+open import CaTTExp.Strict.GlobBasis using (GData)
 import CaTTExp.Strict.GrayTensor.Free.EvalS as ES
 open import CaTTExp.Strict.GrayTensor.Free.BdElimS using (module SemS)
 open import CaTTExp.Strict.NuWords using (ιν)
 open import CaTTExp.Strict.GrayTensor.Free.ShapeFree
-  using (Atom; atomDeg; atom; WordSys; stdWords; module WithWords; module Relabel)
+  using (Atom; atomDeg; atom; WordSys; stdWords; module WithWords; module Relabel) renaming (unique to uniqueS)
 open import CaTTExp.Strict.GrayTensor.GlobExist
 
 private
@@ -124,3 +128,53 @@ module FromBim {𝒞 𝒟 ℰ : ωCat≈} (Φ : Bimorphism 𝒞 𝒟 ℰ) where
     ; κ₀-dim  = κB-dim
     ; κ₀-bd   = κB-bd
     }
+
+------------------------------------------------------------------------
+-- The cells built from the globe-pair data of Φ are those of Φ, on all
+-- pairs of globular shapes.
+
+module Recover {𝒞 𝒟 ℰ : ωCat≈} (Φ : Bimorphism 𝒞 𝒟 ℰ)
+               (D₁ : GData) (L₁ : Nat) (lim₁ : ∀ i → i < GData.N D₁ → GData.gd D₁ i < L₁)
+               (D₂ : GData) (L₂ : Nat) (lim₂ : ∀ i → i < GData.N D₂ → GData.gd D₂ i < L₂)
+               (x : CellOf (globS D₁ L₁ lim₁) 𝒞) (y : CellOf (globS D₂ L₂ lim₂) 𝒟) where
+  private
+    module ℰ = ωCat≈ ℰ
+    module Φ = Bimorphism Φ
+    open FromBim Φ using (κB; κB-top; globeData)
+    ≡→≈ : ∀ {a b : ℰ.C} → a ≡ b → a ℰ.≈ b
+    ≡→≈ refl = ℰ.≈-refl
+
+    onAtomG : ∀ i iN iL →
+              Functor≈.F (Φ.F (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) x y) (ιν (Shape.B ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (Shape.H ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (len ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (i , iN , iL))
+              ℰ.≈ Vals.valAt {𝒞} {𝒟} {ℰ} κB (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) x y
+                    (fst (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) i iN)) (fst (snd (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) i iN)))
+                    (fst (snd (snd (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) i iN)))) (fst (snd (snd (snd (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) i iN)))))
+    onAtomG i iN iL = go (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) i iN)
+      where
+      go : (d : Σ Nat (λ k → Σ Nat (λ l → (k < Shape.N (globS D₁ L₁ lim₁)) × ((l < Shape.N (globS D₂ L₂ lim₂)) ×
+             ((flatA (Basis.gdeg (Shape.B (globS D₁ L₁ lim₁))) (outer (unit {Shape.N (globS D₁ L₁ lim₁)} k) (unit {Shape.N (globS D₂ L₂ lim₂)} l)) ≡ unit {Shape.N (globS D₁ L₁ lim₁) * Shape.N (globS D₂ L₂ lim₂)} i) ×
+              (at 0 (Basis.gdeg (Shape.B ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)))) i ≡ at 0 (Basis.gdeg (Shape.B (globS D₁ L₁ lim₁))) k + at 0 (Basis.gdeg (Shape.B (globS D₂ L₂ lim₂))) l)))))) →
+           Functor≈.F (Φ.F (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) x y) (ιν (Shape.B ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (Shape.H ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (len ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (i , iN , iL))
+           ℰ.≈ Vals.valAt {𝒞} {𝒟} {ℰ} κB (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) x y (fst d) (fst (snd d)) (fst (snd (snd d))) (fst (snd (snd (snd d))))
+      go (k , l , kN , lM , ei , _) =
+        ℰ.≈-trans
+          {x = Functor≈.F (Φ.F (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) x y) (ιν (Shape.B ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (Shape.H ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (len ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (i , iN , iL))}
+          {y = Functor≈.F (Φ.F (globeShape (Atom.deg (Shape.B (globS D₁ L₁ lim₁)) k)) (globeShape (Atom.deg (Shape.B (globS D₂ L₂ lim₂)) l)) (_⟨_⟩ {𝒞} {globeShape (Atom.deg (Shape.B (globS D₁ L₁ lim₁)) k)} {(globS D₁ L₁ lim₁)} x (atomMap (globS D₁ L₁ lim₁) k kN)) (_⟨_⟩ {𝒟} {globeShape (Atom.deg (Shape.B (globS D₂ L₂ lim₂)) l)} {(globS D₂ L₂ lim₂)} y (atomMap (globS D₂ L₂ lim₂) l lM)))
+                 (ιν (Shape.B (globeShape (Atom.deg (Shape.B (globS D₁ L₁ lim₁)) k) ⊗S globeShape (Atom.deg (Shape.B (globS D₂ L₂ lim₂)) l))) (Shape.H (globeShape (Atom.deg (Shape.B (globS D₁ L₁ lim₁)) k) ⊗S globeShape (Atom.deg (Shape.B (globS D₂ L₂ lim₂)) l))) (len (globeShape (Atom.deg (Shape.B (globS D₁ L₁ lim₁)) k) ⊗S globeShape (Atom.deg (Shape.B (globS D₂ L₂ lim₂)) l)))
+                   (topG (Atom.deg (Shape.B (globS D₁ L₁ lim₁)) k) (Atom.deg (Shape.B (globS D₂ L₂ lim₂)) l) ,
+                    fst (snd (pos (globeShape (Atom.deg (Shape.B (globS D₁ L₁ lim₁)) k)) (globeShape (Atom.deg (Shape.B (globS D₂ L₂ lim₂)) l))
+                                  (Atom.deg (Shape.B (globS D₁ L₁ lim₁)) k) (Atom.deg (Shape.B (globS D₂ L₂ lim₂)) l)
+                                  (globe-top< (Atom.deg (Shape.B (globS D₁ L₁ lim₁)) k)) (globe-top< (Atom.deg (Shape.B (globS D₂ L₂ lim₂)) l)))) ,
+                    Atomic.j₀L Φ (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) x y k l kN lM))}
+          {z = κB (Atom.deg (Shape.B (globS D₁ L₁ lim₁)) k) (Atom.deg (Shape.B (globS D₂ L₂ lim₂)) l) (_⟨_⟩ {𝒞} {globeShape (Atom.deg (Shape.B (globS D₁ L₁ lim₁)) k)} {(globS D₁ L₁ lim₁)} x (atomMap (globS D₁ L₁ lim₁) k kN)) (_⟨_⟩ {𝒟} {globeShape (Atom.deg (Shape.B (globS D₂ L₂ lim₂)) l)} {(globS D₂ L₂ lim₂)} y (atomMap (globS D₂ L₂ lim₂) l lM))}
+          (Atomic.atomic Φ (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) x y k l kN lM i iN iL ei)
+          (≡→≈ (κB-top (Atom.deg (Shape.B (globS D₁ L₁ lim₁)) k) (Atom.deg (Shape.B (globS D₂ L₂ lim₂)) l) (_⟨_⟩ {𝒞} {globeShape (Atom.deg (Shape.B (globS D₁ L₁ lim₁)) k)} {(globS D₁ L₁ lim₁)} x (atomMap (globS D₁ L₁ lim₁) k kN)) (_⟨_⟩ {𝒟} {globeShape (Atom.deg (Shape.B (globS D₂ L₂ lim₂)) l)} {(globS D₂ L₂ lim₂)} y (atomMap (globS D₂ L₂ lim₂) l lM))
+                  (Atomic.j₀L Φ (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) x y k l kN lM)))
+
+
+  recover : _≃F_ {νS ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))} {ℰ}
+              (GlobCell.cell globeData D₁ L₁ lim₁ D₂ L₂ lim₂ x y) (Φ.F (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) x y)
+  recover =
+    uniqueS ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)) ℰ (GlobCell.cell globeData D₁ L₁ lim₁ D₂ L₂ lim₂ x y) (Φ.F (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) x y)
+      (λ g → ℰ.≈-trans (GlobCell.cell-atom′ globeData D₁ L₁ lim₁ D₂ L₂ lim₂ x y g)
+                       (ℰ.≈-sym (onAtomG (fst g) (fst (snd g)) (snd (snd g)))))

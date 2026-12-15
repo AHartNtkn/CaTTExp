@@ -740,3 +740,6 @@ import CaTTExp.Strict.GrayTensor.AtomSend
 import CaTTExp.Strict.GrayTensor.Cellwise
 import CaTTExp.Strict.GrayTensor.CellwiseExist
 import CaTTExp.Strict.GrayTensor.CellwiseWords
+import CaTTExp.Strict.GrayTensor.GlobSends
+import CaTTExp.Strict.GrayTensor.GlobExist
+import CaTTExp.Strict.GrayTensor.GlobExistBim

@@ -111,7 +111,7 @@ These are exactly the side conditions of (T-hom⁻) in spec §9.1 ("n = −1 or 
   - for `grpd_k`, C ∈ Cat_{k−1} implies C/Z′ ∈ Cat_{k−1}, since τ_{k−1}(c ⊗ Z′) ≃ τc ⊗ τZ′ (Campion Thm 3.14);
   - for `trunc n`, Map(X, C/Z′) ≃ Map(τ_n(X ⊗ Z′), C) is n-truncated when C is.
 - It gives (T-exp) for the right residual, possibly the cone cells of (T-lim) in the other orientation, and the time-slot step of the graded L-× row being prepared by "Remove vestigial design elements". The mode of `inv` at a middle-gap slot (S49(f)) has to be fixed alongside it.
-- Status: proposal, sound in Cat_ω. Next step: an independent check, then adoption in spec §3.3 and §9.1.
+- Status: proposal. Soundness was independently checked on 2026-12-15, with the `trunc` half added. Adoption needs the mode of `inv` at a middle-gap slot, which is S49(f) ("Remove vestigial design elements"). That thread is also building the graded L-× row, whose time-slot step needs this widening. So adoption is offered to it, to be done together with S49(f).
 
 ### 5.4 What stays
 
@@ -146,3 +146,13 @@ The researcher answer `conjectures/answered/gray-cartesian-locality-classes-2026
 - *R2's κ-entry, in its most general form (standard 4).* Theorem 1.3: if every cell of A below dimension p and every cell of W below dimension q is invertible, then every target in Cat_{p+q−1} is κ_{A,W}-local, and this is sharp. So the κ-entries of the R2 table are κ_{A,W} ∈ E_k for k ≤ p(A) + p(W). Here p = 1 is no condition at all (which is the current L-×), and a space has p = ∞ (which gives the source premise, at every k). In R2 the target premise and the source premise therefore become one family of table entries indexed by p(A) + p(W). This is still a relocation and not a derivation (Theorem 3.1 applies unchanged). It does make the row one statement instead of three disjuncts. Theorem 1.4 warns that for A ∈ Cat_j and W ∈ Cat_ℓ, locality depends on the core c_{j+ℓ}B and not on τ_{j+ℓ}B. So the entries have to be read as locality and not as "τ inverts κ".
 - *A source-side definition of `grpd_1`.* Theorem 1.2: A is a space iff κ_{A,I} is an equivalence (I = D¹), iff κ_{A,W} is for every W. This is a second exact characterization of `grpd_1`, about maps *out of* A ⊗ I. Taking it as the definition would make the source premise a consequence (from κ_{A,I} to every W, by Theorem 1.2), but then (OBJ-1) at A, which is about maps *into* A, would need a rule. The two characterizations are semantically equivalent and syntactically unrelated. Either way, one rule links them. This is the same conservation as Theorem 3.1, seen from the source side, and it is recorded under S51(c).
 - Theorem 1.2 also settles the maximality of the source premise (S49(i)(1), owned by "Remove vestigial design elements").
+
+## 8. S51(c) closed: no colimit principle derives the source premise (2026-12-15)
+
+The question was whether one coreflective principle ("the inclusion of `grpd_k` objects preserves colimits") gives both the L-× source premise and (O-colim).
+- (O-colim) is that principle for colimits *inside* the kernel: colimits of `grpd_k` objects with the positive generators marked.
+- The source premise needs something else: that – ⊗ W preserves the colimit A ≃ colim_A pt, indexed by the `grpd_1` object A (spec §9.7). At the constant family this is literally κ_{A,W} ≃ A × W (§5.4). So it is a restatement and not a consequence. It also concerns ⊗, which (O-colim) does not mention.
+- Theorem 1.2 of the locality-classes answer gives the source-side characterization ("A is a space iff κ_{A,I} is an equivalence"). Defining `grpd_1` that way trades the source premise for (OBJ-1) at A (§7). This is the same conservation as Theorem 3.1.
+- 𝒬 separates them. (O-colim) holds there, because colimits are pointwise and so are the marks. The source premise fails (y(1) ⊗ y(1) = y(2)). So (O-colim) does not derive the source premise in any formulation that 𝒬 satisfies.
+
+**Outcome.** The source premise and (O-colim) are independent. The source premise survives as the p = ∞ case of the graded row ("Remove vestigial design elements"). No further work is owed here.

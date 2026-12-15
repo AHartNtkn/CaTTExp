@@ -665,6 +665,15 @@ import CaTTExp.Binder.GenHeadsLaws
 import CaTTExp.Binder.GenHeadsPresup
 import CaTTExp.Binder.GenHeadsExamples
 import CaTTExp.Binder.FreeAsInit
+-- BREP, representability with a binder (ledger S52 (b)): the formers,
+-- INIT (Φ = X) and the limit heads (Δ empty) as instances, B.1 at the
+-- binder level.
+import CaTTExp.Binder.Brep
+import CaTTExp.Binder.BrepExamples
+import CaTTExp.Binder.BrepInit
+import CaTTExp.Binder.BrepInitExamples
+import CaTTExp.Binder.BrepLim
+import CaTTExp.Binder.BrepLimExamples
 import CaTTExp.Binder.OneTop
 import CaTTExp.Binder.OneSignature
 import CaTTExp.Uniform.MarksRepaired

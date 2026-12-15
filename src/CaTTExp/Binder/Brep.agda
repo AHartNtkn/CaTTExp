@@ -1,0 +1,561 @@
+------------------------------------------------------------------------
+-- BREP, representability with a binder (ledger S52 (b),
+-- notes/binder-representability.md §1), as an instance of the binder
+-- interface (CaTTExp.Binder.Signature).
+--
+-- The schema. Over Γ, a bound part Δ (a positive telescope in the sense
+-- of CaTTExp.Binder.Init, or empty) and a cone target Φ: a pure diagram
+-- context Θ and a substitution θ : Θ over Γ, Δ. Φ(W) is the cone
+-- context Cone(Θ; W)[θ], with the cone shape a parameter `shape` (as in
+-- CaTTExp.Binder.LimHeads). The formers, each carrying Θ:
+--
+--   former   arguments            type
+--   ∀        none                 ⋆                                   (BREP-form)
+--   π_g      a model σ : Δ        cell g of Φ(∀Δ.Φ)[σ], the earlier
+--                                 cells being π_0 … π_{g-1} at σ     (BREP-leg)
+--   Λ        none                 W → ∀Δ.Φ, for a body c : Φ(W)
+--                                 over Γ, Δ (any Θ); for Θ = pt also
+--                                 on cells: a k-cell body α between
+--                                 bodies gives Λα : Λ∂⁻α → Λ∂⁺α      (BREP-intro, higher)
+--   β, β⁻    a model σ            π_σ ∘ Λc ⇒ c[σ]  and back          (BREP-β)
+--   η, η⁻    none                 Λ(π_{X,Δ} ∘ f) ⇒ f  and back       (BREP-η)
+--   cone,    two models σ, τ and  h_T ∘ π_σ ⇒ π_τ  and back          (BREP-cone)
+--   cone⁻    a model morphism
+--            h : σ → τ (INIT's
+--            cylinders; see the
+--            scope notes on
+--            "strong")
+--
+-- (composition written as in the note: g ∘ f is "f then g"; in the
+-- syntax it is the whisker coherence rwT 0 0 f _ _ g of
+-- CaTTExp.Binder.Cyl.) Here pt = (a : ⋆) is the one-object diagram, so
+-- Φ(W) = (W → T) with T := θ_a, the case Φ = X_i of INIT among others.
+-- β, η, the cone rule and Λ on cells are stated for pt only, and β for
+-- map bodies only (no β on cells); see the scope notes.
+--
+-- How bodies are passed. A binder's arguments live in the surrounding
+-- context, but Λ's body c lives over Γ, Δ. The binder occurrence
+-- `bnd b y Tel ts` already has a telescope over Γ, Δ, so the data over
+-- Γ, Δ are written there, after Δ, as *tag entries*
+--
+--   tag A t  :=  t →_A t      (an entry whose type is the endo-arrow of t)
+--
+-- The kernel's telescope premise (Γ ⧺ openTel Tel ⊢ctx) then types each
+-- tagged term: tag A t is a well-formed type over Γ, Δ, earlier tags
+-- iff t : A there. The side condition reads the terms back from the
+-- tags, decides that they have the types the rule asks (A compared
+-- syntactically with the type computed from Θ, θ, W and earlier body
+-- cells), that no tag mentions the variable of a tag (they are data,
+-- not variables), and that W and f mention no variable of Δ ("over Γ
+-- alone"). The telescope of every occurrence is
+--
+--   Δ ⧺ θ-tags                                (∀, π, cone, cone⁻)
+--   Δ ⧺ θ-tags ▸ tag ⋆ W ▸ body tags          (Λ, β, β⁻)
+--   Δ ⧺ θ-tags ▸ tag ⋆ W ▸ tag (W → ∀Δ.Φ) f   (η, η⁻)
+--
+-- and the split point is computed from Θ and the former, so the former
+-- determines which entries are Δ. The bound model context is Δ alone:
+-- models (arguments of π, β, cone) inhabit Δ, never the tags.
+--
+-- Scope and honesty notes.
+--   * General Θ: ∀, the legs π_g and Λ (dimension 0) are stated for any
+--     diagram with a valid cone shape. β, η and the cone rule for a
+--     general Θ compare cones (π_σ ∘ Λc and c[σ] are cones, and their
+--     comparison needs the action of maps on cones and boundary
+--     corrections at higher cone cells); they are not encoded here.
+--     For Δ empty, ∀ and π are CaTTExp.Binder.LimHeads' lim and
+--     universal cone (CaTTExp.Binder.BrepLim); BREP also has Λ at every
+--     Θ (dimension 0, without β/η, so it does not give uni) and the
+--     full Λ, β, η at pt, which LimHeads lacks.
+--   * β only for map bodies: there is no β on cells (the "(higher)"
+--     line of the note), so J1 at cell variables is not available.
+--   * Targets. A strict fragment of the note's target condition: θ
+--     sends each object of Θ to a sort of Δ or to an object mentioning
+--     no variable of Δ (INIT's `tgtOK`). Finite-limit targets such as
+--     Hom_X or X × X, though expressible here as a nested ∀(), are not
+--     admitted.
+--     For the cone rule, h_T is h's component at the sort T, or is
+--     omitted when T mentions no variable of Δ (as the cylinders of
+--     CaTTExp.Binder.Cyl omit an untouched factor).
+--   * Invertibility. β, η and the cone cells are given as pairs (as
+--     CaTTExp.Ops.Nat gives uniq, uniq⁻); the laws making each pair
+--     inverse, and the coherence clause of BREP-cone (compatibility with
+--     composition of model morphisms and with β), are not encoded.
+--   * Model morphisms are INIT's: the naturality cylinders of
+--     CaTTExp.Binder.Cyl, so the cone rule needs every entry of Δ good
+--     (`okBelow`), as INIT's uni does. The note's cone rule is along
+--     *strong* morphisms (invertible structure cells). The cylinder
+--     cells here carry no inv mark, so lax h is accepted as well: that
+--     h is strong is the mark judgment's business, as for INIT's uni,
+--     and is not checked here.
+--   * BREP-mark (marks of the generic model) is the mark judgment's
+--     business, as for INIT (ledger S26d/e); not encoded.
+--   * The stability laws (BinderLaws) for this interface are not proved
+--     here; the certified checker (CaTTExp.Binder.CheckWith) is sound
+--     for any interface, which is what the examples use.
+------------------------------------------------------------------------
+open import CaTTExp.Prelude
+import CaTTExp.Pure as P
+import CaTTExp.Binder.Syntax as Syntax
+open import CaTTExp.Binder.Signature
+open import CaTTExp.Binder.Init using (Former; module ConstructionT)
+open import CaTTExp.Binder.LimHeads using (module PureEmb)
+open import CaTTExp.Naturality.DimOne using (K₁)
+
+module CaTTExp.Binder.Brep where
+
+------------------------------------------------------------------------
+-- Formers.
+
+data Kind : Set where
+  kAll kLeg kLam kBeta kBetaI kEta kEtaI kCone kConeI : Kind
+
+kcode : Kind → Nat
+kcode kAll   = 0
+kcode kLeg   = 1
+kcode kLam   = 2
+kcode kBeta  = 3
+kcode kBetaI = 4
+kcode kEta   = 5
+kcode kEtaI  = 6
+kcode kCone  = 7
+kcode kConeI = 8
+
+private
+  kdecode : Nat → Kind
+  kdecode 0 = kAll
+  kdecode 1 = kLeg
+  kdecode 2 = kLam
+  kdecode 3 = kBeta
+  kdecode 4 = kBetaI
+  kdecode 5 = kEta
+  kdecode 6 = kEtaI
+  kdecode 7 = kCone
+  kdecode _ = kConeI
+
+  kdecode-code : ∀ k → kdecode (kcode k) ≡ k
+  kdecode-code kAll   = refl
+  kdecode-code kLeg   = refl
+  kdecode-code kLam   = refl
+  kdecode-code kBeta  = refl
+  kdecode-code kBetaI = refl
+  kdecode-code kEta   = refl
+  kdecode-code kEtaI  = refl
+  kdecode-code kCone  = refl
+  kdecode-code kConeI = refl
+
+-- A former: its kind and the diagram Θ.
+data BF : Set where
+  brep : Kind → P.Ctx → BF
+
+_==BF_ : BF → BF → Bool
+brep k Θ ==BF brep l Ξ = (kcode k ==ℕ kcode l) ∧ (Θ P.==Ctx Ξ)
+
+==BF-sound : ∀ a b → T (a ==BF b) → a ≡ b
+==BF-sound (brep k Θ) (brep l Ξ) p with kcode k ==ℕ kcode l in e
+... | true =
+  cong₂ brep
+    (trans (sym (kdecode-code k))
+      (trans (cong kdecode (==ℕ-sound _ _ (subst T (sym e) tt))) (kdecode-code l)))
+    (P.==Ctx-sound Θ Ξ p)
+
+-- The one-object diagram.
+pt : P.Ctx
+pt = P.ε P.▸ P.⋆
+
+isPt : P.Ctx → Bool
+isPt Θ = Θ P.==Ctx pt
+
+-- An ill-formed diagram (its arrow mentions a variable out of scope).
+badΘ : P.Ctx
+badΘ = P.ε P.▸ P.arr P.⋆ (P.var 0) (P.var 0)
+
+------------------------------------------------------------------------
+-- The construction, over constants K (with a test for ⊤) and any set B
+-- of formers into which BREP's inject.
+
+module BrepConstruction (K B : Set)
+  (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l)
+  (_==B_ : B → B → Bool) (==B-sound : ∀ b c → T (b ==B c) → b ≡ c)
+  (inj : BF → B) (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx) where
+
+  open Syntax K B
+  open PureEmb K B
+
+  -- INIT's positivity check, sorts and model-morphism cylinders. Only
+  -- the functions listed are used; none of them mentions INIT's
+  -- formers, so the injection given to ConstructionT is never used. It
+  -- sends every INIT former to ∀ at an ill-formed diagram (`badΘ`), so
+  -- that a leak would be rejected by `shapeOK`, not accepted.
+  open ConstructionT K B (λ _ → inj (brep kAll badΘ)) top? (λ _ → false)
+    using (𝕊c; positive; sorts; srt; mTm; mTy; tgtOK; okBelow; entryTy;
+           bvPre; bvFrom; ⟪_⟫; allSel; Datum; datum; cylTy)
+  import CaTTExp.Binder.Cyl 𝕊c K₁ as Cy
+
+  -- Syntactic equality.
+  open Equality _==K_ ==K-sound _==B_ ==B-sound using () renaming (_==Ty_ to _≈Ty_; _==Tm_ to _≈Tm_)
+
+  ----------------------------------------------------------------------
+  -- Tags.
+
+  tag : Ty → Tm → Ty
+  tag A t = arr A t t
+
+  -- Both endpoints must be the same term, so a tag is t →_A t.
+  untag : Ty → Maybe (Ty × Tm)
+  untag ⋆           = nothing
+  untag (arr A t u) = if t ≈Tm u then just (A , t) else nothing
+
+
+  ----------------------------------------------------------------------
+  -- Telescope helpers.
+
+  dropR : Nat → Ctx → Ctx
+  dropR zero    Δ           = Δ
+  dropR (suc n) ε           = ε
+  dropR (suc n) (Δ ▸[ _ ] _) = dropR n Δ
+
+  -- The last n entries, left to right, with their marks.
+  lastN : Nat → Ctx → List (List Mark × Ty)
+  lastN zero    Δ             = []
+  lastN (suc n) ε             = []
+  lastN (suc n) (Δ ▸[ ms ] A) = lastN n Δ ++ ((ms , A) ∷ [])
+
+  pdropR : Nat → P.Ctx → P.Ctx
+  pdropR zero    Γ         = Γ
+  pdropR (suc k) P.ε       = P.ε
+  pdropR (suc k) (Γ P.▸ _) = pdropR k Γ
+
+  nth : ∀ {A : Set} → Nat → List A → Maybe A
+  nth n       []       = nothing
+  nth zero    (x ∷ _)  = just x
+  nth (suc n) (_ ∷ xs) = nth n xs
+
+  take : ∀ {A : Set} → Nat → List A → List A
+  take zero    xs       = []
+  take (suc n) []       = []
+  take (suc n) (x ∷ xs) = x ∷ take n xs
+
+  drop : ∀ {A : Set} → Nat → List A → List A
+  drop zero    xs       = xs
+  drop (suc n) []       = []
+  drop (suc n) (x ∷ xs) = drop n xs
+
+  lengthL : ∀ {A : Set} → List A → Nat
+  lengthL []       = 0
+  lengthL (_ ∷ xs) = suc (lengthL xs)
+
+  mapL : ∀ {A C : Set} → (A → C) → List A → List C
+  mapL f []       = []
+  mapL f (x ∷ xs) = f x ∷ mapL f xs
+
+  allL : ∀ {A : Set} → (A → Bool) → List A → Bool
+  allL f []       = true
+  allL f (x ∷ xs) = f x ∧ allL f xs
+
+  -- A list of entries is all tags (unmarked); their types and terms.
+  untagAll : List (List Mark × Ty) → Maybe (List (Ty × Tm))
+  untagAll []              = just []
+  untagAll (([] , A) ∷ es) = untag A >>= λ p → untagAll es >>= λ ps → just (p ∷ ps)
+  untagAll ((_ ∷ _ , _) ∷ es) = nothing
+
+  ----------------------------------------------------------------------
+  -- Bound variables of the binder at depth d, other than entries below m.
+
+  mutual
+    bbTy : Nat → Nat → Ty → Bool
+    bbTy d m ⋆           = true
+    bbTy d m (arr A t u) = bbTy d m A ∧ bbTm d m t ∧ bbTm d m u
+
+    bbTm : Nat → Nat → Tm → Bool
+    bbTm d m (var _)       = true
+    bbTm d m (bvar e j)    = not (e ==ℕ d) ∨ (j <ℕ m)
+    bbTm d m (coh _ _ σ)   = bbSub d m σ
+    bbTm d m (cst _)       = true
+    bbTm d m (bnd _ _ Δ σ) = bbTel (suc d) m Δ ∧ bbSub d m σ
+
+    bbTel : Nat → Nat → Ctx → Bool
+    bbTel d m ε             = true
+    bbTel d m (Δ ▸[ _ ] A) = bbTel d m Δ ∧ bbTy d m A
+
+    bbSub : Nat → Nat → Sub → Bool
+    bbSub d m ⟨⟩       = true
+    bbSub d m (σ ,ₛ t) = bbSub d m σ ∧ bbTm d m t
+
+  ----------------------------------------------------------------------
+  -- Layout.
+
+  -- Number of cells of the cone over Θ (0 if the shape is undefined).
+  ncells : P.Ctx → Nat
+  ncells Θ with shape Θ
+  ... | just Kc = P.len Kc ∸ suc (P.len Θ)
+  ... | nothing = 0
+
+  -- Number of trailing tag entries.
+  ntags : Kind → P.Ctx → Nat
+  ntags kAll   Θ = P.len Θ
+  ntags kLeg   Θ = P.len Θ
+  ntags kCone  Θ = P.len Θ
+  ntags kConeI Θ = P.len Θ
+  ntags kLam   Θ = P.len Θ + suc (ncells Θ)
+  ntags kBeta  Θ = P.len Θ + suc (ncells Θ)
+  ntags kBetaI Θ = P.len Θ + suc (ncells Θ)
+  ntags kEta   Θ = P.len Θ + 2
+  ntags kEtaI  Θ = P.len Θ + 2
+
+  record Parts : Set where
+    field
+      Δ   : Ctx            -- the bound part
+      Tθ  : Ctx            -- Δ ⧺ θ-tags (the telescope of ∀ and π)
+      m   : Nat            -- len Δ
+      θs  : List Tm        -- θ, one term per entry of Θ
+      θA  : List Ty        -- the types of the θ-tags
+      rest : List (Ty × Tm) -- the remaining tags (W, bodies, f)
+      tags : List (Ty × Tm)
+
+  parts : Kind → P.Ctx → Ctx → Maybe Parts
+  parts k Θ Tel =
+    let n = ntags k Θ in
+    if n <ℕ suc (len Tel)
+    then (untagAll (lastN n Tel) >>= λ ts →
+          just (record
+            { Δ    = dropR n Tel
+            ; Tθ   = dropR (n ∸ P.len Θ) Tel
+            ; m    = len Tel ∸ n
+            ; θs   = mapL snd (take (P.len Θ) ts)
+            ; θA   = mapL fst (take (P.len Θ) ts)
+            ; rest = drop (P.len Θ) ts
+            ; tags = ts
+            }))
+    else nothing
+
+  ----------------------------------------------------------------------
+  -- Terms built from the parts.
+
+  -- ∀Δ.Φ, with the telescope Δ ⧺ θ-tags.
+  allTm : P.Ctx → Ctx → Tm
+  allTm Θ Tθ = bnd (inj (brep kAll Θ)) 0 Tθ ⟨⟩
+
+  legTm : P.Ctx → Ctx → Nat → Sub → Tm
+  legTm Θ Tθ g σ = bnd (inj (brep kLeg Θ)) g Tθ σ
+
+  -- The legs 0 … g-1 at the arguments σ.
+  legsBelow : P.Ctx → Ctx → Nat → Sub → List Tm
+  legsBelow Θ Tθ zero    σ = []
+  legsBelow Θ Tθ (suc g) σ = legsBelow Θ Tθ g σ ++ (legTm Θ Tθ g σ ∷ [])
+
+  -- f then g, for f : a → b (type C), g : b → z.
+  comp : Tm → Ty → Tm → Tm → Tm
+  comp f C z g = Cy.rwT 0 0 f C z g
+
+  -- Λ at Θ = pt of a body t : A (A over W → T), telescope Tθ ▸ W.
+  lamOf : Ctx → Tm → Ty → Tm → Tm
+  lamOf Tθ W A t = bnd (inj (brep kLam pt)) 0 (Tθ ▸ tag ⋆ W ▸ tag A t) ⟨⟩
+
+  -- The type of Λα for a body α : A, A a cell type over W → T.
+  liftTy : Ctx → Tm → Tm → Ty → Ty
+  liftTy Tθ W all′ ⋆                = ⋆
+  liftTy Tθ W all′ (arr ⋆ s t)      = arr ⋆ W all′
+  liftTy Tθ W all′ (arr (arr A a b) s t) =
+    arr (liftTy Tθ W all′ (arr A a b)) (lamOf Tθ W (arr A a b) s) (lamOf Tθ W (arr A a b) t)
+
+  -- The dimension-1 base of a cell type.
+  base1 : Ty → Ty
+  base1 ⋆                     = ⋆
+  base1 (arr ⋆ s t)           = arr ⋆ s t
+  base1 (arr (arr A a b) _ _) = base1 (arr A a b)
+
+  -- Cell g of the cone shape over Θ, its pure type.
+  cellP : P.Ctx → Nat → Maybe P.Ty
+  cellP Θ g = shape Θ >>= λ Kc → P.lookup Kc (suc (P.len Θ + g))
+
+  cellTy : P.Ctx → Nat → List Tm → Ty
+  cellTy Θ g ts with cellP Θ g
+  ... | just A  = peTy A [ ⟪ ts ⟫ ]ty
+  ... | nothing = ⋆
+
+  ----------------------------------------------------------------------
+  -- The side condition.
+
+  -- Θ's shape is valid (as for lim): Θ and the cone context are
+  -- well-formed pure contexts and the cone context starts with Θ, c : ⋆.
+  shapeOK : P.Ctx → Bool
+  shapeOK Θ with shape Θ
+  ... | just Kc =
+    is-just (P.checkCtx Θ) ∧ is-just (P.checkCtx Kc) ∧
+    (suc (P.len Θ) <ℕ suc (P.len Kc)) ∧
+    (pdropR (P.len Kc ∸ suc (P.len Θ)) Kc P.==Ctx (Θ P.▸ P.⋆))
+  ... | nothing = false
+
+  -- Δ is empty or positive.
+  boundOK : Ctx → Bool
+  boundOK ε = true
+  boundOK Δ = positive Δ
+
+  -- θ's tags have the types of Θ's entries, and objects go to sorts or
+  -- to objects free of Δ.
+  θOK : P.Ctx → Nat → List Tm → List Ty → Bool
+  θOK Θ ns θs θA = go 0 θA
+    where
+    go : Nat → List Ty → Bool
+    go i []       = true
+    go i (A ∷ As) with P.lookup Θ i | nth i θs
+    ... | just B₀ | just t =
+      (A ≈Ty (peTy B₀ [ ⟪ take i θs ⟫ ]ty)) ∧ objOK B₀ t ∧ go (suc i) As
+      where
+      objOK : P.Ty → Tm → Bool
+      objOK P.⋆           t = tgtOK ns t
+      objOK (P.arr _ _ _) t = true
+    ... | _ | _ = false
+
+  -- The body tags of Λ / β at a general Θ: cell g has type
+  -- cellTy Θ g [θ, W, c_0, …, c_{g-1}].
+  bodyOK : P.Ctx → List Tm → Tm → List (Ty × Tm) → Bool
+  bodyOK Θ θs W bs = go 0 [] bs
+    where
+    go : Nat → List Tm → List (Ty × Tm) → Bool
+    go g cs []             = true
+    go g cs ((A , c) ∷ bs) = (A ≈Ty cellTy Θ g (θs ++ (W ∷ cs))) ∧ go (suc g) (cs ++ (c ∷ [])) bs
+
+  -- W is an object over Γ alone.
+  wOK : Nat → (Ty × Tm) → Bool
+  wOK m (A , W) = (A ≈Ty ⋆) ∧ not (mTm 0 W)
+
+  kindOK : Kind → P.Ctx → Nat → Parts → Bool
+  kindOK kAll   Θ y p = y ==ℕ 0
+  kindOK kLeg   Θ y p = y <ℕ ncells Θ
+  kindOK kLam   Θ y p with Parts.rest p
+  ... | (w ∷ (A , c) ∷ []) =
+    (y ==ℕ 0) ∧ wOK (Parts.m p) w ∧
+    (if isPt Θ then (base1 A ≈Ty arr ⋆ (snd w) (headOr (Parts.θs p))) ∧ not (A ≈Ty ⋆)
+     else bodyOK Θ (Parts.θs p) (snd w) ((A , c) ∷ []))
+    where
+    headOr : List Tm → Tm
+    headOr []      = var 0
+    headOr (t ∷ _) = t
+  ... | (w ∷ bs) = (y ==ℕ 0) ∧ not (isPt Θ) ∧ wOK (Parts.m p) w ∧ bodyOK Θ (Parts.θs p) (snd w) bs
+  ... | []       = false
+  kindOK kBeta  Θ y p = isPt Θ ∧ betaOK (Parts.rest p) (Parts.θs p)
+    where
+    betaOK : List (Ty × Tm) → List Tm → Bool
+    betaOK (w ∷ (A , c) ∷ []) (T′ ∷ []) = (y ==ℕ 0) ∧ wOK (Parts.m p) w ∧ (A ≈Ty arr ⋆ (snd w) T′)
+    betaOK _ _ = false
+  kindOK kBetaI Θ y p = kindOK kBeta Θ y p
+  kindOK kEta   Θ y p = isPt Θ ∧ etaOK (Parts.rest p)
+    where
+    etaOK : List (Ty × Tm) → Bool
+    etaOK (w ∷ (A , f) ∷ []) =
+      (y ==ℕ 0) ∧ wOK (Parts.m p) w ∧ (A ≈Ty arr ⋆ (snd w) (allTm Θ (Parts.Tθ p))) ∧ not (mTm 0 f)
+    etaOK _ = false
+  kindOK kEtaI  Θ y p = kindOK kEta Θ y p
+  kindOK kCone  Θ y p = isPt Θ ∧ (y ==ℕ 0) ∧ okBelow (Parts.m p) (Parts.Δ p)
+  kindOK kConeI Θ y p = kindOK kCone Θ y p
+
+  side : BF → Nat → Ctx → Bool
+  side (brep k Θ) y Tel with parts k Θ Tel
+  ... | nothing = false
+  ... | just p  =
+    shapeOK Θ ∧ boundOK (Parts.Δ p) ∧
+    allL (λ { (A , t) → bbTy 0 (Parts.m p) A ∧ bbTm 0 (Parts.m p) t }) (Parts.tags p) ∧
+    θOK Θ (sorts (Parts.Δ p)) (Parts.θs p) (Parts.θA p) ∧
+    kindOK k Θ y p
+
+  ----------------------------------------------------------------------
+  -- Model morphisms between two argument models σ (arguments 0 … m-1)
+  -- and τ (m … 2m-1), components from 2m: INIT's cylinders with the
+  -- two copies σ and τ.
+
+  -- Δ with its own entries renamed to arguments m, m+1, ….
+  shiftTel : Nat → Ctx → Ctx
+  shiftTel m Δ = opTel 0 (bvFrom m m) Δ
+
+  morD2 : Nat → Datum
+  morD2 m = datum (bvPre m) (bvFrom m m) allSel (λ i → bvar 0 (m + m + i))
+
+  morPre2 : Ctx → Nat → Ctx
+  morPre2 Δ zero    = ε
+  morPre2 Δ (suc k) = morPre2 Δ k ▸ cylTy (morD2 (len Δ)) (bvar 0 k) (entryTy Δ k)
+
+  ----------------------------------------------------------------------
+  -- Arguments and result types.
+
+  args : BF → Nat → Ctx → Ctx
+  args (brep k Θ) y Tel with parts k Θ Tel
+  ... | nothing = ε
+  ... | just p  = go k
+    where
+    go : Kind → Ctx
+    go kLeg   = Parts.Δ p
+    go kBeta  = Parts.Δ p
+    go kBetaI = Parts.Δ p
+    go kCone  = Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2 (Parts.Δ p) (Parts.m p)
+    go kConeI = Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2 (Parts.Δ p) (Parts.m p)
+    go _      = ε
+
+  res : BF → Nat → Ctx → Ty
+  res (brep k Θ) y Tel with parts k Θ Tel
+  ... | nothing = ⋆
+  ... | just p  = go k (Parts.rest p) (Parts.θs p)
+    where
+    m   = Parts.m p
+    Tθ  = Parts.Tθ p
+    all′ = allTm Θ Tθ
+    πσ πτ : Tm
+    πσ = legTm Θ Tθ 0 (bvPre m)
+    πτ = legTm Θ Tθ 0 (bvFrom m m)
+
+    coneTy : Tm → Ty
+    coneTy T′ with srt (sorts (Parts.Δ p)) T′
+    ... | just j  = arr (arr ⋆ all′ (opTm 0 (bvFrom m m) T′))
+                        (comp πσ (arr ⋆ all′ T′) (opTm 0 (bvFrom m m) T′) (bvar 0 (m + m + j))) πτ
+    ... | nothing = arr (arr ⋆ all′ T′) πσ πτ
+
+    go : Kind → List (Ty × Tm) → List Tm → Ty
+    go kAll   _ _ = ⋆
+    go kLeg   _ θs = cellTy Θ y (θs ++ (all′ ∷ legsBelow Θ Tθ y (bvPre m)))
+    go kLam   ((_ , W) ∷ (A , c) ∷ []) (T′ ∷ []) =
+      if isPt Θ then liftTy Tθ W all′ A else arr ⋆ W all′
+    go kLam   ((_ , W) ∷ _) _ = arr ⋆ W all′
+    go kBeta  ((_ , W) ∷ (A , c) ∷ []) (T′ ∷ []) =
+      arr (arr ⋆ W T′) (comp (bnd (inj (brep kLam Θ)) 0 Tel ⟨⟩) (arr ⋆ W all′) T′ πσ) c
+    go kBetaI ((_ , W) ∷ (A , c) ∷ []) (T′ ∷ []) =
+      arr (arr ⋆ W T′) c (comp (bnd (inj (brep kLam Θ)) 0 Tel ⟨⟩) (arr ⋆ W all′) T′ πσ)
+    go kEta   ((_ , W) ∷ (A , f) ∷ []) (T′ ∷ []) =
+      arr (arr ⋆ W all′) (lamOf Tθ W (arr ⋆ W T′) (comp f (arr ⋆ W all′) T′ πσ)) f
+    go kEtaI  ((_ , W) ∷ (A , f) ∷ []) (T′ ∷ []) =
+      arr (arr ⋆ W all′) f (lamOf Tθ W (arr ⋆ W T′) (comp f (arr ⋆ W all′) T′ πσ))
+    go kCone  _ (T′ ∷ []) = coneTy T′
+    go kConeI _ (T′ ∷ []) with coneTy T′
+    ... | arr A s t = arr A t s
+    ... | ⋆         = ⋆
+    go _ _ _ = ⋆
+
+------------------------------------------------------------------------
+-- The signature: constants from a base, binding formers BREP's.
+
+record Base : Set₁ where
+  field
+    K         : Set
+    _==K_     : K → K → Bool
+    ==K-sound : ∀ k l → T (k ==K l) → k ≡ l
+    ty        : K → Syntax.Ty K BF
+    Valid     : K → Set
+    valid?    : (k : K) → Maybe (Valid k)
+    top?      : K → Bool
+
+brepSig : Base → (P.Ctx → Maybe P.Ctx) → Signature
+brepSig b shape = record
+  { K         = K
+  ; _==K_     = _==K_
+  ; ==K-sound = ==K-sound
+  ; B         = BF
+  ; _==B_     = _==BF_
+  ; ==B-sound = ==BF-sound
+  ; ty        = ty
+  ; Valid     = Valid
+  ; valid?    = valid?
+  ; bside     = BrepConstruction.side K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape
+  ; bargs     = BrepConstruction.args K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape
+  ; bres      = BrepConstruction.res K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape
+  }
+  where open Base b

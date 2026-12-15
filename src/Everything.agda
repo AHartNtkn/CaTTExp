@@ -718,3 +718,9 @@ import CaTTExp.Strict.GrayTensor.Bang
 import CaTTExp.Strict.GrayTensor.Prod
 import CaTTExp.Strict.GrayTensor.ProjFacts
 import CaTTExp.Strict.GrayTensor.Cartesian
+import CaTTExp.Strict.GrayTensor.Free.EvalS
+import CaTTExp.Strict.GrayTensor.Free.BdElimS
+import CaTTExp.Strict.GrayTensor.Free.StdSemS
+import CaTTExp.Strict.GrayTensor.Free.StdS
+import CaTTExp.Strict.GrayTensor.Free.LiftS
+import CaTTExp.Strict.GrayTensor.Free.ShapeFree

@@ -26,7 +26,7 @@ Everything else on the "special" list is now kept for a proved reason (§3), not
 | 1 | INIT, colim and ⟦Γ⟧ as instances of one representability schema with lim (Anthony's 2026-12-14 question) | The comparison in `unified-engine.md` §5.5 predates S46 and has not been redone. Possible obstruction: the span translation is itself derived from INIT, so taking the limit form as the primitive may be circular | design analysis, now unblocked | **unowned** (S52, new) |
 | 2 | The `inv` clause list ((OP-inv), (INV-fac_V), (PS-fac_V), (INN-fac_χ), (ORD), …) and (COH-cert) become one decision procedure; the mixed-`ord` device V + S(Δ) becomes exact | Decidability of equality and invertibility in F_V in general (r4 Q1 open; exact only when every object is trivialized, which gave (COH-ord⁺)). Option B, with (COH-cert) only in the kernel and the clauses above it, is available now. It is deferred only because C might replace it | open mathematics + one deferred choice | ORPH (E15(a)); "Remove vestigial design elements" (S49(b)) |
 | 3 | Three certificate mechanisms ((COH-cert), inv-intro/`can`, (INV-clock)) as one evidence judgment | Soundness of a decidable guard condition for cyclic certificates; (INV-clock) is one instance | open mathematics | "Remove vestigial design elements" (S49(b)); T1M (S21) |
-| 4 | V's admissibility requirements 1–2 and the T₁₂ signature; the "simple witness" restriction in the forced lift | Is every V-coherence sound in weak models with directed inner interchange? If not, which class is right, and does it have a decidable least member? Soundness is proved only for strict admissible algebras and two-tier models. Not yet posed as a general prompt | open mathematics, foundational | "Remove vestigial design elements" (S49(g)) |
+| 4 | V's admissibility requirements 1–2 and the T₁₂ signature; the "simple witness" restriction in the forced lift | Is every V-coherence sound in weak models with directed inner interchange? If not, which class is right, and does it have a decidable least member? Soundness is proved only for strict admissible algebras and two-tier models. Posed generally as `outbox/weak-models-directed-interchange-every-level.md` (ready to send, 2026-12-15) | open mathematics, foundational | "Remove vestigial design elements" (S49(g)) |
 | 5 | Chapter 8's multimap judgment and cuts, the one construct outside §0.3's rule classes | Option S2 (no multimap judgment) depends on lax functors out of arbitrary objects, A ↦ A^lax (S43(b)), which needs a core former for the (∞,1) coend | open mathematics | UFREE (S43(b)); S40 overall |
 | 6 | GB-pt, the unit row at ⟦D⁰⟧, GB-probe | An equivalence-precomposition lemma for multimap spaces (from the cut rules), and ⟦Δ⟧ ⊗ ⟦Θ⟧ ≃ ⟦Δ ⊗ Θ⟧ through INIT and the cylinders | in-house proofs, not started | "Remove vestigial design elements" (S49(f)); ORPH (S40(b) remainder) |
 | 7 | Colimit heads in uniform L | coTr_n with no `ord` on the apex; relative coherence when only the strict quotient is strong Steiner | open mathematics | ORPH (S37(e′)) |
@@ -34,15 +34,20 @@ Everything else on the "special" list is now kept for a proved reason (§3), not
 | 9 | DESC-tr as a theorem of DESC + INIT | Essential surjectivity of TD(−1) (the monic-point condition) | open mathematics, in house only (no round 3) | UFREE |
 | 10 | One mark encoding in Agda instead of about eight | S37(c) remainder, S35(d), (f) | formalization | T1M, listed in the ledger as finished, so effectively unowned |
 
-## 3. Kept for a proved reason (not blockers)
+## 3. Kept so far, and what the proofs actually show
 
-- **L-× and its graded premise.** It is not derivable from any intrinsic locality definition (Theorem 3.1, Agda), and its premises are maximal (gray-cartesian-locality-classes answer).
-- **`split`'s separate limit argument.** No entry-stable reading exists while `ord` ⇒ `split` (Proposition 8.3).
-- **The finite `iord`/`split`/`ord` menu.** Admissibility of law sets is undecidable (r8) and not closed under unions (r9).
-- **`t⁻ˡ inv`, `t⁻ʳ inv` as a closure rule of Inv.** Making them clause marks would change ICaTT's inv-intro.
-- **(O-colim), (O-init-g), (T-init).** These are facts about particular objects. Truncation is not closed under colimits, and (T-init) with cell variables is undecidable.
-- **DESC beside INIT.** The two are independent (F12).
-- **INIT beside finite limits, colimits and DESC.** It is not derivable from them (verified answer, 2026-11-22). This does not settle item 1, which asks about a large limit with a binder.
+*Corrected 2026-12-15 after Anthony's objection.* An earlier version of this section said each item below "has a proof that it can't be removed". That overstated the proofs. Each one shows only that the item is not derivable from the **other current rules**, or not by **one particular method**. None of them excludes a more general rule that has the item as a special case. `no-go-reexamined.md` takes the three main ones in turn:
+- **L-×** is a special case of a proved principle: A × W is A ⊗ W with its mixed cells inverted (C1′). That gives one premise-free row, and L-×'s premise forms become clauses of a mark (ledger S53).
+- **`split`'s separate limit argument** has the same shape as the entry-stable argument, with a different reflected relation (S54).
+- **The `iord`/`split`/`ord` menu** is excluded only as "any law set decided by the kernel". Other general forms are open (S55).
+
+The remaining items are facts about particular constructions, and no general form has been looked for yet:
+- `t⁻ˡ inv` and `t⁻ʳ inv` as a closure rule of Inv;
+- (O-colim), (O-init-g) and (T-init);
+- DESC beside INIT (F12);
+- INIT beside finite limits, colimits and DESC (answer of 2026-11-22). That answer does not settle S52, which is about a large limit with a binder.
+
+"Not derivable from the rest" means that item adds content. It is not evidence against a more general rule that would contain it.
 
 ## 4. Bookkeeping found and fixed in the same PR
 

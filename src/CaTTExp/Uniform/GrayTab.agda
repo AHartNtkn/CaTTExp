@@ -278,7 +278,7 @@ module _ {O K : Set} where
   -- the reading recurses, with fuel: tgF n reads the tags inside a
   -- boundary with tgF (n − 1), and tgAll t uses fuel suc (tagBase t).
   -- Along the unary family the fuel then drops by exactly one per
-  -- variation, so the inner tags are read as tgAll reads them; for a
+  -- variation, so each predecessor is read as tgAll reads it; for a
   -- boundary without tags the fuel is irrelevant.
   tgF : Nat → Tag → Tab O K → Tab O K → Tab O K
   tgF zero    = tgNone

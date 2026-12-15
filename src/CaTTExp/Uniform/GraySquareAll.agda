@@ -208,7 +208,7 @@ module _ (n : Nat) where
   module _ {O K : Set} (X Y : Tab O K) where
     tgAll-sq : tgAll (sqT m) X Y ≡ OP n X Y
     tgAll-sq = cong₂ (λ S′ T′ → apply (opSh (sqT m)) (in4 S′ T′ X Y))
-                     (ev-sqSrc (envO (sqT m) X Y) tgNone) (ev-sqTgt (envO (sqT m) X Y) tgNone)
+                     (ev-sqSrc (envO (sqT m) X Y) (tgF m)) (ev-sqTgt (envO (sqT m) X Y) (tgF m))
 
   -- In the Gray reading (cmAll, tgAll), under any valuation, the source
   -- and target faces of the square on Fv, Gv are its two boundary terms.

@@ -278,7 +278,7 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
 - L-× at sets: π₀(A ⊗ W) = π₀A × π₀W.
 - L-× at all `grpd_2` targets: the (∞,1)-reflection τ₁ sends ⊗ to × (Campion, (OBJ-1)), and τ₁ preserves products.
 - L-× with a `grpd_1` source: an ∞-groupoid A is colim_A pt in Cat_ω, and – ⊗ W and – × W both preserve colimits, so κ_{A,W} ≃ colim_A κ_{pt,W} is an equivalence (likewise for W, and with a time slot).
-- Maximality: if κ* is an equivalence into B for all A, W, then `B grpd_2`. So L-× has the most general target class. Maximality of the source premise is open (S49(i)).
+- Maximality: if κ* is an equivalence into B for all A, W, then `B grpd_2`. So L-× has the most general target class. The source premise is maximal too: A is an ∞-groupoid iff κ_{A,I} is an equivalence for the interval I (verified answer `gray-cartesian-locality-classes-2026-12-15.md`, Theorem 1.2).
 
 **Status.**
 - Non-derivability (two countermodels), maximality, the set instance of L-×, and the derivation of F8: **proved** (note level). Soundness of each countermodel for every chapter-1–9 rule is at sketch level.

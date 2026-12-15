@@ -155,16 +155,16 @@ deg4 = take3 S.compOps
 In4 : OpSpec → Set
 In4 o = o ∈L deg4
 
-private
-  in4-op : ∀ {o} → In4 o → Pres.Op presP4ω o
-  in4-op here                 = inj₂ (there here)
-  in4-op (there here)         = inj₂ (there (there here))
-  in4-op (there (there here)) = inj₂ (there (there (there here)))
+-- (public: used by CaTTExp.Uniform.HomSesq)
+in4-op : ∀ {o} → In4 o → Pres.Op presP4ω o
+in4-op here                 = inj₂ (there here)
+in4-op (there here)         = inj₂ (there (there here))
+in4-op (there (there here)) = inj₂ (there (there (there here)))
 
-  in4-ns : ∀ {o} → In4 o → isSelector o ≡ false
-  in4-ns here                         = refl
-  in4-ns (there here)                 = refl
-  in4-ns (there (there here))         = refl
+in4-ns : ∀ {o} → In4 o → isSelector o ≡ false
+in4-ns here                         = refl
+in4-ns (there here)                 = refl
+in4-ns (there (there here))         = refl
 
 P4 : Pres
 P4 = trivialize presP4ω In4

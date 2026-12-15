@@ -11,7 +11,11 @@
 module CaTTExp.Strict.GrayTensor.GlobExistBim where
 
 open import CaTTExp.Prelude
+open import Agda.Builtin.Nat using (_*_)
 open import CaTTExp.Strict.Omega using (_≤_; z≤n; s≤s; _<_)
+open import CaTTExp.Strict.Atoms using (at; unit)
+open import CaTTExp.Strict.FreeADC
+open import CaTTExp.Strict.TensorBasis using (flatA; outer)
 open import CaTTExp.Strict.Atoms using (module Atom)
 open import CaTTExp.Strict.BdElim using (Sd; σ⁻; σ⁺)
 open import CaTTExp.Strict.GrayTensor.OmegaS
@@ -20,12 +24,19 @@ open import CaTTExp.Strict.GrayTensor.ShapeNu using (νS; CellOf)
 open import CaTTExp.Strict.GrayTensor.Enriched using (Bimorphism; _⟨_⟩)
 open import CaTTExp.Strict.GrayTensor.Globes using (globeShape)
 open import CaTTExp.Strict.GrayTensor.AtomMap using (atomMap)
-open import CaTTExp.Strict.GrayTensor.Cellwise using (module Atomic)
+open import CaTTExp.Strict.GrayTensor.Cellwise using (module Atomic; pos; degB; topG)
+open import CaTTExp.Strict.GrayTensor.Globes using (globe-top<)
 import CaTTExp.Strict.GrayTensor.Free.EvalS as ES
 open import CaTTExp.Strict.GrayTensor.Free.BdElimS using (module SemS)
+open import CaTTExp.Strict.NuWords using (ιν)
 open import CaTTExp.Strict.GrayTensor.Free.ShapeFree
   using (Atom; atomDeg; atom; WordSys; stdWords; module WithWords; module Relabel)
 open import CaTTExp.Strict.GrayTensor.GlobExist
+
+private
+  ≤-irrel : ∀ {m n} (a b : m ≤ n) → a ≡ b
+  ≤-irrel z≤n     z≤n     = refl
+  ≤-irrel (s≤s a) (s≤s b) = cong s≤s (≤-irrel a b)
 
 module FromBim {𝒞 𝒟 ℰ : ωCat≈} (Φ : Bimorphism 𝒞 𝒟 ℰ) where
   private
@@ -36,32 +47,55 @@ module FromBim {𝒞 𝒟 ℰ : ωCat≈} (Φ : Bimorphism 𝒞 𝒟 ℰ) where
     ≡→≈ : ∀ {a b : ℰ.C} → a ≡ b → a ℰ.≈ b
     ≡→≈ refl = ℰ.≈-refl
 
+  -- Φ(x, y) on the top atom
   κB : ∀ p q → CellOf (globeShape p) 𝒞 → CellOf (globeShape q) 𝒟 → ℰ.C
-  κB p q x y = Functor≈.F (Φ.F (globeShape p) (globeShape q) x y) (atom (globeShape p ⊗S globeShape q) (topA p q))
+  κB p q x y = Functor≈.F (Φ.F (globeShape p) (globeShape q) x y) (ιν (Shape.B (globeShape p ⊗S globeShape q)) (Shape.H (globeShape p ⊗S globeShape q)) (len (globeShape p ⊗S globeShape q)) (topA p q))
+
+  -- any proof of the side conditions of the top atom gives κB
+  κB-top : ∀ p q (x : CellOf (globeShape p) 𝒞) (y : CellOf (globeShape q) 𝒟) (tL : Atom.deg (Shape.B (globeShape p ⊗S globeShape q)) (topG p q) ≤ len (globeShape p ⊗S globeShape q)) →
+           Functor≈.F (Φ.F (globeShape p) (globeShape q) x y)
+             (ιν (Shape.B (globeShape p ⊗S globeShape q)) (Shape.H (globeShape p ⊗S globeShape q)) (len (globeShape p ⊗S globeShape q)) (topG p q , fst (snd (pos (globeShape p) (globeShape q) p q (globe-top< p) (globe-top< q))) , tL))
+           ≡ κB p q x y
+  κB-top p q x y tL =
+    trans (cong (λ z → Functor≈.F (Φ.F (globeShape p) (globeShape q) x y)
+                         (ιν (Shape.B (globeShape p ⊗S globeShape q)) (Shape.H (globeShape p ⊗S globeShape q)) (len (globeShape p ⊗S globeShape q)) (topG p q , fst (snd (pos (globeShape p) (globeShape q) p q (globe-top< p) (globe-top< q))) , z)))
+                (≤-irrel tL (degB (globeShape p ⊗S globeShape q) (topG p q) (fst (snd (pos (globeShape p) (globeShape q) p q (globe-top< p) (globe-top< q)))))))
+          (cong (λ t → Functor≈.F (Φ.F (globeShape p) (globeShape q) x y) (ιν (Shape.B (globeShape p ⊗S globeShape q)) (Shape.H (globeShape p ⊗S globeShape q)) (len (globeShape p ⊗S globeShape q)) t)) (sym (topA-def p q)))
 
   module _ (p q : Nat) (x : CellOf (globeShape p) 𝒞) (y : CellOf (globeShape q) 𝒟) where
     private
-      Φxy = Φ.F (globeShape p) (globeShape q) x y
+      -- the value of Φ(x, y) on an atom is κB on a pair of globes
+      onAtom′ : ∀ i iN iL →
+                Functor≈.F (Φ.F (globeShape p) (globeShape q) x y) (ιν (Shape.B (globeShape p ⊗S globeShape q)) (Shape.H (globeShape p ⊗S globeShape q)) (len (globeShape p ⊗S globeShape q)) (i , iN , iL))
+                ℰ.≈ Vals.valAt {𝒞} {𝒟} {ℰ} κB (globeShape p) (globeShape q) x y
+                      (fst (dec (globeShape p) (globeShape q) i iN)) (fst (snd (dec (globeShape p) (globeShape q) i iN)))
+                      (fst (snd (snd (dec (globeShape p) (globeShape q) i iN)))) (fst (snd (snd (snd (dec (globeShape p) (globeShape q) i iN)))))
+      onAtom′ i iN iL = go (dec (globeShape p) (globeShape q) i iN)
+        where
+        go : (d : Σ Nat (λ k → Σ Nat (λ l → (k < Shape.N (globeShape p)) × ((l < Shape.N (globeShape q)) ×
+               ((flatA (Basis.gdeg (Shape.B (globeShape p))) (outer (unit {Shape.N (globeShape p)} k) (unit {Shape.N (globeShape q)} l)) ≡ unit {Shape.N (globeShape p) * Shape.N (globeShape q)} i) ×
+                (at 0 (Basis.gdeg (Shape.B (globeShape p ⊗S globeShape q))) i ≡ at 0 (Basis.gdeg (Shape.B (globeShape p))) k + at 0 (Basis.gdeg (Shape.B (globeShape q))) l)))))) →
+             Functor≈.F (Φ.F (globeShape p) (globeShape q) x y) (ιν (Shape.B (globeShape p ⊗S globeShape q)) (Shape.H (globeShape p ⊗S globeShape q)) (len (globeShape p ⊗S globeShape q)) (i , iN , iL))
+             ℰ.≈ Vals.valAt {𝒞} {𝒟} {ℰ} κB (globeShape p) (globeShape q) x y (fst d) (fst (snd d)) (fst (snd (snd d))) (fst (snd (snd (snd d))))
+        go (k , l , kN , lM , ei , _) =
+          ℰ.≈-trans
+            {x = Functor≈.F (Φ.F (globeShape p) (globeShape q) x y) (ιν (Shape.B (globeShape p ⊗S globeShape q)) (Shape.H (globeShape p ⊗S globeShape q)) (len (globeShape p ⊗S globeShape q)) (i , iN , iL))}
+            {y = Functor≈.F (Φ.F (globeShape (Atom.deg (Shape.B (globeShape p)) k)) (globeShape (Atom.deg (Shape.B (globeShape q)) l)) (_⟨_⟩ {𝒞} {globeShape (Atom.deg (Shape.B (globeShape p)) k)} {globeShape p} x (atomMap (globeShape p) k kN)) (_⟨_⟩ {𝒟} {globeShape (Atom.deg (Shape.B (globeShape q)) l)} {globeShape q} y (atomMap (globeShape q) l lM)))
+                   (ιν (Shape.B (globeShape (Atom.deg (Shape.B (globeShape p)) k) ⊗S globeShape (Atom.deg (Shape.B (globeShape q)) l))) (Shape.H (globeShape (Atom.deg (Shape.B (globeShape p)) k) ⊗S globeShape (Atom.deg (Shape.B (globeShape q)) l))) (len (globeShape (Atom.deg (Shape.B (globeShape p)) k) ⊗S globeShape (Atom.deg (Shape.B (globeShape q)) l)))
+                     (topG (Atom.deg (Shape.B (globeShape p)) k) (Atom.deg (Shape.B (globeShape q)) l) ,
+                      fst (snd (pos (globeShape (Atom.deg (Shape.B (globeShape p)) k)) (globeShape (Atom.deg (Shape.B (globeShape q)) l))
+                                    (Atom.deg (Shape.B (globeShape p)) k) (Atom.deg (Shape.B (globeShape q)) l)
+                                    (globe-top< (Atom.deg (Shape.B (globeShape p)) k)) (globe-top< (Atom.deg (Shape.B (globeShape q)) l)))) ,
+                      Atomic.j₀L Φ (globeShape p) (globeShape q) x y k l kN lM))}
+            {z = κB (Atom.deg (Shape.B (globeShape p)) k) (Atom.deg (Shape.B (globeShape q)) l) (_⟨_⟩ {𝒞} {globeShape (Atom.deg (Shape.B (globeShape p)) k)} {globeShape p} x (atomMap (globeShape p) k kN)) (_⟨_⟩ {𝒟} {globeShape (Atom.deg (Shape.B (globeShape q)) l)} {globeShape q} y (atomMap (globeShape q) l lM))}
+            (Atomic.atomic Φ (globeShape p) (globeShape q) x y k l kN lM i iN iL ei)
+            (≡→≈ (κB-top (Atom.deg (Shape.B (globeShape p)) k) (Atom.deg (Shape.B (globeShape q)) l) (_⟨_⟩ {𝒞} {globeShape (Atom.deg (Shape.B (globeShape p)) k)} {globeShape p} x (atomMap (globeShape p) k kN)) (_⟨_⟩ {𝒟} {globeShape (Atom.deg (Shape.B (globeShape q)) l)} {globeShape q} y (atomMap (globeShape q) l lM))
+                    (Atomic.j₀L Φ (globeShape p) (globeShape q) x y k l kN lM)))
+
       rW = WithWords.restrictW (globeShape p ⊗S globeShape q) (stdWords (globeShape p ⊗S globeShape q)) ℰ (Φ.F (globeShape p) (globeShape q) x y)
 
-      -- the value of Φ(x, y) on an atom is κB on a pair of globes
       onAtom : ∀ g → Functor≈.F (Φ.F (globeShape p) (globeShape q) x y) (atom (globeShape p ⊗S globeShape q) g) ℰ.≈ Vals.val {𝒞} {𝒟} {ℰ} κB (globeShape p) (globeShape q) x y g
-      onAtom g =
-        ℰ.≈-trans
-          (ℰ.≈-trans (Atomic.atomic Φ (globeShape p) (globeShape q) x y K L KN LM (fst g) (fst (snd g)) (snd (snd g)) EK)
-                     (≡→≈ (cong (λ t → Functor≈.F (Φ.F (globeShape (Atom.deg (Shape.B (globeShape p)) K)) (globeShape (Atom.deg (Shape.B (globeShape q)) L))
-                                                       (_⟨_⟩ {𝒞} {globeShape (Atom.deg (Shape.B (globeShape p)) K)} {globeShape p} x (atomMap (globeShape p) K KN))
-                                                       (_⟨_⟩ {𝒟} {globeShape (Atom.deg (Shape.B (globeShape q)) L)} {globeShape q} y (atomMap (globeShape q) L LM)))
-                                             (atom (globeShape (Atom.deg (Shape.B (globeShape p)) K) ⊗S globeShape (Atom.deg (Shape.B (globeShape q)) L)) t))
-                                (sym (topA-def (Atom.deg (Shape.B (globeShape p)) K) (Atom.deg (Shape.B (globeShape q)) L))))))
-          (ℰ.≈-sym (≡→≈ (Vals.val-def {𝒞} {𝒟} {ℰ} κB (globeShape p) (globeShape q) x y g)))
-        where
-        D = dec (globeShape p) (globeShape q) (fst g) (fst (snd g))
-        K = fst D
-        L = fst (snd D)
-        KN = fst (snd (snd D))
-        LM = fst (snd (snd (snd D)))
-        EK = fst (snd (snd (snd (snd D))))
+      onAtom g = ℰ.≈-trans (onAtom′ (fst g) (fst (snd g)) (snd (snd g))) (ℰ.≈-sym (≡→≈ (Vals.val-def {𝒞} {𝒟} {ℰ} κB (globeShape p) (globeShape q) x y g)))
 
       bd′ : ∀ s → 1 ≤ topD p q →
             ES.Eval.Ev ℰ (Vals.val {𝒞} {𝒟} {ℰ} κB (globeShape p) (globeShape q) x y) (WordSys.W (stdWords (globeShape p ⊗S globeShape q)) s (topA p q))

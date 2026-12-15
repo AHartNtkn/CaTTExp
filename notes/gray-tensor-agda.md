@@ -110,8 +110,13 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    ν-values have ≈ values; `FreeS.functor`), `ShapeFree` (for a shape S: `AtomData S 𝒞`, values
    on atoms of the right dimension whose boundaries are the values of the attaching words
    `bdWord`; `extend`, `extend-atom`, `restrict`, `unique`, so cells of shape S are their atom
-   data). Part 5b (the cellwise form of bimorphisms, with explicit boundary words of x ⊗ y)
-   builds on this.
+   data). **Part 5b done:** `ShapeFree.WithWords` (the same against any `WordSys`, words checked
+   to compute the atom boundaries in ν(S)), `WordCheck` (a decision procedure, run by the type
+   checker, that returns the proof objects: CO, degree bound, and the ν-evaluation of every word),
+   `GlobeWords` (explicit words for φ ⊗ ψ, dim φ, dim ψ ≤ 2, in the module header; checked for
+   λD¹⊗λD¹, λD²⊗λD¹, λD¹⊗λD², λD²⊗λD²; a wrong word makes the check fail). The orientation
+   is the lax one: source(φ⊗ψ) = (sφ⊗ψ) #₀ (φ⊗tψ) for 1-cells, matching V's χ. Part 5c (the
+   cellwise characterization of bimorphisms) is next.
 
 ## Interface agreed with the consumer (2026-12-14)
 

@@ -144,6 +144,16 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    boundary words of λDⁿ ⊗ λDᵐ) make the atom family of `AtomBim` natural on atoms for all
    shapes. `Cellwise` gives uniqueness; the existence half needs the image of an atom ⟨k⊗l⟩
    under ν(θ ⊗ id) for an arbitrary map θ of shapes, in terms of globe-pair values.
+   **Plan for 5d.** Naturality along face maps alone is too weak: the value on ⟨k⊗l⟩ in S ⊗ T is
+   forced to be κ(x⟨ι_k⟩, y⟨ι_l⟩) (`Cellwise.atomic`), but the boundary of ⟨k⊗l⟩ involves
+   x⟨ι_k ∘ s⟩, a composite in 𝒞 of the values of x on the atoms in the row ⟨k⟩⁻. So the input is
+   Crans' presentation of the tensor of ω-categories (Crans 1995 thesis; Crans, TAC 5 (1999) n2;
+   nLab "Crans-Gray tensor product"): generators x ⊗ y for pairs of cells, (a) boundaries given by
+   the explicit words of 5b on face data, (b) compatibility with composites #_p in each variable,
+   (c) identities to identities, (d) congruence in ≈. The theorem to prove: such data gives an
+   `AtomBim`, hence a bimorphism. In the 2-truncated case (lax Gray 3-categories à la
+   Forest–Mimram) only i, j ≤ 2 matter, and (b), (c) should be the interchange and identity axioms
+   on χ, r, t (consumer: the PW thread).
 
 ## Interface agreed with the consumer (2026-12-14)
 

@@ -21,7 +21,8 @@
 -- single-level and all-level invertibility equivalent; in Cat_ω that
 -- reduces (sketch, note §9.3) to the genericity step X′ = X ⊗ Dʲ with
 -- the collapse q, plus Lemma L (strict D¹ shadow: LaxInvertible.agda;
--- (∞, ω) case open, outbox Q1).
+-- (∞, ω) case proved in-house at sketch level, independently checked:
+-- notes/grpd-locality.md §9.3′).
 -- PROVED from them: (T-lim) for ⊤ and binary products, (T-hom) for
 -- grpd (Hom_C(a,b) grpd_k from C grpd_{k+1}), and the entailment
 -- grpd_k ⇒ grpd_{k′} for k ≤ k′.  Each is an intro instance whose

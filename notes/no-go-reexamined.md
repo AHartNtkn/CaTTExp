@@ -71,7 +71,41 @@ The countermodels of §9.6 remain correct. They say (×-out) adds content, as L-
 1. Independent check of §1.2–1.3: **done 2026-12-15, holds with fixes** (§4.1). The fixes are part of item 2.
 2. Spec §9.6 and chapter 8: replace the L-× row by (×-out) with the gap mark; add the marked residual; add the clauses to chapter 3's mark judgment.
 3. Agda (standard 9): **done 2026-12-15; independent honesty review PASS WITH FIXES, applied (§4.2).** `Gray/Biclosed/ProdMarked.agda`, type-checked locally (Agda 2.6.3, `--safe`). `MixRow` is (×-out) with an abstract gap mark and no premise on A, W, B. `MixClauses` holds the graded clauses. `clauses⇒graded` derives FunSetsLoc's `LxGraded` (so every L-× premise form, via `graded⇒row`). `ExpMix` derives the cartesian exponential with ev, λ, β, η and uniqueness for **every** pair A, B from a marked residual (`MixRes`). It is 1-truncated over the abstract interface, as FunSets is. The fields' soundness is semantic (C1′, Theorem 1.3, Proposition 9.3) and is not proved in Agda, and no non-trivial instance is built.
-4. The witnessed intro of the gap mark: a finitary form and its soundness.
+4. The witnessed intro of the gap mark: a finitary form and its soundness. **Proposed with soundness and exactness sketches (§1.6), pending independent check.**
+
+### 1.6 The witnessed introduction (MIX-intro) [proposal; soundness and exactness at sketch level, 2026-12-15]
+
+This settles item 4 of §1.5 at sketch level. It follows the pattern of (GRPD-intro) (`grpd-locality.md` §9): one generic level, the higher cells reached by genericity of the surrounding objects, and Lemma L for the reduction.
+
+**The rule.** Let m : (A, W ▸ Z). For blocks and for a general position, first curry L and R into the target (Z := L\(B/R)) and merge each block into one slot by the pair row; the mark is defined on that form (spec §8.1), so nothing is lost.
+```
+(MIX-intro)   Γ, X : ⋆, Y : ⋆, a : (X, ⟦D¹⟧ ▸ A), b : (⟦D¹⟧, Y ▸ W)   ⊢   w : (inverse data for sq(m; a, b), as in inv-intro)
+              ─────────────────────────────────────────────────────────────────────────────────────────────
+              Γ ⊢ m mix(A|W)
+```
+- n := m ∘ (a, b) : (X, ⟦D¹⟧, ⟦D¹⟧, Y ▸ Z), by two cuts. By the probe-pair row it is n° : (X, ⟦D¹ ⊗ D¹⟧, Y ▸ Z). **sq(m; a, b)** := n° restricted along ⟦σ_□⟧, where σ_□ : D² → D¹ ⊗ D¹ is the L substitution that picks the generating square (its 1-cell boundaries go to the two composites of the square's edges). So sq is a 2-cell at a time slot, (X, ⟦D²⟧, Y ▸ Z), and its `inv` is the existing reading at a time slot in any gap (spec §8.1: inv of the full currying (⟦D²⟧ ▸ X\(Z/Y))).
+- X, Y, a, b are fresh generic variables and w is an explicit term of the extended context. This is the internal Lawvere-style ∀ that (GRPD-intro) uses (standard 5). No new judgment form, no definitional equation. The mark stays decidable in the same sense as (GRPD-intro): the derivation carries w.
+- Why a and b have the D¹ next to the gap: the mixed cell that matters is e₁ ⊗ e₁ between the two time slots. With a : (⟦D¹⟧, X ▸ A) instead, X would sit between the two D¹ factors and the premise would itself be a gap mark.
+- *Not Prop. 8.2's collapse* (marking-alternatives.md): the generic data a, b are cells *into* A and W, composed *before* m. A witness exists only when m's structure provides one. For a bare multimap variable m no witness exists, which is correct.
+
+**Soundness [sketch].** Work in Campion's inductive or coinductively complete model (the same two as §4.1, F3). Suppose the premise holds, so for every X, Y, a, b the 2-cell sq(m; a, b) is invertible. Let x : Dⁱ → A and y : Dʲ → W with i, j ≥ 1. We show that m sends the top cell of x ⊗ y to an invertible cell.
+1. *Collapses with D¹ at the gap.* Prop. 6.6(ii) of `ordinary-math.md` gives q_{1,k} : D¹ ⊗ Dᵏ → Dᵏ⁺¹ with e₁ ⊗ e_k ↦ e_{k+1}. Its odd dual gives q_{k,1} : Dᵏ ⊗ D¹ → Dᵏ⁺¹ with e_k ⊗ e₁ ↦ e_{k+1}: the duality (–)^op reverses the order of the Gray tensor and fixes the globes up to iso. (Directly: on Steiner complexes send e_k ⊗ 0 and e_k ⊗ 1 to e_k^∓ or e_k^±, by the parity of k, so that the chain map commutes with ∂; it sends basis elements to basis elements or 0.)
+2. *Instantiate.* X := D^{i−1}, Y := D^{j−1}, a := x ∘ q_{i−1,1}, b := y ∘ q_{1,j−1}. (At i = 1, X = D⁰ is the unit and q_{0,1} is the unitor.)
+3. *Two-sided Lemma L.* Let α : X ⊗ D² ⊗ Y → Z be invertible as a 2-cell of X\(Z/Y). Its transpose D² → X\(Z/Y) factors through σ₂ : D² → D¹ (completeness: invertible iff it extends along D² → D²_inv ≃ D¹). Transposing back, α ≃ α′ ∘ (X ⊗ σ₂ ⊗ Y). The map X ⊗ σ₂ ⊗ Y sends the top cell e_X ⊗ e₂ ⊗ e_Y to a degenerate cell (Steiner: a tensor with a degenerate factor is degenerate). So α's top cell is equivalent to an identity, hence invertible. This is §9.3′ Q1's argument with a residual on each side; it needs that X ⊗ – ⊗ Y preserves equivalences, which holds as in Q1.
+4. *Chase the top cell.* σ_□ sends e₂ to e₁ ⊗ e₁. So the top cell of sq = n° ∘ (X ⊗ σ_□ ⊗ Y) is the image under n of e_{i−1} ⊗ e₁ ⊗ e₁ ⊗ e_{j−1}. Under a ⊗ b = (x ⊗ y) ∘ (q_{i−1,1} ⊗ q_{1,j−1}) this goes to the image of e_i ⊗ e_j, the top cell of x ⊗ y. By step 3 its image under m is invertible. ∎
+
+The images along *all* globe maps x, y are covered, which is what the mark asks (S(A, W) of §4.1). Citations owed are exactly Q1's: completeness of the two Campion models, and that the Gray tensor of globes is Steiner's.
+
+**Exactness [sketch].** The converse also holds: if m inverts the mixed cells, then every sq(m; a, b) is invertible. So the premise, read in a model with X, Y, a, b ranging over everything, is *equivalent* to the mark, and (MIX-intro) loses nothing semantically. Proof: by C1′, m ≃ m′ ∘ κ_{A,W}. Naturality of κ gives n ≃ m′ ∘ (a × b) ∘ κ_{P,Q} with P := X ⊗ D¹, Q := D¹ ⊗ Y. The transpose of κ_{P,Q} ∘ (X ⊗ σ_□ ⊗ Y) is a 2-cell of X\((P × Q)/Y) ≅ X\(P/Y) × X\(Q/Y) (the homs are right adjoints). Its first component is X ⊗ (π₁ ∘ σ_□) ⊗ !_Y, and π₁ ∘ σ_□ : D² → D¹ is σ₂ (the square's 2-cell goes to the identity on e₁). So the component factors through σ₂ and is an identity 2-cell; the second is the same. Hence the pair is an identity 2-cell, and sq is its image under the functor (m′ ∘ (a × b)) ∘ –, an identity, so invertible. ∎
+
+**What it derives [sketch].** Each derivation builds w in the generic context.
+- *Target clause at p = q = 1* (Z `grpd_2`). sq is a cell of hom-dimension 2 at a time slot with output Z, so it is `inv` by (OBJ-k) read in any gap (spec §8.1), and the inverse data are its (DES) projections.
+- *Target clause at higher (p, q).* Not derived: the generic a, b range over all of A and W, and only Theorem 1.3 uses `linv_p` of A to bound the dimensions. The graded clause stays a clause. That is expected: the clause is a decidable shortcut, the intro is the general rule.
+- *Source clause* (A `grpd_1`). a is a hom-dimension-1 cell at a time slot with output A, so `a inv` by (OBJ-k). The inverse of sq is the square of (a⁻¹, b), whiskered by the unit witnesses of a. This needs the Gray tensor's functoriality in each variable up to coherence cells (the square of a composite is the pasting of the squares; the square of an identity is an identity), which L's coherences provide at these shapes. Mirror for W `grpd_1`.
+- *Declared and closure clauses* are unchanged.
+- *Theorems 1.4 and 1.5 of the locality-classes answer* become instances: whenever the particular m or B's core gives a term inverse for the generic square, the mark follows. This is what the graded row could not express (§1.4, fourth line of the table).
+
+**Open.** Independent check of this section; then spec §8.1 (replace "proposed and open"); Agda (abstract interface, as `Locality/GrpdIntro.agda`: the intro as a hypothesis, the derivations of the clauses above, a non-vacuity model). Owner: this thread.
 
 ## 2. `split`: one limit-closure argument for every atom
 

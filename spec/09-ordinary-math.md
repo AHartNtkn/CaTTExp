@@ -293,8 +293,8 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
 **Status.**
 - (×-out), the gap-mark clauses and the marked residual: **proved** relative to the verified answers (C1′; locality classes) and Proposition 9.3; independent check passed 2026-12-15 with four fixes, all applied here (`notes/no-go-reexamined.md` §4.1).
 - Non-derivability (two countermodels) and maximality: **proved** (note level). Soundness of each countermodel for every chapter-1–9 rule is at sketch level.
-- Agda (1-truncated, over the abstract model interface): `Gray/Biclosed/ProdMarked.agda` (binary, L and R empty; honesty review passed with fixes), on top of `FunSets.agda` and `FunSetsLoc.agda`. Block gaps, the cell-level reading and the witnessed intro of the gap mark are not in Agda. The atom `linv_p` is in `Uniform/ObjectMarks.agda`.
-- Open: a witnessed introduction for the gap mark (ledger S53).
+- Agda (1-truncated, over the abstract model interface): `Gray/Biclosed/ProdMarked.agda` (binary, L and R empty; honesty review passed with fixes), on top of `FunSets.agda` and `FunSetsLoc.agda`. Block gaps and the cell-level reading are not in Agda; the witnessed intro is `Gray/Biclosed/MixIntro.agda` (abstract interface, pending honesty review). The atom `linv_p` is in `Uniform/ObjectMarks.agda`.
+- Witnessed introduction (MIX-intro): adopted in §8.1 (sound and semantically exact at sketch level, independently checked; ledger S53).
 
 **Source:** `notes/no-go-reexamined.md` §1, §4.1; `notes/ordinary-math.md` §6.5.1–6.5.2; `notes/vestigial-review.md` §9; ledger F8, F8a–F8d, S49(i), S53.
 

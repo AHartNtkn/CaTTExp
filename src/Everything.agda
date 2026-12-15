@@ -679,6 +679,7 @@ import CaTTExp.Uniform.UnaryRaisePres
 import CaTTExp.Uniform.GrayUnary
 import CaTTExp.Uniform.Gray3
 import CaTTExp.Uniform.GrayAtoms
+import CaTTExp.Uniform.HomSesq
 import CaTTExp.Uniform.MarksRepairedClauses
 import CaTTExp.Uniform.NoSplitMarks
 import CaTTExp.Uniform.ObjectMarks

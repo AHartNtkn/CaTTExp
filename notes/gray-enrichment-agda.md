@@ -94,7 +94,7 @@ are non-trivial, so the target is: every model with r, t, ι trivialized (`Gray3
   `ToOmega.toω : CatT≈ k → ωCat≈` (indices ≥ k trivial).
 - **H2a (done):** `Strict/Sesqui2.agda`: `Sesq2≈` (single-set setoid sesquicategory with interchange) →
   `Derived.toCat : CatT≈ 2`; c0 x y = (x ▷ s₁y)·(t₁x ◁ y); interchange used only for c0/c1 interchange.
-- **H2b (in progress):** the hom of a FreeAll model as a `Sesq2≈`. Design: the hom cells are model-defined
+- **H2b (done for free algebras, `Uniform/HomSesq.agda`; H2c = the model version and one-hom restriction, open):** the hom of a FreeAll model as a `Sesq2≈`. Design: the hom cells are model-defined
   terms of dimension 1–3 between two fixed 0-cells, with ≈ = equality of values after raising to
   dimension 3 by identities (so a cell and its identity are identified, as single-set ω-categories
   require). Faces, c1 = comp 3 and the whiskers are SigP's, chosen by dimension. Each `Sesq2≈` field is

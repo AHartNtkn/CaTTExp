@@ -17,13 +17,22 @@ open import CaTTExp.Strict.Omega using (_≤_; z≤n; s≤s; _<_; ≤-refl; ≤-
 open import CaTTExp.Strict.Tables using (Vec; []; _∷_)
 open import CaTTExp.Strict.FreeADC
 open import CaTTExp.Strict.Atoms
-open import CaTTExp.Strict.Generation using (Hyp)
+open import CaTTExp.Strict.Generation using (Hyp; ≤-dec)
+open import CaTTExp.Strict.Nu using (≡-cell)
+open import CaTTExp.Strict.NuRows using (module Rows)
+open import CaTTExp.Strict.NuWords using (ιν)
+open import CaTTExp.Strict.NuMap using (fP)
+open import CaTTExp.Strict.Tables using (zP)
+open import CaTTExp.Gray.Cover using (_⊎_; inj₁; inj₂)
+open import CaTTExp.Strict.GrayTensor.OmegaS using (Functor≈)
+open import CaTTExp.Strict.GrayTensor.Resize using ()
+open import CaTTExp.Strict.GrayTensor.NuFunctor using (νM-at)
 open import CaTTExp.Strict.GlobBasis using (GData; module GB; tab; at-tab0)
 open import CaTTExp.Strict.BasisCheck using (⊙-0c; degFix; at-zip; zipV)
 open import CaTTExp.Strict.NuMap using (module LinHom)
 open import CaTTExp.Strict.Bag using (+-comm; +-zero)
 open import CaTTExp.Strict.GrayTensor.Shape
-open import CaTTExp.Strict.GrayTensor.ShapeNu using (ShapeMap)
+open import CaTTExp.Strict.GrayTensor.ShapeNu using (ShapeMap; νM)
 open import CaTTExp.Strict.GrayTensor.Assoc using (lin-unit)
 open import CaTTExp.Strict.GrayTensor.Globes
 open import CaTTExp.Strict.GlobAtoms using (iter; module GA)
@@ -60,6 +69,30 @@ private
   zero-bd D bs E k e =
     trans (cong (λ v → at 0c v k) (sym E))
       (trans (at-zip (degFix D) 0 0c 0c refl (Basis.gdeg D) bs k) (cong (λ g → degFix D g (at 0c bs k)) e))
+
+------------------------------------------------------------------------
+-- Tables of atoms, at every index.
+
+private
+  at-beyond : ∀ {A : Set} {m} (d : A) (xs : Vec A m) j → m ≤ j → at d xs j ≡ d
+  at-beyond d []       j       _       = refl
+  at-beyond d (x ∷ xs) (suc j) (s≤s l) = at-beyond d xs j l
+
+  beyond : ∀ n j → n < j → Σ Nat (λ j′ → j ≡ suc (n + j′))
+  beyond zero    (suc j) _       = j , refl
+  beyond (suc n) (suc j) (s≤s l) = let (j′ , e) = beyond n j l in j′ , cong suc e
+
+  vext-at : ∀ {A : Set} {m} (d : A) (xs ys : Vec A m) → (∀ j → j < m → at d xs j ≡ at d ys j) → xs ≡ ys
+  vext-at d []       []       h = refl
+  vext-at d (x ∷ xs) (y ∷ ys) h = cong₂ _∷_ (h 0 (s≤s z≤n)) (vext-at d xs ys (λ j l → h (suc j) (s≤s l)))
+
+atAll : ∀ {N} (B : Basis N) (H : Hyp B) L i (iN : i < N) (iL : Atom.deg B i ≤ L) j →
+        at (zP (chainMon N)) (fst (ιν B H L (i , iN , iL))) j ≡ Atom.ent B i j
+atAll B H L i iN iL j with ≤-dec j L
+... | inj₁ l = Rows.rows-atom B H L i iN iL j l
+... | inj₂ l with beyond (Atom.deg B i) j (≤-trans (s≤s iL) l)
+...   | j′ , refl = trans (at-beyond _ (fst (ιν B H L (i , iN , iL))) _ l)
+                          (sym (Atom.Cells.Deg.ent-out B (Hyp.dd H) (Hyp.deg-dp H) (Hyp.deg-dm H) i j′))
 
 module AtomMapM (S : Shape) (k : Nat) (kN : k < Shape.N S) where
   private
@@ -320,6 +353,25 @@ module AtomMapM (S : Shape) (k : Nat) (kN : k < Shape.N S) where
     sl = trans (sel-iter (GData.s G) false (GData.sN G) (GData.ds G) (sel-s n) (suc d) τ τN (s≤s z≤n) dl) (cong (λ m → m , false) jeq)
     tl : sel n (iter (GData.t G) (suc d) τ) ≡ (j , true)
     tl = trans (sel-iter (GData.t G) true (GData.tN G) (GData.dt G) (sel-t n) (suc d) τ τN (s≤s z≤n) dl) (cong (λ m → m , true) jeq)
+
+  -- ν(ι) sends the top atom ⟨τ⟩ of λDⁿ to ⟨k⟩
+  νι-top : ∀ (τL : AG.deg τ ≤ len (globeShape n)) (kL : deg k ≤ len S) →
+           Functor≈.F (νM {globeShape n} {S} ι) (ιν (GB.basis G) (GB.hyp G) (len (globeShape n)) (τ , τN , τL))
+           ≡ ιν S.B S.H (len S) (k , kN , kL)
+  νι-top τL kL =
+    ≡-cell (adc S.B) (len S)
+      (vext-at (zP (chainMon S.N)) _ _ λ j jl →
+        trans (νM-at {globeShape n} {S} ι (ιν (GB.basis G) (GB.hyp G) (len (globeShape n)) (τ , τN , τL)) j jl)
+          (trans (cong (fP (L.hom ch dq aq) (len (globeShape n))) (atAll (GB.basis G) (GB.hyp G) (len (globeShape n)) τ τN τL j))
+            (trans (rowsP j) (sym (atAll S.B S.H (len S) k kN kL j)))))
+    where
+    rowsP : ∀ j → fP (L.hom ch dq aq) (len (globeShape n)) (AG.ent τ j) ≡ ent k j
+    rowsP j with ≤-dec j n
+    ... | inj₁ l = cong₂ _,_ (fst (rowsτ j l)) (snd (rowsτ j l))
+    ... | inj₂ l with beyond n j l
+    ...   | j′ , refl = trans (cong (fP (L.hom ch dq aq) (len (globeShape n)))
+                                    (trans (cong (λ m → AG.ent τ (suc (m + j′))) (sym degτ)) (DG.ent-out τ j′)))
+                              (trans (cong₂ _,_ (lin-0 Q) (lin-0 Q)) (sym (ent-out k j′)))
 
 atomMap : ∀ S k (kN : k < Shape.N S) → ShapeMap (globeShape (Atom.deg (Shape.B S) k)) S
 atomMap S k kN = AtomMapM.ι S k kN

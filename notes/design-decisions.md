@@ -680,16 +680,19 @@ So readings 1 and 3 of the ambiguity map (§1.2 there) coincide at 𝔉. The onl
 
 **What would overturn this.** A decision procedure for V + S would make (COH-cert) redundant, and then it would be replaced. If certificates are judged out of style for the kernel (standard 5), the fallback is option 1, which is sound and incomplete, with the incompleteness documented.
 
-### 6.7 Option B adopted (2026-12-15, ledger S49(b))
+### 6.7 Option B, partial, adopted (2026-12-15, ledger S49(b))
 
-The 2026-12-14 decision kept the clause list in the kernel beside (COH-cert). Option B moves the clauses above the kernel, keeping (COH-cert) only. It was deferred in case option C (an exact decision procedure, r4) would replace both. Re-derived on the evidence:
-- **Same judgments.** Every clause is sound in every model (§3.6 *Semantics*). The free localised algebra F(Δ, μ_γ) is one of those models, so a clause instance makes c invertible in the presented quotient. By `check-complete` it then has a certificate. Conversely, a certificate is already a kernel derivation. So the certificate-only kernel and the union kernel derive the same `inv` judgments (**Agda** `Uniform/OptionB.agda`, over the abstract presentation, with clause soundness as a hypothesis).
-- **Same inference.** The elaborator runs the clauses and turns each instance into a certificate. Enumeration terminates on every true instance, so no inference is lost. Explicit per-clause certificate builders are an efficiency matter, not a soundness one.
-- **What changes.** The kernel's `inv` rule list for coherence heads has one entry, plus (OP-ps_S′) for `ps`. The clause list becomes a library of derived rules, whose exactness results (§6.2, the factor rules, the letter kinds) are facts about which instances the elaborator finds cheaply.
-- **Why waiting for C is not a reason.** C would replace the certificate premise with a decision procedure. That is a change to the one remaining rule, and B makes it smaller. Unknown is not a reason against (standard 1).
-- **Cost.** Kernel checking of an `inv` judgment reads a certificate, which can be long. This is the same check (COH-cert) already needed.
+The 2026-12-14 decision kept the whole clause list in the kernel beside (COH-cert). Option B moves the clauses above the kernel. It was deferred in case option C (an exact decision procedure, r4) would replace both. Re-derived on the evidence, with an independent review (2026-12-15) that found the first draft's argument too broad:
+- **Derived (admissible from (COH-cert)):** (COH-inv), (OP-inv_S′) without its `ps` branch, (INV-fac_V), (INV-obj), (ORD), (INN-fac_S), (INN-fac_χ). For each, `unified-engine.md` §2.2 gives the lemma "the value is invertible in F(Δ, μ_γ)", so by `check-complete` each instance has a certificate (**Agda** `Uniform/OptionB.agda`, over the abstract presentation, with those lemmas as per-clause hypotheses).
+- **Kept as kernel rules, two gaps:**
+  - *Gap A, `ps`.* F(Δ, μ) has no `ps` relations. (PS-fac_V) makes α ⊗ β `inv` on ΣD¹ ∨ ΣD¹ with β `ps`, but the crossing is not invertible in the relation-free quotient (Proposition U1.4(3)). So the `ps`-reading clauses ((PS-fac_V), two-tier (PS-fac), the `ps` branch of (OP-inv_S′)(i)) are not admissible. The (PS-fac) row of the `unified-engine.md` §2.2 table was wrong on this and is corrected there.
+  - *Gap B, mixed `ord`.* The two-tier rules and (PART-ord) are sound in models through 𝔉. The original-only quotient F(Δ, μ_γ) is not 𝔉 from degree 5 on (r3, r4: only saturation of every object is exactly Gray). So `unified-engine.md` §3's "all `ord` ⇒ F(Δ, μ) = 𝔉(Δ)" is too strong, and it is corrected there too.
+- **Same judgments, same inference.** The kernel still has the kept rules, so nothing is lost. The elaborator builds certificates for derived-clause instances per clause, or by unbounded search, which terminates on true instances. The bounded search of §6.5 is for user-requested certificates only.
+- **Cost.** Every `inv` coherence from a derived clause now carries a certificate that the kernel checks. Some of these, such as (ORD) and (INV-fac_V), were linear-time and syntax-directed before.
+- **Why not wait for C.** C would replace the certificate premise with a decision procedure, a change to the one remaining rule. Unknown is not a reason against (standard 1).
+- **Completing B (owner: this thread).** Add `ps` relations to F(Δ, μ) (for each `ps`-marked x and positive y composed before it, y ⊗ x inverted, saturated), and prove them sound in every model. Take the saturated quotient as the (COH-cert) presentation, which is sound by Theorem U1.1's argument, since `ord`/`iord` quantify over all inner letters. Then the kept clauses become derived too, except (OP-ps_S′).
 
-**What would overturn this.** A clause instance that is not sound in F(Δ, μ_γ). That would also make it unsound as a clause, so it would be a defect of the clause, not of B.
+**What would overturn this.** A derived clause whose per-clause lemma fails in F(Δ, μ_γ). That would move it back to the kept list.
 
 ---
 

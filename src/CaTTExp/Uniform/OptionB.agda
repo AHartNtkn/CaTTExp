@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- Option B for `inv` over the uniform core (ledger S49(b); spec §3.6;
--- notes/design-decisions.md §6.7): the kernel keeps (COH-cert) only, and
--- every other `inv` clause of (COH) is admissible from it.
+-- notes/design-decisions.md §6.7): the clauses whose value is invertible
+-- in the presented quotient are admissible from (COH-cert).
 --
 -- Over the abstract presentation of CohCert.Checker (raw words, a
 -- composition, a unit, a one-step relation with a sound and complete
@@ -13,11 +13,14 @@
 --   union⇔cert     the union kernel (some clause, or a checked
 --                  certificate) and the certificate-only kernel derive
 --                  the same instances;
---   coh-inv-cert   the coherence case (c is the unit) has the empty
---                  certificate, so (COH-inv) is an instance too.
--- Hypotheses, not encoded here: each clause's soundness in the presented
--- quotient F(Δ, μ_γ) (the spec's soundness theorems for every model,
--- applied to the free localised algebra, which is one of them), and that
+--   coh-inv-cert   when the value is literally the unit word (and e ∗ e
+--                  is literally e) the empty certificate checks; in
+--                  general (COH-inv) has a certificate by clause⇒cert.
+-- Hypotheses, not encoded here: each clause's invertibility in the
+-- presented quotient F(Δ, μ_γ), assumed per clause (the lemmas of
+-- unified-engine.md §2.2; NOT inherited from soundness in every model:
+-- the `ps`-reading clauses and the mixed-`ord` two-tier clauses fail it
+-- or are unproved, and stay kernel rules), and that
 -- the quotient of the presentation is F(Δ, μ_γ) (unified-engine.md
 -- §2.1). The relation table of chapter 2 is not encoded as the instance
 -- (as in CohCert.agda). No postulates.

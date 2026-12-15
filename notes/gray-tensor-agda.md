@@ -116,7 +116,44 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    `GlobeWords` (explicit words for φ ⊗ ψ, dim φ, dim ψ ≤ 2, in the module header; checked for
    λD¹⊗λD¹, λD²⊗λD¹, λD¹⊗λD², λD²⊗λD²; a wrong word makes the check fail). The orientation
    is the lax one: source(φ⊗ψ) = (sφ⊗ψ) #₀ (φ⊗tψ) for 1-cells, matching V's χ. Part 5c (the
-   cellwise characterization of bimorphisms) is next.
+   cellwise characterization of bimorphisms) follows.
+   **Part 5c done.** `Globes` (λDⁿ for every n as a shape, `globe-top<`), `AtomMap` (for an atom
+   ⟨k⟩ of degree n of a shape S, the shape map ι_k = `atomMap S k kN` : λDⁿ → S whose matrix is
+   the rows of the atom's table; `νι-top`: ν(ι_k) sends the top cell to ⟨k⟩), `AtomSend`
+   (`Sends θ k k′`: θ sends every row of ⟨k⟩ to the matching row of ⟨k′⟩; `sends-deg`: then
+   deg k = deg k′, derived from DegQ, not assumed; `νM-atom`: then ν(θ) sends the cell ⟨k⟩ to
+   ⟨k′⟩; `Send⊗.sends⊗`: if θ sends ⟨k⟩ to ⟨k′⟩ and φ sends ⟨l⟩ to ⟨l′⟩ then θ ⊗ φ sends
+   ⟨k⊗l⟩ to ⟨k′⊗l′⟩, by Steiner's atom formula `TensorUnit.Pair.entF` on both sides;
+   `SendsGlobePair.νιι-top`), `TensorBasis.TensorOrd.pos⊗` (the position of the generator k ⊗ l,
+   converse of `gen⊗`), `Cellwise` (`Atomic.atomic`: the value of Φ(x, y) on ⟨k⊗l⟩ is the value
+   of Φ(x⟨ι_k⟩, y⟨ι_l⟩) on the top atom of λDⁿ ⊗ λDᵐ, by naturality along ι_k ⊗ id and id ⊗ ι_l;
+   `unique`: bimorphisms agreeing up to ≈ on the top atom of every globe pair agree up to ≃F on
+   every pair of shapes), `CellwiseExist` (`AtomBim`: atom values on S ⊗ T for all x, y, with
+   ≃F-congruence and naturality checked on atoms only; `toBim`, `toBim-atom`, `fromBim`,
+   `fromBim-toBim`: bimorphisms are exactly such families). So a bimorphism is constructed by
+   giving atom data and checking naturality for each atom g, where the value on g is compared
+   with the extension's value on ν(θ ⊗ id)(g) (in general not an atom); and it is determined by
+   its values on globe pairs. `AtomBim` is stated with `extend`; using the checked words of 5b
+   (`ShapeFree.WithWords`, `extendW`) goes through `CellwiseWords.fromW` (extend along the words, restrict; `fromW-κ`: same values up to ≈).
+   Performance: in statements about tensor shapes, implicit shape arguments, terms like
+   λDⁿ ⊗ λDᵐ, and the steps of each ≈-chain are spelled out with their types (two spellings of
+   the same cell make Agda expand tensor bases or evaluate ν of a tensor map), and `extend` is
+   used through the opaque `extO` in record fields.
+   **Open (5d, this thread):** existence from globe-pair data alone: which conditions on values
+   Φ(x, y) given only for pairs of globes (natural in maps of globes, compatible with the
+   boundary words of λDⁿ ⊗ λDᵐ) make the atom family of `AtomBim` natural on atoms for all
+   shapes. `Cellwise` gives uniqueness; the existence half needs the image of an atom ⟨k⊗l⟩
+   under ν(θ ⊗ id) for an arbitrary map θ of shapes, in terms of globe-pair values.
+   **Plan for 5d.** Naturality along face maps alone is too weak: the value on ⟨k⊗l⟩ in S ⊗ T is
+   forced to be κ(x⟨ι_k⟩, y⟨ι_l⟩) (`Cellwise.atomic`), but the boundary of ⟨k⊗l⟩ involves
+   x⟨ι_k ∘ s⟩, a composite in 𝒞 of the values of x on the atoms in the row ⟨k⟩⁻. So the input is
+   Crans' presentation of the tensor of ω-categories (Crans 1995 thesis; Crans, TAC 5 (1999) n2;
+   nLab "Crans-Gray tensor product"): generators x ⊗ y for pairs of cells, (a) boundaries given by
+   the explicit words of 5b on face data, (b) compatibility with composites #_p in each variable,
+   (c) identities to identities, (d) congruence in ≈. The theorem to prove: such data gives an
+   `AtomBim`, hence a bimorphism. In the 2-truncated case (lax Gray 3-categories à la
+   Forest–Mimram) only i, j ≤ 2 matter, and (b), (c) should be the interchange and identity axioms
+   on χ, r, t (consumer: the PW thread).
 
 ## Interface agreed with the consumer (2026-12-14)
 

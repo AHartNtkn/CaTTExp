@@ -1457,6 +1457,38 @@ module TensorOrd {N M : Nat} (B : Basis N) (C : Basis M) (HB : Hyp B) (HC : Hyp 
                       (trans (at-def 0 (g k + 0) (degRow (g k)) (lpos k r) (lpos< k r rM))
                              (at-map (g k +_) 0 (g k + 0) refl C.gdeg (lpos k r)))))
 
+  -- the position of the generator k ⊗ l (the converse of gen⊗)
+  pos⊗ : ∀ k l → k < N → l < M →
+         Σ Nat (λ i → (i < N * M) × (flatA gK (outer (unit {N} k) (unit {M} l)) ≡ unit {N * M} i))
+  pos⊗ k l kN lM =
+    k * M + lpos k l , bnd ,
+    trans (cong (λ l′ → flatA gK (outer (unit {N} k) (unit {M} l′))) (sym (lpos-inv lM)))
+      (trans (sym (atI k (lpos k l) kN (lpos< k l lM)))
+        (trans (sym (lin-unit (k * M + lpos k l) bnd (flatA gK famI))) (unit-flat (unit (k * M + lpos k l)))))
+    where
+    open import CaTTExp.Strict.Bag using (+-comm; +-suc)
+    ∸∸ : ∀ j m → j ≤ m → m ∸ (m ∸ j) ≡ j
+    ∸∸ zero    zero    _       = refl
+    ∸∸ zero    (suc m) _       = ∸∸ zero m z≤n
+    ∸∸ (suc j) (suc m) (s≤s q) = trans (suc∸ m (m ∸ j) (∸-≤ m j)) (cong suc (∸∸ j m q))
+      where
+      suc∸ : ∀ a b → b ≤ a → suc a ∸ b ≡ suc (a ∸ b)
+      suc∸ a       zero    _       = refl
+      suc∸ (suc a) (suc b) (s≤s q) = suc∸ a b q
+    inv : ∀ {M′} → l < M′ → M′ ∸ suc (M′ ∸ suc l) ≡ l
+    inv {suc M′} (s≤s q) = ∸∸ l M′ q
+    lpos-inv : l < M → lpos k (lpos k l) ≡ l
+    lpos-inv q with odd (g k)
+    ... | true  = inv q
+    ... | false = refl
+    +-monoˡ : ∀ a {x y} → x ≤ y → a + x ≤ a + y
+    +-monoˡ zero    q = q
+    +-monoˡ (suc a) q = s≤s (+-monoˡ a q)
+    bnd : k * M + lpos k l < N * M
+    bnd = ≤-trans (subst (_≤ M + k * M) (+-suc (k * M) (lpos k l))
+                    (subst (k * M + suc (lpos k l) ≤_) (+-comm (k * M) M) (+-monoˡ (k * M) (lpos< k l lM))))
+                  (*-mono M kN)
+
   ordm′ : ∀ i d → i ≤ d → at0 (at 0c (flatA gK (fam false)) i) d ≡ 0
   ordm′ i d p = go M refl
     where

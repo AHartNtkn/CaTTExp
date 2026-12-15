@@ -681,6 +681,7 @@ import CaTTExp.Uniform.GrayUnaryAll
 import CaTTExp.Uniform.GrayUnaryAllR
 import CaTTExp.Uniform.Gray3
 import CaTTExp.Uniform.GrayAtoms
+import CaTTExp.Uniform.HomSesq
 import CaTTExp.Uniform.MarksRepairedClauses
 import CaTTExp.Uniform.NoSplitMarks
 import CaTTExp.Uniform.ObjectMarks
@@ -707,6 +708,8 @@ import CaTTExp.Dag.ConeSim
 import CaTTExp.Dag.ConeRun
 import CaTTExp.Dag.ConeOracle
 import CaTTExp.Strict.GrayTensor.OmegaS
+import CaTTExp.Strict.TruncCat
+import CaTTExp.Strict.Sesqui2
 import CaTTExp.Strict.GrayTensor.Shape
 import CaTTExp.Strict.GrayTensor.Resize
 import CaTTExp.Strict.GrayTensor.ShapeNu
@@ -734,3 +737,9 @@ import CaTTExp.Strict.GrayTensor.Free.LiftS
 import CaTTExp.Strict.GrayTensor.Free.ShapeFree
 import CaTTExp.Strict.GrayTensor.Free.WordCheck
 import CaTTExp.Strict.GrayTensor.Free.GlobeWords
+import CaTTExp.Strict.GrayTensor.Globes
+import CaTTExp.Strict.GrayTensor.AtomMap
+import CaTTExp.Strict.GrayTensor.AtomSend
+import CaTTExp.Strict.GrayTensor.Cellwise
+import CaTTExp.Strict.GrayTensor.CellwiseExist
+import CaTTExp.Strict.GrayTensor.CellwiseWords

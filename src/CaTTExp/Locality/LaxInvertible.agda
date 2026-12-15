@@ -18,7 +18,7 @@
 -- a 1-dimensional domain is the same argument per generating 1-cell.)
 -- `Strict2` lists only the laws needed (no interchange); every law
 -- holds in every strict 2-category.  Not the
--- (∞, ω) statement (that is outbox Q1).  No postulates.
+-- (∞, ω) statement (proved in-house at sketch level, notes §9.3′).  No postulates.
 ------------------------------------------------------------------------
 module CaTTExp.Locality.LaxInvertible where
 

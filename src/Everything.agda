@@ -103,6 +103,7 @@ import CaTTExp.Gray.Biclosed.Mirror
 import CaTTExp.Gray.Biclosed.FunSets
 import CaTTExp.Gray.Biclosed.FunSetsLoc
 import CaTTExp.Locality.FilteredNoKappa
+import CaTTExp.Locality.HomClauses
 import CaTTExp.Gray.Biclosed.ShapeRow
 import CaTTExp.Gray.Biclosed.OneSort
 import CaTTExp.Gray.NBE.Base

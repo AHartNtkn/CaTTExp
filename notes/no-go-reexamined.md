@@ -8,7 +8,7 @@
 |---|---|---|---|
 | L-× (every premise form) | Not derivable from the other kernel rules, or from any intrinsic locality definition of `grpd_k` (filtered model 𝒬, Theorem 3.1) | **× is ⊗ plus marks.** A × W is the localization of A ⊗ W at its mixed cells (C1′, proved and verified 2026-11-18). One premise-free row: maps out of A × W are multimaps (A, W ▸ B) whose A|W gap is marked invertible. L-×'s three premise forms become three propagation clauses of that mark (§1) | proposal; soundness of the row and the clauses proved from verified results; spec and Agda to follow |
 | `split`'s separate limit argument | No **unconditional** entry-stable family reads `split` while `ord` ⇒ `split` (Proposition 8.3) | One limit-closure argument for every atom, with the relation it preserves as a parameter: identity, invertible, or equal-when-parallel (§2) | sketch; needs an independent check |
-| The finite `iord`/`split`/`ord` menu | The kernel cannot **decide** admissibility of an arbitrary law set (r8), and admissible sets are not closed under unions (r9) | Not "any law set decided by the kernel". Candidates: a decidable parametric family that contains all three, or user-supplied admissibility certificates (§3) | open |
+| The finite `iord`/`split`/`ord` menu | Arbitrary law sets: admissibility is undecidable and not r.e. (r8), and not closed under unions (r9). This excludes both kernel-decided and certificate-checked arbitrary laws | Inside Split both obstructions vanish: every selection F ⊆ Split is admissible by one invariant (inner-split-family answer §10), and the selections are closed under ∪ and ∩. So `split` becomes a parametric mark `split_F`, with today's `split` as its top (§3) | proposal; needs an independent check of the §10 reading |
 
 `simplification-blockers.md` §3 is corrected to match.
 
@@ -77,7 +77,8 @@ The countermodels of §9.6 remain correct. They say (×-out) adds content, as L-
 
 - **What Proposition 8.3 shows.** Saturated `ord` does not imply the equations of any *unconditional* entry-stable family containing the Split instances. So `split` cannot use Proposition 8.2's proof **as stated**.
 - **What ParObsSplit's proof is** (local-marks-lax-limits answer, Part C §3–4). It is the same skeleton-wise entry induction as Proposition 8.2. The observations are the same two entry operations, postwhiskering and the cut-0 principal. There is one new input, the boundary lemma: entries of parallel transfors are parallel, given agreement on the lower skeleton.
-- **The common form (Proposition 8.2′, sketch).** Let R be a relation on cells into the last object, closed under the two entry operations, and *reflected by genuine cone transfors*: if all generating entries of a transfor are related, so is the transfor. Then the mark "R holds at C" is closed under genuine lax limits over every finite computad, with any marking. The instances:
+- **Exact form (Proposition 8.2′, argument level).** Work in the setting of `vestigial-review.md` §8.2. An *observed pair family* P = (P_Γ) is a set of pairs (u, v) of cells of F_V(Γ), of positive hom degree, in homs into the last object. It is closed under applying either entry operation to both components. A *relation kind* R is one of: R_id (u is an identity, v unused), R_inv (u is invertible, v unused), R_par (u = v whenever u and v are actually parallel). The mark M_R(P) holds at C if every algebra map φ with φ(aₙ) = C sends every pair of P to an R-related pair. **Claim:** M_R(P) is closed under genuine lax limits over every finite computad, with any marking. **Proof:** induct over the skeleta of the indexing computad, as in Proposition 8.2. The entries of φ(u), φ(v) at a vertex or generator are φ′ of observed pairs at the vertex objects, and they are R-related there. For R_id and R_inv, the transfor entry lemma (all-shapes answer A.1–A.4) lifts the relation to the transfors. For R_par, detection (parallel transfors with equal entries are equal) and the boundary lemma (Part C §3: agreement on the (k−1)-skeleton makes the k-entries parallel) do the same. ∎
+- **The common form, in words.** Let R be a relation on cells into the last object, closed under the two entry operations, and *reflected by genuine cone transfors*: if all generating entries of a transfor are related, so is the transfor. Then the mark "R holds at C" is closed under genuine lax limits over every finite computad, with any marking. The instances:
   - R = "is an identity" (`trunc n`, `ord`), by the transfor entry lemma;
   - R = "is invertible" (`grpd_k`, `iord`), by the transfor entry lemma;
   - R = "the observed pair is equal when actually parallel" (`split`), by detection plus the boundary lemma.
@@ -86,9 +87,28 @@ The countermodels of §9.6 remain correct. They say (×-out) adds content, as L-
 
 ## 3. The `iord`/`split`/`ord` menu
 
-- **What r8 and r9 show.** The kernel cannot decide whether an arbitrary law set is admissible, and the admissible sets are not closed under unions. So "any law set, checked by the kernel" is not a decidable rule. That excludes one generalization, not every one.
-- **Candidates:**
-  - (a) *A decidable parametric family containing all three.* The inner-split-family answer (§10) says every subfamily of Split keeps the charge invariant. If every whiskering-closed subfamily of Split is admissible with decidable equality, the marks `split_F` (for such F) together with kill and invert would be a family with `split` at the top. The menu would then be three named points of one family.
-  - (b) *Certified admissibility.* If admissibility is semi-decidable in the positive direction, a user could supply a certificate, as with (COH-cert). That depends on the exact complexity in r8, which has not been checked against this use.
-  - (c) *Meets.* Non-closure under unions matters only for heads whose objects carry different marks. The kernel already handles those by the meet of their marks.
-- **Next step:** read r8 and r9 for the exact statements behind (a) and (b), and attempt (a). If it stalls, it goes to the outbox as one general prompt (standards 11, 12). Owner: this thread.
+### 3.1 What r8 and r9 show, exactly
+
+- r8 Response 1: admissibility of a finite *signature extension* is undecidable (Adian–Rabin). On the original signature, the set of single Horn laws whose addition to T₁₂ is admissible is **co-r.e.-hard**.
+- r9 Response 4: admissibility over V is not closed under finite unions.
+- Consequences for generalizations of the menu:
+  - "Any law set, decided by the kernel" is excluded.
+  - "Any law set, with a user-supplied admissibility certificate" (§0's candidate (b)) is excluded as well. A co-r.e.-hard set is not r.e., so no sound and complete positive certificate system exists. That rules out a second generalization, not every generalization.
+  - Both results are about **arbitrary** law sets. Neither applies inside a family that has one common admissibility invariant.
+
+### 3.2 Inside Split, both obstructions disappear
+
+The inner-split-family answer (verified 2026-12-14, S48(a)), §10: *"The proof works with the new charge table even if some split schemas are omitted: the existing equations still preserve charge, and fewer allowed replacements preserve the same directedness invariant."* It proves V + Split admissible, and the same proof covers every selection F ⊆ Split of split schemas. Hence:
+- **Every** V + F with F ⊆ Split is admissible, by one invariant. The answer states the left-only and degree-≤ 6 selections explicitly.
+- The selections are closed under unions and intersections, since a union of subfamilies of Split is again one. So r9's non-closure does not arise.
+- For an effective (decidable) selection, the answer says the finite equation enumeration stays effective, so equality and reachability stay decidable. It states this for its two examples. The uniform statement for every decidable F is the reading to check.
+
+**Proposal (S55).** Replace the single mark `split` by a parametric mark `split_F`, where F ranges over a decidable language of split-schema selections (for example: sides ⊆ {left, right}, a set of inner cuts, a degree range). `split` is the top element F = Split. The entailments are `split_F ⇒ split_G` for G ⊆ F, and `ord` ⇒ `split_F` for every F. A head whose objects carry different marks uses the meet, which is again a selection.
+- *Why this does not reverse S48.* S48 removed `lsplit`/`rsplit` because the two degree-4 splits came from T₁₂ and were not canonical. It removed option D because admissibility of arbitrary laws is undecidable. The parametric family is option C (one mark for the whole composite-crossing family), taken in its most general version (standard 4). That is the version S48's own overturn condition points to. It does not bring back T₁₂'s two named laws as special atoms.
+- *Limit closure (link with S54).* ParObsSplit_F is closed under genuine lax limits whenever F is closed under the two entry observations, postwhiskering and the cut-0 principal. The proof is Part C with F in place of Split. A degree-bounded selection is **not** closed under the observations, since a principal raises the degree. So the marks that act through limits (T-lim) are the observation-closed selections, and the others act on acceptance only. That is a real restriction, with a reason.
+- *Open:* (i) an independent check of the §10 reading: admissibility of every F ⊆ Split, and decidability for every decidable F; (ii) which natural selections are observation-closed (left-only, right-only, cuts ≥ c are the candidates); (iii) the spec and Agda change. Owner: this thread.
+
+### 3.3 What remains of the menu
+
+- `ord` and `iord` kill and invert the inner letters. `split_F` equates the observed pairs of F when they are parallel. With S54 this is one grid: a relation (identity, invertible, equal-when-parallel) on a family of observed cells (inner letters, or Split_F).
+- The grid has an empty corner: "the Split_F comparison cells are invertible" (an `isplit_F`). It would act on the mark judgment only, as `iord` does, since inverting creates loops. It needs a comparison cell between the two sides of a split law in V, and V has none, because Split's two sides are parallel and unrelated there. So `isplit_F` is not definable over V. This is a reason, not a gap.

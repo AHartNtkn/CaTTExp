@@ -8,12 +8,19 @@ Names follow `notes/conventions.md` §3.2: A\C has evaluation (A, A\C ▸ C), ta
 
 **Rule.**
 ```
-(GB-form)   Γ ⊢ A : ⋆    Γ ⊢ B : ⋆   ⟹   Γ ⊢ A ⊗ B : ⋆,   Γ ⊢ A\B : ⋆,   Γ ⊢ B/A : ⋆
+(GB-form)   Γ ⊢ A : ⋆    Γ ⊢ B : ⋆   ⟹   Γ ⊢ A ⊗ B : ⋆,   Γ ⊢ A\B : ⋆,   Γ ⊢ B/A : ⋆,   Γ ⊢ A\ᵐB : ⋆
 Γ ⊢ t : (X₁, …, Xₙ ▸ Z)        n ≥ 0; a map X₁ ⊗ … ⊗ Xₙ → Z, the list never bracketed
 ```
 - With n = 1 a multimap is an ambient 1-cell. With one shape input it is a **shape diagram**: (⟦Δ⟧ ▸ C) is a map out of chapter 7's free object ⟦Δ⟧ = μ(Δ_Δ), i.e. a Δ-shaped diagram in C. A point ( ▸ C) is a map out of the unit, which is ⊤ = lim_ε, i.e. an element ⊤ → C of chapter 6.
 - A **time slot** is an input position holding a representable ⟦Θ⟧. (B, ⟦Dᵏ⟧ ▸ C) is a lax k-cell between maps B → C; (⟦Dᵏ⟧, B ▸ C) is an oplax one; a slot between two data inputs gives mixed cells. Faces are restrictions along ⟦s⟧, ⟦t⟧ : ⟦Dᵏ⁻¹⟧ → ⟦Dᵏ⟧.
 - **Invertible cells** are the `inv` mark of chapter 3 at a time slot, in any gap. A cell (Z, ⟦Dᵐ⟧, Z′ ▸ C) is `inv` iff its full currying, the m-cell (⟦Dᵐ⟧ ▸ Z\(C/Z′)) given by the left and right rows, has chapter 3's `inv`. This is a definition, not a second mechanism, and it does not depend on the gap or on the order of currying. In the rightmost gap it is the earlier reading (an extra slot all of whose cells are invertible). (OBJ-k) and (T-fill) read the slot in any gap: a cell at a time slot whose output is C, with `C grpd_k` (resp. `C trunc n`) and hom-dimension ≥ k (resp. level ≥ n + 1), is `inv` (resp. has fillers). Ledger S49(f), S51(b)(2); `notes/vestigial-review.md` §10.
+- **Gap marks** (ledger S53, adopted 2026-12-15; `notes/no-go-reexamined.md` §1, independent check §4.1). For a multimap t : (L, P, Q, R ▸ Z), where P and Q are consecutive nonempty **blocks** of inputs, `t mix(P|Q)` says that the full currying (⊗P, ⊗Q ▸ L\(Z/R)) inverts every mixed cell: the image of u_p ⊗ u_q along every pair of maps Dᵖ → ⊗P, D^q → ⊗Q with p, q ≥ 1. With singleton blocks this is a mark on one gap. The mark is a U1-style mark judgment with these clauses, each syntax-directed:
+  - *declared:* a hypothesis may be declared with a gap mark, and a substitution must certify it;
+  - *target (graded):* ⊗P `linv_p`, ⊗Q `linv_q` (read factorwise: every input of the block, with p, q the minima) and Z `grpd_{p+q}` (p, q ∈ {1, …, ∞}). The clause reads the actual target Z at every gap, because Cat_{k−1} is an exponential ideal for both Gray homs (Campion Thm 3.14), so L\(Z/R) is `grpd_{p+q}` when Z is. Sound by Theorem 1.3 of `notes/conjectures/answered/gray-cartesian-locality-classes-2026-12-15.md` with C1′;
+  - *source:* some input of P, or of Q, is `grpd_1`. Sound by `notes/vestigial-review.md` Proposition 9.3: κ is then an equivalence;
+  - *closure:* the mark survives every cut into L, R, P or Q (precomposition preserves inverted cells; a multi-input cut into a slot of P enlarges the block P), and every cut along κ (below) produces it;
+  - *cells:* for a cell at a time slot, the mark is read on the cell itself, with its slot inside the curried target, never on its endpoints alone. Marked endpoints do not give a marked cell: the marked hom is not locally full (corrected C1″, `notes/conjectures/gray-vs-cartesian.md` researcher §7).
+  A witnessed introduction of the gap mark, from inverse data at generic mixed cells, is proposed and open (S53).
 - **Substitution** is planar, as in a planar multicategory. An L substitution σ : Θ′ → Θ restricts a time slot along ⟦σ⟧, so composition inside a one-hole hom is L's coherence with its side condition (computed in V, with `ord` objects killed, chapter 2, §2.3).
 - **One sort of objects (decided 2026-12-14, `notes/design-decisions.md` §10; ledger S40).** The shapes ⟦Θ⟧ in multimap types are chapter 7's free objects, not a separate probe sort. Any object, a free object included, may stand in any input or output position, and context entries are unrestricted. The unit of the tensor is ⊤ = lim_ε, which is terminal (amendment A1: every multimap space into the unit is contractible, because ⊤ has `uni`), and ⟦D⁰⟧ ≃ ⊤ by Yoneda. The former two-sort reading, and the rule GB-shape that bridged it, are retired (§8.8).
 
@@ -28,7 +35,9 @@ Names follow `notes/conventions.md` §3.2: A\C has evaluation (A, A\C ▸ C), ta
 (GB-evr)    (A C : ⋆)  ⊢  e^r_{A,C} : (C/A, A ▸ C)
 (GB-probe)  ⊢  p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧)      for pasting shapes Δ, Θ
 (GB-pt)     ⊢  pt : ( ▸ ⟦D⁰⟧)
+(GB-evm)    (A C : ⋆)  ⊢  e^m_{A,C} : (A, A\ᵐC ▸ C)  with  e^m mix(A|A\ᵐC)
 ```
+A\ᵐC is the **marked residual**, the left residual restricted to the marked multimaps. In Cat_ω it is the cartesian Fun(A, C), a sub-object of A\C that is not locally full (C1″ as corrected).
 Δ ⊗ Θ in (GB-probe) is the Gray tensor of contexts (chapter 5, §5.3), and p is its pair of inclusions.
 
 ## 8.3 Rows, cuts and directed cuts
@@ -42,6 +51,10 @@ Names follow `notes/conventions.md` §3.2: A\C has evaluation (A, A\C ▸ C), ta
 | unit at slot i | (L, ⟦D⁰⟧, R ▸ Z) | (L, R ▸ Z) | x ∘ᵢ pt |
 | left evaluation | (Φ ▸ A\C) | (A, Φ ▸ C) | e^ℓ ∘ (1_A, x) |
 | right evaluation | (Φ ▸ C/A) | (Φ, A ▸ C) | e^r ∘ (x, 1_A) |
+| product at slot i (×-out) | (L, A × W, R ▸ Z) | (L, A, W, R ▸ Z) with mix(A\|W) | x ∘ᵢ κ_{A,W} |
+| marked evaluation | (Φ ▸ A\ᵐC) | (A, Φ ▸ C) with mix(A\|Φ) | e^m ∘ (1_A, x) |
+
+For the last two rows, B is the marked multimap space: the ball b of (GB-cut) and the cell b of (GB-dcut) must carry the mark, read on b itself (§8.1, *cells*). κ_{A,W} : (A, W ▸ A × W) is the comparison of §9.6, given by ×'s `uni` from the projections. (×-out) has no premise on A, W or Z.
 
 A time slot in Φ stays in its gap: a cut never moves a directed time past the bound object.
 
@@ -71,7 +84,11 @@ At n = 0, c is currying (or factorization) and ε : r(c) ⊨ b. At n = 1 with b 
 
 **Source.** `notes/closed-structure.md` F.7.4 §2–4, §7; `notes/design-decisions.md` §3; ledger D7, D7c–D7g.
 
-**Further row (chapter 9, §9.6).** L-× is added to the five rows above (`notes/design-decisions.md` §8): contraction, maps out of A × W into a `grpd_2` target are multimaps (A, W ▸ B). Weakening, (L, ⊤, R ▸ Z) ≃ (L, R ▸ Z), is the unit row itself, since the unit is ⊤ (one sort, §8.1); before 2026-12-14 it needed the bridge rule GB-shape (§8.8). With them, function sets are A\B and F8 is derived. Without them the kernel has no projection out of ⊗ (graded countermodel, `notes/ordinary-math.md` Theorem 6.4).
+**The product rows (chapter 9, §9.6; ledger S53).** (×-out) and the marked evaluation are rows like the others. They replace the former L-× row: × is ⊗ with its mixed cells inverted (C1′), so maps out of A × W are the multimaps (A, W ▸ Z) with the gap marked. L-× in every premise form is (×-out) followed by the target or source clause of the gap mark. Weakening, (L, ⊤, R ▸ Z) ≃ (L, R ▸ Z), is the unit row itself, since the unit is ⊤ (one sort, §8.1). With these rows, function sets are A\ᵐB and F8 is derived at every pair (§9.6). Without them the kernel has no projection out of ⊗ (graded countermodel, `notes/ordinary-math.md` Theorem 6.4).
+
+**Semantics of the product rows.** (×-out) at every gap: by the left and right rows, (L, A × W, R ▸ Z) ≃ (A × W ▸ L\(Z/R)), and C1′ with target L\(Z/R) says maps A × W → X are exactly the maps A ⊗ W → X that invert the mixed cells (`notes/conjectures/gray-vs-cartesian.md`, researcher proof verified 2026-11-18). The marked evaluation: representing the marked multimaps gives Map(X, A\ᵐC) ≃ Map(A × X, C), so A\ᵐC is the cartesian Fun(A, C) by Yoneda, and its r-cells are the strong ones of the corrected C1″ (the mark tests boundary faces too). **Model scope:** C1′ is proved for the inductive Cat_ω and every finite n (Campion's cube density), and holds in the coinductively complete model by transfer through its reflector (Campion Thm 3.14, Cor. 3.15).
+
+**Status.** Soundness: **proved** relative to C1′ (verified answer) and the locality-classes answer (verified); independent check passed 2026-12-15 (`notes/no-go-reexamined.md` §4.1). Agda: `Gray/Biclosed/ProdMarked.agda` (binary, L and R empty, no time slot, 1-truncated, honesty review passed with fixes): (×-out) as `MixRow`, the graded clauses, the derivation of FunSetsLoc's graded row (`clauses⇒graded`), and F8 at every pair from the marked residual (`ExpMix`). Block gaps, cuts at every gap and the cell-level reading are not in Agda (ledger S53).
 
 ## 8.4 Derived rules
 
@@ -95,7 +112,7 @@ A **pure judgment** is (⟦Δ₁⟧, …, ⟦Δₖ⟧ ▸ ⟦Θ⟧) in a context
 
 ## 8.6 What the closed structure does not change
 
-L's coherence rule and its side condition (chapter 2, §2.3); the marks of chapter 3; the pseudo hom (cartesian, `notes/internal-hom.md` §5.4–5.5).
+L's coherence rule and its side condition (chapter 2, §2.3); the marks of chapter 3. The pseudo (cartesian) hom of `notes/internal-hom.md` §5.4–5.5 is A\ᵐC (§8.2), so it is not a separate construction.
 
 ## 8.7 Dualities
 

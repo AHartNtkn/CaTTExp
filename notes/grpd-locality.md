@@ -158,3 +158,58 @@ The question was whether one coreflective principle ("the inclusion of `grpd_k` 
 - 𝒬 separates them. (O-colim) holds there, because colimits are pointwise and so are the marks. The source premise fails (y(1) ⊗ y(1) = y(2)). So (O-colim) does not derive the source premise in any formulation that 𝒬 satisfies.
 
 **Outcome.** The source premise and (O-colim) are independent. The source premise survives as the p = ∞ case of the graded row ("Remove vestigial design elements"). No further work is owed here.
+
+## 9. A uniform introduction rule for `grpd_k` and `trunc n` (S51(d), 2026-12-15)
+
+§5.2 showed that (T-hom), (T-hom⁻), (T-lim) and (T-unit) are the finitary introduction rules of the locality class. They stay rules only because the kernel has no generic introduction for these marks. This section proposes such an introduction, in CaTT style.
+
+### 9.1 The rules
+
+```
+(GRPD-intro)  Γ, X : ⋆, α : a cell of hom-dimension k in 𝒦(X, C)  ⊢  w : (inverse data for α, as in inv-intro)
+              ───────────────────────────────────────────────────────────────────────────────
+              Γ ⊢ C grpd_k
+
+(TRUNC-intro) Γ ⊢ C grpd_{n+1}      (omitted for n ≤ −1)
+              Γ, X : ⋆, u, v : parallel cells of level n + 1 in 𝒦(X, C)  ⊢  f : u → v,  w : (inverse data for f)
+              ───────────────────────────────────────────────────────────────────────────────
+              Γ ⊢ C trunc n
+```
+- X, α, u and v are fresh **generic** variables. The witnesses are terms of the extended context, given explicitly. This is an internal Lawvere-style ∀, which standard 5 allows. There are no definitional equations and no new judgment form.
+- *Finitary.* Only one level is quantified (k, respectively n + 1). The higher levels come from genericity in X: a higher cell into C is a level-k cell of 𝒦(X′, C) for X′ := X ⊗ Dʲ, through the collapse D^j ⊗ Dᵏ → D^{j+k} (the map q of ordinary-math.md Proposition 6.6(ii), iterated). See §9.3 for what this needs.
+- *Not Prop. 8.2's collapse.* marking-alternatives.md Prop. 8.2 shows that a generic-cell intro for `ps` collapses `ps` into `inv`. That is because the generic cell y sits *before* t in the same composite, so y ⊗ t is invertible only when t is. Here the generic cells are cells *into* C from a generic X, and a witness exists exactly when the structure of C provides one. For a bare object variable C no witness exists, which is correct. For ⊤, a limit, a hom or a residual, one does (§9.2). So the intro is sound and not vacuous (§9.3).
+
+### 9.2 What it derives [sketch]
+
+Each per-former clause becomes a derivation: produce the witness term in the generic context.
+- **(T-unit), ⊤ half.** Generic u, v into ⊤: the filler and its inverse data come from ⊤'s `uni`.
+- **(T-lim), any marking.** Generic u, v : X → lim D at level n + 1. Compose with the legs to get parallel pairs into each D_v, and fill them by (T-fill) at D_v. The cone cells need fills at higher levels at D_v (a k-generator's entry has level n + 1 + k), which (T-fill) at D_v gives at every level. `uni` of the limit assembles the filler, and its inverse comes the same way. The same works for `grpd_k`, using (OBJ-k) at each D_v.
+- **(T-hom).** Generic u, v into Hom_C(a, b) at level n become slot-last cells (Y, ⟦Dⁿ⁺¹⟧ ▸ C) via the probe-pair row and the end collapse (§5.2). Fill them by (T-fill) at C at level n + 1 and transpose back.
+- **(T-hom⁻), n = −1 and n ≥ 1.** Generic u, v into C at level n + 1 are, by the lax cotensor, parallel cells into [⟦D¹⟧, C] over their boundary. The relative premise fills them in the fibre (Lemma 5.2's suspension bookkeeping, Agda `HomClauses`). At n = 0 the premise `C grpd_1` supplies (TRUNC-intro)'s first line, which is exactly the spec's extra premise.
+- **(T-exp), left residual.** Generic u, v into A\B at level n + 1 are cells of 𝒦(A ⊗ X, B) with the slot last. Fill by (T-fill) at B and transpose. **Right residual:** cells into B/A are mixed cells, so this case also needs the any-gap use rules (S51(b)(2), "Remove vestigial design elements").
+- **Entailments** `trunc n ⇒ grpd_{n+1}` and `grpd_k ⇒ grpd_{k′}` (k ≤ k′) follow from the intros directly.
+- **Not derived:** (O-init), (O-init-g), (O-pd), (T-init), (O-colim) and the Trunc_n constructor. These are facts about particular objects. Their witnesses would need induction over the object, which INIT supplies in some cases (T-init through INIT's universal property is plausible but not attempted).
+
+### 9.3 Soundness
+
+Soundness asks: if the witnesses exist in every model for generic X, is C semantically `grpd_k` (respectively `trunc n`)?
+- **(GRPD-intro).** The premise gives that every hom-dimension-k cell of every 𝒦(X, C) is invertible. To get dimension k + j, take X′ = X ⊗ Dʲ and the cell β ∘ (X ⊗ q). This is a k-cell of 𝒦(X ⊗ Dʲ, C) whose lax-naturality component at the top cell of Dʲ is β. So soundness reduces to:
+
+  **Lemma L.** In the lax hom 𝒦(Y, C), a cell that is invertible has invertible components, including its lax-naturality cells.
+
+  *Proved for strict 2-categories (here):* let φ : F ⇒ G and ψ : G ⇒ F be lax transformations out of D¹ = {a → b}, with ψφ = 1 and φψ = 1. The naturality cell of the composite is the pasting (ψ_b ▷ φ_f) · (ψ_f ◁ φ_a), and it is the identity. Since φ_a and φ_b are invertible, the cell φ_b ▷ ψ_f ◁ φ_a, whiskered by the inverses, is a two-sided inverse of φ_f. *Open in Cat_ω:* the same for Campion's lax homs at every dimension (§9.5, outbox).
+- **(TRUNC-intro).** With `grpd_{n+1}` already given, all cells above level n are invertible. What remains is that level-(n+1) fills for every X give fills at every higher level. For ∞-groupoid targets this is the classical based-mapping-space argument: take X a sphere, and π_k of a mapping space contains π_{k+1} of the target. In the directed case the fill obtained at X ⊗ D¹ has to restrict to identities on the ends, and the argument for that does not go through in-house (attempted 2026-12-15: a filler of u ∘ q to v ∘ q in 𝒦(X ⊗ D¹, C) need not factor through q). **Open; outbox §9.5.** A fallback that is sound now: quantify (TRUNC-intro) over every level m ≥ n + 1 as a generic m. That needs the level as an internal parameter, which the kernel does not have, so the fallback is not a kernel rule.
+
+### 9.4 Decidability
+
+- The intros carry explicit witnesses, so checking an intro instance is type checking in an extended context, which is decidable as in CaTT. No search is needed.
+- The per-former clauses (T-lim), (T-hom), (T-hom⁻), (T-unit), (T-exp) stay as syntax-directed shortcuts. Once §9.2 is checked they become *admissible*: each instance is an intro instance with a canonically constructed witness. The syntax-directed decision procedure for marks is therefore unchanged. The intro only adds marks that the clauses cannot reach, in the same way that (COH-cert) relates to the `inv` clauses.
+- *Gain.* One primitive per mark (plus the use rules) instead of one clause per former. A new former gets its h-level from the intro, with no new clause.
+
+### 9.5 Status and next steps
+
+- (GRPD-intro): sound given Lemma L. Lemma L is proved for strict 2-categories and open in Cat_ω.
+- (TRUNC-intro): soundness open (§9.3).
+- Derivations §9.2: sketch.
+- Posed as the outbox prompt `conjectures/outbox/generic-cell-characterization-of-truncation.md`. It asks for the general statement: does "every level-m cell (respectively parallel pair) of 𝒦(X, C), for every X, is invertible (respectively has an invertible filler)" at the single level m characterize Cat_{m−1} (respectively the m−1-truncated objects) in Cat_ω, with Lemma L as part (a)?
+- Agda (standard 9, S51(d)(2)): Lemma L for strict 2-categories, and the derivations of §9.2 over an abstract interface, after soundness settles.

@@ -78,3 +78,23 @@ Forest–Mimram, *Rewriting in Gray categories with applications to coherence* (
 the FSCD 2018 paper has the invertible version. Remaining toward Part A §1 in all degrees: lower
 positive cuts (placements), strict ω-homs, the Gray tensor composition (S50(b) and a formal
 ω-dimensional Gray tensor).
+
+## Next (2026-12-15): lax Gray 3-categories as Gray-enriched categories with 2-truncated homs
+
+The Gray tensor thread's cellwise characterization is merged (PR 867, `GrayTensor/CellwiseExist.agda`
+`AtomBim`, `Cellwise.agda`; word-system bridge `CellwiseWords.fromW`, PR 869). The general
+construction from a V-algebra needs hom ω-categories (interchange at every cut, S50(b) step 3) and
+atom values in every bidegree (S50(b)); the planned 5d input (Crans' presentation: generators on globe
+pairs, boundaries the explicit 5b words, compatibility with composition and identities in each
+variable, congruence) reduces the data to globe pairs. For 2-truncated homs only bidegrees i, j ≤ 2
+are non-trivial, so the target is: every model with r, t, ι trivialized (`Gray3.lax-gray`) gives a
+`GrayCat` with 2-truncated homs.
+
+- **H1 (done):** `Strict/TruncCat.agda`: `CatT≈ k` (single-set strict k-category up to ≈) and
+  `ToOmega.toω : CatT≈ k → ωCat≈` (indices ≥ k trivial).
+- **H2:** an abstract setoid 2-sesquicategory with strict interchange gives a `CatT≈ 2` (the horizontal
+  composite of 2-cells defined by whiskering), then the hom of a model is such a sesquicategory (SigP
+  sesqui schemas in degrees ≤ 3; interchange from ι trivialized, `faces-agreeM`).
+- **H3:** the globe-pair data for 5d from χ, r, t (and W for (2,2), via `GrayAtoms`), with (b), (c)
+  checked against FM's axioms (`Gray3.gray3`), once 5d's interface is fixed.
+- **H4:** composition bimorphism, associativity and units: the `GrayCat` fields.

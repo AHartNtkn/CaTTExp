@@ -705,6 +705,7 @@ import CaTTExp.Dag.ConeSim
 import CaTTExp.Dag.ConeRun
 import CaTTExp.Dag.ConeOracle
 import CaTTExp.Strict.GrayTensor.OmegaS
+import CaTTExp.Strict.TruncCat
 import CaTTExp.Strict.GrayTensor.Shape
 import CaTTExp.Strict.GrayTensor.Resize
 import CaTTExp.Strict.GrayTensor.ShapeNu

@@ -20,7 +20,9 @@
 -- The two sides must then agree level by level as sets of words. The
 -- reading commutes with interpreting the letters (GrayTab.ev-hom), so
 -- the check covers every instance. All operations and schemas of P
--- through degree four pass (`opsP-ok`, `eqsP-ok`, by computation).
+-- through degree four pass (`opsP-ok`, `eqsP-ok`, by computation), and
+-- so do the degree-5 tagged operations and the top-cut squares in
+-- degrees 2 to 6 (`ops5-ok`, `ModelG5`; S50 (b) step 2).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Join.Quiver using (_⊎_; inj₁; inj₂; Dec; yes; no)
@@ -113,11 +115,14 @@ module _ {O K : Set} where
                        (λ e → if-true (zero-true e) , if-true (zero-true e))
 
   clean-cmAll : ∀ o (X Y : Tab O K) → Clean (cmAll o X Y)
-  clean-cmAll chiO  X Y = clean-apply (cmpSh chiO) (in4 (Eval.ev (env X Y) cmNone (fst (bounds chiO))) (Eval.ev (env X Y) cmNone (snd (bounds chiO))) X Y)
-  clean-cmAll rO    X Y = clean-apply (cmpSh rO) (in4 (Eval.ev (env X Y) cmOnlyChi (fst (bounds rO))) (Eval.ev (env X Y) cmOnlyChi (snd (bounds rO))) X Y)
-  clean-cmAll tO    X Y = clean-apply (cmpSh tO) (in4 (Eval.ev (env X Y) cmOnlyChi (fst (bounds tO))) (Eval.ev (env X Y) cmOnlyChi (snd (bounds tO))) X Y)
-  clean-cmAll iotaO X Y = clean-apply (cmpSh iotaO) (in4 (Eval.ev (env X Y) cmOnlyChi (fst (bounds iotaO))) (Eval.ev (env X Y) cmOnlyChi (snd (bounds iotaO))) X Y)
-  clean-cmAll hO    X Y = clean-apply (cmpSh hO) (in4 (Eval.ev (env X Y) cmOnlyChi (fst (bounds hO))) (Eval.ev (env X Y) cmOnlyChi (snd (bounds hO))) X Y)
+  clean-cmAll chiO  X Y = clean-apply (cmpSh chiO) (in4 (Eval.ev (env X Y) cmNone tgNone (fst (bounds chiO))) (Eval.ev (env X Y) cmNone tgNone (snd (bounds chiO))) X Y)
+  clean-cmAll rO    X Y = clean-apply (cmpSh rO) (in4 (Eval.ev (env X Y) cmOnlyChi tgNone (fst (bounds rO))) (Eval.ev (env X Y) cmOnlyChi tgNone (snd (bounds rO))) X Y)
+  clean-cmAll tO    X Y = clean-apply (cmpSh tO) (in4 (Eval.ev (env X Y) cmOnlyChi tgNone (fst (bounds tO))) (Eval.ev (env X Y) cmOnlyChi tgNone (snd (bounds tO))) X Y)
+  clean-cmAll iotaO X Y = clean-apply (cmpSh iotaO) (in4 (Eval.ev (env X Y) cmOnlyChi tgNone (fst (bounds iotaO))) (Eval.ev (env X Y) cmOnlyChi tgNone (snd (bounds iotaO))) X Y)
+  clean-cmAll hO    X Y = clean-apply (cmpSh hO) (in4 (Eval.ev (env X Y) cmOnlyChi tgNone (fst (bounds hO))) (Eval.ev (env X Y) cmOnlyChi tgNone (snd (bounds hO))) X Y)
+
+  clean-tgAll : ∀ t (X Y : Tab O K) → Clean (tgAll t X Y)
+  clean-tgAll t X Y = clean-apply (opSh t) _
 
   dm-cmAll : ∀ o (X Y : Tab O K) → dm (cmAll o X Y) ≡ cmpDim o
   dm-cmAll chiO  X Y = refl
@@ -130,7 +135,7 @@ module _ {O K : Set} where
   -- dimension, given that the generators' tables are.
   module _ (gt : Nat → String → Tab O K)
            (gc-clean : ∀ d x → Clean (gt d x)) (gc-dm : ∀ d x → dm (gt d x) ≡ d) where
-    private ev = Eval.ev gt cmAll
+    private ev = Eval.ev gt cmAll tgAll
 
     clean-ev : ∀ u → Clean (ev u)
     clean-ev (v d x)       = gc-clean d x
@@ -141,8 +146,7 @@ module _ {O K : Set} where
     clean-ev (lft k n x y) = clean-apply (lftSh k n) (in2 (ev x) (ev y))
     clean-ev (rgt k n x y) = clean-apply (rgtSh k n) (in2 (ev x) (ev y))
     clean-ev (cmp o x y)   = clean-cmAll o (ev x) (ev y)
-    -- placeholder: opT is outside P (degree ≤ 4); no reading of it is claimed
-    clean-ev (opT t x y)   = clean-apply (idSh (tagBase t)) (in1 (ev x))
+    clean-ev (opT t x y)   = clean-tgAll t (ev x) (ev y)
 
     dm-ev : ∀ u → dm (ev u) ≡ dim u
     dm-ev (v d x)       = gc-dm d x
@@ -157,7 +161,7 @@ module _ {O K : Set} where
 
 -- The reading commutes with substitution.
 sub-ev : ∀ {O K} (gt : Nat → String → Tab O K) (σ : Sub) u →
-         Eval.ev gt cmAll (sub σ u) ≡ Eval.ev (λ _ x → Eval.ev gt cmAll (σ x)) cmAll u
+         Eval.ev gt cmAll tgAll (sub σ u) ≡ Eval.ev (λ _ x → Eval.ev gt cmAll tgAll (σ x)) cmAll tgAll u
 sub-ev gt σ (v d x)       = refl
 sub-ev gt σ (sF n x)      = cong (λ X → apply (faceSh false n) (in1 X)) (sub-ev gt σ x)
 sub-ev gt σ (tF n x)      = cong (λ X → apply (faceSh true n) (in1 X)) (sub-ev gt σ x)
@@ -166,7 +170,7 @@ sub-ev gt σ (comp n x y)  = cong₂ (λ X Y → apply (compSh n) (in2 X Y)) (su
 sub-ev gt σ (lft k n x y) = cong₂ (λ X Y → apply (lftSh k n) (in2 X Y)) (sub-ev gt σ x) (sub-ev gt σ y)
 sub-ev gt σ (rgt k n x y) = cong₂ (λ X Y → apply (rgtSh k n) (in2 X Y)) (sub-ev gt σ x) (sub-ev gt σ y)
 sub-ev gt σ (cmp o x y)   = cong₂ (cmAll o) (sub-ev gt σ x) (sub-ev gt σ y)
-sub-ev gt σ (opT t x y)   = cong (λ X → apply (idSh (tagBase t)) (in1 X)) (sub-ev gt σ x)
+sub-ev gt σ (opT t x y)   = cong₂ (tgAll t) (sub-ev gt σ x) (sub-ev gt σ y)
 
 ------------------------------------------------------------------------
 -- Symbolic letters and the table of a schema variable.
@@ -204,7 +208,7 @@ varTab d x = tab d (S0 x) (if d ==ℕ 0 then S0 x else T0 x)
                  (if d ==ℕ 0 then [] else letter (Top x))
 
 symEv : Tm → Tab Sym GL
-symEv = Eval.ev varTab cmAll
+symEv = Eval.ev varTab cmAll tgAll
 
 ------------------------------------------------------------------------
 -- Rewrite rules from support equalities.
@@ -376,7 +380,7 @@ module Sound (gt : Nat → String → Tab String String)
              (gc-clean : ∀ d x → Clean (gt d x)) (gc-dm : ∀ d x → dm (gt d x) ≡ d) where
 
   evG : Tm → Tab String String
-  evG = Eval.ev gt cmAll
+  evG = Eval.ev gt cmAll tgAll
 
   module _ (σ : Sub) where
     ρo : Sym → String
@@ -426,7 +430,7 @@ module Sound (gt : Nat → String → Tab String String)
     main : ∀ u → Leaves u → evG (sub σ u) ≈T mapT (symEv u)
     main u h =
       ≈T-trans (≡⇒≈T (sub-ev gt σ u))
-        (≈T-sym (ev-hom {varTab} {λ _ x → evG (σ x)} {cmAll} {cmAll} cmAll-hom cmAll-cong u
+        (≈T-sym (ev-hom {varTab} {λ _ x → evG (σ x)} {cmAll} {cmAll} {tgAll} {tgAll} cmAll-hom cmAll-cong tgAll-hom tgAll-cong u
                   (λ m → var-ok _ _ (h m))))
 
     Dims : List Tm → Set
@@ -629,7 +633,7 @@ tabEq-sound X Y cX cY t0 =
 
 module GenCheck (gens : List Gen) where
   evGen : Tm → Tab String String
-  evGen = Eval.ev (genTab gens) cmAll
+  evGen = Eval.ev (genTab gens) cmAll tgAll
 
   okGenD : Gen → Nat → Bool
   okGenD g zero    = true
@@ -687,7 +691,7 @@ module ModelG (ops : List OpSpec) (eqs : List Schema) (gens : List Gen)
         let ap = OpSpec.applied o
             t  = ∧-snd {okTgtG o} (∧-snd {okSrcG o} (op-ok m))
         in ≈T-trans (≡⇒≈T (sub-ev (genTab gens) σ ap))
-             (≈T-trans (ev-cong {gen = λ _ x → evG (σ x)} {gen′ = λ _ x → evG (τ x)} {cm = cmAll} cmAll-cong ap
+             (≈T-trans (ev-cong {gen = λ _ x → evG (σ x)} {gen′ = λ _ x → evG (τ x)} {cm = cmAll} {tg = tgAll} cmAll-cong tgAll-cong ap
                           (λ {d} {x} lm → leaf-pw o σ τ pw (∈-all (leafOK (OpSpec.args o)) (leaves ap) (∧-fst t) lm)))
                 (≡⇒≈T (sym (sub-ev (genTab gens) τ ap))))
     ; sat-eq   = λ {e} {σ} m ha hg →
@@ -729,6 +733,49 @@ eqsP-ok = tt
                      ((tF 1 (tF 2 (v 2 "x")) , sF 1 (sF 2 (v 2 "y"))) ∷ [])
                      (cmp chiO (v 2 "x") (v 2 "y")) (cmp chiO (v 2 "y") (v 2 "x"))) ≡ false
 χ-swap = refl
+
+------------------------------------------------------------------------
+-- Degree five (S50 (b), step 2). The tagged operations get their Gray
+-- reading (GrayTab.tgAll): levels below the top from their boundary
+-- terms, top = Gray tensor of the arguments at cut 0, empty at a
+-- positive cut. The six degree-5 operations (the five of `rules` but
+-- δ, and h₁) and the top-cut squares in degrees 2 to 6 (δ = squareOp 4)
+-- pass the same symbolic check: their two boundary terms are parallel
+-- 4-cells (resp. (m−1)-cells) in the Gray reading, under their guards.
+-- So P plus these operations has a Gray model on every generator list
+-- with globular faces (ModelG5). The tops of tagged cells are not
+-- tested by any check (no boundary or equation reads them).
+
+ops5 : List OpSpec
+ops5 = ruleOps ++ squareOp 2 ∷ squareOp 3 ∷ squareOp 4 ∷ squareOp 5 ∷ squareOp 6 ∷ []
+
+ops5-ok : T (all okOp ops5)
+ops5-ok = tt
+
+private
+  all-++ : ∀ {A : Set} (p : A → Bool) xs ys → T (all p xs) → T (all p ys) → T (all p (xs ++ ys))
+  all-++ p []       ys _ q = q
+  all-++ p (x ∷ xs) ys h q with p x
+  ... | true  = all-++ p xs ys h q
+  ... | false = h
+
+module ModelG5 (gens : List Gen) (gens-ok : T (all (GenCheck.okGen gens) gens)) =
+  ModelG (opsP ++ ops5) (equationsUpTo 4) gens (all-++ okOp opsP ops5 opsP-ok ops5-ok) eqsP-ok gens-ok
+
+-- The check is not vacuous here either: changing the last step of h₁'s
+-- target from ι(F′, G′) to ι(F, G′) breaks parallelism of its two
+-- boundary terms in the Gray reading (their 3-target levels differ).
+h1BadTgt : Tm
+h1BadTgt = vertical (ctx (just (paste u G)) (paste X w′) nothing)
+                    (ctx nothing (paste u Y) (just (paste F′ w′)) ∷ cmp iotaO F G′ ∷ [])
+  where
+  X Y F F′ G G′ u w′ : Tm
+  X = v 4 "X" ; Y = v 4 "Y"
+  F = src X ; F′ = tgt X ; G = src Y ; G′ = tgt Y
+  u = src F ; w′ = tgt G
+
+h1-bad : okEqG (OpSpec.args h1Op) (OpSpec.guardsO h1Op) (tF 4 (OpSpec.srcO h1Op)) (tF 4 h1BadTgt) ≡ false
+h1-bad = refl
 
 ------------------------------------------------------------------------
 -- A separation FreeP0 cannot make. On

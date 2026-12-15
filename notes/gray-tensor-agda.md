@@ -174,6 +174,21 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    (b) is needed; the general statement is the researcher prompt
    `conjectures/outbox/crans-presentation-gray.md`.
 
+   **5d, composite compatibility: reduction (2026-12-15, in house).** For the binary composite
+   c : λD¹ → P = (• →f • →g •) (top generator ↦ f + g), naturality of `cell` along c ⊗ id says
+   κ₀(g ∘ f, y) ≈ cell_P(x, y) evaluated on ν(c ⊗ id)(top), and ν(c ⊗ id)(top) is the composite in
+   ν(P ⊗ λDᵠ) of ⟨f ⊗ y⟩, ⟨g ⊗ y⟩ and lower atoms. So with `GlobCell.cell` in hand, condition (b) of
+   the plan becomes a finite family: naturality along the composition maps
+   c_{n,p} : λDⁿ → λDⁿ ⊔_{λDᵖ} λDⁿ (and its mirror on the right), one equation per (n, p, q), each
+   stated with `cell` on a globular shape. What is not in house yet: (i) that every map between
+   globular shapes factors through generator-to-generator maps (done, `GlobNat`), composition maps
+   and identities (maps sending a generator to 0 are not covered by `SendsGens` either), so that
+   these equations give naturality for all maps of globular shapes; (ii) the step from globular to
+   all shapes (S ⊗ T). Both are the content of the outbox prompt `crans-presentation-gray.md`
+   (Q1–Q3); (i) is the classical generation of Θ₀-style maps between pasting diagrams by faces,
+   degeneracies and composition maps, which would need a factorization theorem for `ShapeMap`
+   between `globS` shapes in Agda. Next in house (GTEN): 4b, then (i).
+
 ## Interface agreed with the consumer (2026-12-14)
 
 - Carriers stay plain types with ≈ (no quotient); composability is up to ≈; composites are partial

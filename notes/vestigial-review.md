@@ -419,3 +419,14 @@ The coordinator pointed out that "no use is known" is not a reason to specialize
   - `Gray/Biclosed/FunSetsLoc.agda`: `LxGraded` with the single field `loc`. `graded⇒row` derives the three earlier premises as the instances (1, 1), (∞, 1) and (1, ∞). `exp-graded` gives F8 at a linv_p source and a grpd_{p+1} target.
   - Both type-checked locally (Agda 2.6.3). Independent honesty review: PASS WITH FIXES (comment, notes and spec wording); the fixes are applied.
 
+## 10. The inv mode at time slots, and (OBJ-k)/(T-fill) in every gap (S49(f), fourth item; S51(b)(2); 2026-12-15)
+
+§4.2 listed chapter 8's inv mode ("an extra slot in the rightmost gap") as a possible second invertibility mechanism. The thread "Derive L-× by defining grpd_k as local" found (`grpd-locality.md` §5.3) that the right residual B/A has no h-level clause, stated or derived. Both are settled together.
+
+- **The inv mode is a definition.** A cell (Z, ⟦Dᵐ⟧, Z′ ▸ C) is `inv` iff its full currying (⟦Dᵐ⟧ ▸ Z\(C/Z′)), through the left and right rows, has chapter 3's `inv`. Z\(C/Z′) ≅ (Z\C)/Z′, so the order of currying does not matter. In the rightmost gap (Z′ empty) this is the earlier reading. So there is one invertibility mechanism, chapter 3's `inv`, read through the rows. The mirror of chapter 8 sends the definition to itself.
+- **(OBJ-k) and (T-fill) read slots in every gap.** This widens the scope of two existing rules and adds no new rule. It is sound because Cat_{k−1} and the n-truncated objects are closed under C ↦ C/Z′. For `grpd_k`, τ_{k−1}(X ⊗ Z′) ≃ τX ⊗ τZ′ (Campion Thm 3.14). For `trunc n`, Map(X, C/Z′) ≃ Map(τ_n(X ⊗ Z′), C). The soundness argument was independently checked by the grpd-locality thread on 2026-12-15.
+- **What it derives.** The right-residual (T-exp): `B grpd_k ⟹ B/A grpd_k` and `B trunc n ⟹ B/A trunc n`, in use-rule form. A cell into B/A is, by the right row, a cell into B with the slot in the same gap, and the widened rule applies there. Left (T-exp) was already derived. With the widening, the two residuals are mirror images, as the rest of chapter 8 is.
+- **The graded L-× row** does not depend on this. Its time-slot case is a primitive row whose soundness is semantic (B/Dᵏ ∈ Cat_{p+q−1}).
+- **Agda** `Gray/Biclosed/ExpRight.agda`: over an abstract slot-cell typing, with the inv mode read through the right row and the widened use rule as hypotheses, `exp-right` derives the use rule at C // A at every gap. Type-checked locally. That the rightmost-gap rule alone does not derive it is not shown (no countermodel is encoded).
+- **S49(f) after this.** The fourth item is closed. Open: GB-pt, the unit row at ⟦D⁰⟧ and GB-probe, which need the equivalence-precomposition lemma and the INIT construction (§4.2).
+

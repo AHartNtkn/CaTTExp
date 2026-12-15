@@ -102,6 +102,7 @@ import CaTTExp.Gray.Biclosed.Steiner.LoopFreeOddExamples
 import CaTTExp.Gray.Biclosed.Mirror
 import CaTTExp.Gray.Biclosed.FunSets
 import CaTTExp.Gray.Biclosed.FunSetsLoc
+import CaTTExp.Gray.Biclosed.ExpRight
 import CaTTExp.Locality.FilteredNoKappa
 import CaTTExp.Gray.Biclosed.ShapeRow
 import CaTTExp.Gray.Biclosed.OneSort

@@ -273,11 +273,21 @@ module _ {O K : Set} where
   envO : Tag → Tab O K → Tab O K → Nat → String → Tab O K
   envO t X Y _ nm = if primStringEquality nm (argName t) then X else Y
 
-  -- no tagged operation's boundary contains a tagged operation
+  -- A tagged operation's boundary may contain tagged operations (the
+  -- unary family SigP.varT contains its predecessor and a square), so
+  -- the reading recurses, with fuel: tgF n reads the tags inside a
+  -- boundary with tgF (n − 1), and tgAll t uses fuel suc (tagBase t).
+  -- Along the unary family the fuel then drops by exactly one per
+  -- variation, so the inner tags are read as tgAll reads them; for a
+  -- boundary without tags the fuel is irrelevant.
+  tgF : Nat → Tag → Tab O K → Tab O K → Tab O K
+  tgF zero    = tgNone
+  tgF (suc n) t X Y =
+    apply (opSh t) (in4 (Eval.ev (envO t X Y) cmAll (tgF n) (OpSpec.srcO (tagOp t)))
+                        (Eval.ev (envO t X Y) cmAll (tgF n) (OpSpec.tgtO (tagOp t))) X Y)
+
   tgAll : Tag → Tab O K → Tab O K → Tab O K
-  tgAll t X Y =
-    apply (opSh t) (in4 (Eval.ev (envO t X Y) cmAll tgNone (OpSpec.srcO (tagOp t)))
-                        (Eval.ev (envO t X Y) cmAll tgNone (OpSpec.tgtO (tagOp t))) X Y)
+  tgAll t = tgF (suc (tagBase t)) t
 
 -- The leaves of a term.
 leaves : Tm → List (Nat × String)
@@ -398,10 +408,14 @@ module _ {O K : Set} where
   envO-cong : ∀ t {X X′ Y Y′ : Tab O K} → X ≈T X′ → Y ≈T Y′ → ∀ d nm → envO t X Y d nm ≈T envO t X′ Y′ d nm
   envO-cong t a b d nm = if-cong _≈T_ (primStringEquality nm (argName t)) a b
 
+  tgF-cong : ∀ n → TgCong (tgF n)
+  tgF-cong zero = tgNone-cong
+  tgF-cong (suc n) t {X} {X′} {Y} {Y′} a b = apply-cong (opSh t)
+    (in4-cong (ev-cong {envO t X Y} {envO t X′ Y′} {cmAll} {tgF n} cmAll-cong (tgF-cong n) (OpSpec.srcO (tagOp t)) (λ {d} {x} _ → envO-cong t a b d x))
+              (ev-cong {envO t X Y} {envO t X′ Y′} {cmAll} {tgF n} cmAll-cong (tgF-cong n) (OpSpec.tgtO (tagOp t)) (λ {d} {x} _ → envO-cong t a b d x)) a b)
+
   tgAll-cong : TgCong tgAll
-  tgAll-cong t {X} {X′} {Y} {Y′} a b = apply-cong (opSh t)
-    (in4-cong (ev-cong {envO t X Y} {envO t X′ Y′} {cmAll} {tgNone} cmAll-cong tgNone-cong (OpSpec.srcO (tagOp t)) (λ {d} {x} _ → envO-cong t a b d x))
-              (ev-cong {envO t X Y} {envO t X′ Y′} {cmAll} {tgNone} cmAll-cong tgNone-cong (OpSpec.tgtO (tagOp t)) (λ {d} {x} _ → envO-cong t a b d x)) a b)
+  tgAll-cong t = tgF-cong (suc (tagBase t)) t
 
 ------------------------------------------------------------------------
 -- Interpreting the letters and objects of a table.
@@ -545,10 +559,14 @@ module Hom {O O′ K L : Set} (ρo : O → O′) (ρ : K → SExp L) where
     where ≡⇒≈T : ∀ {A B : Tab O′ L} → A ≡ B → A ≈T B
           ≡⇒≈T refl = ≈T-refl
 
-  tgAll-hom : TgHom tgAll tgAll
-  tgAll-hom t X Y =
+  tgF-hom : ∀ n → TgHom (tgF n) (tgF n)
+  tgF-hom zero = tgNone-hom
+  tgF-hom (suc n) t X Y =
     apply-hom′ (opSh t) _ _ λ i →
-      ≈T-trans (in4-hom (Eval.ev (envO t X Y) cmAll tgNone (OpSpec.srcO (tagOp t)))
-                        (Eval.ev (envO t X Y) cmAll tgNone (OpSpec.tgtO (tagOp t))) X Y i)
-        (in4-cong (ev-hom {envO t X Y} {envO t (mapT X) (mapT Y)} {cmAll} {cmAll} {tgNone} {tgNone} cmAll-hom cmAll-cong tgNone-hom tgNone-cong (OpSpec.srcO (tagOp t)) (λ {d} {x} _ → envO-hom t X Y d x))
-                  (ev-hom {envO t X Y} {envO t (mapT X) (mapT Y)} {cmAll} {cmAll} {tgNone} {tgNone} cmAll-hom cmAll-cong tgNone-hom tgNone-cong (OpSpec.tgtO (tagOp t)) (λ {d} {x} _ → envO-hom t X Y d x)) ≈T-refl ≈T-refl i)
+      ≈T-trans (in4-hom (Eval.ev (envO t X Y) cmAll (tgF n) (OpSpec.srcO (tagOp t)))
+                        (Eval.ev (envO t X Y) cmAll (tgF n) (OpSpec.tgtO (tagOp t))) X Y i)
+        (in4-cong (ev-hom {envO t X Y} {envO t (mapT X) (mapT Y)} {cmAll} {cmAll} {tgF n} {tgF n} cmAll-hom cmAll-cong (tgF-hom n) (tgF-cong n) (OpSpec.srcO (tagOp t)) (λ {d} {x} _ → envO-hom t X Y d x))
+                  (ev-hom {envO t X Y} {envO t (mapT X) (mapT Y)} {cmAll} {cmAll} {tgF n} {tgF n} cmAll-hom cmAll-cong (tgF-hom n) (tgF-cong n) (OpSpec.tgtO (tagOp t)) (λ {d} {x} _ → envO-hom t X Y d x)) ≈T-refl ≈T-refl i)
+
+  tgAll-hom : TgHom tgAll tgAll
+  tgAll-hom t = tgF-hom (suc (tagBase t)) t

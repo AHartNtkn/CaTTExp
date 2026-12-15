@@ -50,6 +50,11 @@ data Tag : Set where
   sqT : Nat → Tag
   wT nLT nRT urT utT h1T : Tag
   hLT hRT kseedT jT : Tag          -- the seeds H_L, H_R, K, J
+  -- the unary family (answered presentation file §1, unary recursion):
+  -- varT side k n is the n-th variation of the top-cut square at cut k
+  -- (on (k+2)-cells), left input moving (side false) or right (true);
+  -- its moving input has dimension k+2+n, its fixed input k+2.
+  varT : Bool → Nat → Nat → Tag
 
 data Tm : Set where
   v    : Nat → String → Tm             -- a variable of the given dimension
@@ -68,8 +73,9 @@ cmpDim _    = 4
 
 -- the dimension of a tagged operation's result is suc (tagBase t)
 tagBase : Tag → Nat
-tagBase (sqT n) = n
-tagBase _       = 4
+tagBase (sqT n)      = n
+tagBase (varT _ k n) = suc (suc (k + n))
+tagBase _            = 4
 
 -- the cut along which its two operands meet
 tagCut : Tag → Nat
@@ -84,6 +90,7 @@ tagCut kseedT  = 0
 tagCut jT      = 0
 tagCut urT     = 0
 tagCut utT     = 0
+tagCut (varT _ k _) = k
 
 dim : Tm → Nat
 dim (v d _)       = d
@@ -717,6 +724,56 @@ squareOp n = opSpec ("square " & showN n) (F ∷ G ∷ []) (adjacent F G (n ∸ 
   F G : Tm
   F = v n "F" ; G = v n "G"
 
+------------------------------------------------------------------------
+-- The unary recursion (answered presentation file §1, second bullet;
+-- Uniform/UnaryRaise checks that it reproduces r, t, U_r, U_t, N_L,
+-- N_R). A stage is a principal E(x) : L(x) → T(x) as functions of the
+-- moving input x, which occurs purely once; every other use of x is an
+-- absolute face, so applying a stage to a higher cell z inserts z and
+-- reads the flanks off z at the same rank (`paste` lifts lower flanks
+-- by whiskering). Left variation by z : x⁻ → x⁺ gives
+-- E(x⁻)·T[z] → L[z]·E(x⁺); right variation swaps the two faces.
+
+record Stage : Set where
+  constructor stage
+  field
+    mdim : Nat          -- dimension of the moving input
+    E Lf Tf : Tm → Tm   -- head, source, target
+
+leftV rightV : (Tm → Tm) → Stage → Stage
+leftV head s = stage (suc (Stage.mdim s)) head
+  (λ z → paste (Stage.E s (face (Stage.mdim s) false z)) (Stage.Tf s z))
+  (λ z → paste (Stage.Lf s z) (Stage.E s (face (Stage.mdim s) true z)))
+rightV head s = stage (suc (Stage.mdim s)) head
+  (λ z → paste (Stage.Lf s z) (Stage.E s (face (Stage.mdim s) true z)))
+  (λ z → paste (Stage.E s (face (Stage.mdim s) false z)) (Stage.Tf s z))
+
+-- The top-cut square at cut k on (k+2)-cells as a stage, the other
+-- input fixed (at x of dimension k+2 its faces are sqSrcT, sqTgtT).
+sqStage : Bool → Nat → Tm → Stage
+sqStage false k G = stage (suc (suc k)) (λ x → opT (sqT (suc (suc k))) x G)
+  (λ x → paste (paste (face (suc k) false x) G) (paste x (tgt G)))
+  (λ x → paste (paste x (src G)) (paste (face (suc k) true x) G))
+sqStage true  k F = stage (suc (suc k)) (λ y → opT (sqT (suc (suc k))) F y)
+  (λ y → paste (paste (src F) y) (paste F (face (suc k) true y)))
+  (λ y → paste (paste F (face (suc k) false y)) (paste (tgt F) y))
+
+-- n variations of the square at cut k; the fixed input is the argument
+varStage : Bool → Nat → Nat → Tm → Stage
+varStage side k zero    w = sqStage side k w
+varStage false k (suc n) w = leftV  (λ x → opT (varT false k (suc n)) x w) (varStage false k n w)
+varStage true  k (suc n) w = rightV (λ y → opT (varT true k (suc n)) w y) (varStage true k n w)
+
+varOp : Bool → Nat → Nat → OpSpec
+varOp false k n = opSpec "varL" (X ∷ G ∷ []) (adjacent X G k ∷ []) (opT (varT false k n) X G)
+  (Stage.Lf (varStage false k n G) X) (Stage.Tf (varStage false k n G) X)
+  where X G : Tm
+        X = v (suc (suc (k + n))) "X" ; G = v (suc (suc k)) "G"
+varOp true k n = opSpec "varR" (F ∷ Y ∷ []) (adjacent F Y k ∷ []) (opT (varT true k n) F Y)
+  (Stage.Lf (varStage true k n F) Y) (Stage.Tf (varStage true k n F) Y)
+  where F Y : Tm
+        F = v (suc (suc k)) "F" ; Y = v (suc (suc (k + n))) "Y"
+
 private
   nthO : Nat → List OpSpec → OpSpec
   nthO _       []       = squareOp 0
@@ -731,6 +788,7 @@ tagOp hLT     = nthO 0 seedOps
 tagOp hRT     = nthO 1 seedOps
 tagOp kseedT  = nthO 2 seedOps
 tagOp jT      = nthO 3 seedOps
+tagOp (varT b k n) = varOp b k n
 tagOp t       = firstO (ruleOp t (ruleAt t rules))
   where
   firstO : List OpSpec → OpSpec

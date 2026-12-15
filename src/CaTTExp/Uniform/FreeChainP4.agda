@@ -479,8 +479,13 @@ bagEq-den ρ (at x i b ∷ L) M t c with removeA (at x i b) M in q
 M4 : Nat
 M4 = 4
 
+-- the dimension bound M of the symbolic check is a parameter (schOKM);
+-- the degree-≤5 checks use M4
+rulesOfM : Nat → List S.Guard → List Rule
+rulesOfM M gs = addEqs [] (gEqs M gs)
+
 rulesOf : List S.Guard → List Rule
-rulesOf gs = addEqs [] (gEqs M4 gs)
+rulesOf = rulesOfM M4
 
 lvOK : List Rule → S.Tm → S.Tm → Nat → Bool
 lvOK rs l r i = bagEq (norm rs (sv l i false)) (norm rs (sv r i false)) ∧
@@ -494,10 +499,13 @@ record Sch : Set where
     lhs : S.Tm
     rhs : S.Tm
 
-schOK : Sch → Bool
-schOK (sch vs gs l r) =
+schOKM : Nat → Sch → Bool
+schOKM M (sch vs gs l r) =
   occOK vs l ∧ occOK vs r ∧ all (λ g → occOK vs (fst g) ∧ occOK vs (snd g)) gs ∧
-  bnd M4 l ∧ bnd M4 r ∧ all (lvOK (rulesOf gs) l r) (lvls M4)
+  bnd M l ∧ bnd M r ∧ all (lvOK (rulesOfM M gs) l r) (lvls M)
+
+schOK : Sch → Bool
+schOK = schOKM M4
 
 private
   all-∈ : ∀ {A : Set} (p : A → Bool) xs {x} → T (all p xs) → x ∈L xs → T (p x)
@@ -508,14 +516,14 @@ module Check (genTab : Nat → Nat → Tab) where
   open Eval genTab
   open Den genTab
 
-  sound-sch : ∀ e ρ → T (schOK e) → CellsV ρ (Sch.vs e) →
+  sound-schM : ∀ M e ρ → T (schOKM M e) → CellsV ρ (Sch.vs e) →
               (∀ {g} → g ∈L Sch.gs e → evS ρ (fst g) ≗ evS ρ (snd g)) →
               evS ρ (Sch.lhs e) ≗ evS ρ (Sch.rhs e)
-  sound-sch (sch vs gs l r) ρ t cs hg i b c with T∧ (occOK vs l) t
+  sound-schM M (sch vs gs l r) ρ t cs hg i b c with T∧ (occOK vs l) t
   ... | ol , t1 with T∧ (occOK vs r) t1
   ... | or , t2 with T∧ (all (λ g → occOK vs (fst g) ∧ occOK vs (snd g)) gs) t2
-  ... | og , t3 with T∧ (bnd M4 l) t3
-  ... | bl , t4 with T∧ (bnd M4 r) t4
+  ... | og , t3 with T∧ (bnd M l) t3
+  ... | bl , t4 with T∧ (bnd M r) t4
   ... | br , ck =
     trans (sym (den-sv ρ l (occ-sound ρ vs l ol cs) i b c))
    (trans (lvl i b) (den-sv ρ r (occ-sound ρ vs r or cs) i b c))
@@ -525,23 +533,28 @@ module Check (genTab : Nat → Nat → Tab) where
     ... | p , q = occ-sound ρ vs (fst g) p cs , occ-sound ρ vs (snd g) q cs
     symG : ∀ {g} → g ∈L gs → ⌜ sv (fst g) ⌝ ρ ≗ ⌜ sv (snd g) ⌝ ρ
     symG {g} m = ≗-trans (den-sv ρ (fst g) (fst (occG m))) (≗-trans (hg m) (≗-sym (den-sv ρ (snd g) (snd (occG m)))))
-    vr : ValidR ρ (rulesOf gs)
-    vr = addEqs-valid ρ [] (gEqs M4 gs) tt (gEqs-ok ρ M4 gs symG)
-    atLv : ∀ i b → T (lvOK (rulesOf gs) l r i) → den ρ (sv l i b) c ≡ den ρ (sv r i b) c
-    atLv i b t′ with T∧ (bagEq (norm (rulesOf gs) (sv l i false)) (norm (rulesOf gs) (sv r i false))) t′
+    vr : ValidR ρ (rulesOfM M gs)
+    vr = addEqs-valid ρ [] (gEqs M gs) tt (gEqs-ok ρ M gs symG)
+    atLv : ∀ i b → T (lvOK (rulesOfM M gs) l r i) → den ρ (sv l i b) c ≡ den ρ (sv r i b) c
+    atLv i b t′ with T∧ (bagEq (norm (rulesOfM M gs) (sv l i false)) (norm (rulesOfM M gs) (sv r i false))) t′
     ... | f , tr with b
-    ...   | false = trans (sym (norm-den ρ (rulesOf gs) (sv l i false) vr c))
-                     (trans (bagEq-den ρ (norm (rulesOf gs) (sv l i false)) (norm (rulesOf gs) (sv r i false)) f c)
-                            (norm-den ρ (rulesOf gs) (sv r i false) vr c))
-    ...   | true  = trans (sym (norm-den ρ (rulesOf gs) (sv l i true) vr c))
-                     (trans (bagEq-den ρ (norm (rulesOf gs) (sv l i true)) (norm (rulesOf gs) (sv r i true)) tr c)
-                            (norm-den ρ (rulesOf gs) (sv r i true) vr c))
+    ...   | false = trans (sym (norm-den ρ (rulesOfM M gs) (sv l i false) vr c))
+                     (trans (bagEq-den ρ (norm (rulesOfM M gs) (sv l i false)) (norm (rulesOfM M gs) (sv r i false)) f c)
+                            (norm-den ρ (rulesOfM M gs) (sv r i false) vr c))
+    ...   | true  = trans (sym (norm-den ρ (rulesOfM M gs) (sv l i true) vr c))
+                     (trans (bagEq-den ρ (norm (rulesOfM M gs) (sv l i true)) (norm (rulesOfM M gs) (sv r i true)) tr c)
+                            (norm-den ρ (rulesOfM M gs) (sv r i true) vr c))
     lvl : ∀ i b → den ρ (sv l i b) c ≡ den ρ (sv r i b) c
-    lvl i b with ord3 i (suc M4)
-    ... | LT p = atLv i b (all-∈ (lvOK (rulesOf gs) l r) (lvls M4) ck (in-lvls M4 i p))
-    ... | EQ refl rewrite vanish M4 l bl i b tt | vanish M4 r br i b tt = refl
-    ... | GT p rewrite vanish M4 l bl i b (<-trans′ M4 (suc M4) i (n<sn M4) p)
-                     | vanish M4 r br i b (<-trans′ M4 (suc M4) i (n<sn M4) p) = refl
+    lvl i b with ord3 i (suc M)
+    ... | LT p = atLv i b (all-∈ (lvOK (rulesOfM M gs) l r) (lvls M) ck (in-lvls M i p))
+    ... | EQ refl rewrite vanish M l bl i b (n<sn M) | vanish M r br i b (n<sn M) = refl
+    ... | GT p rewrite vanish M l bl i b (<-trans′ M (suc M) i (n<sn M) p)
+                     | vanish M r br i b (<-trans′ M (suc M) i (n<sn M) p) = refl
+
+  sound-sch : ∀ e ρ → T (schOK e) → CellsV ρ (Sch.vs e) →
+              (∀ {g} → g ∈L Sch.gs e → evS ρ (fst g) ≗ evS ρ (snd g)) →
+              evS ρ (Sch.lhs e) ≗ evS ρ (Sch.rhs e)
+  sound-sch = sound-schM M4
 
 ------------------------------------------------------------------------
 -- The schemas of presP4ω's comparison layer.

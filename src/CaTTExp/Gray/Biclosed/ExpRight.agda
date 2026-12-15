@@ -5,18 +5,24 @@
 --
 -- Over the abstract model interface of Model.agda we add an abstract
 -- typing of slot cells, CellAt Φ g m C x ("x is an m-cell with inputs Φ,
--- its time slot in gap g, output C"), and a property P of cells (Inv, for
+-- its time slot in gap g, output C"; Φ includes the slot ⟦Dᵐ⟧ at input
+-- position g by Model's convention, which is not enforced), and a property P of cells (Inv, for
 -- (OBJ-k); "has fillers", for (T-fill)) with:
 --   * P respects ≈;
---   * the right row on slot cells: if g ≤ length Φ, uncurrying the last
+--   * the right row on slot cells (gap g kept; g ≤ length Φ is not
+--     enforced, the gap index is uninterpreted): uncurrying the last
 --     input A sends a cell into C // A to a cell into C with the slot in
 --     the same gap, and curR inverts it (from Model's curR laws);
 --   * P is read through the rows (the definition of the inv mode at a
---     slot in any gap): P x iff P of its uncurrying;
+--     slot in any gap): P of the uncurrying implies P x (the direction
+--     used; the definition gives iff). For fillers this holds because
+--     the right row is a bijection on cells and boundaries;
 --   * the widened use rule: a cell at a slot in ANY gap whose output is
 --     C, with Mark C and m above the threshold, has P.
 -- Derived: Mark C gives the use rule at C // A, i.e. C // A has the mark
--- in its use-rule reading (right-residual T-exp), at every gap.
+-- in its use-rule reading, at every gap. It does not give the mark
+-- judgment C // A itself (∀-clause marks have no intro; spec §3.9);
+-- that stays the (T-exp) closure certificate of spec §9.6.
 -- Scope: abstract; the cell typing, the reading of P through the rows
 -- and the widened rule are hypotheses (the last is the adopted rule, its
 -- soundness semantic: Campion's τ is strong Gray-monoidal; truncation via

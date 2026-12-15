@@ -336,8 +336,7 @@ module _ (Δ : Ctx) where
   genOp y = genWith (genPre y) y
 
   ----------------------------------------------------------------------
-  -- J1 at a 2-cell y : a ⇒ b with a composite source and a variable
-  -- target (B.1 step 2 with the boundary correction of step 1). INIT's
+  -- J1 at a 2-cell y : a ⇒ b with a composite boundary (B.1 step 2 with the boundary correction of step 1). INIT's
   -- type is the cylinder of y along π_σ:
   --
   --   (y_L ▹ π_σ) ∗₁ β_b  ⇛  a↑[σ] ∗₁ y[σ],   y_L = (η⁻ ∗₁ Λa↑) ∗₁ Λŷ.
@@ -360,10 +359,17 @@ module _ (Δ : Ctx) where
   --   ⇛ (id ▹ π) ∗ (a↑ ∗ ŷ)                         η's law
   --   ⇛ id ∗ (a↑ ∗ ŷ)  ⇛  a↑ ∗ ŷ                    units
   --
-  -- (CaTTExp.Binder.Paste3 builds it.) A composite target needs the
-  -- inverse law of b's two cylinders, not available: such cells, and
-  -- cells of other shapes, keep β on the body (j1Op), which types at the
-  -- uncorrected cylinder only.
+  -- That is a composite source with a variable target (`build`). For a
+  -- composite target b, y_L = Λŷ ∗ (Λb↓ ∗ η) and INIT's type is
+  -- (y_L ▹ π) ∗ b↑[σ] ⇛ β_â ∗ ŷ; the steps (`buildT`) are: the whisker
+  -- distributes; the forward triangle η ▹ π ⇛ β_{b;π}; β on the cell body
+  -- b↓; the inverse law b↓ ; b↑ ⇛ id (CaTTExp.Binder.CylInv, from β's
+  -- law); a unit; β on ŷ; with rebracketings between. For composites on
+  -- both sides, `build` first removes the target's correction the same
+  -- way (t1–t8, the source's leaves on the left) and then runs the
+  -- source steps. (CaTTExp.Binder.Paste3 builds them.) Cells of other
+  -- shapes keep β on the body (j1Op), which types at the uncorrected
+  -- cylinder only.
 
   -- The steps (and the hom W → X_k[σ] they live in); j1Comp composes them.
   j1Steps : Nat → Sub → Maybe (Tm × Tm × List P3.C3)

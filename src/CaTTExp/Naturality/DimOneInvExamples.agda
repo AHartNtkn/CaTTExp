@@ -34,7 +34,7 @@ _ : chk 0 ∷ chk 1 ∷ chk 2 ∷ chk 3 ∷ [] ≡ true ∷ true ∷ true ∷ tr
 _ = refl
 
 -- Partial selections over x₀ → x₁ → x₂ (x₀ x₁ e₁ x₂ e₂): only e₁;
--- x₂ and e₂; x₀ and e₁; nothing.
+-- x₂ and e₂; x₀ and e₁.
 _ : chkY 2 (◇ ◂ false ◂ false ◂ true ◂ false ◂ false) ∷
     chkY 2 (◇ ◂ false ◂ false ◂ false ◂ true ◂ true) ∷
     chkY 2 (◇ ◂ true ◂ false ◂ true ◂ false ◂ false) ∷ []

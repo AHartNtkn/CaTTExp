@@ -20,6 +20,8 @@ The rules are Mikhail's CaTT_lim (arXiv 2412.13310) with three repairs, restated
 
 **Semantics.** In strict ω-Cat with the Gray tensor, every diagram over a finite computad has a lax limit whose universal property is an isomorphism between 𝒦(c, lim) and the ω-category of lax cones with unrestricted Gray-shaped transfors (Theorem A of `notes/limits-metatheory.md` §1). In ∞Cat as an oriented category, the arrow case holds with non-invertible comparison cells in every dimension (verified researcher answer, `notes/conjectures/oriented-lax-limits.md`). Partially lax limits must respect their marked legs coherently: m_b invertible in every dimension.
 
+**One schema.** (lim) with (ucone) and the universal filler of §6.2 is the instance of BREP (chapter 9, §9.3, "One schema: BREP") with an empty bound part. The cone target is Cone(Γ; –)[γ], (ucone) is the leg, BREP's cone rule is vacuous, and BREP's intro, β, η and higher clauses are the horn-form filler: Horn_n is the cone data on W ⊗ Dⁿ with a fixed boundary.
+
 **Status.** Strict soundness for every finite computad: **proved** (Theorem A). (∞,ω) for the arrow: **proved**; for general Γ: open (B17, LMETA). Shapes: chapter 5 (B5). **Source:** `notes/limits-representables.md` §4.1–4.2; `notes/limits-metatheory.md` §1, §5.
 
 ## 6.2 The universal filler (horn form)

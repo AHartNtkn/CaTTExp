@@ -538,6 +538,7 @@ import CaTTExp.Descent.DJOneTruncated
 import CaTTExp.HIT.DependentElim
 import CaTTExp.HIT.DirectedSquash
 import CaTTExp.HIT.LaxRec
+import CaTTExp.HIT.LimFormInit
 -- F12b: coinductive objects from INIT (notes/coinductive.md)
 import CaTTExp.Coinductive.Streams
 import CaTTExp.Coinductive.ConstArity

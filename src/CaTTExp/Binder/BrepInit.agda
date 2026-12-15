@@ -78,18 +78,31 @@ open import CaTTExp.Binder.Init using (Former; μ; η; rec; recY; uni; uniY; mod
 open import CaTTExp.Binder.Brep
 open import CaTTExp.Naturality.DimOne using (K₁)
 
+-- The target syntax has any set B of formers into which BREP's inject
+-- (`inj`): BREP's own (CaTTExp.Binder.BrepInitExamples, inj the
+-- identity), or BREP with its coherence formers (CaTTExp.Binder.BrepCoh).
 module CaTTExp.Binder.BrepInit
   (K : Set) (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l)
   (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx)
+  (B : Set) (_==B_ : B → B → Bool) (==B-sound : ∀ b c → T (b ==B c) → b ≡ c)
+  (inj : BF → B)
+  -- The coherence formers J1 at a composite-boundary cell uses (ledger
+  -- S52 (b5), CaTTExp.Binder.BrepCoh): given η's telescope at f, the
+  -- reverse β–η triangle β_{f;π_X}[σ] ⇛ η_f ▹ π_σ at the model σ, and
+  -- η's inverse law η⁻ ; η ⇒ id_f. Over BREP alone these are junk, and
+  -- the terms that use them do not type.
+  (triBF : Syntax.Ctx K B → Syntax.Sub K B → Syntax.Tm K B)
+  (lawEtaLF : Syntax.Ctx K B → Syntax.Tm K B)
   where
 
 module I = Syntax K Former
-open Syntax K BF
-open BrepConstruction K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape
-open ConstructionT K BF (λ _ → brep kAll badΘ) top? (λ _ → false)
+open Syntax K B
+open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top? shape
+open ConstructionT K B (λ _ → inj (brep kAll badΘ)) top? (λ _ → false)
   using (𝕊c; sorts; srt; entryTy; bvPre; bvFrom; base; allSel; datum)
 import CaTTExp.Binder.Cyl 𝕊c K₁ as Cy
 import CaTTExp.Binder.CylRev 𝕊c as CR
+import CaTTExp.Binder.Paste3 𝕊c as P3
 
 ------------------------------------------------------------------------
 -- Coherences used.
@@ -196,12 +209,12 @@ module _ (Δ : Ctx) where
 
   -- Λ of an entry's body (step 1, before boundary correction).
   lamOp : Nat → Tm
-  lamOp y = bnd (brep kLam pt) 0 (lamTel y) ⟨⟩
+  lamOp y = bnd (inj (brep kLam pt)) 0 (lamTel y) ⟨⟩
 
   -- J1's cell at an operation y, at the model σ (step 2), and β⁻.
   j1Op j1OpI : Nat → Sub → Tm
-  j1Op  y σ = bnd (brep kBeta pt)  0 (lamTel y) σ
-  j1OpI y σ = bnd (brep kBetaI pt) 0 (lamTel y) σ
+  j1Op  y σ = bnd (inj (brep kBeta pt))  0 (lamTel y) σ
+  j1OpI y σ = bnd (inj (brep kBetaI pt)) 0 (lamTel y) σ
 
   j1At j1AtR : Sub → Nat → Tm
   j1At  σ i = if i <ℕ n then legX i σ else j1Op  i σ
@@ -242,11 +255,9 @@ module _ (Δ : Ctx) where
   isVar0 (bvar zero _) = true
   isVar0 _             = false
 
-  genWith : Sub → Nat → Tm
-  genWith ρ y with opShape y
-  ... | nothing      = lamOp y
-  ... | just (k , S) = fix (entryTy Δ y) (bodyTy y S)
-    where
+  -- The pieces of a correction, for the generic components ρ before y,
+  -- target sort k and source S.
+  module Corr (ρ : Sub) (k : Nat) (S : Tm) where
     W L πx : Tm
     W  = wOf S
     L  = allX k
@@ -260,28 +271,38 @@ module _ (Δ : Ctx) where
     lamW t = lamOf (θtel k) W (arr ⋆ W (bvar 0 k)) t
 
     lamCellW : Tm → Tm → Tm → Tm
-    lamCellW a b α = bnd (brep kLam pt) 0 (θtel k ▸ tag ⋆ W ▸ tag (arr (arr ⋆ W (bvar 0 k)) a b) α) ⟨⟩
+    lamCellW a b α = bnd (inj (brep kLam pt)) 0 (θtel k ▸ tag ⋆ W ▸ tag (arr (arr ⋆ W (bvar 0 k)) a b) α) ⟨⟩
 
     etaW etaIW : Tm → Tm
-    etaW  f = bnd (brep kEta pt)  0 (θtel k ▸ tag ⋆ W ▸ tag (arr ⋆ W L) f) ⟨⟩
-    etaIW f = bnd (brep kEtaI pt) 0 (θtel k ▸ tag ⋆ W ▸ tag (arr ⋆ W L) f) ⟨⟩
+    etaW  f = bnd (inj (brep kEta pt))  0 (θtel k ▸ tag ⋆ W ▸ tag (arr ⋆ W L) f) ⟨⟩
+    etaIW f = bnd (inj (brep kEtaI pt)) 0 (θtel k ▸ tag ⋆ W ▸ tag (arr ⋆ W L) f) ⟨⟩
 
     withX : Tm → Tm
     withX f = comp f (arr ⋆ W L) (bvar 0 k) πx
 
+    -- cor⁺ a : a[ρ] ⇒ Λâ and cor⁻ b : Λb̂ ⇒ b[ρ].
+    corP corM : Tm → Tm → Tm
+    corP a â = vc2 W L (opTm 0 ρ a) (lamW (withX (opTm 0 ρ a))) (lamW â)
+                   (etaIW (opTm 0 ρ a)) (lamCellW (withX (opTm 0 ρ a)) â (Cy.cyl Dρ a))
+    corM b b̂ = vc2 W L (lamW b̂) (lamW (withX (opTm 0 ρ b))) (opTm 0 ρ b)
+                   (lamCellW b̂ (withX (opTm 0 ρ b)) (CR.cylR DRρ b)) (etaW (opTm 0 ρ b))
+
+  genWith : Sub → Nat → Tm
+  genWith ρ y with opShape y
+  ... | nothing      = lamOp y
+  ... | just (k , S) = fix (entryTy Δ y) (bodyTy y S)
+    where
+    open Corr ρ k S
+
     fix : Ty → Ty → Tm
     fix (arr (arr ⋆ _ _) a b) (arr (arr ⋆ _ _) â b̂) =
       if isVar0 a ∧ isVar0 b then lamOp y
-      else vcL W L (if isVar0 a then lamW â else fa) (stepA ++ ((lamOp y , lamW b̂) ∷ stepB))
+      else vcL W L (if isVar0 a then lamW â else opTm 0 ρ a)
+               (stepA ++ ((lamOp y , lamW b̂) ∷ stepB))
       where
-      fa fb : Tm
-      fa = opTm 0 ρ a
-      fb = opTm 0 ρ b
       stepA stepB : List (Tm × Tm)
-      stepA = if isVar0 a then []
-              else ((vc2 W L fa (lamW (withX fa)) (lamW â) (etaIW fa) (lamCellW (withX fa) â (Cy.cyl Dρ a)) , lamW â) ∷ [])
-      stepB = if isVar0 b then []
-              else ((vc2 W L (lamW b̂) (lamW (withX fb)) fb (lamCellW b̂ (withX fb) (CR.cylR DRρ b)) (etaW fb) , fb) ∷ [])
+      stepA = if isVar0 a then [] else ((corP a â , lamW â) ∷ [])
+      stepB = if isVar0 b then [] else ((corM b b̂ , opTm 0 ρ b) ∷ [])
     fix _ _ = lamOp y
 
   -- The generic model ηL, built left to right (each corrected cell uses
@@ -300,9 +321,241 @@ module _ (Δ : Ctx) where
   genOp : Nat → Tm
   genOp y = genWith (genPre y) y
 
+  ----------------------------------------------------------------------
+  -- J1 at a 2-cell y : a ⇒ b with a composite source and a variable
+  -- target (B.1 step 2 with the boundary correction of step 1). INIT's
+  -- type is the cylinder of y along π_σ:
+  --
+  --   (y_L ▹ π_σ) ∗₁ β_b  ⇛  a↑[σ] ∗₁ y[σ],   y_L = (η⁻ ∗₁ Λa↑) ∗₁ Λŷ.
+  --
+  -- The 3-cell is a vertical composite of twelve steps: coherences
+  -- (rebracketing, whiskers distributing over composites, units) and,
+  -- whiskered into place, β on the cell body ŷ (BetaCyl), β on the cell
+  -- body a↑ (the correction's cylinder), the reverse β–η triangle
+  -- β_{a[ηL];π_X} ⇛ η ▹ π_σ, and η's law η⁻ ; η ⇒ id. In order:
+  --
+  --   (y_L ▹ π) ∗ β_b
+  --   ⇛ ((η⁻▹π) ∗ ((Λa↑▹π) ∗ (Λŷ▹π))) ∗ β_b          whisker distributes
+  --   ⇛ (η⁻▹π) ∗ ((Λa↑▹π) ∗ ((Λŷ▹π) ∗ β_b))          (bracketing)
+  --   ⇛ (η⁻▹π) ∗ ((Λa↑▹π) ∗ (β_â ∗ ŷ))              β on ŷ
+  --   ⇛ (η⁻▹π) ∗ (((Λa↑▹π) ∗ β_â) ∗ ŷ)
+  --   ⇛ (η⁻▹π) ∗ ((β_{a;π} ∗ a↑) ∗ ŷ)               β on a↑
+  --   ⇛ ((η⁻▹π) ∗ β_{a;π}) ∗ (a↑ ∗ ŷ)
+  --   ⇛ ((η⁻▹π) ∗ (η▹π)) ∗ (a↑ ∗ ŷ)                 triangle⁻
+  --   ⇛ ((η⁻ ∗ η) ▹ π) ∗ (a↑ ∗ ŷ)                   whisker distributes
+  --   ⇛ (id ▹ π) ∗ (a↑ ∗ ŷ)                         η's law
+  --   ⇛ id ∗ (a↑ ∗ ŷ)  ⇛  a↑ ∗ ŷ                    units
+  --
+  -- (CaTTExp.Binder.Paste3 builds it.) A composite target needs the
+  -- inverse law of b's two cylinders, not available: such cells, and
+  -- cells of other shapes, keep β on the body (j1Op), which types at the
+  -- uncorrected cylinder only.
+
+  j1Comp : Nat → Sub → Maybe Tm
+  j1Comp y σ with opShape y
+  ... | nothing      = nothing
+  ... | just (k , S) = go (entryTy Δ y) (bodyTy y S)
+    where
+    open Corr (genPre y) k S
+    open P3
+
+    v′ : Nat → Tm
+    v′ = var
+    H : Ty
+    H = arr ⋆ (v′ 0) (v′ 1)
+
+    at : Tm → Tm
+    at t = opTm 0 σ t
+
+    π A Xk : Tm
+    π  = at πx
+    A  = at (bvar 0 k)
+    Xk = bvar 0 k
+
+    g : Tm → Tm
+    g f = comp f (arr ⋆ W L) A π
+    wh : Tm → Tm → Tm → Tm
+    wh f f′ α = Cy.rwT 0 1 α (arr (arr ⋆ W L) f f′) A π
+
+    βAt : Ty → Tm → Tm
+    βAt B t = bnd (inj (brep kBeta pt)) 0 (θtel k ▸ tag ⋆ W ▸ tag B t) σ
+
+    subL : List Tm → Sub
+    subL = sgo ⟨⟩
+      where
+      sgo : Sub → List Tm → Sub
+      sgo ρ′ []       = ρ′
+      sgo ρ′ (t ∷ ts) = sgo (ρ′ ,ₛ t) ts
+
+    idOn : Tm → Tm → Tm → Tm
+    idOn x x′ f = coh (ε ▸ ⋆ ▸ ⋆ ▸ H) (arr H (v′ 2) (v′ 2)) (⟨⟩ ,ₛ x ,ₛ x′ ,ₛ f)
+
+    build : Tm → Tm → Tm → Tm → Tm
+    build a â b b̂ = ct (vcs W A s1 (s2 ∷ s3 ∷ s4 ∷ s5 ∷ s6 ∷ s7 ∷ s8 ∷ s9 ∷ s10 ∷ s11 ∷ s12 ∷ []))
+      where
+      ĉ F0 F1 F2 F3 ηIt ηt Λa↑ Λĉ cyla cL : Tm
+      ĉ    = bodyOf y S
+      F0   = opTm 0 (genPre y) a
+      F1   = lamW (withX F0)
+      F2   = lamW â
+      F3   = lamW b̂
+      ηIt  = etaIW F0
+      ηt   = etaW F0
+      cyla = Cy.cyl Dρ a
+      Λa↑  = lamCellW (withX F0) â cyla
+      Λĉ   = lamOp y
+      cL   = vc2 W L F0 F2 F3 (corP a â) Λĉ
+
+      âσ b̂σ ĉσ a↑σ βb βĉ βâ βfaX βa↑ triB lawη : Tm
+      âσ   = at â
+      b̂σ   = at b̂
+      ĉσ   = at ĉ
+      a↑σ  = at cyla
+      βb   = βAt (arr ⋆ W Xk) b̂
+      βĉ   = j1Op y σ
+      βâ   = βAt (arr ⋆ W Xk) â
+      βfaX = βAt (arr ⋆ W Xk) (withX F0)
+      βa↑  = βAt (arr (arr ⋆ W Xk) (withX F0) â) cyla
+      triB = triBF (θtel k ▸ tag ⋆ W ▸ tag (arr ⋆ W L) F0) σ
+      lawη = lawEtaLF (θtel k ▸ tag ⋆ W ▸ tag (arr ⋆ W L) F0)
+
+      u1 u2 u3 whη lβb lβâ lĉ lβfaX la↑ : Leaf
+      u1    = leaf (wh F0 F1 ηIt) (g F0) (g F1)
+      u2    = leaf (wh F1 F2 Λa↑) (g F1) (g F2)
+      u3    = leaf (wh F2 F3 Λĉ) (g F2) (g F3)
+      whη   = leaf (wh F1 F0 ηt) (g F1) (g F0)
+      lβb   = leaf βb (g F3) b̂σ
+      lβâ   = leaf βâ (g F2) âσ
+      lĉ    = leaf ĉσ âσ b̂σ
+      lβfaX = leaf βfaX (g F1) (g F0)
+      la↑   = leaf a↑σ (g F0) âσ
+
+      vcηη idW : Tm
+      vcηη = vc2 W L F0 F1 F0 ηIt ηt
+      idW  = idOn W L F0
+      lw0 lw1 lid : Leaf
+      lw0 = leaf (wh F0 F0 vcηη) (g F0) (g F0)
+      lw1 = leaf (wh F0 F0 idW) (g F0) (g F0)
+      lid = leaf (idOn W A (g F0)) (g F0) (g F0)
+
+      ch1 ch3 ch5 ch7 ch9 ch10 ch11 : List Leaf
+      ch1  = u1 ∷ u2 ∷ u3 ∷ lβb ∷ []
+      ch3  = u1 ∷ u2 ∷ lβâ ∷ lĉ ∷ []
+      ch5  = u1 ∷ lβfaX ∷ la↑ ∷ lĉ ∷ []
+      ch7  = u1 ∷ whη ∷ la↑ ∷ lĉ ∷ []
+      ch9  = lw0 ∷ la↑ ∷ lĉ ∷ []
+      ch10 = lw1 ∷ la↑ ∷ lĉ ∷ []
+      ch11 = lid ∷ la↑ ∷ lĉ ∷ []
+
+      E1 E2 E3 E4 E5 E6 E8 E9 : E
+      E1 = vR (vR (lf 0) (vR (lf 1) (lf 2))) (lf 3)
+      E2 = vL (lf 0) (vL (lf 1) (vR (lf 2) (lf 3)))
+      E3 = vL (lf 0) (vL (lf 1) (vL (lf 2) (lf 3)))
+      E4 = vL (lf 0) (vR (vR (lf 1) (lf 2)) (lf 3))
+      E5 = vL (lf 0) (vR (vL (lf 1) (lf 2)) (lf 3))
+      E6 = vR (vL (lf 0) (lf 1)) (vR (lf 2) (lf 3))
+      E8 = vR (vR (lf 0) (lf 1)) (vR (lf 2) (lf 3))
+      E9 = vR (lf 0) (vR (lf 1) (lf 2))
+
+      -- Step 1: the whisker of y_L by π distributes, whiskered by β_b.
+      gP : Tm → Tm
+      gP f = comp f H (v′ 9) (v′ 10)
+      whP : Tm → Tm → Tm → Tm
+      whP f f′ α = Cy.rwT 0 1 α (arr H f f′) (v′ 9) (v′ 10)
+      vcv : Nat → Nat → Nat → Tm → Tm → Tm
+      vcv i j l α β = vc2 (v′ 0) (v′ 1) (v′ i) (v′ j) (v′ l) α β
+      Pz3 : Ctx
+      Pz3 = ε ▸ ⋆ ▸ ⋆ ▸ H ▸ H ▸ arr H (v′ 2) (v′ 3) ▸ H ▸ arr H (v′ 3) (v′ 5) ▸ H ▸ arr H (v′ 5) (v′ 7)
+              ▸ ⋆ ▸ arr ⋆ (v′ 1) (v′ 9)
+      dist3 : C3
+      dist3 =
+        c3 (coh Pz3 (arr (arr (arr ⋆ (v′ 0) (v′ 9)) (gP (v′ 2)) (gP (v′ 7)))
+                      (whP (v′ 2) (v′ 7) (vcv 2 5 7 (vcv 2 3 5 (v′ 4) (v′ 6)) (v′ 8)))
+                      (trm (ev (v′ 0) (v′ 9)
+                        (leaf (whP (v′ 2) (v′ 3) (v′ 4)) (gP (v′ 2)) (gP (v′ 3)) ∷
+                         leaf (whP (v′ 3) (v′ 5) (v′ 6)) (gP (v′ 3)) (gP (v′ 5)) ∷
+                         leaf (whP (v′ 5) (v′ 7) (v′ 8)) (gP (v′ 5)) (gP (v′ 7)) ∷ [])
+                        (vR (lf 0) (vR (lf 1) (lf 2))))))
+                (subL (W ∷ L ∷ F0 ∷ F1 ∷ ηIt ∷ F2 ∷ Λa↑ ∷ F3 ∷ Λĉ ∷ A ∷ π ∷ [])))
+           (wh F0 F3 cL) (trm (ev W A (u1 ∷ u2 ∷ u3 ∷ []) (vR (lf 0) (vR (lf 1) (lf 2))))) (g F0) (g F3)
+      s1 : C3
+      s1 = c3 (Cy.rwT 1 1 (ct dist3) (ty3 W A dist3) b̂σ βb)
+              (Cy.rwT 1 0 (wh F0 F3 cL) (arr (arr ⋆ W A) (g F0) (g F3)) b̂σ βb)
+              (trm (ev W A ch1 E1)) (g F0) b̂σ
+
+      s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 : C3
+      s2 = cstep W A ch1 E1 E2
+      s3 = gstep W A ch1 E2 (R′ ∷ R′ ∷ [])
+             (c3 βĉ (trm (ev W A ch1 (vR (lf 2) (lf 3)))) (trm (ev W A ch3 (vL (lf 2) (lf 3)))) (g F2) b̂σ) ch3 E3
+      s4 = cstep W A ch3 E3 E4
+      s5 = gstep W A ch3 E4 (R′ ∷ L′ ∷ [])
+             (c3 βa↑ (trm (ev W A ch3 (vR (lf 1) (lf 2)))) (trm (ev W A ch5 (vL (lf 1) (lf 2)))) (g F1) âσ) ch5 E5
+      s6 = cstep W A ch5 E5 E6
+      s7 = gstep W A ch5 E6 (L′ ∷ R′ ∷ []) (c3 triB βfaX (wh F1 F0 ηt) (g F1) (g F0)) ch7 E6
+      s8 = cstep W A ch7 E6 E8
+      -- The whisker distributes back: (η⁻ ▹ π) ∗ (η ▹ π) ⇛ (η⁻ ∗ η) ▹ π.
+      s9 = gstep W A ch7 E8 (L′ ∷ [])
+             (c3 (coh P2z (arr (arr (arr ⋆ (v′ 0) (v′ 7)) (gQ (v′ 2)) (gQ (v′ 5)))
+                    (trm (ev (v′ 0) (v′ 7) (leaf (whQ (v′ 2) (v′ 3) (v′ 4)) (gQ (v′ 2)) (gQ (v′ 3)) ∷
+                                            leaf (whQ (v′ 3) (v′ 5) (v′ 6)) (gQ (v′ 3)) (gQ (v′ 5)) ∷ [])
+                             (vR (lf 0) (lf 1))))
+                    (whQ (v′ 2) (v′ 5) (vcv 2 3 5 (v′ 4) (v′ 6))))
+                  (subL (W ∷ L ∷ F0 ∷ F1 ∷ ηIt ∷ F0 ∷ ηt ∷ A ∷ π ∷ [])))
+                 (trm (ev W A ch7 (vR (lf 0) (lf 1)))) (wh F0 F0 vcηη) (g F0) (g F0))
+             ch9 E9
+        where
+        P2z : Ctx
+        P2z = ε ▸ ⋆ ▸ ⋆ ▸ H ▸ H ▸ arr H (v′ 2) (v′ 3) ▸ H ▸ arr H (v′ 3) (v′ 5) ▸ ⋆ ▸ arr ⋆ (v′ 1) (v′ 7)
+        gQ : Tm → Tm
+        gQ f = comp f H (v′ 7) (v′ 8)
+        whQ : Tm → Tm → Tm → Tm
+        whQ f f′ α = Cy.rwT 0 1 α (arr H f f′) (v′ 7) (v′ 8)
+      -- η's law, whiskered by π.
+      s10 = gstep W A ch9 E9 (L′ ∷ [])
+              (c3 (Cy.rwT 0 2 lawη (arr (arr (arr ⋆ W L) F0 F0) vcηη idW) A π) (wh F0 F0 vcηη) (wh F0 F0 idW) (g F0) (g F0))
+              ch10 E9
+      -- id ▹ π ⇛ id.
+      s11 = gstep W A ch10 E9 (L′ ∷ [])
+              (c3 (coh P0z (arr (arr (arr ⋆ (v′ 0) (v′ 3)) (comp (v′ 2) H (v′ 3) (v′ 4)) (comp (v′ 2) H (v′ 3) (v′ 4)))
+                     (Cy.rwT 0 1 (idOn (v′ 0) (v′ 1) (v′ 2)) (arr H (v′ 2) (v′ 2)) (v′ 3) (v′ 4))
+                     (idOn (v′ 0) (v′ 3) (comp (v′ 2) H (v′ 3) (v′ 4))))
+                   (subL (W ∷ L ∷ F0 ∷ A ∷ π ∷ [])))
+                  (wh F0 F0 idW) (idOn W A (g F0)) (g F0) (g F0))
+              ch11 E9
+        where
+        P0z : Ctx
+        P0z = ε ▸ ⋆ ▸ ⋆ ▸ H ▸ ⋆ ▸ arr ⋆ (v′ 1) (v′ 3)
+      -- id ∗ (a↑ ∗ ŷ) ⇛ a↑ ∗ ŷ, in the form of INIT's type.
+      s12 = c3 (coh Qid (arr (arr H (v′ 2) (v′ 5))
+                   (Cy.rwT 1 0 (idOn (v′ 0) (v′ 1) (v′ 2)) (arr H (v′ 2) (v′ 2)) (v′ 5)
+                      (Cy.rwT 1 0 (v′ 4) (arr H (v′ 2) (v′ 3)) (v′ 5) (v′ 6)))
+                   (Cy.lwT 1 0 (v′ 4) (v′ 2) (v′ 6) (arr H (v′ 3) (v′ 5))))
+                 (subL (W ∷ A ∷ g F0 ∷ âσ ∷ a↑σ ∷ b̂σ ∷ ĉσ ∷ [])))
+               (trm (ev W A ch11 E9)) (Cy.lwT 1 0 a↑σ (g F0) ĉσ (arr (arr ⋆ W A) âσ b̂σ)) (g F0) b̂σ
+        where
+        Qid : Ctx
+        Qid = ε ▸ ⋆ ▸ ⋆ ▸ H ▸ H ▸ arr H (v′ 2) (v′ 3) ▸ H ▸ arr H (v′ 3) (v′ 5)
+
+    go : Ty → Ty → Maybe Tm
+    go (arr (arr ⋆ _ _) a b) (arr (arr ⋆ _ _) â b̂) =
+      if not (isVar0 a) ∧ isVar0 b then just (build a â b b̂) else nothing
+    go _ _ = nothing
+
+  -- J1 at an entry: the corrected 3-cell where it applies, β otherwise.
+  j1Cell : Nat → Sub → Tm
+  j1Cell y σ with j1Comp y σ
+  ... | just t  = t
+  ... | nothing = j1Op y σ
+
+  j1AtC : Sub → Nat → Tm
+  j1AtC σ i = if i <ℕ n then legX i σ else j1Cell i σ
+
+  j1CompsC : Sub → Sub
+  j1CompsC σ = upTo (j1AtC σ) m
+
   coneAt coneIAt : Nat → Sub → Sub → Sub → Tm
-  coneAt  k σ τ hs = bnd (brep kCone pt)  0 (θtel k) (σ ++ₛ τ ++ₛ hs)
-  coneIAt k σ τ hs = bnd (brep kConeI pt) 0 (θtel k) (σ ++ₛ τ ++ₛ hs)
+  coneAt  k σ τ hs = bnd (inj (brep kCone pt))  0 (θtel k) (σ ++ₛ τ ++ₛ hs)
+  coneIAt k σ τ hs = bnd (inj (brep kConeI pt)) 0 (θtel k) (σ ++ₛ τ ++ₛ hs)
 
   ----------------------------------------------------------------------
   -- Step 3: π_gen ≅ id_L at sort k.
@@ -315,14 +568,14 @@ module _ (Δ : Ctx) where
 
     -- Λ on a 1-cell body α : a ⇒ b, a, b : L → X_k.
     lamCell : Tm → Tm → Tm → Tm
-    lamCell a b α = bnd (brep kLam pt) 0 (θtel k ▸ tag ⋆ L ▸ tag (arr (arr ⋆ L (bvar 0 k)) a b) α) ⟨⟩
+    lamCell a b α = bnd (inj (brep kLam pt)) 0 (θtel k ▸ tag ⋆ L ▸ tag (arr (arr ⋆ L (bvar 0 k)) a b) α) ⟨⟩
 
     lamMap : Tm → Tm
     lamMap a = lamOf (θtel k) L (arr ⋆ L (bvar 0 k)) a
 
     etaAt etaIAt : Tm → Tm
-    etaAt  f = bnd (brep kEta pt)  0 (θtel k ▸ tag ⋆ L ▸ tag (arr ⋆ L L) f) ⟨⟩
-    etaIAt f = bnd (brep kEtaI pt) 0 (θtel k ▸ tag ⋆ L ▸ tag (arr ⋆ L L) f) ⟨⟩
+    etaAt  f = bnd (inj (brep kEta pt))  0 (θtel k ▸ tag ⋆ L ▸ tag (arr ⋆ L L) f) ⟨⟩
+    etaIAt f = bnd (inj (brep kEtaI pt)) 0 (θtel k ▸ tag ⋆ L ▸ tag (arr ⋆ L L) f) ⟨⟩
 
     -- π_gen ; π_X  and  id ; π_X, the bodies (over Δ).
     gX iX : Tm
@@ -331,8 +584,8 @@ module _ (Δ : Ctx) where
 
     -- The cone rule along π_{X,Δ} : ηL → X, inside the body.
     cX cXI : Tm
-    cX  = coneAt  k genModel (bvPre m) (j1Comps (bvPre m))
-    cXI = coneIAt k genModel (bvPre m) (j1Comps (bvPre m))
+    cX  = coneAt  k genModel (bvPre m) (j1CompsC (bvPre m))
+    cXI = coneIAt k genModel (bvPre m) (j1CompsC (bvPre m))
 
     e⁻ e : Tm
     e⁻ = vcL L L πg
@@ -403,6 +656,6 @@ mutual
   trB μ    y Δ ts = allX Δ y
   trB η    y Δ ts = genOp Δ y
   trB rec  y Δ ts = legX Δ y ts
-  trB recY y Δ ts = j1Op Δ y ts
+  trB recY y Δ ts = j1Cell Δ y ts
   trB uni  y Δ ts = j2 Δ y ts
   trB uniY y Δ ts = junk

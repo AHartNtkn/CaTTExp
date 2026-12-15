@@ -56,7 +56,8 @@ open import CaTTExp.Binder.Signature
 open Signature 𝕊
 open import CaTTExp.Binder.Typing 𝕊
 open import CaTTExp.Binder.CheckWith 𝕊 cattSide varMark
-open import CaTTExp.Binder.BrepInit NK (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) (λ _ → true) coneShape
+open import CaTTExp.Binder.BrepInit NK (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) (λ _ → true) coneShape BF _==BF_ ==BF-sound (λ x → x)
+  (λ _ _ → coh ε ⋆ ⟨⟩) (λ _ → coh ε ⋆ ⟨⟩)
 
 tyB : Ctx → Tm → Maybe Ty
 tyB Γ t = infer Γ t >>= λ r → just (fst r)

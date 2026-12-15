@@ -102,6 +102,16 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    x ⊗ y on pairs of globular cells with the boundaries of the atoms of ν(λDⁱ ⊗ λDʲ) and the
    compatibilities with composition and identities. Needs freeness of ν on atoms (`Strict/Lift`)
    for setoid targets.
+   **Status (2026-12-15), part 5a done: freeness for setoid targets.** `Free/` ports the
+   unique-lifting proof of `Strict/Lift` (A5, N2) to setoid targets, the ν(K) side unchanged:
+   `EvalS` (evaluation up to ≈, closed under ≈; `FromWords` gives a `Functor≈` from (Def), (Inv)),
+   `BdElimS`, `StdSemS`, `StdS` (boundary elimination and standardisation are sound in every
+   setoid ω-category), `LiftS` (`LiftS.Hyps.unique`: composition-only expressions with equal
+   ν-values have ≈ values; `FreeS.functor`), `ShapeFree` (for a shape S: `AtomData S 𝒞`, values
+   on atoms of the right dimension whose boundaries are the values of the attaching words
+   `bdWord`; `extend`, `extend-atom`, `restrict`, `unique`, so cells of shape S are their atom
+   data). Part 5b (the cellwise form of bimorphisms, with explicit boundary words of x ⊗ y)
+   builds on this.
 
 ## Interface agreed with the consumer (2026-12-14)
 

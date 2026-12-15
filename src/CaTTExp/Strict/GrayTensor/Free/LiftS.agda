@@ -800,7 +800,8 @@ module LiftS {N : Nat} (B : Basis N) (H : Hyp B) (L : Nat)
     def (bsrc n e)  _ (Eν.ev-src .n {x = x} u) = let (y , v) = def e x u in 𝔇.src n y , ED.ev-src n v
     def (btgt n e)  _ (Eν.ev-tgt .n {x = x} u) = let (y , v) = def e x u in 𝔇.tgt n y , ED.ev-tgt n v
 
-    -- Existence in (N2): a strict functor ν(K) → 𝒟 extending κ.
+    -- Existence in (N2): a functor of setoid ω-categories ν(K) → 𝒟
+    -- extending κ up to ≈.
     functor : Functor≈ (fromωCat (nu K L)) 𝒟
     functor = FW.functor (generated B H L) def inv
 
@@ -808,9 +809,11 @@ module LiftS {N : Nat} (B : Basis N) (H : Hyp B) (L : Nat)
     functor-gen = FW.F-gen (generated B H L) def inv
 
 ------------------------------------------------------------------------
--- The ν(K) half of hypothesis (19) holds (L7): every boundary of an
--- atom ⟨g⟩ is a composite of atoms of degree < deg g.
-
+-- Freeness of ν(K) for ordered unital bases, setoid targets: a
+-- functor ν(K) → 𝒟 extending κ exists as soon as κ g has dimension
+-- deg g and its boundaries are the values in 𝒟 of the words
+-- `Words.Wν` (which compute the boundaries of ⟨g⟩ in ν(K)), all up
+-- to ≈.
 
 module FreeS {N : Nat} (B : Basis N) (H : Hyp B) (L : Nat)
             (𝒟 : ωCat≈) (κ : AtomG B H L → ωCat≈.C 𝒟) where

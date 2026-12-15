@@ -255,19 +255,21 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
 ```
 (unit)      row: H = (L, ⊤, R ▸ Z),      B = (L, R ▸ Z)                ⊤ = lim_ε = ⟦D⁰⟧, the unit of ⊗
 
-(L-×)       B grpd_2,  or  A grpd_1,  or  W grpd_1:
+(L-×)       A linv_p,  W linv_q,  B grpd_{p+q}      (p, q ∈ {1, 2, …, ∞}):
             row: H = (A × W, S ▸ B),     B' = (A, W, S ▸ B),        r(x) = x ∘₀ κ_{A,W}
             S empty or one time slot in the last gap
+            (linv_1 and grpd_∞ are no condition; linv_∞ is grpd_1)
 ```
 - The unit row at ⊤ is **weakening**: (L, ⊤, R ▸ Z) ≃ (L, R ▸ Z). From it come the projections out of ⊗, and the comparison κ_{A,W} : (A, W ▸ A × W) by ×'s `uni`. It also identifies chapter 6's elements ⊤ → C with chapter 8's points ( ▸ C).
 - **What L-× is.** By its soundness and its maximality (below), `B grpd_2` holds exactly when B is local for every comparison κ_{A,W} : A ⊗ W → A × W. So L-× is the locality reading (U3) of `grpd_2`, used as a row. It is not an instance of the limit rules: it concerns maps *out of* A × W, which no universal property of the product gives, and the graded and filtered countermodels below show it is not derivable from the other rules (ledger S49(h)). Making `grpd_k` *defined* as locality does not change this: under any locality definition whose generators and closure rules hold for τ-equivalences, the filtered model refutes L-× in every premise form (`notes/grpd-locality.md` Theorem 3.1, ledger S51; Agda `Locality/FilteredNoKappa.agda` at sets). L-× can only be moved into the generator table of `grpd_2`, which derives the same judgments. It is a link between ⊗ and ×, not a stand-in for cartesian internal homs: the filtered model is cartesian closed.
 - **Its family** (ledger S49(i), `notes/vestigial-review.md` §9). `B grpd_k` is locality for every comparison that τ_{k−1} inverts. Among the comparisons from a lax construction to a stricter one, the colimit members (more generators marked) are derived from (OBJ-k) and the colimit's universal property, and the empty product is the unit row. The members for limits other than products are false even at sets (the cospan pt →⁰ D¹ ←¹ pt has lax limit pt and pseudo limit ∅). The binary product is the only member that is both sound and not derived, because ⊗ is the only lax counterpart of a limit whose maps out the kernel knows (chapter 8's multimaps).
+- **The graded premise** (2026-12-15, ledger S49(i)). (p, q) = (1, 1) is the original target premise `B grpd_2`. p = ∞ or q = ∞ gives the source premises below, at every target. The cases in between are Theorem 1.3 of the verified answer `gray-cartesian-locality-classes-2026-12-15.md`: if A's cells below dimension p and W's below q are invertible, every (p+q−1)-category target is local, and the bound is sharp for every (p, q). For example, A with invertible 1-cells (`linv_2`) contracts with any W into every (∞, 2)-category (`grpd_3`).
 - **The source premises.** κ_{A,W} is an equivalence outright when A or W is an ∞-groupoid (`vestigial-review.md` Proposition 9.3), so the row holds at every target B. So F8 holds for every `grpd_1` source A and every target: ℕ\B is the cartesian exponential B^ℕ for every B (maps W → ℕ\B are maps ℕ × W → B). This is not derivable without the premise (the filtered model 𝒬 below, with A = W = y(1)).
 - L-× is **contraction** at (∞,1)-category targets: maps A × W → B are multimaps (A, W ▸ B). Its set instance (B trunc 0, only n = 0, 1 carry content) is (L-set).
 
 **Derived (F8).** With [A, B] := A\B, the exponential rules (exp), (exp-λ) and (exp-uni) at every level are derived for every B with `B grpd_2`, in particular for sets. Here ev := the L-× cut of e^ℓ, λf := the left-row cut of f ∘ κ, and β comes from L-×'s uniqueness. T-exp follows: `B trunc n ⟹ A\B trunc n`, since the left row keeps the time slot last. Under L, F8 is not a primitive. Under P it keeps its §6.5.1 statement as the general cartesian exponential.
 
-**Side condition and decision procedure.** Template matching as in chapter 8 (Lemma GB-dec). L-× also reads `B grpd_2`, which is syntax-directed (chapter 3).
+**Side condition and decision procedure.** Template matching as in chapter 8 (Lemma GB-dec). L-× also reads `linv_p` on A and W and `grpd_{p+q}` on B. These are syntax-directed (chapter 3), and it suffices to try the largest p and q derivable for A and W (finitely many atoms), so the side condition stays decidable.
 
 **Why new rules.** Without them the kernel derives no projection (A, W ▸ A), no comparison κ, and no unitor (W, ⊤ ▸ W). A graded countermodel shows this: Day convolution on ℕ-graded ω-categories, where the ⊗-unit is not ⊤. With weakening and even F8, (L-set) is still not derivable: a filtered countermodel has A ⊗ W = y(2) and A × W = y(1). The h-level rules give no maps out of products.
 
@@ -277,13 +279,14 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
 - Weakening: the unit of Campion's Gray tensor is the point, which is terminal.
 - L-× at sets: π₀(A ⊗ W) = π₀A × π₀W.
 - L-× at all `grpd_2` targets: the (∞,1)-reflection τ₁ sends ⊗ to × (Campion, (OBJ-1)), and τ₁ preserves products.
+- L-× graded: Theorem 1.3 of the answer (τ_{p+q−1}(κ_{A,W}) is an equivalence). With a time slot S = ⟦Dᵏ⟧ in the last gap, maps (A × W) ⊗ Dᵏ → B are maps A × W → B/Dᵏ, and B/Dᵏ stays in Cat_{p+q−1}, because every component of an n-cell of B/Dᵏ has dimension ≥ n.
 - L-× with a `grpd_1` source: an ∞-groupoid A is colim_A pt in Cat_ω, and – ⊗ W and – × W both preserve colimits, so κ_{A,W} ≃ colim_A κ_{pt,W} is an equivalence (likewise for W, and with a time slot).
 - Maximality: if κ* is an equivalence into B for all A, W, then `B grpd_2`. So L-× has the most general target class. The source premise is maximal too: A is an ∞-groupoid iff κ_{A,I} is an equivalence for the interval I (verified answer `gray-cartesian-locality-classes-2026-12-15.md`, Theorem 1.2).
 
 **Status.**
 - Non-derivability (two countermodels), maximality, the set instance of L-×, and the derivation of F8: **proved** (note level). Soundness of each countermodel for every chapter-1–9 rule is at sketch level.
 - L-× at general `grpd_2` targets: **proved relative to cited theorems** (Campion Thm 3.14 / Cor. 3.15; Goldthorpe Lemma 3.0.3; researcher answer verified 2026-11-21, `notes/conjectures/answered/gray-cartesian-local-targets-2026-11-21.md`). Holds in the inductive and coinductively complete models of Cat_ω.
-- Agda (1-truncated derivation over the abstract model interface): `Gray/Biclosed/FunSets.agda` (target premise) and `FunSetsLoc.agda` (general premise `Loc A W B`; F8 at every pair with ∀ W. Loc A W B; `exp-tgt`, `exp-src`).
+- Agda (1-truncated derivation over the abstract model interface): `Gray/Biclosed/FunSets.agda` (target premise) and `FunSetsLoc.agda` (general premise `Loc A W B`; F8 at every pair with ∀ W. Loc A W B; `exp-tgt`, `exp-src`; the graded row as one field `LxGraded.loc`, with the three earlier premises derived, `graded⇒row`). The atom `linv_p` is in `Uniform/ObjectMarks.agda`.
 - Whether the kernel without L-× derives the cartesian F8 by an unrelated route (F8c): moot and closed, since L-× is adopted and F8 is derived.
 
 **Source:** `notes/ordinary-math.md` §6.5.1–6.5.2; ledger F8, F8a–F8d.

@@ -25,6 +25,10 @@
 --   in FunSets; every result is conditional on an LxRow / ContrLoc.
 --   * contr⇒loc: FunSets' record Contr is the instance
 --     Loc A W B := isSet B.
+--   * LxGraded (end of file): the graded row "A linv_p, W linv_q,
+--     B grpd_{p+q}" as one field `loc`, with p, q finite or ∞;
+--     graded⇒row derives LxRow's three premises from it, and
+--     exp-graded gives F8 at a linv_p source and a grpd_{p+1} target.
 -- Scope: 1-truncated, as in FunSets (≈ stands for an invertible cell).
 -- The mirror case W grpd_1 is a field, but its exponential B/W is not
 -- derived here.  No postulates.
@@ -149,3 +153,58 @@ module Exps (𝕎 : Weak) (ℝ : LxRow 𝕎) where
   -- the new case: a grpd_1 source, every target
   exp-src : ∀ {A B} → grpd₁ A → LocAll A B
   exp-src a _ = loc-src a
+
+------------------------------------------------------------------------
+-- The graded row (ledger S49(i); vestigial-review.md §9.6;
+-- gray-cartesian-locality-classes answer, Theorems 1.2 and 1.3):
+--   A linv_p,  W linv_q,  B grpd_{p+q}   ⟹   κ_{A,W} local at B,
+-- with p, q ∈ {1, 2, …} ∪ {∞}.  linv_∞ is grpd_1 (an ∞-groupoid),
+-- grpd_∞ is no condition, and linv_1 is no condition.  One field; the
+-- three premises of LxRow are derived from it (graded⇒row).  The
+-- soundness of the field is semantic (Theorem 1.3, and Theorem 1.2 /
+-- Proposition 9.3 for ∞), not proved here.
+
+data Dim : Set where
+  fin : Nat → Dim
+  inf : Dim
+
+_⊕_ : Dim → Dim → Dim
+fin p ⊕ fin q = fin (p + q)
+fin _ ⊕ inf   = inf
+inf   ⊕ _     = inf
+
+-- grpd_k extended by grpd_∞ := no condition
+GrpdD : (Nat → Fm → Set) → Dim → Fm → Set
+GrpdD G (fin k) B = G k B
+GrpdD G inf     B = ⊤
+
+module _ (𝕎 : Weak) where
+ record LxGraded : Set₁ where
+  field
+    contr : ContrLoc 𝕎
+    Linv  : Dim → Fm → Set          -- linv_p; Linv inf is grpd_1
+    Grpd  : Nat → Fm → Set          -- grpd_k, k finite
+    linv-1 : ∀ A → Linv (fin 1) A   -- linv_1 is no condition
+    loc : ∀ {p q A W B} → Linv p A → Linv q W → GrpdD Grpd (p ⊕ q) B →
+          ContrLoc.Loc contr A W B
+
+ -- the three premises of LxRow are the instances (1, 1), (∞, 1), (1, ∞)
+ graded⇒row : LxGraded → LxRow 𝕎
+ graded⇒row 𝔾 = record
+   { contr    = contr
+   ; grpd₁    = Linv inf
+   ; grpd₂    = Grpd 2
+   ; loc-tgt  = λ {A} {W} b → loc (linv-1 A) (linv-1 W) b
+   ; loc-src  = λ {A} {W} a → loc {q = fin 1} a (linv-1 W) tt
+   ; loc-srcR = λ {A} {W} w → loc {p = fin 1} (linv-1 A) w tt
+   }
+   where open LxGraded 𝔾
+
+module ExpsGraded (𝕎 : Weak) (𝔾 : LxGraded 𝕎) where
+  open LxGraded 𝔾
+  open ExpLoc 𝕎 contr public
+
+  -- F8 at a linv_p source and a grpd_{p+1} target: Loc A W B for every W
+  -- (W need only satisfy linv_1, which is no condition).
+  exp-graded : ∀ {p A B} → Linv (fin p) A → Grpd (p + 1) B → LocAll A B
+  exp-graded {p} {A} {B} a b W = loc {p = fin p} {q = fin 1} a (linv-1 W) b

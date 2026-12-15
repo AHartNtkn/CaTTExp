@@ -143,9 +143,11 @@ right-is-rsplit o = refl
 ord-all : ∀ F → laws (at4 F ordM) ≡ setting true true
 ord-all F = refl
 
--- the mirror selection reads the mirrored laws (unmarked, iord)
-at4-mirror : ∀ F → laws (at4 (mirrorSel F) noM) ≡ mirror (laws (at4 F noM))
-at4-mirror F = refl
+-- the mirror selection reads the mirrored laws, at every object mark
+at4-mirror : ∀ F o → laws (at4 (mirrorSel F) o) ≡ mirror (laws (at4 F o))
+at4-mirror F noM   = refl
+at4-mirror F iordM = refl
+at4-mirror F ordM  = refl
 
 -- restriction is monotone
 at4-mono : ∀ {F G} o → F ⊆ G → at4 F o ≤M at4 G o

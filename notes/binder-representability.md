@@ -143,7 +143,7 @@ Kernel B. It has one schema instead of two. It derives INIT with an unconditiona
 
 ## 7. Open items (ledger S52, owner this thread unless noted)
 
-- **(a)** The widest sound and decidable side condition for BREP's bound part (§4). Positivity is sufficient. U4.4 (a) shows BREP can be sound where INIT is not. Status: open, in house.
+- **(a)** The widest sound and decidable side condition for BREP's bound part (§4). Positivity is sufficient. U4.4 (a) shows BREP can be sound where INIT is not. Status: open; posed as the general question `conjectures/outbox/large-limits-of-model-forgetful-functors.md` (standard 12), in-house attempt continues.
 - **(b)** BREP in the Agda binder kernel: a former ∀ with Λ, π and the cone rule as declared operations over the abstract model interface, with `Binder/Init` and `Binder/LimHeads` re-expressed as instances. This includes B.1 at the binder level (F10f). Status: asked of the coordinator for a thread (standard 0, 9).
 - **(c)** B.1 step 5 and B.4 written out in full: the relative (fixed-boundary) form of J2 from the coherence clause of BREP-cone; the boundary corrections in B.1 step 1 and in B.4's Λ clause; coherence over spines. Status: sketch, in house.
 - **(d)** Independent honesty review of `CaTTExp.HIT.LimFormInit` (standard 8). **Passed 2026-12-15.** The reviewer type-checked it under `--safe` (and `--safe --without-K`), found no postulates or holes, and confirmed that the fields match §1 and that `nat` is stated for arbitrary strong morphisms between arbitrary models. Deleting `nat` breaks `π-gen`. Its wording fixes are applied: the field count, "no parametricity beyond the cone rule", the context Γ' and coherence clause in BREP-cone, and B.1 step 5 marked [sketch] with the coherence it needs.

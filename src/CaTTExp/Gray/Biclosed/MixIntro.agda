@@ -28,9 +28,13 @@
 --   * the mark is equivalent to the generic premise           (mix⇔prem)
 -- The graded target clause at higher (p, q) is NOT derived (note §1.6:
 -- it uses linv_p through Theorem 1.3 and stays a clause).
--- sq-invL / sq-invR are FIELDS: the generic square's pasting and
--- identity laws, which the kernel needs as L coherences (check §4.5,
--- P4).  They are not derived here.
+-- sq-invL / sq-invR are FIELDS: "an invertible edge makes the square
+-- invertible", for every m.  In Cat_ω this holds because an invertible
+-- a factors through X ⊗ ! (completeness), so the square factors through
+-- σ₂.  In the kernel it is the CONSEQUENCE of the generic square's
+-- pasting and identity laws, which are needed as L coherences (check
+-- §4.5, P4).  Neither the fields nor those laws are derived here.
+-- (Wording corrected by the independent honesty review, 2026-12-15.)
 -- Scope: binary multimaps with L, R curried away, single gaps (blocks
 -- reduce to this by the pair row, not encoded), 1-truncated bookkeeping
 -- (cells and invertibility predicates, no coherence).

@@ -7,7 +7,7 @@
 - **L-× cannot be defined away.** Under any locality definition of the h-level marks whose generators and closure rules are intrinsic to the marks (§2, reading R1), L-× is not derivable, in any of its premise forms (Theorem 3.1). The filtered model 𝒬 satisfies every such definition and refutes L-×. The 1-truncated core is machine-checked: `src/CaTTExp/Locality/FilteredNoKappa.agda`.
 - **What L-× really says.** It is not a substitute for cartesian internal homs: 𝒬 is cartesian closed and still refutes L-× (ordinary-math.md Theorem 6.4(b)). L-× is a *compatibility between two monoidal structures*: after (∞,1)-reflection the Gray tensor becomes the cartesian product (Campion, τ₁ strong monoidal into ×). Cartesian internal homs (F8) are a *consequence* of L-×, not its source.
 - **What the move can do with L-×.** Put κ into the defining generator table of `grpd_2` (reading R2, §4). Then L-× stops being a separately named row and becomes the κ-entry of one locality schema (Loc) that also contains (OBJ-k). This is a change of presentation. The derivable judgments are exactly those of the current kernel (Proposition 4.1). The content of L-× moves into the semantic soundness of the rules that introduce the mark, which already needed Campion's theorem. Nothing is gained in strength or lost.
-- **What the move does remove (new).** Read the use rules of `trunc n` and `grpd_k` as a locality table (slot last, as now). Then (T-hom), (T-hom⁻) and (T-lim) for these atoms become consequences of the current rules (§5.2, sketch, independently checked). The right-residual (T-exp) needs a widening of the use rules to every gap (§5.3, proposal). They are no longer per-former closure certificates. vestigial-review.md §7.2 had listed (T-hom) and (T-hom⁻) as resisting. The exceptions in (T-hom⁻) (n = −1 or n ≥ 1; at n = 0 also `grpd_1`) are exactly the levels where the generators are suspensions (Lemma 5.2). This independently confirms the shape of the existing rule.
+- **What the move explains (new; corrected 2026-12-15).** Read the use rules of `trunc n` and `grpd_k` as a locality table (slot last, as now). This explains (T-hom), (T-hom⁻) and (T-lim) for these atoms, including the exact exceptions of (T-hom⁻), by one argument (§5.2; Agda `Locality/HomClauses.agda`). They remain rules, though: they are the finitary introduction rules of the class, and the kernel has no generic introduction for ∀-clause marks (§5.2, correction). The right-residual (T-exp) is neither stated nor derived (§5.3). They are no longer per-former closure certificates. vestigial-review.md §7.2 had listed (T-hom) and (T-hom⁻) as resisting. The exceptions in (T-hom⁻) (n = −1 or n ≥ 1; at n = 0 also `grpd_1`) are exactly the levels where the generators are suspensions (Lemma 5.2). This independently confirms the shape of the existing rule.
 - **Sweep (§6).** Every inelegant element found in the spec is listed there with its owner. All have owners. The new ones from this note (S51(b), (c)) are owned by this thread.
 
 ## 1. The question
@@ -60,10 +60,10 @@ Not checked: the soundness of the rest of the kernel in 𝒬 (sketch level, as i
 | (OBJ-k), (OBJ-seg), L-× (target premise) | instances of (Loc-k) | σ- and κ-entries; (OBJ-seg) is (OBJ-k) on a block |
 | L-× source premise (A or W `grpd_1`) | **stays a rule** | it holds for every B, so it is not a locality statement about B; see §5.4 |
 | entailments `trunc n ⇒ grpd_{n+1}`, `grpd_k ⇒ grpd_{k′}`, `grpd_k ⇒ iord` | generator inclusions | E_{k′} ⊆ E_k; E_{n+1} ⊆ E^{tr}_n; inner letters have hom-dimension ≥ 2 |
-| (T-lim) at `grpd_k`, `trunc n` | derived | maps into a limit are a limit of maps; lax cone cells need the time slot in either gap, which R2's table has |
-| (T-exp), both residuals | derived | Map(Y, A\B) ≃ Map(A ⊗ Y, B), and the table is closed under A ⊗ – (parameters on both sides) |
+| (T-lim) at `grpd_k`, `trunc n` | justified by locality, still a rule (an intro) | maps into a limit are a limit of maps; lax cone cells need the time slot in either gap, which R2's table has |
+| (T-exp), both residuals | left: derived in spec §9.6; right: neither stated nor derived (§5.3) | Map(Y, A\B) ≃ Map(A ⊗ Y, B), and the table is closed under A ⊗ – (parameters on both sides) |
 | (O-init), (O-init-g), (O-colim), (O-pd), (T-init), Trunc_n, DESC-univ | unchanged rules | statements unchanged; sound in Cat_ω because the semantic class is unchanged (Proposition 6.6(ii)–(iii): σ-local ∧ κ-local = σ-local = Cat_1) |
-| (T-hom), (T-hom⁻) | derived (§5) | from the parametrized table; independent of κ |
+| (T-hom), (T-hom⁻) | justified uniformly, still rules (§5.2) | finitary intro rules of the class |
 
 **One detail R2 changes.** L-× today allows a time slot only in the last gap. (T-lim) at `grpd_2` needs locality for κ ⊗ Dʲ, and possibly Dʲ ⊗ κ, depending on the orientation of the lax cone cells. So R2's κ-entry allows the slot in either gap. This is sound, since τ₁ is strong monoidal on both sides (Campion), and it generalizes the current row.
 
@@ -101,7 +101,9 @@ These are exactly the side conditions of (T-hom⁻) in spec §9.1 ("n = −1 or 
 
 **(T-unit), the ⊤ half.** ⊤ is local for every map, since Map(–, ⊤) is contractible by ⊤'s universal property. So `⊤ trunc (−2)` is derived. The ⊥ half needs ⊥ to be strict initial, which is a fact about ⊥ and not about the table, so it stays.
 
-**Consequence.** (T-hom), (T-hom⁻) and the ⊤ half of (T-unit) are derivable from the current use rules, the probe-pair row, the lax cotensor's universal property and colimit universal properties. They can move from spec §9.1's certificate list to "derived" with no change to any rule. Standard 9 applies (S51(b)(3)): encode (T-hom) and (T-hom⁻) as derived rules over an abstract interface.
+**Consequence, corrected 2026-12-15: these remain rules.** The derivations above conclude a mark (`Hom_C(a, b) trunc (n − 1)`, `C trunc n`). Concluding a mark needs an *introduction* rule, and the kernel's ∀-clause marks have none (spec §3.9, (S-∀): "∀-clauses have no intro"; marking-alternatives.md Prop. 8.2 shows why: a generic-cell binder collapses the condition). The derivations therefore use the locality *definition read as an iff*: C is `trunc n` iff it is local for every generator of the table. That intro direction is infinitary (one premise for each m ≥ n + 2), so it cannot be a kernel rule. Spec §9.1's countermodel confirms this. Read `trunc n` as "n-truncated groupoid", which satisfies every use rule but not the iff; every other rule stays sound and (T-hom⁻) fails at ⟦D¹⟧.
+
+So the right reading is this. (T-hom), (T-hom⁻), (T-lim) at `trunc`/`grpd`, and the ⊤ half of (T-unit) are the **finitary introduction rules of the locality class**, and they are justified by one argument. Each one supplies the infinitely many locality premises uniformly from another judgment. The level bookkeeping of that argument, including why the exceptions of (T-hom⁻) fall exactly where the generators are not suspensions, is machine-checked relative to the definition-as-iff and the two semantic steps (`Locality/HomClauses.agda`). The locality reading explains these rules and fixes their exact side conditions, but it does not remove them. The earlier statement that they are "derivable from the current use rules" was wrong: the independent check of §5.2 checked the semantic steps, not the intro step. The error was caught by the honesty review of HomClauses, which pointed at the spec's non-derivability claim.
 
 ### 5.3 The right residual needs a wider use rule (S51(b)(2))
 
@@ -126,7 +128,7 @@ Anthony asked (2026-12-14) for every part of the design that might be defined ou
 | # | Element | Could it be defined away? | Status | Owner |
 |---|---|---|---|---|
 | 1 | L-× (target premise) | only relocated into the `grpd_2` table (R2); not derivable from any intrinsic locality definition | **proved** (Theorem 3.1, Agda) | this thread (S51(a)); done |
-| 2 | (T-hom), (T-hom⁻), (T-lim) at `trunc`/`grpd`, (T-unit) at ⊤; right-residual (T-exp) | the first four are derived from the current use rules; right (T-exp) needs the any-gap widening | sketch, independently checked (§5.2); widening proposed (§5.3) | this thread (S51(b)) |
+| 2 | (T-hom), (T-hom⁻), (T-lim) at `trunc`/`grpd`, (T-unit) at ⊤; right-residual (T-exp) | no: they are the finitary intro rules of the locality class (no generic ∀-intro exists); the locality reading justifies them uniformly and fixes their side conditions | bookkeeping Agda-checked (`HomClauses`); kept as rules | this thread (S51(b)); right (T-exp) with "Remove vestigial design elements" (S51(b)(2)) |
 | 3 | L-× source premise; (O-colim) | possibly one coreflective principle (the inclusion of `grpd_k` objects preserves colimits) | open | this thread (S51(c)); the derivability question S49(i)(2) stays with "Remove vestigial design elements" |
 | 4 | `inv` clause list vs (COH-cert) | the clauses are redundant in derivability given (COH-cert) | open; r4 with researchers | "Remove vestigial design elements" (S49(b)) |
 | 5 | Leftover destructor rule `t⁻ˡ inv`, `t⁻ʳ inv` | as clause marks of the Inv scheme (Inv(t) := ∃ s [Inv], …) | resists (would change ICaTT's inv-intro); kept as one closure rule | "Remove vestigial design elements" (S49(h), §7.1) |
@@ -156,3 +158,65 @@ The question was whether one coreflective principle ("the inclusion of `grpd_k` 
 - 𝒬 separates them. (O-colim) holds there, because colimits are pointwise and so are the marks. The source premise fails (y(1) ⊗ y(1) = y(2)). So (O-colim) does not derive the source premise in any formulation that 𝒬 satisfies.
 
 **Outcome.** The source premise and (O-colim) are independent. The source premise survives as the p = ∞ case of the graded row ("Remove vestigial design elements"). No further work is owed here.
+
+## 9. A uniform introduction rule for `grpd_k` and `trunc n` (S51(d), 2026-12-15)
+
+§5.2 showed that (T-hom), (T-hom⁻), (T-lim) and (T-unit) are the finitary introduction rules of the locality class. They stay rules only because the kernel has no generic introduction for these marks. This section proposes such an introduction, in CaTT style.
+
+### 9.1 The rules
+
+```
+(GRPD-intro)  Γ, X : ⋆, α : a cell of hom-dimension k in 𝒦(X, C)  ⊢  w : (inverse data for α, as in inv-intro)
+              ───────────────────────────────────────────────────────────────────────────────
+              Γ ⊢ C grpd_k
+
+(TRUNC-intro) Γ ⊢ C grpd_{n+1}      (omitted for n ≤ −1)
+              Γ, X : ⋆, u, v : parallel cells of level n + 1 in 𝒦(X, C)  ⊢  f : u → v,  w : (inverse data for f)
+              ───────────────────────────────────────────────────────────────────────────────
+              Γ ⊢ C trunc n
+```
+- X, α, u and v are fresh **generic** variables. The witnesses are terms of the extended context, given explicitly. This is an internal Lawvere-style ∀, which standard 5 allows. There are no definitional equations and no new judgment form.
+- *Finitary.* Only one level is quantified (k, respectively n + 1). The higher levels come from genericity in X: a higher cell into C is a level-k cell of 𝒦(X′, C) for X′ := X ⊗ Dʲ, through the collapse D^j ⊗ Dᵏ → D^{j+k} (the map q of ordinary-math.md Proposition 6.6(ii), iterated). See §9.3 for what this needs.
+- *Not Prop. 8.2's collapse.* marking-alternatives.md Prop. 8.2 shows that a generic-cell intro for `ps` collapses `ps` into `inv`. That is because the generic cell y sits *before* t in the same composite, so y ⊗ t is invertible only when t is. Here the generic cells are cells *into* C from a generic X, and a witness exists exactly when the structure of C provides one. For a bare object variable C no witness exists, which is correct. For ⊤, a limit, a hom or a residual, one does (§9.2). So the intro is sound and not vacuous (§9.3).
+
+### 9.2 What it derives [sketch]
+
+Each per-former clause becomes a derivation: produce the witness term in the generic context.
+- **(T-unit), ⊤ half.** Generic u, v into ⊤: the filler and its inverse data come from ⊤'s `uni`.
+- **(T-lim), any marking.** Generic u, v : X → lim D at level n + 1. Compose with the legs to get parallel pairs into each D_v, and fill them by (T-fill) at D_v. The cone cells need fills at higher levels at D_v (a k-generator's entry has level n + 1 + k), which (T-fill) at D_v gives at every level. `uni` of the limit assembles the filler, and its inverse comes the same way. The same works for `grpd_k`, using (OBJ-k) at each D_v.
+- **(T-hom).** Generic u, v into Hom_C(a, b) at level n become slot-last cells (Y, ⟦Dⁿ⁺¹⟧ ▸ C) via the probe-pair row and the end collapse (§5.2). Fill them by (T-fill) at C at level n + 1 and transpose back.
+- **(T-hom⁻), n = −1 and n ≥ 1.** Generic u, v into C at level n + 1 are, by the lax cotensor, parallel cells into [⟦D¹⟧, C] over their boundary. The relative premise fills them in the fibre (Lemma 5.2's suspension bookkeeping, Agda `HomClauses`). At n = 0 the premise `C grpd_1` supplies (TRUNC-intro)'s first line, which is exactly the spec's extra premise.
+- **(T-exp), left residual.** Generic u, v into A\B at level n + 1 are cells of 𝒦(A ⊗ X, B) with the slot last. Fill by (T-fill) at B and transpose. **Right residual:** cells into B/A are mixed cells, so this case also needs the any-gap use rules (S51(b)(2), "Remove vestigial design elements").
+- **Entailments** `trunc n ⇒ grpd_{n+1}` and `grpd_k ⇒ grpd_{k′}` (k ≤ k′) follow from the intros directly.
+- **Not derived:** (O-init), (O-init-g), (O-pd), (T-init), (O-colim) and the Trunc_n constructor. These are facts about particular objects. Their witnesses would need induction over the object, which INIT supplies in some cases (T-init through INIT's universal property is plausible but not attempted).
+
+### 9.3 Soundness
+
+Soundness asks: if the witnesses exist in every model for generic X, is C semantically `grpd_k` (respectively `trunc n`)?
+- **(GRPD-intro).** The premise gives that every hom-dimension-k cell of every 𝒦(X, C) is invertible. To get dimension k + j, take X′ = X ⊗ Dʲ and the cell β ∘ (X ⊗ q). This is a k-cell of 𝒦(X ⊗ Dʲ, C) whose lax-naturality component at the top cell of Dʲ is β. So soundness reduces to:
+
+  **Lemma L.** In the lax hom 𝒦(Y, C), a cell that is invertible has invertible components, including its lax-naturality cells.
+
+  *Proved for strict 2-categories (here):* let φ : F ⇒ G and ψ : G ⇒ F be lax transformations out of D¹ = {a → b}, with ψφ = 1 and φψ = 1. The naturality cell of the composite is the pasting (ψ_b ▷ φ_f) · (ψ_f ◁ φ_a), and it is the identity. Write the naturality cells as φ_f : Gf ∘ φ_a ⇒ φ_b ∘ Ff and ψ_f : Ff ∘ ψ_a ⇒ ψ_b ∘ Gf, and put θ := φ_b ▷ ψ_f ◁ φ_a. Using ψ_aφ_a = 1 and φ_bψ_b = 1, θ has type φ_b ∘ Ff ⇒ Gf ∘ φ_a.
+  - The naturality of φψ = 1 is (φ_b ▷ ψ_f) · (φ_f ◁ ψ_a) = 1_{Gf}. Whiskering on the right by φ_a and using ψ_aφ_a = 1 gives θ · φ_f = 1.
+  - The naturality of ψφ = 1 is (ψ_b ▷ φ_f) · (ψ_f ◁ φ_a) = 1_{Ff}. Whiskering on the left by φ_b and using φ_bψ_b = 1 gives φ_f · θ = 1.
+
+  So θ is a two-sided inverse of φ_f. Only whiskering's functoriality, the whiskering associativity laws and the strict unit laws are used (Agda: `Locality/LaxInvertible.agda`). The same two steps apply to each lax-naturality cell of a transformation out of any 1-dimensional Y. *Open in Cat_ω:* the same for Campion's lax homs at every dimension (§9.5, outbox).
+- **(TRUNC-intro).** With `grpd_{n+1}` already given, all cells above level n are invertible. What remains is that level-(n+1) fills for every X give fills at every higher level. For ∞-groupoid targets this is the classical based-mapping-space argument: take X a sphere, and π_k of a mapping space contains π_{k+1} of the target. In the directed case the fill obtained at X ⊗ D¹ has to restrict to identities on the ends, and the argument for that does not go through in-house (attempted 2026-12-15: a filler of u ∘ q to v ∘ q in 𝒦(X ⊗ D¹, C) need not factor through q). **Open; outbox §9.5.** A fallback that is sound now: quantify (TRUNC-intro) over every level m ≥ n + 1 as a generic m. That needs the level as an internal parameter, which the kernel does not have, so the fallback is not a kernel rule.
+
+### 9.4 Decidability
+
+- The intros carry explicit witnesses, so checking an intro instance is type checking in an extended context, which is decidable as in CaTT. No search is needed.
+- The per-former clauses (T-lim), (T-hom), (T-hom⁻), (T-unit), (T-exp) stay as syntax-directed shortcuts. Once §9.2 is checked they become *admissible*: each instance is an intro instance with a canonically constructed witness. The syntax-directed decision procedure for marks is therefore unchanged. The intro only adds marks that the clauses cannot reach, in the same way that (COH-cert) relates to the `inv` clauses.
+- *Gain.* One primitive per mark (plus the use rules) instead of one clause per former. A new former gets its h-level from the intro, with no new clause.
+
+### 9.5 Status and next steps
+
+- (GRPD-intro): sound given Lemma L. Lemma L is proved for strict 2-categories and open in Cat_ω.
+- (TRUNC-intro): soundness open (§9.3).
+- Derivations §9.2: sketch.
+- Posed as the outbox prompt `conjectures/outbox/generic-cell-characterization-of-truncation.md`. It asks for the general statement: does "every level-m cell (respectively parallel pair) of 𝒦(X, C), for every X, is invertible (respectively has an invertible filler)" at the single level m characterize Cat_{m−1} (respectively the m−1-truncated objects) in Cat_ω, with Lemma L as part (a)?
+- **Agda** (standard 9, S51(d)(2), type-checked locally, Agda 2.6.3, `--safe`; independent honesty review PASS WITH FIXES, applied):
+  - `Locality/LaxInvertible.agda`: Lemma L for *strictly* invertible lax transformations out of D¹ in an abstract strict 2-category, using UIP via K. Invertibility up to invertible modifications is not covered.
+  - `Locality/GrpdIntro.agda`: (GRPD-intro) and (OBJ-k) as hypotheses over an abstract interface, from which (T-unit), (T-lim) at binary products (no cone cells, so the higher-level part of (T-lim) is not exercised), (T-hom) and cumulativity are derived. It includes a non-vacuity model.
+  - Not yet encoded: (TRUNC-intro), whose soundness is open, and (T-lim) with cone cells.

@@ -108,6 +108,7 @@ import CaTTExp.Locality.HomClauses
 import CaTTExp.Locality.LaxInvertible
 import CaTTExp.Locality.GrpdIntro
 import CaTTExp.Locality.TruncIntro
+import CaTTExp.Locality.TruncIntroGen
 import CaTTExp.Gray.Biclosed.ShapeRow
 import CaTTExp.Gray.Biclosed.OneSort
 import CaTTExp.Gray.NBE.Base

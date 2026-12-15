@@ -117,6 +117,14 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    λD¹⊗λD¹, λD²⊗λD¹, λD¹⊗λD², λD²⊗λD²; a wrong word makes the check fail). The orientation
    is the lax one: source(φ⊗ψ) = (sφ⊗ψ) #₀ (φ⊗tψ) for 1-cells, matching V's χ. Part 5c (the
    cellwise characterization of bimorphisms) is next.
+   **Plan for 5c.** (i) Globes λDⁿ for every n as shapes, and for every atom ⟨k⟩ of a shape S
+   the shape map ι_k : λD^{deg k} → S whose ν sends the top cell to ⟨k⟩ (its matrix: the rows of
+   the atom's table); (ii) ν(ι_k ⊗ ι_l) sends the top atom of λDⁱ⊗λDʲ to ⟨k⊗l⟩ (Steiner's atom
+   formula, `Strict/TensorUnit`); (iii) uniqueness: two bimorphisms whose values on all globe
+   pairs agree up to ≈ agree on every pair of shapes (naturality along ι_k ⊗ id, id ⊗ ι_l, then
+   `ShapeFree.unique`); (iv) existence: from globe-pair data natural in globe maps and compatible
+   with composites (the compatibility conditions are the words of ν(P ⊗ λDʲ) for pasting shapes
+   P), build F S T x y by `extend`, and check naturality on atoms.
 
 ## Interface agreed with the consumer (2026-12-14)
 

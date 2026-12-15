@@ -406,6 +406,7 @@ The coordinator pointed out that "no use is known" is not a reason to specialize
     - limits with a dimension shift: vertices linv_{p+d} ⇒ the limit is linv_p, for an indexing computad of dimension d, because an n-cell of the limit is invertible iff its entries, of dimensions n to n + d, are;
     - Hom_C linv_p from C linv_{p+1};
     - colimits and INIT. The linv_p objects are coreflective: keep the invertible cells below p and every cell above, which gives a right adjoint to the inclusion. So the class is closed under colimits.
+  - **One paper obligation is in the decision procedure.** (O-init) gives μΔ the marks declared on X, linv_p included (Agda `mu-decl`). Its soundness is INIT's soundness when X ranges over the coreflective class: the class is closed under colimits, so the Adámek tower of the construction stays inside it. With the coreflector, the initial algebra among models whose X is linv_p is the ambient initial algebra of the restricted functor. That is argued here at sketch level and has not been checked independently.
   - The conjunctive entailment linv_p ∧ grpd_p ⇒ grpd_1 is sound, but it has no place in the unary entailment table, so it is omitted.
 - **The row.** L-× reads "A linv_p, W linv_q, B grpd_{p+q}" with p, q ∈ {1, …, ∞}, where linv_1 and grpd_∞ are no condition and linv_∞ = grpd_1.
   - (1, 1) is the original premise. (∞, q) and (p, ∞) are the source premises (Theorem 1.2, Proposition 9.3).
@@ -416,5 +417,5 @@ The coordinator pointed out that "no use is known" is not a reason to specialize
 - **Agda.**
   - `Uniform/ObjectMarks.agda`: the atom `linv l`, its entailments (`ent-refl`, `ent-trans`), the former queries (`limQ`, new, plus the `homQ`, `glevel` and `tlevel` cases), `md-up`, `md-subst`, `ent-sound` and `sound`. New Base fields `LowInv`, `inv⇒low`, `low-mono`; no new Formers field. Examples `G-linv`, `ℕ-linv`, `V-linv2`, `V-linv4`, `V-grpd₁`, `limGℕ-linv`, `limV-linv`.
   - `Gray/Biclosed/FunSetsLoc.agda`: `LxGraded` with the single field `loc`. `graded⇒row` derives the three earlier premises as the instances (1, 1), (∞, 1) and (1, ∞). `exp-graded` gives F8 at a linv_p source and a grpd_{p+1} target.
-  - Both type-checked locally (Agda 2.6.3), with an independent honesty review.
+  - Both type-checked locally (Agda 2.6.3). Independent honesty review: PASS WITH FIXES (comment, notes and spec wording); the fixes are applied.
 

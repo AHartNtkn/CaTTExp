@@ -162,7 +162,9 @@ module Exps (𝕎 : Weak) (ℝ : LxRow 𝕎) where
 -- grpd_∞ is no condition, and linv_1 is no condition.  One field; the
 -- three premises of LxRow are derived from it (graded⇒row).  The
 -- soundness of the field is semantic (Theorem 1.3, and Theorem 1.2 /
--- Proposition 9.3 for ∞), not proved here.
+-- Proposition 9.3 for ∞), not proved here.  Dim also has fin 0, read as
+-- linv_0 = no condition; the field's p = 0 or q = 0 instances are sound
+-- too, since they follow from the p = 1 instances by grpd_k ⊆ grpd_{k+1}.
 
 data Dim : Set where
   fin : Nat → Dim

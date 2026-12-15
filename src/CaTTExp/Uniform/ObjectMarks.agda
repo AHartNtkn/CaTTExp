@@ -66,8 +66,12 @@
 -- linv_p ⇒ linv_p′ (p′ ≤ p). Its former clauses route through grpd_1
 -- (limQ, homQ, glevel, tlevel): sound, but the sharper shifted limit and
 -- hom clauses are not encoded. New Base fields `LowInv`, `inv⇒low`,
--- `low-mono`; no new Formers field. `mu-decl` for linv is INIT's
--- soundness for a coreflective class (paper, §9.6 there).
+-- `low-mono`; no new Formers field. Through `has xs m` and `mu-decl`,
+-- (O-init) gives μΔ a linv mark declared on X: a paper obligation, INIT's
+-- soundness for a coreflective class (notes/vestigial-review.md §9.6).
+-- linv_0 and linv_1 are no condition, but `md` derives them only through
+-- grpd_1 or a declaration; L-×'s side condition treats p = 1 as no
+-- premise directly (FunSetsLoc's `linv-1` field), not through `md`.
 -- The T-init shape flag of `mu` is taken from the syntax (it is the
 -- decidable positivity/shape check of §9.3, not recomputed here).
 ------------------------------------------------------------------------

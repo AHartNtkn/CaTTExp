@@ -30,3 +30,9 @@ The answered rounds of the same lines (in `../answered/`) are unchanged. The thr
 |---|---|
 | `icatt-rec-admissibility.md` | Q1 and Q2 answered in-house: rec is admissible in equation-free ICaTT (`../../icatt-rec-admissibility.md`, independently checked). |
 | `surface-equality-uniform-kernel.md` (2026-12-14, S19: which sub-congruences of ≈_{A,U} are conservative over CaTT with directed interchange; Conjecture B) | Retired the same day, unsent. The surface no longer uses definitional strictness: Anthony prefers automatic coherence insertion (`../../surface-conservativity.md` §5.5), so the answer would change no rule or design |
+
+**Withdrawn 2026-12-15 before sending.**
+
+| Retired prompt | Reason |
+|---|---|
+| `generic-cell-characterization-of-truncation.md` | S51(d): Q1 and Q2 were proved in house (`grpd-locality.md` §9.3′) and independently checked, so (GRPD-intro)/(TRUNC-intro) were adopted without the answer; Q3 changes no rule. |

@@ -73,7 +73,7 @@ The countermodels of §9.6 remain correct. They say (×-out) adds content, as L-
 3. Agda (standard 9): **done 2026-12-15; independent honesty review PASS WITH FIXES, applied (§4.2).** `Gray/Biclosed/ProdMarked.agda`, type-checked locally (Agda 2.6.3, `--safe`). `MixRow` is (×-out) with an abstract gap mark and no premise on A, W, B. `MixClauses` holds the graded clauses. `clauses⇒graded` derives FunSetsLoc's `LxGraded` (so every L-× premise form, via `graded⇒row`). `ExpMix` derives the cartesian exponential with ev, λ, β, η and uniqueness for **every** pair A, B from a marked residual (`MixRes`). It is 1-truncated over the abstract interface, as FunSets is. The fields' soundness is semantic (C1′, Theorem 1.3, Proposition 9.3) and is not proved in Agda, and no non-trivial instance is built.
 4. The witnessed intro of the gap mark: a finitary form and its soundness. **Proposed with soundness and exactness sketches (§1.6), pending independent check.**
 
-### 1.6 The witnessed introduction (MIX-intro) [proposal; soundness and exactness at sketch level, 2026-12-15]
+### 1.6 The witnessed introduction (MIX-intro) [proposal; soundness and exactness at sketch level, 2026-12-15; independently checked, PASS with precisions (§4.5)]
 
 This settles item 4 of §1.5 at sketch level. It follows the pattern of (GRPD-intro) (`grpd-locality.md` §9): one generic level, the higher cells reached by genericity of the surrounding objects, and Lemma L for the reduction.
 
@@ -197,3 +197,35 @@ Still open, unchanged: the witnessed intro of the gap mark (§1.3, item 4 of §1
 - **Decidability for every decidable F (holds, in-house extension).** The answer states it only for its two examples. In the equality algorithm (§7.3) only step 5 depends on F: the edges are the F-instances among finitely many candidates, and an instance determines its side, cut and degree, so the edge list is computable when membership in F is. Reachability (§8) has the same shape. So decidability is uniform in decidable F.
 - **Unions (holds).** A union of schema selections is a schema selection, admissible by the same invariant; this does not contradict r9 Response 4, which concerns arbitrary laws.
 - **Limit closure needs no condition on F (correction).** Define ParObsSplit_F as Part C's predicate with contextual F-pairs in place of Split pairs. The observed family is all observation words on F-pairs, which is closed under the entry operations for *every* F, since closure only appends a letter. The other inputs of Part C hold for every F ⊆ Split: `ord` ⇒ ParObsSplit_F (each side has identity image in the Gray quotient), ParObsSplit_F ⇒ (I)_F (empty word), and every V + F object satisfies it. So by §4.3, ParObsSplit_F is closed under every genuine finite lax limit, with any marking, for every selection F, degree-bounded ones included. That a principal raises degree is irrelevant: the observed pairs need not be F-instances. §3.2's "limit closure only for observation-closed F" is withdrawn; with the ParObsSplit_F reading, (T-lim) holds for every `split_F`. (Under the plain equational reading (I)_F, limit closure is not known even for F = Split, which is why ParObsSplit is the reading.)
+
+### 4.5 S53: (MIX-intro), §1.6. Verdict: sound and exact at sketch level; PASS with four precisions
+
+*Checked against `grpd-locality.md` §9.3′ Q1, `ordinary-math.md` Proposition 6.6(ii), `conjectures/gray-vs-cartesian.md` (C1′ and its verification), spec §8.1 and the §8.3 row table.*
+
+**Setup (holds).** The probe-pair row (spec §8.3) turns n = m ∘ (a, b) into n° : (X, ⟦D¹ ⊗ D¹⟧, Y ▸ Z). sq is a 2-cell at a time slot, and its `inv` is the existing any-gap reading of spec §8.1. Currying L, R into Z and merging blocks by the pair row agrees with the block-gap definition (F1, §4.1). The premise has no new judgment form, and its genericity in X, Y, a, b is the same as (GRPD-intro)'s.
+
+**Soundness (holds).**
+- *The collapse q_{k,1} : Dᵏ ⊗ D¹ → Dᵏ⁺¹ exists.* I checked it directly on Steiner complexes, with ∂(x ⊗ y) = ∂x ⊗ y + (−1)^{dim x} x ⊗ ∂y. Send e_k ⊗ e₁ ↦ e_{k+1}. Send e_k ⊗ 1 ↦ e_k⁺ and e_k ⊗ 0 ↦ e_k⁻ for k even, and the reverse for k odd, so that (−1)^k(f(e_k ⊗ 1) − f(e_k ⊗ 0)) = e_k⁺ − e_k⁻. Send x ⊗ 0, x ⊗ 1 ↦ x and x ⊗ e₁ ↦ 0 for the lower cells x.
+  - This commutes with ∂. On x ⊗ e₁ with dim x < k, both sides are 0, since (−1)^{dim x}(x − x) = 0.
+  - It sends basis elements to basis elements or 0, so it is an ω-functor by Steiner's theorem.
+  - q_{1,k} is Proposition 6.6(ii) as stated.
+- *The instantiation is well typed.* a = x ∘ q_{i−1,1} : (D^{i−1}, ⟦D¹⟧ ▸ A) and b = y ∘ q_{1,j−1} : (⟦D¹⟧, D^{j−1} ▸ W). At i = 1 or j = 1 the collapse is the unitor.
+- *The two-sided Lemma L holds.* It is §9.3′ Q1 applied to the object X\(Z/Y). Invertibility of the transpose D² → X\(Z/Y) gives a factorization through σ₂, by completeness of the model. Transposing back gives α ≃ α′ ∘ (X ⊗ σ₂ ⊗ Y). The top atom e_X ⊗ e₂ ⊗ e_Y goes to a chain that is 0 in its own degree, which is an identity cell. So the top cell of sq is an identity of Z, hence invertible in Z, which is where the mark reads it (the curried target, §4.1).
+- *The top cell is chased correctly.* σ_□(e₂) = e₁ ⊗ e₁, and the Gray tensor of two functors acts on atoms factorwise, so (q_{i−1,1} ⊗ q_{1,j−1})(e_{i−1} ⊗ e₁ ⊗ e₁ ⊗ e_{j−1}) = e_i ⊗ e_j. The images run along every globe map x, y, which is the full family S(A, W).
+
+**Exactness (holds, as a semantic statement).**
+- *The factorization holds.* m ≃ m′ ∘ κ_{A,W} by C1′. Naturality of κ gives κ_{A,W} ∘ (a ⊗ b) = (a × b) ∘ κ_{P,Q}.
+- *The product split holds.* X\(–/Y) is a right adjoint, so X\((P × Q)/Y) ≅ X\(P/Y) × X\(Q/Y).
+- *The first component is a collapse.* It is (P ⊗ !_Q) ∘ (X ⊗ σ_□ ⊗ Y) = X ⊗ ((D¹ ⊗ !) ∘ σ_□) ⊗ !_Y. The projection D¹ ⊗ D¹ → D¹ sends e₁ ⊗ e₁ to a degenerate cell and both boundary paths to e₁, so (D¹ ⊗ !) ∘ σ_□ = σ₂.
+- *Both components factor through σ₂, so the pairing does.* The transpose of sq is postcomposition by m′ ∘ (a × b) applied to that pairing, by naturality of the adjunction. So sq is an identity 2-cell.
+
+**Derivations (hold at sketch level).**
+- *Target clause at (1, 1).* This is (OBJ-k) at a time slot in any gap, with the output tested on the actual target B (F4).
+- *Source clause.* `a inv` follows by (OBJ-k) with A `grpd_1`. Then sq(a⁻¹, b) pasted with sq(a, b) is sq of a ∘ a⁻¹ ≅ 1, up to whiskering. The square at an identity edge is 1 ⊗ e₁, which is degenerate. This gives both one-sided inverses. The pasting law for the square of a composite holds strictly in Steiner's tensor (D¹ ∪_{pt} D¹ ⊗ D¹ is two squares pasted). The kernel needs L's coherence at that shape, which the sketch says L provides.
+- *The higher-(p, q) clause is not derived.* §1.6 says so honestly. It stays a clause.
+
+**Precisions (no change to the verdict):**
+- **P1.** Exactness is about the premise read in a model, with X, Y, a, b ranging over everything. It does not say that a term w exists whenever the mark holds. A mark that holds with no witnessing term is still available through the declared and closure clauses, as for (GRPD-intro). §1.6's "loses nothing semantically" is correct with this reading. Spec text should say "semantically exact", not "complete".
+- **P2.** One of the two citations §1.6 lists as owed is already discharged. "Campion's tensor of globes is Steiner's" is step 1 of the C1′ verification (`gray-vs-cartesian.md`: Campion Example 3.2, Cor. 3.5). Only completeness of the two models (invertible iff the cell extends along σ_k) remains as a citation, shared with Q1.
+- **P3.** The parity rule for q_{k,1} is now written out above. The "odd dual" route is right too, but the direct map is the one to cite.
+- **P4.** The source-clause derivation needs the pasting and identity laws for the generic square at the shapes (D¹ ∘ D¹) ⊗ D¹ and 1 ⊗ D¹ as L coherences. That is the natural first target for the Agda encoding of the intro (§1.6, Open).

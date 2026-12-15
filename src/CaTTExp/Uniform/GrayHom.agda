@@ -36,15 +36,13 @@
 --   * `Satisfies` uses the models' Kleene equality ≈M (both sides
 --     undefined counts as equal); in `hom-strict` the source side is
 --     always defined, so this is not vacuous there.
---   * FreeAll's raw syntax has comparison operations only of fixed low
---     dimension (FTm's `cmp`, at most 4), so the square operations are a
---     parameter (`SquareOps`), with their dimensions as hypotheses.
---     With the current syntax there is NO faithful instance: `sq-dimF`
---     needs a result built by a fixed-dimension constructor, and the
---     only ones available in every degree (idT, comp, lft, rgt) would
---     give degenerate models. Instantiation needs new degree-indexed
---     square constructors in SigP.Tm and FreeAll.FTm, as part of the
---     full V presentation (open-issues S50(b)).
+--   * The square operations are a parameter (`SquareOps`), with their
+--     dimensions as hypotheses. A faithful instance now exists:
+--     GraySquares.squareOps, built from the degree-indexed tagged
+--     constructor `opT (sqT m)` of SigP.Tm / FreeAll.FTm and the square
+--     family `IsSquare` of presP5ω (open-issues S50(b), step 1), with
+--     hom-strict applied there to every model and to a strict chain-
+--     table model.
 ------------------------------------------------------------------------
 module CaTTExp.Uniform.GrayHom where
 

@@ -277,6 +277,8 @@ module Eval (env : Env) where
   ev (lft k n u f) = bind2 (ev u) (ev f) (kL k n)
   ev (rgt k n f u) = bind2 (ev f) (ev u) (kR k n)
   ev (cmp o x y)   = bind2 (ev x) (ev y) (kO o)
+  -- placeholder: opT (S50(b)) is outside FreeP (degree ≤ 4); undefined here, no reading claimed
+  ev (opT _ _ _)   = nothing
 open Eval using (ev)
 
 ------------------------------------------------------------------------
@@ -314,6 +316,7 @@ ev-sub env σ (comp n x y)  rewrite ev-sub env σ x | ev-sub env σ y = refl
 ev-sub env σ (lft k n u f) rewrite ev-sub env σ u | ev-sub env σ f = refl
 ev-sub env σ (rgt k n f u) rewrite ev-sub env σ f | ev-sub env σ u = refl
 ev-sub env σ (cmp o x y)   rewrite ev-sub env σ x | ev-sub env σ y = refl
+ev-sub env σ (opT t x y)   = refl
 
 varsOf : Tm → List String
 varsOf (v _ x)       = x ∷ []
@@ -324,6 +327,7 @@ varsOf (comp _ x y)  = varsOf x ++ varsOf y
 varsOf (lft _ _ x y) = varsOf x ++ varsOf y
 varsOf (rgt _ _ x y) = varsOf x ++ varsOf y
 varsOf (cmp _ x y)   = varsOf x ++ varsOf y
+varsOf (opT _ x y)   = varsOf x ++ varsOf y
 
 Agree : (String → Set) → Env → Env → Set
 Agree P env env′ = ∀ {x} → P x → ∀ d → env d x ≡ env′ d x
@@ -345,6 +349,7 @@ ev-agree env env′ (rgt k n x y) h
 ev-agree env env′ (cmp o x y) h
   rewrite ev-agree env env′ x (λ m → h (∈-++ˡ (varsOf y) m))
         | ev-agree env env′ y (λ m → h (∈-++ʳ (varsOf x) m)) = refl
+ev-agree env env′ (opT t x y) h = refl
 
 ------------------------------------------------------------------------
 -- Erasing the tag. Nothing but the tag reads a tag.
@@ -420,6 +425,7 @@ erase-ev env env′ h (rgt k n x y) =
 erase-ev env env′ h (cmp o x y) =
   bind2-erase (ev env x) (ev env′ x) (ev env y) (ev env′ y) (kO o)
     (binary (cmpDim o) (cmpN o) (λ a b → cmpTg o (fst a) (fst b))) (erase-ev env env′ h x) (erase-ev env env′ h y)
+erase-ev env env′ h (opT t x y) = refl
 
 ------------------------------------------------------------------------
 -- Terms whose tag is read from the tags of their variables alone.
@@ -434,6 +440,7 @@ pure (lft _ _ _ f) = pure f
 pure (rgt _ _ f _) = pure f
 pure (cmp chiO _ _) = true
 pure (cmp _ _ _)   = false
+pure (opT _ _ _)   = false
 
 tagOnly : (String → Mon) → Tm → Mon
 tagOnly θ (v _ x)       = θ x
@@ -444,6 +451,7 @@ tagOnly θ (comp n x y)  = fixTg n (tagOnly θ x · tagOnly θ y)
 tagOnly θ (lft _ n _ f) = fixTg n (tagOnly θ f)
 tagOnly θ (rgt _ n f _) = fixTg n (tagOnly θ f)
 tagOnly θ (cmp _ _ _)   = one
+tagOnly θ (opT _ _ _)   = one
 
 tgM : Maybe Val → Mon
 tgM nothing  = one
@@ -496,6 +504,7 @@ pure-tag env θ hθ (cmp rO x y) () e
 pure-tag env θ hθ (cmp tO x y) () e
 pure-tag env θ hθ (cmp iotaO x y) () e
 pure-tag env θ hθ (cmp hO x y) () e
+pure-tag env θ hθ (opT t x y) () e
 
 private
   tag-agree : ∀ θ θ′ t → (∀ {x} → x ∈L varsOf t → θ x ≡ θ′ x) → tagOnly θ t ≡ tagOnly θ′ t
@@ -509,6 +518,7 @@ private
   tag-agree θ θ′ (lft _ n u f) h = cong (fixTg n) (tag-agree θ θ′ f (λ m → h (∈-++ʳ (varsOf u) m)))
   tag-agree θ θ′ (rgt _ n f u) h = cong (fixTg n) (tag-agree θ θ′ f (λ m → h (∈-++ˡ (varsOf u) m)))
   tag-agree θ θ′ (cmp _ _ _) h = refl
+  tag-agree θ θ′ (opT _ _ _) h = refl
 
 ------------------------------------------------------------------------
 -- Well-formedness of every value.
@@ -530,6 +540,7 @@ ev-wf env h (rgt k n x y) r e with bind2-just (ev env x) (ev env y) (kR k n) e
 ... | a , b , _ , _ , e′ = chk-wf n _ e′
 ev-wf env h (cmp o x y) r e with bind2-just (ev env x) (ev env y) (kO o) e
 ... | a , b , _ , _ , e′ = chk-wf (cmpDim o) _ e′
+ev-wf env h (opT t x y) r ()
 
 ------------------------------------------------------------------------
 -- Finite lists of values.

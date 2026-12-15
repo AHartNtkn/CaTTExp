@@ -21,6 +21,10 @@
 --
 -- and the lower levels of a comparison are those of its two boundary
 -- terms (SigP.compBounds), evaluated in the same reading.
+-- The tagged operations of S50 (b) (degree-5 rules, h₁, the squares
+-- sqT m) are read the same way (`tgAll`): lower levels from the
+-- boundary terms of SigP.tagOp t, top = Gray tensor of the arguments
+-- at cut 0 and empty at a positive cut.
 --
 -- Every operation is given as a `Shape`: a recipe for each level from
 -- the levels of its inputs, with ∪, ·, unit and empty. A table is
@@ -185,7 +189,8 @@ cmpSh o = shape d (false , 0) (true , 1)
 -- the comparisons.
 
 module Eval {O K : Set} (gen : Nat → String → Tab O K)
-            (cm : CmpOp → Tab O K → Tab O K → Tab O K) where
+            (cm : CmpOp → Tab O K → Tab O K → Tab O K)
+            (tg : Tag → Tab O K → Tab O K → Tab O K) where
   ev : Tm → Tab O K
   ev (v d x)       = gen d x
   ev (sF n x)      = apply (faceSh false n) (in1 (ev x))
@@ -195,6 +200,7 @@ module Eval {O K : Set} (gen : Nat → String → Tab O K)
   ev (lft k n x y) = apply (lftSh k n) (in2 (ev x) (ev y))
   ev (rgt k n x y) = apply (rgtSh k n) (in2 (ev x) (ev y))
   ev (cmp o x y)   = cm o (ev x) (ev y)
+  ev (opT t x y)   = tg t (ev x) (ev y)
 
 -- The argument dimensions of each comparison.
 argDims : CmpOp → Nat × Nat
@@ -212,9 +218,13 @@ module _ {O K : Set} where
   env X Y _ nm = if primStringEquality nm "x0" then X else Y
 
   mkCmp : CmpOp → (CmpOp → Tab O K → Tab O K → Tab O K) → Tab O K → Tab O K → Tab O K
+  -- no comparison boundary contains a tagged operation
+  tgNone : Tag → Tab O K → Tab O K → Tab O K
+  tgNone _ X _ = X
+
   mkCmp o inner X Y =
-    apply (cmpSh o) (in4 (Eval.ev (env X Y) inner (fst (bounds o)))
-                         (Eval.ev (env X Y) inner (snd (bounds o))) X Y)
+    apply (cmpSh o) (in4 (Eval.ev (env X Y) inner tgNone (fst (bounds o)))
+                         (Eval.ev (env X Y) inner tgNone (snd (bounds o))) X Y)
 
   -- χ's boundaries contain no comparison; those of r, t and h contain
   -- only χ; ι's contain none.
@@ -232,6 +242,43 @@ module _ {O K : Set} where
   cmAll chiO = cmChi
   cmAll o    = mkCmp o cmOnlyChi
 
+------------------------------------------------------------------------
+-- Tagged operations (S50 (b)): the degree-5 rule operations, h₁, and
+-- the top-cut squares sqT m in every degree. Like a comparison, the
+-- result's levels below its top are those of its two boundary terms
+-- (OpSpec.srcO/tgtO of SigP.tagOp t, evaluated in this reading with
+-- the full comparison reading cmAll); its top is the Gray tensor of
+-- the two arguments' tops at cut 0 (as χ, r, t) and empty at a
+-- positive cut (as ι: interchange inside a hom is strict). The top is
+-- a choice: no operation boundary or equation of the presentation
+-- reads the top of a tagged cell, so the checks do not test it.
+
+opTop : Tag → LE
+opTop t = if tagCut t ==ℕ 0 then topA 2 ·E topA 3 else ∅E
+
+opSh : Tag → Shape
+opSh t = shape (suc (tagBase t)) (false , 0) (true , 1)
+               (λ l → if l ==ℕ tagBase t then topA 0 else sA 0 l)
+               (λ l → if l ==ℕ tagBase t then topA 1 else tA 1 l)
+               (opTop t)
+
+-- the name of a tagged operation's first argument
+argName : Tag → String
+argName t = nm (OpSpec.args (tagOp t))
+  where nm : List Tm → String
+        nm (v _ x ∷ _) = x
+        nm _           = ""
+
+module _ {O K : Set} where
+  envO : Tag → Tab O K → Tab O K → Nat → String → Tab O K
+  envO t X Y _ nm = if primStringEquality nm (argName t) then X else Y
+
+  -- no tagged operation's boundary contains a tagged operation
+  tgAll : Tag → Tab O K → Tab O K → Tab O K
+  tgAll t X Y =
+    apply (opSh t) (in4 (Eval.ev (envO t X Y) cmAll tgNone (OpSpec.srcO (tagOp t)))
+                        (Eval.ev (envO t X Y) cmAll tgNone (OpSpec.tgtO (tagOp t))) X Y)
+
 -- The leaves of a term.
 leaves : Tm → List (Nat × String)
 leaves (v d x)       = (d , x) ∷ []
@@ -242,6 +289,7 @@ leaves (comp _ x y)  = leaves x ++ leaves y
 leaves (lft _ _ x y) = leaves x ++ leaves y
 leaves (rgt _ _ x y) = leaves x ++ leaves y
 leaves (cmp _ x y)   = leaves x ++ leaves y
+leaves (opT _ x y)   = leaves x ++ leaves y
 
 ------------------------------------------------------------------------
 -- Congruence.
@@ -294,30 +342,38 @@ module _ {O K : Set} where
   CmCong : (CmpOp → Tab O K → Tab O K → Tab O K) → Set
   CmCong cm = ∀ o {X X′ Y Y′} → X ≈T X′ → Y ≈T Y′ → cm o X Y ≈T cm o X′ Y′
 
-  ev-cong : ∀ {gen gen′ : Nat → String → Tab O K} {cm} → CmCong cm → ∀ t →
+  TgCong : (Tag → Tab O K → Tab O K → Tab O K) → Set
+  TgCong tg = ∀ t {X X′ Y Y′} → X ≈T X′ → Y ≈T Y′ → tg t X Y ≈T tg t X′ Y′
+
+  ev-cong : ∀ {gen gen′ : Nat → String → Tab O K} {cm tg} → CmCong cm → TgCong tg → ∀ t →
             (∀ {d x} → (d , x) ∈L leaves t → gen d x ≈T gen′ d x) →
-            Eval.ev gen cm t ≈T Eval.ev gen′ cm t
-  ev-cong c (v d x)       h = h here
-  ev-cong c (sF n x)      h = apply-cong (faceSh false n) (in1-cong (ev-cong c x h))
-  ev-cong c (tF n x)      h = apply-cong (faceSh true n) (in1-cong (ev-cong c x h))
-  ev-cong c (idT n x)     h = apply-cong (idSh n) (in1-cong (ev-cong c x h))
-  ev-cong c (comp n x y)  h = apply-cong (compSh n)
-    (in2-cong (ev-cong c x (λ m → h (∈-++ˡ (leaves y) m))) (ev-cong c y (λ m → h (∈-++ʳ (leaves x) m))))
-  ev-cong c (lft k n x y) h = apply-cong (lftSh k n)
-    (in2-cong (ev-cong c x (λ m → h (∈-++ˡ (leaves y) m))) (ev-cong c y (λ m → h (∈-++ʳ (leaves x) m))))
-  ev-cong c (rgt k n x y) h = apply-cong (rgtSh k n)
-    (in2-cong (ev-cong c x (λ m → h (∈-++ˡ (leaves y) m))) (ev-cong c y (λ m → h (∈-++ʳ (leaves x) m))))
-  ev-cong c (cmp o x y)   h =
-    c o (ev-cong c x (λ m → h (∈-++ˡ (leaves y) m))) (ev-cong c y (λ m → h (∈-++ʳ (leaves x) m)))
+            Eval.ev gen cm tg t ≈T Eval.ev gen′ cm tg t
+  ev-cong c g (v d x)       h = h here
+  ev-cong c g (sF n x)      h = apply-cong (faceSh false n) (in1-cong (ev-cong c g x h))
+  ev-cong c g (tF n x)      h = apply-cong (faceSh true n) (in1-cong (ev-cong c g x h))
+  ev-cong c g (idT n x)     h = apply-cong (idSh n) (in1-cong (ev-cong c g x h))
+  ev-cong c g (comp n x y)  h = apply-cong (compSh n)
+    (in2-cong (ev-cong c g x (λ m → h (∈-++ˡ (leaves y) m))) (ev-cong c g y (λ m → h (∈-++ʳ (leaves x) m))))
+  ev-cong c g (lft k n x y) h = apply-cong (lftSh k n)
+    (in2-cong (ev-cong c g x (λ m → h (∈-++ˡ (leaves y) m))) (ev-cong c g y (λ m → h (∈-++ʳ (leaves x) m))))
+  ev-cong c g (rgt k n x y) h = apply-cong (rgtSh k n)
+    (in2-cong (ev-cong c g x (λ m → h (∈-++ˡ (leaves y) m))) (ev-cong c g y (λ m → h (∈-++ʳ (leaves x) m))))
+  ev-cong c g (cmp o x y)   h =
+    c o (ev-cong c g x (λ m → h (∈-++ˡ (leaves y) m))) (ev-cong c g y (λ m → h (∈-++ʳ (leaves x) m)))
+  ev-cong c g (opT t x y)   h =
+    g t (ev-cong c g x (λ m → h (∈-++ˡ (leaves y) m))) (ev-cong c g y (λ m → h (∈-++ʳ (leaves x) m)))
 
   env-cong : ∀ {X X′ Y Y′ : Tab O K} → X ≈T X′ → Y ≈T Y′ → ∀ d nm → env X Y d nm ≈T env X′ Y′ d nm
   env-cong a b d nm = if-cong _≈T_ (primStringEquality nm "x0") a b
 
+  tgNone-cong : TgCong tgNone
+  tgNone-cong t a b = a
+
   mkCmp-cong : ∀ o inner → CmCong inner → ∀ {X X′ Y Y′} → X ≈T X′ → Y ≈T Y′ →
                mkCmp o inner X Y ≈T mkCmp o inner X′ Y′
   mkCmp-cong o inner c {X} {X′} {Y} {Y′} a b = apply-cong (cmpSh o)
-    (in4-cong (ev-cong {env X Y} {env X′ Y′} {inner} c (fst (bounds o)) (λ {d} {x} _ → env-cong a b d x))
-              (ev-cong {env X Y} {env X′ Y′} {inner} c (snd (bounds o)) (λ {d} {x} _ → env-cong a b d x)) a b)
+    (in4-cong (ev-cong {env X Y} {env X′ Y′} {inner} {tgNone} c tgNone-cong (fst (bounds o)) (λ {d} {x} _ → env-cong a b d x))
+              (ev-cong {env X Y} {env X′ Y′} {inner} {tgNone} c tgNone-cong (snd (bounds o)) (λ {d} {x} _ → env-cong a b d x)) a b)
 
   cmNone-cong : CmCong cmNone
   cmNone-cong o a b = a
@@ -338,6 +394,14 @@ module _ {O K : Set} where
   cmAll-cong tO    = mkCmp-cong tO cmOnlyChi cmOnlyChi-cong
   cmAll-cong iotaO = mkCmp-cong iotaO cmOnlyChi cmOnlyChi-cong
   cmAll-cong hO    = mkCmp-cong hO cmOnlyChi cmOnlyChi-cong
+
+  envO-cong : ∀ t {X X′ Y Y′ : Tab O K} → X ≈T X′ → Y ≈T Y′ → ∀ d nm → envO t X Y d nm ≈T envO t X′ Y′ d nm
+  envO-cong t a b d nm = if-cong _≈T_ (primStringEquality nm (argName t)) a b
+
+  tgAll-cong : TgCong tgAll
+  tgAll-cong t {X} {X′} {Y} {Y′} a b = apply-cong (opSh t)
+    (in4-cong (ev-cong {envO t X Y} {envO t X′ Y′} {cmAll} {tgNone} cmAll-cong tgNone-cong (OpSpec.srcO (tagOp t)) (λ {d} {x} _ → envO-cong t a b d x))
+              (ev-cong {envO t X Y} {envO t X′ Y′} {cmAll} {tgNone} cmAll-cong tgNone-cong (OpSpec.tgtO (tagOp t)) (λ {d} {x} _ → envO-cong t a b d x)) a b)
 
 ------------------------------------------------------------------------
 -- Interpreting the letters and objects of a table.
@@ -404,51 +468,60 @@ module Hom {O O′ K L : Set} (ρo : O → O′) (ρ : K → SExp L) where
   CmHom : (CmpOp → Tab O K → Tab O K → Tab O K) → (CmpOp → Tab O′ L → Tab O′ L → Tab O′ L) → Set
   CmHom cm cm′ = ∀ o X Y → mapT (cm o X Y) ≈T cm′ o (mapT X) (mapT Y)
 
-  ev-hom : ∀ {gen : Nat → String → Tab O K} {gen′ : Nat → String → Tab O′ L} {cm cm′} →
-           CmHom cm cm′ → CmCong cm′ → ∀ t →
-           (∀ {d x} → (d , x) ∈L leaves t → mapT (gen d x) ≈T gen′ d x) →
-           mapT (Eval.ev gen cm t) ≈T Eval.ev gen′ cm′ t
-  -- (the two-input case, shared)
-  two : ∀ {gen : Nat → String → Tab O K} {gen′ : Nat → String → Tab O′ L} {cm cm′} →
-        CmHom cm cm′ → CmCong cm′ → ∀ x y →
-        (∀ {d z} → (d , z) ∈L (leaves x ++ leaves y) → mapT (gen d z) ≈T gen′ d z) →
-        ∀ i → mapT (in2 (Eval.ev gen cm x) (Eval.ev gen cm y) i) ≈T in2 (Eval.ev gen′ cm′ x) (Eval.ev gen′ cm′ y) i
-  ev-hom hc cc (v d x) h = h here
-  ev-hom {gen} {gen′} {cm} {cm′} hc cc (sF n x) h =
-    apply-hom′ (faceSh false n) (in1 (Eval.ev gen cm x)) (in1 (Eval.ev gen′ cm′ x)) (λ _ → ev-hom hc cc x h)
-  ev-hom {gen} {gen′} {cm} {cm′} hc cc (tF n x) h =
-    apply-hom′ (faceSh true n) (in1 (Eval.ev gen cm x)) (in1 (Eval.ev gen′ cm′ x)) (λ _ → ev-hom hc cc x h)
-  ev-hom {gen} {gen′} {cm} {cm′} hc cc (idT n x) h =
-    apply-hom′ (idSh n) (in1 (Eval.ev gen cm x)) (in1 (Eval.ev gen′ cm′ x)) (λ _ → ev-hom hc cc x h)
-  ev-hom {gen} {gen′} {cm} {cm′} hc cc (comp n x y) h =
-    apply-hom′ (compSh n) (in2 (Eval.ev gen cm x) (Eval.ev gen cm y)) (in2 (Eval.ev gen′ cm′ x) (Eval.ev gen′ cm′ y))
-      (two hc cc x y h)
-  ev-hom {gen} {gen′} {cm} {cm′} hc cc (lft k n x y) h =
-    apply-hom′ (lftSh k n) (in2 (Eval.ev gen cm x) (Eval.ev gen cm y)) (in2 (Eval.ev gen′ cm′ x) (Eval.ev gen′ cm′ y))
-      (two hc cc x y h)
-  ev-hom {gen} {gen′} {cm} {cm′} hc cc (rgt k n x y) h =
-    apply-hom′ (rgtSh k n) (in2 (Eval.ev gen cm x) (Eval.ev gen cm y)) (in2 (Eval.ev gen′ cm′ x) (Eval.ev gen′ cm′ y))
-      (two hc cc x y h)
-  ev-hom {gen} {gen′} {cm} {cm′} hc cc (cmp o x y) h =
-    ≈T-trans (hc o (Eval.ev gen cm x) (Eval.ev gen cm y))
-      (cc o (ev-hom hc cc x (λ m → h (∈-++ˡ (leaves y) m))) (ev-hom hc cc y (λ m → h (∈-++ʳ (leaves x) m))))
+  TgHom : (Tag → Tab O K → Tab O K → Tab O K) → (Tag → Tab O′ L → Tab O′ L → Tab O′ L) → Set
+  TgHom tg tg′ = ∀ t X Y → mapT (tg t X Y) ≈T tg′ t (mapT X) (mapT Y)
 
-  two {gen} {gen′} {cm} {cm′} hc cc x y h i =
-    ≈T-trans (in2-hom (Eval.ev gen cm x) (Eval.ev gen cm y) i)
-      (in2-cong (ev-hom hc cc x (λ m → h (∈-++ˡ (leaves y) m))) (ev-hom hc cc y (λ m → h (∈-++ʳ (leaves x) m))) i)
+  ev-hom : ∀ {gen : Nat → String → Tab O K} {gen′ : Nat → String → Tab O′ L} {cm cm′ tg tg′} →
+           CmHom cm cm′ → CmCong cm′ → TgHom tg tg′ → TgCong tg′ → ∀ t →
+           (∀ {d x} → (d , x) ∈L leaves t → mapT (gen d x) ≈T gen′ d x) →
+           mapT (Eval.ev gen cm tg t) ≈T Eval.ev gen′ cm′ tg′ t
+  -- (the two-input case, shared)
+  two : ∀ {gen : Nat → String → Tab O K} {gen′ : Nat → String → Tab O′ L} {cm cm′ tg tg′} →
+        CmHom cm cm′ → CmCong cm′ → TgHom tg tg′ → TgCong tg′ → ∀ x y →
+        (∀ {d z} → (d , z) ∈L (leaves x ++ leaves y) → mapT (gen d z) ≈T gen′ d z) →
+        ∀ i → mapT (in2 (Eval.ev gen cm tg x) (Eval.ev gen cm tg y) i) ≈T in2 (Eval.ev gen′ cm′ tg′ x) (Eval.ev gen′ cm′ tg′ y) i
+  ev-hom hc cc ht tc (v d x) h = h here
+  ev-hom {gen} {gen′} {cm} {cm′} {tg} {tg′} hc cc ht tc (sF n x) h =
+    apply-hom′ (faceSh false n) (in1 (Eval.ev gen cm tg x)) (in1 (Eval.ev gen′ cm′ tg′ x)) (λ _ → ev-hom hc cc ht tc x h)
+  ev-hom {gen} {gen′} {cm} {cm′} {tg} {tg′} hc cc ht tc (tF n x) h =
+    apply-hom′ (faceSh true n) (in1 (Eval.ev gen cm tg x)) (in1 (Eval.ev gen′ cm′ tg′ x)) (λ _ → ev-hom hc cc ht tc x h)
+  ev-hom {gen} {gen′} {cm} {cm′} {tg} {tg′} hc cc ht tc (idT n x) h =
+    apply-hom′ (idSh n) (in1 (Eval.ev gen cm tg x)) (in1 (Eval.ev gen′ cm′ tg′ x)) (λ _ → ev-hom hc cc ht tc x h)
+  ev-hom {gen} {gen′} {cm} {cm′} {tg} {tg′} hc cc ht tc (comp n x y) h =
+    apply-hom′ (compSh n) (in2 (Eval.ev gen cm tg x) (Eval.ev gen cm tg y)) (in2 (Eval.ev gen′ cm′ tg′ x) (Eval.ev gen′ cm′ tg′ y))
+      (two hc cc ht tc x y h)
+  ev-hom {gen} {gen′} {cm} {cm′} {tg} {tg′} hc cc ht tc (lft k n x y) h =
+    apply-hom′ (lftSh k n) (in2 (Eval.ev gen cm tg x) (Eval.ev gen cm tg y)) (in2 (Eval.ev gen′ cm′ tg′ x) (Eval.ev gen′ cm′ tg′ y))
+      (two hc cc ht tc x y h)
+  ev-hom {gen} {gen′} {cm} {cm′} {tg} {tg′} hc cc ht tc (rgt k n x y) h =
+    apply-hom′ (rgtSh k n) (in2 (Eval.ev gen cm tg x) (Eval.ev gen cm tg y)) (in2 (Eval.ev gen′ cm′ tg′ x) (Eval.ev gen′ cm′ tg′ y))
+      (two hc cc ht tc x y h)
+  ev-hom {gen} {gen′} {cm} {cm′} {tg} {tg′} hc cc ht tc (cmp o x y) h =
+    ≈T-trans (hc o (Eval.ev gen cm tg x) (Eval.ev gen cm tg y))
+      (cc o (ev-hom hc cc ht tc x (λ m → h (∈-++ˡ (leaves y) m))) (ev-hom hc cc ht tc y (λ m → h (∈-++ʳ (leaves x) m))))
+  ev-hom {gen} {gen′} {cm} {cm′} {tg} {tg′} hc cc ht tc (opT t x y) h =
+    ≈T-trans (ht t (Eval.ev gen cm tg x) (Eval.ev gen cm tg y))
+      (tc t (ev-hom hc cc ht tc x (λ m → h (∈-++ˡ (leaves y) m))) (ev-hom hc cc ht tc y (λ m → h (∈-++ʳ (leaves x) m))))
+
+  two {gen} {gen′} {cm} {cm′} {tg} {tg′} hc cc ht tc x y h i =
+    ≈T-trans (in2-hom (Eval.ev gen cm tg x) (Eval.ev gen cm tg y) i)
+      (in2-cong (ev-hom hc cc ht tc x (λ m → h (∈-++ˡ (leaves y) m))) (ev-hom hc cc ht tc y (λ m → h (∈-++ʳ (leaves x) m))) i)
 
   env-hom : ∀ (X Y : Tab O K) d nm → mapT (env X Y d nm) ≈T env (mapT X) (mapT Y) d nm
   env-hom X Y d nm = ≡⇒≈T (if-map mapT (primStringEquality nm "x0"))
     where ≡⇒≈T : ∀ {A B : Tab O′ L} → A ≡ B → A ≈T B
           ≡⇒≈T refl = ≈T-refl
 
+  tgNone-hom : TgHom tgNone tgNone
+  tgNone-hom t X Y = ≈T-refl
+
   mkCmp-hom : ∀ o inner inner′ → CmHom inner inner′ → CmCong inner′ → ∀ X Y →
               mapT (mkCmp o inner X Y) ≈T mkCmp o inner′ (mapT X) (mapT Y)
   mkCmp-hom o inner inner′ hc cc X Y =
     apply-hom′ (cmpSh o) _ _ λ i →
-      ≈T-trans (in4-hom (Eval.ev (env X Y) inner (fst (bounds o))) (Eval.ev (env X Y) inner (snd (bounds o))) X Y i)
-        (in4-cong (ev-hom {env X Y} {env (mapT X) (mapT Y)} {inner} {inner′} hc cc (fst (bounds o)) (λ {d} {x} _ → env-hom X Y d x))
-                  (ev-hom {env X Y} {env (mapT X) (mapT Y)} {inner} {inner′} hc cc (snd (bounds o)) (λ {d} {x} _ → env-hom X Y d x)) ≈T-refl ≈T-refl i)
+      ≈T-trans (in4-hom (Eval.ev (env X Y) inner tgNone (fst (bounds o))) (Eval.ev (env X Y) inner tgNone (snd (bounds o))) X Y i)
+        (in4-cong (ev-hom {env X Y} {env (mapT X) (mapT Y)} {inner} {inner′} {tgNone} {tgNone} hc cc tgNone-hom tgNone-cong (fst (bounds o)) (λ {d} {x} _ → env-hom X Y d x))
+                  (ev-hom {env X Y} {env (mapT X) (mapT Y)} {inner} {inner′} {tgNone} {tgNone} hc cc tgNone-hom tgNone-cong (snd (bounds o)) (λ {d} {x} _ → env-hom X Y d x)) ≈T-refl ≈T-refl i)
 
   cmNone-hom : CmHom cmNone cmNone
   cmNone-hom o X Y = ≈T-refl
@@ -466,3 +539,16 @@ module Hom {O O′ K L : Set} (ρo : O → O′) (ρ : K → SExp L) where
   cmAll-hom tO    = mkCmp-hom tO cmOnlyChi cmOnlyChi cmOnlyChi-hom cmOnlyChi-cong
   cmAll-hom iotaO = mkCmp-hom iotaO cmOnlyChi cmOnlyChi cmOnlyChi-hom cmOnlyChi-cong
   cmAll-hom hO    = mkCmp-hom hO cmOnlyChi cmOnlyChi cmOnlyChi-hom cmOnlyChi-cong
+
+  envO-hom : ∀ t (X Y : Tab O K) d nm → mapT (envO t X Y d nm) ≈T envO t (mapT X) (mapT Y) d nm
+  envO-hom t X Y d nm = ≡⇒≈T (if-map mapT (primStringEquality nm (argName t)))
+    where ≡⇒≈T : ∀ {A B : Tab O′ L} → A ≡ B → A ≈T B
+          ≡⇒≈T refl = ≈T-refl
+
+  tgAll-hom : TgHom tgAll tgAll
+  tgAll-hom t X Y =
+    apply-hom′ (opSh t) _ _ λ i →
+      ≈T-trans (in4-hom (Eval.ev (envO t X Y) cmAll tgNone (OpSpec.srcO (tagOp t)))
+                        (Eval.ev (envO t X Y) cmAll tgNone (OpSpec.tgtO (tagOp t))) X Y i)
+        (in4-cong (ev-hom {envO t X Y} {envO t (mapT X) (mapT Y)} {cmAll} {cmAll} {tgNone} {tgNone} cmAll-hom cmAll-cong tgNone-hom tgNone-cong (OpSpec.srcO (tagOp t)) (λ {d} {x} _ → envO-hom t X Y d x))
+                  (ev-hom {envO t X Y} {envO t (mapT X) (mapT Y)} {cmAll} {cmAll} {tgNone} {tgNone} cmAll-hom cmAll-cong tgNone-hom tgNone-cong (OpSpec.tgtO (tagOp t)) (λ {d} {x} _ → envO-hom t X Y d x)) ≈T-refl ≈T-refl i)

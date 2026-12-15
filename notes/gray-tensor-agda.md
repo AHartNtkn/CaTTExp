@@ -44,10 +44,13 @@ composability up to ≈), since the consumer's FreeAll models are setoid partial
 
 **Gray-enriched category.** Objects; hom setoid ω-categories 𝒢(a, b); composition bimorphisms
 m : 𝒢(a, b), 𝒢(b, c) ⇝ 𝒢(a, c); identities 1_a, a 0-cell of 𝒢(a, a); associativity
-m(m(x, y), z) ∘ ν(α) ≈ m(x, m(y, z)) with α the Steiner associator K ⊗ (L ⊗ M) ≅ (K ⊗ L) ⊗ M; unit
+m(m(x, y), z) ≈ m(x, m(y, z)) ∘ ν(α) with α the Steiner associator (K ⊗ L) ⊗ M → K ⊗ (L ⊗ M)
+(the forward map suffices; its inverse is increment 2b); unit
 laws m(1_a, y) ∘ ν(λ) ≈ y and m(x, 1_b) ∘ ν(ρ) ≈ x with the unitors (1_a read as a cell of the point
 shape λD⁰). Applying m to m(x, y) is possible because ν(K ⊗ L) is itself a shape: this is why the
-indexing is over a ⊗-closed class and not Θ alone.
+indexing is over a ⊗-closed class and not Θ alone. Functoriality of composition in each variable is
+not a separate law: composites in 𝒢(a, b) are restrictions of pasting cells along shape maps, so it
+is carried by naturality, via the cited density of Θ and Steiner's full faithfulness (2004 Thm 5.11).
 
 ## Increments (each reviewed for honesty, standard 8, then merged)
 
@@ -55,7 +58,28 @@ indexing is over a ⊗-closed class and not Θ alone.
    closure under ⊗ (`DegP`, `DegM` of the tensor basis).
 2. Maps of shapes: the tensor θ ⊗ φ of morphisms of complexes (Leibniz sign), functoriality; the
    associator and unitors as isomorphisms of complexes; ν of each.
+   **Status (2026-12-14), part 2a, in the PR after 819:** `MapTensor` (θ ⊗ φ on matrices, its
+   chain condition `chainM` and the checks `ch⊗`, `dq⊗`, `aq⊗`), `ShapeMaps` (`idM`, `_⊗M_`),
+   `Assoc` (`assocM : (S ⊗ T) ⊗ U → S ⊗ (T ⊗ U)`, via the rearrangement α and the sign lemma
+   `sg-+`, compared on the Leibniz expansions), `Unitors` (`lunitM : T → D⁰ ⊗ T`,
+   `runitM : S → S ⊗ D⁰`), `Layout` (flatten/unflatten lemmas), `Examples2` (computed matrices).
+   Every map comes with ChainQ, DegQ, AugQ, so ν of it is a strict functor (`νM`). In the snake
+   layout (rows of odd degree reversed) the matrix of α is the identity in general (on both sides
+   the innermost index runs backwards exactly when deg k + deg l is odd), and so are those of λ, ρ;
+   this is checked on examples only and not used by the proofs. **Part 2b, part 1:** done (2026-12-15): `Compose` (action `MapFacts.f` of a shape map on all
+   chains; composition `_∘M_`; `invM`: a matrix inverse to θ on chains is a shape map, its checks
+   following from θ's), `Inverses` (`lunitInv`, `runitInv`, `assocInv` with both inverse laws on
+   chains). **Part 2b, part 2, still to do (owner GTEN):** functoriality of `_⊗M_` on chains; identity and associativity laws of `_∘M_`; naturality of α, λ, ρ in
+   shape maps; functoriality of ν on shape maps (νM (ψ ∘M θ) ≃F νM ψ ∘F νM θ). Increment 3's definitions need only part 2a; part 2b is needed for increment 4.
 3. Bimorphisms and Gray-enriched categories (the definitions above).
+   **Status (2026-12-15):** `Enriched.agda`: `Bimorphism 𝒞 𝒟 ℰ` (F S T : CellOf S 𝒞 → CellOf T 𝒟 →
+   CellOf (S ⊗S T) ℰ, respecting ≃F, natural in each shape along `θ ⊗M idM`, `idM ⊗M φ`) and
+   `GrayCat` (Ob, Hom : setoid ω-categories, `comp` bimorphisms, `idc a : CellOf pointS (Hom a a)`,
+   `assoc` reindexed along `assocS`, `unit-l`/`unit-r` along `lunitS`/`runitS`); sanity instance
+   `terminal`. Reindexing `x ⟨ θ ⟩ = x ∘F νM θ` is opaque with `⟨⟩-app` (its action on cells), and
+   `_⊗S_`, `idM`, `_⊗M_` are defined by copatterns: otherwise Agda unfolds ν of maps between
+   tensor shapes while checking the law types. The comparison with AM's tensor (density of Θ,
+   AM Thm A.15) is cited in the module header, not formalized; increment 4 checks it on cases.
 4. Validation: (a) every category enriched in (ωCat, ×) is Gray-enriched, through the comparison
    ν(K ⊗ L) → ν(K) × ν(L) (built from the augmentation L → λD⁰); (b) on shapes,
    bimorphisms ν(K), ν(L) ⇝ E correspond to functors ν(K ⊗ L) → E (needs λ of functors, i.e.

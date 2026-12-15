@@ -86,6 +86,8 @@ mutual
   loS (lft _ _ u f) = loS u
   loS (rgt _ _ f u) = loS f
   loS (cmp o x y)   = loS x
+  -- placeholder: opT is outside P (degree ≤ 4); no reading of it is claimed
+  loS (opT t x y)   = loS x
 
   hiS : Tm → Sym
   hiS (v _ x)       = T0 x
@@ -96,6 +98,8 @@ mutual
   hiS (lft _ n u f) = if n ==ℕ 0 then loS u else hiS f
   hiS (rgt _ n f u) = if n ==ℕ 0 then loS f else hiS u
   hiS (cmp o x y)   = if isIota o then hiS x else hiS y
+  -- placeholder: opT is outside P (degree ≤ 4); no reading of it is claimed
+  hiS (opT t x y)   = if tagCut t ==ℕ 0 then hiS y else hiS x
 
 ------------------------------------------------------------------------
 -- Concrete 0-boundaries, given the 0-boundary of each variable.
@@ -111,6 +115,8 @@ module Values (ρl ρh : String → String) where
     lo (lft _ _ u f) = lo u
     lo (rgt _ _ f u) = lo f
     lo (cmp o x y)   = lo x
+    -- placeholder: opT is outside P (degree ≤ 4); no reading of it is claimed
+    lo (opT t x y)   = lo x
 
     hi : Tm → String
     hi (v d x)       = if d ==ℕ 0 then ρl x else ρh x
@@ -121,6 +127,8 @@ module Values (ρl ρh : String → String) where
     hi (lft _ n u f) = if n ==ℕ 0 then lo u else hi f
     hi (rgt _ n f u) = if n ==ℕ 0 then lo f else hi u
     hi (cmp o x y)   = if isIota o then hi x else hi y
+    -- placeholder: opT is outside P (degree ≤ 4); no reading of it is claimed
+    hi (opT t x y)   = if tagCut t ==ℕ 0 then hi y else hi x
 
   -- A cell of dimension 0 is its own 0-source and 0-target.
   zero-dim : ∀ t → dim t ≡ 0 → lo t ≡ hi t
@@ -137,6 +145,7 @@ module Values (ρl ρh : String → String) where
   zero-dim (cmp tO x y) ()
   zero-dim (cmp iotaO x y) ()
   zero-dim (cmp hO x y) ()
+  zero-dim (opT t x y) ()
 
   -- Substitution commutes with the symbolic reading.
   module _ (σ : Sub) where
@@ -156,6 +165,7 @@ module Values (ρl ρh : String → String) where
       lo-sub (lft _ _ u f) = lo-sub u
       lo-sub (rgt _ _ f u) = lo-sub f
       lo-sub (cmp o x y)   = lo-sub x
+      lo-sub (opT t x y)   = lo-sub x
 
       hi-sub : ∀ t → hi (sub σ t) ≡ interp (hiS t)
       hi-sub (v _ x)       = refl
@@ -176,6 +186,9 @@ module Values (ρl ρh : String → String) where
       hi-sub (cmp o x y) with isIota o
       ... | true  = hi-sub x
       ... | false = hi-sub y
+      hi-sub (opT t x y) with tagCut t ==ℕ 0
+      ... | true  = hi-sub y
+      ... | false = hi-sub x
 
 ------------------------------------------------------------------------
 -- Equality of symbols up to a list of equations: connectivity.

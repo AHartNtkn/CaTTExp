@@ -37,6 +37,19 @@ module CaTTExp.Uniform.SigP where
 data CmpOp : Set where
   chiO rO tO iotaO hO : CmpOp
 
+-- Operation tags beyond the five binary comparisons (S50 (b);
+-- notes/uniform-checker.md §1.10): the elementary top-cut square on two
+-- n-cells, in every degree n (sqT n; δ is sqT 4), and the other
+-- directed 5-cells of `rules` (W, N_L, N_R, U_r, U_t), and the cut-one
+-- head h₁ of the degree-5 table of
+-- answered/directed-interchange-all-degree-presentation-2026-11-22.md
+-- §5 (the shifted join; cf. `shifted_join` in
+-- scripts/e6/response12_degree_five.py), which `rules` (and
+-- scripts/e6/reachability_theory.py) lack.
+data Tag : Set where
+  sqT : Nat → Tag
+  wT nLT nRT urT utT h1T : Tag
+
 data Tm : Set where
   v    : Nat → String → Tm             -- a variable of the given dimension
   sF   : Nat → Tm → Tm                 -- s_n of an n-cell
@@ -46,10 +59,26 @@ data Tm : Set where
   lft  : Nat → Nat → Tm → Tm → Tm      -- left_{k,n}: a k-cell acting on an n-cell
   rgt  : Nat → Nat → Tm → Tm → Tm      -- right_{k,n}: an n-cell acted on by a k-cell
   cmp  : CmpOp → Tm → Tm → Tm
+  opT  : Tag → Tm → Tm → Tm            -- a tagged operation on two cells
 
 cmpDim : CmpOp → Nat
 cmpDim chiO = 3
 cmpDim _    = 4
+
+-- the dimension of a tagged operation's result is suc (tagBase t)
+tagBase : Tag → Nat
+tagBase (sqT n) = n
+tagBase _       = 4
+
+-- the cut along which its two operands meet
+tagCut : Tag → Nat
+tagCut (sqT n) = n ∸ 2
+tagCut wT      = 0
+tagCut nLT     = 1
+tagCut nRT     = 1
+tagCut h1T     = 1
+tagCut urT     = 0
+tagCut utT     = 0
 
 dim : Tm → Nat
 dim (v d _)       = d
@@ -60,6 +89,7 @@ dim (comp n _ _)  = n
 dim (lft _ n _ _) = n
 dim (rgt _ n _ _) = n
 dim (cmp o _ _)   = cmpDim o
+dim (opT t _ _)   = suc (tagBase t)
 
 -- Top composition or a single primitive whisker, arguments in order.
 paste : Tm → Tm → Tm
@@ -579,3 +609,77 @@ operationsUpTo N = concatMapL sesquiOps (range 1 (suc N)) ++ compOps
 
 equationsUpTo : Nat → List Schema
 equationsUpTo N = concatMapL sesqui (range 1 (suc N)) ++ comparisons ++ outerEqs
+
+------------------------------------------------------------------------
+-- The directed 5-cell schemas of `rules` as operations (S50 (b)): the
+-- operation tagged t applied to the schema's two variables, with the
+-- schema's guards, source lhs and target rhs. δ is the square sqT 4
+-- (below), so it is not repeated here.
+
+ruleOp : Tag → Schema → List OpSpec
+ruleOp t (schema nm (x ∷ y ∷ []) gs l r) = opSpec nm (x ∷ y ∷ []) gs (opT t x y) l r ∷ []
+ruleOp t _ = []
+
+-- h₁ (the table of the answered presentation file, §5, row
+-- "1, h₁(X,Y), 2"): X : F → F′ and Y : G → G′ are 4-cells whose
+-- 3-cells F, G are composable along their 1-boundary (as for ι(F, G)).
+-- With u = s F, u′ = t F, v = s G, v′ = t G, its faces are
+--   YF ; ι(F, G′) ; XG′   =  [ε | uY | Fv′] ; ι(F, G′) ; [ε | Xv | u′G′]
+--   GX ; YF′ ; ι(F′, G′)  =  [uG | Xv′ | ε] ; [ε | uY | F′v′] ; ι(F′, G′),
+-- both 4-cells (uG)(Fv′) ⇒ (F′v)(u′G′).
+h1Op : OpSpec
+h1Op = opSpec "h1" (X ∷ Y ∷ []) (adjacent X Y 1 ∷ []) (opT h1T X Y)
+  (vertical (ctx nothing (paste u Y) (just (paste F w′)))
+            (cmp iotaO F G′ ∷ ctx nothing (paste X w) (just (paste u′ G′)) ∷ []))
+  (vertical (ctx (just (paste u G)) (paste X w′) nothing)
+            (ctx nothing (paste u Y) (just (paste F′ w′)) ∷ cmp iotaO F′ G′ ∷ []))
+  where
+  X Y F F′ G G′ u u′ w w′ : Tm
+  X = v 4 "X" ; Y = v 4 "Y"
+  F = src X ; F′ = tgt X ; G = src Y ; G′ = tgt Y
+  u = src F ; u′ = tgt F ; w = src G ; w′ = tgt G
+
+ruleOps : List OpSpec
+ruleOps = go (just wT ∷ nothing ∷ just nLT ∷ just nRT ∷ just urT ∷ just utT ∷ []) rules ++ h1Op ∷ []
+  where
+  go : List (Maybe Tag) → List Schema → List OpSpec
+  go (just t ∷ ts)  (e ∷ es) = ruleOp t e ++ go ts es
+  go (nothing ∷ ts) (e ∷ es) = go ts es
+  go _              _        = []
+
+-- The elementary square at the top cut on two n-cells F, G composable
+-- along their (n−2)-boundary:
+--   (s F ◁ G)·(F ▷ t G)  ⇒  (F ▷ s G)·(t F ◁ G).
+-- At n = 3 this is ι's boundary, at n = 4 δ's.
+sqSrcT sqTgtT : Nat → Tm → Tm → Tm
+sqSrcT n F G = comp n (lft (n ∸ 1) n (src F) G) (rgt (n ∸ 1) n F (tgt G))
+sqTgtT n F G = comp n (rgt (n ∸ 1) n F (src G)) (lft (n ∸ 1) n (tgt F) G)
+
+squareOp : Nat → OpSpec
+squareOp n = opSpec ("square " & showN n) (F ∷ G ∷ []) (adjacent F G (n ∸ 2) ∷ [])
+                    (opT (sqT n) F G) (sqSrcT n F G) (sqTgtT n F G)
+  where
+  F G : Tm
+  F = v n "F" ; G = v n "G"
+
+-- The operation spec of each tag (the rule tags as in ruleOps).
+tagOp : Tag → OpSpec
+tagOp (sqT n) = squareOp n
+tagOp h1T     = h1Op
+tagOp t       = firstO (ruleOp t (ruleAt t rules))
+  where
+  firstO : List OpSpec → OpSpec
+  firstO (o ∷ _) = o
+  firstO []      = squareOp 0
+  nthS : Nat → List Schema → Schema
+  nthS _       (e ∷ []) = e
+  nthS zero    (e ∷ _)  = e
+  nthS (suc i) (_ ∷ es) = nthS i es
+  nthS _       []       = schema "none" [] [] (v 0 "none") (v 0 "none")
+  ruleAt : Tag → List Schema → Schema
+  ruleAt wT  = nthS 0
+  ruleAt nLT = nthS 2
+  ruleAt nRT = nthS 3
+  ruleAt urT = nthS 4
+  ruleAt utT = nthS 5
+  ruleAt _   = nthS 1

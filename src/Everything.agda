@@ -101,6 +101,11 @@ import CaTTExp.Gray.Biclosed.Steiner.LoopFreeTensorOdd
 import CaTTExp.Gray.Biclosed.Steiner.LoopFreeOddExamples
 import CaTTExp.Gray.Biclosed.Mirror
 import CaTTExp.Gray.Biclosed.FunSets
+import CaTTExp.Gray.Biclosed.FunSetsLoc
+import CaTTExp.Locality.FilteredNoKappa
+import CaTTExp.Locality.HomClauses
+import CaTTExp.Locality.LaxInvertible
+import CaTTExp.Locality.GrpdIntro
 import CaTTExp.Gray.Biclosed.ShapeRow
 import CaTTExp.Gray.Biclosed.OneSort
 import CaTTExp.Gray.NBE.Base
@@ -492,6 +497,7 @@ import CaTTExp.Uniform.GridExamples
 import CaTTExp.Uniform.RuleFin
 import CaTTExp.Uniform.KernelDec
 import CaTTExp.Uniform.ForcedLift
+import CaTTExp.Uniform.ForcedUniform
 import CaTTExp.Uniform.JoinInterval
 import CaTTExp.Uniform.GridFive
 import CaTTExp.Uniform.GridFiveExamples
@@ -660,6 +666,7 @@ import CaTTExp.Uniform.JoinTransport
 import CaTTExp.Uniform.G24Commutator
 import CaTTExp.Uniform.InnerTrivial
 import CaTTExp.Uniform.GrayHom
+import CaTTExp.Uniform.GraySquares
 import CaTTExp.Uniform.Gray3
 import CaTTExp.Uniform.MarksRepairedClauses
 import CaTTExp.Uniform.NoSplitMarks
@@ -686,3 +693,17 @@ import CaTTExp.Dag.ConeD
 import CaTTExp.Dag.ConeSim
 import CaTTExp.Dag.ConeRun
 import CaTTExp.Dag.ConeOracle
+import CaTTExp.Strict.GrayTensor.OmegaS
+import CaTTExp.Strict.GrayTensor.Shape
+import CaTTExp.Strict.GrayTensor.Resize
+import CaTTExp.Strict.GrayTensor.ShapeNu
+import CaTTExp.Strict.GrayTensor.Examples1
+import CaTTExp.Strict.GrayTensor.Layout
+import CaTTExp.Strict.GrayTensor.MapTensor
+import CaTTExp.Strict.GrayTensor.Assoc
+import CaTTExp.Strict.GrayTensor.Unitors
+import CaTTExp.Strict.GrayTensor.ShapeMaps
+import CaTTExp.Strict.GrayTensor.Examples2
+import CaTTExp.Strict.GrayTensor.Enriched
+import CaTTExp.Strict.GrayTensor.Compose
+import CaTTExp.Strict.GrayTensor.Inverses

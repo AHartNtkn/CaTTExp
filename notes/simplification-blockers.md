@@ -34,15 +34,20 @@ Everything else on the "special" list is now kept for a proved reason (§3), not
 | 9 | DESC-tr as a theorem of DESC + INIT | Essential surjectivity of TD(−1) (the monic-point condition) | open mathematics, in house only (no round 3) | UFREE |
 | 10 | One mark encoding in Agda instead of about eight | S37(c) remainder, S35(d), (f) | formalization | T1M, listed in the ledger as finished, so effectively unowned |
 
-## 3. Kept for a proved reason (not blockers)
+## 3. Kept so far, and what the proofs actually show
 
-- **L-× and its graded premise.** It is not derivable from any intrinsic locality definition (Theorem 3.1, Agda), and its premises are maximal (gray-cartesian-locality-classes answer).
-- **`split`'s separate limit argument.** No entry-stable reading exists while `ord` ⇒ `split` (Proposition 8.3).
-- **The finite `iord`/`split`/`ord` menu.** Admissibility of law sets is undecidable (r8) and not closed under unions (r9).
-- **`t⁻ˡ inv`, `t⁻ʳ inv` as a closure rule of Inv.** Making them clause marks would change ICaTT's inv-intro.
-- **(O-colim), (O-init-g), (T-init).** These are facts about particular objects. Truncation is not closed under colimits, and (T-init) with cell variables is undecidable.
-- **DESC beside INIT.** The two are independent (F12).
-- **INIT beside finite limits, colimits and DESC.** It is not derivable from them (verified answer, 2026-11-22). This does not settle item 1, which asks about a large limit with a binder.
+*Corrected 2026-12-15 after Anthony's objection.* An earlier version of this section said each item below "has a proof that it can't be removed". That overstated the proofs. Each one shows only that the item is not derivable from the **other current rules**, or not by **one particular method**. None of them excludes a more general rule that has the item as a special case. `no-go-reexamined.md` takes the three main ones in turn:
+- **L-×** is a special case of a proved principle: A × W is A ⊗ W with its mixed cells inverted (C1′). That gives one premise-free row, and L-×'s premise forms become clauses of a mark (ledger S53).
+- **`split`'s separate limit argument** has the same shape as the entry-stable argument, with a different reflected relation (S54).
+- **The `iord`/`split`/`ord` menu** is excluded only as "any law set decided by the kernel". Other general forms are open (S55).
+
+The remaining items are facts about particular constructions, and no general form has been looked for yet:
+- `t⁻ˡ inv` and `t⁻ʳ inv` as a closure rule of Inv;
+- (O-colim), (O-init-g) and (T-init);
+- DESC beside INIT (F12);
+- INIT beside finite limits, colimits and DESC (answer of 2026-11-22). That answer does not settle S52, which is about a large limit with a binder.
+
+"Not derivable from the rest" means that item adds content. It is not evidence against a more general rule that would contain it.
 
 ## 4. Bookkeeping found and fixed in the same PR
 

@@ -94,9 +94,14 @@ are non-trivial, so the target is: every model with r, t, ι trivialized (`Gray3
   `ToOmega.toω : CatT≈ k → ωCat≈` (indices ≥ k trivial).
 - **H2a (done):** `Strict/Sesqui2.agda`: `Sesq2≈` (single-set setoid sesquicategory with interchange) →
   `Derived.toCat : CatT≈ 2`; c0 x y = (x ▷ s₁y)·(t₁x ◁ y); interchange used only for c0/c1 interchange.
-- **H2b:** (was H2) an abstract setoid 2-sesquicategory with strict interchange gives a `CatT≈ 2` (the horizontal
-  composite of 2-cells defined by whiskering), then the hom of a model is such a sesquicategory (SigP
-  sesqui schemas in degrees ≤ 3; interchange from ι trivialized, `faces-agreeM`).
+- **H2b (in progress):** the hom of a FreeAll model as a `Sesq2≈`. Design: the hom cells are model-defined
+  terms of dimension 1–3 between two fixed 0-cells, with ≈ = equality of values after raising to
+  dimension 3 by identities (so a cell and its identity are identified, as single-set ω-categories
+  require). Faces, c1 = comp 3 and the whiskers are SigP's, chosen by dimension. Each `Sesq2≈` field is
+  one or a few `sat-eq` instances of `sesqui n` (n ≤ 3), and the interchange field is the faces of the
+  trivialized cut-1 interchanger ι (`InnerTrivial.FacesM`). Free-algebra lemmas (`FreeUnit`, ≐) cannot be
+  reused directly, because model hypotheses are value equalities, not ≐; a model-level copy of the unit
+  lemmas is needed. Partial results go in `Uniform/HomSesq.agda`.
 - **H3:** the globe-pair data for 5d from χ, r, t (and W for (2,2), via `GrayAtoms`), with (b), (c)
   checked against FM's axioms (`Gray3.gray3`), once 5d's interface is fixed.
 - **H4:** composition bimorphism, associativity and units: the `GrayCat` fields.

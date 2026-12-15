@@ -1,6 +1,6 @@
 # The "cannot be removed" items, re-examined (2026-12-15)
 
-*Thread "Map what blocks simplifying the design". Anthony (2026-12-15), on `simplification-blockers.md` §3: "'because each has a proof that it can't be removed' you prove that L-× can be generalized, so it must not be a very good proof." He is right. Each of those proofs shows something narrower: that the element is not derivable from the **other current rules**, or not from one **particular method**. None of them excludes a more general rule that has the element as a special case. This note says exactly what each proof shows, and gives the more general principle where one is visible. Standards 1, 3, 4.*
+*Thread "Map what blocks simplifying the design". **Adopted into the spec 2026-12-15 after the independent check of §4, with its fixes:** S53 in ch. 8 and §9.6, S54 in §9.1, S55 in §2.3 and ch. 3. Anthony (2026-12-15), on `simplification-blockers.md` §3: "'because each has a proof that it can't be removed' you prove that L-× can be generalized, so it must not be a very good proof." He is right. Each of those proofs shows something narrower: that the element is not derivable from the **other current rules**, or not from one **particular method**. None of them excludes a more general rule that has the element as a special case. This note says exactly what each proof shows, and gives the more general principle where one is visible. Standards 1, 3, 4.*
 
 ## 0. Result
 

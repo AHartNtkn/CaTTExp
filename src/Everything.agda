@@ -726,3 +726,8 @@ import CaTTExp.Strict.GrayTensor.Free.LiftS
 import CaTTExp.Strict.GrayTensor.Free.ShapeFree
 import CaTTExp.Strict.GrayTensor.Free.WordCheck
 import CaTTExp.Strict.GrayTensor.Free.GlobeWords
+import CaTTExp.Strict.GrayTensor.Globes
+import CaTTExp.Strict.GrayTensor.AtomMap
+import CaTTExp.Strict.GrayTensor.AtomSend
+import CaTTExp.Strict.GrayTensor.Cellwise
+import CaTTExp.Strict.GrayTensor.CellwiseExist

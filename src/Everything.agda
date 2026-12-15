@@ -677,6 +677,8 @@ import CaTTExp.Uniform.UnaryRaiseModels
 import CaTTExp.Uniform.UnaryRaiseChain
 import CaTTExp.Uniform.UnaryRaisePres
 import CaTTExp.Uniform.GrayUnary
+import CaTTExp.Uniform.GrayUnaryAll
+import CaTTExp.Uniform.GrayUnaryAllR
 import CaTTExp.Uniform.Gray3
 import CaTTExp.Uniform.GrayAtoms
 import CaTTExp.Uniform.MarksRepairedClauses

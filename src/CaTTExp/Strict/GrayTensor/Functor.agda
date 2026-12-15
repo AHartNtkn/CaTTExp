@@ -3,15 +3,16 @@
 -- chains (ledger E16, increment 2b, part 2).
 --
 -- All statements are about the actions on chains (`MapFacts.f`), which
--- determine the shape maps (a matrix is its action on unit chains,
--- `lin-ext`).
+-- determine their matrices (a matrix is its action on unit chains,
+-- `lin-ext`); the proof fields of a ShapeMap are not compared.
 --
 --   * `f⊗-outer`: (θ ⊗ φ)(u ⊗ v) = θ(u) ⊗ φ(v) for all chains u, v;
 --   * `∘M-idl`, `∘M-idr`, `∘M-assoc`: identity and associativity of
 --     composition of shape maps;
 --   * `⊗-id`: id ⊗ id = id;  `Funct.⊗-comp`: (ψ∘θ) ⊗ (ψ′∘φ) = (ψ⊗ψ′) ∘ (θ⊗φ);
 --   * `λ-nat`, `ρ-nat`: (id_pt ⊗ φ) ∘ λ = λ ∘ φ and (θ ⊗ id_pt) ∘ ρ = ρ ∘ θ;
---   * `ANat.α-nat`: α ∘ ((θ ⊗ φ) ⊗ χ) = (θ ⊗ (φ ⊗ χ)) ∘ α.
+--   * `ANat.α-nat`: α′ ∘ ((θ ⊗ φ) ⊗ χ) = (θ ⊗ (φ ⊗ χ)) ∘ α (α′ at the
+--     target shapes).
 -- Implicit shape arguments are given explicitly in the statements:
 -- left to unification, Agda tries to invert Shape.N on tensor shapes and
 -- does not finish. Nothing is postulated.

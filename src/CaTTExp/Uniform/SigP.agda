@@ -80,7 +80,7 @@ tagCut nRT     = 1
 tagCut h1T     = 1
 tagCut hLT     = 0
 tagCut hRT     = 0
-tagCut kseedT      = 0
+tagCut kseedT  = 0
 tagCut jT      = 0
 tagCut urT     = 0
 tagCut utT     = 0
@@ -631,18 +631,22 @@ ruleOp t _ = []
 -- With u = s F, u′ = t F, v = s G, v′ = t G, its faces are
 --   YF ; ι(F, G′) ; XG′   =  [ε | uY | Fv′] ; ι(F, G′) ; [ε | Xv | u′G′]
 --   GX ; YF′ ; ι(F′, G′)  =  [uG | Xv′ | ε] ; [ε | uY | F′v′] ; ι(F′, G′),
--- both 4-cells (uG)(Fv′) ⇒ (F′v)(u′G′).
+-- both 4-cells (uG)(Fv′) ⇒ (F′v)(u′G′). The terms are those of
+-- `_shifted_join` (whisker faces read off the current state, e.g. v′ as
+-- t G′ in the first step); Uniform/SeedCheck compares them by refl.
 h1Op : OpSpec
 h1Op = opSpec "h1" (X ∷ Y ∷ []) (adjacent X Y 1 ∷ []) (opT h1T X Y)
-  (vertical (ctx nothing (paste u Y) (just (paste F w′)))
-            (cmp iotaO F G′ ∷ ctx nothing (paste X w) (just (paste u′ G′)) ∷ []))
-  (vertical (ctx (just (paste u G)) (paste X w′) nothing)
-            (ctx nothing (paste u Y) (just (paste F′ w′)) ∷ cmp iotaO F′ G′ ∷ []))
+  (vertical (cell (word B a)) (cmp iotaO (cell a) (cell bb) ∷ cell (word A bb) ∷ []))
+  (vertical (cell (word b A)) (cell (word B aa) ∷ cmp iotaO (cell aa) (cell bb) ∷ []))
   where
-  X Y F F′ G G′ u u′ w w′ : Tm
+  -- as `_shifted_join` in scripts/e6/response12_degree_five.py: inside
+  -- the hom, the stationary whiskers are 2-cells and the crossing is ι
+  X Y : Tm
   X = v 4 "X" ; Y = v 4 "Y"
-  F = src X ; F′ = tgt X ; G = src Y ; G′ = tgt Y
-  u = src F ; u′ = tgt F ; w = src G ; w′ = tgt G
+  A B a aa b bb : Block
+  A = blk X 0 (face 2 false X ∷ []) (face 2 true X ∷ [])
+  B = blk Y 1 (face 2 false Y ∷ []) (face 2 true Y ∷ [])
+  a = bface false A ; aa = bface true A ; b = bface false B ; bb = bface true B
 
 -- The degree-5 variation seeds H_L, H_R, K, J of
 -- scripts/e6/response12_degree_five.py (directed 5-boundaries of
@@ -725,7 +729,7 @@ tagOp (sqT n) = squareOp n
 tagOp h1T     = h1Op
 tagOp hLT     = nthO 0 seedOps
 tagOp hRT     = nthO 1 seedOps
-tagOp kseedT      = nthO 2 seedOps
+tagOp kseedT  = nthO 2 seedOps
 tagOp jT      = nthO 3 seedOps
 tagOp t       = firstO (ruleOp t (ruleAt t rules))
   where

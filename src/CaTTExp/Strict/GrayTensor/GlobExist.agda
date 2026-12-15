@@ -46,12 +46,12 @@ open import CaTTExp.Strict.GrayTensor.ShapeNu using (ShapeMap; νM; νS; νω; C
 open import CaTTExp.Strict.GrayTensor.Compose using (module MapFacts; _∘M_)
 open import CaTTExp.Strict.GrayTensor.ShapeMaps using (_⊗M_)
 open import CaTTExp.Strict.GrayTensor.NuFunctor using (νM-cong; νM-comp)
-open import CaTTExp.Strict.GrayTensor.Enriched using (_⟨_⟩; ⟨⟩-app)
+open import CaTTExp.Strict.GrayTensor.Enriched using (Bimorphism; _⟨_⟩; ⟨⟩-app)
 open import CaTTExp.Strict.GrayTensor.Globes using (globeG; globeShape; globe-top<)
 open import CaTTExp.Strict.GrayTensor.AtomMap using (atomMap)
 open import CaTTExp.Strict.GrayTensor.AtomSend
 open import CaTTExp.Strict.GrayTensor.GlobSends using (module Images; sends-∘)
-open import CaTTExp.Strict.GrayTensor.Cellwise using (pos; degB; topG)
+open import CaTTExp.Strict.GrayTensor.Cellwise using (pos; degB; topG; module Atomic)
 import CaTTExp.Strict.GrayTensor.Free.EvalS as ES
 open import CaTTExp.Strict.GrayTensor.Free.BdElimS using (module SemS)
 open import CaTTExp.Strict.GrayTensor.Free.ShapeFree
@@ -542,3 +542,30 @@ module GlobCell {𝒞 𝒟 ℰ : ωCat≈} (Dat : GlobePairData 𝒞 𝒟 ℰ)
 
     cell-atom′ : ∀ g → Functor≈.F cell (atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)) g) ℰ.≈ Vals.valAt {𝒞} {𝒟} {ℰ} κ₀ (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) x y (fst (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) (fst g) (fst (snd g)))) (fst (snd (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) (fst g) (fst (snd g))))) (fst (snd (snd (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) (fst g) (fst (snd g)))))) (fst (snd (snd (snd (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) (fst g) (fst (snd g)))))))
     cell-atom′ g = ℰ.≈-trans (cell-atom g) (≡→≈ (Vals.val-def {𝒞} {𝒟} {ℰ} κ₀ (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) x y g))
+
+------------------------------------------------------------------------
+-- Every bimorphism gives globe-pair data: κ₀(x, y) = Φ(x, y) on the top
+-- atom. (K) is F-cong, (D) and (B) are the conditions on the atom values
+-- of Φ(x, y), and its values on lower atoms are values on pairs of
+-- globes by Cellwise.Atomic.
+
+opaque
+  unfolding topA
+  topA-def : ∀ p q → topA p q ≡
+             (topG p q , fst (snd (pos (globeShape p) (globeShape q) p q (globe-top< p) (globe-top< q))) ,
+              degB (globeShape p ⊗S globeShape q) (topG p q) (fst (snd (pos (globeShape p) (globeShape q) p q (globe-top< p) (globe-top< q)))))
+  topA-def p q = refl
+
+-- the top atom of λDᵖ ⊗ λDᵠ has degree p + q
+topD-sum : ∀ p q → topD p q ≡ p + q
+topD-sum p q =
+  trans (topD-def p q)
+    (trans (snd (snd (snd (snd (snd D)))))
+      (cong₂ _+_ (trans (cong (Atom.deg (GB.basis (globeG p))) (sym (fst U))) (degTop p))
+                 (trans (cong (Atom.deg (GB.basis (globeG q))) (sym (snd U))) (degTop q))))
+  where
+  D = dec (globeShape p) (globeShape q) (fst (topA p q)) (fst (snd (topA p q)))
+  U : (p ≡ fst D) × (q ≡ fst (snd D))
+  U = dec-uniq (globeShape p) (globeShape q) (fst (topA p q)) p q (fst D) (fst (snd D))
+        (globe-top< p) (fst (snd (snd D))) (globe-top< q) (fst (snd (snd (snd D))))
+        (topA-flat p q) (fst (snd (snd (snd (snd D)))))

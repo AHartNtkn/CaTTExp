@@ -170,7 +170,7 @@ The question was whether one coreflective principle ("the inclusion of `grpd_k` 
               ───────────────────────────────────────────────────────────────────────────────
               Γ ⊢ C grpd_k
 
-(TRUNC-intro) Γ ⊢ C grpd_{n+1}      (omitted for n ≤ −1)
+(TRUNC-intro) Γ ⊢ C grpd_{max(n+1, 1)}      (n ≥ −1)
               Γ, X : ⋆, u, v : parallel cells of level n + 1 in 𝒦(X, C)  ⊢  f : u → v,  w : (inverse data for f)
               ───────────────────────────────────────────────────────────────────────────────
               Γ ⊢ C trunc n
@@ -204,6 +204,33 @@ Soundness asks: if the witnesses exist in every model for generic X, is C semant
   So θ is a two-sided inverse of φ_f. Only whiskering's functoriality, the whiskering associativity laws and the strict unit laws are used (Agda: `Locality/LaxInvertible.agda`). The same two steps apply to each lax-naturality cell of a transformation out of any 1-dimensional Y. *Open in Cat_ω:* the same for Campion's lax homs at every dimension (§9.5, outbox).
 - **(TRUNC-intro).** With `grpd_{n+1}` already given, all cells above level n are invertible. What remains is that level-(n+1) fills for every X give fills at every higher level. For ∞-groupoid targets this is the classical based-mapping-space argument: take X a sphere, and π_k of a mapping space contains π_{k+1} of the target. In the directed case the fill obtained at X ⊗ D¹ has to restrict to identities on the ends, and the argument for that does not go through in-house (attempted 2026-12-15: a filler of u ∘ q to v ∘ q in 𝒦(X ⊗ D¹, C) need not factor through q). **Open; outbox §9.5.** A fallback that is sound now: quantify (TRUNC-intro) over every level m ≥ n + 1 as a generic m. That needs the level as an internal parameter, which the kernel does not have, so the fallback is not a kernel rule.
 
+### 9.3′ In-house proofs of Q1 and Q2 [sketch, 2026-12-15]
+
+These are written while the outbox prompt is held.
+
+**Q1 (Lemma L in Cat_ω, and soundness of (GRPD-intro)).** Work in Campion's models, which are complete. There a k-cell is invertible iff it extends along Dᵏ → Dᵏ_inv (the walking invertible k-cell), and Dᵏ_inv ≃ Dᵏ⁻¹, with Dᵏ → Dᵏ⁻¹ the collapse σ_k.
+- Let α : Y ⊗ Dᵏ → C be an invertible level-k cell of 𝒦(Y, C). Since Y ⊗ – preserves equivalences, α factors, up to equivalence, as α′ ∘ (Y ⊗ σ_k).
+- The component of α at a generator y : Dʲ → Y is α ∘ (y ⊗ Dᵏ). Its top cell is the image of e_j ⊗ e_k, which (Y ⊗ σ_k) sends to a degenerate cell.
+- So the component's top cell is equivalent to an identity, hence invertible. This proves Lemma L for every Y and every dimension.
+- For (GRPD-intro), take a (j + k)-cell β of C and form β ∘ q : Dʲ ⊗ Dᵏ → C, a level-k cell of 𝒦(Dʲ, C). The premise makes it invertible. By the above, its component at the top generator, which is β's top cell because q sends e_j ⊗ e_k to the top cell, is invertible. So every cell of C of dimension ≥ k is invertible, and C ∈ Cat_{k−1}.
+
+This is the argument of ordinary-math.md Proposition 6.6(ii) (maximality of L-×), with the premise in place of κ-locality.
+
+*Fixes from the independent check (2026-12-15):*
+- The factoring is exact: α : Dᵏ → 𝒦(Y, C) factors through σ_k, and transposition gives α′ ∘ (Y ⊗ σ_k).
+- The general q_{j,k} is avoided. 𝒦(Y ⊗ D¹, C) ≃ 𝒦(D¹, 𝒦(Y, C)), so the j = 1 case (q_{1,k}, Proposition 6.6) applied to the target 𝒦(Y, C) lifts the premise from level k to level k + 1, and induction on j finishes.
+- Citations still owed: completeness of both Campion models (invertible ⟺ factors through σ_k), and that Campion's Dʲ ⊗ Dᵏ is the strict Steiner Gray tensor of globes.
+
+**Q2 (soundness of (TRUNC-intro)).** Let C ∈ Cat_n, from the first premise. For Y and a fixed boundary ∂, let P(Y; ∂) be the space of level-(n+1) cells of 𝒦(Y, C) with boundary ∂. It is a space because every cell above level n is invertible. C is `trunc n` iff every P(Y; ∂) is (−1)-truncated, because higher parallel pairs are homotopies in these spaces. The second premise says exactly that any two points of P(Y; ∂) are joined, so π₀ has at most one element.
+- *(i) Reduction.* 𝒦(Y, C) ∈ Cat_{n+1} whenever C is, because Y ⊗ σ_m is a τ_{n+1}-equivalence for m ≥ n + 2 (Campion Thm 3.14). By completeness, an invertible (n+2)-cell u → v relative to ∂ is a path in the fibre P(Y; ∂). So higher parallel pairs are iterated paths in P, and `trunc n` (given C ∈ Cat_n) holds iff every P(Y; ∂) is (−1)-truncated.
+- *(ii) Higher homotopy (replaces the earlier "delicate step"; independently checked).* Let K = 𝒦(Y, C). Let F be the fibre over ∂ of R(D^{n+1}, K) → R(∂D^{n+1}, K), where R(Z, –) is right adjoint to – ⊗ Z. By adjunction alone, P(Y ⊗ A; ∂ ∘ pr) ≃ Map(A, F) naturally in A, and Map(pt, F) = P(Y; ∂). Then:
+  - *F is an ∞-groupoid by the premise itself.* The premise at X = Y ⊗ Dʲ gives π₀ Map(Dʲ, F) ≤ 1, so every j-cell of F is equivalent to an identity cell.
+  - Hence Map(S^i_dir, F) ≃ Map(Sⁱ, F), with S^i_dir := Dⁱ ⊔_{∂Dⁱ} pt and |S^i_dir| = Sⁱ (realization is a left adjoint). Orientation and lax direction drop out, because the target is a groupoid.
+- *(iii) Conclusion.* The given sphere γ and the constant map at u both restrict to ∂ ∘ pr, so the premise at Y ⊗ S^i_dir joins them. A path in Map(Sⁱ, F) is a free homotopy, and a freely null-homotopic sphere is based null-homotopic. So π_i(P(Y; ∂), u) = 0 for i ≥ 1, and P is (−1)-truncated.
+- *Low cases.* n = −1: keep `grpd_1` as the first premise. This is harmless, since `trunc n ⇒ grpd_1` for n < 0 already holds, and the argument needs C ∈ Cat_0. n = −2 (contractible) does not fit the format and keeps its own rule (T-ctr, T-unit).
+
+**Status.** Both sketches were independently checked on 2026-12-15: PASS WITH FIXES, with the fixes applied above. So (GRPD-intro) and (TRUNC-intro) are **sound** (sketch level, relative to the cited completeness and Steiner facts). In (TRUNC-intro) the first premise is `grpd_{n+1}` for n ≥ 0 and `grpd_1` for n = −1. The outbox prompt is held and not needed. It would be sent only as a verification request, after reconciling its definition of "n-truncated" with the spec's `trunc n` (spec `trunc n` = outbox n-truncated + Cat_n).
+
 ### 9.4 Decidability
 
 - The intros carry explicit witnesses, so checking an intro instance is type checking in an extended context, which is decidable as in CaTT. No search is needed.
@@ -212,10 +239,10 @@ Soundness asks: if the witnesses exist in every model for generic X, is C semant
 
 ### 9.5 Status and next steps
 
-- (GRPD-intro): sound given Lemma L. Lemma L is proved for strict 2-categories and open in Cat_ω.
-- (TRUNC-intro): soundness open (§9.3).
-- Derivations §9.2: sketch.
-- Posed as the outbox prompt `conjectures/outbox/generic-cell-characterization-of-truncation.md`. It asks for the general statement: does "every level-m cell (respectively parallel pair) of 𝒦(X, C), for every X, is invertible (respectively has an invertible filler)" at the single level m characterize Cat_{m−1} (respectively the m−1-truncated objects) in Cat_ω, with Lemma L as part (a)?
+- (GRPD-intro): **sound** (sketch, independently checked; §9.3′ Q1, which also proves Lemma L in Cat_ω).
+- (TRUNC-intro): **sound** (sketch, independently checked; §9.3′ Q2).
+- Derivations §9.2: sketch. (T-lim) with cone cells and right (T-exp) (which needs S51(b)(2)) are not machine-checked.
+- **Adopted 2026-12-15** in spec §3.9 as the ∀-intro of the Grpd_k and Trunc_n schemes. The per-former clauses stay as syntax-directed shortcuts (admissible, §9.4).
 - **Agda** (standard 9, S51(d)(2), type-checked locally, Agda 2.6.3, `--safe`; independent honesty review PASS WITH FIXES, applied):
   - `Locality/LaxInvertible.agda`: Lemma L for *strictly* invertible lax transformations out of D¹ in an abstract strict 2-category, using UIP via K. Invertibility up to invertible modifications is not covered.
   - `Locality/GrpdIntro.agda`: (GRPD-intro) and (OBJ-k) as hypotheses over an abstract interface, from which (T-unit), (T-lim) at binary products (no cone cells, so the higher-level part of (T-lim) is not exercised), (T-hom) and cumulativity are derived. It includes a non-vacuity model.

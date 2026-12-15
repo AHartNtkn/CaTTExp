@@ -5,7 +5,7 @@
 --
 -- Positive: ℕ := ∀(X, z, s).X with its legs, zero := Λz, suc :=
 -- Λ(π_{X,Δ} ; s), β, β⁻, η, η⁻, the cone rule and its inverse along a
--- model morphism, Λ on a 2-cell body, addition (the note's §5 worked
+-- model morphism, Λ and β on a 2-cell body, addition (the note's §5 worked
 -- example, curried in its second argument: a leg at a non-generic
 -- model inside the body), a mixed
 -- instance ∀(X, z, s). (cone over the arrow z′ : ⊤ → X) with Δ and Θ
@@ -310,6 +310,17 @@ _ : wfTy ε (bnd (brep kLam pt) 0 cTel ⟨⟩) ∷
     wfTy (Γn ⧺ openTel 1 (ε ▸ ⋆ ▸ arr ⋆ one (bvar 0 0) ▸ arr ⋆ (bvar 0 0) (bvar 0 0)))
          (bnd (brep kBeta pt) 0 addTel (fresh 1 3)) ∷ []
     ≡ true ∷ true ∷ []
+_ = refl
+
+-- β on cells (the note's "(higher)" line): β and β⁻ at σm on the
+-- 2-cell body α of cTel are well typed, with well-formed types (the
+-- cylinder (Λα ▹ π_σ) ∗₁ β_s ⇛ β_s ∗₁ α; that this is exactly INIT's
+-- rec_y type is checked in CaTTExp.Binder.BrepInitExamples). A cell
+-- body over the wrong base (W ≠ ℕ) is rejected.
+_ : wfTy Γm (bnd (brep kBeta pt) 0 cTel σm) ∷ wfTy Γm (bnd (brep kBetaI pt) 0 cTel σm) ∷
+    ok (tyOf Γm (bnd (brep kBeta pt) 0
+         (Tθ ▸ tag ⋆ one ▸ tag (arr (arr ⋆ ℕ X) sBody sBody) (idCell sBody (arr ⋆ ℕ X))) σm)) ∷ []
+    ≡ true ∷ true ∷ false ∷ []
 _ = refl
 
 -- A tag whose two endpoints differ is not a tag.

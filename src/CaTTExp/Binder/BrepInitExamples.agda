@@ -162,9 +162,11 @@ module Circle where
       ≡ true ∷ true ∷ true ∷ []
   _ = refl
 
-  _ : typesB (S.ε S.▸ S.⋆ S.▸ S.arr S.⋆ (S.cst ⊤c) (S.var 0)
-               S.▸ S.arr (S.arr S.⋆ (S.cst ⊤c) (S.var 0)) (S.var 1) (S.var 1))
-             (S.bnd recY 2 Δ○ (S.fresh 0 3)) ≡ false
+  -- J1 at the loop (β on the cell body l) and J2.
+  _ : agree (S.openTel 0 Δ○) (S.bnd recY 1 Δ○ (S.fresh 0 3)) ∷
+      agree (S.openTel 0 Δ○) (S.bnd recY 2 Δ○ (S.fresh 0 3)) ∷
+      is-just (ctx? (trCtx (uniArgs Δ○))) ∷ agree (uniArgs Δ○) (S.bnd uni 0 Δ○ (S.fresh 0 9)) ∷ []
+      ≡ true ∷ true ∷ true ∷ true ∷ []
   _ = refl
 
 -- A 2-cell with a sort source: (X, s, t : X → X, a : s ⇒ t), so
@@ -179,4 +181,47 @@ module Cell where
   _ : agree S.ε (S.bnd μ 0 Δa S.⟨⟩) ∷ agree S.ε (S.bnd η 1 Δa S.⟨⟩) ∷ agree S.ε (S.bnd η 2 Δa S.⟨⟩) ∷
       agree S.ε (S.bnd η 3 Δa S.⟨⟩) ∷ []
       ≡ true ∷ true ∷ true ∷ true ∷ []
+  _ = refl
+
+  -- J1 at a (β on the whiskered body π_{X,Δ} ◃ a) and J2.
+  _ : agree (S.openTel 0 Δa) (S.bnd recY 3 Δa (S.fresh 0 4)) ∷
+      is-just (ctx? (trCtx (uniArgs Δa))) ∷ agree (uniArgs Δa) (S.bnd uni 0 Δa (S.fresh 0 12)) ∷ []
+      ≡ true ∷ true ∷ true ∷ []
+  _ = refl
+
+------------------------------------------------------------------------
+-- 3-cells with variable boundaries: β on a 3-cell body is the
+-- 3-dimensional cylinder (the nested whiskers of Raw).
+
+-- (X, b : ⊤ → X, l, l′ : b ⇒ b, s : l ⇛ l′), source ⊤.
+module ThreeCell where
+  X one : S.Tm
+  X   = S.bvar 0 0
+  one = S.cst ⊤c
+
+  B₁ : S.Ty
+  B₁ = S.arr (S.arr S.⋆ one X) (S.bvar 0 1) (S.bvar 0 1)
+
+  Δ3 : S.Ctx
+  Δ3 = S.ε S.▸ S.⋆ S.▸ S.arr S.⋆ one X S.▸ B₁ S.▸ B₁ S.▸ S.arr B₁ (S.bvar 0 2) (S.bvar 0 3)
+
+  _ : agree S.ε (S.bnd η 4 Δ3 S.⟨⟩) ∷ agree (S.openTel 0 Δ3) (S.bnd recY 4 Δ3 (S.fresh 0 5)) ∷
+      agree (uniArgs Δ3) (S.bnd uni 0 Δ3 (S.fresh 0 15)) ∷ []
+      ≡ true ∷ true ∷ true ∷ []
+  _ = refl
+
+-- (X, f, g : X → X, a, a′ : f ⇒ g, m : a ⇛ a′), source the sort X.
+module ThreeCellSort where
+  X : S.Tm
+  X = S.bvar 0 0
+
+  B₁ : S.Ty
+  B₁ = S.arr (S.arr S.⋆ X X) (S.bvar 0 1) (S.bvar 0 2)
+
+  Δm : S.Ctx
+  Δm = S.ε S.▸ S.⋆ S.▸ S.arr S.⋆ X X S.▸ S.arr S.⋆ X X S.▸ B₁ S.▸ B₁ S.▸ S.arr B₁ (S.bvar 0 3) (S.bvar 0 4)
+
+  _ : agree S.ε (S.bnd η 5 Δm S.⟨⟩) ∷ agree (S.openTel 0 Δm) (S.bnd recY 5 Δm (S.fresh 0 6)) ∷
+      agree (uniArgs Δm) (S.bnd uni 0 Δm (S.fresh 0 18)) ∷ []
+      ≡ true ∷ true ∷ true ∷ []
   _ = refl

@@ -375,6 +375,76 @@ module BrepConstruction (K B : Set)
   ... | nothing = ⋆
 
   ----------------------------------------------------------------------
+  -- β on cells: the cylinder of the body along β (the note's "(higher)"
+  -- line). For a body c of type A, a k-cell over W → T (k ≥ 1), the
+  -- β cell at c is the naturality cylinder of CaTTExp.Binder.Cyl for
+  -- the datum
+  --
+  --   minus copy  Λ (on maps and cells; W ↦ W, T ↦ ∀Δ.Φ),
+  --   plus copy   the body itself (at the arguments σ),
+  --   cylinders   T ↦ π_σ, and each iterated boundary b of c (a body
+  --               of lower dimension) ↦ β at b; W untouched.
+  --
+  -- So at a map, β_c : Λc ; π_σ ⇒ c (the rule above), and at a cell
+  -- α : a ⇒ b between maps,
+  --
+  --   β_α : (Λα ▹ π_σ) ∗₁ β_b  ⇛  β_a ∗₁ α,
+  --
+  -- and so on with the nested whiskers of Raw in every dimension. This
+  -- is Cyl's P/L recursion with the selection and the minus copy above
+  -- (Cyl's own `cyl` would send a coherence boundary to a K₁ filler;
+  -- here every boundary is a body and goes to its β cell).
+
+  module BetaCyl (Tθ : Ctx) (W all′ πσ : Tm) (σ : Sub) where
+
+    betaAt : Ty → Tm → Tm
+    betaAt B t = bnd (inj (brep kBeta pt)) 0 (Tθ ▸ tag ⋆ W ▸ tag B t) σ
+
+    -- The cylinder of a boundary of type B: π_σ at the object T, β at a
+    -- body.
+    cylOf : Tm → Ty → Tm
+    cylOf t ⋆           = πσ
+    cylOf t (arr B a b) = betaAt (arr B a b) t
+
+    mmT : Tm → Ty → Tm
+    mmT t ⋆           = t
+    mmT t (arr B a b) = lamOf Tθ W (arr B a b) t
+
+    mutual
+      Pβ : Nat → Tm → Ty → Tm
+      Pβ zero    t A = mmT t A
+      Pβ (suc k) t A =
+        Cy.rwI k (dim A) (Pβ k t A) (TPβ k A) (Lβ k (Cy.tgtAt k A) (Cy.baseAt k A))
+               (cylOf (Cy.tgtAt k A) (Cy.baseAt k A)) true
+
+      TPβ : Nat → Ty → Ty
+      TPβ zero    A           = liftTy Tθ W all′ A
+      TPβ (suc k) ⋆           = ⋆
+      TPβ (suc k) (arr A s u) =
+        if k ==ℕ dim A
+        then arr (TPβ k A) (Pβ k s A) (Lβ k u A)
+        else arr (TPβ (suc k) A) (Pβ (suc k) s A) (Pβ (suc k) u A)
+
+      Lβ : Nat → Tm → Ty → Tm
+      Lβ zero    t A = t
+      Lβ (suc k) t A =
+        Cy.lwI k (dim A) (cylOf (Cy.srcAt k A) (Cy.baseAt k A)) (Pβ k (Cy.srcAt k A) (Cy.baseAt k A))
+               (Lβ k t A) (TLβ k A) (not (k ==ℕ 0))
+
+      TLβ : Nat → Ty → Ty
+      TLβ zero    A           = A
+      TLβ (suc k) ⋆           = ⋆
+      TLβ (suc k) (arr A s u) =
+        if k ==ℕ dim A
+        then arr (TPβ k A) (Pβ k s A) (Lβ k u A)
+        else arr (TLβ (suc k) A) (Lβ (suc k) s A) (Lβ (suc k) u A)
+
+    -- β at a body c : A, and β⁻ (the same cell reversed).
+    betaTy betaITy : Tm → Ty → Ty
+    betaTy  c A = arr (TPβ (dim A) A) (Pβ (dim A) c A) (Lβ (dim A) c A)
+    betaITy c A = arr (TPβ (dim A) A) (Lβ (dim A) c A) (Pβ (dim A) c A)
+
+  ----------------------------------------------------------------------
   -- The side condition.
 
   -- Θ's shape is valid (as for lim): Θ and the cone context are
@@ -438,7 +508,8 @@ module BrepConstruction (K B : Set)
   kindOK kBeta  Θ y p = isPt Θ ∧ betaOK (Parts.rest p) (Parts.θs p)
     where
     betaOK : List (Ty × Tm) → List Tm → Bool
-    betaOK (w ∷ (A , c) ∷ []) (T′ ∷ []) = (y ==ℕ 0) ∧ wOK (Parts.m p) w ∧ (A ≈Ty arr ⋆ (snd w) T′)
+    betaOK (w ∷ (A , c) ∷ []) (T′ ∷ []) =
+      (y ==ℕ 0) ∧ wOK (Parts.m p) w ∧ (base1 A ≈Ty arr ⋆ (snd w) T′) ∧ not (A ≈Ty ⋆)
     betaOK _ _ = false
   kindOK kBetaI Θ y p = kindOK kBeta Θ y p
   kindOK kEta   Θ y p = isPt Θ ∧ etaOK (Parts.rest p)
@@ -517,9 +588,11 @@ module BrepConstruction (K B : Set)
       if isPt Θ then liftTy Tθ W all′ A else arr ⋆ W all′
     go kLam   ((_ , W) ∷ _) _ = arr ⋆ W all′
     go kBeta  ((_ , W) ∷ (A , c) ∷ []) (T′ ∷ []) =
-      arr (arr ⋆ W T′) (comp (bnd (inj (brep kLam Θ)) 0 Tel ⟨⟩) (arr ⋆ W all′) T′ πσ) c
+      if 1 <ℕ dim A then BetaCyl.betaTy Tθ W all′ πσ (bvPre m) c A
+      else arr (arr ⋆ W T′) (comp (bnd (inj (brep kLam Θ)) 0 Tel ⟨⟩) (arr ⋆ W all′) T′ πσ) c
     go kBetaI ((_ , W) ∷ (A , c) ∷ []) (T′ ∷ []) =
-      arr (arr ⋆ W T′) c (comp (bnd (inj (brep kLam Θ)) 0 Tel ⟨⟩) (arr ⋆ W all′) T′ πσ)
+      if 1 <ℕ dim A then BetaCyl.betaITy Tθ W all′ πσ (bvPre m) c A
+      else arr (arr ⋆ W T′) c (comp (bnd (inj (brep kLam Θ)) 0 Tel ⟨⟩) (arr ⋆ W all′) T′ πσ)
     go kEta   ((_ , W) ∷ (A , f) ∷ []) (T′ ∷ []) =
       arr (arr ⋆ W all′) (lamOf Tθ W (arr ⋆ W T′) (comp f (arr ⋆ W all′) T′ πσ)) f
     go kEtaI  ((_ , W) ∷ (A , f) ∷ []) (T′ ∷ []) =

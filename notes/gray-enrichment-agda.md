@@ -102,6 +102,14 @@ are non-trivial, so the target is: every model with r, t, ι trivialized (`Gray3
   trivialized cut-1 interchanger ι (`InnerTrivial.FacesM`). Free-algebra lemmas (`FreeUnit`, ≐) cannot be
   reused directly, because model hypotheses are value equalities, not ≐; a model-level copy of the unit
   lemmas is needed. Partial results go in `Uniform/HomSesq.agda`.
-- **H3:** the globe-pair data for 5d from χ, r, t (and W for (2,2), via `GrayAtoms`), with (b), (c)
-  checked against FM's axioms (`Gray3.gray3`), once 5d's interface is fixed.
+- **H3 (unblocked for globe pairs, 2026-12-15):** the Gray tensor thread's `GrayTensor/GlobExist.GlobePairData`
+  (PR 880) is the input: κ₀(x, y) for globe cells x : λDᵖ → 𝒞, y : λDᵠ → 𝒟, with ≃F-congruence,
+  src_{p+q} κ₀ ≈ κ₀, and boundaries equal to the attaching words of the top atom (`topW`; for p, q ≤ 2
+  the 5b words of `GrayAtoms`). For hom(a,b) × hom(b,c) → hom(a,c) of a model with r, t, ι trivialized:
+  κ₀ is whiskering/composite when p or q is 0, χ for (1,1), and identities for (2,1), (1,2), (2,2) (hom
+  3- and 4-cells are trivial in 2-truncated homs); the boundary condition for p + q ≥ 3 is that the
+  words' two sides agree, which for (2,1), (1,2) is r, t trivialized (`Gray3`) and for (2,2) is
+  `GrayAtoms.W22` with r, t trivialized. Needs first: H2c's one-hom restriction (hom(a,b) as `ωCat≈`).
+  Naturality in shape maps and non-globular shapes are still open on the Gray tensor side (Crans
+  compatibility, outbox `crans-presentation-gray.md`).
 - **H4:** composition bimorphism, associativity and units: the `GrayCat` fields.

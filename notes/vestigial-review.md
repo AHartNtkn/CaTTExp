@@ -228,6 +228,7 @@ Anthony read the §5 "kept" list as the special cases that stand out. This secti
   - (T-cum) and the entailments are inclusions of locality classes;
   - (T-lim) is one clause for every atom and marking.
   - For the inner atoms, closure under limits needed its own proof (the transfor entry lemma), so "locality class" is not yet one argument for every atom. Whether `iord`, `ord` and `split` are enriched locality classes, which would make (T-lim) a single proof, is open.
+- *Update 2026-12-15 (`grpd-locality.md` §5, ledger S51(b), sketch):* (T-hom), (T-hom⁻), (T-exp) and the ⊤ half of (T-unit) are consequences of the use rules read as a locality table with parameters in every gap. The exceptions of (T-hom⁻) are exactly the levels whose generators are not suspensions.
 - **Resists, with reason:** (T-unit), (T-hom), (T-hom⁻), (T-init), (O-colim), (O-pd), (O-init-g). Each is a theorem about one class, with the same status as Inv's closure rules in §3.9. No general colimit or INIT clause exists: truncation is not closed under colimits (the circle is a colimit of points), and (T-init) with cell variables is undecidable (Adian–Rabin, §9.1). (O-colim) for `grpd_k` is coreflectivity of Cat_{k−1}, but `grpd_k` is the only coreflective atom, so a "coreflective atoms" clause would have one instance.
 - Spec §9.1 now sorts the clauses into these kinds.
 

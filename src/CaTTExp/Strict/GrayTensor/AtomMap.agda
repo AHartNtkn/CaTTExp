@@ -314,6 +314,10 @@ module AtomMapM (S : Shape) (k : Nat) (kN : k < Shape.N S) where
     qf-unit : ∀ a → a < NG → qf (unit a) ≡ row (sel n a)
     qf-unit a l = trans (lin-unit a l Q) (Q-at a l)
 
+  -- the top generator of λDⁿ has degree n
+  deg-τ : AG.deg τ ≡ n
+  deg-τ = degτ
+
   -- the rows of ⟨τ⟩, mapped by ι, are those of ⟨k⟩
   rowsτ : ∀ j → j ≤ n → (qf (fst (AG.ent τ j)) ≡ fst (ent k j)) × (qf (snd (AG.ent τ j)) ≡ snd (ent k j))
   rowsτ j l = go (n ∸ j) refl

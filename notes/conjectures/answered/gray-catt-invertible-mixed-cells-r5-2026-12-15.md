@@ -10752,3 +10752,73 @@ A proof or disproof of Q1 or Q2 in every dimension. Otherwise Q3 with the covere
 - (w2) D6 §6's limit-stage argument ("essential surjectivity at a stage …") is informal. D5 §3 gives the rigorous version, and the conclusion is the same.
 
 **Consequence.** For the parts in scope, nothing blocks the response's chain §2 → §3 → §5 → §6 → §§8–10. Given SSC and the argument-level check of the other appendices, Q1–Q3 and Conjecture 3.2 stand.
+
+## Independent review of the remaining appendices (2026-12-15, thread "Review remaining mixed-cells r5 appendices")
+
+**Verdict: the claim stands. P → T is contractible in every dimension, and with R4 Conjecture 3.2 holds, given SSC. I found no gap in A1–A2, B1–B7, C1–C8, E1, E6, E7 or F1–F2. There are four wording points and one closed citation, none of which changes a conclusion.** Scope: the appendices the first review left at argument level. I read them line by line and checked each type and each lifting square written in them. For C8 I read §§1–3 and §§5–7; its row criterion (§4) and §8 were in the first review. I checked the FHM statements they cite against arXiv 2406.13240 (Def. 2.3.5, Prop. 2.3.6, Thm 2.4.8, Constr. 3.2.4, Lemma 3.2.7, Thm 3.2.14) and arXiv 2511.09849 (Def. 3.1.2, Prop. 3.2.1 and its proof, Defs. 4.1.1, 4.1.3, Props. 4.1.2, 4.4.2). Together with the first review, every appendix has now been read line by line.
+
+**A1 (Q-SSC from the stated premises).**
+
+- §1: every raw L expression is a CaTT expression with the same Cartesian strict image. Suppose an operation head has at least two positive factors. Then the collapse of its total cell is the total cell of Δ, or an identity on it. Both have full support, so by the cartesian arity map (BMS Thm 6.1, DFMRV Cor. 7.36) the head is a legal CaTT coherence. With at most one positive factor it is a CaTT operation.
+- §§2–3: in the two-vertex class no term goes from plus to minus, and an endpoint-constant term uses only that endpoint. So σ = γβ holds literally. β depends only on the inactive slices, which are terms over one point, so it is unchanged by every later substitution that fixes the endpoints.
+- §4: tr is well founded on (output dimension, raw size). Its type equation tr(A_H[σ]) = tr(A_H[β])[tr γ] is the lower-dimensional naturality. Raw L terms are fixed by the L clause.
+- §5: ΣΓ is in the two-vertex class and is a CaTT computad. Its strictification Σν K is strong Steiner. So native SSC plus tr gives prescribed-boundary raw FULL on ΣΓ, which is Q-SSC in its crossing hom.
+
+**A2 (full unary comparison).**
+
+- Part A: point terms are universal (acyclic base graph). The outer Q-constructor is unique, so the free-computad parse is a bijection by induction on dimension and tree size. The retract argument for (5.2) checks: i is a retract of j through (s, t) and (p, q).
+- Part B: S(A) has one active slice per crossing head. Each pair (H, j) gets one CaTT filler w_{H,j} by FULL on Θ_j, and literal suspensions get w = H₀[id]. So S is a functor and β : Q → W a monad map over the strict monad with βα = 1.
+- Part C §3.2: a Q term of degree n is invertible when its degree-n inputs are. Thm 2.4.8 (checked) gives this for βh, and the Q-SSC boundary cylinder from h to αβh transfers it to h.
+- Part C §4: ĥ lives in C Θ with strict presentation I ⊗ λΘ, whose degree-(n+1) variables are exactly the prisms of degree-n inputs. So reversible inputs give a reversible output. The degree-0 base (4.2) keeps the nontrivial Q₀ operations.
+- Part C §§5–6: the semimodel retract argument is the one already checked for E5 §2. β*α* = φ* is joined to the identity by the natural span A ← R^Q_φ(A) → φ*A of trivial fibrations. With α*β* = 1, both adjunctions are Quillen equivalences.
+
+**B1–B7 (native cylinders).**
+
+- B1: the endpoint lift uses successive whiskering by the invertible pads. Thm 3.2.14 is exactly essential ω-surjectivity of whiskering in fixed homs, so it has prescribed boundaries, and its shifted forms give each stage. C Δ presents ν(I ⊗ λΔ). In top dimension only the prisms of top variables occur, so Ĥ is invertible on reversible inputs.
+- B2: A_*;γ′ is P_{n+1}(a) and γ;B_* is Q_{n+1}(b), so Θ is exactly an (n+1)-cylinder.
+- B3, Theorem 1: I checked each type in (1.4)–(1.13). The left inverse ω⁻ gives z, and whiskering fullness by p(A) gives δ with ε. The lifted γ′ has p(γ′) = γ′_D. Then c = L_A(d), Θ₁ = c⁻;Θ₀, and the chain (1.12) uses the image of c's own cancellation. Theorem 2: the square with η and (F, G, ψ) commutes, and η's forward cell is invertible by d₀-reflection.
+- B4, Theorem 2.1: z = h;γ_B, δ_B is invertible by reflection through Q_B, d lifts it, and (2.8) has the right types.
+- B5: Lemma 1.1 is a choice of one new top package (1), or an exact package lift (3), (1.4). Lemma 2.1 holds: lifting ι₊ against f is, under K_alg ⊣ R_alg, lifting 0 → A against (1.3).
+- B6: (3.3) and (4.3) need the cancellations δ_B⁻;δ_B → 1 and W⁻;W → 1, and they use those chosen inverses' own cancellation fields, as they must.
+- B7: the unit records are well defined because every algebraic cylinder in a gaunt strict target is the identity record.
+
+**C1–C8 (tensor mapping algebras).**
+
+- C1: in the two output-dimension cases (p−1, q) and (p, q−1), the compressed prism has no g coefficient. The support lemma §2.1 (positive coefficients, no cancellation) then excludes g, and dimension excludes w. Retyping by γ keeps the strict atom ⟨w⟩ by (4.6), so SSC applies to K̃(T).
+- C2: H satisfies ∂H + H∂ = 1 − ic on every basis element, and the pad chains (2.2)–(2.4) check. Marking after substitution uses only t's own-dimensional support or a mixed collapse.
+- C4: the Ψ-coinduction of §2.3 is FHM25 Prop. 3.2.1's proof. That proof shows pst(Ψ(S)) ⊆ Ψ(S) for every pasting-closed S containing the flat equivalences, which is the property used. In §6.3, T₀⁻;E_g : U → M is a left M-inverse of E_f through κ;ζ, and the normal-form cylinder carries it to f_{n,q}. The induction order 6.1 ← p_{q−1} and 6.2 ← §5 ← 6.1 is sound.
+- C5: Theorem 3.1 is an instance of B4's relative diagram consequence, with f(γ_A) = U(z_B(w)) and χ_w corrections. Theorem 4.1 needs only the coordinate cells to be invertible, as the note says. The H_{∂q} induction uses J_{q−1} only.
+- C6: Lemma 2.1 needs the raw support equality "variables of a raw term = factor labels of its Gray image". It follows from A1 §1 and the cartesian arity map. The Cartesian collapse keeps every label, because a tensor atom's rows contain x ⊗ (zero-faces of the other factors). The gluing in Lemma 3.1 and Theorem 4.1 uses only cofibrant pushouts of computad inclusions.
+- C7: Lemma 2.1's gauntness argument (binary coefficients, then positivity) is correct. So V_{Δ,q} → S_{Δ,q} is globular trivial, and the cooperations c^H are lifts along a cofibration of the form (1.2). In Lemma 7.1, constancy on r-fibres uses lifted reversible cylinders, which become trivial in gaunt S.
+- C8 §§1–3, 5–7: these are the C4/C5 arguments with a general atom b. The exceptional dimensions in §2 are (p−1, b) and (p, c) with |c| = q−1, as stated. (7.4) is C6 Theorem 4.1 with F the variable globes, because every selected basis element lies in one of them.
+
+**E1 (raw cylinder functor R_L).** This is the step the first verification marked as least routine apart from §3.
+
+- §2: c_Θ is the mate of the free extension of B7's unit tuple. It is weak by 2-of-3 from the endpoint trivial cofibrations (B5 Lemma 2.1 for both endpoints).
+- §3: the hom of c is E′_{j−i}(c_{Θ_{i+1}}, …, c_{Θ_j}) into L(Δ)(a_i, a_j) = E′(F_QΘ, …) (A2 (5.1)). It is weak by (3.1), and raw FULL then makes q_Δ weak. A weak map into a gaunt target is an equifibration, so q_Δ is globular trivial.
+- §4: q_Δ(H⁰) = q_Δ(H¹) because cb₀ = cb₁ = 1. The downstairs cylinder is the unique identity record. So B5 (1.4) gives γ_H with exact endpoints and lower faces. The dimension bound §4.1 ensures that written boundaries use only already chosen formulas.
+- §5: the classification bijection (1.3) is natural in Q-maps of the target. So the L-map G_Λ → G_Δ (and G_Δ → C in §7) is determined by the cylinder tuple, and R_W of it carries γ_K to a cylinder with endpoints K[b_ε τ]. This holds with identified vertices, since V_Ψ → endhom is allowed and no injectivity is used. That gives the substitution law, so R_L(C) is an L-model.
+- §§6–8: native heads take their R_W values, which gives R_L(C)(x, y) = R_W(α*C(x, y)) literally. The joint endpoint is B6 (0.2) over a terminal base.
+
+**E6, E7.**
+
+- E6: one package per literal marked forward term, indexed by the term, matches the L⁺ DES syntax. The marking equals inv by the support theorem, and all four fields are inv as in L⁺. Lifting against local raw fibrations uses that marked images in local A are invertible, then FHM Prop. 4.4.2 (checked).
+- E7 §1: h^L_A(g) is the prism of G(δ(g), α) followed by the right unitor. The unitor is invertible because the generic unitor's hom L(ΣD⁰)(a₀, a₁) is globular trivial over a point (raw FULL) and trivial fibrations reflect invertibility. (1.4) holds literally by naturality of δ and R_L.
+- E7 §§2–3: η_B : I_v → g_B is lifted from I_v. In (3.4), the third step uses p of η_A's own cancellation, and the final lift θ_B fixes λ_A^0's boundary. The DES types match: λ_t : G(t⁻ˡ, t) → I_v and ρ_t : G(t, t⁻ʳ) → I_v.
+- E7 §4: each lifted candidate carries η_A, so the recursion over ambient-one descendants is well founded. In main §8, the forward equivalence for every new marked loop exists at its stage, since that stage is globular trivial over the point hom (E7 §6).
+
+**F1, F2.** Both sections are correct as cylinder lifts.
+
+- Both use the lift of a strict cell, then cylinders from the last-peak connector with prescribed lower faces, then d₀, and q(d₀h) = q(d₁h) in gaunt S. F1 §1 and F2 §1 give different cellwise sections of the collapse, in opposite factor orders. Both are valid.
+- In F2 §3, R_alg(S) = S for gaunt S, so B5 (1.4) becomes (3.2).
+- p_E is an equifibration (a pullback of B6 (0.2), composed with a projection out of a fibrant algebra) and is weak by 2-of-3 through q_Y pr_Y.
+- §4 reduces contraction to homwise lifting. The ambient 0-endpoints of a contraction problem are fixed by its boundary, and the 0-dimensional problem is the variable. This is the R3 operad characterization used as stated.
+
+**Wording points and a citation (no effect on any conclusion).**
+
+- (w1′) The first review's (w1), target-version equifibration lifting in C8 §8, is directly **FHM25 Prop. 4.1.2**. That proposition gives, for an equifibration f and an equivalence v : y → f x, an equivalence v̄ : ȳ → x over it. No package argument is needed.
+- (w3) C3 is a conditional local reduction, as its own status line says. No later appendix cites it. C4 §§3–5 reprove the calculation it needs natively, and the final argument replaces the mates route by localization (§§5–8). The proof guide's "C4 applies it" is inaccurate, but C3's unproved hypothesis (typed templates for every raw head) is not used anywhere.
+- (w4) B4 Theorem 2.1 is written for d₀. B5 Lemma 1.1(3) states it for d₊, and E1 §1 uses both endpoints. The d₁ version is the mirror proof with right whiskering, as in B1, and is not written out.
+- (w5) C6 Lemma 2.1 cites "the raw support theorem" without a pointer. The derivation is the one given above (A1 §1, the cartesian arity map, and the label-preserving collapse).
+
+**Consequence.** Every step of the chain §2 → §3 → §4 → §5 → §6 → §7 → §8 → §§9–10 has now been checked line by line, by this review or the first. Given SSC, Q1–Q3 hold: the strict interpretation of L⁺ syntax is globular trivial on every hom of every pasting context, and P → T is contractible in every dimension. With R4, Conjecture 3.2 of `invertibility-markings.md` holds. This review opens no new item. E5's separate "uniform ⊂ two-tier part needs E6" clause is not touched by this round.

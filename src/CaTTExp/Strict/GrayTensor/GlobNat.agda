@@ -8,7 +8,7 @@
 -- ⟨k′⟩; e.g. every atom map λDᵈ → S, `atomMap-gens`),
 --   cell (x⟨θ⟩, y) ≃F cell (x, y) ⟨θ ⊗ id⟩        (`NatL.natL`),
 -- and the same on the right (`NatR.natR`). Maps that send a generator
--- to a composite (e.g. λD¹ → a string of two arrows) are not covered:
+-- to a composite (e.g. λD¹ → a string of two arrows) and non-globular shapes are not covered:
 -- for them the condition is the composite compatibility of the outbox
 -- prompt `crans-presentation-gray.md`. Proof: both sides are functors
 -- out of ν(S ⊗ T) (ShapeFree.unique), on an atom ⟨k ⊗ l⟩ the right side

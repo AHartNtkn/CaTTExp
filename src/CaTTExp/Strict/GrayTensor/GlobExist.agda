@@ -44,6 +44,7 @@ open import CaTTExp.Strict.GrayTensor.OmegaS
 open import CaTTExp.Strict.GrayTensor.Shape
 open import CaTTExp.Strict.GrayTensor.ShapeNu using (ShapeMap; νM; νS; νω; CellOf)
 open import CaTTExp.Strict.GrayTensor.Compose using (module MapFacts; _∘M_)
+open import CaTTExp.Strict.GrayTensor.ShapeMaps using (_⊗M_)
 open import CaTTExp.Strict.GrayTensor.NuFunctor using (νM-cong; νM-comp)
 open import CaTTExp.Strict.GrayTensor.Enriched using (_⟨_⟩; ⟨⟩-app)
 open import CaTTExp.Strict.GrayTensor.Globes using (globeG; globeShape; globe-top<)
@@ -249,3 +250,174 @@ record GlobePairData (𝒞 𝒟 ℰ : ωCat≈) : Set where
     κ₀-dim  : ∀ p q (x : CellOf (globeShape p) 𝒞) (y : CellOf (globeShape q) 𝒟) → ℰ.src (p + q) (κ₀ p q x y) ℰ.≈ κ₀ p q x y
     κ₀-bd   : ∀ p q (x : CellOf (globeShape p) 𝒞) (y : CellOf (globeShape q) 𝒟) s → 1 ≤ topD p q →
               ES.Eval.Ev ℰ (Vals.val {𝒞} {𝒟} {ℰ} κ₀ (globeShape p) (globeShape q) x y) (topW p q s) (bdS ℰ s (topD p q ∸ 1) (κ₀ p q x y))
+
+------------------------------------------------------------------------
+-- For globular S, T: values κ₀(x⟨θ⟩, y⟨φ⟩) depend only on the atoms
+-- that θ and φ send the top atoms to.
+
+module Transport {𝒞 𝒟 ℰ : ωCat≈} (Dat : GlobePairData 𝒞 𝒟 ℰ)
+                 (D₁ : GData) (L₁ : Nat) (lim₁ : ∀ i → i < GData.N D₁ → GData.gd D₁ i < L₁)
+                 (D₂ : GData) (L₂ : Nat) (lim₂ : ∀ i → i < GData.N D₂ → GData.gd D₂ i < L₂) where
+  open GlobePairData Dat
+  private
+    module ℰ = ωCat≈ ℰ
+    module 𝒞 = ωCat≈ 𝒞
+    module 𝒟 = ωCat≈ 𝒟
+
+  reix-agree : ∀ {𝒳 : ωCat≈} {p} {U : Shape} (x : CellOf U 𝒳) (θ θ′ : ShapeMap (globeShape p) U) →
+               (∀ c → MapFacts.f θ c ≡ MapFacts.f θ′ c) →
+               _≃F_ {νS (globeShape p)} {𝒳} (_⟨_⟩ {𝒳} {globeShape p} {U} x θ) (_⟨_⟩ {𝒳} {globeShape p} {U} x θ′)
+  reix-agree {𝒳} {p} {U} x θ θ′ h c =
+    subst (λ z → ωCat≈._≈_ 𝒳 (Functor≈.F (_⟨_⟩ {𝒳} {globeShape p} {U} x θ) c) z) eq (ωCat≈.≈-refl 𝒳)
+    where
+    eq : Functor≈.F (_⟨_⟩ {𝒳} {globeShape p} {U} x θ) c ≡ Functor≈.F (_⟨_⟩ {𝒳} {globeShape p} {U} x θ′) c
+    eq = trans (⟨⟩-app {𝒳} {globeShape p} {U} x θ c)
+           (trans (cong (Functor≈.F x) (νM-cong {globeShape p} {U} θ θ′ h c))
+                  (sym (⟨⟩-app {𝒳} {globeShape p} {U} x θ′ c)))
+
+  HL : ∀ p p′ → p ≡ p′ → (θ : ShapeMap (globeShape p) (globS D₁ L₁ lim₁)) (θ′ : ShapeMap (globeShape p′) (globS D₁ L₁ lim₁))
+       (k : Nat) (kN : k < GData.N D₁) → Sends θ p k → Sends θ′ p′ k →
+       (x : CellOf (globS D₁ L₁ lim₁) 𝒞) (q : Nat) (Y : CellOf (globeShape q) 𝒟) →
+       κ₀ p q (_⟨_⟩ {𝒞} {globeShape p} {globS D₁ L₁ lim₁} x θ) Y ℰ.≈ κ₀ p′ q (_⟨_⟩ {𝒞} {globeShape p′} {globS D₁ L₁ lim₁} x θ′) Y
+  HL p .p refl θ θ′ k kN h h′ x q Y =
+    κ₀-cong p q {_⟨_⟩ {𝒞} {globeShape p} {globS D₁ L₁ lim₁} x θ} {_⟨_⟩ {𝒞} {globeShape p} {globS D₁ L₁ lim₁} x θ′} {Y} {Y}
+      (reix-agree {𝒞} {p} {globS D₁ L₁ lim₁} x θ θ′ (Images.agree p D₁ L₁ lim₁ θ θ′ k kN h h′)) (λ c → 𝒟.≈-refl)
+
+  HR : ∀ q q′ → q ≡ q′ → (φ : ShapeMap (globeShape q) (globS D₂ L₂ lim₂)) (φ′ : ShapeMap (globeShape q′) (globS D₂ L₂ lim₂))
+       (l : Nat) (lM : l < GData.N D₂) → Sends φ q l → Sends φ′ q′ l →
+       (p : Nat) (X : CellOf (globeShape p) 𝒞) (y : CellOf (globS D₂ L₂ lim₂) 𝒟) →
+       κ₀ p q X (_⟨_⟩ {𝒟} {globeShape q} {globS D₂ L₂ lim₂} y φ) ℰ.≈ κ₀ p q′ X (_⟨_⟩ {𝒟} {globeShape q′} {globS D₂ L₂ lim₂} y φ′)
+  HR q .q refl φ φ′ l lM h h′ p X y =
+    κ₀-cong p q {X} {X} {_⟨_⟩ {𝒟} {globeShape q} {globS D₂ L₂ lim₂} y φ} {_⟨_⟩ {𝒟} {globeShape q} {globS D₂ L₂ lim₂} y φ′}
+      (λ c → 𝒞.≈-refl) (reix-agree {𝒟} {q} {globS D₂ L₂ lim₂} y φ φ′ (Images.agree q D₂ L₂ lim₂ φ φ′ l lM h h′))
+
+  -- the degree of the top generator is preserved
+  top-deg : ∀ {U : Shape} p (θ : ShapeMap (globeShape p) U) k → k < Shape.N U → Sends θ p k → p ≡ Atom.deg (Shape.B U) k
+  top-deg {U} p θ k kN h = trans (sym (degTop p)) (sends-deg θ p k (globe-top< p) kN h)
+
+  H : ∀ p q (θ : ShapeMap (globeShape p) (globS D₁ L₁ lim₁)) (φ : ShapeMap (globeShape q) (globS D₂ L₂ lim₂))
+      k l (kN : k < GData.N D₁) (lM : l < GData.N D₂) → Sends θ p k → Sends φ q l →
+      (x : CellOf (globS D₁ L₁ lim₁) 𝒞) (y : CellOf (globS D₂ L₂ lim₂) 𝒟) →
+      κ₀ p q (_⟨_⟩ {𝒞} {globeShape p} {globS D₁ L₁ lim₁} x θ) (_⟨_⟩ {𝒟} {globeShape q} {globS D₂ L₂ lim₂} y φ)
+        ℰ.≈ Vals.valAt {𝒞} {𝒟} {ℰ} κ₀ (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) x y k l kN lM
+  H p q θ φ k l kN lM hθ hφ x y =
+    ℰ.≈-trans
+      (HL p (Atom.deg (GB.basis D₁) k) (top-deg {globS D₁ L₁ lim₁} p θ k kN hθ) θ (atomMap (globS D₁ L₁ lim₁) k kN) k kN
+          hθ (SendsGlobe.sendsι (globS D₁ L₁ lim₁) k kN) x q (_⟨_⟩ {𝒟} {globeShape q} {globS D₂ L₂ lim₂} y φ))
+      (HR q (Atom.deg (GB.basis D₂) l) (top-deg {globS D₂ L₂ lim₂} q φ l lM hφ) φ (atomMap (globS D₂ L₂ lim₂) l lM) l lM
+          hφ (SendsGlobe.sendsι (globS D₂ L₂ lim₂) l lM) (Atom.deg (GB.basis D₁) k)
+          (_⟨_⟩ {𝒞} {globeShape (Atom.deg (GB.basis D₁) k)} {globS D₁ L₁ lim₁} x (atomMap (globS D₁ L₁ lim₁) k kN)) y)
+
+------------------------------------------------------------------------
+-- Renaming along ν(ι_k ⊗ ι_l), for one generator k ⊗ l of S ⊗ T.
+
+module GlobCell {𝒞 𝒟 ℰ : ωCat≈} (Dat : GlobePairData 𝒞 𝒟 ℰ)
+                (D₁ : GData) (L₁ : Nat) (lim₁ : ∀ i → i < GData.N D₁ → GData.gd D₁ i < L₁)
+                (D₂ : GData) (L₂ : Nat) (lim₂ : ∀ i → i < GData.N D₂ → GData.gd D₂ i < L₂) where
+  open GlobePairData Dat
+  private
+    module ℰ = ωCat≈ ℰ
+    module TR = Transport Dat D₁ L₁ lim₁ D₂ L₂ lim₂
+    ≡→≈ : ∀ {a b : ℰ.C} → a ≡ b → a ℰ.≈ b
+    ≡→≈ refl = ℰ.≈-refl
+
+  module AtomR (k l : Nat) (kN : k < GData.N D₁) (lM : l < GData.N D₂) (i : Nat) (iN : i < GData.N D₁ * GData.N D₂)
+               (ei : flatA (Basis.gdeg (GB.basis D₁)) (outer (unit {GData.N D₁} k) (unit {GData.N D₂} l)) ≡ unit {GData.N D₁ * GData.N D₂} i) where
+
+    ιk : ShapeMap (globeShape (Atom.deg (GB.basis D₁) k)) (globS D₁ L₁ lim₁)
+    ιk = atomMap (globS D₁ L₁ lim₁) k kN
+
+    ιl : ShapeMap (globeShape (Atom.deg (GB.basis D₂) l)) (globS D₂ L₂ lim₂)
+    ιl = atomMap (globS D₂ L₂ lim₂) l lM
+
+    sk : Sends ιk (Atom.deg (GB.basis D₁) k) k
+    sk = SendsGlobe.sendsι (globS D₁ L₁ lim₁) k kN
+
+    sl : Sends ιl (Atom.deg (GB.basis D₂) l) l
+    sl = SendsGlobe.sendsι (globS D₂ L₂ lim₂) l lM
+
+    module IK = Images (Atom.deg (GB.basis D₁) k) D₁ L₁ lim₁ ιk ιk k kN sk sk
+    module IL = Images (Atom.deg (GB.basis D₂) l) D₂ L₂ lim₂ ιl ιl l lM sl sl
+
+    -- the decomposition of an atom of λDᵖ ⊗ λDᵠ, the images of its parts, and their position
+    dj : (j : Atom (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) → _
+    dj j = dec (globeShape (Atom.deg (GB.basis D₁) k)) (globeShape (Atom.deg (GB.basis D₂) l)) (fst j) (fst (snd j))
+
+    ia : (j : Atom (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) → IK.Img (fst (dj j))
+    ia j = IK.img (fst (dj j)) (fst (snd (snd (dj j))))
+
+    ib : (j : Atom (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) → IL.Img (fst (snd (dj j)))
+    ib j = IL.img (fst (snd (dj j))) (fst (snd (snd (snd (dj j)))))
+
+    Pj : (j : Atom (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) → _
+    Pj j = pos (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) (fst (ia j)) (fst (ib j)) (fst (snd (ia j))) (fst (snd (ib j)))
+
+    rA : Atom (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l)) → Atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))
+    rA j = fst (Pj j) , fst (snd (Pj j)) , degB ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)) (fst (Pj j)) (fst (snd (Pj j)))
+
+    rA-sends : ∀ j → Sends (_⊗M_ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl) (fst j) (fst (rA j))
+    rA-sends j =
+      Send⊗.sends⊗ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl (fst (dj j)) (fst (ia j)) (fst (snd (dj j))) (fst (ib j))
+        (fst (snd (snd (dj j)))) (fst (snd (ia j))) (fst (snd (snd (snd (dj j))))) (fst (snd (ib j)))
+        (fst (snd (snd (ia j)))) (fst (snd (snd (ib j))))
+        (fst j) (fst (Pj j)) (fst (snd (snd (snd (snd (dj j)))))) (snd (snd (Pj j)))
+
+    rA-deg : ∀ j → atomDeg ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)) (rA j) ≡ atomDeg (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l)) j
+    rA-deg j = sym (sends-deg (_⊗M_ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl) (fst j) (fst (rA j)) (fst (snd j)) (fst (snd (Pj j))) (rA-sends j))
+
+    top-sends : Sends (_⊗M_ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl) (fst (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l))) i
+    top-sends = SendsGlobePair.sendsιι (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) k l kN lM (fst (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l))) i (topA-flat (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l)) ei
+
+    deg-top : atomDeg (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l)) (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l)) ≡ Atom.deg (Shape.B ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) i
+    deg-top = sends-deg (_⊗M_ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl) (fst (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l))) i (fst (snd (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l)))) iN top-sends
+
+    Wd : Sd → Expr (Atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)))
+    Wd s = ren rA (WordSys.W (stdWords (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) s (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l)))
+
+  -- the attaching words of S ⊗ T: renamed attaching words of top atoms
+  Wb : Sd → Atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)) → Expr (Atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)))
+  Wb s g = AtomR.Wd (fst (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) (fst g) (fst (snd g)))) (fst (snd (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) (fst g) (fst (snd g)))))
+                    (fst (snd (snd (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) (fst g) (fst (snd g)))))) (fst (snd (snd (snd (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) (fst g) (fst (snd g)))))))
+                    (fst g) (fst (snd g)) (fst (snd (snd (snd (snd (dec (globS D₁ L₁ lim₁) (globS D₂ L₂ lim₂) (fst g) (fst (snd g)))))))) s
+
+  module AtomW (k l : Nat) (kN : k < GData.N D₁) (lM : l < GData.N D₂) (i : Nat) (iN : i < GData.N D₁ * GData.N D₂)
+               (ei : flatA (Basis.gdeg (GB.basis D₁)) (outer (unit {GData.N D₁} k) (unit {GData.N D₂} l)) ≡ unit {GData.N D₁ * GData.N D₂} i) where
+    open AtomR k l kN lM i iN ei
+
+    co : ∀ s → Syn.CO (atomDeg ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) Wb (Wd s)
+    co s = ren-CO rA (WordSys.co (stdWords (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) s (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l)))
+
+    dg : ∀ s (iL : Atom.deg (Shape.B ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) i ≤ len ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) → Syn.DegLe (atomDeg ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) Wb (atomDeg ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)) (i , iN , iL) ∸ 1) (Wd s)
+    dg s iL = subst (λ d → Syn.DegLe (atomDeg ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) Wb (d ∸ 1) (Wd s)) deg-top
+                (ren-Deg rA {W′ = Wb} rA-deg (WordSys.deg (stdWords (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) s (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l))))
+
+    private
+      relab : ∀ j → Functor≈.F (νM {(globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))} {((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))} (_⊗M_ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl)) (atom (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l)) j) ≡ atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)) (rA j)
+      relab j = νM-atom {(globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))} {((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))} (_⊗M_ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl) (fst j) (fst (rA j)) (fst (snd j)) (fst (snd (rA j)))
+                  (snd (snd j)) (snd (snd (rA j))) (rA-sends j)
+
+      top-img : ∀ (iL : Atom.deg (Shape.B ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) i ≤ len ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) → Functor≈.F (νM {(globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))} {((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))} (_⊗M_ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl)) (atom (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l)) (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l))) ≡ atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)) (i , iN , iL)
+      top-img iL = νM-atom {(globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))} {((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))} (_⊗M_ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl)
+                     (fst (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l))) i (fst (snd (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l)))) iN
+                     (snd (snd (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l)))) iL top-sends
+
+      -- carry an attaching word of the top atom along ν(ι_k ⊗ ι_l)
+      carryW : ∀ s {v} → E.Eval.Ev (νω (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) (atom (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) (WordSys.W (stdWords (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) s (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l))) v →
+               ES.Eval.Ev (νS ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (Wd s) (Functor≈.F (νM {(globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))} {((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))} (_⊗M_ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl)) v)
+      carryW s ev =
+        ren-Ev (νS ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) rA (atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)))
+          (Relabel.relabel (νS ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (λ j → Functor≈.F (νM {(globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))} {((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))} (_⊗M_ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl)) (atom (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l)) j)) (λ j → atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)) (rA j)) relab
+            (Carry.carry {νS (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))} {νS ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))} (νM {(globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))} {((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))} (_⊗M_ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl)) (atom (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) (ES.FromStrict.↑ (νω (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) (atom (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) ev)))
+
+    evν : ∀ s (iL : Atom.deg (Shape.B ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) i ≤ len ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) → 1 ≤ atomDeg ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)) (i , iN , iL) →
+          E.Eval.Ev (νω ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (Wd s) (Syn.Sem.bdC (atomDeg ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) Wb (νω ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) s (atomDeg ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)) (i , iN , iL) ∸ 1) (atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)) (i , iN , iL)))
+    evν σ⁻ iL h =
+      down (νω ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)))
+        (ES.Eval.ev-eq (carryW σ⁻ (WordSys.evν (stdWords (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) σ⁻ (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l)) (subst (1 ≤_) (sym deg-top) h)))
+          (trans (Functor≈.F-src (νM {(globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))} {((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))} (_⊗M_ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl)) (atomDeg (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l)) (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l)) ∸ 1) (atom (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l)) (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l))))
+                 (cong₂ (ωCat.src (νω ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)))) (cong (_∸ 1) deg-top) (top-img iL))))
+    evν σ⁺ iL h =
+      down (νω ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))) (atom ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)))
+        (ES.Eval.ev-eq (carryW σ⁺ (WordSys.evν (stdWords (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))) σ⁺ (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l)) (subst (1 ≤_) (sym deg-top) h)))
+          (trans (Functor≈.F-tgt (νM {(globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l))} {((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂))} (_⊗M_ {(globeShape (Atom.deg (GB.basis D₁) k))} {(globS D₁ L₁ lim₁)} {(globeShape (Atom.deg (GB.basis D₂) l))} {(globS D₂ L₂ lim₂)} ιk ιl)) (atomDeg (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l)) (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l)) ∸ 1) (atom (globeShape (Atom.deg (GB.basis D₁) k) ⊗S globeShape (Atom.deg (GB.basis D₂) l)) (topA (Atom.deg (GB.basis D₁) k) (Atom.deg (GB.basis D₂) l))))
+                 (cong₂ (ωCat.tgt (νω ((globS D₁ L₁ lim₁) ⊗S (globS D₂ L₂ lim₂)))) (cong (_∸ 1) deg-top) (top-img iL))))

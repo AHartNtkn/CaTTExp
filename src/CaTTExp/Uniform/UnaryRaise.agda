@@ -36,26 +36,7 @@ open import CaTTExp.Prelude
 open import CaTTExp.Uniform.SigP
 open Block using (cell)
 
-------------------------------------------------------------------------
--- Stages and the two variations.
-
-record Stage : Set where
-  constructor stage
-  field
-    mdim : Nat          -- dimension of the moving input
-    E Lf Tf : Tm → Tm   -- head, source, target
-
 open Stage
-
--- `head` is the principal of the new stage (its tag), as a function of
--- the new moving input.
-leftV rightV : (Tm → Tm) → Stage → Stage
-leftV head s = stage (suc (mdim s)) head
-  (λ z → paste (E s (face (mdim s) false z)) (Tf s z))
-  (λ z → paste (Lf s z) (E s (face (mdim s) true z)))
-rightV head s = stage (suc (mdim s)) head
-  (λ z → paste (Lf s z) (E s (face (mdim s) true z)))
-  (λ z → paste (E s (face (mdim s) false z)) (Tf s z))
 
 ------------------------------------------------------------------------
 -- Globular normal form of iterated faces.
@@ -191,3 +172,31 @@ NR-src : nf (Lf NR Y) ≡ nf (Schema.lhs (nthS 3 rules))
 NR-src = refl
 NR-tgt : nf (Tf NR Y) ≡ nf (Schema.rhs (nthS 3 rules))
 NR-tgt = refl
+
+------------------------------------------------------------------------
+-- The family in SigP (varT, varOp): at cut 1 its first variations are
+-- N_L and N_R (the fixed input is named G, resp. F, there as here), up
+-- to the name of the cut-1 square: the family's head at every cut is
+-- the square tag sqT (k+2), while SigP's rules use ι's comparison tag
+-- (cmp iotaO; ι and squareOp 3 have the same boundary, iota-sq-*).
+
+iotaAsSq : Tm → Tm
+iotaAsSq (v d x)       = v d x
+iotaAsSq (sF n x)      = sF n (iotaAsSq x)
+iotaAsSq (tF n x)      = tF n (iotaAsSq x)
+iotaAsSq (idT n x)     = idT n (iotaAsSq x)
+iotaAsSq (comp n x y)  = comp n (iotaAsSq x) (iotaAsSq y)
+iotaAsSq (lft k n x y) = lft k n (iotaAsSq x) (iotaAsSq y)
+iotaAsSq (rgt k n x y) = rgt k n (iotaAsSq x) (iotaAsSq y)
+iotaAsSq (cmp iotaO x y) = opT (sqT 3) (iotaAsSq x) (iotaAsSq y)
+iotaAsSq (cmp o x y)   = cmp o (iotaAsSq x) (iotaAsSq y)
+iotaAsSq (opT t x y)   = opT t (iotaAsSq x) (iotaAsSq y)
+
+varL11-src : nf (OpSpec.srcO (varOp false 1 1)) ≡ nf (iotaAsSq (Schema.lhs (nthS 2 rules)))
+varL11-src = refl
+varL11-tgt : nf (OpSpec.tgtO (varOp false 1 1)) ≡ nf (iotaAsSq (Schema.rhs (nthS 2 rules)))
+varL11-tgt = refl
+varR11-src : nf (OpSpec.srcO (varOp true 1 1)) ≡ nf (iotaAsSq (Schema.lhs (nthS 3 rules)))
+varR11-src = refl
+varR11-tgt : nf (OpSpec.tgtO (varOp true 1 1)) ≡ nf (iotaAsSq (Schema.rhs (nthS 3 rules)))
+varR11-tgt = refl

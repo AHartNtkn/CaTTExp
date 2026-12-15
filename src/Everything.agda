@@ -673,6 +673,7 @@ import CaTTExp.Uniform.GraySquares
 import CaTTExp.Uniform.SeedCheck
 import CaTTExp.Uniform.GraySquareAll
 import CaTTExp.Uniform.UnaryRaise
+import CaTTExp.Uniform.UnaryRaiseModels
 import CaTTExp.Uniform.Gray3
 import CaTTExp.Uniform.GrayAtoms
 import CaTTExp.Uniform.MarksRepairedClauses

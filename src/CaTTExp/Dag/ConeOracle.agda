@@ -15,8 +15,9 @@
 --   rcTab-sound  : for a term table with typing claims that the DAG
 --                  checker accepts (Dag.Run.tablesOK), and entries whose
 --                  answers carry an accepted claim of type arr B s r in
---                  their context (entsOK), SoundRC (rcTab ents). The
---                  table entries are typed unconditionally.
+--                  their context (entsOK), SoundRC (rcTab ents);
+--                  entriesTyped: each entry is typed (no hypotheses on
+--                  the query terms needed).
 --   oracleSound  : the end-to-end statement on strings: if runOracle
 --                  accepts, then SoundRC (oracleOf rs es).
 --   tableTyped   : and every entry, unfolded, is a typed answer to its
@@ -197,7 +198,8 @@ tableTyped K rs js fs es acc =
   Ft = natmap (nums fs)
   p  = true-T acc
 
--- The whole statement: a sound oracle with which the cone construction
+-- The whole statement: a sound oracle (the witness is oracleOf rs es,
+-- so oracleSound and wellFormed give the explicit version) with which the cone construction
 -- returns a well-formed context.
 soundCone : ∀ K (rs js fs xs vs bs cs qs es : List String) v0n split Γ gs g qg →
             runOracle K rs js fs es ≡ true →

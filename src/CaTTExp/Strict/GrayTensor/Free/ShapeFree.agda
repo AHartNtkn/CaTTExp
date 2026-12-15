@@ -14,7 +14,9 @@
 --
 -- so CellOf S 𝒞 and AtomData S 𝒞 correspond (extend ∘ restrict ≃F id
 -- by `unique`, restrict ∘ extend = id on atoms up to ≈ by
--- `extend-atom`). Nothing is postulated.
+-- `extend-atom`). `WithWords` states the same against any checked word
+-- system (`WordSys`: words whose ν(S)-values are the atom boundaries),
+-- e.g. the explicit ones of GlobeWords. Nothing is postulated.
 ------------------------------------------------------------------------
 module CaTTExp.Strict.GrayTensor.Free.ShapeFree where
 
@@ -122,3 +124,55 @@ module _ (S : Shape) where
         (Carry.carry Ψ atom ex)
       where
       ex = ES.FromStrict.↑ (νω S) atom (snd (generated (Shape.B S) (Shape.H S) (len S) x))
+
+------------------------------------------------------------------------
+-- The same against any word system: composition-only words of lower
+-- degree, checked to compute the boundaries of the atoms in ν(S).
+-- (Used to state atom data with explicit, hand-chosen words.)
+
+open import CaTTExp.Strict.BdElim using (module Syn)
+open import CaTTExp.Strict.GrayTensor.Free.LiftS using (module LiftS)
+
+record WordSys (S : Shape) : Set where
+  field
+    W   : Sd → Atom S → Expr (Atom S)
+    co  : ∀ s g → Syn.CO (atomDeg S) W (W s g)
+    deg : ∀ s g → Syn.DegLe (atomDeg S) W (atomDeg S g ∸ 1) (W s g)
+    evν : ∀ s g → 1 ≤ atomDeg S g →
+          E.Eval.Ev (νω S) (atom S) (W s g) (Syn.Sem.bdC (atomDeg S) W (νω S) (atom S) s (atomDeg S g ∸ 1) (atom S g))
+
+-- the attaching words of CaTTExp.Strict.Lift.Words form one
+stdWords : ∀ S → WordSys S
+stdWords S = record
+  { W = W.Wν ; co = W.Wν-co ; deg = W.Wν-deg
+  ; evν = λ { σ⁻ g _ → W.Wν-ev σ⁻ g ; σ⁺ g _ → W.Wν-ev σ⁺ g } }
+  where module W = Words (Shape.B S) (Shape.H S) (len S)
+
+module WithWords (S : Shape) (ws : WordSys S) (𝒞 : ωCat≈) where
+  open WordSys ws
+  private
+    module C = ωCat≈ 𝒞
+
+  record AtomDataW : Set where
+    field
+      κ    : Atom S → C.C
+      dimκ : ∀ g → C.src (atomDeg S g) (κ g) C.≈ κ g
+      bdκ  : ∀ s g → 1 ≤ atomDeg S g → ES.Eval.Ev 𝒞 κ (W s g) (SemS.bdC (atomDeg S) W 𝒞 κ s (atomDeg S g ∸ 1) (κ g))
+
+  private
+    module LH (d : AtomDataW) =
+      LiftS.Hyps (Shape.B S) (Shape.H S) (len S) 𝒞 (AtomDataW.κ d) W co deg evν (AtomDataW.dimκ d) (AtomDataW.bdκ d)
+
+  extendW : AtomDataW → CellOf S 𝒞
+  extendW d = LH.functor d
+
+  extendW-atom : ∀ d g → F (extendW d) (atom S g) C.≈ AtomDataW.κ d g
+  extendW-atom d = LH.functor-gen d
+
+  restrictW : CellOf S 𝒞 → AtomDataW
+  restrictW Φ = record { κ = λ g → F Φ (atom S g) ; dimκ = AtomData.dimκ (restrict S 𝒞 Φ) ; bdκ = bdκ′ }
+    where
+    bdκ′ : ∀ s g → 1 ≤ atomDeg S g → ES.Eval.Ev 𝒞 (λ g → F Φ (atom S g)) (W s g)
+             (SemS.bdC (atomDeg S) W 𝒞 (λ g → F Φ (atom S g)) s (atomDeg S g ∸ 1) (F Φ (atom S g)))
+    bdκ′ σ⁻ g h = ES.Eval.ev-eq (Carry.carry Φ (atom S) (ES.FromStrict.↑ (νω S) (atom S) (evν σ⁻ g h))) (F-src Φ (atomDeg S g ∸ 1) (atom S g))
+    bdκ′ σ⁺ g h = ES.Eval.ev-eq (Carry.carry Φ (atom S) (ES.FromStrict.↑ (νω S) (atom S) (evν σ⁺ g h))) (F-tgt Φ (atomDeg S g ∸ 1) (atom S g))

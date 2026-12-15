@@ -252,7 +252,7 @@ module AtomMapM (S : Shape) (k : Nat) (kN : k < Shape.N S) where
   τ = n
 
   τN : τ < NG
-  τN = subst (n <_) (sym (globe-N n)) (s≤s (≤+ n n))
+  τN = globe-top< n
 
   gd-τ : GData.gd G τ ≡ n
   gd-τ = trans (sel-deg n τ τN) (cong fst (sel-top n))

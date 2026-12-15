@@ -39,6 +39,14 @@ globe-N : ∀ n → GData.N (globeG n) ≡ suc (n + n)
 globe-N zero    = refl
 globe-N (suc n) = cong (λ m → suc (suc m)) (trans (globe-N n) (sym (+-suc n n)))
 
+-- the top generator of λDⁿ is generator n
+globe-top< : ∀ n → n < GData.N (globeG n)
+globe-top< n = subst (n <_) (sym (globe-N n)) (s≤s (≤+ n n))
+  where
+  ≤+ : ∀ a b → a ≤ a + b
+  ≤+ zero    b = z≤n
+  ≤+ (suc a) b = s≤s (≤+ a b)
+
 ------------------------------------------------------------------------
 -- Which row of a cell each generator stands for: sel n i = (d, b) for
 -- the generator of degree d that is the d-source (b = false) or the

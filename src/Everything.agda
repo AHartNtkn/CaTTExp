@@ -724,3 +724,5 @@ import CaTTExp.Strict.GrayTensor.Free.StdSemS
 import CaTTExp.Strict.GrayTensor.Free.StdS
 import CaTTExp.Strict.GrayTensor.Free.LiftS
 import CaTTExp.Strict.GrayTensor.Free.ShapeFree
+import CaTTExp.Strict.GrayTensor.Free.WordCheck
+import CaTTExp.Strict.GrayTensor.Free.GlobeWords

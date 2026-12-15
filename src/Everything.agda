@@ -704,3 +704,4 @@ import CaTTExp.Strict.GrayTensor.Examples2
 import CaTTExp.Strict.GrayTensor.Enriched
 import CaTTExp.Strict.GrayTensor.Compose
 import CaTTExp.Strict.GrayTensor.Inverses
+import CaTTExp.Strict.GrayTensor.Functor

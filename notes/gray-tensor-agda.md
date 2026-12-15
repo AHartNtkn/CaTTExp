@@ -71,9 +71,9 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    following from θ's), `Inverses` (`lunitInv`, `runitInv`, `assocInv` with both inverse laws on
    chains). **Part 2b, part 2:** done on chains (2026-12-15), `Functor`:
    identity and associativity of `_∘M_`, `⊗-id`, `Funct.⊗-comp`, `λ-nat`, `ρ-nat`, `ANat.α-nat` (all as
-   equalities of actions on chains, which determine the matrices, `lin-ext`). **Still to do (owner
-   GTEN):** functoriality of ν on shape maps (νM (ψ ∘M θ) ≃F νM ψ ∘F νM θ, and νM respects equality
-   of actions), which lifts these to the ω-category level. Increment 3's definitions need only part 2a; part 2b is needed for increment 4.
+   equalities of actions on chains, which determine the matrices, `lin-ext`). `NuFunctor` (2026-12-15): `νM-cong` (same action on chains ⇒
+   same ν), `νM-id`, `νM-comp` (ν(ψ ∘ θ) ≃F νψ ∘ νθ; entries above len T vanish by Top0), which lift
+   the chain-level facts to the ω-category level. Increment 2 is complete. Increment 3's definitions need only part 2a; part 2b is needed for increment 4.
 3. Bimorphisms and Gray-enriched categories (the definitions above).
    **Status (2026-12-15):** `Enriched.agda`: `Bimorphism 𝒞 𝒟 ℰ` (F S T : CellOf S 𝒞 → CellOf T 𝒟 →
    CellOf (S ⊗S T) ℰ, respecting ≃F, natural in each shape along `θ ⊗M idM`, `idM ⊗M φ`) and

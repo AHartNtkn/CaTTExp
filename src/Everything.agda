@@ -709,3 +709,4 @@ import CaTTExp.Strict.GrayTensor.Enriched
 import CaTTExp.Strict.GrayTensor.Compose
 import CaTTExp.Strict.GrayTensor.Inverses
 import CaTTExp.Strict.GrayTensor.Functor
+import CaTTExp.Strict.GrayTensor.NuFunctor

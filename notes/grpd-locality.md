@@ -197,7 +197,11 @@ Soundness asks: if the witnesses exist in every model for generic X, is C semant
 
   **Lemma L.** In the lax hom 𝒦(Y, C), a cell that is invertible has invertible components, including its lax-naturality cells.
 
-  *Proved for strict 2-categories (here):* let φ : F ⇒ G and ψ : G ⇒ F be lax transformations out of D¹ = {a → b}, with ψφ = 1 and φψ = 1. The naturality cell of the composite is the pasting (ψ_b ▷ φ_f) · (ψ_f ◁ φ_a), and it is the identity. Since φ_a and φ_b are invertible, the cell φ_b ▷ ψ_f ◁ φ_a, whiskered by the inverses, is a two-sided inverse of φ_f. *Open in Cat_ω:* the same for Campion's lax homs at every dimension (§9.5, outbox).
+  *Proved for strict 2-categories (here):* let φ : F ⇒ G and ψ : G ⇒ F be lax transformations out of D¹ = {a → b}, with ψφ = 1 and φψ = 1. The naturality cell of the composite is the pasting (ψ_b ▷ φ_f) · (ψ_f ◁ φ_a), and it is the identity. Write the naturality cells as φ_f : Gf ∘ φ_a ⇒ φ_b ∘ Ff and ψ_f : Ff ∘ ψ_a ⇒ ψ_b ∘ Gf, and put θ := φ_b ▷ ψ_f ◁ φ_a. Using ψ_aφ_a = 1 and φ_bψ_b = 1, θ has type φ_b ∘ Ff ⇒ Gf ∘ φ_a.
+  - The naturality of φψ = 1 is (φ_b ▷ ψ_f) · (φ_f ◁ ψ_a) = 1_{Gf}. Whiskering on the right by φ_a and using ψ_aφ_a = 1 gives θ · φ_f = 1.
+  - The naturality of ψφ = 1 is (ψ_b ▷ φ_f) · (ψ_f ◁ φ_a) = 1_{Ff}. Whiskering on the left by φ_b and using φ_bψ_b = 1 gives φ_f · θ = 1.
+
+  So θ is a two-sided inverse of φ_f. Only whiskering's functoriality and the strict unit laws are used. The same two steps apply to each lax-naturality cell of a transformation out of any 1-dimensional Y. *Open in Cat_ω:* the same for Campion's lax homs at every dimension (§9.5, outbox).
 - **(TRUNC-intro).** With `grpd_{n+1}` already given, all cells above level n are invertible. What remains is that level-(n+1) fills for every X give fills at every higher level. For ∞-groupoid targets this is the classical based-mapping-space argument: take X a sphere, and π_k of a mapping space contains π_{k+1} of the target. In the directed case the fill obtained at X ⊗ D¹ has to restrict to identities on the ends, and the argument for that does not go through in-house (attempted 2026-12-15: a filler of u ∘ q to v ∘ q in 𝒦(X ⊗ D¹, C) need not factor through q). **Open; outbox §9.5.** A fallback that is sound now: quantify (TRUNC-intro) over every level m ≥ n + 1 as a generic m. That needs the level as an internal parameter, which the kernel does not have, so the fallback is not a kernel rule.
 
 ### 9.4 Decidability
@@ -212,4 +216,4 @@ Soundness asks: if the witnesses exist in every model for generic X, is C semant
 - (TRUNC-intro): soundness open (§9.3).
 - Derivations §9.2: sketch.
 - Posed as the outbox prompt `conjectures/outbox/generic-cell-characterization-of-truncation.md`. It asks for the general statement: does "every level-m cell (respectively parallel pair) of 𝒦(X, C), for every X, is invertible (respectively has an invertible filler)" at the single level m characterize Cat_{m−1} (respectively the m−1-truncated objects) in Cat_ω, with Lemma L as part (a)?
-- Agda (standard 9, S51(d)(2)): Lemma L for strict 2-categories, and the derivations of §9.2 over an abstract interface, after soundness settles.
+- Agda (standard 9, S51(d)(2)): the strict proof of Lemma L above is two pasting steps. Encoding it needs a strict 2-category interface with transport along 1-cell equalities, which the repository does not have yet (the existing `Gray/` interfaces are 1-truncated). It is deferred until the outbox answer decides whether (GRPD-intro) is adopted. At that point the derivations of §9.2 and the intro rules are encoded together over the abstract interface. Owner: this thread.

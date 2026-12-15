@@ -35,9 +35,10 @@ open import CaTTExp.Strict.GrayTensor.Assoc using (module Assoc)
 open import CaTTExp.Strict.GrayTensor.Unitors
 open import CaTTExp.Strict.GrayTensor.Compose
 
+hd : ∀ {A : Set} → Vec A 1 → A
+hd (x ∷ []) = x
+
 private
-  hd : ∀ {A : Set} → Vec A 1 → A
-  hd (x ∷ []) = x
 
   e0 : Vec Nat 1
   e0 = unit 0

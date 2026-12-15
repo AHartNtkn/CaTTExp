@@ -712,3 +712,7 @@ import CaTTExp.Strict.GrayTensor.Compose
 import CaTTExp.Strict.GrayTensor.Inverses
 import CaTTExp.Strict.GrayTensor.Functor
 import CaTTExp.Strict.GrayTensor.NuFunctor
+import CaTTExp.Strict.GrayTensor.Bang
+import CaTTExp.Strict.GrayTensor.Prod
+import CaTTExp.Strict.GrayTensor.ProjFacts
+import CaTTExp.Strict.GrayTensor.Cartesian

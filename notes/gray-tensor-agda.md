@@ -88,6 +88,16 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    ν(K ⊗ L) → ν(K) × ν(L) (built from the augmentation L → λD⁰); (b) on shapes,
    bimorphisms ν(K), ν(L) ⇝ E correspond to functors ν(K ⊗ L) → E (needs λ of functors, i.e.
    Steiner's full faithfulness, which then gets formalized).
+   **Status (2026-12-15), part (a) done:** `Bang` (the augmentation `bang T : T → D⁰`, the
+   projections `projL S T = ρ⁻¹ ∘ (id ⊗ !)`, `projR S T = λ⁻¹ ∘ (! ⊗ id)` : S ⊗ T → S, T, with
+   their actions on chains u ⊗ v ↦ ε(v)·u, ε(u)·v), `Prod` (product `_×≈_` of setoid
+   ω-categories, `pairF`), `ProjFacts` (chain identities: naturality of the projections along
+   θ ⊗ id and id ⊗ φ, the three identities π ∘ α, and π ∘ λ = id, π ∘ ρ = id, each by extension
+   from generators k ⊗ l), `Cartesian` (`CartCat`: hom setoid ω-categories, composition functors
+   out of `Hom a b ×≈ Hom b c`, identity 0-cells, laws up to ≈; `toGray : CartCat → GrayCat`
+   with composite cells comp ∘ (x ∘ νπL, y ∘ νπR) and identity cells the constant functors;
+   naturality, associativity and unit laws from the chain identities via `νM-cong`, `νM-comp`,
+   `νM-id`). Nothing is postulated. Part (b) open.
 5. Cellwise characterization, for constructing instances: bimorphisms correspond to an assignment
    x ⊗ y on pairs of globular cells with the boundaries of the atoms of ν(λDⁱ ⊗ λDʲ) and the
    compatibilities with composition and identities. Needs freeness of ν on atoms (`Strict/Lift`)

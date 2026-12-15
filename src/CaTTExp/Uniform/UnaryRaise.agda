@@ -9,8 +9,10 @@
 --   right variation  E′(z) : L[z] · E(x⁺)  →  E(x⁻) · T[z]
 -- where L[z], T[z] insert z at the pure occurrence (fixed flanks lifted
 -- by identities). The new faces again have one pure occurrence each, so
--- the step iterates. Starting at the square, this is to give r, t, ι,
--- N_L, N_R, U_r, U_t at their cuts.
+-- the step iterates. Starting at the square at each cut (χ at cut 0, ι
+-- at cut 1, which are seeds here), this gives r, t, U_r, U_t, N_L, N_R.
+-- Only the boundaries are compared; the heads of the new stages are
+-- labels (opT urT, …), except that r's head enters U_r's boundary.
 --
 -- Here a stage is the triple (E, L, T) as functions of the moving input.
 -- The functions place their argument at the pure occurrence, and every

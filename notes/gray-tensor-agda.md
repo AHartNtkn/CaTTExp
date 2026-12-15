@@ -92,8 +92,8 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    projections `projL S T = ρ⁻¹ ∘ (id ⊗ !)`, `projR S T = λ⁻¹ ∘ (! ⊗ id)` : S ⊗ T → S, T, with
    their actions on chains u ⊗ v ↦ ε(v)·u, ε(u)·v), `Prod` (product `_×≈_` of setoid
    ω-categories, `pairF`), `ProjFacts` (chain identities: naturality of the projections along
-   θ ⊗ id and id ⊗ φ, the three identities π ∘ α, and π ∘ λ = id, π ∘ ρ = id, each by extension
-   from generators k ⊗ l), `Cartesian` (`CartCat`: hom setoid ω-categories, composition functors
+   θ ⊗ id and id ⊗ φ and the three identities π ∘ α, each by extension from generators k ⊗ l;
+   π ∘ λ = id, π ∘ ρ = id directly on all chains), `Cartesian` (`CartCat`: hom setoid ω-categories, composition functors
    out of `Hom a b ×≈ Hom b c`, identity 0-cells, laws up to ≈; `toGray : CartCat → GrayCat`
    with composite cells comp ∘ (x ∘ νπL, y ∘ νπR) and identity cells the constant functors;
    naturality, associativity and unit laws from the chain identities via `νM-cong`, `νM-comp`,

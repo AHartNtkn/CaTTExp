@@ -92,7 +92,9 @@ are non-trivial, so the target is: every model with r, t, ι trivialized (`Gray3
 
 - **H1 (done):** `Strict/TruncCat.agda`: `CatT≈ k` (single-set strict k-category up to ≈) and
   `ToOmega.toω : CatT≈ k → ωCat≈` (indices ≥ k trivial).
-- **H2:** an abstract setoid 2-sesquicategory with strict interchange gives a `CatT≈ 2` (the horizontal
+- **H2a (done):** `Strict/Sesqui2.agda`: `Sesq2≈` (single-set setoid sesquicategory with interchange) →
+  `Derived.toCat : CatT≈ 2`; c0 x y = (x ▷ s₁y)·(t₁x ◁ y); interchange used only for c0/c1 interchange.
+- **H2b:** (was H2) an abstract setoid 2-sesquicategory with strict interchange gives a `CatT≈ 2` (the horizontal
   composite of 2-cells defined by whiskering), then the hom of a model is such a sesquicategory (SigP
   sesqui schemas in degrees ≤ 3; interchange from ι trivialized, `faces-agreeM`).
 - **H3:** the globe-pair data for 5d from χ, r, t (and W for (2,2), via `GrayAtoms`), with (b), (c)

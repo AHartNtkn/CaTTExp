@@ -206,7 +206,7 @@ So a variable declared `ps` may be instantiated by any lax cell that is pseudo a
 - This is the precise form of `pseudo-vs-gray.md` §2.4's [conj] at the level of models: "L + every interchanger of every dimension invertible" has exactly the models of P. It needs the *recursive* condition only in the sense that "mixed cells" includes all dimensions; a condition on dimension-3 interchangers only would not do (the C1″ counterexample).
 - *Strict analogue.* For strict Gray-enriched categories with strictly invertible interchangers the same statement is not literally true (strict A × B is a quotient, not a strict localisation, of A ⊗ B). Not needed: the strict model is only a test model for L.
 
-### 3.2 Syntactic half [conj, partial proof]
+### 3.2 Syntactic half [proved at argument level given SSC, 2026-12-15; independent review pending]
 
 **Conjecture 3.2.** Let L⁺ be L with every variable of hom-dimension ≥ 1 implicitly marked ps (equivalently: (PS-fac) and (INV-fac) are replaced by "every mixed Gray cell is inv"). There is a translation tr from CaTT-terms over a context Γ to L⁺-terms over Γ such that (i) tr(t) has the translated type of t; (ii) tr commutes with substitution up to an invertible L⁺ cell; (iii) every L⁺-term over a CaTT context is connected by an invertible cell to the translation of a CaTT term.
 
@@ -231,7 +231,7 @@ So a variable declared `ps` may be instantiated by any lax cell that is pseudo a
 
 ### 3.3 The generality ordering
 
-- **Two-tier L ⊂ P** (in the sense "P = two-tier L + markings"): semantic half by Theorem 3.1; syntactic half is Conjecture 3.2.
+- **Two-tier L ⊂ P** (in the sense "P = two-tier L + markings"): semantic half by Theorem 3.1; syntactic half is Conjecture 3.2, which **holds given SSC** (fifth round, §3.2 update of 2026-12-15; verified at argument level, independent review of the dependency appendices pending). So two-tier L ⊂ P holds in both halves, subject to that review.
 - **Every P-model is a two-tier L-model**: proved (change of base along c, §3.1).
 - **Uniform L ⊂ two-tier L**, and "every two-tier model is a uniform model": blocked on E6 (there is no uniform side condition yet to compare).
   *Update 2026-11-21 (SPEC, ledger S2):* no longer blocked. The uniform side condition computes in V + S (`design-decisions.md` §1.7); `spec/02-lax-core.md` §2.3 sketches the inclusion through the requirement-4 projection, and S2 tracks the proof.

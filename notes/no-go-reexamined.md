@@ -70,7 +70,7 @@ The countermodels of §9.6 remain correct. They say (×-out) adds content, as L-
 
 1. Independent check of §1.2–1.3: the clause soundness through C1′, cuts at every gap, and the marked residual against C1″'s corrected (not locally full) statement.
 2. Spec §9.6 and chapter 8: replace the L-× row by (×-out) with the gap mark; add the marked residual; add the clauses to chapter 3's mark judgment.
-3. Agda (standard 9): in `Gray/Biclosed/FunSetsLoc.agda`, replace the premise `Loc A W B` by a predicate on the multimap, and derive `LxGraded` and the three premise forms as clauses. Honesty review.
+3. Agda (standard 9): **done 2026-12-15, honesty review pending.** `Gray/Biclosed/ProdMarked.agda`, type-checked locally (Agda 2.6.3, `--safe`). `MixRow` is (×-out) with an abstract gap mark and no premise on A, W, B. `MixClauses` holds the graded clauses. `clauses⇒graded` derives FunSetsLoc's `LxGraded` (so every L-× premise form, via `graded⇒row`). `ExpMix` derives the cartesian exponential with ev, λ, β, η and uniqueness for **every** pair A, B from a marked residual (`MixRes`). It is 1-truncated over the abstract interface, as FunSets is. The fields' soundness is semantic (C1′, Theorem 1.3, Proposition 9.3) and is not proved in Agda, and no non-trivial instance is built.
 4. The witnessed intro of the gap mark: a finitary form and its soundness.
 
 ## 2. `split`: one limit-closure argument for every atom

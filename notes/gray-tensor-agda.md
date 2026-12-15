@@ -131,8 +131,10 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    every pair of shapes), `CellwiseExist` (`AtomBim`: atom values on S ⊗ T for all x, y, with
    ≃F-congruence and naturality checked on atoms only; `toBim`, `toBim-atom`, `fromBim`,
    `fromBim-toBim`: bimorphisms are exactly such families). So a bimorphism is constructed by
-   giving atom data (for dims ≤ 2 against the checked words of 5b, `ShapeFree.WithWords`) and
-   checking naturality on atoms, and it is determined by its values on globe pairs.
+   giving atom data and checking naturality for each atom g, where the value on g is compared
+   with the extension's value on ν(θ ⊗ id)(g) (in general not an atom); and it is determined by
+   its values on globe pairs. `AtomBim` is stated with `extend`; using the checked words of 5b
+   (`ShapeFree.WithWords`, `extendW`) instead goes through `ShapeFree.unique`, not yet written.
    Performance: in statements about tensor shapes, implicit shape arguments, terms like
    λDⁿ ⊗ λDᵐ, and the steps of each ≈-chain are spelled out with their types (two spellings of
    the same cell make Agda expand tensor bases or evaluate ν of a tensor map), and `extend` is

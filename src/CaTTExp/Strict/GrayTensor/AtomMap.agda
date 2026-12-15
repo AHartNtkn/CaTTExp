@@ -1,7 +1,8 @@
 ------------------------------------------------------------------------
 -- Atoms of a shape as maps from globes (ledger E16, increment 5c).
 --
--- For a shape S and a basis element k of degree n, `ι S k` is the map
+-- For a shape S and a basis element k of degree n, `atomMap S k kN`
+-- (`AtomMapM.ι`) is the map
 -- of shapes λDⁿ → S (globeShape n) sending the generator of λDⁿ that is
 -- the d-source (d-target) to the row ⟨k⟩_d⁻ (⟨k⟩_d⁺) of the atom of k,
 -- and the top generator to k (CaTTExp.Strict.Atoms). The three checks:

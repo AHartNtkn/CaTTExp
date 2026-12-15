@@ -5,12 +5,14 @@
 -- of S (both signs, at every depth, CaTTExp.Strict.Atoms.entK) to the
 -- corresponding row of the atom ⟨k′⟩ of T.
 --
--- `νM-atom`: if θ sends ⟨k⟩ to ⟨k′⟩ and deg k = deg k′, then the strict
--- functor ν(θ) sends the cell ⟨k⟩ of νS to the cell ⟨k′⟩ of νT (as
+-- `sends-deg`: if θ sends ⟨k⟩ to ⟨k′⟩, then deg k = deg k′ (from the
+-- degree check of θ; it is derived, not assumed, below).
+--
+-- `νM-atom`: if θ sends ⟨k⟩ to ⟨k′⟩, then the strict functor ν(θ) sends the cell ⟨k⟩ of νS to the cell ⟨k′⟩ of νT (as
 -- cells, i.e. as tables of rows, CaTTExp.Strict.NuWords.ιν).
 --
--- `sends⊗`: if θ sends ⟨k⟩ to ⟨k′⟩ and φ sends ⟨l⟩ to ⟨l′⟩, with
--- deg k = deg k′, then θ ⊗ φ sends ⟨k ⊗ l⟩ to ⟨k′ ⊗ l′⟩. The proof is
+-- `sends⊗`: if θ sends ⟨k⟩ to ⟨k′⟩ and φ sends ⟨l⟩ to ⟨l′⟩, then
+-- θ ⊗ φ sends ⟨k ⊗ l⟩ to ⟨k′ ⊗ l′⟩. The proof is
 -- Steiner's atom formula (CaTTExp.Strict.TensorUnit, `Pair.entF`)
 --     ⟨x ⊗ y⟩^α_d = Σ_{a ≤ d} ⟨x⟩^α_a ⊗ ⟨y⟩^{σ_a α}_{d − a}
 -- on both sides, with θ ⊗ φ acting termwise as θ(u) ⊗ φ(v)

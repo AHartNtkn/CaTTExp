@@ -185,15 +185,8 @@ record Shape : Set where
 open Shape public using (len)
 
 infixr 6 _⊗S_
-_⊗S_ : Shape → Shape → Shape
-S ⊗S T = record
-  { N = S.N * T.N ; B = TensorLay.B⊗ S.B T.B
-  ; H = TensorUnit.Hyp⊗ S.B T.B S.H T.H S.dgp S.dgm T.dgp T.dgm
-  ; dgp = TensorDeg0.dgp⊗ S.B T.B S.H T.H S.dgp S.dgm T.dgp T.dgm
-  ; dgm = TensorDeg0.dgm⊗ S.B T.B S.H T.H S.dgp S.dgm T.dgp T.dgm
-  ; len = S.len + T.len
-  ; bound = bd
-  }
+⊗S-bound : ∀ S T → ∀ i → i < Shape.N S * Shape.N T → at 0 (TensorLay.gdeg⊗ (Shape.B S) (Shape.B T)) i < Shape.len S + Shape.len T
+⊗S-bound S T = bd
   where
   module S = Shape S
   module T = Shape T
@@ -211,6 +204,18 @@ S ⊗S T = record
     +-≤-mono (s≤s p) q = s≤s (+-≤-mono p q)
     +-<-mono : ∀ {a b c d} → a < b → c < d → a + c < b + d
     +-<-mono {c = c} p q = +-≤-mono p (≤-trans (≤-suc (≤-refl c)) q)
+
+-- Defined by copatterns, so that S ⊗S T does not unfold unless one of its
+-- fields is projected (normalizing a type that mentions (S ⊗S T) ⊗S U
+-- would otherwise expand the tensor bases).
+_⊗S_ : Shape → Shape → Shape
+Shape.N     (S ⊗S T) = Shape.N S * Shape.N T
+Shape.B     (S ⊗S T) = TensorLay.B⊗ (Shape.B S) (Shape.B T)
+Shape.H     (S ⊗S T) = TensorUnit.Hyp⊗ (Shape.B S) (Shape.B T) (Shape.H S) (Shape.H T) (Shape.dgp S) (Shape.dgm S) (Shape.dgp T) (Shape.dgm T)
+Shape.dgp   (S ⊗S T) = TensorDeg0.dgp⊗ (Shape.B S) (Shape.B T) (Shape.H S) (Shape.H T) (Shape.dgp S) (Shape.dgm S) (Shape.dgp T) (Shape.dgm T)
+Shape.dgm   (S ⊗S T) = TensorDeg0.dgm⊗ (Shape.B S) (Shape.B T) (Shape.H S) (Shape.H T) (Shape.dgp S) (Shape.dgm S) (Shape.dgp T) (Shape.dgm T)
+Shape.len   (S ⊗S T) = Shape.len S + Shape.len T
+Shape.bound (S ⊗S T) = ⊗S-bound S T
 
 ------------------------------------------------------------------------
 -- Globular presentations, hence Batanin trees, are shapes.

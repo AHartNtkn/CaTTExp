@@ -16,6 +16,7 @@ open import CaTTExp.Strict.Tables using (Vec; []; _∷_)
 open import CaTTExp.Strict.FreeADC
 open import CaTTExp.Strict.Atoms using (at; unit)
 open import CaTTExp.Strict.Cylinder using (units; lin-units; at-units)
+open import CaTTExp.Strict.NuMap using (module LinHom)
 open import CaTTExp.Strict.GrayTensor.Shape
 open import CaTTExp.Strict.GrayTensor.ShapeNu using (ShapeMap)
 open import CaTTExp.Strict.GrayTensor.Assoc using (lin-unit; augm-unit)
@@ -34,33 +35,41 @@ private
     if-z true  = refl
     if-z false = refl
 
-idM : (S : Shape) → ShapeMap S S
-idM S = record
-  { Q  = units N
-  ; ch = λ i l →
+module IdM (S : Shape) where
+  open Shape S using (N; B)
+  open Basis B
+
+  ch : LinHom.ChainQ B B (units N)
+  ch i l =
       trans (cong₂ _+c_ (lin-units (at 0c bplus i))
                         (trans (cong (λ v → lin v bminus) (at-units N i l)) (lin-unit i l bminus)))
         (trans (+c-comm (at 0c bplus i) (at 0c bminus i))
           (sym (cong₂ _+c_ (lin-units (at 0c bminus i))
                            (trans (cong (λ v → lin v bplus) (at-units N i l)) (lin-unit i l bplus)))))
-  ; dq = λ i l → trans (cong (prj (at 0 gdeg i) gdeg) (at-units N i l))
-                   (trans (prj-unit gdeg i (at 0 gdeg i) l refl) (sym (at-units N i l)))
-  ; aq = λ i l → trans (cong (augm gdeg) (at-units N i l)) (augm-unit gdeg i l)
-  }
-  where
-  open Shape S using (N; B)
-  open Basis B
+
+  dq : LinHom.DegQ B B (units N)
+  dq i l = trans (cong (prj (at 0 gdeg i) gdeg) (at-units N i l))
+                 (trans (prj-unit gdeg i (at 0 gdeg i) l refl) (sym (at-units N i l)))
+
+  aq : LinHom.AugQ B B (units N)
+  aq i l = trans (cong (augm gdeg) (at-units N i l)) (augm-unit gdeg i l)
+
+-- idM and _⊗M_ are defined by copatterns, so that they do not unfold
+-- unless a field is projected (keeps types such as ν(θ ⊗M idM T) small).
+idM : (S : Shape) → ShapeMap S S
+ShapeMap.Q  (idM S) = units (Shape.N S)
+ShapeMap.ch (idM S) = IdM.ch S
+ShapeMap.dq (idM S) = IdM.dq S
+ShapeMap.aq (idM S) = IdM.aq S
+
+module TensorM {S S′ T T′ : Shape} (θ : ShapeMap S S′) (φ : ShapeMap T T′) =
+  TensorMap (Shape.B S) (Shape.B S′) (Shape.B T) (Shape.B T′) (Shape.H S) (Shape.H T)
+            (ShapeMap.Q θ) (ShapeMap.Q φ) (ShapeMap.ch θ) (ShapeMap.dq θ) (ShapeMap.aq θ)
+            (ShapeMap.ch φ) (ShapeMap.dq φ) (ShapeMap.aq φ)
 
 infixl 7 _⊗M_
 _⊗M_ : ∀ {S S′ T T′} → ShapeMap S S′ → ShapeMap T T′ → ShapeMap (S ⊗S T) (S′ ⊗S T′)
-_⊗M_ {S} {S′} {T} {T′} θ φ = record
-  { Q  = M.Q⊗
-  ; ch = M.ch⊗
-  ; dq = M.dq⊗
-  ; aq = M.aq⊗
-  }
-  where
-  module θ = ShapeMap θ
-  module φ = ShapeMap φ
-  module M = TensorMap (Shape.B S) (Shape.B S′) (Shape.B T) (Shape.B T′) (Shape.H S) (Shape.H T)
-                       θ.Q φ.Q θ.ch θ.dq θ.aq φ.ch φ.dq φ.aq
+ShapeMap.Q  (θ ⊗M φ) = TensorM.Q⊗ θ φ
+ShapeMap.ch (θ ⊗M φ) = TensorM.ch⊗ θ φ
+ShapeMap.dq (θ ⊗M φ) = TensorM.dq⊗ θ φ
+ShapeMap.aq (θ ⊗M φ) = TensorM.aq⊗ θ φ

@@ -737,3 +737,4 @@ import CaTTExp.Strict.GrayTensor.AtomMap
 import CaTTExp.Strict.GrayTensor.AtomSend
 import CaTTExp.Strict.GrayTensor.Cellwise
 import CaTTExp.Strict.GrayTensor.CellwiseExist
+import CaTTExp.Strict.GrayTensor.CellwiseWords

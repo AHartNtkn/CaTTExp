@@ -49,6 +49,7 @@ data CmpOp : Set where
 data Tag : Set where
   sqT : Nat → Tag
   wT nLT nRT urT utT h1T : Tag
+  hLT hRT kseedT jT : Tag          -- the seeds H_L, H_R, K, J
 
 data Tm : Set where
   v    : Nat → String → Tm             -- a variable of the given dimension
@@ -77,6 +78,10 @@ tagCut wT      = 0
 tagCut nLT     = 1
 tagCut nRT     = 1
 tagCut h1T     = 1
+tagCut hLT     = 0
+tagCut hRT     = 0
+tagCut kseedT  = 0
+tagCut jT      = 0
 tagCut urT     = 0
 tagCut utT     = 0
 
@@ -626,21 +631,71 @@ ruleOp t _ = []
 -- With u = s F, u′ = t F, v = s G, v′ = t G, its faces are
 --   YF ; ι(F, G′) ; XG′   =  [ε | uY | Fv′] ; ι(F, G′) ; [ε | Xv | u′G′]
 --   GX ; YF′ ; ι(F′, G′)  =  [uG | Xv′ | ε] ; [ε | uY | F′v′] ; ι(F′, G′),
--- both 4-cells (uG)(Fv′) ⇒ (F′v)(u′G′).
+-- both 4-cells (uG)(Fv′) ⇒ (F′v)(u′G′). The terms are those of
+-- `_shifted_join` (whisker faces read off the current state, e.g. v′ as
+-- t G′ in the first step); Uniform/SeedCheck compares them by refl.
 h1Op : OpSpec
 h1Op = opSpec "h1" (X ∷ Y ∷ []) (adjacent X Y 1 ∷ []) (opT h1T X Y)
-  (vertical (ctx nothing (paste u Y) (just (paste F w′)))
-            (cmp iotaO F G′ ∷ ctx nothing (paste X w) (just (paste u′ G′)) ∷ []))
-  (vertical (ctx (just (paste u G)) (paste X w′) nothing)
-            (ctx nothing (paste u Y) (just (paste F′ w′)) ∷ cmp iotaO F′ G′ ∷ []))
+  (vertical (cell (word B a)) (cmp iotaO (cell a) (cell bb) ∷ cell (word A bb) ∷ []))
+  (vertical (cell (word b A)) (cell (word B aa) ∷ cmp iotaO (cell aa) (cell bb) ∷ []))
   where
-  X Y F F′ G G′ u u′ w w′ : Tm
+  -- as `_shifted_join` in scripts/e6/response12_degree_five.py: inside
+  -- the hom, the stationary whiskers are 2-cells and the crossing is ι
+  X Y : Tm
   X = v 4 "X" ; Y = v 4 "Y"
-  F = src X ; F′ = tgt X ; G = src Y ; G′ = tgt Y
-  u = src F ; u′ = tgt F ; w = src G ; w′ = tgt G
+  A B a aa b bb : Block
+  A = blk X 0 (face 2 false X ∷ []) (face 2 true X ∷ [])
+  B = blk Y 1 (face 2 false Y ∷ []) (face 2 true Y ∷ [])
+  a = bface false A ; aa = bface true A ; b = bface false B ; bb = bface true B
+
+-- The degree-5 variation seeds H_L, H_R, K, J of
+-- scripts/e6/response12_degree_five.py (directed 5-boundaries of
+-- researcher Responses 8–12, the seeds of the answered presentation
+-- file §1), transcribed: one 4-cell variable X (resp. Y) is inserted
+-- into the histories S, V0, U0 of a binary join.
+private
+  variation : Block → Block → Tm × Tm × Tm
+  variation A B = S′ , V0 , U0
+    where
+    a aa b bb : Block
+    a  = bvar (face 2 false (cell A)) 0 ; aa = bvar (face 2 true (cell A)) 0
+    b  = bvar (face 2 false (cell B)) 1 ; bb = bvar (face 2 true (cell B)) 1
+    S′ V0 U0 : Tm
+    S′ = vertical (cell (word B a)) (cell (chiB a bb) ∷ cell (word A bb) ∷ [])
+    V0 = vertical (cell (chiB a b)) (cell (word a B) ∷ cell (word A bb) ∷ [])
+    U0 = vertical (cell (word b A)) (cell (word B aa) ∷ cell (chiB aa bb) ∷ [])
+
+  vS vV vU : Block → Block → Tm
+  vS A B = fst (variation A B)
+  vV A B = fst (snd (variation A B))
+  vU A B = snd (snd (variation A B))
+
+seedOps : List OpSpec
+seedOps =
+  opSpec "H_L" (x ∷ cell B ∷ []) (adjacent x (cell B) 0 ∷ []) (opT hLT x (cell B))
+    (vertical (cell (hB A0 B)) (vU X B ∷ []))
+    (vertical (vS X B) (cell (hB A1 B) ∷ [])) ∷
+  opSpec "H_R" (cell A ∷ y ∷ []) (adjacent (cell A) y 0 ∷ []) (opT hRT (cell A) y)
+    (vertical (vS A Y) (cell (hB A B1) ∷ []))
+    (vertical (cell (hB A B0)) (vU A Y ∷ [])) ∷
+  opSpec "K" (x ∷ cell B ∷ []) (adjacent x (cell B) 0 ∷ []) (opT kseedT x (cell B))
+    (vertical (Join.t0 (binaryJoin A0 B))
+              (vV X B ∷ Join.plus (binaryJoin A1 B) ∷ Join.r0 (binaryJoin A1 B) ∷ []))
+    (vertical (vS X B) (cell (hB A1 B) ∷ Join.t1 (binaryJoin A1 B) ∷ [])) ∷
+  opSpec "J" (x ∷ y ∷ []) (adjacent x y 0 ∷ []) (opT jT x y)
+    (vertical (vS A0 Y)
+              (Join.t0 (binaryJoin A0 B1) ∷ vV X B1 ∷ Join.plus (binaryJoin A1 B1) ∷ Join.r0 (binaryJoin A1 B1) ∷ []))
+    (vertical (vS X B0) (cell (hB A1 B0) ∷ vU A1 Y ∷ Join.t1 (binaryJoin A1 B1) ∷ [])) ∷ []
+  where
+  x y : Tm
+  x = v 4 "X" ; y = v 4 "Y"
+  X Y A B A0 A1 B0 B1 : Block
+  X = bvar x 0 ; Y = bvar y 1
+  A = bvar (v 3 "A") 0 ; B = bvar (v 3 "B") 1
+  A0 = bface false X ; A1 = bface true X ; B0 = bface false Y ; B1 = bface true Y
 
 ruleOps : List OpSpec
-ruleOps = go (just wT ∷ nothing ∷ just nLT ∷ just nRT ∷ just urT ∷ just utT ∷ []) rules ++ h1Op ∷ []
+ruleOps = go (just wT ∷ nothing ∷ just nLT ∷ just nRT ∷ just urT ∷ just utT ∷ []) rules ++ h1Op ∷ seedOps
   where
   go : List (Maybe Tag) → List Schema → List OpSpec
   go (just t ∷ ts)  (e ∷ es) = ruleOp t e ++ go ts es
@@ -662,10 +717,20 @@ squareOp n = opSpec ("square " & showN n) (F ∷ G ∷ []) (adjacent F G (n ∸ 
   F G : Tm
   F = v n "F" ; G = v n "G"
 
+private
+  nthO : Nat → List OpSpec → OpSpec
+  nthO _       []       = squareOp 0
+  nthO zero    (o ∷ _)  = o
+  nthO (suc i) (_ ∷ os) = nthO i os
+
 -- The operation spec of each tag (the rule tags as in ruleOps).
 tagOp : Tag → OpSpec
 tagOp (sqT n) = squareOp n
 tagOp h1T     = h1Op
+tagOp hLT     = nthO 0 seedOps
+tagOp hRT     = nthO 1 seedOps
+tagOp kseedT  = nthO 2 seedOps
+tagOp jT      = nthO 3 seedOps
 tagOp t       = firstO (ruleOp t (ruleAt t rules))
   where
   firstO : List OpSpec → OpSpec

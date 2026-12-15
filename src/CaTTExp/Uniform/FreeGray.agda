@@ -738,8 +738,8 @@ eqsP-ok = tt
 -- Degree five (S50 (b), step 2). The tagged operations get their Gray
 -- reading (GrayTab.tgAll): levels below the top from their boundary
 -- terms, top = Gray tensor of the arguments at cut 0, empty at a
--- positive cut. The six degree-5 operations (the five of `rules` but
--- δ, and h₁) and the top-cut squares in degrees 2 to 6 (δ = squareOp 4)
+-- positive cut. The ten degree-5 operations of `ruleOps` (the five of
+-- `rules` but δ, h₁, and the seeds H_L, H_R, K, J) and the top-cut squares in degrees 2 to 6 (δ = squareOp 4)
 -- pass the same symbolic check: their two boundary terms are parallel
 -- 4-cells (resp. (m−1)-cells) in the Gray reading, under their guards.
 -- So P plus these operations has a Gray model on every generator list

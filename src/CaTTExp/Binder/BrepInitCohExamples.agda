@@ -5,17 +5,16 @@
 -- The same translation as CaTTExp.Binder.BrepInitExamples, into BREP's
 -- syntax with the coherence formers of BrepCoh (BREP's formers as
 -- `old b`), with J1 at a composite-boundary cell given by the 3-cell of
--- CaTTExp.Binder.BrepInit.j1Comp: it uses BrepCoh's reverse β–η
--- triangle (cell pTri bwd) and η's law (law lawL pEta). `agree` is as
+-- CaTTExp.Binder.BrepInit.j1Comp: it uses BrepCoh's β–η triangles
+-- (cell pTri bwd/fwd) and the laws of η and β (law lawL pEta/pBeta). `agree` is as
 -- there: INIT's checker types the INIT term at A, BrepCoh's certified
 -- checker types its translation at exactly tr A.
 --
 -- Checked: the earlier examples still agree over the larger signature
 -- (ℕ, the circle, a 3-cell); and over (X, z, s, c : z ; s ⇒ z) —
 -- a 2-cell whose source is a composite — η, J1 at every entry
--- including c, and J2. Negative: J1 at a 2-cell whose *target* is a
--- composite (z ⇒ z ; s), which needs the inverse law of the target's
--- two cylinders, not yet derived.
+-- including c. The composite-target, both-sided and identity cases,
+-- and J2 over these telescopes: CaTTExp.Binder.BrepInitCohComposite.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -51,7 +50,8 @@ open import CaTTExp.Binder.CheckWith 𝕊 cattSide varMark
 open import CaTTExp.Binder.BrepInit NK (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) (λ _ → true) coneShape
   CF _==CF_ ==CF-sound old
   (λ Tel σ → bnd (cell pTri bwd pt) 0 Tel σ) (λ Tel → bnd (law lawL pEta pt) 0 Tel ⟨⟩)
-  using (trTy; trTm; trCtx)
+  (λ Tel σ → bnd (cell pTri fwd pt) 0 Tel σ) (λ Tel σ → bnd (law lawL pBeta pt) 0 Tel σ)
+  public using (trTy; trTm; trCtx; trSub; j1StepTms)
 
 tyB : Ctx → Tm → Maybe Ty
 tyB Γ t = infer Γ t >>= λ r → just (fst r)

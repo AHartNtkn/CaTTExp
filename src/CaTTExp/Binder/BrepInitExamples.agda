@@ -57,7 +57,7 @@ open Signature 𝕊
 open import CaTTExp.Binder.Typing 𝕊
 open import CaTTExp.Binder.CheckWith 𝕊 cattSide varMark
 open import CaTTExp.Binder.BrepInit NK (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) (λ _ → true) coneShape BF _==BF_ ==BF-sound (λ x → x)
-  (λ _ _ → coh ε ⋆ ⟨⟩) (λ _ → coh ε ⋆ ⟨⟩)
+  (λ _ _ → coh ε ⋆ ⟨⟩) (λ _ → coh ε ⋆ ⟨⟩) (λ _ _ → coh ε ⋆ ⟨⟩) (λ _ _ → coh ε ⋆ ⟨⟩)
 
 tyB : Ctx → Tm → Maybe Ty
 tyB Γ t = infer Γ t >>= λ r → just (fst r)
@@ -237,13 +237,12 @@ module ThreeCellSort where
 -- source (z ; s ⇒ z), composites on both sides over a sort source
 -- (f ; g ⇒ g ; f), and an identity (id_X ⇒ f).
 --
--- Not yet: J1 at such a cell, and J2 over such a telescope (whose cone
--- rule along π_{X,Δ} needs J1 at the variable model). The image of
--- rec_c is β at Λ's body, which types but at the uncorrected cylinder
--- (uni's image is rejected);
--- turning it into INIT's needs the β–η triangle and the inverse law of
--- the two cylinders, coherence cells BREP does not state yet (ledger
--- S52 (b3)/(b5)). Both are recorded as negatives below.
+-- J1 at such a cell, and J2 over such a telescope (whose cone rule
+-- along π_{X,Δ} needs J1 at the variable model), use the β–η triangle
+-- and β's inverse law, coherence formers BREP alone does not have (they
+-- are BrepCoh's, ledger S52 (b5)); over BREP alone they are junk here,
+-- and the images of rec_c and uni are rejected (negatives below). Over
+-- BrepCoh they agree with INIT: CaTTExp.Binder.BrepInitCohExamples.
 
 module Composite where
   X one : S.Tm
@@ -285,7 +284,7 @@ module Composite where
       ≡ true ∷ true ∷ true ∷ true ∷ []
   _ = refl
 
-  -- J1 at the operations still holds; J1 at c and J2 do not yet.
+  -- J1 at the operations still holds; J1 at c and J2 need BrepCoh.
   _ : agree (S.openTel 0 Δc) (S.bnd recY 1 Δc (S.fresh 0 4)) ∷
       agree (S.openTel 0 Δc) (S.bnd recY 2 Δc (S.fresh 0 4)) ∷
       agree (S.openTel 0 Δc) (S.bnd recY 3 Δc (S.fresh 0 4)) ∷
@@ -293,9 +292,9 @@ module Composite where
       ≡ true ∷ true ∷ false ∷ false ∷ []
   _ = refl
 
-  -- How they fail: rec_c's image types (at the uncorrected cylinder),
-  -- uni's image is rejected.
+  -- How they fail: both images are rejected (they contain the junk
+  -- standing in for BrepCoh's formers).
   _ : typesB (S.openTel 0 Δc) (S.bnd recY 3 Δc (S.fresh 0 4)) ∷
       typesB (uniArgs Δc) (S.bnd uni 0 Δc (S.fresh 0 12)) ∷ []
-      ≡ true ∷ false ∷ []
+      ≡ false ∷ false ∷ []
   _ = refl

@@ -252,6 +252,8 @@ import CaTTExp.Naturality.Boundary
 import CaTTExp.Naturality.CylCtx
 import CaTTExp.Naturality.DimOne
 import CaTTExp.Naturality.DimOneRev
+import CaTTExp.Naturality.DimOneInv
+import CaTTExp.Naturality.DimOneInvExamples
 import CaTTExp.Naturality.Solve
 import CaTTExp.Naturality.General
 import CaTTExp.Naturality.Ladder
@@ -588,6 +590,8 @@ import CaTTExp.Binder.DesExamples
 import CaTTExp.Binder.Embed
 import CaTTExp.Binder.Cyl
 import CaTTExp.Binder.CylRev
+import CaTTExp.Binder.CylInv
+import CaTTExp.Binder.Paste3
 import CaTTExp.Binder.CylLaws
 import CaTTExp.Binder.CylOne
 import CaTTExp.Binder.CylOK
@@ -680,6 +684,9 @@ import CaTTExp.Binder.BrepLimExamples
 -- laws, (C1) at pt (ledger S52 (b2), (b5)).
 import CaTTExp.Binder.BrepCoh
 import CaTTExp.Binder.BrepCohExamples
+-- B.1 over BREP with BrepCoh: composite boundaries (ledger S52 (b3)).
+import CaTTExp.Binder.BrepInitCohExamples
+import CaTTExp.Binder.BrepInitCohComposite
 import CaTTExp.Binder.OneTop
 import CaTTExp.Binder.OneSignature
 import CaTTExp.Uniform.MarksRepaired

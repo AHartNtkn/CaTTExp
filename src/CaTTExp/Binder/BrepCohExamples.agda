@@ -10,10 +10,11 @@
 --   * coneG and coneG⁻ at each cone cell, along a model morphism;
 --   * uni at the arrow diagram, with f := Λc and γ := the βG⁻
 --     components at the variable model;
---   * every inverse law, of Brep's pairs and of these.
+--   * each law former, at a selection of cone cells;
+--   * coneG± at a loop and at two parallel arrows.
 -- At pt (ℕ):
---   * uni with c := f ; π_X and γ the identity-up-to-coherence
---     cylinder has exactly the type of Brep's η at f;
+--   * uni with c := f ; π_X and γ the endo-coherence on f ; π_X has
+--     exactly the type of Brep's η at f;
 --   * coneG at pt has exactly the type of Brep's cone rule;
 --   * natW (Λ(g ; c) ⇒ g ; Λc) and tri (η_f ▹ π_σ ⇛ β_{f;π_X});
 --   * every result type is well formed.
@@ -238,14 +239,18 @@ eTel = Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ ℕ) suc′
 _ : tyOf Γc (bnd (cell pConeG fwd pt) 0 Tθ (fresh 0 9)) ≡ tyOf Γc (bnd (old (brep kCone pt)) 0 Tθ (fresh 0 9))
 _ = refl
 
+_ : wfTy Γc (bnd (cell pConeG fwd pt) 0 Tθ (fresh 0 9)) ≡ true
+_ = refl
+
 -- βG⁻ at pt, beside Brep's β⁻ (both well formed).
 _ : wfTy Γm (bnd (cell pBetaG bwd pt) 0 sTel σm) ∷ wfTy Γm (bnd (old (brep kBetaI pt)) 0 sTel σm) ∷ []
     ≡ true ∷ true ∷ []
 _ = refl
 
--- uni at pt with c := f ; π_X (f := suc), γ := the coherence from the
--- composite f ; π_X to the left whisker of f by π_X (the cylinder's
--- b-side), so that uni : Λ(f ; π_X) ⇒ f, the type of Brep's η at f.
+-- uni at pt with c := f ; π_X (f := suc), γ := a coherence
+-- f ; π_X ⇒ f ; π_X: the cylinder's b-side, the left whisker of f by
+-- π_X, is the same term as the composite at pt (checked below). So
+-- uni : Λ(f ; π_X) ⇒ f, the type of Brep's η at f.
 fπ : Tm
 fπ = comp suc′ (arr ⋆ ℕ ℕ) X πX
 
@@ -263,8 +268,11 @@ lwFπ = Cy.lwT 0 0 suc′ ℕ πX (arr ⋆ ℕ X)
 _ : γTyPt ≡ arr (arr ⋆ ℕ X) fπ lwFπ
 _ = refl
 
+_ : lwFπ ≡ fπ
+_ = refl
+
 -- The pure coherence over x → y → z from the composite to the left
--- whisker.
+-- whisker (the same term, so an endo-coherence).
 PC3 : Ctx
 PC3 = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ ⋆ ▸ arr ⋆ (var 1) (var 3)
 
@@ -303,8 +311,22 @@ _ : wfTy ε (natW fwd) ∷ wfTy ε (natW bwd) ∷ []
     ≡ true ∷ true ∷ []
 _ = refl
 
--- g may not mention Δ.
-_ : ok (tyOf ε (bnd (cell pNatW fwd pt) 0 (sTel ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) (bvar 0 1)) ⟨⟩)) ≡ false
+-- g may not mention Δ. The side condition itself rejects g := z
+-- (evaluated directly: this tag is also ill typed, as no well-typed
+-- map ⊤ → ℕ over Γ, Δ mentions Δ here, so the kernel's telescope
+-- premise would reject it too).
+open CohConstruction NK (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) (λ _ → true) coneShape
+  using (fullSide)
+
+nTelΔ : Ctx
+nTelΔ = sTel ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) (bvar 0 1)
+
+_ : fullSide (cell pNatW fwd pt) 0 natTel ∷ fullSide (cell pNatW fwd pt) 0 nTelΔ ∷ [] ≡ true ∷ false ∷ []
+_ = refl
+
+-- tri only at selector 0.
+_ : ok (tyOf Γm (bnd (cell pTri fwd pt) 7 eTel σm)) ∷ ok (tyOf Γm (bnd (law lawL pTri pt) 7 eTel σm)) ∷ []
+    ≡ false ∷ false ∷ []
 _ = refl
 
 -- tri at f := suc, at the model σm: a 3-cell between η_f ▹ π_σ and
@@ -396,4 +418,31 @@ open import CaTTExp.Binder.HeadMark 𝕊 cattSide cohInv? using (headMark)
 _ : headMark Γm minv (βGI 2 σm) ∷ headMark Γc minv (coneGA bwd 1) ∷
     headMark Γm minv (bnd (law lawL pBeta pt) 0 sTel σm) ∷ headMark ε minv lamA ∷ []
     ≡ true ∷ true ∷ true ∷ false ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- Other diagrams of dimension 1: a loop and two parallel arrows.
+
+-- The loop (x, e : x → x), θ := (X, s).
+Loop : P.Ctx
+Loop = P.ε P.▸ P.⋆ P.▸ P.arr P.⋆ (P.var 0) (P.var 0)
+
+TθL : Ctx
+TθL = Δℕ ▸ tag ⋆ X ▸ tag (arr ⋆ X X) (bvar 0 2)
+
+_ : wfTy Γc (bnd (cell pConeG fwd Loop) 0 TθL (fresh 0 9)) ∷ wfTy Γc (bnd (cell pConeG fwd Loop) 1 TθL (fresh 0 9)) ∷
+    wfTy Γc (bnd (cell pConeG bwd Loop) 1 TθL (fresh 0 9)) ∷ wfTy Γc (bnd (law lawL pConeG Loop) 1 TθL (fresh 0 9)) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- Two parallel arrows (x, y, e, e′ : x → y), θ := (⊤, X, z, z).
+Par : P.Ctx
+Par = P.ε P.▸ P.⋆ P.▸ P.⋆ P.▸ P.arr P.⋆ (P.var 0) (P.var 1) P.▸ P.arr P.⋆ (P.var 0) (P.var 1)
+
+TθP : Ctx
+TθP = Δℕ ▸ tag ⋆ one ▸ tag ⋆ X ▸ tag (arr ⋆ one X) (bvar 0 1) ▸ tag (arr ⋆ one X) (bvar 0 1)
+
+_ : wfTy Γc (bnd (cell pConeG fwd Par) 2 TθP (fresh 0 9)) ∷ wfTy Γc (bnd (cell pConeG fwd Par) 3 TθP (fresh 0 9)) ∷
+    wfTy Γc (bnd (law lawR pConeG Par) 3 TθP (fresh 0 9)) ∷ []
+    ≡ true ∷ true ∷ true ∷ []
 _ = refl

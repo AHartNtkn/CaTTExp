@@ -45,9 +45,10 @@
 --   Λ-body, and at a general Θ the precomposite of a cone with a map
 --   has no term in the kernel (its higher cells are boundary-corrected
 --   whiskers). uni needs none: it takes the comparison γ as data. At
---   pt the two are interderivable (BrepCohExamples checks the instance
---   c := f ; π_X, γ := the identity cylinder, whose uni has the type of
---   Brep's η).
+--   pt, Brep's η is the instance c := f ; π_X of uni, with γ the
+--   endo-coherence on f ; π_X (the cylinder's two sides coincide at
+--   pt); BrepCohExamples checks this at f := suc. The converse (uni
+--   from η, through Λ on the cell γ) is not checked here.
 --
 -- (b5) Inverse laws. For each pair (t, t⁻), t : u → v, of Brep (β, η,
 --   cone at pt) or of this module, the two laws of (DES)'s shape,
@@ -56,10 +57,11 @@
 --
 --   with the standard vertical composite and identity of
 --   CaTTExp.Binder.Des. Each law former takes the pair's telescope,
---   selector and arguments. Every comparison and every law is marked
---   inv by `cohInv?`, the predicate to give CaTTExp.Binder.HeadMark,
---   so that (DES) supplies the inverse data of each at every higher
---   level, as for any inv cell of the kernel.
+--   selector and arguments. `cohInv?` holds of every comparison and
+--   every law: when the mark judgment is CaTTExp.Binder.HeadMark at
+--   cohInv?, each of them is inv, so (DES) applies to it at every
+--   higher level. (The examples' checker uses varMark; no (DES)
+--   derivation is run on these cells here.)
 --
 -- (C1) at pt, as cells:
 --
@@ -80,7 +82,11 @@
 --     specified cone cell has a ∗₁-composite in its type) is rejected,
 --     not given an ill-formed type. Every diagram of dimension ≤ 1
 --     (objects and arrows, any graph, with loops and parallel arrows)
---     is covered. Higher Θ needs a higher filler family (Kω of
+--     passes the coverage check. That an accepted occurrence has a
+--     well-formed result type is not proved in general (the kernel's
+--     bnd rule does not check it, and BinderLaws are open); it is
+--     checked on examples (the arrow, a loop, two parallel arrows, pt,
+--     the low cells of the 2-disk). Higher Θ needs a higher filler family (Kω of
 --     CaTTExp.Naturality.General is conditional on relative coherence).
 --   * Targets are Brep's: θ sends objects to sorts or to Δ-free
 --     objects. For coneG the diagram entries that mention Δ are moved
@@ -440,15 +446,15 @@ module CohConstruction (K : Set)
         γgo g []            = true
         γgo g ((A , _) ∷ γ′) = (A ≈Ty compTy D Θ g) ∧ γgo (suc g) γ′
       fγOK [] = false
-    go pNatW ((_ , W) ∷ (A , c) ∷ (_ , W′) ∷ (Ag , g) ∷ []) =
+    go pNatW ((_ , W) ∷ (A , c) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
       isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kLam Θ) 0 (dropR 2 Tel) ∧
       (A ≈Ty arr ⋆ W (headOr (Parts.θs p))) ∧
-      wOK m (⋆ , W′) ∧ (Ag ≈Ty arr ⋆ W′ W) ∧ not (mTm 0 g)
+      wOK m (AW′ , W′) ∧ (Ag ≈Ty arr ⋆ W′ W) ∧ not (mTm 0 g)
       where
       headOr : List Tm → Tm
       headOr []      = var 0
       headOr (t ∷ _) = t
-    go pTri _ = side (brep kEta Θ) 0 Tel
+    go pTri _ = (y ==ℕ 0) ∧ side (brep kEta Θ) 0 Tel
     go _ _ = false
 
   -- Arguments of a new comparison: a model σ (βG, tri), two models

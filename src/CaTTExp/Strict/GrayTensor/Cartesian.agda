@@ -12,7 +12,7 @@
 -- with the projections πL, πR of CaTTExp.Strict.GrayTensor.Bang
 -- (Steiner's comparison ν(K ⊗ L) → ν(K) × ν(L)). Naturality, the
 -- associativity law along α and the unit laws along λ, ρ follow from the
--- projection identities on chains (ProjFacts), lifted to ν by νM-cong
+-- projection identities on chains (ProjFacts), lifted to ν by νM-cong,
 -- νM-comp and νM-id (NuFunctor), and from the laws of the cartesian category.
 -- Nothing is postulated.
 ------------------------------------------------------------------------

@@ -697,6 +697,7 @@ import CaTTExp.Uniform.PartialComplete
 import CaTTExp.Uniform.SplitMark
 import CaTTExp.Uniform.SplitMarks
 import CaTTExp.Uniform.SplitMarksPerObject
+import CaTTExp.Uniform.SplitSelect
 import CaTTExp.Dag.Table
 import CaTTExp.Dag.Trie
 import CaTTExp.Dag.NatMap

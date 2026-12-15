@@ -166,8 +166,10 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    x, y, a functor ν(S ⊗ T) → ℰ with value κ₀(x⟨ι_k⟩, y⟨ι_l⟩) on each atom ⟨k⊗l⟩ (words: the top
    words of λDᵖ ⊗ λDᵠ renamed along ν(ι_k ⊗ ι_l), which sends atoms to atoms here).
    `GlobExistBim`: every bimorphism gives such data (`FromBim.globeData`), and `cell` recovers
-   Φ(x, y) on globular shapes (`Recover.recover`). Still open in 5d (GTEN): naturality of `cell`
-   in maps of shapes, and non-globular shapes (S ⊗ T itself, needed because bimorphisms quantify
+   Φ(x, y) on globular shapes (`Recover.recover`). `GlobNat` (`NatL.natL`, `NatR.natR`): `cell` is
+   natural in maps θ between globular shapes that send every generator to a generator (`SendsGens`;
+   every atom map, `atomMap-gens`). Still open in 5d (GTEN): naturality in maps sending a generator
+   to a composite, and non-globular shapes (S ⊗ T itself, needed because bimorphisms quantify
    over all shapes), where an atom map is not generator-to-generator and composite compatibility
    (b) is needed; the general statement is the researcher prompt
    `conjectures/outbox/crans-presentation-gray.md`.

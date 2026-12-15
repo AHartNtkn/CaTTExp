@@ -102,6 +102,7 @@ import CaTTExp.Gray.Biclosed.Steiner.LoopFreeOddExamples
 import CaTTExp.Gray.Biclosed.Mirror
 import CaTTExp.Gray.Biclosed.FunSets
 import CaTTExp.Gray.Biclosed.FunSetsLoc
+import CaTTExp.Gray.Biclosed.ExpRight
 import CaTTExp.Locality.FilteredNoKappa
 import CaTTExp.Locality.HomClauses
 import CaTTExp.Locality.LaxInvertible
@@ -692,6 +693,7 @@ import CaTTExp.Dag.RCTab
 import CaTTExp.Dag.ConeD
 import CaTTExp.Dag.ConeSim
 import CaTTExp.Dag.ConeRun
+import CaTTExp.Dag.ConeOracle
 import CaTTExp.Strict.GrayTensor.OmegaS
 import CaTTExp.Strict.GrayTensor.Shape
 import CaTTExp.Strict.GrayTensor.Resize

@@ -53,16 +53,17 @@
 --     the telescope: every former but uni_y;
 --   * cells of every dimension whose boundaries are entries of the
 --     telescope: μ, η, rec, rec_y (β on cells) and uni, all with
---     INIT's type;
+--     INIT's type (checked on examples up to dimension 3);
 --   * 2-cells with composite boundaries (built from earlier entries by
 --     1-dimensional coherences): η, with INIT's type, by the boundary
 --     correction of B.1 step 1 (`genWith`). rec_y at such a cell, and
 --     uni over such a telescope (whose cone rule along π_{X,Δ} uses
 --     J1 at the variable model), are not yet: they need the β–η
---     triangle and the inverse law of the two cylinders a↑, a↓, which
---     BREP does not state (ledger S52 (b3), on the coherence formers of
---     (b5)). Their images type at the uncorrected cylinder, not at
---     INIT's type. A cell of dimension ≥ 3 over corrected 2-cells is
+--     triangle (a coherence former of (b5), CaTTExp.Binder.BrepCoh) and
+--     the inverse law of the two cylinders b↑, b↓ (expected to follow
+--     from β's inverse laws; not yet derived) (ledger S52 (b3)).
+--     rec_y's image types at the uncorrected cylinder, not at INIT's
+--     type; uni's image is rejected. A cell of dimension ≥ 3 over corrected 2-cells is
 --     not corrected;
 --   * operations into an X-free target (e.g. the structure map
 --     p : X_k → B_k of a sort over a base) are not translated: their

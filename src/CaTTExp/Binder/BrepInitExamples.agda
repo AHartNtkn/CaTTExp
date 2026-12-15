@@ -208,8 +208,8 @@ module ThreeCell where
   Δ3 = S.ε S.▸ S.⋆ S.▸ S.arr S.⋆ one X S.▸ B₁ S.▸ B₁ S.▸ S.arr B₁ (S.bvar 0 2) (S.bvar 0 3)
 
   _ : agree S.ε (S.bnd η 4 Δ3 S.⟨⟩) ∷ agree (S.openTel 0 Δ3) (S.bnd recY 4 Δ3 (S.fresh 0 5)) ∷
-      agree (uniArgs Δ3) (S.bnd uni 0 Δ3 (S.fresh 0 15)) ∷ []
-      ≡ true ∷ true ∷ true ∷ []
+      is-just (ctx? (trCtx (uniArgs Δ3))) ∷ agree (uniArgs Δ3) (S.bnd uni 0 Δ3 (S.fresh 0 15)) ∷ []
+      ≡ true ∷ true ∷ true ∷ true ∷ []
   _ = refl
 
 -- (X, f, g : X → X, a, a′ : f ⇒ g, m : a ⇛ a′), source the sort X.
@@ -224,8 +224,8 @@ module ThreeCellSort where
   Δm = S.ε S.▸ S.⋆ S.▸ S.arr S.⋆ X X S.▸ S.arr S.⋆ X X S.▸ B₁ S.▸ B₁ S.▸ S.arr B₁ (S.bvar 0 3) (S.bvar 0 4)
 
   _ : agree S.ε (S.bnd η 5 Δm S.⟨⟩) ∷ agree (S.openTel 0 Δm) (S.bnd recY 5 Δm (S.fresh 0 6)) ∷
-      agree (uniArgs Δm) (S.bnd uni 0 Δm (S.fresh 0 18)) ∷ []
-      ≡ true ∷ true ∷ true ∷ []
+      is-just (ctx? (trCtx (uniArgs Δm))) ∷ agree (uniArgs Δm) (S.bnd uni 0 Δm (S.fresh 0 18)) ∷ []
+      ≡ true ∷ true ∷ true ∷ true ∷ []
   _ = refl
 
 ------------------------------------------------------------------------
@@ -238,7 +238,8 @@ module ThreeCellSort where
 --
 -- Not yet: J1 at such a cell, and J2 over such a telescope (whose cone
 -- rule along π_{X,Δ} needs J1 at the variable model). The image of
--- rec_c is β at Λ's body, which types but at the uncorrected cylinder;
+-- rec_c is β at Λ's body, which types but at the uncorrected cylinder
+-- (uni's image is rejected);
 -- turning it into INIT's needs the β–η triangle and the inverse law of
 -- the two cylinders, coherence cells BREP does not state yet (ledger
 -- S52 (b3)/(b5)). Both are recorded as negatives below.
@@ -289,4 +290,11 @@ module Composite where
       agree (S.openTel 0 Δc) (S.bnd recY 3 Δc (S.fresh 0 4)) ∷
       agree (uniArgs Δc) (S.bnd uni 0 Δc (S.fresh 0 12)) ∷ []
       ≡ true ∷ true ∷ false ∷ false ∷ []
+  _ = refl
+
+  -- How they fail: rec_c's image types (at the uncorrected cylinder),
+  -- uni's image is rejected.
+  _ : typesB (S.openTel 0 Δc) (S.bnd recY 3 Δc (S.fresh 0 4)) ∷
+      typesB (uniArgs Δc) (S.bnd uni 0 Δc (S.fresh 0 12)) ∷ []
+      ≡ true ∷ false ∷ []
   _ = refl

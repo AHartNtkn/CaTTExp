@@ -75,7 +75,9 @@
 --     cell variable needs (CaTTExp.Binder.BrepInit). η and the cone rule
 --     are not extended to cells (η on cells, and the cone rule's
 --     compatibility with cells, are coherence clauses (C1)/(C2),
---     ledger S52 (b5)).
+--     ledger S52 (b5)). That the cylinder type is well formed is not
+--     proved (BinderLaws, b1); it is checked on examples of dimension
+--     2 and 3 (BrepExamples, BrepInitExamples).
 --   * Targets. A strict fragment of the note's target condition: θ
 --     sends each object of Θ to a sort of Δ or to an object mentioning
 --     no variable of Δ (INIT's `tgtOK`). Finite-limit targets such as

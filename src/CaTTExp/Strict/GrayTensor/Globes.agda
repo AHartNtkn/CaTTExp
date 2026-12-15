@@ -38,3 +38,54 @@ globeShape n = globS (globeG n) (suc n) (λ i l → s≤s (globe-deg n i l))
 globe-N : ∀ n → GData.N (globeG n) ≡ suc (n + n)
 globe-N zero    = refl
 globe-N (suc n) = cong (λ m → suc (suc m)) (trans (globe-N n) (sym (+-suc n n)))
+
+------------------------------------------------------------------------
+-- Which row of a cell each generator stands for: sel n i = (d, b) for
+-- the generator of degree d that is the d-source (b = false) or the
+-- d-target (b = true); the top generator has d = n.
+
+sel : Nat → Nat → Nat × Bool
+sel zero    _       = 0 , false
+sel (suc n) zero    = 0 , false
+sel (suc n) (suc j) = if j <ℕ GData.N (globeG n) then (suc (fst (sel n j)) , snd (sel n j)) else (0 , true)
+
+private
+  complete< : ∀ m n → m < n → (m <ℕ n) ≡ true
+  complete< zero    (suc n) _       = refl
+  complete< (suc m) (suc n) (s≤s l) = complete< m n l
+
+  irrefl< : ∀ n → (n <ℕ n) ≡ false
+  irrefl< zero    = refl
+  irrefl< (suc n) = irrefl< n
+
+  1≤0 : 1 ≤ 0 → ⊥
+  1≤0 ()
+
+sel-deg : ∀ n i → i < GData.N (globeG n) → GData.gd (globeG n) i ≡ fst (sel n i)
+sel-deg zero    i       _ = refl
+sel-deg (suc n) zero    _ = refl
+sel-deg (suc n) (suc j) l with j <ℕ GData.N (globeG n) in e
+... | true  = cong suc (sel-deg n j (sound< j _ e))
+... | false = refl
+
+sel-s : ∀ n i → i < GData.N (globeG n) → 1 ≤ GData.gd (globeG n) i →
+        sel n (GData.s (globeG n) i) ≡ (GData.gd (globeG n) i ∸ 1 , false)
+sel-s zero    i       _ p = ⊥-elim (1≤0 p)
+sel-s (suc n) zero    _ p = ⊥-elim (1≤0 p)
+sel-s (suc n) (suc j) l p with j <ℕ GData.N (globeG n) in e
+... | false = ⊥-elim (1≤0 p)
+... | true with GData.gd (globeG n) j in e₂
+...   | zero  = refl
+...   | suc m rewrite complete< (GData.s (globeG n) j) _ (GData.sN (globeG n) j (sound< j _ e) (subst (1 ≤_) (sym e₂) (s≤s z≤n))) =
+        cong (λ q → suc (fst q) , snd q) (trans (sel-s n j (sound< j _ e) (subst (1 ≤_) (sym e₂) (s≤s z≤n))) (cong (λ d → d ∸ 1 , false) e₂))
+
+sel-t : ∀ n i → i < GData.N (globeG n) → 1 ≤ GData.gd (globeG n) i →
+        sel n (GData.t (globeG n) i) ≡ (GData.gd (globeG n) i ∸ 1 , true)
+sel-t zero    i       _ p = ⊥-elim (1≤0 p)
+sel-t (suc n) zero    _ p = ⊥-elim (1≤0 p)
+sel-t (suc n) (suc j) l p with j <ℕ GData.N (globeG n) in e
+... | false = ⊥-elim (1≤0 p)
+... | true with GData.gd (globeG n) j in e₂
+...   | zero  rewrite irrefl< (GData.N (globeG n)) = refl
+...   | suc m rewrite complete< (GData.t (globeG n) j) _ (GData.tN (globeG n) j (sound< j _ e) (subst (1 ≤_) (sym e₂) (s≤s z≤n))) =
+        cong (λ q → suc (fst q) , snd q) (trans (sel-t n j (sound< j _ e) (subst (1 ≤_) (sym e₂) (s≤s z≤n))) (cong (λ d → d ∸ 1 , true) e₂))

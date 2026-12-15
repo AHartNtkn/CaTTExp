@@ -228,6 +228,7 @@ Anthony read the §5 "kept" list as the special cases that stand out. This secti
   - (T-cum) and the entailments are inclusions of locality classes;
   - (T-lim) is one clause for every atom and marking.
   - For the inner atoms, closure under limits needed its own proof (the transfor entry lemma), so "locality class" is not yet one argument for every atom. Whether `iord`, `ord` and `split` are enriched locality classes, which would make (T-lim) a single proof, is open.
+- *Update 2026-12-15 (`grpd-locality.md` §5, ledger S51(b), sketch):* (T-hom), (T-hom⁻) and the ⊤ half of (T-unit) are the finitary introduction rules of the locality reading, justified by one argument (corrected: they stay rules, since ∀-clauses have no intro). The exceptions of (T-hom⁻) are exactly the levels whose generators are not suspensions. Right-residual (T-exp) needs the use rules widened to every gap (proposal).
 - **Resists, with reason:** (T-unit), (T-hom), (T-hom⁻), (T-init), (O-colim), (O-pd), (O-init-g). Each is a theorem about one class, with the same status as Inv's closure rules in §3.9. No general colimit or INIT clause exists: truncation is not closed under colimits (the circle is a colimit of points), and (T-init) with cell variables is undecidable (Adian–Rabin, §9.1). (O-colim) for `grpd_k` is coreflectivity of Cat_{k−1}, but `grpd_k` is the only coreflective atom, so a "coreflective atoms" clause would have one instance.
 - Spec §9.1 now sorts the clauses into these kinds.
 
@@ -381,11 +382,52 @@ Read L-× as "κ_{A,W} is local at B". Then the premise on B is one sufficient c
 ### 9.4 Most general form, and what is open
 
 - The target premise is maximal: if κ_{A,W}* is an equivalence into B for all A, W, then `B grpd_2` (proved, spec §9.6).
-- **Open (S49(i)(1)):** maximality of the source premise. If A is not an ∞-groupoid, is there a W (for example D¹) with κ_{A,W} not an equivalence? Expected yes: a non-invertible 1-cell f of A gives a 2-cell f ⊗ e of A ⊗ D¹ that κ sends to an identity. That 2-cell has to be shown non-invertible.
-- **Open (S49(i)(2)):** whether the source premise is derivable from the kernel *with* the target-premise L-×. 𝒬 refutes both, so it does not separate them. A model of the kernel with target-premise L-× in which κ_{Bool,W} is not invertible for some non-(∞, 1) W would separate them.
-- **Open (S49(i)(3)), the general question:** the exact class of triples (A, W, B) with B κ_{A,W}-local, and more generally, for which lax-to-strict comparisons c of finite limit constructions τ_{k−1}(c) is an equivalence, and with which k. This is one question, and it is posed generally in `conjectures/outbox/gray-cartesian-locality-classes.md`.
+- **(S49(i)(1)) closed 2026-12-15:** the source premise is maximal. A is an ∞-groupoid iff κ_{A,I} : A ⊗ I → A × I is an equivalence, where I is the interval (gray-cartesian-locality-classes answer, Theorem 1.2). So `A grpd_1` is exactly the class of sources for which the row holds at every target.
+- **Open (S49(i)(2)):** whether the source premise is derivable from the kernel *with* the target-premise L-×. 𝒬 refutes both, so it does not separate them. An in-house attempt (2026-12-15) also fails to separate them: 𝒬 with the marks read as "a constant sequence, pointwise marked". There the target premise reduces to Cat_ω through colim, which is strong monoidal for Day convolution and commutes with finite products, but the source premise also holds, since const a ⊗ W = a ⊗ W_m. Either answer leaves the rule sound. It decides only whether the source premise is redundant. Low priority; owner this thread.
+- **Open (S49(i)(3)), the general question:** the exact class of triples (A, W, B) with B κ_{A,W}-local, and more generally, for which lax-to-strict comparisons c of finite limit constructions τ_{k−1}(c) is an equivalence, and with which k. This is one question, and it is posed generally in `conjectures/outbox/gray-cartesian-locality-classes.md`. *Answered 2026-12-15, verified, complete* (`conjectures/answered/gray-cartesian-locality-classes-2026-12-15.md`): exact marking criterion for every triple; A is a space iff A ⊗ I → A × I is an equivalence; locality for A ∈ Cat_j, W ∈ Cat_ℓ depends only on c_{j+ℓ}B; for (∞,1)-factors, B is local iff A ⊗ W → c₂B inverts the interchange 2-cells; marked-limit locality is decided by two weight diagrams; pullbacks have no Gray counterpart and τ₁ preserves pullbacks over C iff C ∈ Cat_1.
+
+- **Further generalization: adopted 2026-12-15** (§9.6 below).
 
 ### 9.5 Changes
 
 - Spec §9.6: L-× takes the premise "B grpd_2, or A grpd_1, or W grpd_1"; a paragraph places it in the family of §9.2; the semantics gains Proposition 9.3.
 - **Agda** `Gray/Biclosed/FunSetsLoc.agda`: the row with a general premise `Loc A W B` (`ContrLoc`); FunSets' row is the instance `Loc A W B := isSet B` (`contr⇒loc`); F8 derived for every pair with `∀ W → Loc A W B` (`ExpLoc`: `ev`, `lam`, `β`, `η`, `uni`); the three premises as fields of `LxRow`, with `exp-tgt` (every A, a `grpd_2` target) and `exp-src` (a `grpd_1` source, every target). Type-checked locally (Agda 2.6.3). 1-truncated, like FunSets; the soundness of the premises is semantic and is not proved in Agda; the countermodels are not encoded.
+
+### 9.6 The graded row (adopted 2026-12-15)
+
+The coordinator pointed out that "no use is known" is not a reason to specialize (standard 4). So the two-sided bound of Theorem 1.3 is adopted.
+
+- **The atom.** `C linv_p` (p ≥ 1): every cell of C of dimension d, 1 ≤ d < p, is invertible. It is read on C's own cells. On every hom 𝒦(X, C) it would be false in general, because an n-cell of a lax hom has components of dimension above n. It cannot be derived from existing atoms: `grpd_k` constrains the cells *above* k, and `grpd_1` (all cells) is linv_∞.
+- **Its rules.**
+  - Declarations.
+  - grpd_1 ⇒ linv_p, and linv_p ⇒ linv_p′ for p′ ≤ p.
+  - On formers it is read through grpd_1. A limit, colimit, hom or INIT object is linv_p when it is grpd_1.
+  - Sharper clauses, sound on paper but not in the decision procedure:
+    - limits with a dimension shift: vertices linv_{p+d} ⇒ the limit is linv_p, for an indexing computad of dimension d, because an n-cell of the limit is invertible iff its entries, of dimensions n to n + d, are;
+    - Hom_C linv_p from C linv_{p+1};
+    - colimits and INIT. The linv_p objects are coreflective: keep the invertible cells below p and every cell above, which gives a right adjoint to the inclusion. So the class is closed under colimits.
+  - **One paper obligation is in the decision procedure.** (O-init) gives μΔ the marks declared on X, linv_p included (Agda `mu-decl`). Its soundness is INIT's soundness when X ranges over the coreflective class: the class is closed under colimits, so the Adámek tower of the construction stays inside it. With the coreflector, the initial algebra among models whose X is linv_p is the ambient initial algebra of the restricted functor. That is argued here at sketch level and has not been checked independently.
+  - The conjunctive entailment linv_p ∧ grpd_p ⇒ grpd_1 is sound, but it has no place in the unary entailment table, so it is omitted.
+- **The row.** L-× reads "A linv_p, W linv_q, B grpd_{p+q}" with p, q ∈ {1, …, ∞}, where linv_1 and grpd_∞ are no condition and linv_∞ = grpd_1.
+  - (1, 1) is the original premise. (∞, q) and (p, ∞) are the source premises (Theorem 1.2, Proposition 9.3).
+  - The finite cases are Theorem 1.3, which is sharp.
+  - The time slot works because B/Dᵏ stays in Cat_{p+q−1}.
+  - The side condition stays decidable: try the largest derivable p and q.
+- **What it does not cover.** Theorem 1.4 (upper bounds on A and W make locality depend on the core c_{j+ℓ}B) and Theorem 1.5 (the exact criterion for (∞, 1)-factors: interchange 2-cells inverted in c₂B) are not mark conditions on B alone. They would need a premise on the core of B or on maps out of A ⊗ W. They are not adopted, because no rule class of the kernel reads such premises. That is a concrete obstruction of form: these conditions are not atoms of the mark judgment.
+- **Agda.**
+  - `Uniform/ObjectMarks.agda`: the atom `linv l`, its entailments (`ent-refl`, `ent-trans`), the former queries (`limQ`, new, plus the `homQ`, `glevel` and `tlevel` cases), `md-up`, `md-subst`, `ent-sound` and `sound`. New Base fields `LowInv`, `inv⇒low`, `low-mono`; no new Formers field. Examples `G-linv`, `ℕ-linv`, `V-linv2`, `V-linv4`, `V-grpd₁`, `limGℕ-linv`, `limV-linv`.
+  - `Gray/Biclosed/FunSetsLoc.agda`: `LxGraded` with the single field `loc`. `graded⇒row` derives the three earlier premises as the instances (1, 1), (∞, 1) and (1, ∞). `exp-graded` gives F8 at a linv_p source and a grpd_{p+1} target.
+  - Both type-checked locally (Agda 2.6.3). Independent honesty review: PASS WITH FIXES (comment, notes and spec wording); the fixes are applied.
+
+## 10. The inv mode at time slots, and (OBJ-k)/(T-fill) in every gap (S49(f), fourth item; S51(b)(2); 2026-12-15)
+
+§4.2 listed chapter 8's inv mode ("an extra slot in the rightmost gap") as a possible second invertibility mechanism. The thread "Derive L-× by defining grpd_k as local" found (`grpd-locality.md` §5.3) that the right residual B/A has no h-level clause, stated or derived. Both are settled together.
+
+- **The inv mode is a definition.** A cell (Z, ⟦Dᵐ⟧, Z′ ▸ C) is `inv` iff its full currying (⟦Dᵐ⟧ ▸ Z\(C/Z′)), through the left and right rows, has chapter 3's `inv`. Z\(C/Z′) ≅ (Z\C)/Z′, so the order of currying does not matter. In the rightmost gap (Z′ empty) this is the earlier reading. So there is one invertibility mechanism, chapter 3's `inv`, read through the rows. The mirror of chapter 8 sends the definition to itself.
+- **(OBJ-k) and (T-fill) read slots in every gap.** This widens the scope of two existing rules and adds no new rule. It is sound because Cat_{k−1} and the n-truncated objects are closed under C ↦ C/Z′. For `grpd_k`, τ_{k−1}(X ⊗ Z′) ≃ τX ⊗ τZ′ (Campion Thm 3.14). For `trunc n`, Map(X, C/Z′) ≃ Map(τ_n(X ⊗ Z′), C). The soundness argument was independently checked by the grpd-locality thread on 2026-12-15.
+- **What it derives.** Every use of `grpd_k` and `trunc n` at B/A, given the mark at B. A cell into B/A is, by the right row, a cell into B with the slot in the same gap, and the widened rule applies there. The conclusion moves back to B/A by the inv-mode definition (for `inv`) or, for fillers, because the right row is a bijection on cells and their boundaries. The left residual was already derived in the same sense. With the widening, the two residuals are mirror images, as the rest of chapter 8 is.
+- **What it does not derive (correction, 2026-12-15, from the grpd-locality thread; cf. PR 842 on T-hom).** The mark judgment `B/A grpd_k` itself. `grpd_k` and `trunc n` are ∀-clause marks with no intro (spec §3.9, (S-∀)), so a use rule cannot conclude them. Where a rule takes the mark as a premise (the L-× row, (T-lim), substitution into a marked variable), (T-exp) for both residuals stays as a closure certificate in spec §9.6. Its soundness is the closure argument above. So the widening makes left and right symmetric and derives all uses, but removes no listed rule.
+- **The graded L-× row** does not depend on this. Its time-slot case is a primitive row whose soundness is semantic (B/Dᵏ ∈ Cat_{p+q−1}).
+- **Agda** `Gray/Biclosed/ExpRight.agda`: over an abstract slot-cell typing, with the inv mode read through the right row and the widened use rule as hypotheses, `exp-right` derives the use rule at C // A at every gap (not the mark). Type-checked locally; independent honesty review 2026-12-15: pass with wording fixes, applied. The gap index is uninterpreted in the Agda (the widened rule quantifies over all gaps), so the file checks the currying step, not the role of the widening. That the rightmost-gap rule alone does not derive it is not shown (no countermodel is encoded).
+- **S49(f) after this.** The fourth item is closed. Open: GB-pt, the unit row at ⟦D⁰⟧ and GB-probe, which need the equivalence-precomposition lemma and the INIT construction (§4.2).
+

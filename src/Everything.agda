@@ -102,6 +102,13 @@ import CaTTExp.Gray.Biclosed.Steiner.LoopFreeOddExamples
 import CaTTExp.Gray.Biclosed.Mirror
 import CaTTExp.Gray.Biclosed.FunSets
 import CaTTExp.Gray.Biclosed.FunSetsLoc
+import CaTTExp.Gray.Biclosed.ExpRight
+import CaTTExp.Locality.FilteredNoKappa
+import CaTTExp.Locality.HomClauses
+import CaTTExp.Locality.LaxInvertible
+import CaTTExp.Locality.GrpdIntro
+import CaTTExp.Locality.TruncIntro
+import CaTTExp.Locality.TruncIntroGen
 import CaTTExp.Gray.Biclosed.ShapeRow
 import CaTTExp.Gray.Biclosed.OneSort
 import CaTTExp.Gray.NBE.Base
@@ -689,6 +696,7 @@ import CaTTExp.Dag.RCTab
 import CaTTExp.Dag.ConeD
 import CaTTExp.Dag.ConeSim
 import CaTTExp.Dag.ConeRun
+import CaTTExp.Dag.ConeOracle
 import CaTTExp.Strict.GrayTensor.OmegaS
 import CaTTExp.Strict.GrayTensor.Shape
 import CaTTExp.Strict.GrayTensor.Resize
@@ -700,3 +708,12 @@ import CaTTExp.Strict.GrayTensor.Assoc
 import CaTTExp.Strict.GrayTensor.Unitors
 import CaTTExp.Strict.GrayTensor.ShapeMaps
 import CaTTExp.Strict.GrayTensor.Examples2
+import CaTTExp.Strict.GrayTensor.Enriched
+import CaTTExp.Strict.GrayTensor.Compose
+import CaTTExp.Strict.GrayTensor.Inverses
+import CaTTExp.Strict.GrayTensor.Functor
+import CaTTExp.Strict.GrayTensor.NuFunctor
+import CaTTExp.Strict.GrayTensor.Bang
+import CaTTExp.Strict.GrayTensor.Prod
+import CaTTExp.Strict.GrayTensor.ProjFacts
+import CaTTExp.Strict.GrayTensor.Cartesian

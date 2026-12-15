@@ -44,10 +44,13 @@ composability up to ≈), since the consumer's FreeAll models are setoid partial
 
 **Gray-enriched category.** Objects; hom setoid ω-categories 𝒢(a, b); composition bimorphisms
 m : 𝒢(a, b), 𝒢(b, c) ⇝ 𝒢(a, c); identities 1_a, a 0-cell of 𝒢(a, a); associativity
-m(m(x, y), z) ∘ ν(α) ≈ m(x, m(y, z)) with α the Steiner associator K ⊗ (L ⊗ M) ≅ (K ⊗ L) ⊗ M; unit
+m(m(x, y), z) ≈ m(x, m(y, z)) ∘ ν(α) with α the Steiner associator (K ⊗ L) ⊗ M → K ⊗ (L ⊗ M)
+(the forward map suffices; its inverse is increment 2b); unit
 laws m(1_a, y) ∘ ν(λ) ≈ y and m(x, 1_b) ∘ ν(ρ) ≈ x with the unitors (1_a read as a cell of the point
 shape λD⁰). Applying m to m(x, y) is possible because ν(K ⊗ L) is itself a shape: this is why the
-indexing is over a ⊗-closed class and not Θ alone.
+indexing is over a ⊗-closed class and not Θ alone. Functoriality of composition in each variable is
+not a separate law: composites in 𝒢(a, b) are restrictions of pasting cells along shape maps, so it
+is carried by naturality, via the cited density of Θ and Steiner's full faithfulness (2004 Thm 5.11).
 
 ## Increments (each reviewed for honesty, standard 8, then merged)
 
@@ -63,14 +66,38 @@ indexing is over a ⊗-closed class and not Θ alone.
    Every map comes with ChainQ, DegQ, AugQ, so ν of it is a strict functor (`νM`). In the snake
    layout (rows of odd degree reversed) the matrix of α is the identity in general (on both sides
    the innermost index runs backwards exactly when deg k + deg l is odd), and so are those of λ, ρ;
-   this is checked on examples only and not used by the proofs. **Part 2b (still to do, owner GTEN):** composition of shape
-   maps; functoriality of `_⊗M_`; inverses of α, λ, ρ (as maps of shapes); naturality of α, λ, ρ
-   in shape maps. Increment 3's definitions need only part 2a; part 2b is needed for increment 4.
+   this is checked on examples only and not used by the proofs. **Part 2b, part 1:** done (2026-12-15): `Compose` (action `MapFacts.f` of a shape map on all
+   chains; composition `_∘M_`; `invM`: a matrix inverse to θ on chains is a shape map, its checks
+   following from θ's), `Inverses` (`lunitInv`, `runitInv`, `assocInv` with both inverse laws on
+   chains). **Part 2b, part 2:** done on chains (2026-12-15), `Functor`:
+   identity and associativity of `_∘M_`, `⊗-id`, `Funct.⊗-comp`, `λ-nat`, `ρ-nat`, `ANat.α-nat` (all as
+   equalities of actions on chains, which determine the matrices, `lin-ext`). `NuFunctor` (2026-12-15): `νM-cong` (same action on chains ⇒
+   same ν), `νM-id`, `νM-comp` (ν(ψ ∘ θ) ≃F νψ ∘ νθ; entries above len T vanish by Top0), from which
+   the chain-level facts lift to the ω-category level by composing the lemmas (the lifted forms are
+   not instantiated as separate statements). Increment 2 is complete. Increment 3's definitions need only part 2a; part 2b is needed for increment 4.
 3. Bimorphisms and Gray-enriched categories (the definitions above).
+   **Status (2026-12-15):** `Enriched.agda`: `Bimorphism 𝒞 𝒟 ℰ` (F S T : CellOf S 𝒞 → CellOf T 𝒟 →
+   CellOf (S ⊗S T) ℰ, respecting ≃F, natural in each shape along `θ ⊗M idM`, `idM ⊗M φ`) and
+   `GrayCat` (Ob, Hom : setoid ω-categories, `comp` bimorphisms, `idc a : CellOf pointS (Hom a a)`,
+   `assoc` reindexed along `assocS`, `unit-l`/`unit-r` along `lunitS`/`runitS`); sanity instance
+   `terminal`. Reindexing `x ⟨ θ ⟩ = x ∘F νM θ` is opaque with `⟨⟩-app` (its action on cells), and
+   `_⊗S_`, `idM`, `_⊗M_` are defined by copatterns: otherwise Agda unfolds ν of maps between
+   tensor shapes while checking the law types. The comparison with AM's tensor (density of Θ,
+   AM Thm A.15) is cited in the module header, not formalized; increment 4 checks it on cases.
 4. Validation: (a) every category enriched in (ωCat, ×) is Gray-enriched, through the comparison
    ν(K ⊗ L) → ν(K) × ν(L) (built from the augmentation L → λD⁰); (b) on shapes,
    bimorphisms ν(K), ν(L) ⇝ E correspond to functors ν(K ⊗ L) → E (needs λ of functors, i.e.
    Steiner's full faithfulness, which then gets formalized).
+   **Status (2026-12-15), part (a) done:** `Bang` (the augmentation `bang T : T → D⁰`, the
+   projections `projL S T = ρ⁻¹ ∘ (id ⊗ !)`, `projR S T = λ⁻¹ ∘ (! ⊗ id)` : S ⊗ T → S, T, with
+   their actions on chains u ⊗ v ↦ ε(v)·u, ε(u)·v), `Prod` (product `_×≈_` of setoid
+   ω-categories, `pairF`), `ProjFacts` (chain identities: naturality of the projections along
+   θ ⊗ id and id ⊗ φ and the three identities π ∘ α, each by extension from generators k ⊗ l;
+   π ∘ λ = id, π ∘ ρ = id directly on all chains), `Cartesian` (`CartCat`: hom setoid ω-categories, composition functors
+   out of `Hom a b ×≈ Hom b c`, identity 0-cells, laws up to ≈; `toGray : CartCat → GrayCat`
+   with composite cells comp ∘ (x ∘ νπL, y ∘ νπR) and identity cells the constant functors;
+   naturality, associativity and unit laws from the chain identities via `νM-cong`, `νM-comp`,
+   `νM-id`). Nothing is postulated. Part (b) open.
 5. Cellwise characterization, for constructing instances: bimorphisms correspond to an assignment
    x ⊗ y on pairs of globular cells with the boundaries of the atoms of ν(λDⁱ ⊗ λDʲ) and the
    compatibilities with composition and identities. Needs freeness of ν on atoms (`Strict/Lift`)

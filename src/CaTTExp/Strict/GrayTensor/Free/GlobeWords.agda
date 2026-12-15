@@ -27,7 +27,12 @@
 -- comparing it with the boundary of the atom, for S = λD¹⊗λD¹,
 -- λD²⊗λD¹, λD¹⊗λD², λD²⊗λD². With `ShapeFree.WithWords`, a functor
 -- ν(λDⁱ ⊗ λDʲ) → 𝒞 into any setoid ω-category is then exactly a choice
--- of cells for the atoms with these boundaries (up to ≈).
+-- of cells for the atoms with these boundaries (up to ≈; existence by
+-- `extendW`, uniqueness by the word-independent `ShapeFree.unique`).
+-- The reading "index idx u v is the generator u ⊗ v" is the layout
+-- convention of CaTTExp.Strict.TensorBasis (first factor = row, rows of
+-- odd degree reversed; cf. `gen⊗`), not proved here; what is checked is
+-- that the word at each index computes the boundaries of that atom.
 -- Nothing is postulated.
 ------------------------------------------------------------------------
 module CaTTExp.Strict.GrayTensor.Free.GlobeWords where
@@ -41,7 +46,7 @@ open import CaTTExp.Strict.GrayTensor.Free.ShapeFree using (WordSys)
 open import CaTTExp.Strict.GrayTensor.Free.WordCheck
 
 -- A globe's cells in the layout of CaTTExp.Strict.GlobBasis:
--- λD¹ = (c, h, d), λD² = (a, f, α, g, b) with α : f ⇒ g.
+-- λD¹ = (x, f, y) (GlobBasis' names), λD² = (a, f, α, g, b) with α : f ⇒ g.
 record GDesc : Set where
   field
     n    : Nat
@@ -94,6 +99,9 @@ module Words2 (A B : GDesc) where
     module A = GDesc A
     module B = GDesc B
 
+  -- rows are reversed by the parity of the row index u; TensorBasis
+  -- reverses rows of odd degree. The two agree for λD¹ (degrees 0,1,0)
+  -- and λD² (0,1,2,1,0), the only descriptions used here.
   idx : Nat → Nat → Nat
   idx u v = u * B.n + (if odd u then B.n ∸ 1 ∸ v else v)
 

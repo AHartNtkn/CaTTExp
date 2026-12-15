@@ -14,9 +14,10 @@
 --
 -- so CellOf S 𝒞 and AtomData S 𝒞 correspond (extend ∘ restrict ≃F id
 -- by `unique`, restrict ∘ extend = id on atoms up to ≈ by
--- `extend-atom`). `WithWords` states the same against any checked word
--- system (`WordSys`: words whose ν(S)-values are the atom boundaries),
--- e.g. the explicit ones of GlobeWords. Nothing is postulated.
+-- `extend-atom`). `WithWords` gives `extendW`, `extendW-atom`,
+-- `restrictW` against any checked word system (`WordSys`: words whose
+-- ν(S)-values are the atom boundaries), e.g. the explicit ones of
+-- GlobeWords; uniqueness is `unique`, which does not involve words. Nothing is postulated.
 ------------------------------------------------------------------------
 module CaTTExp.Strict.GrayTensor.Free.ShapeFree where
 

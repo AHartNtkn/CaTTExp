@@ -748,3 +748,4 @@ import CaTTExp.Strict.GrayTensor.CellwiseWords
 import CaTTExp.Strict.GrayTensor.GlobSends
 import CaTTExp.Strict.GrayTensor.GlobExist
 import CaTTExp.Strict.GrayTensor.GlobExistBim
+import CaTTExp.Strict.GrayTensor.GlobNat

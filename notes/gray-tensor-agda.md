@@ -155,6 +155,23 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    Forest–Mimram) only i, j ≤ 2 matter, and (b), (c) should be the interchange and identity axioms
    on χ, r, t (consumer: the PW thread).
 
+   **5d, first step done (globular shapes).** `GlobSends`: atom maps between globular shapes
+   (globS of a GData: globes, Batanin trees) send every generator to a generator (`Descent`: a
+   map sending ⟨x⟩ to ⟨x′⟩ sends ⟨s x⟩ to ⟨s x′⟩ and ⟨t x⟩ to ⟨t x′⟩, from s s = s t, t s = t t;
+   `reach`: every non-top generator of λDⁿ is a face one degree down; `Images.img`, `agree`: two
+   maps λDᵈ → globS D sending the top atom to the same ⟨k⟩ agree on all chains). `GlobExist`:
+   `GlobePairData` = κ₀(x, y) for all globe pairs with (K) ≃F-congruence, (D) src_{p+q} κ₀ ≈ κ₀ (a (p+q)-cell),
+   (B) the boundaries of κ₀(x, y) are the 5a attaching words of the top atom of λDᵖ ⊗ λDᵠ read with
+   the values κ₀(x⟨ι_a⟩, y⟨ι_b⟩) on its lower atoms. `GlobCell.cell`: for globular S, T and any
+   x, y, a functor ν(S ⊗ T) → ℰ with value κ₀(x⟨ι_k⟩, y⟨ι_l⟩) on each atom ⟨k⊗l⟩ (words: the top
+   words of λDᵖ ⊗ λDᵠ renamed along ν(ι_k ⊗ ι_l), which sends atoms to atoms here).
+   `GlobExistBim`: every bimorphism gives such data (`FromBim.globeData`), and `cell` recovers
+   Φ(x, y) on globular shapes (`Recover.recover`). Still open in 5d (GTEN): naturality of `cell`
+   in maps of shapes, and non-globular shapes (S ⊗ T itself, needed because bimorphisms quantify
+   over all shapes), where an atom map is not generator-to-generator and composite compatibility
+   (b) is needed; the general statement is the researcher prompt
+   `conjectures/outbox/crans-presentation-gray.md`.
+
 ## Interface agreed with the consumer (2026-12-14)
 
 - Carriers stay plain types with ≈ (no quotient); composability is up to ≈; composites are partial

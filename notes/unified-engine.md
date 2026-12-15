@@ -75,11 +75,11 @@ Each current rule is a sufficient condition for (COH) in one model class. The ta
 | (OP-inv), (OP-inv_S′) | the value is a path whose top letters are invertible in F(Δ, μ_γ) (cases (i)–(iii)) |
 | (INV-fac), (INV-fac_V) | a Gray cell with an invertible factor is invertible in F(Δ, μ_γ) along criterion (1) |
 | (INV-obj) | a Gray cell with all factors objects and all `inv` |
-| (PS-fac), (PS-fac_V) | the definition of ps, applied to an argument (premises relaxed from ps* to ps 2026-12-14, ledger S47) |
+| (PS-fac), (PS-fac_V) | the definition of ps, applied to an argument (premises relaxed from ps* to ps 2026-12-14, ledger S47). **Correction 2026-12-15:** not a condition in F(Δ, μ_γ), which has no `ps` relations. With β `ps`, not `inv`, α ⊗ β is not invertible in the quotient (Proposition U1.4(3)), so (PS-fac) is a separate kernel rule (`design-decisions.md` §6.7, Gap A) |
 | (OBJ-k) on coherences | the value lands in a hom into a `grpd_k` object, inverted by the relations |
 | (ORD) | the value is an inner coherence, and inner letters into an `ord`/`iord` target are inverted or trivial |
 | (INN-fac_S) | the split relation plus an invertible input inverts the inner interchanger (M6) |
-| the marks of (COH-ord) | F(Δ, μ) factors through 𝔉 when all objects are `ord`, so the two-tier rules apply |
+| the marks of (COH-ord) | F(Δ, μ) factors through 𝔉 when all objects are `ord`, so the two-tier rules apply. **Correction 2026-12-15:** only for the saturated quotient. The original-only F(Δ, μ) is not 𝔉 from degree 5 on (free-model r3/r4), so these rules are kept in the kernel (`design-decisions.md` §6.7, Gap B) |
 
 So the chapter-3 rules are **derived**: each is a lemma of the form "in F(Δ, μ), the value is invertible whenever …", and each soundness proof in `uniform-marks.md` §8 and `invertibility-markings.md` §2 is exactly that lemma. What is new is that the kernel rule is the predicate itself, and the lemmas become a decision procedure for it.
 
@@ -198,7 +198,7 @@ The side condition of (coh) is a test in the free object of the head's theory. T
 
 where μ_Δ^{eq} keeps only the **equational** object marks of Δ (`ord` and the splits). Invertibility marks (`inv`, `iord`, `grpd_k`) do not enter acceptance. They act only through U1. The reason is that inverting a generator of a pasting diagram can create loops: inverting f in the 2-disk α : f ⇒ g makes g a loop up to equivalence. Pasting contexts are required for coherences precisely because loop-free free objects are the ones whose strict and weak versions agree (spec §4.1).
 
-- **All objects `ord`.** The inner letters are identities, so F(Δ, μ) = 𝔉(Δ). This is (COH-ord), now an instance rather than a separate rule.
+- **All objects `ord`.** The inner letters are identities, so F(Δ, μ) = 𝔉(Δ). This is (COH-ord), now an instance rather than a separate rule. **Correction 2026-12-15:** this holds for the saturated quotient, which also kills inner letters on inverse-generated cells. With `inv` marks present as well, the original-only quotient is not 𝔉 from degree 5 on (free-model r3/r4 answers). The difference matters for the certificate presentation (`design-decisions.md` §6.7, Gap B).
 - **Split marks.** F(Δ, μ) = F_{V+S(Δ)}(Δ), as now.
 - **Mixed `ord` (E15).** F(Δ, μ) is F_{V+S(Δ)}(Δ) with the inner letters into the `ord` objects set to identities. This is E15's F_m(Γ). Its soundness is Theorem U1.1's factorization, as E15 already notes.
 

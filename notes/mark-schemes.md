@@ -361,7 +361,7 @@ The instance is a strict toy model, the Inv scheme over the endofunctions of Boo
 
 Not checked:
 - that the kernel's syntax denotes a signature (the unmarked kernel's soundness);
-- a syntax of evidence terms and the interpretation ⟦e⟧, so the induction of Theorem 9.5 itself is not formalized, only the operation for each case;
+- ~~a syntax of evidence terms and the interpretation ⟦e⟧~~ **now in `Schemes/Evidence.agda` (2026-12-15, T1M; honesty review passed)** for the fragment base ((S-mark)/(S-proj) on variables and their clause cells), (S-intro), closure certificates and (S-sub), over CertSyntax's abstract kernel: ⟦_⟧E : Evd Γ P t → (ρ : Env Γ) → Tow P (⟦t⟧ρ) by recursion on the evidence, with a Bi instance combining intro and the composition certificate. Not covered: projections of derived evidence, (S-∀), entailment certificates, (S-coh′), and substitutions whose marked images need derived evidence;
 - §9.2 certificates as syntax and their interpretation as coalgebras (now in `Schemes/CertSyntax.agda`, over an abstract kernel; see §9.2);
 - (S-coh′) as a certificate source;
 - uniqueness of the coalgebra map;

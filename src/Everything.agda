@@ -363,9 +363,11 @@ import CaTTExp.Gray.MarksTermJudge
 import CaTTExp.Gray.MarksEvSubst
 import CaTTExp.Gray.MarksTermFuel
 import CaTTExp.Gray.MarksTermClosure
+import CaTTExp.Gray.MarksMono
 import CaTTExp.Gray.MarkSchemes
 import CaTTExp.Schemes.Tower
 import CaTTExp.Schemes.CertSyntax
+import CaTTExp.Schemes.Evidence
 import CaTTExp.Gray.MarksSubst
 import CaTTExp.GrayDuality
 import CaTTExp.GrayDualityUniform
@@ -522,6 +524,7 @@ import CaTTExp.Uniform.FreeGray
 import CaTTExp.Uniform.KernelToy
 import CaTTExp.Uniform.InnerInv
 import CaTTExp.Uniform.CohCert
+import CaTTExp.Uniform.OptionB
 import CaTTExp.Uniform.Marks
 import CaTTExp.Uniform.OrdCoh
 import CaTTExp.Uniform.OrdClosure

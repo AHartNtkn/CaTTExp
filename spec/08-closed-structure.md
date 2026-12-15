@@ -20,7 +20,13 @@ Names follow `notes/conventions.md` §3.2: A\C has evaluation (A, A\C ▸ C), ta
   - *source:* some input of P, or of Q, is `grpd_1`. Sound by `notes/vestigial-review.md` Proposition 9.3: κ is then an equivalence;
   - *closure:* the mark survives every cut into L, R, P or Q (precomposition preserves inverted cells; a multi-input cut into a slot of P enlarges the block P), and every cut along κ (below) produces it;
   - *cells:* for a cell at a time slot, the mark is read on the cell itself, with its slot inside the curried target, never on its endpoints alone. Marked endpoints do not give a marked cell: the marked hom is not locally full (corrected C1″, `notes/conjectures/gray-vs-cartesian.md` researcher §7).
-  A witnessed introduction of the gap mark, from inverse data at generic mixed cells, is proposed and open (S53).
+  - *witnessed intro* (MIX-intro): for t : (A, W ▸ Z) (L, R curried into Z, blocks merged by the pair row),
+    ```
+    Γ, X : ⋆, Y : ⋆, a : (X, ⟦D¹⟧ ▸ A), b : (⟦D¹⟧, Y ▸ W)  ⊢  w : (inverse data for sq(t; a, b), as in inv-intro)
+    ───────────────────────────────────────────────────────────────────────────
+    Γ ⊢ t mix(A|W)
+    ```
+    where sq(t; a, b) : (X, ⟦D²⟧, Y ▸ Z) is t ∘ (a, b), read through the probe-pair row at ⟦D¹ ⊗ D¹⟧ and restricted along the L substitution σ_□ : D² → D¹ ⊗ D¹ that picks the generating square. X, Y, a, b are generic and w is an explicit term, the internal ∀ of (GRPD-intro) (§3.9, (S-∀)). Sound: two-sided Lemma L with the collapses q_{k,1}, q_{1,k}. Semantically exact: by C1′ the premise, read in a model over all X, Y, a, b, is equivalent to the mark; a term w need not exist whenever the mark holds, and such marks come through the other clauses. It derives the target clause at p = q = 1 and the source clause (the latter through L's coherences for the generic square's pasting and identity laws); the target clause at higher (p, q) stays a clause. Citation owed: completeness of the two Campion models (invertible iff the cell extends along σ_k), shared with (GRPD-intro). `notes/no-go-reexamined.md` §1.6, independent check §4.5.
 - **Substitution** is planar, as in a planar multicategory. An L substitution σ : Θ′ → Θ restricts a time slot along ⟦σ⟧, so composition inside a one-hole hom is L's coherence with its side condition (computed in V, with `ord` objects killed, chapter 2, §2.3).
 - **One sort of objects (decided 2026-12-14, `notes/design-decisions.md` §10; ledger S40).** The shapes ⟦Θ⟧ in multimap types are chapter 7's free objects, not a separate probe sort. Any object, a free object included, may stand in any input or output position, and context entries are unrestricted. The unit of the tensor is ⊤ = lim_ε, which is terminal (amendment A1: every multimap space into the unit is contractible, because ⊤ has `uni`), and ⟦D⁰⟧ ≃ ⊤ by Yoneda. The former two-sort reading, and the rule GB-shape that bridged it, are retired (§8.8).
 

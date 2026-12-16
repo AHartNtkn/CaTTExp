@@ -1,4 +1,9 @@
 ------------------------------------------------------------------------
+-- Full-support reference (ledger S71): stated over the full-support
+-- side condition (graySide / graySideD) and its mark judgment, not
+-- the spec's kernel (variable form, Gray.MarksBG). Kernel counterpart:
+-- CaTTExp.Binder.InitDesGExamples.
+--
 -- INIT beside DES (CaTTExp.Binder.InitDes): INIT's cells are inv, so
 -- their inverses are well typed. Every statement is `refl`, by the
 -- certified checker (CaTTExp.Binder.CheckWith) with the Gray mark

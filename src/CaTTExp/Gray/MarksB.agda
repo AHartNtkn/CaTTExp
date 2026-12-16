@@ -1,4 +1,9 @@
 ------------------------------------------------------------------------
+-- Full-support reference (ledger S71): stated over the full-support
+-- side condition (graySide / graySideD) and its mark judgment, not
+-- the spec's kernel (variable form, Gray.MarksBG). Kernel counterpart:
+-- CaTTExp.Gray.MarksBG.
+--
 -- The invertibility and pseudo marks of two-tier L (CaTTExp.Gray.Marks,
 -- notes/invertibility-markings.md §1.2) on binder syntax, with the
 -- destructor rules (ledger E4):

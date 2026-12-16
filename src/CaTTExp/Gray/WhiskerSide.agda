@@ -33,7 +33,7 @@ open import CaTTExp.Typing ∅ using (isOp; cattSide)
 import CaTTExp.Subst ∅ cattSide as Sb
 open import CaTTExp.Suspension ∅ using (Σctx; Σty; Σty[])
 open import CaTTExp.Gray.SingleHom ∅ using (objsΣ; endsTyΣ)
-open import CaTTExp.Gray.SingleHomSide using (op-side-gray)
+open import CaTTExp.Gray.SingleHomSide using (op-side; op-side-gray)
 open import CaTTExp.Gray.WhiskerSigma using (Σ-aL; Σ-BK; Σ-wK; Σ-ρsK; Σ-LK; Σ-lK; Σ-λsK)
 
 private
@@ -90,6 +90,15 @@ private
   side-at {Θ} {A₀ = arr B a b} P pos refl refl dt du dA iop =
     op-side-gray P pos dt du (endsOK-Σ Θ (arr B a b)) dA iop
 
+  -- The same, with the operation case itself as the conclusion.
+  op-at : ∀ {Θ Γ A₀ A t u} → Θ ⊢ps → T (0 <ℕ dimCtx Θ) → Σctx Θ ≡ Γ → Σty A₀ ≡ A →
+          Γ ⊢tm t ∶ A → Γ ⊢tm u ∶ A → dim A ≡ dimCtx Θ → T (isOp Γ A t u) →
+          T (opCase Γ A t u)
+  op-at {Θ} {A₀ = ⋆}         P pos refl refl dt du dA iop =
+    op-side P pos dt du (endsOK-Σ Θ ⋆) dA iop
+  op-at {Θ} {A₀ = arr B a b} P pos refl refl dt du dA iop =
+    op-side P pos dt du (endsOK-Σ Θ (arr B a b)) dA iop
+
 ------------------------------------------------------------------------
 -- Right whisker heads.
 
@@ -97,6 +106,20 @@ gside-BK0 : ∀ k → T (graySide (BK (suc k) 0) (aL (suc k)) (var (dbl (suc k))
 gside-BK0 k =
   side-at (D.BK-ps k 0) (pos-BK k 0) (Σ-BK k 0) (Σ-aL k) (gs-src k) (gz k)
           (trans (dim-aL (suc k)) (sym (D.dimCtx-BK k 0))) (D.op-BK0 (suc k))
+  where
+  gs-src : ∀ k → BK (suc k) 0 ⊢tm var (dbl (suc k)) ∶ aL (suc k)
+  gs-src k = var-wf (wBK (suc k) 0)
+               (trans (D.lk-BK-Sph (suc k) 0 (dbl (suc k)) (<-suc (dbl (suc k)) (suc (dbl (suc k))) (n<sn (dbl (suc k)))))
+                      (D.lk-Sph-s (suc k)))
+  gz : ∀ k → BK (suc k) 0 ⊢tm var (zK (suc k) 0) ∶ aL (suc k)
+  gz k = var-wf (wBK (suc k) 0) (D.lk-zK (suc k) 0)
+
+-- The operation case itself, for the composite heads (used for the
+-- variable-form side condition, Gray.DesSideG).
+gop-BK0 : ∀ k → T (opCase (BK (suc k) 0) (aL (suc k)) (var (dbl (suc k))) (var (zK (suc k) 0)))
+gop-BK0 k =
+  op-at (D.BK-ps k 0) (pos-BK k 0) (Σ-BK k 0) (Σ-aL k) (gs-src k) (gz k)
+        (trans (dim-aL (suc k)) (sym (D.dimCtx-BK k 0))) (D.op-BK0 (suc k))
   where
   gs-src : ∀ k → BK (suc k) 0 ⊢tm var (dbl (suc k)) ∶ aL (suc k)
   gs-src k = var-wf (wBK (suc k) 0)

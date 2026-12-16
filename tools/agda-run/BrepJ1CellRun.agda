@@ -15,7 +15,8 @@
 --
 -- Order: J1 J2 at d : c ⇛ c and at d : c ⇛ c′ over z ; s ⇒ z, and at
 -- d : a ⇛ a over f ; g ⇒ f; then J1 at d : a ⇛ a over f ⇒ f ; g and
--- f ; g ⇒ g ; f. About 90 minutes, peak under 13 GB with +RTS -c.
+-- f ; g ⇒ g ; f. Prints TTTTTTTT, 8 checks (2026-12-16; 99 min, peak
+-- residency 12.2 GB with +RTS -M13G -c).
 ------------------------------------------------------------------------
 module BrepJ1CellRun where
 open import CaTTExp.Prelude

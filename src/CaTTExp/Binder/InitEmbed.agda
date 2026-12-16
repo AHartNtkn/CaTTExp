@@ -15,6 +15,9 @@ module CaTTExp.Binder.InitEmbed
   (top? : Old.Signature.K 𝕊₀ → Bool)
   where
 
+open import CaTTExp.Binder.Signature using (Signature)
+
+
 open Old.Signature 𝕊₀
 
 initBinders : Binders K
@@ -41,4 +44,6 @@ initBase = record
 same : initSig initBase ≡ extend 𝕊₀ initBinders
 same = refl
 
-open CaTT 𝕊₀ initBinders public
+-- Constants have closed types (spec §1.1; ledger S70).
+module _ (closed : ∀ k → T (Signature.scTy? (extend 𝕊₀ initBinders) 0 (Signature.ty (extend 𝕊₀ initBinders) k))) where
+  open CaTT 𝕊₀ initBinders closed public

@@ -112,4 +112,4 @@ no-args = refl
 -- Conservativity over plain CaTT (no constants).
 
 open import CaTTExp.Binder.Embed using (module CaTT)
-open CaTT P.∅ (HS.specBinders (limColimSpec P.K)) using (tm-iff; ctx-iff; ty-iff; sub-iff) public
+open CaTT P.∅ (HS.specBinders (limColimSpec P.K)) (λ ()) using (tm-iff; ctx-iff; ty-iff; sub-iff) public

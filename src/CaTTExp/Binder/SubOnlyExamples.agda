@@ -37,9 +37,10 @@
 --     premise being the left whisker x ▹ β at a generic point x, inv;
 --     into Sub(L; ; ∅) always typed (no premises). εC, εC⁻, εC's left law
 --     typed and εC inv; ηC, ηC⁻, ηC's right law typed and inv; ⟨θ ▹ ι⟩
---     typed for θ : u ⇒ v between maps W → Core(L). At Loc(L), for θ
---     unmarked, both ηC and ⟨θ ▹ ι⟩ are rejected (k ≤ n: the hook does not see the premise
---     x ▹ (θ ▹ ι); ledger S64(c⁗)(ii⁗)). The side condition rejects
+--     typed for θ : u ⇒ v between maps W → Core(L), and at Loc(L) for θ
+--     unmarked (k ≤ n: the premise x ▹ (θ ▹ ι) is read by the hook as
+--     (x ▹ θ) ▹ ι; the domain is checked: x : W → W gets no mark). The
+--     side condition rejects
 --     Sub(L; [inv]; inv) at k = 1 and Sub(L; [], [inv]; ∅) at k = 1
 --     (levels needing naturality components), even for β inv. At k = 2:
 --     Sub(L; [], [inv]; ∅) typed iff β inv, Loc(L) for any β, εC there
@@ -339,11 +340,10 @@ _ : is-just (tyOf Γθc (introCAt sIntroC 0 TbC W (arr ⋆ W CoreL) (var 5) (var
                         (wh (var 7) (arr (arr ⋆ W CoreL) (var 5) (var 6)) L ιC))) ≡ true
 _ = refl
 
--- ηC is not a former where ⟨θ ▹ ι⟩ is not typable: at Loc(L) (k = 1 ≤
--- n = 1) its premise would be x ▹ (θ ▹ ι), which the term hook does not
--- see (x ▹ θ is a 1-cell between points of Loc(L), so (x ▹ θ) ▹ ι is
--- inv by SUB-mark); for θ not marked, ⟨θ ▹ ι⟩ and ηC are both rejected
--- there (ledger S64(c⁗)(ii⁗)).
+-- ηC at Loc(L) (k = 1 ≤ n = 1), θ : u ⇒ v unmarked: ⟨θ ▹ ι⟩'s premise
+-- is x ▹ (θ ▹ ι) inv for a generic point x, which the hook reads as
+-- (x ▹ θ) ▹ ι, a 1-cell between points of Loc(L) whiskered by ι (inv
+-- by SUB-mark). So ηC, ηC⁻, ηC's right law and ⟨θ ▹ ι⟩ are typed.
 Γθl : Ctx
 Γθl = Γ ▸ arr ⋆ W LocL ▸ arr ⋆ W LocL ▸ arr (arr ⋆ W LocL) (var 5) (var 6)
 
@@ -351,10 +351,24 @@ etaCTelL : Ctx
 etaCTelL = TbL ▸ tag ⋆ W ▸ tag (arr ⋆ W LocL) (var 5) ▸ tag (arr ⋆ W LocL) (var 6)
                ▸ tag (arr (arr ⋆ W LocL) (var 5) (var 6)) (var 7)
 
+θιL : Tm
+θιL = wh (var 7) (arr (arr ⋆ W LocL) (var 5) (var 6)) L ιL
+
 _ : is-just (tyOf Γθl (bnd sEtaC 1 etaCTelL ⟨⟩))
-  ∷ is-just (tyOf Γθl (introCAt sIntroC 1 TbL W (arr ⋆ W LocL) (var 5) (var 6)
-                        (wh (var 7) (arr (arr ⋆ W LocL) (var 5) (var 6)) L ιL)))
-  ∷ [] ≡ false ∷ false ∷ []
+  ∷ is-just (tyOf Γθl (bnd sEtaCI 1 etaCTelL ⟨⟩))
+  ∷ is-just (tyOf Γθl (bnd sEtaCR 1 etaCTelL ⟨⟩))
+  ∷ is-just (tyOf Γθl (introCAt sIntroC 1 TbL W (arr ⋆ W LocL) (var 5) (var 6) θιL))
+  ∷ [] ≡ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- the reassociated clause checks the domain (a pure function of the
+-- term): x ▹ (θ ▹ ι) with domain W (not a point) gets no mark, with
+-- domain ⊤ it gets inv, while (θ ▹ ι) for θ between maps from
+-- W into Loc(L) is not inv either (level 1 ≤ n, domain W ≠ ⊤)
+_ : SC.subMarksOf (SC.lwh W (var 8) θιL (SC.whTy (arr (arr ⋆ W LocL) (var 5) (var 6)) L ιL))
+  ∷ SC.subMarksOf (SC.lwh one (var 8) θιL (SC.whTy (arr (arr ⋆ W LocL) (var 5) (var 6)) L ιL))
+  ∷ SC.subMarksOf θιL
+  ∷ [] ≡ [] ∷ (minv ∷ []) ∷ [] ∷ []
 _ = refl
 
 -- The side condition rejects the cases needing naturality components.

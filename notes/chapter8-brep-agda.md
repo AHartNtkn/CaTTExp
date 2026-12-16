@@ -59,3 +59,4 @@ Open, owned by this thread (ledger S40):
 - (e3) Multimap entries of Δ whose input list contains a sort.
 - (e4) Λ, β and η on cells, and the inverse laws and coherence clauses, for the residual formers.
 - (e5) The gap marks (M4) as entry marks.
+- (e6) The probe corolla p_{Δ,Θ} and the probe row. Per `chapter8-brep.md` §7.9 (S49(f)), these become the mark clause (a′), "κ_n : T/⟦Dⁿ⟧ → lim_{(Dⁿ)°} const T is `inv`", rather than a translated corolla. This waits on the independent check of §7.9.

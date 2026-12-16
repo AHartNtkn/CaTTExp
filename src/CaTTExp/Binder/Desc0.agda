@@ -36,6 +36,9 @@
 -- "A_j is grpd₁" in Γ, judged by whatever mark judgment the kernel
 -- instance uses (FULL's mk device, CaTTExp.Binder.Full). asc is an
 -- encoding of that premise, not a construction; nothing else reads it.
+-- It is still an ordinary object former, so a term may use asc(A) as an
+-- object outside DESC₀. That is sound: asc(A) is interpreted as A, and
+-- its one argument premise is exactly that A is grpd₁.
 -- The side condition checks that S has the shape above, that the asc
 -- tags are asc(A_j) for S's own A_j, that p_j's tag type is E_j → A_j,
 -- and that no tag mentions a variable of the telescope (tags are data).

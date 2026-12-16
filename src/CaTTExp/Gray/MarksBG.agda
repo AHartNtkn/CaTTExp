@@ -32,6 +32,20 @@
 --   expressible (they are when the vertices are in the telescope Δ, as
 --   for BREP's θ-tags).
 --
+-- Every term t (of any shape: a variable, a coh, a constant, a former
+-- occurrence) also gets the marks `termMarks Γ t`, read as the marks of
+-- a variable entry are read: inv and ps directly (with (INV⇒PS) at
+-- hom-dimension ≥ 1), and grpd_k / trunc through the same entailments
+-- (`isGrpd`, `truncOK`). This is the hook for a clause of the mark
+-- judgment on arbitrary terms, such as FULL's (FULL-mark): c(p) ms for
+-- every point p through ι, whose subject c(p) is not a former
+-- occurrence (CaTTExp.Binder.FullBG; ledger S64(c⁗)(i)). The marks a
+-- term gets this way feed every other clause (the coh rules read them
+-- through γ's judgments, (OBJ-seg) through isGrpd). Its soundness is
+-- that of the clause chosen; MarksBGSubst asks it to be stable under
+-- substitution (TermStable). With termMarks = λ _ _ → [] the judgment
+-- is the one without the hook.
+--
 -- `mark` is the kernel's mark parameter, `Kernel` the binder kernel
 -- at the variable-form side condition with these marks.
 ------------------------------------------------------------------------
@@ -53,6 +67,7 @@ module CaTTExp.Gray.MarksBG
   (formerInv : NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → Binders.B bi → Nat →
                NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → NSyn.Sub (Old.Signature.K 𝕊₀) (Binders.B bi) →
                List (CaTTExp.Gray.MarksG.IP 𝕊₀ cc) → Bool)
+  (termMarks : NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → NSyn.Tm (Old.Signature.K 𝕊₀) (Binders.B bi) → List NSyn.Mark)
   where
 
 private
@@ -97,11 +112,15 @@ anyM p []       = false
 anyM p (m ∷ ms) = p m ∨ anyM p ms
 
 -- An object term entails grpd_k for some k ≤ h: a variable through its
--- entry, a former occurrence through formerMarks.
+-- entry, a former occurrence through formerMarks, any term through
+-- termMarks.
+isGrpd₀ : Ctx → Nat → Tm → Bool
+isGrpd₀ Γ h (var C)        = anyM (grpdLe h) (marksAt Γ C)
+isGrpd₀ Γ h (bnd b y Δ ts) = anyM (grpdLe h) (formerMarks b y Δ)
+isGrpd₀ Γ h _              = false
+
 isGrpd : Ctx → Nat → Tm → Bool
-isGrpd Γ h (var C)        = anyM (grpdLe h) (marksAt Γ C)
-isGrpd Γ h (bnd b y Δ ts) = anyM (grpdLe h) (formerMarks b y Δ)
-isGrpd Γ h _              = false
+isGrpd Γ h t = isGrpd₀ Γ h t ∨ anyM (grpdLe h) (termMarks Γ t)
 
 objRule : Ctx → Maybe Ty → Bool
 objRule Γ nothing  = false
@@ -141,25 +160,39 @@ cohRules Γ Θ A t u comps ts with dCtx Θ | dTy A | dTm t | dTm u
 ------------------------------------------------------------------------
 -- The judgments.
 
+-- The hook: inv and ps from termMarks, with (INV⇒PS) at hom-dimension
+-- ≥ 1 as for a variable.
+hookIP : Ctx → Tm → IP
+hookIP Γ t =
+  let i = minv ∈M termMarks Γ t
+  in ip i ((mps ∈M termMarks Γ t) ∨ (i ∧ hdAtLeast 1 (typeOf Γ t)))
+
+_⊔IP_ : IP → IP → IP
+a ⊔IP b = ip (jinv a ∨ jinv b) (jps a ∨ jps b)
+
 mutual
   judge : Ctx → Tm → IP
-  judge Γ (var x) =
+  judge Γ t = hookIP Γ t ⊔IP judgeC Γ t
+
+  -- The clauses of MarksB(G) proper.
+  judgeC : Ctx → Tm → IP
+  judgeC Γ (var x) =
     let i = (minv ∈M marksAt Γ x) ∨ objRule Γ (lookup Γ x)
         p = (mps ∈M marksAt Γ x) ∨ (i ∧ hdAtLeast 1 (lookup Γ x))
     in ip i p
-  judge Γ (bvar _ _) = ip false false
-  judge Γ (cst k) =
+  judgeC Γ (bvar _ _) = ip false false
+  judgeC Γ (cst k) =
     let A = typeOf Γ (cst k)
         i = objRule Γ A
     in ip i (i ∧ hdAtLeast 1 A)
-  judge Γ (coh Θ ⋆ γ) = ip false false
-  judge Γ (coh Θ (arr A t u) γ) =
+  judgeC Γ (coh Θ ⋆ γ) = ip false false
+  judgeC Γ (coh Θ (arr A t u) γ) =
     let comps = judgeSub Γ γ
         rs    = cohRules Γ Θ A t u comps (subL γ)
         ty'   = just (arr A t u [ γ ]ty)
         i     = fst rs ∨ objRule Γ ty'
     in ip i (hdAtLeast 1 ty' ∧ (snd rs ∨ i))
-  judge Γ (bnd b y Δ ts) =
+  judgeC Γ (bnd b y Δ ts) =
     let A  = typeOf Γ (bnd b y Δ ts)
         ms = formerMarks b y Δ
         i  = (minv ∈M ms) ∨ formerInv Γ b y Δ ts (judgeSub Γ ts) ∨ objRule Γ A
@@ -178,10 +211,13 @@ truncAt : Nat → Mark → Bool
 truncAt k (mtrunc j) = j <ℕ suc k
 truncAt k _          = false
 
+truncOK₀ : Ctx → Nat → Tm → Bool
+truncOK₀ Γ k (var C)        = anyM (truncAt k) (marksAt Γ C)
+truncOK₀ Γ k (bnd b y Δ ts) = anyM (truncAt k) (formerMarks b y Δ)
+truncOK₀ Γ k _              = false
+
 truncOK : Ctx → Nat → Tm → Bool
-truncOK Γ k (var C)        = anyM (truncAt k) (marksAt Γ C)
-truncOK Γ k (bnd b y Δ ts) = anyM (truncAt k) (formerMarks b y Δ)
-truncOK Γ k _              = false
+truncOK Γ k t = truncOK₀ Γ k t ∨ anyM (truncAt k) (termMarks Γ t)
 
 mark : Ctx → Mark → Tm → Bool
 mark Γ minv       t = jinv (judge Γ t)

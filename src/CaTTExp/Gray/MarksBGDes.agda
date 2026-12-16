@@ -53,12 +53,16 @@ desMarks _ _ _ = minv ∷ []
 desInv : Ctx → DesF → Nat → Ctx → Sub → List IP → Bool
 desInv _ _ _ _ _ _ = false
 
-open CaTTExp.Gray.MarksBG 𝕊₀ cc bi cellArgD desMarks desInv public using (mark; judge)
-module Kernel = CaTTExp.Gray.MarksBG.Kernel 𝕊₀ cc bi cellArgD desMarks desInv
+-- No clause on arbitrary terms (MarksBG's term hook is empty).
+noTermMarks : Ctx → Tm → List Mark
+noTermMarks _ _ = []
+
+open CaTTExp.Gray.MarksBG 𝕊₀ cc bi cellArgD desMarks desInv noTermMarks public using (mark; judge)
+module Kernel = CaTTExp.Gray.MarksBG.Kernel 𝕊₀ cc bi cellArgD desMarks desInv noTermMarks
 open import CaTTExp.Gray.DesSideWith 𝕊₀ (CaTTExp.Gray.SupportG.sideG 𝕊₀ cc) bi cellArgD using (sideD)
 private
-  module MS = CaTTExp.Gray.MarksBGSubst 𝕊₀ cc bi cellArgD desMarks desInv
-  module MK = CaTTExp.Gray.MarksBGKernel 𝕊₀ cc bi cellArgD desMarks desInv
+  module MS = CaTTExp.Gray.MarksBGSubst 𝕊₀ cc bi cellArgD desMarks desInv noTermMarks
+  module MK = CaTTExp.Gray.MarksBGKernel 𝕊₀ cc bi cellArgD desMarks desInv noTermMarks
   module RR = CaTTExp.Binder.Rename 𝕊 sideD mark
   module RS = CaTTExp.Binder.Subst 𝕊 sideD mark
 
@@ -74,6 +78,9 @@ fstab = MS.eq⇒stable (λ _ _ _ _ _ → refl)
 fistab : MS.FormerInvStable
 fistab _ ()
 
+tstab : MS.TermStable
+tstab _ _ _ _ ()
+
 ------------------------------------------------------------------------
 -- The kernel hypotheses, and substitution for the kernel + DES.
 
@@ -83,10 +90,10 @@ module _ (closed : Closed) where
     laws = CaTTExp.Binder.DesLaws.desLaws 𝕊₀
 
   markSub : RS.MarkSub
-  markSub {Γ} {Δ} {σ} {t} {A} {m} = MK.markSub closed laws fstab (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) {Γ} {Δ} {σ} {t} {A} {m}
+  markSub {Γ} {Δ} {σ} {t} {A} {m} = MK.markSub closed laws fstab (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) tstab {Γ} {Δ} {σ} {t} {A} {m}
 
   markRen : RR.MarkRen
-  markRen {Γ} {Γ′} {ρ} {t} {A} {m} = MK.markRen closed laws fstab (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) {Γ} {Γ′} {ρ} {t} {A} {m}
+  markRen {Γ} {Γ′} {ρ} {t} {A} {m} = MK.markRen closed laws fstab (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) tstab {Γ} {Γ′} {ρ} {t} {A} {m}
 
   -- Substitution in the kernel with destructors and its marks.
   tm[] : ∀ {Γ Δ t A σ} → Γ Kernel.⊢tm t ∶ A → Δ Kernel.⊢sub σ ∶ Γ → Δ Kernel.⊢tm t [ σ ]tm ∶ A [ σ ]ty

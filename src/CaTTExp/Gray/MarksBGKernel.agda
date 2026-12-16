@@ -14,7 +14,7 @@
 -- Module parameters, beyond the interface: constants are closed and
 -- the binder laws hold; formerMarks does not see a substitution of the
 -- telescope (FormerStable); the former clause is monotone and stable
--- (FormerInvStable).
+-- (FormerInvStable); the term hook termMarks is stable (TermStable).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Signature as Old
@@ -38,6 +38,7 @@ module CaTTExp.Gray.MarksBGKernel
   (formerInv : NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → Binders.B bi → Nat →
                NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → NSyn.Sub (Old.Signature.K 𝕊₀) (Binders.B bi) →
                List (CaTTExp.Gray.MarksG.IP 𝕊₀ cc) → Bool)
+  (termMarks : NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → NSyn.Tm (Old.Signature.K 𝕊₀) (Binders.B bi) → List NSyn.Mark)
   where
 
 private
@@ -46,11 +47,11 @@ private
 
 open Signature 𝕊
 open CaTTExp.Gray.MarksG 𝕊₀ cc using (IP; ip; jinv; jps)
-open import CaTTExp.Gray.MarksBG 𝕊₀ cc bi cellArg formerMarks formerInv
+open import CaTTExp.Gray.MarksBG 𝕊₀ cc bi cellArg formerMarks formerInv termMarks
 open import CaTTExp.Gray.DesSideWith 𝕊₀ (CaTTExp.Gray.SupportG.sideG 𝕊₀ cc) bi cellArg using (sideD)
 open CaTTExp.Binder.Laws 𝕊 using (Closed; BinderLaws)
-module MS = CaTTExp.Gray.MarksBGSubst 𝕊₀ cc bi cellArg formerMarks formerInv
-open MS using (Resp; SubD; FormerStable; FormerInvStable; isGrpd-[]; truncOK-[])
+module MS = CaTTExp.Gray.MarksBGSubst 𝕊₀ cc bi cellArg formerMarks formerInv termMarks
+open MS using (Resp; SubD; FormerStable; FormerInvStable; TermStable; isGrpd-[]; truncOK-[])
 module Fg = MS.Fg
 module F = Fg.F
 module R = Kernel
@@ -132,18 +133,29 @@ private
   tr→g j h g minv ()
   tr→g j h g mps ()
 
-  -- An image carrying the asked atom carries grpd at h.
+  -- An image carrying the asked atom carries grpd at h (through its
+  -- variable entry, its former marks, or the term hook).
+  g₀-g : ∀ Δ k h → T (k <ℕ suc h) → ∀ t → T (isGrpd₀ Δ k t) → T (isGrpd₀ Δ h t)
+  g₀-g Δ k h l (var C)        p = anyM-mono (grpdLe k) (grpdLe h) (grpdLe-up k h l) (marksAt Δ C) p
+  g₀-g Δ k h l (bnd b y Θ ts) p = anyM-mono (grpdLe k) (grpdLe h) (grpdLe-up k h l) (formerMarks b y Θ) p
+  g₀-g Δ k h l (bvar _ _)  ()
+  g₀-g Δ k h l (coh _ _ _) ()
+  g₀-g Δ k h l (cst _)     ()
+
+  t₀-g : ∀ Δ j h → T (grpdLe h (mtrunc j)) → ∀ t → T (truncOK₀ Δ j t) → T (isGrpd₀ Δ h t)
+  t₀-g Δ j h l (var C)        p = anyM-mono (truncAt j) (grpdLe h) (tr→g j h l) (marksAt Δ C) p
+  t₀-g Δ j h l (bnd b y Θ ts) p = anyM-mono (truncAt j) (grpdLe h) (tr→g j h l) (formerMarks b y Θ) p
+  t₀-g Δ j h l (bvar _ _)  ()
+  t₀-g Δ j h l (coh _ _ _) ()
+  t₀-g Δ j h l (cst _)     ()
+
   grpd-from : ∀ Δ h t m → T (grpdLe h m) → T (mark Δ m t) → T (isGrpd Δ h t)
-  grpd-from Δ h (var C)        (mgrpd k) l p = anyM-mono (grpdLe k) (grpdLe h) (grpdLe-up k h l) (marksAt Δ C) p
-  grpd-from Δ h (bnd b y Θ ts) (mgrpd k) l p = anyM-mono (grpdLe k) (grpdLe h) (grpdLe-up k h l) (formerMarks b y Θ) p
-  grpd-from Δ h (var C)        (mtrunc j) l p = anyM-mono (truncAt j) (grpdLe h) (tr→g j h l) (marksAt Δ C) p
-  grpd-from Δ h (bnd b y Θ ts) (mtrunc j) l p = anyM-mono (truncAt j) (grpdLe h) (tr→g j h l) (formerMarks b y Θ) p
-  grpd-from Δ h (bvar _ _)  (mgrpd k)  l ()
-  grpd-from Δ h (coh _ _ _) (mgrpd k)  l ()
-  grpd-from Δ h (cst _)     (mgrpd k)  l ()
-  grpd-from Δ h (bvar _ _)  (mtrunc j) l ()
-  grpd-from Δ h (coh _ _ _) (mtrunc j) l ()
-  grpd-from Δ h (cst _)     (mtrunc j) l ()
+  grpd-from Δ h t (mgrpd k) l p =
+    ∨-case {isGrpd₀ Δ k t} p (λ q → ∨-l (g₀-g Δ k h l t q))
+      (λ q → ∨-r {isGrpd₀ Δ h t} (anyM-mono (grpdLe k) (grpdLe h) (grpdLe-up k h l) (termMarks Δ t) q))
+  grpd-from Δ h t (mtrunc j) l p =
+    ∨-case {truncOK₀ Δ j t} p (λ q → ∨-l (t₀-g Δ j h l t q))
+      (λ q → ∨-r {isGrpd₀ Δ h t} (anyM-mono (truncAt j) (grpdLe h) (tr→g j h l) (termMarks Δ t) q))
   grpd-from Δ h t minv ()
   grpd-from Δ h t mps  ()
 
@@ -153,12 +165,17 @@ private
   truncAt-up k h l minv ()
   truncAt-up k h l mps ()
 
+  tt₀ : ∀ Δ j k → T (j <ℕ suc k) → ∀ t → T (truncOK₀ Δ j t) → T (truncOK₀ Δ k t)
+  tt₀ Δ j k l (var C)        p = anyM-mono (truncAt j) (truncAt k) (truncAt-up j k l) (marksAt Δ C) p
+  tt₀ Δ j k l (bnd b y Θ ts) p = anyM-mono (truncAt j) (truncAt k) (truncAt-up j k l) (formerMarks b y Θ) p
+  tt₀ Δ j k l (bvar _ _)  ()
+  tt₀ Δ j k l (coh _ _ _) ()
+  tt₀ Δ j k l (cst _)     ()
+
   trunc-from : ∀ Δ k t m → T (truncAt k m) → T (mark Δ m t) → T (truncOK Δ k t)
-  trunc-from Δ k (var C)        (mtrunc j) l p = anyM-mono (truncAt j) (truncAt k) (truncAt-up j k l) (marksAt Δ C) p
-  trunc-from Δ k (bnd b y Θ ts) (mtrunc j) l p = anyM-mono (truncAt j) (truncAt k) (truncAt-up j k l) (formerMarks b y Θ) p
-  trunc-from Δ k (bvar _ _)  (mtrunc j) l ()
-  trunc-from Δ k (coh _ _ _) (mtrunc j) l ()
-  trunc-from Δ k (cst _)     (mtrunc j) l ()
+  trunc-from Δ k t (mtrunc j) l p =
+    ∨-case {truncOK₀ Δ j t} p (λ q → ∨-l (tt₀ Δ j k l t q))
+      (λ q → ∨-r {truncOK₀ Δ k t} (anyM-mono (truncAt j) (truncAt k) (truncAt-up j k l) (termMarks Δ t) q))
   trunc-from Δ k t (mgrpd _) ()
   trunc-from Δ k t minv ()
   trunc-from Δ k t mps ()
@@ -172,10 +189,10 @@ private
 
 private
   self : ∀ Γ x m → T (m ∈M marksAt Γ x) → T (mark Γ m (var x))
-  self Γ x minv       p = ∨-l p
-  self Γ x mps        p = ∨-l p
-  self Γ x (mgrpd k)  p = anyM-∈ (grpdLe k) (marksAt Γ x) (mgrpd k) p (lt-self k)
-  self Γ x (mtrunc k) p = anyM-∈ (truncAt k) (marksAt Γ x) (mtrunc k) p (lt-self k)
+  self Γ x minv       p = ∨-r {minv ∈M termMarks Γ (var x)} (∨-l p)
+  self Γ x mps        p = ∨-r {jps (hookIP Γ (var x))} (∨-l p)
+  self Γ x (mgrpd k)  p = ∨-l (anyM-∈ (grpdLe k) (marksAt Γ x) (mgrpd k) p (lt-self k))
+  self Γ x (mtrunc k) p = ∨-l (anyM-∈ (truncAt k) (marksAt Γ x) (mtrunc k) p (lt-self k))
 
   all-self : ∀ Γ x ms → (∀ m → T (m ∈M ms) → T (m ∈M marksAt Γ x)) →
              T (all (λ m → mark Γ m (var x)) ms)
@@ -219,10 +236,10 @@ private
 ------------------------------------------------------------------------
 -- The theorems.
 
-module _ (closed : Closed) (laws : BinderLaws) (fstab : FormerStable) (fistab : FormerInvStable) where
+module _ (closed : Closed) (laws : BinderLaws) (fstab : FormerStable) (fistab : FormerInvStable) (tstab : TermStable) where
 
   private
-    module Th = MS.Theorem closed laws fstab fistab
+    module Th = MS.Theorem closed laws fstab fistab tstab
 
   -- Resp from a mark-respecting substitution.
   module _ {Γ Δ σ} (sd : Δ R.⊢sub σ ∶ Γ) where
@@ -247,8 +264,8 @@ module _ (closed : Closed) (laws : BinderLaws) (fstab : FormerStable) (fistab : 
     fst (Th.judge-[] (Fg.forget-tm mark d) (Th.subD (Fg.forget-sub mark sd)) (resp sd)) p
   markSub {Γ} {Δ} {σ} {t} {A} {mps} sd d p =
     snd (Th.judge-[] (Fg.forget-tm mark d) (Th.subD (Fg.forget-sub mark sd)) (resp sd)) p
-  markSub {Γ} {Δ} {σ} {t} {A} {mgrpd k}  sd d p = isGrpd-[] fstab (resp sd) k t p
-  markSub {Γ} {Δ} {σ} {t} {A} {mtrunc k} sd d p = truncOK-[] fstab (resp sd) k t p
+  markSub {Γ} {Δ} {σ} {t} {A} {mgrpd k}  sd d p = isGrpd-[] fstab tstab (Th.subD (Fg.forget-sub mark sd)) (resp sd) k t p
+  markSub {Γ} {Δ} {σ} {t} {A} {mtrunc k} sd d p = truncOK-[] fstab tstab (Th.subD (Fg.forget-sub mark sd)) (resp sd) k t p
 
   ----------------------------------------------------------------------
   -- Renaming.
@@ -288,5 +305,5 @@ module _ (closed : Closed) (laws : BinderLaws) (fstab : FormerStable) (fistab : 
   markRen : RR.MarkRen
   markRen {Γ} {Γ′} {ρ} {t} {A} {minv} r d p = fst (Th.judge-[] (Fg.forget-tm mark d) (ren-D r) (respR r)) p
   markRen {Γ} {Γ′} {ρ} {t} {A} {mps}  r d p = snd (Th.judge-[] (Fg.forget-tm mark d) (ren-D r) (respR r)) p
-  markRen {Γ} {Γ′} {ρ} {t} {A} {mgrpd k}  r d p = isGrpd-[] fstab (respR r) k t p
-  markRen {Γ} {Γ′} {ρ} {t} {A} {mtrunc k} r d p = truncOK-[] fstab (respR r) k t p
+  markRen {Γ} {Γ′} {ρ} {t} {A} {mgrpd k}  r d p = isGrpd-[] fstab tstab (ren-D r) (respR r) k t p
+  markRen {Γ} {Γ′} {ρ} {t} {A} {mtrunc k} r d p = truncOK-[] fstab tstab (ren-D r) (respR r) k t p

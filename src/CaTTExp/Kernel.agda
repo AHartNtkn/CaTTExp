@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- The integrated kernel (review blind spot 5, ledger S75): one binder
+-- The integrated kernel (review blind spot 5, ledger S77): one binder
 -- signature with every binding former the Agda development encodes for
 -- the spec's kernel, at the spec's side condition and mark judgment,
 -- with one certified checker. This is the module the native checker
@@ -36,6 +36,7 @@
 --   formerMarks  kd _                  inv   (DES), (DES-inv)
 --                kb β, β⁻, η, η⁻,     inv   BREP's comparison cells
 --                   cone, cone⁻              (head marks, spec §4)
+--                kr β, β⁻, η, η⁻       inv   residual BREP's (K-I5)
 --                kg gsq_j              inv   (DESC₀)
 --                kb ∀ at pt with θ = X_k     the marks of the sort X_k
 --                                            (BREP-mark at an object:
@@ -43,24 +44,34 @@
 --                kb Λ at pt whose body is    inv   (BREP-mark at the
 --                   an operation o of Δ             generic operation)
 --                   marked inv, with Δ-free source
---   formerInv    none (constantly false).
+--                kb ∀ at pt, θ = X, Δ an     trunc n  (T-init; n from
+--                   algebra signature with          the sources' levels,
+--                   targets X                       K-I3)
+--                kb ∀ at a non-pt diagram    trunc n  (T-lim, lim only:
+--                   with Δ empty                    n from the vertices;
+--                                                   ⊤ = lim_ε is trunc 0,
+--                                                   i.e. contractible)
+--   formerInv    kb Λ at pt whose body is the generic operation
+--                π_{X,Δ} ; o with o marked inv (BREP-mark at an
+--                operation with source X, K-I2).
+--   termMarks    none (FULL-mark's hook: S77(f)).
 --
 -- Truncation is defined (spec §9, S74): `C : ⋆^{≤n}` is the telescope
 -- (C : ⋆)^{grpd}, fill_C : u₀ → v₀ over a finite limit; the kernel has
--- no truncation mark of its own. MarksBG still reads an `mtrunc` mark
--- if one is declared; the cross-check's exported contexts carry none
--- (checker/src/agda.rs refuses to export one).
+-- no truncation mark of its own. The mtrunc marks above feed (OBJ-k)
+-- only; the cross-check claims typing and inv verdicts, so (T-init) and
+-- (T-lim) are checked there only through their inv consequences.
 --
 -- What is NOT in this signature, and why (each an open ledger item):
---   * FULL (CaTTExp.Binder.Full) — waits on FullConstruction accepting
---     ⊤ = lim_ε (a topB? parameter, being added by the FULL thread);
---   * SUB — its binder syntax is not encoded in Agda (S64(c⁗)(ii′));
+--   * FULL and SUB (CaTTExp.Binder.Full, CaTTExp.Binder.Sub): merged in
+--     their own modules, wiring here is S77(f);
 --   * pseudo limits — BREP's diagrams are unmarked pure contexts, so
 --     inv-marked diagram arrows (the native checker's pseudo limits,
 --     DESC₀'s comparison into the pseudo pullback) have no encoding;
---   * the clauses (LAM-inv), (FULL-mark), chapter 8's A1/C1′/(a′) and
---     the evidence layer (§3.7); and BREP-mark at operations with
---     source X (whose body is π_{X,Δ} ; o).
+--   * the clauses (LAM-inv) (K-I4: the judgment does not see bodies
+--     under binders), (FULL-mark), chapter 8's A1/C1′/(a′) and the
+--     evidence layer (§3.7);
+--   * T-init / T-lim at variable sources and products (K8, S77(b)).
 --
 -- Admissibility. The checker (`infer`) is certified for this signature
 -- as is: every `just` carries a derivation of Kernel's typing judgment
@@ -324,6 +335,9 @@ isBV00 : Tm → Bool
 isBV00 (bvar zero zero) = true
 isBV00 _                = false
 
+bv00-eq : ∀ t → T (isBV00 t) → t ≡ bvar zero zero
+bv00-eq (bvar zero zero) _ = refl
+
 isZ : Maybe Nat → Bool
 isZ (just zero) = true
 isZ _           = false
@@ -340,7 +354,10 @@ mutual
   formerMarks b y Δ = baseMarks b y Δ ++ tMarks b y Δ
 
   tMarks : KF → Nat → Ctx → List Mark
-  tMarks (kb (brep kAll Θ)) y Δ = if isPt Θ then tinitM Δ else toM (tlim Δ)
+  -- (T-lim) is a clause on lim (Δ empty): the telescope is exactly
+  -- the θ-tags.
+  tMarks (kb (brep kAll Θ)) y Δ =
+    if isPt Θ then tinitM Δ else (if len Δ ==ℕ P.len Θ then toM (tlim Δ) else [])
   tMarks _                  y Δ = []
 
   truncTm : Tm → Maybe Nat
@@ -363,7 +380,7 @@ mutual
   tinitE (Δ ▸[ _ ] A) = tinitA Δ A
 
   tinitA : Ctx → Ty → Maybe Nat
-  tinitA Δ             (arr ⋆ s _)         = maxM (tinitE Δ) (srcT s)
+  tinitA Δ             (arr ⋆ s t)         = if isBV00 t then maxM (tinitE Δ) (srcT s) else nothing
   tinitA Δ             (arr (arr _ _ _) _ _) = nothing
   tinitA ε             ⋆                   = just 2
   tinitA (_ ▸[ _ ] _)  ⋆                   = nothing
@@ -414,11 +431,15 @@ formerInv : Ctx → KF → Nat → Ctx → Sub → List (CaTTExp.Gray.MarksG.IP 
 formerInv _ (kb (brep kLam Θ)) y Tel _ _ = isPt Θ ∧ genOp Tel
 formerInv _ _                  _ _   _ _ = false
 
-open CaTTExp.Gray.MarksBG 𝕊₀ cc bi cellArg formerMarks formerInv public using (mark; judge; anyM)
+-- No clause on arbitrary terms yet (FULL-mark's hook: ledger S77(f)).
+noTermMarks : Ctx → Tm → List Mark
+noTermMarks _ _ = []
+
+open CaTTExp.Gray.MarksBG 𝕊₀ cc bi cellArg formerMarks formerInv noTermMarks public using (mark; judge; anyM)
 open import CaTTExp.Gray.DesSideWith 𝕊₀ (CaTTExp.Gray.SupportG.sideG 𝕊₀ cc) bi cellArg public using (sideD)
 
 -- The typing judgment of the integrated kernel.
-module Kernel = CaTTExp.Gray.MarksBG.Kernel 𝕊₀ cc bi cellArg formerMarks formerInv
+module Kernel = CaTTExp.Gray.MarksBG.Kernel 𝕊₀ cc bi cellArg formerMarks formerInv noTermMarks
 
 -- Its certified checker.
 module Check = CaTTExp.Binder.CheckWith 𝕊 sideD mark
@@ -445,8 +466,8 @@ sound Γ t A p with infer Γ t
 open CaTTExp.Binder.Laws 𝕊 using (Closed; BinderLaws)
 
 private
-  module MS = CaTTExp.Gray.MarksBGSubst 𝕊₀ cc bi cellArg formerMarks formerInv
-  module MK = CaTTExp.Gray.MarksBGKernel 𝕊₀ cc bi cellArg formerMarks formerInv
+  module MS = CaTTExp.Gray.MarksBGSubst 𝕊₀ cc bi cellArg formerMarks formerInv noTermMarks
+  module MK = CaTTExp.Gray.MarksBGKernel 𝕊₀ cc bi cellArg formerMarks formerInv noTermMarks
   module RS = CaTTExp.Binder.Subst 𝕊 sideD mark
   module RR = CaTTExp.Binder.Rename 𝕊 sideD mark
 
@@ -644,7 +665,9 @@ private
   tinitE-[] ε                               σ = from-nothing
   tinitE-[] (ε ▸[ _ ] ⋆)                    σ = unchanged
   tinitE-[] ((_ ▸[ _ ] _) ▸[ _ ] ⋆)         σ = from-nothing
-  tinitE-[] (Δ ▸[ _ ] arr ⋆ s _)            σ = maxM-grows (tinitE-[] Δ σ) (srcT-[] s σ)
+  tinitE-[] (Δ ▸[ _ ] arr ⋆ s t)            σ with isBV00 t in e
+  ... | false = from-nothing
+  ... | true rewrite bv00-eq t (subst T (sym e) tt) = maxM-grows (tinitE-[] Δ σ) (srcT-[] s σ)
   tinitE-[] (Δ ▸[ _ ] arr (arr _ _ _) _ _)  σ = from-nothing
 
   tlim-[] : ∀ Δ σ → Grows (tlim Δ) (tlim (Δ [ σ ]tel))
@@ -676,7 +699,9 @@ private
   tMarks-[] : ∀ b y Δ σ → LC σ → GrowsL (tMarks b y Δ) (tMarks b y (Δ [ σ ]tel))
   tMarks-[] (kb (brep kAll Θ)) y Δ σ l with isPt Θ
   ... | true  = tinitM-[] Δ σ l
-  ... | false = toM-grows (tlim-[] Δ σ)
+  ... | false rewrite len-tel[] Δ σ with len Δ ==ℕ P.len Θ
+  ...   | true  = toM-grows (tlim-[] Δ σ)
+  ...   | false = same
   tMarks-[] (kb (brep kLeg   _)) y Δ σ l = same
   tMarks-[] (kb (brep kLam   _)) y Δ σ l = same
   tMarks-[] (kb (brep kBeta  _)) y Δ σ l = same
@@ -709,6 +734,9 @@ fstab b y Δ σ l p q
   grow-any p (anyM p (baseMarks b y Δ)) (tMarks-[] b y Δ σ l)
            (subst T (anyM-++ p (baseMarks b y Δ) (tMarks b y Δ)) q)
 
+tstab : MS.TermStable
+tstab _ _ _ _ ()
+
 fistab : MS.FormerInvStable
 fistab {σ = σ} {b = kb (brep kLam D)} {Θ = Tel} _ h =
   ∧T′ (∧-fst {isPt D} h) (genOp-[] Tel σ (∧-snd {isPt D} h))
@@ -736,11 +764,11 @@ module Admissible (laws : BinderLaws) where
 
   markSub : RS.MarkSub
   markSub {Γ} {Δ} {σ} {t} {A} {m} =
-    MK.markSub closed laws fstab (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) {Γ} {Δ} {σ} {t} {A} {m}
+    MK.markSub closed laws fstab (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) tstab {Γ} {Δ} {σ} {t} {A} {m}
 
   markRen : RR.MarkRen
   markRen {Γ} {Γ′} {ρ} {t} {A} {m} =
-    MK.markRen closed laws fstab (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) {Γ} {Γ′} {ρ} {t} {A} {m}
+    MK.markRen closed laws fstab (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) tstab {Γ} {Γ′} {ρ} {t} {A} {m}
 
   tm[] : ∀ {Γ Δ t A σ} → Γ Kernel.⊢tm t ∶ A → Δ Kernel.⊢sub σ ∶ Γ → Δ Kernel.⊢tm t [ σ ]tm ∶ A [ σ ]ty
   tm[] = RS.tm[] closed laws (λ {Γ} {Γ′} {ρ} {t} {A} {m} → markRen {Γ} {Γ′} {ρ} {t} {A} {m})

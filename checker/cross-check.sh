@@ -14,11 +14,24 @@ python3 bench/gen.py bench/gen
 # The integrated kernel (CaTTExp.Kernel; blind spot 5, ledger S77): every
 # accepted check of the vignettes whose syntax the Agda kernel has, as
 # `checks Γ t A`, and every inv verdict on its subterms, proved by
-# evaluation (`all-agree`). Run without (LAM-inv) on initial models, which
-# the Agda mark judgment lacks (notes/integrated-kernel.md, seam K-I4);
-# what is not exported is listed by KEXPORT_VERBOSE=1.
-./target/release/kcheck --quiet --no-lam-inv --agda-kernel agda/KernelCross.agda \
-  vignettes/[012]*.ktt > /dev/null
+# evaluation (`all-agree`). Run without (LAM-inv), which the Agda mark
+# judgment lacks (it does not judge bodies under binders:
+# notes/integrated-kernel.md, seam K-I4). Without it the native checker
+# rejects exactly the three checks below (two over limits, one over an
+# initial model); any other rejection fails this script. What is not
+# exported is listed by KEXPORT_VERBOSE=1.
+expected='04-limits.ktt:38
+09-lam-inv.ktt:24
+09-lam-inv.ktt:40'
+out=$(./target/release/kcheck --quiet --no-lam-inv --agda-kernel agda/KernelCross.agda \
+  vignettes/[012]*.ktt 2>&1) || true
+got=$(printf '%s\n' "$out" | grep 'FAILED' | grep -o '[0-9][0-9]-[a-z-]*\.ktt:[0-9]*' | sort)
+if [ "$got" != "$expected" ]; then
+  echo "kernel export: rejections without (LAM-inv) differ from the expected three:" >&2
+  printf '%s\n' "$got" >&2
+  exit 1
+fi
+printf '%s\n' "$out" | grep '^wrote ' || { echo "kernel export: no module written" >&2; exit 1; }
 cd agda
 LC_ALL=C.UTF-8 agda +RTS -M12G -RTS KcheckCross.agda
 LC_ALL=C.UTF-8 agda +RTS -M12G -RTS KernelCross.agda

@@ -17,17 +17,16 @@ The external blind-spot review (2026-12-16, point 5, "island drift") found that 
 - **Marks.** The kernel's judgment `Gray/MarksBG`. Its former clauses are:
   - head marks: (DES), BREP's β/η/cone cells and their inverses, residual β/η, DESC₀'s square;
   - (O-init): the sort's marks at ∀ over pt;
-  - (T-init) and (T-lim), on the part of a telescope the former can read (§3, K-I3);
+  - (T-init) at ∀ over pt with operation targets X, and (T-lim) at lim (∀ at a non-pt diagram with Δ empty), on the terms the former can read (§3, K-I3, K-I12);
   - (BREP-mark): Λ at an inv operation entry, both forms, the body Δ-free or π_{X,Δ} ; o (K-I2);
   - ⊤ = lim_ε is contractible (`mtrunc 0`).
 - **Checker.** `CheckWith 𝕊 sideD mark` is certified, and `sound` turns a `true` into a derivation of `MarksBG.Kernel`.
 - **Admissibility.** `FormerStable` (monotone, §3) and `FormerInvStable` are proved for every clause. So `Admissible laws` gives MarkVar, MarkSub, MarkRen and substitution `tm[]`, relative to the binder laws of the interface. These laws are open for BREP (S52(b1)) and not proved for BrepMM or DESC₀.
 
 **Not in the module:**
-- FULL: the FULL thread's branch adds `topB?` (K-I7). It joins when that branch merges.
-- SUB.
+- FULL and SUB: both are merged in their own modules (`Binder/FullOnly`, `Binder/SubOnly`); wiring them in is §5 item 6.
 - Pseudo limits (K-I8).
-- (LAM-inv) on initial models (K-I4).
+- (LAM-inv), over limits and over initial models (K-I4).
 - FULL-mark, A1/C1′/(a′) and the evidence layer.
 
 ## 2. The cross-check
@@ -49,7 +48,7 @@ What the export translates:
 - The unit point tt ↦ Λ into ⊤ = lim_ε (K-I10).
 - Since PR 1032, `trunc n` claims carry witness atoms `Mm::TrW(n, ctr)` over P_{n+2}(C), a Lim built by `Checker::pn`. Those are the terms to map when the export widens to truncation.
 
-`checker/cross-check.sh` runs it over vignettes 01–21. On 2026-12-16 all claims agree: **138 checks and 1458 inv verdicts**. The run is `--no-lam-inv`, because the Agda judgment lacks (LAM-inv) on initial models (K-I4).
+`checker/cross-check.sh` runs it over vignettes 01–21. On 2026-12-16 all claims agree: **138 checks and 1458 inv verdicts**. The run is `--no-lam-inv`, because the Agda judgment lacks (LAM-inv) (K-I4). Without it the native checker rejects exactly three checks: 04-limits:38 and 09-lam-inv:24 (LAM-inv over a limit) and 09-lam-inv:40 (over an initial model). The script fails if the set of rejections is any other. The claims are typing and inv verdicts; truncation marks are never claimed, so (T-init) and (T-lim) are checked only through their inv consequences ((OBJ-k) at level ≥ 1).
 
 These are not exported, with their counts and the reason printed by `KEXPORT_VERBOSE=1`:
 - pseudo limits (10);
@@ -90,7 +89,7 @@ Fixed:
 
 The Agda clause reads sources and vertices that are variable-free, Δ-free former occurrences. The native checker also reads variables' marks and finite products (K8). This gap is recorded, not closed: former marks do not see Γ (§5).
 
-**K-I4 ((LAM-inv) on initial models is not expressible in MarksBG).** Λ on cells over μ is inv when every body cell is inv, which is a judgment under the binder. MarksBG's `formerInv` sees only the arguments' judgments. 09-lam-inv:40 is the one check that needs it. Its native verdicts disagree (5 inv claims), and the check does not type in Agda. With `--no-lam-inv` the native checker rejects it, and all else agrees. Open (§5).
+**K-I4 ((LAM-inv) on initial models is not expressible in MarksBG).** Λ on cells over μ is inv when every body cell is inv, which is a judgment under the binder. MarksBG's `formerInv` sees only the arguments' judgments. This holds for (LAM-inv) over limits as much as over μ. Three checks need it (04-limits:38, 09-lam-inv:24, 09-lam-inv:40). With (LAM-inv) on, 09-lam-inv:40's native verdicts disagree (5 inv claims) and it does not type in Agda. The other two are η over a limit, which Agda's BREP lacks anyway (K-I11), so they are skipped before (LAM-inv) matters. With `--no-lam-inv` the native checker rejects all three, and all else agrees. Open (§5).
 
 **K-I5 (residual β/η had no head marks).** inv_l(cute(l; b)) in 15-multimaps needs ε inv. The native checker marks it, and so does the spec ("the head marks of BREP's comparison cells"). `Kernel`'s former marks covered BREP's β/η but not BrepMM's residual ones. Fixed.
 
@@ -106,6 +105,8 @@ The Agda clause reads sources and vertices that are variable-free, Δ-free forme
 
 **K-I11 (β, η and Λ on cells only at pt in Agda).** Native β/η over limits (`BetaCL`, `Eta` at non-pt diagrams) and Λ on cells over limits have no Agda former. 7 checks are skipped.
 
+**K-I12 (T-lim fired beyond lim; T-init ignored targets).** Found by the honesty review of PR 1042. The (T-lim) clause ran over the whole telescope of ∀ at any non-pt diagram, Δ included, and read an operation `s → X` of Δ as if it were a vertex. So ∀_{(X, z : ⊤ → X)}.(⊤, ⊤) at a two-point diagram got `mtrunc 0`, which spec (T-lim) does not give (it is a rule on lim, Δ empty). Fixed: the clause fires only when the telescope's length is the diagram's (Δ empty); stability uses `len-tel[]`. Likewise (T-init) now asks every operation's target to be X (`isBV00 t`), as the spec does; the kernel's typing had rejected the probes anyway. Re-checked: the reviewer's probe `d2-marks` no longer holds.
+
 **Export bugs (fixed, not kernel findings).**
 - Closed-term memos were keyed across files, which mixed up heads: 65 → 20 failures on the first run.
 - The DES sphere (K-I6).
@@ -117,12 +118,12 @@ The Agda clause reads sources and vertices that are variable-free, Δ-free forme
 
 ## 5. Open items (owner: this thread unless stated)
 
-1. **(LAM-inv) in MarksBG** (K-I4). Mark judgments under a binder: judge the opened body in Γ ⧺ openTel Δ, with substitution stability through the opening. Then drop `--no-lam-inv` from the cross-check.
+1. **(LAM-inv) in MarksBG** (K-I4), over limits and over initial models. Mark judgments under a binder: judge the opened body in Γ ⧺ openTel Δ, with substitution stability through the opening. Then drop `--no-lam-inv` from the cross-check.
 2. **Former marks that see Γ** (K-I3 remainder). T-init/T-lim at variable sources and products. This needs `formerMarks` to take the context, with monotone stability through `Resp`.
 3. **Polarity diagrams** (K-I9): a cone shape for diagrams with composite boundaries in Agda's BREP.
 4. **Pseudo limits** (K-I8): marked diagram entries in Agda's BREP.
 5. **β/η/Λ-on-cells over general diagrams** (K-I11).
-6. **FULL** in `Kernel` after the FULL branch merges (K-I7). SUB after its encoding (S64(c⁗)(ii′)).
+6. **FULL and SUB** in `Kernel` (K-I7). Both encodings are merged (PRs 1043, 1044, 1046): FULL's term hook (FULL-mark) becomes Kernel's `termMarks`, and FullConstruction/SUB's construction join `KF` as two more families.
 7. **Negative controls.** The checker thread records rejected `fail` items in `Elab.rejected` (label, Γ, A, t). This is on its branch and ships after PR 1032. Then the export claims `checks Γ t A ≡ false` for each.
 8. **S76(a) remainder.** The unfolding theorem for `MarksBG.Kernel` with a sealed head as a former with stored marks (opq-mark), so that OBJ-k, INV-obj and INV⇒PS are discharged on the kernel's own judgment. The template is `MarksBGSubst.judge-[]`, case by case, with `cohRules-μ` for (COH). The obstacle is goodness of sealed occurrences *inside types*, which (OBJ-k) reads: an object-valued sealed head at the 0-target of a variable's type. That needs either presupposition for the extended kernel, or an induction indexed by the context derivation, so that the occurrence's arguments are typed in Γ and not in a prefix.
 9. **Unit of ⊗** (K-I10). Spec §8.1 (one sort, S40) makes the unit ⊤ = lim_ε, and tt : (▸ ⊤) is (GB-unit). So BrepGB's reading of ⟦D⁰⟧ as I is the outlier, and the fix is on the Agda side. Either BrepGB's unit becomes ⊤, which needs a map ⟪L, ⊤, R⟫ → ⟪L, R⟫ that BrepMM lacks, or the unit-row goals are stated against I and transported along A1.

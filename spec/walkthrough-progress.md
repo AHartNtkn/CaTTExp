@@ -7,7 +7,7 @@ Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026
 ## Chapter 0. Principles
 
 - [x] 0.1 What the system is about
-  - Q (Anthony): is "lax transformations as 2-cells" a truncation at dimension 2, like (∞,2) ⊂ (∞,ω)? Answered: no; laxness is an orientation axis, not a dimension axis, and every level of Fun^lax is lax (maps A ⊗ Dⁱ → B). The more general direction is uniform L (directed interchange inside objects too), which the kernel takes. Worked picture of D¹ × D¹ vs D¹ ⊗ D¹ and of a lax modification given.
+  - Q (Anthony): is "lax transformations as 2-cells" a truncation at dimension 2, like (∞,2) ⊂ (∞,ω)? Answered: no; laxness is an orientation axis, not a dimension axis, and every level of Fun^lax is lax (maps A ⊗ Dⁱ → B). The more general direction is uniform L (directed interchange inside objects too), which the kernel took. *Correction (2026-12-16): that answer treated more general as matching 𝒦. It does not: 𝒦's homs Fun^lax(B, C) are ordinary ω-categories, so 𝒦 is two-tier. Anthony then switched the kernel to two-tier L (`notes/kernel-uniform-vs-two-tier.md`).* Worked picture of D¹ × D¹ vs D¹ ⊗ D¹ and of a lax modification given.
 - [x] 0.2 No universes
   - Q (Anthony): what are the practical limitations, beyond rephrasings? Answered: no large recursion (families by recursion), no encode–decode (EX had to be a rule), no power objects, no categories of structures as objects (Set, Grp, presheaves), object-indexed diagrams as fibrations, quantification over objects only outermost.
   - Q (Anthony): System F has impredicative ∀ without a universe; could (co)end calculus be adapted? Answered: yes in principle, as a binding end former; corrected my earlier "no impredicative definitions". Sub-findings: S15 (§0.1 vs §0.2 contradiction), F10(c) (which ends are sound).
@@ -39,10 +39,10 @@ Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026
 ## Chapter 2. The lax core L
 
 - [ ] 2.1 Notation
-- [ ] 2.2 The side condition, in one form for every row
-- [ ] 2.3 The kernel: the side condition computed in V + S
+- [ ] 2.2 The side condition
+- [ ] 2.3 Examples
 - [ ] 2.4 Which coherences are invertible
-- [ ] 2.5 The two-tier fragment and the implemented checker
+- [ ] 2.5 The implemented checker
 - [ ] 2.6 The generality ordering
 - [ ] 2.7 Dualities
 - [x] Q2.1 (surface question): Which setting a development starts in. *Removed before it was walked (S31, 2026-11-24): file-level switch settings were replaced by per-object split marks; how those are supplied is part of Q3.3.*
@@ -56,7 +56,7 @@ Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026
 - [ ] 3.3 Rules
 - [ ] 3.4 Recursive pseudo
 - [ ] 3.5 Pseudo = L + marks
-- [ ] 3.6 Marks over the uniform core
+- [x] 3.6 (Removed 2026-12-16 with the switch to two-tier L; archived in `notes/uniform-l-alternative.md`)
 - [ ] 3.7 The form of the marks, and saturation (added 2026-11-22, S17)
 - [ ] Q3.1 (surface question): Where marks are written.
 - [ ] Q3.2 (surface question): Whether `ps` and `ps*` are both visible.

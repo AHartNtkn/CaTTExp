@@ -321,7 +321,9 @@ Addendum 2 of the review found that Prop. P″'s level-0 ε, an invertible cell 
 
 **S49(f) final state.** GB-pt and the unit row at ⟦D⁰⟧: removed (spec, Prop. U). GB-probe: kept, as the mixed-cell primitive, with a recorded one-index replacement (a′) pending the m, n ≥ 2 comparison. The inv mode at slots: closed 2026-12-15.
 
-### 7.9 GB-probe from (a′) at every disk pair (S49(f)⁗) [argument level; independent check requested]
+### 7.9 GB-probe from (a′) at every disk pair (S49(f)⁗) [argument level; independently checked: passes with one repair]
+
+*Independent check 2026-12-16 (`reviews/chapter8-brep-2026-12-16.md` Addendum 3): step 1 and the gap-2 route pass. The gap-0 / level-0 bullet of step 2 does not pass as written, for two reasons. Its comparison cells land at gap 1 of B, while the probe row's templates put them at gap 0 or 2, at gap 2 for n = 0. And B′'s gap-0 cells are oplax, not cells of the unary hom. Repair in Addendum 3 B.4: gap 0 is read as the points of (T/⟦Dⁿ⟧)/⟦Dᵐ⟧ ≃ L_m L_n T through (a′) twice, and level 0 comes from the gap-2 route. To be folded in here by the author thread, with Lemma C's composition step stated (Addendum 3 B.2).*
 
 *Thread "Remove GB-probe from the head table", 2026-12-16. Source: an external review of the repo (Anthony, 2026-12-16) noted that the spec's head table still lists GB-probe while §4.3 reads as deriving it. §4.3 is superseded by §7.4–7.8; this section closes the one gap §7.8 left open for (a′), and checks the higher levels of the (a′) route, which §7.8 asserted without a check.*
 

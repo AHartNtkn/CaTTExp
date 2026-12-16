@@ -10,6 +10,7 @@ A, B ::= ⋆ | t →_A u
 t, u ::= x | coh_{Δ,A}[σ] | h[σ]             (h a head, §5; a constant is a head of empty arity)
        | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ, η_f, cone_h and inverses     (BREP, §6)
        | Full(L; x. c ms) | ι | ⟨h⟩ | ε_h, η_f and inverses                            (FULL, §6)
+       | Sub(L; π) | ι | ⟨h⟩ | ε_h, η_f and inverses                                   (SUB, §6.9)
 σ    ::= ⟨⟩ | ⟨σ, x ↦ t⟩          β ::= X₁ … X_m. Δ          Φ ::= (Θ, θ)
 ```
 Judgments: `Γ ⊢`, `Γ ⊢ A`, `Γ ⊢ t : A`, `Δ ⊢ σ : Γ`, `Γ ⊢ps`; the mark judgments `Γ ⊢ t m` (cells) and `Γ ⊢ D m` (object terms); the multimap judgment `Γ ⊢ t : (X₁, …, Xₙ ▸ Z)` (§8). Equality of terms is syntactic identity after substitution. There is no β, η or other definitional equality; every universal property is a cell (ch. 0, §0.3). Bound variables are locally nameless, free ones de Bruijn levels.
@@ -64,6 +65,8 @@ Read in the multimap judgment, the apex may be a list (E1) and Δ may have multi
 
 **FULL.** For Γ ⊢ L : ⋆, a term c(x) over Γ, x : ⊤ → L (a cell, a map or an object term) and a finite list ms of marks: (FULL-form) Full(L; x. c ms) : ⋆ with ι into L; (FULL-mark) c(p) ms for points p : ⊤ → L factoring through ι; (FULL-uni) from h : W → L with c(w ; h) ms over a fresh point w, ⟨h⟩ with invertible ε_h; (higher) ι full on cells; (FULL-η). Sound for every mark with a sound reading; FULL-inv is ms = [inv].
 
+**SUB.** For Γ ⊢ L : ⋆ and a closed level profile π = (ms₁, …, ms_n; τ), τ ∈ {∅, inv}: (SUB-form) Sub(L; π) : ⋆ with ι into L, the wide sub-object on cells carrying ms_j at level j and, if τ = inv, invertible above n; (SUB-mark) at cells of 𝒦(⊤, Sub); (SUB-grpd) Sub grpd_{n+1} when τ = inv; (SUB-uni) from h : W → L with (h ∘ α) ms_j for a generic j-cell α of W and, for the tail, (h ∘ α) inv for a generic level-(n+1) cell of 𝒦(X, W); (higher) at W ⊗ Dᵏ; (SUB-η). The groupoid core is L^≃ := Sub(L; ; inv). Sound for any closed readings (`notes/groupoid-core.md`).
+
 ## 7. DESC (ch. 9 §9.2)
 
 A cocartesian fibration (CF-L) is a map with a left adjoint ℓ to `[⟦D¹⟧, E] → p ↓ X`, with invertible unit, that restricts to the marked comma and cotensor. For a finite Γ with marking μ, diagram γ and S = colim^μ_Γ[γ], the context Desc^μ(Γ; γ) is computed from the Gray cylinder Γ ⊗ D¹. Rules: (DESC₀) gluing, glue and gp with R_μ(glue, gp) ≅ e; (DESC_{k+1}) maps over S glued from compatible maps, at every level; (DESC-univ) at μ = all, base change preserves the colimit; (DESC-tr) n-truncated families over a groupoid descend along Y → ‖Y‖_{n+1}.
@@ -88,7 +91,7 @@ Derived: limits, colimits, free objects, INIT, ⊗ and the closures as BREP term
 These are the parts that resist a one-line statement on this page. Each is an open ledger item, not a settled design.
 
 1. **Chapter 8 is still a second system.** Even with everything else read as BREP, it adds a judgment form beyond §1.2's (multimaps with planar substitution and time slots), three `inv` clauses on canonical comparisons (A1, C1′ and (a′), which replaced the probe corolla and its row), and a mark judgment on multimaps with six clauses. These are outside the published rule classes of ch. 0 §0.3 (S40), and the translation of the other corollas and cut goals into `Binder/Brep` is open (S40(e)).
-2. **Two binding formers.** FULL sits beside BREP because no limit is a full sub-object on a property of points. In Agda its premise is checked by the mark judgment the kernel instance is given, in Γ extended by the generic point, so marked variables of Γ are seen; the instance used (`fullMark`) has no coherence clauses, and the kernel's mark judgment on binder syntax (`Gray/MarksBG`) cannot yet carry FULL-mark (S64(c⁗)).
+2. **Three binding formers.** FULL sits beside BREP because no limit is a full sub-object on a property of points. SUB sits beside them because the groupoid core is not derivable from the lax-functorial formers (`notes/groupoid-core.md` N1; whether the mixed-variance ones derive it is open, Conjecture C). Its binder syntax is not yet encoded in Agda (S64(c⁗)(ii′)). In Agda its premise is checked by the mark judgment the kernel instance is given, in Γ extended by the generic point, so marked variables of Γ are seen; the instance used (`fullMark`) has no coherence clauses, and the kernel's mark judgment on binder syntax (`Gray/MarksBG`) cannot yet carry FULL-mark (S64(c⁗)).
 3. **`inv` is not saturated.** The clause list is exact for L, but the judgment is not closed under inv-intro, so a second, evidence-carrying form of the judgment exists beside it (§3.7).
 4. **The colimit heads stay in the head table** until the review of the route deriving couni's coTr_n premise under L passes (S37(e′)).
 5. **h-level closure is a list.** Seven per-scheme closure certificates sit beside the one principle, and `linv_p` is a coreflective exception to it (S49(h)).

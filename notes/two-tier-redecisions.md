@@ -49,11 +49,13 @@ The decisions fall into three groups.
 
 | | T₀ | T₁ | T₂ |
 |---|---|---|---|
-| Closes every ≈_{A,U} gap | no (only local ones guaranteed) | yes, given R222 and enough budget | yes, given R222 and enough budget |
+| Closes every raw-parallel ≈ʳ_{A,U} gap (pure or opaque heads) | no (only local ones guaranteed) | yes, given R222 and enough budget | yes, given R222 and enough budget |
 | Worst-case cost | bounded by the user's search limit | total recursive, not elementary | same as T₁ |
 | What the user sees | inserted terms on request; errors on non-local gaps | the same, fewer errors | no gaps shown |
 | Rests on unverified mathematics | no | for the promise, R222 (the output is still kernel-checked, so never for soundness) | the same |
 | Matches Anthony's stated preference (an elaborator, no switches) | yes | yes | no |
+
+**Scope of the promise (narrowed 2026-12-16 after the independent check of R222, `reviews/r222-two-tier-2026-12-16.md`, ledger S66).** Throughout this section "≈_{A,U} gap" means **a gap of the raw-parallel relation ≈ʳ_{A,U}** (clause (i) only for words with syntactically equal types), **in pure two-tier L or with opaque heads** (review §3, Lemma 3.3, argued). That is what R222 proves. It never reassociates below the top cut. A gap such as (f ; g) ◁ β ⇛ (f ; g) ◁ β′ wanted at f ◁ (g ◁ β) ⇛ f ◁ (g ◁ β′) is kernel-inhabited but is a gap of the wide relation ≈ʷ_{A,U}, for which existence is open over two-tier L (S66(b), now Q1 of the S65 prompt). Gaps that need congruence under a head, binder or mark (limits, ⊗, BREP, DES) are not covered (S66(c)). For those, T₁ promises only T₀'s guaranteed core and bounded search. R222's own inputs (R3, R4, R16, R50, R51, R170, R183) were checked on 2026-12-16 and hold (`reviews/r222-inputs-2026-12-16.md`, S66(a)). But they give R222 for the **full-support** coherence rule only. For two-tier L's variable form, the raw model structure those proofs use is unproved, so the promise holds **given S66(d)**.
 
 **Decision: T₁.** It is T₀ plus a fallback that can only add successes, it keeps Anthony's preference (insertion, no definitional strictness), and it makes the R1-style convenience available everywhere without a switch. T₂ differs from T₁ only in display, which is a surface question for Anthony, not a kernel or trust question. Soundness never depends on R222, because the kernel checks the output. The *promise* "no ≈_{A,U} gap fails" does depend on R222, which is why A2's prompt asks for a proof of a statement that contains it (§1.2).
 
@@ -108,7 +110,7 @@ The decisions fall into three groups.
 
 **Still open in S64(b′):**
 - (i) A written check of item 3 for the transfor comparison cells, rather than the appeal to Proposition D1.
-- (ii) DESC: its k-cells of Fib(S) are Gray cylinders (S59(a)). Their dual is cylinders with every cell reversed, which by Proposition D1 are again Gray cylinders in the same factor order, but DESC's gluing (INIT-based total spaces) has not been dualized.
+- (ii) DESC: its k-cells of Fib(S) are Gray cylinders (S59(a)). Their dual is cylinders with every cell reversed, which by Proposition D1 are again Gray cylinders in the same factor order, but DESC's gluing (INIT-based total spaces) has not been dualized. *Update (2026-12-16, from the S64 thread, `universe-classifiers.md` §2):* in Cat_ω the total dual satisfies (A ⊗ B)^∘ ≅ A^∘ ⊗ B^∘ (Ara–Maltsiniotis's op and co rules), so (–)^∘ is an isomorphism 𝒦 ≅ 𝒦^{hom-∘}. Hence the D_{2,3,…}-dual of every rule sound in 𝒦 is sound in 𝒦, DESC included. DESC^∘ (gluing cartesian fibrations) is therefore **sound**. Over groupoid bases it is DESC itself. What stays open in (ii) is only whether DESC^∘ is *derivable* from the existing rules. If it is not, it can be added as a rule with no soundness obligation of its own.
 - (iii) The general claim: is the dual of every lax limit (an oplax limit over an arbitrary finite Γ) derivable? The sketch is that oplax cones are transfors in the other Gray factor order, which chapter 8's second residual expresses. Only (i) and (ii) are needed for S64(b).
 
 ### 1.6 A6: Q3.3, how object marks are supplied

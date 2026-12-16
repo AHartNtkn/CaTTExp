@@ -203,7 +203,10 @@ lc-bvPre (suc d) (suc l) p rewrite lc-bvPre (suc d) l p = refl
 module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R.SelfMark)
          (cell0 : ∀ X L → cellTy pt 0 (X ∷ L ∷ []) ≡ arr ⋆ L X) where
 
-  lamOpS-wf : ∀ {Γ Δ y k j} →
+  -- The opened telescope of Λ (and of β) at a sort source is well
+  -- formed; with its scoping and local closure, the first three
+  -- premises of the binder rule.
+  lamTelS-wf : ∀ {Γ Δ y k j} →
               T (R.nbCtx Γ) → T (R.nbCtx Δ) → (Δ ==Ctx Δ) ≡ true →
               T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
               (Γ ⧺ openTel (len Γ) Δ) ⊢ctx →
@@ -211,11 +214,9 @@ module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R
               T (k <ℕ y) → T (j <ℕ y) → T (y <ℕ len Δ) → T (k <ℕ sorts Δ) → T (j <ℕ sorts Δ) →
               lookup Δ k ≡ just ⋆ → lookup Δ j ≡ just ⋆ →
               lookup Δ y ≡ just (arr ⋆ (bvar 0 j) (bvar 0 k)) →
-              Γ ⊢tm lamOpS Δ y k j ∶ opTy 0 ⟨⟩ (arr ⋆ (allXt Δ j) (allXt Δ k))
-  lamOpS-wf {Γ} {Δ} {y} {k} {j} nΓ nΔ e sc lc wf sh nc pos ky jy ym ks js lk lj ly =
-    subst (Γ ⊢tm lamOpS Δ y k j ∶_) (cong (opTy 0 ⟨⟩) (lamS-res Δ y k j nc e))
-      (bnd-wf scL lcL wfL (lamS-side Δ y k j nc e lc sh pos km jm ym ks)
-        (subst (Γ ⊢args ⟨⟩ ∶_) (sym (lamS-args Δ y k j nc e)) (⟨⟩-a (prefix-wf Γ (openTel (len Γ) Δ) wf))))
+              T (scTel? (len Γ) (lamTelS Δ y k j)) × T (lcTel? 1 (lamTelS Δ y k j)) ×
+              (Γ ⧺ openTel (len Γ) (lamTelS Δ y k j)) ⊢ctx
+  lamTelS-wf {Γ} {Δ} {y} {k} {j} nΓ nΔ e sc lc wf sh nc pos ky jy ym ks js lk lj ly = scL , lcL , wfL
     where
     n = len Γ
     m = len Δ
@@ -347,6 +348,22 @@ module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R
       eq : lcTel? 1 (lamTelS Δ y k j) ≡ true
       eq rewrite T→≡ lc | T→≡ (lcTel-suc Δ lc) | lc-bvPre 1 m tt = refl
 
+  lamOpS-wf : ∀ {Γ Δ y k j} →
+              T (R.nbCtx Γ) → T (R.nbCtx Δ) → (Δ ==Ctx Δ) ≡ true →
+              T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
+              (Γ ⧺ openTel (len Γ) Δ) ⊢ctx →
+              T (shapeOK pt) → ncells pt ≡ 1 → T (positive Δ) →
+              T (k <ℕ y) → T (j <ℕ y) → T (y <ℕ len Δ) → T (k <ℕ sorts Δ) → T (j <ℕ sorts Δ) →
+              lookup Δ k ≡ just ⋆ → lookup Δ j ≡ just ⋆ →
+              lookup Δ y ≡ just (arr ⋆ (bvar 0 j) (bvar 0 k)) →
+              Γ ⊢tm lamOpS Δ y k j ∶ opTy 0 ⟨⟩ (arr ⋆ (allXt Δ j) (allXt Δ k))
+  lamOpS-wf {Γ} {Δ} {y} {k} {j} nΓ nΔ e sc lc wf sh nc pos ky jy ym ks js lk lj ly =
+    let (scL , lcL , wfL) = lamTelS-wf nΓ nΔ e sc lc wf sh nc pos ky jy ym ks js lk lj ly in
+    subst (Γ ⊢tm lamOpS Δ y k j ∶_) (cong (opTy 0 ⟨⟩) (lamS-res Δ y k j nc e))
+      (bnd-wf scL lcL wfL
+        (lamS-side Δ y k j nc e lc sh pos (<-trans k y (len Δ) ky ym) (<-trans j y (len Δ) jy ym) ym ks)
+        (subst (Γ ⊢args ⟨⟩ ∶_) (sym (lamS-args Δ y k j nc e)) (⟨⟩-a (prefix-wf Γ (openTel (len Γ) Δ) wf))))
+
 ------------------------------------------------------------------------
 -- lamOpS is BrepInit's lamOp at an operation from a sort.
 
@@ -360,3 +377,4 @@ module AtBrepInitLamS
             entryTy Δ y ≡ arr ⋆ (bvar 0 j) (bvar 0 k) →
             BI.lamOp Δ y ≡ lamOpS Δ y k j
   lamOpS≡ Δ y k j e₁ e₂ e₃ rewrite e₁ | e₂ | e₃ = refl
+

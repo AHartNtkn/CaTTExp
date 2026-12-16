@@ -30,10 +30,10 @@ open Signature (cohSig b shape) hiding (K; _==K_; ==K-sound; ty; Valid; valid?)
 open import CaTTExp.Binder.SyntaxLemmas K CF
 open import CaTTExp.Binder.TypingWith (cohSig b shape) side mark
 open CohConstruction K _==K_ ==K-sound top? shape
-  using (parts; Parts; boundOK; shapeOK; tag)
+  using (parts; Parts; boundOK; shapeOK; tag; srcK; okBaseK; posFromK; positiveK)
 open import CaTTExp.Binder.Init using (module ConstructionT)
 open ConstructionT K CF (λ _ → old (brep kAll badΘ)) top? (λ _ → false)
-  using (positive; sorts; entryTy)
+  using (positive; sorts; entryTy; srcOK; okBase; posFrom; mTm; marksOKAt; base)
 
 ------------------------------------------------------------------------
 -- Opening and lookup.
@@ -76,9 +76,43 @@ prefix-wf Γ (Ξ ▸[ ms ] A) (▸-wf w _)   = prefix-wf Γ Ξ w
 allXt : Ctx → Nat → Tm
 allXt Δ k = bnd (old (brep kAll pt)) 0 (Δ ▸ tag ⋆ (bvar 0 k)) ⟨⟩
 
+-- BREP's positivity check (finite-limit sources, S77(k)) accepts every
+-- INIT-positive telescope: at BrepCoh no former proposes a limit
+-- source, and an INIT source is a sort or free of Δ.
+private
+  ∨-l′ : ∀ {a c} → T a → T (a ∨ c)
+  ∨-l′ {true} _ = tt
+  ∨-map : ∀ {a b c} → (T b → T c) → T (a ∨ b) → T (a ∨ c)
+  ∨-map {true}  f _ = tt
+  ∨-map {false} f p = f p
+
+srcOK-K : ∀ m S → T (srcOK m S) → T (srcK 0 m S)
+srcOK-K m (var _)          p = tt
+srcOK-K m (bvar zero j)    p with j <ℕ m
+... | true  = tt
+... | false = p
+srcOK-K m (bvar (suc e) j) p = tt
+srcOK-K m (coh Q B σ)      p = ∨-l′ {not (mTm 0 (coh Q B σ))} p
+srcOK-K m (cst _)          p = tt
+srcOK-K m (bnd b zero Tl ⟨⟩) p = ∨-l′ {not (mTm 0 (bnd b zero Tl ⟨⟩))} p
+srcOK-K m (bnd b zero Tl (σ ,ₛ t)) p = ∨-l′ {not (mTm 0 (bnd b zero Tl (σ ,ₛ t)))} p
+srcOK-K m (bnd b (suc y) Tl σ) p = ∨-l′ {not (mTm 0 (bnd b (suc y) Tl σ))} p
+
+okBase-K : ∀ m B → T (okBase m B) → T (okBaseK m B)
+okBase-K m (just (S , T′)) p = let (a , b) = T∧ {srcOK m S} p in ∧T (srcOK-K m S a) b
+
+posFrom-K : ∀ m Δ → T (posFrom m Δ) → T (posFromK m Δ)
+posFrom-K m ε             _ = tt
+posFrom-K m (Δ ▸[ ms ] A) p =
+  let (a , q) = T∧ {posFrom m Δ} p ; (b , c) = T∧ {marksOKAt m (len Δ) ms} q in
+  ∧T (posFrom-K m Δ a) (∧T b (∨-map (okBase-K m (base A)) c))
+
 boundOK-pos : ∀ Δ → T (positive Δ) → T (boundOK Δ)
 boundOK-pos ε             _ = tt
-boundOK-pos (Δ ▸[ ms ] A) p = p
+boundOK-pos (Δ ▸[ ms ] A) p =
+  let (a , b) = T∧ {(0 <ℕ sorts (Δ ▸[ ms ] A)) ∧ posFrom (sorts (Δ ▸[ ms ] A)) (Δ ▸[ ms ] A)} p
+      (c , d) = T∧ {0 <ℕ sorts (Δ ▸[ ms ] A)} a in
+  ∧T (∧T c (posFrom-K _ (Δ ▸[ ms ] A) d)) b
 
 -- The side condition of ∀ at θtel Δ k.
 allX-side : ∀ Δ k → T (shapeOK pt) → T (positive Δ) → T (k <ℕ len Δ) → T (k <ℕ sorts Δ) →
@@ -259,7 +293,7 @@ lamC-res : ∀ Δ y k c → ncells pt ≡ 1 →
 lamC-res Δ y k c nc rewrite nc | ==ℕ-refl′ k | ==ℕ-refl′ y | ==ℕ-refl′ c = refl
 
 -- The binder rule at η (X-free source): Λo : C → ∀Δ.X_k.
-lamOpC-wf : ∀ {Γ Δ y k c} →
+lamTelC-ctx : ∀ {Γ Δ y k c} →
             T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
             (Γ ⧺ openTel (len Γ) Δ) ⊢ctx →
             T (shapeOK pt) → ncells pt ≡ 1 → T (positive Δ) →
@@ -267,13 +301,8 @@ lamOpC-wf : ∀ {Γ Δ y k c} →
             lookup Δ k ≡ just ⋆ →
             lookup Δ y ≡ just (arr ⋆ (var c) (bvar 0 k)) →
             T (c <ℕ len Γ) → lookup Γ c ≡ just ⋆ →
-            Γ ⊢tm lamOpC Δ y k c ∶ opTy 0 ⟨⟩ (arr ⋆ (var c) (allXt Δ k))
-lamOpC-wf {Γ} {Δ} {y} {k} {c} sc lc wf sh nc pos ky ym ks lk ly cΓ lc′ =
-  subst (Γ ⊢tm lamOpC Δ y k c ∶_) (cong (opTy 0 ⟨⟩) (lamC-res Δ y k c nc)) (bnd-wf
-    (∧T (∧T (∧T sc tt) (∧T c<₀ c<₀)) (∧T (∧T c<₀ tt) tt))
-    (∧T (∧T (∧T lc tt) tt) tt)
-    wfL (lamC-side Δ y k c sh nc pos km ym ks)
-    (subst (Γ ⊢args ⟨⟩ ∶_) (sym (lamC-args Δ y k c nc)) (⟨⟩-a (prefix-wf Γ (openTel (len Γ) Δ) wf))))
+            (Γ ⧺ openTel (len Γ) (lamTelC Δ y k c)) ⊢ctx
+lamTelC-ctx {Γ} {Δ} {y} {k} {c} sc lc wf sh nc pos ky ym ks lk ly cΓ lc′ = wfL
   where
   n = len Γ
   m = len Δ
@@ -320,6 +349,23 @@ lamOpC-wf {Γ} {Δ} {y} {k} {c} sc lc wf sh nc pos ky ym ks lk ly cΓ lc′ =
   wfL : (Γ ⧺ openTel n (lamTelC Δ y k c)) ⊢ctx
   wfL = subst _⊢ctx (sym E) (▸-wf wf₂ (arr-wf vy-wf vy-wf))
 
+
+lamOpC-wf : ∀ {Γ Δ y k c} →
+            T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
+            (Γ ⧺ openTel (len Γ) Δ) ⊢ctx →
+            T (shapeOK pt) → ncells pt ≡ 1 → T (positive Δ) →
+            T (k <ℕ y) → T (y <ℕ len Δ) → T (k <ℕ sorts Δ) →
+            lookup Δ k ≡ just ⋆ →
+            lookup Δ y ≡ just (arr ⋆ (var c) (bvar 0 k)) →
+            T (c <ℕ len Γ) → lookup Γ c ≡ just ⋆ →
+            Γ ⊢tm lamOpC Δ y k c ∶ opTy 0 ⟨⟩ (arr ⋆ (var c) (allXt Δ k))
+lamOpC-wf {Γ} {Δ} {y} {k} {c} sc lc wf sh nc pos ky ym ks lk ly cΓ lc′ =
+  subst (Γ ⊢tm lamOpC Δ y k c ∶_) (cong (opTy 0 ⟨⟩) (lamC-res Δ y k c nc)) (bnd-wf
+    (∧T (∧T (∧T sc tt) (∧T cΓ cΓ)) (∧T (∧T cΓ tt) tt))
+    (∧T (∧T (∧T lc tt) tt) tt)
+    (lamTelC-ctx sc lc wf sh nc pos ky ym ks lk ly cΓ lc′) (lamC-side Δ y k c sh nc pos (<-trans k y (len Δ) ky ym) ym ks)
+    (subst (Γ ⊢args ⟨⟩ ∶_) (sym (lamC-args Δ y k c nc)) (⟨⟩-a (prefix-wf Γ (openTel (len Γ) Δ) wf))))
+
 ------------------------------------------------------------------------
 -- η at an operation y : C → X_k from a constant source C = cst κ of
 -- type ⋆ (e.g. ℕ's z : ⊤ → X). As for a parameter source; a constant
@@ -352,7 +398,7 @@ lamK-res : ∀ Δ y k κ → (κ ==K κ) ≡ true → ncells pt ≡ 1 →
 lamK-res Δ y k κ Kr nc rewrite nc | ==ℕ-refl′ k | ==ℕ-refl′ y | Kr = refl
 
 -- The binder rule at η (X-free source): Λo : C → ∀Δ.X_k.
-lamOpK-wf : ∀ {Γ Δ y k κ} →
+lamTelK-ctx : ∀ {Γ Δ y k κ} →
             T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
             (Γ ⧺ openTel (len Γ) Δ) ⊢ctx →
             T (shapeOK pt) → ncells pt ≡ 1 → T (positive Δ) →
@@ -360,13 +406,8 @@ lamOpK-wf : ∀ {Γ Δ y k κ} →
             lookup Δ k ≡ just ⋆ →
             lookup Δ y ≡ just (arr ⋆ (cst κ) (bvar 0 k)) →
             (κ ==K κ) ≡ true → Valid κ → ty κ ≡ ⋆ →
-            Γ ⊢tm lamOpK Δ y k κ ∶ opTy 0 ⟨⟩ (arr ⋆ (cst κ) (allXt Δ k))
-lamOpK-wf {Γ} {Δ} {y} {k} {κ} sc lc wf sh nc pos ky ym ks lk ly Kr vκ tyκ =
-  subst (Γ ⊢tm lamOpK Δ y k κ ∶_) (cong (opTy 0 ⟨⟩) (lamK-res Δ y k κ Kr nc)) (bnd-wf
-    (∧T (∧T (∧T sc tt) tt) tt)
-    (∧T (∧T (∧T lc tt) tt) tt)
-    wfL (lamK-side Δ y k κ Kr sh nc pos km ym ks)
-    (subst (Γ ⊢args ⟨⟩ ∶_) (sym (lamK-args Δ y k κ Kr nc)) (⟨⟩-a (prefix-wf Γ (openTel (len Γ) Δ) wf))))
+            (Γ ⧺ openTel (len Γ) (lamTelK Δ y k κ)) ⊢ctx
+lamTelK-ctx {Γ} {Δ} {y} {k} {κ} sc lc wf sh nc pos ky ym ks lk ly Kr vκ tyκ = wfL
   where
   n = len Γ
   m = len Δ
@@ -411,6 +452,23 @@ lamOpK-wf {Γ} {Δ} {y} {k} {κ} sc lc wf sh nc pos ky ym ks lk ly Kr vκ tyκ =
   wfL : (Γ ⧺ openTel n (lamTelK Δ y k κ)) ⊢ctx
   wfL = subst _⊢ctx (sym E) (▸-wf wf₂ (arr-wf vy-wf vy-wf))
 
+
+
+lamOpK-wf : ∀ {Γ Δ y k κ} →
+            T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
+            (Γ ⧺ openTel (len Γ) Δ) ⊢ctx →
+            T (shapeOK pt) → ncells pt ≡ 1 → T (positive Δ) →
+            T (k <ℕ y) → T (y <ℕ len Δ) → T (k <ℕ sorts Δ) →
+            lookup Δ k ≡ just ⋆ →
+            lookup Δ y ≡ just (arr ⋆ (cst κ) (bvar 0 k)) →
+            (κ ==K κ) ≡ true → Valid κ → ty κ ≡ ⋆ →
+            Γ ⊢tm lamOpK Δ y k κ ∶ opTy 0 ⟨⟩ (arr ⋆ (cst κ) (allXt Δ k))
+lamOpK-wf {Γ} {Δ} {y} {k} {κ} sc lc wf sh nc pos ky ym ks lk ly Kr vκ tyκ =
+  subst (Γ ⊢tm lamOpK Δ y k κ ∶_) (cong (opTy 0 ⟨⟩) (lamK-res Δ y k κ Kr nc)) (bnd-wf
+    (∧T (∧T (∧T sc tt) tt) tt)
+    (∧T (∧T (∧T lc tt) tt) tt)
+    (lamTelK-ctx sc lc wf sh nc pos ky ym ks lk ly Kr vκ tyκ) (lamK-side Δ y k κ Kr sh nc pos (<-trans k y (len Δ) ky ym) ym ks)
+    (subst (Γ ⊢args ⟨⟩ ∶_) (sym (lamK-args Δ y k κ Kr nc)) (⟨⟩-a (prefix-wf Γ (openTel (len Γ) Δ) wf))))
 
 -- lamOpC is BrepInit's lamOp at an operation from an X-free source.
 module AtBrepInitLam

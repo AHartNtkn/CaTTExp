@@ -45,6 +45,7 @@ import CaTTExp.Gray.BiclosedNFData
 import CaTTExp.Gray.BiclosedNFControls
 import CaTTExp.Gray.Biclosed.Syntax
 import CaTTExp.Gray.Biclosed.ListOps
+import CaTTExp.Gray.Biclosed.NoUnaryResidual
 import CaTTExp.Gray.Biclosed.Rows
 import CaTTExp.Gray.Biclosed.SubstDef
 import CaTTExp.Gray.Biclosed.Typing
@@ -540,6 +541,7 @@ import CaTTExp.Parametricity.BC2Cochains
 import CaTTExp.Descent.CocartLemmas
 import CaTTExp.Descent.DJOneTruncated
 import CaTTExp.Descent.DJLaxCounterexamples
+import CaTTExp.Descent.DJCocartLaxSlice
 -- F11f: HITs via INIT (notes/higher-inductive.md)
 import CaTTExp.HIT.DependentElim
 import CaTTExp.HIT.DirectedSquash

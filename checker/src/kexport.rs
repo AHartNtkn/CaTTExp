@@ -412,6 +412,16 @@ impl KExport {
                     if !e.marks.is_empty() {
                         return Err("a pseudo limit (marked diagram entry; Agda's BREP diagrams are unmarked)".into());
                     }
+                    // Agda's limit cones (LimHeadsExamples.coneShape) cover
+                    // globular bases only; a cell with a composite boundary
+                    // needs the polarity reading of spec §4.4
+                    let mut ty = e.ty;
+                    while let Ty::Arr(b, t, u) = ck.st.tyd(ty).clone() {
+                        if !matches!(ck.st.tmd(t), Tm::Lvl(_)) || !matches!(ck.st.tmd(u), Tm::Lvl(_)) {
+                            return Err("a polarity diagram (a cell with a composite boundary; Agda's cone shape is globular only)".into());
+                        }
+                        ty = b;
+                    }
                     let a = self.p_ty(ck, e.ty)?;
                     theta = format!("({} P.▸ {})", theta, a);
                 }

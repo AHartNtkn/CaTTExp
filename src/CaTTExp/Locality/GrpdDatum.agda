@@ -2,7 +2,7 @@
 -- (OBJ-k) from the retract datum over the core (notes/grpd-datum.md §3;
 -- ledger S78(b)).
 --
--- Setting.  One hom H = 𝒦(W, C) at one level, read as a category up to
+-- Setting (1-truncated).  One hom H = 𝒦(W, C) at one level, read as a category up to
 -- a relation ≈ ("an invertible cell one level up exists"), as in
 -- CaTTExp.Locality.TruncDefined.  IsInv f is a two-sided inverse up to
 -- ≈ (bi-invertibility, the Inv scheme's level-0 data).

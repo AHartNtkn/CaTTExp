@@ -23,11 +23,13 @@
 -- `judge` is SubOnly's, unchanged (cellT-same, by refl), so every cell
 -- of 𝒦(W, Sub) above level n is inv by (SUB-tail) as before, while Sub
 -- is no longer accepted where a grpd atom is required.  The datum
--- ⟨1⟩, ε_1 that replaces the atom is typed by SubOnly's SUB-uni.
+-- ⟨1⟩, ε_1 that replaces the atom is typable by SubOnly's SUB-uni
+-- (note §2; not checked here).
 --
 -- PROVED: cellT-same (the cell marks are SubOnly's), markT-⊆ (every
--- markT judgment is a SubOnly judgment, so this kernel is a restriction
--- of SubOnly's), no-atom (no sub occurrence carries a grpd atom).
+-- markT judgment is a SubOnly judgment; since marks occur only
+-- positively in TypingWith's marksOK, this kernel is informally a
+-- restriction of SubOnly's, not proved as a statement on derivations), no-atom (no sub occurrence carries a grpd atom).
 -- Examples (SubTailExamples): SUB-tail on a 2-cell into Core(L) with
 -- the atom absent; negative controls.
 -- NOT PROVED here: MarkRen / MarkSub for the kernel built from markT

@@ -133,6 +133,15 @@ module SubMarkStableGen (K B : Set)
   formerMarks-[] sEtaI  y Tel σ = refl
   formerMarks-[] sEtaL  y Tel σ = refl
   formerMarks-[] sEtaR  y Tel σ = refl
+  formerMarks-[] sIntroC y Tel σ = refl
+  formerMarks-[] sEpsC y Tel σ = refl
+  formerMarks-[] sEpsCI y Tel σ = refl
+  formerMarks-[] sEpsCL y Tel σ = refl
+  formerMarks-[] sEpsCR y Tel σ = refl
+  formerMarks-[] sEtaC y Tel σ = refl
+  formerMarks-[] sEtaCI y Tel σ = refl
+  formerMarks-[] sEtaCL y Tel σ = refl
+  formerMarks-[] sEtaCR y Tel σ = refl
   formerMarks-[] sMk    y Tel σ = refl
 
   grpd-agrees : ∀ y Tel {b} → baseOf y Tel ≡ just b →

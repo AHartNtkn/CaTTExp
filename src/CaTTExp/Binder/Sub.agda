@@ -61,9 +61,25 @@
 -- MarkRen for CaTT + SUB under MarksBG (CaTTExp.Binder.SubOnly).
 --
 -- Scope and honesty notes.
---   * intro, ε, ε⁻ and their laws are on maps only: the (higher)
---     clause (k-cells between maps, premises at W ⊗ Dᵏ) is not encoded
---     (ledger S64(c⁗)(ii‴), open). η, η⁻ are on maps.
+--   * The (higher) clause on k-cells between maps (introC, εC, εC⁻,
+--     ηC, ηC⁻ and their four inverse laws; ledger S64(c⁗)(ii‴)) is
+--     encoded with a fixed boundary s, t and only in the cases whose
+--     premises are the j = 0 component (a left whisker x ▹ β at a
+--     generic point) or β inv (tail inv, all levels ≥ k above n). The
+--     cases needing the Gray naturality components of β at j-cells of
+--     W, j ≥ 1, below the tail (ledger C1d) are rejected by the side
+--     condition (cellOK), so they are not typed rather than typed
+--     unsoundly (ledger S64(c⁗)(ii⁗), open). That "β inv ⇒ every
+--     component of β invertible" is Lemma L (notes/grpd-locality.md
+--     §9.3′ Q1, sketch; notes/groupoid-core.md §2.2), not checked here.
+--   * ηC, ηC⁻ and their laws are formers only for k > n (etaOK). Their
+--     result type mentions ⟨θ ▹ ι⟩, which is not judged when ηC is typed
+--     (as for η); for k > n its premise is β inv (θ ▹ ι is inv by SUB-grpd
+--     and whiskering) or none, and SubOnlyExamples types it at Core(L).
+--     For k ≤ n its premise is mk^{ms_k}(x ▹ (θ ▹ ι)), which the term
+--     hook does not recognise (it sees (x ▹ θ) ▹ ι; only whiskering
+--     discharges it, when θ is inv), so ηC is not a former there
+--     (ledger S64(c⁗)(ii⁗)).
 --   * Only built-in closed marks (sublists of [inv]) are accepted.
 --   * SUB-η's result type mentions ⟨ι ∘ f⟩, whose premises are not
 --     judged when η is typed (the checker does not check result types);
@@ -86,6 +102,8 @@ module CaTTExp.Binder.Sub where
 data SKind : Set where
   sSub sIota sIntro sEps sEpsI sEta sEtaI sMk : SKind
   sEpsL sEpsR sEtaL sEtaR : SKind   -- the inverse laws
+  -- the higher clause: on k-cells (k ≥ 1) between maps W → Sub
+  sIntroC sEpsC sEpsCI sEtaC sEtaCI sEpsCL sEpsCR sEtaCL sEtaCR : SKind
 
 scode : SKind → Nat
 scode sSub   = 0
@@ -100,6 +118,15 @@ scode sEpsL  = 8
 scode sEpsR  = 9
 scode sEtaL  = 10
 scode sEtaR  = 11
+scode sIntroC = 12
+scode sEpsC   = 13
+scode sEpsCI  = 14
+scode sEtaC   = 15
+scode sEtaCI  = 16
+scode sEpsCL  = 17
+scode sEpsCR  = 18
+scode sEtaCL  = 19
+scode sEtaCR  = 20
 
 _==S_ : SKind → SKind → Bool
 a ==S b = scode a ==ℕ scode b
@@ -117,6 +144,15 @@ a ==S b = scode a ==ℕ scode b
 ==S-sound sEpsR  sEpsR  _ = refl
 ==S-sound sEtaL  sEtaL  _ = refl
 ==S-sound sEtaR  sEtaR  _ = refl
+==S-sound sIntroC sIntroC _ = refl
+==S-sound sEpsC sEpsC _ = refl
+==S-sound sEpsCI sEpsCI _ = refl
+==S-sound sEtaC sEtaC _ = refl
+==S-sound sEtaCI sEtaCI _ = refl
+==S-sound sEpsCL sEpsCL _ = refl
+==S-sound sEpsCR sEpsCR _ = refl
+==S-sound sEtaCL sEtaCL _ = refl
+==S-sound sEtaCR sEtaCR _ = refl
 
 ==S-refl : ∀ k → T (k ==S k)
 ==S-refl k = ==ℕ-refl (scode k)
@@ -167,6 +203,11 @@ module SubConstruction (K B : Set)
 
   nOf : Base → Nat
   nOf b = lenE (Base.prof b)
+
+  nthMs : Nat → List (List Mark) → List Mark
+  nthMs _       []         = []
+  nthMs zero    (ms ∷ _)   = ms
+  nthMs (suc k) (_ ∷ mss)  = nthMs k mss
 
   Es : Set
   Es = List (List Mark × Ty)
@@ -324,6 +365,159 @@ module SubConstruction (K B : Set)
   extE n Tel = extEM Tel (baseE n (entries Tel))
 
   ----------------------------------------------------------------------
+  -- The higher clause (fixed boundary). A k-cell (k ≥ 1) between maps
+  -- W → Sub is ⟨β⟩ for a k-cell β of 𝒦(W, L) between the ι-images of
+  -- a given boundary s, t : B₀ (cells of 𝒦(W, Sub), B₀ over W → Sub):
+  --
+  --   introC  T, L, π, W, s, t, β : (s ▹ ι ⇒ t ▹ ι), premises   ⟨β⟩ : s ⇒ t
+  --   εC, εC⁻ (as introC)                       ⟨β⟩ ▹ ι ⇛ β and back
+  --   ηC, ηC⁻ T, L, π, W, s, t, θ : s ⇒ t       ⟨θ ▹ ι⟩ ⇛ θ and back
+  --   and the four inverse laws.
+  --
+  -- The premises are SUB-uni at W ⊗ Dᵏ: the cells α ⊗ δ of W ⊗ Dᵏ for
+  -- δ on the boundary of Dᵏ are cells of the given boundary (in Sub);
+  -- those with δ the top cell are the components of β at the j-cells
+  -- α of W, at level j + k. Stated here:
+  --   * j = 0, level k ≤ n: a generic point x : T → W and the premise
+  --     ρ := tag A (mk^{ms_k}(x ▹ β)), the left whisker;
+  --   * all levels ≥ k above n with τ = inv: ρ := tag B (mk^{[inv]} β),
+  --     β inv in 𝒦(W, L) (its components at every α are then
+  --     invertible by Lemma L; notes/groupoid-core.md §2.2).
+  -- The components at j ≥ 1 cells below the tail (Gray naturality
+  -- cells of β, ledger C1d) are not stated, so the side condition
+  -- requires that no level in (k, n] restricts (ms_ℓ = []) and, when
+  -- k ≤ n, that the tail is empty (ledger S64(c⁗)(ii⁗), open).
+
+  -- the left whisker x ▹ c of c : C (a cell over maps W → Z) by
+  -- x : D → W, and its type
+  lwh : Tm → Tm → Tm → Ty → Tm
+  lwh D x c C = Cy.lwT 0 (dimT C ∸ 1) x D c C
+
+  lwhTy : Tm → Tm → Ty → Ty
+  lwhTy D x ⋆                     = ⋆
+  lwhTy D x (arr ⋆ W Z)           = arr ⋆ D Z
+  lwhTy D x (arr (arr A a b) s t) =
+    arr (lwhTy D x (arr A a b)) (lwh D x s (arr A a b)) (lwh D x t (arr A a b))
+
+  -- the base map type of a cell type
+  baseT : Ty → Ty
+  baseT ⋆                 = ⋆
+  baseT (arr ⋆ a c)       = arr ⋆ a c
+  baseT (arr (arr A x y) _ _) = baseT (arr A x y)
+
+  allNull : List (List Mark) → Bool
+  allNull []              = true
+  allNull ([] ∷ mss)      = allNull mss
+  allNull ((_ ∷ _) ∷ _)   = false
+
+  dropL : Nat → List (List Mark) → List (List Mark)
+  dropL zero    xs       = xs
+  dropL (suc k) []       = []
+  dropL (suc k) (_ ∷ xs) = dropL k xs
+
+  -- the premises are expressible at level k (see above)
+  cellOK : Base → Nat → Bool
+  cellOK b k =
+    if k <ℕ suc (nOf b)
+    then not (isInvTail (Base.tail b)) ∧ allNull (dropL k (Base.prof b))
+    else true
+
+  -- ηC, ηC⁻ and their laws only where ⟨θ ▹ ι⟩ is typable: k > n, so
+  -- its premise is β inv or none. At k ≤ n the premise is a left whisker
+  -- x ▹ (θ ▹ ι), which the term hook does not see (ledger S64(c⁗)(ii⁗)).
+  etaOK : Base → Nat → Bool
+  etaOK b k = not (k <ℕ suc (nOf b))
+
+  -- the premise entries of β : Bβ (a cell of level k over maps W → L)
+  -- at position o
+  cellPremAt : Nat → Base → Tm → Ty → Tm → Nat → Es
+  cellPremAt k b W Bβ β o =
+    if k <ℕ suc (nOf b)
+    then (([] , arr ⋆ (Base.Tob b) W)
+          ∷ ([] , let A = lwhTy (Base.Tob b) (bvar 0 o) Bβ
+                  in tag A (mkOf (nthMs (k ∸ 1) (Base.prof b)) A (lwh (Base.Tob b) (bvar 0 o) β Bβ)))
+          ∷ [])
+    else (if isInvTail (Base.tail b) then ([] , tag Bβ (mkOf (minv ∷ []) Bβ β)) ∷ [] else [])
+
+  cellPremEs : Base → Tm → Ty → Tm → Nat → Es
+  cellPremEs b W Bβ β o = cellPremAt (dimT Bβ ∸ 1) b W Bβ β o
+
+  record ExtC : Set where
+    constructor extc
+    field
+      b    : Base
+      Tb   : Ctx
+      W    : Tm
+      B₀   : Ty
+      s t  : Tm
+      β    : Tm
+
+  -- the type of β: the ι-images of the boundary
+  cβTy : Base → Ctx → Ty → Tm → Tm → Ty
+  cβTy b Tb B₀ s t = whTy (arr B₀ s t) (Base.Lob b) (iotaOf (nOf b) Tb)
+
+  -- T, L, π, W, s, t, β, premises    (introC, εC, εC⁻ and their laws)
+  extCU : Base → Ctx → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Es → Maybe ExtC
+  extCU b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bβ , β′)) ρs =
+    if overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ β′ ∧ (B₁ ≈Ty B₀) ∧
+       (baseT B₀ ≈Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bβ ≈Ty cβTy b Tb B₀ s′ t′) ∧
+       cellOK b (dimT B₀) ∧ (ρs ≈Es cellPremEs b W′ Bβ β′ (Base.size b + 4))
+    then just (extc b Tb W′ B₀ s′ t′ β′) else nothing
+  extCU _ _ _ _ _ _ _ = nothing
+
+  extCM : Ctx → Maybe (Base × Es) → Maybe ExtC
+  extCM Tel (just (b , (([] , tW) ∷ ([] , ts) ∷ ([] , tt′) ∷ ([] , tβ) ∷ ρs))) =
+    extCU b (takeC (Base.size b) Tel) (untag tW) (untag ts) (untag tt′) (untag tβ) ρs
+  extCM _ _ = nothing
+
+  extC : Nat → Ctx → Maybe ExtC
+  extC n Tel = extCM Tel (baseE n (entries Tel))
+
+  -- T, L, π, W, s, t, θ : s ⇒ t      (ηC, ηC⁻ and their laws)
+  extDU : Base → Ctx → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe ExtC
+  extDU b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bθ , θ′)) =
+    if overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ θ′ ∧ (B₁ ≈Ty B₀) ∧
+       (baseT B₀ ≈Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ≈Ty arr B₀ s′ t′) ∧ etaOK b (dimT B₀)
+    then just (extc b Tb W′ B₀ s′ t′ θ′) else nothing
+  extDU _ _ _ _ _ _ = nothing
+
+  extDM : Ctx → Maybe (Base × Es) → Maybe ExtC
+  extDM Tel (just (b , (([] , tW) ∷ ([] , ts) ∷ ([] , tt′) ∷ ([] , tθ) ∷ []))) =
+    extDU b (takeC (Base.size b) Tel) (untag tW) (untag ts) (untag tt′) (untag tθ)
+  extDM _ _ = nothing
+
+  extD : Nat → Ctx → Maybe ExtC
+  extD n Tel = extDM Tel (baseE n (entries Tel))
+
+  introCTelOf : Ctx → Base → Tm → Ty → Tm → Tm → Tm → Ctx
+  introCTelOf Tb b W B₀ s t β =
+    addAll (Tb ▸ tag ⋆ W ▸ tag B₀ s ▸ tag B₀ t ▸ tag (cβTy b Tb B₀ s t) β)
+           (cellPremEs b W (cβTy b Tb B₀ s t) β (Base.size b + 4))
+
+  introCOf : Ctx → Base → Tm → Ty → Tm → Tm → Tm → Tm
+  introCOf Tb b W B₀ s t β = bnd (inj sIntroC) (nOf b) (introCTelOf Tb b W B₀ s t β) ⟨⟩
+
+  onExtC : (ExtC → Ty) → Maybe ExtC → Ty
+  onExtC F (just e) = F e
+  onExtC F nothing  = ⋆
+
+  -- ⟨β⟩ : s ⇒ t
+  introCTy : ExtC → Ty
+  introCTy (extc b Tb W B₀ s t β) = arr B₀ s t
+
+  -- εC_β : ⟨β⟩ ▹ ι ⇛ β
+  epsCTy : ExtC → Ty
+  epsCTy (extc b Tb W B₀ s t β) =
+    arr (cβTy b Tb B₀ s t)
+        (wh (introCOf Tb b W B₀ s t β) (arr B₀ s t) (Base.Lob b) (iotaOf (nOf b) Tb)) β
+
+  -- ηC_θ : ⟨θ ▹ ι⟩ ⇛ θ
+  etaCTy : ExtC → Ty
+  etaCTy (extc b Tb W B₀ s t θ) =
+    arr (arr B₀ s t)
+        (introCOf Tb b W B₀ s t (wh θ (arr B₀ s t) (Base.Lob b) (iotaOf (nOf b) Tb))) θ
+
+  ----------------------------------------------------------------------
   -- Side condition, arguments, result types.
 
   side : SKind → Nat → Ctx → Bool
@@ -338,6 +532,15 @@ module SubConstruction (K B : Set)
   side sEtaI  y Tel = side sEta y Tel
   side sEtaL  y Tel = side sEta y Tel
   side sEtaR  y Tel = side sEta y Tel
+  side sIntroC y Tel = is-just (extC y Tel)
+  side sEpsC   y Tel = side sIntroC y Tel
+  side sEpsCI  y Tel = side sIntroC y Tel
+  side sEpsCL  y Tel = side sIntroC y Tel
+  side sEpsCR  y Tel = side sIntroC y Tel
+  side sEtaC   y Tel = is-just (extD y Tel)
+  side sEtaCI  y Tel = side sEtaC y Tel
+  side sEtaCL  y Tel = side sEtaC y Tel
+  side sEtaCR  y Tel = side sEtaC y Tel
   side sMk    y Tel = is-just (marksOf Tel)
 
   args : SKind → Nat → Ctx → Ctx
@@ -393,6 +596,15 @@ module SubConstruction (K B : Set)
   res sEtaI  y Tel = revTy (res sEta y Tel)
   res sEtaL  y Tel = lawL (res sEta y Tel) (bnd (inj sEta) y Tel ⟨⟩) (bnd (inj sEtaI) y Tel ⟨⟩)
   res sEtaR  y Tel = lawR (res sEta y Tel) (bnd (inj sEta) y Tel ⟨⟩) (bnd (inj sEtaI) y Tel ⟨⟩)
+  res sIntroC y Tel = onExtC introCTy (extC y Tel)
+  res sEpsC   y Tel = onExtC epsCTy (extC y Tel)
+  res sEpsCI  y Tel = revTy (res sEpsC y Tel)
+  res sEpsCL  y Tel = lawL (res sEpsC y Tel) (bnd (inj sEpsC) y Tel ⟨⟩) (bnd (inj sEpsCI) y Tel ⟨⟩)
+  res sEpsCR  y Tel = lawR (res sEpsC y Tel) (bnd (inj sEpsC) y Tel ⟨⟩) (bnd (inj sEpsCI) y Tel ⟨⟩)
+  res sEtaC   y Tel = onExtC etaCTy (extD y Tel)
+  res sEtaCI  y Tel = revTy (res sEtaC y Tel)
+  res sEtaCL  y Tel = lawL (res sEtaC y Tel) (bnd (inj sEtaC) y Tel ⟨⟩) (bnd (inj sEtaCI) y Tel ⟨⟩)
+  res sEtaCR  y Tel = lawR (res sEtaC y Tel) (bnd (inj sEtaC) y Tel ⟨⟩) (bnd (inj sEtaCI) y Tel ⟨⟩)
   res sMk    y Tel = dtyB y
 
   ----------------------------------------------------------------------
@@ -403,11 +615,6 @@ module SubConstruction (K B : Set)
   telMarks : Ctx → List (List Mark)
   telMarks ε             = []
   telMarks (Δ ▸[ ms ] _) = telMarks Δ ++ (ms ∷ [])
-
-  nthMs : Nat → List (List Mark) → List Mark
-  nthMs _       []         = []
-  nthMs zero    (ms ∷ _)   = ms
-  nthMs (suc k) (_ ∷ mss)  = nthMs k mss
 
   -- An occurrence sub with selector n is grpd_{n+1} when the tail
   -- entry (entry 2 + n, after T, L and the n levels) carries inv. This
@@ -420,6 +627,7 @@ module SubConstruction (K B : Set)
     if isInvTail (nthMs (suc (suc y)) (telMarks Tel)) then mgrpd (suc y) ∷ [] else []
   subFormerMarks sIota  _ _ = []
   subFormerMarks sIntro _ _ = []
+  subFormerMarks sIntroC _ _ = []
   subFormerMarks sMk    _ _ = []
   subFormerMarks _      _ _ = minv ∷ []
 

@@ -77,8 +77,9 @@
 --     (as for η); for k > n its premise is β inv (θ ▹ ι is inv by SUB-grpd
 --     and whiskering) or none, and SubOnlyExamples types it at Core(L).
 --     For k ≤ n its premise is mk^{ms_k}(x ▹ (θ ▹ ι)), which the term
---     hook does not recognise (it sees (x ▹ θ) ▹ ι), so ηC is not a
---     former there (ledger S64(c⁗)(ii⁗)).
+--     hook does not recognise (it sees (x ▹ θ) ▹ ι; only whiskering
+--     discharges it, when θ is inv), so ηC is not a former there
+--     (ledger S64(c⁗)(ii⁗)).
 --   * Only built-in closed marks (sublists of [inv]) are accepted.
 --   * SUB-η's result type mentions ⟨ι ∘ f⟩, whose premises are not
 --     judged when η is typed (the checker does not check result types);

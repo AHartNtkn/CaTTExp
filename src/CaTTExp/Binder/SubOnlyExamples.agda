@@ -37,8 +37,8 @@
 --     premise being the left whisker x ▹ β at a generic point x, inv;
 --     into Sub(L; ; ∅) always typed (no premises). εC, εC⁻, εC's left law
 --     typed and εC inv; ηC, ηC⁻, ηC's right law typed and inv; ⟨θ ▹ ι⟩
---     typed for θ : u ⇒ v between maps W → Core(L). At Loc(L) both ηC
---     and ⟨θ ▹ ι⟩ are rejected (k ≤ n: the hook does not see the premise
+--     typed for θ : u ⇒ v between maps W → Core(L). At Loc(L), for θ
+--     unmarked, both ηC and ⟨θ ▹ ι⟩ are rejected (k ≤ n: the hook does not see the premise
 --     x ▹ (θ ▹ ι); ledger S64(c⁗)(ii⁗)). The side condition rejects
 --     Sub(L; [inv]; inv) at k = 1 and Sub(L; [], [inv]; ∅) at k = 1
 --     (levels needing naturality components), even for β inv. At k = 2:

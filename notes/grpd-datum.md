@@ -201,6 +201,6 @@ Datum-only substitution (§6.4) is an evidence-layer elaboration, which the chec
 - **(a3)** BREP carriers: write out §7.1's additions (iii)–(v), get them checked, adopt Option A in spec §9.3; then the checker (SUB tails above level 1 for k ≥ 2 cores, carriers with the datum as constructors). Owner: this thread.
 - **(a4)** (O-init-g) with colimit sources (§4). Owner: this thread.
 - **(a5)** The (OBJ-seg) evidence derivation (§3.3), so that (S-sub) can transport it. Owner: this thread.
-- **(b)** Agda: (SUB-tail) beside `Binder/SubOnly`, and (OBJ-k) from the datum over an abstract interface with a non-vacuity model. Owner: this thread.
+- **(b)** Agda: done. `Locality/GrpdDatum.agda` (Lemma C, `obj-k` from a core datum, `datum-of-grpd`, non-vacuity: ℤ/2 has the datum, the walking arrow has none; 1-truncated, level 1). `Binder/SubTail.agda` (SubOnly's cell judgment with the grpd atom withheld from Sub: `cellT-same`, `markT-⊆`, `no-atom`) and `Binder/SubTailExamples.agda`. Open (b′): MarkSub/MarkRen for SubTail's kernel. Owner: this thread.
 - **(c′)** (a′) as a Yoneda candidate once S40(e) settles. Owner: S40's thread.
 - **(d)** Standing: a thread adding a former re-checks `primitive-audit.md` §4.

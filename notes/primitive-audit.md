@@ -56,9 +56,13 @@ This is (OBJ-k) at the sub-object and nowhere else, and it is sound by the same 
 3. **SUB becomes load-bearing.** Today SUB is the third binding former, kept because the core is not derivable from the others (Conjecture C, outbox `groupoid-core-definability.md`). With this definition, all object-level invertibility enters through (SUB-tail), so SUB cannot later be dropped. If Conjecture C is refuted (the core is derivable), the definition goes through that derivation instead.
 4. **Agda.** `Binder/SubOnly` encodes SUB-grpd as a former mark. (SUB-tail) as a cell-mark clause, and (OBJ-k) derived from the datum, need encoding (rule 9).
 
+**Adopted (2026-12-16, ledger S78(a), `grpd-datum.md`)**, with corrections from an independent check: (OBJ-k) from the datum needs Tθ by evidence and an induction for whiskers (proved for j ≤ 2, j ≥ 3 modulo boundary shapes); the atom stays as a decidable shortcut and the bare substitution rule keeps the atom check (datum-only images go through (S-sub)); (T-init) and (O-pd) become cell clauses; BREP's carrier mark stays until the Sub target-class extension is written out (S78(a3)).
+
 **Net effect if adopted.** Spec §3.2's object-atom family, its entailment table and its decision procedure (`Uniform/ObjectMarks.agda`) leave the kernel. The kernel's marks are `inv` and `ps` on cells. Object properties are telescopes of data, which is HoTT's style. The only places objects get invertibility are (SUB-tail), A1 and C1′ (chapter 8), and the mark clauses of (COH).
 
-## 3. (DES-inv)'s `t⁻ˡ inv` is admissible through the evidence layer [sketch]
+## 3. (DES-inv)'s `t⁻ˡ inv` is admissible through the evidence layer [withdrawn]
+
+*Correction (2026-12-16, thread "Derive groupoid marks from the core", after an independent check): the argument below does not close. The composite r′ needs the inverse of ρ_t to be `inv`, which is (DES-inv) at ρ_t or evidence one dimension up, without end, and evidence terms are finite. (DES-inv) stays a closure rule; spec §3.3 says why (`grpd-datum.md` §8). The text is kept for the record.*
 
 Spec §3.3 keeps `t⁻ˡ inv`, `t⁻ʳ inv` as a closure rule of Inv because "no other rule makes an inverse invertible". The evidence layer (§3.7) does. For t inv with (DES) data:
 - s′ := t, with l′ := λ_t : t⁻ˡ ; t → 1, `inv` by (DES);

@@ -28,8 +28,30 @@ check "loop⁻¹" : base1 -> base1 := inv_l(loop1)
 check "loop ; loop⁻¹ ⇒ id" : vcomp(loop1, inv_r(loop1)) -> id2(base1) := inv_rho(loop1)
 fail "recursion out of S¹ needs an invertible cell" (A : *) (a : top -> A) (p : a -> a) : S1 -> A := rec(S1; A, a, p)
 
--- out of the slice: uniqueness out of S or S¹ (the cone rule) needs model
--- morphisms with a 3-cell at l, which this slice does not have (ledger S52(b3))
-fail "cone rule with a cell variable" (A : *) (a : top -> A) (p : a -> a)^inv (h : S1 -> A) (c : comp(base1, h) -> a)^inv
+-- uniqueness out of S¹ (the cone rule, K5): a strong model morphism h from
+-- the generic model to (A, a, p) is a 2-cell c at the point and an invertible
+-- 3-cell d at the loop, the cylinder of the loop along h. The cone rule then
+-- identifies h with recursion, through the leg at the generic model.
+check "uniqueness out of S¹" (A : *) (a : top -> A) (p : a -> a)^inv (h : S1 -> A) (c : comp(base1, h) -> a)^inv
+    (d : vcomp(whiskR(loop1, h), c) -> vcomp(c, p))^inv
+  : comp(rec(S1; S1, base1, loop1), h) -> rec(S1; A, a, p)
+  := cone(S1; S1, base1, loop1; A, a, p; h; c, d)
+
+-- the same for the directed loop S, where p need not be invertible
+check "uniqueness out of S" (A : *) (a : top -> A) (p : a -> a) (h : S -> A) (c : comp(base, h) -> a)^inv
+    (d : vcomp(whiskR(loop, h), c) -> vcomp(c, p))^inv
+  : comp(rec(S; S, base, loop), h) -> rec(S; A, a, p)
+  := cone(S; S, base, loop; A, a, p; h; c, d)
+
+-- a strong morphism needs the 3-cell, and an invertible one
+fail "cone without the loop component" (A : *) (a : top -> A) (p : a -> a)^inv (h : S1 -> A) (c : comp(base1, h) -> a)^inv
   : comp(rec(S1; S1, base1, loop1), h) -> rec(S1; A, a, p)
   := cone(S1; S1, base1, loop1; A, a, p; h; c)
+fail "a lax loop component is not a strong morphism" (A : *) (a : top -> A) (p : a -> a) (h : S -> A) (c : comp(base, h) -> a)^inv
+    (d : vcomp(whiskR(loop, h), c) -> vcomp(c, p))
+  : comp(rec(S; S, base, loop), h) -> rec(S; A, a, p)
+  := cone(S; S, base, loop; A, a, p; h; c, d)
+fail "the loop component in the wrong direction" (A : *) (a : top -> A) (p : a -> a) (h : S -> A) (c : comp(base, h) -> a)^inv
+    (d : vcomp(c, p) -> vcomp(whiskR(loop, h), c))^inv
+  : comp(rec(S; S, base, loop), h) -> rec(S; A, a, p)
+  := cone(S; S, base, loop; A, a, p; h; c, d)

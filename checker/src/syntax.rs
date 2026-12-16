@@ -19,6 +19,7 @@ pub type HeadId = u32;
 pub type CtxId = u32;
 pub type BrepId = u32;
 pub type VarId = u32;
+pub type OpqId = u32;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
 pub struct Marks {
@@ -98,6 +99,49 @@ impl Marks {
 pub enum Ty {
     Star,
     Arr(TyId, TmId, TmId),
+    /// Chapter 8's multimap type (X₁, …, Xₙ ▸ Z), n ≠ 1 (a unary multimap
+    /// is an ordinary map X → Z; `Store::multi` normalizes). A cell over it
+    /// (`Arr` with this base) has its time slot in the rightmost gap.
+    Multi(Vec<TmId>, TmId),
+}
+
+/// The rows of chapter 8 §8.3 that the checker implements (n = 0 goals).
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Row {
+    /// left evaluation: (Φ ▸ A\C) against (A, Φ ▸ C)
+    L,
+    /// right evaluation: (Φ ▸ C/A) against (Φ, A ▸ C)
+    R,
+    /// pair at slot i: (L, U⊗V, R ▸ Z) against (L, U, V, R ▸ Z)
+    Pair(u32),
+    /// unit at slot i: (L, ⊤, R ▸ Z) against (L, R ▸ Z)
+    Unit(u32),
+}
+
+/// Chapter 8's formers (multimaps), all in one node kind.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Mm {
+    /// objects: A ⊗ B, A\C, C/A (args [A, B], [A, C], [C, A])
+    Tensor,
+    LRes,
+    RRes,
+    /// corollas: m_{U,V} [U, V]; e^ℓ_{A,C} [A, C]; e^r_{A,C} [A, C]; tt []
+    Pair,
+    EvL,
+    EvR,
+    Tt,
+    /// planar substitution f ∘ (g₁, …, gₙ): args [f, g₁, …, gₙ]
+    Comp,
+    /// the goals of (GB-cut_{ρ,0}) at a ball b: c (args [b]) and ε (args [b])
+    CutC(Row),
+    CutE(Row),
+    /// DESC₀ (spec §9.2) over a discrete colimit S = μ(X, i_j : A_j → X):
+    /// args [S, E₁, p₁, …, Eₙ, pₙ]: the glued object, its map to S, the
+    /// map E_j → glue, and the invertible square gin_j ; gp ⇒ p_j ; ι_j
+    Glue,
+    Gp,
+    Gin(u32),
+    Gsq(u32),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -127,11 +171,42 @@ pub enum Tm {
     Beta(BrepId, bool, Vec<TmId>, TmId, Vec<TmId>, u32),
     /// β on a 2-cell body (Mu only).
     BetaC(BrepId, bool, Vec<TmId>, TmId, TmId),
+    /// β on a 2-cell between cones of a limit (Lim only), at an object
+    /// entry g: (b, inv, W, c ++ c' ++ m as for LamC, g). S74(a).
+    BetaCL(BrepId, bool, TmId, Vec<TmId>, u32),
     Eta(BrepId, bool, TmId),
     /// cone cell along a strong model morphism: (b, inv, σ, τ, h, cells)
     Cone(BrepId, bool, Vec<TmId>, Vec<TmId>, TmId, Vec<TmId>),
     /// Λ on 2-cells. Mu: [γ] under the binder. Lim: c ++ c' ++ m.
     LamC(BrepId, TmId, Vec<TmId>),
+    /// chapter 8 (multimaps)
+    MM(Mm, Vec<TmId>),
+    /// A sealed (opaque) definition applied to its parameters: entry `o` of
+    /// `Store::opqs`, args in the order of its closed context. Its only
+    /// rule is (opq): Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ]. It is not identical
+    /// to its body (notes/opaque-definitions.md).
+    Opq(OpqId, Vec<TmId>),
+}
+
+/// A sealed definition: an operation head whose context, type and marks
+/// were established once from a checked body (notes/opaque-definitions.md).
+#[derive(Clone, Debug)]
+pub struct OpqDef {
+    pub name: String,
+    /// closed context (level form), with the parameters' marks
+    pub ctx: CtxId,
+    /// the interface type over `ctx` (level form); may mention earlier
+    /// sealed heads
+    pub ty: TyId,
+    /// the body over `ctx` (level form). Kept for `--unseal` and the
+    /// audit; the kernel's (opq) rule never reads it.
+    pub body: TmId,
+    /// the marks the body was shown to have in `ctx` (stored once)
+    pub inv: bool,
+    pub ps: bool,
+    pub obj: Option<Marks>,
+    /// explicit parameters, for printing
+    pub explicit: Vec<bool>,
 }
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
@@ -170,6 +245,9 @@ impl<T: std::hash::Hash + Eq + Clone> Interner<T> {
     pub fn new() -> Self {
         Interner { items: vec![], map: HashMap::new() }
     }
+    pub fn find(&self, x: &T) -> Option<u32> {
+        self.map.get(x).copied()
+    }
     pub fn intern(&mut self, x: T) -> u32 {
         if let Some(&i) = self.map.get(&x) {
             return i;
@@ -199,6 +277,8 @@ pub struct Store {
     pub ctx_names: HashMap<CtxId, Vec<String>>,
     pub brep_names: HashMap<BrepId, Vec<String>>,
     pub head_names: HashMap<HeadId, String>,
+    /// sealed definitions, in order (an entry mentions only earlier ones)
+    pub opqs: Vec<OpqDef>,
 }
 
 impl Store {
@@ -216,6 +296,7 @@ impl Store {
             ctx_names: HashMap::new(),
             brep_names: HashMap::new(),
             head_names: HashMap::new(),
+            opqs: vec![],
         }
     }
     pub fn tm(&mut self, t: Tm) -> TmId {
@@ -249,6 +330,16 @@ impl Store {
         match self.tyd(t) {
             Ty::Star => 0,
             Ty::Arr(a, _, _) => 1 + self.ty_dim(*a),
+            Ty::Multi(..) => 1,
+        }
+    }
+    /// (X₁, …, Xₙ ▸ Z), an ordinary map type when n = 1.
+    pub fn multi(&mut self, ins: Vec<TmId>, out: TmId) -> TyId {
+        if ins.len() == 1 {
+            let s = self.star;
+            self.arr(s, ins[0], out)
+        } else {
+            self.ty(Ty::Multi(ins, out))
         }
     }
 
@@ -312,6 +403,13 @@ impl Store {
                 let g2 = self.map_tm(*g, depth + 1, f, memo);
                 self.tm(Tm::BetaC(b2, *inv, m2, w2, g2))
             }
+            Tm::BetaCL(b, inv, w, c, g) => {
+                let bd = self.body_depth(*b, depth);
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let w2 = self.map_tm(*w, depth, f, memo);
+                let c2 = self.map_vec(c, bd, f, memo);
+                self.tm(Tm::BetaCL(b2, *inv, w2, c2, *g))
+            }
             Tm::Eta(b, inv, x) => {
                 let b2 = self.map_brep(*b, depth, f, memo);
                 let x2 = self.map_tm(*x, depth, f, memo);
@@ -331,6 +429,20 @@ impl Store {
                 let w2 = self.map_tm(*w, depth, f, memo);
                 let c2 = self.map_vec(c, bd, f, memo);
                 self.tm(Tm::LamC(b2, w2, c2))
+            }
+            Tm::MM(k, a) => {
+                let a2 = self.map_vec(a, depth, f, memo);
+                self.tm(Tm::MM(*k, a2))
+            }
+            // the leaf function sees the node with its arguments already
+            // mapped (used by `unfold`; the variable maps return None)
+            Tm::Opq(o, a) => {
+                let a2 = self.map_vec(a, depth, f, memo);
+                let n2 = Tm::Opq(*o, a2.clone());
+                match f(self, &n2, depth) {
+                    Some(r) => r,
+                    None => self.tm(n2),
+                }
             }
         };
         memo.insert((t, depth), r);
@@ -369,6 +481,11 @@ impl Store {
                 let s2 = self.map_tm(s, depth, f, memo);
                 let u2 = self.map_tm(u, depth, f, memo);
                 self.arr(a2, s2, u2)
+            }
+            Ty::Multi(ins, out) => {
+                let i2 = self.map_vec(&ins, depth, f, memo);
+                let o2 = self.map_tm(out, depth, f, memo);
+                self.multi(i2, o2)
             }
         }
     }
@@ -485,6 +602,61 @@ impl Store {
                 if vs.contains(v) {
                     found = true;
                 }
+            }
+            None
+        }, &mut memo);
+        found
+    }
+
+    // ---------- sealed definitions ----------
+
+    /// The unfolding |t| (notes/opaque-definitions.md §3): every o[σ] is
+    /// replaced by B's body at |σ|. One pass replaces every sealed node by
+    /// its body; bodies mention only earlier entries, so the largest
+    /// remaining index drops at each pass.
+    pub fn unfold_tm(&mut self, t: TmId) -> TmId {
+        let mut cur = t;
+        loop {
+            let mut memo = HashMap::new();
+            let mut any = false;
+            let next = self.map_tm(cur, 0, &mut |st, n, _| {
+                if let Tm::Opq(o, a) = n {
+                    any = true;
+                    let b = st.opqs[*o as usize].body;
+                    Some(st.inst_tm1(b, a))
+                } else {
+                    None
+                }
+            }, &mut memo);
+            if !any {
+                return next;
+            }
+            cur = next;
+        }
+    }
+    pub fn unfold_ty(&mut self, t: TyId) -> TyId {
+        match self.tyd(t).clone() {
+            Ty::Star => t,
+            Ty::Arr(a, s, u) => {
+                let a2 = self.unfold_ty(a);
+                let s2 = self.unfold_tm(s);
+                let u2 = self.unfold_tm(u);
+                self.arr(a2, s2, u2)
+            }
+            Ty::Multi(ins, out) => {
+                let i2: Vec<TmId> = ins.iter().map(|&x| self.unfold_tm(x)).collect();
+                let o2 = self.unfold_tm(out);
+                self.multi(i2, o2)
+            }
+        }
+    }
+    /// Does t contain a sealed node?
+    pub fn has_opq(&mut self, t: TmId) -> bool {
+        let mut found = false;
+        let mut memo = HashMap::new();
+        self.map_tm(t, 0, &mut |_, n, _| {
+            if let Tm::Opq(..) = n {
+                found = true;
             }
             None
         }, &mut memo);

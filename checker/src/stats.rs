@@ -17,7 +17,13 @@ pub struct ItemResult {
     pub tree: u128,
     pub micros: u128,
     pub heads: u64,
+    pub inserted: u64,
+    pub holes: u64,
+    pub lifts: u64,
+    pub curried: u64,
+    pub rewrites: u64,
     pub infer_calls: u64,
+    pub reports: Vec<String>,
 }
 
 fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
@@ -36,6 +42,15 @@ fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
     };
     match st.tmd(t) {
         Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) => {}
+        Tm::MM(_, a) => out.extend(a.iter().copied()),
+        Tm::Opq(o, a) => {
+            out.extend(a.iter().copied());
+            let d = &st.opqs[*o as usize];
+            tys.push(d.ty);
+            for e in st.ctxs.get(d.ctx) {
+                tys.push(e.ty);
+            }
+        }
         Tm::Coh(h, s) => {
             out.extend(s.iter().copied());
             let hd = st.heads.get(*h);
@@ -66,6 +81,11 @@ fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
             out.extend(m.iter().copied());
             out.push(*w);
             out.push(*g);
+        }
+        Tm::BetaCL(b, _, w, c, _) => {
+            brep(*b, out, tys);
+            out.push(*w);
+            out.extend(c.iter().copied());
         }
         Tm::Eta(b, _, f) => {
             brep(*b, out, tys);
@@ -186,6 +206,12 @@ pub fn measure(
         tree,
         micros: elapsed.as_micros(),
         heads: ck.cnt.heads_checked - c0.heads_checked,
+        inserted: ck.cnt.inserted - c0.inserted,
+        holes: ck.cnt.holes - c0.holes,
+        lifts: ck.cnt.lifts - c0.lifts,
+        curried: ck.cnt.curried - c0.curried,
+        rewrites: ck.cnt.rewrites - c0.rewrites,
+        reports: ck.reports[c0.reports as usize..].to_vec(),
         infer_calls: ck.cnt.infer_calls - c0.infer_calls,
     }
 }

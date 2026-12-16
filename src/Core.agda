@@ -62,6 +62,17 @@ import CaTTExp.Gray.Biclosed.SemHere
 import CaTTExp.Gray.Biclosed.Soundness
 import CaTTExp.Gray.Biclosed.Poset
 import CaTTExp.Gray.Biclosed.PosetModel
+-- Theorem S with inv read as strictly invertible (ledger C5b)
+import CaTTExp.Gray.Biclosed.Inv.CellStr
+import CaTTExp.Gray.Biclosed.Inv.Facts
+import CaTTExp.Gray.Biclosed.Inv.Sem
+import CaTTExp.Gray.Biclosed.Inv.SemComp
+import CaTTExp.Gray.Biclosed.Inv.SemHere
+import CaTTExp.Gray.Biclosed.Inv.Soundness
+import CaTTExp.Gray.Biclosed.Disc
+import CaTTExp.Gray.Biclosed.DiscModel
+import CaTTExp.Gray.Biclosed.Inv.DiscCells
+import CaTTExp.Gray.Biclosed.Inv.Example
 import CaTTExp.Gray.Biclosed.DirEnv
 import CaTTExp.Gray.Biclosed.D7g
 import CaTTExp.Gray.Biclosed.Mirror
@@ -254,6 +265,7 @@ import CaTTExp.Descent.DJCocartLaxSlice
 import CaTTExp.Descent.FullSubInvArrows
 import CaTTExp.Descent.InvNotMarkedCotensor
 import CaTTExp.Descent.FullSemantic
+import CaTTExp.Descent.WideSemantic
 import CaTTExp.Descent.DJSecStrong
 import CaTTExp.Descent.LaxAdjSwallowtail
 import CaTTExp.HIT.LaxRec
@@ -368,3 +380,18 @@ import CaTTExp.Dag.Run
 import CaTTExp.Dag.Sound
 -- Cited by the spec; Everything reached these only through Archive modules.
 import CaTTExp.Strict.OmegaSound
+-- The kernel's binder kernel with DES and INIT (ledger S71).
+import CaTTExp.Gray.MarksBGDes
+import CaTTExp.Gray.CcV
+import CaTTExp.Gray.CcVPure
+import CaTTExp.Gray.SupportGIota
+import CaTTExp.Gray.DesSideG
+import CaTTExp.Gray.DesPresupG
+import CaTTExp.Gray.DesPresupGPure
+import CaTTExp.Binder.InitDesG
+import CaTTExp.Binder.InitDesGExamples
+import CaTTExp.Gray.MarksBGExamples
+import CaTTExp.Gray.MarksGSaturation
+import CaTTExp.Opaque.Conservative
+import CaTTExp.Opaque.Example
+import CaTTExp.Opaque.ExampleRec

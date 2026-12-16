@@ -1,4 +1,9 @@
 ------------------------------------------------------------------------
+-- Full-support reference (ledger S71): stated over the full-support
+-- side condition (graySide / graySideD) and its mark judgment, not
+-- the spec's kernel (variable form, Gray.MarksBG). Kernel counterpart:
+-- CaTTExp.Gray.MarksBGKernel.
+--
 -- The mark judgment of CaTTExp.Gray.MarksB satisfies the binder
 -- kernel's hypotheses MarkRen and MarkSub (CaTTExp.Binder.Rename,
 -- CaTTExp.Binder.Subst), so renaming and substitution of the kernel

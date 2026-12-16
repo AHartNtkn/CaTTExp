@@ -161,3 +161,29 @@ FULL-mark makes the premise of ⟨ι ∘ f⟩ in FULL-η derivable, so FULL-η i
 - `Descent/FullSemantic`: the universal property in locally posetal 2-categories at levels 0–2, with Inv(Y) as an instance and Map^{cc} as a schematic instance (the maps object and κ abstract; κ_F inv ⟺ F cocartesian is `dj-over-l.md` §9.3, paper).
 
 Gaps in the encoding: the mark judgment given to the FULL instance (`fullMark`: (MARK), FULL-mark, head marks) has no coherence clauses, so a premise needing (COH) is rejected; running FULL under the kernel's mark judgment on binder syntax (`Gray/MarksBG`) needs a hook there for a clause on arbitrary terms (FULL-mark). ε and η on cells, the inverse laws, and the substitution laws for this interface are not encoded. Ledger S64(c⁗).
+
+## 6.9 Wide sub-objects (SUB) and the groupoid core
+
+*Added 2026-12-16 (ledger S64(c⁗)(ii); `notes/groupoid-core.md`).* FULL restricts the points of an object. SUB restricts its cells: it is comprehension on cells by a mark at each level, and its `inv` case at every level is the groupoid core L^≃. The core is not derivable from the lax-functorial formers (limits, colimits, A ⊗ –, A\–, FULL with a map-stable property), because it does not act on non-invertible transformations (`notes/groupoid-core.md` Proposition N1; test case **Agda-checked**, `Descent/WideSemantic`). Whether the mixed-variance formers derive it is open (Conjecture C there, outbox `groupoid-core-definability.md`). If they do, SUB becomes a derived rule. SUB is the kernel's third binding former (§1.6).
+
+**Rule.** A *level profile* π = (ms₁, …, ms_n; τ) consists of finite lists ms_j of cell marks for levels 1..n and a tail τ ∈ {∅, inv} for the levels above n. It is *closed* if every m ∈ ms_j is closed under identities, composites and whiskering by cells of the sub-object. `inv` is closed by (COH). Any other mark needs a closure certificate, as in §3.9. Let Γ ⊢ L : ⋆ and let π be closed.
+```
+(SUB-form)  Γ ⊢ Sub(L; π) : ⋆            Γ ⊢ ι : Sub(L; π) → L
+(SUB-mark)  θ a j-cell of 𝒦(⊤, Sub(L; π)), 1 ≤ j ≤ n   ⟹   (ι ∘ θ) ms_j
+(SUB-grpd)  τ = inv   ⟹   Sub(L; π) grpd_{n+1}
+(SUB-uni)   Γ ⊢ h : W → L,
+            Γ, α : a generic j-cell of W ⊢ (h ∘ α) ms_j                       (1 ≤ j ≤ n)
+            Γ, X : ⋆, α : a generic level-(n+1) cell of 𝒦(X, W) ⊢ (h ∘ α) inv   (if τ = inv)
+            ⟹  ⟨h⟩ : W → Sub(L; π),  ε_h : ι ∘ ⟨h⟩ ⇒ h  and  ε⁻_h,  both inv
+(higher)    k-cells into Sub are ⟨–⟩ of k-cells of 𝒦(W, L) satisfying SUB-uni's premises at W ⊗ Dᵏ (horn form)
+(SUB-η)     f : W → Sub(L; π)   ⟹   η_f : ⟨ι ∘ f⟩ ⇒ f  and  η⁻_f,  both inv
+```
+The tail premise has the pattern of (GRPD-intro): one level, with genericity in X reaching the higher ones through Lemma L. ι is not full on cells, so the higher clause is SUB-uni at W ⊗ Dᵏ.
+
+**Instances.** The *core* L^≃ := Sub(L; ; inv). Every map from a `grpd_1` object factors through it, by (OBJ-1) and whiskering, and SUB-grpd makes it `grpd_1`. So it is the coreflection of L into `grpd_1` objects. The *k-core* Sub(L; [], …, []; inv), with k − 1 empty levels, is the coreflection into `grpd_k`. Sub(L; [inv]; ∅) is the locally full sub-object on the equivalences. Full(Sub(L; π); x. c ms) ≅ Sub(Full(L; x. c ms); π), so FULL and SUB together give comprehension at every level.
+
+**Semantics and decidability.** In Cat_ω, Sub(L; π) is the sub-ω-category of the cells whose boundary is in it and which carry ms_j at level j (j ≤ n), or which are invertible (j > n, τ = inv). The rules are sound for any closed readings (`notes/groupoid-core.md` Proposition W, proof). In 𝒦 the core is the maximal sub-∞-groupoid, and it exists in every presentable model of the kernel (Proposition N2). The profile check is syntactic. The premises are mark judgments in Γ extended by a generic cell (and X), decided by chapter 3. SUB-mark is a syntactic match with the domain ⊤ checked, as for FULL-mark. The duality D_S sends Sub(L; π) to Sub(L^D; π^D).
+
+**Uses.** T-init-grpd (chapter 9, §9.1: μΔ is `grpd_1` when its parameters are) is derivable over SUB, because μΔ is a retract of (μΔ)^≃ (`notes/groupoid-core.md` §3.1, sketch). The (∞,1) coend in A ↦ A^lax (§9.8, ledger S43(b)) uses L^≃.
+
+**Status.** Design **adopted** 2026-12-16. Agda: `Descent/WideSemantic`. It covers the universal property for any closed profile in locally posetal 2-categories at levels 0–1, the core as a groupoid that is universal for maps from groupoids, and Proposition N1's test case. The binder syntax (in the style of `Binder/Full`) is not yet encoded (ledger S64(c⁗)(ii′)).

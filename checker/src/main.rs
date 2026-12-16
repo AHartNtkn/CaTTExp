@@ -6,6 +6,9 @@ mod pasting;
 mod stats;
 mod agda;
 mod dagx;
+mod insert;
+mod fill;
+mod rewrite;
 mod syntax;
 
 use std::time::Instant;
@@ -30,7 +33,7 @@ fn main() {
 fn real_main() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--section-all] [--raw-print] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
+        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--hole-sweep] [--goals] [--rw-sweep] [--section-all] [--raw-print] [--unseal] [--seal-all] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
         return 2;
     }
     let quiet = args.iter().any(|a| a == "--quiet");
@@ -48,8 +51,13 @@ fn real_main() -> i32 {
         el.pseudo_default = args.iter().any(|a| a == "--pseudo-default");
         el.lint = args.iter().any(|a| a == "--lint-marks");
         el.infer = args.iter().any(|a| a == "--infer-marks");
+        el.sweep = args.iter().any(|a| a == "--hole-sweep");
         el.section_all = args.iter().any(|a| a == "--section-all");
         el.ck.raw_print = args.iter().any(|a| a == "--raw-print");
+        el.goals = args.iter().any(|a| a == "--goals");
+        el.rw_sweep = args.iter().any(|a| a == "--rw-sweep");
+        el.unseal = args.iter().any(|a| a == "--unseal");
+        el.seal_all = args.iter().any(|a| a == "--seal-all");
         let t0 = Instant::now();
         if let Err(e) = el.run_file(path) {
             eprintln!("{}: {}", f, e);
@@ -57,6 +65,15 @@ fn real_main() -> i32 {
             continue;
         }
         let total = t0.elapsed();
+        if el.unseal {
+            el.unseal_all();
+            for l in &el.unseal_out {
+                println!("unseal {}", l);
+                if l.contains("rejected") || l.contains("unfolded term has type") {
+                    all_ok = false;
+                }
+            }
+        }
         if let Some(dir) = &dag_dir {
             let mut j = dagx::Json::default();
             let nh = j.heads(&mut el.ck, f);
@@ -116,6 +133,23 @@ fn real_main() -> i32 {
                     r.name, r.file, r.line, status, time, r.dag, fmt_size(r.tree), r.heads
                 );
             }
+            if r.holes > 0 || r.lifts > 0 {
+                let mut v = vec![];
+                if r.holes > 0 { v.push(format!("{} hole{} filled", r.holes, if r.holes == 1 { "" } else { "s" })); }
+                if r.lifts > 0 { v.push(format!("{} lift{} or famil{} by cases", r.lifts, if r.lifts == 1 { "" } else { "s" }, if r.lifts == 1 { "y" } else { "ies" })); }
+                println!("    └ {} (S73(a)); {} coherence head{} produced; re-checked by the kernel", v.join(", "), r.inserted, if r.inserted == 1 { "" } else { "s" });
+            } else if r.inserted > 0 {
+                println!("    └ {} coherence head{} inserted (T₁), re-checked by the kernel", r.inserted, if r.inserted == 1 { "" } else { "s" });
+            }
+            if r.rewrites > 0 {
+                println!("    └ {} cell{} applied by rw, re-checked by the kernel", r.rewrites, if r.rewrites == 1 { "" } else { "s" });
+            }
+            if r.curried > 0 {
+                println!("    └ {} currying step{} inserted (Q8.3), re-checked by the kernel", r.curried, if r.curried == 1 { "" } else { "s" });
+            }
+            for rep in &r.reports {
+                println!("    └ {}", rep);
+            }
             if !r.msg.is_empty() && (!r.ok || r.expect_fail) {
                 println!("    └ {}", r.msg);
             }
@@ -131,6 +165,27 @@ fn real_main() -> i32 {
         );
         for l in &el.lint_out {
             println!("lint {}", l);
+        }
+        if el.sweep {
+            let mut tally: std::collections::BTreeMap<String, usize> = Default::default();
+            for (item, h, v) in &el.sweep_out {
+                let key = if v.starts_with("filled (") { v.clone() } else if v.starts_with("not filled") { "not filled".into() } else if v.starts_with("filled, but") { "filled, item fails".into() } else if v.starts_with("no type known") { "no type known at the hole".into() } else { v.clone() };
+                *tally.entry(key).or_default() += 1;
+                if !v.starts_with("filled (") {
+                    println!("sweep {} [{}]: {}", item, h, v);
+                }
+            }
+            println!("sweep {}: {} sites, {:?}", f, el.sweep_out.len(), tally);
+        }
+        if el.rw_sweep {
+            let (mut n, mut okc, mut okn) = (0, 0, 0);
+            for (item, k, vs) in &el.rw_sweep_out {
+                n += 1;
+                if vs[0] == "cells: ok" { okc += 1; }
+                if vs[1] == "names: ok" || (vs[1] == "names: same as cells" && vs[0] == "cells: ok") { okn += 1; }
+                println!("rw-sweep {} [{} cell{}]: {}", item, k, if *k == 1 { "" } else { "s" }, vs.join("; "));
+            }
+            println!("rw-sweep {}: {} items, {} re-proved by rw over their cells, {} by lemma names", f, n, okc, okn);
         }
         if fails > 0 {
             all_ok = false;

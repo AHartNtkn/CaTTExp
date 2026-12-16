@@ -1,0 +1,51 @@
+-- Vignette 16. Descent, a first slice: DESC₀ (spec §9.2) over a discrete
+-- colimit S = μ(X, i_j : A_j → X), μ marking nothing. A gluing datum is one
+-- map p_j : E_j → A_j per piece. Each p_j is cocartesian because A_j is a
+-- groupoid (Lemma G0), so no cocartesian structure is written. DESC₀ gives
+-- the glued object glue, its map gp to S, and for each piece a square
+-- gin_j ; gp ≅ p_j ; ι_j whose comparison into the pullback is inv.
+import "prelude.ktt"
+
+let top := Lim{ | }
+let pb {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c)^inv (g : b -> c)^inv | A, C, B, F, G }
+
+-- a family over the booleans: two objects glued into one object over Bool
+let Bool := Mu{ (X : *) (t f : top -> X) }
+let true : top -> Bool := Lam(Bool; top; t)
+let false : top -> Bool := Lam(Bool; top; f)
+check "the total object" (P Q : *) (p : P -> top) (q : Q -> top) : * := glue(Bool; P, p, Q, q)
+check "the family map" (P Q : *) (p : P -> top) (q : Q -> top) : glue(Bool; P, p, Q, q) -> Bool
+  := gp(Bool; P, p, Q, q)
+check "the fibre over true contains P" (P Q : *) (p : P -> top) (q : Q -> top)
+  : comp(gin(p0; Bool; P, p, Q, q), gp(Bool; P, p, Q, q)) -> comp(p, true)
+  := gsq(p0; Bool; P, p, Q, q)
+-- the square is a pullback: the comparison P → glue ×_Bool ⊤ is inv
+check "P is the fibre over true" (P Q : *) (p : P -> top) (q : Q -> top)
+  : P -> pb(gp(Bool; P, p, Q, q), true)
+  := gcmp(p0; Bool; P, p, Q, q)
+check "… with an inverse, by (DES)" (P Q : *) (p : P -> top) (q : Q -> top)
+  : pb(gp(Bool; P, p, Q, q), false) -> Q
+  := inv_l(gcmp(p1; Bool; P, p, Q, q))
+
+-- a family over a coproduct of groupoids
+let sum (A B : *) := Mu{ (X : *) (l : A -> X) (r : B -> X) }
+check "a family over A ⊔ B" (A B : *)^{grpd 1} (E : *) (u : E -> A) (F : *) (v : F -> B)
+  : glue(sum(A, B); E, u, F, v) -> sum(A, B) := gp(sum(A, B); E, u, F, v)
+check "its fibre over A is E" (A B : *)^{grpd 1} (E : *) (u : E -> A) (F : *) (v : F -> B)
+  : pb(gp(sum(A, B); E, u, F, v), Lam(sum(A, B); A; l)) -> E
+  := inv_l(gcmp(p0; sum(A, B); E, u, F, v))
+
+-- negative controls
+fail "pieces over a non-groupoid need a cocartesian structure" (A B : *) (E : *) (u : E -> A) (F : *) (v : F -> B)
+  : * := glue(sum(A, B); E, u, F, v)
+-- a marked sort makes μ a localisation, not a discrete colimit: with
+-- X trunc 0, S is ‖A‖₀, and gluing along it would claim ⊤ ≃ glue ×_S A for
+-- A = S¹ (review of PR 1002, D1). Descent along a truncation is DESC-tr.
+let trA (A : *) := Mu{ (X : *)^{trunc 0} (i : A -> X) }
+fail "a truncation is not a discrete colimit" (A : *)^{grpd 1} (E : *) (u : E -> A) : * := glue(trA(A); E, u)
+let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+fail "ℕ is not a discrete colimit" (E : *) (u : E -> top) (F : *) (v : F -> N) : * := glue(N; E, u, F, v)
+fail "one map per piece, into the piece" (P Q : *) (p : P -> top) (q : Q -> P) : * := glue(Bool; P, p, Q, q)
+fail "an arbitrary map into the pullback is not inv" (P Q : *) (p : P -> top) (q : Q -> top)
+    (k : P -> pb(gp(Bool; P, p, Q, q), true))
+  : pb(gp(Bool; P, p, Q, q), true) -> P := inv_l(k)

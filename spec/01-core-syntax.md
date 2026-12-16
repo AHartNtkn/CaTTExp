@@ -38,6 +38,8 @@ Terms          t, u ::= … | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, 
 
 **Binders (FULL).** The second binding former, FULL (chapter 6, §6.8), forms the full sub-object of an object on the points where a given term has given marks (FULL-inv: a cell is `inv`). Its premise binds one point variable.
 
+**Binders (SUB).** The third binding former, SUB (chapter 6, §6.9), forms the wide sub-object of an object on the cells that carry given marks at each level (the groupoid core: `inv` at every level). Its premises bind a generic cell of each restricted level, and for an `inv` tail a generic object X with a cell of 𝒦(X, W).
+
 **Status.** Agda-checked: raw syntax and substitution, `CaTTExp.Syntax` (de Bruijn levels, so extending a context never renames); with binders, `CaTTExp.Binder.Syntax` (locally nameless) and `CaTTExp.Binder.Subst`. BREP's formers are an instance of the generic binder interface, `CaTTExp.Binder.Brep` (∀ and π for every diagram Θ, Λ at dimension 0 for every Θ; for the one-object diagram also Λ on cells, β, η and the cone rule), with comparison cells at general diagrams of dimension ≤ 1, the inverse laws and the coherence clauses (C1)–(C3) at the one-object diagram in `CaTTExp.Binder.BrepCoh`. INIT's formers (`CaTTExp.Binder.Init`, with laws in `InitLaws`) and the limit heads (`CaTTExp.Binder.LimHeads`) translate into BREP terms with their stated types, checked on examples (`Binder/BrepInit`, `BrepInitExamples`, `BrepInitCohExamples`, `Binder/BrepLim`). Open (ledger S52(b1), (b2′), (b3), (b5′)): BinderLaws (substitution stability) for BREP's interfaces, cones over diagrams of dimension ≥ 2, uni_y, and the clauses (C1)–(C4) at a general diagram. The positivity check covers the fragment whose sources are X or X-free and whose targets are X or ⊤ (ledger S26f). **Source:** `notes/agda-sketch-findings.md` "What is formalized"; `notes/binder-representability.md` §1–2.
 
 ## 1.2 Judgments
@@ -141,6 +143,7 @@ where Var(t : A) is the set of variables of t and of the terms in A.
 | **Constant substitutions.** For constant-free Γ, (c : ⋆) ⊢ !_Γ : Γ. | Agda-checked | `CaTTExp.ConstSub` |
 | **Soundness in strict ω-categories** (plain CaTT). | Agda-checked | `CaTTExp.Strict.OmegaSound` (A3a) |
 | **With binders: substitution and decidability.** Both hold for every side condition and every binder interface satisfying the binder laws. INIT's interface satisfies them; BREP's interfaces do not yet have them proved (ledger S52(b1)). | Agda-checked | `CaTTExp.Binder.Subst`; `CaTTExp.Binder.CheckWith`, `CaTTExp.Binder.Completeness` (S26a) |
+| **Sealed definitions are conservative.** Unfolding a sealed head into its body maps every derivation to a derivation without it: Γ ⊢ t : A with o gives \|Γ\| ⊢ \|t\| : \|A\| without o, so an o-free judgment holds with o only if it holds without, and o is interpreted as its body. Proved for CaTT with heads and marked contexts, any pasting predicate and side condition, given a mark judgment stable under unfolding; that stability is proved for (MARK) with (opq-mark), also with a clause that recurses into coherence arguments (`ExampleRec`), and argued rule by rule for the kernel's mark judgment (`notes/opaque-definitions.md` §4.3; Agda open, ledger S76(a)). | Agda-checked (with the stated hypothesis) | `CaTTExp.Opaque.Conservative` (`tm'`, `conservative`), `CaTTExp.Opaque.Example`, `ExampleRec` (S76) |
 | **Binders are conservative.** The embedding of binder-free syntax preserves and reflects all five judgments, so adding binders derives nothing new about the binder-free fragment (for plain CaTT given closed constant types, ledger S70, trivial for the empty signature; in general when the side conditions agree on embedded syntax). | Agda-checked | `CaTTExp.Binder.Embed`, `CaTTExp.Binder.InitEmbed` (S26a) |
 
 **Why suspension and constant substitutions are constant-free.** Suspension Σ raises every dimension by one, adding two new objects below. A coherence suspends to a coherence over the suspended context. A constant cannot: its type ty(c) is fixed by the signature, so Σ c would need a second constant of type Σ ty(c), which the signature need not have. Likewise `!_Γ`, which sends every object variable of Γ to one object c, is only well typed when no type in Γ mentions a constant of another object. So both statements are proved for syntax without constants. A head suspends when the signature also gives its suspension, a head Σh with arity ΣΓ_h and type ΣA_h. DES has one (Σ of a destructor at dimension n is the same destructor at n + 1, `CaTTExp.Binder.DesSusp`). The limit heads lim_Γ, λ and the Gray tensor ⊗ do not in general: Σ lim_Γ would be a limit inside the hom 𝒦(N, S), and homs need not have limits (in Set the homs are discrete). Suspension therefore acts on terms built from coherences, variables and heads with a provided suspension (ledger S27; `notes/operation-heads.md` §4).
@@ -149,12 +152,12 @@ where Var(t : A) is the set of variables of t and of the terms in A.
 
 A signature 𝕊 is a set of operation heads with decidable equality, an arity context Γ_h and a type A_h over it for each, and a decidable validity predicate `Valid(h)`. Constants are the heads with empty arity. Pure CaTT is the empty signature.
 
-Later chapters extend the kernel by adding heads, families of heads indexed by syntax, inductive judgments in the style of `⊢ps`, and two binding formers: BREP (§9.3) and FULL (§6.8, full sub-objects on a mark property of points). They add no new definitional equalities. The heads they add:
+Later chapters extend the kernel by adding heads, families of heads indexed by syntax, inductive judgments in the style of `⊢ps`, and three binding formers: BREP (§9.3), FULL (§6.8, full sub-objects on a mark property of points) and SUB (§6.9, wide sub-objects on mark properties of cells). They add no new definitional equalities. The heads they add:
 
 | Chapter | Head | Arity context Γ_h | Type A_h |
 |---|---|---|---|
 | 3 | `t⁻ˡ`, `t⁻ʳ`, `λ_t`, `ρ_t` (DES: the projections of the Inv scheme, §3.3), for t with `t inv` | (u, v, t : u → v) with t marked `inv` | v → u, v → u, t⁻ˡ ; t → id_v, t ; t⁻ʳ → id_u |
-| 3, 9 | `fill`, `ctr` (the projections of the Trunc_n scheme, §3.3, §9.1) | the parallel cells, resp. the object | the filler, resp. c → C |
+| 9 | `trinit_Δ`, `trpd_{Γ′}` (the witnesses of (T-init) and (O-pd), §9.1; `trunc n` is defined, so `fill` and `ctr` are no longer heads, S74) | Δ under T-init's side condition, resp. a pasting context Γ′ of dimension n | the filler u₀ → v₀ over P_{n+2}(μΔ), resp. P_{n+2}(⟦Γ′⟧) |
 | 6 | `colim_Γ`, the cocone components, `couni` | the diagram, with the cocone shapes | read as BREP instances, see below |
 | 9 | `glue^μ_Γ`, `gp^μ_Γ` and its cocartesian structure, and the DESC_{k} fillers, one family per finite context Γ and marking μ (§9.2) | γ (the diagram) followed by Desc^μ(Γ; γ) (for the fillers: two parallel cells of Fib(S) and θ) | ⋆; glue → colim^μ_Γ[γ]; the LIFT cells |
 
@@ -164,9 +167,17 @@ DESC (chapter 9, §9.2) is in this form: its premises are the computed context D
 
 A use such as Θ ⊢ uni^w_{Γ,n}[σ] with σ : Horn_n(Γ, γ; c) in chapter 6 is h[σ′] with σ′ = (γ, c, σ) : H_n(Γ), the diagram and the horn data packed into one substitution.
 
-A fourth kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds an object variable in a premise and forms an object or a cell from it, with its universal property witnessed by cells. The kernel has two: BREP (chapter 9, §9.3), whose object ∀Δ.Φ binds the sorts and variables of a positive context Δ, and FULL (chapter 6, §6.8), which binds one point variable. Its syntax is given in §1.1 (binders), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
+A fourth kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds an object variable in a premise and forms an object or a cell from it, with its universal property witnessed by cells. The kernel has three: BREP (chapter 9, §9.3), whose object ∀Δ.Φ binds the sorts and variables of a positive context Δ, FULL (chapter 6, §6.8), which binds one point variable, and SUB (chapter 6, §6.9), which binds generic cells (its binder syntax is not yet in `CaTTExp.Binder.*`, ledger S64(c⁗)(ii′)). Its syntax is given in §1.1 (binders), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
 
-The signature is closed to users. Every head is a kernel former that comes with its rules and an interpretation in the reference model 𝒦, so a user cannot assert that something exists. A development's assumptions are context variables: a derivation in Γ is a hypothetical statement, valid for every instance of Γ, and asserts nothing (ledger S28).
+The signature is closed to users' assumptions. Every head is either a kernel former, which comes with its rules and an interpretation in the reference model 𝒦, or a sealed definition (below), which comes with a checked body. So a user cannot assert that something exists. A development's assumptions are context variables: a derivation in Γ is a hypothetical statement, valid for every instance of Γ, and asserts nothing (ledger S28).
+
+**Sealed definitions (opacity; ledger S76, `notes/opaque-definitions.md`).** A sealed definition o is a head with:
+- an arity context Δ_o, a type B_o and a finite set of marks M_o, which may mention earlier sealed heads but not o;
+- a body b_o, admitted once by the ordinary judgments |Δ_o| ⊢ b_o : |B_o| and |Δ_o| ⊢ b_o m for m ∈ M_o, where |−| unfolds the earlier sealed heads.
+
+Its rules are (op), Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ], and (opq-mark), Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] m for m ∈ M_o. No rule reads the body, and o[σ] is not identical to b_o[σ], so a derivation that uses o depends on its interface only. This adds no definitional equality; it withholds one. Like every head, o is excluded from a coherence's context and type (§1.4).
+
+A sealed definition asserts nothing. Unfolding every o[σ] to b_o[σ] maps each derivation to one without o (§1.5), and a model interprets o as its body. The surface writes it as a block `seal S … end S` of typed definitions, which are transparent inside the block and sealed at its end.
 
 **Status.** Agda-checked, `CaTTExp.Signature`. **Source:** `notes/agda-sketch-findings.md` "The sketch".
 

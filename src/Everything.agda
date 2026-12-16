@@ -1,4 +1,4 @@
-{-# OPTIONS --guardedness #-}
+{-# OPTIONS --guardedness --erasure #-}
 -- Typecheck this file to check the whole development.
 module Everything where
 

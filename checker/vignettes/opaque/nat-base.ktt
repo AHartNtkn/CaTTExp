@@ -1,0 +1,20 @@
+-- ℕ and its generic model, shared by both implementations of addition
+-- (vignettes 19 and 20). The same definitions as vignette 05.
+import "../prelude.ktt"
+
+let top := Lim{ | }
+let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+let zero : top -> N := Lam(N; top; z)
+let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
+
+-- the leg at the generic model and its comparison with the identity
+-- (vignette 05, step 3)
+let gen : N -> N := rec(N; N, zero, succ)
+let gen_id : gen -> id(N)
+  := vcomp(vcomp(eta'(N; gen),
+                 LamC(N; N; cone(N; N, zero, succ; X, z, s; rec(N; X, z, s);
+                                 beta(N; X, z, s; top; z),
+                                 beta(N; X, z, s; N; comp(rec(N; X, z, s), s))))),
+           vcomp(LamC(N; N; lu'(rec(N; X, z, s))),
+                 eta(N; id(N))))
+let gen_id' : id(N) -> gen := inv_l(gen_id)

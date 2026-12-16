@@ -12,8 +12,8 @@
 -- head-free (`hf`). The side conditions of spec §1.4 and §2.2 read
 -- variable sets and 𝔉-images of the endpoints, which heads do not have,
 -- so (HF) is the reading under which they are sound; the binder
--- kernel's `cattSide` does not satisfy it, see `unsound-catt` below
--- (the head-free coherence-types item, thread "Forbid heads in coherence types").
+-- kernel's variable check alone does not satisfy it, see `Unsound` below
+-- (ledger S69; the repaired `cattSide` does, `rejected-catt`).
 --
 -- Take Γ₀ = (a, b : ⋆, f : a → b, c : ⋆, g : b → c, d : ⋆, k : c → d),
 -- the raw-parallel words w₀ = (f;g);k and w₁ = f;(g;k) (both literally
@@ -388,15 +388,17 @@ module Checks where
   B-ty = refl
 
 ------------------------------------------------------------------------
--- Without (HF) the variable check is unsound for heads (the head-free coherence-types item, thread "Forbid heads in coherence types"):
--- over the triple pasting context it accepts a "coherence"
+-- Without (HF) the variable check is unsound for heads (ledger S69,
+-- thread "Forbid heads in coherence types"): over the triple pasting
+-- context the variable check alone (`varSide`, the binder kernel's
+-- side condition before S69) accepts a "coherence"
 -- h[(f;g);k] → h[f;(g;k)], which in particular inhabits B over Γ₀.
+-- The repaired `cattSide` (head-free premise) rejects it.
 
 module Unsound where
-  open import CaTTExp.Binder.CheckWith 𝕊 cattSide varMark
-
-  inferTy : Ctx → Tm → Maybe Ty
-  inferTy Γ t = infer Γ t >>= λ r → just (fst r)
+  open import CaTTExp.Binder.Typing 𝕊 using (varSide)
+  import CaTTExp.Binder.CheckWith 𝕊 varSide varMark as Old
+  import CaTTExp.Binder.CheckWith 𝕊 cattSide varMark as New
 
   idΓ₀ : Sub
   idΓ₀ = ⟨⟩ ,ₛ var 0 ,ₛ var 1 ,ₛ var 2 ,ₛ var 3 ,ₛ var 4 ,ₛ var 5 ,ₛ var 6
@@ -404,5 +406,8 @@ module Unsound where
   bad : Tm
   bad = coh Γ₀ Bty idΓ₀
 
-  unsound-catt : inferTy Γ₀ bad ≡ just Bty
-  unsound-catt = refl
+  unsound-var : (Old.infer Γ₀ bad >>= λ r → just (fst r)) ≡ just Bty
+  unsound-var = refl
+
+  rejected-catt : (New.infer Γ₀ bad >>= λ r → just (fst r)) ≡ nothing
+  rejected-catt = refl

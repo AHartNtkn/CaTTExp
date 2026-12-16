@@ -1,6 +1,6 @@
-# DJ and cocartesian fibrations over uniform L
+# DJ and cocartesian fibrations over L
 
-*Ledger S58 (and S59(a) in part). Thread "Re-derive DJ and its consequences over uniform L" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbEQqiZvEqQp4brkvZyQ3EaF`), 2026-12-16. Agda: `src/CaTTExp/Descent/DJLaxCounterexamples.agda`.*
+*Ledger S58 (and S59(a) in part). Thread "Re-derive DJ and its consequences over L" (first titled "… over uniform L") (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbEQqiZvEqQp4brkvZyQ3EaF`), 2026-12-16. Agda: `src/CaTTExp/Descent/DJLaxCounterexamples.agda`.*
 
 ## 0. Summary
 
@@ -11,9 +11,10 @@ The S56 audit found that the Riehl–Verity derivation of DJ (spec §9.4) is P-o
 3. **DJ-uni as stated is false over L** (§4): extensions of ρ : h ι ⇒ h′ ι to lax cells h ⇒ h′ over C are not unique (a collage over D¹ with a non-invertible vertical 2-cell has two). They are unique among extensions whose square against the universal cocartesian cell is pseudo. **Agda-checked** (`Part3`).
 4. **Repair (CF-L), §2.3.** Add to the definition that ℓ restricts to the marked (pseudo) comma and cotensor, with a pseudo counit there. This excludes the spurious structure, holds for identity lifts, for every comma projection π_a (§3.2), and in Cat_ω (classical cocartesian arrows have the hom-wise universal property).
 5. **DJ_L, §5.** With CF-L, a corrected DJ (DJ-cocart_L, DJ-sec_L, DJ-uni_L) is derived over L by the Riehl–Verity argument run on the marked cotensors, using interchange only with an invertible factor. The step S56 flagged (interchange of χ_φ with τ) becomes, for the cells τ that DJ-sec_L needs, an instance of "ℓ preserves pseudo squares", which is part of CF-L.
-6. **Downstream, §6.** Encode–decode uses DJ only through DJ-sec_L and the invertible case of DJ-uni_L for endomaps of a ↓ ⟦Γ⟧, so encode–decode, T-graph, T-loc and ℤ ≃ Hom(x, x) are derived over uniform L (sketch), given CF-L. G₁-tot, G, G⁺ and object-indexed colimits for a general index wait on the open step of §4.2.
+6. **Downstream, §6.** Encode–decode uses DJ only through DJ-sec_L and the invertible case of DJ-uni_L for endomaps of a ↓ ⟦Γ⟧, so encode–decode, T-graph, T-loc and ℤ ≃ Hom(x, x) are derived over L (sketch), given CF-L. G₁-tot, G, G⁺ and object-indexed colimits for a general index need DJ-sec_L's h strongly cocartesian. That is proved when the ambient is locally posetal (§5.1) and sketched in general.
+7. **Kernel switch, §10.** The kernel is now two-tier L. Everything here concerns interchange of cells between maps (across objects), where uniform and two-tier L agree, so all of it holds over two-tier L unchanged.
 
-Status: findings 1–3 are Agda-checked in finite models. Items 4–6 were independently checked (`notes/reviews/dj-over-l-2026-12-16.md`). §2.3, §3.2 and DJ-sec_L are correct (sketch). **DJ-uni_L as first stated was false**: the review gives a CF-L fibration over D² with two cocartesian-preserving maps h₀, h₁ out of 0 ↓ D² that agree at ι and have no lax transformation h₀ ⇒ h₁ extending the identity. §4.2 now restates it for *strongly cocartesian* maps, and whether DJ-sec_L's h is strongly cocartesian is open. The outbox prompt is rewritten around CF-L (§7).
+Status: findings 1–3 are Agda-checked in finite models. Items 4–6 were independently checked (`notes/reviews/dj-over-l-2026-12-16.md`). §2.3, §3.2 and DJ-sec_L are correct (sketch). **DJ-uni_L as first stated was false**: the review gives a CF-L fibration over D² with two cocartesian-preserving maps h₀, h₁ out of 0 ↓ D² that agree at ι and have no lax transformation h₀ ⇒ h₁ extending the identity. §4.2 now restates it for *strongly cocartesian* maps. §5.1 proves that DJ-sec_L's h is strongly cocartesian in every locally posetal antisymmetric 2-category with a CF-L fibration, and sketches the general case. The outbox prompt is rewritten around CF-L (§7).
 
 ## 1. Setting and conventions
 
@@ -101,22 +102,40 @@ The only interchanges used are with invertible factors (η, and the isomorphisms
 
 *Proof of DJ-uni_L (sketch, repaired by the review).* h φ̃ is not a pseudo family: along a 1-cell (g, θ) of a ↓ C its square has filler h(θ). So (♮) alone does not apply, and the first version of this proof was wrong there. Because h is strongly cocartesian, h φ̃ ≅ ℓ_q r(h φ̃) as lax families. Existence: S := ε_{h′φ̃} ∘ ℓ_q(ρ !, 1_π, id), precomposed with that iso, is a square from h φ̃ to h′ φ̃ with pseudo components (ℓ_q and ε have pseudo components at pseudo arguments). κ := its target component, over 1_π. Uniqueness among pointwise pseudo squares S′ over (ρ !, 1_π, id): the local-adjunction cell S′ ⇒ ε ∘ ℓ r S′ has as components ε's naturality cells at the pseudo squares S′_w. These are invertible by (♮), so the cell is an invertible modification. Restricting along ι: φ̃ ι is the identity, so κ ι ≅ ρ. If ρ is invertible, the extension κ′ of ρ⁻¹ gives κ′ κ, an extension of 1 with pseudo square, hence ≅ 1 by uniqueness; likewise κ κ′. Higher levels: replace E by the marked cotensors fibrewise over C. ∎
 
-**Open: DJ-sec_L with h strongly cocartesian.** The h of DJ-sec_L has been shown to preserve cocartesian cells along pseudo squares only. For DJ-uni_L it must commute with ℓ along the lax squares of a ↓ C too. There the interchange of χ with a non-invertible τ, which S56 flagged, comes back. It holds in the review's example, where the Riehl–Verity h is h₁. Ledger S58.
+### 5.1 DJ-sec_L's h is strongly cocartesian
+
+**Theorem 5.1.** Let 𝒢's objects be locally posetal antisymmetric 2-categories (at most one 2-cell between two 1-cells, invertible 2-cells are identities). Let q : E → C satisfy CF-L, normalised so that ℓ(x, 1) = 1_x, and let e lie over a. Then h := t ∘ ℓ_q ∘ (e ×_C 1) : a ↓ C → E is strongly cocartesian.
+
+Notation. For φ : a → c write χ_φ := ℓ(e, φ) : e → E_φ, so h(c, φ) = E_φ. A 1-cell k : (c, φ) → (d, ψ) of a ↓ C (so k φ ≤ ψ) goes to h(k) := ℓ̄(1_e, k), the top edge of ℓ applied to the comma 1-cell (1_e, k) : (e, φ) → (e, ψ). For a comma 1-cell Y write ℓ̄(Y) for the top edge of the lax square ℓ(Y). For a 1-cell z of E, ε_z is the top edge of the counit at z.
+
+*Proof.* Strong cocartesianness asks for the counit's naturality cell to be invertible, here an equality, along h of every lax square of a ↓ C between cocartesian cells. By DJ-cocart_L such a square is t₁ = σ : (c, φ) → (c′, σφ), t₂ = τ : (d, ψ) → (d′, τψ), u = k : (c, φ) → (d, ψ), ū = k′ : (c′, σφ) → (d′, τψ), with k′σ ≤ τk. Put χ^σ := ℓ(E_φ, σ), χ^τ := ℓ(E_ψ, τ), e₁ := ε_{h σ}, e₂ := ε_{h τ}, and Z := (h k, k′) : (E_φ, σ) → (E_ψ, τ), the image under r of the square h(square). The claim is h(k′) ∘ e₁ = e₂ ∘ ℓ̄(Z).
+
+0. *Injectivity lemma.* If y is in the comma, a, b : t ℓ(y) → Y lie over the same base 1-cell, and a ∘ ℓ(y) = b ∘ ℓ(y), then a = b. Indeed (1, a) and (1, b) are pseudo squares ℓ(y) → z := a ℓ(y) with the same image under r. By (♮) the counit's naturality cell at a pseudo square V : ℓ(y) → z is an equality V̄ ∘ ε_{ℓ y} = ε_z ∘ ℓ̄(r V), and ε_{ℓ y} = 1 (triangle identity). So a = ε_z ∘ ℓ̄(r V) = b.
+1. *Lax naturality* of ε at the square h(square) = (h σ, h τ, h k, h k′) gives h(k′) ∘ e₁ ≤ e₂ ∘ ℓ̄(Z).
+2. *Identifications*, each by (♮) and step 0: ℓ̄(χ_φ, σ) = χ^σ, where (χ_φ, σ) : (e, φ) → (E_φ, σ) factors as (1, σ) ∘ (χ_φ, 1) and both factors are pseudo; e₁ ∘ χ^σ = h(σ), since ε has pseudo components; e₂ ∘ ℓ̄(χ_ψ, 1) = 1, where (χ_ψ, 1) : (e, τψ) → (E_ψ, τ), since both sides are pseudo endo-squares of χ_{τψ} over (1_e, 1), using h(τ) ∘ χ_ψ = χ_{τψ}.
+3. *The reverse inequality after χ^σ.* In the comma, A₁ := Z ∘ (χ_φ, σ) = (h(k) ∘ χ_φ, k′σ) and A₂ := (χ_ψ, 1) ∘ (1_e, k′σ) = (χ_ψ, k′σ) are parallel 1-cells (e, φ) → (E_ψ, τ), and A₁ ≤ A₂ because h(k) ∘ χ_φ ≤ χ_ψ (the square ℓ(1_e, k)). ℓ is a 2-functor, so ℓ̄(A₁) ≤ ℓ̄(A₂), i.e. by step 2 and functoriality of h, ℓ̄(Z) ∘ χ^σ ≤ ℓ̄(χ_ψ, 1) ∘ h(k′) ∘ h(σ). Postcompose with e₂ and use step 2: e₂ ∘ ℓ̄(Z) ∘ χ^σ ≤ h(k′) ∘ h(σ) = h(k′) ∘ e₁ ∘ χ^σ.
+4. Steps 1 and 3 give h(k′) e₁ χ^σ ≤ e₂ ℓ̄(Z) χ^σ ≤ h(k′) e₁ χ^σ, so equality by antisymmetry, and h(k′) ∘ e₁ = e₂ ∘ ℓ̄(Z) by step 0 with y = (E_φ, σ). ∎
+
+Only (♮) and the 2-functoriality of ℓ are used. There is no interchange with a non-invertible factor: the step S56 flagged is replaced by monotonicity of ℓ on the 2-cell A₁ ≤ A₂ of the comma.
+
+*Finite checks.* `scripts/s58/rv_h_strong_cocart.py` computes all lax left adjoints with identity unit for small E over the base 0 ⇉ 1 → 2 (with f ≤ f′), keeps those satisfying CF-L, and tests strong cocartesianness of the Riehl–Verity h directly. It tries oplax Grothendieck constructions of random poset-valued 2-functors and every sub-2-category of each with fewer 2-cells (145 2-categories in the recorded run). The 45 CF-L instances are exactly the full Grothendieck constructions (none of the 2-cell-deleted variants is CF-L), and all 45 pass. This is weak evidence on its own; the proof above is what settles the posetal case. A hand-built E in which ℓ̄ on lax squares would be the greatest filler is not CF-L at all (no lax left adjoint exists), which is how the search first went wrong: ℓ is a 2-functor, so its value on a lax square is forced by composites, not by maximality.
+
+*General 𝒢 (sketch).* Without local posetality the same four steps produce a cell n : h(k′) e₁ ⇒ e₂ ℓ̄(Z) (step 1) and a cell m : e₂ ℓ̄(Z) χ^σ ⇒ h(k′) e₁ χ^σ (step 3). The marked adjunction makes precomposition with χ^σ locally fully faithful on cells over identities: a cell b χ^σ ⇒ a χ^σ over 1 lifts uniquely to b ⇒ a, by applying the hom-wise adjunction to the lax square (1, b, m) and comparing with the pseudo square (1, a, 1). What is left is to check that n χ^σ and m are mutually inverse, which is a coherence computation (ℓ's 2-functoriality against the modification axioms of ε). Not written. The outbox prompt asks for the general theorem (DJ_L at every level), which includes this.
 
 **What is not derived.** Riehl–Verity's statement that Fun^cc_C(a ↓ C, E) → E_a is an equivalence on the full lax hom is false (§4.1); the right statement is DJ-uni_L's, with pseudo squares. Whether the lax hom has the pseudo extension as a terminal object in general (as in §4.1) is not claimed.
 
-## 6. Downstream over uniform L
+## 6. Downstream over L
 
 **Encode–decode (spec §9.4).** Its uses of DJ:
 - step 2, enc : a ↓ ⟦Γ⟧ → E with enc ι ≅ nil, cocartesian-preserving: DJ-sec_L, for E glued by DESC₀ (CF-L holds for glued fibrations once Fib(X) carries the (♮) components and DESC₀ produces them; this is part of reading DESC with CF-L, §8).
 - step 4, dec ∘ enc ≅ 1: both are cocartesian-preserving endomaps of a ↓ ⟦Γ⟧ over ⟦Γ⟧ (dec is assembled by DESC₁ from fibrewise maps that commute with transport by INIT-J1, so its squares over edges are pseudo), and they agree at ι up to an invertible ρ. They map into a comma, so they are strongly cocartesian (§4.2), and the invertible case of DJ-uni_L gives the isomorphism. Uniqueness among lax cells is not used. enc needs only DJ-sec_L as proved.
 - INIT-J2 for enc ∘ dec ≅ 1 is fibrewise, over sets.
 
-So encode–decode holds over uniform L given CF-L (sketch), and with it Hom_{⟦Γ⟧}(a, b) ≃ Π_b, T-graph, T-loc (relative to T-hom⁻ and T-init, which are unchanged) and ℤ ≃ Hom(x, x) in the localised loop.
+So encode–decode holds over L given CF-L (sketch), and with it Hom_{⟦Γ⟧}(a, b) ≃ Π_b, T-graph, T-loc (relative to T-hom⁻ and T-init, which are unchanged) and ℤ ≃ Hom(x, x) in the localised loop.
 
-**G₁-tot, G, G⁺, G_k.** G₁-tot computes the homs of the collage through DJ applied to cocartesian-preserving maps out of k(a) ↓ cyl(f) and the glued triple, which is DJ-sec_L with DJ-uni_L at invertible ρ. The maps into the glued triple are not maps into a comma, so DJ-uni_L needs them strongly cocartesian, which is the open step of §4.2. G and G⁺ use DESC and G₁. Object-indexed colimits for a general index read the diagram through G. All of these are **not yet derived over uniform L**. They follow given CF-L and the open step, or from a version of G₁-tot in which every DJ-uni use targets a comma.
+**G₁-tot, G, G⁺, G_k.** G₁-tot computes the homs of the collage through DJ applied to cocartesian-preserving maps out of k(a) ↓ cyl(f) and the glued triple, which is DJ-sec_L with DJ-uni_L at invertible ρ. The maps into the glued triple are not maps into a comma, so DJ-uni_L needs them strongly cocartesian. They are DJ-sec_L's h, which is strongly cocartesian by §5.1 (proved for a locally posetal ambient, sketched in general). G and G⁺ use DESC and G₁. Object-indexed colimits for a general index read the diagram through G. So all of these are **derived over L given CF-L at the level of the §5.1 sketch**: with full proof when everything is locally posetal, and with §5.1's general step (the 2-cell bookkeeping) still to be checked otherwise.
 
-**Where L and P differ in the statements, not only the proofs.** Two DJ clauses change content: DJ-cocart's cocartesian cells, and DJ-uni's class of cells together with its hypothesis (strongly cocartesian maps). Nothing downstream used the dropped content. Encode–decode meets the new hypothesis automatically, and the G-chain meets it once the open step of §4.2 closes.
+**Where L and P differ in the statements, not only the proofs.** Two DJ clauses change content: DJ-cocart's cocartesian cells, and DJ-uni's class of cells together with its hypothesis (strongly cocartesian maps). Nothing downstream used the dropped content. Encode–decode meets the new hypothesis automatically, and the G-chain meets it through §5.1.
 
 ## 7. The outbox prompt
 
@@ -125,7 +144,7 @@ So encode–decode holds over uniform L given CF-L (sketch), and with it Hom_{�
 ## 8. Open items left by this note
 
 - **Independent check** of §2.3, §3.2, §5, §6: done (`notes/reviews/dj-over-l-2026-12-16.md`). It refuted DJ-uni_L as first stated, which §4.2 repairs.
-- **DJ-sec_L for strongly cocartesian h** (§4.2). This blocks G₁-tot, G, G⁺ and object-indexed colimits over L. Ledger S58.
+- **DJ-sec_L for strongly cocartesian h** (§4.2): proved for a locally posetal ambient, general case sketched (§5.1). Agda for the posetal proof and an independent check of §5.1: this thread. Ledger S58.
 - **Agda for the DJ-uni_L counterexample** (review §3; Python check `scripts/s58/dj_uni_lax_counterexample.py`). Ledger S58.
 - **DESC read with CF-L** (S59(a)): DESC₀ must produce the (♮) components of the glued fibration, and the identification of Fib(S)'s lax cells with Gepner–Heine's morphisms (*Fibrations in oriented category theory*, arXiv:2607.18418, Cor. 1.8.4) is now to be made for CF-L. The spurious structures of §2 show the old Fib(X) was not the intended object.
 - **Agda for the positive results**: the characterisation half of DJ-cocart_L is Agda-checked for every locally posetal C (`Descent/DJCocartLaxSlice.agda`, §3.2; see §9). Still open: DJ-sec_L and DJ-uni_L in locally posetal 2-categories, and the full CF-L adjunction data for π_a. This thread.
@@ -168,3 +187,12 @@ Two gaps remain before S59(a) closes:
 - (ii) DESC₀ must produce the (♮) components of the glued fibration. Semantically the glued map is a cocartesian fibration (Gepner–Heine), and CF-L holds for it by §2.3's soundness sketch, so a head producing those components is sound. The spec should list them among DESC₀'s outputs.
 
 Recommendation for the spec (not yet made): state DESC_{k+1} for the cocartesian-map subcontext Fib^{cc}(S), whose 1-cells carry an `inv`-marked comparison. That reading is backed by Cor. 1.8.4 and is the one chapter 9 uses. Keep (i)'s lax version as an open extension.
+
+## 10. Restated over two-tier L (2026-12-16)
+
+The kernel is now two-tier L (spec chapter 2; uniform L is archived in `notes/uniform-l-alternative.md`). Uniform and two-tier L differ only in interchange of the cells *inside* an object, which two-tier L makes an equation (for every object, as uniform L did for `ord` objects). This note never uses that kind of interchange:
+- the model 𝒢 of §1 (strict 2-categories, lax transformations, lax Gray tensor) is the strict 2-truncated shape of the two-tier ambient as well: composition inside each object is strict, and the only directed interchange is that of cells between maps;
+- CF-L (§2.3), DJ_L (§3–§5), Theorem 5.1 and the downstream derivations (§6) concern cells between maps and the marked/lax limits of chapter 6, which are the same in both cores;
+- nothing here mentions `ord`, `iord` or a non-`ord` object.
+
+So every statement above holds over two-tier L as written, with "L" read as the kernel. S59(b) (soundness of chapter 9 in the wider model class of uniform L, which had non-`ord` objects) is moot: Cat_ω is a model of two-tier L directly (spec §2.2), and every soundness claim of chapter 9 is a claim about Cat_ω. S59(a) (§9.3) is unaffected. The outbox prompt never mentioned the inner-interchange question and is correct as framed.

@@ -158,7 +158,7 @@ where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a c
 
 **Example.** τ : f ∗₀ g ⇒ h: the cone needs P(f ∗₀ g), which is Π(composite) applied to p_f, p_g. Machine-checked.
 
-**Status.** Existence for every finite context follows from RC on join contexts: dimension ≤ 2 **proved** (verified), dimension ≥ 3 by §5.1 (ledger B19). Agda: `ConeT.cone` and `coconeT` build cones and cocones whenever boundary terms are variables, object identities, or composites of 1-cells (checked on the bubble, μ : a ∗₀ a ⇒ a, τ, and a mixed case); 2-dimensional boundaries return `nothing` (open, ledger B5).
+**Status.** Existence for every finite context follows from RC on join contexts, which holds and is constructed in every dimension (ledger B19, settled S9; `notes/specified-cones.md` §9). Agda: `ConeT.cone` and `coconeT` build cones and cocones whenever boundary terms are variables, object identities, or composites of 1-cells (checked on the bubble, μ : a ∗₀ a ⇒ a, τ, and a mixed case). Since 2026-11-21 they also cover boundaries built by ∗₀, ∗₁ and identities from cells of dimension ≤ 2, and `ConeRC` covers some 3-dimensional shapes with a re-checked RC oracle. Agda for boundaries of dimension ≥ 3 in general is ledger B19 (owner KERN).
 
 ### 5.4.3 Cocones and transfor shapes
 
@@ -166,7 +166,7 @@ where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a c
 - **Transfor shapes Tr_k(Γ; c):** iterated cylinder of the cone in the projection direction, transfor index first (Dᵏ ⊗ Dᵐ). Cocone transfors put the diagram index first.
   - dim Γ ≤ 1, all k: **proved** with plain coherences only, checked k ≤ 3.
   - dim Γ = 2, all k: **proved** using only coherences over pasting contexts (`notes/specified-cones.md` Theorem 4.4), checked for k ≤ 2 (ledger B18).
-  - dim Γ ≥ 3: needs N at depth dim Γ − 1, which §5.2 supplies.
+  - dim Γ ≥ 3, and non-globular Γ: **proved at argument level**. The lifts are N fillers, which §5.2 supplies at every depth (`notes/specified-cones.md` §9; ledger B5, closed).
 - **Horns are cones, reoriented:** Tr₁(Γ) ≃ Cone((D¹)^op ⊗ Γ)[π], worked out for the arrow up to unitors (B23, open in general).
 
 **Source.** `notes/specified-cones.md` §3–5; ledger B5, B18, B19, B22, B23.
@@ -187,7 +187,9 @@ Under L, reading Gray-shaped components off a native lax cell needs no construct
 - *Option A: named operations* (`nat c Y`, `cone Γ`, `cyl Γ`), elaborated to the algorithms' output. Readable; the user must know which construction exists for which context class.
 - *Option B: invisible.* The elaborator fills a missing naturality cell or comparison whenever the user writes a hole whose type it can solve with RC. Least writing; error messages must explain a failed RC call (for example, a context with a loop).
 - *Option C: both.*
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option C (both). Names already exist as user abbreviations (Q1.2), and Q0.3 already chose automatic insertion for the coherence fragment. Under S62 a hole-filler is an untrusted producer whose output is re-checked. Built in `checker/` (2026-12-16, `notes/surface-producers.md`): a hole `?` is filled by one coherence head, by a named one, or by β on paths, and every derivable cell of the checker's vignettes that can have a type fills as a hole.
 
 **Q5.2. How much of the generated term the user sees.** RC terms have no elementary size bound and raw canonical Gray terms are superpolynomial.
 - *Option A: show the term.* Honest, but unreadable beyond dimension 3.
 - *Option B: show only its type, and store the term* behind a name, as a proof assistant stores a tactic's proof term. Readable; requires the checker to accept stored terms by reference, which is a surface feature (sharing), not a kernel one.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option B. Measured by K1 (`notes/kernel-checker.md`): the checker takes definitions by reference at no trust cost.

@@ -1,4 +1,9 @@
 ------------------------------------------------------------------------
+-- Full-support reference (ledger S71): stated over the full-support
+-- side condition (graySide / graySideD) and its mark judgment, not
+-- the spec's kernel (variable form, Gray.MarksBG). Kernel counterpart:
+-- none needed: MarksBG has no fuel, so no DimOK.
+--
 -- DimOK for two-tier L with binding formers (the hypothesis of
 -- CaTTExp.Gray.MarksBSubst.Stable): a derivable coh of binder syntax is
 -- at least as high as its pasting context,

@@ -1,8 +1,10 @@
 ------------------------------------------------------------------------
--- FULL-inv examples (spec §6.8, ledger S64(c″)), checked by the
+-- FULL examples (spec §6.8, ledger S64(c″), S64(c‴)), checked by the
 -- certified checker (CaTTExp.Binder.CheckWith) with plain CaTT's side
--- condition and the mark judgment (MARK) + (FULL-mark). Every
--- statement is `refl`.
+-- condition and the mark judgment (MARK) + (FULL-mark) + head marks.
+-- Every statement is `refl`. FULL-uni's premise is checked by that
+-- mark judgment in Γ extended by the generic point, so it sees the
+-- marks of Γ (section "Premises that read Γ's marks").
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -38,7 +40,7 @@ open import CaTTExp.Naturality.DimOne using (K₁)
 module Cy = Cyl K₁
 
 open BC using (allTm; legTm)
-open FC using (tag; comp; fullOf; iotaOf; fullInst)
+open FC using (tag; comp; fullOf; iotaOf; fullInst; introTelOf; base4; mkOf)
 
 ok : ∀ {a} {A : Set a} → Maybe A → Bool
 ok = is-just
@@ -102,7 +104,7 @@ arrowAt x = Cy.lwT 0 1 x one λ2 λ2Ty
 -- Inv(Y) := Full([D¹, Y]; x. arrowAt x).
 
 TbI : Ctx
-TbI = ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸ tag cTy (arrowAt (bvar 0 2))
+TbI = ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸[ minv ∷ [] ] tag cTy (arrowAt (bvar 0 2))
   where
   fromTy : Maybe Ty → Ty
   fromTy (just A) = A
@@ -122,8 +124,17 @@ _ = refl
 ------------------------------------------------------------------------
 -- FULL-uni.
 
+-- T, L, x, c^inv, W, h, w and the premise entries π (FC.introTelOf).
+baseOf : Ctx → FC.Base4
+baseOf Tb with base4 Tb
+... | just b  = b
+... | nothing = FC.b4 one LY ⋆ one []   -- not reached below
+
+baseI : FC.Base4
+baseI = baseOf TbI
+
 introTel : Tm → Ty → Tm → Ctx
-introTel W B h = TbI ▸ tag ⋆ W ▸ tag B h ▸ arr ⋆ one W
+introTel W B h = introTelOf TbI baseI W B h
 
 intro eps epsI : Tm → Ty → Tm → Tm
 intro W B h = bnd (fB kIntro) 0 (introTel W B h) ⟨⟩
@@ -232,13 +243,134 @@ _ : ok (tyOf ΓY (fullOf (ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY
   ∷ [] ≡ false ∷ true ∷ []
 _ = refl
 
--- The property cell must be a cell inside an object (dimension ≥ 2):
--- a map is not.
-_ : ok (tyOf ΓY (fullOf (ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸ tag (arr ⋆ one LY) (bvar 0 2)))) ≡ false
+-- The property term may be a map (here the point x itself), or an
+-- object term (below): which marks it can have is the mark judgment's
+-- business. (FULL-inv as first adopted asked dimension ≥ 2.)
+_ : ok (tyOf ΓY (fullOf (ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸[ minv ∷ [] ] tag (arr ⋆ one LY) (bvar 0 2)))) ≡ true
 _ = refl
 
 -- ε, ε⁻, η, η⁻ are inv (head-mark clause of fullMark).
 _ : fullMark ΓY minv (eps InvY (arr ⋆ InvY LY) ιI) ∷ fullMark Γp minv (bnd (fB kEta) 0 etaTel ⟨⟩)
     ∷ fullMark ΓY minv (intro InvY (arr ⋆ InvY LY) ιI) ∷ []
     ≡ true ∷ true ∷ false ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- The mark-ascription former: mk^ms(∂A, t) : A iff t : A has the marks
+-- ms. Over Γθ = (Y, a, b : ⊤ → Y, θ : a ⇒ b with θ inv).
+
+θTy : Ty
+θTy = arr (arr ⋆ one Y) (var 1) (var 2)
+
+Γθ Γθ₀ : Ctx
+Γθ  = ΓY ▸ arr ⋆ one Y ▸ arr ⋆ one Y ▸[ minv ∷ [] ] θTy
+Γθ₀ = ΓY ▸ arr ⋆ one Y ▸ arr ⋆ one Y ▸ θTy           -- θ unmarked
+
+_ : tyOf Γθ (mkOf (minv ∷ []) θTy (var 3)) ∷ tyOf Γθ₀ (mkOf (minv ∷ []) θTy (var 3))
+    ∷ tyOf Γθ (mkOf (mps ∷ []) θTy (var 3)) ∷ []
+    ≡ just θTy ∷ nothing ∷ nothing ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- Premises that read Γ's marks (ledger S64(c‴)). Full([D¹, Y]; x. θ inv)
+-- with θ a variable of Γ. FULL-uni at h := id: the premise θ inv holds
+-- by (MARK) in Γθ, so ⟨id⟩ is typed. With θ unmarked it is not. (The
+-- context-free check used before this change rejected both.)
+
+Tθ : Ctx
+Tθ = ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸[ minv ∷ [] ] tag θTy (var 3)
+
+introθ : Tm
+introθ = bnd (fB kIntro) 0 (introTelOf Tθ (baseOf Tθ) LY (arr ⋆ LY LY) (idT LY)) ⟨⟩
+
+_ : tyOf Γθ introθ ∷ tyOf Γθ₀ introθ ∷ []
+    ≡ just (arr ⋆ LY (fullOf Tθ)) ∷ nothing ∷ []
+_ = refl
+
+-- The judged mark is the one in the telescope: with ms = [ps], θ inv
+-- does not discharge the premise (the mark judgment here has no
+-- entailment inv ⇒ ps).
+Tθps : Ctx
+Tθps = ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸[ mps ∷ [] ] tag θTy (var 3)
+
+_ : ok (tyOf Γθ (bnd (fB kIntro) 0 (introTelOf Tθps (baseOf Tθps) LY (arr ⋆ LY LY) (idT LY)) ⟨⟩)) ≡ false
+_ = refl
+
+------------------------------------------------------------------------
+-- An object mark: Full([D¹, Y]; x. C grpd_1) for an object C of Γ. The
+-- property term is an object term (dimension 0), checked by mk₀.
+
+ΓC ΓC₀ : Ctx
+ΓC  = ΓY ▸[ mgrpd 1 ∷ [] ] ⋆
+ΓC₀ = ΓY ▸ ⋆
+
+TC : Ctx
+TC = ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸[ mgrpd 1 ∷ [] ] tag ⋆ (var 1)
+
+introC : Tm
+introC = bnd (fB kIntro) 0 (introTelOf TC (baseOf TC) LY (arr ⋆ LY LY) (idT LY)) ⟨⟩
+
+_ : tyOf ΓC (fullOf TC) ∷ tyOf ΓC introC ∷ tyOf ΓC₀ introC ∷ []
+    ≡ just ⋆ ∷ just (arr ⋆ LY (fullOf TC)) ∷ nothing ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- (FULL-mark) for another mark: Ps(Y) := Full([D¹, Y]; x. c ps), with c
+-- the arrow named by x. c(p ; ι) is ps, not inv, for a point p, and
+-- ⟨ι⟩ : Ps(Y) → Ps(Y) is typed by that clause.
+
+TbP : Ctx
+TbP with TbI
+... | Tb ▸[ _ ] A = Tb ▸[ mps ∷ [] ] A
+... | ε           = ε
+
+PsY ιP : Tm
+PsY = fullOf TbP
+ιP  = iotaOf TbP
+
+ΓpP : Ctx
+ΓpP = ΓY ▸ arr ⋆ one PsY
+
+hpP : Tm
+hpP = comp (var 1) (arr ⋆ one PsY) LY ιP
+
+_ : fullMark ΓpP mps (arrowAt hpP) ∷ fullMark ΓpP minv (arrowAt hpP) ∷ []
+    ≡ true ∷ false ∷ []
+_ = refl
+
+_ : tyOf ΓY (bnd (fB kIntro) 0 (introTelOf TbP (baseOf TbP) PsY (arr ⋆ PsY LY) ιP) ⟨⟩)
+    ≡ just (arr ⋆ PsY PsY)
+_ = refl
+
+------------------------------------------------------------------------
+-- (FULL-mark) is asked at points only. With the property term the
+-- point x itself, Full([D¹, Y]; x. x inv), the map id ; ι : Full → LY
+-- ends in ι but is not a point, so it is not judged inv (in Cat_ω that
+-- would say ∅ ≃ [D¹, Y] for discrete Y). A point p ; ι still is.
+
+TX : Ctx
+TX = ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸[ minv ∷ [] ] tag (arr ⋆ one LY) (bvar 0 2)
+
+FX ιX : Tm
+FX = fullOf TX
+ιX = iotaOf TX
+
+idι : Tm
+idι = comp (idT FX) (arr ⋆ FX FX) LY ιX
+
+ΓX : Ctx
+ΓX = ΓY ▸ arr ⋆ one FX
+
+_ : tyOf ΓY idι ∷ [] ≡ just (arr ⋆ FX LY) ∷ []
+_ = refl
+
+_ : fullMark ΓY minv idι ∷ fullMark ΓX minv (comp (var 1) (arr ⋆ one FX) LY ιX)
+    ∷ ok (tyOf ΓY (mkOf (minv ∷ []) (arr ⋆ FX LY) idι)) ∷ []
+    ≡ false ∷ true ∷ false ∷ []
+_ = refl
+
+-- ⟨ι⟩ : Full → Full for this former: the premise (w ; ι) inv holds by
+-- FULL-mark at the generic point w.
+_ : tyOf ΓY (bnd (fB kIntro) 0 (introTelOf TX (baseOf TX) FX (arr ⋆ FX LY) ιX) ⟨⟩)
+    ≡ just (arr ⋆ FX FX)
 _ = refl

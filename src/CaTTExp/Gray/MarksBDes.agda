@@ -1,4 +1,9 @@
 ------------------------------------------------------------------------
+-- Full-support reference (ledger S71): stated over the full-support
+-- side condition (graySide / graySideD) and its mark judgment, not
+-- the spec's kernel (variable form, Gray.MarksBG). Kernel counterpart:
+-- CaTTExp.Gray.MarksBGDes.
+--
 -- Two-tier L with the destructors of DES (CaTTExp.Binder.Des), over
 -- any base signature 𝕊₀: the Gray mark judgment with (DES)/(DES-inv)
 -- (all four formers carry minv) satisfies the binder kernel's MarkRen,

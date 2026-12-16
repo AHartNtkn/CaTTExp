@@ -22,6 +22,7 @@ pub fn is_pasting(st: &Store, c: CtxId) -> Result<(), String> {
                 break;
             }
             match st.tyd(ct) {
+                Ty::Multi(..) => return Err("multimap type in a pasting context".into()),
                 Ty::Arr(_, _, t) => match st.tmd(*t) {
                     Tm::Lvl(j) => cur = *j,
                     _ => return Err("boundary is not a variable".into()),

@@ -94,4 +94,6 @@ fail "the cone rule needs inv structure cells" (A : *) (a : top -> A) (t : A -> 
     (cz : comp(zero, h) -> a) (cs : comp(succ, h) -> comp(h, t))^inv
   : comp(gen, h) -> rec(N; A, a, t)
   := cone(N; N, zero, succ; A, a, t; h; cz, cs)
-fail "Λ's apex is over Γ alone" : top -> N := Lam(N; X; z)
+-- (the kernel's check that Λ's apex is over Γ alone is not reachable from
+-- this surface, which elaborates the apex outside the binder)
+fail "Λ's apex is elaborated outside the binder: X is not in scope" : top -> N := Lam(N; X; z)

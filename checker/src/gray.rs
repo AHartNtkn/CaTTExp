@@ -57,6 +57,7 @@ pub struct Gray {
 
 fn ends_ty(st: &Store, a: TyId) -> Option<(TmId, TmId)> {
     match st.tyd(a) {
+        Ty::Multi(..) => None,
         Ty::Star => None,
         Ty::Arr(b, s, t) => match st.tyd(*b) {
             Ty::Star => Some((*s, *t)),
@@ -294,6 +295,7 @@ impl Gray {
 
     fn supp_ty(&mut self, st: &Store, a: TyId) -> Result<TSet, String> {
         match st.tyd(a).clone() {
+            Ty::Multi(..) => Err("multimap type in a pasting problem".into()),
             Ty::Star => Ok(vec![]),
             Ty::Arr(b, s, u) => match st.tyd(b) {
                 Ty::Star => Ok(vec![]),
@@ -377,5 +379,69 @@ impl Gray {
             return Ok(Some(false));
         }
         Ok(None)
+    }
+
+    // ---------- diagnosis (Q2.3 option B) ----------
+
+    fn maximal(ci: &CtxInfo, s: &TSet) -> TSet {
+        s.iter()
+            .filter(|x| !s.iter().any(|y| y != *x && Self::leq_t(ci, ci.dimk, x, y)))
+            .cloned()
+            .collect()
+    }
+
+    fn show(s: &TSet, names: &[String]) -> String {
+        let mut parts: Vec<String> = s
+            .iter()
+            .map(|t| {
+                let v: Vec<&str> = t.iter().map(|&i| names.get(i as usize).map(|x| x.as_str()).unwrap_or("?")).collect();
+                if v.len() == 1 { v[0].to_string() } else { format!("{}", v.join("⊗")) }
+            })
+            .collect();
+        parts.sort();
+        let more = parts.len() > 12;
+        parts.truncate(12);
+        format!("{{{}{}}}", parts.join(", "), if more { ", …" } else { "" })
+    }
+
+    /// Why the side condition fails, in terms of supports: each support is
+    /// shown by its maximal cells (a cell of 𝔉 is a tensor of one cell per
+    /// hom of the context, written c₁⊗c₂⊗…).
+    pub fn diagnose(&mut self, st: &Store, h: HeadId, names: &[String]) -> Result<String, String> {
+        let hd = st.heads.get(h).clone();
+        let (a, t, u) = match st.tyd(hd.ty) {
+            Ty::Arr(a, t, u) => (*a, *t, *u),
+            _ => return Ok(String::new()),
+        };
+        let ci = self.info(st, hd.ctx);
+        let mut out = String::new();
+        if matches!(st.tyd(a), Ty::Star) || !Self::ends_ok(st, &ci, a) {
+            out.push_str(" The type's 0-dimensional ends are not the context's first and last objects.");
+            return Ok(out);
+        }
+        let ss = Self::down(&ci, &self.supp(st, t, a)?);
+        let su = Self::down(&ci, &self.supp(st, u, a)?);
+        let (ms, mu) = (Self::maximal(&ci, &ss), Self::maximal(&ci, &su));
+        out.push_str(&format!(" Source support {}, target support {}.", Self::show(&ms, names), Self::show(&mu, names)));
+        if ss != su {
+            out.push_str(" Coherence clause: the supports differ.");
+        } else {
+            let unused: Vec<String> = (0..ci.len)
+                .filter(|i| !ci.objs.contains(i) && !ss.iter().any(|tup| tup.contains(i)))
+                .map(|i| names.get(i as usize).cloned().unwrap_or_default())
+                .collect();
+            out.push_str(&format!(" Coherence clause: variables {} are unused.", unused.join(", ")));
+        }
+        if st.ty_dim(a) != ci.dimk {
+            out.push_str(&format!(
+                " Operation clause: the type has dimension {}, the context {}.",
+                st.ty_dim(a),
+                ci.dimk
+            ));
+        } else {
+            let (bm, bp) = (Self::maximal(&ci, &Self::down(&ci, &ci.bdry_m)), Self::maximal(&ci, &Self::down(&ci, &ci.bdry_p)));
+            out.push_str(&format!(" Operation clause: needs source {} and target {}.", Self::show(&bm, names), Self::show(&bp, names)));
+        }
+        Ok(out)
     }
 }

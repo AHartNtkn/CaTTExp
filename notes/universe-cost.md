@@ -1,5 +1,7 @@
 # What "no universes" costs, and what the kernel recovers without one (2026-12-16, ledger S64)
 
+*Reassessed 2026-12-16, after the two-tier switch, FULL, SUB, the classifier results and chapter 8's head removal: §7. The table below is updated to match.*
+
 *Thread "Revisit trust policy, split_F and the universe cost". Prompted by point 5 of the external review Anthony forwarded on 2026-12-16: without a universe the system cannot form presheaf categories, the Yoneda embedding, or Set and Grpd as objects, and families defined by recursion on ℕ must go through DESC and fibrations. No universe is proposed here: "no universes, ever" is project standard 5. This note measures the trade-off so it can be judged on evidence. Background: spec §0.2, chapter 8, chapter 9; `universe-free-principles.md` (what a universe does, and the two rules that replace its jobs).*
 
 ## 0. Result
@@ -9,21 +11,25 @@ A universe 𝒰 does three jobs (`universe-free-principles.md` §1): families by
 | Construction | With a universe | Universe-free status | How | Section |
 |---|---|---|---|---|
 | Families over a base B, maps of families, sections | maps B → 𝒰 | **recovered, as objects over B** | a family is p : E → B; cocartesian ones glue by DESC | §1 |
+| The object of maps of fibrations over C (cocartesian-preserving, all lax cells) | [C, Set](F, G) as a hom of a functor object | **recovered** (2026-12-16) | FULL by any mark, Full(L; x. c ms) (spec §6.8, `full-any-mark.md`); the pseudo-cell version is a marked limit | §6 (c) |
+| The groupoid core Y^≃ | (in HoTT, automatic) | **recovered** (2026-12-16, a former, not a universe) | SUB (spec §6.9, `groupoid-core.md`); derivability from the rest is Conjecture C (outbox) | §7 |
 | Families over a finite shape (circle, graph, ⟦Γ⟧) given fibre by fibre | recursion into 𝒰 | **recovered** | DESC₀ on the shape's colimit presentation | §1 |
 | ℕ-indexed (or W-type-indexed) families whose step is covariant: Aⁿ, A^{⊗n}\B, Ωⁿ(X, x), lists of length n | recursion into 𝒰 | **recovered** | INIT with a sort over the base, fibres by Lambek + DESC over a set | §2.1 |
-| ℕ-indexed families whose step uses the previous fibre contravariantly: Tₙ₊₁ = Tₙ\Tₙ, Dₙ₊₁ = Dₙ\B | recursion into 𝒰 | **lost** (large elimination) | no rule; a candidate rule is sketched, not proposed | §2.2 |
+| ℕ-indexed families whose step is not strictly positive: Tₙ₊₁ = Tₙ\Tₙ, Dₙ₊₁ = Dₙ\B, (Tₙ\B)\B | recursion into 𝒰 | **lost, and independent of the kernel** (a model below ℶ_ω has no total object; `full-subobjects.md` §6) | no rule; (REC-core) would add exactly this, and its uniqueness clause is derivable | §2.2, §7 |
 | The Yoneda lemma | Hom(y a, F) ≃ F(a) | **recovered, fibrational form** | DJ_L (covariant); contravariant form by the duality D_{2,3,…} over two-tier L (`two-tier-redecisions.md` §1.5) | §3.1 |
 | The hom functor as one object | Hom : C^op × C → Set | **recovered, as a fibration** | the lax cotensor [⟦D¹⟧, C] → C × C | §3.2 |
 | Yoneda fully faithful | y : C → [C^op, Set] f.f. | **recovered, fibrational form** | maps of fibrations b ↓ C → a ↓ C over C are Hom(a, b), from DJ_L | §3.2 |
 | The Yoneda embedding as a map, presheaf categories as objects | y : C → P(C), P(C) : ⋆ | **lost** | P(C) is large; no object of sets | §3.3 |
-| Small classifiers: the groupoid of finite sets, of n-element sets | (subobject of 𝒰) | **recovered as objects**, and they classify (sketch, `universe-classifiers.md` §1) | ∐ₙ BΣₙ by INIT with cells under `grpd` | §4 |
+| Small classifiers: the groupoid of finite sets, BAut(F) for a set F | (subobject of 𝒰) | **recovered as objects, and they classify** over every finitely presented groupoid base (sketch; EX-G Agda-checked 1-truncated; `universe-classifiers.md` §1) | ∐ₙ BAut([n]) by INIT with cells under `grpd` | §4 |
+| BAut(F) for an n-type F, n ≥ 1 | Σ(X : 𝒰) ‖X ≅ F‖ | **reduced to building one univalent F-family per F** (Theorem A′, sketch); the finite join construction, modulo (J1), (J2); outbox `universe-free-deloopings.md` | DESC₀, DESC-tr, fibrewise iso-objects | §7 |
 | Set, Grpd, Grp, Cat_n as objects | 𝒰 and structured variants | **lost** | by definition of "no universe" | §5 |
+| Colimits in Fib(C) (density, presheaf colimits) | colimits in [C^op, Set] | **recovered over groupoid bases; general C reduced to (H)** (`universe-classifiers-higher.md` §2) | Loc_W(T ↓ C), Hinich's lemma in kernel form | §6 (d) |
 | Quantifying over all sets / groups in a statement | Π over 𝒰 | **recovered as context variables**; inside an object former only through BREP's positive binder | (G : ⋆^{grpd_1}, b : ⊤ → G, conn.) as hypotheses; ∀Δ.Φ | §5 |
 | Constructions on groups (free group, free product, Hom of groups) | in Grp | **recovered** (on carriers) | INIT, colimits, limits on BG | §5 |
 | Impredicative encodings (truncations, quotients, W-types) | with impredicative 𝒰 | **recovered** | INIT = ∀Δ.X with naturality | universe-free-principles §4 |
 | Subobject classifier Ω, power objects | Ω ⊂ 𝒰 | **lost** | Ω classifies (−1)-truncated families, so §0.2 excludes it as a rule | §5 |
 
-In short: every **construction** a universe is used for in ordinary mathematics has a universe-free replacement, except recursion with a contravariant step. Every **statement** about families has a fibrational form. What is lost is the ability to treat a large collection (sets, groups, presheaves on C) as an object, map into it, and take limits and colimits *in* it as an object. The cost is that such statements are written about fibrations over a base, which is longer and needs DESC and DJ_L where a universe would give them for free.
+In short: every **construction** a universe is used for in ordinary mathematics has a universe-free replacement, except recursion whose step is not strictly positive (contravariant steps, and double-dual steps such as (T\B)\B), which is independent of the kernel (§2.2). Every **statement** about families has a fibrational form. What is lost is the ability to treat a large collection (sets, groups, presheaves on C) as an object, map into it, and take limits and colimits *in* it as an object. The cost is that such statements are written about fibrations over a base, which is longer and needs DESC and DJ_L where a universe would give them for free.
 
 ## 1. Families
 
@@ -131,3 +137,81 @@ A universe of **all** sets cannot exist, but the groupoid of finite sets is smal
 - (e) (REC-core): sound in Cat_ω over INIT set bases (sketch); uniqueness reduces to fibrewise iso-objects over sets and internal equivalence invariance (S64(e1), (e2)); derivability of existence open (S64(e3)).
 
 None of these adds a universe.
+
+## 7. Reassessment after the 2026-12-16 changes
+
+*Thread "Reassess the cost of no universes", 2026-12-16. Question (Anthony): with the recent changes, do the trade-offs of having no universes look different? Changes considered: the kernel is two-tier L; `universe-classifiers.md` (PR 950) and `universe-classifiers-higher.md`; FULL by any mark (PR 1018, spec §6.8); comprehension on cells, SUB and the groupoid core (PR 1028, spec §6.9, `groupoid-core.md`); chapter 8 has no heads, GB-probe replaced by clause (a′) (`chapter8-brep.md`, PR 1022); the strict-surface results (PR 1016, 1021, `strict-surface-two-tier.md`); the trust policy with untrusted producers re-checked by the checker (`trust-policy.md`, S62, S73); the outbox prompt `universe-free-deloopings.md`. No universe is proposed (standard 5).*
+
+### 7.0 Answer
+
+Yes, and in the direction of no universes. Since §0 was written, the list of things only a universe could give has shrunk to two items, and both are now sharp:
+1. **Large objects.** Set, Grp, Cat_n, P(C), y : C → P(C) as a map, Ω. Unchanged, and lost by definition.
+2. **Size.** Families defined by recursion whose step is not strictly positive. This is now known to be **independent** of the kernel (`full-subobjects.md` §6: a model bounded below ℶ_ω has no total object for E_{n+1} = E_n\2). So this is not a missing proof. It is consistency strength that the rules do not have.
+
+Everything else a universe used to be the easy route to is now either recovered or reduced to one well-posed question that does not need a universe to state. Meanwhile, the cost of adding a universe went **up**. The kernel is now small and uniform (coh, BREP, DESC, the mark schemes, FULL, SUB; chapter 8 adds no heads), and convenience now goes into untrusted producers that the checker re-checks. A universe would be the one rule of a different kind. It would also not deliver the main thing a universe delivers elsewhere, which is computation, because standard 5 makes its β-rules cells.
+
+### 7.1 What changed, item by item
+
+| Change | Effect on the trade-off |
+|---|---|
+| Two-tier L (D_{2,3,…} a core symmetry) | Contravariant Yoneda and cartesian fibrations come by duality from the covariant ones (S64(b′)). One row of "only the universe makes this easy" is gone |
+| PR 950 + `universe-classifiers-higher.md` | BAut(F) classifies for sets F (EX-G, Agda-checked 1-truncated). For n-types, Theorem A′ says any univalent F-family classifies, uniformly in n, so the whole question is to build one, which is the outbox prompt. Fib(C) colimits are closed over groupoid bases and reduced to (H) in general |
+| FULL by any mark (PR 1018) | Maps of fibrations over C with all lax cells, cocartesian-preserving, form an object. With a universe this is a hom of [C, Cat]. Without it, it is Full(…; x. c ms), a former that is not a classifier |
+| SUB and the core (PR 1028) | Y^≃ is now in the kernel. This was never something a universe gives in a directed setting, but it removes a gap that made the universe-free fibrational statements awkward (T-init-grpd, A^lax over (∞,1)-categories) |
+| Chapter 8 adds no heads; GB-probe replaced by (a′) | Not about universes directly. It changes the cost side: the kernel's rule list is now short and every entry is a cell-witnessed universal property or a mark scheme. A universe would be the only object whose points are objects |
+| Strict surface (PR 1016, 1021) | Not about universes directly. It confirms that conveniences belong in a surface that is conservative over the kernel. A universe is the opposite: a kernel extension, not conservative |
+| Producers re-checked by the checker (S62, S73) | Removes the ergonomic case. Surface Q9.3 already decided "define a family by recursion" syntax that elaborates to DESC₀. Its cost is a producer, not a rule, and it is untrusted |
+| (REC-core) uniqueness derivable, existence independent (`full-subobjects.md`) | Sharpens what is lost into one rule-sized gap, with a one-rule fix that is not a universe |
+
+### 7.2 What a universe would absorb now
+
+These are open items, or work done, that a (univalent, directed) universe 𝒰 would make immediate. In each case, the universe-free status is given for comparison.
+
+- **The delooping line.** With 𝒰: BAut(F) := Σ(X : 𝒰) ‖X ≅ F‖ for every F (Buchholtz–van Doorn–Rijke), and Theorem A′ is a corollary. Without: S64(a′), (J1) over general groupoid bases, (J2), and the outbox prompt `universe-free-deloopings.md`. This is the biggest piece of current work a universe would remove.
+  *Worked example.* The classifying object of double covers of a groupoid I. With 𝒰: maps I → BAut(2), where BAut(2) is a subobject of 𝒰. Without: BAut(2) = μ(X : grpd₁, b, s : b → b, s·s = 1), the descent family with fibre 2 and transport swap, then EX-G. Both work today. For the double cover of a 1-type fibre (F = BZ/2), only the universe route is finished.
+- **Non-strictly-positive towers.** With 𝒰: T : ℕ → 𝒰, T(n+1) := T(n) → T(n). Without: no construction exists in the kernel, and none can (§2.2, independence).
+  *Worked example.* The type of n-ary operations on T for all n at once, or Church numerals at every level, as one family over ℕ. Each finite stage is an object; the total object is not.
+- **Large objects.** P(C), Set, Grp, Ω, as in §3.3 and §5.
+  *Worked example.* The realization functor |–| : P(Δ) → Top-like target as a map, or "the functor Set → Set, X ↦ X × X" as a point of an object. Without a universe these are statements about fibrations or context variables, never maps.
+- **Partly, (d′).** With a directed universe of categories, colimits in Fib(C) are colimits in [C, Cat]. But that equivalence is straightening, which is the hard theorem in the directed setting. So (H) would move into the universe's univalence proof rather than disappear.
+
+### 7.3 What a universe would still not absorb
+
+- **Fibre equations stay theorems.** Standard 5 forbids definitional β. So El(code(n+1)) ≅ Φ(El(code n)) would be an invertible cell, exactly as Lambek + DESC give E_{n+1} ≅ Φ(E_n) today (§2.1). The usual reason to want a universe, computing types, does not apply here.
+- **Gluing data stay the same.** code : S¹ → 𝒰 needs ua(succ), a cell of 𝒰 made from an equivalence. That is DESC₀'s datum under another name. The higher compatibility cells that the Q9.3 elaborator must produce for DESC₀ would be the coherence cells of ua instead.
+- **K5.** The checker cannot yet state uniqueness of maps out of S¹ (cone rule with cell variables, S52(b3)). The encode–decode proof of π₁(S¹) needs it with or without 𝒰.
+- **The core.** SUB was needed whether or not there is a universe: in a directed setting, families with invertible transport classify only left fibrations, and the core is about objects, not about families.
+- **Covariant ℕ-families, Yoneda, hom functor, object of cocartesian maps, small classifiers for sets.** Already recovered (§1–§4, §6, table).
+
+### 7.4 What a universe would cost now
+
+- **A rule of a new kind.** Every kernel rule today is coh, a universal property witnessed by cells (BREP, DESC, FULL, SUB), or a mark scheme. A universe is an object whose points are objects, with a univalence former that turns an equivalence (a judgment-level fact) into a cell. Spec §0.2 rules this out by name. Chapter 8's removal of heads makes it more visible: the universe would be the only non-uniform piece.
+- **Directed univalence, at all levels.** In Cat_ω with lax cells, the universe that gives the families we use (cocartesian fibrations, with directed transport) must be a directed universe of categories. Directed univalence is a recent result for (∞,1)-categories in simplicial type theory: Gratzer–Weinberger–Buchholtz, [Directed univalence in simplicial homotopy type theory](https://arxiv.org/abs/2407.09146) (2024), and the universe of ∞-categories in [arXiv:2602.02218](https://arxiv.org/abs/2602.02218) (2026). For (∞,ω)-categories with lax cells, nothing is published that we know of. A groupoid-valued universe is easier but classifies only left fibrations, so it would not give P(C) for categories C with directed transport. So the universe we would want is itself an open research problem.
+- **Consistency strength and models.** The reference model would need an inaccessible (a Grothendieck universe in the metatheory). The ℶ_ω model of `full-subobjects.md` §6 would stop being a model. Each kernel-wide axiom ((O-all), the mark schemes, the invariance lemmas of FULL and SUB) would have to be rechecked against 𝒰.
+- **The checker.** The checker would need a new judgment form for codes and El, and the DAG certificate format a new class of items. Under S62 every rule is checker code, so this is not free.
+
+### 7.5 What the no-universe design still gives up
+
+- Large objects (§3.3, §5): P(C), y as a map, Set/Grp/Cat_n as objects, Ω and power objects, limits computed in a large category as an object.
+- Non-strictly-positive recursion over ℕ and other inductive bases (§2.2), now known to be beyond the rules, not merely unproved.
+- Until (a′) is settled: classifiers for families of higher types, BAut(F) for F with n ≥ 1, other than by explicit presentation.
+- Length. Statements about families are about fibrations over a base, and definitions of families are INIT contexts or descent data. The surface (Q9.3, S73) is where this is meant to be absorbed. It is not built yet.
+
+### 7.6 Options for the one rule-sized gap (standard 3)
+
+The only gap a single rule could close without a universe is (2) above.
+
+| | Nothing | (REC-core) as a rule | A universe |
+|---|---|---|---|
+| T_{n+1} = T_n\T_n over ℕ | finite stages only | yes | yes |
+| BAut(F) for n-types | via (a′) when settled | no help | yes |
+| P(C), Set, Ω | no | no | yes (Ω needs impredicativity or resizing too) |
+| New kind of rule | no | no: a binder over an object premise characterised by cells, §2.2 | yes |
+| Consistency strength | ℶ_ω model | above ℶ_ω (replacement-like) | an inaccessible |
+| Soundness status | — | sound in Cat_ω over finitary INIT set bases (sketch); uniqueness derivable | open in the directed (∞,ω) setting |
+
+(REC-core) buys exactly the size gap and nothing more. No current development needs it (§2.2), so it stays analysed, not added. If a development needs contravariant towers, (REC-core) is the step to take, not a universe.
+
+### 7.7 Open items touched here
+
+No new item. The open pieces named above are all owned: S64(a′), (J1), (J2), (d′)/(H) (thread "Extend classifiers and fibration colimits"; outbox `universe-free-deloopings.md`); S64(c⁗)(ii′) and Conjecture C (thread "Get the groupoid core by comprehension"; outbox `groupoid-core-definability.md`); K5/S52(b3) (thread "Encode BREP β on cells and telescopes"); S73's Q9.3 elaborator (unowned in the ledger at the time of writing, coordinator asked).

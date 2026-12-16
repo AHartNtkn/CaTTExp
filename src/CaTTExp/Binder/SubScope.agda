@@ -403,7 +403,7 @@ module SubScopeGen (K B : Set)
                extDU b Tb mW ms′ mt mθ ≡ just e → T (scC? e)
     extDU-sc b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bθ , θ′)) tW ts tt′ tθ eW es et eθ pb pTb pW ps pt pθ e
       with ifj (overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ θ′ ∧ (B₁ ==Ty B₀) ∧
-                (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ==Ty arr B₀ s′ t′) ∧ etaOK b (dimT B₀)) e
+                (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ==Ty arr B₀ s′ t′) ∧ cellOK b (dimT B₀)) e
     ... | _ , refl =
       mkC pb pTb (snd (untag-sc tW pW eW)) (fst (untag-sc ts ps es)) (snd (untag-sc ts ps es))
           (snd (untag-sc tt′ pt et)) (snd (untag-sc tθ pθ eθ))

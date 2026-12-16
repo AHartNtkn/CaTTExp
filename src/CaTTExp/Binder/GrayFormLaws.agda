@@ -14,7 +14,7 @@
 --    and object arguments.
 --
 -- Conservativity over 𝕊₀ is CaTTExp.Binder.Embed for this interface
--- (`Embed.CaTT 𝕊₀ (grayFormBinders K)` for plain CaTT).
+-- (`Embed.CaTT 𝕊₀ (grayFormBinders K) closed` for plain CaTT).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Signature as Old

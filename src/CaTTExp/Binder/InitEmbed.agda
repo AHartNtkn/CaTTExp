@@ -2,7 +2,8 @@
 -- INIT over any binder-free signature: the extension of a signature 𝕊₀
 -- of CaTTExp.Signature by INIT's formers is, definitionally, INIT's
 -- signature over the base 𝕊₀ (`same`), and CaTT with INIT is
--- conservative over CaTT with 𝕊₀ (CaTTExp.Binder.Embed.CaTT).
+-- conservative over CaTT with 𝕊₀ (CaTTExp.Binder.Embed.CaTT), given
+-- that 𝕊₀'s constants have closed types (parameter `closed`, ledger S70).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Signature as Old
@@ -16,7 +17,6 @@ module CaTTExp.Binder.InitEmbed
   where
 
 open import CaTTExp.Binder.Signature using (Signature)
-
 
 open Old.Signature 𝕊₀
 

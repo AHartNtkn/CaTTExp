@@ -112,4 +112,3 @@ repair (coh-wf _ _ _ () _)
 
 new-rejects : (NewC.infer D0 bad >>= λ r → just (fst r)) ≡ nothing
 new-rejects = refl
-

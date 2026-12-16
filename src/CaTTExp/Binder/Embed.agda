@@ -14,7 +14,8 @@
 -- provided the two coh side conditions agree on embedded syntax
 -- (`Agree`), for every mark judgment (embedded contexts are unmarked,
 -- so no mark premise arises; `uCtx` rejects marked entries). Plain CaTT's side condition does (`cattSide-agree`), so
--- for CaTT itself the statement is unconditional (`CaTT`). Reflection
+-- for CaTT itself it holds whenever the constants' types are closed
+-- (`CaTT`'s `closed` parameter, ledger S70). Reflection
 -- also says that a binder-free term of the extended theory has only
 -- binder-free types (`tm-types`): adding binders derives nothing new
 -- about the binder-free fragment.
@@ -479,7 +480,10 @@ module Conservative
 ------------------------------------------------------------------------
 -- Plain CaTT: Finster–Mimram's side condition agrees on embedded
 -- syntax, so CaTT with any binders is conservative over CaTT, for every
--- signature of constants.
+-- signature of constants with closed types. Without closedness the
+-- binder-free kernel accepts coherences that the binder kernel's
+-- cattSide rejects (CaTTExp.Binder.CohHeadFreeOpen), so preservation
+-- fails (ledger S70).
 
 module CaTT (𝕊₀ : Old.Signature) (bi : Binders (Old.Signature.K 𝕊₀))
   -- Constants have closed types (spec §1.1). The binder kernel's

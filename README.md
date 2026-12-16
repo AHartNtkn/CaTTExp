@@ -16,15 +16,21 @@ Layout:
 
 ## Building the Agda development
 
-Requires Agda 2.6.3 or later; there is no standard library dependency.
+Requires Agda 2.6.4 or later (some modules use `opaque`; 2.7.0.1 is what the checks below were run on); there is no standard library dependency. There are three entry points, and `Everything.agda` imports all of them:
 
 ```
 cd src
-LC_ALL=C.UTF-8 agda +RTS -M12G -RTS Everything.agda
+LC_ALL=C.UTF-8 agda +RTS -M8G -RTS Core.agda          # what spec/ cites, and its imports
+LC_ALL=C.UTF-8 agda +RTS -M12G -RTS Checks.agda       # the spec-cited heavy example checks
+LC_ALL=C.UTF-8 agda +RTS -M13G -RTS Everything.agda   # Core + Checks + Archive (the rest)
 ```
 
-The full check needs a larger heap than Agda's default (it runs out at
-3.5 GB); `-M12G` is enough.
+- `Core.agda` imports every module the spec cites as evidence for a current rule, and everything those import (TIMING_CORE).
+- `Checks.agda` holds the spec-cited example modules that only evaluate checks by `refl` and take over a minute each (`ConesExamples`, `Binder/BrepInitExamples`, `BrepInitCohComposite`, …); nothing in Core imports them.
+- `Archive.agda` imports everything else: superseded prototypes, counterexamples, examples and probes that the spec does not cite.
+- A new module goes into `Archive.agda` unless the spec cites it, in which case it goes into `Core.agda` (or `Checks.agda` if it is a slow example). `python3 tools/agda_split_check.py` lists spec-cited modules that Core and Checks miss, modules added to `Everything.agda` directly, and modules no entry point reaches.
+
+The full check needs a larger heap than Agda's default (it runs out at 3.5 GB). TIMING_FULL
 
 `src/CaTTExp/` contains core CaTT (syntax, typing, pasting contexts, a
 certified checker), worked examples, and exploratory sketches under

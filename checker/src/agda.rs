@@ -34,12 +34,13 @@ pub struct Export {
     pub n_heads: usize,
     pub n_accepted: usize,
     pub n_marks: usize,
+    pub n_mark_skipped: usize,
     n_ctx: usize,
 }
 
 impl Export {
     pub fn new() -> Export {
-        Export { defs: String::new(), claims: String::new(), done: HashMap::new(), n_heads: 0, n_accepted: 0, n_marks: 0, n_ctx: 0 }
+        Export { defs: String::new(), claims: String::new(), done: HashMap::new(), n_heads: 0, n_accepted: 0, n_marks: 0, n_mark_skipped: 0, n_ctx: 0 }
     }
 
     fn tm(&mut self, ck: &mut Checker, prefix: &str, t: TmId) -> Result<String, String> {
@@ -132,7 +133,13 @@ impl Export {
             let vi = ck.st.vars[*v as usize].clone();
             let mut memo = HashMap::new();
             let ty = ck.st.subst_ty(vi.ty, &map, &mut memo);
-            let a = self.ty(ck, prefix, ty).ok()?;
+            let a = match self.ty(ck, prefix, ty) {
+                Ok(a) => a,
+                Err(_) => {
+                    self.n_mark_skipped += 1;
+                    return None;
+                }
+            };
             ctx = format!("({} ▸ {})", ctx, a);
             let m = vi.marks;
             if m.inv { ms.push(format!("({} , MG.minv)", i)); }

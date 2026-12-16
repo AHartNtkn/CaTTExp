@@ -129,7 +129,10 @@ fn real_main() -> i32 {
     if let Some(out) = agda_out {
         let stem = std::path::Path::new(&out).file_stem().unwrap().to_string_lossy().to_string();
         std::fs::write(&out, export.module(&stem, &sources)).expect("cannot write the Agda module");
-        eprintln!("wrote {}: {} heads, {} accepted, {} mark claims", out, export.n_heads, export.n_accepted, export.n_marks);
+        eprintln!(
+            "wrote {}: {} heads, {} accepted, {} mark claims ({} checks skipped: context not pure)",
+            out, export.n_heads, export.n_accepted, export.n_marks, export.n_mark_skipped
+        );
     }
     if all_ok { 0 } else { 1 }
 }

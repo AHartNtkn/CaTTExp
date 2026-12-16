@@ -19,7 +19,7 @@
 --     spec with p = 0, which is the largest block ending at m);
 --   * (OP-ps) concludes ps only at hd(t) ≥ 1, like (INV⇒PS). At
 --     hd(t) = 0 the meaning of ps ("y ⊗ t is invertible for every
---     earlier y with hd(y) ≥ 1") fails for every t, since y ⊗ t is then
+--     earlier y with hd(y) ≥ 1") fails in general, since y ⊗ t is then
 --     a whiskering of y; Gray.Marks' (OP-ps) has no such premise and
 --     derives it, e.g. for a composite of two inv arrows. No rule reads
 --     ps at hom-dimension 0 ((PS-fac) and (OP-ps) read it at dⱼ ≥ 1),

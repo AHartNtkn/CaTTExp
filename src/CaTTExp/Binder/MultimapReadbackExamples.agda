@@ -137,17 +137,21 @@ nested-wf = refl
 -- a presentation that does not read back to the entry's boundary
 -- (q ∘ q is not comp q (p)), a result presented with the wrong target,
 -- and a presentation on a 1-cell entry
-badEntry badRes badOp : RMI
+badEntry badRes badOp badAnn : RMI
 badEntry = rmi (mmi 4 Φβ cell) (nothing ∷ nothing ∷ nothing ∷ just (rcomp o3 o3 o2 (rvar 1) (rvar 1) , rvar 2) ∷ []) presRes
 badRes   = rmi (mmi 4 Φβ cell) presβ (just (rhd curry atomsABC (pqR ∷ []) , rhd curry atomsABC (rvar 0 ∷ [])))
 badOp    = rmi (mmi 4 Φβ cell) (just (rvar 0 , rvar 0) ∷ nothing ∷ nothing ∷ just (pqR , rvar 2) ∷ []) presRes
 
-rejected : ( is-just (infer Γβ (bnd (rmmc (mmi 4 Φβ cell)) 0 ε args))  -- the same data as an mmc head
+-- a composite whose annotations do not match its factors' types
+badAnn = rmi (mmi 4 Φβ cell) (nothing ∷ nothing ∷ nothing ∷ just (rcomp AB o2 o2 (rvar 0) (rvar 1) , rvar 2) ∷ []) presRes
+
+rejected : ( is-just (infer Γβ (mmrApp badAnn args))
+           ∷ is-just (infer Γβ (bnd (rmmc (mmi 4 Φβ cell)) 0 ε args))  -- the same data as an mmc head
            ∷ is-just (infer Γβ (mmrApp badEntry args))
            ∷ is-just (infer Γβ (mmrApp badRes args))
            ∷ is-just (infer Γβ (mmrApp badOp args))
            ∷ [])
-         ≡ (false ∷ false ∷ false ∷ false ∷ [])
+         ≡ (false ∷ false ∷ false ∷ false ∷ false ∷ [])
 rejected = refl
 
 ------------------------------------------------------------------------

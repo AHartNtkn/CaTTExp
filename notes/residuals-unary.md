@@ -117,7 +117,7 @@ The current Agda heads mm/mmc (`Binder/Multimap`, `Binder/MultimapCells`, ledger
 - INIT then gives maps A ⊗ W → C ≃ maps W → A\C at every level (J1/J2 and the higher clause). That is currying for every W, with no ⊗ in the checker's formulas.
 - The checker's pair row and corolla m are recovered as INIT's universal property composed with ccoh's left row.
 
-So ⊗ leaves the former table and \, / remain. \ᵐ is either the marked variant of the ccoh evaluation, as in S1′, or the old (exp) rule over C1′'s product. Both are unary.
+So ⊗ leaves the former table and \, / remain. \ᵐ is the marked variant of the ccoh evaluation, as in S1′. *(Re-check 2026-12-16: the alternative "(exp) over C1′'s product" is dropped, because §9.3 phrases C1′ with \ᵐ, and the two together would be circular.)*
 
 This is S2″ as recorded in `chapter8-brep.md` §7.1.3, now without a primitive ⊗.
 
@@ -198,7 +198,7 @@ The second has one rule class fewer, an `inv` clause on a canonical comparison, 
 
 - *ccoh outputs.* An instance is `inv` iff its checker goal is invertible: an ε goal, or the c goal of a template whose mode is inv. This is spec §8.1's definition of `inv` at a slot through currying, applied to the canonical κ. Prop. T (iv) is then immediate for the one-slot fragment.
 - *Gap marks* mix(P|Q) are defined through a two-input full currying and mixed cells. Under S2^cl they need the multi-slot fragment, so they fall under the §9.2 hypothesis. **Open.**
-- *C1′, (×-out), \ᵐ.* With ⊗ as μ(X, m : W → A\X) (§5), C1′ reads as an `inv` clause on the INIT map out of the mixed-cell-marked variant μ(X, m : W → A\ᵐX) into A × W. Its soundness is C1′'s verified argument, unchanged. The marked evaluation row becomes the ccoh evaluation with the mix mark on the entry, which is again a gap mark. **Open together with gap marks.**
+- *C1′, (×-out), \ᵐ.* (\ᵐ is the marked ccoh evaluation, §5, so phrasing C1′ with it is not circular.) With ⊗ as μ(X, m : W → A\X) (§5), C1′ reads as an `inv` clause on the INIT map out of the mixed-cell-marked variant μ(X, m : W → A\ᵐX) into A × W. Its soundness is C1′'s verified argument, unchanged. The marked evaluation row becomes the ccoh evaluation with the mix mark on the entry, which is again a gap mark. **Open together with gap marks.**
 
 ### 9.4 R4, R5: syntactic readback and soundness
 
@@ -213,6 +213,6 @@ The second has one rule class fewer, an `inv` clause on a canonical comparison, 
 
 ### 9.6 Net status
 
-What stands: S2^cl removes the multimap judgment as a kernel judgment form for the one-slot fragment. Its structure maps and their coherences are instances of one `coh`-style family, and it does not need S43(b). Agda support: L, A\g and readback over kernel composites of 1-cells. What does not stand: "(a′) derived" and "one cell notion" in the strong sense. The multi-slot fragment, gap marks and \ᵐ need the probe templates inside ccoh, and the comparison with S1′ is now on rule shape only. Neither presentation reduces the content.
+What stands: S2^cl removes the multimap judgment as a kernel judgment form for the one-slot fragment. Its structure maps and their coherences are instances of one `coh`-style family, and it does not need S43(b). Agda support: L, A\g and readback over kernel composites of 1-cells (composite annotations are checked against the factors' types, after the re-check). What does not stand: "(a′) derived" and "one cell notion" in the strong sense. The multi-slot fragment, gap marks and \ᵐ need the probe templates inside ccoh, and the comparison with S1′ is now on rule shape only. Neither presentation reduces the content.
 
 **No outbox prompt yet (rules 2, 11, 12).** The open mathematical question is the general one already behind S78(e): whether a closed-multicategory presentation of the Gray residuals without a mixed-cell primitive is complete. It is stated in terms of this kernel's syntax, so it cannot yet be posed self-containedly. If an in-house attempt at ccoh-without-probe stalls, the general statement to pose is the ω-version of Manzyuk's theorem, biclosed: closed ω-categories with unit, without tensor, correspond to biclosed ω-multicategories, with the mixed-cell comparison derived.

@@ -143,18 +143,25 @@ mutual
 
 -- Every head node is a valid mmc head, applied to atoms below k and to
 -- as many readback terms as it has entries; variables are entries of Φ;
--- composite endpoints are atom formulas.
-mutual
-  validR : Nat → Nat → RTm → Bool
-  validR k n (rvar j)          = j <ℕ n
-  validR k n (rhd b as ts)     =
-    is-just (mmcTy b) ∧ (GT.length as ==ℕ atoms b) ∧ all (λ i → i <ℕ k) as
-      ∧ (GT.length ts ==ℕ GT.length (mctx b)) ∧ validRs k n ts
-  validR k n (rcomp X Y Z f g) = atomFm k X ∧ atomFm k Y ∧ atomFm k Z ∧ validR k n f ∧ validR k n g
+-- composite endpoints are atom formulas, and the two factors read back
+-- to unary operations X ▸ Y and Y ▸ Z over Φ (so X, Y, Z are not free
+-- annotations).
+isOp : GB.Ctx → GB.Tm → GB.Fm → GB.Fm → Bool
+isOp Φ u X Y = GT.eqMaybeTy (GT.infer Φ u) (GB.op ((X ∷ []) GB.▸ Y))
 
-  validRs : Nat → Nat → List RTm → Bool
-  validRs k n []       = true
-  validRs k n (t ∷ ts) = validR k n t ∧ validRs k n ts
+mutual
+  validR : Nat → GB.Ctx → RTm → Bool
+  validR k Φ (rvar j)          = j <ℕ GT.length Φ
+  validR k Φ (rhd b as ts)     =
+    is-just (mmcTy b) ∧ (GT.length as ==ℕ atoms b) ∧ all (λ i → i <ℕ k) as
+      ∧ (GT.length ts ==ℕ GT.length (mctx b)) ∧ validRs k Φ ts
+  validR k Φ (rcomp X Y Z f g) =
+    atomFm k X ∧ atomFm k Y ∧ atomFm k Z ∧ validR k Φ f ∧ validR k Φ g
+      ∧ isOp Φ (rb f) X Y ∧ isOp Φ (rb g) Y Z
+
+  validRs : Nat → GB.Ctx → List RTm → Bool
+  validRs k Φ []       = true
+  validRs k Φ (t ∷ ts) = validR k Φ t ∧ validRs k Φ ts
 
 ------------------------------------------------------------------------
 -- Presentations and the head index.
@@ -207,22 +214,22 @@ rmi b ps p ==RM rmi c qs q = (b ==MM c) ∧ eqPs ps qs ∧ eqP p q
 -- A presentation agrees with a biclosed cell type: it is valid and its
 -- readback is exactly the type's boundaries. An absent presentation
 -- always agrees (the canonical reading is used).
-presOk : Nat → Nat → Pres → GB.CTy → Bool
-presOk k n nothing        _                   = true
-presOk k n (just (s , u)) (GB.hom _ _ _ s′ u′) = validR k n s ∧ validR k n u ∧ GB.eqTm (rb s) s′ ∧ GB.eqTm (rb u) u′
-presOk k n (just _)       (GB.op _)           = false
+presOk : Nat → GB.Ctx → Pres → GB.CTy → Bool
+presOk k Φ nothing        _                   = true
+presOk k Φ (just (s , u)) (GB.hom _ _ _ s′ u′) = validR k Φ s ∧ validR k Φ u ∧ GB.eqTm (rb s) s′ ∧ GB.eqTm (rb u) u′
+presOk k Φ (just _)       (GB.op _)           = false
 
-presAll : Nat → Nat → List Pres → GB.Ctx → Bool
-presAll k n []       []       = true
-presAll k n (p ∷ ps) (A ∷ As) = presOk k n p A ∧ presAll k n ps As
-presAll k n _        _        = false
+presAll : Nat → GB.Ctx → List Pres → GB.Ctx → Bool
+presAll k Φ []       []       = true
+presAll k Φ (p ∷ ps) (A ∷ As) = presOk k Φ p A ∧ presAll k Φ ps As
+presAll k Φ _        _        = false
 
 rmrTy : RMI → Maybe GB.CTy
 rmrTy (rmi (mmi k Φ t) ps p) =
   if all (okTy k) Φ ∧ GT.wfCtx Φ ∧ atomsBelow k Φ t ∧ all (sortedY k) Φ ∧ sortedT k t
-       ∧ presAll k (GT.length Φ) ps Φ
+       ∧ presAll k Φ ps Φ
   then (GT.infer Φ t >>= λ A →
-          if okTy k A ∧ GT.wf Φ A ∧ all (λ i → i <ℕ k) (atY A) ∧ sortedY k A ∧ presOk k (GT.length Φ) p A
+          if okTy k A ∧ GT.wf Φ A ∧ all (λ i → i <ℕ k) (atY A) ∧ sortedY k A ∧ presOk k Φ p A
           then just A else nothing)
   else nothing
 

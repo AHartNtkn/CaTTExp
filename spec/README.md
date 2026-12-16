@@ -1,6 +1,6 @@
 # The system specification
 
-This folder states the system as it currently stands: one file per chapter, each chapter depending only on earlier ones. It records the **current answer** only. Superseded designs, rejected options and the history of how a decision was reached stay in `notes/`, which is the research record; every rule here links to the note that justifies it. **Change history** is not written into the spec: it lives in git and in the ledger (`notes/open-issues.md`), whose rows record what was corrected and why. A spec passage may explain why a rule has its current form, for example by a counterexample to a simpler rule, but it does not narrate earlier versions.
+This folder states the system as it currently stands: one file per chapter, read in order. Chapters 6–8 state limits, colimits and free objects in the form a user writes; their universal properties are instances of BREP and its derived initial-model rule INIT, stated once in chapter 9, §9.3, so those chapters point forward to it. It records the **current answer** only. Superseded designs, rejected options and the history of how a decision was reached stay in `notes/`, which is the research record; every rule here links to the note that justifies it. **Change history** is not written into the spec: it lives in git and in the ledger (`notes/open-issues.md`), whose rows record what was corrected and why. A spec passage may explain why a rule has its current form, for example by a counterexample to a simpler rule, but it does not narrate earlier versions.
 
 If the spec and a note disagree, that is a bug in one of them. It is recorded in `notes/open-issues.md` (section S) with an owner, and neither document is silently preferred.
 
@@ -9,15 +9,15 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 | # | File | Contents | Layer |
 |---|---|---|---|
 | 0 | [`00-principles.md`](00-principles.md) | No universes; universal properties witnessed by cells; lax by default; the kernel/surface split | both |
-| 1 | [`01-core-syntax.md`](01-core-syntax.md) | Pasting shapes, contexts, types, terms, substitution, the coherence rule | kernel |
-| 2 | [`02-lax-core.md`](02-lax-core.md) | The lax core L: directed coherence, the side condition computed in V with `ord` objects killed | kernel |
-| 3 | [`03-invertibility-markings.md`](03-invertibility-markings.md) | Marks `inv`, `ps`, `grpd_k`, `trunc n`, `iord`, `ord`; pseudo = L + marks | kernel |
+| 1 | [`01-core-syntax.md`](01-core-syntax.md) | Pasting shapes, contexts, types, terms, substitution, the coherence rule, BREP's binder syntax, the table of heads | kernel |
+| 2 | [`02-lax-core.md`](02-lax-core.md) | The lax core L: uniform L (V + Split, forced lift, generator support) and two-tier L; per-object `split` and `ord` marks | kernel |
+| 3 | [`03-invertibility-markings.md`](03-invertibility-markings.md) | One mark judgment for `inv`, `ps`, `grpd_k`, `linv_p`, `trunc n`, `iord`, `split_F`, `ord`; DES; pseudo = L + marks (Theorems 3.5.1, 3.5.2); marks as schemes | kernel |
 | 4 | [`04-context-checking.md`](04-context-checking.md) | Pasting contexts for `coh`; arbitrary bases read weakly. §4.4 (the `⊢hpol` fast path) is above the kernel | kernel (§4.4: conservative extension) |
 | 5 | [`05-derived-constructions.md`](05-derived-constructions.md) | Gray tensor of contexts, cylinders, naturality, cones, as algorithms | derived |
-| 6 | [`06-limits-representables.md`](06-limits-representables.md) | Limits and representables | kernel extension |
-| 7 | [`07-free-objects.md`](07-free-objects.md) | Free objects | kernel extension |
-| 8 | [`08-closed-structure.md`](08-closed-structure.md) | Gray biclosed rules | kernel extension |
-| 9 | [`09-ordinary-math.md`](09-ordinary-math.md) | Ordinary mathematics: descent (DESC) and initial models (INIT), h-levels, and what they derive | kernel extension |
+| 6 | [`06-limits-representables.md`](06-limits-representables.md) | Limits (BREP with empty bound part), representables, colimits as initial models | kernel extension |
+| 7 | [`07-free-objects.md`](07-free-objects.md) | Free objects ⟦Γ⟧ = μ(Δ_Γ) and their derived rules; one sort for objects and shapes | kernel extension |
+| 8 | [`08-closed-structure.md`](08-closed-structure.md) | Gray biclosed rules, gap marks and (×-out), marked evaluation A\ᵐC | kernel extension |
+| 9 | [`09-ordinary-math.md`](09-ordinary-math.md) | Ordinary mathematics: descent (DESC), BREP and the derived INIT, h-levels, and what they derive | kernel extension |
 
 ## The two layers
 

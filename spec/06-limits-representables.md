@@ -1,8 +1,8 @@
 # Chapter 6. Limits and representables
 
-The limit rules extend the kernel by **two context functions and one term former**. The context functions are the specified shapes of chapter 5 (Cone, Tr_n, combined into Horn_n). The term former is `uni`, the universal filler. Limits of every finite diagram, lax, pseudo or partially lax, come from this one schema. Colimits are a second instance of the same schema with their own shapes. Elements, hom objects, comma objects and cotensors are derived.
+The limit rules are the kernel's universal-construction schema BREP (chapter 9, §9.3) with an **empty bound part**. No model varies, so BREP's cone rule is vacuous, and what remains is a former, its universal cone, and the universal filler `uni` in horn form. The cone and horn shapes are the specified shapes of chapter 5 (Cone, Tr_n, combined into Horn_n). Limits of every finite diagram, lax, pseudo or partially lax, are this one instance. Colimits are BREP's other pure instance: initial models of cocone contexts (§6.3). Elements, hom objects, comma objects and cotensors are derived.
 
-The rules are Mikhail's CaTT_lim (arXiv 2412.13310) with three repairs, restated over the lax core.
+This chapter states the empty-bound instance in the form a checker uses. Chapter 9, §9.3 states the whole schema, which needs positivity and so comes after the ordinary-mathematics material it serves. The rules here are Mikhail's CaTT_lim (arXiv 2412.13310) with three repairs, restated over the lax core.
 
 ## 6.1 The limit object and its universal cone
 
@@ -20,9 +20,9 @@ The rules are Mikhail's CaTT_lim (arXiv 2412.13310) with three repairs, restated
 
 **Semantics.** In strict ω-Cat with the Gray tensor, every diagram over a finite computad has a lax limit whose universal property is an isomorphism between 𝒦(c, lim) and the ω-category of lax cones with unrestricted Gray-shaped transfors (Theorem A of `notes/limits-metatheory.md` §1). In ∞Cat as an oriented category, the arrow case holds with non-invertible comparison cells in every dimension (verified researcher answer, `notes/conjectures/oriented-lax-limits.md`). Partially lax limits must respect their marked legs coherently: m_b invertible in every dimension.
 
-**One schema.** (lim) with (ucone) and the universal filler of §6.2 is the instance of BREP (chapter 9, §9.3, "One schema: BREP") with an empty bound part. The cone target is Cone(Γ; –)[γ], (ucone) is the leg, BREP's cone rule is vacuous, and BREP's intro, β, η and higher clauses are the horn-form filler: Horn_n is the cone data on W ⊗ Dⁿ with a fixed boundary.
+**As BREP.** (lim) is BREP-form with an empty bound part and cone target (Γ, γ), so lim_Γ[γ] = ∀().(Γ, γ). (ucone) is its leg. BREP-intro, β, η and the higher clauses are the horn-form filler of §6.2: Horn_n is the cone data on W ⊗ Dⁿ with a fixed boundary. The Agda kernel's limit heads translate into BREP terms with their stated types (`Binder/BrepLim`, checked on examples).
 
-**Status.** Strict soundness for every finite computad: **proved** (Theorem A). (∞,ω) for the arrow: **proved**; for general Γ: open (B17, LMETA). Shapes: chapter 5 (B5). **Source:** `notes/limits-representables.md` §4.1–4.2; `notes/limits-metatheory.md` §1, §5.
+**Status.** Strict soundness for every finite computad: **proved** (Theorem A). (∞,ω) for the arrow: **proved**; for general Γ: open (ledger B17). Shapes: chapter 5 (B5). **Source:** `notes/limits-representables.md` §4.1–4.2; `notes/limits-metatheory.md` §1, §5.
 
 ## 6.2 The universal filler (horn form)
 
@@ -56,17 +56,19 @@ So the cells the limit rules need from the core are coherences over pasting cont
 
 **Why the repair.** Mikhail's unchanged rules force every cone-morphism comparison cell, and with `uni` at every level every ambient cell of dimension ≥ 3, to be invertible (proved; `notes/limits-metatheory.md` §3). Their models are exactly the (∞,ω)-categories whose cells of dimension ≥ 3 are invertible and which have finite lax limits (§4 there). Under L, exactly one step of that argument fails: the image F(w)_g is a directed operation-case cell, not an invertible coherence.
 
-**Status.** Design: **done** (ledger B7, B11). Agda: the horn form for n ≤ 1 over the arrow in both cores (`Lim/Horn.agda`, B15); the P/L switch on the cone-morphism shapes, with the collapse instance accepted unrestricted under L and rejected under P or when f is marked (`Lim/OverL.agda`, O1–O3); general horns `Lim/HornGen.agda` (HEADS, S27 (e′)): Horn_n(Γ) with F(w)_g for every globular Γ of dimension ≤ 1 and every n, and of dimension 2 at n = 0, checked on a suite of diagrams in both cores (`Lim/HornGenExamples`, which also reproduces `Lim/Horn`'s arrow horn at n = 0; compiled run at n = 2 on four diagrams, n = 3 on the point only) and used as the uni head's shape (`Binder/UniHornGenExamples`); n ≥ 1 over 2-dimensional diagrams open, needing depth-2 cylinder lifts (the naturality fillers of ledger C1d, not built). As kernel heads (`Binder/UniHeads`), with J2's "every uni^y[σ] is inv" as the mark clause (UNI-inv) (`Binder/UniMark`, S27 (e″)). **Source:** `notes/limits-metatheory.md` §2–§5; `notes/catt-lim-formalization.md`.
+**Status.** Design: **done** (ledger B7, B11). Agda: the horn form for n ≤ 1 over the arrow in both cores (`Lim/Horn.agda`, B15); the P/L switch on the cone-morphism shapes, with the collapse instance accepted unrestricted under L and rejected under P or when f is marked (`Lim/OverL.agda`, O1–O3); general horns `Lim/HornGen.agda` (ledger S27 (e′)): Horn_n(Γ) with F(w)_g for every globular Γ of dimension ≤ 1 and every n, and of dimension 2 at n = 0, checked on a suite of diagrams in both cores (`Lim/HornGenExamples`, which also reproduces `Lim/Horn`'s arrow horn at n = 0; compiled run at n = 2 on four diagrams, n = 3 on the point only) and used as the uni head's shape (`Binder/UniHornGenExamples`); n ≥ 1 over 2-dimensional diagrams open, needing depth-2 cylinder lifts (the naturality fillers of ledger C1d, not built). As kernel heads (`Binder/UniHeads`), with J2's "every uni^y[σ] is inv" as the mark clause (UNI-inv) (`Binder/UniMark`, S27 (e″)). **Source:** `notes/limits-metatheory.md` §2–§5; `notes/catt-lim-formalization.md`.
 
 ## 6.3 Colimits
 
-**Rule.** A second instance of §6.1–6.2: (colim), (ucocone), and `couni` over the specified cocone and cocone-transfor shapes. In dimension 1 the cocone cell reverses the leg: for f : x → y, q_f : q_x → f ∗ q_y.
+**Rule (derived).** colim_Γ[γ] := μ(Cocone(Γ; X)[γ]), the initial model of the cocone context, which is BREP at Φ = X (chapter 9, §9.3). The cocone context is positive in X: each leg q_x : γ(x) → X has an X-free source, each higher q_t has target a composite ending in X, and a marked diagram variable gives an `inv` mark on q_t. In dimension 1 the cocone cell reverses the leg: for f : x → y, q_f : q_x → f ∗ q_y. The user-facing rules are derived forms:
+- (colim) is BREP-form, and (ucocone) is the generic model;
+- couni at level 0 is INIT-J1 with J2, and couni at level n is INIT's level n through the cotensor [⟦Dⁿ⟧, c]: a cocone model in that cotensor is a coTr_n datum over the cocone-transfor shapes of chapter 5, §5.4.3 (`notes/unified-engine.md` Lemma U4.5, argument level; the orientation agrees, diagram index first).
 
-**Why a separate instance.** Full duality is not a symmetry of L: it reverses the interchanger. So colimit rules are not obtained by dualising derivations. Colimit transfors have the opposite Gray factor order (diagram index first) and need no second interchange direction.
+**The coTr_n syntax.** Writing couni's coTr_n premise as derived syntax needs a context equivalence by RC, `notes/unified-engine.md` Lemma U4.6. It is checked at argument level for the pseudo core P, for every Γ whose cocone context presents a strong Steiner complex. Under uniform L it is open, reduced to Conjecture U4.6-L, because RC against strict images fails across objects (`unified-engine.md` §5.3, "Independent check of Lemma U4.6"; ledger S37(e′)). Until that conjecture holds, the coTr_n form is derived only in P, the colimit heads stay in chapter 1's table, and INIT's levels are the universal property in every core.
 
-**Reading (decided 2026-12-14, `notes/design-decisions.md` §7).** colim_Γ[γ] is the initial model μ(Cocone(Γ; X)[γ]) of chapter 9, §9.3. The cocone context is positive in X: each leg q_x : γ(x) → X has an X-free source, each higher q_t has target a composite ending in X, and a marked diagram variable gives an `inv` mark on q_t. (ucocone) is INIT's generic model, couni at level 0 is INIT-J1 with J2, and couni at level n is INIT's level n through the cotensor [⟦Dⁿ⟧, c]: a cocone model in that cotensor is a coTr_n datum (`notes/unified-engine.md` Lemma U4.5, argument level; the orientation agrees, diagram index first). The rules above stay as the user-facing derived forms. Writing couni's coTr_n premise as derived syntax needs a context equivalence by RC. That is `notes/unified-engine.md` Lemma U4.6. It is checked at argument level for the pseudo core P, for every Γ whose cocone context presents a strong Steiner complex. Under L it is open, reduced to Conjecture U4.6-L, because RC against strict images fails across objects (`unified-engine.md` §5.3, "Independent check of Lemma U4.6"; ledger S37(e′)). Until that conjecture holds, the coTr_n form is derived only in P; INIT's levels are the universal property in every core.
+**Why not by duality.** Full duality is not a symmetry of L: it reverses the interchanger. So colimit rules are not obtained by dualising derivations. Colimit transfors have the opposite Gray factor order (diagram index first) and need no second interchange direction.
 
-**Status.** **Proved** consistent as a design (`notes/limits-metatheory.md` §8); shapes chapter 5, §5.4.3. As an INIT instance, sound in Cat_ω at every level by INIT's soundness theorem (chapter 9, §9.3). **Source:** `notes/limits-representables.md` §4.3; `notes/unified-engine.md` §5.3.
+**Status.** Consistent as a design: **proved** (`notes/limits-metatheory.md` §8). Sound in Cat_ω at every level, by INIT's soundness theorem (chapter 9, §9.3). Shapes: chapter 5, §5.4.3. The reading as an initial model is the decision of `notes/design-decisions.md` §7. **Source:** `notes/limits-representables.md` §4.3; `notes/unified-engine.md` §5.3.
 
 ## 6.4 Weighted limits
 
@@ -95,7 +97,7 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 | lax cotensor [⟦Θ⟧, C] | lim over Θ° (Θ with every direction reversed) of the constant diagram | directly from the limit rules; Θ° because cone cells over a constant diagram run backwards (below) |
 | ℕ-like object Hom_{⟦x, s : x → x⟧}(x, x) | hom object in a free object | discrete (proved) |
 
-**Why Θ°.** A cone over the constant diagram at C with apex W has, for f : x → y, a cell p_f : p_y ⇒ p_x ∗₀ 1_C ≅ p_x, and for α : f ⇒ g a cell p_α : p_g ⇛ p_f (the cone of chapter 5, §5.4.1, with the diagram constant). So lim_Θ(const C) represents maps W ⊗ Θ° → C, and its elements are Θ°-diagrams. For a globe, (Dⁿ)° ≅ Dⁿ with source and target swapped at every level, so the two readings differ only in which end is called the source. For a general pasting shape they differ (D¹ ∨ D² against D² ∨ D¹). Θ° is again a pasting context (`notes/unified-engine.md` §5.3, finding of 2026-12-14).
+**Why Θ°.** A cone over the constant diagram at C with apex W has, for f : x → y, a cell p_f : p_y ⇒ p_x ∗₀ 1_C ≅ p_x, and for α : f ⇒ g a cell p_α : p_g ⇛ p_f (the cone of chapter 5, §5.4.1, with the diagram constant). So lim_Θ(const C) represents maps W ⊗ Θ° → C, and its elements are Θ°-diagrams. For a globe, (Dⁿ)° ≅ Dⁿ with source and target swapped at every level, so the two readings differ only in which end is called the source. For a general pasting shape they differ (D¹ ∨ D² against D² ∨ D¹). Θ° is again a pasting context (`notes/unified-engine.md` §5.3).
 
 ## 6.6 Elements and representables
 
@@ -105,13 +107,13 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 
 **Semantics.** Hom(1, C) ≃ C in ωCat. Disks are not dense; pasting diagrams Θ are, so extensionality principles must be indexed by Θ (`notes/free-objects-proofs.md` §6; chapter 9, §9.5).
 
-**Chapter 8's points.** A point of C in chapter 8 is a nullary multimap ( ▸ C). Chapter 8 has one sort of objects and its unit is this chapter's ⊤ = lim_ε (§8.1, §8.8), so a point is the same as an element ⊤ → C by the unit row. (With two sorts and no bridge rule the two were unrelated: `notes/ordinary-math.md` Theorem 6.4 (a).) Likewise the lax cotensor of §6.5, defined here as the limit over Θ°, is equivalent to chapter 8's C/⟦Θ⟧: both represent maps W ⊗ Θ → C.
+**Chapter 8's points.** A point of C in chapter 8 is a nullary multimap ( ▸ C). Chapter 8 has one sort of objects and its unit is this chapter's ⊤ = lim_ε (§8.1, §8.8), so a point is the same as an element ⊤ → C by the unit row. (Without one sort, nothing would relate them: a graded countermodel separates them, `notes/ordinary-math.md` Theorem 6.4 (a).) Likewise the lax cotensor of §6.5, defined here as the limit over Θ°, is equivalent to chapter 8's C/⟦Θ⟧: both represent maps W ⊗ Θ → C.
 
 **Status.** Elements elaborate to well-typed kernel terms: **Agda-checked** (`CaTTExp.Suspension`, `elements-at`; ledger C8(1)). **Source:** `notes/limits-representables.md` §5.1.
 
 ## 6.7 Open surface questions
 
-**Q6.1. Element notation.** Same as Q0.2: `x : ⊤ → C` (kernel) or `x : C` (elaborated). The choice decides whether lax naturality at elements is visible in the notation. **Decided with Q0.2 (2026-11-22): kernel form, `x : ⊤ → C`.**
+**Q6.1. Element notation.** Same as Q0.2: `x : ⊤ → C` (kernel) or `x : C` (elaborated). The choice decides whether lax naturality at elements is visible in the notation. **Decided with Q0.2 (Anthony, 2026-11-22): kernel form, `x : ⊤ → C`.**
 
 **Q6.2. How diagrams are given to `lim`.**
 - *Option A: a base context and a substitution,* as in the kernel. Uniform; the user writes the base context once per diagram shape and reuses it.

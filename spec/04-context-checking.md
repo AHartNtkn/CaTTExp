@@ -90,7 +90,7 @@ Closure rules, each a proved closure theorem:
 
 **Status.**
 - The decision procedure for the first base rule (positive path 2-polygraphs) is **Agda-checked** (`src/CaTTExp/Lim/Hpol.agda`).
-- That the test selects exactly that class is **proved** in the module (`hpol-sound`, `hpol-complete`, 2026-11-23).
+- That the test selects exactly that class is **proved** in the module (`hpol-sound`, `hpol-complete`).
 - The obligation for that rule is **open**. Its homotopicality is cited from Chanavat (Cor. 3.39), not formalized. Plan: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
 - The remaining base rules and the closure rules are **open**: neither their tests nor their obligations are formalized (ledger B25, B26).
 
@@ -98,7 +98,7 @@ Closure rules, each a proved closure theorem:
 
 ## 4.5 What the limit rules actually need from a base
 
-The encoded cone-recognition rules accept the lax cone over the bubble σ : 1_x ⇒ 1_x, so nothing in them requires homotopicality (`src/CaTTExp/Lim/WeakBase.agda`). The specified cone construction `coneC` is undefined on the bubble and also on the homotopical base μ : a · a ⇒ a, because it handles only generators of dimension ≤ 2 with variable boundaries. So the restriction in the current limit rules is "variable boundaries, dimension ≤ 2", which is the cone-over-coherences problem (ledger B5), not homotopicality. That problem belongs to chapters 5 and 6.
+The encoded cone-recognition rules accept the lax cone over the bubble σ : 1_x ⇒ 1_x, so nothing in them requires homotopicality (`src/CaTTExp/Lim/WeakBase.agda`). What the limit rules need from a base is a cone over it, that is, a cone construction for its boundary terms (chapter 5, §5.4.2), not homotopicality. On paper the specified cone exists over every finite context, by relative coherence on join contexts. In Agda, `ConeT.cone` builds it whenever the boundary terms are variables, identities or composites of 1-cells, which covers both the bubble and μ : a · a ⇒ a. Boundaries that are 2-dimensional composites are not built there (ledger B5, B19). That restriction belongs to chapters 5 and 6.
 
 **Status.** **Agda-checked** for the two instances (`Lim/WeakBase.agda`, independently reviewed). **Source:** `notes/design-decisions.md` §2.6.
 

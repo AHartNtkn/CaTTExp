@@ -88,7 +88,7 @@ Soundness: Λ on cells is the action on cells of the equivalence 𝒦(W, ∀Δ.�
 
 | item | owner |
 |---|---|
-| S62(a) step 2c: mark claims in the DAG table format (substitution stability of `Gray/MarksG` is done, `Gray/MarksGSubst.agda`) | this thread |
+| S62(a) step 2c: mark claims in the DAG table format | done: `Dag/MarksTab.agda`, `Dag/MarksCert.agda` (`dag-certificates.md`) |
 | S62(a) step 3: binder heads (BREP, DESC, multimaps) and (DES) in the table format, with the binder mark judgment over the variable-form side condition (`Gray/MarksB` reads `graySideD`) | this thread |
 | S19 / T₁: coherence insertion as a producer in this tool (guaranteed core, bounded search, budgeted complete search), re-checked by the kernel | this thread (after S62(a)) |
 | S67(a): (LAM-inv) into spec §3.3/§9 and the Agda mark judgment | done by thread "Settle chapter 8's multimap judgment" (spec §3.3; `Binder/LamInvMark*.agda`, `Binder/LamInvSound.agda`) |

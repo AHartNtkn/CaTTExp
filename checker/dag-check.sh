@@ -1,7 +1,8 @@
 #!/bin/sh
 # DAG certificates from the native checker, certified by the Agda DAG checker
 # at the two-tier side condition (Dag.SoundWith at SupportG ∅ ccV's sideG;
-# ledger S62(a)). Writes agda/KDag*.agda (not in git) and checks them all.
+# ledger S62(a)), with mark claims (Dag.MarksCert) for pure checks and (DES)
+# premises. Writes agda/KDag*.agda (not in git) and checks them all.
 set -e
 cd "$(dirname "$0")"
 cargo build --release -q

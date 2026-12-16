@@ -58,14 +58,39 @@ def load(path):
             ctxs[i] = tuple(ty(x) for x in d['ctxs'][i])
         return ctxs[i]
 
-    return [(it['label'], ctx(it['G']), ty(it['A']), tm(it['w'])) for it in d['items']]
+    out = []
+    for it in d['items']:
+        marks = None
+        if 'ms' in it:
+            # marks of the context, and the native verdict of each subterm
+            marks = (tuple(tuple(m) for m in it['ms']),
+                     tuple((tm(j), code) for j, code in it['mk']), it['mv'])
+        out.append((it['label'], ctx(it['G']), ty(it['A']), tm(it['w']), marks))
+    return out
 
 
-def emit(k, label, G, A, w, outdir):
+def agda_marks(ms):
+    con = {'inv': lambda k: 'minv', 'ps': lambda k: 'mps',
+           'grpd': lambda k: '(mgrpd %d)' % k, 'trunc': lambda k: '(mtrunc %d)' % k}
+    return ''.join('(%d , %s) ∷ ' % (i, con[kind](k)) for i, kind, k in ms) + '[]'
+
+
+IPS = {1: 'ip false false', 2: 'ip false true', 3: 'ip true false', 4: 'ip true true'}
+
+
+def emit(k, label, G, A, w, marks, outdir):
     C, g, n, T = dag_cert.build(G, A, w)
     R, Js, _ = dag_cert.streams(C.items, C.J, {})
     base = 'KDag%d' % k
-    data, parts = dag_cert.emit_streams(base + 'Data', (('itemsS', R), ('claimsS', Js)))
+    streams = [('itemsS', R), ('claimsS', Js)]
+    if marks is not None:
+        ms, mk, mv = marks
+        claims = {}
+        for t, code in mk:
+            claims[C.tm_memo[id(t)][1]] = code
+        Ms, _ = dag_cert.bucket_stream(claims)
+        streams.append(('marksS', Ms))
+    data, parts = dag_cert.emit_streams(base + 'Data', tuple(streams))
     data.append('varsK rootCtx rootTm : Nat\nvarsK = %d\nrootCtx = %d\nrootTm = %d\n'
                 % (dag_cert.NVARS, g, n))
     data.append('rootTy : List Nat\nrootTy = %s[]\n'
@@ -96,6 +121,20 @@ def emit(k, label, G, A, w, outdir):
              'accepted = refl', '',
              'answer : Σ Tm (λ w → queryCtx ⊢tm w ∶ queryTy)',
              'answer = certifiedU varsK itemsS claimsS rootCtx rootTm rootTy queryCtx queryTy accepted', '']
+    if marks is not None:
+        query += ['open import CaTTExp.Gray.CohCaseVarSound using (ccV)',
+                  'open import CaTTExp.Gray.MarksG ∅ ccV using (Marks; minv; mps; mgrpd; mtrunc)', '',
+                  'queryMarks : Marks', 'queryMarks = %s' % agda_marks(ms), '']
+        verdict = IPS[mv]
+        check += ['open import CaTTExp.Gray.MarksG ∅ ccV using (ip; judge)',
+                  'open import CaTTExp.Dag.MarksCert sideG ccV using (runMarks; certifiedUM)', '',
+                  '-- The mark claims, checked over the same table: the term is',
+                  '-- typed and has the native checker\'s marks under queryMarks.']
+        if True:
+            check += ['markedOK : runMarks itemsS marksS queryMarks queryCtx rootTm (%s) ≡ true' % verdict,
+                      'markedOK = refl', '',
+                      'marked : Σ Tm (λ w → (queryCtx ⊢tm w ∶ queryTy) × (judge queryMarks queryCtx w ≡ %s))' % verdict,
+                      'marked = certifiedUM varsK itemsS claimsS marksS rootCtx rootTm rootTy queryCtx queryTy queryMarks (%s) accepted markedOK' % verdict, '']
     files = {base + 'Data': '\n'.join(data), base + 'Query': '\n'.join(query),
              base + 'Check': '\n'.join(check)}
     files.update(parts)
@@ -133,11 +172,12 @@ def main():
         heads = sorted((p for p in probs if ': coh ' in p[0] and (p[1], p[2]) not in seen),
                        key=size, reverse=True)[:mx]
         checks = [p for p in probs if ': coh ' not in p[0]]
-        for (label, G, A, w) in heads + checks:
-            if (G, A) in seen:
+        for (label, G, A, w, marks) in heads + checks:
+            key = (G, A) if marks is None else (G, A, marks[0], w)
+            if key in seen:
                 continue
-            seen.add((G, A))
-            ni, nj = emit(k, label, G, A, w, outdir)
+            seen.add(key)
+            ni, nj = emit(k, label, G, A, w, marks, outdir)
             rows.append((k, label, ni, nj))
             mods.append('KDag%dCheck' % k)
             k += 1

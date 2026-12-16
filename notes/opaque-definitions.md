@@ -1,4 +1,4 @@
-# Sealed definitions: opacity without postulates (2026-12-16, ledger S75)
+# Sealed definitions: opacity without postulates (2026-12-16, ledger S76)
 
 *Thread "Add opaque definitions without postulates". Prompted by point 1 of the external "blind spot" review that Anthony forwarded on 2026-12-16: under `trust-policy.md` §4.2 every `let` is a transparent shared node, so a change to a proof can break clients that used its unfolding. Companion files: `checker/vignettes/19-opaque.ktt`, `20-opaque-refactor.ktt`, `checker/vignettes/opaque/`; Agda `src/CaTTExp/Opaque/`.*
 
@@ -10,7 +10,7 @@
 - **Proved.**
   - The unfolding theorem is **Agda-checked** for CaTT with heads, marked contexts, any pasting predicate and any side condition (`CaTTExp.Opaque.Conservative`: `tm'`, `conservative`). The mark judgment is a parameter there, and its stability under unfolding (`MarkUnf`) is a hypothesis.
   - `CaTTExp.Opaque.Example` discharges that hypothesis for a judgment with variable marks and (opq-mark), and runs a closed instance.
-  - For the kernel's own mark judgment, stability is argued rule by rule (§4.3). Its Agda proof is open: S75(a).
+  - For the kernel's own mark judgment, stability is argued rule by rule (§4.3). Its Agda proof is open: S76(a).
   - An independent review found the Agda honest, with caveats. They are addressed here and in the headers.
 - **Prototyped and tested.**
   - `kcheck` has the kernel rule and the `seal` block. `--unseal` re-checks every check that mentions a sealed head after unfolding all of them. That is the theorem, tested on the implementation.
@@ -162,8 +162,8 @@ The checker implementation (`checker/src/check.rs`) follows this table:
 
 Independent review (2026-12-16, honest with caveats) found these caveats:
 - *The corollary is the easy part.* In this rule system it also follows from the subformula property. The content is `tm'`: judgments that mention o go to base judgments, which is the soundness reading. The headers say so now.
-- *`MarkUnf` is not discharged for the kernel's mark judgment.* Its clauses recurse into the arguments of operations (OP-inv) and read types (OBJ-k, INV⇒PS), so the induction must carry marks and typing together. §4.3 argues this on paper. The Agda is open: **S75(a)**.
-- *Head-freeness in the Agda is stricter than S69.* It excludes empty-arity heads (sealed constants) from coherence types too, and so does the native checker. Allowing them would need `ps` and `side` to be stable under unfolding. Spec §1.4 allows constants of closed type there (`Binder/CohConstFree` argues they never occur in typable coherence types). Recorded as **S75(b)**.
+- *`MarkUnf` is not discharged for the kernel's mark judgment.* Its clauses recurse into the arguments of operations (OP-inv) and read types (OBJ-k, INV⇒PS), so the induction must carry marks and typing together. §4.3 argues this on paper. The Agda is open: **S76(a)**.
+- *Head-freeness in the Agda is stricter than S69.* It excludes empty-arity heads (sealed constants) from coherence types too, and so does the native checker. Allowing them would need `ps` and `side` to be stable under unfolding. Spec §1.4 allows constants of closed type there (`Binder/CohConstFree` argues they never occur in typable coherence types). Recorded as **S76(b)**.
 
 ## 5. Using it
 
@@ -177,7 +177,7 @@ Independent review (2026-12-16, honest with caveats) found these caveats:
 
 ## 6. Open items
 
-- **S75(a)** Agda: discharge `MarkUnf` for the kernel's mark judgment. That means the binder kernel `Gray/MarksBG` with an (opq-mark) clause (a sealed head is a head of `Binder.HeadSpec` with stored marks), or `Gray/MarksG` with heads. Equivalently, prove the unfolding theorem for `MarksBG.Kernel`, with marks and typing in one induction. Owner: this thread.
-- **S75(b)** Sealed constants in coherence types: decide whether empty-arity sealed heads may occur in a coherence's type (spec §1.4 allows constants). If they may, prove `ps` and `side` stable under unfolding (or transfer `Binder/CohConstFree`). Until then, the checker and the Agda forbid them. Owner: this thread.
-- **S75(c)** Suspension: Σ(o[σ]) needs a sealed head Σo. Define Σo as the seal of Σb_o when b_o suspends (spec §1.5's condition for heads). Not implemented. Owner: this thread.
+- **S76(a)** Agda: discharge `MarkUnf` for the kernel's mark judgment. That means the binder kernel `Gray/MarksBG` with an (opq-mark) clause (a sealed head is a head of `Binder.HeadSpec` with stored marks), or `Gray/MarksG` with heads. Equivalently, prove the unfolding theorem for `MarksBG.Kernel`, with marks and typing in one induction. Owner: this thread.
+- **S76(b)** Sealed constants in coherence types: decide whether empty-arity sealed heads may occur in a coherence's type (spec §1.4 allows constants). If they may, prove `ps` and `side` stable under unfolding (or transfer `Binder/CohConstFree`). Until then, the checker and the Agda forbid them. Owner: this thread.
+- **S76(c)** Suspension: Σ(o[σ]) needs a sealed head Σo. Define Σo as the seal of Σb_o when b_o suspends (spec §1.5's condition for heads). Not implemented. Owner: this thread.
 - The shared table format (S62(a), owned by the runnable-checker work) gains one node kind, a sealed head with its interface. `Dag.Sound` must cover it when the format is extended. Recorded under S62(a).

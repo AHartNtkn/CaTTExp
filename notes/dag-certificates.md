@@ -65,7 +65,7 @@ certifiedU : ∀ K (is cs : List String) g n (A : List Nat) Γ B →
 
 `Dag.Check` gained `headOKU`/`itemOKU` and `Dag.Run` gained `runCertU`; the existing CaTT definitions are unchanged. The kernel instance is `side = sideG` of `Gray/SupportG ∅ ccV` (the variable-form coherence case with nested coherence-case cohs read as identities; `kernel-checker.md` §4).
 
-**Producer.** The native checker writes the shared format: `kcheck --dagjson DIR` exports every accepted head and every pure check with its sharing, and `checker/dag_export.py` turns that into `KDag<k>{Data,Query,Check}.agda` (tables through `tools/dag_cert.py`, the query in ordinary syntax, and `accepted = refl`, `answer = certifiedU …`). Run on the vignettes and benchmarks (Agda 2.6.3, each module from cached dependencies):
+**Producer.** The native checker writes the shared format: `kcheck --dagjson DIR` exports every accepted head and every pure check with its sharing, and `checker/dag_export.py` turns that into `KDag<k>{Data,Query,Check}.agda` (tables through `tools/dag_cert.py`, the query in ordinary syntax, and `accepted = refl`, `answer = certifiedU …`). Run on the vignettes and benchmarks (Agda 2.6.3, each module from cached dependencies): Each certificate proves the separately emitted `Query` module's statement, which is written from kcheck's own item (context, type and term), so the certificate cannot choose its own claim.
 
 | problem | items | claims | time |
 |---|---|---|---|

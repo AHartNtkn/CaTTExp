@@ -1,7 +1,7 @@
 //! Export pure CaTT problems (context, type, term) to JSON, with sharing,
 //! for `dag_export.py`, which writes DAG certificates checked by the
 //! certified Agda checker at the two-tier side condition
-//! (`CaTTExp.Dag.SoundWith graySideV`, ledger S62(a)).
+//! (`CaTTExp.Dag.SoundWith` at `SupportG ∅ ccV`'s sideG, ledger S62(a)).
 //!
 //! A problem is exported only if it is pure CaTT: its context, type and
 //! term contain variables and coherences only (no marks are read, no

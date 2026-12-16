@@ -5,7 +5,7 @@
 -- The same induction on ids as CaTTExp.Dag.Sound, with the head check
 -- `side Δ ⟦ A ⟧ty ⟦ s ⟧ ⟦ t ⟧` read on the unfolded head type instead of
 -- free-variable claims, and conclusions in CaTTExp.TypingWith ∅ side.
--- At side = graySideV this certifies tables for the two-tier kernel
+-- At side = `SupportG ∅ ccV`'s sideG (the variable-form coherence case) this certifies tables for the two-tier kernel
 -- (ledger S62(a); the native checker `checker/` emits them).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude

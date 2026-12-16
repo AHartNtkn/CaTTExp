@@ -280,7 +280,7 @@ itemOK k it = decItem k it ∧ itemOK′ it
 
 ------------------------------------------------------------------------
 -- Items for any side condition sU on unfolded syntax (used by
--- CaTTExp.Dag.SoundWith, e.g. at the two-tier kernel's graySideV). The
+-- CaTTExp.Dag.SoundWith, e.g. at the two-tier kernel's SupportG ∅ ccV sideG). The
 -- head's type is unfolded once per head item; the terms of the
 -- certificate are still never unfolded. F is not read.
 

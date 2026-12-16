@@ -601,7 +601,7 @@ module Part3 where
 -- are h₀, h₁ : 0 ↓ D² → E over D² agreeing at ι with NO vertical lax
 -- transformation h₀ ⇒ h₁ extending 1_s.
 --
--- Checked here: E's composition table and order on the homs used
+-- Checked here: E's composition table and its order on homs
 -- (the 2-category laws of E are checked exhaustively in the Python
 -- script, not here), h₀ and h₁ are monotone functors on the
 -- slice of Part 2 that agree at ι and lie over D², and no vertical lax
@@ -694,14 +694,66 @@ module Part4 where
   h-mono false = tt
   h-mono true  = tt
 
+  -- E → D² (underlying 1-categories of Part 2's Par) and h_i over D².
+  pO : EOb → Part2.POb
+  pO s = Part2.p0
+  pO tf = Part2.p1
+  pO tg = Part2.p1
+  pH : ∀ {x y} → EHom x y → Part2.PHom (pO x) (pO y)
+  pH ids = Part2.pid0
+  pH idf = Part2.pid1
+  pH idg = Part2.pid1
+  pH pf = Part2.f
+  pH a0 = Part2.f
+  pH a1 = Part2.f
+  pH q  = Part2.g
+  pH A0 = Part2.pid1
+  pH A1 = Part2.pid1
+
+  -- π ∘ h_i = π on 1-cells, stated per pair of objects so that both
+  -- sides have the same (definitional) type.
+  Over : Bool → ∀ {X Y} → SHom X Y → Set
+  Over i {s0} {s0} k = pH (h i k) ≡ Functor.F₁ Part2.π k
+  Over i {s0} {sf} k = pH (h i k) ≡ Functor.F₁ Part2.π k
+  Over i {s0} {sg} k = pH (h i k) ≡ Functor.F₁ Part2.π k
+  Over i {sf} {sf} k = pH (h i k) ≡ Functor.F₁ Part2.π k
+  Over i {sf} {sg} k = pH (h i k) ≡ Functor.F₁ Part2.π k
+  Over i {sg} {sg} k = pH (h i k) ≡ Functor.F₁ Part2.π k
+  Over i {sf} {s0} ()
+  Over i {sg} {s0} ()
+  Over i {sg} {sf} ()
+
+  over-D² : ∀ i {X Y} (k : SHom X Y) → Over i k
+  over-D² i i0 = refl
+  over-D² i if = refl
+  over-D² i ig = refl
+  over-D² i ff = refl
+  over-D² i gg = refl
+  over-D² false αc = refl
+  over-D² true  αc = refl
+  over-D² false fg = refl
+  over-D² true  fg = refl
+
+  -- The vertical endomorphism homs are singletons, so components of a
+  -- vertical transformation h₀ ⇒ h₁ are forced.
+  forced-s : (k : EHom s s) → k ≡ ids
+  forced-s ids = refl
+  forced-f : (k : EHom tf tf) → k ≡ idf
+  forced-f idf = refl
+  forced-g : (k : EHom tg tg) → k ≡ idg
+  forced-g idg = refl
+
   -- Agree at ι = s0 (both send it to s, and i0 to ids).
   agree-ι : hO s0 ≡ s
   agree-ι = refl
 
   -- A vertical lax transformation κ : h₀ ⇒ h₁: components are vertical
   -- endomorphisms (E(s,s), E(tf,tf), E(tg,tg) are singletons, so the
-  -- components are forced), and the naturality cell at each generating
-  -- 1-cell V : X → Y runs  h₁ V ∘ κ_X ⇒ κ_Y ∘ h₀ V.
+  -- components are forced, `forced-*`), and the naturality cell at each
+  -- non-identity 1-cell V : X → Y of the slice (fg = αc ∘ ff is included,
+  -- redundantly) runs  h₁ V ∘ κ_X ⇒ κ_Y ∘ h₀ V.  This depends on the
+  -- orientation of the header: in the opposite one the extension exists
+  -- (compare ext-10).
   record VertLax04 : Set where
     field
       nat-ff : T (leE (h true ff ∘E ids) (idf ∘E h false ff))
@@ -716,8 +768,15 @@ module Part4 where
   -- invertible although ρ = 1_s is.
   record VertLax10 : Set where
     field
+      nat-ff : T (leE (h false ff ∘E ids) (idf ∘E h true ff))
+      nat-gg : T (leE (h false gg ∘E ids) (idg ∘E h true gg))
       nat-fg : T (leE (h false fg ∘E ids) (idg ∘E h true fg))
       nat-αc : T (leE (h false αc ∘E idf) (idg ∘E h true αc))
 
   ext-10 : VertLax10
-  ext-10 = record { nat-fg = tt ; nat-αc = tt }
+  ext-10 = record { nat-ff = tt ; nat-gg = tt ; nat-fg = tt ; nat-αc = tt }
+
+  -- Its component at αc is the 2-cell A0 ⇒ A1, which is not invertible
+  -- (no A1 ⇒ A0), so ext-10 is not an invertible transformation.
+  ext-10-not-inv : ¬ T (leE A1 A0)
+  ext-10-not-inv ()

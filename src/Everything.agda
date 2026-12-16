@@ -45,6 +45,7 @@ import CaTTExp.Gray.BiclosedNFData
 import CaTTExp.Gray.BiclosedNFControls
 import CaTTExp.Gray.Biclosed.Syntax
 import CaTTExp.Gray.Biclosed.ListOps
+import CaTTExp.Gray.Biclosed.NoUnaryResidual
 import CaTTExp.Gray.Biclosed.Rows
 import CaTTExp.Gray.Biclosed.SubstDef
 import CaTTExp.Gray.Biclosed.Typing

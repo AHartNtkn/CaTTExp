@@ -2562,8 +2562,10 @@ impl Checker {
             // chapter 8's objects and DESC's glued object: no object marks
             // in this slice (none is derived for them)
             Tm::MM(Mm::Tensor | Mm::LRes | Mm::RRes | Mm::Glue, _) => Marks::default().close_obj(),
-            // FULL: no object marks; SUB: (SUB-grpd) a tail inv at level n+1
-            // makes Sub(L; ms₁..msₙ; inv) a grpd_{n+1} object
+            // FULL: no object marks. SUB with an inv tail: (SUB-tail), cells of
+            // level > n into Sub(L; ms₁..msₙ; inv) are inv. It is read here
+            // through the grpd_{n+1} atom, which is now a derived shortcut
+            // whose datum is ⟨1⟩, ε_1 (notes/grpd-datum.md §2, ledger S78)
             Tm::Cm(Cmp::Full(_), _, _) => Marks::default().close_obj(),
             Tm::Cm(Cmp::Sub(n, _, tl), _, _) => {
                 if tl {

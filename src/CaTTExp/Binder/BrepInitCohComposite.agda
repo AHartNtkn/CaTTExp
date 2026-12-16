@@ -1,5 +1,6 @@
 ------------------------------------------------------------------------
--- J1 and J2 at 2-cells with composite boundaries, over BREP with its
+-- J1 and J2 at 2-cells with composite boundaries, and η at cells of
+-- dimension 3 and 4 over such 2-cells, over BREP with its
 -- coherence formers (ledger S52 (b3)): the translation of
 -- CaTTExp.Binder.BrepInit with BrepCoh's β–η triangles and the laws of
 -- η and β. `checks` lists, for each example, `agree` (INIT's checker
@@ -7,7 +8,8 @@
 -- translation at exactly tr A, CaTTExp.Binder.BrepInitCohExamples).
 -- These Bools are too expensive for `refl` in 15 GB as a whole: they
 -- are evaluated by the compiled GHC run tools/agda-run/BrepCompositeRun
--- (all true, 2026-12-15); the one refl test here is J1 at z ⇒ z ; s.
+-- (all 35 true, 2026-12-16); the refl tests here are J1 at z ⇒ z ; s
+-- and η at a 3-cell over f ⇒ f ; g.
 --
 -- J1 at a composite source uses the reverse triangle and η's law; at a
 -- composite target, the forward triangle and the inverse law of the
@@ -20,7 +22,9 @@
 -- BrepInitCohExamples), over a sort source a composite source
 -- (f ; g ⇒ f), a composite target (f ⇒ f ; g), both (f ; g ⇒ g ; f),
 -- identities (id_X ⇒ f, f ⇒ id_X), a ternary composite, a nested
--- composite, and a composite with an untouched edge (id_⊤).
+-- composite, and a composite with an untouched edge (id_⊤); then η at
+-- 3-cells d : c ⇛ c and d : c ⇛ c′ over z ; s ⇒ z, d : a ⇛ a over
+-- f ; g ⇒ f, f ; g ⇒ g ; f and f ⇒ f ; g, and at 4-cells on two of them.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Init using (Former; μ; η; rec; recY; uni; uniY)

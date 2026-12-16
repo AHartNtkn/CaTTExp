@@ -258,8 +258,9 @@ module _ (Δ : Ctx) where
   -- a factor omitted when that boundary is a variable (then Λâ is
   -- already a[ηL]). This is the note's e₀⁻¹ ∗₁ k ∗₁ e₁, with the
   -- inverse direction built from β⁻ and η instead of (DES). A cell of
-  -- dimension ≥ 3 whose boundaries are corrected cells is corrected by
-  -- `holeOf` below; otherwise it is Λ of its body, which has INIT's
+  -- dimension ≥ 3 whose boundaries are entries that are corrected cells
+  -- is corrected by `holeOf` below (a boundary that is a composite of
+  -- 2-cells is not handled and falls back to Λ of the body); otherwise it is Λ of its body, which has INIT's
   -- type when its boundaries are not corrected cells.
 
   isVar0 : Tm → Bool
@@ -315,7 +316,8 @@ module _ (Δ : Ctx) where
   -- (same chain, Λα̂ resp. Λβ̂ at p), y_L is the coherence over Ξ with
   -- x′ and δ : x ⇛ x′ inserted after p, of type s ⇛ s[x ↦ x′], at σ
   -- with Λβ̂ and Λŷ inserted: the whiskering of Λŷ into the chain. Its
-  -- boundaries are α_L and β_L on the nose. The hole is again
+  -- boundaries are meant to be α_L and β_L on the nose (checked by
+  -- exact type equality on the examples, not proved). The hole is again
   -- top-dimensional (δ), so the same lift gives cells of every higher
   -- dimension over these. Each lift is a composition coherence: δ is
   -- top-dimensional, ∂⁻Ξ′ = Ξ and ∂⁺Ξ′ = Ξ[x ↦ x′].

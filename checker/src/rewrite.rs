@@ -1135,6 +1135,12 @@ impl Checker {
                     }
                 }
             }
+            // a step that moves a point of a cell variable, a structure map
+            // of a model or a leg of a pseudo cone is placed only for an
+            // invertible cell (strong morphisms, inverse laws): say so
+            if lem.metas.is_empty() && !self.has_mark(lem.cell, crate::check::MK::Inv).unwrap_or(true) {
+                notes.push(format!("{} is not inv: steps inside a model, at a point of a cell variable or along a leg that needs an inverse are tried only for invertible cells", lem.label));
+            }
             if !notes.is_empty() {
                 msg.push_str(". ");
                 msg.push_str(&notes.join(". "));

@@ -74,4 +74,4 @@ rejected = refl
 -- Conservativity over plain CaTT (no constants).
 
 open import CaTTExp.Binder.Embed using (module CaTT)
-open CaTT P.∅ (freeBinders P.K) using (tm-iff; ctx-iff; ty-iff; sub-iff) public
+open CaTT P.∅ (freeBinders P.K) (λ ()) using (tm-iff; ctx-iff; ty-iff; sub-iff) public

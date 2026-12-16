@@ -73,8 +73,10 @@
 --   * operations into an X-free target (e.g. the structure map
 --     p : X_k → B_k of a sort over a base) are not translated: their
 --     images are rejected by BREP's side condition;
---   * uni_y (the compatibility cells of J2) is B.1 step 5, [sketch] in
---     the note: not translated (`junk`).
+--   * uni_y (the compatibility cells of J2, B.1 step 5) is a parameter
+--     of the translation (`Translation`): over BREP with BrepCoh it is
+--     CaTTExp.Binder.BrepUniYTr (every operation of a map-only
+--     telescope); the instance opened here leaves it `junk`.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -1012,32 +1014,37 @@ module _ (Δ : Ctx) where
       πσ  = legX k σ
 
 ------------------------------------------------------------------------
--- The translation.
+-- The translation, given an image for uni_y (B.1 step 5): over BREP
+-- with BrepCoh it is CaTTExp.Binder.BrepUniYTr (whose `trTm` is the
+-- full translation); the instance opened below leaves uni_y `junk`.
 
-mutual
-  trTy : I.Ty → Ty
-  trTy I.⋆           = ⋆
-  trTy (I.arr A t u) = arr (trTy A) (trTm t) (trTm u)
+module Translation (uY : Nat → Ctx → Sub → Tm) where
+  mutual
+    trTy : I.Ty → Ty
+    trTy I.⋆           = ⋆
+    trTy (I.arr A t u) = arr (trTy A) (trTm t) (trTm u)
 
-  trTm : I.Tm → Tm
-  trTm (I.var i)       = var i
-  trTm (I.bvar d j)    = bvar d j
-  trTm (I.coh Γ A σ)   = coh (trCtx Γ) (trTy A) (trSub σ)
-  trTm (I.cst c)       = cst c
-  trTm (I.bnd b y Δ σ) = trB b y (trCtx Δ) (trSub σ)
+    trTm : I.Tm → Tm
+    trTm (I.var i)       = var i
+    trTm (I.bvar d j)    = bvar d j
+    trTm (I.coh Γ A σ)   = coh (trCtx Γ) (trTy A) (trSub σ)
+    trTm (I.cst c)       = cst c
+    trTm (I.bnd b y Δ σ) = trB b y (trCtx Δ) (trSub σ)
 
-  trCtx : I.Ctx → Ctx
-  trCtx I.ε             = ε
-  trCtx (Γ I.▸[ ms ] A) = trCtx Γ ▸[ ms ] trTy A
+    trCtx : I.Ctx → Ctx
+    trCtx I.ε             = ε
+    trCtx (Γ I.▸[ ms ] A) = trCtx Γ ▸[ ms ] trTy A
 
-  trSub : I.Sub → Sub
-  trSub I.⟨⟩       = ⟨⟩
-  trSub (σ I.,ₛ t) = trSub σ ,ₛ trTm t
+    trSub : I.Sub → Sub
+    trSub I.⟨⟩       = ⟨⟩
+    trSub (σ I.,ₛ t) = trSub σ ,ₛ trTm t
 
-  trB : Former → Nat → Ctx → Sub → Tm
-  trB μ    y Δ ts = allX Δ y
-  trB η    y Δ ts = genOp Δ y
-  trB rec  y Δ ts = legX Δ y ts
-  trB recY y Δ ts = j1Cell Δ y ts
-  trB uni  y Δ ts = j2 Δ y ts
-  trB uniY y Δ ts = junk
+    trB : Former → Nat → Ctx → Sub → Tm
+    trB μ    y Δ ts = allX Δ y
+    trB η    y Δ ts = genOp Δ y
+    trB rec  y Δ ts = legX Δ y ts
+    trB recY y Δ ts = j1Cell Δ y ts
+    trB uni  y Δ ts = j2 Δ y ts
+    trB uniY y Δ ts = uY y Δ ts
+
+open Translation (λ _ _ _ → junk) public

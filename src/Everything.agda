@@ -372,6 +372,12 @@ import CaTTExp.Gray.DesPresupGPure
 import CaTTExp.Binder.InitDesG
 import CaTTExp.Binder.InitDesGExamples
 import CaTTExp.Gray.MarksGSubst
+import CaTTExp.Gray.MarksGTermJudge
+import CaTTExp.Gray.MarksGSaturation
+import CaTTExp.Gray.MarksGTermSubst
+import CaTTExp.Gray.MarksGEvSubst
+import CaTTExp.Gray.MarksGTermClosure
+import CaTTExp.Gray.MarksGSatExamples
 import CaTTExp.Gray.ObjSeg
 import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples
@@ -646,6 +652,8 @@ import CaTTExp.Binder.HeadSpec
 import CaTTExp.Binder.LimHeads
 import CaTTExp.Binder.LimHeadsExamples
 import CaTTExp.Binder.CohHeadFree
+import CaTTExp.Binder.CohHeadFreeOpen
+import CaTTExp.Binder.CohConstFree
 import CaTTExp.Binder.Colim
 import CaTTExp.Binder.ColimExamples
 import CaTTExp.Binder.Suspension
@@ -719,7 +727,10 @@ import CaTTExp.Binder.BrepLimExamples
 import CaTTExp.Binder.BrepCoh
 import CaTTExp.Binder.BrepCohExamples
 import CaTTExp.Binder.BrepCohDesExamples
-import CaTTExp.Binder.BrepUniY
+import CaTTExp.Binder.BrepUniYMemo
+import CaTTExp.Binder.BrepUniYGen
+import CaTTExp.Binder.BrepUniYTr
+import CaTTExp.Binder.BrepUniYExamples
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM

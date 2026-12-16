@@ -108,4 +108,4 @@ fm-rep = refl
 -- Conservativity over plain CaTT (no constants): a binder-free
 -- judgment holds with the Gray formers iff it holds without them.
 
-open Embed.CaTT P.∅ (grayFormBinders P.K) using (tm-iff; ctx-iff; ty-iff; sub-iff) public
+open Embed.CaTT P.∅ (grayFormBinders P.K) (λ ()) using (tm-iff; ctx-iff; ty-iff; sub-iff) public

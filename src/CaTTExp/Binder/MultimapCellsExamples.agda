@@ -146,7 +146,7 @@ rejected = refl
 -- Conservativity over plain CaTT (no constants).
 
 open import CaTTExp.Binder.Embed using (module CaTT)
-open CaTT P.∅ (cellBinders P.K) using (tm-iff; ctx-iff; ty-iff; sub-iff) public
+open CaTT P.∅ (cellBinders P.K) (λ ()) using (tm-iff; ctx-iff; ty-iff; sub-iff) public
 
 ------------------------------------------------------------------------
 -- One sort (spec §8.1, decided 2026-12-14). The same curry instance with

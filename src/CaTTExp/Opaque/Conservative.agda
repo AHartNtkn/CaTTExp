@@ -34,8 +34,10 @@
 --    substitution into Δₙ (the theorem proves every occurrence in a
 --    well-typed term has them, `occ`). So the kernel's clause
 --    (opq-mark) — head n has the marks b had over Δₙ — is discharged by
---    substituting into b's marks, and clauses that recurse into the
---    arguments of coherences (OP-inv) by structural induction.
+--    substituting into b's marks. The form also permits clauses that
+--    recurse into the arguments of coherences; this is proved for a
+--    conjunctive clause (ExampleRec). The kernel's (COH) also needs
+--    F(Δ, μ) to be monotone in μ, which is argued on paper only.
 --    CaTTExp.Opaque.Example discharges MarkUnf for (MARK) + (opq-mark),
 --    and CaTTExp.Opaque.ExampleRec for a judgment that also recurses
 --    into coherence arguments. Clauses that read the type of t (OBJ-k,

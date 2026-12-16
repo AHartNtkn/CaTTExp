@@ -709,7 +709,10 @@ import CaTTExp.Binder.BrepLimExamples
 import CaTTExp.Binder.BrepCoh
 import CaTTExp.Binder.BrepCohExamples
 import CaTTExp.Binder.BrepCohDesExamples
-import CaTTExp.Binder.BrepUniY
+import CaTTExp.Binder.BrepUniYMemo
+import CaTTExp.Binder.BrepUniYGen
+import CaTTExp.Binder.BrepUniYTr
+import CaTTExp.Binder.BrepUniYExamples
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM

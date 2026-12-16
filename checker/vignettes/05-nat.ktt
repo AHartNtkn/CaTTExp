@@ -1,0 +1,97 @@
+-- Vignette 5. The natural numbers as an initial model, ℕ := ∀(X, z, s).X,
+-- addition by recursion, and associativity of addition by the BREP form of
+-- Freyd's argument (notes/binder-representability.md, Proposition B.1,
+-- steps 1–4). Everything is a kernel term; nothing is postulated.
+import "prelude.ktt"
+
+let top := Lim{ | }
+let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+
+-- the generic model (step 1): its operations are Λ-terms
+let zero : top -> N := Lam(N; top; z)
+let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
+
+-- m + _ is the recursor at the model (N, m, succ)
+let add (m : top -> N) : N -> N := rec(N; N, m, succ)
+let plus (m n : top -> N) : top -> N := comp(n, add(m))
+
+-- the defining cells (J1 = β): m + 0 ⇒ m and (m + _) ∘ succ ⇒ succ ∘ (m + _)
+let add_z (m : top -> N) : comp(zero, add(m)) -> m := beta(N; N, m, succ; top; z)
+let add_s (m : top -> N) : comp(succ, add(m)) -> comp(add(m), succ)
+  := beta(N; N, m, succ; N; comp(rec(N; X, z, s), s))
+
+check "2 + 2 ⇒ 4, one step" (m : top -> N)
+  : comp(comp(zero, succ), add(m)) -> comp(comp(zero, add(m)), succ)
+  := vcomp3(assoc(zero, succ, add(m)), whiskL(zero, add_s(m)), assoc'(zero, add(m), succ))
+
+-- Step 3: the leg at the generic model is the identity.
+let gen : N -> N := rec(N; N, zero, succ)
+-- the cone cell along π_{X,Δ}, a model morphism from the generic model to the
+-- variable model, written under the binder (it is Λ's 2-cell body)
+let gen_id : gen -> id(N)
+  := vcomp(vcomp(eta'(N; gen),
+                 LamC(N; N; cone(N; N, zero, succ; X, z, s; rec(N; X, z, s);
+                                 beta(N; X, z, s; top; z),
+                                 beta(N; X, z, s; N; comp(rec(N; X, z, s), s))))),
+           vcomp(LamC(N; N; lu'(rec(N; X, z, s))),
+                 eta(N; id(N))))
+-- ℕ is a set (T-init), so every 2-cell into ℕ is inv (OBJ-k) and the reverse
+-- is (DES). (Over an initial model that is not a set, Λ on cells has no inv
+-- clause and the reverse must be built by mirroring: vignettes/proposed/.)
+let gen_id' : id(N) -> gen := inv_l(gen_id)
+-- the mirrored construction, for comparison: the same cell type
+check "id ⇒ gen built by hand" : id(N) -> gen
+  := vcomp(vcomp(eta'(N; id(N)),
+                 LamC(N; N; lu(rec(N; X, z, s)))),
+           vcomp(LamC(N; N; cone'(N; N, zero, succ; X, z, s; rec(N; X, z, s);
+                                  beta(N; X, z, s; top; z),
+                                  beta(N; X, z, s; N; comp(rec(N; X, z, s), s)))),
+                 eta(N; gen)))
+
+-- 0 + n ⇒ n: add(zero) is gen, so this is step 3 applied to n
+check "0 + n ⇒ n" (n : top -> N) : plus(zero, n) -> comp(n, id(N)) := whiskL(n, gen_id)
+
+-- Step 4 at h := add(n) ; add(m), a model morphism from the generic model to
+-- (N, m + n, succ). Its structure cells:
+let h_z (m n : top -> N) : comp(zero, comp(add(n), add(m))) -> plus(m, n)
+  := vcomp(assoc'(zero, add(n), add(m)), whiskR(add_z(n), add(m)))
+let h_s (m n : top -> N) : comp(succ, comp(add(n), add(m))) -> comp(comp(add(n), add(m)), succ)
+  := vcomp3(vcomp(assoc'(succ, add(n), add(m)), whiskR(add_s(n), add(m))),
+            vcomp(assoc(add(n), succ, add(m)), whiskL(add(n), add_s(m))),
+            assoc'(add(n), add(m), succ))
+
+-- the comparison: h ⇒ id ; h ⇒ gen ; h ⇒ add(m + n)   (cone rule along h)
+let assoc_maps (m n : top -> N) : comp(add(n), add(m)) -> add(plus(m, n))
+  := vcomp3(lu'(comp(add(n), add(m))),
+            whiskR(gen_id', comp(add(n), add(m))),
+            cone(N; N, zero, succ; N, plus(m, n), succ; comp(add(n), add(m)); h_z(m, n), h_s(m, n)))
+
+-- associativity at elements: m + (n + k) ⇒ (m + n) + k
+let plus_assoc (m n k : top -> N) : plus(m, plus(n, k)) -> plus(plus(m, n), k)
+  := vcomp(assoc(k, add(n), add(m)), whiskL(k, assoc_maps(m, n)))
+check "associativity of addition" (m n k : top -> N) : plus(m, plus(n, k)) -> plus(plus(m, n), k)
+  := plus_assoc(m, n, k)
+
+-- instantiate at closed numerals: 1 + (1 + 1) ⇒ (1 + 1) + 1
+let one : top -> N := comp(zero, succ)
+check "1 + (1 + 1) ⇒ (1 + 1) + 1" : plus(one, plus(one, one)) -> plus(plus(one, one), one)
+  := plus_assoc(one, one, one)
+
+-- ℕ is a set by (T-init) (spec §9.1, §3.2): ℕ-valued cells satisfy lemmas
+-- stated over sets
+coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
+check "ℕ is a set" (m : top -> N) : m -> m := setid(m)
+
+-- negative controls
+fail "a model needs the right types" (m : top -> N) : N -> N := rec(N; N, succ, m)
+-- the cone rule needs a strong model morphism. Into ℕ every 2-cell is inv
+-- (ℕ is a set, OBJ-k), so the negative control uses an unmarked carrier.
+check "cone into an arbitrary model" (A : *) (a : top -> A) (t : A -> A) (h : N -> A)
+    (cz : comp(zero, h) -> a)^inv (cs : comp(succ, h) -> comp(h, t))^inv
+  : comp(gen, h) -> rec(N; A, a, t)
+  := cone(N; N, zero, succ; A, a, t; h; cz, cs)
+fail "the cone rule needs inv structure cells" (A : *) (a : top -> A) (t : A -> A) (h : N -> A)
+    (cz : comp(zero, h) -> a) (cs : comp(succ, h) -> comp(h, t))^inv
+  : comp(gen, h) -> rec(N; A, a, t)
+  := cone(N; N, zero, succ; A, a, t; h; cz, cs)
+fail "Λ's apex is over Γ alone" : top -> N := Lam(N; X; z)

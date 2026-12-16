@@ -1,0 +1,95 @@
+-- Vignette 4. Limits as BREP with an empty bound part: the terminal object,
+-- products and their symmetry, pullbacks and commas.
+import "prelude.ktt"
+
+let top := Lim{ | }
+let prod (A B : *) := Lim{ (a b : *) | A, B }
+let swap (A B : *) : prod(A, B) -> prod(B, A)
+  := Lam(prod(B, A); prod(A, B); pi(prod(A, B); b), pi(prod(A, B); a))
+
+-- the unique map into the terminal object, and its uniqueness
+let bang (W : *) : W -> top := Lam(top; W; )
+check "maps into top are unique (η)" (W : *) (f : W -> top) : Lam(top; W; ) -> f := eta(top; f)
+
+-- β: the components of a factorization
+check "β for a product" (W A B : *) (u : W -> A) (v : W -> B)
+  : comp(Lam(prod(A, B); W; u, v), pi(prod(A, B); a)) -> u
+  := beta(prod(A, B); W; u, v; a)
+
+-- swap ; swap ⇒ id, by η, Λ on cells and η again. The middle component at
+-- each leg: rebracket, β of the second swap, β of the first, a unitor.
+let swap2 (A B : *) : comp(swap(A, B), swap(B, A)) -> id(prod(A, B))
+  := vcomp3(
+       eta'(prod(A, B); comp(swap(A, B), swap(B, A))),
+       LamC(prod(A, B); prod(A, B);
+         comp(comp(swap(A, B), swap(B, A)), pi(prod(A, B); a)), comp(comp(swap(A, B), swap(B, A)), pi(prod(A, B); b));
+         comp(id(prod(A, B)), pi(prod(A, B); a)), comp(id(prod(A, B)), pi(prod(A, B); b));
+         vcomp3(assoc(swap(A, B), swap(B, A), pi(prod(A, B); a)),
+                whiskL(swap(A, B), beta(prod(A, B); prod(B, A); pi(prod(B, A); b), pi(prod(B, A); a); a)),
+                vcomp(beta(prod(B, A); prod(A, B); pi(prod(A, B); b), pi(prod(A, B); a); b), lu'(pi(prod(A, B); a)))),
+         vcomp3(assoc(swap(A, B), swap(B, A), pi(prod(A, B); b)),
+                whiskL(swap(A, B), beta(prod(A, B); prod(B, A); pi(prod(B, A); b), pi(prod(B, A); a); b)),
+                vcomp(beta(prod(B, A); prod(A, B); pi(prod(A, B); b), pi(prod(A, B); a); a), lu'(pi(prod(A, B); b))))),
+       eta(prod(A, B); id(prod(A, B))))
+
+-- swap2 is derivably inv by (LAM-inv) (spec §3.3): every body cell is inv.
+-- Without that clause (`--no-lam-inv`) the inverse had to be built by hand
+-- (finding K4, ledger S67(a)).
+check "swap2 is invertible by (LAM-inv)" (A B : *) : id(prod(A, B)) -> comp(swap(A, B), swap(B, A)) := inv_l(swap2(A, B))
+
+-- A pseudo pullback: both arrows of the cospan marked, so the cone cells over
+-- them must be invertible.
+let pb {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c)^inv (g : b -> c)^inv | A, C, B, F, G }
+
+-- a square that commutes up to an invertible cell gives a map into it
+let pbmap {W A B C : *} {F : A -> C} {G : B -> C} {u : W -> A} {v : W -> B} (e : comp(u, F) -> comp(v, G))^inv
+  := Lam(pb(F, G); W; u, comp(u, F), v, id2(comp(u, F)), e)
+check "pullback map" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B) (e : comp(u, F) -> comp(v, G))^inv
+  : W -> pb(F, G)
+  := pbmap(e)
+fail "a cone over a pseudo pullback needs invertible cells" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B) (e : comp(u, F) -> comp(v, G))
+  : W -> pb(F, G)
+  := Lam(pb(F, G); W; u, comp(u, F), v, id2(comp(u, F)), e)
+
+-- β at the arrow f: a 3-cell, the cylinder of β along the cone cell
+check "β at an arrow of the diagram" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B) (e : comp(u, F) -> comp(v, G))^inv
+  : vcomp3(whiskL(pbmap(e), pi(pb(F, G); f)), assoc'(pbmap(e), pi(pb(F, G); a), F), whiskR(beta(pb(F, G); W; u, comp(u, F), v, id2(comp(u, F)), e; a), F))
+ -> vcomp(beta(pb(F, G); W; u, comp(u, F), v, id2(comp(u, F)), e; c), id2(comp(u, F)))
+  := beta(pb(F, G); W; u, comp(u, F), v, id2(comp(u, F)), e; f)
+
+-- the legs over marked arrows are invertible (partially lax limits respect
+-- their marked legs): the square of the pullback is invertible
+check "the pullback square is invertible" (A B C : *) (F : A -> C) (G : B -> C)
+  : comp(pi(pb(F, G); a), F) -> pi(pb(F, G); c)
+  := inv_l(pi(pb(F, G); f))
+
+-- A comma object: lax at F, pseudo at G. Its square is a directed cell.
+let comma {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c)^inv | A, C, B, F, G }
+check "comma square" (A B C : *) (F : A -> C) (G : B -> C)
+  : comp(pi(comma(F, G); b), G) -> comp(pi(comma(F, G); a), F)
+  := vcomp(inv_l(pi(comma(F, G); g)), pi(comma(F, G); f))
+fail "the comma square has no inverse" (A B C : *) (F : A -> C) (G : B -> C)
+  : comp(pi(comma(F, G); a), F) -> pi(comma(F, G); c)
+  := inv_l(pi(comma(F, G); f))
+
+-- marks of limits (T-lim): a pullback of sets is a set
+coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
+check "a pullback of sets is a set" (A B C : *)^{trunc 0} (F : A -> C) (G : B -> C)
+  : id(pb(F, G)) -> id(pb(F, G))
+  := setid(id(pb(F, G)))
+fail "a pullback of arbitrary objects is not known to be a set" (A B C : *) (F : A -> C) (G : B -> C)
+  : id(pb(F, G)) -> id(pb(F, G))
+  := setid(id(pb(F, G)))
+
+-- linv_p (spec §3.2): declared, entailed by grpd_1, read on a limit only
+-- through grpd_1 (T-lim excludes linv_p)
+coh linv2 (X : *) (Y : *)^{linv 2} (u : X -> Y) : u -> u
+check "linv 3 entails linv 2" (Y : *)^{linv 3} (u : Y -> Y) : u -> u := linv2(u)
+check "grpd 1 entails linv 2" (Y : *)^{grpd 1} (u : Y -> Y) : u -> u := linv2(u)
+fail "linv 1 does not entail linv 2" (Y : *)^{linv 1} (u : Y -> Y) : u -> u := linv2(u)
+check "a pullback of groupoids is linv 2" (A B C : *)^{grpd 1} (F : A -> C) (G : B -> C)
+  : id(pb(F, G)) -> id(pb(F, G))
+  := linv2(id(pb(F, G)))
+fail "linv does not pass through limits directly" (A B C : *)^{linv 5} (F : A -> C) (G : B -> C)
+  : id(pb(F, G)) -> id(pb(F, G))
+  := linv2(id(pb(F, G)))

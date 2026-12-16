@@ -4,7 +4,6 @@
 module Checks where
 
 import CaTTExp.ConesExamples
-import CaTTExp.Uniform.GridExamples
 import CaTTExp.Lim.HornGenExamples
 import CaTTExp.Binder.UniHornGenExamples
 import CaTTExp.Binder.BrepInitExamples

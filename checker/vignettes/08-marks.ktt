@@ -1,0 +1,58 @@
+-- Vignette 8. The mark rules of spec §3.3 on pure terms, one rule at a time.
+-- Each positive item takes inv_l of a pure term, so (DES) asks for `inv`;
+-- each negative item removes the mark that the rule reads. The cross-check
+-- (`cross-check.sh`) proves every inv/ps verdict on the pure subterms
+-- against CaTTExp.Gray.MarksG.
+import "02-lax-naturality.ktt"
+import "03-gray-cube-eh.ktt"
+
+-- (OBJ-k), with grpd_k and with trunc n read as grpd_{n+1}
+check "OBJ-k: a 2-cell into a 1-groupoid" (X : *) (Y : *)^{grpd 1} (f g : X -> Y) (a : f -> g)
+  : g -> f := inv_l(a)
+check "OBJ-k: trunc 0 entails grpd 1" (X : *) (Y : *)^{trunc 0} (f g : X -> Y) (a : f -> g)
+  : g -> f := inv_l(a)
+fail "OBJ-k: trunc 1 leaves 2-cells directed" (X : *) (Y : *)^{trunc 1} (f g : X -> Y) (a : f -> g)
+  : g -> f := inv_l(a)
+check "OBJ-k: trunc 1 makes 3-cells invertible" (X : *) (Y : *)^{trunc 1} (f g : X -> Y) (a b : f -> g) (m : a -> b)
+  : b -> a := inv_l(m)
+fail "OBJ-k reads the 0-target, not the source" (X : *)^{grpd 1} (Y : *) (f g : X -> Y) (a : f -> g)
+  : g -> f := inv_l(a)
+
+-- (INV-fac): a whiskering of an invertible cell
+check "INV-fac: whiskering an invertible 2-cell" (x y z : *) (f : x -> y) (g h : y -> z) (a : g -> h)^inv
+  : comp(f, h) -> comp(f, g) := inv_l(whiskL(f, a))
+fail "INV-fac needs the positive factor invertible" (x y z : *) (f : x -> y)^inv (g h : y -> z) (a : g -> h)
+  : comp(f, h) -> comp(f, g) := inv_l(whiskL(f, a))
+
+-- (INV-obj): a composite of invertible arrows
+check "INV-obj: composite of invertible arrows" (x y z : *) (f : x -> y)^inv (g : y -> z)^inv
+  : z -> x := inv_l(comp(f, g))
+fail "INV-obj needs every factor invertible" (x y z : *) (f : x -> y)^inv (g : y -> z)
+  : z -> x := inv_l(comp(f, g))
+
+-- (PS-fac) and one-sidedness (§3.3 examples (a), (b))
+check "PS-fac: the later factor pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')^ps
+  : alpha_first(a, b) -> beta_first(a, b) := inv_l(ich(a, b))
+fail "PS-fac is one-sided" (x y : *) (f f' : x -> y) (a : f -> f')^ps (z : *) (g g' : y -> z) (b : g -> g')
+  : alpha_first(a, b) -> beta_first(a, b) := inv_l(ich(a, b))
+check "INV-fac in an interchanger" (x y : *) (f f' : x -> y) (a : f -> f')^inv (z : *) (g g' : y -> z) (b : g -> g')
+  : alpha_first(a, b) -> beta_first(a, b) := inv_l(ich(a, b))
+
+-- (OP-ps): a composite of pseudo cells is pseudo (§3.3 example (c))
+check "OP-ps: vertical composite of pseudo cells" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')^ps (g'' : y -> z) (b' : g' -> g'')^ps
+  : alpha_first(a, vcomp(b, b')) -> beta_first(a, vcomp(b, b')) := inv_l(ich(a, vcomp(b, b')))
+fail "OP-ps needs every top factor pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')^ps (g'' : y -> z) (b' : g' -> g'')
+  : alpha_first(a, vcomp(b, b')) -> beta_first(a, vcomp(b, b')) := inv_l(ich(a, vcomp(b, b')))
+
+-- (OBJ-seg): α ⊗ β ⊗ γ with the object between β and γ a 2-groupoid. The
+-- block α ⊗ β lands in 𝒦(a0, a2) at hom-dimension 2, so it is invertible,
+-- and so is the cube; no other rule applies (spec §3.3, uniform-marks §9.5).
+check "OBJ-seg: the cube over a 2-groupoid middle object" (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *)^{grpd 2} (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) -> hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
+  := inv_l(cube(al, be, ga))
+fail "OBJ-seg needs the block's dimension to reach k" (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *)^{grpd 3} (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) -> hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
+  := inv_l(cube(al, be, ga))
+check "OBJ-seg with a one-factor block (also INV-fac)" (a0 : *) (a1 : *)^{grpd 1} (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) -> hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
+  := inv_l(cube(al, be, ga))

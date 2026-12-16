@@ -99,7 +99,7 @@ For uniform L:
 - *Equivalence:* immediate.
 - *Congruence for `arr` and `coh`:* the interpretation is compositional. The image of coh_{Δ,A}[σ] is σ_*(c), where c depends only on the images of A's terms in F(Δ). For uniform L the designated lift is a function of the head's images, `spec/02` §2.2.
 - *Stability under a kernel substitution σ : Γ → Δ:* ⟦A[σ]⟧ = σ_*⟦A⟧, the substitution lemma for the strict interpretation (for two-tier L, `Strict/Subst.agda`), so equal images stay equal.
-- *(SC):* the surface side condition is *defined* on images, and the kernel's side condition equals its image form. For P this needs Lemma 1.2's "supp = Var" step. For L it is Lemma 2.2.1 of `spec/02`.
+- *(SC):* the surface side condition is *defined* on images, and the kernel's side condition equals its image form. For P this needs Lemma 1.2's "supp = Var" step. For L it is Lemma 2.2.1 of `spec/02`. For the variable form L^V, congruence for `coh` and (SC) also use `lax-sc-completeness.md` Lemma 4.2: Var-fullness is syntactic, but on derivable terms it is determined by images, so which case a head is in (and so its image) depends only on the images (independent check, `reviews/lax-sc-theorem1-2026-12-16.md`).
 
 **[Agda] for plain CaTT, 2026-12-14** (`Surface/SideRespCatt.agda`, `sideResp`), for the generated relation ≈g of `Surface/ImageCatt.agda` and the raw side condition the surface coh rule actually uses, with no image-defined side condition needed. The proof: image-equal typed terms have the same Var(t : A) up to downward closure (Lemma L, the top-variable key, induction on the type); the closure of free variables is preserved by every ≈g rule, including substitution and ill-formed contexts; Δ, ∂⁻Δ and ∂⁺Δ are downward closed in a pasting Δ. (E) for ≈g holds by construction (`Surface/Generated.agda`). For P and L this is still unformalized.
 
@@ -112,6 +112,7 @@ Fix a kernel, a relation ≈, a kernel context Γ and a dimension n.
 **Definition 2.2 (elaboration).** The same as Definition 2.1, but with Γ ∣ t′ ≈ t, and with t′ computed from the surface derivation.
 - This is what "trusted by verified conservativity" needs. The theorem is proved once. After that, a surface judgment about a kernel type is known to hold in every model of the kernel, and the elaborator never has to run.
 - The elaborator runs only if a kernel term is actually wanted, for instance for export. Its output needs no re-checking either, because the Agda theorem types it.
+- *[2026-12-16, ledger S62, `trust-policy.md`: the system's trust policy is now the de Bruijn criterion. Surface output is elaborated to kernel terms and checked by the kernel checker; the conservativity theorems here are kept as mathematics and as confidence, and no longer gate a surface feature.]*
 
 **Definition 2.3 (relative coherence EL).** EL(k) holds at Γ if the following holds for all parallel kernel k-terms u, u′ : A over Γ with Γ ∣ u ≈ u′: there are kernel (k+1)-terms e : u → u′ and e′ : u′ → u with e ≈ 1_u and e′ ≈ 1_{u′}. EL(0) is automatic for every relation used here, because parallel 0-terms are variables, and ≈-equal variables are equal.
 
@@ -411,6 +412,8 @@ The full V + R relation table, the raw-head extension argument and the surface c
 **Decision (2026-12-14, superseded the same day; see §5.5).** This section first adopted (R1) as a definitional equality with (T) elsewhere. After Anthony's correction and preference (§5.5), the surface has no definitional strictness and uses (T) everywhere. (R1)–(W1) are kept as facts about conservativity.
 
 ### 5.5 The surface design adopted: automatic coherence insertion, no definitional strictness (2026-12-14)
+
+*Re-decided 2026-12-16 under two-tier L (`two-tier-redecisions.md` §1.1–§1.2): with the trust policy of S62 a strictness switch must emit kernel terms, so it coincides with insertion. The promise is upgraded to T₁: the guaranteed core and bounded search below, then a budgeted complete search for ≈_{A,U} gaps (the insertion-algorithm answer, given R222), with errors only for gaps that are not ≈_{A,U}-equal. Anthony's answer stands. The uniform-L parts of this section (Prop. 5.4, the V + S rows, S50) are kept as a record. Strict interchange inside homs is the new question S65.*
 
 **Correction of the record.** Earlier versions of this note, the spec and the ledger said that Anthony had *decided* "the surface may strictify two of {associators, unitors, interchange}". That was wrong. His words (spec walkthrough, 2026-11-22) endorsed strictness as an opt-in convenience in the user-facing language, never in the core. The "two of three" was him recounting the theorem that strictifying all three loses information. That is a mathematical fact, not a choice. §4.4 and §5.1 make it precise over L: interchange never, and associators and unitors only at `ord` objects.
 

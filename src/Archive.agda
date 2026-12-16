@@ -1,6 +1,6 @@
 {-# OPTIONS --guardedness #-}
--- Everything else in the development: superseded prototypes, counterexamples,
--- examples and probes that the spec does not cite.
+-- Everything else in the development: superseded prototypes (uniform L
+-- included), counterexamples, examples and probes that the spec does not cite.
 -- A new module goes here unless the spec cites it (then Core.agda or Checks.agda).
 module Archive where
 
@@ -12,6 +12,7 @@ import CaTTExp.Free.LeftUnitorDepth2
 import CaTTExp.Gray.BiclosedNF
 import CaTTExp.Gray.BiclosedNFData
 import CaTTExp.Gray.BiclosedNFControls
+import CaTTExp.Gray.Biclosed.NoUnaryResidual
 import CaTTExp.Gray.Biclosed.HereAmbiguity
 import CaTTExp.Gray.Biclosed.Steiner.Arith
 import CaTTExp.Gray.Biclosed.Steiner.Sum
@@ -44,7 +45,6 @@ import CaTTExp.Gray.Biclosed.Steiner.LoopFreeObstruction
 import CaTTExp.Gray.Biclosed.Steiner.LoopFreeTensorOdd
 import CaTTExp.Gray.Biclosed.Steiner.LoopFreeOddExamples
 import CaTTExp.Gray.Biclosed.ExpRight
-import CaTTExp.Locality.LaxInvertible
 import CaTTExp.Locality.GrpdIntro
 import CaTTExp.Locality.TruncIntro
 import CaTTExp.Locality.TruncIntroGen
@@ -187,17 +187,31 @@ import CaTTExp.Strict.LowerCut
 import CaTTExp.Strict.AtomSum
 import CaTTExp.Strict.Lift
 import CaTTExp.Strict.FreeGlob
+import CaTTExp.Gray.MarksClauses
+import CaTTExp.Gray.DesSideWith
+import CaTTExp.Gray.MarksBG
+import CaTTExp.Gray.MarksBGSubst
+import CaTTExp.Gray.MarksBGKernel
+import CaTTExp.Gray.MarksGTermJudge
+import CaTTExp.Gray.MarksGSaturation
+import CaTTExp.Gray.MarksGTermSubst
+import CaTTExp.Gray.MarksGEvSubst
+import CaTTExp.Gray.MarksGTermClosure
+import CaTTExp.Gray.MarksGSatExamples
 import CaTTExp.Gray.ObjSeg
+import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksTerm
 import CaTTExp.Gray.MarksTermSubst
 import CaTTExp.Gray.MarksEvSubst
 import CaTTExp.Gray.MarksTermFuel
 import CaTTExp.Gray.MarksTermClosure
 import CaTTExp.Gray.MarksMono
+import CaTTExp.GrayDualityUniform
 import CaTTExp.SU
 import CaTTExp.SUExamples
 import CaTTExp.Surface.Conservativity
 import CaTTExp.Surface.HeadTranslation
+import CaTTExp.Surface.HeadCongruence
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.Insertion
 import CaTTExp.Surface.InsertionExamples
@@ -258,10 +272,20 @@ import CaTTExp.GrayCtx.Checks
 import CaTTExp.Join.Completion
 import CaTTExp.Join.Natural
 import CaTTExp.Join.NotNatural
+import CaTTExp.Join.Cospan
+import CaTTExp.Join.CospanNatural
 import CaTTExp.Join.Forced
 import CaTTExp.Join.Degenerate
 import CaTTExp.Join.SupportSubst
 import CaTTExp.Join.CutInvariant
+import CaTTExp.Join.SepAlgebra
+import CaTTExp.Join.BoundedReach
+import CaTTExp.Join.SwitchCospan
+import CaTTExp.Join.SwitchLaws
+import CaTTExp.Uniform.Arith
+import CaTTExp.Uniform.Grid
+import CaTTExp.Uniform.GridExamples
+import CaTTExp.Uniform.JoinInterval
 import CaTTExp.Uniform.GridFive
 import CaTTExp.Uniform.GridFiveExamples
 import CaTTExp.Uniform.GridLink
@@ -280,9 +304,15 @@ import CaTTExp.Uniform.SuppAlg
 import CaTTExp.Uniform.GrayTab
 import CaTTExp.Uniform.FreeGray
 import CaTTExp.Uniform.KernelToy
+import CaTTExp.Uniform.CohCert
+import CaTTExp.Uniform.OptionB
+import CaTTExp.Uniform.OrdCoh
+import CaTTExp.Uniform.OrdClosure
+import CaTTExp.Uniform.OrdClosureFormers
 import CaTTExp.Parametricity.LaxNaturalityFails
 import CaTTExp.Parametricity.InitParamNotCovariant
 import CaTTExp.Parametricity.BC2Cochains
+import CaTTExp.Descent.DJUniL
 -- F11f: HITs via INIT (notes/higher-inductive.md)
 import CaTTExp.HIT.DependentElim
 import CaTTExp.HIT.DirectedSquash
@@ -295,6 +325,7 @@ import CaTTExp.Descent.TInit
 import CaTTExp.Descent.TInitInv
 import CaTTExp.Descent.EncodeDecode
 import CaTTExp.Descent.EncodeDecodeDJ
+import CaTTExp.Descent.EffectiveGroupoidQuotient
 import CaTTExp.Binder.MarkExamples
 import CaTTExp.Binder.DesExamples
 import CaTTExp.Binder.CylExamples
@@ -336,6 +367,16 @@ import CaTTExp.Binder.BrepExamples
 import CaTTExp.Binder.BrepLimExamples
 import CaTTExp.Binder.BrepCohExamples
 import CaTTExp.Binder.BrepCohDesExamples
+import CaTTExp.Binder.BrepUniYMemo
+import CaTTExp.Binder.BrepUniYGen
+import CaTTExp.Binder.BrepUniYTr
+import CaTTExp.Binder.BrepUniYExamples
+-- BREP with list apices, the slot action and residuals; chapter 8's
+-- connectives and level-0 goals translated (ledger S40(e)).
+import CaTTExp.Binder.BrepMM
+import CaTTExp.Binder.BrepGB
+import CaTTExp.Binder.BrepGBExamples
+import CaTTExp.Uniform.MarksRepaired
 import CaTTExp.Uniform.Exact1
 import CaTTExp.Uniform.Exact1Gray
 import CaTTExp.Uniform.JoinTagModel
@@ -358,16 +399,17 @@ import CaTTExp.Uniform.SeedSteiner
 import CaTTExp.Uniform.Gray3
 import CaTTExp.Uniform.GrayAtoms
 import CaTTExp.Uniform.HomSesq
+import CaTTExp.Uniform.MarksRepairedClauses
+import CaTTExp.Uniform.NoSplitMarks
+import CaTTExp.Uniform.PartialCase
+import CaTTExp.Uniform.PartialComplete
+import CaTTExp.Uniform.SplitMark
+import CaTTExp.Uniform.SplitMarks
+import CaTTExp.Uniform.SplitMarksPerObject
 import CaTTExp.Uniform.SplitSelect
-import CaTTExp.Dag.Table
-import CaTTExp.Dag.Trie
-import CaTTExp.Dag.NatMap
-import CaTTExp.Dag.Lemmas
-import CaTTExp.Dag.Unfold
-import CaTTExp.Dag.Check
-import CaTTExp.Dag.QEq
-import CaTTExp.Dag.Run
-import CaTTExp.Dag.Sound
+import CaTTExp.Dag.SoundWith
+import CaTTExp.Dag.MarksTab
+import CaTTExp.Dag.MarksCert
 import CaTTExp.Dag.TmEq
 import CaTTExp.Dag.ExTable
 import CaTTExp.Dag.ExSem

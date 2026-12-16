@@ -20,7 +20,7 @@ Requires Agda 2.6.4 or later (some modules use `opaque`; 2.7.0.1 is what the che
 
 ```
 cd src
-LC_ALL=C.UTF-8 agda +RTS -M8G -RTS Core.agda          # what spec/ cites, and its imports
+LC_ALL=C.UTF-8 agda +RTS -M6G -RTS Core.agda          # what spec/ cites, and its imports
 LC_ALL=C.UTF-8 agda +RTS -M12G -RTS Checks.agda       # the spec-cited heavy example checks
 LC_ALL=C.UTF-8 agda +RTS -M13G -RTS Everything.agda   # Core + Checks + Archive (the rest)
 ```

@@ -1,0 +1,378 @@
+//! Concrete syntax of kernel files (`.ktt`). See checker/README.md.
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Tok {
+    Id(String),
+    Num(i64),
+    Str(String),
+    Sym(&'static str),
+}
+
+pub fn lex(src: &str) -> Result<Vec<(Tok, usize)>, String> {
+    let mut out = vec![];
+    let cs: Vec<char> = src.chars().collect();
+    let mut i = 0;
+    let mut line = 1;
+    let syms = [":=", "->", "(", ")", "[", "]", "{", "}", ",", ":", ";", "|", "*", "^"];
+    while i < cs.len() {
+        let c = cs[i];
+        if c == '\n' {
+            line += 1;
+            i += 1;
+            continue;
+        }
+        if c.is_whitespace() {
+            i += 1;
+            continue;
+        }
+        if c == '-' && i + 1 < cs.len() && cs[i + 1] == '-' {
+            while i < cs.len() && cs[i] != '\n' {
+                i += 1;
+            }
+            continue;
+        }
+        if c == '"' {
+            let mut j = i + 1;
+            while j < cs.len() && cs[j] != '"' {
+                j += 1;
+            }
+            out.push((Tok::Str(cs[i + 1..j].iter().collect()), line));
+            i = j + 1;
+            continue;
+        }
+        if c.is_ascii_digit() || (c == '-' && i + 1 < cs.len() && cs[i + 1].is_ascii_digit()) {
+            let mut j = i + 1;
+            while j < cs.len() && cs[j].is_ascii_digit() {
+                j += 1;
+            }
+            let s: String = cs[i..j].iter().collect();
+            out.push((Tok::Num(s.parse().unwrap()), line));
+            i = j;
+            continue;
+        }
+        let mut matched = false;
+        for s in syms {
+            let sc: Vec<char> = s.chars().collect();
+            if cs[i..].starts_with(&sc) {
+                out.push((Tok::Sym(s), line));
+                i += sc.len();
+                matched = true;
+                break;
+            }
+        }
+        if matched {
+            continue;
+        }
+        if c.is_alphanumeric() || c == '_' || c == '\'' || c == '.' || (c as u32) > 127 {
+            let mut j = i;
+            while j < cs.len() {
+                let d = cs[j];
+                if d.is_alphanumeric() || d == '_' || d == '\'' || d == '.' || ((d as u32) > 127 && !d.is_whitespace()) {
+                    j += 1;
+                } else {
+                    break;
+                }
+            }
+            out.push((Tok::Id(cs[i..j].iter().collect()), line));
+            i = j;
+            continue;
+        }
+        return Err(format!("line {}: unexpected character {:?}", line, c));
+    }
+    Ok(out)
+}
+
+#[derive(Clone, Debug)]
+pub enum MarkAtom {
+    Inv,
+    Ps,
+    Linv(u32),
+    Grpd(u32),
+    Trunc(i32),
+}
+
+#[derive(Clone, Debug)]
+pub struct Binder {
+    pub names: Vec<String>,
+    pub ty: Type,
+    pub marks: Vec<MarkAtom>,
+    pub implicit: bool,
+}
+
+#[derive(Clone, Debug)]
+pub enum Type {
+    Star,
+    Arr(Expr, Expr),
+}
+
+#[derive(Clone, Debug)]
+pub enum Expr {
+    Id(String, usize),
+    /// name(g1; g2; …) — application with inference, or a built-in former
+    App(String, Vec<Vec<Expr>>, usize),
+    /// name[args] — full kernel substitution
+    Sub(String, Vec<Expr>, usize),
+    Lim(Vec<Binder>, Vec<Expr>),
+    Mu(Vec<Binder>),
+}
+
+#[derive(Clone, Debug)]
+pub enum Item {
+    Import(String),
+    Coh { name: String, ctx: Vec<Binder>, ty: Type, line: usize, expect_fail: bool },
+    Let { name: String, ctx: Vec<Binder>, ty: Option<Type>, body: Expr, line: usize },
+    Check { ctx: Vec<Binder>, ty: Type, body: Expr, line: usize, expect_fail: bool, label: Option<String> },
+}
+
+pub struct Parser {
+    toks: Vec<(Tok, usize)>,
+    pos: usize,
+}
+
+type PR<T> = Result<T, String>;
+
+impl Parser {
+    pub fn new(toks: Vec<(Tok, usize)>) -> Parser {
+        Parser { toks, pos: 0 }
+    }
+    fn peek(&self) -> Option<&Tok> {
+        self.toks.get(self.pos).map(|x| &x.0)
+    }
+    fn line(&self) -> usize {
+        self.toks.get(self.pos).map(|x| x.1).unwrap_or(0)
+    }
+    fn next(&mut self) -> Option<Tok> {
+        let t = self.toks.get(self.pos).map(|x| x.0.clone());
+        self.pos += 1;
+        t
+    }
+    fn is_sym(&self, s: &str) -> bool {
+        matches!(self.peek(), Some(Tok::Sym(x)) if *x == s)
+    }
+    fn is_id(&self, s: &str) -> bool {
+        matches!(self.peek(), Some(Tok::Id(x)) if x == s)
+    }
+    fn expect(&mut self, s: &str) -> PR<()> {
+        if self.is_sym(s) {
+            self.pos += 1;
+            Ok(())
+        } else {
+            Err(format!("line {}: expected '{}', found {:?}", self.line(), s, self.peek()))
+        }
+    }
+    fn ident(&mut self) -> PR<String> {
+        match self.next() {
+            Some(Tok::Id(s)) => Ok(s),
+            t => Err(format!("line {}: expected an identifier, found {:?}", self.line(), t)),
+        }
+    }
+
+    pub fn items(&mut self) -> PR<Vec<Item>> {
+        let mut out = vec![];
+        while self.peek().is_some() {
+            out.push(self.item()?);
+        }
+        Ok(out)
+    }
+
+    fn item(&mut self) -> PR<Item> {
+        let line = self.line();
+        let kw = self.ident()?;
+        match kw.as_str() {
+            "import" => match self.next() {
+                Some(Tok::Str(s)) => Ok(Item::Import(s)),
+                _ => Err(format!("line {}: import \"file\"", line)),
+            },
+            "coh" => {
+                let name = self.ident()?;
+                let ctx = self.ctx()?;
+                self.expect(":")?;
+                let ty = self.ty()?;
+                Ok(Item::Coh { name, ctx, ty, line, expect_fail: false })
+            }
+            "let" => {
+                let name = self.ident()?;
+                let ctx = self.ctx()?;
+                let ty = if self.is_sym(":") {
+                    self.pos += 1;
+                    Some(self.ty()?)
+                } else {
+                    None
+                };
+                self.expect(":=")?;
+                let body = self.expr()?;
+                Ok(Item::Let { name, ctx, ty, body, line })
+            }
+            "fail" if self.is_id("coh") => {
+                self.pos += 1;
+                let name = self.ident()?;
+                let ctx = self.ctx()?;
+                self.expect(":")?;
+                let ty = self.ty()?;
+                Ok(Item::Coh { name, ctx, ty, line, expect_fail: true })
+            }
+            "check" | "fail" => {
+                let label = if let Some(Tok::Str(s)) = self.peek().cloned() {
+                    self.pos += 1;
+                    Some(s)
+                } else {
+                    None
+                };
+                let ctx = self.ctx()?;
+                self.expect(":")?;
+                let ty = self.ty()?;
+                self.expect(":=")?;
+                let body = self.expr()?;
+                Ok(Item::Check { ctx, ty, body, line, expect_fail: kw == "fail", label })
+            }
+            _ => Err(format!("line {}: unknown item '{}'", line, kw)),
+        }
+    }
+
+    pub fn ctx(&mut self) -> PR<Vec<Binder>> {
+        let mut out = vec![];
+        while self.is_sym("(") || self.is_sym("{") {
+            let implicit = self.is_sym("{");
+            self.pos += 1;
+            let mut names = vec![self.ident()?];
+            while !self.is_sym(":") {
+                names.push(self.ident()?);
+            }
+            self.expect(":")?;
+            let ty = self.ty()?;
+            self.expect(if implicit { "}" } else { ")" })?;
+            let marks = self.marks()?;
+            out.push(Binder { names, ty, marks, implicit });
+        }
+        Ok(out)
+    }
+
+    fn marks(&mut self) -> PR<Vec<MarkAtom>> {
+        if !self.is_sym("^") {
+            return Ok(vec![]);
+        }
+        self.pos += 1;
+        let mut out = vec![];
+        if self.is_sym("{") {
+            self.pos += 1;
+            loop {
+                out.push(self.atom_mark()?);
+                if self.is_sym(",") {
+                    self.pos += 1;
+                    continue;
+                }
+                self.expect("}")?;
+                break;
+            }
+        } else {
+            out.push(self.atom_mark()?);
+        }
+        Ok(out)
+    }
+
+    fn atom_mark(&mut self) -> PR<MarkAtom> {
+        let line = self.line();
+        let s = self.ident()?;
+        Ok(match s.as_str() {
+            "inv" => MarkAtom::Inv,
+            "ps" => MarkAtom::Ps,
+            "linv" => match self.next() {
+                Some(Tok::Num(n)) if n >= 1 => MarkAtom::Linv(n as u32),
+                _ => return Err(format!("line {}: linv needs a number p ≥ 1", line)),
+            },
+            "grpd" => match self.next() {
+                Some(Tok::Num(n)) => MarkAtom::Grpd(n as u32),
+                _ => return Err(format!("line {}: grpd needs a number", line)),
+            },
+            "trunc" => match self.next() {
+                Some(Tok::Num(n)) => MarkAtom::Trunc(n as i32),
+                _ => return Err(format!("line {}: trunc needs a number", line)),
+            },
+            _ => return Err(format!("line {}: unknown mark '{}'", line, s)),
+        })
+    }
+
+    pub fn ty(&mut self) -> PR<Type> {
+        if self.is_sym("*") {
+            self.pos += 1;
+            return Ok(Type::Star);
+        }
+        let a = self.expr()?;
+        self.expect("->")?;
+        let b = self.expr()?;
+        Ok(Type::Arr(a, b))
+    }
+
+    fn args(&mut self, close: &str) -> PR<Vec<Vec<Expr>>> {
+        let mut groups = vec![vec![]];
+        if self.is_sym(close) {
+            self.pos += 1;
+            return Ok(groups);
+        }
+        loop {
+            if self.is_sym(close) {
+                self.pos += 1;
+                break;
+            }
+            if self.is_sym(";") {
+                self.pos += 1;
+                groups.push(vec![]);
+                continue;
+            }
+            groups.last_mut().unwrap().push(self.expr()?);
+            if self.is_sym(",") {
+                self.pos += 1;
+            } else if self.is_sym(";") {
+                self.pos += 1;
+                groups.push(vec![]);
+            } else {
+                self.expect(close)?;
+                break;
+            }
+        }
+        Ok(groups)
+    }
+
+    pub fn expr(&mut self) -> PR<Expr> {
+        let line = self.line();
+        if self.is_sym("(") {
+            self.pos += 1;
+            let e = self.expr()?;
+            self.expect(")")?;
+            return Ok(e);
+        }
+        if self.is_id("Lim") {
+            self.pos += 1;
+            self.expect("{")?;
+            let ctx = self.ctx()?;
+            self.expect("|")?;
+            let g = self.args("}")?;
+            if g.len() != 1 {
+                return Err(format!("line {}: Lim{{ Θ | θ }} takes one argument list", line));
+            }
+            return Ok(Expr::Lim(ctx, g.into_iter().next().unwrap()));
+        }
+        if self.is_id("Mu") {
+            self.pos += 1;
+            self.expect("{")?;
+            let ctx = self.ctx()?;
+            self.expect("}")?;
+            return Ok(Expr::Mu(ctx));
+        }
+        let name = self.ident()?;
+        if self.is_sym("(") {
+            self.pos += 1;
+            let g = self.args(")")?;
+            return Ok(Expr::App(name, g, line));
+        }
+        if self.is_sym("[") {
+            self.pos += 1;
+            let g = self.args("]")?;
+            if g.len() != 1 {
+                return Err(format!("line {}: a substitution is one comma-separated list", line));
+            }
+            return Ok(Expr::Sub(name, g.into_iter().next().unwrap(), line));
+        }
+        Ok(Expr::Id(name, line))
+    }
+}

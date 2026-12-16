@@ -1,7 +1,7 @@
 {-# OPTIONS --guardedness #-}
 -- The core: the modules spec/ cites as evidence for current rules, and
 -- everything they import, except the heavy example checks (Checks.agda).
---   cd src && LC_ALL=C.UTF-8 agda +RTS -M8G -RTS Core.agda
+--   cd src && LC_ALL=C.UTF-8 agda +RTS -M6G -RTS Core.agda
 -- A module the spec starts citing moves here from Archive.agda;
 -- python3 tools/agda_split_check.py lists what is out of place.
 module Core where
@@ -71,6 +71,7 @@ import CaTTExp.Gray.Biclosed.ProdMarked
 import CaTTExp.Gray.Biclosed.MixIntro
 import CaTTExp.Locality.FilteredNoKappa
 import CaTTExp.Locality.HomClauses
+import CaTTExp.Locality.LaxInvertible
 import CaTTExp.Gray.Biclosed.ShapeRow
 import CaTTExp.Gray.Biclosed.OneSort
 import CaTTExp.Lim.Named
@@ -174,8 +175,8 @@ import CaTTExp.Strict.Support
 import CaTTExp.Strict.Key
 import CaTTExp.Strict.Expr
 import CaTTExp.Gray.Marks
-import CaTTExp.Gray.MarksClauses
-import CaTTExp.PosFormula
+import CaTTExp.Gray.MarksG
+import CaTTExp.Gray.MarksGSubst
 import CaTTExp.Gray.MarksExamples
 import CaTTExp.Gray.MarksPsRelax
 import CaTTExp.Gray.MarksPsRelaxExamples
@@ -188,7 +189,6 @@ import CaTTExp.Schemes.CertSyntax
 import CaTTExp.Schemes.Evidence
 import CaTTExp.Gray.MarksSubst
 import CaTTExp.GrayDuality
-import CaTTExp.GrayDualityUniform
 import CaTTExp.Surface.SemistrictCounterexampleA
 import CaTTExp.DerivedWithBase
 import CaTTExp.Gray.WhiskerSigma
@@ -236,32 +236,26 @@ import CaTTExp.GrayCtx.NaturalWF
 import CaTTExp.GrayCtx.Cube
 import CaTTExp.Join.Quiver
 import CaTTExp.Join.Finite
-import CaTTExp.Join.Cospan
-import CaTTExp.Join.CospanNatural
-import CaTTExp.Join.SepAlgebra
-import CaTTExp.Join.BoundedReach
-import CaTTExp.Join.SwitchCospan
-import CaTTExp.Join.SwitchLaws
 import CaTTExp.Uniform.ListKit
-import CaTTExp.Uniform.Arith
 import CaTTExp.Uniform.FiniteGraph
 import CaTTExp.Uniform.Rule
 import CaTTExp.Uniform.Kernel
-import CaTTExp.Uniform.Grid
 import CaTTExp.Uniform.RuleFin
 import CaTTExp.Uniform.KernelDec
 import CaTTExp.Uniform.ForcedLift
 import CaTTExp.Uniform.ForcedUniform
-import CaTTExp.Uniform.JoinInterval
 import CaTTExp.Uniform.InnerInv
-import CaTTExp.Uniform.CohCert
-import CaTTExp.Uniform.OptionB
 import CaTTExp.Uniform.Marks
-import CaTTExp.Uniform.OrdCoh
-import CaTTExp.Uniform.OrdClosure
 import CaTTExp.Descent.PushoutNotUniversal
 import CaTTExp.Descent.CocartLemmas
 import CaTTExp.Descent.DJOneTruncated
+import CaTTExp.Descent.DJLaxCounterexamples
+import CaTTExp.Descent.DJCocartLaxSlice
+import CaTTExp.Descent.FullSubInvArrows
+import CaTTExp.Descent.InvNotMarkedCotensor
+import CaTTExp.Descent.FullSemantic
+import CaTTExp.Descent.DJSecStrong
+import CaTTExp.Descent.LaxAdjSwallowtail
 import CaTTExp.HIT.LaxRec
 import CaTTExp.HIT.LimFormInit
 -- F12b: coinductive objects from INIT (notes/coinductive.md)
@@ -317,6 +311,9 @@ import CaTTExp.Binder.HonestHeads
 import CaTTExp.Binder.HeadSpec
 import CaTTExp.Binder.LimHeads
 import CaTTExp.Binder.LimHeadsExamples
+import CaTTExp.Binder.CohHeadFree
+import CaTTExp.Binder.CohHeadFreeOpen
+import CaTTExp.Binder.CohConstFree
 import CaTTExp.Binder.Suspension
 import CaTTExp.Binder.SpecSusp
 import CaTTExp.Binder.DesSusp
@@ -325,6 +322,9 @@ import CaTTExp.Binder.LimPresup
 import CaTTExp.Lim.HornGen
 import CaTTExp.Lim.ConeCells
 import CaTTExp.Binder.HeadMark
+import CaTTExp.Binder.LamInvMark
+import CaTTExp.Binder.LamInvMarkExamples
+import CaTTExp.Binder.LamInvSound
 import CaTTExp.Binder.FreeModelMark
 import CaTTExp.Binder.UniMark
 import CaTTExp.Binder.UniPresup
@@ -347,6 +347,8 @@ import CaTTExp.Binder.FreeAsInit
 -- INIT (Φ = X) and the limit heads (Δ empty) as instances, B.1 at the
 -- binder level.
 import CaTTExp.Binder.Brep
+import CaTTExp.Binder.Full
+import CaTTExp.Binder.FullExamples
 import CaTTExp.Binder.BrepInit
 import CaTTExp.Binder.BrepLim
 -- BREP at a general diagram (cone comparisons as cylinders), inverse
@@ -354,14 +356,15 @@ import CaTTExp.Binder.BrepLim
 import CaTTExp.Binder.BrepCoh
 import CaTTExp.Binder.OneTop
 import CaTTExp.Binder.OneSignature
-import CaTTExp.Uniform.MarksRepaired
-import CaTTExp.Uniform.MarksRepairedClauses
-import CaTTExp.Uniform.NoSplitMarks
 import CaTTExp.Uniform.ObjectMarks
-import CaTTExp.Uniform.PartialCase
-import CaTTExp.Uniform.PartialComplete
-import CaTTExp.Uniform.SplitMark
-import CaTTExp.Uniform.SplitMarks
-import CaTTExp.Uniform.SplitMarksPerObject
--- Cited by the spec; Everything reaches it only through Archive modules.
+import CaTTExp.Dag.Table
+import CaTTExp.Dag.Trie
+import CaTTExp.Dag.NatMap
+import CaTTExp.Dag.Lemmas
+import CaTTExp.Dag.Unfold
+import CaTTExp.Dag.Check
+import CaTTExp.Dag.QEq
+import CaTTExp.Dag.Run
+import CaTTExp.Dag.Sound
+-- Cited by the spec; Everything reached these only through Archive modules.
 import CaTTExp.Strict.OmegaSound

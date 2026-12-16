@@ -7,27 +7,26 @@ Each section gives the algorithm's input, its output, the steps, a worked exampl
 ## 5.0 Which core the constructions are valid in
 
 The algorithms build plain CaTT terms: their correctness proofs use the reference side condition of chapter 1 (equality in the free strict ω-category). How they transfer to the kernel:
-- **Inside a single hom, two-tier L.** L restricted to one hom is plain CaTT (chapter 2, §2.2: the 𝔉 instance on a single hom is Finster–Mimram's rule). So every construction whose context lives inside one hom 𝒦(X, C) is valid verbatim in two-tier L. That covers the cases the notes use: elements and their cells live in 𝒦(⊤, C) by suspension.
-- **Across objects, or in uniform L.** A construction is valid verbatim in a core exactly when every coherence head it emits is accepted there. Classify the emitted heads by their pasting context Q (`notes/uniform-marks.md` §6):
-  - **(H1) interchange-free.** At most one hom of Q has cells of hd ≥ 1, and that hom's diagram is a globe or a vertical chain of globes. Examples are chain contexts of 1-cells, whiskerings, vertical composites, and unitors and associators of 1-cells. Here ν = 𝔉 = F_V. **No marks, in every core.**
-  - **(H2) interchange inside one hom.** Two-tier L needs nothing (E1). Uniform L needs `ord` on the hom's target object, and the head is accepted iff its V-fibre is connected. There is no general relative coherence of V + S over 𝔉 (it fails in every setting, ledger E13), so this is decided head by head. Inner-strip heads fail when the inner law is off. Heads like the loop H against 1_w, or the outer W-strip, fail in every setting.
-  - **(H3) across objects.** Two-tier L needs `ps` on the later factor, or `inv` on a factor, of every mixed Gray cell the head inverts (top-only `ps`, ledger S47), plus E5's relative coherence lemma and the realization of its strict comparison cells as L⁺ terms, which hold given SSC (chapter 3, Theorem 3.5.2; ledger E5). V + S also needs `ord` on the targets, and fibre connectivity as in (H2).
-- **With every object of the emitted heads marked `ord`**, uniform L accepts each head by (COH-ord) exactly when two-tier L does, so the two-tier column of the table applies verbatim (chapter 3, §3.6; ledger S16(b)). The uniform column is for heads with a non-`ord` object.
-- **Native naturality needs no construction.** For a native lax transformation α in 𝒦(B, C) and any cell c of 𝒦(X, B), the naturality cell is the Gray cell G(c, α): one operation-case coherence, with no marks in any core. §5.2 is needed only for transformations given as cylinder data.
+- **Inside a single hom.** L restricted to one hom is plain CaTT (chapter 2, §2.2: the 𝔉 instance on a single hom is Finster–Mimram's rule). So every construction whose context lives inside one hom 𝒦(X, C) is valid verbatim. That covers the cases the notes use: elements and their cells live in 𝒦(⊤, C) by suspension.
+- **Across objects.** A construction is valid verbatim exactly when every coherence head it emits is accepted. Classify the emitted heads by their pasting context Q (`notes/uniform-marks.md` §6):
+  - **(H1) interchange-free.** At most one hom of Q has cells of hd ≥ 1, and that hom's diagram is a globe or a vertical chain of globes. Examples are chain contexts of 1-cells, whiskerings, vertical composites, and unitors and associators of 1-cells. **No marks.**
+  - **(H2) interchange inside one hom.** No marks (E1).
+  - **(H3) across objects.** `ps` on the later factor, or `inv` on a factor, of every mixed Gray cell the head inverts (top-only `ps`, ledger S47), plus E5's relative coherence lemma and the realization of its strict comparison cells as L⁺ terms, which hold given SSC (chapter 3, Theorem 3.5.2; ledger E5).
+- **Native naturality needs no construction.** For a native lax transformation α in 𝒦(B, C) and any cell c of 𝒦(X, B), the naturality cell is the Gray cell G(c, α): one operation-case coherence, with no marks. §5.2 is needed only for transformations given as cylinder data.
 
-| Construction | Two-tier L | Uniform L |
-|---|---|---|
-| RC(1) | no marks | no marks |
-| RC(n ≥ 2), inside one hom | no marks | `ord` on the target + fibre connectivity, head by head |
-| RC(n ≥ 2), across objects | `ps`/`inv` on the inverted mixed cells + E5 | the same, plus `ord` and fibre connectivity |
-| N, Y without objects, inside one hom | no marks | as RC inside one hom |
-| N with objects in Y (cylinder data) | `ps` on the squares (2-cells, so the same as `ps*`) + E5; native transformations: G(c, α), no marks | the same, plus `ord`; G(c, α): no marks |
-| Explicit cylinders (5.3.1); specified cone (5.4.1) | no marks (contexts only) | no marks |
-| M ⊗ Dⁿ templates (5.3.2) | as RC (inside one hom / across objects) | as RC |
-| Cones over arbitrary Γ (5.4.2) | hd-0 boundaries: no marks; higher: as RC across objects | the same, plus `ord` for higher boundaries |
-| Canonical Gray terms (5.5) | no marks | `ord` on the target when lifts have inner letters |
+| Construction | Marks needed |
+|---|---|
+| RC(1) | none |
+| RC(n ≥ 2), inside one hom | none |
+| RC(n ≥ 2), across objects | `ps`/`inv` on the inverted mixed cells + E5 |
+| N, Y without objects, inside one hom | none |
+| N with objects in Y (cylinder data) | `ps` on the squares (2-cells, so the same as `ps*`) + E5; native transformations: G(c, α), none |
+| Explicit cylinders (5.3.1); specified cone (5.4.1) | none (contexts only) |
+| M ⊗ Dⁿ templates (5.3.2) | as RC (inside one hom / across objects) |
+| Cones over arbitrary Γ (5.4.2) | hd-0 boundaries: none; higher: as RC across objects |
+| Canonical Gray terms (5.5) | none |
 
-**Status.** The "no marks" entries are **proved** (H1 heads, or contexts only). The two-tier entries are proved given SSC (Theorem 3.5.2). The uniform entries beyond "no marks" are case-by-case: relative coherence of V + S over 𝔉 is false in every setting (ledger E13, `conjectures/answered/invertibility-in-directed-interchange-2026-11-21.md`). Source: `notes/uniform-marks.md` §6.
+**Status.** The "none" entries are **proved** (H1 and H2 heads, or contexts only). The others are proved given SSC (Theorem 3.5.2). The corresponding table for the studied uniform core, where (H2) and (H3) also need `ord` and fibre connectivity, is in `notes/uniform-l-alternative.md` (chapter 5 of the spec cited it from `notes/uniform-marks.md` §6). Source: `notes/uniform-marks.md` §6.
 
 ## 5.1 Relative coherence (RC)
 

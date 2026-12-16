@@ -1,0 +1,71 @@
+-- Vignette 3. The Gray cube and Eckmann–Hilton. Ported from
+-- src/CaTTExp/Gray/Cube.agda and spec §2.3 (c).
+-- In two-tier L (the kernel) both are decided in 𝔉 with no marks. (Under the
+-- archived uniform L they needed the undecided F_V stage.)
+import "prelude.ktt"
+
+-- whiskerings of α, β, γ by the other two 1-cells
+coh Wa (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g : a1 -> a2) (a3 : *) (h : a2 -> a3)
+  : comp3(f, g, h) -> comp3(f', g, h)
+coh Wb (a0 a1 : *) (f : a0 -> a1) (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h : a2 -> a3)
+  : comp3(f, g, h) -> comp3(f, g', h)
+coh Wc (a0 a1 : *) (f : a0 -> a1) (a2 : *) (g : a1 -> a2) (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : comp3(f, g, h) -> comp3(f, g, h')
+
+-- the three two-factor interchangers, third factor a point (exact: two globes)
+coh Iab (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h : a2 -> a3)
+  : vcomp(Wb(f, be, h), Wa(al, g', h)) -> vcomp(Wa(al, g, h), Wb(f', be, h))
+coh Iag (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g : a1 -> a2) (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : vcomp(Wc(f, g, ga), Wa(al, g, h')) -> vcomp(Wa(al, g, h), Wc(f', g, ga))
+coh Ibg (a0 a1 : *) (f : a0 -> a1) (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : vcomp(Wc(f, g, ga), Wb(f, be, h')) -> vcomp(Wb(f, be, h), Wc(f, g', ga))
+
+-- operations on 2- and 3-cells of one hom
+coh RW (x y : *) (X Y : x -> y) (p p' : X -> Y) (P : p -> p') (Z : x -> y) (c : Y -> Z) : vcomp(p, c) -> vcomp(p', c)
+coh LW (x y : *) (X Y : x -> y) (a : X -> Y) (Z : x -> y) (q q' : Y -> Z) (Q : q -> q') : vcomp(a, q) -> vcomp(a, q')
+coh A3 (x y : *) (X Y : x -> y) (a : X -> Y) (Z : x -> y) (b : Y -> Z) (W : x -> y) (c : Z -> W)
+  : vcomp(vcomp(a, b), c) -> vcomp(a, vcomp(b, c))
+coh A3' (x y : *) (X Y : x -> y) (a : X -> Y) (Z : x -> y) (b : Y -> Z) (W : x -> y) (c : Z -> W)
+  : vcomp(a, vcomp(b, c)) -> vcomp(vcomp(a, b), c)
+
+-- the two hexagons, from γ;β;α to α;β;γ
+let hexm (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  := vcomp2(RW(Ibg(f, be, ga), Wa(al, g', h')),
+     vcomp2(A3(Wb(f, be, h), Wc(f, g', ga), Wa(al, g', h')),
+     vcomp2(LW(Wb(f, be, h), Iag(al, g', ga)),
+     vcomp2(A3'(Wb(f, be, h), Wa(al, g', h), Wc(f', g', ga)),
+            RW(Iab(al, be, h), Wc(f', g', ga))))))
+let hexp (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  := vcomp2(A3(Wc(f, g, ga), Wb(f, be, h'), Wa(al, g', h')),
+     vcomp2(LW(Wc(f, g, ga), Iab(al, be, h')),
+     vcomp2(A3'(Wc(f, g, ga), Wa(al, g, h'), Wb(f', be, h')),
+     vcomp2(RW(Iag(al, g, ga), Wb(f', be, h')),
+     vcomp2(A3(Wa(al, g, h), Wc(f', g, ga), Wb(f', be, h')),
+     vcomp2(LW(Wa(al, g, h), Ibg(f', be, ga)),
+            A3'(Wa(al, g, h), Wb(f', be, h), Wc(f', g', ga))))))))
+
+-- The cube: one operation-case 4-cell over ΣD¹ ∨ ΣD¹ ∨ ΣD¹, between the two
+-- hexagons. Its reverse is rejected.
+coh cube (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) -> hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
+fail coh cube_rev (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) -> hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
+check "the cube at composite arguments" (a0 a1 a2 a3 a4 : *) (f f' : a0 -> a1) (al : f -> f') (g g' : a1 -> a2) (be : g -> g') (h h' : a2 -> a3) (ga : h -> h') (k : a3 -> a4)
+  : hexm(a0, a1, f, f', al, a2, g, g', be, a4, comp(h, k), comp(h', k), whiskR(ga, k)) -> hexp(a0, a1, f, f', al, a2, g, g', be, a4, comp(h, k), comp(h', k), whiskR(ga, k))
+  := cube(al, be, whiskR(ga, k))
+
+-- Eckmann–Hilton inside an object C (spec §2.3 example (c)): 3-cells a, b
+-- of the hom 𝒦(X, C), composable along the 2-cell boundary v. In two-tier L
+-- interchange inside a hom is an equation: the two composites have the same
+-- image in 𝔉, so each direction is a coherence-case cell, invertible.
+let ab {X C : *} {u v w : X -> C} {p p' : u -> v} {q q' : v -> w} (a : p -> p') (b : q -> q')
+  := vcomp2(whiskR3(a, q), whiskL3(p', b))
+let ba {X C : *} {u v w : X -> C} {p p' : u -> v} {q q' : v -> w} (a : p -> p') (b : q -> q')
+  := vcomp2(whiskL3(p, b), whiskR3(a, q'))
+coh eh (X C : *) (u v : X -> C) (p p' : u -> v) (a : p -> p') (w : X -> C) (q q' : v -> w) (b : q -> q')
+  : ab(a, b) -> ba(a, b)
+coh eh' (X C : *) (u v : X -> C) (p p' : u -> v) (a : p -> p') (w : X -> C) (q q' : v -> w) (b : q -> q')
+  : ba(a, b) -> ab(a, b)
+check "eh is invertible" (X C : *) (u v : X -> C) (p p' : u -> v) (a : p -> p') (w : X -> C) (q q' : v -> w) (b : q -> q')
+  : ba(a, b) -> ab(a, b)
+  := inv_l(eh(a, b))

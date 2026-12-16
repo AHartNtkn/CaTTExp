@@ -59,7 +59,7 @@ The weak reading needs the finite-presentation theorems for totals of weights to
 
 ## 4.4 Above the kernel: the fast path ⊢hpol
 
-**Layer.** This section is **not part of the kernel**. No kernel rule mentions ⊢hpol, and a kernel with only §4.1–4.3 derives exactly the same judgments. ⊢hpol is a checker optimisation in the layer above the kernel (§0.5). Like every such layer, it is trusted because of a formalized conservativity proof, not because the kernel re-checks its output.
+**Layer.** This section is **not part of the kernel**. No kernel rule mentions ⊢hpol, and a kernel with only §4.1–4.3 derives exactly the same judgments. ⊢hpol is an optimisation inside the kernel checker, not a producer: it changes what the checker computes (Γ serves as its own resolution) but not what it accepts. So it belongs to the trusted base (§0.5, `notes/trust-policy.md` §4.1), and each base rule is enabled only once its correctness obligation below is formalized. Without the fast path, the checker computes a resolution, or checks one supplied by a producer.
 
 **Test.** An inductive test Γ ⊢hpol in the style of ⊢ps.
 
@@ -80,7 +80,7 @@ Closure rules, each a proved closure theorem:
 
 **Its only effect.** When Γ ⊢hpol, the checker presents a weight over Γ using Γ itself instead of a resolution (§4.3). Failing to derive it changes only the size of the presentation, never what is derivable.
 
-**Conservativity obligation.** For each base rule and each closure rule: whenever the test accepts Γ, then F(Γ) ≃ Free(Γ), so the trivial certificate (Γ′ = Γ, W′ = ∅) of §4.3 is valid and the presentation over Γ is equivalent to the kernel's presentation over a resolution. This obligation is proved in Agda, once per rule. A rule whose obligation is not formalized is not part of the fast path. Until then, bases it would accept go through the kernel's resolution.
+**Correctness obligation (conservativity).** For each base rule and each closure rule: whenever the test accepts Γ, then F(Γ) ≃ Free(Γ), so the trivial certificate (Γ′ = Γ, W′ = ∅) of §4.3 is valid and the presentation over Γ is equivalent to the kernel's presentation over a resolution. This obligation is proved in Agda, once per rule. A rule whose obligation is not formalized is not part of the fast path. Until then, bases it would accept go through the kernel's resolution.
 
 **Decision procedure.** Each base rule is a decidable test on the context, and derivations are syntax-directed. The test is necessarily incomplete (§4.2). It grows as closure theorems arrive, with no change to the kernel.
 

@@ -28,15 +28,16 @@
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.FullBGExamples using (𝕊₀; ccV; NK; ⊤c)
-open import CaTTExp.Binder.Sub using (SKind; sSub; sIota; sIntro; sEps; sEpsI; sEta; sEtaI)
+open import CaTTExp.Binder.Sub using (SKind; sSub; sIota; sIntro; sEps; sEpsI; sEta; sEtaI; sEpsL; sEpsR; sEtaL; sEtaR)
 
 module CaTTExp.Binder.SubOnlyExamples where
 
 -- top? = λ _ → true is correct here: 𝕊₀ has the one constant ⊤c.
-open import CaTTExp.Binder.SubOnly 𝕊₀ (λ _ → true) ccV
+open import CaTTExp.Binder.SubOnly 𝕊₀ (λ _ → tt) (λ _ → true) ccV
 open import CaTTExp.Binder.Signature
 open Signature 𝕊
 open import CaTTExp.Binder.CheckWith 𝕊 sideD mark
+open import CaTTExp.Binder.Laws 𝕊 using (Closed)
 open SC using (tag; comp; subOf; iotaOf; premEntriesOf; Base; baseOf; wh; introTelOf)
 
 tyOf : Ctx → Tm → Maybe Ty
@@ -60,8 +61,8 @@ TbC : Ctx
 TbC = ε ▸ tag ⋆ one ▸ tag ⋆ L ▸[ minv ∷ [] ] tag ⋆ L
 
 CoreL ιC : Tm
-CoreL = subOf TbC
-ιC    = iotaOf TbC
+CoreL = subOf 0 TbC
+ιC    = iotaOf 0 TbC
 
 _ : tyOf Γ CoreL ∷ tyOf Γ ιC ∷ [] ≡ just ⋆ ∷ just (arr ⋆ CoreL L) ∷ []
 _ = refl
@@ -70,28 +71,29 @@ _ = refl
 _ : mark Γ (mgrpd 1) CoreL ∷ mark Γ (mgrpd 1) L ∷ [] ≡ true ∷ false ∷ []
 _ = refl
 
-introAt : Ctx → Tm → Tm → Tm
-introAt Tb V k with baseOf Tb
-... | just b  = bnd sIntro 0 (introTelOf Tb b V k) ⟨⟩
+-- n is the number of profile levels (the occurrence's selector)
+introAt : Nat → Ctx → Tm → Tm → Tm
+introAt n Tb V k with baseOf n Tb
+... | just b  = bnd sIntro n (introTelOf Tb b V k) ⟨⟩
 ... | nothing = one
 
-epsAt epsIAt : Ctx → Tm → Tm → Tm
-epsAt Tb V k with baseOf Tb
-... | just b  = bnd sEps 0 (introTelOf Tb b V k) ⟨⟩
+epsAt epsIAt : Nat → Ctx → Tm → Tm → Tm
+epsAt n Tb V k with baseOf n Tb
+... | just b  = bnd sEps n (introTelOf Tb b V k) ⟨⟩
 ... | nothing = one
-epsIAt Tb V k with baseOf Tb
-... | just b  = bnd sEpsI 0 (introTelOf Tb b V k) ⟨⟩
+epsIAt n Tb V k with baseOf n Tb
+... | just b  = bnd sEpsI n (introTelOf Tb b V k) ⟨⟩
 ... | nothing = one
 
 -- ⟨g⟩ typed, ⟨h⟩ rejected.
-_ : tyOf Γ (introAt TbC G g) ≡ just (arr ⋆ G CoreL)
+_ : tyOf Γ (introAt 0 TbC G g) ≡ just (arr ⋆ G CoreL)
 _ = refl
 
-_ : tyOf Γ (introAt TbC W h) ≡ nothing
+_ : tyOf Γ (introAt 0 TbC W h) ≡ nothing
 _ = refl
 
 -- ε_g, ε⁻_g typed.
-_ : is-just (tyOf Γ (epsAt TbC G g)) ∷ is-just (tyOf Γ (epsIAt TbC G g)) ∷ [] ≡ true ∷ true ∷ []
+_ : is-just (tyOf Γ (epsAt 0 TbC G g)) ∷ is-just (tyOf Γ (epsIAt 0 TbC G g)) ∷ [] ≡ true ∷ true ∷ []
 _ = refl
 
 -- a non-canonical premise entry (the premise dropped) is rejected
@@ -138,12 +140,12 @@ TbL = ε ▸ tag ⋆ one ▸ tag ⋆ L ▸[ minv ∷ [] ] tag ⋆ one ▸ tag �
 TbE = ε ▸ tag ⋆ one ▸ tag ⋆ L ▸ tag ⋆ L
 
 LocL ιL EmpL ιE : Tm
-LocL = subOf TbL
-ιL   = iotaOf TbL
-EmpL = subOf TbE
-ιE   = iotaOf TbE
+LocL = subOf 1 TbL
+ιL   = iotaOf 1 TbL
+EmpL = subOf 0 TbE
+ιE   = iotaOf 0 TbE
 
-_ : tyOf Γ LocL ∷ tyOf Γ (introAt TbL G g) ∷ tyOf Γ (introAt TbL W h) ∷ []
+_ : tyOf Γ LocL ∷ tyOf Γ (introAt 1 TbL G g) ∷ tyOf Γ (introAt 1 TbL W h) ∷ []
   ≡ just ⋆ ∷ just (arr ⋆ G LocL) ∷ nothing ∷ []
 _ = refl
 
@@ -169,13 +171,13 @@ _ : is-just (tyOf (cellsInto one LocL) (θAt one LocL ιL)) ≡ true
 _ = refl
 
 -- SUB-η's premise: ⟨f ; ι⟩ is typed (Core and Loc).
-_ : is-just (tyOf Γf (introAt TbC W (comp f (arr ⋆ W CoreL) L ιC))) ≡ true
+_ : is-just (tyOf Γf (introAt 0 TbC W (comp f (arr ⋆ W CoreL) L ιC))) ≡ true
 _ = refl
 
 ΓfL : Ctx
 ΓfL = Γ ▸ arr ⋆ W LocL
 
-_ : is-just (tyOf ΓfL (introAt TbL W (comp (var 5) (arr ⋆ W LocL) L ιL))) ≡ true
+_ : is-just (tyOf ΓfL (introAt 1 TbL W (comp (var 5) (arr ⋆ W LocL) L ιL))) ≡ true
 _ = refl
 
 -- a premise weakened to mk^[] is rejected (it is not the canonical entry)
@@ -199,5 +201,54 @@ _ = refl
 TbP : Ctx
 TbP = ε ▸ tag ⋆ one ▸ tag ⋆ L ▸[ mps ∷ [] ] tag ⋆ one ▸ tag ⋆ L
 
-_ : tyOf Γ (subOf TbP) ≡ nothing
+_ : tyOf Γ (subOf 1 TbP) ≡ nothing
 _ = refl
+
+-- The profile is counted by the selector, not found by matching L, so
+-- Sub(⊤; []; ∅) is expressible (the substitution instance L := ⊤ of
+-- Sub(L; []; ∅); CaTTExp.Binder.SubSideUnstable): read with one level it
+-- is typed, read with none it is not.
+TbT : Ctx
+TbT = ε ▸ tag ⋆ one ▸ tag ⋆ one ▸ tag ⋆ one ▸ tag ⋆ one
+
+_ : is-just (tyOf Γ (subOf 1 TbT)) ∷ is-just (tyOf Γ (subOf 0 TbT)) ∷ [] ≡ true ∷ false ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- The inverse laws of ε and η (ledger S64(c⁗)(ii″)): ε ∗ ε⁻ ⇛ 1 and
+-- ε⁻ ∗ ε ⇛ 1, and the same for η, are formers typed at the telescopes
+-- of ε and η and marked inv.
+
+lawAt : SKind → Nat → Ctx → Tm → Tm → Tm
+lawAt k n Tb V h′ with baseOf n Tb
+... | just b  = bnd k n (introTelOf Tb b V h′) ⟨⟩
+... | nothing = one
+
+_ : is-just (tyOf Γ (lawAt sEpsL 0 TbC G g)) ∷ is-just (tyOf Γ (lawAt sEpsR 0 TbC G g))
+  ∷ is-just (tyOf Γ (lawAt sEpsL 1 TbL G g)) ∷ is-just (tyOf Γf (bnd sEtaL 0 etaTel ⟨⟩))
+  ∷ is-just (tyOf Γf (bnd sEtaR 0 etaTel ⟨⟩)) ∷ [] ≡ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- ε is a 2-cell between maps, so its law is a 3-cell
+_ : (tyOf Γ (lawAt sEpsL 0 TbC G g) >>= λ A → just (SC.dimT A)) ≡ just 3
+_ = refl
+
+-- they and ε, η are inv; intro is not
+_ : mark Γ minv (lawAt sEpsL 0 TbC G g) ∷ mark Γf minv (bnd sEtaR 0 etaTel ⟨⟩)
+  ∷ mark Γ minv (epsAt 0 TbC G g) ∷ mark Γ minv (introAt 0 TbC G g) ∷ []
+  ≡ true ∷ true ∷ true ∷ false ∷ []
+_ = refl
+
+-- a law at a telescope that is not ε's is rejected
+_ : tyOf Γ (bnd sEpsL 0 (TbC ▸ tag ⋆ G ▸ tag (arr ⋆ G L) g) ⟨⟩) ≡ nothing
+_ = refl
+
+------------------------------------------------------------------------
+-- The instance's hypotheses are met (the constant has a closed type),
+-- so renaming and substitution hold for this kernel.
+
+closed : Closed
+closed ⊤c = tt
+
+markSub′ = markSub closed
+markRen′ = markRen closed

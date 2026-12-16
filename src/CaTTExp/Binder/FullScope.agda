@@ -49,19 +49,6 @@ module FullScopeGen (K B : Set)
 
     open CLw.Scp n public
 
-    lawL-sc : ∀ E e e⁻ → T (scTy? n E) → T (scTm? n e) → T (scTm? n e⁻) → T (scTy? n (lawL E e e⁻))
-    lawL-sc ⋆           e e⁻ _ _ _ = tt
-    lawL-sc (arr A X Y) e e⁻ p pe pe⁻ =
-      mkArr (mkArr (arrA A p) (arrS A X p) (arrS A X p))
-            (vcomp-sc e (arr A X Y) X e⁻ pe p (arrS A X p) pe⁻) (idCell-sc X A (arrS A X p) (arrA A p))
-
-    lawR-sc : ∀ E e e⁻ → T (scTy? n E) → T (scTm? n e) → T (scTm? n e⁻) → T (scTy? n (lawR E e e⁻))
-    lawR-sc ⋆           e e⁻ _ _ _ = tt
-    lawR-sc (arr A X Y) e e⁻ p pe pe⁻ =
-      mkArr (mkArr (arrA A p) (arrT A X p) (arrT A X p))
-            (vcomp-sc e⁻ (arr A Y X) Y e pe⁻ (mkArr (arrA A p) (arrT A X p) (arrS A X p)) (arrT A X p) pe)
-            (idCell-sc Y A (arrT A X p) (arrA A p))
-
     scB? : Base4 → Bool
     scB? (b4 T₀ L A c _) = scTm? n T₀ ∧ scTm? n L ∧ scTy? n A ∧ scTm? n c
 

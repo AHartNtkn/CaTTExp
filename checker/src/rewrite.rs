@@ -238,6 +238,200 @@ impl Checker {
         }
     }
 
+    /// The models rec(B; σ) of initial models with a nonempty model σ, as
+    /// subterms of t reached through coherence arguments.
+    fn rec_nodes(&self, t: TmId, out: &mut Vec<TmId>, seen: &mut std::collections::HashSet<TmId>) {
+        if !seen.insert(t) {
+            return;
+        }
+        match self.st.tmd(t) {
+            Tm::Pi(b, m, _) if !m.is_empty() && matches!(self.st.breps.get(*b), Brep::Mu(_)) => out.push(t),
+            Tm::Coh(_, a) => {
+                for x in a.clone() {
+                    self.rec_nodes(x, out, seen);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// The step in entry k of the model m of a rec (m is the source model
+    /// when `known_src`), with the cell variables at k moved along (S75(e″)):
+    /// a cell variable l : x ⇒ k extends to l ; s (its component a
+    /// coherence), one l : k ⇒ y to inv_r(s) ; l (its component from the
+    /// inverse law inv_l(inv_ρ(s))); with the target known, the same for the
+    /// inverse step, inverted. Returns the cell and the two models.
+    fn rec_step(&mut self, b: BrepId, m: &[TmId], k: usize, st: &Step, known_src: bool) -> R<(TmId, Vec<TmId>, Vec<TmId>)> {
+        let delta = match self.st.breps.get(b).clone() {
+            Brep::Mu(d) => d,
+            _ => return Err("not an initial model".into()),
+        };
+        let gt = self.gens_tm(b)?;
+        // the cell variables touching k, as (entry, k is its source)
+        let mut touch = vec![];
+        for j in 1..delta.len() {
+            let opened = self.st.open_ty(delta[j].ty, &gt);
+            if let Ty::Arr(ba, ox, oy) = self.st.tyd(opened).clone() {
+                if ba != self.st.star {
+                    let (xk, yk) = (gt.get(k) == Some(&ox), gt.get(k) == Some(&oy));
+                    if xk && yk {
+                        return Err("a cell variable of the model is a loop at that point, so it changes at both ends".into());
+                    }
+                    if xk || yk {
+                        touch.push((j, xk));
+                    }
+                }
+            }
+        }
+        if !known_src && !touch.is_empty() {
+            let inv = self.st.tm(Tm::Des(DesKind::L, st.cell));
+            self.infer(inv).map_err(|e| format!("cell variables depend on that point, and the step is not invertible: {}", e))?;
+            let rs = Step { cell: inv, from: st.to, to: st.from, how: String::new(), inst: st.inst };
+            let (c, a, b2) = self.rec_step(b, m, k, &rs, true)?;
+            let d = self.st.tm(Tm::Des(DesKind::L, c));
+            self.infer(d).map_err(|e| format!("the cell for the inverse step is not invertible: {}", e))?;
+            return Ok((d, b2, a));
+        }
+        let mut sg = m.to_vec();
+        let mut ta = m.to_vec();
+        sg[k] = st.from;
+        ta[k] = st.to;
+        let mut extra = vec![];
+        for (j, k_is_src) in touch {
+            if k_is_src {
+                let ir = self.st.tm(Tm::Des(DesKind::R, st.cell));
+                self.infer(ir).map_err(|e| format!("a cell variable starts at that point, and the step is not invertible: {}", e))?;
+                let rho = self.st.tm(Tm::Des(DesKind::Rho, st.cell));
+                let e = self.st.tm(Tm::Des(DesKind::L, rho));
+                self.infer(e)?;
+                ta[j] = self.comp(ir, m[j])?;
+                extra.push((j, e));
+            } else {
+                ta[j] = self.comp(m[j], st.cell)?;
+            }
+        }
+        let c = self.rec_cone(b, &sg, &ta, k, st, &extra)?;
+        Ok((c, sg, ta))
+    }
+
+    /// The cell rec(B; σ) → rec(B; τ) for a step `st` in the structure map k
+    /// of the model σ (S75(e′)): the cone of the identity of the carrier,
+    /// a strong model morphism σ → τ whose structure cells are coherences
+    /// except at k, where the step is placed by rw; then the unit law. The
+    /// cone rule asks every structure cell to be inv, so only invertible
+    /// steps go through (the kernel decides).
+    fn rec_cone(&mut self, b: BrepId, sg: &[TmId], ta: &[TmId], k: usize, st: &Step, extra: &[(usize, TmId)]) -> R<TmId> {
+        let delta = match self.st.breps.get(b).clone() {
+            Brep::Mu(d) => d,
+            _ => return Err("not an initial model".into()),
+        };
+        // a point moved under a cell variable changes that variable's type:
+        // its entry would have to move too (not built yet, S75(e″))
+        for (m, side) in [(sg, "source"), (ta, "target")] {
+            if let Err(e) = self.check_model(b, m) {
+                return Err(format!(
+                    "the {} model is not a model ({}): cell variables at that operation depend on it and would have to move too, which rw does not build",
+                    side, e
+                ));
+            }
+        }
+        let a = sg[0];
+        let h = self.id(a)?;
+        let xv = self.brep_gens[&b][0];
+        let mut cells: Vec<TmId> = vec![];
+        let mut src_x: Vec<Option<TmId>> = vec![None; delta.len()];
+        let gt = self.gens_tm(b)?;
+        for j in 1..delta.len() {
+            let opened = self.st.open_ty(delta[j].ty, &gt);
+            let Ty::Arr(ba, ox, oy) = self.st.tyd(opened).clone() else { return Err("unexpected entry of Δ".into()) };
+            if ba != self.st.star {
+                // a cell variable l : x ⇒ y between earlier operations: the
+                // component (σ_l ▹ h) ; c_y ⇛ c_x ; τ_l (h ◃ τ_l when the
+                // source mentions X), as in the cone rule
+                let idx = |v: TmId| gt.iter().position(|g| *g == v);
+                let (xi, yi) = match (idx(ox), idx(oy)) {
+                    (Some(xi), Some(yi)) if xi >= 1 && yi >= 1 && xi < j && yi < j => (xi, yi),
+                    _ => return Err("a cell variable of the model is not between earlier operations".into()),
+                };
+                let wr = self.whisk_r(sg[j], h)?;
+                let l = self.comp(wr, cells[yi - 1])?;
+                let tl = match src_x[xi] {
+                    Some(sh) => self.whisk_l(sh, ta[j])?,
+                    None => ta[j],
+                };
+                let r = self.comp(cells[xi - 1], tl)?;
+                let base = self.infer(l)?;
+                let want = self.st.arr(base, l, r);
+                let mut lems = vec![];
+                // σ_l ▹ id is σ_l up to a coherence over σ_l alone
+                let tw = self.infer(wr)?;
+                let gw = self.st.arr(tw, wr, sg[j]);
+                if let Ok(cw) = self.fill(gw) {
+                    lems.push(Lemma { label: "unit".into(), cell: cw, metas: vec![], shown: vec![], nth: None, rev: false });
+                }
+                if j == k {
+                    lems.push(Lemma { label: "step".into(), cell: st.cell, metas: vec![], shown: vec![], nth: None, rev: false });
+                }
+                for &(je, e) in extra {
+                    if je == j {
+                        // unit ; step ⇛ the structure cell at the moved point
+                        // (a coherence with the step as an atom), so that the
+                        // inverse law finds the step next to inv_r(step)
+                        if let Some(&ck) = cells.get(k - 1) {
+                            if let Ok(ct) = self.infer(ck) {
+                                if let Ty::Arr(_, cs, _) = self.st.tyd(ct).clone() {
+                                    let cst = self.infer(cs)?;
+                                    let ub = self.st.arr(cst, cs, st.from);
+                                    if let Ok(u0) = self.fill(ub) {
+                                        let nf = self.comp(u0, st.cell)?;
+                                        let nw = self.st.arr(ct, nf, ck);
+                                        if let Ok(cn) = self.fill(nw) {
+                                            lems.push(Lemma { label: "unit ; step".into(), cell: cn, metas: vec![], shown: vec![], nth: None, rev: false });
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        lems.push(Lemma { label: "inverse law".into(), cell: e, metas: vec![], shown: vec![], nth: None, rev: false });
+                    }
+                }
+                let c = match self.fill(want) {
+                    Ok(t) if j != k => t,
+                    _ => self.rewrite(want, &lems).map_err(|e| format!("the structure cell at cell variable {} is not built: {}", j, e))?.0,
+                };
+                cells.push(c);
+                continue;
+            }
+            let (_, src) = self.op_source(b, delta[j].ty)?;
+            let l = self.comp(sg[j], h)?;
+            let (base, r) = if self.st.mentions_var(src, &[xv]) {
+                let mut ma = HashMap::new();
+                ma.insert(xv, a);
+                let sa = self.st.subst_tm(src, &ma, &mut HashMap::new());
+                let sh = self.src_action(src, xv, a, a, h)?;
+                src_x[j] = Some(sh);
+                (self.map_ty(sa, a), self.comp(sh, ta[j])?)
+            } else {
+                (self.map_ty(src, a), ta[j])
+            };
+            let want = self.st.arr(base, l, r);
+            let c = if j == k {
+                let lem = Lemma { label: "step".into(), cell: st.cell, metas: vec![], shown: vec![], nth: None, rev: false };
+                self.rewrite(want, &[lem]).map_err(|e| format!("the structure cell is not built: {}", e))?.0
+            } else {
+                self.fill(want).map_err(|e| format!("structure cell {} is not a coherence: {}", j, e))?
+            };
+            cells.push(c);
+        }
+        let cone = self.st.tm(Tm::Cone(b, false, sg.to_vec(), ta.to_vec(), h, cells));
+        let ct = self.infer(cone)?;
+        let Ty::Arr(cb, cl, _) = self.st.tyd(ct).clone() else { return Err("cone is not a cell".into()) };
+        let p = self.st.tm(Tm::Pi(b, sg.to_vec(), 0));
+        let uw = self.st.arr(cb, p, cl);
+        let unit = self.fill(uw)?;
+        self.comp(unit, cone)
+    }
+
     /// Replace every occurrence of `sub` in t (through coherence arguments).
     fn replace_all(&mut self, t: TmId, sub: TmId, by: TmId, memo: &mut HashMap<TmId, TmId>) -> TmId {
         if t == sub {
@@ -419,7 +613,16 @@ impl Checker {
         let mut found: Vec<Step> = vec![];
         let (lb, ls, lt) = self.lemma_ends(lem)?;
         let dim = self.st.ty_dim(b);
-        if self.st.ty_dim(lb) != dim {
+        // a cell one dimension up can still occur in an arrow leg of a
+        // limit's cone (a 2-cell inside a map); then only that search runs
+        let only_lim = self.st.ty_dim(lb) == dim + 1 && dim == 1 && {
+            let mut lams = vec![];
+            self.lam_nodes(cur, &mut lams, &mut Default::default());
+            let mut recs = vec![];
+            self.rec_nodes(cur, &mut recs, &mut Default::default());
+            lams.iter().any(|l| matches!(self.st.tmd(*l), Tm::Lam(bb, _, _) if matches!(self.st.breps.get(*bb), Brep::Lim(..)))) || !recs.is_empty()
+        };
+        if self.st.ty_dim(lb) != dim && !only_lim {
             return Err(format!(
                 "{} is a cell between {}-cells; the goal is between {}-cells",
                 lem.label,
@@ -430,7 +633,7 @@ impl Checker {
         // the pattern found in cur, and what replaces it
         let (pat, _) = if target_side ^ inverse { (lt, ls) } else { (ls, lt) };
         if let Tm::Var(x) = self.st.tmd(pat) {
-            if lem.metas.contains(x) {
+            if lem.metas.contains(x) && !only_lim {
                 // a bare parameter matches every subterm: it is matched only
                 // against the whole current side, with its type matched
                 // (that solves the other parameters it depends on)
@@ -473,7 +676,9 @@ impl Checker {
         // (a) syntactic occurrences
         let mut subs = vec![];
         let mut seen = Default::default();
-        self.find_subs(cur, pat, dim, &lem.metas, &mut subs, &mut seen);
+        if !only_lim {
+            self.find_subs(cur, pat, dim, &lem.metas, &mut subs, &mut seen);
+        }
         for (sub, sol) in subs {
             let Some(c) = self.inst_lemma(lem, &sol) else { continue };
             let ct = self.infer(c)?;
@@ -520,7 +725,52 @@ impl Checker {
             self.lam_nodes(cur, &mut lams, &mut Default::default());
             for lam in lams {
                 let Tm::Lam(bb, w, body) = self.st.tmd(lam).clone() else { continue };
-                if body.len() != 1 || !matches!(self.st.breps.get(bb), Brep::Mu(_)) {
+                if let Brep::Lim(ctx, th) = self.st.breps.get(bb).clone() {
+                    // Λ over a limit (S75(e′)): an occurrence in one leg
+                    let es = self.st.ctxs.get(ctx).clone();
+                    if body.len() != es.len() {
+                        continue;
+                    }
+                    for k in 0..body.len() {
+                        let Ok(lt) = self.infer(body[k]) else { continue };
+                        // legs of another dimension than the cell are skipped
+                        let Ok((inner, _)) = self.rw_cands(lt, body[k], lem, target_side, inverse, limit) else { continue };
+                        for st in inner {
+                            let (lc, l1, l2) = match self.lim_lamc(bb, w, &es, &th, &body, k, &st, !target_side) {
+                                Ok(x) => x,
+                                Err(e) => {
+                                    note.get_or_insert(Try::Refused(format!("{} occurs in leg {} of {}, but {}", lem.label, k + 1, self.pp(lam), e)));
+                                    continue;
+                                }
+                            };
+                            if (target_side && l2 != lam) || (!target_side && l1 != lam) {
+                                continue;
+                            }
+                            let note2 = match (self.st.tmd(l1).clone(), self.st.tmd(l2).clone()) {
+                                (Tm::Lam(_, _, a), Tm::Lam(_, _, b2)) => self.moved_note(&a, &b2, k, lc, "legs"),
+                                _ => String::new(),
+                            };
+                            let how = format!("{}, {}, in leg {} of the cone of {} by Λ on cells{} ({})", side, dir, k + 1, self.pp(lam), note2, st.how);
+                            if lam == cur {
+                                if !found.iter().any(|f| (f.from, f.to) == (l1, l2)) {
+                                    found.push(Step { cell: lc, from: l1, to: l2, how, inst: st.inst });
+                                }
+                            } else if let Ok(v) = self.cong_step(b, cur, lam, l1, l2, lc) {
+                                for (h, s2, t2, w2) in v {
+                                    if found.iter().any(|f| (f.from, f.to) == (s2, t2)) {
+                                        continue;
+                                    }
+                                    found.push(Step { cell: h, from: s2, to: t2, how: format!("{}; {}", how, w2), inst: st.inst });
+                                }
+                            }
+                            if found.len() >= limit {
+                                return Ok((found, note));
+                            }
+                        }
+                    }
+                    continue;
+                }
+                if only_lim || body.len() != 1 || !matches!(self.st.breps.get(bb), Brep::Mu(_)) {
                     continue;
                 }
                 let Ok(gens) = self.gens_tm(bb) else { continue };
@@ -557,7 +807,7 @@ impl Checker {
         }
         // (b) subpaths: of a map's strict normal form (2-cells between maps),
         // or of the vertical composite at the top (higher cells)
-        if dim >= 1 {
+        if dim >= 1 && !only_lim {
             if let (Ok(pc), Ok(pp)) = (self.vpath(cur, dim), self.vpath(pat, dim)) {
                 // an identity pattern (empty path) is inserted where the
                 // path passes through its object (for higher cells: the
@@ -721,6 +971,46 @@ impl Checker {
                 }
             }
         }
+        // (c′) inside the model of a rec (S75(e′)), through the cone rule
+        if dim == 1 && found.len() < limit {
+            let mut recs = vec![];
+            self.rec_nodes(cur, &mut recs, &mut Default::default());
+            for rn in recs {
+                let Tm::Pi(bb, m, _) = self.st.tmd(rn).clone() else { continue };
+                for k in 1..m.len() {
+                    let Ok(mt) = self.infer(m[k]) else { continue };
+                    let Ok((inner, _)) = self.rw_cands(mt, m[k], lem, target_side, inverse, limit) else { continue };
+                    for st in inner {
+                        let (cell, sg, ta) = match self.rec_step(bb, &m, k, &st, !target_side) {
+                            Ok(c) => c,
+                            Err(e) => {
+                                note.get_or_insert(Try::Refused(format!("{} occurs in the model of {}, but {}", lem.label, self.pp(rn), e)));
+                                continue;
+                            }
+                        };
+                        let l1 = self.st.tm(Tm::Pi(bb, sg.clone(), 0));
+                        let l2 = self.st.tm(Tm::Pi(bb, ta.clone(), 0));
+                        let note2 = self.moved_note(&sg, &ta, k, cell, "entries");
+                        let how = format!("{}, {}, in the model of {} by the cone of the identity{} ({})", side, dir, self.pp(rn), note2, st.how);
+                        if rn == cur {
+                            if !found.iter().any(|f| (f.from, f.to) == (l1, l2)) {
+                                found.push(Step { cell, from: l1, to: l2, how, inst: st.inst });
+                            }
+                        } else if let Ok(v) = self.cong_step(b, cur, rn, l1, l2, cell) {
+                            for (h, s2, t2, w2) in v {
+                                if found.iter().any(|f| (f.from, f.to) == (s2, t2)) {
+                                    continue;
+                                }
+                                found.push(Step { cell: h, from: s2, to: t2, how: format!("{}; {}", how, w2), inst: st.inst });
+                            }
+                        }
+                        if found.len() >= limit {
+                            return Ok((found, note));
+                        }
+                    }
+                }
+            }
+        }
         Ok((found, note))
     }
 
@@ -827,10 +1117,12 @@ impl Checker {
             }
         }
         if !any {
-            let (_, lsrc, ltgt) = self.lemma_ends(&lem)?;
+            let (_, lsrc0, ltgt0) = self.lemma_ends(&lem)?;
+            // rev(c) is used as c⁻¹ : target → source
+            let (lsrc, ltgt) = if lem.rev { (ltgt0, lsrc0) } else { (lsrc0, ltgt0) };
             let mut msg = format!(
                 "rw: {} : {} -> {} applies nowhere: its source is not in the current source {} and its target is not in the current target {} (as a subterm, or for maps a subpath)",
-                lem.label,
+                if lem.rev { format!("rev({})", lem.label) } else { lem.label.clone() },
                 self.pp(lsrc),
                 self.pp(ltgt),
                 self.pp(left),
@@ -939,6 +1231,227 @@ impl Checker {
         }
         // untrusted like every rw output: the kernel re-checks the term
         self.insert_head_coarse(b, left, right, coarse).ok()
+    }
+
+    /// Λ on cells over a limit (1-dimensional diagram) for a step `st` in
+    /// leg k of the cone `c` (S75(e′)): the cell Λ(c₁) → Λ(c₂) and its ends.
+    /// `c` is the known side (the source when `known_src`). A step in an
+    /// object leg changes the arrow legs at that object: an arrow j : x → y
+    /// has leg c_j : c_y ⇒ c_x ▹ θ_j, so a step at x extends c_j at its
+    /// target when the source side is known, and a step at y extends it at
+    /// its source when the target side is known; the components there are
+    /// coherences. The other orientation is built for the inverse step and
+    /// inverted (so only for invertible steps, and only if the kernel
+    /// accepts LamC as invertible). An arrow at x and y at once is refused.
+    fn lim_lamc(
+        &mut self,
+        bb: BrepId,
+        w: TmId,
+        es: &[Entry],
+        th: &[TmId],
+        c: &[TmId],
+        k: usize,
+        st: &Step,
+        known_src: bool,
+    ) -> R<(TmId, TmId, TmId)> {
+        let n = c.len();
+        let mut ends = vec![];
+        for e in es {
+            ends.push(match self.st.tyd(e.ty).clone() {
+                Ty::Star => None,
+                Ty::Arr(a, x, y) if a == self.st.star => {
+                    match (self.st.tmd(x).clone(), self.st.tmd(y).clone()) {
+                        (Tm::Lvl(x), Tm::Lvl(y)) => Some((x as usize, y as usize)),
+                        _ => return Err("a diagram boundary is not a variable".into()),
+                    }
+                }
+                _ => return Err("the diagram is not 1-dimensional (not in this slice)".into()),
+            });
+        }
+        let obj_k = ends[k].is_none();
+        if obj_k {
+            // which arrows touch k, and whether the known side makes them easy
+            let mut easy = 0;
+            let mut hard = 0;
+            for j in 0..n {
+                if let Some((x, y)) = ends[j] {
+                    if x == k && y == k {
+                        return Err("an arrow of the diagram is a loop at that object, so its leg changes at both ends".into());
+                    }
+                    if x == k {
+                        if known_src { easy += 1 } else { hard += 1 }
+                    } else if y == k {
+                        if known_src { hard += 1 } else { easy += 1 }
+                    }
+                }
+            }
+            if easy > 0 && hard > 0 {
+                // arrows both ways (S75(e″)): with the source known, an arrow
+                // into the object gets the leg inv_r(s) ; c_j and the
+                // component from inv_l(inv_ρ(s)) : id ⇛ s · inv_r(s); with the
+                // target known, the same for the inverse step, inverted
+                let lax = "the object is the source of one arrow and the target of another, so a step that is not invertible extends the cone in neither direction";
+                if known_src {
+                    let ir = self.st.tm(Tm::Des(DesKind::R, st.cell));
+                    self.infer(ir).map_err(|e| format!("{}: {}", lax, e))?;
+                    let rho = self.st.tm(Tm::Des(DesKind::Rho, st.cell));
+                    let e = self.st.tm(Tm::Des(DesKind::L, rho));
+                    self.infer(e).map_err(|e| format!("{}: {}", lax, e))?;
+                    return self.lim_lamc_easy(bb, w, es, th, c, k, st, true, &ends, Some((ir, e)));
+                }
+                let inv = self.st.tm(Tm::Des(DesKind::L, st.cell));
+                self.infer(inv).map_err(|e| format!("{}: {}", lax, e))?;
+                let rs = Step { cell: inv, from: st.to, to: st.from, how: String::new(), inst: st.inst };
+                let (lc, a, b2) = self.lim_lamc(bb, w, es, th, c, k, &rs, true)?;
+                let d = self.st.tm(Tm::Des(DesKind::L, lc));
+                self.infer(d).map_err(|e| format!("Λ on cells of the inverse step is not invertible: {}", e))?;
+                return Ok((d, b2, a));
+            }
+            if hard > 0 {
+                // build the reverse for the inverse step, then invert it
+                let inv = self.st.tm(Tm::Des(DesKind::L, st.cell));
+                self.infer(inv).map_err(|e| format!("the cone extends only the other way, and the step is not invertible: {}", e))?;
+                let rs = Step { cell: inv, from: st.to, to: st.from, how: String::new(), inst: st.inst };
+                let (lc, a, b2) = self.lim_lamc_easy(bb, w, es, th, c, k, &rs, !known_src, &ends, None)?;
+                let d = self.st.tm(Tm::Des(DesKind::L, lc));
+                self.infer(d).map_err(|e| format!("Λ on cells of the inverse step is not invertible: {}", e))?;
+                return Ok((d, b2, a));
+            }
+        }
+        self.lim_lamc_easy(bb, w, es, th, c, k, st, known_src, &ends, None)
+    }
+
+    fn lim_lamc_easy(
+        &mut self,
+        bb: BrepId,
+        w: TmId,
+        _es: &[Entry],
+        th: &[TmId],
+        c: &[TmId],
+        k: usize,
+        st: &Step,
+        known_src: bool,
+        ends: &[Option<(usize, usize)>],
+        back: Option<(TmId, TmId)>,
+    ) -> R<(TmId, TmId, TmId)> {
+        let n = c.len();
+        let mut c1 = c.to_vec();
+        let mut c2 = c.to_vec();
+        c1[k] = st.from;
+        c2[k] = st.to;
+        let mut m = vec![SK; n];
+        for j in 0..n {
+            if ends[j].is_none() {
+                m[j] = if j == k { st.cell } else { self.id(c[j])? };
+            }
+        }
+        if ends[k].is_none() {
+            for j in 0..n {
+                if let Some((x, y)) = ends[j] {
+                    if known_src && x == k {
+                        let wr = self.whisk_r(st.cell, th[j])?;
+                        c2[j] = self.comp(c[j], wr)?;
+                    } else if !known_src && y == k {
+                        c1[j] = self.comp(st.cell, c[j])?;
+                    } else if known_src && y == k {
+                        if let Some((ir, _)) = back {
+                            c2[j] = self.comp(ir, c[j])?;
+                        }
+                    }
+                }
+            }
+        }
+        for j in 0..n {
+            if let Some((x, y)) = ends[j] {
+                let wr = self.whisk_r(m[x], th[j])?;
+                let l = self.comp(c1[j], wr)?;
+                let r = self.comp(m[y], c2[j])?;
+                let tl = self.infer(l)?;
+                let want = self.st.arr(tl, l, r);
+                // whiskering an identity component is an identity: that
+                // coherence (over m_x's boundary and θ_j alone) first
+                let mut lems = vec![];
+                if Some(m[x]) == self.id(c1[x]).ok() && m[x] == self.id(c2[x])? {
+                    let idc = self.comp(c1[x], th[j])?;
+                    let idw = self.id(idc)?;
+                    let tw = self.infer(wr)?;
+                    let gw = self.st.arr(tw, wr, idw);
+                    if let Ok(cw) = self.fill(gw) {
+                        lems.push(Lemma { label: "whisker-unit".into(), cell: cw, metas: vec![], shown: vec![], nth: None, rev: false });
+                    }
+                }
+                let into_k = ends[k].is_none() && known_src && y == k && x != k;
+                m[j] = if let (true, Some((_, e))) = (into_k, back) {
+                    lems.push(Lemma { label: "inverse law".into(), cell: e, metas: vec![], shown: vec![], nth: None, rev: false });
+                    self.rewrite(want, &lems).map_err(|e| format!("the component at arrow leg {} (inverse law) is not built: {}", j + 1, e))?.0
+                } else if j == k {
+                    lems.push(Lemma { label: "step".into(), cell: st.cell, metas: vec![], shown: vec![], nth: None, rev: false });
+                    self.rewrite(want, &lems).map_err(|e| format!("the component at the arrow leg is not built: {}", e))?.0
+                } else {
+                    match self.fill(want).or_else(|e| if lems.is_empty() { Err(e) } else { self.rewrite(want, &lems).map(|x| x.0) }) {
+                        Ok(t) => t,
+                        Err(e) => {
+                            // the legs, the step and their boundaries kept whole
+                            let mut coarse: std::collections::HashSet<TmId> = Default::default();
+                            for &f in c.iter().chain([st.cell, c1[j], c2[j]].iter()) {
+                                coarse.insert(f);
+                                if let Ok(ft) = self.infer(f) {
+                                    if let Ty::Arr(_, a, b2) = self.st.tyd(ft).clone() {
+                                        coarse.insert(a);
+                                        coarse.insert(b2);
+                                    }
+                                }
+                            }
+                            self.insert_head_coarse(tl, l, r, coarse)
+                                .map_err(|e2| format!("the component at arrow leg {} is not a coherence: {} (kept whole: {})", j + 1, e, e2))?
+                        }
+                    }
+                };
+            }
+        }
+        let mut args = c1.clone();
+        args.extend(c2.iter().copied());
+        args.extend(m);
+        let lc = self.st.tm(Tm::LamC(bb, w, args));
+        let lt = self.infer(lc)?;
+        let Ty::Arr(_, l1, l2) = self.st.tyd(lt).clone() else { return Err("LamC is not a cell".into()) };
+        Ok((lc, l1, l2))
+    }
+
+    /// For the trace of a step in leg (or model entry) k: the other legs it
+    /// moved, and whether it went through the inverse step.
+    fn moved_note(&self, a: &[TmId], b: &[TmId], k: usize, cell: TmId, what: &str) -> String {
+        let moved: Vec<String> = (0..a.len().min(b.len())).filter(|&j| j != k && a[j] != b[j]).map(|j| (j + 1).to_string()).collect();
+        let mut v = vec![];
+        if !moved.is_empty() {
+            let w = if moved.len() == 1 { what.trim_end_matches('s').replace("entrie", "entry") } else { what.to_string() };
+            v.push(format!("also moving {} {}", w, moved.join(", ")));
+        }
+        if matches!(self.st.tmd(cell), Tm::Des(DesKind::L, _)) {
+            v.push("built for the inverse step and inverted".to_string());
+        }
+        if v.is_empty() { String::new() } else { format!("; {}", v.join("; ")) }
+    }
+
+    /// The distinct heads made by insertion that occur in t and are not in
+    /// `before` (the heads inserted before this producer call).
+    pub fn inserted_in(&self, t: TmId, before: &std::collections::HashSet<HeadId>) -> u64 {
+        let mut seen = std::collections::HashSet::new();
+        let mut hs = std::collections::HashSet::new();
+        let mut st = vec![t];
+        while let Some(x) = st.pop() {
+            if !seen.insert(x) {
+                continue;
+            }
+            let (n, ch) = self.tm_split(x);
+            if let Tm::Coh(h, _) = n {
+                if self.inserted_heads.contains(&h) && !before.contains(&h) {
+                    hs.insert(h);
+                }
+            }
+            st.extend(ch);
+        }
+        hs.len() as u64
     }
 
     /// The factors of a cell along its top: a map's atoms (its strict normal

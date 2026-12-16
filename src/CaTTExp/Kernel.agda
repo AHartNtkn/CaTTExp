@@ -269,6 +269,10 @@ baseMarks (kb (brep kEtaI  _))   y Δ = minv ∷ []
 baseMarks (kb (brep kCone  _))   y Δ = minv ∷ []
 baseMarks (kb (brep kConeI _))   y Δ = minv ∷ []
 baseMarks (kg (gGsq _))          y Δ = minv ∷ []
+baseMarks (kr RKind.rBeta  _ _)   y Δ = minv ∷ []
+baseMarks (kr RKind.rBetaI _ _)   y Δ = minv ∷ []
+baseMarks (kr RKind.rEta   _ _)   y Δ = minv ∷ []
+baseMarks (kr RKind.rEtaI  _ _)   y Δ = minv ∷ []
 baseMarks (kb (brep kAll Θ))     y Δ = if isPt Θ then allMarks Δ else []
 baseMarks (kb (brep kLam Θ))     y Δ = if isPt Θ then lamMarks Δ else []
 baseMarks _                      y Δ = []
@@ -518,7 +522,13 @@ fstabEq (kg (gGin _)) y Δ σ l = refl
 fstabEq (kg (gGsq _)) y Δ σ l = refl
 fstabEq (kl _)        y Δ σ l = refl
 fstabEq (ka _ _ _)    y Δ σ l = refl
-fstabEq (kr _ _ _)    y Δ σ l = refl
+fstabEq (kr RKind.rAll   _ _) y Δ σ l = refl
+fstabEq (kr RKind.rLeg   _ _) y Δ σ l = refl
+fstabEq (kr RKind.rLam   _ _) y Δ σ l = refl
+fstabEq (kr RKind.rBeta  _ _) y Δ σ l = refl
+fstabEq (kr RKind.rBetaI _ _) y Δ σ l = refl
+fstabEq (kr RKind.rEta   _ _) y Δ σ l = refl
+fstabEq (kr RKind.rEtaI  _ _) y Δ σ l = refl
 
 -- Reflexivity of syntactic equality for this interface (for fistab).
 private

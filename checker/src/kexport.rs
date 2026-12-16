@@ -176,8 +176,205 @@ impl KExport {
                 self.tm(ck, cx, t, sh, loc)?,
                 self.tm(ck, cx, u, sh, loc)?
             )),
-            Ty::Multi(..) => Err("multimap types (S1′ export not yet written)".into()),
+            // S1′: (X₁ … Xₙ ▸ Z) is read as ⟪X₁ … Xₙ⟫ → Z (BrepGB)
+            Ty::Multi(xs, z) => {
+                let l = self.lst(ck, cx, &xs, sh, loc)?;
+                let z = self.tm(ck, cx, z, sh, loc)?;
+                Ok(format!("(arr ⋆ {l} {z})"))
+            }
         }
+    }
+
+    /// The boundary terms of a type, objects first; a multimap base
+    /// (X₁ … Xₙ ▸ Z) contributes ⟪X₁ … Xₙ⟫ and Z (S1′).
+    fn sphere(&mut self, ck: &mut Checker, cx: &Cx, a: TyId, sh: u32, loc: u32) -> R<Vec<String>> {
+        match ck.st.tyd(a).clone() {
+            Ty::Star => Ok(vec![]),
+            Ty::Arr(b, s, t) => {
+                let mut v = self.sphere(ck, cx, b, sh, loc)?;
+                v.push(self.tm(ck, cx, s, sh, loc)?);
+                v.push(self.tm(ck, cx, t, sh, loc)?);
+                Ok(v)
+            }
+            Ty::Multi(xs, z) => Ok(vec![self.lst(ck, cx, &xs, sh, loc)?, self.tm(ck, cx, z, sh, loc)?]),
+        }
+    }
+
+    /// ⟪S₁ … S_k⟫ (BrepMM's lstT: a single object is itself).
+    fn lst(&mut self, ck: &mut Checker, cx: &Cx, xs: &[TmId], sh: u32, loc: u32) -> R<String> {
+        let ss: Vec<String> = xs.iter().map(|&x| self.tm(ck, cx, x, sh, loc)).collect::<R<_>>()?;
+        Ok(Self::lst_s(&ss))
+    }
+
+    fn lst_s(ss: &[String]) -> String {
+        if ss.len() == 1 {
+            return ss[0].clone();
+        }
+        format!("(bnd (kl {}) 0 ε {})", ss.len(), Self::sub_s(ss))
+    }
+
+    fn sub_s(ss: &[String]) -> String {
+        let mut s = String::from("⟨⟩");
+        for y in ss {
+            s = format!("({} ,ₛ {})", s, y);
+        }
+        s
+    }
+
+    /// The operation parts (inputs, output) of a map or multimap type.
+    fn op_parts(ck: &mut Checker, ty: TyId) -> Option<(Vec<TmId>, TmId)> {
+        match ck.st.tyd(ty).clone() {
+            Ty::Multi(xs, z) => Some((xs, z)),
+            Ty::Arr(a, x, z) if a == ck.st.star => Some((vec![x], z)),
+            _ => None,
+        }
+    }
+
+    fn shape(row_left: bool) -> &'static str {
+        if row_left { "((1 , 0) ∷ [])" } else { "((0 , 1) ∷ [])" }
+    }
+
+    /// TθH a c: the entry tags of A\C and C/A (L- or R-tag a, T-tag c),
+    /// at depth sh + 1.
+    fn tel_h(&mut self, ck: &mut Checker, cx: &Cx, a: TmId, c: TmId, sh: u32, loc: u32) -> R<String> {
+        let star = ck.st.star;
+        let ta = self.tag(ck, cx, star, a, sh + 1, loc)?;
+        let tc = self.tag(ck, cx, star, c, sh + 1, loc)?;
+        Ok(format!("((ε ▸ {ta}) ▸ {tc})"))
+    }
+
+    /// TθW W: (X : ⋆, m : W → X) ▸ tag ⋆ X, W given at depth sh + 1.
+    fn tel_w(w: &str) -> String {
+        format!("(((ε ▸ ⋆) ▸ (arr ⋆ {w} (bvar 0 0))) ▸ (arr ⋆ (bvar 0 0) (bvar 0 0)))")
+    }
+
+    /// Chapter 8's formers as BrepMM terms (S1′; the translation of
+    /// CaTTExp.Binder.BrepGB, with ⊤ for the unit as the native checker
+    /// has it).
+    fn mm_tm(&mut self, ck: &mut Checker, cx: &Cx, k: Mm, a: &[TmId], sh: u32, loc: u32) -> R<String> {
+        let star = ck.st.star;
+        match k {
+            Mm::Tensor => {
+                let w = self.lst(ck, cx, a, sh + 1, loc)?;
+                Ok(Self::bnd("kAll", "pt", 0, &Self::tel_w(&w), "⟨⟩"))
+            }
+            Mm::LRes | Mm::RRes => {
+                // A\C: args [A, C]; C/A: args [C, A]
+                let (aa, cc) = if k == Mm::LRes { (a[0], a[1]) } else { (a[1], a[0]) };
+                let tel = self.tel_h(ck, cx, aa, cc, sh, loc)?;
+                Ok(format!("(bnd (kr rAll {} 0) 0 {tel} ⟨⟩)", Self::shape(k == Mm::LRes)))
+            }
+            Mm::EvL | Mm::EvR => {
+                let tel = self.tel_h(ck, cx, a[0], a[1], sh, loc)?;
+                Ok(format!("(bnd (kr rLeg {} 0) 0 {tel} ⟨⟩)", Self::shape(k == Mm::EvL)))
+            }
+            Mm::Pair => {
+                let w = self.lst(ck, cx, a, sh + 1, loc)?;
+                let tel = format!("(({} ▸ (arr ⋆ {w} {w})) ▸ (arr (arr ⋆ {w} (bvar 0 0)) (bvar 0 1) (bvar 0 1)))", Self::tel_w(&w));
+                Ok(Self::bnd("kLam", "pt", 0, &tel, "⟨⟩"))
+            }
+            Mm::Tt => {
+                // ⟪⟫ → ⊤: Λ into lim_ε with no components
+                let w = Self::lst_s(&[]);
+                Ok(Self::bnd("kLam", "P.ε", 0, &format!("(ε ▸ (arr ⋆ {w} {w}))"), "⟨⟩"))
+            }
+            Mm::Comp => self.mcomp(ck, cx, a, sh, loc),
+            Mm::CutC(row) | Mm::CutE(row) => {
+                let cut = matches!(k, Mm::CutC(_));
+                let b = a[0];
+                if ck.st.has_dangling_bvar(b) {
+                    return Err("a cut under a binder (its type is not computed here)".into());
+                }
+                let tb = ck.infer(b)?;
+                let (ins, z) = Self::op_parts(ck, tb).ok_or("a cut's ball is not an operation")?;
+                let n = ins.len();
+                match row {
+                    Row::L | Row::R => {
+                        let left = row == Row::L;
+                        let (aa, phi): (TmId, Vec<TmId>) =
+                            if left { (ins[0], ins[1..].to_vec()) } else { (ins[n - 1], ins[..n - 1].to_vec()) };
+                        let mut tel = self.tel_h(ck, cx, aa, z, sh, loc)?;
+                        for &x in &phi {
+                            let t = self.tag(ck, cx, star, x, sh + 1, loc)?;
+                            tel = format!("({tel} ▸ {t})");
+                        }
+                        let src = self.lst(ck, cx, &ins, sh + 1, loc)?;
+                        let zs = self.tm(ck, cx, z, sh + 1, loc)?;
+                        let bs = self.tm(ck, cx, b, sh + 1, loc)?;
+                        tel = format!("({tel} ▸ (arr (arr ⋆ {src} {zs}) {bs} {bs}))");
+                        let rk = if cut { "rLam" } else { "rBeta" };
+                        Ok(format!("(bnd (kr {rk} {} {}) 0 {tel} ⟨⟩)", Self::shape(left), phi.len()))
+                    }
+                    Row::Pair(0) if n == 2 => {
+                        let w = self.lst(ck, cx, &ins, sh + 1, loc)?;
+                        let zs = self.tm(ck, cx, z, sh, loc)?;
+                        let bs = self.tm(ck, cx, b, sh, loc)?;
+                        let args = Self::sub_s(&[zs, bs]);
+                        if cut {
+                            Ok(Self::bnd("kLeg", "pt", 0, &Self::tel_w(&w), &args))
+                        } else {
+                            let tel = format!("(({} ▸ (arr ⋆ {w} {w})) ▸ (arr (arr ⋆ {w} (bvar 0 0)) (bvar 0 1) (bvar 0 1)))", Self::tel_w(&w));
+                            Ok(Self::bnd("kBeta", "pt", 0, &tel, &args))
+                        }
+                    }
+                    Row::Pair(_) => Err("a pair row at an inner slot (needs the slot-action coherence: BrepGB scope)".into()),
+                    Row::Unit(_) => Err("the unit row (native ⊤ against BrepGB's I; inner slot)".into()),
+                }
+            }
+            _ => unreachable!(),
+        }
+    }
+
+    /// Planar substitution f ∘ (g₁, …, gₙ), as one-slot actions left to
+    /// right: ⟪L, g_j, R⟫ ; – at each slot whose argument is not an
+    /// identity (BrepGB's f ∘ (1_L, g, 1_R) ↦ ⟪L, g, R⟫ ; f, iterated).
+    fn mcomp(&mut self, ck: &mut Checker, cx: &Cx, a: &[TmId], sh: u32, loc: u32) -> R<String> {
+        let id0 = ck.canon["id0"];
+        let mut parts = vec![];
+        for &x in a {
+            if ck.st.has_dangling_bvar(x) {
+                return Err("a planar substitution under a binder (its type is not computed here)".into());
+            }
+            let t = ck.infer(x)?;
+            parts.push(Self::op_parts(ck, t).ok_or("the slot action on cells (BrepMM: not encoded)")?);
+        }
+        let (fins, z) = parts[0].clone();
+        let zs = self.tm(ck, cx, z, sh, loc)?;
+        let mut cur = self.tm(ck, cx, a[0], sh, loc)?;
+        let mut done: Vec<String> = vec![];
+        for j in 1..a.len() {
+            let g = a[j];
+            let (gins, gout) = parts[j].clone();
+            let is_id = matches!(ck.st.tmd(g), Tm::Coh(h, _) if *h == id0);
+            if is_id {
+                done.push(self.tm(ck, cx, gout, sh, loc)?);
+                continue;
+            }
+            let l = done.clone();
+            let phi: Vec<String> = gins.iter().map(|&x| self.tm(ck, cx, x, sh, loc)).collect::<R<_>>()?;
+            let s = self.tm(ck, cx, gout, sh, loc)?;
+            let r: Vec<String> = fins[j..].iter().map(|&x| self.tm(ck, cx, x, sh, loc)).collect::<R<_>>()?;
+            let gs = self.tm(ck, cx, g, sh, loc)?;
+            let act = if l.is_empty() && r.is_empty() {
+                gs
+            } else {
+                let mut all = l.clone();
+                all.extend(phi.iter().cloned());
+                all.push(s.clone());
+                all.extend(r.iter().cloned());
+                all.push(gs);
+                format!("(bnd (ka {} {} {}) 0 ε {})", l.len(), phi.len(), r.len(), Self::sub_s(&all))
+            };
+            let mut src = l.clone();
+            src.extend(phi.iter().cloned());
+            src.extend(r.iter().cloned());
+            let mut tgt = l.clone();
+            tgt.push(s);
+            tgt.extend(r.iter().cloned());
+            cur = format!("(MMC.comp {act} (arr ⋆ {} {}) {zs} {cur})", Self::lst_s(&src), Self::lst_s(&tgt));
+            done.extend(phi);
+        }
+        Ok(cur)
     }
 
     fn sub(&mut self, ck: &mut Checker, cx: &Cx, ts: &[TmId], sh: u32, loc: u32) -> R<String> {
@@ -282,15 +479,15 @@ impl KExport {
                 }
                 let tx = ck.infer(x)?;
                 let n = ck.st.ty_dim(tx);
-                let mut args = ck.sphere_args(tx);
-                args.push(x);
+                let mut args = self.sphere(ck, cx, tx, sh, loc)?;
+                args.push(self.tm(ck, cx, x, sh, loc)?);
                 let k = match k {
                     DesKind::L => "linvK",
                     DesKind::R => "rinvK",
                     DesKind::Lam => "unitLK",
                     DesKind::Rho => "unitRK",
                 };
-                let s = self.sub(ck, cx, &args, sh, loc)?;
+                let s = Self::sub_s(&args);
                 Ok(format!("(bnd (kd (des {k} {n})) 0 ε {s})"))
             }
             Tm::Obj(b) => {
@@ -372,7 +569,7 @@ impl KExport {
                     };
                     Ok(format!("(bnd (kg {f}) 0 {tel} ⟨⟩)"))
                 }
-                _ => Err("chapter 8 terms (S1′ export not yet written)".into()),
+                _ => self.mm_tm(ck, cx, k, &a, sh, loc),
             },
         }
     }
@@ -501,6 +698,7 @@ impl KExport {
                     todo.extend(cells);
                 }
                 Tm::Eta(_, _, f) => todo.push(f),
+                Tm::MM(_, a) => todo.extend(a),
                 _ => {}
             }
             if ck.st.has_dangling_bvar(t) {
@@ -551,7 +749,7 @@ impl KExport {
         writeln!(s, "open import CaTTExp.Binder.Syntax K KF").unwrap();
         writeln!(s, "open import CaTTExp.Binder.Brep using (brep; pt; kAll; kLeg; kLam; kBeta; kBetaI; kEta; kEtaI; kCone; kConeI)").unwrap();
         writeln!(s, "open import CaTTExp.Binder.Des using (des; linvK; rinvK; unitLK; unitRK)").unwrap();
-        writeln!(s, "open import CaTTExp.Binder.Desc0 using (gGlue; gGp; gAsc; gGin; gGsq)\n").unwrap();
+        writeln!(s, "open import CaTTExp.Binder.Desc0 using (gGlue; gGp; gAsc; gGin; gGsq)\nopen import CaTTExp.Binder.BrepMM using (module RKind)\nopen RKind\n").unwrap();
         writeln!(s, "_==B_ : Bool → Bool → Bool\ntrue  ==B b = b\nfalse ==B b = not b\n").unwrap();
         s.push_str(&self.defs);
         s.push_str(&self.claims);

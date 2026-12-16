@@ -259,46 +259,48 @@ module Ops (σ : Sub) where
   <-irr : ∀ {n} → n < n → ⊥
   <-irr (s<s p) = <-irr p
 
-  glueTy-dim : ∀ am ap Tc qm qp pm pp X A →
-    glueTy am ap Tc qm qp pm pp X ≡ just A → dim Tc < dim X
-  glueTy-dim am ap Tc qm qp pm pp (op _) A ()
-  glueTy-dim am ap Tc qm qp pm pp (hom m g U s t) A e
-    with eqTy U Tc ∧ eqTm s qm ∧ eqTm t qp in b
+  glueTy-dim : ∀ am ap gl Tc qm qp pm pp X A →
+    glueTy am ap gl Tc qm qp pm pp X ≡ just A → dim Tc < dim X
+  glueTy-dim am ap gl Tc qm qp pm pp (op _) A ()
+  glueTy-dim am ap gl Tc qm qp pm pp (hom m g U s t) A e
+    with eqTy U Tc ∧ eqTm s qm ∧ eqTm t qp ∧ (g ==ℕ gl) in b
   ... | true  = subst (λ k → k < suc (dim U))
                   (cong dim (eqTy-sound U Tc (∧-fst (≡→T b)))) (n<sn (dim U))
-  ... | false with bind-inv (glueTy am ap Tc qm qp pm pp U) e
-  ... | U′ , e1 , _ = <-suc (glueTy-dim am ap Tc qm qp pm pp U U′ e1)
+  ... | false with bind-inv (glueTy am ap gl Tc qm qp pm pp U) e
+  ... | U′ , e1 , _ = <-suc (glueTy-dim am ap gl Tc qm qp pm pp U U′ e1)
 
-  glueTy-sY : ∀ am ap Tc qm qp pm pp X A →
-    glueTy am ap Tc qm qp pm pp X ≡ just A →
-    glueTy (sT σ am) (sT σ ap) (sY σ Tc) (sT σ qm) (sT σ qp) (sT σ pm) (sT σ pp) (sY σ X)
+  glueTy-sY : ∀ am ap gl Tc qm qp pm pp X A →
+    glueTy am ap gl Tc qm qp pm pp X ≡ just A →
+    glueTy (sT σ am) (sT σ ap) gl (sY σ Tc) (sT σ qm) (sT σ qp) (sT σ pm) (sT σ pp) (sY σ X)
       ≡ just (sY σ A)
-  glueTy-sY am ap Tc qm qp pm pp (op _) A ()
-  glueTy-sY am ap Tc qm qp pm pp (hom m g U s t) A e
-    with eqTy U Tc ∧ eqTm s qm ∧ eqTm t qp in b
+  glueTy-sY am ap gl Tc qm qp pm pp (op _) A ()
+  glueTy-sY am ap gl Tc qm qp pm pp (hom m g U s t) A e
+    with eqTy U Tc ∧ eqTm s qm ∧ eqTm t qp ∧ (g ==ℕ gl) in b
   ... | true with e
   ... | refl =
     let p  = ≡→T b
         p1 = ∧-fst p
         p2 = ∧-snd {eqTy U Tc} p
         p3 = ∧-fst p2
-        p4 = ∧-snd {eqTm s qm} p2
+        p2′ = ∧-snd {eqTm s qm} p2
+        p4 = ∧-fst p2′
+        p5 = ∧-snd {eqTm t qp} p2′
     in subst (λ c → (if c then just (hom m g (sY σ Tc) (sT σ pm) (sT σ pp))
-                        else (glueTy (sT σ am) (sT σ ap) (sY σ Tc) (sT σ qm) (sT σ qp)
+                        else (glueTy (sT σ am) (sT σ ap) gl (sY σ Tc) (sT σ qm) (sT σ qp)
                                 (sT σ pm) (sT σ pp) (sY σ U) >>= λ U′ →
                               just (hom m g U′ (glue (sT σ am) (sT σ s) (sT σ ap))
                                                (glue (sT σ am) (sT σ t) (sT σ ap)))))
                        ≡ just (hom m g (sY σ Tc) (sT σ pm) (sT σ pp)))
-             (sym (T→≡ (∧-intro (eqTy-sY U Tc p1) (∧-intro (eqTm-sT s qm p3) (eqTm-sT t qp p4)))))
+             (sym (T→≡ (∧-intro (eqTy-sY U Tc p1) (∧-intro (eqTm-sT s qm p3) (∧-intro (eqTm-sT t qp p4) p5)))))
              refl
-  glueTy-sY am ap Tc qm qp pm pp (hom m g U s t) A e | false
-    with bind-inv (glueTy am ap Tc qm qp pm pp U) e
+  glueTy-sY am ap gl Tc qm qp pm pp (hom m g U s t) A e | false
+    with bind-inv (glueTy am ap gl Tc qm qp pm pp U) e
   ... | U′ , e1 , refl
     rewrite eqTy-false (sY σ U) (sY σ Tc)
               (λ d → <-irr (subst (λ k → dim Tc < k)
                                (trans (sym (dim-sY U)) (trans d (dim-sY Tc)))
-                               (glueTy-dim am ap Tc qm qp pm pp U U′ e1)))
-          | glueTy-sY am ap Tc qm qp pm pp U U′ e1 = refl
+                               (glueTy-dim am ap gl Tc qm qp pm pp U U′ e1)))
+          | glueTy-sY am ap gl Tc qm qp pm pp U U′ e1 = refl
 
   nrefl : ∀ n → (n ==ℕ n) ≡ true
   nrefl n = T→≡ (==ℕ-refl n)
@@ -311,7 +313,7 @@ module Ops (σ : Sub) where
                      | eqTy-sound Tc Tc′ (∧-snd {g ==ℕ g′} p)
                      | nrefl g′
                      | T→≡ (eqTy-refl (sY σ Tc′)) =
-    glueTy-sY am ap Tc′ qm qp pm pp tx A e1
+    glueTy-sY am ap g′ Tc′ qm qp pm pp tx A e1
   glueTop-sY am ap (op _)              _                       tx A ()
   glueTop-sY am ap (hom dir _ _ _ _)   _                       tx A ()
   glueTop-sY am ap (hom inv _ _ _ _)   (op _)                  tx A ()

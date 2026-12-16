@@ -9,8 +9,9 @@
 --     cell (the boundary is whiskered and the time-slot gap is moved
 --     by the number of inputs to its left);
 --   * glue a⁻ x a⁺ adjoins invertible collars a± : p± ≅ q± to a cell x
---     whose faces at the collars' level are q⁻, q⁺ (this is an L-core
---     composite; its typing rule is stated here, not derived from L);
+--     whose faces at the collars' level are q⁻, q⁺, that level having
+--     the collars' gap (this is an L-core composite; its typing rule is
+--     stated here, not derived from L);
 --   * here t e φs ts, goal e of template t at the instance (φs, ts), has
 --     the substituted goal type when t satisfies the template side
 --     conditions (okT), the lists cover the template's variables, and
@@ -85,18 +86,25 @@ compTy f gs (op Mf) tgs with countHom tgs ==ℕ 0 | countHom tgs ==ℕ 1 | first
 compTy f gs tf@(hom _ _ _ _ _) tgs =
   if countHom tgs ==ℕ 0 then liftF gs (map baseM tgs) tf else nothing
 
--- adjoin collars a⁻ : pm ≅ qm and a⁺ : pp ≅ qp (both of type Tc) to x
-glueTy : Tm → Tm → CTy → Tm → Tm → Tm → Tm → CTy → Maybe CTy
-glueTy am ap Tc qm qp pm pp (op _) = nothing
-glueTy am ap Tc qm qp pm pp (hom m g U s t) =
-  if eqTy U Tc ∧ eqTm s qm ∧ eqTm t qp
+-- adjoin collars a⁻ : pm ≅ qm and a⁺ : pp ≅ qp (both of type Tc, at
+-- gap gl) to x.  The level of x at which the collars attach must have
+-- the collars' gap: the glued cell is the composite a⁻ ; x ; (a⁺)⁻¹
+-- (whiskered when x is higher), which needs all three cells at one gap.
+-- Above dimension 1 the cell types force this; for collars of
+-- dimension 1 (Tc = op M) it is a side condition.  Under the flat
+-- reading of inv it is never used; the strict reading needs it
+-- (Inv/Soundness.agda).
+glueTy : Tm → Tm → Nat → CTy → Tm → Tm → Tm → Tm → CTy → Maybe CTy
+glueTy am ap gl Tc qm qp pm pp (op _) = nothing
+glueTy am ap gl Tc qm qp pm pp (hom m g U s t) =
+  if eqTy U Tc ∧ eqTm s qm ∧ eqTm t qp ∧ (g ==ℕ gl)
   then just (hom m g Tc pm pp)
-  else (glueTy am ap Tc qm qp pm pp U >>= λ U′ →
+  else (glueTy am ap gl Tc qm qp pm pp U >>= λ U′ →
         just (hom m g U′ (glue am s ap) (glue am t ap)))
 
 glueTop : Tm → Tm → CTy → CTy → CTy → Maybe CTy
 glueTop am ap (hom inv g Tc pm qm) (hom inv g′ Tc′ pp qp) tx =
-  if (g ==ℕ g′) ∧ eqTy Tc Tc′ then glueTy am ap Tc qm qp pm pp tx else nothing
+  if (g ==ℕ g′) ∧ eqTy Tc Tc′ then glueTy am ap g Tc qm qp pm pp tx else nothing
 glueTop _ _ _ _ _ = nothing
 
 ------------------------------------------------------------------------

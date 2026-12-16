@@ -81,10 +81,15 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   With the insert pragma, mismatches along the left and right rows get
   implicit currying (Q8.3).
 
+- **DESC₀, first slice.** Over a discrete colimit `Mu{ (X : *) (i_j : A_j -> X) … }`
+  with `grpd 1` pieces A_j (Lemma G0): `glue(S; E1, p1, …)`, `gp`, `gin(pJ; …)`,
+  `gsq(pJ; …)` (inv), and `gcmp(pJ; …)`, the comparison into the pullback,
+  which is inv (`16-desc`).
+
 Not in the slice: diagrams of dimension ≥ 3 and β/η/Λ on cells over
 2-dimensional ones, BREP with both Δ and Φ general, cone components at cell
 variables over cells, coproducts, ⊗ and cotensors in operation sources,
-chapter 8's inner-gap cells, probe pair row, gap marks and n ≥ 1 cuts, DESC, the evidence layer and (INV-clock).
+chapter 8's inner-gap cells, probe pair row, gap marks and n ≥ 1 cuts, DESC beyond discrete colimits with groupoid pieces (and DESC_{k≥1}, DESC-univ, DESC-tr), the evidence layer and (INV-clock).
 
 ## Input syntax
 
@@ -119,7 +124,7 @@ fail coh name ... : TYPE        -- a head that must be rejected
   surface tests (`10-surface`), coherence insertion (`11-insertion`, and
   `12-nat-insert`, which is `05-nat` without its hand-written coherences),
   binary trees (`13-trees`), 2-dimensional limit diagrams
-  (`14-diagrams`) and multimaps (`15-multimaps`), each with negative controls.
+  (`14-diagrams`) multimaps (`15-multimaps`) and descent (`16-desc`), each with negative controls.
 - `bench/gen.py`: scaling families (n-ary associativity, padded interchanger,
   ℕ addition by b β-steps).
 - `agda/`: the Agda library for the generated cross-check module.

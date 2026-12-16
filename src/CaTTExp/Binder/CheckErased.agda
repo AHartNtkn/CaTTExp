@@ -11,7 +11,7 @@
 -- derivation tree of a large term in memory (CheckWith's `checkSub`
 -- keeps every entry's derivation alive until the term is done).
 --
--- `inferE-sound` turns a result into an ordinary (erased) derivation;
+-- `tyE-sound` turns a result into an ordinary (erased) derivation;
 -- `agreeE`-style uses only read the type.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude

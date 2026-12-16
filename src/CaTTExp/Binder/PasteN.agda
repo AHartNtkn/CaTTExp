@@ -24,7 +24,7 @@
 --
 -- Nothing here is proved well typed: it is a term builder, and the
 -- certified checker checks the result. For k = 1 the chain functions
--- give exactly Paste3's terms.
+-- are written to give Paste3's terms (design intent, not tested).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Signature

@@ -15,8 +15,8 @@
 -- CaTTExp.Binder.CheckErased, CheckWith with its derivations marked
 -- @0: Agda checks every derivation it returns, the compiled code drops
 -- them (CheckWith keeps a term's whole derivation tree alive while it
--- checks, more than 11 GB on these terms; CheckErased stays at tens of
--- MB). The Bools are evaluated by the compiled run
+-- checks, more than 11 GB on these terms; CheckErased needs up to
+-- about 540 MB for J1 and about 4 GB for uni). The Bools are evaluated by the compiled run
 -- tools/agda-run/BrepJ1CellRun.agda.
 --
 -- Examples: d : c ⇛ c and d : c ⇛ c′ over z ; s ⇒ z (composite

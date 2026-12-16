@@ -372,7 +372,6 @@ import CaTTExp.Binder.BrepUniYGen
 import CaTTExp.Binder.BrepUniYTr
 import CaTTExp.Binder.BrepUniYExamples
 import CaTTExp.Binder.CheckErased
-import CaTTExp.Binder.PasteN
 import CaTTExp.Binder.BrepInitJ1Cell
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).

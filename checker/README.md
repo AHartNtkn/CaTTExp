@@ -1,0 +1,88 @@
+# kcheck: a native checker for a slice of the kernel
+
+`kcheck` type-checks files of kernel terms for a concrete slice of the
+two-tier L kernel (spec chapters 1–3, 6 and 9). It is a **native, untrusted**
+implementation in the sense of `notes/trust-policy.md`: the certified Agda
+checker is the reference, and `cross-check.sh` tests this one against it
+(ledger S62(b)). Findings and measurements are in `notes/kernel-checker.md`.
+
+```
+cargo build --release
+./target/release/kcheck vignettes/05-nat.ktt          # one line per item
+./target/release/kcheck --quiet vignettes/*.ktt       # failures and totals only
+./target/release/kcheck --md FILE                     # a markdown table
+./target/release/kcheck --agda OUT.agda FILE...       # export heads for the cross-check
+./target/release/kcheck --lam-inv vignettes/proposed/lam-inv.ktt   # the proposed (LAM-inv) clause
+./cross-check.sh                                      # run the Agda cross-check (≈ 1 min)
+python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
+```
+
+## The slice
+
+- **Core.** CaTT with coh over pasting contexts; the side condition is
+  two-tier L's, decided in the free Gray-enriched category 𝔉(Γ) by Steiner
+  supports, in the variable form of spec ch. 2: coherence case (equal
+  downward-closed images, every non-object variable used; a nested
+  coherence-case coh is an identity) or operation case (dim A = dim Γ,
+  supports' closures are the boundaries of the total cell). This is the side
+  condition `sideG` of `Gray/SupportG ∅ ccV` (`Gray/CohCaseVarSound.agda`),
+  not `graySideV`, whose support function reads nested cohs with the
+  full-support clause (review `notes/reviews/kernel-checker-2026-12-16.md`,
+  K-R1). `src/gray.rs` follows `Gray/Support.agda` otherwise.
+- **Marks** (spec §3.2–3.3). Cell marks `inv`, `ps`; object marks
+  `grpd k`, `trunc n`, `linv p` with their entailments. Clauses (COH-inv),
+  (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (OBJ-k), (OBJ-seg),
+  (INV⇒PS), (DES-inv). Substitution must preserve marks.
+- **DES.** `inv_l`, `inv_r` (the two inverses of an `inv` cell) and the
+  cancellation cells `inv_lam`, `inv_rho`. No equations.
+- **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
+  dimension ≤ 1; an arrow of the diagram marked `inv` makes its cone cells
+  invertible (pseudo), unmarked it is lax. Formers `pi`, `Lam`, `beta`,
+  `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells).
+- **BREP, Φ = X (initial models).** `Mu{ Δ }` with Δ positive: one sort X,
+  operations S → X with S = X or Δ-free, cell variables between operations.
+  Formers `rec`, `Lam`, `beta`/`beta'`, `betaC`/`betaC'` (β on cell bodies),
+  `eta`/`eta'`, `cone`/`cone'` (map-only Δ, strong model morphisms),
+  `LamC`. Object marks: (T-lim) for limits (every atom but `linv p`),
+  (O-init) and (T-init) for initial models.
+- **Sharing.** Terms, types, contexts, heads and diagrams are hash-consed;
+  syntactic equality is node identity. Definitions (`let`) are kernel-level
+  shared nodes: a definition applied to its own parameters is the stored node,
+  and parameters are canonical variables, so a chain of lemmas costs its DAG
+  size, not its tree size (`notes/kernel-checker.md` §3).
+
+Not in the slice: diagrams of dimension ≥ 2, BREP with both Δ and Φ general,
+the cone rule with cell variables in Δ (ledger S52(b3)), products in operation
+sources, chapter 8's multimaps, DESC, the evidence layer and (INV-clock).
+
+## Input syntax
+
+```
+import "prelude.ktt"
+coh assoc (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+  : comp(comp(f, g), h) -> comp(f, comp(g, h))
+let swap (A B : *) : prod(A, B) -> prod(B, A) := Lam(prod(B, A); prod(A, B); pi(prod(A, B); b), pi(prod(A, B); a))
+check "label" (x : *)^{grpd 1} (f : x -> x)^inv : TYPE := TERM
+fail "label" ... := TERM        -- must be rejected
+fail coh name ... : TYPE        -- a head that must be rejected
+```
+
+- Marks: `(f : x -> y)^inv`, `^ps`, `(C : *)^{grpd 1, trunc 0, linv 2}`.
+- Heads take their locally maximal variables as explicit arguments; the
+  others are inferred (spec Q1.2 B). `let` parameters in `{…}` are implicit.
+- Distinct names, no shadowing (Q1.1). Composition is diagrammatic (Q0.1).
+- Former arguments are grouped with `;`, e.g. `beta(N; N, m, succ; top; z)`
+  is β of the initial model N at the model (N, m, succ), apex top, body z.
+
+## Files
+
+- `src/`: `syntax.rs` (hash-consed store, substitution, binders by
+  de Bruijn depth), `gray.rs` (𝔉 side condition), `pasting.rs`,
+  `check.rs` (typing, marks, BREP), `elab.rs` (surface of this tool),
+  `parse.rs`, `stats.rs` (DAG and tree sizes), `agda.rs` (export).
+- `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and
+  Eckmann–Hilton; limits; ℕ; ℤ; the circle), each with negative controls;
+  `vignettes/proposed/` exercises proposed rules behind flags.
+- `bench/gen.py`: scaling families (n-ary associativity, padded interchanger,
+  ℕ addition by b β-steps).
+- `agda/`: the Agda library for the generated cross-check module.

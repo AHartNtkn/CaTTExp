@@ -381,6 +381,7 @@ import CaTTExp.SU
 import CaTTExp.SUExamples
 import CaTTExp.Surface.Conservativity
 import CaTTExp.Surface.HeadTranslation
+import CaTTExp.Surface.HeadCongruence
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.SemistrictCounterexampleA
 import CaTTExp.Surface.Insertion
@@ -544,7 +545,10 @@ import CaTTExp.Descent.DJOneTruncated
 import CaTTExp.Descent.DJLaxCounterexamples
 import CaTTExp.Descent.DJCocartLaxSlice
 import CaTTExp.Descent.FullSubInvArrows
+import CaTTExp.Descent.InvNotMarkedCotensor
+import CaTTExp.Descent.FullSemantic
 import CaTTExp.Descent.DJSecStrong
+import CaTTExp.Descent.DJUniL
 -- F11f: HITs via INIT (notes/higher-inductive.md)
 import CaTTExp.HIT.DependentElim
 import CaTTExp.HIT.DirectedSquash
@@ -569,6 +573,7 @@ import CaTTExp.Descent.TInitInv
 import CaTTExp.Descent.InitNotDesc
 import CaTTExp.Descent.EncodeDecode
 import CaTTExp.Descent.EncodeDecodeDJ
+import CaTTExp.Descent.EffectiveGroupoidQuotient
 -- Binders and INIT (ledger S26a, spec §1.6, §9.3).
 import CaTTExp.Binder.Mark
 import CaTTExp.Binder.Syntax
@@ -639,6 +644,9 @@ import CaTTExp.Lim.ConeCells
 import CaTTExp.Lim.ConesEval
 import CaTTExp.Lim.ConeAgree
 import CaTTExp.Binder.HeadMark
+import CaTTExp.Binder.LamInvMark
+import CaTTExp.Binder.LamInvMarkExamples
+import CaTTExp.Binder.LamInvSound
 import CaTTExp.Binder.FreeModelMark
 import CaTTExp.Binder.FreeModelMarkPos
 import CaTTExp.Binder.FreeModelMarkCatt
@@ -682,6 +690,8 @@ import CaTTExp.Binder.FreeAsInit
 -- binder level.
 import CaTTExp.Binder.Brep
 import CaTTExp.Binder.BrepExamples
+import CaTTExp.Binder.Full
+import CaTTExp.Binder.FullExamples
 import CaTTExp.Binder.BrepInit
 import CaTTExp.Binder.BrepInitExamples
 import CaTTExp.Binder.BrepLim

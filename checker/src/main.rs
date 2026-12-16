@@ -1,0 +1,132 @@
+mod check;
+mod elab;
+mod gray;
+mod parse;
+mod pasting;
+mod stats;
+mod agda;
+mod dagx;
+mod syntax;
+
+use std::time::Instant;
+
+fn fmt_size(n: u128) -> String {
+    if n >= u128::MAX / 2 {
+        return "overflow".into();
+    }
+    if n < 10_000 {
+        format!("{}", n)
+    } else {
+        format!("{:.2e}", n as f64)
+    }
+}
+
+fn main() {
+    // deep terms (e.g. succ^3000) recurse deeply in the checker
+    let h = std::thread::Builder::new().stack_size(4 << 30).spawn(real_main).unwrap();
+    std::process::exit(h.join().unwrap_or(1));
+}
+
+fn real_main() -> i32 {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.is_empty() {
+        eprintln!("usage: kcheck [--quiet] [--md] [--lam-inv] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
+        return 2;
+    }
+    let quiet = args.iter().any(|a| a == "--quiet");
+    let md = args.iter().any(|a| a == "--md");
+    let lam_inv = args.iter().any(|a| a == "--lam-inv");
+    let agda_out = args.iter().position(|a| a == "--agda").and_then(|i| args.get(i + 1).cloned());
+    let mut export = agda::Export::new();
+    let dag_dir = args.iter().position(|a| a == "--dagjson").and_then(|i| args.get(i + 1).cloned());
+    let mut sources: Vec<String> = vec![];
+    let mut all_ok = true;
+    for (fi, f) in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && (args[*i - 1] == "--agda" || args[*i - 1] == "--dagjson"))).map(|(_, a)| a).enumerate() {
+        let path = std::path::Path::new(f);
+        let mut el = elab::Elab::new(path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
+        el.ck.lam_inv = lam_inv;
+        let t0 = Instant::now();
+        if let Err(e) = el.run_file(path) {
+            eprintln!("{}: {}", f, e);
+            all_ok = false;
+            continue;
+        }
+        let total = t0.elapsed();
+        if let Some(dir) = &dag_dir {
+            let mut j = dagx::Json::default();
+            let nh = j.heads(&mut el.ck, f);
+            let checks = el.checks.clone();
+            let mut nc = 0;
+            for (label, vs, a, w) in &checks {
+                if j.check(&mut el.ck, label, vs, *a, *w) {
+                    nc += 1;
+                }
+            }
+            let stem = path.file_stem().unwrap().to_string_lossy().to_string();
+            let out = std::path::Path::new(dir).join(format!("{}.json", stem));
+            std::fs::write(&out, j.render()).expect("cannot write the JSON export");
+            eprintln!("wrote {}: {} heads, {} pure checks", out.display(), nh, nc);
+        }
+        if agda_out.is_some() {
+            sources.push(f.clone());
+            let prefix = format!("f{}", fi);
+            for h in 0..el.ck.st.heads.len() as u32 {
+                if let Err(e) = export.head(&mut el.ck, &prefix, h, true) {
+                    eprintln!("{}: head {} not exported: {}", f, h, e);
+                }
+            }
+        }
+        if md {
+            println!("| item | line | result | check time | DAG nodes | tree size | heads |");
+            println!("|---|---|---|---|---|---|---|");
+        }
+        let mut fails = 0;
+        for r in &el.results {
+            if !r.ok {
+                fails += 1;
+            }
+            if quiet && r.ok {
+                continue;
+            }
+            let status = match (r.ok, r.expect_fail) {
+                (true, false) => "ok",
+                (true, true) => "rejected (expected)",
+                (false, false) => "FAILED",
+                (false, true) => "ACCEPTED (expected rejection)",
+            };
+            let time = if r.micros < 1000 { format!("{} µs", r.micros) } else { format!("{:.1} ms", r.micros as f64 / 1000.0) };
+            if md {
+                println!(
+                    "| `{}` | {}:{} | {} | {} | {} | {} | {} |",
+                    r.name, r.file, r.line, status, time, r.dag, fmt_size(r.tree), r.heads
+                );
+            } else {
+                println!(
+                    "{:<44} {:>18}:{:<4} {:<22} {:>10}  dag {:>6}  tree {:>9}  heads {:>3}",
+                    r.name, r.file, r.line, status, time, r.dag, fmt_size(r.tree), r.heads
+                );
+            }
+            if !r.msg.is_empty() && (!r.ok || r.expect_fail) {
+                println!("    └ {}", r.msg);
+            }
+        }
+        println!(
+            "{}: {} items, {} failed, total {:.1} ms, {} distinct term nodes, {} coherence heads checked",
+            f,
+            el.results.len(),
+            fails,
+            total.as_secs_f64() * 1000.0,
+            el.ck.st.tms.len(),
+            el.ck.cnt.heads_checked
+        );
+        if fails > 0 {
+            all_ok = false;
+        }
+    }
+    if let Some(out) = agda_out {
+        let stem = std::path::Path::new(&out).file_stem().unwrap().to_string_lossy().to_string();
+        std::fs::write(&out, export.module(&stem, &sources)).expect("cannot write the Agda module");
+        eprintln!("wrote {}: {} heads, {} accepted", out, export.n_heads, export.n_accepted);
+    }
+    if all_ok { 0 } else { 1 }
+}

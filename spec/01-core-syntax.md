@@ -21,7 +21,7 @@ Substitutions  σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
 - The **dimension** of a type is dim ⋆ = −1 and dim (t →_A u) = dim A + 1. The dimension of a term is the dimension of its type plus one, so objects have dimension 0.
 - Substitution `t[σ]`, `A[σ]`, `σ ∘ τ` acts on raw syntax by replacing variables; on a head it acts on the arguments, `h[σ][τ] = h[σ ∘ τ]`, as on a coherence. It is the only operation on terms, and it is syntactic: there is no other definitional equality (chapter 0, §0.3).
 
-**Binders (BREP).** The kernel's one binding former, BREP (chapter 9, §9.3), adds a binder, cone targets and the term formers of representability:
+**Binders (BREP).** The kernel's main binding former, BREP (chapter 9, §9.3), adds a binder, cone targets and the term formers of representability:
 ```
 Binders        β ::= X₁ … X_m. Δ        Δ a context whose first entries are the sorts X_i : ⋆ (m ≥ 0; Δ may be empty)
 Cone targets   Φ ::= (Θ, θ)             Θ a finite diagram context, θ a substitution into Θ over the surrounding context and Δ
@@ -35,6 +35,8 @@ Terms          t, u ::= … | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, 
 - **Derived notation.** With Δ empty, ∀((); (Θ, θ)) is the limit lim_Θ[θ] of chapter 6, and its legs are the universal cone. With Φ = X_k, ∀Δ.X_k is the initial model μΔ, and INIT's formers are notation for BREP terms (chapter 9, §9.3, Proposition B.1): μ ↦ ∀Δ.X_k, the generic model η_y ↦ Λ of y's component at the variable model, rec_σ ↦ π_σ, rec_y ↦ β_σ at y's body, uni ↦ the composite of η, Λ on cells and the cone cells.
 - Bound variables are **locally nameless**: inside a binder, the sorts and Δ's variables form a separate syntactic class (`bvar d j`: entry j of the binder d levels out), while free variables stay de Bruijn levels. Substitution acts on the parameters only, `∀(β; Φ)[τ] = ∀(β[τ]; Φ[τ])`, with no shift and no possible capture, and likewise for the other formers. Λ's body lives over the surrounding context and Δ; in Agda it is passed as tag entries of the binder's telescope, so the kernel's telescope premise types it. Checking a binder opens Δ with fresh free variables. Extending a context still never renames.
 - Equality of terms stays syntactic identity. Positivity of Δ in its sorts and the target condition on Φ (§9.3) are typing side conditions, not part of the grammar.
+
+**Binders (FULL-inv).** The second binding former, FULL-inv (chapter 6, §6.8), forms the full sub-object of an object on the points where a given cell is `inv`. Its premise binds one point variable.
 
 **Status.** Agda-checked: raw syntax and substitution, `CaTTExp.Syntax` (de Bruijn levels, so extending a context never renames); with binders, `CaTTExp.Binder.Syntax` (locally nameless) and `CaTTExp.Binder.Subst`. BREP's formers are an instance of the generic binder interface, `CaTTExp.Binder.Brep` (∀ and π for every diagram Θ, Λ at dimension 0 for every Θ; for the one-object diagram also Λ on cells, β, η and the cone rule), with comparison cells at general diagrams of dimension ≤ 1, the inverse laws and the coherence clauses (C1)–(C3) at the one-object diagram in `CaTTExp.Binder.BrepCoh`. INIT's formers (`CaTTExp.Binder.Init`, with laws in `InitLaws`) and the limit heads (`CaTTExp.Binder.LimHeads`) translate into BREP terms with their stated types, checked on examples (`Binder/BrepInit`, `BrepInitExamples`, `BrepInitCohExamples`, `Binder/BrepLim`). Open (ledger S52(b1), (b2′), (b3), (b5′)): BinderLaws (substitution stability) for BREP's interfaces, cones over diagrams of dimension ≥ 2, uni_y, and the clauses (C1)–(C4) at a general diagram. The positivity check covers the fragment whose sources are X or X-free and whose targets are X or ⊤ (ledger S26f). **Source:** `notes/agda-sketch-findings.md` "What is formalized"; `notes/binder-representability.md` §1–2.
 
@@ -143,7 +145,7 @@ where Var(t : A) is the set of variables of t and of the terms in A.
 
 A signature 𝕊 is a set of operation heads with decidable equality, an arity context Γ_h and a type A_h over it for each, and a decidable validity predicate `Valid(h)`. Constants are the heads with empty arity. Pure CaTT is the empty signature.
 
-Later chapters extend the kernel by adding heads, families of heads indexed by syntax, inductive judgments in the style of `⊢ps`, and one binding former. They add no new definitional equalities. The heads they add:
+Later chapters extend the kernel by adding heads, families of heads indexed by syntax, inductive judgments in the style of `⊢ps`, and two binding formers: BREP (§9.3) and FULL-inv (§6.8, full sub-objects on an `inv` property of points). They add no new definitional equalities. The heads they add:
 
 | Chapter | Head | Arity context Γ_h | Type A_h |
 |---|---|---|---|

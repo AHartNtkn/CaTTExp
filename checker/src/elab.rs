@@ -61,6 +61,23 @@ pub struct Elab {
 
 type R<T> = Result<T, String>;
 
+/// rows of chapter 8 §8.3 by name: l, r, pairN, unitN (N the slot, from 0)
+fn parse_row(r: &str) -> Option<Row> {
+    match r {
+        "l" => Some(Row::L),
+        "r" => Some(Row::R),
+        _ => {
+            if let Some(i) = r.strip_prefix("pair") {
+                i.parse().ok().map(Row::Pair)
+            } else if let Some(i) = r.strip_prefix("unit") {
+                i.parse().ok().map(Row::Unit)
+            } else {
+                None
+            }
+        }
+    }
+}
+
 fn marks_of(ms: &[MarkAtom]) -> Marks {
     let mut m = Marks::default();
     for a in ms {
@@ -217,6 +234,13 @@ impl Elab {
                 let ts = self.ck.infer(s)?;
                 Ok(self.ck.st.arr(ts, s, u))
             }
+            Type::Multi(xs, z) => {
+                let ins = self.exprs(xs)?;
+                let out = self.expr(z)?;
+                let t = self.ck.st.multi(ins, out);
+                self.ck.check_ty(t)?;
+                Ok(t)
+            }
         }
     }
 
@@ -360,6 +384,37 @@ impl Elab {
                     _ => DesKind::Rho,
                 };
                 return Ok(self.ck.st.tm(Tm::Des(k, x)));
+            }
+            // chapter 8 (multimaps)
+            "tensor" | "lres" | "rres" | "mpair" | "evl" | "evr" | "tt" => {
+                let k = match n {
+                    "tensor" => Mm::Tensor,
+                    "lres" => Mm::LRes,
+                    "rres" => Mm::RRes,
+                    "mpair" => Mm::Pair,
+                    "evl" => Mm::EvL,
+                    "evr" => Mm::EvR,
+                    _ => Mm::Tt,
+                };
+                one(g, 1)?;
+                let a = self.exprs(&g[0])?;
+                return Ok(self.ck.st.tm(Tm::MM(k, a)));
+            }
+            "mcomp" => {
+                one(g, 2)?;
+                let mut a = vec![self.expr(&g[0][0])?];
+                a.extend(self.exprs(&g[1])?);
+                return Ok(self.ck.st.tm(Tm::MM(Mm::Comp, a)));
+            }
+            "cutc" | "cute" => {
+                one(g, 2)?;
+                let row = match &g[0][0] {
+                    Expr::Id(r, _) => parse_row(r).ok_or(format!("unknown row '{}' (l, r, pairN, unitN)", r))?,
+                    _ => return Err("cutc(ROW; b): ROW is l, r, pairN or unitN".into()),
+                };
+                let b = self.expr(&g[1][0])?;
+                let k = if n == "cutc" { Mm::CutC(row) } else { Mm::CutE(row) };
+                return Ok(self.ck.st.tm(Tm::MM(k, vec![b])));
             }
             "pi" => {
                 one(g, 2)?;
@@ -544,6 +599,16 @@ impl Elab {
     fn close_gap(&mut self, t: TmId, tt: TyId, exp: TyId) -> R<(TmId, TyId)> {
         if tt == exp || !self.insert {
             return Ok((t, tt));
+        }
+        // Q8.3 B: implicit currying, one row step at a time (untrusted; the
+        // kernel re-checks the inserted c or r(x))
+        if let Some((t2, steps)) = self.ck.curry_path(t, tt, exp, 8)? {
+            self.ck.cnt.curried += steps;
+            let tt2 = self.ck.infer(t2)?;
+            return Ok((t2, tt2));
+        }
+        if self.ck.st.ty_dim(exp) <= 1 {
+            return Err(format!("type mismatch: {} against {} (no currying step closes it)", self.ck.pp_ty(tt), self.ck.pp_ty(exp)));
         }
         let t2 = self.ck.coerce(t, tt, exp)?;
         let tt2 = self.ck.infer(t2)?;

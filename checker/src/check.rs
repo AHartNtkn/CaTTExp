@@ -26,6 +26,8 @@ pub struct Counters {
     pub mark_calls: u64,
     /// heads produced by coherence insertion (untrusted producer, insert.rs)
     pub inserted: u64,
+    /// currying steps inserted by the elaborator (Q8.3 B)
+    pub curried: u64,
     /// length of Checker::reports
     pub reports: u64,
 }
@@ -219,6 +221,7 @@ impl Checker {
 
     pub fn sphere_args(&self, t: TyId) -> Vec<TmId> {
         match self.st.tyd(t).clone() {
+            Ty::Multi(..) => vec![],
             Ty::Star => vec![],
             Ty::Arr(a, s, u) => {
                 let mut v = self.sphere_args(a);
@@ -293,6 +296,7 @@ impl Checker {
 
     fn arr_parts(&self, t: TyId, what: &str) -> R<(TyId, TmId, TmId)> {
         match self.st.tyd(t) {
+            Ty::Multi(..) => Err(format!("{}: expected an arrow type, got a multimap type", what)),
             Ty::Arr(a, s, u) => Ok((*a, *s, *u)),
             Ty::Star => Err(format!("{}: expected an arrow type, got ⋆", what)),
         }
@@ -339,6 +343,40 @@ impl Checker {
             }
         }
         match self.st.tmd(t) {
+            Tm::MM(k, a) => {
+                let a = a.clone();
+                let mut p = |i: usize, out: &mut String| self.pp_into(a[i], out, depth + 1);
+                match k {
+                    // Q8.2: residuals by position, A\C and C/A
+                    Mm::Tensor => { out.push('('); p(0, out); out.push_str(" ⊗ "); p(1, out); out.push(')'); }
+                    Mm::LRes => { out.push('('); p(0, out); out.push('\\'); p(1, out); out.push(')'); }
+                    Mm::RRes => { out.push('('); p(0, out); out.push('/'); p(1, out); out.push(')'); }
+                    Mm::Tt => out.push_str("tt()"),
+                    _ => {
+                        let (name, pre) = match k {
+                            Mm::Pair => ("mpair".to_string(), String::new()),
+                            Mm::EvL => ("evl".into(), String::new()),
+                            Mm::EvR => ("evr".into(), String::new()),
+                            Mm::Comp => ("mcomp".into(), String::new()),
+                            Mm::CutC(r) | Mm::CutE(r) => (
+                                if matches!(k, Mm::CutC(_)) { "cutc".into() } else { "cute".into() },
+                                match r { Row::L => "l; ".into(), Row::R => "r; ".into(), Row::Pair(i) => format!("pair{}; ", i), Row::Unit(i) => format!("unit{}; ", i) },
+                            ),
+                            _ => unreachable!(),
+                        };
+                        out.push_str(&name);
+                        out.push('(');
+                        out.push_str(&pre);
+                        for i in 0..a.len() {
+                            if i > 0 {
+                                out.push_str(if *k == Mm::Comp && i == 1 { "; " } else { ", " });
+                            }
+                            p(i, out);
+                        }
+                        out.push(')');
+                    }
+                }
+            }
             Tm::Var(v) => out.push_str(&self.st.vars[*v as usize].name),
             Tm::Lvl(i) => out.push_str(&format!("#{}", i)),
             Tm::BVar(d, j) => out.push_str(&format!("^{}.{}", d, j)),
@@ -401,6 +439,336 @@ impl Checker {
             Tm::LamC(b, _, _) => out.push_str(&format!("LamC(B{})", b)),
         }
     }
+    // ---------------------------------------------------------------
+    // Chapter 8: multimaps (S73(c)). A slice of `Gray/Biclosed/Syntax`:
+    // objects ⊗, \, /; corollas m, e^ℓ, e^r, tt; planar substitution; the
+    // n = 0 goals c and ε of the left, right, pair and unit rows. Cells over
+    // a multimap type have their time slot in the rightmost gap; cells in
+    // inner gaps, the probe pair row, gap marks and n ≥ 1 cuts are not here.
+
+    /// (inputs, output) of an operation type; None for a cell type or ⋆.
+    pub fn op_parts(&self, t: TyId) -> Option<(Vec<TmId>, TmId)> {
+        match self.st.tyd(t).clone() {
+            Ty::Multi(ins, out) => Some((ins, out)),
+            Ty::Arr(a, x, z) if a == self.st.star => Some((vec![x], z)),
+            _ => None,
+        }
+    }
+
+    fn obj(&mut self, x: TmId) -> R<()> {
+        if self.infer(x)? != self.st.star {
+            return Err(format!("{} is not an object", self.pp(x)));
+        }
+        Ok(())
+    }
+
+    pub fn top_obj(&mut self) -> TmId {
+        let c = self.st.ctxs.intern(vec![]);
+        let b = self.st.breps.intern(Brep::Lim(c, vec![]));
+        self.st.tm(Tm::Obj(b))
+    }
+
+    fn mm(&mut self, k: Mm, a: Vec<TmId>) -> TmId {
+        self.st.tm(Tm::MM(k, a))
+    }
+
+    fn infer_mm(&mut self, k: Mm, a: &[TmId]) -> R<TyId> {
+        let arity = |n: usize| -> R<()> {
+            if a.len() != n {
+                Err(format!("this chapter 8 former takes {} arguments", n))
+            } else {
+                Ok(())
+            }
+        };
+        match k {
+            Mm::Tensor | Mm::LRes | Mm::RRes => {
+                arity(2)?;
+                self.obj(a[0])?;
+                self.obj(a[1])?;
+                Ok(self.st.star)
+            }
+            Mm::Pair => {
+                arity(2)?;
+                self.obj(a[0])?;
+                self.obj(a[1])?;
+                let t = self.mm(Mm::Tensor, a.to_vec());
+                Ok(self.st.multi(a.to_vec(), t))
+            }
+            Mm::EvL => {
+                arity(2)?;
+                self.obj(a[0])?;
+                self.obj(a[1])?;
+                let r = self.mm(Mm::LRes, vec![a[0], a[1]]);
+                Ok(self.st.multi(vec![a[0], r], a[1]))
+            }
+            Mm::EvR => {
+                arity(2)?;
+                self.obj(a[0])?;
+                self.obj(a[1])?;
+                let r = self.mm(Mm::RRes, vec![a[1], a[0]]);
+                Ok(self.st.multi(vec![r, a[0]], a[1]))
+            }
+            Mm::Tt => {
+                arity(0)?;
+                let t = self.top_obj();
+                Ok(self.st.multi(vec![], t))
+            }
+            Mm::Comp => self.infer_mcomp(a),
+            Mm::CutC(row) | Mm::CutE(row) => {
+                arity(1)?;
+                let b = a[0];
+                let tb = self.infer(b)?;
+                let (ins, z) = self.op_parts(tb).ok_or("a cut's ball b must be an operation (n = 0)")?;
+                let n = ins.len();
+                // H and r(c) for c the goal
+                let (h_ins, h_out): (Vec<TmId>, TmId) = match row {
+                    Row::L => {
+                        if n == 0 {
+                            return Err("the left row needs an input to curry".into());
+                        }
+                        (ins[1..].to_vec(), self.mm(Mm::LRes, vec![ins[0], z]))
+                    }
+                    Row::R => {
+                        if n == 0 {
+                            return Err("the right row needs an input to curry".into());
+                        }
+                        (ins[..n - 1].to_vec(), self.mm(Mm::RRes, vec![z, ins[n - 1]]))
+                    }
+                    Row::Pair(i) => {
+                        let i = i as usize;
+                        if i + 1 >= n {
+                            return Err(format!("the pair row at slot {} needs inputs {} and {}", i, i, i + 1));
+                        }
+                        let mut h = ins[..i].to_vec();
+                        h.push(self.mm(Mm::Tensor, vec![ins[i], ins[i + 1]]));
+                        h.extend_from_slice(&ins[i + 2..]);
+                        (h, z)
+                    }
+                    Row::Unit(i) => {
+                        let i = i as usize;
+                        if i > n {
+                            return Err(format!("the unit row at slot {} is past the last input", i));
+                        }
+                        let mut h = ins[..i].to_vec();
+                        h.push(self.top_obj());
+                        h.extend_from_slice(&ins[i..]);
+                        (h, z)
+                    }
+                };
+                let hty = self.st.multi(h_ins.clone(), h_out);
+                if let Mm::CutC(_) = k {
+                    return Ok(hty);
+                }
+                let c = self.mm(Mm::CutC(row), vec![b]);
+                let rc = self.row_restrict(row, c, &h_ins, h_out, &ins, z)?;
+                let trc = self.infer(rc)?;
+                if trc != tb {
+                    return Err(format!("internal: r(c) has type {}, expected {}", self.pp_ty(trc), self.pp_ty(tb)));
+                }
+                Ok(self.st.arr(tb, rc, b))
+            }
+        }
+    }
+
+    /// One step of implicit currying (Q8.3 B), an untrusted producer: if
+    /// `exp` is the curried (resp. uncurried) form of `tt` along the left or
+    /// right row, return c (resp. r(t)); the kernel re-checks the result.
+    pub fn curry_step(&mut self, t: TmId, tt: TyId, exp: TyId) -> R<Option<TmId>> {
+        let (Some((ai, az)), Some((ei, ez))) = (self.op_parts(tt), self.op_parts(exp)) else { return Ok(None) };
+        let out_res = |ck: &Checker, z: TmId| -> Option<(Mm, TmId, TmId)> {
+            match ck.st.tmd(z) {
+                Tm::MM(Mm::LRes, v) => Some((Mm::LRes, v[0], v[1])),
+                Tm::MM(Mm::RRes, v) => Some((Mm::RRes, v[0], v[1])),
+                _ => None,
+            }
+        };
+        // currying: exp's output is a residual whose argument tt has as an input
+        if let Some((k, x, y)) = out_res(self, ez) {
+            let (row, a, c) = if k == Mm::LRes { (Row::L, x, y) } else { (Row::R, y, x) };
+            let ok = match row {
+                Row::L => ai.first() == Some(&a) && az == c && ai[1..] == ei[..],
+                _ => ai.last() == Some(&a) && az == c && ai[..ai.len() - 1] == ei[..],
+            };
+            if ok && !ai.is_empty() {
+                return Ok(Some(self.mm(Mm::CutC(row), vec![t])));
+            }
+        }
+        // uncurrying: tt's output is a residual, exp has its argument as an input
+        if let Some((k, x, y)) = out_res(self, az) {
+            let (row, a, c) = if k == Mm::LRes { (Row::L, x, y) } else { (Row::R, y, x) };
+            let ok = match row {
+                Row::L => ei.first() == Some(&a) && ez == c && ei[1..] == ai[..],
+                _ => ei.last() == Some(&a) && ez == c && ei[..ei.len() - 1] == ai[..],
+            };
+            if ok && !ei.is_empty() {
+                return Ok(Some(self.row_restrict(row, t, &ai, az, &ei, ez)?));
+            }
+        }
+        Ok(None)
+    }
+
+    /// A chain of currying steps from tt to exp (each the left or right row),
+    /// found by peeling exp's residual outputs and tt's: (term, steps).
+    pub fn curry_path(&mut self, t: TmId, tt: TyId, exp: TyId, fuel: u32) -> R<Option<(TmId, u64)>> {
+        if tt == exp {
+            return Ok(Some((t, 0)));
+        }
+        if fuel == 0 {
+            return Ok(None);
+        }
+        let (Some((ai, az)), Some((ei, ez))) = (self.op_parts(tt), self.op_parts(exp)) else { return Ok(None) };
+        // exp = (Φ |> A\C): reach (A, Φ |> C) and curry; (Φ |> C/A): reach (Φ, A |> C)
+        match self.st.tmd(ez).clone() {
+            Tm::MM(Mm::LRes, v) => {
+                let mut mi = vec![v[0]];
+                mi.extend(ei.iter().copied());
+                let mid = self.st.multi(mi, v[1]);
+                if let Some((t1, k)) = self.curry_path(t, tt, mid, fuel - 1)? {
+                    return Ok(Some((self.mm(Mm::CutC(Row::L), vec![t1]), k + 1)));
+                }
+            }
+            Tm::MM(Mm::RRes, v) => {
+                let mut mi = ei.clone();
+                mi.push(v[1]);
+                let mid = self.st.multi(mi, v[0]);
+                if let Some((t1, k)) = self.curry_path(t, tt, mid, fuel - 1)? {
+                    return Ok(Some((self.mm(Mm::CutC(Row::R), vec![t1]), k + 1)));
+                }
+            }
+            _ => {}
+        }
+        // tt = (Φ |> A\C): uncurry to (A, Φ |> C) and continue; likewise C/A
+        match self.st.tmd(az).clone() {
+            Tm::MM(Mm::LRes, v) => {
+                let mut mi = vec![v[0]];
+                mi.extend(ai.iter().copied());
+                let t1 = self.row_restrict(Row::L, t, &ai, az, &mi, v[1])?;
+                let tt1 = self.infer(t1)?;
+                if let Some((t2, k)) = self.curry_path(t1, tt1, exp, fuel - 1)? {
+                    return Ok(Some((t2, k + 1)));
+                }
+            }
+            Tm::MM(Mm::RRes, v) => {
+                let mut mi = ai.clone();
+                mi.push(v[1]);
+                let t1 = self.row_restrict(Row::R, t, &ai, az, &mi, v[0])?;
+                let tt1 = self.infer(t1)?;
+                if let Some((t2, k)) = self.curry_path(t1, tt1, exp, fuel - 1)? {
+                    return Ok(Some((t2, k + 1)));
+                }
+            }
+            _ => {}
+        }
+        Ok(None)
+    }
+
+    /// r(x) of a row (chapter 8 §8.3), for x of type H = (h_ins ▸ h_out) and
+    /// B = (ins ▸ z).
+    pub fn row_restrict(&mut self, row: Row, x: TmId, h_ins: &[TmId], h_out: TmId, ins: &[TmId], z: TmId) -> R<TmId> {
+        let _ = h_out;
+        let ids = |ck: &mut Checker, xs: &[TmId]| -> R<Vec<TmId>> { xs.iter().map(|&y| ck.id(y)).collect() };
+        Ok(match row {
+            Row::L => {
+                let ida = self.id(ins[0])?;
+                let e = self.mm(Mm::EvL, vec![ins[0], z]);
+                self.mm(Mm::Comp, vec![e, ida, x])
+            }
+            Row::R => {
+                let n = ins.len();
+                let ida = self.id(ins[n - 1])?;
+                let e = self.mm(Mm::EvR, vec![ins[n - 1], z]);
+                self.mm(Mm::Comp, vec![e, x, ida])
+            }
+            Row::Pair(i) => {
+                let i = i as usize;
+                let mut gs = ids(self, &h_ins[..i])?;
+                gs.push(self.mm(Mm::Pair, vec![ins[i], ins[i + 1]]));
+                gs.extend(ids(self, &h_ins[i + 1..])?);
+                let mut a = vec![x];
+                a.extend(gs);
+                self.mm(Mm::Comp, a)
+            }
+            Row::Unit(i) => {
+                let i = i as usize;
+                let mut gs = ids(self, &h_ins[..i])?;
+                gs.push(self.mm(Mm::Tt, vec![]));
+                gs.extend(ids(self, &h_ins[i + 1..])?);
+                let mut a = vec![x];
+                a.extend(gs);
+                self.mm(Mm::Comp, a)
+            }
+        })
+    }
+
+    /// Planar substitution f ∘ (g₁, …, gₙ), with whiskering when f or one gⱼ
+    /// is a cell (time slot in the rightmost gap of the result only).
+    fn infer_mcomp(&mut self, a: &[TmId]) -> R<TyId> {
+        if a.is_empty() {
+            return Err("mcomp(f; g₁, …, gₙ) needs f".into());
+        }
+        let tys: Vec<TyId> = a.iter().map(|&x| self.infer(x)).collect::<R<_>>()?;
+        // the one argument that is a cell, if any
+        let cells: Vec<usize> = (0..a.len()).filter(|&i| self.op_parts(tys[i]).is_none()).collect();
+        if cells.len() > 1 {
+            return Err("mcomp: at most one argument may be a cell (two time slots meeting: the probe pair row, not in this slice)".into());
+        }
+        let base = |ck: &Checker, mut t: TyId| -> R<TyId> {
+            loop {
+                if ck.op_parts(t).is_some() {
+                    return Ok(t);
+                }
+                match ck.st.tyd(t) {
+                    Ty::Arr(b, _, _) => t = *b,
+                    _ => return Err("mcomp: arguments are operations or cells of operations".into()),
+                }
+            }
+        };
+        let bases: Vec<TyId> = tys.iter().map(|&t| base(self, t)).collect::<R<_>>()?;
+        let parts: Vec<(Vec<TmId>, TmId)> = bases.iter().map(|&t| self.op_parts(t).unwrap()).collect();
+        if parts.iter().all(|(i, _)| i.len() == 1) {
+            return Err("mcomp of unary maps: write comp, whiskL or whiskR".into());
+        }
+        let (fins, fout) = parts[0].clone();
+        if fins.len() != a.len() - 1 {
+            return Err(format!("mcomp: f has {} inputs, given {} arguments", fins.len(), a.len() - 1));
+        }
+        let mut ins = vec![];
+        for j in 1..a.len() {
+            if parts[j].1 != fins[j - 1] {
+                return Err(format!(
+                    "mcomp: argument {} has output {}, f's input {} is {}",
+                    j,
+                    self.pp(parts[j].1),
+                    j,
+                    self.pp(fins[j - 1])
+                ));
+            }
+            ins.extend(parts[j].0.iter().copied());
+        }
+        let opty = self.st.multi(ins, fout);
+        let Some(&p) = cells.first() else { return Ok(opty) };
+        if p >= 1 && parts[p + 1..].iter().any(|(i, _)| !i.is_empty()) {
+            return Err("mcomp: this whiskering puts the time slot in an inner gap (cells in inner gaps are not in this slice)".into());
+        }
+        // rebuild the cell type level by level
+        self.mcomp_cell_ty(tys[p], a, p, opty)
+    }
+
+    fn mcomp_cell_ty(&mut self, t: TyId, a: &[TmId], p: usize, opty: TyId) -> R<TyId> {
+        if self.op_parts(t).is_some() {
+            return Ok(opty);
+        }
+        let (b, s, u) = self.arr_parts(t, "mcomp")?;
+        let b2 = self.mcomp_cell_ty(b, a, p, opty)?;
+        let mut sa = a.to_vec();
+        sa[p] = s;
+        let mut ua = a.to_vec();
+        ua[p] = u;
+        let s2 = self.mm(Mm::Comp, sa);
+        let u2 = self.mm(Mm::Comp, ua);
+        Ok(self.st.arr(b2, s2, u2))
+    }
+
     /// a BREP object as the author wrote it when it was named (K6), else B<n>
     fn pp_brep(&self, b: BrepId, out: &mut String, depth: u32) {
         match self.st.tms.find(&Tm::Obj(b)) {
@@ -410,6 +778,7 @@ impl Checker {
     }
     pub fn pp_ty(&self, t: TyId) -> String {
         match self.st.tyd(t) {
+            Ty::Multi(ins, out) => { let xs: Vec<String> = ins.iter().map(|x| self.pp(*x)).collect(); format!("({} |> {})", xs.join(", "), self.pp(*out)) }
             Ty::Star => "*".into(),
             Ty::Arr(_, s, u) => format!("{} -> {}", self.pp(*s), self.pp(*u)),
         }
@@ -493,6 +862,7 @@ impl Checker {
 
     fn pure_ty(&self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> bool {
         match self.st.tyd(a) {
+            Ty::Multi(..) => false,
             Ty::Star => true,
             Ty::Arr(b, s, t) => {
                 let (b, s, t) = (*b, *s, *t);
@@ -548,6 +918,7 @@ impl Checker {
 
     pub fn check_ty(&mut self, t: TyId) -> R<()> {
         match self.st.tyd(t).clone() {
+            Ty::Multi(ins, out) => { for x in ins.iter().chain(std::iter::once(&out)) { if self.infer(*x)? != self.st.star { return Err(format!("{} is not an object", self.pp(*x))); } } Ok(()) }
             Ty::Star => Ok(()),
             Ty::Arr(a, s, u) => {
                 self.check_ty(a)?;
@@ -660,6 +1031,7 @@ impl Checker {
                 self.check_brep(b)?;
                 Ok(self.st.star)
             }
+            Tm::MM(k, a) => self.infer_mm(k, &a),
             Tm::Pi(b, m, g) => {
                 self.check_brep(b)?;
                 let o = self.st.tm(Tm::Obj(b));
@@ -675,6 +1047,7 @@ impl Checker {
                         let es = self.st.ctxs.get(c).clone();
                         let e = es.get(g as usize).ok_or("leg index out of range")?;
                         match self.st.tyd(e.ty).clone() {
+                            Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                             Ty::Star => Ok(self.map_ty(o, th[g as usize])),
                             Ty::Arr(a, u, v) if a != self.st.star => {
                                 let x = match self.st.tyd(a).clone() {
@@ -736,6 +1109,7 @@ impl Checker {
                         let es = self.st.ctxs.get(ctx).clone();
                         let e = es.get(g as usize).ok_or("β component out of range")?;
                         match self.st.tyd(e.ty).clone() {
+                            Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                             Ty::Star => {
                                 let px = self.st.tm(Tm::Pi(b, vec![], g));
                                 let l = self.comp(lam, px)?;
@@ -811,6 +1185,7 @@ impl Checker {
                         for (j, e) in es.iter().enumerate() {
                             let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
                             match self.st.tyd(e.ty).clone() {
+                                Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                                 Ty::Star => cone.push(self.comp(f, pj)?),
                                 Ty::Arr(_, x, _) => {
                                     let xi = self.lvl_idx(x)?;
@@ -850,6 +1225,7 @@ impl Checker {
                 for j in 1..delta.len() {
                     let opened = self.st.open_ty(delta[j].ty, &gt);
                     let (ba, x, y) = match self.st.tyd(opened).clone() {
+                        Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                         Ty::Arr(ba, x, y) => (ba, x, y),
                         Ty::Star => return Err("cone: Δ has one sort".into()),
                     };
@@ -952,6 +1328,7 @@ impl Checker {
                         for (j, e) in es.iter().enumerate() {
                             let got = self.infer(m[j])?;
                             let exp = match self.st.tyd(e.ty).clone() {
+                                Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                                 Ty::Star => {
                                     let base = self.map_ty(w, th[j]);
                                     self.st.arr(base, c1[j], c2[j])
@@ -1082,6 +1459,7 @@ impl Checker {
         };
         for (j, e) in es.iter().enumerate() {
             match self.st.tyd(e.ty).clone() {
+                Ty::Multi(..) => {}
                 Ty::Star => n[0] += 1,
                 Ty::Arr(a, u, v) => {
                     if a == self.st.star {
@@ -1116,6 +1494,7 @@ impl Checker {
     fn lim_dim2(&self, b: BrepId) -> bool {
         match self.st.breps.get(b) {
             Brep::Lim(c, _) => self.st.ctxs.get(*c).iter().any(|e| match self.st.tyd(e.ty) {
+                Ty::Multi(..) => false,
                 Ty::Arr(a, _, _) => *a != self.st.star,
                 Ty::Star => false,
             }),
@@ -1158,6 +1537,7 @@ impl Checker {
         }
         for (j, e) in es.iter().enumerate() {
             let exp = match self.st.tyd(e.ty).clone() {
+                Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                 Ty::Star => self.map_ty(w, th[j]),
                 Ty::Arr(a, u, v) if a != self.st.star => {
                     let x = match self.st.tyd(a).clone() {
@@ -1196,6 +1576,7 @@ impl Checker {
                 let es = self.st.ctxs.get(c).clone();
                 for e in &es {
                     match self.st.tyd(e.ty).clone() {
+                        Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                         Ty::Star => {
                             if !e.marks.is_empty() {
                                 return Err("diagram objects carry no marks".into());
@@ -1293,6 +1674,7 @@ impl Checker {
         }
         let x = gtm[0];
         match self.st.tyd(ty).clone() {
+            Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
             Ty::Arr(a, s, t) if a == self.st.star => {
                 if t != x {
                     return Err("this checker's positive contexts have operations with target X (operations into homs and cotensors: ledger S52(b))".into());
@@ -1549,6 +1931,8 @@ impl Checker {
             }
             Tm::Des(_, _) => true, // (DES-inv)
             Tm::Beta(..) | Tm::BetaC(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks
+            // ε of (GB-cut_{ρ,0}) is invertible (chapter 8 §8.3)
+            Tm::MM(Mm::CutE(_), _) => true,
             Tm::Pi(b, _, g) => match self.st.breps.get(b).clone() {
                 Brep::Lim(c, _) => self.st.ctxs.get(c)[g as usize].marks.inv,
                 _ => false,

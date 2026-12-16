@@ -98,6 +98,42 @@ impl Marks {
 pub enum Ty {
     Star,
     Arr(TyId, TmId, TmId),
+    /// Chapter 8's multimap type (X₁, …, Xₙ ▸ Z), n ≠ 1 (a unary multimap
+    /// is an ordinary map X → Z; `Store::multi` normalizes). A cell over it
+    /// (`Arr` with this base) has its time slot in the rightmost gap.
+    Multi(Vec<TmId>, TmId),
+}
+
+/// The rows of chapter 8 §8.3 that the checker implements (n = 0 goals).
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Row {
+    /// left evaluation: (Φ ▸ A\C) against (A, Φ ▸ C)
+    L,
+    /// right evaluation: (Φ ▸ C/A) against (Φ, A ▸ C)
+    R,
+    /// pair at slot i: (L, U⊗V, R ▸ Z) against (L, U, V, R ▸ Z)
+    Pair(u32),
+    /// unit at slot i: (L, ⊤, R ▸ Z) against (L, R ▸ Z)
+    Unit(u32),
+}
+
+/// Chapter 8's formers (multimaps), all in one node kind.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Mm {
+    /// objects: A ⊗ B, A\C, C/A (args [A, B], [A, C], [C, A])
+    Tensor,
+    LRes,
+    RRes,
+    /// corollas: m_{U,V} [U, V]; e^ℓ_{A,C} [A, C]; e^r_{A,C} [A, C]; tt []
+    Pair,
+    EvL,
+    EvR,
+    Tt,
+    /// planar substitution f ∘ (g₁, …, gₙ): args [f, g₁, …, gₙ]
+    Comp,
+    /// the goals of (GB-cut_{ρ,0}) at a ball b: c (args [b]) and ε (args [b])
+    CutC(Row),
+    CutE(Row),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -132,6 +168,8 @@ pub enum Tm {
     Cone(BrepId, bool, Vec<TmId>, Vec<TmId>, TmId, Vec<TmId>),
     /// Λ on 2-cells. Mu: [γ] under the binder. Lim: c ++ c' ++ m.
     LamC(BrepId, TmId, Vec<TmId>),
+    /// chapter 8 (multimaps)
+    MM(Mm, Vec<TmId>),
 }
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
@@ -252,6 +290,16 @@ impl Store {
         match self.tyd(t) {
             Ty::Star => 0,
             Ty::Arr(a, _, _) => 1 + self.ty_dim(*a),
+            Ty::Multi(..) => 1,
+        }
+    }
+    /// (X₁, …, Xₙ ▸ Z), an ordinary map type when n = 1.
+    pub fn multi(&mut self, ins: Vec<TmId>, out: TmId) -> TyId {
+        if ins.len() == 1 {
+            let s = self.star;
+            self.arr(s, ins[0], out)
+        } else {
+            self.ty(Ty::Multi(ins, out))
         }
     }
 
@@ -335,6 +383,10 @@ impl Store {
                 let c2 = self.map_vec(c, bd, f, memo);
                 self.tm(Tm::LamC(b2, w2, c2))
             }
+            Tm::MM(k, a) => {
+                let a2 = self.map_vec(a, depth, f, memo);
+                self.tm(Tm::MM(*k, a2))
+            }
         };
         memo.insert((t, depth), r);
         r
@@ -372,6 +424,11 @@ impl Store {
                 let s2 = self.map_tm(s, depth, f, memo);
                 let u2 = self.map_tm(u, depth, f, memo);
                 self.arr(a2, s2, u2)
+            }
+            Ty::Multi(ins, out) => {
+                let i2 = self.map_vec(&ins, depth, f, memo);
+                let o2 = self.map_tm(out, depth, f, memo);
+                self.multi(i2, o2)
             }
         }
     }

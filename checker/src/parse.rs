@@ -13,7 +13,7 @@ pub fn lex(src: &str) -> Result<Vec<(Tok, usize)>, String> {
     let cs: Vec<char> = src.chars().collect();
     let mut i = 0;
     let mut line = 1;
-    let syms = [":=", "->", "(", ")", "[", "]", "{", "}", ",", ":", ";", "|", "*", "^"];
+    let syms = ["|>", ":=", "->", "(", ")", "[", "]", "{", "}", ",", ":", ";", "|", "*", "^"];
     while i < cs.len() {
         let c = cs[i];
         if c == '\n' {
@@ -103,6 +103,8 @@ pub struct Binder {
 pub enum Type {
     Star,
     Arr(Expr, Expr),
+    /// chapter 8: (X₁, …, Xₙ |> Z)
+    Multi(Vec<Expr>, Expr),
 }
 
 #[derive(Clone, Debug)]
@@ -309,6 +311,20 @@ impl Parser {
             self.pos += 1;
             return Ok(Type::Star);
         }
+        if self.is_sym("(") {
+            self.pos += 1;
+            let mut ins = vec![];
+            while !self.is_sym("|>") {
+                ins.push(self.expr()?);
+                if self.is_sym(",") {
+                    self.pos += 1;
+                }
+            }
+            self.expect("|>")?;
+            let out = self.expr()?;
+            self.expect(")")?;
+            return Ok(Type::Multi(ins, out));
+        }
         let a = self.expr()?;
         self.expect("->")?;
         let b = self.expr()?;
@@ -416,8 +432,17 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
 }
 
 pub fn idents_ty(t: &Type, out: &mut Vec<String>) {
-    if let Type::Arr(a, b) = t {
-        idents_expr(a, out);
-        idents_expr(b, out);
+    match t {
+        Type::Arr(a, b) => {
+            idents_expr(a, out);
+            idents_expr(b, out);
+        }
+        Type::Multi(xs, z) => {
+            for x in xs {
+                idents_expr(x, out);
+            }
+            idents_expr(z, out);
+        }
+        Type::Star => {}
     }
 }

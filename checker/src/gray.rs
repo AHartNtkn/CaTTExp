@@ -57,6 +57,7 @@ pub struct Gray {
 
 fn ends_ty(st: &Store, a: TyId) -> Option<(TmId, TmId)> {
     match st.tyd(a) {
+        Ty::Multi(..) => None,
         Ty::Star => None,
         Ty::Arr(b, s, t) => match st.tyd(*b) {
             Ty::Star => Some((*s, *t)),
@@ -294,6 +295,7 @@ impl Gray {
 
     fn supp_ty(&mut self, st: &Store, a: TyId) -> Result<TSet, String> {
         match st.tyd(a).clone() {
+            Ty::Multi(..) => Err("multimap type in a pasting problem".into()),
             Ty::Star => Ok(vec![]),
             Ty::Arr(b, s, u) => match st.tyd(b) {
                 Ty::Star => Ok(vec![]),

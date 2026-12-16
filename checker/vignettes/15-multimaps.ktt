@@ -1,0 +1,57 @@
+-- Vignette 15. Chapter 8's multimaps (S73(c)): types (X₁, …, Xₙ |> Z), the
+-- objects A ⊗ B, A\C, C/A, the corollas, planar substitution, and the n = 0
+-- goals c and ε of the left, right, pair and unit rows. With one sort, a time
+-- slot is the free object ⟦D¹⟧ in an input position. Re-tests Q8.1–Q8.3.
+-- kcheck: insert
+import "prelude.ktt"
+
+let top := Lim{ | }
+-- ⟦D¹⟧, the free object on the walking arrow (chapter 7)
+let D1 := Mu{ (X : *) (s t : top -> X) (a : s -> t) }
+
+-- the corollas
+check "evaluation, argument first (Q8.2: A\\C)" (A C : *) : (A, lres(A, C) |> C) := evl(A, C)
+check "right evaluation (C/A)" (A C : *) : (rres(C, A), A |> C) := evr(A, C)
+check "the pair" (U V : *) : (U, V |> tensor(U, V)) := mpair(U, V)
+check "the unit's point" : ( |> top) := tt()
+
+-- planar substitution
+check "substitute into both inputs" (A B C P Q : *) (x : (A, B |> C)) (f : P -> A) (g : Q -> B)
+  : (P, Q |> C) := mcomp(x; f, g)
+check "substitute a pair into one input" (A B C U V : *) (x : (A, B |> C)) (p : (U, V |> A)) (g : B -> B)
+  : (U, V, B |> C) := mcomp(x; p, g)
+check "a point removes an input" (A B C : *) (x : (A, B |> C)) (a : ( |> A)) : B -> C := mcomp(x; a, id(B))
+check "postcompose" (A B C D : *) (x : (A, B |> C)) (h : C -> D) : (A, B |> D) := mcomp(h; x)
+fail "outputs must match inputs" (A B C : *) (x : (A, B |> C)) (g : B -> B) : (B, B |> C) := mcomp(x; g, g)
+fail "unary composites are comp" (A B C : *) (f : A -> B) (g : B -> C) : A -> C := mcomp(g; f)
+
+-- the rows at n = 0: currying (c) and its comparison (ε, invertible)
+check "curry on the left" (A X C : *) (b : (A, X |> C)) : X -> lres(A, C) := cutc(l; b)
+check "ε: r(c) ≅ b" (A X C : *) (b : (A, X |> C))
+  : mcomp(evl(A, C); id(A), cutc(l; b)) -> b := cute(l; b)
+check "ε is invertible" (A X C : *) (b : (A, X |> C))
+  : b -> mcomp(evl(A, C); id(A), cutc(l; b)) := inv_l(cute(l; b))
+check "curry on the right" (A X C : *) (b : (X, A |> C)) : X -> rres(C, A) := cutc(r; b)
+check "maps out of a tensor (pair row)" (U V W Z : *) (b : (W, U, V |> Z)) : (W, tensor(U, V) |> Z) := cutc(pair1; b)
+check "weakening (unit row)" (A Z : *) (b : A -> Z) : (A, top |> Z) := cutc(unit1; b)
+check "a nullary multimap curried twice" (A B C : *) (b : (A, B |> C)) : ( |> lres(B, lres(A, C))) := cutc(l; cutc(l; b))
+fail "no left currying from the right end" (A X C : *) (b : (X, A |> C)) : X -> lres(A, C) := cutc(l; b)
+
+-- Q8.1: the input list is the time order. A lax transformation between maps
+-- B → C is (B, ⟦D¹⟧ |> C); the oplax one is (⟦D¹⟧, B |> C). Currying the
+-- lax one on the left gives a 1-cell of B\C, on the right a map into C/⟦D¹⟧;
+-- neither lands in the oplax residual C/B.
+check "lax, curried left: a 1-cell of B\\C" (B C : *) (al : (B, D1 |> C)) : D1 -> lres(B, C) := cutc(l; al)
+check "lax, curried right: a map into C/⟦D¹⟧" (B C : *) (al : (B, D1 |> C)) : B -> rres(C, D1) := cutc(r; al)
+check "oplax, curried right: a 1-cell of C/B" (B C : *) (al : (D1, B |> C)) : D1 -> rres(C, B) := cutc(r; al)
+fail "a lax cell is not a 1-cell of C/B" (B C : *) (al : (B, D1 |> C)) : D1 -> rres(C, B) := cutc(r; al)
+fail "swapping inputs changes the type" (B C : *) (al : (B, D1 |> C)) : (D1, B |> C) := al
+
+-- Q8.3: implicit currying (this file has the insert pragma): the elaborator
+-- inserts c or r(x) at a type mismatch along the left or right row
+check "inserted c (left)" (A X C : *) (b : (A, X |> C)) : X -> lres(A, C) := b
+check "inserted r(x) (left)" (A X C : *) (x : X -> lres(A, C)) : (A, X |> C) := x
+check "inserted c (right)" (A X C : *) (b : (X, A |> C)) : X -> rres(C, A) := b
+check "inserted twice" (A B C : *) (b : (A, B |> C)) : ( |> lres(B, lres(A, C))) := b
+fail "no row relates these" (A X C : *) (b : (A, X |> C)) : X -> rres(C, A) := b
+fail "implicit currying never moves a time slot past an input" (B C : *) (al : (B, D1 |> C)) : D1 -> rres(C, B) := al

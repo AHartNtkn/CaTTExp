@@ -1,6 +1,6 @@
 # The raw homotopy theory for variable-form two-tier L (ledger S66(d))
 
-*Thread "Verify R222's input responses", 2026-12-16. Status: **argued**, at the level of the arguments it re-runs. It rests on `lax-sc-completeness.md` Theorem 1 (FULL for L^V, on paper, modulo Lemma 1.3 of `surface-conservativity.md`, argued). Needs an independent check before it is cited as verified.*
+*Thread "Verify R222's input responses", 2026-12-16. Status: **argued, independently checked** (PR 980), at the level of the arguments it re-runs. It rests on `lax-sc-completeness.md` Theorem 1 (FULL for L^V, on paper, modulo Lemma 1.3 of `surface-conservativity.md`, argued). Needs an independent check before it is cited as verified.*
 
 ## 0. Statement and why it matters
 
@@ -24,7 +24,9 @@ Two-tier L as specified uses the variable form L^V (spec §2.2). The gap is reco
 - (iv) the model structure with generating cofibrations the free L^V-globe boundaries, all objects fibrant;
 - (v) free arity algebras H^V_P → 𝔉(P) are globular trivial fibrations.
 
-So R3, R50 and R222 apply verbatim to L^V, and R222's conservativity holds for two-tier L as specified, given Theorem 1.
+So R3, R50 and R222 apply verbatim to L^V, and R222's conservativity holds for two-tier L as specified, given Theorem 1. That conservativity keeps R222's scope: pure two-tier L (heads used opaquely, S66(c)) and the raw-parallel relation ≈ʳ_{A,U} (the wide relation is S66(b)).
+
+Formally, (iv) is the model structure right-transferred along r : Alg(L^V) → Alg(L). Fibrations and weak equivalences are created by r (F3), and acyclicity is the only non-formal step, which the r5 R1 row below supplies.
 
 ## 1. The three facts that replace the kernel-specific steps
 
@@ -32,9 +34,13 @@ So R3, R50 and R222 apply verbatim to L^V, and R222's conservativity holds for t
 - A lifting problem is a pair of parallel L^V-terms t, u over Δ (a type B) and a cell c : ⟦t⟧ → ⟦u⟧ of 𝔉(Δ). FULL (Theorem 1) gives a derivable term of type B with image c.
 - Objects lift as vertices.
 
-This is stronger than what the full-support sources prove. They lift only over *rectangular* labels (totals of tensors of subarities and identities on them: r4 Response 8) and, at arbitrary cells, only through the directed unit (r9).
+The full-support rule has the same property at every cell (r9 Response 1; `lax-sc-completeness.md` §3.3). But there it comes *through* the directed unit (r4 R16), whose own proof lifts only over rectangular labels (r4 R8). F1 is direct, from FULL, and does not use the directed unit. So using F1 inside the L^V version of R16 is not circular.
 
-**F2 (Var = projected support).** For every L^V-term u : A over a globular set, the ordinary generating support of its projected image is Var(u : A). This is `lax-sc-completeness.md` Lemma 4.2, by induction on u: an operation head's tag τ uses every variable, and a variable-form coherence head's tag 1_{⟦t⟧} has projected support Var(t) = everything. Consequences:
+**F2 (Var = projected support).** For every L^V-term u : A over a globular set, the ordinary generating support of its projected image is Var(u : A). `lax-sc-completeness.md` Lemma 4.2 states this over pasting contexts. The same induction works over any globular set (any finite computad read as a polygraph):
+- on a head's own arity, an operation head's tag τ uses every variable, and a variable-form coherence head's tag 1_{⟦t⟧} has projected support Var(t) = everything (Lemma 4.2 there);
+- closed generating support is additive under strict substitution in polygraphic free strict ω-categories (the support of σ_*(c) is the union of the supports of σ(x) over the generators x in the support of c, the formula used in R4 and R50).
+
+Consequences:
 - Every generic L^V-head on a tree P has positional shape P, so R4's fact 1 (positional lifting) holds for L^V with the same proof.
 - R50's and R51's support arguments (globe-boundary and spine monomorphisms, "raw terms have the generating supports of their projections") hold for L^V.
 - R4 §8's restriction to the slots holds for L^V.
@@ -54,8 +60,8 @@ This is stronger than what the full-support sources prove. They lift only over *
 | r4 R11 (whiskering operations W_e) | existence of particular L-terms | L-terms are L^V-terms |
 | r4 R14 (tensor operation with an invertible input) | H_P → K_P lifts over rectangular labels; existence of elementary tensor terms | F1; L-terms are L^V-terms |
 | r4 R15 (transport, two-out-of-six, coherent composition on realized homs) | lifting over rectangular labels (contractible spaces of lifts); ordinary-hom calculations | F1 makes each space of lifts contractible: at a prescribed boundary and label, F1 gives a lift, and lifting identities between writings at the same faces (F1 again) contracts the space. Two-out-of-six is also immediate from F3 |
-| r4 R16 (realization E, the map d, cofibrant realization, the directed unit) | at a *generic head* the strict value is a total or an identity on a total, over which the disk space at a prescribed boundary is contractible (R8, R15) | for a variable-form head the value is an identity on ⟦t⟧, which need not be a total. By F1 the disk space at a prescribed boundary over **any** cell of 𝔉(Γ) is contractible: components are writings modulo invertible comparison, and both lifts and comparisons exist by F1. The rest of R16 (the realizations R_{L^V}, the joint presentation, coends over cofibrants, evaluation e_Y) is generic in the free raw theory. It needs only that every head has a strict value in 𝔉, which is true by the rule |
-| r5 R1 (acyclicity lemma, recognition) | the chart functor E preserves and detects W, and agrees with realization on cofibrants (R15–16); generators with strict retractions and E j ≃ 1; W ∩ J-inj = I-inj via FHM and j_* | E: by the R16 row. Generators: ℓ of the L-generators, by F3. If R_{L^V} is chosen extending R_L (lift the L-heads first), realization commutes with ℓ, so E(ℓ j) ≃ E(j) is an equivalence. W ∩ J-inj = I-inj: the same FHM argument on homs and the same object argument |
+| r4 R16 (realization E, the map d, cofibrant realization, the directed unit) | at a *generic head* the strict value is a total or an identity on a total, over which the disk space at a prescribed boundary is contractible (R8, R15) | for a variable-form head the value is an identity on ⟦t⟧, which need not be a total. By F1 the disk space at a prescribed boundary over **any** cell of 𝔉(Γ), where Γ is the head's arity (a pasting context, which is where F1 applies), is contractible: components are writings modulo invertible comparison, and both lifts and comparisons exist by F1. The rest of R16 (the realizations R_{L^V}, the joint presentation, coends over cofibrants, evaluation e_Y) is generic in the free raw theory. It needs only that every head has a strict value in 𝔉, which is true by the rule |
+| r5 R1 (acyclicity lemma, recognition) | the chart functor E preserves and detects W, and agrees with realization on cofibrants (R15–16); generators with strict retractions and E j ≃ 1; W ∩ J-inj = I-inj via FHM and j_* | E: by the R16 row. Generators: ℓ of the L-generators, by F3. E_{L^V}∘ℓ and E_L both preserve colimits and agree on the free arity algebras h_P (both give G_P), so E(ℓ j) ≃ E(j) is an equivalence. W ∩ J-inj = I-inj: the same FHM argument on homs and the same object argument |
 | r9 (arity trivial fibration) | via the directed unit | F1 directly |
 | R3 (gaunt-target test; cylinders J_P; return) | the model structure, and H_P → C_P | (iv) and F1 |
 | R4 fact 1, R50/R51 supports, R183 subtree intersections | positional shape of generic heads; support of raw terms | F2 |
@@ -74,5 +80,5 @@ One point needs care. The return step of R50/R222 lands in Y₀ = H^V_Γ for a c
 
 ## 4. Consequence and what remains
 
-- **S66(d) closed at argument level, given Theorem 1.** R222 applies to two-tier L in the variable form. The T₁ promise for two-tier L then rests on R222 (verified, with inputs verified, `reviews/r222-*.md`), this note (argued), and Theorem 1 (on paper; Lemma 1.3 argued).
-- Independent check of this note: requested from the coordinator (standard 0). The S65 outbox fallback (independent proof of {A, U} over the variable form) remains an external route to the same conclusion.
+- **S66(d) closed at argument level, given Theorem 1.** R222 applies to two-tier L in the variable form, within R222's scope (pure two-tier L, raw-parallel ≈ʳ_{A,U}; see S66(b), (c)). Independent check: `reviews/raw-homotopy-variable-form-2026-12-16.md` (PR 980, no gap). Theorem 1 is now load-bearing and unchecked (S66(e)). The T₁ promise for two-tier L then rests on R222 (verified, with inputs verified, `reviews/r222-*.md`), this note (argued), and Theorem 1 (on paper; Lemma 1.3 argued).
+- Independent check of this note: done (PR 980). The S65 outbox fallback (independent proof of {A, U} over the variable form) remains an external route to the same conclusion.

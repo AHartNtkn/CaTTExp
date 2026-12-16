@@ -675,9 +675,19 @@ impl Elab {
                 }
             }
             "betaC" | "betaC'" => {
-                one(g, 4)?;
                 let inv = n == "betaC'";
                 let b = self.brep_of(&g[0][0])?;
+                if !self.is_mu(b) {
+                    // betaC(L; W; c; c'; m; g), S74(a)
+                    one(g, 6)?;
+                    let w = self.expr(&g[1][0])?;
+                    let mut c = self.lim_cone(b, w, &g[2])?;
+                    c.extend(self.lim_cone(b, w, &g[3])?);
+                    c.extend(self.exprs(&g[4])?);
+                    let gi = self.entry_index(b, &g[5][0])?;
+                    return Ok(self.ck.st.tm(Tm::BetaCL(b, inv, w, c, gi)));
+                }
+                one(g, 4)?;
                 let m = self.exprs(&g[1])?;
                 let w = self.expr(&g[2][0])?;
                 let c = self.under(b, &g[3])?;

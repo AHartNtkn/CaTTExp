@@ -49,7 +49,10 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
 - **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
   dimension ≤ 2; an arrow of the diagram marked `inv` makes its cone cells
   invertible (pseudo), unmarked it is lax. Formers `pi`, `Lam`, `beta`,
-  `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells).
+  `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells), and
+  `betaC(L; W; c; c'; m; g)`, β on a 2-cell between cones at an object
+  entry g: (Λm ▹ π_g) · β_{c'}(g) ⇛ β_c(g) · m_g, spec §6.2's J2 comparison
+  read through β, marked inv (S74(a); arrow entries not implemented).
   Diagram 2-cells go between paths of arrows (variables, identities, binary
   composites); over them a cone component is c_α : P(v) ⇛ P(u) · (c_x ◃ θα)
   (spec §5.4). Formation, cones and legs only: β, η and Λ on cells over a
@@ -143,7 +146,7 @@ fail coh name ... : TYPE        -- a head that must be rejected
   `12-nat-insert`, which is `05-nat` without its hand-written coherences),
   binary trees (`13-trees`), 2-dimensional limit diagrams
   (`14-diagrams`) multimaps (`15-multimaps`), descent (`16-desc`) and the
-  surface producers (`17-producers`: holes, `match`, `fam`), each with negative controls.
+  surface producers (`17-producers`: holes, `match`, `fam`), truncation as data (`18-trunc-defined`, S74(a)), each with negative controls.
 - `bench/gen.py`: scaling families (n-ary associativity, padded interchanger,
   ℕ addition by b β-steps).
 - `agda/`: the Agda library for the generated cross-check module.

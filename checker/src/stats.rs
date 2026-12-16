@@ -75,6 +75,11 @@ pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
             out.push(*w);
             out.push(*g);
         }
+        Tm::BetaCL(b, _, w, c, _) => {
+            brep(*b, out, tys);
+            out.push(*w);
+            out.extend(c.iter().copied());
+        }
         Tm::Eta(b, _, f) => {
             brep(*b, out, tys);
             out.push(*f);

@@ -6,7 +6,7 @@
 
 1. **The options are not two kernels. One is a fragment of the other.** Two-tier L is uniform L in which every object is `ord` (Proposition 1 below, which assembles S16(b), (COH-ord), Proposition 6.1 of `design-decisions.md` and Theorem 6.4 of `lax-sc-completeness.md`). Put another way, "two-tier L as the kernel" means "uniform L plus one global axiom, *every object is `ord`*". Every two-tier derivation is a uniform derivation over a context whose object variables are marked `ord`, and the converse holds up to the translation of partial heads.
 2. **Every cost the review lists sits at heads with a non-`ord` object, or is shared by both options.** Table 2 checks each one. Undecidable or semi-decidable `inv`, incomplete coherence insertion, the support criterion for dcoh_S, mixed-`ord` heads (E15(a)), soundness in the wider model class (S59(b)), V's canonicity (S49(g)) and the missing F_V checker (S3a) never arise when every object of the head is `ord`. DJ and its consequences (S58), lax cylinder cells in DESC (S59(a)), and coTr_n beyond one-cut contexts (S37(e′)) fail or stay open in two-tier L exactly as in uniform L, because they concern interchange *across* objects, which is directed in both.
-3. **So the review's practical goal does not need a fork.** A checker that decides all-`ord` heads in 𝔉 is already a checker for the uniform kernel on that fragment, and the certified two-tier checker (`Gray/Typing`, `Gray/Fast`) does exactly that. `inv` is decided there exactly, and conversion problems there are those of CaTT_G. The V machinery is reached only by declarations that leave an object unmarked.
+3. **So the review's practical goal does not need a fork** (this holds for what developments can do; TCB size is a real difference, §8.1). A checker that decides all-`ord` heads in 𝔉 is already a checker for the uniform kernel on that fragment, and the certified two-tier checker (`Gray/Typing`, `Gray/Fast`) does exactly that. `inv` is decided there exactly, and conversion problems there are those of CaTT_G. The V machinery is reached only by declarations that leave an object unmarked.
 4. **What would still separate "uniform L with every variable `ord`" from "two-tier L"** is whether `ord` is *derivable* for every object the kernel can form from `ord` inputs. Two-tier L gets that for free from its global axiom. In uniform L it holds for limits, homs and initial models (proved), and for the internal homs `\`, `/` (§4, argued here). It is open for the Gray tensor `⊗` and for the DESC total spaces `glue^μ_Γ` (new item S61). Where it fails, uniform L would correctly refuse a two-tier theorem that is false in some model with a non-`ord` tensor or total space.
 5. **What two-tier L gives up.** Every model in which an object's own composition interchanges directedly: free V-algebras, the E13 loop model, and any future weak class answering S49(g) Q1. It also gives up principle §0.4's rule against global modes, since `ord` would be an axiom and not a hypothesis. It gains nothing that the uniform kernel lacks on its `ord` fragment, except that `ord` becomes automatic for `⊗` and `glue` (point 4).
 
@@ -144,4 +144,64 @@ Proposition 1 needs (O-all) as an axiom. The question that separates "uniform L 
 | S49(g): weak model class, V's leastness | thread "Remove vestigial design elements"; outbox prompt ready |
 | E15(a), S37(a), S37(e′) | ORPH (thread "Take over orphaned invertibility and colimit items") |
 | S3a: F_V checker in all degrees | KERN, with thread "Build a runnable kernel checker and dogfood proofs" |
-| How `ord` marks are supplied (default, inference, sections) | spec walkthrough, Q3.3 (existing) |
+| How `ord` marks are supplied (default, inference, sections; Option E added, §7) | spec walkthrough, Q3.3 (existing) |
+| Opt-in strict associators and units at `ord` objects (§7.2) | spec walkthrough, Q0.3 (Anthony's answer stands; fact recorded) |
+
+## 7. Second review: "the default is backwards" (2026-12-16)
+
+A second set of review notes (shared by Anthony, who thinks they are right) raises the same point more sharply. Uniform L charges a large tax in kernel complexity, algorithms and usability to support objects with directed internal interchange. Those objects do not occur in 𝒦. If every normal user has to tag objects `ord` to do ordinary category theory, the default is backwards. The notes also observe that Q0.3 (no semistrict surface) was driven by uniform L, and would reopen under two-tier L.
+
+### 7.1 Where the default lives
+
+Every item of the tax is confined to heads with an unmarked object (§2), so the argument is about **which objects are unmarked by default**. That is a surface question, not a kernel one. There are three arrangements, all on the same kernel judgments.
+
+- **A. Two-tier kernel.** Uniform L plus (O-all) (Proposition 1). Every object is `ord`, and there is no way to say otherwise.
+- **B′. Uniform kernel, unmarked by default.** The current spec, with Q3.3's inference (Option B there) adding the weakest marks a proof needs. The elaborator works in F_V and has to decide, while elaborating, whether an object must be assumed `ord`. Insertion and `inv` then run in the semi-decidable regime until it does.
+- **E. Uniform kernel, `ord` by default, generalize afterwards.** The surface writes `^ord` on every object binder unless the user writes `^lax` (or `^iord`, `^split`). Elaboration, insertion and `inv` run entirely in the two-tier fragment: the certified 𝔉 checker, the exact top-row test, and insertion that is complete where two-tier's is. An optional, non-blocking pass then tries to drop each `ord` mark the finished term does not use, by re-checking the term in the kernel with that mark removed. That is inference (Option B) run as a downward search *after* elaboration, not during it.
+
+*Worked example 1, an ordinary lemma.* Let C be a monoidal object and a, b : 1 ⇒ 1. Lemma: a ∗ b ≅ b ∗ a (Eckmann–Hilton).
+- A: no annotation, proved by one coherence.
+- E: no annotation. The elaborated statement reads `(C : ⋆)^ord`. The generalization pass tries to drop the mark, finds that EH₂ ∘ EH₁ needs inverses, tries `iord`, succeeds, and reports the lemma at `(C : ⋆)^iord`.
+- B′: no annotation, but the elaborator must discover during insertion that the gap is directed and that `iord` closes it.
+
+*Worked example 2, a lemma about a lax object.* Functors into a lax 𝒦 (spec Q0.3's example: (F₂ ; F₃) ; H against F₂ ; (F₃ ; H) with H : F → 𝒦).
+- A: cannot be stated about a non-`ord` 𝒦.
+- E: the user writes `(𝒦 : ⋆)^lax`. The associator is an equal-image gap, inserted in every row (Prop. 5.4).
+- B′: no annotation.
+
+*Worked example 3, ℕ and ℤ.* These are `trunc ≤ 1`, so they are `ord` in every arrangement, with no annotation and no difference.
+
+**What separates A from E.** Exactly two things. (i) S61: under E, objects formed by ⊗ or glue from `ord` inputs are `ord` only once S61 supplies the clauses. Until then, heads at such objects drop to the F_V path (or are refused by a v0.1 that implements only the fragment). Under A they are `ord` by axiom. (ii) Under A, the generalization pass and the `^lax` escape do not exist, and theorems hold only in two-tier models.
+
+**What separates E from B′.** Statements end up the same, since both report the weakest marks the proof uses. The difference is the order. E elaborates in the decidable fragment and generalizes afterwards with kernel re-checks, each a plain kernel call. B′ elaborates in F_V and specializes when it gets stuck, which puts the semi-decidable searches (COH-cert, directed insertion) on the critical path of every ordinary proof.
+
+So the evidence does support the review's practical claim: an unmarked default makes the proof assistant pay the F_V costs on ordinary mathematics. Point 1 of §0 still holds, though: fixing the default does not require a kernel change. Under E, users see exactly A's behaviour, except that ⊗ and glue wait on S61, plus an opt-in escape to lax objects. I have added E to spec §3.8 Q3.3 as an option with this comparison.
+
+### 7.2 Semistrict surface (Q0.3)
+
+The notes say Q0.3 would reopen under two-tier L. The relevant fact holds already, in either kernel. ≈_{A,U} is conservative over the Gray kernel 𝔉 in every finite context and degree (R1.222, `conjectures/answered/semistrict-surface-conservativity-r4-2026-12-14.md` §2). It fails only over V and the partial Gray quotients (degrees 5–6; `Surface/SemistrictCounterexampleA.agda`). A context whose objects are all `ord` is, by Proposition 1, a two-tier context. So strict associators and units are conservative there, and spec Q0.3 already lists this ("strict associators and units only where every object is `ord`"). Anthony's answer to Q0.3 (insertion, no definitional strictness) was made knowing that, and it is a preference, not a consequence of the kernel. What changes under arrangement E or A is the *reach* of the option: with `ord` as the default, "where every object is `ord`" means every development that does not write `^lax`. One case is still open in both kernels: a context mixing `ord` and lax objects, with strictness applied only at heads whose objects are all `ord`. Conservativity there needs E15(a)'s mixed quotient and is not covered by R1.222. I've added this fact to Q0.3 without changing Anthony's answer.
+
+### 7.3 Points 4 and 3 of the second notes, as they bear on this comparison
+
+- *split_F (point 4).* `split_F` is a uniform-L device: it constrains inner crossings at non-`ord` objects, and `ord` implies every `split_F`. Under A it disappears. Under E it is reachable only through `^split`, so ordinary users never see it. Whether the kernel should expose the parametric family or a single `split` is a separate design question, not settled here.
+- *Term size (point 3)* is the same in both kernels on the `ord` fragment, since the terms are the same (Proposition 1). It belongs to the checker and sharing work (E9, thread "Build a runnable kernel checker and dogfood proofs").
+
+## 8. Third round: three places the reviewer says uniform L still leaks (2026-12-16)
+
+The reviewer accepted that S58, S59(a) and coTr_n do not separate the kernels. They then named three places where uniform L still costs something on `ord` developments. Each is checked below.
+
+**8.1 TCB size: correct, and it is the real difference between A and E.** Under arrangement E, the trusted kernel still contains the F_V rule in every dimension (S3a, unimplemented), the simple-witness forced-lift check, (COH-cert), the mixed device V + S(Δ) (until E15(a)), and the `iord`/`split_F`/`ord` family. None of it runs on an `ord` development, but all of it has to be specified, formalized and trusted. Under A none of it exists. §0 point 3 ("no fork needed") is about what developments can do and how they are checked. It does not hold for TCB size, and this note should have said so. One mitigation is a staged kernel: the trusted core is the 𝔉 rule plus the (COH-ord) gate, and a head with a non-`ord` object is *refused*, not decided, until the F_V extension is built and verified. A v0.1 kernel of this kind has exactly two-tier L's TCB plus the gate. It is a sub-kernel of uniform L, sound for every uniform model, so nothing proved in it has to be redone if the F_V extension is added later.
+
+**8.2 Leaks out of the `ord` fragment: one of three is real.**
+- *S61:* real. The new thread is to own it (requested 2026-12-16). Until it closes, ⊗ and glue objects are outside the fragment under E.
+- *S60(c):* already being closed in both kernels without marking W. The S60 thread's collapse lemma replaces each head that sends summands to identity-like data at an unmarked object by the head over the context with those summands removed. The type is the same after the collapse, and every remaining hom-target is the target of a non-collapsed summand, so (COH-ord) accepts it. That weakens Lemma 9.0's hypothesis (thread "Close Lemma 9.0 and non-ord lax functor gaps"; write-up pending). So generic domains W need no `^ord`.
+- *Annotation tax and silent drops:* not a consequence of §0.1. §0.1 forbids *per-file* settings and defaults. A language-wide elaboration convention, the same in every file and writing the mark into the kernel context, is allowed (it is Q3.3 Option E). Under E nobody writes `^ord`, so nobody can forget it. A head that does drop to the mixed device stays sound, since that device is a sound sub-procedure, and the elaborator can report the drop instead of hiding it.
+
+**8.3 Q0.3: the history is different from the reviewer's account.** Strict associators and units were not rejected everywhere because they fail at non-`ord` objects. Q0.3 records that Anthony was offered switches "each allowed exactly where its conservativity theorem holds", including "strict associators and units only where every object is `ord`". He chose insertion as a preference. The uniform-L failure narrowed where a switch could apply. It did not force the global choice. The reviewer is right that under an unmarked default, the switch's reach was small. Under E or A it covers every development that does not write `^lax` (§7.2).
+
+**8.4 The reviewer's synthesis, item by item.**
+1. *S61 and S60(c) as must-haves:* agreed. S60(c) is owned and closing. S61 is requested.
+2. *S49(g) as the gate:* consistent with §0.4. A concrete negative answer would be a recorded reason to specialize. Two refinements. (a) Per standard 1, an open S49(g) is not by itself a reason to drop uniform L. (b) A negative answer, meaning V is a T₁₂ artifact and not the sound profile of the weak class, points first to *replacing V* with that class's profile, which would still be a uniform device. It points to two-tier L only if the weak class itself fails to exist or makes inner interchange invertible. The outbox prompt asks exactly this (Q1: the sound acceptance profile, "or prove that it is not V's").
+3. *The `ord` fragment first, for the runnable checker:* agreed, and already sent to that thread. With 8.1's staged kernel, that checker is also the v0.1 trusted kernel.
+
+**Updated summary.** On what developments can do and how they are checked, the two options coincide on the `ord` fragment, except for S61. On TCB size, A is strictly smaller until the F_V extension is built, and 8.1's staging gives E the same TCB in the meantime. What the option of uniform L buys is that statements stay valid in non-`ord` models, plus a decision rule: keep the V layer if S49(g) confirms it and S61 holds, and replace it as point 2(b) says if not.

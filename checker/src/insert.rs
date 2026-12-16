@@ -37,6 +37,8 @@ struct AU {
     eqs: Vec<(TyId, TyId)>,
     lm: [Vec<(TmId, VarId)>; 2],
     leaves: usize,
+    /// subterms kept whole as leaves (the coarse retry)
+    opaque: std::collections::HashSet<TmId>,
 }
 
 const MAX_LEAVES: usize = 4096;
@@ -79,7 +81,7 @@ impl Checker {
 
     fn au_tm(&mut self, au: &mut AU, t: TmId, lm: Option<usize>) -> R<TmId> {
         match self.st.tmd(t).clone() {
-            Tm::Coh(h, args) => {
+            Tm::Coh(h, args) if !au.opaque.contains(&t) => {
                 let lmp = self.lm_positions(h);
                 let mut ga = vec![];
                 for (j, a) in args.iter().enumerate() {
@@ -304,13 +306,72 @@ impl Checker {
     /// One-head insertion: a kernel term of type u → u′ (over the type a of
     /// u and u′), or the reason there is none of this shape.
     pub fn insert_head(&mut self, a: TyId, u: TmId, u2: TmId) -> R<TmId> {
-        self.insert_head_in(a, u, u2).map_err(|e| {
+        // fine generalisation first (every maximal non-coherence subterm a
+        // variable); if that fails (support not pasting, or too many leaf
+        // occurrences), retry with the maximal subterms common to both sides
+        // kept whole, e.g. a composite argument of an interchanger
+        // A second axis: locally maximal leaves with equal terms are paired
+        // in order of occurrence (needed for loops such as N → N), or, in the
+        // retry, only those that typing has not already tied to a boundary.
+        let common = self.common_maximal(u, u2);
+        let mut r = Err(String::new());
+        let mut first_err: Option<String> = None;
+        for (op, all_lm) in [(false, true), (false, false), (true, true), (true, false)] {
+            if op && common.is_empty() {
+                continue;
+            }
+            let o = if op { common.clone() } else { Default::default() };
+            match self.insert_head_in(a, u, u2, o, all_lm) {
+                Ok(t) => {
+                    r = Ok(t);
+                    break;
+                }
+                Err(e) => {
+                    first_err.get_or_insert(e);
+                }
+            }
+        }
+        if r.is_err() {
+            r = Err(first_err.unwrap_or_default());
+        }
+        r.map_err(|e| {
             if e.starts_with("no one-head") { e } else { format!("no one-head insertion for {} ⇝ {}: {}", self.pp(u), self.pp(u2), e) }
         })
     }
 
-    fn insert_head_in(&mut self, a: TyId, u: TmId, u2: TmId) -> R<TmId> {
-        let mut au = AU { orig: HashMap::new(), vty: HashMap::new(), bind: HashMap::new(), eqs: vec![], lm: [vec![], vec![]], leaves: 0 };
+    /// the maximal coherence subterms of u that also occur in u′ (neither
+    /// side itself)
+    fn common_maximal(&self, u: TmId, u2: TmId) -> std::collections::HashSet<TmId> {
+        fn subs(ck: &Checker, t: TmId, out: &mut std::collections::HashSet<TmId>) {
+            if out.insert(t) {
+                if let Tm::Coh(_, a) = ck.st.tmd(t) {
+                    for x in a {
+                        subs(ck, *x, out);
+                    }
+                }
+            }
+        }
+        let mut s2 = std::collections::HashSet::new();
+        subs(self, u2, &mut s2);
+        let mut out = std::collections::HashSet::new();
+        fn walk(ck: &Checker, t: TmId, top: bool, s2: &std::collections::HashSet<TmId>, out: &mut std::collections::HashSet<TmId>) {
+            if let Tm::Coh(_, a) = ck.st.tmd(t) {
+                if !top && s2.contains(&t) {
+                    out.insert(t);
+                    return;
+                }
+                for x in a {
+                    walk(ck, *x, false, s2, out);
+                }
+            }
+        }
+        walk(self, u, true, &s2, &mut out);
+        out.remove(&u2);
+        out
+    }
+
+    fn insert_head_in(&mut self, a: TyId, u: TmId, u2: TmId, opaque: std::collections::HashSet<TmId>, all_lm: bool) -> R<TmId> {
+        let mut au = AU { orig: HashMap::new(), vty: HashMap::new(), bind: HashMap::new(), eqs: vec![], lm: [vec![], vec![]], leaves: 0, opaque };
         let ga = self.au_ty(&mut au, a)?;
         let gu = self.au_tm(&mut au, u, Some(0))?;
         let gu2 = self.au_tm(&mut au, u2, Some(1))?;
@@ -318,6 +379,20 @@ impl Checker {
         let t2 = self.au_type_of(&au, gu2);
         au.eqs.push((t1, ga));
         au.eqs.push((t2, ga));
+        // typing constraints first
+        let eqs = std::mem::take(&mut au.eqs);
+        for (x, y) in eqs.clone() {
+            self.au_unify_ty(&mut au, x, y)?;
+        }
+        // boundary variables: those occurring in a leaf's (resolved) type
+        let mut bvars: Vec<VarId> = vec![];
+        if !all_lm {
+            let vs: Vec<VarId> = au.vty.keys().copied().collect();
+            for v in vs {
+                let t = self.au_resolve_ty(&au, au.vty[&v]);
+                self.au_vars_ty(t, &mut bvars);
+            }
+        }
         // locally maximal leaves correspond by term and order of occurrence
         let mut seen: HashMap<TmId, Vec<VarId>> = HashMap::new();
         for (t, v) in au.lm[0].clone() {
@@ -328,22 +403,17 @@ impl Checker {
             let i = k.entry(t).or_insert(0);
             if let Some(w) = seen.get(&t).and_then(|ws| ws.get(*i)) {
                 let (wt, vt) = (self.st.var(*w), self.st.var(v));
+                if !all_lm {
+                    let (rw, rv) = (self.au_walk(&au, wt), self.au_walk(&au, vt));
+                    let isb = |x: TmId| matches!(self.st.tmd(x), Tm::Var(y) if bvars.contains(y));
+                    if isb(rw) || isb(rv) {
+                        *i += 1;
+                        continue;
+                    }
+                }
                 self.au_unify_tm(&mut au, wt, vt)?;
             }
             *i += 1;
-        }
-        let eqs = std::mem::take(&mut au.eqs);
-        if std::env::var("KCHECK_INS").is_ok() {
-            eprintln!("eqs {} leaves {} lm {:?}", eqs.len(), au.leaves, au.lm);
-        }
-        for (x, y) in eqs.clone() {
-            self.au_unify_ty(&mut au, x, y)?;
-        }
-        if std::env::var("KCHECK_INS").is_ok() {
-            for (x, y) in eqs {
-                let (a, b) = (self.au_resolve_ty(&au, x), self.au_resolve_ty(&au, y));
-                if a != b { eprintln!("  unequal: {:?} / {:?}", self.st.tyd(a), self.st.tyd(b)); }
-            }
         }
         let ga = self.au_resolve_ty(&au, ga);
         let gu = self.au_resolve_tm(&au, gu);
@@ -361,11 +431,6 @@ impl Checker {
             self.au_vars_ty(t, &mut vars);
             gty.push(t);
             i += 1;
-        }
-        if std::env::var("KCHECK_INS").is_ok() {
-            for (v, t) in vars.iter().zip(&gty) {
-                eprintln!("  {} = {} : {}", v, self.pp(au.orig[v]), self.pp_ty(*t));
-            }
         }
         let order = self.fm_order(&vars, &gty)?;
         let mut map: HashMap<VarId, TmId> = HashMap::new();

@@ -38,6 +38,14 @@ check "interchanger, allowed direction" (x y : *) (f f' : x -> y) (a : f -> f') 
   := id3(beta_first(a, b))
 
 -- ... and refused against it: no kernel cell exists, the gap is reported
+-- the interchanger at a composite argument whose support is not pasting
+-- (be : g' -> g goes back): the fine generalisation fails, and the retry
+-- keeps the common subterm vcomp(al, be) whole
+check "interchanger at a composite argument" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z)
+    (al : g -> g') (be : g' -> g)
+  : beta_first(a, vcomp(al, be)) -> alpha_first(a, vcomp(al, be))
+  := id3(beta_first(a, vcomp(al, be)))
+
 fail "interchanger reversed" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
   : alpha_first(a, b) -> beta_first(a, b)
   := id3(alpha_first(a, b))

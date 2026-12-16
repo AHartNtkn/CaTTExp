@@ -123,3 +123,78 @@ All are owned by the author thread "Settle chapter 8's multimap judgment" (`cmsg
 2. **S40(h)** S1′ amendments (M1)–(M4), to go into §3 and into S40(e)'s spec text.
 3. **S49(f)′** Prop. P base case: GB-probe at disk pairs. Repair (i) or (ii) of §3.3. Until then, the spec change for S49(f) keeps p_{Dᵐ,Dⁿ} and the probe-pair row at disk pairs, and replaces the rest. Lemma EP's coherence amendment (§3.1) goes into the note.
 4. Prop. P step 4 under uniform L: template agreement up to entry order is required, not optional. It is the note's existing last bullet, raised from a check to a dependency.
+
+---
+
+## Addendum: re-check of the repairs (`chapter8-brep.md` §7, PR 943; kernel now two-tier L)
+
+*Same reviewer, 2026-12-16. Scope: §7.1, §7.3 and §7.4, as requested. §7.2 is checked against §2 above only for agreement.*
+
+| Item | Verdict |
+|---|---|
+| §7.1 Theorem N in 𝒮 | **Passes at argument level**, relative to soundness of two-tier L in weak models with all cells invertible (E11), which the note now states. |
+| §7.2 (M1)–(M4) | Agree with §2 above. |
+| §7.3 Lemma EP adjointified | **Passes.** |
+| §7.4 Prop. P′ | **Level 0 passes. Higher levels do not yet pass: step 2 is circular.** A repair route is given below. GB-probe at disk pairs stays in the kernel until it is written. |
+
+### A.1 Theorem N (§7.1)
+
+The model 𝒮 fixes step 1: DESC holds in an ∞-topos, and INIT holds by presentability. The class of countable homotopy types is closed under the constructions listed. That includes initial models of finitary positive contexts with recursive cell constructors and `⋆^{≤n}` marks, which are still ω-indexed colimits of finite limits and colimits followed by truncation. Several sorts over bases are covered the same way, in a slice over a countable base. The scope statement (cone-shaped representability only) and S2″ are as asked. The Agda header change is right: the codes denote discrete objects, the same in Set and in 𝒮.
+
+### A.2 Lemma EP (§7.3)
+
+Adjointifying first is the standard repair, and every ingredient is available ((DES) inverses, L's coherences in one hom, no interchange across objects). One precision for the text: at level n the triangle is an invertible cell, not an identity. So it enters step 3 as one more collar, adjoined one dimension up, which is what "the same is done one dimension up" should say. With that reading it passes. Prop. U is unaffected.
+
+### A.3 Prop. P′ (§7.4)
+
+**Level 0 passes.** Step 1 reads a single-slot multimap (W, ⟦Dⁿ⟧ ▸ T) as an n-cell of 𝒦(W, T), hence as a cone over const T of shape (Dⁿ)°, hence as a map W → L_n. This uses only spec §8.1's reading of one time slot and L_n's level-0 property. Take **W := ⟦Dᵐ⟧ directly**. Then (⟦Dᵐ⟧, ⟦Dⁿ⟧ ▸ T) ≃ maps ⟦Dᵐ⟧ → L_n at level 0, and steps 3–5 (INIT on ⟦Dᵐ⟧, cells of L_n read by chapter 6's horn form, assembly) turn these into (Dᵐ ⊗ Dⁿ)-diagrams in T, modulo the template step. This avoids the alternation of the original Prop. P, and it is a real advance.
+
+**Step 2 is circular for n ≥ 1.** It builds T/⟦Dⁿ⟧ ≃ L_n from the level-0 maps and "uniqueness (the n = 1 cut of the right row)". The invertible cell θ : (T/⟦Dⁿ⟧ → L_n → T/⟦Dⁿ⟧) ≅ 1 is a cell between maps into T/⟦Dⁿ⟧, i.e. by the right row a two-slot multimap (T/⟦Dⁿ⟧, ⟦D¹⟧, ⟦Dⁿ⟧ ▸ T). Equivalently, the n = 1 cut needs a ball b of type (T/⟦Dⁿ⟧, ⟦Dⁿ⟧ ▸ T), which is (T/⟦Dⁿ⟧, ⟦Dⁿ⟧, ⟦D¹⟧ ▸ T). What is available is L_n's β, an invertible Tr₁ transfor: cylinder-shaped L data in 𝒦(T/⟦Dⁿ⟧, T). Turning cylinder data into a two-slot multimap is the disk-pair claim itself, at (n, 1) or (1, n). So step 2, and with it step 6's higher cut instances and step 3's use of step 2, assume what is being proved. (L_n's own side of the equivalence is fine. The T/⟦Dⁿ⟧ side is the problem.)
+
+**Repair route (suggested).** Drop step 2.
+- Level 0 is above, via W := ⟦Dᵐ⟧.
+- For a level-k instance, move the trailing time slot into the target with the right row (list apex): (⟦Dᵐ⟧, ⟦Dⁿ⟧, ⟦Dᵏ⟧ ▸ T) ≃ (⟦Dᵐ⟧, ⟦Dⁿ⟧ ▸ T/⟦Dᵏ⟧), and likewise (⟦Dᵐ⊗Dⁿ⟧, ⟦Dᵏ⟧ ▸ T) ≃ (⟦Dᵐ⊗Dⁿ⟧ ▸ T/⟦Dᵏ⟧). Each level-k lifting problem of the disk-pair row then becomes a level-0 problem at target T/⟦Dᵏ⟧, relative to its boundary.
+- What has to be written: (a) the **relative** (fixed-boundary) form of the level-0 correspondence, for every target; (b) its compatibility with the face maps T/⟦Dᵏ⟧ → T/⟦Dᵏ⁻¹⟧, so that boundaries match; (c) the ε comparison cells. These come from (a) at the target T/⟦Dᵏ⁺¹⟧, so the argument is coinductive, in the shape of LIFT. Step 1 is then used only for single-slot multimaps, as it should be.
+
+I expect this route to work, but it is not in the note. Until it is, GB-probe at disk pairs stays a kernel rule, or the coincidence scheme of §3.3 (ii) is adopted.
+
+**Step 5 (template agreement / U4.6-L), under two-tier L.** Both contexts live in the one hom 𝒦(⊤, T), and inner interchange is strict there. So the comparison is EL/FULL at Dᵐ ⊗ Dⁿ relative to its boundary, as the note says. The known answers prove EL and FULL on pasting contexts, on finite globular contexts and one-cut strong-Steiner computads (R1), and on the cocone cylinders over single-suspension bases (r2 Part XV). Dᵐ ⊗ Dⁿ is strong Steiner but not globular. Whether it is "one-cut" in R1's sense should be checked first: if it is, the fallback is already proved. Otherwise it is a specific, small instance for the U4.6-L line.
+
+### A.4 Open items after the re-check
+
+All are owned by the author thread "Settle chapter 8's multimap judgment".
+- **S49(f)″** Prop. P′ higher levels: write the repair route of A.3 (relative level-0 correspondence, face compatibility, coinductive ε), or adopt the coincidence scheme.
+- Prop. P′ step 5: check whether Dᵐ ⊗ Dⁿ is covered by R1's one-cut strong-Steiner class. If not, add it as an instance to the U4.6-L line.
+- §7.3 wording: the level-n triangle cell enters as a collar.
+
+---
+
+## Addendum 2: re-check of Prop. P″ (`chapter8-brep.md` §7.7, PR 947)
+
+*Same reviewer, 2026-12-16.*
+
+| Item | Verdict |
+|---|---|
+| Steps 1–2: the level-0 correspondence of objects, natural in T | **Passes** as a correspondence of objects, in both directions. |
+| The claim "Φ_T Ψ_T ≅ 1 at level 0" (step 1) | **Does not pass.** The cell is the same two-slot cell as before. |
+| Steps 3–5: higher levels by currying into T/⟦Dᵏ⟧ or ⟦Dᵏ⟧\T, with ε obtained coinductively | **Does not pass.** The regress never constructs ε. |
+| One-cut check | **Passes.** Dᵐ ⊗ Dⁿ is one-cut iff min(m, n) ≤ 1. |
+
+**Where the circularity went.** Moving the time slots into the target removes the object equivalence of §7.4 step 2. It does not remove the cell that was circular there. The level-0 lift of the probe-pair row needs, for each b of B = (⟦Dᵐ⟧, ⟦Dⁿ⟧ ▸ T), an **invertible cell Φ Ψ b ≅ b in B**, the ε at n = 0 of (GB-cut). A cell between multimaps of type B is a multimap with one more time slot, (⟦Dᵐ⟧, ⟦Dⁿ⟧, ⟦D¹⟧ ▸ T) or the same with the slot at gap 0. That is how spec §8.1 and the Agda cell types (a gap and a mode) define cells of an operation type. Here is what the chain of step 1 supplies:
+- Read both b and Φ Ψ b = Ψb ∘ p as cones with apex ⟦Dᵐ⟧. For Ψb ∘ p this works because postcomposition is whiskering. The chain's β cells then connect the two cones by an invertible Tr₁ transfor, which is L data in 𝒦(⟦Dᵐ⟧, T).
+- The time-slot reading turns a single-slot multimap into an L cell. It says nothing about cells *between* single-slot multimaps, which are two-slot multimaps. Turning the Tr₁ transfor into a cell of type (⟦Dᵐ⟧, ⟦Dⁿ⟧, ⟦D¹⟧ ▸ T) is the disk-pair claim at (n, 1).
+
+So "Φ_T Ψ_T ≅ 1 and Ψ_T Φ_T ≅ 1 at level 0" holds as a statement about cones, not as cells in B. The Ψ Φ side, in H, is fine: cells of (⟦Dᵐ⊗Dⁿ⟧ ▸ T) are single-slot multimaps, read by INIT. The Φ Ψ side is not.
+
+**Why step 5 does not supply it.** Step 5 makes the level-k comparison a level-(k+1) goal, curried to level 0 at T/⟦Dᵏ⁺¹⟧. At level 0 the only way to produce an element of B′ = (⟦Dᵐ⟧, ⟦Dⁿ⟧ ▸ T/⟦D¹⟧) with prescribed faces (Φ Ψ b, b) is Φ applied to an element of H′, followed by an ε of exactly the kind being sought. Φ of anything has faces in the image of Φ, and b is not given as such. So step 4 at level k uses the comparison at level k + 1 as a *cell*, which is the opposite of "no level depending on a higher one". A coinductive construction must output each level's cell, deferring only its further coherence or inverse data. This one defers the cell itself at every level, so it constructs nothing.
+
+**What is established.** Together with Prop. P steps 1–2 and 4–6, the probe-pair restriction at all shapes is surjective on objects up to the comparison, at every target. All that is missing is one family of comparison cells, the **level-1 time-slot reading**: cells between single-slot multimaps (W, ⟦Dⁿ⟧ ▸ T) with fixed boundary correspond to Tr₁ data between the corresponding cones. That is exactly what GB-probe at the disk pairs (n, k) provides, and what the coincidence scheme of §3.3 (ii) would state.
+
+**Recommendation (rule 3: the evidence, not a preference).** The line has now advanced one repair at a time three times, and each time the same cell came back in a new place. Two moves would close it rather than move it again:
+- **(a) Adopt the coincidence scheme** "⟦Dᵐ ⊗ Dⁿ⟧ → ⟦Dᵐ⟧ ⊗ ⟦Dⁿ⟧ is `inv`" (equivalently, the time-slot reading at every level) as one mark clause beside A1 and C1′. The kernel then has no chapter 8 corollas under S1′, and one syntax-directed clause per disk pair under either S1 or S1′. GB-pt is already gone (Prop. U).
+- **(b) Try to prove the cell is underivable.** Look for a model of the kernel without GB-probe in which the level-0 time-slot reading holds but (W, ⟦Dⁿ⟧, ⟦D¹⟧ ▸ T) is not Tr₁ data. For example, read multimap types with two or more time slots through a tensor that agrees with Gray's on W ⊗ ⟦Dⁿ⟧ at level 0 but not on cells. If such a model exists, (a) is forced. If the attempt stalls, it is a well-posed question for the outbox (rules 2, 12), with the general form "the operation ω-category of a type with a time slot is not determined by the single-slot reading".
+
+**One-cut check.** Correct. For m = 1, n ≥ 2 the cells of dimension ≥ 2 outside the 1-skeleton are i ⊗ b, from (i, x) to (i, y), and a ⊗ b, from (0, x) to (1, y). With U = {(0, x), (1, x)} and V = {(0, y), (1, y)}, no 1-cell goes from V to U (a ⊗ x stays in U, a ⊗ y stays in V, i ⊗ e goes from U to V). For m, n ≥ 2, the cell c ⊗ x′ with dim c ≥ 2 has 0-target (y, x′), and y ⊗ d with dim d ≥ 2 has 0-source (y, x′). So (y, x′) would have to be in both U and V. (The note's wording "a ⊗ (0,1)-type cells" should be replaced by this pair.) So the step-5 fallback is proved for min(m, n) ≤ 1 by Theorem 6.6 of the R1 answer, which the verification of that answer read for structure but did not re-derive (its verification notes, Part VII). For m, n ≥ 2 it is an instance for U4.6-L. That only matters if step 5 is still needed, which under (a) it is not.
+
+**Open items** (owner: author thread "Settle chapter 8's multimap judgment"):
+- **S49(f)‴** the level-1 time-slot reading. Either adopt (a), or attempt (b) and send it to the outbox if it stalls. Until then GB-probe at disk pairs stays.

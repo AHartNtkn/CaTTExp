@@ -549,6 +549,7 @@ import CaTTExp.Descent.InvNotMarkedCotensor
 import CaTTExp.Descent.FullSemantic
 import CaTTExp.Descent.DJSecStrong
 import CaTTExp.Descent.DJUniL
+import CaTTExp.Descent.LaxAdjSwallowtail
 -- F11f: HITs via INIT (notes/higher-inductive.md)
 import CaTTExp.HIT.DependentElim
 import CaTTExp.HIT.DirectedSquash

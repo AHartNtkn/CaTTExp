@@ -158,7 +158,7 @@ end S
     forward into the target, and backwards (`inv_l`) only when the marks
     make the cell invertible and it is written `rev(c)`; `at(k; c)` takes
     the k-th place; occurrences inside the body of an initial model's Λ are
-    rewritten through `LamC`. What is left is closed by the hole filler. A
+    rewritten through `LamC`, occurrences in the legs of a limit's cone through `LamC` with a component per leg (lax direction tracked), and occurrences in the model of a `rec` through `cone` of the identity (invertible steps only). What is left is closed by the hole filler. A
     `let` or coherence named without arguments is a pattern whose
     parameters are found by matching (a parameter standing alone as an
     end matches only the whole current side). Identities are inserted

@@ -60,9 +60,21 @@ pub struct Checker {
     pub head_explicit: HashMap<HeadId, Vec<u32>>,
     /// print elaborated terms in full (no folding), as before K6
     pub raw_print: bool,
+    /// rw uses a cell backwards only when written rev(c) (S75(b); off with
+    /// `-- kcheck: rw-auto-inverse`)
+    pub rw_explicit: bool,
     /// strict normal forms (fill.rs)
     pub nf_memo: HashMap<TmId, crate::fill::Pt>,
     pub fill_stats: crate::fill::FillStats,
+    /// S74: a declared `(C : *)^{trunc n}` of an open context elaborates to
+    /// C with grpd_{max(n+1,1)} and the filler variable fill_C (plus ctr_C at
+    /// n = −2): C ↦ (n, fill_C, ctr_C)
+    pub trunc_fill: HashMap<VarId, (i32, TmId, Option<TmId>)>,
+    /// the converse: fill_C or ctr_C ↦ (C, n, is ctr)
+    pub fill_of: HashMap<VarId, (VarId, i32, bool)>,
+    /// the truncation witnesses in the last checked item's term, by
+    /// provenance (declared filler, Hyp, Cum, Lim, Init, Sq)
+    pub last_trw: [u64; 6],
 }
 
 type R<T> = Result<T, String>;
@@ -86,8 +98,12 @@ impl Checker {
             fold: HashMap::new(),
             head_explicit: HashMap::new(),
             raw_print: false,
+            rw_explicit: false,
             nf_memo: HashMap::new(),
             fill_stats: Default::default(),
+            trunc_fill: HashMap::new(),
+            fill_of: HashMap::new(),
+            last_trw: [0; 6],
         };
         c.build_canonical();
         c
@@ -372,6 +388,7 @@ impl Checker {
                             Mm::Gp => ("gp".into(), String::new()),
                             Mm::Gin(j) => ("gin".into(), format!("{}; ", j)),
                             Mm::Gsq(j) => ("gsq".into(), format!("{}; ", j)),
+                            Mm::TrW(n, c) => (if *c { "ctr_w".into() } else { "fill_w".into() }, format!("{}; ", n)),
                             Mm::CutC(r) | Mm::CutE(r) => (
                                 if matches!(k, Mm::CutC(_)) { "cutc".into() } else { "cute".into() },
                                 match r { Row::L => "l; ".into(), Row::R => "r; ".into(), Row::Pair(i) => format!("pair{}; ", i), Row::Unit(i) => format!("unit{}; ", i) },
@@ -556,6 +573,24 @@ impl Checker {
                 }
                 let g = self.mm(Mm::Glue, a.to_vec());
                 Ok(self.map_ty(a[1 + 2 * j], g))
+            }
+            Mm::TrW(n, ctr) => {
+                arity(1)?;
+                self.obj(a[0])?;
+                // the kernel accepts a witness atom exactly where the decision
+                // procedure derives the claim (its provenance is reported,
+                // not checked), and not for a variable's declared filler
+                if self.trunc_kind(a[0], n)?.is_none() {
+                    return Err(format!("{} has a declared filler; a witness atom is not needed", self.pp(a[0])));
+                }
+                if ctr {
+                    if n != -2 {
+                        return Err("ctr is the centre of a (−2)-truncation".into());
+                    }
+                    Ok(self.ctr_ty(a[0]))
+                } else {
+                    self.fill_ty(a[0], n)
+                }
             }
             Mm::Gsq(j) => {
                 let s = self.desc_datum(a)?;
@@ -816,7 +851,7 @@ impl Checker {
             Entry { ty: gty, marks: inv },
         ];
         let c = self.st.ctxs.intern(es);
-        self.st.ctx_names.entry(c).or_insert(vec!["a".into(), "c".into(), "b".into(), "f".into(), "g".into()]);
+        self.st.name_ctx(c, vec!["a".into(), "c".into(), "b".into(), "f".into(), "g".into()]);
         let glue = self.mm(Mm::Glue, a.to_vec());
         let gp = self.mm(Mm::Gp, a.to_vec());
         let iota = self.desc_leg(s, j)?;
@@ -1151,6 +1186,11 @@ impl Checker {
                         ));
                     }
                 }
+                // S74: a `trunc n` entry is the telescope C, fill_C: the
+                // substitution must supply a witness, whose type is checked
+                if let Some(n) = om.trunc {
+                    self.trunc_witness(sig[i], n)?;
+                }
             }
         }
         Ok(())
@@ -1464,23 +1504,56 @@ impl Checker {
                         self.st.arr(base, l, r)
                     } else {
                         // a cell variable l : x ⇒ y between operations (K5):
-                        // c_l : (σ_l ▹ h) ; c_y ⇛ c_x ; τ_l   (h ◃ τ_l if the source is X)
-                        let idx = |v: TmId| gt.iter().position(|g| *g == v);
-                        let (xi, yi) = match (idx(x), idx(y)) {
-                            (Some(xi), Some(yi)) if xi >= 1 && yi >= 1 && xi < j && yi < j => (xi, yi),
-                            _ => return Err(format!("cone: cell variable {} must go between earlier operations of Δ", j)),
-                        };
-                        match self.st.tyd(delta[xi].ty).clone() {
-                            Ty::Arr(a0, _, _) if a0 == self.st.star => {}
+                        // c_l : (σ_l ▹ h) ; c_y ⇛ c_x ; τ_l   (S(h) ◃ τ_l if the source mentions X).
+                        // S74: an end may be a projection π_k of the source S;
+                        // its structure cell is β⁻¹ of S(h) at k: π_k ; h ⇒ S(h) ; π_k
+                        let src = match self.st.tyd(ba).clone() {
+                            Ty::Arr(a0, src, _) if a0 == self.st.star => src,
                             _ => return Err(format!(
                                 "cone: cell variable {} sits over cells; model morphisms at dimension ≥ 3 cell variables are not in this slice",
                                 j
                             )),
+                        };
+                        let sh = if self.st.mentions_var(src, &[xv]) && src != gt[0] {
+                            Some(self.src_action(src, xv, a, bb, h)?)
+                        } else if src == gt[0] {
+                            Some(h)
+                        } else {
+                            None
+                        };
+                        let gens = self.brep_gens[&b].clone();
+                        let mut ends = vec![];
+                        for e in [x, y] {
+                            match self.cell_end(&gens, &gt, src, gt[0], e) {
+                                Some(k) if k < usize::MAX / 2 => {
+                                    if k >= j {
+                                        return Err(format!("cone: cell variable {} must go between earlier operations of Δ", j));
+                                    }
+                                    ends.push(cells[k - 1]);
+                                }
+                                Some(k) => {
+                                    let pk = (usize::MAX - k) as u32;
+                                    let (bbr, sa, comps) = match sh.map(|t| self.st.tmd(t).clone()) {
+                                        Some(Tm::Lam(bbr, sa, comps)) => (bbr, sa, comps),
+                                        _ => return Err("internal: no source action at a projection end".into()),
+                                    };
+                                    ends.push(self.st.tm(Tm::Beta(bbr, true, vec![], sa, comps, pk)));
+                                }
+                                None => {
+                                    let idx = gt.iter().position(|g| *g == e);
+                                    match idx {
+                                        Some(xi) if xi >= 1 && xi < j => {
+                                            ends.push(cells[xi - 1]);
+                                        }
+                                        _ => return Err(format!("cone: cell variable {} must go between earlier operations of Δ", j)),
+                                    }
+                                }
+                            }
                         }
                         let wr = self.whisk_r(sg[j], h)?;
-                        let l = self.comp(wr, cells[yi - 1])?;
-                        let tl = match src_x[xi] { Some(sh) => self.whisk_l(sh, ta[j])?, None => ta[j] };
-                        let r = self.comp(cells[xi - 1], tl)?;
+                        let l = self.comp(wr, ends[1])?;
+                        let tl = match sh { Some(sh) => self.whisk_l(sh, ta[j])?, None => ta[j] };
+                        let r = self.comp(ends[0], tl)?;
                         let base = self.infer(l)?;
                         let tr = self.infer(r)?;
                         if base != tr {
@@ -1836,6 +1909,11 @@ impl Checker {
                 if es[0].marks.inv || es[0].marks.ps {
                     return Err("the sort carries object marks only".into());
                 }
+                // S74: ‖A‖_n is μ(X : ⋆^{grpd}, g, sq : u₀ → v₀); the old
+                // trunc half of (O-init) is gone
+                if es[0].marks.trunc.is_some() {
+                    return Err("the sort of μ carries no trunc mark: truncation is defined (S74), and ‖A‖_n is μ(X : *^{grpd}, …, sq : u₀ → v₀ over P_{n+2}(X)) with a recursive cell constructor".into());
+                }
                 let mut gens: Vec<VarId> = vec![];
                 let mut gtm: Vec<TmId> = vec![];
                 let names = self.st.brep_names.get(&b).cloned().unwrap_or_default();
@@ -1906,16 +1984,56 @@ impl Checker {
                     if a0 == self.st.star && tgt == x && !self.st.mentions_var(src, gens) && gtm.contains(&s) && gtm.contains(&t) {
                         return Ok(());
                     }
+                    // S74: a recursive cell constructor over a K8 source S(X)
+                    // whose ends are projections of S onto its X entries or
+                    // operations with source S (‖A‖₋₁'s sq : π₁ ⇒ π₂ over X × X)
+                    if a0 == self.st.star
+                        && tgt == x
+                        && src != x
+                        && self.st.mentions_var(src, gens)
+                        && self.positive_src(gens, x, src)
+                        && self.cell_end(gens, gtm, src, x, s).is_some()
+                        && self.cell_end(gens, gtm, src, x, t).is_some()
+                    {
+                        return Ok(());
+                    }
                 }
-                Err("a cell variable of Δ must be a 2-cell between two operations of Δ with the same Δ-free source (boundary corrections are not in this slice)".into())
+                Err("a cell variable of Δ must be a 2-cell between two operations of Δ with the same Δ-free source, or between operations or projections of a source S(X) (boundary corrections are not in this slice)".into())
             }
             Ty::Star => Err("only the first entry of Δ is a sort in this slice".into()),
         }
     }
 
+    /// S74: an end of a recursive cell constructor over the source `src`
+    /// (opened): an operation of Δ with source `src` (its index), or a
+    /// projection of `src` onto an entry X (the projection's entry, as
+    /// usize::MAX − entry).
+    fn cell_end(&mut self, gens: &[VarId], gtm: &[TmId], src: TmId, x: TmId, e: TmId) -> Option<usize> {
+        if let Some(k) = gtm.iter().position(|g| *g == e) {
+            if k >= 1 {
+                if let Ty::Arr(a0, s0, t0) = self.st.tyd(self.st.vars[gens[k] as usize].ty).clone() {
+                    if a0 == self.st.star && s0 == src && t0 == x {
+                        return Some(k);
+                    }
+                }
+            }
+            return None;
+        }
+        if let Tm::Pi(lb, m, j) = self.st.tmd(e).clone() {
+            if m.is_empty() && self.st.tm(Tm::Obj(lb)) == src {
+                if let Brep::Lim(c, th) = self.st.breps.get(lb).clone() {
+                    if self.st.ctxs.get(c)[j as usize].ty == self.st.star && th[j as usize] == x {
+                        return Some(usize::MAX - j as usize);
+                    }
+                }
+            }
+        }
+        None
+    }
+
     pub fn gens_tm(&mut self, b: BrepId) -> R<Vec<TmId>> {
         self.check_brep(b)?;
-        let g = self.brep_gens[&b].clone();
+        let g = self.brep_gens.get(&b).cloned().ok_or("this former is for initial models (μ), not limits")?;
         Ok(g.into_iter().map(|v| self.st.var(v)).collect())
     }
 
@@ -2028,6 +2146,11 @@ impl Checker {
                     // (O-init) and (T-init)
                     Brep::Mu(es) => {
                         let mut m = es[0].marks.obj_part().without_linv().close_obj();
+                        // S74: ‖A‖_n-style μ: the sort is grpd_{max(n+1,1)} and
+                        // Δ has a recursive filler sq : u₀ → v₀ over P_{n+2}(X)
+                        if let Some(sn) = self.sq_level(b)? {
+                            m = join_obj(m, Marks { trunc: Some(sn), ..Marks::default() });
+                        }
                         let mut n: i32 = 0;
                         let mut ok = true;
                         let gens = self.brep_gens[&b].clone();
@@ -2087,6 +2210,267 @@ impl Checker {
             _ => return Err(format!("{} is not an object term", self.pp(t))),
         };
         self.obj_memo.insert(t, r);
+        Ok(r)
+    }
+
+    // ---------------------------------------------------------------
+    // S74: truncation is defined. `C : ⋆^{≤n}` is the telescope
+    // (C : ⋆)^{grpd_{max(n+1,1)}}, fill_C : u₀ → v₀ over P_{n+2}(C) (spec
+    // §9.1), plus ctr_C : ⊤ → C at n = −2. The `trunc n` atom of `Marks` is
+    // the surface shortcut: every claim the kernel accepts is backed by a
+    // witness (`trunc_witness`), whose type is re-checked.
+
+    /// P_m(C) := lim_{(∂Dᵐ)°}(const C) for m = 1, 2, 3, and its universal
+    /// parallel pair (u₀, v₀) of level m − 1.
+    pub fn pn(&mut self, c: TmId, m: u32) -> R<(TmId, TmId, TmId)> {
+        if !(1..=3).contains(&m) {
+            return Err(format!(
+                "P_{}(C) is a limit over a diagram of dimension {}; this checker's limits are over diagrams of dimension ≤ 2, so trunc n is in this slice for n ≤ 1",
+                m,
+                m - 1
+            ));
+        }
+        let star = self.st.star;
+        let e0 = Entry { ty: star, marks: Marks::default() };
+        let mut es = vec![e0.clone(), e0];
+        let mut names: Vec<String> = vec!["x".into(), "y".into()];
+        let mut th = vec![c, c];
+        if m >= 2 {
+            let (l0, l1) = (self.st.lvl(0), self.st.lvl(1));
+            let a1 = self.st.arr(star, l0, l1);
+            es.push(Entry { ty: a1, marks: Marks::default() });
+            es.push(Entry { ty: a1, marks: Marks::default() });
+            names.extend(["f".to_string(), "g".to_string()]);
+            let idc = self.id(c)?;
+            th.extend([idc, idc]);
+            if m == 3 {
+                let (l2, l3) = (self.st.lvl(2), self.st.lvl(3));
+                let a2 = self.st.arr(a1, l2, l3);
+                es.push(Entry { ty: a2, marks: Marks::default() });
+                es.push(Entry { ty: a2, marks: Marks::default() });
+                names.extend(["a".to_string(), "b".to_string()]);
+                let i2 = self.id(idc)?;
+                th.extend([i2, i2]);
+            }
+        }
+        let k = th.len() as u32;
+        let cx = self.st.ctxs.intern(es);
+        self.st.name_ctx(cx, names);
+        let b = self.st.breps.intern(Brep::Lim(cx, th));
+        // P₃'s ⊢hpol report is about the checker's own construction, not
+        // the item's diagrams: keep it out of the item's reports
+        let nrep = self.reports.len();
+        let r = self.check_brep(b);
+        self.reports.truncate(nrep);
+        self.cnt.reports = self.reports.len() as u64;
+        r?;
+        let p = self.st.tm(Tm::Obj(b));
+        let u = self.st.tm(Tm::Pi(b, vec![], k - 2));
+        let v = self.st.tm(Tm::Pi(b, vec![], k - 1));
+        Ok((p, u, v))
+    }
+
+    /// The type of fill_C for `C : ⋆^{≤n}`: u₀ → v₀ over P_{max(n+2,1)}(C).
+    pub fn fill_ty(&mut self, c: TmId, n: i32) -> R<TyId> {
+        let m = if n <= -2 { 1 } else { (n + 2) as u32 };
+        let (_, u, v) = self.pn(c, m)?;
+        let tu = self.infer(u)?;
+        let tv = self.infer(v)?;
+        if tu != tv {
+            return Err("internal: the universal pair of P_m(C) is not parallel".into());
+        }
+        Ok(self.st.arr(tu, u, v))
+    }
+
+    /// The type of ctr_C : ⊤ → C (n = −2).
+    pub fn ctr_ty(&mut self, c: TmId) -> TyId {
+        let t = self.top_obj();
+        self.map_ty(t, c)
+    }
+
+    /// S74: the least n (−1 ≤ n ≤ 1) such that μΔ has a sort marked
+    /// grpd_{max(n+1,1)} and an entry of Δ that is a filler u₀ → v₀ over
+    /// P_{n+2}(X) (spec §9.1: ‖A‖_n = μ(X : ⋆^{grpd}, g, sq)).
+    pub fn sq_level(&mut self, b: BrepId) -> R<Option<i32>> {
+        let es = match self.st.breps.get(b).clone() {
+            Brep::Mu(es) => es,
+            _ => return Ok(None),
+        };
+        let g = match es[0].marks.grpd {
+            Some(g) => g,
+            None => return Ok(None),
+        };
+        let gens = match self.brep_gens.get(&b) {
+            Some(g) => g.clone(),
+            None => return Ok(None),
+        };
+        let x = self.st.var(gens[0]);
+        let mut best: Option<i32> = None;
+        for v in gens.iter().skip(1) {
+            // only a cell over a limit of 2m entries can be the filler over
+            // P_m(X): build that P_m alone
+            let ty = self.st.vars[*v as usize].ty;
+            let m = match self.st.tyd(ty).clone() {
+                Ty::Arr(base, _, _) => {
+                    let mut b0 = base;
+                    while let Ty::Arr(bb, _, _) = self.st.tyd(b0).clone() {
+                        if bb == self.st.star {
+                            break;
+                        }
+                        b0 = bb;
+                    }
+                    match self.st.tyd(b0).clone() {
+                        Ty::Arr(a0, s0, _) if a0 == self.st.star => match self.st.tmd(s0).clone() {
+                            Tm::Obj(lb) => match self.st.breps.get(lb).clone() {
+                                Brep::Lim(c, _) => self.st.ctxs.get(c).len() / 2,
+                                _ => continue,
+                            },
+                            _ => continue,
+                        },
+                        _ => continue,
+                    }
+                }
+                _ => continue,
+            };
+            if !(1..=3).contains(&m) {
+                continue;
+            }
+            let n = m as i32 - 2;
+            if g > std::cmp::max(n + 1, 1) as u32 {
+                continue;
+            }
+            if self.fill_ty(x, n)? == ty {
+                best = Some(best.map_or(n, |b: i32| b.min(n)));
+            }
+        }
+        Ok(best)
+    }
+
+    /// The provenance of the witness of "C is n-truncated", once the
+    /// decision procedure (`obj_marks`) has the claim. None: the declared
+    /// filler variable of C itself.
+    fn trunc_kind(&mut self, c: TmId, n: i32) -> R<Option<TrK>> {
+        if !self.obj_marks(c)?.trunc.map_or(false, |m| m <= n) {
+            return Err(format!("{} is not known to be {}-truncated", self.pp(c), n));
+        }
+        let same = |m: i32| m == n || (m == -2 && n == -1);
+        Ok(match self.st.tmd(c).clone() {
+            Tm::Var(v) => match self.trunc_fill.get(&v).copied() {
+                Some((m, _, _)) if same(m) => None,
+                Some(_) => Some(TrK::Cum),
+                None => match self.st.vars[v as usize].marks.trunc {
+                    Some(m) if same(m) => Some(TrK::Hyp),
+                    _ => Some(TrK::Cum),
+                },
+            },
+            Tm::Obj(b) => match self.st.breps.get(b) {
+                Brep::Lim(..) => Some(TrK::Lim),
+                Brep::Mu(..) => {
+                    if self.sq_level(b)?.map_or(false, |k| k <= n) {
+                        Some(TrK::Sq)
+                    } else {
+                        Some(TrK::Init)
+                    }
+                }
+            },
+            _ => return Err(format!("{} is not known to be {}-truncated", self.pp(c), n)),
+        })
+    }
+
+    /// The truncation witnesses a checked term uses, by provenance:
+    /// declared fillers (variables), and the witness atoms and head
+    /// telescope parameters (checked at the head's use, not kept in the
+    /// term: the counts are recomputed from its `trunc` entries), by
+    /// `trunc_kind` of their object.
+    pub fn trunc_provenance(&mut self, t: TmId) -> [u64; 6] {
+        let mut out = [0u64; 6];
+        let mut seen_t = std::collections::HashSet::new();
+        let mut seen_y = std::collections::HashSet::new();
+        let mut stack = vec![t];
+        let mut ystack: Vec<TyId> = vec![];
+        let idx = |k: Option<TrK>| match k { None => 0, Some(TrK::Hyp) => 1, Some(TrK::Cum) => 2, Some(TrK::Lim) => 3, Some(TrK::Init) => 4, Some(TrK::Sq) => 5 };
+        loop {
+            if let Some(x) = stack.pop() {
+                if !seen_t.insert(x) {
+                    continue;
+                }
+                match self.st.tmd(x).clone() {
+                    Tm::Var(v) if self.fill_of.get(&v).map_or(false, |f| !f.2) => out[0] += 1,
+                    Tm::MM(Mm::TrW(n, false), a) => {
+                        if let Ok(k) = self.trunc_kind(a[0], n) {
+                            out[idx(k)] += 1;
+                            // a lemma or clause at a lower derived level is
+                            // followed by T-cum
+                            if k != Some(TrK::Cum) && self.obj_marks(a[0]).ok().and_then(|m| m.trunc).map_or(false, |d| d < n && !(d == -2 && n == -1)) {
+                                out[2] += 1;
+                            }
+                        }
+                    }
+                    Tm::Coh(h, sig) => {
+                        let es = self.st.ctxs.get(self.st.heads.get(h).ctx).clone();
+                        for (i, e) in es.iter().enumerate() {
+                            if let (Some(n), Some(&o)) = (e.marks.trunc, sig.get(i)) {
+                                if let Ok(k) = self.trunc_kind(o, n) {
+                                    out[idx(k)] += 1;
+                                    if k.is_some() && k != Some(TrK::Cum) && self.obj_marks(o).ok().and_then(|m| m.trunc).map_or(false, |d| d < n && !(d == -2 && n == -1)) {
+                                        out[2] += 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+                let (mut cs, mut ys) = (vec![], vec![]);
+                crate::stats::children(&self.st, x, &mut cs, &mut ys);
+                stack.extend(cs);
+                ystack.extend(ys);
+            } else if let Some(y) = ystack.pop() {
+                if !seen_y.insert(y) {
+                    continue;
+                }
+                let (mut cs, mut ys) = (vec![], vec![]);
+                crate::stats::ty_children(&self.st, y, &mut cs, &mut ys);
+                stack.extend(cs);
+                ystack.extend(ys);
+            } else {
+                break;
+            }
+        }
+        out
+    }
+
+    /// The witness of "C is n-truncated": (fill, ctr at n = −2). An untrusted
+    /// producer: the kernel re-checks the witness's type (`check_sub`).
+    pub fn trunc_witness(&mut self, c: TmId, n: i32) -> R<(TmId, Option<TmId>)> {
+        let k = self.trunc_kind(c, n)?;
+        let r = match k {
+            None => {
+                let v = match self.st.tmd(c) {
+                    Tm::Var(v) => *v,
+                    _ => unreachable!(),
+                };
+                let (_, f, ct) = self.trunc_fill[&v];
+                (f, if n == -2 { ct } else { None })
+            }
+            Some(k) => {
+                let _ = k;
+                let f = self.mm(Mm::TrW(n, false), vec![c]);
+                let ct = if n == -2 { Some(self.mm(Mm::TrW(n, true), vec![c])) } else { None };
+                (f, ct)
+            }
+        };
+        let exp = self.fill_ty(c, n)?;
+        let got = self.infer(r.0)?;
+        if got != exp {
+            return Err(format!("internal: the truncation witness {} has type {}, expected {}", self.pp(r.0), self.pp_ty(got), self.pp_ty(exp)));
+        }
+        if let Some(ct) = r.1 {
+            let exp = self.ctr_ty(c);
+            if self.infer(ct)? != exp {
+                return Err("internal: the centre of a (−2)-truncation witness has the wrong type".into());
+            }
+        }
         Ok(r)
     }
 

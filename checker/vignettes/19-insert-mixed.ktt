@@ -1,0 +1,73 @@
+-- kcheck: insert
+-- Vignette 19. Coherence insertion (T₁) on mixed BREP + DES goals (review
+-- "blind spots", item 4): gaps whose leaves are BREP terms (rec, Λ, β, η,
+-- cone cells) and DES inverses, including the same head subterm repeated
+-- where a shared variable would not be a pasting context: loops such as
+-- succ : N → N, the loop 2-cell of S, and a cell interchanged with itself.
+-- Every leaf occurrence gets its own variable of the generalised context;
+-- σ may send several to the same term. Each item is re-checked by the kernel.
+import "prelude.ktt"
+let top := Lim{ | }
+let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+let zero : top -> N := Lam(N; top; z)
+let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
+let add (m : top -> N) : N -> N := rec(N; N, m, succ)
+let add_s (m : top -> N) : comp(succ, add(m)) -> comp(add(m), succ)
+  := beta(N; N, m, succ; N; comp(rec(N; X, z, s), s))
+let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
+let base : top -> S := Lam(S; top; b)
+let loop : base -> base := LamC(S; top; l)
+check "loop map thrice" : comp(comp(succ, succ), succ) -> comp(succ, comp(succ, succ)) := id2(comp(comp(succ, succ), succ))
+check "same map, three times" (n : top -> N) : comp(comp(add(n), add(n)), add(n)) -> comp(add(n), comp(add(n), add(n))) := id2(comp(comp(add(n), add(n)), add(n)))
+check "loop 2-cell thrice" : vcomp(vcomp(loop, loop), loop) -> vcomp(loop, vcomp(loop, loop)) := id3(vcomp(vcomp(loop, loop), loop))
+check "DES next to its cell" (x y : *) (f g : x -> y) (a : f -> g)^inv : vcomp(vcomp(a, inv_l(a)), a) -> vcomp(a, vcomp(inv_l(a), a)) := id3(vcomp(vcomp(a, inv_l(a)), a))
+check "interchange of a BREP cell with itself" (n : top -> N)
+  : vcomp(whiskL(comp(succ, add(n)), add_s(n)), whiskR(add_s(n), comp(add(n), succ)))
+    -> vcomp(whiskR(add_s(n), comp(succ, add(n))), whiskL(comp(add(n), succ), add_s(n)))
+  := id3(vcomp(whiskL(comp(succ, add(n)), add_s(n)), whiskR(add_s(n), comp(add(n), succ))))
+check "whiskering by a composite of loops" (n : top -> N)
+  : comp(comp(succ, succ), comp(succ, add(n))) -> comp(succ, comp(succ, comp(add(n), succ)))
+  := whiskL(succ, whiskL(succ, add_s(n)))
+check "a β cell under a unit" (n : top -> N) : comp(id(N), comp(succ, add(n))) -> comp(add(n), succ)
+  := add_s(n)
+check "the loop under units" : comp(id(top), base) -> comp(base, id(S)) := loop
+check "vcomp of the loop with an identity" : vcomp(loop, id2(base)) -> loop := id3(vcomp(loop, id2(base)))
+check "add(n) as both whisker and inside cell" (n : top -> N)
+  : comp(succ, comp(add(n), add(n))) -> comp(add(n), comp(succ, add(n)))
+  := whiskR(add_s(n), add(n))
+check "h_s with the coherences left out" (m n : top -> N) : comp(succ, comp(add(n), add(m))) -> comp(comp(add(n), add(m)), succ)
+  := vcomp(whiskR(add_s(n), add(m)), whiskL(add(n), add_s(m)))
+check "h_s at m = n (repeated leaves)" (n : top -> N) : comp(succ, comp(add(n), add(n))) -> comp(comp(add(n), add(n)), succ)
+  := vcomp(whiskR(add_s(n), add(n)), whiskL(add(n), add_s(n)))
+check "parallel DES cells" (x y : *) (f g : x -> y) (a b : f -> g)^inv
+  : vcomp(vcomp(inv_l(a), b), inv_l(a)) -> vcomp(inv_l(a), vcomp(b, inv_l(a)))
+  := id3(vcomp(vcomp(inv_l(a), b), inv_l(a)))
+let gen : N -> N := rec(N; N, zero, succ)
+let gen_id : gen -> id(N)
+  := vcomp(vcomp(eta'(N; gen),
+                 LamC(N; N; cone(N; N, zero, succ; X, z, s; rec(N; X, z, s);
+                                 beta(N; X, z, s; top; z),
+                                 beta(N; X, z, s; N; comp(rec(N; X, z, s), s))))),
+           vcomp(LamC(N; N; lu'(rec(N; X, z, s))),
+                 eta(N; id(N))))
+let gen_id' : id(N) -> gen := inv_l(gen_id)
+check "DES of a BREP cell, reassociated" : vcomp(vcomp(gen_id', gen_id), gen_id') -> vcomp(gen_id', vcomp(gen_id, gen_id'))
+  := id3(vcomp(vcomp(gen_id', gen_id), gen_id'))
+check "η and its DES whiskered by a loop" (n : top -> N)
+  : comp(comp(succ, gen), succ) -> comp(succ, comp(id(N), succ))
+  := whiskR(whiskL(succ, gen_id), succ)
+check "a β cell between two copies of itself" (n : top -> N)
+  : comp(comp(succ, comp(succ, add(n))), succ) -> comp(succ, comp(comp(add(n), succ), succ))
+  := whiskR(whiskL(succ, add_s(n)), succ)
+check "the Λ in a β boundary stays a leaf" (m : top -> N)
+  : comp(comp(zero, id(N)), add(m)) -> m
+  := beta(N; N, m, succ; top; z)
+
+-- negative controls: the extra pairings never make a non-coherence accepted
+fail "the interchanger of a cell with itself, against its direction" (n : top -> N)
+  : vcomp(whiskR(add_s(n), comp(succ, add(n))), whiskL(comp(add(n), succ), add_s(n)))
+    -> vcomp(whiskL(comp(succ, add(n)), add_s(n)), whiskR(add_s(n), comp(add(n), succ)))
+  := id3(vcomp(whiskR(add_s(n), comp(succ, add(n))), whiskL(comp(add(n), succ), add_s(n))))
+fail "two different loops are not related by a coherence" : vcomp(loop, loop) -> loop := id3(vcomp(loop, loop))
+fail "a β cell is not a coherence" (n : top -> N) : comp(succ, add(n)) -> comp(add(n), succ) := id2(comp(succ, add(n)))
+fail "the loop under units, reversed into a non-cell" : comp(id(top), base) -> comp(base, id(S)) := inv_l(loop)

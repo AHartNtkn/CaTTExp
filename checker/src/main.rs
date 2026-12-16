@@ -34,8 +34,11 @@ fn main() {
 fn real_main() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--hole-sweep] [--goals] [--rw-sweep] [--section-all] [--raw-print] [--unseal] [--seal-all] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
+        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--hole-sweep] [--goals] [--rw-sweep] [--rw-auto-inverse] [--serve] [--section-all] [--raw-print] [--unseal] [--seal-all] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
         return 2;
+    }
+    if args.iter().any(|a| a == "--serve") {
+        return serve(args.iter().any(|a| a == "--no-lam-inv"));
     }
     let quiet = args.iter().any(|a| a == "--quiet");
     let md = args.iter().any(|a| a == "--md");
@@ -61,6 +64,7 @@ fn real_main() -> i32 {
         el.rw_sweep = args.iter().any(|a| a == "--rw-sweep");
         el.unseal = args.iter().any(|a| a == "--unseal");
         el.seal_all = args.iter().any(|a| a == "--seal-all");
+        el.rw_auto_inverse = args.iter().any(|a| a == "--rw-auto-inverse");
         let t0 = Instant::now();
         if let Err(e) = el.run_file(path) {
             eprintln!("{}: {}", f, e);
@@ -160,6 +164,11 @@ fn real_main() -> i32 {
             if r.curried > 0 {
                 println!("    └ {} currying step{} inserted (Q8.3), re-checked by the kernel", r.curried, if r.curried == 1 { "" } else { "s" });
             }
+            if r.trw.iter().any(|x| *x > 0) {
+                let lab = ["declared filler", "head telescope parameter", "lemma T-cum (J-replacement, sketch)", "lemma T-lim (sketch)", "clause T-init", "the μ's own sq (transport not built)"];
+                let v: Vec<String> = (0..6).filter(|i| r.trw[*i] > 0).map(|i| format!("{} {}", r.trw[i], lab[i])).collect();
+                println!("    └ truncation witnesses (S74): {}; types re-checked by the kernel", v.join(", "));
+            }
             for rep in &r.reports {
                 println!("    └ {}", rep);
             }
@@ -223,4 +232,69 @@ fn real_main() -> i32 {
         }
     }
     if all_ok { 0 } else { 1 }
+}
+
+/// `--serve` (S75(d)): a goal query loop for an editor. Each input line is
+/// `FILE:LINE` (or `FILE`); the file is re-checked from disk with the goal
+/// display on, and the answer is the item that contains LINE (the last item
+/// starting at or before it in FILE): its verdict, message, goal displays
+/// and rw traces, then a line `--END--`. With no LINE, every item that
+/// failed or has a goal display. Checking is from scratch each time
+/// (milliseconds on the vignettes), so edits are always seen.
+fn serve(no_lam_inv: bool) -> i32 {
+    use std::io::{BufRead, Write};
+    let stdin = std::io::stdin();
+    let mut out = std::io::stdout();
+    for line in stdin.lock().lines() {
+        let Ok(q) = line else { break };
+        let q = q.trim();
+        if q.is_empty() {
+            continue;
+        }
+        if q == "quit" {
+            break;
+        }
+        let (f, at) = match q.rsplit_once(':') {
+            Some((f, l)) if l.parse::<usize>().is_ok() => (f.to_string(), Some(l.parse::<usize>().unwrap())),
+            _ => (q.to_string(), None),
+        };
+        let path = std::path::Path::new(&f);
+        let mut el = elab::Elab::new(path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
+        el.ck.lam_inv = !no_lam_inv;
+        el.goals = true;
+        let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+        match el.run_file(path) {
+            Err(e) => {
+                let _ = writeln!(out, "error {}", e);
+            }
+            Ok(()) => {
+                let mine: Vec<&stats::ItemResult> = el.results.iter().filter(|r| r.file == fname).collect();
+                let pick: Vec<&stats::ItemResult> = match at {
+                    Some(l) => mine.iter().filter(|r| r.line <= l).max_by_key(|r| r.line).into_iter().copied().collect(),
+                    None => mine.iter().filter(|r| !r.ok || r.reports.iter().any(|x| x.starts_with("goal") || x.starts_with("rw at"))).copied().collect(),
+                };
+                if pick.is_empty() {
+                    let _ = writeln!(out, "no item at {}", q);
+                }
+                for r in pick {
+                    let status = match (r.ok, r.expect_fail) {
+                        (true, false) => "ok",
+                        (true, true) => "rejected (expected)",
+                        (false, false) => "FAILED",
+                        (false, true) => "ACCEPTED (expected rejection)",
+                    };
+                    let _ = writeln!(out, "{}:{} {}: {}", r.file, r.line, r.name, status);
+                    for rep in &r.reports {
+                        let _ = writeln!(out, "  {}", rep);
+                    }
+                    if !r.msg.is_empty() && (!r.ok || r.expect_fail) {
+                        let _ = writeln!(out, "  {}", r.msg);
+                    }
+                }
+            }
+        }
+        let _ = writeln!(out, "--END--");
+        let _ = out.flush();
+    }
+    0
 }

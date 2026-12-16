@@ -32,6 +32,7 @@ import CaTTExp.Generated.DagMidCheck
 import CaTTExp.Generated.DagCtxSmallCheck
 import CaTTExp.Generated.ConeRunArrWF
 import CaTTExp.Generated.ConeRunMultWF
+import CaTTExp.Generated.ConeRunMultTabWF
 import CaTTExp.Generated.ConeRunBadCheck
 import CaTTExp.Generated.ConeRunArrSound
 import CaTTExp.Generated.ConeRunMultSound

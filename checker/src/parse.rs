@@ -425,6 +425,10 @@ impl Parser {
             self.expect("}")?;
             return Ok(Expr::Mu(ctx));
         }
+        if let Some(Tok::Num(n)) = self.peek().cloned() {
+            self.pos += 1;
+            return Ok(Expr::Id(n.to_string(), line));
+        }
         let name = self.ident()?;
         if self.is_sym("(") {
             self.pos += 1;

@@ -313,21 +313,35 @@ impl Checker {
         // A second axis: locally maximal leaves with equal terms are paired
         // in order of occurrence (needed for loops such as N → N), or, in the
         // retry, only those that typing has not already tied to a boundary.
+        // A third axis (review blind spot 4): when a locally maximal leaf
+        // occurs several times on both sides (an interchanger of a cell with
+        // itself), pairing by order of occurrence can swap the two roles;
+        // the other pairings are tried too, at most PERM_CAP per mode.
         let common = self.common_maximal(u, u2);
         let mut r = Err(String::new());
         let mut first_err: Option<String> = None;
-        for (op, all_lm) in [(false, true), (false, false), (true, true), (true, false)] {
+        'modes: for (op, all_lm) in [(false, true), (false, false), (true, true), (true, false)] {
             if op && common.is_empty() {
                 continue;
             }
             let o = if op { common.clone() } else { Default::default() };
-            match self.insert_head_in(a, u, u2, o, all_lm, None) {
-                Ok(t) => {
-                    r = Ok(t);
-                    break;
-                }
-                Err(e) => {
-                    first_err.get_or_insert(e);
+            let perms = self.lm_pairings(a, u, u2, &o);
+            for pm in perms {
+                match self.insert_head_in(a, u, u2, o.clone(), all_lm, None, &pm) {
+                    Ok(t) => {
+                        r = Ok(t);
+                        break 'modes;
+                    }
+                    Err(e) => {
+                        // prefer a reason from an attempt whose support was a
+                        // pasting context (e.g. the side condition refused it)
+                        let shape = |m: &str| m.contains("pasting") || m.contains("common shape");
+                        match &first_err {
+                            Some(f) if shape(f) && !shape(&e) => first_err = Some(e),
+                            None => first_err = Some(e),
+                            _ => {}
+                        }
+                    }
                 }
             }
         }
@@ -337,6 +351,22 @@ impl Checker {
         r.map_err(|e| {
             if e.starts_with("no one-head") { e } else { format!("no one-head insertion for {} ⇝ {}: {}", self.pp(u), self.pp(u2), e) }
         })
+    }
+
+    /// One-head insertion with the given subterms kept whole (for a gap
+    /// between vertical composites whose boundaries are composites: the
+    /// factors and their boundaries become variables of the context).
+    pub fn insert_head_coarse(&mut self, a: TyId, u: TmId, u2: TmId, coarse: std::collections::HashSet<TmId>) -> R<TmId> {
+        let mut first_err: Option<String> = None;
+        for all_lm in [true, false] {
+            match self.insert_head_in(a, u, u2, coarse.clone(), all_lm, None, &HashMap::new()) {
+                Ok(t) => return Ok(t),
+                Err(e) => {
+                    first_err.get_or_insert(e);
+                }
+            }
+        }
+        Err(first_err.unwrap_or_default())
     }
 
     /// the maximal coherence subterms of u that also occur in u′ (neither
@@ -370,6 +400,62 @@ impl Checker {
         out
     }
 
+    /// The pairings of repeated locally maximal leaves to try: the identity
+    /// first, then every permutation per repeated term (product capped).
+    fn lm_pairings(&mut self, a: TyId, u: TmId, u2: TmId, opaque: &std::collections::HashSet<TmId>) -> Vec<HashMap<TmId, Vec<usize>>> {
+        const PERM_CAP: usize = 64;
+        let id = vec![HashMap::new()];
+        let mut au = AU { orig: HashMap::new(), vty: HashMap::new(), bind: HashMap::new(), eqs: vec![], lm: [vec![], vec![]], leaves: 0, opaque: opaque.clone() };
+        if self.au_ty(&mut au, a).is_err() || self.au_tm(&mut au, u, Some(0)).is_err() || self.au_tm(&mut au, u2, Some(1)).is_err() {
+            return id;
+        }
+        let count = |side: &Vec<(TmId, VarId)>| {
+            let mut c: HashMap<TmId, usize> = HashMap::new();
+            for (t, _) in side {
+                *c.entry(*t).or_insert(0) += 1;
+            }
+            c
+        };
+        let (c0, c1) = (count(&au.lm[0]), count(&au.lm[1]));
+        let mut reps: Vec<(TmId, usize)> = c0.iter().filter_map(|(t, k)| {
+            let k = (*k).min(c1.get(t).copied().unwrap_or(0));
+            if k >= 2 { Some((*t, k)) } else { None }
+        }).collect();
+        reps.sort();
+        fn perms(k: usize) -> Vec<Vec<usize>> {
+            if k == 0 {
+                return vec![vec![]];
+            }
+            let mut out = vec![];
+            for p in perms(k - 1) {
+                for i in 0..=p.len() {
+                    let mut q = p.clone();
+                    q.insert(i, k - 1);
+                    out.push(q);
+                }
+            }
+            out
+        }
+        let mut acc: Vec<HashMap<TmId, Vec<usize>>> = id;
+        for (t, k) in reps {
+            let mut ps = perms(k.min(5));
+            ps.sort(); // the identity first
+            let mut next = vec![];
+            for m in &acc {
+                for p in &ps {
+                    if next.len() >= PERM_CAP {
+                        break;
+                    }
+                    let mut m2 = m.clone();
+                    m2.insert(t, p.clone());
+                    next.push(m2);
+                }
+            }
+            acc = next;
+        }
+        acc
+    }
+
     /// The congruence cell C[c] : C[a] → C[b] of a cell c : a → b at the
     /// occurrences of the variable x in ux = C[x] (uy = C[y]): one head
     /// coh_Δ(C̃[x̃] → C̃[ỹ]) with Δ the generalisation of C plus x̃, ỹ and a
@@ -395,7 +481,7 @@ impl Checker {
                 continue;
             }
             let o = if op { common.clone() } else { Default::default() };
-            match self.insert_head_in(ty, ux, uy, o, all_lm, Some((x, y, a, b, c))) {
+            match self.insert_head_in(ty, ux, uy, o, all_lm, Some((x, y, a, b, c)), &HashMap::new()) {
                 Ok(t) => return Ok(t),
                 Err(e) => {
                     first_err.get_or_insert(e);
@@ -413,6 +499,7 @@ impl Checker {
         opaque: std::collections::HashSet<TmId>,
         all_lm: bool,
         extra: Option<(TmId, TmId, TmId, TmId, TmId)>,
+        pm: &HashMap<TmId, Vec<usize>>,
     ) -> R<TmId> {
         let mut au = AU { orig: HashMap::new(), vty: HashMap::new(), bind: HashMap::new(), eqs: vec![], lm: [vec![], vec![]], leaves: 0, opaque };
         let ga = self.au_ty(&mut au, a)?;
@@ -444,7 +531,8 @@ impl Checker {
         let mut k: HashMap<TmId, usize> = HashMap::new();
         for (t, v) in au.lm[1].clone() {
             let i = k.entry(t).or_insert(0);
-            if let Some(w) = seen.get(&t).and_then(|ws| ws.get(*i)) {
+            let pi = pm.get(&t).and_then(|p| p.get(*i).copied()).unwrap_or(*i);
+            if let Some(w) = seen.get(&t).and_then(|ws| ws.get(pi)) {
                 let (wt, vt) = (self.st.var(*w), self.st.var(v));
                 if !all_lm {
                     let (rw, rv) = (self.au_walk(&au, wt), self.au_walk(&au, vt));

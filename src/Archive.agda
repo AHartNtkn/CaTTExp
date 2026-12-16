@@ -29,6 +29,7 @@ import CaTTExp.Gray.Biclosed.Steiner.Sem
 import CaTTExp.Gray.Biclosed.Steiner.Rep
 import CaTTExp.Gray.Biclosed.Steiner.Corollas
 import CaTTExp.Gray.Biclosed.Steiner.DayModel
+import CaTTExp.Gray.Biclosed.Inv.DayNoCells
 import CaTTExp.Gray.Biclosed.Steiner.CheckMap
 import CaTTExp.Gray.Biclosed.Steiner.WalkingSquare
 import CaTTExp.Gray.Biclosed.Steiner.FourCube
@@ -362,6 +363,8 @@ import CaTTExp.Binder.BrepUniYTr
 import CaTTExp.Binder.BrepUniYExamples
 import CaTTExp.Binder.CheckErased
 import CaTTExp.Binder.BrepInitJ1Cell
+import CaTTExp.Binder.BrepInitSubst
+import CaTTExp.Binder.BrepUniYTrSubst
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM

@@ -1,0 +1,77 @@
+-- Vignette 24. Operation sources beyond finite limits (spec §9.3, ledger
+-- S77(m)): X may occur in an operation's source under ⊗ (with fixed objects
+-- or with itself), cotensors P\S and S/P by fixed objects P, and colimits
+-- (initial models with X as a parameter). The cone rule uses each source's
+-- action S(h) : S(C) → S(D):
+--   (P ⊗ S)(h) = cutc(pair0; mcomp(mpair(P, S(D)); id(P), S(h)))
+--   (P \ S)(h) = cutc(l; mcomp(S(h); evl(P, S(C))))
+--   (S / P)(h) = cutc(r; mcomp(S(h); evr(P, S(C))))
+--   M(h)       = rec(M(C); M(D), …), M(D)'s operations after S_j(h, M(D))
+import "prelude.ktt"
+
+let top := Lim{ | }
+
+-- ⊗ with a fixed object: lists over P
+let LP (P : *) := Mu{ (X : *) (nil : top -> X) (cons : tensor(P, X) -> X) }
+check "⊗ in a source forms" (P : *) : * := LP(P)
+check "recursion out of LP" (P C : *) (n : top -> C) (c : tensor(P, C) -> C) : LP(P) -> C := rec(LP(P); C, n, c)
+let tact (P : *) {C D : *} (h : C -> D) : tensor(P, C) -> tensor(P, D) := cutc(pair0; mcomp(mpair(P, D); id(P), h))
+check "the cone rule at a ⊗ source" (P C D : *) (n : top -> C) (c : tensor(P, C) -> C) (m : top -> D) (d : tensor(P, D) -> D)
+    (h : C -> D) (cn : comp(n, h) -> m)^inv (cc : comp(c, h) -> comp(tact(P, h), d))^inv
+  : comp(rec(LP(P); C, n, c), h) -> rec(LP(P); D, m, d)
+  := cone(LP(P); C, n, c; D, m, d; h; cn, cc)
+fail "the cone component at ⊗ must use the action" (P C D : *) (n : top -> C) (c : tensor(P, C) -> C) (m : top -> D) (d : tensor(P, D) -> D)
+    (h : C -> D) (k : tensor(P, C) -> tensor(P, D)) (cn : comp(n, h) -> m)^inv (cc : comp(c, h) -> comp(k, d))^inv
+  : comp(rec(LP(P); C, n, c), h) -> rec(LP(P); D, m, d)
+  := cone(LP(P); C, n, c; D, m, d; h; cn, cc)
+-- X ⊗ X (spec §9.3 E2): binary trees
+let BT := Mu{ (X : *) (leaf : top -> X) (node : tensor(X, X) -> X) }
+let tact2 {C D : *} (h : C -> D) : tensor(C, C) -> tensor(D, D) := cutc(pair0; mcomp(mpair(D, D); h, h))
+check "the cone rule at X ⊗ X" (C D : *) (l : top -> C) (c : tensor(C, C) -> C) (m : top -> D) (d : tensor(D, D) -> D)
+    (h : C -> D) (cl : comp(l, h) -> m)^inv (cc : comp(c, h) -> comp(tact2(h), d))^inv
+  : comp(rec(BT; C, l, c), h) -> rec(BT; D, m, d)
+  := cone(BT; C, l, c; D, m, d; h; cl, cc)
+
+-- cotensors by a fixed object: P-branching trees
+let WP (P : *) := Mu{ (X : *) (lf : top -> X) (sup : lres(P, X) -> X) }
+let lact (P : *) {C D : *} (h : C -> D) : lres(P, C) -> lres(P, D) := cutc(l; mcomp(h; evl(P, C)))
+check "the cone rule at a cotensor P \\ X" (P C D : *) (n : top -> C) (s : lres(P, C) -> C) (m : top -> D) (t : lres(P, D) -> D)
+    (h : C -> D) (cn : comp(n, h) -> m)^inv (cs : comp(s, h) -> comp(lact(P, h), t))^inv
+  : comp(rec(WP(P); C, n, s), h) -> rec(WP(P); D, m, t)
+  := cone(WP(P); C, n, s; D, m, t; h; cn, cs)
+let WR (P : *) := Mu{ (X : *) (sup : rres(X, P) -> X) }
+let ract (P : *) {C D : *} (h : C -> D) : rres(C, P) -> rres(D, P) := cutc(r; mcomp(h; evr(P, C)))
+check "the cone rule at a cotensor X / P" (P C D : *) (s : rres(C, P) -> C) (t : rres(D, P) -> D)
+    (h : C -> D) (cs : comp(s, h) -> comp(ract(P, h), t))^inv
+  : comp(rec(WR(P); C, s), h) -> rec(WR(P); D, t)
+  := cone(WR(P); C, s; D, t; h; cs)
+fail "a cotensor by an object mentioning X is contravariant" : * := Mu{ (X : *) (o : lres(X, X) -> X) }
+fail "X in the exponent of a right cotensor" (P : *) : * := Mu{ (X : *) (o : rres(P, X) -> X) }
+
+-- colimits: the coproduct ⊤ + X as an initial model with X a parameter
+let Sum (A B : *) := Mu{ (Y : *) (inl : A -> Y) (inr : B -> Y) }
+let Nc := Mu{ (X : *) (o : Sum(top, X) -> X) }
+check "a colimit in a source forms" : * := Nc
+let sact {C D : *} (h : C -> D) : Sum(top, C) -> Sum(top, D)
+  := rec(Sum(top, C); Sum(top, D), Lam(Sum(top, D); top; inl), comp(h, Lam(Sum(top, D); D; inr)))
+check "the cone rule at a colimit source" (C D : *) (c : Sum(top, C) -> C) (d : Sum(top, D) -> D)
+    (h : C -> D) (cc : comp(c, h) -> comp(sact(h), d))^inv
+  : comp(rec(Nc; C, c), h) -> rec(Nc; D, d)
+  := cone(Nc; C, c; D, d; h; cc)
+-- a colimit whose operations themselves have composite sources
+let Ln (P : *) := Mu{ (X : *) (o : Sum(top, tensor(P, X)) -> X) }
+check "a colimit of a ⊗ in a source forms" (P : *) : * := Ln(P)
+fail "an inner μ with X as an operation's target is not even well-formed (its own formation rejects it)" : *
+  := Mu{ (X : *) (o : Mu{ (Y : *) (f : Y -> X) } -> X) }
+
+-- the old controls still hold: X-dependent diagram arrows have no action yet
+let arM (A : *) := Mu{ (X : *) (i : A -> X) (o : Lim{ (x y : *) (f : x -> y) | X, X, id(X) } -> X) }
+fail "the cone rule refuses an X-dependent arrow in a source" (A C D : *) (g : A -> C) (k : A -> D) (h : C -> D)
+    (oc : Lim{ (x y : *) (f : x -> y) | C, C, id(C) } -> C) (od : Lim{ (x y : *) (f : x -> y) | D, D, id(D) } -> D)
+    (ci : comp(g, h) -> k)^inv (d : oc -> oc)^inv
+  : comp(rec(arM(A); C, g, oc), h) -> rec(arM(A); D, k, od)
+  := cone(arM(A); C, g, oc; D, k, od; h; ci, d)
+fail "the cone component at a colimit must use its action" (C D : *) (c : Sum(top, C) -> C) (d : Sum(top, D) -> D)
+    (h : C -> D) (k : Sum(top, C) -> Sum(top, D)) (cc : comp(c, h) -> comp(k, d))^inv
+  : comp(rec(Nc; C, c), h) -> rec(Nc; D, d)
+  := cone(Nc; C, c; D, d; h; cc)

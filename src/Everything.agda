@@ -357,6 +357,10 @@ import CaTTExp.Strict.FreeGlob
 import CaTTExp.Gray.Marks
 import CaTTExp.Gray.MarksClauses
 import CaTTExp.Gray.MarksG
+import CaTTExp.Gray.DesSideWith
+import CaTTExp.Gray.MarksBG
+import CaTTExp.Gray.MarksBGSubst
+import CaTTExp.Gray.MarksBGKernel
 import CaTTExp.Gray.MarksGSubst
 import CaTTExp.Gray.ObjSeg
 import CaTTExp.PosFormula
@@ -761,6 +765,8 @@ import CaTTExp.Dag.QEq
 import CaTTExp.Dag.Run
 import CaTTExp.Dag.Sound
 import CaTTExp.Dag.SoundWith
+import CaTTExp.Dag.MarksTab
+import CaTTExp.Dag.MarksCert
 import CaTTExp.Dag.TmEq
 import CaTTExp.Dag.ExTable
 import CaTTExp.Dag.ExSem

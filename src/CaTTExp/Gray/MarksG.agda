@@ -183,6 +183,16 @@ subTms (γ ,ₛ t) = subTms γ ++ (t ∷ [])
 ------------------------------------------------------------------------
 -- The judgments.
 
+-- The coh clause, given the judgments `comps` of γ: (COH-inv),
+-- (OP-inv), (OBJ-k) for inv; (OP-ps) and (INV⇒PS), at hd ≥ 1, for ps.
+cohJ : Marks → Ctx → Ty → List IP → Sub → IP
+cohJ ms Θ ⋆           comps γ = ip false false
+cohJ ms Θ (arr A t u) comps γ =
+  let ty' = just (arr A t u [ γ ]ty)
+      i   = invC ms Θ A t u comps (subTms γ) ∨ objRule ms ty'
+      p   = hdAtLeast 1 ty' ∧ (psC ms Θ A t u comps (subTms γ) ∨ i)
+  in ip i p
+
 mutual
   judge : Marks → Ctx → Tm → IP
   judge ms Γ (var x) =
@@ -193,13 +203,7 @@ mutual
     let i = objRule ms (just (ty k))
         p = i ∧ hdAtLeast 1 (just (ty k))
     in ip i p
-  judge ms Γ (coh Θ ⋆ γ) = ip false false
-  judge ms Γ (coh Θ (arr A t u) γ) =
-    let comps = judgeSub ms Γ γ
-        ty'   = just (arr A t u [ γ ]ty)
-        i     = invC ms Θ A t u comps (subTms γ) ∨ objRule ms ty'
-        p     = hdAtLeast 1 ty' ∧ (psC ms Θ A t u comps (subTms γ) ∨ i)
-    in ip i p
+  judge ms Γ (coh Θ B γ) = cohJ ms Θ B (judgeSub ms Γ γ) γ
 
   judgeSub : Marks → Ctx → Sub → List IP
   judgeSub ms Γ ⟨⟩       = []

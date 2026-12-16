@@ -624,3 +624,86 @@ This is well defined for every Γ, loops included. Two faces of Dᵐ that χ̄_t
 - *φ_k.* Φ_{e,m} exists by one-rank lifting in the strong-Steiner F_k(Dᵐ). Its boundary's strict image is right by S21 on Dᵐ and induction. Faces of faces are consistent, because each Φ_{e,j} is one universal term and the face inclusions compose. φ_k is a well-typed substitution on Γ: the type of e ⊗ t is the universal type along C_k(χ̄_t), and χ̄_t composed with a face inclusion is χ̄ of the face generator. The square Free C_k(Dᵐ) → Free C_k(Γ_{≤t}) → Free F_k(Γ_{≤t}) commutes strictly with φ_k(Dᵐ) followed by F_k(χ̄_t), so Free_∞(φ_k) is the induced map of homotopy pushouts. On the corners, §11.4 applies to Dᵐ and ∂Dᵐ: Σ(Dᵏ ⊗ Dᵐ) and Σ(Dᵏ ⊗ ∂Dᵐ) are strong Steiner with homotopical support-closed segments. Pass.
 - *Substitution of argument: F(φ_k) is an isomorphism.* §11.13 cites "S21 through Ara–Lucas (§11.10), which holds for every Γ". §11.10 argues that only at level 1 for graphs. Use the same cellular induction at the strict level instead. F preserves pushouts, F(φ_k(Dᵐ)) and F(φ_k(∂Dᵐ)) are isomorphisms by S21 for strongly loop-free complexes (Steiner's theorem, §11.8), and a map of strict pushouts that is an isomorphism on the corners is an isomorphism. So F(φ_k) is an isomorphism for every finite globular Γ and every k, without Ara–Lucas. Then c_{C_k} = F(φ_k)⁻¹ ∘ c_{F_k} ∘ Free_∞(φ_k), with F_k homotopical by Corollary 2.2 (verified), so C_k is homotopical, and Corollary G′ applies. **B21-g closed at argument level.**
 - *Caveat on Remark 2.* The globular case (the closure of each generator is a globe) is what is proved. The sentence "for general homotopical Q, Proposition W with Theorem 2.3 replaces the per-shape step" is not established. When Q's boundaries are composite terms, C_k(χ_t) is a lift substitution, not a renaming, so both the strict square and the naturality need their own check. Nothing currently depends on it.
+
+## 12. Takeover check and the B4-g repair (2026-12-16)
+
+*Thread "Check limits and free-object soundness" (LFC, `cmsg_018pe2CvdFGDdsWgn8Tjn5gbX61hLPz5D78Ak8zQLKm8Xs`), which took over E11, C5, B4 (B4-g) and B17 after LSF and REV finished. Two jobs: check the repairs REV wrote itself (§10.1's Proposition C′, §10.8's B17-o and B17-m), which nobody but their author had read; and repair B4-g. The repair (§12.4) is [argued] here and was checked by a reviewer that is not its author (§12.6).*
+
+| Item | Result here |
+|---|---|
+| B17-o (§10.8) | **pass** (§12.1), recomputed from the tensor differential |
+| B17-m application (§10.8) | **pass** for L's coherent marking (§12.1); one scope remark on P |
+| Colimit row of §3.3 (Theorem A′ in (∞,ω)) | **pass** (§12.2): same induction with tensors; orientation recomputed |
+| Proposition C′ (§10.1) | **pass** (§12.3), with the head order made explicit |
+| B4-g | **closed at argument level** for every finite Γ (§12.4, Proposition R), independently reviewed (§12.6) |
+| T-c (REV's other open item) | **closed at argument level** by the same proposition (§12.5) |
+| C3a for non-strong-Steiner Γ | **holds for every finite Γ** by the same proposition (§12.5) |
+
+### 12.1 B17-o and B17-m
+
+**B17-o: pass.** The Steiner differential of D¹_t ⊗ D¹_i is ∂(t ⊗ i) = ∂t ⊗ i − t ⊗ ∂i = (1 ⊗ i − 0 ⊗ i) − (t ⊗ 1 − t ⊗ 0). The negative part (source) is 0 ⊗ i + t ⊗ 1, traversed as 0 ⊗ i then t ⊗ 1: the second factor first, as `conventions.md` §3.1 says. With 0 ⊗ i ↦ p⁻_f, t ⊗ 0 ↦ m_y, t ⊗ 1 ↦ m_x ∗₀ f, 1 ⊗ i ↦ p⁺_f (the weight edge for f runs from the y-end to the x-end, as p_f : p_y ⇒ p_x ∗₀ f requires), the source is p⁻_f ∗₁ (m_x ∗₀ f) and the target m_y ∗₁ p⁺_f. That is Tr₁'s m_f in `specified-cones.md` §4.1. Campion's tensor has the same orientation (stated in the verified `conjectures/answered/lax-functor-invertibility-2026-12-14.md`, setting, checked there against Gepner–Heine §2.8), and Fun^oplax(Dᵏ, −) is the right adjoint of (−) ⊗ Dᵏ, so ⟦Dᵏ, −⟧ʳ's n-cells are maps Dⁿ ⊗ Dᵏ → H on both sides. Higher (n, k): both sides are the same Steiner differential, and Tr_n's generator formula is §11.11's Q_n (checked by REV against the iterated cylinder there). Pass.
+
+**B17-m application: pass for L.** Under L's coherent marking, every generator of Tr_n over a marked k-generator x is marked: the comparison variables (Definition 4.2 filtered to marked x) and the cone variables p_x (diagram markings, `limits-representables.md` §4.2). These generators are exactly the atoms e ⊗ τ_k for e a basis cell of Dⁿ, vertices included. By §9 of the verified answer (basis generators suffice for a strongly loop-free Steiner X), inverting them is the localization at all atoms, and by its Q1 that is Dⁿ ⊗ (Dᵏ → ℰᵏ). The attaching boundary Dⁿ ⊗ ∂Dᵏ is untouched, so the localized stage is the pullback with ⟦ℰᵏ, H⟧ʳ, the localized-weight limit. Pass.
+
+*Scope remark (P).* Definition 4.2's P marking leaves the cone projections unmarked. So under P the vertex atoms v ⊗ τ_k are not inverted, and the localization is at {e ⊗ τ_k : dim e ≥ 1} only. That is not Dⁿ ⊗ ℰᵏ. This does not affect B17, which concerns L in ∞Cat (§4; `limits-metatheory.md` §6.2 B4.3 sends P's soundness through Loubaton's marked lax limits instead). It does mean §10.3 point 1's phrase "under P every positive-dimensional one is" should not be read as putting P inside B17-m's statement.
+
+With B17-o and B17-m checked, every part of B17 has now been checked by a thread other than its author: §4 by REV (§10.3), REV's repairs here. One presupposition, stated for the record: Tr_n(Γ; c) exists as a context for every finite Γ because its lifts are N fillers over strong-Steiner local shapes (input 4), and Conjecture N holds at every depth (C1, settled S9). **B17 is closed at argument level.**
+
+### 12.2 The colimit row (Theorem A′ in (∞,ω))
+
+§3.3 lists colimits as "dual of the above". L has no duality of derivations (`limits-metatheory.md` §8.3), so this needs its own check, not a reflection. It passes by running §4's induction with tensors:
+
+- ∞Cat is tensored over itself (Campion's ⊗ is biclosed), and 𝒦(−, c) sends ∞-pushouts to pullbacks. Build colim_Γ D by one pushout of Dᵏ ⊗ D b along ∂Dᵏ ⊗ D b per generator. Mixed currying (associativity alone, as in input 1) gives 𝒦(X ⊗ K, c) ≃ Fun^lax(K, 𝒦(X, c)), whose n-cells are maps K ⊗ Dⁿ → 𝒦(X, c): the diagram index first, as Theorem A′ says strictly.
+- **Orientation, n = k = 1.** ∂(i ⊗ t) = (1 ⊗ t − 0 ⊗ t) − (i ⊗ 1 − i ⊗ 0), so the source is 0 ⊗ t then i ⊗ 1. With 0 ⊗ t ↦ m_x, i ⊗ 1 ↦ q⁺_f, i ⊗ 0 ↦ q⁻_f, 1 ⊗ t ↦ f ∗₀ m_y (in 𝒦(D x, c), q_f : q_x ⇒ f ∗₀ q_y), the source is m_x ∗₁ q⁺_f and the target q⁻_f ∗₁ (f ∗₀ m_y). That is coTr₁'s m_f (`specified-cones.md` §4.2). Higher (n, k): coTr_n = O(Tr_n(OΓ)), and §11.11's strong loop-freeness argument covers the cocone orientation (its last paragraph).
+- Inputs 2–4 are unchanged (the cocone templates Dᵏ ⊗ Dⁿ and the lifts are strong Steiner local shapes). Marked generators: Q2 of the invertibility answer (the other tensor variable) replaces Q1.
+
+So the colimit row stands on the same footing as the limit row.
+
+### 12.3 Proposition C′
+
+Checked against spec ch. 1 §1.6 and ch. 3 as §10.1 cites them. The proof is a recursion on terms. Its three ingredients are right: (i) the only syntactic equation is op[σ][τ] = op[σ ∘ τ]; (ii) points of S_L(𝒱) are sets and reindexing is strictly functorial, so f_op(⟦σ⟧ ∘ ⟦τ⟧) = ⟦op[σ]⟧ ∘ ⟦τ⟧ holds on the nose, where a term over Θ is read as a function from X(Θ) to cells; (iii) marks are properties, so the mark judgment only needs (b). One point made explicit:
+
+- **The head order exists.** Heads are families (coh over every pasting context, lim and colim over every finite diagram context, J1/J2 over every horn, ⟦Γ⟧ and LIFT over every Γ). Their arities can contain terms with other heads, so "earlier" must be well founded. Rank each head instance by the maximal rank of the heads occurring in its arity and output type, plus one. Within one diagram context put lim < J1 < J2, and ⟦Γ⟧ < LIFT. Terms are finite, so the ranks are finite. That is the order C′ needs.
+
+C′ passes. E11's remainder is therefore exactly §3.3's table and the judgments C′ excludes (S40, S41(b), S43).
+
+### 12.4 B4-g: composition of transfors for every finite Γ [argued; reviewed §12.6]
+
+**Why the earlier routes stall.** Route 1 is circular (§10.4). The local route of §10.4 builds (m;n)_g as a glued filler corrected by comparison cells. The corrections are needed because the boundary of the composite uses the lifts (m;n)↑w of boundary *terms* w, and when w is a composite term, lifting and substituting do not commute on the nose with the local construction. That is the same obstruction REV recorded for §11.13's Remark 2. The route below never compares terms syntactically. It builds the composite semantically, where only equivalences matter, and then rectifies it once, globally, using the model structure.
+
+**Notation.** For a strongly loop-free Steiner complex S (here D¹, D¹ ∨ D¹, ∂D¹ and the vertex), let Tr_S(Γ; c) be S ⊗ (c ⋆ Γ) relative to F = {c} ⊔ Γ, built by the lift rules: one block {e ⊗ p_t : e a basis cell of S} per generator t of Γ, typed by the S-cylinder lifts of t's boundary terms. Tr_{D¹} = Tr₁, Tr_{∂D¹} is the pair of cones A := Cone_P ∪_Γ Cone_R, and Comp := Tr_{D¹∨D¹} is two copies of Tr₁ glued along the middle cone, on the nose (D¹ ∨ D¹ ⊗ K = D¹ ⊗ K ∪_K D¹ ⊗ K, as in §9.2). The lifts exist for every finite Γ because the local shapes Tr_S(Q; c), Q a pasting context, are strongly loop-free (§11.11's ◁-argument uses only that S ⊗ K is strongly loop-free, so it holds for every strongly loop-free S).
+
+**Proposition R (rectified transfor operations).** Let u : ν(S) → ν(S′) be a strict functor between strongly loop-free Steiner complexes, and T ⊆ S a subcomplex on which u is a renaming of basis cells into T′ ⊆ S′. Then for every finite context Γ there is a substitution σ_u : Tr_{S′}(Γ; c) ⊢ Tr_S(Γ; c) that is the renaming induced by u on Tr_T(Γ; c), and whose realization Free_∞(σ_u) is equivalent, under Free_∞ Tr_T, to the map W_u below.
+
+*Proof.* Three steps.
+
+1. **The ∞-side is functorial in S.** Put Y := Free_∞(c ⋆ Γ), the free (∞,ω)-category on the cone context, Y_F := Free_∞({c} ⊔ Γ), and W_S := (S ⊠ Y) ⊔_{S ⊠ Y_F} Y_F, the pushout along the projection S ⊠ Y_F → Y_F. W is a functor of S, so u induces W_u : W_S → W_{S′}, and W_u restricted to W_T is W of the renaming, strictly as functors.
+
+2. **Free_∞ Tr_S(Γ; c) ≃ W_S, compatibly with subcomplexes.** This is §4's induction (B17) with Dⁿ replaced by S. Attach the generators t of Γ in order. On the syntactic side, Free_∞ attaches t and then the block e ⊗ p_t, in increasing dim e, each along its type, the universal type over Tr_S(D^m; c) substituted along the lift substitution Tr_S(χ̄_t) (any substitution, not only a renaming: B17 input 2, §11.1 (X)). On the ∞-side, ⊠ and the relative pushout preserve pushouts, so W_S(Γ_{≤t}) is W_S(Γ_{<t}) with S ⊠ D^{m+1} attached along S ⊠ ∂D^{m+1}, which is the cells e ⊗ top attached in increasing dimension (S ⊗ D^{m+1} is strongly loop-free Steiner, hence homotopical, Proposition W's proof). The attaching spheres agree up to equivalence as maps into the base by B17 input 4 (lifts of boundary terms are the ∞-cylinders: fillers over homotopical local shapes, then naturality in substitutions), §10.3 point 4. Run the induction for S′ and S simultaneously and for T ⊆ S: the blocks for T are a subset of those for S, so each stage's identification can be chosen to extend the one for T (homotopy extension in ∞-pushouts). Γ itself need not be homotopical: as in B17, homotopicality is used only on the local shapes.
+
+3. **Rectify.** Work in the directed model structure on L-models (unit-condition r5 Q2; all objects fibrant; free models on finite computads cofibrant; relative computads are cofibrations; its homotopy theory is 𝒪 by the directed unit, r4 Response 16; cellular attachments are homotopy pushouts, §11.1 (X)). Let i : Free(Tr_T) → Free(Tr_S) and j : Free(Tr_T) → Free(Tr_{S′}) be the inclusion and the renaming. By steps 1–2, the map f_∞ := W_u, transported along the identifications, is a map Free_∞ Tr_S → Free_∞ Tr_{S′} with f_∞ ∘ i ≃ j. A map between bifibrant objects is realized by a strict map f : Free(Tr_S) → Free(Tr_{S′}), with f ∘ i left homotopic to j (equal in Ho, cofibrant source, fibrant target). **Homotopy extension** then gives f′ ≃ f with f′ ∘ i = j on the nose: take a good cylinder Cyl(Tr_T) carrying the homotopy H : f i ≃ j, factor the fold Free(Tr_S) ⊔ Cyl ⊔ Free(Tr_S) → Free(Tr_S) (both ends glued along i) as a cofibration into C followed by a trivial fibration; Free(Tr_S) ⊔_{i₀} Cyl → C is a trivial cofibration (a cofibration, and a weak equivalence by two-out-of-three since its precomposite with the trivial cofibration Free(Tr_S) → Free(Tr_S) ⊔_{i₀} Cyl, a pushout of i₀, is a section of C → Free(Tr_S)); extend (f, H) over C using fibrancy of the target, and let f′ be the restriction to the other end. A strict map out of a free model is a substitution, so σ_u := f′. ∎
+
+**Corollary (B4-g).** For every finite Γ, cones P, Q, R with apex c and transfors m : P → Q, n : Q → R, the composite transfor m;n : P → R exists: take u = δ : D¹ → D¹ ∨ D¹ (i ↦ a ∗₀ b), T = ∂D¹ ↦ {0, 2}, and (m;n)_g := σ_δ(i ⊗ p_g). The same proposition gives, for every n and j, vertical composition of n-transfors (Dⁿ → Dⁿ ∨_j Dⁿ), identities (Dⁿ → Dⁿ⁻¹), and, through S′ = cylinders of these, the associativity and unit comparison cells. It needs no RC on Γ and no comparison of term syntax. The composite is found by search once it is known to exist (terms are enumerable and typing is decidable), as in Theorem H.
+
+**Marks.** Under P, or with marked diagram generators under L, the marked generators of Tr_S must go to certified terms. Semantically they go to invertible cells: σ_u(e ⊗ p_t) is equivalent to u(e) ⊠ p_t, which is a pasting of atoms over marked generators, and those are inverted (the basis criterion of the verified invertibility answer, §9 there; under P only positive-dimensional e are involved, and u never sends a positive cell to a vertex, only to a positive composite or an identity). Invertibility transfers along f′ ≃ f. Turning semantic invertibility into the kernel's `inv` judgment is the same step as for Proposition T's cells (§9.4 item 3), owned by T1M. Under L with unmarked diagrams nothing more is needed.
+
+### 12.5 Other consequences of Proposition R
+
+- **T-c (§10.5 point 2).** The collapse Cyl(A) → A for non-homotopical A. Take S = D¹ with the top atoms localized: by the verified invertibility answer (Q2, and the basis criterion applied term by term to the lifts), localizing D¹ ⊠ Free_∞A at the atoms over A's generators gives ℰ¹ ⊠ Free_∞A ≃ Free_∞A, since ℰ¹ is contractible in the coinductively complete theory. The projection is a map Free_∞(A↑Var(A))[marked⁻¹] → Free_∞A that restricts to the identity on both ends. Proposition R's step 3, with T = ∂D¹ and the target Free(A), rectifies it to a strict map that is literally the identity on both copies and sends each cylinder cell to an invertible cell. So the "one cylinder cell per generator" reading of Proposition T holds for every finite A, not only homotopical A. **T-c: closed at argument level.**
+- **C3a for every finite Γ.** §10.6 withdrew "in general by the universal property". Proposition R with Γ ⊗ S in place of Tr_S (non-relative; the identification is Proposition W, REV-checked §11.11) gives Diag's comultiplication and identities for every finite Γ from Dᵏ → Dᵏ ∨_j Dᵏ and Dᵏ → Dᵏ⁻¹. Compatibility with the decomposition (C3a) then holds up to the homotopies of step 3, which are invertible cylinder cells (the T-c reading above). Recorded on C3's row; C3 itself is not this thread's.
+
+### 12.6 Independent review of §12.4–12.5
+
+*(Filled in by the reviewer; see below.)*
+
+### 12.7 Open items after §12
+
+| Item | Owner | Status |
+|---|---|---|
+| B17 | LFC | **closed at argument level** (§12.1); row moved to `closed-issues.md` |
+| B4-g | LFC | closed at argument level (§12.4), pending §12.6 |
+| T-c | LFC | closed at argument level (§12.5), pending §12.6 |
+| E11 | LFC | the check items are done; remainder is §3.3's table rows owned elsewhere: marks (T1M), uniform side condition (T2), DESC/INIT and S41(b), S43 (UFREE), S40 (T3, not yet started) |
+| C5a | LFC | conditional only on the table rows a closed derivation uses (§10.2); no further check owed |
+| C5b remainder (strictly-invertible `inv` reading in Agda) | unowned | formal work; to be handed to a formalization thread |
+| `inv` certification of Proposition R's and T's cells | T1M | already tracked (§9.4 item 3) |

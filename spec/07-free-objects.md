@@ -1,6 +1,6 @@
 # Chapter 7. Free objects
 
-A free object makes a context into an object: ⟦Γ⟧ is the free ω-category on the computad Γ, and maps ⟦Γ⟧ → C are the same as Γ-shaped diagrams in C. The universal property is an equivalence stated as filler rules, one per dimension, with no definitional β or η.
+A free object makes a context into an object: ⟦Γ⟧ is the free ω-category on the computad Γ, and maps ⟦Γ⟧ → C are the same as Γ-shaped diagrams in C. The universal property is an equivalence stated as filler rules, one per dimension, with no definitional β or η. ⟦Γ⟧ is not a primitive: it is the initial model μ(Δ_Γ), BREP at Φ = X (chapter 9, §9.3), and the rules of §7.2 are its derived forms.
 
 **Notation.** Free objects are ordinary objects. Chapter 8's shapes ⟦Θ⟧ are these same free objects (one sort, §7.5). The notation ⟦Θ⟧♭ in older notes (`notes/design-decisions.md` §4) marked the free object when chapter 8 had a separate probe sort; that reading is retired.
 
@@ -22,7 +22,7 @@ This is the coinductive definition of equivalence written as filler rules, the s
 
 ## 7.2 The free object on a context (A1 = R-A)
 
-**Rule.**
+**Rule (derived, in the form a user writes).**
 ```
  Γ ⊢          (Γ a closed context)                Γ ⊢
 ───────────────────── (FREE)               ─────────────────────── (GEN)
@@ -41,7 +41,7 @@ At dimension 0:
 ```
 At dimension 1: given F, G : ⟦Γ⟧ → C and a lax transformation of diagrams θ between their restrictions, a transformation ⟨θ⟩ : F → G with an invertible cell relating its restriction to θ. Higher dimensions follow the pattern, with Diag(Γ, C)'s higher cells shaped by the cylinders Γ ⊗ Dᵏ of chapter 5.
 
-**Reading (decided 2026-12-14, `notes/design-decisions.md` §7; ledger S23).** ⟦Γ⟧ is the initial model μ(Δ_Γ) of chapter 9, §9.3, where Δ_Γ is X with Γ placed in 𝒦(⊤, X): an object variable of Γ becomes an element ⊤ → X, a cell variable a cell between composites with target X. Δ_Γ is positive. (FREE) is INIT-form, (GEN) is the generic model, LIFT₀ is INIT-J1 with J2, and LIFT_n is INIT's level n through the cotensor [⟦Dⁿ⟧, C]: a Δ_Γ-model in that cotensor is an n-cell of Diag(Γ, C), shaped by the cylinder Γ ⊗ Dⁿ (`notes/unified-engine.md` Corollary U4.2 and Lemma U4.5, argument level). The rules of this section are the derived forms a user writes. This chapter comes before chapter 9 for exposition only. Agda: `Binder/FreeAsInit`.
+**Reading (`notes/design-decisions.md` §7; ledger S23).** ⟦Γ⟧ is the initial model μ(Δ_Γ) = ∀Δ_Γ.X of chapter 9, §9.3, where Δ_Γ is X with Γ placed in 𝒦(⊤, X): an object variable of Γ becomes an element ⊤ → X, a cell variable a cell between composites with target X. Δ_Γ is positive. (FREE) is INIT-form, (GEN) is the generic model, LIFT₀ is INIT-J1 with J2, and LIFT_n is INIT's level n through the cotensor [⟦Dⁿ⟧, C]: a Δ_Γ-model in that cotensor is an n-cell of Diag(Γ, C), shaped by the cylinder Γ ⊗ Dⁿ (`notes/unified-engine.md` Corollary U4.2 and Lemma U4.5, argument level). The rules of this section are the derived forms a user writes. This chapter comes before chapter 9 for exposition only. Agda: `Binder/FreeAsInit` (free objects as INIT terms), and INIT's formers as BREP terms, `Binder/BrepInit`.
 
 **Side condition and decision procedure.** Γ ⊢ (decidable, chapter 1). No free-variable condition: the rule asserts nothing about Γ, it names its free object.
 
@@ -52,12 +52,12 @@ At dimension 1: given F, G : ⟦Γ⟧ → C and a lax transformation of diagrams
 
 **Semantics.** Strict model: the free strict ω-category on the polygraph Γ. Weak model: the free Grothendieck–Maltsiniotis ω-category on the computad Γ, i.e. Free(Γ) of chapter 4.
 
-**Status.**
-- **Decomposition of diagrams** (C3), Diag((Γ, x : A), C) ≃ Diag(Γ, C) ×_{Diag(∂D, C)} Diag(D, C): **proved** as an isomorphism onto the strict pullback at every level, given the cylinder contexts (unconditional for globular Γ; for all Γ now by chapter 5). Strict ≃ pseudo pullback **proved** at level 0 and in the strict model at all levels. Remaining: compatibility with Diag's composition (C3a) and boundary restriction as an ω-equifibration (C3b), owner FOBJ (former).
+**Status.** Under the reading as an initial model, every LIFT_n is sound in Cat_ω by INIT's soundness theorem (chapter 9, §9.3). The items below concern the direct argument through decomposition of diagrams, and are kept as independent evidence and for the comparison maps they construct.
+- **Decomposition of diagrams** (C3), Diag((Γ, x : A), C) ≃ Diag(Γ, C) ×_{Diag(∂D, C)} Diag(D, C): **proved** as an isomorphism onto the strict pullback at every level, given the cylinder contexts (unconditional for globular Γ; for all Γ now by chapter 5). Strict ≃ pseudo pullback **proved** at level 0 and in the strict model at all levels. Compatibility with Diag's composition (C3a) is argued on strong-Steiner Γ, and boundary restriction as an ω-equifibration (C3b) is open (`notes/limits-free-soundness.md` §7, §9.2; ledger C3).
 - **Lifting** (C3 (L)): unconditional at level 0, at argument level for n + k ≤ 3, and given N on Dⁿ ⊗ Dᵏ beyond that, which chapter 5 §5.2 supplies.
-- **Invertibility of the lift** (C3 (I)): depends on C3a, then on one simultaneous recursion (inverse, comparisons, unit, counit), **open**.
-- **Conservativity** (C5), cells of ⟦Γ⟧ between CaTT terms are exactly CaTT terms: non-collapse half **proved** under P (strict cartesian model) and under L (strict Gray model 𝔖, Prop. 5L, argument level, independently checked); weak half reduced to a sound weak interpretation (C5a, blocked on E11).
-- Agda: cylinder contexts for globular Γ and the depth-2 left-unitor naturality cell (C7).
+- **Invertibility of the lift** (C3 (I)): reduced by the transfer principle (Proposition T of `notes/limits-free-soundness.md` §6) to argued steps; the remaining content is the semantic equivalence of the comparison φ̃ (ledger C3).
+- **Conservativity** (C5), cells of ⟦Γ⟧ between CaTT terms are exactly CaTT terms: non-collapse half **proved** under P (strict cartesian model) and under L (strict Gray model 𝔖, Prop. 5L, argument level, independently checked); weak half by Proposition C5w (argued, independently checked), conditional on the existence table of `notes/limits-free-soundness.md` §3.3 (ledger C5, C5a).
+- Agda: cylinder contexts for globular Γ and the depth-2 left-unitor naturality cell (ledger C7).
 
 **Source.** `notes/free-objects.md` §2; `notes/free-objects-proofs.md`; `notes/limits-representables.md` §5.2 (R-A); ledger C3, C5, C7.
 
@@ -75,25 +75,25 @@ R : Hom(C[x : a → b], D)  →  Hom(C, D) ×_{Diag(∂Dⁿ, D)} Diag(Dⁿ, D)
 ```
 The initial object 0 is ⟦ε⟧.
 
-**Why A1 is the primitive.** The notes compare A1 (one object per context) and A2 (initial object plus one-cell attachment) and leave both open (`notes/free-objects.md` §4.4). The comparison there turns on one structural fact: **A2 = A1 + pushouts along boundary inclusions**, and with general pseudo pushouts the two are interderivable, A1 being the smaller addition. The kernel has pseudo pushouts: the all-marked colimit of a span (chapter 6, §6.3). R-A in ordinary mathematics (chapter 9) also uses A1's form; there R-A and R-A⁺ are instances of the initial-model rule INIT (§9.3), and every free object ⟦Γ⟧ of A1 is one (§7.2, Reading). So the spec takes A1 as primitive and derives ATTACH. Chapter 8's shapes ⟦Δ⟧ are these free objects (§7.5). This is **stated here**, by that argument, and recorded in `notes/free-objects.md` §4.4 (ledger S10).
+**Why A1 is the form.** `notes/free-objects.md` §4.4 compares A1 (one object per context) and A2 (initial object plus one-cell attachment). The comparison turns on one structural fact: **A2 = A1 + pushouts along boundary inclusions**, and with general pseudo pushouts the two are interderivable, A1 being the smaller addition. The kernel has pseudo pushouts: the all-marked colimit of a span (chapter 6, §6.3). R-A in ordinary mathematics (chapter 9) also uses A1's form; there R-A and R-A⁺ are instances of the initial-model rule INIT (§9.3), and every free object ⟦Γ⟧ of A1 is one (§7.2, Reading). So the spec takes A1, itself an INIT instance, as the form and derives ATTACH. Chapter 8's shapes ⟦Δ⟧ are these free objects (§7.5). This is **stated here**, by that argument, and recorded in `notes/free-objects.md` §4.4 (ledger S10).
 
 **Example.** ℤ in chapter 9 is a localisation of the loop ⟦x, s : x → x⟧, a finite pushout. Under A1 + pushouts it needs no further primitive.
 
-**Status.** The interderivability: **proved** (`notes/free-objects.md` §4.1, §3.3, with the decomposition property C3). The choice of primitive: **stated here** (S10).
+**Status.** The interderivability: **proved** (`notes/free-objects.md` §4.1, §3.3, with the decomposition property C3). The choice of form: **stated here** (S10).
 
 ## 7.4 Free object as a lax colimit of the point
 
 **Statement.** ⟦Γ⟧ ≃ laxcolim_Γ(const ⊤). This would make (FREE) derivable from the colimit rules.
 
-**Status.** Semantically **proved** (`notes/limits-representables.md` §10.3). Syntactically, with the specified cocone: φ (family ⇒ cocone) exists in every dimension; the full equivalence is **proved** for graphs (machine-checked on 6 graphs) and in dimension 2 (ψ and one homotopy machine-checked on 9 shapes, the other on paper); dimension ≥ 3 and higher cocone morphisms are open (B6, B20, B21). Since both sides are INIT instances (§7.2 Reading; chapter 6, §6.3 Reading), the statement reduces by the Morita lemma to an equivalence of the two contexts whose comparison cells are unitor coherences, which RC supplies (`notes/unified-engine.md` §5.3, "Consequence for §7.4"). The higher cocone morphisms disappear: they are INIT's levels on both sides. Writing that context equivalence out is open. (FREE) no longer needs to be derived from it, since it is an INIT instance. **Source:** `notes/specified-cones.md` §6.
+**Status.** Semantically **proved** (`notes/limits-representables.md` §10.3). Syntactically, with the specified cocone: φ (family ⇒ cocone) exists in every dimension; the full equivalence is **proved** for graphs (machine-checked on 6 graphs) and in dimension 2 (ψ and one homotopy machine-checked on 9 shapes, the other on paper); level 0 holds for every globular Γ in every dimension (ledger B20, Lemma G); dimension ≥ 3 and the higher cocone morphisms are reduced by Proposition T (`notes/limits-free-soundness.md` §6) to argued steps awaiting an independent check (ledger B6, B20, B21). Since both sides are INIT instances (§7.2 Reading; chapter 6, §6.3 Reading), the statement reduces by the Morita lemma to an equivalence of the two contexts whose comparison cells are unitor coherences, which RC supplies (`notes/unified-engine.md` §5.3, "Consequence for §7.4"). The higher cocone morphisms disappear: they are INIT's levels on both sides. Writing that context equivalence out is open. (FREE) no longer needs to be derived from it, since it is an INIT instance. **Source:** `notes/specified-cones.md` §6.
 
 ## 7.5 Free objects and chapter 8's shapes
 
-**Decision.** One sort (2026-12-14, `notes/design-decisions.md` §10; ledger S40). The shapes ⟦Θ⟧ in chapter 8's multimap types are the free objects of §7.2, so maps out of ⟦Θ⟧ and shape diagrams (⟦Θ⟧ ▸ C) are the same judgment, and an element ⊤ → C (⊤ ≃ ⟦D⁰⟧) is a point ( ▸ C) by the unit row. The bridge rule GB-shape, adopted 2026-11-21 when the two were separate sorts, is retired (chapter 8, §8.8).
+**One sort** (`notes/design-decisions.md` §10; ledger S40). The shapes ⟦Θ⟧ in chapter 8's multimap types are the free objects of §7.2, so maps out of ⟦Θ⟧ and shape diagrams (⟦Θ⟧ ▸ C) are the same judgment, and an element ⊤ → C (⊤ ≃ ⟦D⁰⟧) is a point ( ▸ C) by the unit row. No bridge rule is needed (chapter 8, §8.8).
 
 **Why the identification matters.** With two sorts and no bridge, a graded countermodel satisfies every other rule and separates elements from points (`notes/ordinary-math.md` Theorem 6.4 (a)). One sort removes that gap by construction.
 
-**Status.** Sound in Cat_ω (both are Θ). Exactness of chapter 8 with one sort: **proved** at argument level and independently checked, with amendment A1, the unit is terminal (`notes/one-sort-closed-structure.md` §7.2–7.3). Conservativity: chapter 8, §8.5. Generators with ⊗-headed outputs: open (ledger S40(c)).
+**Status.** Sound in Cat_ω (both are Θ). Exactness of chapter 8 with one sort: **proved** at argument level and independently checked, with amendment A1, the unit is terminal (`notes/one-sort-closed-structure.md` §7.2–7.3). Conservativity, including the exact criterion for hypothetical contexts: chapter 8, §8.5.
 
 ## 7.6 Open surface questions
 

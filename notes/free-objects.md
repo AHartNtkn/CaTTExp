@@ -1,5 +1,7 @@
 # Free ω-categories as objects
 
+> **Current state (2026-12-16):** free objects are A1, read as initial models ⟦Γ⟧ = μ(Δ_Γ), which are BREP instances; the rules here are derived forms. Current statement: `spec/07-free-objects.md`, `spec/09-ordinary-math.md` §9.3; decisions in `design-decisions.md` §7, §13. The text below is the research record and may describe superseded designs.
+
 *Design notes, second pass, 2026-11-18. Companion to `notes/catt-survey.md` (project files). Claims once marked **[recall]** were re-checked against their sources on 2026-11-18 (ledger G1). Claims marked **[conj]** are conjectures.*
 
 This note started as "universes and size". After review, the universe question is closed (§0), and what remains is the problem of making free and presented ω-categories into objects of the ambient. The note sets out two ways to do that, A1 and A2, in full, and compares them.

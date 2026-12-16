@@ -1,5 +1,7 @@
 # Toward ordinary mathematics: h-levels, induction, presentations, object-indexed colimits, lax functors
 
+> **Current state (2026-12-16):** chapter 9's two object-forming rules are DESC and BREP (INIT derived), and function sets come from the marked residual A\ᵐB with (×-out). Current statement: `spec/09-ordinary-math.md`. The text below is the research record and may describe superseded designs.
+
 *Design notes, 2026-11-18. Owner of ledger items F1–F6 at the time of writing: thread "Extend toward ordinary mathematics". Companion to `limits-representables.md` (limits, colimits, shapes ⟦Γ⟧, hom objects, the ℕ-like object) and `pseudo-vs-gray.md` (P vs L). Fixed constraints: no universes; no definitional β/η; universal properties witnessed by generated cells; rules in the style of published CaTT variants; no algebraic structure in the meta-theory (`catt-survey.md` §13).*
 
 *Markers, as in the other notes. **[paper]**: checked against the cited source this session (for an abstract-level check, the marker says so). **[recall]**: background knowledge, not re-checked. **[proved here]**: a proof written out in this note. **[conj]**: unproved; each has a proof attempt here and, where the design hinges on it, a problem in `notes/conjectures/`. **[proposal]**: a design choice. **[agda]**: machine-checked in `src/`.*

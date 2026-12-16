@@ -1,5 +1,7 @@
 # Internal hom, Gray tensor, and lax vs pseudo
 
+> **Current state (2026-12-16):** the current closed-structure rules are the Gray biclosed rules with one sort, gap marks and (×-out). Current statement: `spec/08-closed-structure.md`. The text below is the research record and may describe superseded designs.
+
 *Design notes, 2026-11-18, revised the same day. Part I states the lax-vs-pseudo problem; the comparison of options is in `notes/pseudo-vs-gray.md`. Part II holds the technical material: literature, rules and side conditions. Builds on `catt-survey.md` (project files). Every claim once marked **[recall]** was re-checked against its source on 2026-11-18 (ledger G1) and is now cited with its place, corrected, or marked **[conj]**. Orientation conventions (lax/oplax, factor order, dualities) are fixed in `conventions.md`, which this note follows. Rules are proposals, not results.*
 
 ---

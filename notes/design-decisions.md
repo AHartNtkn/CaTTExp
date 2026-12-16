@@ -698,6 +698,8 @@ The 2026-12-14 decision kept the whole clause list in the kernel beside (COH-cer
 
 ## 7. Colimits and free objects: primitive heads or INIT instances (2026-12-14)
 
+*Still current, with one refinement (§13, ledger S52): INIT is itself derived from BREP (Proposition B.1 of `binder-representability.md`), so colim := μ(Cocone) and ⟦Γ⟧ := μ(Δ_Γ) are BREP instances. Current statement: spec §6.3, §7.2, §9.3.*
+
 *Thread "Decide colimit and free-object primitives" (T3). Ledger rows S37(e), S37(g), S23. Evidence: `unified-engine.md` §5.3 (Proposition U4.1, Corollary U4.2, Lemmas U4.3 and U4.5) and §5.5.*
 
 ### 7.1 The options
@@ -731,6 +733,8 @@ Reasons: C2 removes two head families (P6, P5 of `design-preference-audit.md`), 
 ---
 
 ## 8. Contraction at (∞,1)-category targets: rule L-× (2026-12-14)
+
+*Superseded as a primitive (ledger S53): L-× is now derived from the row (×-out) and the gap mark mix(A|W). Current statement: spec §8.1, §8.3, §9.6. This section is kept as the record of the L-× decision.*
 
 *Thread T3. Ledger rows F8, F8a, F8b, F8c. Evidence: `ordinary-math.md` §6.5.2, the verified answer `conjectures/answered/gray-cartesian-local-targets-2026-11-21.md`, and the independent check of Proposition 6.6 recorded in F8b.*
 

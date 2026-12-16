@@ -1,5 +1,7 @@
 # Closed structure via pasting types: PL1, units, dualities, Mimram's higher criteria, Gray tensor, PL-ω
 
+> **Current state (2026-12-16):** chapter 8 has one sort (shapes are chapter 7's free objects, GB-shape retired), gap marks and the row (×-out). Current statement: `spec/08-closed-structure.md`; decisions in `design-decisions.md` §3, §10. The text below is the research record and may describe superseded designs.
+
 *2026-11-18. Ledger items D7–D12 (`open-issues.md`). Builds on `conjectures/planar-pasting-types.md` (PL1, PL-ω), `internal-hom.md` §5–§6, `pseudo-vs-gray.md` R5 and §3. Machine checks: `scripts/pl1_check.py`, `scripts/duality_check.py`, `src/CaTTExp/GrayDuality.agda`.*
 
 ## Summary

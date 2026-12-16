@@ -1,5 +1,7 @@
 # Unifying the engine's mechanisms (ledger S37)
 
+> **Current state (2026-12-16):** U1 (one mark judgment) and the reading of colimits and free objects as initial models were adopted, and the binding former is now BREP. Current statement: `spec/03-invertibility-markings.md`, `spec/06-limits-representables.md` §6.3, `spec/09-ordinary-math.md` §9.3; U4.6-L stays open (ledger S37(e′)). The text below is the research record and may describe superseded designs.
+
 *Thread "Unify the engine's disparate mechanisms", 2026-11-25. Anthony (project chat, 2026-11-25): "I suspect there's been a lack of thought around the coherence of the overall engine design. I suspect it would be possible to replace some of the existing commitments with more general infrastructure that would unify and simplify and allow the disparate systems to properly talk to and collaborate with each other." Agda: `src/CaTTExp/Binder/FreeModelMark*.agda`. Coordinated with the markings thread (MKL), which owns S36 (object marks on object terms, PR #627); nothing here redoes S36.*
 
 ## 0. Summary

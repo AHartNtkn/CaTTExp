@@ -1,5 +1,7 @@
 # Descent and initial models: what each one gives
 
+> **Current state (2026-12-16):** INIT is now derived from BREP (`spec/09-ordinary-math.md` §9.3); the comparison with descent below is unaffected. The text below is the research record and may describe superseded designs.
+
 *Question (Anthony, 2026-11-23).* Chapter 9 has two object-forming rules, DESC (§9.2) and INIT (§9.3). INIT with cell constructors gives full directed HITs, and arguably coinductive types too. What does descent give that INIT doesn't?
 
 *Short answer.* Neither rule is derivable from the other, so both stay.

@@ -11,7 +11,7 @@ The algorithms build plain CaTT terms: their correctness proofs use the referenc
 - **Across objects, or in uniform L.** A construction is valid verbatim in a core exactly when every coherence head it emits is accepted there. Classify the emitted heads by their pasting context Q (`notes/uniform-marks.md` §6):
   - **(H1) interchange-free.** At most one hom of Q has cells of hd ≥ 1, and that hom's diagram is a globe or a vertical chain of globes. Examples are chain contexts of 1-cells, whiskerings, vertical composites, and unitors and associators of 1-cells. Here ν = 𝔉 = F_V. **No marks, in every core.**
   - **(H2) interchange inside one hom.** Two-tier L needs nothing (E1). Uniform L needs `ord` on the hom's target object, and the head is accepted iff its V-fibre is connected. There is no general relative coherence of V + S over 𝔉 (it fails in every setting, ledger E13), so this is decided head by head. Inner-strip heads fail when the inner law is off. Heads like the loop H against 1_w, or the outer W-strip, fail in every setting.
-  - **(H3) across objects.** Two-tier L needs `ps` on the later factor, or `inv` on a factor, of every mixed Gray cell the head inverts (top-only `ps` since 2026-12-14, ledger S47; it was `ps*`), plus E5's relative coherence lemma, which is proved (ledger E5). The step left is realizing the strict comparison cell as an L⁺ term. V + S also needs `ord` on the targets, and fibre connectivity as in (H2).
+  - **(H3) across objects.** Two-tier L needs `ps` on the later factor, or `inv` on a factor, of every mixed Gray cell the head inverts (top-only `ps`, ledger S47), plus E5's relative coherence lemma and the realization of its strict comparison cells as L⁺ terms, which hold given SSC (chapter 3, Theorem 3.5.2; ledger E5). V + S also needs `ord` on the targets, and fibre connectivity as in (H2).
 - **With every object of the emitted heads marked `ord`**, uniform L accepts each head by (COH-ord) exactly when two-tier L does, so the two-tier column of the table applies verbatim (chapter 3, §3.6; ledger S16(b)). The uniform column is for heads with a non-`ord` object.
 - **Native naturality needs no construction.** For a native lax transformation α in 𝒦(B, C) and any cell c of 𝒦(X, B), the naturality cell is the Gray cell G(c, α): one operation-case coherence, with no marks in any core. §5.2 is needed only for transformations given as cylinder data.
 
@@ -27,7 +27,7 @@ The algorithms build plain CaTT terms: their correctness proofs use the referenc
 | Cones over arbitrary Γ (5.4.2) | hd-0 boundaries: no marks; higher: as RC across objects | the same, plus `ord` for higher boundaries |
 | Canonical Gray terms (5.5) | no marks | `ord` on the target when lifts have inner letters |
 
-**Status.** The "no marks" entries are **proved** (H1 heads, or contexts only). The two-tier entries are proved up to the L⁺ term-realization step of E5, since the lemma itself is proved. The uniform entries beyond "no marks" are case-by-case: relative coherence of V + S over 𝔉 is false in every setting (ledger E13, `conjectures/answered/invertibility-in-directed-interchange-2026-11-21.md`). Ledger S8 is done. Source: `notes/uniform-marks.md` §6.
+**Status.** The "no marks" entries are **proved** (H1 heads, or contexts only). The two-tier entries are proved given SSC (Theorem 3.5.2). The uniform entries beyond "no marks" are case-by-case: relative coherence of V + S over 𝔉 is false in every setting (ledger E13, `conjectures/answered/invertibility-in-directed-interchange-2026-11-21.md`). Source: `notes/uniform-marks.md` §6.
 
 ## 5.1 Relative coherence (RC)
 
@@ -55,7 +55,7 @@ Every recursive call decreases the measure (checked call by call, `notes/relativ
 - RC(2) in every context: **proved** (`notes/relative-coherence.md` §2), generated terms **Agda-checked** on instances (§9 there).
 - RC in every dimension for every finite **homotopical** context (by search, which terminates since a witness exists): RC_id(∞) ⟺ homotopical (verified, relative-coherence r8 Response 18). Homotopical classes beyond strong Steiner: loop-free Steiner complexes (Campion, arXiv 2311.00200, Rem. 1.5) and directed complexes with frame-acyclic molecules (Chanavat, arXiv 2603.22242, Thm 3.17). Source: `notes/limits-free-soundness.md` §1.
 - RC fails for contexts with loops in dimension 3 (Eckmann–Hilton; the acyclic context (x, a : 1_x → 1_x)): counterexamples.
-- Open: an elementary size bound (ledger C1), and a polynomial recognizer for shared canonical forms (E9′); both owned by RCX. These are cost questions.
+- Open: an elementary size bound (ledger C1), and a polynomial recognizer for shared canonical forms (E9′). These are cost questions.
 
 **Source.** `notes/relative-coherence.md` §0, §2, §7.14–7.15; ledger C1, D2.
 
@@ -74,7 +74,7 @@ Every recursive call decreases the measure (checked call by call, `notes/relativ
 
 **Semantics.** The cell is the component of the lax transformation obtained by evaluating c on a cylinder, i.e. c's coherent naturality.
 
-**Status.** N ⇐ RC: **proved**. With §5.1 this gives N at every depth for every cylinder Q↑Y that is strong Steiner, which includes every pasting Q. N for every term of dimension ≤ 2 and every up-closed Y: **proved** independently (§4.2 there). Ladder instance: **Agda-checked** (ledger C1b, closed). The ledger rows C1, D2 and B19 still describe RC(n ≥ 3) as open; ledger S9 propagates Response 15 to them.
+**Status.** N ⇐ RC: **proved**. With §5.1 this gives N at every depth for every cylinder Q↑Y that is strong Steiner, which includes every pasting Q. N for every term of dimension ≤ 2 and every up-closed Y: **proved** independently (§4.2 there). Ladder instance: **Agda-checked** (ledger C1b, closed). Mechanizing N in Agda beyond dimension 1 is ledger C1d.
 
 ## 5.3 Cylinders and the Gray tensor of contexts
 
@@ -120,7 +120,7 @@ The first line is the lax naturality square α_x ; Gf ⇒ Ff ; α_y of `notes/co
 
 **Semantics.** Sound and canonical for every Steiner M and every n, and literally functorial in substitutions. For loop-free M, F(T_n M) ≅ ν(K(M) ⊗ K(Dⁿ)) also presents Campion's Gray tensor M ⊗_∞ Dⁿ (same answer, eq. (30)). This does not extend to binary tensors M ⊗ N of two loop-free contexts: there is an 8 + 8 counterexample, in which the product basis is not loop-free and ν(K ⊗ L) has a 2-cell that the strict and ∞ Gray tensors lack (same answer, §3–5). The rule only tensors with globes.
 
-**Status.** The rule: **proved** (verified researcher answer, `notes/conjectures/answered/gray-tensor-of-contexts-rule-2026-11-18.md`); existence of templates in every dimension follows from §5.1. Agda (ledger D3, GCTX): templates (B) and (C) and the translation for M ⊗ D¹ and D¹ ⊗ M, (B) certified for p ≤ 4 in both orders, T₁M certified for the walking arrow, triangle and lax square. **Open in Agda:** q ≥ 2, more C-templates, (B) for all p, typing of T₁M for every M (D3). Associativity of iterated tensors up to coherence (G4) reduces to RC, hence holds; the Gray cube's two bracketings agree on 26 of 27 generators on the nose (`GrayCtx/Cube.agda`, D4).
+**Status.** The rule: **proved** (verified researcher answer, `notes/conjectures/answered/gray-tensor-of-contexts-rule-2026-11-18.md`); existence of templates in every dimension follows from §5.1. Agda (ledger D3): templates (B) and (C) and the translation for M ⊗ D¹ and D¹ ⊗ M, (B) certified for p ≤ 4 in both orders, T₁M certified for the walking arrow, triangle and lax square. **Open in Agda:** q ≥ 2, more C-templates, (B) for all p, typing of T₁M for every M (D3). Associativity of iterated tensors up to coherence (G4) reduces to RC, hence holds; the Gray cube's two bracketings agree on 26 of 27 generators on the nose (`GrayCtx/Cube.agda`, D4).
 
 ## 5.4 Cones, cocones and transfor shapes
 
@@ -159,14 +159,14 @@ where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a c
 
 **Example.** τ : f ∗₀ g ⇒ h: the cone needs P(f ∗₀ g), which is Π(composite) applied to p_f, p_g. Machine-checked.
 
-**Status.** Existence for every finite context follows from RC on join contexts: dimension ≤ 2 **proved** (verified), dimension ≥ 3 by §5.1 (ledger B19; S9 propagates). Agda: `ConeT.cone` and `coconeT` build cones and cocones whenever boundary terms are variables, object identities, or composites of 1-cells (checked on the bubble, μ : a ∗₀ a ⇒ a, τ, and a mixed case); 2-dimensional boundaries return `nothing` (open, CONE).
+**Status.** Existence for every finite context follows from RC on join contexts: dimension ≤ 2 **proved** (verified), dimension ≥ 3 by §5.1 (ledger B19). Agda: `ConeT.cone` and `coconeT` build cones and cocones whenever boundary terms are variables, object identities, or composites of 1-cells (checked on the bubble, μ : a ∗₀ a ⇒ a, τ, and a mixed case); 2-dimensional boundaries return `nothing` (open, ledger B5).
 
 ### 5.4.3 Cocones and transfor shapes
 
 - **Cocone(Γ; c) := O(Cone(OΓ; c))**, where O reverses odd dimensions. The closed formula equals the dual syntactically (Agda, by `refl`).
 - **Transfor shapes Tr_k(Γ; c):** iterated cylinder of the cone in the projection direction, transfor index first (Dᵏ ⊗ Dᵐ). Cocone transfors put the diagram index first.
   - dim Γ ≤ 1, all k: **proved** with plain coherences only, checked k ≤ 3.
-  - dim Γ = 2, k = 1: **proved**, checked on 3 shapes; k ≥ 2 sketched (B18).
+  - dim Γ = 2, all k: **proved** using only coherences over pasting contexts (`notes/specified-cones.md` Theorem 4.4), checked for k ≤ 2 (ledger B18).
   - dim Γ ≥ 3: needs N at depth dim Γ − 1, which §5.2 supplies.
 - **Horns are cones, reoriented:** Tr₁(Γ) ≃ Cone((D¹)^op ⊗ Γ)[π], worked out for the arrow up to unitors (B23, open in general).
 

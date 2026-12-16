@@ -12,24 +12,75 @@ The list is fixed. A new inductive object, quotient, truncation or recursively d
 
 **Where each construction of ordinary mathematics comes from.**
 
-| Construction | Obtained as | Status |
-|---|---|---|
-| Disjoint, universal coproducts (T-coprod) | theorem of DESC (Prop. U, §9.2) | proved (sketch) |
-| Effective quotients (EX) | theorem of DESC with DESC-tr | proved (sketch) |
-| Lax colimits as Grothendieck constructions (G) | DESC + the edge case G₁, itself a theorem of DESC at a lax marking and DJ | paper only |
-| G⁺ (object-labelled edges) | DESC + G₁ relative to a base, from DESC at a lax marking along the Gray cylinder | paper only |
-| Directed J (DJ) | theorem of the limit rules (Riehl–Verity) | Agda-checked 1-truncated; higher levels paper only |
-| Truncations ‖X‖_n | instance of INIT with the mark `⋆^{≤n}` | proved, given INIT |
-| Free objects on graphs and object-labelled graphs (R-A, R-A⁺) | instances of INIT | proved |
-| ℕ, lists, finitary W-types | instances of INIT (ℕ is also a theorem of DESC) | proved |
-| Object-valued recursion on rose trees (R-U) | instance of INIT + DESC over a set (Lemma G0) | proved (sketch) |
-| R-cot⁺ over a set base | closed-structure hom + DESC over a set (Lemma G0, Prop. U) + INIT | proved (sketch) |
-| T-graph, T-loc | encode–decode from DESC, DJ and INIT, plus the closure clauses T-init and T-hom⁻ | paper only (F10d, F10g) |
-| Higher inductive objects (circle, spheres, suspensions, torus, ‖A‖₋₁ by a squash constructor) and their directed analogues (directed circle BN, directed spheres, Gray suspension) | instances of INIT with cell variables; dependent elimination by Theorem D of `notes/higher-inductive.md` | proved (note level, F11) |
+| Construction | Obtained as | Status | Over uniform L (§9.0) |
+|---|---|---|---|
+| Disjoint, universal coproducts (T-coprod) | theorem of DESC (Prop. U, §9.2) | proved (sketch) | same |
+| Effective quotients (EX) | theorem of DESC with DESC-tr | proved (sketch) | same (groupoid bases) |
+| Lax colimits as Grothendieck constructions (G) | DESC + the edge case G₁, itself a theorem of DESC at a lax marking and DJ | paper only | open: needs DJ over L (S58) |
+| G⁺ (object-labelled edges) | DESC + G₁ relative to a base, from DESC at a lax marking along the Gray cylinder | paper only | open (S58) |
+| Directed J (DJ) | theorem of the limit rules (Riehl–Verity) | Agda-checked 1-truncated; higher levels paper only | derivation P-only as written (S58) |
+| Truncations ‖X‖_n | instance of INIT with the mark `⋆^{≤n}` | proved, given INIT | same |
+| Free objects on graphs and object-labelled graphs (R-A, R-A⁺) | instances of INIT | proved | same |
+| ℕ, lists, finitary W-types | instances of INIT (ℕ is also a theorem of DESC) | proved | same |
+| Object-valued recursion on rose trees (R-U) | instance of INIT + DESC over a set (Lemma G0) | proved (sketch) | same (set base) |
+| R-cot⁺ over a set base | closed-structure hom + DESC over a set (Lemma G0, Prop. U) + INIT | proved (sketch) | same (set base) |
+| T-graph, T-loc | encode–decode from DESC, DJ and INIT, plus the closure clauses T-init and T-hom⁻ | paper only (F10d, F10g) | open: encode–decode uses DJ (S58) |
+| Higher inductive objects (circle, spheres, suspensions, torus, ‖A‖₋₁ by a squash constructor) and their directed analogues (directed circle BN, directed spheres, Gray suspension) | instances of INIT with cell variables; dependent elimination by Theorem D of `notes/higher-inductive.md` | proved (note level, F11) | same (cells read lax) |
 
 **Notation.** As in chapter 6 (§6.5), [⟦Θ⟧, C] is the **lax** cotensor, whose 1-cells are lax squares. So the fibre of [⟦D¹⟧, C] → C × C over (a, b) is the full Hom_C(a, b), which T-hom⁻, the definition of cocartesian fibration and INIT's higher clause all need; the cartesian cotensor would give only the invertible 2-cells of C as 1-cells of that fibre (ledger F11a).
 
-The notes state this chapter under P (pseudo ambient) and say where L differs. For **discrete targets P and L agree**, because every 2-cell of the target is already invertible. The non-discrete parts are restated over uniform L where their status lines say so; the rest is ledger S56.
+The chapter is stated over the kernel, uniform L. Its sources were written under P, the pseudo ambient. §9.0 says for each statement what it says over uniform L and with what status, and which parts stay P-only.
+
+## 9.0 Chapter 9 over uniform L
+
+The notes behind this chapter (`notes/ordinary-math.md`, `notes/universe-free-principles.md`) were written under P, the pseudo ambient. The kernel is uniform L (chapter 2). This section says, for every statement of the chapter, what it says over uniform L and with what status, or why it stays P-only (ledger S56, audit of 2026-12-16). Claims marked *(this audit)* are argued here and not yet independently checked (ledger S60(b)).
+
+**Where P and uniform L can differ.** Three places, and only these:
+1. *Cells between maps.* Under L a k-cell between maps W → C is a lax transfor W ⊗ Dᵏ → C. Under P it is pseudo, Dᵏ × W → C. Many statements of this chapter already use the lax reading: the lax cotensor of the Notation paragraph, the Gray cylinder in Desc^μ(Γ; γ), W ⊗ Dᵏ in BREP's and INIT's higher clauses, and the marked-lax morphisms of INIT-lax. Those statements are native to L.
+2. *Interchange across objects.* Under L, middle-four interchange of two cells between maps is a directed cell (chapter 2), invertible only when a factor is `inv` (INV-fac) or the target object makes it so (OBJ-k). Under P it is an invertible coherence, and the ambient presents a homotopy 2-category.
+3. *Interchange inside an object.* Under uniform L, interchange of the cells of an object is directed unless the object is `ord` (COH-ord). Under P and two-tier L it is an equation.
+
+**Lemma 9.0 (when P and uniform L agree) (this audit, sketch).** Let a P derivation emit only coherence heads whose objects a₁, …, aₙ are all `ord` and `grpd_2`. Then it is a derivation of uniform L, up to invertible cells. *Argument.* By (COH-ord) each head is decided on the two-tier side condition. Every mixed cell has hom-dimension ≥ 2 and lands in some aᵢ, so it is `inv` by (OBJ-k). That is the only use Theorem 3.5.2 makes of its `ps` marks: its relative coherence lemma needs the mixed cells invertible. So the reversed interchangers P uses exist, as inverses by (DES), and the translation of Theorem 3.5.2 applies, given SSC. In particular P and uniform L agree on derivations landing in objects with `trunc n` for n ≤ 1 (sets, propositions, 1-categories), since `trunc 1` entails both `ord` and `grpd_2` (§9.1). This is the precise form of the old remark "for discrete targets P and L agree". It does **not** cover ∞-groupoids as such: `grpd_1` entails `iord` but not `ord` (§9.1; `notes/object-marks.md` §2), and inverting the inner letters does not give the two-tier coherences (ledger E13).
+
+**Families over a groupoid base (this audit, sketch).** For a family over a base Y with `Y grpd_1`, the cells of the classifying data are transformations between functors out of a groupoid. A lax transformation is invertible at every invertible arrow (its naturality cell at g has an inverse built from its cell at g⁻¹ and the unit and composition cells), so over a groupoid base the lax and pseudo readings of descent data and of maps of families coincide. This covers Lemma G0, Prop. U, the groupoid-indexed case of §9.2, DESC-tr, EX, R-U and R-cot⁺.
+
+**Model scope.** Every soundness claim in this chapter is a claim about Cat_ω (sometimes also strict models). Cat_ω is a model of uniform L through the two-tier translation (chapter 2, §2.6), so these claims give soundness of uniform L plus chapter 9 in its intended model. Soundness of chapter 9's clauses in the wider model class of the kernel (algebras of an admissible theory with non-`ord` objects; weak models with directed inner interchange, `notes/vestigial-review.md` §4.3) is not claimed anywhere (ledger S59(b)).
+
+**Statement by statement.**
+
+| § | Statement | Over uniform L | Status over uniform L |
+|---|---|---|---|
+| 9.1 | `trunc n`, T-fill, T-inv, T-ctr | native: the scheme Trunc_n of chapter 3; a level-k cell into C is a lax transfor c ⊗ Dᵏ → C | as stated. The rules only add non-pasting contexts that no side condition accepts, so they do not depend on the core; the Agda instance (`src/CaTTExp/Trunc/`) extends the P checker |
+| 9.1 | T-var, T-cum, (O-init), entailments with `ord`, `iord`, `grpd_k` | native (chapter 3, `Uniform/ObjectMarks.agda`) | as stated |
+| 9.1 | T-lim | native: closure under genuine lax limits, any marking | proved by the transfor entry lemma in V (`notes/vestigial-review.md` §8.2) |
+| 9.1 | T-hom | verbatim: Hom_C(a, b) is the pullback of the lax cotensor, a marked limit, so (M) applies at its legs | as stated (proof reads only the horn shapes of §6.2, shared by P and L, and (M)) |
+| 9.1 | T-unit, (O-colim), (O-pd), (O-init-g), T-exp in mark form | native (S36, S51) | as stated |
+| 9.1 | T-hom⁻, T-init | verbatim (T-hom⁻ already uses the lax cotensor; T-init's morphisms are strong) | paper only, sound in Cat_ω, as stated |
+| 9.1 | T-coprod | verbatim | derived, as under P (this audit): the derivation uses DESC₀ and DESC-univ, which concern objects, and Prop. U over the set ⊤ ⊔ ⊤ (groupoid base, above); a cell W ⊗ Dᵏ → A ⊔ B factors through one summand by U-⊔ |
+| 9.1 | T-trunc | native (INIT's mark) | as stated |
+| 9.1 | T-graph, T-loc | verbatim | **not derived over uniform L yet**: their encode–decode (§9.4) uses DJ, whose derivation is P-only (below). Sound in Cat_ω. Ledger S58 |
+| 9.2 | DESC₀, DESC-univ | verbatim (object-level) | sound, as stated (Loubaton) |
+| 9.2 | DESC_{k+1}, DESC at a general μ | native shape (Gray cylinder); the k-cells of Fib(S) are Gray cylinders, i.e. lax | sound at citation level: Gepner–Heine Def. 3.3.6 gives the Gray mapping object of an oriented colimit for every marking, the all-marked one included. Not written: the identification of Fib(S)'s cylinder cells with Gepner–Heine's morphisms of classified families (Cor. 1.8.4). The μ = all proof through Loubaton's cartesian hom covers P's pseudo cells only. Ledger S59(a) |
+| 9.2 | DESC-tr, Lemma G0, U-⊔, U-∅, groupoid-indexed descent | verbatim | as stated: the base is a groupoid, where lax and pseudo agree (above) |
+| 9.2 | counterexample to unrestricted descent; non-derivability from INIT | verbatim | as stated (object-level) |
+| 9.3 | BREP, INIT, INIT-lax, Prop. B.1 | native: lax cotensors, W ⊗ Dᵏ, strong morphisms; INIT-lax is marked-lax | as stated |
+| 9.3 | examples: ℕ, List, W-types, ‖A‖_n, R-A⁺, HITs, addition | native. Cell constructors are read lax (filler (X × X) ⊗ ⟦D¹⟧ → X); the pseudo reading of `sq` (walking idempotent, Thm S) is the P reading | as stated. "μΔ is the free (∞,ω)-category on …" is the reading in Cat_ω |
+| 9.3 | the span translation (Props. B.3, B.4) | **P-only** as proved: it assumes SSC, prescribed-boundary fullness of ordinary CaTT, and relative coherence across objects fails in uniform L (Conjecture U4.6-L, ledger S37(e′)) | not needed for any rule (B.1 derives INIT from BREP without it) |
+| 9.4 | families, sections, dependent elimination (AGS; Theorem 4.1 of the note) | verbatim, with marked (pseudo) cylinders, since θ and ρ are invertible | as stated |
+| 9.4 | DJ | statement verbatim | **derivation P-only.** Riehl–Verity's proof runs in a homotopy 2-category. Step DJ-sec uses middle-four interchange hτ · χ_φ = χ_φ · e!τ, where χ_φ, a cocartesian lift of the comma cell, is not invertible and τ is any cell into a ↓ C. Under L that interchange is a directed cell, so the step fails as written. The 1-truncated Agda shadow lives where objects are 1-categories, which is Lemma 9.0's agreement case, so it does not witness the L derivation. Ledger S58 |
+| 9.4 | G, G₁, G₁-tot, G⁺, G_k | DESC at a lax marking is native (Gepner–Heine) | **open over uniform L**: G₁-tot uses DJ. Ledger S58 |
+| 9.4 | encode–decode for graphs | verbatim | **open over uniform L** (uses DJ-sec, DJ-uni and G₁). Ledger S58 |
+| 9.5 | ℤ := μ(X, z, s inv); ‖X‖_n; quotient sets | native (INIT) | as stated |
+| 9.5 | ℤ ≃ Hom(x, x) in the localised loop | verbatim | true in Cat_ω (Dwyer–Kan); by encode–decode, open over uniform L (S58) |
+| 9.5 | EX | verbatim | proved (sketch), as under P (this audit): the families glued in steps 1–2 lie over groupoid bases with propositional fibres (above), and step 3 compares subobjects of the set X × X (`trunc 0`, so Lemma 9.0 applies) |
+| 9.6 | (unit), (×-out), gap-mark clauses, F8 derived | native: rows of chapter 8's biclosed kernel, stated over L; "under P, F8 is derived the same way" | as stated |
+| 9.7 | object-indexed colimits (lax colimit as total space, pseudo colimit as localisation, Kan extensions, sequential colimits) | verbatim | for a groupoid index, as stated (groupoid base). For a general index they read the diagram as a cocartesian fibration through G, so they are open over uniform L until S58 |
+| 9.7 | R-U, R-cot⁺ over a set base | verbatim | as stated (set base) |
+| 9.8 | A^lax and lax functors as substitutions A^lax ⇒ B | native (a computed context) | as stated |
+| 9.8 | dcoh_S and the support criterion | holds verbatim for B marked `ord` (COH-ord makes the heads two-tier, and within one hom two-tier is strict) | **P-only for non-`ord` B.** The heads land in B, the support criterion is a fact about c_∞N(A) ≅ νΛ(A), and in F_V support does not determine cells (chapter 2, §2.1). Which dcoh_S exist into a non-`ord` B is open. Ledger S60(a) |
+| 9.9 | graph filler, localised filler | interchange-free heads (chapter 5, §5.0, row H1) | as stated: H1 heads are accepted in every core |
+| 9.9 | globular filler | sound as a tactic in every core (its output is checked); succeeds over uniform L when the target is `ord` | at non-`ord` targets it fails on pairs whose normal forms agree only modulo inner interchange. The uniform-L analogue is the checker's own forced-lift search (chapter 2, §2.2; ledger S3), not a separate item |
+
 
 ## 9.1 h-levels
 
@@ -46,7 +97,7 @@ Use rules:
 Introduction and closure rules. They are of three kinds (ledger S49(h), `notes/vestigial-review.md` §7.2):
 - **one principle for every atom.** (T-var) and (O-init) read declared marks. (T-cum) and the other entailments are inclusions of locality classes (U3, §3.9); `linv_p` is the exception, a coreflective class (chapter 3, §3.2). (T-lim) is one clause for every atom except `linv_p` and for every marking. For `trunc n`, `grpd_k`, `ord` and `iord` it is also one proof: each is the kill or invert mark of a contextual condition stable under the cone-entry operations, and the transfor entry lemma closes every such mark under genuine lax limits (`notes/vestigial-review.md` §8.2). The inner atoms are not locality classes in the enriched sense over V, which lacks the exterior transport that sense needs (§8.1). `split_F` uses the same proof with a third relation kind. Each atom is the mark of an observed pair family closed under the two cone-entry operations, together with a relation the genuine cone transfors reflect: identity (`trunc n`, `ord`), invertible (`grpd_k`, `iord`), or equal-when-actually-parallel (`split_F`, through its reading ParObsSplit_F, §3.6). The last is reflected by detection plus the boundary lemma, inside the same skeleton induction (`notes/no-go-reexamined.md` §2, Proposition 8.2′, independently checked §4.3; ledger S54). An unconditional entry-stable reading of `split` implied by `ord` does not exist (`notes/vestigial-review.md` Proposition 8.3), which is why its relation is the conditional one;
 - **closure certificates of particular schemes**, with the same status as Inv's closure rules in §3.9: (T-unit), (T-hom), (T-hom⁻), (T-init), (O-colim), (O-pd), (O-init-g). Read `trunc n` and `grpd_k` as locality for a generator table. Then (T-hom), (T-hom⁻) (with exactly its stated exceptions), (T-lim) at these atoms and the ⊤ half of (T-unit) are its finitary introduction rules, all justified by one argument (`notes/grpd-locality.md` §5.2; Agda `Locality/HomClauses.agda`, relative to the locality definition read as an iff; ledger S51(b)). With the witnessed intros (GRPD-intro) and (TRUNC-intro) (chapter 3, §3.9), (T-unit) at ⊤, (T-lim), (T-hom), (T-hom⁻) and left (T-exp) are admissible (sketch), and are kept as syntax-directed shortcuts. Without those intros they are not derivable (the n-truncated-groupoid reading below refutes (T-hom⁻)). (T-exp), both residuals, in mark form: `B trunc n ⟹ A\B trunc n, B/A trunc n` and the same for `grpd_k`, is a certificate of this kind too. Every use of these marks ((OBJ-k), (T-fill) at A\B or B/A) is derived (below, F8; the right residual via the any-gap reading of chapter 8, §8.1), but the mark itself is not, for the same reason, and rules that take it as a premise ((T-lim), substitution into a marked variable) need the certificate, or its admissible derivation from (GRPD-intro)/(TRUNC-intro): the derived uses at A\B and B/A are exactly the intro witnesses. Its soundness is the same closure argument (`notes/vestigial-review.md` §10). Each is a theorem about one class, not about all of them. Truncation is not closed under colimits, for example (the circle is a colimit of points), so no general colimit or INIT clause exists;
-- **derived:** (T-coprod), (T-trunc), (T-graph), (T-loc), below.
+- **derived:** (T-coprod), (T-trunc), (T-graph), (T-loc), below. Over uniform L, (T-graph) and (T-loc) are not derived yet, because their encode–decode uses DJ (§9.0; ledger S58).
 ```
 (T-var)    declarations may carry a truncation  C : ⋆^{≤n};  substitutions must certify it
 (T-cum)    C trunc n  ⟹  C trunc (n+1)
@@ -94,7 +145,8 @@ Derived:
 - T-fill, T-inv, T-ctr: **Agda-checked** as coherences over fixed non-pasting contexts, with a certified checker and examples (`src/CaTTExp/Trunc/`, F9). Closure under limits and homs: **proved** against the specified horn shapes, for every Γ whose horns exist (note level, F3, F3c).
 - T-coprod: **proved**, from DESC (Prop. U).
 - T-init and T-hom⁻: **paper only**. Both are semantically sound (sketch) and are introduction rules of `trunc` in their own right, as T-coprod is for ⊔. T-hom⁻ is not derivable: if `trunc n` is read as "n-truncated groupoid" (and relative `trunc n` as "relatively n-truncated and conservative"), every other rule stays sound and T-hom⁻ fails at ⟦D¹⟧. So without T-hom⁻ not even ⟦D¹⟧ trunc 1 is derivable, and T-graph and T-loc, including their relativised forms, rest on it (proved, sketch; the 1-truncated shadow is in `CaTTExp.Descent.TruncGrpdModel`, which does not encode the relative premise; F10f, F10g). Non-admissibility is not claimed. T-init is derivable by encode–decode only for groupoid parameters, and then only given a clause that μΔ is a groupoid when its parameters are, now the object-mark clause (O-init-g) of §9.1, and an n = −2 base case; for directed parameters no derivation is known. So T-init stays a clause (F10g).
-- T-graph and T-loc: **paper only**, by encode–decode (§9.4) relative to T-init and T-hom⁻ (F10d).
+- T-graph and T-loc: **paper only**, by encode–decode (§9.4) relative to T-init and T-hom⁻ (F10d). That derivation is a P derivation: over uniform L it waits on DJ (ledger S58).
+- Over uniform L, the rest of this section holds as stated (§9.0 table).
 - Open: F3b (Hedberg route), F3c.
 
 **Source.** `notes/ordinary-math.md` §2; `notes/universe-free-principles.md` §3.3, §6a; ledger F3, F9, F10d, F10g.
@@ -151,6 +203,7 @@ Localisations and sequential colimits are finite pushouts (§9.7), so DESC for f
 - Whether DESC-tr follows from the finite-colimit schema: **open**. A first researcher round (`notes/conjectures/answered/truncation-descent-2026-12-14.md`, partial): TD(−1) is fully faithful from finite descent alone, and all levels follow from van Kampen external sequential colimits, which the kernel does not have. A follow-up (`notes/conjectures/answered/truncation-descent-r2-2026-12-14.md`, partial): external sequential van Kampen colimits are not necessary, and with local cartesian closure TD(n) is fully faithful at every level; essential surjectivity (the monic-point criterion) is open, so DESC-tr stays a clause.
 - The counterexample to unrestricted descent: **Agda-checked** (`CaTTExp.Descent.PushoutNotUniversal`; that [2] is that pushout is cited, Ayala–Francis Ex. 1.6).
 - Agda for the derivations from DESC (T-coprod, EX, encode–decode): open (F10f part 3).
+- Over uniform L: DESC₀, DESC-univ, DESC-tr and the groupoid-base results as stated. DESC_{≥1} reads the k-cells of Fib(S) as Gray cylinders; its soundness for those lax cells rests on Gepner–Heine Def. 3.3.6, and their identification with Gepner–Heine's morphisms of classified families is not written (§9.0; ledger S59(a)).
 - **Not derivable** from INIT and the other non-DESC rules: **proved** (sketch, `notes/descent-vs-init.md` §3, F12). INIT holds in every locally presentable cartesian closed category with discrete homs. In Set, gluing along a non-identity automorphism fails (ΩS¹ ≄ ℤ there); in the lattice 2, disjointness of coproducts fails; in Pos, universality and EX fail. Agda, 0-truncated shadow: `CaTTExp.Descent.InitNotDesc` (F12a).
 
 **Source.** `notes/universe-free-principles.md` §3; ledger F10, F10a, F10f.
@@ -237,6 +290,7 @@ So rec_N is an initial object of the lax hom (a terminal one for the oplax orien
 - **Not derivable** from finite limits, finite colimits and DESC: **proved** (verified researcher answer, `notes/conjectures/answered/universe-free-initial-models-r2-2026-11-22.md`). A model with full finite descent and DESC-tr (eventually-connected sequences of arrows of spaces) has no initial model for (X, a : A → X, l : X ×_{X×X} X → X). ℕ on its own *is* a theorem of DESC (ΩS¹ with Sattler–Wärn's sign construction), but which contexts follow from descent is undecidable (contractibility of finite complexes), so INIT stays one rule.
 - The span translation: **proved**. The head-local reification lemma (HR) it needs is from a researcher answer, verified, with an independent review passed. It also uses the review-checked E5 r5 Appendices B1–B3, and it assumes SSC: prescribed-boundary fullness of ordinary CaTT on finite strong-Steiner contexts, which is RC_id(∞), settled in `notes/relative-coherence.md` (`notes/conjectures/answered/diagram-parametricity-r2-2026-12-14.md` Part III, `-r6-2026-12-15.md`; `notes/parametricity.md`; ledger S46).
 - Agda for the DESC derivations over the abstract model interface: open (F10f).
+- Over uniform L: BREP, INIT and their examples are stated natively (lax cotensors, W ⊗ Dᵏ, strong morphisms). The span translation is P-only as proved: SSC is fullness of ordinary CaTT, and relative coherence across objects fails in uniform L (S37(e′)). No rule depends on it (§9.0).
 
 **Source.** `notes/binder-representability.md`; `notes/universe-free-principles.md` §4; `notes/parametricity.md` (span translation); ledger F10, F10f, F10h, S46, S52.
 
@@ -249,7 +303,7 @@ So rec_N is an initial object of the lax hom (a terminal one for the oplax orien
 - *DJ-sec:* for a cocartesian q : E → C and e over a, there is a cocartesian-preserving h : a ↓ C → E over C with h ∘ ι ≅ e, where ι = (a, 1_a);
 - *DJ-uni:* any cell ρ : h(ι) → h'(ι) over a extends uniquely to a transformation h ⇒ h' over C, invertible when ρ is; higher levels by fibrewise cotensors.
 
-DJ follows from the limit rules (commas, cotensors by ⟦D¹⟧, pullbacks, ⊤) and the definition of cocartesian fibration, by Riehl–Verity's proof of Yoneda (FYL §6.2, Lemmas 6.2.9 and 6.2.12), which works in an abstract homotopy 2-category. It is not a rule.
+DJ follows from the limit rules (commas, cotensors by ⟦D¹⟧, pullbacks, ⊤) and the definition of cocartesian fibration, by Riehl–Verity's proof of Yoneda (FYL §6.2, Lemmas 6.2.9 and 6.2.12), which works in an abstract homotopy 2-category. Under P the ambient presents one; under L it does not, because interchange of cells between maps is directed, so over the kernel this derivation is open (§9.0; ledger S58). It is not a rule.
 
 **Theorem (G, lax colimits are Grothendieck constructions).** A diagram γ over a graph shape ⟦Γ⟧ has a lax colimit, which is the total space of a cocartesian fibration E → ⟦Γ⟧ with fibres γ_x and transport γ_f (clauses G-fib, G-fibre, G-transport, G-nat). Proof: ⟦Γ⟧ is a pushout of vertices and edges. Over an edge, the collage of γ_f is a cocartesian fibration (the edge case **G₁**). DESC₀ glues the collages, DESC-univ identifies the total space with the lax colimit, and DESC-uni gives G-nat. G₁ is itself a theorem: its existence, transport and uniqueness come from DESC at the lax marking of D¹, since ⟦D¹⟧ is the lax colimit of the point over D¹; that the total space is the collage (G₁-tot) follows from DESC at a lax marking, for left fibrations over the collage, read as a cocomma, together with DJ, which shows that k(a) ↓ cyl(f) is the glued triple (a ↓ A, fa ↓ B, f) and so computes the collage's homs (as in Sattler–Wärn §2.16, Lemma 6.1). G⁺ (object-labelled edges ΣB_e) reduces by DESC₀ to G₁ relative to the base B_e. In every dimension (G_k, `notes/higher-inductive.md` §6): with A ⊠ ⟦Θ⟧ := colim^lax_Θ[const A], Fib(A ⊠ ⟦Dᵏ⟧) ≃ Desc^∅(Dᵏ; const A) is DESC₀/DESC_{≥1} itself, and Fib(⟦Γ⟧) ≃ Desc^∅(Γ; ⊤) (lax Γ-diagrams of objects) for every finite polygraph Γ; identifying these colimits with the free objects is B6 at Dᵏ, resp. Γ (proved for graphs).
 
@@ -268,6 +322,7 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
 - DJ: **Agda-checked, 1-truncated**: DJ-cocart and the lemmas on cocartesian arrows (`CaTTExp.Descent.CocartLemmas`), DJ-sec and the directed DJ-uni (`CaTTExp.Descent.DJOneTruncated`: `dj-sec`, `dj-ext`, `dj-uni`, `dj-ext-uni`). Higher levels: **paper only** (F10b).
 - G and G⁺ from DESC and DJ, including G₁-tot and G₁ relative to a base (absolute DESC at a lax marking along the Gray cylinder B_e ⊗ ⟦D¹⟧, read as a cocomma): **paper only** (sketch, F10g).
 - Encode–decode for graphs and localised graphs: **paper only** (F10d; Agda in F10f part 3).
+- **Over uniform L.** Dependent elimination holds as stated (its cylinders are invertible). The derivation of DJ above is **P-only**: DJ-sec uses middle-four interchange of the non-invertible cocartesian lift χ_φ with an arbitrary cell τ, which uniform L (and two-tier L) only gives as a directed cell. The 1-truncated Agda shadow is in the case where P and L agree (Lemma 9.0). So G, G₁-tot, G⁺ and encode–decode are open over uniform L (ledger S58).
 
 **Source.** `notes/ordinary-math.md` §4; `notes/universe-free-principles.md` §3.3, §5, §6a; ledger F1, F10b, F10d, F10f, F10g.
 
@@ -282,7 +337,7 @@ So Hom_{⟦Γ⟧}(a, b) ≃ Π_b, a set by T-init. The same argument in the slic
 2. its fibres are propositions, so DESC-tr descends it to X × Q;
 3. transport along q x ≅ q y gives X ×_Q X → R, inverse to the canonical map because both are subobjects of X × X.
 
-**Status.** ℤ ≃ Hom(x, x) in the localised loop: **proved** (Dwyer–Kan); by encode–decode, **paper only** (F10d). Trunc_n's derived levels and the quotient's universal property: **proved** (note level). EX from DESC: **proved** (sketch). Without DESC, EX is not derivable from limits, colimits, R-A and Trunc (countermodel in posets, verified); that model fails DESC. **Source:** `notes/ordinary-math.md` §5; `notes/universe-free-principles.md` §3.3, §6a; ledger F4, F4b, F10d.
+**Status.** ℤ ≃ Hom(x, x) in the localised loop: **proved** (Dwyer–Kan); by encode–decode, **paper only** (F10d). Trunc_n's derived levels and the quotient's universal property: **proved** (note level). EX from DESC: **proved** (sketch), over uniform L as well (§9.0). Encode–decode for ℤ is open over uniform L (S58). Without DESC, EX is not derivable from limits, colimits, R-A and Trunc (countermodel in posets, verified); that model fails DESC. **Source:** `notes/ordinary-math.md` §5; `notes/universe-free-principles.md` §3.3, §6a; ledger F4, F4b, F10d.
 
 ## 9.6 Function sets
 
@@ -335,7 +390,7 @@ Colimits *inside* an object C are declared structure: a marking with a filler ru
 
 **R-cot⁺ over a set base (no rule).** For a set I and q : U → I, the object [q, B] → I, whose maps from W over I are the maps W ×_I U → B, is an equaliser inside I × U\(B ⊔ ⊤) (the closed-structure hom of chapter 8, read as partial maps): the i-th component lands in B and the others in ⊤. DESC over the set I (Prop. U) splits W over I, and decidable equality on I comes from INIT. Over a non-discrete base, R-cot⁺ would be a right adjoint to base change along q, which exists only for exponentiable q; it is not part of the system.
 
-**Status.** The constructions are finite: **proved**. Agreement with semantic colimits: checked at statement level against Loubaton, Gepner–Heine and AHM (F5a, done), with the finding that AHM's "lax" colimit inverts cartesian arrows. R-U and R-cot⁺ from INIT and DESC: **proved** (sketch; F10c). **Source:** `notes/ordinary-math.md` §6; `notes/universe-free-principles.md` §4.3, §6b; ledger F5, F5a–d, F10c.
+**Status.** The constructions are finite: **proved**. Agreement with semantic colimits: checked at statement level against Loubaton, Gepner–Heine and AHM (F5a, done), with the finding that AHM's "lax" colimit inverts cartesian arrows. R-U and R-cot⁺ from INIT and DESC: **proved** (sketch; F10c). Over uniform L: as stated for set bases and groupoid indices; a general index goes through G, open until S58 (§9.0). **Source:** `notes/ordinary-math.md` §6; `notes/universe-free-principles.md` §4.3, §6b; ledger F5, F5a–d, F10c.
 
 ## 9.8 Lax functors
 
@@ -353,7 +408,7 @@ there is a term dcoh_S(u, v) : u → v: a composite of the variables σ ∈ S, w
 
 **Semantics.** Λ(A) is strongly loop-free unital Steiner, so c_∞N(A) ≅ νΛ(A); its (n+1)-cells u → v correspond exactly to the admissible S. A^lax is a strong-Steiner context, so it satisfies relative coherence and ⟦A^lax⟧ ≃ c_∞N(A) (chapter 5, §5.1). Sound for strict B through dimension 3 (Gagna); for weak B, maps c_∞N(A) → B are the definition of normalised oplax functors.
 
-**Status.** Support criterion: **proved** (verified researcher answer, `notes/conjectures/answered/lax-functor-refinement-2026-11-18.md`). One mechanism (A^lax as a computed context, dcoh_S derived): **proved** (sketch, `notes/ordinary-math.md` §7.4; ledger S43). An object former A ↦ A^lax for arbitrary objects A is not part of the system and is open (S43(b)). **Source:** `notes/ordinary-math.md` §7; ledger F6, F6a, S43.
+**Status.** Support criterion: **proved** (verified researcher answer, `notes/conjectures/answered/lax-functor-refinement-2026-11-18.md`). One mechanism (A^lax as a computed context, dcoh_S derived): **proved** (sketch, `notes/ordinary-math.md` §7.4; ledger S43). An object former A ↦ A^lax for arbitrary objects A is not part of the system and is open (S43(b)). Over uniform L: A^lax and lax functors as stated; dcoh_S and the support criterion hold for `ord` targets B (COH-ord), and are P-only for non-`ord` B, where which dcoh_S exist is open (§9.0; ledger S60(a)). **Source:** `notes/ordinary-math.md` §7; ledger F6, F6a, S43.
 
 ## 9.9 Filler tactics (admissible, no rule)
 
@@ -363,7 +418,7 @@ there is a term dcoh_S(u, v) : u → v: a composite of the variables σ ∈ S, w
 
 **Algorithm (localised filler).** In a localised graph (inverse data as context variables), same reduced word ⇒ explicit 2-cell from graph fillers and whiskered cancellations.
 
-**Status.** All three: **Agda-checked** as certified tactics; the graph filler is total in every dimension (`GraphFillerTotal`, `.Higher`), the globular filler succeeds on every parallel pair with the same normal form (`FillTotal.fill-ok`). The marked (pseudo) version is open (ledger F4c). **Source:** `notes/ordinary-math.md` §3; ledger F2, F2a–c, F4a, F4c.
+**Status.** All three: **Agda-checked** as certified tactics; the graph filler is total in every dimension (`GraphFillerTotal`, `.Higher`), the globular filler succeeds on every parallel pair with the same normal form (`FillTotal.fill-ok`). The marked (pseudo) version is open (ledger F4c). Over uniform L: the graph and localised fillers emit only interchange-free heads (chapter 5, row H1) and hold in every core; the globular filler succeeds at `ord` targets, and elsewhere the checker's forced-lift search is the uniform-L analogue (§9.0). **Source:** `notes/ordinary-math.md` §3; ledger F2, F2a–c, F4a, F4c.
 
 ## 9.10 Open surface questions
 

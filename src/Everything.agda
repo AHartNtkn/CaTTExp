@@ -551,6 +551,7 @@ import CaTTExp.Descent.InvNotMarkedCotensor
 import CaTTExp.Descent.FullSemantic
 import CaTTExp.Descent.DJSecStrong
 import CaTTExp.Descent.DJUniL
+import CaTTExp.Descent.LaxAdjSwallowtail
 -- F11f: HITs via INIT (notes/higher-inductive.md)
 import CaTTExp.HIT.DependentElim
 import CaTTExp.HIT.DirectedSquash
@@ -630,6 +631,7 @@ import CaTTExp.Binder.HonestHeads
 import CaTTExp.Binder.HeadSpec
 import CaTTExp.Binder.LimHeads
 import CaTTExp.Binder.LimHeadsExamples
+import CaTTExp.Binder.CohHeadFree
 import CaTTExp.Binder.Colim
 import CaTTExp.Binder.ColimExamples
 import CaTTExp.Binder.Suspension

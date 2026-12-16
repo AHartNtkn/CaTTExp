@@ -143,11 +143,14 @@ pub enum Mm {
     Gsq(u32),
     /// S74: a truncation witness that is not a variable: args [C]. The
     /// filler fill_C : u₀ → v₀ over P_{n+2}(C) (or, with `true`, the point
-    /// ctr_C : ⊤ → C at n = −2) of "C is n-truncated", with its provenance.
-    TrW(TrK, i32, bool),
+    /// ctr_C : ⊤ → C at n = −2) of "C is n-truncated". Its provenance (TrK)
+    /// is not stored: it is computed from C wherever it is reported, so it
+    /// cannot go stale under substitution.
+    TrW(i32, bool),
 }
 
-/// Provenance of a truncation witness (spec §9.1 after S74).
+/// Provenance of a truncation witness (spec §9.1 after S74), computed from
+/// the object by `Checker::trunc_kind`; a label for reports, not checked.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum TrK {
     /// the telescope parameter of a coherence head's own context variable

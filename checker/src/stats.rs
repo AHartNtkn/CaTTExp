@@ -27,7 +27,7 @@ pub struct ItemResult {
     pub trw: [u64; 6],
 }
 
-fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
+pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
     let brep = |b: BrepId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>| match st.breps.get(b) {
         Brep::Lim(c, s) => {
             out.extend(s.iter().copied());
@@ -89,7 +89,7 @@ fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
     }
 }
 
-fn ty_children(st: &Store, t: TyId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
+pub fn ty_children(st: &Store, t: TyId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
     if let Ty::Arr(a, s, u) = st.tyd(t) {
         tys.push(*a);
         out.push(*s);
@@ -199,7 +199,7 @@ pub fn measure(
         lifts: ck.cnt.lifts - c0.lifts,
         curried: ck.cnt.curried - c0.curried,
         reports: ck.reports[c0.reports as usize..].to_vec(),
-        trw: std::array::from_fn(|i| ck.cnt.trw[i] - c0.trw[i]),
+        trw: if term.is_some() { ck.last_trw } else { [0; 6] },
         infer_calls: ck.cnt.infer_calls - c0.infer_calls,
     }
 }

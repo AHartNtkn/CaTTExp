@@ -111,3 +111,15 @@ fail "a sq with composite ends is a boundary correction (not in this slice)" (A 
   := Mu{ (X : *)^{grpd 1} (f : X -> X) (sq : pi(prod(X, X); a) -> comp(pi(prod(X, X); a), f)) }
 -- n ≥ 2 needs P_4, a limit over a 3-dimensional diagram (not in this slice)
 fail "trunc 2 is beyond this checker's diagrams" (C : *)^{trunc 2} (x : top -> C) : x -> x := id2(x)
+
+-- review of PR 1032, D1: a coherence head's parameter names are not names
+-- of a limit's diagram entries (one interned context serves both)
+let arrow {A B : *} (F : A -> B) := Lim{ (x y : *) (f : x -> y) | A, B, F }
+check "a leg by name" {A B : *} (F : A -> B) : arrow(F) -> A := pi(arrow(F); x)
+coh myid (y x : *) (f : y -> x) : f -> f
+check "the same leg after a head with swapped names" {A B : *} (F : A -> B) : arrow(F) -> A := pi(arrow(F); x)
+-- M1: the provenance of a witness is computed from the final term: here
+-- T-lim at level −1, then T-cum to 0
+let q (C : *)^{trunc -1} : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
+check "a witness after instantiation" (A B : *)^{trunc -1}
+  : pi(P2(prod(A, B)); f) -> pi(P2(prod(A, B)); g) := q(prod(A, B))

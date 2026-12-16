@@ -223,6 +223,15 @@ impl Elab {
     /// (the caller pops it). Returns (vars, implicit flags).
     fn open_ctx(&mut self, ctx: &[Binder]) -> R<(Vec<VarId>, Vec<bool>)> {
         self.scopes.push(HashMap::new());
+        let r = self.open_ctx_in(ctx);
+        if r.is_err() {
+            // the caller pops the scope only on success
+            self.scopes.pop();
+        }
+        r
+    }
+
+    fn open_ctx_in(&mut self, ctx: &[Binder]) -> R<(Vec<VarId>, Vec<bool>)> {
         let mut vs = vec![];
         let mut imp = vec![];
         for b in ctx {
@@ -1642,6 +1651,7 @@ impl Elab {
         // the DAG size of a definition is O(size) to compute, so it is
         // reported for checks and heads only (a let shows 0)
         let with_dag = !matches!(it, Item::Let { .. });
+        self.ck.last_trw = match term { Some(t) => self.ck.trunc_provenance(t), None => [0; 6] };
         let r = stats::measure(&self.ck, &mut self.sizes, with_dag, &self.file, &name, line, ok, expect_fail, msg, term, ty, elapsed, &c0);
         self.results.push(r);
         if sweep_now {
@@ -2036,7 +2046,8 @@ impl Elab {
                 let mut memo = HashMap::new();
                 let lty = self.ck.st.subst_ty(tyv, &map, &mut memo);
                 let c = self.ck.st.ctxs.intern(es.clone());
-                self.ck.st.name_ctx(c, names.clone());
+                // head parameter names are not diagram-entry aliases
+                self.ck.st.ctx_names.entry(c).or_insert(names.clone());
                 let h = self.ck.st.heads.intern(Head { ctx: c, ty: lty });
                 self.ck.st.head_names.insert(h, name.clone());
                 if let Err(e) = self.ck.check_head(h) {

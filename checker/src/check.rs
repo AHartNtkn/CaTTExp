@@ -33,9 +33,6 @@ pub struct Counters {
     pub curried: u64,
     /// length of Checker::reports
     pub reports: u64,
-    /// S74: truncation witnesses produced, by kind: the declared filler
-    /// variable, Hyp, Cum, Lim, Init, Sq
-    pub trw: [u64; 6],
 }
 
 pub struct Checker {
@@ -70,6 +67,9 @@ pub struct Checker {
     pub trunc_fill: HashMap<VarId, (i32, TmId, Option<TmId>)>,
     /// the converse: fill_C or ctr_C ↦ (C, n, is ctr)
     pub fill_of: HashMap<VarId, (VarId, i32, bool)>,
+    /// the truncation witnesses in the last checked item's term, by
+    /// provenance (declared filler, Hyp, Cum, Lim, Init, Sq)
+    pub last_trw: [u64; 6],
 }
 
 type R<T> = Result<T, String>;
@@ -97,6 +97,7 @@ impl Checker {
             fill_stats: Default::default(),
             trunc_fill: HashMap::new(),
             fill_of: HashMap::new(),
+            last_trw: [0; 6],
         };
         c.build_canonical();
         c
@@ -381,10 +382,7 @@ impl Checker {
                             Mm::Gp => ("gp".into(), String::new()),
                             Mm::Gin(j) => ("gin".into(), format!("{}; ", j)),
                             Mm::Gsq(j) => ("gsq".into(), format!("{}; ", j)),
-                            Mm::TrW(k, n, c) => (
-                                format!("{}{}", if *c { "ctr" } else { "fill" }, match k { TrK::Hyp => "_hyp", TrK::Cum => "_cum", TrK::Lim => "_tlim", TrK::Init => "_trinit", TrK::Sq => "_sq" }),
-                                format!("{}; ", n),
-                            ),
+                            Mm::TrW(n, c) => (if *c { "ctr_w".into() } else { "fill_w".into() }, format!("{}; ", n)),
                             Mm::CutC(r) | Mm::CutE(r) => (
                                 if matches!(k, Mm::CutC(_)) { "cutc".into() } else { "cute".into() },
                                 match r { Row::L => "l; ".into(), Row::R => "r; ".into(), Row::Pair(i) => format!("pair{}; ", i), Row::Unit(i) => format!("unit{}; ", i) },
@@ -559,16 +557,15 @@ impl Checker {
                 let g = self.mm(Mm::Glue, a.to_vec());
                 Ok(self.map_ty(a[1 + 2 * j], g))
             }
-            Mm::TrW(k, n, ctr) => {
+            Mm::TrW(n, ctr) => {
                 arity(1)?;
                 self.obj(a[0])?;
-                // the kernel accepts a witness atom only where the decision
-                // procedure derives the claim, with a provenance that is not
-                // the declared filler of a variable
+                // the kernel accepts a witness atom exactly where the decision
+                // procedure derives the claim (its provenance is reported,
+                // not checked), and not for a variable's declared filler
                 if self.trunc_kind(a[0], n)?.is_none() {
                     return Err(format!("{} has a declared filler; a witness atom is not needed", self.pp(a[0])));
                 }
-                let _ = k;
                 if ctr {
                     if n != -2 {
                         return Err("ctr is the centre of a (−2)-truncation".into());
@@ -2202,7 +2199,13 @@ impl Checker {
         let cx = self.st.ctxs.intern(es);
         self.st.name_ctx(cx, names);
         let b = self.st.breps.intern(Brep::Lim(cx, th));
-        self.check_brep(b)?;
+        // P₃'s ⊢hpol report is about the checker's own construction, not
+        // the item's diagrams: keep it out of the item's reports
+        let nrep = self.reports.len();
+        let r = self.check_brep(b);
+        self.reports.truncate(nrep);
+        self.cnt.reports = self.reports.len() as u64;
+        r?;
         let p = self.st.tm(Tm::Obj(b));
         let u = self.st.tm(Tm::Pi(b, vec![], k - 2));
         let v = self.st.tm(Tm::Pi(b, vec![], k - 1));
@@ -2244,16 +2247,45 @@ impl Checker {
             None => return Ok(None),
         };
         let x = self.st.var(gens[0]);
-        for n in -1..=1i32 {
+        let mut best: Option<i32> = None;
+        for v in gens.iter().skip(1) {
+            // only a cell over a limit of 2m entries can be the filler over
+            // P_m(X): build that P_m alone
+            let ty = self.st.vars[*v as usize].ty;
+            let m = match self.st.tyd(ty).clone() {
+                Ty::Arr(base, _, _) => {
+                    let mut b0 = base;
+                    while let Ty::Arr(bb, _, _) = self.st.tyd(b0).clone() {
+                        if bb == self.st.star {
+                            break;
+                        }
+                        b0 = bb;
+                    }
+                    match self.st.tyd(b0).clone() {
+                        Ty::Arr(a0, s0, _) if a0 == self.st.star => match self.st.tmd(s0).clone() {
+                            Tm::Obj(lb) => match self.st.breps.get(lb).clone() {
+                                Brep::Lim(c, _) => self.st.ctxs.get(c).len() / 2,
+                                _ => continue,
+                            },
+                            _ => continue,
+                        },
+                        _ => continue,
+                    }
+                }
+                _ => continue,
+            };
+            if !(1..=3).contains(&m) {
+                continue;
+            }
+            let n = m as i32 - 2;
             if g > std::cmp::max(n + 1, 1) as u32 {
                 continue;
             }
-            let ft = self.fill_ty(x, n)?;
-            if gens.iter().skip(1).any(|v| self.st.vars[*v as usize].ty == ft) {
-                return Ok(Some(n));
+            if self.fill_ty(x, n)? == ty {
+                best = Some(best.map_or(n, |b: i32| b.min(n)));
             }
         }
-        Ok(None)
+        Ok(best)
     }
 
     /// The provenance of the witness of "C is n-truncated", once the
@@ -2287,6 +2319,69 @@ impl Checker {
         })
     }
 
+    /// The truncation witnesses a checked term uses, by provenance:
+    /// declared fillers (variables), and the witness atoms and head
+    /// telescope parameters (checked at the head's use, not kept in the
+    /// term: the counts are recomputed from its `trunc` entries), by
+    /// `trunc_kind` of their object.
+    pub fn trunc_provenance(&mut self, t: TmId) -> [u64; 6] {
+        let mut out = [0u64; 6];
+        let mut seen_t = std::collections::HashSet::new();
+        let mut seen_y = std::collections::HashSet::new();
+        let mut stack = vec![t];
+        let mut ystack: Vec<TyId> = vec![];
+        let idx = |k: Option<TrK>| match k { None => 0, Some(TrK::Hyp) => 1, Some(TrK::Cum) => 2, Some(TrK::Lim) => 3, Some(TrK::Init) => 4, Some(TrK::Sq) => 5 };
+        loop {
+            if let Some(x) = stack.pop() {
+                if !seen_t.insert(x) {
+                    continue;
+                }
+                match self.st.tmd(x).clone() {
+                    Tm::Var(v) if self.fill_of.get(&v).map_or(false, |f| !f.2) => out[0] += 1,
+                    Tm::MM(Mm::TrW(n, false), a) => {
+                        if let Ok(k) = self.trunc_kind(a[0], n) {
+                            out[idx(k)] += 1;
+                            // a lemma or clause at a lower derived level is
+                            // followed by T-cum
+                            if k != Some(TrK::Cum) && self.obj_marks(a[0]).ok().and_then(|m| m.trunc).map_or(false, |d| d < n && !(d == -2 && n == -1)) {
+                                out[2] += 1;
+                            }
+                        }
+                    }
+                    Tm::Coh(h, sig) => {
+                        let es = self.st.ctxs.get(self.st.heads.get(h).ctx).clone();
+                        for (i, e) in es.iter().enumerate() {
+                            if let (Some(n), Some(&o)) = (e.marks.trunc, sig.get(i)) {
+                                if let Ok(k) = self.trunc_kind(o, n) {
+                                    out[idx(k)] += 1;
+                                    if k.is_some() && k != Some(TrK::Cum) && self.obj_marks(o).ok().and_then(|m| m.trunc).map_or(false, |d| d < n && !(d == -2 && n == -1)) {
+                                        out[2] += 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+                let (mut cs, mut ys) = (vec![], vec![]);
+                crate::stats::children(&self.st, x, &mut cs, &mut ys);
+                stack.extend(cs);
+                ystack.extend(ys);
+            } else if let Some(y) = ystack.pop() {
+                if !seen_y.insert(y) {
+                    continue;
+                }
+                let (mut cs, mut ys) = (vec![], vec![]);
+                crate::stats::ty_children(&self.st, y, &mut cs, &mut ys);
+                stack.extend(cs);
+                ystack.extend(ys);
+            } else {
+                break;
+            }
+        }
+        out
+    }
+
     /// The witness of "C is n-truncated": (fill, ctr at n = −2). An untrusted
     /// producer: the kernel re-checks the witness's type (`check_sub`).
     pub fn trunc_witness(&mut self, c: TmId, n: i32) -> R<(TmId, Option<TmId>)> {
@@ -2298,13 +2393,12 @@ impl Checker {
                     _ => unreachable!(),
                 };
                 let (_, f, ct) = self.trunc_fill[&v];
-                self.cnt.trw[0] += 1;
                 (f, if n == -2 { ct } else { None })
             }
             Some(k) => {
-                self.cnt.trw[match k { TrK::Hyp => 1, TrK::Cum => 2, TrK::Lim => 3, TrK::Init => 4, TrK::Sq => 5 }] += 1;
-                let f = self.mm(Mm::TrW(k, n, false), vec![c]);
-                let ct = if n == -2 { Some(self.mm(Mm::TrW(k, n, true), vec![c])) } else { None };
+                let _ = k;
+                let f = self.mm(Mm::TrW(n, false), vec![c]);
+                let ct = if n == -2 { Some(self.mm(Mm::TrW(n, true), vec![c])) } else { None };
                 (f, ct)
             }
         };

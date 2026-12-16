@@ -36,7 +36,7 @@ Terms          t, u ::= … | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, 
 - Bound variables are **locally nameless**: inside a binder, the sorts and Δ's variables form a separate syntactic class (`bvar d j`: entry j of the binder d levels out), while free variables stay de Bruijn levels. Substitution acts on the parameters only, `∀(β; Φ)[τ] = ∀(β[τ]; Φ[τ])`, with no shift and no possible capture, and likewise for the other formers. Λ's body lives over the surrounding context and Δ; in Agda it is passed as tag entries of the binder's telescope, so the kernel's telescope premise types it. Checking a binder opens Δ with fresh free variables. Extending a context still never renames.
 - Equality of terms stays syntactic identity. Positivity of Δ in its sorts and the target condition on Φ (§9.3) are typing side conditions, not part of the grammar.
 
-**Binders (FULL-inv).** The second binding former, FULL-inv (chapter 6, §6.8), forms the full sub-object of an object on the points where a given cell is `inv`. Its premise binds one point variable.
+**Binders (FULL).** The second binding former, FULL (chapter 6, §6.8), forms the full sub-object of an object on the points where a given term has given marks (FULL-inv: a cell is `inv`). Its premise binds one point variable.
 
 **Status.** Agda-checked: raw syntax and substitution, `CaTTExp.Syntax` (de Bruijn levels, so extending a context never renames); with binders, `CaTTExp.Binder.Syntax` (locally nameless) and `CaTTExp.Binder.Subst`. BREP's formers are an instance of the generic binder interface, `CaTTExp.Binder.Brep` (∀ and π for every diagram Θ, Λ at dimension 0 for every Θ; for the one-object diagram also Λ on cells, β, η and the cone rule), with comparison cells at general diagrams of dimension ≤ 1, the inverse laws and the coherence clauses (C1)–(C3) at the one-object diagram in `CaTTExp.Binder.BrepCoh`. INIT's formers (`CaTTExp.Binder.Init`, with laws in `InitLaws`) and the limit heads (`CaTTExp.Binder.LimHeads`) translate into BREP terms with their stated types, checked on examples (`Binder/BrepInit`, `BrepInitExamples`, `BrepInitCohExamples`, `Binder/BrepLim`). Open (ledger S52(b1), (b2′), (b3), (b5′)): BinderLaws (substitution stability) for BREP's interfaces, cones over diagrams of dimension ≥ 2, uni_y, and the clauses (C1)–(C4) at a general diagram. The positivity check covers the fragment whose sources are X or X-free and whose targets are X or ⊤ (ledger S26f). **Source:** `notes/agda-sketch-findings.md` "What is formalized"; `notes/binder-representability.md` §1–2.
 
@@ -149,7 +149,7 @@ where Var(t : A) is the set of variables of t and of the terms in A.
 
 A signature 𝕊 is a set of operation heads with decidable equality, an arity context Γ_h and a type A_h over it for each, and a decidable validity predicate `Valid(h)`. Constants are the heads with empty arity. Pure CaTT is the empty signature.
 
-Later chapters extend the kernel by adding heads, families of heads indexed by syntax, inductive judgments in the style of `⊢ps`, and two binding formers: BREP (§9.3) and FULL-inv (§6.8, full sub-objects on an `inv` property of points). They add no new definitional equalities. The heads they add:
+Later chapters extend the kernel by adding heads, families of heads indexed by syntax, inductive judgments in the style of `⊢ps`, and two binding formers: BREP (§9.3) and FULL (§6.8, full sub-objects on a mark property of points). They add no new definitional equalities. The heads they add:
 
 | Chapter | Head | Arity context Γ_h | Type A_h |
 |---|---|---|---|
@@ -165,7 +165,7 @@ DESC (chapter 9, §9.2) is in this form: its premises are the computed context D
 
 A use such as Θ ⊢ uni^w_{Γ,n}[σ] with σ : Horn_n(Γ, γ; c) in chapter 6 is h[σ′] with σ′ = (γ, c, σ) : H_n(Γ), the diagram and the horn data packed into one substitution.
 
-A fourth kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds an object variable in a premise and forms an object or a cell from it, with its universal property witnessed by cells. The kernel has two: BREP (chapter 9, §9.3), whose object ∀Δ.Φ binds the sorts and variables of a positive context Δ, and FULL-inv (chapter 6, §6.8), which binds one point variable. Its syntax is given in §1.1 (binders), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
+A fourth kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds an object variable in a premise and forms an object or a cell from it, with its universal property witnessed by cells. The kernel has two: BREP (chapter 9, §9.3), whose object ∀Δ.Φ binds the sorts and variables of a positive context Δ, and FULL (chapter 6, §6.8), which binds one point variable. Its syntax is given in §1.1 (binders), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
 
 The signature is closed to users. Every head is a kernel former that comes with its rules and an interpretation in the reference model 𝒦, so a user cannot assert that something exists. A development's assumptions are context variables: a derivation in Γ is a hypothetical statement, valid for every instance of Γ, and asserts nothing (ledger S28).
 

@@ -255,7 +255,13 @@ fail "… not for a lax step (the cone needs strong morphisms)" (A : *) (a : top
 let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
 let D1 := Mu{ (X : *) (s t : top -> X) (a : s -> t) }
 check "inside a model with a cell variable: at the loop" (A : *) (x : top -> A) (m m2 : x -> x) (e : m -> m2)^inv : rec(S; A, x, m) -> rec(S; A, x, m2) := rw(e)
-fail "… at a point under a cell variable (its entry would have to move too)" (A : *) (x y t : top -> A) (e : x -> y)^inv (a : y -> t) : rec(D1; A, x, t, vcomp(e, a)) -> rec(D1; A, y, t, a) := rw(e)
+-- moving a point moves the cell variables at it (S75(e″)): one ending there
+-- is extended by the step, one starting there gets inv_r(step) and the
+-- inverse law; a lax step is refused by the cone rule (cells must be inv)
+check "… a point at the end of a cell variable" (A : *) (x y t : top -> A) (e : t -> y)^inv (a : x -> t) : rec(D1; A, x, t, a) -> rec(D1; A, x, y, vcomp(a, e)) := rw(e)
+check "… a point at the start of a cell variable" (A : *) (x y t : top -> A) (e : x -> y)^inv (a : x -> t) : rec(D1; A, x, t, a) -> rec(D1; A, y, t, vcomp(inv_r(e), a)) := rw(e)
+check "… a point into the target" (A : *) (x y t : top -> A) (e : x -> y)^inv (a : y -> t) : rec(D1; A, x, t, vcomp(inv_r(inv_l(e)), a)) -> rec(D1; A, y, t, a) := rw(e)
+fail "… not for a lax step" (A : *) (x y t : top -> A) (e : t -> y) (a : x -> t) : rec(D1; A, x, t, a) -> rec(D1; A, x, y, vcomp(a, e)) := rw(e)
 
 -- negative controls
 fail "a cell that occurs nowhere" (m n : top -> N) : comp(succ, add(m)) -> comp(add(m), succ) := rw(add_z(n))

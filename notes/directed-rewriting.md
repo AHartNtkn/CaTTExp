@@ -121,11 +121,11 @@ The congruence heads are pure heads, so `kcheck --agda` exports them like every 
 - *Inside the model of `rec(B; σ)`.* An occurrence in structure map k gives `cone(B; σ; τ; id)`, a strong model morphism. Its structure cells are coherences except at k, where `rw` places the step. Then comes the unit law rec(σ) ⇒ rec(σ) ; id. The cone rule asks every structure cell to be inv, so a lax step in a model is refused by the kernel ("structure cell 2 must be inv"). That is the right verdict: no rule gives a cell between folds along a lax model map.
 - `21-rewrite` has items for a product leg, a product leg inside a composite, a comma leg forward, a comma leg through the inverse, a cell inside an arrow leg, rec models forward, backward (`rev`) and at a structure map, and the refusals. The refusals are a lax step into the target cone (the gap left over is not a coherence), the middle object of a lax chain, and a lax structure-map step.
 
-**(e″): mostly done (2026-12-16).**
+**(e″): done (2026-12-16).**
 
 - *An object with arrows both ways (the middle of a chain): done for invertible steps.* With the source known, an arrow into the object gets the leg inv_r(s) ; c_j. Its component is placed by `rw` from the (DES) cell inv_l(inv_ρ(s)) : id ⇛ s · inv_r(s), which lands by the unit insertion between 2-cells. With the target known, `rw` builds the cell for the inverse step and inverts it, so the source cone carries inv_r(inv_l(s)), and a goal must be written with that leg. A lax step is refused by (DES).
 - *Models with cell variables: done.* `rw` computes the component at a cell variable from the cone rule's formula, (σ_l ▹ id) ; c_y ⇛ c_x ; τ_l, and places a step in a cell entry there, so a 3-cell can rewrite the loop of a circle model.
-- *Still open:* moving a point that a cell variable depends on. Its entry would have to move too, in the same way as the arrow legs of a limit. `rw` refuses this and names the ill-typed entry.
+- *Moving a point that a cell variable depends on: done.* The cell variables at the point move with it, as the arrow legs of a limit do. With the source model known, a cell variable ending at the point becomes l ; s, and its component is a coherence. One starting there becomes inv_r(s) ; l. Its component comes from the inverse law, after the coherence unit ; s ⇛ c_k has turned the point's structure cell back into the bare step. With the target known, `rw` uses the inverse step and inverts the result. A lax step is refused by the cone rule.
 - *Bodies of `cone` terms* still have no kernel rule, because model morphisms at dimension ≥ 3 are outside this slice. This is not a producer gap.
 
 **Inverses the filler adds.** `rev(c)` is the only way a user's cell is used backwards. The gap filler may still close a coherence gap with inv_l of a reversed coherence fill (fill.rs). That inverse is never the user's cell, the marks gate it, and the kernel re-checks it.
@@ -138,4 +138,4 @@ After merging main (opacity, defined truncation) the vignette became `21-rewrite
 
 S75 follow-up PR ((a)–(e), (g)), cross-check on its head: exit code 0, **616 heads (598 accepted) and 531 mark claims (77 checks skipped, context not pure); every claim proved.**
 
-S75(e′)/(e″) PR, cross-check on its head (after main gained 19-insert-mixed and 22-trunc): exit code 0, **690 heads (671 accepted) and 537 mark claims (110 checks skipped, context not pure); every claim proved.**
+S75(e′)/(e″) PR, cross-check on its head (after main gained 19-insert-mixed and 22-trunc): exit code 0, **701 heads (682 accepted) and 537 mark claims (113 checks skipped, context not pure); every claim proved.**

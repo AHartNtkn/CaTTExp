@@ -255,13 +255,72 @@ impl Checker {
         }
     }
 
+    /// The step in entry k of the model m of a rec (m is the source model
+    /// when `known_src`), with the cell variables at k moved along (S75(e″)):
+    /// a cell variable l : x ⇒ k extends to l ; s (its component a
+    /// coherence), one l : k ⇒ y to inv_r(s) ; l (its component from the
+    /// inverse law inv_l(inv_ρ(s))); with the target known, the same for the
+    /// inverse step, inverted. Returns the cell and the two models.
+    fn rec_step(&mut self, b: BrepId, m: &[TmId], k: usize, st: &Step, known_src: bool) -> R<(TmId, Vec<TmId>, Vec<TmId>)> {
+        let delta = match self.st.breps.get(b).clone() {
+            Brep::Mu(d) => d,
+            _ => return Err("not an initial model".into()),
+        };
+        let gt = self.gens_tm(b)?;
+        // the cell variables touching k, as (entry, k is its source)
+        let mut touch = vec![];
+        for j in 1..delta.len() {
+            let opened = self.st.open_ty(delta[j].ty, &gt);
+            if let Ty::Arr(ba, ox, oy) = self.st.tyd(opened).clone() {
+                if ba != self.st.star {
+                    let (xk, yk) = (gt.get(k) == Some(&ox), gt.get(k) == Some(&oy));
+                    if xk && yk {
+                        return Err("a cell variable of the model is a loop at that point, so it changes at both ends".into());
+                    }
+                    if xk || yk {
+                        touch.push((j, xk));
+                    }
+                }
+            }
+        }
+        if !known_src && !touch.is_empty() {
+            let inv = self.st.tm(Tm::Des(DesKind::L, st.cell));
+            self.infer(inv).map_err(|e| format!("cell variables depend on that point, and the step is not invertible: {}", e))?;
+            let rs = Step { cell: inv, from: st.to, to: st.from, how: String::new(), inst: st.inst };
+            let (c, a, b2) = self.rec_step(b, m, k, &rs, true)?;
+            let d = self.st.tm(Tm::Des(DesKind::L, c));
+            self.infer(d).map_err(|e| format!("the cell for the inverse step is not invertible: {}", e))?;
+            return Ok((d, b2, a));
+        }
+        let mut sg = m.to_vec();
+        let mut ta = m.to_vec();
+        sg[k] = st.from;
+        ta[k] = st.to;
+        let mut extra = vec![];
+        for (j, k_is_src) in touch {
+            if k_is_src {
+                let ir = self.st.tm(Tm::Des(DesKind::R, st.cell));
+                self.infer(ir).map_err(|e| format!("a cell variable starts at that point, and the step is not invertible: {}", e))?;
+                let rho = self.st.tm(Tm::Des(DesKind::Rho, st.cell));
+                let e = self.st.tm(Tm::Des(DesKind::L, rho));
+                self.infer(e)?;
+                ta[j] = self.comp(ir, m[j])?;
+                extra.push((j, e));
+            } else {
+                ta[j] = self.comp(m[j], st.cell)?;
+            }
+        }
+        let c = self.rec_cone(b, &sg, &ta, k, st, &extra)?;
+        Ok((c, sg, ta))
+    }
+
     /// The cell rec(B; σ) → rec(B; τ) for a step `st` in the structure map k
     /// of the model σ (S75(e′)): the cone of the identity of the carrier,
     /// a strong model morphism σ → τ whose structure cells are coherences
     /// except at k, where the step is placed by rw; then the unit law. The
     /// cone rule asks every structure cell to be inv, so only invertible
     /// steps go through (the kernel decides).
-    fn rec_cone(&mut self, b: BrepId, sg: &[TmId], ta: &[TmId], k: usize, st: &Step) -> R<TmId> {
+    fn rec_cone(&mut self, b: BrepId, sg: &[TmId], ta: &[TmId], k: usize, st: &Step, extra: &[(usize, TmId)]) -> R<TmId> {
         let delta = match self.st.breps.get(b).clone() {
             Brep::Mu(d) => d,
             _ => return Err("not an initial model".into()),
@@ -312,6 +371,29 @@ impl Checker {
                 }
                 if j == k {
                     lems.push(Lemma { label: "step".into(), cell: st.cell, metas: vec![], shown: vec![], nth: None, rev: false });
+                }
+                for &(je, e) in extra {
+                    if je == j {
+                        // unit ; step ⇛ the structure cell at the moved point
+                        // (a coherence with the step as an atom), so that the
+                        // inverse law finds the step next to inv_r(step)
+                        if let Some(&ck) = cells.get(k - 1) {
+                            if let Ok(ct) = self.infer(ck) {
+                                if let Ty::Arr(_, cs, _) = self.st.tyd(ct).clone() {
+                                    let cst = self.infer(cs)?;
+                                    let ub = self.st.arr(cst, cs, st.from);
+                                    if let Ok(u0) = self.fill(ub) {
+                                        let nf = self.comp(u0, st.cell)?;
+                                        let nw = self.st.arr(ct, nf, ck);
+                                        if let Ok(cn) = self.fill(nw) {
+                                            lems.push(Lemma { label: "unit ; step".into(), cell: cn, metas: vec![], shown: vec![], nth: None, rev: false });
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        lems.push(Lemma { label: "inverse law".into(), cell: e, metas: vec![], shown: vec![], nth: None, rev: false });
+                    }
                 }
                 let c = match self.fill(want) {
                     Ok(t) if j != k => t,
@@ -895,11 +977,7 @@ impl Checker {
                     let Ok(mt) = self.infer(m[k]) else { continue };
                     let Ok((inner, _)) = self.rw_cands(mt, m[k], lem, target_side, inverse, limit) else { continue };
                     for st in inner {
-                        let mut sg = m.clone();
-                        let mut ta = m.clone();
-                        sg[k] = st.from;
-                        ta[k] = st.to;
-                        let cell = match self.rec_cone(bb, &sg, &ta, k, &st) {
+                        let (cell, sg, ta) = match self.rec_step(bb, &m, k, &st, !target_side) {
                             Ok(c) => c,
                             Err(e) => {
                                 note.get_or_insert(Try::Refused(format!("{} occurs in the model of {}, but {}", lem.label, self.pp(rn), e)));

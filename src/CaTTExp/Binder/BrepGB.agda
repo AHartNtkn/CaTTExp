@@ -46,8 +46,11 @@
 -- representables other than ⟦D⁰⟧. The inner-slot rows come from the
 -- outer ones by currying through \ and / (Lemma R), and their cut goals
 -- need the slot-action coherence that CaTTExp.Binder.BrepMM does not
--- encode. Reading ⟦D⁰⟧ as I is the identification A1 of chapter 8; it
--- is a choice of this translation, not derived. The invertibility of ε
+-- encode. Reading ⟦D⁰⟧ as I combines two steps of chapter 8,
+-- ⟦D⁰⟧ ≃ ⊤ (Yoneda) and A1 (I → ⊤ is inv), and replaces the invertible
+-- comparison by syntactic identity: the unitR goals are checked against
+-- I's BREP universal property. It is a choice of this translation, not
+-- derived. The invertibility of ε
 -- (mode inv) is witnessed by β⁻, which is a term but whose inverse laws
 -- are not encoded for these formers (CaTTExp.Binder.BrepCoh has them for
 -- Brep's formers at pt, which covers pairR and unitR, but this module

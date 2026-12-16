@@ -46,7 +46,7 @@ The binder kernel has unary maps only. Its types are ⋆ and arr A t u. A multim
 
 ## 5. Status (2026-12-16)
 
-Steps 1–3 are done, with `Binder/MList` folded into `Binder/BrepMM`.
+Steps 1–3 are done, with `Binder/MList` folded into `Binder/BrepMM`, except the M4 gap marks (step 2) and \ᵐ with its corolla e^m (step 3), which are open items (e2) and (e5) below. The formula reading is BrepGB's own `fmT`, not `Binder/GrayFormEmbed`: ⊗, \ and / are read as BREP instances, not as GrayForm's heads.
 
 - **`Binder/BrepMM`.** The formers are `lst k` (⟪S₁ … S_k⟫, k ≠ 1, with ⟪S⟫ := S), `act a n b` (the slot action ⟪L, f, R⟫ : ⟪L, Φ, R⟫ → ⟪L, S, R⟫ for f : ⟪Φ⟫ → S, a + b ≥ 1), and residual BREP `rsd`. Residual BREP is Θ = pt with a list apex Φ (n objects) and k ≥ 1 cone-target entries (L_i, Φ, R_i ▸ T_i), over a positive or empty Δ. Its formers are ∀, π_g, Λ, β_g, β⁻_g, η, η⁻ on maps. The L_i, R_i and Φ are free of Δ, and T_i is a sort or free of Δ. (E2) instances whose input lists are free of Δ (⊗, I) are Brep's own ∀ at pt, because INIT's positivity admits an X-free list source.
 - **`Binder/BrepGB`.** This is the translation from Gray/Biclosed syntax. The formulas ⊗, ⟦D⁰⟧ (read as I, identification A1), \ and / are translated. So are the corollas m, pt, e^ℓ and e^r, and the one-slot composites f ∘ (1_L, g, 1_R) ↦ ⟪L, g, R⟫ ; f. At level 0 the goals c and ε are translated for pairR and unitR at L = R = [] (π and β at the model (Z, b)) and for evLR and evRR at every Φ (Λb and β of the residual).
@@ -58,3 +58,4 @@ Open, owned by this thread (ledger S40):
 - (e2) \ᵐ. It needs a mix mark, which `Binder/Mark` does not have.
 - (e3) Multimap entries of Δ whose input list contains a sort.
 - (e4) Λ, β and η on cells, and the inverse laws and coherence clauses, for the residual formers.
+- (e5) The gap marks (M4) as entry marks.

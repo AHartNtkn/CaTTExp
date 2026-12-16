@@ -119,6 +119,17 @@ _ : agree 4 (G.op ((o 1 ∷ o 2 ∷ []) G.▸ (o 3 G.// o 0)) ∷ [])
             (G.comp (G.eR (o 0) (o 3)) (G.var 0 ∷ G.idt (o 0) ∷ [])) ≡ true
 _ = refl
 
+-- Row maps at inner slots and of unitR: x ∘ (1_A, m_{U,V}), x ∘ pt and
+-- x ∘ (pt, 1_A). (The maps translate; their cut goals do not, see
+-- BrepGB's scope.)
+_ : agree 4 (G.op ((o 0 ∷ (o 1 G.⊗ o 2) ∷ []) G.▸ o 3) ∷ [])
+            (G.comp (G.var 0) (G.idt (o 0) ∷ G.mP (o 1) (o 2) ∷ [])) ∷
+    agree 1 (G.op ((G.rep (G.disk 0) ∷ []) G.▸ o 0) ∷ []) (G.comp (G.var 0) (G.pt ∷ [])) ∷
+    agree 2 (G.op ((G.rep (G.disk 0) ∷ o 0 ∷ []) G.▸ o 1) ∷ [])
+            (G.comp (G.var 0) (G.pt ∷ G.idt (o 0) ∷ [])) ∷ []
+    ≡ true ∷ true ∷ true ∷ []
+_ = refl
+
 ------------------------------------------------------------------------
 -- Level-0 goals.
 
@@ -323,6 +334,14 @@ _ = refl
 _ : wfTy ΓX (bnd (rsd rLam shL 1) 0 lamXTel ⟨⟩) ∷ wfTy ΓX (bnd (rsd rBeta shL 1) 0 lamXTel σX) ∷
     wfTy ΓX (bnd (rsd rBetaI shL 1) 0 lamXTel σX) ∷ []
     ≡ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- η over the nonempty bound part, at f : P → ∀(X, s).(e : ⟪B, Φ⟫ → X).
+ΓXf : Ctx
+ΓXf = ΓX ▸ arr ⋆ (var 2) (allR shL TθX)
+
+_ : wfTy ΓXf (bnd (rsd rEta shL 1) 0 (TθX ▸ tag ⋆ (var 2) ▸ tag (arr ⋆ (var 2) (allR shL TθX)) (var 6)) ⟨⟩)
+    ≡ true
 _ = refl
 
 -- The list former and the slot action alone: ⟪⟫, ⟪A,B,C⟫ : ⋆, and

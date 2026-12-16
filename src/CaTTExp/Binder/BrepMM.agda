@@ -40,8 +40,9 @@
 --   η, η⁻    none          Λ(⟪L_i, f, R_i⟫ ; π_i,X)_i ⇒ f     (BREP-η)
 --                          and back, for f : ⟪Φ⟫ → ∀Δ.Ψ over Γ
 --
--- For the shape [(0,0)] this is Brep's ∀, π, Λ, β, η at pt (with the
--- apex a list). The chapter 8 instances: A\C is ∀ at Δ = (), shape
+-- For the shape [(0,0)] these have the same telescope layout and
+-- analogous types as Brep's ∀, π, Λ, β, η at pt (with the apex a list);
+-- they are distinct formers, and Brep's also act on cells. The chapter 8 instances: A\C is ∀ at Δ = (), shape
 -- [(1,0)], L_0 = A, T_0 = C; C/A is shape [(0,1)]; the legs are e^ℓ
 -- and e^r (CaTTExp.Binder.BrepGB). The (E2) instances U ⊗ V and I are
 -- Brep's own ∀ at pt over Δ = (X, m : ⟪U,V⟫ → X) and (X, x : ⟪⟫ → X):
@@ -63,7 +64,7 @@
 -- Scope and honesty notes.
 --   * The slot action is a former with a type and no laws. The β and η
 --     types use it only at the outer composite ⟪L, –, R⟫ ; π, which is
---     all the instance types and the level-0 cut goals need. Rows at an
+--     all the instance types and the outer-slot level-0 cut goals need. Rows at an
 --     inner slot (curried through \ and /, Lemma R) and goals at levels
 --     ≥ 1 need the slot-action coherence and its action on cells: not
 --     encoded (ledger S40, open).
@@ -81,9 +82,14 @@
 --     condition; T_i as in Brep (`tgtOK`).
 --   * Marks: the gap marks (M4) and the mix mark of \ᵐ are not encoded:
 --     CaTTExp.Binder.Mark has no mix mark (ledger S40, open).
---   * List items may themselves be lists (⟪A, ⟪B, C⟫⟫ is a well-typed
---     object, distinct from ⟪A, B, C⟫); the translation of Gray/Biclosed
---     formulas never produces one.
+--   * ⟪–⟫ objects are first class: they may be list items, targets T_i
+--     or sources of Δ entries. ⟪A, ⟪B, C⟫⟫ is a well-typed object,
+--     syntactically distinct from ⟪A, B, C⟫, but residuals relate the
+--     two (Λ's at Φ = [⟪P,Q⟫] and at Φ = [P, Q] have the same type), as
+--     reading ⟪–⟫ as an iterated ⊗ would. The translation of
+--     Gray/Biclosed formulas never produces a nested list. Conservativity
+--     of the list-extended kernel over chapter 8's multimap judgment is
+--     neither claimed nor proved.
 --   * That the result types are well formed is not proved (BinderLaws);
 --     it is checked on examples (CaTTExp.Binder.BrepGB).
 ------------------------------------------------------------------------

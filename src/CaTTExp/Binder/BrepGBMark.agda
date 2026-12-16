@@ -6,7 +6,12 @@
 -- lim_{(Dⁿ)°}(const C) is inv. It replaces GB-probe, so the probe
 -- corolla p_{Δ,Θ} and the probe-pair row get no translation of their own.
 --
--- The mark judgment here is (MARK), a variable has the marks of its
+-- At n = 0, (a′) says C/I ≃ C, the residual's unit law. It adds to
+-- this kernel only because the inner-slot unit row is not encoded; it is
+-- not progress on deriving GB-probe, which needs n ≥ 1.
+--
+-- The mark judgment here is a standalone one, `kappaMark`, not added to
+-- the kernel's main mark judgment: (MARK), a variable has the marks of its
 -- entry, plus
 --
 --   (a′₀)  κ₀(C) is inv, for every term C,
@@ -17,8 +22,9 @@
 --
 -- Checked: κ₀(C) is well typed with type C/I → lim_{pt} C, and (DES)'s
 -- left inverse, whose argument is marked inv in its arity, accepts it.
--- Neither a map of the same type that is not κ₀ (an inv-marked variable
--- aside), nor κ₀ itself under (MARK) alone, is accepted there.
+-- By the definition of kappaMark, no map of the same type that is not
+-- κ₀ (an inv-marked variable aside) is accepted there (one instance, an
+-- unmarked variable, is checked), and κ₀ under (MARK) alone is not.
 --
 -- Scope.
 --   * Only n = 0. For n ≥ 1 the cone of κ_n has cells: the time-slot
@@ -28,9 +34,9 @@
 --     translation yet. Open, owner the S40(e) thread.
 --   * ⟦D⁰⟧ is read as I (CaTTExp.Binder.BrepGB's choice, chapter 8's
 --     A1 with ⟦D⁰⟧ ≃ ⊤).
---   * The clause is stable under substitution in the sense that
---     kappa0 C [σ] = kappa0 (C [σ]) syntactically (kappa0 mentions no
---     variable but C). The mark judgment's renaming and substitution
+--   * kappa0 C [σ] = kappa0 (C [σ]) holds by construction (kappa0
+--     mentions no variable but C, which is locally closed), but it is
+--     not proved here. The mark judgment's renaming and substitution
 --     hypotheses (MarkRen, MarkSub) are not proved here for this clause.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude

@@ -41,9 +41,10 @@
 -- image of τ syntactically (`agree`).
 --
 -- Scope (what has no image). Rows at an inner slot (pairR and unitR
--- with L or R nonempty, probeR, shapeR; the probe corolla and row are
--- not translated but replaced by clause (a′), CaTTExp.Binder.BrepGBMark), goals at levels ≥ 1, glue,
--- composites with more than one non-identity slot, p_{Δ,Θ}, ι_Θ and
+-- with L or R nonempty, probeR, shapeR), goals at levels ≥ 1, glue,
+-- composites with more than one non-identity slot, p_{Δ,Θ} (the probe
+-- corolla and row are to be replaced by clause (a′), encoded at n = 0
+-- only, in CaTTExp.Binder.BrepGBMark), ι_Θ and
 -- representables other than ⟦D⁰⟧. The inner-slot rows come from the
 -- outer ones by currying through \ and / (Lemma R), and their cut goals
 -- need the slot-action coherence that CaTTExp.Binder.BrepMM does not

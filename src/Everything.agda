@@ -643,6 +643,9 @@ import CaTTExp.Lim.ConeCells
 import CaTTExp.Lim.ConesEval
 import CaTTExp.Lim.ConeAgree
 import CaTTExp.Binder.HeadMark
+import CaTTExp.Binder.LamInvMark
+import CaTTExp.Binder.LamInvMarkExamples
+import CaTTExp.Binder.LamInvSound
 import CaTTExp.Binder.FreeModelMark
 import CaTTExp.Binder.FreeModelMarkPos
 import CaTTExp.Binder.FreeModelMarkCatt

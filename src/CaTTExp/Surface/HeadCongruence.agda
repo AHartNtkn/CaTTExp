@@ -13,7 +13,7 @@
 -- variable sets and 𝔉-images of the endpoints, which heads do not have,
 -- so (HF) is the reading under which they are sound; the binder
 -- kernel's `cattSide` does not satisfy it, see `unsound-catt` below
--- (ledger S68).
+-- (the head-free coherence-types item, thread "Forbid heads in coherence types").
 --
 -- Take Γ₀ = (a, b : ⋆, f : a → b, c : ⋆, g : b → c, d : ⋆, k : c → d),
 -- the raw-parallel words w₀ = (f;g);k and w₁ = f;(g;k) (both literally
@@ -30,7 +30,7 @@
 -- with head congruence is not conservative for this signature, so any
 -- proof of S66(c) has to use properties of the kernel's particular
 -- heads (their universal properties), not only R222 and (op).
--- (HF) is a design choice (the repair of ledger S68), not forced by
+-- (HF) is a design choice (the repair of the head-free coherence-types item, thread "Forbid heads in coherence types"), not forced by
 -- soundness: it also rejects sound coherences such as
 -- h[x,y,f] → h[x,y,f], which stay derivable by substituting into a
 -- head-free coherence (`id-ty`).
@@ -388,7 +388,7 @@ module Checks where
   B-ty = refl
 
 ------------------------------------------------------------------------
--- Without (HF) the variable check is unsound for heads (ledger S68):
+-- Without (HF) the variable check is unsound for heads (the head-free coherence-types item, thread "Forbid heads in coherence types"):
 -- over the triple pasting context it accepts a "coherence"
 -- h[(f;g);k] → h[f;(g;k)], which in particular inhabits B over Γ₀.
 

@@ -124,6 +124,31 @@ Pseudo is **one-sided**: (PS-fac) needs the *later* factor to be pseudo. (INV-fa
 
 **Status.** Soundness of every rule: **proved** (`notes/invertibility-markings.md` §2, Lemmas 2.1–2.3 and Proposition 2.4, the last for the ps premises). Adequacy of `ps` in the canonical model: **proved** (Theorem 2.2′). The rules and the §1.6 examples: **Agda-checked** by evaluation (`Gray/MarksExamples.agda`). The relaxation to ps premises: the encoded rules read ps (`Gray/Marks.agda`); the ps* form of the rules is kept as `judge*`, with premise containment proved (`Gray/MarksPsRelax.agda`), and an example accepted by the ps rules and rejected by the ps* form is checked by evaluation (`Gray/MarksPsRelaxExamples.agda`). (DES) and (DES-inv): **Agda-checked** on binder syntax as the kernel's mark parameter, with substitution and presupposition (`Binder/Des`, `Gray/MarksB.agda`, `Gray/MarksBDes.agda`, `Gray/DesPresupL.agda`); ICaTT's rec is admissible without β/η (`notes/icatt-rec-admissibility.md`; ledger E4). Which (∞,ω) notion makes Eᵏ ≃ Dᵏ⁻¹ hold is `notes/semantics-gaps.md` (S3)–(S4), ledger E11. **Source:** `notes/invertibility-markings.md` §1–2.
 
+### Λ on cells (LAM-inv)
+
+BREP's Λ on cells (chapter 9, §9.3, the higher clause) turns a body cell c over Γ, Δ into a cell Λc between maps W → ∀Δ.Φ. It has one clause:
+
+```
+(LAM-inv)   Λ on cells, every body cell inv over Γ, Δ                ⇒  Λc inv
+```
+
+The body cells are the cells Λ on cells takes: one cell over Γ, Δ when Θ = pt (the case Φ = X_i, which includes every initial model), and one top component for each entry of Θ in general. They are judged over Γ, Δ, where a variable of Δ has its marks of Δ by (MARK), and the clause applies recursively when a body is itself a Λ-cell. Like the other clauses it reads only the syntax, so `inv` stays decidable. It has a marked premise, so non-collapse (above) is unaffected: a Λ-cell over a body that is not `inv` gets no mark. It concerns cells only: Λ on a map body, a 1-cell W → ∀Δ.Φ, is never marked by it.
+
+**Examples** (ledger S67(a), `notes/kernel-checker.md` K4, `checker/vignettes/proposed/lam-inv.ktt`). (a) With Δ empty, swap ; swap ⇒ id on A × B is η⁻ ; Λ(β-composites) ; η. Every β and η is `inv` by the head-mark clause (§9.3), so the Λ-cell is `inv` by (LAM-inv) and the composite is `inv` by (OP-inv). Its inverse is then `(swap ; swap ⇒ id)⁻ˡ`, from (DES). Before the clause it had to be written by mirroring each step. (b) Over A + 1 := μ(X, z : ⊤ → X, i : A → X) with A unmarked, the leg at the generic model gen ⇒ id is η⁻ ; Λ(cone) ; Λ(unitor) ; η. It is `inv` by (LAM-inv), although A + 1 is not a set, so (OBJ-k) does not apply. (c) Negative control: for a cell variable c : h ⇒ k of maps out of ℕ, Λc is not `inv`.
+
+**Semantics.** Write E : 𝒦(W, ∀Δ.Φ) → Cone(W) for post-composition with the universal cone, where Cone(W) is the (∞,ω)-category of cones Φ(W) uniformly in the models of Δ. Soundness takes three steps.
+1. *E reflects invertibility, and E(Λc) is c up to invertible cells.* BREP's universal property (Λ, β, η and the higher clauses) makes E an equivalence of (∞,ω)-categories, with Λ on cells inverse to E on cells. β on cells says that E(Λc) is c conjugated by the boundary β cells, which are invertible. So if c is invertible in Cone(W), then E(Λc) is invertible, and so is Λc, because an equivalence reflects invertible cells.
+2. *Cells of Cone(W) are invertible componentwise.* Cone(W) is a lax limit of hom-(∞,ω)-categories: over the models of Δ along their strong morphisms (the cone rule), and over the entries of Θ, with lax cotensors at the cells of Θ. A k-cell of a limit is invertible iff each of its images is: restriction Map(ℰᵏ, –) → Map(Dᵏ, –) is the inclusion of a union of components (the invertible k-cells), both functors preserve limits, and a limit of such inclusions is the inclusion of the points whose images all lie in them. In each lax cotensor Fun^lax(Dⁿ, –), a cell is invertible iff its adjunct inverts every atom x ⊗ τ_k, naturality components included (`notes/conjectures/answered/lax-functor-invertibility-2026-12-14.md`, Q1, verified). Those atoms are the top components of the cell at the entries of Θ.
+3. *The components are the body cells.* At a model σ the component of c is c[σ]. `c inv` over Γ, Δ means it is invertible at every model, by soundness of the other rules and stability under substitution.
+
+So Λc is invertible. Functoriality of Λ is not used.
+
+**Status.** Soundness: **proved on paper** (above, relative to BREP's semantics, ledger E11/S52, and the verified Q1). **Agda-checked**:
+- *The clause in the binder kernel's mark judgment* (`Binder/LamInvMark.agda`). It is HeadMark extended by (LAM-inv): the bound variables read the marks of their telescope entries. The judgment contains HeadMark's and equals it when no occurrence is Λ on cells. It satisfies the kernel's stability hypotheses (MarkVar, MarkRen, MarkSub).
+- *The BREP instance* (`Binder/LamInvMarkExamples.agda`). Λ on a cell body at pt is covered, and Λ on cells at a general Θ is not encoded there. The instance has positive and negative examples, typed by the certified checker.
+- *A 1-categorical shadow of steps 1–2* (`Binder/LamInvSound.agda`). A functor that is full and faithful onto Λ's image, with Λ as the chosen preimage, sends isos to isos through Λ. A map of lax cones over a graph of functors with iso components is an iso. Step 1's equivalence is assumed there rather than derived from Brep.agda's syntactic η on cells. Step 2 at higher naturality components, and step 3, are on paper only.
+- *The checker* implements the clause behind `--lam-inv` (`notes/kernel-checker.md` K4).
+
 ## 3.4 Recursive pseudo
 
 The defined predicate ps* (§3.2) is the right notion of "pseudo" in the sense of P. An r-cell of Fun^lax(B, C) is strong iff its adjunct Dʳ ⊗ B → C inverts **all** mixed cells, including those on boundary faces (C1″, verified). A pseudo mark on a 2-cell (hd 1) is already ps*. For modifications and higher, the mark is needed on every cell: there is a modification between two strong transformations that is not strong (B = D¹, C = D³), so ps* on the boundary does not give ps on the cell.

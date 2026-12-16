@@ -86,6 +86,6 @@ Soundness: Λ on cells is the action on cells of the equivalence 𝒦(W, ∀Δ.�
 |---|---|
 | S62(a): shared input format for every kernel head and mark, `Dag.Sound` extended; then the cross-check covers marks, (DES) and BREP | this thread (next PR) |
 | S19 / T₁: coherence insertion as a producer in this tool (guaranteed core, bounded search, budgeted complete search), re-checked by the kernel | this thread (after S62(a)) |
-| S67(a): (LAM-inv) into spec §3.3/§9 and the Agda mark judgment | this thread proposes; spec and Agda owner to be named by the coordinator |
+| S67(a): (LAM-inv) into spec §3.3/§9 and the Agda mark judgment | done by thread "Settle chapter 8's multimap judgment" (spec §3.3; `Binder/LamInvMark*.agda`, `Binder/LamInvSound.agda`) |
 | S52(b3): cone rule with cell variables (K5) | thread "Encode BREP β on cells and telescopes" (existing owner) |
 | independent honesty review of the checker and the cross-check (rule 8) | requested from the coordinator |

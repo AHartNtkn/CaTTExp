@@ -21,6 +21,7 @@ import CaTTExp.Derived as Dv
 open import CaTTExp.GrayCtx.Natural using (dbl; aL)
 open import CaTTExp.Naturality.DimOne using (K₁)
 import CaTTExp.Binder.Cyl
+import CaTTExp.Binder.CylTop
 
 module CaTTExp.Binder.Comprehension where
 
@@ -43,6 +44,8 @@ module Comprehension (K B : Set)
     ; bside = λ _ _ _ → false ; bargs = λ _ _ Δ → Δ ; bres = λ _ _ _ → ⋆
     }
   module Cy = CaTTExp.Binder.Cyl 𝕊c K₁
+  -- the top-reversed (lax) naturality component, for SUB's higher clause
+  module CT = CaTTExp.Binder.CylTop 𝕊c
 
   tag : Ty → Tm → Ty
   tag A t = arr A t t

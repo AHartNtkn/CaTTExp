@@ -306,6 +306,62 @@ module SubScopeGen (K B : Set)
             (lwh-sc D x s (arr A a b) pD px (arrS (arr A a b) s p) (arrA (arr A a b) p))
             (lwh-sc D x t (arr A a b) pD px (arrT (arr A a b) s p) (arrA (arr A a b) p))
 
+    -- the level-2 component premise
+    idPre-sc : ∀ p → T (scSub? n (idPre p))
+    idPre-sc zero    = tt
+    idPre-sc (suc p) = snocS (idPre-sc p) tt
+
+    tySrc-sc : ∀ A → T (scTy? n A) → T (scTm? n (tySrc A))
+    tySrc-sc ⋆           _ = tt
+    tySrc-sc (arr A a c) p = ∧-l {scTm? n a} (∧-r {scTy? n A} p)
+
+    tyTgt-sc : ∀ A → T (scTy? n A) → T (scTm? n (tyTgt A))
+    tyTgt-sc ⋆           _ = tt
+    tyTgt-sc (arr A a c) p = ∧-r {scTm? n a} (∧-r {scTy? n A} p)
+
+    compC-sc : ∀ b W o → T (scB? b) → T (scTm? n W) → T (scTy? n (compC b W o))
+    compC-sc b W o pb pW = mkArr (mkArr tt (bT-sc b pb) pW) tt tt
+
+    compT-sc : ∀ b W o → T (scB? b) → T (scTm? n W) → T (scTm? n (compT b W o))
+    compT-sc b W o pb pW =
+      wh-sc (bvar 0 (suc (suc o))) (compC b W o) (Base.Lob b) (bvar 0 (suc (suc (suc o)))) tt (compC-sc b W o pb pW) (bL-sc b pb) tt
+
+    opaque
+      unfolding compTm compA
+      compA-sc : ∀ b W Bβ β o → T (scB? b) → T (scTm? n W) → T (scTy? n Bβ) → T (scTm? n β) →
+                 T (scTy? n (compA b W Bβ β o))
+      compA-sc b W Bβ β o pb pW pB pβ =
+        CT.ScopeT.cylTyT-sc n (compD Bβ β (suc (suc (suc o))))
+          (snocS (idPre-sc (suc (suc (suc o)))) (tySrc-sc Bβ pB)) (snocS (idPre-sc (suc (suc (suc o)))) (tyTgt-sc Bβ pB)) (λ _ → pβ)
+          (compT b W o) (whTy (compC b W o) (Base.Lob b) (bvar 0 (suc (suc (suc o)))))
+          (compT-sc b W o pb pW)
+          (whTy-sc (compC b W o) (Base.Lob b) (bvar 0 (suc (suc (suc o)))) (compC-sc b W o pb pW) (bL-sc b pb) tt)
+
+      compTm-sc : ∀ b W Bβ β o → T (scB? b) → T (scTm? n W) → T (scTy? n Bβ) → T (scTm? n β) →
+                  T (scTm? n (compTm b W Bβ β o))
+      compTm-sc b W Bβ β o pb pW pB pβ =
+        CT.ScopeT.cylT-sc n (compD Bβ β (suc (suc (suc o))))
+          (snocS (idPre-sc (suc (suc (suc o)))) (tySrc-sc Bβ pB)) (snocS (idPre-sc (suc (suc (suc o)))) (tyTgt-sc Bβ pB)) (λ _ → pβ)
+          (compT b W o) (compT-sc b W o pb pW)
+
+    compEs-sc : ∀ b W Bβ β o → T (scB? b) → T (scTm? n W) → T (scTy? n Bβ) → T (scTm? n β) →
+                T (scEs (compEs b W Bβ β o))
+    compEs-sc b W Bβ β o pb pW pB pβ =
+      ∧-i {scTy? n (arr ⋆ (Base.Tob b) W)} pTW
+        (∧-i {scTy? n (arr ⋆ (Base.Tob b) W)} pTW
+          (∧-i {scTy? n (compC b W o)} (compC-sc b W o pb pW)
+            (∧-i {scTy? n (arr ⋆ W (Base.Lob b))} (mkArr tt pW (bL-sc b pb))
+              (∧-i {scTy? n (tag (compA b W Bβ β o) (mkOf (nthMs 1 (Base.prof b)) (compA b W Bβ β o) (compTm b W Bβ β o)))}
+                   (mkArr pA pm pm) tt))))
+      where
+      pTW = mkArr tt (bT-sc b pb) pW
+      pA = compA-sc b W Bβ β o pb pW pB pβ
+      pm = mkOf-sc (nthMs 1 (Base.prof b)) (compA b W Bβ β o) (compTm b W Bβ β o) pA (compTm-sc b W Bβ β o pb pW pB pβ)
+
+    ifE-sc : ∀ c (xs : Es) → T (scEs xs) → T (scEs (if c then xs else []))
+    ifE-sc true  xs p = p
+    ifE-sc false xs p = tt
+
     cellPremAt-sc : ∀ k b W Bβ β o → T (scB? b) → T (scTm? n W) → T (scTy? n Bβ) → T (scTm? n β) →
                     T (scEs (cellPremAt k b W Bβ β o))
     cellPremAt-sc k b W Bβ β o pb pW pB pβ with k <ℕ suc (nOf b)
@@ -313,7 +369,7 @@ module SubScopeGen (K B : Set)
       ∧-i {scTy? n (arr ⋆ (Base.Tob b) W)} (mkArr tt (bT-sc b pb) pW)
         (∧-i {scTy? n (let A = lwhTy (Base.Tob b) (bvar 0 o) Bβ
                        in tag A (mkOf (nthMs (k ∸ 1) (Base.prof b)) A (lwh (Base.Tob b) (bvar 0 o) β Bβ)))}
-             (mkArr pA pm pm) tt)
+             (mkArr pA pm pm) (ifE-sc (compOn b k) _ (compEs-sc b W Bβ β (suc (suc o)) pb pW pB pβ)))
       where
       pA = lwhTy-sc (Base.Tob b) (bvar 0 o) Bβ (bT-sc b pb) tt pB
       pm = mkOf-sc (nthMs (k ∸ 1) (Base.prof b)) (lwhTy (Base.Tob b) (bvar 0 o) Bβ) (lwh (Base.Tob b) (bvar 0 o) β Bβ)
@@ -403,7 +459,7 @@ module SubScopeGen (K B : Set)
                extDU b Tb mW ms′ mt mθ ≡ just e → T (scC? e)
     extDU-sc b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bθ , θ′)) tW ts tt′ tθ eW es et eθ pb pTb pW ps pt pθ e
       with ifj (overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ θ′ ∧ (B₁ ==Ty B₀) ∧
-                (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ==Ty arr B₀ s′ t′) ∧ cellOK b (dimT B₀)) e
+                (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ==Ty arr B₀ s′ t′) ∧ cellOK b (dimT B₀) ∧ not (compOn b (dimT B₀))) e
     ... | _ , refl =
       mkC pb pTb (snd (untag-sc tW pW eW)) (fst (untag-sc ts ps es)) (snd (untag-sc ts ps es))
           (snd (untag-sc tt′ pt et)) (snd (untag-sc tθ pθ eθ))

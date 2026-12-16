@@ -361,6 +361,9 @@ import CaTTExp.Binder.FreeAsInit
 import CaTTExp.Binder.Brep
 import CaTTExp.Binder.Full
 import CaTTExp.Binder.FullExamples
+import CaTTExp.Binder.Sub
+import CaTTExp.Binder.SubOnly
+import CaTTExp.Binder.SubOnlyExamples
 import CaTTExp.Binder.BrepInit
 import CaTTExp.Binder.BrepLim
 -- BREP at a general diagram (cone comparisons as cylinders), inverse

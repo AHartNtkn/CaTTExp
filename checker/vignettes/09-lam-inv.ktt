@@ -40,7 +40,17 @@ let gid (A : *) : genP(A) -> id(P(A))
 check "A + 1: id ⇒ gen by (DES)" (A : *) : id(P(A)) -> genP(A) := inv_l(gid(A))
 
 let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
--- negative control: a Λ-cell over a non-invertible body stays non-invertible
-fail "Λ on a lax body is not inv" (A : *) (a : top -> A) (t : A -> A) (h k : N -> A) (c : h -> k)
-  : Lam(N; N; k) -> Lam(N; N; h)
-  := inv_l(LamC(N; N; c))
+-- (the negative control that stood here was rejected for an ill-typed Λ
+-- body, not for the mark; the well-typed control is below)
+
+-- both directions of (LAM-inv) as exported claims (the cross-check claims
+-- every inv verdict, false ones included): Λ on cells over a body cell
+-- that is an inv-marked entry of Δ is inv, over an unmarked one it is not
+let Mc := Mu{ (X : *) (f g : top -> X) (c : f -> g) }
+let Mci := Mu{ (X : *) (f g : top -> X) (c : f -> g)^inv }
+check "Λ on an inv body is inv (LAM-inv)" : Lam(Mci; top; g) -> Lam(Mci; top; f)
+  := inv_l(LamC(Mci; top; c))
+check "Λ on a lax body, typed (its verdict: not inv)" : Lam(Mc; top; f) -> Lam(Mc; top; g)
+  := LamC(Mc; top; c)
+fail "Λ on a lax body is not inv (well-typed control)" : Lam(Mc; top; g) -> Lam(Mc; top; f)
+  := inv_l(LamC(Mc; top; c))

@@ -411,3 +411,7 @@ import CaTTExp.Gray.MarksGSaturation
 import CaTTExp.Opaque.Conservative
 import CaTTExp.Opaque.Example
 import CaTTExp.Opaque.ExampleRec
+-- The integrated kernel (ledger S77): one signature, certified checker,
+-- admissibility relative to the binder laws.
+import CaTTExp.Binder.Desc0
+import CaTTExp.Kernel

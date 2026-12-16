@@ -318,8 +318,23 @@ impl KExport {
                             Ok(Self::bnd("kBeta", "pt", 0, &tel, &args))
                         }
                     }
-                    Row::Pair(_) => Err("a pair row at an inner slot (needs the slot-action coherence: BrepGB scope)".into()),
-                    Row::Unit(_) => Err("the unit row (native ⊤ against BrepGB's I; inner slot)".into()),
+                    // any other slot: CaTTExp.Kernel's cut-row formers (kc), args
+                    // the inputs of b, then Z and b (S77(h), seam K-I10)
+                    Row::Pair(i) | Row::Unit(i) => {
+                        let i = i as usize;
+                        let pair = matches!(row, Row::Pair(_));
+                        let (a_n, b_n) = if pair { (i, n - i - 2) } else { (i, n - i) };
+                        let kind = match (pair, cut) {
+                            (true, true) => "cPair",
+                            (true, false) => "cPairE",
+                            (false, true) => "cUnit",
+                            (false, false) => "cUnitE",
+                        };
+                        let mut args: Vec<String> = ins.iter().map(|&x| self.tm(ck, cx, x, sh, loc)).collect::<R<_>>()?;
+                        args.push(self.tm(ck, cx, z, sh, loc)?);
+                        args.push(self.tm(ck, cx, b, sh, loc)?);
+                        Ok(format!("(bnd (kc {kind} {a_n} {b_n}) 0 ε {})", Self::sub_s(&args)))
+                    }
                 }
             }
             _ => unreachable!(),

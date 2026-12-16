@@ -10,7 +10,9 @@ The external blind-spot review (2026-12-16, point 5, "island drift") found that 
   - `kb`: BREP (`Binder/Brep`) at any diagram;
   - `kl`, `ka`, `kr`: chapter 8's lists ⟪–⟫, slot actions and residual BREP (`Binder/BrepMM`, now generic in its injections: `MMConstructionG`);
   - `kd`: (DES)'s destructors (`Binder/Des`);
-  - `kg`: DESC₀ over a discrete colimit with grpd₁ pieces (`Binder/Desc0`, new).
+  - `kg`: DESC₀ over a discrete colimit with grpd₁ pieces (`Binder/Desc0`, new);
+  - `kf`: FULL (`Binder/Full`'s `FullConstruction`), with ⊤ = lim_ε as its terminal object (`topB`);
+  - `ks`: SUB (`Binder/Sub`'s `SubConstruction`), with the same ⊤ (K-I13).
 
   The interface functions dispatch to each construction. Equality on `KF` is decidable and sound. Its reflexivity is proved, which `fistab` uses.
 - **Side condition.** The variable form of two-tier L: `SupportG ∅ ccV`'s `sideG`, read through `DesSideWith`, which erases destructors to their cell.
@@ -19,12 +21,13 @@ The external blind-spot review (2026-12-16, point 5, "island drift") found that 
   - (O-init): the sort's marks at ∀ over pt;
   - (T-init) at ∀ over pt with operation targets X, and (T-lim) at lim (∀ at a non-pt diagram with Δ empty), on the terms the former can read (§3, K-I3, K-I12);
   - (BREP-mark): Λ at an inv operation entry, both forms, the body Δ-free or π_{X,Δ} ; o (K-I2);
-  - ⊤ = lim_ε is contractible (`mtrunc 0`).
+  - ⊤ = lim_ε is contractible (`mtrunc 0`);
+  - FULL's and SUB's head marks (ε, ε⁻, η, η⁻, FULL's inverse laws), and (SUB-grpd);
+  - the term hook (`termMarks`): (FULL-mark) and (SUB-mark) with the tail's use rule.
 - **Checker.** `CheckWith 𝕊 sideD mark` is certified, and `sound` turns a `true` into a derivation of `MarksBG.Kernel`.
-- **Admissibility.** `FormerStable` (monotone, §3) and `FormerInvStable` are proved for every clause. So `Admissible laws` gives MarkVar, MarkSub, MarkRen and substitution `tm[]`, relative to the binder laws of the interface. These laws are open for BREP (S52(b1)) and not proved for BrepMM or DESC₀.
+- **Admissibility.** `FormerStable` (monotone, §3), `FormerInvStable` and `TermStable` are proved for every clause. FULL's hook is stable by `Binder/FullMarkStable` and SUB's former marks and hook by `Binder/SubMarkStable` (PR 1052), both generic in the former set (`subStable`). So `Admissible laws` gives MarkVar, MarkSub, MarkRen and substitution `tm[]`, relative to the binder laws of the interface. These laws are proved for FULL and SUB (`FullLaws`, `SubLaws`), open for BREP (S52(b1)) and not proved for BrepMM or DESC₀.
 
 **Not in the module:**
-- FULL and SUB: both are merged in their own modules (`Binder/FullOnly`, `Binder/SubOnly`); wiring them in is §5 item 6.
 - Pseudo limits (K-I8).
 - (LAM-inv), over limits and over initial models (K-I4).
 - FULL-mark, A1/C1′/(a′) and the evidence layer.
@@ -48,7 +51,7 @@ What the export translates:
 - The unit point tt ↦ Λ into ⊤ = lim_ε (K-I10).
 - Since PR 1032, `trunc n` claims carry witness atoms `Mm::TrW(n, ctr)` over P_{n+2}(C), a Lim built by `Checker::pn`. Those are the terms to map when the export widens to truncation.
 
-`checker/cross-check.sh` runs it over vignettes 01–22. On 2026-12-16 all claims agree: **171 checks and 1952 inv verdicts**. The run is `--no-lam-inv`, because the Agda judgment lacks (LAM-inv) (K-I4). Without it the native checker rejects exactly five checks: 04-limits:38, 09-lam-inv:24, 21-rewrite:224 and 21-rewrite:238 (LAM-inv over a limit; the last two are directed rewrites whose remaining gap is a Λ over a limit) and 09-lam-inv:40 (over an initial model). The script fails if the set of rejections is any other. The claims are typing and inv verdicts; truncation marks are never claimed, so (T-init) and (T-lim) are checked only through their inv consequences ((OBJ-k) at level ≥ 1).
+`checker/cross-check.sh` runs it over vignettes 01–22. On 2026-12-16 all claims agree: **173 checks and 1956 inv verdicts**. The run is `--no-lam-inv`, because the Agda judgment lacks (LAM-inv) (K-I4). Without it the native checker rejects exactly five checks: 04-limits:38, 09-lam-inv:24, 21-rewrite:224 and 21-rewrite:238 (LAM-inv over a limit; the last two are directed rewrites whose remaining gap is a Λ over a limit) and 09-lam-inv:40 (over an initial model). The script fails if the set of rejections is any other. The claims are typing and inv verdicts; truncation marks are never claimed, so (T-init) and (T-lim) are checked only through their inv consequences ((OBJ-k) at level ≥ 1).
 
 These are not exported, with their counts and the reason printed by `KEXPORT_VERBOSE=1`:
 - pseudo limits (10);
@@ -101,13 +104,17 @@ The Agda clause reads sources and vertices that are variable-free, Δ-free forme
 
 **K-I9 (Agda's cone shape is globular).** `LimHeadsExamples.coneShape` reads a diagram as a globular context. A cell with a composite boundary, such as μ : f ; f ⇒ f or a unit id ⇒ f, has legs through P(…), the polarity reading of spec §4.4, which Agda's BREP does not encode. 14-diagrams:29, 39, 45 failed to type before they were skipped.
 
-**K-I10 (the unit of ⊗: ⊤ against I).** The native checker types tt : (▸ ⊤) and its unit row inserts ⊤. `Binder/BrepGB` reads ⟦D⁰⟧ as I := ∀(X, x : ⟪⟫ → X).X, identifying I with ⊤ by A1 (a stated translation choice). The export maps tt to Λ into ⊤, which agrees. The unit row's goals have no Agda image, since Agda's are against I. They are skipped, and so is the inner-slot pair row (BrepGB scope: needs the slot-action coherence).
+**K-I10 (the unit of ⊗: ⊤ against I; fixed by cut-row formers).** The native checker types tt : (▸ ⊤) and its unit row inserts ⊤. `Binder/BrepGB` reads ⟦D⁰⟧ as I := ∀(X, x : ⟪⟫ → X).X, identifying I with ⊤ by A1 (a stated translation choice). The export maps tt to Λ into ⊤, which agrees. The unit row's goals have no Agda image, since Agda's are against I. They are skipped, and so is the inner-slot pair row (BrepGB scope: needs the slot-action coherence). **Fixed:** `Kernel` now has chapter 8's cut rows at any slot as formers `kc` (pair and unit, c and ε, ε inv), with the unit ⊤ = lim_ε as spec §8.1 has it and ε's type written through the S1′ slot action, as the native checker's r(c). The export emits them for the inner pair row and the unit row, and both checks agree (vignettes: 2 more checks, 4 more inv claims).
 
 **K-I11 (β, η and Λ on cells only at pt in Agda).** Native β/η over limits (`BetaCL`, `Eta` at non-pt diagrams) and Λ on cells over limits have no Agda former. 7 checks are skipped.
 
 **K-I12 (T-lim fired beyond lim; T-init ignored targets).** Found by the honesty review of PR 1042. The (T-lim) clause ran over the whole telescope of ∀ at any non-pt diagram, Δ included, and read an operation `s → X` of Δ as if it were a vertex. So ∀_{(X, z : ⊤ → X)}.(⊤, ⊤) at a two-point diagram got `mtrunc 0`, which spec (T-lim) does not give (it is a rule on lim, Δ empty). Fixed: the clause fires only when the telescope's length is the diagram's (Δ empty); stability uses `len-tel[]`. Likewise (T-init) now asks every operation's target to be X (`isBV00 t`), as the spec does; the kernel's typing had rejected the probes anyway. Re-checked: the reviewer's probe `d2-marks` no longer holds.
 
 **K-I15 (truncation witness atoms have no Agda term).** Since PR 1032 the native checker states a derived `trunc n` claim through witness atoms `fill_w`/`ctr_w` (`Mm::TrW`), accepted exactly where its decision procedure derives the claim. The Agda kernel derives the level as an `mtrunc` mark (T-init, T-lim) and reads it only through (OBJ-k); it has no witness term. The export skips such checks (3 on 2026-12-16) and counts them. Open (§5).
+
+**K-I13 (SUB had no way to name ⊤ = lim_ε).** `SubConstruction`'s base check accepted only a constant named by `top?`. In the kernel ⊤ is lim_ε, a former occurrence, so no SUB telescope would have typed. Fixed as FULL's K-I7: `SubConstruction` takes `topB?` (found here and, in parallel, by thread "Encode FULL in Agda", whose PR 1052 landed the parameter). `KernelFullSubExamples` checks that both comprehensions type over lim_ε and are rejected with another object in its place.
+
+**K-I14 (FULL and SUB were not in the native checker).** So the FULL/SUB part of the kernel had Agda examples only (`KernelFullSubExamples`: typing, FULL-mark, SUB-grpd, ⟨g⟩ typed and ⟨h⟩ rejected, all `refl`, with a negative control). The checker thread added them (PR 1056, `Tm::Cm`); the export skips them (15 in vignette 23) until the export slice is written (§5 item 12).
 
 **K-I16 (Agda's BREP takes narrower operation sources than spec §9.3).** Spec §9.3 lets X occur in the source of an operation under any accessible covariant operation, finite limits included. 22-trunc:152 forms μ(X, i : A → X, o : Ar(X) → X) with Ar(X) = lim{x y f | X, X, id(X)}; the native checker accepts it, and the Agda kernel's BREP rejects it (its sources are a sort or Δ-free). The cross-check caught it (claim 2123). The export now skips such telescopes and counts them (1). Open (§5): widen Agda's BREP sources to spec §9.3, or record why the narrower class suffices.
 
@@ -127,10 +134,11 @@ The Agda clause reads sources and vertices that are variable-free, Δ-free forme
 3. **Polarity diagrams** (K-I9): a cone shape for diagrams with composite boundaries in Agda's BREP.
 4. **Pseudo limits** (K-I8): marked diagram entries in Agda's BREP.
 5. **β/η/Λ-on-cells over general diagrams** (K-I11).
-6. **FULL and SUB** in `Kernel` (K-I7). Both encodings are merged (PRs 1043, 1044, 1046): FULL's term hook (FULL-mark) becomes Kernel's `termMarks`, and FullConstruction/SUB's construction join `KF` as two more families.
-7. **Negative controls.** The checker thread records rejected `fail` items in `Elab.rejected` (label, Γ, A, t). This is on its branch and ships after PR 1032. Then the export claims `checks Γ t A ≡ false` for each.
+6. **FULL and SUB** in `Kernel`: **done** (formers `kf`, `ks`; term hook FULL-mark ++ SUB-mark; stability from `FullMarkStable`/`SubMarkStable`; `KernelFullSubExamples`, with a negative control).
+7. **Negative controls.** The checker thread records rejected `fail` items in `Elab.rejected` (label, Γ, A, t). This is on its branch and ships after PR 1032. Then the export claims `checks Γ t A ≡ false` for each. Caveat from the review of PR 1053: `Elab.rejected` records t before `close_gap` and T₁ insertion, so a rejection after insertion would be claimed of the pre-insertion term. The export must use the post-insertion term or carry the rejecting stage.
 8. **S76(a) remainder.** The unfolding theorem for `MarksBG.Kernel` with a sealed head as a former with stored marks (opq-mark), so that OBJ-k, INV-obj and INV⇒PS are discharged on the kernel's own judgment. The template is `MarksBGSubst.judge-[]`, case by case, with `cohRules-μ` for (COH). The obstacle is goodness of sealed occurrences *inside types*, which (OBJ-k) reads: an object-valued sealed head at the 0-target of a variable's type. That needs either presupposition for the extended kernel, or an induction indexed by the context derivation, so that the occurrence's arguments are typed in Γ and not in a prefix.
-9. **Unit of ⊗** (K-I10). Spec §8.1 (one sort, S40) makes the unit ⊤ = lim_ε, and tt : (▸ ⊤) is (GB-unit). So BrepGB's reading of ⟦D⁰⟧ as I is the outlier, and the fix is on the Agda side. Either BrepGB's unit becomes ⊤, which needs a map ⟪L, ⊤, R⟫ → ⟪L, R⟫ that BrepMM lacks, or the unit-row goals are stated against I and transported along A1.
+9. **Unit of ⊗** (K-I10): **done** (cut-row formers `kc`).
 10. **Binder laws** for BREP (S52(b1)), BrepMM and DESC₀, on which `Admissible` depends. These are tracked under S52 and S40.
 11. **Truncation witnesses** (K-I15): a kernel term for fill/ctr of a derived trunc n (a former whose typing reads the mtrunc mark), so the export can claim them.
+12. **FULL and SUB export slice** (K-I14). The native checker has them since PR 1056 (checker thread); the export of `Tm::Cm` to `kf`/`ks` terms and the cross-check slice are this thread's.
 13. **Operation sources built from the sorts** (K-I16): Agda's BREP should accept spec §9.3's sources (finite limits, colimits, ⊗ with fixed objects, cotensors by fixed objects, over X), so 22-trunc:152 can be exported.

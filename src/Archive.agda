@@ -1,4 +1,4 @@
-{-# OPTIONS --guardedness #-}
+{-# OPTIONS --guardedness --erasure #-}
 -- Everything else in the development: superseded prototypes (uniform L
 -- included), counterexamples, examples and probes that the spec does not cite.
 -- A new module goes here unless the spec cites it (then Core.agda or Checks.agda).
@@ -361,6 +361,8 @@ import CaTTExp.Binder.BrepUniYMemo
 import CaTTExp.Binder.BrepUniYGen
 import CaTTExp.Binder.BrepUniYTr
 import CaTTExp.Binder.BrepUniYExamples
+import CaTTExp.Binder.CheckErased
+import CaTTExp.Binder.BrepInitJ1Cell
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM

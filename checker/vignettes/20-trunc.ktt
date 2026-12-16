@@ -123,3 +123,24 @@ check "the same leg after a head with swapped names" {A B : *} (F : A -> B) : ar
 let q (C : *)^{trunc -1} : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
 check "a witness after instantiation" (A B : *)^{trunc -1}
   : pi(P2(prod(A, B)); f) -> pi(P2(prod(A, B)); g) := q(prod(A, B))
+
+-- ‖A‖₀ and ‖A‖₁: the hub-and-spoke constructor one and two levels up, a
+-- recursive 3-cell (4-cell) constructor between the two top projections of
+-- P₂(X) (P₃(X)), whose diagram arrows are identities of X
+let P3 (C : *) := Lim{ (x y : *) (f g : x -> y) (a b : f -> g) | C, C, id(C), id(C), id2(id(C)), id2(id(C)) }
+let tr0 (A : *) := Mu{ (X : *)^{grpd 1} (i : A -> X) (sq : pi(P2(X); f) -> pi(P2(X); g)) }
+let tr1 (A : *) := Mu{ (X : *)^{grpd 2} (i : A -> X) (sq : pi(P3(X); a) -> pi(P3(X); b)) }
+let gpdfill (C : *)^{trunc 1} : pi(P3(C); a) -> pi(P3(C); b) := fill_C
+check "recursion from ‖A‖₀ into a set" (A : *) (C : *)^{trunc 0} (g : A -> C) : tr0(A) -> C := rec(tr0(A); C, g, setfill(C))
+check "recursion from ‖A‖₁ into a 1-type" (A : *) (C : *)^{trunc 1} (g : A -> C) : tr1(A) -> C := rec(tr1(A); C, g, gpdfill(C))
+check "‖A‖₀ is a set" (A : *) : pi(P2(tr0(A)); f) -> pi(P2(tr0(A)); g) := setfill(tr0(A))
+check "‖A‖₁ is a 1-type" (A : *) : pi(P3(tr1(A)); a) -> pi(P3(tr1(A)); b) := gpdfill(tr1(A))
+fail "‖A‖₁ is not known to be a set" (A : *) : pi(P2(tr1(A)); f) -> pi(P2(tr1(A)); g) := setfill(tr1(A))
+fail "recursion from ‖A‖₀ needs a set" (A : *) (C : *)^{trunc 1} (g : A -> C) : tr0(A) -> C := rec(tr0(A); C, g, setfill(C))
+-- uniqueness (the cone rule) at these sq is not in this slice: the source
+-- action of P₂(X) has cone cells at its identity arrows, and model morphisms
+-- at cell variables of dimension ≥ 3 are not implemented
+fail "the cone rule at ‖A‖₀'s sq is not in this slice" (A : *) (C D : *)^{trunc 0} (g : A -> C) (k : A -> D) (h : C -> D)
+    (ci : comp(g, h) -> k)^inv (d : setfill(C) -> setfill(C))^inv
+  : comp(rec(tr0(A); C, g, setfill(C)), h) -> rec(tr0(A); D, k, setfill(D))
+  := cone(tr0(A); C, g, setfill(C); D, k, setfill(D); h; ci, d)

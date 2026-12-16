@@ -1929,7 +1929,8 @@ impl Checker {
                     if e.ty == self.st.star {
                         self.positive_src(gens, x, th[j])
                     } else {
-                        !self.st.mentions_var(th[j], gens)
+                        // S74: an identity arrow of X (P_m(X) = lim of const X)
+                        !self.st.mentions_var(th[j], gens) || self.id_of_x(th[j], x)
                     }
                 })
             }
@@ -1975,10 +1976,46 @@ impl Checker {
                         return Ok(());
                     }
                 }
+                // S74: a higher recursive cell constructor between two parallel
+                // projections of a source S(X) at entries above the objects
+                // (‖A‖₀'s sq : π_f ⇒ π_g over P₂(X), ‖A‖₁'s over P₃(X))
+                if let (Tm::Pi(l1, m1, j1), Tm::Pi(l2, m2, j2)) = (self.st.tmd(s).clone(), self.st.tmd(t).clone()) {
+                    if l1 == l2 && m1.is_empty() && m2.is_empty() && j1 != j2 {
+                        let src = self.st.tm(Tm::Obj(l1));
+                        if let Brep::Lim(c, _) = self.st.breps.get(l1).clone() {
+                            let es = self.st.ctxs.get(c).clone();
+                            let higher = es[j1 as usize].ty != self.st.star && es[j1 as usize].ty == es[j2 as usize].ty;
+                            let mut b0 = a;
+                            while let Ty::Arr(bb, _, _) = self.st.tyd(b0).clone() {
+                                if bb == self.st.star {
+                                    break;
+                                }
+                                b0 = bb;
+                            }
+                            let over = matches!(self.st.tyd(b0).clone(), Ty::Arr(a0, s0, t0) if a0 == self.st.star && s0 == src && t0 == x);
+                            if higher && over && self.st.mentions_var(src, gens) && self.positive_src(gens, x, src) {
+                                return Ok(());
+                            }
+                        }
+                    }
+                }
                 Err("a cell variable of Δ must be a 2-cell between two operations of Δ with the same Δ-free source, or between operations or projections of a source S(X) (boundary corrections are not in this slice)".into())
             }
             Ty::Star => Err("only the first entry of Δ is a sort in this slice".into()),
         }
+    }
+
+    /// Is t an identity (of any level) on X: id(X), id(id(X)), …?
+    fn id_of_x(&mut self, t: TmId, x: TmId) -> bool {
+        let mut cur = x;
+        for _ in 0..3 {
+            match self.id(cur) {
+                Ok(i) if i == t => return true,
+                Ok(i) => cur = i,
+                Err(_) => return false,
+            }
+        }
+        false
     }
 
     /// S74: an end of a recursive cell constructor over the source `src`
@@ -2040,6 +2077,9 @@ impl Checker {
             _ => unreachable!(),
         };
         let es = self.st.ctxs.get(c).clone();
+        if es.iter().enumerate().any(|(j, e)| e.ty != self.st.star && self.st.mentions_var(th[j], &[xv])) {
+            return Err("cone: the action of a source whose diagram arrows mention X (P₂(X), P₃(X): ‖A‖₀, ‖A‖₁) is not in this slice".into());
+        }
         let mut comps = vec![];
         for (j, e) in es.iter().enumerate() {
             let pj = self.st.tm(Tm::Pi(ba, vec![], j as u32));

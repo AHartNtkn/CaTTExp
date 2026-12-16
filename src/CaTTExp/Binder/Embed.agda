@@ -490,8 +490,31 @@ module CaTT (𝕊₀ : Old.Signature) (bi : Binders (Old.Signature.K 𝕊₀)) w
 
   open Conservative 𝕊₀ bi OC.cattSide NC.cattSide (Signature.varMark (extend 𝕊₀ bi)) public
 
+  -- Embedded syntax is head-free (constants are allowed; binders and
+  -- bound variables do not occur), so the head-free premise of the
+  -- binder kernel's cattSide (ledger S69) holds on it.
+  private module O = OSyn (Old.Signature.K 𝕊₀)
+  mutual
+    bfTy-e : ∀ A → NC.bfTy (eTy A) ≡ true
+    bfTy-e O.⋆ = refl
+    bfTy-e (O.arr A t u) rewrite bfTy-e A | bfTm-e t | bfTm-e u = refl
+
+    bfTm-e : ∀ t → NC.bfTm (eTm t) ≡ true
+    bfTm-e (O.var i)     = refl
+    bfTm-e (O.coh Γ A σ) rewrite bfCtx-e Γ | bfTy-e A | bfSub-e σ = refl
+    bfTm-e (O.cst k)     = refl
+
+    bfCtx-e : ∀ Γ → NC.bfCtx (eCtx Γ) ≡ true
+    bfCtx-e O.ε = refl
+    bfCtx-e (Γ O.▸ A) rewrite bfCtx-e Γ | bfTy-e A = refl
+
+    bfSub-e : ∀ σ → NC.bfSub (eSub σ) ≡ true
+    bfSub-e O.⟨⟩ = refl
+    bfSub-e (σ O.,ₛ t) rewrite bfSub-e σ | bfTm-e t = refl
+
   cattSide-agree : Agree
   cattSide-agree Δ A t u
-    rewrite fvTmTy-e t A | fvTmTy-e u A | varsCtx-e Δ | ∂⁻-e Δ | ∂⁺-e Δ = refl
+    rewrite bfCtx-e Δ | bfTy-e A | bfTm-e t | bfTm-e u
+          | fvTmTy-e t A | fvTmTy-e u A | varsCtx-e Δ | ∂⁻-e Δ | ∂⁺-e Δ = refl
 
   open Theorems cattSide-agree public

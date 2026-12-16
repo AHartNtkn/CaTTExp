@@ -170,6 +170,26 @@ pub enum TrK {
     Sq,
 }
 
+/// FULL and SUB (spec §6.8, §6.9): the comprehension formers.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Cmp {
+    /// Full(L; x. c ms): args [L], body c under one binder (x : ⊤ → L is
+    /// BVar(depth, 0))
+    Full(Marks),
+    /// Sub(L; ms₁, …, ms_n; τ): args [L]; `n` ≤ 1 levels in this slice,
+    /// the level marks, and the tail (true: inv above level n)
+    Sub(u8, Marks, bool),
+    /// ι : F → L, args [F]
+    Iota,
+    /// ⟨h⟩, args [F, h]: h a map W → L (or, for FULL, a 2-cell between
+    /// such maps: ι is full on cells)
+    Uni,
+    /// ε_h : ι ∘ ⟨h⟩ ⇒ h (true: ε⁻_h), args [F, h]
+    Eps(bool),
+    /// η_f : ⟨ι ∘ f⟩ ⇒ f (true: η⁻_f), args [F, f]
+    Eta(bool),
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum DesKind {
     L,
@@ -207,6 +227,8 @@ pub enum Tm {
     LamC(BrepId, TmId, Vec<TmId>),
     /// chapter 8 (multimaps)
     MM(Mm, Vec<TmId>),
+    /// FULL and SUB: (former, arguments, body under one binder)
+    Cm(Cmp, Vec<TmId>, Option<TmId>),
     /// A sealed (opaque) definition applied to its parameters: entry `o` of
     /// `Store::opqs`, args in the order of its closed context. Its only
     /// rule is (opq): Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ]. It is not identical
@@ -467,6 +489,11 @@ impl Store {
                 let w2 = self.map_tm(*w, depth, f, memo);
                 let c2 = self.map_vec(c, bd, f, memo);
                 self.tm(Tm::LamC(b2, w2, c2))
+            }
+            Tm::Cm(k, a, b) => {
+                let a2 = self.map_vec(a, depth, f, memo);
+                let b2 = b.map(|x| self.map_tm(x, depth + 1, f, memo));
+                self.tm(Tm::Cm(*k, a2, b2))
             }
             Tm::MM(k, a) => {
                 let a2 = self.map_vec(a, depth, f, memo);

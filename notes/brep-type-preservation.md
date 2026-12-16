@@ -1,6 +1,6 @@
 # S52(b4): type preservation of the INIT → BREP translation
 
-Owner: thread "Encode BREP β on cells and telescopes". Status: plan, proof not started (2026-12-16).
+Owner: thread "Encode BREP β on cells and telescopes". Status (2026-12-16): step 1 is proved in Agda for μ, η, rec, rec_y and uni at map-only telescopes (`Binder/BrepInitSubst`). For uni_y it is reduced to a scoping fact (`Binder/BrepUniYTrSubst`). Step 2 has not started.
 
 ## Statement
 
@@ -8,7 +8,7 @@ Let `tr` be `CaTTExp.Binder.BrepInit`'s translation, with uni_y's image taken fr
 
 **Theorem (TP).** Let Δ be a positive map-only telescope: sorts X_k, and operations o : S → X_k where S is a sort or is free of Δ. Suppose Γ ⊢_INIT t : A, where the judgment uses cattSide and the variable mark judgment, and Γ, t, A mention INIT's formers only over such telescopes. Then tr Γ ⊢_BREP+BrepCoh tr t : tr A.
 
-TP is the general form of what the compiled runs check today on examples: ℕ, the even/odd naturals, a parameter source and every operation for uni_y (`BrepUniYRun`). A proof of TP replaces those examples for the map-only fragment.
+TP is the general form of what the compiled runs check today on examples: ℕ, the even/odd naturals and a parameter source for μ, η, rec, rec_y and uni, and every operation of ℕ and even/odd (closed telescopes) for uni_y (`BrepUniYRun`). TP's uni_y case for a Δ with parameters is blocked on (b4)(i) below. A proof of TP replaces those examples for the map-only fragment.
 
 ## Proof plan
 
@@ -35,3 +35,17 @@ The work goes into `Binder/BrepInitTP.agda`. The proofs construct typing derivat
 ## Beyond map-only
 
 Cell entries need J1 at every dimension. Today J1 is built at 2-cells (any boundaries) and at 3-cells over corrected 2-cells. A general J1 at every dimension needs the squares-of-squares recursion (S52(b3), open). uni_y at cell entries waits on (C2) at cell entries (b5′).
+
+## Step 1: status
+
+`Binder/BrepInitSubst` is generic over BrepInit's parameters and has no postulates. For a locally closed σ and a map-only Δ (`MapOnly`: every entry is a sort or an operation into a sort) it proves:
+
+- **The binder images commute with σ.** `allX-[]`, `legX-[]`, `lamOp-[]`, `j1Cell-[]` (rec_y at an operation), `genOp-[]` (η at an operation, the only place η's image is reached) and `j2-[]`, together with their building blocks: whiskers, sorts, lookup, opShape, bodies, the generic model, J1's components, and e and e⁻.
+- **Two equalities at operations.** `genOp-map`: the generic model's component at an operation is Λ of its body, with no correction. `j1Cell-map`: J1 at an operation is β on its body.
+
+`Binder/BrepUniYTrSubst` covers uni_y. Its image is G[ts] for a generic cell G built from Δ alone. So at a closed Δ the image commutes with σ by `closed-tel` and `inst-[]`, provided G is scoped in its argument context. For a Δ with parameters, scoping alone does not make the image correct (see the finding). Two things are not proved:
+
+- **That scoping fact.** It is a property of BrepUniYGen's construction.
+- **The statement at BrepUniYTr's own G.** Naming G in a statement makes Agda's conversion check unfold it and exhaust 9 GB.
+
+**Finding (2026-12-16).** uni_y's generic context is ΓB Δ = openTel 0 (Δ ⧺ …). It has no room for parameters of Δ: a free variable of Δ, such as a parameter source C, would be read as an entry of ΓB. So BrepUniYTr's image is only meant for closed telescopes. The checked examples (ℕ, even/odd) are closed. A Δ with parameters needs the parameters prefixed to ΓB, with the substitution extended by them. This is S52(b4)(i), owned here.

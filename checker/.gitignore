@@ -1,0 +1,4 @@
+target/
+bench/gen/
+agda/_build/
+agda/KcheckCross.agda

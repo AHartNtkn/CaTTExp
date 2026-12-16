@@ -1,0 +1,36 @@
+-- Vignette 6. The integers as the initial model with an invertible successor,
+-- ℤ := ∀(X, z, s^inv).X (spec §9.5): the inv mark is bi-invertibility data,
+-- and the generic successor carries it (BREP-mark), so (DES) gives the
+-- predecessor and the cells relating it to the successor.
+import "prelude.ktt"
+
+let top := Lim{ | }
+let Z := Mu{ (X : *) (z : top -> X) (s : X -> X)^inv }
+let zero : top -> Z := Lam(Z; top; z)
+let succ : Z -> Z := Lam(Z; Z; comp(rec(Z; X, z, s), s))
+
+-- predecessor and its two cancellation cells, from (DES) on succ
+let predl : Z -> Z := inv_l(succ)
+let predr : Z -> Z := inv_r(succ)
+check "pred ; succ ⇒ id" : comp(predl, succ) -> id(Z) := inv_lam(succ)
+check "succ ; pred ⇒ id" : comp(succ, predr) -> id(Z) := inv_rho(succ)
+check "the cancellation cells are invertible" : id(Z) -> comp(predl, succ) := inv_l(inv_lam(succ))
+
+-- the two inverses agree up to an invertible cell (the usual argument,
+-- written out): predl ⇒ predl;(succ;predr) ⇒ (predl;succ);predr ⇒ predr
+let pred_lr : predl -> predr
+  := vcomp3(vcomp(ru'(predl), whiskL(predl, inv_l(inv_rho(succ)))),
+            assoc'(predl, succ, predr),
+            vcomp(whiskR(inv_lam(succ), predr), lu(predr)))
+check "predl ⇒ predr" : predl -> predr := pred_lr
+
+-- negation by recursion: the model (ℤ, 0, pred) needs pred inv, which (DES-inv) gives
+let neg : Z -> Z := rec(Z; Z, zero, predl)
+check "neg ∘ succ ⇒ pred ∘ neg" : comp(succ, neg) -> comp(neg, predl)
+  := beta(Z; Z, zero, predl; Z; comp(rec(Z; X, z, s), s))
+fail "a model of ℤ needs an invertible successor" (A : *) (a : top -> A) (t : A -> A) : Z -> A := rec(Z; A, a, t)
+check "any automorphism gives a map out of ℤ" (A : *) (a : top -> A) (t : A -> A)^inv : Z -> A := rec(Z; A, a, t)
+
+-- ℤ is a set (T-init with the inv mark)
+coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
+check "ℤ is a set" : id(Z) -> id(Z) := setid(id(Z))

@@ -10,6 +10,6 @@ cd "$(dirname "$0")"
 cargo build --release -q
 python3 bench/gen.py bench/gen
 ./target/release/kcheck --quiet --agda agda/KcheckCross.agda \
-  vignettes/[01]*.ktt bench/gen/assoc-16.ktt bench/gen/pad-16.ktt > /dev/null
+  vignettes/[0-9]*.ktt bench/gen/assoc-16.ktt bench/gen/pad-16.ktt > /dev/null
 cd agda
 LC_ALL=C.UTF-8 agda +RTS -M12G -RTS KcheckCross.agda

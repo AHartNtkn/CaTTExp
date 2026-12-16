@@ -192,7 +192,7 @@ The native checker (K19 in `kernel-checker.md`):
 - (SUB-tail) as a cell clause: a cell of level > n into Sub(L; …; inv) is `inv`, read from the 0-target. The object atom on Sub stays derivable (the shortcut of §2), so substitutions into `grpd 1` entries are unchanged.
 - A declared `(C : *)^{grpd 1}` in a `check`/`let` context also introduces s_C : C → Sub(C; ; inv) and ε_C : s_C ; ι ⇒ id_C (marked `inv`) as implicit variables, as K16 does for `fill_C`.
 - Vignette `24-grpd-datum`: §3 at j = 1 as kernel terms, for an object with the datum and **no** atom, with negative controls.
-Datum-only substitution (§6.4) is an evidence-layer elaboration, which the checker does not implement.
+Datum-only substitution (§6.4) is an evidence-layer elaboration, which the checker does not implement. The default telescope elaboration of declared `grpd 1` objects is not done yet (S78(a3)).
 
 ## 10. Open items (ledger S78)
 

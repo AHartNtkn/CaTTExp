@@ -43,3 +43,18 @@ The binder kernel has unary maps only. Its types are ⋆ and arr A t u. A multim
 2. `Binder/BrepMM`: Brep's formers with (E1) list apices (W := ⟪Φ⟫, cone-target entries containing the apex block exactly once and never in an output; Φ may be empty, per M1–M3) and (E2) multimap entries in Δ (sources are lists; positivity reads T as the target). Gap marks (M4) are carried as entry marks.
 3. `Binder/BrepGB`: the translation. ⊗, I, \, / and \ᵐ become their BREP instances. The corollas m, tt, e^ℓ, e^r and e^m become generic models and legs. Then the unit and pair rows at the outer slots, and their level-0 cut goals, become β/η terms. Each is checked with the certified checker, and the image's type is compared with the translated `Gray/Biclosed` type.
 4. Independent honesty review, then merge. Open after this: rows at inner slots, and goals at levels ≥ 1, which need the slot-action coherence.
+
+## 5. Status (2026-12-16)
+
+Steps 1–3 are done, with `Binder/MList` folded into `Binder/BrepMM`.
+
+- **`Binder/BrepMM`.** The formers are `lst k` (⟪S₁ … S_k⟫, k ≠ 1, with ⟪S⟫ := S), `act a n b` (the slot action ⟪L, f, R⟫ : ⟪L, Φ, R⟫ → ⟪L, S, R⟫ for f : ⟪Φ⟫ → S, a + b ≥ 1), and residual BREP `rsd`. Residual BREP is Θ = pt with a list apex Φ (n objects) and k ≥ 1 cone-target entries (L_i, Φ, R_i ▸ T_i), over a positive or empty Δ. Its formers are ∀, π_g, Λ, β_g, β⁻_g, η, η⁻ on maps. The L_i, R_i and Φ are free of Δ, and T_i is a sort or free of Δ. (E2) instances whose input lists are free of Δ (⊗, I) are Brep's own ∀ at pt, because INIT's positivity admits an X-free list source.
+- **`Binder/BrepGB`.** This is the translation from Gray/Biclosed syntax. The formulas ⊗, ⟦D⁰⟧ (read as I, identification A1), \ and / are translated. So are the corollas m, pt, e^ℓ and e^r, and the one-slot composites f ∘ (1_L, g, 1_R) ↦ ⟪L, g, R⟫ ; f. At level 0 the goals c and ε are translated for pairR and unitR at L = R = [] (π and β at the model (Z, b)) and for evLR and evRR at every Φ (Λb and β of the residual).
+- **`Binder/BrepGBExamples`.** For every translated example term, the certified checker's type for the image equals the image of Gray/Biclosed's inferred type, and that type is well formed. There are further kernel examples: η and η⁻ of residuals, η for ⊗, two-entry and nonempty-Δ residuals, and the list and slot formers alone. Each negative example fails only its side condition.
+
+Open, owned by this thread (ledger S40):
+
+- (e1) The slot-action coherence. This is needed for the inner-slot rows and for goals at levels ≥ 1.
+- (e2) \ᵐ. It needs a mix mark, which `Binder/Mark` does not have.
+- (e3) Multimap entries of Δ whose input list contains a sort.
+- (e4) Λ, β and η on cells, and the inverse laws and coherence clauses, for the residual formers.

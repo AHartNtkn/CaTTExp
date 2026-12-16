@@ -27,7 +27,7 @@ Names follow `notes/conventions.md` §3.2: A\C has evaluation (A, A\C ▸ C), ta
     Γ ⊢ t mix(A|W)
     ```
     where sq(t; a, b) : (X, ⟦D²⟧, Y ▸ Z) is t ∘ (a, b), read through the probe-pair row at ⟦D¹ ⊗ D¹⟧ and restricted along the L substitution σ_□ : D² → D¹ ⊗ D¹ that picks the generating square. X, Y, a, b are generic and w is an explicit term, the internal ∀ of (GRPD-intro) (§3.9, (S-∀)). Sound: two-sided Lemma L with the collapses q_{k,1}, q_{1,k}. Semantically exact: by C1′ the premise, read in a model over all X, Y, a, b, is equivalent to the mark; a term w need not exist whenever the mark holds, and such marks come through the other clauses. It derives the target clause at p = q = 1 and the source clause (the latter through L's coherences for the generic square's pasting and identity laws); the target clause at higher (p, q) stays a clause. Citation owed: completeness of the two Campion models (invertible iff the cell extends along σ_k), shared with (GRPD-intro). `notes/no-go-reexamined.md` §1.6, independent check §4.5. Agda: `Gray/Biclosed/MixIntro.agda`, over an abstract interface (honesty review passed with fixes).
-- **Substitution** is planar, as in a planar multicategory. An L substitution σ : Θ′ → Θ restricts a time slot along ⟦σ⟧, so composition inside a one-hole hom is L's coherence with its side condition (computed in V, with `ord` objects killed, chapter 2, §2.3).
+- **Substitution** is planar, as in a planar multicategory. An L substitution σ : Θ′ → Θ restricts a time slot along ⟦σ⟧, so composition inside a one-hole hom is L's coherence with its side condition (computed in 𝔉, chapter 2, §2.2).
 - **One sort of objects (`notes/design-decisions.md` §10; ledger S40).** The shapes ⟦Θ⟧ in multimap types are chapter 7's free objects, not a separate probe sort. Any object, a free object included, may stand in any input or output position, and context entries are unrestricted. The unit of the tensor is ⊤ = lim_ε, which is terminal (amendment A1: every multimap space into the unit is contractible, because ⊤ has `uni`), and ⟦D⁰⟧ ≃ ⊤ by Yoneda. No bridge rule between shapes and objects is needed (§8.8).
 
 **Status.** **Agda-checked** (`src/CaTTExp/Gray/Biclosed/Syntax`, `Typing`: formulas, multimap types, cell types with a gap and a mode, a checker; the collar term `glue` has a stated typing rule standing for an L composite not derived in Agda). One sort in Agda: `Gray/Biclosed/OneSort` (kernel instances with no sort condition, closed under substitutions whose object part is shp-free; the step-4′ instance accepted; A1's carrier fact in the poset model: the unit is the one-point poset), and the mm/mmc heads' here-node check no longer asks for data-sortedness (`Binder/Multimap`); shapes in head types are Agda-checked on instances (ledger S26m (3); that every admitted ⟦Θ⟧ is typed ⋆, and the presupposition law of that signature, are open: S26m (3b), S26i), for the shapes generated from the disks by Θ ⊠ D⁰, D⁰ ⊠ Θ, Θ ⊠ D¹ and D¹ ⊠ Θ (iterated) whenever the Gray cylinder construction returns a context: in `Binder/OneSignature` an mmc head's type may mention such a ⟦Θ⟧, read as INIT's free object μ(Δ_⟨Θ⟩) on the shape's pure context (`Binder/MultimapCells`' `CellsConstruction` is parametric in which shapes are admitted and their objects); the data of ⟦D⁰⟧ ≃ ⊤ is checked there (both maps and both 2-cells well typed: e ; ! ⇒ id by `uni`, id ⇒ ! ; e by INIT's uni_0; that the 2-cells are invertible is not checked, ledger S26e); a tensor Θ ⊠ Θ′ in which neither factor is D⁰ or D¹ (e.g. D² ⊠ D²) waits on a pure context for it (ledger D3). `SortDisc` and `ShapeRow` encode a two-sort variant and are not used by the kernel. **Source:** `notes/closed-structure.md` F.7.4 §1.
@@ -118,7 +118,7 @@ A **pure judgment** is (⟦Δ₁⟧, …, ⟦Δₖ⟧ ▸ ⟦Θ⟧) in a context
 
 ## 8.6 What the closed structure does not change
 
-L's coherence rule and its side condition (chapter 2, §2.3); the marks of chapter 3. The pseudo (cartesian) hom of `notes/internal-hom.md` §5.4–5.5 is A\ᵐC (§8.2), so it is not a separate construction.
+L's coherence rule and its side condition (chapter 2, §2.2); the marks of chapter 3. The pseudo (cartesian) hom of `notes/internal-hom.md` §5.4–5.5 is A\ᵐC (§8.2), so it is not a separate construction.
 
 ## 8.7 Dualities
 
@@ -137,13 +137,11 @@ The object duality (–)^K and the ambient duality D_J act differently on the bi
 
   The mirror maps the row table of §8.3 to itself, the vertex types H and B to their mirrors, and the restriction r to its mirror. Directed cuts go to directed cuts. Collars go to collars after inverting the reversed ones.
 - **What breaks the symmetry is L.** A probe restriction along ⟦σ⟧ mirrors to the restriction along ⟦D_K σ⟧. That is a kernel restriction for every σ iff D_K is a symmetry of the core.
-  - Under uniform L only K = ∅ is a symmetry (chapter 2, §2.7). So no non-trivial duality is a symmetry of L + biclosed rules.
-  - The op mirror lands in the biclosed system over the mixed core D_odd(V).
-  - K = all keeps ⊗'s order and lands over the oplax core, with the inner law and R exchanged.
-  - Under two-tier L, op is a core symmetry, so the op mirror is a symmetry of two-tier L + biclosed rules.
+  - op is a core symmetry of L (chapter 2, §2.7), so the op mirror is a symmetry of L + biclosed rules.
+  - (Under the studied uniform core only K = ∅ would be a symmetry; `notes/uniform-l-alternative.md`.)
 - **Other K** turn ⊗ into the twisted tensor ⊗_ε, which is not a formula. They have no action on the biclosed rules.
 
-**Example.** Over two-tier L, the right curry of a lax transformation α : (B, ⟦D¹⟧ ▸ C) mirrors to the left curry of an oplax transformation of opposites, with the same derivation. Over uniform L the rows still mirror. But a restriction along the interchanger of two 2-cells of an object (Σ(ΣD¹ ∨ ΣD¹), chapter 2 §2.3 example (c)) mirrors under op to a restriction along the reversed interchanger, which uniform L rejects.
+**Example.** Over L, the right curry of a lax transformation α : (B, ⟦D¹⟧ ▸ C) mirrors to the left curry of an oplax transformation of opposites, with the same derivation.
 
 **Status.** The mirror's action on the rows: **Agda-checked** (`src/CaTTExp/Gray/Biclosed/Mirror.agda`: `mirRow-invol`, `H-mir`, `B-mir`, `rmap-mir`, `rowsOf-mir`, no postulates). The action on directed cuts, collars and probe restrictions: **stated** (argued in the note). The core classification it relies on: chapter 2, §2.7. **Source.** `notes/closed-structure.md` §D.5; ledger D8.
 

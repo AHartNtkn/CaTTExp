@@ -116,13 +116,13 @@ The kernel's side condition is the lax one of chapter 2. For reference, plain Ca
 
 where Var(t : A) is the set of variables of t and of the terms in A.
 
-**Decision procedure.** For plain CaTT: compute the two variable sets and compare. For the lax side condition: chapter 2, §2.3.
+**Decision procedure.** For plain CaTT: compute the two variable sets and compare. For the lax side condition: chapter 2, §2.2 and §2.5.
 
 **Example (plain CaTT).** Over the composable pair Δ above, take A = ⋆, t = x, u = z. Then Var(x : ⋆) = {x} = Var(∂⁻Δ) and Var(z : ⋆) = {z} = Var(∂⁺Δ), so `coh_{Δ, x → z}` is the composite of f and g, written f ; g after substitution. The "inverse" `coh_{(x,y,f), y → x}` is rejected: Var(y : ⋆) = {y} ≠ {x} = Var(∂⁻(x, y, f)).
 
 **Semantics.** In a model, a coherence over Δ with the operation side condition is a chosen composite of the pasting diagram Δ; with the full-coherence condition it is a chosen cell between two parallel composites that are equal in the free strict ω-category, and it is invertible (Benjamin–Markakis, arXiv 2406.12127).
 
-**Status.** Agda-checked for every decidable SC: `CaTTExp.TypingWith` (the rule), `CaTTExp.Typing` (the CaTT instance), `CaTTExp.Gray.Typing` (the two-tier L instance, chapter 2). Soundness of plain CaTT in every strict ω-category: Agda-checked, `CaTTExp.Strict.OmegaSound.sound-in` (ledger A3a). **Source:** `notes/agda-sketch-findings.md`; `notes/strict-omega-soundness.md`.
+**Status.** Agda-checked for every decidable SC: `CaTTExp.TypingWith` (the rule), `CaTTExp.Typing` (the CaTT instance), `CaTTExp.Gray.Typing` (the L instance, chapter 2). Soundness of plain CaTT in every strict ω-category: Agda-checked, `CaTTExp.Strict.OmegaSound.sound-in` (ledger A3a). **Source:** `notes/agda-sketch-findings.md`; `notes/strict-omega-soundness.md`.
 
 ## 1.5 Metatheorems
 

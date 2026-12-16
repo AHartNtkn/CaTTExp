@@ -10,9 +10,9 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 |---|---|---|---|
 | 0 | [`00-principles.md`](00-principles.md) | No universes; universal properties witnessed by cells; lax by default; the kernel/surface split | both |
 | 1 | [`01-core-syntax.md`](01-core-syntax.md) | Pasting shapes, contexts, types, terms, substitution, the coherence rule, BREP's binder syntax, the table of heads | kernel |
-| 2 | [`02-lax-core.md`](02-lax-core.md) | The lax core L: uniform L (V + Split, forced lift, generator support) and two-tier L; per-object `split` and `ord` marks | kernel |
-| 3 | [`03-invertibility-markings.md`](03-invertibility-markings.md) | One mark judgment for `inv`, `ps`, `grpd_k`, `linv_p`, `trunc n`, `iord`, `split_F`, `ord`; DES; pseudo = L + marks (Theorems 3.5.1, 3.5.2); marks as schemes | kernel |
-| 4 | [`04-context-checking.md`](04-context-checking.md) | Pasting contexts for `coh`; arbitrary bases read weakly. §4.4 (the `⊢hpol` fast path) is above the kernel | kernel (§4.4: conservative extension) |
+| 2 | [`02-lax-core.md`](02-lax-core.md) | The lax core L (two-tier: directed interchange across objects, decided in the free Gray-enriched category 𝔉); uniform L is a studied alternative, `notes/uniform-l-alternative.md` | kernel |
+| 3 | [`03-invertibility-markings.md`](03-invertibility-markings.md) | One mark judgment for `inv`, `ps`, `grpd_k`, `linv_p`, `trunc n`; DES; pseudo = L + marks (Theorems 3.5.1, 3.5.2); marks as schemes | kernel |
+| 4 | [`04-context-checking.md`](04-context-checking.md) | Pasting contexts for `coh`; arbitrary bases read weakly. §4.4 (the `⊢hpol` fast path) is a checker optimisation, not a rule | kernel (§4.4: trusted checker optimisation) |
 | 5 | [`05-derived-constructions.md`](05-derived-constructions.md) | Gray tensor of contexts, cylinders, naturality, cones, as algorithms | derived |
 | 6 | [`06-limits-representables.md`](06-limits-representables.md) | Limits (BREP with empty bound part), representables, colimits as initial models | kernel extension |
 | 7 | [`07-free-objects.md`](07-free-objects.md) | Free objects ⟦Γ⟧ = μ(Δ_Γ) and their derived rules; one sort for objects and shapes | kernel extension |
@@ -22,9 +22,9 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 ## The two layers
 
 - The **kernel** is the set of judgments and rules that a checker must implement and that the semantics interprets. It has no defaults, no implicit arguments, no notation and no elaboration. Everything in a kernel chapter is stated so that it can be decided mechanically.
-- The **surface** is what a person writes. Besides notation, defaults and implicit arguments, it may have computation rules the kernel lacks. The adopted surface has no definitional strictness. Associators, unitors and other accepted coherences are inserted automatically as kernel terms (§0.5, Q0.3).
-  - Every surface feature, and every other extension of the kernel, comes with a proof that it is **conservative** over the kernel, and that proof is formalized. Its output is then trusted on the strength of that proof, not re-checked by the kernel term by term.
-  - Everything is formalized: the kernel, its checker, and every extension.
+- The **surface** is what a person writes. Besides notation, defaults and implicit arguments, it may have computation rules the kernel lacks, as long as each computation step elaborates to kernel cells that the checker checks. The adopted surface has no definitional strictness. Associators, unitors and other accepted coherences are inserted automatically as kernel terms (§0.5, Q0.3).
+  - **Trust comes from the kernel checker** (the de Bruijn criterion, chapter 0, §0.5). Everything that writes kernel terms (elaborator, coherence inserter, tactics, generators) is an untrusted producer whose output the kernel checker checks. The checker reads shared (hash-consed) terms, so re-checking never expands a tree.
+  - The checker is the trusted base, and its correctness for the kernel's rules is formalized. Formal proofs about producers, including conservativity of surface features, are kept as a confidence tool, not as the trust base (`notes/trust-policy.md`).
   - This spec makes **no** surface decisions. Each chapter ends with a section *Open surface questions*, which lists the choices a surface language must make, with the options and a practical comparison, and leaves the choice open.
 
 A kernel rule never depends on a surface choice. A surface choice may change what the user writes and how fast it is checked, never what is derivable.

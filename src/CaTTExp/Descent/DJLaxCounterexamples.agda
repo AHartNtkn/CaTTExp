@@ -593,3 +593,190 @@ module Part3 where
   pseudo-unique : (ρ : VertLax) → e ≡ VertLax.m ρ ⊗ e → VertLax.m ρ ≡ e
   pseudo-unique record { m = e } _ = refl
   pseudo-unique record { m = x } ()
+
+------------------------------------------------------------------------
+-- Part 4 (notes/reviews/dj-over-l-2026-12-16.md §3; ledger S58).  The
+-- uniqueness clause of DJ-uni_L as first stated (for maps that preserve
+-- cocartesian cells pointwise and along pseudo squares) fails: there
+-- are h₀, h₁ : 0 ↓ D² → E over D² agreeing at ι with NO vertical lax
+-- transformation h₀ ⇒ h₁ extending 1_s.
+--
+-- Checked here: E's composition table and its order on homs
+-- (the 2-category laws of E are checked exhaustively in the Python
+-- script, not here), h₀ and h₁ are monotone functors on the
+-- slice of Part 2 that agree at ι and lie over D², and no vertical lax
+-- transformation h₀ ⇒ h₁ exists (its naturality cell at (1₁, α) would be
+-- A₁ ⇒ A₀).  NOT checked here (exhaustive Python check,
+-- scripts/s58/dj_uni_lax_counterexample.py): that E → D² satisfies CF-L
+-- with a unique lift structure, and that h₀, h₁ preserve cocartesian
+-- cells in the sense of spec §9.2.
+
+module Part4 where
+  open Part2 using (SOb; s0; sf; sg; SHom; i0; if; ig; ff; fg; gg; αc; _∘S_)
+
+  data EOb : Set where s tf tg : EOb
+  data EHom : EOb → EOb → Set where
+    ids : EHom s s
+    idf : EHom tf tf
+    idg : EHom tg tg
+    pf  : EHom s tf
+    a0 a1 q : EHom s tg
+    A0 A1 : EHom tf tg
+
+  _∘E_ : ∀ {x y z} → EHom y z → EHom x y → EHom x z
+  ids ∘E h = h
+  idf ∘E h = h
+  idg ∘E h = h
+  pf  ∘E ids = pf
+  a0  ∘E ids = a0
+  a1  ∘E ids = a1
+  q   ∘E ids = q
+  A0  ∘E idf = A0
+  A1  ∘E idf = A1
+  A0  ∘E pf  = a0
+  A1  ∘E pf  = a1
+
+  -- 2-cells: a0 ≤ a1 ≤ q, a0 ≤ q, A0 ≤ A1, and identities.
+  leE : ∀ {x y} → EHom x y → EHom x y → Bool
+  leE a0 a1 = true
+  leE a0 q  = true
+  leE a1 q  = true
+  leE A0 A1 = true
+  leE ids ids = true
+  leE idf idf = true
+  leE idg idg = true
+  leE pf pf = true
+  leE a0 a0 = true
+  leE a1 a1 = true
+  leE q q = true
+  leE A0 A0 = true
+  leE A1 A1 = true
+  leE _ _ = false
+
+  -- Whiskering is monotone where it matters: A0 ≤ A1 gives a0 ≤ a1.
+  whisk-ok : T (leE (A0 ∘E pf) (A1 ∘E pf))
+  whisk-ok = tt
+
+  -- h₀, h₁ on objects and 1-cells of the slice.
+  hO : SOb → EOb
+  hO s0 = s
+  hO sf = tf
+  hO sg = tg
+
+  h : (i : Bool) → ∀ {X Y} → SHom X Y → EHom (hO X) (hO Y)
+  h i i0 = ids
+  h i if = idf
+  h i ig = idg
+  h i ff = pf
+  h i gg = q
+  h false αc = A0
+  h true  αc = A1
+  h false fg = a0
+  h true  fg = a1
+
+  -- Functoriality on every composable pair of the slice (the only
+  -- non-identity composite is αc ∘ ff = fg).
+  h-∘ : ∀ i {X Y Z} (k : SHom Y Z) (l : SHom X Y) → h i (k ∘S l) ≡ (h i k ∘E h i l)
+  h-∘ i i0 l = refl
+  h-∘ i if l = refl
+  h-∘ i ig l = refl
+  h-∘ i ff i0 = refl
+  h-∘ false fg i0 = refl
+  h-∘ true  fg i0 = refl
+  h-∘ i gg i0 = refl
+  h-∘ false αc if = refl
+  h-∘ true  αc if = refl
+  h-∘ false αc ff = refl
+  h-∘ true  αc ff = refl
+
+  -- Monotone on the only non-identity 2-cell of the slice, fg ⇒ gg.
+  h-mono : ∀ i → T (leE (h i fg) (h i gg))
+  h-mono false = tt
+  h-mono true  = tt
+
+  -- E → D² (underlying 1-categories of Part 2's Par) and h_i over D².
+  pO : EOb → Part2.POb
+  pO s = Part2.p0
+  pO tf = Part2.p1
+  pO tg = Part2.p1
+  pH : ∀ {x y} → EHom x y → Part2.PHom (pO x) (pO y)
+  pH ids = Part2.pid0
+  pH idf = Part2.pid1
+  pH idg = Part2.pid1
+  pH pf = Part2.f
+  pH a0 = Part2.f
+  pH a1 = Part2.f
+  pH q  = Part2.g
+  pH A0 = Part2.pid1
+  pH A1 = Part2.pid1
+
+  -- π ∘ h_i = π on 1-cells, stated per pair of objects so that both
+  -- sides have the same (definitional) type.
+  Over : Bool → ∀ {X Y} → SHom X Y → Set
+  Over i {s0} {s0} k = pH (h i k) ≡ Functor.F₁ Part2.π k
+  Over i {s0} {sf} k = pH (h i k) ≡ Functor.F₁ Part2.π k
+  Over i {s0} {sg} k = pH (h i k) ≡ Functor.F₁ Part2.π k
+  Over i {sf} {sf} k = pH (h i k) ≡ Functor.F₁ Part2.π k
+  Over i {sf} {sg} k = pH (h i k) ≡ Functor.F₁ Part2.π k
+  Over i {sg} {sg} k = pH (h i k) ≡ Functor.F₁ Part2.π k
+  Over i {sf} {s0} ()
+  Over i {sg} {s0} ()
+  Over i {sg} {sf} ()
+
+  over-D² : ∀ i {X Y} (k : SHom X Y) → Over i k
+  over-D² i i0 = refl
+  over-D² i if = refl
+  over-D² i ig = refl
+  over-D² i ff = refl
+  over-D² i gg = refl
+  over-D² false αc = refl
+  over-D² true  αc = refl
+  over-D² false fg = refl
+  over-D² true  fg = refl
+
+  -- The vertical endomorphism homs are singletons, so components of a
+  -- vertical transformation h₀ ⇒ h₁ are forced.
+  forced-s : (k : EHom s s) → k ≡ ids
+  forced-s ids = refl
+  forced-f : (k : EHom tf tf) → k ≡ idf
+  forced-f idf = refl
+  forced-g : (k : EHom tg tg) → k ≡ idg
+  forced-g idg = refl
+
+  -- Agree at ι = s0 (both send it to s, and i0 to ids).
+  agree-ι : hO s0 ≡ s
+  agree-ι = refl
+
+  -- A vertical lax transformation κ : h₀ ⇒ h₁: components are vertical
+  -- endomorphisms (E(s,s), E(tf,tf), E(tg,tg) are singletons, so the
+  -- components are forced, `forced-*`), and the naturality cell at each
+  -- non-identity 1-cell V : X → Y of the slice (fg = αc ∘ ff is included,
+  -- redundantly) runs  h₁ V ∘ κ_X ⇒ κ_Y ∘ h₀ V.  This depends on the
+  -- orientation of the header: in the opposite one the extension exists
+  -- (compare ext-10).
+  record VertLax04 : Set where
+    field
+      nat-ff : T (leE (h true ff ∘E ids) (idf ∘E h false ff))
+      nat-gg : T (leE (h true gg ∘E ids) (idg ∘E h false gg))
+      nat-fg : T (leE (h true fg ∘E ids) (idg ∘E h false fg))
+      nat-αc : T (leE (h true αc ∘E idf) (idg ∘E h false αc))
+
+  no-extension : ¬ VertLax04
+  no-extension κ = VertLax04.nat-αc κ
+
+  -- The other direction exists (identity components), but it is not
+  -- invertible although ρ = 1_s is.
+  record VertLax10 : Set where
+    field
+      nat-ff : T (leE (h false ff ∘E ids) (idf ∘E h true ff))
+      nat-gg : T (leE (h false gg ∘E ids) (idg ∘E h true gg))
+      nat-fg : T (leE (h false fg ∘E ids) (idg ∘E h true fg))
+      nat-αc : T (leE (h false αc ∘E idf) (idg ∘E h true αc))
+
+  ext-10 : VertLax10
+  ext-10 = record { nat-ff = tt ; nat-gg = tt ; nat-fg = tt ; nat-αc = tt }
+
+  -- Its component at αc is the 2-cell A0 ⇒ A1, which is not invertible
+  -- (no A1 ⇒ A0), so ext-10 is not an invertible transformation.
+  ext-10-not-inv : ¬ T (leE A1 A0)
+  ext-10-not-inv ()

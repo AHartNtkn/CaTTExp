@@ -3,8 +3,9 @@
 Working note of the thread "Encode BREP β on cells and telescopes". It
 fixes the 3-cell that translates INIT's uni_y at an operation
 o : X_i → X_k of a map-only telescope Δ (and o : S → X_k with S free of
-Δ), and lists every BREP / BrepCoh cell it uses. Status: design, being
-encoded (`CaTTExp.Binder.BrepUniY`, planned).
+Δ), and lists every BREP / BrepCoh cell it uses. Status: encoded and
+checked at ℕ's s (`CaTTExp.Binder.BrepUniY`, 2026-12-16; see "Encoding"
+below); the general telescope is open.
 
 ## Setting
 
@@ -82,3 +83,34 @@ and on 2-cells (added for this), the cone rule. BrepCoh: tri, coneY_o
 (fwd and bwd), the laws of β, η, cone, and (DES) inverses of laws
 (BrepCoh's `dz`, checked under HeadMark at cohInv?). natW and N1–N3 are
 not needed on this route.
+
+## Encoding (2026-12-16)
+
+`CaTTExp.Binder.BrepUniY` builds the cell at ℕ's s : X → X and the
+compiled runner `tools/agda-run/BrepUniYRun.agda` checks it: the
+certified checker with the head mark judgment at `cohInv?` types it at
+exactly the translation of INIT's uni_y type (8 checks: the cell, the
+type equality, both end conversions, E_o and E⁻_o with their reverses,
+S2, S5).
+
+Differences from the plan above, all forced by CaTT's pasting
+discipline (a coherence's variables must have variable boundaries):
+
+* The end conversions are single coherences over the lifted pasting
+  contexts (x, y, f⁻, f⁺, f↑, z, k), with K₁'s filler taken
+  generically (`fillK`), since K_b = K₁(Q, B, Y)[γ↑] exactly.
+* Every 3-cell is a chain of rewrites in one hom (Paste3): reshape,
+  whisker a given 3-cell into place, reshape. Coherences that would
+  mix e (source id) with unitors are split, so that e only meets
+  unitors through cells whose boundaries are atoms: (e ▹ h) ▹ s is
+  first re-associated to e ▹ (h;s), unitor naturality moves lu past
+  h_o, the interchange of e with h_o is a coherence with h_o's
+  boundaries as atoms, then E_o ▹ h is applied.
+* str_j are chosen as: str₁ = (o_L ◃ ru) ∙ h_o ∙ (lu ▹ s), str₂ and
+  str₄ coneY's paste at h and h′, str₃ = β_σ, str₅ as str₁ at h′.
+* Φ (body level) is reached from both sides to a common normal form
+  after appending T = a ∙ (πg ◃ J1) (for E⁻_o: prepending a and
+  appending a ∙ (id ◃ J1)), and T is cancelled with β's laws at J1 and
+  their (DES) units. Reversed paths are built step by step (the head
+  mark judgment marks only BrepCoh's heads inv, so a composite has no
+  (DES) inverse).

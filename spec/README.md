@@ -6,6 +6,8 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 
 ## Chapters
 
+[`kernel-summary.md`](kernel-summary.md) states the whole kernel on one page, citing the chapters below, and lists where it does not fit cleanly.
+
 | # | File | Contents | Layer |
 |---|---|---|---|
 | 0 | [`00-principles.md`](00-principles.md) | No universes; universal properties witnessed by cells; lax by default; the kernel/surface split | both |

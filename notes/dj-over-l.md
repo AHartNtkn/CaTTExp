@@ -149,7 +149,7 @@ So encode–decode holds over L given CF-L (sketch), and with it Hom_{⟦Γ⟧}(
 - **DJ-sec_L for strongly cocartesian h** (§4.2): proved for a locally posetal ambient, general case sketched (§5.1). Independently checked (`notes/reviews/dj-sec-strong-cocart-2026-12-16.md`). Agda for the posetal proof: `Descent/DJSecStrong.agda` (honesty review passed). Ledger S58.
 - **Agda for the DJ-uni_L counterexample** (review §3; Python check `scripts/s58/dj_uni_lax_counterexample.py`). Ledger S58.
 - **DESC read with CF-L** (S59(a)): DESC₀ must produce the (♮) components of the glued fibration, and the identification of Fib(S)'s lax cells with Gepner–Heine's morphisms (*Fibrations in oriented category theory*, arXiv:2607.18418, Cor. 1.8.4) is now to be made for CF-L. The spurious structures of §2 show the old Fib(X) was not the intended object.
-- **Agda for the positive results**: the characterisation half of DJ-cocart_L is Agda-checked for every locally posetal C (`Descent/DJCocartLaxSlice.agda`, §3.2; see §9). Still open: DJ-sec_L and DJ-uni_L in locally posetal 2-categories, and the full CF-L adjunction data for π_a. This thread.
+- **Agda for the positive results**: the characterisation half of DJ-cocart_L is Agda-checked for every locally posetal C (`Descent/DJCocartLaxSlice.agda`, §3.2; see §9). DJ-sec_L (strongly cocartesian h, `Descent/DJSecStrong.agda`), DJ-uni_L and the full CF-L adjunction data for π_a (`Descent/DJUniL.agda`) are now Agda-checked in locally posetal antisymmetric 2-categories, for global elements (§9.5).
 - **Spec**: §9.2's definition replaced by CF-L, §9.4's DJ by DJ_L, §9.0's rows updated (done in the same PR as this note).
 
 ## 9. Follow-up, 2026-12-16
@@ -200,6 +200,20 @@ Recommendation for the spec (not yet made): state DESC_{k+1} for the cocartesian
 - *Cat_ω in general.* No source is known. It is written up as the outbox prompt `conjectures/outbox/lax-straightening-all-functors.md`: lax straightening Cocart^lax(S) ≃ Fun^lax(S, Cat_ω) at every dimension, and descent for all functors over an oriented colimit.
 
 Every use in chapter 9 glues cocartesian maps: encode–decode's dec, G-nat, Prop. U. So the open part only affects DESC_{k+1}'s lax reading, never a derivation.
+
+### 9.5 DJ-uni_L and π_a's CF-L data in Agda (S58(iii))
+
+`src/CaTTExp/Descent/DJUniL.agda`, locally posetal antisymmetric 2-categories, no postulates:
+- **Part A** (`CommaCFL`): π_a : a ↓ C → C satisfies the CFL record of `DJSecStrong`, with ℓ(x, σ) = (σ, refl) and counit (1, θ_z), strictly natural, as in §3.2.
+- **Part B** (`DJUni`): DJ-uni_L. Let h be strongly cocartesian: invertible counit components at h of cocartesian 1-cells, and equalities along h of lax squares between them. Let h′ be any map over C. Then ρ : h ι → h′ ι over 1_a extends to κ := ε(h′φ̃) ∘ ℓ(ρ, 1) ∘ ε(hφ̃)⁻¹. It has the following properties.
+  - κ is lax natural in the kernel's orientation.
+  - The square against φ̃ is pseudo.
+  - κ is unique among families over identities with that pseudo square. Lax naturality of the competitor is not needed.
+  - κ ι = ρ.
+  - If h′ is also strongly cocartesian and ρ is invertible, then κ is invertible (`Inv`).
+
+  So only h needs the strong hypothesis for existence and uniqueness, which is weaker than §4.2's statement, where both are assumed.
+- **Part C** (`DJSec`): DJSecStrong's Riehl–Verity h is a map over C with h ι = t ℓ(e, 1_a), and it is strongly cocartesian in Part B's sense. So DJ-sec_L and DJ-uni_L combine.
 
 ## 10. Restated over two-tier L (2026-12-16)
 

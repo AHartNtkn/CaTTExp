@@ -804,7 +804,11 @@ module CohConstruction (K : Set)
         γgo g ((A , _) ∷ γ′) = (A ≈Ty compTy D Θ g) ∧ γgo (suc g) γ′
       fγOK [] = false
     go pNatW rs = natOK rs
-    go pTri _ = (y ==ℕ 0) ∧ side (brep kEta Θ) 0 Tel
+    -- tri and natWE are for map bodies f : W → ∀Δ.Φ only (η itself
+    -- also takes 2-cell bodies, which these types do not cover).
+    go pTri ((_ , W) ∷ (Af , _) ∷ []) =
+      (y ==ℕ 0) ∧ side (brep kEta Θ) 0 Tel ∧ (Af ≈Ty arr ⋆ W (allTm Θ (Parts.Tθ p)))
+    go pTri _ = false
     go pNatWC ((_ , W) ∷ (A , α) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
       isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kLam Θ) 0 (dropR 2 Tel) ∧ cellBody A ∧
       wOK m (AW′ , W′) ∧ (Ag ≈Ty arr ⋆ W′ W) ∧ not (mTm 0 g)
@@ -815,8 +819,9 @@ module CohConstruction (K : Set)
               headOr []      = var 0
               headOr (t ∷ _) = t
       cellBody _ = false
-    go pNatWE ((_ , W) ∷ (_ , f) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
+    go pNatWE ((_ , W) ∷ (Af , f) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
       isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kEta Θ) 0 (dropR 2 Tel) ∧
+      (Af ≈Ty arr ⋆ W (allTm Θ (Parts.Tθ p))) ∧
       wOK m (AW′ , W′) ∧ (Ag ≈Ty arr ⋆ W′ W) ∧ not (mTm 0 g)
     go pNatWB rs = natOK rs
     go pConeC _ =

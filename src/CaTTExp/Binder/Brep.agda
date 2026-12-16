@@ -20,7 +20,8 @@
 --   β, β⁻    a model σ            π_σ ∘ Λc ⇒ c[σ]  and back; for a   (BREP-β,
 --                                 cell body, the cylinder of the     higher)
 --                                 body along β (below)
---   η, η⁻    none                 Λ(π_{X,Δ} ∘ f) ⇒ f  and back       (BREP-η)
+--   η, η⁻    none                 Λ(π_{X,Δ} ∘ f) ⇒ f  and back; for a (BREP-η)
+--                                 2-cell body, its cylinder along η
 --   cone,    two models σ, τ and  h_T ∘ π_σ ⇒ π_τ  and back          (BREP-cone)
 --   cone⁻    a model morphism
 --            h : σ → τ (INIT's
@@ -53,7 +54,8 @@
 --
 --   Δ ⧺ θ-tags                                (∀, π, cone, cone⁻)
 --   Δ ⧺ θ-tags ▸ tag ⋆ W ▸ body tags          (Λ, β, β⁻)
---   Δ ⧺ θ-tags ▸ tag ⋆ W ▸ tag (W → ∀Δ.Φ) f   (η, η⁻)
+--   Δ ⧺ θ-tags ▸ tag ⋆ W ▸ tag (W → ∀Δ.Φ) f   (η, η⁻; or a 2-cell
+--                                              f₀ ⇒ f₁ of such maps)
 --
 -- and the split point is computed from Θ and the former, so the former
 -- determines which entries are Δ. The bound model context is Δ alone:
@@ -80,7 +82,8 @@
 --     cone rule's compatibility with cells is (C2), BrepCoh). That the
 --     cylinder type is well formed is not
 --     proved (BinderLaws, b1); it is checked on examples of dimension
---     2 and 3 (BrepExamples, BrepInitExamples).
+--     2 and 3 (BrepExamples, BrepInitExamples; η on a 2-cell in
+--     BrepCohDesExamples, well formed, not compared with a fixed type).
 --   * Targets. A strict fragment of the note's target condition: θ
 --     sends each object of Θ to a sort of Δ or to an object mentioning
 --     no variable of Δ (INIT's `tgtOK`). Finite-limit targets such as

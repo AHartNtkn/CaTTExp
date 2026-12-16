@@ -9,19 +9,20 @@
 -- parameter. Every statement is `refl`. At ℕ (BrepCohExamples' pt):
 --   * the left inverse of β's law lawR (β ; β⁻ ⇛ id) types, with the
 --     reversed type id ⇛ β ; β⁻, and so do its right inverse and its
---     unit cell; the same for the cone rule's law and for η's;
+--     two unit cells; the same for the cone rule's law and for η's;
 --   * η on a 2-cell γ : f ⇒ f′ between maps ℕ → ℕ (Brep's η on cells)
 --     and η⁻ on it type, with reversed types, and η's law there has a
 --     left inverse;
 --   * negative: under varMark (no head axiom) the left inverse of β's
 --     law is rejected, and under headMark the left inverse of an
---     unmarked variable (s : X → X of the model) is rejected.
+--     unmarked variable (s : X → X of the model) is rejected; tri and
+--     natWE (map bodies only) reject a 2-cell body, although η takes it.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep using (brep; kAll; kEta; kEtaI; pt)
 open import CaTTExp.Binder.BrepCoh
 open import CaTTExp.Binder.BrepCohExamples
-  using (𝕊; NK; Γm; σm; sTel; eTel; Γc; Tθ; ℕ; X)
+  using (𝕊; NK; Γm; σm; sTel; eTel; Γc; Tθ; ℕ; X; one; zero′)
 open import CaTTExp.Binder.Des using (DesF; des; linvK; rinvK; unitLK; unitRK)
 
 module CaTTExp.Binder.BrepCohDesExamples where
@@ -70,10 +71,11 @@ inv1 : Ctx → Tm → List Bool
 inv1 Γ t = eqM (tyH Γ (dst linvK t (tyH Γ t))) (rev (tyH Γ t))
          ∷ eqM (tyH Γ (dst rinvK t (tyH Γ t))) (rev (tyH Γ t))
          ∷ ok (tyH Γ (dst unitLK t (tyH Γ t)))
+         ∷ ok (tyH Γ (dst unitRK t (tyH Γ t)))
          ∷ []
 
 _ : inv1 Γm lawβ ++ inv1 ε lawη ++ inv1 Γc lawc
-    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
 _ = refl
 
 _ : ok (tyV Γm (dst linvK lawβ (tyH Γm lawβ))) ∷ ok (tyH Γm (dst linvK (var 2) (tyH Γm (var 2)))) ∷ []
@@ -101,4 +103,16 @@ wf Γ t = ok (tyH Γ t >>= λ A → H.ctx? (Γ ▸ A) >>= λ _ → just tt)
 _ : wf Γγ ηγ ∷ eqM (tyH Γγ ηIγ) (rev (tyH Γγ ηγ)) ∷ wf Γγ lawηγ
     ∷ eqM (tyH Γγ (dst linvK lawηγ (tyH Γγ lawηγ))) (rev (tyH Γγ lawηγ)) ∷ []
     ≡ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- tri and natWE at a 2-cell body: rejected (their types are for maps).
+Γt : Ctx
+Γt = Γm ▸ arr ⋆ ℕ ℕ ▸ arr ⋆ ℕ ℕ ▸ arr (arr ⋆ ℕ ℕ) (var 3) (var 4)
+
+triγ natWEγ : Tm
+triγ   = bnd (cell pTri fwd pt) 0 (Tθ ▸ tg ⋆ ℕ ▸ tg (arr (arr ⋆ ℕ ℕ) (var 3) (var 4)) (var 5)) σm
+natWEγ = bnd (cell pNatWE fwd pt) 0
+           (Tθ ▸ tg ⋆ ℕ ▸ tg (arr (arr ⋆ ℕ ℕ) (var 0) (var 1)) (var 2) ▸ tg ⋆ one ▸ tg (arr ⋆ one ℕ) zero′) ⟨⟩
+
+_ : ok (tyH Γt triγ) ∷ ok (tyH Γγ natWEγ) ∷ [] ≡ false ∷ false ∷ []
 _ = refl

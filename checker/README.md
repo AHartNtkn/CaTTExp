@@ -12,8 +12,8 @@ cargo build --release
 ./target/release/kcheck --quiet vignettes/*.ktt       # failures and totals only
 ./target/release/kcheck --md FILE                     # a markdown table
 ./target/release/kcheck --agda OUT.agda FILE...       # export heads for the cross-check
-./target/release/kcheck --lam-inv vignettes/proposed/lam-inv.ktt   # the proposed (LAM-inv) clause
-./cross-check.sh                                      # run the Agda cross-check (≈ 1 min)
+./target/release/kcheck --no-lam-inv FILE                # without the (LAM-inv) clause
+./cross-check.sh                                      # run the Agda cross-check (≈ 2.5 min)
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```
 
@@ -32,7 +32,8 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
 - **Marks** (spec §3.2–3.3). Cell marks `inv`, `ps`; object marks
   `grpd k`, `trunc n`, `linv p` with their entailments. Clauses (COH-inv),
   (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (OBJ-k), (OBJ-seg),
-  (INV⇒PS), (DES-inv). Substitution must preserve marks.
+  (INV⇒PS), (DES-inv), (LAM-inv). Substitution must preserve marks. The
+  pure-term verdicts are cross-checked against `Gray/MarksG ∅ ccV`.
 - **DES.** `inv_l`, `inv_r` (the two inverses of an `inv` cell) and the
   cancellation cells `inv_lam`, `inv_rho`. No equations.
 - **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
@@ -81,8 +82,8 @@ fail coh name ... : TYPE        -- a head that must be rejected
   `check.rs` (typing, marks, BREP), `elab.rs` (surface of this tool),
   `parse.rs`, `stats.rs` (DAG and tree sizes), `agda.rs` (export).
 - `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and
-  Eckmann–Hilton; limits; ℕ; ℤ; the circle), each with negative controls;
-  `vignettes/proposed/` exercises proposed rules behind flags.
+  Eckmann–Hilton; limits; ℕ; ℤ; the circle), the mark rules one at a time
+  (`08-marks`) and (LAM-inv) (`09-lam-inv`), each with negative controls.
 - `bench/gen.py`: scaling families (n-ary associativity, padded interchanger,
   ℕ addition by b β-steps).
 - `agda/`: the Agda library for the generated cross-check module.

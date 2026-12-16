@@ -115,6 +115,19 @@ The congruence heads are pure heads, so `kcheck --agda` exports them like every 
 
 **(e) Under binders: Λ bodies of initial models.** An occurrence inside the body of Λ(B; W; c) over an initial model is rewritten by opening the body at the generic model, rewriting it there (recursively, so nested Λs work), closing the step and applying Λ on cells (`LamC`); a congruence head then puts LamC where the Λ was. `21-rewrite`: add_z(m) inside Λ(N; top; comp(comp(zero, add(m)), rec(N; X, z, s))), alone and inside a composite. Not covered: Λ over a limit (its cone is a list of legs, and `LamC` there takes a cell per leg) and the bodies of `rec` models and cones. These have no use in the vignettes yet. Recorded as S75(e′) in the ledger, open.
 
+**(e′) Limit cones and `rec` models: done (2026-12-16).** Both are in `rewrite.rs` and are untrusted. The kernel re-checks every term, and its rules decide every direction.
+
+- *Λ over a limit (1-dimensional diagram).* An occurrence in leg k gives Λ on cells (`LamC`) with identity components at the other object legs. At the arrow legs, the components are coherences, or `rw` places the step itself when k is an arrow leg. A 3-cell can therefore rewrite a 2-cell leg inside a map. Because the cone is lax (an arrow j : x → y has leg c_j : c_y ⇒ c_x ▹ θ_j), a step in an object leg must also move the arrow legs at that object. With the source known, an arrow out of the object is extended at its target, c_j ; (s ▹ θ_j). With the target known, an arrow into it is extended at its source, s ; c_j. If only the other kind of arrow touches the object, `rw` builds the cell for inv_l(s) and inverts it, so this works only when s is invertible and the kernel accepts `LamC` as inv. A whiskered identity component is first normalised by the coherence whiskR(id2(c_x), θ_j) ⇒ id2(c_x ; θ_j). Otherwise the unit law over legs with composite boundaries is not one head.
+- *Inside the model of `rec(B; σ)`.* An occurrence in structure map k gives `cone(B; σ; τ; id)`, a strong model morphism. Its structure cells are coherences except at k, where `rw` places the step. Then comes the unit law rec(σ) ⇒ rec(σ) ; id. The cone rule asks every structure cell to be inv, so a lax step in a model is refused by the kernel ("structure cell 2 must be inv"). That is the right verdict: no rule gives a cell between folds along a lax model map.
+- `21-rewrite` has items for a product leg, a product leg inside a composite, a comma leg forward, a comma leg through the inverse, a cell inside an arrow leg, rec models forward, backward (`rev`) and at a structure map, and the refusals. The refusals are a lax step into the target cone (the gap left over is not a coherence), the middle object of a lax chain, and a lax structure-map step.
+
+**(e″), open.** Three cases remain:
+1. *The middle object of a chain.* This is an object with arrows both ways. It can move when the step is invertible, but the component at one of the arrows then needs the inverse law of the step (the (DES) cells λ, ρ, as in `rl` of `18-trunc-defined`), not a coherence. `rw` does not build that yet and says so.
+2. *Models with cell variables*, which `rec_cone` refuses.
+3. *Bodies of `cone` terms.* No kernel rule gives a cell between two cones, because model morphisms at dimension ≥ 3 are outside this slice. This is a missing kernel rule, not a producer gap.
+
+**Inverses the filler adds.** `rev(c)` is the only way a user's cell is used backwards. The gap filler may still close a coherence gap with inv_l of a reversed coherence fill (fill.rs). That inverse is never the user's cell, the marks gate it, and the kernel re-checks it.
+
 ## 7. Cross-check result
 
 `cross-check.sh` at this PR's head (802110b; vignettes 01–18 and the two bench files), Agda 2.6.3, exit code 0: **530 heads (513 accepted, 17 rejected) and 493 mark claims (60 checks skipped, context not pure); every claim proved by `refl`.** 52 of the heads come from `21-rewrite`'s run, among them its congruence heads (one-head and layer-by-layer) and the re-bracketing heads around whiskered steps. So the native side condition agrees with `SupportG ∅ ccV`'s `sideG` and with `CheckWith ∅ sideG` on every head `rw` produced in the vignette.
@@ -122,3 +135,5 @@ The congruence heads are pure heads, so `kcheck --agda` exports them like every 
 After merging main (opacity, defined truncation) the vignette became `21-rewrite`. `cross-check.sh` selected only `vignettes/[01]*.ktt`, which would have dropped it (and already dropped `20-opaque-refactor`), so the glob is now `vignettes/[0-9]*.ktt`. Re-run on the merged tree, exit code 0: **612 heads (594 accepted) and 493 mark claims (75 checks skipped, context not pure); every claim proved.**
 
 S75 follow-up PR ((a)–(e), (g)), cross-check on its head: exit code 0, **616 heads (598 accepted) and 531 mark claims (77 checks skipped, context not pure); every claim proved.**
+
+S75(e′) PR, cross-check on its head: exit code 0, **629 heads (611 accepted) and 532 mark claims (81 checks skipped, context not pure); every claim proved.**

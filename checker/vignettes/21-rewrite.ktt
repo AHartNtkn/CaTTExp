@@ -200,6 +200,47 @@ let rpad2 {x y : *} {f g : x -> y} (p : f -> g) (k : g -> g) (e : id2(g) -> k) :
 fail "… but its other parameters must be determined" (x y : *) (f g : x -> y) (p : f -> g) : p -> vcomp(p, id2(g)) := rw(rpad2)
 
 
+-- inside a limit's cone (S75(e′)): Λ on cells with one component per leg.
+-- A step in an object leg also moves the arrow legs at that object: with
+-- the source known it extends an arrow out of the object, with the target
+-- known an arrow into it (lax cone: c_j : c_y ⇒ c_x ▹ θ_j). The other way
+-- goes through the inverse of the step, and an object with arrows both ways
+-- is refused.
+let prod (A B : *) := Lim{ (a b : *) | A, B }
+let comma {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c)^inv | A, C, B, F, G }
+check "in a product leg" (W A B : *) (u u2 : W -> A) (v : W -> B) (s : u -> u2)
+  : Lam(prod(A, B); W; u, v) -> Lam(prod(A, B); W; u2, v) := rw(s)
+check "in a product leg, inside a composite" (V W A B : *) (g : V -> W) (u u2 : W -> A) (v : W -> B) (s : u -> u2)
+  : comp(g, Lam(prod(A, B); W; u, v)) -> comp(g, Lam(prod(A, B); W; u2, v)) := rw(s)
+check "comma, leg a (source of f): forward" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (k : W -> C) (v : W -> B)
+  (p : k -> comp(u, F)) (q : k -> comp(v, G))^inv (s : u -> u2)
+  : Lam(comma(F, G); W; u, k, v, p, q) -> Lam(comma(F, G); W; u2, k, v, vcomp(p, whiskR(s, F)), q) := rw(s)
+fail "comma, leg c (target of f) forward needs an inverse" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (k k2 : W -> C) (v : W -> B)
+  (p : k -> comp(u, F)) (q : k -> comp(v, G))^inv (s : k -> k2)
+  : Lam(comma(F, G); W; u, k, v, p, q) -> Lam(comma(F, G); W; u, k2, v, vcomp(inv_l(s), p), vcomp(inv_l(s), q)) := rw(s)
+check "a cell inside an arrow leg" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (k : W -> C) (v : W -> B)
+  (p p2 : k -> comp(u, F)) (q : k -> comp(v, G))^inv (t : p -> p2)
+  : Lam(comma(F, G); W; u, k, v, p, q) -> Lam(comma(F, G); W; u, k, v, p2, q) := rw(t)
+check "leg at the target of the arrows: through the inverse" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (k k2 : W -> C) (v : W -> B)
+  (p : k -> comp(u, F)) (q : k -> comp(v, G))^inv (s : k -> k2)^inv
+  : Lam(comma(F, G); W; u, k, v, p, q) -> Lam(comma(F, G); W; u, k2, v, vcomp(inv_l(s), p), vcomp(inv_l(s), q)) := rw(s)
+let lcospan {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c) | A, C, B, F, G }
+fail "… not for a lax step" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (k k2 : W -> C) (v : W -> B)
+  (p : k -> comp(u, F)) (q : k -> comp(v, G)) (s : k -> k2) (s2 : k2 -> k)
+  : Lam(lcospan(F, G); W; u, k, v, p, q) -> Lam(lcospan(F, G); W; u, k2, v, vcomp(s2, p), vcomp(s2, q)) := rw(s)
+let chain {A B C : *} (F : A -> B) (G : B -> C) := Lim{ (a b c : *) (f : a -> b) (g : b -> c) | A, B, C, F, G }
+fail "a middle leg of a lax chain does not move" (W A B C : *) (F : A -> B) (G : B -> C) (u : W -> A) (k k2 : W -> B) (v : W -> C)
+  (p : k -> comp(u, F)) (q : v -> comp(k, G)) (s : k -> k2)^inv
+  : Lam(chain(F, G); W; u, k, v, p, q) -> Lam(chain(F, G); W; u, k2, v, vcomp(inv_l(s), p), vcomp(q, whiskR(s, G))) := rw(s)
+
+-- inside the model of a rec: the cone of the identity of the carrier, whose
+-- structure cells the kernel asks to be inv (a strong model morphism)
+check "inside a model" (m m2 : top -> N) (e : m -> m2) : add(m) -> add(m2) := rw(e)
+check "inside a model, inside a composite" (m m2 n : top -> N) (e : m -> m2) : comp(n, add(m)) -> comp(n, add(m2)) := rw(e)
+check "inside a model, backwards" (m m2 : top -> N) (e : m2 -> m) : add(m) -> add(m2) := rw(rev(e))
+check "inside a model: a structure map" (A : *) (a : top -> A) (f g : A -> A) (e : f -> g)^inv : rec(N; A, a, f) -> rec(N; A, a, g) := rw(e)
+fail "… not for a lax step (the cone needs strong morphisms)" (A : *) (a : top -> A) (f g : A -> A) (e : f -> g) : rec(N; A, a, f) -> rec(N; A, a, g) := rw(e)
+
 -- negative controls
 fail "a cell that occurs nowhere" (m n : top -> N) : comp(succ, add(m)) -> comp(add(m), succ) := rw(add_z(n))
 fail "a cell of the wrong dimension" (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) : comp(f, id(y)) -> g := rw(m)

@@ -327,7 +327,7 @@ impl Checker {
             Ty::Star => Err(format!("{}: expected an arrow type, got ⋆", what)),
         }
     }
-    fn map_ty(&mut self, a: TmId, b: TmId) -> TyId {
+    pub(crate) fn map_ty(&mut self, a: TmId, b: TmId) -> TyId {
         let s = self.st.star;
         self.st.arr(s, a, b)
     }
@@ -2041,7 +2041,7 @@ impl Checker {
     /// X the generic sort xv) on h : A → B. S is X, or a finite limit whose
     /// object entries are again such sources or fixed objects, and whose
     /// arrows are fixed (the positivity check guarantees this shape).
-    fn src_action(&mut self, s: TmId, xv: VarId, a: TmId, bb: TmId, h: TmId) -> R<TmId> {
+    pub(crate) fn src_action(&mut self, s: TmId, xv: VarId, a: TmId, bb: TmId, h: TmId) -> R<TmId> {
         if s == self.st.var(xv) {
             return Ok(h);
         }
@@ -2079,7 +2079,7 @@ impl Checker {
     }
 
     /// The source of an operation (opened): (is it X?, the object).
-    fn op_source(&mut self, b: BrepId, ty: TyId) -> R<(bool, TmId)> {
+    pub(crate) fn op_source(&mut self, b: BrepId, ty: TyId) -> R<(bool, TmId)> {
         let gt = self.gens_tm(b)?;
         let t = self.st.open_ty(ty, &gt);
         match self.st.tyd(t).clone() {

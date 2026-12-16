@@ -1,6 +1,6 @@
 # S52(b4): type preservation of the INIT → BREP translation
 
-Owner: thread "Encode BREP β on cells and telescopes". Status (2026-12-16): step 1 is proved in Agda for μ, η, rec, rec_y and uni at map-only telescopes (`Binder/BrepInitSubst`). For uni_y it is reduced to a scoping fact (`Binder/BrepUniYTrSubst`). Step 2 has not started.
+Owner: thread "Encode BREP β on cells and telescopes". Status (2026-12-16): step 1 is proved in Agda for μ, η, rec, rec_y and uni at map-only telescopes (`Binder/BrepInitSubst`). For uni_y it is reduced to a scoping fact (`Binder/BrepUniYTrSubst`). Step 2 is done for μ, rec, and η at an X-free source that is a parameter or a constant (`Binder/BrepInitTP`, below); η at a sort source or at other X-free sources (e.g. coherence types), rec_y, uni and uni_y are open.
 
 ## Statement
 
@@ -8,7 +8,7 @@ Let `tr` be `CaTTExp.Binder.BrepInit`'s translation, with uni_y's image taken fr
 
 **Theorem (TP).** Let Δ be a positive map-only telescope: sorts X_k, and operations o : S → X_k where S is a sort or is free of Δ. Suppose Γ ⊢_INIT t : A, where the judgment uses cattSide and the variable mark judgment, and Γ, t, A mention INIT's formers only over such telescopes. Then tr Γ ⊢_BREP+BrepCoh tr t : tr A.
 
-TP is the general form of what the compiled runs check today on examples: ℕ, the even/odd naturals and a parameter source for μ, η, rec, rec_y and uni, and every operation of ℕ and even/odd (closed telescopes) for uni_y (`BrepUniYRun`). TP's uni_y case for a Δ with parameters is blocked on (b4)(i) below. A proof of TP replaces those examples for the map-only fragment.
+TP is the general form of what the compiled runs check today on examples: ℕ, the even/odd naturals and a parameter source for μ, η, rec, rec_y and uni, and every operation of ℕ and even/odd (closed telescopes) plus every operation of two telescopes with parameters for uni_y (`BrepUniYRun`). TP's uni_y case at a Δ with parameters is thus checked on examples only, and its step 1 is open (below). A proof of TP replaces those examples for the map-only fragment.
 
 ## Proof plan
 
@@ -32,6 +32,19 @@ The proof is by induction on the INIT derivation.
 
 The work goes into `Binder/BrepInitTP.agda`. The proofs construct typing derivations (`TypingWith`) directly, not by running the checker, so that Δ can stay abstract. Order: step 1, then μ, η, rec, then rec_y, then uni, then uni_y. Each lemma's statement is checked against the compiled examples before its proof starts.
 
+## Step 2: status
+
+`Binder/BrepInitTP` (over BrepCoh's signature `cohSig b shape`, any base, cone shape, coh side condition and mark judgment; no postulates) builds typing derivations of `TypingWith`:
+
+- **μ** (`allX-wf`): Γ ⊢ ∀Δ.X_k : ⋆, from: Δ scoped in Γ and locally closed, Γ ⧺ openTel Δ well-formed, the cone shape valid at pt, Δ positive, k a sort of Δ with entry type ⋆. With `allX-side`, `allX-args`, `allX-res`: ∀'s side condition holds, it takes no arguments, and its type is ⋆.
+- **rec** (`legX-wf`): Γ ⊢ π_σ : (cell 0 of the cone over pt at (X_k, ∀Δ.X_k))[σ], from the same facts, the shape having a cell, and Γ ⊢ σ : Δ as arguments. At `coneShape` (`Binder/BrepInitTPCone`) the shape facts hold by computation and cell 0 at (X, L) is L → X (`cell0`), which at σ computes to ∀Δ.X_k → σ_k (checked by refl at an example by the reviewer, not stated in the repo for every Δ).
+- `AtBrepInit`: the terms are BrepInit's own `allX` and `legX`, by definition.
+- **η at a parameter source** (`lamOpC-wf`): for y : C → X_k with C a variable c of Γ of type ⋆ (e.g. ℕ's z with ⊤ a parameter; a constant source is `lamOpK-wf`, below), Γ ⊢ Λo : (C → ∀Δ.X_k) (as `opTy 0 ⟨⟩` of it, the bnd rule's form), from the μ facts plus: the cone shape has exactly one cell, k < y, entry y of Δ is C → X_k. No weakening is needed, since W = C and the body o are variables. `AtBrepInitLam.lamOp≡`: this is BrepInit's `lamOp Δ y` whenever `opShape Δ y = (k, C)` and y's entry type is C → X_k.
+- **η at a constant source** (`lamOpK-wf`): the same for C = cst κ with `Valid κ`, `ty κ = ⋆` and κ ==K κ (a constant is typed in every context, so again no weakening); `lamOpK≡` ties it to `lamOp`.
+- `Binder/BrepInitTPExamples` applies the lemmas at ℕ = (X, z : ⊤ → X, s : X → X) at coneShape with the certified checker's side condition and marks: ∀ℕ.X : ⋆ and Λz : ⊤ → ∀ℕ.X, with the opened telescope's well-formedness from the checker, and Λz is BrepInit's `lamOp` at z.
+
+The hypotheses are BREP-side facts about tr Δ. Getting them from INIT's premises (tr preserves positivity, sorts, and context formation) is the structural part (proof plan step 1, second bullet), not done yet. η at a sort source and the remaining formers need typing inside the opened telescope (W = ∀Δ.X_j and the body π_j ; o live in Γ ⧺ openTel Δ), which needs weakening for BrepCoh's signature, i.e. BinderLaws for BrepCoh (S52(b1′), owned by the thread "Encode BREP at general diagrams and its inverse laws"). Plan: state those lemmas over a BinderLaws hypothesis, so TP is conditional on (b1′) exactly where weakening is used.
+
 ## Beyond map-only
 
 Cell entries need J1 at every dimension. Today J1 is built at 2-cells (any boundaries) and at 3-cells over corrected 2-cells. A general J1 at every dimension needs the squares-of-squares recursion (S52(b3), open). uni_y at cell entries waits on (C2) at cell entries (b5′).
@@ -43,9 +56,11 @@ Cell entries need J1 at every dimension. Today J1 is built at 2-cells (any bound
 - **The binder images commute with σ.** `allX-[]`, `legX-[]`, `lamOp-[]`, `j1Cell-[]` (rec_y at an operation), `genOp-[]` (η at an operation, the only place η's image is reached) and `j2-[]`, together with their building blocks: whiskers, sorts, lookup, opShape, bodies, the generic model, J1's components, and e and e⁻.
 - **Two equalities at operations.** `genOp-map`: the generic model's component at an operation is Λ of its body, with no correction. `j1Cell-map`: J1 at an operation is β on its body.
 
-`Binder/BrepUniYTrSubst` covers uni_y. Its image is G[ts] for a generic cell G built from Δ alone. So at a closed Δ the image commutes with σ by `closed-tel` and `inst-[]`, provided G is scoped in its argument context. For a Δ with parameters, scoping alone does not make the image correct (see the finding). Two things are not proved:
+`Binder/BrepUniYTrSubst` covers uni_y. Its image is G[ts] for a generic cell G built from Δ alone. So at a closed Δ the image commutes with σ by `closed-tel` and `inst-[]`, provided G is scoped in its argument context. A Δ with parameters uses `uniYBp Γp` (see the finding, now fixed); there σ also substitutes into Γp and Δ, so the generic cell itself changes, and step 1 for that case is open. Two things are not proved at closed Δ:
 
 - **That scoping fact.** It is a property of BrepUniYGen's construction.
 - **The statement at BrepUniYTr's own G.** Naming G in a statement makes Agda's conversion check unfold it and exhaust 9 GB.
 
-**Finding (2026-12-16).** uni_y's generic context is ΓB Δ = openTel 0 (Δ ⧺ …). It has no room for parameters of Δ: a free variable of Δ, such as a parameter source C, would be read as an entry of ΓB. So BrepUniYTr's image is only meant for closed telescopes. The checked examples (ℕ, even/odd) are closed. A Δ with parameters needs the parameters prefixed to ΓB, with the substitution extended by them. This is S52(b4)(i), owned here.
+**Finding (2026-12-16).** uni_y's generic context is ΓB Δ = openTel 0 (Δ ⧺ …). It has no room for parameters of Δ: a free variable of Δ, such as a parameter source C, would be read as an entry of ΓB. So BrepUniYTr's image is only meant for closed telescopes. The checked examples (ℕ, even/odd) are closed. A Δ with parameters needs the parameters prefixed to ΓB, with the substitution extended by them. This is S52(b4)(i).
+
+**Fixed (2026-12-16).** `BrepUniYTr.ΓBp Γp Δ = Γp ⧺ openTel (len Γp) (Δ ⧺ …)` puts the ambient context Γp (Δ's parameters) first, and `uniYBp Γp y Δ ts` instantiates the generic cell at `fresh 0 (len Γp) ++ₛ ts` (identity on the parameters). The translation at a context with parameters is `BrepUniYTr.In Γp`. `BrepUniYGen` reads the parameter count pΓ = len Γ − 3m off its context and offsets every reference to the arguments by pΓ (the model σ at pΓ + k, h at pΓ + m + k, h′ at pΓ + 2m + k; closing a body sends var (pΓ + j) to bvar d j and keeps var i for i < pΓ). The precondition is that every uni_y occurrence sits in a context starting with exactly Γp and that Δ's free variables are Γp's; `In Γp` fixes Γp for the whole term. So this is fixed in the construction and checked on examples, not proved. Checked by the compiled run `BrepUniYRun` at two telescopes: Γp = (C : ⋆), Δ = (X : ⋆, a : C → X, s : X → X), and Γp = (D : ⋆, C : ⋆), Δ = (X : ⋆, Y : ⋆, a : C → X, f : X → Y) (two parameters, the used one not the first, an operation between distinct sorts). For every operation the contexts agree and the translated INIT term has exactly the translated INIT type, with the closed cases unchanged. What stays open is step 1 (commuting with σ) at a Δ with parameters, since σ then acts on Γp and Δ themselves; it is part of (b4) step 1, owned here.

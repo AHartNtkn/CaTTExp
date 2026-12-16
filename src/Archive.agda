@@ -133,6 +133,9 @@ import CaTTExp.Naturality.General
 import CaTTExp.Naturality.Ladder
 import CaTTExp.Naturality.Column
 import CaTTExp.Naturality.Whisker
+import CaTTExp.Naturality.LaxSideExamples
+import CaTTExp.Naturality.DimOneTop
+import CaTTExp.Binder.CylTop
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle
 import CaTTExp.LocalisedFiller
@@ -365,6 +368,9 @@ import CaTTExp.Binder.CheckErased
 import CaTTExp.Binder.BrepInitJ1Cell
 import CaTTExp.Binder.BrepInitSubst
 import CaTTExp.Binder.BrepUniYTrSubst
+import CaTTExp.Binder.BrepInitTP
+import CaTTExp.Binder.BrepInitTPCone
+import CaTTExp.Binder.BrepInitTPExamples
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM

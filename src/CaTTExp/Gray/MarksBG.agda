@@ -26,6 +26,11 @@
 --     operation) live; their soundness is that of the clause chosen.
 --     A clause that needs judgments under a binder (Λ on cells over an
 --     initial model) is not expressible through js.
+--   Object marks of a former occurrence come from formerMarks b y Δ
+--   alone, which does not see the arguments ts: (T-lim)'s marks on a
+--   limit whose diagram vertices are among the arguments are not
+--   expressible (they are when the vertices are in the telescope Δ, as
+--   for BREP's θ-tags).
 --
 -- `mark` is the kernel's mark parameter, `Kernel` the binder kernel
 -- at the variable-form side condition with these marks.

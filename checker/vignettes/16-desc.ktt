@@ -38,6 +38,11 @@ check "its fibre over A is E" (A B : *)^{grpd 1} (E : *) (u : E -> A) (F : *) (v
 -- negative controls
 fail "pieces over a non-groupoid need a cocartesian structure" (A B : *) (E : *) (u : E -> A) (F : *) (v : F -> B)
   : * := glue(sum(A, B); E, u, F, v)
+-- a marked sort makes μ a localisation, not a discrete colimit: with
+-- X trunc 0, S is ‖A‖₀, and gluing along it would claim ⊤ ≃ glue ×_S A for
+-- A = S¹ (review of PR 1002, D1). Descent along a truncation is DESC-tr.
+let trA (A : *) := Mu{ (X : *)^{trunc 0} (i : A -> X) }
+fail "a truncation is not a discrete colimit" (A : *)^{grpd 1} (E : *) (u : E -> A) : * := glue(trA(A); E, u)
 let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
 fail "ℕ is not a discrete colimit" (E : *) (u : E -> top) (F : *) (v : F -> N) : * := glue(N; E, u, F, v)
 fail "one map per piece, into the piece" (P Q : *) (p : P -> top) (q : Q -> P) : * := glue(Bool; P, p, Q, q)

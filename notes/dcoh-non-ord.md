@@ -1,5 +1,7 @@
 # dcoh_S at non-`ord` targets: the exact criterion (ledger S60(a′))
 
+**Moot under the two-tier kernel (2026-12-16).** The kernel is now two-tier L, where every object is `ord`, so every target is in the `ord` case and the support criterion of spec §9.8 is exact. This note is kept as a record of the uniform-L analysis; its prompt is retired (`conjectures/retired/uniform-inhabitation-loop-free-contexts.md`) and RC₂ is not pursued.
+
 *Thread "Close Lemma 9.0 and non-ord lax functor gaps", 2026-12-16. Continues `notes/reviews/ch9-uniform-L-2026-12-16.md` §3 (Propositions A–C, the necessary and the sufficient condition). Status per item below.*
 
 ## 0. Result
@@ -59,5 +61,5 @@ Spec §9.8's decision procedure is correct as stated for `ord` B. For non-`ord` 
 
 ## 5. Open items and owners
 
-- **INH_S over finite loop-free contexts, every dimension** (contains RC₂, RC₃ and the exact criterion for every n). Outbox prompt: `notes/conjectures/outbox/uniform-inhabitation-loop-free-contexts.md` (ready to send). In house: this thread continues on RC₂ (§2.3), the one argued step under Theorem 2.4.
+- **INH_S over finite loop-free contexts, every dimension** (contains RC₂, RC₃ and the exact criterion for every n). Prompt retired (`notes/conjectures/retired/uniform-inhabitation-loop-free-contexts.md`), moot under two-tier L.
 - Decidability of (Nec) itself for n ≥ 3 (reachability with top-support constraint in the free V + Split(μ) algebra on a non-pasting finite computad). For pasting diagrams equality and reachability are decidable (r10); for A^lax the vertex set at fixed boundary and weight is finite by the same rank argument if the free algebra on A^lax is a colimit of free algebras on pasting diagrams of bounded size (argued, not checked). Included as Q3 of the prompt.

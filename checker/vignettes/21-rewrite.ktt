@@ -1,0 +1,169 @@
+-- Vignette 18. Directed rewriting (`rw`) and the goal display (`--goals`),
+-- notes/directed-rewriting.md. `rw(c1, …, cn)` at a goal u -> v applies each
+-- non-coherence cell (β, η, a cone, a lemma, a cell variable) at an
+-- occurrence inside an end, builds the whiskerings, congruence heads and
+-- re-bracketings around it, and closes what is left with the hole filler.
+-- Like every producer it is untrusted: its output is an ordinary kernel term
+-- and every verdict below is the kernel's.
+--   kcheck --goals vignettes/21-rewrite.ktt   prints each rw as a calc block
+import "prelude.ktt"
+
+let top := Lim{ | }
+let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+let zero : top -> N := Lam(N; top; z)
+let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
+let add (m : top -> N) : N -> N := rec(N; N, m, succ)
+let plus (m n : top -> N) : top -> N := comp(n, add(m))
+let add_z (m : top -> N) : comp(zero, add(m)) -> m := beta(N; N, m, succ; top; z)
+let add_s (m : top -> N) : comp(succ, add(m)) -> comp(add(m), succ)
+  := beta(N; N, m, succ; N; comp(rec(N; X, z, s), s))
+
+-- ---------------------------------------------------------------------------
+-- Vignette 5 with rw: no whiskL, whiskR, assoc or assoc' is written.
+
+-- 05-nat's vcomp3(assoc(zero, succ, add(m)), whiskL(zero, add_s(m)), assoc'(…))
+check "2 + 2 ⇒ 4, one step" (m : top -> N)
+  : comp(comp(zero, succ), add(m)) -> comp(comp(zero, add(m)), succ)
+  := rw(add_s(m))
+-- a lemma named without arguments: its parameter is found by matching
+check "… with the instance found by matching" (m : top -> N)
+  : comp(comp(zero, succ), add(m)) -> comp(comp(zero, add(m)), succ)
+  := rw(add_s)
+
+let gen : N -> N := rec(N; N, zero, succ)
+let gen_id : gen -> id(N)
+  := rw(eta'(N; gen),
+        LamC(N; N; cone(N; N, zero, succ; X, z, s; rec(N; X, z, s);
+                        beta(N; X, z, s; top; z),
+                        beta(N; X, z, s; N; comp(rec(N; X, z, s), s)))),
+        LamC(N; N; lu'(rec(N; X, z, s))),
+        eta(N; id(N)))
+let gen_id' : id(N) -> gen := inv_l(gen_id)
+check "0 + n ⇒ n" (n : top -> N) : plus(zero, n) -> comp(n, id(N)) := rw(gen_id)
+
+-- Step 4: two β cells at two different instances, found by matching
+let h_z (m n : top -> N) : comp(zero, comp(add(n), add(m))) -> plus(m, n) := rw(add_z)
+let h_s (m n : top -> N) : comp(succ, comp(add(n), add(m))) -> comp(comp(add(n), add(m)), succ)
+  := rw(add_s, add_s)
+-- the second β of h_s need not be written: the filler's β on paths does it
+check "h_s by one rw" (m n : top -> N) : comp(succ, comp(add(n), add(m))) -> comp(comp(add(n), add(m)), succ)
+  := rw(add_s(n))
+-- incremental: the first step by rw (forward from the source, so its target
+-- is computed), the rest a hole whose type that target fixes
+check "h_s, first step then a hole" (m n : top -> N) : comp(succ, comp(add(n), add(m))) -> comp(comp(add(n), add(m)), succ)
+  := vcomp(rw(add_s(n)), ?)
+-- a cell out of an identity is inserted where the path passes through its
+-- object (here at the front, the only place the next cell then applies)
+let assoc_maps (m n : top -> N) : comp(add(n), add(m)) -> add(plus(m, n))
+  := rw(gen_id', cone(N; N, zero, succ; N, plus(m, n), succ; comp(add(n), add(m)); h_z(m, n), h_s(m, n)))
+let plus_assoc (m n k : top -> N) : plus(m, plus(n, k)) -> plus(plus(m, n), k) := rw(assoc_maps)
+check "associativity of addition" (m n k : top -> N) : plus(m, plus(n, k)) -> plus(plus(m, n), k)
+  := plus_assoc(m, n, k)
+let one : top -> N := comp(zero, succ)
+check "1 + (1 + 1) ⇒ (1 + 1) + 1" : plus(one, plus(one, one)) -> plus(plus(one, one), one)
+  := plus_assoc(one, one, one)
+-- a whole-term rewrite
+check "a whole-term rewrite" (m : top -> N) : comp(zero, add(m)) -> m := rw(add_z(m))
+-- rewriting into the target: add_z's source is not a subpath of the source
+-- (succ sits between zero and add(m)), but its target m is in the target;
+-- what is left, comp(zero, comp(succ, add(m))) ⇒ comp(comp(zero, add(m)), succ),
+-- is β on paths (the step add_s), which the filler inserts
+check "rewrite into the target" (m : top -> N) : comp(zero, comp(succ, add(m))) -> comp(m, succ) := rw(add_z(m))
+
+-- ---------------------------------------------------------------------------
+-- Lax interchange: the order of two rewrites on disjoint factors chooses a
+-- layering, and the two layerings are related in one direction only.
+
+let beta_first {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskL(f, b), whiskR(a, g'))
+let alpha_first {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskR(a, g), whiskL(f', b))
+coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : beta_first(a, b) -> alpha_first(a, b)
+
+let left_first (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')
+  : comp(f, g) -> comp(f', g') := rw(a, b)
+let right_first (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')
+  : comp(f, g) -> comp(f', g') := rw(b, a)
+-- the two orders give the two layerings of the interchanger
+check "left-first is alpha_first" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')
+  : left_first(x, y, z, f, f', g, g', a, b) -> alpha_first(a, b) := ?
+check "right-first is beta_first" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')
+  : right_first(x, y, z, f, f', g, g', a, b) -> beta_first(a, b) := ?
+check "right-first maps to left-first" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')
+  : right_first(x, y, z, f, f', g, g', a, b) -> left_first(x, y, z, f, f', g, g', a, b) := ?
+fail "left-first does not map back" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')
+  : left_first(x, y, z, f, f', g, g', a, b) -> right_first(x, y, z, f, f', g, g', a, b) := ?
+check "… unless the later factor is pseudo (PS-fac)" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')^ps
+  : left_first(x, y, z, f, f', g, g', a, b) -> right_first(x, y, z, f, f', g, g', a, b) := ?
+
+-- ---------------------------------------------------------------------------
+-- Higher cells: congruence heads, composites in a hom, one layer at a time.
+
+check "a factor of a vertical composite" (x y : *) (f g h : x -> y) (a a' : f -> g) (m : a -> a') (b : g -> h)
+  : vcomp(a, b) -> vcomp(a', b) := rw(m)
+check "inside a whiskering inside a composite" (w x y : *) (k : w -> x) (f g h : x -> y) (a a' : f -> g) (m : a -> a') (b : g -> h)
+  : vcomp(whiskL(k, a), whiskL(k, b)) -> vcomp(whiskL(k, a'), whiskL(k, b)) := rw(m)
+check "a factor in a re-associated chain" (x y : *) (f g h i : x -> y) (a : f -> g) (b b' : g -> h) (m : b -> b') (c : h -> i)
+  : vcomp(vcomp(a, b), c) -> vcomp(a, vcomp(b', c)) := rw(m)
+-- beside a cell across an object no single head covers the context (the
+-- interchange there is directed): one congruence head per layer, and the
+-- interchanger closes the rest
+check "under a layering, then the interchanger" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a a2 : f -> f') (m : a -> a2) (b : g -> g')
+  : beta_first(a, b) -> alpha_first(a2, b) := rw(m)
+fail "… but not against the interchanger" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a a2 : f -> f') (m : a -> a2) (b : g -> g')
+  : alpha_first(a, b) -> beta_first(a2, b) := rw(m)
+check "… unless the later factor is pseudo" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a a2 : f -> f') (m : a -> a2) (b : g -> g')^ps
+  : alpha_first(a, b) -> beta_first(a2, b) := rw(m)
+
+-- the Gray hexagon of 03-gray-cube-eh by rw over its three interchangers,
+-- named without arguments (whole contexts as pattern variables)
+coh Wa (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g : a1 -> a2) (a3 : *) (h : a2 -> a3)
+  : comp3(f, g, h) -> comp3(f', g, h)
+coh Wb (a0 a1 : *) (f : a0 -> a1) (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h : a2 -> a3)
+  : comp3(f, g, h) -> comp3(f, g', h)
+coh Wc (a0 a1 : *) (f : a0 -> a1) (a2 : *) (g : a1 -> a2) (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : comp3(f, g, h) -> comp3(f, g, h')
+coh Iab (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h : a2 -> a3)
+  : vcomp(Wb(f, be, h), Wa(al, g', h)) -> vcomp(Wa(al, g, h), Wb(f', be, h))
+coh Iag (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g : a1 -> a2) (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : vcomp(Wc(f, g, ga), Wa(al, g, h')) -> vcomp(Wa(al, g, h), Wc(f', g, ga))
+coh Ibg (a0 a1 : *) (f : a0 -> a1) (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : vcomp(Wc(f, g, ga), Wb(f, be, h')) -> vcomp(Wb(f, be, h), Wc(f, g', ga))
+let hexm (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : vcomp(Wc(f, g, ga), vcomp(Wb(f, be, h'), Wa(al, g', h'))) -> vcomp(Wa(al, g, h), vcomp(Wb(f', be, h), Wc(f', g', ga)))
+  := rw(Ibg, Iag, Iab)
+
+-- ---------------------------------------------------------------------------
+-- Repeated atoms (external review point 4): the same BREP atom or cell at
+-- several positions. Rewriting every occurrence with one head makes Δ a
+-- loop, which is not a pasting context, so each occurrence is rewritten
+-- with its own head.
+
+check "one rec atom twice on a loop" (m : top -> N) : comp(succ, comp(add(m), add(m))) -> comp(comp(add(m), add(m)), succ)
+  := rw(add_s, add_s)
+check "one redex twice, both rewritten" (m : top -> N)
+  : comp(comp(succ, add(m)), comp(succ, add(m))) -> comp(comp(add(m), succ), comp(add(m), succ))
+  := rw(add_s(m), add_s(m))
+check "a loop cell at both positions" (x : *) (f g : x -> x) (a : f -> g) : comp(f, f) -> comp(g, g) := rw(a, a)
+fail "… at both positions at once is no cell (no horizontal composite)" (x : *) (f g : x -> x) (a : f -> g)
+  : comp(f, f) -> comp(g, g) := rw(a)
+check "a cell at two non-parallel positions of a 3-cell goal" (m : top -> N)
+    (c : comp(succ, add(m)) -> comp(add(m), succ)) (d : comp(add(m), succ) -> comp(succ, add(m))) (k : c -> c)
+  : vcomp(c, vcomp(d, c)) -> vcomp(c, vcomp(d, c)) := rw(k)
+
+-- ---------------------------------------------------------------------------
+-- Direction: a lax cell rewrites forward only.
+
+check "backwards with an inv cell" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a')^inv
+  : vcomp(a', id2(g)) -> a := rw(m)
+fail "backwards with a lax cell" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a')
+  : vcomp(a', id2(g)) -> a := rw(m)
+-- every cell into ℕ is inv (ℕ is a set, OBJ-k), so a β rewrites backwards
+check "β backwards into a set" (m : top -> N) : m -> comp(zero, add(m)) := rw(add_z(m))
+
+-- negative controls
+fail "a cell that occurs nowhere" (m n : top -> N) : comp(succ, add(m)) -> comp(add(m), succ) := rw(add_z(n))
+fail "a cell of the wrong dimension" (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) : comp(f, id(y)) -> g := rw(m)
+fail "what is left after the rewrites is not a coherence" (m : top -> N)
+  : comp(comp(zero, succ), add(m)) -> comp(comp(m, succ), succ) := rw(add_s(m))

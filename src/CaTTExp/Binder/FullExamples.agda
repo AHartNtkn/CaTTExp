@@ -226,8 +226,9 @@ _ = refl
 _ : ok (tyOf Γd (intro one (arr (arr ⋆ one LY) (var 1) (var 2)) (var 3))) ≡ false
 _ = refl
 
--- ε is stated on maps only.
-_ : ok (tyOf Γc (eps one αTy (var 3))) ≡ false
+-- ε on a cell is its naturality cylinder (ledger S64(c⁗)(iii); more in
+-- CaTTExp.Binder.FullCellsExamples).
+_ : ok (tyOf Γc (eps one αTy (var 3))) ≡ true
 _ = refl
 
 -- The property cell may mention only the point x: the identity 2-cell

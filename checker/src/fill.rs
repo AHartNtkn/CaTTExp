@@ -233,7 +233,7 @@ impl Checker {
     // β on paths (Q7.2).
 
     /// The atoms of a map, left to right (its strict normal form as a path).
-    fn path_of(&mut self, t: TmId) -> R<Vec<TmId>> {
+    pub(crate) fn path_of(&mut self, t: TmId) -> R<Vec<TmId>> {
         let p = self.nf(t)?;
         Ok(p.kids.iter().map(|k| k.objs[0]).collect())
     }
@@ -265,7 +265,7 @@ impl Checker {
         None
     }
 
-    fn path_term(&mut self, p: &[TmId]) -> R<TmId> {
+    pub(crate) fn path_term(&mut self, p: &[TmId]) -> R<TmId> {
         let mut acc = p[0];
         for &f in &p[1..] {
             acc = self.comp(acc, f)?;
@@ -274,7 +274,7 @@ impl Checker {
     }
 
     /// prefix ◃ cell ▹ suffix
-    fn whisk_path(&mut self, pre: &[TmId], cell: TmId, suf: &[TmId]) -> R<TmId> {
+    pub(crate) fn whisk_path(&mut self, pre: &[TmId], cell: TmId, suf: &[TmId]) -> R<TmId> {
         let mut c = cell;
         if !suf.is_empty() {
             let s = self.path_term(suf)?;
@@ -317,7 +317,7 @@ impl Checker {
 
     /// A 2-cell u → v between maps, by β on paths and one-head
     /// re-bracketings.
-    fn fill_beta(&mut self, b: TyId, u: TmId, v: TmId) -> R<TmId> {
+    pub(crate) fn fill_beta(&mut self, b: TyId, u: TmId, v: TmId) -> R<TmId> {
         let (pu, iu) = self.beta_steps(u)?;
         let (pv, iv) = self.beta_steps(v)?;
         if iu.is_empty() && iv.is_empty() {

@@ -417,7 +417,7 @@ module SubLawsGen (K B : Set)
                ≡ just (extcσ e)
     extDU-[] b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bθ , θ′)) tW ts tt′ tθ eW es et eθ e
       with if-just (overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ θ′ ∧ (B₁ ==Ty B₀) ∧
-                    (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ==Ty arr B₀ s′ t′)) e
+                    (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ==Ty arr B₀ s′ t′) ∧ etaOK b (dimT B₀)) e
     ... | p , refl rewrite untag-[] tW eW | untag-[] ts es | untag-[] tt′ et | untag-[] tθ eθ =
       if-true _ _
         (∧-i (bv-[]tm 0 none W′ (∧-l p))
@@ -428,7 +428,8 @@ module SubLawsGen (K B : Set)
         (∧-i (==Ty-[] B₁ B₀ σ (∧-l p₅))
         (∧-i (subst (λ X → T (X ==Ty arr ⋆ (W′ [ σ ]tm) (subOf (nOf b) (Tb [ σ ]tel)))) (baseT-[] B₀)
                     (==Ty-[] (baseT B₀) (arr ⋆ W′ (subOf (nOf b) Tb)) σ (∧-l p₆)))
-             (==Ty-[] Bθ (arr B₀ s′ t′) σ p₇))))))))
+             (∧-i (==Ty-[] Bθ (arr B₀ s′ t′) σ (∧-l p₇))
+                  (subst (λ k → T (etaOK b k)) (sym (dimT-[] B₀ σ)) (∧-r {Bθ ==Ty arr B₀ s′ t′} p₇))))))))))
       where
       p₁ = ∧-r {overΓ W′} p
       p₂ = ∧-r {overΓTy B₀} p₁

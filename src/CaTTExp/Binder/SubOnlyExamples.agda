@@ -30,14 +30,20 @@
 --   * the inverse laws of ε and η are typed at ε's and η's telescopes,
 --     ε's law is a 3-cell, the laws and ε, η are inv and intro is not,
 --     and a law at a telescope that is not ε's is rejected.
---   * the (higher) clause on 1-cells θ-style between maps W → Sub,
---     fixed boundary s, t, β : s ▹ ι ⇒ t ▹ ι in 𝒦(W, L): ⟨β⟩ into
+--   * the (higher) clause on k-cells between maps W → Sub, fixed
+--     boundary s, t, β : s ▹ ι ⇒ t ▹ ι in 𝒦(W, L). At k = 1: ⟨β⟩ into
 --     Core(L) typed when β is inv (premise mk^[inv] β, k = 1 > n = 0)
 --     and rejected otherwise; into Loc(L) (n = 1, k = 1) the same, the
 --     premise being the left whisker x ▹ β at a generic point x, inv;
 --     into Sub(L; ; ∅) always typed (no premises). εC, εC⁻, εC's left law
 --     typed and εC inv; ηC, ηC⁻, ηC's right law typed and inv; ⟨θ ▹ ι⟩
---     typed for θ : u ⇒ v between maps W → Core(L).
+--     typed for θ : u ⇒ v between maps W → Core(L). At Loc(L) both ηC
+--     and ⟨θ ▹ ι⟩ are rejected (k ≤ n: the hook does not see the premise
+--     x ▹ (θ ▹ ι); ledger S64(c⁗)(ii⁗)). The side condition rejects
+--     Sub(L; [inv]; inv) at k = 1 and Sub(L; [], [inv]; ∅) at k = 1
+--     (levels needing naturality components), even for β inv. At k = 2:
+--     Sub(L; [], [inv]; ∅) typed iff β inv, Loc(L) for any β, εC there
+--     typed and inv.
 --   * the constant has a closed type, so MarkSub and MarkRen hold for
 --     this kernel (markSub′, markRen′).
 ------------------------------------------------------------------------
@@ -53,7 +59,7 @@ open import CaTTExp.Binder.Signature
 open Signature 𝕊
 open import CaTTExp.Binder.CheckWith 𝕊 sideD mark
 open import CaTTExp.Binder.Laws 𝕊 using (Closed)
-open SC using (tag; comp; subOf; iotaOf; premEntriesOf; Base; baseOf; wh; introTelOf)
+open SC using (tag; comp; subOf; iotaOf; premEntriesOf; Base; baseOf; wh; whTy; introTelOf)
 
 tyOf : Ctx → Tm → Maybe Ty
 tyOf Γ t = infer Γ t >>= λ r → just (fst r)
@@ -327,8 +333,71 @@ _ : is-just (tyOf Γθc (bnd sEtaC 0 etaCTel ⟨⟩)) ∷ is-just (tyOf Γθc (b
   ∷ [] ≡ true ∷ true ∷ true ∷ true ∷ []
 _ = refl
 
--- SUB-η on cells is well formed: ⟨θ ▹ ι⟩ is typed (θ ▹ ι is inv by
--- (OBJ-1) at Core(L) and whiskering)
+-- SUB-η on cells is well formed at Core(L): ⟨θ ▹ ι⟩ is typed (θ ▹ ι is
+-- inv by (OBJ-1) at Core(L) and whiskering)
 _ : is-just (tyOf Γθc (introCAt sIntroC 0 TbC W (arr ⋆ W CoreL) (var 5) (var 6)
                         (wh (var 7) (arr (arr ⋆ W CoreL) (var 5) (var 6)) L ιC))) ≡ true
+_ = refl
+
+-- ηC is not a former where ⟨θ ▹ ι⟩ is not typable: at Loc(L) (k = 1 ≤
+-- n = 1) its premise would be x ▹ (θ ▹ ι), which the term hook does not
+-- see (x ▹ θ is a 1-cell between points of Loc(L), so (x ▹ θ) ▹ ι is
+-- inv by SUB-mark); for θ not marked, ⟨θ ▹ ι⟩ and ηC are both rejected
+-- there (ledger S64(c⁗)(ii⁗)).
+Γθl : Ctx
+Γθl = Γ ▸ arr ⋆ W LocL ▸ arr ⋆ W LocL ▸ arr (arr ⋆ W LocL) (var 5) (var 6)
+
+etaCTelL : Ctx
+etaCTelL = TbL ▸ tag ⋆ W ▸ tag (arr ⋆ W LocL) (var 5) ▸ tag (arr ⋆ W LocL) (var 6)
+               ▸ tag (arr (arr ⋆ W LocL) (var 5) (var 6)) (var 7)
+
+_ : is-just (tyOf Γθl (bnd sEtaC 1 etaCTelL ⟨⟩))
+  ∷ is-just (tyOf Γθl (introCAt sIntroC 1 TbL W (arr ⋆ W LocL) (var 5) (var 6)
+                        (wh (var 7) (arr (arr ⋆ W LocL) (var 5) (var 6)) L ιL)))
+  ∷ [] ≡ false ∷ false ∷ []
+_ = refl
+
+-- The side condition rejects the cases needing naturality components.
+-- Sub(L; [inv]; inv): k = 1 ≤ n = 1 with an inv tail, rejected even for
+-- β inv.
+TbI TbR : Ctx
+TbI = ε ▸ tag ⋆ one ▸ tag ⋆ L ▸[ minv ∷ [] ] tag ⋆ one ▸[ minv ∷ [] ] tag ⋆ L
+-- Sub(L; [], [inv]; ∅): n = 2, level 2 restricted
+TbR = ε ▸ tag ⋆ one ▸ tag ⋆ L ▸ tag ⋆ one ▸[ minv ∷ [] ] tag ⋆ one ▸ tag ⋆ L
+
+SubI ιI SubR ιR : Tm
+SubI = subOf 1 TbI
+ιI   = iotaOf 1 TbI
+SubR = subOf 2 TbR
+ιR   = iotaOf 2 TbR
+
+_ : tyOf Γ SubI ∷ tyOf Γ SubR ∷ [] ≡ just ⋆ ∷ just ⋆ ∷ []
+_ = refl
+
+_ : is-just (tyOf (cellsCtx SubI ιI (minv ∷ [])) (introCAt sIntroC 1 TbI W (arr ⋆ W SubI) (var 5) (var 6) (var 7)))
+  ∷ is-just (tyOf (cellsCtx SubR ιR (minv ∷ [])) (introCAt sIntroC 2 TbR W (arr ⋆ W SubR) (var 5) (var 6) (var 7)))
+  ∷ [] ≡ false ∷ false ∷ []
+_ = refl
+
+-- 2-cells: Γ, u v : W → S, f g : u ⇒ v, β : f ▹ ι ⇛ g ▹ ι (marked ms)
+cells2Ctx : Tm → Tm → List Mark → Ctx
+cells2Ctx S ι ms =
+  Γ ▸ arr ⋆ W S ▸ arr ⋆ W S ▸ arr (arr ⋆ W S) (var 5) (var 6) ▸ arr (arr ⋆ W S) (var 5) (var 6)
+    ▸[ ms ] whTy (arr (arr (arr ⋆ W S) (var 5) (var 6)) (var 7) (var 8)) L ι
+
+intro2 : Nat → Ctx → Tm → Tm
+intro2 n Tb S = introCAt sIntroC n Tb W (arr (arr ⋆ W S) (var 5) (var 6)) (var 7) (var 8) (var 9)
+
+-- Sub(L; [], [inv]; ∅) at k = 2 = n: premise x ▹ β inv, so typed iff β
+-- inv; Loc(L) at k = 2 > n = 1, τ = ∅: no premise, any β
+_ : is-just (tyOf (cells2Ctx SubR ιR (minv ∷ [])) (intro2 2 TbR SubR))
+  ∷ is-just (tyOf (cells2Ctx SubR ιR []) (intro2 2 TbR SubR))
+  ∷ is-just (tyOf (cells2Ctx LocL ιL []) (intro2 1 TbL LocL))
+  ∷ [] ≡ true ∷ false ∷ true ∷ []
+_ = refl
+
+-- εC at k = 2 (Loc(L)) and its inv mark
+_ : is-just (tyOf (cells2Ctx LocL ιL []) (introCAt sEpsC 1 TbL W (arr (arr ⋆ W LocL) (var 5) (var 6)) (var 7) (var 8) (var 9)))
+  ∷ mark (cells2Ctx LocL ιL []) minv (introCAt sEpsC 1 TbL W (arr (arr ⋆ W LocL) (var 5) (var 6)) (var 7) (var 8) (var 9))
+  ∷ [] ≡ true ∷ true ∷ []
 _ = refl

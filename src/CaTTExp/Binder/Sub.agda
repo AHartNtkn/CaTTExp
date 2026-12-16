@@ -72,6 +72,13 @@
 --     unsoundly (ledger S64(c⁗)(ii⁗), open). That "β inv ⇒ every
 --     component of β invertible" is Lemma L (notes/grpd-locality.md
 --     §9.3′ Q1, sketch; notes/groupoid-core.md §2.2), not checked here.
+--   * ηC, ηC⁻ and their laws are formers only for k > n (etaOK). Their
+--     result type mentions ⟨θ ▹ ι⟩, which is not judged when ηC is typed
+--     (as for η); for k > n its premise is β inv (θ ▹ ι is inv by SUB-grpd
+--     and whiskering) or none, and SubOnlyExamples types it at Core(L).
+--     For k ≤ n its premise is mk^{ms_k}(x ▹ (θ ▹ ι)), which the term
+--     hook does not recognise (it sees (x ▹ θ) ▹ ι), so ηC is not a
+--     former there (ledger S64(c⁗)(ii⁗)).
 --   * Only built-in closed marks (sublists of [inv]) are accepted.
 --   * SUB-η's result type mentions ⟨ι ∘ f⟩, whose premises are not
 --     judged when η is typed (the checker does not check result types);
@@ -414,6 +421,12 @@ module SubConstruction (K B : Set)
     then not (isInvTail (Base.tail b)) ∧ allNull (dropL k (Base.prof b))
     else true
 
+  -- ηC, ηC⁻ and their laws only where ⟨θ ▹ ι⟩ is typable: k > n, so
+  -- its premise is β inv or none. At k ≤ n the premise is a left whisker
+  -- x ▹ (θ ▹ ι), which the term hook does not see (ledger S64(c⁗)(ii⁗)).
+  etaOK : Base → Nat → Bool
+  etaOK b k = not (k <ℕ suc (nOf b))
+
   -- the premise entries of β : Bβ (a cell of level k over maps W → L)
   -- at position o
   cellPremAt : Nat → Base → Tm → Ty → Tm → Nat → Es
@@ -463,7 +476,7 @@ module SubConstruction (K B : Set)
   extDU : Base → Ctx → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe ExtC
   extDU b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bθ , θ′)) =
     if overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ θ′ ∧ (B₁ ≈Ty B₀) ∧
-       (baseT B₀ ≈Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ≈Ty arr B₀ s′ t′)
+       (baseT B₀ ≈Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ≈Ty arr B₀ s′ t′) ∧ etaOK b (dimT B₀)
     then just (extc b Tb W′ B₀ s′ t′ θ′) else nothing
   extDU _ _ _ _ _ _ = nothing
 

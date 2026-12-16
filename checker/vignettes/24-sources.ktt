@@ -61,7 +61,7 @@ check "the cone rule at a colimit source" (C D : *) (c : Sum(top, C) -> C) (d : 
 -- a colimit whose operations themselves have composite sources
 let Ln (P : *) := Mu{ (X : *) (o : Sum(top, tensor(P, X)) -> X) }
 check "a colimit of a ⊗ in a source forms" (P : *) : * := Ln(P)
-fail "a colimit with X in an operation's target is not a source" : *
+fail "an inner μ with X as an operation's target is not even well-formed (its own formation rejects it)" : *
   := Mu{ (X : *) (o : Mu{ (Y : *) (f : Y -> X) } -> X) }
 
 -- the old controls still hold: X-dependent diagram arrows have no action yet

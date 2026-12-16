@@ -442,6 +442,7 @@ impl Checker {
             }
             Tm::Beta(b, i, _, _, _, g) => out.push_str(&format!("beta{}(B{}, {})", if *i { "'" } else { "" }, b, g)),
             Tm::BetaC(b, i, _, _, _) => out.push_str(&format!("betaC{}(B{})", if *i { "'" } else { "" }, b)),
+            Tm::BetaCL(b, i, _, _, g) => out.push_str(&format!("betaC{}(B{}, {})", if *i { "'" } else { "" }, b, g)),
             Tm::Eta(b, i, f) => {
                 out.push_str(&format!("eta{}(B{}; ", if *i { "'" } else { "" }, b));
                 self.pp_into(*f, out, depth + 1);
@@ -1322,6 +1323,38 @@ impl Checker {
                 }
                 Ok(if inv { self.st.arr(tl, r, l) } else { self.st.arr(tl, l, r) })
             }
+            Tm::BetaCL(b, inv, w, c, g) => {
+                // β on a 2-cell between cones of a limit, at an object entry g
+                // (S74(a)): the cylinder of the component m_g along β,
+                //   (Λm ▹ π_g) · β_{c'}(g)  ⇛  β_c(g) · m_g,
+                // the J2 comparison of spec §6.2 at an object generator read
+                // through β. Object entries only.
+                let lc = self.st.tm(Tm::LamC(b, w, c.clone()));
+                self.infer(lc)?;
+                let (ctx, _) = match self.st.breps.get(b).clone() {
+                    Brep::Lim(ctx, th) => (ctx, th),
+                    _ => return Err("betaC with a cone triple is for limits".into()),
+                };
+                let es = self.st.ctxs.get(ctx).clone();
+                let n = es.len();
+                let e = es.get(g as usize).ok_or("β component out of range")?;
+                if !matches!(self.st.tyd(e.ty), Ty::Star) {
+                    return Err("β on cells over a limit is at object entries only in this slice".into());
+                }
+                let (c1, c2) = (c[..n].to_vec(), c[n..2 * n].to_vec());
+                let pg = self.st.tm(Tm::Pi(b, vec![], g));
+                let wr = self.whisk_r(lc, pg)?;
+                let b2 = self.st.tm(Tm::Beta(b, false, vec![], w, c2, g));
+                let b1 = self.st.tm(Tm::Beta(b, false, vec![], w, c1, g));
+                let l = self.comp(wr, b2)?;
+                let r = self.comp(b1, c[2 * n + g as usize])?;
+                let tl = self.infer(l)?;
+                let tr = self.infer(r)?;
+                if tl != tr {
+                    return Err("internal: β on cells over a limit is ill-typed".into());
+                }
+                Ok(if inv { self.st.arr(tl, r, l) } else { self.st.arr(tl, l, r) })
+            }
             Tm::Eta(b, inv, f) => {
                 self.check_brep(b)?;
                 if self.lim_dim2(b) {
@@ -2102,7 +2135,7 @@ impl Checker {
                 }
             }
             Tm::Des(_, _) => true, // (DES-inv)
-            Tm::Beta(..) | Tm::BetaC(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks
+            Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks
             // ε of (GB-cut_{ρ,0}) is invertible (chapter 8 §8.3)
             Tm::MM(Mm::CutE(_), _) => true,
             // DESC₀: the square is invertible

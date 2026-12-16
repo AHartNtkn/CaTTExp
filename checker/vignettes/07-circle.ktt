@@ -1,0 +1,35 @@
+-- Vignette 7. A higher inductive object: the directed loop
+-- S := ∀(X, b : ⊤ → X, l : b ⇒ b).X, and the groupoidal circle S¹ with l
+-- marked inv. Generic cells are Λ on the cell variables; recursion is the leg;
+-- β on cells is the cylinder of the loop along the leg.
+import "prelude.ktt"
+
+let top := Lim{ | }
+let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
+let base : top -> S := Lam(S; top; b)
+let loop : base -> base := LamC(S; top; l)
+
+-- recursion into any object with a point and an endo-2-cell on it
+let srec (A : *) (a : top -> A) (p : a -> a) : S -> A := rec(S; A, a, p)
+check "β at the point" (A : *) (a : top -> A) (p : a -> a) : comp(base, srec(A, a, p)) -> a
+  := beta(S; A, a, p; top; b)
+check "β at the loop: a 3-cell" (A : *) (a : top -> A) (p : a -> a)
+  : vcomp(whiskR(loop, srec(A, a, p)), beta(S; A, a, p; top; b)) -> vcomp(beta(S; A, a, p; top; b), p)
+  := betaC(S; A, a, p; top; l)
+
+-- the directed loop is not invertible
+fail "the directed loop has no inverse" : base -> base := inv_l(loop)
+
+-- the circle: l marked inv; its generic loop is inv by BREP-mark
+let S1 := Mu{ (X : *) (b : top -> X) (l : b -> b)^inv }
+let base1 : top -> S1 := Lam(S1; top; b)
+let loop1 : base1 -> base1 := LamC(S1; top; l)
+check "loop⁻¹" : base1 -> base1 := inv_l(loop1)
+check "loop ; loop⁻¹ ⇒ id" : vcomp(loop1, inv_r(loop1)) -> id2(base1) := inv_rho(loop1)
+fail "recursion out of S¹ needs an invertible cell" (A : *) (a : top -> A) (p : a -> a) : S1 -> A := rec(S1; A, a, p)
+
+-- out of the slice: uniqueness out of S or S¹ (the cone rule) needs model
+-- morphisms with a 3-cell at l, which this slice does not have (ledger S52(b3))
+fail "cone rule with a cell variable" (A : *) (a : top -> A) (p : a -> a)^inv (h : S1 -> A) (c : comp(base1, h) -> a)^inv
+  : comp(rec(S1; S1, base1, loop1), h) -> rec(S1; A, a, p)
+  := cone(S1; S1, base1, loop1; A, a, p; h; c)

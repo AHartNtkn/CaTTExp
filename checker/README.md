@@ -40,7 +40,11 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   full-support clause (review `notes/reviews/kernel-checker-2026-12-16.md`,
   K-R1). `src/gray.rs` follows `Gray/Support.agda` otherwise.
 - **Marks** (spec §3.2–3.3). Cell marks `inv`, `ps`; object marks
-  `grpd k`, `trunc n`, `linv p` with their entailments. Clauses (COH-inv),
+  `grpd k`, `trunc n`, `linv p` with their entailments. `trunc n` is
+  defined (S74, spec §9.1): a declared `(C : *)^{trunc n}` also binds
+  `fill_C : u₀ → v₀` over P_{n+2}(C) (and `ctr_C` at n = −2), and every
+  accepted trunc claim comes with a witness whose type is re-checked
+  (`notes/kernel-checker.md` K16; n ≤ 1). Clauses (COH-inv),
   (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (OBJ-k), (OBJ-seg),
   (INV⇒PS), (DES-inv), (LAM-inv). Substitution must preserve marks. The
   pure-term verdicts are cross-checked against `Gray/MarksG ∅ ccV`.

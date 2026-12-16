@@ -69,7 +69,7 @@ markVar = MK.markVar
 -- The interface facts.
 
 fstab : MS.FormerStable
-fstab _ _ _ _ = refl
+fstab _ _ _ _ _ = refl
 
 fistab : MS.FormerInvStable
 fistab _ ()

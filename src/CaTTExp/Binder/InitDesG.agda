@@ -64,13 +64,13 @@ laws : BinderLaws
 laws = O.laws
 
 fstab : MS.FormerStable
-fstab (ini μ)    y Δ σ = O.marksAt-[] Δ σ y
-fstab (ini η)    y Δ σ = O.marksAt-[] Δ σ y
-fstab (ini rec)  y Δ σ = refl
-fstab (ini recY) y Δ σ = refl
-fstab (ini uni)  y Δ σ = refl
-fstab (ini uniY) y Δ σ = refl
-fstab (dz _)     y Δ σ = refl
+fstab (ini μ)    y Δ σ _ = O.marksAt-[] Δ σ y
+fstab (ini η)    y Δ σ _ = O.marksAt-[] Δ σ y
+fstab (ini rec)  y Δ σ _ = refl
+fstab (ini recY) y Δ σ _ = refl
+fstab (ini uni)  y Δ σ _ = refl
+fstab (ini uniY) y Δ σ _ = refl
+fstab (dz _)     y Δ σ _ = refl
 
 fistab : MS.FormerInvStable
 fistab _ ()

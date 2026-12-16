@@ -1679,7 +1679,7 @@ impl Checker {
     }
 
     /// Open a 2-cell body over a Mu and return its two ends, closed.
-    fn body_cell_ends(&mut self, b: BrepId, w: TmId, gam: TmId) -> R<(TmId, TmId)> {
+    pub fn body_cell_ends(&mut self, b: BrepId, w: TmId, gam: TmId) -> R<(TmId, TmId)> {
         let gens = self.brep_gens[&b].clone();
         let gt = self.gens_tm(b)?;
         let g = self.st.open_tm(gam, &gt);

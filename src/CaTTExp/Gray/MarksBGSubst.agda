@@ -151,8 +151,11 @@ ps-inv Γ (bnd b y Δ ts)        p = ∨-r p
 ------------------------------------------------------------------------
 -- Marked substitutions.
 
+-- Stability is asked at locally closed substitutions only (typed
+-- substitutions and renamings are: `Resp.r-lc`), so a former clause
+-- may read a telescope's bound variables, which such a σ cannot create.
 FormerStable : Set
-FormerStable = ∀ b y Δ σ → formerMarks b y (Δ [ σ ]tel) ≡ formerMarks b y Δ
+FormerStable = ∀ b y Δ σ → LC σ → formerMarks b y (Δ [ σ ]tel) ≡ formerMarks b y Δ
 
 FormerInvStable : Set
 FormerInvStable = ∀ {Γ Δ σ b y Θ ts js js'} → Pw IP≤ js js' →
@@ -164,20 +167,21 @@ record Resp (Γ Δ : Ctx) (σ : Sub) : Set where
     r-ps   : ∀ x → T (mps ∈M marksAt Γ x)  → T (jps  (judge Δ (lookupₛ σ x)))
     r-grpd : ∀ h x → T (anyM (grpdLe h) (marksAt Γ x)) → T (isGrpd Δ h (lookupₛ σ x))
     r-trunc : ∀ k x → T (anyM (truncAt k) (marksAt Γ x)) → T (truncOK Δ k (lookupₛ σ x))
+    r-lc    : LC σ
 open Resp public
 
 module _ (fstab : FormerStable) {Γ Δ σ} (r : Resp Γ Δ σ) where
 
   isGrpd-[] : ∀ h c → isGrpd Γ h c ⇒B isGrpd Δ h (c [ σ ]tm)
   isGrpd-[] h (var C)        p = r-grpd r h C p
-  isGrpd-[] h (bnd b y Θ ts) p rewrite fstab b y Θ σ = p
+  isGrpd-[] h (bnd b y Θ ts) p rewrite fstab b y Θ σ (r-lc r) = p
   isGrpd-[] h (bvar _ _)     ()
   isGrpd-[] h (coh _ _ _)    ()
   isGrpd-[] h (cst _)        ()
 
   truncOK-[] : ∀ k c → truncOK Γ k c ⇒B truncOK Δ k (c [ σ ]tm)
   truncOK-[] k (var C)        p = r-trunc r k C p
-  truncOK-[] k (bnd b y Θ ts) p rewrite fstab b y Θ σ = p
+  truncOK-[] k (bnd b y Θ ts) p rewrite fstab b y Θ σ (r-lc r) = p
   truncOK-[] k (bvar _ _)     ()
   truncOK-[] k (coh _ _ _)    ()
   truncOK-[] k (cst _)        ()
@@ -304,7 +308,7 @@ module Theorem (closed : Closed) (laws : BinderLaws) (fstab : FormerStable)
       inv-part : objRule Γ (just A′) ⇒B objRule Δ (just A′)
       inv-part q = subst (λ X → T (objRule Δ (just X))) e (objRule-[] fstab r A′ q)
     judge-[] {Γ} {Δ} {bnd b y Θ ts} {_} {σ} (bnd-wf sc lcΘ w ok as) sd r
-      rewrite fstab b y Θ σ = inv-part , ps-part
+      rewrite fstab b y Θ σ (SubD.lc sd) = inv-part , ps-part
       where
       ms = formerMarks b y Θ
       lσ = SubD.lc sd

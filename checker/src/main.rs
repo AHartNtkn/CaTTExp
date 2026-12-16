@@ -9,6 +9,7 @@ mod kexport;
 mod dagx;
 mod insert;
 mod fill;
+mod rewrite;
 mod syntax;
 
 use std::time::Instant;
@@ -33,7 +34,7 @@ fn main() {
 fn real_main() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--hole-sweep] [--section-all] [--raw-print] [--unseal] [--seal-all] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
+        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--hole-sweep] [--goals] [--rw-sweep] [--section-all] [--raw-print] [--unseal] [--seal-all] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
         return 2;
     }
     let quiet = args.iter().any(|a| a == "--quiet");
@@ -56,6 +57,8 @@ fn real_main() -> i32 {
         el.sweep = args.iter().any(|a| a == "--hole-sweep");
         el.section_all = args.iter().any(|a| a == "--section-all");
         el.ck.raw_print = args.iter().any(|a| a == "--raw-print");
+        el.goals = args.iter().any(|a| a == "--goals");
+        el.rw_sweep = args.iter().any(|a| a == "--rw-sweep");
         el.unseal = args.iter().any(|a| a == "--unseal");
         el.seal_all = args.iter().any(|a| a == "--seal-all");
         let t0 = Instant::now();
@@ -151,6 +154,9 @@ fn real_main() -> i32 {
             } else if r.inserted > 0 {
                 println!("    └ {} coherence head{} inserted (T₁), re-checked by the kernel", r.inserted, if r.inserted == 1 { "" } else { "s" });
             }
+            if r.rewrites > 0 {
+                println!("    └ {} cell{} applied by rw, re-checked by the kernel", r.rewrites, if r.rewrites == 1 { "" } else { "s" });
+            }
             if r.curried > 0 {
                 println!("    └ {} currying step{} inserted (Q8.3), re-checked by the kernel", r.curried, if r.curried == 1 { "" } else { "s" });
             }
@@ -183,6 +189,16 @@ fn real_main() -> i32 {
                 }
             }
             println!("sweep {}: {} sites, {:?}", f, el.sweep_out.len(), tally);
+        }
+        if el.rw_sweep {
+            let (mut n, mut okc, mut okn) = (0, 0, 0);
+            for (item, k, vs) in &el.rw_sweep_out {
+                n += 1;
+                if vs[0] == "cells: ok" { okc += 1; }
+                if vs[1] == "names: ok" || (vs[1] == "names: same as cells" && vs[0] == "cells: ok") { okn += 1; }
+                println!("rw-sweep {} [{} cell{}]: {}", item, k, if *k == 1 { "" } else { "s" }, vs.join("; "));
+            }
+            println!("rw-sweep {}: {} items, {} re-proved by rw over their cells, {} by lemma names", f, n, okc, okn);
         }
         if fails > 0 {
             all_ok = false;

@@ -62,6 +62,17 @@ import CaTTExp.Gray.Biclosed.SemHere
 import CaTTExp.Gray.Biclosed.Soundness
 import CaTTExp.Gray.Biclosed.Poset
 import CaTTExp.Gray.Biclosed.PosetModel
+-- Theorem S with inv read as strictly invertible (ledger C5b)
+import CaTTExp.Gray.Biclosed.Inv.CellStr
+import CaTTExp.Gray.Biclosed.Inv.Facts
+import CaTTExp.Gray.Biclosed.Inv.Sem
+import CaTTExp.Gray.Biclosed.Inv.SemComp
+import CaTTExp.Gray.Biclosed.Inv.SemHere
+import CaTTExp.Gray.Biclosed.Inv.Soundness
+import CaTTExp.Gray.Biclosed.Disc
+import CaTTExp.Gray.Biclosed.DiscModel
+import CaTTExp.Gray.Biclosed.Inv.DiscCells
+import CaTTExp.Gray.Biclosed.Inv.Example
 import CaTTExp.Gray.Biclosed.DirEnv
 import CaTTExp.Gray.Biclosed.D7g
 import CaTTExp.Gray.Biclosed.Mirror

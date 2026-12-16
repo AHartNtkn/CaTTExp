@@ -21,6 +21,8 @@ cargo build --release
 ./target/release/kcheck --unseal FILE                    # unfold every sealed head and re-check (S76)
 ./target/release/kcheck --seal-all FILE                  # seal every typed let at once (where do proofs use unfoldings?)
 ./target/release/kcheck --hole-sweep FILE                # replace each derivable cell by a hole, one at a time (S73(a))
+./target/release/kcheck --goals FILE                     # a goal display for every hole, a calc trace for every rw (S75)
+./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
 ./cross-check.sh                                      # run the Agda cross-check (≈ 2.5 min)
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```
@@ -133,6 +135,16 @@ end S
     the marks allow it, or by a named coherence whose type is an instance of
     the hole's. Its type comes from the check or typed `let`, from the other
     arguments of a head or `let`, or from a BREP former's typing rule.
+  - `rw(c1, …, cn)` at a goal u → v (S75, `notes/directed-rewriting.md`)
+    applies each non-coherence cell (β, η, a cone, a lemma, a cell
+    variable) at an occurrence inside an end: a subterm (one congruence
+    head, or one per layer), or modulo bracketing and units a subpath of a
+    map or a run of factors of a vertical composite; forward at the source,
+    forward into the target, and backwards (`inv_l`) only when the marks
+    make the cell invertible. What is left is closed by the hole filler. A
+    `let` or coherence named without arguments is a pattern whose
+    parameters are found by matching. In an argument whose target is not
+    fixed, `rw` rewrites forward from the source.
   - `match B { op => value | … }` at a type `B -> A` is `rec(B; A, values…)`
     (Q7.2 B); computation cells are then holes.
   - `fam S { op => v | … }` is DESC₀'s `glue(S; …)` (Q9.3 B, discrete S): v
@@ -144,7 +156,7 @@ end S
 
 - `src/`: `syntax.rs` (hash-consed store, substitution, binders by
   de Bruijn depth), `gray.rs` (𝔉 side condition), `pasting.rs`,
-  `check.rs` (typing, marks, BREP), `elab.rs` (surface of this tool), `insert.rs` (T₁), `fill.rs` (holes, β on paths, strict normal forms),
+  `check.rs` (typing, marks, BREP), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
   `parse.rs`, `stats.rs` (DAG and tree sizes), `agda.rs` (export).
 - `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and
   Eckmann–Hilton; limits; ℕ; ℤ; the circle, with uniqueness out of S¹), the
@@ -153,7 +165,7 @@ end S
   `12-nat-insert`, which is `05-nat` without its hand-written coherences),
   binary trees (`13-trees`), 2-dimensional limit diagrams
   (`14-diagrams`) multimaps (`15-multimaps`), descent (`16-desc`) and the
-  surface producers (`17-producers`: holes, `match`, `fam`), truncation as data (`18-trunc-defined`, S74(a)), sealed definitions (`19-opaque`, and `20-opaque-refactor`, the same client over a second implementation of addition; shared files in `vignettes/opaque/`), each with negative controls.
+  surface producers (`17-producers`: holes, `match`, `fam`), truncation as data (`18-trunc-defined`, S74(a)), sealed definitions (`19-opaque`, and `20-opaque-refactor`, the same client over a second implementation of addition; shared files in `vignettes/opaque/`) and directed rewriting (`21-rewrite`), each with negative controls
 - `bench/gen.py`: scaling families (n-ary associativity, padded interchanger,
   ℕ addition by b β-steps).
 - `agda/`: the Agda library for the generated cross-check module.

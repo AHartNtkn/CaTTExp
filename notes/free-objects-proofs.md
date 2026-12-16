@@ -310,9 +310,9 @@ Admissibility closed under substitution then needs nothing further, since the de
 Not in Agda:
 - the Gray tensor and closures of *arbitrary* strict ω-categories (the repository has ν(K ⊗ L) for Steiner complexes only);
 - κ_Θ;
-- the induction of Theorem S over the biclosed kernel (`Gray/Biclosed`).
+- the induction of Theorem S over the biclosed kernel (`Gray/Biclosed`) for the L-core coh terms and the marking rules, which the Agda syntax does not have.
 
-These are the remaining formal steps (ledger C5b).
+The induction for the biclosed fragment is in Agda, for every model of `Model.agda`, in two readings of inv: flat (`Soundness.agda`) and strictly invertible as above (`Inv/Soundness.agda`, 2026-12-16, for models carrying the cell ω-category structure `Inv/CellStr`, with c = r⁻¹(b̂) and ε the identity on b̂). The strict reading needs glue's collars at the gap of the glued level, which the checker now requires. A concrete model of the strict reading with non-identity invertible cells is `DiscModel` / `Inv/DiscCells`; the cell structure on 𝔖̂ is not yet in Agda (ledger C5b′). The other items are the remaining formal steps (ledger C5b).
 
 ### 5.5 No reverse cells for directed biclosed instances (D7g): proved for generic contexts, in 𝔖
 

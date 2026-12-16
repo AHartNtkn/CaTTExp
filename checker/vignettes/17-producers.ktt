@@ -52,16 +52,17 @@ check "pseudo naturality as a hole" (T B C : *) (x y : T -> B) (u : x -> y) (F G
 -- no horizontal composite: the two ends have different normal forms
 fail "no hole for a horizontal composite" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
   : comp(f, g) -> comp(f', g') := ?
--- a named coherence at a composite argument (Q5.1 C: names and holes).
--- The one-head generalisation of this gap opens up vcomp(al, be), whose
--- support (F → G → F) is not a pasting context, so it fails; the named
--- head `ich` matches the hole's type at a := u, b := vcomp(al, be).
-fail "a composite argument, before ich is named" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G) (be : G -> F)
+-- a composite argument: the one-head generalisation keeps the maximal
+-- subterms common to both sides whole (T₁'s retry, checker thread b5187ef),
+-- so vcomp(al, be), whose support F → G → F is not a pasting context, is one
+-- variable of the head
+check "a composite argument, one head" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G) (be : G -> F)
   : first_b(u, vcomp(al, be)) -> first_a(u, vcomp(al, be)) := ?
+-- a named coherence (Q5.1 C) gives the same term when it is declared
 coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
   : first_b(a, b) -> first_a(a, b)
-check "a composite argument, after ich is named" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G) (be : G -> F)
-  : first_b(u, vcomp(al, be)) -> first_a(u, vcomp(al, be)) := ?
+check "the hole is ich at that argument" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G) (be : G -> F)
+  : first_b(u, vcomp(al, be)) -> first_a(u, vcomp(al, be)) := ich(u, vcomp(al, be))
 fail "different normal forms" (x y : *) (f g : x -> y) : f -> g := ?
 
 -- ---------------------------------------------------------------------------

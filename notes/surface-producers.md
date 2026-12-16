@@ -25,7 +25,7 @@ Examples from `17-producers.ktt`, each a kernel verdict on the filled term:
 - `vcomp3(?, whiskL(f, whiskR(a, k)), ?)` at `comp(comp(f, g), k) -> comp(f, comp(h, k))`: the expected type and the middle argument fix both holes' types (two re-bracketings).
 - `then(?, b)` with `then` a `let`: the parameters are solved from b's type and the expected type.
 - Lax naturality `first_b(u, al) -> first_a(u, al) := ?` is the interchanger (operation case). Its reverse is refused: the hole report says the one-head fill exists for the reversed type but is not invertible. With `al^ps` the same hole is filled by `inv_l` of the interchanger, by (PS-fac).
-- `first_b(u, vcomp(al, be)) -> first_a(u, vcomp(al, be)) := ?` fails before `ich` is declared: the generalisation opens up `vcomp(al, be)`, whose support F → G → F is not a pasting context. After `coh ich …` it is filled by `ich(u, vcomp(al, be))`, the named head matched at a composite argument. This is the practical case for Q5.1 C over B alone: a named construction covers instances the one-head generalisation over atoms overshoots.
+- `first_b(u, vcomp(al, be)) -> first_a(u, vcomp(al, be)) := ?` first failed: the generalisation opened up `vcomp(al, be)`, whose support F → G → F is not a pasting context, and only the named head `ich` filled it. After this was reported, the checker thread made T₁ retry with the maximal subterms common to both sides kept whole (b5187ef), and one head fills it now. The named-head step (Q5.1 C) stays as the last resort; in the vignettes it is no longer reached.
 - `comp(f, g) -> comp(f', g') := ?` is refused with "strict normal forms [f ;0 g] and [f' ;0 g'], different": there is no horizontal composite.
 
 ## 3. Lifts by pattern matching, β inserted (Q7.2 B)
@@ -56,19 +56,19 @@ check "the fibre over true is P" (P Q : *) : P -> pb(famp(Code(P, Q)), true) := 
 |---|---|---|---|
 | 01 coherence | 2 | 2 | 0 |
 | 02 lax naturality | 2 | 0 | 2 |
-| 03 Gray cube, EH | 14 | 2 (one by name) | 12 |
+| 03 Gray cube, EH | 14 | 2 | 12 |
 | 04 limits | 15 | 15 | 0 |
 | 05 ℕ | 13 | 13 | 0 |
 | 06 ℤ | 5 | 5 | 0 |
 | 07 circle | 0 | 0 | 0 |
-| 08 marks | 21 | 7 (three by name) | 14 |
+| 08 marks | 21 | 7 | 14 |
 | 09 (LAM-inv) | 9 | 9 | 0 |
 | 10 surface | 5 | 5 | 0 |
-| 11 insertion | 2 | 2 | 0 |
+| 11 insertion | 3 | 3 | 0 |
 | 12 ℕ with insertion | 5 | 5 | 0 |
-| **total** | **93** | **65** | **28** |
+| **total** | **94** | **66** | **28** |
 
-- **Every site where a hole can have a type was filled: 65 of 65.** Four needed a named head: the cube at composite arguments (03) and the inverted cube under marks (08 ×3), where the one-head generalisation runs past T₁'s leaf budget (4096 leaf occurrences, counted on the tree, not the DAG). The fills include β on paths inside the legs of vignette 4's swap ; swap ⇒ id, the unitor under ℕ's binder in vignette 5's step 3, and η's maps.
+- **Every site where a hole can have a type was filled: 66 of 66.** The fills include β on paths inside the legs of vignette 4's swap ; swap ⇒ id, the unitor under ℕ's binder in vignette 5's step 3, and η's maps. In the first run four of them (the cube at composite arguments in 03, the inverted cubes in 08) needed a named head, because T₁'s generalisation ran past its leaf budget; after the checker thread's fix (b5187ef, common maximal subterms kept whole) one head fills them.
 - **The other 28 are in `let`s without a declared type** whose position the rest of the body does not fix (the hexagons of 03, the marked variants in 08, `nat` and a padded layering in 02). There the body is the statement, so a hole has nothing to be filled at. That is what an untyped `let` means, not a gap of the producer.
 - Before the former rules were added (first run of the sweep), 17 sites inside BREP formers had no type: 5 under an initial model's binder, 7 maps of `eta`/`eta'`, 4 maps in a limit `LamC`'s lists, 1 cell of a limit β's cone. All 17 are filled now; the one-head step works under the binder because the elaborator fills the body over the generic variables before closing it.
 
@@ -78,4 +78,4 @@ check "the fibre over true is P" (P Q : *) : P -> pb(famp(Code(P, Q)), true) := 
 2. ~~Holes whose type needs another hole's type first~~: `vcomp(LamC(N; N; ?), eta(N; ?))` now fills (η's map is read off the one end the expected type fixes, then the unitor's type follows; `17-producers`, "gen ⇒ id, with holes"). Closed.
 3. **The marked filler** (ledger F4c) stays open; step (4) of the filler is a heuristic that the mark judgment checks, not that filler.
 4. **Normal forms beyond the globular class.** The report's normal forms cover generators whose boundaries are generators. A generator with a composite boundary (a computad, e.g. `add_s(m) : comp(succ, add(m)) -> comp(add(m), succ)`) has no labelled-tree normal form, and the report says so. This affects only the failure message; filling goes through T₁'s anti-unification, which needs no normal form.
-5. **T₁'s leaf budget is counted on the tree** (4096 occurrences): the cube over the hexagons exceeds it, and only a named head fills it (§4). Reported to the checker thread, which owns `insert.rs`.
+5. ~~T₁'s leaf budget and over-fine generalisation~~: fixed by the checker thread (b5187ef). Closed.

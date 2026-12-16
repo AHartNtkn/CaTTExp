@@ -29,15 +29,20 @@
 --    interfaces scoped, marks stable under substitution);
 --  * the interfaces of I, and Δₙ, Bₙ, do not mention head n (they were
 --    written before it existed; for b this follows from `body`);
---  * the mark judgment is stable under unfolding (MarkUnf). For a top
---    occurrence of head n it is given the unfolded argument
---    substitution, so the kernel's clause (opq-mark) — head n has the
---    marks b had over Δₙ — is discharged by substituting into b's marks.
---    CaTTExp.Opaque.Example discharges MarkUnf for a judgment with
---    variable marks and (opq-mark). It is NOT discharged here for the
---    kernel's mark judgment, whose clauses recurse into arguments of
---    operations (OP-inv) and read types (OBJ-k, INV⇒PS): that needs
---    marks and typing unfolded together (open item, ledger S76(a)).
+--  * the mark judgment is stable under unfolding (MarkUnf), for terms
+--    whose occurrences of head n have arguments that unfold to a base
+--    substitution into Δₙ (the theorem proves every occurrence in a
+--    well-typed term has them, `occ`). So the kernel's clause
+--    (opq-mark) — head n has the marks b had over Δₙ — is discharged by
+--    substituting into b's marks. The form also permits clauses that
+--    recurse into the arguments of coherences; this is proved for a
+--    conjunctive clause (ExampleRec). The kernel's (COH) also needs
+--    F(Δ, μ) to be monotone in μ, which is argued on paper only.
+--    CaTTExp.Opaque.Example discharges MarkUnf for (MARK) + (opq-mark),
+--    and CaTTExp.Opaque.ExampleRec for a judgment that also recurses
+--    into coherence arguments. Clauses that read the type of t (OBJ-k,
+--    INV⇒PS) and the port to the kernel's MarksBG are open (ledger
+--    S76(a)).
 --
 -- Iterating the theorem unfolds a whole telescope of sealed
 -- definitions, last first.
@@ -222,16 +227,34 @@ mutual
 NFI : Set
 NFI = ∀ j Δ B → lookupI I j ≡ just (Δ , B) → T (nfCtx n Δ) × T (nfTy n B)
 
--- The mark judgment is stable under unfolding. When t is head n itself,
--- applied to σ, the hypothesis is given the unfolded σ as a substitution
--- into Δₙ (which the theorem constructs), so that (opq-mark) can be
--- discharged by substituting into the body's marks.
-HdUnf : Ctx → Tm → Set
-HdUnf Γ t = ∀ {σ} → t ≡ hd n σ → unfCtx Γ B.⊢sub unfSub σ ∶ Δₙ
+-- Occurrences of head n in a term, each with a property P of its
+-- argument substitution. Inside a coh only the arguments are searched;
+-- the coh's own context and type are required free of head n.
+mutual
+  OccTm : (Sub → Set) → Tm → Set
+  OccTm P (var _)     = ⊤
+  OccTm P (coh Δ A τ) = T (nfCtx n Δ ∧ nfTy n A) × OccSub P τ
+  OccTm P (hd j τ)    = (if j ==ℕ n then P τ else ⊤) × OccSub P τ
 
+  OccSub : (Sub → Set) → Sub → Set
+  OccSub P ⟨⟩       = ⊤
+  OccSub P (σ ,ₛ t) = OccSub P σ × OccTm P t
+
+-- In Γ, an occurrence is good when its unfolded arguments are a
+-- substitution into Δₙ in the base system.
+Good : Ctx → Sub → Set
+Good Γ τ = unfCtx Γ B.⊢sub unfSub τ ∶ Δₙ
+
+-- The mark judgment is stable under unfolding, for terms whose
+-- occurrences of head n are good. The theorem proves every occurrence
+-- in a well-typed term good (`occ`), so a mark judgment whose clauses
+-- recurse into the arguments of coherences and heads can discharge this
+-- by structural induction on t: at an occurrence of head n, (opq-mark)
+-- is discharged by substituting the good arguments into b's marks.
+-- (Clauses that read the type of t are not covered by this form; see
+-- notes/opaque-definitions.md §4.4.)
 MarkUnf : Set
-MarkUnf = ∀ {Γ t A m} → Γ E.⊢tm t ∶ A → T (mark Γ m t) → HdUnf Γ t →
-          T (mark (unfCtx Γ) m (unfTm t))
+MarkUnf = ∀ {Γ t m} → OccTm (Good Γ) t → T (mark Γ m t) → T (mark (unfCtx Γ) m (unfTm t))
 
 module _
   (wfi     : BS.WFI)
@@ -287,17 +310,23 @@ module _
     sub' {Γ} {σ ,ₛ t} {Δ ▸[ ms ] A} h (E.,-wf s d mk) =
       B.,-wf (sub' (∧-fst h) s)
         (subst (unfCtx Γ B.⊢tm unfTm t ∶_) (unf-[]-ty A σ (∧-snd {nfCtx n Δ} h)) (tm' d))
-        (BS.all-map (λ m hm → markUnf d hm (hdSub d)) ms mk)
+        (BS.all-map (λ m hm → markUnf (occ d) hm) ms mk)
 
-    hdSub : ∀ {Γ t A} → Γ E.⊢tm t ∶ A → HdUnf Γ t
-    hdSub (E.var-wf _ _)             ()
-    hdSub (E.coh-wf _ _ _ _ _ _ _)   ()
-    hdSub {Γ} (E.hd-wf {j} {Δ} {Bj} {σ} eq s) refl with split j (Δ , Bj) eq
-    ... | last _ p  =
-      let (pΔ , _) = ,-inj p in
-      subst (λ X → unfCtx Γ B.⊢sub unfSub σ ∶ X) pΔ
-        (sub' (subst (λ X → T (nfCtx n X)) (sym pΔ) nfΔ) s)
-    ... | early e _ = ⊥-elim (true≢false (trans (sym (==ℕ-refl' n)) e))
+    -- Every occurrence of head n in a well-typed term is good.
+    occ : ∀ {Γ t A} → Γ E.⊢tm t ∶ A → OccTm (Good Γ) t
+    occ (E.var-wf _ _) = tt
+    occ (E.coh-wf {Δ} {A} {t} {u} p hΔ hA _ _ _ s) =
+      ∧-intro (hf-nf-ctx Δ hΔ) (hf-nf-ty (arr A t u) hA) , occS (hf-nf-ctx Δ hΔ) s
+    occ {Γ} (E.hd-wf {j} {Δ} {Bj} {σ} eq s) with split j (Δ , Bj) eq
+    ... | last e p rewrite e =
+      let (pΔ , _) = ,-inj p
+          nΔ = subst (λ X → T (nfCtx n X)) (sym pΔ) nfΔ in
+      subst (λ X → unfCtx Γ B.⊢sub unfSub σ ∶ X) pΔ (sub' nΔ s) , occS nΔ s
+    ... | early e eq' rewrite e = tt , occS (fst (nfi j Δ Bj eq')) s
+
+    occS : ∀ {Γ σ Δ} → T (nfCtx n Δ) → Γ E.⊢sub σ ∶ Δ → OccSub (Good Γ) σ
+    occS _ (E.⟨⟩-wf _) = tt
+    occS {Δ = Δ ▸[ _ ] _} h (E.,-wf s d _) = occS (∧-fst h) s , occ d
 
   -- Conservativity: a judgment free of head n holds without it.
   conservative : ∀ {Γ t A} → T (nfCtx n Γ) → T (nfTm n t) → T (nfTy n A) →

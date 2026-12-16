@@ -89,12 +89,12 @@ module Instance
              (body : Δₙ B.⊢tm b ∶ Bₙ) where
 
       markUnf : MarkUnf
-      markUnf {Γ} {var i} {m = m} _ h _ = subst (λ X → T (elem m X)) (sym (entry-unf Γ i)) h
-      markUnf (E.coh-wf _ _ _ _ _ _ _) () _
-      markUnf {Γ} {hd j σ} {m = m} _ h hu with j ==ℕ n in q
+      markUnf {Γ} {var i} {m} _ h = subst (λ X → T (elem m X)) (sym (entry-unf Γ i)) h
+      markUnf {t = coh _ _ _} _ ()
+      markUnf {Γ} {hd j σ} {m} (g , _) h with j ==ℕ n in q
       ... | false = h
       ... | true  rewrite ==ℕ-sound j n (subst T (sym q) tt) =
-        Base.markSub I body (bodyMarks m h) (hu refl)
+        Base.markSub I body (bodyMarks m h) g
 
       conservativeEx : BS.WFI → NFI → T (nfCtx n Δₙ) → T (nfTy n Bₙ) →
                        ∀ {Γ t A} → T (nfCtx n Γ) → T (nfTm n t) → T (nfTy n A) →

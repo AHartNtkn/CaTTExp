@@ -281,7 +281,7 @@ _ = refl
 _ : ok (tyOf ΓY (fullOf (ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸[ minv ∷ [] ] tag (arr ⋆ one LY) (bvar 0 2)))) ≡ true
 _ = refl
 
--- ε, ε⁻, η, η⁻ are inv (head-mark clause of fullMark).
+-- ε, ε⁻, η, η⁻ are inv (MarksBG's formerMarks, as Binder.Full's head-mark clause).
 _ : mark ΓY minv (eps InvY (arr ⋆ InvY LY) ιI) ∷ mark Γp minv (bnd (fB kEta) 0 etaTel ⟨⟩)
     ∷ mark ΓY minv (intro InvY (arr ⋆ InvY LY) ιI) ∷ []
     ≡ true ∷ true ∷ false ∷ []
@@ -539,4 +539,23 @@ introW = bnd (fB kIntro) 0 (introTelOf TW (baseOf TW) InvY (arr ⋆ InvY InvY) (
 
 _ : ok (tyOf ΓZ (fullOf TW)) ∷ ok (tyOf ΓZ introW) ∷ ok (OC.infer ΓZ introW) ∷ []
     ≡ true ∷ true ∷ false ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- Controls: the rejections under OC above come from the mark judgment.
+-- With the mark list [] in place of [inv], OC accepts the same intros
+-- (1) at the identity-cell property, (2) at the whisker θ ▹ g and
+-- (4) at TW, so OC's side condition is not what rejects them.
+
+private
+  TI0 Tg0 TW0 : Ctx
+  TI0 = ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY
+         ▸[ [] ] tag (arr (arr ⋆ one LY) (bvar 0 2) (bvar 0 2)) (id2 one LY (bvar 0 2))
+  Tg0 = ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸[ [] ] tag θgTy θg
+  TW0 = ε ▸ tag ⋆ one ▸ tag ⋆ InvY ▸ arr ⋆ one InvY ▸[ [] ] tag cWTy cW
+
+_ : ok (OC.infer ΓY (bnd (fB kIntro) 0 (introTelOf TI0 (baseOf TI0) LY (arr ⋆ LY LY) (idT LY)) ⟨⟩))
+  ∷ ok (OC.infer Γg (bnd (fB kIntro) 0 (introTelOf Tg0 (baseOf Tg0) LY (arr ⋆ LY LY) (idT LY)) ⟨⟩))
+  ∷ ok (OC.infer ΓZ (bnd (fB kIntro) 0 (introTelOf TW0 (baseOf TW0) InvY (arr ⋆ InvY InvY) (idT InvY)) ⟨⟩))
+  ∷ [] ≡ true ∷ true ∷ true ∷ []
 _ = refl

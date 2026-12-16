@@ -5,7 +5,8 @@
 -- (CaTTExp.Binder.Brep). FULL-inv is the case of the mark list [inv].
 --
 -- The rule. Over Γ: an object L, the terminal object T (a constant
--- with `top?`, or a closed former occurrence with `topB?`), a term c(x)
+-- with `top?`, or a closed former occurrence with `topB?`; no instance
+-- sets topB? yet), a term c(x)
 -- over a point x : T → L, and a list ms of
 -- marks (the marks of c's telescope entry: Full(L; x. c ms)). Then
 --

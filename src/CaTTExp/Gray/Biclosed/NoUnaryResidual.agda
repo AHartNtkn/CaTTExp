@@ -5,7 +5,7 @@
 -- The 0-truncated (Set) model sends every multimap-free object
 -- former of the kernel to a construction of bounded size: finite
 -- limits, finite colimits and initial algebras of finitary
--- signatures.  So an object term F(A, C) built from A, C with them has
+-- signatures.  So an object term F(A, C) built from A and C with these constructions has
 -- at most countably many elements at A := ℕ, C := Bool, while the
 -- residual A\C must have the elements of ℕ → Bool.
 --
@@ -245,8 +245,9 @@ cantor (L , cov) = not-fix (α k) (sym fixed)
 
 ------------------------------------------------------------------------
 -- The theorem.  Any code F in two variables, read at A := ℕ, C := Bool,
--- has no surjection onto ℕ → Bool (= the elements of the residual
--- A\C in the Set model).  Stronger: at every environment.
+-- has no surjection onto ℕ → Bool (on paper, these are the elements of
+-- the residual A\C in the Set model; that identification is not
+-- checked here).  Stronger: at every environment.
 
 noSurjAny : ∀ {n} (F : Code n) (ρ : Env n) (s : El F ρ → (Nat → Bool)) →
             ¬ Surjective s
@@ -296,9 +297,27 @@ fromB-toB (inl unit) = refl
 fromB-toB (inr unit) = refl
 
 -- The two variables of env₂ are read as ℕ and Bool: the variable
--- codes wk vz and vz have exactly those elements.
+-- codes wk vz and vz have exactly those elements (mutually inverse maps).
 var-A : El (wk vz) env₂ → Nat
 var-A (skip (var x)) = toℕ x
 
+fromA : Nat → El (wk vz) env₂
+fromA n = skip (var (fromℕ n))
+
+var-A-fromA : ∀ n → var-A (fromA n) ≡ n
+var-A-fromA = toℕ-fromℕ
+
+fromA-var-A : ∀ x → fromA (var-A x) ≡ x
+fromA-var-A (skip (var x)) = cong (λ m → skip (var m)) (fromℕ-toℕ x)
+
 var-C : El vz env₂ → Bool
 var-C (var x) = toB x
+
+fromC : Bool → El vz env₂
+fromC b = var (fromB b)
+
+var-C-fromC : ∀ b → var-C (fromC b) ≡ b
+var-C-fromC = toB-fromB
+
+fromC-var-C : ∀ x → fromC (var-C x) ≡ x
+fromC-var-C (var x) = cong var (fromB-toB x)

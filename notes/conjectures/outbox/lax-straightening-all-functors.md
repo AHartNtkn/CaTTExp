@@ -25,6 +25,6 @@ where the target is the partially lax limit: an object is a cocartesian fibratio
 
 an equivalence, where Fun^lax_S denotes the lax morphisms over S together with their higher cells over S? If the definition of lax morphism above is not the right class (too large or too small at some level), identify the class for which both statements hold, or give a counterexample showing that no class between cocartesian functors and lax morphisms works.
 
-**2.** If the equivalence in 1 holds, is it natural in S and compatible with pullback along any map S′ → S? Does it identify the k-cells of Cocart^lax(S) between functors i, i′ (maps E ⊠ Dᵏ⁻¹ → E′ over S) with the k-cells of Fun^lax(S, Cat_ω), with lax as opposed to oplax orientation, at every k?
+**2.** If the equivalence in 1 holds, is it natural in S and compatible with pullback along any map S′ → S? Does it identify the k-cells of Cocart^lax(S) between functors i, i′ (maps E ⊠ Dᵏ⁻¹ → E′ over S) with the k-cells of Fun^lax(S, Cat_ω), with lax as opposed to oplax orientation, at every k? In particular, already for cocartesian functors: does Gepner–Heine's Cor. 1.8.4 have a counterpart in which the higher cells of Fun^{cocart}_S(∫F, ∫G) are maps ∫F ⊠ Dⁿ → ∫G over S (lax, pseudo along cocartesian arrows) instead of Dⁿ ⊠ ∫F → ∫G (oplax), and to which enrichment of Fun^⊠(S, ∞Cat) does it correspond?
 
 **3 (fallback, only if 1 is out of reach).** The same for S an (∞,n)-category and values in (∞,n)-categories, n finite, beginning with n = 2 relative to arXiv:2404.03971.

@@ -84,3 +84,29 @@ The spec's chapter 8 is now S1′: BREP read in the multimap judgment, with list
 - **The checks are real:** `L-ty`, `Ag-ty` are `refl` proofs that the kernel's `infer` returns the stated arrow type. `mmApp` goes through `sideM`, which calls `mmTy`, which runs `Gray.Biclosed.Typing.infer` on the head's own term after the well-formedness and scope checks. `L-wf`, `Ag-wf` re-check the inferred type with `checkTy`. Two mutation tests: replacing (X\Y) by (Y\X) in L's expected type makes `L-ty` fail (`0 != 1`); swapping the evaluation's atoms in `gev` makes `Ag-ty` fail (`nothing != just …`). Both edits were reverted.
 - **The statements are what is claimed:** L : Y\Z → (X\Y)\(X\Z) is built as two curries of e^ℓ_{Y,Z} ∘ (e^ℓ_{X,Y}, 1). A\g : A\C → A\C′ is the curry of g ∘ e^ℓ_{A,C}. Both types follow `conventions.md` (A\C has evaluation (A, A\C ▸ C)). The header says exactly what is not covered: the Eilenberg–Kelly axioms, the coherence cells, anything whose boundaries are composites of heads (readback). The PR body says the same. Nothing is claimed beyond typing.
 - **Scope remark (not a defect):** these are level-0, one-slot instances. They support the uncontested part of S2^cl and say nothing about R1 or R2.
+
+---
+
+## Addendum (2026-12-16): re-check of §9 and honesty review of PR 1067 step 1
+
+*Version checked: PR 1067 head 9c9e2f69 (`residuals-unary.md` §9, `Binder/MultimapReadback.agda`, `Binder/MultimapReadbackExamples.agda`).*
+
+### §9 against R1–R9
+
+| Item | Status |
+|---|---|
+| R1 | **Closed.** §0 item 4, §6's heading, the §7 table, worked example 5 and §8 now say that (a′) is relocated into ccoh's checker as probe templates, not derived. S78(e) is not moot. |
+| R2 | **Closed by restriction.** There is a canonical κ (the rightmost representable input is the slot). Prop. T is restricted to the one-slot fragment without gap marks, and it extends further only under the probe-template hypothesis. Example 6 is corrected. |
+| R3 | **Partly closed.** There is now a clause for ccoh output marks. Gap marks, C1′, (×-out) and \ᵐ are recorded as open, owned by the author thread. *New point:* §9.3 phrases C1′ with A\ᵐ, while §5 allows \ᵐ to be "the old (exp) rule over C1′'s product". Taking both readings together is circular. Fix \ᵐ as the marked ccoh evaluation, or phrase C1′ without \ᵐ. |
+| R4 | **Closed.** The comparison is syntactic (`GB.eqTm`), with explicit ε sub-instances. The rule-class row now notes that the side condition inspects nested heads. |
+| R5 | **Recorded, open** (argument level, not written out). That is acceptable as recorded. |
+| R6–R8 | **Closed.** |
+| R9 | **Closed.** The positivity extension of §5 is an explicit hypothesis. |
+
+### Honesty review: `Binder/MultimapReadback`, `Binder/MultimapReadbackExamples`
+
+**Verdict: pass, with one recommended strengthening.**
+
+- **Type-checks locally:** Agda 2.6.3 with the library's `--safe` flag. Both modules: no errors and no unsolved metas (18 s). No postulates, pragmas or escapes.
+- **The claims are accurate.** `readbackSpec` is a `HeadSpec` instance, so the binder laws and the honest (op) rule come from `HeadSpec.Laws`. The header says the presupposition law is not proved. The example (`nested-boundary`, `nested-wf`) really types the curried 2-cell whose source is the curry head on the kernel composite `comp2`. The four rejections (the same data as an mmc head, a presentation that reads back wrongly, a result presented with the wrong target, and a presentation on a 1-cell entry) all evaluate to `false`. Mutation test: swapping p and q in `nested-boundary`'s expected type is rejected (`4 != 5`). The edit was reverted.
+- **Recommended strengthening (not a cheat).** `validR` does not check the endpoint formulas X, Y, Z of `rcomp X Y Z f g` against the types of f and g, and `rb` ignores them. So a head whose presentation has a wrong middle object passes the side condition. A review probe was accepted: `rcomp AB o2 o2 (rvar 0) (rvar 1)` gives `is-just (rmrTy rBad) ≡ true`. Its arity, read by `trR`, contains `comp2` at mismatched types, so it is not a well-formed context. The probe confirmed that the head then cannot be applied (`infer` fails), so no ill-typed term is derivable through it. This is exactly the missing presupposition law, which the header discloses. Still, it is a concrete obstruction to proving that law. A cheap fix: in `validR`, require `GT.infer Φ (rb f)` to be the unary type X ▸ Y, and `rb g` to have type Y ▸ Z. The header could also name this case.

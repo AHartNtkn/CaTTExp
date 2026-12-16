@@ -76,7 +76,7 @@
 --   natW's own compatibilities, 3-cells at pt (map bodies; g : W′ → W
 --   over Γ alone):
 --     N1 natWC   natW_c ; (g ◃ Λα) ⇛ Λ(g ◃ α) ; natW_c′   (α : c ⇒ c′ a
---                2-cell body; natural in cell bodies)
+--                2-cell body; natural in 2-cell bodies)
 --     N2 natWE   natW_{f;π_X} ; (g ◃ η_f) ⇛ Λ(assoc) ; η_{g;f}
 --     N3 natWB   (natW_c ▹ π_σ) ; assoc ; (g ◃ β_c[σ]) ⇛ β_{g;c}[σ]
 --   (at pt, (g ; c)[σ] and g ; c[σ] are the same term, so N3's right
@@ -120,7 +120,8 @@
 --     their own higher coherence is (C4). Well-formedness of their
 --     types is checked on examples (ℕ, even/odd), not in general.
 --   * Not encoded: (C1)'s "coherent with composition in g" for
---     natW (N1–N3 cover cell bodies, η and β); every clause at a
+--     natW (N1–N3 cover 2-cell bodies, η and β), and N1 at
+--     cell bodies of dimension ≥ 3; every clause at a
 --     general Θ, which needs the precomposite of a cone with a map;
 --     (C2) at cell entries and (C3) beyond map-only Δ, which need
 --     composition of model-morphism cylinders at cells; (C4), which
@@ -820,8 +821,9 @@ module CohConstruction (K : Set)
       isPt Θ ∧ okBelow m (Parts.Δ p) ∧ is-just (coneYTy (Parts.Δ p) y)
     go _ _ = false
 
-  -- Arguments of a new comparison: a model σ (βG, tri), two models
-  -- and a model morphism (coneG, as Brep's cone rule), or none.
+  -- Arguments of a new comparison: a model σ (βG, tri, natWB,
+  -- coneId), two models and a model morphism (coneG, coneY, as Brep's
+  -- cone rule), three models and two morphisms (coneC), or none.
   cellArgs : Pair → P.Ctx → Nat → Ctx → Ctx
   cellArgs pr Θ y Tel with partsN (P.len Θ) (ntagsP pr Θ) Tel
   ... | nothing = ε

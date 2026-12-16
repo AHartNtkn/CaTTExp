@@ -594,7 +594,8 @@ _ : ok (tyOf ε (bnd (cell pNatWC fwd pt) 1 n1Tel ⟨⟩)) ∷
     ≡ false ∷ false ∷ false ∷ []
 _ = refl
 
--- Brep's Λ on a 3-cell body (the identity on the identity of π_X ; s).
+-- Brep's Λ on a 3-cell body (the identity on the identity of π_X ; s);
+-- N1 itself is stated for 2-cell bodies only (rejected below).
 id3 : Tm
 id3 = coh (ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ arr ⋆ (var 0) (var 1) ▸ arr (arr ⋆ (var 0) (var 1)) (var 2) (var 3))
           (arr (arr (arr ⋆ (var 0) (var 1)) (var 2) (var 3)) (var 4) (var 4))
@@ -604,7 +605,8 @@ _ : wfTy ε (bnd (old (brep kLam pt)) 0
               (Tθ ▸ tag ⋆ ℕ ▸ tag (arr (arr (arr ⋆ ℕ X) sBody sBody) (idC ℕ X sBody) (idC ℕ X sBody)) id3) ⟨⟩) ≡ true
 _ = refl
 
--- N1 with a non-identity cell body: the unitor c ⇒ c ; id_X.
+-- N1 with a non-identity cell body: the unitor c ⇒ c ; id_X. This is
+-- the example that distinguishes natW_c from natW_c′ in N1's sides.
 sBodyId : Tm
 sBodyId = comp sBody (arr ⋆ ℕ X) X (idT X)
 
@@ -616,5 +618,19 @@ ruC = coh (ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1))
 n1Tel′ : Ctx
 n1Tel′ = Tθ ▸ tag ⋆ ℕ ▸ tag (arr (arr ⋆ ℕ X) sBody sBodyId) ruC ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) zero′
 
-_ : wfTy ε (bnd (cell pNatWC fwd pt) 0 n1Tel′ ⟨⟩) ≡ true
+_ : wfTy ε (bnd (cell pNatWC fwd pt) 0 n1Tel′ ⟨⟩) ∷ wfTy ε (bnd (cell pNatWC bwd pt) 0 n1Tel′ ⟨⟩) ∷
+    wfTy ε (bnd (law lawL pNatWC pt) 0 n1Tel′ ⟨⟩) ∷ wfTy ε (bnd (law lawR pNatWC pt) 0 n1Tel′ ⟨⟩) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- More negatives: N1 with a body over W := ⊤ while W's tag is ℕ;
+-- N1 at a 3-cell body; N3 with a cell body.
+_ : ok (tyOf ε (bnd (cell pNatWC fwd pt) 0
+          (Tθ ▸ tag ⋆ ℕ ▸ tag (arr (arr ⋆ one X) (bvar 0 1) (bvar 0 1)) (idC one X (bvar 0 1))
+              ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) zero′) ⟨⟩)) ∷
+    ok (tyOf ε (bnd (cell pNatWC fwd pt) 0
+          (Tθ ▸ tag ⋆ ℕ ▸ tag (arr (arr (arr ⋆ ℕ X) sBody sBody) (idC ℕ X sBody) (idC ℕ X sBody)) id3
+              ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) zero′) ⟨⟩)) ∷
+    ok (tyOf Γm (bnd (cell pNatWB fwd pt) 0 n1Tel σm)) ∷ []
+    ≡ false ∷ false ∷ false ∷ []
 _ = refl

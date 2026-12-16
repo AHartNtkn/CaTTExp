@@ -1,6 +1,6 @@
--- Vignette 18. Sealed definitions (notes/opaque-definitions.md): addition
+-- Vignette 19. Sealed definitions (notes/opaque-definitions.md): addition
 -- on ℕ behind a seal, implementation 1, and a client that uses only its
--- interface. Vignette 19 swaps the implementation and keeps the client.
+-- interface. Vignette 20 swaps the implementation and keeps the client.
 import "opaque/add-v1.ktt"
 import "opaque/client.ktt"
 

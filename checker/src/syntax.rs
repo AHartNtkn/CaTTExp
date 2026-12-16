@@ -171,6 +171,9 @@ pub enum Tm {
     Beta(BrepId, bool, Vec<TmId>, TmId, Vec<TmId>, u32),
     /// β on a 2-cell body (Mu only).
     BetaC(BrepId, bool, Vec<TmId>, TmId, TmId),
+    /// β on a 2-cell between cones of a limit (Lim only), at an object
+    /// entry g: (b, inv, W, c ++ c' ++ m as for LamC, g). S74(a).
+    BetaCL(BrepId, bool, TmId, Vec<TmId>, u32),
     Eta(BrepId, bool, TmId),
     /// cone cell along a strong model morphism: (b, inv, σ, τ, h, cells)
     Cone(BrepId, bool, Vec<TmId>, Vec<TmId>, TmId, Vec<TmId>),
@@ -399,6 +402,13 @@ impl Store {
                 let w2 = self.map_tm(*w, depth, f, memo);
                 let g2 = self.map_tm(*g, depth + 1, f, memo);
                 self.tm(Tm::BetaC(b2, *inv, m2, w2, g2))
+            }
+            Tm::BetaCL(b, inv, w, c, g) => {
+                let bd = self.body_depth(*b, depth);
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let w2 = self.map_tm(*w, depth, f, memo);
+                let c2 = self.map_vec(c, bd, f, memo);
+                self.tm(Tm::BetaCL(b2, *inv, w2, c2, *g))
             }
             Tm::Eta(b, inv, x) => {
                 let b2 = self.map_brep(*b, depth, f, memo);

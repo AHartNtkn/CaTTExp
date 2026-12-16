@@ -1,5 +1,5 @@
--- Vignette 19. The refactoring test for sealed definitions: the same
--- client as vignette 18, unchanged, over a different implementation of
+-- Vignette 20. The refactoring test for sealed definitions: the same
+-- client as vignette 19, unchanged, over a different implementation of
 -- addition (add(m) := gen ; rec(N; N, m, succ), opaque/add-v2.ktt).
 import "opaque/add-v2.ktt"
 import "opaque/client.ktt"

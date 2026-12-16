@@ -1,6 +1,6 @@
 # Sealed definitions: opacity without postulates (2026-12-16, ledger S75)
 
-*Thread "Add opaque definitions without postulates". Prompted by point 1 of the external "blind spot" review that Anthony forwarded on 2026-12-16: under `trust-policy.md` §4.2 every `let` is a transparent shared node, so a change to a proof can break clients that used its unfolding. Companion files: `checker/vignettes/18-opaque.ktt`, `19-opaque-refactor.ktt`, `checker/vignettes/opaque/`; Agda `src/CaTTExp/Opaque/`.*
+*Thread "Add opaque definitions without postulates". Prompted by point 1 of the external "blind spot" review that Anthony forwarded on 2026-12-16: under `trust-policy.md` §4.2 every `let` is a transparent shared node, so a change to a proof can break clients that used its unfolding. Companion files: `checker/vignettes/19-opaque.ktt`, `20-opaque-refactor.ktt`, `checker/vignettes/opaque/`; Agda `src/CaTTExp/Opaque/`.*
 
 ## 0. Result
 
@@ -14,8 +14,8 @@
   - An independent review found the Agda honest, with caveats. They are addressed here and in the headers.
 - **Prototyped and tested.**
   - `kcheck` has the kernel rule and the `seal` block. `--unseal` re-checks every check that mentions a sealed head after unfolding all of them. That is the theorem, tested on the implementation.
-  - The refactoring test: vignette 05's arithmetic is written once against the interface of addition (`opaque/client.ktt`), then checked over two different implementations of addition (vignettes 18 and 19). Both pass unchanged, and both pass `--unseal`.
-  - Without a seal, the same change to `add` breaks vignette 05's proofs of `add_z` and of the uniqueness step. Both are recorded as negative controls in vignette 19.
+  - The refactoring test: vignette 05's arithmetic is written once against the interface of addition (`opaque/client.ktt`), then checked over two different implementations of addition (vignettes 19 and 20). Both pass unchanged, and both pass `--unseal`.
+  - Without a seal, the same change to `add` breaks vignette 05's proofs of `add_z` and of the uniqueness step. Both are recorded as negative controls in vignette 20.
 
 ## 1. The problem
 
@@ -23,7 +23,7 @@ Under `trust-policy.md` §4.2, a definition denotes its unfolded tree, and ident
 - `add_z := beta(N; N, m, succ; top; z)` has type `comp(zero, add(m)) -> m` only because `add(m)` *is* `rec(N; N, m, succ)`;
 - `assoc_maps` applies the raw cone rule at `rec(N; N, plus(m, n), succ)`, which is `add(plus(m, n))` only by unfolding.
 
-So any change to the body of `add`, even to an equivalent term, breaks both. Vignette 19 measures this. With `add(m) := gen ; rec(N; N, m, succ)` (a different term of the same type), 05's proofs fail with "the term has type comp(zero, rec(N; N, m, succ)) -> m, expected comp(zero, add_t(m)) -> m" and "the term has type h -> rec(N; N, m, succ), expected h -> add_t(m)".
+So any change to the body of `add`, even to an equivalent term, breaks both. Vignette 20 measures this. With `add(m) := gen ; rec(N; N, m, succ)` (a different term of the same type), 05's proofs fail with "the term has type comp(zero, rec(N; N, m, succ)) -> m, expected comp(zero, add_t(m)) -> m" and "the term has type h -> rec(N; N, m, succ), expected h -> add_t(m)".
 
 How much existing code relies on unfoldings? `kcheck --seal-all` seals every typed `let` the moment it is checked:
 - Over the vignettes 01–17, **75 of 756 items fail**, cascades included.
@@ -44,7 +44,7 @@ The failures are the places where a proof uses a definition's universal property
 | Stability of statements that mention a proof (a 3-cell about `assoc_maps`) | stable | stable in source; kernel-level types still change | stable inside the section | breaks if the proof changes |
 
 **Worked examples.**
-1. *Reimplementing `add` (vignettes 18 and 19).*
+1. *Reimplementing `add` (vignettes 19 and 20).*
    - Under A, the client file is imported unchanged over both implementations and checks.
    - Under B, it also checks, but the kernel sees a different term each time.
    - Under C, `add`, `add_z`, `add_s` and `add_uniq` must be context variables. `add(m)` is not expressible: `m : ⊤ → N` would have to be curried into `add : ⊤ → [N, N]` with evaluation cells, and every client lemma carries the interface as section assumptions.
@@ -171,9 +171,9 @@ Independent review (2026-12-16, honest with caveats) found these caveats:
   - `opaque/add-v1.ktt` exports `add`, its β-cells `add_z` and `add_s`, and `add_uniq`: the comparison from any model morphism h with structure cells to `add(m)`, which is the cone rule with the identity comparison folded in.
   - With `add_uniq`, the client proves 0 + n ⇒ n and associativity without seeing `rec`. The identity is a model morphism to (N, zero, succ), so `add_uniq` gives id ⇒ add(zero), and its inverse exists because ℕ is a set.
   - This is the usual abstract-data-type discipline: what `--seal-all` breaks (§1) is what an interface must state.
-- **Marks.** The stored marks are what the body has over the parameters. `keepi` (`inv` parameter) is `inv` and `keep` is not. An argument must carry the parameter's marks (vignette 18 controls).
+- **Marks.** The stored marks are what the body has over the parameters. `keepi` (`inv` parameter) is `inv` and `keep` is not. An argument must carry the parameter's marks (vignette 19 controls).
 - **Producers.** The coherence inserter T₁, holes and `match` see a sealed term as an atom (a head in σ), which is what spec §1.4 already requires of heads. The hole filler's library search does not yet try sealed lemmas (`fill_by_name` searches coherence heads). That is an improvement, not a defect.
-- **Measurements.** Sealing costs one interface instance per use. In vignette 18 the client's largest check (1 + (1 + 1)) has 93 DAG nodes and tree size 1.48·10⁴, against 107 and 2.10·10⁴ in 05, because sealed heads are not expanded; it checks in 0.3 ms either way.
+- **Measurements.** Sealing costs one interface instance per use. In vignette 19 the client's largest check (1 + (1 + 1)) has 93 DAG nodes and tree size 1.48·10⁴, against 107 and 2.10·10⁴ in 05, because sealed heads are not expanded; it checks in 0.3 ms either way.
 
 ## 6. Open items
 

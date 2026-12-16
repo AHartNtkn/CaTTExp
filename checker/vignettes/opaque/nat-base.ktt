@@ -1,5 +1,5 @@
 -- ℕ and its generic model, shared by both implementations of addition
--- (vignettes 18 and 19). The same definitions as vignette 05.
+-- (vignettes 19 and 20). The same definitions as vignette 05.
 import "../prelude.ktt"
 
 let top := Lim{ | }

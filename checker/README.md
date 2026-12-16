@@ -47,7 +47,10 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
 - **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
   dimension ≤ 2; an arrow of the diagram marked `inv` makes its cone cells
   invertible (pseudo), unmarked it is lax. Formers `pi`, `Lam`, `beta`,
-  `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells).
+  `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells), and
+  `betaC(L; W; c; c'; m; g)`, β on a 2-cell between cones at an object
+  entry g: (Λm ▹ π_g) · β_{c'}(g) ⇛ β_c(g) · m_g, spec §6.2's J2 comparison
+  read through β, marked inv (S74(a); arrow entries not implemented).
   Diagram 2-cells go between paths of arrows (variables, identities, binary
   composites); over them a cone component is c_α : P(v) ⇛ P(u) · (c_x ◃ θα)
   (spec §5.4). Formation, cones and legs only: β, η and Λ on cells over a
@@ -71,7 +74,7 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   become sealed heads at `end S` (term node `Opq`). A sealed head is typed
   by its interface (rule (op)) and carries the marks its body had
   ((opq-mark)); the body is never read. `--unseal` unfolds every sealed
-  head in each check and re-checks it (`18-opaque`, `19-opaque-refactor`).
+  head in each check and re-checks it (`19-opaque`, `20-opaque-refactor`).
 
 - **T₁ (coherence insertion, untrusted producer).** With the line
   `-- kcheck: insert` in a file, a head argument or a declared type that
@@ -150,7 +153,7 @@ end S
   `12-nat-insert`, which is `05-nat` without its hand-written coherences),
   binary trees (`13-trees`), 2-dimensional limit diagrams
   (`14-diagrams`) multimaps (`15-multimaps`), descent (`16-desc`) and the
-  surface producers (`17-producers`: holes, `match`, `fam`), sealed definitions (`18-opaque`, and `19-opaque-refactor`, the same client over a second implementation of addition; shared files in `vignettes/opaque/`), each with negative controls.
+  surface producers (`17-producers`: holes, `match`, `fam`), truncation as data (`18-trunc-defined`, S74(a)), sealed definitions (`19-opaque`, and `20-opaque-refactor`, the same client over a second implementation of addition; shared files in `vignettes/opaque/`), each with negative controls.
 - `bench/gen.py`: scaling families (n-ary associativity, padded interchanger,
   ℕ addition by b β-steps).
 - `agda/`: the Agda library for the generated cross-check module.

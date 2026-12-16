@@ -39,6 +39,7 @@ wfℕ = fromJust (ctx? (ε ⧺ openTel 0 Δℕ)) tt
 ηz = lamOpK-wf tt tt wfℕ tt refl tt tt tt tt refl refl refl tt refl
 
 -- It is BrepInit's lamOp at z.
+-- The triangle and law arguments are placeholders: lamOp does not use them.
 open AtBrepInitLam (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0)
 import CaTTExp.Binder.BrepInit K _==K_ ==K-sound (CBase.top? base) coneShape CF _==CF_ ==CF-sound old
   (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0) as BI

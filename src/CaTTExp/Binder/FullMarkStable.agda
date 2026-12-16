@@ -17,6 +17,7 @@ import CaTTExp.Binder.Syntax as Syntax
 open import CaTTExp.Binder.Full
 open import CaTTExp.Binder.FullLaws
 import CaTTExp.Binder.SyntaxLemmas
+import CaTTExp.Binder.ComprehensionLaws
 import CaTTExp.Derived as Dv
 open import CaTTExp.Binder.LimHeads using (module PureEmb)
 
@@ -34,6 +35,8 @@ module FullMarkStableGen (K B : Set)
   open Equality _==K_ ==K-sound _==B_ ==B-sound
   open FullLawsGen K B _==K_ ==K-sound ==K-refl _==B_ ==B-sound ==B-refl inj top? topB? invH
     using (module Stab; ==Tm-≡; ==Tm-[])
+  module CLw = CaTTExp.Binder.ComprehensionLaws.ComprehensionLawsGen K B _==K_ ==K-sound ==K-refl _==B_ ==B-sound ==B-refl (inj kMk)
+  open CLw using (InL; here; there; InL-l; InL-r; InL-split; ∈M-l; ∈M-r; ∈M-split; concat-∈; ∈-concat; self)
 
   private
     ∧-l : ∀ {a b} → T (a ∧ b) → T a
@@ -54,99 +57,11 @@ module FullMarkStableGen (K B : Set)
     absurdT ()
 
   ----------------------------------------------------------------------
-  -- Membership of terms and marks in lists.
-
-  data InL (x : Tm) : List Tm → Set where
-    here  : ∀ {xs} → InL x (x ∷ xs)
-    there : ∀ {y xs} → InL x xs → InL x (y ∷ xs)
-
-  InL-l : ∀ {x} xs ys → InL x xs → InL x (xs ++ ys)
-  InL-l (_ ∷ xs) ys here      = here
-  InL-l (_ ∷ xs) ys (there p) = there (InL-l xs ys p)
-
-  InL-r : ∀ {x} xs ys → InL x ys → InL x (xs ++ ys)
-  InL-r []       ys p = p
-  InL-r (_ ∷ xs) ys p = there (InL-r xs ys p)
-
-  InL-split : ∀ {x} {C : Set} xs ys → InL x (xs ++ ys) → (InL x xs → C) → (InL x ys → C) → C
-  InL-split []       ys p        f g = g p
-  InL-split (_ ∷ xs) ys here      f g = f here
-  InL-split (_ ∷ xs) ys (there p) f g = InL-split xs ys p (λ q → f (there q)) g
-
-  ∈M-l : ∀ m xs ys → T (m ∈M xs) → T (m ∈M (xs ++ ys))
-  ∈M-l m (n ∷ xs) ys p = ∨-case {m ==M n} p (λ q → ∨-l q) (λ q → ∨-r {m ==M n} (∈M-l m xs ys q))
-
-  ∈M-r : ∀ m xs ys → T (m ∈M ys) → T (m ∈M (xs ++ ys))
-  ∈M-r m []       ys p = p
-  ∈M-r m (n ∷ xs) ys p = ∨-r {m ==M n} (∈M-r m xs ys p)
-
-  ∈M-split : ∀ {C : Set} m xs ys → T (m ∈M (xs ++ ys)) → (T (m ∈M xs) → C) → (T (m ∈M ys) → C) → C
-  ∈M-split m []       ys p f g = g p
-  ∈M-split m (n ∷ xs) ys p f g =
-    ∨-case {m ==M n} p (λ q → f (∨-l q)) (λ q → ∈M-split m xs ys q (λ r → f (∨-r {m ==M n} r)) g)
-
-  -- A mark of concatMapL f xs comes from one element.
-  concat-∈ : ∀ {C : Set} (f : Tm → List Mark) m xs → T (m ∈M concatMapL f xs) →
-             (∀ s → InL s xs → T (m ∈M f s) → C) → C
-  concat-∈ f m []       () k
-  concat-∈ f m (x ∷ xs) p  k =
-    ∈M-split m (f x) (concatMapL f xs) p (k x here) (λ q → concat-∈ f m xs q (λ s i r → k s (there i) r))
-
-  ∈-concat : ∀ (f : Tm → List Mark) m s xs → InL s xs → T (m ∈M f s) → T (m ∈M concatMapL f xs)
-  ∈-concat f m s (x ∷ xs) here      p = ∈M-l m (f x) (concatMapL f xs) p
-  ∈-concat f m s (x ∷ xs) (there i) p = ∈M-r m (f x) (concatMapL f xs) (∈-concat f m s xs i p)
-
-  -- Every term is its own first subterm.
-  self : ∀ t → InL t (subTms t)
-  self (var _)       = here
-  self (bvar _ _)    = here
-  self (coh _ _ _)   = here
-  self (cst _)       = here
-  self (bnd _ _ _ _) = here
-
-  ----------------------------------------------------------------------
   -- Under a locally closed σ.
 
   module _ (σ : Sub) (lσ : LC σ) where
     open Stab σ lσ using (b4σ; base4-[]; at-[])
-
-    -- Subterms of t map to subterms of t[σ].
-    mutual
-      subTms-[] : ∀ {s} t → InL s (subTms t) → InL (s [ σ ]tm) (subTms (t [ σ ]tm))
-      subTms-[] (var i)       here      = self (lookupₛ σ i)
-      subTms-[] (var i)       (there ())
-      subTms-[] (bvar d j)    here      = here
-      subTms-[] (bvar d j)    (there ())
-      subTms-[] (coh Γ A τ)   here      = here
-      subTms-[] (coh Γ A τ)   (there p) = there (subSub-[] τ p)
-      subTms-[] (cst k)       here      = here
-      subTms-[] (cst k)       (there ())
-      subTms-[] (bnd b y Δ τ) here      = here
-      subTms-[] (bnd b y Δ τ) (there p) =
-        there (InL-split (subTel Δ) (subSub τ) p
-                 (λ q → InL-l (subTel (Δ [ σ ]tel)) (subSub (τ ∘ σ)) (subTel-[] Δ q))
-                 (λ q → InL-r (subTel (Δ [ σ ]tel)) (subSub (τ ∘ σ)) (subSub-[] τ q)))
-
-      subSub-[] : ∀ {s} τ → InL s (subSub τ) → InL (s [ σ ]tm) (subSub (τ ∘ σ))
-      subSub-[] (τ ,ₛ t) p =
-        InL-split (subSub τ) (subTms t) p
-          (λ q → InL-l (subSub (τ ∘ σ)) (subTms (t [ σ ]tm)) (subSub-[] τ q))
-          (λ q → InL-r (subSub (τ ∘ σ)) (subTms (t [ σ ]tm)) (subTms-[] t q))
-
-      subTel-[] : ∀ {s} Δ → InL s (subTel Δ) → InL (s [ σ ]tm) (subTel (Δ [ σ ]tel))
-      subTel-[] (Δ ▸[ ms ] A) p =
-        InL-split (subTel Δ) (subTy A) p
-          (λ q → InL-l (subTel (Δ [ σ ]tel)) (subTy (A [ σ ]ty)) (subTel-[] Δ q))
-          (λ q → InL-r (subTel (Δ [ σ ]tel)) (subTy (A [ σ ]ty)) (subTy-[] A q))
-
-      subTy-[] : ∀ {s} A → InL s (subTy A) → InL (s [ σ ]tm) (subTy (A [ σ ]ty))
-      subTy-[] (arr A t u) p =
-        InL-split (subTy A) (subTms t ++ subTms u) p
-          (λ q → InL-l (subTy (A [ σ ]ty)) (subTms (t [ σ ]tm) ++ subTms (u [ σ ]tm)) (subTy-[] A q))
-          (λ q → InL-r (subTy (A [ σ ]ty)) (subTms (t [ σ ]tm) ++ subTms (u [ σ ]tm))
-                   (InL-split (subTms t) (subTms u) q
-                      (λ r → InL-l (subTms (t [ σ ]tm)) (subTms (u [ σ ]tm)) (subTms-[] t r))
-                      (λ r → InL-r (subTms (t [ σ ]tm)) (subTms (u [ σ ]tm)) (subTms-[] u r))))
+    open CLw.Subterms σ lσ using (subTms-[])
 
     -- A composite ending in ι(Tb) ends in ι(Tb[σ]).
     mutual

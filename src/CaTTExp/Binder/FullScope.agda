@@ -11,6 +11,7 @@ import CaTTExp.Binder.Syntax as Syntax
 open import CaTTExp.Binder.Full
 import CaTTExp.Binder.SyntaxLemmas
 import CaTTExp.Binder.CylLaws
+import CaTTExp.Binder.ComprehensionLaws
 open import CaTTExp.Naturality.DimOne using (K₁)
 
 module CaTTExp.Binder.FullScope where
@@ -18,7 +19,8 @@ module CaTTExp.Binder.FullScope where
 module FullScopeGen (K B : Set)
   (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l)
   (_==B_ : B → B → Bool) (==B-sound : ∀ b c → T (b ==B c) → b ≡ c)
-  (inj : FKind → B) (top? : K → Bool) (topB? : B → Bool) (invH : B → Nat → Bool) where
+  (inj : FKind → B) (top? : K → Bool) (topB? : B → Bool) (invH : B → Nat → Bool)
+  (==K-refl : ∀ k → T (k ==K k)) (==B-refl : ∀ b → T (b ==B b)) where
 
   open Syntax K B
   open FullConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top? topB? invH
@@ -34,6 +36,7 @@ module FullScopeGen (K B : Set)
     ∧-i {true} _ q = q
 
   module CL = CaTTExp.Binder.CylLaws 𝕊c K₁
+  module CLw = CaTTExp.Binder.ComprehensionLaws.ComprehensionLawsGen K B _==K_ ==K-sound ==K-refl _==B_ ==B-sound ==B-refl (inj kMk)
 
   ----------------------------------------------------------------------
   -- Scoping: the result type is scoped where the telescope is
@@ -44,50 +47,7 @@ module FullScopeGen (K B : Set)
 
   module Scp (n : Nat) where
 
-    module CS = CL.Scope n K₁-scB
-
-    ifj : ∀ {X : Set} c {x y : X} → (if c then just x else nothing) ≡ just y → T c × (x ≡ y)
-    ifj true  refl = tt , refl
-    ifj false ()
-
-    -- Helpers at the level of Booleans (scTy? and friends are not
-    -- injective, so their arguments are not inferable from types).
-    arrA : ∀ A {b} → T (scTy? n A ∧ b) → T (scTy? n A)
-    arrA A p = ∧-l {scTy? n A} p
-    arrS : ∀ A t {c} → T (scTy? n A ∧ (scTm? n t ∧ c)) → T (scTm? n t)
-    arrS A t p = ∧-l {scTm? n t} (∧-r {scTy? n A} p)
-    arrT : ∀ A t {c} → T (scTy? n A ∧ (scTm? n t ∧ c)) → T c
-    arrT A t p = ∧-r {scTm? n t} (∧-r {scTy? n A} p)
-    mkArr : ∀ {a b c} → T a → T b → T c → T (a ∧ b ∧ c)
-    mkArr {a} {b} pA pt pu = ∧-i {a} pA (∧-i {b} pt pu)
-    snocS : ∀ {a b} → T a → T b → T (a ∧ b)
-    snocS {a} p q = ∧-i {a} p q
-    ext▸ : ∀ {a b} → T a → T b → T (a ∧ b)
-    ext▸ {a} p q = ∧-i {a} p q
-    telL : ∀ {a b} → T (a ∧ b) → T a
-    telL {a} p = ∧-l {a} p
-    telR : ∀ {a b} → T (a ∧ b) → T b
-    telR {a} p = ∧-r {a} p
-    bndS : ∀ {a} → T a → T (a ∧ true)
-    bndS {a} p = ∧-i {a} p tt
-
-    sph-sc : ∀ C → T (scTy? n C) → T (scSub? n (sph C))
-    sph-sc ⋆           _ = tt
-    sph-sc (arr C s t) p = snocS (snocS (sph-sc C (arrA C p)) (arrS C s p)) (arrT C s p)
-
-    comp-sc : ∀ f C z g → T (scTm? n f) → T (scTy? n C) → T (scTm? n z) → T (scTm? n g) →
-              T (scTm? n (comp f C z g))
-    comp-sc f C z g pf pC pz pg = snocS (snocS (snocS (sph-sc C pC) pf) pz) pg
-
-    mkOf-sc : ∀ ms A t → T (scTy? n A) → T (scTm? n t) → T (scTm? n (mkOf ms A t))
-    mkOf-sc ms A t pA pt = ∧-i {scTel? n (mkTel ms)} tt (snocS (sph-sc A pA) pt)
-
-    idCell-sc : ∀ X A → T (scTm? n X) → T (scTy? n A) → T (scTm? n (idCell X A))
-    idCell-sc X A pX pA = snocS (sph-sc A pA) pX
-
-    vcomp-sc : ∀ e E Z e′ → T (scTm? n e) → T (scTy? n E) → T (scTm? n Z) → T (scTm? n e′) →
-               T (scTm? n (vcomp e E Z e′))
-    vcomp-sc e E Z e′ pe pE pZ pe′ = snocS (snocS (snocS (CS.sph-sc E pE) pe) pZ) pe′
+    open CLw.Scp n
 
     lawL-sc : ∀ E e e⁻ → T (scTy? n E) → T (scTm? n e) → T (scTm? n e⁻) → T (scTy? n (lawL E e e⁻))
     lawL-sc ⋆           e e⁻ _ _ _ = tt
@@ -101,46 +61,6 @@ module FullScopeGen (K B : Set)
       mkArr (mkArr (arrA A p) (arrT A X p) (arrT A X p))
             (vcomp-sc e⁻ (arr A Y X) Y e pe⁻ (mkArr (arrA A p) (arrT A X p) (arrS A X p)) (arrT A X p) pe)
             (idCell-sc Y A (arrT A X p) (arrA A p))
-
-    dtyB-sc : ∀ k → T (scTy? n (dtyB k))
-    dtyB-sc zero    = tt
-    dtyB-sc (suc k) = mkArr (dtyB-sc k) tt tt
-
-    ------------------------------------------------------------------
-    -- Reading the telescope.
-
-    scEs : List (List Mark × Ty) → Bool
-    scEs []             = true
-    scEs ((_ , A) ∷ es) = scTy? n A ∧ scEs es
-
-    scEs-++ : ∀ xs ys → T (scEs xs) → T (scEs ys) → T (scEs (xs ++ ys))
-    scEs-++ []             ys _ q = q
-    scEs-++ ((_ , A) ∷ xs) ys p q =
-      ∧-i {scTy? n A} (∧-l {scTy? n A} p) (scEs-++ xs ys (∧-r {scTy? n A} p) q)
-
-    entries-sc : ∀ Δ → T (scTel? n Δ) → T (scEs (entries Δ))
-    entries-sc ε             _ = tt
-    entries-sc (Δ ▸[ ms ] A) p =
-      scEs-++ (entries Δ) ((ms , A) ∷ []) (entries-sc Δ (telL p)) (∧-i {scTy? n A} (telR {scTel? n Δ} p) tt)
-
-    dropC-sc : ∀ k Δ → T (scTel? n Δ) → T (scTel? n (dropC k Δ))
-    dropC-sc zero    Δ             p = p
-    dropC-sc (suc k) ε             p = tt
-    dropC-sc (suc k) (Δ ▸[ _ ] _) p = dropC-sc k Δ (telL p)
-
-    takeC-sc : ∀ k Δ → T (scTel? n Δ) → T (scTel? n (takeC k Δ))
-    takeC-sc k Δ p = dropC-sc (len Δ ∸ k) Δ p
-
-    addAll-sc : ∀ Δ es → T (scTel? n Δ) → T (scEs es) → T (scTel? n (addAll Δ es))
-    addAll-sc Δ []              p _ = p
-    addAll-sc Δ ((ms , A) ∷ es) p q =
-      addAll-sc (Δ ▸[ ms ] A) es (ext▸ p (∧-l {scTy? n A} q)) (∧-r {scTy? n A} q)
-
-    untag-sc : ∀ A {B t} → T (scTy? n A) → untag A ≡ just (B , t) → T (scTy? n B) × T (scTm? n t)
-    untag-sc ⋆ _ ()
-    untag-sc (arr A t u) p e with t ==Tm u
-    untag-sc (arr A t u) p refl | true = arrA A p , arrS A t p
-    untag-sc (arr A t u) p () | false
 
     scB? : Base4 → Bool
     scB? (b4 T₀ L A c _) = scTm? n T₀ ∧ scTm? n L ∧ scTy? n A ∧ scTm? n c
@@ -298,10 +218,6 @@ module FullScopeGen (K B : Set)
       pw = wThen-sc b W g pb pW pg
       pA = atTy-sc b w pb pw
       pm = mkOf-sc (Base4.ms b) (atTy b w) (at b w) pA (at-sc b w pb pw)
-
-    AllT : List Tm → Bool
-    AllT []       = true
-    AllT (t ∷ ts) = scTm? n t ∧ AllT ts
 
     premEntries-sc : ∀ b W gs → T (scB? b) → T (scTm? n W) → T (AllT gs) → T (scEs (premEntries b W gs))
     premEntries-sc b W []       _  _  _ = tt

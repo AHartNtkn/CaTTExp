@@ -365,6 +365,7 @@ import CaTTExp.Binder.FullExamples
 -- the term hook), ε/η on cells, the inverse laws, BinderLaws and
 -- FULL-mark stability; the FULL-only kernel instance (ledger S64 (c⁗)).
 import CaTTExp.Binder.Comprehension
+import CaTTExp.Binder.ComprehensionLaws
 import CaTTExp.Binder.FullBG
 import CaTTExp.Binder.FullLaws
 import CaTTExp.Binder.FullScope

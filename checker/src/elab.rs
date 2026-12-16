@@ -32,6 +32,12 @@ pub struct Elab {
     /// accepted checks: (label, context variables, type, term), for export
     pub checks: Vec<(String, Vec<VarId>, TyId, TmId)>,
     pending_check: Option<(Vec<VarId>, TyId, TmId)>,
+    /// a `check` or `fail` whose type and body elaborated but which the
+    /// kernel rejected: (context, expected type, elaborated body)
+    pending_reject: Option<(Vec<VarId>, TyId, TmId)>,
+    /// the rejected `fail` items (negative controls), for the export's
+    /// `checks Γ t A ≡ false` claims (ledger S77(g)): (label, Γ, A, t)
+    pub rejected: Vec<(String, Vec<VarId>, TyId, TmId)>,
     pub base_dir: std::path::PathBuf,
     pub imported: Vec<String>,
     pub file: String,
@@ -74,6 +80,8 @@ pub struct Elab {
     pub goals: bool,
     /// --rw-sweep: (item, content cells, verdicts)
     pub rw_sweep: bool,
+    /// --rw-auto-inverse: rw uses a cell backwards on its own when the marks allow it
+    pub rw_auto_inverse: bool,
     pub rw_sweep_out: Vec<(String, usize, Vec<String>)>,
     /// open seals: name, line, and the lets defined in the block (in order)
     seals: Vec<(String, usize, Vec<(String, Item)>)>,
@@ -171,6 +179,24 @@ fn parse_row(r: &str) -> Option<Row> {
     }
 }
 
+/// Marks encoded by the parser as `#`-identifiers (FULL/SUB profiles).
+fn dec_marks(es: &[Expr]) -> R<Marks> {
+    let mut v = vec![];
+    for e in es {
+        let Expr::Id(s, _) = e else { return Err("internal: mark encoding".into()) };
+        let (h, num) = s.split_once('#').map_or((s.as_str(), None), |(a, b)| (a, b.parse::<i64>().ok()));
+        v.push(match (h, num) {
+            ("inv", None) => MarkAtom::Inv,
+            ("ps", None) => MarkAtom::Ps,
+            ("linv", Some(p)) => MarkAtom::Linv(p as u32),
+            ("grpd", Some(k)) => MarkAtom::Grpd(k as u32),
+            ("trunc", Some(k)) => MarkAtom::Trunc(k as i32),
+            _ => return Err("internal: mark encoding".into()),
+        });
+    }
+    Ok(marks_of(&v))
+}
+
 fn marks_of(ms: &[MarkAtom]) -> Marks {
     let mut m = Marks::default();
     for a in ms {
@@ -198,6 +224,8 @@ impl Elab {
             canon: HashMap::new(),
             checks: vec![],
             pending_check: None,
+            pending_reject: None,
+            rejected: vec![],
             sizes: Default::default(),
             insert: false,
             mu_names: HashMap::new(),
@@ -214,6 +242,7 @@ impl Elab {
             section_all: false,
             goals: false,
             rw_sweep: false,
+            rw_auto_inverse: false,
             rw_sweep_out: vec![],
             seals: vec![],
             unseal: false,
@@ -650,6 +679,57 @@ impl Elab {
                 let b = self.expr(&g[1][0])?;
                 let k = if n == "cutc" { Mm::CutC(row) } else { Mm::CutE(row) };
                 return Ok(self.ck.st.tm(Tm::MM(k, vec![b])));
+            }
+            // FULL and SUB (spec §6.8, §6.9)
+            "Full#" => {
+                one(g, 4)?;
+                let l = self.expr(&g[0][0])?;
+                let x = match &g[1][0] {
+                    Expr::Id(x, _) => x.clone(),
+                    _ => unreachable!(),
+                };
+                let ms = dec_marks(&g[3])?;
+                let top = self.ck.top_obj();
+                let xt = self.ck.map_ty(top, l);
+                let xv = self.ck.st.fresh_var(&x, xt, Marks::default());
+                let xtm = self.ck.st.var(xv);
+                self.scopes.push(HashMap::new());
+                let r = (|| -> R<TmId> {
+                    self.bind(&x, xtm)?;
+                    self.expr(&g[2][0])
+                })();
+                self.scopes.pop();
+                let c = self.ck.st.close_tm(r?, &[xv]);
+                return Ok(self.ck.st.tm(Tm::Cm(Cmp::Full(ms), vec![l], Some(c))));
+            }
+            "Sub#" => {
+                one(g, 4)?;
+                let l = self.expr(&g[0][0])?;
+                let n: u8 = match &g[1][0] {
+                    Expr::Id(x, _) => x.parse().unwrap(),
+                    _ => unreachable!(),
+                };
+                let ms = dec_marks(&g[2])?;
+                return Ok(self.ck.st.tm(Tm::Cm(Cmp::Sub(n, ms, !g[3].is_empty()), vec![l], None)));
+            }
+            "iota" | "uni" | "eps" | "epsinv" | "etaf" | "etafinv" => {
+                let (k, ar) = match n {
+                    "iota" => (Cmp::Iota, 1),
+                    "uni" => (Cmp::Uni, 2),
+                    "eps" => (Cmp::Eps(false), 2),
+                    "epsinv" => (Cmp::Eps(true), 2),
+                    "etaf" => (Cmp::Eta(false), 2),
+                    _ => (Cmp::Eta(true), 2),
+                };
+                one(g, ar)?;
+                let mut a = vec![];
+                for gr in g {
+                    if gr.len() != 1 {
+                        return Err(format!("{}: one argument per ';'-group", n));
+                    }
+                    a.push(self.expr(&gr[0])?);
+                }
+                return Ok(self.ck.st.tm(Tm::Cm(k, a, None)));
             }
             "pi" => {
                 one(g, 2)?;
@@ -1630,6 +1710,10 @@ impl Elab {
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
         let saved_insert = self.insert;
         self.insert = src.lines().any(|l| l.trim() == "-- kcheck: insert");
+        let saved_explicit = self.ck.rw_explicit;
+        // S75(b): backwards only when written rev(c), unless the file or the
+        // command line asks for automatic inversion
+        self.ck.rw_explicit = !(self.rw_auto_inverse || src.lines().any(|l| l.trim() == "-- kcheck: rw-auto-inverse"));
         for it in items {
             if let Item::Import(f) = &it {
                 let p = dir.join(f);
@@ -1684,6 +1768,7 @@ impl Elab {
             return Err(format!("seal {} is not closed", n));
         }
         self.insert = saved_insert;
+        self.ck.rw_explicit = saved_explicit;
         if let Some((n, _)) = self.sections.last() {
             return Err(format!("section {} is not closed", n));
         }
@@ -1704,8 +1789,12 @@ impl Elab {
             Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Seal { .. } => unreachable!(),
         };
         self.pending_check = None;
+        self.pending_reject = None;
         self.defaulted = 0;
         let res = self.item_inner(it);
+        if let (Err(_), Some(pr), true) = (&res, self.pending_reject.take(), expect_fail) {
+            self.rejected.push((format!("{}:{}", self.file, line), pr.0, pr.1, pr.2));
+        }
         if self.pseudo_default && self.defaulted > 0 && matches!(it, Item::Check { .. }) {
             self.lint_out.push(format!(
                 "{}:{} {}: pseudo-default marked {} variable(s); {}",
@@ -2218,6 +2307,7 @@ impl Elab {
                     let exp = self.ty(ty)?;
                     self.ck.check_ty(exp)?;
                     let t = self.expr_want(body, Some(exp))?;
+                    self.pending_reject = Some((vs.clone(), exp, t));
                     let tt = self.ck.infer(t)?;
                     let (t, tt) = self.close_gap(t, tt, exp)?;
                     if exp != tt {

@@ -123,7 +123,7 @@ module MS = CaTTExp.Gray.MarksBGSubst 𝕊₀ cc bi cellArg formerMarks formerIn
 module MK = CaTTExp.Gray.MarksBGKernel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks
 
 fstab : MS.FormerStable
-fstab b y Δ σ = refl
+fstab = MS.eq⇒stable (λ _ _ _ _ _ → refl)
 
 fistab : MS.FormerInvStable
 fistab _ ()

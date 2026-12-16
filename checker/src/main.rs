@@ -5,6 +5,7 @@ mod parse;
 mod pasting;
 mod stats;
 mod agda;
+mod kexport;
 mod dagx;
 mod insert;
 mod fill;
@@ -33,18 +34,23 @@ fn main() {
 fn real_main() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--hole-sweep] [--goals] [--rw-sweep] [--section-all] [--raw-print] [--unseal] [--seal-all] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
+        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--hole-sweep] [--goals] [--rw-sweep] [--rw-auto-inverse] [--serve] [--section-all] [--raw-print] [--unseal] [--seal-all] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
         return 2;
+    }
+    if args.iter().any(|a| a == "--serve") {
+        return serve(args.iter().any(|a| a == "--no-lam-inv"));
     }
     let quiet = args.iter().any(|a| a == "--quiet");
     let md = args.iter().any(|a| a == "--md");
     let lam_inv = !args.iter().any(|a| a == "--no-lam-inv");
     let agda_out = args.iter().position(|a| a == "--agda").and_then(|i| args.get(i + 1).cloned());
     let mut export = agda::Export::new();
+    let kagda_out = args.iter().position(|a| a == "--agda-kernel").and_then(|i| args.get(i + 1).cloned());
+    let mut kexport = kexport::KExport::new();
     let dag_dir = args.iter().position(|a| a == "--dagjson").and_then(|i| args.get(i + 1).cloned());
     let mut sources: Vec<String> = vec![];
     let mut all_ok = true;
-    for (fi, f) in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && (args[*i - 1] == "--agda" || args[*i - 1] == "--dagjson"))).map(|(_, a)| a).enumerate() {
+    for (fi, f) in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && (args[*i - 1] == "--agda" || args[*i - 1] == "--agda-kernel" || args[*i - 1] == "--dagjson"))).map(|(_, a)| a).enumerate() {
         let path = std::path::Path::new(f);
         let mut el = elab::Elab::new(path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
         el.ck.lam_inv = lam_inv;
@@ -58,6 +64,7 @@ fn real_main() -> i32 {
         el.rw_sweep = args.iter().any(|a| a == "--rw-sweep");
         el.unseal = args.iter().any(|a| a == "--unseal");
         el.seal_all = args.iter().any(|a| a == "--seal-all");
+        el.rw_auto_inverse = args.iter().any(|a| a == "--rw-auto-inverse");
         let t0 = Instant::now();
         if let Err(e) = el.run_file(path) {
             eprintln!("{}: {}", f, e);
@@ -103,6 +110,16 @@ fn real_main() -> i32 {
                 export.marks(&mut el.ck, &prefix, &label, &vs, w);
             }
         }
+        if kagda_out.is_some() {
+            if agda_out.is_none() {
+                sources.push(f.clone());
+            }
+            let prefix = format!("f{}", fi);
+            kexport.begin_file();
+            for (label, vs, a, w) in el.checks.clone() {
+                kexport.check(&mut el.ck, &prefix, &label, &vs, a, w);
+            }
+        }
         if md {
             println!("| item | line | result | check time | DAG nodes | tree size | heads |");
             println!("|---|---|---|---|---|---|---|");
@@ -133,7 +150,11 @@ fn real_main() -> i32 {
                     r.name, r.file, r.line, status, time, r.dag, fmt_size(r.tree), r.heads
                 );
             }
-            if r.holes > 0 || r.lifts > 0 {
+            // the producer lines describe an accepted term; a rejected item's
+            // speculative insertions are not reported (review N1 of PR 1054)
+            let accepted = r.ok != r.expect_fail;
+            if !accepted {
+            } else if r.holes > 0 || r.lifts > 0 {
                 let mut v = vec![];
                 if r.holes > 0 { v.push(format!("{} hole{} filled", r.holes, if r.holes == 1 { "" } else { "s" })); }
                 if r.lifts > 0 { v.push(format!("{} lift{} or famil{} by cases", r.lifts, if r.lifts == 1 { "" } else { "s" }, if r.lifts == 1 { "y" } else { "ies" })); }
@@ -141,10 +162,10 @@ fn real_main() -> i32 {
             } else if r.inserted > 0 {
                 println!("    └ {} coherence head{} inserted (T₁), re-checked by the kernel", r.inserted, if r.inserted == 1 { "" } else { "s" });
             }
-            if r.rewrites > 0 {
+            if accepted && r.rewrites > 0 {
                 println!("    └ {} cell{} applied by rw, re-checked by the kernel", r.rewrites, if r.rewrites == 1 { "" } else { "s" });
             }
-            if r.curried > 0 {
+            if accepted && r.curried > 0 {
                 println!("    └ {} currying step{} inserted (Q8.3), re-checked by the kernel", r.curried, if r.curried == 1 { "" } else { "s" });
             }
             if r.trw.iter().any(|x| *x > 0) {
@@ -204,5 +225,80 @@ fn real_main() -> i32 {
             out, export.n_heads, export.n_accepted, export.n_marks, export.n_mark_skipped
         );
     }
+    if let Some(out) = kagda_out {
+        let stem = std::path::Path::new(&out).file_stem().unwrap().to_string_lossy().to_string();
+        std::fs::write(&out, kexport.module(&stem, &sources)).expect("cannot write the Agda module");
+        eprintln!("wrote {}: {} checks, {} inv claims; not exported: {:?}", out, kexport.n_checks, kexport.n_marks, kexport.skipped);
+        if std::env::var("KEXPORT_VERBOSE").is_ok() {
+            for (l, w) in &kexport.skipped_items {
+                eprintln!("  skipped {}: {}", l, w);
+            }
+        }
+    }
     if all_ok { 0 } else { 1 }
+}
+
+/// `--serve` (S75(d)): a goal query loop for an editor. Each input line is
+/// `FILE:LINE` (or `FILE`); the file is re-checked from disk with the goal
+/// display on, and the answer is the item that contains LINE (the last item
+/// starting at or before it in FILE): its verdict, message, goal displays
+/// and rw traces, then a line `--END--`. With no LINE, every item that
+/// failed or has a goal display. Checking is from scratch each time
+/// (milliseconds on the vignettes), so edits are always seen.
+fn serve(no_lam_inv: bool) -> i32 {
+    use std::io::{BufRead, Write};
+    let stdin = std::io::stdin();
+    let mut out = std::io::stdout();
+    for line in stdin.lock().lines() {
+        let Ok(q) = line else { break };
+        let q = q.trim();
+        if q.is_empty() {
+            continue;
+        }
+        if q == "quit" {
+            break;
+        }
+        let (f, at) = match q.rsplit_once(':') {
+            Some((f, l)) if l.parse::<usize>().is_ok() => (f.to_string(), Some(l.parse::<usize>().unwrap())),
+            _ => (q.to_string(), None),
+        };
+        let path = std::path::Path::new(&f);
+        let mut el = elab::Elab::new(path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
+        el.ck.lam_inv = !no_lam_inv;
+        el.goals = true;
+        let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+        match el.run_file(path) {
+            Err(e) => {
+                let _ = writeln!(out, "error {}", e);
+            }
+            Ok(()) => {
+                let mine: Vec<&stats::ItemResult> = el.results.iter().filter(|r| r.file == fname).collect();
+                let pick: Vec<&stats::ItemResult> = match at {
+                    Some(l) => mine.iter().filter(|r| r.line <= l).max_by_key(|r| r.line).into_iter().copied().collect(),
+                    None => mine.iter().filter(|r| !r.ok || r.reports.iter().any(|x| x.starts_with("goal") || x.starts_with("rw at"))).copied().collect(),
+                };
+                if pick.is_empty() {
+                    let _ = writeln!(out, "no item at {}", q);
+                }
+                for r in pick {
+                    let status = match (r.ok, r.expect_fail) {
+                        (true, false) => "ok",
+                        (true, true) => "rejected (expected)",
+                        (false, false) => "FAILED",
+                        (false, true) => "ACCEPTED (expected rejection)",
+                    };
+                    let _ = writeln!(out, "{}:{} {}: {}", r.file, r.line, r.name, status);
+                    for rep in &r.reports {
+                        let _ = writeln!(out, "  {}", rep);
+                    }
+                    if !r.msg.is_empty() && (!r.ok || r.expect_fail) {
+                        let _ = writeln!(out, "  {}", r.msg);
+                    }
+                }
+            }
+        }
+        let _ = writeln!(out, "--END--");
+        let _ = out.flush();
+    }
+    0
 }

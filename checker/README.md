@@ -23,6 +23,7 @@ cargo build --release
 ./target/release/kcheck --hole-sweep FILE                # replace each derivable cell by a hole, one at a time (S73(a))
 ./target/release/kcheck --goals FILE                     # a goal display for every hole, a calc trace for every rw (S75)
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
+./target/release/kcheck --serve                          # goal queries on stdin: FILE:LINE -> the item's goals, then --END--
 ./cross-check.sh                                      # run the Agda cross-check (≈ 2.5 min)
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```
@@ -48,6 +49,16 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (OBJ-k), (OBJ-seg),
   (INV⇒PS), (DES-inv), (LAM-inv). Substitution must preserve marks. The
   pure-term verdicts are cross-checked against `Gray/MarksG ∅ ccV`.
+- **FULL and SUB** (spec §6.8, §6.9; `notes/kernel-checker.md` K18).
+  `Full{ L ; x => c ; ^ms }` with `iota(F)`, `uni(F; h)` (FULL-uni: c(w ; h)
+  must carry ms at a generic point w : ⊤ → W; also on a 2-cell between maps
+  into L, ι full on cells), `eps`/`epsinv(F; h)`, `etaf`/`etafinv(F; f)`
+  (all inv), and (FULL-mark): c(p) carries ms at a point p that factors
+  through ι. `Sub{ L ; ^ms₁ ; tail }` at one level (n ≤ 1, ms₁ = inv only;
+  other profiles need a closure certificate) with SUB-uni's generic-cell
+  premises, (SUB-mark) at θ ▹ ι, and (SUB-grpd); `Sub{ L ; tail }` is the
+  core (grpd 1). Not in this slice: ⟨–⟩ on cells above dimension 2, SUB's
+  higher clause, ε on cells, a tail above level 1.
 - **DES.** `inv_l`, `inv_r` (the two inverses of an `inv` cell) and the
   cancellation cells `inv_lam`, `inv_rho`. No equations.
 - **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
@@ -145,9 +156,13 @@ end S
     head, or one per layer), or modulo bracketing and units a subpath of a
     map or a run of factors of a vertical composite; forward at the source,
     forward into the target, and backwards (`inv_l`) only when the marks
-    make the cell invertible. What is left is closed by the hole filler. A
+    make the cell invertible and it is written `rev(c)`; `at(k; c)` takes
+    the k-th place; occurrences inside the body of an initial model's Λ are
+    rewritten through `LamC`, occurrences in the legs of a limit's cone through `LamC` with a component per leg (lax direction tracked), and occurrences in the model of a `rec` through `cone` of the identity (invertible steps only). What is left is closed by the hole filler. A
     `let` or coherence named without arguments is a pattern whose
-    parameters are found by matching. In an argument whose target is not
+    parameters are found by matching (a parameter standing alone as an
+    end matches only the whole current side). Identities are inserted
+    where a path or a vertical composite passes a boundary. In an argument whose target is not
     fixed, `rw` rewrites forward from the source.
   - `match B { op => value | … }` at a type `B -> A` is `rec(B; A, values…)`
     (Q7.2 B); computation cells are then holes.

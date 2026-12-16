@@ -1,0 +1,136 @@
+# One integrated Agda kernel (blind spot 5, ledger S77)
+
+The external blind-spot review (2026-12-16, point 5, "island drift") found that the formal pieces of the kernel lived in separate Agda modules, each with its own signature. Two-tier L, the mark judgment, BREP with its binder laws, FULL/SUB, DESC, chapter 8's multimaps and the defined truncation were each checked alone. The native checker was cross-checked against the certified checker on pure heads and pure marks only. A rule that is consistent in its own module could still disagree with the same rule as another module or the native checker uses it. This note records the integrated kernel, the cross-check that widens slice by slice, and the seams it found.
+
+## 1. The module
+
+`src/CaTTExp/Kernel.agda` is one signature and one judgment:
+
+- **Interface.** `KF`, with one former family per kernel piece:
+  - `kb`: BREP (`Binder/Brep`) at any diagram;
+  - `kl`, `ka`, `kr`: chapter 8's lists ⟪–⟫, slot actions and residual BREP (`Binder/BrepMM`, now generic in its injections: `MMConstructionG`);
+  - `kd`: (DES)'s destructors (`Binder/Des`);
+  - `kg`: DESC₀ over a discrete colimit with grpd₁ pieces (`Binder/Desc0`, new).
+
+  The interface functions dispatch to each construction. Equality on `KF` is decidable and sound. Its reflexivity is proved, which `fistab` uses.
+- **Side condition.** The variable form of two-tier L: `SupportG ∅ ccV`'s `sideG`, read through `DesSideWith`, which erases destructors to their cell.
+- **Marks.** The kernel's judgment `Gray/MarksBG`. Its former clauses are:
+  - head marks: (DES), BREP's β/η/cone cells and their inverses, residual β/η, DESC₀'s square;
+  - (O-init): the sort's marks at ∀ over pt;
+  - (T-init) at ∀ over pt with operation targets X, and (T-lim) at lim (∀ at a non-pt diagram with Δ empty), on the terms the former can read (§3, K-I3, K-I12);
+  - (BREP-mark): Λ at an inv operation entry, both forms, the body Δ-free or π_{X,Δ} ; o (K-I2);
+  - ⊤ = lim_ε is contractible (`mtrunc 0`).
+- **Checker.** `CheckWith 𝕊 sideD mark` is certified, and `sound` turns a `true` into a derivation of `MarksBG.Kernel`.
+- **Admissibility.** `FormerStable` (monotone, §3) and `FormerInvStable` are proved for every clause. So `Admissible laws` gives MarkVar, MarkSub, MarkRen and substitution `tm[]`, relative to the binder laws of the interface. These laws are open for BREP (S52(b1)) and not proved for BrepMM or DESC₀.
+
+**Not in the module:**
+- FULL and SUB: both are merged in their own modules (`Binder/FullOnly`, `Binder/SubOnly`); wiring them in is §5 item 6.
+- Pseudo limits (K-I8).
+- (LAM-inv), over limits and over initial models (K-I4).
+- FULL-mark, A1/C1′/(a′) and the evidence layer.
+
+## 2. The cross-check
+
+`kcheck --agda-kernel OUT` (`checker/src/kexport.rs`) writes every accepted check of the given files as kernel syntax. Each check is the claim `checks Γ t A`, Agda's certified checker on the integrated kernel. Every subterm of positive dimension also gets the claim `mark Γ minv s ≡ native inv verdict`. The claims are collected in a list, and `all-agree : failing claims 0 ≡ []` is proved by `refl`. Terms are shared as top-level nodes per file, so the module stays at about 0.6 MB.
+
+What the export translates:
+- coherences, as closed heads;
+- BREP objects, legs, Λ, β, η and cones, at pt and at globular diagrams;
+- (DES);
+- DESC₀;
+- chapter 8 (S1′), by the translation of `Binder/BrepGB`:
+  - (X₁ … Xₙ ▸ Z) ↦ ⟪X₁ … Xₙ⟫ → Z;
+  - ⊗ ↦ ∀ at pt;
+  - \ and / ↦ residual ∀;
+  - corollas ↦ Λ and π;
+  - planar substitution ↦ one-slot actions, left to right, skipping identity slots;
+  - the outer-slot cut goals c and ε of the left, right and pair rows ↦ residual Λ/β, or π/β at pt.
+- The unit point tt ↦ Λ into ⊤ = lim_ε (K-I10).
+- Since PR 1032, `trunc n` claims carry witness atoms `Mm::TrW(n, ctr)` over P_{n+2}(C), a Lim built by `Checker::pn`. Those are the terms to map when the export widens to truncation.
+
+`checker/cross-check.sh` runs it over vignettes 01–22. On 2026-12-16 all claims agree: **171 checks and 1952 inv verdicts**. The run is `--no-lam-inv`, because the Agda judgment lacks (LAM-inv) (K-I4). Without it the native checker rejects exactly five checks: 04-limits:38, 09-lam-inv:24, 21-rewrite:224 and 21-rewrite:238 (LAM-inv over a limit; the last two are directed rewrites whose remaining gap is a Λ over a limit) and 09-lam-inv:40 (over an initial model). The script fails if the set of rejections is any other. The claims are typing and inv verdicts; truncation marks are never claimed, so (T-init) and (T-lim) are checked only through their inv consequences ((OBJ-k) at level ≥ 1).
+
+These are not exported, with their counts and the reason printed by `KEXPORT_VERBOSE=1`:
+- pseudo limits (10);
+- sealed heads (14; S76);
+- context marks `trunc` (6; truncation is defined, S74) and `linv` (3);
+- polarity diagrams (3; K-I9);
+- β/η/Λ-on-cells over non-pt limits (7; K-I11);
+- cone components under a binder (4; an export limitation);
+- the inner-slot pair row and the unit row (2; K-I10).
+
+The slices, in the order the review asked for:
+
+| Slice | State |
+|---|---|
+| pure heads and pure marks | done before (S62(b), K9) |
+| DES + BREP | done: every BREP/DES check of 04–14, 16–21 that the Agda syntax has |
+| S1′ (chapter 8 read as BREP in the multimap judgment) | done: 15-multimaps, 20 checks, all but two forms (K-I10) |
+| DESC | DESC₀ done (16-desc). Diagrams with arrows and DESC_{k≥1} have no native or Agda encoding yet |
+
+## 3. Seam findings
+
+These are recorded the way K3/K4/K9/K10 were. "Agda side" means the integrated kernel lacked a rule that the spec and the native checker have. "Native side" findings go to the checker thread.
+
+**K-I1 (⊤ was not contractible in Agda).** `asc(⊤)` in 16-desc needs ⊤ = lim_ε to be grpd₁ (T-lim). The Agda kernel gave ∀ at the empty diagram no marks. Fixed: `mtrunc 0`, from which grpd_k follows for every k ≥ 1.
+
+**K-I2 (BREP-mark at an operation with source X).** inv_l(succ) in 06-int needs Λ(π_{X,Δ} ; o) inv when o is inv. MarksBG's (BREP-mark) covered only the Δ-free form. Fixed:
+- `genOp` compares the body with the canonical π_{X,Δ} ; o built from the telescope.
+- `fistab` proves this stable under substitution. It needed `==KF` reflexivity, and a lemma that the canonical body commutes with substitution.
+
+**K-I3 ((T-init) was missing, and former marks could only be stable monotonically).** "ℕ is a set" (05, 12, 17) makes every 2-cell into ℕ inv by (OBJ-k). The Agda kernel had no (T-init), so 47 inv verdicts and 4 typing results disagreed. Adding it showed a design point in `MarksBGSubst`:
+- `FormerStable` asked former marks to be *equal* under a substitution.
+- A clause that reads the telescope's terms, such as T-init reading an operation's source, can only be monotone. A variable source has no level, and the substitution may instantiate it by a former that has one.
+
+Fixed:
+- `FormerStable` is now monotone: anyM p (formerMarks Δ) ⇒ anyM p (formerMarks Δ[σ]) for locally closed σ.
+- `FormerStableEq` and `eq⇒stable` keep the old form for clauses that are equal.
+- Every use was positive already, so no proof had to change beyond `isGrpd-[]`, `truncOK-[]` and the bnd case of `judge-[]`.
+
+The Agda clause reads sources and vertices that are variable-free, Δ-free former occurrences. The native checker also reads variables' marks and finite products (K8). This gap is recorded, not closed: former marks do not see Γ (§5).
+
+**K-I4 ((LAM-inv) on initial models is not expressible in MarksBG).** Λ on cells over μ is inv when every body cell is inv, which is a judgment under the binder. MarksBG's `formerInv` sees only the arguments' judgments. This holds for (LAM-inv) over limits as much as over μ. Five checks need it (04-limits:38, 09-lam-inv:24, 09-lam-inv:40, 21-rewrite:224, 21-rewrite:238). With (LAM-inv) on, 09-lam-inv:40's native verdicts disagree (5 inv claims) and it does not type in Agda. The other two are η over a limit, which Agda's BREP lacks anyway (K-I11), so they are skipped before (LAM-inv) matters. With `--no-lam-inv` the native checker rejects all five, and all else agrees. Open (§5).
+
+**K-I5 (residual β/η had no head marks).** inv_l(cute(l; b)) in 15-multimaps needs ε inv. The native checker marks it, and so does the spec ("the head marks of BREP's comparison cells"). `Kernel`'s former marks covered BREP's β/η but not BrepMM's residual ones. Fixed.
+
+**K-I6 (the sphere of a cell over a multimap type).** (DES) on a cell whose base is a multimap type needs the objects ⟪X₁ … Xₙ⟫ and Z in its sphere. The native `sphere_args` stops at a `Multi` base, because native (DES) handles that base itself. The export now builds the sphere itself. This was an export bug, not a kernel disagreement.
+
+**K-I7 (⊤ in FULL).** FULL's `isTop` recognised only a constant. The spec and the native checker use lim_ε. Being fixed on the FULL thread's branch (`topB?`).
+
+**K-I8 (Agda BREP diagrams are unmarked).** Pseudo limits (marked diagram entries) cannot be written. Nor can DESC's comparison into the pseudo pullback. 10 checks are skipped.
+
+**K-I9 (Agda's cone shape is globular).** `LimHeadsExamples.coneShape` reads a diagram as a globular context. A cell with a composite boundary, such as μ : f ; f ⇒ f or a unit id ⇒ f, has legs through P(…), the polarity reading of spec §4.4, which Agda's BREP does not encode. 14-diagrams:29, 39, 45 failed to type before they were skipped.
+
+**K-I10 (the unit of ⊗: ⊤ against I).** The native checker types tt : (▸ ⊤) and its unit row inserts ⊤. `Binder/BrepGB` reads ⟦D⁰⟧ as I := ∀(X, x : ⟪⟫ → X).X, identifying I with ⊤ by A1 (a stated translation choice). The export maps tt to Λ into ⊤, which agrees. The unit row's goals have no Agda image, since Agda's are against I. They are skipped, and so is the inner-slot pair row (BrepGB scope: needs the slot-action coherence).
+
+**K-I11 (β, η and Λ on cells only at pt in Agda).** Native β/η over limits (`BetaCL`, `Eta` at non-pt diagrams) and Λ on cells over limits have no Agda former. 7 checks are skipped.
+
+**K-I12 (T-lim fired beyond lim; T-init ignored targets).** Found by the honesty review of PR 1042. The (T-lim) clause ran over the whole telescope of ∀ at any non-pt diagram, Δ included, and read an operation `s → X` of Δ as if it were a vertex. So ∀_{(X, z : ⊤ → X)}.(⊤, ⊤) at a two-point diagram got `mtrunc 0`, which spec (T-lim) does not give (it is a rule on lim, Δ empty). Fixed: the clause fires only when the telescope's length is the diagram's (Δ empty); stability uses `len-tel[]`. Likewise (T-init) now asks every operation's target to be X (`isBV00 t`), as the spec does; the kernel's typing had rejected the probes anyway. Re-checked: the reviewer's probe `d2-marks` no longer holds.
+
+**K-I15 (truncation witness atoms have no Agda term).** Since PR 1032 the native checker states a derived `trunc n` claim through witness atoms `fill_w`/`ctr_w` (`Mm::TrW`), accepted exactly where its decision procedure derives the claim. The Agda kernel derives the level as an `mtrunc` mark (T-init, T-lim) and reads it only through (OBJ-k); it has no witness term. The export skips such checks (3 on 2026-12-16) and counts them. Open (§5).
+
+**K-I16 (Agda's BREP takes narrower operation sources than spec §9.3).** Spec §9.3 lets X occur in the source of an operation under any accessible covariant operation, finite limits included. 22-trunc:152 forms μ(X, i : A → X, o : Ar(X) → X) with Ar(X) = lim{x y f | X, X, id(X)}; the native checker accepts it, and the Agda kernel's BREP rejects it (its sources are a sort or Δ-free). The cross-check caught it (claim 2123). The export now skips such telescopes and counts them (1). Open (§5): widen Agda's BREP sources to spec §9.3, or record why the narrower class suffices.
+
+**Export bugs (fixed, not kernel findings).**
+- Closed-term memos were keyed across files, which mixed up heads: 65 → 20 failures on the first run.
+- The DES sphere (K-I6).
+
+## 4. Opacity (S76(a)), the part done here
+
+- `CaTTExp.Opaque.Conservative.MarkUnf` now carries the typing. Its hypotheses are the derivation of t in the extended system and of its unfolding in the base system (which the theorem builds before it needs the mark), besides goodness of t's occurrences. The occurrence form `MarkUnfOcc` implies it (`occ⇒MarkUnf`). `Example` and `ExampleRec` pass through it.
+- (COH) is monotone in μ for the kernel's judgment: `Gray/MarksBGSubst.cohRules-μ`. For any two contexts and argument lists, pointwise more inverse/pseudo arguments and more object facts give at least the same coh-rule marks. Its core is MarksG's `grayInv-mono`/`grayPs-mono`. This is the fact §4.3 of `opaque-definitions.md` argued on paper.
+
+## 5. Open items (owner: this thread unless stated)
+
+1. **(LAM-inv) in MarksBG** (K-I4), over limits and over initial models. Mark judgments under a binder: judge the opened body in Γ ⧺ openTel Δ, with substitution stability through the opening. Then drop `--no-lam-inv` from the cross-check.
+2. **Former marks that see Γ** (K-I3 remainder). T-init/T-lim at variable sources and products. This needs `formerMarks` to take the context, with monotone stability through `Resp`.
+3. **Polarity diagrams** (K-I9): a cone shape for diagrams with composite boundaries in Agda's BREP.
+4. **Pseudo limits** (K-I8): marked diagram entries in Agda's BREP.
+5. **β/η/Λ-on-cells over general diagrams** (K-I11).
+6. **FULL and SUB** in `Kernel` (K-I7). Both encodings are merged (PRs 1043, 1044, 1046): FULL's term hook (FULL-mark) becomes Kernel's `termMarks`, and FullConstruction/SUB's construction join `KF` as two more families.
+7. **Negative controls.** The checker thread records rejected `fail` items in `Elab.rejected` (label, Γ, A, t). This is on its branch and ships after PR 1032. Then the export claims `checks Γ t A ≡ false` for each.
+8. **S76(a) remainder.** The unfolding theorem for `MarksBG.Kernel` with a sealed head as a former with stored marks (opq-mark), so that OBJ-k, INV-obj and INV⇒PS are discharged on the kernel's own judgment. The template is `MarksBGSubst.judge-[]`, case by case, with `cohRules-μ` for (COH). The obstacle is goodness of sealed occurrences *inside types*, which (OBJ-k) reads: an object-valued sealed head at the 0-target of a variable's type. That needs either presupposition for the extended kernel, or an induction indexed by the context derivation, so that the occurrence's arguments are typed in Γ and not in a prefix.
+9. **Unit of ⊗** (K-I10). Spec §8.1 (one sort, S40) makes the unit ⊤ = lim_ε, and tt : (▸ ⊤) is (GB-unit). So BrepGB's reading of ⟦D⁰⟧ as I is the outlier, and the fix is on the Agda side. Either BrepGB's unit becomes ⊤, which needs a map ⟪L, ⊤, R⟫ → ⟪L, R⟫ that BrepMM lacks, or the unit-row goals are stated against I and transported along A1.
+10. **Binder laws** for BREP (S52(b1)), BrepMM and DESC₀, on which `Admissible` depends. These are tracked under S52 and S40.
+11. **Truncation witnesses** (K-I15): a kernel term for fill/ctr of a derived trunc n (a former whose typing reads the mtrunc mark), so the export can claim them.
+13. **Operation sources built from the sorts** (K-I16): Agda's BREP should accept spec §9.3's sources (finite limits, colimits, ⊗ with fixed objects, cotensors by fixed objects, over X), so 22-trunc:152 can be exported.

@@ -256,6 +256,7 @@ module _ (closed : Closed) (laws : BinderLaws) (fstab : FormerStable) (fistab : 
                     grpd-from Δ h (lookupₛ σ x) m g (has x m mm)
       ; r-trunc = λ k x ma → let (m , mm , g) = anyM-witness (truncAt k) (marksAt Γ x) ma in
                     trunc-from Δ k (lookupₛ σ x) m g (has x m mm)
+      ; r-lc    = SubD.lc (Th.subD (Fg.forget-sub mark sd))
       }
 
   markSub : RS.MarkSub
@@ -298,6 +299,7 @@ module _ (closed : Closed) (laws : BinderLaws) (fstab : FormerStable) (fistab : 
                     grpd-from Γ′ h (lookupₛ ρ x) m g (hasR x m mm)
       ; r-trunc = λ k x ma → let (m , mm , g) = anyM-witness (truncAt k) (marksAt Γ x) ma in
                     trunc-from Γ′ k (lookupₛ ρ x) m g (hasR x m mm)
+      ; r-lc    = RR._⊢ren_∶_.lc r
       }
 
   markRen : RR.MarkRen

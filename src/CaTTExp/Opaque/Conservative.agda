@@ -253,8 +253,22 @@ Good Γ τ = unfCtx Γ B.⊢sub unfSub τ ∶ Δₙ
 -- is discharged by substituting the good arguments into b's marks.
 -- (Clauses that read the type of t are not covered by this form; see
 -- notes/opaque-definitions.md §4.4.)
+--
+-- The hypothesis carries the typing: the derivation of t in the
+-- extended system and that of its unfolding in the base system (which
+-- the theorem builds first), besides the goodness of t's occurrences.
+-- So a clause that reads the type of t (OBJ-k, INV-obj, INV⇒PS) can
+-- use that the unfolded term has the unfolded type. `MarkUnfOcc`, the
+-- occurrence form without typing, implies it (`occ⇒MarkUnf`).
+MarkUnfOcc : Set
+MarkUnfOcc = ∀ {Γ t m} → OccTm (Good Γ) t → T (mark Γ m t) → T (mark (unfCtx Γ) m (unfTm t))
+
 MarkUnf : Set
-MarkUnf = ∀ {Γ t m} → OccTm (Good Γ) t → T (mark Γ m t) → T (mark (unfCtx Γ) m (unfTm t))
+MarkUnf = ∀ {Γ t A m} → Γ E.⊢tm t ∶ A → unfCtx Γ B.⊢tm unfTm t ∶ unfTy A →
+          OccTm (Good Γ) t → T (mark Γ m t) → T (mark (unfCtx Γ) m (unfTm t))
+
+occ⇒MarkUnf : MarkUnfOcc → MarkUnf
+occ⇒MarkUnf mu _ _ o h = mu o h
 
 module _
   (wfi     : BS.WFI)
@@ -310,7 +324,7 @@ module _
     sub' {Γ} {σ ,ₛ t} {Δ ▸[ ms ] A} h (E.,-wf s d mk) =
       B.,-wf (sub' (∧-fst h) s)
         (subst (unfCtx Γ B.⊢tm unfTm t ∶_) (unf-[]-ty A σ (∧-snd {nfCtx n Δ} h)) (tm' d))
-        (BS.all-map (λ m hm → markUnf (occ d) hm) ms mk)
+        (BS.all-map (λ m hm → markUnf d (tm' d) (occ d) hm) ms mk)
 
     -- Every occurrence of head n in a well-typed term is good.
     occ : ∀ {Γ t A} → Γ E.⊢tm t ∶ A → OccTm (Good Γ) t

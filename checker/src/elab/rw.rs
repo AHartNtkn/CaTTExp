@@ -10,12 +10,33 @@ impl Elab {
     /// A cell given to `rw`: a `let` named without arguments has its
     /// parameters as pattern variables; anything else is elaborated as is.
     pub(super) fn lemma_of(&mut self, e: &Expr) -> R<Lemma> {
+        // at(k; c): the k-th place; rev(c): backwards
+        if let Expr::App(n, g, line) = e {
+            if n == "at" && self.lookup("at").is_none() && !self.defs.contains_key("at") {
+                let k = match (g.len(), g.first().and_then(|x| x.first())) {
+                    (2, Some(Expr::Id(k, _))) if g[0].len() == 1 && g[1].len() == 1 => k.parse::<usize>().ok(),
+                    _ => None,
+                };
+                let Some(k) = k else { return Err(format!("line {}: at(k; c) takes a number k ≥ 1 and a cell", line)) };
+                let mut l = self.lemma_of(&g[1][0])?;
+                l.nth = Some(k);
+                return Ok(l);
+            }
+            if n == "rev" && self.lookup("rev").is_none() && !self.defs.contains_key("rev") {
+                if g.len() != 1 || g[0].len() != 1 {
+                    return Err(format!("line {}: rev(c) takes one cell", line));
+                }
+                let mut l = self.lemma_of(&g[0][0])?;
+                l.rev = true;
+                return Ok(l);
+            }
+        }
         if let Expr::Id(n, _) = e {
             if self.lookup(n).is_none() {
                 match self.defs.get(n) {
                     Some(Def::Let { params, body, explicit }) if !params.is_empty() => {
                         let shown = params.iter().zip(explicit).filter(|(_, e)| **e).map(|(p, _)| *p).collect();
-                        return Ok(Lemma { label: n.clone(), cell: *body, metas: params.clone(), shown });
+                        return Ok(Lemma { label: n.clone(), cell: *body, metas: params.clone(), shown, nth: None, rev: false });
                     }
                     Some(Def::Head { head, .. }) => {
                         // its whole context as pattern variables
@@ -33,7 +54,7 @@ impl Elab {
                             vs.push(self.ck.st.var(v));
                         }
                         let cell = self.ck.st.tm(Tm::Coh(head, vs));
-                        return Ok(Lemma { label: n.clone(), cell, metas, shown: vec![] });
+                        return Ok(Lemma { label: n.clone(), cell, metas, shown: vec![], nth: None, rev: false });
                     }
                     _ => {}
                 }
@@ -41,7 +62,7 @@ impl Elab {
         }
         let t = self.expr(e)?;
         self.ck.infer(t)?;
-        Ok(Lemma { label: self.ck.pp(t), cell: t, metas: vec![], shown: vec![] })
+        Ok(Lemma { label: self.ck.pp(t), cell: t, metas: vec![], shown: vec![], nth: None, rev: false })
     }
 
     /// `rw(c₁, …, cₙ)` at the goal w.
@@ -55,7 +76,13 @@ impl Elab {
         for e in &g[0] {
             lems.push(self.lemma_of(e).map_err(at)?);
         }
-        let (t, trace) = match self.ck.rewrite(w, &lems) {
+        // the search inserts heads speculatively: the item reports only
+        // those in the final term
+        let ins0 = self.ck.cnt.inserted;
+        let before = self.ck.inserted_heads.clone();
+        let res = self.ck.rewrite(w, &lems);
+        self.ck.cnt.inserted = ins0 + res.as_ref().map(|r| self.ck.inserted_in(r.0, &before)).unwrap_or(0);
+        let (t, trace) = match res {
             Ok(r) => r,
             Err(e) => {
                 if self.goals {
@@ -86,7 +113,11 @@ impl Elab {
         for x in &g[0] {
             lems.push(self.lemma_of(x).ok()?);
         }
-        let (t, trace) = self.ck.rewrite_from(src, &lems).ok()?;
+        let ins0 = self.ck.cnt.inserted;
+        let before = self.ck.inserted_heads.clone();
+        let res = self.ck.rewrite_from(src, &lems);
+        self.ck.cnt.inserted = ins0 + res.as_ref().map(|r| self.ck.inserted_in(r.0, &before)).unwrap_or(0);
+        let (t, trace) = res.ok()?;
         self.ck.cnt.rewrites += lems.len() as u64;
         if self.goals {
             self.push_report(format!("rw at line {} (source only), as a calc block:\n      {}", line, trace.join("\n      ")));
@@ -212,7 +243,7 @@ impl Elab {
             let ty = self.ck.st.vars[*x as usize].ty;
             if self.ck.st.ty_dim(ty) == d + 1 {
                 let c = self.ck.st.var(*x);
-                cands.push(Lemma { label: n.clone(), cell: c, metas: vec![], shown: vec![] });
+                cands.push(Lemma { label: n.clone(), cell: c, metas: vec![], shown: vec![], nth: None, rev: false });
             }
         }
         let mut names: Vec<String> = self.defs.keys().cloned().collect();
@@ -223,7 +254,7 @@ impl Elab {
                 let (params, body) = (params.clone(), *body);
                 if let Ok(bt) = self.ck.infer(body) {
                     if self.ck.st.ty_dim(bt) == d + 1 {
-                        cands.push(Lemma { label: n.clone(), cell: body, metas: params, shown });
+                        cands.push(Lemma { label: n.clone(), cell: body, metas: params, shown, nth: None, rev: false });
                     }
                 }
             }
@@ -252,7 +283,12 @@ impl Elab {
             }
         }
         out.push(format!("  rw with:   {}", if rw.is_empty() { "nothing in scope rewrites either end".to_string() } else { rw.join(", ") }));
+        // restore what the item reports as its own output (inserted heads,
+        // holes, rewrites); work counters (heads checked, infer and mark
+        // calls) keep the display's work, which the item column then shows
+        let work = (self.ck.cnt.heads_checked, self.ck.cnt.infer_calls, self.ck.cnt.infer_hits, self.ck.cnt.mark_calls);
         self.ck.cnt = saved_cnt;
+        (self.ck.cnt.heads_checked, self.ck.cnt.infer_calls, self.ck.cnt.infer_hits, self.ck.cnt.mark_calls) = work;
         self.ck.fill_stats = saved_fill;
         out.join("\n      ")
     }

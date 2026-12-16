@@ -353,6 +353,11 @@ impl Checker {
         if matches!(self.st.tyd(ty), Ty::Star) {
             return Err("a coherence's type must be an arrow type".into());
         }
+        // review K-R2: a head's context and type are pure CaTT (levels and
+        // coherences only), checked explicitly before the side condition
+        if !self.pure_head(h) {
+            return Err("a coherence's context and type may contain only its variables and coherences".into());
+        }
         let case = self.gray.side(&self.st, h)?;
         self.cnt.heads_checked += 1;
         match case {
@@ -381,6 +386,40 @@ impl Checker {
                 ))
             }
         }
+    }
+
+    fn pure_tm(&self, t: TmId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+        if !seen.insert(t) {
+            return true;
+        }
+        match self.st.tmd(t) {
+            Tm::Lvl(_) => true,
+            Tm::Coh(h, args) => {
+                let args = args.clone();
+                let h = *h;
+                self.pure_head_in(h, seen) && args.iter().all(|a| self.pure_tm(*a, seen))
+            }
+            _ => false,
+        }
+    }
+
+    fn pure_ty(&self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+        match self.st.tyd(a) {
+            Ty::Star => true,
+            Ty::Arr(b, s, t) => {
+                let (b, s, t) = (*b, *s, *t);
+                self.pure_ty(b, seen) && self.pure_tm(s, seen) && self.pure_tm(t, seen)
+            }
+        }
+    }
+
+    fn pure_head_in(&self, h: HeadId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+        let hd = self.st.heads.get(h).clone();
+        self.st.ctxs.get(hd.ctx).clone().iter().all(|e| self.pure_ty(e.ty, seen)) && self.pure_ty(hd.ty, seen)
+    }
+
+    pub fn pure_head(&self, h: HeadId) -> bool {
+        self.pure_head_in(h, &mut std::collections::HashSet::new())
     }
 
     /// The head's context entries and type are well formed (no marks).

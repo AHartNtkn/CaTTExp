@@ -53,14 +53,16 @@ Three generated families (`checker/bench/gen.py`). Times are wall clock for the 
 
 `kcheck --agda OUT` exports every coherence head of a run, as Agda syntax with nested heads named, together with the native checker's verdicts. `checker/cross-check.sh` generates the module from all seven vignettes and two bench files and type-checks it. Each head gets two claims, each proved by `refl`:
 
-- `graySideV Θ A t u ≡ b` (the side condition alone, `Gray/CohCaseVar.agda`);
-- `is-just (V.infer Θ (coh Θ (arr A t u) id)) ≡ b′`, with V the certified checker `CheckWith ∅ graySideV`. For b′ = true the `just` carries a typing derivation.
+- `SV.sideG Θ A t u ≡ b` (the side condition alone), with SV = `Gray/SupportG ∅ ccV`: the variable-form coherence case, nested coherence-case cohs read as identities, closure-form operation case; its strict-model soundness is `CohCaseVarSound.soundV`;
+- `is-just (V.infer Θ (coh Θ (arr A t u) id)) ≡ b′`, with V the certified checker `CheckWith ∅ SV.sideG`. For b′ = true the `just` carries a typing derivation.
 
-**Result (2026-12-16): 220 heads, 215 accepted and 5 rejected; all 440 claims proved by Agda in about 65 s.** The heads include the Gray cube, Eckmann–Hilton, the padded interchangers, and the pad/unpad pair that only the variable form accepts. A deliberately flipped verdict is caught (checked).
+**Result (2026-12-16, after the review fix): 221 heads, 216 accepted and 5 rejected; all 442 claims proved by Agda.** The heads include the Gray cube, Eckmann–Hilton, the padded interchangers, the pad/unpad pair that only the variable form accepts, and the regression `padunpad` (below). A deliberately flipped verdict is caught (checked).
 
-**Finding K3 (Gray.Check is the full-support form).** `Gray/Check.agda` is "the certified checker for two-tier L", but it instantiates `CheckWith` at `graySide`, the full-support coherence case. Spec ch. 2 states the variable form (`graySideV`), which accepts strictly more (βα → βα₂ on ΣD¹ ∨ ΣD¹, `Gray/CohCaseGap.agda`; the vignette's pad/unpad). The cross-check therefore instantiates `CheckWith` at `graySideV`. Already noted by thread "Revisit decisions forced by uniform L" (`two-tier-redecisions.md`).
+*Correction (independent review, `notes/reviews/kernel-checker-2026-12-16.md`, K-R1).* The first version of this section claimed the cross-check against `graySideV`. That was true as run, but `graySideV` is not the spec's rule: its support function reads a nested coherence by `graySide`'s full-support clause, while the native checker (correctly, by spec §2.2) reads every coherence-case coh as an identity. The two differ on inputs that nest a variable-only coherence: `coh padunpad : vcomp2(pad(a, b), unpad(a, b)) → id3(beta_first(a, b))` is accepted natively and by `SV.sideG`, rejected by `graySideV`. The export now targets `SV.sideG`, `padunpad` is a regression head in `02-lax-naturality`, the native operation case compares closures as `opCaseC` does (it compared generators, which agreed on all 245 heads the reviewer tried but is not proved equal for SupportG's supports), and the checker rejects any node other than variables and coherences in a head's context and type before the side condition (K-R2).
 
-Coverage: pure heads only. Marks, (DES) and BREP terms are not in the Agda export, because the certified checkers for them (`Binder/`, `Gray/Marks*`) take different syntax. A shared input format (S62(a), owned here, next step) is what makes the rest of the vignettes exportable.
+**Finding K3 (Gray.Check is the full-support form).** `Gray/Check.agda` is "the certified checker for two-tier L", but it instantiates `CheckWith` at `graySide`, the full-support coherence case. Spec ch. 2 states the variable form, which accepts strictly more (βα → βα₂ on ΣD¹ ∨ ΣD¹, `Gray/CohCaseGap.agda`; the vignette's pad/unpad). The variable form is `graySideV` only at top level; the function that agrees with the spec on nested coherences is `SupportG ∅ ccV`'s `sideG` (previous paragraph), which the cross-check uses. Already noted by thread "Revisit decisions forced by uniform L" (`two-tier-redecisions.md`).
+
+Coverage: pure heads only. Marks, (DES) and BREP terms are not in the Agda export, because the certified checkers for them (`Binder/`, `Gray/Marks*`) take different syntax. A shared input format (S62(a)) is what makes the rest of the vignettes exportable. Its first step is done: the native checker writes DAG certificates for pure problems and `Dag.SoundWith sideG` certifies them (`dag-certificates.md`, "The two-tier kernel").
 
 ## 5. Findings about the rules
 
@@ -84,6 +86,6 @@ Soundness: Λ on cells is the action on cells of the equivalence 𝒦(W, ∀Δ.�
 |---|---|
 | S62(a): shared input format for every kernel head and mark, `Dag.Sound` extended; then the cross-check covers marks, (DES) and BREP | this thread (next PR) |
 | S19 / T₁: coherence insertion as a producer in this tool (guaranteed core, bounded search, budgeted complete search), re-checked by the kernel | this thread (after S62(a)) |
-| S67(a): (LAM-inv) into spec §3.3/§9 and the Agda mark judgment | this thread proposes; spec and Agda owner to be named by the coordinator |
+| S67(a): (LAM-inv) into spec §3.3/§9 and the Agda mark judgment | done by thread "Settle chapter 8's multimap judgment" (spec §3.3; `Binder/LamInvMark*.agda`, `Binder/LamInvSound.agda`) |
 | S52(b3): cone rule with cell variables (K5) | thread "Encode BREP β on cells and telescopes" (existing owner) |
 | independent honesty review of the checker and the cross-check (rule 8) | requested from the coordinator |

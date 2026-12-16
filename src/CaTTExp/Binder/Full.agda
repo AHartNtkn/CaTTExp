@@ -33,14 +33,15 @@
 -- Scope and honesty notes.
 --   * The premise is decided by a context-free sufficient check
 --     (`cfInv`): FULL-mark's pattern, or a head the parameter `invH`
---     declares inv. The binder interface's side condition `bside` does
---     not see the surrounding context Γ, so marks of Γ's variables
---     cannot be consulted. Every check accepted here is a derivation of
---     the spec's premise (the spec's mark judgment contains both
---     clauses), so the encoding is sound for the rule but incomplete:
---     a premise that needs a marked variable of Γ is rejected. Closing
---     this needs `bside` to receive Γ, a change of the binder
---     interface (ledger S64(c″), noted there).
+--     declares inv (in `Sig`: ε, ε⁻, η, η⁻). Chapter 3's other clauses
+--     (coherences in the coherence case, composites and inverses of
+--     inv cells) and the marks of Γ's variables are not used: the
+--     binder interface's side condition `bside` does not see Γ, and
+--     the kernel's mark judgment used here (`fullMark`) has no
+--     coherence clause either. Every check accepted here is a
+--     derivation of the spec's premise, so the encoding is sound for
+--     the rule but incomplete. Closing this needs `bside` to receive
+--     Γ and the mark judgment (ledger S64(c‴)).
 --   * ε, ε⁻, η, η⁻ are on maps only; their cylinders on cells (as
 --     Brep's β on cells) are not encoded. The laws making ε, ε⁻ and
 --     η, η⁻ inverse pairs are not encoded (as for Brep's β, η).
@@ -394,7 +395,15 @@ module Sig (base : Base) (shape : P.Ctx → Maybe P.Ctx) where
   open Base base using (K; _==K_; ==K-sound; top?)
 
   module BC = BrepConstruction K FB _==K_ ==K-sound _==FB_ ==FB-sound bB top? shape
-  module FC = FullConstruction K FB _==K_ ==K-sound _==FB_ ==FB-sound fB top? (λ _ _ → false)
+  -- ε, ε⁻, η, η⁻ are inv (FULL-uni, FULL-η): a head-mark clause.
+  epsEta : FB → Nat → Bool
+  epsEta (fB kEps)  _ = true
+  epsEta (fB kEpsI) _ = true
+  epsEta (fB kEta)  _ = true
+  epsEta (fB kEtaI) _ = true
+  epsEta _          _ = false
+
+  module FC = FullConstruction K FB _==K_ ==K-sound _==FB_ ==FB-sound fB top? epsEta
 
   -- Constants: the base's types are over BF; re-embed them over FB.
   module Re where
@@ -451,9 +460,9 @@ module Sig (base : Base) (shape : P.Ctx → Maybe P.Ctx) where
   open Signature 𝕊 using (Ctx; Tm; varMark)
 
   -- The mark judgment: (MARK) for variables, (FULL-mark) for points
-  -- through ι.
+  -- through ι, and the head-mark clause for ε, ε⁻, η, η⁻.
   fullMark : Ctx → BM.Mark → Tm → Bool
-  fullMark Γ m t = varMark Γ m t ∨ (isInv m ∧ FC.fullInst t)
+  fullMark Γ m t = varMark Γ m t ∨ (isInv m ∧ FC.cfInv t)
     where
     isInv : BM.Mark → Bool
     isInv BM.minv = true

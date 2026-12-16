@@ -219,11 +219,26 @@ _ = refl
 _ : ok (tyOf Γc (eps one αTy (var 3))) ≡ false
 _ = refl
 
--- The property cell may mention only the point x (here: the tag T).
-_ : ok (tyOf ΓY (fullOf (ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸ tag (arr ⋆ one one) (bvar 0 0)))) ≡ false
+-- The property cell may mention only the point x: the identity 2-cell
+-- on the tag T (bvar 0 0) is rejected, the same cell on x (bvar 0 2)
+-- is accepted.
+id2 : Tm → Tm → Tm → Tm
+id2 a b f = coh (ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1)) (arr (arr ⋆ (var 0) (var 1)) (var 2) (var 2)) (⟨⟩ ,ₛ a ,ₛ b ,ₛ f)
+
+_ : ok (tyOf ΓY (fullOf (ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY
+                          ▸ tag (arr (arr ⋆ one one) (bvar 0 0) (bvar 0 0)) (id2 one one (bvar 0 0)))))
+  ∷ ok (tyOf ΓY (fullOf (ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY
+                          ▸ tag (arr (arr ⋆ one LY) (bvar 0 2) (bvar 0 2)) (id2 one LY (bvar 0 2)))))
+  ∷ [] ≡ false ∷ true ∷ []
 _ = refl
 
 -- The property cell must be a cell inside an object (dimension ≥ 2):
 -- a map is not.
 _ : ok (tyOf ΓY (fullOf (ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸ tag (arr ⋆ one LY) (bvar 0 2)))) ≡ false
+_ = refl
+
+-- ε, ε⁻, η, η⁻ are inv (head-mark clause of fullMark).
+_ : fullMark ΓY minv (eps InvY (arr ⋆ InvY LY) ιI) ∷ fullMark Γp minv (bnd (fB kEta) 0 etaTel ⟨⟩)
+    ∷ fullMark ΓY minv (intro InvY (arr ⋆ InvY LY) ιI) ∷ []
+    ≡ true ∷ true ∷ false ∷ []
 _ = refl

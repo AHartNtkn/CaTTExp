@@ -73,7 +73,8 @@ So suspension commutes with marked cotensors but not with full sub-objects. A pr
               ──────────────────────────────────────────────────────────────
               Γ ⊢ Full(L; x. c) : ⋆      Γ ⊢ ι : Full(L; x. c) → L
 
-(FULL-mark)   Γ, y : ⊤ → Full(L; x. c) ⊢ c(ι ∘ y) inv
+(FULL-mark)   c(p) inv for every point p = u ; v with v = ι or v itself such a composite
+              (any bracketing whose last factor is ι; spec §6.8)
 
 (FULL-uni)    Γ ⊢ h : W → L      Γ, w : ⊤ → W ⊢ c(h ∘ w) inv
               ──────────────────────────────────────────────────────────────
@@ -83,7 +84,7 @@ So suspension commutes with marked cotensors but not with full sub-objects. A pr
 ι is *fully faithful at every level*. For every Dⁿ, a cell of [⟦Dⁿ⟧, L] whose vertices satisfy c factors through [⟦Dⁿ⟧, Full], uniquely up to invertible cell. Uniqueness at level 0 is the case n = 1 together with the invertibility of the comparison. So the universal property is FULL-uni read through the cotensor at every level, the same way chapter 6 states limits (horn form).
 
 (LIM-pt) is lim^{pt}_Γ[γ] := Full(lim_Γ[γ]; x. λ_v(x)), the lax limit cut down by the `inv` of the cone cell at each `pt`-marked v. Two instances:
-- Inv(Y) = [⟦D¹⟧^{pt}, Y] = Full([⟦D¹⟧, Y]; x. x).
+- Inv(Y) = [⟦D¹⟧^{pt}, Y] = Full([⟦D¹⟧, Y]; x. λ ∘ x), with λ the universal cone cell, so that λ ∘ x is the arrow named by the point x.
 - Map^{cc}_C(E, E′) = Full(Map_C(E, E′); i. κ_i), where κ is the mate comparison of `universe-classifiers.md` §3.1. This needs no detour through [D¹, –].
 
 ### 2.2 Soundness in Cat_ω (sketch)

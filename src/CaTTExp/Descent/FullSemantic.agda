@@ -7,9 +7,11 @@
 --     of its objects, the full sub-2-category on the objects with P.
 --     FULL-uni holds at every level that exists here:
 --       - level 0: a 2-functor h : W → L whose objects all satisfy P
---         factors as ι ∘ ⟨h⟩ = h (`eps₀`, `eps₁`, strict), uniquely
---         (`uniq₀` on objects up to the proof of P; on 1-cells ι is the
---         identity, `uniq₁`);
+--         factors as ι ∘ ⟨h⟩ = h (`eps₀`, `eps₁`, strict); for P
+--         proposition-valued every factorisation agrees with ⟨h⟩ on
+--         objects (`uniq₀`), and on 1-cells ι is the identity (`uniq₁`),
+--         so ⟨h⟩ is determined. The level-1 and level-2 statements below
+--         hold by construction (ι is the identity on homs).;
 --       - level 1 (ι fully faithful on 1-cells of Fun_lax(W, –)): lax
 --         transformations F ⇒ G : W → Full L P are exactly lax
 --         transformations ι F ⇒ ι G (`lowerTr`, `liftTr`, inverse to
@@ -23,7 +25,7 @@
 --     (`toInvOb`, `fromInvOb`, `toISq`, `fromISq`). In the walking
 --     2-cell it contains FullSubInvArrows' lax square (`lax-in-InvY`),
 --     whose filler is not invertible: the 1-cell the marked limit lacks.
---   * Instance Map^cc: for any locally posetal 2-category M of maps over
+--   * Schematic instance Map^cc (M and κ abstract): for any locally posetal 2-category M of maps over
 --     a base and a comparison 2-cell κ_F : s F ⇒ t F for each object F
 --     (the mate of `universe-classifiers.md` §3.1), `MapCC M κ :=
 --     Full M (κ_F invertible)`. Its 1-cells are all 1-cells of M
@@ -103,6 +105,9 @@ module Full (L : PosCat) (P : PosCat.Ob L → Set) where
   ι : PFun FullC L
   ι = record { F₀ = ob ; F₁ = λ f → f ; F-id = refl ; F-∘ = λ _ _ → refl ; F-le = λ p → p }
 
+  fob-≡ : (∀ x (p q : P x) → p ≡ q) → ∀ {a b : FOb} → ob a ≡ ob b → a ≡ b
+  fob-≡ Pprop {x ,ₚ p} {.x ,ₚ q} refl = cong (x ,ₚ_) (Pprop x p q)
+
   -- (FULL-mark) every object of FullC satisfies P after ι.
   mark : ∀ (a : FOb) → P (F₀ ι a)
   mark a = pr a
@@ -123,9 +128,12 @@ module Full (L : PosCat) (P : PosCat.Ob L → Set) where
     -- uniqueness: any factorisation agrees with intro on objects (up to
     -- the proof of P, which is the only datum ι forgets) and on
     -- 1-cells; 2-cells are a property.
-    uniq₀ : ∀ (f : PFun W FullC) → (∀ w → F₀ (ι ∘F f) w ≡ F₀ h w)
-          → ∀ w → ob (F₀ f w) ≡ ob (F₀ intro w)
-    uniq₀ f p w = p w
+    -- when P is proposition-valued, a factorisation agrees with intro
+    -- on objects
+    uniq₀ : (∀ x (p q : P x) → p ≡ q)
+          → ∀ (f : PFun W FullC) → (∀ w → F₀ (ι ∘F f) w ≡ F₀ h w)
+          → ∀ w → F₀ f w ≡ F₀ intro w
+    uniq₀ Pprop f p w = fob-≡ Pprop (p w)
 
   -- On 1-cells ι is the identity (F₁ (ι ∘F f) k is F₁ f k by
   -- definition), so a factorisation is determined on 1-cells by ι ∘ f.
@@ -264,8 +272,8 @@ module WkInstance where
   lax-in-InvY = sq FSI.f FSI.g FSI.fg
 
   -- its filler is not invertible (in this antisymmetric Y, not an
-  -- equality), so by FSI.not-from-J it is no 1-cell of the marked
-  -- cotensor [J, Y]
+  -- equality); that it is therefore no 1-cell of the marked cotensor
+  -- [J, Y] is FullSubInvArrows' `not-from-J`, cited, not re-proved
   lax-not-pseudo : ¬ (FSI.i1 FSI.∙ u lax-in-InvY ≡ ū lax-in-InvY FSI.∙ FSI.i0)
   lax-not-pseudo ()
 

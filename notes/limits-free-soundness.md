@@ -635,9 +635,10 @@ This is well defined for every Γ, loops included. Two faces of Dᵐ that χ̄_t
 | B17-m application (§10.8) | **pass** for L's coherent marking (§12.1); one scope remark on P |
 | Colimit row of §3.3 (Theorem A′ in (∞,ω)) | **pass** (§12.2): same induction with tensors; orientation recomputed |
 | Proposition C′ (§10.1) | **pass** (§12.3), with the head order made explicit |
-| B4-g | **closed at argument level** for every finite Γ (§12.4, Proposition R), independently reviewed (§12.6) |
-| T-c (REV's other open item) | **closed at argument level** by the same proposition (§12.5) |
-| C3a for non-strong-Steiner Γ | **holds for every finite Γ** by the same proposition (§12.5) |
+| B4-g | **narrowed, not closed** (§12.4, §12.6): Proposition R proves composition (and identities, higher composites) for every finite Γ **in the CaTT/(∞,ω) ambient**; for L the review found that steps 1–2 compute in the wrong ∞-category (oriented categories 𝒪, not (∞,ω)-categories). Open for L, posed in general (§12.8) |
+| T-c (REV's other open item) | **closed at argument level for CaTT contexts** (§12.5); for L-contexts it has B4-g's gap |
+| C3a for non-strong-Steiner Γ | **holds for every finite CaTT Γ** (§12.5); L as B4-g |
+| Inverses of transfors over higher generators | **new open item B4-inv** (§12.6): §5.3's endpoint reduction needs them; Proposition R does not give them |
 
 ### 12.1 B17-o and B17-m
 
@@ -667,7 +668,7 @@ Checked against spec ch. 1 §1.6 and ch. 3 as §10.1 cites them. The proof is a 
 
 C′ passes. E11's remainder is therefore exactly §3.3's table and the judgments C′ excludes (S40, S41(b), S43).
 
-### 12.4 B4-g: composition of transfors for every finite Γ [argued; reviewed §12.6]
+### 12.4 B4-g: composition of transfors for every finite Γ [argued; reviewed §12.6: valid in the CaTT/(∞,ω) ambient only; gap for L]
 
 **Why the earlier routes stall.** Route 1 is circular (§10.4). The local route of §10.4 builds (m;n)_g as a glued filler corrected by comparison cells. The corrections are needed because the boundary of the composite uses the lifts (m;n)↑w of boundary *terms* w, and when w is a composite term, lifting and substituting do not commute on the nose with the local construction. That is the same obstruction REV recorded for §11.13's Remark 2. The route below never compares terms syntactically. It builds the composite semantically, where only equivalences matter, and then rectifies it once, globally, using the model structure.
 
@@ -692,18 +693,46 @@ C′ passes. E11's remainder is therefore exactly §3.3's table and the judgment
 - **T-c (§10.5 point 2).** The collapse Cyl(A) → A for non-homotopical A. Take S = D¹ with the top atoms localized: by the verified invertibility answer (Q2, and the basis criterion applied term by term to the lifts), localizing D¹ ⊠ Free_∞A at the atoms over A's generators gives ℰ¹ ⊠ Free_∞A ≃ Free_∞A, since ℰ¹ is contractible in the coinductively complete theory. The projection is a map Free_∞(A↑Var(A))[marked⁻¹] → Free_∞A that restricts to the identity on both ends. Proposition R's step 3, with T = ∂D¹ and the target Free(A), rectifies it to a strict map that is literally the identity on both copies and sends each cylinder cell to an invertible cell. So the "one cylinder cell per generator" reading of Proposition T holds for every finite A, not only homotopical A. **T-c: closed at argument level.**
 - **C3a for every finite Γ.** §10.6 withdrew "in general by the universal property". Proposition R with Γ ⊗ S in place of Tr_S (non-relative; the identification is Proposition W, REV-checked §11.11) gives Diag's comultiplication and identities for every finite Γ from Dᵏ → Dᵏ ∨_j Dᵏ and Dᵏ → Dᵏ⁻¹. Compatibility with the decomposition (C3a) then holds up to the homotopies of step 3, which are invertible cylinder cells (the T-c reading above). Recorded on C3's row; C3 itself is not this thread's.
 
-### 12.6 Independent review of §12.4–12.5
+### 12.6 Independent review of §12.4–12.5 (2026-12-16)
 
-*(Filled in by the reviewer; see below.)*
+*Reviewer: a separate agent that did not write §12.4–12.5, given the text and its sources (§4, §10.3–10.5, §11.1, §11.11 and REV's §11.13 caveat, `limits-metatheory.md` §5.3/§6.2, `specified-cones.md` §4, unit-condition r4 Response 16 and r5, the invertibility answer). Its verdicts, with the repairs adopted here:*
+
+| Step | Verdict | Effect |
+|---|---|---|
+| Problem statement | **pass as restated**: Tr_S needs a *cell-by-cell lift convention* (lifts defined along each basis cell's characteristic map D^{dim e} → S), which works for globular sums such as D¹ ∨ D¹ and Dⁿ ∨_j Dⁿ and makes Tr_T ⊆ Tr_S a sub-computad | adopted as the definition of Tr_S |
+| Steps 1–2 | **gap for L**: W_S = (S ⊠ Y) ⊔ Y_F is formed in (∞,ω)-categories V, where composition across objects is cartesian. L-models present oriented categories 𝒪 (r4 Response 16), and V → 𝒪 does not preserve pushouts (r5 Response 1: two suspensions of [1] glued end to end have far hom [1] × [1] in V but [1] ⊗ [1] in 𝒪). Example: Γ = (α : f ⇒ g : x → y), S = D¹. Under L the interchanger of m_x with α is an operation-case cell, not invertible; in W_{D¹} it is invertible. So Free_𝒪 Tr_S ≄ W_S, and step 3 has no 𝒪-map to rectify. For a CaTT/V ambient the induction is right; REV's §11.13 caveat does not bite (step 2 needs one S at a time, and step 3 never needs naturality in u); the ◁-argument extends to S with several vertices (fixed elements occur only in ∂(v ⊗ p_t), once per vertex v) | Proposition R holds as stated **for CaTT contexts**; for L it is open (§12.8) |
+| Step 3 (rectification) | **pass**: model-structure facts all supplied by r5 Response 1 and r4 Response 16; the homotopy extension argument checked line by line; "equivalent under Free_∞ Tr_T" should read "compatibly with the homotopy H" | — |
+| Hypothesis on j | **restate**: the proof only needs j : Free(Tr_T) → Free(Tr_{S′}) a strict map whose realization is ≃ W_{u‖T}, not a renaming. Needed for composition along j < n − 1 (∂(a ∗_j b) is composite) and for associator and unitor cells | adopted (below) |
+| Corollary | **pass as restated**: composition (u = δ), identities (j may identify cells), higher composites and associativity/unit cells via the restated hypothesis, with the identifications chosen compatibly on overlapping subcomplexes; "S′ = cylinders of these" was too vague | adopted |
+| Inverses | **gap**: B4.2 and §5.3's endpoint reduction T̃ := e⁻¹ ; T ; d need inverses of invertible transfors over higher generators; no strict functor D¹ → S′ reverses direction | new item **B4-inv**; likely route: rectification with a localized D¹, as in T-c |
+| Marks | **pass** semantically, with a wording fix: u(e) ⊠ p_t is a pasting whose *top* atoms are marked, whiskered by lower unmarked cells; invertibility survives whiskering. The basis criterion is not needed. Under P no vertex atom has to be inverted. Kernel certification is T1M's step, so under P and marked L, B4-g is conditional on T1M | adopted |
+| T-c | **pass for CaTT contexts**, adding: extend over the ℰⁿ⁺¹ copies of §9.1's Cyl(A) using fibrancy of Free(A) and ℰ-labellings of invertible cells; for L-contexts the main gap applies (and object generators need D-labels, §10.5 point 3) | adopted |
+| C3a | **pass as restated for CaTT Γ**: needs the mirrored Proposition W (− ⊠ S also preserves colimits, same proof); compatibility can be made strict on the Γ factor by rectifying relative to Γ ⊗ S ⊆ (Γ, x) ⊗ S; the higher coherences on the D factor need the identifications chosen cellularly from D's (not yet argued) | adopted, with that caveat |
+
+No circularity was found: the argument uses B17's inputs, N fillers (C1), Proposition W and the r4/r5 model structures, none of which uses transfor composition, J1 or J2.
+
+**Proposition R, restated.** Let u : ν(S) → ν(S′) be a strict functor between strongly loop-free Steiner complexes that are globular sums (or, generally, for which Tr_S, Tr_{S′} are defined by the cell-by-cell lift convention), T ⊆ S a subcomplex, and j : Tr_{S′}(Γ; c) ⊢ Tr_T(Γ; c) a substitution whose realization is equivalent to W_{u‖T} (for instance, the renaming induced by u when u‖T is a renaming). For every finite **CaTT** context Γ there is σ_u : Tr_{S′}(Γ; c) ⊢ Tr_S(Γ; c) extending j, with Free_∞(σ_u) ≃ W_u compatibly with the homotopy H of step 3. **For L-contexts this is open**: it holds as soon as steps 1–2 hold in 𝒪, i.e. as soon as Free_𝒪 Tr_S(Γ; c) corepresents S-shaped families of lax cones naturally in strict maps of S (§12.8).
 
 ### 12.7 Open items after §12
 
 | Item | Owner | Status |
 |---|---|---|
 | B17 | LFC | **closed at argument level** (§12.1); row moved to `closed-issues.md` |
-| B4-g | LFC | closed at argument level (§12.4), pending §12.6 |
-| T-c | LFC | closed at argument level (§12.5), pending §12.6 |
-| E11 | LFC | the check items are done; remainder is §3.3's table rows owned elsewhere: marks (T1M), uniform side condition (T2), DESC/INIT and S41(b), S43 (UFREE), S40 (T3, not yet started) |
+| B4-g, CaTT ambient | LFC | closed at argument level (§12.4 as restated in §12.6, reviewed) |
+| **B4-g, L** | LFC | open: the 𝒪-native form of steps 1–2. Posed in general as `conjectures/outbox/oriented-cone-corepresentability.md` (§12.8); in-house attempt continues |
+| **B4-inv** (inverses of invertible transfors over higher generators) | LFC | open; route: rectification with a localized D¹ (CaTT ambient), then as B4-g for L |
+| T-c | LFC | closed at argument level for CaTT contexts (§12.5, §12.6); L as B4-g |
+| E11 | LFC | the check items are done (§12.1–12.3); remainder is §3.3's table rows owned elsewhere: marks (T1M), uniform side condition (T2), DESC/INIT, S41(b), S43 (UFREE), S40 (T3, not started) |
 | C5a | LFC | conditional only on the table rows a closed derivation uses (§10.2); no further check owed |
-| C5b remainder (strictly-invertible `inv` reading in Agda) | unowned | formal work; to be handed to a formalization thread |
-| `inv` certification of Proposition R's and T's cells | T1M | already tracked (§9.4 item 3) |
+| C5b remainder (strictly-invertible `inv` reading in Agda) | unowned | formal work; handed to the coordinator for a formalization thread |
+| `inv` certification of Propositions R's and T's cells | T1M | already tracked (§9.4 item 3); under P and marked L, B4-g is conditional on it |
+
+### 12.8 B4-g for L: what is missing, and the outbox prompt
+
+Everything in §12.4 except steps 1–2 is ambient-independent: the rectification (step 3) is model-category theory in the directed model structure, whose homotopy theory is 𝒪. What L needs is an 𝒪-native replacement of W_S: an object of 𝒪, functorial in strict maps of S, that the free 𝒪-object on Tr_S(Γ; c) is equivalent to, compatibly with subcomplexes. B17 does not supply this. B17 only maps into ∞Cat and computes inside the homs 𝒦(c, D b); the reviewer notes it never identifies the free object on Tr_S itself.
+
+Two routes:
+1. **Enriched Yoneda.** If every oriented category X embeds in Cat_(∞,ω)-valued enriched presheaves, with representables X(c, −) functors of oriented categories into ∞Cat, then B17's induction runs against every target, giving Map_𝒪(Free_𝒪 Tr_S(Γ; c), X) ≃ {(c, D, S → LaxCone_X(c, D))} naturally in S, and u acts by precomposition. Literature search 2026-12-16: Gepner–Heine, *Colimits in Oriented Category Theory* ([arXiv 2608.02592](https://arxiv.org/abs/2608.02592)) state an enriched Yoneda embedding and lemma for V-enriched ∞-categories (Thm 2.1.15, Lemma 2.1.16), treat oriented categories as categories enriched in the Gray tensor, and identify C ⊠ D as an oriented colimit of the constant functor (Thm 1.8.1 = 4.3.7), with lax and oplax functor categories (Notation 2.2.30, Def. 2.2.31). **[paper, from the overview only; §3–4 not yet read]**. If these apply with V = (Cat_(∞,ω), Gray), route 1 is available from the literature and the remaining work is in-house: run B17's induction against the presheaf completion. This is the next LFC step.
+2. **A cellular 𝒪-tensor.** Construct S ⊛ (c ⋆ A) relative to {c} ⊔ A directly in 𝒪 by gluing Steiner templates, and prove its universal property.
+
+This is a literature-dependent speculative step, so by standards 2, 11 and 12 it is posed in general, for every S and every oriented category, as **`conjectures/outbox/oriented-cone-corepresentability.md`**, ready to send. In-house next step: read Gepner–Heine §3–4 for an enriched Yoneda lemma or a tensoring of 𝒪 over Cat_(∞,ω).

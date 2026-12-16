@@ -539,6 +539,7 @@ import CaTTExp.Parametricity.InitParamNotCovariant
 import CaTTExp.Parametricity.BC2Cochains
 import CaTTExp.Descent.CocartLemmas
 import CaTTExp.Descent.DJOneTruncated
+import CaTTExp.Descent.DJLaxCounterexamples
 -- F11f: HITs via INIT (notes/higher-inductive.md)
 import CaTTExp.HIT.DependentElim
 import CaTTExp.HIT.DirectedSquash

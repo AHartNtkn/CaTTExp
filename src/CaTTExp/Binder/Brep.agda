@@ -297,6 +297,10 @@ module BrepConstruction (K B : Set)
     bbSub d m ⟨⟩       = true
     bbSub d m (σ ,ₛ t) = bbSub d m σ ∧ bbTm d m t
 
+  -- A tag mentions no bound variable but entries below m.
+  bbTag : Nat → Ty × Tm → Bool
+  bbTag m (A , t) = bbTy 0 m A ∧ bbTm 0 m t
+
   ----------------------------------------------------------------------
   -- Layout.
 
@@ -479,65 +483,68 @@ module BrepConstruction (K B : Set)
 
   -- θ's tags have the types of Θ's entries, and objects go to sorts or
   -- to objects free of Δ.
+  θobjOK : Nat → P.Ty → Tm → Bool
+  θobjOK ns P.⋆           t = tgtOK ns t
+  θobjOK ns (P.arr _ _ _) t = true
+
+  θOKgo : P.Ctx → Nat → List Tm → Nat → List Ty → Bool
+  θOKgo Θ ns θs i []       = true
+  θOKgo Θ ns θs i (A ∷ As) with P.lookup Θ i | nth i θs
+  ... | just B₀ | just t =
+    (A ≈Ty (peTy B₀ [ ⟪ take i θs ⟫ ]ty)) ∧ θobjOK ns B₀ t ∧ θOKgo Θ ns θs (suc i) As
+  ... | _ | _ = false
+
   θOK : P.Ctx → Nat → List Tm → List Ty → Bool
-  θOK Θ ns θs θA = go 0 θA
-    where
-    go : Nat → List Ty → Bool
-    go i []       = true
-    go i (A ∷ As) with P.lookup Θ i | nth i θs
-    ... | just B₀ | just t =
-      (A ≈Ty (peTy B₀ [ ⟪ take i θs ⟫ ]ty)) ∧ objOK B₀ t ∧ go (suc i) As
-      where
-      objOK : P.Ty → Tm → Bool
-      objOK P.⋆           t = tgtOK ns t
-      objOK (P.arr _ _ _) t = true
-    ... | _ | _ = false
+  θOK Θ ns θs θA = θOKgo Θ ns θs 0 θA
 
   -- The body tags of Λ / β at a general Θ: cell g has type
   -- cellTy Θ g [θ, W, c_0, …, c_{g-1}].
+  bodyOKgo : P.Ctx → List Tm → Tm → Nat → List Tm → List (Ty × Tm) → Bool
+  bodyOKgo Θ θs W g cs []             = true
+  bodyOKgo Θ θs W g cs ((A , c) ∷ bs) =
+    (A ≈Ty cellTy Θ g (θs ++ (W ∷ cs))) ∧ bodyOKgo Θ θs W (suc g) (cs ++ (c ∷ [])) bs
+
   bodyOK : P.Ctx → List Tm → Tm → List (Ty × Tm) → Bool
-  bodyOK Θ θs W bs = go 0 [] bs
-    where
-    go : Nat → List Tm → List (Ty × Tm) → Bool
-    go g cs []             = true
-    go g cs ((A , c) ∷ bs) = (A ≈Ty cellTy Θ g (θs ++ (W ∷ cs))) ∧ go (suc g) (cs ++ (c ∷ [])) bs
+  bodyOK Θ θs W bs = bodyOKgo Θ θs W 0 [] bs
 
   -- W is an object over Γ alone.
   wOK : Nat → (Ty × Tm) → Bool
   wOK m (A , W) = (A ≈Ty ⋆) ∧ not (mTm 0 W)
 
+  brHeadOr : List Tm → Tm
+  brHeadOr []      = var 0
+  brHeadOr (t ∷ _) = t
+
+  kLamOK : P.Ctx → Nat → Parts → List (Ty × Tm) → Bool
+  kLamOK Θ y p (w ∷ (A , c) ∷ []) =
+    (y ==ℕ 0) ∧ wOK (Parts.m p) w ∧
+    (if isPt Θ then (base1 A ≈Ty arr ⋆ (snd w) (brHeadOr (Parts.θs p))) ∧ not (A ≈Ty ⋆)
+     else bodyOK Θ (Parts.θs p) (snd w) ((A , c) ∷ []))
+  kLamOK Θ y p (w ∷ bs) = (y ==ℕ 0) ∧ not (isPt Θ) ∧ wOK (Parts.m p) w ∧ bodyOK Θ (Parts.θs p) (snd w) bs
+  kLamOK Θ y p []       = false
+
+  kBetaOK : Nat → Nat → List (Ty × Tm) → List Tm → Bool
+  kBetaOK y m (w ∷ (A , c) ∷ []) (T′ ∷ []) =
+    (y ==ℕ 0) ∧ wOK m w ∧ (base1 A ≈Ty arr ⋆ (snd w) T′) ∧ not (A ≈Ty ⋆)
+  kBetaOK y m _ _ = false
+
+  -- a map W → ∀Δ.Φ, or a 2-cell between two such (η on cells)
+  kMapOrCell : Tm → Tm → Ty → Bool
+  kMapOrCell W all′ (arr (arr ⋆ a b) _ _) = (arr ⋆ a b) ≈Ty arr ⋆ W all′
+  kMapOrCell W all′ B = B ≈Ty arr ⋆ W all′
+
+  kEtaOK : P.Ctx → Nat → Parts → List (Ty × Tm) → Bool
+  kEtaOK Θ y p (w ∷ (A , f) ∷ []) =
+    (y ==ℕ 0) ∧ wOK (Parts.m p) w ∧ kMapOrCell (snd w) (allTm Θ (Parts.Tθ p)) A ∧ not (mTm 0 f)
+  kEtaOK Θ y p _ = false
+
   kindOK : Kind → P.Ctx → Nat → Parts → Bool
   kindOK kAll   Θ y p = y ==ℕ 0
   kindOK kLeg   Θ y p = y <ℕ ncells Θ
-  kindOK kLam   Θ y p with Parts.rest p
-  ... | (w ∷ (A , c) ∷ []) =
-    (y ==ℕ 0) ∧ wOK (Parts.m p) w ∧
-    (if isPt Θ then (base1 A ≈Ty arr ⋆ (snd w) (headOr (Parts.θs p))) ∧ not (A ≈Ty ⋆)
-     else bodyOK Θ (Parts.θs p) (snd w) ((A , c) ∷ []))
-    where
-    headOr : List Tm → Tm
-    headOr []      = var 0
-    headOr (t ∷ _) = t
-  ... | (w ∷ bs) = (y ==ℕ 0) ∧ not (isPt Θ) ∧ wOK (Parts.m p) w ∧ bodyOK Θ (Parts.θs p) (snd w) bs
-  ... | []       = false
-  kindOK kBeta  Θ y p = isPt Θ ∧ betaOK (Parts.rest p) (Parts.θs p)
-    where
-    betaOK : List (Ty × Tm) → List Tm → Bool
-    betaOK (w ∷ (A , c) ∷ []) (T′ ∷ []) =
-      (y ==ℕ 0) ∧ wOK (Parts.m p) w ∧ (base1 A ≈Ty arr ⋆ (snd w) T′) ∧ not (A ≈Ty ⋆)
-    betaOK _ _ = false
+  kindOK kLam   Θ y p = kLamOK Θ y p (Parts.rest p)
+  kindOK kBeta  Θ y p = isPt Θ ∧ kBetaOK y (Parts.m p) (Parts.rest p) (Parts.θs p)
   kindOK kBetaI Θ y p = kindOK kBeta Θ y p
-  kindOK kEta   Θ y p = isPt Θ ∧ etaOK (Parts.rest p)
-    where
-    etaOK : List (Ty × Tm) → Bool
-    etaOK (w ∷ (A , f) ∷ []) =
-      (y ==ℕ 0) ∧ wOK (Parts.m p) w ∧ (mapOrCell A) ∧ not (mTm 0 f)
-      where
-      -- a map W → ∀Δ.Φ, or a 2-cell between two such (η on cells)
-      mapOrCell : Ty → Bool
-      mapOrCell (arr (arr ⋆ a b) _ _) = (arr ⋆ a b) ≈Ty arr ⋆ (snd w) (allTm Θ (Parts.Tθ p))
-      mapOrCell B = B ≈Ty arr ⋆ (snd w) (allTm Θ (Parts.Tθ p))
-    etaOK _ = false
+  kindOK kEta   Θ y p = isPt Θ ∧ kEtaOK Θ y p (Parts.rest p)
   kindOK kEtaI  Θ y p = kindOK kEta Θ y p
   kindOK kCone  Θ y p = isPt Θ ∧ (y ==ℕ 0) ∧ okBelow (Parts.m p) (Parts.Δ p)
   kindOK kConeI Θ y p = kindOK kCone Θ y p
@@ -547,7 +554,7 @@ module BrepConstruction (K B : Set)
   ... | nothing = false
   ... | just p  =
     shapeOK Θ ∧ boundOK (Parts.Δ p) ∧
-    allL (λ { (A , t) → bbTy 0 (Parts.m p) A ∧ bbTm 0 (Parts.m p) t }) (Parts.tags p) ∧
+    allL (bbTag (Parts.m p)) (Parts.tags p) ∧
     θOK Θ (sorts (Parts.Δ p)) (Parts.θs p) (Parts.θA p) ∧
     kindOK k Θ y p
 
@@ -570,83 +577,95 @@ module BrepConstruction (K B : Set)
   ----------------------------------------------------------------------
   -- Arguments and result types.
 
+  argsGo : Parts → Kind → Ctx
+  argsGo p kLeg   = Parts.Δ p
+  argsGo p kBeta  = Parts.Δ p
+  argsGo p kBetaI = Parts.Δ p
+  argsGo p kCone  = Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2 (Parts.Δ p) (Parts.m p)
+  argsGo p kConeI = Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2 (Parts.Δ p) (Parts.m p)
+  argsGo p _      = ε
+
   args : BF → Nat → Ctx → Ctx
   args (brep k Θ) y Tel with parts k Θ Tel
   ... | nothing = ε
-  ... | just p  = go k
+  ... | just p  = argsGo p k
+
+  -- The cone rule's type at the target T′.
+  resCone : P.Ctx → Parts → Tm → Ty
+  resCone Θ p T′ with srt (sorts (Parts.Δ p)) T′
+  ... | just j  = arr (arr ⋆ (allTm Θ (Parts.Tθ p)) (opTm 0 (bvFrom m m) T′))
+                      (comp (legTm Θ (Parts.Tθ p) 0 (bvPre m)) (arr ⋆ (allTm Θ (Parts.Tθ p)) T′)
+                            (opTm 0 (bvFrom m m) T′) (bvar 0 (m + m + j)))
+                      (legTm Θ (Parts.Tθ p) 0 (bvFrom m m))
+    where m = Parts.m p
+  ... | nothing = arr (arr ⋆ (allTm Θ (Parts.Tθ p)) T′) (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p)))
+                      (legTm Θ (Parts.Tθ p) 0 (bvFrom (Parts.m p) (Parts.m p)))
+
+  -- η on a 2-cell γ : f₀ ⇒ f₁ (f_i : W → ∀Δ.Φ over Γ): the cylinder
+  -- of γ along η, Λ(γ ▹ π_X) ∗₁ η_{f₁} ⇛ η_{f₀} ∗₁ γ (fwd), or the
+  -- reverse (η⁻ on cells is the same cell reversed).
+  resEtaCell : P.Ctx → Ctx → Tm → Tm → Ty → Tm → Tm → Bool → Ty
+  resEtaCell Θ Tθ πσ W (arr (arr ⋆ _ _) f₀ f₁) γ T′ d =
+    if d then arr A₂ lhs rhs else arr A₂ rhs lhs
     where
-    go : Kind → Ctx
-    go kLeg   = Parts.Δ p
-    go kBeta  = Parts.Δ p
-    go kBetaI = Parts.Δ p
-    go kCone  = Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2 (Parts.Δ p) (Parts.m p)
-    go kConeI = Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2 (Parts.Δ p) (Parts.m p)
-    go _      = ε
+    all′ = allTm Θ Tθ
+    fπ : Tm → Tm
+    fπ f = comp f (arr ⋆ W all′) T′ πσ
+    Λfπ : Tm → Tm
+    Λfπ f = lamOf Tθ W (arr ⋆ W T′) (fπ f)
+    ηAt : Tm → Tm
+    ηAt f = bnd (inj (brep kEta Θ)) 0 (Tθ ▸ tag ⋆ W ▸ tag (arr ⋆ W all′) f) ⟨⟩
+    γπ Λγπ : Tm
+    γπ  = Cy.rwT 0 1 γ (arr (arr ⋆ W all′) f₀ f₁) T′ πσ
+    Λγπ = lamOf Tθ W (arr (arr ⋆ W T′) (fπ f₀) (fπ f₁)) γπ
+    A₂ : Ty
+    A₂ = arr (arr ⋆ W all′) (Λfπ f₀) f₁
+    lhs rhs : Tm
+    lhs = Cy.rwT 1 0 Λγπ (arr (arr ⋆ W all′) (Λfπ f₀) (Λfπ f₁)) f₁ (ηAt f₁)
+    rhs = Cy.rwT 1 0 (ηAt f₀) (arr (arr ⋆ W all′) (Λfπ f₀) f₀) f₁ γ
+  resEtaCell _ _ _ _ _ _ _ _ = ⋆
+
+  resGo : P.Ctx → Nat → Ctx → Parts → Kind → List (Ty × Tm) → List Tm → Ty
+  resGo Θ y Tel p kAll   _ _ = ⋆
+  resGo Θ y Tel p kLeg   _ θs =
+    cellTy Θ y (θs ++ (allTm Θ (Parts.Tθ p) ∷ legsBelow Θ (Parts.Tθ p) y (bvPre (Parts.m p))))
+  resGo Θ y Tel p kLam   ((_ , W) ∷ (A , c) ∷ []) (T′ ∷ []) =
+    if isPt Θ then liftTy (Parts.Tθ p) W (allTm Θ (Parts.Tθ p)) A else arr ⋆ W (allTm Θ (Parts.Tθ p))
+  resGo Θ y Tel p kLam   ((_ , W) ∷ _) _ = arr ⋆ W (allTm Θ (Parts.Tθ p))
+  resGo Θ y Tel p kBeta  ((_ , W) ∷ (A , c) ∷ []) (T′ ∷ []) =
+    if 1 <ℕ dim A
+    then BetaCyl.betaTy (Parts.Tθ p) W (allTm Θ (Parts.Tθ p)) (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p)))
+                        (bvPre (Parts.m p)) c A
+    else arr (arr ⋆ W T′) (comp (bnd (inj (brep kLam Θ)) 0 Tel ⟨⟩) (arr ⋆ W (allTm Θ (Parts.Tθ p))) T′
+                                (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p)))) c
+  resGo Θ y Tel p kBetaI ((_ , W) ∷ (A , c) ∷ []) (T′ ∷ []) =
+    if 1 <ℕ dim A
+    then BetaCyl.betaITy (Parts.Tθ p) W (allTm Θ (Parts.Tθ p)) (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p)))
+                         (bvPre (Parts.m p)) c A
+    else arr (arr ⋆ W T′) c (comp (bnd (inj (brep kLam Θ)) 0 Tel ⟨⟩) (arr ⋆ W (allTm Θ (Parts.Tθ p))) T′
+                                  (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p))))
+  resGo Θ y Tel p kEta   ((_ , W) ∷ (A@(arr (arr ⋆ _ _) _ _) , γ) ∷ []) (T′ ∷ []) =
+    resEtaCell Θ (Parts.Tθ p) (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p))) W A γ T′ true
+  resGo Θ y Tel p kEtaI  ((_ , W) ∷ (A@(arr (arr ⋆ _ _) _ _) , γ) ∷ []) (T′ ∷ []) =
+    resEtaCell Θ (Parts.Tθ p) (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p))) W A γ T′ false
+  resGo Θ y Tel p kEta   ((_ , W) ∷ (A , f) ∷ []) (T′ ∷ []) =
+    arr (arr ⋆ W (allTm Θ (Parts.Tθ p)))
+        (lamOf (Parts.Tθ p) W (arr ⋆ W T′)
+               (comp f (arr ⋆ W (allTm Θ (Parts.Tθ p))) T′ (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p))))) f
+  resGo Θ y Tel p kEtaI  ((_ , W) ∷ (A , f) ∷ []) (T′ ∷ []) =
+    arr (arr ⋆ W (allTm Θ (Parts.Tθ p))) f
+        (lamOf (Parts.Tθ p) W (arr ⋆ W T′)
+               (comp f (arr ⋆ W (allTm Θ (Parts.Tθ p))) T′ (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p)))))
+  resGo Θ y Tel p kCone  _ (T′ ∷ []) = resCone Θ p T′
+  resGo Θ y Tel p kConeI _ (T′ ∷ []) with resCone Θ p T′
+  ... | arr A s t = arr A t s
+  ... | ⋆         = ⋆
+  resGo Θ y Tel p _ _ _ = ⋆
 
   res : BF → Nat → Ctx → Ty
   res (brep k Θ) y Tel with parts k Θ Tel
   ... | nothing = ⋆
-  ... | just p  = go k (Parts.rest p) (Parts.θs p)
-    where
-    m   = Parts.m p
-    Tθ  = Parts.Tθ p
-    all′ = allTm Θ Tθ
-    πσ πτ : Tm
-    πσ = legTm Θ Tθ 0 (bvPre m)
-    πτ = legTm Θ Tθ 0 (bvFrom m m)
-
-    coneTy : Tm → Ty
-    coneTy T′ with srt (sorts (Parts.Δ p)) T′
-    ... | just j  = arr (arr ⋆ all′ (opTm 0 (bvFrom m m) T′))
-                        (comp πσ (arr ⋆ all′ T′) (opTm 0 (bvFrom m m) T′) (bvar 0 (m + m + j))) πτ
-    ... | nothing = arr (arr ⋆ all′ T′) πσ πτ
-
-    -- η on a 2-cell γ : f₀ ⇒ f₁ (f_i : W → ∀Δ.Φ over Γ): the cylinder
-    -- of γ along η, Λ(γ ▹ π_X) ∗₁ η_{f₁} ⇛ η_{f₀} ∗₁ γ (fwd), or the
-    -- reverse (η⁻ on cells is the same cell reversed).
-    etaCell : Tm → Ty → Tm → Tm → Bool → Ty
-    etaCell W (arr (arr ⋆ _ _) f₀ f₁) γ T′ d =
-      if d then arr A₂ lhs rhs else arr A₂ rhs lhs
-      where
-      fπ : Tm → Tm
-      fπ f = comp f (arr ⋆ W all′) T′ πσ
-      Λfπ : Tm → Tm
-      Λfπ f = lamOf Tθ W (arr ⋆ W T′) (fπ f)
-      ηAt : Tm → Tm
-      ηAt f = bnd (inj (brep kEta Θ)) 0 (Tθ ▸ tag ⋆ W ▸ tag (arr ⋆ W all′) f) ⟨⟩
-      γπ Λγπ : Tm
-      γπ  = Cy.rwT 0 1 γ (arr (arr ⋆ W all′) f₀ f₁) T′ πσ
-      Λγπ = lamOf Tθ W (arr (arr ⋆ W T′) (fπ f₀) (fπ f₁)) γπ
-      A₂ : Ty
-      A₂ = arr (arr ⋆ W all′) (Λfπ f₀) f₁
-      lhs rhs : Tm
-      lhs = Cy.rwT 1 0 Λγπ (arr (arr ⋆ W all′) (Λfπ f₀) (Λfπ f₁)) f₁ (ηAt f₁)
-      rhs = Cy.rwT 1 0 (ηAt f₀) (arr (arr ⋆ W all′) (Λfπ f₀) f₀) f₁ γ
-    etaCell _ _ _ _ _ = ⋆
-
-    go : Kind → List (Ty × Tm) → List Tm → Ty
-    go kAll   _ _ = ⋆
-    go kLeg   _ θs = cellTy Θ y (θs ++ (all′ ∷ legsBelow Θ Tθ y (bvPre m)))
-    go kLam   ((_ , W) ∷ (A , c) ∷ []) (T′ ∷ []) =
-      if isPt Θ then liftTy Tθ W all′ A else arr ⋆ W all′
-    go kLam   ((_ , W) ∷ _) _ = arr ⋆ W all′
-    go kBeta  ((_ , W) ∷ (A , c) ∷ []) (T′ ∷ []) =
-      if 1 <ℕ dim A then BetaCyl.betaTy Tθ W all′ πσ (bvPre m) c A
-      else arr (arr ⋆ W T′) (comp (bnd (inj (brep kLam Θ)) 0 Tel ⟨⟩) (arr ⋆ W all′) T′ πσ) c
-    go kBetaI ((_ , W) ∷ (A , c) ∷ []) (T′ ∷ []) =
-      if 1 <ℕ dim A then BetaCyl.betaITy Tθ W all′ πσ (bvPre m) c A
-      else arr (arr ⋆ W T′) c (comp (bnd (inj (brep kLam Θ)) 0 Tel ⟨⟩) (arr ⋆ W all′) T′ πσ)
-    go kEta   ((_ , W) ∷ (A@(arr (arr ⋆ _ _) _ _) , γ) ∷ []) (T′ ∷ []) = etaCell W A γ T′ true
-    go kEtaI  ((_ , W) ∷ (A@(arr (arr ⋆ _ _) _ _) , γ) ∷ []) (T′ ∷ []) = etaCell W A γ T′ false
-    go kEta   ((_ , W) ∷ (A , f) ∷ []) (T′ ∷ []) =
-      arr (arr ⋆ W all′) (lamOf Tθ W (arr ⋆ W T′) (comp f (arr ⋆ W all′) T′ πσ)) f
-    go kEtaI  ((_ , W) ∷ (A , f) ∷ []) (T′ ∷ []) =
-      arr (arr ⋆ W all′) f (lamOf Tθ W (arr ⋆ W T′) (comp f (arr ⋆ W all′) T′ πσ))
-    go kCone  _ (T′ ∷ []) = coneTy T′
-    go kConeI _ (T′ ∷ []) with coneTy T′
-    ... | arr A s t = arr A t s
-    ... | ⋆         = ⋆
-    go _ _ _ = ⋆
+  ... | just p  = resGo Θ y Tel p k (Parts.rest p) (Parts.θs p)
 
 ------------------------------------------------------------------------
 -- The signature: constants from a base, binding formers BREP's.

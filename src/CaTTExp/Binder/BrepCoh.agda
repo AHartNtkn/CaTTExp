@@ -361,7 +361,7 @@ module CohConstruction (K : Set)
   common : P.Ctx → Parts → Bool
   common Θ p =
     shapeOK Θ ∧ boundOK (Parts.Δ p) ∧
-    allL (λ { (A , t) → bbTy 0 (Parts.m p) A ∧ bbTm 0 (Parts.m p) t }) (Parts.tags p) ∧
+    allL (bbTag (Parts.m p)) (Parts.tags p) ∧
     θOK Θ (sorts (Parts.Δ p)) (Parts.θs p) (Parts.θA p)
 
   N : P.Ctx → Nat

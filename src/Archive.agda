@@ -364,6 +364,9 @@ import CaTTExp.Binder.BrepUniYExamples
 import CaTTExp.Binder.CheckErased
 import CaTTExp.Binder.BrepInitJ1Cell
 import CaTTExp.Binder.BrepInitSubst
+import CaTTExp.Binder.BrepLawsGen
+import CaTTExp.Binder.ScFromStable
+import CaTTExp.Binder.BrepCohLaws
 import CaTTExp.Binder.BrepUniYTrSubst
 import CaTTExp.Binder.BrepInitTP
 import CaTTExp.Binder.BrepInitTPCone

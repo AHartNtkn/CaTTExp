@@ -365,12 +365,15 @@ import CaTTExp.Binder.FullExamples
 -- the term hook), ε/η on cells, the inverse laws, BinderLaws and
 -- FULL-mark stability; the FULL-only kernel instance (ledger S64 (c⁗)).
 import CaTTExp.Binder.Comprehension
+import CaTTExp.Binder.ComprehensionLaws
 import CaTTExp.Binder.FullBG
 import CaTTExp.Binder.FullLaws
 import CaTTExp.Binder.FullScope
 import CaTTExp.Binder.FullMarkStable
 import CaTTExp.Binder.FullOnly
 import CaTTExp.Binder.FullOnlyExamples
+import CaTTExp.Binder.Sub
+import CaTTExp.Binder.SubOnly
 import CaTTExp.Binder.BrepInit
 import CaTTExp.Binder.BrepLim
 -- BREP at a general diagram (cone comparisons as cylinders), inverse

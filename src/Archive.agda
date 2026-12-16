@@ -320,6 +320,7 @@ import CaTTExp.Binder.DesExamples
 import CaTTExp.Binder.CylExamples
 import CaTTExp.Binder.VCyl
 import CaTTExp.Binder.VCylLaws
+import CaTTExp.Binder.TruncInit
 import CaTTExp.Binder.Deep
 import CaTTExp.Binder.VWhisk
 import CaTTExp.Binder.VBoundary

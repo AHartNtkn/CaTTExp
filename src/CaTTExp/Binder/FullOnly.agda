@@ -87,7 +87,7 @@ bi = record
 open CaTTExp.Binder.Laws 𝕊 using (Closed; BinderLaws)
 
 module FL = FullLawsGen K FKind _==K_ ==K-sound ==K-refl _==F_ ==F-sound ==F-refl (λ k → k) top? (λ _ → false) invF
-module FS = FullScopeGen K FKind _==K_ ==K-sound _==F_ ==F-sound (λ k → k) top? (λ _ → false) invF
+module FS = FullScopeGen K FKind _==K_ ==K-sound _==F_ ==F-sound (λ k → k) top? (λ _ → false) invF ==K-refl ==F-refl
 module FM = FullMarkStableGen K FKind _==K_ ==K-sound ==K-refl _==F_ ==F-sound ==F-refl (λ k → k) top? (λ _ → false) invF
 
 fullLaws : BinderLaws

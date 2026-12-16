@@ -51,7 +51,7 @@ What the export translates:
 - The unit point tt ↦ Λ into ⊤ = lim_ε (K-I10).
 - Since PR 1032, `trunc n` claims carry witness atoms `Mm::TrW(n, ctr)` over P_{n+2}(C), a Lim built by `Checker::pn`. Those are the terms to map when the export widens to truncation.
 
-`checker/cross-check.sh` runs it over vignettes 01–22. On 2026-12-16 all claims agree: **173 checks and 1956 inv verdicts**. The run is `--no-lam-inv`, because the Agda judgment lacks (LAM-inv) (K-I4). Without it the native checker rejects exactly five checks: 04-limits:38, 09-lam-inv:24, 21-rewrite:224 and 21-rewrite:238 (LAM-inv over a limit; the last two are directed rewrites whose remaining gap is a Λ over a limit) and 09-lam-inv:40 (over an initial model). The script fails if the set of rejections is any other. The claims are typing and inv verdicts; truncation marks are never claimed, so (T-init) and (T-lim) are checked only through their inv consequences ((OBJ-k) at level ≥ 1).
+`checker/cross-check.sh` runs it over vignettes 01–22. On 2026-12-16 all claims agree: **188 checks and 1986 inv verdicts**. The run is `--no-lam-inv`, because the Agda judgment lacks (LAM-inv) (K-I4). Without it the native checker rejects exactly five checks: 04-limits:38, 09-lam-inv:24, 21-rewrite:224 and 21-rewrite:238 (LAM-inv over a limit; the last two are directed rewrites whose remaining gap is a Λ over a limit) and 09-lam-inv:40 (over an initial model). The script fails if the set of rejections is any other. The claims are typing and inv verdicts; truncation marks are never claimed, so (T-init) and (T-lim) are checked only through their inv consequences ((OBJ-k) at level ≥ 1).
 
 These are not exported, with their counts and the reason printed by `KEXPORT_VERBOSE=1`:
 - pseudo limits (10);
@@ -114,7 +114,7 @@ The Agda clause reads sources and vertices that are variable-free, Δ-free forme
 
 **K-I13 (SUB had no way to name ⊤ = lim_ε).** `SubConstruction`'s base check accepted only a constant named by `top?`. In the kernel ⊤ is lim_ε, a former occurrence, so no SUB telescope would have typed. Fixed as FULL's K-I7: `SubConstruction` takes `topB?` (found here and, in parallel, by thread "Encode FULL in Agda", whose PR 1052 landed the parameter). `KernelFullSubExamples` checks that both comprehensions type over lim_ε and are rejected with another object in its place.
 
-**K-I14 (FULL and SUB were not in the native checker).** So the FULL/SUB part of the kernel had Agda examples only (`KernelFullSubExamples`: typing, FULL-mark, SUB-grpd, ⟨g⟩ typed and ⟨h⟩ rejected, all `refl`, with a negative control). The checker thread added them (PR 1056, `Tm::Cm`); the export skips them (15 in vignette 23) until the export slice is written (§5 item 12).
+**K-I14 (FULL and SUB were not in the native checker).** The checker thread added them (PR 1056, `Tm::Cm`). **Closed:** the export translates Full, Sub, ι, ⟨h⟩ (maps and FULL's 2-cells), ε, ε⁻, η, η⁻ into `kf`/`ks` occurrences: Full's body with its point as the telescope's entry 2, SUB's profile as level entries and a tail entry, and intro/ε/η telescopes built by Kernel's `fullIntroK`, `fullEtaK`, `subIntroK`, `subEtaK` (the construction's own `introTelOf`, premise entries included). All 15 checks and 30 inv verdicts of vignette 23 agree; flipping one verdict breaks `all-agree`. `KernelFullSubExamples` stays as the Agda-side test.
 
 **K-I16 (Agda's BREP takes narrower operation sources than spec §9.3).** Spec §9.3 lets X occur in the source of an operation under any accessible covariant operation, finite limits included. 22-trunc:152 forms μ(X, i : A → X, o : Ar(X) → X) with Ar(X) = lim{x y f | X, X, id(X)}; the native checker accepts it, and the Agda kernel's BREP rejects it (its sources are a sort or Δ-free). The cross-check caught it (claim 2123). The export now skips such telescopes and counts them (1). Open (§5): widen Agda's BREP sources to spec §9.3, or record why the narrower class suffices.
 
@@ -140,5 +140,5 @@ The Agda clause reads sources and vertices that are variable-free, Δ-free forme
 9. **Unit of ⊗** (K-I10): **done** (cut-row formers `kc`).
 10. **Binder laws** for BREP (S52(b1)), BrepMM and DESC₀, on which `Admissible` depends. These are tracked under S52 and S40.
 11. **Truncation witnesses** (K-I15): a kernel term for fill/ctr of a derived trunc n (a former whose typing reads the mtrunc mark), so the export can claim them.
-12. **FULL and SUB export slice** (K-I14). The native checker has them since PR 1056 (checker thread); the export of `Tm::Cm` to `kf`/`ks` terms and the cross-check slice are this thread's.
+12. **FULL and SUB export slice** (K-I14): **done** (vignette 23, all agree).
 13. **Operation sources built from the sorts** (K-I16): Agda's BREP should accept spec §9.3's sources (finite limits, colimits, ⊗ with fixed objects, cotensors by fixed objects, over X), so 22-trunc:152 can be exported.

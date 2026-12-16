@@ -283,6 +283,28 @@ module FC  = Fu.FullConstruction K KF eqK eqK-sound _==KF_ ==KF-sound kf noTop t
 -- SUB (CaTTExp.Binder.Sub, spec §6.9), with the same ⊤.
 module SC  = Su.SubConstruction K KF eqK eqK-sound _==KF_ ==KF-sound ks noTop topB
 
+-- The occurrences of FULL's and SUB's intro, ε, ε⁻ (telescope T, L, π,
+-- W, h, and the premise entries the construction prescribes for h) and
+-- η, η⁻ (T, L, π, W, f), built from the base telescope Tb and the parts
+-- W, B (h's or f's type), h. Pure syntax: the translation of the native
+-- checker's ⟨h⟩, ε_h, η_f (checker/src/kexport.rs). When Tb is not a
+-- base telescope the occurrence keeps Tb alone, which no rule types.
+fullIntroK : Fu.FKind → Ctx → Tm → Ty → Tm → Tm
+fullIntroK k Tb W B h with FC.base4 Tb
+... | just b  = bnd (kf k) 0 (FC.introTelOf Tb b W B h) ⟨⟩
+... | nothing = bnd (kf k) 0 Tb ⟨⟩
+
+fullEtaK : Fu.FKind → Ctx → Tm → Ty → Tm → Tm
+fullEtaK k Tb W B f = bnd (kf k) 0 (Tb ▸ FC.tag ⋆ W ▸ FC.tag B f) ⟨⟩
+
+subIntroK : Su.SKind → Nat → Ctx → Tm → Tm → Tm
+subIntroK k n Tb W h with SC.baseOf n Tb
+... | just b  = bnd (ks k) n (SC.introTelOf Tb b W h) ⟨⟩
+... | nothing = bnd (ks k) n Tb ⟨⟩
+
+subEtaK : Su.SKind → Nat → Ctx → Tm → Ty → Tm → Tm
+subEtaK k n Tb W B f = bnd (ks k) n (Tb ▸ SC.tag ⋆ W ▸ SC.tag B f) ⟨⟩
+
 -- The cut rows. Arguments, as bound variables of the occurrence:
 -- pair  L₀ … L_{a−1}, U, V, R₀ … R_{b−1}, Z : ⋆, and b : ⟪L, U, V, R⟫ → Z;
 -- unit  L₀ … L_{a−1}, R₀ … R_{b−1}, Z : ⋆,       and b : ⟪L, R⟫ → Z.

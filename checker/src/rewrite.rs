@@ -38,6 +38,11 @@ pub struct Lemma {
     /// the explicit parameters of a `let` named without arguments: an
     /// instance prints as label(those parameters' values)
     pub shown: Vec<VarId>,
+    /// `at(k; c)`: only the k-th candidate (1-based, in preference order)
+    pub nth: Option<usize>,
+    /// `rev(c)`: only backwards; otherwise forward only, or also backwards
+    /// when the marks allow it if the checker's `rw_explicit` is off
+    pub rev: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -217,6 +222,22 @@ impl Checker {
         }
     }
 
+    /// The Λ nodes reachable through coherence arguments.
+    fn lam_nodes(&self, t: TmId, out: &mut Vec<TmId>, seen: &mut std::collections::HashSet<TmId>) {
+        if !seen.insert(t) {
+            return;
+        }
+        match self.st.tmd(t) {
+            Tm::Lam(..) => out.push(t),
+            Tm::Coh(_, a) => {
+                for x in a.clone() {
+                    self.lam_nodes(x, out, seen);
+                }
+            }
+            _ => {}
+        }
+    }
+
     /// Replace every occurrence of `sub` in t (through coherence arguments).
     fn replace_all(&mut self, t: TmId, sub: TmId, by: TmId, memo: &mut HashMap<TmId, TmId>) -> TmId {
         if t == sub {
@@ -266,7 +287,7 @@ impl Checker {
 
     /// The congruence step at one occurrence (or all of them): C[a] → C[b]
     /// from c : a → b, where cur = C[a] (source side) or C[b] (target side).
-    fn cong_step(&mut self, b: TyId, cur: TmId, sub: TmId, from: TmId, to: TmId, c: TmId) -> R<(TmId, TmId, TmId, String)> {
+    fn cong_step(&mut self, b: TyId, cur: TmId, sub: TmId, from: TmId, to: TmId, c: TmId) -> R<Vec<(TmId, TmId, TmId, String)>> {
         // cur's occurrences of `sub` are rewritten; c : from → to with
         // sub = from (source side) or sub = to (target side)
         let sty = self.infer(sub)?;
@@ -275,7 +296,9 @@ impl Checker {
         let (xt, yt) = (self.st.var(x), self.st.var(y));
         let n = self.count_occ(cur, sub);
         let mut errs = vec![];
-        // all occurrences at once, then each one alone
+        let mut out = vec![];
+        // all occurrences at once, then each one alone (every one that works
+        // is a candidate, so at(k; c) can pick it)
         let mut tries: Vec<Option<i64>> = vec![None];
         if n > 1 {
             tries.extend((0..n as i64).map(Some));
@@ -301,11 +324,14 @@ impl Checker {
                             None => "its occurrence".to_string(),
                             Some(k) => format!("occurrence {} of {}", k + 1, n),
                         };
-                        return Ok((h, s, t, format!("congruence head at {}", what)));
+                        out.push((h, s, t, format!("congruence head at {}", what)));
                     }
                 }
                 Err(e) => errs.push(e),
             }
+        }
+        if !out.is_empty() {
+            return Ok(out);
         }
         // one head per layer, from the occurrence up (Theorem B's whiskering
         // recursion): needed when no single head covers the context, e.g. a
@@ -316,7 +342,7 @@ impl Checker {
             Ok((cell, _, layers)) => {
                 let ct = self.infer(cell)?;
                 if let Ty::Arr(_, s, t) = self.st.tyd(ct).clone() {
-                    return Ok((cell, s, t, format!("{} nested congruence heads (one per layer) at the first occurrence", layers)));
+                    return Ok(vec![(cell, s, t, format!("{} nested congruence heads (one per layer) at the first occurrence", layers))]);
                 }
                 Err("a nested congruence is not a cell".into())
             }
@@ -405,7 +431,39 @@ impl Checker {
         let (pat, _) = if target_side ^ inverse { (lt, ls) } else { (ls, lt) };
         if let Tm::Var(x) = self.st.tmd(pat) {
             if lem.metas.contains(x) {
-                // a bare parameter matches everything: never rewrite at it
+                // a bare parameter matches every subterm: it is matched only
+                // against the whole current side, with its type matched
+                // (that solves the other parameters it depends on)
+                let dir = if inverse { "backward (inverse)" } else { "forward" };
+                let side = if target_side { "target side" } else { "source side" };
+                let mut sol = HashMap::new();
+                let (Ok(tp), Ok(tc)) = (self.infer(pat), self.infer(cur)) else { return Ok((found, None)) };
+                if !self.pmatch(pat, cur, &lem.metas, &mut sol) || !self.pmatch_ty(tp, tc, &lem.metas, &mut sol) {
+                    return Ok((found, None));
+                }
+                let Some(c) = self.inst_lemma(lem, &sol) else {
+                    let open: Vec<String> = lem.metas.iter().filter(|v| !sol.contains_key(v)).map(|v| { let t = self.st.var(*v); self.pp(t) }).collect();
+                    return Ok((found, Some(Try::Refused(format!(
+                        "{} matches the whole {} at its bare parameter, but that does not determine {}: give the arguments",
+                        lem.label, side, open.join(", ")
+                    )))));
+                };
+                let ct = self.infer(c)?;
+                let Ty::Arr(_, cs, ctg) = self.st.tyd(ct).clone() else { return Ok((found, None)) };
+                let (c2, from, to) = if inverse {
+                    let d = self.st.tm(Tm::Des(DesKind::L, c));
+                    if let Err(e) = self.infer(d) {
+                        return Ok((found, Some(Try::NotInvertible(format!("{} matches the whole {}, but {} is not invertible here: {}", lem.label, side, self.pp(c), e)))));
+                    }
+                    (d, ctg, cs)
+                } else {
+                    (c, cs, ctg)
+                };
+                let here = if target_side { to } else { from };
+                if here != cur {
+                    return Ok((found, None));
+                }
+                found.push(Step { cell: c2, from, to, how: format!("{}, {}, the whole term (a bare parameter, matched only here)", side, dir), inst: c });
                 return Ok((found, None));
             }
         }
@@ -437,11 +495,63 @@ impl Checker {
             // source side: sub = from, step C[from] → C[to];
             // target side: sub = to, step C[from] → C[to] = cur
             match self.cong_step(b, cur, sub, from, to, c2) {
-                Ok((h, s, t, w)) => {
-                    { found.push(Step { cell: h, from: s, to: t, how: format!("{}, {}, {} {}", side, dir, w, self.pp(sub)), inst: c }); if found.len() >= limit { return Ok((found, note)); } continue; }
+                Ok(v) => {
+                    for (h, s, t, w) in v {
+                        if found.iter().any(|f| f.cell == h || (f.from, f.to) == (s, t)) {
+                            continue;
+                        }
+                        found.push(Step { cell: h, from: s, to: t, how: format!("{}, {}, {} {}", side, dir, w, self.pp(sub)), inst: c });
+                        if found.len() >= limit {
+                            return Ok((found, note));
+                        }
+                    }
+                    continue;
                 }
                 Err(e) => {
                     note.get_or_insert(Try::Refused(format!("{} occurs at the {} ({}), but its congruence head is refused: {}", self.pp(sub), side, dir, e)));
+                }
+            }
+        }
+        // (c) under a binder (S75(e)): inside the body of an initial model's
+        // Λ, by the rewrite of the opened body and Λ on cells (LamC); then
+        // the congruence that puts LamC where the Λ was
+        if dim == 1 && found.len() < limit {
+            let mut lams = vec![];
+            self.lam_nodes(cur, &mut lams, &mut Default::default());
+            for lam in lams {
+                let Tm::Lam(bb, w, body) = self.st.tmd(lam).clone() else { continue };
+                if body.len() != 1 || !matches!(self.st.breps.get(bb), Brep::Mu(_)) {
+                    continue;
+                }
+                let Ok(gens) = self.gens_tm(bb) else { continue };
+                let gv = self.brep_gens[&bb].clone();
+                let o = self.st.open_tm(body[0], &gens);
+                let Ok(ot) = self.infer(o) else { continue };
+                let (inner, _) = self.rw_cands(ot, o, lem, target_side, inverse, limit)?;
+                for st in inner {
+                    let g = self.st.close_tm(st.cell, &gv);
+                    let lc = self.st.tm(Tm::LamC(bb, w, vec![g]));
+                    let Ok(lt) = self.infer(lc) else { continue };
+                    let Ty::Arr(_, l1, l2) = self.st.tyd(lt).clone() else { continue };
+                    if (target_side && l2 != lam) || (!target_side && l1 != lam) {
+                        continue;
+                    }
+                    let how = format!("{}, {}, under the binder of {} by Λ on cells ({})", side, dir, self.pp(lam), st.how);
+                    if lam == cur {
+                        if !found.iter().any(|f| (f.from, f.to) == (l1, l2)) {
+                            found.push(Step { cell: lc, from: l1, to: l2, how, inst: st.inst });
+                        }
+                    } else if let Ok(v) = self.cong_step(b, cur, lam, l1, l2, lc) {
+                        for (h, s2, t2, w2) in v {
+                            if found.iter().any(|f| (f.from, f.to) == (s2, t2)) {
+                                continue;
+                            }
+                            found.push(Step { cell: h, from: s2, to: t2, how: format!("{}; {}", how, w2), inst: st.inst });
+                        }
+                    }
+                    if found.len() >= limit {
+                        return Ok((found, note));
+                    }
                 }
             }
         }
@@ -450,8 +560,9 @@ impl Checker {
         if dim >= 1 {
             if let (Ok(pc), Ok(pp)) = (self.vpath(cur, dim), self.vpath(pat, dim)) {
                 // an identity pattern (empty path) is inserted where the
-                // path passes through its object
-                let unit_obj = if pp.is_empty() && dim == 1 {
+                // path passes through its object (for higher cells: the
+                // boundary between two vertical factors)
+                let unit_obj = if pp.is_empty() {
                     match self.infer(pat).map(|t| self.st.tyd(t).clone()) {
                         Ok(Ty::Arr(_, x, _)) => Some(x),
                         _ => None,
@@ -591,7 +702,7 @@ impl Checker {
                                     }
                                 }
                             };
-                            { found.push(Step { cell, from: cur, to: w2, how, inst: c }); if found.len() >= limit { return Ok((found, note)); } continue; }
+                            { if found.iter().any(|f| f.cell == cell || (f.from, f.to) == (cur, w2)) { continue; } found.push(Step { cell, from: cur, to: w2, how, inst: c }); if found.len() >= limit { return Ok((found, note)); } continue; }
                         } else {
                             let cell = if w2 == cur {
                                 w
@@ -604,7 +715,7 @@ impl Checker {
                                     }
                                 }
                             };
-                            { found.push(Step { cell, from: w1, to: cur, how, inst: c }); if found.len() >= limit { return Ok((found, note)); } continue; }
+                            { if found.iter().any(|f| f.cell == cell || (f.from, f.to) == (w1, cur)) { continue; } found.push(Step { cell, from: w1, to: cur, how, inst: c }); if found.len() >= limit { return Ok((found, note)); } continue; }
                         }
                     }
                 }
@@ -640,7 +751,14 @@ impl Checker {
                 return Ok(Some((ls.clone(), rs.clone(), None)));
             }
             let w = self.st.arr(b, left, right);
-            return match self.fill(w) {
+            let r = match self.fill(w) {
+                Ok(t) => Ok(t),
+                Err(e) => match self.gap_coarse(b, left, right) {
+                    Some(t) => Ok(t),
+                    None => Err(e),
+                },
+            };
+            return match r {
                 Ok(t) => Ok(Some((ls.clone(), rs.clone(), Some(t)))),
                 Err(e) => {
                     let m = format!("rw: after the rewrites the remaining gap {} -> {} is not filled: {}", self.pp(left), self.pp(right), e);
@@ -652,13 +770,31 @@ impl Checker {
         let lem = lemmas[k].clone();
         let mut notes: Vec<String> = vec![];
         let mut any = false;
-        for (target_side, inverse) in [(false, false), (true, false), (false, true), (true, true)] {
+        let modes: Vec<(bool, bool)> = [(false, false), (true, false), (false, true), (true, true)]
+            .into_iter()
+            .filter(|&(_, inv)| if lem.rev { inv } else { !inv || !self.rw_explicit })
+            .collect();
+        // all candidates in preference order, with their side
+        let mut all: Vec<(bool, Step)> = vec![];
+        let want = lem.nth.unwrap_or(8);
+        for (target_side, inverse) in modes {
             let cur = if target_side { right } else { left };
-            let (cands, note) = self.rw_cands(b, cur, &lem, target_side, inverse, 8)?;
+            let (cands, note) = self.rw_cands(b, cur, &lem, target_side, inverse, want)?;
             if let Some(Try::NotInvertible(m) | Try::Refused(m)) = note {
                 notes.push(m);
             }
-            for s in cands {
+            all.extend(cands.into_iter().map(|s| (target_side, s)));
+        }
+        if let Some(n) = lem.nth {
+            all = if n >= 1 && n <= all.len() {
+                vec![all.swap_remove(n - 1)]
+            } else {
+                notes.push(format!("at({}; …) asks for candidate {}, and there are {}", n, n, all.len()));
+                vec![]
+            };
+        }
+        {
+            for (target_side, s) in all {
                 any = true;
                 let s = Step { how: format!("{}: {}", self.pp(s.inst), s.how), ..s };
                 let r = if target_side {
@@ -679,6 +815,17 @@ impl Checker {
                 }
             }
         }
+        if !any && self.rw_explicit && !lem.rev && lem.nth.is_none() {
+            // would rev(c) apply? say so
+            for ts in [false, true] {
+                let cur = if ts { right } else { left };
+                let (v, _) = self.rw_cands(b, cur, &lem, ts, true, 1)?;
+                if !v.is_empty() {
+                    notes.push(format!("{} applies backwards ({}), and the marks make it invertible: write rev({})", lem.label, if ts { "into the target" } else { "at the source" }, lem.label));
+                    break;
+                }
+            }
+        }
         if !any {
             let (_, lsrc, ltgt) = self.lemma_ends(&lem)?;
             let mut msg = format!(
@@ -692,7 +839,7 @@ impl Checker {
             for (side, e) in [("source", lsrc), ("target", ltgt)] {
                 if let Tm::Var(x) = self.st.tmd(e) {
                     if lem.metas.contains(x) {
-                        msg.push_str(&format!(" ({}'s {} is a bare parameter, which is never matched: give the arguments)", lem.label, side));
+                        msg.push_str(&format!(" ({}'s {} is a bare parameter, which is matched only against the whole current side)", lem.label, side));
                     }
                 }
             }
@@ -717,7 +864,8 @@ impl Checker {
         for lem in lemmas {
             let mut done = false;
             let mut notes = vec![];
-            for inverse in [false, true] {
+            let invs: Vec<bool> = if lem.rev { vec![true] } else if self.rw_explicit { vec![false] } else { vec![false, true] };
+            for inverse in invs {
                 match self.rw_try(b, cur, lem, false, inverse)? {
                     Try::Done(s) => {
                         tr.push(format!("⇒ {}    [{}: {}]", self.pp(s.to), self.pp(s.inst), s.how));
@@ -762,6 +910,35 @@ impl Checker {
             s += 1;
         }
         Some((p, a.len() - s, b.len() - s))
+    }
+
+    /// The gap left → right between two cells (dim ≥ 2) by one head with
+    /// their vertical factors and the factors' boundaries kept whole: the
+    /// unit and associativity laws of the hom when the factors' boundaries
+    /// are composites (so the fine support is not a pasting context).
+    fn gap_coarse(&mut self, b: TyId, left: TmId, right: TmId) -> Option<TmId> {
+        let dim = self.st.ty_dim(b);
+        if dim < 1 {
+            return None;
+        }
+        let mut fs = self.vpath(left, dim).ok()?;
+        fs.extend(self.vpath(right, dim).ok()?);
+        let mut coarse: std::collections::HashSet<TmId> = Default::default();
+        for f in fs {
+            coarse.insert(f);
+            if let Ok(ft) = self.infer(f) {
+                if let Ty::Arr(_, a, b2) = self.st.tyd(ft).clone() {
+                    coarse.insert(a);
+                    coarse.insert(b2);
+                }
+            }
+        }
+        if let Ty::Arr(_, a, b2) = self.st.tyd(b).clone() {
+            coarse.insert(a);
+            coarse.insert(b2);
+        }
+        // untrusted like every rw output: the kernel re-checks the term
+        self.insert_head_coarse(b, left, right, coarse).ok()
     }
 
     /// The factors of a cell along its top: a map's atoms (its strict normal

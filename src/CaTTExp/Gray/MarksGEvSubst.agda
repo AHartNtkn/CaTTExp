@@ -25,7 +25,8 @@
 -- fuel stability (Gray.MarksTermFuel); MarksG's judgment is structural,
 -- so the `jud` case is the substitution lemma itself.
 --
--- Instances (Examples 1 and 5 at cc = ccV) are in Gray.MarksGSatExamples.
+-- Instances at cc = ccV (Example 1: `Inst1`; Example 5: `Ex5`) are in
+-- Gray.MarksGSatExamples.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Signature

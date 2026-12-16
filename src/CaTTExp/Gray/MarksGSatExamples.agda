@@ -12,7 +12,7 @@
 -- a substitution into an inv-marked variable, whose image has checked
 -- inverse data but is not derivably inv, loses (INV-fac) for a
 -- naturality cell unless the image is admitted as a term mark
--- (Gray.MarksGEvSubst.Inst5 carries it by the theorem).
+-- (Ex5 below carries it by the theorems `admissible` and `closure-judge`).
 ------------------------------------------------------------------------
 module CaTTExp.Gray.MarksGSatExamples where
 
@@ -367,6 +367,10 @@ module Ex5 where
     ; e-ps   = λ x p → ⊥-elim (∨-case {(4 ==ℕ x) ∧ false} p (∧-false (4 ==ℕ x)) λ ())
     ; e-grpd = λ C h p → ⊥-elim (∨-case {(4 ==ℕ C) ∧ false} p (∧-false (4 ==ℕ C)) λ ()) }
 
+  -- x has checked inv₂ data (Example 2) but is not derivably inv
+  _ : (ms₂ , Γ₂) ⊢ x₂ inv ≡ false
+  _ = refl
+
   -- target, by the theorem …
   tgtNat : T (jinv (judgeM ms₂ (Admitted ms₂ Γ₂ evs₅) Γ₂ (nat [ σid ]tm)))
   tgtNat = fst (admissible dnat dσ es) srcNat
@@ -410,6 +414,19 @@ module Ex5 where
   _ : AdmitS ms₂ Γ₂ ((nat , jud) ∷ []) ≡ []
   _ = refl
   _ : AdmitS ms₂ Γ₂ ((nat , jud) ∷ evs₅) ≡ (nat , minv) ∷ (x₂ , minv) ∷ []
+  _ = refl
+
+  cert₂ : List (Tm × Ev)
+  cert₂ = (nat , jud) ∷ evs₅
+
+  src₂ : T (jinv (judgeM ms₂ (AdmitS ms₂ Γ₂ cert₂) Γ₂ nat))
+  src₂ = tt
+  tgt₂ : T (jinv (judgeM ms₂ (AdmitS ms₂ Δw (mapC cert₂ σid ++ [])) Δw (nat [ σid ]tm)))
+  tgt₂ = fst (closure-judge dσw hs cert₂ dnat) src₂
+  -- the closure targets agree with evaluation
+  _ : jinv (judgeM ms₂ (AdmitS ms₂ Δw (mapC evs₅ σid ++ [])) Δw nat) ≡ true
+  _ = refl
+  _ : AdmitS ms₂ Δw (mapC cert₂ σid ++ []) ≡ (nat , minv) ∷ (x₂ , minv) ∷ []
   _ = refl
 
 ------------------------------------------------------------------------

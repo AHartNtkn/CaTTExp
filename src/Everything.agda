@@ -631,6 +631,7 @@ import CaTTExp.Binder.HonestHeads
 import CaTTExp.Binder.HeadSpec
 import CaTTExp.Binder.LimHeads
 import CaTTExp.Binder.LimHeadsExamples
+import CaTTExp.Binder.CohHeadFree
 import CaTTExp.Binder.Colim
 import CaTTExp.Binder.ColimExamples
 import CaTTExp.Binder.Suspension

@@ -51,7 +51,8 @@ module CaTTExp.Binder.Suspension
 
 open Signature 𝕊
 open import CaTTExp.Binder.SyntaxLemmas K B
-open import CaTTExp.Binder.Typing 𝕊 using (isCoh; isOp; cattSide)
+open import CaTTExp.Binder.Typing 𝕊
+  using (isCoh; isOp; varSide; cattSide; bfTy; bfTm; bfCtx; bfSub; headFree)
 open import CaTTExp.Binder.TypingWith 𝕊 cattSide mark
 open import CaTTExp.Binder.Scoping 𝕊 cattSide mark using (args-lc; sub-lc)
 open import CaTTExp.Binder.HonestHeads 𝕊
@@ -477,17 +478,49 @@ private
     with toPure-sound Θ e₀
   ... | refl rewrite PS.ps-dim0 d (trans (sym (dimCtx-emb Θ₀)) e) = refl
 
-sideΣ : ∀ {Θ A t u} → Θ ⊢ps → T (sokTy A) → T (sokTm t) → T (sokTm u) →
-        T (cattSide Θ A t u) → T (cattSide (Σctx Θ) (Σty A) (Σtm t) (Σtm u))
-sideΣ {Θ} {A} {t} {u} ps′ sA st su p = go (dimCtx Θ) refl
+varSideΣ : ∀ {Θ A t u} → Θ ⊢ps → T (sokTy A) → T (sokTm t) → T (sokTm u) →
+           T (varSide Θ A t u) → T (varSide (Σctx Θ) (Σty A) (Σtm t) (Σtm u))
+varSideΣ {Θ} {A} {t} {u} ps′ sA st su p = go (dimCtx Θ) refl
   where
-  go : ∀ n → dimCtx Θ ≡ n → T (cattSide (Σctx Θ) (Σty A) (Σtm t) (Σtm u))
+  go : ∀ n → dimCtx Θ ≡ n → T (varSide (Σctx Θ) (Σty A) (Σtm t) (Σtm u))
   go zero e =
     ∨-inl (isCohΣ Θ A t u sA st su
-      (subst (λ Γ → T (cattSide Γ A t u) → T (isCoh Γ A t u)) (sym (dim0-point {Θ} ps′ e))
+      (subst (λ Γ → T (varSide Γ A t u) → T (isCoh Γ A t u)) (sym (dim0-point {Θ} ps′ e))
              (λ q → ∨-elim {isCoh (ε ▸ ⋆) A t u} {isOp (ε ▸ ⋆) A t u} q (λ c → c) (λ o → o)) p))
   go (suc k) e = ∨-elim p (λ c → ∨-inl (isCohΣ Θ A t u sA st su c))
                           (λ o → ∨-inr (isOpΣ Θ A t u ps′ k e sA st su o))
+
+-- Suspension neither creates nor removes binders and bound variables,
+-- so it preserves the head-free premise (ledger S69).
+mutual
+  bfΣty : ∀ A → bfTy (Σty A) ≡ bfTy A
+  bfΣty ⋆ = refl
+  bfΣty (arr A t u) rewrite bfΣty A | bfΣtm t | bfΣtm u = refl
+
+  bfΣtm : ∀ t → bfTm (Σtm t) ≡ bfTm t
+  bfΣtm (var i)       = refl
+  bfΣtm (bvar d j)    = refl
+  bfΣtm (coh Θ A τ)   rewrite bfΣctx Θ | bfΣty A | bfΣsub τ = refl
+  bfΣtm (cst k)       = refl
+  bfΣtm (bnd b y Δ τ) = refl
+
+  bfΣsub : ∀ τ → bfSub (Σsub τ) ≡ bfSub τ
+  bfΣsub ⟨⟩       = refl
+  bfΣsub (τ ,ₛ t) rewrite bfΣsub τ | bfΣtm t = refl
+
+  bfΣctx : ∀ Γ → bfCtx (Σctx Γ) ≡ bfCtx Γ
+  bfΣctx ε             = refl
+  bfΣctx (Γ ▸[ ms ] A) rewrite bfΣctx Γ | bfΣty A = refl
+
+headFreeΣ : ∀ Θ A t u → headFree (Σctx Θ) (Σty A) (Σtm t) (Σtm u) ≡ headFree Θ A t u
+headFreeΣ Θ A t u rewrite bfΣctx Θ | bfΣty A | bfΣtm t | bfΣtm u = refl
+
+sideΣ : ∀ {Θ A t u} → Θ ⊢ps → T (sokTy A) → T (sokTm t) → T (sokTm u) →
+        T (cattSide Θ A t u) → T (cattSide (Σctx Θ) (Σty A) (Σtm t) (Σtm u))
+sideΣ {Θ} {A} {t} {u} ps′ sA st su p =
+  and {headFree (Σctx Θ) (Σty A) (Σtm t) (Σtm u)}
+      (subst T (sym (headFreeΣ Θ A t u)) (∧-fst {headFree Θ A t u} p))
+      (varSideΣ {Θ} {A} {t} {u} ps′ sA st su (∧-snd {headFree Θ A t u} p))
 
 ------------------------------------------------------------------------
 -- The theorem.

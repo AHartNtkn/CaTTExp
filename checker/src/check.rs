@@ -781,19 +781,58 @@ impl Checker {
                     return Err("cone: h must be a map between the carriers".into());
                 }
                 if cells.len() + 1 != delta.len() {
-                    return Err("cone: one structure cell per operation of Δ".into());
+                    return Err("cone: one structure cell per entry of Δ (operations and cell variables)".into());
                 }
+                let gt = self.gens_tm(b)?;
+                // per entry: is it an operation whose source is X (None for cells)
+                let mut src_x: Vec<bool> = vec![false; delta.len()];
                 for j in 1..delta.len() {
-                    let ty = delta[j].ty;
-                    let (src_is_x, src) = self.op_source(b, ty)?;
-                    let l = self.comp(sg[j], h)?;
-                    let (base, r) = if src_is_x {
-                        (self.map_ty(a, bb), self.comp(h, ta[j])?)
-                    } else {
-                        (self.map_ty(src, bb), ta[j])
+                    let opened = self.st.open_ty(delta[j].ty, &gt);
+                    let (ba, x, y) = match self.st.tyd(opened).clone() {
+                        Ty::Arr(ba, x, y) => (ba, x, y),
+                        Ty::Star => return Err("cone: Δ has one sort".into()),
                     };
-                    let exp = self.st.arr(base, l, r);
                     let got = self.infer(cells[j - 1])?;
+                    let exp = if ba == self.st.star {
+                        // an operation o : S → X (or X → X): c_o : σ_o ; h ⇒ τ_o (or h ; τ_o)
+                        let (src_is_x, src) = self.op_source(b, delta[j].ty)?;
+                        src_x[j] = src_is_x;
+                        if y != gt[0] {
+                            return Err(format!("cone: operation {} must have target X", j));
+                        }
+                        let l = self.comp(sg[j], h)?;
+                        let (base, r) = if src_is_x {
+                            (self.map_ty(a, bb), self.comp(h, ta[j])?)
+                        } else {
+                            (self.map_ty(src, bb), ta[j])
+                        };
+                        self.st.arr(base, l, r)
+                    } else {
+                        // a cell variable l : x ⇒ y between operations (K5):
+                        // c_l : (σ_l ▹ h) ; c_y ⇛ c_x ; τ_l   (h ◃ τ_l if the source is X)
+                        let idx = |v: TmId| gt.iter().position(|g| *g == v);
+                        let (xi, yi) = match (idx(x), idx(y)) {
+                            (Some(xi), Some(yi)) if xi >= 1 && yi >= 1 && xi < j && yi < j => (xi, yi),
+                            _ => return Err(format!("cone: cell variable {} must go between earlier operations of Δ", j)),
+                        };
+                        match self.st.tyd(delta[xi].ty).clone() {
+                            Ty::Arr(a0, _, _) if a0 == self.st.star => {}
+                            _ => return Err(format!(
+                                "cone: cell variable {} sits over cells; model morphisms at dimension ≥ 3 cell variables are not in this slice",
+                                j
+                            )),
+                        }
+                        let wr = self.whisk_r(sg[j], h)?;
+                        let l = self.comp(wr, cells[yi - 1])?;
+                        let tl = if src_x[xi] { self.whisk_l(h, ta[j])? } else { ta[j] };
+                        let r = self.comp(cells[xi - 1], tl)?;
+                        let base = self.infer(l)?;
+                        let tr = self.infer(r)?;
+                        if base != tr {
+                            return Err("internal: the cone component at a cell variable is ill-typed".into());
+                        }
+                        self.st.arr(base, l, r)
+                    };
                     if got != exp {
                         return Err(format!(
                             "cone: structure cell {} has type {}, expected {}",

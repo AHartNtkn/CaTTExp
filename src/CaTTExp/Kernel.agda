@@ -258,19 +258,123 @@ lamMarks : Ctx → List Mark
 lamMarks (Δ ▸[ [] ] arr A s t) = invAt Δ (sameBV (endBV s) (endBV t))
 lamMarks _                     = []
 
-formerMarks : KF → Nat → Ctx → List Mark
-formerMarks (kd _)                 y Δ = minv ∷ []
-formerMarks (kb (brep kBeta  _))   y Δ = minv ∷ []
-formerMarks (kb (brep kBetaI _))   y Δ = minv ∷ []
-formerMarks (kb (brep kEta   _))   y Δ = minv ∷ []
-formerMarks (kb (brep kEtaI  _))   y Δ = minv ∷ []
-formerMarks (kb (brep kCone  _))   y Δ = minv ∷ []
-formerMarks (kb (brep kConeI _))   y Δ = minv ∷ []
-formerMarks (kg (gGsq _))          y Δ = minv ∷ []
-formerMarks (kb (brep kAll Θ))     y Δ =
-  if isPt Θ then allMarks Δ else (if Θ P.==Ctx P.ε then mgrpd 1 ∷ [] else [])
-formerMarks (kb (brep kLam Θ))     y Δ = if isPt Θ then lamMarks Δ else []
-formerMarks _                      y Δ = []
+-- Marks that do not depend on the telescope's terms beyond its bound
+-- variables (equal under a locally closed substitution).
+baseMarks : KF → Nat → Ctx → List Mark
+baseMarks (kd _)                 y Δ = minv ∷ []
+baseMarks (kb (brep kBeta  _))   y Δ = minv ∷ []
+baseMarks (kb (brep kBetaI _))   y Δ = minv ∷ []
+baseMarks (kb (brep kEta   _))   y Δ = minv ∷ []
+baseMarks (kb (brep kEtaI  _))   y Δ = minv ∷ []
+baseMarks (kb (brep kCone  _))   y Δ = minv ∷ []
+baseMarks (kb (brep kConeI _))   y Δ = minv ∷ []
+baseMarks (kg (gGsq _))          y Δ = minv ∷ []
+baseMarks (kb (brep kAll Θ))     y Δ = if isPt Θ then allMarks Δ else []
+baseMarks (kb (brep kLam Θ))     y Δ = if isPt Θ then lamMarks Δ else []
+baseMarks _                      y Δ = []
+
+-- Truncation levels (the index k of mtrunc k, n = k − 2): nothing
+-- when no level is established.
+maxM : Maybe Nat → Maybe Nat → Maybe Nat
+maxM (just a) (just b) = just (max a b)
+maxM _        _        = nothing
+
+minM : Maybe Nat → Maybe Nat → Maybe Nat
+minM (just a) (just b) = just (if a <ℕ b then a else b)
+minM (just a) nothing  = just a
+minM nothing  m        = m
+
+minT : List Mark → Maybe Nat
+minT []              = nothing
+minT (mtrunc k ∷ ms) = minM (just k) (minT ms)
+minT (minv ∷ ms)     = minT ms
+minT (mps ∷ ms)      = minT ms
+minT (mgrpd _ ∷ ms)  = minT ms
+
+toM : Maybe Nat → List Mark
+toM (just k) = mtrunc k ∷ []
+toM nothing  = []
+
+-- Variable-free terms (no `var`): a substitution leaves them unchanged.
+mutual
+  vfTy : Ty → Bool
+  vfTy ⋆           = true
+  vfTy (arr A t u) = vfTy A ∧ vfTm t ∧ vfTm u
+
+  vfTm : Tm → Bool
+  vfTm (var _)       = false
+  vfTm (bvar _ _)    = true
+  vfTm (coh Θ A τ)   = vfSub τ
+  vfTm (cst _)       = true
+  vfTm (bnd _ _ Δ τ) = vfTel Δ ∧ vfSub τ
+
+  vfTel : Ctx → Bool
+  vfTel ε            = true
+  vfTel (Δ ▸[ _ ] A) = vfTel Δ ∧ vfTy A
+
+  vfSub : Sub → Bool
+  vfSub ⟨⟩       = true
+  vfSub (τ ,ₛ t) = vfSub τ ∧ vfTm t
+
+isBV00 : Tm → Bool
+isBV00 (bvar zero zero) = true
+isBV00 _                = false
+
+isZ : Maybe Nat → Bool
+isZ (just zero) = true
+isZ _           = false
+
+-- (T-init) and (T-lim) on the part of a telescope the kernel can read
+-- without the context: a source or vertex counts when it is a
+-- variable-free, Δ-free former occurrence whose own marks give a
+-- truncation level. Variables (whose marks are in Γ, which former
+-- marks do not see) and other terms give no level, so the clause
+-- then concludes nothing. The native checker also reads variables'
+-- marks and finite products (K8): a recorded seam.
+mutual
+  formerMarks : KF → Nat → Ctx → List Mark
+  formerMarks b y Δ = baseMarks b y Δ ++ tMarks b y Δ
+
+  tMarks : KF → Nat → Ctx → List Mark
+  tMarks (kb (brep kAll Θ)) y Δ = if isPt Θ then tinitM Δ else toM (tlim Δ)
+  tMarks _                  y Δ = []
+
+  truncTm : Tm → Maybe Nat
+  truncTm (bnd b y Δ _) = minT (formerMarks b y Δ)
+  truncTm _             = nothing
+
+  -- A source X (bvar 0 0) contributes nothing (level 0 is neutral).
+  srcT : Tm → Maybe Nat
+  srcT s = if vfTm s then (if isBV00 s then just zero
+                           else (if lcTm? 0 s then truncTm s else nothing))
+           else nothing
+
+  vtxT : Tm → Maybe Nat
+  vtxT a = if vfTm a ∧ lcTm? 0 a then truncTm a else nothing
+
+  -- (T-init) at the carrier X = bvar 0 0: entries X : ⋆, then
+  -- operations s → t with s X or a level; n = max(0, levels).
+  tinitE : Ctx → Maybe Nat
+  tinitE ε            = nothing
+  tinitE (Δ ▸[ _ ] A) = tinitA Δ A
+
+  tinitA : Ctx → Ty → Maybe Nat
+  tinitA Δ             (arr ⋆ s _)         = maxM (tinitE Δ) (srcT s)
+  tinitA Δ             (arr (arr _ _ _) _ _) = nothing
+  tinitA ε             ⋆                   = just 2
+  tinitA (_ ▸[ _ ] _)  ⋆                   = nothing
+
+  tinitM : Ctx → List Mark
+  tinitM (Δ ▸[ [] ] arr ⋆ s t) = if isZ (sameBV (endBV s) (endBV t)) then toM (tinitE Δ) else []
+  tinitM _                     = []
+
+  -- (T-lim) over the θ-tags: every object vertex (tag ⋆ a) has a
+  -- level; n = max(−2, levels).
+  tlim : Ctx → Maybe Nat
+  tlim ε                              = just 0
+  tlim (Δ ▸[ _ ] ⋆)                   = tlim Δ
+  tlim (Δ ▸[ _ ] arr ⋆ a _)           = maxM (tlim Δ) (vtxT a)
+  tlim (Δ ▸[ _ ] arr (arr _ _ _) _ _) = tlim Δ
 
 cc : Old.Signature.Ctx 𝕊₀ → Old.Signature.Ty 𝕊₀ → List (List Nat) → List (List Nat) → Bool
 cc = CaTTExp.Gray.CcV.ccV 𝕊₀
@@ -306,7 +410,7 @@ formerInv : Ctx → KF → Nat → Ctx → Sub → List (CaTTExp.Gray.MarksG.IP 
 formerInv _ (kb (brep kLam Θ)) y Tel _ _ = isPt Θ ∧ genOp Tel
 formerInv _ _                  _ _   _ _ = false
 
-open CaTTExp.Gray.MarksBG 𝕊₀ cc bi cellArg formerMarks formerInv public using (mark; judge)
+open CaTTExp.Gray.MarksBG 𝕊₀ cc bi cellArg formerMarks formerInv public using (mark; judge; anyM)
 open import CaTTExp.Gray.DesSideWith 𝕊₀ (CaTTExp.Gray.SupportG.sideG 𝕊₀ cc) bi cellArg public using (sideD)
 
 -- The typing judgment of the integrated kernel.
@@ -391,30 +495,30 @@ private
     rewrite endBV-[] s σ l | endBV-[] t σ l = invAt-[] Δ σ (sameBV (endBV s) (endBV t))
   lamMarks-[] (Δ ▸[ _ ∷ _ ] _) σ l = refl
 
--- formerMarks does not see a substitution of the telescope.
-fstab : MS.FormerStable
-fstab (kd _)               y Δ σ l = refl
-fstab (kb (brep kBeta  _)) y Δ σ l = refl
-fstab (kb (brep kBetaI _)) y Δ σ l = refl
-fstab (kb (brep kEta   _)) y Δ σ l = refl
-fstab (kb (brep kEtaI  _)) y Δ σ l = refl
-fstab (kb (brep kCone  _)) y Δ σ l = refl
-fstab (kb (brep kConeI _)) y Δ σ l = refl
-fstab (kb (brep kLeg   _)) y Δ σ l = refl
-fstab (kb (brep kAll   Θ)) y Δ σ l with isPt Θ
+-- baseMarks does not see a substitution of the telescope.
+fstabEq : ∀ b y Δ σ → LC σ → baseMarks b y (Δ [ σ ]tel) ≡ baseMarks b y Δ
+fstabEq (kd _)               y Δ σ l = refl
+fstabEq (kb (brep kBeta  _)) y Δ σ l = refl
+fstabEq (kb (brep kBetaI _)) y Δ σ l = refl
+fstabEq (kb (brep kEta   _)) y Δ σ l = refl
+fstabEq (kb (brep kEtaI  _)) y Δ σ l = refl
+fstabEq (kb (brep kCone  _)) y Δ σ l = refl
+fstabEq (kb (brep kConeI _)) y Δ σ l = refl
+fstabEq (kb (brep kLeg   _)) y Δ σ l = refl
+fstabEq (kb (brep kAll   Θ)) y Δ σ l with isPt Θ
 ... | true  = allMarks-[] Δ σ l
 ... | false = refl
-fstab (kb (brep kLam   Θ)) y Δ σ l with isPt Θ
+fstabEq (kb (brep kLam   Θ)) y Δ σ l with isPt Θ
 ... | true  = lamMarks-[] Δ σ l
 ... | false = refl
-fstab (kg gGlue)    y Δ σ l = refl
-fstab (kg gGp)      y Δ σ l = refl
-fstab (kg gAsc)     y Δ σ l = refl
-fstab (kg (gGin _)) y Δ σ l = refl
-fstab (kg (gGsq _)) y Δ σ l = refl
-fstab (kl _)        y Δ σ l = refl
-fstab (ka _ _ _)    y Δ σ l = refl
-fstab (kr _ _ _)    y Δ σ l = refl
+fstabEq (kg gGlue)    y Δ σ l = refl
+fstabEq (kg gGp)      y Δ σ l = refl
+fstabEq (kg gAsc)     y Δ σ l = refl
+fstabEq (kg (gGin _)) y Δ σ l = refl
+fstabEq (kg (gGsq _)) y Δ σ l = refl
+fstabEq (kl _)        y Δ σ l = refl
+fstabEq (ka _ _ _)    y Δ σ l = refl
+fstabEq (kr _ _ _)    y Δ σ l = refl
 
 -- Reflexivity of syntactic equality for this interface (for fistab).
 private
@@ -470,6 +574,130 @@ private
     rewrite ==Tm-sound c (canonOp Tθ j) (subst T (sym e) tt) =
     subst (λ x → T (genAt (Tθ [ σ ]tel) x (opIdx x))) (sym (canonOp-[] Tθ j σ))
           (genAt-[] Tθ j σ h)
+
+-- The truncation clauses only grow under a substitution: a level
+-- read from a variable-free term is unchanged, and a missing level may
+-- appear (a variable instantiated by a former).
+private
+  mutual
+    vf-ty : ∀ A σ → T (vfTy A) → A [ σ ]ty ≡ A
+    vf-ty ⋆           σ h = refl
+    vf-ty (arr A t u) σ h =
+      cong₃ arr (vf-ty A σ (∧-fst {vfTy A} h))
+                (vf-tm t σ (∧-fst {vfTm t} (∧-snd {vfTy A} h)))
+                (vf-tm u σ (∧-snd {vfTm t} (∧-snd {vfTy A} h)))
+
+    vf-tm : ∀ t σ → T (vfTm t) → t [ σ ]tm ≡ t
+    vf-tm (var _)       σ ()
+    vf-tm (bvar _ _)    σ h = refl
+    vf-tm (coh Θ A τ)   σ h = cong (coh Θ A) (vf-sub τ σ h)
+    vf-tm (cst _)       σ h = refl
+    vf-tm (bnd b y Δ τ) σ h =
+      cong₂ (bnd b y) (vf-tel Δ σ (∧-fst {vfTel Δ} h)) (vf-sub τ σ (∧-snd {vfTel Δ} h))
+
+    vf-tel : ∀ Δ σ → T (vfTel Δ) → Δ [ σ ]tel ≡ Δ
+    vf-tel ε            σ h = refl
+    vf-tel (Δ ▸[ m ] A) σ h =
+      cong₂ (_▸[ m ]_) (vf-tel Δ σ (∧-fst {vfTel Δ} h)) (vf-ty A σ (∧-snd {vfTel Δ} h))
+
+    vf-sub : ∀ τ σ → T (vfSub τ) → τ ∘ σ ≡ τ
+    vf-sub ⟨⟩       σ h = refl
+    vf-sub (τ ,ₛ t) σ h =
+      cong₂ _,ₛ_ (vf-sub τ σ (∧-fst {vfSub τ} h)) (vf-tm t σ (∧-snd {vfSub τ} h))
+
+    cong₃ : ∀ {A B C D : Set} (f : A → B → C → D) {a a′ b b′ c c′} →
+            a ≡ a′ → b ≡ b′ → c ≡ c′ → f a b c ≡ f a′ b′ c′
+    cong₃ f refl refl refl = refl
+
+  -- x grows to y: x has nothing, or y is x.
+  data Grows {A : Set} : Maybe A → Maybe A → Set where
+    from-nothing : ∀ {y} → Grows nothing y
+    unchanged    : ∀ {x} → Grows x x
+
+  maxM-grows : ∀ {a a′ b b′} → Grows a a′ → Grows b b′ → Grows (maxM a b) (maxM a′ b′)
+  maxM-grows {b = b} from-nothing _ = from-nothing
+  maxM-grows {a = nothing}  unchanged _ = from-nothing
+  maxM-grows {a = just _}   unchanged from-nothing = from-nothing
+  maxM-grows {a = just _}   unchanged unchanged    = unchanged
+
+  srcT-[] : ∀ s σ → Grows (srcT s) (srcT (s [ σ ]tm))
+  srcT-[] s σ with vfTm s in e
+  ... | false = from-nothing
+  ... | true rewrite vf-tm s σ (subst T (sym e) tt) | e = unchanged
+
+  vtxT-[] : ∀ a σ → Grows (vtxT a) (vtxT (a [ σ ]tm))
+  vtxT-[] a σ with vfTm a in e
+  ... | false = from-nothing
+  ... | true rewrite vf-tm a σ (subst T (sym e) tt) | e = unchanged
+
+  tinitE-[] : ∀ Δ σ → Grows (tinitE Δ) (tinitE (Δ [ σ ]tel))
+  tinitE-[] ε                               σ = from-nothing
+  tinitE-[] (ε ▸[ _ ] ⋆)                    σ = unchanged
+  tinitE-[] ((_ ▸[ _ ] _) ▸[ _ ] ⋆)         σ = from-nothing
+  tinitE-[] (Δ ▸[ _ ] arr ⋆ s _)            σ = maxM-grows (tinitE-[] Δ σ) (srcT-[] s σ)
+  tinitE-[] (Δ ▸[ _ ] arr (arr _ _ _) _ _)  σ = from-nothing
+
+  tlim-[] : ∀ Δ σ → Grows (tlim Δ) (tlim (Δ [ σ ]tel))
+  tlim-[] ε                              σ = unchanged
+  tlim-[] (Δ ▸[ _ ] ⋆)                   σ = tlim-[] Δ σ
+  tlim-[] (Δ ▸[ _ ] arr ⋆ a _)           σ = maxM-grows (tlim-[] Δ σ) (vtxT-[] a σ)
+  tlim-[] (Δ ▸[ _ ] arr (arr _ _ _) _ _) σ = tlim-[] Δ σ
+
+  -- The truncation marks: empty before, or unchanged.
+  data GrowsL : List Mark → List Mark → Set where
+    from-[]  : ∀ {y} → GrowsL [] y
+    same     : ∀ {x} → GrowsL x x
+
+  toM-grows : ∀ {a b} → Grows a b → GrowsL (toM a) (toM b)
+  toM-grows from-nothing = from-[]
+  toM-grows unchanged    = same
+
+  tinitM-[] : ∀ Δ σ → LC σ → GrowsL (tinitM Δ) (tinitM (Δ [ σ ]tel))
+  tinitM-[] ε σ l = same
+  tinitM-[] (Δ ▸[ [] ] ⋆) σ l = same
+  tinitM-[] (Δ ▸[ [] ] arr ⋆ s t) σ l
+    rewrite endBV-[] s σ l | endBV-[] t σ l
+    with isZ (sameBV (endBV s) (endBV t))
+  ... | true  = toM-grows (tinitE-[] Δ σ)
+  ... | false = same
+  tinitM-[] (Δ ▸[ [] ] arr (arr _ _ _) _ _) σ l = same
+  tinitM-[] (Δ ▸[ _ ∷ _ ] _) σ l = same
+
+  tMarks-[] : ∀ b y Δ σ → LC σ → GrowsL (tMarks b y Δ) (tMarks b y (Δ [ σ ]tel))
+  tMarks-[] (kb (brep kAll Θ)) y Δ σ l with isPt Θ
+  ... | true  = tinitM-[] Δ σ l
+  ... | false = toM-grows (tlim-[] Δ σ)
+  tMarks-[] (kb (brep kLeg   _)) y Δ σ l = same
+  tMarks-[] (kb (brep kLam   _)) y Δ σ l = same
+  tMarks-[] (kb (brep kBeta  _)) y Δ σ l = same
+  tMarks-[] (kb (brep kBetaI _)) y Δ σ l = same
+  tMarks-[] (kb (brep kEta   _)) y Δ σ l = same
+  tMarks-[] (kb (brep kEtaI  _)) y Δ σ l = same
+  tMarks-[] (kb (brep kCone  _)) y Δ σ l = same
+  tMarks-[] (kb (brep kConeI _)) y Δ σ l = same
+  tMarks-[] (kl _)       y Δ σ l = same
+  tMarks-[] (ka _ _ _)   y Δ σ l = same
+  tMarks-[] (kr _ _ _)   y Δ σ l = same
+  tMarks-[] (kd _)       y Δ σ l = same
+  tMarks-[] (kg _)       y Δ σ l = same
+
+  anyM-++ : ∀ p xs ys → anyM p (xs ++ ys) ≡ (anyM p xs ∨ anyM p ys)
+  anyM-++ p []       ys = refl
+  anyM-++ p (x ∷ xs) ys with p x
+  ... | true  = refl
+  ... | false = anyM-++ p xs ys
+
+  grow-any : ∀ p a {xs ys} → GrowsL xs ys → T (a ∨ anyM p xs) → T (a ∨ anyM p ys)
+  grow-any p true  _       _ = tt
+  grow-any p false from-[] ()
+  grow-any p false same    h = h
+
+fstab : MS.FormerStable
+fstab b y Δ σ l p q
+  rewrite anyM-++ p (baseMarks b y (Δ [ σ ]tel)) (tMarks b y (Δ [ σ ]tel))
+        | fstabEq b y Δ σ l =
+  grow-any p (anyM p (baseMarks b y Δ)) (tMarks-[] b y Δ σ l)
+           (subst T (anyM-++ p (baseMarks b y Δ) (tMarks b y Δ)) q)
 
 fistab : MS.FormerInvStable
 fistab {σ = σ} {b = kb (brep kLam D)} {Θ = Tel} _ h =

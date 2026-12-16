@@ -63,14 +63,17 @@ private
 laws : BinderLaws
 laws = O.laws
 
+fstabEq : MS.FormerStableEq
+fstabEq (ini μ)    y Δ σ _ = O.marksAt-[] Δ σ y
+fstabEq (ini η)    y Δ σ _ = O.marksAt-[] Δ σ y
+fstabEq (ini rec)  y Δ σ _ = refl
+fstabEq (ini recY) y Δ σ _ = refl
+fstabEq (ini uni)  y Δ σ _ = refl
+fstabEq (ini uniY) y Δ σ _ = refl
+fstabEq (dz _)     y Δ σ _ = refl
+
 fstab : MS.FormerStable
-fstab (ini μ)    y Δ σ _ = O.marksAt-[] Δ σ y
-fstab (ini η)    y Δ σ _ = O.marksAt-[] Δ σ y
-fstab (ini rec)  y Δ σ _ = refl
-fstab (ini recY) y Δ σ _ = refl
-fstab (ini uni)  y Δ σ _ = refl
-fstab (ini uniY) y Δ σ _ = refl
-fstab (dz _)     y Δ σ _ = refl
+fstab = MS.eq⇒stable fstabEq
 
 fistab : MS.FormerInvStable
 fistab _ ()

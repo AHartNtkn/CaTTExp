@@ -324,6 +324,8 @@ impl KExport {
                 let s = self.sub(ck, cx, &m, sh, loc)?;
                 Ok(Self::bnd(if inv { "kBetaI" } else { "kBeta" }, &theta, 0, &tel, &s))
             }
+            Tm::BetaCL(..) => Err("β on 2-cells over a limit (Agda's BREP has β at pt only)".into()),
+            Tm::Opq(..) => Err("a sealed head (S76: no sealed heads in the Agda kernel)".into()),
             Tm::BetaC(b, inv, m, w, gam) => {
                 let tel = self.body_tel(ck, cx, b, w, &[gam], true, sh, loc)?;
                 let s = self.sub(ck, cx, &m, sh, loc)?;
@@ -513,7 +515,8 @@ impl KExport {
             let id = self.n_claims;
             self.n_claims += 1;
             writeln!(claims, "{n}-m{k} : Bool\n{n}-m{k} = mark {n}-Γ minv {s} ==B {i}\n").unwrap();
-            self.markc.push((id, format!("{n}-m{k}"), format!("{label}: inv {i}")));
+            let kind = format!("{:?}", ck.st.tmd(t)).split(|c: char| c == '(' || c == ' ').next().unwrap_or("").to_string();
+            self.markc.push((id, format!("{n}-m{k}"), format!("{label}: inv {i} [{kind}]")));
             k += 1;
         }
         self.defs.push_str(&defs);

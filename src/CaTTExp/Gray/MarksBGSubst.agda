@@ -154,8 +154,31 @@ ps-inv Γ (bnd b y Δ ts)        p = ∨-r p
 -- Stability is asked at locally closed substitutions only (typed
 -- substitutions and renamings are: `Resp.r-lc`), so a former clause
 -- may read a telescope's bound variables, which such a σ cannot create.
+--
+-- Marks are only ever read positively (∈M, anyM), so stability is
+-- monotone: every predicate some former mark satisfies before the
+-- substitution, some former mark satisfies after it. A clause whose
+-- marks depend on the telescope's Δ-free terms (T-init reading the
+-- sources of operations) can gain marks when σ instantiates a variable.
+FormerStableEq : Set
+FormerStableEq = ∀ b y Δ σ → LC σ → formerMarks b y (Δ [ σ ]tel) ≡ formerMarks b y Δ
+
 FormerStable : Set
-FormerStable = ∀ b y Δ σ → LC σ → formerMarks b y (Δ [ σ ]tel) ≡ formerMarks b y Δ
+FormerStable = ∀ b y Δ σ → LC σ → ∀ p →
+               anyM p (formerMarks b y Δ) ⇒B anyM p (formerMarks b y (Δ [ σ ]tel))
+
+eq⇒stable : FormerStableEq → FormerStable
+eq⇒stable e b y Δ σ l p q rewrite e b y Δ σ l = q
+
+∈M-anyM : ∀ m ms → (m ∈M ms) ≡ anyM (m ==M_) ms
+∈M-anyM m []       = refl
+∈M-anyM m (n ∷ ns) = cong ((m ==M n) ∨_) (∈M-anyM m ns)
+
+∈M-stable : FormerStable → ∀ b y Δ σ → LC σ → ∀ m →
+            (m ∈M formerMarks b y Δ) ⇒B (m ∈M formerMarks b y (Δ [ σ ]tel))
+∈M-stable fs b y Δ σ l m q =
+  subst T (sym (∈M-anyM m (formerMarks b y (Δ [ σ ]tel))))
+        (fs b y Δ σ l (m ==M_) (subst T (∈M-anyM m (formerMarks b y Δ)) q))
 
 FormerInvStable : Set
 FormerInvStable = ∀ {Γ Δ σ b y Θ ts js js'} → Pw IP≤ js js' →
@@ -174,14 +197,14 @@ module _ (fstab : FormerStable) {Γ Δ σ} (r : Resp Γ Δ σ) where
 
   isGrpd-[] : ∀ h c → isGrpd Γ h c ⇒B isGrpd Δ h (c [ σ ]tm)
   isGrpd-[] h (var C)        p = r-grpd r h C p
-  isGrpd-[] h (bnd b y Θ ts) p rewrite fstab b y Θ σ (r-lc r) = p
+  isGrpd-[] h (bnd b y Θ ts) p = fstab b y Θ σ (r-lc r) (grpdLe h) p
   isGrpd-[] h (bvar _ _)     ()
   isGrpd-[] h (coh _ _ _)    ()
   isGrpd-[] h (cst _)        ()
 
   truncOK-[] : ∀ k c → truncOK Γ k c ⇒B truncOK Δ k (c [ σ ]tm)
   truncOK-[] k (var C)        p = r-trunc r k C p
-  truncOK-[] k (bnd b y Θ ts) p rewrite fstab b y Θ σ (r-lc r) = p
+  truncOK-[] k (bnd b y Θ ts) p = fstab b y Θ σ (r-lc r) (truncAt k) p
   truncOK-[] k (bvar _ _)     ()
   truncOK-[] k (coh _ _ _)    ()
   truncOK-[] k (cst _)        ()
@@ -308,9 +331,10 @@ module Theorem (closed : Closed) (laws : BinderLaws) (fstab : FormerStable)
       inv-part : objRule Γ (just A′) ⇒B objRule Δ (just A′)
       inv-part q = subst (λ X → T (objRule Δ (just X))) e (objRule-[] fstab r A′ q)
     judge-[] {Γ} {Δ} {bnd b y Θ ts} {_} {σ} (bnd-wf sc lcΘ w ok as) sd r
-      rewrite fstab b y Θ σ (SubD.lc sd) = inv-part , ps-part
+      = inv-part , ps-part
       where
       ms = formerMarks b y Θ
+      ms′ = formerMarks b y (Θ [ σ ]tel)
       lσ = SubD.lc sd
       A′  = opTy 0 ts (bres b y Θ)
       A″ = opTy 0 (ts ∘ σ) (bres b y (Θ [ σ ]tel))
@@ -319,13 +343,13 @@ module Theorem (closed : Closed) (laws : BinderLaws) (fstab : FormerStable)
       fi : formerInv Γ b y Θ ts (judgeSub Γ ts) ⇒B formerInv Δ b y (Θ [ σ ]tel) (ts ∘ σ) (judgeSub Δ (ts ∘ σ))
       fi = fistab (argsSub-[] as sd r)
       inv-part : ((minv ∈M ms) ∨ formerInv Γ b y Θ ts (judgeSub Γ ts) ∨ objRule Γ (just A′)) ⇒B
-                 ((minv ∈M ms) ∨ formerInv Δ b y (Θ [ σ ]tel) (ts ∘ σ) (judgeSub Δ (ts ∘ σ)) ∨ objRule Δ (just A″))
-      inv-part = ∨-mono {minv ∈M ms} {_} {minv ∈M ms} (λ q → q) (∨-mono fi (λ q → subst (λ X → T (objRule Δ (just X))) e (objRule-[] fstab r A′ q)))
+                 ((minv ∈M ms′) ∨ formerInv Δ b y (Θ [ σ ]tel) (ts ∘ σ) (judgeSub Δ (ts ∘ σ)) ∨ objRule Δ (just A″))
+      inv-part = ∨-mono {minv ∈M ms} {_} {minv ∈M ms′} (∈M-stable fstab b y Θ σ lσ minv) (∨-mono fi (λ q → subst (λ X → T (objRule Δ (just X))) e (objRule-[] fstab r A′ q)))
       hdS : hdAtLeast 1 (just A′) ⇒B hdAtLeast 1 (just A″)
       hdS q = subst (λ X → T (hdAtLeast 1 (just X))) e (hd-[] A′ σ q)
       ps-part : ((mps ∈M ms) ∨ (((minv ∈M ms) ∨ formerInv Γ b y Θ ts (judgeSub Γ ts) ∨ objRule Γ (just A′)) ∧ hdAtLeast 1 (just A′))) ⇒B
-                ((mps ∈M ms) ∨ (((minv ∈M ms) ∨ formerInv Δ b y (Θ [ σ ]tel) (ts ∘ σ) (judgeSub Δ (ts ∘ σ)) ∨ objRule Δ (just A″)) ∧ hdAtLeast 1 (just A″)))
-      ps-part = ∨-mono {mps ∈M ms} {_} {mps ∈M ms} (λ q → q) (∧-mono inv-part hdS)
+                ((mps ∈M ms′) ∨ (((minv ∈M ms′) ∨ formerInv Δ b y (Θ [ σ ]tel) (ts ∘ σ) (judgeSub Δ (ts ∘ σ)) ∨ objRule Δ (just A″)) ∧ hdAtLeast 1 (just A″)))
+      ps-part = ∨-mono {mps ∈M ms} {_} {mps ∈M ms′} (∈M-stable fstab b y Θ σ lσ mps) (∧-mono inv-part hdS)
 
     judgeSub-[] : ∀ {Γ Δ Θ γ σ} → Γ ⊢sub γ ∶ Θ → SubD Γ Δ σ → Resp Γ Δ σ →
                   Pw IP≤ (judgeSub Γ γ) (judgeSub Δ (γ ∘ σ))

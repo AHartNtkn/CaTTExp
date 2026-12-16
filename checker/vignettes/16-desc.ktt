@@ -39,10 +39,12 @@ check "its fibre over A is E" (A B : *)^{grpd 1} (E : *) (u : E -> A) (F : *) (v
 fail "pieces over a non-groupoid need a cocartesian structure" (A B : *) (E : *) (u : E -> A) (F : *) (v : F -> B)
   : * := glue(sum(A, B); E, u, F, v)
 -- a marked sort makes μ a localisation, not a discrete colimit: with
--- X trunc 0, S is ‖A‖₀, and gluing along it would claim ⊤ ≃ glue ×_S A for
--- A = S¹ (review of PR 1002, D1). Descent along a truncation is DESC-tr.
-let trA (A : *) := Mu{ (X : *)^{trunc 0} (i : A -> X) }
-fail "a truncation is not a discrete colimit" (A : *)^{grpd 1} (E : *) (u : E -> A) : * := glue(trA(A); E, u)
+-- X grpd 1, S is the groupoid reflection of A, and gluing along it would
+-- claim glue ×_S A ≃ E for a non-groupoid A (review of PR 1002, D1).
+-- (Since S74 the sort carries no trunc mark: ‖A‖_n is μ with a recursive
+-- cell constructor sq, vignette 18; descent along it is DESC-tr.)
+let grA (A : *) := Mu{ (X : *)^{grpd 1} (i : A -> X) }
+fail "a localisation is not a discrete colimit" (A : *) (E : *) (u : E -> A) : * := glue(grA(A); E, u)
 let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
 fail "ℕ is not a discrete colimit" (E : *) (u : E -> top) (F : *) (v : F -> N) : * := glue(N; E, u, F, v)
 fail "one map per piece, into the piece" (P Q : *) (p : P -> top) (q : Q -> P) : * := glue(Bool; P, p, Q, q)

@@ -23,6 +23,8 @@ pub struct ItemResult {
     pub curried: u64,
     pub infer_calls: u64,
     pub reports: Vec<String>,
+    /// S74: truncation witnesses by kind (filler variable, Hyp, Cum, Lim, Init)
+    pub trw: [u64; 6],
 }
 
 fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
@@ -197,6 +199,7 @@ pub fn measure(
         lifts: ck.cnt.lifts - c0.lifts,
         curried: ck.cnt.curried - c0.curried,
         reports: ck.reports[c0.reports as usize..].to_vec(),
+        trw: std::array::from_fn(|i| ck.cnt.trw[i] - c0.trw[i]),
         infer_calls: ck.cnt.infer_calls - c0.infer_calls,
     }
 }

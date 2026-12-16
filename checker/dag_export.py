@@ -130,11 +130,10 @@ def emit(k, label, G, A, w, marks, outdir):
                   'open import CaTTExp.Dag.MarksCert sideG ccV using (runMarks; certifiedUM)', '',
                   '-- The mark claims, checked over the same table: the term is',
                   '-- typed and has the native checker\'s marks under queryMarks.']
-        if True:
-            check += ['markedOK : runMarks itemsS marksS queryMarks queryCtx rootTm (%s) ≡ true' % verdict,
-                      'markedOK = refl', '',
-                      'marked : Σ Tm (λ w → (queryCtx ⊢tm w ∶ queryTy) × (judge queryMarks queryCtx w ≡ %s))' % verdict,
-                      'marked = certifiedUM varsK itemsS claimsS marksS rootCtx rootTm rootTy queryCtx queryTy queryMarks (%s) accepted markedOK' % verdict, '']
+        check += ['markedOK : runMarks itemsS marksS queryMarks queryCtx rootTm (%s) ≡ true' % verdict,
+                  'markedOK = refl', '',
+                  'marked : Σ Tm (λ w → (queryCtx ⊢tm w ∶ queryTy) × (judge queryMarks queryCtx w ≡ %s))' % verdict,
+                  'marked = certifiedUM varsK itemsS claimsS marksS rootCtx rootTm rootTy queryCtx queryTy queryMarks (%s) accepted markedOK' % verdict, '']
     files = {base + 'Data': '\n'.join(data), base + 'Query': '\n'.join(query),
              base + 'Check': '\n'.join(check)}
     files.update(parts)

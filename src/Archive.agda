@@ -133,6 +133,7 @@ import CaTTExp.Naturality.General
 import CaTTExp.Naturality.Ladder
 import CaTTExp.Naturality.Column
 import CaTTExp.Naturality.Whisker
+import CaTTExp.Naturality.LaxSideExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle
 import CaTTExp.LocalisedFiller

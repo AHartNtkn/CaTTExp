@@ -45,3 +45,23 @@ import CaTTExp.Binder.BrepInit K _==K_ ==K-sound (CBase.top? base) coneShape CF 
   (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0) as BI
 lamOp-z : BI.lamOp Δℕ 1 ≡ lamOpK Δℕ 1 0 ⊤c
 lamOp-z = lamOpK≡ Δℕ 1 0 ⊤c refl refl
+
+------------------------------------------------------------------------
+-- η at a sort source (BrepInitTPLam): ℕ's s : X → X, Λ(π_X ; s) :
+-- ∀ℕ.X → ∀ℕ.X, with the hypotheses discharged for this base: closed
+-- constant types, cattSide accepts pure CaTT's (PureSide), varMark's
+-- two mark facts, coneShape's cell 0.
+
+open import CaTTExp.Binder.PureSide 𝕊 using (cattSide-pure)
+import CaTTExp.Binder.BrepInitTPRen 𝕊 cattSide varMark as R
+open import CaTTExp.Binder.BrepInitTPCone base using (cell0)
+open import CaTTExp.Binder.BrepInitTPLam base coneShape cattSide varMark
+
+ηs : ε ⊢tm lamOpS Δℕ 2 0 0 ∶ opTy 0 ⟨⟩ (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0))
+ηs = lamOpS-wf (λ _ → tt) (λ Q A s u p → subst T (sym (cattSide-pure Q A s u)) p)
+       (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+       tt tt refl tt tt wfℕ tt refl tt tt tt tt tt tt refl refl refl
+
+open AtBrepInitLamS (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0)
+lamOp-s : BI.lamOp Δℕ 2 ≡ lamOpS Δℕ 2 0 0
+lamOp-s = lamOpS≡ Δℕ 2 0 0 refl refl refl

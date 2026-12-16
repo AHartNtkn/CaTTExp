@@ -60,6 +60,8 @@ where Φ(X) is fibrewise and X occurs in it only under source-allowed operations
 
 **Without.** T_{n+1} = T_n\T_n has the previous fibre in the first argument of a residual, which is contravariant. That is not a positive context, so it is not an INIT instance, and INIT's maximality result shows that no wider uniform class of contexts can have initial models for every source (spec §9.3: limit-preserving targets are the largest uniform class). DESC does not help: a family over ℕ from DESC needs descent data over a finite colimit presentation of ℕ, and ℕ is not a finite colimit of points. Presenting the family over the circle and restricting to ℤ ⊃ ℕ needs a shift autoequivalence of ∐ₙ T_n, which presupposes the family.
 
+*Update 2026-12-16 (`full-subobjects.md` §6).* The boundary is size, not variance. Existence is independent of the kernel (a model bounded below ℶ_ω), finite towers are derivable, and non-strictly-positive covariant steps such as T_{n+1} = (T_n\B)\B are lost too. (REC-core)'s uniqueness clause is derivable (§5 there).
+
 This is the known boundary in type theory: without a universe, families defined by recursion with arbitrary variance are "large elimination", which needs a universe or induction–recursion. Inductive families (positive steps) do not.
 
 **Who needs it.** Iterated function spaces and Church-numeral types (the type of n-ary operations on T, for varying n, as one family) appear in logical relations, in normalization proofs and in the semantics of System T. In category theory, towers with contravariant steps are rare: the iterated duals of a vector space, the tower of iterated mapping objects used to build a final coalgebra of X ↦ B\X (which chapter 9 obtains differently, as SnocList(E)\A, spec §9.3).

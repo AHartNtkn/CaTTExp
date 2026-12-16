@@ -134,6 +134,13 @@ pub enum Mm {
     /// the goals of (GB-cut_{ρ,0}) at a ball b: c (args [b]) and ε (args [b])
     CutC(Row),
     CutE(Row),
+    /// DESC₀ (spec §9.2) over a discrete colimit S = μ(X, i_j : A_j → X):
+    /// args [S, E₁, p₁, …, Eₙ, pₙ]: the glued object, its map to S, the
+    /// map E_j → glue, and the invertible square gin_j ; gp ⇒ p_j ; ι_j
+    Glue,
+    Gp,
+    Gin(u32),
+    Gsq(u32),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]

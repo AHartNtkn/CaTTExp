@@ -406,6 +406,29 @@ impl Elab {
                 a.extend(self.exprs(&g[1])?);
                 return Ok(self.ck.st.tm(Tm::MM(Mm::Comp, a)));
             }
+            // DESC₀ over a discrete colimit: glue(S; E₁, p₁, …), gp(S; …),
+            // gin(j; S; …), gsq(j; S; …), gcmp(j; S; …) (the comparison)
+            "glue" | "gp" => {
+                one(g, 2)?;
+                let mut a = vec![self.expr(&g[0][0])?];
+                a.extend(self.exprs(&g[1])?);
+                let k = if n == "glue" { Mm::Glue } else { Mm::Gp };
+                return Ok(self.ck.st.tm(Tm::MM(k, a)));
+            }
+            "gin" | "gsq" | "gcmp" => {
+                one(g, 3)?;
+                let j: u32 = match &g[0][0] {
+                    Expr::Id(r, _) => r.trim_start_matches('p').parse().map_err(|_| "gin(pJ; S; …): J the piece, from 0".to_string())?,
+                    _ => return Err("gin(pJ; S; …): J the piece, from 0".into()),
+                };
+                let mut a = vec![self.expr(&g[1][0])?];
+                a.extend(self.exprs(&g[2])?);
+                return match n {
+                    "gin" => Ok(self.ck.st.tm(Tm::MM(Mm::Gin(j), a))),
+                    "gsq" => Ok(self.ck.st.tm(Tm::MM(Mm::Gsq(j), a))),
+                    _ => self.ck.desc_comparison(&a, j as usize),
+                };
+            }
             "cutc" | "cute" => {
                 one(g, 2)?;
                 let row = match &g[0][0] {

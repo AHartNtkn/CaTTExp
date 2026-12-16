@@ -155,14 +155,19 @@ The checker implementation (`checker/src/check.rs`) follows this table:
 - `Conservative`:
   - the theorem (`ctx'`, `ty'`, `tm'`, `sub'`);
   - the corollaries `conservative`, `conservative-ctx` and `conservative-ty`.
-  The hypotheses are `WFI`, `MarkSub`, the head-freeness facts, the body's derivation, and `MarkUnf`: marks are stable under unfolding, given the unfolded argument substitution at a top occurrence of o.
+  The hypotheses are `WFI`, `MarkSub`, the head-freeness facts, the body's derivation, and `MarkUnf`.
+  `MarkUnf` says marks are stable under unfolding for terms whose occurrences of o are *good*: their unfolded arguments are a base substitution into Δ_o.
+  The theorem proves that every occurrence in a well-typed term is good (`occ`). So `MarkUnf` can be discharged by structural induction on the term, at any depth (revised 2026-12-16, S76(a) step 1).
 - `Example`:
   - `MarkSub` and `MarkUnf` proved for the judgment with (MARK) and (opq-mark), giving `conservativeEx` with no mark hypothesis left;
   - a closed instance in which a derivation of `hd 0 (x)` unfolds to `x`, and the head application fills a marked entry only through (opq-mark).
+- `ExampleRec`: the same, for a judgment that also recurses into the arguments of coherences, in the shape of (OP-inv)/(INV-fac): coh Δ A σ has m when every argument has m. A sealed head may then occur at any depth below a coherence, and `MarkUnf` is still proved (`conservativeRec`).
 
 Independent review (2026-12-16, honest with caveats) found these caveats:
 - *The corollary is the easy part.* In this rule system it also follows from the subformula property. The content is `tm'`: judgments that mention o go to base judgments, which is the soundness reading. The headers say so now.
-- *`MarkUnf` is not discharged for the kernel's mark judgment.* Its clauses recurse into the arguments of operations (OP-inv) and read types (OBJ-k, INV⇒PS), so the induction must carry marks and typing together. §4.3 argues this on paper. The Agda is open: **S76(a)**.
+- *`MarkUnf` is not discharged for the kernel's mark judgment.* Its clauses recurse into the arguments of operations (OP-inv) and read types (OBJ-k, INV⇒PS).
+  - Recursion into arguments is now covered by the occurrence form of `MarkUnf` and `ExampleRec`.
+  - Type-reading clauses and the port to the kernel's `Gray/MarksBG` remain. §4.3 argues them on paper; the Agda is **S76(a)**.
 - *Head-freeness in the Agda is stricter than S69.* It excludes empty-arity heads (sealed constants) from coherence types too, and so does the native checker. Allowing them would need `ps` and `side` to be stable under unfolding. Spec §1.4 allows constants of closed type there (`Binder/CohConstFree` argues they never occur in typable coherence types). Recorded as **S76(b)**.
 
 ## 5. Using it
@@ -177,7 +182,7 @@ Independent review (2026-12-16, honest with caveats) found these caveats:
 
 ## 6. Open items
 
-- **S76(a)** Agda: discharge `MarkUnf` for the kernel's mark judgment. That means the binder kernel `Gray/MarksBG` with an (opq-mark) clause (a sealed head is a head of `Binder.HeadSpec` with stored marks), or `Gray/MarksG` with heads. Equivalently, prove the unfolding theorem for `MarksBG.Kernel`, with marks and typing in one induction. Owner: this thread.
-- **S76(b)** Sealed constants in coherence types: decide whether empty-arity sealed heads may occur in a coherence's type (spec §1.4 allows constants). If they may, prove `ps` and `side` stable under unfolding (or transfer `Binder/CohConstFree`). Until then, the checker and the Agda forbid them. Owner: this thread.
-- **S76(c)** Suspension: Σ(o[σ]) needs a sealed head Σo. Define Σo as the seal of Σb_o when b_o suspends (spec §1.5's condition for heads). Not implemented. Owner: this thread.
+- **S76(a)** Agda: discharge `MarkUnf` for the kernel's mark judgment. *Step 1 done:* the occurrence form, and a judgment that recurses into coherence arguments (`ExampleRec`). *Remaining:* clauses that read the type of t (OBJ-k, INV-obj, INV⇒PS); these need type inference to commute with unfolding on well-typed terms, which follows from uniqueness of types. Then the port to `Gray/MarksBG`. That means the binder kernel `Gray/MarksBG` with an (opq-mark) clause (a sealed head is a head of `Binder.HeadSpec` with stored marks), or `Gray/MarksG` with heads. Equivalently, prove the unfolding theorem for `MarksBG.Kernel`, with marks and typing in one induction. Owner: this thread.
+- **S76(b)** Sealed constants in coherence types. **Closed by S70 (2026-12-16).** `Binder/CohConstFree` proves that constants of closed type never occur in a typable coherence type, so the kernel that forbids them derives exactly the same judgments (`Same`). A sealed head of empty arity is such a constant. Forbidding every sealed head in coherence types, as the checker and `CaTTExp.Opaque` do, therefore loses nothing. It also keeps `ps` and `side` out of the unfolding argument.
+- **S76(c)** Suspension. **Argued (2026-12-16).** By spec §1.5, a head suspends when the signature gives a head Σh with arity ΣΓ_h and type ΣA_h. For a sealed head o, take Σo to be the seal of Σb_o, with interface (ΣΔ_o, ΣB_o) and marks M_o. It is admissible whenever every head in b_o has a suspension. In that case the suspension theorem (`Binder.Suspension`) sends the body's derivation Δ_o ⊢ b_o : B_o to ΣΔ_o ⊢ Σb_o : ΣB_o, and marks are preserved by Σ. Σ(o[σ]) := Σo[Σσ] then commutes with unfolding. The checker has no suspension, so nothing is implemented.
 - The shared table format (S62(a), owned by the runnable-checker work) gains one node kind, a sealed head with its interface. `Dag.Sound` must cover it when the format is extended. Recorded under S62(a).

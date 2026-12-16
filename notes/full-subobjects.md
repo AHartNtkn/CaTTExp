@@ -1,6 +1,6 @@
 # Full sub-objects are not marked limits; the former FULL-inv; (REC-core) uniqueness derived, existence independent (ledger S64(c′), (e1)–(e3))
 
-*Thread "Settle full subobjects and REC-core", 2026-12-16. Follows `universe-classifiers.md` (PR 950) §3 and §5, which left S64(c′) (is the full sub-object of invertible arrows of the lax arrow object any lax or marked limit?) and S64(e1)–(e3) (the (REC-core) uniqueness lemmas, and whether existence is derivable). The kernel is two-tier L. No universe is proposed (standard 5). Agda: `src/CaTTExp/Descent/InvNotMarkedCotensor.agda` (new) and `Descent/FullSubInvArrows.agda` (PR 950).*
+*Thread "Settle full subobjects and REC-core", 2026-12-16. Follows `universe-classifiers.md` (PR 950) §3 and §5, which left S64(c′) (is the full sub-object of invertible arrows of the lax arrow object any lax or marked limit?) and S64(e1)–(e3) (the (REC-core) uniqueness lemmas, and whether existence is derivable). The kernel is two-tier L. No universe is proposed (standard 5). Agda: `src/CaTTExp/Descent/InvNotMarkedCotensor.agda` (new) and `Descent/FullSubInvArrows.agda` (PR 950).* Independent check 2026-12-16 (subagent review): Agda honesty PASS; Theorem 1 correct; its scope and wording points were applied.
 
 ## 0. Results
 

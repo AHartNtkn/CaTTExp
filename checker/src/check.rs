@@ -2588,6 +2588,15 @@ impl Checker {
                 return Err(format!("{} is not an object term", self.pp(t)));
             }
         };
+        // (FULL-mark) at object atoms, joined with the marks derived above
+        let r = if self.cm_used {
+            match self.full_mark(t)? {
+                Some(m) if !m.obj_part().is_empty() => join_obj(r, m.obj_part()).close_obj(),
+                _ => r,
+            }
+        } else {
+            r
+        };
         self.obj_memo.insert(t, r);
         Ok(r)
     }

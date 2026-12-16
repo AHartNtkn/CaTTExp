@@ -77,3 +77,14 @@ check "core counit" (W : *) (A : *)^{grpd 1} (h : W -> A)
   : comp(uni(Core(A); h), iota(Core(A))) -> h := eps(Core(A); h)
 fail "a level profile with a tail is not in this slice" (A : *)
   : Sub{ A ; ^inv ; tail } -> A := iota(Sub{ A ; ^inv ; tail })
+
+-- (FULL-mark) at object marks (review of PR 1056, N1): the fibre of p over a
+-- point through ι is a groupoid, joined with what (T-lim) derives
+let fib {E B : *} (p : E -> B) (x : top -> B) := Lim{ (a b c : *) (f : a -> c) (g : b -> c) | top, E, B, x, p }
+let Gf {E B : *} (p : E -> B) := Full{ B ; x => fib(p, x) ; ^{grpd 1} }
+check "FULL-mark at an object mark" (E B : *) (p : E -> B) (y : top -> Gf(p)) (X : *)
+    (u v : X -> fib(p, comp(y, iota(Gf(p))))) (al : u -> v)
+  : v -> u := inv_l(al)
+fail "not at a point outside ι" (E B : *) (p : E -> B) (z : top -> B) (X : *)
+    (u v : X -> fib(p, z)) (al : u -> v)
+  : v -> u := inv_l(al)

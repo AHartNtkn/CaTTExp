@@ -65,6 +65,9 @@ pub struct Checker {
     /// rw uses a cell backwards only when written rev(c) (S75(b); off with
     /// `-- kcheck: rw-auto-inverse`)
     pub rw_explicit: bool,
+    /// heads made by coherence insertion (producer bookkeeping: which
+    /// inserted heads survive in a producer's final term)
+    pub inserted_heads: std::collections::HashSet<HeadId>,
     /// strict normal forms (fill.rs)
     pub nf_memo: HashMap<TmId, crate::fill::Pt>,
     pub fill_stats: crate::fill::FillStats,
@@ -102,6 +105,7 @@ impl Checker {
             head_explicit: HashMap::new(),
             raw_print: false,
             rw_explicit: false,
+            inserted_heads: Default::default(),
             nf_memo: HashMap::new(),
             fill_stats: Default::default(),
             trunc_fill: HashMap::new(),

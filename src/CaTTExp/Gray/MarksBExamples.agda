@@ -1,4 +1,9 @@
 ------------------------------------------------------------------------
+-- Full-support reference (ledger S71): stated over the full-support
+-- side condition (graySide / graySideD) and its mark judgment, not
+-- the spec's kernel (variable form, Gray.MarksBG). Kernel counterpart:
+-- CaTTExp.Gray.MarksBGExamples.
+--
 -- Gray marks with destructors (CaTTExp.Gray.MarksB) on the DES
 -- instance (CaTTExp.Binder.Des), checked by the certified checker with
 -- L's side condition on binder syntax (graySideD) and the derived mark

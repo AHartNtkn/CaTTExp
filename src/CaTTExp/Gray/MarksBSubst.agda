@@ -1,4 +1,9 @@
 ------------------------------------------------------------------------
+-- Full-support reference (ledger S71): stated over the full-support
+-- side condition (graySide / graySideD) and its mark judgment, not
+-- the spec's kernel (variable form, Gray.MarksBG). Kernel counterpart:
+-- CaTTExp.Gray.MarksBGSubst.
+--
 -- Substitution preserves the mark judgments of CaTTExp.Gray.MarksB
 -- (binder syntax, with destructors and per-former marks), with a fuel
 -- shift: the binder-syntax counterpart of CaTTExp.Gray.MarksSubst.

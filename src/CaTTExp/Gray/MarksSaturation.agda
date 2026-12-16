@@ -1,4 +1,9 @@
 ------------------------------------------------------------------------
+-- Full-support reference (ledger S71): stated over the full-support
+-- side condition (graySide / graySideD) and its mark judgment, not
+-- the spec's kernel (variable form, Gray.MarksBG). Kernel counterpart:
+-- none yet: the evidence layer (S21) is stated over Gray.Marks and checks terms at graySide.
+--
 -- Saturation of the `inv` judgment (notes/marking-alternatives.md §3,
 -- ledger S17).
 --

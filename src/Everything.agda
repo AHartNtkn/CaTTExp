@@ -361,6 +361,16 @@ import CaTTExp.Gray.DesSideWith
 import CaTTExp.Gray.MarksBG
 import CaTTExp.Gray.MarksBGSubst
 import CaTTExp.Gray.MarksBGKernel
+import CaTTExp.Gray.MarksBGDes
+import CaTTExp.Gray.MarksBGExamples
+import CaTTExp.Gray.CcV
+import CaTTExp.Gray.CcVPure
+import CaTTExp.Gray.SupportGIota
+import CaTTExp.Gray.DesSideG
+import CaTTExp.Gray.DesPresupG
+import CaTTExp.Gray.DesPresupGPure
+import CaTTExp.Binder.InitDesG
+import CaTTExp.Binder.InitDesGExamples
 import CaTTExp.Gray.MarksGSubst
 import CaTTExp.Gray.ObjSeg
 import CaTTExp.PosFormula

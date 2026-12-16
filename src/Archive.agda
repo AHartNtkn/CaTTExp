@@ -370,6 +370,7 @@ import CaTTExp.Binder.BrepUniYTrSubst
 import CaTTExp.Binder.BrepInitTP
 import CaTTExp.Binder.BrepInitTPCone
 import CaTTExp.Binder.BrepInitTPExamples
+import CaTTExp.Binder.BrepInitTPStruct
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM

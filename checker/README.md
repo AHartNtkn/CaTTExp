@@ -49,6 +49,11 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (OBJ-k), (OBJ-seg),
   (INV⇒PS), (DES-inv), (LAM-inv). Substitution must preserve marks. The
   pure-term verdicts are cross-checked against `Gray/MarksG ∅ ccV`.
+- **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
+  occur in an operation's source under finite limits with fixed arrows,
+  colimits (initial models μ(Y, …) with X a parameter, operations into Y),
+  ⊗ (with fixed objects or X ⊗ X), and cotensors `lres(P, S)`, `rres(S, P)`
+  by Δ-free P; the cone rule uses each source's action S(h).
 - **FULL and SUB** (spec §6.8, §6.9; `notes/kernel-checker.md` K18).
   `Full{ L ; x => c ; ^ms }` with `iota(F)`, `uni(F; h)` (FULL-uni: c(w ; h)
   must carry ms at a generic point w : ⊤ → W; also on a 2-cell between maps

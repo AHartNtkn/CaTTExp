@@ -35,9 +35,22 @@ In R222's architecture:
 1. **Avoid global strictness: rank induction.** R3.2–R3.5 prove ≈ʳ_{A,U,I} and Catt_sua over CaTT by rank induction with fixed lower data, rigidifying one rank at a time. For ≈ʷ, a degree-n query needs wide equations only through degree n − 2 (the variable-form rank reduction R3.19 is stated for ≈ʳ; it would have to be re-proved for ≈ʷ). Strictness of lower-cut composites at a fixed rank, with all lower data fixed, may need only the 1-categorical rigidification already used, applied in each fixed hom of the rank-r slice. **This is the next thing to try.** The question is whether lower-cut composites at rank r can be made strict over fixed rank-(r−1) data, which is a statement about whiskering actions of fixed lower cells on fixed-boundary spaces.
 2. **Translate wide to raw-parallel plus coherence insertion.** A wide gap differs from a raw-parallel one by reassociation in the type's lower boundaries. In the kernel such boundaries are joined by invertible coherences, but EL fails (R1.43), so this does not give inhabitation in general contexts without a global argument.
 
+## 4a. Route 4.1 refined (2026-12-16): (SR) is not needed rank by rank
+
+At a fixed rank r, take the cells of rank < r as fixed, already strictified, discrete data. Then the wide {A, U} word operations of rank r form a **nonsymmetric (Σ-free) coloured operad** O_r:
+- colours: the parallel pairs of rank-(r − 1) cells of the lower data;
+- operations: rank-r words, with lower cells as fixed parameters, modulo A and U at every cut;
+- included: whiskering by lower cells, vertical composites, and composites at positive cuts with several moving factors inside one hom. There is no horizontal composite across objects in CaTT_G.
+
+Words are linear (each variable occurs once), so O_r has no symmetries. The raw rank-r heads act on the fixed-boundary spaces of the derived nerve. The spaces of raw writings of one O_r-operation at given faces are contractible: the lifts and comparisons at prescribed faces come from the arity trivial fibration (F1 of `raw-homotopy-variable-form.md`). So that action is an algebra over an aritywise-equivalent resolution of O_r. For Σ-free coloured operads in simplicial sets, such homotopy algebras rectify to strict O_r-algebras (Berger–Moerdijk, *Axiomatic homotopy theory for operads* and *Resolution of coloured operads and rectification of homotopy algebras*).
+
+In a strict O_r-algebra every wide clause-(i) instance of rank r holds strictly. Its two words are parallel in the strict lower data by induction, so they are one O_r-operation at one colour. Interchange is never imposed: neither I₀ nor I⁺ is in O_r. So the weak and directed interchange survives, and the global rigidification (SR) of §2 is replaced by one coloured-operad rectification per rank.
+
+**What remains for route 4.1.** The per-rank comparison and return: a span of raw globular trivial fibrations from a rank-(r − 1) model to a rank-r model, natural for substitutions that identify lower poles. Over ordinary CaTT this is R3.2–R3.5 for ≈ʳ_{A,U,I} (unverified). Its "product rigidification over finite lists of fixed lower data" (R3.5) is exactly where O_r would be used. Adapting R3.2–R3.5 to two-tier L and O_r is the next step, together with checking that the clause-(ii) coherence heads and the non-word heads of rank r enter as free generators.
+
 ## 5. Open items
 
 | Item | Owner |
 |---|---|
-| S66(b) in-house: route 4.1 (rank induction with lower-cut strictness over fixed lower data) | this thread |
+| S66(b) in-house: route 4.1, now reduced (§4a) to adapting R3.2–R3.5 (per-rank comparison and return) to two-tier L with the coloured operad O_r; R3.2–R3.5 themselves need verification | this thread |
 | S66(b) external: S65 outbox prompt (Q1 wide with I⁺; fallback wide {A, U}), ready to send | Anthony to send |

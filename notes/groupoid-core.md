@@ -148,8 +148,10 @@ This removes the "no core former" obstruction of §6a step 1. The rest of the T-
 ## 4. Agda
 
 `src/CaTTExp/Descent/WideSemantic.agda` (type-checked locally, Agda 2.7.0.1, `--safe`, no postulates), in locally posetal 2-categories, the shape of `FullSemantic`:
-- `Profile`, `Wide`: SUB for any closed profile: SUB-mark (`mark₁`, `mark₂`); SUB-uni at level 0 (`intro`, `eps₀`, `eps₁`, `ι-faithful`); level 1, lax transformations into Sub are those into L with premise-satisfying components and naturality cells (`lowerTr`, `liftTr`, `lift-lower`).
+- `Profile`, `Wide`: SUB for any closed profile: SUB-mark (`mark₁`, `mark₂`); SUB-uni at level 0 (`intro`, `eps₀`, `eps₁`, `ι-faithful`) and SUB-η on 1-cells (`sub-η`); level 1, lax transformations into Sub are exactly those into L with premise-satisfying components and naturality cells (`lowerTr`, `liftTr`, `lift-lower`, `lower-lift`). Closure is asked only among cells of the sub-object, as in §2.1.
 - `CoreOf`: the core (P = invertible 1-cell, Q = invertible 2-cell). It is a groupoid (`core-grpd₁`, `core-grpd₂`), and 2-functors out of groupoids factor through it (`core-from-grpd`). It also has the locally full variant (`Loc`).
 - `Obstruction`: Proposition N1's test case in the walking 2-cell.
+
+Independent honesty review (2026-12-16): PASS WITH FIXES, applied (closure fields weakened to P-cells, `lower-lift` and `sub-η` added, comments corrected).
 
 Not encoded: the ω-dimensional statement and the tail via Lemma L (paper, §2.2); the per-former comparison maps of N1 (paper); SUB's binder syntax (open, §0).

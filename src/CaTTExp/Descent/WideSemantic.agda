@@ -7,20 +7,22 @@
 --   * `Wide L Π`: for a locally posetal 2-category L and a closed level
 --     profile Π (a proposition P on 1-cells, closed under identities
 --     and composition, and a sub-relation Q of the 2-cells, reflexive,
---     transitive and closed under whiskering by P-cells), the wide
---     sub-2-category with all objects, the P-cells, and the Q-cells
---     between them. Closure is exactly what makes it a sub-2-category;
---     nothing else about P and Q is used.
+--     transitive and closed under whiskering by P-cells, all of this
+--     asked only among P-cells), the wide sub-2-category with all
+--     objects, the P-cells, and the Q-cells between them. Closure is
+--     exactly what makes it a sub-2-category; nothing else about P and
+--     Q is used beyond their proof-irrelevance (`P-irr`, `Q-irr`).
 --       - (SUB-mark): every 1-cell of Wide maps to a P-cell, every
 --         2-cell to a Q-cell (`mark₁`, `mark₂`).
 --       - (SUB-uni), level 0: a 2-functor h : W → L that sends every
 --         1-cell to a P-cell and every 2-cell to a Q-cell factors as
 --         ι ∘ ⟨h⟩ = h (`eps₀`, `eps₁`, strict) and the factorisation
---         is unique (`ι-faithful`; ι is the identity on objects).
+--         is unique (`ι-faithful`; ι is the identity on objects);
+--         (SUB-η) on 1-cells (`sub-η`).
 --       - level 1: lax transformations F ⇒ G : W → Wide are exactly
 --         the lax transformations ι F ⇒ ι G whose components are
 --         P-cells and whose naturality cells are Q-cells (`lowerTr`,
---         `liftTr`, `lower-comp`, `lower-nat`). So ι is NOT full on
+--         `liftTr`, `lower-comp`, `lower-nat`, `lift-lower`, `lower-lift`). So ι is NOT full on
 --         cells: the higher clause is SUB-uni at W ⊗ D¹, whose cells
 --         w ⊗ e are the components (unlike FULL, where `liftTr` needs
 --         no premise).
@@ -32,7 +34,7 @@
 --         (`core-from-grpd`): the premise of SUB-uni holds because
 --         2-functors preserve invertibility;
 --       - the locally full variant `Wide L (inv, all)` keeps the
---         non-invertible 2-cells (the level-exact Sub₁ of the note).
+--         non-invertible 2-cells (Sub(L; [inv]; ∅), spec §6.9 Instances).
 --   * The obstruction to deriving the core from 2-functorial formers
 --     (notes/groupoid-core.md, Proposition N1): in the walking 2-cell
 --     Wk (FullSubInvArrows), the two maps ⊤ → Wk at o0 and o1 are
@@ -76,10 +78,11 @@ record Profile (L : PosCat) : Set₁ where
     Q      : ∀ {x y} → Hom x y → Hom x y → Set
     Q-le   : ∀ {x y} {f g : Hom x y} → Q f g → le f g
     Q-irr  : ∀ {x y} {f g : Hom x y} (p q : Q f g) → p ≡ q
-    Q-refl : ∀ {x y} {f : Hom x y} → Q f f
-    Q-tr   : ∀ {x y} {f g h : Hom x y} → Q f g → Q g h → Q f h
-    Q-wl   : ∀ {x y z} (h : Hom y z) → P h → ∀ {f g : Hom x y} → Q f g → Q (h ∘ f) (h ∘ g)
-    Q-wr   : ∀ {x y z} {f g : Hom y z} (h : Hom x y) → P h → Q f g → Q (f ∘ h) (g ∘ h)
+    -- closure is asked only among cells of the sub-object (P-cells)
+    Q-refl : ∀ {x y} {f : Hom x y} → P f → Q f f
+    Q-tr   : ∀ {x y} {f g h : Hom x y} → P f → P g → P h → Q f g → Q g h → Q f h
+    Q-wl   : ∀ {x y z} (h : Hom y z) → P h → ∀ {f g : Hom x y} → P f → P g → Q f g → Q (h ∘ f) (h ∘ g)
+    Q-wr   : ∀ {x y z} {f g : Hom y z} (h : Hom x y) → P h → P f → P g → Q f g → Q (f ∘ h) (g ∘ h)
 
 ------------------------------------------------------------------------
 -- SUB.
@@ -103,10 +106,12 @@ module Wide (L : PosCat) (Π : Profile L) where
     ; idr = λ { (f , _) → wh-≡ (L.idr f) }
     ; assoc = λ { (h , _) (g , _) (f , _) → wh-≡ (L.assoc h g f) }
     ; le = λ a b → Q (fst a) (fst b)
-    ; le-irr = Q-irr ; le-refl = Q-refl ; le-tr = Q-tr
+    ; le-irr = Q-irr
+    ; le-refl = λ { {f = _ , p} → Q-refl p }
+    ; le-tr = λ { {f = _ , p} {_ , q} {_ , r} → Q-tr p q r }
     ; le-anti = λ p q → wh-≡ (L.le-anti (Q-le p) (Q-le q))
-    ; whiskˡ = λ { (h , ph) p → Q-wl h ph p }
-    ; whiskʳ = λ { (h , ph) p → Q-wr h ph p } }
+    ; whiskˡ = λ { (h , ph) {_ , pf} {_ , pg} p → Q-wl h ph pf pg p }
+    ; whiskʳ = λ { {f = _ , pf} {_ , pg} (h , ph) p → Q-wr h ph pf pg p } }
 
   ι : PFun WideC L
   ι = record { F₀ = λ x → x ; F₁ = fst ; F-id = refl ; F-∘ = λ _ _ → refl
@@ -163,6 +168,17 @@ module Wide (L : PosCat) (Π : Profile L) where
                → c (liftTr (lowerTr α) (lower-comp α) (lower-nat α)) w ≡ c α w
     lift-lower α w = refl
 
+    lower-lift : ∀ (α : LaxTr (ι ∘F F) (ι ∘F G))
+                   (pc : ∀ w → P (c α w))
+                   (qn : ∀ {w w′} (k : PosCat.Hom W w w′) → Q (fst (F₁ G k) L.∘ c α w) (c α w′ L.∘ fst (F₁ F k)))
+                   w → c (lowerTr (liftTr α pc qn)) w ≡ c α w
+    lower-lift α pc qn w = refl
+
+  -- (SUB-η) on 1-cells: re-factoring ι ∘ F gives back F.
+  sub-η : ∀ {W : PosCat} (F : PFun W WideC) {x y} (k : PosCat.Hom W x y)
+        → F₁ (intro (ι ∘F F) (λ k′ → snd (F₁ F k′)) (F-le F)) k ≡ F₁ F k
+  sub-η F k = refl
+
 ------------------------------------------------------------------------
 -- The core: P = invertible 1-cell, Q = invertible 2-cell.
 
@@ -216,17 +232,18 @@ module CoreOf (L : PosCat) where
   coreΠ : Profile L
   coreΠ = record
     { P = IsIso ; P-irr = iso-irr ; P-id = iso-id ; P-∘ = iso-∘
-    ; Q = Le2 ; Q-le = fst ; Q-irr = le2-irr ; Q-refl = le-refl , le-refl
-    ; Q-tr = λ { (a , b) (c , d) → le-tr a c , le-tr d b }
-    ; Q-wl = λ h _ (a , b) → whiskˡ h a , whiskˡ h b
-    ; Q-wr = λ h _ (a , b) → whiskʳ h a , whiskʳ h b }
+    ; Q = Le2 ; Q-le = fst ; Q-irr = le2-irr ; Q-refl = λ _ → le-refl , le-refl
+    ; Q-tr = λ { _ _ _ (a , b) (c , d) → le-tr a c , le-tr d b }
+    ; Q-wl = λ h _ _ _ (a , b) → whiskˡ h a , whiskˡ h b
+    ; Q-wr = λ h _ _ _ (a , b) → whiskʳ h a , whiskʳ h b }
 
   -- the locally full variant: invertible 1-cells, every 2-cell
   locΠ : Profile L
   locΠ = record
     { P = IsIso ; P-irr = iso-irr ; P-id = iso-id ; P-∘ = iso-∘
-    ; Q = le ; Q-le = λ p → p ; Q-irr = le-irr ; Q-refl = le-refl ; Q-tr = le-tr
-    ; Q-wl = λ h _ → whiskˡ h ; Q-wr = λ h _ → whiskʳ h }
+    ; Q = le ; Q-le = λ p → p ; Q-irr = le-irr ; Q-refl = λ _ → le-refl
+    ; Q-tr = λ _ _ _ → le-tr
+    ; Q-wl = λ h _ _ _ → whiskˡ h ; Q-wr = λ h _ _ _ → whiskʳ h }
 
   open Wide L coreΠ public renaming (WideC to Core; ι to ιC)
   module Loc = Wide L locΠ
@@ -318,8 +335,9 @@ module Obstruction where
                                        (subst (λ o → PosCat.Hom Core (F₀ G ⋆) o) F≡ (c α ⋆)))
 
   -- For contrast: the locally full variant has the same 1-cells here
-  -- (f, g are not invertible), so it fails the same test; FULL on the
-  -- points o0, o1 (FullSemantic's liftTr) lifts σ with no premise.
+  -- (f, g are not invertible), so it fails the same test (no-lift's
+  -- proof applies verbatim to `loc-wk-no-cell`); FULL lifts every lax
+  -- transformation with no premise, by FullSemantic's `liftTr`.
   loc-wk-no-cell : ¬ (PosCat.Hom Loc.WideC FSI.o0 FSI.o1)
   loc-wk-no-cell (FSI.f , (() , _ , _))
   loc-wk-no-cell (FSI.g , (() , _ , _))

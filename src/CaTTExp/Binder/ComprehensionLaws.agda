@@ -145,6 +145,14 @@ module ComprehensionLawsGen (K B : Set)
     vcomp-[] : ∀ e E Z e′ → vcomp e E Z e′ [ σ ]tm ≡ vcomp (e [ σ ]tm) (E [ σ ]ty) (Z [ σ ]tm) (e′ [ σ ]tm)
     vcomp-[] e E Z e′ rewrite σR-∘ e E Z e′ | dim-[] E σ = refl
 
+    lawL-[] : ∀ E e e⁻ → lawL E e e⁻ [ σ ]ty ≡ lawL (E [ σ ]ty) (e [ σ ]tm) (e⁻ [ σ ]tm)
+    lawL-[] ⋆           e e⁻ = refl
+    lawL-[] (arr A X Y) e e⁻ rewrite vcomp-[] e (arr A X Y) X e⁻ | idCell-[] X A = refl
+
+    lawR-[] : ∀ E e e⁻ → lawR E e e⁻ [ σ ]ty ≡ lawR (E [ σ ]ty) (e [ σ ]tm) (e⁻ [ σ ]tm)
+    lawR-[] ⋆           e e⁻ = refl
+    lawR-[] (arr A X Y) e e⁻ rewrite vcomp-[] e⁻ (arr A Y X) Y e | idCell-[] Y A = refl
+
     dtyB-[] : ∀ k → dtyB k [ σ ]ty ≡ dtyB k
     dtyB-[] zero    = refl
     dtyB-[] (suc k) rewrite dtyB-[] k = refl
@@ -294,6 +302,19 @@ module ComprehensionLawsGen (K B : Set)
     vcomp-sc : ∀ e E Z e′ → T (scTm? n e) → T (scTy? n E) → T (scTm? n Z) → T (scTm? n e′) →
                T (scTm? n (vcomp e E Z e′))
     vcomp-sc e E Z e′ pe pE pZ pe′ = snocS (snocS (snocS (CS.sph-sc E pE) pe) pZ) pe′
+
+    lawL-sc : ∀ E e e⁻ → T (scTy? n E) → T (scTm? n e) → T (scTm? n e⁻) → T (scTy? n (lawL E e e⁻))
+    lawL-sc ⋆           e e⁻ _ _ _ = tt
+    lawL-sc (arr A X Y) e e⁻ p pe pe⁻ =
+      mkArr (mkArr (arrA A p) (arrS A X p) (arrS A X p))
+            (vcomp-sc e (arr A X Y) X e⁻ pe p (arrS A X p) pe⁻) (idCell-sc X A (arrS A X p) (arrA A p))
+
+    lawR-sc : ∀ E e e⁻ → T (scTy? n E) → T (scTm? n e) → T (scTm? n e⁻) → T (scTy? n (lawR E e e⁻))
+    lawR-sc ⋆           e e⁻ _ _ _ = tt
+    lawR-sc (arr A X Y) e e⁻ p pe pe⁻ =
+      mkArr (mkArr (arrA A p) (arrT A X p) (arrT A X p))
+            (vcomp-sc e⁻ (arr A Y X) Y e pe⁻ (mkArr (arrA A p) (arrT A X p) (arrS A X p)) (arrT A X p) pe)
+            (idCell-sc Y A (arrT A X p) (arrA A p))
 
     dtyB-sc : ∀ k → T (scTy? n (dtyB k))
     dtyB-sc zero    = tt

@@ -22,13 +22,13 @@ Notation follows the round-2 prompt. The *full-support form* and the *variable f
 ## How far this was checked
 
 - **Checkers.** The cited checkers of the headline results were run on 2026-11-25 and all exit 0:
-  - `tools/semistrict_surface_grid_tracks.py` (Response 233);
-  - `tools/semistrict_surface_insertion_tracks.py` (235);
-  - `tools/semistrict_surface_directed_power_queries.py` (83);
-  - `tools/semistrict_surface_join_bubbles.py` (1);
-  - `tools/semistrict_surface_component_braids.py` (28);
-  - `tools/semistrict_surface_word_endpoints.py` (227);
-  - `tools/semistrict_surface_mixed_winding.py` (190).
+  - `tools/surface/semistrict_surface_grid_tracks.py` (Response 233);
+  - `tools/surface/semistrict_surface_insertion_tracks.py` (235);
+  - `tools/surface/semistrict_surface_directed_power_queries.py` (83);
+  - `tools/surface/semistrict_surface_join_bubbles.py` (1);
+  - `tools/surface/semistrict_surface_component_braids.py` (28);
+  - `tools/surface/semistrict_surface_word_endpoints.py` (227);
+  - `tools/surface/semistrict_surface_mixed_winding.py` (190).
 
   `semistrict_surface_join_rank_gaps.py` needs a checkout argument and was not run. These are finite instance checks, not proofs.
 - **Arguments read.** The arguments of Responses 3, 99, 233 and 235 were read at the level of their stated constructions, and no gap was found.

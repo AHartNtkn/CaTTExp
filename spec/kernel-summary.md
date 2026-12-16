@@ -1,0 +1,97 @@
+# Kernel summary
+
+The whole kernel on one page. Each section names the chapter that states it with examples, semantics and status; that chapter is authoritative, and a disagreement between it and this page is a bug, recorded in `notes/open-issues.md` section S. The last section lists where the kernel does not fit cleanly into this page.
+
+## 1. Syntax and judgments (ch. 1)
+
+```
+Γ, Δ ::= ε | Γ, x : A^m                      (m: finitely many marks, §4)
+A, B ::= ⋆ | t →_A u
+t, u ::= x | coh_{Δ,A}[σ] | h[σ]             (h a head, §5; a constant is a head of empty arity)
+       | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ, η_f, cone_h and inverses     (BREP, §6)
+       | Full(L; x. c) | ι | ⟨h⟩ | ε_h, η_f and inverses                               (FULL-inv, §6)
+σ    ::= ⟨⟩ | ⟨σ, x ↦ t⟩          β ::= X₁ … X_m. Δ          Φ ::= (Θ, θ)
+```
+Judgments: `Γ ⊢`, `Γ ⊢ A`, `Γ ⊢ t : A`, `Δ ⊢ σ : Γ`, `Γ ⊢ps`; the mark judgments `Γ ⊢ t m` (cells) and `Γ ⊢ D m` (object terms); the multimap judgment `Γ ⊢ t : (X₁, …, Xₙ ▸ Z)` (§8). Equality of terms is syntactic identity after substitution. There is no β, η or other definitional equality; every universal property is a cell (ch. 0, §0.3). Bound variables are locally nameless, free ones de Bruijn levels.
+
+**Structural rules (§1.2, §1.3).** (ε), (ext), (⋆), (→), (var), (op) with decidable `Valid(h)`, (⟨⟩), (ext-sub); a substitution must preserve marks. Pasting contexts: (pss), (pse), (psd), (ps), decided by a deterministic parser. Admissible, Agda-checked: substitution, weakening, decidability by a certified complete checker, suspension (constant-free), conservativity of binders.
+
+## 2. The coherence rule (ch. 1 §1.4, ch. 2)
+
+```
+Δ ⊢ps     Δ ⊢ t →_A u     Δ, t →_A u head-free     SC_𝔉(Δ, t →_A u)     Γ ⊢ σ : Δ
+───────────────────────────────────────────────────────────────────────────────── (coh)
+                 Γ ⊢ coh_{Δ, t →_A u}[σ] : (t →_A u)[σ]
+```
+- **Head-free.** No head of positive arity and no binder former occurs in Δ or in t →_A u, at any depth; heads may occur in σ (S69).
+- **Device.** 𝔉(Δ), the free Gray-enriched category on Δ: homs are Gray tensors of Steiner complexes, 𝔉(Δ)(aᵢ, aⱼ) = ν(λΘᵢ₊₁ ⊗ … ⊗ λΘⱼ). Interchange is directed across objects and an equation inside each hom ("two-tier L"). Plain CaTT is the same rule with ν(λΔ) in place of 𝔉(Δ).
+- **SC.** *Coherence:* ⟦t⟧ = ⟦u⟧ and Var(t : A) = Var(u : A) = Var(Δ). *Operation:* ⟦t⟧ = ∂⁻τ_Δ and ⟦u⟧ = ∂⁺τ_Δ, with τ_Δ the total cell (Lemma 2.2.1).
+- **Decision.** Symbolic Steiner supports and an exact cover check (`Gray/Fast` ≡ `Gray/Pure`), about n⁶ on n-fold wedges. Rule, checker and strict soundness Agda-checked; the implemented `graySide` uses a stronger coherence clause that derives the same types.
+
+## 3. Contexts as bases (ch. 4)
+
+Only `coh` requires `⊢ps`. Every other diagram is a substitution out of an arbitrary well-formed Γ, read as a functor out of the free weak ω-category on Γ; no homotopicality check. `⊢hpol` is a checker optimisation, not a rule.
+
+## 4. Marks (ch. 3)
+
+- **Cell marks** `inv`, `ps`, declared on variables, read by (mark). `ps*` is a definition over `ps`.
+- **Object atoms** `trunc n`, `grpd_k`, `linv_p`: one syntax-directed judgment on object terms, one clause per object former, closed under `trunc n ⇒ trunc n′ (n ≤ n′), grpd_{n+1}`; `grpd_k ⇒ grpd_{k′} (k ≤ k′)`; `grpd_1 ⇒ linv_p`; `linv_p ⇒ linv_{p′} (p′ ≤ p)`. Objects are ordinary ω-categories already (two-tier), so there are no equational object marks, and no mark enters SC.
+- **(DES)** for `t inv`: t⁻ˡ, t⁻ʳ, λ_t, ρ_t with λ_t, ρ_t `inv`; **(DES-inv)**: t⁻ˡ, t⁻ʳ `inv`.
+- **(COH)**, one rule: a coherence has mark m iff its value has m in F(Δ, μ_γ), which is 𝔉(Δ) with inverses adjoined for `inv` arguments and cells into `grpd_k` objects inverted. Its decidable clauses: (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), exact for L by the top-row test. Clauses for formers: (LAM-inv) for Λ on cells, (FULL-mark) for FULL-inv, and the head marks of BREP's comparison cells.
+- **Evidence layer (§3.7).** `Γ ⊢ t inv by e`, with e built from `!`, inv-intro, `can` and (INV-clock); checked structurally. It exists because `inv` is not saturated.
+- **Schemes (§3.9).** Inv, Ps, Grpd_k, Trunc_n are built-in schemes (finite marked extensions over a generic cell, read coinductively), with generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′) and the witnessed intro (GRPD-intro) for Grpd_k and Trunc_n. A user scheme gets closure or entailment only from a checked certificate.
+
+## 5. Heads (ch. 1 §1.6)
+
+| From | Heads |
+|---|---|
+| ch. 3, 9 | the projections of Inv (DES) and of Trunc_n (`fill`, `ctr`) |
+| ch. 6 | `colim_Γ`, cocone components, `couni` (BREP terms once the review behind S37(e′) passes) |
+| ch. 8 | the probe corolla `p_{Δ,Θ}` and the goals of the probe-pair row |
+| ch. 9 | `glue^μ_Γ`, `gp^μ_Γ` with cocartesian structure, the DESC_k fillers |
+
+The signature is closed: users assume things only as context variables.
+
+## 6. Binding formers (ch. 9 §9.3, ch. 6 §6.8)
+
+**BREP.** Δ is **positive** in its sorts X_i (optionally over bases B_i): in targets, X_i only under X_i, ⊤, Hom_{X_i}(x, y), (lax) cotensors by X-free objects and finite limits of these; in sources, any accessible covariant operation; never contravariant; marks `⋆^{≤n}`, `inv`. A **cone target** Φ = (Θ, θ) obeys the target condition. Both are syntax-directed checks.
+```
+(BREP-form)  ∀Δ.Φ : ⋆         (BREP-leg)  σ : Δ[A/X] ⟹ π_σ : Φ(∀Δ.Φ)[A/X, σ]
+(BREP-cone)  h : σ → τ strong ⟹ Φ(h)·π_σ ≅ π_τ        (BREP-intro)  Γ, Δ ⊢ c : Φ(W), W over Γ ⟹ Λ_Δ c : W → ∀Δ.Φ
+(BREP-β)     π_σ ∘ Λ_Δ c ≅ c[A/X, σ]                   (BREP-η)      Λ_Δ(π_{X,Δ} ∘ f) ≅ f
+(higher)     Λ on cells via W ⊗ Dᵏ; clauses (C1)–(C4)   (BREP-mark)   at Φ = X_i, the generic model carries Δ's marks
+```
+Read in the multimap judgment, the apex may be a list (E1) and Δ may have multimap entries (E2). Instances: Δ empty gives the limit rules of ch. 6 (`lim`, universal cone, `uni` in horn form); Φ = X gives μΔ, from which INIT is derived (Prop. B.1); colim_Γ[γ] := μ(Cocone(Γ; X)[γ]), ⟦Γ⟧ := μ(Δ_Γ), U ⊗ V := μ(X, m : (U, V ▸ X)), A\C := ∀().(e : (A, Φ ▸ C)) (ch. 6, 7, 8).
+
+**FULL-inv.** For Γ ⊢ L : ⋆ and a cell term c(x) of dimension ≥ 2 over Γ, x : ⊤ → L: (FULL-form) Full(L; x. c) : ⋆ with ι into L; (FULL-mark) c(p) `inv` for p factoring through ι; (FULL-uni) from h : W → L with c(w ; h) `inv` over a fresh point w, ⟨h⟩ with invertible ε_h; (higher) ι full on cells; (FULL-η).
+
+## 7. DESC (ch. 9 §9.2)
+
+A cocartesian fibration (CF-L) is a map with a left adjoint ℓ to `[⟦D¹⟧, E] → p ↓ X`, with invertible unit, that restricts to the marked comma and cotensor. For a finite Γ with marking μ, diagram γ and S = colim^μ_Γ[γ], the context Desc^μ(Γ; γ) is computed from the Gray cylinder Γ ⊗ D¹. Rules: (DESC₀) gluing, glue and gp with R_μ(glue, gp) ≅ e; (DESC_{k+1}) maps over S glued from compatible maps, at every level; (DESC-univ) at μ = all, base change preserves the colimit; (DESC-tr) n-truncated families over a groupoid descend along Y → ‖Y‖_{n+1}.
+
+## 8. Closed structure (ch. 8)
+
+- The multimap judgment (X₁, …, Xₙ ▸ Z), with planar substitution; a time slot is an input ⟦Dᵏ⟧; one sort of objects, unit ⊤.
+- ⊗, I, \, /, \ᵐ, the corollas m, tt, e^ℓ, e^r, e^m, and every row except the probe pair, with its (GB-cut) and (GB-dcut) goals, are BREP read in the multimap judgment (§8.0).
+- What chapter 8 adds beyond BREP: the multimap judgment itself; **GB-probe**, p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) with the probe-pair row (the rule for mixed cells, where two time slots meet); the `inv` clauses **A1** (I → ⊤) and **C1′** (the gap-marked tensor → A × W); and the gap marks `t mix(P|Q)`, with clauses *declared*, *target (graded)*, *source*, *closure*, *cells* and (MIX-intro).
+- (GB-cut_{ρ,n}) and (GB-dcut_{ρ,k}): the goals are admissible iff a template up to renaming (Lemma GB-dec); the only directed goal is oriented as its hypothesis.
+
+## 9. h-levels (ch. 9 §9.1)
+
+`trunc n` is the scheme Trunc_n: (T-fill), (T-ctr) are its projections and (T-inv) is (OBJ-k) via `trunc n ⇒ grpd_{n+1}`. Closure: one principle (T-var, entailments, (T-lim), (O-init)) and per-scheme certificates (T-unit), (T-hom), (T-hom⁻), (T-init), (O-colim), (O-pd), (O-init-g).
+
+## 10. Not in the kernel
+
+Derived: limits, colimits, free objects, INIT, ⊗ and the closures as BREP terms; weighted limits, elements, homs, commas, cotensors (ch. 6); cylinders, cones, transfor shapes and the Gray tensor of contexts, as algorithms (ch. 5); function sets A\ᵐB (§9.6); lax functors as substitutions into A^lax with dcoh_S (§9.8); DJ_L, coproduct universality and disjointness from DESC; the filler tactics (§9.9). Outside the trusted base: `⊢hpol`, coherence insertion and every producer of kernel terms, whose output the kernel checker checks.
+
+## 11. Where the kernel does not fit cleanly
+
+These are the parts that resist a one-line statement on this page. Each is an open ledger item, not a settled design.
+
+1. **Chapter 8 is still a second system.** Even with everything else read as BREP, it adds a judgment form beyond §1.2's (multimaps with planar substitution and time slots), the probe corolla with its row, two `inv` clauses on canonical comparisons, and a mark judgment on multimaps with six clauses. These are outside the published rule classes of ch. 0 §0.3 (S40), and the translation of the other corollas and cut goals into `Binder/Brep` is open (S40(e)).
+2. **Two binding formers.** FULL-inv sits beside BREP because no limit is a full sub-object on a property of points. In Agda its premise is decided by a context-free sufficient check, so premises needing a marked variable of Γ are rejected (ch. 6 §6.8).
+3. **`inv` is not saturated.** The clause list is exact for L, but the judgment is not closed under inv-intro, so a second, evidence-carrying form of the judgment exists beside it (§3.7).
+4. **The colimit heads stay in the head table** until the review of the route deriving couni's coTr_n premise under L passes (S37(e′)).
+5. **h-level closure is a list.** Seven per-scheme closure certificates sit beside the one principle, and `linv_p` is a coreflective exception to it (S49(h)).
+6. **DESC carries two special clauses**: DESC-tr, not known to follow from finite descent, and the marked clause of CF-L, needed because over L a left adjoint does not determine ℓ (ch. 9 §9.2).
+7. **BREP's higher clauses are stated by reference** ((C1)–(C4)), and BREP's binder laws are not yet proved in Agda (S52(b)).

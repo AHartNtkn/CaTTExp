@@ -2,6 +2,22 @@
 
 These Python scripts *generate* CaTT terms, which are then checked by the certified Agda checker (`src/CaTTExp/Check.agda`). The Python side is not trusted. Each generated module asks the Agda checker to infer the term's type, and asserts by `refl` that the inferred type is the stated one. If Agda typechecks the module, the term is a genuine CaTT derivation of that type.
 
+## Layout
+
+The maintained toolkit (the kernel mirror `catt.py`, `emit_agda.py`, `agda_bridge.py`, `steiner.py`, the relative-coherence oracle and constructions `rc*.py`, the DAG certificate tools `dag_*.py`, `cone_rcs*.py` and the generated checks below) sits at the top level of `tools/`. One-off probe scripts are grouped by topic:
+
+| Directory | Scripts | Topic |
+|---|---|---|
+| `surface/` | 516 | `semistrict_surface_*`: semistrict-surface conservativity and coherence-insertion probes (`notes/surface-conservativity.md`) |
+| `relative_coherence/` | 114 | `relative_coherence_*`: relative-coherence probes (`notes/relative-coherence.md`) |
+| `gray/` | 83 | `gray_*`: Gray tensor, cylinder and side-condition probes |
+| `homotopy_polygraphs/` | 44 | `homotopy_*`, `tier_complex_check.py`, `layering3_check.py`, `order_partition_dismantle.py` (`notes/homotopy-polygraphs.md`, `notes/hpol-obligations.md`) |
+| `fibration/` | 25 | `fibration_*`: finite fibration tests |
+
+Module names are unique across `tools/`, so the scripts still import each other by bare name. A script in a subdirectory starts with a two-line prelude that puts `tools/` on `sys.path` and imports `_toolpath`, which adds every topic directory. A new probe goes in its topic directory with the same prelude; a top-level script that imports a probe adds `import _toolpath`. Run scripts from any directory, e.g. `python3 tools/gray/gray_globe_comparison.py`.
+
+## Top-level tools
+
 - `catt.py`: a small CaTT kernel. It uses the same de Bruijn-level syntax as `Syntax.agda` and provides pasting contexts from trees, unbiased composites, binary composites and whiskerings, and substitutions found by unification. Its `infer` mirrors the Agda checker and is used to fail fast.
 - `rc2.py`: Theorem A of `notes/relative-coherence.md` (RC(2)) as an algorithm. It covers contexts whose 1-skeleton is acyclic. It implements sequentialization, the normal form of whiskered generators (Lemma G), canonical path cells (Lemma P), and exchange moves (Lemma E).
   - *Not implemented:* positional pull-back for 1-skeleta with cycles. The proof covers them; the tool does not. So the Eckmann–Hilton example is not generated.
@@ -43,15 +59,15 @@ cd ../src && LC_ALL=C.UTF-8 agda +RTS -M12G -RTS CaTTExp/Generated/All.agda
 
 `tensor_atom_tableau.py` checks the tensor-atom tableau formula (4) of `notes/conjectures/answered/gray-tensor-of-contexts-rule-2026-11-18.md` for p, q ≤ 4 (Steiner sign convention). Run `python3 tools/tensor_atom_tableau.py`; it prints the number of mismatches (0).
 
-`fibration_pentagon_counterexample.py` re-checks the base-dimension-4 counterexample to the relative Gray-generator presentation (`notes/conjectures/answered/fibration-presentations-all-dimensions-2026-11-19.md`, Followup §1): it enumerates the 2-cells gt⁴ ⇒ t (18 paths, 8 cells modulo interchange), every contextual 3-generator instance (8 edges), and shows that no positive 3-cell starting at R lies over the short side of the pentagon. Run `python3 tools/fibration_pentagon_counterexample.py`.
+`fibration_pentagon_counterexample.py` re-checks the base-dimension-4 counterexample to the relative Gray-generator presentation (`notes/conjectures/answered/fibration-presentations-all-dimensions-2026-11-19.md`, Followup §1): it enumerates the 2-cells gt⁴ ⇒ t (18 paths, 8 cells modulo interchange), every contextual 3-generator instance (8 edges), and shows that no positive 3-cell starting at R lies over the short side of the pentagon. Run `python3 tools/fibration/fibration_pentagon_counterexample.py`.
 
 `partial_cylinder_steiner.py` re-checks `notes/conjectures/answered/relative-coherence-all-dimensions-2026-11-19.md`, Followup 3 §1: for every globular pasting diagram with at most N edges (default 5) and every up-closed Y, the partial-cylinder complex K_Y satisfies ∂∂ = 0, is strongly loop-free and unital, and its atoms ⟨Ix⟩ have the iterated boundaries (3)–(5). Run `python3 tools/partial_cylinder_steiner.py 6` (197 diagrams, 25,378 pairs, about 7 s).
 
-`tier_complex_check.py` re-checks the combinatorial core of `notes/conjectures/answered/homotopy-polygraphs-2026-11-19.md`, Followup 2 §2: for random progressive one-colour string diagrams whose components all meet the boundary, every connected component of the complex of tier encodings (products of permutohedra) has the Z/2 homology of a point; two floating scalars give a circle. Run `python3 tools/tier_complex_check.py <seed>` (about 2,000 boundary-connected diagrams per run, 0 failures).
+`tier_complex_check.py` re-checks the combinatorial core of `notes/conjectures/answered/homotopy-polygraphs-2026-11-19.md`, Followup 2 §2: for random progressive one-colour string diagrams whose components all meet the boundary, every connected component of the complex of tier encodings (products of permutohedra) has the Z/2 homology of a point; two floating scalars give a circle. Run `python3 tools/homotopy_polygraphs/tier_complex_check.py <seed>` (about 2,000 boundary-connected diagrams per run, 0 failures).
 
-`order_partition_dismantle.py` checks Lemma D of `notes/hpol-obligations.md`: for a random finite poset P and a maximal element m, the poset Π(P) of compatible ordered antichain partitions dismantles onto Π(P − m) by the stated beat-point order and partners. Run `python3 tools/order_partition_dismantle.py <seed> <trials> [maxn]` (600 posets with at most 5 elements, 0 failures).
+`order_partition_dismantle.py` checks Lemma D of `notes/hpol-obligations.md`: for a random finite poset P and a maximal element m, the poset Π(P) of compatible ordered antichain partitions dismantles onto Π(P − m) by the stated beat-point order and partners. Run `python3 tools/homotopy_polygraphs/order_partition_dismantle.py <seed> <trials> [maxn]` (600 posets with at most 5 elements, 0 failures).
 
-`layering3_check.py` tests the dimension-3 analogue (`notes/homotopy-polygraphs.md` §4): for random marked 3-dimensional diagrams (planar diagram plus 3-steps, including identity sources and targets) it enumerates the poset of layerings with one regular slice between 3-tiers, checks it is a partial order, and computes Z/2 homology after removing beat points. Run `python3 tools/layering3_check.py <seed> <trials> [p|a]` (`p`: 3-positive steps only). `fibre_analysis` checks the Quillen fibres over 3-tier sequences; `meshes_k`/`analyse_k` add interchange slices and show that bounded truncations are not homotopy-correct.
+`layering3_check.py` tests the dimension-3 analogue (`notes/homotopy-polygraphs.md` §4): for random marked 3-dimensional diagrams (planar diagram plus 3-steps, including identity sources and targets) it enumerates the poset of layerings with one regular slice between 3-tiers, checks it is a partial order, and computes Z/2 homology after removing beat points. Run `python3 tools/homotopy_polygraphs/layering3_check.py <seed> <trials> [p|a]` (`p`: 3-positive steps only). `fibre_analysis` checks the Quillen fibres over 3-tier sequences; `meshes_k`/`analyse_k` add interchange slices and show that bounded truncations are not homotopy-correct.
 
 ## Sharing-aware certificates (`dag_cert.py`)
 

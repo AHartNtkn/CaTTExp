@@ -276,7 +276,7 @@ Suppress \(S_L\) on objects and arrows. Given \(b\in S_LZ\), lift it along \(p\)
 
 This establishes the forward preservation property in every dimension. The path-object argument supplies inverse witnesses inside fibres of globular trivial fibrations. For Q2 one still needs transport along an arbitrary invertible arrow of an arbitrary \(L\)-model, or an independent proof of two-out-of-six there, and the homotopical realization and finite-unit comparison. The semantic interchanger theorem applies to diagrammatic sets. Applying it to raw \(L\)-terms requires comparisons at the specified substitution boundaries of Known (IX). [Chanavat, Theorem 3.22](https://arxiv.org/abs/2505.01387)
 
-**Validation.** The arity-cover checker verified 330 typed path lifts, including 18 lifted relators, and classified 505 equal-image pairs. The walking-fan checker verified the chain contraction through rank four for five fans and checked both directions of the five-cell comparison at three powers. The positive two-computad checker verified 35,170 intervals. These exercise the cited constructions. The unbounded assertions above use naturality of the arity comparison and induction through every finite sequence of fixed poles. [Arity covers](../../../tools/relative_coherence_arity_covers.py) · [Walking fans](../../../tools/relative_coherence_fan_groups.py) · [Positive two-computads](../../../tools/relative_coherence_positive_sweeps.py)
+**Validation.** The arity-cover checker verified 330 typed path lifts, including 18 lifted relators, and classified 505 equal-image pairs. The walking-fan checker verified the chain contraction through rank four for five fans and checked both directions of the five-cell comparison at three powers. The positive two-computad checker verified 35,170 intervals. These exercise the cited constructions. The unbounded assertions above use naturality of the arity comparison and induction through every finite sequence of fixed poles. [Arity covers](../../../tools/relative_coherence/relative_coherence_arity_covers.py) · [Walking fans](../../../tools/relative_coherence/relative_coherence_fan_groups.py) · [Positive two-computads](../../../tools/relative_coherence/relative_coherence_positive_sweeps.py)
 
 # Researcher Response 2
 
@@ -513,7 +513,7 @@ The conclusion extends to a globular set $G$ with identifications or repeated ge
 
 For a prescribed boundary over a strict cell $d$ of $F_sG$, use its generic presentation as a full cell of a tree over $G$. Lift the two raw faces into the suspension of that tree at the faces of the generic cell. They remain parallel by uniqueness applied to the common lower faces. Fill in the tree case already proved and project back. This gives fixed-hom globular trivial fibrancy even for repeated occurrences. For finite $G$ its globular presentation is homotopical: it is positive with variable faces, falling under the homotopicality theorem for these presentations. The same holds for its skeleta. The bipointed semantic pushout argument above and Response 6 consequently give the **directed unit** on $sF_wG$. [Homotopicality with variable faces, item 35](../answered/relative-coherence-all-dimensions-r8-2026-11-20.md)
 
-As a finite check of the collapse used in the proof, augmenting all but one factor of the strict cell tables of shapes $(1,1),(2,1),(1,2),(2,2),(1,1,1),(1,0,2),(0,2,1)$ gave 545 cell-and-factor tests. In each, the downward-closed support after projection agreed with the projection of the original typed support. This includes proper faces and identity rows. The all-dimensional assertion uses the table formula and the tree recursion. [Table projection](../../../tools/gray_globe_section.py) · [Strict support calculation](../../../tools/gray_full_support_cuts.py)
+As a finite check of the collapse used in the proof, augmenting all but one factor of the strict cell tables of shapes $(1,1),(2,1),(1,2),(2,2),(1,1,1),(1,0,2),(0,2,1)$ gave 545 cell-and-factor tests. In each, the downward-closed support after projection agreed with the projection of the original typed support. This includes proper faces and identity rows. The all-dimensional assertion uses the table formula and the tree recursion. [Table projection](../../../tools/gray/gray_globe_section.py) · [Strict support calculation](../../../tools/gray/gray_full_support_cuts.py)
 
 For two genuinely varying outer slots a strict cell can traverse the boundary of a tensor square. Its support can be a path made of two edges even though it uses both input intervals. The restriction to a single globular subarity in the last proof then no longer follows. The mixed-slot transport assertion and the unrestricted cylinder condition remain undecided.
 
@@ -1006,8 +1006,8 @@ It follows from Response 2 that (FEA) holds and that the derived singular functo
 
 ~~~sh
 dir=$(mktemp -d)
-python3 -B tools/gray_globe_double_mark.py 2 --agda "$dir/GrayDoubleMark.agda"
-python3 -B tools/relative_coherence_interval_generator.py --agda "$dir/IntervalGenerator.agda"
+python3 -B tools/gray/gray_globe_double_mark.py 2 --agda "$dir/GrayDoubleMark.agda"
+python3 -B tools/relative_coherence/relative_coherence_interval_generator.py --agda "$dir/IntervalGenerator.agda"
 agda --safe --no-libraries -i src -i "$dir" "$dir/GrayDoubleMark.agda"
 agda --safe --no-libraries -i src -i "$dir" "$dir/IntervalGenerator.agda"
 ~~~

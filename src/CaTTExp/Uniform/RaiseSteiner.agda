@@ -23,7 +23,7 @@
 --     (X ⊗ Y) b k = Σ_{i+j=k} X b i ⊗ Y ((−1)^i b) j        (`tens`),
 -- with the globe atom ⟨g n t⟩ b i = g i b for i < n and g n t at i = n
 -- (`atomG`). (Checked against the iterated-boundary atoms of
--- tools/gray_globe_comparison.py for p, q ≤ 5.)
+-- tools/gray/gray_globe_comparison.py for p, q ≤ 5.)
 --
 -- The raise (moving input on the left, `module Left p q`). The old
 -- principal on (x, y), x a p-cell, y a q-cell, reads as its atom

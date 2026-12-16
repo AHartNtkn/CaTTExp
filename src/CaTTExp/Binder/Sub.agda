@@ -46,7 +46,10 @@
 --     points: the domain T is checked);
 --   * inv when α is a level-j cell with j ≥ n + 1 and τ = [inv], over
 --     any domain (sound: α ▹ f lies in Sub, which is grpd_{n+1}
---     (SUB-grpd), and whiskering by ι keeps inv).
+--     (SUB-grpd), and whiskering by ι keeps inv);
+--   and a left whisker x ▹ (α ▹ v) by a map x : D → W gets the marks of
+--   (x ▹ α) ▹ v (with x ▹ α over maps D → –): precomposition by x and
+--   postcomposition by v commute strictly in Fun_lax.
 -- Former marks (`subFormerMarks`): (SUB-grpd), an occurrence of sub
 -- with τ = [inv] carries grpd_{n+1} (read from the tail entry's marks
 -- and the selector); ε, ε⁻, η, η⁻ and the four inverse laws carry inv.
@@ -67,19 +70,17 @@
 --     premises are the j = 0 component (a left whisker x ▹ β at a
 --     generic point) or β inv (tail inv, all levels ≥ k above n). The
 --     cases needing the Gray naturality components of β at j-cells of
---     W, j ≥ 1, below the tail (ledger C1d) are rejected by the side
+--     W, j ≥ 1, below the tail (lax Gray interchange cells, from
+--     GrayCtx/Natural) are rejected by the side
 --     condition (cellOK), so they are not typed rather than typed
 --     unsoundly (ledger S64(c⁗)(ii⁗), open). That "β inv ⇒ every
 --     component of β invertible" is Lemma L (notes/grpd-locality.md
 --     §9.3′ Q1, sketch; notes/groupoid-core.md §2.2), not checked here.
---   * ηC, ηC⁻ and their laws are formers only for k > n (etaOK). Their
---     result type mentions ⟨θ ▹ ι⟩, which is not judged when ηC is typed
---     (as for η); for k > n its premise is β inv (θ ▹ ι is inv by SUB-grpd
---     and whiskering) or none, and SubOnlyExamples types it at Core(L).
---     For k ≤ n its premise is mk^{ms_k}(x ▹ (θ ▹ ι)), which the term
---     hook does not recognise (it sees (x ▹ θ) ▹ ι; only whiskering
---     discharges it, when θ is inv), so ηC is not a former there
---     (ledger S64(c⁗)(ii⁗)).
+--   * ηC's result type mentions ⟨θ ▹ ι⟩, which is not judged when ηC
+--     is typed (as for η). Its premise is β inv (k > n), x ▹ (θ ▹ ι)
+--     marked ms_k (k ≤ n; the hook's reassociated clause reads it as
+--     (x ▹ θ) ▹ ι), or none; SubOnlyExamples types ⟨θ ▹ ι⟩ at Core(L)
+--     and Loc(L).
 --   * Only built-in closed marks (sublists of [inv]) are accepted.
 --   * SUB-η's result type mentions ⟨ι ∘ f⟩, whose premises are not
 --     judged when η is typed (the checker does not check result types);
@@ -384,7 +385,7 @@ module SubConstruction (K B : Set)
   --     β inv in 𝒦(W, L) (its components at every α are then
   --     invertible by Lemma L; notes/groupoid-core.md §2.2).
   -- The components at j ≥ 1 cells below the tail (Gray naturality
-  -- cells of β, ledger C1d) are not stated, so the side condition
+  -- cells of β, lax; GrayCtx/Natural) are not stated, so the side condition
   -- requires that no level in (k, n] restricts (ms_ℓ = []) and, when
   -- k ≤ n, that the tail is empty (ledger S64(c⁗)(ii⁗), open).
 
@@ -421,12 +422,6 @@ module SubConstruction (K B : Set)
     if k <ℕ suc (nOf b)
     then not (isInvTail (Base.tail b)) ∧ allNull (dropL k (Base.prof b))
     else true
-
-  -- ηC, ηC⁻ and their laws only where ⟨θ ▹ ι⟩ is typable: k > n, so
-  -- its premise is β inv or none. At k ≤ n the premise is a left whisker
-  -- x ▹ (θ ▹ ι), which the term hook does not see (ledger S64(c⁗)(ii⁗)).
-  etaOK : Base → Nat → Bool
-  etaOK b k = not (k <ℕ suc (nOf b))
 
   -- the premise entries of β : Bβ (a cell of level k over maps W → L)
   -- at position o
@@ -477,7 +472,7 @@ module SubConstruction (K B : Set)
   extDU : Base → Ctx → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe ExtC
   extDU b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bθ , θ′)) =
     if overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ θ′ ∧ (B₁ ≈Ty B₀) ∧
-       (baseT B₀ ≈Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ≈Ty arr B₀ s′ t′) ∧ etaOK b (dimT B₀)
+       (baseT B₀ ≈Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ≈Ty arr B₀ s′ t′) ∧ cellOK b (dimT B₀)
     then just (extc b Tb W′ B₀ s′ t′ θ′) else nothing
   extDU _ _ _ _ _ _ = nothing
 
@@ -694,7 +689,38 @@ module SubConstruction (K B : Set)
   subAt t@(coh _ _ σ) = subAtL t (last3 (subList σ))
   subAt _             = []
 
+  -- the left whisker t = x ▹ (θ ▹ v) of a whisker θ ▹ v (θ : Cθ a
+  -- level-j cell, j ≥ 1, over maps W → Z, v ending in the ι of a sub)
+  -- by x : D → W gets the marks of (x ▹ θ) ▹ v, the cell x ▹ θ : lwhTy
+  -- D x Cθ being over maps D → Z: the two composites agree (pre- and
+  -- postcomposition commute in Fun_lax), so this is the clause above
+  -- read up to that reassociation.
+  subAtWB : Tm → Tm → Tm → Tm → Tm → Tm → Tm → Maybe Ty → Maybe Base → List Mark
+  subAtWB t D x c θ z v (just Cθ) (just b) =
+    if (c ≈Tm wh θ Cθ z v) ∧ (t ≈Tm lwh D x c (whTy Cθ z v)) ∧ (0 <ℕ (dimT Cθ ∸ 1))
+    then levelMs (lwhTy D x Cθ) b else []
+  subAtWB _ _ _ _ _ _ _ _ _ = []
+
+  subAtWI : Tm → Tm → Tm → Tm → Maybe (List Tm × Tm × Tm × Tm) → List Mark
+  subAtWI t D x c (just (sp , θ , z , v)) =
+    subAtWB t D x c θ z v (tyOfSph sp) (orElse (isIotaS v) (endsIn isIotaS v))
+  subAtWI _ _ _ _ nothing = []
+
+  subAtWC : Tm → Tm → Tm → Tm → List Mark
+  subAtWC t D x c@(coh _ _ τc) = subAtWI t D x c (last3 (subList τc))
+  subAtWC _ _ _ _              = []
+
+  -- t's substitution is D, W, x, …, c (Cyl.σL at k = 0)
+  subAtWL : Tm → Maybe (List Tm × Tm × Tm × Tm) → List Tm → List Mark
+  subAtWL t nothing                  _               = []
+  subAtWL t (just (_ , _ , _ , c)) (D ∷ _ ∷ x ∷ _) = subAtWC t D x c
+  subAtWL t (just _)                 _               = []
+
+  subAtW : Tm → List Mark
+  subAtW t@(coh _ _ σ) = subAtWL t (last3 (subList σ)) (subList σ)
+  subAtW _             = []
+
   -- the marks t itself gets (not those of its subterms, which are
   -- judged on their own)
   subMarksOf : Tm → List Mark
-  subMarksOf t = subAt t
+  subMarksOf t = subAt t ++ subAtW t

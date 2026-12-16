@@ -9,7 +9,10 @@
 --    in one; σ maps each piece to the corresponding piece of t[σ]
 --    (ComprehensionLaws' generic EndsIn at SUB's head isIotaS), and
 --    the tests that decide the marks (t is that whisker, the level,
---    the domain check D = T) are equalities that σ preserves;
+--    the domain check D = T) are equalities that σ preserves. The
+--    reassociation clause (`subAtW`: t = x ▹ (c ▹ v), read from the
+--    first three and the last term of t's substitution) is stable in
+--    the same way;
 --  * the former marks (`subFormerMarks`) do not change under σ
 --    (MarksBGSubst.FormerStable, as an equation), and on an occurrence
 --    whose side condition holds they are SUB-grpd for the tail read by
@@ -153,8 +156,33 @@ module SubMarkStableGen (K B : Set)
   grpd-agrees y Tel () | just (b , _ ∷ _)
   grpd-agrees y Tel () | nothing
 
+  -- membership in a concatenation
+  ∈M-++-l : ∀ m xs ys → T (m ∈M xs) → T (m ∈M (xs ++ ys))
+  ∈M-++-l m []       ys ()
+  ∈M-++-l m (n ∷ ns) ys p with m ==M n
+  ... | true  = tt
+  ... | false = ∈M-++-l m ns ys p
+
+  ∈M-++-r : ∀ m xs ys → T (m ∈M ys) → T (m ∈M (xs ++ ys))
+  ∈M-++-r m []       ys p = p
+  ∈M-++-r m (n ∷ ns) ys p with m ==M n
+  ... | true  = tt
+  ... | false = ∈M-++-r m ns ys p
+
+  ∈M-++-not : ∀ m xs ys → m ∈M xs ≡ false → T (m ∈M (xs ++ ys)) → T (m ∈M ys)
+  ∈M-++-not m []       ys e p = p
+  ∈M-++-not m (n ∷ ns) ys e p with m ==M n
+  ∈M-++-not m (n ∷ ns) ys () p | true
+  ... | false = ∈M-++-not m ns ys e p
+
+  ∈M-++-mono : ∀ m xs ys xs′ ys′ → (T (m ∈M xs) → T (m ∈M xs′)) → (T (m ∈M ys) → T (m ∈M ys′)) →
+               T (m ∈M (xs ++ ys)) → T (m ∈M (xs′ ++ ys′))
+  ∈M-++-mono m xs ys xs′ ys′ f g p with m ∈M xs in e
+  ... | true  = ∈M-++-l m xs′ ys′ (f tt)
+  ... | false = ∈M-++-r m xs′ ys′ (g (∈M-++-not m xs ys e p))
+
   module _ (σ : Sub) (lσ : LC σ) where
-    open Stab σ lσ using (baseσ; baseOf-[]; wh-[]; mapT)
+    open Stab σ lσ using (baseσ; baseOf-[]; wh-[]; whTy-[]; lwh-[]; lwhTy-[]; mapT)
 
     ------------------------------------------------------------------
     -- The term hook.
@@ -237,15 +265,82 @@ module SubMarkStableGen (K B : Set)
       rewrite subList-∘ τ | l3Go-[] [] (subList τ) e3 | tyGo-[] ⋆ sp eC | stepV v eb =
       subB-[] (coh Q A τ) c z v C b m p
 
-    -- TermStable for the hook
-    subMarks-[] : ∀ t m → T (m ∈M subMarksOf t) → T (m ∈M subMarksOf (t [ σ ]tm))
-    subMarks-[] (coh Q A τ) m p with last3 (subList τ) in e3
+    subAt-[] : ∀ t m → T (m ∈M subAt t) → T (m ∈M subAt (t [ σ ]tm))
+    subAt-[] (coh Q A τ) m p with last3 (subList τ) in e3
     ... | nothing = absurdT p
     ... | just (sp , c , z , v) with tyOfSph sp in eC | orElse (isIotaS v) (endsIn isIotaS v) in eb
     ...   | just C  | just b  = subHit Q A τ sp c z v C b m e3 eC eb p
     ...   | just C  | nothing = absurdT p
     ...   | nothing | _       = absurdT p
-    subMarks-[] (var _)       m ()
-    subMarks-[] (bvar _ _)    m ()
-    subMarks-[] (cst _)       m ()
-    subMarks-[] (bnd _ _ _ _) m ()
+    subAt-[] (var _)       m ()
+    subAt-[] (bvar _ _)    m ()
+    subAt-[] (cst _)       m ()
+    subAt-[] (bnd _ _ _ _) m ()
+
+    -- the reassociated whisker x ▹ (θ ▹ v)
+    subWCond : ∀ t D x c θ z v Cθ →
+      T ((c ==Tm wh θ Cθ z v) ∧ (t ==Tm lwh D x c (whTy Cθ z v)) ∧ (0 <ℕ (dimT Cθ ∸ 1))) →
+      T (((c [ σ ]tm) ==Tm wh (θ [ σ ]tm) (Cθ [ σ ]ty) (z [ σ ]tm) (v [ σ ]tm)) ∧
+         ((t [ σ ]tm) ==Tm lwh (D [ σ ]tm) (x [ σ ]tm) (c [ σ ]tm) (whTy (Cθ [ σ ]ty) (z [ σ ]tm) (v [ σ ]tm))) ∧
+         (0 <ℕ (dimT (Cθ [ σ ]ty) ∸ 1)))
+    subWCond t D x c θ z v Cθ q =
+      ∧-i {(c [ σ ]tm) ==Tm wh (θ [ σ ]tm) (Cθ [ σ ]ty) (z [ σ ]tm) (v [ σ ]tm)}
+        (==Tm-≡ (trans (cong (_[ σ ]tm) (==Tm-sound c (wh θ Cθ z v) q₁)) (wh-[] θ Cθ z v)))
+        (∧-i {(t [ σ ]tm) ==Tm lwh (D [ σ ]tm) (x [ σ ]tm) (c [ σ ]tm) (whTy (Cθ [ σ ]ty) (z [ σ ]tm) (v [ σ ]tm))}
+          (==Tm-≡ (trans (cong (_[ σ ]tm) (==Tm-sound t (lwh D x c (whTy Cθ z v)) q₂))
+                  (trans (lwh-[] D x c (whTy Cθ z v))
+                         (cong (lwh (D [ σ ]tm) (x [ σ ]tm) (c [ σ ]tm)) (whTy-[] Cθ z v)))))
+          (subst (λ k → T (0 <ℕ (k ∸ 1))) (sym (dimT-[] Cθ σ)) q₃))
+      where
+      q₁ = ∧-l {c ==Tm wh θ Cθ z v} q
+      q₂ = ∧-l {t ==Tm lwh D x c (whTy Cθ z v)} (∧-r {c ==Tm wh θ Cθ z v} q)
+      q₃ = ∧-r {t ==Tm lwh D x c (whTy Cθ z v)} (∧-r {c ==Tm wh θ Cθ z v} q)
+
+    subWB-[] : ∀ t D x c θ z v Cθ b m → T (m ∈M subAtWB t D x c θ z v (just Cθ) (just b)) →
+      T (m ∈M subAtWB (t [ σ ]tm) (D [ σ ]tm) (x [ σ ]tm) (c [ σ ]tm) (θ [ σ ]tm) (z [ σ ]tm) (v [ σ ]tm)
+                      (just (Cθ [ σ ]ty)) (just (baseσ b)))
+    subWB-[] t D x c θ z v Cθ b m p
+      with (c ==Tm wh θ Cθ z v) ∧ (t ==Tm lwh D x c (whTy Cθ z v)) ∧ (0 <ℕ (dimT Cθ ∸ 1)) in ec
+    ... | false = absurdT p
+    ... | true
+      rewrite ifT (((c [ σ ]tm) ==Tm wh (θ [ σ ]tm) (Cθ [ σ ]ty) (z [ σ ]tm) (v [ σ ]tm)) ∧
+                   ((t [ σ ]tm) ==Tm lwh (D [ σ ]tm) (x [ σ ]tm) (c [ σ ]tm) (whTy (Cθ [ σ ]ty) (z [ σ ]tm) (v [ σ ]tm))) ∧
+                   (0 <ℕ (dimT (Cθ [ σ ]ty) ∸ 1)))
+                  (levelMs (lwhTy (D [ σ ]tm) (x [ σ ]tm) (Cθ [ σ ]ty)) (baseσ b))
+                  (subWCond t D x c θ z v Cθ (≡-T ec)) =
+      subst (λ X → T (m ∈M levelMs X (baseσ b))) (lwhTy-[] D x Cθ) (levelMs-[] (lwhTy D x Cθ) b m p)
+
+    subWC-[] : ∀ t D x c m → T (m ∈M subAtWC t D x c) →
+               T (m ∈M subAtWC (t [ σ ]tm) (D [ σ ]tm) (x [ σ ]tm) (c [ σ ]tm))
+    subWC-[] t D x (coh Q A τc) m p with last3 (subList τc) in e3
+    ... | nothing = absurdT p
+    ... | just (sp , θ , z , v) with tyOfSph sp in eC | orElse (isIotaS v) (endsIn isIotaS v) in eb
+    ...   | just Cθ | just b
+      rewrite subList-∘ τc | l3Go-[] [] (subList τc) e3 | tyGo-[] ⋆ sp eC | stepV v eb =
+      subWB-[] t D x (coh Q A τc) θ z v Cθ b m p
+    ...   | just Cθ | nothing = absurdT p
+    ...   | nothing | _       = absurdT p
+    subWC-[] t D x (var _)       m ()
+    subWC-[] t D x (bvar _ _)    m ()
+    subWC-[] t D x (cst _)       m ()
+    subWC-[] t D x (bnd _ _ _ _) m ()
+
+    subWL-[] : ∀ t l m {r} → last3 l ≡ just r → T (m ∈M subAtWL t (just r) l) →
+               T (m ∈M subAtWL (t [ σ ]tm) (just (l3σ r)) (mapT l))
+    subWL-[] t (D ∷ W′ ∷ x ∷ rest) m {sp , a , b′ , c} e p = subWC-[] t D x c m p
+    subWL-[] t [] m () p
+    subWL-[] t (_ ∷ []) m () p
+    subWL-[] t (_ ∷ _ ∷ []) m () p
+
+    subW-[] : ∀ t m → T (m ∈M subAtW t) → T (m ∈M subAtW (t [ σ ]tm))
+    subW-[] (coh Q A τ) m p with last3 (subList τ) in e3
+    ... | nothing = absurdT p
+    ... | just r rewrite subList-∘ τ | l3Go-[] [] (subList τ) e3 = subWL-[] (coh Q A τ) (subList τ) m e3 p
+    subW-[] (var _)       m ()
+    subW-[] (bvar _ _)    m ()
+    subW-[] (cst _)       m ()
+    subW-[] (bnd _ _ _ _) m ()
+
+    -- TermStable for the hook
+    subMarks-[] : ∀ t m → T (m ∈M subMarksOf t) → T (m ∈M subMarksOf (t [ σ ]tm))
+    subMarks-[] t m = ∈M-++-mono m (subAt t) (subAtW t) (subAt (t [ σ ]tm)) (subAtW (t [ σ ]tm)) (subAt-[] t m) (subW-[] t m)

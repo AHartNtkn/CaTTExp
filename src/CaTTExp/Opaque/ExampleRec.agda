@@ -91,7 +91,7 @@ module Instance
              (body : Δₙ B.⊢tm b ∶ Bₙ) where
 
       mutual
-        markUnf : MarkUnf
+        markUnf : MarkUnfOcc
         markUnf {Γ} {var i} {m} _ h = subst (λ X → T (elem m X)) (sym (entry-unf Γ i)) h
         markUnf {t = coh _ _ σ} (_ , o) h = argsUnf σ o h
         markUnf {Γ} {hd j σ} {m} (g , _) h with j ==ℕ n in q
@@ -109,4 +109,4 @@ module Instance
                         ∀ {Γ t A} → T (nfCtx n Γ) → T (nfTm n t) → T (nfTy n A) →
                         Γ E.⊢tm t ∶ A → Γ B.⊢tm t ∶ A
       conservativeRec wfi nfi nfΔ nfB =
-        conservative wfi (Base.markSub I) nfi nfΔ nfB body markUnf
+        conservative wfi (Base.markSub I) nfi nfΔ nfB body (occ⇒MarkUnf markUnf)

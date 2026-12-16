@@ -193,6 +193,42 @@ record Resp (Γ Δ : Ctx) (σ : Sub) : Set where
     r-lc    : LC σ
 open Resp public
 
+------------------------------------------------------------------------
+-- (COH) is monotone in μ: F(Δ, μ_γ) with more inverses adjoined keeps
+-- every inverse (and every pseudo cell). Here μ is the judgments of the
+-- arguments (pointwise IP≤) and the object facts read through the
+-- arguments (objAtT); the conclusion holds for any two contexts and
+-- argument lists, so it serves substitution (below) and unfolding of
+-- sealed heads (notes/opaque-definitions.md §4.3, S76(a)) alike. The
+-- core is MarksGSubst's grayInv-mono and grayPs-mono.
+
+module _ {Γ Δ : Ctx} where
+
+  private
+    facOf-μ : ∀ cs ts ts′ os g {xs ys} → Pw IP≤ xs ys →
+              (∀ o h → objAtT Γ (nthT o ts) h ⇒B objAtT Δ (nthT o ts′) h) →
+              Pw FR (facOf Γ cs xs ts os g) (facOf Δ cs ys ts′ os g)
+    facOf-μ cs ts ts′ []       g       p q = []
+    facOf-μ cs ts ts′ (o ∷ os) []      p q = []
+    facOf-μ cs ts ts′ (o ∷ os) (w ∷ g) p q =
+      (refl , nth-mono w p , q o) ∷ facOf-μ cs ts ts′ os g p q
+
+  cohRules-μ : ∀ Θ A t u ts ts′ {cs cs′} → Pw IP≤ cs cs′ →
+    (∀ o h → objAtT Γ (nthT o ts) h ⇒B objAtT Δ (nthT o ts′) h) →
+    (fst (cohRules Γ Θ A t u cs ts) ⇒B fst (cohRules Δ Θ A t u cs′ ts′))
+    × (snd (cohRules Γ Θ A t u cs ts) ⇒B snd (cohRules Δ Θ A t u cs′ ts′))
+  cohRules-μ Θ A t u ts ts′ p q with dCtx Θ | dTy A | dTm t | dTm u
+  ... | just Θ₀ | just A₀ | just t₀ | just u₀ =
+        ∨-mono {cohG Θ₀ A₀ t₀ u₀} {_} {cohG Θ₀ A₀ t₀ u₀} (λ x → x)
+          (∧-mono {opCaseC Θ₀ A₀ t₀ u₀} {_} {opCaseC Θ₀ A₀ t₀ u₀} (λ x → x)
+            (all-same (topT (homs Θ₀)) (λ g → grayInv-mono (facOf-μ (cells Θ₀) ts ts′ (tailN (objs Θ₀)) g p q))))
+      , ∧-mono {opCaseC Θ₀ A₀ t₀ u₀} {_} {opCaseC Θ₀ A₀ t₀ u₀} (λ x → x)
+            (all-same (topT (homs Θ₀)) (λ g → grayPs-mono (facOf-μ (cells Θ₀) ts ts′ (tailN (objs Θ₀)) g p q)))
+  ... | nothing | _       | _       | _       = (λ ()) , (λ ())
+  ... | just _  | nothing | _       | _       = (λ ()) , (λ ())
+  ... | just _  | just _  | nothing | _       = (λ ()) , (λ ())
+  ... | just _  | just _  | just _  | nothing = (λ ()) , (λ ())
+
 module _ (fstab : FormerStable) {Γ Δ σ} (r : Resp Γ Δ σ) where
 
   isGrpd-[] : ∀ h c → isGrpd Γ h c ⇒B isGrpd Δ h (c [ σ ]tm)

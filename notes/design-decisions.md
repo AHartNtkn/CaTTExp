@@ -911,7 +911,7 @@ The kernel states one representability schema with a binder, BREP (`binder-repre
 
 *Same thread; full comparison in `trust-policy.md`.* Options: A, trust producers by formalized proofs and do not re-check (the S19 (2) policy); B, the kernel checker re-checks all producer output, on shared input, with formal proofs of producers as a confidence tool; C, B with producers promoted into the trusted base once proved. **Decision: B** (Anthony judged the external review's point 2 right, 2026-12-16). Evidence: the large results of the project were certified by re-checking shared output (Horiz3, `dag-certificates.md`), while the proof of the RC generator is still incomplete after weeks of producer changes; producers had real bugs (`catt.py`, 2026-11-25); the memory failures came from tree walks, which sharing removes. Sharing is the kernel's input format (hash-consed tables, named definitions as named nodes) and adds no definitional equality. Spec §0.5, §0.6, §4.4 restated.
 
-## 16. Opacity by sealed definitions (2026-12-16, ledger S75)
+## 16. Opacity by sealed definitions (2026-12-16, ledger S76)
 
 *Thread "Add opaque definitions without postulates"; full comparison in `opaque-definitions.md`.*
 

@@ -18,7 +18,7 @@ cargo build --release
 ./target/release/kcheck --pseudo-default FILE            # unmarked cells ps, diagram arrows inv (Q3.1 M2 / Q6.3 B, simulated)
 ./target/release/kcheck --section-all FILE               # sections give every item all assumptions
 ./target/release/kcheck --raw-print FILE                 # errors print elaborated heads in full (no folding)
-./target/release/kcheck --unseal FILE                    # unfold every sealed head and re-check (S75)
+./target/release/kcheck --unseal FILE                    # unfold every sealed head and re-check (S76)
 ./target/release/kcheck --seal-all FILE                  # seal every typed let at once (where do proofs use unfoldings?)
 ./target/release/kcheck --hole-sweep FILE                # replace each derivable cell by a hole, one at a time (S73(a))
 ./cross-check.sh                                      # run the Agda cross-check (≈ 2.5 min)
@@ -69,7 +69,7 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   and parameters are canonical variables, so a chain of lemmas costs its DAG
   size, not its tree size (`notes/kernel-checker.md` §3).
 
-- **Sealed definitions (S75, `notes/opaque-definitions.md`).** `seal S` …
+- **Sealed definitions (S76, `notes/opaque-definitions.md`).** `seal S` …
   `end S`: the typed `let`s of the block are transparent inside it and
   become sealed heads at `end S` (term node `Opq`). A sealed head is typed
   by its interface (rule (op)) and carries the marks its body had

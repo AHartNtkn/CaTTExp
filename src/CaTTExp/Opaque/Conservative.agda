@@ -37,7 +37,7 @@
 --    variable marks and (opq-mark). It is NOT discharged here for the
 --    kernel's mark judgment, whose clauses recurse into arguments of
 --    operations (OP-inv) and read types (OBJ-k, INV⇒PS): that needs
---    marks and typing unfolded together (open item, ledger S75(a)).
+--    marks and typing unfolded together (open item, ledger S76(a)).
 --
 -- Iterating the theorem unfolds a whole telescope of sealed
 -- definitions, last first.

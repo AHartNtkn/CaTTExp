@@ -263,7 +263,7 @@ Finally, in one fixed section two literally canonical terms of the same strict v
 
 ### Validation
 
-The [round-10 checker](../../../tools/gray_coherent_substitutions.py) tests the cut, split and identity rules at all 24,959 cut vertices of strings through length five in the full ordinal category on \([0],[1]\), including nonidentity maps whose composite is an identity. It tests the common-quotient identity used in (1) on 299,592 triples of ordinal quotients through degree six.
+The [round-10 checker](../../../tools/gray/gray_coherent_substitutions.py) tests the cut, split and identity rules at all 24,959 cut vertices of strings through length five in the full ordinal category on \([0],[1]\), including nonidentity maps whose composite is an identity. It tests the common-quotient identity used in (1) on 299,592 triples of ordinal quotients through degree six.
 
 Independent enumeration of raw path hierarchies finds 36 admissible individual maps among all 121 monotone maps between lengths zero through three. The two subdivisions at length three have disjoint sets of target hierarchies. The cut tests recover a common generic head at its substituted poles and detect an empty intersection when the strict value agrees but the required poles differ. Row-linear evaluation agrees with the repository's evaluator using inferred poles on 152 cube tableau evaluations, including identity elevations. The checker also evaluates the rank-excess recurrence and constructs high-rank point terms with several different outer arity heights.
 
@@ -289,7 +289,7 @@ Status: **verified. Q1 is answered, Q2 is answered negatively with a polynomial 
   - The comparisons required by functoriality cannot all be canonical. In the collapse [2] → [1] the comparison has value 1_z, but its poles are the coherence-headed writing u and the variable z, while the canonical writing of 1_z has both poles z.
 
 **What was re-run.**
-- `tools/gray_coherent_substitutions.py` exits 0 in 1 s.
+- `tools/gray/gray_coherent_substitutions.py` exits 0 in 1 s.
   - 24,959 cut vertices, and 36 of the 121 path maps admit strict sections.
   - 299,592 quotient checks, and 152 cube tableaux agree in all rows.
   - The pole cuts, incompatible subdivisions and rank-excess bounds pass.

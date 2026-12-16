@@ -5,7 +5,7 @@
 -- coh side condition and every stable mark judgment
 -- (CaTTExp.Binder.Subst), the checker is complete
 -- (CaTTExp.Binder.Completeness), and the extension is conservative
--- (CaTTExp.Binder.Embed; for plain CaTT, `Embed.CaTT 𝕊₀ (desBinders K)`,
+-- (CaTTExp.Binder.Embed; for plain CaTT, `Embed.CaTT 𝕊₀ (desBinders K) closed`,
 -- and for L, CaTTExp.Gray.DesSide).
 --
 -- The laws are CaTTExp.Binder.DesLawsGen's, with B = DesF.

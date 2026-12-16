@@ -81,11 +81,11 @@ Plan, following the dimension-2 proof (Followup 2 of the answered file):
 3. **Combinatorial core.** Each component of B P_G is contractible when G has no closed component, and bubble-freeness in every dimension excludes closed components and automorphisms.
 4. **π₀ is the strict cell.** Components of ⊔_G B P_G are exactly the n-cells of F(Γ).
 
-Step 3 in dimension 3 is being tested by machine (`tools/layering3_check.py`, §4); the fibre turns out to be an infinite category in dimension 3 (§4). Step 4 is where strictness enters: in dimension ≥ 3 the strict interchange identifies diagrams that are not isotopic as framed diagrams in general, and bubble-freeness has to exclude that.
+Step 3 in dimension 3 is being tested by machine (`tools/homotopy_polygraphs/layering3_check.py`, §4); the fibre turns out to be an infinite category in dimension 3 (§4). Step 4 is where strictness enters: in dimension ≥ 3 the strict interchange identifies diagrams that are not isotopic as framed diagrams in general, and bubble-freeness has to exclude that.
 
 ## 4. Dimension-3 layering complexes (machine check)
 
-`tools/layering3_check.py` builds random marked 3-dimensional diagrams G (a planar diagram D₀ followed by 3-steps g : S_g ⇛ T_g, each replacing a whiskerable block; 3-positive steps, identity sources 1_w ⇛ T and identity targets S ⇛ 1_w; never both, which would be an endo-cell excluded by Theorem N) and enumerates layerings.
+`tools/homotopy_polygraphs/layering3_check.py` builds random marked 3-dimensional diagrams G (a planar diagram D₀ followed by 3-steps g : S_g ⇛ T_g, each replacing a whiskerable block; 3-positive steps, identity sources 1_w ⇛ T and identity targets S ⇛ 1_w; never both, which would be an endo-cell excluded by Theorem N) and enumerates layerings.
 
 **Model K = 0 (the poset P_G).** A layering is a 3-tier sequence T₁ | ⋯ | T_r (sets of steps fired simultaneously), a 2-dimensional tier encoding of every singular slice S_i (L_{i−1} with each S_g, g ∈ T_i, contracted to a point), and **one** 2-dimensional encoding of every regular slice L_i, such that the legs S_i → L_{i−1}, S_i → L_i (expanding points to S_g, resp. T_g) are maps of 2-trusses. Order: refinement of 3-tiers together with the induced 2-truss maps of all slices. The script checks that the relation is a partial order, removes beat points, and computes Z/2 homology of the core.
 
@@ -131,4 +131,4 @@ The dimension-2 theorem takes four inputs from Heidemann, *Manifold diagrams for
 2. Write the induction of Lemma 4.1.0.5 out in full for n = 2 (it is short).
 3. With 1–2, the dimension-2 theorem depends on Heidemann only through standard definitions, and the Guetta Conj. 6.6.5 consequence is unconditional up to these checks.
 
-**Consequence for every dimension.** §4.4.3 gives the all-dimensional analogue of the dimension-2 model directly: 𝔽(Σ_Γ) for the diagrammatic computad Σ_Γ whose atoms are the generators of Γ. Sufficiency in dimension n then reduces to (A_n) 𝔽(Σ_Γ) ≃ Free(Γ) (the cell-attachment property, which follows from Lemma 4.1.0.12 as in dimension 2) and (B_n) on each cell shape X, the evaluation from the space of Σ_Γ-labelled diagrams to the strict cells of F(Γ) has contractible fibres and is a bijection on π₀. (B₃) is what `tools/layering3_check.py` tests.
+**Consequence for every dimension.** §4.4.3 gives the all-dimensional analogue of the dimension-2 model directly: 𝔽(Σ_Γ) for the diagrammatic computad Σ_Γ whose atoms are the generators of Γ. Sufficiency in dimension n then reduces to (A_n) 𝔽(Σ_Γ) ≃ Free(Γ) (the cell-attachment property, which follows from Lemma 4.1.0.12 as in dimension 2) and (B_n) on each cell shape X, the evaluation from the space of Σ_Γ-labelled diagrams to the strict cells of F(Γ) has contractible fibres and is a bijection on π₀. (B₃) is what `tools/homotopy_polygraphs/layering3_check.py` tests.

@@ -918,7 +918,7 @@ Lemma L also needs the CaTT side. Response 4's steps 1–3 must hold one level u
 What is not checked in (C):
 - (i) The compatibility of [F] with its boundary faces, when a face is reached by two different routes. At k = 1 this is the "two ways around this change" argument of step 4. In general it is a call of input rank h + j + 1 ≤ h + k + 1 on the events of F. For j ≤ k − 1 it is covered by induction. For j = k it is again a block call or a product. This needs writing out.
 - (ii) That step 3's nesting argument (inner-then-outer against direct serialization) goes through unchanged when the moves are k-cells rather than swaps. Its only inputs are globular contraction in an elementary-labelled arity and (L-comb) on the slot order, so no new obstruction is visible. But it has not been written out.
-- (iii) No CaTT-level machine check. `tools/relative_coherence_four_links.py` covers k = 1 only.
+- (iii) No CaTT-level machine check. `tools/relative_coherence/relative_coherence_four_links.py` covers k = 1 only.
 
 **Status.** Lemma L = (L-comb) + (C).
 - (L-comb) is **proved**, with an explicit, search-free collapse, machine-checked on all posets with at most 6 events.

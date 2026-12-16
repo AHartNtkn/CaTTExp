@@ -199,15 +199,23 @@ _           ==MF _           = false
 ------------------------------------------------------------------------
 -- The construction.
 
-module MMConstruction (K : Set)
+-- Generic in the former set B, given injections of BREP's formers,
+-- the list former, the slot action and residual BREP (as the other
+-- constructions are, so that these formers can sit beside further
+-- binders: CaTTExp.Kernel). `MMConstruction` below is the instance at MF.
+
+module MMConstructionG (K B : Set)
   (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l)
+  (_==B_ : B → B → Bool) (==B-sound : ∀ b c → T (b ==B c) → b ≡ c)
+  (inO : BF → B) (inL : Nat → B) (inA : Nat → Nat → Nat → B)
+  (inR : RKind → Shape → Nat → B)
   (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx) where
 
-  open Syntax K MF
-  open BrepConstruction K MF _==K_ ==K-sound _==MF_ ==MF-sound old top? shape public
-  open ConstructionT K MF (λ _ → old (brep kAll badΘ)) top? (λ _ → false)
+  open Syntax K B
+  open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inO top? shape public
+  open ConstructionT K B (λ _ → inO (brep kAll badΘ)) top? (λ _ → false)
     using (sorts; mTm; tgtOK; bvPre; ⟪_⟫)
-  open Equality _==K_ ==K-sound _==MF_ ==MF-sound using () renaming (_==Ty_ to _≈Ty_; _==Tm_ to _≈Tm_)
+  open Equality _==K_ ==K-sound _==B_ ==B-sound using () renaming (_==Ty_ to _≈Ty_; _==Tm_ to _≈Tm_)
 
   ----------------------------------------------------------------------
   -- Lists and the slot action, as terms.
@@ -215,12 +223,12 @@ module MMConstruction (K : Set)
   -- ⟪xs⟫, with ⟪x⟫ := x.
   lstT : List Tm → Tm
   lstT (x ∷ []) = x
-  lstT xs       = bnd (lst (lengthL xs)) 0 ε ⟪ xs ⟫
+  lstT xs       = bnd (inL (lengthL xs)) 0 ε ⟪ xs ⟫
 
   -- ⟪L, f, R⟫ for f : ⟪Φ⟫ → S; f itself when L and R are empty.
   actT : List Tm → List Tm → Tm → List Tm → Tm → Tm
   actT [] Φ S [] f = f
-  actT L  Φ S R  f = bnd (act (lengthL L) (lengthL Φ) (lengthL R)) 0 ε ⟪ L ++ Φ ++ (S ∷ R ++ (f ∷ [])) ⟫
+  actT L  Φ S R  f = bnd (inA (lengthL L) (lengthL Φ) (lengthL R)) 0 ε ⟪ L ++ Φ ++ (S ∷ R ++ (f ∷ [])) ⟫
 
   -- bvar 0 s, …, bvar 0 (s + n - 1).
   bvRange : Nat → Nat → List Tm
@@ -306,10 +314,10 @@ module MMConstruction (K : Set)
   -- Terms.
 
   allR : Shape → Ctx → Tm
-  allR sh Tθ = bnd (rsd rAll sh 0) 0 Tθ ⟨⟩
+  allR sh Tθ = bnd (inR rAll sh 0) 0 Tθ ⟨⟩
 
   legR : Shape → Ctx → Nat → Sub → Tm
-  legR sh Tθ g σ = bnd (rsd rLeg sh 0) g Tθ σ
+  legR sh Tθ g σ = bnd (inR rLeg sh 0) g Tθ σ
 
   -- ⟪L, Φ, R⟫, the source of an entry at the apex list Φ.
   srcAt : Entry → List Tm → Tm
@@ -398,7 +406,7 @@ module MMConstruction (K : Set)
     -- β_g: ⟪L_g, Λc, R_g⟫ ; π_g ⇒ c_g (d = true) or back.
     betaTy : Bool → Maybe Entry → Maybe (Ty × Tm) → Ty
     betaTy d (just e) (just (_ , c)) =
-      let lhs = throughLeg sh Tθ Φs σ₀ y e (bnd (rsd rLam sh n) 0 Tel ⟨⟩)
+      let lhs = throughLeg sh Tθ Φs σ₀ y e (bnd (inR rLam sh n) 0 Tel ⟨⟩)
           A   = arr ⋆ (srcAt e Φs) (entT e) in
       if d then arr A lhs c else arr A c lhs
     betaTy d _ _ = ⋆
@@ -412,7 +420,7 @@ module MMConstruction (K : Set)
     -- η: Λ(⟪L_i, f, R_i⟫ ; π_i)_i ⇒ f (d = true) or back.
     etaTy : Bool → List (Ty × Tm) → Ty
     etaTy d ((_ , f) ∷ []) =
-      let lam = bnd (rsd rLam sh n) 0 (bodyTel (dropR 1 Tel) 0 (RParts.ents p) f) ⟨⟩
+      let lam = bnd (inR rLam sh n) 0 (bodyTel (dropR 1 Tel) 0 (RParts.ents p) f) ⟨⟩
           A   = arr ⋆ (lstT Φs) all′ in
       if d then arr A lam f else arr A f lam
     etaTy d _ = ⋆
@@ -427,29 +435,51 @@ module MMConstruction (K : Set)
     go rEtaI  = etaTy false (RParts.rest p)
 
   ----------------------------------------------------------------------
-  -- The interface.
+  -- The interface of the list former and the slot action (residual
+  -- BREP's is rside, rargs, rres above).
+
+  lstSide : Nat → Nat → Ctx → Bool
+  lstSide k y Tel = (y ==ℕ 0) ∧ isε Tel ∧ not (k ==ℕ 1)
+
+  actSide : Nat → Nat → Nat → Nat → Ctx → Bool
+  actSide a n b y Tel = (y ==ℕ 0) ∧ isε Tel ∧ (0 <ℕ a + b)
+
+  actArgs : Nat → Nat → Nat → Ctx
+  actArgs a n b = objs (a + n + suc b) ▸ arr ⋆ (lstT (bvRange a n)) (bvar 0 (a + n))
+
+  actRes : Nat → Nat → Nat → Ty
+  actRes a n b =
+    arr ⋆ (lstT (bvRange 0 a ++ bvRange a n ++ bvRange (a + n + 1) b))
+          (lstT (bvRange 0 a ++ bvar 0 (a + n) ∷ bvRange (a + n + 1) b))
+
+------------------------------------------------------------------------
+-- The instance at MF, and its interface.
+
+module MMConstruction (K : Set)
+  (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l)
+  (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx) where
+
+  open Syntax K MF
+  open MMConstructionG K MF _==K_ ==K-sound _==MF_ ==MF-sound old lst act rsd top? shape public
 
   mmSide : MF → Nat → Ctx → Bool
   mmSide (old b)     y Tel = side b y Tel
-  mmSide (lst k)     y Tel = (y ==ℕ 0) ∧ isε Tel ∧ not (k ==ℕ 1)
-  mmSide (act a n b) y Tel = (y ==ℕ 0) ∧ isε Tel ∧ (0 <ℕ a + b)
+  mmSide (lst k)     y Tel = lstSide k y Tel
+  mmSide (act a n b) y Tel = actSide a n b y Tel
   mmSide (rsd k sh n) y Tel = rside k sh n y Tel
   mmSide (dz b)       y Tel = Des.DesConstruction.side K MF dz b y Tel
 
   mmArgs : MF → Nat → Ctx → Ctx
   mmArgs (old b)      y Tel = args b y Tel
   mmArgs (lst k)      y Tel = objs k
-  mmArgs (act a n b)  y Tel =
-    objs (a + n + suc b) ▸ arr ⋆ (lstT (bvRange a n)) (bvar 0 (a + n))
+  mmArgs (act a n b)  y Tel = actArgs a n b
   mmArgs (rsd k sh n) y Tel = rargs k sh n y Tel
   mmArgs (dz b)       y Tel = Des.DesConstruction.args K MF dz b y Tel
 
   mmRes : MF → Nat → Ctx → Ty
   mmRes (old b)      y Tel = res b y Tel
   mmRes (lst k)      y Tel = ⋆
-  mmRes (act a n b)  y Tel =
-    arr ⋆ (lstT (bvRange 0 a ++ bvRange a n ++ bvRange (a + n + 1) b))
-          (lstT (bvRange 0 a ++ bvar 0 (a + n) ∷ bvRange (a + n + 1) b))
+  mmRes (act a n b)  y Tel = actRes a n b
   mmRes (rsd k sh n) y Tel = rres k sh n y Tel
   mmRes (dz b)       y Tel = Des.DesConstruction.res K MF dz b y Tel
 

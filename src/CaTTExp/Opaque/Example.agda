@@ -88,7 +88,7 @@ module Instance
     module _ (bodyMarks : ∀ m → T (elem m (M n)) → T (markEx M Δₙ m b))
              (body : Δₙ B.⊢tm b ∶ Bₙ) where
 
-      markUnf : MarkUnf
+      markUnf : MarkUnfOcc
       markUnf {Γ} {var i} {m} _ h = subst (λ X → T (elem m X)) (sym (entry-unf Γ i)) h
       markUnf {t = coh _ _ _} _ ()
       markUnf {Γ} {hd j σ} {m} (g , _) h with j ==ℕ n in q
@@ -100,7 +100,7 @@ module Instance
                        ∀ {Γ t A} → T (nfCtx n Γ) → T (nfTm n t) → T (nfTy n A) →
                        Γ E.⊢tm t ∶ A → Γ B.⊢tm t ∶ A
       conservativeEx wfi nfi nfΔ nfB =
-        conservative wfi (Base.markSub I) nfi nfΔ nfB body markUnf
+        conservative wfi (Base.markSub I) nfi nfΔ nfB body (occ⇒MarkUnf markUnf)
 
 ------------------------------------------------------------------------
 -- A closed instance: the hypotheses can all be met, in a case that uses
@@ -126,7 +126,7 @@ module Closed where
   module E₀ = Typ Mark psT sideT (markEx M₀) ((Δ₀ , ⋆) ∷ [])
   module B₀ = Typ Mark psT sideT (markEx M₀) []
   module BS₀ = Sb Mark psT sideT (markEx M₀) []
-  open Cons Mark psT sideT (markEx M₀) [] Δ₀ ⋆ (var 0) using (NFI; tm')
+  open Cons Mark psT sideT (markEx M₀) [] Δ₀ ⋆ (var 0) using (NFI; tm'; occ⇒MarkUnf)
 
   body₀ : Δ₀ B₀.⊢tm var 0 ∶ ⋆
   body₀ = B₀.var-wf (B₀.▸-wf B₀.ε-wf (B₀.⋆-wf B₀.ε-wf)) refl
@@ -146,7 +146,7 @@ module Closed where
 
   -- … and its unfolding in the base system
   dB : Δ₀ B₀.⊢tm var 0 ∶ ⋆
-  dB = tm' wfi₀ (Base.markSub []) nfi₀ tt tt body₀ (markUnf (λ m h → h) body₀) dE
+  dB = tm' wfi₀ (Base.markSub []) nfi₀ tt tt body₀ (occ⇒MarkUnf (markUnf (λ m h → h) body₀)) dE
 
   -- the head application fills an entry marked 7, by (opq-mark)
   dM : Δ₀ E₀.⊢sub ⟨⟩ ,ₛ hd 0 (⟨⟩ ,ₛ var 0) ∶ Δ₀

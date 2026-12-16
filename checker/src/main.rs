@@ -5,6 +5,7 @@ mod parse;
 mod pasting;
 mod stats;
 mod agda;
+mod kexport;
 mod dagx;
 mod insert;
 mod fill;
@@ -44,10 +45,12 @@ fn real_main() -> i32 {
     let lam_inv = !args.iter().any(|a| a == "--no-lam-inv");
     let agda_out = args.iter().position(|a| a == "--agda").and_then(|i| args.get(i + 1).cloned());
     let mut export = agda::Export::new();
+    let kagda_out = args.iter().position(|a| a == "--agda-kernel").and_then(|i| args.get(i + 1).cloned());
+    let mut kexport = kexport::KExport::new();
     let dag_dir = args.iter().position(|a| a == "--dagjson").and_then(|i| args.get(i + 1).cloned());
     let mut sources: Vec<String> = vec![];
     let mut all_ok = true;
-    for (fi, f) in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && (args[*i - 1] == "--agda" || args[*i - 1] == "--dagjson"))).map(|(_, a)| a).enumerate() {
+    for (fi, f) in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && (args[*i - 1] == "--agda" || args[*i - 1] == "--agda-kernel" || args[*i - 1] == "--dagjson"))).map(|(_, a)| a).enumerate() {
         let path = std::path::Path::new(f);
         let mut el = elab::Elab::new(path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
         el.ck.lam_inv = lam_inv;
@@ -105,6 +108,16 @@ fn real_main() -> i32 {
             }
             for (label, vs, _, w) in el.checks.clone() {
                 export.marks(&mut el.ck, &prefix, &label, &vs, w);
+            }
+        }
+        if kagda_out.is_some() {
+            if agda_out.is_none() {
+                sources.push(f.clone());
+            }
+            let prefix = format!("f{}", fi);
+            kexport.begin_file();
+            for (label, vs, a, w) in el.checks.clone() {
+                kexport.check(&mut el.ck, &prefix, &label, &vs, a, w);
             }
         }
         if md {
@@ -211,6 +224,16 @@ fn real_main() -> i32 {
             "wrote {}: {} heads, {} accepted, {} mark claims ({} checks skipped: context not pure)",
             out, export.n_heads, export.n_accepted, export.n_marks, export.n_mark_skipped
         );
+    }
+    if let Some(out) = kagda_out {
+        let stem = std::path::Path::new(&out).file_stem().unwrap().to_string_lossy().to_string();
+        std::fs::write(&out, kexport.module(&stem, &sources)).expect("cannot write the Agda module");
+        eprintln!("wrote {}: {} checks, {} inv claims; not exported: {:?}", out, kexport.n_checks, kexport.n_marks, kexport.skipped);
+        if std::env::var("KEXPORT_VERBOSE").is_ok() {
+            for (l, w) in &kexport.skipped_items {
+                eprintln!("  skipped {}: {}", l, w);
+            }
+        }
     }
     if all_ok { 0 } else { 1 }
 }

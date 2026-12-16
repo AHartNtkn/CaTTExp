@@ -82,15 +82,15 @@ _ = refl
 introAt : Nat → Ctx → Tm → Tm → Tm
 introAt n Tb V k with baseOf n Tb
 ... | just b  = bnd sIntro n (introTelOf Tb b V k) ⟨⟩
-... | nothing = one
+... | nothing = bvar 0 0
 
 epsAt epsIAt : Nat → Ctx → Tm → Tm → Tm
 epsAt n Tb V k with baseOf n Tb
 ... | just b  = bnd sEps n (introTelOf Tb b V k) ⟨⟩
-... | nothing = one
+... | nothing = bvar 0 0
 epsIAt n Tb V k with baseOf n Tb
 ... | just b  = bnd sEpsI n (introTelOf Tb b V k) ⟨⟩
-... | nothing = one
+... | nothing = bvar 0 0
 
 -- ⟨g⟩ typed, ⟨h⟩ rejected.
 _ : tyOf Γ (introAt 0 TbC G g) ≡ just (arr ⋆ G CoreL)
@@ -137,6 +137,10 @@ _ : is-just (tyOf Γθ θι) ≡ true
 _ = refl
 
 _ : mark Γθ minv θι ∷ mark Γθ minv θ ∷ [] ≡ true ∷ true ∷ []
+_ = refl
+
+-- the hook gives θ ▹ ι inv by itself
+_ : SC.subMarksOf θι ≡ minv ∷ []
 _ = refl
 
 ------------------------------------------------------------------------
@@ -229,7 +233,7 @@ _ = refl
 lawAt : SKind → Nat → Ctx → Tm → Tm → Tm
 lawAt k n Tb V h′ with baseOf n Tb
 ... | just b  = bnd k n (introTelOf Tb b V h′) ⟨⟩
-... | nothing = one
+... | nothing = bvar 0 0
 
 _ : is-just (tyOf Γ (lawAt sEpsL 0 TbC G g)) ∷ is-just (tyOf Γ (lawAt sEpsR 0 TbC G g))
   ∷ is-just (tyOf Γ (lawAt sEpsL 1 TbL G g)) ∷ is-just (tyOf Γf (bnd sEtaL 0 etaTel ⟨⟩))
@@ -242,8 +246,9 @@ _ = refl
 
 -- they and ε, η are inv; intro is not
 _ : mark Γ minv (lawAt sEpsL 0 TbC G g) ∷ mark Γf minv (bnd sEtaR 0 etaTel ⟨⟩)
-  ∷ mark Γ minv (epsAt 0 TbC G g) ∷ mark Γ minv (introAt 0 TbC G g) ∷ []
-  ≡ true ∷ true ∷ true ∷ false ∷ []
+  ∷ mark Γ minv (epsAt 0 TbC G g) ∷ mark Γf minv (bnd sEta 0 etaTel ⟨⟩)
+  ∷ mark Γ minv (introAt 0 TbC G g) ∷ []
+  ≡ true ∷ true ∷ true ∷ true ∷ false ∷ []
 _ = refl
 
 -- a law at a telescope that is not ε's is rejected

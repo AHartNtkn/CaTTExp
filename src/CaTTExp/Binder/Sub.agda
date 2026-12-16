@@ -28,7 +28,8 @@
 --   η-laws   (as η)                            η ∗ η⁻ ⇛ 1, η⁻ ∗ η ⇛ 1
 --   mk_n     (⋆)^ms                            as in Comprehension
 --
--- every former of a profile with n levels carrying selector n.
+-- every SUB former except mk (whose selector is a dimension) carrying
+-- selector n for a profile with n levels.
 --
 -- SUB-uni's premises are telescope entries typed by the KERNEL's mark
 -- parameter (as FULL's, through the mark ascription mk):
@@ -62,7 +63,7 @@
 -- Scope and honesty notes.
 --   * intro, ε, ε⁻ and their laws are on maps only: the (higher)
 --     clause (k-cells between maps, premises at W ⊗ Dᵏ) is not encoded
---     (ledger S64(c⁗)(ii″), open). η, η⁻ are on maps.
+--     (ledger S64(c⁗)(ii‴), open). η, η⁻ are on maps.
 --   * Only built-in closed marks (sublists of [inv]) are accepted.
 --   * SUB-η's result type mentions ⟨ι ∘ f⟩, whose premises are not
 --     judged when η is typed (the checker does not check result types);

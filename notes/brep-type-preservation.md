@@ -18,6 +18,7 @@ The proof is by induction on the INIT derivation.
    - tr commutes with substitution and with opening: tr(A[σ]) = (tr A)[tr σ], and tr(opTy n ts A) = opTy n (tr ts) (tr A). This is a syntactic induction.
    - tr fixes binder-free syntax, so cattSide and checkPs hold of tr Δ, tr A exactly when they hold of Δ, A. INIT's side condition already rejects binders in coherence types, as `CohHeadFree` shows.
    - Marks are preserved. Under varMark, tr fixes variables.
+   - The first fact is not purely structural. tr sends a binder occurrence to trB b y (tr Δ) (tr ts), which computes its image from Δ and ts (`j1Cell`, `j2`, `genOp`). So tr commutes with substitution only if every image construction commutes with substituting the parameters: trB b y (Δ[σ]) (ts[σ]) = (trB b y Δ ts)[σ]. This is the translation's analogue of BinderLaws' args-stable, and it is the first lemma to prove (2026-12-16 refinement). For map-only Δ it is a finite set of constructions (allX, genOp, legX, β at a map body, j2, uY), each built from Δ's entries by opening and Cyl, which commute with σ by `CylLaws`.
 2. **The binder rule**, one lemma per former. Each lemma is stated in the argument context: assume Γ ⊢ tr ts : tr(bargs b y Δ). Then Γ ⊢ trB b y (tr Δ) (tr ts) : tr(bres b y Δ opened at ts).
    - μ ↦ ∀Δ.X_k: Brep's ∀ rule, plus positivity of tr Δ.
    - η ↦ Λ(S(π) ; o): Brep's Λ rule. For map-only Δ the body is π_j ; o (S a sort) or o (S free of Δ).

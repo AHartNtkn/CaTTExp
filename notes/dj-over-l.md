@@ -145,6 +145,17 @@ Cancellability of h(λ) would close the argument directly. The next paragraph av
 
 By (b) and (a), n is invertible. With reduction 1, h is strongly cocartesian. The inputs are ℓ's 2-functoriality, including its action on 2-cells of the comma, the 2-dimensional cocartesian property from (♮), and the structure of the hom-adjunction. No interchange with a non-invertible factor is used. Points to check: the description of the hom-adjunction in (a) for a lax adjunction in 2-Cat_lax; ε ≅ ε^♮ in general (reduction 1); and that the 2-dimensional cocartesian property follows from (♮)'s equivalence of marked hom-categories. In the posetal case (d) is reduction 3's equality, and the argument specialises to Theorem 5.1. **Status: sketch, unchecked.**
 
+### 5.2 Does CF-L⁻ imply CF-L? (in-house, 2026-12-16)
+
+CF-L⁻ is CF-L without the clause "ε restricts to ε^♮" (spec §9.2). Fix z : x → Y in E, put y := r z and χ := ℓ(y), and write ε_z = (1, ε̄, Σ_ε) and ε^♮_z = (1, ε̄^♮, Σ^♮) with Σ^♮ invertible.
+
+1. **ε_z pseudo ⟺ CF-L at z.** If Σ_ε is invertible, then ε_z lies in the marked hom, where both ε_z and ε^♮_z represent r (the lax universal property restricts). So ε_z ≅ ε^♮_z. Conversely, CF-L makes ε_z pseudo.
+2. **Σ_ε is split epi.** The lax hom-adjunction r ⊣ Φ (Φ = ε_z ∘ ℓ(–)) applied to the pseudo square ε^♮_z gives β : ε̄^♮ ⇒ ε̄ over the identity, with Σ_ε ∘ βχ = Σ^♮. So s := βχ ∘ (Σ^♮)⁻¹ is a section of Σ_ε, and δ := s ∘ Σ_ε is an idempotent endo-cell of ε̄χ with Σ_ε ∘ δ = Σ_ε.
+3. **Reduction.** CF-L holds at z iff δ = 1. If δ = δ′χ for some δ′ : ε̄ ⇒ ε̄ over the identity, then uniqueness in the lax universal property (V = ε_z itself) gives δ′ = 1, so δ = 1. So CF-L⁻ ⇒ CF-L as soon as precomposition with cocartesian cells is *full* on endo-cells over identities. (♮) gives fullness only for *invertible* cells, because the marked hom-equivalence sees only pseudo squares. The non-invertible idempotent δ is exactly what it cannot lift. In the locally posetal case every endo-cell is an identity, which is `ε≡ε♮`.
+4. **A failed counterexample.** Over C = D¹, take objects x, T, T′, a cocartesian χ : x → T, and g, g′ : T → T′ with β : g ⇒ g′, ζ : g′ ⇒ g, ζβ = 1. Add one non-whiskered cell Σ : g′χ ⇒ gχ with Σ ∘ βχ = 1 and Σ ≠ ζχ. Then (1, g′, Σ) has the lax universal property at z = gχ, while ε^♮_z = (1, g, 1) does not. But the lax counit then fails to exist at z′ = g′χ: the idempotent βχ ∘ Σ of g′χ is not a whiskering and admits no factorization. So the cell that would break CF-L also breaks CF-L⁻ elsewhere. This suggests an argument: apply the lax universal property at z₂ := ε̄χ, whose counit has the same ℓ(r z₂) = χ, to the lax square (1, ε̄, δ). Not yet closed. The naturality cells of ε at the squares (1, 1, Σ_ε) : z₂ → z and (1, 1, s) : z → z₂ compose to the identity on ε̄_z, which is one half of what is needed.
+
+Status: open. CF-L (with the clause) is the definition in use. The question is Question 1 of `conjectures/outbox/fibrations-with-lax-interchange.md`.
+
 **What is not derived.** Riehl–Verity's statement that Fun^cc_C(a ↓ C, E) → E_a is an equivalence on the full lax hom is false (§4.1); the right statement is DJ-uni_L's, with pseudo squares. Whether the lax hom has the pseudo extension as a terminal object in general (as in §4.1) is not claimed.
 
 ## 6. Downstream over L

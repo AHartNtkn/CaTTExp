@@ -144,4 +144,44 @@ Proposition 1 needs (O-all) as an axiom. The question that separates "uniform L 
 | S49(g): weak model class, V's leastness | thread "Remove vestigial design elements"; outbox prompt ready |
 | E15(a), S37(a), S37(e′) | ORPH (thread "Take over orphaned invertibility and colimit items") |
 | S3a: F_V checker in all degrees | KERN, with thread "Build a runnable kernel checker and dogfood proofs" |
-| How `ord` marks are supplied (default, inference, sections) | spec walkthrough, Q3.3 (existing) |
+| How `ord` marks are supplied (default, inference, sections; Option E added, §7) | spec walkthrough, Q3.3 (existing) |
+| Opt-in strict associators and units at `ord` objects (§7.2) | spec walkthrough, Q0.3 (Anthony's answer stands; fact recorded) |
+
+## 7. Second review: "the default is backwards" (2026-12-16)
+
+A second set of review notes (shared by Anthony, who thinks they are right) raises the same point more sharply. Uniform L charges a large tax in kernel complexity, algorithms and usability to support objects with directed internal interchange. Those objects do not occur in 𝒦. If every normal user has to tag objects `ord` to do ordinary category theory, the default is backwards. The notes also observe that Q0.3 (no semistrict surface) was driven by uniform L, and would reopen under two-tier L.
+
+### 7.1 Where the default lives
+
+Every item of the tax is confined to heads with an unmarked object (§2), so the argument is about **which objects are unmarked by default**. That is a surface question, not a kernel one. There are three arrangements, all on the same kernel judgments.
+
+- **A. Two-tier kernel.** Uniform L plus (O-all) (Proposition 1). Every object is `ord`, and there is no way to say otherwise.
+- **B′. Uniform kernel, unmarked by default.** The current spec, with Q3.3's inference (Option B there) adding the weakest marks a proof needs. The elaborator works in F_V and has to decide, while elaborating, whether an object must be assumed `ord`. Insertion and `inv` then run in the semi-decidable regime until it does.
+- **E. Uniform kernel, `ord` by default, generalize afterwards.** The surface writes `^ord` on every object binder unless the user writes `^lax` (or `^iord`, `^split`). Elaboration, insertion and `inv` run entirely in the two-tier fragment: the certified 𝔉 checker, the exact top-row test, and insertion that is complete where two-tier's is. An optional, non-blocking pass then tries to drop each `ord` mark the finished term does not use, by re-checking the term in the kernel with that mark removed. That is inference (Option B) run as a downward search *after* elaboration, not during it.
+
+*Worked example 1, an ordinary lemma.* Let C be a monoidal object and a, b : 1 ⇒ 1. Lemma: a ∗ b ≅ b ∗ a (Eckmann–Hilton).
+- A: no annotation, proved by one coherence.
+- E: no annotation. The elaborated statement reads `(C : ⋆)^ord`. The generalization pass tries to drop the mark, finds that EH₂ ∘ EH₁ needs inverses, tries `iord`, succeeds, and reports the lemma at `(C : ⋆)^iord`.
+- B′: no annotation, but the elaborator must discover during insertion that the gap is directed and that `iord` closes it.
+
+*Worked example 2, a lemma about a lax object.* Functors into a lax 𝒦 (spec Q0.3's example: (F₂ ; F₃) ; H against F₂ ; (F₃ ; H) with H : F → 𝒦).
+- A: cannot be stated about a non-`ord` 𝒦.
+- E: the user writes `(𝒦 : ⋆)^lax`. The associator is an equal-image gap, inserted in every row (Prop. 5.4).
+- B′: no annotation.
+
+*Worked example 3, ℕ and ℤ.* These are `trunc ≤ 1`, so they are `ord` in every arrangement, with no annotation and no difference.
+
+**What separates A from E.** Exactly two things. (i) S61: under E, objects formed by ⊗ or glue from `ord` inputs are `ord` only once S61 supplies the clauses. Until then, heads at such objects drop to the F_V path (or are refused by a v0.1 that implements only the fragment). Under A they are `ord` by axiom. (ii) Under A, the generalization pass and the `^lax` escape do not exist, and theorems hold only in two-tier models.
+
+**What separates E from B′.** Statements end up the same, since both report the weakest marks the proof uses. The difference is the order. E elaborates in the decidable fragment and generalizes afterwards with kernel re-checks, each a plain kernel call. B′ elaborates in F_V and specializes when it gets stuck, which puts the semi-decidable searches (COH-cert, directed insertion) on the critical path of every ordinary proof.
+
+So the evidence does support the review's practical claim: an unmarked default makes the proof assistant pay the F_V costs on ordinary mathematics. Point 1 of §0 still holds, though: fixing the default does not require a kernel change. Under E, users see exactly A's behaviour, except that ⊗ and glue wait on S61, plus an opt-in escape to lax objects. I have added E to spec §3.8 Q3.3 as an option with this comparison.
+
+### 7.2 Semistrict surface (Q0.3)
+
+The notes say Q0.3 would reopen under two-tier L. The relevant fact holds already, in either kernel. ≈_{A,U} is conservative over the Gray kernel 𝔉 in every finite context and degree (R1.222, `conjectures/answered/semistrict-surface-conservativity-r4-2026-12-14.md` §2). It fails only over V and the partial Gray quotients (degrees 5–6; `Surface/SemistrictCounterexampleA.agda`). A context whose objects are all `ord` is, by Proposition 1, a two-tier context. So strict associators and units are conservative there, and spec Q0.3 already lists this ("strict associators and units only where every object is `ord`"). Anthony's answer to Q0.3 (insertion, no definitional strictness) was made knowing that, and it is a preference, not a consequence of the kernel. What changes under arrangement E or A is the *reach* of the option: with `ord` as the default, "where every object is `ord`" means every development that does not write `^lax`. One case is still open in both kernels: a context mixing `ord` and lax objects, with strictness applied only at heads whose objects are all `ord`. Conservativity there needs E15(a)'s mixed quotient and is not covered by R1.222. I've added this fact to Q0.3 without changing Anthony's answer.
+
+### 7.3 Points 4 and 3 of the second notes, as they bear on this comparison
+
+- *split_F (point 4).* `split_F` is a uniform-L device: it constrains inner crossings at non-`ord` objects, and `ord` implies every `split_F`. Under A it disappears. Under E it is reachable only through `^split`, so ordinary users never see it. Whether the kernel should expose the parametric family or a single `split` is a separate design question, not settled here.
+- *Term size (point 3)* is the same in both kernels on the `ord` fragment, since the terms are the same (Proposition 1). It belongs to the checker and sharing work (E9, thread "Build a runnable kernel checker and dogfood proofs").

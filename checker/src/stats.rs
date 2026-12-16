@@ -18,6 +18,8 @@ pub struct ItemResult {
     pub micros: u128,
     pub heads: u64,
     pub inserted: u64,
+    pub holes: u64,
+    pub lifts: u64,
     pub infer_calls: u64,
 }
 
@@ -188,6 +190,8 @@ pub fn measure(
         micros: elapsed.as_micros(),
         heads: ck.cnt.heads_checked - c0.heads_checked,
         inserted: ck.cnt.inserted - c0.inserted,
+        holes: ck.cnt.holes - c0.holes,
+        lifts: ck.cnt.lifts - c0.lifts,
         infer_calls: ck.cnt.infer_calls - c0.infer_calls,
     }
 }

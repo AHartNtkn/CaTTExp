@@ -13,7 +13,7 @@ pub fn lex(src: &str) -> Result<Vec<(Tok, usize)>, String> {
     let cs: Vec<char> = src.chars().collect();
     let mut i = 0;
     let mut line = 1;
-    let syms = [":=", "->", "(", ")", "[", "]", "{", "}", ",", ":", ";", "|", "*", "^"];
+    let syms = [":=", "->", "=>", "?", "(", ")", "[", "]", "{", "}", ",", ":", ";", "|", "*", "^"];
     while i < cs.len() {
         let c = cs[i];
         if c == '\n' {
@@ -114,6 +114,11 @@ pub enum Expr {
     Sub(String, Vec<Expr>, usize),
     Lim(Vec<Binder>, Vec<Expr>),
     Mu(Vec<Binder>),
+    /// `?`: a hole, filled by the untrusted filler (fill.rs) at its type
+    Hole(usize),
+    /// `match B { e => t | … }`: a map out of the initial model B given by
+    /// its values on B's operations (Q7.2), elaborated to rec(B; A, t, …)
+    Match(Box<Expr>, Vec<(String, Expr)>, usize),
 }
 
 #[derive(Clone, Debug)]
@@ -364,6 +369,27 @@ impl Parser {
             }
             return Ok(Expr::Lim(ctx, g.into_iter().next().unwrap()));
         }
+        if self.is_sym("?") {
+            self.pos += 1;
+            return Ok(Expr::Hole(line));
+        }
+        if self.is_id("match") {
+            self.pos += 1;
+            let b = self.expr()?;
+            self.expect("{")?;
+            let mut cl = vec![];
+            while !self.is_sym("}") {
+                if self.is_sym("|") {
+                    self.pos += 1;
+                }
+                let n = self.ident()?;
+                self.expect("=>")?;
+                let e = self.expr()?;
+                cl.push((n, e));
+            }
+            self.pos += 1;
+            return Ok(Expr::Match(Box::new(b), cl, line));
+        }
         if self.is_id("Mu") {
             self.pos += 1;
             self.expect("{")?;
@@ -411,7 +437,13 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
                 idents_expr(x, out);
             }
         }
-        Expr::Mu(_) => {}
+        Expr::Mu(_) | Expr::Hole(_) => {}
+        Expr::Match(b, cl, _) => {
+            idents_expr(b, out);
+            for (_, x) in cl {
+                idents_expr(x, out);
+            }
+        }
     }
 }
 

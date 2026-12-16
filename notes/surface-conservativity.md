@@ -282,6 +282,8 @@ The original conjecture, kept for reference:
 
 Details and check status: [answered file](conjectures/answered/semistrict-surface-conservativity-partial-2026-11-24.md).
 
+**Image equality where it does hold (2026-12-16, `strict-surface-two-tier.md`).** By Corollary 3.4 and the Gray relative-coherence answers (`conjectures/answered/gray-catt-relative-coherence-steiner{,-r2}-2026-12-14.md`), ≡_𝔉 over two-tier L is conservative at Γ through dimension n iff ELid holds at Γ below n. ELid₀₋₂ holds in every finite context, so ≡_𝔉 is conservative through dimension 3 everywhere; in every dimension it is conservative exactly at contexts with η_Γ ∈ W_O (finite globular, one-cut strong-Steiner, single-suspension cylinders and cocones among them). Every binary relation inside ≡_𝔉 (≈_{A,U,I⁺}, wide ≈_{A,U}) inherits this.
+
 ### 4.4 Classification by subsets of {associators, unitors, interchange} (question raised by Anthony, 2026-11-22)
 
 Write S ⊆ {A, U, I} for the laws made definitional, with ≈_S as in §1.2. Conservativity (Definition 2.1) is **downward closed** in S: if S′ ⊆ S, then ≈_{S′} ⊆ ≈_S. So every S′-surface derivation is an S-surface derivation, and conservativity for S gives it for S′. The classification is therefore determined by the maximal conservative subsets.

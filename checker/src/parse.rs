@@ -122,6 +122,9 @@ pub enum Item {
     Coh { name: String, ctx: Vec<Binder>, ty: Type, line: usize, expect_fail: bool },
     Let { name: String, ctx: Vec<Binder>, ty: Option<Type>, body: Expr, line: usize },
     Check { ctx: Vec<Binder>, ty: Type, body: Expr, line: usize, expect_fail: bool, label: Option<String> },
+    /// `section S (assumptions)` … `end S` (spec Q3.3 option D)
+    Section { name: String, ctx: Vec<Binder>, line: usize },
+    End { name: String, line: usize },
 }
 
 pub struct Parser {
@@ -225,6 +228,15 @@ impl Parser {
                 let body = self.expr()?;
                 Ok(Item::Check { ctx, ty, body, line, expect_fail: kw == "fail", label })
             }
+            "section" => {
+                let name = self.ident()?;
+                let ctx = self.ctx()?;
+                Ok(Item::Section { name, ctx, line })
+            }
+            "end" => {
+                let name = self.ident()?;
+                Ok(Item::End { name, line })
+            }
             _ => Err(format!("line {}: unknown item '{}'", line, kw)),
         }
     }
@@ -281,11 +293,11 @@ impl Parser {
                 _ => return Err(format!("line {}: linv needs a number p ≥ 1", line)),
             },
             "grpd" => match self.next() {
-                Some(Tok::Num(n)) => MarkAtom::Grpd(n as u32),
-                _ => return Err(format!("line {}: grpd needs a number", line)),
+                Some(Tok::Num(n)) if n >= 1 => MarkAtom::Grpd(n as u32),
+                _ => return Err(format!("line {}: grpd needs a number k ≥ 1 (spec §3.2)", line)),
             },
             "trunc" => match self.next() {
-                Some(Tok::Num(n)) => MarkAtom::Trunc(n as i32),
+                Some(Tok::Num(n)) if n >= -2 => MarkAtom::Trunc(n as i32),
                 _ => return Err(format!("line {}: trunc needs a number", line)),
             },
             _ => return Err(format!("line {}: unknown mark '{}'", line, s)),
@@ -374,5 +386,38 @@ impl Parser {
             return Ok(Expr::Sub(name, g.into_iter().next().unwrap(), line));
         }
         Ok(Expr::Id(name, line))
+    }
+}
+
+/// Free identifiers of an expression (names that may refer to variables).
+pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
+    match e {
+        Expr::Id(n, _) => out.push(n.clone()),
+        Expr::App(_, gs, _) => {
+            for g in gs {
+                for x in g {
+                    idents_expr(x, out);
+                }
+            }
+        }
+        Expr::Sub(_, xs, _) => {
+            for x in xs {
+                idents_expr(x, out);
+            }
+        }
+        // diagram and positive contexts are closed; θ is not
+        Expr::Lim(_, xs) => {
+            for x in xs {
+                idents_expr(x, out);
+            }
+        }
+        Expr::Mu(_) => {}
+    }
+}
+
+pub fn idents_ty(t: &Type, out: &mut Vec<String>) {
+    if let Type::Arr(a, b) = t {
+        idents_expr(a, out);
+        idents_expr(b, out);
     }
 }

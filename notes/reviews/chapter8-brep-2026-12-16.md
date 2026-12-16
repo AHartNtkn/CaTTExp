@@ -198,3 +198,81 @@ So "Φ_T Ψ_T ≅ 1 and Ψ_T Φ_T ≅ 1 at level 0" holds as a statement about c
 
 **Open items** (owner: author thread "Settle chapter 8's multimap judgment"):
 - **S49(f)‴** the level-1 time-slot reading. Either adopt (a), or attempt (b) and send it to the outbox if it stalls. Until then GB-probe at disk pairs stays.
+
+---
+
+## Addendum 3: check of §7.9, GB-probe from (a′) (PR 1013)
+
+*Thread "Check GB-probe derivation from (a′)", 2026-12-16. This reviewer did not write §7.9. Inputs read: `chapter8-brep.md` §7.4–7.9, Addenda 1–2 above, `unified-engine.md` §5.3 (Lemma U4.6, its independent check and Conjecture U4.6-L), R1 Part VII (`conjectures/answered/gray-catt-relative-coherence-steiner-2026-12-14.md`), spec §8.1 and §8.3, `src/CaTTExp/Gray/Biclosed/Rows.agda` (template gaps), `tools/suspended_disk_tensor_one_cut.py`.*
+
+| Item | Verdict |
+|---|---|
+| Step 1: the §7.4 step 5 comparison in the one hom 𝒦(⊤, T) | **Passes**, for every m, n. |
+| Step 2, Lemma C | **Passes** at argument level, with one step made explicit (below). |
+| Step 2, gap 2 (lax goals) through the left row | **Passes** at argument level, same proviso. |
+| Step 2, gap 0 and level 0 through the right row | **Does not pass as written.** Two separate problems. The repair below uses only steps already checked. |
+| Conclusion: (a′) derives GB-probe at every disk pair | **Passes with the repair.** |
+
+### B.1 Step 1 passes
+
+- **Why §7.7's test was the wrong one.** A (Dᵐ ⊗ Dⁿ)-diagram in T is a model of Δ_{Dᵐ⊗Dⁿ}. That context places Dᵐ ⊗ Dⁿ in 𝒦(⊤, X): the vertices of Dᵐ ⊗ Dⁿ are 1-cells ⊤ → X, not objects. The family built from L_n's horn data lives in the same hom once the whiskers by 1_T are removed. (Those unitors sit in a sink extension, so 𝔉 = F there and they are coherences with identity image.) §7.7 ran the one-cut test with the vertices as objects. Addendum A.3 already placed both contexts in one hom, so §7.9 corrects the test, not the setting.
+- **The class.** Write the two contexts with o in place of ⊤. Both are sink extensions of B = {o} at X in the sense of R1 Part VII §1: the only 0-variables are o and X, and every positive-dimensional variable has 0-source o and 0-target X. The exact theorem is Part VII Theorem 6.1, the sink case of Theorem 6.6. Its EL/FULL conclusion needs F(Δ) = ν(K) with K strong Steiner on the declared variables. Σ(λDᵐ ⊗ λDⁿ) is strong Steiner: tensor (AM Prop. A.3) and suspension. For the assembled context, θ identifies the generators of the two free strict ω-categories. Re-run `python3 tools/suspended_disk_tensor_one_cut.py 5`: `ok` for every m, n ≤ 5. The note says ≤ 5, but the script's default is 4, so the bound must be passed as an argument.
+- **Lemma U4.6 in 𝔉 form.** Its inputs are FULL and EL on both contexts, θ an isomorphism of 𝔉-images, and substitutions fixing the parameters. By Part VII Lemma 2.1, 𝔉 = F on sink extensions, so θ needs no orientation check beyond the level-0 transposition that Addendum A.3 passed. The base-preserving substitutions of Theorem 4.1 fix o and X, which is Fix 2 of the U4.6 check. Substituting o := ⊤ afterwards acts uniformly. So μ(Δ_{A_{m,n}}) ≃ ⟦Dᵐ ⊗ Dⁿ⟧ at every level, for every m, n.
+- **Inherited dependency.** Part VII's verification read Theorem 6.1/6.6 for structure only (its verification notes). §7.9 lists "the one-cut theorem of R1" among its dependencies, which is right.
+
+### B.2 Lemma C and the gap-2 route pass, with one step made explicit
+
+- **Lemma C.** Lemma C is about the unary hom 𝒦(⟦Dᵐ⟧, A) and its globular cells, which sit at the rightmost gap of (⟦Dᵐ⟧ ▸ A). Each link is unary: INIT's higher clause into A/⟦Dʲ⟧, κ_j (with Lemma EP), the horn form, and step 1. The face maps A/⟦Dʲ⟧ → A/⟦Dʲ⁻¹⟧ commute with κ up to unary cells. That is right.
+- **Gap 2.** The left row L keeps B's gap 2 as the rightmost gap of B″ = (⟦Dⁿ⟧ ▸ ⟦Dᵐ⟧\T). So the gap-2 goals are lax cells between unary maps, and the gap bookkeeping is right. The comparison cells are built in B″ and carried to B by L's own cut at that gap, so this does answer Addendum 2's objection at gap 2.
+- **The step to make explicit.** "Assembled over the cells c of Dⁿ ⊗ Dʲ" reads a (Dⁿ ⊗ Dʲ)-diagram in 𝒦(⊤, ⟦Dᵐ⟧\T) entry by entry. The steps are:
+  - the left and unit rows give 𝒦(⊤, ⟦Dᵐ⟧\T) ≃ 𝒦(⟦Dᵐ⟧, T) as ω-categories (the rows' cuts at the slot after the apex ⊤, and their naturality under L-substitutions in the slot);
+  - then Lemma C turns each entry into a (Dᵐ ⊗ D^{|c|})-diagram.
+
+  For the entries to assemble, Lemma C must be compatible with composition and whiskering in 𝒦(⟦Dᵐ⟧, T), since a diagram's boundaries are composites. That is the same kind of statement as Prop. P step 4, which was passed only as a reduction and only for pasting shapes. Dⁿ ⊗ Dʲ is not a pasting shape. The argument is the same: every link is a hom-wise universal property, natural in restriction along L-substitutions of the slot. But it should be stated, not left inside "assembled".
+
+### B.3 The gap-0 / level-0 bullet does not pass as written
+
+1. **Level 0: the comparison lands in the wrong gap.** R ∘ r ≅ E is built from cells of B′ = (⟦Dᵐ⟧ ▸ T/⟦Dⁿ⟧) between unary maps. Those are lax cells, at B′'s rightmost gap, which R carries to **gap 1 of B**, between ⟦Dᵐ⟧ and ⟦Dⁿ⟧. So the level-0 ε obtained this way, and its (GB-cut) relatives, are cells of B at gap 1. But the probe row's cut templates put the comparison at the image gap g′ of the goal: gap 0 or 2 of B, never 1. At n = 0 the template is the one at H's rightmost gap, which is **gap 2 of B** (spec §8.3; `Gray/Biclosed/Rows.agda`, `okT` and `egoal` with `g′ = rgap`). Spec §8.1's "does not depend on the gap" says when a cell is `inv`. It does not move a cell from one gap to another. Moving an invertible cell from gap 1 to gap 2 means turning an invertible oplax cell between maps ⟦Dⁿ⟧ → ⟦Dᵐ⟧\T into a lax one, and that needs exactly the mixed cells in question.
+2. **Gap 0: B′'s gap-0 cells are oplax, not hom cells.** R keeps B's gap 0 as B′'s gap 0. A cell there is (⟦Dʲ⟧, ⟦Dᵐ⟧ ▸ T/⟦Dⁿ⟧), an **oplax** j-cell between maps ⟦Dᵐ⟧ → T/⟦Dⁿ⟧ (spec §8.1). It is not a cell of 𝒦(⟦Dᵐ⟧, T/⟦Dⁿ⟧) = Hom_lax. "Every link is an equivalence of unary hom-types at every level, so E is" covers the hom cells, which are lax. Not one link of E (INIT's higher clause, κ_n, the horn form) is stated for oplax cells. Even postcomposition with κ_n⁻¹ is not enough: Lemma EP's correction cells are lax, and whiskering an oplax cell by them puts time slots at gaps 0 and 2, which is a mixed cell. So "r is an equivalence on gap-0 cells" does not follow.
+3. **Currying alone does not fix it.** Moving the gap-0 slot into the target with the left row gives level-0 goals at ⟦Dʲ⟧\T. But the comparison of a gap-0 goal is a (j+1)-cell at gap 0, and that is an element at ⟦Dʲ⁺¹⟧\T with one face b that is not in the image of r. That is Addendum 2's regress again.
+
+### B.4 Repair: read each gap as the points of one object, from both sides
+
+For both gaps, curry **all** data inputs away, so that the globular cells at that gap become the cells of 𝒦(⊤, Y) for one object Y. Then an ε at level j is a (j+1)-cell of the same ω-category, and no new target or regress appears.
+
+- **Gap 2 (this is §7.9's route, restated).** Two left-row steps with list apices (the slot stays in the apex block):
+  - (⟦Dᵐ⟧, ⟦Dⁿ⟧, ⟦Dʲ⟧ ▸ T) ≃ (⟦Dʲ⟧ ▸ Z_B), with Z_B := ⟦Dⁿ⟧\(⟦Dᵐ⟧\T);
+  - (⟦Dᵐ⊗Dⁿ⟧, ⟦Dʲ⟧ ▸ T) ≃ (⟦Dʲ⟧ ▸ Z_H), with Z_H := ⟦Dᵐ⊗Dⁿ⟧\T.
+
+  So the probe row at gap 2, at every level, says that the map r_* : Z_H → Z_B induced by p is an equivalence on 𝒦(⊤, –). Read the cells:
+  - 𝒦(⊤, Z_B): the left row turns a j-cell into a lax j-cell of maps ⟦Dⁿ⟧ → ⟦Dᵐ⟧\T. Lemma C at ⟦Dᵐ⟧\T, then the step of B.2, gives (Dᵐ ⊗ (Dⁿ ⊗ Dʲ))-diagrams.
+  - 𝒦(⊤, Z_H): a j-cell is a lax j-cell of maps ⟦Dᵐ⊗Dⁿ⟧ → T. Lemma C with Dᵐ ⊗ Dⁿ in place of Dᵐ gives ((Dᵐ ⊗ Dⁿ) ⊗ Dʲ)-diagrams.
+
+  Step 1 compares the two families level by level: both are suspended strong Steiner sink extensions with the same strict image. That gives the ω-category equivalence, and L ∘ r ≅ E″ by §7.9's three unary cells. **Level 0** is the case j = 0 together with the 1-cells of 𝒦(⊤, Z_B), which are gap-2 cells of B. So the n = 0 template's ε comes out at gap 2, as the template requires.
+- **Gap 0 (replaces §7.9's gap-0 bullet).** Two right-row steps with list apices:
+  - (⟦Dʲ⟧, ⟦Dᵐ⟧, ⟦Dⁿ⟧ ▸ T) ≃ (⟦Dʲ⟧ ▸ Y_B), with Y_B := (T/⟦Dⁿ⟧)/⟦Dᵐ⟧;
+  - (⟦Dʲ⟧, ⟦Dᵐ⊗Dⁿ⟧ ▸ T) ≃ (⟦Dʲ⟧ ▸ Y_H), with Y_H := T/⟦Dᵐ⊗Dⁿ⟧.
+
+  So the gap-0 goals say that r^* : Y_H → Y_B is an equivalence on 𝒦(⊤, –). Read the cells:
+  - 𝒦(⊤, Y_B), **through (a′) twice**:
+    - κ_m at T/⟦Dⁿ⟧ and the image of κ_n under L_m (a limit, so it preserves equivalences) give Y_B ≃ L_m(L_n(T)), an equivalence of objects, so unary.
+    - The horn form, applied twice, reads the j-cells of its points as Tr_j data of shape (Dʲ ⊗ Dᵐ) whose entries are (Dᵏ ⊗ Dⁿ)-data. Assembled in 𝒦(⊤, T), these are ((Dʲ ⊗ Dᵐ) ⊗ Dⁿ)-diagrams.
+    - No oplax reading is needed, because the oplax j-cells of B′ are never read: they are the points of Y_B.
+  - 𝒦(⊤, Y_H), **through the left row**:
+    - By the right row, a j-cell is (⟦Dʲ⟧, ⟦Dᵐ⊗Dⁿ⟧ ▸ T). By the left row this is a map ⟦Dᵐ⊗Dⁿ⟧ → ⟦Dʲ⟧\T, and by INIT a (Dᵐ ⊗ Dⁿ)-model in ⟦Dʲ⟧\T.
+    - Its k-cell entries are k-cells of 𝒦(⊤, ⟦Dʲ⟧\T) ≃ 𝒦(⟦Dʲ⟧, T) (left and unit rows). These are lax, so Lemma C applies, with the step of B.2.
+    - Faces in j are restriction along ⟦s⟧, ⟦t⟧ in the first factor, natural.
+    - This gives (Dʲ ⊗ (Dᵐ ⊗ Dⁿ))-diagrams.
+
+  Step 1 compares the two, and r^* matches the composite by unary cells between maps Y_H → Y_B (the right row's naturality (C1), its β, and INIT-J2, as in §7.9). The gap-0 goals, with comparisons at gap 0, are then the lifts of an equivalence of ω-categories, carried to B by the right rows' cuts at gap 0, a gap they keep.
+- **What the repair uses.** Step 1 (B.1), Lemma C with the composition step of B.2, (a′) at the targets T and T/⟦Dⁿ⟧, the horn form, the rows' cuts at gaps they keep, INIT, and the three unary cells of §7.9. It uses neither a left-handed (a′) nor any cell at gap 1 of B. Gap 1 is never a goal, since a planar cut never puts the slot between the pair.
+
+### B.5 Result and open items
+
+- **§7.9's conclusion holds**, with B.3–B.4: (a′) derives the probe corolla and the probe-pair row at every disk pair, with all (GB-cut) and (GB-dcut) goals at the gaps the templates require. It is relative to §7.9's listed dependencies, plus the composition step of B.2, now stated as an explicit argument-level step. With Prop. P's reduction this covers every pair of shapes. The replacement of GB-probe by (a′) may proceed once the note is amended.
+- **Open (owner: authoring thread "Remove GB-probe from the head table"):**
+  - replace §7.9's gap-0 / level-0 bullet by B.4 (gap 0 through Y_B with (a′) twice; level 0 from the gap-2 route);
+  - state the composition step of B.2 under Lemma C;
+  - change the script bound in the text to "m, n ≤ 5 (run with argument 5)", or change the default;
+  - then make the spec change.
+- **Not a new conjecture.** Nothing here depends on an open question beyond those §7.9 already lists (S27(e′), S52(b), R1 Part VII). So nothing goes to the outbox.

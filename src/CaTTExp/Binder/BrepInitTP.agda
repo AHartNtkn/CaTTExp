@@ -320,6 +320,98 @@ lamOpC-wf {Γ} {Δ} {y} {k} {c} sc lc wf sh nc pos ky ym ks lk ly cΓ lc′ =
   wfL : (Γ ⧺ openTel n (lamTelC Δ y k c)) ⊢ctx
   wfL = subst _⊢ctx (sym E) (▸-wf wf₂ (arr-wf vy-wf vy-wf))
 
+------------------------------------------------------------------------
+-- η at an operation y : C → X_k from a constant source C = cst κ of
+-- type ⋆ (e.g. ℕ's z : ⊤ → X). As for a parameter source; a constant
+-- is typed in every context, so again no weakening.
+
+lamTelK : Ctx → Nat → Nat → K → Ctx
+lamTelK Δ y k κ = Δ ▸ tag ⋆ (bvar 0 k) ▸ tag ⋆ (cst κ) ▸ tag (arr ⋆ (cst κ) (bvar 0 k)) (bvar 0 y)
+
+lamOpK : Ctx → Nat → Nat → K → Tm
+lamOpK Δ y k κ = bnd (old (brep kLam pt)) 0 (lamTelK Δ y k κ) ⟨⟩
+
+lamK-side : ∀ Δ y k κ → (κ ==K κ) ≡ true → T (shapeOK pt) → ncells pt ≡ 1 → T (positive Δ) →
+            T (k <ℕ len Δ) → T (y <ℕ len Δ) → T (k <ℕ sorts Δ) →
+            T (bside (old (brep kLam pt)) 0 (lamTelK Δ y k κ))
+lamK-side Δ y k κ Kr sh nc pos km ym ks rewrite nc | ==ℕ-refl′ k | ==ℕ-refl′ y | Kr =
+  ∧T sh (∧T (boundOK-pos Δ pos) (∧T (∧T km (∧T tt (∧T (∧T km ym) tt)))
+    (∧T (∧T tt (∧T (∨-l (isSort-k ks)) tt)) (∧T (∧T (subst T (sym Kr) tt) (==ℕ-refl k)) tt))))
+  where
+  ∨-l : ∀ {a c} → T a → T (a ∨ c)
+  ∨-l {true} _ = tt
+  isSort-k : T (k <ℕ sorts Δ) → T (is-just (if k <ℕ sorts Δ then just k else nothing))
+  isSort-k p with k <ℕ sorts Δ
+  ... | true = tt
+
+lamK-args : ∀ Δ y k κ → (κ ==K κ) ≡ true → ncells pt ≡ 1 → bargs (old (brep kLam pt)) 0 (lamTelK Δ y k κ) ≡ ε
+lamK-args Δ y k κ Kr nc rewrite nc | ==ℕ-refl′ k | ==ℕ-refl′ y | Kr = refl
+
+lamK-res : ∀ Δ y k κ → (κ ==K κ) ≡ true → ncells pt ≡ 1 →
+           bres (old (brep kLam pt)) 0 (lamTelK Δ y k κ) ≡ arr ⋆ (cst κ) (allXt Δ k)
+lamK-res Δ y k κ Kr nc rewrite nc | ==ℕ-refl′ k | ==ℕ-refl′ y | Kr = refl
+
+-- The binder rule at η (X-free source): Λo : C → ∀Δ.X_k.
+lamOpK-wf : ∀ {Γ Δ y k κ} →
+            T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
+            (Γ ⧺ openTel (len Γ) Δ) ⊢ctx →
+            T (shapeOK pt) → ncells pt ≡ 1 → T (positive Δ) →
+            T (k <ℕ y) → T (y <ℕ len Δ) → T (k <ℕ sorts Δ) →
+            lookup Δ k ≡ just ⋆ →
+            lookup Δ y ≡ just (arr ⋆ (cst κ) (bvar 0 k)) →
+            (κ ==K κ) ≡ true → Valid κ → ty κ ≡ ⋆ →
+            Γ ⊢tm lamOpK Δ y k κ ∶ opTy 0 ⟨⟩ (arr ⋆ (cst κ) (allXt Δ k))
+lamOpK-wf {Γ} {Δ} {y} {k} {κ} sc lc wf sh nc pos ky ym ks lk ly Kr vκ tyκ =
+  subst (Γ ⊢tm lamOpK Δ y k κ ∶_) (cong (opTy 0 ⟨⟩) (lamK-res Δ y k κ Kr nc)) (bnd-wf
+    (∧T (∧T (∧T sc tt) tt) tt)
+    (∧T (∧T (∧T lc tt) tt) tt)
+    wfL (lamK-side Δ y k κ Kr sh nc pos km ym ks)
+    (subst (Γ ⊢args ⟨⟩ ∶_) (sym (lamK-args Δ y k κ Kr nc)) (⟨⟩-a (prefix-wf Γ (openTel (len Γ) Δ) wf))))
+  where
+  n = len Γ
+  m = len Δ
+  km : T (k <ℕ m)
+  km = <-trans′ k y m ky ym
+    where
+    <-trans′ : ∀ a b d → T (a <ℕ b) → T (b <ℕ d) → T (a <ℕ d)
+    <-trans′ zero    (suc b) (suc d) _ _ = tt
+    <-trans′ (suc a) (suc b) (suc d) p q = <-trans′ a b d p q
+  Γ₀ = Γ ⧺ openTel n Δ
+  vk vy C : Tm
+  vk = var (n + k)
+  vy = var (n + y)
+  C  = cst κ
+  Γ₁ = Γ₀ ▸ arr ⋆ vk vk
+  Γ₂ = Γ₁ ▸ arr ⋆ C C
+  ok-k : ∀ j → T (k <ℕ j) → opTm 0 (fresh n j) (bvar 0 k) ≡ vk
+  ok-k j p = pickOr-fresh n j k (bvar 0 k) p
+  vk-wf : Γ₀ ⊢tm vk ∶ ⋆
+  vk-wf = var-wf wf (lookup-open Γ Δ k km lk)
+  wf₁ : Γ₁ ⊢ctx
+  wf₁ = ▸-wf wf (arr-wf vk-wf vk-wf)
+  C-wf₁ : Γ₁ ⊢tm C ∶ ⋆
+  C-wf₁ = subst (Γ₁ ⊢tm C ∶_) tyκ (cst-wf wf₁ vκ)
+  wf₂ : Γ₂ ⊢ctx
+  wf₂ = ▸-wf wf₁ (arr-wf C-wf₁ C-wf₁)
+  ly′ : lookup Γ₀ (n + y) ≡ just (arr ⋆ C vk)
+  ly′ rewrite sym (ok-k y ky) = lookup-open′ Γ Δ y _ ym ly
+  vy-wf : Γ₂ ⊢tm vy ∶ arr ⋆ C vk
+  vy-wf = var-wf wf₂ (trans (lookup-pre-ext y ym) ly′)
+    where
+    lookup-pre-ext : ∀ j → T (j <ℕ m) → lookup Γ₂ (n + j) ≡ lookup Γ₀ (n + j)
+    lookup-pre-ext j p rewrite len-⧺ Γ (openTel n Δ) | len-openTel n Δ
+                             | ==-+ n j m | <-ne j m p | sym (+-suc n m) | ==-+ n j (suc m) | <-ne j (suc m) (<-s j m p) = refl
+  E : (Γ ⧺ openTel n (lamTelK Δ y k κ)) ≡ (Γ₂ ▸ arr (arr ⋆ C vk) vy vy)
+  E = trans (cong (λ a → Γ₀ ▸ arr ⋆ a a ▸ arr ⋆ C C
+                           ▸ opTy 0 (fresh n (suc (suc m))) (tag (arr ⋆ C (bvar 0 k)) (bvar 0 y)))
+                  (ok-k m km))
+            (cong₂ (λ a b → Γ₁ ▸ arr ⋆ C C ▸ arr (arr ⋆ C a) b b)
+                   (ok-k (suc (suc m)) (<-s k (suc m) (<-s k m km)))
+                   (pickOr-fresh n (suc (suc m)) y (bvar 0 y) (<-s y (suc m) (<-s y m ym))))
+  wfL : (Γ ⧺ openTel n (lamTelK Δ y k κ)) ⊢ctx
+  wfL = subst _⊢ctx (sym E) (▸-wf wf₂ (arr-wf vy-wf vy-wf))
+
+
 -- lamOpC is BrepInit's lamOp at an operation from an X-free source.
 module AtBrepInitLam
   (triBF : Ctx → Sub → Tm) (lawEtaLF : Ctx → Tm)
@@ -330,3 +422,7 @@ module AtBrepInitLam
   lamOp≡ : ∀ Δ y k c → BI.opShape Δ y ≡ just (k , var c) → entryTy Δ y ≡ arr ⋆ (var c) (bvar 0 k) →
            BI.lamOp Δ y ≡ lamOpC Δ y k c
   lamOp≡ Δ y k c e₁ e₂ rewrite e₁ | e₂ = refl
+
+  lamOpK≡ : ∀ Δ y k κ → BI.opShape Δ y ≡ just (k , cst κ) → entryTy Δ y ≡ arr ⋆ (cst κ) (bvar 0 k) →
+            BI.lamOp Δ y ≡ lamOpK Δ y k κ
+  lamOpK≡ Δ y k κ e₁ e₂ rewrite e₁ | e₂ = refl

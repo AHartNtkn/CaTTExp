@@ -14,7 +14,8 @@
 -- provided the two coh side conditions agree on embedded syntax
 -- (`Agree`), for every mark judgment (embedded contexts are unmarked,
 -- so no mark premise arises; `uCtx` rejects marked entries). Plain CaTT's side condition does (`cattSide-agree`), so
--- for CaTT itself the statement is unconditional (`CaTT`). Reflection
+-- for CaTT itself it holds whenever the constants' types are closed
+-- (`CaTT`'s `closed` parameter, ledger S70). Reflection
 -- also says that a binder-free term of the extended theory has only
 -- binder-free types (`tm-types`): adding binders derives nothing new
 -- about the binder-free fragment.
@@ -479,9 +480,18 @@ module Conservative
 ------------------------------------------------------------------------
 -- Plain CaTT: Finster–Mimram's side condition agrees on embedded
 -- syntax, so CaTT with any binders is conservative over CaTT, for every
--- signature of constants.
+-- signature of constants with closed types. Without closedness the
+-- binder-free kernel accepts coherences that the binder kernel's
+-- cattSide rejects (CaTTExp.Binder.CohHeadFreeOpen), so preservation
+-- fails (ledger S70).
 
-module CaTT (𝕊₀ : Old.Signature) (bi : Binders (Old.Signature.K 𝕊₀)) where
+module CaTT (𝕊₀ : Old.Signature) (bi : Binders (Old.Signature.K 𝕊₀))
+  -- Constants have closed types (spec §1.1). The binder kernel's
+  -- cattSide checks this for every constant in a coherence type (ledger
+  -- S70), so agreement needs it. Trivial for a signature with no
+  -- constants (`λ ()` for CaTTExp.Pure.∅).
+  (closed : ∀ k → T (Signature.scTy? (extend 𝕊₀ bi) 0 (Signature.ty (extend 𝕊₀ bi) k)))
+  where
 
   private
     module OC = CaTTExp.Typing 𝕊₀
@@ -490,9 +500,13 @@ module CaTT (𝕊₀ : Old.Signature) (bi : Binders (Old.Signature.K 𝕊₀)) w
 
   open Conservative 𝕊₀ bi OC.cattSide NC.cattSide (Signature.varMark (extend 𝕊₀ bi)) public
 
-  -- Embedded syntax is head-free (constants are allowed; binders and
-  -- bound variables do not occur), so the head-free premise of the
-  -- binder kernel's cattSide (ledger S69) holds on it.
+  -- Embedded syntax is head-free (binders and bound variables do not
+  -- occur, and constants have closed types by `closed`), so the
+  -- head-free premise of the binder kernel's cattSide (ledgers S69,
+  -- S70) holds on it.
+  private
+    T→≡ : ∀ {b} → T b → b ≡ true
+    T→≡ {true} _ = refl
   private module O = OSyn (Old.Signature.K 𝕊₀)
   mutual
     bfTy-e : ∀ A → NC.bfTy (eTy A) ≡ true
@@ -502,7 +516,7 @@ module CaTT (𝕊₀ : Old.Signature) (bi : Binders (Old.Signature.K 𝕊₀)) w
     bfTm-e : ∀ t → NC.bfTm (eTm t) ≡ true
     bfTm-e (O.var i)     = refl
     bfTm-e (O.coh Γ A σ) rewrite bfCtx-e Γ | bfTy-e A | bfSub-e σ = refl
-    bfTm-e (O.cst k)     = refl
+    bfTm-e (O.cst k)     = T→≡ (closed k)
 
     bfCtx-e : ∀ Γ → NC.bfCtx (eCtx Γ) ≡ true
     bfCtx-e O.ε = refl

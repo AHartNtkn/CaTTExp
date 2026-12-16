@@ -14,11 +14,13 @@
 -- and type contain no binder occurrence and no bound variable
 -- (spec §1.4, "Head-free types"). This is stricter than the spec's
 -- wording: every binder occurrence is rejected, heads of empty arity
--- (e.g. lim over the empty diagram) included. Constants `cst` are not
--- excluded. That is harmless only because the spec makes constants'
--- types closed (the `Closed` hypothesis of e.g. Binder.DesPresup);
--- the Signature record itself does not enforce it, and with an open
--- constant type the variable check would again accept unsound types.
+-- (e.g. lim over the empty diagram) included. A constant `cst k` is
+-- accepted only if its type is closed (`scTy? 0 (ty k)`): the spec
+-- makes every constant's type closed, but the Signature record does
+-- not enforce it, so the check is made here, where it matters (ledger
+-- S70). With that, constants never occur in a typable coherence type
+-- at all (CaTTExp.Binder.CohConstFree), so allowing them adds
+-- nothing.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Signature
@@ -27,8 +29,8 @@ module CaTTExp.Binder.Typing (𝕊 : Signature) where
 
 open Signature 𝕊
 
--- No binder occurrence and no bound variable, anywhere (the context and
--- type of a nested coherence included).
+-- No binder occurrence, no bound variable and no constant with an open
+-- type, anywhere (the context and type of a nested coherence included).
 mutual
   bfTy : Ty → Bool
   bfTy ⋆           = true
@@ -38,7 +40,7 @@ mutual
   bfTm (var _)       = true
   bfTm (bvar _ _)    = false
   bfTm (coh Δ A σ)   = bfCtx Δ ∧ bfTy A ∧ bfSub σ
-  bfTm (cst _)       = true
+  bfTm (cst k)       = scTy? 0 (ty k)
   bfTm (bnd _ _ _ _) = false
 
   bfCtx : Ctx → Bool

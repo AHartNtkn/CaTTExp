@@ -1,4 +1,4 @@
-{-# OPTIONS --guardedness #-}
+{-# OPTIONS --guardedness --erasure #-}
 -- Typecheck this file to check the whole development.
 module Everything where
 
@@ -595,6 +595,7 @@ import CaTTExp.Binder.Rename
 import CaTTExp.Binder.Subst
 import CaTTExp.Binder.Presup
 import CaTTExp.Binder.CheckWith
+import CaTTExp.Binder.CheckErased
 import CaTTExp.Binder.Completeness
 import CaTTExp.Binder.VarMark
 import CaTTExp.Binder.MarkExamples
@@ -610,6 +611,7 @@ import CaTTExp.Binder.Cyl
 import CaTTExp.Binder.CylRev
 import CaTTExp.Binder.CylInv
 import CaTTExp.Binder.Paste3
+import CaTTExp.Binder.PasteN
 import CaTTExp.Binder.CylLaws
 import CaTTExp.Binder.CylOne
 import CaTTExp.Binder.CylOK
@@ -721,6 +723,7 @@ import CaTTExp.Binder.BrepGBExamples
 -- B.1 over BREP with BrepCoh: composite boundaries (ledger S52 (b3)).
 import CaTTExp.Binder.BrepInitCohExamples
 import CaTTExp.Binder.BrepInitCohComposite
+import CaTTExp.Binder.BrepInitJ1Cell
 import CaTTExp.Binder.OneTop
 import CaTTExp.Binder.OneSignature
 import CaTTExp.Uniform.MarksRepaired

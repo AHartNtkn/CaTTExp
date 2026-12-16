@@ -73,6 +73,14 @@
 --   f ; π_σ. natW is for map bodies c : W → T and maps g : W' → W
 --   over Γ alone.
 --
+-- (C2) at pt: coneY_o, at each operation o : S → X_k of Δ, the 3-cell
+--   making the cone cells a modification from π_σ ; h to π_τ (both
+--   model morphisms out of the generic model; see `coneYTy`).
+--
+-- (C3) at pt, for map-only Δ: coneC_k : cone_{g∘h,k} ⇛ the paste of
+--   cone_{h,k} ▹ g_k and cone_{g,k}; coneId_k : cone_{id,k} ⇛ the
+--   unitor (see `coneCTy`, `coneITy`).
+--
 -- Scope and honesty notes.
 --   * Filler coverage. The cylinder of a cone cell is computed with
 --     K₁, which fills the cylinders of 1-dimensional coherences. The
@@ -86,21 +94,27 @@
 --     well-formed result type is not proved in general (the kernel's
 --     bnd rule does not check it, and BinderLaws are open); it is
 --     checked on examples (the arrow, a loop, two parallel arrows, pt,
---     the low cells of the 2-disk). Higher Θ needs a higher filler family (Kω of
---     CaTTExp.Naturality.General is conditional on relative coherence).
+--     the low cells of the 2-disk). Higher Θ needs a higher filler
+--     family (Kω of CaTTExp.Naturality.General is conditional on
+--     relative coherence).
 --   * Targets are Brep's: θ sends objects to sorts or to Δ-free
 --     objects. For coneG the diagram entries that mention Δ are moved
 --     by h's cylinder (Cy.cyl of INIT's two-model datum), so every
 --     entry of Δ must be good (`okBelow`), as for Brep's cone rule.
 --   * Strong morphisms, BREP-mark: as in Brep, not checked here.
---   * (C1)'s "coherent with composition in g" and "compatible with
---     the β cells" for natW, (C2) (cone cells are model-morphism
---     cells), (C3) (cone cells along composites and identities) and
---     (C4) (every dimension, W ⊗ Dᵏ) are not encoded here. (C2) needs
---     the generic model's structure cells as terms
---     (CaTTExp.Binder.BrepInit builds them per telescope); (C3) needs
---     composition of model-morphism cylinders; natW and every clause
---     at a general Θ need the precomposite of a cone with a map; (C4)
+--   * (C2) and (C3) are encoded at pt only: coneY at operations
+--     S → X_k (S a sort or Δ-free; Brep's targets), not at cell
+--     entries of Δ; coneC/coneId for map-only Δ, where the composite
+--     and identity model morphisms are built from their cells by hand
+--     (associators and whiskers), not by a general composition of
+--     model-morphism cylinders. Both only at the level of 3-cells:
+--     their own higher coherence is (C4). Well-formedness of their
+--     types is checked on examples (ℕ, even/odd), not in general.
+--   * Not encoded: (C1)'s "coherent with composition in g" and
+--     "compatible with the β cells" for natW; every clause at a
+--     general Θ, which needs the precomposite of a cone with a map;
+--     (C2) at cell entries and (C3) beyond map-only Δ, which need
+--     composition of model-morphism cylinders at cells; (C4), which
 --     needs Λ on cells at a general Θ. See ledger S52 (b5).
 --   * BinderLaws (substitution stability) are not proved for this
 --     interface (ledger S52 (b1) covers Brep's); the certified checker
@@ -126,6 +140,8 @@ data Pair : Set where
   pBeta pEta pCone : Pair        -- Brep's, at pt
   pBetaG pConeG pUni : Pair      -- general Θ
   pNatW pTri : Pair              -- (C1) at pt
+  pConeY : Pair                  -- (C2) at pt
+  pConeC pConeI : Pair           -- (C3) at pt
 
 data Dir : Set where
   fwd bwd : Dir
@@ -148,6 +164,9 @@ private
   pcode pUni   = 5
   pcode pNatW  = 6
   pcode pTri   = 7
+  pcode pConeY = 8
+  pcode pConeC = 9
+  pcode pConeI = 10
 
   pdecode : Nat → Pair
   pdecode 0 = pBeta
@@ -157,7 +176,10 @@ private
   pdecode 4 = pConeG
   pdecode 5 = pUni
   pdecode 6 = pNatW
-  pdecode _ = pTri
+  pdecode 7 = pTri
+  pdecode 8 = pConeY
+  pdecode 9 = pConeC
+  pdecode _ = pConeI
 
   pdecode-code : ∀ p → pdecode (pcode p) ≡ p
   pdecode-code pBeta  = refl
@@ -168,6 +190,9 @@ private
   pdecode-code pUni   = refl
   pdecode-code pNatW  = refl
   pdecode-code pTri   = refl
+  pdecode-code pConeY = refl
+  pdecode-code pConeC = refl
+  pdecode-code pConeI = refl
 
   pcode-inj : ∀ p q → T (pcode p ==ℕ pcode q) → p ≡ q
   pcode-inj p q e = trans (sym (pdecode-code p))
@@ -399,6 +424,298 @@ module CohConstruction (K : Set)
   lamPt Tθ W A t = lamOf Tθ W A t
 
   ----------------------------------------------------------------------
+  -- (C2) at pt: the cone cells are a modification.
+  --
+  -- For an operation o : S → X_k of Δ (entry y), with S a sort X_i or
+  -- free of Δ, and a model morphism h : σ → τ. Both π_σ ; h and π_τ are
+  -- model morphisms from the generic model to τ: π_τ's structure cell
+  -- at o is β_τ of o's generic body, π_σ ; h's is the paste of β_σ ▹ h
+  -- and S(π_σ) ◃ h_o (with associators). coneY_o is the 3-cell
+  --
+  --   (o_L ◃ cone_k) ; β_τ   ⇛   a ; (β_σ ▹ h_k) ; a ; (π_σi ◃ h_o) ; a ; (cone_i ▹ o_τ)
+  --
+  -- between 2-cells o_L ; (π_σk ; h_k) ⇒ π_τi ; o_τ (for S X-free:
+  -- (o_L ◃ cone_k) ; β_τ ⇛ a ; (β_σ ▹ h_k) ; h_o, into o_τ), where
+  -- o_L = Λ(S(π_{X,Δ}) ; o) is the generic model's operation, a are
+  -- associators, ; on 2-cells is vertical composition. Its two sides
+  -- are the modification square of the cone cells at o: the
+  -- naturality of cone along h with respect to o.
+
+  c1 : Tm → Tm → Tm → Tm → Tm → Tm
+  c1 a b z f g = comp f (arr ⋆ a b) z g
+
+  C3 : Ctx
+  C3 = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ ⋆ ▸ arr ⋆ (var 1) (var 3) ▸ ⋆ ▸ arr ⋆ (var 3) (var 5)
+
+  assocL assocR : Ty
+  assocL = arr (arr ⋆ (var 0) (var 5))
+               (c1 (var 0) (var 3) (var 5) (c1 (var 0) (var 1) (var 3) (var 2) (var 4)) (var 6))
+               (c1 (var 0) (var 1) (var 5) (var 2) (c1 (var 1) (var 3) (var 5) (var 4) (var 6)))
+  assocR = arr (arr ⋆ (var 0) (var 5))
+               (c1 (var 0) (var 1) (var 5) (var 2) (c1 (var 1) (var 3) (var 5) (var 4) (var 6)))
+               (c1 (var 0) (var 3) (var 5) (c1 (var 0) (var 1) (var 3) (var 2) (var 4)) (var 6))
+
+  -- (f ; g) ; k ⇒ f ; (g ; k), and back.
+  aLR aRL : Tm → Tm → Tm → Tm → Tm → Tm → Tm → Tm
+  aLR x0 x1 x2 x3 f g k = coh C3 assocL (⟨⟩ ,ₛ x0 ,ₛ x1 ,ₛ f ,ₛ x2 ,ₛ g ,ₛ x3 ,ₛ k)
+  aRL x0 x1 x2 x3 f g k = coh C3 assocR (⟨⟩ ,ₛ x0 ,ₛ x1 ,ₛ f ,ₛ x2 ,ₛ g ,ₛ x3 ,ₛ k)
+
+  -- Vertical composite of α : a ⇒ b and β : b ⇒ c (in s → t).
+  vc : Tm → Tm → Tm → Tm → Tm → Tm → Tm → Tm
+  vc s t a b c α β = Cy.rwT 1 0 α (arr (arr ⋆ s t) a b) c β
+
+  -- α ▹ h for α : a ⇒ b : s → t, h : t → z; and h ◃ α for h : x → s.
+  rw : Tm → Tm → Tm → Tm → Tm → Tm → Tm → Tm
+  rw s t a b z α h = Cy.rwT 0 1 α (arr (arr ⋆ s t) a b) z h
+
+  lw : Tm → Tm → Tm → Tm → Tm → Tm → Tm → Tm
+  lw x s t a b h α = Cy.lwT 0 1 h x α (arr (arr ⋆ s t) a b)
+
+  -- The shape of entry y of Δ: an operation into sort k from a sort i
+  -- (just (inj₁ i)) or from a Δ-free source S.
+  data OpSrc : Set where
+    fromSort : Nat → OpSrc
+    fromFree : Tm → OpSrc
+
+  opShapeY : Ctx → Nat → Maybe (OpSrc × Nat)
+  opShapeY Δ y with lookup Δ y
+  ... | just (arr ⋆ S T) with srt (sorts Δ) T | srt (sorts Δ) S
+  ...   | just k | just i  = just (fromSort i , k)
+  ...   | just k | nothing = if mTm 0 S then nothing else just (fromFree S , k)
+  ...   | nothing | _      = nothing
+  opShapeY Δ y | _ = nothing
+
+  coneYTy : Ctx → Nat → Maybe Ty
+  coneYTy Δ y with opShapeY Δ y
+  ... | nothing = nothing
+  ... | just (src , k) = just (go src)
+    where
+    m  = len Δ
+    σ  = bvPre m
+    τ  = bvFrom m m
+    hs = bvPre (m + m + m)
+    TX : Nat → Ctx
+    TX j = Δ ▸ tag ⋆ (bvar 0 j)
+    L : Nat → Tm
+    L j = allTm pt (TX j)
+    Xσ Xτ hA : Nat → Tm
+    Xσ j = bvar 0 j
+    Xτ j = bvar 0 (m + j)
+    hA j = bvar 0 (m + m + j)
+    pσ pτ cn : Nat → Tm
+    pσ j = legTm pt (TX j) 0 σ
+    pτ j = legTm pt (TX j) 0 τ
+    cn j = bnd (old (brep kCone pt)) 0 (TX j) hs
+    oσ oτ ho : Tm
+    oσ = bvar 0 y
+    oτ = bvar 0 (m + y)
+    ho = hA y
+    -- W := S(L), the body S(π_{X,Δ}) ; o, and o's telescope.
+    W : OpSrc → Tm
+    W (fromSort i) = L i
+    W (fromFree S) = S
+    body : OpSrc → Tm
+    body (fromSort i) = comp (legTm pt (TX i) 0 σ) (arr ⋆ (L i) (bvar 0 i)) (bvar 0 k) (bvar 0 y)
+    body (fromFree S) = bvar 0 y
+    bTel : OpSrc → Ctx
+    bTel sr = TX k ▸ tag ⋆ (W sr) ▸ tag (arr ⋆ (W sr) (bvar 0 k)) (body sr)
+    go : OpSrc → Ty
+    go sr = arr (arr (arr ⋆ w (Xτ k)) A Cc) P Q
+      where
+      w  = W sr
+      oL = lamOf (TX k) w (arr ⋆ w (bvar 0 k)) (body sr)
+      βσ = bnd (old (brep kBeta pt)) 0 (bTel sr) σ
+      βτ = bnd (old (brep kBeta pt)) 0 (bTel sr) τ
+      ph = c1 (L k) (Xσ k) (Xτ k) (pσ k) (hA k)
+      A  = c1 w (L k) (Xτ k) oL ph
+      B  = c1 w (L k) (Xτ k) oL (pτ k)
+      -- the target of β_τ (S(π_τ) ; o_τ, or o_τ)
+      ccOf : OpSrc → Tm
+      ccOf (fromSort i) = c1 w (Xτ i) (Xτ k) (pτ i) oτ
+      ccOf (fromFree _) = oτ
+      Cc = ccOf sr
+      P  = vc w (Xτ k) A B Cc (lw w (L k) (Xτ k) ph (pτ k) oL (cn k)) βτ
+      oLpσ = c1 w (L k) (Xσ k) oL (pσ k)
+      Q1 = aRL w (L k) (Xσ k) (Xτ k) oL (pσ k) (hA k)
+      A1 = c1 w (Xσ k) (Xτ k) oLpσ (hA k)
+      qOf : OpSrc → Tm
+      qOf (fromSort i) =
+        let pσo   = c1 w (Xσ i) (Xσ k) (pσ i) oσ
+            A2    = c1 w (Xσ k) (Xτ k) pσo (hA k)
+            ohk   = c1 (Xσ i) (Xσ k) (Xτ k) oσ (hA k)
+            hio   = c1 (Xσ i) (Xτ i) (Xτ k) (hA i) oτ
+            A3    = c1 w (Xσ i) (Xτ k) (pσ i) ohk
+            A4    = c1 w (Xσ i) (Xτ k) (pσ i) hio
+            pσh   = c1 w (Xσ i) (Xτ i) (pσ i) (hA i)
+            A5    = c1 w (Xτ i) (Xτ k) pσh oτ
+            Q2    = rw w (Xσ k) oLpσ pσo (Xτ k) βσ (hA k)
+            Q3    = aLR w (Xσ i) (Xσ k) (Xτ k) (pσ i) oσ (hA k)
+            Q4    = lw w (Xσ i) (Xτ k) ohk hio (pσ i) ho
+            Q5    = aRL w (Xσ i) (Xτ i) (Xτ k) (pσ i) (hA i) oτ
+            Q6    = rw w (Xτ i) pσh (pτ i) (Xτ k) (cn i) oτ
+            V56   = vc w (Xτ k) A4 A5 Cc Q5 Q6
+            V46   = vc w (Xτ k) A3 A4 Cc Q4 V56
+            V36   = vc w (Xτ k) A2 A3 Cc Q3 V46
+            V26   = vc w (Xτ k) A1 A2 Cc Q2 V36 in
+        vc w (Xτ k) A A1 Cc Q1 V26
+      qOf (fromFree _) =
+        let Q2  = rw w (Xσ k) oLpσ oσ (Xτ k) βσ (hA k)
+            A2  = c1 w (Xσ k) (Xτ k) oσ (hA k) in
+        vc w (Xτ k) A A1 Cc Q1 (vc w (Xτ k) A1 A2 Cc Q2 ho)
+      Q = qOf sr
+
+  ----------------------------------------------------------------------
+  -- (C3) at pt, for map-only Δ (sorts, then operations S → X_k with S
+  -- a sort or Δ-free).
+  --
+  -- Composite and identity model morphisms, built from their cells:
+  -- for h : ρ₁ → ρ₂ and g : ρ₂ → ρ₃, (g ∘ h)_k := h_k ; g_k at a sort,
+  -- and at an operation o the paste
+  --   o₁ ; (h_k ; g_k) ⇒ (o₁ ; h_k) ; g_k ⇒ (h_i ; o₂) ; g_k
+  --     ⇒ h_i ; (o₂ ; g_k) ⇒ h_i ; (g_i ; o₃) ⇒ (h_i ; g_i) ; o₃
+  -- (h_o ▹ g_k, then h_i ◃ g_o, with associators; for a Δ-free source,
+  -- (o₁ ; h_k) ; g_k ⇒ o₂ ; g_k ⇒ o₃). id_k := id_{X_k}, and id_o the
+  -- coherence o ; id ⇒ id ; o (o ; id ⇒ o). These are arguments of
+  -- Brep's cone rule along g ∘ h and along id, so the two clauses are
+  -- the cells
+  --
+  --   coneC_k :  cone_{g∘h,k}  ⇛  a ; (cone_{h,k} ▹ g_k) ; cone_{g,k}
+  --   coneId_k : cone_{id,k}   ⇛  the unitor π_k ; id ⇒ π_k
+  --
+  -- at each sort k. Arguments: three models and h, g (coneC); one
+  -- model (coneId).
+
+  -- A model morphism from the model at argument a to the one at b,
+  -- components from c.
+  morPreG : Ctx → Nat → Nat → Nat → Nat → Ctx
+  morPreG Δ a b c zero    = ε
+  morPreG Δ a b c (suc j) =
+    morPreG Δ a b c j ▸ Cy.cylTy (Cy.datum (bvFrom a (len Δ)) (bvFrom b (len Δ)) allSel (λ i → bvar 0 (c + i)))
+                                  (bvar 0 j) (entryTy′ Δ j)
+    where
+    entryTy′ : Ctx → Nat → Ty
+    entryTy′ Δ j with lookup Δ j
+    ... | just A  = A
+    ... | nothing = ⋆
+
+  mapOnly : Ctx → Bool
+  mapOnly Δ = go (len Δ)
+    where
+    go : Nat → Bool
+    go zero    = true
+    go (suc j) = go j ∧ ((j <ℕ sorts Δ) ∨ is-just (opShapeY Δ j))
+
+  idX : Tm → Tm
+  idX x = coh (ε ▸ ⋆) (arr ⋆ (var 0) (var 0)) (⟨⟩ ,ₛ x)
+
+  -- Components of g ∘ h, for models at a₁, a₂, a₃, h at ch, g at cg.
+  compComp : Ctx → Nat → Nat → Nat → Nat → Nat → Nat → Tm
+  compComp Δ a₁ a₂ a₃ ch cg j with opShapeY Δ j
+  ... | nothing = c1 (X a₁ j) (X a₂ j) (X a₃ j) (bvar 0 (ch + j)) (bvar 0 (cg + j))
+    where X : Nat → Nat → Tm
+          X a j = bvar 0 (a + j)
+  ... | just (fromSort i , k) =
+    let hk = bvar 0 (ch + k) ; gk = bvar 0 (cg + k) ; hi = bvar 0 (ch + i) ; gi = bvar 0 (cg + i)
+        o₁ = bvar 0 (a₁ + j) ; o₂ = bvar 0 (a₂ + j) ; o₃ = bvar 0 (a₃ + j)
+        x₁i = bvar 0 (a₁ + i) ; x₂i = bvar 0 (a₂ + i) ; x₃i = bvar 0 (a₃ + i)
+        x₁k = bvar 0 (a₁ + k) ; x₂k = bvar 0 (a₂ + k) ; x₃k = bvar 0 (a₃ + k)
+        hgk = c1 x₁k x₂k x₃k hk gk
+        hgi = c1 x₁i x₂i x₃i hi gi
+        S₀ = c1 x₁i x₁k x₃k o₁ hgk
+        S₁ = c1 x₁i x₂k x₃k (c1 x₁i x₁k x₂k o₁ hk) gk
+        S₂ = c1 x₁i x₂k x₃k (c1 x₁i x₂i x₂k hi o₂) gk
+        S₃ = c1 x₁i x₂i x₃k hi (c1 x₂i x₂k x₃k o₂ gk)
+        S₄ = c1 x₁i x₂i x₃k hi (c1 x₂i x₃i x₃k gi o₃)
+        S₅ = c1 x₁i x₃i x₃k hgi o₃
+        R₁ = aRL x₁i x₁k x₂k x₃k o₁ hk gk
+        R₂ = rw x₁i x₂k (c1 x₁i x₁k x₂k o₁ hk) (c1 x₁i x₂i x₂k hi o₂) x₃k (bvar 0 (ch + j)) gk
+        R₃ = aLR x₁i x₂i x₂k x₃k hi o₂ gk
+        R₄ = lw x₁i x₂i x₃k (c1 x₂i x₂k x₃k o₂ gk) (c1 x₂i x₃i x₃k gi o₃) hi (bvar 0 (cg + j))
+        R₅ = aRL x₁i x₂i x₃i x₃k hi gi o₃ in
+    vc x₁i x₃k S₀ S₁ S₅ R₁ (vc x₁i x₃k S₁ S₂ S₅ R₂ (vc x₁i x₃k S₂ S₃ S₅ R₃
+      (vc x₁i x₃k S₃ S₄ S₅ R₄ R₅)))
+  ... | just (fromFree S , k) =
+    let hk = bvar 0 (ch + k) ; gk = bvar 0 (cg + k)
+        o₁ = bvar 0 (a₁ + j) ; o₂ = bvar 0 (a₂ + j) ; o₃ = bvar 0 (a₃ + j)
+        x₁k = bvar 0 (a₁ + k) ; x₂k = bvar 0 (a₂ + k) ; x₃k = bvar 0 (a₃ + k)
+        S₀ = c1 S x₁k x₃k o₁ (c1 x₁k x₂k x₃k hk gk)
+        S₁ = c1 S x₂k x₃k (c1 S x₁k x₂k o₁ hk) gk
+        S₂ = c1 S x₂k x₃k o₂ gk
+        R₁ = aRL S x₁k x₂k x₃k o₁ hk gk
+        R₂ = rw S x₂k (c1 S x₁k x₂k o₁ hk) o₂ x₃k (bvar 0 (ch + j)) gk in
+    vc S x₃k S₀ S₁ o₃ R₁ (vc S x₃k S₁ S₂ o₃ R₂ (bvar 0 (cg + j)))
+
+  -- Components of the identity of the model at argument a.
+  idComp : Ctx → Nat → Nat → Tm
+  idComp Δ a j with opShapeY Δ j
+  ... | nothing = idX (bvar 0 (a + j))
+  ... | just (fromSort i , k) =
+    coh (ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1))
+        (arr (arr ⋆ (var 0) (var 1)) (c1 (var 0) (var 1) (var 1) (var 2) (idX (var 1)))
+                                     (c1 (var 0) (var 0) (var 1) (idX (var 0)) (var 2)))
+        (⟨⟩ ,ₛ bvar 0 (a + i) ,ₛ bvar 0 (a + k) ,ₛ bvar 0 (a + j))
+  ... | just (fromFree S , k) =
+    coh (ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1))
+        (arr (arr ⋆ (var 0) (var 1)) (c1 (var 0) (var 1) (var 1) (var 2) (idX (var 1))) (var 2))
+        (⟨⟩ ,ₛ S ,ₛ bvar 0 (a + k) ,ₛ bvar 0 (a + j))
+
+  listSub : Nat → (Nat → Tm) → Sub
+  listSub zero    f = ⟨⟩
+  listSub (suc n) f = listSub n f ,ₛ f n
+
+  -- The type of coneC_k / coneId_k.
+  coneCTy coneITy : Ctx → Nat → Ty
+  coneCTy Δ k = arr (arr (arr ⋆ (L k) (x₃ k)) A (π₃ k)) cgh paste
+    where
+    m = len Δ
+    TX : Nat → Ctx
+    TX j = Δ ▸ tag ⋆ (bvar 0 j)
+    L : Nat → Tm
+    L j = allTm pt (TX j)
+    x₁ x₂ x₃ : Nat → Tm
+    x₁ j = bvar 0 j
+    x₂ j = bvar 0 (m + j)
+    x₃ j = bvar 0 (m + m + j)
+    π₁ π₂ π₃ : Nat → Tm
+    π₁ j = legTm pt (TX j) 0 (bvFrom 0 m)
+    π₂ j = legTm pt (TX j) 0 (bvFrom m m)
+    π₃ j = legTm pt (TX j) 0 (bvFrom (m + m) m)
+    ch = m + m + m
+    cg = m + m + m + m
+    hk = bvar 0 (ch + k)
+    gk = bvar 0 (cg + k)
+    -- cone along h, along g, along g ∘ h.
+    coneH coneG′ coneGH : Tm
+    coneH  = bnd (old (brep kCone pt)) 0 (TX k) (bvFrom 0 m ++ₛ bvFrom m m ++ₛ bvFrom ch m)
+    coneG′ = bnd (old (brep kCone pt)) 0 (TX k) (bvFrom m m ++ₛ bvFrom (m + m) m ++ₛ bvFrom cg m)
+    coneGH = bnd (old (brep kCone pt)) 0 (TX k)
+               (bvFrom 0 m ++ₛ bvFrom (m + m) m ++ₛ listSub m (compComp Δ 0 m (m + m) ch cg))
+    A  = c1 (L k) (x₁ k) (x₃ k) (π₁ k) (c1 (x₁ k) (x₂ k) (x₃ k) hk gk)
+    A₁ = c1 (L k) (x₂ k) (x₃ k) (c1 (L k) (x₁ k) (x₂ k) (π₁ k) hk) gk
+    A₂ = c1 (L k) (x₂ k) (x₃ k) (π₂ k) gk
+    cgh = coneGH
+    paste = vc (L k) (x₃ k) A A₁ (π₃ k) (aRL (L k) (x₁ k) (x₂ k) (x₃ k) (π₁ k) hk gk)
+              (vc (L k) (x₃ k) A₁ A₂ (π₃ k)
+                  (rw (L k) (x₂ k) (c1 (L k) (x₁ k) (x₂ k) (π₁ k) hk) (π₂ k) (x₃ k) coneH gk)
+                  coneG′)
+
+  coneITy Δ k = arr (arr (arr ⋆ (L k) (x k)) A (π k)) cid unitor
+    where
+    m = len Δ
+    TX = Δ ▸ tag ⋆ (bvar 0 k)
+    L : Nat → Tm
+    L _ = allTm pt TX
+    x : Nat → Tm
+    x j = bvar 0 j
+    π : Nat → Tm
+    π _ = legTm pt TX 0 (bvPre m)
+    A   = c1 (L k) (x k) (x k) (π k) (idX (x k))
+    cid = bnd (old (brep kCone pt)) 0 TX (bvPre m ++ₛ bvPre m ++ₛ listSub m (idComp Δ 0))
+    unitor = coh (ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1))
+                 (arr (arr ⋆ (var 0) (var 1)) (c1 (var 0) (var 1) (var 1) (var 2) (idX (var 1))) (var 2))
+                 (⟨⟩ ,ₛ L k ,ₛ x k ,ₛ π k)
+
+  ----------------------------------------------------------------------
   -- Layout of each new former: number of tags, and the type.
 
   -- The number of trailing tags, given Θ.
@@ -455,6 +772,12 @@ module CohConstruction (K : Set)
       headOr []      = var 0
       headOr (t ∷ _) = t
     go pTri _ = (y ==ℕ 0) ∧ side (brep kEta Θ) 0 Tel
+    go pConeC _ =
+      isPt Θ ∧ (y <ℕ sorts (Parts.Δ p)) ∧ okBelow m (Parts.Δ p) ∧ mapOnly (Parts.Δ p)
+    go pConeI _ =
+      isPt Θ ∧ (y <ℕ sorts (Parts.Δ p)) ∧ okBelow m (Parts.Δ p) ∧ mapOnly (Parts.Δ p)
+    go pConeY _ =
+      isPt Θ ∧ okBelow m (Parts.Δ p) ∧ is-just (coneYTy (Parts.Δ p) y)
     go _ _ = false
 
   -- Arguments of a new comparison: a model σ (βG, tri), two models
@@ -470,6 +793,10 @@ module CohConstruction (K : Set)
     go pBetaG = Δ
     go pConeG = Δ ⧺ shiftTel m Δ ⧺ morPre2 Δ m
     go pTri   = Δ
+    go pConeY = Δ ⧺ shiftTel m Δ ⧺ morPre2 Δ m
+    go pConeC = Δ ⧺ shiftTel m Δ ⧺ shiftTel (m + m) Δ
+                  ⧺ morPreG Δ 0 m (m + m + m) m ⧺ morPreG Δ m (m + m) (m + m + m + m) m
+    go pConeI = Δ
     go _      = ε
 
   -- The type of a new comparison (the forward one).
@@ -515,6 +842,11 @@ module CohConstruction (K : Set)
                                   (comp f (arr ⋆ W all′) T′ πσ)
           t    = arr A₂ (Cy.rwT 0 1 ηf ηTy T′ πσ) βb in
       if is-fwd d then t else revTy t
+    go pConeC d _ = if is-fwd d then coneCTy (Parts.Δ p) y else revTy (coneCTy (Parts.Δ p) y)
+    go pConeI d _ = if is-fwd d then coneITy (Parts.Δ p) y else revTy (coneITy (Parts.Δ p) y)
+    go pConeY d _ with coneYTy (Parts.Δ p) y
+    ... | just t  = if is-fwd d then t else revTy t
+    ... | nothing = ⋆
     go _ _ _ = ⋆
 
   ----------------------------------------------------------------------

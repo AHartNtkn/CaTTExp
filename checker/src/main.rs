@@ -33,7 +33,7 @@ fn main() {
 fn real_main() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--hole-sweep] [--goals] [--rw-sweep] [--section-all] [--raw-print] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
+        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--hole-sweep] [--goals] [--rw-sweep] [--section-all] [--raw-print] [--unseal] [--seal-all] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
         return 2;
     }
     let quiet = args.iter().any(|a| a == "--quiet");
@@ -56,6 +56,8 @@ fn real_main() -> i32 {
         el.ck.raw_print = args.iter().any(|a| a == "--raw-print");
         el.goals = args.iter().any(|a| a == "--goals");
         el.rw_sweep = args.iter().any(|a| a == "--rw-sweep");
+        el.unseal = args.iter().any(|a| a == "--unseal");
+        el.seal_all = args.iter().any(|a| a == "--seal-all");
         let t0 = Instant::now();
         if let Err(e) = el.run_file(path) {
             eprintln!("{}: {}", f, e);
@@ -63,6 +65,15 @@ fn real_main() -> i32 {
             continue;
         }
         let total = t0.elapsed();
+        if el.unseal {
+            el.unseal_all();
+            for l in &el.unseal_out {
+                println!("unseal {}", l);
+                if l.contains("rejected") || l.contains("unfolded term has type") {
+                    all_ok = false;
+                }
+            }
+        }
         if let Some(dir) = &dag_dir {
             let mut j = dagx::Json::default();
             let nh = j.heads(&mut el.ck, f);

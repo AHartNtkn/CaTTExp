@@ -1,0 +1,22 @@
+-- Addition on ℕ behind a seal, implementation 1: the recursor at the model
+-- (N, m, succ), as in vignette 05. The interface is the four typed lets;
+-- after `end Add` they are sealed heads, and no client can see that
+-- add(m) is rec(N; N, m, succ) (notes/opaque-definitions.md).
+import "nat-base.ktt"
+
+seal Add
+let add (m : top -> N) : N -> N := rec(N; N, m, succ)
+-- the defining cells (β): m + 0 ⇒ m and (m + _) ∘ succ ⇒ succ ∘ (m + _)
+let add_z (m : top -> N) : comp(zero, add(m)) -> m := beta(N; N, m, succ; top; z)
+let add_s (m : top -> N) : comp(succ, add(m)) -> comp(add(m), succ)
+  := beta(N; N, m, succ; N; comp(rec(N; X, z, s), s))
+-- uniqueness (the cone rule): a model morphism from the generic model to
+-- (N, m, succ) compares to m + _
+let add_uniq (m : top -> N) (h : N -> N)
+    (hz : comp(zero, h) -> m) (hs : comp(succ, h) -> comp(h, succ))
+  : h -> add(m)
+  := vcomp3(lu'(h), whiskR(gen_id', h), cone(N; N, zero, succ; N, m, succ; h; hz, hs))
+-- inside the seal add is transparent: this is a check about the body
+check "inside the seal, add(m) is its body" (m : top -> N)
+  : add(m) -> rec(N; N, m, succ) := id2(add(m))
+end Add

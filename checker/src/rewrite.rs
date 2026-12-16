@@ -101,7 +101,13 @@ impl Checker {
                 ch.extend(c.iter().copied());
                 (Tm::LamC(b, SK, z(&c)), ch)
             }
+            Tm::BetaCL(b, i, w, c, g) => {
+                let mut ch = vec![w];
+                ch.extend(c.iter().copied());
+                (Tm::BetaCL(b, i, SK, z(&c), g), ch)
+            }
             Tm::MM(k, a) => (Tm::MM(k, z(&a)), a),
+            Tm::Opq(o, a) => (Tm::Opq(o, z(&a)), a),
         }
     }
 

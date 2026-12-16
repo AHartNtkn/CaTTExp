@@ -18,6 +18,8 @@ cargo build --release
 ./target/release/kcheck --pseudo-default FILE            # unmarked cells ps, diagram arrows inv (Q3.1 M2 / Q6.3 B, simulated)
 ./target/release/kcheck --section-all FILE               # sections give every item all assumptions
 ./target/release/kcheck --raw-print FILE                 # errors print elaborated heads in full (no folding)
+./target/release/kcheck --unseal FILE                    # unfold every sealed head and re-check (S76)
+./target/release/kcheck --seal-all FILE                  # seal every typed let at once (where do proofs use unfoldings?)
 ./target/release/kcheck --hole-sweep FILE                # replace each derivable cell by a hole, one at a time (S73(a))
 ./target/release/kcheck --goals FILE                     # a goal display for every hole, a calc trace for every rw (S75)
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
@@ -47,7 +49,10 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
 - **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
   dimension ≤ 2; an arrow of the diagram marked `inv` makes its cone cells
   invertible (pseudo), unmarked it is lax. Formers `pi`, `Lam`, `beta`,
-  `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells).
+  `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells), and
+  `betaC(L; W; c; c'; m; g)`, β on a 2-cell between cones at an object
+  entry g: (Λm ▹ π_g) · β_{c'}(g) ⇛ β_c(g) · m_g, spec §6.2's J2 comparison
+  read through β, marked inv (S74(a); arrow entries not implemented).
   Diagram 2-cells go between paths of arrows (variables, identities, binary
   composites); over them a cone component is c_α : P(v) ⇛ P(u) · (c_x ◃ θα)
   (spec §5.4). Formation, cones and legs only: β, η and Λ on cells over a
@@ -65,6 +70,13 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   shared nodes: a definition applied to its own parameters is the stored node,
   and parameters are canonical variables, so a chain of lemmas costs its DAG
   size, not its tree size (`notes/kernel-checker.md` §3).
+
+- **Sealed definitions (S76, `notes/opaque-definitions.md`).** `seal S` …
+  `end S`: the typed `let`s of the block are transparent inside it and
+  become sealed heads at `end S` (term node `Opq`). A sealed head is typed
+  by its interface (rule (op)) and carries the marks its body had
+  ((opq-mark)); the body is never read. `--unseal` unfolds every sealed
+  head in each check and re-checks it (`19-opaque`, `20-opaque-refactor`).
 
 - **T₁ (coherence insertion, untrusted producer).** With the line
   `-- kcheck: insert` in a file, a head argument or a declared type that
@@ -104,6 +116,8 @@ let swap (A B : *) : prod(A, B) -> prod(B, A) := Lam(prod(B, A); prod(A, B); pi(
 check "label" (x : *)^{grpd 1} (f : x -> x)^inv : TYPE := TERM
 fail "label" ... := TERM        -- must be rejected
 fail coh name ... : TYPE        -- a head that must be rejected
+seal S                          -- typed lets until `end S` are sealed there
+end S
 ```
 
 - Marks: `(f : x -> y)^inv`, `^ps`, `(C : *)^{grpd 1, trunc 0, linv 2}` (k ≥ 1 for `grpd`, n ≥ −2 for `trunc`, p ≥ 1 for `linv`).
@@ -151,8 +165,7 @@ fail coh name ... : TYPE        -- a head that must be rejected
   `12-nat-insert`, which is `05-nat` without its hand-written coherences),
   binary trees (`13-trees`), 2-dimensional limit diagrams
   (`14-diagrams`) multimaps (`15-multimaps`), descent (`16-desc`) and the
-  surface producers (`17-producers`: holes, `match`, `fam`) and directed
-  rewriting (`18-rewrite`), each with negative controls.
+  surface producers (`17-producers`: holes, `match`, `fam`), truncation as data (`18-trunc-defined`, S74(a)), sealed definitions (`19-opaque`, and `20-opaque-refactor`, the same client over a second implementation of addition; shared files in `vignettes/opaque/`) and directed rewriting (`21-rewrite`), each with negative controls
 - `bench/gen.py`: scaling families (n-ary associativity, padded interchanger,
   ℕ addition by b β-steps).
 - `agda/`: the Agda library for the generated cross-check module.

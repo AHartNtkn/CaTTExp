@@ -357,6 +357,10 @@ import CaTTExp.Strict.FreeGlob
 import CaTTExp.Gray.Marks
 import CaTTExp.Gray.MarksClauses
 import CaTTExp.Gray.MarksG
+import CaTTExp.Gray.DesSideWith
+import CaTTExp.Gray.MarksBG
+import CaTTExp.Gray.MarksBGSubst
+import CaTTExp.Gray.MarksBGKernel
 import CaTTExp.Gray.MarksGSubst
 import CaTTExp.Gray.ObjSeg
 import CaTTExp.PosFormula
@@ -707,7 +711,10 @@ import CaTTExp.Binder.BrepLimExamples
 import CaTTExp.Binder.BrepCoh
 import CaTTExp.Binder.BrepCohExamples
 import CaTTExp.Binder.BrepCohDesExamples
-import CaTTExp.Binder.BrepUniY
+import CaTTExp.Binder.BrepUniYMemo
+import CaTTExp.Binder.BrepUniYGen
+import CaTTExp.Binder.BrepUniYTr
+import CaTTExp.Binder.BrepUniYExamples
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM
@@ -760,6 +767,8 @@ import CaTTExp.Dag.QEq
 import CaTTExp.Dag.Run
 import CaTTExp.Dag.Sound
 import CaTTExp.Dag.SoundWith
+import CaTTExp.Dag.MarksTab
+import CaTTExp.Dag.MarksCert
 import CaTTExp.Dag.TmEq
 import CaTTExp.Dag.ExTable
 import CaTTExp.Dag.ExSem

@@ -79,8 +79,9 @@ impl Elab {
         // the search inserts heads speculatively: the item reports only
         // those in the final term
         let ins0 = self.ck.cnt.inserted;
+        let before = self.ck.inserted_heads.clone();
         let res = self.ck.rewrite(w, &lems);
-        self.ck.cnt.inserted = ins0 + res.as_ref().map(|r| self.ck.inserted_in(r.0)).unwrap_or(0);
+        self.ck.cnt.inserted = ins0 + res.as_ref().map(|r| self.ck.inserted_in(r.0, &before)).unwrap_or(0);
         let (t, trace) = match res {
             Ok(r) => r,
             Err(e) => {
@@ -113,8 +114,9 @@ impl Elab {
             lems.push(self.lemma_of(x).ok()?);
         }
         let ins0 = self.ck.cnt.inserted;
+        let before = self.ck.inserted_heads.clone();
         let res = self.ck.rewrite_from(src, &lems);
-        self.ck.cnt.inserted = ins0 + res.as_ref().map(|r| self.ck.inserted_in(r.0)).unwrap_or(0);
+        self.ck.cnt.inserted = ins0 + res.as_ref().map(|r| self.ck.inserted_in(r.0, &before)).unwrap_or(0);
         let (t, trace) = res.ok()?;
         self.ck.cnt.rewrites += lems.len() as u64;
         if self.goals {

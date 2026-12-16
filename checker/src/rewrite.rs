@@ -1433,8 +1433,9 @@ impl Checker {
         if v.is_empty() { String::new() } else { format!("; {}", v.join("; ")) }
     }
 
-    /// The distinct heads made by insertion that occur in t.
-    pub fn inserted_in(&self, t: TmId) -> u64 {
+    /// The distinct heads made by insertion that occur in t and are not in
+    /// `before` (the heads inserted before this producer call).
+    pub fn inserted_in(&self, t: TmId, before: &std::collections::HashSet<HeadId>) -> u64 {
         let mut seen = std::collections::HashSet::new();
         let mut hs = std::collections::HashSet::new();
         let mut st = vec![t];
@@ -1444,7 +1445,7 @@ impl Checker {
             }
             let (n, ch) = self.tm_split(x);
             if let Tm::Coh(h, _) = n {
-                if self.inserted_heads.contains(&h) {
+                if self.inserted_heads.contains(&h) && !before.contains(&h) {
                     hs.insert(h);
                 }
             }

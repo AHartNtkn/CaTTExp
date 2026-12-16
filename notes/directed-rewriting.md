@@ -140,4 +140,4 @@ S75 follow-up PR ((a)–(e), (g)), cross-check on its head: exit code 0, **616 h
 
 S75(e′)/(e″) PR, cross-check on its head (after main gained 19-insert-mixed and 22-trunc): exit code 0, **701 heads (682 accepted) and 537 mark claims (113 checks skipped, context not pure); every claim proved.**
 
-Review notes on PR 1054, addressed: (N1) the item's "coherence heads inserted" line now counts only the inserted heads that occur in `rw`'s final term (the search inserts speculatively), and no producer line is printed for a rejected item; (N2) the calc line of a leg or model step says which other legs or entries it moved and whether it was built for the inverse step and inverted.
+Review notes on PR 1054, addressed: (N1) the item's "coherence heads inserted" line now counts only the heads inserted during that `rw` call that occur in its final term (the search inserts speculatively, and heads of reused definitions were counted by their own items), and no producer line is printed for a rejected item; (N2) the calc line of a leg or model step says which other legs or entries it moved and whether it was built for the inverse step and inverted.

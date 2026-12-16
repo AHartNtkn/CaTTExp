@@ -3,7 +3,8 @@
 # S62(b)): export every coherence head of the vignettes and of two bench
 # files, with this checker's verdicts, and let Agda prove each verdict by
 # evaluation (SupportG ∅ ccV's sideG, and CheckWith at sideG on the whole
-# head).
+# head), and every inv/ps verdict on the pure subterms of accepted checks
+# against Gray/MarksG ∅ ccV (spec §3.2–3.3 at the same side condition).
 set -e
 cd "$(dirname "$0")"
 cargo build --release -q

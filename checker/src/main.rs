@@ -30,12 +30,12 @@ fn main() {
 fn real_main() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: kcheck [--quiet] [--md] [--lam-inv] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
+        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
         return 2;
     }
     let quiet = args.iter().any(|a| a == "--quiet");
     let md = args.iter().any(|a| a == "--md");
-    let lam_inv = args.iter().any(|a| a == "--lam-inv");
+    let lam_inv = !args.iter().any(|a| a == "--no-lam-inv");
     let agda_out = args.iter().position(|a| a == "--agda").and_then(|i| args.get(i + 1).cloned());
     let mut export = agda::Export::new();
     let dag_dir = args.iter().position(|a| a == "--dagjson").and_then(|i| args.get(i + 1).cloned());
@@ -74,6 +74,9 @@ fn real_main() -> i32 {
                 if let Err(e) = export.head(&mut el.ck, &prefix, h, true) {
                     eprintln!("{}: head {} not exported: {}", f, h, e);
                 }
+            }
+            for (label, vs, _, w) in el.checks.clone() {
+                export.marks(&mut el.ck, &prefix, &label, &vs, w);
             }
         }
         if md {
@@ -126,7 +129,7 @@ fn real_main() -> i32 {
     if let Some(out) = agda_out {
         let stem = std::path::Path::new(&out).file_stem().unwrap().to_string_lossy().to_string();
         std::fs::write(&out, export.module(&stem, &sources)).expect("cannot write the Agda module");
-        eprintln!("wrote {}: {} heads, {} accepted", out, export.n_heads, export.n_accepted);
+        eprintln!("wrote {}: {} heads, {} accepted, {} mark claims", out, export.n_heads, export.n_accepted, export.n_marks);
     }
     if all_ok { 0 } else { 1 }
 }

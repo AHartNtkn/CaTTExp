@@ -39,7 +39,7 @@ Only `coh` requires `⊢ps`. Every other diagram is a substitution out of an arb
 - **(DES)** for `t inv`: t⁻ˡ, t⁻ʳ, λ_t, ρ_t with λ_t, ρ_t `inv`; **(DES-inv)**: t⁻ˡ, t⁻ʳ `inv`.
 - **(COH)**, one rule: a coherence has mark m iff its value has m in F(Δ, μ_γ), which is 𝔉(Δ) with inverses adjoined for `inv` arguments and cells into `grpd_k` objects inverted. Its decidable clauses: (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), exact for L by the top-row test. Clauses for formers: (LAM-inv) for Λ on cells, (FULL-mark) for FULL, the head marks of BREP's comparison cells, and chapter 8's comparisons A1, C1′, (a′) (§8).
 - **Evidence layer (§3.7).** `Γ ⊢ t inv by e`, with e built from `!`, inv-intro, `can` and (INV-clock); checked structurally. It exists because `inv` is not saturated.
-- **Schemes (§3.9).** Inv, Ps, Grpd_k are built-in schemes (Trunc_n is defined, §9) (finite marked extensions over a generic cell, read coinductively), with generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′) and the witnessed intro (GRPD-intro) for Grpd_k and Trunc_n. A user scheme gets closure or entailment only from a checked certificate.
+- **Schemes (§3.9).** Inv, Ps, Grpd_k are built-in schemes (finite marked extensions over a generic cell, read coinductively), with generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′) and the witnessed intro (GRPD-intro) for Grpd_k. Trunc_n is defined (§9 below), and (TRUNC-intro) is a substitution into its definition. A user scheme gets closure or entailment only from a checked certificate.
 
 ## 5. Heads (ch. 1 §1.6)
 

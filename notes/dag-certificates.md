@@ -54,6 +54,33 @@ Performance notes (Agda 2.7.0.1, evaluation of `refl`):
 | `DagMidCheck` (subterm of the Horiz3 answer) | 18,794 | 19,036 | 75 s | 150 MB |
 | `DagHoriz3Q2Check` (the whole answer) | 779,079 | 824,300 | 73.5 min | 1.34 GB (3.6 GB in use) |
 
+## The two-tier kernel (`Dag.SoundWith`, ledger S62(a), 2026-12-16)
+
+`Dag.Sound` certifies plain CaTT: the head check reads free-variable claims (F) and decides `cattSide`. The kernel is two-tier L, whose side condition is a support computation in 𝔉. `Dag.SoundWith side` is the same induction on ids for **any** side condition given on unfolded syntax: the head item (H c A) is accepted when `checkPs ⟦ c ⟧c` succeeds and `side ⟦ c ⟧c ⟦ A ⟧ty ⟦ s ⟧ ⟦ t ⟧` holds, reading the head's own type unfolded (heads are small; the terms of the certificate are still never unfolded). There is no F table. Conclusions are derivations of `CaTTExp.TypingWith ∅ side`:
+
+```agda
+certifiedU : ∀ K (is cs : List String) g n (A : List Nat) Γ B →
+             runCertU side K is cs g n A Γ B ≡ true → Σ Tm (λ w → Γ ⊢tm w ∶ B)
+```
+
+`Dag.Check` gained `headOKU`/`itemOKU` and `Dag.Run` gained `runCertU`; the existing CaTT definitions are unchanged. The kernel instance is `side = sideG` of `Gray/SupportG ∅ ccV` (the variable-form coherence case with nested coherence-case cohs read as identities; `kernel-checker.md` §4).
+
+**Producer.** The native checker writes the shared format: `kcheck --dagjson DIR` exports every accepted head and every pure check with its sharing, and `checker/dag_export.py` turns that into `KDag<k>{Data,Query,Check}.agda` (tables through `tools/dag_cert.py`, the query in ordinary syntax, and `accepted = refl`, `answer = certifiedU …`). Run on the vignettes and benchmarks (Agda 2.6.3, each module from cached dependencies):
+
+| problem | items | claims | time |
+|---|---|---|---|
+| pentagon | 308 | 99 | 5 s |
+| `padunpad` (the review regression) | 303 | 98 | 6 s |
+| Gray cube (4-cell) | 414 | 312 | 15 s |
+| the cube at composite arguments (a check) | 506 | 363 | 16 s |
+| 16-ary associator | 323 | 98 | 8 s |
+| interchanger padded with 256 identities | 548 | 327 | 17 s |
+| 128-ary associator (head over 257 entries) | 772 | 770 | over 15 min by `refl` (not finished) |
+
+`checker/dag-check.sh` regenerates and checks the whole set (29 certificates: the three largest distinct heads of each file and every pure check; heads over more than 64 entries skipped); all pass (2026-12-16). The last row is the evaluator, not the table: the head's own context has 257 entries, and `checkPs` and `sideG` run by `refl` on it. A compiled run (as `tools/agda-run/`) is the route for such heads.
+
+Not yet in the format: marks (`inv`, `ps`, `grpd_k`, `trunc n`, `linv_p`) and the binder heads (BREP, DESC, chapter 8's multimaps). Those are S62(a)'s remaining steps.
+
 ## Status
 
 **The Horiz3 query (2) fixture answer is certified in Agda** (2026-11-25), as a test at scale. It is not part of the Horiz3 cone: the cone thread reports that the cone construction never asks this fixture literally (the round-21 cap sweep needs a sub-query with the same context but different A, t, u). Details: `DagHoriz3Q2Check` (`accepted = refl`, `answer = certifiedQ …`) type-checks with Agda 2.7.0.1 under `--safe`, in 73.5 min with a 1.34 GB maximum residency (`+RTS -M12G`), from the interfaces of the data modules. Checking the 82 MB data module itself took 6 GB of residency; `dag_cert.py` now splits large data into part modules. The generated modules (not in git) are in the project files under `dag-certs/` and are rebuilt by `tools/dag_horiz3_q2.py`. As said above, the query is the one specified by the Python fixture and the query-table decoder.

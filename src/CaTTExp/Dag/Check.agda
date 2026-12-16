@@ -277,3 +277,25 @@ varsOK (suc k) = isV k (R k) ∧ varsOK k
 
 itemOK : Nat → Item → Bool
 itemOK k it = decItem k it ∧ itemOK′ it
+
+------------------------------------------------------------------------
+-- Items for any side condition sU on unfolded syntax (used by
+-- CaTTExp.Dag.SoundWith, e.g. at the two-tier kernel's graySideV). The
+-- head's type is unfolded once per head item; the terms of the
+-- certificate are still never unfolded. F is not read.
+
+headΔU : (Ctx → Ty → Tm → Tm → Bool) → RTy → Nat → Nat → Ctx → Bool
+headΔU sU A s t Δ = is-just (checkPs Δ) ∧ sU Δ ⟦ A ⟧ty ⟦ s ⟧ ⟦ t ⟧
+
+headOKU : (Ctx → Ty → Tm → Tm → Bool) → Nat → RTy → Bool
+headOKU sU c ⋆ᵣ           = false
+headOKU sU c (arrᵣ A s t) = isCtx (R c) ∧ (tyOK c (arrᵣ A s t) ∧ headΔU sU A s t ⟦ c ⟧c)
+
+itemOKU′ : (Ctx → Ty → Tm → Tm → Bool) → Item → Bool
+itemOKU′ sU (C h _) = isHead (R h)
+itemOKU′ sU (S c A) = isCtx (R c) ∧ tyOK c A
+itemOKU′ sU (H c A) = headOKU sU c A
+itemOKU′ sU _       = true
+
+itemOKU : (Ctx → Ty → Tm → Tm → Bool) → Nat → Item → Bool
+itemOKU sU k it = decItem k it ∧ itemOKU′ sU it

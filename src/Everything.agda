@@ -753,6 +753,7 @@ import CaTTExp.Dag.Check
 import CaTTExp.Dag.QEq
 import CaTTExp.Dag.Run
 import CaTTExp.Dag.Sound
+import CaTTExp.Dag.SoundWith
 import CaTTExp.Dag.TmEq
 import CaTTExp.Dag.ExTable
 import CaTTExp.Dag.ExSem

@@ -138,4 +138,4 @@ After merging main (opacity, defined truncation) the vignette became `21-rewrite
 
 S75 follow-up PR ((a)–(e), (g)), cross-check on its head: exit code 0, **616 heads (598 accepted) and 531 mark claims (77 checks skipped, context not pure); every claim proved.**
 
-S75(e′)/(e″) PR, cross-check on its head: exit code 0, **636 heads (618 accepted) and 532 mark claims (82 checks skipped, context not pure); every claim proved.**
+S75(e′)/(e″) PR, cross-check on its head (after main gained 19-insert-mixed and 22-trunc): exit code 0, **690 heads (671 accepted) and 537 mark claims (110 checks skipped, context not pure); every claim proved.**

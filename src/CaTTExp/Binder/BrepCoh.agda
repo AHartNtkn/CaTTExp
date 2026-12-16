@@ -777,7 +777,7 @@ module CohConstruction (K : Set)
     go pConeI _ =
       isPt Θ ∧ (y <ℕ sorts (Parts.Δ p)) ∧ okBelow m (Parts.Δ p) ∧ mapOnly (Parts.Δ p)
     go pConeY _ =
-      isPt Θ ∧ not (len Tel ==ℕ 0) ∧ okBelow m (Parts.Δ p) ∧ is-just (coneYTy (Parts.Δ p) y)
+      isPt Θ ∧ okBelow m (Parts.Δ p) ∧ is-just (coneYTy (Parts.Δ p) y)
     go _ _ = false
 
   -- Arguments of a new comparison: a model σ (βG, tri), two models

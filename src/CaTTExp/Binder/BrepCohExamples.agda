@@ -523,6 +523,31 @@ _ = refl
 _ : ok (ctx? Γ3eo) ∷
     wfTy Γ3eo (bnd (cell pConeC fwd pt) 0 Δeo (fresh 0 25)) ∷
     wfTy Γ3eo (bnd (cell pConeC fwd pt) 1 Δeo (fresh 0 25)) ∷
-    wfTy Γeo1 (bnd (cell pConeI fwd pt) 1 Δeo (fresh 0 5)) ∷ []
+    wfTy Γeo1 (bnd (cell pConeI fwd pt) 1 Δeo (fresh 0 5)) ∷
+    wfTy Γeo1 (bnd (cell pConeI fwd pt) 0 Δeo (fresh 0 5)) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- The remaining laws of the (C2)/(C3) pairs.
+_ : wfTy Γc (bnd (law lawR pConeY pt) 2 Δℕ (fresh 0 9)) ∷ wfTy Γc (bnd (law lawL pConeY pt) 1 Δℕ (fresh 0 9)) ∷
+    wfTy Γ3 (bnd (law lawR pConeC pt) 0 Δℕ (fresh 0 15)) ∷ wfTy Γm (bnd (law lawL pConeI pt) 0 Δℕ σm) ∷ []
     ≡ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- An operation into a Δ-free target: Δ = (X, z : ⊤ → X, t : X → ⊤).
+-- coneY is stated at z, not at t; Δ is not map-only, so coneC and
+-- coneId are rejected.
+Δt : Ctx
+Δt = ε ▸ ⋆ ▸ arr ⋆ one X ▸ arr ⋆ X one
+
+Γt : Ctx
+Γt = openTel 0 (Δt ⧺ shiftTel 3 Δt ⧺ morPre2 Δt 3)
+
+Γt3 : Ctx
+Γt3 = openTel 0 (Δt ⧺ shiftTel 3 Δt ⧺ shiftTel 6 Δt ⧺ morPreG Δt 0 3 9 3 ⧺ morPreG Δt 3 6 12 3)
+
+_ : wfTy Γt (bnd (cell pConeY fwd pt) 1 Δt (fresh 0 9)) ∷ ok (tyOf Γt (bnd (cell pConeY fwd pt) 2 Δt (fresh 0 9))) ∷
+    ok (tyOf Γt3 (bnd (cell pConeC fwd pt) 0 Δt (fresh 0 15))) ∷
+    ok (tyOf (openTel 0 Δt) (bnd (cell pConeI fwd pt) 0 Δt (fresh 0 3))) ∷ []
+    ≡ true ∷ false ∷ false ∷ false ∷ []
 _ = refl

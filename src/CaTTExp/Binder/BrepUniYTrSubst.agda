@@ -2,9 +2,10 @@
 -- S52(b4) step 1 for uni_y (notes/brep-type-preservation.md):
 -- BrepUniYTr's image of uni_y commutes with substituting the
 -- parameters, for a closed telescope Δ (no parameters) and a generic
--- cell scoped in its argument context. The generic context ΓB Δ is
--- openTel 0 (Δ ⧺ …): it has no room for parameters of Δ, so the image
--- is only meant for closed telescopes (see the note).
+-- cell scoped in its argument context. A Δ with parameters uses
+-- BrepUniYTr's `uniYBp Γp`, whose generic context starts with the
+-- ambient context Γp; substituting Γp's variables changes Γp and Δ, so
+-- that case is not covered by this lemma (see the note).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.BrepInitCohExamples using (𝕊)
@@ -27,7 +28,7 @@ closed-tel (Δ ▸[ ms ] A) σ p =
 -- lenₛ ts, by assoc-tm. Stated for an arbitrary G: Agda's conversion
 -- check unfolds the generic cell when the statement names it (it
 -- exhausts 9 GB), so the instance at BrepUniYTr's G is by definition,
--- not type-checked here. For a Δ with parameters, scoping alone does
--- not make the image correct (ledger S52 (b4)(i)).
+-- not type-checked here. The parameter case (`uniYBp Γp`) is not
+-- covered: there σ also acts on Γp and Δ (ledger S52 (b4)(i)).
 inst-[] : ∀ σ (G : Tm) ts → T (scTm? (lenₛ ts) G) → G [ ts ∘ σ ]tm ≡ G [ ts ]tm [ σ ]tm
 inst-[] σ G ts p = sym (assoc-tm G ts σ p)

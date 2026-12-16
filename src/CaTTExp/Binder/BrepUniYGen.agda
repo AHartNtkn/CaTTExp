@@ -88,6 +88,20 @@ maybe′ f d nothing = d
 mΔ nΔ : Nat
 mΔ = len Δ
 nΔ = n Δ
+
+-- Γ is the ambient (parameter) context Γp of Δ followed by uni_y's
+-- 3m argument entries; pΓ = len Γp (0 for a closed Δ). Δ's free
+-- variables are Γp's.
+-- Callers must pass Γ of the shape BrepUniYTr.ΓBp Γp Δ: pΓ is read off
+-- len Γ and nothing else checks the shape.
+pΓ : Nat
+pΓ = len Γ ∸ (mΔ + mΔ + mΔ)
+dropCtx : Nat → Ctx → Ctx
+dropCtx zero    Q = Q
+dropCtx (suc k) ε = ε
+dropCtx (suc k) (Q ▸[ _ ] _) = dropCtx k Q
+Γp : Ctx
+Γp = dropCtx (mΔ + mΔ + mΔ) Γ
 srtL : Nat → Tm → Maybe Nat
 srtL nn (bvar zero j) = if j <ℕ nn then just j else nothing
 srtL nn _ = nothing
@@ -102,10 +116,10 @@ jS = snd shp
 
 -- Γ's variables: the model σ, then h, then h′ (m each).
 σ hs hs′ args : Sub
-σ   = fresh 0 mΔ
-hs  = fresh mΔ mΔ
-hs′ = fresh (mΔ + mΔ) mΔ
-args = fresh 0 (mΔ + mΔ + mΔ)
+σ   = fresh pΓ mΔ
+hs  = fresh (pΓ + mΔ) mΔ
+hs′ = fresh (pΓ + mΔ + mΔ) mΔ
+args = fresh pΓ (mΔ + mΔ + mΔ)
 G : Sub
 G = genModel Δ
 Lk : Nat → Tm
@@ -212,13 +226,13 @@ ok3′ Γ′ xx yy Φ = maybe′ (λ A → A ==Ty P3.ty3 xx yy Φ) false (tyH Γ
 -- Atoms at y.
 oL1 s1 : O1
 oL1 = o1 oL Lj Li
-s1  = o1 (v yE) (v jS) (v iS)
+s1  = o1 (v (pΓ + yE)) (v (pΓ + jS)) (v (pΓ + iS))
 hO h′O : Nat → O1
-hO  k = o1 (v (mΔ + k)) (Lk k) (v k)
-h′O k = o1 (v (mΔ + mΔ + k)) (Lk k) (v k)
+hO  k = o1 (v (pΓ + mΔ + k)) (Lk k) (v (pΓ + k))
+h′O k = o1 (v (pΓ + mΔ + mΔ + k)) (Lk k) (v (pΓ + k))
 ho2 ho2′ : O2
-ho2  = o2 (v (mΔ + yE)) Lj (v iS) (tm (oL1 ⨾ hO iS)) (tm (hO jS ⨾ s1))
-ho2′ = o2 (v (mΔ + mΔ + yE)) Lj (v iS) (tm (oL1 ⨾ h′O iS)) (tm (h′O jS ⨾ s1))
+ho2  = o2 (v (pΓ + mΔ + yE)) Lj (v (pΓ + iS)) (tm (oL1 ⨾ hO iS)) (tm (hO jS ⨾ s1))
+ho2′ = o2 (v (pΓ + mΔ + mΔ + yE)) Lj (v (pΓ + iS)) (tm (oL1 ⨾ h′O iS)) (tm (h′O jS ⨾ s1))
 
 idO : Tm → O1
 idO a = o1 (idT a) a a
@@ -255,7 +269,7 @@ luruL f g = lc Q5 (σ5 f g) (id2 (fQ5 ⨾ gQ5)) ((fQ5 ◃ luO gQ5) ∙ (fQ5 ◃ 
 -- The outer hom: L_j → X_i.
 x0 y0 : Tm
 x0 = Lj
-y0 = v iS
+y0 = v (pΓ + iS)
 
 foldr : {A B : Set} → (A → B → B) → B → List A → B
 foldr f z [] = z
@@ -269,9 +283,9 @@ cohQB : Tm → Ctx × Ty
 cohQB (coh Q B _) = Q , B
 cohQB _ = ε , ⋆
 QB : Ctx × Ty
-QB = cohQB (comp (v (mΔ + jS)) (arr ⋆ Lj (v jS)) (v iS) (v yE))
+QB = cohQB (comp (v (pΓ + mΔ + jS)) (arr ⋆ Lj (v (pΓ + jS))) (v (pΓ + iS)) (v (pΓ + yE)))
 QA : Ctx × Ty
-QA = cohQB (comp oL (arr ⋆ W0 Li) (v iS) (v (mΔ + iS)))
+QA = cohQB (comp oL (arr ⋆ W0 Li) (v (pΓ + iS)) (v (pΓ + mΔ + iS)))
 H0 : Ty
 H0 = arr ⋆ (v 0) (v 1)
 -- x y f⁻ f⁺ f↑ z k
@@ -280,7 +294,7 @@ QBu = ε ▸ ⋆ ▸ ⋆ ▸ H0 ▸ H0 ▸ arr H0 (v 2) (v 3) ▸ ⋆ ▸ arr �
 KgB : Tm
 KgB = fillK (fst QB) (snd QB) (◇ ◂ false ◂ false ◂ true ◂ false ◂ false)
 τb : Sub
-τb = ⟨⟩ ,ₛ Lj ,ₛ v jS ,ₛ v (mΔ + jS) ,ₛ v (mΔ + mΔ + jS) ,ₛ uX jS ,ₛ v iS ,ₛ v yE
+τb = ⟨⟩ ,ₛ Lj ,ₛ v (pΓ + jS) ,ₛ v (pΓ + mΔ + jS) ,ₛ v (pΓ + mΔ + mΔ + jS) ,ₛ uX jS ,ₛ v (pΓ + iS) ,ₛ v (pΓ + yE)
 cb : Tm
 cb = coh QBu (arr (arr (arr ⋆ (v 0) (v 5)) (comp (v 2) H0 (v 5) (v 6)) (comp (v 3) H0 (v 5) (v 6)))
                KgB (Cy.rwT 0 1 (v 4) (arr H0 (v 2) (v 3)) (v 5) (v 6)))
@@ -291,7 +305,7 @@ QAu = ε ▸ ⋆ ▸ ⋆ ▸ H0 ▸ ⋆ ▸ arr ⋆ (v 1) (v 3) ▸ arr ⋆ (v 1
 KgA : Tm
 KgA = fillK (fst QA) (snd QA) (◇ ◂ false ◂ false ◂ false ◂ false ◂ true)
 τa : Sub
-τa = ⟨⟩ ,ₛ W0 ,ₛ Li ,ₛ oL ,ₛ v iS ,ₛ v (mΔ + iS) ,ₛ v (mΔ + mΔ + iS) ,ₛ uX iS
+τa = ⟨⟩ ,ₛ W0 ,ₛ Li ,ₛ oL ,ₛ v (pΓ + iS) ,ₛ v (pΓ + mΔ + iS) ,ₛ v (pΓ + mΔ + mΔ + iS) ,ₛ uX iS
 ca : Tm
 ca = coh QAu (arr (arr (arr ⋆ (v 0) (v 3)) (comp (v 2) H0 (v 3) (v 4)) (comp (v 2) H0 (v 3) (v 5)))
                KgA (Cy.lwT 0 1 (v 2) (v 0) (v 6) (arr (arr ⋆ (v 1) (v 3)) (v 4) (v 5))))
@@ -328,7 +342,7 @@ S3c with mS3
 ... | nothing = nothing
 
 p3O : Nat → O2
-p3O k = o2 (coneAt Δ k G σ hs) (Lk k) (v k) (tm (o1 (πgk k) (Lk k) (Lk k) ⨾ hO k)) (g3 k)
+p3O k = o2 (coneAt Δ k G σ hs) (Lk k) (v (pΓ + k)) (tm (o1 (πgk k) (Lk k) (Lk k) ⨾ hO k)) (g3 k)
 
 lastOf : List Leaf → Leaf
 lastOf [] = leaf junk junk junk
@@ -425,11 +439,11 @@ rn6 : E
 rn6 = vR (lf 0) (vR (lf 1) (vR (lf 2) (vR (lf 3) (vR (lf 4) (lf 5)))))
 
 πσO πgh′O : Nat → O1
-πσO k = o1 (g3 k) (Lk k) (v k)
+πσO k = o1 (g3 k) (Lk k) (v (pΓ + k))
 πgh′O k = o1 (πgk k) (Lk k) (Lk k) ⨾ h′O k
 p4O c′O : Nat → O2
-p4O k = o2 (coneIAt Δ k G σ hs′) (Lk k) (v k) (g3 k) (tm (πgh′O k))
-c′O k = o2 (coneAt Δ k G σ hs′) (Lk k) (v k) (tm (πgh′O k)) (g3 k)
+p4O k = o2 (coneIAt Δ k G σ hs′) (Lk k) (v (pΓ + k)) (g3 k) (tm (πgh′O k))
+c′O k = o2 (coneAt Δ k G σ hs′) (Lk k) (v (pΓ + k)) (tm (πgh′O k)) (g3 k)
 
 S4go : Tm → Tm → Tm → Tm → C3
 S4go a b f g =
@@ -457,9 +471,9 @@ S4core = maybe′ (λ { (a , b , f , g) → S4go a b f g }) (c3 junk junk junk j
 ------------------------------------------------------------------------
 -- Body level (inside Λ over Δ): the variable model is bvar 0 0..m-1.
 Γd : Ctx
-Γd = openTel 0 Δ
+Γd = Γp ⧺ openTel pΓ Δ
 opB : Tm → Tm
-opB = opTm 0 (fresh 0 mΔ)
+opB = opTm 0 (fresh pΓ mΔ)
 opC3 : C3 → C3
 opC3 c = c3 (opB (P3.ct c)) (opB (P3.cs c)) (opB (P3.cu c)) (opB (P3.h0 c)) (opB (P3.h1 c))
 okB : Tm → Tm → C3 → Bool
@@ -467,8 +481,8 @@ okB xx yy c = ok3′ Γd (opB xx) (opB yy) (opC3 c)
 tyB : Tm → Maybe Ty
 tyB t = tyH Γd (opB t)
 mutual
-  clTm : Nat → Tm → Tm      -- close: var j ↦ bvar d j (Γd's variables are the model)
-  clTm d (var i) = bvar d i
+  clTm : Nat → Tm → Tm      -- close: var (pΓ + j) ↦ bvar d j (Γd's last m variables are the model)
+  clTm d (var i) = if i <ℕ pΓ then var i else bvar d (i ∸ pΓ)
   clTm d (coh Q A τ) = coh Q A (clSub d τ)
   clTm d (bnd b y′ D τ) = bnd b y′ (clTel (suc d) D) (clSub d τ)
   clTm d t = t
@@ -1186,10 +1200,10 @@ srcS : Tm
 srcS = maybe′ snd junk (opShape Δ yE)
 oLB sB : O1
 oLB = o1 oL srcS Li
-sB  = o1 (v yE) srcS (v iS)
+sB  = o1 (v (pΓ + yE)) srcS (v (pΓ + iS))
 ho2B ho2′B : O2
-ho2B  = o2 (v (mΔ + yE)) srcS (v iS) (tm (oLB ⨾ hi)) (v yE)
-ho2′B = o2 (v (mΔ + mΔ + yE)) srcS (v iS) (tm (oLB ⨾ h′i)) (v yE)
+ho2B  = o2 (v (pΓ + mΔ + yE)) srcS (v (pΓ + iS)) (tm (oLB ⨾ hi)) (v (pΓ + yE))
+ho2′B = o2 (v (pΓ + mΔ + mΔ + yE)) srcS (v (pΓ + iS)) (tm (oLB ⨾ h′i)) (v (pΓ + yE))
 
 -- (U(f) ▹ k) ∙ (ru(f) ▹ k) ⇛ asL(f,id,k) ∙ (f ◃ ru(k))
 cohAB : O1 → O1 → Bi

@@ -187,7 +187,7 @@ Under S1 the corolla list goes from six (m, e^ℓ, e^r, e^m, p, pt) to five (m, 
 | Judgment forms beyond §1.2 | multimap | multimap (maps are arity 1) | none | none |
 | Universal-construction schemas | BREP + row table + cuts | BREP | BREP | BREP + an evaluation-tower schema |
 | Chapter 8 heads in §1.6 | 4 formers, 5 corollas (after §4), cut goals | none | — | 4 formers, ev_Θ for every Θ, comparison cells |
-| Possible | yes | yes (§3, argument level) | **no** (Thm N) | open (S43(b)) |
+| Possible | yes | yes (§3, argument level) | **no** (Thm N) | yes as S2^cl (`residuals-unary.md`, argument level) |
 | Decidable | yes (GB-dec) | yes (BREP matching) | — | depends on S43(b) |
 | Sound in Cat_ω | yes | yes | — | yes if S43(b)'s former is |
 | New objects beyond S1 | — | free A ⊗ –-algebras and other (E2) instances | — | — |
@@ -212,7 +212,7 @@ Under S1 the corolla list goes from six (m, e^ℓ, e^r, e^m, p, pt) to five (m, 
 - **S40(d)** independent check of §3 (Lemma R, the BREP instances, soundness) and §4 (Lemma EP, Props. U and P). Requested.
 - **S40(e)** if the check passes: spec ch. 8 rewritten as S1′ (BREP instances table in place of §8.2–8.3; (GB-cut)/(GB-dcut) as BREP's clauses at list apices), §9.3 with (E1)–(E2), §1.6's chapter 8 rows removed, and the Agda: a translation of `Gray/Biclosed`'s corollas and template goals into `Binder/Brep` terms over a multimap-entry extension, checked on examples as `Binder/BrepInit` does for INIT.
 - **S40(f)** exactness for the whole of S1′ (instances with multimap entries that are not chapter 8 formers): part of BREP's existence/exactness question (B17).
-- **S2′** a unary evaluation-tower presentation of the residuals: depends on ledger S43(b) (owner UFREE). Not needed by S1′.
+- **S2′** a unary evaluation-tower presentation of the residuals. *Update 2026-12-16: attempted in `residuals-unary.md` (S2^cl, one `coh`-style head family ccoh; argument level, check S40(i)); it does not depend on S43(b).* Not needed by S1′.
 - Prop. P step 4: check that T_n's boundary templates agree with the iterated cylinders' (otherwise it rests on Conjecture U4.6-L at Δ ⊗ Θ, already in the outbox under S37(e′)).
 
 ---

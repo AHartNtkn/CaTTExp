@@ -1,0 +1,493 @@
+//! Kernel syntax, hash-consed into an arena.
+//!
+//! Every type and term is interned: structurally equal nodes get the same id,
+//! so syntactic equality (the kernel's only equality, spec §1.1) is id
+//! equality, and every subterm is stored once (DAG sharing).
+//!
+//! Three classes of variables:
+//! * `Var(v)`: a free variable with a globally unique id and a fixed type;
+//! * `Lvl(i)`: entry i of a closed context (a coherence head's pasting
+//!   context, a limit's diagram context), de Bruijn level;
+//! * `BVar(d, j)`: entry j of the BREP binder d levels out (locally nameless,
+//!   spec §1.1 "Binders").
+
+use std::collections::HashMap;
+
+pub type TmId = u32;
+pub type TyId = u32;
+pub type HeadId = u32;
+pub type CtxId = u32;
+pub type BrepId = u32;
+pub type VarId = u32;
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
+pub struct Marks {
+    pub inv: bool,
+    pub ps: bool,
+    /// greatest p with linv_p (u32::MAX: every p)
+    pub linv: Option<u32>,
+    /// least k with grpd_k
+    pub grpd: Option<u32>,
+    /// least n with trunc n
+    pub trunc: Option<i32>,
+}
+
+impl Marks {
+    pub fn is_empty(&self) -> bool {
+        *self == Marks::default()
+    }
+    /// Close an object marking under the entailments of spec §3.2.
+    pub fn close_obj(mut self) -> Marks {
+        if let Some(n) = self.trunc {
+            let k = if n + 1 < 1 { 1 } else { (n + 1) as u32 };
+            self.grpd = Some(self.grpd.map_or(k, |g| g.min(k)));
+        }
+        // grpd_1 ⇒ linv_p for every p
+        if self.grpd == Some(1) {
+            self.linv = Some(u32::MAX);
+        }
+        self
+    }
+    /// Does `self` (closed) entail every atom of `req`?
+    pub fn entails_obj(&self, req: &Marks) -> bool {
+        let s = self.close_obj();
+        req.linv.map_or(true, |p| s.linv.map_or(false, |q| p <= q))
+            && req.grpd.map_or(true, |k| s.grpd.map_or(false, |g| g <= k))
+            && req.trunc.map_or(true, |n| s.trunc.map_or(false, |m| m <= n))
+    }
+    /// Meet of two closed object markings (what holds of both).
+    pub fn meet_obj(a: Marks, b: Marks) -> Marks {
+        let a = a.close_obj();
+        let b = b.close_obj();
+        Marks {
+            inv: false,
+            ps: false,
+            linv: match (a.linv, b.linv) {
+                (Some(x), Some(y)) => Some(x.min(y)),
+                _ => None,
+            },
+            grpd: match (a.grpd, b.grpd) {
+                (Some(x), Some(y)) => Some(x.max(y)),
+                _ => None,
+            },
+            trunc: match (a.trunc, b.trunc) {
+                (Some(x), Some(y)) => Some(x.max(y)),
+                _ => None,
+            },
+        }
+    }
+    /// Former clauses read `linv_p` only through `grpd_1` (spec §3.2).
+    pub fn without_linv(&self) -> Marks {
+        Marks { linv: None, ..*self }
+    }
+    pub fn obj_part(&self) -> Marks {
+        Marks { inv: false, ps: false, ..*self }
+    }
+    pub fn show(&self) -> String {
+        let mut v = vec![];
+        if self.inv { v.push("inv".to_string()) }
+        if self.ps { v.push("ps".to_string()) }
+        if let Some(p) = self.linv { v.push(if p == u32::MAX { "linv ∞".to_string() } else { format!("linv {}", p) }) }
+        if let Some(k) = self.grpd { v.push(format!("grpd {}", k)) }
+        if let Some(n) = self.trunc { v.push(format!("trunc {}", n)) }
+        v.join(", ")
+    }
+}
+
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub enum Ty {
+    Star,
+    Arr(TyId, TmId, TmId),
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum DesKind {
+    L,
+    R,
+    Lam,
+    Rho,
+}
+
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub enum Tm {
+    Var(VarId),
+    Lvl(u32),
+    BVar(u32, u32),
+    Coh(HeadId, Vec<TmId>),
+    Des(DesKind, TmId),
+    /// The BREP object ∀Δ.Φ.
+    Obj(BrepId),
+    /// π: for Mu, the leg at the model `model`; for Lim, the leg at the
+    /// diagram entry `g` (model empty).
+    Pi(BrepId, Vec<TmId>, u32),
+    /// Λ(W; c): c is the cone (Lim: one term per diagram entry) or the body
+    /// (Mu: one term, under the binder).
+    Lam(BrepId, TmId, Vec<TmId>),
+    /// β (or its inverse): Mu: at model `model`, body c; Lim: component g.
+    Beta(BrepId, bool, Vec<TmId>, TmId, Vec<TmId>, u32),
+    /// β on a 2-cell body (Mu only).
+    BetaC(BrepId, bool, Vec<TmId>, TmId, TmId),
+    Eta(BrepId, bool, TmId),
+    /// cone cell along a strong model morphism: (b, inv, σ, τ, h, cells)
+    Cone(BrepId, bool, Vec<TmId>, Vec<TmId>, TmId, Vec<TmId>),
+    /// Λ on 2-cells. Mu: [γ] under the binder. Lim: c ++ c' ++ m.
+    LamC(BrepId, TmId, Vec<TmId>),
+}
+
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub struct Entry {
+    pub ty: TyId,
+    pub marks: Marks,
+}
+
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub struct Head {
+    pub ctx: CtxId,
+    pub ty: TyId,
+}
+
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub enum Brep {
+    /// ∀().(Θ, θ): Θ a closed diagram context, θ over the ambient context.
+    Lim(CtxId, Vec<TmId>),
+    /// ∀Δ.X with X entry 0; entry types use BVar(0, j) for earlier entries.
+    Mu(Vec<Entry>),
+}
+
+#[derive(Clone)]
+pub struct VarInfo {
+    pub name: String,
+    pub ty: TyId,
+    pub marks: Marks,
+}
+
+pub struct Interner<T: std::hash::Hash + Eq + Clone> {
+    pub items: Vec<T>,
+    map: HashMap<T, u32>,
+}
+
+impl<T: std::hash::Hash + Eq + Clone> Interner<T> {
+    pub fn new() -> Self {
+        Interner { items: vec![], map: HashMap::new() }
+    }
+    pub fn intern(&mut self, x: T) -> u32 {
+        if let Some(&i) = self.map.get(&x) {
+            return i;
+        }
+        let i = self.items.len() as u32;
+        self.items.push(x.clone());
+        self.map.insert(x, i);
+        i
+    }
+    pub fn get(&self, i: u32) -> &T {
+        &self.items[i as usize]
+    }
+    pub fn len(&self) -> usize {
+        self.items.len()
+    }
+}
+
+pub struct Store {
+    pub tms: Interner<Tm>,
+    pub tys: Interner<Ty>,
+    pub ctxs: Interner<Vec<Entry>>,
+    pub heads: Interner<Head>,
+    pub breps: Interner<Brep>,
+    pub vars: Vec<VarInfo>,
+    pub star: TyId,
+    /// display names for closed contexts and binders (first seen)
+    pub ctx_names: HashMap<CtxId, Vec<String>>,
+    pub brep_names: HashMap<BrepId, Vec<String>>,
+    pub head_names: HashMap<HeadId, String>,
+}
+
+impl Store {
+    pub fn new() -> Store {
+        let mut tys = Interner::new();
+        let star = tys.intern(Ty::Star);
+        Store {
+            tms: Interner::new(),
+            tys,
+            ctxs: Interner::new(),
+            heads: Interner::new(),
+            breps: Interner::new(),
+            vars: vec![],
+            star,
+            ctx_names: HashMap::new(),
+            brep_names: HashMap::new(),
+            head_names: HashMap::new(),
+        }
+    }
+    pub fn tm(&mut self, t: Tm) -> TmId {
+        self.tms.intern(t)
+    }
+    pub fn ty(&mut self, t: Ty) -> TyId {
+        self.tys.intern(t)
+    }
+    pub fn arr(&mut self, a: TyId, s: TmId, t: TmId) -> TyId {
+        self.ty(Ty::Arr(a, s, t))
+    }
+    pub fn var(&mut self, v: VarId) -> TmId {
+        self.tm(Tm::Var(v))
+    }
+    pub fn lvl(&mut self, i: u32) -> TmId {
+        self.tm(Tm::Lvl(i))
+    }
+    pub fn fresh_var(&mut self, name: &str, ty: TyId, marks: Marks) -> VarId {
+        let id = self.vars.len() as VarId;
+        self.vars.push(VarInfo { name: name.to_string(), ty, marks });
+        id
+    }
+    pub fn tyd(&self, t: TyId) -> &Ty {
+        self.tys.get(t)
+    }
+    pub fn tmd(&self, t: TmId) -> &Tm {
+        self.tms.get(t)
+    }
+    /// Agda's dim: ⋆ = 0.
+    pub fn ty_dim(&self, t: TyId) -> u32 {
+        match self.tyd(t) {
+            Ty::Star => 0,
+            Ty::Arr(a, _, _) => 1 + self.ty_dim(*a),
+        }
+    }
+
+    // ---------- generic traversal ----------
+
+    /// Rebuild a term bottom-up with a variable map `f` applied at the
+    /// leaves (Var/Lvl/BVar), with the binder depth passed along. Memoised
+    /// per (term, depth).
+    pub fn map_tm(
+        &mut self,
+        t: TmId,
+        depth: u32,
+        f: &mut dyn FnMut(&mut Store, &Tm, u32) -> Option<TmId>,
+        memo: &mut HashMap<(TmId, u32), TmId>,
+    ) -> TmId {
+        if let Some(&r) = memo.get(&(t, depth)) {
+            return r;
+        }
+        let node = self.tmd(t).clone();
+        let r = match &node {
+            Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) => match f(self, &node, depth) {
+                Some(r) => r,
+                None => t,
+            },
+            Tm::Coh(h, s) => {
+                let s2: Vec<TmId> = s.iter().map(|&x| self.map_tm(x, depth, f, memo)).collect();
+                self.tm(Tm::Coh(*h, s2))
+            }
+            Tm::Des(k, x) => {
+                let x2 = self.map_tm(*x, depth, f, memo);
+                self.tm(Tm::Des(*k, x2))
+            }
+            Tm::Obj(b) => {
+                let b2 = self.map_brep(*b, depth, f, memo);
+                self.tm(Tm::Obj(b2))
+            }
+            Tm::Pi(b, m, g) => {
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let m2 = self.map_vec(m, depth, f, memo);
+                self.tm(Tm::Pi(b2, m2, *g))
+            }
+            Tm::Lam(b, w, c) => {
+                let bd = self.body_depth(*b, depth);
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let w2 = self.map_tm(*w, depth, f, memo);
+                let c2 = self.map_vec(c, bd, f, memo);
+                self.tm(Tm::Lam(b2, w2, c2))
+            }
+            Tm::Beta(b, inv, m, w, c, g) => {
+                let bd = self.body_depth(*b, depth);
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let m2 = self.map_vec(m, depth, f, memo);
+                let w2 = self.map_tm(*w, depth, f, memo);
+                let c2 = self.map_vec(c, bd, f, memo);
+                self.tm(Tm::Beta(b2, *inv, m2, w2, c2, *g))
+            }
+            Tm::BetaC(b, inv, m, w, g) => {
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let m2 = self.map_vec(m, depth, f, memo);
+                let w2 = self.map_tm(*w, depth, f, memo);
+                let g2 = self.map_tm(*g, depth + 1, f, memo);
+                self.tm(Tm::BetaC(b2, *inv, m2, w2, g2))
+            }
+            Tm::Eta(b, inv, x) => {
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let x2 = self.map_tm(*x, depth, f, memo);
+                self.tm(Tm::Eta(b2, *inv, x2))
+            }
+            Tm::Cone(b, inv, s, tt, h, cs) => {
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let s2 = self.map_vec(s, depth, f, memo);
+                let t2 = self.map_vec(tt, depth, f, memo);
+                let h2 = self.map_tm(*h, depth, f, memo);
+                let c2 = self.map_vec(cs, depth, f, memo);
+                self.tm(Tm::Cone(b2, *inv, s2, t2, h2, c2))
+            }
+            Tm::LamC(b, w, c) => {
+                let bd = self.body_depth(*b, depth);
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let w2 = self.map_tm(*w, depth, f, memo);
+                let c2 = self.map_vec(c, bd, f, memo);
+                self.tm(Tm::LamC(b2, w2, c2))
+            }
+        };
+        memo.insert((t, depth), r);
+        r
+    }
+
+    /// Bodies of Λ, β, Λ-on-cells sit under the binder for Mu, not for Lim.
+    pub fn body_depth(&self, b: BrepId, depth: u32) -> u32 {
+        match self.breps.get(b) {
+            Brep::Mu(_) => depth + 1,
+            Brep::Lim(_, _) => depth,
+        }
+    }
+
+    fn map_vec(
+        &mut self,
+        v: &[TmId],
+        depth: u32,
+        f: &mut dyn FnMut(&mut Store, &Tm, u32) -> Option<TmId>,
+        memo: &mut HashMap<(TmId, u32), TmId>,
+    ) -> Vec<TmId> {
+        v.iter().map(|&x| self.map_tm(x, depth, f, memo)).collect()
+    }
+
+    pub fn map_ty(
+        &mut self,
+        t: TyId,
+        depth: u32,
+        f: &mut dyn FnMut(&mut Store, &Tm, u32) -> Option<TmId>,
+        memo: &mut HashMap<(TmId, u32), TmId>,
+    ) -> TyId {
+        match self.tyd(t).clone() {
+            Ty::Star => t,
+            Ty::Arr(a, s, u) => {
+                let a2 = self.map_ty(a, depth, f, memo);
+                let s2 = self.map_tm(s, depth, f, memo);
+                let u2 = self.map_tm(u, depth, f, memo);
+                self.arr(a2, s2, u2)
+            }
+        }
+    }
+
+    fn map_brep(
+        &mut self,
+        b: BrepId,
+        depth: u32,
+        f: &mut dyn FnMut(&mut Store, &Tm, u32) -> Option<TmId>,
+        memo: &mut HashMap<(TmId, u32), TmId>,
+    ) -> BrepId {
+        let r = match self.breps.get(b).clone() {
+            Brep::Lim(c, s) => {
+                let s2 = self.map_vec(&s, depth, f, memo);
+                Brep::Lim(c, s2)
+            }
+            Brep::Mu(es) => {
+                let es2 = es
+                    .iter()
+                    .map(|e| Entry { ty: self.map_ty(e.ty, depth + 1, f, memo), marks: e.marks })
+                    .collect();
+                Brep::Mu(es2)
+            }
+        };
+        let nb = self.breps.intern(r);
+        if nb != b {
+            if let Some(n) = self.brep_names.get(&b).cloned() {
+                self.brep_names.entry(nb).or_insert(n);
+            }
+        }
+        nb
+    }
+
+    // ---------- substitutions ----------
+
+    /// Replace Lvl(i) by args[i] (instantiate a closed context).
+    pub fn inst_tm(&mut self, t: TmId, args: &[TmId], memo: &mut HashMap<(TmId, u32), TmId>) -> TmId {
+        let a = args.to_vec();
+        self.map_tm(t, 0, &mut |_, n, _| if let Tm::Lvl(i) = n { a.get(*i as usize).copied() } else { None }, memo)
+    }
+    pub fn inst_ty(&mut self, t: TyId, args: &[TmId]) -> TyId {
+        let a = args.to_vec();
+        let mut memo = HashMap::new();
+        self.map_ty(t, 0, &mut |_, n, _| if let Tm::Lvl(i) = n { a.get(*i as usize).copied() } else { None }, &mut memo)
+    }
+    pub fn inst_tm1(&mut self, t: TmId, args: &[TmId]) -> TmId {
+        let mut memo = HashMap::new();
+        self.inst_tm(t, args, &mut memo)
+    }
+
+    /// Replace free variables by terms.
+    pub fn subst_tm(&mut self, t: TmId, s: &HashMap<VarId, TmId>, memo: &mut HashMap<(TmId, u32), TmId>) -> TmId {
+        self.map_tm(t, 0, &mut |_, n, _| if let Tm::Var(v) = n { s.get(v).copied() } else { None }, memo)
+    }
+    pub fn subst_ty(&mut self, t: TyId, s: &HashMap<VarId, TmId>, memo: &mut HashMap<(TmId, u32), TmId>) -> TyId {
+        self.map_ty(t, 0, &mut |_, n, _| if let Tm::Var(v) = n { s.get(v).copied() } else { None }, memo)
+    }
+
+    /// Open: BVar(k, j) at binder depth k ↦ args[j].
+    pub fn open_tm(&mut self, t: TmId, args: &[TmId]) -> TmId {
+        let a = args.to_vec();
+        let mut memo = HashMap::new();
+        self.map_tm(t, 0, &mut |_, n, d| if let Tm::BVar(k, j) = n { if *k == d { a.get(*j as usize).copied() } else { None } } else { None }, &mut memo)
+    }
+    pub fn open_ty(&mut self, t: TyId, args: &[TmId]) -> TyId {
+        let a = args.to_vec();
+        let mut memo = HashMap::new();
+        self.map_ty(t, 0, &mut |_, n, d| if let Tm::BVar(k, j) = n { if *k == d { a.get(*j as usize).copied() } else { None } } else { None }, &mut memo)
+    }
+    /// Close: Var(gens[j]) ↦ BVar(depth, j).
+    pub fn close_tm(&mut self, t: TmId, gens: &[VarId]) -> TmId {
+        let g = gens.to_vec();
+        let mut memo = HashMap::new();
+        self.map_tm(t, 0, &mut |st, n, d| {
+            if let Tm::Var(v) = n {
+                g.iter().position(|x| x == v).map(|j| st.tm(Tm::BVar(d, j as u32)))
+            } else {
+                None
+            }
+        }, &mut memo)
+    }
+    pub fn close_ty(&mut self, t: TyId, gens: &[VarId]) -> TyId {
+        let g = gens.to_vec();
+        let mut memo = HashMap::new();
+        self.map_ty(t, 0, &mut |st, n, d| {
+            if let Tm::Var(v) = n {
+                g.iter().position(|x| x == v).map(|j| st.tm(Tm::BVar(d, j as u32)))
+            } else {
+                None
+            }
+        }, &mut memo)
+    }
+
+    /// Does t mention BVar(0, _) relative to its own position (a dangling
+    /// bound variable)? Used for "W over Γ alone".
+    pub fn has_dangling_bvar(&mut self, t: TmId) -> bool {
+        let mut found = false;
+        let mut memo = HashMap::new();
+        self.map_tm(t, 0, &mut |_, n, d| {
+            if let Tm::BVar(k, _) = n {
+                if *k >= d {
+                    found = true;
+                }
+            }
+            None
+        }, &mut memo);
+        found
+    }
+    pub fn mentions_var(&mut self, t: TmId, vs: &[VarId]) -> bool {
+        let mut found = false;
+        let mut memo = HashMap::new();
+        self.map_tm(t, 0, &mut |_, n, _| {
+            if let Tm::Var(v) = n {
+                if vs.contains(v) {
+                    found = true;
+                }
+            }
+            None
+        }, &mut memo);
+        found
+    }
+}

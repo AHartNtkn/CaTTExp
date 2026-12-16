@@ -142,6 +142,32 @@ pub enum Mm {
     Gp,
     Gin(u32),
     Gsq(u32),
+    /// S74: a truncation witness that is not a variable: args [C]. The
+    /// filler fill_C : u₀ → v₀ over P_{n+2}(C) (or, with `true`, the point
+    /// ctr_C : ⊤ → C at n = −2) of "C is n-truncated". Its provenance (TrK)
+    /// is not stored: it is computed from C wherever it is reported, so it
+    /// cannot go stale under substitution.
+    TrW(i32, bool),
+}
+
+/// Provenance of a truncation witness (spec §9.1 after S74), computed from
+/// the object by `Checker::trunc_kind`; a label for reports, not checked.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum TrK {
+    /// the telescope parameter of a coherence head's own context variable
+    Hyp,
+    /// (T-cum) from a lower declared level: the J-replacement of
+    /// `trunc-definable.md` §3 (sketch; kernel term open, S74(a))
+    Cum,
+    /// (T-lim): a lemma whose witness `grpd-locality.md` §9.2 constructs
+    /// (sketch; not built by this checker)
+    Lim,
+    /// (T-init): a witness clause of the kernel (head trinit_Δ)
+    Init,
+    /// ‖A‖_n = μ(X : ⋆^{grpd}, g, sq): the generic model's sq constructor
+    /// (spec §9.1); its transport to a closed term along gen ≅ id (the
+    /// argument of vignette 05's gen_id) is not built by this checker
+    Sq,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -275,6 +301,9 @@ pub struct Store {
     pub star: TyId,
     /// display names for closed contexts and binders (first seen)
     pub ctx_names: HashMap<CtxId, Vec<String>>,
+    /// every naming a closed context was given (diagram entries are found
+    /// by any of them: prod's (a b) and P_1's (x y) are one context)
+    pub ctx_alias: HashMap<CtxId, Vec<Vec<String>>>,
     pub brep_names: HashMap<BrepId, Vec<String>>,
     pub head_names: HashMap<HeadId, String>,
     /// sealed definitions, in order (an entry mentions only earlier ones)
@@ -294,9 +323,18 @@ impl Store {
             vars: vec![],
             star,
             ctx_names: HashMap::new(),
+            ctx_alias: HashMap::new(),
             brep_names: HashMap::new(),
             head_names: HashMap::new(),
             opqs: vec![],
+        }
+    }
+    /// Record a naming of a closed context (the first one is for display).
+    pub fn name_ctx(&mut self, c: CtxId, names: Vec<String>) {
+        self.ctx_names.entry(c).or_insert(names.clone());
+        let al = self.ctx_alias.entry(c).or_default();
+        if !al.contains(&names) {
+            al.push(names);
         }
     }
     pub fn tm(&mut self, t: Tm) -> TmId {

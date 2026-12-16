@@ -249,6 +249,15 @@ impl Elab {
     /// (the caller pops it). Returns (vars, implicit flags).
     fn open_ctx(&mut self, ctx: &[Binder]) -> R<(Vec<VarId>, Vec<bool>)> {
         self.scopes.push(HashMap::new());
+        let r = self.open_ctx_in(ctx);
+        if r.is_err() {
+            // the caller pops the scope only on success
+            self.scopes.pop();
+        }
+        r
+    }
+
+    fn open_ctx_in(&mut self, ctx: &[Binder]) -> R<(Vec<VarId>, Vec<bool>)> {
         let mut vs = vec![];
         let mut imp = vec![];
         for b in ctx {
@@ -282,6 +291,36 @@ impl Elab {
                 self.bind(n, t)?;
                 vs.push(v);
                 imp.push(b.implicit);
+                // S74: `(C : *)^{trunc n}` is the telescope C, fill_C (and
+                // ctr_C at n = −2); the filler is an implicit parameter, in
+                // scope as fill_C, supplied at each use by trunc_witness
+                if let (true, Some(tn)) = (is_obj, m.trunc) {
+                    let fty = self.ck.fill_ty(t, tn)?;
+                    let mut extra = vec![(format!("fill_{}", n), fty, false)];
+                    if tn == -2 {
+                        let cty = self.ck.ctr_ty(t);
+                        extra.push((format!("ctr_{}", n), cty, true));
+                    }
+                    let mut got = vec![];
+                    for (fname, fty, is_ctr) in extra {
+                        let key = (vs.clone(), fty, Marks::default(), fname.clone());
+                        let fv = match self.canon.get(&key) {
+                            Some(&fv) => fv,
+                            None => {
+                                let fv = self.ck.st.fresh_var(&fname, fty, Marks::default());
+                                self.canon.insert(key, fv);
+                                fv
+                            }
+                        };
+                        let ft = self.ck.st.var(fv);
+                        self.bind(&fname, ft)?;
+                        vs.push(fv);
+                        imp.push(true);
+                        self.ck.fill_of.insert(fv, (v, tn, is_ctr));
+                        got.push(ft);
+                    }
+                    self.ck.trunc_fill.insert(v, (tn, got[0], got.get(1).copied()));
+                }
             }
         }
         Ok((vs, imp))
@@ -473,7 +512,7 @@ impl Elab {
             Expr::Lim(ctx, args) => {
                 let (es, names, _) = self.closed_ctx(ctx, true)?;
                 let c = self.ck.st.ctxs.intern(es);
-                self.ck.st.ctx_names.entry(c).or_insert(names);
+                self.ck.st.name_ctx(c, names);
                 let th = self.exprs(args)?;
                 let b = self.ck.st.breps.intern(Brep::Lim(c, th));
                 Ok(self.ck.st.tm(Tm::Obj(b)))
@@ -622,13 +661,11 @@ impl Elab {
                     Expr::Id(s, _) => s.clone(),
                     _ => return Err("pi(B; g) takes the name of a diagram entry".into()),
                 };
-                let c = match self.ck.st.breps.get(b) {
-                    Brep::Lim(c, _) => *c,
-                    _ => return Err("pi(B; g) is for limits; use rec(B; model) for initial models".into()),
-                };
-                let names = self.ck.st.ctx_names.get(&c).cloned().unwrap_or_default();
-                let i = names.iter().position(|x| *x == gname).ok_or(format!("no diagram entry '{}'", gname))?;
-                return Ok(self.ck.st.tm(Tm::Pi(b, vec![], i as u32)));
+                if !matches!(self.ck.st.breps.get(b), Brep::Lim(..)) {
+                    return Err("pi(B; g) is for limits; use rec(B; model) for initial models".into());
+                }
+                let i = self.entry_index(b, &Expr::Id(gname, 0))?;
+                return Ok(self.ck.st.tm(Tm::Pi(b, vec![], i)));
             }
             "rec" => {
                 one(g, 2)?;
@@ -797,6 +834,7 @@ impl Elab {
                         k += 1;
                     }
                 }
+                self.trunc_params(&params, &copy, &mut qsol)?;
                 let mut sol: HashMap<VarId, TmId> = HashMap::new();
                 for (i, p) in params.iter().enumerate() {
                     match qsol.get(&copy[i]) {
@@ -972,6 +1010,7 @@ impl Elab {
                 if want.is_some() { " and the expected type" } else { "" }
             )));
         }
+        self.trunc_params(&params, &copy, &mut qsol).map_err(at)?;
         let mut sol: HashMap<VarId, TmId> = HashMap::new();
         for (i, p) in params.iter().enumerate() {
             match qsol.get(&copy[i]) {
@@ -984,6 +1023,24 @@ impl Elab {
         let mut memo = HashMap::new();
         let r = self.ck.st.subst_tm(body, &sol, &mut memo);
         Ok(r)
+    }
+
+    /// S74: the filler parameters of `trunc n` declarations get the witness
+    /// of the argument object (untrusted; the result is re-checked).
+    fn trunc_params(&mut self, params: &[VarId], copy: &[VarId], qsol: &mut HashMap<VarId, TmId>) -> R<()> {
+        for i in 0..params.len() {
+            if qsol.contains_key(&copy[i]) {
+                continue;
+            }
+            if let Some((y, tn, is_ctr)) = self.ck.fill_of.get(&params[i]).copied() {
+                let Some(j) = params.iter().position(|p| *p == y) else { continue };
+                let Some(&yt) = qsol.get(&copy[j]) else { continue };
+                let (f, c) = self.ck.trunc_witness(yt, tn)?;
+                let w = if is_ctr { c.ok_or("internal: no centre")? } else { f };
+                qsol.insert(copy[i], w);
+            }
+        }
+        Ok(())
     }
 
     fn ty_mentions(&mut self, t: TyId, vs: &[VarId]) -> bool {
@@ -1453,8 +1510,17 @@ impl Elab {
             Brep::Lim(c, _) => *c,
             _ => return Err("not a limit".into()),
         };
-        let names = self.ck.st.ctx_names.get(&c).cloned().unwrap_or_default();
-        names.iter().position(|x| *x == name).map(|i| i as u32).ok_or(format!("no diagram entry '{}'", name))
+        let als = self.ck.st.ctx_alias.get(&c).cloned().unwrap_or_default();
+        let mut found: Option<u32> = None;
+        for names in &als {
+            if let Some(i) = names.iter().position(|x| *x == name) {
+                match found {
+                    Some(j) if j != i as u32 => return Err(format!("diagram entry '{}' names two entries under different namings of this diagram", name)),
+                    _ => found = Some(i as u32),
+                }
+            }
+        }
+        found.ok_or(format!("no diagram entry '{}'", name))
     }
 
     /// Match a pasting-context type (variables only) against an actual type.
@@ -1681,6 +1747,7 @@ impl Elab {
         // the DAG size of a definition is O(size) to compute, so it is
         // reported for checks and heads only (a let shows 0)
         let with_dag = !matches!(it, Item::Let { .. });
+        self.ck.last_trw = match term { Some(t) => self.ck.trunc_provenance(t), None => [0; 6] };
         let r = stats::measure(&self.ck, &mut self.sizes, with_dag, &self.file, &name, line, ok, expect_fail, msg, term, ty, elapsed, &c0);
         self.results.push(r);
         if sweep_now {
@@ -2078,6 +2145,7 @@ impl Elab {
                 let mut memo = HashMap::new();
                 let lty = self.ck.st.subst_ty(tyv, &map, &mut memo);
                 let c = self.ck.st.ctxs.intern(es.clone());
+                // head parameter names are not diagram-entry aliases
                 self.ck.st.ctx_names.entry(c).or_insert(names.clone());
                 let h = self.ck.st.heads.intern(Head { ctx: c, ty: lty });
                 self.ck.st.head_names.insert(h, name.clone());

@@ -1,0 +1,125 @@
+-- Vignette 18. Truncation is defined (ledger S74, spec §9.1): a declared
+-- `(C : *)^{trunc n}` is the telescope (C : *)^{grpd max(n+1,1)} and
+-- fill_C : u₀ → v₀, the filler of the universal parallel pair of level n + 1
+-- over P_{n+2}(C) := lim over ∂D^{n+2} of const C (plus ctr_C : ⊤ → C at
+-- n = −2). fill_C is an implicit parameter in scope by that name; a use of a
+-- definition supplies it from the argument (the trunc witness producer) and
+-- the kernel re-checks the result.
+import "prelude.ktt"
+
+let top := Lim{ | }
+let prod (A B : *) := Lim{ (a b : *) | A, B }
+-- the objects of parallel pairs, as the checker builds them (spelled out
+-- here so that statements can name their legs)
+let P1 (C : *) := Lim{ (x y : *) | C, C }
+let P2 (C : *) := Lim{ (x y : *) (f g : x -> y) | C, C, id(C), id(C) }
+
+-- the datum itself
+check "n = −1: fill_C relates the two projections" (C : *)^{trunc -1}
+  : pi(P1(C); x) -> pi(P1(C); y) := fill_C
+check "n = −1 is the same as prod's projections" (C : *)^{trunc -1}
+  : pi(prod(C, C); a) -> pi(prod(C, C); b) := fill_C
+check "n = 0: fill_C relates the two cells of P₂" (C : *)^{trunc 0}
+  : pi(P2(C); f) -> pi(P2(C); g) := fill_C
+check "n = −2: the centre" (C : *)^{trunc -2} : top -> C := ctr_C
+fail "no centre at n = −1" (C : *)^{trunc -1} : top -> C := ctr_C
+fail "fill_C is the filler of its own level only" (C : *)^{trunc 0}
+  : pi(P1(C); x) -> pi(P1(C); y) := fill_C
+
+-- (T-fill) at level n + 1 is a definition: fill(u, v) := β⁻ ; ⟨u, v⟩ ◃ fill_C ; β
+let pfill {W : *} (C : *)^{trunc -1} (u v : W -> C) : u -> v
+  := vcomp3(beta'(P1(C); W; u, v; x),
+            whiskL(Lam(P1(C); W; u, v), fill_C),
+            beta(P1(C); W; u, v; y))
+check "any two maps into a proposition are related" (W C : *)^{trunc -1} (u v : W -> C)
+  : u -> v := pfill(C, u, v)
+-- and the filler is invertible, by (OBJ-k) at the grpd 1 of the telescope
+check "the filler is invertible" (W C : *)^{trunc -1} (u v : W -> C)
+  : v -> u := inv_l(pfill(C, u, v))
+fail "an arbitrary object has no filler" (W C : *)^{grpd 1} (u v : W -> C)
+  : u -> v := pfill(C, u, v)
+
+-- the witness producer at uses: a declared filler, (T-init), (T-lim)
+let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+let zero : top -> N := Lam(N; top; z)
+let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
+let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
+let propfill (C : *)^{trunc -1} : pi(P1(C); x) -> pi(P1(C); y) := fill_C
+let setfill (C : *)^{trunc 0} : pi(P2(C); f) -> pi(P2(C); g) := fill_C
+check "a declared filler is passed on" (C : *)^{trunc 0}
+  : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
+check "(−2) gives (−1) with the same filler" (C : *)^{trunc -2}
+  : pi(P1(C); x) -> pi(P1(C); y) := propfill(C)
+check "ℕ is a set: the witness is the (T-init) clause" : pi(P2(N); f) -> pi(P2(N); g) := setfill(N)
+check "a product of sets is a set: the (T-lim) lemma" (A B : *)^{trunc 0}
+  : pi(P2(prod(A, B)); f) -> pi(P2(prod(A, B)); g) := setfill(prod(A, B))
+check "a proposition is a set: the (T-cum) lemma" (C : *)^{trunc -1}
+  : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
+-- nested: the inner use gets the outer filler, the outer use the clause
+let setfill2 (C : *)^{trunc 0} : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
+check "nested uses" : pi(P2(N); f) -> pi(P2(N); g) := setfill2(N)
+fail "ℕ is not a proposition" : pi(P1(N); x) -> pi(P1(N); y) := propfill(N)
+fail "the directed circle is not a set" : pi(P2(S); f) -> pi(P2(S); g) := setfill(S)
+fail "a product with a non-set factor" (A B : *)^{trunc 0} (C : *)
+  : pi(P2(prod(A, C)); f) -> pi(P2(prod(A, C)); g) := setfill(prod(A, C))
+-- (T-fill) at n = −1 needs a proposition, and ℕ is only a set
+fail "two points of ℕ are not related" (u v : top -> N) : u -> v := pfill(N, u, v)
+
+-- coherence heads over a `trunc n` context: the telescope parameter is
+-- supplied at each use, and the kernel re-checks its type
+coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
+check "a head at ℕ (T-init)" (m : top -> N) : m -> m := setid(m)
+check "a head at a declared set" (C : *)^{trunc 0} (m : top -> C) : m -> m := setid(m)
+fail "a head at the directed circle" (m : top -> S) : m -> m := setid(m)
+
+-- ‖A‖_n is not a marked μ any more (spec §9.1): the sort carries no trunc
+fail "no trunc mark on the sort of μ" (A : *) : * := Mu{ (X : *)^{trunc 0} (i : A -> X) }
+
+-- ‖A‖₋₁ = μ(X : *^{grpd 1}, i : A → X, sq : π₁ ⇒ π₂ over X × X), the
+-- hub-and-spoke squash (Theorem C): sq is a recursive cell constructor whose
+-- ends are projections of its source
+let sqA (A : *) := Mu{ (X : *)^{grpd 1} (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }
+check "recursion into a proposition: the model's sq is its filler" (A : *) (C : *)^{trunc -1} (g : A -> C)
+  : sqA(A) -> C := rec(sqA(A); C, g, propfill(C))
+fail "a model needs the filler" (A : *) (C : *)^{grpd 1} (g : A -> C) : sqA(A) -> C := rec(sqA(A); C, g)
+-- the cone rule at sq (K5 at projection ends): the structure cell at an end
+-- π_k is β⁻¹ of the source action S(h) = h × h at k
+let Sh {C D : *} (h : C -> D) : prod(C, C) -> prod(D, D)
+  := Lam(prod(D, D); prod(C, C); comp(pi(prod(C, C); a), h), comp(pi(prod(C, C); b), h))
+let ba {C D : *} (h : C -> D) : comp(pi(prod(C, C); a), h) -> comp(Sh(h), pi(prod(D, D); a))
+  := beta'(prod(D, D); prod(C, C); comp(pi(prod(C, C); a), h), comp(pi(prod(C, C); b), h); a)
+let bb {C D : *} (h : C -> D) : comp(pi(prod(C, C); b), h) -> comp(Sh(h), pi(prod(D, D); b))
+  := beta'(prod(D, D); prod(C, C); comp(pi(prod(C, C); a), h), comp(pi(prod(C, C); b), h); b)
+check "a strong morphism of squash models gives a cone" (A : *) (C D : *)^{trunc -1} (g : A -> C) (k : A -> D) (h : C -> D)
+    (ci : comp(g, h) -> k)^inv
+    (d : vcomp(whiskR(propfill(C), h), bb(h)) -> vcomp(ba(h), whiskL(Sh(h), propfill(D))))^inv
+  : comp(rec(sqA(A); C, g, propfill(C)), h) -> rec(sqA(A); D, k, propfill(D))
+  := cone(sqA(A); C, g, propfill(C); D, k, propfill(D); h; ci, d)
+fail "the sq component reversed" (A : *) (C D : *)^{trunc -1} (g : A -> C) (k : A -> D) (h : C -> D)
+    (ci : comp(g, h) -> k)^inv
+    (d : vcomp(ba(h), whiskL(Sh(h), propfill(D))) -> vcomp(whiskR(propfill(C), h), bb(h)))^inv
+  : comp(rec(sqA(A); C, g, propfill(C)), h) -> rec(sqA(A); D, k, propfill(D))
+  := cone(sqA(A); C, g, propfill(C); D, k, propfill(D); h; ci, d)
+-- the squash is a proposition: its witness is its own sq (the generic
+-- model's constructor; its transport to a closed term is not built)
+check "the squash is a proposition" (A : *) : pi(P1(sqA(A)); x) -> pi(P1(sqA(A)); y) := propfill(sqA(A))
+fail "without grpd 1 on the sort it is the walking idempotent, not a proposition" (A : *)
+  : pi(P1(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); x)
+    -> pi(P1(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); y)
+  := propfill(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) })
+fail "a sq with composite ends is a boundary correction (not in this slice)" (A : *) : *
+  := Mu{ (X : *)^{grpd 1} (f : X -> X) (sq : pi(prod(X, X); a) -> comp(pi(prod(X, X); a), f)) }
+-- n ≥ 2 needs P_4, a limit over a 3-dimensional diagram (not in this slice)
+fail "trunc 2 is beyond this checker's diagrams" (C : *)^{trunc 2} (x : top -> C) : x -> x := id2(x)
+
+-- review of PR 1032, D1: a coherence head's parameter names are not names
+-- of a limit's diagram entries (one interned context serves both)
+let arrow {A B : *} (F : A -> B) := Lim{ (x y : *) (f : x -> y) | A, B, F }
+check "a leg by name" {A B : *} (F : A -> B) : arrow(F) -> A := pi(arrow(F); x)
+coh myid (y x : *) (f : y -> x) : f -> f
+check "the same leg after a head with swapped names" {A B : *} (F : A -> B) : arrow(F) -> A := pi(arrow(F); x)
+-- M1: the provenance of a witness is computed from the final term: here
+-- T-lim at level −1, then T-cum to 0
+let q (C : *)^{trunc -1} : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
+check "a witness after instantiation" (A B : *)^{trunc -1}
+  : pi(P2(prod(A, B)); f) -> pi(P2(prod(A, B)); g) := q(prod(A, B))

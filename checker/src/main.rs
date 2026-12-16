@@ -151,6 +151,11 @@ fn real_main() -> i32 {
             if r.curried > 0 {
                 println!("    └ {} currying step{} inserted (Q8.3), re-checked by the kernel", r.curried, if r.curried == 1 { "" } else { "s" });
             }
+            if r.trw.iter().any(|x| *x > 0) {
+                let lab = ["declared filler", "head telescope parameter", "lemma T-cum (J-replacement, sketch)", "lemma T-lim (sketch)", "clause T-init", "the μ's own sq (transport not built)"];
+                let v: Vec<String> = (0..6).filter(|i| r.trw[*i] > 0).map(|i| format!("{} {}", r.trw[i], lab[i])).collect();
+                println!("    └ truncation witnesses (S74): {}; types re-checked by the kernel", v.join(", "));
+            }
             for rep in &r.reports {
                 println!("    └ {}", rep);
             }

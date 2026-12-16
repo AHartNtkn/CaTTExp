@@ -24,7 +24,8 @@
 -- identities (id_X ⇒ f, f ⇒ id_X), a ternary composite, a nested
 -- composite, and a composite with an untouched edge (id_⊤); then η at
 -- 3-cells d : c ⇛ c and d : c ⇛ c′ over z ; s ⇒ z, d : a ⇛ a over
--- f ; g ⇒ f, f ; g ⇒ g ; f and f ⇒ f ; g, and at 4-cells on two of them.
+-- f ; g ⇒ f, f ; g ⇒ g ; f and f ⇒ f ; g, and at 4-cells on two of them
+-- (J1/J2 at the 3-cells: CaTTExp.Binder.BrepInitJ1Cell).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Init using (Former; μ; η; rec; recY; uni; uniY)
@@ -86,8 +87,8 @@ j2 Δ _ = agree (uniArgs Δ) (S.bnd uni 0 Δ (S.fresh 0 (S.len Δ + S.len Δ + S
 et : S.Ctx → Nat → Bool
 et Δ k = agree S.ε (S.bnd η k Δ S.⟨⟩)
 
--- Cells of dimension ≥ 3 over corrected 2-cells (η only; J1 and J2
--- there are not built yet). cT is the type of c : z ; s ⇒ z in Δc′.
+-- Cells of dimension ≥ 3 over corrected 2-cells (η here; J1 and J2 at
+-- the 3-cells are checked in CaTTExp.Binder.BrepInitJ1Cell). cT is the type of c : z ; s ⇒ z in Δc′.
 cT : S.Ty
 cT = S.arr (S.arr S.⋆ one X) (cmp one X X (S.bvar 0 1) (S.bvar 0 2)) (S.bvar 0 1)
 -- (X, z, s, c, d : c ⇛ c), a composite source

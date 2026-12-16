@@ -713,18 +713,8 @@ impl KExport {
                 Ok(Self::bnd(if inv { "kEtaI" } else { "kEta" }, &theta, 0, &tel, "⟨⟩"))
             }
             Tm::Cone(b, inv, sg, ta, h, cells) => {
-                // the cone rule at an operation whose source is built from
-                // the sorts (X × X) uses the source's action on maps; Agda's
-                // model-morphism cylinders lack it (seam K-I17)
-                if let Brep::Mu(es) = ck.st.breps.get(b).clone() {
-                    for e in &es {
-                        if let Ty::Arr(st, src, _) = ck.st.tyd(e.ty).clone() {
-                            if st == ck.st.star && !matches!(ck.st.tmd(src), Tm::BVar(..)) && ck.st.has_dangling_bvar(src) {
-                                return Err("the cone rule at an operation source built from the sorts (its action on maps: no Agda cylinder yet, K-I17)".into());
-                            }
-                        }
-                    }
-                }
+                // the cone rule at a limit source: Agda builds the source
+                // action (Brep `actTm`, seam K-I17)
                 let (theta, tel, _) = self.brep_tel(ck, cx, b, sh, loc)?;
                 let mut args = sg.clone();
                 args.extend(ta.iter().copied());

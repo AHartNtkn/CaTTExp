@@ -15,8 +15,9 @@
 --     an operation of Δ, is rejected (13-trees:72), and so is
 --     o : (X → X) → X written through a limit whose arrow component is
 --     an operation (the same check);
---   * the cone rule at a node : X × X → X is still rejected (its
---     cylinder needs the source action of X × X: seam K-I17).
+--   * the cone rule at node : X × X → X is accepted, with the source
+--     action h × h in its model-morphism component (seam K-I17); at
+--     Ar(X) it is rejected, as natively.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -99,15 +100,31 @@ _ : tyOf ε (mu ΔarI) ≡ just ⋆
 _ = refl
 
 ------------------------------------------------------------------------
--- The cone rule at binary trees is not in the kernel yet (K-I17): its
--- side condition rejects every telescope over Δtree, because node's
--- cylinder needs X × X's action on maps.
+-- The cone rule at a limit source (seam K-I17): its model-morphism
+-- component at node uses the source action h × h (`actTm`). The side
+-- condition accepts binary trees; it rejects Ar(X), whose arrow
+-- component id(X) mentions X (as the native checker's `src_action`
+-- refuses it, 22-trunc:153), and a source over an operation of Δ.
 
-_ : MMC.side (brep kCone pt) 0 (Δtree ▸ tag ⋆ (bvar 0 0)) ≡ false
+_ : MMC.side (brep kCone pt) 0 (Δtree ▸ tag ⋆ (bvar 0 0)) ≡ true
+_ = refl
+
+_ : MMC.side (brep kCone pt) 0 (ΔarM ▸ tag ⋆ (bvar 0 0)) ≡ false
 _ = refl
 
 -- control: with node : X → X in place of X × X → X the same side
 -- condition holds
 _ : MMC.side (brep kCone pt) 0
       (ε ▸ ⋆ ▸ arr ⋆ one (bvar 0 0) ▸ arr ⋆ (bvar 0 0) (bvar 0 0) ▸ tag ⋆ (bvar 0 0)) ≡ true
+_ = refl
+
+------------------------------------------------------------------------
+-- (T-init) through a product source (13-trees:55, "trees form a set"):
+-- binary trees are 0-truncated, their sources being ⊤ and X × X. A
+-- source with an arrow (Ar(X)) concludes nothing, as natively.
+
+_ : truncTm (mu Δtree) ≡ just 2   -- level n is stored as n + 2: a set
+_ = refl
+
+_ : truncTm (mu ΔarI) ≡ nothing
 _ = refl

@@ -212,7 +212,7 @@ module BrepConstruction (K B : Set)
   -- that a leak would be rejected by `shapeOK`, not accepted.
   open ConstructionT K B (λ _ → inj (brep kAll badΘ)) top? (λ _ → false)
     using (𝕊c; positive; sorts; srt; mTm; mTy; tgtOK; okBelow; entryTy;
-           base; marksOKAt; basedOK;
+           base; marksOKAt; basedOK; goodTy;
            bvPre; bvFrom; ⟪_⟫; allSel; Datum; datum; cylTy)
   import CaTTExp.Binder.Cyl 𝕊c K₁ as Cy
 
@@ -541,12 +541,126 @@ module BrepConstruction (K B : Set)
   positiveK : Ctx → Bool
   positiveK Δ = ((0 <ℕ sorts Δ) ∧ posFromK (sorts Δ) Δ) ∧ basedOK Δ
 
-  -- Δ is empty or positive. (The cone rule still needs every entry of
-  -- Δ good for its cylinders, `okBelow`, which a source mentioning Δ
-  -- through a limit is not: its source action is open, seam K-I17.)
+  -- Δ is empty or positive. (The cone rule needs more of Δ: every entry
+  -- good for its cylinders, or an operation whose limit source has an
+  -- action on maps, `okBelowK` below.)
   boundOK : Ctx → Bool
   boundOK ε = true
   boundOK Δ = positiveK Δ
+
+  ----------------------------------------------------------------------
+  -- The source action (seam K-I17). The cone rule's model-morphism
+  -- component at an operation o : S → X is a cell o⁻ ; h ⇒ S(h) ; o⁺
+  -- (INIT's cylinder, `Cy.cylTy`, with S(h) for the cylinder of S).
+  -- INIT's cylinders give a binder term no cylinder, so for a limit
+  -- source S = lim_{Θ′}(θ′) the action is built here, as the native
+  -- checker's `src_action` builds it:
+  --
+  --   S(h) = Λ_{S⁻}(c_j)_j : S⁻ → S⁺   (Λ over Θ′),
+  --   c_j  = π_j ; h_k     at an object component X_k,
+  --          π_j ; T(h)    at an object component T that is again a limit
+  --                        mentioning Δ,
+  --          π_j           at a component free of Δ (objects, arrows, cells).
+  --
+  -- The class (`actOK`) is the native one: object components are sorts,
+  -- Δ-free, or again such limits, and the other components are Δ-free
+  -- (the native checker refuses arrows that mention X, e.g. id(X) in
+  -- Ar(X): their cone cells are not built). The cone's side condition
+  -- (`okBelowK`) accepts an operation into a sort with such a source;
+  -- the Λ's own side condition and the kernel's typing of the cone's
+  -- argument context decide the rest.
+
+  shN : Nat → Tm → Tm
+  shN zero    t = t
+  shN (suc n) t = shTm 0 (shN n t)
+
+  -- A confirmed lim occurrence: its diagram and telescope.
+  limOcc : Tm → Maybe (P.Ctx × Ctx)
+  limOcc (bnd b zero Tel ⟨⟩) with lim? b
+  ... | just Θ′ = if (b ==B inj (brep kAll Θ′)) ∧ (len Tel ==ℕ P.len Θ′) then just (Θ′ , Tel) else nothing
+  ... | nothing = nothing
+  limOcc _ = nothing
+
+  mutual
+    actOK : Nat → Nat → Tm → Bool
+    actOK d m S@(bnd b zero Tel ⟨⟩) = is-just (limOcc S) ∧ actTel d m Tel
+    actOK d m _                     = false
+
+    actTel : Nat → Nat → Ctx → Bool
+    actTel d m ε                                = true
+    actTel d m (Tel ▸[ _ ] arr ⋆ t _)           =
+      actTel d m Tel ∧ ((isSortAt (suc d) m t ∨ not (mTm (suc d) t)) ∨ actOK (suc d) m t)
+    actTel d m (Tel ▸[ _ ] arr (arr _ _ _) t _) = actTel d m Tel ∧ not (mTm (suc d) t)
+    actTel d m (Tel ▸[ _ ] ⋆)                   = false
+
+  tagTm : Ty → Tm
+  tagTm (arr _ t _) = t
+  tagTm ⋆           = Cy.junk
+
+  tagsOf : Ctx → List Tm
+  tagsOf ε             = []
+  tagsOf (Tel ▸[ _ ] A) = tagsOf Tel ++ (tagTm A ∷ [])
+
+  telOf : Tm → Ctx
+  telOf (bnd _ _ Tel _) = Tel
+  telOf _               = ε
+
+  -- actTm D d S S⁻ S⁺: S at depth d (its components see Δ as bvar (d+1)),
+  -- S⁻ and S⁺ its two copies (opened by D's mm and mp); the result is
+  -- S(h) : S⁻ → S⁺ at depth d.
+  mutual
+    actTm : Datum → Nat → Tm → Tm → Tm → Tm
+    actTm D d S@(bnd b zero Tel ⟨⟩) S⁻ S⁺ with limOcc S
+    ... | just (Θ′ , _) =
+      bnd (inj (brep kLam Θ′)) 0 (tagAll (telOf S⁺ ▸ tag ⋆ W) bs) ⟨⟩
+      where
+      W : Tm
+      W = shTm 0 S⁻
+      bs : List (Ty × Tm)
+      bs = actBodies D d Θ′ W (telOf W) (tagsOf (telOf S⁺)) Tel (telOf S⁻) (telOf S⁺)
+      tagAll : Ctx → List (Ty × Tm) → Ctx
+      tagAll T []             = T
+      tagAll T ((A , c) ∷ cs) = tagAll (T ▸ tag A c) cs
+    ... | nothing = Cy.junk
+    actTm D d _ S⁻ S⁺ = Cy.junk
+
+    actBodies : Datum → Nat → P.Ctx → Tm → Ctx → List Tm → Ctx → Ctx → Ctx → List (Ty × Tm)
+    actBodies D d Θ′ W L⁻ θs⁺ (Tel ▸[ _ ] A) (T₁ ▸[ _ ] A₁) (T₃ ▸[ _ ] A₃) =
+      bs ++ ((cellTy Θ′ (len Tel) (θs⁺ ++ (W ∷ mapL snd bs)) , actCell D d W π A (tagTm A₁) (tagTm A₃)) ∷ [])
+      where
+      bs : List (Ty × Tm)
+      bs = actBodies D d Θ′ W L⁻ θs⁺ Tel T₁ T₃
+      π : Tm
+      π = bnd (inj (brep kLeg Θ′)) (len Tel) L⁻ ⟨⟩
+    actBodies D d Θ′ W L⁻ θs⁺ _ _ _ = []
+
+    actCell : Datum → Nat → Tm → Tm → Ty → Tm → Tm → Tm
+    actCell D d W π (arr ⋆ (bvar e k) _) t⁻ t⁺ =
+      if e ==ℕ suc d then comp π (arr ⋆ W t⁻) t⁺ (shN (suc d) (Datum.th D k)) else π
+    actCell D d W π (arr ⋆ t@(bnd _ _ _ _) _) t⁻ t⁺ =
+      if mTm (suc d) t then comp π (arr ⋆ W t⁻) t⁺ (actTm D (suc d) t t⁻ t⁺) else π
+    actCell D d W π _ t⁻ t⁺ = π
+
+  -- An operation into a sort whose source is a limit mentioning Δ with
+  -- an action.
+  actEntry : Nat → Ty → Bool
+  actEntry ns (arr ⋆ S T) = (isSortAt 0 ns T ∧ mTm 0 S) ∧ actOK 0 ns S
+  actEntry ns _           = false
+
+  -- INIT's cylinder type, with S(h) at such an operation.
+  cylTyK : Nat → Datum → Tm → Ty → Ty
+  cylTyK ns D t A =
+    if actEntry ns A then arr (Cy.TP D 1 A) (Cy.aT D t A) (bK A) else cylTy D t A
+    where
+    bK : Ty → Tm
+    bK (arr ⋆ S T) = Cy.lwI 0 1 (actTm D 0 S (opTm 0 (Datum.mm D) S) (opTm 0 (Datum.mp D) S))
+                         (opTm 0 (Datum.mm D) S) (opTm 0 (Datum.mp D) t) (opTy 0 (Datum.mp D) A) true
+    bK _ = Cy.junk
+
+  -- `okBelow`, or an operation with a limit source and its action.
+  okBelowK : Nat → Nat → Ctx → Bool
+  okBelowK ns m ε            = true
+  okBelowK ns m (Δ ▸[ _ ] A) = okBelowK ns m Δ ∧ (not (len Δ <ℕ m) ∨ (goodTy allSel A ∨ actEntry ns A))
 
   -- θ's tags have the types of Θ's entries, and objects go to sorts or
   -- to objects free of Δ.
@@ -610,7 +724,7 @@ module BrepConstruction (K B : Set)
       mapOrCell B = B ≈Ty arr ⋆ (snd w) (allTm Θ (Parts.Tθ p))
     etaOK _ = false
   kindOK kEtaI  Θ y p = kindOK kEta Θ y p
-  kindOK kCone  Θ y p = isPt Θ ∧ (y ==ℕ 0) ∧ okBelow (Parts.m p) (Parts.Δ p)
+  kindOK kCone  Θ y p = isPt Θ ∧ (y ==ℕ 0) ∧ okBelowK (sorts (Parts.Δ p)) (Parts.m p) (Parts.Δ p)
   kindOK kConeI Θ y p = kindOK kCone Θ y p
 
   side : BF → Nat → Ctx → Bool
@@ -636,7 +750,7 @@ module BrepConstruction (K B : Set)
 
   morPre2 : Ctx → Nat → Ctx
   morPre2 Δ zero    = ε
-  morPre2 Δ (suc k) = morPre2 Δ k ▸ cylTy (morD2 (len Δ)) (bvar 0 k) (entryTy Δ k)
+  morPre2 Δ (suc k) = morPre2 Δ k ▸ cylTyK (sorts Δ) (morD2 (len Δ)) (bvar 0 k) (entryTy Δ k)
 
   ----------------------------------------------------------------------
   -- Arguments and result types.

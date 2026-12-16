@@ -530,6 +530,11 @@ mutual
   vfSub ⟨⟩       = true
   vfSub (τ ,ₛ t) = vfSub τ ∧ vfTm t
 
+allObjP : P.Ctx → Bool
+allObjP P.ε             = true
+allObjP (Θ P.▸ P.⋆)     = allObjP Θ
+allObjP (Θ P.▸ P.arr _ _ _) = false
+
 isBV00 : Tm → Bool
 isBV00 (bvar zero zero) = true
 isBV00 _                = false
@@ -571,8 +576,26 @@ mutual
   -- A source X (bvar 0 0) contributes nothing (level 0 is neutral).
   srcT : Tm → Maybe Nat
   srcT s = if vfTm s then (if isBV00 s then just zero
-                           else (if lcTm? 0 s then truncTm s else nothing))
+                           else (if lcTm? 0 s then truncTm s else prodT 1 s))
            else nothing
+
+  -- K8 (S77(k)): a finite product lim_{Θ′}(θ′) (Θ′ objects only) of X
+  -- and closed former occurrences with a level counts its components'
+  -- levels, X contributing 0 (as the native checker's (T-init)). Inside
+  -- the product's telescope X is bvar d 0.
+  prodT : Nat → Tm → Maybe Nat
+  prodT d (bnd (kb (brep kAll Θ′)) zero Tel ⟨⟩) =
+    if allObjP Θ′ ∧ (len Tel ==ℕ P.len Θ′) then prodTel d Tel else nothing
+  prodT d _ = nothing
+
+  prodTel : Nat → Ctx → Maybe Nat
+  prodTel d ε                     = just zero
+  prodTel d (Tel ▸[ _ ] arr ⋆ t _) = maxM (prodTel d Tel) (prodC d t)
+  prodTel d (Tel ▸[ _ ] _)        = nothing
+
+  prodC : Nat → Tm → Maybe Nat
+  prodC d (bvar e j) = if (e ==ℕ d) ∧ (j ==ℕ 0) then just zero else nothing
+  prodC d t          = if lcTm? 0 t then truncTm t else prodT (suc d) t
 
   vtxT : Tm → Maybe Nat
   vtxT a = if vfTm a ∧ lcTm? 0 a then truncTm a else nothing

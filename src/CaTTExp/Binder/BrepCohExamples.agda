@@ -18,6 +18,9 @@
 --   * coneG at pt has exactly the type of Brep's cone rule;
 --   * natW (Λ(g ; c) ⇒ g ; Λc) and tri (η_f ▹ π_σ ⇛ β_{f;π_X});
 --   * every result type is well formed.
+-- (C2) coneY at ℕ's z (Δ-free source) and s, and across the two sorts
+-- of even/odd; (C3) coneC and coneId at ℕ and at both sorts of
+-- even/odd; their laws. Each result type well formed.
 -- Negative: a cone cell out of range, a diagram with a 2-cell (not
 -- covered by K₁), a γ of the wrong type, g mentioning Δ, a `cell`
 -- former for one of Brep's own pairs.
@@ -445,4 +448,81 @@ TθP = Δℕ ▸ tag ⋆ one ▸ tag ⋆ X ▸ tag (arr ⋆ one X) (bvar 0 1) �
 _ : wfTy Γc (bnd (cell pConeG fwd Par) 2 TθP (fresh 0 9)) ∷ wfTy Γc (bnd (cell pConeG fwd Par) 3 TθP (fresh 0 9)) ∷
     wfTy Γc (bnd (law lawR pConeG Par) 3 TθP (fresh 0 9)) ∷ []
     ≡ true ∷ true ∷ true ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- (C2) at pt: coneY, the cone cells as a modification from π_σ ; h to
+-- π_τ, at each operation of Δ = (X, z : ⊤ → X, s : X → X), along the
+-- model morphism h of Γc. z has a Δ-free source, s a sort source.
+
+coneYT : Dir → Nat → Tm
+coneYT d y = bnd (cell pConeY d pt) y Δℕ (fresh 0 9)
+
+_ : (tyOf Γc (coneYT fwd 1) >>= λ A → just (dim A)) ∷ (tyOf Γc (coneYT fwd 2) >>= λ A → just (dim A)) ∷ []
+    ≡ just 3 ∷ just 3 ∷ []
+_ = refl
+
+_ : wfTy Γc (coneYT fwd 1) ∷ wfTy Γc (coneYT fwd 2) ∷ wfTy Γc (coneYT bwd 1) ∷ wfTy Γc (coneYT bwd 2) ∷
+    wfTy Γc (bnd (law lawL pConeY pt) 2 Δℕ (fresh 0 9)) ∷ wfTy Γc (bnd (law lawR pConeY pt) 1 Δℕ (fresh 0 9)) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- Not at a sort, not out of range, not at a non-pt diagram.
+_ : ok (tyOf Γc (coneYT fwd 0)) ∷ ok (tyOf Γc (coneYT fwd 3)) ∷
+    ok (tyOf Γc (bnd (cell pConeY fwd Arr) 2 Δℕ (fresh 0 9))) ∷ []
+    ≡ false ∷ false ∷ false ∷ []
+_ = refl
+
+-- Two sorts (even/odd): Δ = (E, O, z : ⊤ → E, se : E → O, so : O → E);
+-- coneY at se and so, whose source and target sorts differ.
+Δeo : Ctx
+Δeo = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ one (bvar 0 0) ▸ arr ⋆ (bvar 0 0) (bvar 0 1) ▸ arr ⋆ (bvar 0 1) (bvar 0 0)
+
+Γeo : Ctx
+Γeo = openTel 0 (Δeo ⧺ shiftTel 5 Δeo ⧺ morPre2 Δeo 5)
+
+_ : ok (ctx? Γeo) ∷
+    wfTy Γeo (bnd (cell pConeY fwd pt) 2 Δeo (fresh 0 15)) ∷
+    wfTy Γeo (bnd (cell pConeY fwd pt) 3 Δeo (fresh 0 15)) ∷
+    wfTy Γeo (bnd (cell pConeY bwd pt) 4 Δeo (fresh 0 15)) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- (C3) at pt: the cone rule along a composite g ∘ h and along id.
+
+open CohConstruction NK (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) (λ _ → true) coneShape
+  using (morPreG)
+
+-- Three models and h : ρ₁ → ρ₂, g : ρ₂ → ρ₃, opened.
+Γ3 : Ctx
+Γ3 = openTel 0 (Δℕ ⧺ shiftTel 3 Δℕ ⧺ shiftTel 6 Δℕ ⧺ morPreG Δℕ 0 3 9 3 ⧺ morPreG Δℕ 3 6 12 3)
+
+_ : ok (ctx? Γ3) ∷
+    wfTy Γ3 (bnd (cell pConeC fwd pt) 0 Δℕ (fresh 0 15)) ∷
+    wfTy Γ3 (bnd (cell pConeC bwd pt) 0 Δℕ (fresh 0 15)) ∷
+    wfTy Γ3 (bnd (law lawL pConeC pt) 0 Δℕ (fresh 0 15)) ∷
+    wfTy Γm (bnd (cell pConeI fwd pt) 0 Δℕ σm) ∷
+    wfTy Γm (bnd (cell pConeI bwd pt) 0 Δℕ σm) ∷
+    wfTy Γm (bnd (law lawR pConeI pt) 0 Δℕ σm) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- Only at a sort.
+_ : ok (tyOf Γ3 (bnd (cell pConeC fwd pt) 1 Δℕ (fresh 0 15))) ∷ ok (tyOf Γm (bnd (cell pConeI fwd pt) 2 Δℕ σm)) ∷ []
+    ≡ false ∷ false ∷ []
+_ = refl
+
+-- Even/odd, at both sorts.
+Γ3eo : Ctx
+Γ3eo = openTel 0 (Δeo ⧺ shiftTel 5 Δeo ⧺ shiftTel 10 Δeo ⧺ morPreG Δeo 0 5 15 5 ⧺ morPreG Δeo 5 10 20 5)
+
+Γeo1 : Ctx
+Γeo1 = openTel 0 Δeo
+
+_ : ok (ctx? Γ3eo) ∷
+    wfTy Γ3eo (bnd (cell pConeC fwd pt) 0 Δeo (fresh 0 25)) ∷
+    wfTy Γ3eo (bnd (cell pConeC fwd pt) 1 Δeo (fresh 0 25)) ∷
+    wfTy Γeo1 (bnd (cell pConeI fwd pt) 1 Δeo (fresh 0 5)) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ []
 _ = refl

@@ -31,6 +31,8 @@ pub struct Counters {
     pub lifts: u64,
     /// currying steps inserted by the elaborator (Q8.3 B)
     pub curried: u64,
+    /// cells applied by `rw` (rewrite.rs)
+    pub rewrites: u64,
     /// length of Checker::reports
     pub reports: u64,
 }

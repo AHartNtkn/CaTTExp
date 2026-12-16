@@ -17,6 +17,8 @@ use crate::syntax::*;
 use std::collections::HashMap;
 use std::time::Instant;
 
+mod rw;
+
 pub enum Def {
     Head { head: HeadId, explicit: Vec<u32> },
     Let { params: Vec<VarId>, explicit: Vec<bool>, body: TmId },
@@ -68,6 +70,11 @@ pub struct Elab {
     /// give every item of a section all of its assumptions (default: only
     /// those its statement and proof use, and what they depend on)
     pub section_all: bool,
+    /// --goals: a goal display for every hole and a calc trace for every rw
+    pub goals: bool,
+    /// --rw-sweep: (item, content cells, verdicts)
+    pub rw_sweep: bool,
+    pub rw_sweep_out: Vec<(String, usize, Vec<String>)>,
     /// open seals: name, line, and the lets defined in the block (in order)
     seals: Vec<(String, usize, Vec<(String, Item)>)>,
     /// --unseal: after the run, unfold every sealed head and re-check
@@ -84,6 +91,7 @@ type R<T> = Result<T, String>;
 pub fn needs_want(e: &Expr) -> bool {
     match e {
         Expr::Hole(_) | Expr::Match(..) => true,
+        Expr::App(n, _, _) if n == "rw" => true,
         Expr::App(_, g, _) => g.iter().flatten().any(needs_want),
         _ => false,
     }
@@ -204,6 +212,9 @@ impl Elab {
             defaulted: 0,
             sections: vec![],
             section_all: false,
+            goals: false,
+            rw_sweep: false,
+            rw_sweep_out: vec![],
             seals: vec![],
             unseal: false,
             unseal_out: vec![],
@@ -554,6 +565,7 @@ impl Elab {
                 line
             )),
             Expr::Match(_, _, line) => Err(format!("line {}: match needs the type of the map (B -> A): give it", line)),
+            Expr::App(n, _, line) if n == "rw" => Err(format!("line {}: rw needs its goal: put it where the type is given (a check, a let with a type, an argument whose type the others fix)", line)),
             Expr::Fam(b, cl, line) => self.fam(b, cl).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) }),
             Expr::App(n, g, line) if matches!(n.as_str(), "famp" | "famin" | "famsq" | "famfib") => {
                 self.fam_access(n, g).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) })
@@ -1041,6 +1053,11 @@ impl Elab {
         match (e, want) {
             (Expr::Hole(line), Some(w)) => {
                 self.ck.check_ty(w).map_err(|x| format!("line {}: the hole's type is ill formed: {}", line, x))?;
+                if self.goals {
+                    let rep = self.goal_report(w, *line, "hole");
+                    self.push_report(rep);
+                }
+                let f0 = self.ck.fill_stats.clone();
                 let t = match self.ck.fill(w) {
                     Ok(t) => t,
                     Err(x) => match self.fill_by_name(w) {
@@ -1049,8 +1066,26 @@ impl Elab {
                     },
                 };
                 self.ck.cnt.holes += 1;
+                if self.goals {
+                    let f = self.ck.fill_stats.clone();
+                    let how = if f.named > f0.named {
+                        "a named coherence"
+                    } else if f.beta_paths > f0.beta_paths {
+                        "β on paths"
+                    } else if f.inverted > f0.inverted {
+                        "the inverse of a one-head fill"
+                    } else {
+                        "one coherence head (or the identity)"
+                    };
+                    let tt = self.ck.pp(t);
+                    let n = self.ck.reports.len();
+                    if let Some(r) = self.ck.reports.get_mut(n.wrapping_sub(1)) {
+                        r.push_str(&format!("\n        filled by: {}: {}", how, if tt.len() > 300 { format!("{}…", &tt.chars().take(300).collect::<String>()) } else { tt }));
+                    }
+                }
                 Ok(t)
             }
+            (Expr::App(n, g, line), Some(w)) if n == "rw" => self.rw_expr(g, *line, w),
             (Expr::Match(b, cl, line), Some(w)) => self.match_lift(b, cl, w).map_err(|x| {
                 if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) }
             }),
@@ -1386,7 +1421,10 @@ impl Elab {
                     }
                     let got = match self.eta_end_hole(&g[k], es[v as usize].ty, &sig) {
                         Some(t) => Ok(t),
-                        None => self.expr_want(&g[k], None),
+                        None => match self.rw_end_hole(&g[k], es[v as usize].ty, &sig) {
+                            Some(t) => Ok(t),
+                            None => self.expr_want(&g[k], None),
+                        },
                     };
                     if let Ok(t) = got {
                         let ta = self.ck.infer(t).map_err(at)?;
@@ -1706,6 +1744,9 @@ impl Elab {
         self.results.push(r);
         if sweep_now {
             self.sweep_item(it, &name, line);
+        }
+        if self.rw_sweep && ok && !expect_fail {
+            self.rw_sweep_item(it, &name, line);
         }
     }
 

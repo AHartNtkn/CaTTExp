@@ -176,3 +176,107 @@ genOp-[] σ l Δ y k s t e₃ e₄ =
   e₃′ rewrite lookup-[] σ Δ y | e₃ = refl
   e₄′ : srt (n (Δ [ σ ]tel)) (t [ σ ]tm) ≡ just k
   e₄′ = trans (cong (λ m′ → srt m′ (t [ σ ]tm)) (sorts-[] σ Δ)) (trans (srt-[] σ l (n Δ) t) e₄)
+
+------------------------------------------------------------------------
+-- Map-only telescopes: every entry is a sort or an operation into a
+-- sort.
+
+data MapEntry (Δ : Ctx) (y : Nat) : Set where
+  sortE : T (y <ℕ n Δ) → MapEntry Δ y
+  opE   : ∀ k s t → T (not (y <ℕ n Δ)) → lookup Δ y ≡ just (arr ⋆ s t) → srt (n Δ) t ≡ just k → MapEntry Δ y
+
+MapOnly : Ctx → Set
+MapOnly Δ = ∀ y → T (y <ℕ len Δ) → MapEntry Δ y
+
+module _ (σ : Sub) (l : LC σ) (Δ : Ctx) where
+
+  genAtP-[] : ∀ i → MapEntry Δ i →
+              genAtP (Δ [ σ ]tel) (genPre (Δ [ σ ]tel) i) i ≡ genAtP Δ (genPre Δ i) i [ σ ]tm
+  genAtP-[] i (sortE p) rewrite sorts-[] σ Δ with i <ℕ n Δ
+  ... | true  = refl
+  ... | false = ⊥-elim p
+  genAtP-[] i (opE k s t q e₃ e₄) rewrite sorts-[] σ Δ with i <ℕ n Δ
+  ... | false = genOp-[] σ l Δ i k s t e₃ e₄
+  ... | true  = ⊥-elim q
+
+  genPre-[] : ∀ i → (∀ y → T (y <ℕ i) → MapEntry Δ y) → genPre (Δ [ σ ]tel) i ≡ genPre Δ i ∘ σ
+  genPre-[] zero    _  = refl
+  genPre-[] (suc i) me =
+    cong₂ _,ₛ_ (genPre-[] i (λ y p → me y (<-suc y i p))) (genAtP-[] i (me i (<-self i)))
+
+-- J1 at an operation is β on its body.
+j1Cell-map : ∀ Δ y k s t τ → lookup Δ y ≡ just (arr ⋆ s t) → srt (n Δ) t ≡ just k →
+             j1Cell Δ y τ ≡ j1Op Δ y τ
+j1Cell-map Δ y k s t τ e₃ e₄ rewrite e₃ | e₄ | e₃ | e₄ | e₃ | e₄ | e₃ | e₃ | e₄ | e₄ = refl
+
+upTo-∘ : ∀ σ Δ Δ′ (f g : Nat → Tm) k → (∀ i → T (i <ℕ k) → g i ≡ f i [ σ ]tm) → upTo Δ′ g k ≡ upTo Δ f k ∘ σ
+upTo-∘ σ Δ Δ′ f g zero    h = refl
+upTo-∘ σ Δ Δ′ f g (suc k) h = cong₂ _,ₛ_ (upTo-∘ σ Δ Δ′ f g k (λ i p → h i (<-suc i k p))) (h k (<-self k))
+
+module _ (σ : Sub) (l : LC σ) (Δ : Ctx) where
+
+  j1AtC-[] : ∀ τ i → MapEntry Δ i → j1AtC (Δ [ σ ]tel) (τ ∘ σ) i ≡ j1AtC Δ τ i [ σ ]tm
+  j1AtC-[] τ i (sortE p) rewrite sorts-[] σ Δ with i <ℕ n Δ
+  ... | true  = refl
+  ... | false = ⊥-elim p
+  j1AtC-[] τ i (opE k s t q e₃ e₄) rewrite sorts-[] σ Δ with i <ℕ n Δ
+  ... | true  = ⊥-elim q
+  ... | false =
+    trans (j1Cell-map (Δ [ σ ]tel) i k (s [ σ ]tm) (t [ σ ]tm) (τ ∘ σ) e₃′ e₄′)
+          (trans (j1Op-[] σ l Δ i τ) (cong (_[ σ ]tm) (sym (j1Cell-map Δ i k s t τ e₃ e₄))))
+    where
+    e₃′ : lookup (Δ [ σ ]tel) i ≡ just (arr ⋆ (s [ σ ]tm) (t [ σ ]tm))
+    e₃′ rewrite lookup-[] σ Δ i | e₃ = refl
+    e₄′ : srt (n (Δ [ σ ]tel)) (t [ σ ]tm) ≡ just k
+    e₄′ = trans (cong (λ m′ → srt m′ (t [ σ ]tm)) (sorts-[] σ Δ)) (trans (srt-[] σ l (n Δ) t) e₄)
+
+  j1CompsC-[] : MapOnly Δ → ∀ τ → j1CompsC (Δ [ σ ]tel) (τ ∘ σ) ≡ j1CompsC Δ τ ∘ σ
+  j1CompsC-[] mo τ rewrite len-tel[] Δ σ =
+    upTo-∘ σ Δ (Δ [ σ ]tel) (j1AtC Δ τ) (j1AtC (Δ [ σ ]tel) (τ ∘ σ)) (len Δ) (λ i p → j1AtC-[] τ i (mo i p))
+
+  genModel-[] : MapOnly Δ → genModel (Δ [ σ ]tel) ≡ genModel Δ ∘ σ
+  genModel-[] mo rewrite len-tel[] Δ σ = genPre-[] σ l Δ (len Δ) mo
+
+++ₛ-∘ : ∀ ρ τ σ → (ρ ++ₛ τ) ∘ σ ≡ (ρ ∘ σ) ++ₛ (τ ∘ σ)
+++ₛ-∘ ρ ⟨⟩       σ = refl
+++ₛ-∘ ρ (τ ,ₛ t) σ rewrite ++ₛ-∘ ρ τ σ = refl
+
+module _ (σ : Sub) (l : LC σ) (Δ : Ctx) (mo : MapOnly Δ) where
+
+  j1Ups-[] : upTo (Δ [ σ ]tel) (j1AtC (Δ [ σ ]tel) (bvPre (len Δ))) (len Δ)
+           ≡ upTo Δ (j1AtC Δ (bvPre (len Δ))) (len Δ) ∘ σ
+  j1Ups-[] = upTo-∘ σ Δ (Δ [ σ ]tel) (j1AtC Δ (bvPre (len Δ))) (j1AtC (Δ [ σ ]tel) (bvPre (len Δ))) (len Δ)
+               (λ i p → trans (cong (λ τ → j1AtC (Δ [ σ ]tel) τ i) (sym (bvPre-∘ σ (len Δ))))
+                              (j1AtC-[] σ l Δ (bvPre (len Δ)) i (mo i p)))
+
+  e⁻-[] : ∀ k → e⁻ (Δ [ σ ]tel) k ≡ e⁻ Δ k [ σ ]tm
+  e⁻-[] k rewrite len-tel[] Δ σ | genPre-[] σ l Δ (len Δ) mo | j1Ups-[]
+                | ++ₛ-∘ (genPre Δ (len Δ) ++ₛ bvPre (len Δ)) (upTo Δ (j1AtC Δ (bvPre (len Δ))) (len Δ)) σ
+                | ++ₛ-∘ (genPre Δ (len Δ)) (bvPre (len Δ)) σ | bvPre-∘ σ (len Δ) = refl
+
+  e-[] : ∀ k → e (Δ [ σ ]tel) k ≡ e Δ k [ σ ]tm
+  e-[] k rewrite len-tel[] Δ σ | genPre-[] σ l Δ (len Δ) mo | j1Ups-[]
+               | ++ₛ-∘ (genPre Δ (len Δ) ++ₛ bvPre (len Δ)) (upTo Δ (j1AtC Δ (bvPre (len Δ))) (len Δ)) σ
+               | ++ₛ-∘ (genPre Δ (len Δ)) (bvPre (len Δ)) σ | bvPre-∘ σ (len Δ) = refl
+
+  slice-[] : ∀ ts o k → upTo (Δ [ σ ]tel) (λ i → pickOr (ts ∘ σ) (o + i) junk) k
+                      ≡ upTo Δ (λ i → pickOr ts (o + i) junk) k ∘ σ
+  slice-[] ts o k = upTo-∘ σ Δ (Δ [ σ ]tel) (λ i → pickOr ts (o + i) junk) (λ i → pickOr (ts ∘ σ) (o + i) junk) k
+                      (λ i _ → sym (pickOr-∘ ts σ (o + i) junk))
+
+  S0 S1 S2 : Sub → Sub
+  S0 ts = upTo Δ (λ i → pickOr ts i junk) (len Δ)
+  S1 ts = upTo Δ (λ i → pickOr ts (len Δ + i) junk) (len Δ)
+  S2 ts = upTo Δ (λ i → pickOr ts (len Δ + len Δ + i) junk) (len Δ)
+
+  j2-[] : ∀ k ts → j2 (Δ [ σ ]tel) k (ts ∘ σ) ≡ j2 Δ k ts [ σ ]tm
+  j2-[] k ts rewrite len-tel[] Δ σ | e-[] k | e⁻-[] k
+               | slice-[] ts 0 (len Δ) | slice-[] ts (len Δ) (len Δ) | slice-[] ts (len Δ + len Δ) (len Δ)
+               | sym (pickOr-∘ ts σ k junk) | sym (pickOr-∘ ts σ (len Δ + k) junk)
+               | sym (pickOr-∘ ts σ (len Δ + len Δ + k) junk)
+               | genPre-[] σ l Δ (len Δ) mo | j1Ups-[]
+               | ++ₛ-∘ (genPre Δ (len Δ) ++ₛ bvPre (len Δ)) (upTo Δ (j1AtC Δ (bvPre (len Δ))) (len Δ)) σ
+               | ++ₛ-∘ (genPre Δ (len Δ)) (bvPre (len Δ)) σ | bvPre-∘ σ (len Δ)
+               | ++ₛ-∘ (genPre Δ (len Δ) ++ₛ S0 ts) (S1 ts) σ | ++ₛ-∘ (genPre Δ (len Δ) ++ₛ S0 ts) (S2 ts) σ
+               | ++ₛ-∘ (genPre Δ (len Δ)) (S0 ts) σ = refl
+

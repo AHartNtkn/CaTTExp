@@ -116,4 +116,4 @@ Soundness: Λ on cells is the action on cells of the equivalence 𝒦(W, ∀Δ.�
 | a first DESC vignette (review item 1) | done: K15, `16-desc` |
 | DESC beyond the first slice: diagrams with arrows, cocartesian structure for non-groupoid pieces, DESC_{k≥1}, DESC-univ, DESC-tr | this thread |
 | S73(a): the other surface producers (filler, pattern matching, families) | thread "Build the surface producers": built (`surface-producers.md`, `17-producers`); families over diagrams with arrows wait on DESC there |
-| S75: directed rewriting (`rw`) and the goal display (`--goals`), external review blind spots 2 and 3 | thread "Build directed rewriting and a hole inspector": built (`directed-rewriting.md`, `21-rewrite`); congruence heads are in the cross-check; open items S75(a)–(e) |
+| S75: directed rewriting (`rw`) and the goal display (`--goals`), external review blind spots 2 and 3 | thread "Build directed rewriting and a hole inspector": built (`directed-rewriting.md`, `21-rewrite`); congruence heads are in the cross-check; S75(a)–(e) closed, (e′) open |

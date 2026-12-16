@@ -339,6 +339,22 @@ impl Checker {
         })
     }
 
+    /// One-head insertion with the given subterms kept whole (for a gap
+    /// between vertical composites whose boundaries are composites: the
+    /// factors and their boundaries become variables of the context).
+    pub fn insert_head_coarse(&mut self, a: TyId, u: TmId, u2: TmId, coarse: std::collections::HashSet<TmId>) -> R<TmId> {
+        let mut first_err: Option<String> = None;
+        for all_lm in [true, false] {
+            match self.insert_head_in(a, u, u2, coarse.clone(), all_lm, None) {
+                Ok(t) => return Ok(t),
+                Err(e) => {
+                    first_err.get_or_insert(e);
+                }
+            }
+        }
+        Err(first_err.unwrap_or_default())
+    }
+
     /// the maximal coherence subterms of u that also occur in u′ (neither
     /// side itself)
     fn common_maximal(&self, u: TmId, u2: TmId) -> std::collections::HashSet<TmId> {

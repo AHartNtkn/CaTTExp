@@ -167,20 +167,21 @@ mutual
 ------------------------------------------------------------------------
 -- The kernel's mark parameter.
 
+-- trunc (k − 2) asked of an object term: a variable or former
+-- occurrence carrying trunc (k′ − 2) with k′ ≤ k.
+truncAt : Nat → Mark → Bool
+truncAt k (mtrunc j) = j <ℕ suc k
+truncAt k _          = false
+
+truncOK : Ctx → Nat → Tm → Bool
+truncOK Γ k (var C)        = anyM (truncAt k) (marksAt Γ C)
+truncOK Γ k (bnd b y Δ ts) = anyM (truncAt k) (formerMarks b y Δ)
+truncOK Γ k _              = false
+
 mark : Ctx → Mark → Tm → Bool
 mark Γ minv       t = jinv (judge Γ t)
 mark Γ mps        t = jps (judge Γ t)
 mark Γ (mgrpd k)  t = isGrpd Γ k t
 mark Γ (mtrunc k) t = truncOK Γ k t
-  where
-  -- trunc (k − 2) is asked of an object term: a variable or former
-  -- occurrence carrying trunc (k′ − 2) with k′ ≤ k.
-  truncAt : Nat → Mark → Bool
-  truncAt k (mtrunc j) = j <ℕ suc k
-  truncAt k _          = false
-  truncOK : Ctx → Nat → Tm → Bool
-  truncOK Γ k (var C)        = anyM (truncAt k) (marksAt Γ C)
-  truncOK Γ k (bnd b y Δ ts) = anyM (truncAt k) (formerMarks b y Δ)
-  truncOK Γ k _              = false
 
 module Kernel = CaTTExp.Binder.TypingWith (extend 𝕊₀ bi) sideD mark

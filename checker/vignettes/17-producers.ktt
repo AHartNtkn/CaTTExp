@@ -160,6 +160,15 @@ let sum (A B : *) := Mu{ (X : *) (l : A -> X) (r : B -> X) }
 check "a family over A ⊔ B by cases" (A B : *)^{grpd 1} (E : *) (u : E -> A) (F : *) (v : F -> B)
   : pb(famp(fam sum(A, B) { l => u | r => v }), Lam(sum(A, B); A; l)) -> E
   := inv_l(famfib(l; fam sum(A, B) { l => u | r => v }))
+-- names come from the declaration the expression names, also for a let
+-- with parameters and for an alias that permutes the names (review of PR
+-- 1024): Bool' is Bool, with tt and ff swapped
+let Bool' := Mu{ (Y : *) (ff tt : top -> Y) }
+check "a permuted alias puts each case at its own piece" (P Q : *)
+  : fam Bool' { tt => P | ff => Q } -> glue(Bool; Q, Lam(top; Q; ), P, Lam(top; P; )) := id(fam Bool' { tt => P | ff => Q })
+let sum' (A B : *) := Mu{ (Z : *) (left : A -> Z) (right : B -> Z) }
+check "names of a let with parameters" (A B : *)^{grpd 1} (E : *) (u : E -> A) (F : *) (v : F -> B)
+  : fam sum'(A, B) { right => v | left => u } -> glue(sum(A, B); E, u, F, v) := id(fam sum'(A, B) { left => u | right => v })
 -- negative controls
 fail "a missing case" (P : *) : * := fam Bool { tt => P }
 fail "a fibre where the piece is not a point" (A B : *)^{grpd 1} (E : *) : * := fam sum(A, B) { l => E | r => E }

@@ -1081,7 +1081,7 @@ impl Elab {
     /// them (see `mu_names`).
     fn op_names(&self, b: &Expr, bb: BrepId) -> Vec<String> {
         match b {
-            Expr::Id(n, _) if self.mu_names.contains_key(n) => self.mu_names[n].clone(),
+            Expr::Id(n, _) | Expr::App(n, _, _) if self.mu_names.contains_key(n) => self.mu_names[n].clone(),
             Expr::Mu(ctx) => ctx.iter().flat_map(|x| x.names.clone()).collect(),
             _ => self.ck.st.brep_names.get(&bb).cloned().unwrap_or_default(),
         }
@@ -1220,11 +1220,7 @@ impl Elab {
             Brep::Mu(es) => es,
             _ => unreachable!(),
         };
-        let names = match b {
-            Expr::Id(n, _) if self.mu_names.contains_key(n) => self.mu_names[n].clone(),
-            Expr::Mu(ctx) => ctx.iter().flat_map(|x| x.names.clone()).collect(),
-            _ => self.ck.st.brep_names.get(&bb).cloned().unwrap_or_default(),
-        };
+        let names = self.op_names(b, bb);
         for (n, _) in cl {
             if !names.contains(n) {
                 return Err(format!("{} is not an operation of {}", n, self.ck.pp(bt)));
@@ -2043,7 +2039,7 @@ impl Elab {
                 })();
                 self.scopes.pop();
                 let (t, tt) = res?;
-                if let (Expr::Mu(c), true) = (body, vs.is_empty()) {
+                if let Expr::Mu(c) = body {
                     self.mu_names.insert(name.clone(), c.iter().flat_map(|x| x.names.clone()).collect());
                 }
                 if let Expr::Fam(fb, _, _) = body {

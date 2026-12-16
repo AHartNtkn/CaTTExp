@@ -44,6 +44,8 @@ pub struct Checker {
     pub head_gens: HashMap<HeadId, Vec<TmId>>,
     pub ty_memo: HashMap<TmId, TyId>,
     pub mark_memo: HashMap<(TmId, MK), bool>,
+    /// some ι of a Full/Sub object was inferred (enables the FULL/SUB-mark hooks)
+    pub cm_used: bool,
     pub obj_memo: HashMap<TmId, Marks>,
     pub brep_gens: HashMap<BrepId, Vec<VarId>>,
     /// the proposed clause (LAM-inv), ledger S67(a)
@@ -88,6 +90,7 @@ impl Checker {
             head_gens: HashMap::new(),
             ty_memo: HashMap::new(),
             mark_memo: HashMap::new(),
+            cm_used: false,
             obj_memo: HashMap::new(),
             brep_gens: HashMap::new(),
             lam_inv: true,
@@ -327,7 +330,7 @@ impl Checker {
             Ty::Star => Err(format!("{}: expected an arrow type, got ⋆", what)),
         }
     }
-    fn map_ty(&mut self, a: TmId, b: TmId) -> TyId {
+    pub fn map_ty(&mut self, a: TmId, b: TmId) -> TyId {
         let s = self.st.star;
         self.st.arr(s, a, b)
     }
@@ -368,7 +371,32 @@ impl Checker {
                 return;
             }
         }
+        if let Tm::Cm(k, a, b) = self.st.tmd(t).clone() {
+            let name = match k {
+                Cmp::Full(ms) => format!("Full[{}]", ms.show()),
+                Cmp::Sub(n, ms, tl) => format!("Sub[{}{}{}]", n, if n > 0 { format!("; {}", ms.show()) } else { String::new() }, if tl { "; inv" } else { "" }),
+                Cmp::Iota => "iota".into(),
+                Cmp::Uni => "uni".into(),
+                Cmp::Eps(i) => if i { "eps'".into() } else { "eps".into() },
+                Cmp::Eta(i) => if i { "eta_f'".into() } else { "eta_f".into() },
+            };
+            out.push_str(&name);
+            out.push('(');
+            for (i, x) in a.iter().enumerate() {
+                if i > 0 {
+                    out.push_str(", ");
+                }
+                self.pp_into(*x, out, depth + 1);
+            }
+            if let Some(b) = b {
+                out.push_str("; x. ");
+                self.pp_into(b, out, depth + 1);
+            }
+            out.push(')');
+            return;
+        }
         match self.st.tmd(t) {
+            Tm::Cm(..) => unreachable!(),
             Tm::MM(k, a) => {
                 let a = a.clone();
                 let mut p = |i: usize, out: &mut String| self.pp_into(a[i], out, depth + 1);
@@ -1247,6 +1275,7 @@ impl Checker {
                 Ok(self.st.star)
             }
             Tm::MM(k, a) => self.infer_mm(k, &a),
+            Tm::Cm(k, a, b) => self.infer_cm(k, &a, b),
             // (opq): a sealed definition is an operation head over its
             // closed context; its body is never consulted here
             Tm::Opq(o, sig) => {
@@ -2159,6 +2188,290 @@ impl Checker {
         Ok(m[0])
     }
 
+
+    // ---------------------------------------------------------------
+    // FULL and SUB (spec §6.8, §6.9; ledger S77(i)).
+
+    /// The comprehension object F's data: (L, the former).
+    fn cm_parts(&self, f: TmId) -> R<(TmId, Cmp, Option<TmId>)> {
+        match self.st.tmd(f).clone() {
+            Tm::Cm(k @ (Cmp::Full(_) | Cmp::Sub(..)), a, b) => Ok((a[0], k, b)),
+            _ => Err(format!("{} is not a Full or Sub object", self.pp(f))),
+        }
+    }
+
+    /// Does the term t carry every mark of ms (cell marks and object atoms)?
+    fn has_marks(&mut self, t: TmId, ms: &Marks) -> R<bool> {
+        if ms.inv && !self.has_mark(t, MK::Inv)? {
+            return Ok(false);
+        }
+        if ms.ps && !self.has_mark(t, MK::Ps)? {
+            return Ok(false);
+        }
+        let om = ms.obj_part();
+        if !om.is_empty() {
+            match self.obj_marks(t) {
+                Ok(have) => return Ok(have.entails_obj(&om)),
+                Err(_) => return Ok(false),
+            }
+        }
+        Ok(true)
+    }
+
+    /// FULL-uni's premise at a map h : W → L: Γ, w : ⊤ → W ⊢ c(w ; h) ms.
+    fn full_premise(&mut self, c: TmId, ms: &Marks, h: TmId) -> R<()> {
+        let th = self.infer(h)?;
+        let (a, w, _) = self.arr_parts(th, "⟨–⟩'s argument")?;
+        if a != self.st.star {
+            return Err("internal: FULL premise at a cell".into());
+        }
+        let top = self.top_obj();
+        let wt = self.map_ty(top, w);
+        let wv = self.st.fresh_var("w", wt, Marks::default());
+        let wtm = self.st.var(wv);
+        let p = self.comp(wtm, h)?;
+        let cp = self.st.open_tm(c, &[p]);
+        self.infer(cp)?;
+        if !self.has_marks(cp, ms)? {
+            return Err(format!("FULL-uni: {} does not carry [{}] at the generic point w of {}", self.pp(cp), ms.show(), self.pp(w)));
+        }
+        Ok(())
+    }
+
+    /// SUB-uni's premises at a map h : W → L.
+    fn sub_premise(&mut self, n: u8, ms: &Marks, tail: bool, h: TmId) -> R<()> {
+        let th = self.infer(h)?;
+        let (_, w, _) = self.arr_parts(th, "⟨–⟩'s argument")?;
+        // level 1 (n = 1): a generic cell α : a ⇒ b of 𝒦(⊤, W)
+        if n >= 1 {
+            let top = self.top_obj();
+            let pt = self.map_ty(top, w);
+            let av = self.st.fresh_var("a", pt, Marks::default());
+            let bv = self.st.fresh_var("b", pt, Marks::default());
+            let (at, bt) = (self.st.var(av), self.st.var(bv));
+            let aty = self.st.arr(pt, at, bt);
+            let al = self.st.fresh_var("α", aty, Marks::default());
+            let alt = self.st.var(al);
+            let ha = self.whisk_r(alt, h)?;
+            if !self.has_marks(ha, ms)? {
+                return Err(format!("SUB-uni: h ∘ α does not carry [{}] for a generic level-1 cell α of {}", ms.show(), self.pp(w)));
+            }
+        }
+        // the tail: a generic level-(n+1) cell of 𝒦(X, W), X : ⋆ generic
+        if tail {
+            if n >= 1 {
+                return Err("SUB: a tail above level 1 needs whiskering of 3-cells (not in this slice)".into());
+            }
+            let star = self.st.star;
+            let xv = self.st.fresh_var("X", star, Marks::default());
+            let xt = self.st.var(xv);
+            let mt = self.map_ty(xt, w);
+            let fv = self.st.fresh_var("f", mt, Marks::default());
+            let gv = self.st.fresh_var("g", mt, Marks::default());
+            let (ft, gt) = (self.st.var(fv), self.st.var(gv));
+            let aty = self.st.arr(mt, ft, gt);
+            let al = self.st.fresh_var("α", aty, Marks::default());
+            let alt = self.st.var(al);
+            let ha = self.whisk_r(alt, h)?;
+            if !self.has_mark(ha, MK::Inv)? {
+                return Err(format!("SUB-uni: h ∘ α is not inv for a generic cell α of 𝒦(X, {}) (the tail)", self.pp(w)));
+            }
+        }
+        Ok(())
+    }
+
+    fn cm_premise(&mut self, f: TmId, h: TmId) -> R<()> {
+        let (_, k, b) = self.cm_parts(f)?;
+        match k {
+            Cmp::Full(ms) => self.full_premise(b.ok_or("internal: Full without body")?, &ms, h),
+            Cmp::Sub(n, ms, tl) => self.sub_premise(n, &ms, tl, h),
+            _ => unreachable!(),
+        }
+    }
+
+    fn infer_cm(&mut self, k: Cmp, a: &[TmId], b: Option<TmId>) -> R<TyId> {
+        let arity = |n: usize| -> R<()> {
+            if a.len() != n {
+                Err(format!("this FULL/SUB former takes {} arguments", n))
+            } else {
+                Ok(())
+            }
+        };
+        match k {
+            Cmp::Full(ms) => {
+                arity(1)?;
+                self.obj(a[0])?;
+                let c = b.ok_or("Full needs a body")?;
+                if ms.is_empty() {
+                    return Err("Full needs at least one mark".into());
+                }
+                let top = self.top_obj();
+                let xt = self.map_ty(top, a[0]);
+                let xv = self.st.fresh_var("x", xt, Marks::default());
+                let x = self.st.var(xv);
+                let co = self.st.open_tm(c, &[x]);
+                if self.st.has_dangling_bvar(co) {
+                    return Err("Full's body mentions binder variables other than its point".into());
+                }
+                self.infer(co)?;
+                Ok(self.st.star)
+            }
+            Cmp::Sub(n, ms, tl) => {
+                arity(1)?;
+                self.obj(a[0])?;
+                if b.is_some() {
+                    return Err("Sub has no body".into());
+                }
+                if n > 1 {
+                    return Err("Sub: profiles with more than one level are not in this slice".into());
+                }
+                // closed profile: inv is closed by (COH); other marks need a
+                // closure certificate (§3.9), not in this slice
+                if n == 1 && (ms.ps || !ms.obj_part().is_empty() || !ms.inv) {
+                    return Err("Sub: a level mark other than inv needs a closure certificate (spec §6.9)".into());
+                }
+                if n == 1 && tl {
+                    return Err("SUB: a tail above level 1 needs whiskering of 3-cells (not in this slice)".into());
+                }
+                Ok(self.st.star)
+            }
+            Cmp::Iota => {
+                arity(1)?;
+                self.cm_used = true;
+                let (l, _, _) = self.cm_parts(a[0])?;
+                self.infer(a[0])?;
+                Ok(self.map_ty(a[0], l))
+            }
+            Cmp::Uni => {
+                arity(2)?;
+                self.infer(a[0])?;
+                let (l, kind, _) = self.cm_parts(a[0])?;
+                let th = self.infer(a[1])?;
+                let (base, s, t) = self.arr_parts(th, "⟨–⟩'s argument")?;
+                if base == self.st.star {
+                    if t != l {
+                        return Err(format!("⟨–⟩: {} is not a map into {}", self.pp(a[1]), self.pp(l)));
+                    }
+                    self.cm_premise(a[0], a[1])?;
+                    return Ok(self.map_ty(s, a[0]));
+                }
+                // a 2-cell between maps W → L (FULL: ι is full on cells)
+                if !matches!(kind, Cmp::Full(_)) {
+                    return Err("⟨–⟩ on cells is for FULL only in this slice (SUB's higher clause is SUB-uni at W ⊗ Dᵏ)".into());
+                }
+                let (b0, w, l2) = self.arr_parts(base, "⟨–⟩'s argument")?;
+                if b0 != self.st.star || l2 != l {
+                    return Err("⟨–⟩ on cells: a 2-cell between maps into L (higher cells are not in this slice)".into());
+                }
+                let us = self.st.tm(Tm::Cm(Cmp::Uni, vec![a[0], s], None));
+                let ut = self.st.tm(Tm::Cm(Cmp::Uni, vec![a[0], t], None));
+                self.infer(us)?;
+                self.infer(ut)?;
+                let mt = self.map_ty(w, a[0]);
+                Ok(self.st.arr(mt, us, ut))
+            }
+            Cmp::Eps(inv) => {
+                arity(2)?;
+                let u = self.st.tm(Tm::Cm(Cmp::Uni, vec![a[0], a[1]], None));
+                let ut = self.infer(u)?;
+                let (base, _, _) = self.arr_parts(ut, "ε")?;
+                if base != self.st.star {
+                    return Err("ε on cells (the naturality cylinders) is not in this slice".into());
+                }
+                let io = self.st.tm(Tm::Cm(Cmp::Iota, vec![a[0]], None));
+                let l = self.comp(u, io)?;
+                let ty = self.infer(a[1])?;
+                Ok(if inv { self.st.arr(ty, a[1], l) } else { self.st.arr(ty, l, a[1]) })
+            }
+            Cmp::Eta(inv) => {
+                arity(2)?;
+                self.infer(a[0])?;
+                self.cm_parts(a[0])?;
+                let tf = self.infer(a[1])?;
+                let (base, _, t) = self.arr_parts(tf, "η")?;
+                if base != self.st.star || t != a[0] {
+                    return Err(format!("η: {} is not a map into {}", self.pp(a[1]), self.pp(a[0])));
+                }
+                let io = self.st.tm(Tm::Cm(Cmp::Iota, vec![a[0]], None));
+                let fi = self.comp(a[1], io)?;
+                let u = self.st.tm(Tm::Cm(Cmp::Uni, vec![a[0], fi], None));
+                self.infer(u)?;
+                Ok(if inv { self.st.arr(tf, a[1], u) } else { self.st.arr(tf, u, a[1]) })
+            }
+        }
+    }
+
+    /// (FULL-mark) as a term hook: t = c(p) for a Full object F occurring in
+    /// t and a point p : ⊤ → L occurring in t that is a composite ending in
+    /// ι_F (any bracketing). Returns F's marks.
+    fn full_mark(&mut self, t: TmId) -> R<Option<Marks>> {
+        let mut subs = vec![];
+        let mut seen = std::collections::HashSet::new();
+        let mut stack = vec![t];
+        while let Some(x) = stack.pop() {
+            if !seen.insert(x) {
+                continue;
+            }
+            subs.push(x);
+            let (mut cs, mut ys) = (vec![], vec![]);
+            crate::stats::children(&self.st, x, &mut cs, &mut ys);
+            stack.extend(cs);
+        }
+        let top = self.top_obj();
+        let mut found: Option<Marks> = None;
+        for &p in &subs {
+            // p = comp(u, v) with v = ι_F or itself such a composite
+            let mut v = p;
+            let mut iota_f = None;
+            for _ in 0..64 {
+                match self.st.tmd(v).clone() {
+                    Tm::Cm(Cmp::Iota, a, None) => {
+                        iota_f = Some(a[0]);
+                        break;
+                    }
+                    Tm::Coh(h, g) if h == self.canon["comp0"] && v != t => v = g[4],
+                    _ => break,
+                }
+            }
+            let Some(f) = iota_f else { continue };
+            if v == p {
+                continue; // ι itself is not a point
+            }
+            let Tm::Cm(Cmp::Full(ms), _, Some(c)) = self.st.tmd(f).clone() else { continue };
+            let Ok(tp) = self.infer(p) else { continue };
+            if !matches!(self.st.tyd(tp).clone(), Ty::Arr(a0, s0, _) if a0 == self.st.star && s0 == top) {
+                continue;
+            }
+            if self.st.open_tm(c, &[p]) == t {
+                found = Some(match found { Some(m) => join_obj(m, ms), None => ms });
+                if let Some(m) = found.as_mut() {
+                    m.inv |= ms.inv;
+                    m.ps |= ms.ps;
+                }
+            }
+        }
+        Ok(found)
+    }
+
+    /// (SUB-mark) as a term hook: t = θ ▹ ι_S for a 2-cell θ between points
+    /// ⊤ → S with S = Sub(L; [ms₁]; τ): returns ms₁.
+    fn sub_mark(&mut self, t: TmId) -> R<Option<Marks>> {
+        if let Tm::Coh(h, g) = self.st.tmd(t).clone() {
+            if h == self.canon["whiskR"] {
+                // [x, y, f, g, a, z, h]
+                if let Tm::Cm(Cmp::Iota, a, None) = self.st.tmd(g[6]).clone() {
+                    if let Tm::Cm(Cmp::Sub(n, ms, _), _, _) = self.st.tmd(a[0]).clone() {
+                        let top = self.top_obj();
+                        if n >= 1 && g[0] == top {
+                            return Ok(Some(ms));
+                        }
+                    }
+                }
+            }
+        }
+        Ok(None)
+    }
+
     // ---------------------------------------------------------------
     // Marks.
 
@@ -2245,9 +2558,31 @@ impl Checker {
             // chapter 8's objects and DESC's glued object: no object marks
             // in this slice (none is derived for them)
             Tm::MM(Mm::Tensor | Mm::LRes | Mm::RRes | Mm::Glue, _) => Marks::default().close_obj(),
+            // FULL: no object marks; SUB: (SUB-grpd) a tail inv at level n+1
+            // makes Sub(L; ms₁..msₙ; inv) a grpd_{n+1} object
+            Tm::Cm(Cmp::Full(_), _, _) => Marks::default().close_obj(),
+            Tm::Cm(Cmp::Sub(n, _, tl), _, _) => {
+                if tl {
+                    Marks { grpd: Some(n as u32 + 1), ..Marks::default() }.close_obj()
+                } else {
+                    Marks::default().close_obj()
+                }
+            }
             // (opq-mark): the object marks stored when the definition was sealed
             Tm::Opq(o, _) if self.st.opqs[o as usize].obj.is_some() => self.st.opqs[o as usize].obj.unwrap().close_obj(),
-            _ => return Err(format!("{} is not an object term", self.pp(t))),
+            _ => {
+                // (FULL-mark) at object atoms: t = c(p) with c's marks
+                if self.cm_used {
+                    if let Some(m) = self.full_mark(t)? {
+                        let om = m.obj_part();
+                        if !om.is_empty() {
+                            self.obj_memo.insert(t, om.close_obj());
+                            return Ok(om.close_obj());
+                        }
+                    }
+                }
+                return Err(format!("{} is not an object term", self.pp(t)));
+            }
         };
         self.obj_memo.insert(t, r);
         Ok(r)
@@ -2537,10 +2872,22 @@ impl Checker {
         }
         self.cnt.mark_calls += 1;
         self.infer(t)?;
-        let r = match k {
+        let mut r = match k {
             MK::Inv => self.inv_raw(t)?,
             MK::Ps => self.ps_raw(t)?,
         };
+        if !r && self.cm_used {
+            // (FULL-mark), (SUB-mark)
+            let mut ms = self.full_mark(t)?.unwrap_or_default();
+            if let Some(m) = self.sub_mark(t)? {
+                ms.inv |= m.inv;
+                ms.ps |= m.ps;
+            }
+            r = match k {
+                MK::Inv => ms.inv,
+                MK::Ps => ms.ps,
+            };
+        }
         self.mark_memo.insert((t, k), r);
         Ok(r)
     }
@@ -2587,6 +2934,8 @@ impl Checker {
             Tm::MM(Mm::CutE(_), _) => true,
             // DESC₀: the square is invertible
             Tm::MM(Mm::Gsq(_), _) => true,
+            // FULL's ε/ε⁻ and η/η⁻ are invertible witnesses
+            Tm::Cm(Cmp::Eps(_) | Cmp::Eta(_), _, _) => true,
             Tm::Pi(b, _, g) => match self.st.breps.get(b).clone() {
                 Brep::Lim(c, _) => self.st.ctxs.get(c)[g as usize].marks.inv,
                 _ => false,

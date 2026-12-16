@@ -45,6 +45,10 @@ pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
     match st.tmd(t) {
         Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) => {}
         Tm::MM(_, a) => out.extend(a.iter().copied()),
+        Tm::Cm(_, a, b) => {
+            out.extend(a.iter().copied());
+            out.extend(b.iter().copied());
+        }
         Tm::Opq(o, a) => {
             out.extend(a.iter().copied());
             let d = &st.opqs[*o as usize];

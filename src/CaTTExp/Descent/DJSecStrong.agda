@@ -33,14 +33,23 @@
 --     naturality cells that are equalities at pseudo squares
 --     (ε♮-nat-ps).  That ε♮ = ε and that ε has pseudo components are
 --     derived (ε≡ε♮, ε-ps), not assumed.
--- In an antisymmetric locally posetal setting "invertible 2-cell" is
--- equality, so these are the CF-L clauses with nothing weakened.
+-- In an antisymmetric locally posetal setting an invertible 2-cell
+-- (between 1-cells) is an equality.  The comparison j ℓ^♮ ≅ ℓ j of CF-L
+-- is an invertible transformation whose components are invertible
+-- 1-cells of [D¹, E] (squares with invertible top edge), not
+-- identities; conjugating ℓ^♮ and ε^♮ along it, we may and do take
+-- ℓ^♮ to agree with ℓ on objects and on pseudo comma 1-cells.  With
+-- that normalisation these are the CF-L clauses with nothing weakened.
 --
 -- Proved: `strongly-cocartesian`.  For every lax square of a ↓ C
 -- between cocartesian 1-cells (1-cells with invertible filler, the
 -- cocartesian cells by DJ-cocart_L), the naturality cell of ε along
--- its image under h is an equality.  This is the definition of
--- "h strongly cocartesian" ([D¹, h] ℓ ≅ ℓ (h ↓ C)) in this setting.
+-- its image under h is an equality; and `component-inv`: the components
+-- ε_{hσ} at h of cocartesian 1-cells are invertible (explicit inverse
+-- ℓ(χ_φ, 1); lemma contributed by the independent review).  Together
+-- these are the definition of "h strongly cocartesian"
+-- ([D¹, h] ℓ ≅ ℓ (h ↓ C), components and naturality cells) in this
+-- setting.
 -- Also `h-functor` (h is a functor; h-mono: monotone on 2-cells).
 --
 -- No postulates.  The general (non-posetal) 2-category case is not
@@ -172,9 +181,9 @@ record CFL (C : PosCat) (P : PosFib C) : Set where
     tri     : ∀ X (s : le (id ∘ arr X) (pH (ℓo X) ∘ pH idE))
             → ε (ℓo X) ∘E ℓa {X} {r (ℓo X)} (chom idE id s) ≡ idE
     -- marked clause (♮): ℓ restricts to the marked comma and cotensor
-    -- (in this antisymmetric setting "up to invertible 2-cell" is
-    -- equality, so ℓ^♮ is ℓ itself on pseudo comma 1-cells, which it
-    -- sends to pseudo squares) and ℓ^♮ ⊣ r^♮ with the same (identity)
+    -- (after conjugating along the comparison iso j ℓ^♮ ≅ ℓ j, whose
+    -- components are invertible squares, ℓ^♮ is ℓ itself on pseudo
+    -- comma 1-cells, which it sends to pseudo squares; see the header) and ℓ^♮ ⊣ r^♮ with the same (identity)
     -- unit and a counit ε♮ with pseudo components whose naturality cells
     -- at pseudo squares are equalities.
     ℓa-ps     : ∀ {X Y} (F : CHom X Y) → w F ∘ arr X ≡ arr Y ∘ pH (u F)
@@ -447,6 +456,59 @@ module Theorem (C : PosCat) (P : PosFib C) (L : CFL C P) where
              hk′ ∘E hσ                        ≡⟨ cong (hk′ ∘E_) (sym (ε-ps hσ)) ⟩
              hk′ ∘E (e₁ ∘E χσ)                ≡⟨ sym (assocE hk′ e₁ χσ) ⟩
              (hk′ ∘E e₁) ∘E χσ                ∎)))
+
+    -- Components: ε is invertible at h σ for σ cocartesian (h preserves
+    -- cocartesian 1-cells), with explicit inverse ℓ(χφ, 1).
+    component-inv :
+      ∀ {c c′} {φ : Hom a₀ c} (σ : Hom c c′)
+      → Σ (HomE (TT (S (σ ∘ φ))) (TT (r (h {φ = φ} σ (≡→le refl))))) λ g →
+          (ε (h σ (≡→le refl)) ∘E g ≡ idE) × (g ∘E ε (h σ (≡→le refl)) ≡ idE)
+    component-inv {c} {c′} {φ} σ = g , left , right
+      where
+        hσ = h {φ = φ} σ (≡→le refl)
+        χφ = ℓo (S φ)
+        Xσ = r hσ
+        pHhσ : pH hσ ≡ σ
+        pHhσ = ℓa-over (Fh σ (≡→le refl))
+        eG : id ∘ (σ ∘ φ) ≡ pH hσ ∘ pH χφ
+        eG = trans (idl _) (sym (trans (cong (_∘ pH χφ) pHhσ) (cong (σ ∘_) (ℓo-over (S φ)))))
+        G : CHom (S (σ ∘ φ)) Xσ
+        G = chom χφ id (≡→le eG)
+        g = ℓa G
+        hσχφ : hσ ∘E χφ ≡ ℓo (S (σ ∘ φ))
+        hσχφ = trans (ℓa-ps (Fh σ (≡→le refl))
+                       (sym (trans (cong ((σ ∘ φ) ∘_) pH-id) (idr _))))
+                     (idrE _)
+        left : ε hσ ∘E g ≡ idE
+        left = inj {S (σ ∘ φ)} (ε hσ ∘E g) idE
+                 (trans (pH-∘ (ε hσ) g)
+                   (trans (cong₂ _∘_ (ε-over hσ) (ℓa-over G))
+                     (trans (idl id) (sym pH-id))))
+                 (trans (assocE (ε hσ) g _)
+                 (trans (cong (ε hσ ∘E_) (ℓa-ps G eG))
+                 (trans (sym (assocE (ε hσ) (ℓo Xσ) χφ))
+                 (trans (cong (_∘E χφ) (ε-ps hσ))
+                 (trans hσχφ (sym (idlE _)))))))
+        -- g ∘ hσ = ℓa (G ∘ Fh σ) = ℓa (χφ, σ) = ℓo Xσ
+        eG₁ : σ ∘ φ ≡ pH hσ ∘ pH χφ
+        eG₁ = sym (trans (cong (_∘ pH χφ) pHhσ) (cong (σ ∘_) (ℓo-over (S φ))))
+        G₁ : CHom (S φ) Xσ
+        G₁ = chom χφ σ (≡→le eG₁)
+        ℓG₁ : ℓa G₁ ≡ ℓo Xσ
+        ℓG₁ = inj {S φ} (ℓa G₁) (ℓo Xσ)
+                (trans (ℓa-over G₁) (sym (trans (ℓo-over Xσ) pHhσ)))
+                (ℓa-ps G₁ eG₁)
+        ghσ : g ∘E hσ ≡ ℓo Xσ
+        ghσ = trans (sym (ℓa-∘ G (Fh σ (≡→le refl))))
+                    (trans (ℓa-cong (idrE χφ) (idl σ)) ℓG₁)
+        right : g ∘E ε hσ ≡ idE
+        right = inj {Xσ} (g ∘E ε hσ) idE
+                  (trans (pH-∘ g (ε hσ))
+                    (trans (cong₂ _∘_ (ℓa-over G) (ε-over hσ))
+                      (trans (idl id) (sym pH-id))))
+                  (trans (assocE g (ε hσ) (ℓo Xσ))
+                  (trans (cong (g ∘E_) (ε-ps hσ))
+                  (trans ghσ (sym (idlE _)))))
 
     -- The square hypothesis s is derivable from lax, so the theorem
     -- covers every lax square of a ↓ C between cocartesian 1-cells.

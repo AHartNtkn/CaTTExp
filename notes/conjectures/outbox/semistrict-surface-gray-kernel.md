@@ -23,15 +23,17 @@
 - I_j: interchange along j-cells, in whiskering form: for j-composable cells a, b of dimension > j, (a ∗ⱼ s b) ∘ (t a ∗ⱼ b) = (s a ∗ⱼ b) ∘ (a ∗ⱼ t b), with s, t the source and target one dimension below and ∘ composition along them, together with the analogous laws for cells of unequal dimension.
 
 Write **I⁺** for the family I_j with j ≥ 1 (interchange inside a hom) and **I₀** for interchange along 0-cells (across objects). For a set S of laws, **≈_S** is the smallest congruence on terms and types, stable under substitution, containing:
-- (i) w ≈ w′ for all parallel words w, w′ over a pasting context that are equal in the free algebra (globular set with composites and identities) satisfying exactly the laws in S;
+- (i) w ≈ w′ for all words w, w′ over a pasting context that are equal in the free algebra (globular set with composites and identities) satisfying exactly the laws in S;
 - (ii) coh_{Δ, w → w′}[σ] ≈ 1_{w[σ]} for every such pair whose coherence is accepted.
+
+In (i) the two words need not have literally the same type: for example (f ; g) ◁ β ≈_{A} f ◁ (g ◁ β), although their sources (f ; g) ; h and f ; (g ; h) differ. Write **≈ʳ_S** for the smaller relation in which (i) and (ii) are restricted to *raw-parallel* words, those whose types are syntactically equal. Then ≈ʳ_S ⊆ ≈_S. For raw-parallel words, equality in the free algebra with A and U forces equal bracketing below the top cut, so ≈ʳ_{A,U} only ever reassociates top composites; ≈_{A,U} also reassociates whiskerings and composites at lower cuts.
 
 **Conservativity.** CaTT_G + ≈_S is CaTT_G with the conversion rule "from Γ ⊢ t : A and A ≈_S B infer Γ ⊢ t : B". It is *conservative in Γ* if every CaTT_G-type over Γ inhabited in CaTT_G + ≈_S is inhabited in CaTT_G.
 
 ## 2. What is known
 
 1. **I₀ is never conservative.** Over ΣD¹ ∨ ΣD¹, ≈_{I₀} identifies (f ◁ β) ; (α ▷ g′) with (α ▷ g) ; (f′ ◁ β), so the accepted interchanger converts to the reverse type, which CaTT_G leaves empty. Hence every S ∋ I₀ fails in dimension 3.
-2. **Full image equality is not conservative.** Let ≡_𝔉 identify terms with equal images in 𝔉(Γ). In the context Σ(x, a : 1ₓ → 1ₓ) (objects s, t, an arrow f : s → t, a 3-cell z : 1_f → 1_f), the suspension of the Eckmann–Hilton braid E(a, a) and the suspension of 1_{a∗a} are parallel 4-terms with equal 𝔉-images that no 5-term joins in either direction. The two are not ≈_{A,U,I}-equal in CaTT: a weight model separates them.
+2. **Full image equality is not conservative.** Let ≡_𝔉 identify terms with equal images in 𝔉(Γ). In the context Σ(x, a : 1ₓ → 1ₓ) (objects s, t, an arrow f : s → t, a 3-cell z : 1_f → 1_f), the suspension of the Eckmann–Hilton braid E(a, a) and the suspension of 1_{a∗a} are parallel 4-terms with equal 𝔉-images that no 5-term joins in either direction. The two are not ≈ʳ_{A,U,I}-equal in CaTT: a weight model separates them. Whether the wide relation ≈_{A,U,I⁺} identifies them is part of Q1.
 3. **Pasting contexts.** In a pasting context, any two parallel terms with equal 𝔉-images are joined in both directions by coherences (variable form). Hence every ≈_S whose clause (i) holds in 𝔉 is conservative at every pasting context, in particular ≈_{A,U,I⁺}.
 4. **Over CaTT.** Strict units (Catt_su; Finster–Reutter–Rice–Vicary, *A type theory for strictly unital ∞-categories*, LICS 2022, arXiv:2007.08307) and strict units and associativity (Catt_sua; Finster–Rice–Vicary, arXiv:2302.05303) are conservative on pasting contexts. Rice's thesis (arXiv:2502.17068) recovers CaTT terms from strict ones on pasting contexts.
 5. **Dimension 3, semantically.** Every tricategory is triequivalent to a Gray-category, whose homs are strict 2-categories and whose interchange across objects is weak (Gordon–Power–Street, *Coherence for tricategories*, Mem. AMS 117(558), 1995; Gurski, *Coherence in Three-Dimensional Category Theory*, CUP 2013). That is the semantic analogue of absorbing A, U and I⁺ while keeping I₀ weak, but with invertible I₀ and in dimension 3 only.
@@ -39,13 +41,13 @@ Write **I⁺** for the family I_j with j ≥ 1 (interchange inside a hom) and **
 
 ## 3. Questions
 
-**Q1 (main).** Is CaTT_G + ≈_{A,U,I⁺} conservative over CaTT_G in every finite context and every dimension? Give a proof, or a counterexample in some finite context.
+**Q1 (main).** Is CaTT_G + ≈_{A,U,I⁺} conservative over CaTT_G in every finite context and every dimension? Give a proof, or a counterexample in some finite context. (≈_{A,U,I⁺} is the relation with clause (i) for all words, not only raw-parallel ones; a proof for it covers ≈ʳ_{A,U,I⁺} too.)
 
 **Q2.** Determine the maximal conservative binary surfaces over CaTT_G in every finite context and dimension: for which sets S of laws drawn from A, U, I₀ and the individual I_j (j ≥ 1) is CaTT_G + ≈_S conservative? (By item 1, any S containing I₀ fails; by downward closure in S, it suffices to find the maximal S.) If the answer to Q1 is negative, identify the first failing j and dimension, and say whether every S ⊆ {A, U} ∪ {I_j : j ≥ j₀} is conservative for some j₀.
 
 **Q3.** For each conservative S found, give an algorithm that computes, from a CaTT_G + ≈_S derivation of Γ ⊢ t : B, a CaTT_G term of type B, with a complexity bound better than the generic one of item 6 if possible (for example, a normalization or "rehydration" procedure in the style of Rice's thesis extended to arbitrary finite contexts).
 
-**Fallback (only if Q1 and Q2 are out of reach).** Settle Q1 for S = {A, U}: is CaTT_G + ≈_{A,U} conservative in every finite context and dimension? A proof independent of the method of Q1 is welcome even if Q1 is answered.
+**Fallback (only if Q1 and Q2 are out of reach).** Settle Q1 for S = {A, U}: is CaTT_G + ≈_{A,U} conservative in every finite context and dimension? If only the raw-parallel relation ≈ʳ_{A,U} can be handled, say so. A proof independent of the method of Q1 is welcome even if Q1 is answered.
 
 ## 4. What counts as an answer
 

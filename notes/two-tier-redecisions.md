@@ -108,7 +108,7 @@ The decisions fall into three groups.
 
 **Still open in S64(b′):**
 - (i) A written check of item 3 for the transfor comparison cells, rather than the appeal to Proposition D1.
-- (ii) DESC: its k-cells of Fib(S) are Gray cylinders (S59(a)). Their dual is cylinders with every cell reversed, which by Proposition D1 are again Gray cylinders in the same factor order, but DESC's gluing (INIT-based total spaces) has not been dualized.
+- (ii) DESC: its k-cells of Fib(S) are Gray cylinders (S59(a)). Their dual is cylinders with every cell reversed, which by Proposition D1 are again Gray cylinders in the same factor order, but DESC's gluing (INIT-based total spaces) has not been dualized. *Update (2026-12-16, from the S64 thread, `universe-classifiers.md` §2):* in Cat_ω the total dual satisfies (A ⊗ B)^∘ ≅ A^∘ ⊗ B^∘ (Ara–Maltsiniotis's op and co rules), so (–)^∘ is an isomorphism 𝒦 ≅ 𝒦^{hom-∘}. Hence the D_{2,3,…}-dual of every rule sound in 𝒦 is sound in 𝒦, DESC included. DESC^∘ (gluing cartesian fibrations) is therefore **sound**. Over groupoid bases it is DESC itself. What stays open in (ii) is only whether DESC^∘ is *derivable* from the existing rules. If it is not, it can be added as a rule with no soundness obligation of its own.
 - (iii) The general claim: is the dual of every lax limit (an oplax limit over an arbitrary finite Γ) derivable? The sketch is that oplax cones are transfors in the other Gray factor order, which chapter 8's second residual expresses. Only (i) and (ii) are needed for S64(b).
 
 ### 1.6 A6: Q3.3, how object marks are supplied

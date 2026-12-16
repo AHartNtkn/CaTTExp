@@ -359,7 +359,7 @@ impl Checker {
     pub fn insert_head_coarse(&mut self, a: TyId, u: TmId, u2: TmId, coarse: std::collections::HashSet<TmId>) -> R<TmId> {
         let mut first_err: Option<String> = None;
         for all_lm in [true, false] {
-            match self.insert_head_in(a, u, u2, coarse.clone(), all_lm, None) {
+            match self.insert_head_in(a, u, u2, coarse.clone(), all_lm, None, &HashMap::new()) {
                 Ok(t) => return Ok(t),
                 Err(e) => {
                     first_err.get_or_insert(e);

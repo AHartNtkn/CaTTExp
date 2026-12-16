@@ -22,7 +22,8 @@
 -- Examples: d : c ⇛ c and d : c ⇛ c′ over z ; s ⇒ z (composite
 -- source, parameter source), and d : a ⇛ a over f ; g ⇒ f (composite
 -- source), f ⇒ f ; g (composite target) and f ; g ⇒ g ; f (both),
--- over a sort source. Not covered: cells of dimension ≥ 4 (Δd4, Δt4),
+-- over a sort source (J2 checked at the first three only, see
+-- `checks`). Not covered: cells of dimension ≥ 4 (Δd4, Δt4),
 -- where J1 needs the recursion described in BrepInit's J1C3 header.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
@@ -49,9 +50,17 @@ j1E j2E : S.Ctx → Nat → Bool
 j1E Δ y = agreeE (S.openTel 0 Δ) (S.bnd recY y Δ (S.fresh 0 (S.len Δ)))
 j2E Δ _ = agreeE (uniArgs Δ) (S.bnd uni 0 Δ (S.fresh 0 (S.len Δ + S.len Δ + S.len Δ)))
 
+-- J1 at all five telescopes, J2 at the first three. J2 at the
+-- composite-target and both-composite telescopes builds, but its check
+-- exceeds the 15 GB machine: the live data is the terms and types
+-- themselves (substitution copies them, so nothing is shared), not
+-- derivations; it is `checksHeavy`, not run.
 checks : List Bool
 checks = j1E Δd 4 ∷ j2E Δd 0 ∷     -- d : c ⇛ c over z ; s ⇒ z
          j1E Δd2 5 ∷ j2E Δd2 0 ∷   -- d : c ⇛ c′ over z ; s ⇒ z
          j1E Δe 4 ∷ j2E Δe 0 ∷     -- d : a ⇛ a over f ; g ⇒ f
-         j1E Δt 4 ∷ j2E Δt 0 ∷     -- d : a ⇛ a over f ⇒ f ; g
-         j1E Δg 4 ∷ j2E Δg 0 ∷ []  -- d : a ⇛ a over f ; g ⇒ g ; f
+         j1E Δt 4 ∷                -- d : a ⇛ a over f ⇒ f ; g
+         j1E Δg 4 ∷ []             -- d : a ⇛ a over f ; g ⇒ g ; f
+
+checksHeavy : List Bool
+checksHeavy = j2E Δt 0 ∷ j2E Δg 0 ∷ []

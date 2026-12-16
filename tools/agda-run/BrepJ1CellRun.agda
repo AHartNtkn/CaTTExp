@@ -13,8 +13,9 @@
 --   agda --compile --compile-dir=/tmp/cattexp-run BrepJ1CellRun.agda
 --   /tmp/cattexp-run/BrepJ1CellRun
 --
--- Order: J1 J2 at d : c ⇛ c and at d : c ⇛ c′ over z ; s ⇒ z; then
--- at d : a ⇛ a over f ; g ⇒ f, f ⇒ f ; g and f ; g ⇒ g ; f.
+-- Order: J1 J2 at d : c ⇛ c and at d : c ⇛ c′ over z ; s ⇒ z, and at
+-- d : a ⇛ a over f ; g ⇒ f; then J1 at d : a ⇛ a over f ⇒ f ; g and
+-- f ; g ⇒ g ; f. About 90 minutes, peak under 13 GB with +RTS -c.
 ------------------------------------------------------------------------
 module BrepJ1CellRun where
 open import CaTTExp.Prelude

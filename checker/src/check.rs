@@ -463,6 +463,16 @@ impl Checker {
             }
             Tm::Cone(b, i, _, _, _, _) => out.push_str(&format!("cone{}(B{})", if *i { "'" } else { "" }, b)),
             Tm::LamC(b, _, _) => out.push_str(&format!("LamC(B{})", b)),
+            Tm::Opq(o, a) => {
+                let d = &self.st.opqs[*o as usize];
+                out.push_str(&d.name);
+                let shown: Vec<TmId> = a.iter().zip(d.explicit.iter()).filter(|(_, e)| **e).map(|(x, _)| *x).collect();
+                if !shown.is_empty() {
+                    out.push('(');
+                    join(self, &shown, out);
+                    out.push(')');
+                }
+            }
         }
     }
     // ---------------------------------------------------------------
@@ -1231,6 +1241,13 @@ impl Checker {
                 Ok(self.st.star)
             }
             Tm::MM(k, a) => self.infer_mm(k, &a),
+            // (opq): a sealed definition is an operation head over its
+            // closed context; its body is never consulted here
+            Tm::Opq(o, sig) => {
+                let d = self.st.opqs[o as usize].clone();
+                self.check_sub(d.ctx, &sig, true)?;
+                Ok(self.st.inst_ty(d.ty, &sig))
+            }
             Tm::Pi(b, m, g) => {
                 self.check_brep(b)?;
                 let o = self.st.tm(Tm::Obj(b));
@@ -2182,6 +2199,8 @@ impl Checker {
             // chapter 8's objects and DESC's glued object: no object marks
             // in this slice (none is derived for them)
             Tm::MM(Mm::Tensor | Mm::LRes | Mm::RRes | Mm::Glue, _) => Marks::default().close_obj(),
+            // (opq-mark): the object marks stored when the definition was sealed
+            Tm::Opq(o, _) if self.st.opqs[o as usize].obj.is_some() => self.st.opqs[o as usize].obj.unwrap().close_obj(),
             _ => return Err(format!("{} is not an object term", self.pp(t))),
         };
         self.obj_memo.insert(t, r);
@@ -2515,6 +2534,8 @@ impl Checker {
                 }
             }
             Tm::Des(_, _) => true, // (DES-inv)
+            // (opq-mark): the marks stored when the definition was sealed
+            Tm::Opq(o, _) => self.st.opqs[o as usize].inv,
             Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks
             // ε of (GB-cut_{ρ,0}) is invertible (chapter 8 §8.3)
             Tm::MM(Mm::CutE(_), _) => true,
@@ -2598,6 +2619,7 @@ impl Checker {
         }
         Ok(match self.st.tmd(t).clone() {
             Tm::Var(v) => self.st.vars[v as usize].marks.ps,
+            Tm::Opq(o, _) => self.st.opqs[o as usize].ps,
             Tm::Coh(h, g) if hd >= 1 => {
                 let info = self.check_head(h)?;
                 if info.coh_case {

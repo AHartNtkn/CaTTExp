@@ -433,41 +433,41 @@ module _ (ε : Nat → SC) where
 ------------------------------------------------------------------------
 -- Soundness of gluing collars
 
-glueTy-shape : ∀ am ap Tc qm qp pm pp U {A} → glueTy am ap Tc qm qp pm pp U ≡ just A →
+glueTy-shape : ∀ am ap gl Tc qm qp pm pp U {A} → glueTy am ap gl Tc qm qp pm pp U ≡ just A →
   (dim A ≡ dim U) × (baseM A ≡ baseM U) × (∀ g → gapIs g U → gapIs g A)
-glueTy-shape am ap Tc qm qp pm pp (op M) ()
-glueTy-shape am ap Tc qm qp pm pp (hom m g U s t) p
-  with eqTy U Tc ∧ eqTm s qm ∧ eqTm t qp in e
+glueTy-shape am ap gl Tc qm qp pm pp (op M) ()
+glueTy-shape am ap gl Tc qm qp pm pp (hom m g U s t) p
+  with eqTy U Tc ∧ eqTm s qm ∧ eqTm t qp ∧ (g ==ℕ gl) in e
 ... | true with p
 ...   | refl with eqTy-sound U Tc (∧-fst (subst T (sym e) tt))
 ...     | refl = refl , refl , λ _ q → q
-glueTy-shape am ap Tc qm qp pm pp (hom m g U s t) p | false
-  with bind-just (glueTy am ap Tc qm qp pm pp U) (λ U′ → hom m g U′ (glue am s ap) (glue am t ap)) p
-... | U′ , eU , refl with glueTy-shape am ap Tc qm qp pm pp U eU
+glueTy-shape am ap gl Tc qm qp pm pp (hom m g U s t) p | false
+  with bind-just (glueTy am ap gl Tc qm qp pm pp U) (λ U′ → hom m g U′ (glue am s ap) (glue am t ap)) p
+... | U′ , eU , refl with glueTy-shape am ap gl Tc qm qp pm pp U eU
 ...   | dU , bU , _ = cong suc dU , bU , λ _ q → q
 
 module _ (ε : Nat → SC) where
   open Interp ε
 
-  module Glue (am ap : Tm) (Tc : CTy) (qm qp pm pp : Tm)
+  module Glue (am ap : Tm) (gl : Nat) (Tc : CTy) (qm qp pm pp : Tm)
               (mPm : Mem Tc ⟦ pm ⟧) (mPp : Mem Tc ⟦ pp ⟧)
               (eqm : val ⟦ pm ⟧ ≈ val ⟦ qm ⟧) (eqp : val ⟦ pp ⟧ ≈ val ⟦ qp ⟧) where
 
-    glueTyS : ∀ U {c A} → Mem U c → glueTy am ap Tc qm qp pm pp U ≡ just A → Mem A c
+    glueTyS : ∀ U {c A} → Mem U c → glueTy am ap gl Tc qm qp pm pp U ≡ just A → Mem A c
     glueTyS (op M) mc ()
-    glueTyS (hom m g U s t) {c} mc p with eqTy U Tc ∧ eqTm s qm ∧ eqTm t qp in e
+    glueTyS (hom m g U s t) {c} mc p with eqTy U Tc ∧ eqTm s qm ∧ eqTm t qp ∧ (g ==ℕ gl) in e
     ... | true with p
     ...   | refl with eqTy-sound U Tc (∧-fst (subst T (sym e) tt))
                     | eqTm-sound s qm (∧-fst (∧-snd {eqTy U Tc} (subst T (sym e) tt)))
-                    | eqTm-sound t qp (∧-snd {eqTm s qm} (∧-snd {eqTy U Tc} (subst T (sym e) tt)))
+                    | eqTm-sound t qp (∧-fst (∧-snd {eqTm s qm} (∧-snd {eqTy U Tc} (subst T (sym e) tt))))
     ...     | refl | refl | refl = record
       { cell = cell mc ; mAr = mAr mc ; mDm = mDm mc ; mGp = mGp mc ; gapA = gapA mc
       ; memS = mPm ; memT = mPp
       ; fS = ≈-trans (fS mc) (≈-sym eqm) ; fT = ≈-trans (fT mc) (≈-sym eqp)
       ; flat = λ e′ → ≈-trans eqm (≈-trans (flat mc e′) (≈-sym eqp)) }
     glueTyS (hom m g U s t) {c} mc p | false
-      with bind-just (glueTy am ap Tc qm qp pm pp U) (λ U′ → hom m g U′ (glue am s ap) (glue am t ap)) p
-    ... | U′ , eU , refl with glueTy-shape am ap Tc qm qp pm pp U eU
+      with bind-just (glueTy am ap gl Tc qm qp pm pp U) (λ U′ → hom m g U′ (glue am s ap) (glue am t ap)) p
+    ... | U′ , eU , refl with glueTy-shape am ap gl Tc qm qp pm pp U eU
     ...   | dU , bU , gU = record
       { cell = subst₂′ (λ k M → CellAt (suc k) g M (val c)) (sym dU) (sym bU) (cell mc)
       ; mAr  = trans (mAr mc) (cong (λ M → length (ins M)) (sym bU))
@@ -485,7 +485,7 @@ module _ (ε : Nat → SC) where
   glueSound am ap x (hom inv g Tc pm qm) (hom inv g′ Tc′ pp qp) tx ma mb mx p
     with if-just′ ((g ==ℕ g′) ∧ eqTy Tc Tc′) p
   ... | c , q with eqTy-sound Tc Tc′ (∧-snd {g ==ℕ g′} c)
-  ...   | refl = Glue.glueTyS am ap Tc qm qp pm pp (memS ma) (memS mb) (flat ma refl) (flat mb refl) tx mx q
+  ...   | refl = Glue.glueTyS am ap g Tc qm qp pm pp (memS ma) (memS mb) (flat ma refl) (flat mb refl) tx mx q
   glueSound am ap x (op _)                (hom _ _ _ _ _)          tx ma mb mx ()
   glueSound am ap x (hom dir _ _ _ _)     (hom _ _ _ _ _)          tx ma mb mx ()
   glueSound am ap x (hom inv _ _ _ _)     (op _)                   tx ma mb mx ()

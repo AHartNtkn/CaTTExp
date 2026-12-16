@@ -69,7 +69,9 @@
 --     judged when η is typed (the checker does not check result types);
 --     that they hold is the tail's use rule / SUB-mark through the term
 --     hook, tested in SubOnlyExamples by typing ⟨f ; ι⟩ itself.
---   * The instance must give `top?` true only on terminal objects.
+--   * The instance must give `top?` (constants) and `topB?` (formers
+--     with an empty telescope, e.g. ⊤ as lim_ε) true only on terminal
+--     objects.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Binder.Syntax as Syntax
@@ -124,15 +126,16 @@ a ==S b = scode a ==ℕ scode b
 module SubConstruction (K B : Set)
   (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l)
   (_==B_ : B → B → Bool) (==B-sound : ∀ b c → T (b ==B c) → b ≡ c)
-  (inj : SKind → B) (top? : K → Bool) where
+  (inj : SKind → B) (top? : K → Bool) (topB? : B → Bool) where
 
   open Syntax K B
   open Comprehension K B _==K_ ==K-sound _==B_ ==B-sound (inj sMk) public
   open Equality _==K_ ==K-sound _==B_ ==B-sound using () renaming (_==Ty_ to _≈Ty_; _==Tm_ to _≈Tm_; _==Ctx_ to _≈Ctx_)
 
   isTop : Tm → Bool
-  isTop (cst k) = top? k
-  isTop _       = false
+  isTop (cst k)           = top? k
+  isTop (bnd b zero ε ⟨⟩) = topB? b
+  isTop _                 = false
 
   -- a closed built-in mark list: a sublist of [inv]
   closedMs : List Mark → Bool

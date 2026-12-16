@@ -27,13 +27,13 @@ module CaTTExp.Binder.SubMarkStable where
 module SubMarkStableGen (K B : Set)
   (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l) (==K-refl : ∀ k → T (k ==K k))
   (_==B_ : B → B → Bool) (==B-sound : ∀ b c → T (b ==B c) → b ≡ c) (==B-refl : ∀ b → T (b ==B b))
-  (inj : SKind → B) (top? : K → Bool) where
+  (inj : SKind → B) (top? : K → Bool) (topB? : B → Bool) where
 
   open Syntax K B
-  open SubConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top?
+  open SubConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top? topB?
   open CaTTExp.Binder.SyntaxLemmas K B using (LC)
   open Equality _==K_ ==K-sound _==B_ ==B-sound
-  open SubLawsGen K B _==K_ ==K-sound ==K-refl _==B_ ==B-sound ==B-refl inj top?
+  open SubLawsGen K B _==K_ ==K-sound ==K-refl _==B_ ==B-sound ==B-refl inj top? topB?
     using (module Stab; ==Tm-≡; ==Tm-[]; dimT-[])
   module CLw = CaTTExp.Binder.ComprehensionLaws.ComprehensionLawsGen K B _==K_ ==K-sound ==K-refl _==B_ ==B-sound ==B-refl (inj sMk)
 

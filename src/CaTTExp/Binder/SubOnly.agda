@@ -42,7 +42,7 @@ private
   _==K_ = Old.Signature._==K_ 𝕊₀
   ==K-sound = Old.Signature.==K-sound 𝕊₀
 
-module SC = SubConstruction K SKind _==K_ ==K-sound _==S_ ==S-sound (λ k → k) top?
+module SC = SubConstruction K SKind _==K_ ==K-sound _==S_ ==S-sound (λ k → k) top? (λ _ → false)
 
 bi : Binders K
 bi = record
@@ -77,9 +77,9 @@ open import CaTTExp.Gray.DesSideWith 𝕊₀ (CaTTExp.Gray.SupportG.sideG 𝕊�
 
 open CaTTExp.Binder.Laws 𝕊 using (Closed; BinderLaws)
 
-module SL = SubLawsGen K SKind _==K_ ==K-sound ==K-refl _==S_ ==S-sound ==S-refl (λ k → k) top?
-module SS = SubScopeGen K SKind _==K_ ==K-sound ==K-refl _==S_ ==S-sound ==S-refl (λ k → k) top?
-module SM = SubMarkStableGen K SKind _==K_ ==K-sound ==K-refl _==S_ ==S-sound ==S-refl (λ k → k) top?
+module SL = SubLawsGen K SKind _==K_ ==K-sound ==K-refl _==S_ ==S-sound ==S-refl (λ k → k) top? (λ _ → false)
+module SS = SubScopeGen K SKind _==K_ ==K-sound ==K-refl _==S_ ==S-sound ==S-refl (λ k → k) top? (λ _ → false)
+module SM = SubMarkStableGen K SKind _==K_ ==K-sound ==K-refl _==S_ ==S-sound ==S-refl (λ k → k) top? (λ _ → false)
 
 subLaws : BinderLaws
 subLaws = record

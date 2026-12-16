@@ -34,10 +34,10 @@ module CaTTExp.Binder.SubLaws where
 module SubLawsGen (K B : Set)
   (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l) (==K-refl : ∀ k → T (k ==K k))
   (_==B_ : B → B → Bool) (==B-sound : ∀ b c → T (b ==B c) → b ≡ c) (==B-refl : ∀ b → T (b ==B b))
-  (inj : SKind → B) (top? : K → Bool) where
+  (inj : SKind → B) (top? : K → Bool) (topB? : B → Bool) where
 
   open Syntax K B
-  open SubConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top?
+  open SubConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top? topB?
   open CaTTExp.Binder.SyntaxLemmas K B
   open Equality _==K_ ==K-sound _==B_ ==B-sound
   module CLw = CaTTExp.Binder.ComprehensionLaws.ComprehensionLawsGen K B _==K_ ==K-sound ==K-refl _==B_ ==B-sound ==B-refl (inj sMk)
@@ -124,11 +124,14 @@ module SubLawsGen (K B : Set)
     -- The base telescope.
 
     isTop-[] : ∀ t → T (isTop t) → T (isTop (t [ σ ]tm))
-    isTop-[] (cst k)       p = p
-    isTop-[] (var _)       ()
-    isTop-[] (bvar _ _)    ()
-    isTop-[] (coh _ _ _)   ()
-    isTop-[] (bnd _ _ _ _) ()
+    isTop-[] (cst k)                     p = p
+    isTop-[] (bnd b zero ε ⟨⟩)           p = p
+    isTop-[] (var _)                     ()
+    isTop-[] (bvar _ _)                  ()
+    isTop-[] (coh _ _ _)                 ()
+    isTop-[] (bnd b (suc y) Δ τ)         ()
+    isTop-[] (bnd b zero (Δ ▸[ _ ] A) τ) ()
+    isTop-[] (bnd b zero ε (τ ,ₛ t))     ()
 
     ifm : ∀ {X : Set} c {m : Maybe X} {r} → (if c then m else nothing) ≡ just r → T c × (m ≡ just r)
     ifm true  e = tt , e

@@ -89,13 +89,13 @@ This changes the spec's earlier recommendation (D with B). The reason is a measu
 - So B's annotation would assert a performance property in the source. Its failure would be an error about something with no meaning in the theory.
 - C explains sizes (which matter for check time, K1) and adds no syntax.
 - A gives no explanation when a presentation's size jumps.
-- *Not measured:* every limit in the vignettes has a diagram of dimension ≤ 1, where ⊢hpol is the graph base rule. To re-test once the checker has 2-dimensional diagrams (K8).
+- *Measured (2026-12-16, after K8):* the checker now has 2-dimensional diagrams and prints a ⊢hpol report line for each such base, never changing a verdict (`checker/vignettes/14-diagrams.ktt`; `kernel-checker.md` K13). The lax limit of a 2-cell and μ : f ; f ⇒ f are reported as positive path 2-polygraphs. The monoid-shaped base and the bubble are reported as having no rule, with the reason (an identity in a boundary). The report says why a base costs more, and the source carries nothing. C stands.
 
 ### Q4.2 How bases are written: **Option A** (contexts) (M, P)
 
 - With named heads (Q1.2), a context already reads like a polygraph presentation. `10-surface`'s "a monoid-shaped context" is `(m : comp(f, f) -> f) (e : id(x) -> f)`, where the head the author names is the bracketing.
 - B's word-to-term step would choose bracketings for the author. Q0.3's insertion already connects the bracketings, so B would add a second syntax for contexts and nothing that A with heads cannot write.
-- To re-test with 2-dimensional diagrams (K8).
+- *Measured (2026-12-16, after K8):* in `14-diagrams` the monoid-shaped base is a diagram context `(x : *) (f : x -> x) (m : comp(f, f) -> f) (i : id(x) -> f)`, checked with its cones and legs. The bracketing of a boundary is visible in the kernel: the cone component over a 2-cell goes through P of its boundary paths, and P(comp(comp(f, g), h)) and P(comp(f, comp(g, h))) differ by an associator. So B's word-to-term step would fix the legs' types for the author. A stands.
 
 ## 4. Chapter 5
 
@@ -218,5 +218,5 @@ The checker has no multimaps, so nothing in this chapter is measured. These deci
 ## 10. Follow-ups
 
 - **F1. The surface elaborator for the settled options:** pattern matching (Q7.2), hole filling by RC and the filler tactics (Q5.1, Q9.4), families by recursion (Q9.3), implicit currying (Q8.3, after F3). It is an untrusted producer beside T₁. T₁ (coherence insertion) is owned by the checker thread (`kernel-checker.md` §6). The rest is unowned, and is listed in `open-issues.md` (S73).
-- **F2. K8 in the checker** (2-dimensional limit diagrams, product sources), then re-test Q4.1 and Q4.2. Unowned (S73).
+- **F2. K8 in the checker** (2-dimensional limit diagrams, product sources), then re-test Q4.1 and Q4.2. Done 2026-12-16 by the checker thread (`kernel-checker.md` K8, K13); β, η and Λ on cells over 2-dimensional diagrams remain (S73(b)).
 - **F3. Multimaps in the checker**, then re-test Q8.1–Q8.3. Unowned (S73), adjacent to S40(e).

@@ -42,14 +42,20 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
 - **DES.** `inv_l`, `inv_r` (the two inverses of an `inv` cell) and the
   cancellation cells `inv_lam`, `inv_rho`. No equations.
 - **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
-  dimension ≤ 1; an arrow of the diagram marked `inv` makes its cone cells
+  dimension ≤ 2; an arrow of the diagram marked `inv` makes its cone cells
   invertible (pseudo), unmarked it is lax. Formers `pi`, `Lam`, `beta`,
   `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells).
+  Diagram 2-cells go between paths of arrows (variables, identities, binary
+  composites); over them a cone component is c_α : P(v) ⇛ P(u) · (c_x ◃ θα)
+  (spec §5.4). Formation, cones and legs only: β, η and Λ on cells over a
+  2-dimensional diagram are rejected (K8). Each 2-dimensional base gets a
+  ⊢hpol report line (Q4.1 C), which changes no verdict.
 - **BREP, Φ = X (initial models).** `Mu{ Δ }` with Δ positive: one sort X,
-  operations S → X with S = X or Δ-free, cell variables between operations.
+  operations S → X with S = X, Δ-free, or a finite limit of these with
+  Δ-free arrows (X × X → X), and cell variables between operations.
   Formers `rec`, `Lam`, `beta`/`beta'`, `betaC`/`betaC'` (β on cell bodies),
-  `eta`/`eta'`, `cone`/`cone'` (map-only Δ, strong model morphisms),
-  `LamC`. Object marks: (T-lim) for limits (every atom but `linv p`),
+  `eta`/`eta'`, `cone`/`cone'` (strong model morphisms: one structure cell
+  per entry of Δ, a 3-cell at a cell variable), `LamC`. Object marks: (T-lim) for limits (every atom but `linv p`),
   (O-init) and (T-init) for initial models.
 - **Sharing.** Terms, types, contexts, heads and diagrams are hash-consed;
   syntactic equality is node identity. Definitions (`let`) are kernel-level
@@ -57,9 +63,19 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   and parameters are canonical variables, so a chain of lemmas costs its DAG
   size, not its tree size (`notes/kernel-checker.md` §3).
 
-Not in the slice: diagrams of dimension ≥ 2, BREP with both Δ and Φ general,
-the cone rule with cell variables in Δ (ledger S52(b3)), products in operation
-sources, chapter 8's multimaps, DESC, the evidence layer and (INV-clock).
+- **T₁ (coherence insertion, untrusted producer).** With the line
+  `-- kcheck: insert` in a file, a head argument or a declared type that
+  disagrees at its top boundary is closed by inserted coherence heads:
+  one generalised head coh_Δ(ũ → ũ′)[σ], Δ a pasting context found by
+  anti-unification, or a composite p ; t ; q. Every inserted head goes through
+  the kernel's side condition; the output line counts them. Gaps below the top
+  boundary and under binders are not attempted (`11-insertion`,
+  `12-nat-insert`).
+
+Not in the slice: diagrams of dimension ≥ 3 and β/η/Λ on cells over
+2-dimensional ones, BREP with both Δ and Φ general, cone components at cell
+variables over cells, coproducts, ⊗ and cotensors in operation sources,
+chapter 8's multimaps, DESC, the evidence layer and (INV-clock).
 
 ## Input syntax
 
@@ -86,11 +102,15 @@ fail coh name ... : TYPE        -- a head that must be rejected
 
 - `src/`: `syntax.rs` (hash-consed store, substitution, binders by
   de Bruijn depth), `gray.rs` (𝔉 side condition), `pasting.rs`,
-  `check.rs` (typing, marks, BREP), `elab.rs` (surface of this tool),
+  `check.rs` (typing, marks, BREP), `elab.rs` (surface of this tool), `insert.rs` (T₁),
   `parse.rs`, `stats.rs` (DAG and tree sizes), `agda.rs` (export).
 - `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and
-  Eckmann–Hilton; limits; ℕ; ℤ; the circle), the mark rules one at a time
-  (`08-marks`) and (LAM-inv) (`09-lam-inv`), each with negative controls.
+  Eckmann–Hilton; limits; ℕ; ℤ; the circle, with uniqueness out of S¹), the
+  mark rules one at a time (`08-marks`), (LAM-inv) (`09-lam-inv`), the
+  surface tests (`10-surface`), coherence insertion (`11-insertion`, and
+  `12-nat-insert`, which is `05-nat` without its hand-written coherences),
+  binary trees (`13-trees`) and 2-dimensional limit diagrams
+  (`14-diagrams`), each with negative controls.
 - `bench/gen.py`: scaling families (n-ary associativity, padded interchanger,
   ℕ addition by b β-steps).
 - `agda/`: the Agda library for the generated cross-check module.

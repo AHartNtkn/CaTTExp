@@ -688,7 +688,10 @@ import CaTTExp.Binder.BrepLimExamples
 import CaTTExp.Binder.BrepCoh
 import CaTTExp.Binder.BrepCohExamples
 import CaTTExp.Binder.BrepCohDesExamples
-import CaTTExp.Binder.BrepUniY
+import CaTTExp.Binder.BrepUniYMemo
+import CaTTExp.Binder.BrepUniYGen
+import CaTTExp.Binder.BrepUniYTr
+import CaTTExp.Binder.BrepUniYExamples
 -- B.1 over BREP with BrepCoh: composite boundaries (ledger S52 (b3)).
 import CaTTExp.Binder.BrepInitCohExamples
 import CaTTExp.Binder.BrepInitCohComposite

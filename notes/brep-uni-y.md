@@ -3,9 +3,10 @@
 Working note of the thread "Encode BREP β on cells and telescopes". It
 fixes the 3-cell that translates INIT's uni_y at an operation
 o : X_i → X_k of a map-only telescope Δ (and o : S → X_k with S free of
-Δ), and lists every BREP / BrepCoh cell it uses. Status: encoded and
-checked at ℕ's s (`CaTTExp.Binder.BrepUniY`, 2026-12-16; see "Encoding"
-below); the general telescope is open.
+Δ), and lists every BREP / BrepCoh cell it uses. Status: encoded for every
+operation of a map-only telescope and wired into the translation
+(`CaTTExp.Binder.BrepUniYGen`, `BrepUniYTr`, 2026-12-16; see "Encoding"
+below), checked at every operation of ℕ and of the even/odd naturals.
 
 ## Setting
 
@@ -86,12 +87,47 @@ not needed on this route.
 
 ## Encoding (2026-12-16)
 
-`CaTTExp.Binder.BrepUniY` builds the cell at ℕ's s : X → X and the
-compiled runner `tools/agda-run/BrepUniYRun.agda` checks it: the
-certified checker with the head mark judgment at `cohInv?` types it at
-exactly the translation of INIT's uni_y type (8 checks: the cell, the
-type equality, both end conversions, E_o and E⁻_o with their reverses,
-S2, S5).
+`CaTTExp.Binder.BrepUniYGen` (parameters: the BREP telescope Δ, the
+entry y, the context Γ of uni_y's arguments, and a memo, below) builds
+the cell at an operation y. In the code y : X_j → X_i (source sort j,
+target sort i; the note above writes o : X_i → X_k). The chain lives in
+the hom W → X_i, W = L_j, and the squares S1–S6 pair step m of J2 at
+sort j, whiskered by y, with step m at sort i, whiskered by o_L; E_o and
+E⁻_o are transfers through η at maps L_j → L_i, with Φ in the hom
+L_j → X_i of the body (F1 at j whiskered by y, F1 at i whiskered by
+o_L, coneY along π_X at y).
+
+At an operation y : C → X_i from an X-free source C (e.g. ℕ's z) INIT's
+type is h_y ⇛ K_a ∗ h′_y (no cylinder at C), and the same plan runs at
+sort i only, in the hom C → X_i (`uniYCB`): S1 as before; S2 from
+E_o : (o_L ◃ e_i) ∙ β_G ⇛ U ∙ ru; S3 coneY backwards and S4 its mate
+(coneY has three leaves here: asR, β_σ ▹ h, h_y); S5 from
+E⁻_o : β_G ⇛ ((o_L ◃ e⁻_i) ∙ U) ∙ ru; no S6. Both transfers are through
+η at maps C → L_i, their body cells framed by J1 ∙ J1⁻ (β's law and its
+(DES) unit) so that coneY along π_X applies.
+
+`CaTTExp.Binder.BrepUniYTr` is the full translation: BrepInit's
+translation now takes the image of uni_y as a parameter
+(`Translation`; BrepInit's own instance leaves it `junk`), and here it
+is the cell built once in the generic context `ΓB Δ` (INIT's
+`args uniY` as BREP telescopes: `morPreB`, INIT's `morTel` with the
+generic model ηL for INIT's η) and substituted at the actual arguments.
+The memo (`BrepUniYMemo`) holds the boundaries read off inferred types
+(coneY's composites, the cone laws, the end conversions), computed once
+by `BrepUniYGen.memo` and passed back in, since the compiled code does
+not share them otherwise; it only feeds the chain bookkeeping, and the
+cell is checked as a whole.
+
+`CaTTExp.Binder.BrepUniYExamples` with the compiled runner
+`tools/agda-run/BrepUniYRun.agda` checks, at ℕ's z and s and at the
+even/odd naturals' z : ⊤ → E, s : E → O, t : O → E, with the certified
+checker under the head mark judgment at `cohInv?`: ΓB is exactly the
+translation of INIT's argument context; the cell types at its recorded
+type; the translation of INIT's uni_y term types at exactly the
+translation of INIT's uni_y type; the end conversion(s) type; every
+coherence in the cell has a head-free context and type (heads only in
+substitutions, ledger S67) and none is `junk`; and the parts (E_o,
+E⁻_o with their reverses, S2, S5). All 48 checks pass.
 
 Differences from the plan above, all forced by CaTT's pasting
 discipline (a coherence's variables must have variable boundaries):

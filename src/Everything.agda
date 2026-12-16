@@ -702,6 +702,11 @@ import CaTTExp.Binder.BrepCoh
 import CaTTExp.Binder.BrepCohExamples
 import CaTTExp.Binder.BrepCohDesExamples
 import CaTTExp.Binder.BrepUniY
+-- BREP with list apices, the slot action and residuals; chapter 8's
+-- connectives and level-0 goals translated (ledger S40(e)).
+import CaTTExp.Binder.BrepMM
+import CaTTExp.Binder.BrepGB
+import CaTTExp.Binder.BrepGBExamples
 -- B.1 over BREP with BrepCoh: composite boundaries (ledger S52 (b3)).
 import CaTTExp.Binder.BrepInitCohExamples
 import CaTTExp.Binder.BrepInitCohComposite

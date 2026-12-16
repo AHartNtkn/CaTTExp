@@ -33,6 +33,7 @@ open import CaTTExp.Binder.Signature
 open import CaTTExp.Binder.Full
 import CaTTExp.Binder.SyntaxLemmas
 import CaTTExp.Binder.CylLaws
+import CaTTExp.Binder.ComprehensionLaws
 open import CaTTExp.Naturality.DimOne using (K₁)
 
 module CaTTExp.Binder.FullLaws where
@@ -46,6 +47,8 @@ module FullLawsGen (K B : Set)
   open FullConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top? topB? invH
   open CaTTExp.Binder.SyntaxLemmas K B
   open Equality _==K_ ==K-sound _==B_ ==B-sound
+  module CLw = CaTTExp.Binder.ComprehensionLaws.ComprehensionLawsGen K B _==K_ ==K-sound ==K-refl _==B_ ==B-sound ==B-refl (inj kMk)
+  open CLw public hiding (module Stab; module Scp; module Subterms; T-≡; ≡-T)
 
   ----------------------------------------------------------------------
   -- Booleans.
@@ -67,93 +70,11 @@ module FullLawsGen (K B : Set)
     ¬T : ∀ {b} → b ≡ false → T b → ⊥
     ¬T refl ()
 
-  ----------------------------------------------------------------------
-  -- Syntactic equality is reflexive.
-
-  mutual
-    ==Ty-refl : ∀ A → T (A ==Ty A)
-    ==Ty-refl ⋆           = tt
-    ==Ty-refl (arr A t u) = ∧-i (==Ty-refl A) (∧-i (==Tm-refl t) (==Tm-refl u))
-
-    ==Tm-refl : ∀ t → T (t ==Tm t)
-    ==Tm-refl (var i)       = ==ℕ-refl i
-    ==Tm-refl (bvar d i)    = ∧-i (==ℕ-refl d) (==ℕ-refl i)
-    ==Tm-refl (coh Γ A σ)   = ∧-i (==Ctx-refl Γ) (∧-i (==Ty-refl A) (==Sub-refl σ))
-    ==Tm-refl (cst k)       = ==K-refl k
-    ==Tm-refl (bnd b y Δ σ) = ∧-i (==B-refl b) (∧-i (==ℕ-refl y) (∧-i (==Ctx-refl Δ) (==Sub-refl σ)))
-
-    ==Ctx-refl : ∀ Γ → T (Γ ==Ctx Γ)
-    ==Ctx-refl ε             = tt
-    ==Ctx-refl (Γ ▸[ ms ] A) = ∧-i (==Ctx-refl Γ) (∧-i (==Ms-refl ms) (==Ty-refl A))
-
-    ==Sub-refl : ∀ σ → T (σ ==Sub σ)
-    ==Sub-refl ⟨⟩       = tt
-    ==Sub-refl (σ ,ₛ t) = ∧-i (==Sub-refl σ) (==Tm-refl t)
-
-  ==Ty-≡ : ∀ {A B} → A ≡ B → T (A ==Ty B)
-  ==Ty-≡ {A} refl = ==Ty-refl A
-
-  ==Tm-≡ : ∀ {t u} → t ≡ u → T (t ==Tm u)
-  ==Tm-≡ {t} refl = ==Tm-refl t
-
-  ==Ty-[] : ∀ A B σ → T (A ==Ty B) → T ((A [ σ ]ty) ==Ty (B [ σ ]ty))
-  ==Ty-[] A B σ p = ==Ty-≡ (cong (_[ σ ]ty) (==Ty-sound A B p))
-
-  ==Tm-[] : ∀ t u σ → T (t ==Tm u) → T ((t [ σ ]tm) ==Tm (u [ σ ]tm))
-  ==Tm-[] t u σ p = ==Tm-≡ (cong (_[ σ ]tm) (==Tm-sound t u p))
-
-  ----------------------------------------------------------------------
-  -- Substitution of the parameters by a locally closed σ.
-
-  module CL = CaTTExp.Binder.CylLaws 𝕊c K₁
-
-  dim-[] : ∀ A σ → dim (A [ σ ]ty) ≡ dim A
-  dim-[] = CL.dim-[]′
-
   module Stab (σ : Sub) (lσ : LC σ) where
 
+    open CLw.Stab σ lσ public
+
     open CL.Whisk σ using (σR-∘; σLp-∘; rwI-[]; lwI-[]; tgtAt-[]; srcAt-[]; baseAt-[])
-
-    mapE : List (List Mark × Ty) → List (List Mark × Ty)
-    mapE []              = []
-    mapE ((ms , A) ∷ es) = (ms , A [ σ ]ty) ∷ mapE es
-
-    mapE-++ : ∀ xs ys → mapE (xs ++ ys) ≡ mapE xs ++ mapE ys
-    mapE-++ []              ys = refl
-    mapE-++ ((ms , A) ∷ xs) ys = cong ((ms , A [ σ ]ty) ∷_) (mapE-++ xs ys)
-
-    entries-[] : ∀ Δ → entries (Δ [ σ ]tel) ≡ mapE (entries Δ)
-    entries-[] ε             = refl
-    entries-[] (Δ ▸[ ms ] A) =
-      trans (cong (_++ ((ms , A [ σ ]ty) ∷ [])) (entries-[] Δ)) (sym (mapE-++ (entries Δ) ((ms , A) ∷ [])))
-
-    dropC-[] : ∀ k Δ → dropC k (Δ [ σ ]tel) ≡ (dropC k Δ) [ σ ]tel
-    dropC-[] zero    Δ             = refl
-    dropC-[] (suc k) ε             = refl
-    dropC-[] (suc k) (Δ ▸[ _ ] _) = dropC-[] k Δ
-
-    takeC-[] : ∀ n Δ → takeC n (Δ [ σ ]tel) ≡ (takeC n Δ) [ σ ]tel
-    takeC-[] n Δ rewrite len-tel[] Δ σ = dropC-[] (len Δ ∸ n) Δ
-
-    addAll-[] : ∀ Δ es → addAll Δ es [ σ ]tel ≡ addAll (Δ [ σ ]tel) (mapE es)
-    addAll-[] Δ []              = refl
-    addAll-[] Δ ((ms , A) ∷ es) = addAll-[] (Δ ▸[ ms ] A) es
-
-    sph-∘ : ∀ C → sph C ∘ σ ≡ sph (C [ σ ]ty)
-    sph-∘ ⋆           = refl
-    sph-∘ (arr C s t) rewrite sph-∘ C = refl
-
-    comp-[] : ∀ f C z g → comp f C z g [ σ ]tm ≡ comp (f [ σ ]tm) (C [ σ ]ty) (z [ σ ]tm) (g [ σ ]tm)
-    comp-[] f C z g rewrite sph-∘ C = refl
-
-    mkOf-[] : ∀ ms A t → mkOf ms A t [ σ ]tm ≡ mkOf ms (A [ σ ]ty) (t [ σ ]tm)
-    mkOf-[] ms A t rewrite sph-∘ A | dim-[] A σ = refl
-
-    idCell-[] : ∀ X A → idCell X A [ σ ]tm ≡ idCell (X [ σ ]tm) (A [ σ ]ty)
-    idCell-[] X A rewrite sph-∘ A | dim-[] A σ = refl
-
-    vcomp-[] : ∀ e E Z e′ → vcomp e E Z e′ [ σ ]tm ≡ vcomp (e [ σ ]tm) (E [ σ ]ty) (Z [ σ ]tm) (e′ [ σ ]tm)
-    vcomp-[] e E Z e′ rewrite σR-∘ e E Z e′ | dim-[] E σ = refl
 
     lawL-[] : ∀ E e e⁻ → lawL E e e⁻ [ σ ]ty ≡ lawL (E [ σ ]ty) (e [ σ ]tm) (e⁻ [ σ ]tm)
     lawL-[] ⋆           e e⁻ = refl
@@ -162,17 +83,6 @@ module FullLawsGen (K B : Set)
     lawR-[] : ∀ E e e⁻ → lawR E e e⁻ [ σ ]ty ≡ lawR (E [ σ ]ty) (e [ σ ]tm) (e⁻ [ σ ]tm)
     lawR-[] ⋆           e e⁻ = refl
     lawR-[] (arr A X Y) e e⁻ rewrite vcomp-[] e⁻ (arr A Y X) Y e | idCell-[] Y A = refl
-
-    dtyB-[] : ∀ k → dtyB k [ σ ]ty ≡ dtyB k
-    dtyB-[] zero    = refl
-    dtyB-[] (suc k) rewrite dtyB-[] k = refl
-
-    diskS-[] : ∀ k → diskS k [ σ ]tel ≡ diskS k
-    diskS-[] zero    = refl
-    diskS-[] (suc k) rewrite diskS-[] k | dtyB-[] k = refl
-
-    diskArgs-[] : ∀ n ms → diskArgs n ms [ σ ]tel ≡ diskArgs n ms
-    diskArgs-[] n ms rewrite diskS-[] n | dtyB-[] n = refl
 
     ------------------------------------------------------------------
     -- The base telescope's data.
@@ -193,10 +103,6 @@ module FullLawsGen (K B : Set)
     premEntry-[] b@(b4 T L A c ms) W g
       rewrite mkOf-[] ms (atTy b (wThen b W g)) (at b (wThen b W g))
             | atTy-[] b (wThen b W g) | at-[] b (wThen b W g) | wThen-[] b W g = refl
-
-    mapT : List Tm → List Tm
-    mapT []       = []
-    mapT (t ∷ ts) = t [ σ ]tm ∷ mapT ts
 
     premEntries-[] : ∀ b W gs → mapE (premEntries b W gs) ≡ premEntries (b4σ b) (W [ σ ]tm) (mapT gs)
     premEntries-[] b W []       = refl
@@ -467,13 +373,6 @@ module FullLawsGen (K B : Set)
     ------------------------------------------------------------------
     -- The side conditions' ingredients.
 
-    untag-[] : ∀ A {B t} → untag A ≡ just (B , t) → untag (A [ σ ]ty) ≡ just (B [ σ ]ty , t [ σ ]tm)
-    untag-[] ⋆ ()
-    untag-[] (arr A t u) e with t ==Tm u in q
-    untag-[] (arr A t u) refl | true
-      rewrite sym (==Tm-sound t u (≡-T q)) | T-≡ (==Tm-refl (t [ σ ]tm)) = refl
-    untag-[] (arr A t u) () | false
-
     isTop-[] : ∀ t → T (isTop t) → T (isTop (t [ σ ]tm))
     isTop-[] (cst k)                         p = p
     isTop-[] (bnd b zero ε ⟨⟩)               p = p
@@ -483,70 +382,6 @@ module FullLawsGen (K B : Set)
     isTop-[] (bnd b (suc y) Δ τ)             ()
     isTop-[] (bnd b zero (Δ ▸[ _ ] A) τ)     ()
     isTop-[] (bnd b zero ε (τ ,ₛ t))         ()
-
-    -- bound-variable checks: σ's terms are locally closed
-    private
-      lt-+ : ∀ e k j → T (e <ℕ k) → T (e <ℕ (k + j))
-      lt-+ zero    (suc k) j _ = tt
-      lt-+ (suc e) (suc k) j p = lt-+ e k j p
-
-      ∨-l : ∀ {a b} → T a → T (a ∨ b)
-      ∨-l {true} _ = tt
-
-      not-f : ∀ {a} → a ≡ false → T (not a)
-      not-f refl = tt
-
-    mutual
-      bvLC-Ty : ∀ k j ok A → T (lcTy? k A) → T (bvTy (k + j) ok A)
-      bvLC-Ty k j ok ⋆           _ = tt
-      bvLC-Ty k j ok (arr A t u) p =
-        ∧-i (bvLC-Ty k j ok A (∧-l p)) (∧-i (bvLC-Tm k j ok t (∧-l (∧-r {lcTy? k A} p))) (bvLC-Tm k j ok u (∧-r {lcTm? k t} (∧-r {lcTy? k A} p))))
-
-      bvLC-Tm : ∀ k j ok t → T (lcTm? k t) → T (bvTm (k + j) ok t)
-      bvLC-Tm k j ok (var _)       _ = tt
-      bvLC-Tm k j ok (bvar e i)    p = ∨-l (not-f (<→≢ e (k + j) (lt-+ e k j p)))
-      bvLC-Tm k j ok (coh _ _ τ)   p = bvLC-Sub k j ok τ p
-      bvLC-Tm k j ok (cst _)       _ = tt
-      bvLC-Tm k j ok (bnd _ _ Δ τ) p = ∧-i (bvLC-Tel (suc k) j ok Δ (∧-l p)) (bvLC-Sub k j ok τ (∧-r {lcTel? (suc k) Δ} p))
-
-      bvLC-Tel : ∀ k j ok Δ → T (lcTel? k Δ) → T (bvTel (k + j) ok Δ)
-      bvLC-Tel k j ok ε             _ = tt
-      bvLC-Tel k j ok (Δ ▸[ _ ] A) p = ∧-i (bvLC-Tel k j ok Δ (∧-l p)) (bvLC-Ty k j ok A (∧-r {lcTel? k Δ} p))
-
-      bvLC-Sub : ∀ k j ok τ → T (lcSub? k τ) → T (bvSub (k + j) ok τ)
-      bvLC-Sub k j ok ⟨⟩       _ = tt
-      bvLC-Sub k j ok (τ ,ₛ t) p = ∧-i (bvLC-Sub k j ok τ (∧-l p)) (bvLC-Tm k j ok t (∧-r {lcSub? k τ} p))
-
-    mutual
-      bv-[]ty : ∀ d ok A → T (bvTy d ok A) → T (bvTy d ok (A [ σ ]ty))
-      bv-[]ty d ok ⋆           _ = tt
-      bv-[]ty d ok (arr A t u) p =
-        ∧-i (bv-[]ty d ok A (∧-l p)) (∧-i (bv-[]tm d ok t (∧-l (∧-r {bvTy d ok A} p))) (bv-[]tm d ok u (∧-r {bvTm d ok t} (∧-r {bvTy d ok A} p))))
-
-      bv-[]tm : ∀ d ok t → T (bvTm d ok t) → T (bvTm d ok (t [ σ ]tm))
-      bv-[]tm d ok (var i)       _ = bvLC-Tm 0 d ok (lookupₛ σ i) (lc-lookup σ i lσ)
-      bv-[]tm d ok (bvar e j)    p = p
-      bv-[]tm d ok (coh _ _ τ)   p = bv-[]sub d ok τ p
-      bv-[]tm d ok (cst _)       _ = tt
-      bv-[]tm d ok (bnd _ _ Δ τ) p = ∧-i (bv-[]tel (suc d) ok Δ (∧-l p)) (bv-[]sub d ok τ (∧-r {bvTel (suc d) ok Δ} p))
-
-      bv-[]tel : ∀ d ok Δ → T (bvTel d ok Δ) → T (bvTel d ok (Δ [ σ ]tel))
-      bv-[]tel d ok ε             _ = tt
-      bv-[]tel d ok (Δ ▸[ _ ] A) p = ∧-i (bv-[]tel d ok Δ (∧-l p)) (bv-[]ty d ok A (∧-r {bvTel d ok Δ} p))
-
-      bv-[]sub : ∀ d ok τ → T (bvSub d ok τ) → T (bvSub d ok (τ ∘ σ))
-      bv-[]sub d ok ⟨⟩       _ = tt
-      bv-[]sub d ok (τ ,ₛ t) p = ∧-i (bv-[]sub d ok τ (∧-l p)) (bv-[]tm d ok t (∧-r {bvSub d ok τ} p))
-
-    ------------------------------------------------------------------
-    -- if … then just … else nothing
-
-    if-just : ∀ {X : Set} c {x y : X} → (if c then just x else nothing) ≡ just y → T c × (x ≡ y)
-    if-just true  refl = tt , refl
-    if-just false ()
-
-    if-true : ∀ {X : Set} c (x : X) → T c → (if c then just x else nothing) ≡ just x
-    if-true true x _ = refl
 
     ------------------------------------------------------------------
     -- base4
@@ -688,24 +523,8 @@ module FullLawsGen (K B : Set)
     ... | nothing with p
     ...   | ()
 
-    marksE-[] : ∀ es → marksE (mapE es) ≡ marksE es
-    marksE-[] []                    = refl
-    marksE-[] ((ms , ⋆) ∷ [])       = refl
-    marksE-[] ((ms , arr _ _ _) ∷ []) = refl
-    marksE-[] ((_ , ⋆) ∷ _ ∷ _)       = refl
-    marksE-[] ((_ , arr _ _ _) ∷ _ ∷ _) = refl
-
-    marksOf-[] : ∀ Tel → marksOf (Tel [ σ ]tel) ≡ marksOf Tel
-    marksOf-[] Tel rewrite entries-[] Tel = marksE-[] (entries Tel)
-
     ------------------------------------------------------------------
     -- The laws at a FULL former.
-
-    is-just-elim : ∀ {X : Set} (m : Maybe X) → T (is-just m) → Σ X λ x → m ≡ just x
-    is-just-elim (just x) _ = x , refl
-
-    is-just-intro : ∀ {X : Set} {m : Maybe X} {x} → m ≡ just x → T (is-just m)
-    is-just-intro refl = tt
 
     ext7-just : ∀ Tel → T (is-just (ext7 Tel)) → T (is-just (ext7 (Tel [ σ ]tel)))
     ext7-just Tel p = is-just-intro (ext7-[] Tel (snd (is-just-elim (ext7 Tel) p)))

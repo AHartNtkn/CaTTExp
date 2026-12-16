@@ -24,6 +24,10 @@
 --   kg  DESC₀ over a discrete colimit with grpd₁ pieces
 --       (CaTTExp.Binder.Desc0): glue, gp, gin_j, gsq_j, and the grpd₁
 --       ascription device.
+--   kf  FULL (CaTTExp.Binder.Full, spec §6.8): Full, ι, intro, ε, ε⁻,
+--       η, η⁻, the inverse laws and mk, with ⊤ = lim_ε (topB).
+--   ks  SUB (CaTTExp.Binder.Sub, spec §6.9): Sub, ι, intro, ε, η, their
+--       inverses and laws, and mk, with the same ⊤.
 --
 -- Side condition. The variable-form side condition of spec ch. 2
 -- (`SupportG ∅ ccV`'s sideG), read on the coh's erased pasting context
@@ -54,7 +58,11 @@
 --   formerInv    kb Λ at pt whose body is the generic operation
 --                π_{X,Δ} ; o with o marked inv (BREP-mark at an
 --                operation with source X, K-I2).
---   termMarks    none (FULL-mark's hook: S77(f)).
+--                kf ε, ε⁻, η, η⁻ and the   inv   FULL's head marks
+--                   four inverse laws
+--                ks (SUB-grpd), SUB's ε, η, … inv   SUB's (SC.subFormerMarks)
+--   termMarks    (FULL-mark) and (SUB-mark) with the tail's use rule
+--                (FC.fullMarksOf, SC.subMarksOf).
 --
 -- Truncation is defined (spec §9, S74): `C : ⋆^{≤n}` is the telescope
 -- (C : ⋆)^{grpd}, fill_C : u₀ → v₀ over a finite limit; the kernel has
@@ -63,8 +71,6 @@
 -- (T-lim) are checked there only through their inv consequences.
 --
 -- What is NOT in this signature, and why (each an open ledger item):
---   * FULL and SUB (CaTTExp.Binder.Full, CaTTExp.Binder.Sub): merged in
---     their own modules, wiring here is S77(f);
 --   * pseudo limits — BREP's diagrams are unmarked pure contexts, so
 --     inv-marked diagram arrows (the native checker's pseudo limits,
 --     DESC₀'s comparison into the pseudo pullback) have no encoding;
@@ -79,7 +85,11 @@
 -- and renaming (CaTTExp.Gray.MarksBGKernel) need BinderLaws for the
 -- whole interface; BREP's are open (S52(b1)), so `Admissible` below
 -- takes them as an explicit module parameter (not a postulate) and
--- proves everything else it needs (FormerStable, FormerInvStable).
+-- proves everything else it needs (FormerStable, FormerInvStable,
+-- TermStable: FULL's and SUB's hooks by Binder.FullMarkStable and
+-- Binder.SubMarkStable, generic in the former set). FULL's and SUB's
+-- own binder laws are proved (Binder.FullLaws, Binder.SubLaws); the
+-- whole interface's wait on BREP's.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -103,12 +113,30 @@ import CaTTExp.Gray.CcV
 import CaTTExp.Binder.Rename
 import CaTTExp.Binder.Subst
 import CaTTExp.Completeness
+import CaTTExp.Binder.Full as Fu
+import CaTTExp.Binder.FullMarkStable as FMS
+import CaTTExp.Binder.Sub as Su
+import CaTTExp.Binder.SubMarkStable as SMS
 import CaTTExp.Binder.Completeness
 
 module CaTTExp.Kernel where
 
 ------------------------------------------------------------------------
 -- Formers.
+
+-- Chapter 8's cut rows at any slot (spec §8.3), as the native checker
+-- has them: for a ball b : ⟪L, U, V, R⟫ → Z the pair row's
+-- c : ⟪L, U ⊗ V, R⟫ → Z and ε : ⟪L, pair, R⟫ ; c ⇒ b; for
+-- b : ⟪L, R⟫ → Z the unit row's c : ⟪L, ⊤, R⟫ → Z and
+-- ε : ⟪L, tt, R⟫ ; c ⇒ b (the unit of ⊗ is ⊤ = lim_ε, spec §8.1).
+data CutK : Set where
+  cPair cPairE cUnit cUnitE : CutK
+
+ccode : CutK → Nat
+ccode cPair  = 0
+ccode cPairE = 1
+ccode cUnit  = 2
+ccode cUnitE = 3
 
 data KF : Set where
   kb : BF → KF                          -- BREP
@@ -117,6 +145,9 @@ data KF : Set where
   kr : RKind → Shape → Nat → KF         -- residual BREP        (S1′)
   kd : Des.DesF → KF                    -- DES
   kg : GF → KF                          -- DESC₀
+  kf : Fu.FKind → KF                    -- FULL
+  ks : Su.SKind → KF                    -- SUB
+  kc : CutK → Nat → Nat → KF            -- cut rows: kind, |L|, |R|
 
 private
   T∧ : ∀ {a b} → T (a ∧ b) → T a × T b
@@ -143,6 +174,21 @@ private
   rinj : ∀ k l → T (rcode k ==ℕ rcode l) → k ≡ l
   rinj k l h = trans (sym (rdc k)) (trans (cong rdecode (==ℕ-sound _ _ h)) (rdc l))
 
+  cdecode : Nat → CutK
+  cdecode 0 = cPair
+  cdecode 1 = cPairE
+  cdecode 2 = cUnit
+  cdecode _ = cUnitE
+
+  cdc : ∀ k → cdecode (ccode k) ≡ k
+  cdc cPair  = refl
+  cdc cPairE = refl
+  cdc cUnit  = refl
+  cdc cUnitE = refl
+
+  cinj : ∀ k l → T (ccode k ==ℕ ccode l) → k ≡ l
+  cinj k l h = trans (sym (cdc k)) (trans (cong cdecode (==ℕ-sound _ _ h)) (cdc l))
+
 _==KF_ : KF → KF → Bool
 kb a      ==KF kb b      = a ==BF b
 kl k      ==KF kl l      = k ==ℕ l
@@ -150,6 +196,9 @@ ka a n b  ==KF ka c m d  = (a ==ℕ c) ∧ ((n ==ℕ m) ∧ (b ==ℕ d))
 kr k s n  ==KF kr l t m  = (rcode k ==ℕ rcode l) ∧ ((s ==Sh t) ∧ (n ==ℕ m))
 kd a      ==KF kd b      = a Des.==D b
 kg a      ==KF kg b      = a ==GF b
+kf a      ==KF kf b      = a Fu.==F b
+ks a      ==KF ks b      = a Su.==S b
+kc k a b  ==KF kc l c d  = (ccode k ==ℕ ccode l) ∧ ((a ==ℕ c) ∧ (b ==ℕ d))
 _         ==KF _         = false
 
 ==KF-sound : ∀ x y → T (x ==KF y) → x ≡ y
@@ -167,6 +216,13 @@ _         ==KF _         = false
         (cong₂ (kr l) (==Sh-sound s t h₃) (==ℕ-sound n m h₄))
 ==KF-sound (kd a) (kd b) h = cong kd (Des.==D-sound a b h)
 ==KF-sound (kg a) (kg b) h = cong kg (==GF-sound a b h)
+==KF-sound (kf a) (kf b) h = cong kf (Fu.==F-sound a b h)
+==KF-sound (ks a) (ks b) h = cong ks (Su.==S-sound a b h)
+==KF-sound (kc k a b) (kc l c d) h =
+  let (h₁ , h₂) = T∧ {ccode k ==ℕ ccode l} h
+      (h₃ , h₄) = T∧ {a ==ℕ c} h₂ in
+  trans (cong (λ z → kc z a b) (cinj k l h₁))
+        (cong₂ (kc l) (==ℕ-sound a c h₃) (==ℕ-sound b d h₄))
 
 ------------------------------------------------------------------------
 -- The interface.
@@ -196,6 +252,132 @@ module MMC = MMConstructionG K KF eqK eqK-sound _==KF_ ==KF-sound kb kl ka kr no
 module DC  = Des.DesConstruction K KF kd
 module GC  = Desc0Construction K KF eqK eqK-sound _==KF_ ==KF-sound kb kg kd noTop shape
 
+-- FULL (CaTTExp.Binder.Full), with ⊤ = lim_ε (∀ at the empty diagram,
+-- no telescope, no arguments) as its terminal object (topB?).
+isPε : P.Ctx → Bool
+isPε P.ε = true
+isPε _   = false
+
+topB : KF → Bool
+topB (kb (brep kAll Θ)) = isPε Θ
+topB _                  = false
+
+-- ε, ε⁻, η, η⁻ and the four inverse laws are inv (head-mark clause).
+invF : Fu.FKind → Nat → Bool
+invF Fu.kEps  _ = true
+invF Fu.kEpsI _ = true
+invF Fu.kEta  _ = true
+invF Fu.kEtaI _ = true
+invF Fu.kEpsL _ = true
+invF Fu.kEpsR _ = true
+invF Fu.kEtaL _ = true
+invF Fu.kEtaR _ = true
+invF _        _ = false
+
+invHK : KF → Nat → Bool
+invHK (kf k) y = invF k y
+invHK _      _ = false
+
+module FC  = Fu.FullConstruction K KF eqK eqK-sound _==KF_ ==KF-sound kf noTop topB invHK
+
+-- SUB (CaTTExp.Binder.Sub, spec §6.9), with the same ⊤.
+module SC  = Su.SubConstruction K KF eqK eqK-sound _==KF_ ==KF-sound ks noTop topB
+
+-- The occurrences of FULL's and SUB's intro, ε, ε⁻ (telescope T, L, π,
+-- W, h, and the premise entries the construction prescribes for h) and
+-- η, η⁻ (T, L, π, W, f), built from the base telescope Tb and the parts
+-- W, B (h's or f's type), h. Pure syntax: the translation of the native
+-- checker's ⟨h⟩, ε_h, η_f (checker/src/kexport.rs). When Tb is not a
+-- base telescope the occurrence keeps Tb alone, which no rule types.
+fullIntroK : Fu.FKind → Ctx → Tm → Ty → Tm → Tm
+fullIntroK k Tb W B h with FC.base4 Tb
+... | just b  = bnd (kf k) 0 (FC.introTelOf Tb b W B h) ⟨⟩
+... | nothing = bnd (kf k) 0 Tb ⟨⟩
+
+fullEtaK : Fu.FKind → Ctx → Tm → Ty → Tm → Tm
+fullEtaK k Tb W B f = bnd (kf k) 0 (Tb ▸ FC.tag ⋆ W ▸ FC.tag B f) ⟨⟩
+
+subIntroK : Su.SKind → Nat → Ctx → Tm → Tm → Tm
+subIntroK k n Tb W h with SC.baseOf n Tb
+... | just b  = bnd (ks k) n (SC.introTelOf Tb b W h) ⟨⟩
+... | nothing = bnd (ks k) n Tb ⟨⟩
+
+subEtaK : Su.SKind → Nat → Ctx → Tm → Ty → Tm → Tm
+subEtaK k n Tb W B f = bnd (ks k) n (Tb ▸ SC.tag ⋆ W ▸ SC.tag B f) ⟨⟩
+
+-- The cut rows. Arguments, as bound variables of the occurrence:
+-- pair  L₀ … L_{a−1}, U, V, R₀ … R_{b−1}, Z : ⋆, and b : ⟪L, U, V, R⟫ → Z;
+-- unit  L₀ … L_{a−1}, R₀ … R_{b−1}, Z : ⋆,       and b : ⟪L, R⟫ → Z.
+-- U ⊗ V, pair, ⊤ and tt are chapter 8's (BREP at pt and at ε), written
+-- as the S1′ translation writes them (CaTTExp.Binder.BrepGB, kexport).
+topT : Tm
+topT = bnd (kb (brep kAll P.ε)) 0 ε ⟨⟩
+
+-- (X : ⋆, m : W → X) ▸ tag ⋆ X, for W one binder deeper.
+twTel : Tm → Ctx
+twTel W = ε ▸ ⋆ ▸ arr ⋆ W (bvar 0 0) ▸ arr ⋆ (bvar 0 0) (bvar 0 0)
+
+-- ⟪U, V⟫ seen from inside a telescope over the occurrence.
+uvIn : Nat → Tm
+uvIn a = MMC.lstT (bvar 1 a ∷ bvar 1 (suc a) ∷ [])
+
+tensT : Nat → Tm
+tensT a = bnd (kb (brep kAll pt)) 0 (twTel (uvIn a)) ⟨⟩
+
+pairT : Nat → Tm
+pairT a = bnd (kb (brep kLam pt)) 0
+  (twTel (uvIn a) ▸ arr ⋆ (uvIn a) (uvIn a) ▸ arr (arr ⋆ (uvIn a) (bvar 0 0)) (bvar 0 1) (bvar 0 1)) ⟨⟩
+
+ttT : Tm
+ttT = bnd (kb (brep kLam P.ε)) 0 (ε ▸ arr ⋆ (MMC.lstT []) (MMC.lstT [])) ⟨⟩
+
+-- ⟪t₁ … t_n⟫ as a substitution (⟨⟩ ,ₛ t₁ … ,ₛ t_n).
+lsub : List Tm → Sub
+lsub ts = go ⟨⟩ ts
+  where
+  go : Sub → List Tm → Sub
+  go σ []       = σ
+  go σ (t ∷ ts) = go (σ ,ₛ t) ts
+
+cutN : CutK → Nat → Nat → Nat       -- the number of object arguments but Z
+cutN cPair  a b = a + 2 + b
+cutN cPairE a b = a + 2 + b
+cutN cUnit  a b = a + b
+cutN cUnitE a b = a + b
+
+cutArgs : CutK → Nat → Nat → Ctx
+cutArgs k a b = MMC.objs (suc (cutN k a b)) ▸ arr ⋆ (MMC.lstT (MMC.bvRange 0 (cutN k a b))) (bvar 0 (cutN k a b))
+
+-- the inputs of c
+cutIns : CutK → Nat → Nat → List Tm
+cutIns cPair  a b = MMC.bvRange 0 a ++ tensT a ∷ MMC.bvRange (a + 2) b
+cutIns cPairE a b = cutIns cPair a b
+cutIns cUnit  a b = MMC.bvRange 0 a ++ topT ∷ MMC.bvRange a b
+cutIns cUnitE a b = cutIns cUnit a b
+
+-- the slot action ⟪L, g, R⟫ with g pair or tt
+cutAct : CutK → Nat → Nat → Tm
+cutAct cPair  a b = MMC.actT (MMC.bvRange 0 a) (bvar 0 a ∷ bvar 0 (suc a) ∷ []) (tensT a) (MMC.bvRange (a + 2) b) (pairT a)
+cutAct cPairE a b = cutAct cPair a b
+cutAct cUnit  a b = MMC.actT (MMC.bvRange 0 a) [] topT (MMC.bvRange a b) ttT
+cutAct cUnitE a b = cutAct cUnit a b
+
+cutC : CutK → CutK
+cutC cPairE = cPair
+cutC cUnitE = cUnit
+cutC k      = k
+
+cutRes : CutK → Nat → Nat → Ty
+cutRes cPair a b = arr ⋆ (MMC.lstT (cutIns cPair a b)) (bvar 0 (cutN cPair a b))
+cutRes cUnit a b = arr ⋆ (MMC.lstT (cutIns cUnit a b)) (bvar 0 (cutN cUnit a b))
+cutRes k     a b =
+  let n   = cutN k a b
+      src = MMC.lstT (MMC.bvRange 0 n)
+      c   = bnd (kc (cutC k) a b) 0 ε (lsub (MMC.bvRange 0 (suc (suc n))))
+  in arr (arr ⋆ src (bvar 0 n))
+         (MMC.comp (cutAct k a b) (arr ⋆ src (MMC.lstT (cutIns k a b))) (bvar 0 n) c)
+         (bvar 0 (suc n))
+
 kside : KF → Nat → Ctx → Bool
 kside (kb b)      = MMC.side b
 kside (kl k)      = MMC.lstSide k
@@ -203,6 +385,9 @@ kside (ka a n b)  = MMC.actSide a n b
 kside (kr k s n)  = MMC.rside k s n
 kside (kd b)      = DC.side b
 kside (kg g)      = GC.side g
+kside (kf k)      = FC.side k
+kside (ks k)      = SC.side k
+kside (kc _ _ _)  = λ y Tel → (y ==ℕ 0) ∧ MMC.isε Tel
 
 kargs : KF → Nat → Ctx → Ctx
 kargs (kb b)      = MMC.args b
@@ -211,6 +396,9 @@ kargs (ka a n b)  = λ _ _ → MMC.actArgs a n b
 kargs (kr k s n)  = MMC.rargs k s n
 kargs (kd b)      = DC.args b
 kargs (kg g)      = GC.args g
+kargs (kf k)      = FC.args k
+kargs (ks k)      = SC.args k
+kargs (kc k a b)  = λ _ _ → cutArgs k a b
 
 kres : KF → Nat → Ctx → Ty
 kres (kb b)      = MMC.res b
@@ -219,6 +407,9 @@ kres (ka a n b)  = λ _ _ → MMC.actRes a n b
 kres (kr k s n)  = MMC.rres k s n
 kres (kd b)      = DC.res b
 kres (kg g)      = GC.res g
+kres (kf k)      = FC.res k
+kres (ks k)      = SC.res k
+kres (kc k a b)  = λ _ _ → cutRes k a b
 
 bi : Binders K
 bi = record
@@ -286,6 +477,9 @@ baseMarks (kr RKind.rEta   _ _)   y Δ = minv ∷ []
 baseMarks (kr RKind.rEtaI  _ _)   y Δ = minv ∷ []
 baseMarks (kb (brep kAll Θ))     y Δ = if isPt Θ then allMarks Δ else []
 baseMarks (kb (brep kLam Θ))     y Δ = if isPt Θ then lamMarks Δ else []
+baseMarks (kf k)                 y Δ = if invF k y then minv ∷ [] else []
+baseMarks (kc cPairE _ _)         y Δ = minv ∷ []
+baseMarks (kc cUnitE _ _)         y Δ = minv ∷ []
 baseMarks _                      y Δ = []
 
 -- Truncation levels (the index k of mtrunc k, n = k − 2): nothing
@@ -351,7 +545,12 @@ isZ _           = false
 -- marks and finite products (K8): a recorded seam.
 mutual
   formerMarks : KF → Nat → Ctx → List Mark
-  formerMarks b y Δ = baseMarks b y Δ ++ tMarks b y Δ
+  formerMarks b y Δ = sMarks b y Δ ++ (baseMarks b y Δ ++ tMarks b y Δ)
+
+  -- (SUB-grpd) and SUB's head marks (SC.subFormerMarks).
+  sMarks : KF → Nat → Ctx → List Mark
+  sMarks (ks k) y Δ = SC.subFormerMarks k y Δ
+  sMarks _      y Δ = []
 
   tMarks : KF → Nat → Ctx → List Mark
   -- (T-lim) is a clause on lim (Δ empty): the telescope is exactly
@@ -431,15 +630,17 @@ formerInv : Ctx → KF → Nat → Ctx → Sub → List (CaTTExp.Gray.MarksG.IP 
 formerInv _ (kb (brep kLam Θ)) y Tel _ _ = isPt Θ ∧ genOp Tel
 formerInv _ _                  _ _   _ _ = false
 
--- No clause on arbitrary terms yet (FULL-mark's hook: ledger S77(f)).
-noTermMarks : Ctx → Tm → List Mark
-noTermMarks _ _ = []
+-- (FULL-mark), as MarksBG's clause on arbitrary terms: t gets the
+-- marks ms of every c^ms of which t is c(p) through that c's ι.
+termMarks : Ctx → Tm → List Mark
+-- (SUB-mark) and the tail's use rule likewise (SC.subMarksOf).
+termMarks _ t = FC.fullMarksOf t ++ SC.subMarksOf t
 
-open CaTTExp.Gray.MarksBG 𝕊₀ cc bi cellArg formerMarks formerInv noTermMarks public using (mark; judge; anyM)
+open CaTTExp.Gray.MarksBG 𝕊₀ cc bi cellArg formerMarks formerInv termMarks public using (mark; judge; anyM)
 open import CaTTExp.Gray.DesSideWith 𝕊₀ (CaTTExp.Gray.SupportG.sideG 𝕊₀ cc) bi cellArg public using (sideD)
 
 -- The typing judgment of the integrated kernel.
-module Kernel = CaTTExp.Gray.MarksBG.Kernel 𝕊₀ cc bi cellArg formerMarks formerInv noTermMarks
+module Kernel = CaTTExp.Gray.MarksBG.Kernel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks
 
 -- Its certified checker.
 module Check = CaTTExp.Binder.CheckWith 𝕊 sideD mark
@@ -466,8 +667,8 @@ sound Γ t A p with infer Γ t
 open CaTTExp.Binder.Laws 𝕊 using (Closed; BinderLaws)
 
 private
-  module MS = CaTTExp.Gray.MarksBGSubst 𝕊₀ cc bi cellArg formerMarks formerInv noTermMarks
-  module MK = CaTTExp.Gray.MarksBGKernel 𝕊₀ cc bi cellArg formerMarks formerInv noTermMarks
+  module MS = CaTTExp.Gray.MarksBGSubst 𝕊₀ cc bi cellArg formerMarks formerInv termMarks
+  module MK = CaTTExp.Gray.MarksBGKernel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks
   module RS = CaTTExp.Binder.Subst 𝕊 sideD mark
   module RR = CaTTExp.Binder.Rename 𝕊 sideD mark
 
@@ -541,6 +742,12 @@ fstabEq (kg gGp)      y Δ σ l = refl
 fstabEq (kg gAsc)     y Δ σ l = refl
 fstabEq (kg (gGin _)) y Δ σ l = refl
 fstabEq (kg (gGsq _)) y Δ σ l = refl
+fstabEq (kf _)        y Δ σ l = refl
+fstabEq (ks _)        y Δ σ l = refl
+fstabEq (kc cPair  _ _) y Δ σ l = refl
+fstabEq (kc cPairE _ _) y Δ σ l = refl
+fstabEq (kc cUnit  _ _) y Δ σ l = refl
+fstabEq (kc cUnitE _ _) y Δ σ l = refl
 fstabEq (kl _)        y Δ σ l = refl
 fstabEq (ka _ _ _)    y Δ σ l = refl
 fstabEq (kr RKind.rAll   _ _) y Δ σ l = refl
@@ -576,6 +783,9 @@ private
   ==KF-refl (kr k s n)      = ∧T′ (==ℕ-refl (rcode k)) (∧T′ (==Sh-refl s) (==ℕ-refl n))
   ==KF-refl (kd a)          = Des.==D-refl a
   ==KF-refl (kg g)          = ==GF-refl g
+  ==KF-refl (kf k)          = ==ℕ-refl (Fu.fcode k)
+  ==KF-refl (ks k)          = ==ℕ-refl (Su.scode k)
+  ==KF-refl (kc k a b)      = ∧T′ (==ℕ-refl (ccode k)) (∧T′ (==ℕ-refl a) (==ℕ-refl b))
 
   module BC = CaTTExp.Binder.Completeness 𝕊 sideD mark (λ ()) ==KF-refl (λ ())
 
@@ -715,6 +925,9 @@ private
   tMarks-[] (kr _ _ _)   y Δ σ l = same
   tMarks-[] (kd _)       y Δ σ l = same
   tMarks-[] (kg _)       y Δ σ l = same
+  tMarks-[] (kf _)       y Δ σ l = same
+  tMarks-[] (ks _)       y Δ σ l = same
+  tMarks-[] (kc _ _ _)   y Δ σ l = same
 
   anyM-++ : ∀ p xs ys → anyM p (xs ++ ys) ≡ (anyM p xs ∨ anyM p ys)
   anyM-++ p []       ys = refl
@@ -727,15 +940,83 @@ private
   grow-any p false from-[] ()
   grow-any p false same    h = h
 
-fstab : MS.FormerStable
-fstab b y Δ σ l p q
+-- Every former but SUB's: the marks other than sMarks.
+fstab₀ : ∀ b y Δ σ → LC σ → ∀ p →
+         T (anyM p (baseMarks b y Δ ++ tMarks b y Δ)) →
+         T (anyM p (baseMarks b y (Δ [ σ ]tel) ++ tMarks b y (Δ [ σ ]tel)))
+fstab₀ b y Δ σ l p q
   rewrite anyM-++ p (baseMarks b y (Δ [ σ ]tel)) (tMarks b y (Δ [ σ ]tel))
         | fstabEq b y Δ σ l =
   grow-any p (anyM p (baseMarks b y Δ)) (tMarks-[] b y Δ σ l)
            (subst T (anyM-++ p (baseMarks b y Δ) (tMarks b y Δ)) q)
 
-tstab : MS.TermStable
-tstab _ _ _ _ ()
+-- SUB's stability under locally closed substitutions: (SUB-grpd)
+-- reads the telescope (Sub.baseOf), and (SUB-mark) reads the term.
+-- Proved generically in the former set by CaTTExp.Binder.SubMarkStable
+-- (`subStable` below); the record names what the proofs here use.
+record SubStable : Set where
+  field
+    sub-fstab : ∀ k y Δ σ → LC σ → ∀ p →
+                T (anyM p (SC.subFormerMarks k y Δ)) → T (anyM p (SC.subFormerMarks k y (Δ [ σ ]tel)))
+    sub-tstab : ∀ σ → LC σ → ∀ t m →
+                T (m ∈M SC.subMarksOf t) → T (m ∈M SC.subMarksOf (t [ σ ]tm))
+open SubStable public
+
+private
+  ∨-caseK : ∀ {a b} {C : Set} → T (a ∨ b) → (T a → C) → (T b → C) → C
+  ∨-caseK {true}  p f g = f tt
+  ∨-caseK {false} p f g = g p
+
+  ∨-lK : ∀ {a b} → T a → T (a ∨ b)
+  ∨-lK {true} _ = tt
+
+  ∨-rK : ∀ {a b} → T b → T (a ∨ b)
+  ∨-rK {true}  _ = tt
+  ∨-rK {false} p = p
+
+  sMarks-[] : SubStable → ∀ b y Δ σ → LC σ → ∀ p →
+              T (anyM p (sMarks b y Δ)) → T (anyM p (sMarks b y (Δ [ σ ]tel)))
+  sMarks-[] h (ks k) y Δ σ l p q = sub-fstab h k y Δ σ l p q
+  sMarks-[] h (kb _)       y Δ σ l p ()
+  sMarks-[] h (kl _)       y Δ σ l p ()
+  sMarks-[] h (ka _ _ _)   y Δ σ l p ()
+  sMarks-[] h (kr _ _ _)   y Δ σ l p ()
+  sMarks-[] h (kd _)       y Δ σ l p ()
+  sMarks-[] h (kg _)       y Δ σ l p ()
+  sMarks-[] h (kf _)       y Δ σ l p ()
+  sMarks-[] h (kc _ _ _)   y Δ σ l p ()
+
+  ∈M-++ : ∀ m xs ys → (m ∈M (xs ++ ys)) ≡ ((m ∈M xs) ∨ (m ∈M ys))
+  ∈M-++ m []       ys = refl
+  ∈M-++ m (x ∷ xs) ys with m ==M x
+  ... | true  = refl
+  ... | false = ∈M-++ m xs ys
+
+fstab : SubStable → MS.FormerStable
+fstab h b y Δ σ l p q
+  rewrite anyM-++ p (sMarks b y (Δ [ σ ]tel)) (baseMarks b y (Δ [ σ ]tel) ++ tMarks b y (Δ [ σ ]tel)) =
+  ∨-caseK {anyM p (sMarks b y Δ)} (subst T (anyM-++ p (sMarks b y Δ) (baseMarks b y Δ ++ tMarks b y Δ)) q)
+    (λ a → ∨-lK (sMarks-[] h b y Δ σ l p a))
+    (λ r → ∨-rK {anyM p (sMarks b y (Δ [ σ ]tel))} (fstab₀ b y Δ σ l p r))
+
+-- FULL-mark is stable under locally closed substitutions
+-- (CaTTExp.Binder.FullMarkStable, generic in the former set).
+module SMK = SMS.SubMarkStableGen K KF eqK eqK-sound (λ ()) _==KF_ ==KF-sound ==KF-refl ks noTop topB
+
+subStable : SubStable
+subStable = record
+  { sub-fstab = λ k y Δ σ l p q → subst (λ ms → T (anyM p ms)) (sym (SMK.formerMarks-[] k y Δ σ)) q
+  ; sub-tstab = λ σ l t m q → SMK.subMarks-[] σ l t m q
+  }
+
+module FM = FMS.FullMarkStableGen K KF eqK eqK-sound (λ ()) _==KF_ ==KF-sound ==KF-refl kf noTop topB invHK
+
+tstab : SubStable → MS.TermStable
+tstab h {σ = σ} sd r t m p
+  rewrite ∈M-++ m (FC.fullMarksOf (t [ σ ]tm)) (SC.subMarksOf (t [ σ ]tm)) =
+  ∨-caseK {m ∈M FC.fullMarksOf t} (subst T (∈M-++ m (FC.fullMarksOf t) (SC.subMarksOf t)) p)
+    (λ a → ∨-lK (FM.fullMarks-[] _ (MS.SubD.lc sd) t m a))
+    (λ b → ∨-rK {m ∈M FC.fullMarksOf (t [ σ ]tm)} (sub-tstab h σ (MS.SubD.lc sd) t m b))
 
 fistab : MS.FormerInvStable
 fistab {σ = σ} {b = kb (brep kLam D)} {Θ = Tel} _ h =
@@ -753,6 +1034,9 @@ fistab {b = ka _ _ _}   _ ()
 fistab {b = kr _ _ _}   _ ()
 fistab {b = kd _}       _ ()
 fistab {b = kg _}       _ ()
+fistab {b = kf _}       _ ()
+fistab {b = ks _}       _ ()
+fistab {b = kc _ _ _}   _ ()
 
 -- Given the binder laws of this interface (open for BREP: S52(b1);
 -- for BrepMM, DESC₀: not proved either), substitution and renaming
@@ -764,11 +1048,11 @@ module Admissible (laws : BinderLaws) where
 
   markSub : RS.MarkSub
   markSub {Γ} {Δ} {σ} {t} {A} {m} =
-    MK.markSub closed laws fstab (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) tstab {Γ} {Δ} {σ} {t} {A} {m}
+    MK.markSub closed laws (fstab subStable) (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) (tstab subStable) {Γ} {Δ} {σ} {t} {A} {m}
 
   markRen : RR.MarkRen
   markRen {Γ} {Γ′} {ρ} {t} {A} {m} =
-    MK.markRen closed laws fstab (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) tstab {Γ} {Γ′} {ρ} {t} {A} {m}
+    MK.markRen closed laws (fstab subStable) (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) (tstab subStable) {Γ} {Γ′} {ρ} {t} {A} {m}
 
   tm[] : ∀ {Γ Δ t A σ} → Γ Kernel.⊢tm t ∶ A → Δ Kernel.⊢sub σ ∶ Γ → Δ Kernel.⊢tm t [ σ ]tm ∶ A [ σ ]ty
   tm[] = RS.tm[] closed laws (λ {Γ} {Γ′} {ρ} {t} {A} {m} → markRen {Γ} {Γ′} {ρ} {t} {A} {m})

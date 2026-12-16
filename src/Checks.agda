@@ -25,3 +25,5 @@ import CaTTExp.Binder.FullCellsExamples
 import CaTTExp.Gray.Collapse
 import CaTTExp.Locality.TruncDefined
 import CaTTExp.ConeRC
+-- FULL and SUB inside the integrated kernel (ledger S77(f)).
+import CaTTExp.KernelFullSubExamples

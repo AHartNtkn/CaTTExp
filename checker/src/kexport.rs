@@ -318,8 +318,23 @@ impl KExport {
                             Ok(Self::bnd("kBeta", "pt", 0, &tel, &args))
                         }
                     }
-                    Row::Pair(_) => Err("a pair row at an inner slot (needs the slot-action coherence: BrepGB scope)".into()),
-                    Row::Unit(_) => Err("the unit row (native ⊤ against BrepGB's I; inner slot)".into()),
+                    // any other slot: CaTTExp.Kernel's cut-row formers (kc), args
+                    // the inputs of b, then Z and b (S77(h), seam K-I10)
+                    Row::Pair(i) | Row::Unit(i) => {
+                        let i = i as usize;
+                        let pair = matches!(row, Row::Pair(_));
+                        let (a_n, b_n) = if pair { (i, n - i - 2) } else { (i, n - i) };
+                        let kind = match (pair, cut) {
+                            (true, true) => "cPair",
+                            (true, false) => "cPairE",
+                            (false, true) => "cUnit",
+                            (false, false) => "cUnitE",
+                        };
+                        let mut args: Vec<String> = ins.iter().map(|&x| self.tm(ck, cx, x, sh, loc)).collect::<R<_>>()?;
+                        args.push(self.tm(ck, cx, z, sh, loc)?);
+                        args.push(self.tm(ck, cx, b, sh, loc)?);
+                        Ok(format!("(bnd (kc {kind} {a_n} {b_n}) 0 ε {})", Self::sub_s(&args)))
+                    }
                 }
             }
             _ => unreachable!(),
@@ -443,6 +458,116 @@ impl KExport {
                 Ok((theta, tel, 0))
             }
         }
+    }
+
+    /// FULL's and SUB's formers (CaTTExp.Kernel's kf, ks; ledger S77(i)).
+    fn cm_tm(&mut self, ck: &mut Checker, cx: &Cx, t: TmId, k: Cmp, a: &[TmId]) -> R<String> {
+        if ck.st.has_dangling_bvar(t) {
+            return Err("a FULL/SUB comprehension under a binder (its type is not computed here)".into());
+        }
+        match k {
+            Cmp::Full(_) | Cmp::Sub(..) => {
+                let (tel, sub) = self.cm_tel(ck, cx, t)?;
+                Ok(match sub {
+                    None => format!("(bnd (kf Fu.kFull) 0 {tel} ⟨⟩)"),
+                    Some(n) => format!("(bnd (ks Su.sSub) {n} {tel} ⟨⟩)"),
+                })
+            }
+            Cmp::Iota => {
+                let (tel, sub) = self.cm_tel(ck, cx, a[0])?;
+                Ok(match sub {
+                    None => format!("(bnd (kf Fu.kIota) 0 {tel} ⟨⟩)"),
+                    Some(n) => format!("(bnd (ks Su.sIota) {n} {tel} ⟨⟩)"),
+                })
+            }
+            Cmp::Uni | Cmp::Eps(_) | Cmp::Eta(_) => {
+                let (tel, sub) = self.cm_tel(ck, cx, a[0])?;
+                let h = a[1];
+                let bty = ck.infer(h)?;
+                // W: the source of the maps at the base of h's type
+                let mut base = bty;
+                let w = loop {
+                    match ck.st.tyd(base).clone() {
+                        Ty::Arr(b, x, _) if b == ck.st.star => break x,
+                        Ty::Arr(b, _, _) => base = b,
+                        _ => return Err("internal: a FULL/SUB argument that is not a map or cell".into()),
+                    }
+                };
+                let ws = self.tm(ck, cx, w, 0, 0)?;
+                let bs = self.ty(ck, cx, bty, 0, 0)?;
+                let hs = self.tm(ck, cx, h, 0, 0)?;
+                let (fk, sk) = match k {
+                    Cmp::Uni => ("Fu.kIntro", "Su.sIntro"),
+                    Cmp::Eps(false) => ("Fu.kEps", "Su.sEps"),
+                    Cmp::Eps(true) => ("Fu.kEpsI", "Su.sEpsI"),
+                    Cmp::Eta(false) => ("Fu.kEta", "Su.sEta"),
+                    _ => ("Fu.kEtaI", "Su.sEtaI"),
+                };
+                let eta = matches!(k, Cmp::Eta(_));
+                Ok(match (sub, eta) {
+                    (None, false) => format!("(fullIntroK {fk} {tel} {ws} {bs} {hs})"),
+                    (None, true) => format!("(fullEtaK {fk} {tel} {ws} {bs} {hs})"),
+                    (Some(n), false) => format!("(subIntroK {sk} {n} {tel} {ws} {hs})"),
+                    (Some(n), true) => format!("(subEtaK {sk} {n} {tel} {ws} {bs} {hs})"),
+                })
+            }
+        }
+    }
+
+    /// The base telescope of a Full or Sub object, and SUB's level count.
+    fn cm_tel(&mut self, ck: &mut Checker, cx: &Cx, f: TmId) -> R<(String, Option<u8>)> {
+        match ck.st.tmd(f).clone() {
+            Tm::Cm(Cmp::Full(_), _, _) => Ok((self.full_tel(ck, cx, f)?, None)),
+            Tm::Cm(Cmp::Sub(n, ms, tail), a, _) => {
+                if ck.st.has_dangling_bvar(f) {
+                    return Err("a FULL/SUB comprehension under a binder (its type is not computed here)".into());
+                }
+                // SUB's base telescope (CaTTExp.Binder.Sub): tag ⋆ ⊤, tag ⋆ L,
+                // ms_j on tag ⋆ ⊤ (j = 1 … n), then the tail τ on tag ⋆ L
+                let ts = "(bnd (kb (brep kAll P.ε)) 0 ε ⟨⟩)";
+                let ls = self.tm(ck, cx, a[0], 0, 0)?;
+                let mut tel = format!("((ε ▸ (arr ⋆ {ts} {ts})) ▸ (arr ⋆ {ls} {ls}))");
+                let m = Self::marks(&ms)?;
+                for _ in 0..n {
+                    tel = format!("({tel} ▸[ {m} ] (arr ⋆ {ts} {ts}))");
+                }
+                let tau = if tail { "minv ∷ []" } else { "[]" };
+                tel = format!("({tel} ▸[ {tau} ] (arr ⋆ {ls} {ls}))");
+                Ok((tel, Some(n)))
+            }
+            _ => Err("a FULL/SUB former whose object is not a Full or Sub term".into()),
+        }
+    }
+
+    /// FULL's base telescope (CaTTExp.Binder.Full's base4): tag ⋆ ⊤,
+    /// tag ⋆ L, x : ⊤ → L, and the property c(x) with its marks as the
+    /// tag of its type; x is the telescope's entry 2.
+    fn full_tel(&mut self, ck: &mut Checker, cx: &Cx, f: TmId) -> R<String> {
+        if ck.st.has_dangling_bvar(f) {
+            return Err("a FULL/SUB comprehension under a binder (its type is not computed here)".into());
+        }
+        let (l, ms, c) = match ck.st.tmd(f).clone() {
+            Tm::Cm(Cmp::Full(ms), a, Some(c)) => (a[0], ms, c),
+            _ => return Err("internal: not a Full object".into()),
+        };
+        let top = ck.top_obj();
+        let xt = ck.map_ty(top, l);
+        let xv = ck.st.fresh_var("x", xt, Marks::default());
+        let x = ck.st.var(xv);
+        let co = ck.st.open_tm(c, &[x]);
+        let a = ck.infer(co)?;
+        let a = ck.st.close_ty(a, &[xv]);
+        // x is BVar(d, 0) in Full's body; the telescope's entry 2
+        let mut memo = HashMap::new();
+        let c2 = ck.st.map_tm(c, 0, &mut |st, n, d| if let Tm::BVar(k, 0) = n { if *k == d { Some(st.tm(Tm::BVar(d, 2))) } else { None } } else { None }, &mut memo);
+        let mut memo = HashMap::new();
+        let a2 = ck.st.map_ty(a, 0, &mut |st, n, d| if let Tm::BVar(k, 0) = n { if *k == d { Some(st.tm(Tm::BVar(d, 2))) } else { None } } else { None }, &mut memo);
+        let ts = "(bnd (kb (brep kAll P.ε)) 0 ε ⟨⟩)";
+        let ls = self.tm(ck, cx, l, 0, 0)?;
+        let cs = self.tm(ck, cx, c2, 0, 0)?;
+        let as_ = self.ty(ck, cx, a2, 0, 0)?;
+        let m = Self::marks(&ms)?;
+        Ok(format!("((((ε ▸ (arr ⋆ {ts} {ts})) ▸ (arr ⋆ {ls} {ls})) ▸ (arr ⋆ {ts} {ls})) ▸[ {m} ] (arr {as_} {cs} {cs}))"))
     }
 
     fn bnd(kind: &str, theta: &str, y: u32, tel: &str, args: &str) -> String {
@@ -576,7 +701,7 @@ impl KExport {
                 let s = self.sub(ck, cx, &args, sh, loc)?;
                 Ok(Self::bnd(if inv { "kConeI" } else { "kCone" }, &theta, 0, &tel, &s))
             }
-            Tm::Cm(..) => Err("a FULL/SUB comprehension (the export slice is S77(i))".into()),
+            Tm::Cm(k, a, _) => self.cm_tm(ck, cx, t, k, &a),
             Tm::MM(k, a) => match k {
                 Mm::Glue | Mm::Gp | Mm::Gin(_) | Mm::Gsq(_) => {
                     let tel = self.desc_tel(ck, cx, &a, sh, loc)?;
@@ -765,7 +890,7 @@ impl KExport {
         writeln!(s, "module {} where\n", name).unwrap();
         writeln!(s, "open import CaTTExp.Prelude").unwrap();
         writeln!(s, "import CaTTExp.Pure as P").unwrap();
-        writeln!(s, "open import CaTTExp.Kernel").unwrap();
+        writeln!(s, "open import CaTTExp.Kernel\nimport CaTTExp.Binder.Full as Fu\nimport CaTTExp.Binder.Sub as Su").unwrap();
         writeln!(s, "open import CaTTExp.Binder.Syntax K KF").unwrap();
         writeln!(s, "open import CaTTExp.Binder.Brep using (brep; pt; kAll; kLeg; kLam; kBeta; kBetaI; kEta; kEtaI; kCone; kConeI)").unwrap();
         writeln!(s, "open import CaTTExp.Binder.Des using (des; linvK; rinvK; unitLK; unitRK)").unwrap();

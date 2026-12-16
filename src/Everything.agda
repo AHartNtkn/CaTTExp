@@ -570,6 +570,7 @@ import CaTTExp.Descent.TInitInv
 import CaTTExp.Descent.InitNotDesc
 import CaTTExp.Descent.EncodeDecode
 import CaTTExp.Descent.EncodeDecodeDJ
+import CaTTExp.Descent.EffectiveGroupoidQuotient
 -- Binders and INIT (ledger S26a, spec §1.6, §9.3).
 import CaTTExp.Binder.Mark
 import CaTTExp.Binder.Syntax

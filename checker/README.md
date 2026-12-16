@@ -18,6 +18,7 @@ cargo build --release
 ./target/release/kcheck --pseudo-default FILE            # unmarked cells ps, diagram arrows inv (Q3.1 M2 / Q6.3 B, simulated)
 ./target/release/kcheck --section-all FILE               # sections give every item all assumptions
 ./target/release/kcheck --raw-print FILE                 # errors print elaborated heads in full (no folding)
+./target/release/kcheck --hole-sweep FILE                # replace each derivable cell by a hole, one at a time (S73(a))
 ./cross-check.sh                                      # run the Agda cross-check (≈ 2.5 min)
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```
@@ -42,14 +43,23 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
 - **DES.** `inv_l`, `inv_r` (the two inverses of an `inv` cell) and the
   cancellation cells `inv_lam`, `inv_rho`. No equations.
 - **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
-  dimension ≤ 1; an arrow of the diagram marked `inv` makes its cone cells
+  dimension ≤ 2; an arrow of the diagram marked `inv` makes its cone cells
   invertible (pseudo), unmarked it is lax. Formers `pi`, `Lam`, `beta`,
-  `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells).
+  `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells), and
+  `betaC(L; W; c; c'; m; g)`, β on a 2-cell between cones at an object
+  entry g: (Λm ▹ π_g) · β_{c'}(g) ⇛ β_c(g) · m_g, spec §6.2's J2 comparison
+  read through β, marked inv (S74(a); arrow entries not implemented).
+  Diagram 2-cells go between paths of arrows (variables, identities, binary
+  composites); over them a cone component is c_α : P(v) ⇛ P(u) · (c_x ◃ θα)
+  (spec §5.4). Formation, cones and legs only: β, η and Λ on cells over a
+  2-dimensional diagram are rejected (K8). Each 2-dimensional base gets a
+  ⊢hpol report line (Q4.1 C), which changes no verdict.
 - **BREP, Φ = X (initial models).** `Mu{ Δ }` with Δ positive: one sort X,
-  operations S → X with S = X or Δ-free, cell variables between operations.
+  operations S → X with S = X, Δ-free, or a finite limit of these with
+  Δ-free arrows (X × X → X), and cell variables between operations.
   Formers `rec`, `Lam`, `beta`/`beta'`, `betaC`/`betaC'` (β on cell bodies),
-  `eta`/`eta'`, `cone`/`cone'` (map-only Δ, strong model morphisms),
-  `LamC`. Object marks: (T-lim) for limits (every atom but `linv p`),
+  `eta`/`eta'`, `cone`/`cone'` (strong model morphisms: one structure cell
+  per entry of Δ, a 3-cell at a cell variable), `LamC`. Object marks: (T-lim) for limits (every atom but `linv p`),
   (O-init) and (T-init) for initial models.
 - **Sharing.** Terms, types, contexts, heads and diagrams are hash-consed;
   syntactic equality is node identity. Definitions (`let`) are kernel-level
@@ -57,9 +67,33 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   and parameters are canonical variables, so a chain of lemmas costs its DAG
   size, not its tree size (`notes/kernel-checker.md` §3).
 
-Not in the slice: diagrams of dimension ≥ 2, BREP with both Δ and Φ general,
-the cone rule with cell variables in Δ (ledger S52(b3)), products in operation
-sources, chapter 8's multimaps, DESC, the evidence layer and (INV-clock).
+- **T₁ (coherence insertion, untrusted producer).** With the line
+  `-- kcheck: insert` in a file, a head argument or a declared type that
+  disagrees at its top boundary is closed by inserted coherence heads:
+  one generalised head coh_Δ(ũ → ũ′)[σ], Δ a pasting context found by
+  anti-unification, or a composite p ; t ; q. Every inserted head goes through
+  the kernel's side condition; the output line counts them. Gaps below the top
+  boundary and under binders are not attempted (`11-insertion`,
+  `12-nat-insert`).
+
+- **Chapter 8 (multimaps).** Types `(X1, …, Xn |> Z)` (unary is an ordinary
+  map), objects `tensor(A, B)`, `lres(A, C)` (A\C), `rres(C, A)` (C/A),
+  corollas `mpair`, `evl`, `evr`, `tt()`, planar substitution
+  `mcomp(f; g1, …, gn)`, and the n = 0 cut goals `cutc(ROW; b)`,
+  `cute(ROW; b)` for ROW `l`, `r`, `pairN`, `unitN`. Cells over a multimap
+  type have their time slot in the rightmost gap; other gaps are ⟦D¹⟧ inputs.
+  With the insert pragma, mismatches along the left and right rows get
+  implicit currying (Q8.3).
+
+- **DESC₀, first slice.** Over a discrete colimit `Mu{ (X : *) (i_j : A_j -> X) … }`
+  with `grpd 1` pieces A_j (Lemma G0): `glue(S; E1, p1, …)`, `gp`, `gin(pJ; …)`,
+  `gsq(pJ; …)` (inv), and `gcmp(pJ; …)`, the comparison into the pullback,
+  which is inv (`16-desc`).
+
+Not in the slice: diagrams of dimension ≥ 3 and β/η/Λ on cells over
+2-dimensional ones, BREP with both Δ and Φ general, cone components at cell
+variables over cells, coproducts, ⊗ and cotensors in operation sources,
+chapter 8's inner-gap cells, probe pair row, gap marks and n ≥ 1 cuts, DESC beyond discrete colimits with groupoid pieces (and DESC_{k≥1}, DESC-univ, DESC-tr), the evidence layer and (INV-clock).
 
 ## Input syntax
 
@@ -81,16 +115,34 @@ fail coh name ... : TYPE        -- a head that must be rejected
 - Distinct names, no shadowing (Q1.1). Composition is diagrammatic (Q0.1).
 - Former arguments are grouped with `;`, e.g. `beta(N; N, m, succ; top; z)`
   is β of the initial model N at the model (N, m, succ), apex top, body z.
+- Surface producers (S73(a), `notes/surface-producers.md`; untrusted, their
+  output is re-checked by the kernel):
+  - `?` is a hole, filled at its type (Q5.1 C, Q9.4 B) by one coherence head,
+    by β on paths for 2-cells between maps, by `inv_l` of a reversed fill when
+    the marks allow it, or by a named coherence whose type is an instance of
+    the hole's. Its type comes from the check or typed `let`, from the other
+    arguments of a head or `let`, or from a BREP former's typing rule.
+  - `match B { op => value | … }` at a type `B -> A` is `rec(B; A, values…)`
+    (Q7.2 B); computation cells are then holes.
+  - `fam S { op => v | … }` is DESC₀'s `glue(S; …)` (Q9.3 B, discrete S): v
+    is the piece's map E → A, or the fibre E when A is ⊤. `famp(F)`,
+    `famin(op; F)`, `famsq(op; F)`, `famfib(op; F)` are gp, gin, gsq and the
+    comparison at the piece named by its operation.
 
 ## Files
 
 - `src/`: `syntax.rs` (hash-consed store, substitution, binders by
   de Bruijn depth), `gray.rs` (𝔉 side condition), `pasting.rs`,
-  `check.rs` (typing, marks, BREP), `elab.rs` (surface of this tool),
+  `check.rs` (typing, marks, BREP), `elab.rs` (surface of this tool), `insert.rs` (T₁), `fill.rs` (holes, β on paths, strict normal forms),
   `parse.rs`, `stats.rs` (DAG and tree sizes), `agda.rs` (export).
 - `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and
-  Eckmann–Hilton; limits; ℕ; ℤ; the circle), the mark rules one at a time
-  (`08-marks`) and (LAM-inv) (`09-lam-inv`), each with negative controls.
+  Eckmann–Hilton; limits; ℕ; ℤ; the circle, with uniqueness out of S¹), the
+  mark rules one at a time (`08-marks`), (LAM-inv) (`09-lam-inv`), the
+  surface tests (`10-surface`), coherence insertion (`11-insertion`, and
+  `12-nat-insert`, which is `05-nat` without its hand-written coherences),
+  binary trees (`13-trees`), 2-dimensional limit diagrams
+  (`14-diagrams`) multimaps (`15-multimaps`), descent (`16-desc`) and the
+  surface producers (`17-producers`: holes, `match`, `fam`), truncation as data (`18-trunc-defined`, S74(a)), each with negative controls.
 - `bench/gen.py`: scaling families (n-ary associativity, padded interchanger,
   ℕ addition by b β-steps).
 - `agda/`: the Agda library for the generated cross-check module.

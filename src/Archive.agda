@@ -48,6 +48,7 @@ import CaTTExp.Gray.Biclosed.ExpRight
 import CaTTExp.Locality.GrpdIntro
 import CaTTExp.Locality.TruncIntro
 import CaTTExp.Locality.TruncIntroGen
+import CaTTExp.Locality.TruncDefined
 import CaTTExp.Gray.NBE.Base
 import CaTTExp.Gray.NBE.Syntax
 import CaTTExp.Gray.NBE.Termination
@@ -188,16 +189,6 @@ import CaTTExp.Strict.AtomSum
 import CaTTExp.Strict.Lift
 import CaTTExp.Strict.FreeGlob
 import CaTTExp.Gray.MarksClauses
-import CaTTExp.Gray.DesSideWith
-import CaTTExp.Gray.MarksBG
-import CaTTExp.Gray.MarksBGSubst
-import CaTTExp.Gray.MarksBGKernel
-import CaTTExp.Gray.MarksGTermJudge
-import CaTTExp.Gray.MarksGSaturation
-import CaTTExp.Gray.MarksGTermSubst
-import CaTTExp.Gray.MarksGEvSubst
-import CaTTExp.Gray.MarksGTermClosure
-import CaTTExp.Gray.MarksGSatExamples
 import CaTTExp.Gray.ObjSeg
 import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksTerm
@@ -334,7 +325,6 @@ import CaTTExp.Binder.VCylLaws
 import CaTTExp.Binder.Deep
 import CaTTExp.Binder.VWhisk
 import CaTTExp.Binder.VBoundary
-import CaTTExp.Binder.InitDes
 import CaTTExp.Binder.InitDesExamples
 import CaTTExp.Binder.InitMeta
 import CaTTExp.Binder.Colim

@@ -89,13 +89,13 @@ This changes the spec's earlier recommendation (D with B). The reason is a measu
 - So B's annotation would assert a performance property in the source. Its failure would be an error about something with no meaning in the theory.
 - C explains sizes (which matter for check time, K1) and adds no syntax.
 - A gives no explanation when a presentation's size jumps.
-- *Not measured:* every limit in the vignettes has a diagram of dimension ≤ 1, where ⊢hpol is the graph base rule. To re-test once the checker has 2-dimensional diagrams (K8).
+- *Measured (2026-12-16, after K8):* the checker now has 2-dimensional diagrams and prints a ⊢hpol report line for each such base, never changing a verdict (`checker/vignettes/14-diagrams.ktt`; `kernel-checker.md` K13). The lax limit of a 2-cell and μ : f ; f ⇒ f are reported as positive path 2-polygraphs. The monoid-shaped base and the bubble are reported as having no rule, with the reason (an identity in a boundary). The report says why a base costs more, and the source carries nothing. C stands.
 
 ### Q4.2 How bases are written: **Option A** (contexts) (M, P)
 
 - With named heads (Q1.2), a context already reads like a polygraph presentation. `10-surface`'s "a monoid-shaped context" is `(m : comp(f, f) -> f) (e : id(x) -> f)`, where the head the author names is the bracketing.
 - B's word-to-term step would choose bracketings for the author. Q0.3's insertion already connects the bracketings, so B would add a second syntax for contexts and nothing that A with heads cannot write.
-- To re-test with 2-dimensional diagrams (K8).
+- *Measured (2026-12-16, after K8):* in `14-diagrams` the monoid-shaped base is a diagram context `(x : *) (f : x -> x) (m : comp(f, f) -> f) (i : id(x) -> f)`, checked with its cones and legs. The bracketing of a boundary is visible in the kernel: the cone component over a 2-cell goes through P of its boundary paths, and P(comp(comp(f, g), h)) and P(comp(f, comp(g, h))) differ by an associator. So B's word-to-term step would fix the legs' types for the author. A stands.
 
 ## 4. Chapter 5
 
@@ -143,23 +143,26 @@ This changes the spec's earlier recommendation (D with B). The reason is a measu
 
 ## 7. Chapter 8
 
-The checker has no multimaps, so nothing in this chapter is measured. These decisions follow from Q0.1/Q0.2's principle (align the surface with the kernel, never pick a convention because it is familiar) and from Q0.3. They are to be re-tested once the checker has multimaps (follow-up F3).
+These decisions follow from Q0.1/Q0.2's principle (align the surface with the kernel, never pick a convention because it is familiar) and from Q0.3. They were decided before the checker had multimaps. *Re-tested 2026-12-16* with the multimap slice in `checker/` (`checker/vignettes/15-multimaps.ktt`; `kernel-checker.md` K14): all three stand. The measurements are under each question.
 
 ### Q8.1 How multimaps are written: **Option A** (`t : (X₁, …, Xₙ ▸ Z)`) (P)
 
 - In B, swapping two arguments of a curried function type silently turns a lax transformation into an oplax one (the option's worked example).
 - In A the input list is the time order, read left to right like everything else under Q0.1.
+- *Measured:* a lax transformation is `(B, D1 |> C)` and an oplax one `(D1, B |> C)`, with ⟦D¹⟧ an ordinary input (one sort). They are different types. The kernel's rows curry the lax one to `D1 -> B\C` or `B -> C/D1`, and the oplax one to `D1 -> C/B`. Asking for the lax cell at `D1 -> C/B` is a type error that names both types. In a curried notation all of these would be `B → D1 → C` up to argument order, which is the hazard the option text describes.
 
 ### Q8.2 Which residual names the user sees: **Option A** (`A\C`, `C/A`) (P)
 
 - Under Q8.1 A, the slash is read off the input list: `A\C` is the residual with A as the **leftmost** input, (A, – ▸ C), and `C/A` the one with A rightmost.
 - That positional reading is what the multimap the user writes shows, so there is nothing to misremember. The lax/oplax hazard of `conventions.md` §3.2 comes from naming by orientation, which is what B does.
 - Users can still define `Fun^lax(A, C) := A\C` (Q0.2's abbreviations).
+- *Measured:* the checker prints residuals positionally, `(A\C)` and `(C/A)`, in every type and error. In `15-multimaps` each error that mixes up lax and oplax shows the swap directly, for example `B -> (C/D1) against D1 -> (C/B)`. The source syntax is still `lres(A, C)` and `rres(C, A)`. Parsing infix `\` and `/` is a surface detail left to F1.
 
 ### Q8.3 Whether currying is explicit: **Option B** (implicit, inserted at type mismatches), with `curry`/`uncurry` still writable (P, M)
 
 - The inserted ε are invertible. Since (LAM-inv) (S67(a), on in the checker), the corresponding η/Λ pattern of `04-limits`'s swap is derivably `inv` (`09-lam-inv`), so implicit currying inserts only invertible cells, the same kind as Q0.3 and Q7.2.
 - The insertion point is fixed by the types: (Φ ▸ A\C) against (A, Φ ▸ C) curries on the left, (Φ ▸ C/A) against (Φ, A ▸ C) on the right.
+- *Measured:* implicit currying is an untrusted producer in the checker (with the insertion pragma). At a mismatch it peels residuals off the expected and the actual output and inserts the row's c (currying) or r(x) = e ∘ (1, x) (uncurrying), as many steps as needed. The kernel re-checks every inserted term. `15-multimaps` inserts one step on the left, one on the right, one uncurrying, and two steps for (A, B ▸ C) against ( ▸ B\(A\C)). It never moves a time slot past an input: the lax cell at `D1 -> C/B` and the input swap stay type errors (negative controls). The search is deterministic, because the expected type fixes which residual is peeled at each step. ε is not inserted (c and r are), and ε is `inv` by the head mark wherever it is written.
 
 ## 8. Chapter 9
 
@@ -217,6 +220,6 @@ The checker has no multimaps, so nothing in this chapter is measured. These deci
 
 ## 10. Follow-ups
 
-- **F1. The surface elaborator for the settled options:** pattern matching (Q7.2), hole filling by RC and the filler tactics (Q5.1, Q9.4), families by recursion (Q9.3), implicit currying (Q8.3, after F3). It is an untrusted producer beside T₁. T₁ (coherence insertion) is owned by the checker thread (`kernel-checker.md` §6). The rest is unowned, and is listed in `open-issues.md` (S73).
-- **F2. K8 in the checker** (2-dimensional limit diagrams, product sources), then re-test Q4.1 and Q4.2. Unowned (S73).
-- **F3. Multimaps in the checker**, then re-test Q8.1–Q8.3. Unowned (S73), adjacent to S40(e).
+- **F1. The surface elaborator for the settled options:** pattern matching (Q7.2), hole filling by RC and the filler tactics (Q5.1, Q9.4), families by recursion (Q9.3), implicit currying (Q8.3, after F3). It is an untrusted producer beside T₁. T₁ (coherence insertion) is owned by the checker thread (`kernel-checker.md` §6). **Built 2026-12-16** (thread "Build the surface producers", `surface-producers.md`): holes `?` (one head, β on paths, a reversed fill under marks, named heads; 66 of the 66 derivable cells of vignettes 01–12 that can have a type are filled as holes), `match` for lifts with β inserted, `fam` for families over discrete colimits elaborating to DESC₀. Implicit currying was built by the checker thread (K14). Open: families over diagrams with arrows, which wait on DESC there (S73).
+- **F2. K8 in the checker** (2-dimensional limit diagrams, product sources), then re-test Q4.1 and Q4.2. Done 2026-12-16 by the checker thread (`kernel-checker.md` K8, K13); β, η and Λ on cells over 2-dimensional diagrams remain (S73(b)).
+- **F3. Multimaps in the checker**, then re-test Q8.1–Q8.3. Done 2026-12-16 by the checker thread for the slice in `kernel-checker.md` K14. Q8.1–Q8.3 stand. The rest of the judgment (inner-gap cells, the probe pair row, gap marks, n ≥ 1 cuts) stays with S73(c).

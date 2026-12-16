@@ -1,0 +1,53 @@
+-- Vignette 14. Limits over 2-dimensional diagrams (finding K8): formation,
+-- cones and legs. A cone component over a diagram 2-cell α : u ⇒ v over
+-- x → y is a 3-cell P(v) ⇛ P(u) · (c_x ◃ θα) (spec §5.4.1), where P extends
+-- the cone to paths (§5.4.2), as Agda's ConeT.P: P(f ; g) = (P(g) · (P(f) ▹ θg)) · assoc, and
+-- P(id) = ru'. Each 2-dimensional base gets a ⊢hpol report (Q4.1 C): the
+-- report never changes a verdict.
+import "prelude.ktt"
+
+-- the lax limit of a 2-cell: a positive path 2-polygraph
+let lax2 {A B : *} (F G : A -> B) (al : F -> G)
+  := Lim{ (x y : *) (f g : x -> y) (a : f -> g) | A, B, F, G, al }
+check "a leg at the 2-cell" {A B : *} (F G : A -> B) (al : F -> G)
+  : pi(lax2(F, G, al); g) -> vcomp(pi(lax2(F, G, al); f), whiskL(pi(lax2(F, G, al); x), al))
+  := pi(lax2(F, G, al); a)
+check "a cone into the lax limit" {A B : *} (F G : A -> B) (al : F -> G) (W : *)
+    (cx : W -> A) (cy : W -> B) (cf : cy -> comp(cx, F)) (cg : cy -> comp(cx, G))
+    (ca : cg -> vcomp(cf, whiskL(cx, al)))
+  : W -> lax2(F, G, al)
+  := Lam(lax2(F, G, al); W; cx, cy, cf, cg, ca)
+fail "the 3-cell component in the wrong direction" {A B : *} (F G : A -> B) (al : F -> G) (W : *)
+    (cx : W -> A) (cy : W -> B) (cf : cy -> comp(cx, F)) (cg : cy -> comp(cx, G))
+    (ca : vcomp(cf, whiskL(cx, al)) -> cg)
+  : W -> lax2(F, G, al)
+  := Lam(lax2(F, G, al); W; cx, cy, cf, cg, ca)
+
+-- a multiplication-shaped base, μ : f ; f ⇒ f on a loop (spec §4.4's example)
+let mulb {A : *} (e : A -> A) (mu : comp(e, e) -> e)
+  := Lim{ (x : *) (f : x -> x) (m : comp(f, f) -> f) | A, e, mu }
+check "the leg at μ goes through P(f ; f)" {A : *} (e : A -> A) (mu : comp(e, e) -> e)
+  : pi(mulb(e, mu); f)
+    -> vcomp(vcomp(vcomp(pi(mulb(e, mu); f), whiskR(pi(mulb(e, mu); f), e)), assoc(pi(mulb(e, mu); x), e, e)),
+             whiskL(pi(mulb(e, mu); x), mu))
+  := pi(mulb(e, mu); m)
+
+-- the monoid-shaped base of 10-surface: a unit with an identity in its
+-- boundary, so no ⊢hpol rule applies (presented over a resolution)
+let monb {A : *} (e : A -> A) (mu : comp(e, e) -> e) (u : id(A) -> e)
+  := Lim{ (x : *) (f : x -> x) (m : comp(f, f) -> f) (i : id(x) -> f) | A, e, mu, u }
+check "the leg at the unit goes through P(id) = ru'" {A : *} (e : A -> A) (mu : comp(e, e) -> e) (u : id(A) -> e)
+  : pi(monb(e, mu, u); f) -> vcomp(ru'(pi(monb(e, mu, u); x)), whiskL(pi(monb(e, mu, u); x), u))
+  := pi(monb(e, mu, u); i)
+
+-- the bubble: accepted as a base, no ⊢hpol rule (spec §4.2's table)
+let bubble {A : *} (s : id(A) -> id(A)) := Lim{ (x : *) (b : id(x) -> id(x)) | A, s }
+check "a cone over the bubble" {A : *} (s : id(A) -> id(A)) (W : *) (c : W -> A)
+    (cb : ru'(c) -> vcomp(ru'(c), whiskL(c, s)))
+  : W -> bubble(s)
+  := Lam(bubble(s); W; c, cb)
+
+-- outside this slice: β, η and Λ on cells at a 2-dimensional diagram
+fail "η over a 2-dimensional diagram" {A B : *} (F G : A -> B) (al : F -> G) (W : *) (h : W -> lax2(F, G, al))
+  : h -> h
+  := eta(lax2(F, G, al); h)

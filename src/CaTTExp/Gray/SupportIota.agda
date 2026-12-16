@@ -7,7 +7,8 @@
 --
 -- Every function of Gray.Support commutes with ι: on cells and homs
 -- through the field-wise copy of Support's records (cE, cH), on tuples
--- and the face order literally. So facts about two-tier L's side
+-- and the face order literally (all helpers are exported, for
+-- Gray.SupportGIota). So facts about two-tier L's side
 -- condition proved over pure syntax (e.g. Gray.DesSideL) hold over
 -- every signature.
 ------------------------------------------------------------------------
@@ -53,84 +54,83 @@ dim-ι (P.arr A _ _) = cong suc (dim-ι A)
 ------------------------------------------------------------------------
 -- The two copies of Support's list utilities agree.
 
-private
-  module L where
-    map : ∀ {a b} {A : Set a} {B : Set b} (f : A → B) xs → S.map f xs ≡ Z.map f xs
-    map f []       = refl
-    map f (x ∷ xs) = cong (f x ∷_) (map f xs)
+module L where
+  map : ∀ {a b} {A : Set a} {B : Set b} (f : A → B) xs → S.map f xs ≡ Z.map f xs
+  map f []       = refl
+  map f (x ∷ xs) = cong (f x ∷_) (map f xs)
 
-    cm : ∀ {a b} {A : Set a} {B : Set b} (f g : A → List B) → (∀ x → f x ≡ g x) →
-         ∀ xs → S.concatMap f xs ≡ Z.concatMap g xs
-    cm f g e []       = refl
-    cm f g e (x ∷ xs) = cong₂ _++_ (e x) (cm f g e xs)
+  cm : ∀ {a b} {A : Set a} {B : Set b} (f g : A → List B) → (∀ x → f x ≡ g x) →
+       ∀ xs → S.concatMap f xs ≡ Z.concatMap g xs
+  cm f g e []       = refl
+  cm f g e (x ∷ xs) = cong₂ _++_ (e x) (cm f g e xs)
 
-    all-ext : ∀ {a} {A : Set a} (p q : A → Bool) → (∀ x → p x ≡ q x) → ∀ xs → all p xs ≡ all q xs
-    all-ext p q e []       = refl
-    all-ext p q e (x ∷ xs) = cong₂ _∧_ (e x) (all-ext p q e xs)
+  all-ext : ∀ {a} {A : Set a} (p q : A → Bool) → (∀ x → p x ≡ q x) → ∀ xs → all p xs ≡ all q xs
+  all-ext p q e []       = refl
+  all-ext p q e (x ∷ xs) = cong₂ _∧_ (e x) (all-ext p q e xs)
 
-    any : ∀ {a} {A : Set a} (p q : A → Bool) → (∀ x → p x ≡ q x) → ∀ xs → S.any p xs ≡ Z.any q xs
-    any p q e []       = refl
-    any p q e (x ∷ xs) = cong₂ _∨_ (e x) (any p q e xs)
+  any : ∀ {a} {A : Set a} (p q : A → Bool) → (∀ x → p x ≡ q x) → ∀ xs → S.any p xs ≡ Z.any q xs
+  any p q e []       = refl
+  any p q e (x ∷ xs) = cong₂ _∨_ (e x) (any p q e xs)
 
-    upto : ∀ n → S.upto n ≡ Z.upto n
-    upto zero    = refl
-    upto (suc n) = cong (_++ (suc n ∷ [])) (upto n)
+  upto : ∀ n → S.upto n ≡ Z.upto n
+  upto zero    = refl
+  upto (suc n) = cong (_++ (suc n ∷ [])) (upto n)
 
-    sumL : ∀ xs → S.sumL xs ≡ Z.sumL xs
-    sumL []       = refl
-    sumL (x ∷ xs) = cong (x +_) (sumL xs)
+  sumL : ∀ xs → S.sumL xs ≡ Z.sumL xs
+  sumL []       = refl
+  sumL (x ∷ xs) = cong (x +_) (sumL xs)
 
-    maxL : ∀ xs → S.maxL xs ≡ Z.maxL xs
-    maxL []       = refl
-    maxL (x ∷ xs) = cong (max x) (maxL xs)
+  maxL : ∀ xs → S.maxL xs ≡ Z.maxL xs
+  maxL []       = refl
+  maxL (x ∷ xs) = cong (max x) (maxL xs)
 
-    odd : ∀ n → S.odd n ≡ Z.odd n
-    odd zero    = refl
-    odd (suc n) = cong not (odd n)
+  odd : ∀ n → S.odd n ≡ Z.odd n
+  odd zero    = refl
+  odd (suc n) = cong not (odd n)
 
-    lengthN : ∀ xs → S.lengthN xs ≡ Z.lengthN xs
-    lengthN []       = refl
-    lengthN (_ ∷ xs) = cong suc (lengthN xs)
+  lengthN : ∀ xs → S.lengthN xs ≡ Z.lengthN xs
+  lengthN []       = refl
+  lengthN (_ ∷ xs) = cong suc (lengthN xs)
 
-    dropLast : ∀ xs → S.dropLast xs ≡ Z.dropLast xs
-    dropLast []           = refl
-    dropLast (x ∷ [])     = refl
-    dropLast (x ∷ y ∷ ys) = cong (x ∷_) (dropLast (y ∷ ys))
+  dropLast : ∀ xs → S.dropLast xs ≡ Z.dropLast xs
+  dropLast []           = refl
+  dropLast (x ∷ [])     = refl
+  dropLast (x ∷ y ∷ ys) = cong (x ∷_) (dropLast (y ∷ ys))
 
-    drop1 : ∀ xs → S.drop1 xs ≡ Z.drop1 xs
-    drop1 []       = refl
-    drop1 (_ ∷ xs) = dropLast xs
+  drop1 : ∀ xs → S.drop1 xs ≡ Z.drop1 xs
+  drop1 []       = refl
+  drop1 (_ ∷ xs) = dropLast xs
 
-    posOf : ∀ n xs → S.posOf n xs ≡ Z.posOf n xs
-    posOf n []       = refl
-    posOf n (m ∷ ms) rewrite posOf n ms = refl
+  posOf : ∀ n xs → S.posOf n xs ≡ Z.posOf n xs
+  posOf n []       = refl
+  posOf n (m ∷ ms) rewrite posOf n ms = refl
 
-    firstL : ∀ xs → S.firstL xs ≡ Z.firstL xs
-    firstL []      = refl
-    firstL (x ∷ _) = refl
+  firstL : ∀ xs → S.firstL xs ≡ Z.firstL xs
+  firstL []      = refl
+  firstL (x ∷ _) = refl
 
-    lastL : ∀ xs → S.lastL xs ≡ Z.lastL xs
-    lastL []           = refl
-    lastL (x ∷ [])     = refl
-    lastL (_ ∷ y ∷ ys) = lastL (y ∷ ys)
+  lastL : ∀ xs → S.lastL xs ≡ Z.lastL xs
+  lastL []           = refl
+  lastL (x ∷ [])     = refl
+  lastL (_ ∷ y ∷ ys) = lastL (y ∷ ys)
 
-    prod1 : ∀ xs ys → S.prod1 xs ys ≡ Z.prod1 xs ys
-    prod1 xs ys = cm _ _ (λ x → map (x ∷_) ys) xs
+  prod1 : ∀ xs ys → S.prod1 xs ys ≡ Z.prod1 xs ys
+  prod1 xs ys = cm _ _ (λ x → map (x ∷_) ys) xs
 
-    prodT : ∀ xs ys → S.prodT xs ys ≡ Z.prodT xs ys
-    prodT xs ys = cm _ _ (λ x → map (x ++_) ys) xs
+  prodT : ∀ xs ys → S.prodT xs ys ≡ Z.prodT xs ys
+  prodT xs ys = cm _ _ (λ x → map (x ++_) ys) xs
 
-    nth : ∀ n xs → S.nth n xs ≡ Z.nth n xs
-    nth _       []       = refl
-    nth zero    (x ∷ _)  = refl
-    nth (suc n) (_ ∷ xs) = nth n xs
+  nth : ∀ n xs → S.nth n xs ≡ Z.nth n xs
+  nth _       []       = refl
+  nth zero    (x ∷ _)  = refl
+  nth (suc n) (_ ∷ xs) = nth n xs
 
-    Ftuple : ∀ tops ws → S.Ftuple tops ws ≡ Z.Ftuple tops ws
-    Ftuple tops []       = refl
-    Ftuple tops (w ∷ ws) rewrite nth w tops | Ftuple tops ws = prodT (Z.nth w tops) (Z.Ftuple tops ws)
+  Ftuple : ∀ tops ws → S.Ftuple tops ws ≡ Z.Ftuple tops ws
+  Ftuple tops []       = refl
+  Ftuple tops (w ∷ ws) rewrite nth w tops | Ftuple tops ws = prodT (Z.nth w tops) (Z.Ftuple tops ws)
 
-    applyF : ∀ tops C → S.applyF tops C ≡ Z.applyF tops C
-    applyF tops C = cm _ _ (Ftuple tops) C
+  applyF : ∀ tops C → S.applyF tops C ≡ Z.applyF tops C
+  applyF tops C = cm _ _ (Ftuple tops) C
 
 ------------------------------------------------------------------------
 -- Cells and homs.
@@ -152,54 +152,53 @@ cHs (h ∷ hs) = cH h ∷ cHs hs
 ιE : Nat × P.Ty → Nat × Ty
 ιE (v , A) = v , ιTy A
 
-private
-  map-++ : ∀ {a b} {A : Set a} {B : Set b} (f : A → B) xs ys → S.map f (xs ++ ys) ≡ S.map f xs ++ S.map f ys
-  map-++ f []       ys = refl
-  map-++ f (x ∷ xs) ys = cong (f x ∷_) (map-++ f xs ys)
+map-++ : ∀ {a b} {A : Set a} {B : Set b} (f : A → B) xs ys → S.map f (xs ++ ys) ≡ S.map f xs ++ S.map f ys
+map-++ f []       ys = refl
+map-++ f (x ∷ xs) ys = cong (f x ∷_) (map-++ f xs ys)
 
-  if-≡ : ∀ {a b} {A : Set a} {B : Set b} (f : A → B) c x y → f (if c then x else y) ≡ (if c then f x else f y)
-  if-≡ f true  x y = refl
-  if-≡ f false x y = refl
+if-≡ : ∀ {a b} {A : Set a} {B : Set b} (f : A → B) c x y → f (if c then x else y) ≡ (if c then f x else f y)
+if-≡ f true  x y = refl
+if-≡ f false x y = refl
 
-  lvl-cEs : ∀ cs → S.map S.lvl (cEs cs) ≡ Z.map Z.lvl cs
-  lvl-cEs []       = refl
-  lvl-cEs (c ∷ cs) = cong (Z.lvl c ∷_) (lvl-cEs cs)
+lvl-cEs : ∀ cs → S.map S.lvl (cEs cs) ≡ Z.map Z.lvl cs
+lvl-cEs []       = refl
+lvl-cEs (c ∷ cs) = cong (Z.lvl c ∷_) (lvl-cEs cs)
 
-  cEs-++ : ∀ xs ys → cEs (xs ++ ys) ≡ cEs xs ++ cEs ys
-  cEs-++ []       ys = refl
-  cEs-++ (x ∷ xs) ys = cong (cE x ∷_) (cEs-++ xs ys)
+cEs-++ : ∀ xs ys → cEs (xs ++ ys) ≡ cEs xs ++ cEs ys
+cEs-++ []       ys = refl
+cEs-++ (x ∷ xs) ys = cong (cE x ∷_) (cEs-++ xs ys)
 
-  mmT : Maybe (P.Tm × P.Tm) → Maybe (Tm × Tm)
-  mmT nothing        = nothing
-  mmT (just (a , b)) = just (ιTm a , ιTm b)
+mmT : Maybe (P.Tm × P.Tm) → Maybe (Tm × Tm)
+mmT nothing        = nothing
+mmT (just (a , b)) = just (ιTm a , ιTm b)
 
-  endsTy-ι : ∀ A → S.endsTy (ιTy A) ≡ mmT (Z.endsTy A)
-  endsTy-ι P.⋆                       = refl
-  endsTy-ι (P.arr P.⋆ a b)           = refl
-  endsTy-ι (P.arr (P.arr A s t) _ _) = endsTy-ι (P.arr A s t)
+endsTy-ι : ∀ A → S.endsTy (ιTy A) ≡ mmT (Z.endsTy A)
+endsTy-ι P.⋆                       = refl
+endsTy-ι (P.arr P.⋆ a b)           = refl
+endsTy-ι (P.arr (P.arr A s t) _ _) = endsTy-ι (P.arr A s t)
 
-  varLvl-ι : ∀ t → S.varLvl (ιTm t) ≡ Z.varLvl t
-  varLvl-ι (P.var i)     = refl
-  varLvl-ι (P.coh _ _ _) = refl
-  varLvl-ι (P.cst ())
+varLvl-ι : ∀ t → S.varLvl (ιTm t) ≡ Z.varLvl t
+varLvl-ι (P.var i)     = refl
+varLvl-ι (P.coh _ _ _) = refl
+varLvl-ι (P.cst ())
 
-  isVarAt-ι : ∀ t n → S.isVarAt (ιTm t) n ≡ Z.isVarAt t n
-  isVarAt-ι (P.var i)     n = refl
-  isVarAt-ι (P.coh _ _ _) n = refl
-  isVarAt-ι (P.cst ())    n
+isVarAt-ι : ∀ t n → S.isVarAt (ιTm t) n ≡ Z.isVarAt t n
+isVarAt-ι (P.var i)     n = refl
+isVarAt-ι (P.coh _ _ _) n = refl
+isVarAt-ι (P.cst ())    n
 
-  elBdry-ι : ∀ A → S.elBdry (ιTy A) ≡ Z.elBdry A
-  elBdry-ι P.⋆                                         = refl
-  elBdry-ι (P.arr P.⋆ _ _)                             = refl
-  elBdry-ι (P.arr (P.arr _ _ _) (P.var s) (P.var t))     = refl
-  elBdry-ι (P.arr (P.arr _ _ _) (P.var s) (P.coh _ _ _)) = refl
-  elBdry-ι (P.arr (P.arr _ _ _) (P.var s) (P.cst ()))
-  elBdry-ι (P.arr (P.arr _ _ _) (P.coh _ _ _) _)         = refl
-  elBdry-ι (P.arr (P.arr _ _ _) (P.cst ()) _)
+elBdry-ι : ∀ A → S.elBdry (ιTy A) ≡ Z.elBdry A
+elBdry-ι P.⋆                                         = refl
+elBdry-ι (P.arr P.⋆ _ _)                             = refl
+elBdry-ι (P.arr (P.arr _ _ _) (P.var s) (P.var t))     = refl
+elBdry-ι (P.arr (P.arr _ _ _) (P.var s) (P.coh _ _ _)) = refl
+elBdry-ι (P.arr (P.arr _ _ _) (P.var s) (P.cst ()))
+elBdry-ι (P.arr (P.arr _ _ _) (P.coh _ _ _) _)         = refl
+elBdry-ι (P.arr (P.arr _ _ _) (P.cst ()) _)
 
-  isStar-ι : ∀ A → S.isStar (ιTy A) ≡ Z.isStar A
-  isStar-ι P.⋆           = refl
-  isStar-ι (P.arr _ _ _) = refl
+isStar-ι : ∀ A → S.isStar (ιTy A) ≡ Z.isStar A
+isStar-ι P.⋆           = refl
+isStar-ι (P.arr _ _ _) = refl
 
 entries-ι : ∀ Γ → S.entries (ιCtx Γ) ≡ S.map ιE (Z.entries Γ)
 entries-ι P.ε       = refl
@@ -215,15 +214,14 @@ objs-ι Γ rewrite entries-ι Γ = go (Z.entries Γ)
   ... | true  = cong (v ∷_) (go es)
   ... | false = go es
 
-private
-  mkEl-ι : ∀ os e → S.mkEl os (ιE e) ≡ cEs (Z.mkEl os e)
-  mkEl-ι os (v , A) with Z.endsTy A | endsTy-ι A
-  ... | nothing      | e rewrite e = refl
-  ... | just (a , b) | e rewrite e | varLvl-ι b with Z.varLvl b
-  ...   | nothing = refl
-  ...   | just b′ with S.posOf b′ os | Z.posOf b′ os | L.posOf b′ os
-  ...     | nothing | .nothing | refl = refl
-  ...     | just k  | .(just k) | refl rewrite dim-ι A | elBdry-ι A = refl
+mkEl-ι : ∀ os e → S.mkEl os (ιE e) ≡ cEs (Z.mkEl os e)
+mkEl-ι os (v , A) with Z.endsTy A | endsTy-ι A
+... | nothing      | e rewrite e = refl
+... | just (a , b) | e rewrite e | varLvl-ι b with Z.varLvl b
+...   | nothing = refl
+...   | just b′ with S.posOf b′ os | Z.posOf b′ os | L.posOf b′ os
+...     | nothing | .nothing | refl = refl
+...     | just k  | .(just k) | refl rewrite dim-ι A | elBdry-ι A = refl
 
 cells-ι : ∀ Γ → S.cells (ιCtx Γ) ≡ cEs (Z.cells Γ)
 cells-ι Γ rewrite objs-ι Γ | entries-ι Γ = go (Z.entries Γ)
@@ -233,22 +231,21 @@ cells-ι Γ rewrite objs-ι Γ | entries-ι Γ = go (Z.entries Γ)
   go (e ∷ es) rewrite mkEl-ι (Z.objs Γ) e | go es
                     | cEs-++ (Z.mkEl (Z.objs Γ) e) (Z.concatMap (Z.mkEl (Z.objs Γ)) es) = refl
 
-private
-  filter-cE : ∀ (p : S.El → Bool) (q : Z.El → Bool) → (∀ c → p (cE c) ≡ q c) →
-              ∀ cs → filter p (cEs cs) ≡ cEs (filter q cs)
-  filter-cE p q e []       = refl
-  filter-cE p q e (c ∷ cs) =
-    trans (cong₂ (λ b X → if b then cE c ∷ X else X) (e c) (filter-cE p q e cs))
-          (sym (if-≡ cEs (q c) (c ∷ filter q cs) (filter q cs)))
+filter-cE : ∀ (p : S.El → Bool) (q : Z.El → Bool) → (∀ c → p (cE c) ≡ q c) →
+            ∀ cs → filter p (cEs cs) ≡ cEs (filter q cs)
+filter-cE p q e []       = refl
+filter-cE p q e (c ∷ cs) =
+  trans (cong₂ (λ b X → if b then cE c ∷ X else X) (e c) (filter-cE p q e cs))
+        (sym (if-≡ cEs (q c) (c ∷ filter q cs) (filter q cs)))
 
-  maxL-cE : ∀ cs → S.maxL (S.map S.hdim (cEs cs)) ≡ Z.maxL (Z.map Z.hdim cs)
-  maxL-cE []       = refl
-  maxL-cE (c ∷ cs) = cong (max (Z.hdim c)) (maxL-cE cs)
+maxL-cE : ∀ cs → S.maxL (S.map S.hdim (cEs cs)) ≡ Z.maxL (Z.map Z.hdim cs)
+maxL-cE []       = refl
+maxL-cE (c ∷ cs) = cong (max (Z.hdim c)) (maxL-cE cs)
 
-  homAt-ι : ∀ Γ k → S.homAt (ιCtx Γ) k ≡ cH (Z.homAt Γ k)
-  homAt-ι Γ k rewrite cells-ι Γ
-                    | filter-cE (λ c → S.hom c ==ℕ k) (λ c → Z.hom c ==ℕ k) (λ _ → refl) (Z.cells Γ)
-                    | maxL-cE (filter (λ c → Z.hom c ==ℕ k) (Z.cells Γ)) = refl
+homAt-ι : ∀ Γ k → S.homAt (ιCtx Γ) k ≡ cH (Z.homAt Γ k)
+homAt-ι Γ k rewrite cells-ι Γ
+                  | filter-cE (λ c → S.hom c ==ℕ k) (λ c → Z.hom c ==ℕ k) (λ _ → refl) (Z.cells Γ)
+                  | maxL-cE (filter (λ c → Z.hom c ==ℕ k) (Z.cells Γ)) = refl
 
 homs-ι : ∀ Γ → S.homs (ιCtx Γ) ≡ cHs (Z.homs Γ)
 homs-ι Γ =
@@ -269,14 +266,13 @@ dimK-ι (h ∷ hs) = cong (Z.hd h +_) (dimK-ι hs)
 ------------------------------------------------------------------------
 -- Tables.
 
-private
-  any-hits : ∀ i sg c cs → S.any (S.hitsP i sg (cE c)) (cEs cs) ≡ Z.any (Z.hitsP i sg c) cs
-  any-hits i sg c []       = refl
-  any-hits i sg c (w ∷ ws) = cong (Z.hitsP i sg c w ∨_) (any-hits i sg c ws)
+any-hits : ∀ i sg c cs → S.any (S.hitsP i sg (cE c)) (cEs cs) ≡ Z.any (Z.hitsP i sg c) cs
+any-hits i sg c []       = refl
+any-hits i sg c (w ∷ ws) = cong (Z.hitsP i sg c w ∨_) (any-hits i sg c ws)
 
-  lvl-filter : ∀ (p : S.El → Bool) (q : Z.El → Bool) → (∀ c → p (cE c) ≡ q c) →
-               ∀ cs → S.map S.lvl (filter p (cEs cs)) ≡ Z.map Z.lvl (filter q cs)
-  lvl-filter p q e cs = trans (cong (S.map S.lvl) (filter-cE p q e cs)) (lvl-cEs (filter q cs))
+lvl-filter : ∀ (p : S.El → Bool) (q : Z.El → Bool) → (∀ c → p (cE c) ≡ q c) →
+             ∀ cs → S.map S.lvl (filter p (cEs cs)) ≡ Z.map Z.lvl (filter q cs)
+lvl-filter p q e cs = trans (cong (S.map S.lvl) (filter-cE p q e cs)) (lvl-cEs (filter q cs))
 
 piece-ι : ∀ h i sg → S.piece (cH h) i sg ≡ Z.piece h i sg
 piece-ι h i sg with i ==ℕ Z.hd h
@@ -310,36 +306,35 @@ topT-ι hs rewrite dimK-ι hs = chainT-ι true (Z.dimK hs) hs
 ------------------------------------------------------------------------
 -- The face order and covers.
 
-private
-  mmE : Maybe Z.El → Maybe S.El
-  mmE nothing  = nothing
-  mmE (just c) = just (cE c)
+mmE : Maybe Z.El → Maybe S.El
+mmE nothing  = nothing
+mmE (just c) = just (cE c)
 
-  findEl-ι : ∀ n cs → S.findEl n (cEs cs) ≡ mmE (Z.findEl n cs)
-  findEl-ι n []       = refl
-  findEl-ι n (c ∷ cs) =
-    trans (cong (λ X → if Z.lvl c ==ℕ n then just (cE c) else X) (findEl-ι n cs))
-          (sym (if-≡ mmE (Z.lvl c ==ℕ n) (just c) (Z.findEl n cs)))
+findEl-ι : ∀ n cs → S.findEl n (cEs cs) ≡ mmE (Z.findEl n cs)
+findEl-ι n []       = refl
+findEl-ι n (c ∷ cs) =
+  trans (cong (λ X → if Z.lvl c ==ℕ n then just (cE c) else X) (findEl-ι n cs))
+        (sym (if-≡ mmE (Z.lvl c ==ℕ n) (just c) (Z.findEl n cs)))
 
-  bdEl-ι : ∀ cs w → S.bdEl (cEs cs) w ≡ Z.bdEl cs w
-  bdEl-ι cs w rewrite findEl-ι w cs with Z.findEl w cs
-  ... | nothing = refl
-  ... | just c  = refl
+bdEl-ι : ∀ cs w → S.bdEl (cEs cs) w ≡ Z.bdEl cs w
+bdEl-ι cs w rewrite findEl-ι w cs with Z.findEl w cs
+... | nothing = refl
+... | just c  = refl
 
-  mutual
-    leqL-ι : ∀ cs n a b → S.leqL (cEs cs) n a b ≡ Z.leqL cs n a b
-    leqL-ι cs zero    a b = refl
-    leqL-ι cs (suc n) a b rewrite bdEl-ι cs b = cong ((a ==ℕ b) ∨_) (leqAny-ι cs n a (Z.bdEl cs b))
+mutual
+  leqL-ι : ∀ cs n a b → S.leqL (cEs cs) n a b ≡ Z.leqL cs n a b
+  leqL-ι cs zero    a b = refl
+  leqL-ι cs (suc n) a b rewrite bdEl-ι cs b = cong ((a ==ℕ b) ∨_) (leqAny-ι cs n a (Z.bdEl cs b))
 
-    leqAny-ι : ∀ cs n a bs → S.leqAny (cEs cs) n a bs ≡ Z.leqAny cs n a bs
-    leqAny-ι cs n a []       = refl
-    leqAny-ι cs n a (c ∷ bs) = cong₂ _∨_ (leqL-ι cs n a c) (leqAny-ι cs n a bs)
+  leqAny-ι : ∀ cs n a bs → S.leqAny (cEs cs) n a bs ≡ Z.leqAny cs n a bs
+  leqAny-ι cs n a []       = refl
+  leqAny-ι cs n a (c ∷ bs) = cong₂ _∨_ (leqL-ι cs n a c) (leqAny-ι cs n a bs)
 
-  leqT-ι : ∀ cs n x r → S.leqT (cEs cs) n x r ≡ Z.leqT cs n x r
-  leqT-ι cs n []      []      = refl
-  leqT-ι cs n []      (_ ∷ _) = refl
-  leqT-ι cs n (_ ∷ _) []      = refl
-  leqT-ι cs n (a ∷ x) (b ∷ y) = cong₂ _∧_ (leqL-ι cs n a b) (leqT-ι cs n x y)
+leqT-ι : ∀ cs n x r → S.leqT (cEs cs) n x r ≡ Z.leqT cs n x r
+leqT-ι cs n []      []      = refl
+leqT-ι cs n []      (_ ∷ _) = refl
+leqT-ι cs n (_ ∷ _) []      = refl
+leqT-ι cs n (a ∷ x) (b ∷ y) = cong₂ _∧_ (leqL-ι cs n a b) (leqT-ι cs n x y)
 
 covers-ι : ∀ Γ X Y → S.covers (ιCtx Γ) X Y ≡ Z.covers Γ X Y
 covers-ι Γ X Y =
@@ -363,29 +358,28 @@ endsOK-ι Γ A with Z.endsTy A | endsTy-ι A
 ------------------------------------------------------------------------
 -- Supports and the side condition.
 
-private
-  dimKΓ : ∀ Γ → S.dimK (S.homs (ιCtx Γ)) ≡ Z.dimK (Z.homs Γ)
-  dimKΓ Γ = trans (cong S.dimK (homs-ι Γ)) (dimK-ι (Z.homs Γ))
+dimKΓ : ∀ Γ → S.dimK (S.homs (ιCtx Γ)) ≡ Z.dimK (Z.homs Γ)
+dimKΓ Γ = trans (cong S.dimK (homs-ι Γ)) (dimK-ι (Z.homs Γ))
 
-  topTΓ : ∀ Γ → S.topT (S.homs (ιCtx Γ)) ≡ Z.topT (Z.homs Γ)
-  topTΓ Γ = trans (cong S.topT (homs-ι Γ)) (topT-ι (Z.homs Γ))
+topTΓ : ∀ Γ → S.topT (S.homs (ιCtx Γ)) ≡ Z.topT (Z.homs Γ)
+topTΓ Γ = trans (cong S.topT (homs-ι Γ)) (topT-ι (Z.homs Γ))
 
-  objι : ∀ (f : List Nat → Nat) (g : List Nat → Nat) → (∀ xs → f xs ≡ g xs) → ∀ Γ x →
-         S.isVarAt (ιTm x) (f (S.objs (ιCtx Γ))) ≡ Z.isVarAt x (g (Z.objs Γ))
-  objι f g fg Γ x = trans (cong (λ os → S.isVarAt (ιTm x) (f os)) (objs-ι Γ))
-                          (trans (cong (S.isVarAt (ιTm x)) (fg (Z.objs Γ))) (isVarAt-ι x (g (Z.objs Γ))))
+objι : ∀ (f : List Nat → Nat) (g : List Nat → Nat) → (∀ xs → f xs ≡ g xs) → ∀ Γ x →
+       S.isVarAt (ιTm x) (f (S.objs (ιCtx Γ))) ≡ Z.isVarAt x (g (Z.objs Γ))
+objι f g fg Γ x = trans (cong (λ os → S.isVarAt (ιTm x) (f os)) (objs-ι Γ))
+                        (trans (cong (S.isVarAt (ιTm x)) (fg (Z.objs Γ))) (isVarAt-ι x (g (Z.objs Γ))))
 
-  sdF : ∀ Θ {X X′} → X ≡ X′ →
-        S.sameDown (ιCtx Θ) X (S.fullT (S.homs (ιCtx Θ))) ≡ Z.sameDown Θ X′ (Z.fullT (Z.homs Θ))
-  sdF Θ {X′ = X′} e =
-    trans (cong₂ (S.sameDown (ιCtx Θ)) e (trans (cong S.fullT (homs-ι Θ)) (fullT-ι (Z.homs Θ))))
-          (sameDown-ι Θ X′ (Z.fullT (Z.homs Θ)))
+sdF : ∀ Θ {X X′} → X ≡ X′ →
+      S.sameDown (ιCtx Θ) X (S.fullT (S.homs (ιCtx Θ))) ≡ Z.sameDown Θ X′ (Z.fullT (Z.homs Θ))
+sdF Θ {X′ = X′} e =
+  trans (cong₂ (S.sameDown (ιCtx Θ)) e (trans (cong S.fullT (homs-ι Θ)) (fullT-ι (Z.homs Θ))))
+        (sameDown-ι Θ X′ (Z.fullT (Z.homs Θ)))
 
-  sdB : ∀ sg Θ {X X′} → X ≡ X′ →
-        S.sameDown (ιCtx Θ) X (S.bdryT sg (S.homs (ιCtx Θ))) ≡ Z.sameDown Θ X′ (Z.bdryT sg (Z.homs Θ))
-  sdB sg Θ {X′ = X′} e =
-    trans (cong₂ (S.sameDown (ιCtx Θ)) e (trans (cong (S.bdryT sg) (homs-ι Θ)) (bdryT-ι sg (Z.homs Θ))))
-          (sameDown-ι Θ X′ (Z.bdryT sg (Z.homs Θ)))
+sdB : ∀ sg Θ {X X′} → X ≡ X′ →
+      S.sameDown (ιCtx Θ) X (S.bdryT sg (S.homs (ιCtx Θ))) ≡ Z.sameDown Θ X′ (Z.bdryT sg (Z.homs Θ))
+sdB sg Θ {X′ = X′} e =
+  trans (cong₂ (S.sameDown (ιCtx Θ)) e (trans (cong (S.bdryT sg) (homs-ι Θ)) (bdryT-ι sg (Z.homs Θ))))
+        (sameDown-ι Θ X′ (Z.bdryT sg (Z.homs Θ)))
 
 mutual
   topS-ι : ∀ t → S.topS (ιTm t) ≡ Z.topS t

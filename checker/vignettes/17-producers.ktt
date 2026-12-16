@@ -1,0 +1,182 @@
+-- Vignette 17. The settled surface's producers (ledger S73(a),
+-- notes/surface-decisions.md §10 F1): holes `?` filled at their type
+-- (Q5.1 C, Q9.4 B), lifts by pattern matching with β inserted (Q7.2 B),
+-- families by recursion over a discrete colimit, elaborated to DESC₀ (Q9.3 B).
+-- Each producer is untrusted: its output is an ordinary kernel term that
+-- the kernel re-checks, so every check below is a kernel verdict.
+import "prelude.ktt"
+
+let top := Lim{ | }
+
+-- ---------------------------------------------------------------------------
+-- Holes filled by one coherence head (the globular filler's output).
+
+check "an associator as a hole" (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+  : comp(comp(f, g), h) -> comp(f, comp(g, h)) := ?
+check "a unitor as a hole" (x y : *) (f : x -> y) : comp(id(x), f) -> f := ?
+-- a loop: the same variable at several positions of the pasting context
+check "associator at a loop" (x : *) (f : x -> x)
+  : comp(comp(f, f), f) -> comp(f, comp(f, f)) := ?
+check "a 3-cell between two 2-cell composites" (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp(vcomp(a, b), c) -> vcomp(a, vcomp(b, c)) := ?
+-- holes inside arguments: the other arguments and the expected type fix
+-- their types (here the two re-bracketings around a given cell)
+check "holes around a cell" (x y : *) (f : x -> y) (z : *) (g h : y -> z) (a : g -> h) (w : *) (k : z -> w)
+  : comp(comp(f, g), k) -> comp(f, comp(h, k))
+  := vcomp3(?, whiskL(f, whiskR(a, k)), ?)
+
+-- a hole in an argument of a let definition: the parameters are solved from
+-- the other arguments and the expected type
+let then {x y : *} {f g : x -> y} (a : f -> g) {h : x -> y} (b : g -> h) := vcomp(a, b)
+check "a hole in a let's argument" (x y : *) (f : x -> y) (g : x -> y) (b : comp(id(x), f) -> g)
+  : f -> g := then(?, b)
+-- inv_l reverses the expected type
+check "a hole under inv_l" (x y : *) (f : x -> y) : f -> comp(id(x), f) := inv_l(?)
+
+-- ---------------------------------------------------------------------------
+-- RC's one-head output (operation case): the naturality cell of a
+-- transformation at an element arrow is the interchanger, in its lax
+-- direction (vignette 02).
+let first_b {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskL(f, b), whiskR(a, g'))
+let first_a {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskR(a, g), whiskL(f', b))
+check "lax naturality as a hole" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G)
+  : first_b(u, al) -> first_a(u, al) := ?
+-- the other direction is not a coherence; with α pseudo it is the inverse
+-- of the one above, which (PS-fac) allows
+fail "the reverse of lax naturality is not a hole" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G)
+  : first_a(u, al) -> first_b(u, al) := ?
+check "pseudo naturality as a hole" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G)^ps
+  : first_a(u, al) -> first_b(u, al) := ?
+-- no horizontal composite: the two ends have different normal forms
+fail "no hole for a horizontal composite" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : comp(f, g) -> comp(f', g') := ?
+-- a composite argument: the one-head generalisation keeps the maximal
+-- subterms common to both sides whole (T₁'s retry, checker thread b5187ef),
+-- so vcomp(al, be), whose support F → G → F is not a pasting context, is one
+-- variable of the head
+check "a composite argument, one head" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G) (be : G -> F)
+  : first_b(u, vcomp(al, be)) -> first_a(u, vcomp(al, be)) := ?
+-- a named coherence (Q5.1 C) gives the same term when it is declared
+coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : first_b(a, b) -> first_a(a, b)
+check "the hole is ich at that argument" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G) (be : G -> F)
+  : first_b(u, vcomp(al, be)) -> first_a(u, vcomp(al, be)) := ich(u, vcomp(al, be))
+fail "different normal forms" (x y : *) (f g : x -> y) : f -> g := ?
+
+-- ---------------------------------------------------------------------------
+-- Lifts by pattern matching (Q7.2): the values on the operations, in any
+-- order; the carrier is read off the type. The elaboration is rec.
+let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+let zero : top -> N := Lam(N; top; z)
+let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
+
+let add (m : top -> N) : N -> N := match N { s => succ | z => m }
+check "match is rec" (m : top -> N) : add(m) -> rec(N; N, m, succ) := id2(add(m))
+let plus (m n : top -> N) : top -> N := comp(n, add(m))
+
+-- β inserted: the computation rules are holes; the filler contracts the
+-- redexes Lam(N; W; c) ; rec(N; …) and re-brackets in between
+check "m + 0 ⇒ m" (m : top -> N) : comp(zero, add(m)) -> m := ?
+check "(m + _) ∘ succ ⇒ succ ∘ (m + _)" (m : top -> N) : comp(succ, add(m)) -> comp(add(m), succ) := ?
+check "2 + 2 ⇒ 4, one step" (m : top -> N)
+  : comp(comp(zero, succ), add(m)) -> comp(comp(zero, add(m)), succ) := ?
+let two : top -> N := comp(comp(zero, succ), succ)
+check "m + 2 ⇒ succ(succ(m))" (m : top -> N) : plus(m, two) -> comp(comp(m, succ), succ) := ?
+check "2 + 2 ⇒ 4" : plus(two, two) -> comp(comp(two, succ), succ) := ?
+-- the filler also rewrites the right-hand side, with β′
+check "both sides reduce" (m : top -> N) : comp(m, succ) -> comp(comp(zero, add(m)), succ) := ?
+fail "m + 1 is not m" (m : top -> N) : plus(m, comp(zero, succ)) -> m := ?
+
+-- a lift with a cell constructor: the value at the loop is a 2-cell
+let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
+let base : top -> S := Lam(S; top; b)
+let srec (A : *) (a : top -> A) (p : a -> a) : S -> A := match S { b => a | l => p }
+check "β at the point, inserted" (A : *) (a : top -> A) (p : a -> a) : comp(base, srec(A, a, p)) -> a := ?
+
+-- the same context declared again with other names is the same object
+-- (Q7.1, vignette 10), so a match takes its clause names from the
+-- declaration it names
+let N2 := Mu{ (Y : *) (o : top -> Y) (t : Y -> Y) }
+let conv : N2 -> N := match N2 { o => zero | t => succ }
+check "ℕ₂ → ℕ is rec" : conv -> rec(N; N, zero, succ) := id2(conv)
+
+-- a clause value may itself be a hole, at the type its operation fixes:
+-- the map ℕ → ⊤ has identities as values
+let bang : N -> top := match N { z => ? | s => ? }
+check "the values are identities" : bang -> rec(N; top, id(top), id(top)) := id2(bang)
+
+-- ---------------------------------------------------------------------------
+-- Holes inside BREP formers: η's map (read off the expected type), the legs and cells of Λ on cells over
+-- a limit, and the body of Λ on cells under an initial model's binder get
+-- their types from the former's typing rule.
+
+-- vignette 4's swap ; swap ⇒ id with every coherence a hole (and β on paths
+-- inside each leg)
+let prod (A B : *) := Lim{ (a b : *) | A, B }
+let swap (A B : *) : prod(A, B) -> prod(B, A)
+  := Lam(prod(B, A); prod(A, B); pi(prod(A, B); b), pi(prod(A, B); a))
+check "swap ; swap ⇒ id, with holes" (A B : *) : comp(swap(A, B), swap(B, A)) -> id(prod(A, B))
+  := vcomp3(
+       eta'(prod(A, B); ?),
+       LamC(prod(A, B); prod(A, B);
+         comp(comp(swap(A, B), swap(B, A)), pi(prod(A, B); a)), comp(comp(swap(A, B), swap(B, A)), pi(prod(A, B); b));
+         comp(?, pi(prod(A, B); a)), comp(?, pi(prod(A, B); b));
+         ?, ?),
+       eta(prod(A, B); ?))
+
+-- vignette 5's step 3 (the leg at the generic model is the identity) with
+-- the unitor under the binder and η's map as holes (η's map is the end of
+-- the composite the expected type fixes; the unitor's type then follows)
+let gen : N -> N := rec(N; N, zero, succ)
+check "gen ⇒ id, with holes" : gen -> id(N)
+  := vcomp(vcomp(eta'(N; gen),
+                 LamC(N; N; cone(N; N, zero, succ; X, z, s; rec(N; X, z, s);
+                                 beta(N; X, z, s; top; z),
+                                 beta(N; X, z, s; N; comp(rec(N; X, z, s), s))))),
+           vcomp(LamC(N; N; ?),
+                 eta(N; ?)))
+
+-- ---------------------------------------------------------------------------
+-- Families by recursion (Q9.3 B) on DESC₀'s slice in the checker (discrete
+-- colimits, vignette 16): one clause per operation, giving the fibre (over a
+-- point) or the piece's map. `fam` elaborates to glue; famp, famin, famsq
+-- and famfib are gp, gin, gsq and the comparison, at a piece named by its
+-- operation.
+let pb {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c)^inv (g : b -> c)^inv | A, C, B, F, G }
+let Bool := Mu{ (X : *) (tt ff : top -> X) }
+let true : top -> Bool := Lam(Bool; top; tt)
+let false : top -> Bool := Lam(Bool; top; ff)
+let Code (P Q : *) : * := fam Bool { ff => Q | tt => P }
+check "fam is glue" (P Q : *) : Code(P, Q) -> glue(Bool; P, Lam(top; P; ), Q, Lam(top; Q; )) := id(Code(P, Q))
+check "the family's map" (P Q : *) : Code(P, Q) -> Bool := famp(Code(P, Q))
+check "the fibre over true is P" (P Q : *) : P -> pb(famp(Code(P, Q)), true) := famfib(tt; Code(P, Q))
+check "… with its inverse (DES)" (P Q : *) : pb(famp(Code(P, Q)), false) -> Q := inv_l(famfib(ff; Code(P, Q)))
+check "the square at false" (P Q : *)
+  : comp(famin(ff; Code(P, Q)), famp(Code(P, Q))) -> comp(Lam(top; Q; ), false) := famsq(ff; Code(P, Q))
+-- over a coproduct of groupoids the clauses are the pieces' maps
+let sum (A B : *) := Mu{ (X : *) (l : A -> X) (r : B -> X) }
+check "a family over A ⊔ B by cases" (A B : *)^{grpd 1} (E : *) (u : E -> A) (F : *) (v : F -> B)
+  : pb(famp(fam sum(A, B) { l => u | r => v }), Lam(sum(A, B); A; l)) -> E
+  := inv_l(famfib(l; fam sum(A, B) { l => u | r => v }))
+-- names come from the declaration the expression names, also for a let
+-- with parameters and for an alias that permutes the names (review of PR
+-- 1024): Bool' is Bool, with tt and ff swapped
+let Bool' := Mu{ (Y : *) (ff tt : top -> Y) }
+check "a permuted alias puts each case at its own piece" (P Q : *)
+  : fam Bool' { tt => P | ff => Q } -> glue(Bool; Q, Lam(top; Q; ), P, Lam(top; P; )) := id(fam Bool' { tt => P | ff => Q })
+let sum' (A B : *) := Mu{ (Z : *) (left : A -> Z) (right : B -> Z) }
+check "names of a let with parameters" (A B : *)^{grpd 1} (E : *) (u : E -> A) (F : *) (v : F -> B)
+  : fam sum'(A, B) { right => v | left => u } -> glue(sum(A, B); E, u, F, v) := id(fam sum'(A, B) { left => u | right => v })
+-- negative controls
+fail "a missing case" (P : *) : * := fam Bool { tt => P }
+fail "a fibre where the piece is not a point" (A B : *)^{grpd 1} (E : *) : * := fam sum(A, B) { l => E | r => E }
+fail "over a non-groupoid piece DESC₀'s slice needs a cocartesian structure" (A B : *) (E : *) (u : E -> A) (F : *) (v : F -> B)
+  : * := fam sum(A, B) { l => u | r => v }
+fail "ℕ is not discrete" (P : *) (Q : *) : * := fam N { z => P | s => Q }
+
+-- match errors
+fail "a missing clause" (m : top -> N) : N -> N := match N { z => m }
+fail "a clause of the wrong type" (m : top -> N) : N -> N := match N { z => succ | s => succ }
+fail "match out of a limit" (A : *) : top -> A := match top { }

@@ -1,4 +1,9 @@
 ------------------------------------------------------------------------
+-- Full-support reference (ledger S71): stated over the full-support
+-- side condition (graySide / graySideD) and its mark judgment, not
+-- the spec's kernel (variable form, Gray.MarksBG). Kernel counterpart:
+-- CaTTExp.Gray.DesPresupG (and DesPresupGPure).
+--
 -- Presupposition and substitution for two-tier L with the destructors
 -- of DES, with the Gray mark judgment, over any base signature 𝕊₀.
 --

@@ -209,3 +209,11 @@ module Comprehension (K B : Set)
   vcomp : Tm → Ty → Tm → Tm → Tm
   vcomp e E Z e′ = Cy.rwT (dim E ∸ 1) 0 e E Z e′
 
+  -- The inverse laws of a pair e : X ⇒ Y, e⁻ : Y ⇒ X of n-cells:
+  -- the (n+1)-cell types  e ∗ e⁻ ⇛ 1_X  and  e⁻ ∗ e ⇛ 1_Y  (∗ the
+  -- composite along the (n−1)-boundary, 1 the identity coherence).
+  lawL lawR : Ty → Tm → Tm → Ty
+  lawL (arr A X Y) e e⁻ = arr (arr A X X) (vcomp e (arr A X Y) X e⁻) (idCell X A)
+  lawL ⋆           e e⁻ = ⋆
+  lawR (arr A X Y) e e⁻ = arr (arr A Y Y) (vcomp e⁻ (arr A Y X) Y e) (idCell Y A)
+  lawR ⋆           e e⁻ = ⋆

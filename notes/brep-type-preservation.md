@@ -8,7 +8,7 @@ Let `tr` be `CaTTExp.Binder.BrepInit`'s translation, with uni_y's image taken fr
 
 **Theorem (TP).** Let Δ be a positive map-only telescope: sorts X_k, and operations o : S → X_k where S is a sort or is free of Δ. Suppose Γ ⊢_INIT t : A, where the judgment uses cattSide and the variable mark judgment, and Γ, t, A mention INIT's formers only over such telescopes. Then tr Γ ⊢_BREP+BrepCoh tr t : tr A.
 
-TP is the general form of what the compiled runs check today on examples: ℕ, the even/odd naturals, a parameter source and every operation for uni_y (`BrepUniYRun`). A proof of TP replaces those examples for the map-only fragment.
+TP is the general form of what the compiled runs check today on examples: ℕ, the even/odd naturals and a parameter source for μ, η, rec, rec_y and uni, and every operation of ℕ and even/odd (closed telescopes) for uni_y (`BrepUniYRun`). TP's uni_y case for a Δ with parameters is blocked on (b4)(i) below. A proof of TP replaces those examples for the map-only fragment.
 
 ## Proof plan
 
@@ -40,10 +40,10 @@ Cell entries need J1 at every dimension. Today J1 is built at 2-cells (any bound
 
 `Binder/BrepInitSubst` is generic over BrepInit's parameters and has no postulates. For a locally closed σ and a map-only Δ (`MapOnly`: every entry is a sort or an operation into a sort) it proves:
 
-- **The binder images commute with σ.** `allX-[]`, `legX-[]`, `lamOp-[]`, `j1Op-[]`, `genOp-[]` and `j2-[]`, together with their building blocks: whiskers, sorts, lookup, opShape, bodies, the generic model, J1's components, and e and e⁻.
+- **The binder images commute with σ.** `allX-[]`, `legX-[]`, `lamOp-[]`, `j1Cell-[]` (rec_y at an operation), `genOp-[]` (η at an operation, the only place η's image is reached) and `j2-[]`, together with their building blocks: whiskers, sorts, lookup, opShape, bodies, the generic model, J1's components, and e and e⁻.
 - **Two equalities at operations.** `genOp-map`: the generic model's component at an operation is Λ of its body, with no correction. `j1Cell-map`: J1 at an operation is β on its body.
 
-`Binder/BrepUniYTrSubst` covers uni_y. Its image is G[ts] for a generic cell G built from Δ alone. So at a closed Δ the image commutes with σ by `closed-tel` and `inst-[]`, provided G is scoped in its argument context. Two things are not proved:
+`Binder/BrepUniYTrSubst` covers uni_y. Its image is G[ts] for a generic cell G built from Δ alone. So at a closed Δ the image commutes with σ by `closed-tel` and `inst-[]`, provided G is scoped in its argument context. For a Δ with parameters, scoping alone does not make the image correct (see the finding). Two things are not proved:
 
 - **That scoping fact.** It is a property of BrepUniYGen's construction.
 - **The statement at BrepUniYTr's own G.** Naming G in a statement makes Agda's conversion check unfold it and exhaust 9 GB.

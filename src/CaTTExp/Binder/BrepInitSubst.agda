@@ -280,3 +280,16 @@ module _ (σ : Sub) (l : LC σ) (Δ : Ctx) (mo : MapOnly Δ) where
                | ++ₛ-∘ (genPre Δ (len Δ) ++ₛ S0 ts) (S1 ts) σ | ++ₛ-∘ (genPre Δ (len Δ) ++ₛ S0 ts) (S2 ts) σ
                | ++ₛ-∘ (genPre Δ (len Δ)) (S0 ts) σ = refl
 
+
+-- rec_y's image at an operation commutes with σ. (η's image, genOp, is
+-- only reached at operations: INIT's η at a sort is μ's.)
+j1Cell-[] : ∀ σ → LC σ → ∀ Δ y k s t τ → lookup Δ y ≡ just (arr ⋆ s t) → srt (n Δ) t ≡ just k →
+            j1Cell (Δ [ σ ]tel) y (τ ∘ σ) ≡ j1Cell Δ y τ [ σ ]tm
+j1Cell-[] σ l Δ y k s t τ e₃ e₄ =
+  trans (j1Cell-map (Δ [ σ ]tel) y k (s [ σ ]tm) (t [ σ ]tm) (τ ∘ σ) e₃′ e₄′)
+        (trans (j1Op-[] σ l Δ y τ) (cong (_[ σ ]tm) (sym (j1Cell-map Δ y k s t τ e₃ e₄))))
+  where
+  e₃′ : lookup (Δ [ σ ]tel) y ≡ just (arr ⋆ (s [ σ ]tm) (t [ σ ]tm))
+  e₃′ rewrite lookup-[] σ Δ y | e₃ = refl
+  e₄′ : srt (n (Δ [ σ ]tel)) (t [ σ ]tm) ≡ just k
+  e₄′ = trans (cong (λ m′ → srt m′ (t [ σ ]tm)) (sorts-[] σ Δ)) (trans (srt-[] σ l (n Δ) t) e₄)

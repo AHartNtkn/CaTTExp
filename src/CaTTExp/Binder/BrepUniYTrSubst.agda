@@ -27,6 +27,7 @@ closed-tel (Δ ▸[ ms ] A) σ p =
 -- lenₛ ts, by assoc-tm. Stated for an arbitrary G: Agda's conversion
 -- check unfolds the generic cell when the statement names it (it
 -- exhausts 9 GB), so the instance at BrepUniYTr's G is by definition,
--- not type-checked here.
+-- not type-checked here. For a Δ with parameters, scoping alone does
+-- not make the image correct (ledger S52 (b4)(i)).
 inst-[] : ∀ σ (G : Tm) ts → T (scTm? (lenₛ ts) G) → G [ ts ∘ σ ]tm ≡ G [ ts ]tm [ σ ]tm
 inst-[] σ G ts p = sym (assoc-tm G ts σ p)

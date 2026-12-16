@@ -40,11 +40,14 @@
 --     typed for θ : u ⇒ v between maps W → Core(L), and at Loc(L) for θ
 --     unmarked (k ≤ n: the premise x ▹ (θ ▹ ι) is read by the hook as
 --     (x ▹ θ) ▹ ι; the domain is checked: x : W → W gets no mark). The
---     side condition rejects
---     Sub(L; [inv]; inv) at k = 1 and Sub(L; [], [inv]; ∅) at k = 1
---     (levels needing naturality components), even for β inv. At k = 2:
---     Sub(L; [], [inv]; ∅) typed iff β inv, Loc(L) for any β, εC there
---     typed and inv.
+--     side condition rejects Sub(L; [inv]; inv) at k = 1 (an inv tail
+--     with k ≤ n needs components at every level), even for β inv. At
+--     k = 2: Sub(L; [], [inv]; ∅) typed iff β inv, Loc(L) for any β, εC
+--     there typed and inv.
+--   * components at 1-cells (k = 1, level 2), into Sub(L; [], [inv]; ∅):
+--     ⟨β⟩ from G (grpd_1) for any β, from W (unmarked) only for β inv;
+--     εC typed there, ηC rejected (the hook does not discharge the
+--     component premise of ⟨θ ▹ ι⟩).
 --   * the constant has a closed type, so MarkSub and MarkRen hold for
 --     this kernel (markSub′, markRen′).
 ------------------------------------------------------------------------

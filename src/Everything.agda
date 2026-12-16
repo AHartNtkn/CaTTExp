@@ -381,6 +381,7 @@ import CaTTExp.SU
 import CaTTExp.SUExamples
 import CaTTExp.Surface.Conservativity
 import CaTTExp.Surface.HeadTranslation
+import CaTTExp.Surface.HeadCongruence
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.SemistrictCounterexampleA
 import CaTTExp.Surface.Insertion
@@ -544,6 +545,7 @@ import CaTTExp.Descent.DJOneTruncated
 import CaTTExp.Descent.DJLaxCounterexamples
 import CaTTExp.Descent.DJCocartLaxSlice
 import CaTTExp.Descent.FullSubInvArrows
+import CaTTExp.Descent.InvNotMarkedCotensor
 import CaTTExp.Descent.DJSecStrong
 import CaTTExp.Descent.DJUniL
 -- F11f: HITs via INIT (notes/higher-inductive.md)

@@ -934,7 +934,7 @@ with all positive-dimensional generators marked. Its total is the identity fibra
 **Checked.**
 1. **Boundaries of the mixed generators** c, u, D, M, V. Recomputed from the fibre-first Leibniz formula ∂(g ⊗ q) = ∂g ⊗ q + (−1)^{|g|} g ⊗ ∂q, with T(a) = Z killing the fibre on the target side. All five agree with table (1). The fibre-first ordering is the one the project's proved cylinders use (§3 item 3, A ⊗ I). M's direction is the one that matters, and it follows from that sign.
 2. **Lifts of the base composites.** T(μ₁;μ₀)_x = g and T(μ₀;μ₀)_x = g², so V : c₁;u₂;u₀ ⇛ δ₀;u₁;u₀ has the right endpoints. The pentagon's 2-source has 1-boundary gt⁴ → t.
-3. **The finite graph.** `tools/fibration_pentagon_counterexample.py`, written independently of the researcher's script (which was not supplied):
+3. **The finite graph.** `tools/fibration/fibration_pentagon_counterexample.py`, written independently of the researcher's script (which was not supplied):
    - All 2-paths gt⁴ ⇒ t have length 5, and there are 18 of them, giving 8 strict 2-cells modulo interchange.
    - Every contextual instance of D, M, V and κ gives exactly 8 edges, the same as (3)–(4).
    - The V-successors of R are B_δ and E_early, and E_early has no outgoing edge.

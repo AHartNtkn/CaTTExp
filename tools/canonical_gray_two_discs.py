@@ -1,4 +1,5 @@
 """Construct and check CT for D² ⊗ D² by suspending the three-cube section."""
+import _toolpath  # noqa: F401  (topic layout of tools/, see tools/_toolpath.py)
 from functools import cache
 from itertools import combinations, product
 from pathlib import Path

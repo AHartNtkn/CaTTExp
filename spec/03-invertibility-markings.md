@@ -58,7 +58,7 @@ The former rules are §9.1's h-level rules, with T-lim extended to every atom ex
 
 **Side condition and decision procedure.** All judgments are decided by the syntax-directed rules of §3.3: the generators of U(Γ) are finite and marks are finite data.
 
-**Status.** **Agda-checked**: the rules (`Gray/Marks.agda`), substitution preserves marks (`Gray/MarksSubst.agda`), fuel monotone and stable above dim t given "a derivable coh is at least as high as its pasting context" (`Gray/MarksFuel.agda`), the latter proved for L (`Gray/CohDim.agda`). These modules read `Gray/Support`'s full-support coherence case and have no (OBJ-seg); the kernel's form, at the variable-form side condition with (OBJ-seg), `trunc n` and (OP-ps) at hd ≥ 1, is `Gray/MarksG.agda`, against which the native checker's verdicts are cross-checked (`notes/kernel-checker.md` §4); its substitution stability is open (ledger S62(a)). **Source:** `notes/invertibility-markings.md` §1.2–1.3; ledger E4.
+**Status.** **Agda-checked**: the rules (`Gray/Marks.agda`), substitution preserves marks (`Gray/MarksSubst.agda`), fuel monotone and stable above dim t given "a derivable coh is at least as high as its pasting context" (`Gray/MarksFuel.agda`), the latter proved for L (`Gray/CohDim.agda`). These modules read `Gray/Support`'s full-support coherence case and have no (OBJ-seg); the kernel's form, at the variable-form side condition with (OBJ-seg), `trunc n` and (OP-ps) at hd ≥ 1, is `Gray/MarksG.agda`, against which the native checker's verdicts are cross-checked (`notes/kernel-checker.md` §4); substitution preserves its judgments (`Gray/MarksGSubst.agda`). **Source:** `notes/invertibility-markings.md` §1.2–1.3; ledger E4.
 
 ## 3.3 Rules
 

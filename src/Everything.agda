@@ -357,6 +357,7 @@ import CaTTExp.Strict.FreeGlob
 import CaTTExp.Gray.Marks
 import CaTTExp.Gray.MarksClauses
 import CaTTExp.Gray.MarksG
+import CaTTExp.Gray.MarksGSubst
 import CaTTExp.Gray.ObjSeg
 import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples

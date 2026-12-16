@@ -1,7 +1,8 @@
 ------------------------------------------------------------------------
 -- Ledger C5b′: the model 𝔖̂ (Steiner/DayModel.dayModel ob) does not
 -- carry the cell structure Inv/CellStr for every valuation ob of the
--- object variables.  No postulates.
+-- object variables: for one valuation (P below) it has none.  No
+-- postulates.
 --
 -- In 𝔖̂ an object variable is valued by an arbitrary setoid presheaf on
 -- Steiner codes, and a 1-cell at gap 0 of ([] ▸ obj 0) is an operation

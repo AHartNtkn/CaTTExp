@@ -51,7 +51,7 @@ Only `coh` requires `⊢ps`. Every other diagram is a substitution out of an arb
 | ch. 6 | `colim_Γ`, cocone components, `couni` (BREP terms once the review behind S37(e′) passes) |
 | ch. 9 | `glue^μ_Γ`, `gp^μ_Γ` with cocartesian structure, the DESC_k fillers |
 
-The signature is closed: users assume things only as context variables.
+The signature is closed to assumptions: users assume things only as context variables. A user adds a head only as a **sealed definition** (ch. 1 §1.6). That is a head whose arity, type and marks M_o are those of a body checked once. Its rules are (op) and (opq-mark), o[σ] m for m ∈ M_o, and no rule reads the body. It is eliminable by unfolding, which is conservative (Agda-checked given mark stability, S75).
 
 ## 6. Binding formers (ch. 9 §9.3, ch. 6 §6.8)
 

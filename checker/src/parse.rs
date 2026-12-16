@@ -135,6 +135,10 @@ pub enum Item {
     /// `section S (assumptions)` … `end S` (spec Q3.3 option D)
     Section { name: String, ctx: Vec<Binder>, line: usize },
     End { name: String, line: usize },
+    /// `seal S` … `end S`: the typed lets of the block are transparent
+    /// inside it and become sealed heads at `end S`
+    /// (notes/opaque-definitions.md)
+    Seal { name: String, line: usize },
 }
 
 pub struct Parser {
@@ -242,6 +246,10 @@ impl Parser {
                 let name = self.ident()?;
                 let ctx = self.ctx()?;
                 Ok(Item::Section { name, ctx, line })
+            }
+            "seal" => {
+                let name = self.ident()?;
+                Ok(Item::Seal { name, line })
             }
             "end" => {
                 let name = self.ident()?;

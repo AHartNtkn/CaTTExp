@@ -1,0 +1,44 @@
+-- A client of the Add interface: vignette 05's arithmetic, written against
+-- add, add_z, add_s and add_uniq only. Imported unchanged by vignette 18
+-- (implementation 1) and vignette 19 (implementation 2).
+
+let plus (m n : top -> N) : top -> N := comp(n, add(m))
+
+check "2 + 2 ⇒ 4, one step" (m : top -> N)
+  : comp(comp(zero, succ), add(m)) -> comp(comp(zero, add(m)), succ)
+  := vcomp3(assoc(zero, succ, add(m)), whiskL(zero, add_s(m)), assoc'(zero, add(m), succ))
+
+-- 0 + n ⇒ n: the identity is a model morphism to (N, zero, succ), so it
+-- compares to add(zero); the comparison is a 2-cell into a set, hence inv
+let id_to_add0 : id(N) -> add(zero)
+  := add_uniq(zero, id(N), ru(zero), vcomp(ru(succ), lu'(succ)))
+check "0 + n ⇒ n" (n : top -> N) : plus(zero, n) -> comp(n, id(N))
+  := whiskL(n, inv_l(id_to_add0))
+
+-- step 4 of vignette 05 at h := add(n) ; add(m)
+let h_z (m n : top -> N) : comp(zero, comp(add(n), add(m))) -> plus(m, n)
+  := vcomp(assoc'(zero, add(n), add(m)), whiskR(add_z(n), add(m)))
+let h_s (m n : top -> N) : comp(succ, comp(add(n), add(m))) -> comp(comp(add(n), add(m)), succ)
+  := vcomp3(vcomp(assoc'(succ, add(n), add(m)), whiskR(add_s(n), add(m))),
+            vcomp(assoc(add(n), succ, add(m)), whiskL(add(n), add_s(m))),
+            assoc'(add(n), add(m), succ))
+let assoc_maps (m n : top -> N) : comp(add(n), add(m)) -> add(plus(m, n))
+  := add_uniq(plus(m, n), comp(add(n), add(m)), h_z(m, n), h_s(m, n))
+let plus_assoc (m n k : top -> N) : plus(m, plus(n, k)) -> plus(plus(m, n), k)
+  := vcomp(assoc(k, add(n), add(m)), whiskL(k, assoc_maps(m, n)))
+check "associativity of addition" (m n k : top -> N) : plus(m, plus(n, k)) -> plus(plus(m, n), k)
+  := plus_assoc(m, n, k)
+
+let one : top -> N := comp(zero, succ)
+check "1 + (1 + 1) ⇒ (1 + 1) + 1" : plus(one, plus(one, one)) -> plus(plus(one, one), one)
+  := plus_assoc(one, one, one)
+
+-- a 3-cell whose boundary mentions a sealed head: stable under any change
+-- of add_uniq's proof
+check "a boundary that names a sealed proof" (m n : top -> N)
+  : assoc_maps(m, n) -> assoc_maps(m, n) := id3(assoc_maps(m, n))
+
+-- the sealed heads keep the marks their bodies had: add_z(m) is a 2-cell
+-- into the set ℕ, so it is inv and has an inverse
+check "sealed cells keep their marks" (m : top -> N) : m -> comp(zero, add(m))
+  := inv_l(add_z(m))

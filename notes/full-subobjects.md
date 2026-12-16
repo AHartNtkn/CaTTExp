@@ -6,7 +6,7 @@
 
 | Item | Result | Status |
 |---|---|---|
-| (c′) | **No.** Inv(Y), the full sub-object of [D¹, Y] on the invertible arrows, is not a marked cotensor [A, Y]^m for *any* marked shape A, finite or not, naturally in Y. Every kernel limit (chapter 6, lax, partially lax, weighted) of a diagram built from Y alone is such a cotensor. The obstruction is a count: 3 one-cells of Inv(𝟚) between 1₀ and 1₁ against 2 objects of Inv(D¹), while every marked cotensor has equally many of each (§1.1). More generally (§1.3), for a finite marked A, the full sub-object of [A, –]^m on any property of objects that holds at constant objects is a marked cotensor only if the property holds at every object over every finite ω-category | **proved**; the core count is **Agda-checked** (`InvNotMarkedCotensor`, no postulates); §1.3 is a sketch |
+| (c′) | **No.** Inv(Y), the full sub-object of [D¹, Y] on the invertible arrows, is not a marked cotensor [A, Y]^m for *any* marked shape A, finite or not, naturally in Y. Every kernel limit (chapter 6, lax, partially lax, weighted) of a one-level diagram whose vertices are Y is such a cotensor, up to equivalence (§1.2). The obstruction is a count: 3 one-cells of Inv(𝟚) between 1₀ and 1₁ against 2 objects of Inv(D¹), while every marked cotensor has equally many of each (§1.1). More generally (§1.3), for a finite marked computad A, the full sub-object of [A, –]^m on any property of objects that is preserved by strict functors and holds at constant objects is a marked cotensor only if the property holds at every object over every finite ω-category | **proved**; the core count is **Agda-checked** (`InvNotMarkedCotensor`, no postulates); §1.3 is a sketch |
 | (LIM-pt) | Written up as a special case of a more general former, **FULL-inv**: comprehension of an object by an `inv` judgment at its points (§2). Map^{cc}_C(E, E′) := Full(Map_C(E, E′); i ↦ κ_i) is one instance; [⟦D¹⟧^{pt}, Y] = Inv(Y) is another. It is sound in Cat_ω, decidable, dual-invariant, and not a classifier | proposed, sound (sketch); adoption into spec §6 and the Agda encoding are open (S64(c″)) |
 | (e1) | **Derived.** Fibrewise hom- and iso-objects over a set base are finite limits of R-cot⁺ (spec §9.7) | sketch |
 | (e2) | **Derived, per former.** Each former's universal property, used with a parameter object W, gives a map Iso(X, X′) → Iso(G X, G X′), fibrewise over a set base. Mixed variance uses the inverse that the Iso data carries | sketch |
@@ -33,17 +33,17 @@ Inv(Y) ⊂ [D¹, Y] is the full sub-object on the invertible arrows. Its 1-cells
 
 The opposite Gray convention reverses the order f < g. That swaps up-sets for down-sets and changes no count.
 
-**Agda.** `Descent/InvNotMarkedCotensor.agda` formalises steps 1, 3 and 4 for A given by its marked underlying graph. It quantifies over every marked graph, and it uses the generic definitions of a marked functor into a locally posetal 2-category and of a marked lax transformation. D¹ and 𝟚 are instantiated as such 2-categories.
+**Agda.** `Descent/InvNotMarkedCotensor.agda` formalises steps 1, 3 and 4 for A given by its marked underlying graph. It quantifies over every marked graph, and it uses generic definitions, over any locally posetal 2-category, of a marked graph morphism (`MFun`, without functoriality laws, which are automatic into the thin D¹ and hold for the constant functors) and of a marked lax transformation (`MTr`). D¹ and 𝟚 are instantiated as such 2-categories.
 - `bridge` is step 3.
 - `Counts` is step 1. It enumerates the three squares and shows that the objects of Inv(D¹) are classified by one bit.
 - `no-marked-cotensor` is step 4.
 - `hyp1-alone` (A the arrow) and `hyp2-alone` (A the point) show that each hypothesis is satisfiable alone, so the contradiction comes from their conjunction.
 
-Two steps stay on paper: the reduction from an ω-category A to its graph (step 3's last sentence), and step 2.
+Three steps stay on paper: the modelling step (𝟚 and D¹ are the thin 2-categories `Wk` and `D1`, 1-cells of [D¹, Y] and [A, Y]^m are the squares `ISq` and transformations `MTr` in the stated orientation, and "invertible" there means equality); the reduction from an ω-category A to its graph (step 3's last sentence); and step 2.
 
 ### 1.2 Which kernel limits this covers
 
-Chapter 6's lim_Γ[γ], with any marks, and its weighted limits (displays π : Ψ → Γ with a marking, spec §6.4) are marked lax limits. Take a diagram whose vertices are Y, with maps and cells natural in Y. Natural endo-maps of the identity are identities, so its limit is [A, Y]^m for the marked shape A = the diagram's Gray cone shape. Iterating gives nothing new: a limit of marked cotensors of Y is a marked cotensor of Y, by the marked weighted colimit of the shapes. So Theorem 1 says that **no kernel limit of a diagram built from Y is Inv(Y)**. This is the question (c′) asked.
+Chapter 6's lim_Γ[γ], with any marks, and its weighted limits (displays π : Ψ → Γ with a marking, spec §6.4) are marked lax limits. Take a diagram whose vertices are Y, with maps and cells natural in Y. Natural endo-maps of the identity are identities, so its limit is [A, Y]^m for the marked shape A = Γ° with its marks (spec §6.5, the constant-diagram row). *Iterated limits (sketch, not checked):* a limit of marked cotensors of Y should again be a marked cotensor of Y, by the marked weighted colimit of the shapes. This needs every natural map [B, Y]^m → [B′, Y]^m to be induced by a map of shapes, a Yoneda argument that is delicate when marks mean weak invertibility. So the claim is proved for one-level diagrams and sketched for iterated ones. Kernel limits are fixed only up to equivalence (J2), but ⊤, D¹, 𝟚, Inv of these and [A, 𝟚]^m, [A, D¹]^m are gaunt, so every equivalence between them is an isomorphism and the count of Theorem 1 applies unchanged. So Theorem 1 says that **no kernel limit of a one-level diagram whose vertices are Y is Inv(Y)**, even up to equivalence. This is the question (c′) asked.
 
 Diagrams whose vertices use other formers in Y (residuals Y\Y, tensors Y ⊗ Y, μ) are outside its scope. Those are not limits of Y.
 
@@ -59,7 +59,7 @@ So suspension commutes with marked cotensors but not with full sub-objects. A pr
 
 ### 1.4 What this settles
 
-- The object of cocartesian maps with all lax cells, Map^{cc}_C(E, E′) (Gepner–Heine's Fun^{oplax,cocart}), is not a kernel limit. `universe-classifiers.md` §3.2 showed only that it is not *the* marked limit, Map^{cc,ps}.
+- The object of cocartesian maps with all lax cells, Map^{cc}_C(E, E′) (Gepner–Heine's Fun^{oplax,cocart}), specialises to Inv(Y) (C = D¹, E = id_{D¹}, E′ = Y × D¹ → D¹), so no kernel limit of a diagram built naturally from E′ alone, with C and E fixed, gives it. (Diagrams that also contain constant vertices are not covered by Theorem 1 as stated.) `universe-classifiers.md` §3.2 showed only that it is not *the* marked limit, Map^{cc,ps}.
 - The outbox prompt `outbox/full-subobjects-as-lax-limits.md` asked exactly Theorem 1 as its main conjecture. It was never sent, and it is withdrawn (moved to `retired/`). Its fallback questions are moot, and §2 answers its question 2 well enough for the design.
 
 ## 2. The former FULL-inv (the write-up of (LIM-pt))
@@ -112,7 +112,7 @@ The same holds in oriented (∞, ω)-categories, where full sub-objects on a set
 
 *Worked example.* Over C = D¹ (not a groupoid), take E = E′ = the identity fibration D¹ → D¹. Map_C(E, E′) is a point, and Map^{cc} = Map^{cc,ps}. The difference appears with C = 𝟚 and fibrations whose fibres have non-invertible arrows. There a lax morphism between two cocartesian functors can have a non-invertible component cell at f ⇒ g, by the same square as `FullSubInvArrows.lax-sq`. That morphism is a cell of Map^{cc} but not of Map^{cc,ps}. Without FULL-inv the kernel can mention such a morphism only through a context. With FULL-inv it is a cell of an object.
 
-**Evidence.** FULL-inv is the smallest change that makes S64(c) fully recovered rather than "context only". It is sound and decidable, and it adds no definitional equality. Theorem 1 shows that no existing former gives it. The full-image route is strictly heavier for the same uses. Adoption means adding §6.8 to the spec and encoding the former in the Agda kernel (standard 9). Both are listed as S64(c″).
+**Evidence.** FULL-inv is the smallest change that makes S64(c) fully recovered rather than "context only". It is sound and decidable, and it adds no definitional equality. Theorem 1 shows that no kernel limit of a diagram built from Y gives it (other formers, such as residuals and μ, are outside its scope). The full-image route is strictly heavier for the same uses. Adoption means adding §6.8 to the spec and encoding the former in the Agda kernel (standard 9). Both are listed as S64(c″).
 
 ## 3. (e1): fibrewise hom- and iso-objects over a set base
 
@@ -153,7 +153,7 @@ Let 𝒦_{<ℶ_ω} be the full sub-Gray-category of the Cat_ω model on the ω-c
 
 **Claim (sketch).** 𝒦_{<ℶ_ω} is closed under every kernel former, so it is a model of the kernel. Universal properties are inherited because the sub-model is full: every test object W of 𝒦_{<ℶ_ω} is a test object of Cat_ω. Write κ for the largest input size, with κ ≤ ℶ_k.
 - finite contexts and ⟦Γ⟧: countable;
-- finite lax, marked and weighted limits: sub-objects of products, so ≤ κ;
+- finite lax, marked and weighted limits: sub-objects of finite products of cotensors [Dⁿ, vertex] over finite shapes, so ≤ κ;
 - Gray tensor: ≤ κ;
 - residuals Fun_lax(A, B): ≤ κ^κ ≤ ℶ_{k+1};
 - R-cot⁺: a sub-object of a residual;

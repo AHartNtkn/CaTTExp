@@ -68,7 +68,7 @@ Higher cells: `rw(m)` with m : a ⇛ a′ rewrites a factor of a vertical compos
 
 ## 4. Cross-check
 
-The congruence heads are pure heads, so `kcheck --agda` exports them like every other head and `cross-check.sh` has Agda prove the native verdict on each (`SV.sideG` and `CheckWith ∅ SV.sideG`, `kernel-checker.md` §4). Agda 2.6.3 was installed in the container for this run. Result: see §7 (filled in when the run finished).
+The congruence heads are pure heads, so `kcheck --agda` exports them like every other head and `cross-check.sh` has Agda prove the native verdict on each (`SV.sideG` and `CheckWith ∅ SV.sideG`, `kernel-checker.md` §4). Agda 2.6.3 was installed in the container for this run. Result in §7.
 
 ## 5. UX findings
 
@@ -98,4 +98,4 @@ The congruence heads are pure heads, so `kcheck --agda` exports them like every 
 
 ## 7. Cross-check result
 
-(filled in below)
+`cross-check.sh` at this PR's head (802110b; vignettes 01–18 and the two bench files), Agda 2.6.3, exit code 0: **530 heads (513 accepted, 17 rejected) and 493 mark claims (60 checks skipped, context not pure); every claim proved by `refl`.** 52 of the heads come from `18-rewrite`'s run, among them its congruence heads (one-head and layer-by-layer) and the re-bracketing heads around whiskered steps. So the native side condition agrees with `SupportG ∅ ccV`'s `sideG` and with `CheckWith ∅ sideG` on every head `rw` produced in the vignette.

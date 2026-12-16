@@ -51,15 +51,16 @@ What the export translates:
 - The unit point tt ↦ Λ into ⊤ = lim_ε (K-I10).
 - Since PR 1032, `trunc n` claims carry witness atoms `Mm::TrW(n, ctr)` over P_{n+2}(C), a Lim built by `Checker::pn`. Those are the terms to map when the export widens to truncation.
 
-`checker/cross-check.sh` runs it over vignettes 01–23. On 2026-12-16 all claims agree: **196 checks and 2022 inv verdicts** (188 and 1986 before S77(k) and K-I17 brought in 13-trees (β, "trees form a set", uniqueness) and 22-trunc's Ar(X) model, and vignette 23 gained SUB ε⁻¹, η and η⁻¹). The run is `--no-lam-inv`, because the Agda judgment lacks (LAM-inv) (K-I4). Without it the native checker rejects exactly five checks: 04-limits:38, 09-lam-inv:24, 21-rewrite:224 and 21-rewrite:238 (LAM-inv over a limit; the last two are directed rewrites whose remaining gap is a Λ over a limit) and 09-lam-inv:40 (over an initial model). The script fails if the set of rejections is any other. The claims are typing and inv verdicts; truncation marks are never claimed, so (T-init) and (T-lim) are checked only through their inv consequences ((OBJ-k) at level ≥ 1).
+`checker/cross-check.sh` runs it over vignettes 01–24. On 2026-12-16, after main's vignettes 24-grpd-datum and 24-sources came in, all claims agree: **211 checks and 2560 inv verdicts** (196 and 2022 before vignette 24 and the nested-source cone item in 13-trees (PR 1077 review, N1); 188 and 1986 before S77(k) and K-I17 brought in 13-trees (β, "trees form a set", uniqueness) and 22-trunc's Ar(X) model, and vignette 23 gained SUB ε⁻¹, η and η⁻¹). The run is `--no-lam-inv`, because the Agda judgment lacks (LAM-inv) (K-I4). Without it the native checker rejects exactly five checks: 04-limits:38, 09-lam-inv:24, 21-rewrite:224 and 21-rewrite:238 (LAM-inv over a limit; the last two are directed rewrites whose remaining gap is a Λ over a limit) and 09-lam-inv:40 (over an initial model). The script fails if the set of rejections is any other. The claims are typing and inv verdicts; truncation marks are never claimed, so (T-init) and (T-lim) are checked only through their inv consequences ((OBJ-k) at level ≥ 1).
 
-These are not exported, with their counts and the reason printed by `KEXPORT_VERBOSE=1`:
+These are not exported, with their counts and the reason printed by `KEXPORT_VERBOSE=1` (counts of the 2026-12-16 run):
 - pseudo limits (10);
 - sealed heads (14; S76);
-- context marks `trunc` (6; truncation is defined, S74) and `linv` (3);
+- context marks `trunc` (23; truncation is defined, S74) and `linv` (3);
+- truncation witness atoms `fill_w`/`ctr_w` (5; K-I15);
 - polarity diagrams (3; K-I9);
-- β/η/Λ-on-cells over non-pt limits (7; K-I11);
-- the inner-slot pair row and the unit row (2; K-I10).
+- Λ on cells (7), β (3) and η (2) over non-pt limits (K-I11);
+- operation sources with X under ⊗, a cotensor or a colimit (9, all of vignette 24-sources; S77(m)). The native checker takes them since PR 1079 (K19); Agda's `srcK` takes finite limits only, so `kexport::beyond_lim` skips every item whose μ has such a source until the Agda half lands.
 
 The slices, in the order the review asked for:
 

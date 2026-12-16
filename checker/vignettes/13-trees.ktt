@@ -70,3 +70,34 @@ fail "the node component must go through h × h, not twisted" (A : *) (l : top -
 -- outside this slice: a source whose diagram has an arrow of Δ
 fail "a source limit over an arrow of Δ" : *
   := Mu{ (X : *) (e : X -> X) (node : Lim{ (a c : *) (f : a -> c) | X, X, e } -> X) }
+
+-- the cone rule at a nested limit source (PR 1077 review, nit N1): the
+-- action of X × (X × X) on h is h × (h × h), the inner component again
+-- a Λ over the inner product
+let T3 := Mu{ (X : *) (leaf3 : top -> X) (node3 : prod(X, prod(X, X)) -> X) }
+let leaf3T : top -> T3 := Lam(T3; top; leaf3)
+let node3T : prod(T3, prod(T3, T3)) -> T3
+  := Lam(T3; prod(T3, prod(T3, T3));
+       comp(Lam(prod(X, prod(X, X)); prod(T3, prod(T3, T3));
+              comp(pi(prod(T3, prod(T3, T3)); a), rec(T3; X, leaf3, node3)),
+              comp(pi(prod(T3, prod(T3, T3)); b),
+                   Lam(prod(X, X); prod(T3, T3);
+                     comp(pi(prod(T3, T3); a), rec(T3; X, leaf3, node3)),
+                     comp(pi(prod(T3, T3); b), rec(T3; X, leaf3, node3))))),
+            node3))
+check "uniqueness out of T3 (nested source)" (A : *) (l : top -> A) (n : prod(A, prod(A, A)) -> A) (h : T3 -> A)
+    (c : comp(leaf3T, h) -> l)^inv
+    (d : comp(node3T, h) -> comp(Lam(prod(A, prod(A, A)); prod(T3, prod(T3, T3));
+                                     comp(pi(prod(T3, prod(T3, T3)); a), h),
+                                     comp(pi(prod(T3, prod(T3, T3)); b),
+                                          Lam(prod(A, A); prod(T3, T3); comp(pi(prod(T3, T3); a), h), comp(pi(prod(T3, T3); b), h)))), n))^inv
+  : comp(rec(T3; T3, leaf3T, node3T), h) -> rec(T3; A, l, n)
+  := cone(T3; T3, leaf3T, node3T; A, l, n; h; c, d)
+fail "the nested component must act by h × h, not twisted" (A : *) (l : top -> A) (n : prod(A, prod(A, A)) -> A) (h : T3 -> A)
+    (c : comp(leaf3T, h) -> l)^inv
+    (d : comp(node3T, h) -> comp(Lam(prod(A, prod(A, A)); prod(T3, prod(T3, T3));
+                                     comp(pi(prod(T3, prod(T3, T3)); a), h),
+                                     comp(pi(prod(T3, prod(T3, T3)); b),
+                                          Lam(prod(A, A); prod(T3, T3); comp(pi(prod(T3, T3); b), h), comp(pi(prod(T3, T3); a), h)))), n))^inv
+  : comp(rec(T3; T3, leaf3T, node3T), h) -> rec(T3; A, l, n)
+  := cone(T3; T3, leaf3T, node3T; A, l, n; h; c, d)

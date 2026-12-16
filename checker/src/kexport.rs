@@ -412,6 +412,22 @@ impl KExport {
         Ok(format!("(arr {a} {t} {t})"))
     }
 
+    /// A source mentioning the bound variables under ⊗, a cotensor or a
+    /// colimit (possibly inside a finite limit).
+    fn beyond_lim(ck: &mut Checker, s: TmId) -> bool {
+        if !ck.st.has_dangling_bvar(s) {
+            return false;
+        }
+        match ck.st.tmd(s).clone() {
+            Tm::MM(Mm::Tensor | Mm::LRes | Mm::RRes, _) => true,
+            Tm::Obj(b) => match ck.st.breps.get(b).clone() {
+                Brep::Mu(_) => true,
+                Brep::Lim(_, th) => th.iter().any(|t| Self::beyond_lim(ck, *t)),
+            },
+            _ => false,
+        }
+    }
+
     /// BREP's (former's) diagram and the telescope Tθ (Δ ⧺ θ-tags) of a
     /// BREP object, the telescope at depth loc + 1.
     fn brep_tel(&mut self, ck: &mut Checker, cx: &Cx, b: BrepId, sh: u32, loc: u32) -> R<(String, String, usize)> {
@@ -423,7 +439,14 @@ impl KExport {
                 let mut tel = String::from("ε");
                 for e in &es {
                     // a source built from the sorts by finite limits (Ar(X),
-                    // X × X) is Agda BREP's `srcK` (K-I16, closed)
+                    // X × X) is Agda BREP's `srcK` (K-I16, closed); ⊗,
+                    // cotensors and colimits with X inside (spec §9.3,
+                    // native K19) are not yet (S77(m), Agda half)
+                    if let Ty::Arr(st, src, _) = ck.st.tyd(e.ty).clone() {
+                        if st == ck.st.star && Self::beyond_lim(ck, src) {
+                            return Err("an operation source with X under ⊗, a cotensor or a colimit (native K19; Agda's BREP sources are finite limits, S77(m))".into());
+                        }
+                    }
                     let a = self.ty(ck, cx, e.ty, sh, loc + 1)?;
                     tel = format!("({} ▸[ {} ] {})", tel, Self::marks(&e.marks)?, a);
                 }

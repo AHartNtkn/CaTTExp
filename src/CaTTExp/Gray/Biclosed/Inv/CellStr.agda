@@ -27,11 +27,13 @@
 -- IsInv n g M x: the (suc n)-cell x at gap g of M has a two-sided
 -- inverse for the top composition ∘_n.
 --
--- All of this holds in the strict model 𝔖 (strict ω-categories with the
--- Gray tensor; its hom ω-categories of operations are strict
--- ω-categories and the multicategory operations act on them by strict
--- ω-functors).  ChaosModel / Inv/ChaosCells give a concrete instance in
--- which invertible cells need not be identities.
+-- On paper, all of this holds in the strict model 𝔖 (strict
+-- ω-categories with the Gray tensor; its hom ω-categories of operations
+-- are strict ω-categories and the multicategory operations act on them
+-- by strict ω-functors).  No CellStr for 𝔖 (or for Steiner/DayModel) is
+-- built in Agda yet (ledger C5b).  DiscModel / Inv/DiscCells give a
+-- concrete instance in which invertible 1-cells need not be identities.
+-- vc composes in diagrammatic order: vc j g x y is x then y.
 ------------------------------------------------------------------------
 open import CaTTExp.Gray.Biclosed.Model
 

@@ -147,3 +147,4 @@ The Agda clause reads sources and vertices that are variable-free, Δ-free forme
 12. **FULL and SUB export slice** (K-I14): **done** (vignette 23, all agree).
 13. **Operation sources built from the sorts** (K-I16): **done for finite limits** (`positiveK`, `KernelK8Examples`; 13-trees and 22-trunc:152 agree). Colimits, ⊗ and cotensors in sources are in neither checker (spec §9.3).
 14. **The cone rule at a limit source** (K-I17): a cylinder for a lim term in `Binder/Cyl` (the source action Λ(π_j ; S_j(h))), so `okBelow` can accept such entries; then drop the export skip and compare with native `src_action` (13-trees:55, 59; native refuses X-dependent arrows, 22-trunc:153).
+15. **The rest of §9.3's sources** (S77(m)): colimits, ⊗ with fixed objects and cotensors by fixed objects in operation sources, in Agda's `srcK` and (with the checker thread) native `positive_src`, with their source actions for the cone rule.

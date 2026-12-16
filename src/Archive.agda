@@ -48,6 +48,7 @@ import CaTTExp.Gray.Biclosed.ExpRight
 import CaTTExp.Locality.GrpdIntro
 import CaTTExp.Locality.TruncIntro
 import CaTTExp.Locality.TruncIntroGen
+import CaTTExp.Locality.TruncDefined
 import CaTTExp.Gray.NBE.Base
 import CaTTExp.Gray.NBE.Syntax
 import CaTTExp.Gray.NBE.Termination

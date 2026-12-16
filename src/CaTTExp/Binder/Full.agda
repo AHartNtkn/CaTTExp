@@ -527,11 +527,7 @@ module FullConstruction (K B : Set)
   -- (η, η⁻) are inverse pairs witnessed by cells, with no definitional
   -- equality.
 
-  lawL lawR : Ty → Tm → Tm → Ty
-  lawL (arr A X Y) e e⁻ = arr (arr A X X) (vcomp e (arr A X Y) X e⁻) (idCell X A)
-  lawL ⋆           e e⁻ = ⋆
-  lawR (arr A X Y) e e⁻ = arr (arr A Y Y) (vcomp e⁻ (arr A Y X) Y e) (idCell Y A)
-  lawR ⋆           e e⁻ = ⋆
+  -- lawL, lawR: CaTTExp.Binder.Comprehension (shared with SUB).
 
   ----------------------------------------------------------------------
   -- The result types of the formers.

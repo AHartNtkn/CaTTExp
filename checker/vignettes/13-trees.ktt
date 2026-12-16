@@ -1,0 +1,72 @@
+-- Vignette 13. Binary trees: an initial model whose operation has a product
+-- source, T := ∀(X, leaf : ⊤ → X, node : X × X → X).X (finding K8). The
+-- source's action on maps, S(h) = h × h, is a Λ over the product; it appears
+-- in the generic operation, in β at node and in the cone rule.
+import "prelude.ktt"
+
+let top := Lim{ | }
+let prod (A B : *) := Lim{ (a b : *) | A, B }
+let T := Mu{ (X : *) (leaf : top -> X) (node : prod(X, X) -> X) }
+
+-- the generic model: node is Λ of node ∘ (π × π), π the leg at the variable model
+let leafT : top -> T := Lam(T; top; leaf)
+let nodeT : prod(T, T) -> T
+  := Lam(T; prod(T, T);
+       comp(Lam(prod(X, X); prod(T, T);
+              comp(pi(prod(T, T); a), rec(T; X, leaf, node)),
+              comp(pi(prod(T, T); b), rec(T; X, leaf, node))),
+            node))
+
+-- the mirror image, by recursion into (T, leaf, swap ; node)
+let swap (A B : *) : prod(A, B) -> prod(B, A)
+  := Lam(prod(B, A); prod(A, B); pi(prod(A, B); b), pi(prod(A, B); a))
+let mirror : T -> T := rec(T; T, leafT, comp(swap(T, T), nodeT))
+
+-- β at node: mirror(node(l, r)) ⇒ node(mirror r, mirror l), with the
+-- product action written out
+check "β at node" : comp(nodeT, mirror)
+    -> comp(Lam(prod(T, T); prod(T, T); comp(pi(prod(T, T); a), mirror), comp(pi(prod(T, T); b), mirror)),
+            comp(swap(T, T), nodeT))
+  := beta(T; T, leafT, comp(swap(T, T), nodeT); prod(T, T);
+       comp(Lam(prod(X, X); prod(T, T);
+              comp(pi(prod(T, T); a), rec(T; X, leaf, node)),
+              comp(pi(prod(T, T); b), rec(T; X, leaf, node))),
+            node))
+check "β at leaf" : comp(leafT, mirror) -> leafT
+  := beta(T; T, leafT, comp(swap(T, T), nodeT); top; leaf)
+
+-- Step 3 of Freyd's argument: the leg at the generic model is the identity.
+-- The cone rule's component at node is β itself, because the source's action
+-- on the leg is the Λ inside nodeT.
+let gen : T -> T := rec(T; T, leafT, nodeT)
+let gen_id : gen -> id(T)
+  := vcomp(vcomp(eta'(T; gen),
+                 LamC(T; T; cone(T; T, leafT, nodeT; X, leaf, node; rec(T; X, leaf, node);
+                                 beta(T; X, leaf, node; top; leaf),
+                                 beta(T; X, leaf, node; prod(T, T);
+                                   comp(Lam(prod(X, X); prod(T, T);
+                                          comp(pi(prod(T, T); a), rec(T; X, leaf, node)),
+                                          comp(pi(prod(T, T); b), rec(T; X, leaf, node))),
+                                        node))))),
+           vcomp(LamC(T; T; lu'(rec(T; X, leaf, node))),
+                 eta(T; id(T))))
+
+-- T is a set by (T-init): its sources are ⊤ and X × X
+check "trees form a set: gen_id is inv by (OBJ-k)" : id(T) -> gen := inv_l(gen_id)
+
+-- uniqueness: any strong morphism h out of the generic model into a model
+-- (A, l, n) agrees with recursion
+check "uniqueness out of T" (A : *) (l : top -> A) (n : prod(A, A) -> A) (h : T -> A)
+    (c : comp(leafT, h) -> l)^inv
+    (d : comp(nodeT, h) -> comp(Lam(prod(A, A); prod(T, T); comp(pi(prod(T, T); a), h), comp(pi(prod(T, T); b), h)), n))^inv
+  : comp(rec(T; T, leafT, nodeT), h) -> rec(T; A, l, n)
+  := cone(T; T, leafT, nodeT; A, l, n; h; c, d)
+fail "the node component must go through h × h, not twisted" (A : *) (l : top -> A) (n : prod(A, A) -> A) (h : T -> A)
+    (c : comp(leafT, h) -> l)^inv
+    (d : comp(nodeT, h) -> comp(Lam(prod(A, A); prod(T, T); comp(pi(prod(T, T); b), h), comp(pi(prod(T, T); a), h)), n))^inv
+  : comp(rec(T; T, leafT, nodeT), h) -> rec(T; A, l, n)
+  := cone(T; T, leafT, nodeT; A, l, n; h; c, d)
+
+-- outside this slice: a source whose diagram has an arrow of Δ
+fail "a source limit over an arrow of Δ" : *
+  := Mu{ (X : *) (e : X -> X) (node : Lim{ (a c : *) (f : a -> c) | X, X, e } -> X) }

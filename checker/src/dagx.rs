@@ -54,6 +54,7 @@ impl Json {
             return Some(i);
         }
         let s = match ck.st.tyd(a).clone() {
+            Ty::Multi(..) => return None,
             Ty::Star => "[\"*\"]".to_string(),
             Ty::Arr(b, s, t) => {
                 let b = self.ty(ck, b)?;

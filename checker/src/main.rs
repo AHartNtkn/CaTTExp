@@ -6,6 +6,7 @@ mod pasting;
 mod stats;
 mod agda;
 mod dagx;
+mod insert;
 mod syntax;
 
 use std::time::Instant;
@@ -115,6 +116,15 @@ fn real_main() -> i32 {
                     "{:<44} {:>18}:{:<4} {:<22} {:>10}  dag {:>6}  tree {:>9}  heads {:>3}",
                     r.name, r.file, r.line, status, time, r.dag, fmt_size(r.tree), r.heads
                 );
+            }
+            if r.inserted > 0 {
+                println!("    └ {} coherence head{} inserted (T₁), re-checked by the kernel", r.inserted, if r.inserted == 1 { "" } else { "s" });
+            }
+            if r.curried > 0 {
+                println!("    └ {} currying step{} inserted (Q8.3), re-checked by the kernel", r.curried, if r.curried == 1 { "" } else { "s" });
+            }
+            for rep in &r.reports {
+                println!("    └ {}", rep);
             }
             if !r.msg.is_empty() && (!r.ok || r.expect_fail) {
                 println!("    └ {}", r.msg);

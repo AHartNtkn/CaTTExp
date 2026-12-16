@@ -1,4 +1,9 @@
 ------------------------------------------------------------------------
+-- Full-support reference (ledger S71): stated over the full-support
+-- side condition (graySide / graySideD) and its mark judgment, not
+-- the spec's kernel (variable form, Gray.MarksBG). Kernel counterpart:
+-- CaTTExp.Gray.DesSideG.
+--
 -- Two-tier L accepts the coherences in DES's result types, in every
 -- dimension: the side hypotheses of the kernel's presupposition for
 -- the DES instance (CaTTExp.Binder.DesPresup), at L's side condition

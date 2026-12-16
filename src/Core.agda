@@ -369,3 +369,15 @@ import CaTTExp.Dag.Run
 import CaTTExp.Dag.Sound
 -- Cited by the spec; Everything reached these only through Archive modules.
 import CaTTExp.Strict.OmegaSound
+-- The kernel's binder kernel with DES and INIT (ledger S71).
+import CaTTExp.Gray.MarksBGDes
+import CaTTExp.Gray.CcV
+import CaTTExp.Gray.CcVPure
+import CaTTExp.Gray.SupportGIota
+import CaTTExp.Gray.DesSideG
+import CaTTExp.Gray.DesPresupG
+import CaTTExp.Gray.DesPresupGPure
+import CaTTExp.Binder.InitDesG
+import CaTTExp.Binder.InitDesGExamples
+import CaTTExp.Gray.MarksBGExamples
+import CaTTExp.Gray.MarksGSaturation

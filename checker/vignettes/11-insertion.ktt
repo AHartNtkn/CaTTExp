@@ -1,0 +1,61 @@
+-- kcheck: insert
+-- Vignette 10. Automatic coherence insertion (T₁; spec Q0.3,
+-- notes/surface-conservativity.md §5.5). With the pragma above, a term whose
+-- type differs from the expected one at its top boundary is composed with
+-- inserted coherence heads (one head per gap, Prop. 5.2's generator over the
+-- gap's support), and so is a head argument whose boundary differs from an
+-- earlier argument's. The inserter is an untrusted producer: the kernel
+-- re-checks every term it returns.
+import "prelude.ktt"
+
+-- an associator gap at the target: id2 at (f;g);h, wanted into f;(g;h)
+check "assoc at the target" (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+  : comp(comp(f, g), h) -> comp(f, comp(g, h))
+  := id2(comp(comp(f, g), h))
+
+-- unit gaps at both ends
+check "units at both ends" (x y : *) (f g : x -> y) (a : f -> g)
+  : comp(id(x), f) -> comp(g, id(y))
+  := a
+
+-- inside a composite: vcomp(a, b) with a : f → g;1 and b : g → h
+check "unit between composands" (x y : *) (f g : x -> y) (a : f -> comp(g, id(y))) (h : x -> y) (b : g -> h)
+  : f -> h
+  := vcomp(a, b)
+
+-- an associator between composands, at whiskered 2-cells
+check "assoc between whiskerings" (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h h' : z -> w) (c : h -> h')
+  : comp(comp(f, g), h) -> comp(f, comp(g, h'))
+  := whiskL(comp(f, g), c)
+
+-- a directed gap in its allowed direction: the interchanger is inserted
+let beta_first {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskL(f, b), whiskR(a, g'))
+let alpha_first {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskR(a, g), whiskL(f', b))
+check "interchanger, allowed direction" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : beta_first(a, b) -> alpha_first(a, b)
+  := id3(beta_first(a, b))
+
+-- ... and refused against it: no kernel cell exists, the gap is reported
+-- the interchanger at a composite argument whose support is not pasting
+-- (be : g' -> g goes back): the fine generalisation fails, and the retry
+-- keeps the common subterm vcomp(al, be) whole
+check "interchanger at a composite argument" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z)
+    (al : g -> g') (be : g' -> g)
+  : beta_first(a, vcomp(al, be)) -> alpha_first(a, vcomp(al, be))
+  := id3(beta_first(a, vcomp(al, be)))
+
+fail "interchanger reversed" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : alpha_first(a, b) -> beta_first(a, b)
+  := id3(alpha_first(a, b))
+
+-- a gap that is not an equality of strict images: f ⇝ g is not inserted
+fail "no cell f to g" (x y : *) (f g : x -> y)
+  : f -> g
+  := id2(f)
+
+-- below the top boundary (Theorem B's whiskering recursion): not attempted, reported
+fail "gap below the top boundary" (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+  : id2(comp(f, comp(g, h))) -> id2(comp(f, comp(g, h)))
+  := id3(id2(comp(comp(f, g), h)))

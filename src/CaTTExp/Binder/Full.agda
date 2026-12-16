@@ -316,16 +316,25 @@ module FullConstruction (K B : Set)
   isPoint b (coh _ _ (⟨⟩ ,ₛ a ,ₛ _ ,ₛ _ ,ₛ _ ,ₛ _)) = a ≈Tm Base4.Tob b
   isPoint b _ = false
 
+  -- The marks (FULL-mark) gives t: those of every telescope c^ms such
+  -- that t is c(s) for a point s ending in that telescope's ι.
+  fullAt : Tm → Tm → List Mark
+  fullAt t s with endsInIota s
+  ... | nothing = []
+  ... | just Tb with base4 Tb
+  ...   | nothing = []
+  ...   | just b  = if isPoint b s ∧ (t ≈Tm at b s) then Base4.ms b else []
+
+  concatMapL : (Tm → List Mark) → List Tm → List Mark
+  concatMapL f []       = []
+  concatMapL f (x ∷ xs) = f x ++ concatMapL f xs
+
+  fullMarksOf : Tm → List Mark
+  fullMarksOf t = concatMapL (fullAt t) (subTms t)
+
   -- m holds of t by (FULL-mark).
   fullInst : Mark → Tm → Bool
-  fullInst m t = anyL try (subTms t)
-    where
-    try : Tm → Bool
-    try s with endsInIota s
-    ... | nothing = false
-    ... | just Tb with base4 Tb
-    ...   | nothing = false
-    ...   | just b  = (m ∈M Base4.ms b) ∧ isPoint b s ∧ (t ≈Tm at b s)
+  fullInst m t = m ∈M fullMarksOf t
 
 
   headInv : Tm → Bool

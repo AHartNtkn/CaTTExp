@@ -61,6 +61,10 @@
 -- former), and the body tags are c_0 … c_{k-1}. The former carries the
 -- shape and n, so the split point is determined by the former.
 --
+-- The signature also carries (DES)'s destructors (CaTTExp.Binder.Des) as
+-- `dz`, so that terms the mark judgment calls inv, such as κ₀ of clause
+-- (a′) (CaTTExp.Binder.BrepGBMark), have inverses.
+--
 -- Scope and honesty notes.
 --   * The slot action is a former with a type and no laws. The β and η
 --     types use it only at the outer composite ⟪L, –, R⟫ ; π, which is
@@ -99,6 +103,7 @@ import CaTTExp.Binder.Syntax as Syntax
 open import CaTTExp.Binder.Signature
 open import CaTTExp.Binder.Init using (module ConstructionT)
 open import CaTTExp.Binder.Brep
+import CaTTExp.Binder.Des as Des
 
 module CaTTExp.Binder.BrepMM where
 
@@ -164,12 +169,16 @@ data MF : Set where
   lst : Nat → MF                      -- ⟪S₁ … S_k⟫, k ≠ 1
   act : Nat → Nat → Nat → MF          -- ⟪L, –, R⟫ with |L| = a, |Φ| = n, |R| = b
   rsd : RKind → Shape → Nat → MF      -- residual BREP: kind, shape, |Φ|
+  -- (DES)'s destructors, so that inv-marked terms (clause (a′),
+  -- CaTTExp.Binder.BrepGBMark) have inverses beside these formers.
+  dz  : Des.DesF → MF
 
 _==MF_ : MF → MF → Bool
 old a       ==MF old b       = a ==BF b
 lst k       ==MF lst l       = k ==ℕ l
 act a n b   ==MF act c m d   = (a ==ℕ c) ∧ ((n ==ℕ m) ∧ (b ==ℕ d))
 rsd k s n   ==MF rsd l t m   = (rcode k ==ℕ rcode l) ∧ ((s ==Sh t) ∧ (n ==ℕ m))
+dz a        ==MF dz b        = a Des.==D b
 _           ==MF _           = false
 
 ==MF-sound : ∀ x y → T (x ==MF y) → x ≡ y
@@ -185,6 +194,7 @@ _           ==MF _           = false
       (h₃ , h₄) = T∧ {s ==Sh t} h₂ in
   trans (cong (λ z → rsd z s n) (rcode-inj k l h₁))
         (cong₂ (rsd l) (==Sh-sound s t h₃) (==ℕ-sound n m h₄))
+==MF-sound (dz a) (dz b) h = cong dz (Des.==D-sound a b h)
 
 ------------------------------------------------------------------------
 -- The construction.
@@ -424,6 +434,7 @@ module MMConstruction (K : Set)
   mmSide (lst k)     y Tel = (y ==ℕ 0) ∧ isε Tel ∧ not (k ==ℕ 1)
   mmSide (act a n b) y Tel = (y ==ℕ 0) ∧ isε Tel ∧ (0 <ℕ a + b)
   mmSide (rsd k sh n) y Tel = rside k sh n y Tel
+  mmSide (dz b)       y Tel = Des.DesConstruction.side K MF dz b y Tel
 
   mmArgs : MF → Nat → Ctx → Ctx
   mmArgs (old b)      y Tel = args b y Tel
@@ -431,6 +442,7 @@ module MMConstruction (K : Set)
   mmArgs (act a n b)  y Tel =
     objs (a + n + suc b) ▸ arr ⋆ (lstT (bvRange a n)) (bvar 0 (a + n))
   mmArgs (rsd k sh n) y Tel = rargs k sh n y Tel
+  mmArgs (dz b)       y Tel = Des.DesConstruction.args K MF dz b y Tel
 
   mmRes : MF → Nat → Ctx → Ty
   mmRes (old b)      y Tel = res b y Tel
@@ -439,6 +451,7 @@ module MMConstruction (K : Set)
     arr ⋆ (lstT (bvRange 0 a ++ bvRange a n ++ bvRange (a + n + 1) b))
           (lstT (bvRange 0 a ++ bvar 0 (a + n) ∷ bvRange (a + n + 1) b))
   mmRes (rsd k sh n) y Tel = rres k sh n y Tel
+  mmRes (dz b)       y Tel = Des.DesConstruction.res K MF dz b y Tel
 
 ------------------------------------------------------------------------
 -- The signature.

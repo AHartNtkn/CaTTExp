@@ -108,7 +108,9 @@ The encoded cone-recognition rules accept the lax cone over the bubble σ : 1_x 
 - *Option A: never.* The elaborator tries the base rules, and if they fail it builds a resolution silently. Nothing to learn; presentation sizes can jump without explanation.
 - *Option B: as an optional annotation* the user can write to assert the fast path, with an error if it does not derive. Lets an author pin presentation size; one more concept.
 - *Option C: as a report only.* The elaborator states which path it took for each limit. Explains sizes without adding syntax.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option C (report only). By §4.4, ⊢hpol changes presentation sizes and never what is derivable, so an annotation (B) would assert a performance property in the source. Not exercised by the vignettes (all diagrams have dimension ≤ 1); to re-test with 2-dimensional diagrams in the checker (ledger S73(b)).
 
 **Q4.2. How bases are written.** The kernel takes any well-formed context.
 - *Option A: as contexts.* Uniform with the rest of the kernel; a base such as μ : a · a ⇒ a needs the composite a · a written as a coherence term.
 - *Option B: as polygraph presentations* (generators with source and target words), elaborated to contexts. Closer to how ordinary diagrams are drawn; needs a word-to-term elaborator that chooses bracketings, and different bracketings give different (equivalent) contexts.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option A (contexts). With named heads (Q1.2) a context reads as a presentation, the head naming the bracketing (`10-surface`, the monoid-shaped context), and Q0.3's insertion connects bracketings.

@@ -219,10 +219,12 @@ Evidence `!` is the judgment, by definition. Evidence is checked structurally, a
 | Lax colimit / Grothendieck construction | heavy | 0 | 0 | one per transformation |
 
 The note proposed M1; the choice is left open here.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** M1. Simulating M2 over the vignettes (`kcheck --pseudo-default`) accepts 6 negative controls and silently turns 15 lax theorems into pseudo ones, to save 11 of 51 marks. M0 would add a mark for 38 of the 44 uses of (DES), which are on derived cells.
 
 **Q3.2. Whether the surface offers a `pseudo` abbreviation.** The kernel has the judgment `ps` only; ps* is defined from it (§3.2).
 - *Option A: offer `pseudo` as notation for ps on a cell and on the cell variables of its iterated boundaries.* Matches the meaning in P and saves writing the boundary marks; elaborates to kernel `ps` marks.
 - *Option B: no abbreviation; the user writes `ps` on each variable.* Nothing hidden. Worked example: a pseudo modification m : β ⇛ β′ between lax transformations is declared `ps` in either option, and its naturality cells α ⊗ m are derivably invertible (ledger S47). Under A, `pseudo` on m would also mark β and β′, which is a stronger hypothesis and a weaker theorem.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option B (no abbreviation). No vignette needs boundary marks beside a top `ps`, and the rules read `ps` on the top cell only (S47), so A would only weaken statements.
 
 **Q3.3. How object marks are supplied.** The object marks are `grpd_k`, `trunc n` and `linv_p`. Whatever the surface does, the kernel context it produces carries every mark on its variable, so a mark is always a hypothesis of the statement proved. Files carry no meaning, so no option is a per-file default (chapter 0, §0.1).
 - *Option A: per object declaration* (`(C : ⋆)^{grpd_1}`). Precise.
@@ -232,6 +234,7 @@ The note proposed M1; the choice is left open here.
 - *Comparison by generality (§0.4).* A statement is more general the fewer marks its context carries. A is as general as the author's care. B is the most general by construction. D with used-only scoping drops unused assumptions but keeps every declared mark on the ones used, so on its own it sits with A.
 - *What B needs.* The object marks form a lattice ordered by the entailments of §3.2, and every rule is monotone in the marks, so the assignments that make a proof check form an up-closed set and its minimal elements are computable, though naively exponential in the number of objects.
 - *Recommendation: D with used-only scoping, combined with B, with written marks always accepted.* The choice is Anthony's (ledger S6).
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** A plus D with used-only scoping, with B used only as a lint and an on-request report, not as inference. Measured with `kcheck --infer-marks`: 15 of the 20 vignette checks that need marks have between 2 and 6 incomparable minimal assignments, so there is no weakest marking for B to infer, and the choice among them would be the author's theorem. `kcheck --lint-marks` finds no written mark in the vignettes that can be dropped or weakened. Sections are implemented in the checker (`section S (…) … end S`). This replaces the recommendation above.
 
 ## 3.9 Marks as declared towers (schemes)
 

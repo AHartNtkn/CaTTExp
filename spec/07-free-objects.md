@@ -100,7 +100,9 @@ The initial object 0 is ⟦ε⟧.
 **Q7.1. How free objects are named.**
 - *Option A: by their context*, `⟦x : ⋆, s : x → x⟧`. Exactly the kernel; long names for common objects.
 - *Option B: by declarations*, `object N := free (x : ⋆, s : x → x)`, elaborated to ⟦…⟧ and the generic diagram. Readable; the user must know that two declarations of the same context are equivalent but not equal objects.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** A, named by a user abbreviation (`let N := Mu{…}`). Two declarations of the same context, with different variable names, are the same kernel object, not merely equivalent ones (`10-surface`: `id(Nat1) : Nat1 -> Nat2`). So B's stated cost does not arise, and B's readable name is A with `let`.
 
 **Q7.2. How lifts are written.** LIFT₀ produces ⟨σ⟩ and β_σ; higher LIFT produces cells with invertible comparisons.
 - *Option A: explicit* `lift σ` and `lift-cell σ`. Nothing hidden; every use of a universal property writes both.
 - *Option B: pattern-matching notation* (define a map out of ⟦Γ⟧ by giving its values on generators), elaborated to ⟨σ⟩, with β_σ inserted where a computation needs it. Reads like recursion; every elaborated β_σ is an invertible cell the user did not write, which matters when lax and pseudo comparisons are mixed.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option B (pattern matching, with β inserted); explicit `rec`/`beta` stay writable. Every β is `inv` by BREP's head marks, including β on a lax cell constructor (`10-surface`, the directed loop), so an inserted β never changes a statement, just as with Q0.3's inserted coherences. The elaborator is ledger S73(a).

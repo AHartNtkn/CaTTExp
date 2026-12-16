@@ -187,7 +187,9 @@ Under L, reading Gray-shaped components off a native lax cell needs no construct
 - *Option A: named operations* (`nat c Y`, `cone Γ`, `cyl Γ`), elaborated to the algorithms' output. Readable; the user must know which construction exists for which context class.
 - *Option B: invisible.* The elaborator fills a missing naturality cell or comparison whenever the user writes a hole whose type it can solve with RC. Least writing; error messages must explain a failed RC call (for example, a context with a loop).
 - *Option C: both.*
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option C (both). Names already exist as user abbreviations (Q1.2), and Q0.3 already chose automatic insertion for the coherence fragment. Under S62 a hole-filler is an untrusted producer whose output is re-checked. Building it is ledger S73(a).
 
 **Q5.2. How much of the generated term the user sees.** RC terms have no elementary size bound and raw canonical Gray terms are superpolynomial.
 - *Option A: show the term.* Honest, but unreadable beyond dimension 3.
 - *Option B: show only its type, and store the term* behind a name, as a proof assistant stores a tactic's proof term. Readable; requires the checker to accept stored terms by reference, which is a surface feature (sharing), not a kernel one.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option B. Measured by K1 (`notes/kernel-checker.md`): the checker takes definitions by reference at no trust cost.

@@ -40,6 +40,13 @@ pub struct Checker {
     pub brep_ok: HashMap<BrepId, ()>,
     pub canon: HashMap<&'static str, HeadId>,
     pub cnt: Counters,
+    /// K6: the definition each node came from, with its explicit arguments,
+    /// so that error messages print what the author wrote
+    pub fold: HashMap<TmId, (String, Vec<TmId>)>,
+    /// explicit (locally maximal) argument positions of each named head
+    pub head_explicit: HashMap<HeadId, Vec<u32>>,
+    /// print elaborated terms in full (no folding), as before K6
+    pub raw_print: bool,
 }
 
 type R<T> = Result<T, String>;
@@ -59,6 +66,9 @@ impl Checker {
             brep_ok: HashMap::new(),
             canon: HashMap::new(),
             cnt: Counters::default(),
+            fold: HashMap::new(),
+            head_explicit: HashMap::new(),
+            raw_print: false,
         };
         c.build_canonical();
         c
@@ -281,10 +291,28 @@ impl Checker {
                 c.pp_into(*x, out, depth + 1);
             }
         };
+        if !self.raw_print {
+            if let Some((n, args)) = self.fold.get(&t) {
+                out.push_str(n);
+                if !args.is_empty() {
+                    out.push('(');
+                    join(self, args, out);
+                    out.push(')');
+                }
+                return;
+            }
+        }
         match self.st.tmd(t) {
             Tm::Var(v) => out.push_str(&self.st.vars[*v as usize].name),
             Tm::Lvl(i) => out.push_str(&format!("#{}", i)),
             Tm::BVar(d, j) => out.push_str(&format!("^{}.{}", d, j)),
+            Tm::Coh(h, s) if !self.raw_print && self.head_explicit.contains_key(h) && self.st.head_names.contains_key(h) => {
+                out.push_str(&self.st.head_names[h]);
+                let ex: Vec<TmId> = self.head_explicit[h].iter().map(|&i| s[i as usize]).collect();
+                out.push('(');
+                join(self, &ex, out);
+                out.push(')');
+            }
             Tm::Coh(h, s) => {
                 out.push_str(self.st.head_names.get(h).map(|x| x.as_str()).unwrap_or("coh"));
                 out.push('[');

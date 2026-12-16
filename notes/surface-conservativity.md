@@ -68,7 +68,7 @@ The relations that matter:
 - **≡_F (image equality).** Γ ∣ t ≈ t′ iff ⟦t⟧ = ⟦t′⟧ in F(Γ). The interpretation is extended to raw terms compositionally, with a junk value for ill-formed heads, so that ≈ is a total equivalence. Only its restriction to surface-typed terms is ever used.
   - Over **L**: F is strictly associative and unital, so associators and unitors become identities. Interchangers across objects (and, in uniform L, at every level) are non-identity generators of F, so they stay directed.
   - Over **P**: ≡_ν strictifies all three, interchange included (§4.1).
-- **≈_S for S ⊆ {A, U, I}** (associativity, units, interchange). This is the smallest congruence, stable under substitution, that contains (i) w ≈ w′ for every pair of parallel *words* that are equal in the free algebra satisfying exactly the laws in S, and (ii) coh_{Δ, w → w′}[σ] ≈ 1_{w[σ]} for every such pair, whenever that coherence exists (a coherence between S-equal words is an identity; Catt_su/sua get this from endo-coherence removal). Words are terms over a pasting context built from variables, the kernel's binary composites (in L: vertical composites and whiskerings) and identities. The laws: A is associativity of each composite; U is the unit laws; I is the *whiskering form* of interchange, (a ∗ⱼ s b) ∘ (t a ∗ⱼ b) = (s a ∗ⱼ b) ∘ (a ∗ⱼ t b) for j-composable a, b, where s, t are the boundaries one level below the cells and ∘ is composition along them, with its higher analogues (in the presence of U this is equivalent to Godement's law). This is the general form used in §4.4 and in the outbox prompt. For P, ≈_{A,U,I} ⊆ ≡_ν. For L, ≈_{A,U} ⊆ ≡_F.
+- **≈_S for S ⊆ {A, U, I}** (associativity, units, interchange). This is the smallest congruence, stable under well-typed substitution (Γ ⊢ σ : Δ; closure under raw substitutions would identify 1_q and 1_z, `reviews/strict-surface-two-tier-2026-12-16.md` R1), that contains (i) w ≈ w′ for every pair of parallel *words* that are equal in the free algebra satisfying exactly the laws in S, and (ii) coh_{Δ, w → w′}[σ] ≈ 1_{w[σ]} for every such pair, whenever that coherence exists (a coherence between S-equal words is an identity; Catt_su/sua get this from endo-coherence removal). Words are terms over a pasting context built from variables, the kernel's binary composites (in L: vertical composites and whiskerings) and identities. The laws: A is associativity of each composite; U is the unit laws; I is the *whiskering form* of interchange, (a ∗ⱼ s b) ∘ (t a ∗ⱼ b) = (s a ∗ⱼ b) ∘ (a ∗ⱼ t b) for j-composable a, b, where s, t are the boundaries one level below the cells and ∘ is composition along them, with its higher analogues (in the presence of U this is equivalent to Godement's law). This is the general form used in §4.4 and in the outbox prompt. For P, ≈_{A,U,I} ⊆ ≡_ν. For L, ≈_{A,U} ⊆ ≡_F.
 - **≡_su, ≡_sua.** These are the equivalence closures of the published rewrite rules of Catt_su and Catt_sua: disc removal, endo-coherence removal, and pruning (respectively insertion), restricted to redexes typable in the kernel. `CaTTExp.SU` implements them on raw syntax with a normaliser (D16). Both are context-independent.
 
 **Lemma 1.1 [proved for P and two-tier L; partly open for uniform L].** ≡_sua ⊆ ≡_F on surface-typed terms.
@@ -95,7 +95,7 @@ For uniform L:
 - FRV's support condition (supp s = supp t for every rule) makes Var invariant under ≡_sua.
 - The remaining step is Var(t) = supp⟦t⟧ for Catt_sua-typed t. This is the "supp = Var for derivable terms" fact of `pseudo-vs-gray.md` §3, extended from kernel terms to Catt_sua-typed ones. It is paper-only there, and not formalized.
 
-**Lemma 1.3 [argued]. (E) and (SC) hold for ≡_F.**
+**Lemma 1.3 [argued; proved on paper for two-tier L, 2026-12-16]. (E) and (SC) hold for ≡_F.** *For two-tier L (variable form), `reviews/strict-surface-two-tier-2026-12-16.md` R2 and R4 give the proof: a partial-evaluation relation R that is a congruence on raw terms, stable under well-typed substitution and equal to ≡_𝔉 on typed terms (so the generated ≈g is inside image equality on typed terms), and Lemma 4.2 of `lax-sc-completeness.md` extended to surface-typed terms for (SC). The case of a head is read off ⟦t⟧ = ⟦u⟧ (rigidity), so coh-congruence does not need Lemma 4.2.*
 - *Equivalence:* immediate.
 - *Congruence for `arr` and `coh`:* the interpretation is compositional. The image of coh_{Δ,A}[σ] is σ_*(c), where c depends only on the images of A's terms in F(Δ). For uniform L the designated lift is a function of the head's images, `spec/02` §2.2.
 - *Stability under a kernel substitution σ : Γ → Δ:* ⟦A[σ]⟧ = σ_*⟦A⟧, the substitution lemma for the strict interpretation (for two-tier L, `Strict/Subst.agda`), so equal images stay equal.
@@ -187,7 +187,7 @@ Agda: `Converse.necessary`. The same argument, applied to a kernel cell c : u �
 ### 3.4 The equivalence, localised
 
 **Corollary 3.4 [proved].** Assume (E), (SC), (Inv), (Dim) and (W). Assume also that the kernel's side condition forces dim Δ ≤ dim A for every accepted head (Δ, A). This holds in all three kernels: in the operation case A has the dimension of the total cell, which is ≥ dim Δ (equal in P; larger for interchangers in L), and in the coherence case A's terms are full, so dim A ≥ dim Δ. Suppose EL(k) holds for all k < n at every pasting context of dimension ≤ n. Then the following are equivalent:
-- the surface is conservative at Γ through dimension n;
+- the surface is conservative at Γ through dimension n in the elaboration sense (Definition 2.2; for Definition 2.1 only ⇐ follows);
 - EL(k) holds at Γ for all k < n.
 
 *Proof.*
@@ -281,6 +281,8 @@ The original conjecture, kept for reference:
 - Uniform L (F_{V+S}) is not addressed **[open]**.
 
 Details and check status: [answered file](conjectures/answered/semistrict-surface-conservativity-partial-2026-11-24.md).
+
+**Image equality where it does hold (2026-12-16, `strict-surface-two-tier.md`).** By Corollary 3.4 and the Gray relative-coherence answers (`conjectures/answered/gray-catt-relative-coherence-steiner{,-r2}-2026-12-14.md`), ≡_𝔉 over two-tier L is conservative at Γ through dimension n iff ELid holds at Γ below n. ELid₀₋₂ holds in every finite context, so ≡_𝔉 is conservative through dimension 3 everywhere; in every dimension it is conservative exactly at contexts with η_Γ ∈ W_O (finite globular, one-cut strong-Steiner, single-suspension cylinders and cocones among them). Every binary relation inside ≡_𝔉 (≈_{A,U,I⁺}, wide ≈_{A,U}) inherits this.
 
 ### 4.4 Classification by subsets of {associators, unitors, interchange} (question raised by Anthony, 2026-11-22)
 

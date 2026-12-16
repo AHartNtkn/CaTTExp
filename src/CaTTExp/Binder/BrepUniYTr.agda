@@ -11,10 +11,11 @@
 -- substitution.
 --
 -- Covered: y an operation X_j → X_i between sorts (any j, i), or from
--- an X-free source C → X_i (e.g. ℕ's z), in a closed map-only
--- telescope. A telescope with parameters is not covered: ΓB has no
--- room for them, so a parameter would be read as an entry of ΓB
--- (ledger S52 (b4)(i), notes/brep-type-preservation.md). What is checked is in
+-- an X-free source C → X_i (e.g. ℕ's z), in a map-only telescope. A
+-- telescope with parameters (free variables of Δ, from the ambient
+-- context Γp) uses `In Γp`'s translation: the generic context is Γp
+-- followed by the arguments (ledger S52 (b4)(i)); `trTm` below is the
+-- closed case Γp = ε. What is checked is in
 -- CaTTExp.Binder.BrepUniYExamples.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
@@ -59,9 +60,13 @@ morPreB : Ctx → Nat → Nat → Ctx
 morPreB Δ o zero    = ε
 morPreB Δ o (suc k) = morPreB Δ o k ▸ morEntryB Δ o k
 
--- uni_y's arguments: the model, h, h′; opened.
+-- uni_y's arguments: the model, h, h′; opened after the ambient
+-- context Γp, whose variables are Δ's parameters (ε for a closed Δ).
+ΓBp : Ctx → Ctx → Ctx
+ΓBp Γp Δ = Γp ⧺ openTel (len Γp) (Δ ⧺ morPreB Δ (len Δ) (len Δ) ⧺ morPreB Δ (len Δ + len Δ) (len Δ))
+
 ΓB : Ctx → Ctx
-ΓB Δ = openTel 0 (Δ ⧺ morPreB Δ (len Δ) (len Δ) ⧺ morPreB Δ (len Δ + len Δ) (len Δ))
+ΓB Δ = ΓBp ε Δ
 
 -- The memo (BrepUniYMemo) is computed by the same module, which does
 -- not read its own memo parameter there (`dummy` is never forced), and
@@ -71,13 +76,24 @@ dummy = record { mS3 = nothing ; mS4 = nothing ; mdL = j ; mLawR = j ; mcYX = j 
                ; mRL = [] ; mQL = [] ; mcb = j ; mca = j }
   where j = P3.c3 BI.junk BI.junk BI.junk BI.junk BI.junk
 
+memoOfp : Ctx → Ctx → Nat → Memo
+memoOfp Γp Δ y = UG.memo Δ y (ΓBp Γp Δ) dummy
+
 memoOf : Ctx → Nat → Memo
-memoOf Δ y = UG.memo Δ y (ΓB Δ) dummy
+memoOf = memoOfp ε
 
 uniYAt : Ctx → Nat → Ctx → Memo → Sub → Tm
 uniYAt Δ y Γ M ts = UG.uniYTm Δ y Γ M [ ts ]tm
 
+-- In ambient context Γp: the generic cell over ΓBp Γp Δ, instantiated
+-- at the identity on Γp followed by the arguments.
+uniYBp : Ctx → Nat → Ctx → Sub → Tm
+uniYBp Γp y Δ ts = uniYAt Δ y (ΓBp Γp Δ) (memoOfp Γp Δ y) (fresh 0 (len Γp) ++ₛ ts)
+
 uniYB : Nat → Ctx → Sub → Tm
-uniYB y Δ ts = uniYAt Δ y (ΓB Δ) (memoOf Δ y) ts
+uniYB = uniYBp ε
+
+-- The translation of a term in ambient context Γp (S52 (b4)(i)).
+module In (Γp : Ctx) = BI.Translation (uniYBp Γp)
 
 open BI.Translation uniYB public

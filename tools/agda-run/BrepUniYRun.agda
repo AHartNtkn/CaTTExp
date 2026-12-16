@@ -40,4 +40,5 @@ line n bs = putStrLn (primStringAppend n (b2s bs))
 
 main : IO ⊤
 main = line "ℕ z: " checksℕz >> (line "ℕ s: " checksℕs >> (line "E/O z: " checksEOz >>
-       (line "E/O s: " checksEOs >> line "E/O t: " checksEOt)))
+       (line "E/O s: " checksEOs >> (line "E/O t: " checksEOt >>
+       (line "param a: " checksPa >> line "param s: " checksPs)))))

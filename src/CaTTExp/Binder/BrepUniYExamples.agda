@@ -128,3 +128,49 @@ checksℕs  = case Δℕ 2
 checksEOz = case Δeo 2
 checksEOs = case Δeo 3
 checksEOt = case Δeo 4
+
+------------------------------------------------------------------------
+-- A telescope with a parameter (S52 (b4)(i)): in ambient context
+-- (A : ⋆), ℕ with a parameter source: X : ⋆, a : A → X, s : X → X.
+-- uni_y's image is built over ΓBp Γp Δ (Γp the ambient context) by
+-- `In Γp`. Checks: the generic context is INIT's (ambient context, then
+-- the opened arguments); the translation of INIT's uni_y term has
+-- exactly the translation of INIT's type, under the head mark judgment;
+-- every coherence in it is head-free and not junk.
+
+ΓIp : I.Ctx
+ΓIp = I.ε I.▸ I.⋆
+
+ΔIp : I.Ctx
+ΔIp = I.ε I.▸ I.⋆ I.▸ I.arr I.⋆ (I.var 0) (I.bvar 0 0) I.▸ I.arr I.⋆ (I.bvar 0 0) (I.bvar 0 0)
+
+caseP : Nat → List Bool
+caseP y =
+  ctxEq Γ (trCtx ΓuIp)
+  ∷ tyEq (tyH Γ (In.trTm Γp uY)) (IE.tyOf ΓuIp uY >>= λ A → just (trTy A))
+  ∷ cohOK (In.trTm Γp uY)
+  ∷ is-just (IE.tyOf ΓuIp uY)                    -- diagnostics: INIT types it
+  ∷ is-just (tyH Γ (In.trTm Γp uY))              -- the image types
+  ∷ UG.ok3′ Δp y Γ M Γ (UG.xU Δp y Γ M) (UG.y0 Δp y Γ M) (UG.uniYCC Δp y Γ M)
+  ∷ is-just (tyH Γ (UG.ca Δp y Γ M))
+  ∷ cohOK (UG.uniYTm Δp y Γ M)
+  ∷ parts (UG.sortSource Δp y Γ M)
+  where
+  m = I.len ΔIp
+  Γp = trCtx ΓIp
+  Γ = ΓBp Γp (trCtx ΔIp)
+  ΓuIp = ΓIp I.⧺ I.openTel 1 (Construction.args NK Former (λ b → b) (λ _ → true) uniY 0 ΔIp)
+  uY = I.bnd uniY y ΔIp (I.fresh 1 (m + m + m))
+  Δp = trCtx ΔIp
+  M = UG.memo Δp y (ΓBp (trCtx ΓIp) Δp) dummy
+  okW : UG.Bi Δp y (ΓBp (trCtx ΓIp) Δp) M → Bool
+  okW b = UG.ok3′ Δp y Γ M Γ (UG.srcS Δp y Γ M) (UG.Li Δp y Γ M) (fst b) ∧ UG.ok3′ Δp y Γ M Γ (UG.srcS Δp y Γ M) (UG.Li Δp y Γ M) (snd b)
+  okH : UG.Bi Δp y (ΓBp (trCtx ΓIp) Δp) M → Bool
+  okH b = UG.ok3′ Δp y Γ M Γ (UG.srcS Δp y Γ M) (UG.y0 Δp y Γ M) (fst b) ∧ UG.ok3′ Δp y Γ M Γ (UG.srcS Δp y Γ M) (UG.y0 Δp y Γ M) (snd b)
+  parts : Bool → List Bool
+  parts true  = is-just (tyH Γ (UG.cb Δp y Γ M)) ∷ UG.okT Δp y Γ M (UG.EoB Δp y Γ M) ∷ UG.okT Δp y Γ M (UG.EIoB Δp y Γ M) ∷ []
+  parts false = okW (UG.EoBB Δp y Γ M) ∷ okW (UG.EIoBB Δp y Γ M) ∷ okH (UG.S2BB Δp y Γ M) ∷ okH (UG.S5BB Δp y Γ M) ∷ []
+
+checksPa checksPs : List Bool
+checksPa = caseP 1
+checksPs = caseP 2

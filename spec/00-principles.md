@@ -54,7 +54,7 @@ Rule classes are those of the published CaTT variants, each with its precedent:
 - inductive judgments in the style of `⊢ps` (for example `inv`, `ps`, positivity);
 - binding formers in Lawvere's style (§0.2): two. BREP, whose two pure instances are the limit rules (empty bound part, chapter 6) and initial models (chapter 9, §9.3); and FULL-inv, the full sub-object on the points where a cell is `inv` (chapter 6, §6.8).
 
-One kernel construct is not yet in one of these classes, and it is an open finding rather than an accepted class: chapter 8's multimap judgment, with GB-probe and the clauses A1, C1′ (its other corollas, rows and cut rules are BREP read in it, chapter 8 §8.0; ledger S40). DESC is a family of heads over a computed shape, like the limit rules (S41(b)), and lax functors are substitutions into a computed context with dcoh_S derived (S43). §1.6 lists every head.
+One kernel construct is not yet in one of these classes, and it is an open finding rather than an accepted class: chapter 8's multimap judgment, with GB-probe (derived from a third `inv` clause (a′), replacement pending an independent check, chapter 8 §8.0) and the clauses A1, C1′ (its other corollas, rows and cut rules are BREP read in it, chapter 8 §8.0; ledger S40). DESC is a family of heads over a computed shape, like the limit rules (S41(b)), and lax functors are substitutions into a computed context with dcoh_S derived (S43). §1.6 lists every head.
 
 *Source:* project standard 5; `notes/design-decisions.md` §1.1 (laws of T are never definitional); ledger S6, S19 (surface conveniences).
 

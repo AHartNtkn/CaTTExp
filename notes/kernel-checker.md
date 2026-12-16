@@ -94,6 +94,8 @@ Soundness: Λ on cells is the action on cells of the equivalence 𝒦(W, ∀Δ.�
 
 **K12 (minimal markings are not unique).** `--infer-marks` lowers marks one step at a time from the strongest assignment while a check still passes. Over vignettes 01–09, 15 of the 20 checks that need marks have between 2 and 6 incomparable minimal markings. For example, the pseudo naturality square checks with any one of `al^ps`, `u^inv`, `B^{grpd 1}`, `C^{grpd 2}`. Every written marking is one of the minima (`--lint-marks` finds nothing to drop). This settles Q3.3 against inferring marks (`surface-decisions.md` §2).
 
+**K14 (multimaps, S73(c)).** The checker has a slice of chapter 8, modelled on `Gray/Biclosed/Syntax`. It has multimap types (X₁, …, Xₙ |> Z), where unary means an ordinary map. Its objects are A ⊗ B, A\C and C/A, primitive here as in the Agda syntax (the spec defines them by BREP). Its corollas are m, e^ℓ, e^r and tt. Planar substitution f ∘ (g₁, …, gₙ) whiskers when f or one gⱼ is a cell. The n = 0 goals c and ε of the left, right, pair and unit rows are there, with ε `inv` by the head mark. A cell over a multimap type has its time slot in the rightmost gap. A whiskering that would put the slot in an inner gap is rejected, so time slots in other gaps are written as ⟦D¹⟧ inputs (one sort). Not in the slice: inner-gap cell types, the probe pair row, gap marks and the product rows, and cuts at n ≥ 1 (uniqueness) with their collars. Composites of unary maps must be written with `comp` or a whiskering, so that each composite has one spelling. `15-multimaps` (49 items, 13 negative) checks the corollas, substitution, every row's c and ε, the lax/oplax distinction, and implicit currying (Q8.3) as a producer. Q8.1–Q8.3 were re-tested and stand (`surface-decisions.md` §7).
+
 ## 6. Open items
 
 | item | owner |
@@ -107,5 +109,7 @@ Soundness: Λ on cells is the action on cells of the equivalence 𝒦(W, ∀Δ.�
 | S52(b3): cone rule with cell variables (K5) | checker: done (this thread, `07-circle`); Agda: thread "Encode BREP β on cells and telescopes" (existing owner) |
 | independent honesty review of the checker and the cross-check (rule 8) | requested from the coordinator |
 | S73(b): K8 (2-dimensional diagrams, product sources), re-test Q4.1/Q4.2 | this thread: done except β, η and Λ on cells over 2-dimensional diagrams (open, this thread) |
-| S73(c): multimaps in the checker, re-test Q8.1–Q8.3 | this thread (in progress) |
+| S73(c): multimaps in the checker, re-test Q8.1–Q8.3 | this thread: slice done (K14), Q8.1–Q8.3 re-tested; open, same thread: inner-gap cells, the probe pair row, gap marks and product rows, cuts at n ≥ 1 |
+| β, η and Λ on cells over 2-dimensional diagrams (K8) | this thread |
+| a first DESC vignette (review item 1) | this thread |
 | S73(a): the other surface producers (filler, pattern matching, families) | thread "Build the surface producers" |

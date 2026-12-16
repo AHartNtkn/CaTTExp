@@ -72,10 +72,19 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   boundary and under binders are not attempted (`11-insertion`,
   `12-nat-insert`).
 
+- **Chapter 8 (multimaps).** Types `(X1, …, Xn |> Z)` (unary is an ordinary
+  map), objects `tensor(A, B)`, `lres(A, C)` (A\C), `rres(C, A)` (C/A),
+  corollas `mpair`, `evl`, `evr`, `tt()`, planar substitution
+  `mcomp(f; g1, …, gn)`, and the n = 0 cut goals `cutc(ROW; b)`,
+  `cute(ROW; b)` for ROW `l`, `r`, `pairN`, `unitN`. Cells over a multimap
+  type have their time slot in the rightmost gap; other gaps are ⟦D¹⟧ inputs.
+  With the insert pragma, mismatches along the left and right rows get
+  implicit currying (Q8.3).
+
 Not in the slice: diagrams of dimension ≥ 3 and β/η/Λ on cells over
 2-dimensional ones, BREP with both Δ and Φ general, cone components at cell
 variables over cells, coproducts, ⊗ and cotensors in operation sources,
-chapter 8's multimaps, DESC, the evidence layer and (INV-clock).
+chapter 8's inner-gap cells, probe pair row, gap marks and n ≥ 1 cuts, DESC, the evidence layer and (INV-clock).
 
 ## Input syntax
 
@@ -109,8 +118,8 @@ fail coh name ... : TYPE        -- a head that must be rejected
   mark rules one at a time (`08-marks`), (LAM-inv) (`09-lam-inv`), the
   surface tests (`10-surface`), coherence insertion (`11-insertion`, and
   `12-nat-insert`, which is `05-nat` without its hand-written coherences),
-  binary trees (`13-trees`) and 2-dimensional limit diagrams
-  (`14-diagrams`), each with negative controls.
+  binary trees (`13-trees`), 2-dimensional limit diagrams
+  (`14-diagrams`) and multimaps (`15-multimaps`), each with negative controls.
 - `bench/gen.py`: scaling families (n-ary associativity, padded interchanger,
   ℕ addition by b β-steps).
 - `agda/`: the Agda library for the generated cross-check module.

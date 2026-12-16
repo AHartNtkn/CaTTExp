@@ -216,7 +216,7 @@ Localisations and sequential colimits are finite pushouts (§9.7), so DESC for f
 
 ## 9.3 Representability with a binder (BREP) and initial models
 
-The kernel has one universal-construction schema, BREP: representability with a bound context. Its bound part is a positive context, defined first. Its two pure instances are the limits of chapter 6 (empty bound part) and initial models (Φ = X), from which INIT's rules are derived (Proposition B.1). Colimits and free objects are initial models (chapter 6, §6.3; chapter 7, §7.2). DESC (§9.2) is not representability and stays a separate rule.
+The kernel has one universal-construction schema, BREP: representability with a bound context. Its bound part is a positive context, defined first. Its two pure instances are the limits of chapter 6 (empty bound part) and initial models (Φ = X), from which INIT's rules are derived (Proposition B.1). Colimits and free objects are initial models (chapter 6, §6.3; chapter 7, §7.2). DESC (§9.2) is not representability and stays a separate rule. Neither is FULL-inv (§6.8, full sub-objects on an `inv` property of points): no limit gives it (§6.8), and it stays a separate former.
 
 **Positive contexts.** A **positive context** is a finite context Δ (the context grammar of chapters 1–9: object, map and cell variables, and marks such as `⋆^{≤n}` and `inv`) with a distinguished object variable X, such that:
 - in the **target** of every operation, X occurs only under limit-preserving operations: X itself, ⊤, Hom_X(x, y) for points given by earlier variables, cotensors and lax cotensors [A, X] by objects A not mentioning X, and finite limits of these. Not coproducts, pushouts, ⊗, or a constant other than ⊤;

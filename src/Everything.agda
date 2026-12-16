@@ -546,6 +546,7 @@ import CaTTExp.Descent.DJLaxCounterexamples
 import CaTTExp.Descent.DJCocartLaxSlice
 import CaTTExp.Descent.FullSubInvArrows
 import CaTTExp.Descent.InvNotMarkedCotensor
+import CaTTExp.Descent.FullSemantic
 import CaTTExp.Descent.DJSecStrong
 import CaTTExp.Descent.DJUniL
 -- F11f: HITs via INIT (notes/higher-inductive.md)
@@ -689,6 +690,8 @@ import CaTTExp.Binder.FreeAsInit
 -- binder level.
 import CaTTExp.Binder.Brep
 import CaTTExp.Binder.BrepExamples
+import CaTTExp.Binder.Full
+import CaTTExp.Binder.FullExamples
 import CaTTExp.Binder.BrepInit
 import CaTTExp.Binder.BrepInitExamples
 import CaTTExp.Binder.BrepLim

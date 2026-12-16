@@ -1,5 +1,7 @@
 # Limits, colimits, representables and Yoneda in CaTT style
 
+> **Current state (2026-12-16):** limits are BREP with an empty bound part, colimits are initial models colim := μ(Cocone), and free objects are μ(Δ_Γ). Current statement: `spec/06-limits-representables.md`, `spec/07-free-objects.md`, `spec/09-ordinary-math.md` §9.3. The text below is the research record and may describe superseded designs.
+
 *Design notes, revised 2026-11-18 (§3 and §5.2 rewritten as practical comparisons). Companion to `catt-survey.md` (project files). Scope: representables, Yoneda-style principles, and (weighted, lax, ω-)limits and colimits as CaTT-style rules. Internal hom / Gray tensor and fibrations are handled in other threads; the interfaces are marked **[→ Gray]** and **[→ fibrations]**. Fixed constraints: no universes, the ambient may stay external, and no definitional β/η rules. Universal properties are witnessed by generated cells.*
 
 *Markers. **[paper]**: checked against the cited paper this session. Every claim once marked **[recall]** was re-checked on 2026-11-18 (ledger G1) and now carries its source or a proof. **[conj]**: unproved; every such claim has a proof attempt in §10 and, where the attempt stalls, a self-contained problem in `notes/conjectures/`. **[proposal]**: a design choice being put forward. Unproved claims are investigated, never used as reasons to reject an option.*

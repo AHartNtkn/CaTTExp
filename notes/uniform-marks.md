@@ -1,5 +1,7 @@
 # Invertibility marks over the uniform core V + S, and what `ord` recovers
 
+> **Current state (2026-12-16):** marks are decided by one judgment U1 with (COH-cert), cell marks are schemes, and the split marks became one `split` mark. Current statement: `spec/03-invertibility-markings.md`; decisions in `design-decisions.md` §6, §9, §12. The text below is the research record and may describe superseded designs.
+
 *2026-11-21, thread MKL. Ledger items S4, E7, S8. Builds on `invertibility-markings.md` §1–3 (two-tier marks), `spec/02-lax-core.md` §2.2–2.3 (the side condition read through the Gray projection π), `design-decisions.md` §1.7 (V and the switches), and the verified r8 answer on the forced base B (`conjectures/answered/lax-interchange-every-dimension-r8-2026-11-20.md`, Response 1). Agda: `src/CaTTExp/Uniform/InnerInv.agda`, `src/CaTTExp/Uniform/Marks.agda`.*
 
 *Markers: **[proved]** proved here; **[Agda]** machine-checked; **[cited]** a verified answer, not re-proved; **[finding]**; **[conj]**; **[hyp]** a hypothesis on models, stated so that it can be checked or refuted.*

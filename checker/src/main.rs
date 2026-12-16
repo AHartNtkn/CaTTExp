@@ -122,10 +122,16 @@ fn real_main() -> i32 {
             if r.holes > 0 || r.lifts > 0 {
                 let mut v = vec![];
                 if r.holes > 0 { v.push(format!("{} hole{} filled", r.holes, if r.holes == 1 { "" } else { "s" })); }
-                if r.lifts > 0 { v.push(format!("{} lift{} by match", r.lifts, if r.lifts == 1 { "" } else { "s" })); }
+                if r.lifts > 0 { v.push(format!("{} lift{} or famil{} by cases", r.lifts, if r.lifts == 1 { "" } else { "s" }, if r.lifts == 1 { "y" } else { "ies" })); }
                 println!("    └ {} (S73(a)); {} coherence head{} produced; re-checked by the kernel", v.join(", "), r.inserted, if r.inserted == 1 { "" } else { "s" });
             } else if r.inserted > 0 {
                 println!("    └ {} coherence head{} inserted (T₁), re-checked by the kernel", r.inserted, if r.inserted == 1 { "" } else { "s" });
+            }
+            if r.curried > 0 {
+                println!("    └ {} currying step{} inserted (Q8.3), re-checked by the kernel", r.curried, if r.curried == 1 { "" } else { "s" });
+            }
+            for rep in &r.reports {
+                println!("    └ {}", rep);
             }
             if !r.msg.is_empty() && (!r.ok || r.expect_fail) {
                 println!("    └ {}", r.msg);

@@ -1,6 +1,6 @@
 # The settled surface's producers in `checker/` (ledger S73(a))
 
-*Thread "Build the surface producers", 2026-12-16. Builds follow-up F1 of `surface-decisions.md` §10 for the options settled there: holes filled by RC and by the filler tactics (Q5.1 C, Q9.4 B) and lifts by pattern matching with β inserted (Q7.2 B). Implicit currying (Q8.3 B) waits on multimaps in the checker (S73(c)), and families by recursion (Q9.3 B) waits on DESC in the checker (§5). Everything here is an untrusted producer in the sense of `trust-policy.md`: its output is an ordinary kernel term, which the kernel re-checks with `infer` and the item's type comparison. A wrong fill is rejected, never accepted.*
+*Thread "Build the surface producers", 2026-12-16. Builds follow-up F1 of `surface-decisions.md` §10 for the options settled there: holes filled by RC and by the filler tactics (Q5.1 C, Q9.4 B), lifts by pattern matching with β inserted (Q7.2 B), and families by recursion elaborated to DESC₀ (Q9.3 B) on the slice of DESC the checker has (discrete colimits, `kernel-checker.md` K15). Implicit currying (Q8.3 B) was built by the checker thread with multimaps (`curry_path`, K14), so it is not repeated here. Everything here is an untrusted producer in the sense of `trust-policy.md`: its output is an ordinary kernel term, which the kernel re-checks with `infer` and the item's type comparison. A wrong fill is rejected, never accepted.*
 
 ## 1. What was built
 
@@ -12,13 +12,14 @@
 | failure report | `fill.rs` (`nf`, `pt_show`) | a hole none of these fills is reported with what each step said and the strict normal forms of its two ends, as labelled pasting trees over the atoms with definitions folded (Q9.4's report). Equal normal forms mean the gap is coherence-shaped and the one-head step (its generalisation or the side condition at a lax step) is what failed; different normal forms mean no coherence connects the ends |
 | `match` | `parse.rs`, `elab.rs` (`match_lift`) | `match B { op => value \| … }` at a type B → A is `rec(B; A, values…)`, the values in the order of B's operations, the carrier read off the type; clause values may be holes |
 | `--hole-sweep` | `elab.rs` (`sweep_item`), `main.rs` | the measurement of §4 |
-| `vignettes/13-producers.ktt` | | 68 items: every producer with positive and negative controls |
+| `fam` | `parse.rs`, `elab.rs` (`fam`, `fam_access`) | §3b: `fam S { op => v \| … }` is DESC₀'s `glue(S; E₀, p₀, …)`; `famp`, `famin(op; F)`, `famsq(op; F)`, `famfib(op; F)` are `gp`, `gin`, `gsq` and the comparison at the piece named by its operation |
+| `vignettes/17-producers.ktt` | | 84 items: every producer with positive and negative controls |
 
-The verdicts of vignettes 01–12 are unchanged, item by item, against the branch this work is based on (`claude/project-thread-e1ojwa` @ f2caac8). No kernel rule changed: `check.rs` gained two memo/stat fields and nothing else.
+The verdicts of vignettes 01–16 are unchanged, item by item, against the branch this work is based on (`claude/project-thread-e1ojwa` @ 6d703e9). No kernel rule changed: `check.rs` gained two memo/stat fields and nothing else.
 
 ## 2. Holes (Q5.1 C, Q9.4 B)
 
-Examples from `13-producers.ktt` (68 items), each a kernel verdict on the filled term:
+Examples from `17-producers.ktt`, each a kernel verdict on the filled term:
 
 - `comp(comp(f, g), h) -> comp(f, comp(g, h)) := ?` (associator), and at a loop `f : x -> x` (T₁'s anti-unification gives each occurrence its own variable, so N → N-style loops are fine).
 - `vcomp3(?, whiskL(f, whiskR(a, k)), ?)` at `comp(comp(f, g), k) -> comp(f, comp(h, k))`: the expected type and the middle argument fix both holes' types (two re-bracketings).
@@ -34,9 +35,18 @@ let add (m : top -> N) : N -> N := match N { s => succ | z => m }
 check "2 + 2 ⇒ 4" : plus(two, two) -> comp(comp(two, succ), succ) := ?
 ```
 
-A 2-cell hole between maps is filled, when the one-head step fails, by rewriting both ends to β-normal form. A path is the strict normal form of a map (its atoms left to right); a redex is an adjacent pair `Lam(B; W; c) ; π(B; …)` (B an initial model, or a limit at an object entry), contracted by the β cell the kernel types; each step is whiskered by the rest of the path (`whiskL`/`whiskR` with left-nested composites), the right-hand side's steps are taken backwards with β′, and the re-bracketings in between are one-head fills. All of vignette 5's computation cells are holes in `13-producers.ktt` (m + 0 ⇒ m, (m + _) ∘ succ ⇒ succ ∘ (m + _), 2 + 2 ⇒ 4 in one step and in full, m + 2 ⇒ succ(succ(m)), and a gap where both ends reduce). Every inserted β is `inv` (BREP head marks, `10-surface`), so as Q7.2 says, an inserted β never changes a statement.
+A 2-cell hole between maps is filled, when the one-head step fails, by rewriting both ends to β-normal form. A path is the strict normal form of a map (its atoms left to right); a redex is an adjacent pair `Lam(B; W; c) ; π(B; …)` (B an initial model, or a limit at an object entry), contracted by the β cell the kernel types; each step is whiskered by the rest of the path (`whiskL`/`whiskR` with left-nested composites), the right-hand side's steps are taken backwards with β′, and the re-bracketings in between are one-head fills. All of vignette 5's computation cells are holes in `17-producers.ktt` (m + 0 ⇒ m, (m + _) ∘ succ ⇒ succ ∘ (m + _), 2 + 2 ⇒ 4 in one step and in full, m + 2 ⇒ succ(succ(m)), and a gap where both ends reduce). Every inserted β is `inv` (BREP head marks, `10-surface`), so as Q7.2 says, an inserted β never changes a statement.
 
 **Finding (Q7.1 × Q7.2).** Two declarations of one positive context are one kernel object (Q7.1, by hash-consing), so the names of the operations belong to the declaration, not to the object: `let N2 := Mu{ (Y : *) (o : top -> Y) (t : Y -> Y) }` is `N`, whose interned names are N's `X, z, s`. A `match` therefore takes its clause names from the declaration it names (`match N2 { o => … | t => … }` works), and falls back to the object's first names when the object is written inline. The clause order is free; the elaborated model is in the context's order.
+
+## 3b. Families by recursion (Q9.3 B), on DESC₀'s discrete slice
+
+```
+let Code (P Q : *) : * := fam Bool { ff => Q | tt => P }
+check "the fibre over true is P" (P Q : *) : P -> pb(famp(Code(P, Q)), true) := famfib(tt; Code(P, Q))
+```
+
+`fam S { op => v | … }` gives one clause per operation op : A → X of S, in any order. The value is the piece's map p : E → A, or, when A is ⊤, just the fibre E, and p is then the unique map E → ⊤ (`Lam(top; E; )`). It elaborates to `glue(S; E₀, p₀, …)` in S's order; the kernel's DESC₀ checks it (pieces over groupoids, Lemma G0). Over a discrete index there are no higher compatibility cells to produce, which is why this slice needs no new search. A recursive operation (`s : X -> X` of ℕ) is refused with a message that names the slice. What Q9.3 calls the open part, producing the compatibility cells over diagrams with arrows, starts when DESC over such diagrams is in the checker (S73, checker thread).
 
 ## 4. Measurement: every derivable cell of vignettes 01–12 as a hole
 
@@ -62,10 +72,10 @@ A 2-cell hole between maps is filled, when the one-head step fails, by rewriting
 - **The other 28 are in `let`s without a declared type** whose position the rest of the body does not fix (the hexagons of 03, the marked variants in 08, `nat` and a padded layering in 02). There the body is the statement, so a hole has nothing to be filled at. That is what an untyped `let` means, not a gap of the producer.
 - Before the former rules were added (first run of the sweep), 17 sites inside BREP formers had no type: 5 under an initial model's binder, 7 maps of `eta`/`eta'`, 4 maps in a limit `LamC`'s lists, 1 cell of a limit β's cone. All 17 are filled now; the one-head step works under the binder because the elaborator fills the body over the generic variables before closing it.
 
-## 5. Open items (all owned by this thread unless named)
+## 5. Open items (owner: this thread unless named)
 
-1. **Implicit currying (Q8.3 B).** Needs multimaps in the checker (S73(c), thread "Build a runnable kernel checker and dogfood proofs", next on its list). The insertion point is fixed by the types (`surface-decisions.md` Q8.3).
-2. **Families by recursion (Q9.3 B).** Needs DESC in the checker, which nobody owned. K5 (the cone rule at cell variables) is done by the checker thread (f2caac8). Taken by this thread: DESC₀ in `checker/` first, then the recursion syntax.
-3. **Holes whose type needs another hole's type first** (a fill order the elaborator does not search): `vcomp(LamC(N; N; ?), eta(N; ?))` fails, since the middle object comes only from η's map, which is read off the same unknown. Writing either one fixes it. Not met in the vignettes; listed so it is not lost.
-4. **The marked filler** (ledger F4c) stays open; step (4) of the filler is a heuristic that the mark judgment checks, not that filler.
-5. **Normal forms beyond the globular class.** The report's normal forms cover generators whose boundaries are generators. A generator with a composite boundary (a computad, e.g. `add_s(m) : comp(succ, add(m)) -> comp(add(m), succ)`) has no labelled-tree normal form, and the report says so. This affects only the failure message: filling goes through T₁'s anti-unification, which needs no normal form.
+1. **Families over diagrams with arrows (Q9.3's compatibility cells).** Waits on DESC over diagrams with arrows, cocartesian data and DESC_{k≥1} in the checker (checker thread, S73). While it waits: nothing else of Q9.3 is buildable, since the discrete slice is done (§3b).
+2. ~~Holes whose type needs another hole's type first~~: `vcomp(LamC(N; N; ?), eta(N; ?))` now fills (η's map is read off the one end the expected type fixes, then the unitor's type follows; `17-producers`, "gen ⇒ id, with holes"). Closed.
+3. **The marked filler** (ledger F4c) stays open; step (4) of the filler is a heuristic that the mark judgment checks, not that filler.
+4. **Normal forms beyond the globular class.** The report's normal forms cover generators whose boundaries are generators. A generator with a composite boundary (a computad, e.g. `add_s(m) : comp(succ, add(m)) -> comp(add(m), succ)`) has no labelled-tree normal form, and the report says so. This affects only the failure message; filling goes through T₁'s anti-unification, which needs no normal form.
+5. **T₁'s leaf budget is counted on the tree** (4096 occurrences): the cube over the hexagons exceeds it, and only a named head fills it (§4). Reported to the checker thread, which owns `insert.rs`.

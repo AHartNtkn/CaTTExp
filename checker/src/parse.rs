@@ -13,7 +13,7 @@ pub fn lex(src: &str) -> Result<Vec<(Tok, usize)>, String> {
     let cs: Vec<char> = src.chars().collect();
     let mut i = 0;
     let mut line = 1;
-    let syms = [":=", "->", "=>", "?", "(", ")", "[", "]", "{", "}", ",", ":", ";", "|", "*", "^"];
+    let syms = ["|>", ":=", "->", "=>", "?", "(", ")", "[", "]", "{", "}", ",", ":", ";", "|", "*", "^"];
     while i < cs.len() {
         let c = cs[i];
         if c == '\n' {
@@ -103,6 +103,8 @@ pub struct Binder {
 pub enum Type {
     Star,
     Arr(Expr, Expr),
+    /// chapter 8: (X₁, …, Xₙ |> Z)
+    Multi(Vec<Expr>, Expr),
 }
 
 #[derive(Clone, Debug)]
@@ -119,6 +121,9 @@ pub enum Expr {
     /// `match B { e => t | … }`: a map out of the initial model B given by
     /// its values on B's operations (Q7.2), elaborated to rec(B; A, t, …)
     Match(Box<Expr>, Vec<(String, Expr)>, usize),
+    /// `fam S { op => E | … }`: a family over the discrete colimit S given
+    /// by its piece over each operation (Q9.3), elaborated to DESC₀'s glue
+    Fam(Box<Expr>, Vec<(String, Expr)>, usize),
 }
 
 #[derive(Clone, Debug)]
@@ -314,6 +319,20 @@ impl Parser {
             self.pos += 1;
             return Ok(Type::Star);
         }
+        if self.is_sym("(") {
+            self.pos += 1;
+            let mut ins = vec![];
+            while !self.is_sym("|>") {
+                ins.push(self.expr()?);
+                if self.is_sym(",") {
+                    self.pos += 1;
+                }
+            }
+            self.expect("|>")?;
+            let out = self.expr()?;
+            self.expect(")")?;
+            return Ok(Type::Multi(ins, out));
+        }
         let a = self.expr()?;
         self.expect("->")?;
         let b = self.expr()?;
@@ -373,7 +392,8 @@ impl Parser {
             self.pos += 1;
             return Ok(Expr::Hole(line));
         }
-        if self.is_id("match") {
+        if self.is_id("match") || self.is_id("fam") {
+            let is_fam = self.is_id("fam");
             self.pos += 1;
             let b = self.expr()?;
             self.expect("{")?;
@@ -388,7 +408,7 @@ impl Parser {
                 cl.push((n, e));
             }
             self.pos += 1;
-            return Ok(Expr::Match(Box::new(b), cl, line));
+            return Ok(if is_fam { Expr::Fam(Box::new(b), cl, line) } else { Expr::Match(Box::new(b), cl, line) });
         }
         if self.is_id("Mu") {
             self.pos += 1;
@@ -438,7 +458,7 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
             }
         }
         Expr::Mu(_) | Expr::Hole(_) => {}
-        Expr::Match(b, cl, _) => {
+        Expr::Match(b, cl, _) | Expr::Fam(b, cl, _) => {
             idents_expr(b, out);
             for (_, x) in cl {
                 idents_expr(x, out);
@@ -448,8 +468,17 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
 }
 
 pub fn idents_ty(t: &Type, out: &mut Vec<String>) {
-    if let Type::Arr(a, b) = t {
-        idents_expr(a, out);
-        idents_expr(b, out);
+    match t {
+        Type::Arr(a, b) => {
+            idents_expr(a, out);
+            idents_expr(b, out);
+        }
+        Type::Multi(xs, z) => {
+            for x in xs {
+                idents_expr(x, out);
+            }
+            idents_expr(z, out);
+        }
+        Type::Star => {}
     }
 }

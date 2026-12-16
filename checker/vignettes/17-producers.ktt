@@ -1,6 +1,7 @@
--- Vignette 13. The settled surface's producers (ledger S73(a),
+-- Vignette 17. The settled surface's producers (ledger S73(a),
 -- notes/surface-decisions.md §10 F1): holes `?` filled at their type
--- (Q5.1 C, Q9.4 B), lifts by pattern matching with β inserted (Q7.2 B).
+-- (Q5.1 C, Q9.4 B), lifts by pattern matching with β inserted (Q7.2 B),
+-- families by recursion over a discrete colimit, elaborated to DESC₀ (Q9.3 B).
 -- Each producer is untrusted: its output is an ordinary kernel term that
 -- the kernel re-checks, so every check below is a kernel verdict.
 import "prelude.ktt"
@@ -125,7 +126,8 @@ check "swap ; swap ⇒ id, with holes" (A B : *) : comp(swap(A, B), swap(B, A)) 
        eta(prod(A, B); ?))
 
 -- vignette 5's step 3 (the leg at the generic model is the identity) with
--- the unitor under the binder as a hole
+-- the unitor under the binder and η's map as holes (η's map is the end of
+-- the composite the expected type fixes; the unitor's type then follows)
 let gen : N -> N := rec(N; N, zero, succ)
 check "gen ⇒ id, with holes" : gen -> id(N)
   := vcomp(vcomp(eta'(N; gen),
@@ -133,7 +135,36 @@ check "gen ⇒ id, with holes" : gen -> id(N)
                                  beta(N; X, z, s; top; z),
                                  beta(N; X, z, s; N; comp(rec(N; X, z, s), s))))),
            vcomp(LamC(N; N; ?),
-                 eta(N; id(N))))
+                 eta(N; ?)))
+
+-- ---------------------------------------------------------------------------
+-- Families by recursion (Q9.3 B) on DESC₀'s slice in the checker (discrete
+-- colimits, vignette 16): one clause per operation, giving the fibre (over a
+-- point) or the piece's map. `fam` elaborates to glue; famp, famin, famsq
+-- and famfib are gp, gin, gsq and the comparison, at a piece named by its
+-- operation.
+let pb {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c)^inv (g : b -> c)^inv | A, C, B, F, G }
+let Bool := Mu{ (X : *) (tt ff : top -> X) }
+let true : top -> Bool := Lam(Bool; top; tt)
+let false : top -> Bool := Lam(Bool; top; ff)
+let Code (P Q : *) : * := fam Bool { ff => Q | tt => P }
+check "fam is glue" (P Q : *) : Code(P, Q) -> glue(Bool; P, Lam(top; P; ), Q, Lam(top; Q; )) := id(Code(P, Q))
+check "the family's map" (P Q : *) : Code(P, Q) -> Bool := famp(Code(P, Q))
+check "the fibre over true is P" (P Q : *) : P -> pb(famp(Code(P, Q)), true) := famfib(tt; Code(P, Q))
+check "… with its inverse (DES)" (P Q : *) : pb(famp(Code(P, Q)), false) -> Q := inv_l(famfib(ff; Code(P, Q)))
+check "the square at false" (P Q : *)
+  : comp(famin(ff; Code(P, Q)), famp(Code(P, Q))) -> comp(Lam(top; Q; ), false) := famsq(ff; Code(P, Q))
+-- over a coproduct of groupoids the clauses are the pieces' maps
+let sum (A B : *) := Mu{ (X : *) (l : A -> X) (r : B -> X) }
+check "a family over A ⊔ B by cases" (A B : *)^{grpd 1} (E : *) (u : E -> A) (F : *) (v : F -> B)
+  : pb(famp(fam sum(A, B) { l => u | r => v }), Lam(sum(A, B); A; l)) -> E
+  := inv_l(famfib(l; fam sum(A, B) { l => u | r => v }))
+-- negative controls
+fail "a missing case" (P : *) : * := fam Bool { tt => P }
+fail "a fibre where the piece is not a point" (A B : *)^{grpd 1} (E : *) : * := fam sum(A, B) { l => E | r => E }
+fail "over a non-groupoid piece DESC₀'s slice needs a cocartesian structure" (A B : *) (E : *) (u : E -> A) (F : *) (v : F -> B)
+  : * := fam sum(A, B) { l => u | r => v }
+fail "ℕ is not discrete" (P : *) (Q : *) : * := fam N { z => P | s => Q }
 
 -- match errors
 fail "a missing clause" (m : top -> N) : N -> N := match N { z => m }

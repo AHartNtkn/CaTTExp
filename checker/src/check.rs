@@ -29,6 +29,10 @@ pub struct Counters {
     /// holes filled and lifts given by match (S73(a), fill.rs)
     pub holes: u64,
     pub lifts: u64,
+    /// currying steps inserted by the elaborator (Q8.3 B)
+    pub curried: u64,
+    /// length of Checker::reports
+    pub reports: u64,
 }
 
 pub struct Checker {
@@ -45,6 +49,8 @@ pub struct Checker {
     pub brep_ok: HashMap<BrepId, ()>,
     pub canon: HashMap<&'static str, HeadId>,
     pub cnt: Counters,
+    /// untrusted reports shown beside an item (Q4.1 C: the ⊢hpol report)
+    pub reports: Vec<String>,
     /// K6: the definition each node came from, with its explicit arguments,
     /// so that error messages print what the author wrote
     pub fold: HashMap<TmId, (String, Vec<TmId>)>,
@@ -74,6 +80,7 @@ impl Checker {
             brep_ok: HashMap::new(),
             canon: HashMap::new(),
             cnt: Counters::default(),
+            reports: vec![],
             fold: HashMap::new(),
             head_explicit: HashMap::new(),
             raw_print: false,
@@ -201,11 +208,28 @@ impl Checker {
             let ty = self.st.arr(xw, lhs, rhs);
             let h = self.mk_head(es, ty, "assoc'");
             self.canon.insert("assoc'", h);
+            let es2 = self.st.heads.get(h).ctx;
+            let es2 = self.st.ctxs.get(es2).clone();
+            let ty2 = self.st.arr(xw, rhs, lhs);
+            let h2 = self.mk_head(es2, ty2, "assoc");
+            self.canon.insert("assoc", h2);
+        }
+        // ru': (x, y, f) : f → f;id(y)
+        {
+            let f = self.st.arr(s, l[0], l[1]);
+            let es = vec![s, s, f].into_iter().map(|ty| Entry { ty, marks: Marks::default() }).collect();
+            let idy = self.st.tm(Tm::Coh(self.canon["id0"], vec![l[1]]));
+            let fid = self.st.tm(Tm::Coh(c0, vec![l[0], l[1], l[2], l[1], idy]));
+            let xy = self.st.arr(s, l[0], l[1]);
+            let ty = self.st.arr(xy, l[2], fid);
+            let h = self.mk_head(es, ty, "ru'");
+            self.canon.insert("ru'", h);
         }
     }
 
     pub fn sphere_args(&self, t: TyId) -> Vec<TmId> {
         match self.st.tyd(t).clone() {
+            Ty::Multi(..) => vec![],
             Ty::Star => vec![],
             Ty::Arr(a, s, u) => {
                 let mut v = self.sphere_args(a);
@@ -280,6 +304,7 @@ impl Checker {
 
     fn arr_parts(&self, t: TyId, what: &str) -> R<(TyId, TmId, TmId)> {
         match self.st.tyd(t) {
+            Ty::Multi(..) => Err(format!("{}: expected an arrow type, got a multimap type", what)),
             Ty::Arr(a, s, u) => Ok((*a, *s, *u)),
             Ty::Star => Err(format!("{}: expected an arrow type, got ⋆", what)),
         }
@@ -326,6 +351,44 @@ impl Checker {
             }
         }
         match self.st.tmd(t) {
+            Tm::MM(k, a) => {
+                let a = a.clone();
+                let mut p = |i: usize, out: &mut String| self.pp_into(a[i], out, depth + 1);
+                match k {
+                    // Q8.2: residuals by position, A\C and C/A
+                    Mm::Tensor => { out.push('('); p(0, out); out.push_str(" ⊗ "); p(1, out); out.push(')'); }
+                    Mm::LRes => { out.push('('); p(0, out); out.push('\\'); p(1, out); out.push(')'); }
+                    Mm::RRes => { out.push('('); p(0, out); out.push('/'); p(1, out); out.push(')'); }
+                    Mm::Tt => out.push_str("tt()"),
+                    _ => {
+                        let (name, pre) = match k {
+                            Mm::Pair => ("mpair".to_string(), String::new()),
+                            Mm::EvL => ("evl".into(), String::new()),
+                            Mm::EvR => ("evr".into(), String::new()),
+                            Mm::Comp => ("mcomp".into(), String::new()),
+                            Mm::Glue => ("glue".into(), String::new()),
+                            Mm::Gp => ("gp".into(), String::new()),
+                            Mm::Gin(j) => ("gin".into(), format!("{}; ", j)),
+                            Mm::Gsq(j) => ("gsq".into(), format!("{}; ", j)),
+                            Mm::CutC(r) | Mm::CutE(r) => (
+                                if matches!(k, Mm::CutC(_)) { "cutc".into() } else { "cute".into() },
+                                match r { Row::L => "l; ".into(), Row::R => "r; ".into(), Row::Pair(i) => format!("pair{}; ", i), Row::Unit(i) => format!("unit{}; ", i) },
+                            ),
+                            _ => unreachable!(),
+                        };
+                        out.push_str(&name);
+                        out.push('(');
+                        out.push_str(&pre);
+                        for i in 0..a.len() {
+                            if i > 0 {
+                                out.push_str(if (*k == Mm::Comp || matches!(k, Mm::Glue | Mm::Gp | Mm::Gin(_) | Mm::Gsq(_))) && i == 1 { "; " } else { ", " });
+                            }
+                            p(i, out);
+                        }
+                        out.push(')');
+                    }
+                }
+            }
             Tm::Var(v) => out.push_str(&self.st.vars[*v as usize].name),
             Tm::Lvl(i) => out.push_str(&format!("#{}", i)),
             Tm::BVar(d, j) => out.push_str(&format!("^{}.{}", d, j)),
@@ -349,12 +412,29 @@ impl Checker {
             }
             Tm::Obj(b) => out.push_str(&format!("B{}", b)),
             Tm::Pi(b, m, g) => {
-                out.push_str(&format!("pi(B{}; ", b));
-                join(self, m, out);
-                out.push_str(&format!("; {})", g));
+                let mu = matches!(self.st.breps.get(*b), Brep::Mu(_));
+                out.push_str(if mu && *g == 0 { "rec(" } else { "pi(" });
+                self.pp_brep(*b, out, depth);
+                out.push_str("; ");
+                // a limit's leg by its vertex name; a recursor by its model
+                let leg = match self.st.breps.get(*b) {
+                    Brep::Lim(c, _) => self.st.ctx_names.get(c).and_then(|ns| ns.get(*g as usize).cloned()),
+                    Brep::Mu(_) => None,
+                };
+                match leg {
+                    Some(n) if m.is_empty() => out.push_str(&n),
+                    _ if mu && *g == 0 => join(self, m, out),
+                    _ => {
+                        join(self, m, out);
+                        out.push_str(&format!("; {}", g));
+                    }
+                }
+                out.push(')');
             }
             Tm::Lam(b, w, c) => {
-                out.push_str(&format!("Lam(B{}; ", b));
+                out.push_str("Lam(");
+                self.pp_brep(*b, out, depth);
+                out.push_str("; ");
                 self.pp_into(*w, out, depth + 1);
                 out.push_str("; ");
                 join(self, c, out);
@@ -371,8 +451,490 @@ impl Checker {
             Tm::LamC(b, _, _) => out.push_str(&format!("LamC(B{})", b)),
         }
     }
+    // ---------------------------------------------------------------
+    // Chapter 8: multimaps (S73(c)). A slice of `Gray/Biclosed/Syntax`:
+    // objects ⊗, \, /; corollas m, e^ℓ, e^r, tt; planar substitution; the
+    // n = 0 goals c and ε of the left, right, pair and unit rows. Cells over
+    // a multimap type have their time slot in the rightmost gap; cells in
+    // inner gaps, the probe pair row, gap marks and n ≥ 1 cuts are not here.
+
+    /// (inputs, output) of an operation type; None for a cell type or ⋆.
+    pub fn op_parts(&self, t: TyId) -> Option<(Vec<TmId>, TmId)> {
+        match self.st.tyd(t).clone() {
+            Ty::Multi(ins, out) => Some((ins, out)),
+            Ty::Arr(a, x, z) if a == self.st.star => Some((vec![x], z)),
+            _ => None,
+        }
+    }
+
+    fn obj(&mut self, x: TmId) -> R<()> {
+        if self.infer(x)? != self.st.star {
+            return Err(format!("{} is not an object", self.pp(x)));
+        }
+        Ok(())
+    }
+
+    pub fn top_obj(&mut self) -> TmId {
+        let c = self.st.ctxs.intern(vec![]);
+        let b = self.st.breps.intern(Brep::Lim(c, vec![]));
+        self.st.tm(Tm::Obj(b))
+    }
+
+    fn mm(&mut self, k: Mm, a: Vec<TmId>) -> TmId {
+        self.st.tm(Tm::MM(k, a))
+    }
+
+    fn infer_mm(&mut self, k: Mm, a: &[TmId]) -> R<TyId> {
+        let arity = |n: usize| -> R<()> {
+            if a.len() != n {
+                Err(format!("this chapter 8 former takes {} arguments", n))
+            } else {
+                Ok(())
+            }
+        };
+        match k {
+            Mm::Tensor | Mm::LRes | Mm::RRes => {
+                arity(2)?;
+                self.obj(a[0])?;
+                self.obj(a[1])?;
+                Ok(self.st.star)
+            }
+            Mm::Pair => {
+                arity(2)?;
+                self.obj(a[0])?;
+                self.obj(a[1])?;
+                let t = self.mm(Mm::Tensor, a.to_vec());
+                Ok(self.st.multi(a.to_vec(), t))
+            }
+            Mm::EvL => {
+                arity(2)?;
+                self.obj(a[0])?;
+                self.obj(a[1])?;
+                let r = self.mm(Mm::LRes, vec![a[0], a[1]]);
+                Ok(self.st.multi(vec![a[0], r], a[1]))
+            }
+            Mm::EvR => {
+                arity(2)?;
+                self.obj(a[0])?;
+                self.obj(a[1])?;
+                let r = self.mm(Mm::RRes, vec![a[1], a[0]]);
+                Ok(self.st.multi(vec![r, a[0]], a[1]))
+            }
+            Mm::Tt => {
+                arity(0)?;
+                let t = self.top_obj();
+                Ok(self.st.multi(vec![], t))
+            }
+            Mm::Comp => self.infer_mcomp(a),
+            Mm::Glue => {
+                self.desc_datum(a)?;
+                Ok(self.st.star)
+            }
+            Mm::Gp => {
+                let s = self.desc_datum(a)?;
+                let g = self.mm(Mm::Glue, a.to_vec());
+                Ok(self.map_ty(g, s))
+            }
+            Mm::Gin(j) => {
+                self.desc_datum(a)?;
+                let j = j as usize;
+                if 2 * j + 2 >= a.len() + 1 {
+                    return Err("gin: piece index out of range".into());
+                }
+                let g = self.mm(Mm::Glue, a.to_vec());
+                Ok(self.map_ty(a[1 + 2 * j], g))
+            }
+            Mm::Gsq(j) => {
+                let s = self.desc_datum(a)?;
+                let ju = j as usize;
+                if 2 * ju + 2 >= a.len() + 1 {
+                    return Err("gsq: piece index out of range".into());
+                }
+                let gin = self.mm(Mm::Gin(j), a.to_vec());
+                let gp = self.mm(Mm::Gp, a.to_vec());
+                let l = self.comp(gin, gp)?;
+                let iota = self.desc_leg(s, ju)?;
+                let r = self.comp(a[2 + 2 * ju], iota)?;
+                let base = self.map_ty(a[1 + 2 * ju], s);
+                Ok(self.st.arr(base, l, r))
+            }
+            Mm::CutC(row) | Mm::CutE(row) => {
+                arity(1)?;
+                let b = a[0];
+                let tb = self.infer(b)?;
+                let (ins, z) = self.op_parts(tb).ok_or("a cut's ball b must be an operation (n = 0)")?;
+                let n = ins.len();
+                // H and r(c) for c the goal
+                let (h_ins, h_out): (Vec<TmId>, TmId) = match row {
+                    Row::L => {
+                        if n == 0 {
+                            return Err("the left row needs an input to curry".into());
+                        }
+                        (ins[1..].to_vec(), self.mm(Mm::LRes, vec![ins[0], z]))
+                    }
+                    Row::R => {
+                        if n == 0 {
+                            return Err("the right row needs an input to curry".into());
+                        }
+                        (ins[..n - 1].to_vec(), self.mm(Mm::RRes, vec![z, ins[n - 1]]))
+                    }
+                    Row::Pair(i) => {
+                        let i = i as usize;
+                        if i + 1 >= n {
+                            return Err(format!("the pair row at slot {} needs inputs {} and {}", i, i, i + 1));
+                        }
+                        let mut h = ins[..i].to_vec();
+                        h.push(self.mm(Mm::Tensor, vec![ins[i], ins[i + 1]]));
+                        h.extend_from_slice(&ins[i + 2..]);
+                        (h, z)
+                    }
+                    Row::Unit(i) => {
+                        let i = i as usize;
+                        if i > n {
+                            return Err(format!("the unit row at slot {} is past the last input", i));
+                        }
+                        let mut h = ins[..i].to_vec();
+                        h.push(self.top_obj());
+                        h.extend_from_slice(&ins[i..]);
+                        (h, z)
+                    }
+                };
+                let hty = self.st.multi(h_ins.clone(), h_out);
+                if let Mm::CutC(_) = k {
+                    return Ok(hty);
+                }
+                let c = self.mm(Mm::CutC(row), vec![b]);
+                let rc = self.row_restrict(row, c, &h_ins, h_out, &ins, z)?;
+                let trc = self.infer(rc)?;
+                if trc != tb {
+                    return Err(format!("internal: r(c) has type {}, expected {}", self.pp_ty(trc), self.pp_ty(tb)));
+                }
+                Ok(self.st.arr(tb, rc, b))
+            }
+        }
+    }
+
+    /// One step of implicit currying (Q8.3 B), an untrusted producer: if
+    /// `exp` is the curried (resp. uncurried) form of `tt` along the left or
+    /// right row, return c (resp. r(t)); the kernel re-checks the result.
+    pub fn curry_step(&mut self, t: TmId, tt: TyId, exp: TyId) -> R<Option<TmId>> {
+        let (Some((ai, az)), Some((ei, ez))) = (self.op_parts(tt), self.op_parts(exp)) else { return Ok(None) };
+        let out_res = |ck: &Checker, z: TmId| -> Option<(Mm, TmId, TmId)> {
+            match ck.st.tmd(z) {
+                Tm::MM(Mm::LRes, v) => Some((Mm::LRes, v[0], v[1])),
+                Tm::MM(Mm::RRes, v) => Some((Mm::RRes, v[0], v[1])),
+                _ => None,
+            }
+        };
+        // currying: exp's output is a residual whose argument tt has as an input
+        if let Some((k, x, y)) = out_res(self, ez) {
+            let (row, a, c) = if k == Mm::LRes { (Row::L, x, y) } else { (Row::R, y, x) };
+            let ok = match row {
+                Row::L => ai.first() == Some(&a) && az == c && ai[1..] == ei[..],
+                _ => ai.last() == Some(&a) && az == c && ai[..ai.len() - 1] == ei[..],
+            };
+            if ok && !ai.is_empty() {
+                return Ok(Some(self.mm(Mm::CutC(row), vec![t])));
+            }
+        }
+        // uncurrying: tt's output is a residual, exp has its argument as an input
+        if let Some((k, x, y)) = out_res(self, az) {
+            let (row, a, c) = if k == Mm::LRes { (Row::L, x, y) } else { (Row::R, y, x) };
+            let ok = match row {
+                Row::L => ei.first() == Some(&a) && ez == c && ei[1..] == ai[..],
+                _ => ei.last() == Some(&a) && ez == c && ei[..ei.len() - 1] == ai[..],
+            };
+            if ok && !ei.is_empty() {
+                return Ok(Some(self.row_restrict(row, t, &ai, az, &ei, ez)?));
+            }
+        }
+        Ok(None)
+    }
+
+    /// A chain of currying steps from tt to exp (each the left or right row),
+    /// found by peeling exp's residual outputs and tt's: (term, steps).
+    pub fn curry_path(&mut self, t: TmId, tt: TyId, exp: TyId, fuel: u32) -> R<Option<(TmId, u64)>> {
+        if tt == exp {
+            return Ok(Some((t, 0)));
+        }
+        if fuel == 0 {
+            return Ok(None);
+        }
+        let (Some((ai, az)), Some((ei, ez))) = (self.op_parts(tt), self.op_parts(exp)) else { return Ok(None) };
+        // exp = (Φ |> A\C): reach (A, Φ |> C) and curry; (Φ |> C/A): reach (Φ, A |> C)
+        match self.st.tmd(ez).clone() {
+            Tm::MM(Mm::LRes, v) => {
+                let mut mi = vec![v[0]];
+                mi.extend(ei.iter().copied());
+                let mid = self.st.multi(mi, v[1]);
+                if let Some((t1, k)) = self.curry_path(t, tt, mid, fuel - 1)? {
+                    return Ok(Some((self.mm(Mm::CutC(Row::L), vec![t1]), k + 1)));
+                }
+            }
+            Tm::MM(Mm::RRes, v) => {
+                let mut mi = ei.clone();
+                mi.push(v[1]);
+                let mid = self.st.multi(mi, v[0]);
+                if let Some((t1, k)) = self.curry_path(t, tt, mid, fuel - 1)? {
+                    return Ok(Some((self.mm(Mm::CutC(Row::R), vec![t1]), k + 1)));
+                }
+            }
+            _ => {}
+        }
+        // tt = (Φ |> A\C): uncurry to (A, Φ |> C) and continue; likewise C/A
+        match self.st.tmd(az).clone() {
+            Tm::MM(Mm::LRes, v) => {
+                let mut mi = vec![v[0]];
+                mi.extend(ai.iter().copied());
+                let t1 = self.row_restrict(Row::L, t, &ai, az, &mi, v[1])?;
+                let tt1 = self.infer(t1)?;
+                if let Some((t2, k)) = self.curry_path(t1, tt1, exp, fuel - 1)? {
+                    return Ok(Some((t2, k + 1)));
+                }
+            }
+            Tm::MM(Mm::RRes, v) => {
+                let mut mi = ai.clone();
+                mi.push(v[1]);
+                let t1 = self.row_restrict(Row::R, t, &ai, az, &mi, v[0])?;
+                let tt1 = self.infer(t1)?;
+                if let Some((t2, k)) = self.curry_path(t1, tt1, exp, fuel - 1)? {
+                    return Ok(Some((t2, k + 1)));
+                }
+            }
+            _ => {}
+        }
+        Ok(None)
+    }
+
+    /// DESC₀'s side condition in this slice: S is a discrete colimit
+    /// μ(X, i_j : A_j → X) with Δ-free A_j (Γ discrete, so μ marks nothing
+    /// and Desc(Γ; γ) is the pieces p_j : E_j → A_j), and each p_j is
+    /// cocartesian because A_j is `grpd 1` (Lemma G0, spec §9.2). Returns S.
+    fn desc_datum(&mut self, a: &[TmId]) -> R<TmId> {
+        if a.is_empty() || a.len() % 2 != 1 {
+            return Err("glue(S; E₁, p₁, …, Eₙ, pₙ): one object and one map per piece".into());
+        }
+        let s = a[0];
+        let b = match self.st.tmd(s).clone() {
+            Tm::Obj(b) => b,
+            _ => return Err("DESC₀: S must be an initial model".into()),
+        };
+        self.check_brep(b)?;
+        let es = match self.st.breps.get(b).clone() {
+            Brep::Mu(es) => es,
+            _ => return Err("DESC₀: S must be a colimit (an initial model)".into()),
+        };
+        if es.len() != (a.len() - 1) / 2 + 1 {
+            return Err(format!("DESC₀: S has {} pieces, given {}", es.len() - 1, (a.len() - 1) / 2));
+        }
+        let gens = self.brep_gens[&b].clone();
+        let gt = self.gens_tm(b)?;
+        for j in 1..es.len() {
+            let ty = self.st.open_ty(es[j].ty, &gt);
+            let src = match self.st.tyd(ty).clone() {
+                Ty::Arr(st, x, _) if st == self.st.star && !self.st.mentions_var(x, &gens) => x,
+                _ => return Err("DESC₀ in this slice: S must be a discrete colimit μ(X, i_j : A_j → X) with fixed A_j (diagrams with arrows: not yet)".into()),
+            };
+            if es[j].marks.inv {
+                return Err("DESC₀: the pieces' operations carry no marks".into());
+            }
+            let (e, p) = (a[2 * j - 1], a[2 * j]);
+            self.obj(e)?;
+            let tp = self.infer(p)?;
+            if tp != self.map_ty(e, src) {
+                return Err(format!("DESC₀: piece {} must be a map {} -> {}", j, self.pp(e), self.pp(src)));
+            }
+            let m = self.obj_marks(src)?;
+            if m.grpd.map_or(true, |k| k > 1) {
+                return Err(format!(
+                    "DESC₀: piece {} needs a cocartesian structure; this slice takes pieces over groupoids only (Lemma G0: {} must be grpd 1)",
+                    j,
+                    self.pp(src)
+                ));
+            }
+        }
+        Ok(s)
+    }
+
+    /// the colimit's leg ι_j = Λ(i_j) : A_j → S (the generic operation)
+    fn desc_leg(&mut self, s: TmId, j: usize) -> R<TmId> {
+        let b = match self.st.tmd(s).clone() {
+            Tm::Obj(b) => b,
+            _ => unreachable!(),
+        };
+        let es = match self.st.breps.get(b).clone() {
+            Brep::Mu(es) => es,
+            _ => unreachable!(),
+        };
+        let gt = self.gens_tm(b)?;
+        let ty = self.st.open_ty(es[j + 1].ty, &gt);
+        let src = match self.st.tyd(ty).clone() {
+            Ty::Arr(_, x, _) => x,
+            _ => unreachable!(),
+        };
+        let body = self.st.tm(Tm::BVar(0, (j + 1) as u32));
+        let lam = self.st.tm(Tm::Lam(b, src, vec![body]));
+        self.infer(lam)?;
+        Ok(lam)
+    }
+
+    /// DESC₀'s invertibility: the comparison E_j → glue ×_S A_j is `inv`
+    /// (R_μ(glue, gp) ≅ e at piece j), written as Λ into the pseudo pullback
+    /// Lim{(a c b : *)(f : a -> c)^inv (g : b -> c)^inv | glue, S, A_j, gp, ι_j}
+    /// with cone (gin_j, p_j ; ι_j, p_j, gsq_j⁻¹, id). Built canonically.
+    pub fn desc_comparison(&mut self, a: &[TmId], j: usize) -> R<TmId> {
+        let s = self.desc_datum(a)?;
+        let st = self.st.star;
+        let (l0, l1, l2) = (self.st.lvl(0), self.st.lvl(1), self.st.lvl(2));
+        let fty = self.st.arr(st, l0, l1);
+        let gty = self.st.arr(st, l2, l1);
+        let inv = Marks { inv: true, ..Marks::default() };
+        let es = vec![
+            Entry { ty: st, marks: Marks::default() },
+            Entry { ty: st, marks: Marks::default() },
+            Entry { ty: st, marks: Marks::default() },
+            Entry { ty: fty, marks: inv },
+            Entry { ty: gty, marks: inv },
+        ];
+        let c = self.st.ctxs.intern(es);
+        self.st.ctx_names.entry(c).or_insert(vec!["a".into(), "c".into(), "b".into(), "f".into(), "g".into()]);
+        let glue = self.mm(Mm::Glue, a.to_vec());
+        let gp = self.mm(Mm::Gp, a.to_vec());
+        let iota = self.desc_leg(s, j)?;
+        let aj = {
+            let t = self.infer(iota)?;
+            self.arr_parts(t, "leg")?.1
+        };
+        let pb = self.st.breps.intern(Brep::Lim(c, vec![glue, s, aj, gp, iota]));
+        let gin = self.mm(Mm::Gin(j as u32), a.to_vec());
+        let p = a[2 + 2 * j];
+        let pi = self.comp(p, iota)?;
+        let sq = self.mm(Mm::Gsq(j as u32), a.to_vec());
+        let sqi = self.st.tm(Tm::Des(DesKind::L, sq));
+        let idc = self.id(pi)?;
+        let e = a[1 + 2 * j];
+        let lam = self.st.tm(Tm::Lam(pb, e, vec![gin, pi, p, sqi, idc]));
+        self.infer(lam)?;
+        Ok(lam)
+    }
+
+    /// r(x) of a row (chapter 8 §8.3), for x of type H = (h_ins ▸ h_out) and
+    /// B = (ins ▸ z).
+    pub fn row_restrict(&mut self, row: Row, x: TmId, h_ins: &[TmId], h_out: TmId, ins: &[TmId], z: TmId) -> R<TmId> {
+        let _ = h_out;
+        let ids = |ck: &mut Checker, xs: &[TmId]| -> R<Vec<TmId>> { xs.iter().map(|&y| ck.id(y)).collect() };
+        Ok(match row {
+            Row::L => {
+                let ida = self.id(ins[0])?;
+                let e = self.mm(Mm::EvL, vec![ins[0], z]);
+                self.mm(Mm::Comp, vec![e, ida, x])
+            }
+            Row::R => {
+                let n = ins.len();
+                let ida = self.id(ins[n - 1])?;
+                let e = self.mm(Mm::EvR, vec![ins[n - 1], z]);
+                self.mm(Mm::Comp, vec![e, x, ida])
+            }
+            Row::Pair(i) => {
+                let i = i as usize;
+                let mut gs = ids(self, &h_ins[..i])?;
+                gs.push(self.mm(Mm::Pair, vec![ins[i], ins[i + 1]]));
+                gs.extend(ids(self, &h_ins[i + 1..])?);
+                let mut a = vec![x];
+                a.extend(gs);
+                self.mm(Mm::Comp, a)
+            }
+            Row::Unit(i) => {
+                let i = i as usize;
+                let mut gs = ids(self, &h_ins[..i])?;
+                gs.push(self.mm(Mm::Tt, vec![]));
+                gs.extend(ids(self, &h_ins[i + 1..])?);
+                let mut a = vec![x];
+                a.extend(gs);
+                self.mm(Mm::Comp, a)
+            }
+        })
+    }
+
+    /// Planar substitution f ∘ (g₁, …, gₙ), with whiskering when f or one gⱼ
+    /// is a cell (time slot in the rightmost gap of the result only).
+    fn infer_mcomp(&mut self, a: &[TmId]) -> R<TyId> {
+        if a.is_empty() {
+            return Err("mcomp(f; g₁, …, gₙ) needs f".into());
+        }
+        let tys: Vec<TyId> = a.iter().map(|&x| self.infer(x)).collect::<R<_>>()?;
+        // the one argument that is a cell, if any
+        let cells: Vec<usize> = (0..a.len()).filter(|&i| self.op_parts(tys[i]).is_none()).collect();
+        if cells.len() > 1 {
+            return Err("mcomp: at most one argument may be a cell (two time slots meeting: the probe pair row, not in this slice)".into());
+        }
+        let base = |ck: &Checker, mut t: TyId| -> R<TyId> {
+            loop {
+                if ck.op_parts(t).is_some() {
+                    return Ok(t);
+                }
+                match ck.st.tyd(t) {
+                    Ty::Arr(b, _, _) => t = *b,
+                    _ => return Err("mcomp: arguments are operations or cells of operations".into()),
+                }
+            }
+        };
+        let bases: Vec<TyId> = tys.iter().map(|&t| base(self, t)).collect::<R<_>>()?;
+        let parts: Vec<(Vec<TmId>, TmId)> = bases.iter().map(|&t| self.op_parts(t).unwrap()).collect();
+        if parts.iter().all(|(i, _)| i.len() == 1) {
+            return Err("mcomp of unary maps: write comp, whiskL or whiskR".into());
+        }
+        let (fins, fout) = parts[0].clone();
+        if fins.len() != a.len() - 1 {
+            return Err(format!("mcomp: f has {} inputs, given {} arguments", fins.len(), a.len() - 1));
+        }
+        let mut ins = vec![];
+        for j in 1..a.len() {
+            if parts[j].1 != fins[j - 1] {
+                return Err(format!(
+                    "mcomp: argument {} has output {}, f's input {} is {}",
+                    j,
+                    self.pp(parts[j].1),
+                    j,
+                    self.pp(fins[j - 1])
+                ));
+            }
+            ins.extend(parts[j].0.iter().copied());
+        }
+        let opty = self.st.multi(ins, fout);
+        let Some(&p) = cells.first() else { return Ok(opty) };
+        if p >= 1 && parts[p + 1..].iter().any(|(i, _)| !i.is_empty()) {
+            return Err("mcomp: this whiskering puts the time slot in an inner gap (cells in inner gaps are not in this slice)".into());
+        }
+        // rebuild the cell type level by level
+        self.mcomp_cell_ty(tys[p], a, p, opty)
+    }
+
+    fn mcomp_cell_ty(&mut self, t: TyId, a: &[TmId], p: usize, opty: TyId) -> R<TyId> {
+        if self.op_parts(t).is_some() {
+            return Ok(opty);
+        }
+        let (b, s, u) = self.arr_parts(t, "mcomp")?;
+        let b2 = self.mcomp_cell_ty(b, a, p, opty)?;
+        let mut sa = a.to_vec();
+        sa[p] = s;
+        let mut ua = a.to_vec();
+        ua[p] = u;
+        let s2 = self.mm(Mm::Comp, sa);
+        let u2 = self.mm(Mm::Comp, ua);
+        Ok(self.st.arr(b2, s2, u2))
+    }
+
+    /// a BREP object as the author wrote it when it was named (K6), else B<n>
+    fn pp_brep(&self, b: BrepId, out: &mut String, depth: u32) {
+        match self.st.tms.find(&Tm::Obj(b)) {
+            Some(o) => self.pp_into(o, out, depth + 1),
+            None => out.push_str(&format!("B{}", b)),
+        }
+    }
     pub fn pp_ty(&self, t: TyId) -> String {
         match self.st.tyd(t) {
+            Ty::Multi(ins, out) => { let xs: Vec<String> = ins.iter().map(|x| self.pp(*x)).collect(); format!("({} |> {})", xs.join(", "), self.pp(*out)) }
             Ty::Star => "*".into(),
             Ty::Arr(_, s, u) => format!("{} -> {}", self.pp(*s), self.pp(*u)),
         }
@@ -456,6 +1018,7 @@ impl Checker {
 
     fn pure_ty(&self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> bool {
         match self.st.tyd(a) {
+            Ty::Multi(..) => false,
             Ty::Star => true,
             Ty::Arr(b, s, t) => {
                 let (b, s, t) = (*b, *s, *t);
@@ -511,6 +1074,7 @@ impl Checker {
 
     pub fn check_ty(&mut self, t: TyId) -> R<()> {
         match self.st.tyd(t).clone() {
+            Ty::Multi(ins, out) => { for x in ins.iter().chain(std::iter::once(&out)) { if self.infer(*x)? != self.st.star { return Err(format!("{} is not an object", self.pp(*x))); } } Ok(()) }
             Ty::Star => Ok(()),
             Ty::Arr(a, s, u) => {
                 self.check_ty(a)?;
@@ -623,6 +1187,7 @@ impl Checker {
                 self.check_brep(b)?;
                 Ok(self.st.star)
             }
+            Tm::MM(k, a) => self.infer_mm(k, &a),
             Tm::Pi(b, m, g) => {
                 self.check_brep(b)?;
                 let o = self.st.tm(Tm::Obj(b));
@@ -638,7 +1203,16 @@ impl Checker {
                         let es = self.st.ctxs.get(c).clone();
                         let e = es.get(g as usize).ok_or("leg index out of range")?;
                         match self.st.tyd(e.ty).clone() {
+                            Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                             Ty::Star => Ok(self.map_ty(o, th[g as usize])),
+                            Ty::Arr(a, u, v) if a != self.st.star => {
+                                let x = match self.st.tyd(a).clone() {
+                                    Ty::Arr(_, x, _) => self.lvl_idx(x)?,
+                                    _ => unreachable!(),
+                                };
+                                let legs: Vec<TmId> = (0..es.len() as u32).map(|i| self.st.tm(Tm::Pi(b, vec![], i))).collect();
+                                self.cone_cell_ty(u, v, x, th[g as usize], &legs, &th)
+                            }
                             Ty::Arr(_, x, y) => {
                                 let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
                                 let px = self.st.tm(Tm::Pi(b, vec![], xi));
@@ -674,6 +1248,9 @@ impl Checker {
             }
             Tm::Beta(b, inv, m, w, c, g) => {
                 self.check_brep(b)?;
+                if self.lim_dim2(b) {
+                    return Err("β, η and Λ on cells over a limit with a 2-dimensional diagram are not in this slice (K8; formation, cones and legs are)".into());
+                }
                 let lam = self.st.tm(Tm::Lam(b, w, c.clone()));
                 self.infer(lam)?;
                 let (base, l, r) = match self.st.breps.get(b).clone() {
@@ -688,6 +1265,7 @@ impl Checker {
                         let es = self.st.ctxs.get(ctx).clone();
                         let e = es.get(g as usize).ok_or("β component out of range")?;
                         match self.st.tyd(e.ty).clone() {
+                            Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                             Ty::Star => {
                                 let px = self.st.tm(Tm::Pi(b, vec![], g));
                                 let l = self.comp(lam, px)?;
@@ -740,6 +1318,9 @@ impl Checker {
             }
             Tm::Eta(b, inv, f) => {
                 self.check_brep(b)?;
+                if self.lim_dim2(b) {
+                    return Err("β, η and Λ on cells over a limit with a 2-dimensional diagram are not in this slice (K8; formation, cones and legs are)".into());
+                }
                 let tf = self.infer(f)?;
                 let (_, w, o) = self.arr_parts(tf, "η's argument")?;
                 if o != self.st.tm(Tm::Obj(b)) {
@@ -760,6 +1341,7 @@ impl Checker {
                         for (j, e) in es.iter().enumerate() {
                             let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
                             match self.st.tyd(e.ty).clone() {
+                                Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                                 Ty::Star => cone.push(self.comp(f, pj)?),
                                 Ty::Arr(_, x, _) => {
                                     let xi = self.lvl_idx(x)?;
@@ -792,25 +1374,32 @@ impl Checker {
                     return Err("cone: one structure cell per entry of Δ (operations and cell variables)".into());
                 }
                 let gt = self.gens_tm(b)?;
-                // per entry: is it an operation whose source is X (None for cells)
-                let mut src_x: Vec<bool> = vec![false; delta.len()];
+                // per operation: the action S(h) : S(A) → S(B) of its source on h,
+                // when the source mentions X (K8: X, or finite limits of X and fixed objects)
+                let mut src_x: Vec<Option<TmId>> = vec![None; delta.len()];
+                let xv = self.brep_gens[&b][0];
                 for j in 1..delta.len() {
                     let opened = self.st.open_ty(delta[j].ty, &gt);
                     let (ba, x, y) = match self.st.tyd(opened).clone() {
+                        Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                         Ty::Arr(ba, x, y) => (ba, x, y),
                         Ty::Star => return Err("cone: Δ has one sort".into()),
                     };
                     let got = self.infer(cells[j - 1])?;
                     let exp = if ba == self.st.star {
                         // an operation o : S → X (or X → X): c_o : σ_o ; h ⇒ τ_o (or h ; τ_o)
-                        let (src_is_x, src) = self.op_source(b, delta[j].ty)?;
-                        src_x[j] = src_is_x;
+                        let (_, src) = self.op_source(b, delta[j].ty)?;
                         if y != gt[0] {
                             return Err(format!("cone: operation {} must have target X", j));
                         }
                         let l = self.comp(sg[j], h)?;
-                        let (base, r) = if src_is_x {
-                            (self.map_ty(a, bb), self.comp(h, ta[j])?)
+                        let (base, r) = if self.st.mentions_var(src, &[xv]) {
+                            let mut ma = HashMap::new();
+                            ma.insert(xv, a);
+                            let sa = self.st.subst_tm(src, &ma, &mut HashMap::new());
+                            let sh = self.src_action(src, xv, a, bb, h)?;
+                            src_x[j] = Some(sh);
+                            (self.map_ty(sa, bb), self.comp(sh, ta[j])?)
                         } else {
                             (self.map_ty(src, bb), ta[j])
                         };
@@ -832,7 +1421,7 @@ impl Checker {
                         }
                         let wr = self.whisk_r(sg[j], h)?;
                         let l = self.comp(wr, cells[yi - 1])?;
-                        let tl = if src_x[xi] { self.whisk_l(h, ta[j])? } else { ta[j] };
+                        let tl = match src_x[xi] { Some(sh) => self.whisk_l(sh, ta[j])?, None => ta[j] };
                         let r = self.comp(cells[xi - 1], tl)?;
                         let base = self.infer(l)?;
                         let tr = self.infer(r)?;
@@ -862,6 +1451,9 @@ impl Checker {
             }
             Tm::LamC(b, w, c) => {
                 self.check_brep(b)?;
+                if self.lim_dim2(b) {
+                    return Err("β, η and Λ on cells over a limit with a 2-dimensional diagram are not in this slice (K8; formation, cones and legs are)".into());
+                }
                 self.check_apex(w)?;
                 let o = self.st.tm(Tm::Obj(b));
                 match self.st.breps.get(b).clone() {
@@ -892,6 +1484,7 @@ impl Checker {
                         for (j, e) in es.iter().enumerate() {
                             let got = self.infer(m[j])?;
                             let exp = match self.st.tyd(e.ty).clone() {
+                                Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                                 Ty::Star => {
                                     let base = self.map_ty(w, th[j]);
                                     self.st.arr(base, c1[j], c2[j])
@@ -926,6 +1519,142 @@ impl Checker {
         match self.st.tmd(t) {
             Tm::Lvl(i) => Ok(*i),
             _ => Err("diagram boundary must be a variable".into()),
+        }
+    }
+
+    /// K8: a 1-dimensional boundary term of a limit diagram: an arrow
+    /// variable, an identity on an object variable, or a binary composite of
+    /// such (spec §5.4.2 with boundaries composites of 1-cells, as Agda's
+    /// ConeT.cone). Returns its source and target object indices.
+    fn diag_path(&self, es: &[Entry], u: TmId) -> R<(u32, u32)> {
+        match self.st.tmd(u).clone() {
+            Tm::Lvl(i) => match self.st.tyd(es[i as usize].ty).clone() {
+                Ty::Arr(a, x, y) if a == self.st.star => Ok((self.lvl_idx(x)?, self.lvl_idx(y)?)),
+                _ => Err("a 2-cell of a diagram must go between paths of arrows".into()),
+            },
+            Tm::Coh(h, sig) if h == self.canon["id0"] => {
+                let x = self.lvl_idx(sig[0])?;
+                Ok((x, x))
+            }
+            Tm::Coh(h, sig) if h == self.canon["comp0"] => {
+                let (a, b) = self.diag_path(es, sig[2])?;
+                let (b2, c) = self.diag_path(es, sig[4])?;
+                if b != b2 {
+                    return Err("internal: ill-typed diagram path".into());
+                }
+                Ok((a, c))
+            }
+            _ => Err("this checker's diagram 2-cells go between identities and composites of arrows (2-dimensional boundaries: ledger B5)".into()),
+        }
+    }
+
+    /// P(u) of spec §5.4.2 for a path u of the diagram, given the cone's
+    /// components c over the diagram θ: a 2-cell c_y ⇒ c_x ; θ(u).
+    /// P(f) = c_f; P(id_x) = ru'(c_x); P(f ; g) = P(g) · (P(f) ▹ θg) · assoc.
+    fn cone_path(&mut self, u: TmId, c: &[TmId], th: &[TmId]) -> R<TmId> {
+        match self.st.tmd(u).clone() {
+            Tm::Lvl(i) => Ok(c[i as usize]),
+            Tm::Coh(h, sig) if h == self.canon["id0"] => {
+                let x = c[self.lvl_idx(sig[0])? as usize];
+                let tx = self.infer(x)?;
+                let (_, w, tgt) = self.arr_parts(tx, "cone")?;
+                let r = self.canon["ru'"];
+                Ok(self.st.tm(Tm::Coh(r, vec![w, tgt, x])))
+            }
+            Tm::Coh(h, sig) if h == self.canon["comp0"] => {
+                let pf = self.cone_path(sig[2], c, th)?;
+                let pg = self.cone_path(sig[4], c, th)?;
+                let tg = self.st.inst_tm1(sig[4], th);
+                let tf = self.st.inst_tm1(sig[2], th);
+                let x = c[self.lvl_idx(sig[0])? as usize];
+                let wr = self.whisk_r(pf, tg)?;
+                let a = self.canon["assoc"];
+                let (_, w, ox) = { let t = self.infer(x)?; self.arr_parts(t, "cone")? };
+                let (_, _, oy) = { let t = self.infer(tf)?; self.arr_parts(t, "cone")? };
+                let (_, _, oz) = { let t = self.infer(tg)?; self.arr_parts(t, "cone")? };
+                let asc = self.st.tm(Tm::Coh(a, vec![w, ox, x, oy, tf, oz, tg]));
+                self.comp3(pg, wr, asc)
+            }
+            _ => Err("internal: not a diagram path".into()),
+        }
+    }
+
+    /// The expected type of a cone component at a diagram 2-cell α : u ⇒ v
+    /// over objects x → y (spec §5.4.1): c_α : P(v) ⇛ P(u) · (c_x ◃ θα).
+    fn cone_cell_ty(&mut self, u: TmId, v: TmId, x: u32, theta_a: TmId, c: &[TmId], th: &[TmId]) -> R<TyId> {
+        let pv = self.cone_path(v, c, th)?;
+        let pu = self.cone_path(u, c, th)?;
+        let wl = self.whisk_l(c[x as usize], theta_a)?;
+        let r = self.comp(pu, wl)?;
+        let base = self.infer(pv)?;
+        let tr = self.infer(r)?;
+        if base != tr {
+            return Err(format!("internal: cone component at a 2-cell is ill-typed ({} vs {})", self.pp_ty(base), self.pp_ty(tr)));
+        }
+        Ok(self.st.arr(base, pv, r))
+    }
+
+    /// Q4.1 option C: report, never require, whether the first base rule of
+    /// ⊢hpol (spec §4.4, positive path 2-polygraphs, `Lim/Hpol.agda`)
+    /// accepts a 2-dimensional diagram context. Changes nothing accepted.
+    fn hpol_report(&mut self, es: &[Entry]) {
+        let mut n = [0usize; 3];
+        let mut why: Option<String> = None;
+        let has_id = |ck: &Checker, t: TmId| -> bool {
+            let mut st = vec![t];
+            while let Some(u) = st.pop() {
+                if let Tm::Coh(h, sig) = ck.st.tmd(u) {
+                    if *h == ck.canon["id0"] {
+                        return true;
+                    }
+                    st.push(sig[2]);
+                    st.push(sig[4]);
+                }
+            }
+            false
+        };
+        for (j, e) in es.iter().enumerate() {
+            match self.st.tyd(e.ty).clone() {
+                Ty::Multi(..) => {}
+                Ty::Star => n[0] += 1,
+                Ty::Arr(a, u, v) => {
+                    if a == self.st.star {
+                        n[1] += 1;
+                    } else {
+                        n[2] += 1;
+                        if why.is_none() && (has_id(self, u) || has_id(self, v)) {
+                            why = Some(format!("2-cell #{} has an identity in its boundary", j));
+                        }
+                    }
+                }
+            }
+        }
+        if n[2] == 0 {
+            return;
+        }
+        self.reports.push(match why {
+            None => format!(
+                "⊢hpol report: base ({} objects, {} arrows, {} 2-cells) is a positive path 2-polygraph; the fast path would present it by itself (rule not enabled: obligation open, B26)",
+                n[0], n[1], n[2]
+            ),
+            Some(w) => format!(
+                "⊢hpol report: base ({} objects, {} arrows, {} 2-cells) has no ⊢hpol rule ({}); presented over a resolution, same verdicts",
+                n[0], n[1], n[2], w
+            ),
+        });
+        self.cnt.reports = self.reports.len() as u64;
+    }
+
+    /// Whether a limit's diagram has a 2-cell (K8: formation, cones and legs
+    /// only; β, η and Λ on cells at 2-cells are not in this slice).
+    fn lim_dim2(&self, b: BrepId) -> bool {
+        match self.st.breps.get(b) {
+            Brep::Lim(c, _) => self.st.ctxs.get(*c).iter().any(|e| match self.st.tyd(e.ty) {
+                Ty::Multi(..) => false,
+                Ty::Arr(a, _, _) => *a != self.st.star,
+                Ty::Star => false,
+            }),
+            _ => false,
         }
     }
 
@@ -964,7 +1693,15 @@ impl Checker {
         }
         for (j, e) in es.iter().enumerate() {
             let exp = match self.st.tyd(e.ty).clone() {
+                Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                 Ty::Star => self.map_ty(w, th[j]),
+                Ty::Arr(a, u, v) if a != self.st.star => {
+                    let x = match self.st.tyd(a).clone() {
+                        Ty::Arr(_, x, _) => self.lvl_idx(x)?,
+                        _ => unreachable!(),
+                    };
+                    self.cone_cell_ty(u, v, x, th[j], c, &th)?
+                }
                 Ty::Arr(_, x, y) => {
                     let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
                     let r = self.comp(c[xi as usize], th[j])?;
@@ -995,14 +1732,30 @@ impl Checker {
                 let es = self.st.ctxs.get(c).clone();
                 for e in &es {
                     match self.st.tyd(e.ty).clone() {
+                        Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                         Ty::Star => {
                             if !e.marks.is_empty() {
                                 return Err("diagram objects carry no marks".into());
                             }
                         }
+                        Ty::Arr(a, u, v) if a != self.st.star => {
+                            let (x, y) = match self.st.tyd(a).clone() {
+                                Ty::Arr(a0, x, y) if a0 == self.st.star => (x, y),
+                                _ => return Err("this checker's limits are over diagrams of dimension ≤ 2 (ledger B5, B22)".into()),
+                            };
+                            let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
+                            let (ux, uy) = self.diag_path(&es, u)?;
+                            let (vx, vy) = self.diag_path(&es, v)?;
+                            if (ux, uy) != (xi, yi) || (vx, vy) != (xi, yi) {
+                                return Err("internal: ill-typed diagram 2-cell".into());
+                            }
+                            if e.marks.ps || !e.marks.obj_part().is_empty() {
+                                return Err("a diagram 2-cell is marked by inv or not at all".into());
+                            }
+                        }
                         Ty::Arr(a, x, y) => {
                             if a != self.st.star {
-                                return Err("this checker's limits are over diagrams of dimension ≤ 1 (ledger B5, B22)".into());
+                                return Err("this checker's limits are over diagrams of dimension ≤ 2 (ledger B5, B22)".into());
                             }
                             self.lvl_idx(x)?;
                             self.lvl_idx(y)?;
@@ -1013,6 +1766,7 @@ impl Checker {
                     }
                 }
                 self.check_sub(c, &th, false)?;
+                self.hpol_report(&es);
             }
             Brep::Mu(es) => {
                 if es.is_empty() || es[0].ty != self.st.star {
@@ -1042,6 +1796,31 @@ impl Checker {
         Ok(())
     }
 
+    /// Source condition of this slice (K8): X, a Δ-free object, or a finite
+    /// limit whose object entries are such sources and whose arrows are Δ-free.
+    fn positive_src(&mut self, gens: &[VarId], x: TmId, s: TmId) -> bool {
+        if s == x || !self.st.mentions_var(s, gens) {
+            return true;
+        }
+        let lb = match self.st.tmd(s).clone() {
+            Tm::Obj(lb) => lb,
+            _ => return false,
+        };
+        match self.st.breps.get(lb).clone() {
+            Brep::Lim(c, th) => {
+                let es = self.st.ctxs.get(c).clone();
+                es.iter().enumerate().all(|(j, e)| {
+                    if e.ty == self.st.star {
+                        self.positive_src(gens, x, th[j])
+                    } else {
+                        !self.st.mentions_var(th[j], gens)
+                    }
+                })
+            }
+            Brep::Mu(_) => false,
+        }
+    }
+
     /// The positivity check for this slice: an operation S → X with S the sort
     /// or an object not mentioning Δ, or a 2-cell between two such operations
     /// with a Δ-free source.
@@ -1051,12 +1830,13 @@ impl Checker {
         }
         let x = gtm[0];
         match self.st.tyd(ty).clone() {
+            Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
             Ty::Arr(a, s, t) if a == self.st.star => {
                 if t != x {
                     return Err("this checker's positive contexts have operations with target X (operations into homs and cotensors: ledger S52(b))".into());
                 }
-                if s != x && self.st.mentions_var(s, gens) {
-                    return Err("an operation's source must be X or an object not mentioning Δ (products and coproducts in sources are not in this slice)".into());
+                if !self.positive_src(gens, x, s) {
+                    return Err("an operation's source must be X, an object not mentioning Δ, or a finite limit of these with fixed arrows (coproducts, ⊗ and cotensors in sources are not in this slice)".into());
                 }
                 Ok(())
             }
@@ -1076,6 +1856,47 @@ impl Checker {
         self.check_brep(b)?;
         let g = self.brep_gens[&b].clone();
         Ok(g.into_iter().map(|v| self.st.var(v)).collect())
+    }
+
+    /// K8: the action S(h) : S(A) → S(B) of an operation's source S (opened,
+    /// X the generic sort xv) on h : A → B. S is X, or a finite limit whose
+    /// object entries are again such sources or fixed objects, and whose
+    /// arrows are fixed (the positivity check guarantees this shape).
+    fn src_action(&mut self, s: TmId, xv: VarId, a: TmId, bb: TmId, h: TmId) -> R<TmId> {
+        if s == self.st.var(xv) {
+            return Ok(h);
+        }
+        let lb = match self.st.tmd(s).clone() {
+            Tm::Obj(lb) => lb,
+            _ => return Err("cone: an operation's source must be X or a finite limit of X and fixed objects".into()),
+        };
+        let (c, th) = match self.st.breps.get(lb).clone() {
+            Brep::Lim(c, th) => (c, th),
+            _ => return Err("cone: an operation's source must be X or a finite limit of X and fixed objects".into()),
+        };
+        let (mut ma, mut mb) = (HashMap::new(), HashMap::new());
+        ma.insert(xv, a);
+        mb.insert(xv, bb);
+        let sa = self.st.subst_tm(s, &ma, &mut HashMap::new());
+        let sb = self.st.subst_tm(s, &mb, &mut HashMap::new());
+        let (ba, bbr) = match (self.st.tmd(sa).clone(), self.st.tmd(sb).clone()) {
+            (Tm::Obj(x), Tm::Obj(y)) => (x, y),
+            _ => unreachable!(),
+        };
+        let es = self.st.ctxs.get(c).clone();
+        let mut comps = vec![];
+        for (j, e) in es.iter().enumerate() {
+            let pj = self.st.tm(Tm::Pi(ba, vec![], j as u32));
+            if e.ty == self.st.star && self.st.mentions_var(th[j], &[xv]) {
+                let sub = self.src_action(th[j], xv, a, bb, h)?;
+                comps.push(self.comp(pj, sub)?);
+            } else {
+                comps.push(pj);
+            }
+        }
+        let lam = self.st.tm(Tm::Lam(bbr, sa, comps));
+        self.infer(lam)?;
+        Ok(lam)
     }
 
     /// The source of an operation (opened): (is it X?, the object).
@@ -1155,10 +1976,35 @@ impl Checker {
                                     if let Tm::BVar(0, 0) = self.st.tmd(s) {
                                         continue;
                                     }
-                                    let so = self.st.open_tm(s, &gens.iter().map(|_| s).collect::<Vec<_>>());
-                                    match self.obj_marks(so)?.trunc {
-                                        Some(k) => n = n.max(k),
-                                        None => ok = false,
+                                    let gtm: Vec<TmId> = gens.iter().map(|v| self.st.var(*v)).collect();
+                                    let so = self.st.open_tm(s, &gtm);
+                                    // K8: finite products of X and parameters count
+                                    // their parameters only
+                                    let mut parts = vec![so];
+                                    while let Some(p) = parts.pop() {
+                                        if p == gtm[0] {
+                                            continue;
+                                        }
+                                        if !self.st.mentions_var(p, &gens) {
+                                            match self.obj_marks(p)?.trunc {
+                                                Some(k) => n = n.max(k),
+                                                None => ok = false,
+                                            }
+                                            continue;
+                                        }
+                                        match self.st.tmd(p).clone() {
+                                            Tm::Obj(lb) => match self.st.breps.get(lb).clone() {
+                                                Brep::Lim(c, th) => {
+                                                    let es = self.st.ctxs.get(c).clone();
+                                                    if es.iter().any(|e| e.ty != self.st.star) {
+                                                        ok = false;
+                                                    }
+                                                    parts.extend(th.iter().copied());
+                                                }
+                                                _ => ok = false,
+                                            },
+                                            _ => ok = false,
+                                        }
                                     }
                                 }
                                 _ => ok = false,
@@ -1172,6 +2018,9 @@ impl Checker {
                     }
                 }
             }
+            // chapter 8's objects and DESC's glued object: no object marks
+            // in this slice (none is derived for them)
+            Tm::MM(Mm::Tensor | Mm::LRes | Mm::RRes | Mm::Glue, _) => Marks::default().close_obj(),
             _ => return Err(format!("{} is not an object term", self.pp(t))),
         };
         self.obj_memo.insert(t, r);
@@ -1241,11 +2090,23 @@ impl Checker {
             }
             Tm::Des(_, _) => true, // (DES-inv)
             Tm::Beta(..) | Tm::BetaC(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks
+            // ε of (GB-cut_{ρ,0}) is invertible (chapter 8 §8.3)
+            Tm::MM(Mm::CutE(_), _) => true,
+            // DESC₀: the square is invertible
+            Tm::MM(Mm::Gsq(_), _) => true,
             Tm::Pi(b, _, g) => match self.st.breps.get(b).clone() {
                 Brep::Lim(c, _) => self.st.ctxs.get(c)[g as usize].marks.inv,
                 _ => false,
             },
-            Tm::Lam(b, _, c) => self.generic_op_mark(b, &c)?,
+            Tm::Lam(b, _, c) => {
+                // DESC₀: the canonical comparison E_j → glue ×_S A_j is inv
+                if let Some(Tm::MM(Mm::Gin(j), args)) = c.first().map(|x| self.st.tmd(*x).clone()) {
+                    if self.desc_comparison(&args, j as usize).ok() == Some(t) {
+                        return Ok(true);
+                    }
+                }
+                self.generic_op_mark(b, &c)?
+            }
             // (BREP-mark) at a generic cell Λ(l) for a cell variable l of Δ
             Tm::LamC(b, _, c) => match (self.st.breps.get(b).clone(), c.first().map(|x| self.st.tmd(*x).clone())) {
                 (Brep::Mu(es), Some(Tm::BVar(0, j))) => es.get(j as usize).map_or(false, |e| e.marks.inv),

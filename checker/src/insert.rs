@@ -105,6 +105,7 @@ impl Checker {
 
     fn au_ty(&mut self, au: &mut AU, a: TyId) -> R<TyId> {
         match self.st.tyd(a).clone() {
+            Ty::Multi(..) => Err("multimap types: no insertion".into()),
             Ty::Star => Ok(self.st.star),
             Ty::Arr(b, s, u) => {
                 let b2 = self.au_ty(au, b)?;
@@ -202,6 +203,7 @@ impl Checker {
 
     fn au_resolve_ty(&mut self, au: &AU, a: TyId) -> TyId {
         match self.st.tyd(a).clone() {
+            Ty::Multi(..) => a,
             Ty::Star => self.st.star,
             Ty::Arr(b, s, u) => {
                 let b2 = self.au_resolve_ty(au, b);
@@ -388,6 +390,7 @@ impl Checker {
     /// The boundary of a type as a substitution into a sphere: B = (x₀ → y₀ → …).
     fn bnd(&mut self, b: TyId) -> Vec<TmId> {
         match self.st.tyd(b).clone() {
+            Ty::Multi(..) => vec![],
             Ty::Star => vec![],
             Ty::Arr(c, x, y) => {
                 let mut v = self.bnd(c);

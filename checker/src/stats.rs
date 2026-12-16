@@ -20,7 +20,9 @@ pub struct ItemResult {
     pub inserted: u64,
     pub holes: u64,
     pub lifts: u64,
+    pub curried: u64,
     pub infer_calls: u64,
+    pub reports: Vec<String>,
 }
 
 fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
@@ -39,6 +41,7 @@ fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
     };
     match st.tmd(t) {
         Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) => {}
+        Tm::MM(_, a) => out.extend(a.iter().copied()),
         Tm::Coh(h, s) => {
             out.extend(s.iter().copied());
             let hd = st.heads.get(*h);
@@ -192,6 +195,8 @@ pub fn measure(
         inserted: ck.cnt.inserted - c0.inserted,
         holes: ck.cnt.holes - c0.holes,
         lifts: ck.cnt.lifts - c0.lifts,
+        curried: ck.cnt.curried - c0.curried,
+        reports: ck.reports[c0.reports as usize..].to_vec(),
         infer_calls: ck.cnt.infer_calls - c0.infer_calls,
     }
 }

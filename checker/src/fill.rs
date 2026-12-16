@@ -140,7 +140,7 @@ impl Checker {
     fn nf_atom(&mut self, a: TmId) -> R<Pt> {
         let ty = self.infer(a)?;
         match self.st.tyd(ty).clone() {
-            Ty::Star => Ok(Pt::leaf(a)),
+            Ty::Star | Ty::Multi(..) => Ok(Pt::leaf(a)),
             Ty::Arr(b, s, u) => {
                 let d = self.st.ty_dim(b);
                 let ns = self.nf(s)?;
@@ -169,7 +169,7 @@ impl Checker {
         if da > dp {
             match self.st.tyd(hd.ty).clone() {
                 Ty::Arr(_, s, _) => return self.nf_env(s, Some(args)),
-                Ty::Star => return Err("a coherence of type ⋆".into()),
+                _ => return Err("a coherence of type ⋆".into()),
             }
         }
         // P's positions as a pasting tree, then its composite
@@ -381,7 +381,7 @@ impl Checker {
     pub fn fill(&mut self, want: TyId) -> R<TmId> {
         let (b, u, v) = match self.st.tyd(want).clone() {
             Ty::Arr(b, u, v) => (b, u, v),
-            Ty::Star => return Err("a hole of type ⋆ (an object) cannot be filled".into()),
+            _ => return Err("a hole of an object or multimap type cannot be filled".into()),
         };
         if u == v {
             if let Ok(t) = self.id(u) {

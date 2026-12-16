@@ -16,8 +16,8 @@ reports, with no Agda run:
   3. modules imported directly by Everything.agda (new additions that should
      go into Core.agda or Archive.agda instead);
   4. .agda files under src/CaTTExp that no entry point reaches, except
-     src/CaTTExp/Generated (checked from Generated/All.agda) and modules
-     listed in the README as checked separately;
+     src/CaTTExp/Generated (checked from Generated/All.agda) and the modules
+     in CHECKED_SEPARATELY below, each with its reason;
   5. modules of Checks.agda that Core.agda reaches (Core would get slow).
 
 Usage: python3 tools/agda_split_check.py   (exit status 1 if (1), (3) or (5) is nonempty)
@@ -30,6 +30,14 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
+
+
+# Modules that no entry point imports on purpose, each checked on its own.
+CHECKED_SEPARATELY = {
+    'CaTTExp.ConesTr2Slow':
+        'about 25 min per check (contexts of several hundred thousand nodes); '
+        'the same checks run compiled in tools/agda-run/ConesTr2Run.agda',
+}
 
 
 def module_table():
@@ -99,7 +107,8 @@ def main():
     redundant = sorted(archive_direct & spec_side)
     slow_core = sorted(checks_direct & core)
     loose = sorted(everything_direct)
-    unreached = sorted(m for m in mods if m.startswith('CaTTExp.') and m not in reached)
+    unreached = sorted(m for m in mods if m.startswith('CaTTExp.') and m not in reached
+                       and m not in CHECKED_SEPARATELY)
     for title, items in [('spec-cited, not reached by Core.agda or Checks.agda', missing),
                          ('in Archive.agda but already reached by Core.agda or Checks.agda', redundant),
                          ('imported directly by Everything.agda', loose),

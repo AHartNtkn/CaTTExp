@@ -48,7 +48,6 @@ import CaTTExp.Gray.Biclosed.ExpRight
 import CaTTExp.Locality.GrpdIntro
 import CaTTExp.Locality.TruncIntro
 import CaTTExp.Locality.TruncIntroGen
-import CaTTExp.Locality.TruncDefined
 import CaTTExp.Gray.NBE.Base
 import CaTTExp.Gray.NBE.Syntax
 import CaTTExp.Gray.NBE.Termination
@@ -57,7 +56,6 @@ import CaTTExp.Gray.NBE.Confluence
 import CaTTExp.Gray.NBE.Decide
 import CaTTExp.Gray.NBE.Typing
 import CaTTExp.Gray.NBE.Examples
-import CaTTExp.ConeRC
 import CaTTExp.ConeRCExamples
 import CaTTExp.Gray.Bounded
 import CaTTExp.Lim.Linearity
@@ -455,4 +453,3 @@ import CaTTExp.Strict.GrayTensor.GlobNat
 import CaTTExp.Surface.BarSeam
 import CaTTExp.Surface.SpanReturn
 import CaTTExp.Surface.SplitCoverReturn
-import CaTTExp.Gray.Collapse

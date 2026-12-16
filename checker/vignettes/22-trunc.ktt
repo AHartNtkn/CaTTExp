@@ -144,3 +144,14 @@ fail "the cone rule at ‖A‖₀'s sq is not in this slice" (A : *) (C D : *)^{
     (ci : comp(g, h) -> k)^inv (d : setfill(C) -> setfill(C))^inv
   : comp(rec(tr0(A); C, g, setfill(C)), h) -> rec(tr0(A); D, k, setfill(D))
   := cone(tr0(A); C, g, setfill(C); D, k, setfill(D); h; ci, d)
+-- review of PR 1053, N1: a map constructor whose source mentions X through
+-- an arrow (Ar(X), with the identity of X as its diagram arrow) forms, but
+-- the cone rule refuses its source action (the identity-arrow cone cells are
+-- not built), before any component is compared
+let arM (A : *) := Mu{ (X : *) (i : A -> X) (o : Lim{ (x y : *) (f : x -> y) | X, X, id(X) } -> X) }
+check "a map constructor with an arrow source forms" (A : *) : * := arM(A)
+fail "the cone rule refuses an X-dependent arrow in a source" (A C D : *) (g : A -> C) (k : A -> D) (h : C -> D)
+    (oc : Lim{ (x y : *) (f : x -> y) | C, C, id(C) } -> C) (od : Lim{ (x y : *) (f : x -> y) | D, D, id(D) } -> D)
+    (ci : comp(g, h) -> k)^inv (d : oc -> oc)^inv
+  : comp(rec(arM(A); C, g, oc), h) -> rec(arM(A); D, k, od)
+  := cone(arM(A); C, g, oc; D, k, od; h; ci, d)

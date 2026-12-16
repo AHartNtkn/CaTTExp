@@ -27,3 +27,4 @@ import CaTTExp.Locality.TruncDefined
 import CaTTExp.ConeRC
 -- FULL and SUB inside the integrated kernel (ledger S77(f)).
 import CaTTExp.KernelFullSubExamples
+import CaTTExp.KernelK8Examples

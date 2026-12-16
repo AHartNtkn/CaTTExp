@@ -248,7 +248,12 @@ shape = coneShape
 open Syntax K KF
 open Equality eqK eqK-sound _==KF_ ==KF-sound using (_==Ty_; ==Ty-sound; _==Tm_; ==Tm-sound) public
 
-module MMC = MMConstructionG K KF eqK eqK-sound _==KF_ ==KF-sound kb kl ka kr noTop shape
+-- `lim?` (BREP's operation sources may be finite limits, S77(k)).
+limKF : KF → Maybe P.Ctx
+limKF (kb b) = limBF b
+limKF _      = nothing
+
+module MMC = MMConstructionG K KF eqK eqK-sound _==KF_ ==KF-sound kb kl ka kr noTop shape limKF
 module DC  = Des.DesConstruction K KF kd
 module GC  = Desc0Construction K KF eqK eqK-sound _==KF_ ==KF-sound kb kg kd noTop shape
 

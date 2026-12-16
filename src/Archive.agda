@@ -134,6 +134,8 @@ import CaTTExp.Naturality.Ladder
 import CaTTExp.Naturality.Column
 import CaTTExp.Naturality.Whisker
 import CaTTExp.Naturality.LaxSideExamples
+import CaTTExp.Naturality.DimOneTop
+import CaTTExp.Binder.CylTop
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle
 import CaTTExp.LocalisedFiller

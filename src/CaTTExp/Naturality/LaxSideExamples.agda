@@ -85,3 +85,14 @@ pseudo-rejected = refl
 -- b_c ⇛ a_c: formable in the lax kernel, as an operation.
 lax-operation : backward CT ≡ ⟨ true , true , false , true ⟩
 lax-operation = refl
+
+------------------------------------------------------------------------
+-- The top-reversed family (CaTTExp.Naturality.DimOneTop) at this
+-- example is the single coherence over Θ whose side condition was
+-- evaluated in `lax-operation` above: clean keeps it whole.
+
+open import CaTTExp.Derived using (idS)
+open import CaTTExp.Naturality.DimOneTop using (K₁T; swapP)
+
+top-family : K₁T Q B Y ≡ coh Θ (swapP CT) (idS (len Θ))
+top-family = refl

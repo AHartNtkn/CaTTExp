@@ -120,6 +120,9 @@ fn real_main() -> i32 {
             if r.inserted > 0 {
                 println!("    └ {} coherence head{} inserted (T₁), re-checked by the kernel", r.inserted, if r.inserted == 1 { "" } else { "s" });
             }
+            for rep in &r.reports {
+                println!("    └ {}", rep);
+            }
             if !r.msg.is_empty() && (!r.ok || r.expect_fail) {
                 println!("    └ {}", r.msg);
             }

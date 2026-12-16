@@ -19,6 +19,7 @@ pub struct ItemResult {
     pub heads: u64,
     pub inserted: u64,
     pub infer_calls: u64,
+    pub reports: Vec<String>,
 }
 
 fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
@@ -188,6 +189,7 @@ pub fn measure(
         micros: elapsed.as_micros(),
         heads: ck.cnt.heads_checked - c0.heads_checked,
         inserted: ck.cnt.inserted - c0.inserted,
+        reports: ck.reports[c0.reports as usize..].to_vec(),
         infer_calls: ck.cnt.infer_calls - c0.infer_calls,
     }
 }

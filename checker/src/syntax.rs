@@ -170,6 +170,9 @@ impl<T: std::hash::Hash + Eq + Clone> Interner<T> {
     pub fn new() -> Self {
         Interner { items: vec![], map: HashMap::new() }
     }
+    pub fn find(&self, x: &T) -> Option<u32> {
+        self.map.get(x).copied()
+    }
     pub fn intern(&mut self, x: T) -> u32 {
         if let Some(&i) = self.map.get(&x) {
             return i;

@@ -10,10 +10,30 @@
 -- not q ; f for a point q : ⊤ → L of Γ.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
-open import CaTTExp.Binder.FullBGExamples using (𝕊₀; ccV; NK; ⊤c)
-open import CaTTExp.Binder.Full using (kFull; kIota)
+import CaTTExp.Signature as Old
+import CaTTExp.Syntax as OSyn
 
 module CaTTExp.Binder.FullOnlyExamples where
+
+data NK : Set where
+  ⊤c : NK
+
+𝕊₀ : Old.Signature
+𝕊₀ = record
+  { K         = NK
+  ; _==K_     = λ _ _ → true
+  ; ==K-sound = λ { ⊤c ⊤c _ → refl }
+  ; ty        = λ _ → OSyn.⋆
+  ; Valid     = λ _ → ⊤
+  ; valid?    = λ _ → just tt
+  }
+
+open import CaTTExp.Gray.Support 𝕊₀ using (TSet; endsOK; sameDownClosure)
+open import CaTTExp.Gray.VarFull 𝕊₀ using (varFull)
+
+-- The variable-form coherence side condition (as in FullBGExamples).
+ccV : Old.Signature.Ctx 𝕊₀ → Old.Signature.Ty 𝕊₀ → TSet → TSet → Bool
+ccV Θ A St Su = endsOK Θ A ∧ (sameDownClosure Θ St Su ∧ (varFull Θ St ∧ varFull Θ Su))
 
 open import CaTTExp.Binder.FullOnly 𝕊₀ (λ _ → tt) (λ _ → true) ccV
 open import CaTTExp.Binder.Signature

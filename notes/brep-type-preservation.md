@@ -1,0 +1,37 @@
+# S52(b4): type preservation of the INIT → BREP translation
+
+Owner: thread "Encode BREP β on cells and telescopes". Status: plan, proof not started (2026-12-16).
+
+## Statement
+
+Let `tr` be `CaTTExp.Binder.BrepInit`'s translation, with uni_y's image taken from `BrepUniYTr` and BREP's formers extended by `BrepCoh`.
+
+**Theorem (TP).** Let Δ be a positive map-only telescope: sorts X_k, and operations o : S → X_k where S is a sort or is free of Δ. Suppose Γ ⊢_INIT t : A, where the judgment uses cattSide and the variable mark judgment, and Γ, t, A mention INIT's formers only over such telescopes. Then tr Γ ⊢_BREP+BrepCoh tr t : tr A.
+
+TP is the general form of what the compiled runs check today on examples: ℕ, the even/odd naturals, a parameter source and every operation for uni_y (`BrepUniYRun`). A proof of TP replaces those examples for the map-only fragment.
+
+## Proof plan
+
+The proof is by induction on the INIT derivation.
+
+1. **Structural rules** (variables, constants, coherences, contexts, substitutions). These need three facts:
+   - tr commutes with substitution and with opening: tr(A[σ]) = (tr A)[tr σ], and tr(opTy n ts A) = opTy n (tr ts) (tr A). This is a syntactic induction.
+   - tr fixes binder-free syntax, so cattSide and checkPs hold of tr Δ, tr A exactly when they hold of Δ, A. INIT's side condition already rejects binders in coherence types, as `CohHeadFree` shows.
+   - Marks are preserved. Under varMark, tr fixes variables.
+   - The first fact is not purely structural. tr sends a binder occurrence to trB b y (tr Δ) (tr ts), which computes its image from Δ and ts (`j1Cell`, `j2`, `genOp`). So tr commutes with substitution only if every image construction commutes with substituting the parameters: trB b y (Δ[σ]) (ts[σ]) = (trB b y Δ ts)[σ]. This is the translation's analogue of BinderLaws' args-stable, and it is the first lemma to prove (2026-12-16 refinement). For map-only Δ it is a finite set of constructions (allX, genOp, legX, β at a map body, j2, uY), each built from Δ's entries by opening and Cyl, which commute with σ by `CylLaws`.
+2. **The binder rule**, one lemma per former. Each lemma is stated in the argument context: assume Γ ⊢ tr ts : tr(bargs b y Δ). Then Γ ⊢ trB b y (tr Δ) (tr ts) : tr(bres b y Δ opened at ts).
+   - μ ↦ ∀Δ.X_k: Brep's ∀ rule, plus positivity of tr Δ.
+   - η ↦ Λ(S(π) ; o): Brep's Λ rule. For map-only Δ the body is π_j ; o (S a sort) or o (S free of Δ).
+   - rec ↦ π_σ: Brep's π rule.
+   - rec_y ↦ β_σ on the operation body: Brep's β rule. The remaining syntactic lemma is that β's cylinder type at a map body equals the translation of INIT's rec_y type. Both come from `Binder/Cyl` at dimension 1, so the lemma reduces to tr commuting with Cyl (as in `CylLaws`).
+   - uni ↦ a fixed composite of unitors, e, e⁻, cone and cone⁻. Its shape does not depend on Δ beyond k. The coherences have fixed pasting contexts, so their checks are closed computations (refl), and the substitution entries are typed by the hypotheses.
+   - uni_y ↦ `BrepUniYGen`'s six squares, in two shapes (sort source, Δ-free source). This is the same argument as for uni.
+3. **Substitution.** `BrepUniYTr` builds the cell once in the generic argument context and substitutes it. Typing that substitution needs substitution admissibility for BrepCoh, which needs BinderLaws for BrepCoh's interface: S52(b1′), owned by the thread "Encode BREP at general diagrams and its inverse laws". To avoid the dependency, build uni_y directly at the arguments (the lemma in step 2 is then stated at arbitrary ts). Otherwise TP is conditional on (b1′).
+
+## Agda plan
+
+The work goes into `Binder/BrepInitTP.agda`. The proofs construct typing derivations (`TypingWith`) directly, not by running the checker, so that Δ can stay abstract. Order: step 1, then μ, η, rec, then rec_y, then uni, then uni_y. Each lemma's statement is checked against the compiled examples before its proof starts.
+
+## Beyond map-only
+
+Cell entries need J1 at every dimension. Today J1 is built at 2-cells (any boundaries) and at 3-cells over corrected 2-cells. A general J1 at every dimension needs the squares-of-squares recursion (S52(b3), open). uni_y at cell entries waits on (C2) at cell entries (b5′).

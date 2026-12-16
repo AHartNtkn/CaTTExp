@@ -1,4 +1,4 @@
-{-# OPTIONS --guardedness #-}
+{-# OPTIONS --guardedness --erasure #-}
 -- Everything else in the development: superseded prototypes (uniform L
 -- included), counterexamples, examples and probes that the spec does not cite.
 -- A new module goes here unless the spec cites it (then Core.agda or Checks.agda).
@@ -48,7 +48,6 @@ import CaTTExp.Gray.Biclosed.ExpRight
 import CaTTExp.Locality.GrpdIntro
 import CaTTExp.Locality.TruncIntro
 import CaTTExp.Locality.TruncIntroGen
-import CaTTExp.Locality.TruncDefined
 import CaTTExp.Gray.NBE.Base
 import CaTTExp.Gray.NBE.Syntax
 import CaTTExp.Gray.NBE.Termination
@@ -57,7 +56,6 @@ import CaTTExp.Gray.NBE.Confluence
 import CaTTExp.Gray.NBE.Decide
 import CaTTExp.Gray.NBE.Typing
 import CaTTExp.Gray.NBE.Examples
-import CaTTExp.ConeRC
 import CaTTExp.ConeRCExamples
 import CaTTExp.Gray.Bounded
 import CaTTExp.Lim.Linearity
@@ -361,6 +359,8 @@ import CaTTExp.Binder.BrepUniYMemo
 import CaTTExp.Binder.BrepUniYGen
 import CaTTExp.Binder.BrepUniYTr
 import CaTTExp.Binder.BrepUniYExamples
+import CaTTExp.Binder.CheckErased
+import CaTTExp.Binder.BrepInitJ1Cell
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM
@@ -453,4 +453,3 @@ import CaTTExp.Strict.GrayTensor.GlobNat
 import CaTTExp.Surface.BarSeam
 import CaTTExp.Surface.SpanReturn
 import CaTTExp.Surface.SplitCoverReturn
-import CaTTExp.Gray.Collapse

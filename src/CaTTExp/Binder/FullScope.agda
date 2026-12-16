@@ -25,8 +25,6 @@ module FullScopeGen (K B : Set)
   open CaTTExp.Binder.SyntaxLemmas K B
   open Equality _==K_ ==K-sound _==B_ ==B-sound
 
-  {-# INJECTIVE_FOR_INFERENCE _∧_ #-}
-
   private
     ∧-l : ∀ {a b} → T (a ∧ b) → T a
     ∧-l {true} _ = tt

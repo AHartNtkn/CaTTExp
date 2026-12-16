@@ -1,10 +1,10 @@
 ------------------------------------------------------------------------
 -- The stability laws (CaTTExp.Binder.Laws.BinderLaws) of FULL's binder
 -- interface (CaTTExp.Binder.Full), former by former, over any set B of
--- formers into which FULL's inject (ledger S64(c⁗)(iii)); and the
--- stability of (FULL-mark) under substitution, the hypothesis
--- TermStable of the kernel's mark judgment on binder syntax
--- (CaTTExp.Gray.MarksBGSubst) for its term hook.
+-- formers into which FULL's inject (ledger S64(c⁗)(iii)). The scoping
+-- law res-sc is in CaTTExp.Binder.FullScope, and the stability of
+-- (FULL-mark) under substitution (TermStable) in
+-- CaTTExp.Binder.FullMarkStable.
 --
 -- Under a substitution σ of the parameters by locally closed terms:
 --  * the side conditions are preserved: they are syntactic equalities

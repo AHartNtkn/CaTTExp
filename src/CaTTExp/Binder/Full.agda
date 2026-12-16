@@ -5,7 +5,8 @@
 -- (CaTTExp.Binder.Brep). FULL-inv is the case of the mark list [inv].
 --
 -- The rule. Over Γ: an object L, the terminal object T (a constant
--- with `top?`, or a closed former occurrence with `topB?`), a term c(x)
+-- with `top?`, or a closed former occurrence with `topB?`; no instance
+-- sets topB? yet), a term c(x)
 -- over a point x : T → L, and a list ms of
 -- marks (the marks of c's telescope entry: Full(L; x. c ms)). Then
 --
@@ -59,21 +60,33 @@
 --
 -- Scope and honesty notes.
 --   * The premise is decided by whatever mark judgment the kernel
---     instance uses. The instance below (`fullMark`) has rule (MARK)
+--     instance uses. The instance `fullMark` below has rule (MARK)
 --     for the variables of Γ and of the telescope, (FULL-mark), and the
---     head marks of ε, ε⁻, η, η⁻; chapter 3's coherence clauses are
---     not in it (they are in CaTTExp.Gray.MarksBG, over another
---     signature format). A premise needing them is rejected: the
---     encoding accepts a premise exactly when the given mark judgment
---     derives it at the canonical π entries (not proved as a theorem;
---     by construction of the telescope check).
---   * ε, ε⁻, η, η⁻ are on maps only; their cylinders on cells (as
---     Brep's β on cells) are not encoded. The laws making ε, ε⁻ and
---     η, η⁻ inverse pairs are not encoded (as for Brep's β, η).
---   * The laws MarkRen/MarkSub for `fullMark` and BinderLaws for this
---     interface are not proved; the certified checker
+--     head marks of ε, ε⁻, η, η⁻ and the laws; it has no coherence
+--     clauses. CaTTExp.Binder.FullBG runs FULL under the kernel's mark
+--     judgment on binder syntax (CaTTExp.Gray.MarksBG, chapter 3's
+--     clauses), with FULL-mark as MarksBG's term hook; FullBGExamples
+--     shows premises needing (COH) accepted there and rejected under
+--     `fullMark`. The encoding accepts a premise exactly when the given
+--     mark judgment derives it at the canonical π entries (not proved
+--     as a theorem; by construction of the telescope check).
+--   * ε, ε⁻, η, η⁻ are on maps and on cells of every dimension (on
+--     cells: naturality cylinders along ε/η, as Brep's β on cells;
+--     FullCellsExamples checks 2- and 3-cells). The inverse laws
+--     ε∗ε⁻ ⇛ 1, ε⁻∗ε ⇛ 1, η∗η⁻ ⇛ 1, η⁻∗η ⇛ 1 are formers (kEpsL, kEpsR,
+--     kEtaL, kEtaR) whose types are these cells, marked inv; they state
+--     the laws as cells, they do not derive them.
+--   * BinderLaws for this interface: CaTTExp.Binder.FullLaws (side,
+--     args, res commute with locally closed substitutions) and
+--     CaTTExp.Binder.FullScope (res is scoped), generic in the
+--     injection of FULL's formers; FULL-mark's stability under
+--     substitution: CaTTExp.Binder.FullMarkStable. CaTTExp.Binder.FullOnly
+--     assembles them for CaTT + FULL alone under MarksBG (MarkSub and
+--     MarkRen). For Sig below (BREP + FULL) the laws at BREP's formers
+--     are BREP's (ledger S52 (b1)); MarkRen/MarkSub for `fullMark`
+--     itself are not proved. The certified checker
 --     (CaTTExp.Binder.CheckWith) is sound for any interface and mark
---     function, which is what the examples use (as for Brep).
+--     function, which is what the examples use.
 --   * Coherences built here (composites `comp`) have pure, head-free
 --     contexts and types; heads occur only in their substitutions, as
 --     the head-free coherence-type restriction (ledger S68) requires.

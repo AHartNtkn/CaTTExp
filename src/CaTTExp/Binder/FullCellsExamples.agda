@@ -185,7 +185,7 @@ lawOn k Tel = bnd k 0 Tel ⟨⟩
 _ : wfTy ΓY (lawOn (fB kEpsL) ειTel) ∷ wfTy ΓY (lawOn (fB kEpsR) ειTel) ∷ [] ≡ true ∷ true ∷ []
 _ = refl
 
--- εL : ε ∗ ε⁻ ⇛ 1, a 3-cell whose target is the identity on ι ∘ ⟨ι⟩.
+-- εL : ε ∗ ε⁻ ⇛ 1, a 3-cell (only its dimension is checked here).
 _ : dim (fromJ (tyOf ΓY (lawOn (fB kEpsL) ειTel))) ∷ [] ≡ 3 ∷ []
 _ = refl
 

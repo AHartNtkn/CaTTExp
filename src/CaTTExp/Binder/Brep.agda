@@ -72,10 +72,13 @@
 --   * β on cells (ledger S52 (b3)): for a k-cell body α (k ≥ 2), β_α is
 --     the naturality cylinder of α along β (BetaCyl below): at a 2-cell
 --     α : a ⇒ b, (Λα ▹ π_σ) ∗₁ β_b ⇛ β_a ∗₁ α. This is what J1 at a
---     cell variable needs (CaTTExp.Binder.BrepInit). η and the cone rule
---     are not extended to cells (η on cells, and the cone rule's
---     compatibility with cells, are coherence clauses (C1)/(C2),
---     ledger S52 (b5)). That the cylinder type is well formed is not
+--     cell variable needs (CaTTExp.Binder.BrepInit). η on a 2-cell
+--     γ : f₀ ⇒ f₁ between maps W → ∀Δ.Φ is likewise its cylinder along
+--     η, Λ(γ ▹ π_X) ∗₁ η_{f₁} ⇛ η_{f₀} ∗₁ γ (η⁻ the reverse); it is
+--     what transferring a cell through η needs (uni_y). η on cells of
+--     dimension ≥ 3 and the cone rule on cells are not encoded (the
+--     cone rule's compatibility with cells is (C2), BrepCoh). That the
+--     cylinder type is well formed is not
 --     proved (BinderLaws, b1); it is checked on examples of dimension
 --     2 and 3 (BrepExamples, BrepInitExamples).
 --   * Targets. A strict fragment of the note's target condition: θ
@@ -525,7 +528,12 @@ module BrepConstruction (K B : Set)
     where
     etaOK : List (Ty × Tm) → Bool
     etaOK (w ∷ (A , f) ∷ []) =
-      (y ==ℕ 0) ∧ wOK (Parts.m p) w ∧ (A ≈Ty arr ⋆ (snd w) (allTm Θ (Parts.Tθ p))) ∧ not (mTm 0 f)
+      (y ==ℕ 0) ∧ wOK (Parts.m p) w ∧ (mapOrCell A) ∧ not (mTm 0 f)
+      where
+      -- a map W → ∀Δ.Φ, or a 2-cell between two such (η on cells)
+      mapOrCell : Ty → Bool
+      mapOrCell (arr (arr ⋆ a b) _ _) = (arr ⋆ a b) ≈Ty arr ⋆ (snd w) (allTm Θ (Parts.Tθ p))
+      mapOrCell B = B ≈Ty arr ⋆ (snd w) (allTm Θ (Parts.Tθ p))
     etaOK _ = false
   kindOK kEtaI  Θ y p = kindOK kEta Θ y p
   kindOK kCone  Θ y p = isPt Θ ∧ (y ==ℕ 0) ∧ okBelow (Parts.m p) (Parts.Δ p)
@@ -590,6 +598,29 @@ module BrepConstruction (K B : Set)
                         (comp πσ (arr ⋆ all′ T′) (opTm 0 (bvFrom m m) T′) (bvar 0 (m + m + j))) πτ
     ... | nothing = arr (arr ⋆ all′ T′) πσ πτ
 
+    -- η on a 2-cell γ : f₀ ⇒ f₁ (f_i : W → ∀Δ.Φ over Γ): the cylinder
+    -- of γ along η, Λ(γ ▹ π_X) ∗₁ η_{f₁} ⇛ η_{f₀} ∗₁ γ (fwd), or the
+    -- reverse (η⁻ on cells is the same cell reversed).
+    etaCell : Tm → Ty → Tm → Tm → Bool → Ty
+    etaCell W (arr (arr ⋆ _ _) f₀ f₁) γ T′ d =
+      if d then arr A₂ lhs rhs else arr A₂ rhs lhs
+      where
+      fπ : Tm → Tm
+      fπ f = comp f (arr ⋆ W all′) T′ πσ
+      Λfπ : Tm → Tm
+      Λfπ f = lamOf Tθ W (arr ⋆ W T′) (fπ f)
+      ηAt : Tm → Tm
+      ηAt f = bnd (inj (brep kEta Θ)) 0 (Tθ ▸ tag ⋆ W ▸ tag (arr ⋆ W all′) f) ⟨⟩
+      γπ Λγπ : Tm
+      γπ  = Cy.rwT 0 1 γ (arr (arr ⋆ W all′) f₀ f₁) T′ πσ
+      Λγπ = lamOf Tθ W (arr (arr ⋆ W T′) (fπ f₀) (fπ f₁)) γπ
+      A₂ : Ty
+      A₂ = arr (arr ⋆ W all′) (Λfπ f₀) f₁
+      lhs rhs : Tm
+      lhs = Cy.rwT 1 0 Λγπ (arr (arr ⋆ W all′) (Λfπ f₀) (Λfπ f₁)) f₁ (ηAt f₁)
+      rhs = Cy.rwT 1 0 (ηAt f₀) (arr (arr ⋆ W all′) (Λfπ f₀) f₀) f₁ γ
+    etaCell _ _ _ _ _ = ⋆
+
     go : Kind → List (Ty × Tm) → List Tm → Ty
     go kAll   _ _ = ⋆
     go kLeg   _ θs = cellTy Θ y (θs ++ (all′ ∷ legsBelow Θ Tθ y (bvPre m)))
@@ -602,6 +633,8 @@ module BrepConstruction (K B : Set)
     go kBetaI ((_ , W) ∷ (A , c) ∷ []) (T′ ∷ []) =
       if 1 <ℕ dim A then BetaCyl.betaITy Tθ W all′ πσ (bvPre m) c A
       else arr (arr ⋆ W T′) c (comp (bnd (inj (brep kLam Θ)) 0 Tel ⟨⟩) (arr ⋆ W all′) T′ πσ)
+    go kEta   ((_ , W) ∷ (A@(arr (arr ⋆ _ _) _ _) , γ) ∷ []) (T′ ∷ []) = etaCell W A γ T′ true
+    go kEtaI  ((_ , W) ∷ (A@(arr (arr ⋆ _ _) _ _) , γ) ∷ []) (T′ ∷ []) = etaCell W A γ T′ false
     go kEta   ((_ , W) ∷ (A , f) ∷ []) (T′ ∷ []) =
       arr (arr ⋆ W all′) (lamOf Tθ W (arr ⋆ W T′) (comp f (arr ⋆ W all′) T′ πσ)) f
     go kEtaI  ((_ , W) ∷ (A , f) ∷ []) (T′ ∷ []) =

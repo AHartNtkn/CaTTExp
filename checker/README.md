@@ -13,6 +13,11 @@ cargo build --release
 ./target/release/kcheck --md FILE                     # a markdown table
 ./target/release/kcheck --agda OUT.agda FILE...       # export heads for the cross-check
 ./target/release/kcheck --no-lam-inv FILE                # without the (LAM-inv) clause
+./target/release/kcheck --lint-marks FILE                # marks a passing item does not need (Q3.3)
+./target/release/kcheck --infer-marks FILE               # all minimal markings of each check (Q3.3 B, simulated)
+./target/release/kcheck --pseudo-default FILE            # unmarked cells ps, diagram arrows inv (Q3.1 M2 / Q6.3 B, simulated)
+./target/release/kcheck --section-all FILE               # sections give every item all assumptions
+./target/release/kcheck --raw-print FILE                 # errors print elaborated heads in full (no folding)
 ./cross-check.sh                                      # run the Agda cross-check (≈ 2.5 min)
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```
@@ -68,7 +73,9 @@ fail "label" ... := TERM        -- must be rejected
 fail coh name ... : TYPE        -- a head that must be rejected
 ```
 
-- Marks: `(f : x -> y)^inv`, `^ps`, `(C : *)^{grpd 1, trunc 0, linv 2}`.
+- Marks: `(f : x -> y)^inv`, `^ps`, `(C : *)^{grpd 1, trunc 0, linv 2}` (k ≥ 1 for `grpd`, n ≥ −2 for `trunc`, p ≥ 1 for `linv`).
+- Sections (spec Q3.3 D): `section S (assumptions…)` … `end S`. Each `check` and `let` inside receives the assumptions it names, closed under dependency (used-only scoping), prepended to its context; in a `let` they are implicit parameters.
+- Errors print terms as the definitions the author applied (`hc_plus(a, b)`), and a failed side condition reports both supports, the failed clause, and whether the reversed type is accepted (Q2.3, `notes/surface-decisions.md`).
 - Heads take their locally maximal variables as explicit arguments; the
   others are inferred (spec Q1.2 B). `let` parameters in `{…}` are implicit.
 - Distinct names, no shadowing (Q1.1). Composition is diagrammatic (Q0.1).

@@ -30,7 +30,7 @@ fn main() {
 fn real_main() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
+        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--section-all] [--raw-print] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
         return 2;
     }
     let quiet = args.iter().any(|a| a == "--quiet");
@@ -45,6 +45,11 @@ fn real_main() -> i32 {
         let path = std::path::Path::new(f);
         let mut el = elab::Elab::new(path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
         el.ck.lam_inv = lam_inv;
+        el.pseudo_default = args.iter().any(|a| a == "--pseudo-default");
+        el.lint = args.iter().any(|a| a == "--lint-marks");
+        el.infer = args.iter().any(|a| a == "--infer-marks");
+        el.section_all = args.iter().any(|a| a == "--section-all");
+        el.ck.raw_print = args.iter().any(|a| a == "--raw-print");
         let t0 = Instant::now();
         if let Err(e) = el.run_file(path) {
             eprintln!("{}: {}", f, e);
@@ -124,6 +129,9 @@ fn real_main() -> i32 {
             el.ck.st.tms.len(),
             el.ck.cnt.heads_checked
         );
+        for l in &el.lint_out {
+            println!("lint {}", l);
+        }
         if fails > 0 {
             all_ok = false;
         }

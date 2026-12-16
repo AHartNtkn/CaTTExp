@@ -168,6 +168,8 @@ Chapter 8's multimaps are not in the checker, so nothing here is checked. The sw
 
 ## 7. Summary of what the evidence fixes and what it leaves open
 
+*All of these questions were settled on 2026-12-16 in `surface-decisions.md`, using this note together with new measurements (mark inference, pseudo-by-default simulation, sections, folded error reports, `vignettes/10-surface.ktt`). The table below is the evidence as it stood before that.*
+
 | question | what the dogfooding shows |
 |---|---|
 | Q2.2 | B is the only option under which no vignette needs an extra inverse |

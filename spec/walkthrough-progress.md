@@ -2,7 +2,9 @@
 
 Anthony's piece-by-piece walkthrough of `spec/`, run in the project thread *Walk me through the system spec*. One piece per message; the next piece starts only when Anthony says to continue. `[x]` covered, `[ ]` not yet. Questions he raised, and decisions he made on open surface questions, are logged under each piece (decisions are also recorded in the chapter and in `notes/open-issues.md` S6).
 
-Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026-12-14 (main @ 64137c3) in the thread *Resume the spec walkthrough*.
+Spec version at start: main @ 2d75c32 (2026-11-21).
+
+**2026-12-16 (thread *Finish the surface walkthrough*):** every remaining surface question (Q2.2–Q9.4) is settled by evidence under project standard 3, in `notes/surface-decisions.md`: measurements in `checker/` (`--pseudo-default`, `--infer-marks`, `--lint-marks`, sections, folded error reports, `vignettes/10-surface.ktt`), or the precedent of Anthony's earlier decisions where the checker cannot yet test an option. Each decision states its basis, and Anthony can reopen any of them. The reading pieces (2.1–9.9) are unchanged: they are walked with Anthony. Resumed at chapter 2 on 2026-12-14 (main @ 64137c3) in the thread *Resume the spec walkthrough*.
 
 ## Chapter 0. Principles
 
@@ -46,8 +48,8 @@ Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026
 - [ ] 2.6 The generality ordering
 - [ ] 2.7 Dualities
 - [x] Q2.1 (surface question): Which setting a development starts in. *Removed before it was walked (S31, 2026-11-24): file-level switch settings were replaced by per-object split marks; how those are supplied is part of Q3.3.*
-- [ ] Q2.2 (surface question): How a horizontal composite across objects is written.
-- [ ] Q2.3 (surface question): How a failed side condition is reported.
+- [x] Q2.2 (surface question): How a horizontal composite across objects is written. **Settled by evidence (2026-12-16):** B, the ∂⁻-layering. `notes/surface-decisions.md`.
+- [x] Q2.3 (surface question): How a failed side condition is reported. **Settled by evidence (2026-12-16):** B + C, with definitions folded (K6). `notes/surface-decisions.md`.
 
 ## Chapter 3. Invertibility markings
 
@@ -58,9 +60,9 @@ Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026
 - [ ] 3.5 Pseudo = L + marks
 - [x] 3.6 (Removed 2026-12-16 with the switch to two-tier L; archived in `notes/uniform-l-alternative.md`)
 - [ ] 3.7 The form of the marks, and saturation (added 2026-11-22, S17)
-- [ ] Q3.1 (surface question): Where marks are written.
-- [ ] Q3.2 (surface question): Whether `ps` and `ps*` are both visible.
-- [ ] Q3.3 (surface question): How object marks are supplied.
+- [x] Q3.1 (surface question): Where marks are written. **Settled by evidence (2026-12-16):** M1. `notes/surface-decisions.md`.
+- [x] Q3.2 (surface question): Whether `ps` and `ps*` are both visible. **Settled by evidence (2026-12-16):** B, no `pseudo` abbreviation. `notes/surface-decisions.md`.
+- [x] Q3.3 (surface question): How object marks are supplied. **Settled by evidence (2026-12-16):** A + D (sections, used-only scoping); B only as lint/report, since 15 of 20 marked checks have several incomparable minimal markings. `notes/surface-decisions.md`.
 
 ## Chapter 4. Context checking
 
@@ -69,8 +71,8 @@ Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026
 - [ ] 4.3 Finite presentations over every base
 - [ ] 4.4 Above the kernel: the fast path ⊢hpol
 - [ ] 4.5 What the limit rules actually need from a base
-- [ ] Q4.1 (surface question): Whether the user sees ⊢hpol.
-- [ ] Q4.2 (surface question): How bases are written.
+- [x] Q4.1 (surface question): Whether the user sees ⊢hpol. **Settled by evidence (2026-12-16):** C, report only (re-test with 2-dim diagrams, S73(b)). `notes/surface-decisions.md`.
+- [x] Q4.2 (surface question): How bases are written. **Settled by evidence (2026-12-16):** A, contexts. `notes/surface-decisions.md`.
 
 ## Chapter 5. Derived constructions
 
@@ -80,8 +82,8 @@ Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026
 - [ ] 5.3 Cylinders and the Gray tensor of contexts
 - [ ] 5.4 Cones, cocones and transfor shapes
 - [ ] 5.5 Canonical Gray terms (introducing a lax cell from components)
-- [ ] Q5.1 (surface question): Whether derived constructions are visible as names or only as elaborator output.
-- [ ] Q5.2 (surface question): How much of the generated term the user sees.
+- [x] Q5.1 (surface question): Whether derived constructions are visible as names or only as elaborator output. **Settled by evidence (2026-12-16):** C, both. `notes/surface-decisions.md`.
+- [x] Q5.2 (surface question): How much of the generated term the user sees. **Settled by evidence (2026-12-16):** B, stored by reference. `notes/surface-decisions.md`.
 
 ## Chapter 6. Limits and representables
 
@@ -91,9 +93,9 @@ Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026
 - [ ] 6.4 Weighted limits
 - [ ] 6.5 Derived objects
 - [ ] 6.6 Elements and representables
-- [ ] Q6.1 (surface question): Element notation.
-- [ ] Q6.2 (surface question): How diagrams are given to `lim`.
-- [ ] Q6.3 (surface question): Whether lax is the default marking.
+- [x] Q6.1 (surface question): Element notation. **Settled by evidence (2026-12-16):** kernel form, with Q0.2 (Anthony, 2026-11-22). `notes/surface-decisions.md`.
+- [x] Q6.2 (surface question): How diagrams are given to `lim`. **Settled by evidence (2026-12-16):** A, named shapes as user abbreviations. `notes/surface-decisions.md`.
+- [x] Q6.3 (surface question): Whether lax is the default marking. **Settled by evidence (2026-12-16):** A, lax unless marked. `notes/surface-decisions.md`.
 
 ## Chapter 7. Free objects
 
@@ -101,8 +103,8 @@ Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026
 - [ ] 7.2 The free object on a context (A1 = R-A)
 - [ ] 7.3 Attaching a cell (A2), derived
 - [ ] 7.4 Free object as a lax colimit of the point
-- [ ] Q7.1 (surface question): How free objects are named.
-- [ ] Q7.2 (surface question): How lifts are written.
+- [x] Q7.1 (surface question): How free objects are named. **Settled by evidence (2026-12-16):** A, named by `let` (two declarations of one context are one object). `notes/surface-decisions.md`.
+- [x] Q7.2 (surface question): How lifts are written. **Settled by evidence (2026-12-16):** B, pattern matching with β inserted. `notes/surface-decisions.md`.
 
 ## Chapter 8. Closed structure: the Gray biclosed rules
 
@@ -112,9 +114,9 @@ Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026
 - [ ] 8.4 Derived rules
 - [ ] 8.5 Conservativity over L
 - [ ] 8.6 What the closed structure does not change
-- [ ] Q8.1 (surface question): How multimaps are written.
-- [ ] Q8.2 (surface question): Which residual names the user sees.
-- [ ] Q8.3 (surface question): Whether currying is explicit.
+- [x] Q8.1 (surface question): How multimaps are written. **Settled by evidence (2026-12-16):** A, `(X₁, …, Xₙ ▸ Z)`. `notes/surface-decisions.md`.
+- [x] Q8.2 (surface question): Which residual names the user sees. **Settled by evidence (2026-12-16):** A, `A\C` and `C/A`. `notes/surface-decisions.md`.
+- [x] Q8.3 (surface question): Whether currying is explicit. **Settled by evidence (2026-12-16):** B, implicit currying. `notes/surface-decisions.md`.
 
 ## Chapter 9. Ordinary mathematics
 
@@ -127,10 +129,10 @@ Spec version at start: main @ 2d75c32 (2026-11-21). Resumed at chapter 2 on 2026
 - [ ] 9.7 Colimits indexed by objects
 - [ ] 9.8 Lax functors
 - [ ] 9.9 Filler tactics (admissible, no rule)
-- [ ] Q9.1 (surface question): Whether `trunc n` is written or inferred.
-- [ ] Q9.2 (surface question): How INIT instances are introduced.
-- [ ] Q9.3 (surface question): How descent data are supplied.
-- [ ] Q9.4 (surface question): Whether the filler tactics run automatically.
+- [x] Q9.1 (surface question): Whether `trunc n` is written or inferred. **Settled by evidence (2026-12-16):** B, formers inferred, variables declared. `notes/surface-decisions.md`.
+- [x] Q9.2 (surface question): How INIT instances are introduced. **Settled by evidence (2026-12-16):** A, positive context with `let`. `notes/surface-decisions.md`.
+- [x] Q9.3 (surface question): How descent data are supplied. **Settled by evidence (2026-12-16):** B, recursion syntax over DESC₀. `notes/surface-decisions.md`.
+- [x] Q9.4 (surface question): Whether the filler tactics run automatically. **Settled by evidence (2026-12-16):** B, automatic fill. `notes/surface-decisions.md`.
 
 ## Findings raised during the walkthrough
 

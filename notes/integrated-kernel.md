@@ -47,6 +47,7 @@ What the export translates:
   - planar substitution ↦ one-slot actions, left to right, skipping identity slots;
   - the outer-slot cut goals c and ε of the left, right and pair rows ↦ residual Λ/β, or π/β at pt.
 - The unit point tt ↦ Λ into ⊤ = lim_ε (K-I10).
+- Since PR 1032, `trunc n` claims carry witness atoms `Mm::TrW(n, ctr)` over P_{n+2}(C), a Lim built by `Checker::pn`. Those are the terms to map when the export widens to truncation.
 
 `checker/cross-check.sh` runs it over vignettes 01–21. On 2026-12-16 all claims agree: **138 checks and 1458 inv verdicts**. The run is `--no-lam-inv`, because the Agda judgment lacks (LAM-inv) on initial models (K-I4).
 
@@ -122,7 +123,7 @@ The Agda clause reads sources and vertices that are variable-free, Δ-free forme
 4. **Pseudo limits** (K-I8): marked diagram entries in Agda's BREP.
 5. **β/η/Λ-on-cells over general diagrams** (K-I11).
 6. **FULL** in `Kernel` after the FULL branch merges (K-I7). SUB after its encoding (S64(c⁗)(ii′)).
-7. **Negative controls.** The native `fail` items are not exported. Recording rejected items in the elaborator is checker-thread work, asked for.
+7. **Negative controls.** The checker thread records rejected `fail` items in `Elab.rejected` (label, Γ, A, t). This is on its branch and ships after PR 1032. Then the export claims `checks Γ t A ≡ false` for each.
 8. **S76(a) remainder.** The unfolding theorem for `MarksBG.Kernel` with a sealed head as a former with stored marks (opq-mark), so that OBJ-k, INV-obj and INV⇒PS are discharged on the kernel's own judgment. The template is `MarksBGSubst.judge-[]`, case by case, with `cohRules-μ` for (COH). The obstacle is goodness of sealed occurrences *inside types*, which (OBJ-k) reads: an object-valued sealed head at the 0-target of a variable's type. That needs either presupposition for the extended kernel, or an induction indexed by the context derivation, so that the occurrence's arguments are typed in Γ and not in a prefix.
-9. **Unit of ⊗** (K-I10): settle ⊤ against I between the native checker and BrepGB. The checker thread is told.
+9. **Unit of ⊗** (K-I10). Spec §8.1 (one sort, S40) makes the unit ⊤ = lim_ε, and tt : (▸ ⊤) is (GB-unit). So BrepGB's reading of ⟦D⁰⟧ as I is the outlier, and the fix is on the Agda side. Either BrepGB's unit becomes ⊤, which needs a map ⟪L, ⊤, R⟫ → ⟪L, R⟫ that BrepMM lacks, or the unit-row goals are stated against I and transported along A1.
 10. **Binder laws** for BREP (S52(b1)), BrepMM and DESC₀, on which `Admissible` depends. These are tracked under S52 and S40.

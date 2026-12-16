@@ -209,10 +209,11 @@ module MMConstructionG (K B : Set)
   (_==B_ : B → B → Bool) (==B-sound : ∀ b c → T (b ==B c) → b ≡ c)
   (inO : BF → B) (inL : Nat → B) (inA : Nat → Nat → Nat → B)
   (inR : RKind → Shape → Nat → B)
-  (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx) where
+  (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx)
+  (lim? : B → Maybe P.Ctx) where
 
   open Syntax K B
-  open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inO top? shape public
+  open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inO top? shape lim? public
   open ConstructionT K B (λ _ → inO (brep kAll badΘ)) top? (λ _ → false)
     using (sorts; mTm; tgtOK; bvPre; ⟪_⟫)
   open Equality _==K_ ==K-sound _==B_ ==B-sound using () renaming (_==Ty_ to _≈Ty_; _==Tm_ to _≈Tm_)
@@ -455,12 +456,16 @@ module MMConstructionG (K B : Set)
 ------------------------------------------------------------------------
 -- The instance at MF, and its interface.
 
+limMF : MF → Maybe P.Ctx
+limMF (old b) = limBF b
+limMF _       = nothing
+
 module MMConstruction (K : Set)
   (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l)
   (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx) where
 
   open Syntax K MF
-  open MMConstructionG K MF _==K_ ==K-sound _==MF_ ==MF-sound old lst act rsd top? shape public
+  open MMConstructionG K MF _==K_ ==K-sound _==MF_ ==MF-sound old lst act rsd top? shape limMF public
 
   mmSide : MF → Nat → Ctx → Bool
   mmSide (old b)     y Tel = side b y Tel

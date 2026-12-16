@@ -75,6 +75,12 @@ check "core intro from a groupoid" (W : *) (A : *)^{grpd 1} (h : W -> A) : W -> 
 fail "no core intro from an arbitrary object" (W A : *) (h : W -> A) : W -> Core(A) := uni(Core(A); h)
 check "core counit" (W : *) (A : *)^{grpd 1} (h : W -> A)
   : comp(uni(Core(A); h), iota(Core(A))) -> h := eps(Core(A); h)
+check "core counit, reversed" (W : *) (A : *)^{grpd 1} (h : W -> A)
+  : h -> comp(uni(Core(A); h), iota(Core(A))) := epsinv(Core(A); h)
+check "core η" (W : *) (A : *)^{grpd 1} (f : W -> Core(A))
+  : uni(Core(A); comp(f, iota(Core(A)))) -> f := etaf(Core(A); f)
+check "core η, reversed" (W : *) (A : *)^{grpd 1} (f : W -> Core(A))
+  : f -> uni(Core(A); comp(f, iota(Core(A)))) := etafinv(Core(A); f)
 fail "a level profile with a tail is not in this slice" (A : *)
   : Sub{ A ; ^inv ; tail } -> A := iota(Sub{ A ; ^inv ; tail })
 

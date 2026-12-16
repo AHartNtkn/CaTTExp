@@ -129,6 +129,18 @@ coherence in the cell has a head-free context and type (heads only in
 substitutions, ledger S67) and none is `junk`; and the parts (E_o,
 E⁻_o with their reverses, S2, S5). All 48 checks pass.
 
+Telescopes with parameters (S52 (b4)(i), 2026-12-16): the generic
+context is `ΓBp Γp Δ`, the ambient context Γp (Δ's parameters) followed
+by the opened arguments, and the cell is instantiated at
+`fresh 0 (len Γp) ++ₛ ts`; the translation there is `In Γp`.
+`BrepUniYGen` reads the parameter count off Γ and offsets the argument
+variables by it. Precondition: each uni_y occurrence's context starts
+with exactly Γp. Checked (contexts up to entry marks, the INIT type
+exactly, head-free coherences, plus the diagnostics of the closed
+cases and a few more) at Γp = (C : ⋆), Δ = (X, a : C → X, s : X → X)
+and at Γp = (D : ⋆, C : ⋆), Δ = (X, Y, a : C → X, f : X → Y), at
+every operation.
+
 Differences from the plan above, all forced by CaTT's pasting
 discipline (a coherence's variables must have variable boundaries):
 

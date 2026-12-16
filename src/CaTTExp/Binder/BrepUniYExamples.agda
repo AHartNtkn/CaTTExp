@@ -25,6 +25,9 @@
 --   conversion K_b ⇛ u_j ▹ y, E_o and E⁻_o (with their reverses), S2
 --   and S5 (10 checks in all); from an X-free source, E_o and E⁻_o
 --   (with reverses), S2 and S5 (9 checks).
+--
+-- `caseP` (below) does the same at telescopes with parameters, built by
+-- `In Γp` over BrepUniYTr.ΓBp Γp Δ, with extra diagnostics.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Init using (Former; uni; uniY; module Construction)
@@ -128,3 +131,63 @@ checksℕs  = case Δℕ 2
 checksEOz = case Δeo 2
 checksEOs = case Δeo 3
 checksEOt = case Δeo 4
+
+------------------------------------------------------------------------
+-- Telescopes with parameters (S52 (b4)(i)). uni_y's image is built
+-- over ΓBp Γp Δ (Γp the ambient context, Δ's parameters) by `In Γp`.
+-- Checks: 1. (up to entry marks, none here) the generic context is
+-- INIT's (ambient context, then the opened arguments); 2. the
+-- translation of INIT's uni_y term has exactly the translation of
+-- INIT's type, under the head mark judgment; 3. every coherence in it
+-- is head-free and not junk; then diagnostics (2 covers them): INIT
+-- types the term, the image types, the cell types, the end conversion
+-- K_a types, the cell's coherences, and the parts as in `caseGo`.
+--
+-- P1: Γp = (C : ⋆), Δ = (X : ⋆, a : C → X, s : X → X).
+-- P2: Γp = (D : ⋆, C : ⋆), Δ = (X : ⋆, Y : ⋆, a : C → X, f : X → Y):
+--     two parameters, the used one not var 0, an unused one, and an
+--     operation between distinct sorts.
+
+ΓIp ΓIq : I.Ctx
+ΓIp = I.ε I.▸ I.⋆
+ΓIq = I.ε I.▸ I.⋆ I.▸ I.⋆
+
+ΔIp ΔIq : I.Ctx
+ΔIp = I.ε I.▸ I.⋆ I.▸ I.arr I.⋆ (I.var 0) (I.bvar 0 0) I.▸ I.arr I.⋆ (I.bvar 0 0) (I.bvar 0 0)
+ΔIq = I.ε I.▸ I.⋆ I.▸ I.⋆ I.▸ I.arr I.⋆ (I.var 1) (I.bvar 0 0) I.▸ I.arr I.⋆ (I.bvar 0 0) (I.bvar 0 1)
+
+caseP : I.Ctx → I.Ctx → Nat → List Bool
+caseP ΓI ΔI y =
+  ctxEq Γ (trCtx ΓuIp)
+  ∷ tyEq (tyH Γ (In.trTm Γp uY)) (IE.tyOf ΓuIp uY >>= λ A → just (trTy A))
+  ∷ cohOK (In.trTm Γp uY)
+  ∷ is-just (IE.tyOf ΓuIp uY)                    -- diagnostics: INIT types it
+  ∷ is-just (tyH Γ (In.trTm Γp uY))              -- the image types
+  ∷ UG.ok3′ Δp y Γ M Γ (UG.xU Δp y Γ M) (UG.y0 Δp y Γ M) (UG.uniYCC Δp y Γ M)
+  ∷ is-just (tyH Γ (UG.ca Δp y Γ M))
+  ∷ cohOK (UG.uniYTm Δp y Γ M)
+  ∷ parts (UG.sortSource Δp y Γ M)
+  where
+  m = I.len ΔI
+  p = I.len ΓI
+  Γp = trCtx ΓI
+  Δp = trCtx ΔI
+  Γ = ΓBp Γp Δp
+  ΓuIp = ΓI I.⧺ I.openTel p (Construction.args NK Former (λ b → b) (λ _ → true) uniY 0 ΔI)
+  uY = I.bnd uniY y ΔI (I.fresh p (m + m + m))
+  M = UG.memo Δp y Γ dummy
+  okW : UG.Bi Δp y Γ M → Bool
+  okW b = UG.ok3′ Δp y Γ M Γ (UG.srcS Δp y Γ M) (UG.Li Δp y Γ M) (fst b) ∧ UG.ok3′ Δp y Γ M Γ (UG.srcS Δp y Γ M) (UG.Li Δp y Γ M) (snd b)
+  okH : UG.Bi Δp y Γ M → Bool
+  okH b = UG.ok3′ Δp y Γ M Γ (UG.srcS Δp y Γ M) (UG.y0 Δp y Γ M) (fst b) ∧ UG.ok3′ Δp y Γ M Γ (UG.srcS Δp y Γ M) (UG.y0 Δp y Γ M) (snd b)
+  parts : Bool → List Bool
+  parts true  = is-just (tyH Γ (UG.cb Δp y Γ M)) ∷ UG.okT Δp y Γ M (UG.EoB Δp y Γ M) ∷ UG.okT Δp y Γ M (UG.EIoB Δp y Γ M)
+              ∷ UG.ok3′ Δp y Γ M Γ (UG.x0 Δp y Γ M) (UG.y0 Δp y Γ M) (fst (fst (UG.S2B Δp y Γ M)))
+              ∷ UG.ok3′ Δp y Γ M Γ (UG.x0 Δp y Γ M) (UG.y0 Δp y Γ M) (fst (fst (UG.S5B Δp y Γ M))) ∷ []
+  parts false = okW (UG.EoBB Δp y Γ M) ∷ okW (UG.EIoBB Δp y Γ M) ∷ okH (UG.S2BB Δp y Γ M) ∷ okH (UG.S5BB Δp y Γ M) ∷ []
+
+checksPa checksPs checksQa checksQf : List Bool
+checksPa = caseP ΓIp ΔIp 1
+checksPs = caseP ΓIp ΔIp 2
+checksQa = caseP ΓIq ΔIq 2
+checksQf = caseP ΓIq ΔIq 3

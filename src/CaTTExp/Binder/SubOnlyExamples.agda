@@ -30,12 +30,20 @@
 --   * the inverse laws of ε and η are typed at ε's and η's telescopes,
 --     ε's law is a 3-cell, the laws and ε, η are inv and intro is not,
 --     and a law at a telescope that is not ε's is rejected.
+--   * the (higher) clause on 1-cells θ-style between maps W → Sub,
+--     fixed boundary s, t, β : s ▹ ι ⇒ t ▹ ι in 𝒦(W, L): ⟨β⟩ into
+--     Core(L) typed when β is inv (premise mk^[inv] β, k = 1 > n = 0)
+--     and rejected otherwise; into Loc(L) (n = 1, k = 1) the same, the
+--     premise being the left whisker x ▹ β at a generic point x, inv;
+--     into Sub(L; ; ∅) always typed (no premises). εC, εC⁻, εC's left law
+--     typed and εC inv; ηC, ηC⁻, ηC's right law typed and inv; ⟨θ ▹ ι⟩
+--     typed for θ : u ⇒ v between maps W → Core(L).
 --   * the constant has a closed type, so MarkSub and MarkRen hold for
 --     this kernel (markSub′, markRen′).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.FullBGExamples using (𝕊₀; ccV; NK; ⊤c)
-open import CaTTExp.Binder.Sub using (SKind; sSub; sIota; sIntro; sEps; sEpsI; sEta; sEtaI; sEpsL; sEpsR; sEtaL; sEtaR)
+open import CaTTExp.Binder.Sub using (SKind; sSub; sIota; sIntro; sEps; sEpsI; sEta; sEtaI; sEpsL; sEpsR; sEtaL; sEtaR; sIntroC; sEpsC; sEpsCI; sEpsCL; sEtaC; sEtaCI; sEtaCR)
 
 module CaTTExp.Binder.SubOnlyExamples where
 
@@ -264,3 +272,63 @@ closed ⊤c = tt
 
 markSub′ = markSub closed
 markRen′ = markRen closed
+
+------------------------------------------------------------------------
+-- The higher clause (ledger S64(c⁗)(ii‴)): ⟨β⟩ : u ⇒ v for a 1-cell β
+-- of 𝒦(W, L) between the ι-images of u, v : W → Sub, with fixed
+-- boundary, and εC, ηC and their laws.
+
+introCAt : SKind → Nat → Ctx → Tm → Ty → Tm → Tm → Tm → Tm
+introCAt k n Tb V B₀ s t β with baseOf n Tb
+... | just b  = bnd k n (SC.introCTelOf Tb b V B₀ s t β) ⟨⟩
+... | nothing = bvar 0 0
+
+-- Γ, u v : W → S, β : u ▹ ι ⇒ v ▹ ι (β marked with ms)
+cellsCtx : Tm → Tm → List Mark → Ctx
+cellsCtx S ι ms =
+  Γ ▸ arr ⋆ W S ▸ arr ⋆ W S
+    ▸[ ms ] arr (arr ⋆ W L) (wh (var 5) (arr ⋆ W S) L ι) (wh (var 6) (arr ⋆ W S) L ι)
+
+-- Core(L): β must be inv (tail at level ≥ 1); ⟨β⟩ : u ⇒ v
+_ : tyOf (cellsCtx CoreL ιC (minv ∷ [])) (introCAt sIntroC 0 TbC W (arr ⋆ W CoreL) (var 5) (var 6) (var 7))
+  ∷ tyOf (cellsCtx CoreL ιC []) (introCAt sIntroC 0 TbC W (arr ⋆ W CoreL) (var 5) (var 6) (var 7))
+  ∷ [] ≡ just (arr (arr ⋆ W CoreL) (var 5) (var 6)) ∷ nothing ∷ []
+_ = refl
+
+-- Loc(L) = Sub(L; [inv]; ∅): the level-1 premise is x ▹ β inv for a
+-- generic point x : ⊤ → W (discharged when β is inv; not otherwise)
+_ : is-just (tyOf (cellsCtx LocL ιL (minv ∷ [])) (introCAt sIntroC 1 TbL W (arr ⋆ W LocL) (var 5) (var 6) (var 7)))
+  ∷ is-just (tyOf (cellsCtx LocL ιL []) (introCAt sIntroC 1 TbL W (arr ⋆ W LocL) (var 5) (var 6) (var 7)))
+  ∷ [] ≡ true ∷ false ∷ []
+_ = refl
+
+-- the empty profile restricts nothing: ⟨β⟩ for any β
+_ : is-just (tyOf (cellsCtx EmpL ιE []) (introCAt sIntroC 0 TbE W (arr ⋆ W EmpL) (var 5) (var 6) (var 7))) ≡ true
+_ = refl
+
+-- εC, εC⁻ and their laws, typed and inv
+_ : is-just (tyOf (cellsCtx CoreL ιC (minv ∷ [])) (introCAt sEpsC 0 TbC W (arr ⋆ W CoreL) (var 5) (var 6) (var 7)))
+  ∷ is-just (tyOf (cellsCtx CoreL ιC (minv ∷ [])) (introCAt sEpsCI 0 TbC W (arr ⋆ W CoreL) (var 5) (var 6) (var 7)))
+  ∷ is-just (tyOf (cellsCtx CoreL ιC (minv ∷ [])) (introCAt sEpsCL 0 TbC W (arr ⋆ W CoreL) (var 5) (var 6) (var 7)))
+  ∷ mark (cellsCtx CoreL ιC (minv ∷ [])) minv (introCAt sEpsC 0 TbC W (arr ⋆ W CoreL) (var 5) (var 6) (var 7))
+  ∷ [] ≡ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- ηC for θ : u ⇒ v between maps W → Core(L)
+Γθc : Ctx
+Γθc = Γ ▸ arr ⋆ W CoreL ▸ arr ⋆ W CoreL ▸ arr (arr ⋆ W CoreL) (var 5) (var 6)
+
+etaCTel : Ctx
+etaCTel = TbC ▸ tag ⋆ W ▸ tag (arr ⋆ W CoreL) (var 5) ▸ tag (arr ⋆ W CoreL) (var 6)
+              ▸ tag (arr (arr ⋆ W CoreL) (var 5) (var 6)) (var 7)
+
+_ : is-just (tyOf Γθc (bnd sEtaC 0 etaCTel ⟨⟩)) ∷ is-just (tyOf Γθc (bnd sEtaCI 0 etaCTel ⟨⟩))
+  ∷ is-just (tyOf Γθc (bnd sEtaCR 0 etaCTel ⟨⟩)) ∷ mark Γθc minv (bnd sEtaC 0 etaCTel ⟨⟩)
+  ∷ [] ≡ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- SUB-η on cells is well formed: ⟨θ ▹ ι⟩ is typed (θ ▹ ι is inv by
+-- (OBJ-1) at Core(L) and whiskering)
+_ : is-just (tyOf Γθc (introCAt sIntroC 0 TbC W (arr ⋆ W CoreL) (var 5) (var 6)
+                        (wh (var 7) (arr (arr ⋆ W CoreL) (var 5) (var 6)) L ιC))) ≡ true
+_ = refl

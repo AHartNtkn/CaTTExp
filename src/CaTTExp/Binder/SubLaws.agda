@@ -58,7 +58,7 @@ module SubLawsGen (K B : Set)
   module Stab (σ : Sub) (lσ : LC σ) where
 
     open CLw.Stab σ lσ public
-    open CL.Whisk σ using (σR-∘)
+    open CL.Whisk σ using (σR-∘; σLp-∘)
 
     ------------------------------------------------------------------
     -- Whiskers, disks, premise entries.
@@ -315,6 +315,203 @@ module SubLawsGen (K B : Set)
     onExt-[] F (just e) refl c = sym (c e)
 
     ------------------------------------------------------------------
+    -- The higher clause.
+
+    lwh-[] : ∀ D x c C → lwh D x c C [ σ ]tm ≡ lwh (D [ σ ]tm) (x [ σ ]tm) (c [ σ ]tm) (C [ σ ]ty)
+    lwh-[] D x c C rewrite σLp-∘ 0 (dimT C ∸ 1) x D C | dimT-[] C σ = refl
+
+    lwhTy-[] : ∀ D x C → lwhTy D x C [ σ ]ty ≡ lwhTy (D [ σ ]tm) (x [ σ ]tm) (C [ σ ]ty)
+    lwhTy-[] D x ⋆                     = refl
+    lwhTy-[] D x (arr ⋆ W Z)           = refl
+    lwhTy-[] D x (arr (arr A a b) s t)
+      rewrite lwhTy-[] D x (arr A a b) | lwh-[] D x s (arr A a b) | lwh-[] D x t (arr A a b) = refl
+
+    baseT-[] : ∀ A → baseT A [ σ ]ty ≡ baseT (A [ σ ]ty)
+    baseT-[] ⋆                     = refl
+    baseT-[] (arr ⋆ a c)           = refl
+    baseT-[] (arr (arr A x y) _ _) = baseT-[] (arr A x y)
+
+    cellPremAt-[] : ∀ k b W Bβ β o → mapE (cellPremAt k b W Bβ β o)
+                    ≡ cellPremAt k (baseσ b) (W [ σ ]tm) (Bβ [ σ ]ty) (β [ σ ]tm) o
+    cellPremAt-[] k b W Bβ β o with k <ℕ suc (nOf b)
+    ... | true
+      rewrite mkOf-[] (nthMs (k ∸ 1) (Base.prof b)) (lwhTy (Base.Tob b) (bvar 0 o) Bβ)
+                      (lwh (Base.Tob b) (bvar 0 o) β Bβ)
+            | lwhTy-[] (Base.Tob b) (bvar 0 o) Bβ | lwh-[] (Base.Tob b) (bvar 0 o) β Bβ = refl
+    ... | false with isInvTail (Base.tail b)
+    ...   | true  rewrite mkOf-[] (minv ∷ []) Bβ β = refl
+    ...   | false = refl
+
+    cellPremEs-[] : ∀ b W Bβ β o → mapE (cellPremEs b W Bβ β o)
+                    ≡ cellPremEs (baseσ b) (W [ σ ]tm) (Bβ [ σ ]ty) (β [ σ ]tm) o
+    cellPremEs-[] b W Bβ β o =
+      trans (cellPremAt-[] (dimT Bβ ∸ 1) b W Bβ β o)
+            (cong (λ d → cellPremAt (d ∸ 1) (baseσ b) (W [ σ ]tm) (Bβ [ σ ]ty) (β [ σ ]tm) o) (sym (dimT-[] Bβ σ)))
+
+    cβTy-[] : ∀ b Tb B₀ s t → cβTy b Tb B₀ s t [ σ ]ty ≡ cβTy (baseσ b) (Tb [ σ ]tel) (B₀ [ σ ]ty) (s [ σ ]tm) (t [ σ ]tm)
+    cβTy-[] b Tb B₀ s t = whTy-[] (arr B₀ s t) (Base.Lob b) (iotaOf (nOf b) Tb)
+
+    extcσ : ExtC → ExtC
+    extcσ (extc b Tb W B₀ s t β) = extc (baseσ b) (Tb [ σ ]tel) (W [ σ ]tm) (B₀ [ σ ]ty) (s [ σ ]tm) (t [ σ ]tm) (β [ σ ]tm)
+
+    extCU-[] : ∀ b Tb mW ms′ mt mβ ρs tW ts tt′ tβ {e} → untag tW ≡ mW → untag ts ≡ ms′ → untag tt′ ≡ mt → untag tβ ≡ mβ →
+               extCU b Tb mW ms′ mt mβ ρs ≡ just e →
+               extCU (baseσ b) (Tb [ σ ]tel) (untag (tW [ σ ]ty)) (untag (ts [ σ ]ty)) (untag (tt′ [ σ ]ty)) (untag (tβ [ σ ]ty)) (mapE ρs)
+               ≡ just (extcσ e)
+    extCU-[] b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bβ , β′)) ρs tW ts tt′ tβ eW es et eβ e
+      with if-just (overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ β′ ∧ (B₁ ==Ty B₀) ∧
+                    (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bβ ==Ty cβTy b Tb B₀ s′ t′) ∧
+                    cellOK b (dimT B₀) ∧ (ρs ≈Es cellPremEs b W′ Bβ β′ (Base.size b + 4))) e
+    ... | p , refl rewrite untag-[] tW eW | untag-[] ts es | untag-[] tt′ et | untag-[] tβ eβ =
+      if-true _ _
+        (∧-i (bv-[]tm 0 none W′ (∧-l p))
+        (∧-i (bv-[]ty 0 none B₀ (∧-l p₁))
+        (∧-i (bv-[]tm 0 none s′ (∧-l p₂))
+        (∧-i (bv-[]tm 0 none t′ (∧-l p₃))
+        (∧-i (bv-[]tm 0 none β′ (∧-l p₄))
+        (∧-i (==Ty-[] B₁ B₀ σ (∧-l p₅))
+        (∧-i (subst (λ X → T (X ==Ty arr ⋆ (W′ [ σ ]tm) (subOf (nOf b) (Tb [ σ ]tel)))) (baseT-[] B₀)
+                    (==Ty-[] (baseT B₀) (arr ⋆ W′ (subOf (nOf b) Tb)) σ (∧-l p₆)))
+        (∧-i (subst (λ X → T ((Bβ [ σ ]ty) ==Ty X)) (cβTy-[] b Tb B₀ s′ t′)
+                    (==Ty-[] Bβ (cβTy b Tb B₀ s′ t′) σ (∧-l p₇)))
+        (∧-i (subst (λ k → T (cellOK b k)) (sym (dimT-[] B₀ σ)) (∧-l p₈))
+             (subst (λ X → T (mapE ρs ≈Es X)) (cellPremEs-[] b W′ Bβ β′ (Base.size b + 4)) (≈Es-[] ρs _ p₉)))))))))))
+      where
+      p₁ = ∧-r {overΓ W′} p
+      p₂ = ∧-r {overΓTy B₀} p₁
+      p₃ = ∧-r {overΓ s′} p₂
+      p₄ = ∧-r {overΓ t′} p₃
+      p₅ = ∧-r {overΓ β′} p₄
+      p₆ = ∧-r {B₁ ==Ty B₀} p₅
+      p₇ = ∧-r {baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)} p₆
+      p₈ = ∧-r {Bβ ==Ty cβTy b Tb B₀ s′ t′} p₇
+      p₉ = ∧-r {cellOK b (dimT B₀)} p₈
+    extCU-[] b Tb nothing _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extCU-[] b Tb (just (arr _ _ _ , _)) _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extCU-[] b Tb (just (⋆ , _)) nothing _ _ _ _ _ _ _ _ _ _ _ ()
+    extCU-[] b Tb (just (⋆ , _)) (just _) nothing _ _ _ _ _ _ _ _ _ _ ()
+    extCU-[] b Tb (just (⋆ , _)) (just _) (just _) nothing _ _ _ _ _ _ _ _ _ ()
+
+    extCM-[] : ∀ Tel b rest {e} → extCM Tel (just (b , rest)) ≡ just e →
+               extCM (Tel [ σ ]tel) (just (baseσ b , mapE rest)) ≡ just (extcσ e)
+    extCM-[] Tel b (([] , tW) ∷ ([] , ts) ∷ ([] , tt′) ∷ ([] , tβ) ∷ ρs) p rewrite takeC-[] (Base.size b) Tel =
+      extCU-[] b (takeC (Base.size b) Tel) (untag tW) (untag ts) (untag tt′) (untag tβ) ρs tW ts tt′ tβ refl refl refl refl p
+    extCM-[] Tel b [] ()
+    extCM-[] Tel b ((_ ∷ _ , _) ∷ _) ()
+    extCM-[] Tel b (([] , _) ∷ []) ()
+    extCM-[] Tel b (([] , _) ∷ (_ ∷ _ , _) ∷ _) ()
+    extCM-[] Tel b (([] , _) ∷ ([] , _) ∷ []) ()
+    extCM-[] Tel b (([] , _) ∷ ([] , _) ∷ (_ ∷ _ , _) ∷ _) ()
+    extCM-[] Tel b (([] , _) ∷ ([] , _) ∷ ([] , _) ∷ []) ()
+    extCM-[] Tel b (([] , _) ∷ ([] , _) ∷ ([] , _) ∷ (_ ∷ _ , _) ∷ _) ()
+
+    extC-[] : ∀ n Tel {e} → extC n Tel ≡ just e → extC n (Tel [ σ ]tel) ≡ just (extcσ e)
+    extC-[] n Tel p with baseE n (entries Tel) in q
+    ... | just (b , rest) rewrite entries-[] Tel | baseE-[] n (entries Tel) q = extCM-[] Tel b rest p
+    ... | nothing with p
+    ...   | ()
+
+    extDU-[] : ∀ b Tb mW ms′ mt mθ tW ts tt′ tθ {e} → untag tW ≡ mW → untag ts ≡ ms′ → untag tt′ ≡ mt → untag tθ ≡ mθ →
+               extDU b Tb mW ms′ mt mθ ≡ just e →
+               extDU (baseσ b) (Tb [ σ ]tel) (untag (tW [ σ ]ty)) (untag (ts [ σ ]ty)) (untag (tt′ [ σ ]ty)) (untag (tθ [ σ ]ty))
+               ≡ just (extcσ e)
+    extDU-[] b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bθ , θ′)) tW ts tt′ tθ eW es et eθ e
+      with if-just (overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ θ′ ∧ (B₁ ==Ty B₀) ∧
+                    (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ==Ty arr B₀ s′ t′)) e
+    ... | p , refl rewrite untag-[] tW eW | untag-[] ts es | untag-[] tt′ et | untag-[] tθ eθ =
+      if-true _ _
+        (∧-i (bv-[]tm 0 none W′ (∧-l p))
+        (∧-i (bv-[]ty 0 none B₀ (∧-l p₁))
+        (∧-i (bv-[]tm 0 none s′ (∧-l p₂))
+        (∧-i (bv-[]tm 0 none t′ (∧-l p₃))
+        (∧-i (bv-[]tm 0 none θ′ (∧-l p₄))
+        (∧-i (==Ty-[] B₁ B₀ σ (∧-l p₅))
+        (∧-i (subst (λ X → T (X ==Ty arr ⋆ (W′ [ σ ]tm) (subOf (nOf b) (Tb [ σ ]tel)))) (baseT-[] B₀)
+                    (==Ty-[] (baseT B₀) (arr ⋆ W′ (subOf (nOf b) Tb)) σ (∧-l p₆)))
+             (==Ty-[] Bθ (arr B₀ s′ t′) σ p₇))))))))
+      where
+      p₁ = ∧-r {overΓ W′} p
+      p₂ = ∧-r {overΓTy B₀} p₁
+      p₃ = ∧-r {overΓ s′} p₂
+      p₄ = ∧-r {overΓ t′} p₃
+      p₅ = ∧-r {overΓ θ′} p₄
+      p₆ = ∧-r {B₁ ==Ty B₀} p₅
+      p₇ = ∧-r {baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)} p₆
+    extDU-[] b Tb nothing _ _ _ _ _ _ _ _ _ _ _ ()
+    extDU-[] b Tb (just (arr _ _ _ , _)) _ _ _ _ _ _ _ _ _ _ _ ()
+    extDU-[] b Tb (just (⋆ , _)) nothing _ _ _ _ _ _ _ _ _ _ ()
+    extDU-[] b Tb (just (⋆ , _)) (just _) nothing _ _ _ _ _ _ _ _ _ ()
+    extDU-[] b Tb (just (⋆ , _)) (just _) (just _) nothing _ _ _ _ _ _ _ _ ()
+
+    extDM-[] : ∀ Tel b rest {e} → extDM Tel (just (b , rest)) ≡ just e →
+               extDM (Tel [ σ ]tel) (just (baseσ b , mapE rest)) ≡ just (extcσ e)
+    extDM-[] Tel b (([] , tW) ∷ ([] , ts) ∷ ([] , tt′) ∷ ([] , tθ) ∷ []) p rewrite takeC-[] (Base.size b) Tel =
+      extDU-[] b (takeC (Base.size b) Tel) (untag tW) (untag ts) (untag tt′) (untag tθ) tW ts tt′ tθ refl refl refl refl p
+    extDM-[] Tel b [] ()
+    extDM-[] Tel b ((_ ∷ _ , _) ∷ _) ()
+    extDM-[] Tel b (([] , _) ∷ []) ()
+    extDM-[] Tel b (([] , _) ∷ (_ ∷ _ , _) ∷ _) ()
+    extDM-[] Tel b (([] , _) ∷ ([] , _) ∷ []) ()
+    extDM-[] Tel b (([] , _) ∷ ([] , _) ∷ (_ ∷ _ , _) ∷ _) ()
+    extDM-[] Tel b (([] , _) ∷ ([] , _) ∷ ([] , _) ∷ []) ()
+    extDM-[] Tel b (([] , _) ∷ ([] , _) ∷ ([] , _) ∷ (_ ∷ _ , _) ∷ _) ()
+    extDM-[] Tel b (([] , _) ∷ ([] , _) ∷ ([] , _) ∷ ([] , _) ∷ _ ∷ _) ()
+
+    extD-[] : ∀ n Tel {e} → extD n Tel ≡ just e → extD n (Tel [ σ ]tel) ≡ just (extcσ e)
+    extD-[] n Tel p with baseE n (entries Tel) in q
+    ... | just (b , rest) rewrite entries-[] Tel | baseE-[] n (entries Tel) q = extDM-[] Tel b rest p
+    ... | nothing with p
+    ...   | ()
+
+    introCTelOf-[] : ∀ Tb b W B₀ s t β → introCTelOf Tb b W B₀ s t β [ σ ]tel
+                     ≡ introCTelOf (Tb [ σ ]tel) (baseσ b) (W [ σ ]tm) (B₀ [ σ ]ty) (s [ σ ]tm) (t [ σ ]tm) (β [ σ ]tm)
+    introCTelOf-[] Tb b W B₀ s t β
+      rewrite addAll-[] (Tb ▸ tag ⋆ W ▸ tag B₀ s ▸ tag B₀ t ▸ tag (cβTy b Tb B₀ s t) β)
+                        (cellPremEs b W (cβTy b Tb B₀ s t) β (Base.size b + 4))
+            | cellPremEs-[] b W (cβTy b Tb B₀ s t) β (Base.size b + 4)
+            | cβTy-[] b Tb B₀ s t = refl
+
+    introCOf-[] : ∀ Tb b W B₀ s t β → introCOf Tb b W B₀ s t β [ σ ]tm
+                  ≡ introCOf (Tb [ σ ]tel) (baseσ b) (W [ σ ]tm) (B₀ [ σ ]ty) (s [ σ ]tm) (t [ σ ]tm) (β [ σ ]tm)
+    introCOf-[] Tb b W B₀ s t β rewrite introCTelOf-[] Tb b W B₀ s t β = refl
+
+    introCTy-[] : ∀ e → introCTy e [ σ ]ty ≡ introCTy (extcσ e)
+    introCTy-[] (extc b Tb W B₀ s t β) = refl
+
+    epsCTy-[] : ∀ e → epsCTy e [ σ ]ty ≡ epsCTy (extcσ e)
+    epsCTy-[] (extc b Tb W B₀ s t β)
+      rewrite cβTy-[] b Tb B₀ s t
+            | wh-[] (introCOf Tb b W B₀ s t β) (arr B₀ s t) (Base.Lob b) (iotaOf (nOf b) Tb)
+            | introCOf-[] Tb b W B₀ s t β = refl
+
+    etaCTy-[] : ∀ e → etaCTy e [ σ ]ty ≡ etaCTy (extcσ e)
+    etaCTy-[] (extc b Tb W B₀ s t θ)
+      rewrite introCOf-[] Tb b W B₀ s t (wh θ (arr B₀ s t) (Base.Lob b) (iotaOf (nOf b) Tb))
+            | wh-[] θ (arr B₀ s t) (Base.Lob b) (iotaOf (nOf b) Tb) = refl
+
+    onExtC-[] : ∀ F m {e} → m ≡ just e → (∀ e → F e [ σ ]ty ≡ F (extcσ e)) →
+                onExtC F (just (extcσ e)) ≡ (onExtC F m) [ σ ]ty
+    onExtC-[] F (just e) refl c = sym (c e)
+
+    sideC : ∀ y Tel → T (is-just (extC y Tel)) → T (is-just (extC y (Tel [ σ ]tel)))
+    sideC y Tel p = is-just-intro (extC-[] y Tel (snd (is-just-elim (extC y Tel) p)))
+
+    sideD : ∀ y Tel → T (is-just (extD y Tel)) → T (is-just (extD y (Tel [ σ ]tel)))
+    sideD y Tel p = is-just-intro (extD-[] y Tel (snd (is-just-elim (extD y Tel) p)))
+
+    resC : ∀ F → (∀ e → F e [ σ ]ty ≡ F (extcσ e)) → ∀ y Tel → T (is-just (extC y Tel)) →
+           onExtC F (extC y (Tel [ σ ]tel)) ≡ (onExtC F (extC y Tel)) [ σ ]ty
+    resC F c y Tel p =
+      let (e , q) = is-just-elim (extC y Tel) p
+      in trans (cong (onExtC F) (extC-[] y Tel q)) (onExtC-[] F (extC y Tel) q c)
+
+    resD : ∀ F → (∀ e → F e [ σ ]ty ≡ F (extcσ e)) → ∀ y Tel → T (is-just (extD y Tel)) →
+           onExtC F (extD y (Tel [ σ ]tel)) ≡ (onExtC F (extD y Tel)) [ σ ]ty
+    resD F c y Tel p =
+      let (e , q) = is-just-elim (extD y Tel) p
+      in trans (cong (onExtC F) (extD-[] y Tel q)) (onExtC-[] F (extD y Tel) q c)
+
+    ------------------------------------------------------------------
     -- The laws at a SUB former.
 
     sideB : ∀ y Tel → T (is-just (baseOf y Tel)) → T (is-just (baseOf y (Tel [ σ ]tel)))
@@ -338,6 +535,15 @@ module SubLawsGen (K B : Set)
     side-stable sEtaI  y Tel p = sideE y Tel p
     side-stable sEtaL  y Tel p = sideE y Tel p
     side-stable sEtaR  y Tel p = sideE y Tel p
+    side-stable sIntroC y Tel p = sideC y Tel p
+    side-stable sEpsC   y Tel p = sideC y Tel p
+    side-stable sEpsCI  y Tel p = sideC y Tel p
+    side-stable sEpsCL  y Tel p = sideC y Tel p
+    side-stable sEpsCR  y Tel p = sideC y Tel p
+    side-stable sEtaC   y Tel p = sideD y Tel p
+    side-stable sEtaCI  y Tel p = sideD y Tel p
+    side-stable sEtaCL  y Tel p = sideD y Tel p
+    side-stable sEtaCR  y Tel p = sideD y Tel p
     side-stable sMk    y Tel p rewrite marksOf-[] Tel = p
 
     args-stable : ∀ k y Tel → args k y (Tel [ σ ]tel) ≡ (args k y Tel) [ σ ]tel
@@ -355,6 +561,15 @@ module SubLawsGen (K B : Set)
     args-stable sEtaI  y Tel = refl
     args-stable sEtaL  y Tel = refl
     args-stable sEtaR  y Tel = refl
+    args-stable sIntroC y Tel = refl
+    args-stable sEpsC y Tel = refl
+    args-stable sEpsCI y Tel = refl
+    args-stable sEpsCL y Tel = refl
+    args-stable sEpsCR y Tel = refl
+    args-stable sEtaC y Tel = refl
+    args-stable sEtaCI y Tel = refl
+    args-stable sEtaCL y Tel = refl
+    args-stable sEtaCR y Tel = refl
 
     resI : ∀ F → (∀ e → F e [ σ ]ty ≡ F (extσ e)) → ∀ y Tel → T (is-just (extI y Tel)) →
            onExt F (extI y (Tel [ σ ]tel)) ≡ (onExt F (extI y Tel)) [ σ ]ty
@@ -393,4 +608,23 @@ module SubLawsGen (K B : Set)
     res-stable sEtaR  y Tel p
       rewrite lawR-[] (res sEta y Tel) (bnd (inj sEta) y Tel ⟨⟩) (bnd (inj sEtaI) y Tel ⟨⟩)
             | res-stable sEta y Tel p = refl
+    res-stable sIntroC y Tel p = resC introCTy introCTy-[] y Tel p
+    res-stable sEpsC   y Tel p = resC epsCTy epsCTy-[] y Tel p
+    res-stable sEpsCI  y Tel p =
+      trans (cong revTy (res-stable sEpsC y Tel p)) (sym (revTy-[] (res sEpsC y Tel)))
+    res-stable sEpsCL  y Tel p
+      rewrite lawL-[] (res sEpsC y Tel) (bnd (inj sEpsC) y Tel ⟨⟩) (bnd (inj sEpsCI) y Tel ⟨⟩)
+            | res-stable sEpsC y Tel p = refl
+    res-stable sEpsCR  y Tel p
+      rewrite lawR-[] (res sEpsC y Tel) (bnd (inj sEpsC) y Tel ⟨⟩) (bnd (inj sEpsCI) y Tel ⟨⟩)
+            | res-stable sEpsC y Tel p = refl
+    res-stable sEtaC   y Tel p = resD etaCTy etaCTy-[] y Tel p
+    res-stable sEtaCI  y Tel p =
+      trans (cong revTy (res-stable sEtaC y Tel p)) (sym (revTy-[] (res sEtaC y Tel)))
+    res-stable sEtaCL  y Tel p
+      rewrite lawL-[] (res sEtaC y Tel) (bnd (inj sEtaC) y Tel ⟨⟩) (bnd (inj sEtaCI) y Tel ⟨⟩)
+            | res-stable sEtaC y Tel p = refl
+    res-stable sEtaCR  y Tel p
+      rewrite lawR-[] (res sEtaC y Tel) (bnd (inj sEtaC) y Tel ⟨⟩) (bnd (inj sEtaCI) y Tel ⟨⟩)
+            | res-stable sEtaC y Tel p = refl
     res-stable sMk    y Tel p = sym (dtyB-[] y)

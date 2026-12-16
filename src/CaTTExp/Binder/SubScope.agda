@@ -291,6 +291,192 @@ module SubScopeGen (K B : Set)
     onExt-sc F (just e) f g = f e (g refl)
     onExt-sc F nothing  f g = tt
 
+    ------------------------------------------------------------------
+    -- The higher clause.
+
+    lwh-sc : ∀ D x c C → T (scTm? n D) → T (scTm? n x) → T (scTm? n c) → T (scTy? n C) →
+             T (scTm? n (lwh D x c C))
+    lwh-sc D x c C pD px pc pC = CS.lwI-sc 0 (dimT C) x D c C true (λ _ → px) pD pc pC
+
+    lwhTy-sc : ∀ D x C → T (scTm? n D) → T (scTm? n x) → T (scTy? n C) → T (scTy? n (lwhTy D x C))
+    lwhTy-sc D x ⋆                     _  _  _ = tt
+    lwhTy-sc D x (arr ⋆ W Z)           pD _  p = mkArr tt pD (arrT ⋆ W p)
+    lwhTy-sc D x (arr (arr A a b) s t) pD px p =
+      mkArr (lwhTy-sc D x (arr A a b) pD px (arrA (arr A a b) p))
+            (lwh-sc D x s (arr A a b) pD px (arrS (arr A a b) s p) (arrA (arr A a b) p))
+            (lwh-sc D x t (arr A a b) pD px (arrT (arr A a b) s p) (arrA (arr A a b) p))
+
+    cellPremAt-sc : ∀ k b W Bβ β o → T (scB? b) → T (scTm? n W) → T (scTy? n Bβ) → T (scTm? n β) →
+                    T (scEs (cellPremAt k b W Bβ β o))
+    cellPremAt-sc k b W Bβ β o pb pW pB pβ with k <ℕ suc (nOf b)
+    ... | true =
+      ∧-i {scTy? n (arr ⋆ (Base.Tob b) W)} (mkArr tt (bT-sc b pb) pW)
+        (∧-i {scTy? n (let A = lwhTy (Base.Tob b) (bvar 0 o) Bβ
+                       in tag A (mkOf (nthMs (k ∸ 1) (Base.prof b)) A (lwh (Base.Tob b) (bvar 0 o) β Bβ)))}
+             (mkArr pA pm pm) tt)
+      where
+      pA = lwhTy-sc (Base.Tob b) (bvar 0 o) Bβ (bT-sc b pb) tt pB
+      pm = mkOf-sc (nthMs (k ∸ 1) (Base.prof b)) (lwhTy (Base.Tob b) (bvar 0 o) Bβ) (lwh (Base.Tob b) (bvar 0 o) β Bβ)
+                   pA (lwh-sc (Base.Tob b) (bvar 0 o) β Bβ (bT-sc b pb) tt pβ pB)
+    ... | false with isInvTail (Base.tail b)
+    ...   | true  = ∧-i {scTy? n (tag Bβ (mkOf (minv ∷ []) Bβ β))}
+                        (mkArr pB (mkOf-sc (minv ∷ []) Bβ β pB pβ) (mkOf-sc (minv ∷ []) Bβ β pB pβ)) tt
+    ...   | false = tt
+
+    cβTy-sc : ∀ b Tb B₀ s t → T (scB? b) → T (scTel? n Tb) → T (scTy? n B₀) → T (scTm? n s) → T (scTm? n t) →
+              T (scTy? n (cβTy b Tb B₀ s t))
+    cβTy-sc b Tb B₀ s t pb pTb pB ps pt =
+      whTy-sc (arr B₀ s t) (Base.Lob b) (iotaOf (nOf b) Tb) (mkArr pB ps pt) (bL-sc b pb) (bndS pTb)
+
+    scC? : ExtC → Bool
+    scC? (extc b Tb W B₀ s t β) = scB? b ∧ scTel? n Tb ∧ scTm? n W ∧ scTy? n B₀ ∧ scTm? n s ∧ scTm? n t ∧ scTm? n β
+
+    record ScC (e : ExtC) : Set where
+      constructor scc
+      field
+        cb  : T (scB? (ExtC.b e))
+        cTb : T (scTel? n (ExtC.Tb e))
+        cW  : T (scTm? n (ExtC.W e))
+        cB  : T (scTy? n (ExtC.B₀ e))
+        cs  : T (scTm? n (ExtC.s e))
+        ct  : T (scTm? n (ExtC.t e))
+        cβ  : T (scTm? n (ExtC.β e))
+
+    unC : ∀ e → T (scC? e) → ScC e
+    unC (extc b Tb W B₀ s t β) p =
+      scc (∧-l {scB? b} p) (∧-l {scTel? n Tb} q1) (∧-l {scTm? n W} q2) (∧-l {scTy? n B₀} q3)
+          (∧-l {scTm? n s} q4) (∧-l {scTm? n t} q5) (∧-r {scTm? n t} q5)
+      where
+      q1 = ∧-r {scB? b} p
+      q2 = ∧-r {scTel? n Tb} q1
+      q3 = ∧-r {scTm? n W} q2
+      q4 = ∧-r {scTy? n B₀} q3
+      q5 = ∧-r {scTm? n s} q4
+
+    mkC : ∀ {a b c d e f g} → T a → T b → T c → T d → T e → T f → T g → T (a ∧ b ∧ c ∧ d ∧ e ∧ f ∧ g)
+    mkC {a} {b} {c} {d} {e} {f} pa pb pc pd pe pf pg =
+      ∧-i {a} pa (∧-i {b} pb (∧-i {c} pc (∧-i {d} pd (∧-i {e} pe (∧-i {f} pf pg)))))
+
+    extCU-sc : ∀ b Tb mW ms′ mt mβ ρs tW ts tt′ tβ {e} → untag tW ≡ mW → untag ts ≡ ms′ → untag tt′ ≡ mt → untag tβ ≡ mβ →
+               T (scB? b) → T (scTel? n Tb) → T (scTy? n tW) → T (scTy? n ts) → T (scTy? n tt′) → T (scTy? n tβ) →
+               extCU b Tb mW ms′ mt mβ ρs ≡ just e → T (scC? e)
+    extCU-sc b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bβ , β′)) ρs tW ts tt′ tβ eW es et eβ pb pTb pW ps pt pβ e
+      with ifj (overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ β′ ∧ (B₁ ==Ty B₀) ∧
+                (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bβ ==Ty cβTy b Tb B₀ s′ t′) ∧
+                cellOK b (dimT B₀) ∧ (ρs ≈Es cellPremEs b W′ Bβ β′ (Base.size b + 4))) e
+    ... | _ , refl =
+      mkC pb pTb (snd (untag-sc tW pW eW)) (fst (untag-sc ts ps es)) (snd (untag-sc ts ps es))
+          (snd (untag-sc tt′ pt et)) (snd (untag-sc tβ pβ eβ))
+    extCU-sc b Tb nothing _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extCU-sc b Tb (just (arr _ _ _ , _)) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extCU-sc b Tb (just (⋆ , _)) nothing _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extCU-sc b Tb (just (⋆ , _)) (just _) nothing _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extCU-sc b Tb (just (⋆ , _)) (just _) (just _) nothing _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+
+    extCM-sc : ∀ Tel b rest {e} → T (scTel? n Tel) → T (scB? b) → T (scEs rest) →
+               extCM Tel (just (b , rest)) ≡ just e → T (scC? e)
+    extCM-sc Tel b (([] , tW) ∷ ([] , ts) ∷ ([] , tt′) ∷ ([] , tβ) ∷ ρs) pT pb p e =
+      extCU-sc b (takeC (Base.size b) Tel) (untag tW) (untag ts) (untag tt′) (untag tβ) ρs tW ts tt′ tβ refl refl refl refl pb
+        (takeC-sc (Base.size b) Tel pT) (∧-l {scTy? n tW} p) (∧-l {scTy? n ts} p1) (∧-l {scTy? n tt′} p2) (∧-l {scTy? n tβ} p3) e
+      where
+      p1 = ∧-r {scTy? n tW} p
+      p2 = ∧-r {scTy? n ts} p1
+      p3 = ∧-r {scTy? n tt′} p2
+    extCM-sc Tel b [] _ _ _ ()
+    extCM-sc Tel b ((_ ∷ _ , _) ∷ _) _ _ _ ()
+    extCM-sc Tel b (([] , _) ∷ []) _ _ _ ()
+    extCM-sc Tel b (([] , _) ∷ (_ ∷ _ , _) ∷ _) _ _ _ ()
+    extCM-sc Tel b (([] , _) ∷ ([] , _) ∷ []) _ _ _ ()
+    extCM-sc Tel b (([] , _) ∷ ([] , _) ∷ (_ ∷ _ , _) ∷ _) _ _ _ ()
+    extCM-sc Tel b (([] , _) ∷ ([] , _) ∷ ([] , _) ∷ []) _ _ _ ()
+    extCM-sc Tel b (([] , _) ∷ ([] , _) ∷ ([] , _) ∷ (_ ∷ _ , _) ∷ _) _ _ _ ()
+
+    extC-sc : ∀ m Tel {e} → T (scTel? n Tel) → extC m Tel ≡ just e → T (scC? e)
+    extC-sc m Tel p e with baseE m (entries Tel) in q
+    ... | just (b , rest) =
+      let r = baseE-sc m (entries Tel) (entries-sc Tel p) q in extCM-sc Tel b rest p (fst r) (snd r) e
+    ... | nothing with e
+    ...   | ()
+
+    extDU-sc : ∀ b Tb mW ms′ mt mθ tW ts tt′ tθ {e} → untag tW ≡ mW → untag ts ≡ ms′ → untag tt′ ≡ mt → untag tθ ≡ mθ →
+               T (scB? b) → T (scTel? n Tb) → T (scTy? n tW) → T (scTy? n ts) → T (scTy? n tt′) → T (scTy? n tθ) →
+               extDU b Tb mW ms′ mt mθ ≡ just e → T (scC? e)
+    extDU-sc b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bθ , θ′)) tW ts tt′ tθ eW es et eθ pb pTb pW ps pt pθ e
+      with ifj (overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ θ′ ∧ (B₁ ==Ty B₀) ∧
+                (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ==Ty arr B₀ s′ t′)) e
+    ... | _ , refl =
+      mkC pb pTb (snd (untag-sc tW pW eW)) (fst (untag-sc ts ps es)) (snd (untag-sc ts ps es))
+          (snd (untag-sc tt′ pt et)) (snd (untag-sc tθ pθ eθ))
+    extDU-sc b Tb nothing _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extDU-sc b Tb (just (arr _ _ _ , _)) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extDU-sc b Tb (just (⋆ , _)) nothing _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extDU-sc b Tb (just (⋆ , _)) (just _) nothing _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extDU-sc b Tb (just (⋆ , _)) (just _) (just _) nothing _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+
+    extDM-sc : ∀ Tel b rest {e} → T (scTel? n Tel) → T (scB? b) → T (scEs rest) →
+               extDM Tel (just (b , rest)) ≡ just e → T (scC? e)
+    extDM-sc Tel b (([] , tW) ∷ ([] , ts) ∷ ([] , tt′) ∷ ([] , tθ) ∷ []) pT pb p e =
+      extDU-sc b (takeC (Base.size b) Tel) (untag tW) (untag ts) (untag tt′) (untag tθ) tW ts tt′ tθ refl refl refl refl pb
+        (takeC-sc (Base.size b) Tel pT) (∧-l {scTy? n tW} p) (∧-l {scTy? n ts} p1) (∧-l {scTy? n tt′} p2) (∧-l {scTy? n tθ} p3) e
+      where
+      p1 = ∧-r {scTy? n tW} p
+      p2 = ∧-r {scTy? n ts} p1
+      p3 = ∧-r {scTy? n tt′} p2
+    extDM-sc Tel b [] _ _ _ ()
+    extDM-sc Tel b ((_ ∷ _ , _) ∷ _) _ _ _ ()
+    extDM-sc Tel b (([] , _) ∷ []) _ _ _ ()
+    extDM-sc Tel b (([] , _) ∷ (_ ∷ _ , _) ∷ _) _ _ _ ()
+    extDM-sc Tel b (([] , _) ∷ ([] , _) ∷ []) _ _ _ ()
+    extDM-sc Tel b (([] , _) ∷ ([] , _) ∷ (_ ∷ _ , _) ∷ _) _ _ _ ()
+    extDM-sc Tel b (([] , _) ∷ ([] , _) ∷ ([] , _) ∷ []) _ _ _ ()
+    extDM-sc Tel b (([] , _) ∷ ([] , _) ∷ ([] , _) ∷ (_ ∷ _ , _) ∷ _) _ _ _ ()
+    extDM-sc Tel b (([] , _) ∷ ([] , _) ∷ ([] , _) ∷ ([] , _) ∷ _ ∷ _) _ _ _ ()
+
+    extD-sc : ∀ m Tel {e} → T (scTel? n Tel) → extD m Tel ≡ just e → T (scC? e)
+    extD-sc m Tel p e with baseE m (entries Tel) in q
+    ... | just (b , rest) =
+      let r = baseE-sc m (entries Tel) (entries-sc Tel p) q in extDM-sc Tel b rest p (fst r) (snd r) e
+    ... | nothing with e
+    ...   | ()
+
+    introCTelOf-sc : ∀ Tb b W B₀ s t β → T (scTel? n Tb) → T (scB? b) → T (scTm? n W) → T (scTy? n B₀) →
+                     T (scTm? n s) → T (scTm? n t) → T (scTm? n β) → T (scTel? n (introCTelOf Tb b W B₀ s t β))
+    introCTelOf-sc Tb b W B₀ s t β pTb pb pW pB ps pt pβ =
+      addAll-sc (Tb ▸ tag ⋆ W ▸ tag B₀ s ▸ tag B₀ t ▸ tag (cβTy b Tb B₀ s t) β)
+                (cellPremEs b W (cβTy b Tb B₀ s t) β (Base.size b + 4))
+        (ext▸ (ext▸ (ext▸ (ext▸ pTb (mkArr tt pW pW)) (mkArr pB ps ps)) (mkArr pB pt pt)) (mkArr pc pβ pβ))
+        (cellPremAt-sc (dimT (cβTy b Tb B₀ s t) ∸ 1) b W (cβTy b Tb B₀ s t) β (Base.size b + 4) pb pW pc pβ)
+      where
+      pc = cβTy-sc b Tb B₀ s t pb pTb pB ps pt
+
+    introCOf-sc : ∀ Tb b W B₀ s t β → T (scTel? n Tb) → T (scB? b) → T (scTm? n W) → T (scTy? n B₀) →
+                  T (scTm? n s) → T (scTm? n t) → T (scTm? n β) → T (scTm? n (introCOf Tb b W B₀ s t β))
+    introCOf-sc Tb b W B₀ s t β pTb pb pW pB ps pt pβ = bndS (introCTelOf-sc Tb b W B₀ s t β pTb pb pW pB ps pt pβ)
+
+    introCTy-sc : ∀ e → T (scC? e) → T (scTy? n (introCTy e))
+    introCTy-sc e@(extc b Tb W B₀ s t β) p = let open ScC (unC e p) in mkArr cB cs ct
+
+    epsCTy-sc : ∀ e → T (scC? e) → T (scTy? n (epsCTy e))
+    epsCTy-sc e@(extc b Tb W B₀ s t β) p =
+      let open ScC (unC e p) in
+      mkArr (cβTy-sc b Tb B₀ s t cb cTb cB cs ct)
+            (wh-sc (introCOf Tb b W B₀ s t β) (arr B₀ s t) (Base.Lob b) (iotaOf (nOf b) Tb)
+                   (introCOf-sc Tb b W B₀ s t β cTb cb cW cB cs ct cβ) (mkArr cB cs ct) (bL-sc b cb) (bndS cTb))
+            cβ
+
+    etaCTy-sc : ∀ e → T (scC? e) → T (scTy? n (etaCTy e))
+    etaCTy-sc e@(extc b Tb W B₀ s t θ) p =
+      let open ScC (unC e p) in
+      mkArr (mkArr cB cs ct)
+            (introCOf-sc Tb b W B₀ s t (wh θ (arr B₀ s t) (Base.Lob b) (iotaOf (nOf b) Tb)) cTb cb cW cB cs ct
+               (wh-sc θ (arr B₀ s t) (Base.Lob b) (iotaOf (nOf b) Tb) cβ (mkArr cB cs ct) (bL-sc b cb) (bndS cTb)))
+            cβ
+
+    onExtC-sc : ∀ F m → (∀ e → T (scC? e) → T (scTy? n (F e))) → (∀ {e} → m ≡ just e → T (scC? e)) →
+                T (scTy? n (onExtC F m))
+    onExtC-sc F (just e) f g = f e (g refl)
+    onExtC-sc F nothing  f g = tt
+
     res-sc : ∀ k y Δ → T (scTel? n Δ) → T (scTy? n (res k y Δ))
     res-sc sSub   y Δ p = tt
     res-sc sIota  y Δ p with baseOf y Δ in q
@@ -305,4 +491,13 @@ module SubScopeGen (K B : Set)
     res-sc sEtaI  y Δ p = revTy-sc (res sEta y Δ) (res-sc sEta y Δ p)
     res-sc sEtaL  y Δ p = lawL-sc (res sEta y Δ) _ _ (res-sc sEta y Δ p) (bndS p) (bndS p)
     res-sc sEtaR  y Δ p = lawR-sc (res sEta y Δ) _ _ (res-sc sEta y Δ p) (bndS p) (bndS p)
+    res-sc sIntroC y Δ p = onExtC-sc introCTy (extC y Δ) introCTy-sc (extC-sc y Δ p)
+    res-sc sEpsC   y Δ p = onExtC-sc epsCTy (extC y Δ) epsCTy-sc (extC-sc y Δ p)
+    res-sc sEpsCI  y Δ p = revTy-sc (res sEpsC y Δ) (res-sc sEpsC y Δ p)
+    res-sc sEpsCL  y Δ p = lawL-sc (res sEpsC y Δ) _ _ (res-sc sEpsC y Δ p) (bndS p) (bndS p)
+    res-sc sEpsCR  y Δ p = lawR-sc (res sEpsC y Δ) _ _ (res-sc sEpsC y Δ p) (bndS p) (bndS p)
+    res-sc sEtaC   y Δ p = onExtC-sc etaCTy (extD y Δ) etaCTy-sc (extD-sc y Δ p)
+    res-sc sEtaCI  y Δ p = revTy-sc (res sEtaC y Δ) (res-sc sEtaC y Δ p)
+    res-sc sEtaCL  y Δ p = lawL-sc (res sEtaC y Δ) _ _ (res-sc sEtaC y Δ p) (bndS p) (bndS p)
+    res-sc sEtaCR  y Δ p = lawR-sc (res sEtaC y Δ) _ _ (res-sc sEtaC y Δ p) (bndS p) (bndS p)
     res-sc sMk    y Δ p = dtyB-sc y

@@ -47,7 +47,7 @@ Only `coh` requires `⊢ps`. Every other diagram is a substitution out of an arb
 |---|---|
 | ch. 3, 9 | the projections of Inv (DES) and of Trunc_n (`fill`, `ctr`) |
 | ch. 6 | `colim_Γ`, cocone components, `couni` (BREP terms once the review behind S37(e′) passes) |
-| ch. 8 | the probe corolla `p_{Δ,Θ}` and the goals of the probe-pair row |
+| ch. 8 | the probe corolla `p_{Δ,Θ}` and the goals of the probe-pair row, **derived from the `inv` clause (a′) (§8); the row leaves this table when the independent check of that derivation passes** |
 | ch. 9 | `glue^μ_Γ`, `gp^μ_Γ` with cocartesian structure, the DESC_k fillers |
 
 The signature is closed: users assume things only as context variables.
@@ -73,7 +73,7 @@ A cocartesian fibration (CF-L) is a map with a left adjoint ℓ to `[⟦D¹⟧, 
 
 - The multimap judgment (X₁, …, Xₙ ▸ Z), with planar substitution; a time slot is an input ⟦Dᵏ⟧; one sort of objects, unit ⊤.
 - ⊗, I, \, /, \ᵐ, the corollas m, tt, e^ℓ, e^r, e^m, and every row except the probe pair, with its (GB-cut) and (GB-dcut) goals, are BREP read in the multimap judgment (§8.0).
-- What chapter 8 adds beyond BREP: the multimap judgment itself; **GB-probe**, p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) with the probe-pair row (the rule for mixed cells, where two time slots meet); the `inv` clauses **A1** (I → ⊤) and **C1′** (the gap-marked tensor → A × W); and the gap marks `t mix(P|Q)`, with clauses *declared*, *target (graded)*, *source*, *closure*, *cells* and (MIX-intro).
+- What chapter 8 adds beyond BREP: the multimap judgment itself; the `inv` clauses **A1** (I → ⊤) and **C1′** (the gap-marked tensor → A × W); **GB-probe**, p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) with the probe-pair row (the rule for mixed cells, where two time slots meet), which is derived from a third `inv` clause **(a′)**, κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) (the right residual by a disk is chapter 6's lax cotensor), at every pair of shapes (`notes/chapter8-brep.md` §7.9, argument level, check requested; until it passes GB-probe stays); and the gap marks `t mix(P|Q)`, with clauses *declared*, *target (graded)*, *source*, *closure*, *cells* and (MIX-intro).
 - (GB-cut_{ρ,n}) and (GB-dcut_{ρ,k}): the goals are admissible iff a template up to renaming (Lemma GB-dec); the only directed goal is oriented as its hypothesis.
 
 ## 9. h-levels (ch. 9 §9.1)
@@ -88,7 +88,7 @@ Derived: limits, colimits, free objects, INIT, ⊗ and the closures as BREP term
 
 These are the parts that resist a one-line statement on this page. Each is an open ledger item, not a settled design.
 
-1. **Chapter 8 is still a second system.** Even with everything else read as BREP, it adds a judgment form beyond §1.2's (multimaps with planar substitution and time slots), the probe corolla with its row, two `inv` clauses on canonical comparisons, and a mark judgment on multimaps with six clauses. These are outside the published rule classes of ch. 0 §0.3 (S40), and the translation of the other corollas and cut goals into `Binder/Brep` is open (S40(e)).
+1. **Chapter 8 is still a second system.** Even with everything else read as BREP, it adds a judgment form beyond §1.2's (multimaps with planar substitution and time slots), `inv` clauses on canonical comparisons (two, and a third, (a′), that would replace the probe corolla and its row once the check of `notes/chapter8-brep.md` §7.9 passes), and a mark judgment on multimaps with six clauses. These are outside the published rule classes of ch. 0 §0.3 (S40), and the translation of the other corollas and cut goals into `Binder/Brep` is open (S40(e)).
 2. **Two binding formers.** FULL-inv sits beside BREP because no limit is a full sub-object on a property of points. In Agda its premise is decided by a context-free sufficient check, so premises needing a marked variable of Γ are rejected (ch. 6 §6.8).
 3. **`inv` is not saturated.** The clause list is exact for L, but the judgment is not closed under inv-intro, so a second, evidence-carrying form of the judgment exists beside it (§3.7).
 4. **The colimit heads stay in the head table** until the review of the route deriving couni's coTr_n premise under L passes (S37(e′)).

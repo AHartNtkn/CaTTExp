@@ -362,6 +362,12 @@ import CaTTExp.Gray.MarksBG
 import CaTTExp.Gray.MarksBGSubst
 import CaTTExp.Gray.MarksBGKernel
 import CaTTExp.Gray.MarksGSubst
+import CaTTExp.Gray.MarksGTermJudge
+import CaTTExp.Gray.MarksGSaturation
+import CaTTExp.Gray.MarksGTermSubst
+import CaTTExp.Gray.MarksGEvSubst
+import CaTTExp.Gray.MarksGTermClosure
+import CaTTExp.Gray.MarksGSatExamples
 import CaTTExp.Gray.ObjSeg
 import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples

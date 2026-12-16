@@ -544,6 +544,7 @@ import CaTTExp.Descent.DJOneTruncated
 import CaTTExp.Descent.DJLaxCounterexamples
 import CaTTExp.Descent.DJCocartLaxSlice
 import CaTTExp.Descent.FullSubInvArrows
+import CaTTExp.Descent.InvNotMarkedCotensor
 -- F11f: HITs via INIT (notes/higher-inductive.md)
 import CaTTExp.HIT.DependentElim
 import CaTTExp.HIT.DirectedSquash

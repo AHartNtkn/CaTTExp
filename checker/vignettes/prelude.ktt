@@ -1,0 +1,31 @@
+-- Standard coherence heads, stated once. Every name is a kernel coherence:
+-- coh NAME (pasting context) : type. Uses write only the locally maximal
+-- arguments (spec Q1.2, option B).
+
+-- composition and identities on maps
+coh id   (x : *) : x -> x
+coh comp (x y : *) (f : x -> y) (z : *) (g : y -> z) : x -> z
+coh comp3 (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w) : x -> w
+
+-- associators and unitors (coherence case: invertible)
+coh assoc  (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+  : comp(comp(f, g), h) -> comp(f, comp(g, h))
+coh assoc' (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+  : comp(f, comp(g, h)) -> comp(comp(f, g), h)
+coh lu  (x y : *) (f : x -> y) : comp(id(x), f) -> f
+coh lu' (x y : *) (f : x -> y) : f -> comp(id(x), f)
+coh ru  (x y : *) (f : x -> y) : comp(f, id(y)) -> f
+coh ru' (x y : *) (f : x -> y) : f -> comp(f, id(y))
+
+-- 2-cells: identity, vertical composites, whiskerings
+coh id2   (x y : *) (f : x -> y) : f -> f
+coh vcomp (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) : f -> h
+coh vcomp3 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) : f -> k
+coh whiskL (x y : *) (f : x -> y) (z : *) (g h : y -> z) (a : g -> h) : comp(f, g) -> comp(f, h)
+coh whiskR (x y : *) (f g : x -> y) (a : f -> g) (z : *) (h : y -> z) : comp(f, h) -> comp(g, h)
+
+-- 3-cells: identity and vertical composite
+coh id3 (x y : *) (f g : x -> y) (a : f -> g) : a -> a
+coh vcomp2 (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) (c : f -> g) (n : b -> c) : a -> c
+coh whiskL3 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b c : g -> h) (m : b -> c) : vcomp(a, b) -> vcomp(a, c)
+coh whiskR3 (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) (h : x -> y) (c : g -> h) : vcomp(a, c) -> vcomp(b, c)

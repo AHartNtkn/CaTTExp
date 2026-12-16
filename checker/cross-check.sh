@@ -1,0 +1,13 @@
+#!/bin/sh
+# Cross-check the native 𝔉 port against the certified Agda checker (ledger
+# S62(b)): export every coherence head of the vignettes and of two bench
+# files, with this checker's verdicts, and let Agda prove each verdict by
+# evaluation (graySideV, and CheckWith at graySideV on the whole head).
+set -e
+cd "$(dirname "$0")"
+cargo build --release -q
+python3 bench/gen.py bench/gen
+./target/release/kcheck --quiet --agda agda/KcheckCross.agda \
+  vignettes/0*.ktt bench/gen/assoc-16.ktt bench/gen/pad-16.ktt > /dev/null
+cd agda
+LC_ALL=C.UTF-8 agda +RTS -M12G -RTS KcheckCross.agda

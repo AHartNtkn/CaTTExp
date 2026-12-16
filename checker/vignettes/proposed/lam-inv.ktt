@@ -1,0 +1,45 @@
+-- The proposed clause (LAM-inv) (ledger S67(a), notes/kernel-checker.md K4):
+-- Λ on cells is inv when every body cell is. Run with --lam-inv; without the
+-- flag the two checks below are rejected, which is the finding.
+import "../prelude.ktt"
+
+let top := Lim{ | }
+let prod (A B : *) := Lim{ (a b : *) | A, B }
+let swap (A B : *) : prod(A, B) -> prod(B, A)
+  := Lam(prod(B, A); prod(A, B); pi(prod(A, B); b), pi(prod(A, B); a))
+let swap2 (A B : *) : comp(swap(A, B), swap(B, A)) -> id(prod(A, B))
+  := vcomp3(
+       eta'(prod(A, B); comp(swap(A, B), swap(B, A))),
+       LamC(prod(A, B); prod(A, B);
+         comp(comp(swap(A, B), swap(B, A)), pi(prod(A, B); a)), comp(comp(swap(A, B), swap(B, A)), pi(prod(A, B); b));
+         comp(id(prod(A, B)), pi(prod(A, B); a)), comp(id(prod(A, B)), pi(prod(A, B); b));
+         vcomp3(assoc(swap(A, B), swap(B, A), pi(prod(A, B); a)),
+                whiskL(swap(A, B), beta(prod(A, B); prod(B, A); pi(prod(B, A); b), pi(prod(B, A); a); a)),
+                vcomp(beta(prod(B, A); prod(A, B); pi(prod(A, B); b), pi(prod(A, B); a); b), lu'(pi(prod(A, B); a)))),
+         vcomp3(assoc(swap(A, B), swap(B, A), pi(prod(A, B); b)),
+                whiskL(swap(A, B), beta(prod(A, B); prod(B, A); pi(prod(B, A); b), pi(prod(B, A); a); b)),
+                vcomp(beta(prod(B, A); prod(A, B); pi(prod(A, B); b), pi(prod(A, B); a); a), lu'(pi(prod(A, B); b))))),
+       eta(prod(A, B); id(prod(A, B))))
+check "swap ; swap ⇒ id is invertible" (A B : *) : id(prod(A, B)) -> comp(swap(A, B), swap(B, A))
+  := inv_l(swap2(A, B))
+
+-- ℕ is a set (T-init), so its gen ⇒ id is already inv by (OBJ-k). Over an
+-- initial model that is not a set, e.g. A + 1 := μ(X, z : ⊤ → X, i : A → X)
+-- for an unmarked A, the leg at the generic model needs (LAM-inv) to invert.
+let P (A : *) := Mu{ (X : *) (z : top -> X) (i : A -> X) }
+let genP (A : *) : P(A) -> P(A) := rec(P(A); P(A), Lam(P(A); top; z), Lam(P(A); A; i))
+let gid (A : *) : genP(A) -> id(P(A))
+  := vcomp(vcomp(eta'(P(A); genP(A)),
+                 LamC(P(A); P(A); cone(P(A); P(A), Lam(P(A); top; z), Lam(P(A); A; i); X, z, i;
+                                       rec(P(A); X, z, i);
+                                       beta(P(A); X, z, i; top; z),
+                                       beta(P(A); X, z, i; A; i)))),
+           vcomp(LamC(P(A); P(A); lu'(rec(P(A); X, z, i))),
+                 eta(P(A); id(P(A)))))
+check "A + 1: id ⇒ gen by (DES)" (A : *) : id(P(A)) -> genP(A) := inv_l(gid(A))
+
+let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+-- negative control: a Λ-cell over a non-invertible body stays non-invertible
+fail "Λ on a lax body is not inv" (A : *) (a : top -> A) (t : A -> A) (h k : N -> A) (c : h -> k)
+  : Lam(N; N; k) -> Lam(N; N; h)
+  := inv_l(LamC(N; N; c))

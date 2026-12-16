@@ -1,0 +1,60 @@
+-- Vignette 2. Lax naturality: the interchanger is a directed cell.
+-- Spec §2.3 example (a), §2.5 (two layerings), §3.3 example (a).
+import "prelude.ktt"
+
+-- the two layerings of α and β across the object y
+let beta_first {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskL(f, b), whiskR(a, g'))
+let alpha_first {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskR(a, g), whiskL(f', b))
+
+-- the interchanger: one operation-case coherence over ΣD¹ ∨ ΣD¹, accepted
+-- with no marks (exact here: F_V = 𝔉 on two globes, spec §2.7)
+coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : beta_first(a, b) -> alpha_first(a, b)
+
+-- its reverse is rejected whatever the marks (requirement 3)
+fail coh ich_rev (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : alpha_first(a, b) -> beta_first(a, b)
+
+-- there is no horizontal composite: a cell f;g → f';g' as one coherence
+fail coh hcomp (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : comp(f, g) -> comp(f', g')
+
+-- two layerings of one cell (the second padded by an identity) are related
+-- by a coherence-case cell, in both directions (spec §2.5 example)
+let beta_first2 {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(vcomp(id2(comp(f, g)), whiskL(f, b)), whiskR(a, g'))
+coh pad (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : beta_first(a, b) -> beta_first2(a, b)
+coh unpad (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : beta_first2(a, b) -> beta_first(a, b)
+
+-- Naturality of a transformation at an element arrow: x, y elements of B,
+-- F, G : B → C, α : F ⇒ G. The cell α_x ; Gu ⇒ Fu ; α_y is the interchanger.
+let nat {T B : *} {x y : T -> B} (u : x -> y) {C : *} {F G : B -> C} (al : F -> G) := ich(u, al)
+
+-- lax: no inverse
+fail "lax naturality has no inverse" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G)
+  : alpha_first(u, al) -> beta_first(u, al)
+  := inv_l(nat(u, al))
+
+-- pseudo: mark α ps, and (PS-fac) makes the naturality cell invertible
+check "pseudo naturality" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G)^ps
+  : alpha_first(u, al) -> beta_first(u, al)
+  := inv_l(nat(u, al))
+
+-- an invertible arrow: (INV-fac) makes the lax naturality cell invertible
+check "lax naturality at an invertible arrow" (T B C : *) (x y : T -> B) (u : x -> y)^inv (F G : B -> C) (al : F -> G)
+  : alpha_first(u, al) -> beta_first(u, al)
+  := inv_r(nat(u, al))
+
+-- one-sidedness (§3.3 example (b)): the earlier factor pseudo is not enough
+fail "earlier factor pseudo is not enough" (T B C : *) (x y : T -> B) (u : x -> y)^ps (F G : B -> C) (al : F -> G)
+  : alpha_first(u, al) -> beta_first(u, al)
+  := inv_l(nat(u, al))
+
+-- (DES) also gives the cancellation cell, the projection λ of the Inv scheme
+check "pseudo naturality, cancellation" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G)^ps
+  : vcomp2(inv_l(nat(u, al)), nat(u, al)) -> id3(alpha_first(u, al))
+  := inv_lam(nat(u, al))

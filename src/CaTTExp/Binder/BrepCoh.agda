@@ -72,6 +72,15 @@
 --   tri is a 3-cell between two parallel 2-cells Λ(f;π_X) ; π_σ ⇒
 --   f ; π_σ. natW is for map bodies c : W → T and maps g : W' → W
 --   over Γ alone.
+
+--   natW's own compatibilities, 3-cells at pt (map bodies; g : W′ → W
+--   over Γ alone):
+--     N1 natWC   natW_c ; (g ◃ Λα) ⇛ Λ(g ◃ α) ; natW_c′   (α : c ⇒ c′ a
+--                2-cell body; natural in 2-cell bodies)
+--     N2 natWE   natW_{f;π_X} ; (g ◃ η_f) ⇛ Λ(assoc) ; η_{g;f}
+--     N3 natWB   (natW_c ▹ π_σ) ; assoc ; (g ◃ β_c[σ]) ⇛ β_{g;c}[σ]
+--   (at pt, (g ; c)[σ] and g ; c[σ] are the same term, so N3's right
+--   side needs no associator). Each with its reverse and laws.
 --
 -- (C2) at pt: coneY_o, at each operation o : S → X_k of Δ, the 3-cell
 --   making the cone cells a modification from π_σ ; h to π_τ (both
@@ -110,8 +119,9 @@
 --     model-morphism cylinders. Both only at the level of 3-cells:
 --     their own higher coherence is (C4). Well-formedness of their
 --     types is checked on examples (ℕ, even/odd), not in general.
---   * Not encoded: (C1)'s "coherent with composition in g" and
---     "compatible with the β cells" for natW; every clause at a
+--   * Not encoded: (C1)'s "coherent with composition in g" for
+--     natW (N1–N3 cover 2-cell bodies, η and β), and N1 at
+--     cell bodies of dimension ≥ 3; every clause at a
 --     general Θ, which needs the precomposite of a cone with a map;
 --     (C2) at cell entries and (C3) beyond map-only Δ, which need
 --     composition of model-morphism cylinders at cells; (C4), which
@@ -142,6 +152,7 @@ data Pair : Set where
   pNatW pTri : Pair              -- (C1) at pt
   pConeY : Pair                  -- (C2) at pt
   pConeC pConeI : Pair           -- (C3) at pt
+  pNatWC pNatWE pNatWB : Pair    -- (C1) at pt: natW's compatibilities
 
 data Dir : Set where
   fwd bwd : Dir
@@ -167,6 +178,9 @@ private
   pcode pConeY = 8
   pcode pConeC = 9
   pcode pConeI = 10
+  pcode pNatWC = 11
+  pcode pNatWE = 12
+  pcode pNatWB = 13
 
   pdecode : Nat → Pair
   pdecode 0 = pBeta
@@ -179,7 +193,10 @@ private
   pdecode 7 = pTri
   pdecode 8 = pConeY
   pdecode 9 = pConeC
-  pdecode _ = pConeI
+  pdecode 10 = pConeI
+  pdecode 11 = pNatWC
+  pdecode 12 = pNatWE
+  pdecode _ = pNatWB
 
   pdecode-code : ∀ p → pdecode (pcode p) ≡ p
   pdecode-code pBeta  = refl
@@ -193,6 +210,9 @@ private
   pdecode-code pConeY = refl
   pdecode-code pConeC = refl
   pdecode-code pConeI = refl
+  pdecode-code pNatWC = refl
+  pdecode-code pNatWE = refl
+  pdecode-code pNatWB = refl
 
   pcode-inj : ∀ p q → T (pcode p ==ℕ pcode q) → p ≡ q
   pcode-inj p q e = trans (sym (pdecode-code p))
@@ -725,6 +745,9 @@ module CohConstruction (K : Set)
   ntagsP pUni   Θ = lamTags Θ + suc (N Θ)
   ntagsP pNatW  Θ = P.len Θ + 4
   ntagsP pTri   Θ = P.len Θ + 2
+  ntagsP pNatWC Θ = P.len Θ + 4
+  ntagsP pNatWE Θ = P.len Θ + 4
+  ntagsP pNatWB Θ = P.len Θ + 4
   ntagsP _      Θ = 0
 
   -- The side condition of a new comparison.
@@ -737,6 +760,17 @@ module CohConstruction (K : Set)
     m = Parts.m p
     βsel : Nat → Bool
     βsel i = n <ℕ suc i
+    -- natW's side (also N3's, over the same telescope).
+    natOK : List (Ty × Tm) → Bool
+    natOK ((_ , W) ∷ (A , c) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
+      isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kLam Θ) 0 (dropR 2 Tel) ∧
+      (A ≈Ty arr ⋆ W (headOr (Parts.θs p))) ∧
+      wOK m (AW′ , W′) ∧ (Ag ≈Ty arr ⋆ W′ W) ∧ not (mTm 0 g)
+      where
+      headOr : List Tm → Tm
+      headOr []      = var 0
+      headOr (t ∷ _) = t
+    natOK _ = false
     go : Pair → List (Ty × Tm) → Bool
     go pBetaG _ =
       side (brep kLam Θ) 0 Tel ∧ (y <ℕ N Θ) ∧ coveredUpTo βsel Θ y
@@ -763,15 +797,22 @@ module CohConstruction (K : Set)
         γgo g []            = true
         γgo g ((A , _) ∷ γ′) = (A ≈Ty compTy D Θ g) ∧ γgo (suc g) γ′
       fγOK [] = false
-    go pNatW ((_ , W) ∷ (A , c) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
-      isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kLam Θ) 0 (dropR 2 Tel) ∧
-      (A ≈Ty arr ⋆ W (headOr (Parts.θs p))) ∧
+    go pNatW rs = natOK rs
+    go pTri _ = (y ==ℕ 0) ∧ side (brep kEta Θ) 0 Tel
+    go pNatWC ((_ , W) ∷ (A , α) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
+      isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kLam Θ) 0 (dropR 2 Tel) ∧ cellBody A ∧
       wOK m (AW′ , W′) ∧ (Ag ≈Ty arr ⋆ W′ W) ∧ not (mTm 0 g)
       where
-      headOr : List Tm → Tm
-      headOr []      = var 0
-      headOr (t ∷ _) = t
-    go pTri _ = (y ==ℕ 0) ∧ side (brep kEta Θ) 0 Tel
+      cellBody : Ty → Bool
+      cellBody (arr (arr ⋆ W₀ T₀) _ _) = (W₀ ≈Tm W) ∧ (T₀ ≈Tm headOr (Parts.θs p))
+        where headOr : List Tm → Tm
+              headOr []      = var 0
+              headOr (t ∷ _) = t
+      cellBody _ = false
+    go pNatWE ((_ , W) ∷ (_ , f) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
+      isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kEta Θ) 0 (dropR 2 Tel) ∧
+      wOK m (AW′ , W′) ∧ (Ag ≈Ty arr ⋆ W′ W) ∧ not (mTm 0 g)
+    go pNatWB rs = natOK rs
     go pConeC _ =
       isPt Θ ∧ (y <ℕ sorts (Parts.Δ p)) ∧ okBelow m (Parts.Δ p) ∧ mapOnly (Parts.Δ p)
     go pConeI _ =
@@ -780,8 +821,9 @@ module CohConstruction (K : Set)
       isPt Θ ∧ okBelow m (Parts.Δ p) ∧ is-just (coneYTy (Parts.Δ p) y)
     go _ _ = false
 
-  -- Arguments of a new comparison: a model σ (βG, tri), two models
-  -- and a model morphism (coneG, as Brep's cone rule), or none.
+  -- Arguments of a new comparison: a model σ (βG, tri, natWB,
+  -- coneId), two models and a model morphism (coneG, coneY, as Brep's
+  -- cone rule), three models and two morphisms (coneC), or none.
   cellArgs : Pair → P.Ctx → Nat → Ctx → Ctx
   cellArgs pr Θ y Tel with partsN (P.len Θ) (ntagsP pr Θ) Tel
   ... | nothing = ε
@@ -794,6 +836,7 @@ module CohConstruction (K : Set)
     go pConeG = Δ ⧺ shiftTel m Δ ⧺ morPre2 Δ m
     go pTri   = Δ
     go pConeY = Δ ⧺ shiftTel m Δ ⧺ morPre2 Δ m
+    go pNatWB = Δ
     go pConeC = Δ ⧺ shiftTel m Δ ⧺ shiftTel (m + m) Δ
                   ⧺ morPreG Δ 0 m (m + m + m) m ⧺ morPreG Δ m (m + m) (m + m + m + m) m
     go pConeI = Δ
@@ -841,6 +884,61 @@ module CohConstruction (K : Set)
           A₂   = arr (arr ⋆ W T′) (comp (lamPt Tθ W (arr ⋆ W T′) body) (arr ⋆ W all′) T′ πσ)
                                   (comp f (arr ⋆ W all′) T′ πσ)
           t    = arr A₂ (Cy.rwT 0 1 ηf ηTy T′ πσ) βb in
+      if is-fwd d then t else revTy t
+    go pNatWC d ((_ , W) ∷ (arr C₀ c c′ , α) ∷ (_ , W′) ∷ (_ , g) ∷ []) =
+      let natTel : Tm → Ctx
+          natTel b = Tθ ▸ tag ⋆ W ▸ tag (arr ⋆ W T′) b ▸ tag ⋆ W′ ▸ tag (arr ⋆ W′ W) g
+          nat : Tm → Tm
+          nat b = bnd (cell pNatW fwd Θ) 0 (natTel b) ⟨⟩
+          Λc  = lamPt Tθ W (arr ⋆ W T′) c
+          Λc′ = lamPt Tθ W (arr ⋆ W T′) c′
+          Λα  = lamPt Tθ W (arr C₀ c c′) α
+          gc  = c1 W′ W T′ g c
+          gc′ = c1 W′ W T′ g c′
+          Λgc  = lamPt Tθ W′ (arr ⋆ W′ T′) gc
+          Λgc′ = lamPt Tθ W′ (arr ⋆ W′ T′) gc′
+          Λgα  = lamPt Tθ W′ (arr (arr ⋆ W′ T′) gc gc′) (lw W′ W T′ c c′ g α)
+          gΛc  = c1 W′ W all′ g Λc
+          gΛc′ = c1 W′ W all′ g Λc′
+          lhs = vc W′ all′ Λgc gΛc gΛc′ (nat c) (lw W′ W all′ Λc Λc′ g Λα)
+          rhs = vc W′ all′ Λgc Λgc′ gΛc′ Λgα (nat c′)
+          t   = arr (arr (arr ⋆ W′ all′) Λgc gΛc′) lhs rhs in
+      if is-fwd d then t else revTy t
+    go pNatWE d ((_ , W) ∷ (_ , f) ∷ (_ , W′) ∷ (_ , g) ∷ []) =
+      let πX   = legTm Θ Tθ 0 (bvPre m)
+          fπ   = c1 W all′ T′ f πX
+          gf   = c1 W′ W all′ g f
+          gfπ  = c1 W′ W T′ g fπ
+          gfπ′ = c1 W′ all′ T′ gf πX
+          natT = Tθ ▸ tag ⋆ W ▸ tag (arr ⋆ W T′) fπ ▸ tag ⋆ W′ ▸ tag (arr ⋆ W′ W) g
+          nat  = bnd (cell pNatW fwd Θ) 0 natT ⟨⟩
+          Λfπ  = lamPt Tθ W (arr ⋆ W T′) fπ
+          ηf   = bnd (old (brep kEta Θ)) 0 (Tθ ▸ tag ⋆ W ▸ tag (arr ⋆ W all′) f) ⟨⟩
+          ηgf  = bnd (old (brep kEta Θ)) 0 (Tθ ▸ tag ⋆ W′ ▸ tag (arr ⋆ W′ all′) gf) ⟨⟩
+          Λgfπ  = lamPt Tθ W′ (arr ⋆ W′ T′) gfπ
+          Λgfπ′ = lamPt Tθ W′ (arr ⋆ W′ T′) gfπ′
+          ΛA   = lamPt Tθ W′ (arr (arr ⋆ W′ T′) gfπ gfπ′) (aRL W′ W all′ T′ g f πX)
+          gΛfπ = c1 W′ W all′ g Λfπ
+          lhs = vc W′ all′ Λgfπ gΛfπ gf nat (lw W′ W all′ Λfπ f g ηf)
+          rhs = vc W′ all′ Λgfπ Λgfπ′ gf ΛA ηgf
+          t   = arr (arr (arr ⋆ W′ all′) Λgfπ gf) lhs rhs in
+      if is-fwd d then t else revTy t
+    go pNatWB d ((_ , W) ∷ (_ , c) ∷ (_ , W′) ∷ (_ , g) ∷ []) =
+      let πσ  = legTm Θ Tθ 0 (bvPre m)
+          nat = bnd (cell pNatW fwd Θ) 0 Tel ⟨⟩
+          Λc  = lamPt Tθ W (arr ⋆ W T′) c
+          gc  = c1 W′ W T′ g c
+          Λgc = lamPt Tθ W′ (arr ⋆ W′ T′) gc
+          gΛc = c1 W′ W all′ g Λc
+          βc  = bnd (old (brep kBeta Θ)) 0 (Tθ ▸ tag ⋆ W ▸ tag (arr ⋆ W T′) c) (bvPre m)
+          βgc = bnd (old (brep kBeta Θ)) 0 (Tθ ▸ tag ⋆ W′ ▸ tag (arr ⋆ W′ T′) gc) (bvPre m)
+          Λgcπ = c1 W′ all′ T′ Λgc πσ
+          gΛcπ = c1 W′ all′ T′ gΛc πσ
+          Λcπ  = c1 W all′ T′ Λc πσ
+          gΛcπ′ = c1 W′ W T′ g Λcπ
+          lhs = vc W′ T′ Λgcπ gΛcπ gc (rw W′ all′ Λgc gΛc T′ nat πσ)
+                  (vc W′ T′ gΛcπ gΛcπ′ gc (aLR W′ W all′ T′ g Λc πσ) (lw W′ W T′ Λcπ c g βc))
+          t   = arr (arr (arr ⋆ W′ T′) Λgcπ gc) lhs βgc in
       if is-fwd d then t else revTy t
     go pConeC d _ = if is-fwd d then coneCTy (Parts.Δ p) y else revTy (coneCTy (Parts.Δ p) y)
     go pConeI d _ = if is-fwd d then coneITy (Parts.Δ p) y else revTy (coneITy (Parts.Δ p) y)

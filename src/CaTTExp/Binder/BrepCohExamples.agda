@@ -551,3 +551,86 @@ _ : wfTy Γt (bnd (cell pConeY fwd pt) 1 Δt (fresh 0 9)) ∷ ok (tyOf Γt (bnd 
     ok (tyOf (openTel 0 Δt) (bnd (cell pConeI fwd pt) 0 Δt (fresh 0 3))) ∷ []
     ≡ true ∷ false ∷ false ∷ false ∷ []
 _ = refl
+
+------------------------------------------------------------------------
+-- (C1) at pt: natW's compatibilities, at ℕ with W := ℕ, W′ := ⊤,
+-- g := zero.
+
+-- The identity 2-cell on a map.
+idC : Tm → Tm → Tm → Tm
+idC a b t = coh (ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1)) (arr (arr ⋆ (var 0) (var 1)) (var 2) (var 2))
+                (⟨⟩ ,ₛ a ,ₛ b ,ₛ t)
+
+-- N1: natW natural in a cell body α : c ⇒ c′ (here c = c′ = π_X ; s,
+-- α the identity).
+n1Tel : Ctx
+n1Tel = Tθ ▸ tag ⋆ ℕ ▸ tag (arr (arr ⋆ ℕ X) sBody sBody) (idC ℕ X sBody)
+           ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) zero′
+
+-- N2: natW compatible with η, at f := suc.
+n2Tel : Ctx
+n2Tel = Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ ℕ) suc′ ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) zero′
+
+_ : (tyOf ε (bnd (cell pNatWC fwd pt) 0 n1Tel ⟨⟩) >>= λ A → just (dim A)) ∷
+    (tyOf ε (bnd (cell pNatWE fwd pt) 0 n2Tel ⟨⟩) >>= λ A → just (dim A)) ∷
+    (tyOf Γm (bnd (cell pNatWB fwd pt) 0 natTel σm) >>= λ A → just (dim A)) ∷ []
+    ≡ just 3 ∷ just 3 ∷ just 3 ∷ []
+_ = refl
+
+_ : wfTy ε (bnd (cell pNatWC fwd pt) 0 n1Tel ⟨⟩) ∷ wfTy ε (bnd (cell pNatWC bwd pt) 0 n1Tel ⟨⟩) ∷
+    wfTy ε (bnd (cell pNatWE fwd pt) 0 n2Tel ⟨⟩) ∷ wfTy ε (bnd (cell pNatWE bwd pt) 0 n2Tel ⟨⟩) ∷
+    wfTy Γm (bnd (cell pNatWB fwd pt) 0 natTel σm) ∷ wfTy Γm (bnd (cell pNatWB bwd pt) 0 natTel σm) ∷
+    wfTy ε (bnd (law lawL pNatWC pt) 0 n1Tel ⟨⟩) ∷ wfTy ε (bnd (law lawR pNatWC pt) 0 n1Tel ⟨⟩) ∷
+    wfTy ε (bnd (law lawL pNatWE pt) 0 n2Tel ⟨⟩) ∷ wfTy ε (bnd (law lawR pNatWE pt) 0 n2Tel ⟨⟩) ∷
+    wfTy Γm (bnd (law lawL pNatWB pt) 0 natTel σm) ∷ wfTy Γm (bnd (law lawR pNatWB pt) 0 natTel σm) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- Negatives: selector ≠ 0; N1 with a map (not a cell) body; g
+-- mentioning Δ (side condition evaluated directly).
+_ : ok (tyOf ε (bnd (cell pNatWC fwd pt) 1 n1Tel ⟨⟩)) ∷
+    ok (tyOf ε (bnd (cell pNatWC fwd pt) 0 natTel ⟨⟩)) ∷
+    fullSide (cell pNatWE fwd pt) 0 (Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ ℕ) suc′ ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) (bvar 0 1)) ∷ []
+    ≡ false ∷ false ∷ false ∷ []
+_ = refl
+
+-- Brep's Λ on a 3-cell body (the identity on the identity of π_X ; s);
+-- N1 itself is stated for 2-cell bodies only (rejected below).
+id3 : Tm
+id3 = coh (ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ arr ⋆ (var 0) (var 1) ▸ arr (arr ⋆ (var 0) (var 1)) (var 2) (var 3))
+          (arr (arr (arr ⋆ (var 0) (var 1)) (var 2) (var 3)) (var 4) (var 4))
+          (⟨⟩ ,ₛ ℕ ,ₛ X ,ₛ sBody ,ₛ sBody ,ₛ idC ℕ X sBody)
+
+_ : wfTy ε (bnd (old (brep kLam pt)) 0
+              (Tθ ▸ tag ⋆ ℕ ▸ tag (arr (arr (arr ⋆ ℕ X) sBody sBody) (idC ℕ X sBody) (idC ℕ X sBody)) id3) ⟨⟩) ≡ true
+_ = refl
+
+-- N1 with a non-identity cell body: the unitor c ⇒ c ; id_X. This is
+-- the example that distinguishes natW_c from natW_c′ in N1's sides.
+sBodyId : Tm
+sBodyId = comp sBody (arr ⋆ ℕ X) X (idT X)
+
+ruC : Tm
+ruC = coh (ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1))
+          (arr (arr ⋆ (var 0) (var 1)) (var 2) (comp (var 2) (arr ⋆ (var 0) (var 1)) (var 1) (idT (var 1))))
+          (⟨⟩ ,ₛ ℕ ,ₛ X ,ₛ sBody)
+
+n1Tel′ : Ctx
+n1Tel′ = Tθ ▸ tag ⋆ ℕ ▸ tag (arr (arr ⋆ ℕ X) sBody sBodyId) ruC ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) zero′
+
+_ : wfTy ε (bnd (cell pNatWC fwd pt) 0 n1Tel′ ⟨⟩) ∷ wfTy ε (bnd (cell pNatWC bwd pt) 0 n1Tel′ ⟨⟩) ∷
+    wfTy ε (bnd (law lawL pNatWC pt) 0 n1Tel′ ⟨⟩) ∷ wfTy ε (bnd (law lawR pNatWC pt) 0 n1Tel′ ⟨⟩) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- More negatives: N1 with a body over W := ⊤ while W's tag is ℕ;
+-- N1 at a 3-cell body; N3 with a cell body.
+_ : ok (tyOf ε (bnd (cell pNatWC fwd pt) 0
+          (Tθ ▸ tag ⋆ ℕ ▸ tag (arr (arr ⋆ one X) (bvar 0 1) (bvar 0 1)) (idC one X (bvar 0 1))
+              ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) zero′) ⟨⟩)) ∷
+    ok (tyOf ε (bnd (cell pNatWC fwd pt) 0
+          (Tθ ▸ tag ⋆ ℕ ▸ tag (arr (arr (arr ⋆ ℕ X) sBody sBody) (idC ℕ X sBody) (idC ℕ X sBody)) id3
+              ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) zero′) ⟨⟩)) ∷
+    ok (tyOf Γm (bnd (cell pNatWB fwd pt) 0 n1Tel σm)) ∷ []
+    ≡ false ∷ false ∷ false ∷ []
+_ = refl

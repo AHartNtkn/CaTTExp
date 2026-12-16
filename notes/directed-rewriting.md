@@ -99,3 +99,5 @@ The congruence heads are pure heads, so `kcheck --agda` exports them like every 
 ## 7. Cross-check result
 
 `cross-check.sh` at this PR's head (802110b; vignettes 01–18 and the two bench files), Agda 2.6.3, exit code 0: **530 heads (513 accepted, 17 rejected) and 493 mark claims (60 checks skipped, context not pure); every claim proved by `refl`.** 52 of the heads come from `21-rewrite`'s run, among them its congruence heads (one-head and layer-by-layer) and the re-bracketing heads around whiskered steps. So the native side condition agrees with `SupportG ∅ ccV`'s `sideG` and with `CheckWith ∅ sideG` on every head `rw` produced in the vignette.
+
+After merging main (opacity, defined truncation) the vignette became `21-rewrite`. `cross-check.sh` selected only `vignettes/[01]*.ktt`, which would have dropped it (and already dropped `20-opaque-refactor`), so the glob is now `vignettes/[0-9]*.ktt`. Re-run on the merged tree, exit code 0: **612 heads (594 accepted) and 493 mark claims (75 checks skipped, context not pure); every claim proved.**

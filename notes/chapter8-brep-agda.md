@@ -59,4 +59,4 @@ Open, owned by this thread (ledger S40):
 - (e3) Multimap entries of Δ whose input list contains a sort.
 - (e4) Λ, β and η on cells, and the inverse laws and coherence clauses, for the residual formers.
 - (e5) The gap marks (M4) as entry marks.
-- (e6) The probe corolla p_{Δ,Θ} and the probe row. Per `chapter8-brep.md` §7.9 (S49(f)), these become the mark clause (a′), "κ_n : T/⟦Dⁿ⟧ → lim_{(Dⁿ)°} const T is `inv`", rather than a translated corolla. This waits on the independent check of §7.9.
+- (e6) The probe corolla and the probe row are replaced by clause (a′) (`chapter8-brep.md` §7.9, independently checked). **n = 0 is done** in `Binder/BrepGBMark`. There κ₀ := Λ(⟪C/I, pt⟫ ; e^r) : C/I → lim_{pt} C is marked inv by a mark clause beside (MARK), and (DES) gives it an inverse. n ≥ 1 is open: it needs an image for ⟦Dⁿ⟧ and the slot action on cells, which is part of (e1).

@@ -41,7 +41,8 @@
 -- image of τ syntactically (`agree`).
 --
 -- Scope (what has no image). Rows at an inner slot (pairR and unitR
--- with L or R nonempty, probeR, shapeR), goals at levels ≥ 1, glue,
+-- with L or R nonempty, probeR, shapeR; the probe corolla and row are
+-- not translated but replaced by clause (a′), CaTTExp.Binder.BrepGBMark), goals at levels ≥ 1, glue,
 -- composites with more than one non-identity slot, p_{Δ,Θ}, ι_Θ and
 -- representables other than ⟦D⁰⟧. The inner-slot rows come from the
 -- outer ones by currying through \ and / (Lemma R), and their cut goals
@@ -128,6 +129,28 @@ resTel sh a c Φ b = apexTel (TθH a c) Φ ▸ tag (arr ⋆ (src sh) c) b
 resLam resBeta : Shape → Tm → Tm → List Tm → Tm → Tm
 resLam  sh a c Φ b = bnd (rsd rLam  sh (lengthL Φ)) 0 (resTel sh a c Φ b) ⟨⟩
 resBeta sh a c Φ b = bnd (rsd rBeta sh (lengthL Φ)) 0 (resTel sh a c Φ b) ⟨⟩
+
+------------------------------------------------------------------------
+-- The comparison κ₀ of clause (a′) at n = 0 (spec §8.0 item 3; ledger
+-- S40(e6)). With ⟦D⁰⟧ read as I and lim_{(D⁰)°}(const C) as Brep's ∀ at
+-- pt with Δ empty and θ = C,
+--
+--   κ₀ := Λ(⟪C/I, pt⟫ ; e^r) : C/I → lim_{pt} C,
+--
+-- the level-0 time-slot reading of e^r at the point pt : ⟪⟫ → I (one
+-- slot action), followed by lim's Λ. That κ₀ is inv is a mark clause
+-- (CaTTExp.Binder.BrepGBMark).
+
+limPt : Tm → Tm
+limPt C = allTm pt (ε ▸ tag ⋆ C)
+
+kappa0 : Tm → Tm
+kappa0 C = lamOf (ε ▸ tag ⋆ C) W (arr ⋆ W C) body
+  where
+  W body : Tm
+  W    = rhomT C unitT
+  body = comp (actT (W ∷ []) [] unitT [] (genLam (lstT [])))
+              (arr ⋆ W (lstT (W ∷ unitT ∷ []))) C (legR shR (TθH unitT C) 0 ⟨⟩)
 
 ------------------------------------------------------------------------
 -- Formulas, types, terms.

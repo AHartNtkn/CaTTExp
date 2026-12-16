@@ -321,7 +321,7 @@ impl Checker {
                 continue;
             }
             let o = if op { common.clone() } else { Default::default() };
-            match self.insert_head_in(a, u, u2, o, all_lm) {
+            match self.insert_head_in(a, u, u2, o, all_lm, None) {
                 Ok(t) => {
                     r = Ok(t);
                     break;
@@ -370,7 +370,50 @@ impl Checker {
         out
     }
 
-    fn insert_head_in(&mut self, a: TyId, u: TmId, u2: TmId, opaque: std::collections::HashSet<TmId>, all_lm: bool) -> R<TmId> {
+    /// The congruence cell C[c] : C[a] → C[b] of a cell c : a → b at the
+    /// occurrences of the variable x in ux = C[x] (uy = C[y]): one head
+    /// coh_Δ(C̃[x̃] → C̃[ỹ]) with Δ the generalisation of C plus x̃, ỹ and a
+    /// cell variable μ : x̃ → ỹ, applied to σ, a, b, c. An operation-case
+    /// head (dim of its type = dim Δ); the kernel's side condition decides
+    /// it, which is where Gray direction is checked (rewrite.rs).
+    pub fn cong_head(&mut self, ty: TyId, ux: TmId, uy: TmId, x: TmId, y: TmId, a: TmId, b: TmId, c: TmId) -> R<TmId> {
+        self.cong_head_in(ty, ux, uy, x, y, a, b, c, None)
+    }
+
+    /// As `cong_head`; with `coarse`, those subterms are kept whole (a
+    /// vertical composite's arguments, so that its factors and their
+    /// boundaries are variables of Δ: the hom-level whiskering).
+    pub fn cong_head_in(&mut self, ty: TyId, ux: TmId, uy: TmId, x: TmId, y: TmId, a: TmId, b: TmId, c: TmId, coarse: Option<std::collections::HashSet<TmId>>) -> R<TmId> {
+        let common = match &coarse {
+            Some(cs) => cs.clone(),
+            None => self.common_maximal(ux, uy),
+        };
+        let mut first_err: Option<String> = None;
+        let modes: &[(bool, bool)] = if coarse.is_some() { &[(true, true), (true, false)] } else { &[(false, true), (false, false), (true, true), (true, false)] };
+        for &(op, all_lm) in modes {
+            if op && common.is_empty() {
+                continue;
+            }
+            let o = if op { common.clone() } else { Default::default() };
+            match self.insert_head_in(ty, ux, uy, o, all_lm, Some((x, y, a, b, c))) {
+                Ok(t) => return Ok(t),
+                Err(e) => {
+                    first_err.get_or_insert(e);
+                }
+            }
+        }
+        Err(first_err.unwrap_or_default())
+    }
+
+    fn insert_head_in(
+        &mut self,
+        a: TyId,
+        u: TmId,
+        u2: TmId,
+        opaque: std::collections::HashSet<TmId>,
+        all_lm: bool,
+        extra: Option<(TmId, TmId, TmId, TmId, TmId)>,
+    ) -> R<TmId> {
         let mut au = AU { orig: HashMap::new(), vty: HashMap::new(), bind: HashMap::new(), eqs: vec![], lm: [vec![], vec![]], leaves: 0, opaque };
         let ga = self.au_ty(&mut au, a)?;
         let gu = self.au_tm(&mut au, u, Some(0))?;
@@ -415,6 +458,24 @@ impl Checker {
             }
             *i += 1;
         }
+        // congruence: all occurrences of x are one variable, of y another
+        let mut xy: Option<(TmId, TmId)> = None;
+        if let Some((x, y, _, _, _)) = extra {
+            let mut rep = [None, None];
+            for (k, z) in [x, y].into_iter().enumerate() {
+                let ls: Vec<VarId> = au.orig.iter().filter(|(_, t)| **t == z).map(|(v, _)| *v).collect();
+                if ls.is_empty() {
+                    return Err("the rewritten position does not occur".into());
+                }
+                let l0 = self.st.var(ls[0]);
+                for v in &ls[1..] {
+                    let lv = self.st.var(*v);
+                    self.au_unify_tm(&mut au, l0, lv)?;
+                }
+                rep[k] = Some(l0);
+            }
+            xy = Some((rep[0].unwrap(), rep[1].unwrap()));
+        }
         let ga = self.au_resolve_ty(&au, ga);
         let gu = self.au_resolve_tm(&au, gu);
         let gu2 = self.au_resolve_tm(&au, gu2);
@@ -423,6 +484,19 @@ impl Checker {
         self.au_vars_ty(ga, &mut vars);
         self.au_vars(gu, &mut vars);
         self.au_vars(gu2, &mut vars);
+        if let Some((rx, ry)) = xy {
+            let rx = self.au_resolve_tm(&au, rx);
+            let ry = self.au_resolve_tm(&au, ry);
+            let (Tm::Var(vx), Tm::Var(_)) = (self.st.tmd(rx).clone(), self.st.tmd(ry).clone()) else {
+                return Err("the rewritten position was identified with a composite".into());
+            };
+            let bt = self.au_resolve_ty(&au, au.vty[&vx]);
+            let mty = self.st.arr(bt, rx, ry);
+            let m = self.st.fresh_var("μ", mty, Marks::default());
+            au.orig.insert(m, extra.unwrap().4);
+            au.vty.insert(m, mty);
+            vars.push(m);
+        }
         let mut gty = vec![];
         let mut i = 0;
         while i < vars.len() {
@@ -445,10 +519,20 @@ impl Checker {
         let mut memo = HashMap::new();
         let hty0 = self.st.arr(ga, gu, gu2);
         let hty = self.st.subst_ty(hty0, &map, &mut memo);
-        let h = self.mk_head(es, hty, "ins");
+        let h = self.mk_head(es, hty, if extra.is_some() { "cong" } else { "ins" });
         self.check_head(h)?;
         self.cnt.inserted += 1;
-        let args: Vec<TmId> = order.iter().map(|&i| au.orig[&vars[i]]).collect();
+        let args: Vec<TmId> = order
+            .iter()
+            .map(|&i| {
+                let o = au.orig[&vars[i]];
+                match extra {
+                    Some((x, _, a, _, _)) if o == x => a,
+                    Some((_, y, _, b, _)) if o == y => b,
+                    _ => o,
+                }
+            })
+            .collect();
         Ok(self.st.tm(Tm::Coh(h, args)))
     }
 

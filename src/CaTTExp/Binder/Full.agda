@@ -5,7 +5,8 @@
 -- (CaTTExp.Binder.Brep). FULL-inv is the case of the mark list [inv].
 --
 -- The rule. Over Γ: an object L, the terminal object T (a constant
--- with `top?`), a term c(x) over a point x : T → L, and a list ms of
+-- with `top?`, or a closed former occurrence with `topB?`), a term c(x)
+-- over a point x : T → L, and a list ms of
 -- marks (the marks of c's telescope entry: Full(L; x. c ms)). Then
 --
 --   former   telescope                         type
@@ -85,6 +86,7 @@ import CaTTExp.Binder.Mark as BM
 open import CaTTExp.Binder.LimHeads using (module PureEmb)
 open import CaTTExp.Binder.Brep using (BF; _==BF_; ==BF-sound; Base; module BrepConstruction)
 import CaTTExp.Derived as Dv
+open import CaTTExp.Binder.Comprehension using (module Comprehension)
 
 module CaTTExp.Binder.Full where
 
@@ -93,6 +95,7 @@ module CaTTExp.Binder.Full where
 
 data FKind : Set where
   kFull kIota kIntro kEps kEpsI kEta kEtaI kMk : FKind
+  kEpsL kEpsR kEtaL kEtaR : FKind   -- the inverse laws
 
 fcode : FKind → Nat
 fcode kFull  = 0
@@ -103,6 +106,10 @@ fcode kEpsI  = 4
 fcode kEta   = 5
 fcode kEtaI  = 6
 fcode kMk    = 7
+fcode kEpsL  = 8
+fcode kEpsR  = 9
+fcode kEtaL  = 10
+fcode kEtaR  = 11
 
 _==F_ : FKind → FKind → Bool
 a ==F b = fcode a ==ℕ fcode b
@@ -116,6 +123,10 @@ a ==F b = fcode a ==ℕ fcode b
 ==F-sound kEta   kEta   _ = refl
 ==F-sound kEtaI  kEtaI  _ = refl
 ==F-sound kMk    kMk    _ = refl
+==F-sound kEpsL  kEpsL  _ = refl
+==F-sound kEpsR  kEpsR  _ = refl
+==F-sound kEtaL  kEtaL  _ = refl
+==F-sound kEtaR  kEtaR  _ = refl
 
 ------------------------------------------------------------------------
 -- The construction, over constants K and any former set B into which
@@ -124,63 +135,13 @@ a ==F b = fcode a ==ℕ fcode b
 module FullConstruction (K B : Set)
   (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l)
   (_==B_ : B → B → Bool) (==B-sound : ∀ b c → T (b ==B c) → b ≡ c)
-  (inj : FKind → B) (top? : K → Bool) (invH : B → Nat → Bool) where
+  (inj : FKind → B) (top? : K → Bool) (topB? : B → Bool) (invH : B → Nat → Bool) where
 
   open Syntax K B
   open PureEmb K B
+  open Comprehension K B _==K_ ==K-sound _==B_ ==B-sound (inj kMk) public
+
   open Equality _==K_ ==K-sound _==B_ ==B-sound using () renaming (_==Ty_ to _≈Ty_; _==Tm_ to _≈Tm_; _==Ctx_ to _≈Ctx_)
-
-  tag : Ty → Tm → Ty
-  tag A t = arr A t t
-
-  untag : Ty → Maybe (Ty × Tm)
-  untag ⋆           = nothing
-  untag (arr A t u) = if t ≈Tm u then just (A , t) else nothing
-
-  -- f then g, for f : C (C a map type a → b) and g : b → z.
-  comp : Tm → Ty → Tm → Tm → Tm
-  comp f C z g = coh (peCtx (Dv.BK 0 0)) (peTy (Dv.wK 0 0)) (sph C ,ₛ f ,ₛ z ,ₛ g)
-    where
-    sph : Ty → Sub
-    sph ⋆           = ⟨⟩
-    sph (arr A s t) = sph A ,ₛ s ,ₛ t
-
-  ----------------------------------------------------------------------
-  -- Bound variables of depth d.
-
-  mutual
-    -- every bound variable of the binder at depth d has index in `ok`
-    bvTy : Nat → (Nat → Bool) → Ty → Bool
-    bvTy d ok ⋆           = true
-    bvTy d ok (arr A t u) = bvTy d ok A ∧ bvTm d ok t ∧ bvTm d ok u
-
-    bvTm : Nat → (Nat → Bool) → Tm → Bool
-    bvTm d ok (var _)       = true
-    bvTm d ok (bvar e j)    = not (e ==ℕ d) ∨ ok j
-    bvTm d ok (coh _ _ σ)   = bvSub d ok σ
-    bvTm d ok (cst _)       = true
-    bvTm d ok (bnd _ _ Δ σ) = bvTel (suc d) ok Δ ∧ bvSub d ok σ
-
-    bvTel : Nat → (Nat → Bool) → Ctx → Bool
-    bvTel d ok ε             = true
-    bvTel d ok (Δ ▸[ _ ] A) = bvTel d ok Δ ∧ bvTy d ok A
-
-    bvSub : Nat → (Nat → Bool) → Sub → Bool
-    bvSub d ok ⟨⟩       = true
-    bvSub d ok (σ ,ₛ t) = bvSub d ok σ ∧ bvTm d ok t
-
-  none : Nat → Bool
-  none _ = false
-
-  onlyX : Nat → Bool
-  onlyX j = j ==ℕ 2
-
-  -- over Γ alone: no variable of this binder
-  overΓ : Tm → Bool
-  overΓ = bvTm 0 none
-
-  overΓTy : Ty → Bool
-  overΓTy = bvTy 0 none
 
   ----------------------------------------------------------------------
   -- The base telescope T, L, x, c^ms and its parts.
@@ -193,33 +154,28 @@ module FullConstruction (K B : Set)
       c   : Tm
       ms  : List Mark   -- the marks judged of c
 
-  entries : Ctx → List (List Mark × Ty)
-  entries ε             = []
-  entries (Δ ▸[ ms ] A) = entries Δ ++ ((ms , A) ∷ [])
-
-  takeC : Nat → Ctx → Ctx
-  takeC n Δ = go (len Δ ∸ n) Δ
-    where
-    go : Nat → Ctx → Ctx
-    go zero    Δ             = Δ
-    go (suc k) ε             = ε
-    go (suc k) (Δ ▸[ _ ] _) = go k Δ
-
+  -- ⊤: a constant named by top?, or a closed former occurrence named by
+  -- topB? (such as lim_ε, as INIT's ConstructionT allows)
   isTop : Tm → Bool
-  isTop (cst k) = top? k
-  isTop _       = false
+  isTop (cst k)           = top? k
+  isTop (bnd b zero ε ⟨⟩) = topB? b
+  isTop _                 = false
 
   -- c may be any term over Γ and x (a cell, a map or an object term);
   -- the mark judgment decides which of its marks can hold.
-  base4 : Ctx → Maybe Base4
-  base4 Tel with entries Tel
-  ... | ([] , tT) ∷ ([] , tL) ∷ ([] , xA) ∷ (ms , tc) ∷ _ with untag tT | untag tL | untag tc
-  ...   | just (⋆ , T′) | just (⋆ , L′) | just (A′ , c′) =
+  b4M : Maybe (Ty × Tm) → Maybe (Ty × Tm) → Ty → Maybe (Ty × Tm) → List Mark → Maybe Base4
+  b4M (just (⋆ , T′)) (just (⋆ , L′)) xA (just (A′ , c′)) ms =
     if isTop T′ ∧ overΓ L′ ∧ (xA ≈Ty arr ⋆ T′ L′) ∧
        bvTy 0 onlyX A′ ∧ bvTm 0 onlyX c′
     then just (b4 T′ L′ A′ c′ ms) else nothing
-  ...   | _ | _ | _ = nothing
-  base4 Tel | _ = nothing
+  b4M _ _ _ _ _ = nothing
+
+  base4E : List (List Mark × Ty) → Maybe Base4
+  base4E (([] , tT) ∷ ([] , tL) ∷ ([] , xA) ∷ (ms , tc) ∷ _) = b4M (untag tT) (untag tL) xA (untag tc) ms
+  base4E _ = nothing
+
+  base4 : Ctx → Maybe Base4
+  base4 Tel = base4E (entries Tel)
 
   fullOf iotaOf : Ctx → Tm
   fullOf Tb = bnd (inj kFull) 0 Tb ⟨⟩
@@ -233,40 +189,6 @@ module FullConstruction (K B : Set)
   atTy b s = opTy 0 (⟨⟩ ,ₛ s ,ₛ s ,ₛ s) (Base4.A b)
 
   ----------------------------------------------------------------------
-  -- The mark-ascription former mk_n^ms. Its telescope is one entry
-  -- (⋆)^ms, which carries the marks; its arguments are the disk Dⁿ
-  -- with the top entry marked ms; its type is the type of the top
-  -- argument. So  mk_n^ms(∂A, t) : A  is typable iff t : A and t has
-  -- every mark in ms, judged by the kernel's mark parameter.
-
-  -- the type of the k-th disk variable, locally nameless
-  dtyB : Nat → Ty
-  dtyB zero    = ⋆
-  dtyB (suc k) = arr (dtyB k) (bvar 0 (k + k)) (bvar 0 (suc (k + k)))
-
-  diskArgs : Nat → List Mark → Ctx
-  diskArgs n ms = go n ▸[ ms ] dtyB n
-    where
-    go : Nat → Ctx
-    go zero    = ε
-    go (suc k) = go k ▸ dtyB k ▸ dtyB k
-
-  mkTel : List Mark → Ctx
-  mkTel ms = ε ▸[ ms ] ⋆
-
-  marksOf : Ctx → Maybe (List Mark)
-  marksOf Tel with entries Tel
-  ... | (ms , ⋆) ∷ [] = just ms
-  ... | _              = nothing
-
-  sph : Ty → Sub
-  sph ⋆           = ⟨⟩
-  sph (arr A s t) = sph A ,ₛ s ,ₛ t
-
-  mkOf : List Mark → Ty → Tm → Tm
-  mkOf ms A t = bnd (inj kMk) (dim A) (mkTel ms) (sph A ,ₛ t)
-
-  ----------------------------------------------------------------------
   -- (FULL-mark): the marks of t that hold because t is c(s) for a point
   -- s that ends in the ι of c's own telescope.
 
@@ -276,56 +198,29 @@ module FullConstruction (K B : Set)
 
   -- s = u ; v (a composite, read off comp's layout) with v = ι or v
   -- itself such a composite: the ι it ends in.
-  orElse : Maybe Ctx → Maybe Ctx → Maybe Ctx
-  orElse (just x) _ = just x
-  orElse nothing  m = m
-
   endsInIota : Tm → Maybe Ctx
-  endsInIota (coh Δ A (σ ,ₛ z ,ₛ v)) =
-    if (Δ ≈Ctx peCtx (Dv.BK 0 0)) ∧ (A ≈Ty peTy (Dv.wK 0 0))
-    then orElse (isIota v) (endsInIota v)
-    else nothing
-  endsInIota _ = nothing
-
-  mutual
-    subTms : Tm → List Tm
-    subTms t@(var _)       = t ∷ []
-    subTms t@(bvar _ _)    = t ∷ []
-    subTms t@(coh _ A σ)   = t ∷ subSub σ
-    subTms t@(cst _)       = t ∷ []
-    subTms t@(bnd _ _ Δ σ) = t ∷ (subTel Δ ++ subSub σ)
-
-    subSub : Sub → List Tm
-    subSub ⟨⟩       = []
-    subSub (σ ,ₛ t) = subSub σ ++ subTms t
-
-    subTel : Ctx → List Tm
-    subTel ε             = []
-    subTel (Δ ▸[ _ ] A) = subTel Δ ++ subTy A
-
-    subTy : Ty → List Tm
-    subTy ⋆           = []
-    subTy (arr A t u) = subTy A ++ (subTms t ++ subTms u)
-
-  anyL : ∀ {X : Set} → (X → Bool) → List X → Bool
-  anyL f []       = false
-  anyL f (x ∷ xs) = f x ∨ anyL f xs
+  endsInIota = endsIn isIota
 
   -- s is a point: its domain (the first entry of comp's sphere) is ⊤.
   isPoint : Base4 → Tm → Bool
   isPoint b (coh _ _ (⟨⟩ ,ₛ a ,ₛ _ ,ₛ _ ,ₛ _ ,ₛ _)) = a ≈Tm Base4.Tob b
   isPoint b _ = false
 
+  -- The marks (FULL-mark) gives t: those of every telescope c^ms such
+  -- that t is c(s) for a point s ending in that telescope's ι.
+  fullAt : Tm → Tm → List Mark
+  fullAt t s with endsInIota s
+  ... | nothing = []
+  ... | just Tb with base4 Tb
+  ...   | nothing = []
+  ...   | just b  = if isPoint b s ∧ (t ≈Tm at b s) then Base4.ms b else []
+
+  fullMarksOf : Tm → List Mark
+  fullMarksOf t = concatMapL (fullAt t) (subTms t)
+
   -- m holds of t by (FULL-mark).
   fullInst : Mark → Tm → Bool
-  fullInst m t = anyL try (subTms t)
-    where
-    try : Tm → Bool
-    try s with endsInIota s
-    ... | nothing = false
-    ... | just Tb with base4 Tb
-    ...   | nothing = false
-    ...   | just b  = (m ∈M Base4.ms b) ∧ isPoint b s ∧ (t ≈Tm at b s)
+  fullInst m t = m ∈M fullMarksOf t
 
 
   headInv : Tm → Bool
@@ -379,25 +274,35 @@ module FullConstruction (K B : Set)
 
   -- T, L, x, c, W, h, w, π…   (intro, ε, ε⁻): the π entries must be
   -- the premise entries at the base maps of h.
-  ext7 : Ctx → Maybe Ext
-  ext7 Tel with base4 Tel | entries Tel
-  ... | just b | _ ∷ _ ∷ _ ∷ _ ∷ ([] , tW) ∷ ([] , th) ∷ ([] , wA) ∷ πs with untag tW | untag th
-  ...   | just (⋆ , W′) | just (B′ , h′) =
+  ext7U : Base4 → Ctx → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Ty → List (List Mark × Ty) → Maybe Ext
+  ext7U b Tb (just (⋆ , W′)) (just (B′ , h′)) wA πs =
     if overΓ W′ ∧ overΓTy B′ ∧ overΓ h′ ∧ (base1 B′ ≈Ty arr ⋆ W′ (Base4.Lob b)) ∧
        (wA ≈Ty arr ⋆ (Base4.Tob b) W′) ∧ (πs ≈Es premEntries b W′ (baseMaps B′ h′))
-    then just (ext b (takeC 4 Tel) W′ B′ h′) else nothing
-  ...   | _ | _ = nothing
-  ext7 Tel | _ | _ = nothing
+    then just (ext b Tb W′ B′ h′) else nothing
+  ext7U _ _ _ _ _ _ = nothing
 
-  -- T, L, x, c, W, f      (η, η⁻)
+  ext7M : Maybe Base4 → Ctx → List (List Mark × Ty) → Maybe Ext
+  ext7M (just b) Tb (_ ∷ _ ∷ _ ∷ _ ∷ ([] , tW) ∷ ([] , th) ∷ ([] , wA) ∷ πs) =
+    ext7U b Tb (untag tW) (untag th) wA πs
+  ext7M _ _ _ = nothing
+
+  ext7 : Ctx → Maybe Ext
+  ext7 Tel = ext7M (base4 Tel) (takeC 4 Tel) (entries Tel)
+
+  -- T, L, x, c, W, f      (η, η⁻): f a map W → Full, or a k-cell
+  -- between such maps (η on cells)
+  ext6U : Base4 → Ctx → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe Ext
+  ext6U b Tb (just (⋆ , W′)) (just (B′ , f′)) =
+    if overΓ W′ ∧ overΓTy B′ ∧ overΓ f′ ∧ (base1 B′ ≈Ty arr ⋆ W′ (fullOf Tb))
+    then just (ext b Tb W′ B′ f′) else nothing
+  ext6U _ _ _ _ = nothing
+
+  ext6M : Maybe Base4 → Ctx → List (List Mark × Ty) → Maybe Ext
+  ext6M (just b) Tb (_ ∷ _ ∷ _ ∷ _ ∷ ([] , tW) ∷ ([] , tf) ∷ []) = ext6U b Tb (untag tW) (untag tf)
+  ext6M _ _ _ = nothing
+
   ext6 : Ctx → Maybe Ext
-  ext6 Tel with base4 Tel | entries Tel
-  ... | just b | _ ∷ _ ∷ _ ∷ _ ∷ ([] , tW) ∷ ([] , tf) ∷ [] with untag tW | untag tf
-  ...   | just (⋆ , W′) | just (B′ , f′) =
-    if overΓ W′ ∧ overΓ f′ ∧ (B′ ≈Ty arr ⋆ W′ (fullOf (takeC 4 Tel)))
-    then just (ext b (takeC 4 Tel) W′ B′ f′) else nothing
-  ...   | _ | _ = nothing
-  ext6 Tel | _ | _ = nothing
+  ext6 Tel = ext6M (base4 Tel) (takeC 4 Tel) (entries Tel)
 
   ----------------------------------------------------------------------
   -- The side condition. FULL-uni's premise is not decided here: it is
@@ -407,18 +312,22 @@ module FullConstruction (K B : Set)
   side kFull  y Tel = (y ==ℕ 0) ∧ (len Tel ==ℕ 4) ∧ is-just (base4 Tel)
   side kIota  y Tel = side kFull y Tel
   side kIntro y Tel = (y ==ℕ 0) ∧ is-just (ext7 Tel)
-  side kEps   y Tel with ext7 Tel
-  ... | nothing = false
-  ... | just e  = (y ==ℕ 0) ∧ (Ext.Bh e ≈Ty arr ⋆ (Ext.W e) (Base4.Lob (Ext.b e)))
-  side kEpsI  y Tel = side kEps y Tel
+  side kEps   y Tel = side kIntro y Tel
+  side kEpsI  y Tel = side kIntro y Tel
+  side kEpsL  y Tel = side kIntro y Tel
+  side kEpsR  y Tel = side kIntro y Tel
   side kEta   y Tel = (y ==ℕ 0) ∧ is-just (ext6 Tel)
   side kEtaI  y Tel = side kEta y Tel
+  side kEtaL  y Tel = side kEta y Tel
+  side kEtaR  y Tel = side kEta y Tel
   side kMk    y Tel = is-just (marksOf Tel)
 
   args : FKind → Nat → Ctx → Ctx
-  args kMk y Tel with marksOf Tel
-  ... | just ms = diskArgs y ms
-  ... | nothing = ε
+  argsMk : Nat → Maybe (List Mark) → Ctx
+  argsMk y (just ms) = diskArgs y ms
+  argsMk y nothing   = ε
+
+  args kMk y Tel = argsMk y (marksOf Tel)
   args _   y Tel = ε
 
   ----------------------------------------------------------------------
@@ -429,10 +338,6 @@ module FullConstruction (K B : Set)
 
   introTelOf : Ctx → Base4 → Tm → Ty → Tm → Ctx
   introTelOf Tb b W B h = addAll (Tb ▸ tag ⋆ W ▸ tag B h ▸ wEntry b W) (premEntries b W (baseMaps B h))
-    where
-    addAll : Ctx → List (List Mark × Ty) → Ctx
-    addAll Δ []              = Δ
-    addAll Δ ((ms , A) ∷ es) = addAll (Δ ▸[ ms ] A) es
 
   introOf : Ctx → Base4 → Tm → Ty → Tm → Tm
   introOf Tb b W B h = bnd (inj kIntro) 0 (introTelOf Tb b W B h) ⟨⟩
@@ -444,29 +349,204 @@ module FullConstruction (K B : Set)
   liftF Tb b W (arr (arr A a₁ a₂) s t) =
     arr (liftF Tb b W (arr A a₁ a₂)) (introOf Tb b W (arr A a₁ a₂) s) (introOf Tb b W (arr A a₁ a₂) t)
 
+  ----------------------------------------------------------------------
+  -- ε on cells: the naturality cylinder of the body along ε (as BREP's
+  -- β on cells, CaTTExp.Binder.Brep's BetaCyl). For a body h of type
+  -- A, a k-cell over W → L, the datum is
+  --
+  --   minus copy  ⟨–⟩ (on maps and cells; W ↦ W, L ↦ Full),
+  --   plus copy   the body itself,
+  --   cylinders   L ↦ ι, and each iterated boundary g of h (a body of
+  --               lower dimension) ↦ ε_g; W untouched.
+  --
+  -- So at a map, ε_h : ι ∘ ⟨h⟩ ⇒ h (the rule), and at a 2-cell
+  -- α : a ⇒ b between maps,
+  --
+  --   ε_α : (⟨α⟩ ▹ ι) ∗₁ ε_b  ⇛  ε_a ∗₁ α,
+  --
+  -- and so on with the nested whiskers of Raw in every dimension.
+
+  epsAt : Ctx → Base4 → Tm → Ty → Tm → Tm
+  epsAt Tb b W B t = bnd (inj kEps) 0 (introTelOf Tb b W B t) ⟨⟩
+
+  module EpsCyl (Tb : Ctx) (b : Base4) (W : Tm) where
+
+    cylOf : Tm → Ty → Tm
+    cylOf t ⋆           = iotaOf Tb
+    cylOf t (arr B a c) = epsAt Tb b W (arr B a c) t
+
+    mmT : Tm → Ty → Tm
+    mmT t ⋆           = t
+    mmT t (arr B a c) = introOf Tb b W (arr B a c) t
+
+    mutual
+      Pε : Nat → Tm → Ty → Tm
+      Pε zero    t A = mmT t A
+      Pε (suc k) t A =
+        Cy.rwI k (dim A) (Pε k t A) (TPε k A) (Lε k (Cy.tgtAt k A) (Cy.baseAt k A))
+               (cylOf (Cy.tgtAt k A) (Cy.baseAt k A)) true
+
+      TPε : Nat → Ty → Ty
+      TPε zero    A           = liftF Tb b W A
+      TPε (suc k) ⋆           = ⋆
+      TPε (suc k) (arr A s u) =
+        if k ==ℕ dim A
+        then arr (TPε k A) (Pε k s A) (Lε k u A)
+        else arr (TPε (suc k) A) (Pε (suc k) s A) (Pε (suc k) u A)
+
+      Lε : Nat → Tm → Ty → Tm
+      Lε zero    t A = t
+      Lε (suc k) t A =
+        Cy.lwI k (dim A) (cylOf (Cy.srcAt k A) (Cy.baseAt k A)) (Pε k (Cy.srcAt k A) (Cy.baseAt k A))
+               (Lε k t A) (TLε k A) (not (k ==ℕ 0))
+
+      TLε : Nat → Ty → Ty
+      TLε zero    A           = A
+      TLε (suc k) ⋆           = ⋆
+      TLε (suc k) (arr A s u) =
+        if k ==ℕ dim A
+        then arr (TPε k A) (Pε k s A) (Lε k u A)
+        else arr (TLε (suc k) A) (Lε (suc k) s A) (Lε (suc k) u A)
+
+    epsTy epsITy : Tm → Ty → Ty
+    epsTy  h A = arr (TPε (dim A) A) (Pε (dim A) h A) (Lε (dim A) h A)
+    epsITy h A = arr (TPε (dim A) A) (Lε (dim A) h A) (Pε (dim A) h A)
+
+  -- ε at a body h : B (a map or a cell over W → L), and ε⁻.
+  epsCell epsICell : Ctx → Base4 → Tm → Ty → Tm → Ty
+  epsCell Tb b W B h =
+    if 1 <ℕ dim B then EpsCyl.epsTy Tb b W h B
+    else arr (arr ⋆ W (Base4.Lob b)) (comp (introOf Tb b W B h) (arr ⋆ W (fullOf Tb)) (Base4.Lob b) (iotaOf Tb)) h
+  epsICell Tb b W B h with epsCell Tb b W B h
+  ... | arr A s t = arr A t s
+  ... | ⋆         = ⋆
+
+  ----------------------------------------------------------------------
+  -- η on cells: the naturality cylinder of a cell γ between maps
+  -- W → Full along η. The datum is
+  --
+  --   minus copy  ⟨ι ∘ –⟩: at a cell (or map) g, ⟨g ▹ ι⟩,
+  --   plus copy   the cell itself,
+  --   cylinders   each iterated boundary g of γ (a map or cell into
+  --               Full) ↦ η_g; W and Full untouched.
+  --
+  -- At a 2-cell γ : f₀ ⇒ f₁ this is BREP's η on a 2-cell,
+  --
+  --   η_γ : ⟨γ ▹ ι⟩ ∗₁ η_{f₁}  ⇛  η_{f₀} ∗₁ γ,
+  --
+  -- and the recursion gives every dimension.
+
+  etaAt : Ctx → Tm → Ty → Tm → Tm
+  etaAt Tb W B f = bnd (inj kEta) 0 (Tb ▸ tag ⋆ W ▸ tag B f) ⟨⟩
+
+  -- g ▹ ι for g : A a map or cell over W → Full, and its type.
+  whTm : Ctx → Base4 → Tm → Ty → Tm
+  whTm Tb b g ⋆           = g
+  whTm Tb b g (arr ⋆ s t) = comp g (arr ⋆ s t) (Base4.Lob b) (iotaOf Tb)
+  whTm Tb b g A@(arr (arr _ _ _) _ _) = Cy.rwT 0 (dim A ∸ 1) g A (Base4.Lob b) (iotaOf Tb)
+
+  whTy : Ctx → Base4 → Ty → Ty
+  whTy Tb b ⋆           = ⋆
+  whTy Tb b (arr ⋆ s _) = arr ⋆ s (Base4.Lob b)
+  whTy Tb b (arr A@(arr _ _ _) s t) = arr (whTy Tb b A) (whTm Tb b s A) (whTm Tb b t A)
+
+  module EtaCyl (Tb : Ctx) (b : Base4) (W : Tm) where
+
+    cylOf : Tm → Ty → Tm
+    cylOf t ⋆           = t
+    cylOf t (arr B a c) = etaAt Tb W (arr B a c) t
+
+    mmT : Tm → Ty → Tm
+    mmT t ⋆ = t
+    mmT t A@(arr _ _ _) = introOf Tb b W (whTy Tb b A) (whTm Tb b t A)
+
+    mutual
+      Pη : Nat → Tm → Ty → Tm
+      Pη zero    t A = mmT t A
+      Pη (suc k) t A =
+        Cy.rwI k (dim A) (Pη k t A) (TPη k A) (Lη k (Cy.tgtAt k A) (Cy.baseAt k A))
+               (cylOf (Cy.tgtAt k A) (Cy.baseAt k A)) (not (k ==ℕ 0))
+
+      TPη : Nat → Ty → Ty
+      TPη zero    A           = liftF Tb b W (whTy Tb b A)
+      TPη (suc k) ⋆           = ⋆
+      TPη (suc k) (arr A s u) =
+        if k ==ℕ dim A
+        then arr (TPη k A) (Pη k s A) (Lη k u A)
+        else arr (TPη (suc k) A) (Pη (suc k) s A) (Pη (suc k) u A)
+
+      Lη : Nat → Tm → Ty → Tm
+      Lη zero    t A = t
+      Lη (suc k) t A =
+        Cy.lwI k (dim A) (cylOf (Cy.srcAt k A) (Cy.baseAt k A)) (Pη k (Cy.srcAt k A) (Cy.baseAt k A))
+               (Lη k t A) (TLη k A) (not (k ==ℕ 0))
+
+      TLη : Nat → Ty → Ty
+      TLη zero    A           = A
+      TLη (suc k) ⋆           = ⋆
+      TLη (suc k) (arr A s u) =
+        if k ==ℕ dim A
+        then arr (TPη k A) (Pη k s A) (Lη k u A)
+        else arr (TLη (suc k) A) (Lη (suc k) s A) (Lη (suc k) u A)
+
+    etaTy etaITy : Tm → Ty → Ty
+    etaTy  f A = arr (TPη (dim A) A) (Pη (dim A) f A) (Lη (dim A) f A)
+    etaITy f A = arr (TPη (dim A) A) (Lη (dim A) f A) (Pη (dim A) f A)
+
+  -- η at f : B (a map W → Full, or a cell between such maps), and η⁻.
+  etaCell etaICell : Ctx → Base4 → Tm → Ty → Tm → Ty
+  etaCell Tb b W B f =
+    if 1 <ℕ dim B then EtaCyl.etaTy Tb b W f B
+    else arr (arr ⋆ W (fullOf Tb))
+             (introOf Tb b W (arr ⋆ W (Base4.Lob b)) (comp f (arr ⋆ W (fullOf Tb)) (Base4.Lob b) (iotaOf Tb))) f
+  etaICell Tb b W B f with etaCell Tb b W B f
+  ... | arr A s t = arr A t s
+  ... | ⋆         = ⋆
+
+  ----------------------------------------------------------------------
+  -- The inverse laws. For a pair e : X ⇒ Y, e⁻ : Y ⇒ X of n-cells
+  -- (ε, ε⁻ or η, η⁻ at the same telescope), the (n+1)-cells
+  --
+  --   L : e ∗ e⁻ ⇛ 1_X        R : e⁻ ∗ e ⇛ 1_Y
+  --
+  -- (∗ the composite along the (n−1)-boundary, 1 the identity
+  -- coherence on the disk). Both are inv (head marks), so (ε, ε⁻) and
+  -- (η, η⁻) are inverse pairs witnessed by cells, with no definitional
+  -- equality.
+
+  lawL lawR : Ty → Tm → Tm → Ty
+  lawL (arr A X Y) e e⁻ = arr (arr A X X) (vcomp e (arr A X Y) X e⁻) (idCell X A)
+  lawL ⋆           e e⁻ = ⋆
+  lawR (arr A X Y) e e⁻ = arr (arr A Y Y) (vcomp e⁻ (arr A Y X) Y e) (idCell Y A)
+  lawR ⋆           e e⁻ = ⋆
+
+  ----------------------------------------------------------------------
+  -- The result types of the formers.
+
+  resIota : Ctx → Maybe Base4 → Ty
+  resIota Tel (just b) = arr ⋆ (fullOf Tel) (Base4.Lob b)
+  resIota Tel nothing  = ⋆
+
+  -- a result built from an Ext
+  onExt : (Ctx → Base4 → Tm → Ty → Tm → Ty) → Maybe Ext → Ty
+  onExt F (just (ext b Tb W B h)) = F Tb b W B h
+  onExt F nothing                 = ⋆
+
+  liftF′ : Ctx → Base4 → Tm → Ty → Tm → Ty
+  liftF′ Tb b W B h = liftF Tb b W B
+
   res : FKind → Nat → Ctx → Ty
   res kFull  y Tel = ⋆
-  res kIota  y Tel with base4 Tel
-  ... | just b  = arr ⋆ (fullOf Tel) (Base4.Lob b)
-  ... | nothing = ⋆
-  res kIntro y Tel with ext7 Tel
-  ... | just (ext b Tb W B h) = liftF Tb b W B
-  ... | nothing = ⋆
-  res kEps   y Tel with ext7 Tel
-  ... | just (ext b Tb W B h) =
-    arr (arr ⋆ W (Base4.Lob b)) (comp (introOf Tb b W B h) (arr ⋆ W (fullOf Tb)) (Base4.Lob b) (iotaOf Tb)) h
-  ... | nothing = ⋆
-  res kEpsI  y Tel with res kEps y Tel
-  ... | arr A s t = arr A t s
-  ... | ⋆         = ⋆
-  res kEta   y Tel with ext6 Tel
-  ... | just (ext b Tb W B f) =
-    arr (arr ⋆ W (fullOf Tb))
-        (introOf Tb b W (arr ⋆ W (Base4.Lob b)) (comp f (arr ⋆ W (fullOf Tb)) (Base4.Lob b) (iotaOf Tb))) f
-  ... | nothing = ⋆
-  res kEtaI  y Tel with res kEta y Tel
-  ... | arr A s t = arr A t s
-  ... | ⋆         = ⋆
+  res kIota  y Tel = resIota Tel (base4 Tel)
+  res kIntro y Tel = onExt liftF′ (ext7 Tel)
+  res kEps   y Tel = onExt epsCell (ext7 Tel)
+  res kEpsI  y Tel = onExt epsICell (ext7 Tel)
+  res kEpsL  y Tel = lawL (res kEps y Tel) (bnd (inj kEps) 0 Tel ⟨⟩) (bnd (inj kEpsI) 0 Tel ⟨⟩)
+  res kEpsR  y Tel = lawR (res kEps y Tel) (bnd (inj kEps) 0 Tel ⟨⟩) (bnd (inj kEpsI) 0 Tel ⟨⟩)
+  res kEta   y Tel = onExt etaCell (ext6 Tel)
+  res kEtaI  y Tel = onExt etaICell (ext6 Tel)
+  res kEtaL  y Tel = lawL (res kEta y Tel) (bnd (inj kEta) 0 Tel ⟨⟩) (bnd (inj kEtaI) 0 Tel ⟨⟩)
+  res kEtaR  y Tel = lawR (res kEta y Tel) (bnd (inj kEta) 0 Tel ⟨⟩) (bnd (inj kEtaI) 0 Tel ⟨⟩)
   res kMk    y Tel = dtyB y
 
 ------------------------------------------------------------------------
@@ -495,9 +575,13 @@ module Sig (base : Base) (shape : P.Ctx → Maybe P.Ctx) where
   epsEta (fB kEpsI) _ = true
   epsEta (fB kEta)  _ = true
   epsEta (fB kEtaI) _ = true
+  epsEta (fB kEpsL) _ = true
+  epsEta (fB kEpsR) _ = true
+  epsEta (fB kEtaL) _ = true
+  epsEta (fB kEtaR) _ = true
   epsEta _          _ = false
 
-  module FC = FullConstruction K FB _==K_ ==K-sound _==FB_ ==FB-sound fB top? epsEta
+  module FC = FullConstruction K FB _==K_ ==K-sound _==FB_ ==FB-sound fB top? (λ _ → false) epsEta
 
   -- Constants: the base's types are over BF; re-embed them over FB.
   module Re where

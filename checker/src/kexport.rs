@@ -576,6 +576,7 @@ impl KExport {
                 let s = self.sub(ck, cx, &args, sh, loc)?;
                 Ok(Self::bnd(if inv { "kConeI" } else { "kCone" }, &theta, 0, &tel, &s))
             }
+            Tm::Cm(..) => Err("a FULL/SUB comprehension (the export slice is S77(i))".into()),
             Tm::MM(k, a) => match k {
                 Mm::Glue | Mm::Gp | Mm::Gin(_) | Mm::Gsq(_) => {
                     let tel = self.desc_tel(ck, cx, &a, sh, loc)?;

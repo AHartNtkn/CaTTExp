@@ -45,6 +45,7 @@ import CaTTExp.Gray.BiclosedNFData
 import CaTTExp.Gray.BiclosedNFControls
 import CaTTExp.Gray.Biclosed.Syntax
 import CaTTExp.Gray.Biclosed.ListOps
+import CaTTExp.Gray.Biclosed.NoUnaryResidual
 import CaTTExp.Gray.Biclosed.Rows
 import CaTTExp.Gray.Biclosed.SubstDef
 import CaTTExp.Gray.Biclosed.Typing
@@ -539,6 +540,8 @@ import CaTTExp.Parametricity.InitParamNotCovariant
 import CaTTExp.Parametricity.BC2Cochains
 import CaTTExp.Descent.CocartLemmas
 import CaTTExp.Descent.DJOneTruncated
+import CaTTExp.Descent.DJLaxCounterexamples
+import CaTTExp.Descent.DJCocartLaxSlice
 -- F11f: HITs via INIT (notes/higher-inductive.md)
 import CaTTExp.HIT.DependentElim
 import CaTTExp.HIT.DirectedSquash
@@ -685,6 +688,7 @@ import CaTTExp.Binder.BrepLimExamples
 import CaTTExp.Binder.BrepCoh
 import CaTTExp.Binder.BrepCohExamples
 import CaTTExp.Binder.BrepCohDesExamples
+import CaTTExp.Binder.BrepUniY
 -- B.1 over BREP with BrepCoh: composite boundaries (ledger S52 (b3)).
 import CaTTExp.Binder.BrepInitCohExamples
 import CaTTExp.Binder.BrepInitCohComposite

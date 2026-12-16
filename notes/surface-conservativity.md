@@ -112,6 +112,7 @@ Fix a kernel, a relation ≈, a kernel context Γ and a dimension n.
 **Definition 2.2 (elaboration).** The same as Definition 2.1, but with Γ ∣ t′ ≈ t, and with t′ computed from the surface derivation.
 - This is what "trusted by verified conservativity" needs. The theorem is proved once. After that, a surface judgment about a kernel type is known to hold in every model of the kernel, and the elaborator never has to run.
 - The elaborator runs only if a kernel term is actually wanted, for instance for export. Its output needs no re-checking either, because the Agda theorem types it.
+- *[2026-12-16, ledger S62, `trust-policy.md`: the system's trust policy is now the de Bruijn criterion. Surface output is elaborated to kernel terms and checked by the kernel checker; the conservativity theorems here are kept as mathematics and as confidence, and no longer gate a surface feature.]*
 
 **Definition 2.3 (relative coherence EL).** EL(k) holds at Γ if the following holds for all parallel kernel k-terms u, u′ : A over Γ with Γ ∣ u ≈ u′: there are kernel (k+1)-terms e : u → u′ and e′ : u′ → u with e ≈ 1_u and e′ ≈ 1_{u′}. EL(0) is automatic for every relation used here, because parallel 0-terms are variables, and ≈-equal variables are equal.
 

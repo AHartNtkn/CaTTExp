@@ -122,3 +122,40 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 **Q6.3. Whether lax is the default marking.** The kernel has no default: an unmarked variable is lax.
 - *Option A: lax unless marked* (kernel reading). Most general; every ordinary pullback must mark both legs.
 - *Option B: pseudo unless written `lax`.* Ordinary limits need no marks; forgetting `lax` silently computes the pseudo limit, a different object. Parallel to Q3.1's M2.
+
+## 6.8 Full sub-objects (FULL-inv)
+
+*Added 2026-12-16 (ledger S64(c″); `notes/full-subobjects.md`).* No limit of this chapter is a full sub-object on a property of points. The full sub-object of the lax arrow object [⟦D¹⟧, Y] on the invertible arrows is not a marked cotensor of Y for any shape (`notes/full-subobjects.md` §1, Theorem 1; **Agda-checked**, `Descent/InvNotMarkedCotensor`). FULL-inv adds such sub-objects directly, as a comprehension of an object by an `inv` judgment at its points. It is the kernel's second binding former, beside BREP (§1.6).
+
+**Rule.** Let Γ ⊢ L : ⋆, and let Γ, x : ⊤ → L ⊢ c(x) be a cell term of dimension ≥ 2, that is, a cell inside some object, whose only variable besides Γ is the point x.
+```
+(FULL-form)   Γ ⊢ Full(L; x. c) : ⋆            Γ ⊢ ι : Full(L; x. c) → L
+
+(FULL-mark)   p inv-factors through ι (p = u ; v with v = ι, or v itself such a composite)
+              ⟹  c(p) inv
+
+(FULL-uni)    Γ ⊢ h : W → L      Γ, w : ⊤ → W ⊢ c(w ; h) inv
+              ⟹  ⟨h⟩ : W → Full(L; x. c),   ε_h : ι ∘ ⟨h⟩ ⇒ h  and  ε⁻_h,  both inv
+
+(higher)      for a k-cell α : h₀ ⇒ ⋯ between maps W → L whose boundary maps satisfy the
+              premise, ⟨α⟩ is a k-cell between the corresponding ⟨–⟩: ι is full on cells
+              (fully faithful at every level), in chapter 6's horn form
+
+(FULL-η)      f : W → Full(L; x. c)   ⟹   η_f : ⟨ι ∘ f⟩ ⇒ f  and  η⁻_f,  both inv
+```
+FULL-mark makes the premise of ⟨ι ∘ f⟩ in FULL-η derivable, so FULL-η is well formed. The premise of FULL-uni is a judgment in a context extended by one point variable w, the same kind of binder as BREP's Λ_Δ. Its conclusion is witnessed by invertible cells, with no definitional equality.
+
+**Instances.** (LIM-pt) is the case L = lim_Γ[γ] with c the cone cell at a `pt`-marked variable: lim^{pt}_Γ[γ] := Full(lim_Γ[γ]; x. λ_v ∘ x). In particular Inv(Y) := Full([⟦D¹⟧, Y]; x. λ ∘ x) is the full sub-object of invertible arrows. The object of cocartesian maps with all lax cells (Gepner–Heine's Fun^{oplax,cocart}) is Map^{cc}_C(E, E′) := Full(Map_C(E, E′); i. κ_i), with κ the mate comparison of chapter 9 (`notes/universe-classifiers.md` §3.1). The marked limit gives only its pseudo-cell version, Map^{cc,ps}.
+
+**Example.** In the walking 2-cell Y = (f ⇒ g : 0 → 1), the square (f, g, f ⇒ g) from 1₀ to 1₁ is a 1-cell of Inv(Y), and its filler is not invertible. It is not a 1-cell of the marked cotensor [J, Y] (`Descent/FullSubInvArrows`), and ⟨–⟩ lifts it (`Binder/FullExamples`, the 2-cell α).
+
+**Side condition and decision procedure.** FULL-form checks that c mentions only x among the binder's variables, and that c has dimension ≥ 2. FULL-uni's premise is an `inv` judgment, decided by chapter 3's syntax-directed clauses together with FULL-mark, whose pattern (a composite ending in ι, in any bracketing) is a syntactic match. Every coherence the rule builds (the composites w ; h and ι ∘ ⟨h⟩) has a pure, head-free pasting context and type, and heads occur only in its substitution. That is the head-free coherence-type restriction (thread "Forbid heads in coherence types", ledger number pending).
+
+**Semantics.** In Cat_ω, Full(L; x. c) is the full sub-ω-category of L on the objects x for which c(x) is invertible. A strict functor factors through a full sub-ω-category iff it does so on objects. The objects of Dⁿ ⊗ W are pairs of objects, so the universal property holds at every level through [⟦Dⁿ⟧, –]. Weak invertibility is stable under invertible cells and strict functors. The duality D_{2,3,…} fixes objects and 1-cells, so the dual of Full(L; x. c) is Full(L^D; x. c^D). FULL-inv makes no judgment a term, and its points are points of L, so it is not a classifier (§0.2).
+
+**Status.** Design: **adopted** 2026-12-16. Agda:
+- `Binder/Full`: full, ι, ⟨–⟩ on maps and cells, ε, ε⁻, η, η⁻ as binder heads beside BREP, with FULL-mark in the mark judgment (`fullMark`);
+- `Binder/FullExamples`: Inv(Y) over the lax limit of id_Y, ⟨ι⟩, ε, η, a non-invertible 2-cell lifted through ι, FULL-mark, and negatives;
+- `Descent/FullSemantic`: the universal property in locally posetal 2-categories at levels 0–2, with Inv(Y) and Map^{cc} as instances.
+
+Two gaps remain in the encoding. The premise is decided by a context-free sufficient check, because the binder interface's side condition does not see Γ, so a premise that needs a marked variable of Γ is rejected. And ε and η on cells, the inverse laws, and the substitution laws for this interface are not encoded. Both are ledger S64(c″).

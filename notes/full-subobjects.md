@@ -183,5 +183,6 @@ This is the familiar independence of replacement from Zermelo set theory: V_{ω+
 
 | Item | Content | Owner |
 |---|---|---|
-| S64(c″) | Adopt FULL-inv into spec §6 (new §6.8) and encode it as a kernel head in Agda (`Binder/`), with a semantic check that Inv(Y) and Map^{cc} are instances | thread requested from the coordinator (2026-12-16) |
+| S64(c″) | Adopt FULL-inv into spec §6 (new §6.8) and encode it as a kernel head in Agda (`Binder/`), with a semantic check that Inv(Y) and Map^{cc} are instances | **done 2026-12-16**: spec §6.8; `Binder/Full`, `Binder/FullExamples`, `Descent/FullSemantic` |
+| S64(c‴) | Complete the encoding: the premise needs the context's marks (a binder-interface change: `bside` receives Γ), ε/η on cells, the inverse laws, BinderLaws | this thread |
 | S64(c′), (e1), (e2), (e3) | closed as above | — |

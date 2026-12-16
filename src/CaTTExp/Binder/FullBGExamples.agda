@@ -51,7 +51,7 @@ open import CaTTExp.Gray.VarFull 𝕊₀ using (varFull)
 ccV : Old.Signature.Ctx 𝕊₀ → Old.Signature.Ty 𝕊₀ → TSet → TSet → Bool
 ccV Θ A St Su = endsOK Θ A ∧ (sameDownClosure Θ St Su ∧ (varFull Θ St ∧ varFull Θ Su))
 
-open import CaTTExp.Binder.FullBG 𝕊₀ (λ _ → true) coneShape ccV
+open import CaTTExp.Binder.FullBG 𝕊₀ (λ _ → true) coneShape ccV public
   using (𝕊; mark; sideD; module BC; module FC)
 
 open import CaTTExp.Binder.Signature
@@ -257,8 +257,9 @@ _ = refl
 _ : ok (tyOf Γd (intro one (arr (arr ⋆ one LY) (var 1) (var 2)) (var 3))) ≡ false
 _ = refl
 
--- ε is stated on maps only.
-_ : ok (tyOf Γc (eps one αTy (var 3))) ≡ false
+-- ε on a cell is its naturality cylinder (ledger S64(c⁗)(iii); more in
+-- CaTTExp.Binder.FullCellsExamples).
+_ : ok (tyOf Γc (eps one αTy (var 3))) ≡ true
 _ = refl
 
 -- The property cell may mention only the point x: the identity 2-cell

@@ -154,7 +154,7 @@ Later chapters extend the kernel by adding heads, families of heads indexed by s
 | Chapter | Head | Arity context Γ_h | Type A_h |
 |---|---|---|---|
 | 3 | `t⁻ˡ`, `t⁻ʳ`, `λ_t`, `ρ_t` (DES: the projections of the Inv scheme, §3.3), for t with `t inv` | (u, v, t : u → v) with t marked `inv` | v → u, v → u, t⁻ˡ ; t → id_v, t ; t⁻ʳ → id_u |
-| 3, 9 | `fill`, `ctr` (the projections of the Trunc_n scheme, §3.3, §9.1) | the parallel cells, resp. the object | the filler, resp. c → C |
+| 9 | `trinit_Δ`, `trpd_{Γ′}` (the witnesses of (T-init) and (O-pd), §9.1; `trunc n` is defined, so `fill` and `ctr` are no longer heads, S74) | Δ under T-init's side condition, resp. a pasting context Γ′ of dimension n | the filler u₀ → v₀ over P_{n+2}(μΔ), resp. P_{n+2}(⟦Γ′⟧) |
 | 6 | `colim_Γ`, the cocone components, `couni` | the diagram, with the cocone shapes | read as BREP instances, see below |
 | 9 | `glue^μ_Γ`, `gp^μ_Γ` and its cocartesian structure, and the DESC_{k} fillers, one family per finite context Γ and marking μ (§9.2) | γ (the diagram) followed by Desc^μ(Γ; γ) (for the fillers: two parallel cells of Fib(S) and θ) | ⋆; glue → colim^μ_Γ[γ]; the LIFT cells |
 

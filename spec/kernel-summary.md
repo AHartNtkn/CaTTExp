@@ -35,17 +35,18 @@ Only `coh` requires `⊢ps`. Every other diagram is a substitution out of an arb
 ## 4. Marks (ch. 3)
 
 - **Cell marks** `inv`, `ps`, declared on variables, read by (mark). `ps*` is a definition over `ps`.
-- **Object atoms** `trunc n`, `grpd_k`, `linv_p`: one syntax-directed judgment on object terms, one clause per object former, closed under `trunc n ⇒ trunc n′ (n ≤ n′), grpd_{n+1}`; `grpd_k ⇒ grpd_{k′} (k ≤ k′)`; `grpd_1 ⇒ linv_p`; `linv_p ⇒ linv_{p′} (p′ ≤ p)`. Objects are ordinary ω-categories already (two-tier), so there are no equational object marks, and no mark enters SC.
+- **Object atoms** `grpd_k`, `linv_p` (and `trunc n`, which since S74 is notation for a telescope, below §9): one syntax-directed judgment on object terms, one clause per object former, closed under `trunc n ⇒ trunc n′ (n ≤ n′), grpd_{n+1}`; `grpd_k ⇒ grpd_{k′} (k ≤ k′)`; `grpd_1 ⇒ linv_p`; `linv_p ⇒ linv_{p′} (p′ ≤ p)`. Objects are ordinary ω-categories already (two-tier), so there are no equational object marks, and no mark enters SC.
 - **(DES)** for `t inv`: t⁻ˡ, t⁻ʳ, λ_t, ρ_t with λ_t, ρ_t `inv`; **(DES-inv)**: t⁻ˡ, t⁻ʳ `inv`.
 - **(COH)**, one rule: a coherence has mark m iff its value has m in F(Δ, μ_γ), which is 𝔉(Δ) with inverses adjoined for `inv` arguments and cells into `grpd_k` objects inverted. Its decidable clauses: (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), exact for L by the top-row test. Clauses for formers: (LAM-inv) for Λ on cells, (FULL-mark) for FULL, the head marks of BREP's comparison cells, and chapter 8's comparisons A1, C1′, (a′) (§8).
 - **Evidence layer (§3.7).** `Γ ⊢ t inv by e`, with e built from `!`, inv-intro, `can` and (INV-clock); checked structurally. It exists because `inv` is not saturated.
-- **Schemes (§3.9).** Inv, Ps, Grpd_k, Trunc_n are built-in schemes (finite marked extensions over a generic cell, read coinductively), with generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′) and the witnessed intro (GRPD-intro) for Grpd_k and Trunc_n. A user scheme gets closure or entailment only from a checked certificate.
+- **Schemes (§3.9).** Inv, Ps, Grpd_k are built-in schemes (Trunc_n is defined, §9) (finite marked extensions over a generic cell, read coinductively), with generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′) and the witnessed intro (GRPD-intro) for Grpd_k and Trunc_n. A user scheme gets closure or entailment only from a checked certificate.
 
 ## 5. Heads (ch. 1 §1.6)
 
 | From | Heads |
 |---|---|
-| ch. 3, 9 | the projections of Inv (DES) and of Trunc_n (`fill`, `ctr`) |
+| ch. 3 | the projections of Inv (DES) |
+| ch. 9 | the witnesses of (T-init) and (O-pd), `trinit_Δ`, `trpd_{Γ′}` |
 | ch. 6 | `colim_Γ`, cocone components, `couni` (BREP terms once the review behind S37(e′) passes) |
 | ch. 9 | `glue^μ_Γ`, `gp^μ_Γ` with cocartesian structure, the DESC_k fillers |
 
@@ -77,7 +78,7 @@ A cocartesian fibration (CF-L) is a map with a left adjoint ℓ to `[⟦D¹⟧, 
 
 ## 9. h-levels (ch. 9 §9.1)
 
-`trunc n` is the scheme Trunc_n: (T-fill), (T-ctr) are its projections and (T-inv) is (OBJ-k) via `trunc n ⇒ grpd_{n+1}`. Closure: one principle (T-var, entailments, (T-lim), (O-init)) and per-scheme certificates (T-unit), (T-hom), (T-hom⁻), (T-init), (O-colim), (O-pd), (O-init-g).
+`trunc n` is **defined** (S74): `C : ⋆^{≤n}` is the telescope `(C : ⋆)^{grpd_{max(n+1,1)}}, fill_C : u₀ → v₀`, a filler of the universal parallel pair of level n + 1 over the finite limit P_{n+2}(C) (plus `ctr_C : ⊤ → C` at n = −2). (T-fill) at every level, (T-ctr), (T-inv) and (TRUNC-intro) are derived from it; ‖A‖_n is the INIT instance with `sq : u₀ → v₀` as a recursive constructor. Below, a clause concluding `trunc n` concludes a witness; only (T-init) and (O-pd) are not derived. Closure: one principle (T-var, entailments, (T-lim), (O-init)) and per-scheme certificates (T-unit), (T-hom), (T-hom⁻), (T-init), (O-colim), (O-pd), (O-init-g).
 
 ## 10. Not in the kernel
 

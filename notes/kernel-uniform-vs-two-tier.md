@@ -1,5 +1,7 @@
 # Uniform L or two-tier L as the proof-assistant kernel
 
+**Decision (Anthony, 2026-12-16): two-tier L is the kernel.** He had accepted uniform L on the understanding that 𝒦 forced it. It does not: 𝒦's homs Fun^lax(B, C) are ordinary ω-categories, so its theory is two-tier, and uniform L only adds models outside 𝒦 (§9). The spec was restated accordingly, and uniform L is archived in `uniform-l-alternative.md`. The analysis below was written before the decision and is kept as its record.
+
 *Comparison requested 2026-12-16 (thread "Compare uniform L and two-tier L as the kernel"), from recommendation 1 of an external review. The review proposed treating S49(g) and S58 as an architectural fork, with two-tier L as the kernel of the proof assistant and uniform L kept as a theoretical generalization. This note sets out what each option can and cannot do, with a worked example for every point the review raised. Statuses follow the spec's tags.*
 
 ## 0. Summary
@@ -60,7 +62,7 @@ The review's "Σ₁-complete" is the Q2 answer of `conjectures/answered/coherenc
 
 ### 2.3 coTr_n and colimit heads
 
-`unified-engine.md` §5.3 (review of Lemma U4.6) gives the cross-object counterexample on Cocone(Γ₀; X), Γ₀ = (α : g ⇒ g′ : w → x, f : x → y). The two orders of γα against q_f differ by a one-way mixed cell. That cell is cross-object, so it is directed in two-tier L too, and it is why (e′) needs the relative-coherence answer (EL and FULL hold on one-cut strong-Steiner computads, `conjectures/answered/gray-catt-relative-coherence-steiner-2026-12-14.md`). The only uniform-specific part is that V + S also needs `ord` on the apex c, because E13 rules out existence without it. With c `ord`, the two kernels agree.
+`unified-engine.md` §5.3 (review of Lemma U4.6) gives the cross-object counterexample on Cocone(Γ₀; X), Γ₀ = (α : g ⇒ g′ : w → x, f : x → y). The two orders of γα against q_f differ by a one-way mixed cell. (Update: PR 888 derives coTr_n in two-tier L for every pasting Γ and n, conditional on the pending review of E5 r5 §3, so the "open for Γ with 2-cells" below predates it.) That cell is cross-object, so it is directed in two-tier L too, and it is why (e′) needs the relative-coherence answer (EL and FULL hold on one-cut strong-Steiner computads, `conjectures/answered/gray-catt-relative-coherence-steiner-2026-12-14.md`). The only uniform-specific part is that V + S also needs `ord` on the apex c, because E13 rules out existence without it. With c `ord`, the two kernels agree.
 
 ### 2.4 dcoh_S at non-`ord` targets
 
@@ -205,3 +207,12 @@ The reviewer accepted that S58, S59(a) and coTr_n do not separate the kernels. T
 3. *The `ord` fragment first, for the runnable checker:* agreed, and already sent to that thread. With 8.1's staged kernel, that checker is also the v0.1 trusted kernel.
 
 **Updated summary.** On what developments can do and how they are checked, the two options coincide on the `ord` fragment, except for S61. On TCB size, A is strictly smaller until the F_V extension is built, and 8.1's staging gives E the same TCB in the meantime. What the option of uniform L buys is that statements stay valid in non-`ord` models, plus a decision rule: keep the V layer if S49(g) confirms it and S61 holds, and replace it as point 2(b) says if not.
+
+## 9. What uniform L's extra expressiveness buys (answer to Anthony, 2026-12-16)
+
+- *Models:* strict algebras whose objects interchange directedly (free V-algebras, the E13 loop model). None of them is 𝒦, and no weak class of this kind is defined.
+- *The spec's stated payoff* (old §2.3, "What uniform L adds"): objects that are themselves oriented categories. Those are not objects of 𝒦, and asking for "the category of oriented categories" as an object would be universe-like.
+- *Expressible statements:* directed Eckmann–Hilton, split marks, layering-sensitive lax functors. All are about non-`ord` objects, and no chapter 6–9 construction or planned development uses them. Lax-interchange structures such as duoidal categories are explicit data in either kernel.
+- *Theorems:* uniform L proves nothing that two-tier L does not, and two-tier L loses nothing true in 𝒦.
+
+On that evidence Anthony chose two-tier L.

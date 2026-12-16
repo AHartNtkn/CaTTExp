@@ -8,6 +8,8 @@
 
 ## 0. Answer
 
+*Update 2026-12-16 after the independent check (`notes/reviews/chapter8-brep-2026-12-16.md`) and the switch of the kernel to two-tier L (PR 938): see §7. Theorem N's proof is redone in ∞-groupoids (Set fails DESC), S1′ takes amendments (M1)–(M4), Lemma EP takes a triangle coherence, Prop. U passed, and Prop. P's disk-pair base case is repaired through chapter 6's cotensor. The spec now has tt and the unit row at ⊤ in place of GB-pt and the unit row at ⟦D⁰⟧.*
+
 Both halves of the review's alternative hold, in a precise sense.
 
 1. **A second judgment, or some primitive beyond BREP, is necessary (Theorem N, §2) [proved here; agda for a fragment].** No object term built without chapter 8's formers can be the residual A\C, C/A or A\ᵐC, and no unary representability statement (maps W → R are the W-data of a finite cone context over A, C) can define one. The proof is a cardinality bound in the 0-truncated model: every multimap-free former produces sets of size at most max(ℵ₀, |A|, |C|), while the residual at A = ℕ, C = Bool has the 2^ℵ₀ elements of ℕ → Bool. So option S2 of `one-sort-closed-structure.md` §3, read as "corollas and rows become INIT/REP instances in the unary judgment", is impossible for \ and /. What stays open is a unary *primitive* that is not a representability statement (an evaluation functor with its tower of functoriality cells), which is ledger S43(b)'s question (§5, S2′).
@@ -46,7 +48,7 @@ Chapter 9 §9.6 also uses "the unit row at ⊤" (weakening, (L, ⊤, R ▸ Z) �
 
 Write 𝒰 for the **multimap-free kernel**: chapters 1–7 and 9 without chapter 8's judgment and formers, and without the parts of chapter 9 that read them (BREP sources and targets that mention ⊗ or a cotensor [A, –] by an object A that is not a free object ⟦Θ⟧; §9.6's function sets; (×-out)).
 
-**Theorem N [proved here].** Let F be an object term of 𝒰 in context (A : ⋆, C : ⋆), or an object of 𝒰 defined by a representability statement in 𝒰's unary judgment (a BREP instance, possibly with bound part, whose cone target is a finite context over A and C). Then F is not equivalent to A\C, to C/A or to A\ᵐC in some model of the kernel (the Set model, at A = ℕ, C = Bool). In particular there is no derivation in the kernel of an equivalence F ≃ A\C for such F.
+**Theorem N [argument level; the proof below fails at step 1 (Set is not a model of DESC), repaired in §7.1 with ∞-groupoids].** Let F be an object term of 𝒰 in context (A : ⋆, C : ⋆), or an object of 𝒰 defined by a representability statement in 𝒰's unary judgment (a BREP instance, possibly with bound part, whose cone target is a finite context over A and C). Then F is not equivalent to A\C, to C/A or to A\ᵐC in some model of the kernel (the Set model, at A = ℕ, C = Bool). In particular there is no derivation in the kernel of an equivalence F ≃ A\C for such F.
 
 *Proof.*
 1. **The Set model.** Read the kernel in Set, regarded as an ω-category whose cells above dimension 1 are identities. It is a strict ω-category, so L's coherences exist (every V-relation holds when all 2-cells are identities). Every mark clause holds or is vacuous: `inv` on a coherence is an identity, every object is `grpd_k`, `ord` and `trunc 0`, every mixed cell is an identity, so every gap mark holds. Finite lax, pseudo and partially lax limits are ordinary finite limits. INIT for a positive Δ is the initial model of a finitary essentially algebraic theory: sources are finite limits and colimits of X and of fixed objects, targets are finite limits of X, of Hom_X(x, y) (an equality, a subsingleton) and of cotensors by free objects (the Set reflection of ⟦Θ⟧ is a point, so [⟦Θ⟧, X] = X), cell variables are equations. Such initial models exist in Set [recall: Adámek–Rosický, *Locally presentable and accessible categories*, 3.36]. DESC holds in Set, a topos. Chapter 8 holds too: Set is cartesian closed, the Gray tensor of discrete objects is ×, and both residuals are the function set. A1 and C1′ hold. So Set is a model of the whole kernel, and 𝒰's formers are read there by the constructions just listed.
@@ -66,6 +68,8 @@ So the multimap judgment is not the only conceivable way to add the residuals, b
 ## 3. S1′: BREP read in the multimap judgment
 
 ### 3.1 The two extensions
+
+*(Amended after the independent check: (M1)–(M4) in §7.2 restrict (E1)–(E2) and are needed for correctness.)*
 
 BREP (spec §9.3, `binder-representability.md` §1) keeps its rules. Two scope restrictions are lifted.
 
@@ -121,7 +125,7 @@ These hold under S1 (current) and under S1′.
 
 ### 4.1 Lemma EP: transporting a row along an equivalence
 
-**Lemma EP [argument level].** Let ρ be a row with H = (L, X, R ▸ Z), vertex v : (Φ_v ▸ X) at slot i, so r(x) = x ∘ᵢ v and B = (L, Φ_v, R ▸ Z), with all its (GB-cut) and (GB-dcut) instances. Let e : (Y ▸ X) and e′ : (X ▸ Y) be mutually inverse up to invertible cells θ : e′ ∘ e ≅ 1_Y and θ′ : e ∘ e′ ≅ 1_X. Put v′ := e′ ∘ v : (Φ_v ▸ Y) and let ρ′ be the row H′ = (L, Y, R ▸ Z) → B, r′(x′) = x′ ∘ᵢ v′. Then every (GB-cut_{ρ′,n}) and (GB-dcut_{ρ′,k}) goal is a derived term.
+**Lemma EP [argument level; step 3 needs the triangle coherence of (θ, θ′), §7.3].** Let ρ be a row with H = (L, X, R ▸ Z), vertex v : (Φ_v ▸ X) at slot i, so r(x) = x ∘ᵢ v and B = (L, Φ_v, R ▸ Z), with all its (GB-cut) and (GB-dcut) instances. Let e : (Y ▸ X) and e′ : (X ▸ Y) be mutually inverse up to invertible cells θ : e′ ∘ e ≅ 1_Y and θ′ : e ∘ e′ ≅ 1_X. Put v′ := e′ ∘ v : (Φ_v ▸ Y) and let ρ′ be the row H′ = (L, Y, R ▸ Z) → B, r′(x′) = x′ ∘ᵢ v′. Then every (GB-cut_{ρ′,n}) and (GB-dcut_{ρ′,k}) goal is a derived term.
 
 *Argument.*
 1. r′ = r ∘ e′* where e′*(x′) := x′ ∘ᵢ e′ : H′ → H, because planar substitution is associative (x′ ∘ᵢ (e′ ∘ v) = (x′ ∘ᵢ e′) ∘ᵢ v; if the kernel's composition is only associative up to a coherence, the two differ by an invertible cell, which is absorbed into the collars below).
@@ -142,7 +146,7 @@ This is the standard fact that a functor with a weak inverse is a weak equivalen
 
 ### 4.3 GB-probe
 
-**Proposition P [argument level].** The corolla p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) and the probe-pair row, with all cut instances, are derivable from: the pair, unit, left and right evaluation rows (with their cuts); INIT at level 0 for ⟦Δ⟧ = μ(Δ_Δ), ⟦Θ⟧ and ⟦Δ ⊗ Θ⟧; INIT's derived higher clause (spec §9.3) read through Lemma U4.5 of `unified-engine.md`; and boundary correction by (DES).
+**Proposition P [argument level; the independent check found that step 3 is the probe-pair row at disk pairs in another form, so this proves only the reduction to disk pairs; repaired base case in §7.4].** The corolla p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) and the probe-pair row, with all cut instances, are derivable from: the pair, unit, left and right evaluation rows (with their cuts); INIT at level 0 for ⟦Δ⟧ = μ(Δ_Δ), ⟦Θ⟧ and ⟦Δ ⊗ Θ⟧; INIT's derived higher clause (spec §9.3) read through Lemma U4.5 of `unified-engine.md`; and boundary correction by (DES).
 
 *Argument.* Write T for an arbitrary target object.
 1. **Elements of a right residual.** By the right row and the unit row, maps ⊤ → T/⟦Θ⟧ are maps ⟦Θ⟧ → T, and a k-cell between two of them is, by the cut instances at level k, a multimap (⟦Dᵏ⟧, ⟦Θ⟧ ▸ T) with the time slot first: an oplax k-cell between maps ⟦Θ⟧ → T.
@@ -208,3 +212,109 @@ Under S1 the corolla list goes from six (m, e^ℓ, e^r, e^m, p, pt) to five (m, 
 - **S40(f)** exactness for the whole of S1′ (instances with multimap entries that are not chapter 8 formers): part of BREP's existence/exactness question (B17).
 - **S2′** a unary evaluation-tower presentation of the residuals: depends on ledger S43(b) (owner UFREE). Not needed by S1′.
 - Prop. P step 4: check that T_n's boundary templates agree with the iterated cylinders' (otherwise it rests on Conjecture U4.6-L at Δ ⊗ Θ, already in the outbox under S37(e′)).
+
+---
+
+## 7. Repairs after the independent check (2026-12-16; kernel now two-tier L)
+
+The check (`notes/reviews/chapter8-brep-2026-12-16.md`, thread "Check chapter 8 as BREP instances") passed Lemma R with amendments, Lemma EP with one amendment, and Prop. U. It failed Theorem N's step 1 and Prop. P's step 3. Since PR 938 the kernel's core is **two-tier L** (inner interchange strict, directed only across objects); everything below is stated for it. Lemma R, Lemma EP and Theorem N's repair do not depend on the choice; Prop. P's template step does.
+
+### 7.1 Theorem N in ∞-groupoids (S40(g)) [argument level]
+
+**Statement.** As in §2, with "some model of the kernel" now the model 𝒮 of ∞-groupoids, and with the scope of §7.1.3: F is an object term of 𝒰 over (A, C), or an object defined in 𝒰 by a **cone-shaped** representability statement (a BREP instance in the unary judgment). Then F ≄ A\C, C/A, A\ᵐC in 𝒮 at A = ℕ, C = Bool. Relative to: soundness of two-tier L in a weak model whose cells are all invertible (ledger E11; the comparison Mod(𝕋_L)[W_L⁻¹] ≃ 𝒪 of `semantics-gaps.md` contains the (∞,1)-categories).
+
+*Proof.*
+1. **The model 𝒮.** ∞-groupoids, read as an ω-category whose cells above dimension 0 are all invertible. Chapter 8 reads as in Set: ⊗ is ×, both residuals are the mapping space, the gap marks, A1 and C1′ hold because every cell is invertible. A free object ⟦Θ⟧ is contractible (the free ∞-groupoid on a contractible computad). DESC holds: 𝒮 is an ∞-topos, every map into an ∞-groupoid is cocartesian, and DESC-tr is the classification of n-truncated families by the (n+1)-type of n-types. INIT holds: 𝒮 is presentable and the positivity conditions give an accessible forgetful functor creating limits. Marks: `inv` holds of every cell; `grpd_k`, `trunc n` and `iord` are read as stated; `ord` holds where it is derived. Two-tier L: every directed cell is invertible, so both tiers are interpreted once L is sound in weak models (the relative clause above). Set fails here because DESC fails in Set (spec §9.2: ΩS¹ ≄ ℤ in Set; `Descent/InitNotDesc`), which the first version missed.
+2. **The bound.** Let 𝒞 be the ∞-groupoids of **countable homotopy type**: countably many components and countable homotopy groups at every base point (the ℵ₁-compact objects of 𝒮 [recall: HTT §5.4.1–5.4.2]). 𝒞 is closed under finite limits (long exact sequences), countable colimits and truncation. By induction on 𝒰's formers every object term over (A, C) with A, C ∈ 𝒞 lies in 𝒞:
+   - finite lax, pseudo and partially lax limits are finite limits in 𝒮;
+   - ⟦Θ⟧ is contractible;
+   - μΔ for a finitary positive Δ with parameters in 𝒞 is the colimit of an ω-chain of finite limits and colimits of objects of 𝒞 (the free algebra of an ω-accessible monad on a countable object), so it is in 𝒞; a BREP instance with both parts nontrivial is a finite limit evaluated at such a μΔ;
+   - DESC's glue is the total space of a family with fibres in 𝒞 over a base in 𝒞, which is in 𝒞 (long exact sequence of the fibration, countable union over components);
+   - a cone-shaped representability statement defines an object whose points are the ⊤-data of a finite cone context over objects of 𝒞, a finite limit.
+3. **The residual.** In 𝒮, A\C is Map(A, C). Map(ℕ, Bool) is discrete with 2^ℵ₀ components, while every object of 𝒞 has countably many. So no equivalence. ∎
+
+**Agda.** `NoUnaryResidual` stays a correct shadow: its codes (0, 1, +, ×, initial algebras of polynomial functors, with discrete parameters) denote discrete objects, the same in Set and in 𝒮, and the module checks the count for them. Its header now says the model is 𝒮 and the module covers the 0-truncated part.
+
+**7.1.3 Scope.** Theorem N excludes cone-shaped representability (apex W). It does not exclude a unary rule with W in a source beside a fixed object, such as the old (exp): maps W → [A, C] ≃ maps A × W → C. That is a unary primitive for A\ᵐC and it works (it was a kernel rule before F8 was derived, spec §9.6). For the lax residual the analogue needs a primitive ⊗ in the unary judgment, whose own universal property is again two-argument. So §5 gains **S2″**: unary rules with W under × or under a primitive ⊗ beside a fixed object; for A\ᵐC this is (exp), for A\C it is S2′'s question in another form. The conclusion "some primitive with a two-argument universal property is necessary" stands.
+
+### 7.2 S1′ amendments (S40(h))
+
+- **(M1) Variance of cone-target entries (needed for correctness).** In a multimap entry of a cone target: each bound sort Xᵢ occurs only in the output, under the target condition; the sources are Xᵢ-free apart from the apex block; the apex block Φ occurs exactly once, as one consecutive block of inputs, never in an output; Φ may be empty. Without the first clause a target like (X, Φ ▸ C) is contravariant in the model and its limit over models is the value at a terminal model, so Λ/β/η would be unsound. The empty apex is used by Lemma R for the unit row inside L, R: ( ▸ L\(Z/R)) ≃ (L, R ▸ Z).
+- **(M2) Gap marks in Δ.** Bound contexts may carry gap marks on multimap entries, carried to the generic model by BREP-mark. (×-out)'s μ(X, m : (A, W ▸ X) mix(A|W)) needs this. Sound because, by C1′, its models are the models of μ(X, m : A × W → X).
+- **(M3) Time slots curried into the target.** Lemma R step 3 covers a slot after the row's input (it goes into the apex). A slot in a gap left of the input is curried into the target (as ⟦Dᵏ⟧\(…)), and the (GB-dcut) goal becomes a level-0 factorization through INIT into a residual with prescribed faces u^±: factor to d₀ := rec(b), connect d₀'s faces to u^± by the n = 1 cut (uniqueness), and correct the boundary with §8.3's `glue` collars. Step 2's commutation of r with currying at other slots is BREP's naturality in W, (C1); the row's vertex is a 0-cell, so no interchange is used, and the argument is the same under two-tier L.
+- **(M4) Status and wording.**
+  - Under S1′ the cuts at n ≥ 1 are *derived* only as far as BREP's higher clauses and (C1)–(C4) are (S52(b): Proposition B.1 is proved at level 0, the higher levels are a sketch). Soundness is unchanged. So adopting S1′ ties derivability of chapter 8's cuts to S52(b).
+  - (E1) is not only a lifted scope restriction of a limit rule: residuals are not limits, and their content is Gray closedness, the fact the S1 rows assert. The unification is at the level of the schema (Hermida's representable multicategories).
+  - Under S1′, A1 changes kind: an `inv` clause on the derived map I → lim_ε, listed with C1′ as a mark-judgment clause (§3.5).
+  - (E2) sources: entries such as (X, X ▸ X) (a Gray monoid) have X ⊗ X in the source. §9.3's "⊗ with fixed objects" does not cover that; admit it explicitly (⊗ preserves filtered colimits in each variable, so the diagonal preserves sifted colimits and the source is accessible).
+
+With (M1)–(M4), §3.2's instance table and Lemma R pass at argument level (check §2). Decidability: the cone-target check is syntactic once (M1) is stated.
+
+### 7.3 Lemma EP with the triangle coherence
+
+Step 3's comparison r′(c′) ⊨ b restricts on the boundary to a′ composed with the loop formed by u′ ∘ θ ∘ e′ and u′ ∘ e′ ∘ θ′, which is the identity only if (θ, θ′) satisfy the triangle identity. Repair: first **adjointify** the equivalence: keep θ and replace θ′ by θ″ := the composite of θ′⁻¹-whiskered, θ-whiskered and θ′ cells (the standard half-adjoint construction; the inverses come from (DES)), which satisfies θ e′ ≅ e′ θ″ by a 3-cell built from L's coherences in the hom. At level n the same is done one dimension up, using the level-(n−1) triangle cell. Then step 3 runs with (θ, θ″) and the comparison restricts to a′ exactly. Nothing here reads interchange across objects; it holds under two-tier L. Prop. U is unaffected (it only applies Lemma EP).
+
+### 7.4 Prop. P′: the disk-pair base case through chapter 6's cotensor (S49(f)′) [argument level]
+
+The check showed that step 3 of Prop. P is the probe-pair row at disk pairs in disguise: unrolling INIT and the rows alternates (⟦Dᵐ⟧, ⟦Dⁿ⟧ ▸ T) ↔ (⟦Dⁿ⟧, ⟦Dᵐ⟧ ▸ T) and never reaches cells of T, and Lemma U4.5 supplies the identification only in the strict model. The repair reads the cells through **chapter 6's lax cotensor**, a limit whose higher clauses are stated in plain cells of T, and uses chapter 8 only at level 0.
+
+Fix m, n ≥ 0 and T. Put L_n := lim_{(Dⁿ)°}(const T), chapter 6's lax cotensor (§6.5).
+
+1. **Level-0 identification (time-slot reading).** For every object W, a multimap (W, ⟦Dⁿ⟧ ▸ T) is a lax n-cell between maps W → T (spec §8.1: a time slot at the rightmost gap of a unary multimap is an ambient cell), and an ambient n-cell between maps W → T is, up to the unit coherences of L, a cone with apex W over const T of shape (Dⁿ)° (chapter 5, §5.4.1; the cone over a constant globe is a pasting context, where FULL and EL hold). By L_n's universal property at level 0 this is a map W → L_n. The check agreed that this level-0 step goes through (its §3.3 (i)); spec §8.4 already asserts it ("all three represent the same functor").
+2. **Object equivalence.** Step 1 for all W, with the right row (Φ ▸ T/⟦Dⁿ⟧) ≃ (Φ, ⟦Dⁿ⟧ ▸ T) on one side and L_n's `uni` on the other, gives maps T/⟦Dⁿ⟧ ⇄ L_n (the images of the two identities). Their composites correspond to the identity data, so by uniqueness (the n = 1 cut of the right row, resp. `uni` at level 1) they are connected to the identities by invertible cells. So T/⟦Dⁿ⟧ ≃ L_n as objects, and by Lemma EP (§7.3 form) maps and cells into the one transport to the other at every level.
+3. **INIT on ⟦Dᵐ⟧ into L_n.** (⟦Dᵐ⟧, ⟦Dⁿ⟧ ▸ T) ≃ (⟦Dᵐ⟧ ▸ T/⟦Dⁿ⟧) (right row) ≃ (⟦Dᵐ⟧ ▸ L_n) (step 2) ≃ Dᵐ-models in L_n (INIT, ⟦Dᵐ⟧ = μ(Δ_{Dᵐ})).
+4. **Cells of L_n are cylinder data in T.** A Dᵐ-model in L_n is a point of L_n for each object of Dᵐ and a k-cell of 𝒦(⊤, L_n) for each k-cell of Dᵐ. By chapter 6's horn form (§6.2), a k-cell of 𝒦(⊤, L_n) with given boundary is the Tr_k data over the constant (Dⁿ)° diagram with apex ⊤, which are plain cells of T. This step reads cells of L_n by L_n's own rule, never through chapter 8's rows, which is why the alternation of Prop. P step 3 does not arise.
+5. **Assembly.** The family of step 4, indexed by the cells of Dᵐ, is a substitution of the context assembled from the Tr_k(const; ⊤), relative to their shared faces, after boundary correction by the invertible cells of INIT's and `uni`'s β (composites of whiskered invertible cells, as in Prop. B.1 step 1). Its generators are the pairs (a, b) of cells of Dᵐ and Dⁿ, as in T_m's Dᵐ ⊗ Dⁿ (spec §5.3.2). **Template agreement:** if the boundary templates of the assembled context and of T_m's Dᵐ ⊗ Dⁿ agree up to entry order, the two contexts are the same and the family is a (Dᵐ ⊗ Dⁿ)-diagram in T. Otherwise they are two contexts with the same strict image in one object, and under two-tier L the comparison is **Conjecture U4.6-L** (FULL and EL) at these contexts (ledger S37(e′); partially answered). Both are cylinder contexts of globes, strong Steiner (Steiner 2004; Ara–Maltsiniotis [recall]).
+6. **Conclusion.** (⟦Dᵐ⊗Dⁿ⟧ ▸ T) ≃ (Dᵐ ⊗ Dⁿ)-diagrams in T (INIT). With steps 3–5, (⟦Dᵐ⟧, ⟦Dⁿ⟧ ▸ T) ≃ (⟦Dᵐ⊗Dⁿ⟧ ▸ T) for every T. p_{Dᵐ,Dⁿ} is the image of the generic diagram at T := ⟦Dᵐ⊗Dⁿ⟧, and the probe-pair row at (Dᵐ, Dⁿ) is restriction along it, an equivalence by Prop. P step 6's argument. Higher cut instances: each link is an equivalence at all levels (the right row's cuts, Lemma EP for step 2, INIT's higher clause for steps 3 and 6, L_n's horn form at all levels for step 4), and the composite's lifts come from Lemma EP step 3. ∎
+
+With Prop. P steps 1–2 and 4–6 (which the check passed as a reduction to disk pairs), GB-probe is derived at every (Δ, Θ), relative to: the time-slot reading at level 0; chapter 6's horn form at every level (stated for every Γ; built in Agda for globular Γ of dimension ≤ 1 at every n, ledger S27(e′)); and template agreement or U4.6-L in step 5 here and step 4 of Prop. P. **Fallback (check §3.3 (ii)):** under S1′, state "⟦Dᵐ ⊗ Dⁿ⟧ → ⟦Dᵐ⟧ ⊗ ⟦Dⁿ⟧ is `inv`" as one coincidence scheme beside A1 and C1′.
+
+### 7.5 What the spec takes now
+
+- **Taken (passed the check):** tt : ( ▸ ⊤) and the unit row at ⊤ replace GB-pt and the unit row at ⟦D⁰⟧ in spec §8.2–8.3, §1.6; pt and the ⟦D⁰⟧ row are derived (Prop. U with Lemma EP as in §7.3). The Agda `Gray/Biclosed` still encodes pt at ⟦D⁰⟧ (equivalent by Prop. U).
+- **Waiting on the re-check of §7:** GB-probe at general shapes (§7.4), S1′ (§3 with §7.2).
+
+### 7.6 Open items (owner: this thread)
+
+- **Re-check of §7.1, §7.3, §7.4** (independent). Requested.
+- **S40(g)** done in §7.1 at argument level, relative to weak soundness of L (E11).
+- **S40(h)** done in §7.2; goes into S40(e)'s spec text.
+- **S49(f)′** §7.4; template agreement in step 5 (and Prop. P step 4) to be checked against T_m's templates, else U4.6-L.
+- **S49(f) Agda:** move `Gray/Biclosed`'s unit corolla to a point of ⊤ (needs a ⊤ formula in `Fm`, or the `OneTop` ⊤ through `Binder/Multimap`).
+- **S2″** recorded (§7.1.3); its A\C case is S2′, depending on S43(b).
+
+### 7.7 Prop. P″: the disk-pair base case without the object equivalence (S49(f)″) [argument level]
+
+The re-check (addendum to `notes/reviews/chapter8-brep-2026-12-16.md`) passed §7.1, §7.3 and §7.4 at level 0, and found step 2 of §7.4 circular for n ≥ 1: the cell T/⟦Dⁿ⟧ → L_n → T/⟦Dⁿ⟧ ≅ 1 and the n = 1 cut's ball are two-slot multimaps (T/⟦Dⁿ⟧, ⟦Dⁿ⟧, ⟦D¹⟧ ▸ T), and building them from L_n's Tr₁ data is the disk-pair claim at (n, 1). Step 6's higher cuts used step 2. The repair drops step 2 and reduces every level to level 0 at another target.
+
+1. **Level 0, for every target.** For every object T: (⟦Dᵐ⟧, ⟦Dⁿ⟧ ▸ T) is, by the time-slot reading with W := ⟦Dᵐ⟧ (§7.4 step 1), a cone with apex ⟦Dᵐ⟧ over const T of shape (Dⁿ)°, i.e. a map ⟦Dᵐ⟧ → L_n(T); by INIT a Dᵐ-model in L_n(T); by L_n(T)'s horn form, cylinder data in T; by assembly (§7.4 step 5) and INIT on ⟦Dᵐ ⊗ Dⁿ⟧, a map ⟦Dᵐ ⊗ Dⁿ⟧ → T. Write Φ_T : (⟦Dᵐ⊗Dⁿ⟧ ▸ T) → (⟦Dᵐ⟧, ⟦Dⁿ⟧ ▸ T) for restriction along p, and Ψ_T for the composite of the steps just listed, in the other direction. Each step is a level-0 universal property (time-slot reading, lim's Λ/β, INIT's rec/β, uni in horn form) or a boundary correction by invertible cells, so Ψ_T Φ_T ≅ 1 and Φ_T Ψ_T ≅ 1 at level 0 (the β cells, and J2/η for uniqueness).
+2. **Naturality in T.** Every step is natural in the target up to invertible cells: postcomposition with g : T → T′ sends cones to cones and models to models (lim's (C1)-type naturality, INIT-J2's rec_{σ;g} ≅ rec_σ ; g), and boundary corrections are whiskered along g. So Φ and Ψ commute with postcomposition up to invertible cells, coherently (the cells are composites of β's whiskered along g).
+3. **Higher levels as level 0 at another target.** A (GB-dcut) instance of the probe-pair row at level k has its time slot at gap 0 or gap 1 of H = (⟦Dᵐ⊗Dⁿ⟧ ▸ T), hence at gap 0 or gap 2 of B = (⟦Dᵐ⟧, ⟦Dⁿ⟧ ▸ T); a planar cut never puts it between the pair. At gap 2, the right row curries it into the target: (⟦Dᵐ⟧, ⟦Dⁿ⟧, ⟦Dᵏ⟧ ▸ T) ≃ (⟦Dᵐ⟧, ⟦Dⁿ⟧ ▸ T/⟦Dᵏ⟧), and the same on H. At gap 0 the left row gives target ⟦Dᵏ⟧\T. The prescribed boundary u^± becomes prescribed images under the face maps T/⟦Dᵏ⟧ → T/⟦Dᵏ⁻¹⟧ (restriction along ⟦s⟧, ⟦t⟧). A (GB-cut) instance at level n with an invertible n-ball is the same with ⟦Dⁿ⟧ curried and the `inv` mark read by currying (§8.1).
+4. **The relative correspondence.** By step 2 applied to the face maps, Φ_{T/⟦Dᵏ⟧} and Ψ_{T/⟦Dᵏ⟧} commute with the faces up to invertible cells. So given b at target T/⟦Dᵏ⟧ and a lift u^± of its faces, Ψ(b) has faces connected to u^± by invertible cells, and the `glue` collars (§8.3) correct its boundary to u^± exactly; this is d. The comparison r(d) ⊨ b is the level-0 cell Φ Ψ b ≅ b at target T/⟦Dᵏ⟧, pasted with the collar images.
+5. **ε coinductively.** The comparison of step 4 is itself a level-(k+1) goal relative to its boundary, and is obtained by step 3–4 at target T/⟦Dᵏ⁺¹⟧. Each level uses only level 0 at a new target, so the construction is a coinductive family indexed by the level, with no level depending on a higher one. ∎
+
+No step builds a two-slot multimap from L_n's data at a higher level, so the circularity found by the re-check does not arise: the only two-slot multimaps used are the given b and the targets' residuals, handled by the left and right rows.
+
+**Step 5 of §7.4 (template agreement) and R1's one-cut class.** Theorem 6.6 of `conjectures/answered/gray-catt-relative-coherence-steiner-2026-12-14.md` gives EL and FULL for L on contexts that are one-cut extensions of a graph B: every positive-dimensional variable outside B has its 0-source in U and its 0-target in V for a fixed partition B₀ = U ⊔ V with no edge from V to U, and F of the context is strong Steiner on the declared variables. For Dᵐ ⊗ Dⁿ take B the 1-skeleton:
+- **m ≤ 1 or n ≤ 1: one-cut.** For m = 1, n ≥ 2 the cells of dimension ≥ 2 are i ⊗ b ((i,0) → (i,1)) and a ⊗ b ((0,0) → (1,1)); U = {(0,0), (1,0)}, V = {(0,1), (1,1)} works, and the 1-cells (0,j) → (1,j) and (i,0) → (i,1) never go from V to U. The case n = 1 is the mirror; m or n = 0 is a globe. So the fallback is **proved** for these pairs, and step 5 holds there whether or not the templates agree.
+- **m, n ≥ 2: not one-cut.** Write c : x → x′ for a 1-cell and d a 2-cell of Dⁿ with 0-source and 0-target x, x′, and likewise y, y′ in Dᵐ. The cell (a 2-cell of Dᵐ) ⊗ x′ has 0-target (y′, x′) and 0-source (y, x′), while y ⊗ d has 0-source (y, x) and 0-target (y, x′). So (y, x′) is the 0-target of one cell of dimension ≥ 2 and the 0-source of another, which puts it in both V and U. These pairs are an instance for the U4.6-L line (ledger S37(e′)), unless the templates agree up to entry order.
+
+**Status.** Prop. P″ at argument level; re-check requested. Until it passes, GB-probe at disk pairs stays a kernel rule (the reduction from all shapes to disk pairs passed). For m, n ≥ 2 step 5 additionally needs template agreement or U4.6-L. Fallback: the coincidence scheme (§7.4, check §3.3 (ii)).
+
+### 7.8 Outcome for GB-probe (S49(f)‴): it is the kernel's mixed-cell primitive
+
+Addendum 2 of the review found that Prop. P″'s level-0 ε, an invertible cell Φ Ψ b ≅ b in (⟦Dᵐ⟧, ⟦Dⁿ⟧ ▸ T), is a two-slot cell (⟦Dᵐ⟧, ⟦Dⁿ⟧, ⟦D¹⟧ ▸ T), and nothing in the kernel produces it: the time-slot reading covers one slot, and step 5's coinduction defers the cell forever. This is the third repair in which the same cell reappears. The diagnosis:
+
+- **The missing cell is the level-1 time-slot reading.** Every route to a (Dᵐ ⊗ Dⁿ)-cell of T from two independent cells passes through a two-input multimap applied to two higher cells. The kernel has no rule for that except the probe-pair row: (MIX-intro)'s sq(t; a, b) reads it "through the probe-pair row at ⟦D¹ ⊗ D¹⟧" (spec §8.1), and the comparison j : ⟦Dᵐ⊗Dⁿ⟧ → ⟦Dᵐ⟧ ⊗ ⟦Dⁿ⟧ that the review's repair (ii) would mark `inv` needs the same cells (m applied to two generic cells), so j is not available either.
+- **So GB-probe at disk pairs is not a one-sort leftover.** It is the kernel's mechanism for mixed (Gray) cells. S49(f) treated it as a candidate leftover; the evidence of §7.4–7.7 and the three checks says it is load-bearing.
+- **Semantically there is no gap.** In any model where multimaps are Map(X₁ ⊗ … ⊗ Xₙ, Z) for an associative ⊗, the level-0 reading for all W gives every level, since (W ⊗ Dⁿ) ⊗ D¹ is again W′ ⊗ D¹. So a countermodel showing the cell underivable (the review's move (b)) must read multi-slot types non-associatively, i.e. leave the planar-multicategory semantics the judgment is designed for. That is why the cell is plausibly underivable syntactically and harmless semantically.
+
+**The equivalent one-index form (a′).** The level-0 reading gives a canonical map κ_n : T/⟦Dⁿ⟧ → L_n(T) = lim_{(Dⁿ)°}(const T) (the reading applied to e^r : (T/⟦Dⁿ⟧, ⟦Dⁿ⟧ ▸ T)). The clause "κ_n `inv`" says chapter 8's residual by a disk is chapter 6's lax cotensor, which spec §8.4 asserts and which is derivable only at level 0. With it, §7.4's step 2 is given rather than circular, and §7.4 derives the probe-pair row at every disk pair, unconditionally when min(m, n) ≤ 1 (one-cut, §7.7) and relative to template agreement or U4.6-L when m, n ≥ 2; Prop. P then gives every (Δ, Θ) under the same condition. (a′) is indexed by n alone, against GB-probe's pairs (Δ, Θ), and it has A1's form (an `inv` clause on a canonical comparison).
+
+**Decision, by the evidence.**
+- The kernel keeps GB-probe for now. Replacing it by (a′) would make the kernel weaker at m, n ≥ 2 until the template-agreement / U4.6-L instance is settled, and standard 4 (most general until a concrete reason) argues against a conditional weakening.
+- Spec §8.4's claim that C/⟦Θ⟧ and chapter 6's lax cotensor "represent the same functor" is corrected: they agree at level 0 by derivation, and at higher levels through the probe-pair row (equivalently (a′)).
+- Once the Dᵐ ⊗ Dⁿ (m, n ≥ 2) comparison is settled, (a′) replaces GB-probe: one scheme indexed by n, with every probe derived.
+- The underivability question (b) stays recorded, low priority (owner this thread). It is not posed to researchers: it is a question about this kernel's syntax, which cannot be stated without the project's rules (rule 2's self-containment), and the semantic remark above shows it carries no mathematical content beyond that.
+
+**S49(f) final state.** GB-pt and the unit row at ⟦D⁰⟧: removed (spec, Prop. U). GB-probe: kept, as the mixed-cell primitive, with a recorded one-index replacement (a′) pending the m, n ≥ 2 comparison. The inv mode at slots: closed 2026-12-15.

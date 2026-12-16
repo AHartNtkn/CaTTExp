@@ -3,7 +3,8 @@
 -- signature with binders (CaTTExp.Binder.Pasting's embTy, embTm,
 -- embCtx): the operations plain CaTT's side condition is made of
 -- commute with the embedding, so the binder kernel's `cattSide` agrees
--- with pure CaTT's on embedded syntax (`cattSide-pure`). Facts proved
+-- with pure CaTT's on embedded syntax (`cattSide-pure`; embedded
+-- syntax is head-free, `headFree-p`). Facts proved
 -- for pure CaTT's side condition (CaTTExp.Derived) thus transfer to
 -- every binder signature.
 ------------------------------------------------------------------------
@@ -74,6 +75,28 @@ tgtVars-p i (Γ P.▸ A P.▸ _) rewrite dim-p A | len-p Γ | tgtVars-p i Γ | d
 ∂⁺-p : ∀ Γ → ∂⁺ (embCtx Γ) ≡ P.∂⁺ Γ
 ∂⁺-p Γ rewrite dimCtx-p Γ = tgtVars-p _ Γ
 
+-- Embedded syntax is head-free (no binder, no bound variable).
+mutual
+  bfTy-p : ∀ A → NT.bfTy (embTy A) ≡ true
+  bfTy-p P.⋆ = refl
+  bfTy-p (P.arr A t u) rewrite bfTy-p A | bfTm-p t | bfTm-p u = refl
+
+  bfTm-p : ∀ t → NT.bfTm (embTm t) ≡ true
+  bfTm-p (P.var i)     = refl
+  bfTm-p (P.coh Γ A σ) rewrite bfCtx-p Γ | bfTy-p A | bfSub-p σ = refl
+  bfTm-p (P.cst ())
+
+  bfCtx-p : ∀ Γ → NT.bfCtx (embCtx Γ) ≡ true
+  bfCtx-p P.ε = refl
+  bfCtx-p (Γ P.▸ A) rewrite bfCtx-p Γ | bfTy-p A = refl
+
+  bfSub-p : ∀ σ → NT.bfSub (embSub σ) ≡ true
+  bfSub-p P.⟨⟩ = refl
+  bfSub-p (σ P.,ₛ t) rewrite bfSub-p σ | bfTm-p t = refl
+
+headFree-p : ∀ Δ A t u → NT.headFree (embCtx Δ) (embTy A) (embTm t) (embTm u) ≡ true
+headFree-p Δ A t u rewrite bfCtx-p Δ | bfTy-p A | bfTm-p t | bfTm-p u = refl
+
 cattSide-pure : ∀ Δ A t u → NT.cattSide (embCtx Δ) (embTy A) (embTm t) (embTm u) ≡ P.cattSide Δ A t u
 cattSide-pure Δ A t u
-  rewrite fvTmTy-p t A | fvTmTy-p u A | varsCtx-p Δ | ∂⁻-p Δ | ∂⁺-p Δ = refl
+  rewrite headFree-p Δ A t u | fvTmTy-p t A | fvTmTy-p u A | varsCtx-p Δ | ∂⁻-p Δ | ∂⁺-p Δ = refl

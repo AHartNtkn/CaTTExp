@@ -36,3 +36,4 @@ The answered rounds of the same lines (in `../answered/`) are unchanged. The thr
 | Retired prompt | Reason |
 |---|---|
 | `generic-cell-characterization-of-truncation.md` | S51(d): Q1 and Q2 were proved in house (`grpd-locality.md` §9.3′) and independently checked, so (GRPD-intro)/(TRUNC-intro) were adopted without the answer; Q3 changes no rule. |
+| `weak-models-directed-interchange-every-level.md` (S49(g): a weak notion of directed interchange at every level and whether V is its sound profile) | none: moot since the kernel switched to two-tier L on 2026-12-16 (`../../kernel-uniform-vs-two-tier.md`, `../../uniform-l-alternative.md`) |

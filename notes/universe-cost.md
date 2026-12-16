@@ -12,11 +12,11 @@ A universe 𝒰 does three jobs (`universe-free-principles.md` §1): families by
 | Families over a finite shape (circle, graph, ⟦Γ⟧) given fibre by fibre | recursion into 𝒰 | **recovered** | DESC₀ on the shape's colimit presentation | §1 |
 | ℕ-indexed (or W-type-indexed) families whose step is covariant: Aⁿ, A^{⊗n}\B, Ωⁿ(X, x), lists of length n | recursion into 𝒰 | **recovered** | INIT with a sort over the base, fibres by Lambek + DESC over a set | §2.1 |
 | ℕ-indexed families whose step uses the previous fibre contravariantly: Tₙ₊₁ = Tₙ\Tₙ, Dₙ₊₁ = Dₙ\B | recursion into 𝒰 | **lost** (large elimination) | no rule; a candidate rule is sketched, not proposed | §2.2 |
-| The Yoneda lemma | Hom(y a, F) ≃ F(a) | **recovered, fibrational form** | DJ_L (covariant); contravariant form open | §3.1 |
+| The Yoneda lemma | Hom(y a, F) ≃ F(a) | **recovered, fibrational form** | DJ_L (covariant); contravariant form by the duality D_{2,3,…} over two-tier L (`two-tier-redecisions.md` §1.5) | §3.1 |
 | The hom functor as one object | Hom : C^op × C → Set | **recovered, as a fibration** | the lax cotensor [⟦D¹⟧, C] → C × C | §3.2 |
 | Yoneda fully faithful | y : C → [C^op, Set] f.f. | **recovered, fibrational form** | maps of fibrations b ↓ C → a ↓ C over C are Hom(a, b), from DJ_L | §3.2 |
 | The Yoneda embedding as a map, presheaf categories as objects | y : C → P(C), P(C) : ⋆ | **lost** | P(C) is large; no object of sets | §3.3 |
-| Small classifiers: the groupoid of finite sets, of n-element sets | (subobject of 𝒰) | **recovered as objects**; the classifying property is a theorem to prove | ∐ₙ BΣₙ by INIT with cells under `grpd` | §4 |
+| Small classifiers: the groupoid of finite sets, of n-element sets | (subobject of 𝒰) | **recovered as objects**, and they classify (sketch, `universe-classifiers.md` §1) | ∐ₙ BΣₙ by INIT with cells under `grpd` | §4 |
 | Set, Grpd, Grp, Cat_n as objects | 𝒰 and structured variants | **lost** | by definition of "no universe" | §5 |
 | Quantifying over all sets / groups in a statement | Π over 𝒰 | **recovered as context variables**; inside an object former only through BREP's positive binder | (G : ⋆^{grpd_1}, b : ⊤ → G, conn.) as hypotheses; ∀Δ.Φ | §5 |
 | Constructions on groups (free group, free product, Hom of groups) | in Grp | **recovered** (on carriers) | INIT, colimits, limits on BG | §5 |
@@ -59,6 +59,8 @@ where Φ(X) is fibrewise and X occurs in it only under source-allowed operations
 **With a universe.** T₀ := B, T_{n+1} := T_n → T_n (iterated function spaces); D_{n+1} := D_n → B (iterated duals). These are ordinary recursions into 𝒰.
 
 **Without.** T_{n+1} = T_n\T_n has the previous fibre in the first argument of a residual, which is contravariant. That is not a positive context, so it is not an INIT instance, and INIT's maximality result shows that no wider uniform class of contexts can have initial models for every source (spec §9.3: limit-preserving targets are the largest uniform class). DESC does not help: a family over ℕ from DESC needs descent data over a finite colimit presentation of ℕ, and ℕ is not a finite colimit of points. Presenting the family over the circle and restricting to ℤ ⊃ ℕ needs a shift autoequivalence of ∐ₙ T_n, which presupposes the family.
+
+*Update 2026-12-16 (`full-subobjects.md` §6).* The boundary is size, not variance. Existence is independent of the kernel (a model bounded below ℶ_ω), finite towers are derivable, and non-strictly-positive covariant steps such as T_{n+1} = (T_n\B)\B are lost too. (REC-core)'s uniqueness clause is derivable (§5 there).
 
 This is the known boundary in type theory: without a universe, families defined by recursion with arbitrary variance are "large elimination", which needs a universe or induction–recursion. Inductive families (positive steps) do not.
 
@@ -120,10 +122,12 @@ A universe of **all** sets cannot exist, but the groupoid of finite sets is smal
 
 ## 6. Open items
 
-- (a) The classification property of FinGrpd (§4) in the kernel: for I a finite colimit of groupoids by DESC; general groupoid I.
-- (b) Cartesian fibrations (dual of CF-L), the contravariant Yoneda lemma and the corresponding descent over uniform L (§3.1).
-- (c) A residual restricted to cocartesian-preserving maps over a base, so that the object of maps of fibrations exists (§3.2).
-- (d) Colimits in Fib(C) beyond DESC's gluing, enough to state density (§3.3).
-- (e) (REC-core) (§2.2): soundness over every INIT set base, if a development needs contravariant towers.
+*Update 2026-12-16, over two-tier L (now the kernel): (a), (c), (d), (e) are worked out in `universe-classifiers.md`; (b) is in `two-tier-redecisions.md` §1.5.*
+
+- (a) The classification property of FinGrpd (§4): **recovered for every groupoid base (sketch)**, in the general form "BAut(F) classifies families merely fibrewise isomorphic to a set F", through the new lemma EX-G (effective groupoid quotients, by EX's proof). Open: F an n-type, n ≥ 1 (S64(a′)).
+- (b) Cartesian fibrations, the contravariant Yoneda lemma and their descent: over two-tier L they follow by the duality D_{2,3,…} (`two-tier-redecisions.md` §1.5, S64(b′)). The duality argument of §3.1 above applied to uniform L only.
+- (c) The object of cocartesian maps: with pseudo cells it is a marked limit (derived); with all oplax cells it is a full sub-object on a property of points, which the marked limit is not (Agda-checked, `Descent/FullSubInvArrows`). Whether it is any limit is S64(c′) (outbox); candidate former (LIM-pt). Not needed over groupoid bases or between right fibrations.
+- (d) Density: **recovered for right fibrations (sketch)**, as E ≃ Loc_W((C ↓ E)^♮) and Map_C(E, F) ≃ Sect_E(q^*F). Open: colimits in Fib(C) with category fibres (S64(d′)).
+- (e) (REC-core): sound in Cat_ω over INIT set bases (sketch); uniqueness reduces to fibrewise iso-objects over sets and internal equivalence invariance (S64(e1), (e2)); derivability of existence open (S64(e3)).
 
 None of these adds a universe.

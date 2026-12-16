@@ -2,7 +2,10 @@
 -- The cardinality step of Theorem N (notes/chapter8-brep.md §2):
 -- no object built without chapter 8 can be the residual A\C.
 --
--- The 0-truncated (Set) model sends every multimap-free object
+-- (Model: ∞-groupoids 𝒮, notes/chapter8-brep.md §7.1; Set is not a model
+-- of DESC.  This module covers the 0-truncated objects, which are the
+-- same in Set and in 𝒮.)
+-- The 0-truncated reading sends every multimap-free object
 -- former of the kernel to a construction of bounded size: finite
 -- limits, finite colimits and initial algebras of finitary
 -- signatures.  So an object term F(A, C) built from A and C with these constructions has

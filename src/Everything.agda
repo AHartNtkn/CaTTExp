@@ -356,6 +356,8 @@ import CaTTExp.Strict.Lift
 import CaTTExp.Strict.FreeGlob
 import CaTTExp.Gray.Marks
 import CaTTExp.Gray.MarksClauses
+import CaTTExp.Gray.MarksG
+import CaTTExp.Gray.MarksGSubst
 import CaTTExp.Gray.ObjSeg
 import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples
@@ -381,6 +383,7 @@ import CaTTExp.SU
 import CaTTExp.SUExamples
 import CaTTExp.Surface.Conservativity
 import CaTTExp.Surface.HeadTranslation
+import CaTTExp.Surface.HeadCongruence
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.SemistrictCounterexampleA
 import CaTTExp.Surface.Insertion
@@ -534,6 +537,7 @@ import CaTTExp.Uniform.OptionB
 import CaTTExp.Uniform.Marks
 import CaTTExp.Uniform.OrdCoh
 import CaTTExp.Uniform.OrdClosure
+import CaTTExp.Uniform.OrdClosureFormers
 import CaTTExp.Descent.PushoutNotUniversal
 import CaTTExp.Parametricity.LaxNaturalityFails
 import CaTTExp.Parametricity.InitParamNotCovariant
@@ -542,6 +546,12 @@ import CaTTExp.Descent.CocartLemmas
 import CaTTExp.Descent.DJOneTruncated
 import CaTTExp.Descent.DJLaxCounterexamples
 import CaTTExp.Descent.DJCocartLaxSlice
+import CaTTExp.Descent.FullSubInvArrows
+import CaTTExp.Descent.InvNotMarkedCotensor
+import CaTTExp.Descent.FullSemantic
+import CaTTExp.Descent.DJSecStrong
+import CaTTExp.Descent.DJUniL
+import CaTTExp.Descent.LaxAdjSwallowtail
 -- F11f: HITs via INIT (notes/higher-inductive.md)
 import CaTTExp.HIT.DependentElim
 import CaTTExp.HIT.DirectedSquash
@@ -566,6 +576,7 @@ import CaTTExp.Descent.TInitInv
 import CaTTExp.Descent.InitNotDesc
 import CaTTExp.Descent.EncodeDecode
 import CaTTExp.Descent.EncodeDecodeDJ
+import CaTTExp.Descent.EffectiveGroupoidQuotient
 -- Binders and INIT (ledger S26a, spec §1.6, §9.3).
 import CaTTExp.Binder.Mark
 import CaTTExp.Binder.Syntax
@@ -620,6 +631,7 @@ import CaTTExp.Binder.HonestHeads
 import CaTTExp.Binder.HeadSpec
 import CaTTExp.Binder.LimHeads
 import CaTTExp.Binder.LimHeadsExamples
+import CaTTExp.Binder.CohHeadFree
 import CaTTExp.Binder.Colim
 import CaTTExp.Binder.ColimExamples
 import CaTTExp.Binder.Suspension
@@ -636,6 +648,9 @@ import CaTTExp.Lim.ConeCells
 import CaTTExp.Lim.ConesEval
 import CaTTExp.Lim.ConeAgree
 import CaTTExp.Binder.HeadMark
+import CaTTExp.Binder.LamInvMark
+import CaTTExp.Binder.LamInvMarkExamples
+import CaTTExp.Binder.LamInvSound
 import CaTTExp.Binder.FreeModelMark
 import CaTTExp.Binder.FreeModelMarkPos
 import CaTTExp.Binder.FreeModelMarkCatt
@@ -679,6 +694,8 @@ import CaTTExp.Binder.FreeAsInit
 -- binder level.
 import CaTTExp.Binder.Brep
 import CaTTExp.Binder.BrepExamples
+import CaTTExp.Binder.Full
+import CaTTExp.Binder.FullExamples
 import CaTTExp.Binder.BrepInit
 import CaTTExp.Binder.BrepInitExamples
 import CaTTExp.Binder.BrepLim
@@ -692,6 +709,11 @@ import CaTTExp.Binder.BrepUniYMemo
 import CaTTExp.Binder.BrepUniYGen
 import CaTTExp.Binder.BrepUniYTr
 import CaTTExp.Binder.BrepUniYExamples
+-- BREP with list apices, the slot action and residuals; chapter 8's
+-- connectives and level-0 goals translated (ledger S40(e)).
+import CaTTExp.Binder.BrepMM
+import CaTTExp.Binder.BrepGB
+import CaTTExp.Binder.BrepGBExamples
 -- B.1 over BREP with BrepCoh: composite boundaries (ledger S52 (b3)).
 import CaTTExp.Binder.BrepInitCohExamples
 import CaTTExp.Binder.BrepInitCohComposite
@@ -738,6 +760,7 @@ import CaTTExp.Dag.Check
 import CaTTExp.Dag.QEq
 import CaTTExp.Dag.Run
 import CaTTExp.Dag.Sound
+import CaTTExp.Dag.SoundWith
 import CaTTExp.Dag.TmEq
 import CaTTExp.Dag.ExTable
 import CaTTExp.Dag.ExSem

@@ -196,6 +196,45 @@ module _ (K : Nat) (Rt : NatMap) (Jt : Trie NatMap) (Ft : NatMap) where
   certOK g n A Γ B = rootOK g n A Γ B ∧ tablesOK
 
 ------------------------------------------------------------------------
+-- The same check for any side condition sU on unfolded syntax
+-- (CaTTExp.Dag.Check.itemOKU): no free-variable table.
+
+module _ (sU : Ctx → Ty → Tm → Tm → Bool) (K : Nat) (Rt : NatMap) (Jt : Trie NatMap) where
+  RofU : Nat → Maybe Item
+  RofU k = itemOf (lookupN k Rt)
+  JofU : Nat → Nat → Maybe RTy
+  JofU = lookJ Jt
+
+  open import CaTTExp.Dag.Check K RofU JofU (λ _ → nothing)
+  open import CaTTExp.Dag.Unfold RofU
+
+  okIU : Nat → Maybe Item → Bool
+  okIU k (just it) = itemOKU sU k it
+  okIU k nothing   = true
+
+  okJU : Nat → (Nat → Maybe RTy) → Nat → Maybe RTy → Bool
+  okJU c Jc n (just A) = judgOK c Jc n A
+  okJU c Jc n nothing  = true
+
+  itemsOKU claimsOKU tablesOKU : Bool
+  itemsOKU  = allN (λ k v → okIU k (itemOf v)) Rt
+  claimsOKU = allT (λ c t → allN (λ n v → okJU c (blockOf t) n (claimOf v)) t) Jt
+  tablesOKU = varsOK K ∧ (itemsOKU ∧ claimsOKU)
+
+  rootOKU : Nat → Nat → RTy → Ctx → Ty → Bool
+  rootOKU g n A Γ B = isCtx (RofU g) ∧ (eqRM (JofU g n) A ∧ ((⟦ g ⟧c ==Ctx Γ) ∧ (⟦ A ⟧ty ==Ty B)))
+
+  certOKU : Nat → Nat → RTy → Ctx → Ty → Bool
+  certOKU g n A Γ B = rootOKU g n A Γ B ∧ tablesOKU
+
+runCertU : (Ctx → Ty → Tm → Tm → Bool) → Nat → List String → List String →
+           Nat → Nat → List Nat → Ctx → Ty → Bool
+runCertU sU K is cs g n A Γ B = go (natmap (nums is)) (claims (nums cs))
+  where
+  go : NatMap → Trie NatMap → Bool
+  go Rt Jt = certOKU sU K Rt Jt g n (fst (rty A)) Γ B
+
+------------------------------------------------------------------------
 -- Queries given as their own table (strings in the item format), for
 -- queries too large to compare as trees. The query denotes the
 -- unfolding of its table (queryCtxOf, queryTyOf); it is compared with

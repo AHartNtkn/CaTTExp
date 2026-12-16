@@ -164,6 +164,9 @@ data CF : Set where
   old  : BF → CF
   cell : Pair → Dir → P.Ctx → CF       -- only for the pairs not Brep's
   law  : LawSide → Pair → P.Ctx → CF
+  -- (DES)'s destructors, so that inverses of inv cells (the laws
+  -- included) are terms beside these formers (CaTTExp.Binder.Des).
+  dz   : Des.DesF → CF
 
 private
   pcode : Pair → Nat
@@ -243,6 +246,7 @@ _==CF_ : CF → CF → Bool
 old a        ==CF old b        = a ==BF b
 cell p d Θ   ==CF cell q e Ξ   = (pcode p ==ℕ pcode q) ∧ ((d ==Dir e) ∧ (Θ P.==Ctx Ξ))
 law s p Θ    ==CF law r q Ξ    = (s ==LS r) ∧ ((pcode p ==ℕ pcode q) ∧ (Θ P.==Ctx Ξ))
+dz a         ==CF dz b         = a Des.==D b
 _            ==CF _            = false
 
 ==CF-sound : ∀ a b → T (a ==CF b) → a ≡ b
@@ -257,6 +261,7 @@ _            ==CF _            = false
       (h₃ , h₄) = T∧ {pcode p ==ℕ pcode q} h₂ in
   trans (cong (λ z → law z p Θ) (==LS-sound s r h₁))
         (cong₂ (law r) (pcode-inj p q h₃) (P.==Ctx-sound Θ Ξ h₄))
+==CF-sound (dz a) (dz b) e = cong dz (Des.==D-sound a b e)
 
 -- The former of each side of a pair.
 fwdF bwdF : Pair → P.Ctx → CF
@@ -280,6 +285,7 @@ cohInv? (old (brep kConeI _)) _ = true
 cohInv? (old _)               _ = false
 cohInv? (cell _ _ _)          _ = true
 cohInv? (law _ _ _)           _ = true
+cohInv? (dz _)                _ = true
 
 ------------------------------------------------------------------------
 -- The construction, over constants K (with a test for ⊤).
@@ -798,7 +804,11 @@ module CohConstruction (K : Set)
         γgo g ((A , _) ∷ γ′) = (A ≈Ty compTy D Θ g) ∧ γgo (suc g) γ′
       fγOK [] = false
     go pNatW rs = natOK rs
-    go pTri _ = (y ==ℕ 0) ∧ side (brep kEta Θ) 0 Tel
+    -- tri and natWE are for map bodies f : W → ∀Δ.Φ only (η itself
+    -- also takes 2-cell bodies, which these types do not cover).
+    go pTri ((_ , W) ∷ (Af , _) ∷ []) =
+      (y ==ℕ 0) ∧ side (brep kEta Θ) 0 Tel ∧ (Af ≈Ty arr ⋆ W (allTm Θ (Parts.Tθ p)))
+    go pTri _ = false
     go pNatWC ((_ , W) ∷ (A , α) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
       isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kLam Θ) 0 (dropR 2 Tel) ∧ cellBody A ∧
       wOK m (AW′ , W′) ∧ (Ag ≈Ty arr ⋆ W′ W) ∧ not (mTm 0 g)
@@ -809,8 +819,9 @@ module CohConstruction (K : Set)
               headOr []      = var 0
               headOr (t ∷ _) = t
       cellBody _ = false
-    go pNatWE ((_ , W) ∷ (_ , f) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
+    go pNatWE ((_ , W) ∷ (Af , f) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
       isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kEta Θ) 0 (dropR 2 Tel) ∧
+      (Af ≈Ty arr ⋆ W (allTm Θ (Parts.Tθ p))) ∧
       wOK m (AW′ , W′) ∧ (Ag ≈Ty arr ⋆ W′ W) ∧ not (mTm 0 g)
     go pNatWB rs = natOK rs
     go pConeC _ =
@@ -998,16 +1009,19 @@ module CohConstruction (K : Set)
   fullSide (old b)       y Tel = side b y Tel
   fullSide (cell pr _ Θ) y Tel = newPair pr ∧ cellSide pr Θ y Tel
   fullSide (law _ pr Θ)  y Tel = pairSide pr Θ y Tel
+  fullSide (dz b)        y Tel = Des.DesConstruction.side K CF dz b y Tel
 
   fullArgs : CF → Nat → Ctx → Ctx
   fullArgs (old b)       y Tel = args b y Tel
   fullArgs (cell pr _ Θ) y Tel = cellArgs pr Θ y Tel
   fullArgs (law _ pr Θ)  y Tel = pairArgs pr Θ y Tel
+  fullArgs (dz b)        y Tel = Des.DesConstruction.args K CF dz b y Tel
 
   fullRes : CF → Nat → Ctx → Ty
   fullRes (old b)       y Tel = res b y Tel
   fullRes (cell pr d Θ) y Tel = cellRes pr d Θ y Tel
   fullRes (law s pr Θ)  y Tel = lawTy s pr Θ y Tel
+  fullRes (dz b)        y Tel = Des.DesConstruction.res K CF dz b y Tel
 
 ------------------------------------------------------------------------
 -- The signature.

@@ -1,0 +1,160 @@
+-- Vignette 18. Truncation defined as data (ledger S74(a), notes/trunc-definable.md §3).
+-- C trunc n is the telescope (C : *)^{grpd max(n+1,1)}, fill_C : u0 -> v0 over
+-- P_{n+2}(C). Here: the J-replacement step of §3 as kernel terms.
+--   Part 1 (n = -1, m = 0): from fill_C : π₁ ⇒ π₂ over C × C alone, any two
+--     parallel 2-cells p, q : u ⇒ v of 𝒦(W, C) get an invertible 3-cell p ⇛ q
+--     (T-fill one level up). Steps: w_p = Λ on cells (1_u, p); N = the Gray
+--     naturality cell of fill_C along w_p (directed, invertible by (OBJ-k));
+--     the β-cylinders of w_p at the two legs (betaC over a limit, object
+--     entries); then the groupoid algebra of Locality/TruncDefined.agda.
+--   Part 2 (n = 0, m = 1): P_2(C) as the lax limit of the constant diagram
+--     over ∂D²; the collapse D¹ ⊗ D¹ → D² as the coherences kappa1/kappa1d,
+--     which are the components of w_p = Λ on cells; and N as the Gray
+--     coherence ich2 over D¹ ⊗ D² (a 4-cell). Not here: the β-cylinder of
+--     w_p at the arrow entries of P_2's diagram (spec §6.2's F(w)_g at
+--     n = 1), which this checker does not implement; the algebra after it is
+--     Part 1's one dimension up.
+import "prelude.ktt"
+
+-- Part 1 (n = -1)
+let top := Lim{ | }
+let prod (A B : *) := Lim{ (a b : *) | A, B }
+coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : vcomp(whiskL(f, b), whiskR(a, g')) -> vcomp(whiskR(a, g), whiskL(f', b))
+-- 3-cell regroupings and units over 2-cells (coherence case)
+coh a3 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp(vcomp(a, b), c) -> vcomp(a, vcomp(b, c))
+coh a3' (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp(a, vcomp(b, c)) -> vcomp(vcomp(a, b), c)
+coh l3' (x y : *) (f g : x -> y) (a : f -> g) : a -> vcomp(id2(f), a)
+coh r3 (x y : *) (f g : x -> y) (a : f -> g) : vcomp(a, id2(g)) -> a
+coh l3 (x y : *) (f g : x -> y) (a : f -> g) : vcomp(id2(f), a) -> a
+coh v3n (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp3(a, b, c) -> vcomp(a, vcomp(b, c))
+coh v3n' (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp(a, vcomp(b, c)) -> vcomp3(a, b, c)
+coh v4 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) (l : x -> y) (d : k -> l)
+  : vcomp(vcomp(a, vcomp(b, c)), d) -> vcomp(a, vcomp(b, vcomp(c, d)))
+
+coh r3' (x y : *) (f g : x -> y) (a : f -> g) : a -> vcomp(a, id2(g))
+coh rg4 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) (l : x -> y) (d : k -> l)
+  : vcomp(vcomp(a, b), vcomp(c, d)) -> vcomp(a, vcomp(vcomp(b, c), d))
+
+-- for an invertible 2-cell t, t · t⁻ˡ ⇛ id (from λ_t and ρ_t of (DES))
+let rl {x y : *} {f g : x -> y} (t : f -> g)^inv : vcomp(t, inv_l(t)) -> id2(f)
+  := vcomp2(r3'(vcomp(t, inv_l(t))),
+     vcomp2(whiskL3(vcomp(t, inv_l(t)), inv_l(inv_rho(t))),
+     vcomp2(rg4(t, inv_l(t), t, inv_r(t)),
+     vcomp2(whiskL3(t, whiskR3(inv_lam(t), inv_r(t))),
+     vcomp2(whiskL3(t, l3(inv_r(t))),
+            inv_rho(t))))))
+
+section S (W : *) (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b))
+let L (u v : W -> C) := Lam(prod(C, C); W; u, v)
+let Ba (u v : W -> C) := beta(prod(C, C); W; u, v; a)
+let Bb (u v : W -> C) := beta(prod(C, C); W; u, v; b)
+let w (u : W -> C) {v v2 : W -> C} (p : v -> v2) : L(u, v) -> L(u, v2)
+  := LamC(prod(C, C); W; u, v; u, v2; id2(u), p)
+let Cb (u : W -> C) {v v2 : W -> C} (p : v -> v2)
+  : vcomp(whiskR(w(u, p), pi(prod(C, C); b)), Bb(u, v2)) -> vcomp(Bb(u, v), p)
+  := betaC(prod(C, C); W; u, v; u, v2; id2(u), p; b)
+let Ca (u : W -> C) {v v2 : W -> C} (p : v -> v2)
+  : vcomp(whiskR(w(u, p), pi(prod(C, C); a)), Ba(u, v2)) -> vcomp(Ba(u, v), id2(u))
+  := betaC(prod(C, C); W; u, v; u, v2; id2(u), p; a)
+let K (u : W -> C) {v v2 : W -> C} (p : v -> v2)
+  : vcomp(inv_l(Ba(u, v)), whiskR(w(u, p), pi(prod(C, C); a))) -> inv_l(Ba(u, v2))
+  := vcomp2(r3'(vcomp(inv_l(Ba(u, v)), whiskR(w(u, p), pi(prod(C, C); a)))),
+     vcomp2(whiskL3(vcomp(inv_l(Ba(u, v)), whiskR(w(u, p), pi(prod(C, C); a))), inv_l(rl(Ba(u, v2)))),
+     vcomp2(rg4(inv_l(Ba(u, v)), whiskR(w(u, p), pi(prod(C, C); a)), Ba(u, v2), inv_l(Ba(u, v2))),
+     vcomp2(whiskL3(inv_l(Ba(u, v)), whiskR3(Ca(u, p), inv_l(Ba(u, v2)))),
+     vcomp2(whiskL3(inv_l(Ba(u, v)), whiskR3(r3(Ba(u, v)), inv_l(Ba(u, v2)))),
+     vcomp2(a3'(inv_l(Ba(u, v)), Ba(u, v), inv_l(Ba(u, v2))),
+     vcomp2(whiskR3(inv_lam(Ba(u, v)), inv_l(Ba(u, v2))),
+            l3(inv_l(Ba(u, v2))))))))))
+
+-- Nbar: fill(u, v) · p ⇛ fill(u, v2) (§3 steps 2–3); canon: p ⇛ fill(u,u)⁻¹ · fill(u,v)
+end S
+
+let F (W : *) (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u v : W -> C) : u -> v
+  := vcomp3(inv_l(Ba(u, v)), whiskL(L(u, v), fl), Bb(u, v))
+let N (W : *) (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u : W -> C) {v v2 : W -> C} (p : v -> v2)
+  : vcomp(whiskL(L(u, v), fl), whiskR(w(u, p), pi(prod(C, C); b))) -> vcomp(whiskR(w(u, p), pi(prod(C, C); a)), whiskL(L(u, v2), fl))
+  := ich(w(u, p), fl)
+let Nbar (W : *) (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u : W -> C) {v v2 : W -> C} (p : v -> v2)
+  : vcomp(F(W, C, fl, u, v), p) -> F(W, C, fl, u, v2)
+  := vcomp2(whiskR3(v3n(inv_l(Ba(u, v)), whiskL(L(u, v), fl), Bb(u, v)), p),
+     vcomp2(v4(inv_l(Ba(u, v)), whiskL(L(u, v), fl), Bb(u, v), p),
+     vcomp2(whiskL3(inv_l(Ba(u, v)), whiskL3(whiskL(L(u, v), fl), inv_l(Cb(u, p)))),
+     vcomp2(whiskL3(inv_l(Ba(u, v)), a3'(whiskL(L(u, v), fl), whiskR(w(u, p), pi(prod(C, C); b)), Bb(u, v2))),
+     vcomp2(whiskL3(inv_l(Ba(u, v)), whiskR3(N(W, C, fl, u, p), Bb(u, v2))),
+     vcomp2(whiskL3(inv_l(Ba(u, v)), a3(whiskR(w(u, p), pi(prod(C, C); a)), whiskL(L(u, v2), fl), Bb(u, v2))),
+     vcomp2(a3'(inv_l(Ba(u, v)), whiskR(w(u, p), pi(prod(C, C); a)), vcomp(whiskL(L(u, v2), fl), Bb(u, v2))),
+     vcomp2(whiskR3(K(u, p), vcomp(whiskL(L(u, v2), fl), Bb(u, v2))),
+            v3n'(inv_l(Ba(u, v2)), whiskL(L(u, v2), fl), Bb(u, v2))))))))))
+let canon (W : *) (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) {u v : W -> C} (p : u -> v)
+  : p -> vcomp(inv_l(F(W, C, fl, u, u)), F(W, C, fl, u, v))
+  := vcomp2(l3'(p),
+     vcomp2(whiskR3(inv_l(inv_lam(F(W, C, fl, u, u))), p),
+     vcomp2(a3(inv_l(F(W, C, fl, u, u)), F(W, C, fl, u, u), p),
+            whiskL3(inv_l(F(W, C, fl, u, u)), Nbar(W, C, fl, u, p)))))
+
+check "fill-unique" (W : *) (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u v : W -> C) (p q : u -> v)
+  : p -> q
+  := vcomp2(canon(W, C, fl, p), inv_l(canon(W, C, fl, q)))
+check "fill-unique is invertible" (W : *) (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u v : W -> C) (p q : u -> v)
+  : q -> p
+  := inv_l(vcomp2(canon(W, C, fl, p), inv_l(canon(W, C, fl, q))))
+fail "the naturality cell N is directed without the grpd mark" (W : *) (C : *) (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u v v2 : W -> C) (p : v -> v2)
+  : vcomp(whiskR(LamC(prod(C, C); W; u, v; u, v2; id2(u), p), pi(prod(C, C); a)), whiskL(Lam(prod(C, C); W; u, v2), fl)) -> vcomp(whiskL(Lam(prod(C, C); W; u, v), fl), whiskR(LamC(prod(C, C); W; u, v; u, v2; id2(u), p), pi(prod(C, C); b)))
+  := inv_l(ich(LamC(prod(C, C); W; u, v; u, v2; id2(u), p), fl))
+fail "canon needs the grpd mark" (W : *) (C : *) (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u v : W -> C) (p q : u -> v)
+  : p -> q
+  := vcomp2(canon(W, C, fl, p), inv_l(canon(W, C, fl, q)))
+
+
+-- Part 2 (n = 0)
+coh whL2 (x y : *) (f : x -> y) (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') : whiskL(f, b) -> whiskL(f, b')
+-- the Gray naturality cell of a 3-cell m between maps along a 2-cell a (D¹ ⊗ D², top generator)
+coh ich2 (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b')
+  : vcomp2(whiskR3(whL2(f, m), whiskR(a, g')), ich(a, b')) -> vcomp2(ich(a, b), whiskL3(whiskR(a, g), whL2(f', m)))
+fail coh ich2r (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b')
+  : vcomp2(ich(a, b), whiskL3(whiskR(a, g), whL2(f', m))) -> vcomp2(whiskR3(whL2(f, m), whiskR(a, g')), ich(a, b'))
+
+-- P_2(C): parallel pairs of 1-cells, the lax limit of the constant diagram over ∂D²
+let P2 (C : *) := Lim{ (x y : *) (f g : x -> y) | C, C, id(C), id(C) }
+check "u0" (C : *) : pi(P2(C); y) -> comp(pi(P2(C); x), id(C)) := pi(P2(C); f)
+-- a cone: parallel 2-cells a, b : f0 ⇒ g0 of 𝒦(W, C), padded by the unitor
+let pr {W C : *} {f0 g0 : W -> C} (a b : f0 -> g0) := Lam(P2(C); W; g0, f0, vcomp(a, ru'(g0)), vcomp(b, ru'(g0)))
+-- the collapse D¹ ⊗ D¹ → D² on the top generator: an operation coherence over D³
+-- (the cell p, padded by the cylinder's degenerate faces)
+coh kappa1 (x y : *) (f0 g0 : x -> y) (b b' : f0 -> g0) (p : b -> b')
+  : vcomp(vcomp(b, ru'(g0)), whiskR(id2(g0), id(y))) -> vcomp(id2(f0), vcomp(b', ru'(g0)))
+-- and on the degenerate generator (p = 1_a): a coherence over D²
+coh kappa1d (x y : *) (f0 g0 : x -> y) (a : f0 -> g0)
+  : vcomp(vcomp(a, ru'(g0)), whiskR(id2(g0), id(y))) -> vcomp(id2(f0), vcomp(a, ru'(g0)))
+-- w_p : (a, b) → (a, b') in 𝒦(W, P_2(C)), by Λ on cells with the collapse as components
+let wp {W C : *} {f0 g0 : W -> C} (a : f0 -> g0) {b b' : f0 -> g0} (p : b -> b') : pr(a, b) -> pr(a, b')
+  := LamC(P2(C); W; g0, f0, vcomp(a, ru'(g0)), vcomp(b, ru'(g0)); g0, f0, vcomp(a, ru'(g0)), vcomp(b', ru'(g0));
+          id2(g0), id2(f0), kappa1d(a), kappa1(p))
+-- §3 step 2 at m = 1: N, the Gray naturality cell of fill_C along w_p, a 4-cell into C
+check "N at m = 1" (W : *) (C : *)^{grpd 1} (fl : pi(P2(C); f) -> pi(P2(C); g)) (f0 g0 : W -> C) (a b b' : f0 -> g0) (p : b -> b')
+  : vcomp2(whiskR3(whL2(pr(a, b), fl), whiskR(wp(a, p), comp(pi(P2(C); x), id(C)))), ich(wp(a, p), pi(P2(C); g)))
+ -> vcomp2(ich(wp(a, p), pi(P2(C); f)), whiskL3(whiskR(wp(a, p), pi(P2(C); y)), whL2(pr(a, b'), fl)))
+  := ich2(wp(a, p), fl)
+check "N at m = 1 is invertible by (OBJ-k)" (W : *) (C : *)^{grpd 1} (fl : pi(P2(C); f) -> pi(P2(C); g)) (f0 g0 : W -> C) (a b b' : f0 -> g0) (p : b -> b')
+  : vcomp2(ich(wp(a, p), pi(P2(C); f)), whiskL3(whiskR(wp(a, p), pi(P2(C); y)), whL2(pr(a, b'), fl)))
+ -> vcomp2(whiskR3(whL2(pr(a, b), fl), whiskR(wp(a, p), comp(pi(P2(C); x), id(C)))), ich(wp(a, p), pi(P2(C); g)))
+  := inv_l(ich2(wp(a, p), fl))
+fail "N at m = 1 is directed without the grpd mark" (W : *) (C : *) (fl : pi(P2(C); f) -> pi(P2(C); g)) (f0 g0 : W -> C) (a b b' : f0 -> g0) (p : b -> b')
+  : vcomp2(ich(wp(a, p), pi(P2(C); f)), whiskL3(whiskR(wp(a, p), pi(P2(C); y)), whL2(pr(a, b'), fl)))
+ -> vcomp2(whiskR3(whL2(pr(a, b), fl), whiskR(wp(a, p), comp(pi(P2(C); x), id(C)))), ich(wp(a, p), pi(P2(C); g)))
+  := inv_l(ich2(wp(a, p), fl))
+
+-- negative controls for β on cells over a limit
+fail "betaC over a limit at an arrow entry is not in this slice" (C : *) (W : *) (f0 g0 : W -> C) (a b b' : f0 -> g0) (p : b -> b')
+  : f0 -> f0
+  := betaC(P2(C); W; g0, f0, vcomp(a, ru'(g0)), vcomp(b, ru'(g0)); g0, f0, vcomp(a, ru'(g0)), vcomp(b', ru'(g0));
+          id2(g0), id2(f0), kappa1d(a), kappa1(p); f)
+fail "betaC over a limit has the component's own boundary" (C W : *) (u v v2 : W -> C) (p : v -> v2)
+  : vcomp(whiskR(LamC(prod(C, C); W; u, v; u, v2; id2(u), p), pi(prod(C, C); b)), beta(prod(C, C); W; u, v2; b)) -> vcomp(beta(prod(C, C); W; u, v; b), id2(v))
+  := betaC(prod(C, C); W; u, v; u, v2; id2(u), p; b)

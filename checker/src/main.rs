@@ -60,6 +60,8 @@ fn real_main() -> i32 {
             for (label, vs, a, w) in &checks {
                 if j.check(&mut el.ck, label, vs, *a, *w) {
                     nc += 1;
+                } else {
+                    nc += j.des_premises(&mut el.ck, label, vs, *w);
                 }
             }
             let stem = path.file_stem().unwrap().to_string_lossy().to_string();

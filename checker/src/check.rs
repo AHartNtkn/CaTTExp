@@ -442,6 +442,7 @@ impl Checker {
             }
             Tm::Beta(b, i, _, _, _, g) => out.push_str(&format!("beta{}(B{}, {})", if *i { "'" } else { "" }, b, g)),
             Tm::BetaC(b, i, _, _, _) => out.push_str(&format!("betaC{}(B{})", if *i { "'" } else { "" }, b)),
+            Tm::BetaCL(b, i, _, _, g) => out.push_str(&format!("betaC{}(B{}, {})", if *i { "'" } else { "" }, b, g)),
             Tm::Eta(b, i, f) => {
                 out.push_str(&format!("eta{}(B{}; ", if *i { "'" } else { "" }, b));
                 self.pp_into(*f, out, depth + 1);
@@ -449,6 +450,16 @@ impl Checker {
             }
             Tm::Cone(b, i, _, _, _, _) => out.push_str(&format!("cone{}(B{})", if *i { "'" } else { "" }, b)),
             Tm::LamC(b, _, _) => out.push_str(&format!("LamC(B{})", b)),
+            Tm::Opq(o, a) => {
+                let d = &self.st.opqs[*o as usize];
+                out.push_str(&d.name);
+                let shown: Vec<TmId> = a.iter().zip(d.explicit.iter()).filter(|(_, e)| **e).map(|(x, _)| *x).collect();
+                if !shown.is_empty() {
+                    out.push('(');
+                    join(self, &shown, out);
+                    out.push(')');
+                }
+            }
         }
     }
     // ---------------------------------------------------------------
@@ -1194,6 +1205,13 @@ impl Checker {
                 Ok(self.st.star)
             }
             Tm::MM(k, a) => self.infer_mm(k, &a),
+            // (opq): a sealed definition is an operation head over its
+            // closed context; its body is never consulted here
+            Tm::Opq(o, sig) => {
+                let d = self.st.opqs[o as usize].clone();
+                self.check_sub(d.ctx, &sig, true)?;
+                Ok(self.st.inst_ty(d.ty, &sig))
+            }
             Tm::Pi(b, m, g) => {
                 self.check_brep(b)?;
                 let o = self.st.tm(Tm::Obj(b));
@@ -1319,6 +1337,38 @@ impl Checker {
                 let tr = self.infer(r)?;
                 if tl != tr {
                     return Err("internal: β on cells is ill-typed".into());
+                }
+                Ok(if inv { self.st.arr(tl, r, l) } else { self.st.arr(tl, l, r) })
+            }
+            Tm::BetaCL(b, inv, w, c, g) => {
+                // β on a 2-cell between cones of a limit, at an object entry g
+                // (S74(a)): the cylinder of the component m_g along β,
+                //   (Λm ▹ π_g) · β_{c'}(g)  ⇛  β_c(g) · m_g,
+                // the J2 comparison of spec §6.2 at an object generator read
+                // through β. Object entries only.
+                let lc = self.st.tm(Tm::LamC(b, w, c.clone()));
+                self.infer(lc)?;
+                let (ctx, _) = match self.st.breps.get(b).clone() {
+                    Brep::Lim(ctx, th) => (ctx, th),
+                    _ => return Err("betaC with a cone triple is for limits".into()),
+                };
+                let es = self.st.ctxs.get(ctx).clone();
+                let n = es.len();
+                let e = es.get(g as usize).ok_or("β component out of range")?;
+                if !matches!(self.st.tyd(e.ty), Ty::Star) {
+                    return Err("β on cells over a limit is at object entries only in this slice".into());
+                }
+                let (c1, c2) = (c[..n].to_vec(), c[n..2 * n].to_vec());
+                let pg = self.st.tm(Tm::Pi(b, vec![], g));
+                let wr = self.whisk_r(lc, pg)?;
+                let b2 = self.st.tm(Tm::Beta(b, false, vec![], w, c2, g));
+                let b1 = self.st.tm(Tm::Beta(b, false, vec![], w, c1, g));
+                let l = self.comp(wr, b2)?;
+                let r = self.comp(b1, c[2 * n + g as usize])?;
+                let tl = self.infer(l)?;
+                let tr = self.infer(r)?;
+                if tl != tr {
+                    return Err("internal: β on cells over a limit is ill-typed".into());
                 }
                 Ok(if inv { self.st.arr(tl, r, l) } else { self.st.arr(tl, l, r) })
             }
@@ -2030,6 +2080,8 @@ impl Checker {
             // chapter 8's objects and DESC's glued object: no object marks
             // in this slice (none is derived for them)
             Tm::MM(Mm::Tensor | Mm::LRes | Mm::RRes | Mm::Glue, _) => Marks::default().close_obj(),
+            // (opq-mark): the object marks stored when the definition was sealed
+            Tm::Opq(o, _) if self.st.opqs[o as usize].obj.is_some() => self.st.opqs[o as usize].obj.unwrap().close_obj(),
             _ => return Err(format!("{} is not an object term", self.pp(t))),
         };
         self.obj_memo.insert(t, r);
@@ -2102,7 +2154,9 @@ impl Checker {
                 }
             }
             Tm::Des(_, _) => true, // (DES-inv)
-            Tm::Beta(..) | Tm::BetaC(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks
+            // (opq-mark): the marks stored when the definition was sealed
+            Tm::Opq(o, _) => self.st.opqs[o as usize].inv,
+            Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks
             // ε of (GB-cut_{ρ,0}) is invertible (chapter 8 §8.3)
             Tm::MM(Mm::CutE(_), _) => true,
             // DESC₀: the square is invertible
@@ -2185,6 +2239,7 @@ impl Checker {
         }
         Ok(match self.st.tmd(t).clone() {
             Tm::Var(v) => self.st.vars[v as usize].marks.ps,
+            Tm::Opq(o, _) => self.st.opqs[o as usize].ps,
             Tm::Coh(h, g) if hd >= 1 => {
                 let info = self.check_head(h)?;
                 if info.coh_case {

@@ -32,6 +32,12 @@ pub struct Elab {
     /// accepted checks: (label, context variables, type, term), for export
     pub checks: Vec<(String, Vec<VarId>, TyId, TmId)>,
     pending_check: Option<(Vec<VarId>, TyId, TmId)>,
+    /// a `check` or `fail` whose type and body elaborated but which the
+    /// kernel rejected: (context, expected type, elaborated body)
+    pending_reject: Option<(Vec<VarId>, TyId, TmId)>,
+    /// the rejected `fail` items (negative controls), for the export's
+    /// `checks Γ t A ≡ false` claims (ledger S77(g)): (label, Γ, A, t)
+    pub rejected: Vec<(String, Vec<VarId>, TyId, TmId)>,
     pub base_dir: std::path::PathBuf,
     pub imported: Vec<String>,
     pub file: String,
@@ -200,6 +206,8 @@ impl Elab {
             canon: HashMap::new(),
             checks: vec![],
             pending_check: None,
+            pending_reject: None,
+            rejected: vec![],
             sizes: Default::default(),
             insert: false,
             mu_names: HashMap::new(),
@@ -1712,8 +1720,12 @@ impl Elab {
             Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Seal { .. } => unreachable!(),
         };
         self.pending_check = None;
+        self.pending_reject = None;
         self.defaulted = 0;
         let res = self.item_inner(it);
+        if let (Err(_), Some(pr), true) = (&res, self.pending_reject.take(), expect_fail) {
+            self.rejected.push((format!("{}:{}", self.file, line), pr.0, pr.1, pr.2));
+        }
         if self.pseudo_default && self.defaulted > 0 && matches!(it, Item::Check { .. }) {
             self.lint_out.push(format!(
                 "{}:{} {}: pseudo-default marked {} variable(s); {}",
@@ -2226,6 +2238,7 @@ impl Elab {
                     let exp = self.ty(ty)?;
                     self.ck.check_ty(exp)?;
                     let t = self.expr_want(body, Some(exp))?;
+                    self.pending_reject = Some((vs.clone(), exp, t));
                     let tt = self.ck.infer(t)?;
                     let (t, tt) = self.close_gap(t, tt, exp)?;
                     if exp != tt {

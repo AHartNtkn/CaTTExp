@@ -150,7 +150,11 @@ fn real_main() -> i32 {
                     r.name, r.file, r.line, status, time, r.dag, fmt_size(r.tree), r.heads
                 );
             }
-            if r.holes > 0 || r.lifts > 0 {
+            // the producer lines describe an accepted term; a rejected item's
+            // speculative insertions are not reported (review N1 of PR 1054)
+            let accepted = r.ok != r.expect_fail;
+            if !accepted {
+            } else if r.holes > 0 || r.lifts > 0 {
                 let mut v = vec![];
                 if r.holes > 0 { v.push(format!("{} hole{} filled", r.holes, if r.holes == 1 { "" } else { "s" })); }
                 if r.lifts > 0 { v.push(format!("{} lift{} or famil{} by cases", r.lifts, if r.lifts == 1 { "" } else { "s" }, if r.lifts == 1 { "y" } else { "ies" })); }
@@ -158,10 +162,10 @@ fn real_main() -> i32 {
             } else if r.inserted > 0 {
                 println!("    └ {} coherence head{} inserted (T₁), re-checked by the kernel", r.inserted, if r.inserted == 1 { "" } else { "s" });
             }
-            if r.rewrites > 0 {
+            if accepted && r.rewrites > 0 {
                 println!("    └ {} cell{} applied by rw, re-checked by the kernel", r.rewrites, if r.rewrites == 1 { "" } else { "s" });
             }
-            if r.curried > 0 {
+            if accepted && r.curried > 0 {
                 println!("    └ {} currying step{} inserted (Q8.3), re-checked by the kernel", r.curried, if r.curried == 1 { "" } else { "s" });
             }
             if r.trw.iter().any(|x| *x > 0) {

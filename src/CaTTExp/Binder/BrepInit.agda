@@ -65,7 +65,11 @@
 --     two cylinders (CaTTExp.Binder.CylInv). Checked on examples
 --     (CaTTExp.Binder.BrepInitCohExamples, BrepInitCohComposite); over
 --     BREP alone these formers are junk and the images are rejected. A
---     cell of dimension ≥ 3 over corrected 2-cells is not corrected;
+--     cell of dimension ≥ 3 over corrected 2-cells (its boundaries
+--     variables): η by whiskering Λ of its body into the boundary's
+--     correction (`holeOf`, `lift`), in every dimension, checked on
+--     seven telescopes up to dimension 4; J1 and J2 there are not built
+--     (rec_y keeps β on the body, which does not type);
 --   * operations into an X-free target (e.g. the structure map
 --     p : X_k → B_k of a sort over a base) are not translated: their
 --     images are rejected by BREP's side condition;
@@ -253,9 +257,11 @@ module _ (Δ : Ctx) where
   -- and y_L := cor⁺ a ∗₁ Λ(body) ∗₁ cor⁻ b, a vertical composite, with
   -- a factor omitted when that boundary is a variable (then Λâ is
   -- already a[ηL]). This is the note's e₀⁻¹ ∗₁ k ∗₁ e₁, with the
-  -- inverse direction built from β⁻ and η instead of (DES). Only 2-cells
-  -- are corrected; a cell of dimension ≥ 3 is Λ of its body, which has
-  -- INIT's type when its boundaries are not corrected cells.
+  -- inverse direction built from β⁻ and η instead of (DES). A cell of
+  -- dimension ≥ 3 whose boundaries are entries that are corrected cells
+  -- is corrected by `holeOf` below (a boundary that is a composite of
+  -- 2-cells is not handled and falls back to Λ of the body); otherwise it is Λ of its body, which has INIT's
+  -- type when its boundaries are not corrected cells.
 
   isVar0 : Tm → Bool
   isVar0 (bvar zero _) = true
@@ -301,6 +307,136 @@ module _ (Δ : Ctx) where
     corM b b̂ = vc2 W L (lamW b̂) (lamW (withX (opTm 0 ρ b))) (opTm 0 ρ b)
                    (lamCellW b̂ (withX (opTm 0 ρ b)) (CR.cylR DRρ b)) (etaW (opTm 0 ρ b))
 
+  ----------------------------------------------------------------------
+  -- Cells of dimension ≥ 3 over corrected boundaries (B.1 step 1).
+  --
+  -- A corrected 2-cell is a chain composite s[σ] of 2-cells over the
+  -- chain context Ξ (W, L, f₀, f₁, c₁ : f₀ ⇒ f₁, …), with Λŷ at the
+  -- top-dimensional variable p. For y : α ⇛ β with α, β such cells
+  -- (same chain, Λα̂ resp. Λβ̂ at p), y_L is the coherence over Ξ with
+  -- x′ and δ : x ⇛ x′ inserted after p, of type s ⇛ s[x ↦ x′], at σ
+  -- with Λβ̂ and Λŷ inserted: the whiskering of Λŷ into the chain. Its
+  -- boundaries are meant to be α_L and β_L on the nose (checked by
+  -- exact type equality on the examples, not proved). The hole is again
+  -- top-dimensional (δ), so the same lift gives cells of every higher
+  -- dimension over these. Each lift is a composition coherence: δ is
+  -- top-dimensional, ∂⁻Ξ′ = Ξ and ∂⁺Ξ′ = Ξ[x ↦ x′].
+  record Hole : Set where
+    constructor hole
+    field
+      hΞ : Ctx
+      hT : Ty
+      hs : Tm
+      hσ : Sub
+      hp : Nat
+
+  takeₛ : Nat → Sub → Sub
+  takeₛ i ⟨⟩       = ⟨⟩
+  takeₛ i (σ ,ₛ t) = if lenₛ σ <ℕ i then σ ,ₛ t else takeₛ i σ
+
+  -- Levels in the chain context of k 2-cells: W = 0, L = 1, f₀ = 2,
+  -- f_i = 2i + 1 and c_i = 2i + 2 (i ≥ 1).
+  fLv : Nat → Nat
+  fLv zero    = 2
+  fLv (suc i) = suc (suc i + suc i)
+
+  chainCtx : Nat → Ctx
+  chainCtx zero    = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1)
+  chainCtx (suc k) = chainCtx k ▸ arr ⋆ (var 0) (var 1)
+                       ▸ arr (arr ⋆ (var 0) (var 1)) (var (fLv k)) (var (fLv (suc k)))
+
+  chainCells : Nat → List (Tm × Tm)
+  chainCells k = go 1 k
+    where
+    go : Nat → Nat → List (Tm × Tm)
+    go i zero    = []
+    go i (suc r) = (var (suc (fLv i)) , var (fLv i)) ∷ go (suc i) r
+
+  chainTm : Nat → Tm
+  chainTm k = vcL (var 0) (var 1) (var 2) (chainCells k)
+
+  chainTy : Nat → Ty
+  chainTy k = arr (arr ⋆ (var 0) (var 1)) (var 2) (var (fLv k))
+
+  chainSub : Tm → Tm → Tm → List (Tm × Tm) → Sub
+  chainSub w l s0 cs = go cs (⟨⟩ ,ₛ w ,ₛ l ,ₛ s0)
+    where
+    go : List (Tm × Tm) → Sub → Sub
+    go []             acc = acc
+    go ((c , f) ∷ cs) acc = go cs (acc ,ₛ f ,ₛ c)
+
+  lenL : List (Tm × Tm) → Nat
+  lenL []       = 0
+  lenL (_ ∷ xs) = suc (lenL xs)
+
+  -- Insert x′ and δ after level p.
+  shiftS : Nat → Bool → Nat → Sub
+  shiftS p hit zero    = ⟨⟩
+  shiftS p hit (suc i) = shiftS p hit i ,ₛ
+    var (if hit ∧ (i ==ℕ p) then suc p else if i <ℕ suc p then i else suc (suc i))
+
+  splitC : Nat → Ctx → Ctx × List Ty
+  splitC n ε = ε , []
+  splitC n (Γ ▸[ ms ] A) =
+    if len (Γ ▸[ ms ] A) <ℕ suc n then (Γ ▸[ ms ] A) , []
+    else (fst (splitC n Γ) , (snd (splitC n Γ) ++ (A ∷ [])))
+
+  splitS : Nat → Sub → Sub × List Tm
+  splitS n ⟨⟩ = ⟨⟩ , []
+  splitS n (σ ,ₛ t) =
+    if lenₛ (σ ,ₛ t) <ℕ suc n then (σ ,ₛ t) , []
+    else (fst (splitS n σ) , (snd (splitS n σ) ++ (t ∷ [])))
+
+  lastTy : Ctx → Ty
+  lastTy ε            = ⋆
+  lastTy (_ ▸[ _ ] A) = A
+
+  lift : Hole → Tm → Tm → Hole
+  lift (hole Ξ T s σ p) u δ = hole Ξ′ T′ (coh Ξ′ T′ (idₛ Ξ′)) σ′ (suc (suc p))
+    where
+    ι ι′ : Sub
+    ι  = shiftS p false (len Ξ)
+    ι′ = shiftS p true  (len Ξ)
+    Ax : Ty
+    Ax = lastTy (fst (splitC (suc p) Ξ))
+    addC : Ctx → List Ty → Ctx
+    addC Γ []       = Γ
+    addC Γ (A ∷ As) = addC (Γ ▸ (A [ ι ]ty)) As
+    addS : Sub → List Tm → Sub
+    addS τ []       = τ
+    addS τ (t ∷ ts) = addS (τ ,ₛ t) ts
+    Ξ′ : Ctx
+    Ξ′ = addC (fst (splitC (suc p) Ξ) ▸ Ax ▸ arr Ax (var p) (var (suc p)))
+              (snd (splitC (suc p) Ξ))
+    T′ : Ty
+    T′ = arr (T [ ι ]ty) (s [ ι ]tm) (s [ ι′ ]tm)
+    σ′ : Sub
+    σ′ = addS (fst (splitS (suc p) σ) ,ₛ u ,ₛ δ) (snd (splitS (suc p) σ))
+
+  holeOf : Nat → Sub → Nat → Maybe Hole
+  holeOf zero     ρ y = nothing
+  holeOf (suc fu) ρ y with opShape y
+  ... | nothing      = nothing
+  ... | just (k , S) = go (entryTy Δ y) (bodyTy y S)
+    where
+    open Corr (takeₛ y ρ) k S
+
+    go : Ty → Ty → Maybe Hole
+    go (arr (arr ⋆ _ _) a b) (arr (arr ⋆ _ _) â b̂) =
+      if isVar0 a ∧ isVar0 b then nothing
+      else just (hole (chainCtx (lenL cs)) (chainTy (lenL cs)) (chainTm (lenL cs))
+                      (chainSub W L s0 cs) (lenL stepA + lenL stepA + 4))
+      where
+      stepA stepB cs : List (Tm × Tm)
+      stepA = if isVar0 a then [] else ((corP a â , lamW â) ∷ [])
+      stepB = if isVar0 b then [] else ((corM b b̂ , opTm 0 (takeₛ y ρ) b) ∷ [])
+      cs    = stepA ++ ((lamOp y , lamW b̂) ∷ stepB)
+      s0 : Tm
+      s0 = if isVar0 a then lamW â else opTm 0 (takeₛ y ρ) a
+    go (arr (arr (arr _ _ _) _ _) (bvar zero i) (bvar zero j)) _ =
+      holeOf fu ρ i >>= λ h → just (lift h (lamOp j) (lamOp y))
+    go _ _ = nothing
+
   genWith : Sub → Nat → Tm
   genWith ρ y with opShape y
   ... | nothing      = lamOp y
@@ -317,7 +453,11 @@ module _ (Δ : Ctx) where
       stepA stepB : List (Tm × Tm)
       stepA = if isVar0 a then [] else ((corP a â , lamW â) ∷ [])
       stepB = if isVar0 b then [] else ((corM b b̂ , opTm 0 ρ b) ∷ [])
-    fix _ _ = lamOp y
+    fix _ _ = fromHole (holeOf (suc y) ρ y)
+      where
+      fromHole : Maybe Hole → Tm
+      fromHole nothing  = lamOp y
+      fromHole (just h) = Hole.hs h [ Hole.hσ h ]tm
 
   -- The generic model ηL, built left to right (each corrected cell uses
   -- the components before it).

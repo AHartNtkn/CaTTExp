@@ -1,5 +1,6 @@
 ------------------------------------------------------------------------
--- J1 and J2 at 2-cells with composite boundaries, over BREP with its
+-- J1 and J2 at 2-cells with composite boundaries, and η at cells of
+-- dimension 3 and 4 over such 2-cells, over BREP with its
 -- coherence formers (ledger S52 (b3)): the translation of
 -- CaTTExp.Binder.BrepInit with BrepCoh's β–η triangles and the laws of
 -- η and β. `checks` lists, for each example, `agree` (INIT's checker
@@ -7,7 +8,8 @@
 -- translation at exactly tr A, CaTTExp.Binder.BrepInitCohExamples).
 -- These Bools are too expensive for `refl` in 15 GB as a whole: they
 -- are evaluated by the compiled GHC run tools/agda-run/BrepCompositeRun
--- (all true, 2026-12-15); the one refl test here is J1 at z ⇒ z ; s.
+-- (all 35 true, 2026-12-16); the refl tests here are J1 at z ⇒ z ; s
+-- and η at a 3-cell over f ⇒ f ; g.
 --
 -- J1 at a composite source uses the reverse triangle and η's law; at a
 -- composite target, the forward triangle and the inverse law of the
@@ -20,7 +22,9 @@
 -- BrepInitCohExamples), over a sort source a composite source
 -- (f ; g ⇒ f), a composite target (f ⇒ f ; g), both (f ; g ⇒ g ; f),
 -- identities (id_X ⇒ f, f ⇒ id_X), a ternary composite, a nested
--- composite, and a composite with an untouched edge (id_⊤).
+-- composite, and a composite with an untouched edge (id_⊤); then η at
+-- 3-cells d : c ⇛ c and d : c ⇛ c′ over z ; s ⇒ z, d : a ⇛ a over
+-- f ; g ⇒ f, f ; g ⇒ g ; f and f ⇒ f ; g, and at 4-cells on two of them.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Init using (Former; μ; η; rec; recY; uni; uniY)
@@ -82,6 +86,32 @@ j2 Δ _ = agree (uniArgs Δ) (S.bnd uni 0 Δ (S.fresh 0 (S.len Δ + S.len Δ + S
 et : S.Ctx → Nat → Bool
 et Δ k = agree S.ε (S.bnd η k Δ S.⟨⟩)
 
+-- Cells of dimension ≥ 3 over corrected 2-cells (η only; J1 and J2
+-- there are not built yet). cT is the type of c : z ; s ⇒ z in Δc′.
+cT : S.Ty
+cT = S.arr (S.arr S.⋆ one X) (cmp one X X (S.bvar 0 1) (S.bvar 0 2)) (S.bvar 0 1)
+-- (X, z, s, c, d : c ⇛ c), a composite source
+Δd : S.Ctx
+Δd = Δc′ S.▸ S.arr cT (S.bvar 0 3) (S.bvar 0 3)
+-- (…, d : c ⇛ c, e : d ⇛ d), a 4-cell
+Δd4 : S.Ctx
+Δd4 = Δd S.▸ S.arr (S.arr cT (S.bvar 0 3) (S.bvar 0 3)) (S.bvar 0 4) (S.bvar 0 4)
+-- (X, z, s, c, c′ : z ; s ⇒ z, d : c ⇛ c′), distinct boundaries
+Δd2 : S.Ctx
+Δd2 = Δc′ S.▸ cT S.▸ S.arr cT (S.bvar 0 3) (S.bvar 0 4)
+-- (X, f, g, a : f ; g ⇒ f, d : a ⇛ a), a sort source
+Δe : S.Ctx
+Δe = Δfs S.▸ S.arr (S.arr (S.arr S.⋆ X X) (cmp X X X (S.bvar 0 1) (S.bvar 0 2)) (S.bvar 0 1)) (S.bvar 0 3) (S.bvar 0 3)
+-- (X, f, g, a : f ; g ⇒ g ; f, d : a ⇛ a), composites on both sides
+Δg : S.Ctx
+Δg = Δfg S.▸ S.arr (S.arr (S.arr S.⋆ X X) (cmp X X X (S.bvar 0 1) (S.bvar 0 2)) (cmp X X X (S.bvar 0 2) (S.bvar 0 1))) (S.bvar 0 3) (S.bvar 0 3)
+-- (X, f, g, a : f ⇒ f ; g, d : a ⇛ a) and a 4-cell on it, a composite target
+aT : S.Ty
+aT = S.arr (S.arr S.⋆ X X) (S.bvar 0 1) (cmp X X X (S.bvar 0 1) (S.bvar 0 2))
+Δt Δt4 : S.Ctx
+Δt  = Δft S.▸ S.arr aT (S.bvar 0 3) (S.bvar 0 3)
+Δt4 = Δt S.▸ S.arr (S.arr aT (S.bvar 0 3) (S.bvar 0 3)) (S.bvar 0 4) (S.bvar 0 4)
+
 -- The checks, one per (telescope, former).
 checks : List Bool
 checks = j1 Δc 3 ∷ j2 Δc 0 ∷                       -- z ⇒ z ; s
@@ -93,8 +123,15 @@ checks = j1 Δc 3 ∷ j2 Δc 0 ∷                       -- z ⇒ z ; s
          et Δu′ 2 ∷ j1 Δu′ 2 ∷ j2 Δu′ 0 ∷            -- f ⇒ id_X
          et Δ3 4 ∷ j1 Δ3 4 ∷ j2 Δ3 0 ∷               -- f ⇒ f ; g ; h
          et Δn 4 ∷ j1 Δn 4 ∷ j2 Δn 0 ∷               -- (f ; g) ; h ⇒ f
-         et Δi 2 ∷ j1 Δi 2 ∷ j2 Δi 0 ∷ []            -- z ⇒ id_⊤ ; z
+         et Δi 2 ∷ j1 Δi 2 ∷ j2 Δi 0 ∷               -- z ⇒ id_⊤ ; z
+         et Δd 4 ∷ et Δd4 5 ∷ et Δd2 5 ∷ et Δe 4 ∷   -- cells of dimension ≥ 3
+         et Δg 4 ∷ et Δt 4 ∷ et Δt4 5 ∷ []
 
 -- J1 at z ⇒ z ; s (composite target) by refl (about 7 minutes).
 _ : j1 Δc 3 ≡ true
+_ = refl
+
+-- η at a 3-cell over f ⇒ f ; g (composite target, a cell after the
+-- hole) by refl.
+_ : et Δt 4 ≡ true
 _ = refl

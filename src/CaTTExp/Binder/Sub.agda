@@ -1,16 +1,21 @@
 ------------------------------------------------------------------------
 -- SUB, comprehension of an object on its cells by a closed level
--- profile (spec §6.9, ledger S64(c⁗)(ii′); notes/groupoid-core.md §2),
--- as binder heads beside FULL (CaTTExp.Binder.Full), on the shared
+-- profile (spec §6.9, ledger S64(c⁗)(ii′), (ii″); notes/groupoid-core.md
+-- §2), as binder heads beside FULL (CaTTExp.Binder.Full), on the shared
 -- comprehension syntax (CaTTExp.Binder.Comprehension). The groupoid
 -- core is the profile with no restricted level and an inv tail.
 --
 -- The rule. Over Γ: an object L, the terminal object T (a constant
 -- with `top?`), and a profile π = (ms₁, …, ms_n; τ), τ ∈ {[], [inv]}.
 -- The profile is carried by telescope entries: ms_j on an entry of
--- type tag ⋆ T (j = 1 … n), then τ on an entry of type tag ⋆ L. Closed
--- profiles here: every ms_j and τ a sublist of [inv] (`inv` is closed
--- by (COH); other marks would need a closure certificate, not encoded).
+-- type tag ⋆ T (j = 1 … n), then τ on an entry of type tag ⋆ L. The
+-- number of levels n is the occurrence's selector (bnd b n Tel ⟨⟩):
+-- the reader takes exactly n level entries, so the reading does not
+-- depend on whether L and T are distinct terms (with n found by
+-- matching L, substituting L := T broke the side condition,
+-- CaTTExp.Binder.SubSideUnstable). Closed profiles here: every ms_j
+-- and τ a sublist of [inv] (`inv` is closed by (COH); other marks
+-- would need a closure certificate, not encoded).
 --
 --   former   telescope                         type
 --   sub      T, L, π                           ⋆                      (SUB-form)
@@ -19,7 +24,11 @@
 --            [X, D_{n+1}, ρ_{n+1}]
 --   ε, ε⁻    (as intro)                        ι ∘ ⟨h⟩ ⇒ h and back   (SUB-uni)
 --   η, η⁻    T, L, π, W, f                     ⟨ι ∘ f⟩ ⇒ f and back   (SUB-η)
+--   ε-laws   (as intro)                        ε ∗ ε⁻ ⇛ 1, ε⁻ ∗ ε ⇛ 1
+--   η-laws   (as η)                            η ∗ η⁻ ⇛ 1, η⁻ ∗ η ⇛ 1
 --   mk_n     (⋆)^ms                            as in Comprehension
+--
+-- every former of a profile with n levels carrying selector n.
 --
 -- SUB-uni's premises are telescope entries typed by the KERNEL's mark
 -- parameter (as FULL's, through the mark ascription mk):
@@ -37,25 +46,28 @@
 --   * inv when α is a level-j cell with j ≥ n + 1 and τ = [inv], over
 --     any domain (sound: α ▹ f lies in Sub, which is grpd_{n+1}
 --     (SUB-grpd), and whiskering by ι keeps inv).
--- (SUB-grpd) is a former mark: an occurrence of sub with τ = [inv]
--- carries grpd_{n+1} (`subFormerMarks`).
+-- Former marks (`subFormerMarks`): (SUB-grpd), an occurrence of sub
+-- with τ = [inv] carries grpd_{n+1} (read from the tail entry's marks
+-- and the selector); ε, ε⁻, η, η⁻ and the four inverse laws carry inv.
+--
+-- The inverse laws are formers whose types are the cells, marked inv
+-- (as FULL's kEpsL … kEtaR): ε and ε⁻ (η and η⁻) are inverse pairs
+-- witnessed by cells, with no definitional equality.
+--
+-- Laws. The BinderLaws of this interface (CaTTExp.Binder.SubLaws,
+-- SubScope), the stability of the former marks and of the term hook
+-- under substitution (CaTTExp.Binder.SubMarkStable), and MarkSub /
+-- MarkRen for CaTT + SUB under MarksBG (CaTTExp.Binder.SubOnly).
 --
 -- Scope and honesty notes.
---   * intro, ε, ε⁻ are on maps only: the (higher) clause (k-cells
---     between maps, premises at W ⊗ Dᵏ) is not encoded. η, η⁻ are on
---     maps; the inverse laws are not encoded.
---   * BinderLaws for this interface and TermStable for `subMarksOf`
---     (hence MarkSub/MarkRen for a SUB kernel) are not proved; the
---     certified checker (CaTTExp.Binder.CheckWith) is sound for any
---     interface and mark function, which is what the examples use.
+--   * intro, ε, ε⁻ and their laws are on maps only: the (higher)
+--     clause (k-cells between maps, premises at W ⊗ Dᵏ) is not encoded
+--     (ledger S64(c⁗)(ii″), open). η, η⁻ are on maps.
 --   * Only built-in closed marks (sublists of [inv]) are accepted.
 --   * SUB-η's result type mentions ⟨ι ∘ f⟩, whose premises are not
 --     judged when η is typed (the checker does not check result types);
 --     that they hold is the tail's use rule / SUB-mark through the term
 --     hook, tested in SubOnlyExamples by typing ⟨f ; ι⟩ itself.
---   * When L is syntactically T, the profile cannot be read (the first
---     profile entry is taken for the tail), so Sub(⊤; π) with n ≥ 1 is
---     not expressible. A limit of expressiveness, not of soundness.
 --   * The instance must give `top?` true only on terminal objects.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude

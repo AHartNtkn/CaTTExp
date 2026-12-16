@@ -2,7 +2,7 @@
 -- CaTTExp.Binder.SubOnly instantiated (CaTT + SUB over one constant
 -- ⊤ : ⋆, under MarksBG): the groupoid core and a locally full
 -- sub-object on inv 1-cells, checked by the certified checker. Every
--- statement is `refl`.
+-- check is `refl`.
 --
 --   Γ = (L : ⋆, G : ⋆ marked grpd_1, W : ⋆, g : G → L, h : W → L)
 --
@@ -25,6 +25,13 @@
 --     points of G); SUB-mark: θ ▹ ι inv for θ between points of Loc(L),
 --     not for θ between maps Y → Loc(L) (domain check), and θ ▹ ι not
 --     inv when the profile is empty.
+--   * Sub(⊤; []; ∅) is typed with the level count 1 as selector, and
+--     not with 0 (the count is the selector, not found by matching L).
+--   * the inverse laws of ε and η are typed at ε's and η's telescopes,
+--     ε's law is a 3-cell, the laws and ε, η are inv and intro is not,
+--     and a law at a telescope that is not ε's is rejected.
+--   * the constant has a closed type, so MarkSub and MarkRen hold for
+--     this kernel (markSub′, markRen′).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.FullBGExamples using (𝕊₀; ccV; NK; ⊤c)

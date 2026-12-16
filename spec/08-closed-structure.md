@@ -40,11 +40,12 @@ Names follow `notes/conventions.md` §3.2: A\C has evaluation (A, A\C ▸ C), ta
 (GB-evℓ)    (A C : ⋆)  ⊢  e^ℓ_{A,C} : (A, A\C ▸ C)
 (GB-evr)    (A C : ⋆)  ⊢  e^r_{A,C} : (C/A, A ▸ C)
 (GB-probe)  ⊢  p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧)      for pasting shapes Δ, Θ
-(GB-pt)     ⊢  pt : ( ▸ ⟦D⁰⟧)
+(GB-unit)   ⊢  tt : ( ▸ ⊤)
 (GB-evm)    (A C : ⋆)  ⊢  e^m_{A,C} : (A, A\ᵐC ▸ C)  with  e^m mix(A|A\ᵐC)
 ```
 A\ᵐC is the **marked residual**, the left residual restricted to the marked multimaps. In Cat_ω it is the cartesian Fun(A, C), a sub-object of A\C that is not locally full (C1″ as corrected).
 Δ ⊗ Θ in (GB-probe) is the Gray tensor of contexts (chapter 5, §5.3), and p is its pair of inclusions.
+tt is the unit's point: ⊤ is the unit (§8.1), and a row removes an input by precomposing with a nullary multimap, so some nullary multimap into the unit is needed. The former point of ⟦D⁰⟧, pt : ( ▸ ⟦D⁰⟧), is derived as pt := η_x ∘ tt, and the former unit row at ⟦D⁰⟧ is derived from the unit row at ⊤ by transport along ⟦D⁰⟧ ≃ ⊤ (`notes/chapter8-brep.md` Prop. U, Lemma EP with §7.3; independently checked, ledger S49(f)). The Agda `Gray/Biclosed` still encodes the unit corolla as pt at ⟦D⁰⟧, equivalent by that derivation.
 
 ## 8.3 Rows, cuts and directed cuts
 
@@ -54,7 +55,7 @@ A\ᵐC is the **marked residual**, the left residual restricted to the marked mu
 |---|---|---|---|
 | pair at slot i | (L, U⊗V, R ▸ Z) | (L, U, V, R ▸ Z) | x ∘ᵢ m_{U,V} |
 | probe pair at slot i | (L, ⟦Δ⊗Θ⟧, R ▸ Z) | (L, ⟦Δ⟧, ⟦Θ⟧, R ▸ Z) | x ∘ᵢ p_{Δ,Θ} |
-| unit at slot i | (L, ⟦D⁰⟧, R ▸ Z) | (L, R ▸ Z) | x ∘ᵢ pt |
+| unit at slot i | (L, ⊤, R ▸ Z) | (L, R ▸ Z) | x ∘ᵢ tt |
 | left evaluation | (Φ ▸ A\C) | (A, Φ ▸ C) | e^ℓ ∘ (1_A, x) |
 | right evaluation | (Φ ▸ C/A) | (Φ, A ▸ C) | e^r ∘ (x, 1_A) |
 | product at slot i (×-out) | (L, A × W, R ▸ Z) | (L, A, W, R ▸ Z) with mix(A\|W) | x ∘ᵢ κ_{A,W} |

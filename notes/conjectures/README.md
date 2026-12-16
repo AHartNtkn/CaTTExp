@@ -25,6 +25,7 @@ Owners and status of the follow-up work these problems leave are tracked in `not
 
 
 - **Ready to send:**
+  - `outbox/gray-cylinder-naturality.md` (C3a-ng, 2026-12-16): whether the cellular Gray cylinders Γ ⊗ S on finite computads form co-models of the CaTT coherator that are coherently natural in Γ, so that Diag(−, C) sends cell attachments to homotopy pullbacks; strict version (interchange squares on the nose) as Q2.
   - `outbox/oriented-cone-corepresentability.md` (B4-g for L, 2026-12-16): whether the free oriented category on the relative Gray join Tr_S(A; c) corepresents S-shaped families of lax cones in every oriented category, naturally in strict maps of S (the 𝒪-native form of Proposition R's steps 1–2, `limits-free-soundness.md` §12.8). Literature: Gepner–Heine 2608.02592 (enriched Yoneda, Thm 2.1.15) may supply it; in-house attempt continues.
   - `outbox/universe-free-deloopings.md` (S64(a′), 2026-12-16): in a universe-free type theory with descent for pushouts and truncations, a univalent F-family (delooping of Aut(F)) for every n-type F, e.g. by the finite join (Milnor) construction; fallback: the fibrewise join connectivity estimate from descent alone.
   - `outbox/semistrict-surface-heads.md` (S66(c), 2026-12-16): whether {A, U} semistrict conversion stays conservative when it is a congruence for operation heads (and binders) that have an invertible cylinder action; a generic head without one is a machine-checked counterexample.

@@ -124,6 +124,18 @@ Only (♮) and the 2-functoriality of ℓ are used. There is no interchange with
 
 *General 𝒢 (sketch).* Without local posetality the same four steps produce a cell n : h(k′) e₁ ⇒ e₂ ℓ̄(Z) (step 1) and a cell m : e₂ ℓ̄(Z) χ^σ ⇒ h(k′) e₁ χ^σ (step 3). The marked adjunction makes precomposition with χ^σ locally fully faithful on cells over identities: a cell b χ^σ ⇒ a χ^σ over 1 lifts uniquely to b ⇒ a, by applying the hom-wise adjunction to the lax square (1, b, m) and comparing with the pseudo square (1, a, 1). What is left is to check that n χ^σ and m are mutually inverse, which is a coherence computation (ℓ's 2-functoriality against the modification axioms of ε). Not written. The outbox prompt asks for the general theorem (DJ_L at every level), which includes this.
 
+*General 𝒢, progress 2026-12-16 (sketch).* Four reductions narrow the obligation.
+1. **Identity bottom suffices.** In a ↓ C, every lax square V = (σ, τ, k, k′, λ : k′σ ⇒ τk) between cocartesian cells factors as V = W ∘ U.
+   - U = (1_X, ū, λ) goes from σ to the cocartesian cell σ′ := (τk, 1), where ū := (k′, λφ) : (c′, σφ) → (d′, τkφ).
+   - W = (k, m, 1) goes from σ′ to τ, where m := (1, τθ) : (d′, τkφ) → (d′, τψ).
+
+   W is a pseudo square: both composites are (τk, τθ). Naturality cells of a lax transformation compose along composites of squares, and at the pseudo square h(W) the cell is invertible by (♮), given ε ≅ ε^♮, which is the general form of `ε≡ε♮`. So it suffices to treat squares with identity bottom edge.
+2. **Those squares are values of ℓ_π.** With ℓ_π(x, σ) = (σ, 1) (§3.2), U = ℓ_π(r U) on the nose. So strong cocartesianness of h is equivalent to [D¹, h] ℓ_π ≅ ℓ_q (h ↓ C), checked only on the image of ℓ_π.
+3. **Step 3 becomes an equation.** For identity bottom (k = 1, ψ = φ), the comma 1-cells A₁ = Z ∘ G₁ and A₂ = G₂ ∘ F₃ of step 3 are equal, 2-cell component included. Both are (χ_φ, k′σ, λφ) up to the identities p χ_φ = φ. So ℓ_q(A₁) = ℓ_q(A₂) as squares, and the square cell of ℓ_q(Z) is, after the invertible cells of the pseudo squares ℓ_q(G₁) and ℓ_q(G₂), the cell h(λ).
+4. **n χ^σ is determined by square cells.** The naturality cell n is a 2-cell of [D¹, E] between two squares out of χ^σ, with identity bottom component. The 2-cell condition of the lax cotensor gives Σ_{ε₂ ℓ(Z)} ∘ (n χ^σ) = Σ_{V ε₁}, where Σ denotes the square cell. By 3, both Σ's are h(λ) up to invertible cells.
+
+So n χ^σ is invertible as soon as h(λ) (equivalently Σ_{V ε₁}) is cancellable on the right among cells over identities. Then n is invertible, because precomposition with χ^σ is locally fully faithful (above) and so reflects invertibility. In the locally posetal case every cell is cancellable, which is Theorem 5.1 again. In general h(λ) need not be cancellable: take a hom-category with a cell that is not monic, such as a 2-cell to a terminal 1-cell of a hom. The question becomes whether a CF-L structure can have a naturality cell n with n χ^σ a non-invertible endo-cell absorbed by h(λ), while still satisfying the lax-transformation and triangle axioms. A finite search over 2-categories whose homs are small categories with one non-monic 2-cell is the next check. The outbox prompt (`fibrations-with-lax-interchange.md`, Question 1) asks for the general statement.
+
 **What is not derived.** Riehl–Verity's statement that Fun^cc_C(a ↓ C, E) → E_a is an equivalence on the full lax hom is false (§4.1); the right statement is DJ-uni_L's, with pseudo squares. Whether the lax hom has the pseudo extension as a terminal object in general (as in §4.1) is not claimed.
 
 ## 6. Downstream over L

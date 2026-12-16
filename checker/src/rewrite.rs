@@ -746,7 +746,11 @@ impl Checker {
                             if (target_side && l2 != lam) || (!target_side && l1 != lam) {
                                 continue;
                             }
-                            let how = format!("{}, {}, in leg {} of the cone of {} by Λ on cells ({})", side, dir, k + 1, self.pp(lam), st.how);
+                            let note2 = match (self.st.tmd(l1).clone(), self.st.tmd(l2).clone()) {
+                                (Tm::Lam(_, _, a), Tm::Lam(_, _, b2)) => self.moved_note(&a, &b2, k, lc, "legs"),
+                                _ => String::new(),
+                            };
+                            let how = format!("{}, {}, in leg {} of the cone of {} by Λ on cells{} ({})", side, dir, k + 1, self.pp(lam), note2, st.how);
                             if lam == cur {
                                 if !found.iter().any(|f| (f.from, f.to) == (l1, l2)) {
                                     found.push(Step { cell: lc, from: l1, to: l2, how, inst: st.inst });
@@ -984,9 +988,10 @@ impl Checker {
                                 continue;
                             }
                         };
-                        let l1 = self.st.tm(Tm::Pi(bb, sg, 0));
-                        let l2 = self.st.tm(Tm::Pi(bb, ta, 0));
-                        let how = format!("{}, {}, in the model of {} by the cone of the identity ({})", side, dir, self.pp(rn), st.how);
+                        let l1 = self.st.tm(Tm::Pi(bb, sg.clone(), 0));
+                        let l2 = self.st.tm(Tm::Pi(bb, ta.clone(), 0));
+                        let note2 = self.moved_note(&sg, &ta, k, cell, "entries");
+                        let how = format!("{}, {}, in the model of {} by the cone of the identity{} ({})", side, dir, self.pp(rn), note2, st.how);
                         if rn == cur {
                             if !found.iter().any(|f| (f.from, f.to) == (l1, l2)) {
                                 found.push(Step { cell, from: l1, to: l2, how, inst: st.inst });
@@ -1411,6 +1416,41 @@ impl Checker {
         let lt = self.infer(lc)?;
         let Ty::Arr(_, l1, l2) = self.st.tyd(lt).clone() else { return Err("LamC is not a cell".into()) };
         Ok((lc, l1, l2))
+    }
+
+    /// For the trace of a step in leg (or model entry) k: the other legs it
+    /// moved, and whether it went through the inverse step.
+    fn moved_note(&self, a: &[TmId], b: &[TmId], k: usize, cell: TmId, what: &str) -> String {
+        let moved: Vec<String> = (0..a.len().min(b.len())).filter(|&j| j != k && a[j] != b[j]).map(|j| (j + 1).to_string()).collect();
+        let mut v = vec![];
+        if !moved.is_empty() {
+            let w = if moved.len() == 1 { what.trim_end_matches('s').replace("entrie", "entry") } else { what.to_string() };
+            v.push(format!("also moving {} {}", w, moved.join(", ")));
+        }
+        if matches!(self.st.tmd(cell), Tm::Des(DesKind::L, _)) {
+            v.push("built for the inverse step and inverted".to_string());
+        }
+        if v.is_empty() { String::new() } else { format!("; {}", v.join("; ")) }
+    }
+
+    /// The distinct heads made by insertion that occur in t.
+    pub fn inserted_in(&self, t: TmId) -> u64 {
+        let mut seen = std::collections::HashSet::new();
+        let mut hs = std::collections::HashSet::new();
+        let mut st = vec![t];
+        while let Some(x) = st.pop() {
+            if !seen.insert(x) {
+                continue;
+            }
+            let (n, ch) = self.tm_split(x);
+            if let Tm::Coh(h, _) = n {
+                if self.inserted_heads.contains(&h) {
+                    hs.insert(h);
+                }
+            }
+            st.extend(ch);
+        }
+        hs.len() as u64
     }
 
     /// The factors of a cell along its top: a map's atoms (its strict normal

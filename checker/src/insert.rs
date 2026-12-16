@@ -610,6 +610,7 @@ impl Checker {
         let h = self.mk_head(es, hty, if extra.is_some() { "cong" } else { "ins" });
         self.check_head(h)?;
         self.cnt.inserted += 1;
+        self.inserted_heads.insert(h);
         let args: Vec<TmId> = order
             .iter()
             .map(|&i| {

@@ -18,6 +18,7 @@ import CaTTExp.Gray.MarksGSatExamples
 -- laws (about 20 min) (ledger S64 (c⁗)).
 import CaTTExp.Binder.FullBGExamples
 import CaTTExp.Binder.SubOnlyExamples
+import CaTTExp.Binder.SubSideUnstable
 import CaTTExp.Binder.FullCellsExamples
 -- Spec-cited modules that no Core/Checks entry point reached (moved from
 -- Archive.agda 2026-12-16; Gray.Collapse checks in about 3 min).

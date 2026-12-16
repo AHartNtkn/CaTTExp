@@ -76,14 +76,6 @@ module FullLawsGen (K B : Set)
 
     open CL.Whisk σ using (σR-∘; σLp-∘; rwI-[]; lwI-[]; tgtAt-[]; srcAt-[]; baseAt-[])
 
-    lawL-[] : ∀ E e e⁻ → lawL E e e⁻ [ σ ]ty ≡ lawL (E [ σ ]ty) (e [ σ ]tm) (e⁻ [ σ ]tm)
-    lawL-[] ⋆           e e⁻ = refl
-    lawL-[] (arr A X Y) e e⁻ rewrite vcomp-[] e (arr A X Y) X e⁻ | idCell-[] X A = refl
-
-    lawR-[] : ∀ E e e⁻ → lawR E e e⁻ [ σ ]ty ≡ lawR (E [ σ ]ty) (e [ σ ]tm) (e⁻ [ σ ]tm)
-    lawR-[] ⋆           e e⁻ = refl
-    lawR-[] (arr A X Y) e e⁻ rewrite vcomp-[] e⁻ (arr A Y X) Y e | idCell-[] Y A = refl
-
     ------------------------------------------------------------------
     -- The base telescope's data.
 

@@ -60,6 +60,9 @@ pub struct Checker {
     pub head_explicit: HashMap<HeadId, Vec<u32>>,
     /// print elaborated terms in full (no folding), as before K6
     pub raw_print: bool,
+    /// rw uses a cell backwards only when written rev(c) (S75(b); off with
+    /// `-- kcheck: rw-auto-inverse`)
+    pub rw_explicit: bool,
     /// strict normal forms (fill.rs)
     pub nf_memo: HashMap<TmId, crate::fill::Pt>,
     pub fill_stats: crate::fill::FillStats,
@@ -95,6 +98,7 @@ impl Checker {
             fold: HashMap::new(),
             head_explicit: HashMap::new(),
             raw_print: false,
+            rw_explicit: false,
             nf_memo: HashMap::new(),
             fill_stats: Default::default(),
             trunc_fill: HashMap::new(),

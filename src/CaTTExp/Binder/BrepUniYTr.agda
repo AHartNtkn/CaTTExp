@@ -11,8 +11,10 @@
 -- substitution.
 --
 -- Covered: y an operation X_j → X_i between sorts (any j, i), or from
--- an X-free source C → X_i (e.g. ℕ's z): every entry INIT's uni_y
--- accepts in a map-only telescope. What is checked is in
+-- an X-free source C → X_i (e.g. ℕ's z), in a closed map-only
+-- telescope. A telescope with parameters is not covered: ΓB has no
+-- room for them, so a parameter would be read as an entry of ΓB
+-- (ledger S52 (b4)(i), notes/brep-type-preservation.md). What is checked is in
 -- CaTTExp.Binder.BrepUniYExamples.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude

@@ -80,6 +80,8 @@ pub struct Elab {
     pub goals: bool,
     /// --rw-sweep: (item, content cells, verdicts)
     pub rw_sweep: bool,
+    /// --rw-auto-inverse: rw uses a cell backwards on its own when the marks allow it
+    pub rw_auto_inverse: bool,
     pub rw_sweep_out: Vec<(String, usize, Vec<String>)>,
     /// open seals: name, line, and the lets defined in the block (in order)
     seals: Vec<(String, usize, Vec<(String, Item)>)>,
@@ -222,6 +224,7 @@ impl Elab {
             section_all: false,
             goals: false,
             rw_sweep: false,
+            rw_auto_inverse: false,
             rw_sweep_out: vec![],
             seals: vec![],
             unseal: false,
@@ -1638,6 +1641,10 @@ impl Elab {
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
         let saved_insert = self.insert;
         self.insert = src.lines().any(|l| l.trim() == "-- kcheck: insert");
+        let saved_explicit = self.ck.rw_explicit;
+        // S75(b): backwards only when written rev(c), unless the file or the
+        // command line asks for automatic inversion
+        self.ck.rw_explicit = !(self.rw_auto_inverse || src.lines().any(|l| l.trim() == "-- kcheck: rw-auto-inverse"));
         for it in items {
             if let Item::Import(f) = &it {
                 let p = dir.join(f);
@@ -1692,6 +1699,7 @@ impl Elab {
             return Err(format!("seal {} is not closed", n));
         }
         self.insert = saved_insert;
+        self.ck.rw_explicit = saved_explicit;
         if let Some((n, _)) = self.sections.last() {
             return Err(format!("section {} is not closed", n));
         }

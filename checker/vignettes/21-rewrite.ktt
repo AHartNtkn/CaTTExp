@@ -98,6 +98,18 @@ check "… unless the later factor is pseudo (PS-fac)" (x y z : *) (f f' : x -> 
   : left_first(x, y, z, f, f', g, g', a, b) -> right_first(x, y, z, f, f', g, g', a, b) := ?
 
 -- ---------------------------------------------------------------------------
+-- Under a binder (S75(e)): inside the body of an initial model's Λ, by the
+-- rewrite of the opened body and Λ on cells (LamC), then the congruence
+-- that puts it in place.
+
+check "under a binder" (m : top -> N)
+  : Lam(N; top; comp(comp(zero, add(m)), rec(N; X, z, s))) -> Lam(N; top; comp(m, rec(N; X, z, s)))
+  := rw(add_z(m))
+check "under a binder inside a composite" (m : top -> N) (A : *) (k : N -> A)
+  : comp(Lam(N; top; comp(comp(zero, add(m)), rec(N; X, z, s))), k) -> comp(Lam(N; top; comp(m, rec(N; X, z, s))), k)
+  := rw(add_z)
+
+-- ---------------------------------------------------------------------------
 -- Higher cells: congruence heads, composites in a hom, one layer at a time.
 
 check "a factor of a vertical composite" (x y : *) (f g h : x -> y) (a a' : f -> g) (m : a -> a') (b : g -> h)
@@ -155,12 +167,38 @@ check "a cell at two non-parallel positions of a 3-cell goal" (m : top -> N)
 -- ---------------------------------------------------------------------------
 -- Direction: a lax cell rewrites forward only.
 
+-- backwards is written rev(c) (as Lean's ←); without it the error says
+-- that rev would apply
 check "backwards with an inv cell" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a')^inv
+  : vcomp(a', id2(g)) -> a := rw(rev(m))
+fail "backwards needs rev" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a')^inv
   : vcomp(a', id2(g)) -> a := rw(m)
 fail "backwards with a lax cell" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a')
-  : vcomp(a', id2(g)) -> a := rw(m)
+  : vcomp(a', id2(g)) -> a := rw(rev(m))
 -- every cell into ℕ is inv (ℕ is a set, OBJ-k), so a β rewrites backwards
-check "β backwards into a set" (m : top -> N) : m -> comp(zero, add(m)) := rw(add_z(m))
+check "β backwards into a set" (m : top -> N) : m -> comp(zero, add(m)) := rw(rev(add_z(m)))
+
+-- the k-th place: at(k; c) counts the candidates in the order rw tries them
+-- (each occurrence at the source, then into the target)
+check "at the second occurrence" (x : *) (f g : x -> x) (a : f -> g) : comp(f, f) -> comp(f, g) := rw(at(2; a))
+fail "at the first occurrence is another cell" (x : *) (f g : x -> x) (a : f -> g) : comp(f, f) -> comp(f, g) := rw(at(1; a))
+fail "at a place that does not exist" (x : *) (f g : x -> x) (a : f -> g) : comp(f, f) -> comp(f, g) := rw(at(4; a))
+
+-- identities between 2-cells: a cell out of id2(f) is inserted where the
+-- vertical composite passes f, also when f is a composite (the final gap
+-- is then filled with the factors and their boundaries kept whole)
+check "unit insertion between 2-cells" (x y : *) (h f g : x -> y) (p : h -> f) (t : f -> g) (s : g -> f) (e : id2(f) -> vcomp(t, s))
+  : p -> vcomp(p, vcomp(t, s)) := rw(e)
+check "unit insertion at a composite boundary" (x y z : *) (a : x -> y) (b : y -> z) (h k : x -> z) (q : comp(a, b) -> h)
+  (t : comp(a, b) -> k) (s : k -> comp(a, b)) (e : id2(comp(a, b)) -> vcomp(t, s))
+  : q -> vcomp(vcomp(t, s), q) := rw(e)
+-- a lemma whose source is a bare parameter matches only the whole side
+coh rpad (x y : *) (f g : x -> y) (p : f -> g) : p -> vcomp(p, id2(g))
+check "a bare-parameter lemma by name" (x y : *) (f g : x -> y) (p : f -> g) : p -> vcomp(p, id2(g)) := rw(rpad)
+let rpad2 {x y : *} {f g : x -> y} (p : f -> g) (k : g -> g) (e : id2(g) -> k) : p -> vcomp(p, k)
+  := vcomp2(rpad(p), whiskL3(p, e))
+fail "… but its other parameters must be determined" (x y : *) (f g : x -> y) (p : f -> g) : p -> vcomp(p, id2(g)) := rw(rpad2)
+
 
 -- negative controls
 fail "a cell that occurs nowhere" (m n : top -> N) : comp(succ, add(m)) -> comp(add(m), succ) := rw(add_z(n))

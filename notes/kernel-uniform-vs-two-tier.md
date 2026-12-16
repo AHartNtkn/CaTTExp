@@ -62,7 +62,7 @@ The review's "Σ₁-complete" is the Q2 answer of `conjectures/answered/coherenc
 
 ### 2.3 coTr_n and colimit heads
 
-`unified-engine.md` §5.3 (review of Lemma U4.6) gives the cross-object counterexample on Cocone(Γ₀; X), Γ₀ = (α : g ⇒ g′ : w → x, f : x → y). The two orders of γα against q_f differ by a one-way mixed cell. That cell is cross-object, so it is directed in two-tier L too, and it is why (e′) needs the relative-coherence answer (EL and FULL hold on one-cut strong-Steiner computads, `conjectures/answered/gray-catt-relative-coherence-steiner-2026-12-14.md`). The only uniform-specific part is that V + S also needs `ord` on the apex c, because E13 rules out existence without it. With c `ord`, the two kernels agree.
+`unified-engine.md` §5.3 (review of Lemma U4.6) gives the cross-object counterexample on Cocone(Γ₀; X), Γ₀ = (α : g ⇒ g′ : w → x, f : x → y). The two orders of γα against q_f differ by a one-way mixed cell. (Update: PR 888 derives coTr_n in two-tier L for every pasting Γ and n, conditional on the pending review of E5 r5 §3, so the "open for Γ with 2-cells" below predates it.) That cell is cross-object, so it is directed in two-tier L too, and it is why (e′) needs the relative-coherence answer (EL and FULL hold on one-cut strong-Steiner computads, `conjectures/answered/gray-catt-relative-coherence-steiner-2026-12-14.md`). The only uniform-specific part is that V + S also needs `ord` on the apex c, because E13 rules out existence without it. With c `ord`, the two kernels agree.
 
 ### 2.4 dcoh_S at non-`ord` targets
 

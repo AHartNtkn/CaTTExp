@@ -5,10 +5,12 @@
 //! (its context and type, in de Bruijn levels, nested heads by name), and two
 //! claims are emitted, each proved by `refl` (that is, by evaluation):
 //!
-//!   * `graySideV Θ A t u ≡ b`, where b is this checker's verdict on the side
-//!     condition alone (CohCaseVar.agda, the variable form the kernel uses);
+//!   * `SV.sideG Θ A t u ≡ b`, where b is this checker's verdict on the side
+//!     condition alone and SV = `Gray/SupportG ∅ ccV` (the variable-form
+//!     coherence case of spec ch. 2, nested coherence-case cohs read as
+//!     identities, closure-form operation case; `CohCaseVarSound.soundV`);
 //!   * `is-just (V.infer Θ (coh Θ (arr A t u) id)) ≡ b′`, where V is
-//!     CheckWith at graySideV and b′ is this checker's verdict on the whole
+//!     CheckWith at SV.sideG and b′ is this checker's verdict on the whole
 //!     head (pasting, well-formedness and side condition). For b′ = true the
 //!     `just` carries a typing derivation, so the head is certified.
 //!
@@ -101,7 +103,7 @@ impl Export {
             }
             writeln!(
                 self.claims,
-                "-- {label}\n_ : graySideV {name}-Θ {a} {t} {u} ≡ {}\n_ = refl\n_ : is-just (V.infer {name}-Θ (coh {name}-Θ {name}-A {id})) ≡ {}\n_ = refl\n",
+                "-- {label}\n_ : SV.sideG {name}-Θ {a} {t} {u} ≡ {}\n_ = refl\n_ : is-just (V.infer {name}-Θ (coh {name}-Θ {name}-A {id})) ≡ {}\n_ = refl\n",
                 side, whole
             )
             .unwrap();
@@ -121,14 +123,15 @@ impl Export {
             writeln!(s, "--   {}", f).unwrap();
         }
         writeln!(s, "-- Cross-check of the native 𝔉 port (checker/) against the certified").unwrap();
-        writeln!(s, "-- checker at graySideV: {} heads, {} accepted. Every claim is the", self.n_heads, self.n_accepted).unwrap();
+        writeln!(s, "-- checker at SupportG ∅ ccV's sideG: {} heads, {} accepted. Every claim is the", self.n_heads, self.n_accepted).unwrap();
         writeln!(s, "-- native checker's verdict, proved by evaluation. Do not edit.").unwrap();
         writeln!(s, "------------------------------------------------------------------------").unwrap();
         writeln!(s, "module {} where\n", name).unwrap();
         writeln!(s, "open import CaTTExp.Prelude").unwrap();
         writeln!(s, "open import CaTTExp.Gray.Pure hiding (infer)").unwrap();
-        writeln!(s, "open import CaTTExp.Gray.CohCaseVar using (graySideV)").unwrap();
-        writeln!(s, "import CaTTExp.CheckWith ∅ graySideV as V\n").unwrap();
+        writeln!(s, "open import CaTTExp.Gray.CohCaseVarSound using (ccV)").unwrap();
+        writeln!(s, "import CaTTExp.Gray.SupportG ∅ ccV as SV").unwrap();
+        writeln!(s, "import CaTTExp.CheckWith ∅ SV.sideG as V\n").unwrap();
         s.push_str(&self.defs);
         s.push_str(&self.claims);
         s

@@ -5,6 +5,7 @@ mod parse;
 mod pasting;
 mod stats;
 mod agda;
+mod dagx;
 mod syntax;
 
 use std::time::Instant;
@@ -29,7 +30,7 @@ fn main() {
 fn real_main() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: kcheck [--quiet] [--md] [--lam-inv] [--agda OUT] FILE.ktt ...");
+        eprintln!("usage: kcheck [--quiet] [--md] [--lam-inv] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
         return 2;
     }
     let quiet = args.iter().any(|a| a == "--quiet");
@@ -37,9 +38,10 @@ fn real_main() -> i32 {
     let lam_inv = args.iter().any(|a| a == "--lam-inv");
     let agda_out = args.iter().position(|a| a == "--agda").and_then(|i| args.get(i + 1).cloned());
     let mut export = agda::Export::new();
+    let dag_dir = args.iter().position(|a| a == "--dagjson").and_then(|i| args.get(i + 1).cloned());
     let mut sources: Vec<String> = vec![];
     let mut all_ok = true;
-    for (fi, f) in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && args[*i - 1] == "--agda")).map(|(_, a)| a).enumerate() {
+    for (fi, f) in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && (args[*i - 1] == "--agda" || args[*i - 1] == "--dagjson"))).map(|(_, a)| a).enumerate() {
         let path = std::path::Path::new(f);
         let mut el = elab::Elab::new(path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
         el.ck.lam_inv = lam_inv;
@@ -50,6 +52,21 @@ fn real_main() -> i32 {
             continue;
         }
         let total = t0.elapsed();
+        if let Some(dir) = &dag_dir {
+            let mut j = dagx::Json::default();
+            let nh = j.heads(&mut el.ck, f);
+            let checks = el.checks.clone();
+            let mut nc = 0;
+            for (label, vs, a, w) in &checks {
+                if j.check(&mut el.ck, label, vs, *a, *w) {
+                    nc += 1;
+                }
+            }
+            let stem = path.file_stem().unwrap().to_string_lossy().to_string();
+            let out = std::path::Path::new(dir).join(format!("{}.json", stem));
+            std::fs::write(&out, j.render()).expect("cannot write the JSON export");
+            eprintln!("wrote {}: {} heads, {} pure checks", out.display(), nh, nc);
+        }
         if agda_out.is_some() {
             sources.push(f.clone());
             let prefix = format!("f{}", fi);

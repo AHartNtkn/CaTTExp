@@ -21,11 +21,14 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
 
 - **Core.** CaTT with coh over pasting contexts; the side condition is
   two-tier L's, decided in the free Gray-enriched category 𝔉(Γ) by Steiner
-  supports, in the variable form of spec ch. 2 (`graySideV`,
-  `Gray/CohCaseVar.agda`): coherence case (equal downward-closed images, every
-  non-object variable used) or operation case (dim A = dim Γ, supports are the
-  boundaries of the total cell). `src/gray.rs` is a port of
-  `Gray/Support.agda`.
+  supports, in the variable form of spec ch. 2: coherence case (equal
+  downward-closed images, every non-object variable used; a nested
+  coherence-case coh is an identity) or operation case (dim A = dim Γ,
+  supports' closures are the boundaries of the total cell). This is the side
+  condition `sideG` of `Gray/SupportG ∅ ccV` (`Gray/CohCaseVarSound.agda`),
+  not `graySideV`, whose support function reads nested cohs with the
+  full-support clause (review `notes/reviews/kernel-checker-2026-12-16.md`,
+  K-R1). `src/gray.rs` follows `Gray/Support.agda` otherwise.
 - **Marks** (spec §3.2–3.3). Cell marks `inv`, `ps`; object marks
   `grpd k`, `trunc n`, `linv p` with their entailments. Clauses (COH-inv),
   (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (OBJ-k), (OBJ-seg),

@@ -58,7 +58,7 @@ The former rules are §9.1's h-level rules, with T-lim extended to every atom ex
 
 **Side condition and decision procedure.** All judgments are decided by the syntax-directed rules of §3.3: the generators of U(Γ) are finite and marks are finite data.
 
-**Status.** **Agda-checked**: the rules (`Gray/Marks.agda`), substitution preserves marks (`Gray/MarksSubst.agda`), fuel monotone and stable above dim t given "a derivable coh is at least as high as its pasting context" (`Gray/MarksFuel.agda`), the latter proved for L (`Gray/CohDim.agda`). **Source:** `notes/invertibility-markings.md` §1.2–1.3; ledger E4.
+**Status.** **Agda-checked**: the rules (`Gray/Marks.agda`), substitution preserves marks (`Gray/MarksSubst.agda`), fuel monotone and stable above dim t given "a derivable coh is at least as high as its pasting context" (`Gray/MarksFuel.agda`), the latter proved for L (`Gray/CohDim.agda`). These modules read `Gray/Support`'s full-support coherence case and have no (OBJ-seg); the kernel's form, at the variable-form side condition with (OBJ-seg), `trunc n` and (OP-ps) at hd ≥ 1, is `Gray/MarksG.agda`, against which the native checker's verdicts are cross-checked (`notes/kernel-checker.md` §4); substitution preserves its judgments (`Gray/MarksGSubst.agda`). **Source:** `notes/invertibility-markings.md` §1.2–1.3; ledger E4.
 
 ## 3.3 Rules
 
@@ -86,7 +86,7 @@ Below, `coh_{Γ,A}[γ]` is an L-coherence and g ranges over the generators of U(
 ```
 (COH-inv)   coherence case                                         ⇒  coh_{Γ,A}[γ] inv
 (OP-inv)    operation case, g[γ] inv for every top g                ⇒  coh_{Γ,A}[γ] inv
-(OP-ps)     operation case, and for every top g:
+(OP-ps)     operation case, hd(coh_{Γ,A}[γ]) ≥ 1, and for every top g:
               g[γ] inv, or some xⱼ in g has dⱼ ≥ 1 and xⱼ[γ] ps      ⇒  coh_{Γ,A}[γ] ps
 (INV-fac)   some dᵢ ≥ 1 with xᵢ[γ] inv                               ⇒  g[γ] inv
 (INV-obj)   all dᵢ = 0 and every xᵢ[γ] inv                           ⇒  g[γ] inv
@@ -96,6 +96,8 @@ Below, `coh_{Γ,A}[γ]` is an L-coherence and g ranges over the generators of U(
 (OBJ-seg)   g = x₁ ⊗ … ⊗ xₙ, some p < m with Σ_{p<h≤m} dₕ ≥ k and the
             0-target of xₘ[γ] grpd_k                                  ⇒  g[γ] inv
 ```
+
+(OP-ps) concludes only at hd ≥ 1, like (INV⇒PS) (2026-12-16, found by the kernel checker's mark cross-check, ledger S62(a)). At hd(t) = 0 the Gray cell y ⊗ t of an earlier y is a whiskering of y, so "t ps" would say that every earlier positive cell is invertible, which is false in general (it holds only when every such whiskering is invertible anyway, e.g. when the 0-target of t is `grpd_1`); without the premise (OP-ps) derived it for, e.g., a composite of two `inv` arrows. No rule reads `ps` at hom-dimension 0 ((PS-fac) and (OP-ps) read it on factors with dⱼ ≥ 1), so the premise changes only which arguments meet a declared `ps` mark on an arrow variable.
 
 Pseudo is **one-sided**: (PS-fac) needs the *later* factor to be pseudo. (INV-fac) and (INV-obj) are symmetric. The premises of (PS-fac) and (OP-ps) are top-only `ps`, not `ps*` (ledger S47): a pseudo modification with lax boundaries already propagates. For example, with m : β ⇛ β′ marked ps and β, β′ unmarked, the whiskering f ◁ m is ps, and the Gray cell α ⊗ m is inv for any earlier α of hom-dimension ≥ 1.
 

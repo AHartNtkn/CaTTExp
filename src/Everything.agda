@@ -356,6 +356,8 @@ import CaTTExp.Strict.Lift
 import CaTTExp.Strict.FreeGlob
 import CaTTExp.Gray.Marks
 import CaTTExp.Gray.MarksClauses
+import CaTTExp.Gray.MarksG
+import CaTTExp.Gray.MarksGSubst
 import CaTTExp.Gray.ObjSeg
 import CaTTExp.PosFormula
 import CaTTExp.Gray.MarksExamples
@@ -549,6 +551,7 @@ import CaTTExp.Descent.InvNotMarkedCotensor
 import CaTTExp.Descent.FullSemantic
 import CaTTExp.Descent.DJSecStrong
 import CaTTExp.Descent.DJUniL
+import CaTTExp.Descent.LaxAdjSwallowtail
 -- F11f: HITs via INIT (notes/higher-inductive.md)
 import CaTTExp.HIT.DependentElim
 import CaTTExp.HIT.DirectedSquash

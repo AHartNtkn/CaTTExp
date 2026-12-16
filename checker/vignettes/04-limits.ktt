@@ -32,9 +32,10 @@ let swap2 (A B : *) : comp(swap(A, B), swap(B, A)) -> id(prod(A, B))
                 vcomp(beta(prod(B, A); prod(A, B); pi(prod(A, B); b), pi(prod(A, B); a); a), lu'(pi(prod(A, B); b))))),
        eta(prod(A, B); id(prod(A, B))))
 
--- Λ on cells has no mark clause, so swap2 is not derivably inv even though
--- each component is: the inverse has to be built by hand (finding K5).
-fail "swap2 is not derivably invertible" (A B : *) : id(prod(A, B)) -> comp(swap(A, B), swap(B, A)) := inv_l(swap2(A, B))
+-- swap2 is derivably inv by (LAM-inv) (spec §3.3): every body cell is inv.
+-- Without that clause (`--no-lam-inv`) the inverse had to be built by hand
+-- (finding K4, ledger S67(a)).
+check "swap2 is invertible by (LAM-inv)" (A B : *) : id(prod(A, B)) -> comp(swap(A, B), swap(B, A)) := inv_l(swap2(A, B))
 
 -- A pseudo pullback: both arrows of the cospan marked, so the cone cells over
 -- them must be invertible.

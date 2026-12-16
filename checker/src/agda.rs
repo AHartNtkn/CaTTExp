@@ -14,7 +14,12 @@
 //!     head (pasting, well-formedness and side condition). For b′ = true the
 //!     `just` carries a typing derivation, so the head is certified.
 //!
-//! Marks play no part in the side condition, so they are not exported.
+//! Marks play no part in the side condition. They are cross-checked
+//! separately (`Export::marks`): for every accepted check whose context is
+//! pure, each pure subterm of positive dimension t of its term gets the claim
+//! `MG.judge ms Γ t ≡ MG.ip i p`, where MG = `Gray/MarksG ∅ ccV` (spec
+//! §3.2–3.3 over the variable-form side condition), ms are the declared marks
+//! of the context, and i, p are this checker's `inv` and `ps` verdicts.
 
 use crate::check::Checker;
 use crate::pasting;
@@ -28,11 +33,14 @@ pub struct Export {
     done: HashMap<(String, HeadId), String>,
     pub n_heads: usize,
     pub n_accepted: usize,
+    pub n_marks: usize,
+    pub n_mark_skipped: usize,
+    n_ctx: usize,
 }
 
 impl Export {
     pub fn new() -> Export {
-        Export { defs: String::new(), claims: String::new(), done: HashMap::new(), n_heads: 0, n_accepted: 0 }
+        Export { defs: String::new(), claims: String::new(), done: HashMap::new(), n_heads: 0, n_accepted: 0, n_marks: 0, n_mark_skipped: 0, n_ctx: 0 }
     }
 
     fn tm(&mut self, ck: &mut Checker, prefix: &str, t: TmId) -> Result<String, String> {
@@ -115,6 +123,63 @@ impl Export {
         Ok(name)
     }
 
+    /// Mark claims for one accepted check over the variables vs (in order).
+    /// Returns the number of claims, or None if the context is not pure.
+    pub fn marks(&mut self, ck: &mut Checker, prefix: &str, label: &str, vs: &[VarId], w: TmId) -> Option<usize> {
+        let mut map: HashMap<VarId, TmId> = HashMap::new();
+        let mut ctx = String::from("ε");
+        let mut ms = vec![];
+        for (i, v) in vs.iter().enumerate() {
+            let vi = ck.st.vars[*v as usize].clone();
+            let mut memo = HashMap::new();
+            let ty = ck.st.subst_ty(vi.ty, &map, &mut memo);
+            let a = match self.ty(ck, prefix, ty) {
+                Ok(a) => a,
+                Err(_) => {
+                    self.n_mark_skipped += 1;
+                    return None;
+                }
+            };
+            ctx = format!("({} ▸ {})", ctx, a);
+            let m = vi.marks;
+            if m.inv { ms.push(format!("({} , MG.minv)", i)); }
+            if m.ps { ms.push(format!("({} , MG.mps)", i)); }
+            if let Some(k) = m.grpd { ms.push(format!("({} , MG.mgrpd {})", i, k)); }
+            if let Some(n) = m.trunc { ms.push(format!("({} , MG.mtrunc {})", i, n + 2)); }
+            map.insert(*v, ck.st.lvl(i as u32));
+        }
+        ms.push("[]".into());
+        let n = format!("{}c{}", prefix, self.n_ctx);
+        self.n_ctx += 1;
+        writeln!(self.defs, "-- {label}\n{n}-Γ : Ctx\n{n}-Γ = {ctx}\n{n}-ms : MG.Marks\n{n}-ms = {}\n", ms.join(" ∷ ")).unwrap();
+        // every pure subterm of positive dimension, through coh arguments
+        // and destructors
+        let mut todo = vec![w];
+        let mut seen = std::collections::HashSet::new();
+        let mut count = 0;
+        while let Some(t) = todo.pop() {
+            if !seen.insert(t) { continue; }
+            match ck.st.tmd(t).clone() {
+                Tm::Coh(_, args) => todo.extend(args),
+                Tm::Des(_, a) => todo.push(a),
+                _ => {}
+            }
+            let ty = match ck.infer(t) { Ok(ty) => ty, Err(_) => continue };
+            if ck.st.ty_dim(ty) == 0 { continue; }
+            let mut memo = HashMap::new();
+            let tl = ck.st.subst_tm(t, &map, &mut memo);
+            let ts = match self.tm(ck, prefix, tl) { Ok(s) => s, Err(_) => continue };
+            let (i, p) = match (ck.has_mark(t, crate::check::MK::Inv), ck.has_mark(t, crate::check::MK::Ps)) {
+                (Ok(i), Ok(p)) => (i, p),
+                _ => continue,
+            };
+            writeln!(self.claims, "_ : MG.judge {n}-ms {n}-Γ {ts} ≡ MG.ip {i} {p}\n_ = refl\n").unwrap();
+            count += 1;
+        }
+        self.n_marks += count;
+        Some(count)
+    }
+
     pub fn module(&self, name: &str, sources: &[String]) -> String {
         let mut s = String::new();
         writeln!(s, "------------------------------------------------------------------------").unwrap();
@@ -123,7 +188,8 @@ impl Export {
             writeln!(s, "--   {}", f).unwrap();
         }
         writeln!(s, "-- Cross-check of the native 𝔉 port (checker/) against the certified").unwrap();
-        writeln!(s, "-- checker at SupportG ∅ ccV's sideG: {} heads, {} accepted. Every claim is the", self.n_heads, self.n_accepted).unwrap();
+        writeln!(s, "-- checker at SupportG ∅ ccV's sideG: {} heads, {} accepted; {} mark claims at Gray/MarksG ∅ ccV.", self.n_heads, self.n_accepted, self.n_marks).unwrap();
+        writeln!(s, "-- Every claim is the").unwrap();
         writeln!(s, "-- native checker's verdict, proved by evaluation. Do not edit.").unwrap();
         writeln!(s, "------------------------------------------------------------------------").unwrap();
         writeln!(s, "module {} where\n", name).unwrap();
@@ -131,7 +197,8 @@ impl Export {
         writeln!(s, "open import CaTTExp.Gray.Pure hiding (infer)").unwrap();
         writeln!(s, "open import CaTTExp.Gray.CohCaseVarSound using (ccV)").unwrap();
         writeln!(s, "import CaTTExp.Gray.SupportG ∅ ccV as SV").unwrap();
-        writeln!(s, "import CaTTExp.CheckWith ∅ SV.sideG as V\n").unwrap();
+        writeln!(s, "import CaTTExp.CheckWith ∅ SV.sideG as V").unwrap();
+        writeln!(s, "import CaTTExp.Gray.MarksG ∅ ccV as MG\n").unwrap();
         s.push_str(&self.defs);
         s.push_str(&self.claims);
         s

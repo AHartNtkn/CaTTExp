@@ -1,7 +1,8 @@
--- The proposed clause (LAM-inv) (ledger S67(a), notes/kernel-checker.md K4):
--- Λ on cells is inv when every body cell is. Run with --lam-inv; without the
--- flag the two checks below are rejected, which is the finding.
-import "../prelude.ktt"
+-- Vignette 9. The clause (LAM-inv) (spec §3.3, ledger S67(a),
+-- notes/kernel-checker.md K4): Λ on cells is inv when every body cell is.
+-- With `--no-lam-inv` the two checks below are rejected, which was the
+-- finding that led to the clause.
+import "prelude.ktt"
 
 let top := Lim{ | }
 let prod (A B : *) := Lim{ (a b : *) | A, B }

@@ -55,7 +55,7 @@ impl Checker {
             mark_memo: HashMap::new(),
             obj_memo: HashMap::new(),
             brep_gens: HashMap::new(),
-            lam_inv: false,
+            lam_inv: true,
             brep_ok: HashMap::new(),
             canon: HashMap::new(),
             cnt: Counters::default(),
@@ -1159,7 +1159,7 @@ impl Checker {
             // (BREP-mark) at a generic cell Λ(l) for a cell variable l of Δ
             Tm::LamC(b, _, c) => match (self.st.breps.get(b).clone(), c.first().map(|x| self.st.tmd(*x).clone())) {
                 (Brep::Mu(es), Some(Tm::BVar(0, j))) => es.get(j as usize).map_or(false, |e| e.marks.inv),
-                // (LAM-inv), proposed (ledger S67(a)), only with --lam-inv:
+                // (LAM-inv) (spec §3.3, ledger S67(a)); off with --no-lam-inv:
                 // Λ on cells with every body cell inv
                 (Brep::Mu(_), Some(_)) if self.lam_inv => {
                     let gt = self.gens_tm(b)?;

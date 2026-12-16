@@ -16,7 +16,7 @@
 --
 -- The repaired `cattSide` also asks the coherence's own context and
 -- type to be head-free (spec §1.4). Then the same term has no
--- derivation at any type (`repair`), and every typable coherence has a
+-- derivation in any context at any type (`repair`), and every typable coherence has a
 -- head-free context and type (`coh-headFree`). On head-free data the
 -- repaired side condition is the old one (`cattSide-hf`), so nothing
 -- changes for coherences whose type mentions no head.
@@ -107,7 +107,7 @@ defect = snd (fromJust (OldC.infer D0 bad) tt)
 hf-fails : headFree D0 (arr ⋆ XX x) (π 0) (π 1) ≡ false
 hf-fails = refl
 
-repair : ∀ {B} → ¬ (D0 ⊢tm bad ∶ B)
+repair : ∀ {Γ B} → ¬ (Γ ⊢tm bad ∶ B)
 repair (coh-wf _ _ _ () _)
 
 new-rejects : (NewC.infer D0 bad >>= λ r → just (fst r)) ≡ nothing

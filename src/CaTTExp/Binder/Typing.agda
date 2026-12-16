@@ -12,9 +12,13 @@
 -- (ledger S69; CaTTExp.Binder.CohHeadFree records the defect and the
 -- repair). So `cattSide` also asks that the coherence's own context
 -- and type contain no binder occurrence and no bound variable
--- (spec §1.4, "Head-free types"). Constants (heads of empty arity) are
--- not excluded: they are closed, so they cannot meet the variables of
--- a pasting context in a well-typed type.
+-- (spec §1.4, "Head-free types"). This is stricter than the spec's
+-- wording: every binder occurrence is rejected, heads of empty arity
+-- (e.g. lim over the empty diagram) included. Constants `cst` are not
+-- excluded. That is harmless only because the spec makes constants'
+-- types closed (the `Closed` hypothesis of e.g. Binder.DesPresup);
+-- the Signature record itself does not enforce it, and with an open
+-- constant type the variable check would again accept unsound types.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Signature

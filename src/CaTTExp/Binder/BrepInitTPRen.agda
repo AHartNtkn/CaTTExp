@@ -1,7 +1,9 @@
 ------------------------------------------------------------------------
 -- S52(b4): renaming of derivations of binder-free syntax, into any
--- context (which may contain binder terms), for every signature, side
--- condition and mark judgment, with no BinderLaws.
+-- context (which may contain binder terms), for every signature with
+-- closed constant types, every side condition and every mark judgment
+-- stable under renaming at binder-free terms (MarkRenB; true of
+-- varMark), with no BinderLaws.
 --
 -- CaTTExp.Binder.Rename needs BinderLaws for the signature because a
 -- binder occurrence in the renamed derivation must be renamed under
@@ -10,7 +12,8 @@
 -- arbitrary. The source context must be binder-free too, since the
 -- scoping of its entry types is read off its derivation.
 --
--- The application (`reopen`): if Γ ⧺ openTel Δ is well formed, Γ and Δ
+-- The application (`reopen`): if Δ is scoped over Γ, Γ ⧺ openTel Δ is
+-- well formed, Γ and Δ
 -- are binder-free, and Γ ⧺ Ξ is well formed for any Ξ (binders
 -- allowed), then Δ opened again after Γ ⧺ Ξ is well formed. This is
 -- the opened-telescope premise of a binder over Δ typed inside an

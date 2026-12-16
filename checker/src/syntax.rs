@@ -43,7 +43,7 @@ impl Marks {
             self.grpd = Some(self.grpd.map_or(k, |g| g.min(k)));
         }
         // grpd_1 ⇒ linv_p for every p
-        if self.grpd == Some(1) {
+        if self.grpd.map_or(false, |g| g <= 1) {
             self.linv = Some(u32::MAX);
         }
         self

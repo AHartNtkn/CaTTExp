@@ -102,7 +102,7 @@ The **surface** is the language a person writes.
 - *Certificates for existential judgments.* Where the checker would search (reachability in the side condition, invertibility by evidence, chapter 3, §3.7), a producer may attach a witness that the checker verifies step by step. Universal parts (rejections) are decided by the checker itself.
 - *What the surface still owes is fidelity of statements:* the elaborated context, marks and type must be what the user meant. The surface shows the elaborated statement, inferred marks included.
 
-This spec fixes the kernel and leaves every surface choice open. Each chapter lists its open surface questions, with options and a practical comparison.
+This spec fixes the kernel. Each chapter lists its surface questions, with options, a practical comparison and the decision taken (Q2.2–Q9.4 settled by evidence on 2026-12-16, `notes/surface-decisions.md`). No surface decision changes what is derivable.
 
 *Source:* Anthony, in this project's chat (2026-11-21): keeping the kernel and surface apart is essential. Anthony, spec walkthrough (2026-11-22): strictness is endorsed only as an opt-in convenience of the user-facing language, never the core; (ledger S6, S19). The "two of three" he mentioned then is the theorem that strictifying all three loses information, not a choice. Anthony, 2026-12-14: prefers automatic insertion to strictness switches. Anthony, 2026-12-16 (external review, point 2, judged right): the kernel re-checks producer output, with sharing; formalized proofs of producers are confidence, not trust (`notes/trust-policy.md`, ledger S62). Which strictifications would be conservative: `notes/surface-conservativity.md` §4.4, §5.
 

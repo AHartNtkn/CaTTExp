@@ -145,8 +145,10 @@ Restricted to dimension ≤ 3, reversing 1-cells alone swaps lax and oplax, whil
 - *Option B: one infix operator elaborating to the ∂⁻-layering.* From ∂⁻, every other layering is reachable by a derivable cell, so a user never needs the other layering's inverse. Proposed in `notes/invertibility-markings.md` §6.2.
 - *Option C: one infix operator elaborating to the ∂⁺-layering.* Nothing is reachable from it without a pseudo mark; matches the reading "earlier factor first".
 - *Worked example.* For an element arrow f (earlier) and a transformation α (later), A writes `α_x ; Gf` or `Ff ; α_y` explicitly; B's `f ⋆ α` means `α_x ; Gf`, and the naturality cell goes out of it; C's `f ⋆ α` means `Ff ; α_y`, and the naturality cell comes into it.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option B (the ∂⁻-layering). From it every other layering is reached by a derivable cell with no marks; under C the same step needs a `ps` mark (`checker/vignettes/10-surface.ktt`). Explicit layerings stay writable.
 
 **Q2.3. How a failed side condition is reported.** The kernel's answer is a boolean.
 - *Option A: report "not admissible".* Cheapest; useless to a person.
 - *Option B: report the two strict images and their supports.* Useful: supports are readable sets of tuples; Gray supports are integer chains, so a printer can show them directly.
 - *Option C: report the nearest accepted type* (for example, "the reverse direction is accepted"). Most helpful for the common error of a reversed interchanger; needs a search over candidate types.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** B and C together, with definitions folded back to the names the author wrote (K6). The checker's report now prints the type as written, both supports by their maximal cells, which clause failed, and whether the reversed type is accepted. The general "nearest accepted type" search is not adopted.

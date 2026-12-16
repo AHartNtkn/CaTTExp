@@ -179,11 +179,14 @@ The object duality (–)^K and the ambient duality D_J act differently on the bi
 - *Option A: as in the kernel,* `t : (X₁, …, Xₙ ▸ Z)`. Exact; unfamiliar.
 - *Option B: curried function types* `X₁ → … → Xₙ → Z`, elaborated by the rows. Familiar; hides that the inputs are tensored, not producted, and that the order of inputs is the order of time.
 - *Worked example.* A lax transformation between F, G : B → C is `α : (B, ⟦D¹⟧ ▸ C)` in A, and `α : B → ⟦D¹⟧ → C` in B; in B the user must learn that swapping the two arguments gives an oplax transformation.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option A (`(X₁, …, Xₙ ▸ Z)`), by Q0.1's principle (align the surface with the kernel). B makes swapping two arguments silently turn lax into oplax. Not measured: the checker has no multimaps (ledger S73(c)).
 
 **Q8.2. Which residual names the user sees.**
 - *Option A: A\C and C/A* (kernel). Short; the side of the slash encodes lax versus oplax, which is easy to misremember (the hazard of `notes/conventions.md` §3.2).
 - *Option B: `Fun^lax(A, C)` and `Fun^oplax(A, C)`.* Self-describing; longer.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option A (`A\C`, `C/A`). Under Q8.1 A the slash is read off the input list (A leftmost or rightmost), so it encodes position, not orientation. Users may define `Fun^lax(A, C) := A\C`.
 
 **Q8.3. Whether currying is explicit.** `c` and `ε` of the rows are explicit terms.
 - *Option A: explicit* `curry`, `uncurry`. Every use is visible.
 - *Option B: implicit,* inserted by the elaborator at type mismatches between (Φ ▸ A\C) and (A, Φ ▸ C). Convenient; every inserted ε is an invertible cell the user did not write.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option B (implicit), with `curry`/`uncurry` still writable. The inserted cells are invertible: with (LAM-inv) the η/Λ pattern is derivably `inv` (`09-lam-inv`), so this is the same kind of insertion as Q0.3. The insertion point is fixed by the types. To re-test once the checker has multimaps (ledger S73(c)).

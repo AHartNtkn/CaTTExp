@@ -4,7 +4,8 @@
 -- a base β (`initSig β`, plain CaTT side condition, marks by rule MARK)
 -- and BREP with BrepCoh over the base with the translated constant
 -- types (`cohSig (cbase) shape`): a derivation of a context, type, term
--- or substitution with no binder occurrence anywhere translates to a
+-- or substitution with no binder occurrence anywhere (the term, its
+-- ambient context, and a substitution's target context) translates to a
 -- derivation of its translation. In particular tr preserves context
 -- formation for binder-free contexts, which BrepInitTP's lemmas assume
 -- of the opened telescope.
@@ -260,3 +261,102 @@ module TP (tyBf : ∀ k → T (bfTy (ty k))) where
       TB.,-wf (tr-sub s pΓ (∧-l p) (∧-l pΔ))
         (subst (trCtx Γ TB.⊢tm trTm t ∶_) (tr-[]ty A σ (∧-r {bfCtx Δ} pΔ)) (tr-tm d pΓ (∧-r {bfSub σ} p)))
         (subst T (sym (marksOK-tr Γ ms t (∧-r {bfSub σ} p))) o)
+
+------------------------------------------------------------------------
+-- tr commutes with opening a binder-free telescope after a context, so
+-- the opened-telescope premise transfers.
+
+pickOr-tr : ∀ ts j d → trTm (I.pickOr ts j d) ≡ pickOr (trSub ts) j (trTm d)
+pickOr-tr I.⟨⟩        j d = refl
+pickOr-tr (ts I.,ₛ t) j d rewrite lenₛ-trS ts with j ==ℕ I.lenₛ ts
+... | true  = refl
+... | false = pickOr-tr ts j d
+
+mutual
+  op-ty : ∀ d ts A → T (bfTy A) → trTy (I.opTy d ts A) ≡ opTy d (trSub ts) (trTy A)
+  op-ty d ts I.⋆           _ = refl
+  op-ty d ts (I.arr A t u) p =
+    cong₂ (λ X (Y : Tm × Tm) → arr X (fst Y) (snd Y)) (op-ty d ts A (∧-l p))
+      (cong₂ _,_ (op-tm d ts t (∧-l (∧-r {bfTy A} p))) (op-tm d ts u (∧-r {bfTm t} (∧-r {bfTy A} p))))
+
+  op-tm : ∀ d ts t → T (bfTm t) → trTm (I.opTm d ts t) ≡ opTm d (trSub ts) (trTm t)
+  op-tm d ts (I.var _)       _ = refl
+  op-tm d ts (I.bvar e j)    _ with e ==ℕ d
+  ... | true  = pickOr-tr ts j (I.bvar e j)
+  ... | false = refl
+  op-tm d ts (I.coh Γ A σ)   p = cong (coh (trCtx Γ) (trTy A)) (op-sub d ts σ (∧-r {bfTy A} (∧-r {bfCtx Γ} p)))
+  op-tm d ts (I.cst _)       _ = refl
+  op-tm d ts (I.bnd _ _ _ _) ()
+
+  op-sub : ∀ d ts σ → T (bfSub σ) → trSub (I.opSub d ts σ) ≡ opSub d (trSub ts) (trSub σ)
+  op-sub d ts I.⟨⟩       _ = refl
+  op-sub d ts (σ I.,ₛ t) p = cong₂ _,ₛ_ (op-sub d ts σ (∧-l p)) (op-tm d ts t (∧-r {bfSub σ} p))
+
+fresh-tr : ∀ n k → trSub (I.fresh n k) ≡ fresh n k
+fresh-tr n zero    = refl
+fresh-tr n (suc k) = cong (_,ₛ var (n + k)) (fresh-tr n k)
+
+openTel-tr : ∀ n Δ → T (bfCtx Δ) → trCtx (I.openTel n Δ) ≡ openTel n (trCtx Δ)
+openTel-tr n I.ε             _ = refl
+openTel-tr n (Δ I.▸[ ms ] A) p
+  rewrite openTel-tr n Δ (∧-l p) | op-ty 0 (I.fresh n (I.len Δ)) A (∧-r {bfCtx Δ} p)
+        | fresh-tr n (I.len Δ) | len-tr Δ = refl
+
+⧺-tr : ∀ Γ Ξ → trCtx (Γ I.⧺ Ξ) ≡ trCtx Γ ⧺ trCtx Ξ
+⧺-tr Γ I.ε             = refl
+⧺-tr Γ (Ξ I.▸[ ms ] A) = cong (_▸[ ms ] trTy A) (⧺-tr Γ Ξ)
+
+-- The opened-telescope premise of a binder (and of BrepInitTP's
+-- lemmas) transfers, for binder-free Γ and Δ.
+module Open (tyBf : ∀ k → T (bfTy (ty k))) where
+  open TP tyBf
+
+  ∧T″ : ∀ {a b} → T a → T b → T (a ∧ b)
+  ∧T″ {true} _ q = q
+
+  bf-⧺ : ∀ Γ Ξ → T (bfCtx Γ) → T (bfCtx Ξ) → T (bfCtx (Γ I.⧺ Ξ))
+  bf-⧺ Γ I.ε             p _ = p
+  bf-⧺ Γ (Ξ I.▸[ ms ] A) p q = ∧T″ {bfCtx (Γ I.⧺ Ξ)} (bf-⧺ Γ Ξ p (∧-l q)) (∧-r {bfCtx Ξ} q)
+
+  ∧T′ : ∀ {a b} → T a → T b → T (a ∧ b)
+  ∧T′ {true} _ q = q
+
+  bf-pick : ∀ ts j d → T (bfSub ts) → T (bfTm d) → T (bfTm (I.pickOr ts j d))
+  bf-pick I.⟨⟩        j d _ q = q
+  bf-pick (ts I.,ₛ t) j d p q with j ==ℕ I.lenₛ ts
+  ... | true  = ∧-r {bfSub ts} p
+  ... | false = bf-pick ts j d (∧-l p) q
+
+  mutual
+    bf-opTy : ∀ d ts A → T (bfSub ts) → T (bfTy A) → T (bfTy (I.opTy d ts A))
+    bf-opTy d ts I.⋆           _ _ = tt
+    bf-opTy d ts (I.arr A t u) s p =
+      ∧T′ {bfTy (I.opTy d ts A)} (bf-opTy d ts A s (∧-l p)) (∧T′ {bfTm (I.opTm d ts t)} (bf-opTm d ts t s (∧-l (∧-r {bfTy A} p))) (bf-opTm d ts u s (∧-r {bfTm t} (∧-r {bfTy A} p))))
+
+    bf-opTm : ∀ d ts t → T (bfSub ts) → T (bfTm t) → T (bfTm (I.opTm d ts t))
+    bf-opTm d ts (I.var _)       _ _ = tt
+    bf-opTm d ts (I.bvar e j)    s _ with e ==ℕ d
+    ... | true  = bf-pick ts j (I.bvar e j) s tt
+    ... | false = tt
+    bf-opTm d ts (I.coh Γ A σ)   s p = ∧T′ {bfCtx Γ} (∧-l p) (∧T′ {bfTy A} (∧-l (∧-r {bfCtx Γ} p)) (bf-opSub d ts σ s (∧-r {bfTy A} (∧-r {bfCtx Γ} p))))
+    bf-opTm d ts (I.cst _)       _ _ = tt
+    bf-opTm d ts (I.bnd _ _ _ _) _ ()
+
+    bf-opSub : ∀ d ts σ → T (bfSub ts) → T (bfSub σ) → T (bfSub (I.opSub d ts σ))
+    bf-opSub d ts I.⟨⟩       _ _ = tt
+    bf-opSub d ts (σ I.,ₛ t) s p = ∧T′ {bfSub (I.opSub d ts σ)} (bf-opSub d ts σ s (∧-l p)) (bf-opTm d ts t s (∧-r {bfSub σ} p))
+
+  bf-fresh : ∀ n k → T (bfSub (I.fresh n k))
+  bf-fresh n zero    = tt
+  bf-fresh n (suc k) = ∧T′ {bfSub (I.fresh n k)} (bf-fresh n k) tt
+
+  bf-open : ∀ n Δ → T (bfCtx Δ) → T (bfCtx (I.openTel n Δ))
+  bf-open n I.ε             _ = tt
+  bf-open n (Δ I.▸[ ms ] A) p = ∧T′ {bfCtx (I.openTel n Δ)} (bf-open n Δ (∧-l p)) (bf-opTy 0 (I.fresh n (I.len Δ)) A (bf-fresh n (I.len Δ)) (∧-r {bfCtx Δ} p))
+
+  open-wf : ∀ Γ Δ → T (bfCtx Γ) → T (bfCtx Δ) →
+            (Γ I.⧺ I.openTel (I.len Γ) Δ) TI.⊢ctx → (trCtx Γ ⧺ openTel (len (trCtx Γ)) (trCtx Δ)) TB.⊢ctx
+  open-wf Γ Δ pΓ pΔ w =
+    subst TB._⊢ctx (trans (⧺-tr Γ (I.openTel (I.len Γ) Δ))
+                          (cong (trCtx Γ ⧺_) (trans (openTel-tr (I.len Γ) Δ pΔ) (cong (λ n → openTel n (trCtx Δ)) (sym (len-tr Γ))))))
+      (tr-ctx w (bf-⧺ Γ (I.openTel (I.len Γ) Δ) pΓ (bf-open (I.len Γ) Δ pΔ)))

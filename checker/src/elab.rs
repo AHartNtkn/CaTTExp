@@ -42,6 +42,21 @@ pub struct Elab {
     /// automatic coherence insertion (T₁) is on in this file
     /// (pragma `-- kcheck: insert`); an untrusted producer, see insert.rs
     pub insert: bool,
+    /// Q3.1 M2 / Q6.3 B simulation: unmarked declared cells of dimension
+    /// ≥ 2 are `ps`, unmarked arrows of limit diagrams are `inv`
+    pub pseudo_default: bool,
+    /// Q3.3: report marks a passing item does not need
+    pub lint: bool,
+    pub lint_out: Vec<String>,
+    /// Q3.3 B: infer minimal marks for each check by greedy descent
+    pub infer: bool,
+    /// variables given a mark by --pseudo-default in the current item
+    defaulted: u32,
+    /// open sections (Q3.3 D): name and assumptions
+    sections: Vec<(String, Vec<Binder>)>,
+    /// give every item of a section all of its assumptions (default: only
+    /// those its statement and proof use, and what they depend on)
+    pub section_all: bool,
 }
 
 type R<T> = Result<T, String>;
@@ -75,6 +90,13 @@ impl Elab {
             pending_check: None,
             sizes: Default::default(),
             insert: false,
+            pseudo_default: false,
+            lint: false,
+            lint_out: vec![],
+            infer: false,
+            defaulted: 0,
+            sections: vec![],
+            section_all: false,
         }
     }
 
@@ -108,7 +130,11 @@ impl Elab {
             for n in &b.names {
                 let ty = self.ty(&b.ty)?;
                 self.ck.check_ty(ty)?;
-                let m = marks_of(&b.marks);
+                let mut m = marks_of(&b.marks);
+                if self.pseudo_default && b.marks.is_empty() && self.ck.st.ty_dim(ty) >= 2 {
+                    m.ps = true;
+                    self.defaulted += 1;
+                }
                 let is_obj = ty == self.ck.st.star;
                 if is_obj && (m.inv || m.ps) {
                     return Err(format!("object variable {} cannot be marked inv or ps", n));
@@ -138,7 +164,7 @@ impl Elab {
 
     /// Elaborate a closed context (coherence heads, diagrams): returns the
     /// context in level form and the names.
-    fn closed_ctx(&mut self, ctx: &[Binder]) -> R<(Vec<Entry>, Vec<String>, HashMap<VarId, TmId>)> {
+    fn closed_ctx(&mut self, ctx: &[Binder], lim: bool) -> R<(Vec<Entry>, Vec<String>, HashMap<VarId, TmId>)> {
         let saved = std::mem::take(&mut self.scopes);
         self.scopes.push(HashMap::new());
         let res = (|| -> R<(Vec<Entry>, Vec<String>, HashMap<VarId, TmId>)> {
@@ -150,7 +176,11 @@ impl Elab {
                 for n in &b.names {
                     let ty = self.ty(&b.ty)?;
                     self.ck.check_ty(ty)?;
-                    let m = marks_of(&b.marks);
+                    let mut m = marks_of(&b.marks);
+                    if lim && self.pseudo_default && b.marks.is_empty() && self.ck.st.ty_dim(ty) == 1 {
+                        m.inv = true;
+                        self.defaulted += 1;
+                    }
                     let mut memo = HashMap::new();
                     let lty = self.ck.st.subst_ty(ty, &map, &mut memo);
                     // keyed by the earlier (canonical) variables themselves
@@ -239,7 +269,11 @@ impl Elab {
                     return Ok(t);
                 }
                 match self.defs.get(n) {
-                    Some(Def::Let { params, body, .. }) if params.is_empty() => Ok(*body),
+                    Some(Def::Let { params, body, .. }) if params.is_empty() => {
+                        let b = *body;
+                        self.ck.fold.entry(b).or_insert((n.to_string(), vec![]));
+                        Ok(b)
+                    }
                     Some(Def::Head { head, .. }) if self.ck.st.ctxs.get(self.ck.st.heads.get(*head).ctx).len() == 0 => {
                         Err(format!("line {}: empty head", line))
                     }
@@ -248,7 +282,7 @@ impl Elab {
                 }
             }
             Expr::Lim(ctx, args) => {
-                let (es, names, _) = self.closed_ctx(ctx)?;
+                let (es, names, _) = self.closed_ctx(ctx, true)?;
                 let c = self.ck.st.ctxs.intern(es);
                 self.ck.st.ctx_names.entry(c).or_insert(names);
                 let th = self.exprs(args)?;
@@ -492,13 +526,13 @@ impl Elab {
                         None => return Err(format!("cannot infer parameter {} of {}", self.ck.st.vars[*p as usize].name, n)),
                     }
                 }
-                if params.iter().all(|p| sol.get(p) == Some(&self.ck.st.var(*p))) {
-                    return Ok(body);
-                }
-                let mut memo = HashMap::new();
-                let r = self.ck.st.subst_tm(body, &sol, &mut memo);
-                // printing only (K6): show r as the application the author wrote
-                self.ck.show.fold.entry(r).or_insert((n.to_string(), args.clone()));
+                let r = if params.iter().all(|p| sol.get(p) == Some(&self.ck.st.var(*p))) {
+                    body
+                } else {
+                    let mut memo = HashMap::new();
+                    self.ck.st.subst_tm(body, &sol, &mut memo)
+                };
+                self.ck.fold.entry(r).or_insert((n.to_string(), args));
                 Ok(r)
             }
             None => Err(format!("unknown name '{}'", n)),
@@ -651,9 +685,27 @@ impl Elab {
                 continue;
             }
             self.file = fname.clone();
+            match &it {
+                Item::Section { name, ctx, .. } => {
+                    self.sections.push((name.clone(), ctx.clone()));
+                    continue;
+                }
+                Item::End { name, line } => {
+                    match self.sections.pop() {
+                        Some((n, _)) if &n == name => {}
+                        _ => return Err(format!("line {}: 'end {}' closes no open section of that name", line, name)),
+                    }
+                    continue;
+                }
+                _ => {}
+            }
+            let it = self.in_sections(&it);
             self.item(&it);
         }
         self.insert = saved_insert;
+        if let Some((n, _)) = self.sections.last() {
+            return Err(format!("section {} is not closed", n));
+        }
         Ok(())
     }
 
@@ -668,12 +720,31 @@ impl Elab {
                 *line,
                 *expect_fail,
             ),
-            Item::Import(_) => unreachable!(),
+            Item::Import(_) | Item::Section { .. } | Item::End { .. } => unreachable!(),
         };
         self.pending_check = None;
+        self.defaulted = 0;
         let res = self.item_inner(it);
+        if self.pseudo_default && self.defaulted > 0 && matches!(it, Item::Check { .. }) {
+            self.lint_out.push(format!(
+                "{}:{} {}: pseudo-default marked {} variable(s); {}",
+                self.file, line, name, self.defaulted,
+                match (&res, expect_fail) {
+                    (Ok(_), false) => "still checks, now as the pseudo statement",
+                    (Ok(_), true) => "NEGATIVE CONTROL NOW ACCEPTED",
+                    (Err(_), false) => "now fails",
+                    (Err(_), true) => "still rejected",
+                }
+            ));
+        }
         if let (Ok(_), Some(pc), false) = (&res, self.pending_check.take(), expect_fail) {
             self.checks.push((format!("{}:{}", self.file, line), pc.0, pc.1, pc.2));
+        }
+        if self.lint && res.is_ok() && !expect_fail {
+            self.lint_item(it, &name, line);
+        }
+        if self.infer && res.is_ok() && !expect_fail {
+            self.infer_item(it, &name, line);
         }
         let elapsed = t0.elapsed();
         let (ok, msg, term, ty) = match res {
@@ -690,10 +761,283 @@ impl Elab {
         self.results.push(r);
     }
 
+    /// Q3.3 D: prepend the open sections' assumptions to a check or let.
+    /// Used-only scoping: an assumption is included when the item's own
+    /// context, type or body names it, or an included assumption's type
+    /// does. Section variables become implicit parameters of a `let`.
+    fn in_sections(&self, it: &Item) -> Item {
+        if self.sections.is_empty() {
+            return it.clone();
+        }
+        let (ctx, ty, body) = match it {
+            Item::Check { ctx, ty, body, .. } => (ctx, Some(ty), body),
+            Item::Let { ctx, ty, body, .. } => (ctx, ty.as_ref(), body),
+            _ => return it.clone(),
+        };
+        let mut sec: Vec<Binder> = vec![];
+        for (_, c) in &self.sections {
+            for b in c {
+                for n in &b.names {
+                    sec.push(Binder { names: vec![n.clone()], ty: b.ty.clone(), marks: b.marks.clone(), implicit: true });
+                }
+            }
+        }
+        let mut used: Vec<String> = vec![];
+        for b in ctx {
+            idents_ty(&b.ty, &mut used);
+        }
+        if let Some(t) = ty {
+            idents_ty(t, &mut used);
+        }
+        idents_expr(body, &mut used);
+        let mut keep = vec![self.section_all; sec.len()];
+        // close under dependency: walk backwards, an included binder's type
+        // names earlier assumptions
+        for i in (0..sec.len()).rev() {
+            if used.contains(&sec[i].names[0]) {
+                keep[i] = true;
+            }
+            if keep[i] {
+                idents_ty(&sec[i].ty, &mut used);
+            }
+        }
+        let mut nctx: Vec<Binder> = sec.into_iter().zip(keep).filter(|(_, k)| *k).map(|(b, _)| b).collect();
+        nctx.extend(ctx.iter().cloned());
+        match it {
+            Item::Check { ty, body, line, expect_fail, label, .. } => Item::Check { ctx: nctx, ty: ty.clone(), body: body.clone(), line: *line, expect_fail: *expect_fail, label: label.clone() },
+            Item::Let { name, ty, body, line, .. } => Item::Let { name: name.clone(), ctx: nctx, ty: ty.clone(), body: body.clone(), line: *line },
+            _ => unreachable!(),
+        }
+    }
+
+    /// Try each written mark of a passing item: drop it, or weaken an
+    /// object mark one step (grpd k → k + 1, trunc n → n + 1). Records each
+    /// mark the item still checks without.
+    fn lint_item(&mut self, it: &Item, name: &str, line: usize) {
+        let ctx = match it {
+            Item::Check { ctx, .. } | Item::Let { ctx, .. } => ctx.clone(),
+            _ => return,
+        };
+        // one binder per name, so a mark is tried per variable
+        let mut split: Vec<Binder> = vec![];
+        for b in &ctx {
+            for n in &b.names {
+                split.push(Binder { names: vec![n.clone()], ty: b.ty.clone(), marks: b.marks.clone(), implicit: b.implicit });
+            }
+        }
+        let saved_def = if let Item::Let { name: ln, .. } = it { self.defs.remove(ln).map(|d| (ln.clone(), d)) } else { None };
+        for bi in 0..split.len() {
+            for mi in 0..split[bi].marks.len() {
+                let atom = split[bi].marks[mi].clone();
+                let mut cands: Vec<(Option<MarkAtom>, String)> = vec![(None, "dropped".into())];
+                match atom {
+                    MarkAtom::Grpd(k) => cands.insert(0, (Some(MarkAtom::Grpd(k + 1)), format!("weakened to grpd {}", k + 1))),
+                    MarkAtom::Trunc(n) => cands.insert(0, (Some(MarkAtom::Trunc(n + 1)), format!("weakened to trunc {}", n + 1))),
+                    _ => {}
+                }
+                let mut verdict = None;
+                for (rep, what) in cands {
+                    let mut c2 = split.clone();
+                    match rep {
+                        Some(a) => c2[bi].marks[mi] = a,
+                        None => {
+                            c2[bi].marks.remove(mi);
+                        }
+                    }
+                    let it2 = match it {
+                        Item::Check { ty, body, line, label, .. } => Item::Check { ctx: c2, ty: ty.clone(), body: body.clone(), line: *line, expect_fail: false, label: label.clone() },
+                        Item::Let { name, ty, body, line, .. } => Item::Let { name: name.clone(), ctx: c2, ty: ty.clone(), body: body.clone(), line: *line },
+                        _ => unreachable!(),
+                    };
+                    let ok = self.item_inner(&it2).is_ok();
+                    if let Item::Let { name: ln, .. } = it {
+                        self.defs.remove(ln);
+                    }
+                    if ok {
+                        verdict = Some(what);
+                    } else {
+                        break;
+                    }
+                }
+                if let Some(what) = verdict {
+                    self.lint_out.push(format!("{}:{} {}: mark {:?} on {} can be {}", self.file, line, name, atom, split[bi].names[0], what));
+                }
+            }
+        }
+        self.pending_check = None;
+        if let Some((ln, d)) = saved_def {
+            self.defs.insert(ln, d);
+        }
+    }
+
+    /// Q3.3 option B, simulated: forget the written cell marks and the
+    /// grpd/trunc marks of a passing check, start from the strongest
+    /// assignment (every cell inv, every object grpd 1 and trunc -2), and
+    /// lower one mark one step at a time while the check still passes. Each
+    /// order of lowering ends at a minimal assignment; several orders are
+    /// tried, and the distinct minimal assignments found are reported.
+    fn infer_item(&mut self, it: &Item, name: &str, line: usize) {
+        let (ctx, ty, body, label) = match it {
+            Item::Check { ctx, ty, body, label, .. } => (ctx.clone(), ty.clone(), body.clone(), label.clone()),
+            _ => return,
+        };
+        let mut vars: Vec<(String, Type, bool, Vec<MarkAtom>)> = vec![]; // name, type, implicit, kept (linv) marks
+        for b in &ctx {
+            for n in &b.names {
+                let keep: Vec<MarkAtom> = b.marks.iter().filter(|a| matches!(a, MarkAtom::Linv(_))).cloned().collect();
+                vars.push((n.clone(), b.ty.clone(), b.implicit, keep));
+            }
+        }
+        // levels: cells 0 = inv, 1 = ps, 2 = none; objects grpd 1..3 then none (lv 0..2, 3), trunc -2..2 then none (5)
+        let is_obj: Vec<bool> = vars.iter().map(|v| matches!(v.1, Type::Star)).collect();
+        // atoms: (var, kind) with kind 0 = cell, 1 = grpd, 2 = trunc; 400 random descents
+        let mut atoms: Vec<(usize, u8)> = vec![];
+        for (i, o) in is_obj.iter().enumerate() {
+            if *o {
+                atoms.push((i, 1));
+                atoms.push((i, 2));
+            } else {
+                atoms.push((i, 0));
+            }
+        }
+        let bottom = |k: u8| -> u32 { match k { 0 => 2, 1 => 3, _ => 5 } };
+        let render = |lv: &[u32]| -> Vec<Binder> {
+            let mut out = vec![];
+            for (i, v) in vars.iter().enumerate() {
+                let mut ms = v.3.clone();
+                for (j, &(vi, k)) in atoms.iter().enumerate() {
+                    if vi != i || lv[j] == bottom(k) {
+                        continue;
+                    }
+                    ms.push(match k {
+                        0 => if lv[j] == 0 { MarkAtom::Inv } else { MarkAtom::Ps },
+                        1 => MarkAtom::Grpd(lv[j] + 1),
+                        _ => MarkAtom::Trunc(lv[j] as i32 - 2),
+                    });
+                }
+                out.push(Binder { names: vec![v.0.clone()], ty: v.1.clone(), marks: ms, implicit: v.2 });
+            }
+            out
+        };
+        let show = |lv: &[u32]| -> String {
+            let mut parts = vec![];
+            for (j, &(vi, k)) in atoms.iter().enumerate() {
+                if lv[j] == bottom(k) {
+                    continue;
+                }
+                // a grpd entailed by the same object's trunc is not shown
+                if k == 1 {
+                    if let Some(jt) = atoms.iter().position(|&(w, kk)| w == vi && kk == 2) {
+                        if lv[jt] != bottom(2) && (lv[jt] as i32 - 2 + 1).max(1) as u32 <= lv[j] + 1 {
+                            continue;
+                        }
+                    }
+                }
+                let m = match k {
+                    0 => if lv[j] == 0 { "inv".to_string() } else { "ps".to_string() },
+                    1 => format!("grpd {}", lv[j] + 1),
+                    _ => format!("trunc {}", lv[j] as i32 - 2),
+                };
+                parts.push(format!("{}^{}", vars[vi].0, m));
+            }
+            if parts.is_empty() { "no marks".into() } else { parts.join(" ") }
+        };
+        let closed_of = |lv: &[u32], var: usize| -> Marks {
+            let mut ms = vec![];
+            for (j, &(vi, k)) in atoms.iter().enumerate() {
+                if vi != var || lv[j] == bottom(k) {
+                    continue;
+                }
+                ms.push(match k {
+                    0 => if lv[j] == 0 { MarkAtom::Inv } else { MarkAtom::Ps },
+                    1 => MarkAtom::Grpd(lv[j] + 1),
+                    _ => MarkAtom::Trunc(lv[j] as i32 - 2),
+                });
+            }
+            marks_of(&ms).close_obj()
+        };
+        let mut try_lv = |el: &mut Elab, lv: &[u32]| -> bool {
+            let it2 = Item::Check { ctx: render(lv), ty: ty.clone(), body: body.clone(), line, expect_fail: false, label: label.clone() };
+            el.item_inner(&it2).is_ok()
+        };
+        let top: Vec<u32> = vec![0; atoms.len()];
+        if !try_lv(self, &top) {
+            self.lint_out.push(format!("{}:{} {}: infer: fails even with every mark", self.file, line, name));
+            self.pending_check = None;
+            return;
+        }
+        // random single-step descent: at each step, try the weakening moves
+        // (one atom one step, changing the closed marking) in random order
+        // and take the first that passes; stop when none does. By
+        // monotonicity of the rules, the end point is a minimal element of
+        // the entailment order. Different seeds find different minima.
+        let n = atoms.len();
+        let mut seed: u64 = 0x9e3779b97f4a7c15 ^ (line as u64);
+        let mut rnd = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed
+        };
+        let mut found: Vec<Vec<u32>> = vec![];
+        for _run in 0..400 {
+            let mut lv = top.clone();
+            loop {
+                let mut moves: Vec<usize> = (0..n).filter(|&j| lv[j] < bottom(atoms[j].1)).collect();
+                for i in (1..moves.len()).rev() {
+                    let r = (rnd() % (i as u64 + 1)) as usize;
+                    moves.swap(i, r);
+                }
+                let mut moved = false;
+                for j in moves {
+                    let before = closed_of(&lv, atoms[j].0);
+                    lv[j] += 1;
+                    if closed_of(&lv, atoms[j].0) != before && try_lv(self, &lv) {
+                        moved = true;
+                        break;
+                    }
+                    lv[j] -= 1;
+                }
+                if !moved {
+                    break;
+                }
+            }
+            if !found.contains(&lv) {
+                found.push(lv);
+            }
+        }
+        // keep the minimal ones in the entailment order (inv ⇒ ps; §3.2 for objects)
+        let geq = |a: &Vec<u32>, b: &Vec<u32>| -> bool {
+            (0..vars.len()).all(|v| {
+                let (ma, mb) = (closed_of(a, v), closed_of(b, v));
+                let cell = |m: &Marks| if m.inv { 2 } else if m.ps { 1 } else { 0 };
+                cell(&ma) >= cell(&mb) && ma.entails_obj(&mb.obj_part())
+            })
+        };
+        let all = found.clone();
+        found.retain(|a| !all.iter().any(|b| b != a && geq(a, b) && !geq(b, a)));
+        let written: Vec<String> = ctx
+            .iter()
+            .flat_map(|b| b.names.iter().map(move |n| (n, b)))
+            .flat_map(|(n, b)| b.marks.iter().filter(|a| !matches!(a, MarkAtom::Linv(_))).map(move |a| format!("{}^{:?}", n, a)))
+            .collect();
+        let shown: Vec<String> = found.iter().map(|l| show(l)).collect();
+        self.lint_out.push(format!(
+            "{}:{} {}: infer: {} minimal assignment(s): [{}]; written: [{}]",
+            self.file,
+            line,
+            name,
+            found.len(),
+            shown.join("] or ["),
+            written.join(" ")
+        ));
+        self.pending_check = None;
+    }
+
     fn item_inner(&mut self, it: &Item) -> R<(Option<TmId>, Option<TyId>)> {
         match it {
             Item::Coh { name, ctx, ty, .. } => {
-                let (es, names, map) = self.closed_ctx(ctx)?;
+                let (es, names, map) = self.closed_ctx(ctx, false)?;
                 // the type, over the context's variables, then in level form
                 self.scopes.push(HashMap::new());
                 let res = (|| -> R<TyId> {
@@ -709,10 +1053,19 @@ impl Elab {
                 let mut memo = HashMap::new();
                 let lty = self.ck.st.subst_ty(tyv, &map, &mut memo);
                 let c = self.ck.st.ctxs.intern(es.clone());
-                self.ck.st.ctx_names.entry(c).or_insert(names);
+                self.ck.st.ctx_names.entry(c).or_insert(names.clone());
                 let h = self.ck.st.heads.intern(Head { ctx: c, ty: lty });
                 self.ck.st.head_names.insert(h, name.clone());
-                self.ck.show.head_src_ty.entry(h).or_insert(tyv);
+                if let Err(e) = self.ck.check_head(h) {
+                    if !e.starts_with("side condition fails") || self.ck.raw_print {
+                        return Err(e);
+                    }
+                    // K6 + Q2.3: the type as written (definitions folded),
+                    // the supports (option B), and the reversed type (option C)
+                    let hint = if e.ends_with("The reversed type is accepted.") { " The reversed type is accepted." } else { "" };
+                    let diag = self.ck.gray.diagnose(&self.ck.st, h, &names).unwrap_or_default();
+                    return Err(format!("side condition fails for {} : {}.{}{}", name, self.ck.pp_ty(tyv), diag, hint));
+                }
                 // locally maximal variables are the explicit arguments
                 let mut used = vec![false; es.len()];
                 for e in &es {
@@ -727,8 +1080,7 @@ impl Elab {
                     }
                 }
                 let explicit: Vec<u32> = (0..es.len() as u32).filter(|i| !used[*i as usize]).collect();
-                self.ck.show.head_explicit.entry(h).or_insert(explicit.clone());
-                self.ck.check_head(h)?;
+                self.ck.head_explicit.insert(h, explicit.clone());
                 self.defs.insert(name.clone(), Def::Head { head: h, explicit });
                 let lv: Vec<TmId> = (0..es.len() as u32).map(|i| self.ck.st.lvl(i)).collect();
                 let ht = self.ck.st.tm(Tm::Coh(h, lv));
@@ -777,7 +1129,7 @@ impl Elab {
                 self.pending_check = Some((vs, tt, t));
                 Ok((Some(t), Some(tt)))
             }
-            Item::Import(_) => Ok((None, None)),
+            Item::Import(_) | Item::Section { .. } | Item::End { .. } => Ok((None, None)),
         }
     }
 }

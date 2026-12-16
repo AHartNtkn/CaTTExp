@@ -440,15 +440,19 @@ there is a term dcoh_S(u, v) : u → v: a composite of the variables σ ∈ S, w
 **Q9.1. Whether `trunc n` is written or inferred.**
 - *Option A: declared only* (T-var), everything else derived by the closure rules. Visible; a missing declaration is a type error.
 - *Option B: inferred for every object built by limits, homs, coproducts and INIT instances,* with declarations only for variables. Less writing; inference must run the closure rules eagerly on every object.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option B (inferred for formers, declared for variables). The checker already runs (T-lim) and (T-init) on every object, in milliseconds per file. `linv_p` passes through limits only by way of `grpd_1`.
 
 **Q9.2. How INIT instances are introduced.**
 - *Option A: as a positive context* (`μ(X, z : ⊤ → X, s : X → X)`, with rec and the uniqueness cells as INIT's notation for BREP terms). No new syntax; the user sees the context INIT checks.
 - *Option B: a declaration form* (`inductive N | zero | succ N`) elaborated to the positive context and INIT's terms. Familiar; the elaborator owns the translation, and positivity errors must refer back to the declaration.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option A (positive context, named with `let`). Of the vignettes' four initial models, only ℕ fits `inductive N | zero | succ N`; ℤ, S and S¹ need marks or cell constructors, which is context syntax again.
 
 **Q9.3. How descent data are supplied.**
 - *Option A: explicitly,* as a gluing datum e : Desc^μ(Γ; γ) of DESC₀. Every family over a colimit is visible as its pieces.
 - *Option B: by recursion syntax* (a family over ⟦Γ⟧ defined by cases on vertices and edges), elaborated to DESC₀. Closer to HoTT's families by recursion into a universe; the elaborator must produce the higher compatibility cells.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option B (recursion syntax elaborating to DESC₀), with explicit gluing data still writable; the same choice as Q7.2. Producing the higher compatibility cells is the open part, ledger S73(a), blocked on DESC in the checker and on K5 (S52(b3)).
 
 **Q9.4. Whether the filler tactics run automatically.**
 - *Option A: on request* (`fill`). Predictable cost.
 - *Option B: at every hole whose type is a parallel pair with the same normal form.* Least writing; a failed fill must be reported in terms of normal forms, which the user may not recognise.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option B (automatic at holes whose two ends have the same normal form). The globular filler is certified total on that class (`FillTotal.fill-ok`), so an automatic fill never fails where `fill` would succeed. A failure prints the two normal forms with definitions folded. The marked filler is still open (F4c).

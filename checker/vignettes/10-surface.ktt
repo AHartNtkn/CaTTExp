@@ -1,0 +1,86 @@
+-- Vignette 10. Surface questions tested on the kernel (spec/walkthrough-progress.md,
+-- notes/surface-decisions.md). Each block names the question it bears on.
+import "prelude.ktt"
+
+let top := Lim{ | }
+
+-- ---------------------------------------------------------------------------
+-- Q2.2 (horizontal composite). Option B: the composite α ⋆ β is the
+-- ∂⁻-layering (β first). Every other layering is reached from it by a
+-- derivable cell with no marks; nothing needs an inverse.
+let hc {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskL(f, b), whiskR(a, g'))
+let hc_plus {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskR(a, g), whiskL(f', b))
+coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : hc(a, b) -> hc_plus(a, b)
+coh pad (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : hc(a, b) -> vcomp(vcomp(id2(comp(f, g)), whiskL(f, b)), whiskR(a, g'))
+check "B: from a ⋆ b to the other layering, no marks" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : hc(a, b) -> hc_plus(a, b) := ich(a, b)
+check "B: from a ⋆ b to a padded layering, no marks" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : hc(a, b) -> vcomp(vcomp(id2(comp(f, g)), whiskL(f, b)), whiskR(a, g')) := pad(a, b)
+-- Option C: the composite is the ∂⁺-layering; reaching the ∂⁻-layering from
+-- it needs the interchanger's inverse, so a mark
+fail "C: from a ⋆ b (∂⁺) to the ∂⁻-layering, unmarked" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : hc_plus(a, b) -> hc(a, b) := inv_l(ich(a, b))
+check "C: the same with b marked ps" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')^ps
+  : hc_plus(a, b) -> hc(a, b) := inv_l(ich(a, b))
+
+-- ---------------------------------------------------------------------------
+-- Q2.3 (failed side condition). The report folds definitions back to the
+-- names the author wrote (K6), prints the supports (option B) and says when
+-- the reversed type is accepted (option C):
+--   side condition fails for ich_rev : hc_plus(a, b) -> hc(a, b). Source support
+--   {a⊗g, f'⊗b}, target support {a⊗g', f⊗b}. Coherence clause: the supports
+--   differ. Operation clause: needs source {a⊗g', f⊗b} and target {a⊗g, f'⊗b}.
+--   The reversed type is accepted.
+fail coh ich_rev (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : hc_plus(a, b) -> hc(a, b)
+
+-- ---------------------------------------------------------------------------
+-- Q3.3 (object marks), option D: a section states its assumptions once.
+-- Each item receives only the assumptions it uses (and what they depend on),
+-- so `kcheck --lint-marks` finds no unneeded mark below; with
+-- `--section-all` every item receives every assumption, and the lint reports
+-- al^ps unused in the second check and Y^{grpd 1} unused in the first.
+section natural (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G)^ps (Y : *)^{grpd 1}
+  check "pseudo naturality, in a section"
+    : hc_plus(u, al) -> hc(u, al) := inv_l(ich(u, al))
+  check "a 2-cell into a 1-groupoid, same section" (W : *) (p q : W -> Y) (a : p -> q)
+    : q -> p := inv_l(a)
+end natural
+
+-- ---------------------------------------------------------------------------
+-- Q4.2 (bases as contexts). With named heads (Q1.2), a context reads like a
+-- polygraph presentation: the bracketing of a source word is the head the
+-- author names. A monoid-shaped context and a cell built in it:
+check "a monoid-shaped context" (x : *) (f : x -> x) (m : comp(f, f) -> f) (e : id(x) -> f)
+  : comp(id(x), f) -> f := vcomp(whiskR(e, f), m)
+
+-- ---------------------------------------------------------------------------
+-- Q7.1 / Q9.2 (naming free objects). Two declarations of the same positive
+-- context, with different variable names, are the same kernel object
+-- (hash-consed node), not merely equivalent ones.
+let Nat1 := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+let Nat2 := Mu{ (Y : *) (o : top -> Y) (t : Y -> Y) }
+check "two declarations of one context are one object" : Nat1 -> Nat2 := id(Nat1)
+-- a different context (here s marked inv) is a different object
+let Int1 := Mu{ (X : *) (z : top -> X) (s : X -> X)^inv }
+fail "a different positive context is a different object" : Nat1 -> Int1 := id(Nat1)
+
+-- ---------------------------------------------------------------------------
+-- Q7.2 (lifts by pattern matching insert β). Every β is inv by BREP's head
+-- marks, also β on a lax cell constructor (the directed loop S, l unmarked),
+-- so an inserted β never changes a statement.
+let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
+let base : top -> S := Lam(S; top; b)
+let loop : base -> base := LamC(S; top; l)
+let srec (A : *) (a : top -> A) (p : a -> a) : S -> A := rec(S; A, a, p)
+check "β at the point is inv" (A : *) (a : top -> A) (p : a -> a) : a -> comp(base, srec(A, a, p))
+  := inv_l(beta(S; A, a, p; top; b))
+check "β at the lax loop is inv" (A : *) (a : top -> A) (p : a -> a)
+  : vcomp(beta(S; A, a, p; top; b), p) -> vcomp(whiskR(loop, srec(A, a, p)), beta(S; A, a, p; top; b))
+  := inv_l(betaC(S; A, a, p; top; l))
+-- the loop itself stays directed
+fail "the lax loop has no inverse" : base -> base := inv_l(loop)

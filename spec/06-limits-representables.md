@@ -118,10 +118,12 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 **Q6.2. How diagrams are given to `lim`.**
 - *Option A: a base context and a substitution,* as in the kernel. Uniform; the user writes the base context once per diagram shape and reuses it.
 - *Option B: named shapes* (`pullback f g`, `equalizer f g`, `comma f g`) elaborated to bases with markings. Familiar; each name hides a marking choice, so the reader must know that `comma` marks one leg.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option A, with named shapes as user abbreviations. `04-limits` defines `pb`, `pbmap` and `comma` as `let`s, and each one's marking is visible at its single definition.
 
 **Q6.3. Whether lax is the default marking.** The kernel has no default: an unmarked variable is lax.
 - *Option A: lax unless marked* (kernel reading). Most general; every ordinary pullback must mark both legs.
 - *Option B: pseudo unless written `lax`.* Ordinary limits need no marks; forgetting `lax` silently computes the pseudo limit, a different object. Parallel to Q3.1's M2.
+- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option A (lax unless marked). Pseudo by default flips the vignette's comma negative control and saves 3 marks across the files.
 
 ## 6.8 Full sub-objects (FULL-inv)
 

@@ -1,4 +1,9 @@
 ------------------------------------------------------------------------
+-- Full-support reference (ledger S71): stated over the full-support
+-- side condition (graySide / graySideD) and its mark judgment, not
+-- the spec's kernel (variable form, Gray.MarksBG). Kernel counterpart:
+-- CaTTExp.Binder.InitDesG (formers, interface and laws are shared).
+--
 -- INIT and DES in one signature, with INIT's invertibility rules
 -- (ledger S26e step 3, spec §9.3).
 --

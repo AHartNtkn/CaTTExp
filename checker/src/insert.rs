@@ -1,0 +1,504 @@
+//! Automatic coherence insertion (T₁, spec Q0.3, notes/surface-conservativity.md
+//! §5.5): an UNTRUSTED producer of kernel terms. Everything it returns is
+//! an ordinary kernel term, and the caller re-checks it with `infer` and the
+//! item's type comparison (notes/trust-policy.md): a wrong insertion is
+//! rejected by the kernel checker, never accepted.
+//!
+//! The one-head step closes a gap u ⇝ u′ (parallel terms of type A) with a
+//! single coherence head coh_Δ(ũ → ũ′)[σ]: Δ is the generalisation of
+//! (A, u, u′) whose variables are the maximal non-coherence subterms
+//! (variables, destructors, BREP terms, …), listed in Finster–Mimram order;
+//! σ sends them back. This is the generator gen_Var of Proposition 5.2,
+//! extended to opaque subterms (anti-unification over atoms). The kernel's
+//! own side condition decides the head, in either case: coherence case
+//! (associators, unitors, any equal-image step) or operation case
+//! (e.g. an interchanger in its allowed direction).
+//!
+//! `coerce` closes a gap at the top boundary of a term's type by vertical
+//! composition with inserted heads: t : s → u wanted at s′ → u′ becomes
+//! p ; t ; q with p : s′ → s and q : u → u′. Gaps below the top boundary
+//! (Theorem B's whiskering recursion) are not attempted; they are reported.
+
+use crate::check::Checker;
+use crate::syntax::*;
+use std::collections::HashMap;
+
+type R<T> = Result<T, String>;
+
+/// Anti-unification state: every leaf occurrence (a maximal non-coherence
+/// subterm) gets its own variable; typing constraints of the coherence
+/// heads and the matching of locally maximal leaves between the two sides
+/// then identify variables only where they must be identified. So σ may
+/// send two variables of Δ to the same term (loops such as N → N are fine).
+struct AU {
+    orig: HashMap<VarId, TmId>,
+    vty: HashMap<VarId, TyId>,
+    bind: HashMap<VarId, TmId>,
+    eqs: Vec<(TyId, TyId)>,
+    lm: [Vec<(TmId, VarId)>; 2],
+    leaves: usize,
+    /// subterms kept whole as leaves (the coarse retry)
+    opaque: std::collections::HashSet<TmId>,
+}
+
+const MAX_LEAVES: usize = 4096;
+
+impl Checker {
+    /// positions of a head's context that are locally maximal (used in no
+    /// other entry's type)
+    fn lm_positions(&self, h: HeadId) -> Vec<bool> {
+        let es = self.st.ctxs.get(self.st.heads.get(h).ctx).clone();
+        let mut used = vec![false; es.len()];
+        for e in &es {
+            let mut a = e.ty;
+            while let Ty::Arr(b, s, t) = self.st.tyd(a).clone() {
+                for x in [s, t] {
+                    if let Tm::Lvl(i) = self.st.tmd(x) {
+                        used[*i as usize] = true;
+                    }
+                }
+                a = b;
+            }
+        }
+        used.iter().map(|u| !u).collect()
+    }
+
+    fn au_leaf(&mut self, au: &mut AU, t: TmId) -> R<TmId> {
+        au.leaves += 1;
+        if au.leaves > MAX_LEAVES {
+            return Err("the gap is too large for the one-head search".into());
+        }
+        if matches!(self.st.tmd(t), Tm::Lvl(_) | Tm::BVar(_, _)) {
+            return Err("gaps under a binder are not supported".into());
+        }
+        let ty = self.infer(t)?;
+        let gty = self.au_ty(au, ty)?;
+        let v = self.st.fresh_var("ι", gty, Marks::default());
+        au.orig.insert(v, t);
+        au.vty.insert(v, gty);
+        Ok(self.st.var(v))
+    }
+
+    fn au_tm(&mut self, au: &mut AU, t: TmId, lm: Option<usize>) -> R<TmId> {
+        match self.st.tmd(t).clone() {
+            Tm::Coh(h, args) if !au.opaque.contains(&t) => {
+                let lmp = self.lm_positions(h);
+                let mut ga = vec![];
+                for (j, a) in args.iter().enumerate() {
+                    ga.push(self.au_tm(au, *a, if lmp[j] { lm } else { None })?);
+                }
+                let es = self.st.ctxs.get(self.st.heads.get(h).ctx).clone();
+                for (j, e) in es.iter().enumerate() {
+                    let want = self.st.inst_ty(e.ty, &ga);
+                    let have = self.au_type_of(au, ga[j]);
+                    au.eqs.push((have, want));
+                }
+                Ok(self.st.tm(Tm::Coh(h, ga)))
+            }
+            _ => {
+                let v = self.au_leaf(au, t)?;
+                if let (Some(side), Tm::Var(x)) = (lm, self.st.tmd(v).clone()) {
+                    au.lm[side].push((t, x));
+                }
+                Ok(v)
+            }
+        }
+    }
+
+    fn au_ty(&mut self, au: &mut AU, a: TyId) -> R<TyId> {
+        match self.st.tyd(a).clone() {
+            Ty::Multi(..) => Err("multimap types: no insertion".into()),
+            Ty::Star => Ok(self.st.star),
+            Ty::Arr(b, s, u) => {
+                let b2 = self.au_ty(au, b)?;
+                let s2 = self.au_tm(au, s, None)?;
+                let u2 = self.au_tm(au, u, None)?;
+                let ts = self.au_type_of(au, s2);
+                let tu = self.au_type_of(au, u2);
+                au.eqs.push((ts, b2));
+                au.eqs.push((tu, b2));
+                Ok(self.st.arr(b2, s2, u2))
+            }
+        }
+    }
+
+    fn au_type_of(&mut self, au: &AU, t: TmId) -> TyId {
+        match self.st.tmd(t).clone() {
+            Tm::Var(v) => au.vty[&v],
+            Tm::Coh(h, a) => {
+                let hty = self.st.heads.get(h).ty;
+                self.st.inst_ty(hty, &a)
+            }
+            _ => unreachable!("generalised terms are variables and coherences"),
+        }
+    }
+
+    fn au_walk(&self, au: &AU, mut t: TmId) -> TmId {
+        while let Tm::Var(v) = self.st.tmd(t) {
+            match au.bind.get(v) {
+                Some(&u) => t = u,
+                None => break,
+            }
+        }
+        t
+    }
+
+    fn au_occurs(&self, au: &AU, v: VarId, t: TmId) -> bool {
+        let t = self.au_walk(au, t);
+        match self.st.tmd(t) {
+            Tm::Var(w) => *w == v,
+            Tm::Coh(_, a) => a.iter().any(|x| self.au_occurs(au, v, *x)),
+            _ => false,
+        }
+    }
+
+    fn au_unify_tm(&mut self, au: &mut AU, a: TmId, b: TmId) -> R<()> {
+        let a = self.au_walk(au, a);
+        let b = self.au_walk(au, b);
+        if a == b {
+            return Ok(());
+        }
+        match (self.st.tmd(a).clone(), self.st.tmd(b).clone()) {
+            (Tm::Var(x), _) if au.orig.contains_key(&x) => {
+                if self.au_occurs(au, x, b) {
+                    return Err("cyclic constraint".into());
+                }
+                au.bind.insert(x, b);
+                // identified terms have identified types
+                let tx = au.vty[&x];
+                let tb = self.au_type_of(au, b);
+                self.au_unify_ty(au, tx, tb)
+            }
+            (_, Tm::Var(y)) if au.orig.contains_key(&y) => self.au_unify_tm(au, b, a),
+            (Tm::Coh(h1, s1), Tm::Coh(h2, s2)) if h1 == h2 => {
+                for (x, y) in s1.iter().zip(s2.iter()) {
+                    self.au_unify_tm(au, *x, *y)?;
+                }
+                Ok(())
+            }
+            _ => Err("the two sides do not generalise to a common shape".into()),
+        }
+    }
+
+    fn au_unify_ty(&mut self, au: &mut AU, a: TyId, b: TyId) -> R<()> {
+        match (self.st.tyd(a).clone(), self.st.tyd(b).clone()) {
+            (Ty::Star, Ty::Star) => Ok(()),
+            (Ty::Arr(a1, s1, t1), Ty::Arr(a2, s2, t2)) => {
+                self.au_unify_tm(au, s1, s2)?;
+                self.au_unify_tm(au, t1, t2)?;
+                self.au_unify_ty(au, a1, a2)
+            }
+            _ => Err("dimension clash in the generalisation".into()),
+        }
+    }
+
+    fn au_resolve_tm(&mut self, au: &AU, t: TmId) -> TmId {
+        let t = self.au_walk(au, t);
+        match self.st.tmd(t).clone() {
+            Tm::Coh(h, a) => {
+                let a2: Vec<TmId> = a.iter().map(|x| self.au_resolve_tm(au, *x)).collect();
+                self.st.tm(Tm::Coh(h, a2))
+            }
+            _ => t,
+        }
+    }
+
+    fn au_resolve_ty(&mut self, au: &AU, a: TyId) -> TyId {
+        match self.st.tyd(a).clone() {
+            Ty::Multi(..) => a,
+            Ty::Star => self.st.star,
+            Ty::Arr(b, s, u) => {
+                let b2 = self.au_resolve_ty(au, b);
+                let s2 = self.au_resolve_tm(au, s);
+                let u2 = self.au_resolve_tm(au, u);
+                self.st.arr(b2, s2, u2)
+            }
+        }
+    }
+
+    fn au_vars(&self, t: TmId, out: &mut Vec<VarId>) {
+        match self.st.tmd(t) {
+            Tm::Var(v) => {
+                if !out.contains(v) {
+                    out.push(*v)
+                }
+            }
+            Tm::Coh(_, a) => {
+                for x in a {
+                    self.au_vars(*x, out)
+                }
+            }
+            _ => {}
+        }
+    }
+    fn au_vars_ty(&self, a: TyId, out: &mut Vec<VarId>) {
+        if let Ty::Arr(b, s, u) = self.st.tyd(a) {
+            self.au_vars_ty(*b, out);
+            self.au_vars(*s, out);
+            self.au_vars(*u, out);
+        }
+    }
+
+    /// Finster–Mimram listing of atoms (variable i has type gty[i]).
+    fn fm_order(&self, vars: &[VarId], gty: &[TyId]) -> R<Vec<usize>> {
+        let n = vars.len();
+        let idx: HashMap<VarId, usize> = vars.iter().enumerate().map(|(i, v)| (*v, i)).collect();
+        let mut dim = vec![0u32; n];
+        let mut src = vec![usize::MAX; n];
+        let mut tgt = vec![usize::MAX; n];
+        for i in 0..n {
+            dim[i] = self.st.ty_dim(gty[i]);
+            if let Ty::Arr(_, s, u) = self.st.tyd(gty[i]) {
+                for (x, out) in [(*s, &mut src[i]), (*u, &mut tgt[i])] {
+                    match self.st.tmd(x) {
+                        Tm::Var(v) if idx.contains_key(v) => *out = idx[v],
+                        _ => return Err("a boundary in its support is a composite, so the support is not a pasting context".into()),
+                    }
+                }
+            }
+        }
+        let down = |mut i: usize, d: u32| {
+            while dim[i] > d {
+                i = src[i];
+            }
+            i
+        };
+        fn go(cells: &[usize], d: u32, dim: &[u32], src: &[usize], tgt: &[usize], down: &dyn Fn(usize, u32) -> usize, out: &mut Vec<usize>) -> R<()> {
+            let bad = || Err("its support is not a pasting context".to_string());
+            let objs: Vec<usize> = cells.iter().copied().filter(|&i| dim[i] == d).collect();
+            let ups: Vec<usize> = cells.iter().copied().filter(|&i| dim[i] == d + 1).collect();
+            let start: Vec<usize> = objs.iter().copied().filter(|o| !ups.iter().any(|&f| tgt[f] == *o)).collect();
+            if start.len() != 1 {
+                return bad();
+            }
+            let mut cur = start[0];
+            out.push(cur);
+            let mut seen = 1;
+            loop {
+                let outs: Vec<usize> = ups.iter().copied().filter(|&f| src[f] == cur).collect();
+                if outs.is_empty() {
+                    break;
+                }
+                let next = tgt[outs[0]];
+                if outs.iter().any(|&f| tgt[f] != next) || seen > objs.len() {
+                    return bad();
+                }
+                out.push(next);
+                seen += 1;
+                let sub: Vec<usize> = cells.iter().copied().filter(|&i| dim[i] > d && down(i, d) == cur).collect();
+                go(&sub, d + 1, dim, src, tgt, down, out)?;
+                cur = next;
+            }
+            if seen != objs.len() {
+                return bad();
+            }
+            Ok(())
+        }
+        let all: Vec<usize> = (0..n).collect();
+        let mut out = vec![];
+        go(&all, 0, &dim, &src, &tgt, &down, &mut out)?;
+        if out.len() != n {
+            return Err("its support is not a pasting context".into());
+        }
+        Ok(out)
+    }
+
+    /// One-head insertion: a kernel term of type u → u′ (over the type a of
+    /// u and u′), or the reason there is none of this shape.
+    pub fn insert_head(&mut self, a: TyId, u: TmId, u2: TmId) -> R<TmId> {
+        // fine generalisation first (every maximal non-coherence subterm a
+        // variable); if that fails (support not pasting, or too many leaf
+        // occurrences), retry with the maximal subterms common to both sides
+        // kept whole, e.g. a composite argument of an interchanger
+        // A second axis: locally maximal leaves with equal terms are paired
+        // in order of occurrence (needed for loops such as N → N), or, in the
+        // retry, only those that typing has not already tied to a boundary.
+        let common = self.common_maximal(u, u2);
+        let mut r = Err(String::new());
+        let mut first_err: Option<String> = None;
+        for (op, all_lm) in [(false, true), (false, false), (true, true), (true, false)] {
+            if op && common.is_empty() {
+                continue;
+            }
+            let o = if op { common.clone() } else { Default::default() };
+            match self.insert_head_in(a, u, u2, o, all_lm) {
+                Ok(t) => {
+                    r = Ok(t);
+                    break;
+                }
+                Err(e) => {
+                    first_err.get_or_insert(e);
+                }
+            }
+        }
+        if r.is_err() {
+            r = Err(first_err.unwrap_or_default());
+        }
+        r.map_err(|e| {
+            if e.starts_with("no one-head") { e } else { format!("no one-head insertion for {} ⇝ {}: {}", self.pp(u), self.pp(u2), e) }
+        })
+    }
+
+    /// the maximal coherence subterms of u that also occur in u′ (neither
+    /// side itself)
+    fn common_maximal(&self, u: TmId, u2: TmId) -> std::collections::HashSet<TmId> {
+        fn subs(ck: &Checker, t: TmId, out: &mut std::collections::HashSet<TmId>) {
+            if out.insert(t) {
+                if let Tm::Coh(_, a) = ck.st.tmd(t) {
+                    for x in a {
+                        subs(ck, *x, out);
+                    }
+                }
+            }
+        }
+        let mut s2 = std::collections::HashSet::new();
+        subs(self, u2, &mut s2);
+        let mut out = std::collections::HashSet::new();
+        fn walk(ck: &Checker, t: TmId, top: bool, s2: &std::collections::HashSet<TmId>, out: &mut std::collections::HashSet<TmId>) {
+            if let Tm::Coh(_, a) = ck.st.tmd(t) {
+                if !top && s2.contains(&t) {
+                    out.insert(t);
+                    return;
+                }
+                for x in a {
+                    walk(ck, *x, false, s2, out);
+                }
+            }
+        }
+        walk(self, u, true, &s2, &mut out);
+        out.remove(&u2);
+        out
+    }
+
+    fn insert_head_in(&mut self, a: TyId, u: TmId, u2: TmId, opaque: std::collections::HashSet<TmId>, all_lm: bool) -> R<TmId> {
+        let mut au = AU { orig: HashMap::new(), vty: HashMap::new(), bind: HashMap::new(), eqs: vec![], lm: [vec![], vec![]], leaves: 0, opaque };
+        let ga = self.au_ty(&mut au, a)?;
+        let gu = self.au_tm(&mut au, u, Some(0))?;
+        let gu2 = self.au_tm(&mut au, u2, Some(1))?;
+        let t1 = self.au_type_of(&au, gu);
+        let t2 = self.au_type_of(&au, gu2);
+        au.eqs.push((t1, ga));
+        au.eqs.push((t2, ga));
+        // typing constraints first
+        let eqs = std::mem::take(&mut au.eqs);
+        for (x, y) in eqs.clone() {
+            self.au_unify_ty(&mut au, x, y)?;
+        }
+        // boundary variables: those occurring in a leaf's (resolved) type
+        let mut bvars: Vec<VarId> = vec![];
+        if !all_lm {
+            let vs: Vec<VarId> = au.vty.keys().copied().collect();
+            for v in vs {
+                let t = self.au_resolve_ty(&au, au.vty[&v]);
+                self.au_vars_ty(t, &mut bvars);
+            }
+        }
+        // locally maximal leaves correspond by term and order of occurrence
+        let mut seen: HashMap<TmId, Vec<VarId>> = HashMap::new();
+        for (t, v) in au.lm[0].clone() {
+            seen.entry(t).or_default().push(v);
+        }
+        let mut k: HashMap<TmId, usize> = HashMap::new();
+        for (t, v) in au.lm[1].clone() {
+            let i = k.entry(t).or_insert(0);
+            if let Some(w) = seen.get(&t).and_then(|ws| ws.get(*i)) {
+                let (wt, vt) = (self.st.var(*w), self.st.var(v));
+                if !all_lm {
+                    let (rw, rv) = (self.au_walk(&au, wt), self.au_walk(&au, vt));
+                    let isb = |x: TmId| matches!(self.st.tmd(x), Tm::Var(y) if bvars.contains(y));
+                    if isb(rw) || isb(rv) {
+                        *i += 1;
+                        continue;
+                    }
+                }
+                self.au_unify_tm(&mut au, wt, vt)?;
+            }
+            *i += 1;
+        }
+        let ga = self.au_resolve_ty(&au, ga);
+        let gu = self.au_resolve_tm(&au, gu);
+        let gu2 = self.au_resolve_tm(&au, gu2);
+        // the variables of Δ: those of the head's type, closed under types
+        let mut vars = vec![];
+        self.au_vars_ty(ga, &mut vars);
+        self.au_vars(gu, &mut vars);
+        self.au_vars(gu2, &mut vars);
+        let mut gty = vec![];
+        let mut i = 0;
+        while i < vars.len() {
+            let t = au.vty[&vars[i]];
+            let t = self.au_resolve_ty(&au, t);
+            self.au_vars_ty(t, &mut vars);
+            gty.push(t);
+            i += 1;
+        }
+        let order = self.fm_order(&vars, &gty)?;
+        let mut map: HashMap<VarId, TmId> = HashMap::new();
+        let mut es = vec![];
+        for (k, &i) in order.iter().enumerate() {
+            let mut memo = HashMap::new();
+            let lty = self.st.subst_ty(gty[i], &map, &mut memo);
+            es.push(Entry { ty: lty, marks: Marks::default() });
+            let l = self.st.lvl(k as u32);
+            map.insert(vars[i], l);
+        }
+        let mut memo = HashMap::new();
+        let hty0 = self.st.arr(ga, gu, gu2);
+        let hty = self.st.subst_ty(hty0, &map, &mut memo);
+        let h = self.mk_head(es, hty, "ins");
+        self.check_head(h)?;
+        self.cnt.inserted += 1;
+        let args: Vec<TmId> = order.iter().map(|&i| au.orig[&vars[i]]).collect();
+        Ok(self.st.tm(Tm::Coh(h, args)))
+    }
+
+    /// The boundary of a type as a substitution into a sphere: B = (x₀ → y₀ → …).
+    fn bnd(&mut self, b: TyId) -> Vec<TmId> {
+        match self.st.tyd(b).clone() {
+            Ty::Multi(..) => vec![],
+            Ty::Star => vec![],
+            Ty::Arr(c, x, y) => {
+                let mut v = self.bnd(c);
+                v.push(x);
+                v.push(y);
+                v
+            }
+        }
+    }
+
+    /// The binary composite of (k+1)-cells f : a → b, g : b → c in the k-cell type b0.
+    fn compose(&mut self, b0: TyId, a: TmId, b: TmId, f: TmId, c: TmId, gg: TmId) -> TmId {
+        let k = self.st.ty_dim(b0);
+        let h = self.comp_head(k);
+        let mut args = self.bnd(b0);
+        args.extend([a, b, f, c, gg]);
+        self.st.tm(Tm::Coh(h, args))
+    }
+
+    /// Close a gap at the top boundary of t's type: t : have, wanted at `want`.
+    pub fn coerce(&mut self, t: TmId, have: TyId, want: TyId) -> R<TmId> {
+        if have == want {
+            return Ok(t);
+        }
+        match (self.st.tyd(have).clone(), self.st.tyd(want).clone()) {
+            (Ty::Arr(b, s, u), Ty::Arr(b2, s2, u2)) if b == b2 => {
+                let mut r = t;
+                if s != s2 {
+                    let p = self.insert_head(b, s2, s)?;
+                    r = self.compose(b, s2, s, p, u, r);
+                }
+                if u != u2 {
+                    let q = self.insert_head(b, u, u2)?;
+                    r = self.compose(b, s2, u, r, u2, q);
+                }
+                Ok(r)
+            }
+            (Ty::Arr(_, _, _), Ty::Arr(_, _, _)) => Err(format!(
+                "the types differ below the top boundary ({} against {}); insertion closes top-boundary gaps only",
+                self.pp_ty(have),
+                self.pp_ty(want)
+            )),
+            _ => Err(format!("dimension mismatch: {} against {}", self.pp_ty(have), self.pp_ty(want))),
+        }
+    }
+}

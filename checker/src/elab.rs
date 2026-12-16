@@ -39,6 +39,9 @@ pub struct Elab {
     /// chains of lemmas) instantiates to nodes that already exist.
     sizes: stats::SizeMemo,
     canon: HashMap<(Vec<VarId>, TyId, Marks, String), VarId>,
+    /// automatic coherence insertion (T₁) is on in this file
+    /// (pragma `-- kcheck: insert`); an untrusted producer, see insert.rs
+    pub insert: bool,
 }
 
 type R<T> = Result<T, String>;
@@ -71,6 +74,7 @@ impl Elab {
             checks: vec![],
             pending_check: None,
             sizes: Default::default(),
+            insert: false,
         }
     }
 
@@ -421,10 +425,25 @@ impl Elab {
                 let hd = self.ck.st.heads.get(head).clone();
                 let es = self.ck.st.ctxs.get(hd.ctx).clone();
                 let mut sig: Vec<Option<TmId>> = vec![None; es.len()];
+                let mut args = args;
                 for (k, &v) in explicit.iter().enumerate() {
-                    sig[v as usize] = Some(args[k]);
                     let ta = self.ck.infer(args[k])?;
-                    self.match_lvl(es[v as usize].ty, ta, &mut sig)?;
+                    let mut trial = sig.clone();
+                    trial[v as usize] = Some(args[k]);
+                    match self.match_lvl(es[v as usize].ty, ta, &mut trial) {
+                        Ok(()) => sig = trial,
+                        Err(e) if !self.insert => return Err(e),
+                        Err(e) => {
+                            // T₁: the argument disagrees with an earlier one at its
+                            // top boundary; compose it with inserted heads
+                            let want = self.want_ty(es[v as usize].ty, ta, &sig).ok_or(e)?;
+                            let a2 = self.ck.coerce(args[k], ta, want)?;
+                            let ta2 = self.ck.infer(a2)?;
+                            args[k] = a2;
+                            sig[v as usize] = Some(a2);
+                            self.match_lvl(es[v as usize].ty, ta2, &mut sig)?;
+                        }
+                    }
                 }
                 let sig: Vec<TmId> = sig
                     .into_iter()
@@ -477,10 +496,24 @@ impl Elab {
                     return Ok(body);
                 }
                 let mut memo = HashMap::new();
-                Ok(self.ck.st.subst_tm(body, &sol, &mut memo))
+                let r = self.ck.st.subst_tm(body, &sol, &mut memo);
+                // printing only (K6): show r as the application the author wrote
+                self.ck.show.fold.entry(r).or_insert((n.to_string(), args.clone()));
+                Ok(r)
             }
             None => Err(format!("unknown name '{}'", n)),
         }
+    }
+
+    /// T₁ at a declared type: compose with inserted heads, then re-infer
+    /// (the kernel re-checks the producer's output).
+    fn close_gap(&mut self, t: TmId, tt: TyId, exp: TyId) -> R<(TmId, TyId)> {
+        if tt == exp || !self.insert {
+            return Ok((t, tt));
+        }
+        let t2 = self.ck.coerce(t, tt, exp)?;
+        let tt2 = self.ck.infer(t2)?;
+        Ok((t2, tt2))
     }
 
     fn is_mu(&self, b: BrepId) -> bool {
@@ -523,6 +556,26 @@ impl Elab {
                 self.match_lvl(pa, aa, sig)
             }
             _ => Err(format!("an argument has the wrong dimension (type {})", self.ck.pp_ty(a))),
+        }
+    }
+
+    /// The type an argument should have for the levels already fixed: its
+    /// own type with the top source/target replaced by the fixed ones, if
+    /// everything below matches.
+    fn want_ty(&mut self, p: TyId, a: TyId, sig: &[Option<TmId>]) -> Option<TyId> {
+        match (self.ck.st.tyd(p).clone(), self.ck.st.tyd(a).clone()) {
+            (Ty::Arr(pa, ps, pt), Ty::Arr(aa, as_, at)) => {
+                let mut trial = sig.to_vec();
+                self.match_lvl(pa, aa, &mut trial).ok()?;
+                let pick = |x: TmId, act: TmId, st: &Store| match st.tmd(x) {
+                    Tm::Lvl(i) => sig[*i as usize].unwrap_or(act),
+                    _ => act,
+                };
+                let s2 = pick(ps, as_, &self.ck.st);
+                let t2 = pick(pt, at, &self.ck.st);
+                Some(self.ck.st.arr(aa, s2, t2))
+            }
+            _ => None,
         }
     }
 
@@ -582,6 +635,8 @@ impl Elab {
         let items = Parser::new(toks).items()?;
         let dir = path.parent().map(|p| p.to_path_buf()).unwrap_or_default();
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+        let saved_insert = self.insert;
+        self.insert = src.lines().any(|l| l.trim() == "-- kcheck: insert");
         for it in items {
             if let Item::Import(f) = &it {
                 let p = dir.join(f);
@@ -598,6 +653,7 @@ impl Elab {
             self.file = fname.clone();
             self.item(&it);
         }
+        self.insert = saved_insert;
         Ok(())
     }
 
@@ -656,7 +712,7 @@ impl Elab {
                 self.ck.st.ctx_names.entry(c).or_insert(names);
                 let h = self.ck.st.heads.intern(Head { ctx: c, ty: lty });
                 self.ck.st.head_names.insert(h, name.clone());
-                self.ck.check_head(h)?;
+                self.ck.show.head_src_ty.entry(h).or_insert(tyv);
                 // locally maximal variables are the explicit arguments
                 let mut used = vec![false; es.len()];
                 for e in &es {
@@ -671,6 +727,8 @@ impl Elab {
                     }
                 }
                 let explicit: Vec<u32> = (0..es.len() as u32).filter(|i| !used[*i as usize]).collect();
+                self.ck.show.head_explicit.entry(h).or_insert(explicit.clone());
+                self.ck.check_head(h)?;
                 self.defs.insert(name.clone(), Def::Head { head: h, explicit });
                 let lv: Vec<TmId> = (0..es.len() as u32).map(|i| self.ck.st.lvl(i)).collect();
                 let ht = self.ck.st.tm(Tm::Coh(h, lv));
@@ -681,6 +739,13 @@ impl Elab {
                 let res = (|| -> R<(TmId, TyId)> {
                     let t = self.expr(body)?;
                     let tt = self.ck.infer(t)?;
+                    let (t, tt) = match ty {
+                        Some(ty) => {
+                            let exp = self.ty(ty)?;
+                            self.close_gap(t, tt, exp)?
+                        }
+                        None => (t, tt),
+                    };
                     if let Some(ty) = ty {
                         let exp = self.ty(ty)?;
                         if exp != tt {
@@ -701,6 +766,7 @@ impl Elab {
                     self.ck.check_ty(exp)?;
                     let t = self.expr(body)?;
                     let tt = self.ck.infer(t)?;
+                    let (t, tt) = self.close_gap(t, tt, exp)?;
                     if exp != tt {
                         return Err(format!("the term has type {}, expected {}", self.ck.pp_ty(tt), self.ck.pp_ty(exp)));
                     }

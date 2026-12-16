@@ -6,6 +6,7 @@ mod pasting;
 mod stats;
 mod agda;
 mod dagx;
+mod insert;
 mod syntax;
 
 use std::time::Instant;
@@ -30,12 +31,13 @@ fn main() {
 fn real_main() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
+        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--unfold] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
         return 2;
     }
     let quiet = args.iter().any(|a| a == "--quiet");
     let md = args.iter().any(|a| a == "--md");
     let lam_inv = !args.iter().any(|a| a == "--no-lam-inv");
+    let unfold = args.iter().any(|a| a == "--unfold");
     let agda_out = args.iter().position(|a| a == "--agda").and_then(|i| args.get(i + 1).cloned());
     let mut export = agda::Export::new();
     let dag_dir = args.iter().position(|a| a == "--dagjson").and_then(|i| args.get(i + 1).cloned());
@@ -45,6 +47,7 @@ fn real_main() -> i32 {
         let path = std::path::Path::new(f);
         let mut el = elab::Elab::new(path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
         el.ck.lam_inv = lam_inv;
+        el.ck.show.unfold = unfold;
         let t0 = Instant::now();
         if let Err(e) = el.run_file(path) {
             eprintln!("{}: {}", f, e);
@@ -110,6 +113,9 @@ fn real_main() -> i32 {
                     "{:<44} {:>18}:{:<4} {:<22} {:>10}  dag {:>6}  tree {:>9}  heads {:>3}",
                     r.name, r.file, r.line, status, time, r.dag, fmt_size(r.tree), r.heads
                 );
+            }
+            if r.inserted > 0 {
+                println!("    └ {} coherence head{} inserted (T₁), re-checked by the kernel", r.inserted, if r.inserted == 1 { "" } else { "s" });
             }
             if !r.msg.is_empty() && (!r.ok || r.expect_fail) {
                 println!("    └ {}", r.msg);

@@ -17,6 +17,7 @@ pub struct ItemResult {
     pub tree: u128,
     pub micros: u128,
     pub heads: u64,
+    pub inserted: u64,
     pub infer_calls: u64,
 }
 
@@ -186,6 +187,7 @@ pub fn measure(
         tree,
         micros: elapsed.as_micros(),
         heads: ck.cnt.heads_checked - c0.heads_checked,
+        inserted: ck.cnt.inserted - c0.inserted,
         infer_calls: ck.cnt.infer_calls - c0.infer_calls,
     }
 }

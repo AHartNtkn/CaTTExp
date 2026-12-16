@@ -24,6 +24,8 @@ pub struct Counters {
     pub infer_calls: u64,
     pub infer_hits: u64,
     pub mark_calls: u64,
+    /// heads produced by coherence insertion (untrusted producer, insert.rs)
+    pub inserted: u64,
 }
 
 pub struct Checker {
@@ -40,6 +42,21 @@ pub struct Checker {
     pub brep_ok: HashMap<BrepId, ()>,
     pub canon: HashMap<&'static str, HeadId>,
     pub cnt: Counters,
+    /// Printing only (finding K6): how the author wrote terms. Never read
+    /// by a typing or side-condition rule.
+    pub show: Show,
+}
+
+/// What error messages fold back to: definition applications (by the
+/// term they elaborated to), the explicit arguments of named heads, and
+/// the source form of a head's type.
+#[derive(Default)]
+pub struct Show {
+    pub fold: HashMap<TmId, (String, Vec<TmId>)>,
+    pub head_explicit: HashMap<HeadId, Vec<u32>>,
+    pub head_src_ty: HashMap<HeadId, TyId>,
+    /// print the full elaborated form (kcheck --unfold)
+    pub unfold: bool,
 }
 
 type R<T> = Result<T, String>;
@@ -59,6 +76,7 @@ impl Checker {
             brep_ok: HashMap::new(),
             canon: HashMap::new(),
             cnt: Counters::default(),
+            show: Show::default(),
         };
         c.build_canonical();
         c
@@ -90,6 +108,19 @@ impl Checker {
         let h = self.st.heads.intern(Head { ctx: c, ty });
         self.st.head_names.entry(h).or_insert(name.to_string());
         h
+    }
+    /// The binary composite of (k+1)-cells along a k-cell, any k.
+    pub fn comp_head(&mut self, k: u32) -> HeadId {
+        let mut es = self.sphere(k);
+        let tk = self.kcell_ty(k);
+        let (a, b, c) = (self.st.lvl(2 * k), self.st.lvl(2 * k + 1), self.st.lvl(2 * k + 3));
+        let fa = self.st.arr(tk, a, b);
+        let gb = self.st.arr(tk, b, c);
+        for t in [tk, tk, fa, tk, gb] {
+            es.push(Entry { ty: t, marks: Marks::default() });
+        }
+        let ty = self.st.arr(tk, a, c);
+        self.mk_head(es, ty, "comp")
     }
     fn build_canonical(&mut self) {
         for k in 0..4u32 {
@@ -281,10 +312,26 @@ impl Checker {
                 c.pp_into(*x, out, depth + 1);
             }
         };
+        if !self.show.unfold {
+            if let Some((n, args)) = self.show.fold.get(&t) {
+                out.push_str(n);
+                out.push('(');
+                join(self, args, out);
+                out.push(')');
+                return;
+            }
+        }
         match self.st.tmd(t) {
             Tm::Var(v) => out.push_str(&self.st.vars[*v as usize].name),
             Tm::Lvl(i) => out.push_str(&format!("#{}", i)),
             Tm::BVar(d, j) => out.push_str(&format!("^{}.{}", d, j)),
+            Tm::Coh(h, s) if !self.show.unfold && self.st.head_names.contains_key(h) && self.show.head_explicit.contains_key(h) => {
+                out.push_str(&self.st.head_names[h]);
+                out.push('(');
+                let ex: Vec<TmId> = self.show.head_explicit[h].iter().filter_map(|&i| s.get(i as usize).copied()).collect();
+                join(self, &ex, out);
+                out.push(')');
+            }
             Tm::Coh(h, s) => {
                 out.push_str(self.st.head_names.get(h).map(|x| x.as_str()).unwrap_or("coh"));
                 out.push('[');
@@ -376,7 +423,9 @@ impl Checker {
                         hint = " The reversed type is accepted.".into();
                     }
                 }
-                let mut tys = self.pp_ty(ty);
+                // the type as the author wrote it (K6), else the instantiated one
+                let src = if self.show.unfold { None } else { self.show.head_src_ty.get(&h).copied() };
+                let mut tys = self.pp_ty(src.unwrap_or(ty));
                 if tys.chars().count() > 160 {
                     tys = tys.chars().take(160).collect::<String>() + "…";
                 }

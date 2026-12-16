@@ -92,6 +92,8 @@ nΔ = n Δ
 -- Γ is the ambient (parameter) context Γp of Δ followed by uni_y's
 -- 3m argument entries; pΓ = len Γp (0 for a closed Δ). Δ's free
 -- variables are Γp's.
+-- Callers must pass Γ of the shape BrepUniYTr.ΓBp Γp Δ: pΓ is read off
+-- len Γ and nothing else checks the shape.
 pΓ : Nat
 pΓ = len Γ ∸ (mΔ + mΔ + mΔ)
 dropCtx : Nat → Ctx → Ctx

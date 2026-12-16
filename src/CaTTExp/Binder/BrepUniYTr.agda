@@ -94,6 +94,11 @@ uniYB : Nat → Ctx → Sub → Tm
 uniYB = uniYBp ε
 
 -- The translation of a term in ambient context Γp (S52 (b4)(i)).
+-- Precondition: every uni_y occurrence in the translated term sits in a
+-- context that starts with exactly Γp (already translated), and its
+-- telescope's free variables are below len Γp. BrepInit's Translation
+-- passes no context to the image, so a wrong Γp gives an ill-scoped
+-- term (which the checker then rejects) rather than an error here.
 module In (Γp : Ctx) = BI.Translation (uniYBp Γp)
 
 open BI.Translation uniYB public

@@ -5,6 +5,8 @@ Operations are inc, dec (positive branch), zero, and goto (counter ignored).
 States 0 and 1 are the initial and accepting states. Both counters start and
 finish at zero. --emit writes the presentation for semistrict_surface_scalar_sites.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import argparse
 import json
 from itertools import product

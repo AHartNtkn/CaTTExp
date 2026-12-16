@@ -4,6 +4,8 @@ Use the presentation format of semistrict_surface_invertible_updates. No query
 is needed. The exact integer solver accepts abelian unary cycle groups.
 Every crossing-free extra rule must be at one event on its own spatial path.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict
 from itertools import combinations, product

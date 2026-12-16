@@ -7,6 +7,8 @@ gate occurrence names throughout. first_path moves the birth marker beside
 the consumed diagram. second_path moves the death marker beside the created
 diagram. Paths use signed, one-based adjacent exchanges.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import product
 import json

@@ -5,6 +5,8 @@ Empty sides are allowed; scalar_at maps each mark with two empty sides to its ve
 The checks construct the integral square ideal on actual diagram cuts before
 comparing its highest rank and kernel with the projected clique calculations.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict
 from itertools import combinations, product

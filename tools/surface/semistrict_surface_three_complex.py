@@ -4,6 +4,8 @@ orders lists Moore orders, with zero denoting a two-sphere. brackets uses
 [i,j,k,c] for c[[i,j],k]. hopf uses [i,j,c] for the pair Hopf if i < j,
 or the double Hopf if i == j. Indices start at one.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 
 import json
 from argparse import ArgumentParser

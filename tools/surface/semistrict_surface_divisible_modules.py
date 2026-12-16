@@ -8,6 +8,8 @@ Output rows are on integral fifth spheres, plus the stated Hopf attachments.
 With --example evaluate such a column on one fifth sphere, for the explicit
 raw Z x C3 and joined C2 x C3 group-basis readings of Response 246.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict
 from fractions import Fraction

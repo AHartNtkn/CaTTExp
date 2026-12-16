@@ -3,6 +3,8 @@
 With a JSON file, use {"holes": h, "factors": [[[coefficient, signed_word], ...], ...]}.
 The output gives the actual integral sphere coefficients and separating cover.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import Counter
 from itertools import product

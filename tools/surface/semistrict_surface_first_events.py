@@ -4,6 +4,8 @@ JSON uses single-character edge keys with pairs of vertices, named 2-cell marks
 with pairs of nonempty edge words, and rules with path, source and target.
 Each step is [zero-based spatial position, mark].
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 
 from argparse import ArgumentParser
 from collections import Counter, deque

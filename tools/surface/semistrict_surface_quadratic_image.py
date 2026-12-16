@@ -5,6 +5,8 @@ rank counts chosen bottom generators. relations give rows in lexicographic
 An optional face lists [outer letter, i, j, coefficient] with 1-based indices,
 for the bracket of the quadratic (i,j) with that outer letter.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import json
 from argparse import ArgumentParser
 from itertools import combinations_with_replacement, product

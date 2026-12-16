@@ -1,4 +1,6 @@
 """Compare positioned prisms and rectangles, and test positive Gray 3-computad conservativity."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict
 from functools import lru_cache

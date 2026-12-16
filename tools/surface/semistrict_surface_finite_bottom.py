@@ -5,6 +5,8 @@ JSON keys bottom, middle, quadratic and face follow four_complex_operations.
 order n under bottom basis changes and output units (one representative each).
 --bottom n1 n2 ... --index i constructs the quadratic table for character i.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import json
 from argparse import ArgumentParser
 from itertools import combinations_with_replacement, product

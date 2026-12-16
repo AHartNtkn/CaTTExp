@@ -3,6 +3,8 @@
 With --faces FILE decides the full judgment when the order of updates agrees.
 For different orders a failed individual test still excludes a filler.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from dataclasses import dataclass

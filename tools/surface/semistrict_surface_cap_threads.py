@@ -4,6 +4,8 @@ Input follows semistrict_surface_probe_threads; exactly one port may also be emp
 Treat occurrences with both ports empty as free probes. Output includes the target
 movie and an integral free-group change of basis before imposing its cap relators.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 import json
 from pathlib import Path

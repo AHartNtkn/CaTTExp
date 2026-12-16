@@ -3,6 +3,8 @@
 The one-object backend accepts single-letter contextual rules for generators
 with identity image. Every other generator may project to a composite.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from collections import defaultdict
 from functools import cache
 from itertools import product

@@ -1,4 +1,6 @@
 """Compute Sq^2 on finite integral cycles and test Laurent Hopf attachments."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from collections import Counter
 from itertools import combinations, product
 

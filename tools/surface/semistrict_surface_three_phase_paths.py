@@ -5,6 +5,8 @@ top chains as [cell, coefficient] pairs in 'source' and 'target', and the phase
 triple of their common triple-cube source as 'start' (null if it is absent).
 Each cell is a list of [local degree, vertex/phase/update index] pairs.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 
 from argparse import ArgumentParser
 from collections import Counter, defaultdict, deque

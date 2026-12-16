@@ -3,6 +3,8 @@
 --faces FILE uses private_movies format. A null surface answer leaves the
 comparison open. Windows list the mark offsets and common braid lengths.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import product
 import json

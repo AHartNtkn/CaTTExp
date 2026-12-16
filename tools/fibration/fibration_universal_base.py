@@ -1,4 +1,6 @@
 """Check the base, weight, padded substring step and short side of Response 10."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 
 from fibration_pentagon_counterexample import STAGE, THREE
 

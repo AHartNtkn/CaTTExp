@@ -5,6 +5,8 @@ weights, defaulting to one, and probes [time gap, row, actual wire gap].
 All planar gates have positive conserved weight. Output includes the rule
 occurrences that suffice as punctures of each occupied probe face.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict
 from itertools import accumulate, product

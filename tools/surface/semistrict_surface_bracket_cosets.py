@@ -5,6 +5,8 @@ Arguments in JSON: deck_rank, left, right (lists of subgroup words), reps
 Outputs a missing relative word or null if all positions are covered, and the
 ordered stabilizer generators and optional orientation-reverser for each rep.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict, deque
 from itertools import product

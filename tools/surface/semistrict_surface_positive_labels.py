@@ -8,6 +8,8 @@ raw 4-comparisons. A face pair is [input_colours, left, right]. Each side is
 --nets emits Petri reachability instances; --encode-net FILE gives the reverse
 reduction from {source,target,transitions}, with consumption/production pairs.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import deque
 from itertools import permutations, product

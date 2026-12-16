@@ -6,6 +6,8 @@ optional input (default [0,0]). The x branch uses a surface-only entry, the y
 branch is raw-executable. --faces FILE searches both judgments of an instance.
 Only reporting a reached target or exhausting a graph decides that instance.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import deque
 from itertools import product

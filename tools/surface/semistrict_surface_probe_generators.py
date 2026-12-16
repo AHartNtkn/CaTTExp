@@ -3,6 +3,8 @@
 Use --winding with a placement to obtain the primitive integer weights of
 the movie-spine generators when the cut bound is at most one.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from fractions import Fraction
 from functools import reduce

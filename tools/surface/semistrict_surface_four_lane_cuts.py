@@ -4,6 +4,8 @@ JSON events are pairs of lane numbers (0..3). Alternatively supply a signed
 scalar movie under "movie". Each letter gives "after" (fired event indices),
 "pair" (oriented lane names), and an optional signed integral "multiple".
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import Counter
 from itertools import combinations, product

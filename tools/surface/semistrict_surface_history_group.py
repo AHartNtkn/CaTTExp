@@ -6,6 +6,8 @@ output] as in semistrict_surface_braid_reflection. query and attachments use
 Edge names are single characters. The abelian decision is returned only when
 the program certifies commutation of every pair of surviving generators.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import argparse
 import json
 from collections import Counter, defaultdict, deque

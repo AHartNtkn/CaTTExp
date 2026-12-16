@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Four-factors on deterministic 3-histories, including the collapsed D2 tensor D2."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from collections import deque
 from fibration_factor_search import Rule, Stage
 from gray_globe_comparison import atom

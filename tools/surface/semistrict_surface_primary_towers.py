@@ -4,6 +4,8 @@ Use elementary integral chain coordinates. hom_orders and ext_orders are
 exponents h,e in cyclic orders p^h in H_{j+1} and p^e in H_j. level is s in
 the top coefficient order p^s. hom and ext are the corresponding residues.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import product
 from math import isqrt

@@ -6,6 +6,8 @@ Each step is used once. The solver returns signed sheets relative to the face.
 --plane compiles addition, constant and prime-power gates for a two-dimensional
 deck. With --sheets it evaluates the resulting Laurent module rows.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import deque
 from itertools import product

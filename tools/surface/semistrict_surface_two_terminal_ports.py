@@ -4,6 +4,8 @@ JSON with edges, gates and rules (site to {input,output} positioned rows)
 checks both written ports, allowing repeated gate colours. Alternatively use
 closed_port_links JSON with diagram, blocks and paths for a lifted corner.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict, deque
 import json

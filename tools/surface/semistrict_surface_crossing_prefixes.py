@@ -3,6 +3,8 @@
 For local rank k >= 3 a face is a list of (positive crossing prefix, offset)
 records for its (k-1)-atoms. Offsets and adjacent crossing positions are zero based.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import argparse
 from collections import Counter, defaultdict
 from itertools import product

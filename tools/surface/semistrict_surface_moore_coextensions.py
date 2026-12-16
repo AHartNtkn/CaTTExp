@@ -5,6 +5,8 @@ filled coextension) and coextensions, one top vector per even finite bottom
 summand. At bottom degree three also supply brackets and pair_periods in
 lexicographic pair order. Optional face tests membership at a written difference.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import json
 from argparse import ArgumentParser
 from itertools import combinations, product

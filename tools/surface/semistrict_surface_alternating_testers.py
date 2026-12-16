@@ -5,6 +5,8 @@ A JSON input with prime, rank (source bottom dimension), forms (coefficient
 rows in lexicographic unordered-pair order) and face (middle-by-bottom bracket
 coefficients) constructs a substitution detecting the face at an odd prime.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import json
 from argparse import ArgumentParser
 from itertools import combinations

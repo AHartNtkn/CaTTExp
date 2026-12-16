@@ -1,4 +1,6 @@
 """Quotient intermediate packet cuts by tested endpoint braid symmetries."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from dataclasses import dataclass
 from functools import cached_property
 from itertools import combinations, permutations, product

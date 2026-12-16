@@ -6,6 +6,8 @@ runs a cleanup and ends at a shared sink with both counters zero. 'input' is
 [state, counter0, counter1]. --rows emits actual module relations. --torsion
 uses one free coordinate plus finite state labels and an external count of one.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from dataclasses import dataclass
 from itertools import product

@@ -4,6 +4,8 @@ JSON has rank and rules. Each rule is [width,left,right], with each face
 [crossing_count, list_of_framings] and a framing vector of length rank per
 input strand. --presentation also accepts 'query': [left,right] at width two.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import argparse
 import json
 from itertools import product

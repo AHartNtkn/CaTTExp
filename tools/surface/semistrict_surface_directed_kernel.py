@@ -3,6 +3,8 @@
 Input uses coefficient_kernels JSON plus rules and optional counts/face.
 The returned unit_rules generate the exact reversible reduction of the context.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import json
 from argparse import ArgumentParser
 from itertools import product

@@ -14,8 +14,10 @@ m shares its block B, and a down-beat point with partner  ...|{m} u B_{i+1}|...
 when m is alone in a non-final block.  Q_m is isomorphic to Pi(P - m), so by
 induction Pi(P) dismantles to a point.
 
-Usage: python3 tools/order_partition_dismantle.py <seed> <trials> [maxn]
+Usage: python3 tools/homotopy_polygraphs/order_partition_dismantle.py <seed> <trials> [maxn]
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import itertools, random, sys
 
 def rand_poset(n, p, rng):

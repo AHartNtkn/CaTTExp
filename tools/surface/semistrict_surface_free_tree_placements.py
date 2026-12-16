@@ -7,6 +7,8 @@ requests actual sheets. Optional sheets checks specified [step, word] pairs.
 Each returned minimum generates its translate of
 modulus * N^number_of_steps. Enumeration is intended for small presentations.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict
 from itertools import product

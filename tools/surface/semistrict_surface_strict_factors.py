@@ -1,4 +1,6 @@
 """Read labelled strict pasting diagrams in a globular base and enumerate proper factors."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from functools import cache, reduce
 from itertools import product
 from typing import NamedTuple

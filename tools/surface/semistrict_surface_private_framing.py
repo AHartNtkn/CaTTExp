@@ -3,6 +3,8 @@
 --faces FILE --schedule FILE uses primitive steps from the prefix-chart solver.
 The schedule JSON contains its steps and the reported root_path. Only the vertices visited by the primitive actions constrain the equations.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict
 from itertools import chain

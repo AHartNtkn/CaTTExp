@@ -1,4 +1,6 @@
 """Compute every cube-chain hom of the cubical switch in HPOL r5, Response 3."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 
 from collections import Counter, defaultdict
 from functools import cache

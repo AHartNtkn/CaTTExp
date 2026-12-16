@@ -4,6 +4,8 @@ Give probe_movies JSON, or width, gap and cuts. Each strip cut is a nonempty
 list of zero-based unary-gate lanes in reading order. Letter IDs in loop
 words are signed and one-based. The common peripheral has ID 1.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import product
 import json

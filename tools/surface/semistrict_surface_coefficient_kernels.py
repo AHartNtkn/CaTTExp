@@ -5,6 +5,8 @@ vector per homology generator. kernel lists generators of the known universal
 kernel in homology coordinates; face is optional. With lower="pair", supply
 only top, evaluation and optional face, for P3(K(C2,2) wedge K(C2,2)).
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import json
 from argparse import ArgumentParser
 from collections import Counter

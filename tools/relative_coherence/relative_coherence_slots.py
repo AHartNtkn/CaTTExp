@@ -1,7 +1,9 @@
 """Check the two pasting-shape lemmas in the higher-bubble obstruction.
 
-Run with python3 tools/relative_coherence_slots.py [max_tree_edges].
+Run with python3 tools/relative_coherence/relative_coherence_slots.py [max_tree_edges].
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 
 import argparse
 from collections import Counter, defaultdict, deque

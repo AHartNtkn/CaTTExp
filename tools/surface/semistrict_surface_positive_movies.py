@@ -4,6 +4,8 @@ JSON input has rules {name: [source, target]}, an initial word, and two lists
 of [name, zero-based offset] steps. Use "X" for an adjacent positive crossing.
 Words are lists of event labels (strings also work for single-letter labels).
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 
 from argparse import ArgumentParser
 from collections import Counter, deque

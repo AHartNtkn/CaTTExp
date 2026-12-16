@@ -5,6 +5,8 @@ JSON fields: holes, meridians (pairs [fixed particle, signed hole word]), terms
 Signs use the Samelson bracket on the adjoints. The output is a certificate
 when the integral loop-homology image is nonzero.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import Counter
 import json

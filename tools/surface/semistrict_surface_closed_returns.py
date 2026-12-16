@@ -5,6 +5,8 @@ A port is an ordered list of [spatial offset, gate colour]. --dependent requires
 each successive pair of uses to share a generated gate occurrence. Only general
 multiset transitions require islpy; one-root rules use polynomial matching.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import Counter, deque
 from functools import lru_cache

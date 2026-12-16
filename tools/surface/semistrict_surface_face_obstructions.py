@@ -4,6 +4,8 @@ After pruning the branches of each face, classify through strands and
 positive-port structural networks with any number of free sites. An
 unclassified face is left unresolved. --emit includes scalar two-cap tests.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from math import comb
 import json

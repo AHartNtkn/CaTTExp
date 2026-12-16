@@ -4,6 +4,8 @@ For degree five the prism keys (side,i,k,j,h) denote update k of slot i on
 the moving side crossing phase h of slot j on the other side (zero based).
 The filling keys (i,k,j,h) give the left and right updates respectively.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import argparse
 from collections import Counter, defaultdict
 from itertools import combinations, product

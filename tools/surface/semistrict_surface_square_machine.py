@@ -5,6 +5,8 @@ counters. --input N queries S A^N E -> T at V. --source/--target are JSON
 word lists for other positive queries at --root U or V. Raw words use j:U->V,
 r:V->U, F at U, and all remaining letters at V.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import Counter, deque
 from itertools import product

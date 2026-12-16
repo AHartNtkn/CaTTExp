@@ -6,6 +6,8 @@ a first unpaired strand at both ends and b adjacent cap pairs. With long
 false all ends are paired and the three-space exterior has a puncture at
 infinity. The core mode assumes the supplied connected manifold embeds in S^3.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import deque
 import json

@@ -4,6 +4,8 @@ JSON format: edges map single-character names to pairs of objects, and rules
 map names to [start object, input word, output word]. The width bound limits
 intermediate edge words. A returned witness is unconditional.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import argparse
 from collections import deque
 from itertools import combinations, product

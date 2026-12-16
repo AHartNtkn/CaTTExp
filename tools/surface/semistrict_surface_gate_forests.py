@@ -6,6 +6,8 @@ positioned output diagram]), vertex, path, diagram, and two lists left/right.
 A diagram lists [wire offset,gate name]. A history step is a signed one-based
 adjacent exchange, or [zero-based diagram slot,rule name].
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import json
 from argparse import ArgumentParser
 from collections import Counter

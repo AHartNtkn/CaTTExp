@@ -4,6 +4,8 @@
 includes the moves. A negative finite-ball search can leave a larger query
 open. The union over all radii realizes all signed movie comparisons.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict,deque
 import json

@@ -4,6 +4,8 @@ Use the serial gate tracks JSON format with gate-occurrence names; no site loop
 is needed. Optional probes list [gap, row, wire-gap] at the one-use input
 reading for gap 0, or the preceding output reading for gaps 1 through N.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from itertools import product

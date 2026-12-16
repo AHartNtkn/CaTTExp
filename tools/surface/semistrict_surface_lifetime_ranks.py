@@ -4,6 +4,8 @@ Input is the closed-port presentation format, with optional initial and final
 closed positioned forests at vertex (default empty). Null maximum means that
 no free local trajectory is possible in any reachable face.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict
 from functools import lru_cache

@@ -5,6 +5,8 @@ and final cut braids. For a core of through strands and isolated sites the
 output also decides whether any named degree-five or degree-six obstruction
 exists. An isolated site represents a free point, including after pruning.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import deque
 from math import comb

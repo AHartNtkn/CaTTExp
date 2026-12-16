@@ -3,6 +3,8 @@
 --base FILE uses the positive planar paths and higher declarations of the
 layer solver. The reported certificate is a tree of level bounds and cuts.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from functools import cache

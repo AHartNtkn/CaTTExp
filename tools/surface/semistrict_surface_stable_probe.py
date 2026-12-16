@@ -5,6 +5,8 @@ indicated Hilton sphere. For source_sphere 8, adams_index j requests a
 propagation certificate in old degree 13+8j. A word query gives terms [[c,[letters]],...],
 one common word length, modulus (0 means integers), parked and brackets.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import Counter
 import json

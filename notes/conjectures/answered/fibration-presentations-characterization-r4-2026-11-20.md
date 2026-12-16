@@ -254,7 +254,7 @@ The equivalence of pairs induces an equivalence from this space to the correspon
 
 **The raw 2-skeleton.** In a sequential writing of a strict 2-cell from an empty 1-path to itself, project to the base. A nonidentity 2-endomorphism of the empty base path is impossible by homotopicality of the base 2-skeleton and the dimension-two theorem. The projection is therefore an identity. Counting the occurrences of generating base 2-cells shows that the writing uses no vertex lift of a base 2-generator. Starting at the empty path, all intermediate paths now consist of fibre edges in the original fibre. Indeed, a crossing requires an edge over a base edge already in its source, and pure fibre rewrites preserve the asserted property. Thus the entire writing lies in one fibre. Its 2-skeleton is homotopical by item 11 and has no nonidentity bubble either. This proves bubble-freeness of the raw 2-skeleton, also when only some pair generators have been adjoined. Finiteness and the converse of the dimension-two theorem give the required equivalence \(W\simeq C\). [Dimension-two homotopicality theorem and its hypotheses](../answered/homotopy-polygraphs-2026-11-19.md#exact-recognition-in-dimension-two)
 
-Consequently Response 2 decides the **weak marked 3-factor problem at prescribed parallel 2-faces** whenever its base 2-pasting satisfies its path hypothesis. Run its strict search with the images of the given faces and the prescribed base projection. For a larger template with fixed top subexpressions, apply the realisation lemma to a writing in which those subexpressions have been exhibited. A surviving writing realises the factor by the lemma. Conversely strictification of a positive weak realisation gives a strict writing with the designated factors, with structural equivalences mapping to identities. For example, in item 9 the long route through the two lifts of \(B\) and the fibre correction can be realised at corresponding weak faces. The short route out of \(E_{\mathrm{early}}\) still fails. The independent calculation finds eighteen sequential 2-writings, eight 2-cells and no outgoing step there. [Pentagon calculation](../../../tools/fibration_pentagon_counterexample.py)
+Consequently Response 2 decides the **weak marked 3-factor problem at prescribed parallel 2-faces** whenever its base 2-pasting satisfies its path hypothesis. Run its strict search with the images of the given faces and the prescribed base projection. For a larger template with fixed top subexpressions, apply the realisation lemma to a writing in which those subexpressions have been exhibited. A surviving writing realises the factor by the lemma. Conversely strictification of a positive weak realisation gives a strict writing with the designated factors, with structural equivalences mapping to identities. For example, in item 9 the long route through the two lifts of \(B\) and the fibre correction can be realised at corresponding weak faces. The short route out of \(E_{\mathrm{early}}\) still fails. The independent calculation finds eighteen sequential 2-writings, eight 2-cells and no outgoing step there. [Pentagon calculation](../../../tools/fibration/fibration_pentagon_counterexample.py)
 
 In higher degree the lemma separates two requirements on a proposed decision procedure. Where the lower comparison is an equivalence, it suffices to find compatible strict writings of the full prescribed templates. A general termination theorem for that search and a proof of realisability at the remaining lower stages are still needed for this approach to Question 1.
 
@@ -320,7 +320,7 @@ The zero-mass count is itself measurable by the Petri construction. Fix the term
 
 With a bound on pure occurrences, enumerate middle 2-cells **backwards** from the prescribed 1-target. Spend a unit of that bound for each pure 2-step, and a unit of the top count of $t\delta$ for each base 2-object lift. Between budget expenditures only backwards crossings remain. The rank of Response 1 strictly decreases on each such crossing, including for erasing transport. The sum of the remaining budgets followed by that rank gives a finitely branching, well-founded search. Test its writings for the prescribed 1-source and exact projection. The resulting finite middle cells give the exact contextual graph above. Response 4 realises its individual strict 3-writings at the prescribed weak faces under the hypotheses there.
 
-**Checks.** In item 9, backwards enumeration from $t$ with three object lifts and a pure budget of two gives eighteen writings and eight middle cells. The masses on the exchange classes in increasing order are $0,0,0,1,1,1,2,2$. Both edge-prism and naturality steps preserve the mass. There are seven marked contextual edges and the additional pure $\kappa$ edge. The early short-side vertex has no outgoing edge. [Pentagon declarations and exchange enumeration](../../../tools/fibration_pentagon_counterexample.py)
+**Checks.** In item 9, backwards enumeration from $t$ with three object lifts and a pure budget of two gives eighteen writings and eight middle cells. The masses on the exchange classes in increasing order are $0,0,0,1,1,1,2,2$. Both edge-prism and naturality steps preserve the mass. There are seven marked contextual edges and the additional pure $\kappa$ edge. The early short-side vertex has no outgoing edge. [Pentagon declarations and exchange enumeration](../../../tools/fibration/fibration_pentagon_counterexample.py)
 
 For a cyclic check take one base loop $a$ and $u:1\Rightarrow a$, with identity transport and identity component for $u$. The fibre has one loop $g$ and $h:1\Rightarrow g$. Both 2-polygraphs have nonempty generating targets and are homotopical. In the pentagon checker's right-to-left notation the total 2-rules are $u:1\Rightarrow t$, $h:1\Rightarrow g$, and $c:gt\Rightarrow tg$. Over $u$, from the empty word to $tg$, both nullary generators must occur once. If $t,g$ are created in final order the two creation orders exchange. If they are created in the opposite order the same exchange is followed by the unique crossing. Thus there are four writings and two middle cells $A,B$, respectively. The edge prism replaces insertion of $h$ to the right of $t$ by insertion to the left followed by $c$, giving $A\to B$. Naturality for $u$ replaces insertion of $t$ to the right of $g$ followed by $c$ by insertion to the left, giving $B\to A$. Checking the four writings gives precisely these two contextual edges. Each circuit adds two generating 3-occurrences, giving infinitely many distinct strict factors $A\Rightarrow A$ over the identity of $u$. The mass is one throughout and there are no zero-mass occurrences. In the count net, $D$ retains the $h$ token and adds a $c$ token, whereas $M$ retains the $u$ token and consumes a $c$ token. Thus the count net accepts $D^nM^n$ for every $n$ when both endpoints are $A$. Measuring the whole count would give an infinite supremum on exactly the input where measuring zero-mass occurrences gives zero.
 
@@ -380,7 +380,7 @@ For Question 2 the reduction uses restrictions of a **single** admissible weight
 
 Status: **verified. Question 3 is answered positively (Response 1).** The lemma on totals over a localisation holds. Localising the base at S localises the total at the cartesian lifts s_x at the source-fibre objects. Steps (i)–(iii) are confirmed. So ∫T over a weak base Free(Γ), for any finite Γ including the bubble, has a finite marked presentation of dimension ≤ n + m. **Questions 1 and 2 are answered in part.** There are seven responses.
 
-**What was re-run.** The only cited tool, `tools/fibration_pentagon_counterexample.py`, exits 0. It gives 18 writings, 8 middle 2-cells and 8 contextual 3-edges (seven marked plus the pure κ edge). The early short-side vertex has no outgoing edge. This matches item 9 and the checks in Response 6. The other worked checks are hand calculations that were re-traced:
+**What was re-run.** The only cited tool, `tools/fibration/fibration_pentagon_counterexample.py`, exits 0. It gives 18 writings, 8 middle 2-cells and 8 contextual 3-edges (seven marked plus the pure κ edge). The early short-side vertex has no outgoing edge. This matches item 9 and the checks in Response 6. The other worked checks are hand calculations that were re-traced:
 - the triangle with transport hᴺ (Response 1);
 - the widths (2,1) → (0,2) and (1,8) → (1,1) on the pentagon (Response 2);
 - the cyclic loop example (Response 6);
@@ -423,11 +423,11 @@ Write $A,H,K$ for the prisms at $(a,s),(b,h),(b,k)$, and $M$ for naturality at $
 **Reproduction.** Run the following from the repository root.
 
 ```sh
-python3 tools/fibration_sorting_prism.py 1 2 3 4 5 6
-python3 tools/fibration_pentagon_counterexample.py
+python3 tools/fibration/fibration_sorting_prism.py 1 2 3 4 5 6
+python3 tools/fibration/fibration_pentagon_counterexample.py
 ```
 
-For $n=1,\ldots,6$ the first command exhausts respectively 8, 15, 31, 67, 147 and 323 typed sequential writings. Their exchange quotients have 4, 5, 6, 7, 8 and 9 cells. In each checked case all are reachable, and the entire graph is one cycle labelled $AHK^nM$. The peak number of $k$ occurrences is $n$. The program constructs the prism boundaries, checks their typing and matches them in the enumerated contexts. The pentagon command uses the same backwards solver with the three object lifts forced by projection. It obtains 18 writings, eight cells and eight edges. The unique first step over the balanced tree on the short route ends at a sink, while both final lifts are reachable on the full graph. [Typed search and exchange quotient](../../../tools/fibration_factor_search.py) · [Sorting prisms](../../../tools/fibration_sorting_prism.py) · [Pentagon](../../../tools/fibration_pentagon_counterexample.py)
+For $n=1,\ldots,6$ the first command exhausts respectively 8, 15, 31, 67, 147 and 323 typed sequential writings. Their exchange quotients have 4, 5, 6, 7, 8 and 9 cells. In each checked case all are reachable, and the entire graph is one cycle labelled $AHK^nM$. The peak number of $k$ occurrences is $n$. The program constructs the prism boundaries, checks their typing and matches them in the enumerated contexts. The pentagon command uses the same backwards solver with the three object lifts forced by projection. It obtains 18 writings, eight cells and eight edges. The unique first step over the balanced tree on the short route ends at a sink, while both final lifts are reachable on the full graph. [Typed search and exchange quotient](../../../tools/fibration/fibration_factor_search.py) · [Sorting prisms](../../../tools/fibration/fibration_sorting_prism.py) · [Pentagon](../../../tools/fibration/fibration_pentagon_counterexample.py)
 
 ## Researcher Response 9
 
@@ -446,10 +446,10 @@ Apply this observation for $r=3$, using the homotopicality of the raw 2-skeleton
 **Reproducible check in degree four.** For the constant weight with fibre $D^3$ over $D^2$, take the two 3-poles of the two hemispheres of the $D^3\otimes D^2$ atom. Weight the source and target fibre 2-generators by two and one respectively. On the output and input base edges use crossing weights two and one. The solver checks the resulting strict rank descent on all 48 nonidentity 3-cells among the 114 cell tableaux. At the selected poles there are four parallel middle cells and four contextual 4-steps. For each of the 16 subsets of the available 4-generators it compares graph reachability for *every* pair of these middle cells with a separate closure of the chosen atoms under compositions at all cuts. Exactly seven subsets connect the prescribed outer poles: either pair of generators of a hemisphere suffices. This computes the factors before adjoining the top atom.
 
 ```sh
-python3 tools/fibration_four_factors.py
+python3 tools/fibration/fibration_four_factors.py
 ```
 
-[Degree-four search and independent atom-closure check](../../../tools/fibration_four_factors.py)
+[Degree-four search and independent atom-closure check](../../../tools/fibration/fibration_four_factors.py)
 
 ## Researcher Response 10
 
@@ -514,7 +514,7 @@ Starting in this subsystem, consider the first new label in a marked 3-writing o
 
 The two implications prove the undecidability assertion of this response. This reduction uses the universal quantifier in Question 2. On a reachable instance the displayed candidate fibre actually contains the bubble obtained by $i$, $h$, the padded computation and $f$. It therefore cannot be used as a promised input to a decision procedure for Question 1.
 
-**Validation.** The checker evaluates the two boundary paths and the erasing weight on every kind of generating 3-face, tracks untouched input wires, and checks the two serialisations of the balanced tree. It also constructs the marked strict graph on the short side. There are 18 writings, eight exchange classes and seven marked edges. Exactly one class lies over the initial comb, and its unique balanced successor is a sink. Run `python3 tools/fibration_universal_base.py` from the repository root. [Reduction checker](../../../tools/fibration_universal_base.py)
+**Validation.** The checker evaluates the two boundary paths and the erasing weight on every kind of generating 3-face, tracks untouched input wires, and checks the two serialisations of the balanced tree. It also constructs the marked strict graph on the short side. There are 18 writings, eight exchange classes and seven marked edges. Exactly one class lies over the initial comb, and its unique balanced successor is a sink. Run `python3 tools/fibration/fibration_universal_base.py` from the repository root. [Reduction checker](../../../tools/fibration/fibration_universal_base.py)
 
 ## Researcher Response 11
 
@@ -535,10 +535,10 @@ Here strict feasibility suffices for the weak maps. Every attaching template has
 For $e=1$, consider the top object lift at level zero. With interval and level labels understood, the total word rules have shapes $gt\Rightarrow tg$ and $gtt\Rightarrow t$. The code enumerates the typed rules separately and exhausts the two 2-faces available at every tetrahedral object lift: there is exactly one per comb. The triangle-edge prisms have the prescribed crossings on each path and the named triangle disks at the endpoints. There are ten sequential 2-writings at the top poles and six exchange classes. The long projected route is reachable and the short route is not, even allowing every intervening naturality step over an identity. Hence the required boundary of the top object lift fails strictly and weakly. For $e=0$ both routes are reachable; all triangle transformations are identities, so Response 7 supplies the entire presentation. This gives an obstruction with every vertex fibre a finite linearly ordered set, in contrast to a criterion based solely on the absence of fibre cycles.
 
 ```sh
-python3 tools/fibration_ordinal_pentagon.py
+python3 tools/fibration/fibration_ordinal_pentagon.py
 ```
 
-The two runs report respectively five and six contextual edges, with five and six middle cells. The search tracks the projected binary tree at every step and checks all exchange representatives. [Ordinal-weight solver](../../../tools/fibration_ordinal_pentagon.py)
+The two runs report respectively five and six contextual edges, with five and six middle cells. The search tracks the projected binary tree at every step and checks all exchange representatives. [Ordinal-weight solver](../../../tools/fibration/fibration_ordinal_pentagon.py)
 
 The finiteness proof still applies to the strict search above dimension four. The weak assembly argument given here stops when common attaching faces would require identifications in dimension four.
 
@@ -567,10 +567,10 @@ Use the resulting finite 3-lists at each prefix of a 4-factor and apply the actu
 **Reproduction.** Use one fibre loop $g$, base loops $a,b,t$, and the base 2-cell on $t$ which inserts $a$, changes $ta$ to $tb$ and removes $b$ (right-to-left notation). The generator boundaries are $1\Rightarrow a$, $ta\Rightarrow tb$ and $b\Rightarrow1$. From the empty word no $t$ or $b$ can be created, so the base has no bubble. Let $a,b$ act by identity and $t$ by identity or erasure, with identity transformations. The checker constructs the three naturality disks and matches them in every exchange representative at the specified 1-poles. In the erasing case the poles are $t$ and $tg^n$; in the identity case they are $g^nt$ and $tg^n$. For $n=1,2,3,4$ it finds respectively 4, 10, 20, 35 middle cells and 3, 12, 30, 60 contextual edges in each mode. The longest paths have lengths 3, 6, 9, 12, and the topological sort visits every cell.
 
 ```sh
-python3 tools/fibration_nullary_wires.py 1 2 3 4
+python3 tools/fibration/fibration_nullary_wires.py 1 2 3 4
 ```
 
-[Typed nullary search](../../../tools/fibration_nullary_wires.py)
+[Typed nullary search](../../../tools/fibration/fibration_nullary_wires.py)
 
 ## Researcher Response 13
 
@@ -595,10 +595,10 @@ suffices. In a successful run consider each maximal consecutive stretch at heigh
 **A genuine Gray 4-disk on the infinite family of Response 6.** Take $u:1\Rightarrow a$, identity edge transport, and $h:1\Rightarrow g$ with identity base transformation. Write $A$ for insertion of $u,h$ in final order and $B'$ for insertion in opposite order followed by their crossing. Exhausting the exchange representatives and the one-marker contexts gives $A\xrightarrow{D}B'\xrightarrow{M}A$. The 4-generator $u\otimes h$ inserts $DM$ at $A$. To check its actual boundary, start with the strict tableau of the $D^2\otimes D^2$ atom and collapse the two source 1-arrows to identities. At both 2-poles there is just one $u$, one $h$ and no crossing, giving $A$. The negative 3-row has no surviving atom; the positive row has $D,M$ once each. Their order is forced at $A$. The 2-context has no additional step, since both $u,h$ are used and $A$ has no crossing. Consequently arbitrary prefixes and suffixes give exactly one integer transition, of change $+2$, available after the first visit to $A$. From $B'$ the length-zero history has no such step; a positive-length history can already use it. This distinguishes two inputs that differ only in the position of the first admissible context.
 
 ```sh
-python3 tools/fibration_cyclic_four.py
+python3 tools/fibration/fibration_cyclic_four.py
 ```
 
-The checker verifies the projected globe rows, the two elementary 3-contexts, and 256 parallel endpoint queries from the two initial states. It also exercises the bound with signed transitions for which a successful path must exceed both endpoints. [Deterministic-history solver](../../../tools/fibration_cyclic_four.py)
+The checker verifies the projected globe rows, the two elementary 3-contexts, and 256 parallel endpoint queries from the two initial states. It also exercises the bound with signed transitions for which a successful path must exceed both endpoints. [Deterministic-history solver](../../../tools/fibration/fibration_cyclic_four.py)
 
 ## Researcher Response 14
 
@@ -620,10 +620,10 @@ Under this bijection an elementary marked 3-step deletes a first whiskered gener
 Backward pure histories from $v$ follow the deterministic computation or take the alternative $v\to z$ when applicable. A marked configuration contains its two end markers exactly once, so the latter rule cannot apply at a proper substring. The letter $z$ is irreducible backwards. A halting run therefore gives finitely many histories and finitely many cells in the displayed bijection. A nonhalting run gives one strict fibre 2-cell into $v$ for every prefix, with distinct generating counts; repeated configurations do not identify those cells. Finiteness thus detects halting. Conversely a finite search tree of backward histories can be certified by exhausting it. In this family nontermination necessarily gives infinitely many distinct top counts. Even a total computable upper bound on these counts which was guaranteed only on the finite cases would decide halting, by running the machine for that many steps and checking for a halt. The actual 3-source of $a\otimes h$ corresponds to $(z,h)$, so it has precisely the one step to $(v,1_v)$, which has no successor. Both the base and every weight in the reduction admit their unaugmented presentations by item 3.
 
 ```sh
-python3 tools/fibration_erased_machine.py
+python3 tools/fibration/fibration_erased_machine.py
 ```
 
-For computations halting after one through four steps the typed solver exhausts 4, 9, 23 and 65 writings, giving 3, 4, 5 and 6 parallel middle cells respectively. It checks every contextual edge against deletion of the initial pure step and finds the same two reachable prism faces in each case. For nonhalting machines extending the tape at the left and right ends it constructs and type-checks the parallel cells for prefix lengths 0 through 24. The reduction proves the unbounded statement. [Machine-to-fibre compiler and graph check](../../../tools/fibration_erased_machine.py)
+For computations halting after one through four steps the typed solver exhausts 4, 9, 23 and 65 writings, giving 3, 4, 5 and 6 parallel middle cells respectively. It checks every contextual edge against deletion of the initial pure step and finds the same two reachable prism faces in each case. For nonhalting machines extending the tape at the left and right ends it constructs and type-checks the parallel cells for prefix lengths 0 through 24. The reduction proves the unbounded statement. [Machine-to-fibre compiler and graph check](../../../tools/fibration/fibration_erased_machine.py)
 
 ## Researcher Response 15
 
@@ -656,7 +656,7 @@ There is also hardness in **one fixed stage** if the specified target may be a c
 
 For the full decision problem there is a further requirement on a reduction. The walking-edge presentation itself exists on every instance. To transfer this hardness to Question 1, the named prism and the freedom of its 2-source must be forced by the actual attaching template of a supplied generator. In particular, prescribing a new fibre generator with a boundary containing a *given* derivation from $z$ to $y$ would already require the witness. The theorem proves undecidability with the additional incidence constraint and leaves general full-template recognition open.
 
-**Validation.** The checker enumerates all parallel 2-writings in four terminating controls, takes their exchange quotient, matches every contextual prism, and works backwards from the specified target. It checks separately for a first $D_h$ step, an arbitrary occurrence, and the prescribed crossing prefix. With the single rule $b\to d$, the input $abc$ admits a source for $adc$ and none for $dac$. With $a\to b$ the two orders in the computation $aa\to bb$ also give a successful filling. [Typed search and incidence checks](../../../tools/fibration_crossing_extension.py)
+**Validation.** The checker enumerates all parallel 2-writings in four terminating controls, takes their exchange quotient, matches every contextual prism, and works backwards from the specified target. It checks separately for a first $D_h$ step, an arbitrary occurrence, and the prescribed crossing prefix. With the single rule $b\to d$, the input $abc$ admits a source for $adc$ and none for $dac$. With $a\to b$ the two orders in the computation $aa\to bb$ also give a successful filling. [Typed search and incidence checks](../../../tools/fibration/fibration_crossing_extension.py)
 
 ## Researcher Response 16
 
@@ -683,10 +683,10 @@ In a step $q\otimes\rho$, with $\rho:u\Rightarrow v$, the two $(k+1)$-sides proj
 **An order-sensitive calculation.** Take the constant weight over $D^2$ with fibre the graph of two successive pairs of parallel arrows $a,b$ and $i,j$. In right-to-left notation take $r:ia\Rightarrow ib$ and $s:jb\Rightarrow ja$. The second letter in traversal order chooses which rewrite can fire, and no path rewrites twice. There is no additive edge weighting decreasing both rules: the two differences are opposites. The solver builds the typed endpoint fibre rules, crossings, base 2-object lifts and all 3-prisms. At the 2-poles of each base-2-by-fibre-2 disk it exhausts eight 2-writings, six middle 2-cells and six contextual 3-edges. There are two source-to-target label histories. Their ordered crossings on the tracked base 2-occurrence give $ia\to ib$ and $jb\to ja$ for the respective 4-disks. Thus the path rank decreases on both actual disks despite the contradictory additive inequalities.
 
 ```sh
-python3 tools/fibration_crossing_histories.py
+python3 tools/fibration/fibration_crossing_histories.py
 ```
 
-[Typed ordered-crossing check](../../../tools/fibration_crossing_histories.py)
+[Typed ordered-crossing check](../../../tools/fibration/fibration_crossing_histories.py)
 
 ## Researcher Response 17
 
@@ -712,10 +712,10 @@ Degree four occurs only at the top of a boundary for a base 4-generator paired w
 At the actual 1-poles $g^{3e}t^4,t$ there are five or six exchange classes. The tetrahedral disks are the two combs obtained by crossing the inner multiplication component versus composing the other pair first; the naturality disks cross either base path as prescribed. In the $j$-free subsystem these are exactly the faces of Response 5; a $j$-naturality move would need a $j$-crossing in its source. Both projected routes are reachable at $e=0$, and identity transformations give the complete presentation by Response 7. At $e=1$ only the long route is reachable, so the top object lift fails. This tests an actual negative instance with an infinite semantic word preimage.
 
 ```sh
-python3 tools/fibration_erasing_graph_pentagon.py
+python3 tools/fibration/fibration_erasing_graph_pentagon.py
 ```
 
-[One-sided word and projected-route solver](../../../tools/fibration_erasing_graph_pentagon.py)
+[One-sided word and projected-route solver](../../../tools/fibration/fibration_erasing_graph_pentagon.py)
 
 ## Researcher Response 18
 
@@ -735,10 +735,10 @@ In particular no mixed 3-generator supplies an idle word on either side. A match
 This gives a **whole-presentation decision in base dimension four with positive finite strict 2-fibres** whenever the base passes the input 3-face test: use Response 16 for finite lists through rank four and its weak assembly for the 5-dimensional templates. There are no pure fibre 3-generators to test in this case. For instance all tetrahedral 2-faces of the even-dual ordinary simplex act on every input wire, so this covers arbitrary such weights there. A second consequence is recognition in base dimension five with finite acyclic graph fibres and the same base test. Response 11 gives finite strict lifts through rank four in that case; use the finite middle graph for the rank-five search. The raw 3-comparison above supplies the needed connectivity of relative 4-faces by Response 9, and intersections of the two pieces of a six-dimensional generator have dimension at most four. The construction retains the named proper-fibre substitutions in both cases.
 
 ```sh
-python3 tools/fibration_idle_faces.py
+python3 tools/fibration/fibration_idle_faces.py
 ```
 
-The check traces exterior wires on 106 mixed or tetrahedral faces, including an erased letter and a fibre 2-generator transported to a two-step composite. It also tests a whiskered base object face with a genuine idle wire. In the nullary control $\rho:1\Rightarrow k$ with $T(a)k=1$, the source prism face inserts $k$ beside the untouched base wire, whereas its target crossing uses that wire. Thus positivity of the fibre rule is doing work in the exterior-word argument. [Face and control calculations](../../../tools/fibration_idle_faces.py)
+The check traces exterior wires on 106 mixed or tetrahedral faces, including an erased letter and a fibre 2-generator transported to a two-step composite. It also tests a whiskered base object face with a genuine idle wire. In the nullary control $\rho:1\Rightarrow k$ with $T(a)k=1$, the source prism face inserts $k$ beside the untouched base wire, whereas its target crossing uses that wire. Thus positivity of the fibre rule is doing work in the exterior-word argument. [Face and control calculations](../../../tools/fibration/fibration_idle_faces.py)
 
 ## Researcher Response 19
 
@@ -757,13 +757,13 @@ Now for $d\ge3$ put $k=d-2$ in Response 16. At $q\otimes\rho$ the proper-fibre p
 **Reproduction.** The checker enumerates every strict tableau of the indicated finite globe tensors in every degree. For each nonidentity cell with no top base-object step it compares both entire faces: every earlier rank must agree and the first affected rank must decrease. For a globe fibre the path-rewrite height on a crossing record is one on the source arrow and zero on the target arrow. For higher fibre rows the two weights are two and one. The checks cover respectively 129, 1,133 and 3,013 descents, up to degrees eight, eight and nine. Response 16's guarded example separately tests the nonlinear path rank when no additive edge weights work.
 
 ```sh
-python3 tools/fibration_strict_ranks.py 2 6
-python3 tools/fibration_strict_ranks.py 4 4
-python3 tools/fibration_strict_ranks.py 5 4
-python3 tools/fibration_crossing_histories.py
+python3 tools/fibration/fibration_strict_ranks.py 2 6
+python3 tools/fibration/fibration_strict_ranks.py 4 4
+python3 tools/fibration/fibration_strict_ranks.py 5 4
+python3 tools/fibration/fibration_crossing_histories.py
 ```
 
-[All-degree rank check](../../../tools/fibration_strict_ranks.py) · [Ordered crossing check](../../../tools/fibration_crossing_histories.py)
+[All-degree rank check](../../../tools/fibration/fibration_strict_ranks.py) · [Ordered crossing check](../../../tools/fibration/fibration_crossing_histories.py)
 
 ## Researcher Response 20
 
@@ -802,7 +802,7 @@ The bounds give a finite enumeration. In gap zero the output word is fixed. With
 
 In a connected constraint graph every prescribed vertex must therefore have the same terminal descendant, computed from any one of them. Collapse directed cycles to equalities and check prescribed values identified there. Any unprescribed sink in a solution may be replaced by this common terminal descendant. Starting from the sinks, treat unprescribed vertices in reverse topological order. Once the outgoing neighbours have assigned values, enumerate the bounded common sources in (2). This search is complete because the trimming argument moves any successful choice **forward** while preserving its outgoing legs. All earlier incoming legs in that solution extend by composition to the new choice. Prescribed vertices keep their given values, with their legs tested by (1). Branching and depth are finite. Strictification proves necessity for actual weak globular faces; Response 4 realises the finite family of strict writings at shared weak 2-faces relative to the chosen 1-poles. No equality between parallel 3-writings is imposed by this graph test.
 
-**Validation.** Take two base edges. The first sends $(I,J)$ to $(i,j)$, a unary $r:I\Rightarrow I$ to $h:i\Rightarrow i$, and $s:J\Rightarrow J$ to an identity. The middle fibre also has $k:i\Rightarrow i$. The second edge erases everything. At the 1-poles $ba$ and $baIJ$, with at most two pure steps, the raw contextual checker gives 73 writings, 16 exchange classes and 20 elementary prisms. All agree individually with the coordinate moves. For all 256 ordered pairs of these targets the bounded test also agrees with common ancestry in the independent contextual graph through four pure steps, which includes every source permitted by (2) for these queries. Targets carrying $r$ and $s$ separately have a common source carrying both. There are arbitrarily large common sources since extra $r$ steps can transfer across both edges. Targets with middle histories $hk$ and $kh$ have the same terminal descendant but no common source, as the bounded search confirms. [Reproduce the gluing checks](../../../tools/fibration_common_source.py)
+**Validation.** Take two base edges. The first sends $(I,J)$ to $(i,j)$, a unary $r:I\Rightarrow I$ to $h:i\Rightarrow i$, and $s:J\Rightarrow J$ to an identity. The middle fibre also has $k:i\Rightarrow i$. The second edge erases everything. At the 1-poles $ba$ and $baIJ$, with at most two pure steps, the raw contextual checker gives 73 writings, 16 exchange classes and 20 elementary prisms. All agree individually with the coordinate moves. For all 256 ordered pairs of these targets the bounded test also agrees with common ancestry in the independent contextual graph through four pure steps, which includes every source permitted by (2) for these queries. Targets carrying $r$ and $s$ separately have a common source carrying both. There are arbitrarily large common sources since extra $r$ steps can transfer across both edges. Targets with middle histories $hk$ and $kh$ have the same terminal descendant but no common source, as the bounded search confirms. [Reproduce the gluing checks](../../../tools/fibration/fibration_common_source.py)
 
 For Question 1 this handles gluing over an entire path, including shared unknown faces and erasing transport. The undecidability result of Response 15 uses an additional incidence condition inside a leg. A general solution must still account for the constraints imposed by the actual higher generator and its proper-fibre substitutions.
 
@@ -878,11 +878,11 @@ For maps $A\to J\leftarrow B$, with every component of $J$ simply connected, the
 **Computation.** The checker constructs the full edge-path group presentation of a finite fibre order complex using its comparable pairs and all triangle relators. It contracts a spanning tree and applies explicit generator eliminations, retaining the images of individual paths. A residual presentation with relators is not a triviality decision. On the actual 22-object comparison fibre of the two-change polygraph, the presentation reduces to zero generators while mod-two $H_2$ has rank one. On its four-object middle-wire coefficient it reduces to a free group on one generator. Traversing the two different exchange charts gives a generator, and exactly nine of the 81 pairs of paths with winding between $-4$ and $4$ glue relative to both poles. These are checks on comparison spaces from explicit polygraphs. They do not assert that either pathology occurs in a raw total of a promised weight. Together with a finite strict search, simply connected comparison certificates on the requisite stages give a sufficient weak lifting test without demanding full contractibility.
 
 ```sh
-python3 tools/fibration_weak_joints.py
-python3 tools/homotopy_polygraph_two_changes.py
+python3 tools/fibration/fibration_weak_joints.py
+python3 tools/homotopy_polygraphs/homotopy_polygraph_two_changes.py
 ```
 
-[Relative joint checker](../../../tools/fibration_weak_joints.py) · [Two-change comparison fibre](homotopy-polygraphs-r5-2026-11-20.md#two-changes-can-suspend-a-marked-obstruction)
+[Relative joint checker](../../../tools/fibration/fibration_weak_joints.py) · [Two-change comparison fibre](homotopy-polygraphs-r5-2026-11-20.md#two-changes-can-suspend-a-marked-obstruction)
 
 ## Researcher Response 22
 
@@ -905,11 +905,11 @@ For the formal template of Question 1, the possible degrees at its 1-faces are c
 **Reproduction.** Take the constant weight with one fibre loop over a base globe. At degree $H=w$ its cyclic fibre unwraps exactly to the path $[w]$ between heights zero and $w$. Indeed in any writing the height starts at zero, every fibre edge advances by one and base edges preserve it. Each generating disk and each equality lifts uniquely once its initial height is chosen, by the equal-degree equations; all partial heights are between the two extremes here. The checker uses the cellular differential of $[w]\otimes D^n$ and independently closes its atom tableaux under all strict compositions. For every nonidentity cell at the selected poles containing only prism steps, the difference of face moments is exactly its top count. It checks 111 such cells among 2,303 for $w=2,n=7$, and 254 among 2,452 for $w=3,n=5$. As a signed case, use the one-loop fibre, identity edge transport and multiplication component $g$ on the pentagon base. Naturality holds in the free monoid on one generator. The degrees $\ell(g)=1,\ell(t)=-1$ preserve $gt\Rightarrow tg$ and $gtt\Rightarrow t$. Of the 35 words of degree $-1$ over $t^4$, precisely five reach the final pole $t$ with three multiplications. There are 15 exchange classes across these sources. Their multiplication moments agree on every representative, and the contextual naturality move increases the moment by one.
 
 ```sh
-python3 tools/fibration_graded_lifts.py 2 7
-python3 tools/fibration_graded_lifts.py 3 5
+python3 tools/fibration/fibration_graded_lifts.py 2 7
+python3 tools/fibration/fibration_graded_lifts.py 3 5
 ```
 
-[Graded lift and signed contextual checks](../../../tools/fibration_graded_lifts.py)
+[Graded lift and signed contextual checks](../../../tools/fibration/fibration_graded_lifts.py)
 
 ## Researcher Response 23
 
@@ -930,11 +930,11 @@ At rank $d\ge3$ again enumerate the finite lower states inductively. The object 
 The checker also exercises the sorting prism where it actually acts. Between $g^nt$ and $tg^{\lfloor n/2\rfloor}b^{\lceil n/2\rceil}$ it exhausts all exchange representatives. Each actual contextual prism changes the crossing record by one adjacent sort. For $n=2,3,4,5$ there are respectively 2, 3, 6 and 10 middle classes, with 1, 2, 6 and 12 directed edges. The largest rewrite heights are 1, 2, 4 and 6. At the pentagon poles the two weights give five and six classes respectively; only the second loses the short route.
 
 ```sh
-python3 tools/fibration_graded_two_fibres.py
-python3 tools/fibration_erasing_graph_pentagon.py
+python3 tools/fibration/fibration_graded_two_fibres.py
+python3 tools/fibration/fibration_erasing_graph_pentagon.py
 ```
 
-[Graded sorting and pentagon checker](../../../tools/fibration_graded_two_fibres.py)
+[Graded sorting and pentagon checker](../../../tools/fibration/fibration_graded_two_fibres.py)
 
 ## Researcher Response 24
 
@@ -953,11 +953,11 @@ In rank three for arbitrary fibres, only pure fibre 3-steps remain. From $1_U$ s
 **Validation.** The checker enumerates the marker substitutions as actual strict 2-diagrams modulo exchange, recovering zero binary charts at the circuit poles and two at the control poles $tt,tgtg$. It also extracts the proper-fibre rows of the strict $D^2\otimes D^k$ atoms for $1\le k\le9$. Under the fibre assignments $1\Rightarrow g$ and $g\Rightarrow g$ it checks 288 contextual record changes. There is no height bound on runs using the second rule; the first can never return to the empty record. A reverse boundary is included as a sensitivity check. Response 13 independently checks the actual one-marker contexts and the insertion of the circuit by its 4-prism.
 
 ```sh
-python3 tools/fibration_bubble_records.py
-python3 tools/fibration_cyclic_four.py
+python3 tools/fibration/fibration_bubble_records.py
+python3 tools/fibration/fibration_cyclic_four.py
 ```
 
-[Raw stage and chart checks](../../../tools/fibration_bubble_records.py)
+[Raw stage and chart checks](../../../tools/fibration/fibration_bubble_records.py)
 
 ## Researcher Response 25
 
@@ -976,11 +976,11 @@ Follow each original copy of $DM$. Each insertion preserves its position relativ
 **Reproduction.** The checker builds the marked spatial rules and verifies the one- and two-marker counts. It then enumerates insertion writings at actual $A$ visits. Independently it quotients by the disjoint-window exchange algorithm, including the two placements at coincident nullary sites, and compares every class with the predicted surviving positions. For 80 pairs of boundaries, starting at each of the two states, it finds 5,448 writings and 431 classes. The empty history at $B$ and the end fragments in all four types of hom are included.
 
 ```sh
-python3 tools/fibration_cyclic_injections.py
-python3 tools/fibration_cyclic_four.py
+python3 tools/fibration/fibration_cyclic_injections.py
+python3 tools/fibration/fibration_cyclic_four.py
 ```
 
-[Exact 4-cell table and interchange check](../../../tools/fibration_cyclic_injections.py)
+[Exact 4-cell table and interchange check](../../../tools/fibration/fibration_cyclic_injections.py)
 
 ## Researcher Response 26
 
@@ -1012,7 +1012,7 @@ For a general prescribed base 3-projection only object lifts of base 3-generator
 
 **Split cup.** Take $a:X\to Y$, $b:Y\to X$, $u:1_X\Rightarrow ab$. The $X$-fibre has a loop $f$ and $s:f\Rightarrow f$; the $Y$-fibre has a loop $g$ and $h,k:g\Rightarrow g$. Transport sends $f$ to $g$ and $s$ to $h;k$ along $a$; it sends $g$ to $f$, $h$ to $s$, and $k$ to the identity along $b$. Thus the composite is the identity and $u$ has identity component. The base has no 2-bubble and the fibres are positive. Take $C$ the $X$-fibre, $J_X=1$, $J_Y=T(b)$, and identity comparisons. The only invisible 2-generator is $k$, whose transport has no children.
 
-Start the 2-state by inserting the cup beside $f$, crossing both wires, and applying $s$ there $n$ times. In the count net the $a$ prism on $s$ and the $b$ prism on $h$ return both crossings and the $s$ token, saving a $k$. The $b$ prism at $k$ can subsequently drain any number while retaining the same crossing. This gives unbounded erased count on runs returning to the exact marking. The projected path $b$ at that $k$ indeed erases it. In the actual observation $H=s^n$ there is one lane; a crossing just after gate $j$ has charge $n+1-j$. For $n=1,2,3,4$ exact forward exploration yields 5, 10, 17, 26 states and 5, 13, 25, 41 contextual moves, with respective peak erased counts 1, 2, 3, 4. The checker verifies the ranks on every exchange representative and every move. A separate check with nonidentity comparison $k_a=f$ has six positions for the object-lift marker and five naturality moves, each advancing it one lane. [Reproduce both checks](../../../tools/fibration_observed_prisms.py)
+Start the 2-state by inserting the cup beside $f$, crossing both wires, and applying $s$ there $n$ times. In the count net the $a$ prism on $s$ and the $b$ prism on $h$ return both crossings and the $s$ token, saving a $k$. The $b$ prism at $k$ can subsequently drain any number while retaining the same crossing. This gives unbounded erased count on runs returning to the exact marking. The projected path $b$ at that $k$ indeed erases it. In the actual observation $H=s^n$ there is one lane; a crossing just after gate $j$ has charge $n+1-j$. For $n=1,2,3,4$ exact forward exploration yields 5, 10, 17, 26 states and 5, 13, 25, 41 contextual moves, with respective peak erased counts 1, 2, 3, 4. The checker verifies the ranks on every exchange representative and every move. A separate check with nonidentity comparison $k_a=f$ has six positions for the object-lift marker and five naturality moves, each advancing it one lane. [Reproduce both checks](../../../tools/fibration/fibration_observed_prisms.py)
 
 The bound is conditional on the displayed finite data. It supplies neither certificates for all inputs nor a general recognition theorem for the higher attaching templates in Question 1.
 
@@ -1037,11 +1037,11 @@ For Question 1 this also gives a finite sufficient whole-input check in base dim
 **Validation.** The input for the nullary circuit is its actual $D,M$ disks at the specified poles. Four successive steps $DMDM$ give one serial history and a point. The positive middle-wire example has two serialisations and two inequivalent simultaneous charts, giving four vertices, four edges and infinite cyclic group. Narrowing one change on the same diagram makes the group trivial. For a doubly suspended two-loop graph the two orders acting on the same gate are distinct strict labels, each with point fibre; such a fibre is admissible at a base vertex. Finally three occurrences of the same change on three independent wires yield six serialisations, 13 vertices, 24 edges and 12 triangles with trivial group, checking the quotient by six renamings. The middle-wire control tests the group calculation on a known polygraph. Its occurrence as an obstruction in a raw total would require a separate realization.
 
 ```sh
-python3 tools/fibration_three_comparison.py
-python3 tools/fibration_weak_joints.py
+python3 tools/fibration/fibration_three_comparison.py
+python3 tools/fibration/fibration_weak_joints.py
 ```
 
-[Generator-to-group solver](../../../tools/fibration_three_comparison.py) · [Chart-string model](homotopy-polygraphs-r5-2026-11-20.md#finite-computation-at-a-specified-cell)
+[Generator-to-group solver](../../../tools/fibration/fibration_three_comparison.py) · [Chart-string model](homotopy-polygraphs-r5-2026-11-20.md#finite-computation-at-a-specified-cell)
 
 ## Researcher Response 28
 
@@ -1060,11 +1060,11 @@ Cut the given serial writing wherever *every* event in the prefix precedes *ever
 **Validation.** The solver transports actual gate names through the planar exchanges needed by each supplied unary context, finds ancestry cuts, and computes the group of each resulting strict factor. In the positive fibre example on three wires the two outside changes act on disjoint gates and a third change consumes both outputs and resets both signals. There is one idle boundary on only one of the changes, so this is a homotopical positive fibre, admissible over a vertex. With 60 rounds the actual 180-event label splits into 120 blocks and has $2^{60}$ serialisations, with contractible comparison space. In the wide-footprint control both outside changes read the middle wire, giving a circle per round. At two rounds a separate computation of the full uncut flag complex yields two generators and their commutator relation, and the positive fibre example instead has trivial group. At 60 rounds the control has the product of 60 circles. The latter control is an ordinary comparison-space example.
 
 ```sh
-python3 tools/fibration_comparison_cuts.py
-python3 tools/fibration_three_comparison.py
+python3 tools/fibration/fibration_comparison_cuts.py
+python3 tools/fibration/fibration_three_comparison.py
 ```
 
-[Gate ancestry and product checker](../../../tools/fibration_comparison_cuts.py)
+[Gate ancestry and product checker](../../../tools/fibration/fibration_comparison_cuts.py)
 
 ## Researcher Response 29
 
@@ -1085,7 +1085,7 @@ To exhibit a missed instance effectively, let $I(e,x)$ be the effective positive
 
 This establishes the obstruction to passing from Question 2 to Question 1 with the bases of that reduction held fixed on each input. A reduction that changes the base of a query is outside this theorem. The argument leaves the general decision problem of Question 1 open.
 
-The two geometric inputs are the component calculation and the gluing at the multiplication in [Response 10](#researcher-response-10). The finite check of its negative witness is [the short-side computation](../../../tools/fibration_universal_base.py).
+The two geometric inputs are the component calculation and the gluing at the multiplication in [Response 10](#researcher-response-10). The finite check of its negative witness is [the short-side computation](../../../tools/fibration/fibration_universal_base.py).
 
 # Verification addendum (2026-11-20, Responses 21–29)
 
@@ -1143,11 +1143,11 @@ In the strict 5-factor test of Response 25, if the lower stage on this factoriza
 **Validation.** The checker exhausts marked 2-diagrams for all 49 pairs of words of length at most two. There are five unary charts with one representative of the $X$ colour and no binary charts. It then generates the actual strings of insertions into gaps for $0\le r\le3$ and up to four added copies. For each of the 125 strict injections it compares its strings with an independent ordered-partition enumeration and tests every legal bead restriction. There are 4,729 strings in total.
 
 ```sh
-python3 tools/fibration_cyclic_weak_four.py
-python3 tools/fibration_cyclic_injections.py
+python3 tools/fibration/fibration_cyclic_weak_four.py
+python3 tools/fibration/fibration_cyclic_injections.py
 ```
 
-[Weak four-cell and refinement checker](../../../tools/fibration_cyclic_weak_four.py)
+[Weak four-cell and refinement checker](../../../tools/fibration/fibration_cyclic_weak_four.py)
 
 ## Researcher Response 31
 
@@ -1171,16 +1171,16 @@ To verify the columns, consider a single $q\otimes\rho$. Its fibre-first Gray di
 
 Solve the displayed system by rational elimination. Inconsistency, a fractional entry, or a negative entry precludes a writing. Otherwise enumerate actual one-generator contexts from $U$ using the finite context enumeration of Response 6, spending one unit of the corresponding $(v,\rho)$ entry at every step. Accept just the exhausted branches that end at $V$ with the required labels and prescribed disks. Finite branching and depth $\sum_v|z_v|_1$ give termination even if the intermediate hom itself is infinite. Strictification and the relative 3-face gluing argument of Response 9 give the same existence test at prescribed weak 3-faces. The linear test supplies the depth; actual contextual matching remains necessary for existence.
 
-**Validation.** For two vertically composable 2-generators in each factor, the checker independently closes the Gray atom tableaux under all strict compositions. It recovers the exact top multiset of each of the 54 nonidentity 4-cells using only its two 3-faces. The respective counts at writing lengths one through four are 38, 13, 2 and 1. It also exercises the named-wire equations on one through eight repetitions of $t\Rightarrow ta\Rightarrow tb\Rightarrow t$, with the first and last steps whiskered from $1\Rightarrow a$ and $b\Rightarrow1$. On two fibre colours $h,k$, transport along $t$ sends $h$ to $h;k$ and erases $k$; along $a,b$ it is the identity. These are strict assignments with identity comparisons on the one-loop fibre with $h,k:f\Rightarrow f$. The base is bubble-free because no $t$ can be produced from the empty word and no $b$ can be produced without $t$. For each repetition count the checker recovers every unit column separately, which tests the whole linear inverse. [Exact four-cell and wire checks](../../../tools/fibration_four_wire_counts.py)
+**Validation.** For two vertically composable 2-generators in each factor, the checker independently closes the Gray atom tableaux under all strict compositions. It recovers the exact top multiset of each of the 54 nonidentity 4-cells using only its two 3-faces. The respective counts at writing lengths one through four are 38, 13, 2 and 1. It also exercises the named-wire equations on one through eight repetitions of $t\Rightarrow ta\Rightarrow tb\Rightarrow t$, with the first and last steps whiskered from $1\Rightarrow a$ and $b\Rightarrow1$. On two fibre colours $h,k$, transport along $t$ sends $h$ to $h;k$ and erases $k$; along $a,b$ it is the identity. These are strict assignments with identity comparisons on the one-loop fibre with $h,k:f\Rightarrow f$. The base is bubble-free because no $t$ can be produced from the empty word and no $b$ can be produced without $t$. For each repetition count the checker recovers every unit column separately, which tests the whole linear inverse. [Exact four-cell and wire checks](../../../tools/fibration/fibration_four_wire_counts.py)
 
 The computation decides this fixed-face, double-identity case of Question 1. The proof uses the common diagram $B$ throughout; a 3-face whose base projection contains a generating 3-cell need not have that property.
 
 # Verification addendum (2026-11-20, Responses 30–31)
 
 **Checker re-runs.** All three pass, each in under a second.
-- `tools/fibration_cyclic_weak_four.py`: 49 pairs of lower word poles, five unary charts and no binary charts; 125 strict injections and 4,729 chart strings, each matched against an independent ordered-partition enumeration, with every bead restriction checked.
-- `tools/fibration_cyclic_injections.py` (Response 25's checker, cited again): 80 parallel 3-boundary queries, 5,448 four-writings and 431 exchange classes.
-- `tools/fibration_four_wire_counts.py`: closes the Gray atom tableaux of two composable 2-generators in each factor under every strict composition, and recovers the top multiset of all 54 nonidentity 4-cells from their two 3-faces (lengths 1–4: 38, 13, 2, 1). This part is independent of the linear system. The erasing-window part (1–8 repetitions of t ⇒ ta ⇒ tb ⇒ t) builds the face differences from the column formula and then inverts them. So it tests the injectivity proof (every unit column is recovered, including the erased colour), but it does not compare against actual writings.
+- `tools/fibration/fibration_cyclic_weak_four.py`: 49 pairs of lower word poles, five unary charts and no binary charts; 125 strict injections and 4,729 chart strings, each matched against an independent ordered-partition enumeration, with every bead restriction checked.
+- `tools/fibration/fibration_cyclic_injections.py` (Response 25's checker, cited again): 80 parallel 3-boundary queries, 5,448 four-writings and 431 exchange classes.
+- `tools/fibration/fibration_four_wire_counts.py`: closes the Gray atom tableaux of two composable 2-generators in each factor under every strict composition, and recovers the top multiset of all 54 nonidentity 4-cells from their two 3-faces (lengths 1–4: 38, 13, 2, 1). This part is independent of the linear system. The erasing-window part (1–8 repetitions of t ⇒ ta ⇒ tb ⇒ t) builds the face differences from the column formula and then inverts them. So it tests the injectivity proof (every unit column is recovered, including the erased colour), but it does not compare against actual writings.
 
 **Response 30 (weak 4-cells at the nullary circuit).** The restriction to words of length at most two is closed under the factorizations used, because the 2-rules u, h, c never shorten a word and the marker boundaries stay within the bound. The bubble-freeness counts are correct: a cycle on an identity 2-cell starts with zero u and h counts, and D, M and X_i preserve those counts while needing one on the source. So Response 24's chart-string calculation applies and each selected comparison fibre is a point. The temporal-diagram step identifies chart strings over an injection j with ordered partitions of the complement K. That poset has an initial one-block object, so its nerve is contractible. The checker confirms the bijection on all 125 injections. The conclusion is local, to this factorization-closed support, and the response says so.
 

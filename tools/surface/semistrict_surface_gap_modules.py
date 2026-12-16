@@ -4,6 +4,8 @@ JSON contains prime, relations (a list of boundaries), and face. Each boundary
 is a list of [coefficient, first_shift, second_shift] Whitehead products.
 Only simultaneous translations of each attached boundary are raw relations.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import product
 import json

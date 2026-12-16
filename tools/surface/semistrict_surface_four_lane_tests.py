@@ -4,6 +4,8 @@
 Output is accepted by semistrict_surface_four_lane_cuts.py. The audit also
 computes the rank of all pure-lane readings of the grid abelianization.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import combinations, count, islice, product
 import json

@@ -5,6 +5,8 @@ giving the middle value on each bottom generator, and hopfs and brackets giving
 a signed operation difference. Brackets are in lexicographic pair order.
 Optional dimension m>=3 changes the bottom degree. Brackets occur only at m=3.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import combinations, product
 from math import gcd, isqrt, lcm

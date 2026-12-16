@@ -1,4 +1,6 @@
 """Check the common four-dimensional boundary for extending the (3,3) atom by pure axes."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from collections import Counter
 
 from gray_globe_attachments import ordered_factors

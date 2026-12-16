@@ -6,6 +6,8 @@ block in temporal order. --sector FILE takes zero-based erased 'crossings'
 and optionally an evaluated Response 116 judgment, with columns in final
 event order (one tree per event). The judgment must be on that supplied sector.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from functools import cache
 from itertools import product

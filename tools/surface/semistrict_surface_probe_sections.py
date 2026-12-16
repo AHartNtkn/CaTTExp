@@ -4,6 +4,8 @@ Uses serial probe_movies JSON. 'probes' lists the named placements in order;
 the returned program inserts them into the indicated local gate lists. Each
 entry is one extra temporal step, with identical 2-faces on erasure.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import product
 import json

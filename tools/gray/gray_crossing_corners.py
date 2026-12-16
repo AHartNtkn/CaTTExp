@@ -1,4 +1,6 @@
 """Type-check the four corner substitutions on I ⊗ D^b inside D³ ⊗ D^(b+2)."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import argparse
 from itertools import product
 from pathlib import Path
@@ -118,4 +120,4 @@ if __name__ == '__main__':
             check(level, context, labels, i, j, emitter)
         print(f'Checked all four corner substitutions through global degree {level.k+3}')
     if emitter is not None:
-        args.agda.write_text(emitter.module(args.agda.stem, 'From tools/gray_crossing_corners.py.'))
+        args.agda.write_text(emitter.module(args.agda.stem, 'From tools/gray/gray_crossing_corners.py.'))

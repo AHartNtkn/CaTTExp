@@ -4,6 +4,8 @@ Uses the input of semistrict_surface_finite_placements.py --cyclic.
 --period tests a single periodic quotient. --local-root verifies a periodic
 placement in the integral example having no placement on the infinite sheet.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import product
 from pathlib import Path

@@ -6,6 +6,8 @@ Outputs signed coefficients for the face in the span of steps (null if
 absent), orders (zero denotes infinite), and a presentation on the steps.
 --counts also solves placement when the generated steps have finite exponent.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict
 from itertools import product

@@ -6,6 +6,8 @@ an ambient pure braid at the input drawing before testing its graph action.
 --schedule FILE takes a prefix solver certificate or an object with steps in
 which each path is replaced by its list of (position, named event) pairs.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict
 from itertools import chain

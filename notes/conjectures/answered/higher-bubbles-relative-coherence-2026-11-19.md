@@ -27,7 +27,7 @@ We define the interpretation by recursion on the CaTT coherence heads. Variables
 
 In particular the interpretation of the identity on a list is the identity bijection: in its generic disc both boundary lists are the same ordered list of distinct auxiliary colours. This constructs a set-valued CaTT model for every palette.
 
-As a finite check on the two tree arguments, quotient the (n+1)-arrows of a shape by the parallel pairs identified by its (n+2)-generators. Each connected component on n-variables must be a directed path. Independently close the atomic Steiner tableaux under composition, retaining generator multiplicities, and check injectivity into those components for every top row. The checker covers 60,671 strict cells in all 626 trees with at most seven edges. The dimension-independent arguments are facts 1 and 2 above. [Reproduce the check](../../../tools/relative_coherence_slots.py)
+As a finite check on the two tree arguments, quotient the (n+1)-arrows of a shape by the parallel pairs identified by its (n+2)-generators. Each connected component on n-variables must be a directed path. Independently close the atomic Steiner tableaux under composition, retaining generator multiplicities, and check injectivity into those components for every top row. The checker covers 60,671 strict cells in all 626 trees with at most seven edges. The dimension-independent arguments are facts 1 and 2 above. [Reproduce the check](../../../tools/relative_coherence/relative_coherence_slots.py)
 
 ## The suspended Eckmann–Hilton operation
 

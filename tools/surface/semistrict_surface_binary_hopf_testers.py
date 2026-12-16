@@ -4,6 +4,8 @@ Input masks rank, forms and face use the convention of the Hopf pencil solver.
 Output lists linear-form masks for the bottom axes of the target, with unused
 axes zero, and middle character masks giving its middle coordinates.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import json
 from argparse import ArgumentParser
 from itertools import combinations, combinations_with_replacement

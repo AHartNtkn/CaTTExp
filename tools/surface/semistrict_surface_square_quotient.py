@@ -3,6 +3,8 @@
 Letters in the API are one-based adjacent transpositions. Command-line words
 are comma-separated lists, with the empty string for the empty braid.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import argparse
 from collections import defaultdict, deque
 from functools import cache

@@ -5,6 +5,8 @@ states to ["inc", counter, next] or ["test", counter, zero, nonzero].
 A nonzero test decrements. Counters are indexed 0 and 1. The raw query asks
 for the cleaned halt configuration. All emitted queries have a surface filler.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import Counter, defaultdict, deque
 from itertools import product

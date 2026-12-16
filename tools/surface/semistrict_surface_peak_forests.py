@@ -5,6 +5,8 @@ A step [slot,rule] expands. A step [slot,wire offset,rule] contracts the written
 diagram at that offset, including an empty diagram. Integers are signed switches.
 The 'orientations' table assigns each rule 'expand' or 'contract'.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import product
 import json

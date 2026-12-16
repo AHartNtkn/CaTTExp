@@ -10,7 +10,8 @@ Layout:
 
 - `spec/`: the consolidated specification of the system as it currently stands, one file per chapter, with the kernel and the surface kept apart. It states only current answers and cites `notes/`.
 - `notes/`: design notes and literature surveys. This is the research record.
-- `notes/open-issues.md`: the single list of known open items, each with its owner and status. Threads update it whenever they find or close an item.
+- `notes/open-issues.md`: the single list of known open items, each with its owner and status. Threads update it whenever they find or close an item; closed rows move to `notes/closed-issues.md`.
+- `tools/`: Python generators and probe scripts. The maintained toolkit is at the top level; one-off probes are grouped by topic in subdirectories (`tools/README.md`).
 - `src/`: Agda formalization experiments.
 
 ## Building the Agda development

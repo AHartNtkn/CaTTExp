@@ -1,4 +1,6 @@
 """Build the old comparison at a composite attachment and check its bare-square image."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import sys
 from argparse import ArgumentParser
 from itertools import product
@@ -12,7 +14,7 @@ from relative_coherence_hidden_seam import identity
 
 
 def check_native_square():
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts' / 'e6'))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts' / 'e6'))
     from interchange_free import FreeAlgebra, OPERATIONS
 
     algebra = FreeAlgebra([[[[]], [[]]]])

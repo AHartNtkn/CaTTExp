@@ -4,6 +4,8 @@ Use the peak-forests JSON fields with one list 'history'. Optional 'probes'
 lists [row, wire gap] positions in the expanded source reading of the peak.
 The returned packets use zero-based middle-row names even for repeated colours.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import json
 from argparse import ArgumentParser
 from collections import Counter, defaultdict

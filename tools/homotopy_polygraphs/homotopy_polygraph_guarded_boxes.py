@@ -1,4 +1,6 @@
 """Check typed-box intersections and relative past links for the guarded switch."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 
 from collections import Counter
 from functools import cache

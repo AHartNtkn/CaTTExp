@@ -5,6 +5,8 @@ nonnegative mask per middle character, low bits first in lexicographic pairs
 (including diagonals). Optional face is a mask in eta, t_1, ..., t_rank blocks,
 with one bit per middle coordinate in each block.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import json
 from argparse import ArgumentParser
 from itertools import combinations, combinations_with_replacement

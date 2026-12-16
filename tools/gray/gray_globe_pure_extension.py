@@ -1,4 +1,6 @@
 """Construct actual CaTT terms when the pure factors of a globe-pair core grow."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import argparse
 from collections import Counter
 from itertools import product
@@ -140,4 +142,4 @@ if __name__ == '__main__':
     result = extend(left, (args.m, 2), 1, args.n, emitter)
     check(result)
     if emitter:
-        args.agda.write_text(emitter.module(args.agda.stem, 'From tools/gray_globe_pure_extension.py.'))
+        args.agda.write_text(emitter.module(args.agda.stem, 'From tools/gray/gray_globe_pure_extension.py.'))

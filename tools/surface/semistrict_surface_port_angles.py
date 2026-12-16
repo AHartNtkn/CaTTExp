@@ -4,6 +4,8 @@ JSON: edges, gates and rules mapping sites to {input,output} positioned rows.
 Alternatively use the closed-port corner JSON with blocks and paths. External
 floating components are allowed; a wired port needs one core touching all legs.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import deque
 import json

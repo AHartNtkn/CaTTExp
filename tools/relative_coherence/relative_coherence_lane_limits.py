@@ -1,4 +1,6 @@
 """Compare the strict matching object of lane histories with the ring fibre."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from collections import defaultdict
 from graphlib import CycleError, TopologicalSorter
 from itertools import combinations

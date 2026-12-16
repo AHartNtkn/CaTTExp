@@ -4,6 +4,8 @@ The input is the initial width and list of port steps of the serial packet solve
 Return the spectator-free closed program, the exterior braid, and the site paths
 from the original history to the program run on the left of all spectators.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import product
 import json

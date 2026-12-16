@@ -3,6 +3,8 @@
 Order zero denotes an infinite cyclic summand. In odd bottom dimension
 relations among the indicated squares can require higher attaching data.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import combinations, product
 from math import gcd

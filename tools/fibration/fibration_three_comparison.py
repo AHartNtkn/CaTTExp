@@ -1,4 +1,6 @@
 """Compute pi_1 presentations at three-cell labels from raw typed 2- and 3-rules."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 
 from collections import Counter, defaultdict
 from functools import cache

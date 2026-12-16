@@ -1,4 +1,6 @@
 """Decide degree-four and degree-five comparisons for two unary-labelled Gray columns."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import argparse
 from itertools import combinations, product
 

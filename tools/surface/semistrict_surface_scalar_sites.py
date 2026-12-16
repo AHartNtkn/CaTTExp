@@ -4,6 +4,8 @@ Input JSON has edges {name:[source,target]}, scalars {name:vertex}, query
 and rules. Each face pair has root, path (edge names), history ([site,name]
 events) and left/right positive words (lists of one-based swap positions).
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import argparse
 import json
 from collections import Counter

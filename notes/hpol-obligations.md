@@ -32,7 +32,7 @@ The fallback, if the internal route stalls, is a combinatorial model of (∞,2)-
     - If m shares its block B, it is an *up* beat point. Its remaining refinements have the minimum …|B∖{m}|{m}|….
     - If m is alone in a non-final block B_i, it is a *down* beat point. Its remaining coarsenings have the maximum …|{m} ∪ B_{i+1}|….
   - By induction on |P|, Π(P) dismantles to a point, so it is contractible.
-- *Evidence:* `tools/order_partition_dismantle.py` checks exactly this order and these partners on 600 random posets with at most 5 elements, with 0 failures. A greedy search finds every Π(P) dismantlable to a point (120 posets) and onto Q_m (150 posets).
+- *Evidence:* `tools/homotopy_polygraphs/order_partition_dismantle.py` checks exactly this order and these partners on 600 random posets with at most 5 elements, with 0 failures. A greedy search finds every Π(P) dismantlable to a point (120 posets) and onto Q_m (150 posets).
 - *Proof of Lemma D (HPOL, 2026-11-23).* Write x = …|B_i|… with m ∈ B_i. Write key(x) = (−e(x), 0 if m shares its block and 1 if m is alone, −ℓ(x) if shared and +ℓ(x) if alone), where ℓ is the number of blocks. "Present" means in Q_m or not yet removed, i.e. key ≥ key(x). Equal keys never interfere: a strict refinement or coarsening changes ℓ.
   - *Shared case.* y = …|B_i∖{m}|{m}|… is in Π(P): B_i is an antichain, and m is maximal, so nothing in B_i∖{m} lies above it. y refines x, e(y) = e(x), and m is alone in y, so y is present. Let z be a present strict refinement of x. Its m-block C is contained in B_i, and e(z) = e(x) + (elements of B_i in sub-blocks after C).
     - If e(z) > e(x), then key(z) < key(x). Also z ∉ Q_m, since z ∈ Q_m would mean e(z) = 0. So z is already removed.

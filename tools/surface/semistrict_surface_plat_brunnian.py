@@ -4,6 +4,8 @@ Input JSON gives lower and upper ordered packet sizes, seam and track Artin
 words, and optional depth (default two). Output brackets the track successively
 with the listed test braids. Each step preserves a proposed surface filling.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import accumulate
 import json

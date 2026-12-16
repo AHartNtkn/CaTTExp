@@ -4,6 +4,8 @@ Pass --probes M --sphere-degree K for ordered probes in an open ball.
 The last point moves around the first M-1. Factor counts are integral and
 independent of the coefficient groups of the respective spheres.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import product
 import json

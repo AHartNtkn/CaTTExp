@@ -4,6 +4,8 @@ Accept {"initial":n,"movie":[...]} in the output format of the cap thread solver
 (or its initial_threads field); arbitrary signed point-rule input with steps is
 resolved first. Each chord of a spanning forest receives a certified full twist count.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import Counter
 from itertools import product

@@ -5,6 +5,8 @@ masks, and divisible[k-1] spanning im(q) intersect 2**k B as bit masks.
 Omit trailing zero spaces. With --laurent, give the powers of t in a sum
 over F_2 for the two-axis cover of Researcher Response 232.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import product
 import json

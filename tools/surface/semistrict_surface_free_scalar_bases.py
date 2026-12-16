@@ -1,4 +1,6 @@
 """Read the pure or mixed test for free 3-scalars over an ordinary planar base."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 import json
 from pathlib import Path

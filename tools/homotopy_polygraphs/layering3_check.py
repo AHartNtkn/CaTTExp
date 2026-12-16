@@ -22,8 +22,10 @@
 # The script enumerates the poset P_G, checks it is a partial order, removes beat points (Stong;
 # preserves homotopy type) and computes Z/2 homology of the order complex of the core.
 # Claim tested: every component of B P_G is contractible.
-# Usage: python3 tools/layering3_check.py [seed] [trials] [kinds]
+# Usage: python3 tools/homotopy_polygraphs/layering3_check.py [seed] [trials] [kinds]
 #   kinds: 'p' = only 3-positive steps (S, T non-empty); 'a' = also identity sources/targets.
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import itertools, random, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tier_complex_check import encodings, build, boundary_connected

@@ -6,6 +6,8 @@ event. The result is a canonical actual reading or an obstruction. Crossings
 are adjacent positions, updates are [event,index]. The interval is assumed
 executable on its positive port diagram.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict
 from itertools import combinations, combinations_with_replacement, permutations

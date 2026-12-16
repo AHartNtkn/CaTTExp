@@ -5,6 +5,8 @@ JSON fields: pairs (positive bridge count), braid (signed adjacent exchanges on
 Optional sizes decorate each strand by a point (1) or closed lens (>=2 gates).
 The decision returns a finite permutation model or a relation derivation.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import json
 from argparse import ArgumentParser
 from collections import deque

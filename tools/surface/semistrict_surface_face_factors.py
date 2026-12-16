@@ -3,6 +3,8 @@
 Input is the chart and seam format of semistrict_surface_serial_gate_tracks.
 Boundary records report when a host face inherits or releases nonempty ports.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 import json
 from pathlib import Path

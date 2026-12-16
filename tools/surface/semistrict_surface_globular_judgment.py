@@ -11,6 +11,8 @@ Use [word,positive multiplicity] entries, a word listing [rank,index] in each
 column, with zero-based indices in recursive tree order at that rank. An empty
 spine uses the empty tensor. Inputs are evaluated old judgments, not raw syntax.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 
 from argparse import ArgumentParser
 from collections import Counter, defaultdict

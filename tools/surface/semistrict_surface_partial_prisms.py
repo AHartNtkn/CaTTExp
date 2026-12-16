@@ -4,6 +4,8 @@ Use --presentation FILE, optionally --petri to require ordinary net output.
 --machine FILE compiles a four-slot simulation missing a single prism return.
 The JSON structures follow semistrict_surface_prism_counters.py.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import Counter, deque
 from itertools import product

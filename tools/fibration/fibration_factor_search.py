@@ -5,6 +5,8 @@ Words are in right-to-left composition order. A rule stores its source object
 as well as both words, so nullary applications at different vertices are distinct.
 backwards() terminates under the fibre termination hypothesis of Response 8.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from dataclasses import dataclass
 
 

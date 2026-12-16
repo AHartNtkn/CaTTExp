@@ -3,6 +3,8 @@
 --faces FILE takes the same old readings as semistrict_surface_private_movies.py.
 A null answer means the selected trace path could not transport a connector.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import deque
 from itertools import product

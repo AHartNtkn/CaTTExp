@@ -1,4 +1,5 @@
 """Check exchange after changing one event, retaining a track inside each temporal order."""
+import _toolpath  # noqa: F401  (topic layout of tools/, see tools/_toolpath.py)
 
 from argparse import ArgumentParser
 from pathlib import Path

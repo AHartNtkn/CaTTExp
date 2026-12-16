@@ -4,6 +4,8 @@ For serial one-object point-gate input, return the wired history, the scalar
 history retaining one boundary gate, and their probe sphere counts. The
 optional placement refers to a gap in the input point movie.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import product
 import json

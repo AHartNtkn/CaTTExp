@@ -4,6 +4,8 @@ Give serial probe_movies JSON. The result includes one selection of structural
 3-occurrences to retain as point scalars for each component. For a simply
 connected component this projection detects all its probe configuration groups.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import product
 import json

@@ -7,6 +7,8 @@ A family [k, packet1, packet2] contributes k times their bracket span.
 A bracket row has terms [left_word, left_color, right_word, right_color, c].
 JSON keys: deck_rank, colors, families, relations, face.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import defaultdict, deque
 from itertools import combinations, product

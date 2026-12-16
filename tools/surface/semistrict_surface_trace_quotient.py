@@ -4,6 +4,8 @@ The default test is the concrete degree-six old boundary of Response 117.
 Successful searches produce native-atom pastes internally. A negative search
 exhausts top composition and both directions of whiskering at every lower cut.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 
 from collections import Counter, defaultdict
 from functools import cache

@@ -3,6 +3,8 @@
 Input is {pairs,braid,word} in the plat probe format. Use --movie for the
 expanded gate rows and signed seams, or omit a file to replay the audit.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import permutations,product
 import json

@@ -5,6 +5,8 @@ lists of point colours. --witness returns an executable signed movie. The
 decision uses the structurally cyclic transition filter with exact rational
 circuits. Witness expansion may be much larger than the input.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from collections import Counter,deque
 from fractions import Fraction

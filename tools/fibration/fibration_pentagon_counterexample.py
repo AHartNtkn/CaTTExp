@@ -16,6 +16,8 @@ We enumerate all 2-cells gt^4 => t and every contextual application of the
 3-generators, and check that no positive 3-cell lies over the short side
 R -> E -> L of the pentagon.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from fibration_factor_search import Rule, Stage
 
 STAGE = Stage({letter: ("x", "x") for letter in "gt"}, {

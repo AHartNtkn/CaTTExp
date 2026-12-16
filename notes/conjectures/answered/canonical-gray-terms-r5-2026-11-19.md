@@ -125,10 +125,10 @@ $$
 $$
 with the cut-1 head $V_m$ on $D^m\vee_1D^m$. The common 1-term at the join is literally $T(d)$. In dimension two its outer faces are precisely the chosen path terms. Above dimension two the recursive type of $V_m$ applies the same construction to both immediate faces, since $d$ and both cuts are fixed. Its strict value is $h$ by the product factorization. Every tensor generator belongs to a piece, where the chosen generator term is its variable. These facts give (a)–(c), including identity towers.
 
-**Finite check.** The checker enumerates the strict tensor and its two pieces independently by composition of atoms. For every crossing hom it compares the reconstructed tableaux with the complete enumeration, checks each stripped factor in its piece, and recovers each positive-dimensional hom cell by the two indicated compositions. For $[3]$ with the branching trees below it checks 819, 28,225, 55,275 and 55,275 crossing cells in global dimensions 1 through 4, including identities. The literal CaTT boundary argument is the recursive construction above. [Tableau checker](../../../tools/gray_path_wedge.py)
+**Finite check.** The checker enumerates the strict tensor and its two pieces independently by composition of atoms. For every crossing hom it compares the reconstructed tableaux with the complete enumeration, checks each stripped factor in its piece, and recovers each positive-dimensional hom cell by the two indicated compositions. For $[3]$ with the branching trees below it checks 819, 28,225, 55,275 and 55,275 crossing cells in global dimensions 1 through 4, including identities. The literal CaTT boundary argument is the recursive construction above. [Tableau checker](../../../tools/gray/gray_path_wedge.py)
 
 ```sh
-python3 tools/gray_path_wedge.py 3 '[[[],[]],[]]' '[[],[[]]]'
+python3 tools/gray/gray_path_wedge.py 3 '[[[],[]],[]]' '[[],[[]]]'
 ```
 
 This proves the path case of wedge closure in every dimension. In route (ii), the other factor $P\otimes I$ can itself have higher generators. Its overlap then contributes higher rows to the subtracted tableau, and the degree-one cut test above leaves the general three-factor case open.
@@ -215,13 +215,13 @@ The right map augments the middle factor. For the left map take the interval-edg
 
 ### Checks and the remaining term problem
 
-The wedge checker independently enumerates the strict tensor by closure of its atoms. For *every* compatible pair of projected cells it tests the differential on every globe-times-path generator, records the first negative seam row, and compares the set of positive reconstructions with the enumeration. For $K=D^3\otimes I$, $U=V=I$, it recovers 46, 474, 1,498, 2,024, 2,045 and 2,045 crossing cells in global degrees 1 through 6. Exactly one candidate in degree 4 first fails in row 4. [Reproduce the wedge check](../../../tools/gray_wedge_cylinders.py)
+The wedge checker independently enumerates the strict tensor by closure of its atoms. For *every* compatible pair of projected cells it tests the differential on every globe-times-path generator, records the first negative seam row, and compares the set of positive reconstructions with the enumeration. For $K=D^3\otimes I$, $U=V=I$, it recovers 46, 474, 1,498, 2,024, 2,045 and 2,045 crossing cells in global degrees 1 through 6. Exactly one candidate in degree 4 first fails in row 4. [Reproduce the wedge check](../../../tools/gray/gray_wedge_cylinders.py)
 
-The suspension checker builds the three strict categories independently, matches the two projected tableaux, and compares every reconstructed cell with the target at each degree. For $A=B=I$ and the tree $P$ below, it verifies 54, 388, 963, 1,138, 1,144 and 1,144 cells in hom degrees 0 through 5, including identity padding. [Reproduce the suspension check](../../../tools/gray_suspension_pullback.py)
+The suspension checker builds the three strict categories independently, matches the two projected tableaux, and compares every reconstructed cell with the target at each degree. For $A=B=I$ and the tree $P$ below, it verifies 54, 388, 963, 1,138, 1,144 and 1,144 cells in hom degrees 0 through 5, including identity padding. [Reproduce the suspension check](../../../tools/gray/gray_suspension_pullback.py)
 
 ~~~sh
-python3 tools/gray_wedge_cylinders.py '[[[[[]]]],[[]]]' '[[]]' '[[]]'
-python3 tools/gray_suspension_pullback.py '[[[]]]' '[[],[[]]]' '[[[]]]'
+python3 tools/gray/gray_wedge_cylinders.py '[[[[[]]]],[[]]]' '[[]]' '[[]]'
+python3 tools/gray/gray_suspension_pullback.py '[[[]]]' '[[],[[]]]' '[[[]]]'
 ~~~
 
 For CT the remaining wedge problem is to lift the three normalized strict cylinders to CaTT substitutions with the same chosen terms on their shared caps, and to obtain the selected globular boundaries at the two constant ends. Weak cylinder stacking takes already typed cylinders with matching caps. A CT section on each piece gives terms for individual strict cells, but its type for the image of a cylinder generator can use a different term for a composite boundary from the one required by the cylinder substitution. The strict factorization identifies the substitutions that need to be constructed. [Benjamin–Markakis–Offord–Sarti–Vicary, §4, Theorem 4.3](https://arxiv.org/pdf/2501.11620)
@@ -233,7 +233,7 @@ Status: **verified, partial**. Two responses (three commits). CT for three-facto
 **Response 1, wedge closure with a path factor: correct.** CT(J ⊗ P) ∧ CT(J ⊗ Q) ⇒ CT(J ⊗ (P ∨₀ Q)) for every finite path J = [r].
 - This generalises item 7 from I to [r]. The crossing hom is the full subcategory of L × R on pairs with A(l) ≤ B(q), with inverse x + y − E_ij. A and B are monotone along arrows, by the item-7 sieve and cosieve at each threshold.
 - Every crossing cell factors through d = (l₋, q₊). The two factors split at the times A(l₋) and B(q₊), and both are fixed under higher faces. The terms V_m(U_{A}(h₁), U_{B}(h₂)), with path-comparison padding, give literal boundaries.
-- Re-run: `python3 tools/gray_path_wedge.py 3 '[[[],[]],[]]' '[[],[[]]]'` gives 819 / 28,225 / 55,275 / 55,275 (37 s).
+- Re-run: `python3 tools/gray/gray_path_wedge.py 3 '[[[],[]],[]]' '[[],[[]]]'` gives 819 / 28,225 / 55,275 / 55,275 (37 s).
 
 **Response 1, obstruction to a single seam path for three factors: correct.** I checked independently that both displayed routes in I_A ⊗ I_B ⊗ [2] are sequences of inversion-removing adjacent swaps. The BA → AB square occurs after both spatial letters in the first route and before both in the second. The 3-cell argument (both are faces of the image of the generating cube under the map sending the last edge to CD) is right. So route (ii) needs a higher-dimensional treatment of the middle seam, and this already happens in P ⊗ I ⊗ (Q ∨₀ Q′) whenever all three have an edge.
 

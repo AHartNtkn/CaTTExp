@@ -5,6 +5,8 @@ its type and ordered incoming wire occurrences. Its outputs have distinct port
 numbers. Since every gate has an input and an output, the final frontier then
 determines the whole planar circuit up to interchange.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from collections import Counter, defaultdict
 from functools import cache
 from itertools import combinations, permutations, product

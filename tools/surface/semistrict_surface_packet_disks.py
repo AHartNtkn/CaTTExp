@@ -4,6 +4,8 @@ JSON fields: through (count), packets (ordered sizes), first and second
 (signed terminal Artin words from the same grouped batch). The two braids
 must have the same terminal permutation. Omit first to compare to the batch.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 from argparse import ArgumentParser
 from itertools import combinations, product
 from pathlib import Path

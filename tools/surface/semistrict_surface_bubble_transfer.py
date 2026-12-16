@@ -4,6 +4,8 @@ Input JSON has edges, rules (as for semistrict_surface_history_group), root,
 bubble (temporal position/name pairs from the empty edge path back to it),
 query (two positive three-strand crossing lists), and attachments (such pairs).
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # tools/
+import _toolpath  # noqa: E402,F401  (topic layout of tools/, see tools/_toolpath.py)
 import argparse
 import json
 from itertools import product

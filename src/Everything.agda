@@ -381,6 +381,7 @@ import CaTTExp.SU
 import CaTTExp.SUExamples
 import CaTTExp.Surface.Conservativity
 import CaTTExp.Surface.HeadTranslation
+import CaTTExp.Surface.HeadCongruence
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.SemistrictCounterexampleA
 import CaTTExp.Surface.Insertion

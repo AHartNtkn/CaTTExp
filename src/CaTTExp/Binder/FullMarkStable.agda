@@ -63,32 +63,20 @@ module FullMarkStableGen (K B : Set)
     open Stab σ lσ using (b4σ; base4-[]; at-[])
     open CLw.Subterms σ lσ using (subTms-[])
 
-    -- A composite ending in ι(Tb) ends in ι(Tb[σ]).
-    mutual
-      endsIn-[] : ∀ s {Tb} → endsInIota s ≡ just Tb → endsInIota (s [ σ ]tm) ≡ just (Tb [ σ ]tel)
-      endsIn-[] (coh Δ A (τ ,ₛ z ,ₛ v)) e
-        with (Δ ==Ctx peCtx (Dv.BK 0 0)) ∧ (A ==Ty peTy (Dv.wK 0 0))
-      ... | true  = stepV v e
-      ... | false with e
-      ...   | ()
-      endsIn-[] (var _) ()
-      endsIn-[] (bvar _ _) ()
-      endsIn-[] (cst _) ()
-      endsIn-[] (bnd _ _ _ _) ()
-      endsIn-[] (coh _ _ ⟨⟩) ()
-      endsIn-[] (coh _ _ (⟨⟩ ,ₛ _)) ()
+    -- A composite ending in ι(Tb) ends in ι(Tb[σ]) (ComprehensionLaws'
+    -- generic EndsIn at FULL's head isIota).
+    isIota-[] : ∀ v {Tb} → isIota v ≡ just Tb → isIota (v [ σ ]tm) ≡ just (Tb [ σ ]tel)
+    isIota-[] (bnd b zero Tb ⟨⟩) e with b ==B inj kIota
+    isIota-[] (bnd b zero Tb ⟨⟩) refl | true  = refl
+    isIota-[] (bnd b zero Tb ⟨⟩) ()   | false
+    isIota-[] (var _) ()
+    isIota-[] (bvar _ _) ()
+    isIota-[] (cst _) ()
+    isIota-[] (coh _ _ _) ()
+    isIota-[] (bnd _ (suc _) _ _) ()
+    isIota-[] (bnd _ zero _ (_ ,ₛ _)) ()
 
-      stepV : ∀ v {Tb} → orElse (isIota v) (endsInIota v) ≡ just Tb →
-              orElse (isIota (v [ σ ]tm)) (endsInIota (v [ σ ]tm)) ≡ just (Tb [ σ ]tel)
-      stepV (bnd b zero Tb ⟨⟩) e with b ==B inj kIota
-      stepV (bnd b zero Tb ⟨⟩) refl | true  = refl
-      stepV (bnd b zero Tb ⟨⟩) ()   | false
-      stepV (coh Δ A τ) e = endsIn-[] (coh Δ A τ) e
-      stepV (var _) ()
-      stepV (bvar _ _) ()
-      stepV (cst _) ()
-      stepV (bnd _ (suc _) _ _) ()
-      stepV (bnd _ zero _ (_ ,ₛ _)) ()
+    open CLw.Subterms.EndsIn σ lσ isIota (_[ σ ]tel) isIota-[] (λ _ _ _ → refl) using (endsIn-[])
 
     isPoint-[] : ∀ b s → T (isPoint b s) → T (isPoint (b4σ b) (s [ σ ]tm))
     isPoint-[] b@(b4 T₀ L A c ms) (coh Γ C (⟨⟩ ,ₛ a ,ₛ _ ,ₛ _ ,ₛ _ ,ₛ _)) p = ==Tm-[] a T₀ σ p

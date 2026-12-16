@@ -47,7 +47,7 @@ module FullScopeGen (K B : Set)
 
   module Scp (n : Nat) where
 
-    open CLw.Scp n
+    open CLw.Scp n public
 
     lawL-sc : ∀ E e e⁻ → T (scTy? n E) → T (scTm? n e) → T (scTm? n e⁻) → T (scTy? n (lawL E e e⁻))
     lawL-sc ⋆           e e⁻ _ _ _ = tt

@@ -727,6 +727,12 @@ impl Checker {
         if es.len() != (a.len() - 1) / 2 + 1 {
             return Err(format!("DESC₀: S has {} pieces, given {}", es.len() - 1, (a.len() - 1) / 2));
         }
+        // the sort must be unmarked: with a mark such as trunc 0, μ is a
+        // localisation (‖⊔A_j‖₀), not a discrete colimit, and descent along
+        // it is DESC-tr's business (review of PR 1002, D1)
+        if es[0].marks != Marks::default() {
+            return Err("DESC₀: the sort X of S must carry no marks (a marked μ is a localisation, not a discrete colimit; descent along a truncation is DESC-tr)".into());
+        }
         let gens = self.brep_gens[&b].clone();
         let gt = self.gens_tm(b)?;
         for j in 1..es.len() {
@@ -1641,7 +1647,7 @@ impl Checker {
                 n[0], n[1], n[2]
             ),
             Some(w) => format!(
-                "⊢hpol report: base ({} objects, {} arrows, {} 2-cells) has no ⊢hpol rule ({}); presented over a resolution, same verdicts",
+                "⊢hpol report: base ({} objects, {} arrows, {} 2-cells) is not accepted by the one implemented ⊢hpol rule, positive path 2-polygraphs ({}); a fast-path checker would present it over a resolution (none is built here); verdicts are unaffected",
                 n[0], n[1], n[2], w
             ),
         });
@@ -2039,6 +2045,10 @@ impl Checker {
         while let Ty::Arr(b, _, u) = self.st.tyd(a).clone() {
             tgt = Some(u);
             a = b;
+        }
+        // a cell over a multimap type: its 0-target is the multimap's output
+        if let Ty::Multi(_, out) = self.st.tyd(a).clone() {
+            tgt = Some(out);
         }
         Ok((d.saturating_sub(1), tgt))
     }

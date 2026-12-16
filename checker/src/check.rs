@@ -26,6 +26,9 @@ pub struct Counters {
     pub mark_calls: u64,
     /// heads produced by coherence insertion (untrusted producer, insert.rs)
     pub inserted: u64,
+    /// holes filled and lifts given by match (S73(a), fill.rs)
+    pub holes: u64,
+    pub lifts: u64,
     /// currying steps inserted by the elaborator (Q8.3 B)
     pub curried: u64,
     /// length of Checker::reports
@@ -55,6 +58,9 @@ pub struct Checker {
     pub head_explicit: HashMap<HeadId, Vec<u32>>,
     /// print elaborated terms in full (no folding), as before K6
     pub raw_print: bool,
+    /// strict normal forms (fill.rs)
+    pub nf_memo: HashMap<TmId, crate::fill::Pt>,
+    pub fill_stats: crate::fill::FillStats,
 }
 
 type R<T> = Result<T, String>;
@@ -78,6 +84,8 @@ impl Checker {
             fold: HashMap::new(),
             head_explicit: HashMap::new(),
             raw_print: false,
+            nf_memo: HashMap::new(),
+            fill_stats: Default::default(),
         };
         c.build_canonical();
         c

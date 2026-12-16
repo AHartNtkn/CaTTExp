@@ -115,4 +115,4 @@ Soundness: Λ on cells is the action on cells of the equivalence 𝒦(W, ∀Δ.�
 | β, η and Λ on cells over 2-dimensional diagrams (K8) | this thread |
 | a first DESC vignette (review item 1) | done: K15, `16-desc` |
 | DESC beyond the first slice: diagrams with arrows, cocartesian structure for non-groupoid pieces, DESC_{k≥1}, DESC-univ, DESC-tr | this thread |
-| S73(a): the other surface producers (filler, pattern matching, families) | thread "Build the surface producers" |
+| S73(a): the other surface producers (filler, pattern matching, families) | thread "Build the surface producers": built (`surface-producers.md`, `17-producers`); families over diagrams with arrows wait on DESC there |

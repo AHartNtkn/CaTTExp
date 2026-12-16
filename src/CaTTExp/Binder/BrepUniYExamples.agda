@@ -10,7 +10,7 @@
 -- at the head mark judgment of BrepCoh's `cohInv?` (so (DES) applies to
 -- the laws):
 --
---   1. the BREP context of uni_y's arguments (BrepUniYTr.ΓB) is the
+--   1. (up to entry marks, none in these telescopes) the BREP context of uni_y's arguments (BrepUniYTr.ΓB) is the
 --      translation of INIT's (the opened `args uniY y Δ`);
 --   2. the cell types at exactly its recorded type (every step of the
 --      paste types: the vertical composite checks all of them);
@@ -18,7 +18,9 @@
 --      translation of INIT's uni_y type;
 --   4. the end conversion K_a ⇛ o_L ◃ u_i types;
 --   5. every coherence in the cell has a head-free context and type
---      (heads only in substitutions, ledger S67), and none is `junk`;
+--      (heads only in substitutions, ledger S67), and no coherence in a
+--      substitution or binder telescope is `junk` (checks 2–3 reject it
+--      anywhere);
 --   then parts (diagnostics; 2 covers them): from a sort, the end
 --   conversion K_b ⇛ u_j ▹ y, E_o and E⁻_o (with their reverses), S2
 --   and S5 (10 checks in all); from an X-free source, E_o and E⁻_o

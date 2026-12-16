@@ -236,14 +236,15 @@ module Fixed (t : Tmpl) where
   mix0 (suc k) rewrite mix0 k = refl
 
   glue-step : ∀ i d →
-    glueTy (var (aM i)) (var (aP i)) (tyRU t i) (chain t i (var (bM i))) (chain t i (var (bP i)))
+    glueTy (var (aM i)) (var (aP i)) g′ (tyRU t i) (chain t i (var (bM i))) (chain t i (var (bP i)))
            (rmap ρ (var (uM i))) (rmap ρ (var (uP i))) (mix i (suc (i + d)))
     ≡ just (mix (suc i) (suc (i + d)))
   glue-step i zero
     rewrite +-zero i | leq-sucfalse i | mix-low i | leq-refl i
           | T→≡ (eqTy-refl (tyRU t i))
           | T→≡ (eqTm-refl (chain t i (var (bM i))))
-          | T→≡ (eqTm-refl (chain t i (var (bP i)))) = refl
+          | T→≡ (eqTm-refl (chain t i (var (bP i))))
+          | T→≡ (==ℕ-refl g′) = refl
   glue-step i (suc d)
     rewrite +-suc i d | leq-gt2 i d
           | eqTy-false (mix i (suc (i + d))) (tyRU t i)

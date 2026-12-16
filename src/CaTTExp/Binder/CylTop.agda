@@ -26,6 +26,11 @@
 -- contain lower lax components and this family is not the right one;
 -- that case goes through CaTTExp.GrayCtx.Natural (ledger D13).
 --
+-- The coherence's context and type are read as pure syntax by
+-- Binder.PastingFull (every pure term, composites included), not by
+-- Binder.Pasting's toPureTy, which accepts only variables in term
+-- position and so would send every whisker of dimension ≥ 2 to junk.
+--
 -- Proved here: substitution by a locally closed σ commutes with cylT
 -- and cylTyT, and both are scoped when the datum and the input are
 -- (from CaTTExp.Binder.CylLaws). No typing proof is given: the side
@@ -45,7 +50,8 @@ module CaTTExp.Binder.CylTop (𝕊 : Signature) where
 
 open Signature 𝕊
 open import CaTTExp.Binder.SyntaxLemmas K B
-open import CaTTExp.Binder.Pasting 𝕊 using (embTm; toPure; toPureTy)
+open import CaTTExp.Binder.Pasting 𝕊 using (embTm)
+open import CaTTExp.Binder.PastingFull 𝕊 using (toPureF; toPureTyF)
 open import CaTTExp.Binder.Cyl 𝕊 K₁
   using (Datum; mm; mp; th; touched; mask; liftS; junk; cylTy; TP; aT)
 open import CaTTExp.Binder.CylLaws 𝕊 K₁
@@ -57,7 +63,7 @@ swapTy ⋆           = ⋆
 swapTy (arr A a b) = arr A b a
 
 fillT : Ctx → Ty → Sel → Tm
-fillT Q B Y with toPure Q | toPureTy B
+fillT Q B Y with toPureF Q | toPureTyF B
 ... | just Q₀ | just B₀ = embTm (K₁T Q₀ B₀ Y)
 ... | _       | _       = junk
 
@@ -79,7 +85,7 @@ K₁T-sc Q B Y =
                       (sc-complete _ (K₁T Q B Y) (clean-sc (cnt Y) (K₁Traw Q B Y))))) tt
 
 fillT-sc : ∀ Q B Y → T (scTm? (cnt Y) (fillT Q B Y))
-fillT-sc Q B Y with toPure Q | toPureTy B
+fillT-sc Q B Y with toPureF Q | toPureTyF B
 ... | just Q₀  | just B₀  = K₁T-sc Q₀ B₀ Y
 ... | just _   | nothing  = tt
 ... | nothing  | _        = tt

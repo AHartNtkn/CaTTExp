@@ -48,7 +48,7 @@ What the export translates:
 - The unit point tt ↦ Λ into ⊤ = lim_ε (K-I10).
 - Since PR 1032, `trunc n` claims carry witness atoms `Mm::TrW(n, ctr)` over P_{n+2}(C), a Lim built by `Checker::pn`. Those are the terms to map when the export widens to truncation.
 
-`checker/cross-check.sh` runs it over vignettes 01–21. On 2026-12-16 all claims agree: **138 checks and 1458 inv verdicts**. The run is `--no-lam-inv`, because the Agda judgment lacks (LAM-inv) (K-I4). Without it the native checker rejects exactly three checks: 04-limits:38 and 09-lam-inv:24 (LAM-inv over a limit) and 09-lam-inv:40 (over an initial model). The script fails if the set of rejections is any other. The claims are typing and inv verdicts; truncation marks are never claimed, so (T-init) and (T-lim) are checked only through their inv consequences ((OBJ-k) at level ≥ 1).
+`checker/cross-check.sh` runs it over vignettes 01–22. On 2026-12-16 all claims agree: **163 checks and 1751 inv verdicts**. The run is `--no-lam-inv`, because the Agda judgment lacks (LAM-inv) (K-I4). Without it the native checker rejects exactly three checks: 04-limits:38 and 09-lam-inv:24 (LAM-inv over a limit) and 09-lam-inv:40 (over an initial model). The script fails if the set of rejections is any other. The claims are typing and inv verdicts; truncation marks are never claimed, so (T-init) and (T-lim) are checked only through their inv consequences ((OBJ-k) at level ≥ 1).
 
 These are not exported, with their counts and the reason printed by `KEXPORT_VERBOSE=1`:
 - pseudo limits (10);
@@ -107,6 +107,8 @@ The Agda clause reads sources and vertices that are variable-free, Δ-free forme
 
 **K-I12 (T-lim fired beyond lim; T-init ignored targets).** Found by the honesty review of PR 1042. The (T-lim) clause ran over the whole telescope of ∀ at any non-pt diagram, Δ included, and read an operation `s → X` of Δ as if it were a vertex. So ∀_{(X, z : ⊤ → X)}.(⊤, ⊤) at a two-point diagram got `mtrunc 0`, which spec (T-lim) does not give (it is a rule on lim, Δ empty). Fixed: the clause fires only when the telescope's length is the diagram's (Δ empty); stability uses `len-tel[]`. Likewise (T-init) now asks every operation's target to be X (`isBV00 t`), as the spec does; the kernel's typing had rejected the probes anyway. Re-checked: the reviewer's probe `d2-marks` no longer holds.
 
+**K-I15 (truncation witness atoms have no Agda term).** Since PR 1032 the native checker states a derived `trunc n` claim through witness atoms `fill_w`/`ctr_w` (`Mm::TrW`), accepted exactly where its decision procedure derives the claim. The Agda kernel derives the level as an `mtrunc` mark (T-init, T-lim) and reads it only through (OBJ-k); it has no witness term. The export skips such checks (3 on 2026-12-16) and counts them. Open (§5).
+
 **Export bugs (fixed, not kernel findings).**
 - Closed-term memos were keyed across files, which mixed up heads: 65 → 20 failures on the first run.
 - The DES sphere (K-I6).
@@ -128,3 +130,4 @@ The Agda clause reads sources and vertices that are variable-free, Δ-free forme
 8. **S76(a) remainder.** The unfolding theorem for `MarksBG.Kernel` with a sealed head as a former with stored marks (opq-mark), so that OBJ-k, INV-obj and INV⇒PS are discharged on the kernel's own judgment. The template is `MarksBGSubst.judge-[]`, case by case, with `cohRules-μ` for (COH). The obstacle is goodness of sealed occurrences *inside types*, which (OBJ-k) reads: an object-valued sealed head at the 0-target of a variable's type. That needs either presupposition for the extended kernel, or an induction indexed by the context derivation, so that the occurrence's arguments are typed in Γ and not in a prefix.
 9. **Unit of ⊗** (K-I10). Spec §8.1 (one sort, S40) makes the unit ⊤ = lim_ε, and tt : (▸ ⊤) is (GB-unit). So BrepGB's reading of ⟦D⁰⟧ as I is the outlier, and the fix is on the Agda side. Either BrepGB's unit becomes ⊤, which needs a map ⟪L, ⊤, R⟫ → ⟪L, R⟫ that BrepMM lacks, or the unit-row goals are stated against I and transported along A1.
 10. **Binder laws** for BREP (S52(b1)), BrepMM and DESC₀, on which `Admissible` depends. These are tracked under S52 and S40.
+11. **Truncation witnesses** (K-I15): a kernel term for fill/ctr of a derived trunc n (a former whose typing reads the mtrunc mark), so the export can claim them.

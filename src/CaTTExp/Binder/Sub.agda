@@ -45,8 +45,10 @@
 --   * ms_j when α is a level-j cell (1 ≤ j ≤ n) of 𝒦(T, –) (a cell of
 --     points: the domain T is checked);
 --   * inv when α is a level-j cell with j ≥ n + 1 and τ = [inv], over
---     any domain (sound: α ▹ f lies in Sub, which is grpd_{n+1}
---     (SUB-grpd), and whiskering by ι keeps inv);
+--     any domain (sound: α ▹ f is a cell into Sub above level n, inv
+--     by (SUB-tail), spec §6.9, and whiskering by ι keeps inv; SubOnly
+--     encodes (SUB-tail) through the former mark grpd_{n+1}, and
+--     CaTTExp.Binder.SubTail withholds that atom from the kernel);
 --   and a left whisker x ▹ (α ▹ v) by a map x : D → W gets the marks of
 --   (x ▹ α) ▹ v (with x ▹ α over maps D → –): precomposition by x and
 --   postcomposition by v commute strictly in Fun_lax.

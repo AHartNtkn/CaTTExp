@@ -1976,9 +1976,37 @@ impl Checker {
         }
         let lb = match self.st.tmd(s).clone() {
             Tm::Obj(lb) => lb,
+            // S77(m), spec §9.3: ⊗ of positive sources (E2 allows X ⊗ X),
+            // cotensors P\S and S/P by fixed objects P
+            Tm::MM(Mm::Tensor, a) => return self.positive_src(gens, x, a[0]) && self.positive_src(gens, x, a[1]),
+            Tm::MM(Mm::LRes, a) => return !self.st.mentions_var(a[0], gens) && self.positive_src(gens, x, a[1]),
+            Tm::MM(Mm::RRes, a) => return !self.st.mentions_var(a[1], gens) && self.positive_src(gens, x, a[0]),
             _ => return false,
         };
         match self.st.breps.get(lb).clone() {
+            // S77(m): a colimit, i.e. an initial model M(X) whose bound sort Y
+            // is the only sort, whose entries are operations into Y, and whose
+            // sources are positive in X (and in Y, by M's own check)
+            Brep::Mu(es) => {
+                if self.check_brep(lb).is_err() {
+                    return false;
+                }
+                let ig = match self.brep_gens.get(&lb).cloned() {
+                    Some(g) => g,
+                    None => return false,
+                };
+                let igt: Vec<TmId> = ig.iter().map(|v| self.st.var(*v)).collect();
+                if es[0].ty != self.st.star {
+                    return false;
+                }
+                es.iter().skip(1).all(|e| {
+                    let t = self.st.open_ty(e.ty, &igt);
+                    match self.st.tyd(t).clone() {
+                        Ty::Arr(a0, src, tgt) if a0 == self.st.star && tgt == igt[0] => self.positive_src(gens, x, src),
+                        _ => !self.ty_mentions(t, gens),
+                    }
+                })
+            }
             Brep::Lim(c, th) => {
                 let es = self.st.ctxs.get(c).clone();
                 es.iter().enumerate().all(|(j, e)| {
@@ -1990,7 +2018,6 @@ impl Checker {
                     }
                 })
             }
-            Brep::Mu(_) => false,
         }
     }
 
@@ -2009,7 +2036,7 @@ impl Checker {
                     return Err("this checker's positive contexts have operations with target X (operations into homs and cotensors: ledger S52(b))".into());
                 }
                 if !self.positive_src(gens, x, s) {
-                    return Err("an operation's source must be X, an object not mentioning Δ, or a finite limit of these with fixed arrows (coproducts, ⊗ and cotensors in sources are not in this slice)".into());
+                    return Err("an operation's source must be built from X and objects not mentioning Δ by finite limits (fixed arrows), colimits (initial models in a fresh sort with X a parameter), ⊗, and cotensors P\\S, S/P by fixed P (spec §9.3)".into());
                 }
                 Ok(())
             }
@@ -2062,6 +2089,14 @@ impl Checker {
     }
 
     /// Is t an identity (of any level) on X: id(X), id(id(X)), …?
+    fn ty_mentions(&mut self, t: TyId, vs: &[VarId]) -> bool {
+        match self.st.tyd(t).clone() {
+            Ty::Star => false,
+            Ty::Arr(b, x, y) => self.ty_mentions(b, vs) || self.st.mentions_var(x, vs) || self.st.mentions_var(y, vs),
+            Ty::Multi(ins, out) => ins.iter().any(|&i| self.st.mentions_var(i, vs)) || self.st.mentions_var(out, vs),
+        }
+    }
+
     fn id_of_x(&mut self, t: TmId, x: TmId) -> bool {
         let mut cur = x;
         for _ in 0..3 {
@@ -2115,13 +2150,17 @@ impl Checker {
         if s == self.st.var(xv) {
             return Ok(h);
         }
+        if !self.st.mentions_var(s, &[xv]) {
+            return self.id(s);
+        }
         let lb = match self.st.tmd(s).clone() {
             Tm::Obj(lb) => lb,
-            _ => return Err("cone: an operation's source must be X or a finite limit of X and fixed objects".into()),
+            Tm::MM(k @ (Mm::Tensor | Mm::LRes | Mm::RRes), args) => return self.src_action_mm(k, &args, xv, a, bb, h),
+            _ => return Err("cone: an operation's source must be built from X and fixed objects by finite limits, colimits, ⊗ and cotensors".into()),
         };
         let (c, th) = match self.st.breps.get(lb).clone() {
             Brep::Lim(c, th) => (c, th),
-            _ => return Err("cone: an operation's source must be X or a finite limit of X and fixed objects".into()),
+            Brep::Mu(es) => return self.src_action_mu(lb, &es, xv, a, bb, h),
         };
         let (mut ma, mut mb) = (HashMap::new(), HashMap::new());
         ma.insert(xv, a);
@@ -2149,6 +2188,115 @@ impl Checker {
         let lam = self.st.tm(Tm::Lam(bbr, sa, comps));
         self.infer(lam)?;
         Ok(lam)
+    }
+
+    /// S77(m): the action of S₁ ⊗ S₂ (mcomp of the pairing with S₁(h), S₂(h),
+    /// then the pair row), of P\S (S(h) after evaluation, then the left
+    /// row) and of S/P (the right row).
+    fn src_action_mm(&mut self, k: Mm, args: &[TmId], xv: VarId, a: TmId, bb: TmId, h: TmId) -> R<TmId> {
+        let sub = |ck: &mut Checker, t: TmId, v: TmId| -> TmId {
+            let mut m = HashMap::new();
+            m.insert(xv, v);
+            ck.st.subst_tm(t, &m, &mut HashMap::new())
+        };
+        let r = match k {
+            Mm::Tensor => {
+                let f1 = self.src_action(args[0], xv, a, bb, h)?;
+                let f2 = self.src_action(args[1], xv, a, bb, h)?;
+                let (b1, b2) = (sub(self, args[0], bb), sub(self, args[1], bb));
+                let pr = self.mm(Mm::Pair, vec![b1, b2]);
+                let m = self.mm(Mm::Comp, vec![pr, f1, f2]);
+                self.mm(Mm::CutC(Row::Pair(0)), vec![m])
+            }
+            Mm::LRes => {
+                // args = [P, S], P fixed: evl(P, S(A)) : (P, P\S(A) ▸ S(A))
+                let f = self.src_action(args[1], xv, a, bb, h)?;
+                let sa = sub(self, args[1], a);
+                let ev = self.mm(Mm::EvL, vec![args[0], sa]);
+                let m = self.mm(Mm::Comp, vec![f, ev]);
+                self.mm(Mm::CutC(Row::L), vec![m])
+            }
+            _ => {
+                // args = [S, P], P fixed: evr(P, S(A)) : (S(A)/P, P ▸ S(A))
+                let f = self.src_action(args[0], xv, a, bb, h)?;
+                let sa = sub(self, args[0], a);
+                let ev = self.mm(Mm::EvR, vec![args[1], sa]);
+                let m = self.mm(Mm::Comp, vec![f, ev]);
+                self.mm(Mm::CutC(Row::R), vec![m])
+            }
+        };
+        let ty = self.infer(r)?;
+        let whole = self.st.tm(Tm::MM(k, args.to_vec()));
+        let (sa, sb) = (sub(self, whole, a), sub(self, whole, bb));
+        let exp = self.map_ty(sa, sb);
+        if ty != exp {
+            return Err(format!("internal: source action {} has type {}, expected {}", self.pp(r), self.pp_ty(ty), self.pp_ty(exp)));
+        }
+        Ok(r)
+    }
+
+    /// S77(m): the action M(h) : M(A) → M(B) of a colimit source M(X) (an
+    /// initial model in Y with X a parameter): rec(M(A); M(B), m₁, …) with
+    /// mⱼ := S_j(h, M(B)) ; oⱼ, where oⱼ : S_j(B, M(B)) → M(B) is M(B)'s
+    /// generic operation Λ(S_j(B, rec) ; gⱼ).
+    fn src_action_mu(&mut self, lb: BrepId, es: &[Entry], xv: VarId, a: TmId, bb: TmId, h: TmId) -> R<TmId> {
+        let s = self.st.tm(Tm::Obj(lb));
+        let sub = |ck: &mut Checker, t: TmId, v: TmId| -> TmId {
+            let mut m = HashMap::new();
+            m.insert(xv, v);
+            ck.st.subst_tm(t, &m, &mut HashMap::new())
+        };
+        let (ma, mbt) = (sub(self, s, a), sub(self, s, bb));
+        let (Tm::Obj(lba), Tm::Obj(lbb)) = (self.st.tmd(ma).clone(), self.st.tmd(mbt).clone()) else { unreachable!() };
+        self.check_brep(lbb)?;
+        let gvb = self.brep_gens[&lbb].clone();
+        let gtb: Vec<TmId> = gvb.iter().map(|v| self.st.var(*v)).collect();
+        let esb = match self.st.breps.get(lbb).clone() {
+            Brep::Mu(e) => e,
+            _ => unreachable!(),
+        };
+        let mut model = vec![mbt];
+        for j in 1..es.len() {
+            // S_j(X, M(B)) with X still free
+            let tj = self.st.open_ty(es[j].ty, &[mbt]);
+            let (src_x, _) = match self.st.tyd(tj).clone() {
+                Ty::Arr(a0, sx, t0) if a0 == self.st.star => (sx, t0),
+                _ => return Err("cone: a colimit source with cell constructors is not in this slice".into()),
+            };
+            // M(B)'s generic operation j
+            let tjb = self.st.open_ty(esb[j].ty, &gtb);
+            let sy = match self.st.tyd(tjb).clone() {
+                Ty::Arr(_, sy, _) => sy,
+                _ => unreachable!(),
+            };
+            let body = if self.st.mentions_var(sy, &[gvb[0]]) {
+                let rec = self.st.tm(Tm::Pi(lbb, gtb.clone(), 0));
+                let act_y = self.src_action(sy, gvb[0], mbt, gtb[0], rec)?;
+                self.comp(act_y, gtb[j])?
+            } else {
+                gtb[j]
+            };
+            let body = self.st.close_tm(body, &gvb);
+            let wj = self.st.open_ty(esb[j].ty, &[mbt]);
+            let w = match self.st.tyd(wj).clone() {
+                Ty::Arr(_, w, _) => w,
+                _ => unreachable!(),
+            };
+            let oj = self.st.tm(Tm::Lam(lbb, w, vec![body]));
+            if self.st.mentions_var(src_x, &[xv]) {
+                let act_x = self.src_action(src_x, xv, a, bb, h)?;
+                model.push(self.comp(act_x, oj)?);
+            } else {
+                model.push(oj);
+            }
+        }
+        let r = self.st.tm(Tm::Pi(lba, model, 0));
+        let ty = self.infer(r)?;
+        let exp = self.map_ty(ma, mbt);
+        if ty != exp {
+            return Err(format!("internal: colimit source action has type {}, expected {}", self.pp_ty(ty), self.pp_ty(exp)));
+        }
+        Ok(r)
     }
 
     /// The source of an operation (opened): (is it X?, the object).

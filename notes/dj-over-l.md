@@ -104,7 +104,7 @@ The only interchanges used are with invertible factors (η, and the isomorphisms
 
 ### 5.1 DJ-sec_L's h is strongly cocartesian
 
-**Theorem 5.1.** Let 𝒢's objects be locally posetal antisymmetric 2-categories (at most one 2-cell between two 1-cells, invertible 2-cells are identities). Let q : E → C satisfy CF-L, normalised so that ℓ(x, 1) = 1_x, and let e lie over a. Then h := t ∘ ℓ_q ∘ (e ×_C 1) : a ↓ C → E is strongly cocartesian.
+**Theorem 5.1.** Let 𝒢's objects be locally posetal antisymmetric 2-categories (at most one 2-cell between two 1-cells, invertible 2-cells are identities). Let q : E → C satisfy CF-L and let e lie over a. Then h := t ∘ ℓ_q ∘ (e ×_C 1) : a ↓ C → E is strongly cocartesian.
 
 Notation. For φ : a → c write χ_φ := ℓ(e, φ) : e → E_φ, so h(c, φ) = E_φ. A 1-cell k : (c, φ) → (d, ψ) of a ↓ C (so k φ ≤ ψ) goes to h(k) := ℓ̄(1_e, k), the top edge of ℓ applied to the comma 1-cell (1_e, k) : (e, φ) → (e, ψ). For a comma 1-cell Y write ℓ̄(Y) for the top edge of the lax square ℓ(Y). For a 1-cell z of E, ε_z is the top edge of the counit at z.
 
@@ -118,9 +118,23 @@ Notation. For φ : a → c write χ_φ := ℓ(e, φ) : e → E_φ, so h(c, φ) =
 
 Only (♮) and the 2-functoriality of ℓ are used. There is no interchange with a non-invertible factor: the step S56 flagged is replaced by monotonicity of ℓ on the 2-cell A₁ ≤ A₂ of the comma.
 
+*Agda.* `src/CaTTExp/Descent/DJSecStrong.agda` checks Theorem 5.1 for an arbitrary CF-L fibration between locally posetal antisymmetric 2-categories (`Theorem.strongly-cocartesian′`, for every lax square of a ↓ C between cocartesian 1-cells, and `component-inv`, invertibility of the counit's components at h of cocartesian 1-cells; no postulates). CF-L is encoded as the lax adjunction data (identity unit, lax natural counit, both triangle identities, ℓ a 2-functor) plus the marked clause with its own counit ε♮. That the lax counit equals ε♮ and has pseudo components is derived there (`ε≡ε♮`, `ε-ps`), which is the extra line the independent check asked for. No normalisation ℓ(x, 1) = 1_x is needed. The identity fibration is given as an instance, so the hypotheses are satisfiable.
+
 *Finite checks.* `scripts/s58/rv_h_strong_cocart.py` computes all lax left adjoints with identity unit for small E over the base 0 ⇉ 1 → 2 (with f ≤ f′), keeps those satisfying CF-L, and tests strong cocartesianness of the Riehl–Verity h directly. It tries oplax Grothendieck constructions of random poset-valued 2-functors and every sub-2-category of each with fewer 2-cells (145 2-categories in the recorded run). The 45 CF-L instances are exactly the full Grothendieck constructions (none of the 2-cell-deleted variants is CF-L), and all 45 pass. This is weak evidence on its own; the proof above is what settles the posetal case. A hand-built E in which ℓ̄ on lax squares would be the greatest filler is not CF-L at all (no lax left adjoint exists), which is how the search first went wrong: ℓ is a 2-functor, so its value on a lax square is forced by composites, not by maximality.
 
 *General 𝒢 (sketch).* Without local posetality the same four steps produce a cell n : h(k′) e₁ ⇒ e₂ ℓ̄(Z) (step 1) and a cell m : e₂ ℓ̄(Z) χ^σ ⇒ h(k′) e₁ χ^σ (step 3). The marked adjunction makes precomposition with χ^σ locally fully faithful on cells over identities: a cell b χ^σ ⇒ a χ^σ over 1 lifts uniquely to b ⇒ a, by applying the hom-wise adjunction to the lax square (1, b, m) and comparing with the pseudo square (1, a, 1). What is left is to check that n χ^σ and m are mutually inverse, which is a coherence computation (ℓ's 2-functoriality against the modification axioms of ε). Not written. The outbox prompt asks for the general theorem (DJ_L at every level), which includes this.
+
+*General 𝒢, progress 2026-12-16 (sketch).* Four reductions narrow the obligation.
+1. **Identity bottom suffices.** In a ↓ C, every lax square V = (σ, τ, k, k′, λ : k′σ ⇒ τk) between cocartesian cells factors as V = W ∘ U.
+   - U = (1_X, ū, λ) goes from σ to the cocartesian cell σ′ := (τk, 1), where ū := (k′, λφ) : (c′, σφ) → (d′, τkφ).
+   - W = (k, m, 1) goes from σ′ to τ, where m := (1, τθ) : (d′, τkφ) → (d′, τψ).
+
+   W is a pseudo square: both composites are (τk, τθ). Naturality cells of a lax transformation compose along composites of squares, and at the pseudo square h(W) the cell is invertible by (♮), given ε ≅ ε^♮, which is the general form of `ε≡ε♮`. So it suffices to treat squares with identity bottom edge.
+2. **Those squares are values of ℓ_π.** With ℓ_π(x, σ) = (σ, 1) (§3.2), U = ℓ_π(r U) on the nose. So strong cocartesianness of h is equivalent to [D¹, h] ℓ_π ≅ ℓ_q (h ↓ C), checked only on the image of ℓ_π.
+3. **Step 3 becomes an equation.** For identity bottom (k = 1, ψ = φ), the comma 1-cells A₁ = Z ∘ G₁ and A₂ = G₂ ∘ F₃ of step 3 are equal, 2-cell component included. Both are (χ_φ, k′σ, λφ) up to the identities p χ_φ = φ. So ℓ_q(A₁) = ℓ_q(A₂) as squares, and the square cell of ℓ_q(Z) is, after the invertible cells of the pseudo squares ℓ_q(G₁) and ℓ_q(G₂), the cell h(λ).
+4. **n χ^σ is determined by square cells.** The naturality cell n is a 2-cell of [D¹, E] between two squares out of χ^σ, with identity bottom component. The 2-cell condition of the lax cotensor gives Σ_{ε₂ ℓ(Z)} ∘ (n χ^σ) = Σ_{V ε₁}, where Σ denotes the square cell. By 3, both Σ's are h(λ) up to invertible cells.
+
+So n χ^σ is invertible as soon as h(λ) (equivalently Σ_{V ε₁}) is cancellable on the right among cells over identities. Then n is invertible, because precomposition with χ^σ is locally fully faithful (above) and so reflects invertibility. In the locally posetal case every cell is cancellable, which is Theorem 5.1 again. In general h(λ) need not be cancellable: take a hom-category with a cell that is not monic, such as a 2-cell to a terminal 1-cell of a hom. The question becomes whether a CF-L structure can have a naturality cell n with n χ^σ a non-invertible endo-cell absorbed by h(λ), while still satisfying the lax-transformation and triangle axioms. A finite search over 2-categories whose homs are small categories with one non-monic 2-cell is the next check. The outbox prompt (`fibrations-with-lax-interchange.md`, Question 1) asks for the general statement.
 
 **What is not derived.** Riehl–Verity's statement that Fun^cc_C(a ↓ C, E) → E_a is an equivalence on the full lax hom is false (§4.1); the right statement is DJ-uni_L's, with pseudo squares. Whether the lax hom has the pseudo extension as a terminal object in general (as in §4.1) is not claimed.
 
@@ -144,7 +158,7 @@ So encode–decode holds over L given CF-L (sketch), and with it Hom_{⟦Γ⟧}(
 ## 8. Open items left by this note
 
 - **Independent check** of §2.3, §3.2, §5, §6: done (`notes/reviews/dj-over-l-2026-12-16.md`). It refuted DJ-uni_L as first stated, which §4.2 repairs.
-- **DJ-sec_L for strongly cocartesian h** (§4.2): proved for a locally posetal ambient, general case sketched (§5.1). Agda for the posetal proof and an independent check of §5.1: this thread. Ledger S58.
+- **DJ-sec_L for strongly cocartesian h** (§4.2): proved for a locally posetal ambient, general case sketched (§5.1). Independently checked (`notes/reviews/dj-sec-strong-cocart-2026-12-16.md`). Agda for the posetal proof: `Descent/DJSecStrong.agda` (honesty review passed). Ledger S58.
 - **Agda for the DJ-uni_L counterexample** (review §3; Python check `scripts/s58/dj_uni_lax_counterexample.py`). Ledger S58.
 - **DESC read with CF-L** (S59(a)): DESC₀ must produce the (♮) components of the glued fibration, and the identification of Fib(S)'s lax cells with Gepner–Heine's morphisms (*Fibrations in oriented category theory*, arXiv:2607.18418, Cor. 1.8.4) is now to be made for CF-L. The spurious structures of §2 show the old Fib(X) was not the intended object.
 - **Agda for the positive results**: the characterisation half of DJ-cocart_L is Agda-checked for every locally posetal C (`Descent/DJCocartLaxSlice.agda`, §3.2; see §9). Still open: DJ-sec_L and DJ-uni_L in locally posetal 2-categories, and the full CF-L adjunction data for π_a. This thread.
@@ -187,6 +201,17 @@ Two gaps remain before S59(a) closes:
 - (ii) DESC₀ must produce the (♮) components of the glued fibration. Semantically the glued map is a cocartesian fibration (Gepner–Heine), and CF-L holds for it by §2.3's soundness sketch, so a head producing those components is sound. The spec should list them among DESC₀'s outputs.
 
 Recommendation for the spec (not yet made): state DESC_{k+1} for the cocartesian-map subcontext Fib^{cc}(S), whose 1-cells carry an `inv`-marked comparison. That reading is backed by Cor. 1.8.4 and is the one chapter 9 uses. Keep (i)'s lax version as an open extension.
+
+### 9.4 The two §9.3 gaps (S59(a), 2026-12-16)
+
+**(ii) DESC₀'s outputs.** The spec now lists them: glue^μ_Γ(e) → S with all of Fib(S)'s data (ℓ, ℓ^♮, the comparison, the unit, ε^♮). Semantically the glued map is a cocartesian fibration, and CF-L holds for it by §2.3's soundness sketch, so the head is sound.
+
+**(i) DESC_{k+1} over lax morphisms of fibrations.** The rule is kept in its general form (all k-cells of Fib(S)), following standard 4, because there is now a source for it beyond cocartesian maps:
+- *(∞,1) data.* Haugseng–Hebestreit–Linskens–Nuiten (arXiv:2011.08808, Thm E) give Cocart^lax(B) ≃ Fun^lax(B, Cat_∞), an equivalence of (∞,2)-categories that is straightening on objects. Here all functors over B correspond to lax natural transformations. A lax transformation F ⇒ G is a map B ⊠ D¹ → Cat_∞. For S = colim_Γ γ (μ = all), S ⊠ D¹ ≃ colim_Γ (γ(x) ⊠ D¹), because the Gray tensor of (∞,2)-categories is closed, so it is cocontinuous in each variable, and the inclusion Cat_∞ → Cat_(∞,2) is a left adjoint. So maps out of it are the limit of the maps out of the pieces, which is DESC₁ for all maps over S. Higher cells use S ⊠ Dᵏ the same way. At a general μ, the same argument needs ⊠ D¹ to commute with oriented colimits. That follows from Gepner–Heine's description of oriented colimits through Gray tensors (arXiv:2608.02592, Thm 1.8.1), together with associativity of ⊠ (sketch).
+- *(∞,2) data.* Abellán–Gagna–Haugseng (arXiv:2404.03971) prove unstraightening for lax transformations of (∞,2)-categorical functors, and the same argument applies (sketch).
+- *Cat_ω in general.* No source is known. It is written up as the outbox prompt `conjectures/outbox/lax-straightening-all-functors.md`: lax straightening Cocart^lax(S) ≃ Fun^lax(S, Cat_ω) at every dimension, and descent for all functors over an oriented colimit.
+
+Every use in chapter 9 glues cocartesian maps: encode–decode's dec, G-nat, Prop. U. So the open part only affects DESC_{k+1}'s lax reading, never a derivation.
 
 ## 10. Restated over two-tier L (2026-12-16)
 

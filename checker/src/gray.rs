@@ -355,10 +355,13 @@ impl Gray {
         }
         let st_ = self.supp(st, t, a)?;
         let su = self.supp(st, u, a)?;
-        Ok(Self::same_down(&ci, &st_, &ci.bdry_m) && Self::same_down(&ci, &su, &ci.bdry_p))
+        // closure form, as SupportG's opCaseC (review K-R1 (ii))
+        Ok(Self::same_down_closure(&ci, &st_, &ci.bdry_m) && Self::same_down_closure(&ci, &su, &ci.bdry_p))
     }
 
-    /// graySideV, with the case reported.
+    /// The side condition of `Gray/SupportG ∅ ccV` (`sideG`: the variable-form
+    /// coherence case, with nested coherence-case cohs read as identities, and
+    /// the operation case in closure form), with the case reported.
     pub fn side(&mut self, st: &Store, h: HeadId) -> Result<Option<bool>, String> {
         let hd = st.heads.get(h).clone();
         let (a, t, u) = match st.tyd(hd.ty) {

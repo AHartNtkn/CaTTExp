@@ -27,6 +27,9 @@ pub struct Elab {
     pub defs: HashMap<String, Def>,
     scopes: Vec<HashMap<String, TmId>>,
     pub results: Vec<stats::ItemResult>,
+    /// accepted checks: (label, context variables, type, term), for export
+    pub checks: Vec<(String, Vec<VarId>, TyId, TmId)>,
+    pending_check: Option<(Vec<VarId>, TyId, TmId)>,
     pub base_dir: std::path::PathBuf,
     pub imported: Vec<String>,
     pub file: String,
@@ -65,6 +68,8 @@ impl Elab {
             imported: vec![],
             file: String::new(),
             canon: HashMap::new(),
+            checks: vec![],
+            pending_check: None,
             sizes: Default::default(),
         }
     }
@@ -609,7 +614,11 @@ impl Elab {
             ),
             Item::Import(_) => unreachable!(),
         };
+        self.pending_check = None;
         let res = self.item_inner(it);
+        if let (Ok(_), Some(pc), false) = (&res, self.pending_check.take(), expect_fail) {
+            self.checks.push((format!("{}:{}", self.file, line), pc.0, pc.1, pc.2));
+        }
         let elapsed = t0.elapsed();
         let (ok, msg, term, ty) = match res {
             Ok((t, ty)) => (!expect_fail, if expect_fail { "accepted, but expected to fail".to_string() } else { String::new() }, t, ty),
@@ -686,7 +695,7 @@ impl Elab {
                 Ok((Some(t), Some(tt)))
             }
             Item::Check { ctx, ty, body, .. } => {
-                self.open_ctx(ctx)?;
+                let (vs, _) = self.open_ctx(ctx)?;
                 let res = (|| -> R<(TmId, TyId)> {
                     let exp = self.ty(ty)?;
                     self.ck.check_ty(exp)?;
@@ -699,6 +708,7 @@ impl Elab {
                 })();
                 self.scopes.pop();
                 let (t, tt) = res?;
+                self.pending_check = Some((vs, tt, t));
                 Ok((Some(t), Some(tt)))
             }
             Item::Import(_) => Ok((None, None)),

@@ -18,7 +18,7 @@
 | `--rw-sweep` | `elab/rw.rs` (`rw_sweep_item`) | §3 |
 | `vignettes/18-rewrite.ktt` | | 77 items: 05-nat's proofs with no whiskering or associator written, the lax-interchange cases, higher cells, the Gray hexagon, repeated atoms, direction, negative controls |
 
-The verdicts of vignettes 01–17 are byte-identical to `main` (b77ecfc) apart from timings, and `cross-check.sh` (whose glob now includes `18-rewrite`) proves the native verdict on every exported head, the congruence heads included (§4).
+The verdicts of vignettes 01–17 are byte-identical to `main` (b77ecfc) apart from timings. `cross-check.sh` (whose glob now includes `18-rewrite`) exports the congruence heads with every other head; the Agda run's result is in §7.
 
 ## 2. Examples (`18-rewrite.ktt`; every verdict is the kernel's)
 

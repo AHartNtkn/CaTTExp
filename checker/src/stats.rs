@@ -21,6 +21,7 @@ pub struct ItemResult {
     pub holes: u64,
     pub lifts: u64,
     pub curried: u64,
+    pub rewrites: u64,
     pub infer_calls: u64,
     pub reports: Vec<String>,
     /// S74: truncation witnesses by kind (filler variable, Hyp, Cum, Lim, Init)
@@ -211,6 +212,7 @@ pub fn measure(
         holes: ck.cnt.holes - c0.holes,
         lifts: ck.cnt.lifts - c0.lifts,
         curried: ck.cnt.curried - c0.curried,
+        rewrites: ck.cnt.rewrites - c0.rewrites,
         reports: ck.reports[c0.reports as usize..].to_vec(),
         trw: if term.is_some() { ck.last_trw } else { [0; 6] },
         infer_calls: ck.cnt.infer_calls - c0.infer_calls,

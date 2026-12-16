@@ -277,6 +277,20 @@ The check (`notes/reviews/fib-cells-lax-straightening-2026-12-16.md`) confirmed 
 
 **(B) Orientation.** By `notes/conventions.md` §3, Gepner–Heine's Fun^{oplax}_S(X, Y) has n-morphisms Dⁿ ⊠ X → Y, the oplax row, while the kernel reads cells between maps as lax, E ⊗ D^{k−1} → E′ (spec §9.0, item 1). So Cor. 1.8.4 as stated matches Fib(S)'s cells only on 0- and 1-cells. Whether the oplax and lax readings differ affects only cells of dimension ≥ 2 whose components lie in the fibres, since by (A) the cells are pseudo along cocartesian arrows. A source is still needed. The dual statement (RMor, or Fun^{lax,cocart}) is not in arXiv:2608.02592: Corollary 4.4.3 is the only one of its kind there (checked 2026-12-16). Fallbacks: the duality (−)^{co}, which swaps the two Gray orders but turns the hom-level cocartesian condition of Gepner–Heine's definition into a cartesian one; or a direct proof. *Open, in S59(a)(B); asked as Question 2 of `conjectures/outbox/lax-straightening-all-functors.md`.* Nothing in chapter 9 uses Fib(S) cells of dimension ≥ 2 with non-invertible fibre components. At μ = all the derivation from DESC-univ below works for either orientation, since both Gray orders are cocontinuous in each variable.
 
+*(B′) Duality does not give the lax counterpart (in-house, 2026-12-16).* Record three features of a fibration p : E → S:
+- (i) the variance of its distinguished 1-arrows (cocartesian or cartesian);
+- (ii) the variance of the hom functors Mor_E(x, y) → Mor_S(px, py) (cocartesian or cartesian fibrations);
+- (iii) the Gray order of the cells between maps (lax or oplax).
+
+Gepner–Heine's fibrations have opposite variances in (i) and (ii). By 2607.18418, Thm 1.7.1 (3), a cartesian fibration has cocartesian hom functors and conversely. The kernel's CF-L fibrations have the same pattern. π_a has cartesian hom functors: over α : g ⇒ g′, the 2-cell (α) : (g, θ′ ∘ αf) → (g′, θ′) is the canonical lift of a target. So do the Grothendieck constructions of `scripts/s58/rv_h_strong_cocart.py`, where F(α) : Fg ⇒ Fg′ makes existence over g′ imply existence over g. So CF-L matches Gepner–Heine's *cocartesian* fibrations in (i) and (ii), and only (iii) differs.
+
+How the three non-trivial dualities act (on (ii) for 2-dimensional data, through their effect on 2-cells; on (iii) by AM Prop. A.20–A.23, `conventions.md` §3.3):
+- op reverses 1-cells: (i) flips, (ii) is kept, (iii) swaps.
+- co reverses 2-cells: (i) is kept, (ii) flips, (iii) swaps.
+- ° reverses both: (i) flips, (ii) flips, (iii) is kept.
+
+Only the identity and ° preserve "opposite variances in (i) and (ii)", and both keep (iii). So no duality turns Cor. 1.8.4 (oplax cells, Gepner–Heine fibrations) into a statement about lax cells between fibrations of Gepner–Heine's kind. By AM Remark A.21 there are no other dualities of this kind. The op- and co-duals of Cor. 1.8.4 are statements about lax cells, but between fibrations with equal variances in (i) and (ii), which are not CF-L fibrations. The lax counterpart is therefore a genuinely separate statement and needs a proof, not a dualisation. This narrows S59(a)(B) to that statement, which is outbox Question 2 of `lax-straightening-all-functors.md`. Caveat: (ii) is read for 2-dimensional data. For higher data the hom functors are themselves fibrations of (∞,ω)-categories, and the bookkeeping recurses one dimension down. We expect the parity argument to survive that, but this has not been checked.
+
 **(C) Which maps.** AGH Thm A identifies lax transformations of (∞,2)-functors with the maps of (0,1)-fibrations that preserve cartesian 2-morphisms. The first S58 review's h₀ (over D²) is a map outside that class. So "(∞,2) data, same argument" was wrong, and the spec rows and the outbox prompt were corrected by the check, around maps preserving cartesian cells at every hom level.
 
 **New: at μ = all, descent for all maps follows from DESC-univ (sketch).** For a pseudo colimit S = colim_Γ γ and cocartesian E → S, DESC-univ gives E ≃ colim_x E_x with E_x := γ(x) ×_S E. Hence, for any E′ → S:

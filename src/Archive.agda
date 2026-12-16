@@ -458,3 +458,8 @@ import CaTTExp.Strict.GrayTensor.GlobSends
 import CaTTExp.Strict.GrayTensor.GlobExist
 import CaTTExp.Strict.GrayTensor.GlobExistBim
 import CaTTExp.Strict.GrayTensor.GlobNat
+-- Not imported by any entry point before 2026-12-16; each type-checks on Agda 2.7.0.1.
+import CaTTExp.Surface.BarSeam
+import CaTTExp.Surface.SpanReturn
+import CaTTExp.Surface.SplitCoverReturn
+import CaTTExp.Gray.Collapse

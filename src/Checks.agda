@@ -10,3 +10,5 @@ import CaTTExp.Binder.BrepInitExamples
 -- B.1 over BREP with BrepCoh: composite boundaries (ledger S52 (b3)).
 import CaTTExp.Binder.BrepInitCohExamples
 import CaTTExp.Binder.BrepInitCohComposite
+-- Spec-cited counterexample check (about 2 min); before 2026-12-16 no entry point imported it.
+import CaTTExp.Fibration.PentagonCounterexample

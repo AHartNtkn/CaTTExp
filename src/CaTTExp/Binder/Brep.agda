@@ -4,7 +4,8 @@
 -- interface (CaTTExp.Binder.Signature).
 --
 -- The schema. Over Γ, a bound part Δ (a positive telescope in the sense
--- of CaTTExp.Binder.Init, or empty) and a cone target Φ: a pure diagram
+-- of CaTTExp.Binder.Init, whose operation sources may also be finite
+-- limits of sorts, `positiveK` below; or empty) and a cone target Φ: a pure diagram
 -- context Θ and a substitution θ : Θ over Γ, Δ. Φ(W) is the cone
 -- context Cone(Θ; W)[θ], with the cone shape a parameter `shape` (as in
 -- CaTTExp.Binder.LimHeads). The formers, each carrying Θ:
@@ -181,6 +182,12 @@ pt = P.ε P.▸ P.⋆
 isPt : P.Ctx → Bool
 isPt Θ = Θ P.==Ctx pt
 
+-- The diagram of a lim former (∀ at Θ), for `BrepConstruction`'s
+-- `lim?` when B is BF itself.
+limBF : BF → Maybe P.Ctx
+limBF (brep kAll Θ) = just Θ
+limBF _             = nothing
+
 -- An ill-formed diagram (its arrow mentions a variable out of scope).
 badΘ : P.Ctx
 badΘ = P.ε P.▸ P.arr P.⋆ (P.var 0) (P.var 0)
@@ -192,7 +199,8 @@ badΘ = P.ε P.▸ P.arr P.⋆ (P.var 0) (P.var 0)
 module BrepConstruction (K B : Set)
   (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l)
   (_==B_ : B → B → Bool) (==B-sound : ∀ b c → T (b ==B c) → b ≡ c)
-  (inj : BF → B) (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx) where
+  (inj : BF → B) (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx)
+  (lim? : B → Maybe P.Ctx) where
 
   open Syntax K B
   open PureEmb K B
@@ -204,6 +212,7 @@ module BrepConstruction (K B : Set)
   -- that a leak would be rejected by `shapeOK`, not accepted.
   open ConstructionT K B (λ _ → inj (brep kAll badΘ)) top? (λ _ → false)
     using (𝕊c; positive; sorts; srt; mTm; mTy; tgtOK; okBelow; entryTy;
+           base; marksOKAt; basedOK; goodTy;
            bvPre; bvFrom; ⟪_⟫; allSel; Datum; datum; cylTy)
   import CaTTExp.Binder.Cyl 𝕊c K₁ as Cy
 
@@ -472,10 +481,186 @@ module BrepConstruction (K B : Set)
     (pdropR (P.len Kc ∸ suc (P.len Θ)) Kc P.==Ctx (Θ P.▸ P.⋆))
   ... | nothing = false
 
-  -- Δ is empty or positive.
+  -- Operation sources (spec §9.3; ledger S77(k), seam K-I16). INIT's
+  -- `positive` takes a source that is a sort or mentions no variable
+  -- of Δ. BREP also takes finite limits built from these: a source
+  -- S = lim_{Θ′}(θ′) (∀ at Θ′ with an empty bound part, so its
+  -- telescope is exactly the θ′-tags) whose object components are
+  -- again such sources and whose components at arrows and cells of Θ′
+  -- mention Δ at most through coherences over sorts (identities of X,
+  -- id(id(X)), …: P_n(X), Ar(X) = lim{x y f | X, X, id(X)}), or not at
+  -- all (X × X, X × A). Inside S's telescope the variables of Δ sit
+  -- one binder deeper, so the check runs at a depth d.
+  --
+  -- `lim?` proposes the diagram of a former; the proposal is only
+  -- used after `b ==B inj (brep kAll Θ′)` confirms it, so a wrong
+  -- `lim?` can only reject. With `lim? = λ _ → nothing` this is INIT's
+  -- check (`srcK 0 m S` is then `srcOK m S`).
+  isSortAt : Nat → Nat → Tm → Bool
+  isSortAt d m (bvar e j) = (e ==ℕ d) ∧ (j <ℕ m)
+  isSortAt d m _          = false
+
+  mutual
+    srcK : Nat → Nat → Tm → Bool
+    srcK d m S = (isSortAt d m S ∨ not (mTm d S)) ∨ limSrc d m S
+
+    limSrc : Nat → Nat → Tm → Bool
+    limSrc d m (bnd b zero Tel ⟨⟩) with lim? b
+    ... | just Θ′ = ((b ==B inj (brep kAll Θ′)) ∧ (len Tel ==ℕ P.len Θ′)) ∧ limTel d m Tel
+    ... | nothing = false
+    limSrc d m _ = false
+
+    -- The θ′-tags t →_A t: objects (A = ⋆) are sources, other
+    -- components are coherences over sorts (one binder deeper).
+    limTel : Nat → Nat → Ctx → Bool
+    limTel d m ε                        = true
+    limTel d m (Tel ▸[ _ ] arr ⋆ t _)   = limTel d m Tel ∧ srcK (suc d) m t
+    limTel d m (Tel ▸[ _ ] arr (arr A a b) t _) = limTel d m Tel ∧ natK (suc d) m t
+    limTel d m (Tel ▸[ _ ] ⋆)           = false
+
+    natK : Nat → Nat → Tm → Bool
+    natK d m t = not (mTm d t) ∨ cohK d m t
+
+    cohK : Nat → Nat → Tm → Bool
+    cohK d m (coh _ _ γ) = cohSub d m γ
+    cohK d m _           = false
+
+    cohSub : Nat → Nat → Sub → Bool
+    cohSub d m ⟨⟩       = true
+    cohSub d m (γ ,ₛ t) = cohSub d m γ ∧ (isSortAt d m t ∨ natK d m t)
+
+  okBaseK : Nat → Maybe (Tm × Tm) → Bool
+  okBaseK m nothing        = false
+  okBaseK m (just (S , T)) = srcK 0 m S ∧ tgtOK m T
+
+  posFromK : Nat → Ctx → Bool
+  posFromK m ε             = true
+  posFromK m (Δ ▸[ ms ] A) = posFromK m Δ ∧ marksOKAt m (len Δ) ms ∧ ((len Δ <ℕ m) ∨ okBaseK m (base A))
+
+  -- INIT's `positive`, with these sources.
+  positiveK : Ctx → Bool
+  positiveK Δ = ((0 <ℕ sorts Δ) ∧ posFromK (sorts Δ) Δ) ∧ basedOK Δ
+
+  -- Δ is empty or positive. (The cone rule needs more of Δ: every entry
+  -- good for its cylinders, or an operation whose limit source has an
+  -- action on maps, `okBelowK` below.)
   boundOK : Ctx → Bool
   boundOK ε = true
-  boundOK Δ = positive Δ
+  boundOK Δ = positiveK Δ
+
+  ----------------------------------------------------------------------
+  -- The source action (seam K-I17). The cone rule's model-morphism
+  -- component at an operation o : S → X is a cell o⁻ ; h ⇒ S(h) ; o⁺
+  -- (INIT's cylinder, `Cy.cylTy`, with S(h) for the cylinder of S).
+  -- INIT's cylinders give a binder term no cylinder, so for a limit
+  -- source S = lim_{Θ′}(θ′) the action is built here, as the native
+  -- checker's `src_action` builds it:
+  --
+  --   S(h) = Λ_{S⁻}(c_j)_j : S⁻ → S⁺   (Λ over Θ′),
+  --   c_j  = π_j ; h_k     at an object component X_k,
+  --          π_j ; T(h)    at an object component T that is again a limit
+  --                        mentioning Δ,
+  --          π_j           at a component free of Δ (objects, arrows, cells).
+  --
+  -- The class (`actOK`) is the native one: object components are sorts,
+  -- Δ-free, or again such limits, and the other components are Δ-free
+  -- (the native checker refuses arrows that mention X, e.g. id(X) in
+  -- Ar(X): their cone cells are not built). The cone's side condition
+  -- (`okBelowK`) accepts an operation into a sort with such a source;
+  -- the Λ's own side condition and the kernel's typing of the cone's
+  -- argument context decide the rest.
+
+  shN : Nat → Tm → Tm
+  shN zero    t = t
+  shN (suc n) t = shTm 0 (shN n t)
+
+  -- A confirmed lim occurrence: its diagram and telescope.
+  limOcc : Tm → Maybe (P.Ctx × Ctx)
+  limOcc (bnd b zero Tel ⟨⟩) with lim? b
+  ... | just Θ′ = if (b ==B inj (brep kAll Θ′)) ∧ (len Tel ==ℕ P.len Θ′) then just (Θ′ , Tel) else nothing
+  ... | nothing = nothing
+  limOcc _ = nothing
+
+  mutual
+    actOK : Nat → Nat → Tm → Bool
+    actOK d m S@(bnd b zero Tel ⟨⟩) = is-just (limOcc S) ∧ actTel d m Tel
+    actOK d m _                     = false
+
+    actTel : Nat → Nat → Ctx → Bool
+    actTel d m ε                                = true
+    actTel d m (Tel ▸[ _ ] arr ⋆ t _)           =
+      actTel d m Tel ∧ ((isSortAt (suc d) m t ∨ not (mTm (suc d) t)) ∨ actOK (suc d) m t)
+    actTel d m (Tel ▸[ _ ] arr (arr _ _ _) t _) = actTel d m Tel ∧ not (mTm (suc d) t)
+    actTel d m (Tel ▸[ _ ] ⋆)                   = false
+
+  tagTm : Ty → Tm
+  tagTm (arr _ t _) = t
+  tagTm ⋆           = Cy.junk
+
+  tagsOf : Ctx → List Tm
+  tagsOf ε             = []
+  tagsOf (Tel ▸[ _ ] A) = tagsOf Tel ++ (tagTm A ∷ [])
+
+  telOf : Tm → Ctx
+  telOf (bnd _ _ Tel _) = Tel
+  telOf _               = ε
+
+  -- actTm D d S S⁻ S⁺: S at depth d (its components see Δ as bvar (d+1)),
+  -- S⁻ and S⁺ its two copies (opened by D's mm and mp); the result is
+  -- S(h) : S⁻ → S⁺ at depth d.
+  mutual
+    actTm : Datum → Nat → Tm → Tm → Tm → Tm
+    actTm D d S@(bnd b zero Tel ⟨⟩) S⁻ S⁺ with limOcc S
+    ... | just (Θ′ , _) =
+      bnd (inj (brep kLam Θ′)) 0 (tagAll (telOf S⁺ ▸ tag ⋆ W) bs) ⟨⟩
+      where
+      W : Tm
+      W = shTm 0 S⁻
+      bs : List (Ty × Tm)
+      bs = actBodies D d Θ′ W (telOf W) (tagsOf (telOf S⁺)) Tel (telOf S⁻) (telOf S⁺)
+      tagAll : Ctx → List (Ty × Tm) → Ctx
+      tagAll T []             = T
+      tagAll T ((A , c) ∷ cs) = tagAll (T ▸ tag A c) cs
+    ... | nothing = Cy.junk
+    actTm D d _ S⁻ S⁺ = Cy.junk
+
+    actBodies : Datum → Nat → P.Ctx → Tm → Ctx → List Tm → Ctx → Ctx → Ctx → List (Ty × Tm)
+    actBodies D d Θ′ W L⁻ θs⁺ (Tel ▸[ _ ] A) (T₁ ▸[ _ ] A₁) (T₃ ▸[ _ ] A₃) =
+      bs ++ ((cellTy Θ′ (len Tel) (θs⁺ ++ (W ∷ mapL snd bs)) , actCell D d W π A (tagTm A₁) (tagTm A₃)) ∷ [])
+      where
+      bs : List (Ty × Tm)
+      bs = actBodies D d Θ′ W L⁻ θs⁺ Tel T₁ T₃
+      π : Tm
+      π = bnd (inj (brep kLeg Θ′)) (len Tel) L⁻ ⟨⟩
+    actBodies D d Θ′ W L⁻ θs⁺ _ _ _ = []
+
+    actCell : Datum → Nat → Tm → Tm → Ty → Tm → Tm → Tm
+    actCell D d W π (arr ⋆ (bvar e k) _) t⁻ t⁺ =
+      if e ==ℕ suc d then comp π (arr ⋆ W t⁻) t⁺ (shN (suc d) (Datum.th D k)) else π
+    actCell D d W π (arr ⋆ t@(bnd _ _ _ _) _) t⁻ t⁺ =
+      if mTm (suc d) t then comp π (arr ⋆ W t⁻) t⁺ (actTm D (suc d) t t⁻ t⁺) else π
+    actCell D d W π _ t⁻ t⁺ = π
+
+  -- An operation into a sort whose source is a limit mentioning Δ with
+  -- an action.
+  actEntry : Nat → Ty → Bool
+  actEntry ns (arr ⋆ S T) = (isSortAt 0 ns T ∧ mTm 0 S) ∧ actOK 0 ns S
+  actEntry ns _           = false
+
+  -- INIT's cylinder type, with S(h) at such an operation.
+  cylTyK : Nat → Datum → Tm → Ty → Ty
+  cylTyK ns D t A =
+    if actEntry ns A then arr (Cy.TP D 1 A) (Cy.aT D t A) (bK A) else cylTy D t A
+    where
+    bK : Ty → Tm
+    bK (arr ⋆ S T) = Cy.lwI 0 1 (actTm D 0 S (opTm 0 (Datum.mm D) S) (opTm 0 (Datum.mp D) S))
+                         (opTm 0 (Datum.mm D) S) (opTm 0 (Datum.mp D) t) (opTy 0 (Datum.mp D) A) true
+    bK _ = Cy.junk
+
+  -- `okBelow`, or an operation with a limit source and its action.
+  okBelowK : Nat → Nat → Ctx → Bool
+  okBelowK ns m ε            = true
+  okBelowK ns m (Δ ▸[ _ ] A) = okBelowK ns m Δ ∧ (not (len Δ <ℕ m) ∨ (goodTy allSel A ∨ actEntry ns A))
 
   -- θ's tags have the types of Θ's entries, and objects go to sorts or
   -- to objects free of Δ.
@@ -539,7 +724,7 @@ module BrepConstruction (K B : Set)
       mapOrCell B = B ≈Ty arr ⋆ (snd w) (allTm Θ (Parts.Tθ p))
     etaOK _ = false
   kindOK kEtaI  Θ y p = kindOK kEta Θ y p
-  kindOK kCone  Θ y p = isPt Θ ∧ (y ==ℕ 0) ∧ okBelow (Parts.m p) (Parts.Δ p)
+  kindOK kCone  Θ y p = isPt Θ ∧ (y ==ℕ 0) ∧ okBelowK (sorts (Parts.Δ p)) (Parts.m p) (Parts.Δ p)
   kindOK kConeI Θ y p = kindOK kCone Θ y p
 
   side : BF → Nat → Ctx → Bool
@@ -565,7 +750,7 @@ module BrepConstruction (K B : Set)
 
   morPre2 : Ctx → Nat → Ctx
   morPre2 Δ zero    = ε
-  morPre2 Δ (suc k) = morPre2 Δ k ▸ cylTy (morD2 (len Δ)) (bvar 0 k) (entryTy Δ k)
+  morPre2 Δ (suc k) = morPre2 Δ k ▸ cylTyK (sorts Δ) (morD2 (len Δ)) (bvar 0 k) (entryTy Δ k)
 
   ----------------------------------------------------------------------
   -- Arguments and result types.
@@ -672,8 +857,8 @@ brepSig b shape = record
   ; ty        = ty
   ; Valid     = Valid
   ; valid?    = valid?
-  ; bside     = BrepConstruction.side K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape
-  ; bargs     = BrepConstruction.args K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape
-  ; bres      = BrepConstruction.res K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape
+  ; bside     = BrepConstruction.side K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape limBF
+  ; bargs     = BrepConstruction.args K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape limBF
+  ; bres      = BrepConstruction.res K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape limBF
   }
   where open Base b

@@ -35,7 +35,7 @@ module CaTTExp.Binder.BrepLim
 module L = Syntax K LimF
 open Syntax K BF
 open PureEmb K BF
-open BrepConstruction K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape
+open BrepConstruction K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape limBF
   using (tag)
 
 subList : Sub → List Tm

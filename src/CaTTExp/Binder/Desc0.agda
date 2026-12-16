@@ -107,7 +107,7 @@ module Desc0Construction (K B : Set)
   (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx) where
 
   open Syntax K B
-  open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inO top? shape
+  open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inO top? shape (λ _ → nothing)
     using (tag; untag; lamOf; mapL; allL; lengthL; nth)
   open Des.DesConstruction K B inD using (comp)
   open Equality _==K_ ==K-sound _==B_ ==B-sound using () renaming (_==Ty_ to _≈Ty_; _==Tm_ to _≈Tm_)

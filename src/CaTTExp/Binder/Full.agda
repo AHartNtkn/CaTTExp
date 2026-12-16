@@ -577,7 +577,7 @@ _    ==FB _    = false
 module Sig (base : Base) (shape : P.Ctx → Maybe P.Ctx) where
   open Base base using (K; _==K_; ==K-sound; top?)
 
-  module BC = BrepConstruction K FB _==K_ ==K-sound _==FB_ ==FB-sound bB top? shape
+  module BC = BrepConstruction K FB _==K_ ==K-sound _==FB_ ==FB-sound bB top? shape (λ _ → nothing)
   -- ε, ε⁻, η, η⁻ are inv (FULL-uni, FULL-η): a head-mark clause.
   epsEta : FB → Nat → Bool
   epsEta (fB kEps)  _ = true

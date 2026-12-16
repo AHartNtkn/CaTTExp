@@ -24,10 +24,14 @@
 -- cells only; the full sub-object (all lax cells, which is what
 -- Gepner–Heine's Fun^{oplax,cocart} has) is not that limit.
 --
--- Orientation as in DJLaxCounterexamples: a 1-cell of [D¹, Y] from
--- ζ₁ : x₁ → y₁ to ζ₂ : x₂ → y₂ is (u, ū, Σ : ū ∘ ζ₁ ⇒ ζ₂ ∘ u); the
--- naturality cell of a lax transformation c : F ⇒ G at V : p → q is
--- G V ∘ c_p ⇒ c_q ∘ F V.  No postulates.
+-- Orientation.  One convention throughout: the naturality cell of a
+-- lax transformation c : F ⇒ G at V : p → q is G V ∘ c_p ⇒ c_q ∘ F V,
+-- and a 1-cell of [D¹, Y] = Fun_lax(D¹, Y) from ζ₁ : x₁ → y₁ to
+-- ζ₂ : x₂ → y₂ is such a transformation read at the generating arrow:
+-- (u, ū, Σ : ζ₂ ∘ u ⇒ ū ∘ ζ₁).  (The header of DJLaxCounterexamples
+-- writes the square filler the other way round; the two readings are
+-- mirror images and every statement here holds in both, since
+-- restrict-pseudo proves an equality.)  No postulates.
 ------------------------------------------------------------------------
 module CaTTExp.Descent.FullSubInvArrows where
 
@@ -64,7 +68,8 @@ module Restrict (Y : PosCat) where
   open JTr
 
   -- Its restriction along u is the square (ca, cb, nu) of [D¹, Y] from
-  -- u F to u G.  Its filler is invertible: cb ∘ u F ≤ u G ∘ ca as well.
+  -- u F to u G (filler nu : u G ∘ ca ⇒ cb ∘ u F).  The filler is
+  -- invertible: cb ∘ u F ≤ u G ∘ ca as well, from the cell at v.
   restrict-pseudo : ∀ {F G} (c : JTr F G) → u G ∘ ca c ≡ cb c ∘ u F
   restrict-pseudo {F} {G} c = le-anti (nu c) back
     where
@@ -153,20 +158,21 @@ Wk = record
     wr h rfl = rfl
     wr i0 fg = fg
 
--- A 1-cell of [D¹, Wk] from 1₀ to 1₁: (u, ū, Σ : ū ∘ 1₀ ⇒ 1₁ ∘ u).
+-- A 1-cell of [D¹, Wk] from 1₀ to 1₁: (u, ū, Σ : 1₁ ∘ u ⇒ ū ∘ 1₀),
+-- the same orientation as JTr.nu.
 record Sq : Set where
   field
     u ū : H o0 o1
-    Σc  : Le (ū ∙ i0) (i1 ∙ u)
+    Σc  : Le (i1 ∙ u) (ū ∙ i0)
 open Sq
 
 -- Both endpoints are invertible arrows (identities), so this square is
 -- a 1-cell of the full sub-object on invertible arrows.  Its filler
 -- f ⇒ g is not invertible.
 lax-sq : Sq
-lax-sq = record { u = g ; ū = f ; Σc = fg }
+lax-sq = record { u = f ; ū = g ; Σc = fg }
 
-full-has-lax : ¬ (ū lax-sq ∙ i0 ≡ i1 ∙ u lax-sq)
+full-has-lax : ¬ (i1 ∙ u lax-sq ≡ ū lax-sq ∙ i0)
 full-has-lax ()
 
 -- Hence it is not the restriction of a 1-cell of [J, Wk] between the
@@ -181,5 +187,10 @@ const1 = record { a = o1 ; b = o1 ; u = i1 ; v = i1 ; vu = refl ; uv = refl }
 not-from-J : (c : RW.JTr const0 const1)
            → RW.JTr.ca c ≡ u lax-sq → RW.JTr.cb c ≡ ū lax-sq → ⊥
 not-from-J c pa pb =
-  full-has-lax (sym (trans (sym (cong (i1 ∙_) pa))
-                     (trans (RW.restrict-pseudo c) (cong (_∙ i0) pb))))
+  full-has-lax (trans (cong (i1 ∙_) (sym pa))
+               (trans (RW.restrict-pseudo c) (cong (_∙ i0) pb)))
+
+-- The lax naturality at u alone does not exclude it: (f, g) satisfies
+-- the type of JTr.nu.  It is the cell at the inverse v that does.
+nu-ok : Le (i1 ∙ u lax-sq) (ū lax-sq ∙ i0)
+nu-ok = Σc lax-sq

@@ -1,7 +1,7 @@
 -- Vignette 14. Limits over 2-dimensional diagrams (finding K8): formation,
 -- cones and legs. A cone component over a diagram 2-cell α : u ⇒ v over
 -- x → y is a 3-cell P(v) ⇛ P(u) · (c_x ◃ θα) (spec §5.4.1), where P extends
--- the cone to paths (§5.4.2): P(f ; g) = P(g) · (P(f) ▹ θg) · assoc and
+-- the cone to paths (§5.4.2), as Agda's ConeT.P: P(f ; g) = (P(g) · (P(f) ▹ θg)) · assoc, and
 -- P(id) = ru'. Each 2-dimensional base gets a ⊢hpol report (Q4.1 C): the
 -- report never changes a verdict.
 import "prelude.ktt"
@@ -28,7 +28,7 @@ let mulb {A : *} (e : A -> A) (mu : comp(e, e) -> e)
   := Lim{ (x : *) (f : x -> x) (m : comp(f, f) -> f) | A, e, mu }
 check "the leg at μ goes through P(f ; f)" {A : *} (e : A -> A) (mu : comp(e, e) -> e)
   : pi(mulb(e, mu); f)
-    -> vcomp(vcomp3(pi(mulb(e, mu); f), whiskR(pi(mulb(e, mu); f), e), assoc(pi(mulb(e, mu); x), e, e)),
+    -> vcomp(vcomp(vcomp(pi(mulb(e, mu); f), whiskR(pi(mulb(e, mu); f), e)), assoc(pi(mulb(e, mu); x), e, e)),
              whiskL(pi(mulb(e, mu); x), mu))
   := pi(mulb(e, mu); m)
 

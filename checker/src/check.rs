@@ -1542,7 +1542,8 @@ impl Checker {
 
     /// P(u) of spec §5.4.2 for a path u of the diagram, given the cone's
     /// components c over the diagram θ: a 2-cell c_y ⇒ c_x ; θ(u).
-    /// P(f) = c_f; P(id_x) = ru'(c_x); P(f ; g) = P(g) · (P(f) ▹ θg) · assoc.
+    /// P(f) = c_f; P(id_x) = ru'(c_x); P(f ; g) = (P(g) · (P(f) ▹ θg)) · assoc,
+    /// as `ConeT.P` in `Cones.agda`.
     fn cone_path(&mut self, u: TmId, c: &[TmId], th: &[TmId]) -> R<TmId> {
         match self.st.tmd(u).clone() {
             Tm::Lvl(i) => Ok(c[i as usize]),
@@ -1565,7 +1566,9 @@ impl Checker {
                 let (_, _, oy) = { let t = self.infer(tf)?; self.arr_parts(t, "cone")? };
                 let (_, _, oz) = { let t = self.infer(tg)?; self.arr_parts(t, "cone")? };
                 let asc = self.st.tm(Tm::Coh(a, vec![w, ox, x, oy, tf, oz, tg]));
-                self.comp3(pg, wr, asc)
+                // bracketed as Agda's ConeT.P (Cones.agda): (P g ∗₁ (P f ∗₀ g)) ∗₁ a1L
+                let l = self.comp(pg, wr)?;
+                self.comp(l, asc)
             }
             _ => Err("internal: not a diagram path".into()),
         }

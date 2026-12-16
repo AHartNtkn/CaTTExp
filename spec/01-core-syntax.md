@@ -38,6 +38,8 @@ Terms          t, u ::= … | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, 
 
 **Binders (FULL).** The second binding former, FULL (chapter 6, §6.8), forms the full sub-object of an object on the points where a given term has given marks (FULL-inv: a cell is `inv`). Its premise binds one point variable.
 
+**Binders (SUB).** The third binding former, SUB (chapter 6, §6.9), forms the wide sub-object of an object on the cells that carry given marks at each level (the groupoid core: `inv` at every level). Its premises bind a generic cell of each restricted level, and for an `inv` tail a generic object X with a cell of 𝒦(X, W).
+
 **Status.** Agda-checked: raw syntax and substitution, `CaTTExp.Syntax` (de Bruijn levels, so extending a context never renames); with binders, `CaTTExp.Binder.Syntax` (locally nameless) and `CaTTExp.Binder.Subst`. BREP's formers are an instance of the generic binder interface, `CaTTExp.Binder.Brep` (∀ and π for every diagram Θ, Λ at dimension 0 for every Θ; for the one-object diagram also Λ on cells, β, η and the cone rule), with comparison cells at general diagrams of dimension ≤ 1, the inverse laws and the coherence clauses (C1)–(C3) at the one-object diagram in `CaTTExp.Binder.BrepCoh`. INIT's formers (`CaTTExp.Binder.Init`, with laws in `InitLaws`) and the limit heads (`CaTTExp.Binder.LimHeads`) translate into BREP terms with their stated types, checked on examples (`Binder/BrepInit`, `BrepInitExamples`, `BrepInitCohExamples`, `Binder/BrepLim`). Open (ledger S52(b1), (b2′), (b3), (b5′)): BinderLaws (substitution stability) for BREP's interfaces, cones over diagrams of dimension ≥ 2, uni_y, and the clauses (C1)–(C4) at a general diagram. The positivity check covers the fragment whose sources are X or X-free and whose targets are X or ⊤ (ledger S26f). **Source:** `notes/agda-sketch-findings.md` "What is formalized"; `notes/binder-representability.md` §1–2.
 
 ## 1.2 Judgments
@@ -149,7 +151,7 @@ where Var(t : A) is the set of variables of t and of the terms in A.
 
 A signature 𝕊 is a set of operation heads with decidable equality, an arity context Γ_h and a type A_h over it for each, and a decidable validity predicate `Valid(h)`. Constants are the heads with empty arity. Pure CaTT is the empty signature.
 
-Later chapters extend the kernel by adding heads, families of heads indexed by syntax, inductive judgments in the style of `⊢ps`, and two binding formers: BREP (§9.3) and FULL (§6.8, full sub-objects on a mark property of points). They add no new definitional equalities. The heads they add:
+Later chapters extend the kernel by adding heads, families of heads indexed by syntax, inductive judgments in the style of `⊢ps`, and three binding formers: BREP (§9.3), FULL (§6.8, full sub-objects on a mark property of points) and SUB (§6.9, wide sub-objects on mark properties of cells). They add no new definitional equalities. The heads they add:
 
 | Chapter | Head | Arity context Γ_h | Type A_h |
 |---|---|---|---|
@@ -164,7 +166,7 @@ DESC (chapter 9, §9.2) is in this form: its premises are the computed context D
 
 A use such as Θ ⊢ uni^w_{Γ,n}[σ] with σ : Horn_n(Γ, γ; c) in chapter 6 is h[σ′] with σ′ = (γ, c, σ) : H_n(Γ), the diagram and the horn data packed into one substitution.
 
-A fourth kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds an object variable in a premise and forms an object or a cell from it, with its universal property witnessed by cells. The kernel has two: BREP (chapter 9, §9.3), whose object ∀Δ.Φ binds the sorts and variables of a positive context Δ, and FULL (chapter 6, §6.8), which binds one point variable. Its syntax is given in §1.1 (binders), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
+A fourth kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds an object variable in a premise and forms an object or a cell from it, with its universal property witnessed by cells. The kernel has three: BREP (chapter 9, §9.3), whose object ∀Δ.Φ binds the sorts and variables of a positive context Δ, FULL (chapter 6, §6.8), which binds one point variable, and SUB (chapter 6, §6.9), which binds generic cells (its binder syntax is not yet in `CaTTExp.Binder.*`, ledger S64(c⁗)(ii′)). Its syntax is given in §1.1 (binders), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
 
 The signature is closed to users. Every head is a kernel former that comes with its rules and an interpretation in the reference model 𝒦, so a user cannot assert that something exists. A development's assumptions are context variables: a derivation in Γ is a hypothetical statement, valid for every instance of Γ, and asserts nothing (ledger S28).
 

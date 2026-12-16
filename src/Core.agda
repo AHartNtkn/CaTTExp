@@ -254,6 +254,7 @@ import CaTTExp.Descent.DJCocartLaxSlice
 import CaTTExp.Descent.FullSubInvArrows
 import CaTTExp.Descent.InvNotMarkedCotensor
 import CaTTExp.Descent.FullSemantic
+import CaTTExp.Descent.WideSemantic
 import CaTTExp.Descent.DJSecStrong
 import CaTTExp.Descent.LaxAdjSwallowtail
 import CaTTExp.HIT.LaxRec

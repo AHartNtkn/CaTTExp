@@ -229,9 +229,18 @@ fail "… not for a lax step" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> 
   (p : k -> comp(u, F)) (q : k -> comp(v, G)) (s : k -> k2) (s2 : k2 -> k)
   : Lam(lcospan(F, G); W; u, k, v, p, q) -> Lam(lcospan(F, G); W; u, k2, v, vcomp(s2, p), vcomp(s2, q)) := rw(s)
 let chain {A B C : *} (F : A -> B) (G : B -> C) := Lim{ (a b c : *) (f : a -> b) (g : b -> c) | A, B, C, F, G }
-fail "a middle leg of a lax chain does not move" (W A B C : *) (F : A -> B) (G : B -> C) (u : W -> A) (k k2 : W -> B) (v : W -> C)
+-- an object with arrows both ways (S75(e″)): with the source known, the arrow
+-- into it gets the leg inv_r(s) ; c_j and the component from the inverse law
+-- inv_l(inv_ρ(s)) : id ⇛ s · inv_r(s); with the target known, the inverse step
+check "middle leg, invertible step" (W A B C : *) (F : A -> B) (G : B -> C) (u : W -> A) (k k2 : W -> B) (v : W -> C)
   (p : k -> comp(u, F)) (q : v -> comp(k, G)) (s : k -> k2)^inv
-  : Lam(chain(F, G); W; u, k, v, p, q) -> Lam(chain(F, G); W; u, k2, v, vcomp(inv_l(s), p), vcomp(q, whiskR(s, G))) := rw(s)
+  : Lam(chain(F, G); W; u, k, v, p, q) -> Lam(chain(F, G); W; u, k2, v, vcomp(inv_r(s), p), vcomp(q, whiskR(s, G))) := rw(s)
+check "middle leg, into the target" (W A B C : *) (F : A -> B) (G : B -> C) (u : W -> A) (k k2 : W -> B) (v : W -> C)
+  (p : k2 -> comp(u, F)) (q : v -> comp(k2, G)) (s : k -> k2)^inv
+  : Lam(chain(F, G); W; u, k, v, vcomp(inv_r(inv_l(s)), p), vcomp(q, whiskR(inv_l(s), G))) -> Lam(chain(F, G); W; u, k2, v, p, q) := rw(s)
+fail "middle leg, lax step" (W A B C : *) (F : A -> B) (G : B -> C) (u : W -> A) (k k2 : W -> B) (v : W -> C)
+  (p : k -> comp(u, F)) (q : v -> comp(k, G)) (s : k -> k2) (s2 : k2 -> k)
+  : Lam(chain(F, G); W; u, k, v, p, q) -> Lam(chain(F, G); W; u, k2, v, vcomp(s2, p), vcomp(q, whiskR(s, G))) := rw(s)
 
 -- inside the model of a rec: the cone of the identity of the carrier, whose
 -- structure cells the kernel asks to be inv (a strong model morphism)
@@ -240,6 +249,13 @@ check "inside a model, inside a composite" (m m2 n : top -> N) (e : m -> m2) : c
 check "inside a model, backwards" (m m2 : top -> N) (e : m2 -> m) : add(m) -> add(m2) := rw(rev(e))
 check "inside a model: a structure map" (A : *) (a : top -> A) (f g : A -> A) (e : f -> g)^inv : rec(N; A, a, f) -> rec(N; A, a, g) := rw(e)
 fail "… not for a lax step (the cone needs strong morphisms)" (A : *) (a : top -> A) (f g : A -> A) (e : f -> g) : rec(N; A, a, f) -> rec(N; A, a, g) := rw(e)
+
+-- models with cell variables: the components there are computed as in the
+-- cone rule; a 3-cell can rewrite a cell entry
+let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
+let D1 := Mu{ (X : *) (s t : top -> X) (a : s -> t) }
+check "inside a model with a cell variable: at the loop" (A : *) (x : top -> A) (m m2 : x -> x) (e : m -> m2)^inv : rec(S; A, x, m) -> rec(S; A, x, m2) := rw(e)
+fail "… at a point under a cell variable (its entry would have to move too)" (A : *) (x y t : top -> A) (e : x -> y)^inv (a : y -> t) : rec(D1; A, x, t, vcomp(e, a)) -> rec(D1; A, y, t, a) := rw(e)
 
 -- negative controls
 fail "a cell that occurs nowhere" (m n : top -> N) : comp(succ, add(m)) -> comp(add(m), succ) := rw(add_z(n))

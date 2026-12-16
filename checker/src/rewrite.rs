@@ -266,16 +266,59 @@ impl Checker {
             Brep::Mu(d) => d,
             _ => return Err("not an initial model".into()),
         };
+        // a point moved under a cell variable changes that variable's type:
+        // its entry would have to move too (not built yet, S75(e″))
+        for (m, side) in [(sg, "source"), (ta, "target")] {
+            if let Err(e) = self.check_model(b, m) {
+                return Err(format!(
+                    "the {} model is not a model ({}): cell variables at that operation depend on it and would have to move too, which rw does not build",
+                    side, e
+                ));
+            }
+        }
         let a = sg[0];
         let h = self.id(a)?;
         let xv = self.brep_gens[&b][0];
-        let mut cells = vec![];
+        let mut cells: Vec<TmId> = vec![];
+        let mut src_x: Vec<Option<TmId>> = vec![None; delta.len()];
+        let gt = self.gens_tm(b)?;
         for j in 1..delta.len() {
-            let gt = self.gens_tm(b)?;
             let opened = self.st.open_ty(delta[j].ty, &gt);
-            match self.st.tyd(opened).clone() {
-                Ty::Arr(ba, _, _) if ba == self.st.star => {}
-                _ => return Err("the model has cell variables, which this producer does not handle".into()),
+            let Ty::Arr(ba, ox, oy) = self.st.tyd(opened).clone() else { return Err("unexpected entry of Δ".into()) };
+            if ba != self.st.star {
+                // a cell variable l : x ⇒ y between earlier operations: the
+                // component (σ_l ▹ h) ; c_y ⇛ c_x ; τ_l (h ◃ τ_l when the
+                // source mentions X), as in the cone rule
+                let idx = |v: TmId| gt.iter().position(|g| *g == v);
+                let (xi, yi) = match (idx(ox), idx(oy)) {
+                    (Some(xi), Some(yi)) if xi >= 1 && yi >= 1 && xi < j && yi < j => (xi, yi),
+                    _ => return Err("a cell variable of the model is not between earlier operations".into()),
+                };
+                let wr = self.whisk_r(sg[j], h)?;
+                let l = self.comp(wr, cells[yi - 1])?;
+                let tl = match src_x[xi] {
+                    Some(sh) => self.whisk_l(sh, ta[j])?,
+                    None => ta[j],
+                };
+                let r = self.comp(cells[xi - 1], tl)?;
+                let base = self.infer(l)?;
+                let want = self.st.arr(base, l, r);
+                let mut lems = vec![];
+                // σ_l ▹ id is σ_l up to a coherence over σ_l alone
+                let tw = self.infer(wr)?;
+                let gw = self.st.arr(tw, wr, sg[j]);
+                if let Ok(cw) = self.fill(gw) {
+                    lems.push(Lemma { label: "unit".into(), cell: cw, metas: vec![], shown: vec![], nth: None, rev: false });
+                }
+                if j == k {
+                    lems.push(Lemma { label: "step".into(), cell: st.cell, metas: vec![], shown: vec![], nth: None, rev: false });
+                }
+                let c = match self.fill(want) {
+                    Ok(t) if j != k => t,
+                    _ => self.rewrite(want, &lems).map_err(|e| format!("the structure cell at cell variable {} is not built: {}", j, e))?.0,
+                };
+                cells.push(c);
+                continue;
             }
             let (_, src) = self.op_source(b, delta[j].ty)?;
             let l = self.comp(sg[j], h)?;
@@ -284,6 +327,7 @@ impl Checker {
                 ma.insert(xv, a);
                 let sa = self.st.subst_tm(src, &ma, &mut HashMap::new());
                 let sh = self.src_action(src, xv, a, a, h)?;
+                src_x[j] = Some(sh);
                 (self.map_ty(sa, a), self.comp(sh, ta[j])?)
             } else {
                 (self.map_ty(src, a), ta[j])
@@ -492,7 +536,9 @@ impl Checker {
         let only_lim = self.st.ty_dim(lb) == dim + 1 && dim == 1 && {
             let mut lams = vec![];
             self.lam_nodes(cur, &mut lams, &mut Default::default());
-            lams.iter().any(|l| matches!(self.st.tmd(*l), Tm::Lam(bb, _, _) if matches!(self.st.breps.get(*bb), Brep::Lim(..))))
+            let mut recs = vec![];
+            self.rec_nodes(cur, &mut recs, &mut Default::default());
+            lams.iter().any(|l| matches!(self.st.tmd(*l), Tm::Lam(bb, _, _) if matches!(self.st.breps.get(*bb), Brep::Lim(..)))) || !recs.is_empty()
         };
         if self.st.ty_dim(lb) != dim && !only_lim {
             return Err(format!(
@@ -840,7 +886,7 @@ impl Checker {
             }
         }
         // (c′) inside the model of a rec (S75(e′)), through the cone rule
-        if dim == 1 && !only_lim && found.len() < limit {
+        if dim == 1 && found.len() < limit {
             let mut recs = vec![];
             self.rec_nodes(cur, &mut recs, &mut Default::default());
             for rn in recs {
@@ -1157,20 +1203,39 @@ impl Checker {
                 }
             }
             if easy > 0 && hard > 0 {
-                return Err("the object is the source of one arrow and the target of another: a lax step extends the cone in neither direction, and for an invertible step the component needs the inverse law of the step (DES), which rw does not build".into());
+                // arrows both ways (S75(e″)): with the source known, an arrow
+                // into the object gets the leg inv_r(s) ; c_j and the
+                // component from inv_l(inv_ρ(s)) : id ⇛ s · inv_r(s); with the
+                // target known, the same for the inverse step, inverted
+                let lax = "the object is the source of one arrow and the target of another, so a step that is not invertible extends the cone in neither direction";
+                if known_src {
+                    let ir = self.st.tm(Tm::Des(DesKind::R, st.cell));
+                    self.infer(ir).map_err(|e| format!("{}: {}", lax, e))?;
+                    let rho = self.st.tm(Tm::Des(DesKind::Rho, st.cell));
+                    let e = self.st.tm(Tm::Des(DesKind::L, rho));
+                    self.infer(e).map_err(|e| format!("{}: {}", lax, e))?;
+                    return self.lim_lamc_easy(bb, w, es, th, c, k, st, true, &ends, Some((ir, e)));
+                }
+                let inv = self.st.tm(Tm::Des(DesKind::L, st.cell));
+                self.infer(inv).map_err(|e| format!("{}: {}", lax, e))?;
+                let rs = Step { cell: inv, from: st.to, to: st.from, how: String::new(), inst: st.inst };
+                let (lc, a, b2) = self.lim_lamc(bb, w, es, th, c, k, &rs, true)?;
+                let d = self.st.tm(Tm::Des(DesKind::L, lc));
+                self.infer(d).map_err(|e| format!("Λ on cells of the inverse step is not invertible: {}", e))?;
+                return Ok((d, b2, a));
             }
             if hard > 0 {
                 // build the reverse for the inverse step, then invert it
                 let inv = self.st.tm(Tm::Des(DesKind::L, st.cell));
                 self.infer(inv).map_err(|e| format!("the cone extends only the other way, and the step is not invertible: {}", e))?;
                 let rs = Step { cell: inv, from: st.to, to: st.from, how: String::new(), inst: st.inst };
-                let (lc, a, b2) = self.lim_lamc_easy(bb, w, es, th, c, k, &rs, !known_src, &ends)?;
+                let (lc, a, b2) = self.lim_lamc_easy(bb, w, es, th, c, k, &rs, !known_src, &ends, None)?;
                 let d = self.st.tm(Tm::Des(DesKind::L, lc));
                 self.infer(d).map_err(|e| format!("Λ on cells of the inverse step is not invertible: {}", e))?;
                 return Ok((d, b2, a));
             }
         }
-        self.lim_lamc_easy(bb, w, es, th, c, k, st, known_src, &ends)
+        self.lim_lamc_easy(bb, w, es, th, c, k, st, known_src, &ends, None)
     }
 
     fn lim_lamc_easy(
@@ -1184,6 +1249,7 @@ impl Checker {
         st: &Step,
         known_src: bool,
         ends: &[Option<(usize, usize)>],
+        back: Option<(TmId, TmId)>,
     ) -> R<(TmId, TmId, TmId)> {
         let n = c.len();
         let mut c1 = c.to_vec();
@@ -1204,6 +1270,10 @@ impl Checker {
                         c2[j] = self.comp(c[j], wr)?;
                     } else if !known_src && y == k {
                         c1[j] = self.comp(st.cell, c[j])?;
+                    } else if known_src && y == k {
+                        if let Some((ir, _)) = back {
+                            c2[j] = self.comp(ir, c[j])?;
+                        }
                     }
                 }
             }
@@ -1227,7 +1297,11 @@ impl Checker {
                         lems.push(Lemma { label: "whisker-unit".into(), cell: cw, metas: vec![], shown: vec![], nth: None, rev: false });
                     }
                 }
-                m[j] = if j == k {
+                let into_k = ends[k].is_none() && known_src && y == k && x != k;
+                m[j] = if let (true, Some((_, e))) = (into_k, back) {
+                    lems.push(Lemma { label: "inverse law".into(), cell: e, metas: vec![], shown: vec![], nth: None, rev: false });
+                    self.rewrite(want, &lems).map_err(|e| format!("the component at arrow leg {} (inverse law) is not built: {}", j + 1, e))?.0
+                } else if j == k {
                     lems.push(Lemma { label: "step".into(), cell: st.cell, metas: vec![], shown: vec![], nth: None, rev: false });
                     self.rewrite(want, &lems).map_err(|e| format!("the component at the arrow leg is not built: {}", e))?.0
                 } else {

@@ -1,6 +1,6 @@
 # S52(b4): type preservation of the INIT → BREP translation
 
-Owner: thread "Encode BREP β on cells and telescopes". Status (2026-12-16): step 1 is proved in Agda for μ, η, rec, rec_y and uni at map-only telescopes (`Binder/BrepInitSubst`). For uni_y it is reduced to a scoping fact (`Binder/BrepUniYTrSubst`). Step 2 has not started.
+Owner: thread "Encode BREP β on cells and telescopes". Status (2026-12-16): step 1 is proved in Agda for μ, η, rec, rec_y and uni at map-only telescopes (`Binder/BrepInitSubst`). For uni_y it is reduced to a scoping fact (`Binder/BrepUniYTrSubst`). Step 2 is done for μ and rec (`Binder/BrepInitTP`, below); η, rec_y, uni and uni_y are open.
 
 ## Statement
 
@@ -31,6 +31,16 @@ The proof is by induction on the INIT derivation.
 ## Agda plan
 
 The work goes into `Binder/BrepInitTP.agda`. The proofs construct typing derivations (`TypingWith`) directly, not by running the checker, so that Δ can stay abstract. Order: step 1, then μ, η, rec, then rec_y, then uni, then uni_y. Each lemma's statement is checked against the compiled examples before its proof starts.
+
+## Step 2: status
+
+`Binder/BrepInitTP` (over BrepCoh's signature `cohSig b shape`, any base, cone shape, coh side condition and mark judgment; no postulates) builds typing derivations of `TypingWith`:
+
+- **μ** (`allX-wf`): Γ ⊢ ∀Δ.X_k : ⋆, from: Δ scoped in Γ and locally closed, Γ ⧺ openTel Δ well-formed, the cone shape valid at pt, Δ positive, k a sort of Δ with entry type ⋆. With `allX-side`, `allX-args`, `allX-res`: ∀'s side condition holds, it takes no arguments, and its type is ⋆.
+- **rec** (`legX-wf`): Γ ⊢ π_σ : (cell 0 of the cone over pt at (X_k, ∀Δ.X_k))[σ], from the same facts, the shape having a cell, and Γ ⊢ σ : Δ as arguments. At `coneShape` (`Binder/BrepInitTPCone`) the shape facts hold by computation and cell 0 at (X, L) is L → X (`cell0`), which at σ computes to ∀Δ.X_k → σ_k (checked by refl at an example by the reviewer, not stated in the repo for every Δ).
+- `AtBrepInit`: the terms are BrepInit's own `allX` and `legX`, by definition.
+
+The hypotheses are BREP-side facts about tr Δ. Getting them from INIT's premises (tr preserves positivity, sorts, and context formation) is the structural part (proof plan step 1, second bullet), not done yet. The remaining formers need typing inside the opened telescope (W = ∀Δ.X_j and the body π_j ; o live in Γ ⧺ openTel Δ), which needs weakening for BrepCoh's signature, i.e. BinderLaws for BrepCoh (S52(b1′), owned by the thread "Encode BREP at general diagrams and its inverse laws"). Plan: state those lemmas over a BinderLaws hypothesis, so TP is conditional on (b1′) exactly where weakening is used.
 
 ## Beyond map-only
 

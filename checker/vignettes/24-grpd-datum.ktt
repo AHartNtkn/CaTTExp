@@ -77,10 +77,10 @@ check "l is inv" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(
 check "θ⁻ʳ : g ⇒ f" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : g -> f := thr(C, W, s, e, f, g, th)
 check "r : θ ; θ⁻ʳ ⇛ 1" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : vcomp(th, thr(C, W, s, e, f, g, th)) -> id2(f) := rcell(C, W, s, e, f, g, th)
 check "r is inv" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : id2(f) -> vcomp(th, thr(C, W, s, e, f, g, th)) := inv_l(rcell(C, W, s, e, f, g, th))
-
+-- negative controls (line 82 is positive: found by the native↔Agda cross-check)
 -- negative controls
 fail "θ itself is not bare-inv: there is no grpd atom on C" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : g -> f := inv_l(th)
-fail "θ ▹ (s ; ι) is not bare-inv (its 0-target is C)" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g)
+check "θ ▹ (s ; ι) is inv: the tail's use rule reads a whisker by a composite ending in ι" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g)
   : comp(g, comp(s, iota(Core(C)))) -> comp(f, comp(s, iota(Core(C)))) := inv_l(whiskR(th, comp(s, iota(Core(C)))))
 fail "without ε inv the Gray cell is directed" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C)) (f g : W -> C) (th : f -> g)
   : alpha_first(th, e) -> beta_first(th, e) := inv_l(ich(th, e))

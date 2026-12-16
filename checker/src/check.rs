@@ -2457,17 +2457,62 @@ impl Checker {
         Ok(found)
     }
 
-    /// (SUB-mark) as a term hook: t = θ ▹ ι_S for a 2-cell θ between points
-    /// ⊤ → S with S = Sub(L; [ms₁]; τ): returns ms₁.
+    /// v = ι_S, or a composite u ; v′ (comp0, right-nested) with v′ such a
+    /// map: S's level count, level-1 marks and tail (Agda's
+    /// `orElse (isIotaS v) (endsIn isIotaS v)`).
+    fn ends_in_sub_iota(&self, v: TmId) -> Option<(u32, Marks, bool)> {
+        let mut v = v;
+        for _ in 0..64 {
+            match self.st.tmd(v).clone() {
+                Tm::Cm(Cmp::Iota, a, None) => {
+                    if let Tm::Cm(Cmp::Sub(n, ms, tail), _, _) = self.st.tmd(a[0]).clone() {
+                        return Some((n as u32, ms, tail));
+                    }
+                    return None;
+                }
+                Tm::Coh(h, g) if h == self.canon["comp0"] => v = g[4],
+                _ => return None,
+            }
+        }
+        None
+    }
+
+    /// The marks of a whisker θ ▹ v of a level-1 cell θ over maps D → –,
+    /// v ending in ι_S: ms₁ when n ≥ 1 and D = ⊤ (SUB-mark), inv when
+    /// n = 0 and τ = inv (the tail's use rule: θ ▹ u is a cell into S
+    /// above level n, inv by (SUB-tail), and whiskering keeps inv).
+    fn sub_level1(&mut self, d: TmId, s: (u32, Marks, bool)) -> Option<Marks> {
+        let (n, ms, tail) = s;
+        if n >= 1 {
+            let top = self.top_obj();
+            if d == top {
+                return Some(ms);
+            }
+            None
+        } else if tail {
+            Some(Marks { inv: true, ..Marks::default() })
+        } else {
+            None
+        }
+    }
+
+    /// (SUB-mark) and the tail's use rule as a term hook, as Agda's
+    /// `Binder/Sub.subMarksOf`: t = θ ▹ v for a 2-cell θ and v ending in
+    /// ι_S, and the left whisker t = x ▹ (θ ▹ v), which has the marks of
+    /// (x ▹ θ) ▹ v (pre- and postcomposition commute in Fun_lax).
     fn sub_mark(&mut self, t: TmId) -> R<Option<Marks>> {
         if let Tm::Coh(h, g) = self.st.tmd(t).clone() {
             if h == self.canon["whiskR"] {
                 // [x, y, f, g, a, z, h]
-                if let Tm::Cm(Cmp::Iota, a, None) = self.st.tmd(g[6]).clone() {
-                    if let Tm::Cm(Cmp::Sub(n, ms, _), _, _) = self.st.tmd(a[0]).clone() {
-                        let top = self.top_obj();
-                        if n >= 1 && g[0] == top {
-                            return Ok(Some(ms));
+                if let Some(s) = self.ends_in_sub_iota(g[6]) {
+                    return Ok(self.sub_level1(g[0], s));
+                }
+            } else if h == self.canon["whiskL"] {
+                // [x, y, f, z, g, h, a] with a = θ ▹ v
+                if let Tm::Coh(h2, g2) = self.st.tmd(g[6]).clone() {
+                    if h2 == self.canon["whiskR"] {
+                        if let Some(s) = self.ends_in_sub_iota(g2[6]) {
+                            return Ok(self.sub_level1(g[0], s));
                         }
                     }
                 }

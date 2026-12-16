@@ -381,3 +381,5 @@ import CaTTExp.Binder.InitDesG
 import CaTTExp.Binder.InitDesGExamples
 import CaTTExp.Gray.MarksBGExamples
 import CaTTExp.Gray.MarksGSaturation
+import CaTTExp.Opaque.Conservative
+import CaTTExp.Opaque.Example

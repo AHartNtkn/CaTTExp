@@ -1,0 +1,24 @@
+-- Addition on ℕ behind a seal, implementation 2: the recursor precomposed
+-- with the generic leg, add(m) := gen ; rec(N; N, m, succ). A different
+-- term of the same type, so every defining cell has a different proof.
+-- The interface (names, parameters, types) is the one of add-v1.ktt.
+import "nat-base.ktt"
+
+seal Add
+let add (m : top -> N) : N -> N := comp(gen, rec(N; N, m, succ))
+let add_z (m : top -> N) : comp(zero, add(m)) -> m
+  := vcomp3(assoc'(zero, gen, rec(N; N, m, succ)),
+            whiskR(beta(N; N, zero, succ; top; z), rec(N; N, m, succ)),
+            beta(N; N, m, succ; top; z))
+let add_s (m : top -> N) : comp(succ, add(m)) -> comp(add(m), succ)
+  := vcomp(vcomp3(assoc'(succ, gen, rec(N; N, m, succ)),
+                  whiskR(beta(N; N, zero, succ; N; comp(rec(N; X, z, s), s)), rec(N; N, m, succ)),
+                  assoc(gen, succ, rec(N; N, m, succ))),
+           vcomp(whiskL(gen, beta(N; N, m, succ; N; comp(rec(N; X, z, s), s))),
+                 assoc'(gen, rec(N; N, m, succ), succ)))
+let add_uniq (m : top -> N) (h : N -> N)
+    (hz : comp(zero, h) -> m) (hs : comp(succ, h) -> comp(h, succ))
+  : h -> add(m)
+  := vcomp(vcomp3(lu'(h), whiskR(gen_id', h), cone(N; N, zero, succ; N, m, succ; h; hz, hs)),
+           vcomp(lu'(rec(N; N, m, succ)), whiskR(gen_id', rec(N; N, m, succ))))
+end Add

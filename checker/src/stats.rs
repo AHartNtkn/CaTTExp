@@ -42,6 +42,14 @@ fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
     match st.tmd(t) {
         Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) => {}
         Tm::MM(_, a) => out.extend(a.iter().copied()),
+        Tm::Opq(o, a) => {
+            out.extend(a.iter().copied());
+            let d = &st.opqs[*o as usize];
+            tys.push(d.ty);
+            for e in st.ctxs.get(d.ctx) {
+                tys.push(e.ty);
+            }
+        }
         Tm::Coh(h, s) => {
             out.extend(s.iter().copied());
             let hd = st.heads.get(*h);

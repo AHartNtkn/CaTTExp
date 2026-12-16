@@ -10,7 +10,7 @@
 //!   term. Sharing comes from hash-consing, so the replacement costs one node
 //!   per new subterm.
 
-use crate::check::Checker;
+use crate::check::{Checker, MK};
 use crate::parse::*;
 use crate::stats;
 use crate::syntax::*;
@@ -68,6 +68,14 @@ pub struct Elab {
     /// give every item of a section all of its assumptions (default: only
     /// those its statement and proof use, and what they depend on)
     pub section_all: bool,
+    /// open seals: name, line, and the lets defined in the block (in order)
+    seals: Vec<(String, usize, Vec<(String, Item)>)>,
+    /// --unseal: after the run, unfold every sealed head and re-check
+    pub unseal: bool,
+    pub unseal_out: Vec<String>,
+    /// --seal-all: every typed `let` outside an explicit seal is sealed as
+    /// soon as it is checked (an experiment: which proofs use unfoldings)
+    pub seal_all: bool,
 }
 
 type R<T> = Result<T, String>;
@@ -196,6 +204,10 @@ impl Elab {
             defaulted: 0,
             sections: vec![],
             section_all: false,
+            seals: vec![],
+            unseal: false,
+            unseal_out: vec![],
+            seal_all: false,
         }
     }
 
@@ -1484,6 +1496,12 @@ impl Elab {
                 Ok(())
             }
             (Tm::Des(k1, x), Tm::Des(k2, y)) if k1 == k2 => self.match_tm(*x, *y, metas, sol),
+            (Tm::Opq(o1, s1), Tm::Opq(o2, s2)) if o1 == o2 => {
+                for (x, y) in s1.iter().zip(s2.iter()) {
+                    self.match_tm(*x, *y, metas, sol)?;
+                }
+                Ok(())
+            }
             _ => {
                 // no metas inside: compare after substituting what is solved
                 let mut memo = HashMap::new();
@@ -1527,6 +1545,15 @@ impl Elab {
                     self.sections.push((name.clone(), ctx.clone()));
                     continue;
                 }
+                Item::Seal { name, line } => {
+                    self.seals.push((name.clone(), *line, vec![]));
+                    continue;
+                }
+                Item::End { name, line } if self.seals.last().map_or(false, |s| &s.0 == name) => {
+                    let (n, l, lets) = self.seals.pop().unwrap();
+                    self.close_seal(&n, l, *line, lets);
+                    continue;
+                }
                 Item::End { name, line } => {
                     match self.sections.pop() {
                         Some((n, _)) if &n == name => {}
@@ -1538,6 +1565,19 @@ impl Elab {
             }
             let it = self.in_sections(&it);
             self.item(&it);
+            let ok = self.results.last().map_or(false, |r| r.ok);
+            if let (Item::Let { name, .. }, Some(seal)) = (&it, self.seals.last_mut()) {
+                if ok {
+                    seal.2.push((name.clone(), it.clone()));
+                }
+            } else if let Item::Let { name, ty: Some(_), line, .. } = &it {
+                if self.seal_all && ok {
+                    self.close_seal("auto", *line, *line, vec![(name.clone(), it.clone())]);
+                }
+            }
+        }
+        if let Some((n, _, _)) = self.seals.last() {
+            return Err(format!("seal {} is not closed", n));
         }
         self.insert = saved_insert;
         if let Some((n, _)) = self.sections.last() {
@@ -1557,7 +1597,7 @@ impl Elab {
                 *line,
                 *expect_fail,
             ),
-            Item::Import(_) | Item::Section { .. } | Item::End { .. } => unreachable!(),
+            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Seal { .. } => unreachable!(),
         };
         self.pending_check = None;
         self.defaulted = 0;
@@ -2081,7 +2121,182 @@ impl Elab {
                 self.pending_check = Some((vs, tt, t));
                 Ok((Some(t), Some(tt)))
             }
-            Item::Import(_) | Item::Section { .. } | Item::End { .. } => Ok((None, None)),
+            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Seal { .. } => Ok((None, None)),
         }
+    }
+
+    // ---------------------------------------------------------------
+    // Sealed definitions (notes/opaque-definitions.md). A producer step:
+    // what it hands the kernel is the table entry (Δ_o, B_o, marks, body),
+    // and the kernel's (opq) rule reads only Δ_o, B_o and the marks.
+
+    fn close_seal(&mut self, seal: &str, _open_line: usize, end_line: usize, lets: Vec<(String, Item)>) {
+        for (lname, it) in lets {
+            let t0 = Instant::now();
+            let c0 = self.ck.cnt.clone();
+            let line = if let Item::Let { line, .. } = &it { *line } else { end_line };
+            let res = self.seal_one(&lname, &it);
+            let (ok, msg) = match res {
+                Ok(()) => (true, String::new()),
+                Err(e) => (false, e),
+            };
+            let r = stats::measure(&self.ck, &mut self.sizes, false, &self.file.clone(), &format!("seal {}: {}", seal, lname), line, ok, false, msg, None, None, t0.elapsed(), &c0);
+            self.results.push(r);
+        }
+    }
+
+    fn seal_one(&mut self, lname: &str, it: &Item) -> R<()> {
+        let (ctx, ty) = match it {
+            Item::Let { ctx, ty: Some(ty), .. } => (ctx.clone(), ty.clone()),
+            _ => return Err("a sealed let needs a declared type (its interface)".into()),
+        };
+        let (vs0, t0) = match self.defs.get(lname) {
+            Some(Def::Let { params, body, .. }) => (params.clone(), *body),
+            _ => return Err("not a transparent definition".into()),
+        };
+        let tt0 = self.ck.infer(t0)?;
+        // the interface, elaborated again now that the earlier lets of the
+        // block are sealed: it names their heads, not their bodies
+        let (vs1, imp1) = self.open_ctx(&ctx)?;
+        let ty1 = self.ty(&ty);
+        self.scopes.pop();
+        let ty1 = ty1?;
+        if vs1.len() != vs0.len() {
+            return Err("the parameters changed when the block was sealed".into());
+        }
+        // its unfolding must be the interface the body was checked at
+        let mut m01 = HashMap::new();
+        for (a, b) in vs1.iter().zip(vs0.iter()) {
+            let tb = self.ck.st.var(*b);
+            m01.insert(*a, tb);
+        }
+        for (a, b) in vs1.iter().zip(vs0.iter()) {
+            let ta = self.ck.st.vars[*a as usize].ty;
+            let mut memo = HashMap::new();
+            let ta = self.ck.st.subst_ty(ta, &m01, &mut memo);
+            let ua = self.ck.st.unfold_ty(ta);
+            if ua != self.ck.st.vars[*b as usize].ty || self.ck.st.vars[*a as usize].marks != self.ck.st.vars[*b as usize].marks {
+                return Err(format!("parameter {} does not unfold to the parameter the body was checked in", self.ck.st.vars[*a as usize].name));
+            }
+        }
+        let mut memo = HashMap::new();
+        let ty1s = self.ck.st.subst_ty(ty1, &m01, &mut memo);
+        if self.ck.st.unfold_ty(ty1s) != tt0 {
+            return Err(format!("the interface {} does not unfold to the body's type {}", self.ck.pp_ty(ty1), self.ck.pp_ty(tt0)));
+        }
+        // the marks the body has over its parameters, stored once
+        let dim = self.ck.st.ty_dim(tt0);
+        let (inv, ps) = if dim >= 1 && !matches!(self.ck.st.tyd(tt0), Ty::Multi(..)) {
+            (self.ck.has_mark(t0, MK::Inv)?, self.ck.has_mark(t0, MK::Ps)?)
+        } else {
+            (false, false)
+        };
+        let obj = if tt0 == self.ck.st.star { Some(self.ck.obj_marks(t0)?) } else { None };
+        // level form
+        let mut l1 = HashMap::new();
+        let mut l0 = HashMap::new();
+        for (i, (a, b)) in vs1.iter().zip(vs0.iter()).enumerate() {
+            let li = self.ck.st.lvl(i as u32);
+            l1.insert(*a, li);
+            l0.insert(*b, li);
+        }
+        let mut es = vec![];
+        for a in &vs1 {
+            let v = self.ck.st.vars[*a as usize].clone();
+            let mut memo = HashMap::new();
+            let ty = self.ck.st.subst_ty(v.ty, &l1, &mut memo);
+            es.push(Entry { ty, marks: v.marks });
+        }
+        let names: Vec<String> = vs1.iter().map(|a| self.ck.st.vars[*a as usize].name.clone()).collect();
+        let c = self.ck.st.ctxs.intern(es);
+        self.ck.st.ctx_names.entry(c).or_insert(names);
+        let mut memo = HashMap::new();
+        let ty_l = self.ck.st.subst_ty(ty1, &l1, &mut memo);
+        let mut memo = HashMap::new();
+        let body_l = self.ck.st.subst_tm(t0, &l0, &mut memo);
+        let explicit: Vec<bool> = imp1.iter().map(|x| !x).collect();
+        let o = self.ck.st.opqs.len() as OpqId;
+        self.ck.st.opqs.push(OpqDef { name: lname.to_string(), ctx: c, ty: ty_l, body: body_l, inv, ps, obj, explicit: explicit.clone() });
+        let args: Vec<TmId> = vs1.iter().map(|a| self.ck.st.var(*a)).collect();
+        let stub = self.ck.st.tm(Tm::Opq(o, args));
+        // the kernel's (opq) rule at the parameters gives the interface back
+        let st_ty = self.ck.infer(stub)?;
+        if st_ty != ty1 {
+            return Err("internal: (opq) at the parameters is not the interface".into());
+        }
+        self.defs.insert(lname.to_string(), Def::Let { params: vs1, explicit, body: stub });
+        // error messages fold terms back to the definitions that built them;
+        // the transparent applications of this name are no longer its value
+        self.ck.fold.retain(|_, v| v.0 != lname);
+        Ok(())
+    }
+
+    /// --unseal: every accepted check, with its context, unfolded and
+    /// checked again by the kernel with no sealed head in it. By the
+    /// conservativity theorem (notes/opaque-definitions.md §4) this never
+    /// fails; the pass tests the implementation against the theorem.
+    pub fn unseal_all(&mut self) {
+        let checks = self.checks.clone();
+        let mut n = 0;
+        let mut bad = 0;
+        for (label, vs, ty, tm) in checks {
+            let mut tys = vec![ty];
+            let mut tms = vec![tm];
+            let mut any = self.ck.st.has_opq(tm);
+            for v in &vs {
+                let vty = self.ck.st.vars[*v as usize].ty;
+                tys.push(vty);
+            }
+            for &a in &tys {
+                let mut ts = vec![];
+                if let Ty::Arr(..) = self.ck.st.tyd(a).clone() {
+                    let mut x = a;
+                    while let Ty::Arr(b, s, u) = self.ck.st.tyd(x).clone() {
+                        ts.push(s);
+                        ts.push(u);
+                        x = b;
+                    }
+                }
+                for t in ts {
+                    if self.ck.st.has_opq(t) {
+                        any = true;
+                    }
+                }
+            }
+            tms.clear();
+            if !any {
+                continue;
+            }
+            n += 1;
+            // the context, unfolded entry by entry
+            let mut map = HashMap::new();
+            for v in &vs {
+                let info = self.ck.st.vars[*v as usize].clone();
+                let mut memo = HashMap::new();
+                let t1 = self.ck.st.subst_ty(info.ty, &map, &mut memo);
+                let t2 = self.ck.st.unfold_ty(t1);
+                let nv = self.ck.st.fresh_var(&info.name, t2, info.marks);
+                let nt = self.ck.st.var(nv);
+                map.insert(*v, nt);
+            }
+            let mut memo = HashMap::new();
+            let tm1 = self.ck.st.subst_tm(tm, &map, &mut memo);
+            let tm2 = self.ck.st.unfold_tm(tm1);
+            let mut memo = HashMap::new();
+            let ty1 = self.ck.st.subst_ty(ty, &map, &mut memo);
+            let ty2 = self.ck.st.unfold_ty(ty1);
+            match self.ck.infer(tm2) {
+                Ok(a) if a == ty2 => {}
+                Ok(a) => {
+                    bad += 1;
+                    self.unseal_out.push(format!("{}: unfolded term has type {}, expected {}", label, self.ck.pp_ty(a), self.ck.pp_ty(ty2)));
+                }
+                Err(e) => {
+                    bad += 1;
+                    self.unseal_out.push(format!("{}: unfolded term rejected: {}", label, e));
+                }
+            }
+        }
+        self.unseal_out.push(format!("{} checks mention sealed heads; unfolded and re-checked: {} agree, {} disagree", n, n - bad, bad));
     }
 }

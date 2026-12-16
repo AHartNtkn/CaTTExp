@@ -400,6 +400,14 @@ impl KExport {
             Brep::Mu(es) => {
                 let mut tel = String::from("ε");
                 for e in &es {
+                    // spec §9.3 lets X occur in a source under finite limits
+                    // (e.g. Ar(X)); Agda's BREP takes sources that are a sort
+                    // or Δ-free (seam K-I16)
+                    if let Ty::Arr(st, src, _) = ck.st.tyd(e.ty).clone() {
+                        if st == ck.st.star && !matches!(ck.st.tmd(src), Tm::BVar(..)) && ck.st.has_dangling_bvar(src) {
+                            return Err("an operation source built from the sorts (spec §9.3 allows finite limits of X; Agda's BREP sources are a sort or Δ-free, K-I16)".into());
+                        }
+                    }
                     let a = self.ty(ck, cx, e.ty, sh, loc + 1)?;
                     tel = format!("({} ▸[ {} ] {})", tel, Self::marks(&e.marks)?, a);
                 }

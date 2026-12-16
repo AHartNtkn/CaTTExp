@@ -17,17 +17,20 @@ python3 bench/gen.py bench/gen
 # evaluation (`all-agree`). Run without (LAM-inv), which the Agda mark
 # judgment lacks (it does not judge bodies under binders:
 # notes/integrated-kernel.md, seam K-I4). Without it the native checker
-# rejects exactly the three checks below (two over limits, one over an
+# rejects exactly the five checks below (four over limits, among them two
+# directed rewrites whose gap is filled through (LAM-inv), and one over an
 # initial model); any other rejection fails this script. What is not
 # exported is listed by KEXPORT_VERBOSE=1.
 expected='04-limits.ktt:38
 09-lam-inv.ktt:24
-09-lam-inv.ktt:40'
+09-lam-inv.ktt:40
+21-rewrite.ktt:224
+21-rewrite.ktt:238'
 out=$(./target/release/kcheck --quiet --no-lam-inv --agda-kernel agda/KernelCross.agda \
   vignettes/[012]*.ktt 2>&1) || true
 got=$(printf '%s\n' "$out" | grep 'FAILED' | grep -o '[0-9][0-9]-[a-z-]*\.ktt:[0-9]*' | sort)
 if [ "$got" != "$expected" ]; then
-  echo "kernel export: rejections without (LAM-inv) differ from the expected three:" >&2
+  echo "kernel export: rejections without (LAM-inv) differ from the expected five:" >&2
   printf '%s\n' "$got" >&2
   exit 1
 fi

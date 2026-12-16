@@ -1,0 +1,90 @@
+-- Vignette 23. FULL and SUB (spec §6.8, §6.9; ledger S77(i)).
+--   Full{ L ; x => c ; ^ms } : the full subobject of the points x : ⊤ → L
+--     at which c(x) carries ms. iota(F) : F → L; uni(F; h) : W → F for
+--     h : W → L when c(w ; h) carries ms at a generic point w : ⊤ → W
+--     (FULL-uni); eps/epsinv(F; h) : uni(F; h) ; ι ⇄ h; etaf/etafinv(F; f) :
+--     uni(F; f ; ι) ⇄ f; (FULL-mark): c(p) carries ms at every point p that
+--     factors through ι.
+--   Sub{ L ; ^ms₁ ; tail } : the subobject whose level-1 cells carry ms₁ and
+--     (with `tail`) whose level-2 cells are inv; (SUB-grpd) makes it
+--     grpd_{n+1}. Sub{ L ; tail } is the core.
+import "prelude.ktt"
+
+let top := Lim{ | }
+let Fu (A : *) (e : A -> A) (th : id(A) -> e) := Full{ A ; x => whiskL(x, th) ; ^inv }
+
+-- formation and ι
+check "Full is an object" (A : *) (e : A -> A) (th : id(A) -> e) : Fu(A, e, th) -> A
+  := iota(Fu(A, e, th))
+fail "Full needs a mark" (A : *) (e : A -> A) (th : id(A) -> e)
+  : Full{ A ; x => whiskL(x, th) ; } -> A := iota(Full{ A ; x => whiskL(x, th) ; })
+
+-- (FULL-uni): the premise is checked at a generic point w : ⊤ → W
+check "uni when th is inv" (W A : *) (e : A -> A) (th : id(A) -> e)^inv (h : W -> A)
+  : W -> Fu(A, e, th) := uni(Fu(A, e, th); h)
+fail "no uni when th is unmarked" (W A : *) (e : A -> A) (th : id(A) -> e) (h : W -> A)
+  : W -> Fu(A, e, th) := uni(Fu(A, e, th); h)
+fail "uni needs a map into L" (W A B : *) (e : A -> A) (th : id(A) -> e)^inv (h : W -> B)
+  : W -> Fu(A, e, th) := uni(Fu(A, e, th); h)
+-- the premise is a mark derivation of c(w ; h) itself: an unrelated
+-- invertible cell of the same type does not discharge it
+fail "an unrelated inv cell does not discharge the premise" (W A : *) (e : A -> A) (th : id(A) -> e)
+  (h : W -> A) (m : comp(h, id(A)) -> comp(h, e))^inv
+  : W -> Fu(A, e, th) := uni(Fu(A, e, th); h)
+
+-- ε, η
+check "ε" (W A : *) (e : A -> A) (th : id(A) -> e)^inv (h : W -> A)
+  : comp(uni(Fu(A, e, th); h), iota(Fu(A, e, th))) -> h := eps(Fu(A, e, th); h)
+check "ε⁻" (W A : *) (e : A -> A) (th : id(A) -> e)^inv (h : W -> A)
+  : h -> comp(uni(Fu(A, e, th); h), iota(Fu(A, e, th))) := epsinv(Fu(A, e, th); h)
+check "ε is invertible" (W A : *) (e : A -> A) (th : id(A) -> e)^inv (h : W -> A)
+  : h -> comp(uni(Fu(A, e, th); h), iota(Fu(A, e, th))) := inv_l(eps(Fu(A, e, th); h))
+check "η: maps into F are determined by their composite with ι" (W A : *) (e : A -> A) (th : id(A) -> e)
+  (f : W -> Fu(A, e, th))
+  : uni(Fu(A, e, th); comp(f, iota(Fu(A, e, th)))) -> f := etaf(Fu(A, e, th); f)
+check "η⁻" (W A : *) (e : A -> A) (th : id(A) -> e) (f : W -> Fu(A, e, th))
+  : f -> uni(Fu(A, e, th); comp(f, iota(Fu(A, e, th)))) := etafinv(Fu(A, e, th); f)
+
+-- (FULL-mark): a point through ι carries the mark, with th unmarked
+check "FULL-mark" (A : *) (e : A -> A) (th : id(A) -> e) (y : top -> Fu(A, e, th))
+  : comp(comp(y, iota(Fu(A, e, th))), e) -> comp(comp(y, iota(Fu(A, e, th))), id(A))
+  := inv_l(whiskL(comp(y, iota(Fu(A, e, th))), th))
+fail "FULL-mark needs the point to factor through ι" (A : *) (e : A -> A) (th : id(A) -> e) (p : top -> A)
+  : comp(p, e) -> comp(p, id(A)) := inv_l(whiskL(p, th))
+
+-- ι is full on cells: uni on a 2-cell between maps into L
+check "uni on cells" (W A : *) (e : A -> A) (th : id(A) -> e)^inv (h k : W -> A) (m : h -> k)
+  : uni(Fu(A, e, th); h) -> uni(Fu(A, e, th); k) := uni(Fu(A, e, th); m)
+
+-- SUB: level-1 profile inv
+let Si (A : *) := Sub{ A ; ^inv }
+check "Sub uni from a grpd 1 object" (W : *) (A : *)^{grpd 1} (h : W -> A) : W -> Si(A) := uni(Si(A); h)
+fail "no Sub uni from an unmarked object" (W A : *) (h : W -> A) : W -> Si(A) := uni(Si(A); h)
+check "SUB-mark: level-1 cells are inv after ι" (A : *) (a b : top -> Si(A)) (al : a -> b)
+  : comp(b, iota(Si(A))) -> comp(a, iota(Si(A))) := inv_l(whiskR(al, iota(Si(A))))
+fail "SUB-mark is at ι only" (A : *) (a b : top -> A) (al : a -> b) : b -> a := inv_l(al)
+fail "a ps level profile needs a closure certificate" (A : *) : Sub{ A ; ^ps } -> A := iota(Sub{ A ; ^ps })
+fail "uni on cells is FULL's" (W : *) (A : *)^{grpd 1} (h k : W -> A) (m : h -> k)
+  : uni(Si(A); h) -> uni(Si(A); k) := uni(Si(A); m)
+
+-- the core: Sub{ L ; tail } is grpd 1 (SUB-grpd)
+let Core (A : *) := Sub{ A ; tail }
+check "the core is a groupoid" (A X : *) (f g : X -> Core(A)) (al : f -> g) : g -> f := inv_l(al)
+fail "A itself is not" (A X : *) (f g : X -> A) (al : f -> g) : g -> f := inv_l(al)
+check "core intro from a groupoid" (W : *) (A : *)^{grpd 1} (h : W -> A) : W -> Core(A) := uni(Core(A); h)
+fail "no core intro from an arbitrary object" (W A : *) (h : W -> A) : W -> Core(A) := uni(Core(A); h)
+check "core counit" (W : *) (A : *)^{grpd 1} (h : W -> A)
+  : comp(uni(Core(A); h), iota(Core(A))) -> h := eps(Core(A); h)
+fail "a level profile with a tail is not in this slice" (A : *)
+  : Sub{ A ; ^inv ; tail } -> A := iota(Sub{ A ; ^inv ; tail })
+
+-- (FULL-mark) at object marks (review of PR 1056, N1): the fibre of p over a
+-- point through ι is a groupoid, joined with what (T-lim) derives
+let fib {E B : *} (p : E -> B) (x : top -> B) := Lim{ (a b c : *) (f : a -> c) (g : b -> c) | top, E, B, x, p }
+let Gf {E B : *} (p : E -> B) := Full{ B ; x => fib(p, x) ; ^{grpd 1} }
+check "FULL-mark at an object mark" (E B : *) (p : E -> B) (y : top -> Gf(p)) (X : *)
+    (u v : X -> fib(p, comp(y, iota(Gf(p))))) (al : u -> v)
+  : v -> u := inv_l(al)
+fail "not at a point outside ι" (E B : *) (p : E -> B) (z : top -> B) (X : *)
+    (u v : X -> fib(p, z)) (al : u -> v)
+  : v -> u := inv_l(al)

@@ -418,6 +418,60 @@ impl Parser {
             self.pos += 1;
             return Ok(if is_fam { Expr::Fam(Box::new(b), cl, line) } else { Expr::Match(Box::new(b), cl, line) });
         }
+        // FULL and SUB (spec §6.8, §6.9): `Full{ L ; x => c ; ^ms }`,
+        // `Sub{ L }`, `Sub{ L ; tail }`, `Sub{ L ; ^ms₁ }`, `Sub{ L ; ^ms₁ ; tail }`.
+        // Encoded as App("Full#"/"Sub#") with marks as `#`-identifiers.
+        if self.is_id("Full") || self.is_id("Sub") {
+            let full = self.is_id("Full");
+            self.pos += 1;
+            self.expect("{")?;
+            let l = self.expr()?;
+            let enc = |ms: Vec<MarkAtom>| -> Vec<Expr> {
+                ms.into_iter()
+                    .map(|m| {
+                        let s = match m {
+                            MarkAtom::Inv => "inv".to_string(),
+                            MarkAtom::Ps => "ps".into(),
+                            MarkAtom::Linv(p) => format!("linv#{}", p),
+                            MarkAtom::Grpd(k) => format!("grpd#{}", k),
+                            MarkAtom::Trunc(n) => format!("trunc#{}", n),
+                        };
+                        Expr::Id(s, line)
+                    })
+                    .collect()
+            };
+            if full {
+                self.expect(";")?;
+                let x = self.ident()?;
+                self.expect("=>")?;
+                let c = self.expr()?;
+                self.expect(";")?;
+                let ms = self.marks()?;
+                self.expect("}")?;
+                return Ok(Expr::App("Full#".into(), vec![vec![l], vec![Expr::Id(x, line)], vec![c], enc(ms)], line));
+            }
+            let mut lvl = None;
+            let mut tail = false;
+            while self.is_sym(";") {
+                self.pos += 1;
+                if self.is_sym("^") {
+                    if lvl.is_some() || tail {
+                        return Err(format!("line {}: Sub{{ L ; ^ms₁ ; tail }}: one level profile, before the tail", line));
+                    }
+                    lvl = Some(self.marks()?);
+                } else if self.is_id("tail") {
+                    self.pos += 1;
+                    tail = true;
+                } else {
+                    return Err(format!("line {}: Sub{{ L ; ^ms₁ ; tail }} expected", line));
+                }
+            }
+            self.expect("}")?;
+            let n = if lvl.is_some() { "1" } else { "0" };
+            let mut g = vec![vec![l], vec![Expr::Id(n.into(), line)], enc(lvl.unwrap_or_default())];
+            g.push(if tail { vec![Expr::Id("tail".into(), line)] } else { vec![] });
+            return Ok(Expr::App("Sub#".into(), g, line));
+        }
         if self.is_id("Mu") {
             self.pos += 1;
             self.expect("{")?;

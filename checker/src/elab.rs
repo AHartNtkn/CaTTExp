@@ -179,6 +179,24 @@ fn parse_row(r: &str) -> Option<Row> {
     }
 }
 
+/// Marks encoded by the parser as `#`-identifiers (FULL/SUB profiles).
+fn dec_marks(es: &[Expr]) -> R<Marks> {
+    let mut v = vec![];
+    for e in es {
+        let Expr::Id(s, _) = e else { return Err("internal: mark encoding".into()) };
+        let (h, num) = s.split_once('#').map_or((s.as_str(), None), |(a, b)| (a, b.parse::<i64>().ok()));
+        v.push(match (h, num) {
+            ("inv", None) => MarkAtom::Inv,
+            ("ps", None) => MarkAtom::Ps,
+            ("linv", Some(p)) => MarkAtom::Linv(p as u32),
+            ("grpd", Some(k)) => MarkAtom::Grpd(k as u32),
+            ("trunc", Some(k)) => MarkAtom::Trunc(k as i32),
+            _ => return Err("internal: mark encoding".into()),
+        });
+    }
+    Ok(marks_of(&v))
+}
+
 fn marks_of(ms: &[MarkAtom]) -> Marks {
     let mut m = Marks::default();
     for a in ms {
@@ -661,6 +679,57 @@ impl Elab {
                 let b = self.expr(&g[1][0])?;
                 let k = if n == "cutc" { Mm::CutC(row) } else { Mm::CutE(row) };
                 return Ok(self.ck.st.tm(Tm::MM(k, vec![b])));
+            }
+            // FULL and SUB (spec §6.8, §6.9)
+            "Full#" => {
+                one(g, 4)?;
+                let l = self.expr(&g[0][0])?;
+                let x = match &g[1][0] {
+                    Expr::Id(x, _) => x.clone(),
+                    _ => unreachable!(),
+                };
+                let ms = dec_marks(&g[3])?;
+                let top = self.ck.top_obj();
+                let xt = self.ck.map_ty(top, l);
+                let xv = self.ck.st.fresh_var(&x, xt, Marks::default());
+                let xtm = self.ck.st.var(xv);
+                self.scopes.push(HashMap::new());
+                let r = (|| -> R<TmId> {
+                    self.bind(&x, xtm)?;
+                    self.expr(&g[2][0])
+                })();
+                self.scopes.pop();
+                let c = self.ck.st.close_tm(r?, &[xv]);
+                return Ok(self.ck.st.tm(Tm::Cm(Cmp::Full(ms), vec![l], Some(c))));
+            }
+            "Sub#" => {
+                one(g, 4)?;
+                let l = self.expr(&g[0][0])?;
+                let n: u8 = match &g[1][0] {
+                    Expr::Id(x, _) => x.parse().unwrap(),
+                    _ => unreachable!(),
+                };
+                let ms = dec_marks(&g[2])?;
+                return Ok(self.ck.st.tm(Tm::Cm(Cmp::Sub(n, ms, !g[3].is_empty()), vec![l], None)));
+            }
+            "iota" | "uni" | "eps" | "epsinv" | "etaf" | "etafinv" => {
+                let (k, ar) = match n {
+                    "iota" => (Cmp::Iota, 1),
+                    "uni" => (Cmp::Uni, 2),
+                    "eps" => (Cmp::Eps(false), 2),
+                    "epsinv" => (Cmp::Eps(true), 2),
+                    "etaf" => (Cmp::Eta(false), 2),
+                    _ => (Cmp::Eta(true), 2),
+                };
+                one(g, ar)?;
+                let mut a = vec![];
+                for gr in g {
+                    if gr.len() != 1 {
+                        return Err(format!("{}: one argument per ';'-group", n));
+                    }
+                    a.push(self.expr(&gr[0])?);
+                }
+                return Ok(self.ck.st.tm(Tm::Cm(k, a, None)));
             }
             "pi" => {
                 one(g, 2)?;

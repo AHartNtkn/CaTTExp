@@ -46,8 +46,9 @@
 -- argument; it is an encoding of the judgment form `Γ ⊢ t m` as a
 -- typing premise, not a kernel former, and nothing reads it.
 --
--- (FULL-mark) c(p) m for every m ∈ ms and every point p that factors
--- through ι: p = u ; v with v = ι or v itself such a composite (any
+-- (FULL-mark) c(p) m for every m ∈ ms and every point p : T → L that
+-- factors through ι (the domain T is checked: a map W → L through ι
+-- with W ≠ T is not a point): p = u ; v with v = ι or v itself such a composite (any
 -- bracketing whose last factor is ι). It is a clause of the mark
 -- judgment (`fullMarks`), as (UNI-inv) is for uni
 -- (CaTTExp.Binder.UniMark).
@@ -62,8 +63,9 @@
 --     head marks of ε, ε⁻, η, η⁻; chapter 3's coherence clauses are
 --     not in it (they are in CaTTExp.Gray.MarksBG, over another
 --     signature format). A premise needing them is rejected: the
---     encoding is sound for the rule and complete relative to the mark
---     judgment it is given.
+--     encoding accepts a premise exactly when the given mark judgment
+--     derives it at the canonical π entries (not proved as a theorem;
+--     by construction of the telescope check).
 --   * ε, ε⁻, η, η⁻ are on maps only; their cylinders on cells (as
 --     Brep's β on cells) are not encoded. The laws making ε, ε⁻ and
 --     η, η⁻ inverse pairs are not encoded (as for Brep's β, η).
@@ -309,6 +311,11 @@ module FullConstruction (K B : Set)
   anyL f []       = false
   anyL f (x ∷ xs) = f x ∨ anyL f xs
 
+  -- s is a point: its domain (the first entry of comp's sphere) is ⊤.
+  isPoint : Base4 → Tm → Bool
+  isPoint b (coh _ _ (⟨⟩ ,ₛ a ,ₛ _ ,ₛ _ ,ₛ _ ,ₛ _)) = a ≈Tm Base4.Tob b
+  isPoint b _ = false
+
   -- m holds of t by (FULL-mark).
   fullInst : Mark → Tm → Bool
   fullInst m t = anyL try (subTms t)
@@ -318,7 +325,8 @@ module FullConstruction (K B : Set)
     ... | nothing = false
     ... | just Tb with base4 Tb
     ...   | nothing = false
-    ...   | just b  = (m ∈M Base4.ms b) ∧ (t ≈Tm at b s)
+    ...   | just b  = (m ∈M Base4.ms b) ∧ isPoint b s ∧ (t ≈Tm at b s)
+
 
   headInv : Tm → Bool
   headInv (bnd b y _ _) = invH b y

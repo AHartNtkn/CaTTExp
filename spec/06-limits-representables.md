@@ -131,7 +131,7 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 ```
 (FULL-form)   Γ ⊢ Full(L; x. c ms) : ⋆            Γ ⊢ ι : Full(L; x. c ms) → L
 
-(FULL-mark)   p factors through ι (p = u ; v with v = ι, or v itself such a composite)
+(FULL-mark)   p : ⊤ → L a point that factors through ι (p = u ; v with v = ι, or v itself such a composite)
               ⟹  c(p) ms
 
 (FULL-uni)    Γ ⊢ h : W → L      Γ, w : ⊤ → W ⊢ c(w ; h) ms
@@ -149,7 +149,7 @@ FULL-mark makes the premise of ⟨ι ∘ f⟩ in FULL-η derivable, so FULL-η i
 
 **Example.** In the walking 2-cell Y = (f ⇒ g : 0 → 1), the square (f, g, f ⇒ g) from 1₀ to 1₁ is a 1-cell of Inv(Y), and its filler is not invertible. It is not a 1-cell of the marked cotensor [J, Y] (`Descent/FullSubInvArrows`), and ⟨–⟩ lifts it (`Binder/FullExamples`, the 2-cell α).
 
-**Side condition and decision procedure.** FULL-form checks that c mentions only x among the binder's variables. Which marks c can carry is the mark judgment's business, so there is no dimension condition. FULL-uni's premise is a mark judgment in Γ, w, decided by chapter 3's syntax-directed rules for every mark (cell marks §3.3, object atoms §3.2, schemes §3.9), together with FULL-mark, whose pattern (a composite ending in ι, in any bracketing) is a syntactic match. Every coherence the rule builds (the composites w ; h and ι ∘ ⟨h⟩) has a pure, head-free pasting context and type, and heads occur only in its substitution. That is the head-free coherence-type restriction (thread "Forbid heads in coherence types", ledger number pending).
+**Side condition and decision procedure.** FULL-form checks that c mentions only x among the binder's variables. Which marks c can carry is the mark judgment's business, so there is no dimension condition. FULL-uni's premise is a mark judgment in Γ, w, decided by chapter 3's syntax-directed rules for every mark (cell marks §3.3, object atoms §3.2, schemes §3.9), together with FULL-mark, whose pattern (a composite with domain ⊤ ending in ι, in any bracketing) is a syntactic match. The domain check matters once c may be a map: for c(x) = x, a map W → Full ending in ι is not a point, and judging it inv would be unsound. Every coherence the rule builds (the composites w ; h and ι ∘ ⟨h⟩) has a pure, head-free pasting context and type, and heads occur only in its substitution. That is the head-free coherence-type restriction (thread "Forbid heads in coherence types", ledger number pending).
 
 **Semantics.** In Cat_ω, Full(L; x. c ms) is the full sub-ω-category of L on the objects x for which c(x) has the reading of every m ∈ ms. Every rule is sound for any mark with a sound reading, because the proof uses only that the property picks a set of objects (`notes/full-any-mark.md` Proposition G): a strict functor factors through a full sub-ω-category iff it does so on objects, and the objects of Dⁿ ⊗ W are pairs of objects, so the universal property holds at every level through [⟦Dⁿ⟧, –]. The former is invariant under equivalence when the reading is replete, which holds for every mark of the kernel in its weak reading (sketch, Lemma R there). Proof-relevant schemes are not marks (§3.7) and are not covered: FULL-mark would have to choose evidence at every point. The duality D_{2,3,…} fixes objects and 1-cells, so the dual of Full(L; x. c ms) is Full(L^D; x. c^D ms^D), with each mark replaced by its dual (`inv` and the object atoms are self-dual). FULL makes no judgment a term, and its points are points of L, so it is not a classifier (§0.2).
 

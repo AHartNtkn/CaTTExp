@@ -341,3 +341,36 @@ _ = refl
 _ : tyOf ΓY (bnd (fB kIntro) 0 (introTelOf TbP (baseOf TbP) PsY (arr ⋆ PsY LY) ιP) ⟨⟩)
     ≡ just (arr ⋆ PsY PsY)
 _ = refl
+
+------------------------------------------------------------------------
+-- (FULL-mark) is asked at points only. With the property term the
+-- point x itself, Full([D¹, Y]; x. x inv), the map id ; ι : Full → LY
+-- ends in ι but is not a point, so it is not judged inv (in Cat_ω that
+-- would say ∅ ≃ [D¹, Y] for discrete Y). A point p ; ι still is.
+
+TX : Ctx
+TX = ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸[ minv ∷ [] ] tag (arr ⋆ one LY) (bvar 0 2)
+
+FX ιX : Tm
+FX = fullOf TX
+ιX = iotaOf TX
+
+idι : Tm
+idι = comp (idT FX) (arr ⋆ FX FX) LY ιX
+
+ΓX : Ctx
+ΓX = ΓY ▸ arr ⋆ one FX
+
+_ : tyOf ΓY idι ∷ [] ≡ just (arr ⋆ FX LY) ∷ []
+_ = refl
+
+_ : fullMark ΓY minv idι ∷ fullMark ΓX minv (comp (var 1) (arr ⋆ one FX) LY ιX)
+    ∷ ok (tyOf ΓY (mkOf (minv ∷ []) (arr ⋆ FX LY) idι)) ∷ []
+    ≡ false ∷ true ∷ false ∷ []
+_ = refl
+
+-- ⟨ι⟩ : Full → Full for this former: the premise (w ; ι) inv holds by
+-- FULL-mark at the generic point w.
+_ : tyOf ΓY (bnd (fB kIntro) 0 (introTelOf TX (baseOf TX) FX (arr ⋆ FX LY) ιX) ⟨⟩)
+    ≡ just (arr ⋆ FX FX)
+_ = refl

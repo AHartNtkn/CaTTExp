@@ -63,7 +63,7 @@ The signature is closed: users assume things only as context variables.
 ```
 Read in the multimap judgment, the apex may be a list (E1) and Δ may have multimap entries (E2). Instances: Δ empty gives the limit rules of ch. 6 (`lim`, universal cone, `uni` in horn form); Φ = X gives μΔ, from which INIT is derived (Prop. B.1); colim_Γ[γ] := μ(Cocone(Γ; X)[γ]), ⟦Γ⟧ := μ(Δ_Γ), U ⊗ V := μ(X, m : (U, V ▸ X)), A\C := ∀().(e : (A, Φ ▸ C)) (ch. 6, 7, 8).
 
-**FULL.** For Γ ⊢ L : ⋆, a term c(x) over Γ, x : ⊤ → L (a cell, a map or an object term) and a finite list ms of marks: (FULL-form) Full(L; x. c ms) : ⋆ with ι into L; (FULL-mark) c(p) ms for p factoring through ι; (FULL-uni) from h : W → L with c(w ; h) ms over a fresh point w, ⟨h⟩ with invertible ε_h; (higher) ι full on cells; (FULL-η). Sound for every mark with a sound reading; FULL-inv is ms = [inv].
+**FULL.** For Γ ⊢ L : ⋆, a term c(x) over Γ, x : ⊤ → L (a cell, a map or an object term) and a finite list ms of marks: (FULL-form) Full(L; x. c ms) : ⋆ with ι into L; (FULL-mark) c(p) ms for points p : ⊤ → L factoring through ι; (FULL-uni) from h : W → L with c(w ; h) ms over a fresh point w, ⟨h⟩ with invertible ε_h; (higher) ι full on cells; (FULL-η). Sound for every mark with a sound reading; FULL-inv is ms = [inv].
 
 ## 7. DESC (ch. 9 §9.2)
 

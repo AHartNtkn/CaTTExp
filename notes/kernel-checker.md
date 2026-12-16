@@ -62,7 +62,7 @@ Three generated families (`checker/bench/gen.py`). Times are wall clock for the 
 
 **Finding K3 (Gray.Check is the full-support form).** `Gray/Check.agda` is "the certified checker for two-tier L", but it instantiates `CheckWith` at `graySide`, the full-support coherence case. Spec ch. 2 states the variable form, which accepts strictly more (βα → βα₂ on ΣD¹ ∨ ΣD¹, `Gray/CohCaseGap.agda`; the vignette's pad/unpad). The variable form is `graySideV` only at top level; the function that agrees with the spec on nested coherences is `SupportG ∅ ccV`'s `sideG` (previous paragraph), which the cross-check uses. Already noted by thread "Revisit decisions forced by uniform L" (`two-tier-redecisions.md`).
 
-Coverage: pure heads only. Marks, (DES) and BREP terms are not in the Agda export, because the certified checkers for them (`Binder/`, `Gray/Marks*`) take different syntax. A shared input format (S62(a), owned here, next step) is what makes the rest of the vignettes exportable.
+Coverage: pure heads only. Marks, (DES) and BREP terms are not in the Agda export, because the certified checkers for them (`Binder/`, `Gray/Marks*`) take different syntax. A shared input format (S62(a)) is what makes the rest of the vignettes exportable. Its first step is done: the native checker writes DAG certificates for pure problems and `Dag.SoundWith sideG` certifies them (`dag-certificates.md`, "The two-tier kernel").
 
 ## 5. Findings about the rules
 

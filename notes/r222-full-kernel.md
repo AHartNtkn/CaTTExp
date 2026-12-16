@@ -66,6 +66,12 @@ At level 1 the condition asks for a comparison c : h[σ] → h[σ′] with an in
 - **DESC (glue, gp, LIFT fillers).** The comparison of glue at ≈-related descent data comes from gp's cocartesian structure and the LIFT fillers. Not worked out.
 - **Marks.** Nothing is needed for inhabitation. A K-type that mentions t′⁻ˡ is a K-type only if `t′ inv` is K-derivable. Inside K_≈, mark judgments on ≈-related K-terms agree, because (COH) reads 𝔉-images and ≈-related words have equal images.
 
+### 3.3 DES at higher cylinder levels (item (a) of §4) [argued, sketch]
+
+Level 2 for DES asks for a 3-cell filling the cylinder square of λ: from λ_t to (c ∗ e) ; λ_{t′}, both 2-cells t⁻ˡ ; t ⇒ 1_v. Here e : t ⇒ t′ is the coherence and c : t⁻ˡ ⇒ t′⁻ˡ is the level-1 comparison of §3.2. Semantically such a cell exists because the space of left-inverse data (s, l : s ; t ⇒ 1) of an invertible t is contractible: precomposition with t is an equivalence of homs, and this is its fibre over 1_v. Syntactically, precomposition with t has a quasi-inverse on homs built from t⁻ʳ and ρ_t. Its unit and counit cells are coherences conjugated by λ_t, ρ_t and their DES inverses, which (DES-inv) makes available and `inv`. The required 3-cell is then the image of a coherence under that equivalence, transported back. Level k uses the DES destructors of the level-(k−1) cells λ, ρ, which exist because they are marked `inv`. So the construction is a recursion in which each level calls DES one dimension up, never a circular appeal to the same level. Not written out beyond level 2. Agda encoding not started; the natural home is next to `Binder/DesLaws*.agda`.
+
+For BREP the higher levels follow the same pattern. The level-k comparison of factorizations is Λ on cells applied to the transported level-(k−1) cylinder of cones, and its invertibility data come from η at level k (BREP's comparison cells exist at cell bodies of every level, spec §9.3). This depends on BREP at general diagrams (S52(b2′), (b5′)).
+
 ## 4. The open statement
 
 **Conjecture 4.1 (sufficiency).** Let T be CaTT_G (variable form, with `inv` marks and DES) extended by heads, each of which has an invertible cylinder action: a term h̃ over Cyl(Γ_h) whose type is the cylinder from h[ι⁰] to h[ι¹], marked `inv`, and which is the identity cylinder up to invertible cells on degenerate cylinders. Then ≈_{A,U} (raw-parallel), closed under all formers, is conservative over T in every finite context and degree, given R222 for the head-free part.
@@ -73,7 +79,7 @@ At level 1 the condition asks for a comparison c : h[σ] → h[σ′] with an in
 By Theorem 2.1 some hypothesis on heads is needed, and by Proposition 3.1 the level-wise version at ≈-related arguments is necessary. So Conjecture 4.1 is the natural sufficiency statement. It would give S66(c) once each former's cylinder action is constructed at all levels (§3.2 does level 1). The prompt `conjectures/outbox/semistrict-surface-heads.md` asks for Conjecture 4.1 in this generality, or for a counterexample with cylinder-functorial heads. Its fallback is the same statement with the identity condition strengthened to a full coherent functor structure on cylinders.
 
 **In-house next steps (this thread):**
-- (a) the higher cylinder levels for DES and BREP;
+- (a) the higher cylinder levels for DES and BREP: recursion sketched in §3.3, not written out past level 2;
 - (b) ~~check that the chapter 5 cone contexts are strong-Steiner~~ done for strongly loop-free diagrams (§3.2); open for other diagrams;
 - (c) try the WST-style translation of §2.3, with heterogeneous cylinder witnesses in place of ≈, using R222 only at pasting-context level.
 

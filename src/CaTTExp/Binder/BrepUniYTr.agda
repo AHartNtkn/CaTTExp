@@ -24,13 +24,13 @@ open import CaTTExp.Binder.InitExamples using (NK; ⊤c)
 open import CaTTExp.Binder.Brep using (pt)
 open import CaTTExp.Binder.BrepCoh
 open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
-open import CaTTExp.Binder.BrepInitCohExamples using (𝕊)
+open import CaTTExp.Binder.BrepInitCohExamples using (𝕊; base)
 open import CaTTExp.Binder.Signature
 
 module CaTTExp.Binder.BrepUniYTr where
 
 open Signature 𝕊
-import CaTTExp.Binder.BrepInit NK (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) (λ _ → true) coneShape
+import CaTTExp.Binder.BrepInit NK (λ _ _ → true) (CBase.==K-sound base) (λ _ → true) coneShape
   CF _==CF_ ==CF-sound old
   (λ Tel σ → bnd (cell pTri bwd pt) 0 Tel σ) (λ Tel → bnd (law lawL pEta pt) 0 Tel ⟨⟩)
   (λ Tel σ → bnd (cell pTri fwd pt) 0 Tel σ) (λ Tel σ → bnd (law lawL pBeta pt) 0 Tel σ) as BI

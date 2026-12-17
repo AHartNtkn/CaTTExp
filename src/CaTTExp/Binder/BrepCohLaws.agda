@@ -22,7 +22,8 @@
 -- natW and its compatibilities (`cell pNatW`, `pNatWB`, `pNatWC`,
 -- `pNatWE`, (C1) at pt), each with its laws; `stage6`, `stage7` and
 -- `stage8` add βG, coneG and uni at general Θ. Every former is then
--- covered (Brep's own pairs have no `cell` former), so `cohSig-laws`
+-- covered (`cell pBeta/pEta/pCone` exist but their side condition is
+-- false, `newPair`), so `cohSig-laws`
 -- gives BinderLaws for BrepCoh's signature `cohSig` itself.
 --
 -- BrepLawsGen needs reflexive equality tests on constants and formers;

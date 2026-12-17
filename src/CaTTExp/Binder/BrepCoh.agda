@@ -414,8 +414,10 @@ module CohConstruction (K : Set)
   ... | just t  = t
   ... | nothing = var 0
 
-  -- As nthTm, with a closed default (uni's components past γ are never
-  -- read; a closed default keeps the datum stable under substitution).
+  -- As nthTm, with a closed default. uni's side condition reads γ_g's
+  -- component type only through f and γ_j for j < g, so the default is
+  -- never read and uni's side condition is unchanged on every input; a
+  -- closed default keeps the datum stable under substitution.
   nthOrJ : Nat → List Tm → Tm
   nthOrJ i ts with nth i ts
   ... | just t  = t

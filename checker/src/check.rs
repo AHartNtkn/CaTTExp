@@ -82,7 +82,7 @@ pub struct Checker {
     pub last_trw: [u64; 6],
 }
 
-type R<T> = Result<T, String>;
+pub(crate) type R<T> = Result<T, String>;
 
 impl Checker {
     pub fn new() -> Checker {
@@ -371,7 +371,7 @@ impl Checker {
     pub fn pp(&self, t: TmId) -> String {
         let mut s = String::new();
         self.pp_into(t, &mut s, 0);
-        if s.chars().count() > 400 {
+        if s.chars().count() > 400 && std::env::var("KCYL_DEBUG").is_err() {
             let cut: String = s.chars().take(400).collect();
             format!("{}…", cut)
         } else {
@@ -1654,7 +1654,42 @@ impl Checker {
                                         Some(xi) if xi >= 1 && xi < j => {
                                             ends.push(cells[xi - 1]);
                                         }
-                                        _ => return Err(format!("cone: cell variable {} must go between earlier operations of Δ", j)),
+                                        Some(_) => return Err(format!("cone: cell variable {} must go between earlier operations of Δ", j)),
+                                        None => {
+                                            // K-I24: a composite end (a boundary correction).
+                                            // Its structure cell is the naturality cylinder
+                                            // e↑ : e[σ] ; h ⇒ S(h) ; e[τ] of Agda's INIT
+                                            // (`Cyl.cyl` with the filler K₁), built from h
+                                            // and the earlier structure cells. Agda has
+                                            // no cylinder of a source mentioning X other
+                                            // than X itself, so neither does this rule.
+                                            if src != gt[0] && self.st.mentions_var(src, &gens) {
+                                                return Err(format!(
+                                                    "cone: cell variable {} has a composite end over a source mentioning X; its cylinder is not defined (Agda's INIT has none either)",
+                                                    j
+                                                ));
+                                            }
+                                            let mut sgm = HashMap::new();
+                                            let mut tam = HashMap::new();
+                                            for (i, g) in gens.iter().enumerate() {
+                                                sgm.insert(*g, sg[i]);
+                                                tam.insert(*g, ta[i]);
+                                            }
+                                            let cs = cells.clone();
+                                            let jj = j;
+                                            let th = move |k: usize| -> R<TmId> {
+                                                if k == 0 {
+                                                    Ok(h)
+                                                } else if k < jj {
+                                                    Ok(cs[k - 1])
+                                                } else {
+                                                    Err(format!("cone: cell variable {} must go between earlier operations of Δ", jj))
+                                                }
+                                            };
+                                            let c = self.cyl_tm(&gens, e, &sgm, &tam, &th)?;
+                                            self.infer(c).map_err(|er| format!("cone: the cylinder of a composite end of cell variable {} is ill-typed: {}", j, er))?;
+                                            ends.push(c);
+                                        }
                                     }
                                 }
                             }

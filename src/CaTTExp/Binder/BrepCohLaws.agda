@@ -158,13 +158,13 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   -- Stage 1: Brep's formers and (DES)'s destructors.
 
   private
-    module BL = BLG K CF _==K_ ==K-sound ==K-refl _==CF_ ==CF-sound ==CF-refl old top? shape
+    module BL = BLG K CF _==K_ ==K-sound ==K-refl _==CF_ ==CF-sound ==CF-refl old top? shape (λ _ → nothing)
     module DL = DLG K CF dz
 
   stage1-former : ∀ f → T (stage1 f) → FormerLaws f
   stage1-former (old b) _ = record
     { side-st = λ y Δ σ l q → BL.Stab.side-stable σ l b y Δ q
-    ; args-st = λ y Δ σ l q → BL.Stab.args-stable σ l b y Δ q
+    ; args-st = λ y Δ σ l q → BL.Stab.args-stable σ l (λ _ → refl) b y Δ q
     ; res-st  = λ y Δ σ l q → BL.Stab.res-stable σ l b y Δ q }
   stage1-former (dz b) _ = record
     { side-st = λ y Δ σ l q → DL.side-stableD b y Δ σ l q
@@ -210,19 +210,19 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage1L-former (dz b)  p = stage1-former (dz b) p
   stage1L-former (law s pBeta Θ) _ = record
     { side-st = λ y Δ σ l q → BL.Stab.side-stable σ l (brep kBeta Θ) y Δ q
-    ; args-st = λ y Δ σ l q → BL.Stab.args-stable σ l (brep kBeta Θ) y Δ q
+    ; args-st = λ y Δ σ l q → BL.Stab.args-stable σ l (λ _ → refl) (brep kBeta Θ) y Δ q
     ; res-st  = λ y Δ σ l q → lawTy-[] σ l s pBeta Θ y Δ (BL.Stab.res-stable σ l (brep kBeta Θ) y Δ q)
-                                        (BL.Stab.args-stable σ l (brep kBeta Θ) y Δ q) }
+                                        (BL.Stab.args-stable σ l (λ _ → refl) (brep kBeta Θ) y Δ q) }
   stage1L-former (law s pEta Θ) _ = record
     { side-st = λ y Δ σ l q → BL.Stab.side-stable σ l (brep kEta Θ) y Δ q
-    ; args-st = λ y Δ σ l q → BL.Stab.args-stable σ l (brep kEta Θ) y Δ q
+    ; args-st = λ y Δ σ l q → BL.Stab.args-stable σ l (λ _ → refl) (brep kEta Θ) y Δ q
     ; res-st  = λ y Δ σ l q → lawTy-[] σ l s pEta Θ y Δ (BL.Stab.res-stable σ l (brep kEta Θ) y Δ q)
-                                        (BL.Stab.args-stable σ l (brep kEta Θ) y Δ q) }
+                                        (BL.Stab.args-stable σ l (λ _ → refl) (brep kEta Θ) y Δ q) }
   stage1L-former (law s pCone Θ) _ = record
     { side-st = λ y Δ σ l q → BL.Stab.side-stable σ l (brep kCone Θ) y Δ q
-    ; args-st = λ y Δ σ l q → BL.Stab.args-stable σ l (brep kCone Θ) y Δ q
+    ; args-st = λ y Δ σ l q → BL.Stab.args-stable σ l (λ _ → refl) (brep kCone Θ) y Δ q
     ; res-st  = λ y Δ σ l q → lawTy-[] σ l s pCone Θ y Δ (BL.Stab.res-stable σ l (brep kCone Θ) y Δ q)
-                                        (BL.Stab.args-stable σ l (brep kCone Θ) y Δ q) }
+                                        (BL.Stab.args-stable σ l (λ _ → refl) (brep kCone Θ) y Δ q) }
   stage1L-former (cell _ _ _) ()
   stage1L-former (law _ pBetaG _) ()
   stage1L-former (law _ pConeG _) ()

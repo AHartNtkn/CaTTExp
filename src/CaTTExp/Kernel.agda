@@ -35,7 +35,8 @@
 -- formers fail, so coherence types stay head-free, S69).
 --
 -- Marks. The kernel's mark judgment on binder syntax
--- (CaTTExp.Gray.MarksBG at ∅, ccV), with these former clauses:
+-- (CaTTExp.Gray.MarksBGL at ∅, ccV: MarksBG plus (LAM-inv), S77(a)),
+-- with these former clauses:
 --
 --   formerMarks  kd _                  inv   (DES), (DES-inv)
 --                kb β, β⁻, η, η⁻,     inv   BREP's comparison cells
@@ -63,6 +64,9 @@
 --                ks (SUB-grpd), SUB's ε, η, … inv   SUB's (SC.subFormerMarks)
 --   termMarks    (FULL-mark) and (SUB-mark) with the tail's use rule
 --                (FC.fullMarksOf, SC.subMarksOf).
+--   lamBodies    kb Λ at pt with a cell body: one body cell, so
+--                (LAM-inv) makes the Λ-cell inv when its body cell,
+--                judged in the body's context, is inv.
 --
 -- Truncation is defined (spec §9, S74): `C : ⋆^{≤n}` is the telescope
 -- (C : ⋆)^{grpd}, fill_C : u₀ → v₀ over a finite limit; the kernel has
@@ -74,20 +78,19 @@
 --   * pseudo limits — BREP's diagrams are unmarked pure contexts, so
 --     inv-marked diagram arrows (the native checker's pseudo limits,
 --     DESC₀'s comparison into the pseudo pullback) have no encoding;
---   * the clauses (LAM-inv) (K-I4: the judgment does not see bodies
---     under binders), (FULL-mark), chapter 8's A1/C1′/(a′) and the
---     evidence layer (§3.7);
+--   * chapter 8's A1/C1′/(a′) and the evidence layer (§3.7) ((LAM-inv),
+--     K-I4, is in since S77(a); (FULL-mark) since S77(f));
 --   * T-init / T-lim at variable sources and products (K8, S77(b)).
 --
 -- Admissibility. The checker (`infer`) is certified for this signature
 -- as is: every `just` carries a derivation of Kernel's typing judgment
 -- (CaTTExp.Binder.CheckWith is sound for any interface). Substitution
--- and renaming (CaTTExp.Gray.MarksBGKernel) need BinderLaws for the
+-- and renaming (CaTTExp.Gray.MarksBGLKernel) need BinderLaws for the
 -- whole interface; BREP's are open (S52(b1)), so `Admissible` below
 -- takes them as an explicit module parameter (not a postulate) and
 -- proves everything else it needs (FormerStable, FormerInvStable,
--- TermStable: FULL's and SUB's hooks by Binder.FullMarkStable and
--- Binder.SubMarkStable, generic in the former set). FULL's and SUB's
+-- TermLC/TermCtx: FULL's and SUB's hooks by Binder.FullMarkStable and
+-- Binder.SubMarkStable, generic in the former set; LamStable). FULL's and SUB's
 -- own binder laws are proved (Binder.FullLaws, Binder.SubLaws); the
 -- whole interface's wait on BREP's.
 ------------------------------------------------------------------------
@@ -106,8 +109,10 @@ import CaTTExp.Binder.Laws
 import CaTTExp.Binder.CheckWith
 import CaTTExp.Gray.MarksG
 import CaTTExp.Gray.MarksBG
+import CaTTExp.Gray.MarksBGL
 import CaTTExp.Gray.MarksBGSubst
-import CaTTExp.Gray.MarksBGKernel
+import CaTTExp.Gray.MarksBGLSubst
+import CaTTExp.Gray.MarksBGLKernel
 import CaTTExp.Gray.SupportG
 import CaTTExp.Gray.CcV
 import CaTTExp.Binder.Rename
@@ -664,11 +669,19 @@ termMarks : Ctx → Tm → List Mark
 -- (SUB-mark) and the tail's use rule likewise (SC.subMarksOf).
 termMarks _ t = FC.fullMarksOf t ++ SC.subMarksOf t
 
-open CaTTExp.Gray.MarksBG 𝕊₀ cc bi cellArg formerMarks formerInv termMarks public using (mark; judge; anyM)
+-- (LAM-inv) (S77(a), seam K-I4): Λ at pt with a cell body (its last
+-- tag t →_A t with A a cell type) has one body cell, and is inv when
+-- that cell is (CaTTExp.Gray.MarksBGL judges it in the body's context).
+-- That is every Λ on cells BREP has (on cells at pt only, K-I11).
+lamBodies : KF → Nat → Ctx → Nat
+lamBodies (kb (brep kLam Θ)) y (Tel ▸[ _ ] arr (arr (arr _ _ _) _ _) _ _) = if isPt Θ then 1 else 0
+lamBodies _ _ _ = 0
+
+open CaTTExp.Gray.MarksBGL 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies public using (mark; judge; anyM)
 open import CaTTExp.Gray.DesSideWith 𝕊₀ (CaTTExp.Gray.SupportG.sideG 𝕊₀ cc) bi cellArg public using (sideD)
 
 -- The typing judgment of the integrated kernel.
-module Kernel = CaTTExp.Gray.MarksBG.Kernel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks
+module Kernel = CaTTExp.Gray.MarksBGL.Kernel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies
 
 -- Its certified checker.
 module Check = CaTTExp.Binder.CheckWith 𝕊 sideD mark
@@ -696,7 +709,8 @@ open CaTTExp.Binder.Laws 𝕊 using (Closed; BinderLaws)
 
 private
   module MS = CaTTExp.Gray.MarksBGSubst 𝕊₀ cc bi cellArg formerMarks formerInv termMarks
-  module MK = CaTTExp.Gray.MarksBGKernel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks
+  module MLS = CaTTExp.Gray.MarksBGLSubst 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies
+  module MK = CaTTExp.Gray.MarksBGLKernel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies
   module RS = CaTTExp.Binder.Subst 𝕊 sideD mark
   module RR = CaTTExp.Binder.Rename 𝕊 sideD mark
 
@@ -1066,9 +1080,47 @@ fistab {b = kf _}       _ ()
 fistab {b = ks _}       _ ()
 fistab {b = kc _ _ _}   _ ()
 
+-- The term hook at locally closed substitutions, and it does not read
+-- the context.
+termLC : MLS.TermLC
+termLC Γ σ l t m p
+  rewrite ∈M-++ m (FC.fullMarksOf (t [ σ ]tm)) (SC.subMarksOf (t [ σ ]tm)) =
+  ∨-caseK {m ∈M FC.fullMarksOf t} (subst T (∈M-++ m (FC.fullMarksOf t) (SC.subMarksOf t)) p)
+    (λ a → ∨-lK (FM.fullMarks-[] _ l t m a))
+    (λ b → ∨-rK {m ∈M FC.fullMarksOf (t [ σ ]tm)} (sub-tstab subStable σ l t m b))
+
+termCtx : MLS.TermCtx
+termCtx Γ Δ t = refl
+
+-- lamBodies reads only the shape of the telescope's last type, which a
+-- substitution keeps.
+lamStable : MLS.LamStable
+lamStable (kb (brep kLam D)) y ε σ l = refl
+lamStable (kb (brep kLam D)) y (Tel ▸[ ms ] ⋆) σ l = refl
+lamStable (kb (brep kLam D)) y (Tel ▸[ ms ] arr ⋆ _ _) σ l = refl
+lamStable (kb (brep kLam D)) y (Tel ▸[ ms ] arr (arr ⋆ _ _) _ _) σ l = refl
+lamStable (kb (brep kLam D)) y (Tel ▸[ ms ] arr (arr (arr _ _ _) _ _) _ _) σ l = refl
+lamStable (kb (brep kAll   _)) y Θ σ l = refl
+lamStable (kb (brep kLeg   _)) y Θ σ l = refl
+lamStable (kb (brep kBeta  _)) y Θ σ l = refl
+lamStable (kb (brep kBetaI _)) y Θ σ l = refl
+lamStable (kb (brep kEta   _)) y Θ σ l = refl
+lamStable (kb (brep kEtaI  _)) y Θ σ l = refl
+lamStable (kb (brep kCone  _)) y Θ σ l = refl
+lamStable (kb (brep kConeI _)) y Θ σ l = refl
+lamStable (kl _)       y Θ σ l = refl
+lamStable (ka _ _ _)   y Θ σ l = refl
+lamStable (kr _ _ _)   y Θ σ l = refl
+lamStable (kd _)       y Θ σ l = refl
+lamStable (kg _)       y Θ σ l = refl
+lamStable (kf _)       y Θ σ l = refl
+lamStable (ks _)       y Θ σ l = refl
+lamStable (kc _ _ _)   y Θ σ l = refl
+
 -- Given the binder laws of this interface (open for BREP: S52(b1);
 -- for BrepMM, DESC₀: not proved either), substitution and renaming
--- are admissible in the integrated kernel with its marks.
+-- are admissible in the integrated kernel with its marks, (LAM-inv)
+-- included (CaTTExp.Gray.MarksBGLKernel).
 module Admissible (laws : BinderLaws) where
 
   markVar : RS.MarkVar
@@ -1076,11 +1128,11 @@ module Admissible (laws : BinderLaws) where
 
   markSub : RS.MarkSub
   markSub {Γ} {Δ} {σ} {t} {A} {m} =
-    MK.markSub closed laws (fstab subStable) (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) (tstab subStable) {Γ} {Δ} {σ} {t} {A} {m}
+    MK.markSub closed laws (fstab subStable) (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) termLC termCtx lamStable {Γ} {Δ} {σ} {t} {A} {m}
 
   markRen : RR.MarkRen
   markRen {Γ} {Γ′} {ρ} {t} {A} {m} =
-    MK.markRen closed laws (fstab subStable) (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) (tstab subStable) {Γ} {Γ′} {ρ} {t} {A} {m}
+    MK.markRen closed laws (fstab subStable) (λ {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'} → fistab {Γ} {Δ} {σ} {b} {y} {Θ} {ts} {js} {js'}) termLC termCtx lamStable {Γ} {Γ′} {ρ} {t} {A} {m}
 
   tm[] : ∀ {Γ Δ t A σ} → Γ Kernel.⊢tm t ∶ A → Δ Kernel.⊢sub σ ∶ Γ → Δ Kernel.⊢tm t [ σ ]tm ∶ A [ σ ]ty
   tm[] = RS.tm[] closed laws (λ {Γ} {Γ′} {ρ} {t} {A} {m} → markRen {Γ} {Γ′} {ρ} {t} {A} {m})

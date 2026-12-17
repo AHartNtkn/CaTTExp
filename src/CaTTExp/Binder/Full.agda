@@ -97,7 +97,7 @@ import CaTTExp.Binder.Syntax as Syntax
 open import CaTTExp.Binder.Signature
 import CaTTExp.Binder.Mark as BM
 open import CaTTExp.Binder.LimHeads using (module PureEmb)
-open import CaTTExp.Binder.Brep using (BF; _==BF_; ==BF-sound; Base; module BrepConstruction)
+open import CaTTExp.Binder.Brep using (BF; _==BF_; ==BF-sound; Base; module BrepConstruction; noSrcO; limSrcO; SrcO)
 import CaTTExp.Derived as Dv
 open import CaTTExp.Binder.Comprehension using (module Comprehension)
 
@@ -577,7 +577,7 @@ _    ==FB _    = false
 module Sig (base : Base) (shape : P.Ctx → Maybe P.Ctx) where
   open Base base using (K; _==K_; ==K-sound; top?)
 
-  module BC = BrepConstruction K FB _==K_ ==K-sound _==FB_ ==FB-sound bB top? shape (λ _ → nothing)
+  module BC = BrepConstruction K FB _==K_ ==K-sound _==FB_ ==FB-sound bB top? shape (noSrcO bB)
   -- ε, ε⁻, η, η⁻ are inv (FULL-uni, FULL-η): a head-mark clause.
   epsEta : FB → Nat → Bool
   epsEta (fB kEps)  _ = true

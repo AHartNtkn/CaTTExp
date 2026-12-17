@@ -56,7 +56,7 @@ open import CaTTExp.Binder.Signature
 open Signature 𝕊
 open import CaTTExp.Binder.Typing 𝕊 using (cattSide)
 open BrepConstruction NK BF (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) _==BF_ ==BF-sound
-       (λ x → x) (λ _ → true) coneShape limBF
+       (λ x → x) (λ _ → true) coneShape (limSrcO (λ x → x) limBF)
   using (tag; allTm)
 
 ------------------------------------------------------------------------

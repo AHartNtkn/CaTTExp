@@ -171,3 +171,22 @@ import CaTTExp.Binder.BrepInitTPEta base coneShape cattSide varMark as TE
 
 lamIdπX : ε ⊢tm TE.lamIdπ Δℕ 0 ∶ arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)
 lamIdπX = TE.lamIdπ-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0 tt tt refl tt tt wfℕ tt refl tt tt tt refl
+
+------------------------------------------------------------------------
+-- Λ(π_X), Λ(ru), Λ(lu) for ℕ's sort X (BrepInitTPLamCell).
+
+import CaTTExp.Binder.BrepInitTPLamCell base coneShape cattSide varMark as TL
+
+lamπX : ε ⊢tm TL.lamOn Δℕ 0 (TL.lamπTel Δℕ 0) ∶ arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)
+lamπX = TL.lamπ-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+          tt tt refl tt tt wfℕ tt refl tt tt tt refl
+
+lamRuX : ε ⊢tm TL.lamOn Δℕ 0 (TL.lamRuTel Δℕ 0)
+           ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (TL.Λ Δℕ 0 (TL.iX Δℕ 0)) (TL.Λ Δℕ 0 (TL.πX Δℕ 0))
+lamRuX = TL.lamRu-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+           tt tt refl tt tt wfℕ tt refl tt tt tt refl
+
+lamLuX : ε ⊢tm TL.lamOn Δℕ 0 (TL.lamLuTel Δℕ 0)
+           ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (TL.Λ Δℕ 0 (TL.πX Δℕ 0)) (TL.Λ Δℕ 0 (TL.iX Δℕ 0))
+lamLuX = TL.lamLu-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+           tt tt refl tt tt wfℕ tt refl tt tt tt refl

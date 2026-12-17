@@ -288,3 +288,19 @@ lamConeX = LamConeX.lamCone-wf refl refl refl
 lamConeIX : ε ⊢tm BI.lamCell Δℕ 0 (BI.πX Δℕ 0) (BI.gX Δℕ 0) (BI.cXI Δℕ 0)
               ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (TLC.Λ Δℕ 0 (BI.πX Δℕ 0)) (TLC.Λ Δℕ 0 (BI.gX Δℕ 0))
 lamConeIX = LamConeX.lamConeI-wf refl refl refl
+
+------------------------------------------------------------------------
+-- uni's chains for ℕ's sort X (BrepInitTPUniChain):
+-- e⁻ : π_gen ⇒ id_L and e : id_L ⇒ π_gen.
+
+import CaTTExp.Binder.BrepInitTPUniChain base coneShape cattSide varMark
+  (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0) as TUC
+
+module UniChainX = TUC.Chains (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+  {ε} {Δℕ} tt tt refl tt tt wfℕ tt refl tt entsℕ tt {0} tt tt refl refl refl refl refl refl
+
+eIX : ε ⊢tm BI.e⁻ Δℕ 0 ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (BI.πg Δℕ 0) (BI.idT (allXt Δℕ 0))
+eIX = UniChainX.eI-wf
+
+eX : ε ⊢tm BI.e Δℕ 0 ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (BI.idT (allXt Δℕ 0)) (BI.πg Δℕ 0)
+eX = UniChainX.e-wf

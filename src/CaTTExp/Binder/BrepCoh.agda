@@ -379,6 +379,12 @@ module CohConstruction (K : Set)
   lamTm Θ TelΛ = bnd (old (brep kLam Θ)) 0 TelΛ ⟨⟩
 
   ----------------------------------------------------------------------
+  -- The first remaining tag's term (W).
+  headW : List (Ty × Tm) → Tm
+  headW []            = var 0
+  headW ((_ , w) ∷ _) = w
+
+  ----------------------------------------------------------------------
   -- βG: the datum from the body cone c to the legs at σ, apex↑ := Λc.
   -- Positions: 0 … n-1 the diagram, n the apex, n+1+g the cells.
 
@@ -392,10 +398,7 @@ module CohConstruction (K : Set)
     where
     n  = P.len Θ
     θs = Parts.θs p
-    W  = headTm (Parts.rest p)
-      where headTm : List (Ty × Tm) → Tm
-            headTm []            = var 0
-            headTm ((_ , w) ∷ _) = w
+    W  = headW (Parts.rest p)
     cs = mapL snd (drop 1 (Parts.rest p))
 
   ----------------------------------------------------------------------
@@ -789,10 +792,7 @@ module CohConstruction (K : Set)
     ... | just q  = (y ==ℕ 0) ∧ side (brep kLam Θ) 0 TelΛ ∧ coveredUpTo βsel Θ (N Θ ∸ 1) ∧ fγOK (drop (suc (N Θ)) rs)
       where
       TelΛ = dropR (suc (N Θ)) Tel
-      W  = case-head (Parts.rest q)
-        where case-head : List (Ty × Tm) → Tm
-              case-head []            = var 0
-              case-head ((_ , w) ∷ _) = w
+      W  = headW (Parts.rest q)
       cs = mapL snd (drop 1 (Parts.rest q))
       fγOK : List (Ty × Tm) → Bool
       fγOK ((Af , f) ∷ γ) =
@@ -870,14 +870,10 @@ module CohConstruction (K : Set)
     go pConeG bwd _ = revTy (compTy (coneD Θ Tel p) Θ y)
     go pUni   d   rs with drop (lamTags Θ ∸ P.len Θ) rs
     ... | ((_ , f) ∷ _) =
-      let W  = case-head rs
+      let W  = headW rs
           ΛC = lamTm Θ (dropR (suc (N Θ)) Tel)
           t  = arr (arr ⋆ W all′) ΛC f in
       if is-fwd d then t else revTy t
-      where
-      case-head : List (Ty × Tm) → Tm
-      case-head []            = var 0
-      case-head ((_ , w) ∷ _) = w
     ... | [] = ⋆
     go pNatW  d ((_ , W) ∷ (A , c) ∷ (_ , W′) ∷ (_ , g) ∷ []) =
       let ΛC  = lamPt Tθ W A c

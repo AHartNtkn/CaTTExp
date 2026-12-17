@@ -624,12 +624,12 @@ module CohConstruction (K : Set)
     ... | just A  = A
     ... | nothing = ⋆
 
+  mapOnlyGo : Ctx → Nat → Bool
+  mapOnlyGo Δ zero    = true
+  mapOnlyGo Δ (suc j) = mapOnlyGo Δ j ∧ ((j <ℕ sorts Δ) ∨ is-just (opShapeY Δ j))
+
   mapOnly : Ctx → Bool
-  mapOnly Δ = go (len Δ)
-    where
-    go : Nat → Bool
-    go zero    = true
-    go (suc j) = go j ∧ ((j <ℕ sorts Δ) ∨ is-just (opShapeY Δ j))
+  mapOnly Δ = mapOnlyGo Δ (len Δ)
 
   idX : Tm → Tm
   idX x = coh (ε ▸ ⋆) (arr ⋆ (var 0) (var 0)) (⟨⟩ ,ₛ x)

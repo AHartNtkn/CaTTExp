@@ -63,7 +63,7 @@ Hypotheses of `lamOpS-wf` beyond `lamOpC-wf`'s: Γ and Δ binder-free; j, k < y 
 - J1's component at a sort is the leg π_{τ,i} : ∀Δ.X_i → τ_i (`compSort`);
 - at an operation from a constant, a parameter or a sort it is β at η's telescope (`compK`, `compC`, `compS`; the sort case through the new `betaS-wfO`). Its type is matched with Mor(Δ)'s cylinder type, computed in `cyl0`, `cylK`, `cylC`, `cylS`: η_i ; π_{τ,k} ⇒ τ_i, and the naturality square η_i ; π_{τ,k} ⇒ π_{τ,j} ; τ_i at a sort source.
 
-`okBelow` discharges the cone's `okBelowK` for these telescopes. `coneGen-wf` then gives coneAt k genModel τ J1(τ) : π_gen ; π_{τ,k} ⇒ π_τ. This is checked at ℕ with τ the model (X, z, s) of Γℕ (`coneArgsX`, `coneGenX`). **Open for uni:** cone⁻ (kConeI, the reversed cell), the instance τ = the variable model inside θ_k's telescope (J2's cX, cXI), Λ on the cone and cone⁻ bodies; then cone and cone⁻ at the generic model (which need J1's components at the variable model), the chain assembly and the match with tr of INIT's uni type.
+`okBelow` discharges the cone's `okBelowK` for these telescopes. `coneGen-wf` then gives coneAt k genModel τ J1(τ) : π_gen ; π_{τ,k} ⇒ π_τ. This is checked at ℕ with τ the model (X, z, s) of Γℕ (`coneArgsX`, `coneGenX`; ℕ has no parameter source, so `compC` is checked only by the general proof). **Open for uni:** cone⁻ (kConeI, the reversed cell), the instance τ = the variable model inside θ_k's telescope (J2's cX, cXI), Λ on the cone and cone⁻ bodies; then the chain assembly and the match with tr of INIT's uni type.
 
 ## Beyond map-only
 

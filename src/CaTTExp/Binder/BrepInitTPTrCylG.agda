@@ -11,9 +11,11 @@
 -- cylinder of a translated atom is junk (as INIT's cylinder of a binder
 -- occurrence is), translation preserves an atom's occurrences of bound
 -- variables, and translation commutes with opening an atom. Coherence
--- contexts and types stay binder-free. `gd-cylTy` shows that the
--- output of a cylinder satisfies the predicate when its datum's
--- substitutions and components do, so the lemma iterates.
+-- contexts and types stay binder-free. `Op` (opening) needs only the
+-- third fact, and `Occ` only the second. `Closure` proves the predicate
+-- is closed under opening by atoms and under substituting atoms into
+-- binder-free syntax; that a cylinder output satisfies it (needed to
+-- iterate) is not proved here.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -79,11 +81,9 @@ module Gen (atom : Former → Nat → I.Ctx → I.Sub → Bool) where
     gdSub I.⟨⟩       = true
     gdSub (σ I.,ₛ t) = gdSub σ ∧ gdTm t
 
-  module Atoms
-    (a-cyl : ∀ b y Δ σ → T (atom b y Δ σ) → ∀ D′ → CB.cyl D′ (trTm (I.bnd b y Δ σ)) ≡ CB.junk)
+  -- Translation preserves bound-variable occurrences.
+  module Occ
     (a-occ : ∀ b y Δ σ d → T (atom b y Δ σ) → CB.occTm d (trTm (I.bnd b y Δ σ)) ≡ CI.occTm d (I.bnd b y Δ σ))
-    (a-op  : ∀ b y Δ σ d ts → T (atom b y Δ σ) →
-             trTm (I.opTm d ts (I.bnd b y Δ σ)) ≡ opTm d (trSub ts) (trTm (I.bnd b y Δ σ)))
     where
 
     mutual
@@ -104,6 +104,14 @@ module Gen (atom : Former → Nat → I.Ctx → I.Sub → Bool) where
       occ-subG d I.⟨⟩       _ = refl
       occ-subG d (σ I.,ₛ t) p = cong₂ _++_ (occ-subG d σ (∧-l p)) (occ-tmG d t (∧-r {gdSub σ} p))
 
+  -- Translation commutes with opening (needs only a-op; this is what
+  -- opening uni_y's type uses, whose uni and uni_y atoms satisfy no
+  -- cylinder fact).
+  module Op
+    (a-op  : ∀ b y Δ σ d ts → T (atom b y Δ σ) →
+             trTm (I.opTm d ts (I.bnd b y Δ σ)) ≡ opTm d (trSub ts) (trTm (I.bnd b y Δ σ)))
+    where
+
     mutual
       op-tyG : ∀ d ts A → T (gdTy A) → trTy (I.opTy d ts A) ≡ opTy d (trSub ts) (trTy A)
       op-tyG d ts I.⋆           _ = refl
@@ -123,6 +131,16 @@ module Gen (atom : Former → Nat → I.Ctx → I.Sub → Bool) where
       op-subG : ∀ d ts σ → T (gdSub σ) → trSub (I.opSub d ts σ) ≡ opSub d (trSub ts) (trSub σ)
       op-subG d ts I.⟨⟩       _ = refl
       op-subG d ts (σ I.,ₛ t) p = cong₂ _,ₛ_ (op-subG d ts σ (∧-l p)) (op-tmG d ts t (∧-r {gdSub σ} p))
+
+  module Atoms
+    (a-cyl : ∀ b y Δ σ → T (atom b y Δ σ) → ∀ D′ → CB.cyl D′ (trTm (I.bnd b y Δ σ)) ≡ CB.junk)
+    (a-occ : ∀ b y Δ σ d → T (atom b y Δ σ) → CB.occTm d (trTm (I.bnd b y Δ σ)) ≡ CI.occTm d (I.bnd b y Δ σ))
+    (a-op  : ∀ b y Δ σ d ts → T (atom b y Δ σ) →
+             trTm (I.opTm d ts (I.bnd b y Δ σ)) ≡ opTm d (trSub ts) (trTm (I.bnd b y Δ σ)))
+    where
+
+    open Occ a-occ
+    open Op a-op
 
     gd-baseAt : ∀ k A → T (gdTy A) → T (gdTy (CI.baseAt k A))
     gd-baseAt k I.⋆ _ = tt
@@ -237,8 +255,9 @@ module Gen (atom : Former → Nat → I.Ctx → I.Sub → Bool) where
                     (sym (dim-tr A)))
 
   ----------------------------------------------------------------------
-  -- Cylinder outputs satisfy the predicate when the datum does, given
-  -- that opening an atom by atoms gives an atom.
+  -- Closure of the predicate under opening by atoms (given that opening
+  -- an atom by atoms gives an atom), lookup, and substituting atoms into
+  -- binder-free syntax.
 
   module Closure
     (a-gd-op : ∀ b y Δ σ d ts → T (atom b y Δ σ) → T (gdSub ts) → T (gdTm (I.opTm d ts (I.bnd b y Δ σ))))

@@ -190,3 +190,25 @@ lamLuX : ε ⊢tm TL.lamOn Δℕ 0 (TL.lamLuTel Δℕ 0)
            ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (TL.Λ Δℕ 0 (TL.πX Δℕ 0)) (TL.Λ Δℕ 0 (TL.iX Δℕ 0))
 lamLuX = TL.lamLu-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
            tt tt refl tt tt wfℕ tt refl tt tt tt refl
+
+------------------------------------------------------------------------
+-- The generic model ηL of ℕ (BrepInitTPGen) as arguments for Δℕ, and
+-- π_gen = π_X at ηL : ∀ℕ.X → ∀ℕ.X.
+
+import CaTTExp.Binder.BrepInitTPGen base coneShape cattSide varMark
+  (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0) as TG
+
+entsℕ : ∀ i {A} → lookup Δℕ i ≡ just A → TG.Ent ε Δℕ i
+entsℕ zero                refl = TG.eSort refl tt
+entsℕ (suc zero)          refl = TG.eCst 0 ⊤c refl tt tt refl refl refl tt refl
+entsℕ (suc (suc zero))    refl = TG.eSrt 0 0 refl tt tt tt tt refl refl refl
+entsℕ (suc (suc (suc i))) ()
+
+module GenX = TG.At (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+  {ε} {Δℕ} tt tt refl tt tt wfℕ tt refl tt entsℕ ε ε-wf
+
+genModelX : ε ⊢args BI.genModel Δℕ ∶ Δℕ
+genModelX = GenX.genModel-args tt
+
+πgenX : ε ⊢tm legXt Δℕ 0 (BI.genModel Δℕ) ∶ arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)
+πgenX = GenX.πgen-wf tt tt tt refl

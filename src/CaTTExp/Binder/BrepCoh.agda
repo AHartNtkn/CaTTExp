@@ -624,12 +624,12 @@ module CohConstruction (K : Set)
     ... | just A  = A
     ... | nothing = ⋆
 
+  mapOnlyGo : Ctx → Nat → Bool
+  mapOnlyGo Δ zero    = true
+  mapOnlyGo Δ (suc j) = mapOnlyGo Δ j ∧ ((j <ℕ sorts Δ) ∨ is-just (opShapeY Δ j))
+
   mapOnly : Ctx → Bool
-  mapOnly Δ = go (len Δ)
-    where
-    go : Nat → Bool
-    go zero    = true
-    go (suc j) = go j ∧ ((j <ℕ sorts Δ) ∨ is-just (opShapeY Δ j))
+  mapOnly Δ = mapOnlyGo Δ (len Δ)
 
   idX : Tm → Tm
   idX x = coh (ε ▸ ⋆) (arr ⋆ (var 0) (var 0)) (⟨⟩ ,ₛ x)
@@ -756,6 +756,11 @@ module CohConstruction (K : Set)
   ntagsP pNatWB Θ = P.len Θ + 4
   ntagsP _      Θ = 0
 
+  -- The first θ-tag (θ has one entry at pt).
+  headOrT : List Tm → Tm
+  headOrT []      = var 0
+  headOrT (t ∷ _) = t
+
   -- The side condition of a new comparison.
   cellSide : Pair → P.Ctx → Nat → Ctx → Bool
   cellSide pr Θ y Tel with partsN (P.len Θ) (ntagsP pr Θ) Tel
@@ -770,12 +775,8 @@ module CohConstruction (K : Set)
     natOK : List (Ty × Tm) → Bool
     natOK ((_ , W) ∷ (A , c) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
       isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kLam Θ) 0 (dropR 2 Tel) ∧
-      (A ≈Ty arr ⋆ W (headOr (Parts.θs p))) ∧
+      (A ≈Ty arr ⋆ W (headOrT (Parts.θs p))) ∧
       wOK m (AW′ , W′) ∧ (Ag ≈Ty arr ⋆ W′ W) ∧ not (mTm 0 g)
-      where
-      headOr : List Tm → Tm
-      headOr []      = var 0
-      headOr (t ∷ _) = t
     natOK _ = false
     go : Pair → List (Ty × Tm) → Bool
     go pBetaG _ =
@@ -814,10 +815,7 @@ module CohConstruction (K : Set)
       wOK m (AW′ , W′) ∧ (Ag ≈Ty arr ⋆ W′ W) ∧ not (mTm 0 g)
       where
       cellBody : Ty → Bool
-      cellBody (arr (arr ⋆ W₀ T₀) _ _) = (W₀ ≈Tm W) ∧ (T₀ ≈Tm headOr (Parts.θs p))
-        where headOr : List Tm → Tm
-              headOr []      = var 0
-              headOr (t ∷ _) = t
+      cellBody (arr (arr ⋆ W₀ T₀) _ _) = (W₀ ≈Tm W) ∧ (T₀ ≈Tm headOrT (Parts.θs p))
       cellBody _ = false
     go pNatWE ((_ , W) ∷ (Af , f) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
       isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kEta Θ) 0 (dropR 2 Tel) ∧

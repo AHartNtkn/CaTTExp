@@ -692,7 +692,14 @@ impl KExport {
             }
             Tm::LamC(b, w, c) => {
                 if !matches!(ck.st.breps.get(b), Brep::Mu(_)) {
-                    return Err("Λ on cells over a limit (Agda's BREP has Λ on cells at pt only)".into());
+                    // Λ on cells over a limit (S77(e)): the two cones and
+                    // the components, Brep's former kLamC
+                    let (theta, _, _) = self.brep_tel(ck, cx, b, sh, loc)?;
+                    if theta == "pt" {
+                        return Err("Λ on cells over a one-object limit".into());
+                    }
+                    let tel = self.body_tel(ck, cx, b, w, &c, false, sh, loc)?;
+                    return Ok(Self::bnd("kLamC", &theta, 0, &tel, "⟨⟩"));
                 }
                 let tel = self.body_tel(ck, cx, b, w, &c, true, sh, loc)?;
                 Ok(Self::bnd("kLam", "pt", 0, &tel, "⟨⟩"))
@@ -713,7 +720,17 @@ impl KExport {
                 let s = self.sub(ck, cx, &m, sh, loc)?;
                 Ok(Self::bnd(if inv { "kBetaI" } else { "kBeta" }, &theta, 0, &tel, &s))
             }
-            Tm::BetaCL(..) => Err("β on 2-cells over a limit (Agda's BREP has β at pt only)".into()),
+            Tm::BetaCL(b, inv, w, c, g) => {
+                // β on cells over a limit at an object (S77(e)): Λ on
+                // cells' telescope, the component as the index (Brep
+                // `BetaCellLim`)
+                let (theta, _, _) = self.brep_tel(ck, cx, b, sh, loc)?;
+                if theta == "pt" {
+                    return Err("β on cells over a one-object limit".into());
+                }
+                let tel = self.body_tel(ck, cx, b, w, &c, false, sh, loc)?;
+                Ok(Self::bnd(if inv { "kBetaCI" } else { "kBetaC" }, &theta, g, &tel, "⟨⟩"))
+            }
             Tm::Opq(..) => Err("a sealed head (S76: no sealed heads in the Agda kernel)".into()),
             Tm::BetaC(b, inv, m, w, gam) => {
                 let tel = self.body_tel(ck, cx, b, w, &[gam], true, sh, loc)?;
@@ -1009,7 +1026,7 @@ impl KExport {
         writeln!(s, "import CaTTExp.Pure as P").unwrap();
         writeln!(s, "open import CaTTExp.Kernel\nimport CaTTExp.Binder.Full as Fu\nimport CaTTExp.Binder.Sub as Su").unwrap();
         writeln!(s, "open import CaTTExp.Binder.Syntax K KF").unwrap();
-        writeln!(s, "open import CaTTExp.Binder.Brep using (brep; pt; kAll; kLeg; kLam; kBeta; kBetaI; kEta; kEtaI; kCone; kConeI)").unwrap();
+        writeln!(s, "open import CaTTExp.Binder.Brep using (brep; pt; kAll; kLeg; kLam; kBeta; kBetaI; kEta; kEtaI; kCone; kConeI; kLamC; kBetaC; kBetaCI)").unwrap();
         writeln!(s, "open import CaTTExp.Binder.Des using (des; linvK; rinvK; unitLK; unitRK)").unwrap();
         writeln!(s, "open import CaTTExp.Binder.Desc0 using (gGlue; gGp; gAsc; gGin; gGsq)\nopen import CaTTExp.Binder.BrepMM using (module RKind)\nopen RKind\n").unwrap();
         writeln!(s, "_==B_ : Bool → Bool → Bool\ntrue  ==B b = b\nfalse ==B b = not b\n").unwrap();

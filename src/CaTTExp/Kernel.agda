@@ -490,6 +490,8 @@ baseMarks (kb (brep kEta   _))   y Δ = minv ∷ []
 baseMarks (kb (brep kEtaI  _))   y Δ = minv ∷ []
 baseMarks (kb (brep kCone  _))   y Δ = minv ∷ []
 baseMarks (kb (brep kConeI _))   y Δ = minv ∷ []
+baseMarks (kb (brep kBetaC  _))  y Δ = minv ∷ []
+baseMarks (kb (brep kBetaCI _))  y Δ = minv ∷ []
 baseMarks (kg (gGsq _))          y Δ = minv ∷ []
 baseMarks (kr RKind.rBeta  _ _)   y Δ = minv ∷ []
 baseMarks (kr RKind.rBetaI _ _)   y Δ = minv ∷ []
@@ -685,6 +687,10 @@ termMarks _ t = FC.fullMarksOf t ++ SC.subMarksOf t
 -- That is every Λ on cells BREP has (on cells at pt only, K-I11).
 lamBodies : KF → Nat → Ctx → Nat
 lamBodies (kb (brep kLam Θ)) y (Tel ▸[ _ ] arr (arr (arr _ _ _) _ _) _ _) = if isPt Θ then 1 else 0
+-- Λ on cells over a limit (kLamC, S77(e)): its last P.len Θ tags are
+-- the components m_j, one per cell of Θ; inv when they all are, as in
+-- native's (LAM-inv) over limits.
+lamBodies (kb (brep kLamC Θ)) y Tel = P.len Θ
 lamBodies _ _ _ = 0
 
 open CaTTExp.Gray.MarksBGL 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies public using (mark; judge; anyM)
@@ -782,6 +788,9 @@ fstabEq (kb (brep kEta   _)) y Δ σ l = refl
 fstabEq (kb (brep kEtaI  _)) y Δ σ l = refl
 fstabEq (kb (brep kCone  _)) y Δ σ l = refl
 fstabEq (kb (brep kConeI _)) y Δ σ l = refl
+fstabEq (kb (brep kLamC  _)) y Δ σ l = refl
+fstabEq (kb (brep kBetaC  _)) y Δ σ l = refl
+fstabEq (kb (brep kBetaCI _)) y Δ σ l = refl
 fstabEq (kb (brep kLeg   _)) y Δ σ l = refl
 fstabEq (kb (brep kAll   Θ)) y Δ σ l with isPt Θ
 ... | true  = allMarks-[] Δ σ l
@@ -972,6 +981,9 @@ private
   tMarks-[] (kb (brep kEtaI  _)) y Δ σ l = same
   tMarks-[] (kb (brep kCone  _)) y Δ σ l = same
   tMarks-[] (kb (brep kConeI _)) y Δ σ l = same
+  tMarks-[] (kb (brep kLamC  _)) y Δ σ l = same
+  tMarks-[] (kb (brep kBetaC  _)) y Δ σ l = same
+  tMarks-[] (kb (brep kBetaCI _)) y Δ σ l = same
   tMarks-[] (kl _)       y Δ σ l = same
   tMarks-[] (ka _ _ _)   y Δ σ l = same
   tMarks-[] (kr _ _ _)   y Δ σ l = same
@@ -1118,6 +1130,9 @@ lamStable (kb (brep kEta   _)) y Θ σ l = refl
 lamStable (kb (brep kEtaI  _)) y Θ σ l = refl
 lamStable (kb (brep kCone  _)) y Θ σ l = refl
 lamStable (kb (brep kConeI _)) y Θ σ l = refl
+lamStable (kb (brep kLamC  _)) y Θ σ l = refl
+lamStable (kb (brep kBetaC  _)) y Θ σ l = refl
+lamStable (kb (brep kBetaCI _)) y Θ σ l = refl
 lamStable (kl _)       y Θ σ l = refl
 lamStable (ka _ _ _)   y Θ σ l = refl
 lamStable (kr _ _ _)   y Θ σ l = refl

@@ -133,7 +133,7 @@ module CaTTExp.Binder.Brep where
 -- Formers.
 
 data Kind : Set where
-  kAll kLeg kLam kBeta kBetaI kEta kEtaI kCone kConeI : Kind
+  kAll kLeg kLam kBeta kBetaI kEta kEtaI kCone kConeI kLamC kBetaC kBetaCI : Kind
 
 kcode : Kind → Nat
 kcode kAll   = 0
@@ -145,6 +145,9 @@ kcode kEta   = 5
 kcode kEtaI  = 6
 kcode kCone  = 7
 kcode kConeI = 8
+kcode kLamC  = 9
+kcode kBetaC  = 10
+kcode kBetaCI = 11
 
 private
   kdecode : Nat → Kind
@@ -156,7 +159,10 @@ private
   kdecode 5 = kEta
   kdecode 6 = kEtaI
   kdecode 7 = kCone
-  kdecode _ = kConeI
+  kdecode 8 = kConeI
+  kdecode 9 = kLamC
+  kdecode 10 = kBetaC
+  kdecode _ = kBetaCI
 
   kdecode-code : ∀ k → kdecode (kcode k) ≡ k
   kdecode-code kAll   = refl
@@ -168,6 +174,9 @@ private
   kdecode-code kEtaI  = refl
   kdecode-code kCone  = refl
   kdecode-code kConeI = refl
+  kdecode-code kLamC  = refl
+  kdecode-code kBetaC  = refl
+  kdecode-code kBetaCI = refl
 
 -- A former: its kind and the diagram Θ.
 data BF : Set where
@@ -372,6 +381,9 @@ module BrepConstruction (K B : Set)
   ntags kBetaI Θ = P.len Θ + suc (ncells Θ)
   ntags kEta   Θ = P.len Θ + 2
   ntags kEtaI  Θ = P.len Θ + 2
+  ntags kLamC  Θ = P.len Θ + suc (ncells Θ + (ncells Θ + ncells Θ))
+  ntags kBetaC  Θ = P.len Θ + suc (ncells Θ + (ncells Θ + ncells Θ))
+  ntags kBetaCI Θ = P.len Θ + suc (ncells Θ + (ncells Θ + ncells Θ))
 
   record Parts : Set where
     field
@@ -1105,6 +1117,79 @@ module BrepConstruction (K B : Set)
   kBetaLimOK Θ y p =
     (Parts.m p ==ℕ 0) ∧ low1 Θ ∧ (y <ℕ ncells Θ) ∧ kLamOK Θ 0 p (Parts.rest p)
 
+  tagsAll : Ctx → List (Ty × Tm) → Ctx
+  tagsAll T []             = T
+  tagsAll T ((A , c) ∷ cs) = tagsAll (T ▸ tag A c) cs
+
+  nthOr : Nat → List Tm → Tm
+  nthOr i       []       = Cy.junk
+  nthOr zero    (t ∷ _)  = t
+  nthOr (suc i) (_ ∷ ts) = nthOr i ts
+
+  vix : P.Tm → Maybe Nat
+  vix (P.var x) = just x
+  vix _         = nothing
+
+  -- Λ on cells over a limit (Θ ≠ pt, Δ empty, dimension ≤ 1; S77(e)):
+  -- bodies c (a cone), c′ (a cone) and one component m_j per cell,
+  --
+  --   object j          m_j : c_j ⇒ c′_j
+  --   arrow j : x → z   m_j : c_j ∗ (m_x ▹ θ_j) ⇒ m_z ∗ c′_j,
+  --
+  -- as the native checker types them (comp₁ = rwT 1 0, whiskR = rwT 0 1).
+  module CellLam (Θ : P.Ctx) (θs : List Tm) (W : Tm) (c1 c2 ms : List Tm) where
+    θ a b m : Nat → Tm
+    θ i = nthOr i θs
+    a i = nthOr i c1
+    b i = nthOr i c2
+    m i = nthOr i ms
+
+    modArr : Nat → Maybe Nat → Maybe Nat → Ty
+    modArr j (just x) (just z) = arr tl l r
+      where
+      cxθ c′xθ wr l r : Tm
+      cxθ  = comp (a x) (arr ⋆ W (θ x)) (θ z) (θ j)
+      c′xθ = comp (b x) (arr ⋆ W (θ x)) (θ z) (θ j)
+      wr   = Cy.rwT 0 1 (m x) (arr (arr ⋆ W (θ x)) (a x) (b x)) (θ z) (θ j)
+      l    = Cy.rwT 1 0 (a j) (arr (arr ⋆ W (θ z)) (a z) cxθ) c′xθ wr
+      r    = Cy.rwT 1 0 (m z) (arr (arr ⋆ W (θ z)) (a z) (b z)) c′xθ (b j)
+      tl : Ty
+      tl   = arr (arr ⋆ W (θ z)) (a z) c′xθ
+    modArr j _ _ = ⋆
+
+    modTy : Nat → Maybe P.Ty → Ty
+    modTy j (just P.⋆)                = arr (arr ⋆ W (θ j)) (a j) (b j)
+    modTy j (just (P.arr P.⋆ s t))    = modArr j (vix s) (vix t)
+    modTy j (just (P.arr (P.arr _ _ _) _ _)) = ⋆
+    modTy j nothing                   = ⋆
+
+    modOKgo : Nat → List (Ty × Tm) → Bool
+    modOKgo j []             = true
+    modOKgo j ((A , _) ∷ rs) = (A ≈Ty modTy j (P.lookup Θ j)) ∧ modOKgo (suc j) rs
+
+  -- the three blocks of a Λ-on-cells telescope's bodies
+  blk1 blk2 blk3 : Nat → List (Ty × Tm) → List (Ty × Tm)
+  blk1 n bs = take n bs
+  blk2 n bs = take n (drop n bs)
+  blk3 n bs = drop n (drop n bs)
+
+  kLamCOK : P.Ctx → Nat → Parts → List (Ty × Tm) → Bool
+  kLamCOK Θ y p (w ∷ bs) =
+    (y ==ℕ 0) ∧ not (isPt Θ) ∧ (Parts.m p ==ℕ 0) ∧ low1 Θ ∧ wOK (Parts.m p) w ∧
+    bodyOK Θ (Parts.θs p) (snd w) (blk1 n bs) ∧ bodyOK Θ (Parts.θs p) (snd w) (blk2 n bs) ∧
+    CellLam.modOKgo Θ (Parts.θs p) (snd w) (mapL snd (blk1 n bs)) (mapL snd (blk2 n bs)) (mapL snd (blk3 n bs)) 0 (blk3 n bs)
+    where n = ncells Θ
+  kLamCOK Θ y p [] = false
+
+  -- β on cells over a limit at an object entry y (S77(e)): Λ on cells'
+  -- telescope, the component as the index.
+  isObjAt : Maybe P.Ty → Bool
+  isObjAt (just P.⋆) = true
+  isObjAt _          = false
+
+  kBetaCOK : P.Ctx → Nat → Parts → Bool
+  kBetaCOK Θ y p = (y <ℕ ncells Θ) ∧ isObjAt (P.lookup Θ y) ∧ kLamCOK Θ 0 p (Parts.rest p)
+
   kindOK : Kind → P.Ctx → Nat → Parts → Bool
   kindOK kAll   Θ y p = y ==ℕ 0
   kindOK kLeg   Θ y p = y <ℕ ncells Θ
@@ -1116,6 +1201,9 @@ module BrepConstruction (K B : Set)
   kindOK kEtaI  Θ y p = kindOK kEta Θ y p
   kindOK kCone  Θ y p = isPt Θ ∧ (y ==ℕ 0) ∧ okBelowK (sorts (Parts.Δ p)) (Parts.m p) (Parts.Δ p)
   kindOK kConeI Θ y p = kindOK kCone Θ y p
+  kindOK kLamC  Θ y p = kLamCOK Θ y p (Parts.rest p)
+  kindOK kBetaC  Θ y p = kBetaCOK Θ y p
+  kindOK kBetaCI Θ y p = kBetaCOK Θ y p
 
   side : BF → Nat → Ctx → Bool
   side (brep k Θ) y Tel with parts k Θ Tel
@@ -1243,14 +1331,6 @@ module BrepConstruction (K B : Set)
   etaWL x y f z g h α = coh etaWLΘ etaWLA (⟨⟩ ,ₛ x ,ₛ y ,ₛ f ,ₛ z ,ₛ g ,ₛ h ,ₛ α)
   etaAs x y f z g w h = coh etaAsΘ etaAsA (⟨⟩ ,ₛ x ,ₛ y ,ₛ f ,ₛ z ,ₛ g ,ₛ w ,ₛ h)
 
-  nthOr : Nat → List Tm → Tm
-  nthOr i       []       = Cy.junk
-  nthOr zero    (t ∷ _)  = t
-  nthOr (suc i) (_ ∷ ts) = nthOr i ts
-
-  vix : P.Tm → Maybe Nat
-  vix (P.var x) = just x
-  vix _         = nothing
 
   module EtaLim (Θ : P.Ctx) (Tθ : Ctx) (θs : List Tm) (W f : Tm) where
     all′ : Tm
@@ -1367,6 +1447,40 @@ module BrepConstruction (K B : Set)
     ty : Bool → Ty
     ty inv = tyAt inv (P.lookup Θ g)
 
+  -- β on cells over a limit at an object g, as the native checker builds
+  -- it (spec §6.2's J2 comparison read through β):
+  --
+  --   (Λm ▹ π_g) ∗ β_{c′}(g)  ⇛  β_c(g) ∗ m_g,
+  --
+  -- β⁻ the reverse; Λm is Λ on cells (kLamC) over the same telescope,
+  -- Λc, Λc′ and their β are over each cone's own telescope.
+  module BetaCellLim (Θ : P.Ctx) (g : Nat) (Tel Tθ : Ctx) (θs : List Tm) (W : Tm) (bs : List (Ty × Tm)) where
+    n : Nat
+    n = ncells Θ
+    all′ π θg c1g c2g mg : Tm
+    all′ = allTm Θ Tθ
+    π    = legTm Θ Tθ g ⟨⟩
+    θg   = nthOr g θs
+    c1g  = nthOr g (mapL snd (blk1 n bs))
+    c2g  = nthOr g (mapL snd (blk2 n bs))
+    mg   = nthOr g (mapL snd (blk3 n bs))
+    T1 T2 : Ctx
+    T1 = tagsAll (Tθ ▸ tag ⋆ W) (blk1 n bs)
+    T2 = tagsAll (Tθ ▸ tag ⋆ W) (blk2 n bs)
+    Λ1 Λ2 LC β1 β2 Λ1π Λ2π wr l r : Tm
+    Λ1  = bnd (inj (brep kLam Θ)) 0 T1 ⟨⟩
+    Λ2  = bnd (inj (brep kLam Θ)) 0 T2 ⟨⟩
+    LC  = bnd (inj (brep kLamC Θ)) 0 Tel ⟨⟩
+    β1  = bnd (inj (brep kBeta Θ)) g T1 ⟨⟩
+    β2  = bnd (inj (brep kBeta Θ)) g T2 ⟨⟩
+    Λ1π = comp Λ1 (arr ⋆ W all′) θg π
+    Λ2π = comp Λ2 (arr ⋆ W all′) θg π
+    wr  = Cy.rwT 0 1 LC (arr (arr ⋆ W all′) Λ1 Λ2) θg π
+    l   = Cy.rwT 1 0 wr (arr (arr ⋆ W θg) Λ1π Λ2π) c2g β2
+    r   = Cy.rwT 1 0 β1 (arr (arr ⋆ W θg) Λ1π c1g) c2g mg
+    ty : Bool → Ty
+    ty inv = flipTy inv (arr (arr ⋆ W θg) Λ1π c2g) l r
+
   resGo : P.Ctx → Nat → Ctx → Parts → Kind → List (Ty × Tm) → List Tm → Ty
   resGo Θ y Tel p kAll   _ _ = ⋆
   resGo Θ y Tel p kLeg   _ θs =
@@ -1404,6 +1518,14 @@ module BrepConstruction (K B : Set)
     arr (arr ⋆ W (allTm Θ (Parts.Tθ p))) (EtaLim.lam Θ (Parts.Tθ p) θs W f) f
   resGo Θ y Tel p kEtaI  ((_ , W) ∷ (A , f) ∷ []) θs =
     arr (arr ⋆ W (allTm Θ (Parts.Tθ p))) f (EtaLim.lam Θ (Parts.Tθ p) θs W f)
+  resGo Θ y Tel p kLamC ((_ , W) ∷ bs) θs =
+    arr (arr ⋆ W (allTm Θ (Parts.Tθ p))) (lamOfTags (blk1 n bs)) (lamOfTags (blk2 n bs))
+    where
+    n = ncells Θ
+    lamOfTags : List (Ty × Tm) → Tm
+    lamOfTags cs = bnd (inj (brep kLam Θ)) 0 (tagsAll (Parts.Tθ p ▸ tag ⋆ W) cs) ⟨⟩
+  resGo Θ y Tel p kBetaC  ((_ , W) ∷ bs) θs = BetaCellLim.ty Θ y Tel (Parts.Tθ p) θs W bs false
+  resGo Θ y Tel p kBetaCI ((_ , W) ∷ bs) θs = BetaCellLim.ty Θ y Tel (Parts.Tθ p) θs W bs true
   resGo Θ y Tel p kCone  _ (T′ ∷ []) = resCone Θ p T′
   resGo Θ y Tel p kConeI _ (T′ ∷ []) with resCone Θ p T′
   ... | arr A s t = arr A t s

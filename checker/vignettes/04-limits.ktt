@@ -92,6 +92,87 @@ fail "η over a lax pullback points from the factorization to h" (W A B C : *) (
         vcomp(whiskL(h, pi(lpb(F, G); g)), assoc'(h, pi(lpb(F, G); b), G)))
   := eta(lpb(F, G); h)
 
+-- β over a lax pullback (S77(e)): at an object the component, at an arrow
+-- the 3-cell comparing the two ways from Λ ; π_c to c_x ; θ
+check "β over a lax pullback at an object" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (w : W -> C) (v : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G))
+  : comp(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); b)) -> v
+  := beta(lpb(F, G); W; u, w, v, p, q; b)
+check "β over a lax pullback at an arrow" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (w : W -> C) (v : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G))
+  : vcomp3(whiskL(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); f)), assoc'(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); a), F),
+          whiskR(beta(lpb(F, G); W; u, w, v, p, q; a), F))
+    -> vcomp(beta(lpb(F, G); W; u, w, v, p, q; c), p)
+  := beta(lpb(F, G); W; u, w, v, p, q; f)
+check "β over a lax pullback at the second arrow" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (w : W -> C) (v : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G))
+  : vcomp3(whiskL(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); g)), assoc'(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); b), G),
+          whiskR(beta(lpb(F, G); W; u, w, v, p, q; b), G))
+    -> vcomp(beta(lpb(F, G); W; u, w, v, p, q; c), q)
+  := beta(lpb(F, G); W; u, w, v, p, q; g)
+check "β⁻ over a lax pullback at an arrow" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (w : W -> C) (v : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G))
+  : vcomp(beta(lpb(F, G); W; u, w, v, p, q; c), p)
+    -> vcomp3(whiskL(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); f)), assoc'(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); a), F),
+          whiskR(beta(lpb(F, G); W; u, w, v, p, q; a), F))
+  := beta'(lpb(F, G); W; u, w, v, p, q; f)
+fail "β over a lax pullback at an arrow points from the whiskered side" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (w : W -> C) (v : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G))
+  : vcomp(beta(lpb(F, G); W; u, w, v, p, q; c), p)
+    -> vcomp3(whiskL(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); f)), assoc'(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); a), F),
+          whiskR(beta(lpb(F, G); W; u, w, v, p, q; a), F))
+  := beta(lpb(F, G); W; u, w, v, p, q; f)
+
+-- Λ on cells over a lax pullback (S77(e)): a modification between two cones,
+-- with a 3-cell component at each arrow: c_f ∗ (m_a ▹ F) ⇛ m_c ∗ c′_f
+check "Λ on cells over a lax pullback" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (w w2 : W -> C) (v v2 : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G)) (p2 : w2 -> comp(u2, F)) (q2 : w2 -> comp(v2, G))
+  (ma : u -> u2) (mc : w -> w2) (mb : v -> v2)
+  (mf : vcomp(p, whiskR(ma, F)) -> vcomp(mc, p2)) (mg : vcomp(q, whiskR(mb, G)) -> vcomp(mc, q2))
+  : Lam(lpb(F, G); W; u, w, v, p, q) -> Lam(lpb(F, G); W; u2, w2, v2, p2, q2)
+  := LamC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg)
+check "Λ on cells over a lax pullback is inv when its components are" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (w w2 : W -> C) (v v2 : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G)) (p2 : w2 -> comp(u2, F)) (q2 : w2 -> comp(v2, G))
+  (ma : u -> u2)^inv (mc : w -> w2)^inv (mb : v -> v2)^inv
+  (mf : vcomp(p, whiskR(ma, F)) -> vcomp(mc, p2))^inv (mg : vcomp(q, whiskR(mb, G)) -> vcomp(mc, q2))^inv
+  : Lam(lpb(F, G); W; u2, w2, v2, p2, q2) -> Lam(lpb(F, G); W; u, w, v, p, q)
+  := inv_l(LamC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg))
+fail "Λ on cells over a lax pullback needs its arrow components oriented from c_f" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (w w2 : W -> C) (v v2 : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G)) (p2 : w2 -> comp(u2, F)) (q2 : w2 -> comp(v2, G))
+  (ma : u -> u2) (mc : w -> w2) (mb : v -> v2)
+  (mf : vcomp(mc, p2) -> vcomp(p, whiskR(ma, F))) (mg : vcomp(q, whiskR(mb, G)) -> vcomp(mc, q2))
+  : Lam(lpb(F, G); W; u, w, v, p, q) -> Lam(lpb(F, G); W; u2, w2, v2, p2, q2)
+  := LamC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg)
+fail "a non-inv arrow component makes no inv Λ on cells" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (w w2 : W -> C) (v v2 : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G)) (p2 : w2 -> comp(u2, F)) (q2 : w2 -> comp(v2, G))
+  (ma : u -> u2)^inv (mc : w -> w2)^inv (mb : v -> v2)^inv
+  (mf : vcomp(p, whiskR(ma, F)) -> vcomp(mc, p2))^inv (mg : vcomp(q, whiskR(mb, G)) -> vcomp(mc, q2))
+  : Lam(lpb(F, G); W; u2, w2, v2, p2, q2) -> Lam(lpb(F, G); W; u, w, v, p, q)
+  := inv_l(LamC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg))
+
+-- β on cells over a lax pullback at an object (S77(e))
+check "β on cells over a lax pullback" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (w w2 : W -> C) (v v2 : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G)) (p2 : w2 -> comp(u2, F)) (q2 : w2 -> comp(v2, G))
+  (ma : u -> u2) (mc : w -> w2) (mb : v -> v2)
+  (mf : vcomp(p, whiskR(ma, F)) -> vcomp(mc, p2)) (mg : vcomp(q, whiskR(mb, G)) -> vcomp(mc, q2))
+  : vcomp(whiskR(LamC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg), pi(lpb(F, G); c)), beta(lpb(F, G); W; u2, w2, v2, p2, q2; c))
+    -> vcomp(beta(lpb(F, G); W; u, w, v, p, q; c), mc)
+  := betaC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg; c)
+check "β⁻ on cells over a lax pullback" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (w w2 : W -> C) (v v2 : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G)) (p2 : w2 -> comp(u2, F)) (q2 : w2 -> comp(v2, G))
+  (ma : u -> u2) (mc : w -> w2) (mb : v -> v2)
+  (mf : vcomp(p, whiskR(ma, F)) -> vcomp(mc, p2)) (mg : vcomp(q, whiskR(mb, G)) -> vcomp(mc, q2))
+  : vcomp(beta(lpb(F, G); W; u, w, v, p, q; c), mc)
+    -> vcomp(whiskR(LamC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg), pi(lpb(F, G); c)), beta(lpb(F, G); W; u2, w2, v2, p2, q2; c))
+  := betaC'(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg; c)
+fail "β on cells over a lax pullback points to β_c ∗ m" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (w w2 : W -> C) (v v2 : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G)) (p2 : w2 -> comp(u2, F)) (q2 : w2 -> comp(v2, G))
+  (ma : u -> u2) (mc : w -> w2) (mb : v -> v2)
+  (mf : vcomp(p, whiskR(ma, F)) -> vcomp(mc, p2)) (mg : vcomp(q, whiskR(mb, G)) -> vcomp(mc, q2))
+  : vcomp(beta(lpb(F, G); W; u, w, v, p, q; c), mc)
+    -> vcomp(whiskR(LamC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg), pi(lpb(F, G); c)), beta(lpb(F, G); W; u2, w2, v2, p2, q2; c))
+  := betaC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg; c)
+
 -- marks of limits (T-lim): a pullback of sets is a set
 coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
 check "a pullback of sets is a set" (A B C : *)^{trunc 0} (F : A -> C) (G : B -> C)

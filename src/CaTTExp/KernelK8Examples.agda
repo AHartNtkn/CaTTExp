@@ -102,14 +102,15 @@ _ = refl
 ------------------------------------------------------------------------
 -- The cone rule at a limit source (seam K-I17): its model-morphism
 -- component at node uses the source action h × h (`actTm`). The side
--- condition accepts binary trees; it rejects Ar(X), whose arrow
--- component id(X) mentions X (as the native checker's `src_action`
--- refuses it, 22-trunc:153), and a source over an operation of Δ.
+-- condition accepts binary trees and, since S77(m) (K-I20), Ar(X), whose
+-- arrow component is id(X) (the action's cone cell at that arrow is
+-- `idCell`; native 24-sources and 22-trunc check the same cone); it
+-- rejects a source over an operation of Δ.
 
 _ : MMC.side (brep kCone pt) 0 (Δtree ▸ tag ⋆ (bvar 0 0)) ≡ true
 _ = refl
 
-_ : MMC.side (brep kCone pt) 0 (ΔarM ▸ tag ⋆ (bvar 0 0)) ≡ false
+_ : MMC.side (brep kCone pt) 0 (ΔarM ▸ tag ⋆ (bvar 0 0)) ≡ true
 _ = refl
 
 -- control: with node : X → X in place of X × X → X the same side

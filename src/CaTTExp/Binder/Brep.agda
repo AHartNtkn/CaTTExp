@@ -1002,7 +1002,7 @@ module BrepConstruction (K B : Set)
   -- An operation into a sort whose source is a limit mentioning Δ with
   -- an action.
   actEntry : Nat → Ty → Bool
-  actEntry ns (arr ⋆ S T) = (isSortAt 0 ns T ∧ mTm 0 S) ∧ actOK 0 ns S
+  actEntry ns (arr ⋆ S T) = (isSortAt 0 ns T ∧ mTm 0 S) ∧ (actOK 0 ns S ∨ lstOK 0 ns S)
   actEntry ns _           = false
 
   -- INIT's cylinder type, with S(h) at such an operation.
@@ -1010,9 +1010,17 @@ module BrepConstruction (K B : Set)
   cylTyK ns D t A =
     if actEntry ns A then arr (Cy.TP D 1 A) (Cy.aT D t A) (bK A) else cylTy D t A
     where
+    -- at a multimap operation (S₁, …, S_k ▸ X), i.e. a list source
+    -- (S77(p)), the native mcomp(τ; S₁(h), …, S_k(h)): the slot actions
+    -- item by item, as in a colimit source's list (`slotChain`)
     bK : Ty → Tm
-    bK (arr ⋆ S T) = Cy.lwI 0 1 (actTm D 0 S (opTm 0 (Datum.mm D) S) (opTm 0 (Datum.mp D) S))
-                         (opTm 0 (Datum.mm D) S) (opTm 0 (Datum.mp D) t) (opTy 0 (Datum.mp D) A) true
+    bK (arr ⋆ S T) with lstOcc S | lstOcc (opTm 0 (Datum.mm D) S) | lstOcc (opTm 0 (Datum.mp D) S)
+    ... | just ts | just ts⁻ | just ts⁺ =
+      slotChain (sizeTm S) D 0 (opTm 0 (Datum.mp D) T) (subList ts) (subList ts⁻) (subList ts⁺) (subList ts⁺) []
+                (opTm 0 (Datum.mp D) t)
+    ... | _ | _ | _ =
+      Cy.lwI 0 1 (actTm D 0 S (opTm 0 (Datum.mm D) S) (opTm 0 (Datum.mp D) S))
+             (opTm 0 (Datum.mm D) S) (opTm 0 (Datum.mp D) t) (opTy 0 (Datum.mp D) A) true
     bK _ = Cy.junk
 
   -- `okBelow`, or an operation with a limit source and its action.

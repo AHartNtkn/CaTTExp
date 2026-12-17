@@ -1530,7 +1530,47 @@ impl Checker {
                 for j in 1..delta.len() {
                     let opened = self.st.open_ty(delta[j].ty, &gt);
                     let (ba, x, y) = match self.st.tyd(opened).clone() {
-                        Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                        Ty::Multi(ins, out) => {
+                            // S77(p), spec §9.3 E2: a multimap operation
+                            // m : (S₁, …, S_k ▸ X) has the structure cell
+                            //   c_m : mcomp(h; σ_m) ⇒ mcomp(τ_m; S₁(h), …, S_k(h))
+                            // (τ_m itself when k = 0), with S_i(h) the source
+                            // action (id(S_i) when S_i is Δ-free).
+                            if out != gt[0] {
+                                return Err(format!("cone: operation {} must have target X", j));
+                            }
+                            let mut acts = vec![];
+                            let mut ins_a = vec![];
+                            for &si in &ins {
+                                let mut ma = HashMap::new();
+                                ma.insert(xv, a);
+                                ins_a.push(self.st.subst_tm(si, &ma, &mut HashMap::new()));
+                                acts.push(self.src_action(si, xv, a, bb, h)?);
+                            }
+                            let l = self.mm(Mm::Comp, vec![h, sg[j]]);
+                            let r = if acts.is_empty() {
+                                ta[j]
+                            } else {
+                                let mut args = vec![ta[j]];
+                                args.extend(acts);
+                                self.mm(Mm::Comp, args)
+                            };
+                            let base = self.st.multi(ins_a, bb);
+                            let exp = self.st.arr(base, l, r);
+                            let got = self.infer(cells[j - 1])?;
+                            if got != exp {
+                                return Err(format!(
+                                    "cone: structure cell {} has type {}, expected {}",
+                                    j,
+                                    self.pp_ty(got),
+                                    self.pp_ty(exp)
+                                ));
+                            }
+                            if !self.has_mark(cells[j - 1], MK::Inv)? {
+                                return Err(format!("cone: structure cell {} must be inv (strong model morphism)", j));
+                            }
+                            continue;
+                        }
                         Ty::Arr(ba, x, y) => (ba, x, y),
                         Ty::Star => return Err("cone: Δ has one sort".into()),
                     };

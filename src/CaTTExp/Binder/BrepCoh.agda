@@ -147,7 +147,7 @@ module CaTTExp.Binder.BrepCoh where
 
 -- The comparison pairs.
 data Pair : Set where
-  pBeta pEta pCone : Pair        -- Brep's, at pt
+  pBeta pEta pCone : Pair        -- Brep's (pEta also covers η into limits, K-I21)
   pBetaG pConeG pUni : Pair      -- general Θ
   pNatW pTri : Pair              -- (C1) at pt
   pConeY : Pair                  -- (C2) at pt

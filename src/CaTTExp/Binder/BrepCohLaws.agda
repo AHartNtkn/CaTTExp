@@ -15,8 +15,10 @@
 -- BrepLawsGen) and (DES)'s destructors (`dz`, CaTTExp.Binder.
 -- DesLawsGen). `stage1L` adds the laws (`law`) of Brep's own pairs β,
 -- η and the cone: a law's type commutes with σ whenever its pair's
--- forward type and arguments do (`lawTy-[]`). The `cell` formers and
--- the laws of the other pairs are later stages.
+-- forward type and arguments do (`lawTy-[]`). `stage2` adds the β–η
+-- triangle (`cell pTri`, both directions) and its laws; `stage3` adds
+-- coneY (`cell pConeY`, (C2) at pt) and its laws. The other `cell`
+-- formers and their laws are later stages.
 --
 -- BrepLawsGen needs reflexive equality tests on constants and formers;
 -- the constants' test is a parameter here (CBase does not carry it), the
@@ -50,6 +52,8 @@ private
   l∧ true _ = tt
   r∧ : ∀ a {b} → T (a ∧ b) → T b
   r∧ true p = p
+  T-≡ : ∀ {a b} → a ≡ b → T a → T b
+  T-≡ refl p = p
 
 ------------------------------------------------------------------------
 -- The formers' equality test is reflexive.
@@ -239,6 +243,281 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage1L-laws : Laws.BinderLaws (cohSigOn base shape stage1L)
   stage1L-laws = lawsOn stage1L stage1L-former
 
+  ----------------------------------------------------------------------
+  -- The β–η triangle (cell pTri, both directions).
+
+  private
+    module CC = CohConstruction K _==K_ ==K-sound top? shape
+
+  module Tri (σ : Sub) (l : LC σ) where
+    private
+      module S = BL.Stab σ l
+    open CC using (Parts; partsN; common; cellSide; cellArgs; cellRes; untagAll; lastN; dropR;
+                   shapeOK; boundOK; bbTag; θOK; side; lengthL; allL; take; mapL; allTm; revTy)
+    open BL using (lengthL-map)
+    open ConstructionT K CF (λ _ → old (brep kAll badΘ)) top? (λ _ → false) using (sorts)
+
+    partsN-[] : ∀ nθ n Tel {p} → partsN nθ n Tel ≡ just p → partsN nθ n (Tel [ σ ]tel) ≡ just (S.mapParts p)
+    partsN-[] nθ n Tel e rewrite len-tel[] Tel σ with n <ℕ suc (len Tel)
+    ... | true with untagAll (lastN n Tel) in q
+    partsN-[] nθ n Tel refl | true | just ts
+      rewrite S.lastN-[] n Tel | S.untagAll-[] (lastN n Tel) q | S.dropR-[] n Tel | S.dropR-[] (n ∸ nθ) Tel
+      = cong just (S.mkParts-[] (dropR n Tel) (dropR (n ∸ nθ) Tel) (len Tel ∸ n) nθ ts)
+
+    partsN-θlen : ∀ nθ n Tel {p} → T (nθ <ℕ suc n) → partsN nθ n Tel ≡ just p → lengthL (Parts.θs p) ≡ nθ
+    partsN-θlen nθ n Tel le e with n <ℕ suc (len Tel) in q
+    ... | true with untagAll (lastN n Tel) in r
+    partsN-θlen nθ n Tel le refl | true | just ts =
+      trans (lengthL-map snd (take nθ ts))
+            (S.take-len≤ nθ ts
+              (subst (λ k → T (nθ <ℕ suc k))
+                     (sym (trans (S.untagAll-len (lastN n Tel) r) (S.lengthL-lastN n Tel (subst T (sym q) tt))))
+                     le))
+
+    common-st : ∀ Θ p → T (common Θ p) → T (common Θ (S.mapParts p))
+    common-st Θ p q =
+      S.∧-map (shapeOK Θ) _ (λ x → x)
+        (S.∧-map (boundOK (Parts.Δ p)) _ (S.boundOK-stable (Parts.Δ p))
+          (S.∧-map (allL (bbTag (Parts.m p)) (Parts.tags p)) _
+            (λ r → T-≡ (sym (S.bbTags-[] (Parts.m p) (Parts.tags p))) r)
+            (λ r → subst (λ ns → T (θOK Θ ns (S.mapT (Parts.θs p)) (mapL (_[ σ ]ty) (Parts.θA p))))
+                         (sym (BL.IL.sorts-[] σ l (Parts.Δ p)))
+                         (S.θOKgo-stable Θ (S.shapeOK-Θ Θ (l∧ (shapeOK Θ) q)) (sorts (Parts.Δ p))
+                            (Parts.θs p) 0 (Parts.θA p) r)))) q
+
+
+    -- η's side condition is at Θ = pt.
+    eta-isPt : ∀ Θ y Tel → T (side (brep kEta Θ) y Tel) → T (isPt Θ)
+    eta-isPt Θ y Tel q with CC.parts kEta Θ Tel
+    ... | just p =
+      l∧ (isPt Θ)
+        (r∧ (θOK Θ (sorts (Parts.Δ p)) (Parts.θs p) (Parts.θA p))
+          (r∧ (allL (bbTag (Parts.m p)) (Parts.tags p))
+            (r∧ (boundOK (Parts.Δ p)) (r∧ (shapeOK Θ) q))))
+    ... | nothing = ⊥-elim q
+
+    nthTm-[] : ∀ ts → T (0 <ℕ lengthL ts) → CC.nthTm 0 (S.mapT ts) ≡ CC.nthTm 0 ts [ σ ]tm
+    nthTm-[] (t ∷ ts) _ = refl
+
+    triSide-st : ∀ Θ y Tel → T (cellSide pTri Θ y Tel) → T (cellSide pTri Θ y (Tel [ σ ]tel))
+    triSide-st Θ y Tel q with partsN (P.len Θ) (P.len Θ + 2) Tel in e
+    ... | nothing = ⊥-elim q
+    ... | just p rewrite partsN-[] (P.len Θ) (P.len Θ + 2) Tel e with Parts.rest p
+    ...   | (A₀ , W) ∷ (Af , f) ∷ [] =
+      S.∧-map (common Θ p) _ (common-st Θ p)
+        (S.∧-map (y ==ℕ 0) _ (λ x → x)
+          (S.∧-map (side (brep kEta Θ) 0 Tel) _ (S.side-stable (brep kEta Θ) 0 Tel)
+            (S.≈-[] {Af} {arr ⋆ W (allTm Θ (Parts.Tθ p))}))) q
+    ...   | [] = ⊥-elim (r∧ (common Θ p) q)
+    ...   | _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    ...   | _ ∷ _ ∷ _ ∷ _ = ⊥-elim (r∧ (common Θ p) q)
+
+    triArgs-st : ∀ Θ y Tel → T (cellSide pTri Θ y Tel) → cellArgs pTri Θ y (Tel [ σ ]tel) ≡ cellArgs pTri Θ y Tel [ σ ]tel
+    triArgs-st Θ y Tel q with partsN (P.len Θ) (P.len Θ + 2) Tel in e
+    ... | nothing = ⊥-elim q
+    ... | just p rewrite partsN-[] (P.len Θ) (P.len Θ + 2) Tel e = refl
+
+    triRes-st : ∀ d Θ y Tel → T (cellSide pTri Θ y Tel) → cellRes pTri d Θ y (Tel [ σ ]tel) ≡ cellRes pTri d Θ y Tel [ σ ]ty
+    triRes-st fwd Θ y Tel q with partsN (P.len Θ) (P.len Θ + 2) Tel in e
+    ... | nothing = ⊥-elim q
+    ... | just p rewrite partsN-[] (P.len Θ) (P.len Θ + 2) Tel e
+      with partsN-θlen (P.len Θ) (P.len Θ + 2) Tel (S.le-+ (P.len Θ) 2) e
+    ...   | eθ with Parts.rest p
+    ...     | (A₀ , W) ∷ (Af , f) ∷ []
+      rewrite nthTm-[] (Parts.θs p)
+                (subst (λ k → T (0 <ℕ k))
+                  (sym (trans eθ (S.isPt-len Θ (eta-isPt Θ 0 Tel
+                    (l∧ (side (brep kEta Θ) 0 Tel) (r∧ (y ==ℕ 0) (r∧ (common Θ p) q))))))) tt)
+            | BL.IL.bvPre-∘ σ l (Parts.m p) = refl
+    ...     | [] = ⊥-elim (r∧ (common Θ p) q)
+    ...     | _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    ...     | _ ∷ _ ∷ _ ∷ _ = ⊥-elim (r∧ (common Θ p) q)
+    triRes-st bwd Θ y Tel q with partsN (P.len Θ) (P.len Θ + 2) Tel in e
+    ... | nothing = ⊥-elim q
+    ... | just p rewrite partsN-[] (P.len Θ) (P.len Θ + 2) Tel e
+      with partsN-θlen (P.len Θ) (P.len Θ + 2) Tel (S.le-+ (P.len Θ) 2) e
+    ...   | eθ with Parts.rest p
+    ...     | (A₀ , W) ∷ (Af , f) ∷ []
+      rewrite nthTm-[] (Parts.θs p)
+                (subst (λ k → T (0 <ℕ k))
+                  (sym (trans eθ (S.isPt-len Θ (eta-isPt Θ 0 Tel
+                    (l∧ (side (brep kEta Θ) 0 Tel) (r∧ (y ==ℕ 0) (r∧ (common Θ p) q))))))) tt)
+            | BL.IL.bvPre-∘ σ l (Parts.m p) = refl
+    ...     | [] = ⊥-elim (r∧ (common Θ p) q)
+    ...     | _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    ...     | _ ∷ _ ∷ _ ∷ _ = ⊥-elim (r∧ (common Θ p) q)
+
+
+
+  ----------------------------------------------------------------------
+  -- coneY (cell pConeY, both directions): (C2) at pt.
+
+  module ConeY (σ : Sub) (l : LC σ) where
+    private
+      module S = BL.Stab σ l
+      module TR = Tri σ l
+    open CC using (Parts; partsN; common; cellSide; cellArgs; cellRes;
+                   OpSrc; fromSort; fromFree; opShapeY; coneYTy; argsGo; revTy; take; drop)
+    open ConstructionT K CF (λ _ → old (brep kAll badΘ)) top? (λ _ → false) using (sorts; okBelow; srt; mTm)
+
+    mapOp : Maybe (OpSrc × Nat) → Maybe (OpSrc × Nat)
+    mapOp (just (fromFree S₀ , k)) = just (fromFree (S₀ [ σ ]tm) , k)
+    mapOp x                        = x
+
+    opShapeY-[] : ∀ Δ y → opShapeY (Δ [ σ ]tel) y ≡ mapOp (opShapeY Δ y)
+    opShapeY-[] Δ y rewrite BL.IL.lookup-[] σ l Δ y | BL.IL.sorts-[] σ l Δ with lookup Δ y
+    ... | nothing = refl
+    ... | just ⋆ = refl
+    ... | just (arr (arr _ _ _) _ _) = refl
+    ... | just (arr ⋆ S₀ T₀) rewrite BL.IL.sorts-[] σ l Δ | BL.IL.srt-[] σ l (sorts Δ) T₀ | BL.IL.srt-[] σ l (sorts Δ) S₀
+      with srt (sorts Δ) T₀ | srt (sorts Δ) S₀
+    ...   | nothing | _      = refl
+    ...   | just k  | just i = refl
+    ...   | just k  | nothing rewrite BL.IL.mTm-[] σ l 0 S₀ with mTm 0 S₀
+    ...     | true  = refl
+    ...     | false = refl
+
+    coneYTy-[] : ∀ Δ y → coneYTy (Δ [ σ ]tel) y ≡ BL.IL.mapT σ l (coneYTy Δ y)
+    coneYTy-[] Δ y rewrite opShapeY-[] Δ y with opShapeY Δ y
+    ... | nothing = refl
+    ... | just (fromSort i , k)
+      rewrite len-tel[] Δ σ | BL.IL.bvPre-∘ σ l (len Δ) | BL.IL.bvFrom-∘ σ l (len Δ) (len Δ)
+            | BL.IL.bvPre-∘ σ l (len Δ + len Δ + len Δ) = refl
+    ... | just (fromFree S₀ , k)
+      rewrite len-tel[] Δ σ | BL.IL.bvPre-∘ σ l (len Δ) | BL.IL.bvFrom-∘ σ l (len Δ) (len Δ)
+            | BL.IL.bvPre-∘ σ l (len Δ + len Δ + len Δ) = refl
+
+    ij-mapT : ∀ x → is-just (BL.IL.mapT σ l x) ≡ is-just x
+    ij-mapT nothing  = refl
+    ij-mapT (just _) = refl
+
+    revTy-[] : ∀ A → revTy (A [ σ ]ty) ≡ revTy A [ σ ]ty
+    revTy-[] ⋆           = refl
+    revTy-[] (arr A s t) = refl
+
+    take-nil : ∀ {A : Set} n → take {A = A} n [] ≡ []
+    take-nil zero    = refl
+    take-nil (suc n) = refl
+
+    drop-nil : ∀ {A : Set} n → drop {A = A} n [] ≡ []
+    drop-nil zero    = refl
+    drop-nil (suc n) = refl
+
+    -- coneY's telescope has no tags: its parts are the telescope itself.
+    p₀ : Ctx → Parts
+    p₀ Tel = record { Δ = Tel ; Tθ = Tel ; m = len Tel ; θs = [] ; θA = [] ; rest = [] ; tags = [] }
+
+    coneYSide-st : ∀ Θ y Tel → T (cellSide pConeY Θ y Tel) → T (cellSide pConeY Θ y (Tel [ σ ]tel))
+    coneYSide-st Θ y Tel q
+      rewrite take-nil {A = Ty × Tm} (P.len Θ) | drop-nil {A = Ty × Tm} (P.len Θ) | len-tel[] Tel σ
+            | BL.IL.okBelow-[] σ l (len Tel) Tel | coneYTy-[] Tel y | ij-mapT (coneYTy Tel y) =
+      S.∧-map (common Θ (p₀ Tel)) _ (TR.common-st Θ (p₀ Tel)) (λ x → x) q
+
+    coneYArgs-st : ∀ Θ y Tel → T (cellSide pConeY Θ y Tel) → cellArgs pConeY Θ y (Tel [ σ ]tel) ≡ cellArgs pConeY Θ y Tel [ σ ]tel
+    coneYArgs-st Θ y Tel q rewrite len-tel[] Tel σ = S.argsGo-[] (λ _ → refl) (p₀ Tel) kCone
+
+    coneYRes-st : ∀ d Θ y Tel → T (cellSide pConeY Θ y Tel) → cellRes pConeY d Θ y (Tel [ σ ]tel) ≡ cellRes pConeY d Θ y Tel [ σ ]ty
+    coneYRes-st d Θ y Tel q
+      rewrite take-nil {A = Ty × Tm} (P.len Θ) | drop-nil {A = Ty × Tm} (P.len Θ) | coneYTy-[] Tel y
+      with coneYTy Tel y | d
+    ... | nothing | _   = refl
+    ... | just t  | fwd = refl
+    ... | just t  | bwd = revTy-[] t
+
+  -- Stage 2: stage 1, the triangle and its laws.
+  stage2 : CF → Bool
+  stage2 (cell pTri _ _) = true
+  stage2 (law _ pTri _)  = true
+  stage2 f               = stage1L f
+
+  stage2-former : ∀ f → T (stage2 f) → FormerLaws f
+  stage2-former (cell pTri d Θ) _ = record
+    { side-st = λ y Δ σ l q → Tri.triSide-st σ l Θ y Δ q
+    ; args-st = λ y Δ σ l q → Tri.triArgs-st σ l Θ y Δ q
+    ; res-st  = λ y Δ σ l q → Tri.triRes-st σ l d Θ y Δ q }
+  stage2-former (law s pTri Θ) _ = record
+    { side-st = λ y Δ σ l q → Tri.triSide-st σ l Θ y Δ q
+    ; args-st = λ y Δ σ l q → Tri.triArgs-st σ l Θ y Δ q
+    ; res-st  = λ y Δ σ l q → lawTy-[] σ l s pTri Θ y Δ (Tri.triRes-st σ l fwd Θ y Δ q) (Tri.triArgs-st σ l Θ y Δ q) }
+  stage2-former (old b) p = stage1L-former (old b) p
+  stage2-former (dz b)  p = stage1L-former (dz b) p
+  stage2-former (law s pBeta Θ) p = stage1L-former (law s pBeta Θ) p
+  stage2-former (law s pEta Θ) p = stage1L-former (law s pEta Θ) p
+  stage2-former (law s pCone Θ) p = stage1L-former (law s pCone Θ) p
+  stage2-former (cell pBeta _ _) ()
+  stage2-former (cell pEta _ _) ()
+  stage2-former (cell pCone _ _) ()
+  stage2-former (cell pBetaG _ _) ()
+  stage2-former (cell pConeG _ _) ()
+  stage2-former (cell pUni _ _) ()
+  stage2-former (cell pNatW _ _) ()
+  stage2-former (cell pConeY _ _) ()
+  stage2-former (cell pConeC _ _) ()
+  stage2-former (cell pConeI _ _) ()
+  stage2-former (cell pNatWC _ _) ()
+  stage2-former (cell pNatWE _ _) ()
+  stage2-former (cell pNatWB _ _) ()
+  stage2-former (law _ pBetaG _) ()
+  stage2-former (law _ pConeG _) ()
+  stage2-former (law _ pUni _) ()
+  stage2-former (law _ pNatW _) ()
+  stage2-former (law _ pConeY _) ()
+  stage2-former (law _ pConeC _) ()
+  stage2-former (law _ pConeI _) ()
+  stage2-former (law _ pNatWC _) ()
+  stage2-former (law _ pNatWE _) ()
+  stage2-former (law _ pNatWB _) ()
+
+  stage2-laws : Laws.BinderLaws (cohSigOn base shape stage2)
+  stage2-laws = lawsOn stage2 stage2-former
+
+
+  -- Stage 3: stage 2, coneY and its laws.
+  stage3 : CF → Bool
+  stage3 (cell pConeY _ _) = true
+  stage3 (law _ pConeY _)  = true
+  stage3 f                 = stage2 f
+
+  stage3-former : ∀ f → T (stage3 f) → FormerLaws f
+  stage3-former (cell pConeY d Θ) _ = record
+    { side-st = λ y Δ σ l q → ConeY.coneYSide-st σ l Θ y Δ q
+    ; args-st = λ y Δ σ l q → ConeY.coneYArgs-st σ l Θ y Δ q
+    ; res-st  = λ y Δ σ l q → ConeY.coneYRes-st σ l d Θ y Δ q }
+  stage3-former (law s pConeY Θ) _ = record
+    { side-st = λ y Δ σ l q → ConeY.coneYSide-st σ l Θ y Δ q
+    ; args-st = λ y Δ σ l q → ConeY.coneYArgs-st σ l Θ y Δ q
+    ; res-st  = λ y Δ σ l q → lawTy-[] σ l s pConeY Θ y Δ (ConeY.coneYRes-st σ l fwd Θ y Δ q) (ConeY.coneYArgs-st σ l Θ y Δ q) }
+  stage3-former (old b) p = stage2-former (old b) p
+  stage3-former (dz b)  p = stage2-former (dz b) p
+  stage3-former (law s pBeta Θ) p = stage2-former (law s pBeta Θ) p
+  stage3-former (law s pEta Θ) p = stage2-former (law s pEta Θ) p
+  stage3-former (law s pCone Θ) p = stage2-former (law s pCone Θ) p
+  stage3-former (law s pTri Θ) p = stage2-former (law s pTri Θ) p
+  stage3-former (cell pTri d Θ) p = stage2-former (cell pTri d Θ) p
+  stage3-former (cell pBeta _ _) ()
+  stage3-former (cell pEta _ _) ()
+  stage3-former (cell pCone _ _) ()
+  stage3-former (cell pBetaG _ _) ()
+  stage3-former (cell pConeG _ _) ()
+  stage3-former (cell pUni _ _) ()
+  stage3-former (cell pNatW _ _) ()
+  stage3-former (cell pConeC _ _) ()
+  stage3-former (cell pConeI _ _) ()
+  stage3-former (cell pNatWC _ _) ()
+  stage3-former (cell pNatWE _ _) ()
+  stage3-former (cell pNatWB _ _) ()
+  stage3-former (law _ pBetaG _) ()
+  stage3-former (law _ pConeG _) ()
+  stage3-former (law _ pUni _) ()
+  stage3-former (law _ pNatW _) ()
+  stage3-former (law _ pConeC _) ()
+  stage3-former (law _ pConeI _) ()
+  stage3-former (law _ pNatWC _) ()
+  stage3-former (law _ pNatWE _) ()
+  stage3-former (law _ pNatWB _) ()
+
+  stage3-laws : Laws.BinderLaws (cohSigOn base shape stage3)
+  stage3-laws = lawsOn stage3 stage3-former
 
 ------------------------------------------------------------------------
 -- Derivations over the restricted signature are derivations over cohSig.
@@ -297,3 +576,4 @@ module Transport (base : CBase) (shape : P.Ctx → Maybe P.Ctx) (S : CF → Bool
     args : ∀ {Γ ts Δ} → Γ R.⊢args ts ∶ Δ → Γ F.⊢args ts ∶ Δ
     args (R.⟨⟩-a d)    = F.⟨⟩-a (ctx d)
     args (R.,-a a t m) = F.,-a (args a) (tm t) m
+

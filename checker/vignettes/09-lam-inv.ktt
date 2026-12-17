@@ -52,5 +52,10 @@ check "Λ on an inv body is inv (LAM-inv)" : Lam(Mci; top; g) -> Lam(Mci; top; f
   := inv_l(LamC(Mci; top; c))
 check "Λ on a lax body, typed (its verdict: not inv)" : Lam(Mc; top; f) -> Lam(Mc; top; g)
   := LamC(Mc; top; c)
+-- (LAM-inv) proper: the body vcomp(c, d) is inv only by derivation, not an
+-- inv-marked entry, so BREP's own entry marks do not already give this verdict
+let Mcd := Mu{ (X : *) (f g h : top -> X) (c : f -> g)^inv (d : g -> h)^inv }
+check "Λ on a derived-inv body is inv (LAM-inv)" : Lam(Mcd; top; h) -> Lam(Mcd; top; f)
+  := inv_l(LamC(Mcd; top; vcomp(c, d)))
 fail "Λ on a lax body is not inv (well-typed control)" : Lam(Mc; top; g) -> Lam(Mc; top; f)
   := inv_l(LamC(Mc; top; c))

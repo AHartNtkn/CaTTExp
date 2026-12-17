@@ -25,7 +25,8 @@
 -- variables (size 1 each), so a body's opened term is smaller than the
 -- occurrence, and this fuel is never exhausted on a subterm of t or of
 -- an opened body (MarksBGLSubst, `fuel`). With lamBodies = λ _ _ _ → 0
--- the judgment is MarksBG's (MarksBGLSubst, `noLam`).
+-- the clauses are MarksBG's, clause for clause (by inspection; no lemma
+-- states this equivalence).
 --
 -- The other parameters are MarksBG's; the helpers that do not depend on
 -- the judgment (typeOf, objRule, cohRules, isGrpd, truncOK) are MarksBG's.

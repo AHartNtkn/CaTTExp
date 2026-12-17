@@ -6,7 +6,7 @@
 -- checker (`ctx?`); everything else is the lemmas.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
-open import CaTTExp.Binder.Brep using (pt)
+open import CaTTExp.Binder.Brep using (pt; BF; kCone)
 open import CaTTExp.Binder.BrepCoh
 open import CaTTExp.Binder.InitExamples using (⊤c)
 open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
@@ -230,3 +230,42 @@ module EtaGenX = TEG.AtGen (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R
 
 lamGenX : ε ⊢tm BI.lamMap Δℕ 0 (BI.gX Δℕ 0) ∶ arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)
 lamGenX = EtaGenX.lamGen-wf
+
+------------------------------------------------------------------------
+-- The cone rule's side condition at ℕ's θ_X (BrepInitTPConeAt; the
+-- arguments, generic model ++ variable model ++ J1's components, are
+-- the next step).
+
+import CaTTExp.Binder.BrepInitTPConeAt base coneShape cattSide varMark as TCA
+
+coneSideX : T (bside (old (BF.brep kCone pt)) 0 (TCA.θ Δℕ 0))
+coneSideX = TCA.cone-side Δℕ 0 tt tt tt tt tt
+
+------------------------------------------------------------------------
+-- The cone at the generic model of ℕ and the model (X, z, s) of Γℕ
+-- (BrepInitTPConeArgs): the arguments genModel ++ σℕ ++ J1(σℕ) are typed
+-- (J1's components: π_X at σℕ, β at z's and at s's η telescopes), and
+-- coneAt 0 genModel σℕ J1(σℕ) : π_gen ; π_{σ,X} ⇒ π_σ.
+
+import CaTTExp.Binder.BrepInitTPConeArgs base coneShape cattSide varMark
+  (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0) as TCG
+
+module ConeGenX = TCG.At (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+  {ε} {Δℕ} tt tt refl tt tt wfℕ tt refl tt entsℕ tt Γℕ wfΓℕ argsℕ
+
+coneArgsX : Γℕ ⊢args (BI.genModel Δℕ ++ₛ σℕ ++ₛ BI.j1CompsC Δℕ σℕ) ∶ TCA.coneArgs Δℕ
+coneArgsX = ConeGenX.coneArgs-wf
+
+coneGenX : Γℕ ⊢tm BI.coneAt Δℕ 0 (BI.genModel Δℕ) σℕ (BI.j1CompsC Δℕ σℕ)
+             ∶ arr (arr ⋆ (allXt Δℕ 0) (var 0))
+                   (CohConstruction.comp K _==K_ ==K-sound (CBase.top? base) coneShape
+                      (legXt Δℕ 0 (BI.genModel Δℕ)) (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (var 0) (legXt Δℕ 0 σℕ))
+                   (legXt Δℕ 0 σℕ)
+coneGenX = ConeGenX.coneGen-wf tt tt refl
+
+coneIGenX : Γℕ ⊢tm BI.coneIAt Δℕ 0 (BI.genModel Δℕ) σℕ (BI.j1CompsC Δℕ σℕ)
+              ∶ arr (arr ⋆ (allXt Δℕ 0) (var 0))
+                    (legXt Δℕ 0 σℕ)
+                    (CohConstruction.comp K _==K_ ==K-sound (CBase.top? base) coneShape
+                       (legXt Δℕ 0 (BI.genModel Δℕ)) (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (var 0) (legXt Δℕ 0 σℕ))
+coneIGenX = ConeGenX.coneIGen-wf tt tt refl

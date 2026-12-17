@@ -203,9 +203,6 @@ lc-bvPre (suc d) (suc l) p rewrite lc-bvPre (suc d) l p = refl
 module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R.SelfMark)
          (cell0 : ∀ X L → cellTy pt 0 (X ∷ L ∷ []) ≡ arr ⋆ L X) where
 
-  -- The opened telescope of Λ (and of β) at a sort source is well
-  -- formed; with its scoping and local closure, the first three
-  -- premises of the binder rule.
   -- Δ re-opened after any extension of Γ ⧺ open Δ is well formed (for
   -- binder-free Γ, Δ this is BrepInitTPRen.reopen; `reo-nb`).
   Reo : Ctx → Ctx → Set
@@ -217,6 +214,9 @@ module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R
     subst (λ G → (G ⧺ openTel (len G) Δ) ⊢ctx) (sym (R.⧺-assoc Γ (openTel (len Γ) Δ) Ξ))
       (R.reopen closed mren Γ (openTel (len Γ) Δ ⧺ Ξ) Δ nΓ nΔ sc wf (subst _⊢ctx (R.⧺-assoc Γ (openTel (len Γ) Δ) Ξ) w))
 
+  -- The opened telescope of Λ (and of β) at a sort source is well
+  -- formed; with its scoping and local closure, the first three
+  -- premises of the binder rule.
   lamTelS-wf : ∀ {Γ Δ y k j} →
               T (R.nbCtx Γ) → T (R.nbCtx Δ) → (Δ ==Ctx Δ) ≡ true →
               T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →

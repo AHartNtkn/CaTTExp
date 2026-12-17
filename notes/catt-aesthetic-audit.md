@@ -95,11 +95,24 @@ Independent honesty review (2026-12-17): pass with nits. The nits (the reason th
 
 The closure translation in general (item (b) below) and the comparison cell (item (c)) are not formalised.
 
+### 3.5 The comparison cell: an obstruction in `Lift`, and the repair (explicit targets)
+
+**The obstruction [checked].** In `Lift`, a closed former's output type is b's open output *re-closed over the occurrence's own parameter context* (`lift`). So the ∀ in the type of Λ_{P;…} is ∀ closed over Λ's P. Consequently a closed ∀ over a smaller parameter context gets maps from Λ only for weights over that smaller context. `LiftExamples` ("the re-closing obstruction") checks this over ΓAB = (A, B : ⋆). Λ g closed over (A, B) has type A → ℕ_{(A,B)}, whose ∀ is syntactically different from ℕ_A closed over (A), though both unclose to the same open ∀. In general, close-then-substitute gives A := ∀_{P;Δ;Φ}[τ], and substitute-then-close gives B := ∀_{Q;Δ[τ];Φ[τ]}[id_Q], with τ from P into Q. Λ gives A → B (weight A, body π_A at the generic model of Δ[τ]), but not B → A: that needs Λ into A with a weight over Q, and P and Q are unrelated in any closed index. So, as built, the closed system is not known to recover the open one's universal property, and §3.3's conjectured comparison cell is not derivable from these rules.
+
+**The repair [sketch]: formers carry their target, as coh carries its type.** Let every BREP former other than ∀ name the ∀ it is about in its own index, as a nested closed occurrence T. Examples are Λ_{Q; T; W; c}[υ] : W → T and π_{Q; T; g}[υ, σ]. The side condition checks that `unclose`(T), read over Q, is the open ∀ whose telescope Δ′ the former is about. The output type uses T as given, not a re-closure. The former is still a head (index Q ⧺ T ⧺ W ⧺ c is closed, and the output mentions only it and the arguments), so `head-laws` still applies. Now the universal property of any closed ∀-term T is available at every weight over any context where T lives, with bodies over that context and unclose(T)'s telescope. That is exactly the open rule.
+
+**Then the comparison follows [sketch, at Φ = pt].** If unclose(A) = unclose(B) (for close-then-substitute against substitute-then-close, this is the `unclose` commuting with substitution that `LiftExamples` checks on the parameter example; the general lemma is `uTm (t[σ]) = (uTm t)[uSub σ]`, to be proved), then
+- f := Λ_{target B}(π_A at the generic model) : A → B and g := Λ_{target A}(π_B at the generic model) : B → A;
+- f ; g ⇒ id_A is η⁻¹ : f ; g ⇒ Λ_A(π_A ∘ (f ; g)), then Λ_A on the cell π_A ∘ g ∘ f ⇒ π_B ∘ f ⇒ π_A (β for g, then β for f, at the generic model), then η : Λ_A(π_A) ⇒ id_A. Each step is `inv` (β, η have inverse formers, and Λ of an invertible cell is invertible, LAM-inv), so f ; g ≅ id_A. g ; f ≅ id_B is symmetric.
+
+This is the same argument that makes ∀ unique up to isomorphism. For general Φ it needs β and η at general Θ, which BREP itself has only for Θ of dimension ≤ 1 (S52(b2′)).
+
 ## 4. Follow-up work (all owned by this thread, ledger S79)
 
 1. **(a) Closed BREP in Agda: done 2026-12-17 (§3.4)**, generically for every binder signature, with BREP examples. Independent review passed with nits, fixed. Open within (a): `lift` for nested binders whose telescopes mention the former's arguments.
-2. **(b) The closure translation.** Show that an open BREP derivation in Γ maps to a closed one with ρ the inclusion, at the same type, and back. This is the BREP analogue of `HonestHeads.op-intro`/`op-inv`.
-3. **(c) The comparison cell of §3.3.** Prove that close-then-substitute and substitute-then-close give objects related by an invertible cell derivable from BREP's rules, first on paper, then in Agda on the §3.3 example.
-4. **(d) FULL and SUB** in the same form, once (a) succeeds.
+2. **(a′) Explicit targets (§3.5).** Add, to `Lift` or as a BREP-specific closed family, formers that carry their target ∀ in the index, with the side condition comparing `unclose`, and re-check the examples, including the ΓAB obstruction case, where Λ should now reach ℕ_A from a weight over (A, B).
+3. **(b) The closure translation.** Show that an open BREP derivation in Γ maps to a closed one with ρ the inclusion, at the same type, and back. This is the BREP analogue of `HonestHeads.op-intro`/`op-inv`.
+4. **(c) The comparison cell.** Not derivable with re-closed targets (§3.5, checked). With explicit targets: argued at Φ = pt (§3.5). To do: the lemma that `unclose` commutes with substitution, then the cells f, g and the two invertible composites in Agda on the ΓAB example.
+5. **(d) FULL and SUB** in the same form, once (a) succeeds.
 
 If (a)–(c) go through, the binder chapters move to the closed form, and the open-binder `BinderLaws` items S52(b1′) and S64(c⁗)(ii″) close as consequences of `head-laws`. The other misfits in §2 stay with their current owners (S40, S49(h), §3.7's saturation, Conjecture C).

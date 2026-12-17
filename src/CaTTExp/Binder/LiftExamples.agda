@@ -224,3 +224,33 @@ _ = refl
 
 _ : C.tyOf ΓA′ (closeIn ΓA (O.bnd (brep kLam pt) 0 badTel O.⟨⟩)) ≡ nothing
 _ = refl
+
+------------------------------------------------------------------------
+-- The re-closing obstruction (catt-aesthetic-audit.md §3.5). Over
+-- ΓAB = (A, B : ⋆), close Λ g : A → ℕ_A over the whole context
+-- (p = 2). Its type's ∀ is re-closed over (A, B), so it is NOT the
+-- ∀ closed over (A) alone, although both unclose to the same open ∀.
+-- So with re-closed targets, maps into ℕ_A closed over (A) come only
+-- from Λ's whose parameter context is (A).
+
+ΓAB : O.Ctx
+ΓAB = ΓA O.▸ O.⋆
+
+ΓAB′ : C.Ctx
+ΓAB′ = ΓA′ C.▸ C.⋆
+
+lamAB : C.Tm
+lamAB = closeIn ΓAB lamA
+
+codOf : Maybe C.Ty → C.Tm
+codOf (just (C.arr _ _ u)) = u
+codOf _                    = C.var 0
+
+ℕAB : C.Tm
+ℕAB = codOf (C.tyOf ΓAB′ lamAB)
+
+_ : C.tyOf ΓAB′ lamAB ≡ just (C.arr C.⋆ (C.var 0) ℕAB)
+_ = refl
+
+_ : (ℕAB C.==Tm ℕAᶜ) ∷ (uTm ℕAB O.==Tm uTm ℕAᶜ) ∷ [] ≡ false ∷ true ∷ []
+_ = refl

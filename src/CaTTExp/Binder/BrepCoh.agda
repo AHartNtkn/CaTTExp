@@ -320,12 +320,12 @@ module CohConstruction (K : Set)
 
   -- The type entries up to and including cone cell g are covered by
   -- K₁ for the selection s.
+  coveredGo : (Nat → Bool) → P.Ctx → Nat → Bool
+  coveredGo s Θ zero    = true
+  coveredGo s Θ (suc i) = coveredGo s Θ i ∧ goodTy s (coneEntry Θ i)
+
   coveredUpTo : (Nat → Bool) → P.Ctx → Nat → Bool
-  coveredUpTo s Θ g = go (suc (legPos Θ g))
-    where
-    go : Nat → Bool
-    go zero    = true
-    go (suc i) = go i ∧ goodTy s (coneEntry Θ i)
+  coveredUpTo s Θ g = coveredGo s Θ (suc (legPos Θ g))
 
   -- The component of the cylinder at cone cell g, for a datum D.
   compTy : Cy.Datum → P.Ctx → Nat → Ty
@@ -379,6 +379,12 @@ module CohConstruction (K : Set)
   lamTm Θ TelΛ = bnd (old (brep kLam Θ)) 0 TelΛ ⟨⟩
 
   ----------------------------------------------------------------------
+  -- The first remaining tag's term (W).
+  headW : List (Ty × Tm) → Tm
+  headW []            = var 0
+  headW ((_ , w) ∷ _) = w
+
+  ----------------------------------------------------------------------
   -- βG: the datum from the body cone c to the legs at σ, apex↑ := Λc.
   -- Positions: 0 … n-1 the diagram, n the apex, n+1+g the cells.
 
@@ -392,10 +398,7 @@ module CohConstruction (K : Set)
     where
     n  = P.len Θ
     θs = Parts.θs p
-    W  = headTm (Parts.rest p)
-      where headTm : List (Ty × Tm) → Tm
-            headTm []            = var 0
-            headTm ((_ , w) ∷ _) = w
+    W  = headW (Parts.rest p)
     cs = mapL snd (drop 1 (Parts.rest p))
 
   ----------------------------------------------------------------------
@@ -410,6 +413,15 @@ module CohConstruction (K : Set)
   nthTm i ts with nth i ts
   ... | just t  = t
   ... | nothing = var 0
+
+  -- As nthTm, with a closed default. uni's side condition reads γ_g's
+  -- component type only through f and γ_j for j < g, so the default is
+  -- never read and uni's side condition is unchanged on every input; a
+  -- closed default keeps the datum stable under substitution.
+  nthOrJ : Nat → List Tm → Tm
+  nthOrJ i ts with nth i ts
+  ... | just t  = t
+  ... | nothing = Cy.junk
 
   coneSel : P.Ctx → Parts → Nat → Bool
   coneSel Θ p i = if i <ℕ P.len Θ then mTm 0 (nthTm i (Parts.θs p)) else (P.len Θ <ℕ i)
@@ -437,10 +449,22 @@ module CohConstruction (K : Set)
     (⟪ θs ++ (W ∷ cs) ⟫)
     (⟪ θs ++ (allTm Θ (Parts.Tθ p) ∷ legs Θ (Parts.Tθ p) (bvPre (Parts.m p))) ⟫)
     (λ i → n <ℕ suc i)
-    (λ i → if i ==ℕ n then f else nthTm (i ∸ suc n) γs)
+    (λ i → if i ==ℕ n then f else nthOrJ (i ∸ suc n) γs)
     where
     n  = P.len Θ
     θs = Parts.θs p
+
+  -- uni's side: f's type, and each γ_g's type the component at cone
+  -- cell g of D's cylinder.
+  uniγgo : Cy.Datum → P.Ctx → Nat → List (Ty × Tm) → Bool
+  uniγgo D Θ g []            = true
+  uniγgo D Θ g ((A , _) ∷ γ′) = (A ≈Ty compTy D Θ g) ∧ uniγgo D Θ (suc g) γ′
+
+  uniFγOK : P.Ctx → Parts → Tm → List Tm → List (Ty × Tm) → Bool
+  uniFγOK Θ q W cs ((Af , f) ∷ γ) =
+    (Af ≈Ty arr ⋆ W (allTm Θ (Parts.Tθ q))) ∧ not (mTm 0 f) ∧
+    (lengthL γ ==ℕ N Θ) ∧ uniγgo (uniD Θ q W cs f (mapL snd γ)) Θ 0 γ
+  uniFγOK Θ q W cs [] = false
 
   ----------------------------------------------------------------------
   -- (C1) at pt.
@@ -786,29 +810,12 @@ module CohConstruction (K : Set)
       allL (λ t → goodTy allSel (arr ⋆ t t)) (Parts.θs p)
     go pUni rs with partsN n (lamTags Θ) (dropR (suc (N Θ)) Tel)
     ... | nothing = false
-    ... | just q  = (y ==ℕ 0) ∧ side (brep kLam Θ) 0 TelΛ ∧ coveredUpTo βsel Θ (N Θ ∸ 1) ∧ fγOK (drop (suc (N Θ)) rs)
-      where
-      TelΛ = dropR (suc (N Θ)) Tel
-      W  = case-head (Parts.rest q)
-        where case-head : List (Ty × Tm) → Tm
-              case-head []            = var 0
-              case-head ((_ , w) ∷ _) = w
-      cs = mapL snd (drop 1 (Parts.rest q))
-      fγOK : List (Ty × Tm) → Bool
-      fγOK ((Af , f) ∷ γ) =
-        (Af ≈Ty arr ⋆ W (allTm Θ (Parts.Tθ q))) ∧ not (mTm 0 f) ∧
-        (lengthL γ ==ℕ N Θ) ∧ γgo 0 γ
-        where
-        D = uniD Θ q W cs f (mapL snd γ)
-        γgo : Nat → List (Ty × Tm) → Bool
-        γgo g []            = true
-        γgo g ((A , _) ∷ γ′) = (A ≈Ty compTy D Θ g) ∧ γgo (suc g) γ′
-      fγOK [] = false
+    ... | just q  = (y ==ℕ 0) ∧ side (brep kLam Θ) 0 (dropR (suc (N Θ)) Tel) ∧ coveredUpTo βsel Θ (N Θ ∸ 1) ∧
+                    uniFγOK Θ q (headW (Parts.rest q)) (mapL snd (drop 1 (Parts.rest q))) (drop (suc (N Θ)) rs)
     go pNatW rs = natOK rs
-    -- tri and natWE are for map bodies f : W → ∀Δ.Φ only (η itself
-    -- also takes 2-cell bodies, which these types do not cover). tri is
-    -- at Θ = pt (η also exists at limits since K-I21; the triangle there
-    -- is not encoded).
+    -- tri and natWE are for map bodies f : W → ∀Δ.Φ at pt only (η
+    -- itself also takes 2-cell bodies, and maps into limits over Θ of
+    -- dimension ≤ 1, which these types do not cover).
     go pTri ((_ , W) ∷ (Af , _) ∷ []) =
       isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kEta Θ) 0 Tel ∧ (Af ≈Ty arr ⋆ W (allTm Θ (Parts.Tθ p)))
     go pTri _ = false
@@ -872,14 +879,10 @@ module CohConstruction (K : Set)
     go pConeG bwd _ = revTy (compTy (coneD Θ Tel p) Θ y)
     go pUni   d   rs with drop (lamTags Θ ∸ P.len Θ) rs
     ... | ((_ , f) ∷ _) =
-      let W  = case-head rs
+      let W  = headW rs
           ΛC = lamTm Θ (dropR (suc (N Θ)) Tel)
           t  = arr (arr ⋆ W all′) ΛC f in
       if is-fwd d then t else revTy t
-      where
-      case-head : List (Ty × Tm) → Tm
-      case-head []            = var 0
-      case-head ((_ , w) ∷ _) = w
     ... | [] = ⋆
     go pNatW  d ((_ , W) ∷ (A , c) ∷ (_ , W′) ∷ (_ , g) ∷ []) =
       let ΛC  = lamPt Tθ W A c

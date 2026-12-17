@@ -700,7 +700,13 @@ impl KExport {
             Tm::Beta(b, inv, m, w, c, g) => {
                 let (theta, _, _) = self.brep_tel(ck, cx, b, sh, loc)?;
                 if theta != "pt" {
-                    return Err("β over a limit (Agda's BREP has β at the one-object diagram pt only)".into());
+                    // β over a limit (S77(e)): Λ's telescope, all bodies,
+                    // the component as the binder's index (Brep `BetaLim`)
+                    if !m.is_empty() {
+                        return Err("β over a limit with a model argument".into());
+                    }
+                    let tel = self.body_tel(ck, cx, b, w, &c, false, sh, loc)?;
+                    return Ok(Self::bnd(if inv { "kBetaI" } else { "kBeta" }, &theta, g, &tel, "⟨⟩"));
                 }
                 let body: Vec<TmId> = if matches!(ck.st.breps.get(b), Brep::Mu(_)) { c.clone() } else { vec![c[g as usize]] };
                 let tel = self.body_tel(ck, cx, b, w, &body, false, sh, loc)?;

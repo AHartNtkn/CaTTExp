@@ -92,6 +92,37 @@ fail "η over a lax pullback points from the factorization to h" (W A B C : *) (
         vcomp(whiskL(h, pi(lpb(F, G); g)), assoc'(h, pi(lpb(F, G); b), G)))
   := eta(lpb(F, G); h)
 
+-- β over a lax pullback (S77(e)): at an object the component, at an arrow
+-- the 3-cell comparing the two ways from Λ ; π_c to c_x ; θ
+check "β over a lax pullback at an object" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (w : W -> C) (v : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G))
+  : comp(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); b)) -> v
+  := beta(lpb(F, G); W; u, w, v, p, q; b)
+check "β over a lax pullback at an arrow" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (w : W -> C) (v : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G))
+  : vcomp3(whiskL(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); f)), assoc'(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); a), F),
+          whiskR(beta(lpb(F, G); W; u, w, v, p, q; a), F))
+    -> vcomp(beta(lpb(F, G); W; u, w, v, p, q; c), p)
+  := beta(lpb(F, G); W; u, w, v, p, q; f)
+check "β over a lax pullback at the second arrow" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (w : W -> C) (v : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G))
+  : vcomp3(whiskL(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); g)), assoc'(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); b), G),
+          whiskR(beta(lpb(F, G); W; u, w, v, p, q; b), G))
+    -> vcomp(beta(lpb(F, G); W; u, w, v, p, q; c), q)
+  := beta(lpb(F, G); W; u, w, v, p, q; g)
+check "β⁻ over a lax pullback at an arrow" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (w : W -> C) (v : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G))
+  : vcomp(beta(lpb(F, G); W; u, w, v, p, q; c), p)
+    -> vcomp3(whiskL(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); f)), assoc'(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); a), F),
+          whiskR(beta(lpb(F, G); W; u, w, v, p, q; a), F))
+  := beta'(lpb(F, G); W; u, w, v, p, q; f)
+fail "β over a lax pullback at an arrow points from the whiskered side" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (w : W -> C) (v : W -> B)
+  (p : w -> comp(u, F)) (q : w -> comp(v, G))
+  : vcomp(beta(lpb(F, G); W; u, w, v, p, q; c), p)
+    -> vcomp3(whiskL(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); f)), assoc'(Lam(lpb(F, G); W; u, w, v, p, q), pi(lpb(F, G); a), F),
+          whiskR(beta(lpb(F, G); W; u, w, v, p, q; a), F))
+  := beta(lpb(F, G); W; u, w, v, p, q; f)
+
 -- marks of limits (T-lim): a pullback of sets is a set
 coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
 check "a pullback of sets is a set" (A B C : *)^{trunc 0} (F : A -> C) (G : B -> C)

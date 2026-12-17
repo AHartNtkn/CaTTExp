@@ -641,19 +641,35 @@ module Stab (σ : Sub) (l : LC σ) where
       (λ q → i∧ (isPt Θ) (l∧ (isPt Θ) q) (kEtaOK-stable Θ y p (Parts.rest p) (r∧ (isPt Θ) q)))
       (λ q → i∧ (not (isPt Θ)) (l∧ (not (isPt Θ)) q) (kEtaLimOK-stable Θ y p (Parts.rest p) (r∧ (not (isPt Θ)) q)))
 
-  kindOK-stable : ∀ k Θ y p → T (shapeOK Θ) → (∀ x xs → Parts.rest p ≡ x ∷ xs → lengthL (Parts.θs p) ≡ P.len Θ) →
-                  T (kindOK k Θ y p) → T (kindOK k Θ y (mapParts p))
-  kindOK-stable kAll   Θ y p ok eθ q = q
-  kindOK-stable kLeg   Θ y p ok eθ q = q
-  kindOK-stable kLam   Θ y p ok eθ q = lamCase (Parts.rest p) refl q
+  lamSt : ∀ Θ y p → T (shapeOK Θ) → (∀ x xs → Parts.rest p ≡ x ∷ xs → lengthL (Parts.θs p) ≡ P.len Θ) →
+          T (kLamOK Θ y p (Parts.rest p)) → T (kLamOK Θ y (mapParts p) (mapP (Parts.rest p)))
+  lamSt Θ y p ok eθ q = lamCase (Parts.rest p) refl q
     where
     lamCase : ∀ rs → Parts.rest p ≡ rs → T (kLamOK Θ y p rs) → T (kLamOK Θ y (mapParts p) (mapP rs))
     lamCase []       er r = r
     lamCase (x ∷ xs) er r =
       subst (λ z → T (kLamOK Θ y (mapParts p) (mapP z))) er
         (kLamOK-stable Θ y p ok (eθ x xs er) (subst (λ z → T (kLamOK Θ y p z)) (sym er) r))
-  kindOK-stable kBeta  Θ y p ok eθ q = i∧ (isPt Θ) (l∧ (isPt Θ) q) (kBetaOK-stable y (Parts.m p) (Parts.rest p) (Parts.θs p) (r∧ (isPt Θ) q))
-  kindOK-stable kBetaI Θ y p ok eθ q = i∧ (isPt Θ) (l∧ (isPt Θ) q) (kBetaOK-stable y (Parts.m p) (Parts.rest p) (Parts.θs p) (r∧ (isPt Θ) q))
+
+  -- β at pt, or at a limit (S77(e))
+  betaOK-stable : ∀ Θ y p → T (shapeOK Θ) → (∀ x xs → Parts.rest p ≡ x ∷ xs → lengthL (Parts.θs p) ≡ P.len Θ) →
+                  T (kindOK kBeta Θ y p) → T (kindOK kBeta Θ y (mapParts p))
+  betaOK-stable Θ y p ok eθ q with isPt Θ
+  ... | true  = kBetaOK-stable y (Parts.m p) (Parts.rest p) (Parts.θs p) q
+  ... | false =
+    i∧ (Parts.m p ==ℕ 0) (l∧ (Parts.m p ==ℕ 0) q) (i∧ (low1 Θ) (l∧ (low1 Θ) q₁)
+      (i∧ (y <ℕ ncells Θ) (l∧ (y <ℕ ncells Θ) q₂) (lamSt Θ 0 p ok eθ (r∧ (y <ℕ ncells Θ) q₂))))
+    where
+    q₁ = r∧ (Parts.m p ==ℕ 0) q
+    q₂ = r∧ (low1 Θ) q₁
+
+  kindOK-stable : ∀ k Θ y p → T (shapeOK Θ) → (∀ x xs → Parts.rest p ≡ x ∷ xs → lengthL (Parts.θs p) ≡ P.len Θ) →
+                  T (kindOK k Θ y p) → T (kindOK k Θ y (mapParts p))
+  kindOK-stable kAll   Θ y p ok eθ q = q
+  kindOK-stable kLeg   Θ y p ok eθ q = q
+  kindOK-stable kLam   Θ y p ok eθ q = lamSt Θ y p ok eθ q
+  kindOK-stable kBeta  Θ y p ok eθ q = betaOK-stable Θ y p ok eθ q
+  kindOK-stable kBetaI Θ y p ok eθ q = betaOK-stable Θ y p ok eθ q
   kindOK-stable kEta   Θ y p ok eθ q = etaOK-stable Θ y p q
   kindOK-stable kEtaI  Θ y p ok eθ q = etaOK-stable Θ y p q
   kindOK-stable kCone  Θ y p ok eθ q = coneOK Θ y p q
@@ -909,6 +925,34 @@ module Stab (σ : Sub) (l : LC σ) where
     lam-[] : En.lam ≡ Eo.lam [ σ ]tm
     lam-[] rewrite bodies-[] (P.len Θ) | tagAll-[] (Tθ ▸ tag ⋆ W) (Eo.bodies (P.len Θ)) = refl
 
+  nthSnd-[] : ∀ i bs → nthOr i (mapL snd (mapP bs)) ≡ nthOr i (mapL snd bs) [ σ ]tm
+  nthSnd-[] i       []       = refl
+  nthSnd-[] zero    (b ∷ bs) = refl
+  nthSnd-[] (suc i) (b ∷ bs) = nthSnd-[] i bs
+
+  -- β at a limit (S77(e))
+  module BLσ (Θ : P.Ctx) (g : Nat) (Tel Tθ : Ctx) (θs : List Tm) (W : Tm) (bs : List (Ty × Tm)) where
+    module Bo = BetaLim Θ g Tel Tθ θs W bs
+    module Bn = BetaLim Θ g (Tel [ σ ]tel) (Tθ [ σ ]tel) (mapT θs) (W [ σ ]tm) (mapP bs)
+
+    tyArr-[] : ∀ inv a b → Bn.tyArr inv a b ≡ Bo.tyArr inv a b [ σ ]ty
+    tyArr-[] false (just x) (just z)
+      rewrite nthOr-[] x θs | nthOr-[] z θs | nthOr-[] g θs | nthSnd-[] x bs | nthSnd-[] z bs | nthSnd-[] g bs = refl
+    tyArr-[] true  (just x) (just z)
+      rewrite nthOr-[] x θs | nthOr-[] z θs | nthOr-[] g θs | nthSnd-[] x bs | nthSnd-[] z bs | nthSnd-[] g bs = refl
+    tyArr-[] inv (just x) nothing = refl
+    tyArr-[] inv nothing  _       = refl
+
+    tyAt-[] : ∀ inv e → Bn.tyAt inv e ≡ Bo.tyAt inv e [ σ ]ty
+    tyAt-[] false (just P.⋆) rewrite nthOr-[] g θs | nthSnd-[] g bs = refl
+    tyAt-[] true  (just P.⋆) rewrite nthOr-[] g θs | nthSnd-[] g bs = refl
+    tyAt-[] inv (just (P.arr P.⋆ s t))           = tyArr-[] inv (vix s) (vix t)
+    tyAt-[] inv (just (P.arr (P.arr _ _ _) _ _)) = refl
+    tyAt-[] inv nothing                         = refl
+
+    ty-[] : ∀ inv → Bn.ty inv ≡ Bo.ty inv [ σ ]ty
+    ty-[] inv = tyAt-[] inv (P.lookup Θ g)
+
   ----------------------------------------------------------------------
   -- Model morphisms.
 
@@ -1050,7 +1094,7 @@ module Stab (σ : Sub) (l : LC σ) where
     resGo-[] kBeta (_ ∷ []) ts ok eθ = refl
     resGo-[] kBeta (_ ∷ _ ∷ []) [] ok eθ = refl
     resGo-[] kBeta (_ ∷ _ ∷ []) (_ ∷ _ ∷ _) ok eθ = refl
-    resGo-[] kBeta (_ ∷ _ ∷ _ ∷ _) ts ok eθ = refl
+    resGo-[] kBeta ((_ , W) ∷ bs@(_ ∷ _ ∷ _)) ts ok eθ = BLσ.ty-[] Θ y Tel Tθ ts W bs false
     resGo-[] kBetaI ((_ , W) ∷ (A , c) ∷ []) (T′ ∷ []) ok eθ =
       trans (if-≡ (cong (1 <ℕ_) (dimσ A))
                   (BCσ.betaITy-[] Tθ W (allTm Θ Tθ) πσ _ (bvPre m) eπ (IL.bvPre-∘ σ l m) c A)
@@ -1063,7 +1107,7 @@ module Stab (σ : Sub) (l : LC σ) where
     resGo-[] kBetaI (_ ∷ []) ts ok eθ = refl
     resGo-[] kBetaI (_ ∷ _ ∷ []) [] ok eθ = refl
     resGo-[] kBetaI (_ ∷ _ ∷ []) (_ ∷ _ ∷ _) ok eθ = refl
-    resGo-[] kBetaI (_ ∷ _ ∷ _ ∷ _) ts ok eθ = refl
+    resGo-[] kBetaI ((_ , W) ∷ bs@(_ ∷ _ ∷ _)) ts ok eθ = BLσ.ty-[] Θ y Tel Tθ ts W bs true
     -- η
     resGo-[] kEta ((_ , W) ∷ (A@(arr (arr ⋆ _ _) _ _) , γ) ∷ []) (T′ ∷ []) ok eθ =
       resEtaCell-[] Θ Tθ πσ _ W A γ T′ true eπ

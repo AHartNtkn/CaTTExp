@@ -1099,11 +1099,17 @@ module BrepConstruction (K B : Set)
     (A ≈Ty arr ⋆ (snd w) (allTm Θ (Parts.Tθ p))) ∧ not (mTm 0 f)
   kEtaLimOK Θ y p _ = false
 
+  -- β at a limit (Θ ≠ pt, Δ empty, dimension ≤ 1): y is the component,
+  -- and the telescope is Λ's (all bodies).
+  kBetaLimOK : P.Ctx → Nat → Parts → Bool
+  kBetaLimOK Θ y p =
+    (Parts.m p ==ℕ 0) ∧ low1 Θ ∧ (y <ℕ ncells Θ) ∧ kLamOK Θ 0 p (Parts.rest p)
+
   kindOK : Kind → P.Ctx → Nat → Parts → Bool
   kindOK kAll   Θ y p = y ==ℕ 0
   kindOK kLeg   Θ y p = y <ℕ ncells Θ
   kindOK kLam   Θ y p = kLamOK Θ y p (Parts.rest p)
-  kindOK kBeta  Θ y p = isPt Θ ∧ kBetaOK y (Parts.m p) (Parts.rest p) (Parts.θs p)
+  kindOK kBeta  Θ y p = if isPt Θ then kBetaOK y (Parts.m p) (Parts.rest p) (Parts.θs p) else kBetaLimOK Θ y p
   kindOK kBetaI Θ y p = kindOK kBeta Θ y p
   kindOK kEta   Θ y p =
     (isPt Θ ∧ kEtaOK Θ y p (Parts.rest p)) ∨ (not (isPt Θ) ∧ kEtaLimOK Θ y p (Parts.rest p))
@@ -1296,6 +1302,71 @@ module BrepConstruction (K B : Set)
     lam : Tm
     lam = bnd (inj (brep kLam Θ)) 0 (tagAll (Tθ ▸ tag ⋆ W) (bodies (P.len Θ))) ⟨⟩
 
+  -- The native canonical head comp3₁ (ternary vertical composite of
+  -- 2-cells), its context copied exactly.
+  comp31Θ : Ctx
+  comp31Θ = ε ▸ ⋆ ▸ ⋆ ▸ tk ▸ tk ▸ arr tk (var 2) (var 3) ▸ tk ▸ arr tk (var 3) (var 5) ▸ tk ▸ arr tk (var 5) (var 7)
+    where tk = arr ⋆ (var 0) (var 1)
+  comp31A : Ty
+  comp31A = arr (arr ⋆ (var 0) (var 1)) (var 2) (var 7)
+  comp31 : Tm → Tm → Tm → Tm → Tm → Tm → Tm → Tm → Tm → Tm
+  comp31 a b x y t z s w r = coh comp31Θ comp31A (⟨⟩ ,ₛ a ,ₛ b ,ₛ x ,ₛ y ,ₛ t ,ₛ z ,ₛ s ,ₛ w ,ₛ r)
+
+  flipTy : Bool → Ty → Tm → Tm → Ty
+  flipTy false A a b = arr A a b
+  flipTy true  A a b = arr A b a
+
+  -- β at a limit over a diagram Θ of dimension ≤ 1 (Δ empty), component
+  -- g, bodies bs (Λ's telescope Tel), as the native checker builds it:
+  --
+  --   object g          β_g : Λc ; π_g ⇒ c_g
+  --   arrow g : x → z   β_g : (Λc ◃ π_g) ∗ assoc′(Λc, π_x, θ_g) ∗ (β_x ▹ θ_g)
+  --                         ⇒ β_z ∗ c_g
+  --
+  -- (ternary composite comp3₁, binary comp₁ = rwT 1 0, whiskR = rwT 0 1);
+  -- β⁻ the reverse.
+  module BetaLim (Θ : P.Ctx) (g : Nat) (Tel Tθ : Ctx) (θs : List Tm) (W : Tm) (bs : List (Ty × Tm)) where
+    all′ : Tm
+    all′ = allTm Θ Tθ
+
+    π θ c : Nat → Tm
+    π i = legTm Θ Tθ i ⟨⟩
+    θ i = nthOr i θs
+    c i = nthOr i (mapL snd bs)
+
+    lam : Tm
+    lam = bnd (inj (brep kLam Θ)) 0 Tel ⟨⟩
+
+    βat Λπ : Nat → Tm
+    βat i = bnd (inj (brep kBeta Θ)) i Tel ⟨⟩
+    Λπ i  = comp lam (arr ⋆ W all′) (θ i) (π i)
+
+    tyArr : Bool → Maybe Nat → Maybe Nat → Ty
+    tyArr inv (just x) (just z) = flipTy inv bse l r
+      where
+      πxθ Λπxθ ΛπxTθ cxθ s1 s2 s3 l r : Tm
+      πxθ   = comp (π x) (arr ⋆ all′ (θ x)) (θ z) (θ g)
+      Λπxθ  = comp lam (arr ⋆ W all′) (θ z) πxθ
+      ΛπxTθ = comp (Λπ x) (arr ⋆ W (θ x)) (θ z) (θ g)
+      cxθ   = comp (c x) (arr ⋆ W (θ x)) (θ z) (θ g)
+      s1    = etaWL W all′ lam (θ z) (π z) πxθ (π g)
+      s2    = etaAs W all′ lam (θ x) (π x) (θ z) (θ g)
+      s3    = Cy.rwT 0 1 (βat x) (arr (arr ⋆ W (θ x)) (Λπ x) (c x)) (θ z) (θ g)
+      l     = comp31 W (θ z) (Λπ z) Λπxθ s1 ΛπxTθ s2 cxθ s3
+      r     = Cy.rwT 1 0 (βat z) (arr (arr ⋆ W (θ z)) (Λπ z) (c z)) cxθ (c g)
+      bse : Ty
+      bse   = arr (arr ⋆ W (θ z)) (Λπ z) cxθ
+    tyArr inv _ _ = ⋆
+
+    tyAt : Bool → Maybe P.Ty → Ty
+    tyAt inv (just P.⋆)                = flipTy inv (arr ⋆ W (θ g)) (Λπ g) (c g)
+    tyAt inv (just (P.arr P.⋆ s t))    = tyArr inv (vix s) (vix t)
+    tyAt inv (just (P.arr (P.arr _ _ _) _ _)) = ⋆
+    tyAt inv nothing                   = ⋆
+
+    ty : Bool → Ty
+    ty inv = tyAt inv (P.lookup Θ g)
+
   resGo : P.Ctx → Nat → Ctx → Parts → Kind → List (Ty × Tm) → List Tm → Ty
   resGo Θ y Tel p kAll   _ _ = ⋆
   resGo Θ y Tel p kLeg   _ θs =
@@ -1315,6 +1386,8 @@ module BrepConstruction (K B : Set)
                          (bvPre (Parts.m p)) c A
     else arr (arr ⋆ W T′) c (comp (bnd (inj (brep kLam Θ)) 0 Tel ⟨⟩) (arr ⋆ W (allTm Θ (Parts.Tθ p))) T′
                                   (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p))))
+  resGo Θ y Tel p kBeta  ((_ , W) ∷ bs@(_ ∷ _ ∷ _)) θs = BetaLim.ty Θ y Tel (Parts.Tθ p) θs W bs false
+  resGo Θ y Tel p kBetaI ((_ , W) ∷ bs@(_ ∷ _ ∷ _)) θs = BetaLim.ty Θ y Tel (Parts.Tθ p) θs W bs true
   resGo Θ y Tel p kEta   ((_ , W) ∷ (A@(arr (arr ⋆ _ _) _ _) , γ) ∷ []) (T′ ∷ []) =
     resEtaCell Θ (Parts.Tθ p) (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p))) W A γ T′ true
   resGo Θ y Tel p kEtaI  ((_ , W) ∷ (A@(arr (arr ⋆ _ _) _ _) , γ) ∷ []) (T′ ∷ []) =

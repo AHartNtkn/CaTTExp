@@ -1302,7 +1302,7 @@ impl Checker {
                         let es = self.st.ctxs.get(c).clone();
                         let e = es.get(g as usize).ok_or("leg index out of range")?;
                         match self.st.tyd(e.ty).clone() {
-                            Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
+                            Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                             Ty::Star => Ok(self.map_ty(o, th[g as usize])),
                             Ty::Arr(a, u, v) if a != self.st.star => {
                                 let x = match self.st.tyd(a).clone() {
@@ -1364,7 +1364,7 @@ impl Checker {
                         let es = self.st.ctxs.get(ctx).clone();
                         let e = es.get(g as usize).ok_or("β component out of range")?;
                         match self.st.tyd(e.ty).clone() {
-                            Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
+                            Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                             Ty::Star => {
                                 let px = self.st.tm(Tm::Pi(b, vec![], g));
                                 let l = self.comp(lam, px)?;
@@ -1472,7 +1472,7 @@ impl Checker {
                         for (j, e) in es.iter().enumerate() {
                             let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
                             match self.st.tyd(e.ty).clone() {
-                                Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
+                                Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                                 Ty::Star => cone.push(self.comp(f, pj)?),
                                 Ty::Arr(_, x, _) => {
                                     let xi = self.lvl_idx(x)?;
@@ -1512,7 +1512,7 @@ impl Checker {
                 for j in 1..delta.len() {
                     let opened = self.st.open_ty(delta[j].ty, &gt);
                     let (ba, x, y) = match self.st.tyd(opened).clone() {
-                        Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
+                        Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                         Ty::Arr(ba, x, y) => (ba, x, y),
                         Ty::Star => return Err("cone: Δ has one sort".into()),
                     };
@@ -1648,7 +1648,7 @@ impl Checker {
                         for (j, e) in es.iter().enumerate() {
                             let got = self.infer(m[j])?;
                             let exp = match self.st.tyd(e.ty).clone() {
-                                Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
+                                Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                                 Ty::Star => {
                                     let base = self.map_ty(w, th[j]);
                                     self.st.arr(base, c1[j], c2[j])
@@ -1860,7 +1860,7 @@ impl Checker {
         }
         for (j, e) in es.iter().enumerate() {
             let exp = match self.st.tyd(e.ty).clone() {
-                Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
+                Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                 Ty::Star => self.map_ty(w, th[j]),
                 Ty::Arr(a, u, v) if a != self.st.star => {
                     let x = match self.st.tyd(a).clone() {
@@ -2030,7 +2030,19 @@ impl Checker {
         }
         let x = gtm[0];
         match self.st.tyd(ty).clone() {
-            Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
+            // S77(p), spec §9.3 E2: a multimap operation (S₁, …, S_k ▸ X)
+            // with every S_i a source
+            Ty::Multi(ins, out) => {
+                if out != x {
+                    return Err("a multimap operation of Δ has target X in this slice (spec §9.3 E2)".into());
+                }
+                for s in ins {
+                    if !self.positive_src(gens, x, s) {
+                        return Err("a multimap operation's inputs must be sources (spec §9.3 E2)".into());
+                    }
+                }
+                Ok(())
+            }
             Ty::Arr(a, s, t) if a == self.st.star => {
                 if t != x {
                     return Err("this checker's positive contexts have operations with target X (operations into homs and cotensors: ledger S52(b))".into());

@@ -410,7 +410,7 @@ kside (ks k)      = SC.side k
 kside (kc _ _ _)  = λ y Tel → (y ==ℕ 0) ∧ MMC.isε Tel
 
 kargs : KF → Nat → Ctx → Ctx
-kargs (kb b)      = MMC.args b
+kargs (kb b)      = MMC.argsS b   -- the cone rule along strong morphisms (K-I22)
 kargs (kl k)      = λ _ _ → MMC.objs k
 kargs (ka a n b)  = λ _ _ → MMC.actArgs a n b
 kargs (kr k s n)  = MMC.rargs k s n

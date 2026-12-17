@@ -924,6 +924,21 @@ module Stab (σ : Sub) (l : LC σ) where
             | len-tel[] Δ σ | IL.entryTy-[] σ l Δ k =
       cong₂ _▸_ (morPre2-[] Δ k) (sym (CL.Subst.cylTy-[] σ l K₁-scB (morD2-R (len Δ)) (bvar 0 k) (entryTy Δ k)))
 
+    -- the strong cone rule's telescope (K-I22): the marks are read off
+    -- the entry's dimension, which σ preserves
+    morMk-[] : ∀ A → morMk (A [ σ ]ty) ≡ morMk A
+    morMk-[] ⋆           = refl
+    morMk-[] (arr _ _ _) = refl
+
+    morPre2S-[] : ∀ Δ k → morPre2S (Δ [ σ ]tel) k ≡ morPre2S Δ k [ σ ]tel
+    morPre2S-[] Δ zero    = refl
+    morPre2S-[] Δ (suc k)
+      rewrite cylTyK-no (sorts (Δ [ σ ]tel)) (morD2 (len (Δ [ σ ]tel))) (bvar 0 k) (entryTy (Δ [ σ ]tel) k)
+            | cylTyK-no (sorts Δ) (morD2 (len Δ)) (bvar 0 k) (entryTy Δ k)
+            | len-tel[] Δ σ | IL.entryTy-[] σ l Δ k | morMk-[] (entryTy Δ k) =
+      cong₂ (λ X Y → X ▸[ morMk (entryTy Δ k) ] Y) (morPre2S-[] Δ k)
+            (sym (CL.Subst.cylTy-[] σ l K₁-scB (morD2-R (len Δ)) (bvar 0 k) (entryTy Δ k)))
+
   ----------------------------------------------------------------------
   -- Arguments.
 
@@ -943,6 +958,27 @@ module Stab (σ : Sub) (l : LC σ) where
                  | IL.⧺-[] (Parts.Δ p) (shiftTel (Parts.m p) (Parts.Δ p)) σ
                  | shiftTel-[] (Parts.m p) (Parts.Δ p) | morPre2-[] (Parts.Δ p) (Parts.m p) = refl
   argsGo-[] p kConeI = argsGo-[] p kCone
+
+  argsGoS-[] : ∀ p k → argsGoS (mapParts p) k ≡ argsGoS p k [ σ ]tel
+  argsGoS-[] p kAll = refl
+  argsGoS-[] p kLeg = refl
+  argsGoS-[] p kLam = refl
+  argsGoS-[] p kBeta = refl
+  argsGoS-[] p kBetaI = refl
+  argsGoS-[] p kEta = refl
+  argsGoS-[] p kEtaI = refl
+  argsGoS-[] p kCone = cone p
+    where
+    cone : ∀ p → Parts.Δ p [ σ ]tel ⧺ shiftTel (Parts.m p) (Parts.Δ p [ σ ]tel) ⧺ morPre2S (Parts.Δ p [ σ ]tel) (Parts.m p)
+                 ≡ (Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2S (Parts.Δ p) (Parts.m p)) [ σ ]tel
+    cone p rewrite IL.⧺-[] (Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p)) (morPre2S (Parts.Δ p) (Parts.m p)) σ
+                 | IL.⧺-[] (Parts.Δ p) (shiftTel (Parts.m p) (Parts.Δ p)) σ
+                 | shiftTel-[] (Parts.m p) (Parts.Δ p) | morPre2S-[] (Parts.Δ p) (Parts.m p) = refl
+  argsGoS-[] p kConeI = argsGoS-[] p kCone
+
+  argsS-stable : ∀ b y Tel → T (side b y Tel) → argsS b y (Tel [ σ ]tel) ≡ argsS b y Tel [ σ ]tel
+  argsS-stable (brep k Θ) y Tel q with parts k Θ Tel in e
+  ... | just p rewrite parts-[] k Θ Tel e = argsGoS-[] p k
 
   args-stable : ∀ b y Tel → T (side b y Tel) → args b y (Tel [ σ ]tel) ≡ args b y Tel [ σ ]tel
   args-stable (brep k Θ) y Tel q with parts k Θ Tel in e

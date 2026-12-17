@@ -106,10 +106,13 @@
 --   * Model morphisms are INIT's: the naturality cylinders of
 --     CaTTExp.Binder.Cyl, so the cone rule needs every entry of Δ good
 --     (`okBelow`), as INIT's uni does. The note's cone rule is along
---     *strong* morphisms (invertible structure cells). The cylinder
---     cells here carry no inv mark, so lax h is accepted as well: that
---     h is strong is the mark judgment's business, as for INIT's uni,
---     and is not checked here.
+--     *strong* morphisms (invertible structure cells). Two readings
+--     are given: `args` puts no inv mark on the cylinder cells, so lax
+--     h is accepted as well (the coherence and type-preservation
+--     developments use it, at the `varMark` mark parameter); `argsS`
+--     puts the inv mark premise on every structure cell (entries of
+--     positive dimension), the strong cone rule of the spec, which the
+--     integrated kernel uses (CaTTExp.Kernel; seam K-I22).
 --   * BREP-mark (marks of the generic model) is the mark judgment's
 --     business, as for INIT (ledger S26d/e); not encoded.
 --   * The stability laws (BinderLaws) for this interface are not proved
@@ -1140,6 +1143,31 @@ module BrepConstruction (K B : Set)
   args (brep k Θ) y Tel with parts k Θ Tel
   ... | nothing = ε
   ... | just p  = argsGo p k
+
+  -- The cone rule along *strong* model morphisms (spec §9.3, BREP-cone;
+  -- seam K-I22): the same telescope with the inv mark premise on every
+  -- structure cell, i.e. on the cylinder at each entry of Δ of positive
+  -- dimension (the components at the sorts carry none). `args` above is
+  -- the lax-general reading (any h), which the coherence and
+  -- type-preservation developments use; the integrated kernel
+  -- (CaTTExp.Kernel) uses `argsS`, as the spec and the native checker do.
+  morMk : Ty → List Mark
+  morMk ⋆           = []
+  morMk (arr _ _ _) = minv ∷ []
+
+  morPre2S : Ctx → Nat → Ctx
+  morPre2S Δ zero    = ε
+  morPre2S Δ (suc k) = morPre2S Δ k ▸[ morMk (entryTy Δ k) ] cylTyK (sorts Δ) (morD2 (len Δ)) (bvar 0 k) (entryTy Δ k)
+
+  argsGoS : Parts → Kind → Ctx
+  argsGoS p kCone  = Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2S (Parts.Δ p) (Parts.m p)
+  argsGoS p kConeI = Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2S (Parts.Δ p) (Parts.m p)
+  argsGoS p k      = argsGo p k
+
+  argsS : BF → Nat → Ctx → Ctx
+  argsS (brep k Θ) y Tel with parts k Θ Tel
+  ... | nothing = ε
+  ... | just p  = argsGoS p k
 
   -- The cone rule's type at the target T′.
   resCone : P.Ctx → Parts → Tm → Ty

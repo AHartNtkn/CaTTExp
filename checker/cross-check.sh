@@ -14,7 +14,9 @@ python3 bench/gen.py bench/gen
 # The integrated kernel (CaTTExp.Kernel; blind spot 5, ledger S77): every
 # accepted check of the vignettes whose syntax the Agda kernel has, as
 # `checks Γ t A`, and every inv verdict on its subterms, proved by
-# evaluation (`all-agree`). The Agda mark judgment has (LAM-inv)
+# evaluation (`all-agree`), and every `fail` item the native checker
+# rejects after elaborating its term, as `not (checks Γ t A)` (negative
+# controls, ledger S77(g)). The Agda mark judgment has (LAM-inv)
 # (CaTTExp.Gray.MarksBGL, S77(a)), so the run uses the native checker's
 # full mark rules and every vignette check must be accepted; any
 # rejection fails this script. What is not exported is listed by

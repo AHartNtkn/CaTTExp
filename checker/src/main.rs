@@ -119,6 +119,9 @@ fn real_main() -> i32 {
             for (label, vs, a, w) in el.checks.clone() {
                 kexport.check(&mut el.ck, &prefix, &label, &vs, a, w);
             }
+            for (label, vs, a, w) in el.rejected.clone() {
+                kexport.reject(&mut el.ck, &prefix, &label, &vs, a, w);
+            }
         }
         if md {
             println!("| item | line | result | check time | DAG nodes | tree size | heads |");
@@ -228,7 +231,7 @@ fn real_main() -> i32 {
     if let Some(out) = kagda_out {
         let stem = std::path::Path::new(&out).file_stem().unwrap().to_string_lossy().to_string();
         std::fs::write(&out, kexport.module(&stem, &sources)).expect("cannot write the Agda module");
-        eprintln!("wrote {}: {} checks, {} inv claims; not exported: {:?}", out, kexport.n_checks, kexport.n_marks, kexport.skipped);
+        eprintln!("wrote {}: {} checks, {} inv claims, {} negative controls; not exported: {:?}", out, kexport.n_checks, kexport.n_marks, kexport.n_rejects, kexport.skipped);
         if std::env::var("KEXPORT_VERBOSE").is_ok() {
             for (l, w) in &kexport.skipped_items {
                 eprintln!("  skipped {}: {}", l, w);

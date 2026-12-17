@@ -61,6 +61,22 @@ check "the cone rule at a colimit source" (C D : *) (c : Sum(top, C) -> C) (d : 
 -- a colimit whose operations themselves have composite sources
 let Ln (P : *) := Mu{ (X : *) (o : Sum(top, tensor(P, X)) -> X) }
 check "a colimit of a ⊗ in a source forms" (P : *) : * := Ln(P)
+-- rose trees: a colimit source (LP(X)) whose operation source mentions its
+-- own sort Y (cons : X ⊗ Y → Y); M(h) recurses into the generic model at Y
+let Rose := Mu{ (X : *) (node : LP(X) -> X) }
+check "rose trees form (Y in a colimit's operation source)" : * := Rose
+let roseAct {C D : *} (h : C -> D) : LP(C) -> LP(D)
+  := rec(LP(C); LP(D), Lam(LP(D); top; nil),
+         comp(cutc(pair0; mcomp(mpair(D, LP(D)); h, id(LP(D)))),
+              Lam(LP(D); tensor(D, LP(D)); comp(cutc(pair0; mcomp(mpair(D, X); id(D), rec(LP(D); X, nil, cons))), cons))))
+check "the cone rule at rose trees" (C D : *) (c : LP(C) -> C) (d : LP(D) -> D)
+    (h : C -> D) (cc : comp(c, h) -> comp(roseAct(h), d))^inv
+  : comp(rec(Rose; C, c), h) -> rec(Rose; D, d)
+  := cone(Rose; C, c; D, d; h; cc)
+fail "the cone component at rose trees must use the action" (C D : *) (c : LP(C) -> C) (d : LP(D) -> D)
+    (h : C -> D) (k : LP(C) -> LP(D)) (cc : comp(c, h) -> comp(k, d))^inv
+  : comp(rec(Rose; C, c), h) -> rec(Rose; D, d)
+  := cone(Rose; C, c; D, d; h; cc)
 fail "an inner μ with X as an operation's target is not even well-formed (its own formation rejects it)" : *
   := Mu{ (X : *) (o : Mu{ (Y : *) (f : Y -> X) } -> X) }
 

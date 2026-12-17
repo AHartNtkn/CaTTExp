@@ -734,6 +734,16 @@ module BrepConstruction (K B : Set)
   ... | nothing = nothing
   muOcc _ = nothing
 
+  -- An entry of a binder's telescope with the binder's sort (bvar 0 0)
+  -- replaced by M, moved out of the binder (M is outside it).
+  instY : Tm → Tm → Tm
+  instY M w = lowTm 0 (opTm 0 (⟨⟩ ,ₛ shTm 0 M) w)
+
+  -- The generic model of a binder: bvar 0 0, …, bvar 0 (k - 1).
+  bvSub : Nat → Sub
+  bvSub zero    = ⟨⟩
+  bvSub (suc k) = bvSub k ,ₛ bvar 0 k
+
   -- A confirmed list: its items.
   lstOcc : Tm → Maybe Sub
   lstOcc (bnd b zero ε ts) with lst? b
@@ -756,8 +766,9 @@ module BrepConstruction (K B : Set)
   -- object component or item is a sort, free of Δ, or again such a
   -- source; a limit's other components are free of Δ (the native
   -- checker refuses arrows that mention X); a colimit's entries other
-  -- than its sort are operations into Y whose sources do not mention Y;
-  -- a cotensor's P is free of Δ.
+  -- than its sort are operations into Y whose sources are in the class
+  -- both in X and, where they mention Y, in Y (the action on Y is the
+  -- recursion into the generic model); a cotensor's P is free of Δ.
   mutual
     actOK : Nat → Nat → Tm → Bool
     actOK d m S@(bnd b zero Tel ⟨⟩) =
@@ -782,7 +793,7 @@ module BrepConstruction (K B : Set)
     muEntsOK d m (ε ▸[ _ ] ⋆)                         = true
     muEntsOK d m ((_ ▸[ _ ] _) ▸[ _ ] ⋆)              = false
     muEntsOK d m (Δ′ ▸[ _ ] arr ⋆ w (bvar zero zero)) =
-      muEntsOK d m Δ′ ∧ (not (mTm 0 w) ∧ (itemOK (suc d) m w ∨ lstOK (suc d) m w))
+      muEntsOK d m Δ′ ∧ ((itemOK (suc d) m w ∨ lstOK (suc d) m w) ∧ (not (mTm 0 w) ∨ itemOK 0 1 w))
     muEntsOK d m (Δ′ ▸[ _ ] _)                        = false
 
     lstOK : Nat → Nat → Tm → Bool
@@ -870,18 +881,35 @@ module BrepConstruction (K B : Set)
     itemAct n D d _ t⁻ t⁺ = Cy.junk
 
     -- The model of rec(M⁻; M⁺, …): one entry per operation of Δ′
-    -- (entries after the sort; op j is the generic bvar 0 j).
+    -- (entries after the sort; op j is the generic bvar 0 j). As the
+    -- native `src_action_mu`: m_j = S_j(h, M⁺) ; o_j with
+    -- o_j = Λ_{M⁺}(S_j(D, rec) ; g_j) over the source S_j(D, M⁺), where
+    -- rec : M⁺ → Y is the leg at M⁺'s generic model (S_j(D, rec) and the
+    -- composite are omitted when S_j does not mention Y).
     muModel : Nat → Datum → Nat → Tm → Ctx → Ctx → Ctx → Ctx → Sub
     muModel n D d M⁺ T⁺ (Δ ▸[ _ ] arr ⋆ w _) (Δ⁻ ▸[ _ ] arr ⋆ w⁻ _) (Δ⁺ ▸[ _ ] arr ⋆ w⁺ _) =
       muModel n D d M⁺ T⁺ Δ Δ⁻ Δ⁺ ,ₛ mj
       where
+      -- o's source, Y := M⁺, inside o's binder
+      wi : Tm
+      wi = shTm 0 (instY M⁺ w⁺)
+      -- the recursion into the generic model, and the action on Y
+      ry : Tm
+      ry = bnd (inj (brep kLeg pt)) 0 (shTel 1 T⁺) (bvSub (len (dropθ T⁺)))
+      bo : Tm
+      bo = if mTm 0 w⁺
+           then comp (itemAct n (datum ⟨⟩ ⟨⟩ (λ _ → false) (λ _ → ry)) 0 w⁺ wi w⁺) (arr ⋆ wi w⁺) (bvar 0 0) (bvar 0 (len Δ))
+           else bvar 0 (len Δ)
       o : Tm
-      o = bnd (inj (brep kLam pt)) 0 ((T⁺ ▸ tag ⋆ w⁺) ▸ tag (arr ⋆ w⁺ (bvar 0 0)) (bvar 0 (len Δ))) ⟨⟩
-      -- the source, moved out of the binder to the model's depth d
+      o = bnd (inj (brep kLam pt)) 0 ((T⁺ ▸ tag ⋆ wi) ▸ tag (arr ⋆ wi (bvar 0 0)) bo) ⟨⟩
+      -- the source with Y := M⁺, moved out of the binder to depth d; in
+      -- the abstract source (read only for where Δ occurs) Y goes to a
+      -- closed term instead, since M⁺ mentions the cone's targets, which
+      -- sit at Δ's own level
       v v⁻ v⁺ : Tm
-      v  = lowTm 0 w
-      v⁻ = lowTm 0 w⁻
-      v⁺ = lowTm 0 w⁺
+      v  = instY Cy.junk w
+      v⁻ = instY M⁺ w⁻
+      v⁺ = instY M⁺ w⁺
       mj : Tm
       mj with lstOcc v | lstOcc v⁻ | lstOcc v⁺
       ... | just ts | just ts⁻ | just ts⁺ =

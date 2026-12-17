@@ -813,10 +813,11 @@ module CohConstruction (K : Set)
     ... | just q  = (y ==ℕ 0) ∧ side (brep kLam Θ) 0 (dropR (suc (N Θ)) Tel) ∧ coveredUpTo βsel Θ (N Θ ∸ 1) ∧
                     uniFγOK Θ q (headW (Parts.rest q)) (mapL snd (drop 1 (Parts.rest q))) (drop (suc (N Θ)) rs)
     go pNatW rs = natOK rs
-    -- tri and natWE are for map bodies f : W → ∀Δ.Φ only (η itself
-    -- also takes 2-cell bodies, which these types do not cover).
+    -- tri and natWE are for map bodies f : W → ∀Δ.Φ at pt only (η
+    -- itself also takes 2-cell bodies, and maps into limits over Θ of
+    -- dimension ≤ 1, which these types do not cover).
     go pTri ((_ , W) ∷ (Af , _) ∷ []) =
-      (y ==ℕ 0) ∧ side (brep kEta Θ) 0 Tel ∧ (Af ≈Ty arr ⋆ W (allTm Θ (Parts.Tθ p)))
+      isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kEta Θ) 0 Tel ∧ (Af ≈Ty arr ⋆ W (allTm Θ (Parts.Tθ p)))
     go pTri _ = false
     go pNatWC ((_ , W) ∷ (A , α) ∷ (AW′ , W′) ∷ (Ag , g) ∷ []) =
       isPt Θ ∧ (y ==ℕ 0) ∧ side (brep kLam Θ) 0 (dropR 2 Tel) ∧ cellBody A ∧

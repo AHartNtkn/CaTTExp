@@ -1,8 +1,8 @@
 -- Vignette 25. Multimap operations in positive contexts (spec §9.3 E2;
 -- ledger S77(p), native half): an entry (S₁, …, S_k ▸ X) whose inputs are
 -- sources. Formation, recursion, Λ on maps and η (BREP-intro and BREP-η
--- hold for any positive Δ); the generic model's multimap operation, β at
--- such an entry and the cone rule are not in this slice.
+-- hold for any positive Δ), and the cone rule (S77(p)); the generic
+-- model's multimap operation and β at such an entry are not in this slice.
 import "prelude.ktt"
 
 let top := Lim{ | }
@@ -16,8 +16,31 @@ check "a nullary multimap operation" (C : *) (z : ( |> C)) : Nul -> C := rec(Nul
 fail "a model entry must be the multimap" (U C : *) (n : top -> C) (c : C -> C) : LU(U) -> C := rec(LU(U); C, n, c)
 fail "the target must be X" (U : *) : * := Mu{ (X : *) (o : (X, U |> U)) }
 fail "an input must be a source (no X in a cotensor's exponent)" (U : *) : * := Mu{ (X : *) (o : (lres(X, U), U |> X)) }
-fail "the cone rule at a multimap entry is not in this slice" (U C D : *) (n : top -> C) (c : (C, U |> C)) (m : top -> D) (d : (D, U |> D))
-    (h : C -> D) (cn : comp(n, h) -> m)^inv (cc : comp(n, h) -> m)^inv
+-- the cone rule at a multimap entry (S77(p)): the structure cell at
+-- m : (S₁, …, S_k ▸ X) is mcomp(h; σ_m) ⇒ mcomp(τ_m; S₁(h), …, S_k(h)),
+-- with S_i(h) the source action (id(S_i) when S_i does not mention X)
+check "the cone rule at a multimap entry" (U C D : *) (n : top -> C) (c : (C, U |> C)) (m : top -> D) (d : (D, U |> D))
+    (h : C -> D) (cn : comp(n, h) -> m)^inv (cc : mcomp(h; c) -> mcomp(d; h, id(U)))^inv
+  : comp(rec(LU(U); C, n, c), h) -> rec(LU(U); D, m, d)
+  := cone(LU(U); C, n, c; D, m, d; h; cn, cc)
+check "the cone rule with X in two slots" (C D : *) (l : top -> C) (n : (C, C |> C)) (l' : top -> D) (n' : (D, D |> D))
+    (h : C -> D) (cl : comp(l, h) -> l')^inv (cn : mcomp(h; n) -> mcomp(n'; h, h))^inv
+  : comp(rec(BT; C, l, n), h) -> rec(BT; D, l', n')
+  := cone(BT; C, l, n; D, l', n'; h; cl, cn)
+check "the cone rule at a nullary multimap entry" (C D : *) (z : ( |> C)) (z' : ( |> D)) (h : C -> D)
+    (cz : mcomp(h; z) -> z')^inv
+  : comp(rec(Nul; C, z), h) -> rec(Nul; D, z')
+  := cone(Nul; C, z; D, z'; h; cz)
+fail "the multimap structure cell reversed" (U C D : *) (n : top -> C) (c : (C, U |> C)) (m : top -> D) (d : (D, U |> D))
+    (h : C -> D) (cn : comp(n, h) -> m)^inv (cc : mcomp(d; h, id(U)) -> mcomp(h; c))^inv
+  : comp(rec(LU(U); C, n, c), h) -> rec(LU(U); D, m, d)
+  := cone(LU(U); C, n, c; D, m, d; h; cn, cc)
+fail "the multimap structure cell must be inv" (U C D : *) (n : top -> C) (c : (C, U |> C)) (m : top -> D) (d : (D, U |> D))
+    (h : C -> D) (cn : comp(n, h) -> m)^inv (cc : mcomp(h; c) -> mcomp(d; h, id(U)))
+  : comp(rec(LU(U); C, n, c), h) -> rec(LU(U); D, m, d)
+  := cone(LU(U); C, n, c; D, m, d; h; cn, cc)
+fail "the multimap structure cell must use the action at every slot" (U C D : *) (n : top -> C) (c : (C, U |> C)) (m : top -> D) (d : (D, U |> D))
+    (h : C -> D) (k : U -> U) (cn : comp(n, h) -> m)^inv (cc : mcomp(h; c) -> mcomp(d; h, k))^inv
   : comp(rec(LU(U); C, n, c), h) -> rec(LU(U); D, m, d)
   := cone(LU(U); C, n, c; D, m, d; h; cn, cc)
 -- review of PR 1102, F1: BREP-intro and BREP-η hold for any positive Δ,

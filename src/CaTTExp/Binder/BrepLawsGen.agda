@@ -425,9 +425,18 @@ module Stab (σ : Sub) (l : LC σ) where
   actOK-no d m (coh _ _ _) = refl
   actOK-no d m (cst _) = refl
 
+  lstOK-no : ∀ d m S → lstOK d m S ≡ false
+  lstOK-no d m (bnd b zero ε ts) rewrite nlst b = refl
+  lstOK-no d m (bnd b zero (_ ▸[ _ ] _) ts) = refl
+  lstOK-no d m (bnd b (suc _) Tel _) = refl
+  lstOK-no d m (var _) = refl
+  lstOK-no d m (bvar _ _) = refl
+  lstOK-no d m (coh _ _ _) = refl
+  lstOK-no d m (cst _) = refl
+
   actEntry-no : ∀ ns A → actEntry ns A ≡ false
   actEntry-no ns ⋆ = refl
-  actEntry-no ns (arr ⋆ S T₀) rewrite actOK-no 0 ns S = ∧-false (isSortAt 0 ns T₀ ∧ mTm 0 S)
+  actEntry-no ns (arr ⋆ S T₀) rewrite actOK-no 0 ns S | lstOK-no 0 ns S = ∧-false (isSortAt 0 ns T₀ ∧ mTm 0 S)
     where ∧-false : ∀ a → (a ∧ false) ≡ false
           ∧-false true  = refl
           ∧-false false = refl

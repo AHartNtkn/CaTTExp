@@ -23,7 +23,16 @@ check "substitute a pair into one input" (A B C U V : *) (x : (A, B |> C)) (p : 
 check "a point removes an input" (A B C : *) (x : (A, B |> C)) (a : ( |> A)) : B -> C := mcomp(x; a, id(B))
 check "postcompose" (A B C D : *) (x : (A, B |> C)) (h : C -> D) : (A, B |> D) := mcomp(h; x)
 fail "outputs must match inputs" (A B C : *) (x : (A, B |> C)) (g : B -> B) : (B, B |> C) := mcomp(x; g, g)
-fail "unary composites are comp" (A B C : *) (f : A -> B) (g : B -> C) : A -> C := mcomp(g; f)
+-- K-I23: a unary mcomp elaborates to the canonical composite (maps are
+-- the arity-1 multimaps), so each composite keeps one kernel spelling
+check "unary composites are comp" (A B C : *) (f : A -> B) (g : B -> C) : A -> C := mcomp(g; f)
+check "a unary mcomp is the term comp" (A B C : *) (f : A -> B) (g : B -> C)
+  : mcomp(g; f) -> comp(f, g) := id2(comp(f, g))
+check "a unary mcomp with a cell first whiskers on the left" (A B C : *) (f : A -> B) (g h : B -> C) (a : g -> h)
+  : mcomp(g; f) -> mcomp(h; f) := mcomp(a; f)
+check "a unary mcomp with a cell last whiskers on the right" (A B C : *) (f g : A -> B) (h : B -> C) (a : f -> g)
+  : comp(f, h) -> comp(g, h) := mcomp(h; a)
+fail "unary mcomp needs matching ends" (A B C : *) (f : A -> B) (g : A -> C) : A -> C := mcomp(g; f)
 
 -- the rows at n = 0: currying (c) and its comparison (ε, invertible)
 check "curry on the left" (A X C : *) (b : (A, X |> C)) : X -> lres(A, C) := cutc(l; b)

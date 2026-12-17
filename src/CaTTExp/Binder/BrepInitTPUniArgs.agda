@@ -1,7 +1,15 @@
 ------------------------------------------------------------------------
--- S52(b4), step 2, uni (block 7): INIT's model-morphism telescope
--- morTel Δ o, translated, against BREP's cone telescope morPre2 Δ |Δ|
--- (CohConstruction), entry by entry, for map-only Δ.
+-- S52(b4), uni: the type-preservation case of INIT's uni former.
+--
+-- Main result: UniCase.uni-tp. For a sort y and a binder-free context,
+-- with Δ map-only, binder-free, locally closed and covered by the entry
+-- kinds (IShape on the INIT side, BrepInitTPGen's Ent on the BREP side),
+-- the translated arguments typed against tr (Δ ⧺ morTel Δ |Δ| ⧺
+-- morTel Δ 2|Δ|) give tr (bnd uni y Δ ts) = j2 the translated uni type.
+--
+-- On the way: INIT's model-morphism telescope morTel Δ o, translated,
+-- matches BREP's cone telescope morPre2 Δ |Δ| (CohConstruction) entry
+-- by entry (Match, EntryMatch).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -32,7 +40,7 @@ open BI.Translation uY using (trTy; trTm; trCtx; trSub)
 open import CaTTExp.Binder.BrepInitTPBF β shape triBF lawEtaLF triFF lawBetaLF uY using (cbase; op-sub; pickOr-tr)
 open import CaTTExp.Binder.BrepInitTPStruct K _==K_ ==K-sound top? shape CF _==CF_ ==CF-sound old
   triBF lawEtaLF triFF lawBetaLF uY using (len-tr; lookup-tr; sorts-tr; mapM; module BC; bfTy; bfTm; bfCtx; bfSub)
-open import CaTTExp.Binder.BrepInitTPRecY β shape triBF lawEtaLF triFF lawBetaLF uY using (pick-ηPre; pick-bvPre; tr-bvPre; genOp-K; genOp-C; genOp-S; lc-trTel)
+open import CaTTExp.Binder.BrepInitTPRecY β shape triBF lawEtaLF triFF lawBetaLF uY using (pick-ηPre; pick-bvPre; genOp-K; genOp-C; genOp-S; lc-trTel)
 open import CaTTExp.Binder.BrepInitTPBF β shape triBF lawEtaLF triFF lawBetaLF uY using (⧺-tr)
 open import CaTTExp.Binder.BrepInitTP cbase shape (λ _ _ _ _ → true) (λ _ _ _ → true)
   using (allXt; lamOpK; lamOpC; lamTelK; lamTelC; module AtBrepInitLam)
@@ -45,10 +53,6 @@ open import CaTTExp.Binder.BrepInitSubst K _==K_ ==K-sound top? shape CF _==CF_ 
   triBF lawEtaLF triFF lawBetaLF using (genOp-map; j1Cell-map)
 open AtBrepInitLam triBF lawEtaLF triFF lawBetaLF using (lamOp≡; lamOpK≡)
 open AtBrepInitLamS triBF lawEtaLF triFF lawBetaLF using (lamOpS≡)
-
-------------------------------------------------------------------------
--- The two prefixes of rec_y's cylinder datum.
-
 
 open CohConstruction K _==K_ ==K-sound top? shape using (comp)
 
@@ -64,10 +68,10 @@ tr-morK : ∀ Δ o i k κ → I.lookup Δ i ≡ just (I.arr I.⋆ (I.cst κ) (I.
                 (comp (lamOpK (trCtx Δ) i k κ) (arr ⋆ (cst κ) (allXt (trCtx Δ) k)) (bvar 0 k) (bvar 0 (o + k)))
                 (bvar 0 i)
 tr-morK Δ o i k κ e ks ins il kl
-  rewrite e | len-tr Δ
+  rewrite e
         | pick-ηPre Δ (I.len Δ) i (I.bvar 0 i) il | pick-ηPre Δ (I.len Δ) k (I.bvar 0 k) kl
         | pick-bvPre (I.len Δ) k (I.bvar 0 k) kl | pick-bvPre (I.len Δ) i (I.bvar 0 i) il
-        | ins | T→≡ ks | genOp-K Δ i k κ e ks | tr-bvPre (I.len Δ) = refl
+        | ins | T→≡ ks | genOp-K Δ i k κ e ks = refl
 
 tr-morC : ∀ Δ o i k c → I.lookup Δ i ≡ just (I.arr I.⋆ (I.var c) (I.bvar 0 k)) →
           T (k <ℕ IC.sorts Δ) → (i <ℕ IC.sorts Δ) ≡ false → T (i <ℕ I.len Δ) → T (k <ℕ I.len Δ) →
@@ -76,10 +80,10 @@ tr-morC : ∀ Δ o i k c → I.lookup Δ i ≡ just (I.arr I.⋆ (I.var c) (I.bv
                 (comp (lamOpC (trCtx Δ) i k c) (arr ⋆ (var c) (allXt (trCtx Δ) k)) (bvar 0 k) (bvar 0 (o + k)))
                 (bvar 0 i)
 tr-morC Δ o i k c e ks ins il kl
-  rewrite e | len-tr Δ
+  rewrite e
         | pick-ηPre Δ (I.len Δ) i (I.bvar 0 i) il | pick-ηPre Δ (I.len Δ) k (I.bvar 0 k) kl
         | pick-bvPre (I.len Δ) k (I.bvar 0 k) kl | pick-bvPre (I.len Δ) i (I.bvar 0 i) il
-        | ins | T→≡ ks | genOp-C Δ i k c e ks | tr-bvPre (I.len Δ) = refl
+        | ins | T→≡ ks | genOp-C Δ i k c e ks = refl
 
 tr-morS : ∀ Δ o i k j → I.lookup Δ i ≡ just (I.arr I.⋆ (I.bvar 0 j) (I.bvar 0 k)) →
           T (k <ℕ IC.sorts Δ) → T (j <ℕ IC.sorts Δ) → (i <ℕ IC.sorts Δ) ≡ false →
@@ -89,12 +93,12 @@ tr-morS : ∀ Δ o i k j → I.lookup Δ i ≡ just (I.arr I.⋆ (I.bvar 0 j) (I
                 (comp (lamOpS (trCtx Δ) i k j) (arr ⋆ (allXt (trCtx Δ) j) (allXt (trCtx Δ) k)) (bvar 0 k) (bvar 0 (o + k)))
                 (comp (bvar 0 (o + j)) (arr ⋆ (allXt (trCtx Δ) j) (bvar 0 j)) (bvar 0 k) (bvar 0 i))
 tr-morS Δ o i k j e ks js ins il kl jl
-  rewrite e | len-tr Δ
+  rewrite e
         | pick-ηPre Δ (I.len Δ) i (I.bvar 0 i) il | pick-ηPre Δ (I.len Δ) k (I.bvar 0 k) kl
         | pick-ηPre Δ (I.len Δ) j (I.bvar 0 j) jl
         | pick-bvPre (I.len Δ) k (I.bvar 0 k) kl | pick-bvPre (I.len Δ) i (I.bvar 0 i) il
         | pick-bvPre (I.len Δ) j (I.bvar 0 j) jl
-        | ins | T→≡ ks | T→≡ js | genOp-S Δ i k j e ks js | tr-bvPre (I.len Δ) | len-tr Δ = refl
+        | ins | T→≡ ks | T→≡ js | genOp-S Δ i k j e ks js | len-tr Δ = refl
 
 ------------------------------------------------------------------------
 -- Opened, each translated entry is the corresponding entry of BREP's

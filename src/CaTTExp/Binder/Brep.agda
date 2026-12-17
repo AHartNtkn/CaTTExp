@@ -744,6 +744,31 @@ module BrepConstruction (K B : Set)
   bvSub zero    = ⟨⟩
   bvSub (suc k) = bvSub k ,ₛ bvar 0 k
 
+  -- id(x), and the unitors ru(f) : f ; id(y) ⇒ f, ru'(f) : f ⇒ f ; id(y)
+  -- (the native canonical heads).
+  srcId : Tm → Tm
+  srcId x = coh (ε ▸ ⋆) (arr ⋆ (var 0) (var 0)) (⟨⟩ ,ₛ x)
+
+  srcRuΘ : Ctx
+  srcRuΘ = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1)
+
+  srcRuF : Tm
+  srcRuF = comp (var 2) (arr ⋆ (var 0) (var 1)) (var 1) (srcId (var 1))
+
+  srcRu srcRu′ : Tm → Tm → Tm → Tm
+  srcRu  x y f = coh srcRuΘ (arr (arr ⋆ (var 0) (var 1)) srcRuF (var 2)) (⟨⟩ ,ₛ x ,ₛ y ,ₛ f)
+  srcRu′ x y f = coh srcRuΘ (arr (arr ⋆ (var 0) (var 1)) (var 2) srcRuF) (⟨⟩ ,ₛ x ,ₛ y ,ₛ f)
+
+  srcIdArg : Tm → Maybe Tm
+  srcIdArg (coh Γ A (⟨⟩ ,ₛ x)) = if coh Γ A ⟨⟩ ≈Tm coh (ε ▸ ⋆) (arr ⋆ (var 0) (var 0)) ⟨⟩ then just x else nothing
+  srcIdArg _ = nothing
+
+  -- The identity of a sort at depth d.
+  srcIdOfSort : Nat → Nat → Tm → Bool
+  srcIdOfSort d m t with srcIdArg t
+  ... | just x  = isSortAt d m x
+  ... | nothing = false
+
   -- A confirmed list: its items.
   lstOcc : Tm → Maybe Sub
   lstOcc (bnd b zero ε ts) with lst? b
@@ -778,7 +803,7 @@ module BrepConstruction (K B : Set)
     actTel : Nat → Nat → Ctx → Bool
     actTel d m ε                                = true
     actTel d m (Tel ▸[ _ ] arr ⋆ t _)           = actTel d m Tel ∧ itemOK (suc d) m t
-    actTel d m (Tel ▸[ _ ] arr (arr _ _ _) t _) = actTel d m Tel ∧ not (mTm (suc d) t)
+    actTel d m (Tel ▸[ _ ] arr (arr _ _ _) t _) = actTel d m Tel ∧ (not (mTm (suc d) t) ∨ srcIdOfSort (suc d) m t)
     actTel d m (Tel ▸[ _ ] ⋆)                   = false
 
     itemOK : Nat → Nat → Tm → Bool
@@ -860,7 +885,7 @@ module BrepConstruction (K B : Set)
 
     actBodies : Nat → Datum → Nat → P.Ctx → Tm → Ctx → List Tm → Ctx → Ctx → Ctx → List (Ty × Tm)
     actBodies n D d Θ′ W L⁻ θs⁺ (Tel ▸[ _ ] A) (T₁ ▸[ _ ] A₁) (T₃ ▸[ _ ] A₃) =
-      bs ++ ((cellTy Θ′ (len Tel) (θs⁺ ++ (W ∷ mapL snd bs)) , actCell n D d W π A (tagTm A₁) (tagTm A₃)) ∷ [])
+      bs ++ ((cellTy Θ′ (len Tel) (θs⁺ ++ (W ∷ mapL snd bs)) , actCell n D d Θ′ L⁻ (len Tel) W π A (tagTm A₁) (tagTm A₃)) ∷ [])
       where
       bs : List (Ty × Tm)
       bs = actBodies n D d Θ′ W L⁻ θs⁺ Tel T₁ T₃
@@ -868,10 +893,33 @@ module BrepConstruction (K B : Set)
       π = bnd (inj (brep kLeg Θ′)) (len Tel) L⁻ ⟨⟩
     actBodies n D d Θ′ W L⁻ θs⁺ _ _ _ = []
 
-    actCell : Nat → Datum → Nat → Tm → Tm → Ty → Tm → Tm → Tm
-    actCell n D d W π (arr ⋆ t _) t⁻ t⁺ =
+    actCell : Nat → Datum → Nat → P.Ctx → Ctx → Nat → Tm → Tm → Ty → Tm → Tm → Tm
+    actCell n D d Θ′ L⁻ g W π (arr ⋆ t _) t⁻ t⁺ =
       if mTm (suc d) t then comp π (arr ⋆ W t⁻) t⁺ (itemAct n D (suc d) t t⁻ t⁺) else π
-    actCell n D d W π _ t⁻ t⁺ = π
+    actCell n D d Θ′ L⁻ g W π (arr (arr _ _ _) t _) t⁻ t⁺ =
+      if mTm (suc d) t then idCell n D d Θ′ L⁻ g W π t t⁻ t⁺ else π
+    actCell n D d Θ′ L⁻ g W π _ t⁻ t⁺ = π
+
+    -- At a diagram arrow f : x → y that is the identity of a sort, with
+    -- π_f : π_y ⇒ π_x ; id(C) and h the sort's component (native
+    -- `src_action`): ((π_f ▹ h) ; (ru(π_x) ▹ h)) ; ru'(π_x ; h), the
+    -- whiskers rwT 0 1 and the vertical composites rwT 1 0.
+    idCell : Nat → Datum → Nat → P.Ctx → Ctx → Nat → Tm → Tm → Tm → Tm → Tm → Tm
+    idCell n D d Θ′ L⁻ g W π t t⁻ t⁺ with P.lookup Θ′ g | srcIdArg t | srcIdArg t⁻ | srcIdArg t⁺
+    ... | just (P.arr P.⋆ (P.var xi) (P.var yi)) | just c | just c⁻ | just c⁺ =
+      Cy.rwT 1 0 s12 (arr (arr ⋆ W c⁺) (comp πy (arr ⋆ W c⁻) c⁺ h) pxh) (comp pxh (arr ⋆ W c⁺) c⁺ (srcId c⁺)) s3
+      where
+      h πx πy pxid pxh s1 s2 s3 s12 : Tm
+      h    = itemAct n D (suc d) c c⁻ c⁺
+      πx   = bnd (inj (brep kLeg Θ′)) xi L⁻ ⟨⟩
+      πy   = bnd (inj (brep kLeg Θ′)) yi L⁻ ⟨⟩
+      pxid = comp πx (arr ⋆ W c⁻) c⁻ (srcId c⁻)
+      pxh  = comp πx (arr ⋆ W c⁻) c⁺ h
+      s1   = Cy.rwT 0 1 π (arr (arr ⋆ W c⁻) πy pxid) c⁺ h
+      s2   = Cy.rwT 0 1 (srcRu W c⁻ πx) (arr (arr ⋆ W c⁻) pxid πx) c⁺ h
+      s3   = srcRu′ W c⁺ pxh
+      s12  = Cy.rwT 1 0 s1 (arr (arr ⋆ W c⁺) (comp πy (arr ⋆ W c⁻) c⁺ h) (comp pxid (arr ⋆ W c⁻) c⁺ h)) pxh s2
+    ... | _ | _ | _ | _ = Cy.junk
 
     -- The action of an item t at depth d (X = bvar d k): h_k at a sort,
     -- else the source's action.

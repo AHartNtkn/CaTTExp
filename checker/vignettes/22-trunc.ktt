@@ -137,21 +137,25 @@ check "‖A‖₀ is a set" (A : *) : pi(P2(tr0(A)); f) -> pi(P2(tr0(A)); g) := 
 check "‖A‖₁ is a 1-type" (A : *) : pi(P3(tr1(A)); a) -> pi(P3(tr1(A)); b) := gpdfill(tr1(A))
 fail "‖A‖₁ is not known to be a set" (A : *) : pi(P2(tr1(A)); f) -> pi(P2(tr1(A)); g) := setfill(tr1(A))
 fail "recursion from ‖A‖₀ needs a set" (A : *) (C : *)^{trunc 1} (g : A -> C) : tr0(A) -> C := rec(tr0(A); C, g, setfill(C))
--- uniqueness (the cone rule) at these sq is not in this slice: the source
--- action of P₂(X) has cone cells at its identity arrows, and model morphisms
--- at cell variables of dimension ≥ 3 are not implemented
+-- uniqueness (the cone rule) at these sq is not in this slice: P₂(X)'s
+-- source action now exists (S77(m), cone cells at its identity arrows), but
+-- model morphisms at cell variables of dimension ≥ 3 are not implemented
 fail "the cone rule at ‖A‖₀'s sq is not in this slice" (A : *) (C D : *)^{trunc 0} (g : A -> C) (k : A -> D) (h : C -> D)
     (ci : comp(g, h) -> k)^inv (d : setfill(C) -> setfill(C))^inv
   : comp(rec(tr0(A); C, g, setfill(C)), h) -> rec(tr0(A); D, k, setfill(D))
   := cone(tr0(A); C, g, setfill(C); D, k, setfill(D); h; ci, d)
 -- review of PR 1053, N1: a map constructor whose source mentions X through
--- an arrow (Ar(X), with the identity of X as its diagram arrow) forms, but
--- the cone rule refuses its source action (the identity-arrow cone cells are
--- not built), before any component is compared
+-- an arrow (Ar(X), with the identity of X as its diagram arrow) forms; since
+-- S77(m) the cone rule builds the source action's cone cell at the identity
+-- arrow (24-sources has the action spelled out and its controls)
 let arM (A : *) := Mu{ (X : *) (i : A -> X) (o : Lim{ (x y : *) (f : x -> y) | X, X, id(X) } -> X) }
 check "a map constructor with an arrow source forms" (A : *) : * := arM(A)
-fail "the cone rule refuses an X-dependent arrow in a source" (A C D : *) (g : A -> C) (k : A -> D) (h : C -> D)
-    (oc : Lim{ (x y : *) (f : x -> y) | C, C, id(C) } -> C) (od : Lim{ (x y : *) (f : x -> y) | D, D, id(D) } -> D)
-    (ci : comp(g, h) -> k)^inv (d : oc -> oc)^inv
+let Ar (X : *) := Lim{ (x y : *) (f : x -> y) | X, X, id(X) }
+let aact {C D : *} (h : C -> D) : Ar(C) -> Ar(D)
+  := Lam(Ar(D); Ar(C); comp(pi(Ar(C); x), h), comp(pi(Ar(C); y), h),
+         vcomp(vcomp(whiskR(pi(Ar(C); f), h), whiskR(ru(pi(Ar(C); x)), h)), ru'(comp(pi(Ar(C); x), h))))
+check "the cone rule at an X-dependent arrow in a source" (A C D : *) (g : A -> C) (k : A -> D) (h : C -> D)
+    (oc : Ar(C) -> C) (od : Ar(D) -> D)
+    (ci : comp(g, h) -> k)^inv (co : comp(oc, h) -> comp(aact(h), od))^inv
   : comp(rec(arM(A); C, g, oc), h) -> rec(arM(A); D, k, od)
-  := cone(arM(A); C, g, oc; D, k, od; h; ci, d)
+  := cone(arM(A); C, g, oc; D, k, od; h; ci, co)

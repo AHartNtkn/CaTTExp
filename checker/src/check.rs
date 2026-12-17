@@ -249,6 +249,12 @@ impl Checker {
             let ty = self.st.arr(xy, l[2], fid);
             let h = self.mk_head(es, ty, "ru'");
             self.canon.insert("ru'", h);
+            // ru: (x, y, f) : f;id(y) → f
+            let es2 = self.st.heads.get(h).ctx;
+            let es2 = self.st.ctxs.get(es2).clone();
+            let ty2 = self.st.arr(xy, fid, l[2]);
+            let h2 = self.mk_head(es2, ty2, "ru");
+            self.canon.insert("ru", h2);
         }
     }
 
@@ -318,6 +324,18 @@ impl Checker {
         let (_, _, z) = self.arr_parts(th, "whiskering")?;
         let hd = self.canon["whiskR"];
         Ok(self.st.tm(Tm::Coh(hd, vec![x, y, f, g, a, z, h])))
+    }
+    /// ru(f) : f ; id(y) ⇒ f for a 1-cell f : x → y.
+    pub fn ru(&mut self, f: TmId) -> R<TmId> {
+        let (_, x, y) = { let t = self.infer(f)?; self.arr_parts(t, "unitor")? };
+        let hd = self.canon["ru"];
+        Ok(self.st.tm(Tm::Coh(hd, vec![x, y, f])))
+    }
+    /// ru'(f) : f ⇒ f ; id(y).
+    pub fn ru_inv(&mut self, f: TmId) -> R<TmId> {
+        let (_, x, y) = { let t = self.infer(f)?; self.arr_parts(t, "unitor")? };
+        let hd = self.canon["ru'"];
+        Ok(self.st.tm(Tm::Coh(hd, vec![x, y, f])))
     }
     pub fn assoc_r(&mut self, f: TmId, g: TmId, h: TmId) -> R<TmId> {
         let (_, x, y) = { let t = self.infer(f)?; self.arr_parts(t, "assoc")? };
@@ -2172,15 +2190,43 @@ impl Checker {
             _ => unreachable!(),
         };
         let es = self.st.ctxs.get(c).clone();
-        if es.iter().enumerate().any(|(j, e)| e.ty != self.st.star && self.st.mentions_var(th[j], &[xv])) {
-            return Err("cone: the action of a source whose diagram arrows mention X (P₂(X), P₃(X): ‖A‖₀, ‖A‖₁) is not in this slice".into());
+        // S77(m): a diagram arrow f : x → y may be X's identity (the lax
+        // arrow object, P₂(X)); diagram cells above dimension 1 that
+        // mention X (P₃(X): ‖A‖₁) are not in this slice
+        let star = self.st.star;
+        let xt = self.st.var(xv);
+        let idx = self.id(xt)?;
+        for (j, e) in es.iter().enumerate() {
+            if e.ty == star || !self.st.mentions_var(th[j], &[xv]) {
+                continue;
+            }
+            let one = matches!(self.st.tyd(e.ty).clone(), Ty::Arr(a0, _, _) if a0 == star);
+            if !one || th[j] != idx {
+                return Err("cone: the action of a source whose diagram cells above dimension 1 mention X (P₃(X): ‖A‖₁), or whose arrows mention X other than as X's identity, is not in this slice".into());
+            }
         }
         let mut comps = vec![];
         for (j, e) in es.iter().enumerate() {
             let pj = self.st.tm(Tm::Pi(ba, vec![], j as u32));
-            if e.ty == self.st.star && self.st.mentions_var(th[j], &[xv]) {
+            if e.ty == star && self.st.mentions_var(th[j], &[xv]) {
                 let sub = self.src_action(th[j], xv, a, bb, h)?;
                 comps.push(self.comp(pj, sub)?);
+            } else if e.ty != star && self.st.mentions_var(th[j], &[xv]) {
+                // at an identity arrow f : x → y of X, with π_f : π_y ⇒ π_x ; id(A):
+                //   c_f := ((π_f ▹ h) ; (ru(π_x) ▹ h)) ; ru'(π_x ; h)
+                //        : π_y ; h ⇒ (π_x ; h) ; id(B)
+                let xi = match self.st.tyd(e.ty).clone() {
+                    Ty::Arr(_, x, _) => self.lvl_idx(x)?,
+                    _ => unreachable!(),
+                };
+                let px = self.st.tm(Tm::Pi(ba, vec![], xi));
+                let s1 = self.whisk_r(pj, h)?;
+                let r = self.ru(px)?;
+                let s2 = self.whisk_r(r, h)?;
+                let pxh = self.comp(px, h)?;
+                let s3 = self.ru_inv(pxh)?;
+                let s12 = self.comp(s1, s2)?;
+                comps.push(self.comp(s12, s3)?);
             } else {
                 comps.push(pj);
             }

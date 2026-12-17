@@ -82,11 +82,46 @@ fail "an inner μ with X as an operation's target is not even well-formed (its o
 
 -- the old controls still hold: X-dependent diagram arrows have no action yet
 let arM (A : *) := Mu{ (X : *) (i : A -> X) (o : Lim{ (x y : *) (f : x -> y) | X, X, id(X) } -> X) }
-fail "the cone rule refuses an X-dependent arrow in a source" (A C D : *) (g : A -> C) (k : A -> D) (h : C -> D)
-    (oc : Lim{ (x y : *) (f : x -> y) | C, C, id(C) } -> C) (od : Lim{ (x y : *) (f : x -> y) | D, D, id(D) } -> D)
-    (ci : comp(g, h) -> k)^inv (d : oc -> oc)^inv
+-- the action of the lax arrow object Ar(X) (a diagram arrow that is X's
+-- identity): at f, with π_f : π_y ⇒ π_x ; id(C), the cone cell
+-- ((π_f ▹ h) ; (ru(π_x) ▹ h)) ; ru'(π_x ; h) : π_y ; h ⇒ (π_x ; h) ; id(D)
+let Ar (X : *) := Lim{ (x y : *) (f : x -> y) | X, X, id(X) }
+let aact {C D : *} (h : C -> D) : Ar(C) -> Ar(D)
+  := Lam(Ar(D); Ar(C); comp(pi(Ar(C); x), h), comp(pi(Ar(C); y), h),
+         vcomp(vcomp(whiskR(pi(Ar(C); f), h), whiskR(ru(pi(Ar(C); x)), h)), ru'(comp(pi(Ar(C); x), h))))
+check "the cone rule at an identity-arrow source (lax arrow object)" (A C D : *) (g : A -> C) (k : A -> D) (h : C -> D)
+    (oc : Ar(C) -> C) (od : Ar(D) -> D)
+    (ci : comp(g, h) -> k)^inv (co : comp(oc, h) -> comp(aact(h), od))^inv
   : comp(rec(arM(A); C, g, oc), h) -> rec(arM(A); D, k, od)
-  := cone(arM(A); C, g, oc; D, k, od; h; ci, d)
+  := cone(arM(A); C, g, oc; D, k, od; h; ci, co)
+fail "the identity-arrow structure cell reversed" (A C D : *) (g : A -> C) (k : A -> D) (h : C -> D)
+    (oc : Ar(C) -> C) (od : Ar(D) -> D)
+    (ci : comp(g, h) -> k)^inv (co : comp(aact(h), od) -> comp(oc, h))^inv
+  : comp(rec(arM(A); C, g, oc), h) -> rec(arM(A); D, k, od)
+  := cone(arM(A); C, g, oc; D, k, od; h; ci, co)
+fail "the cone component at an identity-arrow source must use its action" (A C D : *) (g : A -> C) (k : A -> D) (h : C -> D)
+    (oc : Ar(C) -> C) (od : Ar(D) -> D) (m : Ar(C) -> Ar(D))
+    (ci : comp(g, h) -> k)^inv (co : comp(oc, h) -> comp(m, od))^inv
+  : comp(rec(arM(A); C, g, oc), h) -> rec(arM(A); D, k, od)
+  := cone(arM(A); C, g, oc; D, k, od; h; ci, co)
+-- nested: the arrow object inside a limit source (the inner action is the
+-- one above)
+let pA (X : *) := Lim{ (u v : *) | top, Ar(X) }
+let naM := Mu{ (X : *) (o : pA(X) -> X) }
+let nact {C D : *} (h : C -> D) : pA(C) -> pA(D)
+  := Lam(pA(D); pA(C); pi(pA(C); u), comp(pi(pA(C); v), aact(h)))
+check "the cone rule at an arrow object nested in a limit source" (C D : *) (oc : pA(C) -> C) (od : pA(D) -> D) (h : C -> D)
+    (co : comp(oc, h) -> comp(nact(h), od))^inv
+  : comp(rec(naM; C, oc), h) -> rec(naM; D, od)
+  := cone(naM; C, oc; D, od; h; co)
+-- P₃(X) (diagram 2-cells that are identities of id(X)) stays refused
+let P3 (C : *) := Lim{ (x y : *) (f g : x -> y) (a b : f -> g) | C, C, id(C), id(C), id2(id(C)), id2(id(C)) }
+let p3M (A : *) := Mu{ (X : *) (i : A -> X) (o : P3(X) -> X) }
+fail "the cone rule at a source with diagram 2-cells mentioning X is not in this slice" (A C D : *) (g : A -> C) (k : A -> D) (h : C -> D)
+    (oc : P3(C) -> C) (od : P3(D) -> D) (m : P3(C) -> P3(D))
+    (ci : comp(g, h) -> k)^inv (co : comp(oc, h) -> comp(m, od))^inv
+  : comp(rec(p3M(A); C, g, oc), h) -> rec(p3M(A); D, k, od)
+  := cone(p3M(A); C, g, oc; D, k, od; h; ci, co)
 fail "the cone component at a colimit must use its action" (C D : *) (c : Sum(top, C) -> C) (d : Sum(top, D) -> D)
     (h : C -> D) (k : Sum(top, C) -> Sum(top, D)) (cc : comp(c, h) -> comp(k, d))^inv
   : comp(rec(Nc; C, c), h) -> rec(Nc; D, d)

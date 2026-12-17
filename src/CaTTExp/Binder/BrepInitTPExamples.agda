@@ -101,3 +101,36 @@ j1Op-z = refl
 
 j1Op-s : BI.j1Op Δℕ 2 σℕ ≡ betaOn (lamTelS Δℕ 2 0 0) σℕ
 j1Op-s = refl
+
+------------------------------------------------------------------------
+-- rec_y's TP case (BrepInitTPRecY) at ℕ's z and s: the translated INIT
+-- term bnd recY y Δℕ tsℕ has the translated INIT type, at the model
+-- (A, a, f). The INIT base βℕ has base's fields, so its translated
+-- BREP base is `base` itself (record η) and the signature is 𝕊.
+
+open import CaTTExp.Binder.Init using (Base; Former; recY; module Construction)
+import CaTTExp.Binder.Syntax (CBase.K base) Former as IS
+import CaTTExp.Binder.InitExamples as IE
+
+βℕ : Base
+βℕ = record
+  { K = CBase.K base ; _==K_ = CBase._==K_ base ; ==K-sound = CBase.==K-sound base
+  ; ty = λ _ → IS.⋆ ; Valid = CBase.Valid base ; valid? = CBase.valid? base ; top? = CBase.top? base }
+
+import CaTTExp.Binder.BrepInitTPRecY βℕ coneShape
+  (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0) (λ _ _ _ → var 0) as RY
+open RY.RecYCase cattSide varMark using (recY-tp-K; recY-tp-S)
+open BI.Translation (λ _ _ _ → var 0) using (trTy; trTm)
+module IC = Construction (CBase.K base) Former (λ b → b) (CBase.top? base)
+
+tsℕ : IS.Sub
+tsℕ = IS.⟨⟩ IS.,ₛ IS.var 0 IS.,ₛ IS.var 1 IS.,ₛ IS.var 2
+
+recYz : Γℕ ⊢tm trTm (IS.bnd recY 1 IE.Δℕ tsℕ) ∶ trTy (IS.opTy 0 tsℕ (IC.res recY 1 IE.Δℕ))
+recYz = recY-tp-K {Γℕ} {IE.Δℕ} {tsℕ} {1} {0} {⊤c} tt tt tt wfΓℕΔ tt refl tt tt tt tt refl refl refl refl tt refl argsℕ
+
+recYs : Γℕ ⊢tm trTm (IS.bnd recY 2 IE.Δℕ tsℕ) ∶ trTy (IS.opTy 0 tsℕ (IC.res recY 2 IE.Δℕ))
+recYs = recY-tp-S (λ _ → tt) (λ Q A s u p → subst T (sym (cattSide-pure Q A s u)) p)
+          (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+          {Γℕ} {IE.Δℕ} {tsℕ} {2} {0} {0}
+          tt tt tt tt refl tt wfΓℕΔ tt refl tt tt tt tt tt tt refl refl refl refl argsℕ

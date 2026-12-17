@@ -262,3 +262,10 @@ coneGenX : Γℕ ⊢tm BI.coneAt Δℕ 0 (BI.genModel Δℕ) σℕ (BI.j1CompsC 
                       (legXt Δℕ 0 (BI.genModel Δℕ)) (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (var 0) (legXt Δℕ 0 σℕ))
                    (legXt Δℕ 0 σℕ)
 coneGenX = ConeGenX.coneGen-wf tt tt refl
+
+coneIGenX : Γℕ ⊢tm BI.coneIAt Δℕ 0 (BI.genModel Δℕ) σℕ (BI.j1CompsC Δℕ σℕ)
+              ∶ arr (arr ⋆ (allXt Δℕ 0) (var 0))
+                    (legXt Δℕ 0 σℕ)
+                    (CohConstruction.comp K _==K_ ==K-sound (CBase.top? base) coneShape
+                       (legXt Δℕ 0 (BI.genModel Δℕ)) (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (var 0) (legXt Δℕ 0 σℕ))
+coneIGenX = ConeGenX.coneIGen-wf tt tt refl

@@ -1,0 +1,21 @@
+-- Vignette 25. Multimap operations in positive contexts (spec §9.3 E2;
+-- ledger S77(p), native half): an entry (S₁, …, S_k ▸ X) whose inputs are
+-- sources. Formation and recursion; the generic model's multimap
+-- operation, β and the cone rule at such entries are not in this slice.
+import "prelude.ktt"
+
+let top := Lim{ | }
+let LU (U : *) := Mu{ (X : *) (nil : top -> X) (cons : (X, U |> X)) }
+check "a multimap operation in Δ" (U : *) : * := LU(U)
+check "recursion out of it" (U C : *) (n : top -> C) (c : (C, U |> C)) : LU(U) -> C := rec(LU(U); C, n, c)
+let BT := Mu{ (X : *) (leaf : top -> X) (node : (X, X |> X)) }
+check "X in two slots" (C : *) (l : top -> C) (n : (C, C |> C)) : BT -> C := rec(BT; C, l, n)
+let Nul := Mu{ (X : *) (z : ( |> X)) }
+check "a nullary multimap operation" (C : *) (z : ( |> C)) : Nul -> C := rec(Nul; C, z)
+fail "a model entry must be the multimap" (U C : *) (n : top -> C) (c : C -> C) : LU(U) -> C := rec(LU(U); C, n, c)
+fail "the target must be X" (U : *) : * := Mu{ (X : *) (o : (X, U |> U)) }
+fail "an input must be a source (no X in a cotensor's exponent)" (U : *) : * := Mu{ (X : *) (o : (lres(X, U), U |> X)) }
+fail "the cone rule at a multimap entry is not in this slice" (U C D : *) (n : top -> C) (c : (C, U |> C)) (m : top -> D) (d : (D, U |> D))
+    (h : C -> D) (cn : comp(n, h) -> m)^inv (cc : comp(n, h) -> m)^inv
+  : comp(rec(LU(U); C, n, c), h) -> rec(LU(U); D, m, d)
+  := cone(LU(U); C, n, c; D, m, d; h; cn, cc)

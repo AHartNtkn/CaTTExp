@@ -372,9 +372,16 @@ _ : ok (tyOf ΓS (bnd (lst 1) 0 ε (⟨⟩ ,ₛ var 0)))                        
   ∷ ok (tyOf ΓH′ (bnd (rsd rEta shL 2) 0                                      -- f′'s apex reversed
          (apexTel (TθH (var 0) (var 1)) PQ ▸ tag (arr ⋆ (lstT (var 3 ∷ var 2 ∷ [])) AC) (var 7)) ⟨⟩))
   ∷ ok (tyOf (ε ▸ ⋆ ▸ ⋆) (bnd (rsd rAll shL 1) 0 (TθH (var 0) (var 1)) ⟨⟩))  -- ∀ with n ≠ 0
-  ∷ ok (tyOf (ε ▸ ⋆) (allTm pt (ε ▸ ⋆ ▸ arr ⋆ (lstT (X ∷ var 0 ∷ [])) X ▸ tag ⋆ X))) -- (X, U ▸ X): a sort in the list
   ∷ []
-  ≡ false ∷ false ∷ false ∷ false ∷ false ∷ false ∷ false ∷ false ∷ []
+  ≡ false ∷ false ∷ false ∷ false ∷ false ∷ false ∷ false ∷ []
+_ = refl
+
+-- (X, m : ⟪X, U⟫ → X), a sort in a list source, was a negative here
+-- until S77(m) (integrated-kernel.md K-I18). An operation out of the list
+-- ⟪X, U⟫ is a binary operation X ⊗ U → X, and spec §9.3 admits ⊗ with
+-- fixed objects in operation sources, so it now forms (lists of sources
+-- are sources, `Brep.lstSrc`).
+_ : ok (tyOf (ε ▸ ⋆) (allTm pt (ε ▸ ⋆ ▸ arr ⋆ (lstT (X ∷ var 0 ∷ [])) X ▸ tag ⋆ X))) ≡ true
 _ = refl
 
 -- The telescopes of the two negatives over ΓH′ are well formed (their

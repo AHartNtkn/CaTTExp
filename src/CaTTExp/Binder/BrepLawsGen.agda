@@ -555,6 +555,31 @@ module Stab (σ : Sub) (l : LC σ) where
     q₁ = r∧ (y ==ℕ 0) q
     q₂ = r∧ (wOK (Parts.m p) w) q₁
 
+  kEtaLimOK-stable : ∀ Θ y p rest → T (kEtaLimOK Θ y p rest) → T (kEtaLimOK Θ y (mapParts p) (mapP rest))
+  kEtaLimOK-stable Θ y p []                      q = q
+  kEtaLimOK-stable Θ y p (w ∷ [])                q = q
+  kEtaLimOK-stable Θ y p (w ∷ (A , f) ∷ (_ ∷ _)) q = q
+  kEtaLimOK-stable Θ y p (w ∷ (A , f) ∷ [])      q =
+    i∧ (y ==ℕ 0) (l∧ (y ==ℕ 0) q) (i∧ (Parts.m p ==ℕ 0) (l∧ (Parts.m p ==ℕ 0) q₁) (i∧ (low1 Θ) (l∧ (low1 Θ) q₂)
+      (i∧ (wOK (Parts.m p) (sP w)) (wOK-stable (Parts.m p) w (l∧ (wOK (Parts.m p) w) q₃))
+        (i∧ ((A [ σ ]ty) ==Ty arr ⋆ (snd w [ σ ]tm) (allTm Θ (Parts.Tθ p [ σ ]tel)))
+            (≈-[] {A} {arr ⋆ (snd w) (allTm Θ (Parts.Tθ p))} (l∧ (A ==Ty _) q₄))
+            (not-≡ (sym (IL.mTm-[] σ l 0 f)) (r∧ (A ==Ty _) q₄))))))
+    where
+    q₁ = r∧ (y ==ℕ 0) q
+    q₂ = r∧ (Parts.m p ==ℕ 0) q₁
+    q₃ = r∧ (low1 Θ) q₂
+    q₄ = r∧ (wOK (Parts.m p) w) q₃
+
+  ∨-l : ∀ {c d} → T c → T (c ∨ d)
+  ∨-l {true} _ = tt
+  ∨-r : ∀ {c d} → T d → T (c ∨ d)
+  ∨-r {true}  _ = tt
+  ∨-r {false} q = q
+  or-map : ∀ a b {c d} → (T a → T c) → (T b → T d) → T (a ∨ b) → T (c ∨ d)
+  or-map true  b f g q = ∨-l (f tt)
+  or-map false b f g q = ∨-r (g q)
+
   kLamOK-stable : ∀ Θ y p → T (shapeOK Θ) → lengthL (Parts.θs p) ≡ P.len Θ →
                   T (kLamOK Θ y p (Parts.rest p)) → T (kLamOK Θ y (mapParts p) (mapP (Parts.rest p)))
   kLamOK-stable Θ y p ok eθ q = go (Parts.rest p) q
@@ -601,6 +626,12 @@ module Stab (σ : Sub) (l : LC σ) where
       (λ r → subst (λ n → T (okBelowK n (Parts.m p) (Parts.Δ p [ σ ]tel))) (sym (IL.sorts-[] σ l (Parts.Δ p)))
                    (okBelowK-st (sorts (Parts.Δ p)) (Parts.m p) (Parts.Δ p) r)))
 
+  etaOK-stable : ∀ Θ y p → T (kindOK kEta Θ y p) → T (kindOK kEta Θ y (mapParts p))
+  etaOK-stable Θ y p =
+    or-map (isPt Θ ∧ kEtaOK Θ y p (Parts.rest p)) (not (isPt Θ) ∧ kEtaLimOK Θ y p (Parts.rest p))
+      (λ q → i∧ (isPt Θ) (l∧ (isPt Θ) q) (kEtaOK-stable Θ y p (Parts.rest p) (r∧ (isPt Θ) q)))
+      (λ q → i∧ (not (isPt Θ)) (l∧ (not (isPt Θ)) q) (kEtaLimOK-stable Θ y p (Parts.rest p) (r∧ (not (isPt Θ)) q)))
+
   kindOK-stable : ∀ k Θ y p → T (shapeOK Θ) → (∀ x xs → Parts.rest p ≡ x ∷ xs → lengthL (Parts.θs p) ≡ P.len Θ) →
                   T (kindOK k Θ y p) → T (kindOK k Θ y (mapParts p))
   kindOK-stable kAll   Θ y p ok eθ q = q
@@ -614,8 +645,8 @@ module Stab (σ : Sub) (l : LC σ) where
         (kLamOK-stable Θ y p ok (eθ x xs er) (subst (λ z → T (kLamOK Θ y p z)) (sym er) r))
   kindOK-stable kBeta  Θ y p ok eθ q = i∧ (isPt Θ) (l∧ (isPt Θ) q) (kBetaOK-stable y (Parts.m p) (Parts.rest p) (Parts.θs p) (r∧ (isPt Θ) q))
   kindOK-stable kBetaI Θ y p ok eθ q = i∧ (isPt Θ) (l∧ (isPt Θ) q) (kBetaOK-stable y (Parts.m p) (Parts.rest p) (Parts.θs p) (r∧ (isPt Θ) q))
-  kindOK-stable kEta   Θ y p ok eθ q = i∧ (isPt Θ) (l∧ (isPt Θ) q) (kEtaOK-stable Θ y p (Parts.rest p) (r∧ (isPt Θ) q))
-  kindOK-stable kEtaI  Θ y p ok eθ q = i∧ (isPt Θ) (l∧ (isPt Θ) q) (kEtaOK-stable Θ y p (Parts.rest p) (r∧ (isPt Θ) q))
+  kindOK-stable kEta   Θ y p ok eθ q = etaOK-stable Θ y p q
+  kindOK-stable kEtaI  Θ y p ok eθ q = etaOK-stable Θ y p q
   kindOK-stable kCone  Θ y p ok eθ q = coneOK Θ y p q
   kindOK-stable kConeI Θ y p ok eθ q = coneOK Θ y p q
 
@@ -814,6 +845,62 @@ module Stab (σ : Sub) (l : LC σ) where
   resEtaCell-[] Θ Tθ πσ _ W (arr (arr (arr _ _ _) _ _) _ _) γ T′ d refl = refl
 
   ----------------------------------------------------------------------
+  -- η at a limit: Λ of f's cone commutes with σ.
+
+  nthOr-[] : ∀ i ts → nthOr i (mapT ts) ≡ nthOr i ts [ σ ]tm
+  nthOr-[] i       []       = refl
+  nthOr-[] zero    (t ∷ ts) = refl
+  nthOr-[] (suc i) (t ∷ ts) = nthOr-[] i ts
+
+  module ELσ (Θ : P.Ctx) (Tθ : Ctx) (θs : List Tm) (W f : Tm) (ok : T (shapeOK Θ)) (eθ : lengthL θs ≡ P.len Θ) where
+    module Eo = EtaLim Θ Tθ θs W f
+    module En = EtaLim Θ (Tθ [ σ ]tel) (mapT θs) (W [ σ ]tm) (f [ σ ]tm)
+
+    compVar-[] : ∀ g a b → En.compVar g a b ≡ Eo.compVar g a b [ σ ]tm
+    compVar-[] g (just x) (just y)
+      rewrite nthOr-[] x θs | nthOr-[] y θs | nthOr-[] g θs = refl
+    compVar-[] g (just x) nothing = refl
+    compVar-[] g nothing  _       = refl
+
+    compAt-[] : ∀ g e → En.compAt g e ≡ Eo.compAt g e [ σ ]tm
+    compAt-[] g (just P.⋆) rewrite nthOr-[] g θs = refl
+    compAt-[] g (just (P.arr P.⋆ s t))         = compVar-[] g (vix s) (vix t)
+    compAt-[] g (just (P.arr (P.arr _ _ _) s t)) = refl
+    compAt-[] g nothing                         = refl
+
+    lengthL-bodies : ∀ g → lengthL (mapL snd (Eo.bodies g)) ≡ g
+    lengthL-bodies zero    = refl
+    lengthL-bodies (suc g) =
+      trans (lengthL-map snd (Eo.bodies (suc g)))
+        (trans (lengthL-++ (Eo.bodies g) (_ ∷ []))
+          (trans (cong (_+ 1) (trans (sym (lengthL-map snd (Eo.bodies g))) (lengthL-bodies g)))
+                 (trans (+-suc g 0) (cong suc (+-zero g)))))
+
+    bodies-[] : ∀ g → En.bodies g ≡ mapP (Eo.bodies g)
+    bodies-[] zero    = refl
+    bodies-[] (suc g) rewrite bodies-[] g =
+      trans (cong₂ (λ A c → mapP bs ++ ((A , c) ∷ []))
+                   (trans (cong (λ z → cellTy Θ g (mapT θs ++ ((W [ σ ]tm) ∷ z)))
+                                (map-map sP snd (λ x → snd x [ σ ]tm) (λ _ → refl) bs ∙ sym (map-map snd (_[ σ ]tm) (λ x → snd x [ σ ]tm) (λ _ → refl) bs)))
+                          (trans (cong (cellTy Θ g) (sym (map-++ (_[ σ ]tm) θs (W ∷ mapL snd bs))))
+                                 (cellTy-[] Θ g (θs ++ (W ∷ mapL snd bs)) ok
+                                   (trans (lengthL-++ θs (W ∷ mapL snd bs))
+                                          (trans (cong₂ _+_ eθ (cong suc (lengthL-bodies g))) (+-suc (P.len Θ) g))))))
+                   (compAt-[] g (P.lookup Θ g)))
+            (sym (map-++ sP bs (_ ∷ [])))
+      where
+      bs = Eo.bodies g
+      _∙_ : ∀ {A : Set} {x y z : A} → x ≡ y → y ≡ z → x ≡ z
+      _∙_ = trans
+
+    tagAll-[] : ∀ T′ bs → En.tagAll (T′ [ σ ]tel) (mapP bs) ≡ Eo.tagAll T′ bs [ σ ]tel
+    tagAll-[] T′ []             = refl
+    tagAll-[] T′ ((A , c) ∷ bs) = tagAll-[] (T′ ▸ tag A c) bs
+
+    lam-[] : En.lam ≡ Eo.lam [ σ ]tm
+    lam-[] rewrite bodies-[] (P.len Θ) | tagAll-[] (Tθ ▸ tag ⋆ W) (Eo.bodies (P.len Θ)) = refl
+
+  ----------------------------------------------------------------------
   -- Model morphisms.
 
   shiftTel-[] : ∀ m Δ → shiftTel m (Δ [ σ ]tel) ≡ shiftTel m Δ [ σ ]tel
@@ -883,6 +970,15 @@ module Stab (σ : Sub) (l : LC σ) where
                      (trans (cong₂ _+_ eθ (cong suc (lengthL-legsBelow Θ Tθ y (bvPre m))))
                             (+-suc (P.len Θ) y))))
 
+    etaRes : ∀ W f ts → T (shapeOK Θ) → lengthL ts ≡ P.len Θ →
+      arr (arr ⋆ (W [ σ ]tm) (allTm Θ Tθ′)) (EtaLim.lam Θ Tθ′ (mapT ts) (W [ σ ]tm) (f [ σ ]tm)) (f [ σ ]tm)
+        ≡ arr (arr ⋆ W (allTm Θ Tθ)) (EtaLim.lam Θ Tθ ts W f) f [ σ ]ty
+    etaResI : ∀ W f ts → T (shapeOK Θ) → lengthL ts ≡ P.len Θ →
+      arr (arr ⋆ (W [ σ ]tm) (allTm Θ Tθ′)) (f [ σ ]tm) (EtaLim.lam Θ Tθ′ (mapT ts) (W [ σ ]tm) (f [ σ ]tm))
+        ≡ arr (arr ⋆ W (allTm Θ Tθ)) f (EtaLim.lam Θ Tθ ts W f) [ σ ]ty
+    etaRes  W f ts ok eθ = cong (λ z → arr (arr ⋆ (W [ σ ]tm) (allTm Θ Tθ′)) z (f [ σ ]tm)) (ELσ.lam-[] Θ Tθ ts W f ok eθ)
+    etaResI W f ts ok eθ = cong (arr (arr ⋆ (W [ σ ]tm) (allTm Θ Tθ′)) (f [ σ ]tm)) (ELσ.lam-[] Θ Tθ ts W f ok eθ)
+
     resGo-[] : ∀ k rs ts → T (shapeOK Θ) → lengthL ts ≡ P.len Θ →
                resGo Θ y (Tel [ σ ]tel) (mapParts p) k (mapP rs) (mapT ts) ≡ resGo Θ y Tel p k rs ts [ σ ]ty
     resGo-[] kAll rs ts ok eθ = refl
@@ -931,14 +1027,14 @@ module Stab (σ : Sub) (l : LC σ) where
     resGo-[] kEta ((_ , W) ∷ (arr (arr (arr _ _ _) _ _) _ _ , f) ∷ []) (T′ ∷ []) ok eθ rewrite IL.bvPre-∘ σ l m = refl
     resGo-[] kEta [] ts ok eθ = refl
     resGo-[] kEta (_ ∷ []) ts ok eθ = refl
-    resGo-[] kEta (_ ∷ (⋆ , _) ∷ []) [] ok eθ = refl
-    resGo-[] kEta (_ ∷ (⋆ , _) ∷ []) (_ ∷ _ ∷ _) ok eθ = refl
-    resGo-[] kEta (_ ∷ (arr ⋆ _ _ , _) ∷ []) [] ok eθ = refl
-    resGo-[] kEta (_ ∷ (arr ⋆ _ _ , _) ∷ []) (_ ∷ _ ∷ _) ok eθ = refl
-    resGo-[] kEta (_ ∷ (arr (arr ⋆ _ _) _ _ , _) ∷ []) [] ok eθ = refl
-    resGo-[] kEta (_ ∷ (arr (arr ⋆ _ _) _ _ , _) ∷ []) (_ ∷ _ ∷ _) ok eθ = refl
-    resGo-[] kEta (_ ∷ (arr (arr (arr _ _ _) _ _) _ _ , _) ∷ []) [] ok eθ = refl
-    resGo-[] kEta (_ ∷ (arr (arr (arr _ _ _) _ _) _ _ , _) ∷ []) (_ ∷ _ ∷ _) ok eθ = refl
+    resGo-[] kEta ((_ , W) ∷ (⋆ , f) ∷ []) [] ok eθ = etaRes W f [] ok eθ
+    resGo-[] kEta ((_ , W) ∷ (⋆ , f) ∷ []) ts′@(_ ∷ _ ∷ _) ok eθ = etaRes W f ts′ ok eθ
+    resGo-[] kEta ((_ , W) ∷ (arr ⋆ _ _ , f) ∷ []) [] ok eθ = etaRes W f [] ok eθ
+    resGo-[] kEta ((_ , W) ∷ (arr ⋆ _ _ , f) ∷ []) ts′@(_ ∷ _ ∷ _) ok eθ = etaRes W f ts′ ok eθ
+    resGo-[] kEta ((_ , W) ∷ (arr (arr ⋆ _ _) _ _ , f) ∷ []) [] ok eθ = etaRes W f [] ok eθ
+    resGo-[] kEta ((_ , W) ∷ (arr (arr ⋆ _ _) _ _ , f) ∷ []) ts′@(_ ∷ _ ∷ _) ok eθ = etaRes W f ts′ ok eθ
+    resGo-[] kEta ((_ , W) ∷ (arr (arr (arr _ _ _) _ _) _ _ , f) ∷ []) [] ok eθ = etaRes W f [] ok eθ
+    resGo-[] kEta ((_ , W) ∷ (arr (arr (arr _ _ _) _ _) _ _ , f) ∷ []) ts′@(_ ∷ _ ∷ _) ok eθ = etaRes W f ts′ ok eθ
     resGo-[] kEta (_ ∷ (⋆ , _) ∷ _ ∷ _) ts ok eθ = refl
     resGo-[] kEta (_ ∷ (arr ⋆ _ _ , _) ∷ _ ∷ _) ts ok eθ = refl
     resGo-[] kEta (_ ∷ (arr (arr ⋆ _ _) _ _ , _) ∷ _ ∷ _) ts ok eθ = refl
@@ -950,14 +1046,14 @@ module Stab (σ : Sub) (l : LC σ) where
     resGo-[] kEtaI ((_ , W) ∷ (arr (arr (arr _ _ _) _ _) _ _ , f) ∷ []) (T′ ∷ []) ok eθ rewrite IL.bvPre-∘ σ l m = refl
     resGo-[] kEtaI [] ts ok eθ = refl
     resGo-[] kEtaI (_ ∷ []) ts ok eθ = refl
-    resGo-[] kEtaI (_ ∷ (⋆ , _) ∷ []) [] ok eθ = refl
-    resGo-[] kEtaI (_ ∷ (⋆ , _) ∷ []) (_ ∷ _ ∷ _) ok eθ = refl
-    resGo-[] kEtaI (_ ∷ (arr ⋆ _ _ , _) ∷ []) [] ok eθ = refl
-    resGo-[] kEtaI (_ ∷ (arr ⋆ _ _ , _) ∷ []) (_ ∷ _ ∷ _) ok eθ = refl
-    resGo-[] kEtaI (_ ∷ (arr (arr ⋆ _ _) _ _ , _) ∷ []) [] ok eθ = refl
-    resGo-[] kEtaI (_ ∷ (arr (arr ⋆ _ _) _ _ , _) ∷ []) (_ ∷ _ ∷ _) ok eθ = refl
-    resGo-[] kEtaI (_ ∷ (arr (arr (arr _ _ _) _ _) _ _ , _) ∷ []) [] ok eθ = refl
-    resGo-[] kEtaI (_ ∷ (arr (arr (arr _ _ _) _ _) _ _ , _) ∷ []) (_ ∷ _ ∷ _) ok eθ = refl
+    resGo-[] kEtaI ((_ , W) ∷ (⋆ , f) ∷ []) [] ok eθ = etaResI W f [] ok eθ
+    resGo-[] kEtaI ((_ , W) ∷ (⋆ , f) ∷ []) ts′@(_ ∷ _ ∷ _) ok eθ = etaResI W f ts′ ok eθ
+    resGo-[] kEtaI ((_ , W) ∷ (arr ⋆ _ _ , f) ∷ []) [] ok eθ = etaResI W f [] ok eθ
+    resGo-[] kEtaI ((_ , W) ∷ (arr ⋆ _ _ , f) ∷ []) ts′@(_ ∷ _ ∷ _) ok eθ = etaResI W f ts′ ok eθ
+    resGo-[] kEtaI ((_ , W) ∷ (arr (arr ⋆ _ _) _ _ , f) ∷ []) [] ok eθ = etaResI W f [] ok eθ
+    resGo-[] kEtaI ((_ , W) ∷ (arr (arr ⋆ _ _) _ _ , f) ∷ []) ts′@(_ ∷ _ ∷ _) ok eθ = etaResI W f ts′ ok eθ
+    resGo-[] kEtaI ((_ , W) ∷ (arr (arr (arr _ _ _) _ _) _ _ , f) ∷ []) [] ok eθ = etaResI W f [] ok eθ
+    resGo-[] kEtaI ((_ , W) ∷ (arr (arr (arr _ _ _) _ _) _ _ , f) ∷ []) ts′@(_ ∷ _ ∷ _) ok eθ = etaResI W f ts′ ok eθ
     resGo-[] kEtaI (_ ∷ (⋆ , _) ∷ _ ∷ _) ts ok eθ = refl
     resGo-[] kEtaI (_ ∷ (arr ⋆ _ _ , _) ∷ _ ∷ _) ts ok eθ = refl
     resGo-[] kEtaI (_ ∷ (arr (arr ⋆ _ _) _ _ , _) ∷ _ ∷ _) ts ok eθ = refl

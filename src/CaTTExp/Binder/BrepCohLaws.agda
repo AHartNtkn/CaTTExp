@@ -1135,6 +1135,217 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage6-laws : Laws.BinderLaws (cohSigOn base shape stage6)
   stage6-laws = lawsOn stage6 stage6-former
 
+  ----------------------------------------------------------------------
+  -- coneG (cell pConeG, both directions): the cone rule at general Θ.
+
+  module ConeG (σ : Sub) (l : LC σ) where
+    private
+      module S = BL.Stab σ l
+      module TR = Tri σ l
+      module CY = ConeY σ l
+      module BG = BetaG σ l
+      𝕊c′ = ConstructionT.𝕊c K CF (λ _ → old (brep kAll badΘ)) top? (λ _ → false)
+      module CL = CLM 𝕊c′ K₁
+      module Cy = CyM 𝕊c′ K₁
+      open CyOne 𝕊c′ using (K₁-scB)
+    open CC using (Parts; partsN; common; cellSide; cellArgs; cellRes; side; mapL; allL;
+                   lengthL; allTm; revTy; coneEntry; compTy; legPos; legs; N; coneD; coneSel; nthTm;
+                   coveredGo; coveredUpTo; morD2′; shapeOK; argsGo; morPre2; shiftTel; nth)
+    open ConstructionT K CF (λ _ → old (brep kAll badΘ)) top? (λ _ → false)
+      using (bvPre; bvFrom; ⟪_⟫; mTm; mTy; mSub; mTel; okBelow; goodTy; allSel)
+    open import CaTTExp.Binder.CylOK 𝕊c′ using (goodTm; goodSub; goodTy-[])
+    open import CaTTExp.Naturality.Raw using (anyL)
+    open import CaTTExp.Binder.SyntaxLemmas K CF using (op-[]tm)
+
+    -- Selections that agree pointwise give the same goodness.
+    anyL-cong : ∀ {s s′ : Nat → Bool} → (∀ i → s i ≡ s′ i) → ∀ xs → anyL s xs ≡ anyL s′ xs
+    anyL-cong e []       = refl
+    anyL-cong e (x ∷ xs) rewrite e x | anyL-cong e xs = refl
+
+    mutual
+      goodTm-cong : ∀ {s s′} → (∀ i → s i ≡ s′ i) → ∀ t → goodTm s t ≡ goodTm s′ t
+      goodTm-cong e (var _)       = refl
+      goodTm-cong e (bvar _ _)    = refl
+      goodTm-cong e (coh Q B γ)   rewrite anyL-cong e (Cy.occSub 0 γ) | goodSub-cong e γ = refl
+      goodTm-cong e (cst _)       = refl
+      goodTm-cong e (bnd b y Δ γ) rewrite anyL-cong e (Cy.occTm 0 (bnd b y Δ γ)) = refl
+
+      goodSub-cong : ∀ {s s′} → (∀ i → s i ≡ s′ i) → ∀ γ → goodSub s γ ≡ goodSub s′ γ
+      goodSub-cong e ⟨⟩       = refl
+      goodSub-cong e (γ ,ₛ t) rewrite goodSub-cong e γ | goodTm-cong e t = refl
+
+    goodTy-cong : ∀ {s s′} → (∀ i → s i ≡ s′ i) → ∀ A → goodTy s A ≡ goodTy s′ A
+    goodTy-cong e ⋆           = refl
+    goodTy-cong e (arr A t u) rewrite goodTy-cong e A | goodTm-cong e t | goodTm-cong e u = refl
+
+    coveredGo-cong : ∀ {s s′} → (∀ i → s i ≡ s′ i) → ∀ Θ n → coveredGo s Θ n ≡ coveredGo s′ Θ n
+    coveredGo-cong e Θ zero    = refl
+    coveredGo-cong e Θ (suc n) rewrite coveredGo-cong e Θ n | goodTy-cong e (coneEntry Θ n) = refl
+
+    nthTm-mTm : ∀ i ts → mTm 0 (nthTm i (S.mapT ts)) ≡ mTm 0 (nthTm i ts)
+    nthTm-mTm i ts rewrite BL.nth-map (_[ σ ]tm) i ts with nth i ts
+    ... | nothing = refl
+    ... | just t  = BL.IL.mTm-[] σ l 0 t
+
+    coneSel-eq : ∀ Θ p i → coneSel Θ (S.mapParts p) i ≡ coneSel Θ p i
+    coneSel-eq Θ p i with i <ℕ P.len Θ
+    ... | true  = nthTm-mTm i (Parts.θs p)
+    ... | false = refl
+
+    allGood-[] : ∀ ts → allL (λ t → goodTy allSel (arr ⋆ t t)) (S.mapT ts) ≡ allL (λ t → goodTy allSel (arr ⋆ t t)) ts
+    allGood-[] []       = refl
+    allGood-[] (t ∷ ts) rewrite goodTy-[] σ l allSel (arr ⋆ t t) | allGood-[] ts = refl
+
+    coneGSide-st : ∀ Θ y Tel → T (cellSide pConeG Θ y Tel) → T (cellSide pConeG Θ y (Tel [ σ ]tel))
+    coneGSide-st Θ y Tel q with partsN (P.len Θ) (P.len Θ) Tel in e
+    ... | nothing = ⊥-elim q
+    ... | just p rewrite TR.partsN-[] (P.len Θ) (P.len Θ) Tel e
+                       | BL.IL.okBelow-[] σ l (Parts.m p) (Parts.Δ p)
+                       | coveredGo-cong (coneSel-eq Θ p) Θ (suc (legPos Θ y))
+                       | allGood-[] (Parts.θs p) =
+      S.∧-map (common Θ p) _ (TR.common-st Θ p) (λ x → x) q
+
+    coneGArgs-st : ∀ Θ y Tel → T (cellSide pConeG Θ y Tel) → cellArgs pConeG Θ y (Tel [ σ ]tel) ≡ cellArgs pConeG Θ y Tel [ σ ]tel
+    coneGArgs-st Θ y Tel q with partsN (P.len Θ) (P.len Θ) Tel in e
+    ... | nothing = ⊥-elim q
+    ... | just p rewrite TR.partsN-[] (P.len Θ) (P.len Θ) Tel e = S.argsGo-[] p kCone
+
+    -- m-depth substitutions (mTm at depth 0 means the cylinder touches t).
+    anyT : List Nat → Bool
+    anyT = anyL (λ _ → true)
+
+    mutual
+      occ-mTy : ∀ d A → anyT (Cy.occTy d A) ≡ mTy d A
+      occ-mTy d ⋆           = refl
+      occ-mTy d (arr A t u)
+        rewrite CL.anyL-++ (λ _ → true) (Cy.occTy d A) (Cy.occTm d t ++ Cy.occTm d u)
+              | CL.anyL-++ (λ _ → true) (Cy.occTm d t) (Cy.occTm d u)
+              | occ-mTy d A | occ-mTm d t | occ-mTm d u = refl
+
+      occ-mTm : ∀ d t → anyT (Cy.occTm d t) ≡ mTm d t
+      occ-mTm d (var _)       = refl
+      occ-mTm d (bvar e j) with e ==ℕ d
+      ... | true  = refl
+      ... | false = refl
+      occ-mTm d (coh _ _ γ)   = occ-mSub d γ
+      occ-mTm d (cst _)       = refl
+      occ-mTm d (bnd _ _ Δ γ)
+        rewrite CL.anyL-++ (λ _ → true) (Cy.occTel (suc d) Δ) (Cy.occSub d γ)
+              | occ-mTel (suc d) Δ | occ-mSub d γ = refl
+
+      occ-mTel : ∀ d Δ → anyT (Cy.occTel d Δ) ≡ mTel d Δ
+      occ-mTel d ε             = refl
+      occ-mTel d (Δ ▸[ _ ] A) rewrite CL.anyL-++ (λ _ → true) (Cy.occTel d Δ) (Cy.occTy d A)
+                                    | occ-mTel d Δ | occ-mTy d A = refl
+
+      occ-mSub : ∀ d γ → anyT (Cy.occSub d γ) ≡ mSub d γ
+      occ-mSub d ⟨⟩       = refl
+      occ-mSub d (γ ,ₛ t) rewrite CL.anyL-++ (λ _ → true) (Cy.occSub d γ) (Cy.occTm d t)
+                                | occ-mSub d γ | occ-mTm d t = refl
+
+    T≡ : ∀ {b} → T b → b ≡ true
+    T≡ {true} _ = refl
+
+    morD2′-R : ∀ m → CL.Subst.Rel σ l (morD2′ m) (morD2′ m)
+    morD2′-R m = record { mmR = BL.IL.bvPre-∘ σ l m ; mpR = BL.IL.bvFrom-∘ σ l m m
+                        ; selR = λ _ → refl ; thR = λ _ → refl }
+
+    cylθ-[] : ∀ m i ts → T (mTm 0 (nthTm i ts)) → Cy.cyl (morD2′ m) (nthTm i ts) [ σ ]tm ≡ Cy.cyl (morD2′ m) (nthTm i (S.mapT ts))
+    cylθ-[] m i ts s rewrite BL.nth-map (_[ σ ]tm) i ts with nth i ts
+    ... | just t  = CL.Subst.cyl-[] σ l K₁-scB (morD2′-R m) t (T≡ (subst T (sym (occ-mTm 0 t)) s))
+
+    opmap-[] : ∀ m ts → S.mapT (mapL (opTm 0 (bvFrom m m)) ts) ≡ mapL (opTm 0 (bvFrom m m)) (S.mapT ts)
+    opmap-[] m []       = refl
+    opmap-[] m (t ∷ ts) =
+      cong₂ _∷_ (trans (op-[]tm 0 (bvFrom m m) t σ l) (cong (λ M → opTm 0 M (t [ σ ]tm)) (BL.IL.bvFrom-∘ σ l m m)))
+                (opmap-[] m ts)
+
+    coneD-R : ∀ Θ Tel p → CL.Subst.RelS σ l (coneD Θ Tel p) (coneD Θ (Tel [ σ ]tel) (S.mapParts p))
+    coneD-R Θ Tel p = record
+      { mmR  = trans (S.⟪⟫-∘ (Parts.θs p ++ (allTm Θ (Parts.Tθ p) ∷ legs Θ (Parts.Tθ p) (bvPre (Parts.m p)))))
+                 (cong ⟪_⟫ (trans (BL.map-++ (_[ σ ]tm) (Parts.θs p) _)
+                   (cong (λ ls → S.mapT (Parts.θs p) ++ (allTm Θ (Parts.Tθ p [ σ ]tel) ∷ ls))
+                     (sym (S.legsBelow-[] Θ (Parts.Tθ p) (N Θ) (bvPre (Parts.m p)) (BL.IL.bvPre-∘ σ l (Parts.m p)))))))
+      ; mpR  = trans (S.⟪⟫-∘ (mapL (opTm 0 (bvFrom m m)) (Parts.θs p) ++ (allTm Θ (Parts.Tθ p) ∷ legs Θ (Parts.Tθ p) (bvFrom m m))))
+                 (cong ⟪_⟫ (trans (BL.map-++ (_[ σ ]tm) (mapL (opTm 0 (bvFrom m m)) (Parts.θs p)) _)
+                   (cong₂ _++_ (opmap-[] m (Parts.θs p))
+                     (cong (allTm Θ (Parts.Tθ p [ σ ]tel) ∷_)
+                       (sym (S.legsBelow-[] Θ (Parts.Tθ p) (N Θ) (bvFrom m m) (BL.IL.bvFrom-∘ σ l m m)))))))
+      ; selR = λ i → sym (coneSel-eq Θ p i)
+      ; thR  = th }
+      where
+      m = Parts.m p
+      th : ∀ i → T (coneSel Θ p i) →
+           (if i <ℕ P.len Θ then Cy.cyl (morD2′ m) (nthTm i (Parts.θs p))
+            else bnd (cell pConeG fwd Θ) (i ∸ suc (P.len Θ)) Tel (bvPre (m + m + m))) [ σ ]tm
+           ≡ (if i <ℕ P.len Θ then Cy.cyl (morD2′ m) (nthTm i (S.mapT (Parts.θs p)))
+              else bnd (cell pConeG fwd Θ) (i ∸ suc (P.len Θ)) (Tel [ σ ]tel) (bvPre (m + m + m)))
+      th i s with i <ℕ P.len Θ
+      ... | true  = cylθ-[] m i (Parts.θs p) s
+      ... | false = cong (bnd (cell pConeG fwd Θ) (i ∸ suc (P.len Θ)) (Tel [ σ ]tel)) (BL.IL.bvPre-∘ σ l (m + m + m))
+
+    compTyS-[] : ∀ D D′ Θ g → CL.Subst.RelS σ l D D′ → T (shapeOK Θ) → compTy D′ Θ g ≡ compTy D Θ g [ σ ]ty
+    compTyS-[] D D′ Θ g R ok =
+      sym (trans (CL.Subst.CylS.cylTy-[] σ l K₁-scB R (bvar 0 (legPos Θ g)) (coneEntry Θ (legPos Θ g)))
+                 (cong (Cy.cylTy D′ (bvar 0 (legPos Θ g))) (BG.coneEntry-[] Θ (legPos Θ g) ok)))
+
+    coneGRes-st : ∀ d Θ y Tel → T (cellSide pConeG Θ y Tel) → cellRes pConeG d Θ y (Tel [ σ ]tel) ≡ cellRes pConeG d Θ y Tel [ σ ]ty
+    coneGRes-st d Θ y Tel q with partsN (P.len Θ) (P.len Θ) Tel in e
+    ... | nothing = ⊥-elim q
+    ... | just p rewrite TR.partsN-[] (P.len Θ) (P.len Θ) Tel e with d
+    ...   | fwd = compTyS-[] (coneD Θ Tel p) (coneD Θ (Tel [ σ ]tel) (S.mapParts p)) Θ y (coneD-R Θ Tel p)
+                    (l∧ (shapeOK Θ) (l∧ (common Θ p) q))
+    ...   | bwd = trans (cong revTy (compTyS-[] (coneD Θ Tel p) (coneD Θ (Tel [ σ ]tel) (S.mapParts p)) Θ y (coneD-R Θ Tel p)
+                                        (l∧ (shapeOK Θ) (l∧ (common Θ p) q))))
+                        (CY.revTy-[] (compTy (coneD Θ Tel p) Θ y))
+
+  -- Stage 7: stage 6, coneG and its laws.
+  stage7 : CF → Bool
+  stage7 (cell pConeG _ _) = true
+  stage7 (law _ pConeG _)  = true
+  stage7 f                 = stage6 f
+
+  stage7-former : ∀ f → T (stage7 f) → FormerLaws f
+  stage7-former (cell pConeG d Θ) _ = record
+    { side-st = λ y Δ σ l q → ConeG.coneGSide-st σ l Θ y Δ q
+    ; args-st = λ y Δ σ l q → ConeG.coneGArgs-st σ l Θ y Δ q
+    ; res-st  = λ y Δ σ l q → ConeG.coneGRes-st σ l d Θ y Δ q }
+  stage7-former (law s pConeG Θ) _ = record
+    { side-st = λ y Δ σ l q → ConeG.coneGSide-st σ l Θ y Δ q
+    ; args-st = λ y Δ σ l q → ConeG.coneGArgs-st σ l Θ y Δ q
+    ; res-st  = λ y Δ σ l q → lawTy-[] σ l s pConeG Θ y Δ (ConeG.coneGRes-st σ l fwd Θ y Δ q) (ConeG.coneGArgs-st σ l Θ y Δ q) }
+  stage7-former (old b) p = stage6-former (old b) p
+  stage7-former (dz b)  p = stage6-former (dz b) p
+  stage7-former (law s pBeta Θ) p = stage6-former (law s pBeta Θ) p
+  stage7-former (law s pEta Θ) p = stage6-former (law s pEta Θ) p
+  stage7-former (law s pCone Θ) p = stage6-former (law s pCone Θ) p
+  stage7-former (law s pTri Θ) p = stage6-former (law s pTri Θ) p
+  stage7-former (law s pConeY Θ) p = stage6-former (law s pConeY Θ) p
+  stage7-former (law s pConeC Θ) p = stage6-former (law s pConeC Θ) p
+  stage7-former (law s pConeI Θ) p = stage6-former (law s pConeI Θ) p
+  stage7-former (law s pNatW Θ) p = stage6-former (law s pNatW Θ) p
+  stage7-former (law s pNatWB Θ) p = stage6-former (law s pNatWB Θ) p
+  stage7-former (law s pNatWC Θ) p = stage6-former (law s pNatWC Θ) p
+  stage7-former (law s pNatWE Θ) p = stage6-former (law s pNatWE Θ) p
+  stage7-former (law s pBetaG Θ) p = stage6-former (law s pBetaG Θ) p
+  stage7-former (cell pTri d Θ) p = stage6-former (cell pTri d Θ) p
+  stage7-former (cell pConeY d Θ) p = stage6-former (cell pConeY d Θ) p
+  stage7-former (cell pConeC d Θ) p = stage6-former (cell pConeC d Θ) p
+  stage7-former (cell pConeI d Θ) p = stage6-former (cell pConeI d Θ) p
+  stage7-former (cell pNatW d Θ) p = stage6-former (cell pNatW d Θ) p
+  stage7-former (cell pNatWB d Θ) p = stage6-former (cell pNatWB d Θ) p
+  stage7-former (cell pNatWC d Θ) p = stage6-former (cell pNatWC d Θ) p
+  stage7-former (cell pNatWE d Θ) p = stage6-former (cell pNatWE d Θ) p
+  stage7-former (cell pBetaG d Θ) p = stage6-former (cell pBetaG d Θ) p
+  stage7-former (cell pBeta _ _) ()
+  stage7-former (cell pEta _ _) ()
+  stage7-former (cell pCone _ _) ()
+  stage7-former (cell pUni _ _) ()
+  stage7-former (law _ pUni _) ()
+
+  stage7-laws : Laws.BinderLaws (cohSigOn base shape stage7)
+  stage7-laws = lawsOn stage7 stage7-former
+
 ------------------------------------------------------------------------
 -- Derivations over the restricted signature are derivations over cohSig.
 

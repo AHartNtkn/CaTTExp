@@ -320,12 +320,12 @@ module CohConstruction (K : Set)
 
   -- The type entries up to and including cone cell g are covered by
   -- K₁ for the selection s.
+  coveredGo : (Nat → Bool) → P.Ctx → Nat → Bool
+  coveredGo s Θ zero    = true
+  coveredGo s Θ (suc i) = coveredGo s Θ i ∧ goodTy s (coneEntry Θ i)
+
   coveredUpTo : (Nat → Bool) → P.Ctx → Nat → Bool
-  coveredUpTo s Θ g = go (suc (legPos Θ g))
-    where
-    go : Nat → Bool
-    go zero    = true
-    go (suc i) = go i ∧ goodTy s (coneEntry Θ i)
+  coveredUpTo s Θ g = coveredGo s Θ (suc (legPos Θ g))
 
   -- The component of the cylinder at cone cell g, for a datum D.
   compTy : Cy.Datum → P.Ctx → Nat → Ty

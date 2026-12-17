@@ -258,7 +258,17 @@ limKF : KF → Maybe P.Ctx
 limKF (kb b) = limBF b
 limKF _      = nothing
 
-module MMC = MMConstructionG K KF eqK eqK-sound _==KF_ ==KF-sound kb kl ka kr noTop shape limKF
+-- Lists and cotensors as operation sources (S77(m)).
+lstKF : KF → Maybe Nat
+lstKF (kl k) = just k
+lstKF _      = nothing
+
+resKF : KF → Maybe Bool
+resKF (kr RKind.rAll ((1 , 0) ∷ []) 0) = just true
+resKF (kr RKind.rAll ((0 , 1) ∷ []) 0) = just false
+resKF _                                = nothing
+
+module MMC = MMConstructionG K KF eqK eqK-sound _==KF_ ==KF-sound kb kl ka kr noTop shape limKF lstKF resKF
 module DC  = Des.DesConstruction K KF kd
 module GC  = Desc0Construction K KF eqK eqK-sound _==KF_ ==KF-sound kb kg kd noTop shape
 

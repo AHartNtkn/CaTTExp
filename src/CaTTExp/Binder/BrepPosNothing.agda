@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
--- BREP's widened positivity (`positiveK`, ledger S77(k), seam K-I16) is
--- INIT's `positive` when `lim?` proposes no diagram (PR 1077 review,
+-- BREP's widened positivity (`positiveK`, ledger S77(k), S77(m), seam K-I16) is
+-- INIT's `positive` when the source oracle proposes nothing (`noSrcO`; PR 1077 review,
 -- nit N2). So the instances that pass `λ _ → nothing` (BrepCoh, Full,
 -- BrepInit, Desc0) keep exactly INIT's operation sources.
 ------------------------------------------------------------------------
@@ -15,7 +15,7 @@ module CaTTExp.Binder.BrepPosNothing (K B : Set)
   (inj : BF → B) (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx) where
 
 open Syntax K B
-open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top? shape (λ _ → nothing)
+open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top? shape (noSrcO inj)
 open import CaTTExp.Binder.Init using (module ConstructionT)
 open ConstructionT K B (λ _ → inj (brep kAll badΘ)) top? (λ _ → false)
   using (srcOK; okBase; posFrom; isSort; srt; positive; sorts; base; mTm)
@@ -44,8 +44,34 @@ private
   lim-none d m (coh _ _ _)               = refl
   lim-none d m (cst _)                   = refl
 
+  mu-none : ∀ d m S → muSrc d m S ≡ false
+  mu-none d m (bnd b zero Tel ⟨⟩)       = refl
+  mu-none d m (bnd b zero Tel (_ ,ₛ _)) = refl
+  mu-none d m (bnd b (suc _) Tel _)     = refl
+  mu-none d m (var _)                   = refl
+  mu-none d m (bvar _ _)                = refl
+  mu-none d m (coh _ _ _)               = refl
+  mu-none d m (cst _)                   = refl
+
+  lst-none : ∀ d m S → lstSrc d m S ≡ false
+  lst-none d m (bnd b zero Tel ts)  = refl
+  lst-none d m (bnd b (suc _) _ _)  = refl
+  lst-none d m (var _)              = refl
+  lst-none d m (bvar _ _)           = refl
+  lst-none d m (coh _ _ _)          = refl
+  lst-none d m (cst _)              = refl
+
+  res-none : ∀ d m S → resSrc d m S ≡ false
+  res-none d m (bnd b zero Tel ts)  = refl
+  res-none d m (bnd b (suc _) _ _)  = refl
+  res-none d m (var _)              = refl
+  res-none d m (bvar _ _)           = refl
+  res-none d m (coh _ _ _)          = refl
+  res-none d m (cst _)              = refl
+
 srcK-none : ∀ m S → srcK 0 m S ≡ srcOK m S
-srcK-none m S rewrite lim-none 0 m S | sort-same m S = ∨-false (isSort m S ∨ not (mTm 0 S))
+srcK-none m S rewrite lim-none 0 m S | mu-none 0 m S | lst-none 0 m S | res-none 0 m S | sort-same m S =
+  ∨-false (isSort m S ∨ not (mTm 0 S))
 
 okBaseK-none : ∀ m b → okBaseK m b ≡ okBase m b
 okBaseK-none m nothing        = refl

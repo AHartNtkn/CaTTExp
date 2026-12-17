@@ -210,10 +210,24 @@ module MMConstructionG (K B : Set)
   (inO : BF → B) (inL : Nat → B) (inA : Nat → Nat → Nat → B)
   (inR : RKind → Shape → Nat → B)
   (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx)
-  (lim? : B → Maybe P.Ctx) where
+  (lim? : B → Maybe P.Ctx) (lst? : B → Maybe Nat) (res? : B → Maybe Bool) where
+
+  -- BREP's operation sources (S77(k), S77(m)): lims, lists and
+  -- cotensors as proposed, each confirmed against these formers.
+  resShape : Bool → Shape
+  resShape true  = (1 , 0) ∷ []
+  resShape false = (0 , 1) ∷ []
+
+  srcMM : SrcO B
+  srcMM = record
+    { lim? = lim? ; lst? = lst? ; res? = res?
+    ; lstB = inL ; slotB = inA
+    ; resAllB = λ l → inR rAll (resShape l) 0
+    ; resLamB = λ l → inR rLam (resShape l) 1
+    ; resLegB = λ l → inR rLeg (resShape l) 0 }
 
   open Syntax K B
-  open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inO top? shape lim? public
+  open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inO top? shape srcMM public
   open ConstructionT K B (λ _ → inO (brep kAll badΘ)) top? (λ _ → false)
     using (sorts; mTm; tgtOK; bvPre; ⟪_⟫)
   open Equality _==K_ ==K-sound _==B_ ==B-sound using () renaming (_==Ty_ to _≈Ty_; _==Tm_ to _≈Tm_)
@@ -460,12 +474,21 @@ limMF : MF → Maybe P.Ctx
 limMF (old b) = limBF b
 limMF _       = nothing
 
+lstMF : MF → Maybe Nat
+lstMF (lst k) = just k
+lstMF _       = nothing
+
+resMF : MF → Maybe Bool
+resMF (rsd rAll ((1 , 0) ∷ []) 0) = just true
+resMF (rsd rAll ((0 , 1) ∷ []) 0) = just false
+resMF _                           = nothing
+
 module MMConstruction (K : Set)
   (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l)
   (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx) where
 
   open Syntax K MF
-  open MMConstructionG K MF _==K_ ==K-sound _==MF_ ==MF-sound old lst act rsd top? shape limMF public
+  open MMConstructionG K MF _==K_ ==K-sound _==MF_ ==MF-sound old lst act rsd top? shape limMF lstMF resMF public
 
   mmSide : MF → Nat → Ctx → Bool
   mmSide (old b)     y Tel = side b y Tel

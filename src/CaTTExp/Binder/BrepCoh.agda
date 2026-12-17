@@ -296,7 +296,7 @@ module CohConstruction (K : Set)
 
   open Syntax K CF
   open PureEmb K CF
-  open BrepConstruction K CF _==K_ ==K-sound _==CF_ ==CF-sound old top? shape (λ _ → nothing) public
+  open BrepConstruction K CF _==K_ ==K-sound _==CF_ ==CF-sound old top? shape (noSrcO old) public
   open ConstructionT K CF (λ _ → old (brep kAll badΘ)) top? (λ _ → false)
     using (𝕊c; sorts; srt; mTm; okBelow; bvPre; bvFrom; ⟪_⟫; allSel; goodTy)
   import CaTTExp.Binder.Cyl 𝕊c K₁ as Cy

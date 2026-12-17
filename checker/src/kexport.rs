@@ -131,7 +131,7 @@ impl KExport {
     }
 
     fn p_ty(&mut self, ck: &mut Checker, a: TyId) -> R<String> {
-        match ck.st.tyd(a).clone() {
+        match ck.st.tyv(a) {
             Ty::Star => Ok("P.⋆".into()),
             Ty::Arr(b, t, u) => Ok(format!("(P.arr {} {} {})", self.p_ty(ck, b)?, self.p_tm(ck, t)?, self.p_tm(ck, u)?)),
             Ty::Multi(..) => Err("multimap type in a diagram".into()),
@@ -180,7 +180,7 @@ impl KExport {
     // the term (index ≥ `loc`, the binders entered so far).
 
     fn ty(&mut self, ck: &mut Checker, cx: &Cx, a: TyId, sh: u32, loc: u32) -> R<String> {
-        match ck.st.tyd(a).clone() {
+        match ck.st.tyv(a) {
             Ty::Star => Ok("⋆".into()),
             Ty::Arr(b, t, u) => Ok(format!(
                 "(arr {} {} {})",
@@ -200,7 +200,7 @@ impl KExport {
     /// The boundary terms of a type, objects first; a multimap base
     /// (X₁ … Xₙ ▸ Z) contributes ⟪X₁ … Xₙ⟫ and Z (S1′).
     fn sphere(&mut self, ck: &mut Checker, cx: &Cx, a: TyId, sh: u32, loc: u32) -> R<Vec<String>> {
-        match ck.st.tyd(a).clone() {
+        match ck.st.tyv(a) {
             Ty::Star => Ok(vec![]),
             Ty::Arr(b, s, t) => {
                 let mut v = self.sphere(ck, cx, b, sh, loc)?;
@@ -235,7 +235,7 @@ impl KExport {
 
     /// The operation parts (inputs, output) of a map or multimap type.
     fn op_parts(ck: &mut Checker, ty: TyId) -> Option<(Vec<TmId>, TmId)> {
-        match ck.st.tyd(ty).clone() {
+        match ck.st.tyv(ty) {
             Ty::Multi(xs, z) => Some((xs, z)),
             Ty::Arr(a, x, z) if a == ck.st.star => Some((vec![x], z)),
             _ => None,
@@ -463,7 +463,7 @@ impl KExport {
                     // globular bases only; a cell with a composite boundary
                     // needs the polarity reading of spec §4.4
                     let mut ty = e.ty;
-                    while let Ty::Arr(b, t, u) = ck.st.tyd(ty).clone() {
+                    while let Ty::Arr(b, t, u) = ck.st.tyv(ty) {
                         if !matches!(ck.st.tmd(t), Tm::Lvl(_)) || !matches!(ck.st.tmd(u), Tm::Lvl(_)) {
                             return Err("a polarity diagram (a cell with a composite boundary; Agda's cone shape is globular only)".into());
                         }
@@ -510,7 +510,7 @@ impl KExport {
                 // W: the source of the maps at the base of h's type
                 let mut base = bty;
                 let w = loop {
-                    match ck.st.tyd(base).clone() {
+                    match ck.st.tyv(base) {
                         Ty::Arr(b, x, _) if b == ck.st.star => break x,
                         Ty::Arr(b, _, _) => base = b,
                         _ => return Err("internal: a FULL/SUB argument that is not a map or cell".into()),
@@ -748,7 +748,7 @@ impl KExport {
                 let star = ck.st.star;
                 // S77(p): η of a multimap is η at the list apex ⟪W₁ … W_k⟫,
                 // and the multimap type is read as ⟪W₁ … W_k⟫ → Z (S1′)
-                let (w, fty) = match ck.st.tyd(tf).clone() {
+                let (w, fty) = match ck.st.tyv(tf) {
                     Ty::Arr(_, w, o) => (w, ck.st.arr(star, w, o)),
                     Ty::Multi(ins, _) if ins.len() != 1 => (ck.st.tm(Tm::MM(Mm::Lst, ins)), tf),
                     _ => return Err("η's argument is not a map".into()),
@@ -852,7 +852,7 @@ impl KExport {
                 return Err("DESC₀ under a binder (its type is not computed here)".into());
             }
             let tp = ck.infer(p)?;
-            let aj = match ck.st.tyd(tp).clone() {
+            let aj = match ck.st.tyv(tp) {
                 Ty::Arr(_, _, aj) => aj,
                 _ => return Err("DESC₀: a piece is not a map".into()),
             };

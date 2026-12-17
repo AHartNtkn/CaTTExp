@@ -144,7 +144,7 @@ fn count_nodes(e: &Expr, k: &mut usize) {
 
 /// The levels a head type mentions.
 fn lvls_ty(st: &Store, t: TyId, out: &mut Vec<u32>) {
-    if let Ty::Arr(b, s, u) = st.tyd(t).clone() {
+    if let Ty::Arr(b, s, u) = st.tyv(t) {
         lvls_tm(st, s, out);
         lvls_tm(st, u, out);
         lvls_ty(st, b, out);
@@ -222,7 +222,7 @@ impl Elab {
         };
         let star = self.ck.st.star;
         let is_map = |ck: &Checker, t: TyId| matches!(ck.st.tyd(t), Ty::Arr(a, _, _) if *a == star);
-        let is_cell = |ck: &Checker, t: TyId| matches!(ck.st.tyd(t).clone(), Ty::Arr(b, _, _) if is_map(ck, b));
+        let is_cell = |ck: &Checker, t: TyId| matches!(ck.st.tyv(t), Ty::Arr(b, _, _) if is_map(ck, b));
         let (xm, ym) = (is_map(&self.ck, tx), is_map(&self.ck, ty));
         if xm && ym {
             return self.ck.comp(y, x).map(Some);
@@ -492,7 +492,7 @@ impl Elab {
         for (j, e) in es_in.iter().enumerate() {
             let mut want = None;
             if needs_want(e) && j < es.len() && j < th.len() {
-                match self.ck.st.tyd(es[j].ty).clone() {
+                match self.ck.st.tyv(es[j].ty) {
                     Ty::Multi(..) => {}
                     Ty::Star => {
                         let s = self.ck.st.star;
@@ -1007,7 +1007,7 @@ impl Elab {
         if !(n == "eta" || n == "eta'") || g.len() != 2 || g[1].len() != 1 || !matches!(g[1][0], Expr::Hole(_)) {
             return None;
         }
-        let Ty::Arr(_, s, t) = self.ck.st.tyd(p).clone() else { return None };
+        let Ty::Arr(_, s, t) = self.ck.st.tyv(p) else { return None };
         let lv = if n == "eta'" { s } else { t };
         let Tm::Lvl(i) = self.ck.st.tmd(lv).clone() else { return None };
         let end = sig.get(i as usize).copied().flatten()?;
@@ -1158,7 +1158,7 @@ impl Elab {
     }
 
     fn ty_mentions(&mut self, t: TyId, vs: &[VarId]) -> bool {
-        match self.ck.st.tyd(t).clone() {
+        match self.ck.st.tyv(t) {
             Ty::Star | Ty::Multi(..) => false,
             Ty::Arr(b, s, u) => self.ck.st.mentions_var(s, vs) || self.ck.st.mentions_var(u, vs) || self.ty_mentions(b, vs),
         }
@@ -1208,7 +1208,7 @@ impl Elab {
             }),
             (Expr::App(n, g, _), Some(w)) if (n == "inv_l" || n == "inv_r") && g.len() == 1 && g[0].len() == 1 && needs_want(&g[0][0]) => {
                 // inv_l(x), inv_r(x) : v -> u for x : u -> v
-                let rev = match self.ck.st.tyd(w).clone() {
+                let rev = match self.ck.st.tyv(w) {
                     Ty::Arr(b, u, v) => self.ck.st.arr(b, v, u),
                     _ => return Err(format!("{} has an arrow type, expected {}", n, self.ck.pp_ty(w))),
                 };
@@ -1220,7 +1220,7 @@ impl Elab {
                 // eta'(B; f) : f -> Λ(…) and eta(B; f) : Λ(…) -> f, so the
                 // map f is that end
                 let b = self.brep_of(&g[0][0])?;
-                let end = match self.ck.st.tyd(w).clone() {
+                let end = match self.ck.st.tyv(w) {
                     Ty::Arr(_, s, t) => if n == "eta'" { s } else { t },
                     _ => return Err(format!("{} has an arrow type, expected {}", n, self.ck.pp_ty(w))),
                 };
@@ -1243,7 +1243,7 @@ impl Elab {
                     return self.expr(e);
                 }
                 let wt = self.expr(&g[1][0])?;
-                let ends = match self.ck.st.tyd(w).clone() {
+                let ends = match self.ck.st.tyv(w) {
                     Ty::Arr(_, l1, l2) => match (self.ck.st.tmd(l1).clone(), self.ck.st.tmd(l2).clone()) {
                         (Tm::Lam(b1, _, c1), Tm::Lam(b2, _, c2)) if b1 == b && b2 == b && c1.len() == 1 && c2.len() == 1 => Some((c1[0], c2[0])),
                         _ => None,
@@ -1352,7 +1352,7 @@ impl Elab {
             let nm = names.get(j).cloned().unwrap_or_default();
             let ex = cl.iter().find(|(m, _)| *m == nm).map(|(_, x)| x).ok_or(format!("no clause for {}", nm))?;
             // the piece A of op : A -> X
-            let a = match self.ck.st.tyd(e.ty).clone() {
+            let a = match self.ck.st.tyv(e.ty) {
                 Ty::Arr(_, s, _) => s,
                 _ => return Err(format!("{} is not a map into the sort; fam covers point and map operations", nm)),
             };
@@ -1374,7 +1374,7 @@ impl Elab {
                 args.push(v);
                 args.push(bang);
             } else {
-                let src = match self.ck.st.tyd(vt).clone() {
+                let src = match self.ck.st.tyv(vt) {
                     Ty::Arr(base, s, _) if base == self.ck.st.star => s,
                     _ => return Err(format!("the clause for {} must be an object or a map E -> {}", nm, self.ck.pp(a))),
                 };
@@ -1440,7 +1440,7 @@ impl Elab {
             Tm::Obj(x) if self.is_mu(*x) => *x,
             _ => return Err(format!("match is over an initial model Mu{{…}}; {} is not one", self.ck.pp(bt))),
         };
-        let (src, carrier) = match self.ck.st.tyd(want).clone() {
+        let (src, carrier) = match self.ck.st.tyv(want) {
             Ty::Arr(base, s, a) if base == self.ck.st.star => (s, a),
             _ => return Err(format!("match defines a map B -> A; the expected type is {}", self.ck.pp_ty(want))),
         };
@@ -1587,7 +1587,7 @@ impl Elab {
 
     /// Match a head type (levels and coherences) against an actual type.
     fn match_pat_ty(&mut self, p: TyId, a: TyId, sig: &mut Vec<Option<TmId>>) -> bool {
-        match (self.ck.st.tyd(p).clone(), self.ck.st.tyd(a).clone()) {
+        match (self.ck.st.tyv(p), self.ck.st.tyv(a)) {
             (Ty::Star, Ty::Star) => true,
             (Ty::Arr(pa, ps, pt), Ty::Arr(aa, as_, at)) => {
                 self.match_pat_tm(ps, as_, sig) && self.match_pat_tm(pt, at, sig) && self.match_pat_ty(pa, aa, sig)
@@ -1667,7 +1667,7 @@ impl Elab {
     /// own type with the top source/target replaced by the fixed ones, if
     /// everything below matches.
     fn want_ty(&mut self, p: TyId, a: TyId, sig: &[Option<TmId>]) -> Option<TyId> {
-        match (self.ck.st.tyd(p).clone(), self.ck.st.tyd(a).clone()) {
+        match (self.ck.st.tyv(p), self.ck.st.tyv(a)) {
             (Ty::Arr(pa, ps, pt), Ty::Arr(aa, as_, at)) => {
                 let mut trial = sig.to_vec();
                 self.match_lvl(pa, aa, &mut trial).ok()?;
@@ -1684,7 +1684,7 @@ impl Elab {
     }
 
     fn match_ty(&mut self, p: TyId, a: TyId, metas: &[VarId], sol: &mut HashMap<VarId, TmId>) -> R<()> {
-        match (self.ck.st.tyd(p).clone(), self.ck.st.tyd(a).clone()) {
+        match (self.ck.st.tyv(p), self.ck.st.tyv(a)) {
             (Ty::Star, Ty::Star) => Ok(()),
             (Ty::Arr(pa, ps, pt), Ty::Arr(aa, as_, at)) => {
                 self.match_tm(ps, as_, metas, sol)?;
@@ -2281,7 +2281,7 @@ impl Elab {
                 let mut used = vec![false; es.len()];
                 for e in &es {
                     let mut a = e.ty;
-                    while let Ty::Arr(b, s, t) = self.ck.st.tyd(a).clone() {
+                    while let Ty::Arr(b, s, t) = self.ck.st.tyv(a) {
                         for x in [s, t] {
                             if let Tm::Lvl(i) = self.ck.st.tmd(x) {
                                 used[*i as usize] = true;
@@ -2422,7 +2422,7 @@ impl Elab {
         }
         // the marks the body has over its parameters, stored once
         let dim = self.ck.st.ty_dim(tt0);
-        let (inv, ps) = if dim >= 1 && !matches!(self.ck.st.tyd(tt0), Ty::Multi(..)) {
+        let (inv, ps) = if dim >= 1 && !matches!(&self.ck.st.tyv(tt0), Ty::Multi(..)) {
             (self.ck.has_mark(t0, MK::Inv)?, self.ck.has_mark(t0, MK::Ps)?)
         } else {
             (false, false)
@@ -2485,9 +2485,9 @@ impl Elab {
             }
             for &a in &tys {
                 let mut ts = vec![];
-                if let Ty::Arr(..) = self.ck.st.tyd(a).clone() {
+                if let Ty::Arr(..) = self.ck.st.tyv(a) {
                     let mut x = a;
-                    while let Ty::Arr(b, s, u) = self.ck.st.tyd(x).clone() {
+                    while let Ty::Arr(b, s, u) = self.ck.st.tyv(x) {
                         ts.push(s);
                         ts.push(u);
                         x = b;

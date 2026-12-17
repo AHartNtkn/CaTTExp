@@ -53,7 +53,7 @@ impl Json {
         if let Some(&i) = self.ty_id.get(&a) {
             return Some(i);
         }
-        let s = match ck.st.tyd(a).clone() {
+        let s = match ck.st.tyv(a) {
             Ty::Multi(..) => return None,
             Ty::Star => "[\"*\"]".to_string(),
             Ty::Arr(b, s, t) => {

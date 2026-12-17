@@ -139,7 +139,7 @@ impl Checker {
 
     fn nf_atom(&mut self, a: TmId) -> R<Pt> {
         let ty = self.infer(a)?;
-        match self.st.tyd(ty).clone() {
+        match self.st.tyv(ty) {
             Ty::Star | Ty::Multi(..) => Ok(Pt::leaf(a)),
             Ty::Arr(b, s, u) => {
                 let d = self.st.ty_dim(b);
@@ -167,7 +167,7 @@ impl Checker {
         let dp = dims.iter().copied().max().unwrap_or(0);
         let da = self.st.ty_dim(hd.ty);
         if da > dp {
-            match self.st.tyd(hd.ty).clone() {
+            match self.st.tyv(hd.ty) {
                 Ty::Arr(_, s, _) => return self.nf_env(s, Some(args)),
                 _ => return Err("a coherence of type ⋆".into()),
             }
@@ -175,7 +175,7 @@ impl Checker {
         // P's positions as a pasting tree, then its composite
         let mut bnd: Vec<Option<(usize, usize)>> = vec![None; es.len()];
         for (i, e) in es.iter().enumerate() {
-            if let Ty::Arr(_, s, u) = self.st.tyd(e.ty).clone() {
+            if let Ty::Arr(_, s, u) = self.st.tyv(e.ty) {
                 if let (Tm::Lvl(a), Tm::Lvl(b)) = (self.st.tmd(s).clone(), self.st.tmd(u).clone()) {
                     bnd[i] = Some((a as usize, b as usize));
                 } else {
@@ -298,7 +298,7 @@ impl Checker {
                 None => return Ok((paths, at)),
                 Some((i, cell)) => {
                     let ct = self.infer(cell)?;
-                    let tgt = match self.st.tyd(ct).clone() {
+                    let tgt = match self.st.tyv(ct) {
                         Ty::Arr(_, _, u) => u,
                         _ => unreachable!(),
                     };
@@ -354,7 +354,7 @@ impl Checker {
         };
         for c in cells {
             let ct = self.infer(c)?;
-            let (s, t) = match self.st.tyd(ct).clone() {
+            let (s, t) = match self.st.tyv(ct) {
                 Ty::Arr(_, s, t) => (s, t),
                 _ => unreachable!(),
             };
@@ -379,7 +379,7 @@ impl Checker {
     /// A kernel term of type `want`, or a report of why there is none of the
     /// shapes this producer tries.
     pub fn fill(&mut self, want: TyId) -> R<TmId> {
-        let (b, u, v) = match self.st.tyd(want).clone() {
+        let (b, u, v) = match self.st.tyv(want) {
             Ty::Arr(b, u, v) => (b, u, v),
             _ => return Err("a hole of an object or multimap type cannot be filled".into()),
         };

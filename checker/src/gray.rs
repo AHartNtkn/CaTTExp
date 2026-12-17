@@ -294,7 +294,7 @@ impl Gray {
     }
 
     fn supp_ty(&mut self, st: &Store, a: TyId) -> Result<TSet, String> {
-        match st.tyd(a).clone() {
+        match st.tyv(a) {
             Ty::Multi(..) => Err("multimap type in a pasting problem".into()),
             Ty::Star => Ok(vec![]),
             Ty::Arr(b, s, u) => match st.tyd(b) {

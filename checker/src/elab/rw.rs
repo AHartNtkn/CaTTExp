@@ -106,7 +106,7 @@ impl Elab {
         if n != "rw" || g.len() != 1 || g[0].is_empty() {
             return None;
         }
-        let Ty::Arr(_, s, _) = self.ck.st.tyd(p).clone() else { return None };
+        let Ty::Arr(_, s, _) = self.ck.st.tyv(p) else { return None };
         let Tm::Lvl(i) = self.ck.st.tmd(s).clone() else { return None };
         let src = sig.get(i as usize).copied().flatten()?;
         let mut lems = vec![];
@@ -138,7 +138,7 @@ impl Elab {
         let saved_cnt = self.ck.cnt.clone();
         let saved_fill = self.ck.fill_stats.clone();
         let mut out = vec![];
-        let (b, u, v) = match self.ck.st.tyd(w).clone() {
+        let (b, u, v) = match self.ck.st.tyv(w) {
             Ty::Arr(b, u, v) => (b, u, v),
             _ => return format!("goal ({} at line {}): {} (an object or multimap type)", what, line, self.ck.pp_ty(w)),
         };
@@ -170,7 +170,7 @@ impl Elab {
         // marks of the objects at the bottom of the goal, and what they give
         let mut objs = vec![];
         let mut t = w;
-        while let Ty::Arr(bb, s, tt) = self.ck.st.tyd(t).clone() {
+        while let Ty::Arr(bb, s, tt) = self.ck.st.tyv(t) {
             if bb == self.ck.st.star {
                 for o in [s, tt] {
                     if !objs.contains(&o) {

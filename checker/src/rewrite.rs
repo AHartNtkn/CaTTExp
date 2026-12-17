@@ -142,7 +142,7 @@ impl Checker {
     }
 
     fn pmatch_ty(&mut self, p: TyId, a: TyId, metas: &[VarId], sol: &mut HashMap<VarId, TmId>) -> bool {
-        match (self.st.tyd(p).clone(), self.st.tyd(a).clone()) {
+        match (self.st.tyv(p), self.st.tyv(a)) {
             (Ty::Star, Ty::Star) => true,
             (Ty::Arr(pb, ps, pt), Ty::Arr(ab, as_, at)) => {
                 self.pmatch(ps, as_, metas, sol) && self.pmatch(pt, at, metas, sol) && self.pmatch_ty(pb, ab, metas, sol)
@@ -195,7 +195,7 @@ impl Checker {
 
     fn lemma_ends(&mut self, lem: &Lemma) -> R<(TyId, TmId, TmId)> {
         let t = self.infer(lem.cell)?;
-        match self.st.tyd(t).clone() {
+        match self.st.tyv(t) {
             Ty::Arr(b, s, u) => Ok((b, s, u)),
             _ => Err(format!("{} is not a cell", lem.label)),
         }
@@ -271,7 +271,7 @@ impl Checker {
         let mut touch = vec![];
         for j in 1..delta.len() {
             let opened = self.st.open_ty(delta[j].ty, &gt);
-            if let Ty::Arr(ba, ox, oy) = self.st.tyd(opened).clone() {
+            if let Ty::Arr(ba, ox, oy) = self.st.tyv(opened) {
                 if ba != self.st.star {
                     let (xk, yk) = (gt.get(k) == Some(&ox), gt.get(k) == Some(&oy));
                     if xk && yk {
@@ -343,7 +343,7 @@ impl Checker {
         let gt = self.gens_tm(b)?;
         for j in 1..delta.len() {
             let opened = self.st.open_ty(delta[j].ty, &gt);
-            let Ty::Arr(ba, ox, oy) = self.st.tyd(opened).clone() else { return Err("unexpected entry of Δ".into()) };
+            let Ty::Arr(ba, ox, oy) = self.st.tyv(opened) else { return Err("unexpected entry of Δ".into()) };
             if ba != self.st.star {
                 // a cell variable l : x ⇒ y between earlier operations: the
                 // component (σ_l ▹ h) ; c_y ⇛ c_x ; τ_l (h ◃ τ_l when the
@@ -379,7 +379,7 @@ impl Checker {
                         // inverse law finds the step next to inv_r(step)
                         if let Some(&ck) = cells.get(k - 1) {
                             if let Ok(ct) = self.infer(ck) {
-                                if let Ty::Arr(_, cs, _) = self.st.tyd(ct).clone() {
+                                if let Ty::Arr(_, cs, _) = self.st.tyv(ct) {
                                     let cst = self.infer(cs)?;
                                     let ub = self.st.arr(cst, cs, st.from);
                                     if let Ok(u0) = self.fill(ub) {
@@ -425,7 +425,7 @@ impl Checker {
         }
         let cone = self.st.tm(Tm::Cone(b, false, sg.to_vec(), ta.to_vec(), h, cells));
         let ct = self.infer(cone)?;
-        let Ty::Arr(cb, cl, _) = self.st.tyd(ct).clone() else { return Err("cone is not a cell".into()) };
+        let Ty::Arr(cb, cl, _) = self.st.tyv(ct) else { return Err("cone is not a cell".into()) };
         let p = self.st.tm(Tm::Pi(b, sg.to_vec(), 0));
         let uw = self.st.arr(cb, p, cl);
         let unit = self.fill(uw)?;
@@ -512,7 +512,7 @@ impl Checker {
             match self.cong_head(b, ux, uy, xt, yt, from, to, c) {
                 Ok(h) => {
                     let ht = self.infer(h)?;
-                    if let Ty::Arr(_, s, t) = self.st.tyd(ht).clone() {
+                    if let Ty::Arr(_, s, t) = self.st.tyv(ht) {
                         let what = match which {
                             None if n > 1 => format!("all {} occurrences", n),
                             None => "its occurrence".to_string(),
@@ -535,7 +535,7 @@ impl Checker {
         match self.cong_nested(cur, sub, rep, c, fwd, 0) {
             Ok((cell, _, layers)) => {
                 let ct = self.infer(cell)?;
-                if let Ty::Arr(_, s, t) = self.st.tyd(ct).clone() {
+                if let Ty::Arr(_, s, t) = self.st.tyv(ct) {
                     return Ok(vec![(cell, s, t, format!("{} nested congruence heads (one per layer) at the first occurrence", layers))]);
                 }
                 Err("a nested congruence is not a cell".into())
@@ -652,7 +652,7 @@ impl Checker {
                     )))));
                 };
                 let ct = self.infer(c)?;
-                let Ty::Arr(_, cs, ctg) = self.st.tyd(ct).clone() else { return Ok((found, None)) };
+                let Ty::Arr(_, cs, ctg) = self.st.tyv(ct) else { return Ok((found, None)) };
                 let (c2, from, to) = if inverse {
                     let d = self.st.tm(Tm::Des(DesKind::L, c));
                     if let Err(e) = self.infer(d) {
@@ -682,7 +682,7 @@ impl Checker {
         for (sub, sol) in subs {
             let Some(c) = self.inst_lemma(lem, &sol) else { continue };
             let ct = self.infer(c)?;
-            let Ty::Arr(_, cs, ctg) = self.st.tyd(ct).clone() else { continue };
+            let Ty::Arr(_, cs, ctg) = self.st.tyv(ct) else { continue };
             let (c2, from, to) = if inverse {
                 let d = self.st.tm(Tm::Des(DesKind::L, c));
                 if let Err(e) = self.infer(d) {
@@ -782,7 +782,7 @@ impl Checker {
                     let g = self.st.close_tm(st.cell, &gv);
                     let lc = self.st.tm(Tm::LamC(bb, w, vec![g]));
                     let Ok(lt) = self.infer(lc) else { continue };
-                    let Ty::Arr(_, l1, l2) = self.st.tyd(lt).clone() else { continue };
+                    let Ty::Arr(_, l1, l2) = self.st.tyv(lt) else { continue };
                     if (target_side && l2 != lam) || (!target_side && l1 != lam) {
                         continue;
                     }
@@ -813,7 +813,7 @@ impl Checker {
                 // path passes through its object (for higher cells: the
                 // boundary between two vertical factors)
                 let unit_obj = if pp.is_empty() {
-                    match self.infer(pat).map(|t| self.st.tyd(t).clone()) {
+                    match self.infer(pat).map(|t| self.st.tyv(t)) {
                         Ok(Ty::Arr(_, x, _)) => Some(x),
                         _ => None,
                     }
@@ -826,17 +826,17 @@ impl Checker {
                         let mut ok = true;
                         if let Some(xo) = unit_obj {
                             let at = if i < pc.len() {
-                                match self.infer(pc[i]).map(|t| self.st.tyd(t).clone()) {
+                                match self.infer(pc[i]).map(|t| self.st.tyv(t)) {
                                     Ok(Ty::Arr(_, s0, _)) => s0,
                                     _ => continue,
                                 }
                             } else if let Some(&l) = pc.last() {
-                                match self.infer(l).map(|t| self.st.tyd(t).clone()) {
+                                match self.infer(l).map(|t| self.st.tyv(t)) {
                                     Ok(Ty::Arr(_, _, t0)) => t0,
                                     _ => continue,
                                 }
                             } else {
-                                match self.infer(cur).map(|t| self.st.tyd(t).clone()) {
+                                match self.infer(cur).map(|t| self.st.tyv(t)) {
                                     Ok(Ty::Arr(_, s0, _)) => s0,
                                     _ => continue,
                                 }
@@ -894,7 +894,7 @@ impl Checker {
                             // the vertical composite pre ; x ; suf, with the
                             // factors and their boundaries kept whole
                             let ct = self.infer(c2)?;
-                            let Ty::Arr(xty, cf, ctt) = self.st.tyd(ct).clone() else { continue };
+                            let Ty::Arr(xty, cf, ctt) = self.st.tyv(ct) else { continue };
                             let x = self.st.fresh_var("ξ", xty, Marks::default());
                             let y = self.st.fresh_var("υ", xty, Marks::default());
                             let (xt, yt) = (self.st.var(x), self.st.var(y));
@@ -910,7 +910,7 @@ impl Checker {
                             for &f in pre.iter().chain(suf.iter()).chain([cf, ctt].iter()) {
                                 coarse.insert(f);
                                 if let Ok(ft) = self.infer(f) {
-                                    if let Ty::Arr(_, a, b2) = self.st.tyd(ft).clone() {
+                                    if let Ty::Arr(_, a, b2) = self.st.tyv(ft) {
                                         coarse.insert(a);
                                         coarse.insert(b2);
                                     }
@@ -926,7 +926,7 @@ impl Checker {
                             }
                         };
                         let wt = self.infer(w)?;
-                        let Ty::Arr(_, w1, w2) = self.st.tyd(wt).clone() else { continue };
+                        let Ty::Arr(_, w1, w2) = self.st.tyv(wt) else { continue };
                         let pos = if pp.is_empty() {
                             format!("inserted at position {} of {}", i, pc.len())
                         } else {
@@ -1225,13 +1225,13 @@ impl Checker {
         for f in fs {
             coarse.insert(f);
             if let Ok(ft) = self.infer(f) {
-                if let Ty::Arr(_, a, b2) = self.st.tyd(ft).clone() {
+                if let Ty::Arr(_, a, b2) = self.st.tyv(ft) {
                     coarse.insert(a);
                     coarse.insert(b2);
                 }
             }
         }
-        if let Ty::Arr(_, a, b2) = self.st.tyd(b).clone() {
+        if let Ty::Arr(_, a, b2) = self.st.tyv(b) {
             coarse.insert(a);
             coarse.insert(b2);
         }
@@ -1263,7 +1263,7 @@ impl Checker {
         let n = c.len();
         let mut ends = vec![];
         for e in es {
-            ends.push(match self.st.tyd(e.ty).clone() {
+            ends.push(match self.st.tyv(e.ty) {
                 Ty::Star => None,
                 Ty::Arr(a, x, y) if a == self.st.star => {
                     match (self.st.tmd(x).clone(), self.st.tmd(y).clone()) {
@@ -1402,7 +1402,7 @@ impl Checker {
                             for &f in c.iter().chain([st.cell, c1[j], c2[j]].iter()) {
                                 coarse.insert(f);
                                 if let Ok(ft) = self.infer(f) {
-                                    if let Ty::Arr(_, a, b2) = self.st.tyd(ft).clone() {
+                                    if let Ty::Arr(_, a, b2) = self.st.tyv(ft) {
                                         coarse.insert(a);
                                         coarse.insert(b2);
                                     }
@@ -1420,7 +1420,7 @@ impl Checker {
         args.extend(m);
         let lc = self.st.tm(Tm::LamC(bb, w, args));
         let lt = self.infer(lc)?;
-        let Ty::Arr(_, l1, l2) = self.st.tyd(lt).clone() else { return Err("LamC is not a cell".into()) };
+        let Ty::Arr(_, l1, l2) = self.st.tyv(lt) else { return Err("LamC is not a cell".into()) };
         Ok((lc, l1, l2))
     }
 
@@ -1501,7 +1501,7 @@ impl Checker {
     /// `rw(c₁, …, cₙ)` at the goal `want`: the term, and the trace (one
     /// line per step, as a calc block).
     pub fn rewrite(&mut self, want: TyId, lemmas: &[Lemma]) -> R<(TmId, Vec<String>)> {
-        let (b, u, v) = match self.st.tyd(want).clone() {
+        let (b, u, v) = match self.st.tyv(want) {
             Ty::Arr(b, u, v) => (b, u, v),
             _ => return Err("rw needs a goal of an arrow type".into()),
         };

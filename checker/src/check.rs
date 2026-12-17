@@ -549,7 +549,7 @@ impl Checker {
 
     /// (inputs, output) of an operation type; None for a cell type or ⋆.
     pub fn op_parts(&self, t: TyId) -> Option<(Vec<TmId>, TmId)> {
-        match self.st.tyd(t).clone() {
+        match self.st.tyv(t) {
             Ty::Multi(ins, out) => Some((ins, out)),
             Ty::Arr(a, x, z) if a == self.st.star => Some((vec![x], z)),
             _ => None,
@@ -615,7 +615,17 @@ impl Checker {
                 Ok(self.st.multi(vec![], t))
             }
             Mm::Comp => self.infer_mcomp(a),
-            Mm::Lst => Err("lst(W₁, …, W_k) is only the apex of Λ or β (S77(p))".into()),
+            // S1′: the list object ⟪W₁, …, W_k⟫ (k ≠ 1) is an object, and a
+            // multimap (W₁, …, W_k ▸ Z) is a map out of it (BrepGB's ⟪–⟫)
+            Mm::Lst => {
+                if a.len() == 1 {
+                    return Err("lst(W) of one item is W itself; write W".into());
+                }
+                for x in a.iter() {
+                    self.obj(*x)?;
+                }
+                Ok(self.st.star)
+            }
             Mm::Glue => {
                 self.desc_datum(a)?;
                 Ok(self.st.star)
@@ -845,7 +855,7 @@ impl Checker {
         let gt = self.gens_tm(b)?;
         for j in 1..es.len() {
             let ty = self.st.open_ty(es[j].ty, &gt);
-            let src = match self.st.tyd(ty).clone() {
+            let src = match self.st.tyv(ty) {
                 Ty::Arr(st, x, _) if st == self.st.star && !self.st.mentions_var(x, &gens) => x,
                 _ => return Err("DESC₀ in this slice: S must be a discrete colimit μ(X, i_j : A_j → X) with fixed A_j (diagrams with arrows: not yet)".into()),
             };
@@ -882,7 +892,7 @@ impl Checker {
         };
         let gt = self.gens_tm(b)?;
         let ty = self.st.open_ty(es[j + 1].ty, &gt);
-        let src = match self.st.tyd(ty).clone() {
+        let src = match self.st.tyv(ty) {
             Ty::Arr(_, x, _) => x,
             _ => unreachable!(),
         };
@@ -1096,7 +1106,7 @@ impl Checker {
             None => {
                 // Q2.3 option C: say when the reversed type would be accepted
                 let mut hint = String::new();
-                if let Ty::Arr(a, t, u) = self.st.tyd(hd.ty).clone() {
+                if let Ty::Arr(a, t, u) = self.st.tyv(hd.ty) {
                     let rty = self.st.arr(a, u, t);
                     let rh = self.st.heads.intern(Head { ctx: hd.ctx, ty: rty });
                     if let Ok(Some(_)) = self.gray.side(&self.st, rh) {
@@ -1187,7 +1197,7 @@ impl Checker {
     // Typing.
 
     pub fn check_ty(&mut self, t: TyId) -> R<()> {
-        match self.st.tyd(t).clone() {
+        match self.st.tyv(t) {
             Ty::Multi(ins, out) => { for x in ins.iter().chain(std::iter::once(&out)) { if self.infer(*x)? != self.st.star { return Err(format!("{} is not an object", self.pp(*x))); } } Ok(()) }
             Ty::Star => Ok(()),
             Ty::Arr(a, s, u) => {
@@ -1329,11 +1339,11 @@ impl Checker {
                         }
                         let es = self.st.ctxs.get(c).clone();
                         let e = es.get(g as usize).ok_or("leg index out of range")?;
-                        match self.st.tyd(e.ty).clone() {
+                        match self.st.tyv(e.ty) {
                             Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                             Ty::Star => Ok(self.map_ty(o, th[g as usize])),
                             Ty::Arr(a, u, v) if a != self.st.star => {
-                                let x = match self.st.tyd(a).clone() {
+                                let x = match self.st.tyv(a) {
                                     Ty::Arr(_, x, _) => self.lvl_idx(x)?,
                                     _ => unreachable!(),
                                 };
@@ -1384,26 +1394,23 @@ impl Checker {
                     Brep::Mu(_) => {
                         let a = self.check_model(b, &m)?;
                         let pi = self.st.tm(Tm::Pi(b, m.clone(), 0));
-                        // S77(p): over a list apex Λc is a multimap, and
-                        // β's composite is the planar substitution π ∘ Λc
-                        let l = if self.is_lst(w) { self.mm(Mm::Comp, vec![pi, lam]) } else { self.comp(lam, pi)? };
+                        // S77(p): over a list apex Λc is a multimap, i.e. a
+                        // map out of the list object (S1′)
+                        let l = self.comp(lam, pi)?;
                         let r = self.st.open_tm(c[0], &m);
                         (self.map_ty(w, a), l, r)
                     }
                     Brep::Lim(ctx, th) => {
                         let es = self.st.ctxs.get(ctx).clone();
                         let e = es.get(g as usize).ok_or("β component out of range")?;
-                        match self.st.tyd(e.ty).clone() {
+                        match self.st.tyv(e.ty) {
                             Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                             Ty::Star => {
                                 let px = self.st.tm(Tm::Pi(b, vec![], g));
-                                let l = if self.is_lst(w) { self.mm(Mm::Comp, vec![px, lam]) } else { self.comp(lam, px)? };
+                                let l = self.comp(lam, px)?;
                                 (self.map_ty(w, th[g as usize]), l, c[g as usize])
                             }
                             Ty::Arr(_, x, y) => {
-                                if self.is_lst(w) {
-                                    return Err("β at an arrow with a list apex is not in this slice (S77(p))".into());
-                                }
                                 let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
                                 let pf = self.st.tm(Tm::Pi(b, vec![], g));
                                 let px = self.st.tm(Tm::Pi(b, vec![], xi));
@@ -1449,9 +1456,6 @@ impl Checker {
                 Ok(if inv { self.st.arr(tl, r, l) } else { self.st.arr(tl, l, r) })
             }
             Tm::BetaCL(b, inv, w, c, g) => {
-                if self.is_lst(w) {
-                    return Err("β on cells with a list apex is not in this slice (S77(p))".into());
-                }
                 // β on a 2-cell between cones of a limit, at an object entry g
                 // (S74(a)): the cylinder of the component m_g along β,
                 //   (Λm ▹ π_g) · β_{c'}(g)  ⇛  β_c(g) · m_g,
@@ -1489,15 +1493,9 @@ impl Checker {
                     return Err("β, η and Λ on cells over a limit with a 2-dimensional diagram are not in this slice (K8; formation, cones and legs are)".into());
                 }
                 let tf = self.infer(f)?;
-                // S77(p): η of a multimap f : (W₁, …, W_k ▸ ∀Δ) is η at the
-                // list apex lst(W₁, …, W_k) (Agda: kEta at the object ⟪…⟫)
-                let (w, o, lst_apex) = match self.st.tyd(tf).clone() {
-                    Ty::Multi(ins, o) if ins.len() != 1 => (self.st.tm(Tm::MM(Mm::Lst, ins)), o, true),
-                    _ => {
-                        let (_, w, o) = self.arr_parts(tf, "η's argument")?;
-                        (w, o, false)
-                    }
-                };
+                // S77(p): a multimap f : (W₁, …, W_k ▸ ∀Δ) is a map out of the
+                // list object lst(W₁, …, W_k), so its η is η at that apex
+                let (_, w, o) = self.arr_parts(tf, "η's argument")?;
                 if o != self.st.tm(Tm::Obj(b)) {
                     return Err("η's argument must be a map into the BREP object".into());
                 }
@@ -1506,7 +1504,7 @@ impl Checker {
                         let gens = self.brep_gens[&b].clone();
                         let gt = self.gens_tm(b)?;
                         let pv = self.st.tm(Tm::Pi(b, gt, 0));
-                        let c = if lst_apex { self.mm(Mm::Comp, vec![pv, f]) } else { self.comp(f, pv)? };
+                        let c = self.comp(f, pv)?;
                         let c = self.st.close_tm(c, &gens);
                         self.st.tm(Tm::Lam(b, w, vec![c]))
                     }
@@ -1515,11 +1513,9 @@ impl Checker {
                         let mut cone = vec![];
                         for (j, e) in es.iter().enumerate() {
                             let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
-                            match self.st.tyd(e.ty).clone() {
+                            match self.st.tyv(e.ty) {
                                 Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
-                                Ty::Star if lst_apex => cone.push(self.mm(Mm::Comp, vec![pj, f])),
                                 Ty::Star => cone.push(self.comp(f, pj)?),
-                                Ty::Arr(..) if lst_apex => return Err("η of a multimap into a limit with arrows is not in this slice (S77(p))".into()),
                                 Ty::Arr(_, x, _) => {
                                     let xi = self.lvl_idx(x)?;
                                     let px = self.st.tm(Tm::Pi(b, vec![], xi));
@@ -1557,7 +1553,7 @@ impl Checker {
                 let xv = self.brep_gens[&b][0];
                 for j in 1..delta.len() {
                     let opened = self.st.open_ty(delta[j].ty, &gt);
-                    let (ba, x, y) = match self.st.tyd(opened).clone() {
+                    let (ba, x, y) = match self.st.tyv(opened) {
                         Ty::Multi(ins, out) => {
                             // S77(p), spec §9.3 E2: a multimap operation
                             // m : (S₁, …, S_k ▸ X) has the structure cell
@@ -1575,7 +1571,7 @@ impl Checker {
                                 ins_a.push(self.st.subst_tm(si, &ma, &mut HashMap::new()));
                                 acts.push(self.src_action(si, xv, a, bb, h)?);
                             }
-                            let l = self.mm(Mm::Comp, vec![h, sg[j]]);
+                            let l = self.comp(sg[j], h)?;
                             let r = if acts.is_empty() {
                                 ta[j]
                             } else {
@@ -1626,7 +1622,7 @@ impl Checker {
                         // c_l : (σ_l ▹ h) ; c_y ⇛ c_x ; τ_l   (S(h) ◃ τ_l if the source mentions X).
                         // S74: an end may be a projection π_k of the source S;
                         // its structure cell is β⁻¹ of S(h) at k: π_k ; h ⇒ S(h) ; π_k
-                        let src = match self.st.tyd(ba).clone() {
+                        let src = match self.st.tyv(ba) {
                             Ty::Arr(a0, src, _) if a0 == self.st.star => src,
                             _ => return Err(format!(
                                 "cone: cell variable {} sits over cells; model morphisms at dimension ≥ 3 cell variables are not in this slice",
@@ -1736,9 +1732,6 @@ impl Checker {
             }
             Tm::LamC(b, w, c) => {
                 self.check_brep(b)?;
-                if self.is_lst(w) {
-                    return Err("Λ on cells with a list apex is not in this slice (S77(p))".into());
-                }
                 if self.lim_dim2(b) {
                     return Err("β, η and Λ on cells over a limit with a 2-dimensional diagram are not in this slice (K8; formation, cones and legs are)".into());
                 }
@@ -1771,7 +1764,7 @@ impl Checker {
                         self.infer(l2)?;
                         for (j, e) in es.iter().enumerate() {
                             let got = self.infer(m[j])?;
-                            let exp = match self.st.tyd(e.ty).clone() {
+                            let exp = match self.st.tyv(e.ty) {
                                 Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                                 Ty::Star => {
                                     let base = self.map_ty(w, th[j]);
@@ -1816,7 +1809,7 @@ impl Checker {
     /// ConeT.cone). Returns its source and target object indices.
     fn diag_path(&self, es: &[Entry], u: TmId) -> R<(u32, u32)> {
         match self.st.tmd(u).clone() {
-            Tm::Lvl(i) => match self.st.tyd(es[i as usize].ty).clone() {
+            Tm::Lvl(i) => match self.st.tyv(es[i as usize].ty) {
                 Ty::Arr(a, x, y) if a == self.st.star => Ok((self.lvl_idx(x)?, self.lvl_idx(y)?)),
                 _ => Err("a 2-cell of a diagram must go between paths of arrows".into()),
             },
@@ -1905,7 +1898,7 @@ impl Checker {
             false
         };
         for (j, e) in es.iter().enumerate() {
-            match self.st.tyd(e.ty).clone() {
+            match self.st.tyv(e.ty) {
                 Ty::Multi(..) => {}
                 Ty::Star => n[0] += 1,
                 Ty::Arr(a, u, v) => {
@@ -1995,14 +1988,11 @@ impl Checker {
             return Err(format!("a cone over this diagram has {} components, got {}", es.len(), c.len()));
         }
         for (j, e) in es.iter().enumerate() {
-            let exp = match self.st.tyd(e.ty).clone() {
+            let exp = match self.st.tyv(e.ty) {
                 Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                 Ty::Star => self.map_ty(w, th[j]),
                 Ty::Arr(a, u, v) if a != self.st.star => {
-                    if self.is_lst(w) {
-                        return Err("a cone with a list apex over a diagram with 2-cells is not in this slice (S77(p))".into());
-                    }
-                    let x = match self.st.tyd(a).clone() {
+                    let x = match self.st.tyv(a) {
                         Ty::Arr(_, x, _) => self.lvl_idx(x)?,
                         _ => unreachable!(),
                     };
@@ -2010,13 +2000,7 @@ impl Checker {
                 }
                 Ty::Arr(_, x, y) => {
                     let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
-                    // S77(p): over a list apex c_x is a multimap, and its
-                    // composite with θ_j is the planar substitution θ_j ∘ c_x
-                    let r = if self.is_lst(w) {
-                        self.mm(Mm::Comp, vec![th[j], c[xi as usize]])
-                    } else {
-                        self.comp(c[xi as usize], th[j])?
-                    };
+                    let r = self.comp(c[xi as usize], th[j])?;
                     let base = self.map_ty(w, th[yi as usize]);
                     self.st.arr(base, c[yi as usize], r)
                 }
@@ -2043,7 +2027,7 @@ impl Checker {
             Brep::Lim(c, th) => {
                 let es = self.st.ctxs.get(c).clone();
                 for e in &es {
-                    match self.st.tyd(e.ty).clone() {
+                    match self.st.tyv(e.ty) {
                         Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                         Ty::Star => {
                             if !e.marks.is_empty() {
@@ -2051,7 +2035,7 @@ impl Checker {
                             }
                         }
                         Ty::Arr(a, u, v) if a != self.st.star => {
-                            let (x, y) = match self.st.tyd(a).clone() {
+                            let (x, y) = match self.st.tyv(a) {
                                 Ty::Arr(a0, x, y) if a0 == self.st.star => (x, y),
                                 _ => return Err("this checker's limits are over diagrams of dimension ≤ 2 (ledger B5, B22)".into()),
                             };
@@ -2146,7 +2130,7 @@ impl Checker {
                 }
                 es.iter().skip(1).all(|e| {
                     let t = self.st.open_ty(e.ty, &igt);
-                    match self.st.tyd(t).clone() {
+                    match self.st.tyv(t) {
                         Ty::Arr(a0, src, tgt) if a0 == self.st.star && tgt == igt[0] => self.positive_src(gens, x, src),
                         _ => !self.ty_mentions(t, gens),
                     }
@@ -2174,7 +2158,7 @@ impl Checker {
             return Err("an operation of Δ may be marked inv only".into());
         }
         let x = gtm[0];
-        match self.st.tyd(ty).clone() {
+        match self.st.tyv(ty) {
             // S77(p), spec §9.3 E2: a multimap operation (S₁, …, S_k ▸ X)
             // with every S_i a source
             Ty::Multi(ins, out) => {
@@ -2198,7 +2182,7 @@ impl Checker {
                 Ok(())
             }
             Ty::Arr(a, s, t) => {
-                if let Ty::Arr(a0, src, tgt) = self.st.tyd(a).clone() {
+                if let Ty::Arr(a0, src, tgt) = self.st.tyv(a) {
                     if a0 == self.st.star && tgt == x && !self.st.mentions_var(src, gens) && gtm.contains(&s) && gtm.contains(&t) {
                         return Ok(());
                     }
@@ -2226,13 +2210,13 @@ impl Checker {
                             let es = self.st.ctxs.get(c).clone();
                             let higher = es[j1 as usize].ty != self.st.star && es[j1 as usize].ty == es[j2 as usize].ty;
                             let mut b0 = a;
-                            while let Ty::Arr(bb, _, _) = self.st.tyd(b0).clone() {
+                            while let Ty::Arr(bb, _, _) = self.st.tyv(b0) {
                                 if bb == self.st.star {
                                     break;
                                 }
                                 b0 = bb;
                             }
-                            let over = matches!(self.st.tyd(b0).clone(), Ty::Arr(a0, s0, t0) if a0 == self.st.star && s0 == src && t0 == x);
+                            let over = matches!(self.st.tyv(b0), Ty::Arr(a0, s0, t0) if a0 == self.st.star && s0 == src && t0 == x);
                             if higher && over && self.st.mentions_var(src, gens) && self.positive_src(gens, x, src) {
                                 return Ok(());
                             }
@@ -2245,13 +2229,13 @@ impl Checker {
                 // Γ, Δ (the telescope check typed them), as Agda's INIT
                 // positivity has it
                 let mut b0 = a;
-                while let Ty::Arr(bb, _, _) = self.st.tyd(b0).clone() {
+                while let Ty::Arr(bb, _, _) = self.st.tyv(b0) {
                     if bb == self.st.star {
                         break;
                     }
                     b0 = bb;
                 }
-                if let Ty::Arr(a0, src, tgt) = self.st.tyd(b0).clone() {
+                if let Ty::Arr(a0, src, tgt) = self.st.tyv(b0) {
                     if a0 == self.st.star && tgt == x && (src == x || !self.st.mentions_var(src, gens) || self.positive_src(gens, x, src)) {
                         return Ok(());
                     }
@@ -2264,7 +2248,7 @@ impl Checker {
 
     /// Is t an identity (of any level) on X: id(X), id(id(X)), …?
     fn ty_mentions(&mut self, t: TyId, vs: &[VarId]) -> bool {
-        match self.st.tyd(t).clone() {
+        match self.st.tyv(t) {
             Ty::Star => false,
             Ty::Arr(b, x, y) => self.ty_mentions(b, vs) || self.st.mentions_var(x, vs) || self.st.mentions_var(y, vs),
             Ty::Multi(ins, out) => ins.iter().any(|&i| self.st.mentions_var(i, vs)) || self.st.mentions_var(out, vs),
@@ -2290,7 +2274,7 @@ impl Checker {
     fn cell_end(&mut self, gens: &[VarId], gtm: &[TmId], src: TmId, x: TmId, e: TmId) -> Option<usize> {
         if let Some(k) = gtm.iter().position(|g| *g == e) {
             if k >= 1 {
-                if let Ty::Arr(a0, s0, t0) = self.st.tyd(self.st.vars[gens[k] as usize].ty).clone() {
+                if let Ty::Arr(a0, s0, t0) = self.st.tyv(self.st.vars[gens[k] as usize].ty) {
                     if a0 == self.st.star && s0 == src && t0 == x {
                         return Some(k);
                     }
@@ -2356,7 +2340,7 @@ impl Checker {
             if e.ty == star || !self.st.mentions_var(th[j], &[xv]) {
                 continue;
             }
-            let one = matches!(self.st.tyd(e.ty).clone(), Ty::Arr(a0, _, _) if a0 == star);
+            let one = matches!(self.st.tyv(e.ty), Ty::Arr(a0, _, _) if a0 == star);
             if !one || th[j] != idx {
                 return Err("cone: the action of a source whose diagram cells above dimension 1 mention X (P₃(X): ‖A‖₁), or whose arrows mention X other than as X's identity, is not in this slice".into());
             }
@@ -2371,7 +2355,7 @@ impl Checker {
                 // at an identity arrow f : x → y of X, with π_f : π_y ⇒ π_x ; id(A):
                 //   c_f := ((π_f ▹ h) ; (ru(π_x) ▹ h)) ; ru'(π_x ; h)
                 //        : π_y ; h ⇒ (π_x ; h) ; id(B)
-                let xi = match self.st.tyd(e.ty).clone() {
+                let xi = match self.st.tyv(e.ty) {
                     Ty::Arr(_, x, _) => self.lvl_idx(x)?,
                     _ => unreachable!(),
                 };
@@ -2415,7 +2399,7 @@ impl Checker {
                 let f = self.src_action(args[1], xv, a, bb, h)?;
                 let sa = sub(self, args[1], a);
                 let ev = self.mm(Mm::EvL, vec![args[0], sa]);
-                let m = self.mm(Mm::Comp, vec![f, ev]);
+                let m = self.comp(ev, f)?;
                 self.mm(Mm::CutC(Row::L), vec![m])
             }
             _ => {
@@ -2423,7 +2407,7 @@ impl Checker {
                 let f = self.src_action(args[0], xv, a, bb, h)?;
                 let sa = sub(self, args[0], a);
                 let ev = self.mm(Mm::EvR, vec![args[1], sa]);
-                let m = self.mm(Mm::Comp, vec![f, ev]);
+                let m = self.comp(ev, f)?;
                 self.mm(Mm::CutC(Row::R), vec![m])
             }
         };
@@ -2461,13 +2445,13 @@ impl Checker {
         for j in 1..es.len() {
             // S_j(X, M(B)) with X still free
             let tj = self.st.open_ty(es[j].ty, &[mbt]);
-            let (src_x, _) = match self.st.tyd(tj).clone() {
+            let (src_x, _) = match self.st.tyv(tj) {
                 Ty::Arr(a0, sx, t0) if a0 == self.st.star => (sx, t0),
                 _ => return Err("cone: a colimit source with cell constructors is not in this slice".into()),
             };
             // M(B)'s generic operation j
             let tjb = self.st.open_ty(esb[j].ty, &gtb);
-            let sy = match self.st.tyd(tjb).clone() {
+            let sy = match self.st.tyv(tjb) {
                 Ty::Arr(_, sy, _) => sy,
                 _ => unreachable!(),
             };
@@ -2480,7 +2464,7 @@ impl Checker {
             };
             let body = self.st.close_tm(body, &gvb);
             let wj = self.st.open_ty(esb[j].ty, &[mbt]);
-            let w = match self.st.tyd(wj).clone() {
+            let w = match self.st.tyv(wj) {
                 Ty::Arr(_, w, _) => w,
                 _ => unreachable!(),
             };
@@ -2505,7 +2489,7 @@ impl Checker {
     pub(crate) fn op_source(&mut self, b: BrepId, ty: TyId) -> R<(bool, TmId)> {
         let gt = self.gens_tm(b)?;
         let t = self.st.open_ty(ty, &gt);
-        match self.st.tyd(t).clone() {
+        match self.st.tyv(t) {
             Ty::Arr(a, s, _) if a == self.st.star => Ok((s == gt[0], s)),
             _ => Err("the cone rule is for Δ with operations only (cell variables: ledger S52(b3))".into()),
         }
@@ -2793,7 +2777,7 @@ impl Checker {
             }
             let Tm::Cm(Cmp::Full(ms), _, Some(c)) = self.st.tmd(f).clone() else { continue };
             let Ok(tp) = self.infer(p) else { continue };
-            if !matches!(self.st.tyd(tp).clone(), Ty::Arr(a0, s0, _) if a0 == self.st.star && s0 == top) {
+            if !matches!(self.st.tyv(tp), Ty::Arr(a0, s0, _) if a0 == self.st.star && s0 == top) {
                 continue;
             }
             if self.st.open_tm(c, &[p]) == t {
@@ -2907,7 +2891,7 @@ impl Checker {
                         let mut ok = true;
                         let gens = self.brep_gens[&b].clone();
                         for e in es.iter().skip(1) {
-                            match self.st.tyd(e.ty).clone() {
+                            match self.st.tyv(e.ty) {
                                 Ty::Arr(a, s, _) if a == self.st.star => {
                                     if let Tm::BVar(0, 0) = self.st.tmd(s) {
                                         continue;
@@ -3095,16 +3079,16 @@ impl Checker {
             // only a cell over a limit of 2m entries can be the filler over
             // P_m(X): build that P_m alone
             let ty = self.st.vars[*v as usize].ty;
-            let m = match self.st.tyd(ty).clone() {
+            let m = match self.st.tyv(ty) {
                 Ty::Arr(base, _, _) => {
                     let mut b0 = base;
-                    while let Ty::Arr(bb, _, _) = self.st.tyd(b0).clone() {
+                    while let Ty::Arr(bb, _, _) = self.st.tyv(b0) {
                         if bb == self.st.star {
                             break;
                         }
                         b0 = bb;
                     }
-                    match self.st.tyd(b0).clone() {
+                    match self.st.tyv(b0) {
                         Ty::Arr(a0, s0, _) if a0 == self.st.star => match self.st.tmd(s0).clone() {
                             Tm::Obj(lb) => match self.st.breps.get(lb).clone() {
                                 Brep::Lim(c, _) => self.st.ctxs.get(c).len() / 2,
@@ -3265,12 +3249,12 @@ impl Checker {
         let d = self.st.ty_dim(ty);
         let mut a = ty;
         let mut tgt = None;
-        while let Ty::Arr(b, _, u) = self.st.tyd(a).clone() {
+        while let Ty::Arr(b, _, u) = self.st.tyv(a) {
             tgt = Some(u);
             a = b;
         }
         // a cell over a multimap type: its 0-target is the multimap's output
-        if let Ty::Multi(_, out) = self.st.tyd(a).clone() {
+        if let Ty::Multi(_, out) = self.st.tyv(a) {
             tgt = Some(out);
         }
         Ok((d.saturating_sub(1), tgt))

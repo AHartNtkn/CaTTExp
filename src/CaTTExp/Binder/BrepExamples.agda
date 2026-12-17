@@ -42,7 +42,7 @@ open Signature 𝕊
 open import CaTTExp.Binder.Typing 𝕊
 open import CaTTExp.Binder.CheckWith 𝕊 cattSide varMark
 open BrepConstruction NK BF (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) _==BF_ ==BF-sound
-       (λ x → x) (λ _ → true) coneShape limBF
+       (λ x → x) (λ _ → true) coneShape (limSrcO (λ x → x) limBF)
   using (tag; comp; allTm; legTm; lamOf; morPre2; shiftTel)
 
 ok : ∀ {a} {A : Set a} → Maybe A → Bool
@@ -281,7 +281,7 @@ _ = refl
 -- cell over z, the coherence over (x, y, f) of the shape's type.
 
 open BrepConstruction NK BF (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) _==BF_ ==BF-sound
-       (λ x → x) (λ _ → true) coneShape limBF
+       (λ x → x) (λ _ → true) coneShape (limSrcO (λ x → x) limBF)
   using (cellTy)
 
 idT : Tm → Tm

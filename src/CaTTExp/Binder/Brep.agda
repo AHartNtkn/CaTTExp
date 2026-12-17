@@ -193,6 +193,38 @@ badΘ : P.Ctx
 badΘ = P.ε P.▸ P.arr P.⋆ (P.var 0) (P.var 0)
 
 ------------------------------------------------------------------------
+-- Operation sources beyond the sorts (spec §9.3; ledger S77(k), S77(m)).
+-- A former set may propose that a former is a lim (its diagram), a
+-- list ⟪–⟫ of k objects, or a cotensor (left P\S or right S/P); the
+-- builders give the formers the source action needs (the list, the
+-- slot action ⟪L, –, R⟫, residual BREP's ∀, Λ (cut) and leg at the
+-- shapes [(1,0)] and [(0,1)]). Every proposal is confirmed by `_==B_`
+-- against the builder before it is used, so a wrong oracle can only
+-- reject.
+
+record SrcO (B : Set) : Set where
+  field
+    lim?    : B → Maybe P.Ctx
+    lst?    : B → Maybe Nat
+    res?    : B → Maybe Bool
+    lstB    : Nat → B
+    slotB   : Nat → Nat → Nat → B
+    resAllB : Bool → B
+    resLamB : Bool → B
+    resLegB : Bool → B
+
+-- Only lims (with `λ _ → nothing`: INIT's sources only).
+limSrcO : ∀ {B : Set} → (BF → B) → (B → Maybe P.Ctx) → SrcO B
+limSrcO inj l = record
+  { lim? = l ; lst? = λ _ → nothing ; res? = λ _ → nothing
+  ; lstB = λ _ → bad ; slotB = λ _ _ _ → bad
+  ; resAllB = λ _ → bad ; resLamB = λ _ → bad ; resLegB = λ _ → bad }
+  where bad = inj (brep kAll badΘ)
+
+noSrcO : ∀ {B : Set} → (BF → B) → SrcO B
+noSrcO inj = limSrcO inj (λ _ → nothing)
+
+------------------------------------------------------------------------
 -- The construction, over constants K (with a test for ⊤) and any set B
 -- of formers into which BREP's inject.
 
@@ -200,8 +232,9 @@ module BrepConstruction (K B : Set)
   (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l)
   (_==B_ : B → B → Bool) (==B-sound : ∀ b c → T (b ==B c) → b ≡ c)
   (inj : BF → B) (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx)
-  (lim? : B → Maybe P.Ctx) where
+  (src : SrcO B) where
 
+  open SrcO src
   open Syntax K B
   open PureEmb K B
 
@@ -504,9 +537,15 @@ module BrepConstruction (K B : Set)
   isSortAt d m (bvar e j) = (e ==ℕ d) ∧ (j <ℕ m)
   isSortAt d m _          = false
 
+  -- S77(m) widens the class to spec §9.3's: besides finite limits, a
+  -- source may be a colimit (an initial model μ(Y, o_j : S_j → Y, …)
+  -- at pt, X a parameter: each S_j again a source, other entries free
+  -- of Δ; U ⊗ V is the μ with one operation from the list ⟪U, V⟫), a
+  -- list ⟪S₁ … S_k⟫ of sources, or a cotensor P\S, S/P by an object P
+  -- free of Δ.
   mutual
     srcK : Nat → Nat → Tm → Bool
-    srcK d m S = (isSortAt d m S ∨ not (mTm d S)) ∨ limSrc d m S
+    srcK d m S = (isSortAt d m S ∨ not (mTm d S)) ∨ (limSrc d m S ∨ (muSrc d m S ∨ (lstSrc d m S ∨ resSrc d m S)))
 
     limSrc : Nat → Nat → Tm → Bool
     limSrc d m (bnd b zero Tel ⟨⟩) with lim? b
@@ -532,6 +571,53 @@ module BrepConstruction (K B : Set)
     cohSub : Nat → Nat → Sub → Bool
     cohSub d m ⟨⟩       = true
     cohSub d m (γ ,ₛ t) = cohSub d m γ ∧ (isSortAt d m t ∨ natK d m t)
+
+    -- A colimit: ∀ at pt over Δ′ = (Y : ⋆, …) ▸ tag ⋆ Y with one sort.
+    muSrc : Nat → Nat → Tm → Bool
+    muSrc d m (bnd b zero Tel ⟨⟩) with lim? b
+    ... | just Θ′ = ((b ==B inj (brep kAll Θ′)) ∧ isPt Θ′) ∧ muTel d m Tel
+    ... | nothing = false
+    muSrc d m _ = false
+
+    muTel : Nat → Nat → Ctx → Bool
+    muTel d m (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (bvar zero zero)) = muEnts d m Δ′
+    muTel d m _ = false
+
+    -- Entries of Δ′: the sort first, then operations into Y whose
+    -- sources are sources (in X; Y is Δ′'s own positivity), anything
+    -- else free of Δ.
+    muEnts : Nat → Nat → Ctx → Bool
+    muEnts d m ε                                    = false
+    muEnts d m (ε ▸[ _ ] ⋆)                         = true
+    muEnts d m ((_ ▸[ _ ] _) ▸[ _ ] ⋆)              = false
+    muEnts d m (Δ′ ▸[ _ ] arr ⋆ w (bvar zero zero)) = muEnts d m Δ′ ∧ srcK (suc d) m w
+    muEnts d m (Δ′ ▸[ _ ] A)                        = muEnts d m Δ′ ∧ not (mTy (suc d) A)
+
+    -- A list ⟪S₁ … S_k⟫ (its items are arguments, at the same depth).
+    lstSrc : Nat → Nat → Tm → Bool
+    lstSrc d m (bnd b zero Tel ts) with lst? b
+    ... | just k = (b ==B lstB k) ∧ lstBody d m Tel ts
+    ... | nothing = false
+    lstSrc d m _ = false
+
+    lstBody : Nat → Nat → Ctx → Sub → Bool
+    lstBody d m ε ts = srcSub d m ts
+    lstBody d m _ ts = false
+
+    srcSub : Nat → Nat → Sub → Bool
+    srcSub d m ⟨⟩       = true
+    srcSub d m (ts ,ₛ t) = srcSub d m ts ∧ srcK d m t
+
+    -- A cotensor, its telescope tag ⋆ P ▸ tag ⋆ S (both shapes).
+    resSrc : Nat → Nat → Tm → Bool
+    resSrc d m (bnd b zero Tel ts) with res? b
+    ... | just l = (b ==B resAllB l) ∧ resBody d m Tel ts
+    ... | nothing = false
+    resSrc d m _ = false
+
+    resBody : Nat → Nat → Ctx → Sub → Bool
+    resBody d m ((ε ▸[ _ ] arr ⋆ p _) ▸[ _ ] arr ⋆ c _) ⟨⟩ = not (mTm (suc d) p) ∧ srcK (suc d) m c
+    resBody d m _ _ = false
 
   okBaseK : Nat → Maybe (Tm × Tm) → Bool
   okBaseK m nothing        = false
@@ -585,18 +671,6 @@ module BrepConstruction (K B : Set)
   ... | nothing = nothing
   limOcc _ = nothing
 
-  mutual
-    actOK : Nat → Nat → Tm → Bool
-    actOK d m S@(bnd b zero Tel ⟨⟩) = is-just (limOcc S) ∧ actTel d m Tel
-    actOK d m _                     = false
-
-    actTel : Nat → Nat → Ctx → Bool
-    actTel d m ε                                = true
-    actTel d m (Tel ▸[ _ ] arr ⋆ t _)           =
-      actTel d m Tel ∧ ((isSortAt (suc d) m t ∨ not (mTm (suc d) t)) ∨ actOK (suc d) m t)
-    actTel d m (Tel ▸[ _ ] arr (arr _ _ _) t _) = actTel d m Tel ∧ not (mTm (suc d) t)
-    actTel d m (Tel ▸[ _ ] ⋆)                   = false
-
   tagTm : Ty → Tm
   tagTm (arr _ t _) = t
   tagTm ⋆           = Cy.junk
@@ -609,41 +683,236 @@ module BrepConstruction (K B : Set)
   telOf (bnd _ _ Tel _) = Tel
   telOf _               = ε
 
+  -- Lowering by one binder (the inverse of shTm on terms that do not
+  -- mention the binder's own variables, bvar c _).
+  mutual
+    lowTm : Nat → Tm → Tm
+    lowTm c (var i)       = var i
+    lowTm c (bvar e j)    = if e <ℕ c then bvar e j else bvar (e ∸ 1) j
+    lowTm c (coh Γ A σ)   = coh Γ A (lowSub c σ)
+    lowTm c (cst k)       = cst k
+    lowTm c (bnd b y Δ σ) = bnd b y (lowTel (suc c) Δ) (lowSub c σ)
+
+    lowTy : Nat → Ty → Ty
+    lowTy c ⋆           = ⋆
+    lowTy c (arr A t u) = arr (lowTy c A) (lowTm c t) (lowTm c u)
+
+    lowTel : Nat → Ctx → Ctx
+    lowTel c ε             = ε
+    lowTel c (Δ ▸[ ms ] A) = lowTel c Δ ▸[ ms ] lowTy c A
+
+    lowSub : Nat → Sub → Sub
+    lowSub c ⟨⟩       = ⟨⟩
+    lowSub c (σ ,ₛ t) = lowSub c σ ,ₛ lowTm c t
+
+  dropθ : Ctx → Ctx
+  dropθ (Δ ▸[ _ ] _) = Δ
+  dropθ ε            = ε
+
+  resC : Tm → Tm
+  resC (bnd _ _ (_ ▸[ _ ] arr _ c _) _) = c
+  resC _                                 = Cy.junk
+
+  isNilL : List Tm → Bool
+  isNilL [] = true
+  isNilL _  = false
+
+  -- ⟪xs⟫ with ⟪x⟫ := x (BrepMM's lstT).
+  lstK : List Tm → Tm
+  lstK (x ∷ []) = x
+  lstK xs       = bnd (lstB (lengthL xs)) 0 ε ⟪ xs ⟫
+
+  -- A cotensor's evaluation inputs: (P, P\S) or (S/P, P).
+  lstK2 : Bool → Tm → Tm → Tm
+  lstK2 true  p r = lstK (p ∷ r ∷ [])
+  lstK2 false p r = lstK (r ∷ p ∷ [])
+
+  -- A confirmed colimit (∀ at pt): its telescope Δ′ ▸ tag ⋆ Y.
+  muOcc : Tm → Maybe Ctx
+  muOcc (bnd b zero Tel ⟨⟩) with lim? b
+  ... | just Θ′ = if ((b ==B inj (brep kAll Θ′)) ∧ isPt Θ′) ∧ muShape Tel then just Tel else nothing
+    where
+    muShape : Ctx → Bool
+    muShape (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (bvar zero zero)) = 1 <ℕ suc (len Δ′)
+    muShape _ = false
+  ... | nothing = nothing
+  muOcc _ = nothing
+
+  -- A confirmed list: its items.
+  lstOcc : Tm → Maybe Sub
+  lstOcc (bnd b zero ε ts) with lst? b
+  ... | just k = if b ==B lstB k then just ts else nothing
+  ... | nothing = nothing
+  lstOcc _ = nothing
+
+  -- A confirmed cotensor: left or right, P and S.
+  resOcc : Tm → Maybe (Bool × (Tm × Tm))
+  resOcc (bnd b zero ((ε ▸[ _ ] arr ⋆ p _) ▸[ _ ] arr ⋆ c _) ⟨⟩) with res? b
+  ... | just l = if b ==B resAllB l then just (l , (p , c)) else nothing
+  ... | nothing = nothing
+  resOcc _ = nothing
+
+  subList : Sub → List Tm
+  subList ⟨⟩       = []
+  subList (ts ,ₛ t) = subList ts ++ (t ∷ [])
+
+  -- The class with an action (`actOK`, the native one, S77(m)): an
+  -- object component or item is a sort, free of Δ, or again such a
+  -- source; a limit's other components are free of Δ (the native
+  -- checker refuses arrows that mention X); a colimit's entries other
+  -- than its sort are operations into Y whose sources do not mention Y;
+  -- a cotensor's P is free of Δ.
+  mutual
+    actOK : Nat → Nat → Tm → Bool
+    actOK d m S@(bnd b zero Tel ⟨⟩) =
+      ((is-just (limOcc S) ∧ actTel d m Tel) ∨ (is-just (muOcc S) ∧ muActOK d m Tel)) ∨ resActOK d m S
+    actOK d m _                     = false
+
+    actTel : Nat → Nat → Ctx → Bool
+    actTel d m ε                                = true
+    actTel d m (Tel ▸[ _ ] arr ⋆ t _)           = actTel d m Tel ∧ itemOK (suc d) m t
+    actTel d m (Tel ▸[ _ ] arr (arr _ _ _) t _) = actTel d m Tel ∧ not (mTm (suc d) t)
+    actTel d m (Tel ▸[ _ ] ⋆)                   = false
+
+    itemOK : Nat → Nat → Tm → Bool
+    itemOK d m t = (isSortAt d m t ∨ not (mTm d t)) ∨ actOK d m t
+
+    muActOK : Nat → Nat → Ctx → Bool
+    muActOK d m (Δ′ ▸[ _ ] _) = muEntsOK d m Δ′
+    muActOK d m ε             = false
+
+    muEntsOK : Nat → Nat → Ctx → Bool
+    muEntsOK d m ε                                    = false
+    muEntsOK d m (ε ▸[ _ ] ⋆)                         = true
+    muEntsOK d m ((_ ▸[ _ ] _) ▸[ _ ] ⋆)              = false
+    muEntsOK d m (Δ′ ▸[ _ ] arr ⋆ w (bvar zero zero)) =
+      muEntsOK d m Δ′ ∧ (not (mTm 0 w) ∧ (itemOK (suc d) m w ∨ lstOK (suc d) m w))
+    muEntsOK d m (Δ′ ▸[ _ ] _)                        = false
+
+    lstOK : Nat → Nat → Tm → Bool
+    lstOK d m t@(bnd _ zero ε ts) = is-just (lstOcc t) ∧ itemsOK d m ts
+    lstOK d m _                    = false
+
+    itemsOK : Nat → Nat → Sub → Bool
+    itemsOK d m ⟨⟩        = true
+    itemsOK d m (ts ,ₛ t) = itemsOK d m ts ∧ itemOK d m t
+
+    resActOK : Nat → Nat → Tm → Bool
+    resActOK d m S@(bnd _ zero ((ε ▸[ _ ] arr ⋆ p _) ▸[ _ ] arr ⋆ c _) ⟨⟩) =
+      is-just (resOcc S) ∧ (not (mTm (suc d) p) ∧ (isSortAt (suc d) m c ∨ actOK (suc d) m c))
+    resActOK d m _ = false
+
   -- actTm D d S S⁻ S⁺: S at depth d (its components see Δ as bvar (d+1)),
   -- S⁻ and S⁺ its two copies (opened by D's mm and mp); the result is
-  -- S(h) : S⁻ → S⁺ at depth d.
+  -- S(h) : S⁻ → S⁺ at depth d. As the native `src_action` builds it:
+  --
+  --   lim    Λ_{S⁻}(c_j)_j over Θ′, c_j = π_j ; T(h), or π_j if T is free of Δ;
+  --   colim  rec(M⁻; M⁺, m_j) with m_j = S_j(h) ; o_j, or o_j when S_j
+  --          is free of Δ, o_j = Λ_{M⁺}(g_j) M⁺'s generic operation j;
+  --          for a list S_j the composite is the native mcomp: the slot
+  --          actions ⟪L, T(h), R⟫ item by item, left to right;
+  --   P\S    cut_ℓ(ev_ℓ ; S(h)), and S/P with the right row.
   mutual
-    actTm : Datum → Nat → Tm → Tm → Tm → Tm
-    actTm D d S@(bnd b zero Tel ⟨⟩) S⁻ S⁺ with limOcc S
-    ... | just (Θ′ , _) =
+    actN : Nat → Datum → Nat → Tm → Tm → Tm → Tm
+    actN zero D d S S⁻ S⁺ = Cy.junk
+    actN (suc n) D d S@(bnd b zero Tel ⟨⟩) S⁻ S⁺ with limOcc S | muOcc S | resOcc S
+    ... | just (Θ′ , _) | _ | _ =
       bnd (inj (brep kLam Θ′)) 0 (tagAll (telOf S⁺ ▸ tag ⋆ W) bs) ⟨⟩
       where
       W : Tm
       W = shTm 0 S⁻
       bs : List (Ty × Tm)
-      bs = actBodies D d Θ′ W (telOf W) (tagsOf (telOf S⁺)) Tel (telOf S⁻) (telOf S⁺)
+      bs = actBodies n D d Θ′ W (telOf W) (tagsOf (telOf S⁺)) Tel (telOf S⁻) (telOf S⁺)
       tagAll : Ctx → List (Ty × Tm) → Ctx
       tagAll T []             = T
       tagAll T ((A , c) ∷ cs) = tagAll (T ▸ tag A c) cs
-    ... | nothing = Cy.junk
-    actTm D d _ S⁻ S⁺ = Cy.junk
+    ... | nothing | just _ | _ = muAct n D d S⁺ Tel (telOf S⁻) (telOf S⁺)
+    ... | nothing | nothing | just (l , _) = resAct n D d l Tel S⁻ S⁺
+    ... | nothing | nothing | nothing = Cy.junk
+    actN (suc n) D d _ S⁻ S⁺ = Cy.junk
 
-    actBodies : Datum → Nat → P.Ctx → Tm → Ctx → List Tm → Ctx → Ctx → Ctx → List (Ty × Tm)
-    actBodies D d Θ′ W L⁻ θs⁺ (Tel ▸[ _ ] A) (T₁ ▸[ _ ] A₁) (T₃ ▸[ _ ] A₃) =
-      bs ++ ((cellTy Θ′ (len Tel) (θs⁺ ++ (W ∷ mapL snd bs)) , actCell D d W π A (tagTm A₁) (tagTm A₃)) ∷ [])
+    muAct : Nat → Datum → Nat → Tm → Ctx → Ctx → Ctx → Tm
+    muAct n D d S⁺ (Δ ▸[ _ ] _) T⁻ T⁺ =
+      bnd (inj (brep kLeg pt)) 0 T⁻ (muModel n D d S⁺ T⁺ Δ (dropθ T⁻) (dropθ T⁺))
+    muAct n D d S⁺ ε T⁻ T⁺ = Cy.junk
+
+    resAct : Nat → Datum → Nat → Bool → Ctx → Tm → Tm → Tm
+    resAct n D d l ((ε ▸[ _ ] arr ⋆ p _) ▸[ _ ] arr ⋆ c _) S⁻ S⁺ =
+      bnd (resLamB l) 0 ((((ε ▸ tag ⋆ p) ▸ tag ⋆ c⁺) ▸ tag ⋆ R) ▸ tag (arr ⋆ (lstK2 l p R) c⁺) bt) ⟨⟩
+      where
+      -- c⁻, c⁺ and p sit one binder deep; S⁻ is moved in (R)
+      c⁻ c⁺ R : Tm
+      c⁻ = resC S⁻
+      c⁺ = resC S⁺
+      R  = shTm 0 S⁻
+      ev : Tm
+      ev = bnd (resLegB l) 0 ((ε ▸ tag ⋆ (shTm 0 p)) ▸ tag ⋆ (shTm 0 c⁻)) ⟨⟩
+      bt : Tm
+      bt = comp ev (arr ⋆ (lstK2 l p R) c⁻) c⁺ (itemAct n D (suc d) c c⁻ c⁺)
+    resAct n D d l _ S⁻ S⁺ = Cy.junk
+
+    actBodies : Nat → Datum → Nat → P.Ctx → Tm → Ctx → List Tm → Ctx → Ctx → Ctx → List (Ty × Tm)
+    actBodies n D d Θ′ W L⁻ θs⁺ (Tel ▸[ _ ] A) (T₁ ▸[ _ ] A₁) (T₃ ▸[ _ ] A₃) =
+      bs ++ ((cellTy Θ′ (len Tel) (θs⁺ ++ (W ∷ mapL snd bs)) , actCell n D d W π A (tagTm A₁) (tagTm A₃)) ∷ [])
       where
       bs : List (Ty × Tm)
-      bs = actBodies D d Θ′ W L⁻ θs⁺ Tel T₁ T₃
+      bs = actBodies n D d Θ′ W L⁻ θs⁺ Tel T₁ T₃
       π : Tm
       π = bnd (inj (brep kLeg Θ′)) (len Tel) L⁻ ⟨⟩
-    actBodies D d Θ′ W L⁻ θs⁺ _ _ _ = []
+    actBodies n D d Θ′ W L⁻ θs⁺ _ _ _ = []
 
-    actCell : Datum → Nat → Tm → Tm → Ty → Tm → Tm → Tm
-    actCell D d W π (arr ⋆ (bvar e k) _) t⁻ t⁺ =
-      if e ==ℕ suc d then comp π (arr ⋆ W t⁻) t⁺ (shN (suc d) (Datum.th D k)) else π
-    actCell D d W π (arr ⋆ t@(bnd _ _ _ _) _) t⁻ t⁺ =
-      if mTm (suc d) t then comp π (arr ⋆ W t⁻) t⁺ (actTm D (suc d) t t⁻ t⁺) else π
-    actCell D d W π _ t⁻ t⁺ = π
+    actCell : Nat → Datum → Nat → Tm → Tm → Ty → Tm → Tm → Tm
+    actCell n D d W π (arr ⋆ t _) t⁻ t⁺ =
+      if mTm (suc d) t then comp π (arr ⋆ W t⁻) t⁺ (itemAct n D (suc d) t t⁻ t⁺) else π
+    actCell n D d W π _ t⁻ t⁺ = π
+
+    -- The action of an item t at depth d (X = bvar d k): h_k at a sort,
+    -- else the source's action.
+    itemAct : Nat → Datum → Nat → Tm → Tm → Tm → Tm
+    itemAct n D d (bvar e k) t⁻ t⁺ = if e ==ℕ d then shN d (Datum.th D k) else Cy.junk
+    itemAct n D d t@(bnd _ _ _ _) t⁻ t⁺ = actN n D d t t⁻ t⁺
+    itemAct n D d _ t⁻ t⁺ = Cy.junk
+
+    -- The model of rec(M⁻; M⁺, …): one entry per operation of Δ′
+    -- (entries after the sort; op j is the generic bvar 0 j).
+    muModel : Nat → Datum → Nat → Tm → Ctx → Ctx → Ctx → Ctx → Sub
+    muModel n D d M⁺ T⁺ (Δ ▸[ _ ] arr ⋆ w _) (Δ⁻ ▸[ _ ] arr ⋆ w⁻ _) (Δ⁺ ▸[ _ ] arr ⋆ w⁺ _) =
+      muModel n D d M⁺ T⁺ Δ Δ⁻ Δ⁺ ,ₛ mj
+      where
+      o : Tm
+      o = bnd (inj (brep kLam pt)) 0 ((T⁺ ▸ tag ⋆ w⁺) ▸ tag (arr ⋆ w⁺ (bvar 0 0)) (bvar 0 (len Δ))) ⟨⟩
+      -- the source, moved out of the binder to the model's depth d
+      v v⁻ v⁺ : Tm
+      v  = lowTm 0 w
+      v⁻ = lowTm 0 w⁻
+      v⁺ = lowTm 0 w⁺
+      mj : Tm
+      mj with lstOcc v | lstOcc v⁻ | lstOcc v⁺
+      ... | just ts | just ts⁻ | just ts⁺ =
+        if mTm d v then slotChain n D d M⁺ (subList ts) (subList ts⁻) (subList ts⁺) (subList ts⁺) [] o else o
+      ... | _ | _ | _ = if mTm d v then comp (itemAct n D d v v⁻ v⁺) (arr ⋆ v⁻ v⁺) M⁺ o else o
+    muModel n D d M⁺ T⁺ _ _ _ = ⟨⟩ ,ₛ M⁺
+
+    -- mcomp(o; f₁, …): l the items done (source side), fs⁺ all items of
+    -- o's source list; at an item mentioning Δ, ⟪l, T(h), r⟫ ; cur.
+    slotChain : Nat → Datum → Nat → Tm → List Tm → List Tm → List Tm → List Tm → List Tm → Tm → Tm
+    slotChain n D d Z (t ∷ ts) (t⁻ ∷ ts⁻) (t⁺ ∷ ts⁺) fs⁺ l cur =
+      if mTm d t
+      then slotChain n D d Z ts ts⁻ ts⁺ fs⁺ (l ++ (t⁻ ∷ [])) (comp act (arr ⋆ (lstK (l ++ (t⁻ ∷ []) ++ r)) (lstK (l ++ (t⁺ ∷ []) ++ r))) Z cur)
+      else slotChain n D d Z ts ts⁻ ts⁺ fs⁺ (l ++ (t⁺ ∷ [])) cur
+      where
+      r : List Tm
+      r = drop (suc (lengthL l)) fs⁺
+      f : Tm
+      f = itemAct n D d t t⁻ t⁺
+      act : Tm
+      act = if isNilL l ∧ isNilL r then f
+            else bnd (slotB (lengthL l) 1 (lengthL r)) 0 ε ⟪ l ++ (t⁻ ∷ []) ++ (t⁺ ∷ []) ++ r ++ (f ∷ []) ⟫
+    slotChain n D d Z _ _ _ fs⁺ l cur = cur
+
+  -- With fuel the size of S (each call is on a proper part of S).
+  actTm : Datum → Nat → Tm → Tm → Tm → Tm
+  actTm D d S S⁻ S⁺ = actN (sizeTm S) D d S S⁻ S⁺
 
   -- An operation into a sort whose source is a limit mentioning Δ with
   -- an action.
@@ -876,8 +1145,8 @@ brepSig b shape = record
   ; ty        = ty
   ; Valid     = Valid
   ; valid?    = valid?
-  ; bside     = BrepConstruction.side K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape limBF
-  ; bargs     = BrepConstruction.args K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape limBF
-  ; bres      = BrepConstruction.res K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape limBF
+  ; bside     = BrepConstruction.side K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape (limSrcO (λ x → x) limBF)
+  ; bargs     = BrepConstruction.args K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape (limSrcO (λ x → x) limBF)
+  ; bres      = BrepConstruction.res K BF _==K_ ==K-sound _==BF_ ==BF-sound (λ x → x) top? shape (limSrcO (λ x → x) limBF)
   }
   where open Base b

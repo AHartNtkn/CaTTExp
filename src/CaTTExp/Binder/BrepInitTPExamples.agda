@@ -101,3 +101,114 @@ j1Op-z = refl
 
 j1Op-s : BI.j1Op Δℕ 2 σℕ ≡ betaOn (lamTelS Δℕ 2 0 0) σℕ
 j1Op-s = refl
+
+------------------------------------------------------------------------
+-- rec_y's TP case (BrepInitTPRecY) at ℕ's z and s: the translated INIT
+-- term bnd recY y Δℕ tsℕ has the translated INIT type, at the model
+-- (A, a, f). The INIT base βℕ has base's fields, so its translated
+-- BREP base is `base` itself (record η) and the signature is 𝕊.
+
+open import CaTTExp.Binder.Init using (Base; Former; recY; module Construction)
+import CaTTExp.Binder.Syntax (CBase.K base) Former as IS
+import CaTTExp.Binder.InitExamples as IE
+
+βℕ : Base
+βℕ = record
+  { K = CBase.K base ; _==K_ = CBase._==K_ base ; ==K-sound = CBase.==K-sound base
+  ; ty = λ _ → IS.⋆ ; Valid = CBase.Valid base ; valid? = CBase.valid? base ; top? = CBase.top? base }
+
+import CaTTExp.Binder.BrepInitTPRecY βℕ coneShape
+  (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0) (λ _ _ _ → var 0) as RY
+open RY.RecYCase cattSide varMark using (recY-tp-K; recY-tp-S)
+open BI.Translation (λ _ _ _ → var 0) using (trTy; trTm)
+module IC = Construction (CBase.K base) Former (λ b → b) (CBase.top? base)
+
+tsℕ : IS.Sub
+tsℕ = IS.⟨⟩ IS.,ₛ IS.var 0 IS.,ₛ IS.var 1 IS.,ₛ IS.var 2
+
+recYz : Γℕ ⊢tm trTm (IS.bnd recY 1 IE.Δℕ tsℕ) ∶ trTy (IS.opTy 0 tsℕ (IC.res recY 1 IE.Δℕ))
+recYz = recY-tp-K {Γℕ} {IE.Δℕ} {tsℕ} {1} {0} {⊤c} tt tt tt wfΓℕΔ tt refl tt tt tt tt refl refl refl refl tt refl argsℕ
+
+recYs : Γℕ ⊢tm trTm (IS.bnd recY 2 IE.Δℕ tsℕ) ∶ trTy (IS.opTy 0 tsℕ (IC.res recY 2 IE.Δℕ))
+recYs = recY-tp-S (λ _ → tt) (λ Q A s u p → subst T (sym (cattSide-pure Q A s u)) p)
+          (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+          {Γℕ} {IE.Δℕ} {tsℕ} {2} {0} {0}
+          tt tt tt tt refl tt wfΓℕΔ tt refl tt tt tt tt tt tt refl refl refl refl argsℕ
+
+------------------------------------------------------------------------
+-- J2's glue (BrepInitTPCoh) in Γℕ: the composite of the unitor chain
+-- f ⇒ id ; f ⇒ f at f : A → A.
+
+import CaTTExp.Binder.BrepInitTPCoh base coneShape cattSide varMark as TC
+
+private
+  spℕ : _
+  spℕ = λ Q A s u p → subst T (sym (cattSide-pure Q A s u)) p
+  dA : Γℕ ⊢tm var 0 ∶ ⋆
+  dA = var-wf wfΓℕ refl
+  df : Γℕ ⊢tm var 2 ∶ arr ⋆ (var 0) (var 0)
+  df = var-wf wfΓℕ refl
+
+unitChain : Γℕ ⊢tm BI.vcL (var 0) (var 0) (var 2)
+              ((BI.lu (var 0) (var 0) (var 2) , BI.idComp (var 0) (var 0) (var 2))
+               ∷ (BI.ru (var 0) (var 0) (var 2) , var 2) ∷ [])
+            ∶ arr (arr ⋆ (var 0) (var 0)) (var 2) (var 2)
+unitChain = TC.vcL-wf spℕ dA dA df
+  (TC.step (TC.lu-wf spℕ dA dA df) (TC.idComp-wf spℕ dA dA df)
+    (TC.step (TC.ru-wf spℕ dA dA df) df TC.done))
+
+------------------------------------------------------------------------
+-- η, η⁻ at id_L and Λ(id_L ; π_X) for ℕ's sort X (BrepInitTPEta): the
+-- binder steps of BrepInit's e and e⁻ at the identity.
+
+import CaTTExp.Binder.BrepInitTPEta base coneShape cattSide varMark as TE
+
+ηidX : ε ⊢tm TE.etaOn (TE.etaTelId Δℕ 0) ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (TE.lamIdπ Δℕ 0) (TE.idL Δℕ 0)
+ηidX = TE.etaId-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) tt tt refl tt tt wfℕ tt tt tt tt refl
+
+ηIidX : ε ⊢tm TE.etaIOn (TE.etaTelId Δℕ 0) ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (TE.idL Δℕ 0) (TE.lamIdπ Δℕ 0)
+ηIidX = TE.etaIId-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) tt tt refl tt tt wfℕ tt tt tt tt refl
+
+lamIdπX : ε ⊢tm TE.lamIdπ Δℕ 0 ∶ arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)
+lamIdπX = TE.lamIdπ-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0 tt tt refl tt tt wfℕ tt refl tt tt tt refl
+
+------------------------------------------------------------------------
+-- Λ(π_X), Λ(ru), Λ(lu) for ℕ's sort X (BrepInitTPLamCell).
+
+import CaTTExp.Binder.BrepInitTPLamCell base coneShape cattSide varMark as TL
+
+lamπX : ε ⊢tm TL.lamOn Δℕ 0 (TL.lamπTel Δℕ 0) ∶ arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)
+lamπX = TL.lamπ-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+          tt tt refl tt tt wfℕ tt refl tt tt tt refl
+
+lamRuX : ε ⊢tm TL.lamOn Δℕ 0 (TL.lamRuTel Δℕ 0)
+           ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (TL.Λ Δℕ 0 (TL.iX Δℕ 0)) (TL.Λ Δℕ 0 (TL.πX Δℕ 0))
+lamRuX = TL.lamRu-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+           tt tt refl tt tt wfℕ tt refl tt tt tt refl
+
+lamLuX : ε ⊢tm TL.lamOn Δℕ 0 (TL.lamLuTel Δℕ 0)
+           ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (TL.Λ Δℕ 0 (TL.πX Δℕ 0)) (TL.Λ Δℕ 0 (TL.iX Δℕ 0))
+lamLuX = TL.lamLu-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+           tt tt refl tt tt wfℕ tt refl tt tt tt refl
+
+------------------------------------------------------------------------
+-- The generic model ηL of ℕ (BrepInitTPGen) as arguments for Δℕ, and
+-- π_gen = π_X at ηL : ∀ℕ.X → ∀ℕ.X.
+
+import CaTTExp.Binder.BrepInitTPGen base coneShape cattSide varMark
+  (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0) as TG
+
+entsℕ : ∀ i {A} → lookup Δℕ i ≡ just A → TG.Ent ε Δℕ i
+entsℕ zero                refl = TG.eSort refl tt
+entsℕ (suc zero)          refl = TG.eCst 0 ⊤c refl tt tt refl refl refl tt refl
+entsℕ (suc (suc zero))    refl = TG.eSrt 0 0 refl tt tt tt tt refl refl refl
+entsℕ (suc (suc (suc i))) ()
+
+module GenX = TG.At (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+  {ε} {Δℕ} tt tt refl tt tt wfℕ tt refl tt entsℕ ε ε-wf
+
+genModelX : ε ⊢args BI.genModel Δℕ ∶ Δℕ
+genModelX = GenX.genModel-args tt
+
+πgenX : ε ⊢tm legXt Δℕ 0 (BI.genModel Δℕ) ∶ arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)
+πgenX = GenX.πgen-wf tt tt tt refl

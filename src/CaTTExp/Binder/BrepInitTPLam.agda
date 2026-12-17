@@ -203,6 +203,17 @@ lc-bvPre (suc d) (suc l) p rewrite lc-bvPre (suc d) l p = refl
 module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R.SelfMark)
          (cell0 : ∀ X L → cellTy pt 0 (X ∷ L ∷ []) ≡ arr ⋆ L X) where
 
+  -- Δ re-opened after any extension of Γ ⧺ open Δ is well formed (for
+  -- binder-free Γ, Δ this is BrepInitTPRen.reopen; `reo-nb`).
+  Reo : Ctx → Ctx → Set
+  Reo Γ Δ = ∀ Ξ → ((Γ ⧺ openTel (len Γ) Δ) ⧺ Ξ) ⊢ctx →
+            (((Γ ⧺ openTel (len Γ) Δ) ⧺ Ξ) ⧺ openTel (len ((Γ ⧺ openTel (len Γ) Δ) ⧺ Ξ)) Δ) ⊢ctx
+
+  reo-nb : ∀ {Γ Δ} → T (R.nbCtx Γ) → T (R.nbCtx Δ) → T (scTel? (len Γ) Δ) → (Γ ⧺ openTel (len Γ) Δ) ⊢ctx → Reo Γ Δ
+  reo-nb {Γ} {Δ} nΓ nΔ sc wf Ξ w =
+    subst (λ G → (G ⧺ openTel (len G) Δ) ⊢ctx) (sym (R.⧺-assoc Γ (openTel (len Γ) Δ) Ξ))
+      (R.reopen closed mren Γ (openTel (len Γ) Δ ⧺ Ξ) Δ nΓ nΔ sc wf (subst _⊢ctx (R.⧺-assoc Γ (openTel (len Γ) Δ) Ξ) w))
+
   -- The opened telescope of Λ (and of β) at a sort source is well
   -- formed; with its scoping and local closure, the first three
   -- premises of the binder rule.
@@ -216,7 +227,19 @@ module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R
               lookup Δ y ≡ just (arr ⋆ (bvar 0 j) (bvar 0 k)) →
               T (scTel? (len Γ) (lamTelS Δ y k j)) × T (lcTel? 1 (lamTelS Δ y k j)) ×
               (Γ ⧺ openTel (len Γ) (lamTelS Δ y k j)) ⊢ctx
-  lamTelS-wf {Γ} {Δ} {y} {k} {j} nΓ nΔ e sc lc wf sh nc pos ky jy ym ks js lk lj ly = scL , lcL , wfL
+
+  -- The same for any Γ, given the re-opening (as inside a telescope).
+  lamTelS-wfO : ∀ {Γ Δ y k j} →
+              Reo Γ Δ → (Δ ==Ctx Δ) ≡ true →
+              T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
+              (Γ ⧺ openTel (len Γ) Δ) ⊢ctx →
+              T (shapeOK pt) → ncells pt ≡ 1 → T (positive Δ) →
+              T (k <ℕ y) → T (j <ℕ y) → T (y <ℕ len Δ) → T (k <ℕ sorts Δ) → T (j <ℕ sorts Δ) →
+              lookup Δ k ≡ just ⋆ → lookup Δ j ≡ just ⋆ →
+              lookup Δ y ≡ just (arr ⋆ (bvar 0 j) (bvar 0 k)) →
+              T (scTel? (len Γ) (lamTelS Δ y k j)) × T (lcTel? 1 (lamTelS Δ y k j)) ×
+              (Γ ⧺ openTel (len Γ) (lamTelS Δ y k j)) ⊢ctx
+  lamTelS-wfO {Γ} {Δ} {y} {k} {j} ro e sc lc wf sh nc pos ky jy ym ks js lk lj ly = scL , lcL , wfL
     where
     n = len Γ
     m = len Δ
@@ -257,8 +280,7 @@ module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R
     W-at Ξ w = allX-wf {Γ₀ ⧺ Ξ} {Δ} {j}
       (subst (λ G → T (scTel? (len G) Δ)) (sym (R.⧺-assoc Γ (openTel n Δ) Ξ)) (sct-up Γ (openTel n Δ ⧺ Ξ) Δ sc))
       lc
-      (subst (λ G → (G ⧺ openTel (len G) Δ) ⊢ctx) (sym (R.⧺-assoc Γ (openTel n Δ) Ξ))
-        (R.reopen closed mren Γ (openTel n Δ ⧺ Ξ) Δ nΓ nΔ sc wf (subst _⊢ctx (R.⧺-assoc Γ (openTel n Δ) Ξ) w)))
+      (ro Ξ w)
       sh pos jm js lj
 
     wf₁ : Γ₁ ⊢ctx
@@ -273,8 +295,7 @@ module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R
     h-wf = subst (Γ₂ ⊢tm h′ ∶_) eT (legX-wf {Γ₂} {Δ} {j} {fresh n m}
       (subst (λ G → T (scTel? (len G) Δ)) (sym (R.⧺-assoc Γ (openTel n Δ) Ξ₂)) (sct-up Γ (openTel n Δ ⧺ Ξ₂) Δ sc))
       lc
-      (subst (λ G → (G ⧺ openTel (len G) Δ) ⊢ctx) (sym (R.⧺-assoc Γ (openTel n Δ) Ξ₂))
-        (R.reopen closed mren Γ (openTel n Δ ⧺ Ξ₂) Δ nΓ nΔ sc wf (subst _⊢ctx (R.⧺-assoc Γ (openTel n Δ) Ξ₂) wf₂)))
+      (ro Ξ₂ wf₂)
       sh (subst (λ c → T (0 <ℕ c)) (sym nc) tt) pos jm js lj
       (R.open-args selfm Γ Δ Ξ₂ wf₂))
       where
@@ -348,6 +369,8 @@ module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R
       eq : lcTel? 1 (lamTelS Δ y k j) ≡ true
       eq rewrite T→≡ lc | T→≡ (lcTel-suc Δ lc) | lc-bvPre 1 m tt = refl
 
+  lamTelS-wf {Γ} {Δ} nΓ nΔ e sc lc wf = lamTelS-wfO (reo-nb {Γ} {Δ} nΓ nΔ sc wf) e sc lc wf
+
   lamOpS-wf : ∀ {Γ Δ y k j} →
               T (R.nbCtx Γ) → T (R.nbCtx Δ) → (Δ ==Ctx Δ) ≡ true →
               T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
@@ -357,12 +380,24 @@ module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R
               lookup Δ k ≡ just ⋆ → lookup Δ j ≡ just ⋆ →
               lookup Δ y ≡ just (arr ⋆ (bvar 0 j) (bvar 0 k)) →
               Γ ⊢tm lamOpS Δ y k j ∶ opTy 0 ⟨⟩ (arr ⋆ (allXt Δ j) (allXt Δ k))
-  lamOpS-wf {Γ} {Δ} {y} {k} {j} nΓ nΔ e sc lc wf sh nc pos ky jy ym ks js lk lj ly =
-    let (scL , lcL , wfL) = lamTelS-wf nΓ nΔ e sc lc wf sh nc pos ky jy ym ks js lk lj ly in
+
+  lamOpS-wfO : ∀ {Γ Δ y k j} →
+              Reo Γ Δ → (Δ ==Ctx Δ) ≡ true →
+              T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
+              (Γ ⧺ openTel (len Γ) Δ) ⊢ctx →
+              T (shapeOK pt) → ncells pt ≡ 1 → T (positive Δ) →
+              T (k <ℕ y) → T (j <ℕ y) → T (y <ℕ len Δ) → T (k <ℕ sorts Δ) → T (j <ℕ sorts Δ) →
+              lookup Δ k ≡ just ⋆ → lookup Δ j ≡ just ⋆ →
+              lookup Δ y ≡ just (arr ⋆ (bvar 0 j) (bvar 0 k)) →
+              Γ ⊢tm lamOpS Δ y k j ∶ opTy 0 ⟨⟩ (arr ⋆ (allXt Δ j) (allXt Δ k))
+  lamOpS-wfO {Γ} {Δ} {y} {k} {j} ro e sc lc wf sh nc pos ky jy ym ks js lk lj ly =
+    let (scL , lcL , wfL) = lamTelS-wfO ro e sc lc wf sh nc pos ky jy ym ks js lk lj ly in
     subst (Γ ⊢tm lamOpS Δ y k j ∶_) (cong (opTy 0 ⟨⟩) (lamS-res Δ y k j nc e))
       (bnd-wf scL lcL wfL
         (lamS-side Δ y k j nc e lc sh pos (<-trans k y (len Δ) ky ym) (<-trans j y (len Δ) jy ym) ym ks)
         (subst (Γ ⊢args ⟨⟩ ∶_) (sym (lamS-args Δ y k j nc e)) (⟨⟩-a (prefix-wf Γ (openTel (len Γ) Δ) wf))))
+
+  lamOpS-wf {Γ} {Δ} nΓ nΔ e sc lc wf = lamOpS-wfO (reo-nb {Γ} {Δ} nΓ nΔ sc wf) e sc lc wf
 
 ------------------------------------------------------------------------
 -- lamOpS is BrepInit's lamOp at an operation from a sort.

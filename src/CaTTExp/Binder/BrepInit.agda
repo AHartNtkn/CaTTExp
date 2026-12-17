@@ -111,7 +111,7 @@ module CaTTExp.Binder.BrepInit
 
 module I = Syntax K Former
 open Syntax K B
-open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top? shape (λ _ → nothing)
+open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top? shape (noSrcO inj)
 open ConstructionT K B (λ _ → inj (brep kAll badΘ)) top? (λ _ → false)
   using (𝕊c; sorts; srt; entryTy; bvPre; bvFrom; base; allSel; datum)
 import CaTTExp.Binder.Cyl 𝕊c K₁ as Cy

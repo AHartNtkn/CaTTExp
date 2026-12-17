@@ -62,7 +62,7 @@
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
 import CaTTExp.Binder.Syntax as Syntax
-open import CaTTExp.Binder.Brep using (BF; brep; kAll; kLam; pt; module BrepConstruction)
+open import CaTTExp.Binder.Brep using (BF; brep; kAll; kLam; pt; module BrepConstruction; noSrcO; limSrcO; SrcO)
 import CaTTExp.Binder.Des as Des
 
 module CaTTExp.Binder.Desc0 where
@@ -107,7 +107,7 @@ module Desc0Construction (K B : Set)
   (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx) where
 
   open Syntax K B
-  open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inO top? shape (λ _ → nothing)
+  open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inO top? shape (noSrcO inO)
     using (tag; untag; lamOf; mapL; allL; lengthL; nth)
   open Des.DesConstruction K B inD using (comp)
   open Equality _==K_ ==K-sound _==B_ ==B-sound using () renaming (_==Ty_ to _≈Ty_; _==Tm_ to _≈Tm_)

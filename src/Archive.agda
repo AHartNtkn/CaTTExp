@@ -373,6 +373,7 @@ import CaTTExp.Binder.BrepUniYTrSubst
 import CaTTExp.Binder.BrepInitTP
 import CaTTExp.Binder.BrepInitTPCone
 import CaTTExp.Binder.BrepInitTPExamples
+import CaTTExp.Binder.BrepInitTPUniExamples
 import CaTTExp.Binder.BrepInitTPStruct
 import CaTTExp.Binder.BrepInitTPBF
 import CaTTExp.Binder.BrepInitTPLw

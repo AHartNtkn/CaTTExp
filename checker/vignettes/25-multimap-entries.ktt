@@ -134,3 +134,10 @@ fail "β at an arrow with a list apex: the wrong component" (P Q A B C : *) (F :
           whiskR(beta(lpb(F, G); lst(P, Q); u, w, v, p, q; a), F))
     -> vcomp(beta(lpb(F, G); lst(P, Q); u, w, v, p, q; c), p)
   := beta(lpb(F, G); lst(P, Q); u, w, v, p, q; g)
+
+-- O2 (review of PR 1116): a cell variable over a multimap operation. Its
+-- source ⟪X, X⟫ is a positive source, as in Agda's INIT positivity.
+let Mo := Mu{ (X : *) (op : (X, X |> X)) (c : op -> op) }
+check "a cell variable over a multimap operation" : * := Mo
+check "recursion out of it" (C : *) (o : (C, C |> C)) (d : o -> o) : Mo -> C := rec(Mo; C, o, d)
+fail "the model's cell must lie over the multimap" (C : *) (o : (C, C |> C)) (d : id(C) -> id(C)) : Mo -> C := rec(Mo; C, o, d)

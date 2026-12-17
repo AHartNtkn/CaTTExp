@@ -353,8 +353,16 @@ impl Checker {
         }
     }
     pub(crate) fn map_ty(&mut self, a: TmId, b: TmId) -> TyId {
+        // S1′: a map out of a list apex is the multimap (W₁, …, W_k ▸ b)
+        if let Tm::MM(Mm::Lst, ws) = self.st.tmd(a).clone() {
+            return self.st.multi(ws, b);
+        }
         let s = self.st.star;
         self.st.arr(s, a, b)
+    }
+
+    pub(crate) fn is_lst(&self, w: TmId) -> bool {
+        matches!(self.st.tmd(w), Tm::MM(Mm::Lst, _))
     }
 
     // ---------------------------------------------------------------
@@ -428,6 +436,7 @@ impl Checker {
                     Mm::LRes => { out.push('('); p(0, out); out.push('\\'); p(1, out); out.push(')'); }
                     Mm::RRes => { out.push('('); p(0, out); out.push('/'); p(1, out); out.push(')'); }
                     Mm::Tt => out.push_str("tt()"),
+                    Mm::Lst => { out.push_str("lst("); for i in 0..a.len() { if i > 0 { out.push_str(", "); } p(i, out); } out.push(')'); }
                     _ => {
                         let (name, pre) = match k {
                             Mm::Pair => ("mpair".to_string(), String::new()),
@@ -606,6 +615,7 @@ impl Checker {
                 Ok(self.st.multi(vec![], t))
             }
             Mm::Comp => self.infer_mcomp(a),
+            Mm::Lst => Err("lst(W₁, …, W_k) is only the apex of Λ or β (S77(p))".into()),
             Mm::Glue => {
                 self.desc_datum(a)?;
                 Ok(self.st.star)
@@ -1374,7 +1384,9 @@ impl Checker {
                     Brep::Mu(_) => {
                         let a = self.check_model(b, &m)?;
                         let pi = self.st.tm(Tm::Pi(b, m.clone(), 0));
-                        let l = self.comp(lam, pi)?;
+                        // S77(p): over a list apex Λc is a multimap, and
+                        // β's composite is the planar substitution π ∘ Λc
+                        let l = if self.is_lst(w) { self.mm(Mm::Comp, vec![pi, lam]) } else { self.comp(lam, pi)? };
                         let r = self.st.open_tm(c[0], &m);
                         (self.map_ty(w, a), l, r)
                     }
@@ -1385,10 +1397,13 @@ impl Checker {
                             Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                             Ty::Star => {
                                 let px = self.st.tm(Tm::Pi(b, vec![], g));
-                                let l = self.comp(lam, px)?;
+                                let l = if self.is_lst(w) { self.mm(Mm::Comp, vec![px, lam]) } else { self.comp(lam, px)? };
                                 (self.map_ty(w, th[g as usize]), l, c[g as usize])
                             }
                             Ty::Arr(_, x, y) => {
+                                if self.is_lst(w) {
+                                    return Err("β at an arrow with a list apex is not in this slice (S77(p))".into());
+                                }
                                 let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
                                 let pf = self.st.tm(Tm::Pi(b, vec![], g));
                                 let px = self.st.tm(Tm::Pi(b, vec![], xi));
@@ -1434,6 +1449,9 @@ impl Checker {
                 Ok(if inv { self.st.arr(tl, r, l) } else { self.st.arr(tl, l, r) })
             }
             Tm::BetaCL(b, inv, w, c, g) => {
+                if self.is_lst(w) {
+                    return Err("β on cells with a list apex is not in this slice (S77(p))".into());
+                }
                 // β on a 2-cell between cones of a limit, at an object entry g
                 // (S74(a)): the cylinder of the component m_g along β,
                 //   (Λm ▹ π_g) · β_{c'}(g)  ⇛  β_c(g) · m_g,
@@ -1673,6 +1691,9 @@ impl Checker {
             }
             Tm::LamC(b, w, c) => {
                 self.check_brep(b)?;
+                if self.is_lst(w) {
+                    return Err("Λ on cells with a list apex is not in this slice (S77(p))".into());
+                }
                 if self.lim_dim2(b) {
                     return Err("β, η and Λ on cells over a limit with a 2-dimensional diagram are not in this slice (K8; formation, cones and legs are)".into());
                 }
@@ -1887,6 +1908,18 @@ impl Checker {
         if self.st.has_dangling_bvar(w) {
             return Err("the apex W must be over the ambient context alone".into());
         }
+        // S77(p): a list apex ⟪W₁, …, W_k⟫ (spec §9.3 E1)
+        if let Tm::MM(Mm::Lst, ws) = self.st.tmd(w).clone() {
+            if ws.len() == 1 {
+                return Err("a list apex has k ≠ 1 items (write the object itself)".into());
+            }
+            for x in ws {
+                if self.infer(x)? != self.st.star {
+                    return Err("a list apex's items must be objects".into());
+                }
+            }
+            return Ok(());
+        }
         let tw = self.infer(w)?;
         if tw != self.st.star {
             return Err("the apex W must be an object".into());
@@ -1921,6 +1954,9 @@ impl Checker {
                 Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                 Ty::Star => self.map_ty(w, th[j]),
                 Ty::Arr(a, u, v) if a != self.st.star => {
+                    if self.is_lst(w) {
+                        return Err("a cone with a list apex over a diagram with 2-cells is not in this slice (S77(p))".into());
+                    }
                     let x = match self.st.tyd(a).clone() {
                         Ty::Arr(_, x, _) => self.lvl_idx(x)?,
                         _ => unreachable!(),
@@ -1929,7 +1965,13 @@ impl Checker {
                 }
                 Ty::Arr(_, x, y) => {
                     let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
-                    let r = self.comp(c[xi as usize], th[j])?;
+                    // S77(p): over a list apex c_x is a multimap, and its
+                    // composite with θ_j is the planar substitution θ_j ∘ c_x
+                    let r = if self.is_lst(w) {
+                        self.mm(Mm::Comp, vec![th[j], c[xi as usize]])
+                    } else {
+                        self.comp(c[xi as usize], th[j])?
+                    };
                     let base = self.map_ty(w, th[yi as usize]);
                     self.st.arr(base, c[yi as usize], r)
                 }

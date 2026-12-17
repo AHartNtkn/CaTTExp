@@ -292,6 +292,7 @@ impl KExport {
                 Ok(Self::bnd("kLam", "P.ε", 0, &format!("(ε ▸ (arr ⋆ {w} {w}))"), "⟨⟩"))
             }
             Mm::Comp => self.mcomp(ck, cx, a, sh, loc),
+            Mm::Lst => self.lst(ck, cx, a, sh, loc),
             Mm::TrW(_, _) => Err("a truncation witness atom (fill_w/ctr_w of a derived trunc n: no Agda kernel term, K-I15)".into()),
             Mm::CutC(row) | Mm::CutE(row) => {
                 let cut = matches!(k, Mm::CutC(_));

@@ -665,6 +665,10 @@ impl Elab {
                 let a = self.exprs(&g[0])?;
                 return Ok(self.ck.st.tm(Tm::MM(k, a)));
             }
+            "lst" => {
+                let a = if g.is_empty() { vec![] } else { self.exprs(&g[0])? };
+                return Ok(self.ck.st.tm(Tm::MM(Mm::Lst, a)));
+            }
             "mcomp" => {
                 one(g, 2)?;
                 let mut a = vec![self.expr(&g[0][0])?];

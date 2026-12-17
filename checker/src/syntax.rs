@@ -132,6 +132,9 @@ pub enum Mm {
     Tt,
     /// planar substitution f ∘ (g₁, …, gₙ): args [f, g₁, …, gₙ]
     Comp,
+    /// S77(p): an input list ⟪W₁, …, W_k⟫ (k ≠ 1) as the apex of Λ and β
+    /// over an initial model (spec §9.3 E1); not an object elsewhere
+    Lst,
     /// the goals of (GB-cut_{ρ,0}) at a ball b: c (args [b]) and ε (args [b])
     CutC(Row),
     CutE(Row),

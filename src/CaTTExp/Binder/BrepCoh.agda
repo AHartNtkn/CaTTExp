@@ -414,6 +414,13 @@ module CohConstruction (K : Set)
   ... | just t  = t
   ... | nothing = var 0
 
+  -- As nthTm, with a closed default (uni's components past γ are never
+  -- read; a closed default keeps the datum stable under substitution).
+  nthOrJ : Nat → List Tm → Tm
+  nthOrJ i ts with nth i ts
+  ... | just t  = t
+  ... | nothing = Cy.junk
+
   coneSel : P.Ctx → Parts → Nat → Bool
   coneSel Θ p i = if i <ℕ P.len Θ then mTm 0 (nthTm i (Parts.θs p)) else (P.len Θ <ℕ i)
 
@@ -440,10 +447,22 @@ module CohConstruction (K : Set)
     (⟪ θs ++ (W ∷ cs) ⟫)
     (⟪ θs ++ (allTm Θ (Parts.Tθ p) ∷ legs Θ (Parts.Tθ p) (bvPre (Parts.m p))) ⟫)
     (λ i → n <ℕ suc i)
-    (λ i → if i ==ℕ n then f else nthTm (i ∸ suc n) γs)
+    (λ i → if i ==ℕ n then f else nthOrJ (i ∸ suc n) γs)
     where
     n  = P.len Θ
     θs = Parts.θs p
+
+  -- uni's side: f's type, and each γ_g's type the component at cone
+  -- cell g of D's cylinder.
+  uniγgo : Cy.Datum → P.Ctx → Nat → List (Ty × Tm) → Bool
+  uniγgo D Θ g []            = true
+  uniγgo D Θ g ((A , _) ∷ γ′) = (A ≈Ty compTy D Θ g) ∧ uniγgo D Θ (suc g) γ′
+
+  uniFγOK : P.Ctx → Parts → Tm → List Tm → List (Ty × Tm) → Bool
+  uniFγOK Θ q W cs ((Af , f) ∷ γ) =
+    (Af ≈Ty arr ⋆ W (allTm Θ (Parts.Tθ q))) ∧ not (mTm 0 f) ∧
+    (lengthL γ ==ℕ N Θ) ∧ uniγgo (uniD Θ q W cs f (mapL snd γ)) Θ 0 γ
+  uniFγOK Θ q W cs [] = false
 
   ----------------------------------------------------------------------
   -- (C1) at pt.
@@ -789,21 +808,8 @@ module CohConstruction (K : Set)
       allL (λ t → goodTy allSel (arr ⋆ t t)) (Parts.θs p)
     go pUni rs with partsN n (lamTags Θ) (dropR (suc (N Θ)) Tel)
     ... | nothing = false
-    ... | just q  = (y ==ℕ 0) ∧ side (brep kLam Θ) 0 TelΛ ∧ coveredUpTo βsel Θ (N Θ ∸ 1) ∧ fγOK (drop (suc (N Θ)) rs)
-      where
-      TelΛ = dropR (suc (N Θ)) Tel
-      W  = headW (Parts.rest q)
-      cs = mapL snd (drop 1 (Parts.rest q))
-      fγOK : List (Ty × Tm) → Bool
-      fγOK ((Af , f) ∷ γ) =
-        (Af ≈Ty arr ⋆ W (allTm Θ (Parts.Tθ q))) ∧ not (mTm 0 f) ∧
-        (lengthL γ ==ℕ N Θ) ∧ γgo 0 γ
-        where
-        D = uniD Θ q W cs f (mapL snd γ)
-        γgo : Nat → List (Ty × Tm) → Bool
-        γgo g []            = true
-        γgo g ((A , _) ∷ γ′) = (A ≈Ty compTy D Θ g) ∧ γgo (suc g) γ′
-      fγOK [] = false
+    ... | just q  = (y ==ℕ 0) ∧ side (brep kLam Θ) 0 (dropR (suc (N Θ)) Tel) ∧ coveredUpTo βsel Θ (N Θ ∸ 1) ∧
+                    uniFγOK Θ q (headW (Parts.rest q)) (mapL snd (drop 1 (Parts.rest q))) (drop (suc (N Θ)) rs)
     go pNatW rs = natOK rs
     -- tri and natWE are for map bodies f : W → ∀Δ.Φ only (η itself
     -- also takes 2-cell bodies, which these types do not cover).

@@ -39,7 +39,6 @@ type R<T> = Result<T, String>;
 /// Negative controls that native rejects by a rule the Agda kernel does
 /// not have (label suffix, reason). Claimed accepted in Agda.
 const KNOWN_ACCEPTED: &[(&str, &str)] = &[
-    ("22-trunc.ktt:110", "K-I24: native's formation refuses a cell variable with a composite end (a boundary correction, outside its slice); Agda's BREP formation has no such slice limit and forms it"),
 ];
 
 pub struct KExport {

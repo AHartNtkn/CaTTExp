@@ -107,8 +107,19 @@ fail "without grpd 1 on the sort it is the walking idempotent, not a proposition
   : pi(P1(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); x)
     -> pi(P1(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); y)
   := propfill(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) })
-fail "a sq with composite ends is a boundary correction (not in this slice)" (A : *) : *
+-- K-I24 (spec §9.3): a cell of Δ may have composite ends (a boundary
+-- correction); formation, recursion and β agree with Agda's INIT. The
+-- cone rule at such a cell is not in this slice.
+check "a sq with composite ends is a boundary correction" (A : *) : *
   := Mu{ (X : *)^{grpd 1} (f : X -> X) (sq : pi(prod(X, X); a) -> comp(pi(prod(X, X); a), f)) }
+let Bc := Mu{ (X : *) (z : top -> X) (f : X -> X) (c : comp(z, f) -> z) }
+check "a cell with a composite end" : * := Bc
+check "recursion out of it" (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : comp(z2, f2) -> z2) : Bc -> C := rec(Bc; C, z2, f2, c2)
+fail "the model's cell must have the composite end" (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : z2 -> z2) : Bc -> C := rec(Bc; C, z2, f2, c2)
+check "β at an operation before the cell" (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : comp(z2, f2) -> z2)
+  : comp(Lam(Bc; top; z), rec(Bc; C, z2, f2, c2)) -> z2
+  := beta(Bc; C, z2, f2, c2; top; z)
+
 -- n ≥ 2 needs P_4, a limit over a 3-dimensional diagram (not in this slice)
 fail "trunc 2 is beyond this checker's diagrams" (C : *)^{trunc 2} (x : top -> C) : x -> x := id2(x)
 

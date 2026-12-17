@@ -2194,7 +2194,24 @@ impl Checker {
                         }
                     }
                 }
-                Err("a cell variable of Δ must be a 2-cell between two operations of Δ with the same Δ-free source, or between operations or projections of a source S(X) (boundary corrections are not in this slice)".into())
+                // K-I24 (spec §9.3, boundary corrections): a cell of any
+                // dimension whose underlying map type is S → X with S a
+                // source, and whose ends are any terms of that type over
+                // Γ, Δ (the telescope check typed them), as Agda's INIT
+                // positivity has it
+                let mut b0 = a;
+                while let Ty::Arr(bb, _, _) = self.st.tyd(b0).clone() {
+                    if bb == self.st.star {
+                        break;
+                    }
+                    b0 = bb;
+                }
+                if let Ty::Arr(a0, src, tgt) = self.st.tyd(b0).clone() {
+                    if a0 == self.st.star && tgt == x && (src == x || !self.st.mentions_var(src, gens) || self.positive_src(gens, x, src)) {
+                        return Ok(());
+                    }
+                }
+                Err("a cell variable of Δ must lie over a map S → X with S a source (spec §9.3)".into())
             }
             Ty::Star => Err("only the first entry of Δ is a sort in this slice".into()),
         }

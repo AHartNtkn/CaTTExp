@@ -212,3 +212,21 @@ genModelX = GenX.genModel-args tt
 
 πgenX : ε ⊢tm legXt Δℕ 0 (BI.genModel Δℕ) ∶ arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)
 πgenX = GenX.πgen-wf tt tt tt refl
+
+------------------------------------------------------------------------
+-- η, η⁻ at π_gen and Λ(π_gen ; π_X) for ℕ (BrepInitTPEtaGen).
+
+import CaTTExp.Binder.BrepInitTPEtaGen base coneShape cattSide varMark
+  (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0) as TEG
+
+module EtaGenX = TEG.AtGen (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+  {ε} {Δℕ} tt tt refl tt tt wfℕ tt refl tt entsℕ tt {0} tt tt refl refl
+
+ηgenX : ε ⊢tm BI.etaAt Δℕ 0 (BI.πg Δℕ 0) ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (BI.lamMap Δℕ 0 (BI.gX Δℕ 0)) (BI.πg Δℕ 0)
+ηgenX = EtaGenX.etaGen-wf
+
+ηIgenX : ε ⊢tm BI.etaIAt Δℕ 0 (BI.πg Δℕ 0) ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (BI.πg Δℕ 0) (BI.lamMap Δℕ 0 (BI.gX Δℕ 0))
+ηIgenX = EtaGenX.etaIGen-wf
+
+lamGenX : ε ⊢tm BI.lamMap Δℕ 0 (BI.gX Δℕ 0) ∶ arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)
+lamGenX = EtaGenX.lamGen-wf

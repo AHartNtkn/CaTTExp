@@ -1624,6 +1624,10 @@ impl Checker {
                         // its structure cell is β⁻¹ of S(h) at k: π_k ; h ⇒ S(h) ; π_k
                         let src = match self.st.tyv(ba) {
                             Ty::Arr(a0, src, _) if a0 == self.st.star => src,
+                            Ty::Multi(..) => return Err(format!(
+                                "cone: cell variable {} lies over a multimap operation; its cone component needs the source action on a list (Agda's slotChain), not in this slice (O2)",
+                                j
+                            )),
                             _ => return Err(format!(
                                 "cone: cell variable {} sits over cells; model morphisms at dimension ≥ 3 cell variables are not in this slice",
                                 j
@@ -2110,6 +2114,10 @@ impl Checker {
             Tm::MM(Mm::Tensor, a) => return self.positive_src(gens, x, a[0]) && self.positive_src(gens, x, a[1]),
             Tm::MM(Mm::LRes, a) => return !self.st.mentions_var(a[0], gens) && self.positive_src(gens, x, a[1]),
             Tm::MM(Mm::RRes, a) => return !self.st.mentions_var(a[1], gens) && self.positive_src(gens, x, a[0]),
+            // O2 (review of PR 1116): the list object ⟪S₁ … S_k⟫ of positive
+            // sources, as in Agda's INIT positivity (S1′: a multimap operation
+            // is a map out of it, so a cell variable may lie over one)
+            Tm::MM(Mm::Lst, a) => return a.iter().all(|t| self.positive_src(gens, x, *t)),
             _ => return false,
         };
         match self.st.breps.get(lb).clone() {
@@ -2210,13 +2218,13 @@ impl Checker {
                             let es = self.st.ctxs.get(c).clone();
                             let higher = es[j1 as usize].ty != self.st.star && es[j1 as usize].ty == es[j2 as usize].ty;
                             let mut b0 = a;
-                            while let Ty::Arr(bb, _, _) = self.st.tyv(b0) {
+                            while let Ty::Arr(bb, _, _) = self.st.tyd(b0).clone() {
                                 if bb == self.st.star {
                                     break;
                                 }
                                 b0 = bb;
                             }
-                            let over = matches!(self.st.tyv(b0), Ty::Arr(a0, s0, t0) if a0 == self.st.star && s0 == src && t0 == x);
+                            let over = matches!(self.st.tyd(b0).clone(), Ty::Arr(a0, s0, t0) if a0 == self.st.star && s0 == src && t0 == x);
                             if higher && over && self.st.mentions_var(src, gens) && self.positive_src(gens, x, src) {
                                 return Ok(());
                             }
@@ -2229,13 +2237,13 @@ impl Checker {
                 // Γ, Δ (the telescope check typed them), as Agda's INIT
                 // positivity has it
                 let mut b0 = a;
-                while let Ty::Arr(bb, _, _) = self.st.tyv(b0) {
+                while let Ty::Arr(bb, _, _) = self.st.tyd(b0).clone() {
                     if bb == self.st.star {
                         break;
                     }
                     b0 = bb;
                 }
-                if let Ty::Arr(a0, src, tgt) = self.st.tyv(b0) {
+                if let Ty::Arr(a0, src, tgt) = self.st.tyd(b0).clone() {
                     if a0 == self.st.star && tgt == x && (src == x || !self.st.mentions_var(src, gens) || self.positive_src(gens, x, src)) {
                         return Ok(());
                     }

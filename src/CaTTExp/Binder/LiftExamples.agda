@@ -1,0 +1,206 @@
+------------------------------------------------------------------------
+-- Closed BREP (ledger S79, notes/catt-aesthetic-audit.md §3),
+-- checked on examples by the certified checker of the closed-binder
+-- signature `liftSig` (CaTTExp.Binder.Lift) built from BREP's
+-- signature of CaTTExp.Binder.BrepExamples. Every statement is `refl`.
+--
+-- Checked:
+--  * ℕ := ∀(X, z, s).X, zero, suc, β at a model (p = 0: telescopes
+--    already closed): the closed terms have the closed types.
+--  * A parameter source, over Γ = (A : ⋆): ℕ_A := ∀(X, g : A → X).X,
+--    Λ g : A → ℕ_A, and β at a model (B, h : A → B), with the
+--    parameter context the whole of Γ. Each closed term has the type
+--    of the open term, closed, and `unclose` returns the open term.
+--  * Substitution A := ⊤ touches only the parameter arguments, and
+--    the result is typed at the substituted type. Unclosing it gives
+--    exactly the open term substituted.
+--  * Negatives: an unclosed index (a free variable in the telescope)
+--    and a body of the wrong type are rejected.
+------------------------------------------------------------------------
+open import CaTTExp.Prelude
+open import CaTTExp.Binder.Brep
+open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
+import CaTTExp.Binder.BrepExamples as BE
+
+module CaTTExp.Binder.LiftExamples where
+
+open import CaTTExp.Binder.Signature
+import CaTTExp.Binder.Lift as Lift
+open Lift BE.𝕊
+
+-- The open (BREP) side.
+module O where
+  open Signature BE.𝕊 public
+  open import CaTTExp.Binder.Typing BE.𝕊 public using (cattSide)
+  open import CaTTExp.Binder.CheckWith BE.𝕊 cattSide varMark public using (infer)
+
+  tyOf : Ctx → Tm → Maybe Ty
+  tyOf Γ t = infer Γ t >>= λ r → just (fst r)
+
+-- The closed side.
+module C where
+  open Signature liftSig public
+  open import CaTTExp.Binder.Typing liftSig public using (cattSide)
+  open import CaTTExp.Binder.CheckWith liftSig cattSide varMark public using (infer)
+
+  tyOf : Ctx → Tm → Maybe Ty
+  tyOf Γ t = infer Γ t >>= λ r → just (fst r)
+
+open BrepConstruction BE.NK BF (λ _ _ → true) (λ { BE.⊤c BE.⊤c _ → refl }) _==BF_ ==BF-sound
+       (λ x → x) (λ _ → true) coneShape (limSrcO (λ x → x) limBF)
+  using (tag; comp)
+
+-- Closing an open occurrence in Γ over the whole of Γ: parameter
+-- context P := Γ (its variables become P's entries), arguments the
+-- variables of Γ followed by the occurrence's own arguments.
+vars : Nat → C.Sub
+vars zero    = C.⟨⟩
+vars (suc n) = vars n C.,ₛ C.var n
+
+closeIn : O.Ctx → O.Tm → C.Tm
+closeIn Γ (O.bnd b y Δ ts) =
+  let n  = O.len Γ
+      Pᶜ = fromMaybe C.ε (liftTel n C.ε 0 Γ)
+  in C.bnd (b , n) y (Pᶜ C.⧺ fromMaybe C.ε (liftTel n Pᶜ 0 Δ))
+           (vars n C.++ₛ fromMaybe C.⟨⟩ (embSub ts))
+closeIn Γ t = fromMaybe (C.var 0) (embTm t)
+
+-- A binder-free context, as closed-binder syntax.
+ctxᶜ : O.Ctx → C.Ctx
+ctxᶜ Γ = fromMaybe C.ε (embTel Γ)
+
+-- The index of an occurrence, and the occurrence with new arguments.
+indexOf : C.Tm → C.Ctx
+indexOf (C.bnd _ _ Δ _) = Δ
+indexOf _               = C.ε
+
+withArgs : C.Tm → C.Sub → C.Tm
+withArgs (C.bnd b y Δ _) σ = C.bnd b y Δ σ
+withArgs t               _ = t
+
+-- A closed term (no free variable), closed with p = 0.
+cl0 : O.Tm → C.Tm
+cl0 t = fromMaybe (C.var 0) (liftTm 0 C.ε 0 t)
+
+------------------------------------------------------------------------
+-- p = 0: ℕ and its constructors, already closed.
+
+ℕᶜ zeroᶜ sucᶜ : C.Tm
+ℕᶜ    = cl0 BE.ℕ
+zeroᶜ = cl0 BE.zero′
+sucᶜ  = cl0 BE.suc′
+
+_ : C.tyOf C.ε ℕᶜ ∷ C.tyOf C.ε zeroᶜ ∷ C.tyOf C.ε sucᶜ ∷ []
+    ≡ just C.⋆ ∷ just (C.arr C.⋆ (C.cst BE.⊤c) ℕᶜ) ∷ just (C.arr C.⋆ ℕᶜ ℕᶜ) ∷ []
+_ = refl
+
+-- β at the model (A, a, f) for suc's body, closed over Γm.
+βsuc : O.Tm
+βsuc = O.bnd (brep kBeta pt) 0 BE.sTel BE.σm
+
+_ : (C.tyOf (ctxᶜ BE.Γm) (closeIn BE.Γm βsuc) >>= λ A → just (uTy A)) ≡ O.tyOf BE.Γm βsuc
+_ = refl
+
+_ : is-just (O.tyOf BE.Γm βsuc) ≡ true
+_ = refl
+
+------------------------------------------------------------------------
+-- A parameter source, over Γ = (A : ⋆).
+
+ΓA : O.Ctx
+ΓA = O.ε O.▸ O.⋆
+
+X : O.Tm
+X = O.bvar 0 0
+
+-- ∀(X, g : A → X). X, the open form (A is var 0).
+TθA : O.Ctx
+TθA = O.ε O.▸ O.⋆ O.▸ O.arr O.⋆ (O.var 0) X O.▸ tag O.⋆ X
+
+ℕA : O.Tm
+ℕA = O.bnd (brep kAll pt) 0 TθA O.⟨⟩
+
+-- Λ g : A → ℕ_A (W := A, body g).
+lamTel : O.Ctx
+lamTel = TθA O.▸ tag O.⋆ (O.var 0) O.▸ tag (O.arr O.⋆ (O.var 0) X) (O.bvar 0 1)
+
+lamA : O.Tm
+lamA = O.bnd (brep kLam pt) 0 lamTel O.⟨⟩
+
+ΓA′ : C.Ctx
+ΓA′ = C.ε C.▸ C.⋆
+
+ℕAᶜ lamAᶜ : C.Tm
+ℕAᶜ   = closeIn ΓA ℕA
+lamAᶜ = closeIn ΓA lamA
+
+-- The open forms check (BREP accepts a parameter source) ...
+_ : O.tyOf ΓA ℕA ∷ O.tyOf ΓA lamA ∷ [] ≡ just O.⋆ ∷ just (O.arr O.⋆ (O.var 0) ℕA) ∷ []
+_ = refl
+
+-- ... and so do the closed forms, at the closed types. The ∀ in Λ's
+-- type is a closed occurrence with parameter A, built by `lift`.
+_ : C.tyOf ΓA′ ℕAᶜ ∷ C.tyOf ΓA′ lamAᶜ ∷ [] ≡ just C.⋆ ∷ just (C.arr C.⋆ (C.var 0) ℕAᶜ) ∷ []
+_ = refl
+
+-- The index of ℕ_A is closed: its telescope has no free variable.
+_ : C.scTel? 0 (indexOf ℕAᶜ) ≡ true
+_ = refl
+
+-- unclose returns the open terms.
+_ : uTm ℕAᶜ ∷ uTm lamAᶜ ∷ [] ≡ ℕA ∷ lamA ∷ []
+_ = refl
+
+-- β at the model (X := B, g := h) over Γβ = (A, B : ⋆, h : A → B),
+-- closed over the whole context (p = 3).
+Γβ : O.Ctx
+Γβ = ΓA O.▸ O.⋆ O.▸ O.arr O.⋆ (O.var 0) (O.var 1)
+
+βA : O.Tm
+βA = O.bnd (brep kBeta pt) 0 lamTel (O.⟨⟩ O.,ₛ O.var 1 O.,ₛ O.var 2)
+
+_ : is-just (O.tyOf Γβ βA) ≡ true
+_ = refl
+
+Γβ′ : C.Ctx
+Γβ′ = C.ε C.▸ C.⋆ C.▸ C.⋆ C.▸ C.arr C.⋆ (C.var 0) (C.var 1)
+
+_ : (C.tyOf Γβ′ (closeIn Γβ βA) >>= λ A → just (uTy A)) ≡ O.tyOf Γβ βA
+_ = refl
+
+------------------------------------------------------------------------
+-- Substitution A := ⊤ touches only the parameter argument.
+
+one : C.Sub
+one = C.⟨⟩ C.,ₛ C.cst BE.⊤c
+
+_ : ℕAᶜ C.[ one ]tm ≡ withArgs ℕAᶜ one
+_ = refl
+
+_ : C.tyOf C.ε (ℕAᶜ C.[ one ]tm) ∷ C.tyOf C.ε (lamAᶜ C.[ one ]tm) ∷ []
+    ≡ just C.⋆ ∷ just (C.arr C.⋆ (C.cst BE.⊤c) (ℕAᶜ C.[ one ]tm)) ∷ []
+_ = refl
+
+-- Unclosing after substitution is the open term substituted.
+_ : uTm (ℕAᶜ C.[ one ]tm) ∷ uTm (lamAᶜ C.[ one ]tm) ∷ []
+    ≡ (ℕA O.[ O.⟨⟩ O.,ₛ O.cst BE.⊤c ]tm) ∷ (lamA O.[ O.⟨⟩ O.,ₛ O.cst BE.⊤c ]tm) ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- Negatives.
+
+-- An index with a free variable (the open telescope used as a closed
+-- one, with p = 0) is rejected.
+_ : C.tyOf ΓA′ (C.bnd (brep kAll pt , 0) 0 (fromMaybe C.ε (embTel TθA)) C.⟨⟩) ≡ nothing
+_ = refl
+
+-- A body of the wrong type (A → X declared, body the parameter A's
+-- identity-free variable X) is rejected in closed form as in open.
+badTel : O.Ctx
+badTel = TθA O.▸ tag O.⋆ (O.var 0) O.▸ tag (O.arr O.⋆ (O.var 0) X) X
+
+_ : O.tyOf ΓA (O.bnd (brep kLam pt) 0 badTel O.⟨⟩) ≡ nothing
+_ = refl
+
+_ : C.tyOf ΓA′ (closeIn ΓA (O.bnd (brep kLam pt) 0 badTel O.⟨⟩)) ≡ nothing
+_ = refl

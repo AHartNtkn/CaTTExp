@@ -134,3 +134,25 @@ recYs = recY-tp-S (λ _ → tt) (λ Q A s u p → subst T (sym (cattSide-pure Q 
           (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
           {Γℕ} {IE.Δℕ} {tsℕ} {2} {0} {0}
           tt tt tt tt refl tt wfΓℕΔ tt refl tt tt tt tt tt tt refl refl refl refl argsℕ
+
+------------------------------------------------------------------------
+-- J2's glue (BrepInitTPCoh) in Γℕ: the composite of the unitor chain
+-- f ⇒ id ; f ⇒ f at f : A → A.
+
+import CaTTExp.Binder.BrepInitTPCoh base coneShape cattSide varMark as TC
+
+private
+  spℕ : _
+  spℕ = λ Q A s u p → subst T (sym (cattSide-pure Q A s u)) p
+  dA : Γℕ ⊢tm var 0 ∶ ⋆
+  dA = var-wf wfΓℕ refl
+  df : Γℕ ⊢tm var 2 ∶ arr ⋆ (var 0) (var 0)
+  df = var-wf wfΓℕ refl
+
+unitChain : Γℕ ⊢tm BI.vcL (var 0) (var 0) (var 2)
+              ((BI.lu (var 0) (var 0) (var 2) , BI.idComp (var 0) (var 0) (var 2))
+               ∷ (BI.ru (var 0) (var 0) (var 2) , var 2) ∷ [])
+            ∶ arr (arr ⋆ (var 0) (var 0)) (var 2) (var 2)
+unitChain = TC.vcL-wf spℕ dA dA df
+  (TC.step (TC.lu-wf spℕ dA dA df) (TC.idComp-wf spℕ dA dA df)
+    (TC.step (TC.ru-wf spℕ dA dA df) df TC.done))

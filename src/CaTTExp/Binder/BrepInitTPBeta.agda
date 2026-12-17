@@ -171,3 +171,21 @@ module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R
       (bnd-wf scL lcL wfL
         (subst T (sym (betaS-side′ Δ y k j nc e lc sh pos (<-trans k y (len Δ) ky ym) (<-trans j y (len Δ) jy ym) ym ks)) tt)
         (subst (Γ ⊢args σ ∶_) (sym (betaS-args Δ y k j nc e)) as))
+
+  -- The same for any Γ, given the re-opening of Δ (as inside a telescope).
+  betaS-wfO : ∀ {Γ Δ y k j σ} →
+              Reo closed sp mren selfm cell0 Γ Δ → (Δ ==Ctx Δ) ≡ true →
+              T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
+              (Γ ⧺ openTel (len Γ) Δ) ⊢ctx →
+              T (shapeOK pt) → ncells pt ≡ 1 → T (positive Δ) →
+              T (k <ℕ y) → T (j <ℕ y) → T (y <ℕ len Δ) → T (k <ℕ sorts Δ) → T (j <ℕ sorts Δ) →
+              lookup Δ k ≡ just ⋆ → lookup Δ j ≡ just ⋆ →
+              lookup Δ y ≡ just (arr ⋆ (bvar 0 j) (bvar 0 k)) →
+              Γ ⊢args σ ∶ Δ →
+              Γ ⊢tm betaOn (lamTelS Δ y k j) σ ∶ opTy 0 σ (betaTy Δ k (allXt Δ j) (lamOpS Δ y k j) (lamBodyS Δ y k j))
+  betaS-wfO {Γ} {Δ} {y} {k} {j} {σ} ro e sc lc wf sh nc pos ky jy ym ks js lk lj ly as =
+    let (scL , lcL , wfL) = lamTelS-wfO closed sp mren selfm cell0 ro e sc lc wf sh nc pos ky jy ym ks js lk lj ly in
+    subst (Γ ⊢tm betaOn (lamTelS Δ y k j) σ ∶_) (cong (opTy 0 σ) (betaS-res Δ y k j nc e))
+      (bnd-wf scL lcL wfL
+        (subst T (sym (betaS-side′ Δ y k j nc e lc sh pos (<-trans k y (len Δ) ky ym) (<-trans j y (len Δ) jy ym) ym ks)) tt)
+        (subst (Γ ⊢args σ ∶_) (sym (betaS-args Δ y k j nc e)) as))

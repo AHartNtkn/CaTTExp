@@ -1,0 +1,88 @@
+# Does the kernel reflect CaTT's design aesthetic? (ledger S79)
+
+*Thread "Audit the kernel against CaTT's aesthetic", 2026-12-17. Anthony: "does the current kernel design *really* reflect the design aesthetics of CaTT?" Spec at main @ c29b031.*
+
+Markers: **[checked]** (read off the spec or the Agda source, file named), **[sketch]** (argument given here, not independently checked), **[conj]**.
+
+Earlier audits asked different questions: `design-preference-audit.md` (2026-12-14) checked the design against Anthony's stated preferences, and `primitive-audit.md` (S78) asked which primitives standard definitions replace. This note asks what CaTT's aesthetic *is*, as a short list of structural invariants that the published variants keep, and checks each kernel construct against that list.
+
+## 0. Answer
+
+**Partly.** The coherence fragment (chapters 1 and 2, operation heads, DES) is CaTT-shaped, and L's side condition is a faithful generalisation of Finster–Mimram's, not a departure (§2.1). Everything added for the content of 𝒦 (binders, the mark machinery beyond the variable marks, chapter 8, DESC, the h-level closure list) is not. Some of that is unavoidable: CaTT is a theory of *all* weak ω-categories and has no content, and this project wants the internal language of one particular object. So "CaTT's aesthetic" can only mean CaTT's *method*: invariants I1–I5 below. Measured that way, there is one concrete break that can be repaired, and the repair also removes a large open workload:
+
+- **The binding formers (BREP, FULL, SUB) are open terms.** Their telescopes and bodies live in the surrounding scope, and substitution goes inside them. CaTT's coh is the opposite: its data (Δ, A) are closed, and substitution touches only σ. That one difference is why the binder kernel needs `BinderLaws` proofs per former, which have taken staged work across several threads and are still open with source extensions (S52(b1′), S64(c⁗)(ii″), §3.1). **Closed binders**, written like coh as a former with closed data applied to a substitution (∀_{P;Δ;Φ}[ρ], with P an explicit parameter context and ρ : P), are literally instances of `Binder.Heads`, whose `head-laws` already derives `BinderLaws` for any former with closed data (§3). The cost is that "close, then substitute" and "substitute, then close" can give different syntax. As in CaTT, the two are related by cells, not by an identity (§3.3).
+
+The other misfits (§2) are already on the ledger, with owners. This note gives them one common criterion, so it is easier to judge whether a proposed fix brings the kernel closer to CaTT or further from it.
+
+## 1. What CaTT's aesthetic consists of
+
+Read off Finster–Mimram ("A type-theoretical definition of weak ω-categories", LICS 2017), Benjamin–Finster–Mimram ("Globular weak ω-categories as models of a type theory"), CaTT_lim (Mikhail, arXiv 2412.13310) and the invertibility work (Benjamin–Markakis, arXiv 2406.12127). Each variant keeps these five invariants:
+
+- **I1. Closed heads.** Every term is a variable or a former with *closed* data applied to a substitution. In coh_{Δ,A}[σ], Δ and A mention nothing outside Δ. Substitution acts on σ alone, so the substitution lemma is a one-liner and needs no per-former laws. CaTT_lim keeps this: lim_Γ[γ] and uni[σ] have closed indices. The project's own Agda states it as the design of `coh` (`Binder/Syntax.agda`: "Γ and A are closed; only σ is in the surrounding scope").
+- **I2. Local, decidable side conditions.** A former's admissibility is a decidable predicate on its own closed data. It never looks at the ambient context or at σ (spec §1.4: "This is what makes substitution admissible for every choice of SC").
+- **I3. One term judgment over computads.** Contexts are finite computads. The only auxiliary judgment is shape recognition (`⊢ps`), which decides a property of a context and carries no proof data.
+- **I4. Syntactic identity only.** No conversion. Two terms that "should" be equal are related by a cell.
+- **I5. One generating schema.** There is one rule family (coh), plus admissible meta-operations on syntax (suspension, functorialisation, naturality, opposites). Structure is derived, not listed.
+
+A sixth property, **pure coherence** (every type over a pasting context is either empty or inhabited up to contractible choice, so the theory has no content), is given up on purpose by this project's goal (spec §0.1), and it is not counted against the kernel.
+
+## 2. The kernel against I1–I5
+
+| Construct | I1 | I2 | I3 | I4 | I5 | Verdict |
+|---|---|---|---|---|---|---|
+| coh with L's side condition (ch. 1–2) | ✓ | ✓ (§2.1) | ✓ | ✓ | ✓ | CaTT-shaped |
+| Operation heads, sealed definitions (§1.6) | ✓ | ✓ | ✓ | ✓ | – | CaTT_lim-shaped |
+| DES destructors (ch. 3 §3.3) | ✓ (closed heads, `Binder/Des`) | ✓ | ✓ | ✓ | – | ICaTT-shaped |
+| Cell marks `inv`, `ps` with (mark) and one (COH) rule | ✓ | ✓ | ✓ (like `⊢ps`: a proof-irrelevant judgment) | ✓ | ✗ (clause list) | close |
+| Evidence layer `t inv by e` (§3.7) | ✓ | ✓ | ✗ (a second, proof-carrying judgment) | ✓ | ✗ | misfit, kernel summary §11.3 |
+| Schemes with closure only by certificate (§3.9), h-level closure list (§9) | – | ✓ | ✗ (certificates are proof data inside a judgment) | ✓ | ✗ | misfit, S49(h), summary §11.5 |
+| BREP, FULL, SUB (ch. 6, 9) | **✗ (§3)** | ✓ (positivity, mark profiles: syntax-directed) | ✓ | ✓ | ✗ for FULL, SUB beside BREP | **repairable break (§3)**; three formers is summary §11.2, Conjecture C |
+| Chapter 8 multimap judgment, A1, C1′, (a′) | ✓ in Agda (`Binder.Multimap`: closed head family `mm_{k,Φ,t}`) | ✓ | ✗ (second judgment form) | ✓ | ✗ | misfit, S40 |
+| DESC (ch. 9 §9.2) | ✓ (heads over a computed shape, like CaTT_lim) | ✓ | ✓ | ✓ | ✗ (DESC-tr, the marked CF-L clause) | close, summary §11.6 |
+
+### 2.1 L's side condition is a generalisation, not a departure
+
+It can look as if L replaces CaTT's syntactic variable check with evaluation in a strict model (𝔉(Δ)). By Lemma 2.2.1 it does not, in the sense that matters for I2. Both clauses are **support tests**: equality of downward-closed supports, and supports equal to those of ∂^∓τ. The only change is the basis. P's basis is the variables of Δ (the Steiner basis of ν(λΔ)). L's basis is that of the unfolding Θ₁ ⊗ … ⊗ Θₙ, whose elements are tensors of variables. On a single hom the two coincide (`Gray/SingleHom.agda`, E1) **[checked]**. A variable set alone cannot decide L: in Example (a) of §2.3, both layerings use the same variables and have different supports in the tensor basis. So "Var" becomes "supp in the tensor basis", and that is the least change possible. The test still sees only Δ and A, so I2 holds, and the cost is the n⁶ check instead of a set comparison.
+
+## 3. The binder break, and closed binders
+
+### 3.1 The break **[checked]**
+
+In the binder kernel an occurrence is `bnd b y Tel ts` (`Binder/Syntax.agda`). For heads, Tel is closed. For BREP it is not. Λ's body c, the weight W and the cone data θ are written into Tel as *tag entries* over Γ, Δ (`Binder/Brep.agda`, "How bodies are passed"), and the side condition reads them back and type-checks them. Substitution therefore goes into Tel, and every former must prove that its side condition, argument telescope and result type commute with that substitution (`Binder/Laws.agda`, `BinderLaws`: `side-stable`, `args-stable`, `res-stable`, `res-sc`). For BREP this is S52(b1′). It is proved in eight stages for `cohSig` (`Binder/BrepCohLaws`, 2026-12-17), and it is still open with source extensions: side stability must be redone for the μ, list and cotensor checks, and args stability "is open even for lims … proof or counterexample open" (S52 row). SUB's BinderLaws and TermStable are open (S64(c⁗)(ii″)). The uni_y defect found on 2026-12-16 has the same source: a free variable of Δ was read as an entry of the generic context, because Δ's parameters were implicit (`brep-type-preservation.md`, "Step 1: status", S52(b4)(i)).
+
+None of this work exists in CaTT, because coh's data are closed.
+
+### 3.2 Closed binders **[sketch]**
+
+Write every binding former like coh. The former is indexed by closed data, and the surrounding scope enters only through a substitution:
+
+```
+∀_{P; β; Φ}[ρ]        π_{P; β; Φ; g}[ρ, σ]        Λ_{P; β; Φ; W; c}[ρ]        (and likewise β, η, cone, Full, Sub, …)
+```
+
+Here P is an explicit **parameter context**, and β = X₁ … X_m. Δ, Φ, W and c are over P (and the bound part). All of this is closed. The argument ρ : P supplies the parameters from the surrounding context. The side conditions (positivity of Δ, the target condition on Φ, c : Φ(W) over P, Δ, the mark profile of SUB) are decided once, on closed data, exactly as coh's is.
+
+Every closed binder is an instance of `Binder.Heads`. A head there is `bnd h y Θ σ` with closed index Θ, and `head-laws` derives `BinderLaws` from `HeadAt b`, which says the index, arity and type are closed wherever the side condition holds (`Binder/Heads.agda`; HeadOK gives presupposition by `head-presup`). For closed BREP, the index is P ⧺ Δ ⧺ tags, the arity is P followed by the model σ where the former takes one, and the result type is built from closed data and the argument variables. It is closed as soon as the former's output only mentions its index and arguments, which is the scoping fact `res-sc` already asks for. So:
+
+- **S52(b1′) and S64(c⁗)(ii″) become instances of `head-laws`**, for every source extension at once, because σ never meets the side condition.
+- **S52(b4)(i) cannot occur**, because Δ's parameters are P, which is explicit, and uni_y's generic context is P ⧺ Δ ⧺ … by construction.
+- **SUB's premise reads the marks of P's entries.** Today it reads the marks of the ambient Γ through the generic point (S64(c⁗)). Marks travel with P, since a substitution must preserve marks.
+
+The open-binder form is recovered by **closure** (λ-lifting): an open occurrence in Γ becomes the closed former at P := the closure of its free variables in Γ, with ρ the inclusion. This is what `Binder.Close` and `HonestHeads.open-cl` already do for heads.
+
+### 3.3 What it costs
+
+Close-then-substitute and substitute-then-close can differ as syntax. Take an open ∀ whose Δ mentions f : A → B. Its closure has P = (A, B, f). Substituting B := A, f := g gives ∀_{P;…}[A, A, g], but closing the substituted term gives P′ = (A, g : A → A) and ∀_{P′;…}[A, g]. With open binders these are the same term. With closed binders they are two terms.
+
+This is exactly CaTT's situation with coh over different pasting contexts, and the CaTT answer is a cell. Both objects are ∀ of the same Φ-cones, so Λ of each one's legs, into the other, gives comparison maps, and β, η make them invertible **[conj; the expected proof is the Yoneda argument by Λ, π, β, η, with a parameter-substitution lemma for the side condition]**. At the surface, the elaborator closes terms canonically (abstract each maximal bound-free subterm, one parameter per occurrence, then close under dependencies). On the substitutions that actually occur (injective on the abstracted subterms) the two orders then agree as syntax. Where they don't, the elaborator inserts the comparison cell, like any other coherence insertion (spec §0.5).
+
+What does not change: positivity, the cone rule, BREP's higher clauses, the head-free premise of coh (S69, closed binders are formers like any other), and what is derivable, up to the comparison cells above.
+
+## 4. Follow-up work (all owned by this thread, ledger S79)
+
+1. **(a) Closed BREP as a head family in Agda.** Encode ∀, π, Λ, β, η and the cone rule at pt as a `HeadSpec` family over closed indices P ⧺ Δ ⧺ tags, derive `BinderLaws` by `head-laws`, and check it on ℕ and on a Δ with a parameter source (the case S52(b4)(i) broke). Standard 9.
+2. **(b) The closure translation.** Show that an open BREP derivation in Γ maps to a closed one with ρ the inclusion, at the same type, and back. This is the BREP analogue of `HonestHeads.op-intro`/`op-inv`.
+3. **(c) The comparison cell of §3.3.** Prove that close-then-substitute and substitute-then-close give objects related by an invertible cell derivable from BREP's rules, first on paper, then in Agda on the §3.3 example.
+4. **(d) FULL and SUB** in the same form, once (a) succeeds.
+
+If (a)–(c) go through, the binder chapters move to the closed form, and the open-binder `BinderLaws` items S52(b1′) and S64(c⁗)(ii″) close as consequences of `head-laws`. The other misfits in §2 stay with their current owners (S40, S49(h), §3.7's saturation, Conjecture C).

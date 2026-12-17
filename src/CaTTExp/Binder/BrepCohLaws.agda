@@ -292,16 +292,6 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
                             (Parts.θs p) 0 (Parts.θA p) r)))) q
 
 
-    -- η's side condition is at Θ = pt.
-    eta-isPt : ∀ Θ y Tel → T (side (brep kEta Θ) y Tel) → T (isPt Θ)
-    eta-isPt Θ y Tel q with CC.parts kEta Θ Tel
-    ... | just p =
-      l∧ (isPt Θ)
-        (r∧ (θOK Θ (sorts (Parts.Δ p)) (Parts.θs p) (Parts.θA p))
-          (r∧ (allL (bbTag (Parts.m p)) (Parts.tags p))
-            (r∧ (boundOK (Parts.Δ p)) (r∧ (shapeOK Θ) q))))
-    ... | nothing = ⊥-elim q
-
     nthTm-[] : ∀ ts → T (0 <ℕ lengthL ts) → CC.nthTm 0 (S.mapT ts) ≡ CC.nthTm 0 ts [ σ ]tm
     nthTm-[] (t ∷ ts) _ = refl
 
@@ -311,9 +301,10 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
     ... | just p rewrite partsN-[] (P.len Θ) (P.len Θ + 2) Tel e with Parts.rest p
     ...   | (A₀ , W) ∷ (Af , f) ∷ [] =
       S.∧-map (common Θ p) _ (common-st Θ p)
-        (S.∧-map (y ==ℕ 0) _ (λ x → x)
-          (S.∧-map (side (brep kEta Θ) 0 Tel) _ (S.side-stable (brep kEta Θ) 0 Tel)
-            (S.≈-[] {Af} {arr ⋆ W (allTm Θ (Parts.Tθ p))}))) q
+        (S.∧-map (isPt Θ) _ (λ x → x)
+          (S.∧-map (y ==ℕ 0) _ (λ x → x)
+            (S.∧-map (side (brep kEta Θ) 0 Tel) _ (S.side-stable (brep kEta Θ) 0 Tel)
+              (S.≈-[] {Af} {arr ⋆ W (allTm Θ (Parts.Tθ p))})))) q
     ...   | [] = ⊥-elim (r∧ (common Θ p) q)
     ...   | _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
     ...   | _ ∷ _ ∷ _ ∷ _ = ⊥-elim (r∧ (common Θ p) q)
@@ -332,8 +323,7 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
     ...     | (A₀ , W) ∷ (Af , f) ∷ []
       rewrite nthTm-[] (Parts.θs p)
                 (subst (λ k → T (0 <ℕ k))
-                  (sym (trans eθ (S.isPt-len Θ (eta-isPt Θ 0 Tel
-                    (l∧ (side (brep kEta Θ) 0 Tel) (r∧ (y ==ℕ 0) (r∧ (common Θ p) q))))))) tt)
+                  (sym (trans eθ (S.isPt-len Θ (l∧ (isPt Θ) (r∧ (common Θ p) q))))) tt)
             | BL.IL.bvPre-∘ σ l (Parts.m p) = refl
     ...     | [] = ⊥-elim (r∧ (common Θ p) q)
     ...     | _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
@@ -346,8 +336,7 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
     ...     | (A₀ , W) ∷ (Af , f) ∷ []
       rewrite nthTm-[] (Parts.θs p)
                 (subst (λ k → T (0 <ℕ k))
-                  (sym (trans eθ (S.isPt-len Θ (eta-isPt Θ 0 Tel
-                    (l∧ (side (brep kEta Θ) 0 Tel) (r∧ (y ==ℕ 0) (r∧ (common Θ p) q))))))) tt)
+                  (sym (trans eθ (S.isPt-len Θ (l∧ (isPt Θ) (r∧ (common Θ p) q))))) tt)
             | BL.IL.bvPre-∘ σ l (Parts.m p) = refl
     ...     | [] = ⊥-elim (r∧ (common Θ p) q)
     ...     | _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)

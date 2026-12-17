@@ -60,7 +60,7 @@ impl Export {
     }
 
     fn ty(&mut self, ck: &mut Checker, prefix: &str, a: TyId) -> Result<String, String> {
-        match ck.st.tyd(a).clone() {
+        match ck.st.tyv(a) {
             Ty::Multi(..) => Err("multimap types are not exported".into()),
             Ty::Star => Ok("⋆".into()),
             Ty::Arr(b, t, u) => {
@@ -94,7 +94,7 @@ impl Export {
         };
         if claim {
             let hd = ck.st.heads.get(h).clone();
-            let (a, t, u) = match ck.st.tyd(hd.ty).clone() {
+            let (a, t, u) = match ck.st.tyv(hd.ty) {
                 Ty::Arr(a, t, u) => (a, t, u),
                 _ => return Err("a coherence's type must be an arrow type".into()),
             };

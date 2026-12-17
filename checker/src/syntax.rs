@@ -132,6 +132,9 @@ pub enum Mm {
     Tt,
     /// planar substitution f ∘ (g₁, …, gₙ): args [f, g₁, …, gₙ]
     Comp,
+    /// S77(p): an input list ⟪W₁, …, W_k⟫ (k ≠ 1) as the apex of Λ and β
+    /// over an initial model (spec §9.3 E1); not an object elsewhere
+    Lst,
     /// the goals of (GB-cut_{ρ,0}) at a ball b: c (args [b]) and ε (args [b])
     CutC(Row),
     CutE(Row),
@@ -394,13 +397,33 @@ impl Store {
         }
     }
     /// (X₁, …, Xₙ ▸ Z), an ordinary map type when n = 1.
+    /// S1′ (spec §8, BrepGB): a multimap type (W₁, …, W_k ▸ Z) is the
+    /// arrow type ⟪W₁, …, W_k⟫ → Z out of the list object lst(W₁, …, W_k)
+    /// (k ≠ 1; for k = 1 it is W₁ → Z). There is one representation, so
+    /// coherence heads apply to multimaps and their cells as to maps; `tyv`
+    /// gives the multimap view.
     pub fn multi(&mut self, ins: Vec<TmId>, out: TmId) -> TyId {
+        let s = self.star;
         if ins.len() == 1 {
-            let s = self.star;
             self.arr(s, ins[0], out)
         } else {
-            self.ty(Ty::Multi(ins, out))
+            let l = self.tm(Tm::MM(Mm::Lst, ins));
+            self.arr(s, l, out)
         }
+    }
+    /// The multimap view of a type: an arrow out of a list object of
+    /// k ≠ 1 items is shown as Ty::Multi (never interned).
+    pub fn tyv(&self, t: TyId) -> Ty {
+        if let Ty::Arr(a, s, u) = self.tyd(t) {
+            if *a == self.star {
+                if let Tm::MM(Mm::Lst, xs) = self.tmd(*s) {
+                    if xs.len() != 1 {
+                        return Ty::Multi(xs.clone(), *u);
+                    }
+                }
+            }
+        }
+        self.tyd(t).clone()
     }
 
     // ---------- generic traversal ----------

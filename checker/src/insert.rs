@@ -51,7 +51,7 @@ impl Checker {
         let mut used = vec![false; es.len()];
         for e in &es {
             let mut a = e.ty;
-            while let Ty::Arr(b, s, t) = self.st.tyd(a).clone() {
+            while let Ty::Arr(b, s, t) = self.st.tyv(a) {
                 for x in [s, t] {
                     if let Tm::Lvl(i) = self.st.tmd(x) {
                         used[*i as usize] = true;
@@ -106,7 +106,7 @@ impl Checker {
     }
 
     fn au_ty(&mut self, au: &mut AU, a: TyId) -> R<TyId> {
-        match self.st.tyd(a).clone() {
+        match self.st.tyv(a) {
             Ty::Multi(..) => Err("multimap types: no insertion".into()),
             Ty::Star => Ok(self.st.star),
             Ty::Arr(b, s, u) => {
@@ -181,7 +181,7 @@ impl Checker {
     }
 
     fn au_unify_ty(&mut self, au: &mut AU, a: TyId, b: TyId) -> R<()> {
-        match (self.st.tyd(a).clone(), self.st.tyd(b).clone()) {
+        match (self.st.tyv(a), self.st.tyv(b)) {
             (Ty::Star, Ty::Star) => Ok(()),
             (Ty::Arr(a1, s1, t1), Ty::Arr(a2, s2, t2)) => {
                 self.au_unify_tm(au, s1, s2)?;
@@ -204,7 +204,7 @@ impl Checker {
     }
 
     fn au_resolve_ty(&mut self, au: &AU, a: TyId) -> TyId {
-        match self.st.tyd(a).clone() {
+        match self.st.tyv(a) {
             Ty::Multi(..) => a,
             Ty::Star => self.st.star,
             Ty::Arr(b, s, u) => {
@@ -627,7 +627,7 @@ impl Checker {
 
     /// The boundary of a type as a substitution into a sphere: B = (x₀ → y₀ → …).
     fn bnd(&mut self, b: TyId) -> Vec<TmId> {
-        match self.st.tyd(b).clone() {
+        match self.st.tyv(b) {
             Ty::Multi(..) => vec![],
             Ty::Star => vec![],
             Ty::Arr(c, x, y) => {
@@ -653,7 +653,7 @@ impl Checker {
         if have == want {
             return Ok(t);
         }
-        match (self.st.tyd(have).clone(), self.st.tyd(want).clone()) {
+        match (self.st.tyv(have), self.st.tyv(want)) {
             (Ty::Arr(b, s, u), Ty::Arr(b2, s2, u2)) if b == b2 => {
                 let mut r = t;
                 if s != s2 {

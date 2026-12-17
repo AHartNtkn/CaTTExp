@@ -1,8 +1,10 @@
 -- Vignette 25. Multimap operations in positive contexts (spec §9.3 E2;
 -- ledger S77(p), native half): an entry (S₁, …, S_k ▸ X) whose inputs are
 -- sources. Formation, recursion, Λ on maps and η (BREP-intro and BREP-η
--- hold for any positive Δ), and the cone rule (S77(p)); the generic
--- model's multimap operation and β at such an entry are not in this slice.
+-- hold for any positive Δ), the cone rule (S77(p)), and list apices
+-- lst(W₁, …, W_k) for Λ and β (spec §9.3 E1): the generic model's
+-- multimap operation, β at it, and multimaps into limits. Λ and β on cells
+-- at such an entry need nothing new.
 import "prelude.ktt"
 
 let top := Lim{ | }
@@ -49,3 +51,86 @@ check "η over a Δ with a multimap entry" (U : *)
   : Lam(LU(U); LU(U); comp(id(LU(U)), rec(LU(U); X, nil, cons))) -> id(LU(U)) := eta(LU(U); id(LU(U)))
 check "η⁻" (U : *)
   : id(LU(U)) -> Lam(LU(U); LU(U); comp(id(LU(U)), rec(LU(U); X, nil, cons))) := eta'(LU(U); id(LU(U)))
+
+-- list apices (S77(p), spec §9.3 E1): Λ(B; lst(W₁, …, W_k); …) is a
+-- multimap (W₁, …, W_k ▸ B); its β composes by planar substitution
+let consT (U : *) : (LU(U), U |> LU(U)) := Lam(LU(U); lst(LU(U), U); mcomp(cons; rec(LU(U); X, nil, cons), id(U)))
+check "the generic multimap operation" (U : *) : (LU(U), U |> LU(U)) := consT(U)
+check "β at the multimap operation" (U C : *) (n : top -> C) (c : (C, U |> C))
+  : mcomp(rec(LU(U); C, n, c); consT(U)) -> mcomp(c; rec(LU(U); C, n, c), id(U))
+  := beta(LU(U); C, n, c; lst(LU(U), U); mcomp(cons; rec(LU(U); X, nil, cons), id(U)))
+check "β⁻ at the multimap operation" (U C : *) (n : top -> C) (c : (C, U |> C))
+  : mcomp(c; rec(LU(U); C, n, c), id(U)) -> mcomp(rec(LU(U); C, n, c); consT(U))
+  := beta'(LU(U); C, n, c; lst(LU(U), U); mcomp(cons; rec(LU(U); X, nil, cons), id(U)))
+check "the generic nullary operation" : ( |> Nul) := Lam(Nul; lst(); z)
+check "a list apex over a limit" (A B : *) : (A, B |> top) := Lam(top; lst(A, B); )
+let prod (A B : *) := Lim{ (a b : *) | A, B }
+check "a multimap into a product" (A B C D : *) (f : (A, B |> C)) (g : (A, B |> D)) : (A, B |> prod(C, D)) := Lam(prod(C, D); lst(A, B); f, g)
+check "β at a product's component with a list apex" (A B C D : *) (f : (A, B |> C)) (g : (A, B |> D))
+  : mcomp(pi(prod(C, D); b); Lam(prod(C, D); lst(A, B); f, g)) -> g
+  := beta(prod(C, D); lst(A, B); f, g; b)
+let lpb {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c) | A, C, B, F, G }
+check "a multimap into a lax pullback" (P Q A B C : *) (F : A -> C) (G : B -> C) (u : (P, Q |> A)) (w : (P, Q |> C)) (v : (P, Q |> B))
+  (p : w -> mcomp(F; u)) (q : w -> mcomp(G; v))
+  : (P, Q |> lpb(F, G)) := Lam(lpb(F, G); lst(P, Q); u, w, v, p, q)
+fail "a multimap cone's arrow component goes to θ ∘ c_x" (P Q A B C : *) (F : A -> C) (G : B -> C) (u : (P, Q |> A)) (w : (P, Q |> C)) (v : (P, Q |> B))
+  (p : mcomp(F; u) -> w) (q : w -> mcomp(G; v))
+  : (P, Q |> lpb(F, G)) := Lam(lpb(F, G); lst(P, Q); u, w, v, p, q)
+fail "β at the multimap operation points from the composite" (U C : *) (n : top -> C) (c : (C, U |> C))
+  : mcomp(c; rec(LU(U); C, n, c), id(U)) -> mcomp(rec(LU(U); C, n, c); consT(U))
+  := beta(LU(U); C, n, c; lst(LU(U), U); mcomp(cons; rec(LU(U); X, nil, cons), id(U)))
+
+-- Λ and β on cells over a Δ with a multimap entry
+check "Λ on cells over a Δ with a multimap entry" (U : *)
+  : Lam(LU(U); LU(U); rec(LU(U); X, nil, cons)) -> Lam(LU(U); LU(U); rec(LU(U); X, nil, cons))
+  := LamC(LU(U); LU(U); id2(rec(LU(U); X, nil, cons)))
+check "β on cells over a Δ with a multimap entry" (U C : *) (n : top -> C) (c : (C, U |> C)) 
+  : vcomp(whiskR(LamC(LU(U); LU(U); id2(rec(LU(U); X, nil, cons))), rec(LU(U); C, n, c)), beta(LU(U); C, n, c; LU(U); rec(LU(U); X, nil, cons))) -> vcomp(beta(LU(U); C, n, c; LU(U); rec(LU(U); X, nil, cons)), id2(rec(LU(U); C, n, c)))
+  := betaC(LU(U); C, n, c; LU(U); id2(rec(LU(U); X, nil, cons)))
+
+-- η of a multimap: η at the list apex (S77(p))
+check "η of a multimap into an initial model" (U : *)
+  : Lam(LU(U); lst(LU(U), U); mcomp(rec(LU(U); X, nil, cons); consT(U))) -> consT(U)
+  := eta(LU(U); consT(U))
+check "η of a multimap into a product" (A B C D : *) (f : (A, B |> prod(C, D)))
+  : Lam(prod(C, D); lst(A, B); mcomp(pi(prod(C, D); a); f), mcomp(pi(prod(C, D); b); f)) -> f
+  := eta(prod(C, D); f)
+check "η⁻ of a multimap" (A B C D : *) (f : (A, B |> prod(C, D)))
+  : f -> Lam(prod(C, D); lst(A, B); mcomp(pi(prod(C, D); a); f), mcomp(pi(prod(C, D); b); f))
+  := eta'(prod(C, D); f)
+fail "η of a multimap: the reversed direction" (A B C D : *) (f : (A, B |> prod(C, D)))
+  : f -> Lam(prod(C, D); lst(A, B); mcomp(pi(prod(C, D); a); f), mcomp(pi(prod(C, D); b); f))
+  := eta(prod(C, D); f)
+
+-- cells between multimaps (S1′: a multimap is a map out of the list object)
+check "Λ on cells with a list apex" (U : *)
+  : consT(U) -> consT(U)
+  := LamC(LU(U); lst(LU(U), U); id2(mcomp(cons; rec(LU(U); X, nil, cons), id(U))))
+check "id2 of a multimap" (A B C : *) (f : (A, B |> C)) : f -> f := id2(f)
+check "η of a multimap into a lax pullback" (P Q A B C : *) (F : A -> C) (G : B -> C) (h : (P, Q |> lpb(F, G)))
+  : Lam(lpb(F, G); lst(P, Q); comp(h, pi(lpb(F, G); a)), comp(h, pi(lpb(F, G); c)), comp(h, pi(lpb(F, G); b)), vcomp(whiskL(h, pi(lpb(F, G); f)), assoc'(h, pi(lpb(F, G); a), F)), vcomp(whiskL(h, pi(lpb(F, G); g)), assoc'(h, pi(lpb(F, G); b), G))) -> h := eta(lpb(F, G); h)
+check "Λ on cells over a product with a list apex" (A B C D : *) (f g : (A, B |> C)) (k : (A, B |> D)) (al : f -> g)
+  : Lam(prod(C, D); lst(A, B); f, k) -> Lam(prod(C, D); lst(A, B); g, k) := LamC(prod(C, D); lst(A, B); f, k; g, k; al, id2(k))
+check "β on cells with a list apex" (U C : *) (n : top -> C) (c : (C, U |> C))
+  : vcomp(whiskR(LamC(LU(U); lst(LU(U), U); id2(mcomp(cons; rec(LU(U); X, nil, cons), id(U)))), rec(LU(U); C, n, c)), beta(LU(U); C, n, c; lst(LU(U), U); mcomp(cons; rec(LU(U); X, nil, cons), id(U)))) -> vcomp(beta(LU(U); C, n, c; lst(LU(U), U); mcomp(cons; rec(LU(U); X, nil, cons), id(U))), id2(mcomp(c; rec(LU(U); C, n, c), id(U))))
+  := betaC(LU(U); C, n, c; lst(LU(U), U); id2(mcomp(cons; rec(LU(U); X, nil, cons), id(U))))
+check "β at an arrow of a lax pullback with a list apex" (P Q A B C : *) (F : A -> C) (G : B -> C) (u : (P, Q |> A)) (w : (P, Q |> C)) (v : (P, Q |> B))
+  (p : w -> mcomp(F; u)) (q : w -> mcomp(G; v))
+  : vcomp3(whiskL(Lam(lpb(F, G); lst(P, Q); u, w, v, p, q), pi(lpb(F, G); f)), assoc'(Lam(lpb(F, G); lst(P, Q); u, w, v, p, q), pi(lpb(F, G); a), F),
+          whiskR(beta(lpb(F, G); lst(P, Q); u, w, v, p, q; a), F))
+    -> vcomp(beta(lpb(F, G); lst(P, Q); u, w, v, p, q; c), p)
+  := beta(lpb(F, G); lst(P, Q); u, w, v, p, q; f)
+check "β on cells over a product with a list apex" (A B C D : *) (f g : (A, B |> C)) (k : (A, B |> D)) (al : f -> g)
+  : vcomp(whiskR(LamC(prod(C, D); lst(A, B); f, k; g, k; al, id2(k)), pi(prod(C, D); a)), beta(prod(C, D); lst(A, B); g, k; a))
+    -> vcomp(beta(prod(C, D); lst(A, B); f, k; a), al)
+  := betaC(prod(C, D); lst(A, B); f, k; g, k; al, id2(k); a)
+fail "β on cells with a list apex: the reversed direction" (A B C D : *) (f g : (A, B |> C)) (k : (A, B |> D)) (al : f -> g)
+  : vcomp(beta(prod(C, D); lst(A, B); f, k; a), al)
+    -> vcomp(whiskR(LamC(prod(C, D); lst(A, B); f, k; g, k; al, id2(k)), pi(prod(C, D); a)), beta(prod(C, D); lst(A, B); g, k; a))
+  := betaC(prod(C, D); lst(A, B); f, k; g, k; al, id2(k); a)
+fail "β at an arrow with a list apex: the wrong component" (P Q A B C : *) (F : A -> C) (G : B -> C) (u : (P, Q |> A)) (w : (P, Q |> C)) (v : (P, Q |> B))
+  (p : w -> mcomp(F; u)) (q : w -> mcomp(G; v))
+  : vcomp3(whiskL(Lam(lpb(F, G); lst(P, Q); u, w, v, p, q), pi(lpb(F, G); f)), assoc'(Lam(lpb(F, G); lst(P, Q); u, w, v, p, q), pi(lpb(F, G); a), F),
+          whiskR(beta(lpb(F, G); lst(P, Q); u, w, v, p, q; a), F))
+    -> vcomp(beta(lpb(F, G); lst(P, Q); u, w, v, p, q; c), p)
+  := beta(lpb(F, G); lst(P, Q); u, w, v, p, q; g)

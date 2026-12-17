@@ -36,6 +36,13 @@ use std::fmt::Write;
 
 type R<T> = Result<T, String>;
 
+/// Negative controls that native rejects by a rule the Agda kernel does
+/// not have (label suffix, reason). Claimed accepted in Agda.
+const KNOWN_ACCEPTED: &[(&str, &str)] = &[
+    ("22-trunc.ktt:110", "K-I24: native's formation refuses a cell variable with a composite end (a boundary correction, outside its slice); Agda's BREP formation has no such slice limit and forms it"),
+    ("15-multimaps.ktt:26", "K-I23: native refuses mcomp at all-unary arity as a canonical-form rule; spec §8.0 reads unary maps as the arity-1 multimaps"),
+];
+
 pub struct KExport {
     defs: String,
     claims: String,
@@ -53,6 +60,8 @@ pub struct KExport {
     binders: Vec<(Vec<VarId>, Vec<TmId>)>,
     open_memo: HashMap<TmId, bool>,
     n_claims: usize,
+    /// negative controls claimed
+    pub n_rejects: usize,
     /// (id, name, label) of the typing and the mark claims
     typing: Vec<(usize, String, String)>,
     markc: Vec<(usize, String, String)>,
@@ -82,6 +91,7 @@ impl KExport {
             binders: Vec::new(),
             open_memo: HashMap::new(),
             n_claims: 0,
+            n_rejects: 0,
             typing: vec![],
             markc: vec![],
         }
@@ -848,6 +858,60 @@ impl KExport {
         }
     }
 
+    /// A negative control: a `fail` item the native checker rejected
+    /// after elaborating its term (ledger S77(g)). The claim is that the
+    /// certified checker rejects it too: `checks Γ t A ≡ false`. The term
+    /// is the one recorded before native's gap closing (`close_gap`);
+    /// Agda has no gap closing, so if native's inferred type was not A,
+    /// Agda's checks must fail as well.
+    pub fn reject(&mut self, ck: &mut Checker, prefix: &str, label: &str, vs: &[VarId], a: TyId, w: TmId) {
+        match self.reject_raw(ck, prefix, label, vs, a, w) {
+            Ok(()) => {}
+            Err(e) => self.skip(label, format!("negative control: {}", e)),
+        }
+    }
+
+    fn ctx_of(&mut self, ck: &mut Checker, prefix: &str, vs: &[VarId]) -> R<(HashMap<VarId, u32>, String)> {
+        let mut map: HashMap<VarId, u32> = HashMap::new();
+        let mut ctx = String::from("ε");
+        for (i, v) in vs.iter().enumerate() {
+            let vi = ck.st.vars[*v as usize].clone();
+            let cx = Cx { map: &map, prefix: prefix.to_string(), vs: vs[..i].to_vec(), scope: self.n + 1 };
+            let ty = self.ty(ck, &cx, vi.ty, 0, 0)?;
+            ctx = format!("({} ▸[ {} ] {})", ctx, Self::marks(&vi.marks)?, ty);
+            map.insert(*v, i as u32);
+        }
+        Ok((map, ctx))
+    }
+
+    fn reject_raw(&mut self, ck: &mut Checker, prefix: &str, label: &str, vs: &[VarId], a: TyId, w: TmId) -> R<()> {
+        let (map, ctx) = self.ctx_of(ck, prefix, vs)?;
+        let cx = Cx { map: &map, prefix: prefix.to_string(), vs: vs.to_vec(), scope: self.n + 1 };
+        let ts = self.tm(ck, &cx, w, 0, 0)?;
+        let tys = self.ty(ck, &cx, a, 0, 0)?;
+        let n = format!("{}c{}", prefix, self.n);
+        self.n += 1;
+        self.defs.push_str(&format!("-- {label} (negative control)\n{n}-Γ : Ctx\n{n}-Γ = {ctx}\n{n}-t : Tm\n{n}-t = {ts}\n{n}-A : Ty\n{n}-A = {tys}\n\n"));
+        let tag = self.n_claims;
+        self.n_claims += 1;
+        // Known divergences (integrated-kernel.md): items native rejects by
+        // a rule the Agda kernel deliberately does not have. They are
+        // claimed in the other direction, so a change on either side shows.
+        let known = KNOWN_ACCEPTED.iter().find(|(l, _)| label.ends_with(l));
+        match known {
+            Some((_, why)) => {
+                self.claims.push_str(&format!("-- rejected natively, accepted by the Agda kernel: {why}\n{n}-no : Bool\n{n}-no = checks {n}-Γ {n}-t {n}-A\n\n"));
+                self.typing.push((tag, format!("{n}-no"), format!("{label}: rejected natively, accepted in Agda ({why})")));
+            }
+            None => {
+                self.claims.push_str(&format!("{n}-no : Bool\n{n}-no = not (checks {n}-Γ {n}-t {n}-A)\n\n"));
+                self.typing.push((tag, format!("{n}-no"), format!("{label}: rejected")));
+            }
+        }
+        self.n_rejects += 1;
+        Ok(())
+    }
+
     fn check_raw(&mut self, ck: &mut Checker, prefix: &str, label: &str, vs: &[VarId], a: TyId, w: TmId) -> R<()> {
         let mut map: HashMap<VarId, u32> = HashMap::new();
         let mut ctx = String::from("ε");
@@ -925,7 +989,8 @@ impl KExport {
         }
         writeln!(s, "-- Cross-check of the native checker's accepted checks, binder terms").unwrap();
         writeln!(s, "-- included, against the integrated Agda kernel (CaTTExp.Kernel):").unwrap();
-        writeln!(s, "-- {} checks (the certified checker infers the native type), {} inv claims.", self.n_checks, self.n_marks).unwrap();
+        writeln!(s, "-- {} checks (the certified checker infers the native type), {} inv claims,", self.n_checks, self.n_marks).unwrap();
+        writeln!(s, "-- {} negative controls (rejected natively, rejected by the certified checker).", self.n_rejects).unwrap();
         writeln!(s, "-- Every claim is the native verdict, proved by evaluation. Do not edit.").unwrap();
         if !self.skipped.is_empty() {
             writeln!(s, "-- Not exported (no counterpart in the Agda kernel yet):").unwrap();

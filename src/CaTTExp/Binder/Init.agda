@@ -144,12 +144,12 @@ module ConstructionT (K B : Set) (inj : Former → B) (top? : K → Bool) (topB?
   open import CaTTExp.Binder.CylOK 𝕊c public using (goodTy)
 
   -- Lists of terms, left to right.
+  ⟪go⟫ : Sub → List Tm → Sub
+  ⟪go⟫ σ []       = σ
+  ⟪go⟫ σ (t ∷ ts) = ⟪go⟫ (σ ,ₛ t) ts
+
   ⟪_⟫ : List Tm → Sub
-  ⟪ ts ⟫ = go ⟨⟩ ts
-    where
-    go : Sub → List Tm → Sub
-    go σ []       = σ
-    go σ (t ∷ ts) = go (σ ,ₛ t) ts
+  ⟪ ts ⟫ = ⟪go⟫ ⟨⟩ ts
 
   ----------------------------------------------------------------------
   -- Pasting contexts and coherences used by the types.

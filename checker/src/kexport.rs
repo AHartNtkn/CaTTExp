@@ -40,7 +40,6 @@ type R<T> = Result<T, String>;
 /// not have (label suffix, reason). Claimed accepted in Agda.
 const KNOWN_ACCEPTED: &[(&str, &str)] = &[
     ("22-trunc.ktt:110", "K-I24: native's formation refuses a cell variable with a composite end (a boundary correction, outside its slice); Agda's BREP formation has no such slice limit and forms it"),
-    ("15-multimaps.ktt:26", "K-I23: native refuses mcomp at all-unary arity as a canonical-form rule; spec §8.0 reads unary maps as the arity-1 multimaps"),
 ];
 
 pub struct KExport {

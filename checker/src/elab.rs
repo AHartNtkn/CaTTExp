@@ -212,6 +212,30 @@ fn marks_of(ms: &[MarkAtom]) -> Marks {
 }
 
 impl Elab {
+    /// K-I23: mcomp(x; y) with both arguments unary (maps, or one a
+    /// 2-cell between unary maps) as the canonical composite; None when
+    /// the arguments are not of that form (left to the multimap rule).
+    fn unary_mcomp(&mut self, x: TmId, y: TmId) -> Result<Option<TmId>, String> {
+        let (tx, ty) = match (self.ck.infer(x), self.ck.infer(y)) {
+            (Ok(a), Ok(b)) => (a, b),
+            _ => return Ok(None),
+        };
+        let star = self.ck.st.star;
+        let is_map = |ck: &Checker, t: TyId| matches!(ck.st.tyd(t), Ty::Arr(a, _, _) if *a == star);
+        let is_cell = |ck: &Checker, t: TyId| matches!(ck.st.tyd(t).clone(), Ty::Arr(b, _, _) if is_map(ck, b));
+        let (xm, ym) = (is_map(&self.ck, tx), is_map(&self.ck, ty));
+        if xm && ym {
+            return self.ck.comp(y, x).map(Some);
+        }
+        if is_cell(&self.ck, tx) && ym {
+            return self.ck.whisk_l(y, x).map(Some);
+        }
+        if xm && is_cell(&self.ck, ty) {
+            return self.ck.whisk_r(y, x).map(Some);
+        }
+        Ok(None)
+    }
+
     pub fn new(base_dir: std::path::PathBuf) -> Elab {
         Elab {
             ck: Checker::new(),
@@ -645,6 +669,15 @@ impl Elab {
                 one(g, 2)?;
                 let mut a = vec![self.expr(&g[0][0])?];
                 a.extend(self.exprs(&g[1])?);
+                // K-I23: a unary mcomp is surface syntax for the canonical
+                // composite (spec §8.0: maps are the arity-1 multimaps), so
+                // the kernel term keeps one spelling: mcomp(g; f) is
+                // comp(f, g), mcomp(α; f) is f ◃ α, mcomp(g; α) is α ▹ g.
+                if a.len() == 2 {
+                    if let Some(t) = self.unary_mcomp(a[0], a[1])? {
+                        return Ok(t);
+                    }
+                }
                 return Ok(self.ck.st.tm(Tm::MM(Mm::Comp, a)));
             }
             // DESC₀ over a discrete colimit: glue(S; E₁, p₁, …), gp(S; …),

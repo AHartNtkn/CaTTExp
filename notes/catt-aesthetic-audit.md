@@ -80,22 +80,24 @@ What does not change: positivity, the cone rule, BREP's higher clauses, the head
 
 ### 3.4 Agda: closed binders for any binder kernel **[checked]**
 
-`src/CaTTExp/Binder/Lift.agda` turns **any** binder signature 𝕊 into a closed-binder signature `liftSig` with formers (b , p). An occurrence is `bnd (b , p) y (P ⧺ Δ′) (ρ ++ ts)`, with the index closed. b's own interface is read on the reopened telescope, with P's entries as the variables `var 0 … var (p − 1)` and nested closed binders turned back into open ones (`unclose`). b's argument telescope and result type are closed again (`lift`): a nested binder in them becomes a closed occurrence with the same parameter context P. Every former of `liftSig` is a head in the sense of `Binder.Heads`, so **`liftSig-laws : BinderLaws` holds for every 𝕊, with no hypothesis on 𝕊's interface**. This is `head-laws` applied to `closed-head`.
+`src/CaTTExp/Binder/Lift.agda` turns **any** binder signature 𝕊 into a closed-binder signature `liftSig` with formers (b , p). An occurrence is `bnd (b , p) y (P ⧺ Δ′) (ρ ++ ts)`, with the index closed. b's own interface is read on the reopened telescope, with P's entries as the variables `var 0 … var (p − 1)` and nested closed binders turned back into open ones (`unclose`). b's argument telescope and result type are closed again (`lift`): a nested binder in them becomes a closed occurrence with the same parameter context P. Every former of `liftSig` is a head in the sense of `Binder.Heads`, so **`liftSig-laws : BinderLaws` holds for every 𝕊, with no hypothesis on 𝕊's interface**. (Constants keep their types only when those are binder-free, as in every signature of the development. A constant with a binder in its type would get type ⋆ in `liftSig`; the laws are unaffected.) This is `head-laws` applied to `closed-head`.
 
 What is by construction and what is not:
 - The closedness of the arity and the type is a Boolean conjunct of the closed side condition. So the laws hold by construction, which is the point: closed data leave substitution nothing to prove.
-- `lift` is partial. A nested binder in b's outputs whose telescope mentions b's *arguments* (not only P and its own entries) is not handled, and the side condition then fails. Handling it needs parameters drawn from the arguments too. None of BREP's outputs in the examples needs this.
+- `lift` is partial. A nested binder in b's outputs whose telescope mentions anything other than P and its own entries (b's arguments, or the entries of an enclosing nested binder) is not handled, and neither is a free variable ≥ p or a coh with a binder in its data (excluded anyway by S69). In those cases the side condition fails. Handling the first case needs parameters drawn from the arguments too. None of BREP's outputs in the examples needs this.
 - Whether the closed side condition still accepts the intended terms is not by construction. `src/CaTTExp/Binder/LiftExamples.agda` checks it with the certified checker of `liftSig` over BREP's signature, all by `refl`:
-  - ℕ, zero and suc (p = 0) have their types, and β at a model has, after `unclose`, exactly the open term's type;
+  - ℕ, zero and suc (p = 0) have their types, and β at a model, closed over its context (p = 3), has exactly the open term's type after `unclose`;
   - with a parameter source over Γ = (A : ⋆), the closed ℕ_A := ∀(X, g : A → X).X and Λg : A → ℕ_A are typed, and the ∀ that `lift` builds in Λ's type is syntactically the closed ℕ_A. β at the model (B, h) with p = 3 has the open term's type after `unclose`;
   - substitution A := ⊤ changes only the parameter argument, the substituted terms are typed at the substituted types, and `unclose` of the substituted closed term is exactly the substituted open term (here close-then-substitute and substitute-then-close agree after unclosing);
-  - an index with a free variable, and a body of the wrong type, are rejected.
+  - three negatives are rejected: an index with a free variable (by the closedness conjunct); a closed index whose reopened telescope is not positive (by BREP's own side condition through `reopen`, the only conjunct that fails there); and a body of the wrong type (by telescope well-formedness, in both forms).
+
+Independent honesty review (2026-12-17): pass with nits. The nits (the reason the wrong-body negative is rejected, a header slip, the constant-type default, a comment on `lift`'s depth, and the partiality statement) were fixed as above.
 
 The closure translation in general (item (b) below) and the comparison cell (item (c)) are not formalised.
 
 ## 4. Follow-up work (all owned by this thread, ledger S79)
 
-1. **(a) Closed BREP in Agda: done 2026-12-17 (§3.4)**, generically for every binder signature, with BREP examples. Open within (a): `lift` for nested binders whose telescopes mention the former's arguments; independent honesty review.
+1. **(a) Closed BREP in Agda: done 2026-12-17 (§3.4)**, generically for every binder signature, with BREP examples. Independent review passed with nits, fixed. Open within (a): `lift` for nested binders whose telescopes mention the former's arguments.
 2. **(b) The closure translation.** Show that an open BREP derivation in Γ maps to a closed one with ρ the inclusion, at the same type, and back. This is the BREP analogue of `HonestHeads.op-intro`/`op-inv`.
 3. **(c) The comparison cell of §3.3.** Prove that close-then-substitute and substitute-then-close give objects related by an invertible cell derivable from BREP's rules, first on paper, then in Agda on the §3.3 example.
 4. **(d) FULL and SUB** in the same form, once (a) succeeds.

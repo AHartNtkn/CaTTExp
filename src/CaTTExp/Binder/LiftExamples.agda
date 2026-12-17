@@ -5,8 +5,9 @@
 -- signature of CaTTExp.Binder.BrepExamples. Every statement is `refl`.
 --
 -- Checked:
---  * ℕ := ∀(X, z, s).X, zero, suc, β at a model (p = 0: telescopes
---    already closed): the closed terms have the closed types.
+--  * ℕ := ∀(X, z, s).X, zero, suc (p = 0: telescopes already closed):
+--    the closed terms have the closed types; β at a model, closed over
+--    its context (p = 3), has the open term's type after `unclose`.
 --  * A parameter source, over Γ = (A : ⋆): ℕ_A := ∀(X, g : A → X).X,
 --    Λ g : A → ℕ_A, and β at a model (B, h : A → B), with the
 --    parameter context the whole of Γ. Each closed term has the type
@@ -14,8 +15,10 @@
 --  * Substitution A := ⊤ touches only the parameter arguments, and
 --    the result is typed at the substituted type. Unclosing it gives
 --    exactly the open term substituted.
---  * Negatives: an unclosed index (a free variable in the telescope)
---    and a body of the wrong type are rejected.
+--  * Negatives: an unclosed index (a free variable in the telescope),
+--    a closed index whose reopened telescope fails BREP's own side
+--    condition (not positive), and a body of the wrong type (rejected
+--    by telescope well-formedness, in both forms) are rejected.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep
@@ -194,8 +197,25 @@ _ = refl
 _ : C.tyOf ΓA′ (C.bnd (brep kAll pt , 0) 0 (fromMaybe C.ε (embTel TθA)) C.⟨⟩) ≡ nothing
 _ = refl
 
--- A body of the wrong type (A → X declared, body the parameter A's
--- identity-free variable X) is rejected in closed form as in open.
+-- A closed, well-scoped index whose reopened telescope is not positive
+-- (an object entry after an operation): rejected by BREP's own side
+-- condition read through `reopen`, the only conjunct that fails here.
+badPos : O.Ctx
+badPos = O.ε O.▸ O.⋆ O.▸ O.arr O.⋆ (O.var 0) X O.▸ O.⋆ O.▸ tag O.⋆ X
+
+badPosᶜ : C.Tm
+badPosᶜ = closeIn ΓA (O.bnd (brep kAll pt) 0 badPos O.⟨⟩)
+
+_ : C.scTel? 0 (indexOf badPosᶜ) ∷ O.bside (brep kAll pt) 0 (reopen 1 (indexOf badPosᶜ)) ∷ []
+    ≡ true ∷ false ∷ []
+_ = refl
+
+_ : C.tyOf ΓA′ badPosᶜ ≡ nothing
+_ = refl
+
+-- A body of the wrong type: A → X is declared and the body is X : ⋆.
+-- The tag entry is ill-formed, so both forms are rejected by the
+-- telescope well-formedness premise (not by the side condition).
 badTel : O.Ctx
 badTel = TθA O.▸ tag O.⋆ (O.var 0) O.▸ tag (O.arr O.⋆ (O.var 0) X) X
 

@@ -31,9 +31,11 @@
 -- becomes a closed one with the same parameter context P, applied to
 -- P's arguments.
 --
--- `lift` is partial: a nested occurrence whose telescope mentions b's
--- arguments (not only P and its own entries) is not handled, and the
--- side condition of (b , p) then fails. BREP's outputs (the ∀ in Λ's
+-- `lift` is partial: it fails (and the side condition of (b , p) then
+-- fails) on a nested occurrence whose telescope mentions anything other
+-- than P and its own entries (b's arguments, or the entries of an
+-- enclosing nested binder), on a free variable ≥ p, and on a coh whose
+-- data contain a binder (excluded anyway by S69). BREP's outputs (the ∀ in Λ's
 -- and π's types) have telescopes over P only; the examples in
 -- CaTTExp.Binder.LiftExamples check them.
 --
@@ -148,10 +150,13 @@ reopen p Δᶜ = ipTel 0 (S.fresh 0 p) p (dropS p (uTel Δᶜ))
 
 ------------------------------------------------------------------------
 -- lift: 𝕊 syntax over P (free variables < p) and b's arguments (at
--- the current depth d) to closed-binder syntax. Free variable j < p
--- becomes bvar d j, the bound variable bvar d k becomes bvar d (p + k),
--- bound variables of inner binders are unchanged, and a bound variable
--- past depth d (or a free variable ≥ p) makes lift fail.
+-- depth d; every call in this module uses d = 0, since a nested
+-- telescope is lifted at its own depth 0) to closed-binder syntax.
+-- Free variable j < p becomes bvar d j and bvar d k becomes
+-- bvar d (p + k); a bound variable past depth d, or a free variable
+-- ≥ p, makes lift fail. Inner binders' telescopes are lifted at their
+-- own depth 0, so their own entries are shifted by p, after their
+-- copy of P.
 --
 -- A nested occurrence bnd b′ y′ Δn tsn becomes bnd (b′ , p) y′
 -- (Pᶜ ⧺ Δn′) (P's references ++ tsn′), with Δn′ lifted at its own
@@ -244,6 +249,9 @@ _==BL_ : BL → BL → Bool
 
 -- Constants keep their types, which must be binder-free (true of every
 -- signature in the development: constants have closed types, S70).
+-- A constant whose type contains a binder would get type ⋆ here, so
+-- for such a signature liftSig differs from 𝕊 on constants; the laws
+-- are unaffected.
 liftSig : Signature
 liftSig = record
   { K         = S.K

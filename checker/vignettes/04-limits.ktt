@@ -72,6 +72,26 @@ fail "the comma square has no inverse" (A B C : *) (F : A -> C) (G : B -> C)
   : comp(pi(comma(F, G); a), F) -> pi(comma(F, G); c)
   := inv_l(pi(comma(F, G); f))
 
+-- η over a diagram with arrows: a lax pullback (no marks). The cone of h has
+-- the components h ; π_x at the objects and, at an arrow f : a → c,
+-- (h ◃ π_f) ∗₁ assoc′(h, π_a, F) : h ; π_c ⇒ (h ; π_a) ; F.
+let lpb {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c) | A, C, B, F, G }
+check "η over a lax pullback" (W A B C : *) (F : A -> C) (G : B -> C) (h : W -> lpb(F, G))
+  : Lam(lpb(F, G); W; comp(h, pi(lpb(F, G); a)), comp(h, pi(lpb(F, G); c)), comp(h, pi(lpb(F, G); b)),
+        vcomp(whiskL(h, pi(lpb(F, G); f)), assoc'(h, pi(lpb(F, G); a), F)),
+        vcomp(whiskL(h, pi(lpb(F, G); g)), assoc'(h, pi(lpb(F, G); b), G))) -> h
+  := eta(lpb(F, G); h)
+check "η⁻ over a lax pullback" (W A B C : *) (F : A -> C) (G : B -> C) (h : W -> lpb(F, G))
+  : h -> Lam(lpb(F, G); W; comp(h, pi(lpb(F, G); a)), comp(h, pi(lpb(F, G); c)), comp(h, pi(lpb(F, G); b)),
+        vcomp(whiskL(h, pi(lpb(F, G); f)), assoc'(h, pi(lpb(F, G); a), F)),
+        vcomp(whiskL(h, pi(lpb(F, G); g)), assoc'(h, pi(lpb(F, G); b), G)))
+  := eta'(lpb(F, G); h)
+fail "η over a lax pullback points from the factorization to h" (W A B C : *) (F : A -> C) (G : B -> C) (h : W -> lpb(F, G))
+  : h -> Lam(lpb(F, G); W; comp(h, pi(lpb(F, G); a)), comp(h, pi(lpb(F, G); c)), comp(h, pi(lpb(F, G); b)),
+        vcomp(whiskL(h, pi(lpb(F, G); f)), assoc'(h, pi(lpb(F, G); a), F)),
+        vcomp(whiskL(h, pi(lpb(F, G); g)), assoc'(h, pi(lpb(F, G); b), G)))
+  := eta(lpb(F, G); h)
+
 -- marks of limits (T-lim): a pullback of sets is a set
 coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
 check "a pullback of sets is a set" (A B C : *)^{trunc 0} (F : A -> C) (G : B -> C)

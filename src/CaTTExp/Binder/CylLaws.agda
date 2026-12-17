@@ -179,6 +179,18 @@ module Subst (σ : Sub) (l : LC σ) where
       selR : ∀ i → sel D i ≡ sel D′ i
       thR  : ∀ i → th D i [ σ ]tm ≡ th D′ i
 
+  -- As Rel, with the components related only where D selects (the
+  -- cylinder reads th D i only at selected i).
+  record RelS (D D′ : Datum) : Set where
+    field
+      mmR  : mm D ∘ σ ≡ mm D′
+      mpR  : mp D ∘ σ ≡ mp D′
+      selR : ∀ i → sel D i ≡ sel D′ i
+      thR  : ∀ i → T (sel D i) → th D i [ σ ]tm ≡ th D′ i
+
+  toS : ∀ {D D′} → Rel D D′ → RelS D D′
+  toS R = record { mmR = Rel.mmR R ; mpR = Rel.mpR R ; selR = Rel.selR R ; thR = λ i _ → Rel.thR R i }
+
   module _ {D D′ : Datum} (R : Rel D D′) where
     open Rel R
 
@@ -198,28 +210,46 @@ module Subst (σ : Sub) (l : LC σ) where
   ----------------------------------------------------------------------
   -- The cylinders.
 
+  module _ {D D′ : Datum} (R : RelS D D′) where
+    open RelS R
+
+    anyL-selS : ∀ xs → anyL (sel D′) xs ≡ anyL (sel D) xs
+    anyL-selS []       = refl
+    anyL-selS (x ∷ xs) rewrite selR x | anyL-selS xs = refl
+
+    touchedS-[] : ∀ t → touched D′ (t [ σ ]tm) ≡ touched D t
+    touchedS-[] t rewrite occ-[]tm 0 t = anyL-selS (occTm 0 t)
+
+    maskS-[] : ∀ γ → mask D′ (γ ∘ σ) ≡ mask D γ
+    maskS-[] ⟨⟩       = refl
+    maskS-[] (γ ,ₛ t) = cong₂ _◂_ (maskS-[] γ) (touchedS-[] t)
+
+  private
+    ∨f : ∀ b → (b ∨ false) ≡ true → T b
+    ∨f true _ = tt
+
   module _ (Ksc : KScoped) where
 
-    module _ {D D′ : Datum} (R : Rel D D′) where
-      open Rel R
+    module CylS {D D′ : Datum} (R : RelS D D′) where
+      open RelS R
 
       mutual
         cyl-[] : ∀ t → touched D t ≡ true → cyl D t [ σ ]tm ≡ cyl D′ (t [ σ ]tm)
         cyl-[] (var i)       ()
-        cyl-[] (bvar e i)    _ with e ==ℕ 0
-        ... | true  = thR i
+        cyl-[] (bvar e i)    t with e ==ℕ 0
+        ... | true  = thR i (∨f (sel D i) t)
         ... | false = refl
         cyl-[] (coh Q B γ)   _ =
           trans (assoc-tm (fillK Q B (mask D γ)) (liftS D γ) σ
                   (subst (λ m → T (scTm? m (fillK Q B (mask D γ)))) (sym (lenₛ-liftS D γ))
                          (fillK-sc Ksc Q B (mask D γ))))
-                (cong₂ (λ Y τ → fillK Q B Y [ τ ]tm) (sym (mask-[] R γ)) (liftS-[] γ))
+                (cong₂ (λ Y τ → fillK Q B Y [ τ ]tm) (sym (maskS-[] R γ)) (liftS-[] γ))
         cyl-[] (cst _)       ()
         cyl-[] (bnd _ _ _ _) _ = refl
 
         liftS-[] : ∀ γ → liftS D γ ∘ σ ≡ liftS D′ (γ ∘ σ)
         liftS-[] ⟨⟩       = refl
-        liftS-[] (γ ,ₛ t) rewrite touched-[] R t with touched D t in e
+        liftS-[] (γ ,ₛ t) rewrite touchedS-[] R t with touched D t in e
         ... | true  rewrite liftS-[] γ | op-[]tm 0 (mm D) t σ l | op-[]tm 0 (mp D) t σ l | mmR | mpR
                           | cyl-[] t e = refl
         ... | false rewrite liftS-[] γ | op-[]tm 0 (mm D) t σ l | mmR = refl
@@ -257,7 +287,7 @@ module Subst (σ : Sub) (l : LC σ) where
                 e2
           where
           tch : touched D (tgtAt k A) ≡ touched D′ (tgtAt k (A [ σ ]ty))
-          tch = sym (trans (cong (touched D′) (sym (tgtAt-[] k A))) (touched-[] R (tgtAt k A)))
+          tch = sym (trans (cong (touched D′) (sym (tgtAt-[] k A))) (touchedS-[] R (tgtAt k A)))
           e2 : rwI k (dim A) (P D k t A [ σ ]tm) (TP D k A [ σ ]ty) (L D k (tgtAt k A) (baseAt k A) [ σ ]tm)
                    (cyl D′ (tgtAt k A [ σ ]tm)) (touched D (tgtAt k A))
                ≡ rwI k (dim (A [ σ ]ty)) (P D′ k (t [ σ ]tm) (A [ σ ]ty)) (TP D′ k (A [ σ ]ty))
@@ -274,7 +304,7 @@ module Subst (σ : Sub) (l : LC σ) where
                 e2
           where
           tch : touched D (srcAt k A) ≡ touched D′ (srcAt k (A [ σ ]ty))
-          tch = sym (trans (cong (touched D′) (sym (srcAt-[] k A))) (touched-[] R (srcAt k A)))
+          tch = sym (trans (cong (touched D′) (sym (srcAt-[] k A))) (touchedS-[] R (srcAt k A)))
           e2 : lwI k (dim A) (cyl D′ (srcAt k A [ σ ]tm)) (P D k (srcAt k A) (baseAt k A) [ σ ]tm)
                    (L D k t A [ σ ]tm) (TL D k A [ σ ]ty) (touched D (srcAt k A))
                ≡ lwI k (dim (A [ σ ]ty)) (cyl D′ (srcAt k (A [ σ ]ty)))
@@ -298,6 +328,9 @@ module Subst (σ : Sub) (l : LC σ) where
       cylTy-[] : ∀ t A → cylTy D t A [ σ ]ty ≡ cylTy D′ (t [ σ ]tm) (A [ σ ]ty)
       cylTy-[] t A rewrite dim-[]′ A σ | At.tpq (at (dim A)) A | At.pq (at (dim A)) t A
                          | At.lq (at (dim A)) t A = refl
+
+    module _ {D D′ : Datum} (R : Rel D D′) where
+      open CylS (toS R) public
 
 ------------------------------------------------------------------------
 -- Scoping.

@@ -745,13 +745,15 @@ impl KExport {
                     return Err("η under a binder (its type is not computed here)".into());
                 }
                 let tf = ck.infer(f)?;
-                let (w, o) = match ck.st.tyd(tf).clone() {
-                    Ty::Arr(_, w, o) => (w, o),
+                let star = ck.st.star;
+                // S77(p): η of a multimap is η at the list apex ⟪W₁ … W_k⟫,
+                // and the multimap type is read as ⟪W₁ … W_k⟫ → Z (S1′)
+                let (w, fty) = match ck.st.tyd(tf).clone() {
+                    Ty::Arr(_, w, o) => (w, ck.st.arr(star, w, o)),
+                    Ty::Multi(ins, _) if ins.len() != 1 => (ck.st.tm(Tm::MM(Mm::Lst, ins)), tf),
                     _ => return Err("η's argument is not a map".into()),
                 };
-                let star = ck.st.star;
                 let wt = self.tag(ck, cx, star, w, Self::deeper(sh, loc)?, 0)?;
-                let fty = ck.st.arr(star, w, o);
                 let ft = self.tag(ck, cx, fty, f, Self::deeper(sh, loc)?, 0)?;
                 let tel = format!("({tθ} ▸ {wt} ▸ {ft})");
                 Ok(Self::bnd(if inv { "kEtaI" } else { "kEta" }, &theta, 0, &tel, "⟨⟩"))

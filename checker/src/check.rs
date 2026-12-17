@@ -1489,7 +1489,15 @@ impl Checker {
                     return Err("β, η and Λ on cells over a limit with a 2-dimensional diagram are not in this slice (K8; formation, cones and legs are)".into());
                 }
                 let tf = self.infer(f)?;
-                let (_, w, o) = self.arr_parts(tf, "η's argument")?;
+                // S77(p): η of a multimap f : (W₁, …, W_k ▸ ∀Δ) is η at the
+                // list apex lst(W₁, …, W_k) (Agda: kEta at the object ⟪…⟫)
+                let (w, o, lst_apex) = match self.st.tyd(tf).clone() {
+                    Ty::Multi(ins, o) if ins.len() != 1 => (self.st.tm(Tm::MM(Mm::Lst, ins)), o, true),
+                    _ => {
+                        let (_, w, o) = self.arr_parts(tf, "η's argument")?;
+                        (w, o, false)
+                    }
+                };
                 if o != self.st.tm(Tm::Obj(b)) {
                     return Err("η's argument must be a map into the BREP object".into());
                 }
@@ -1498,7 +1506,7 @@ impl Checker {
                         let gens = self.brep_gens[&b].clone();
                         let gt = self.gens_tm(b)?;
                         let pv = self.st.tm(Tm::Pi(b, gt, 0));
-                        let c = self.comp(f, pv)?;
+                        let c = if lst_apex { self.mm(Mm::Comp, vec![pv, f]) } else { self.comp(f, pv)? };
                         let c = self.st.close_tm(c, &gens);
                         self.st.tm(Tm::Lam(b, w, vec![c]))
                     }
@@ -1509,7 +1517,9 @@ impl Checker {
                             let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
                             match self.st.tyd(e.ty).clone() {
                                 Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                                Ty::Star if lst_apex => cone.push(self.mm(Mm::Comp, vec![pj, f])),
                                 Ty::Star => cone.push(self.comp(f, pj)?),
+                                Ty::Arr(..) if lst_apex => return Err("η of a multimap into a limit with arrows is not in this slice (S77(p))".into()),
                                 Ty::Arr(_, x, _) => {
                                     let xi = self.lvl_idx(x)?;
                                     let px = self.st.tm(Tm::Pi(b, vec![], xi));

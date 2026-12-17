@@ -287,10 +287,9 @@ impl KExport {
             Mm::CutC(row) | Mm::CutE(row) => {
                 let cut = matches!(k, Mm::CutC(_));
                 let b = a[0];
-                if ck.st.has_dangling_bvar(b) {
-                    return Err("a cut under a binder (its type is not computed here)".into());
-                }
-                let tb = ck.infer(b)?;
+                // a cut inside an initial model's body (a colimit source's
+                // action at an operation source mentioning its own sort)
+                let tb = self.infer_body(ck, b, "a cut")?;
                 let (ins, z) = Self::op_parts(ck, tb).ok_or("a cut's ball is not an operation")?;
                 let n = ins.len();
                 match row {
@@ -345,6 +344,22 @@ impl KExport {
         }
     }
 
+    /// The type of a term that may sit inside an initial model's Λ body
+    /// (dangling bvars of that one binder): opened at the body's generics,
+    /// inferred, and closed again. Deeper nesting is not exported.
+    fn infer_body(&mut self, ck: &mut Checker, x: TmId, what: &str) -> R<TyId> {
+        if !ck.st.has_dangling_bvar(x) {
+            return ck.infer(x);
+        }
+        let (gens, gt) = self.binders.last().cloned().ok_or_else(|| format!("{what} under a binder other than an initial model's body (its type is not computed here)"))?;
+        let opened = ck.st.open_tm(x, &gt);
+        if ck.st.has_dangling_bvar(opened) {
+            return Err(format!("{what} under nested binders (its type is not computed here)"));
+        }
+        let ty = ck.infer(opened)?;
+        Ok(ck.st.close_ty(ty, &gens))
+    }
+
     /// Planar substitution f ∘ (g₁, …, gₙ), as one-slot actions left to
     /// right: ⟪L, g_j, R⟫ ; – at each slot whose argument is not an
     /// identity (BrepGB's f ∘ (1_L, g, 1_R) ↦ ⟪L, g, R⟫ ; f, iterated).
@@ -352,10 +367,7 @@ impl KExport {
         let id0 = ck.canon["id0"];
         let mut parts = vec![];
         for &x in a {
-            if ck.st.has_dangling_bvar(x) {
-                return Err("a planar substitution under a binder (its type is not computed here)".into());
-            }
-            let t = ck.infer(x)?;
+            let t = self.infer_body(ck, x, "a planar substitution")?;
             parts.push(Self::op_parts(ck, t).ok_or("the slot action on cells (BrepMM: not encoded)")?);
         }
         let (fins, z) = parts[0].clone();

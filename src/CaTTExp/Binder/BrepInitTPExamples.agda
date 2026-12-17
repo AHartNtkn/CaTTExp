@@ -156,3 +156,18 @@ unitChain : Γℕ ⊢tm BI.vcL (var 0) (var 0) (var 2)
 unitChain = TC.vcL-wf spℕ dA dA df
   (TC.step (TC.lu-wf spℕ dA dA df) (TC.idComp-wf spℕ dA dA df)
     (TC.step (TC.ru-wf spℕ dA dA df) df TC.done))
+
+------------------------------------------------------------------------
+-- η, η⁻ at id_L and Λ(id_L ; π_X) for ℕ's sort X (BrepInitTPEta): the
+-- binder steps of BrepInit's e and e⁻ at the identity.
+
+import CaTTExp.Binder.BrepInitTPEta base coneShape cattSide varMark as TE
+
+ηidX : ε ⊢tm TE.etaOn (TE.etaTelId Δℕ 0) ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (TE.lamIdπ Δℕ 0) (TE.idL Δℕ 0)
+ηidX = TE.etaId-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) tt tt refl tt tt wfℕ tt tt tt tt refl
+
+ηIidX : ε ⊢tm TE.etaIOn (TE.etaTelId Δℕ 0) ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (TE.idL Δℕ 0) (TE.lamIdπ Δℕ 0)
+ηIidX = TE.etaIId-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) tt tt refl tt tt wfℕ tt tt tt tt refl
+
+lamIdπX : ε ⊢tm TE.lamIdπ Δℕ 0 ∶ arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)
+lamIdπX = TE.lamIdπ-wf (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0 tt tt refl tt tt wfℕ tt refl tt tt tt refl

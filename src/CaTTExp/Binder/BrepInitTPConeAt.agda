@@ -202,3 +202,34 @@ module _ (Δ : Ctx) (k : Nat) (σ τ hs : Sub) (lσ : lenₛ σ ≡ len Δ) (lτ
     cong₄′ : ∀ {L L′ g g′ s s′ t t′ h h′} → L ≡ L′ → g ≡ g′ → s ≡ s′ → t ≡ t′ → h ≡ h′ →
              comp g (arr ⋆ L s) t h ≡ comp g′ (arr ⋆ L′ s′) t′ h′
     cong₄′ refl refl refl refl refl = refl
+
+------------------------------------------------------------------------
+-- coneOn at σ ++ τ ++ hs is BrepInit's coneAt k σ τ hs (any law
+-- parameters), and its type is π_σ ; h_k ⇒ π_τ.
+
+module AtBrepInitCone
+  (triBF : Ctx → Sub → Tm) (lawEtaLF : Ctx → Tm) (triFF : Ctx → Sub → Tm) (lawBetaLF : Ctx → Sub → Tm) where
+
+  import CaTTExp.Binder.BrepInit K _==K_ ==K-sound top? shape CF _==CF_ ==CF-sound old
+    triBF lawEtaLF triFF lawBetaLF as BI
+
+  coneAt≡ : ∀ Δ k σ τ hs → BI.coneAt Δ k σ τ hs ≡ coneOn Δ k (σ ++ₛ τ ++ₛ hs)
+  coneAt≡ Δ k σ τ hs = refl
+  coneIAt≡ : ∀ Δ k σ τ hs → BI.coneIAt Δ k σ τ hs ≡ bnd (old (brep kConeI pt)) 0 (θ Δ k) (σ ++ₛ τ ++ₛ hs)
+  coneIAt≡ Δ k σ τ hs = refl
+
+  coneAt-wf : ∀ {Γ Δ k σ τ hs} →
+              T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
+              (Γ ⧺ openTel (len Γ) Δ) ⊢ctx →
+              T (shapeOK pt) → T (positive Δ) → T (k <ℕ len Δ) → T (k <ℕ sorts Δ) →
+              lookup Δ k ≡ just ⋆ → T (okBelowK (sorts Δ) (len Δ) Δ) →
+              lenₛ σ ≡ len Δ → lenₛ τ ≡ len Δ → T (k <ℕ lenₛ hs) →
+              Γ ⊢args (σ ++ₛ τ ++ₛ hs) ∶ coneArgs Δ →
+              Γ ⊢tm BI.coneAt Δ k σ τ hs
+                ∶ arr (arr ⋆ (allXt Δ k) (pickOr τ k (bvar 0 (len Δ + k))))
+                      (comp (legXt Δ k σ) (arr ⋆ (allXt Δ k) (pickOr σ k (bvar 0 k)))
+                            (pickOr τ k (bvar 0 (len Δ + k))) (pickOr hs k (bvar 0 (len Δ + len Δ + k))))
+                      (legXt Δ k τ)
+  coneAt-wf {Γ} {Δ} {k} {σ} {τ} {hs} sc lc wf sh pos km ks lk ob lσ lτ kh as =
+    subst (Γ ⊢tm coneOn Δ k (σ ++ₛ τ ++ₛ hs) ∶_) (coneRes-op Δ k σ τ hs lσ lτ km lc kh)
+      (cone-wf sc lc wf sh pos km ks lk ob as)

@@ -269,3 +269,22 @@ coneIGenX : Γℕ ⊢tm BI.coneIAt Δℕ 0 (BI.genModel Δℕ) σℕ (BI.j1Comps
                     (CohConstruction.comp K _==K_ ==K-sound (CBase.top? base) coneShape
                        (legXt Δℕ 0 (BI.genModel Δℕ)) (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (var 0) (legXt Δℕ 0 σℕ))
 coneIGenX = ConeGenX.coneIGen-wf tt tt refl
+
+------------------------------------------------------------------------
+-- Λ on the cone bodies for ℕ (BrepInitTPLamCone): e's and e⁻'s middle
+-- steps  Λ(π_gen ; π_X) ⇒ Λ(π_X)  and  Λ(π_X) ⇒ Λ(π_gen ; π_X),
+-- BrepInit's lamCell gX πX cX and lamCell πX gX cXI.
+
+import CaTTExp.Binder.BrepInitTPLamCone base coneShape cattSide varMark
+  (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0) as TLC
+
+module LamConeX = TLC.ConeBody (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+  {ε} {Δℕ} {0} tt tt refl tt tt wfℕ tt refl tt entsℕ tt tt tt refl
+
+lamConeX : ε ⊢tm BI.lamCell Δℕ 0 (BI.gX Δℕ 0) (BI.πX Δℕ 0) (BI.cX Δℕ 0)
+             ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (TLC.Λ Δℕ 0 (BI.gX Δℕ 0)) (TLC.Λ Δℕ 0 (BI.πX Δℕ 0))
+lamConeX = LamConeX.lamCone-wf refl refl refl
+
+lamConeIX : ε ⊢tm BI.lamCell Δℕ 0 (BI.πX Δℕ 0) (BI.gX Δℕ 0) (BI.cXI Δℕ 0)
+              ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (TLC.Λ Δℕ 0 (BI.πX Δℕ 0)) (TLC.Λ Δℕ 0 (BI.gX Δℕ 0))
+lamConeIX = LamConeX.lamConeI-wf refl refl refl

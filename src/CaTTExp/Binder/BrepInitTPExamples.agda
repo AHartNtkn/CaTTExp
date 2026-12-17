@@ -304,3 +304,25 @@ eIX = UniChainX.eI-wf
 
 eX : ε ⊢tm BI.e Δℕ 0 ∶ arr (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)) (BI.idT (allXt Δℕ 0)) (BI.πg Δℕ 0)
 eX = UniChainX.e-wf
+
+-- J2 at ℕ's sort X (BrepInitTPUniChain.J2At) in Γℕ, at σ = (X, z, s) and
+-- h = h′ = J1(σ) (a morphism from the generic model to σ, coneArgsX):
+-- BrepInit's j2 (the image of uni_X) : h_X ⇒ h′_X.
+
+entsΓℕ : ∀ i {A} → lookup Δℕ i ≡ just A → TG.Ent Γℕ Δℕ i
+entsΓℕ zero                refl = TG.eSort refl tt
+entsΓℕ (suc zero)          refl = TG.eCst 0 ⊤c refl tt tt refl refl refl tt refl
+entsΓℕ (suc (suc zero))    refl = TG.eSrt 0 0 refl tt tt tt tt refl refl refl
+entsΓℕ (suc (suc (suc i))) ()
+
+module UniChainΓX = TUC.Chains (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+  {Γℕ} {Δℕ} tt tt refl tt tt wfΓℕΔ tt refl tt entsΓℕ tt {0} tt tt refl refl refl refl refl refl
+
+πσX : Γℕ ⊢tm legXt Δℕ 0 σℕ ∶ arr ⋆ (allXt Δℕ 0) (var 0)
+πσX = legX-wf {Γℕ} {Δℕ} {0} {σℕ} tt tt wfΓℕΔ tt tt tt tt tt refl argsℕ
+
+module J2X = UniChainΓX.J2At {σℕ} {BI.j1CompsC Δℕ σℕ} {BI.j1CompsC Δℕ σℕ} argsℕ refl refl coneArgsX coneArgsX πσX πσX
+
+j2X : Γℕ ⊢tm BI.j2 Δℕ 0 (σℕ ++ₛ BI.j1CompsC Δℕ σℕ ++ₛ BI.j1CompsC Δℕ σℕ)
+        ∶ arr (arr ⋆ (allXt Δℕ 0) (var 0)) (legXt Δℕ 0 σℕ) (legXt Δℕ 0 σℕ)
+j2X = J2X.j2-wf

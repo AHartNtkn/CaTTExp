@@ -373,6 +373,7 @@ import CaTTExp.Binder.BrepUniYTrSubst
 import CaTTExp.Binder.BrepInitTP
 import CaTTExp.Binder.BrepInitTPCone
 import CaTTExp.Binder.BrepInitTPExamples
+import CaTTExp.Binder.BrepInitTPUniExamples
 import CaTTExp.Binder.BrepInitTPStruct
 import CaTTExp.Binder.BrepInitTPBF
 import CaTTExp.Binder.BrepInitTPLw
@@ -389,6 +390,8 @@ import CaTTExp.Binder.BrepInitTPConeAt
 import CaTTExp.Binder.BrepInitTPConeArgs
 import CaTTExp.Binder.BrepInitTPLamCone
 import CaTTExp.Binder.BrepInitTPUniChain
+import CaTTExp.Binder.BrepInitTPUniArgs
+import CaTTExp.Binder.BrepInitTPUniYInst
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM

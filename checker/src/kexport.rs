@@ -706,10 +706,9 @@ impl KExport {
                 Ok(Self::bnd(if inv { "kBetaI" } else { "kBeta" }, "pt", 0, &tel, &s))
             }
             Tm::Eta(b, inv, f) => {
+                // η over a limit: Agda builds Λ of f's cone (Brep
+                // `EtaLim`, seam K-I21)
                 let (theta, tθ, _) = self.brep_tel(ck, cx, b, sh, loc)?;
-                if theta != "pt" {
-                    return Err("η over a limit (Agda's BREP has η at the one-object diagram pt only)".into());
-                }
                 if ck.st.has_dangling_bvar(f) {
                     return Err("η under a binder (its type is not computed here)".into());
                 }

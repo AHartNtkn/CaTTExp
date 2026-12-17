@@ -67,7 +67,13 @@
 --     diagram with a valid cone shape. β, η and the cone rule for a
 --     general Θ compare cones (π_σ ∘ Λc and c[σ] are cones, and their
 --     comparison needs the action of maps on cones and boundary
---     corrections at higher cone cells); they are not encoded here.
+--     corrections at higher cone cells); β and the cone rule are not
+--     encoded here. η is, for Δ empty and Θ of dimension ≤ 1 (objects
+--     and arrows between objects), at a map f : W → ∀Θ: its type is
+--     Λ(cone of f) ⇒ f, the cone with components f ; π_g at objects and
+--     (f ◃ π_g) ∗₁ assoc′(f, π_x, θ_g) at arrows g : x → y (`EtaLim`,
+--     the native checker's term; ledger S77(e), seam K-I21). η on cells
+--     and η at diagrams with 2-cells are not encoded there.
 --     For Δ empty, ∀ and π are CaTTExp.Binder.LimHeads' lim and
 --     universal cone (CaTTExp.Binder.BrepLim); BREP also has Λ at every
 --     Θ (dimension 0, without β/η, so it does not give uni) and the
@@ -1068,13 +1074,28 @@ module BrepConstruction (K B : Set)
     (y ==ℕ 0) ∧ wOK (Parts.m p) w ∧ kMapOrCell (snd w) (allTm Θ (Parts.Tθ p)) A ∧ not (mTm 0 f)
   kEtaOK Θ y p _ = false
 
+  -- A diagram of dimension ≤ 1 (objects and arrows between objects).
+  low1 : P.Ctx → Bool
+  low1 P.ε                                    = true
+  low1 (Θ P.▸ P.⋆)                            = low1 Θ
+  low1 (Θ P.▸ P.arr P.⋆ (P.var _) (P.var _))  = low1 Θ
+  low1 (Θ P.▸ _)                              = false
+
+  -- η at a limit (Θ ≠ pt, Δ empty, dimension ≤ 1, a map only).
+  kEtaLimOK : P.Ctx → Nat → Parts → List (Ty × Tm) → Bool
+  kEtaLimOK Θ y p (w ∷ (A , f) ∷ []) =
+    (y ==ℕ 0) ∧ (Parts.m p ==ℕ 0) ∧ low1 Θ ∧ wOK (Parts.m p) w ∧
+    (A ≈Ty arr ⋆ (snd w) (allTm Θ (Parts.Tθ p))) ∧ not (mTm 0 f)
+  kEtaLimOK Θ y p _ = false
+
   kindOK : Kind → P.Ctx → Nat → Parts → Bool
   kindOK kAll   Θ y p = y ==ℕ 0
   kindOK kLeg   Θ y p = y <ℕ ncells Θ
   kindOK kLam   Θ y p = kLamOK Θ y p (Parts.rest p)
   kindOK kBeta  Θ y p = isPt Θ ∧ kBetaOK y (Parts.m p) (Parts.rest p) (Parts.θs p)
   kindOK kBetaI Θ y p = kindOK kBeta Θ y p
-  kindOK kEta   Θ y p = isPt Θ ∧ kEtaOK Θ y p (Parts.rest p)
+  kindOK kEta   Θ y p =
+    (isPt Θ ∧ kEtaOK Θ y p (Parts.rest p)) ∨ (not (isPt Θ) ∧ kEtaLimOK Θ y p (Parts.rest p))
   kindOK kEtaI  Θ y p = kindOK kEta Θ y p
   kindOK kCone  Θ y p = isPt Θ ∧ (y ==ℕ 0) ∧ okBelowK (sorts (Parts.Δ p)) (Parts.m p) (Parts.Δ p)
   kindOK kConeI Θ y p = kindOK kCone Θ y p
@@ -1155,6 +1176,90 @@ module BrepConstruction (K B : Set)
     rhs = Cy.rwT 1 0 (ηAt f₀) (arr (arr ⋆ W all′) (Λfπ f₀) f₀) f₁ γ
   resEtaCell _ _ _ _ _ _ _ _ = ⋆
 
+  -- η at a limit over a diagram Θ of dimension ≤ 1 (Δ empty): Λ of the
+  -- cone of f : W → ∀Θ, as the native checker builds it,
+  --
+  --   object g          c_g = f ; π_g
+  --   arrow g : x → y   c_g = (f ◃ π_g) ∗₁ assoc′(f, π_x, θ_g)
+  --                         : f ; π_y ⇒ (f ; π_x) ; θ_g,
+  --
+  -- with the native canonical heads whiskL and assoc′ (their contexts
+  -- copied exactly, since heads are compared syntactically).
+  etaWLΘ etaAsΘ : Ctx
+  etaWLΘ = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ ⋆ ▸ arr ⋆ (var 1) (var 3) ▸ arr ⋆ (var 1) (var 3)
+             ▸ arr (arr ⋆ (var 1) (var 3)) (var 4) (var 5)
+  etaAsΘ = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ ⋆ ▸ arr ⋆ (var 1) (var 3) ▸ ⋆ ▸ arr ⋆ (var 3) (var 5)
+
+  etaWLA etaAsA : Ty
+  etaWLA = arr (arr ⋆ (var 0) (var 3)) (comp (var 2) (arr ⋆ (var 0) (var 1)) (var 3) (var 4))
+                                       (comp (var 2) (arr ⋆ (var 0) (var 1)) (var 3) (var 5))
+  etaAsA = arr (arr ⋆ (var 0) (var 5))
+               (comp (var 2) (arr ⋆ (var 0) (var 1)) (var 5) (comp (var 4) (arr ⋆ (var 1) (var 3)) (var 5) (var 6)))
+               (comp (comp (var 2) (arr ⋆ (var 0) (var 1)) (var 3) (var 4)) (arr ⋆ (var 0) (var 3)) (var 5) (var 6))
+
+  etaWL etaAs : Tm → Tm → Tm → Tm → Tm → Tm → Tm → Tm
+  etaWL x y f z g h α = coh etaWLΘ etaWLA (⟨⟩ ,ₛ x ,ₛ y ,ₛ f ,ₛ z ,ₛ g ,ₛ h ,ₛ α)
+  etaAs x y f z g w h = coh etaAsΘ etaAsA (⟨⟩ ,ₛ x ,ₛ y ,ₛ f ,ₛ z ,ₛ g ,ₛ w ,ₛ h)
+
+  nthOr : Nat → List Tm → Tm
+  nthOr i       []       = Cy.junk
+  nthOr zero    (t ∷ _)  = t
+  nthOr (suc i) (_ ∷ ts) = nthOr i ts
+
+  vix : P.Tm → Maybe Nat
+  vix (P.var x) = just x
+  vix _         = nothing
+
+  module EtaLim (Θ : P.Ctx) (Tθ : Ctx) (θs : List Tm) (W f : Tm) where
+    all′ : Tm
+    all′ = allTm Θ Tθ
+
+    π : Nat → Tm
+    π g = legTm Θ Tθ g ⟨⟩
+
+    θ : Nat → Tm
+    θ g = nthOr g θs
+
+    fπ : Nat → Tm
+    fπ g = comp f (arr ⋆ W all′) (θ g) (π g)
+
+    -- arrow g : x → y
+    compVar : Nat → Maybe Nat → Maybe Nat → Tm
+    compVar g (just x) (just y) =
+      Cy.rwT 1 0 s1 (arr (arr ⋆ W (θ y)) (fπ y) (comp f (arr ⋆ W all′) (θ y) πxθ))
+                 (comp (fπ x) (arr ⋆ W (θ x)) (θ y) (θ g)) s2
+      where
+      πxθ s1 s2 : Tm
+      πxθ = comp (π x) (arr ⋆ all′ (θ x)) (θ y) (θ g)
+      s1  = etaWL W all′ f (θ y) (π y) πxθ (π g)
+      s2  = etaAs W all′ f (θ x) (π x) (θ y) (θ g)
+    compVar g (just x) nothing  = Cy.junk
+    compVar g nothing  _        = Cy.junk
+
+    compArr : Nat → P.Ty → P.Tm → P.Tm → Tm
+    compArr g P.⋆           s t = compVar g (vix s) (vix t)
+    compArr g (P.arr _ _ _) s t = Cy.junk
+
+    compAt : Nat → Maybe P.Ty → Tm
+    compAt g (just P.⋆)           = fπ g
+    compAt g (just (P.arr B s t)) = compArr g B s t
+    compAt g nothing              = Cy.junk
+
+    -- the bodies 0 … n-1, each tagged with cellTy Θ g [θ, W, c_0, …]
+    bodies : Nat → List (Ty × Tm)
+    bodies zero    = []
+    bodies (suc g) = bs ++ ((cellTy Θ g (θs ++ (W ∷ mapL snd bs)) , compAt g (P.lookup Θ g)) ∷ [])
+      where
+      bs : List (Ty × Tm)
+      bs = bodies g
+
+    tagAll : Ctx → List (Ty × Tm) → Ctx
+    tagAll T []             = T
+    tagAll T ((A , c) ∷ cs) = tagAll (T ▸ tag A c) cs
+
+    lam : Tm
+    lam = bnd (inj (brep kLam Θ)) 0 (tagAll (Tθ ▸ tag ⋆ W) (bodies (P.len Θ))) ⟨⟩
+
   resGo : P.Ctx → Nat → Ctx → Parts → Kind → List (Ty × Tm) → List Tm → Ty
   resGo Θ y Tel p kAll   _ _ = ⋆
   resGo Θ y Tel p kLeg   _ θs =
@@ -1186,6 +1291,10 @@ module BrepConstruction (K B : Set)
     arr (arr ⋆ W (allTm Θ (Parts.Tθ p))) f
         (lamOf (Parts.Tθ p) W (arr ⋆ W T′)
                (comp f (arr ⋆ W (allTm Θ (Parts.Tθ p))) T′ (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p)))))
+  resGo Θ y Tel p kEta   ((_ , W) ∷ (A , f) ∷ []) θs =
+    arr (arr ⋆ W (allTm Θ (Parts.Tθ p))) (EtaLim.lam Θ (Parts.Tθ p) θs W f) f
+  resGo Θ y Tel p kEtaI  ((_ , W) ∷ (A , f) ∷ []) θs =
+    arr (arr ⋆ W (allTm Θ (Parts.Tθ p))) f (EtaLim.lam Θ (Parts.Tθ p) θs W f)
   resGo Θ y Tel p kCone  _ (T′ ∷ []) = resCone Θ p T′
   resGo Θ y Tel p kConeI _ (T′ ∷ []) with resCone Θ p T′
   ... | arr A s t = arr A t s

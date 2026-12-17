@@ -1,7 +1,8 @@
 -- Vignette 25. Multimap operations in positive contexts (spec §9.3 E2;
 -- ledger S77(p), native half): an entry (S₁, …, S_k ▸ X) whose inputs are
--- sources. Formation and recursion; the generic model's multimap
--- operation, β and the cone rule at such entries are not in this slice.
+-- sources. Formation, recursion, Λ on maps and η (BREP-intro and BREP-η
+-- hold for any positive Δ); the generic model's multimap operation, β at
+-- such an entry and the cone rule are not in this slice.
 import "prelude.ktt"
 
 let top := Lim{ | }
@@ -19,3 +20,9 @@ fail "the cone rule at a multimap entry is not in this slice" (U C D : *) (n : t
     (h : C -> D) (cn : comp(n, h) -> m)^inv (cc : comp(n, h) -> m)^inv
   : comp(rec(LU(U); C, n, c), h) -> rec(LU(U); D, m, d)
   := cone(LU(U); C, n, c; D, m, d; h; cn, cc)
+-- review of PR 1102, F1: BREP-intro and BREP-η hold for any positive Δ,
+-- so η over this Δ is accepted (a multimap entry does not block it)
+check "η over a Δ with a multimap entry" (U : *)
+  : Lam(LU(U); LU(U); comp(id(LU(U)), rec(LU(U); X, nil, cons))) -> id(LU(U)) := eta(LU(U); id(LU(U)))
+check "η⁻" (U : *)
+  : id(LU(U)) -> Lam(LU(U); LU(U); comp(id(LU(U)), rec(LU(U); X, nil, cons))) := eta'(LU(U); id(LU(U)))

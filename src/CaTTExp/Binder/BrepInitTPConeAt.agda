@@ -204,6 +204,70 @@ module _ (Δ : Ctx) (k : Nat) (σ τ hs : Sub) (lσ : lenₛ σ ≡ len Δ) (lτ
     cong₄′ refl refl refl refl refl = refl
 
 ------------------------------------------------------------------------
+-- The inverse cone (kConeI): the same side condition and arguments,
+-- the reversed cell π_τ ⇒ π_σ ; h_k.
+
+coneIOn : Ctx → Nat → Sub → Tm
+coneIOn Δ k ts = bnd (old (brep kConeI pt)) 0 (θ Δ k) ts
+
+coneIRes : Ctx → Nat → Ty
+coneIRes Δ k = arr (arr ⋆ (allXt Δ k) (bvar 0 (len Δ + k)))
+                   (legXt Δ k (bvFrom (len Δ) (len Δ)))
+                   (comp (legXt Δ k (bvPre (len Δ))) (arr ⋆ (allXt Δ k) (bvar 0 k)) (bvar 0 (len Δ + k)) (bvar 0 (len Δ + len Δ + k)))
+
+coneI-side : ∀ Δ k → T (shapeOK pt) → T (positive Δ) → T (k <ℕ len Δ) → T (k <ℕ sorts Δ) →
+             T (okBelowK (sorts Δ) (len Δ) Δ) →
+             T (bside (old (brep kConeI pt)) 0 (θ Δ k))
+coneI-side Δ k sh pos km ks ob
+  rewrite ==ℕ-refl′ k = ∧T sh (∧T (boundOK-pos Δ pos) (∧T (∧T km tt) (∧T (∧T tt (∧T (∨-l (isSort-k ks)) tt)) (∧T tt (∧T tt ob)))))
+  where
+  ∨-l : ∀ {a c} → T a → T (a ∨ c)
+  ∨-l {true} _ = tt
+  isSort-k : T (k <ℕ sorts Δ) → T (is-just (if k <ℕ sorts Δ then just k else nothing))
+  isSort-k p with k <ℕ sorts Δ
+  ... | true = tt
+
+coneI-args : ∀ Δ k → bargs (old (brep kConeI pt)) 0 (θ Δ k) ≡ coneArgs Δ
+coneI-args Δ k rewrite ==ℕ-refl′ k = refl
+
+coneI-res : ∀ Δ k → T (k <ℕ len Δ) → T (k <ℕ sorts Δ) → bres (old (brep kConeI pt)) 0 (θ Δ k) ≡ coneIRes Δ k
+coneI-res Δ k km ks rewrite ==ℕ-refl′ k | T→≡ ks | pickOr-bvFrom (len Δ) (len Δ) k (bvar 0 k) km = refl
+
+coneI-wf : ∀ {Γ Δ k ts} →
+           T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
+           (Γ ⧺ openTel (len Γ) Δ) ⊢ctx →
+           T (shapeOK pt) → T (positive Δ) → T (k <ℕ len Δ) → T (k <ℕ sorts Δ) →
+           lookup Δ k ≡ just ⋆ → T (okBelowK (sorts Δ) (len Δ) Δ) →
+           Γ ⊢args ts ∶ coneArgs Δ →
+           Γ ⊢tm coneIOn Δ k ts ∶ opTy 0 ts (coneIRes Δ k)
+coneI-wf {Γ} {Δ} {k} {ts} sc lc wf sh pos km ks lk ob as =
+  subst (Γ ⊢tm coneIOn Δ k ts ∶_) (cong (opTy 0 ts) (coneI-res Δ k km ks)) (bnd-wf
+    (∧T sc tt) (∧T lc tt) wfθ (coneI-side Δ k sh pos km ks ob)
+    (subst (Γ ⊢args ts ∶_) (sym (coneI-args Δ k)) as))
+  where
+  v : Tm
+  v = var (len Γ + k)
+  open-v : opTm 0 (fresh (len Γ) (len Δ)) (bvar 0 k) ≡ v
+  open-v = pickOr-fresh (len Γ) (len Δ) k (bvar 0 k) km
+  v-wf : (Γ ⧺ openTel (len Γ) Δ) ⊢tm v ∶ ⋆
+  v-wf = var-wf wf (lookup-open Γ Δ k km lk)
+  wfθ : (Γ ⧺ openTel (len Γ) (Δ ▸ arr ⋆ (bvar 0 k) (bvar 0 k))) ⊢ctx
+  wfθ rewrite open-v = ▸-wf wf (arr-wf v-wf v-wf)
+
+-- At σ ++ τ ++ hs: the reverse of coneRes-op.
+coneIRes-op : ∀ Δ k σ τ hs → lenₛ σ ≡ len Δ → lenₛ τ ≡ len Δ → T (k <ℕ len Δ) → T (lcTel? 1 Δ) → T (k <ℕ lenₛ hs) →
+              opTy 0 (σ ++ₛ τ ++ₛ hs) (coneIRes Δ k)
+              ≡ arr (arr ⋆ (allXt Δ k) (pickOr τ k (bvar 0 (len Δ + k))))
+                    (legXt Δ k τ)
+                    (comp (legXt Δ k σ) (arr ⋆ (allXt Δ k) (pickOr σ k (bvar 0 k)))
+                          (pickOr τ k (bvar 0 (len Δ + k))) (pickOr hs k (bvar 0 (len Δ + len Δ + k))))
+coneIRes-op Δ k σ τ hs lσ lτ km lc kh with coneRes-op Δ k σ τ hs lσ lτ km lc kh
+... | q = swap q
+  where
+  swap : ∀ {A A′ s s′ t t′} → arr A s t ≡ arr A′ s′ t′ → arr A t s ≡ arr A′ t′ s′
+  swap refl = refl
+
+------------------------------------------------------------------------
 -- coneOn at σ ++ τ ++ hs is BrepInit's coneAt k σ τ hs (any law
 -- parameters), and its type is π_σ ; h_k ⇒ π_τ.
 
@@ -233,3 +297,19 @@ module AtBrepInitCone
   coneAt-wf {Γ} {Δ} {k} {σ} {τ} {hs} sc lc wf sh pos km ks lk ob lσ lτ kh as =
     subst (Γ ⊢tm coneOn Δ k (σ ++ₛ τ ++ₛ hs) ∶_) (coneRes-op Δ k σ τ hs lσ lτ km lc kh)
       (cone-wf sc lc wf sh pos km ks lk ob as)
+
+  coneIAt-wf : ∀ {Γ Δ k σ τ hs} →
+               T (scTel? (len Γ) Δ) → T (lcTel? 1 Δ) →
+               (Γ ⧺ openTel (len Γ) Δ) ⊢ctx →
+               T (shapeOK pt) → T (positive Δ) → T (k <ℕ len Δ) → T (k <ℕ sorts Δ) →
+               lookup Δ k ≡ just ⋆ → T (okBelowK (sorts Δ) (len Δ) Δ) →
+               lenₛ σ ≡ len Δ → lenₛ τ ≡ len Δ → T (k <ℕ lenₛ hs) →
+               Γ ⊢args (σ ++ₛ τ ++ₛ hs) ∶ coneArgs Δ →
+               Γ ⊢tm BI.coneIAt Δ k σ τ hs
+                 ∶ arr (arr ⋆ (allXt Δ k) (pickOr τ k (bvar 0 (len Δ + k))))
+                       (legXt Δ k τ)
+                       (comp (legXt Δ k σ) (arr ⋆ (allXt Δ k) (pickOr σ k (bvar 0 k)))
+                             (pickOr τ k (bvar 0 (len Δ + k))) (pickOr hs k (bvar 0 (len Δ + len Δ + k))))
+  coneIAt-wf {Γ} {Δ} {k} {σ} {τ} {hs} sc lc wf sh pos km ks lk ob lσ lτ kh as =
+    subst (Γ ⊢tm coneIOn Δ k (σ ++ₛ τ ++ₛ hs) ∶_) (coneIRes-op Δ k σ τ hs lσ lτ km lc kh)
+      (coneI-wf sc lc wf sh pos km ks lk ob as)

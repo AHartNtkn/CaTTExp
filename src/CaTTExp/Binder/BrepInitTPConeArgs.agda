@@ -451,3 +451,22 @@ module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R
                  (compEq refl refl (TG.pick-sort D m k (bvar 0 k) km ks) eτ
                          (trans (pick-upTo D (BI.j1AtC D τ) m k _ km) (j1-sort D τ k ks)))
                  refl
+
+    -- The inverse cone:  π_τ ⇒ π_gen ; π_{τ,k}.
+    coneIGen-wf : ∀ {k} → T (k <ℕ m) → T (k <ℕ sorts D) → lookup D k ≡ just ⋆ →
+                  G ⊢tm BI.coneIAt D k gen τ (BI.j1CompsC D τ)
+                    ∶ arr (arr ⋆ (allXt D k) (pickOr τ k (bvar 0 k)))
+                          (legXt D k τ)
+                          (comp (legXt D k gen) (arr ⋆ (allXt D k) (allXt D k)) (pickOr τ k (bvar 0 k)) (legXt D k τ))
+    coneIGen-wf {k} km ks lk =
+      subst (G ⊢tm BI.coneIAt D k gen τ (BI.j1CompsC D τ) ∶_) eT
+        (AtBrepInitCone.coneIAt-wf triBF lawEtaLF triFF lawBetaLF {G} {D} {k} {gen} {τ} {BI.j1CompsC D τ} scG lc wfG sh pos km ks lk (okBelow D ε refl)
+           lg lτ (subst (λ z → T (k <ℕ z)) (sym (lenₛ-upTo D _ m)) km) coneArgs-wf)
+      where
+      eτ : pickOr τ k (bvar 0 (m + k)) ≡ pickOr τ k (bvar 0 k)
+      eτ = pick-in τ k _ _ (subst (λ z → T (k <ℕ z)) (sym lτ) km)
+      eT : _ ≡ _
+      eT = arrEq (cong (arr ⋆ (allXt D k)) eτ)
+                 refl
+                 (compEq refl refl (TG.pick-sort D m k (bvar 0 k) km ks) eτ
+                         (trans (pick-upTo D (BI.j1AtC D τ) m k _ km) (j1-sort D τ k ks)))

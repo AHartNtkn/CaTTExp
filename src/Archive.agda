@@ -382,6 +382,7 @@ import CaTTExp.Binder.BrepInitTPEta
 import CaTTExp.Binder.BrepInitTPLamCell
 import CaTTExp.Binder.BrepInitTPGen
 import CaTTExp.Binder.BrepInitTPEtaGen
+import CaTTExp.Binder.BrepInitTPConeAt
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM

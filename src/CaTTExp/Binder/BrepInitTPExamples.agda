@@ -6,7 +6,7 @@
 -- checker (`ctx?`); everything else is the lemmas.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
-open import CaTTExp.Binder.Brep using (pt)
+open import CaTTExp.Binder.Brep using (pt; BF; kCone)
 open import CaTTExp.Binder.BrepCoh
 open import CaTTExp.Binder.InitExamples using (⊤c)
 open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
@@ -230,3 +230,13 @@ module EtaGenX = TEG.AtGen (λ _ → tt) spℕ (λ {_} {_} {_} {t} r d _ p → R
 
 lamGenX : ε ⊢tm BI.lamMap Δℕ 0 (BI.gX Δℕ 0) ∶ arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0)
 lamGenX = EtaGenX.lamGen-wf
+
+------------------------------------------------------------------------
+-- The cone rule's side condition at ℕ's θ_X (BrepInitTPConeAt; the
+-- arguments, generic model ++ variable model ++ J1's components, are
+-- the next step).
+
+import CaTTExp.Binder.BrepInitTPConeAt base coneShape cattSide varMark as TCA
+
+coneSideX : T (bside (old (BF.brep kCone pt)) 0 (TCA.θ Δℕ 0))
+coneSideX = TCA.cone-side Δℕ 0 tt tt tt tt tt

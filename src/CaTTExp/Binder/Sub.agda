@@ -45,8 +45,10 @@
 --   * ms_j when α is a level-j cell (1 ≤ j ≤ n) of 𝒦(T, –) (a cell of
 --     points: the domain T is checked);
 --   * inv when α is a level-j cell with j ≥ n + 1 and τ = [inv], over
---     any domain (sound: α ▹ f lies in Sub, which is grpd_{n+1}
---     (SUB-grpd), and whiskering by ι keeps inv);
+--     any domain (sound: α ▹ f is a cell into Sub above level n, inv
+--     by (SUB-tail), spec §6.9, and whiskering by ι keeps inv; SubOnly
+--     encodes (SUB-tail) through the former mark grpd_{n+1}, and
+--     CaTTExp.Binder.SubTail withholds that atom from the kernel);
 --   and a left whisker x ▹ (α ▹ v) by a map x : D → W gets the marks of
 --   (x ▹ α) ▹ v (with x ▹ α over maps D → –): precomposition by x and
 --   postcomposition by v commute strictly in Fun_lax.
@@ -68,12 +70,20 @@
 --     ηC, ηC⁻ and their four inverse laws; ledger S64(c⁗)(ii‴)) is
 --     encoded with a fixed boundary s, t and only in the cases whose
 --     premises are the j = 0 component (a left whisker x ▹ β at a
---     generic point) or β inv (tail inv, all levels ≥ k above n). The
---     cases needing the Gray naturality components of β at j-cells of
---     W, j ≥ 1, below the tail (lax Gray interchange cells, from
---     GrayCtx/Natural) are rejected by the side
---     condition (cellOK), so they are not typed rather than typed
---     unsoundly (ledger S64(c⁗)(ii⁗), open). That "β inv ⇒ every
+--     generic point) or β inv (tail inv, all levels ≥ k above n), and,
+--     at k = 1, the components of β at the 1-cells α of 𝒦(T, W)
+--     (level 2): the lax interchange cell of α and β, Binder.CylTop's
+--     top-reversed component of the whisker α ▹ v with v moved to β.
+--     That this coherence is the interchange cell is the lax kernel's
+--     reading of an operation-case coherence (Naturality.
+--     LaxSideExamples); it is typed and marked by the kernel itself
+--     (a telescope entry), so a component the kernel does not admit
+--     only makes ⟨β⟩ unformable. The cases needing components at
+--     j-cells of W with j ≥ 2 below the tail, or at j = 1 with k ≥ 2,
+--     are rejected by the side condition (cellOK), so they are not
+--     typed rather than typed unsoundly (ledger S64(c⁗)(ii⁗), open).
+--     ηC is not a former where the component premise is present
+--     (compOn), since the hook does not discharge it for ⟨θ ▹ ι⟩. That "β inv ⇒ every
 --     component of β invertible" is Lemma L (notes/grpd-locality.md
 --     §9.3′ Q1, sketch; notes/groupoid-core.md §2.2), not checked here.
 --   * ηC's result type mentions ⟨θ ▹ ι⟩, which is not judged when ηC
@@ -385,9 +395,10 @@ module SubConstruction (K B : Set)
   --     β inv in 𝒦(W, L) (its components at every α are then
   --     invertible by Lemma L; notes/groupoid-core.md §2.2).
   -- The components at j ≥ 1 cells below the tail (Gray naturality
-  -- cells of β, lax; GrayCtx/Natural) are not stated, so the side condition
-  -- requires that no level in (k, n] restricts (ms_ℓ = []) and, when
-  -- k ≤ n, that the tail is empty (ledger S64(c⁗)(ii⁗), open).
+  -- cells of β, lax) are stated only for j = 1, k = 1 (compEs below);
+  -- otherwise the side condition requires that no level in (k + compN k,
+  -- n] restricts (ms_ℓ = []) and, when k ≤ n, that the tail is empty
+  -- (ledger S64(c⁗)(ii⁗), open).
 
   -- the left whisker x ▹ c of c : C (a cell over maps W → Z) by
   -- x : D → W, and its type
@@ -416,12 +427,70 @@ module SubConstruction (K B : Set)
   dropL (suc k) []       = []
   dropL (suc k) (_ ∷ xs) = dropL k xs
 
+  -- At k = 1 the components of β at the 1-cells α of 𝒦(T, W) (level 2)
+  -- are stated too: the lax interchange cell of α and β, Binder.CylTop's
+  -- top-reversed component (b ⇛ a) of the whisker α ▹ v with v moved to
+  -- β (v ↦ s ▹ ι, t ▹ ι at its ends). Components at higher cells of W
+  -- (levels ≥ 3 at k = 1, ≥ k + 1 at k ≥ 2) are not stated.
+  compN : Nat → Nat
+  compN k = if k ==ℕ 1 then 1 else 0
+
+  nonEmptyM : List Mark → Bool
+  nonEmptyM []      = false
+  nonEmptyM (_ ∷ _) = true
+
+  -- the level-2 component premise is present
+  compOn : Base → Nat → Bool
+  compOn b k = (k ==ℕ 1) ∧ nonEmptyM (nthMs 1 (Base.prof b))
+
   -- the premises are expressible at level k (see above)
   cellOK : Base → Nat → Bool
   cellOK b k =
     if k <ℕ suc (nOf b)
-    then not (isInvTail (Base.tail b)) ∧ allNull (dropL k (Base.prof b))
+    then not (isInvTail (Base.tail b)) ∧ allNull (dropL (k + compN k) (Base.prof b))
     else true
+
+  idPre : Nat → Sub
+  idPre zero    = ⟨⟩
+  idPre (suc m) = idPre m ,ₛ bvar 0 m
+
+  tySrc tyTgt : Ty → Tm
+  tySrc (arr _ a _) = a
+  tySrc ⋆           = Cy.junk
+  tyTgt (arr _ _ c) = c
+  tyTgt ⋆           = Cy.junk
+
+  -- the datum moving the entry v (position p) to β : Bβ
+  compD : Ty → Tm → Nat → Cy.Datum
+  compD Bβ β p = Cy.datum (idPre p ,ₛ tySrc Bβ) (idPre p ,ₛ tyTgt Bβ) (λ i → i ==ℕ p) (λ _ → β)
+
+  -- the cell type of a generic 1-cell α : x₀ ⇒ x₁ of 𝒦(T, W) and the
+  -- whisker α ▹ v (positions o, o+1, o+2, o+3)
+  compC : Base → Tm → Nat → Ty
+  compC b W o = arr (arr ⋆ (Base.Tob b) W) (bvar 0 o) (bvar 0 (suc o))
+
+  compT : Base → Tm → Nat → Tm
+  compT b W o = wh (bvar 0 (suc (suc o))) (compC b W o) (Base.Lob b) (bvar 0 (suc (suc (suc o))))
+
+  -- opaque, so that proofs about the premise list do not unfold the
+  -- component (a large coherence); the laws unfold it once
+  -- (SubLaws, SubScope), and so does the checker when it runs.
+  opaque
+    compA : Base → Tm → Ty → Tm → Nat → Ty
+    compA b W Bβ β o =
+      CT.cylTyT (compD Bβ β (suc (suc (suc o)))) (compT b W o)
+        (whTy (compC b W o) (Base.Lob b) (bvar 0 (suc (suc (suc o)))))
+
+    compTm : Base → Tm → Ty → Tm → Nat → Tm
+    compTm b W Bβ β o = CT.cylT (compD Bβ β (suc (suc (suc o)))) (compT b W o)
+
+  -- x₀, x₁ : T → W, α : x₀ ⇒ x₁, v : W → L, mk^{ms₂}(component)
+  compEs : Base → Tm → Ty → Tm → Nat → Es
+  compEs b W Bβ β o =
+    ([] , arr ⋆ (Base.Tob b) W) ∷ ([] , arr ⋆ (Base.Tob b) W) ∷ ([] , compC b W o)
+    ∷ ([] , arr ⋆ W (Base.Lob b))
+    ∷ ([] , tag (compA b W Bβ β o) (mkOf (nthMs 1 (Base.prof b)) (compA b W Bβ β o) (compTm b W Bβ β o)))
+    ∷ []
 
   -- the premise entries of β : Bβ (a cell of level k over maps W → L)
   -- at position o
@@ -431,7 +500,7 @@ module SubConstruction (K B : Set)
     then (([] , arr ⋆ (Base.Tob b) W)
           ∷ ([] , let A = lwhTy (Base.Tob b) (bvar 0 o) Bβ
                   in tag A (mkOf (nthMs (k ∸ 1) (Base.prof b)) A (lwh (Base.Tob b) (bvar 0 o) β Bβ)))
-          ∷ [])
+          ∷ (if compOn b k then compEs b W Bβ β (suc (suc o)) else []))
     else (if isInvTail (Base.tail b) then ([] , tag Bβ (mkOf (minv ∷ []) Bβ β)) ∷ [] else [])
 
   cellPremEs : Base → Tm → Ty → Tm → Nat → Es
@@ -472,7 +541,7 @@ module SubConstruction (K B : Set)
   extDU : Base → Ctx → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe ExtC
   extDU b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bθ , θ′)) =
     if overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ θ′ ∧ (B₁ ≈Ty B₀) ∧
-       (baseT B₀ ≈Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ≈Ty arr B₀ s′ t′) ∧ cellOK b (dimT B₀)
+       (baseT B₀ ≈Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ≈Ty arr B₀ s′ t′) ∧ cellOK b (dimT B₀) ∧ not (compOn b (dimT B₀))
     then just (extc b Tb W′ B₀ s′ t′ θ′) else nothing
   extDU _ _ _ _ _ _ = nothing
 

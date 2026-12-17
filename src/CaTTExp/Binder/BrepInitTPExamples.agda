@@ -1,0 +1,103 @@
+------------------------------------------------------------------------
+-- S52(b4) step 2 on an example: CaTTExp.Binder.BrepInitTP's lemmas at
+-- ℕ = (X : ⋆, z : ⊤ → X, s : X → X) over BREP with BrepCoh at
+-- coneShape, with the certified checker's side condition and marks.
+-- The opened telescope's well-formedness comes from the certified
+-- checker (`ctx?`); everything else is the lemmas.
+------------------------------------------------------------------------
+open import CaTTExp.Prelude
+open import CaTTExp.Binder.Brep using (pt)
+open import CaTTExp.Binder.BrepCoh
+open import CaTTExp.Binder.InitExamples using (⊤c)
+open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
+open import CaTTExp.Binder.BrepInitCohExamples using (base; 𝕊)
+
+module CaTTExp.Binder.BrepInitTPExamples where
+
+open import CaTTExp.Binder.Signature
+open Signature 𝕊
+open import CaTTExp.Binder.Typing 𝕊 using (cattSide; varMark)
+open import CaTTExp.Binder.TypingWith 𝕊 cattSide varMark
+open import CaTTExp.Binder.CheckWith 𝕊 cattSide varMark using (ctx?)
+open import CaTTExp.Binder.BrepInitTP base coneShape cattSide varMark
+
+fromJust : {A : Set} (m : Maybe A) → T (is-just m) → A
+fromJust (just a) _ = a
+
+Δℕ : Ctx
+Δℕ = ε ▸ ⋆ ▸ arr ⋆ (cst ⊤c) (bvar 0 0) ▸ arr ⋆ (bvar 0 0) (bvar 0 0)
+
+wfℕ : (ε ⧺ openTel 0 Δℕ) ⊢ctx
+wfℕ = fromJust (ctx? (ε ⧺ openTel 0 Δℕ)) tt
+
+-- μ: ∀ℕ.X : ⋆.
+μℕ : ε ⊢tm allXt Δℕ 0 ∶ ⋆
+μℕ = allX-wf tt tt wfℕ tt tt tt tt refl
+
+-- η at z : ⊤ → X: Λz : ⊤ → ∀ℕ.X.
+ηz : ε ⊢tm lamOpK Δℕ 1 0 ⊤c ∶ opTy 0 ⟨⟩ (arr ⋆ (cst ⊤c) (allXt Δℕ 0))
+ηz = lamOpK-wf tt tt wfℕ tt refl tt tt tt tt refl refl refl tt refl
+
+-- It is BrepInit's lamOp at z.
+-- The triangle and law arguments are placeholders: lamOp does not use them.
+open AtBrepInitLam (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0)
+import CaTTExp.Binder.BrepInit K _==K_ ==K-sound (CBase.top? base) coneShape CF _==CF_ ==CF-sound old
+  (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0) as BI
+lamOp-z : BI.lamOp Δℕ 1 ≡ lamOpK Δℕ 1 0 ⊤c
+lamOp-z = lamOpK≡ Δℕ 1 0 ⊤c refl refl
+
+------------------------------------------------------------------------
+-- η at a sort source (BrepInitTPLam): ℕ's s : X → X, Λ(π_X ; s) :
+-- ∀ℕ.X → ∀ℕ.X, with the hypotheses discharged for this base: closed
+-- constant types, cattSide accepts pure CaTT's (PureSide), varMark's
+-- two mark facts, coneShape's cell 0.
+
+open import CaTTExp.Binder.PureSide 𝕊 using (cattSide-pure)
+import CaTTExp.Binder.BrepInitTPRen 𝕊 cattSide varMark as R
+open import CaTTExp.Binder.BrepInitTPCone base using (cell0)
+open import CaTTExp.Binder.BrepInitTPLam base coneShape cattSide varMark
+
+ηs : ε ⊢tm lamOpS Δℕ 2 0 0 ∶ opTy 0 ⟨⟩ (arr ⋆ (allXt Δℕ 0) (allXt Δℕ 0))
+ηs = lamOpS-wf (λ _ → tt) (λ Q A s u p → subst T (sym (cattSide-pure Q A s u)) p)
+       (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+       tt tt refl tt tt wfℕ tt refl tt tt tt tt tt tt refl refl refl
+
+open AtBrepInitLamS (λ _ _ → var 0) (λ _ → var 0) (λ _ _ → var 0) (λ _ _ → var 0)
+lamOp-s : BI.lamOp Δℕ 2 ≡ lamOpS Δℕ 2 0 0
+lamOp-s = lamOpS≡ Δℕ 2 0 0 refl refl refl
+
+------------------------------------------------------------------------
+-- rec_y (BrepInitTPBeta): β at z and at s, at the model
+-- σ = (A, a, f) of ℕ in Γℕ = (A : ⋆, a : ⊤ → A, f : A → A).
+
+open import CaTTExp.Binder.BrepInitTPBeta base coneShape cattSide varMark
+
+Γℕ : Ctx
+Γℕ = ε ▸ ⋆ ▸ arr ⋆ (cst ⊤c) (var 0) ▸ arr ⋆ (var 0) (var 0)
+
+σℕ : Sub
+σℕ = ⟨⟩ ,ₛ var 0 ,ₛ var 1 ,ₛ var 2
+
+wfΓℕ : Γℕ ⊢ctx
+wfΓℕ = fromJust (ctx? Γℕ) tt
+
+wfΓℕΔ : (Γℕ ⧺ openTel 3 Δℕ) ⊢ctx
+wfΓℕΔ = fromJust (ctx? (Γℕ ⧺ openTel 3 Δℕ)) tt
+
+argsℕ : Γℕ ⊢args σℕ ∶ Δℕ
+argsℕ = ,-a (,-a (,-a (⟨⟩-a wfΓℕ) (var-wf wfΓℕ refl) tt) (var-wf wfΓℕ refl) tt) (var-wf wfΓℕ refl) tt
+
+βz : Γℕ ⊢tm betaOn (lamTelK Δℕ 1 0 ⊤c) σℕ ∶ opTy 0 σℕ (betaTy Δℕ 0 (cst ⊤c) (lamOpK Δℕ 1 0 ⊤c) (bvar 0 1))
+βz = betaK-wf tt tt wfΓℕΔ tt refl tt tt tt tt refl refl refl tt refl argsℕ
+
+βs : Γℕ ⊢tm betaOn (lamTelS Δℕ 2 0 0) σℕ ∶ opTy 0 σℕ (betaTy Δℕ 0 (allXt Δℕ 0) (lamOpS Δℕ 2 0 0) (lamBodyS Δℕ 2 0 0))
+βs = betaS-wf (λ _ → tt) (λ Q A s u p → subst T (sym (cattSide-pure Q A s u)) p)
+       (λ {_} {_} {_} {t} r d _ p → R.varMark-ren {t = t} r d p) R.varMark-self cell0
+       tt tt refl tt tt wfΓℕΔ tt refl tt tt tt tt tt tt refl refl refl argsℕ
+
+-- These are BrepInit's rec_y images j1Op at z and s.
+j1Op-z : BI.j1Op Δℕ 1 σℕ ≡ betaOn (lamTelK Δℕ 1 0 ⊤c) σℕ
+j1Op-z = refl
+
+j1Op-s : BI.j1Op Δℕ 2 σℕ ≡ betaOn (lamTelS Δℕ 2 0 0) σℕ
+j1Op-s = refl

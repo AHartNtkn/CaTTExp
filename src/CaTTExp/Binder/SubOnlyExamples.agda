@@ -40,11 +40,14 @@
 --     typed for θ : u ⇒ v between maps W → Core(L), and at Loc(L) for θ
 --     unmarked (k ≤ n: the premise x ▹ (θ ▹ ι) is read by the hook as
 --     (x ▹ θ) ▹ ι; the domain is checked: x : W → W gets no mark). The
---     side condition rejects
---     Sub(L; [inv]; inv) at k = 1 and Sub(L; [], [inv]; ∅) at k = 1
---     (levels needing naturality components), even for β inv. At k = 2:
---     Sub(L; [], [inv]; ∅) typed iff β inv, Loc(L) for any β, εC there
---     typed and inv.
+--     side condition rejects Sub(L; [inv]; inv) at k = 1 (an inv tail
+--     with k ≤ n needs components at every level), even for β inv. At
+--     k = 2: Sub(L; [], [inv]; ∅) typed iff β inv, Loc(L) for any β, εC
+--     there typed and inv.
+--   * components at 1-cells (k = 1, level 2), into Sub(L; [], [inv]; ∅):
+--     ⟨β⟩ from G (grpd_1) for any β, from W (unmarked) only for β inv;
+--     εC typed there, ηC rejected (the hook does not discharge the
+--     component premise of ⟨θ ▹ ι⟩).
 --   * the constant has a closed type, so MarkSub and MarkRen hold for
 --     this kernel (markSub′, markRen′).
 ------------------------------------------------------------------------
@@ -389,8 +392,7 @@ _ : tyOf Γ SubI ∷ tyOf Γ SubR ∷ [] ≡ just ⋆ ∷ just ⋆ ∷ []
 _ = refl
 
 _ : is-just (tyOf (cellsCtx SubI ιI (minv ∷ [])) (introCAt sIntroC 1 TbI W (arr ⋆ W SubI) (var 5) (var 6) (var 7)))
-  ∷ is-just (tyOf (cellsCtx SubR ιR (minv ∷ [])) (introCAt sIntroC 2 TbR W (arr ⋆ W SubR) (var 5) (var 6) (var 7)))
-  ∷ [] ≡ false ∷ false ∷ []
+  ≡ false
 _ = refl
 
 -- 2-cells: Γ, u v : W → S, f g : u ⇒ v, β : f ▹ ι ⇛ g ▹ ι (marked ms)
@@ -414,4 +416,42 @@ _ = refl
 _ : is-just (tyOf (cells2Ctx LocL ιL []) (introCAt sEpsC 1 TbL W (arr (arr ⋆ W LocL) (var 5) (var 6)) (var 7) (var 8) (var 9)))
   ∷ mark (cells2Ctx LocL ιL []) minv (introCAt sEpsC 1 TbL W (arr (arr ⋆ W LocL) (var 5) (var 6)) (var 7) (var 8) (var 9))
   ∷ [] ≡ true ∷ true ∷ []
+_ = refl
+
+-- Components at 1-cells (k = 1, level 2). Sub(L; [], [inv]; ∅): the
+-- premise at a generic 1-cell α : x₀ ⇒ x₁ of 𝒦(⊤, V) is that the lax
+-- interchange cell of α and β (Binder.CylTop's component) is inv.
+cellsCtxV : Tm → Tm → Tm → List Mark → Ctx
+cellsCtxV V S ι ms =
+  Γ ▸ arr ⋆ V S ▸ arr ⋆ V S
+    ▸[ ms ] arr (arr ⋆ V L) (wh (var 5) (arr ⋆ V S) L ι) (wh (var 6) (arr ⋆ V S) L ι)
+
+opaque
+  unfolding SC.compTm SC.compA
+  introV : Tm → Tm
+  introV V = introCAt sIntroC 2 TbR V (arr ⋆ V SubR) (var 5) (var 6) (var 7)
+
+  -- from G (grpd_1): any β (naturality cells at invertible α are
+  -- invertible); from W (unmarked): only β inv (Lemma L), not β generic
+  test-comp : is-just (tyOf (cellsCtxV G SubR ιR []) (introV G))
+    ∷ is-just (tyOf (cellsCtxV G SubR ιR (minv ∷ [])) (introV G))
+    ∷ is-just (tyOf (cellsCtxV W SubR ιR []) (introV W))
+    ∷ is-just (tyOf (cellsCtxV W SubR ιR (minv ∷ [])) (introV W))
+    ∷ [] ≡ true ∷ true ∷ false ∷ true ∷ []
+  test-comp = refl
+
+  -- εC is formable there too, and ηC is not (⟨θ ▹ ι⟩'s component
+  -- premise is not discharged by the hook)
+  test-epsC : is-just (tyOf (cellsCtxV G SubR ιR []) (introCAt sEpsC 2 TbR G (arr ⋆ G SubR) (var 5) (var 6) (var 7)))
+    ≡ true
+  test-epsC = refl
+
+ΓθR : Ctx
+ΓθR = Γ ▸ arr ⋆ G SubR ▸ arr ⋆ G SubR ▸ arr (arr ⋆ G SubR) (var 5) (var 6)
+
+etaCTelR : Ctx
+etaCTelR = TbR ▸ tag ⋆ G ▸ tag (arr ⋆ G SubR) (var 5) ▸ tag (arr ⋆ G SubR) (var 6)
+               ▸ tag (arr (arr ⋆ G SubR) (var 5) (var 6)) (var 7)
+
+_ : is-just (tyOf ΓθR (bnd sEtaC 2 etaCTelR ⟨⟩)) ≡ false
 _ = refl

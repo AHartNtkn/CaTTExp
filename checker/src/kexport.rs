@@ -48,6 +48,9 @@ pub struct KExport {
     /// shared nodes: (scope, term, shift, depth) ↦ name
     memo: HashMap<(usize, TmId, u32, u32), String>,
     n_nodes: usize,
+    /// the generics of the initial-model bodies being exported (innermost
+    /// last), to type a limit's Λ components that mention them
+    binders: Vec<(Vec<VarId>, Vec<TmId>)>,
     open_memo: HashMap<TmId, bool>,
     n_claims: usize,
     /// (id, name, label) of the typing and the mark claims
@@ -76,6 +79,7 @@ impl KExport {
             n: 0,
             memo: HashMap::new(),
             n_nodes: 0,
+            binders: Vec::new(),
             open_memo: HashMap::new(),
             n_claims: 0,
             typing: vec![],
@@ -238,8 +242,8 @@ impl KExport {
     /// at depth sh + 1.
     fn tel_h(&mut self, ck: &mut Checker, cx: &Cx, a: TmId, c: TmId, sh: u32, loc: u32) -> R<String> {
         let star = ck.st.star;
-        let ta = self.tag(ck, cx, star, a, sh + 1, loc)?;
-        let tc = self.tag(ck, cx, star, c, sh + 1, loc)?;
+        let ta = self.tag(ck, cx, star, a, Self::deeper(sh, loc)?, 0)?;
+        let tc = self.tag(ck, cx, star, c, Self::deeper(sh, loc)?, 0)?;
         Ok(format!("((ε ▸ {ta}) ▸ {tc})"))
     }
 
@@ -255,7 +259,7 @@ impl KExport {
         let star = ck.st.star;
         match k {
             Mm::Tensor => {
-                let w = self.lst(ck, cx, a, sh + 1, loc)?;
+                let w = self.lst(ck, cx, a, Self::deeper(sh, loc)?, 0)?;
                 Ok(Self::bnd("kAll", "pt", 0, &Self::tel_w(&w), "⟨⟩"))
             }
             Mm::LRes | Mm::RRes => {
@@ -269,7 +273,7 @@ impl KExport {
                 Ok(format!("(bnd (kr rLeg {} 0) 0 {tel} ⟨⟩)", Self::shape(k == Mm::EvL)))
             }
             Mm::Pair => {
-                let w = self.lst(ck, cx, a, sh + 1, loc)?;
+                let w = self.lst(ck, cx, a, Self::deeper(sh, loc)?, 0)?;
                 let tel = format!("(({} ▸ (arr ⋆ {w} {w})) ▸ (arr (arr ⋆ {w} (bvar 0 0)) (bvar 0 1) (bvar 0 1)))", Self::tel_w(&w));
                 Ok(Self::bnd("kLam", "pt", 0, &tel, "⟨⟩"))
             }
@@ -296,18 +300,18 @@ impl KExport {
                             if left { (ins[0], ins[1..].to_vec()) } else { (ins[n - 1], ins[..n - 1].to_vec()) };
                         let mut tel = self.tel_h(ck, cx, aa, z, sh, loc)?;
                         for &x in &phi {
-                            let t = self.tag(ck, cx, star, x, sh + 1, loc)?;
+                            let t = self.tag(ck, cx, star, x, Self::deeper(sh, loc)?, 0)?;
                             tel = format!("({tel} ▸ {t})");
                         }
-                        let src = self.lst(ck, cx, &ins, sh + 1, loc)?;
-                        let zs = self.tm(ck, cx, z, sh + 1, loc)?;
-                        let bs = self.tm(ck, cx, b, sh + 1, loc)?;
+                        let src = self.lst(ck, cx, &ins, Self::deeper(sh, loc)?, 0)?;
+                        let zs = self.tm(ck, cx, z, Self::deeper(sh, loc)?, 0)?;
+                        let bs = self.tm(ck, cx, b, Self::deeper(sh, loc)?, 0)?;
                         tel = format!("({tel} ▸ (arr (arr ⋆ {src} {zs}) {bs} {bs}))");
                         let rk = if cut { "rLam" } else { "rBeta" };
                         Ok(format!("(bnd (kr {rk} {} {}) 0 {tel} ⟨⟩)", Self::shape(left), phi.len()))
                     }
                     Row::Pair(0) if n == 2 => {
-                        let w = self.lst(ck, cx, &ins, sh + 1, loc)?;
+                        let w = self.lst(ck, cx, &ins, Self::deeper(sh, loc)?, 0)?;
                         let zs = self.tm(ck, cx, z, sh, loc)?;
                         let bs = self.tm(ck, cx, b, sh, loc)?;
                         let args = Self::sub_s(&[zs, bs]);
@@ -408,19 +412,39 @@ impl KExport {
         Ok(format!("(arr {a} {t} {t})"))
     }
 
+    /// A source mentioning the bound variables under ⊗, a cotensor or a
+    /// colimit (possibly inside a finite limit).
+    fn beyond_lim(ck: &mut Checker, s: TmId) -> bool {
+        if !ck.st.has_dangling_bvar(s) {
+            return false;
+        }
+        match ck.st.tmd(s).clone() {
+            Tm::MM(Mm::Tensor | Mm::LRes | Mm::RRes, _) => true,
+            Tm::Obj(b) => match ck.st.breps.get(b).clone() {
+                Brep::Mu(_) => true,
+                Brep::Lim(_, th) => th.iter().any(|t| Self::beyond_lim(ck, *t)),
+            },
+            _ => false,
+        }
+    }
+
     /// BREP's (former's) diagram and the telescope Tθ (Δ ⧺ θ-tags) of a
     /// BREP object, the telescope at depth loc + 1.
     fn brep_tel(&mut self, ck: &mut Checker, cx: &Cx, b: BrepId, sh: u32, loc: u32) -> R<(String, String, usize)> {
+        // a closed object's telescope mentions only its own variables
+        let obj = ck.st.tm(Tm::Obj(b));
+        let (sh, loc) = if ck.st.has_dangling_bvar(obj) { (sh, loc) } else { (0, 0) };
         match ck.st.breps.get(b).clone() {
             Brep::Mu(es) => {
                 let mut tel = String::from("ε");
                 for e in &es {
-                    // spec §9.3 lets X occur in a source under finite limits
-                    // (e.g. Ar(X)); Agda's BREP takes sources that are a sort
-                    // or Δ-free (seam K-I16)
+                    // a source built from the sorts by finite limits (Ar(X),
+                    // X × X) is Agda BREP's `srcK` (K-I16, closed); ⊗,
+                    // cotensors and colimits with X inside (spec §9.3,
+                    // native K19) are not yet (S77(m), Agda half)
                     if let Ty::Arr(st, src, _) = ck.st.tyd(e.ty).clone() {
-                        if st == ck.st.star && !matches!(ck.st.tmd(src), Tm::BVar(..)) && ck.st.has_dangling_bvar(src) {
-                            return Err("an operation source built from the sorts (spec §9.3 allows finite limits of X; Agda's BREP sources are a sort or Δ-free, K-I16)".into());
+                        if st == ck.st.star && Self::beyond_lim(ck, src) {
+                            return Err("an operation source with X under ⊗, a cotensor or a colimit (native K19; Agda's BREP sources are finite limits, S77(m))".into());
                         }
                     }
                     let a = self.ty(ck, cx, e.ty, sh, loc + 1)?;
@@ -452,7 +476,7 @@ impl KExport {
                 let mut tel = String::from("ε");
                 for (i, e) in es.iter().enumerate() {
                     let a = ck.st.inst_ty(e.ty, &th);
-                    let tg = self.tag(ck, cx, a, th[i], sh + 1, loc)?;
+                    let tg = self.tag(ck, cx, a, th[i], Self::deeper(sh, loc)?, 0)?;
                     tel = format!("({} ▸ {})", tel, tg);
                 }
                 Ok((theta, tel, 0))
@@ -570,6 +594,22 @@ impl KExport {
         Ok(format!("((((ε ▸ (arr ⋆ {ts} {ts})) ▸ (arr ⋆ {ls} {ls})) ▸ (arr ⋆ {ts} {ls})) ▸[ {m} ] (arr {as_} {cs} {cs}))"))
     }
 
+    /// The shift for an Agda binder that the native term does not have
+    /// (a limit's or Λ's telescope, BrepMM's, DESC₀'s): native depth e is
+    /// exported as e (e < loc) or e + sh (e ≥ loc), and one binder deeper
+    /// every native bvar is one more: (sh, loc) becomes (sh + 1, 0) when
+    /// loc = 0, and (1, 0) when sh = 0. Both nonzero would need a shift
+    /// per depth, which no supported term needs.
+    fn deeper(sh: u32, loc: u32) -> R<u32> {
+        if loc == 0 {
+            Ok(sh + 1)
+        } else if sh == 0 {
+            Ok(1)
+        } else {
+            Err("a term under an Agda-only binder inside a shifted native binder (no export)".into())
+        }
+    }
+
     fn bnd(kind: &str, theta: &str, y: u32, tel: &str, args: &str) -> String {
         format!("(bnd (kb (brep {kind} {theta})) {y} {tel} {args})")
     }
@@ -579,6 +619,9 @@ impl KExport {
         if matches!(ck.st.tmd(t), Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(..)) {
             return self.tm_raw(ck, cx, t, sh, loc);
         }
+        // a term with no free bound variables exports the same at any
+        // depth
+        let (sh, loc) = if ck.st.has_dangling_bvar(t) { (sh, loc) } else { (0, 0) };
         let open = match self.open_memo.get(&t) {
             Some(&b) => b,
             None => {
@@ -686,13 +729,15 @@ impl KExport {
                     _ => return Err("η's argument is not a map".into()),
                 };
                 let star = ck.st.star;
-                let wt = self.tag(ck, cx, star, w, sh + 1, loc)?;
+                let wt = self.tag(ck, cx, star, w, Self::deeper(sh, loc)?, 0)?;
                 let fty = ck.st.arr(star, w, o);
-                let ft = self.tag(ck, cx, fty, f, sh + 1, loc)?;
+                let ft = self.tag(ck, cx, fty, f, Self::deeper(sh, loc)?, 0)?;
                 let tel = format!("({tθ} ▸ {wt} ▸ {ft})");
                 Ok(Self::bnd(if inv { "kEtaI" } else { "kEta" }, &theta, 0, &tel, "⟨⟩"))
             }
             Tm::Cone(b, inv, sg, ta, h, cells) => {
+                // the cone rule at a limit source: Agda builds the source
+                // action (Brep `actTm`, seam K-I17)
                 let (theta, tel, _) = self.brep_tel(ck, cx, b, sh, loc)?;
                 let mut args = sg.clone();
                 args.extend(ta.iter().copied());
@@ -723,7 +768,7 @@ impl KExport {
     fn body_tel(&mut self, ck: &mut Checker, cx: &Cx, b: BrepId, w: TmId, c: &[TmId], cell: bool, sh: u32, loc: u32) -> R<String> {
         let (_, tθ, _) = self.brep_tel(ck, cx, b, sh, loc)?;
         let star = ck.st.star;
-        let wt = self.tag(ck, cx, star, w, sh + 1, loc)?;
+        let wt = self.tag(ck, cx, star, w, Self::deeper(sh, loc)?, 0)?;
         let mut tel = format!("({tθ} ▸ {wt})");
         match ck.st.breps.get(b).clone() {
             Brep::Mu(_) => {
@@ -741,16 +786,29 @@ impl KExport {
                     return Err("internal: a map body is not a map".into());
                 }
                 let ty = ck.st.close_ty(ty, &gens);
-                let bt = self.tag(ck, cx, ty, c[0], sh, loc + 1)?;
+                self.binders.push((gens, gt));
+                let bt = self.tag(ck, cx, ty, c[0], sh, loc + 1);
+                self.binders.pop();
+                let bt = bt?;
                 tel = format!("({tel} ▸ {bt})");
             }
             Brep::Lim(..) => {
                 for &x in c {
-                    if ck.st.has_dangling_bvar(x) {
-                        return Err("a cone component under a binder (its type is not computed here)".into());
-                    }
-                    let ty = ck.infer(x)?;
-                    let bt = self.tag(ck, cx, ty, x, sh + 1, loc)?;
+                    // a component inside an initial model's body (the
+                    // action X × X → T × T in binary trees' node) is typed
+                    // at that body's generics
+                    let ty = if ck.st.has_dangling_bvar(x) {
+                        let (gens, gt) = self.binders.last().cloned().ok_or("a cone component under a binder other than an initial model's body")?;
+                        let opened = ck.st.open_tm(x, &gt);
+                        if ck.st.has_dangling_bvar(opened) {
+                            return Err("a cone component under nested binders (its type is not computed here)".into());
+                        }
+                        let ty = ck.infer(opened)?;
+                        ck.st.close_ty(ty, &gens)
+                    } else {
+                        ck.infer(x)?
+                    };
+                    let bt = self.tag(ck, cx, ty, x, Self::deeper(sh, loc)?, 0)?;
                     tel = format!("({tel} ▸ {bt})");
                 }
             }
@@ -763,7 +821,7 @@ impl KExport {
     fn desc_tel(&mut self, ck: &mut Checker, cx: &Cx, a: &[TmId], sh: u32, loc: u32) -> R<String> {
         let star = ck.st.star;
         let s = a[0];
-        let st = self.tag(ck, cx, star, s, sh + 1, loc)?;
+        let st = self.tag(ck, cx, star, s, Self::deeper(sh, loc)?, 0)?;
         let mut tel = format!("(ε ▸ {st})");
         for j in 0..(a.len() - 1) / 2 {
             let (e, p) = (a[1 + 2 * j], a[2 + 2 * j]);
@@ -775,10 +833,10 @@ impl KExport {
                 Ty::Arr(_, _, aj) => aj,
                 _ => return Err("DESC₀: a piece is not a map".into()),
             };
-            let ajs = self.tm(ck, cx, aj, sh + 1, loc)?;
+            let ajs = self.tm(ck, cx, aj, Self::deeper(sh, loc)?, 0)?;
             let asc = format!("(arr ⋆ (bnd (kg gAsc) 0 ε (⟨⟩ ,ₛ {ajs})) (bnd (kg gAsc) 0 ε (⟨⟩ ,ₛ {ajs})))");
-            let et = self.tag(ck, cx, star, e, sh + 1, loc)?;
-            let pt = self.tag(ck, cx, tp, p, sh + 1, loc)?;
+            let et = self.tag(ck, cx, star, e, Self::deeper(sh, loc)?, 0)?;
+            let pt = self.tag(ck, cx, tp, p, Self::deeper(sh, loc)?, 0)?;
             tel = format!("({tel} ▸ {asc} ▸ {et} ▸ {pt})");
         }
         Ok(tel)

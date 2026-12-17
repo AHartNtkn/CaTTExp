@@ -18,6 +18,7 @@ import CaTTExp.Gray.MarksGSatExamples
 -- laws (about 20 min) (ledger S64 (c⁗)).
 import CaTTExp.Binder.FullBGExamples
 import CaTTExp.Binder.SubOnlyExamples
+import CaTTExp.Binder.SubTailExamples
 import CaTTExp.Binder.SubSideUnstable
 import CaTTExp.Binder.FullCellsExamples
 -- Spec-cited modules that no Core/Checks entry point reached (moved from
@@ -27,3 +28,5 @@ import CaTTExp.Locality.TruncDefined
 import CaTTExp.ConeRC
 -- FULL and SUB inside the integrated kernel (ledger S77(f)).
 import CaTTExp.KernelFullSubExamples
+import CaTTExp.KernelK8Examples
+import CaTTExp.Binder.BrepPosNothing

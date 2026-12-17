@@ -374,6 +374,9 @@ import CaTTExp.Binder.FullOnly
 import CaTTExp.Binder.FullOnlyExamples
 import CaTTExp.Binder.Sub
 import CaTTExp.Binder.SubOnly
+-- (SUB-tail) in place of (SUB-grpd), and (OBJ-k) from the grpd datum (ledger S78)
+import CaTTExp.Binder.SubTail
+import CaTTExp.Locality.GrpdDatum
 import CaTTExp.Binder.SubLaws
 import CaTTExp.Binder.SubScope
 import CaTTExp.Binder.SubMarkStable

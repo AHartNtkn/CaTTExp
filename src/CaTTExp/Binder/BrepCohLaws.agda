@@ -17,8 +17,11 @@
 -- η and the cone: a law's type commutes with σ whenever its pair's
 -- forward type and arguments do (`lawTy-[]`). `stage2` adds the β–η
 -- triangle (`cell pTri`, both directions) and its laws; `stage3` adds
--- coneY (`cell pConeY`, (C2) at pt) and its laws. The other `cell`
--- formers and their laws are later stages.
+-- coneY (`cell pConeY`, (C2) at pt) and its laws; `stage4` adds coneC
+-- and coneId (`cell pConeC`, `cell pConeI`, (C3) at pt); `stage5` adds
+-- natW and its compatibilities (`cell pNatW`, `pNatWB`, `pNatWC`,
+-- `pNatWE`, (C1) at pt), each with its laws. The general-Θ formers βG,
+-- coneG and uni are a later stage.
 --
 -- BrepLawsGen needs reflexive equality tests on constants and formers;
 -- the constants' test is a parameter here (CBase does not carry it), the
@@ -806,9 +809,6 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
     ...   | _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ = ⊥-elim (r∧ (common Θ p) q)
 
 
-------------------------------------------------------------------------
--- Derivations over the restricted signature are derivations over cohSig.
-
     natWESide-st : ∀ Θ y Tel → T (cellSide pNatWE Θ y Tel) → T (cellSide pNatWE Θ y (Tel [ σ ]tel))
     natWESide-st Θ y Tel q with partsN (P.len Θ) (P.len Θ + 4) Tel in e
     ... | nothing = ⊥-elim q
@@ -971,6 +971,9 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
 
   stage5-laws : Laws.BinderLaws (cohSigOn base shape stage5)
   stage5-laws = lawsOn stage5 stage5-former
+
+------------------------------------------------------------------------
+-- Derivations over the restricted signature are derivations over cohSig.
 
 module Transport (base : CBase) (shape : P.Ctx → Maybe P.Ctx) (S : CF → Bool)
   (side : Syntax.Ctx (CBase.K base) CF → Syntax.Ty (CBase.K base) CF →

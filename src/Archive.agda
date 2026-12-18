@@ -500,3 +500,6 @@ import CaTTExp.Binder.LiftNestedExamples
 import CaTTExp.Binder.LiftNestedRepair
 import CaTTExp.Binder.LiftForallCmp
 import CaTTExp.Binder.LiftForallCmpExamples
+import CaTTExp.Binder.LiftClauseAssembly
+import CaTTExp.Binder.LiftCmpTm
+import CaTTExp.Binder.LiftCmpTmExamples

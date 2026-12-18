@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- Closed FULL (ledger S79 (d), notes/catt-aesthetic-audit.md §3.2):
+-- Closed FULL (ledger S79 (d), notes/catt-aesthetic-audit.md §3.6):
 -- the BREP + FULL signature of CaTTExp.Binder.FullExamples, made
 -- closed by `liftSig` (CaTTExp.Binder.Lift), checked by the certified
 -- checker of the closed signature with the mark judgment (MARK) +
@@ -80,6 +80,14 @@ _ : agrees FE.ΓY FE.InvY ∷ agrees FE.ΓY FE.ιI
   ∷ agrees FE.ΓY (FE.epsI FE.InvY (O.arr O.⋆ FE.InvY FE.LY) FE.ιI)
   ∷ []
     ≡ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- ... and accepted (not both rejected).
+_ : is-just (closedTy FE.ΓY (FE.eps FE.InvY (O.arr O.⋆ FE.InvY FE.LY) FE.ιI))
+  ∷ is-just (closedTy FE.ΓY (FE.epsI FE.InvY (O.arr O.⋆ FE.InvY FE.LY) FE.ιI))
+  ∷ is-just (closedTy FE.Γp (FE.intro FE.one (O.arr O.⋆ FE.one FE.LY) FE.hp))
+  ∷ is-just (closedTy FE.Γp (O.bnd (fB kEtaI) 0 FE.etaTel O.⟨⟩)) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ []
 _ = refl
 
 -- Over Γp = (Y, p : ⊤ → Inv(Y)): its type contains binder occurrences.

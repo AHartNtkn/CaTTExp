@@ -1,7 +1,8 @@
 ------------------------------------------------------------------------
--- Closing open binder syntax over its whole context, and the judgment
--- parameters of a closed kernel read through `unclose` (ledger S79
--- (b), (d); notes/catt-aesthetic-audit.md §3.2, §3.4).
+-- Closing open binder syntax (each occurrence over the shortest prefix
+-- of the context it needs), and the judgment parameters of a closed
+-- kernel read through `unclose` (ledger S79 (d), and groundwork for
+-- (b): no translation theorem is proved here; notes/catt-aesthetic-audit.md §3.4, §3.6).
 --
 -- For any binder signature 𝕊 (CaTTExp.Binder.Lift):
 --

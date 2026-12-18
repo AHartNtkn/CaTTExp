@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- Closed SUB (ledger S79 (d), notes/catt-aesthetic-audit.md §3.2):
+-- Closed SUB (ledger S79 (d), notes/catt-aesthetic-audit.md §3.6):
 -- the CaTT + SUB signature of CaTTExp.Binder.SubOnly (as instantiated
 -- in CaTTExp.Binder.SubOnlyExamples) made closed by `liftSig`
 -- (CaTTExp.Binder.Lift), checked by the certified checker of the closed

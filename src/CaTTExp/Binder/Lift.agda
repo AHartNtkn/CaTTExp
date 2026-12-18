@@ -9,7 +9,8 @@
 -- laws `BinderLaws` (CaTTExp.Binder.Laws).
 --
 -- This module turns any binder signature 𝕊 into one with closed
--- binders, 𝕊ᶜ (`liftSig`), whose formers are pairs (b , p):
+-- binders, 𝕊ᶜ (`liftSig`), whose formers are triples (b , p , m), m the number of declared targets
+-- (below, `targets`; m = 0 is the plain closure):
 --
 --   bnd (b , p) y Δᶜ (ρ ++ ts)
 --
@@ -55,8 +56,9 @@ module CaTTExp.Binder.Lift (𝕊 : Signature) where
 
 module S = Signature 𝕊
 
+-- (b , p , m): the former b, p parameters, m declared targets.
 BL : Set
-BL = S.B × Nat
+BL = S.B × Nat × Nat
 
 import CaTTExp.Binder.Syntax S.K BL as L
 
@@ -93,29 +95,33 @@ dropₛ p (σ S.,ₛ t) = if S.lenₛ σ <ℕ p then S.⟨⟩ else (dropₛ p σ
 
 ------------------------------------------------------------------------
 -- Instantiating a prefix (𝕊 syntax): in the binder at depth d, entry
--- j < p becomes ρ's term j and entry p + k becomes entry k.
+-- j < p becomes ρ's term j and entry q + k becomes entry k (q ≥ p is
+-- the length of the prefix removed: the parameters and the declared
+-- targets). Entries p ≤ j < q (targets) are left as they are; the side
+-- condition forbids b's telescope to mention them (`refsOK`).
 
 mutual
-  ipTy : Nat → S.Sub → Nat → S.Ty → S.Ty
-  ipTy d ρ p S.⋆           = S.⋆
-  ipTy d ρ p (S.arr A t u) = S.arr (ipTy d ρ p A) (ipTm d ρ p t) (ipTm d ρ p u)
+  ipTy : Nat → S.Sub → Nat → Nat → S.Ty → S.Ty
+  ipTy d ρ p q S.⋆           = S.⋆
+  ipTy d ρ p q (S.arr A t u) = S.arr (ipTy d ρ p q A) (ipTm d ρ p q t) (ipTm d ρ p q u)
 
-  ipTm : Nat → S.Sub → Nat → S.Tm → S.Tm
-  ipTm d ρ p (S.var i)       = S.var i
-  ipTm d ρ p (S.bvar e j)    =
-    if e ==ℕ d then (if j <ℕ p then S.pickOr ρ j (S.bvar e j) else S.bvar e (j ∸ p))
+  ipTm : Nat → S.Sub → Nat → Nat → S.Tm → S.Tm
+  ipTm d ρ p q (S.var i)       = S.var i
+  ipTm d ρ p q (S.bvar e j)    =
+    if e ==ℕ d then (if j <ℕ p then S.pickOr ρ j (S.bvar e j)
+                     else (if j <ℕ q then S.bvar e j else S.bvar e (j ∸ q)))
     else S.bvar e j
-  ipTm d ρ p (S.coh Γ A σ)   = S.coh Γ A (ipSub d ρ p σ)
-  ipTm d ρ p (S.cst k)       = S.cst k
-  ipTm d ρ p (S.bnd b y Δ σ) = S.bnd b y (ipTel (suc d) (S.shSub 0 ρ) p Δ) (ipSub d ρ p σ)
+  ipTm d ρ p q (S.coh Γ A σ)   = S.coh Γ A (ipSub d ρ p q σ)
+  ipTm d ρ p q (S.cst k)       = S.cst k
+  ipTm d ρ p q (S.bnd b y Δ σ) = S.bnd b y (ipTel (suc d) (S.shSub 0 ρ) p q Δ) (ipSub d ρ p q σ)
 
-  ipTel : Nat → S.Sub → Nat → S.Ctx → S.Ctx
-  ipTel d ρ p S.ε             = S.ε
-  ipTel d ρ p (Δ S.▸[ ms ] A) = ipTel d ρ p Δ S.▸[ ms ] ipTy d ρ p A
+  ipTel : Nat → S.Sub → Nat → Nat → S.Ctx → S.Ctx
+  ipTel d ρ p q S.ε             = S.ε
+  ipTel d ρ p q (Δ S.▸[ ms ] A) = ipTel d ρ p q Δ S.▸[ ms ] ipTy d ρ p q A
 
-  ipSub : Nat → S.Sub → Nat → S.Sub → S.Sub
-  ipSub d ρ p S.⟨⟩       = S.⟨⟩
-  ipSub d ρ p (σ S.,ₛ t) = ipSub d ρ p σ S.,ₛ ipTm d ρ p t
+  ipSub : Nat → S.Sub → Nat → Nat → S.Sub → S.Sub
+  ipSub d ρ p q S.⟨⟩       = S.⟨⟩
+  ipSub d ρ p q (σ S.,ₛ t) = ipSub d ρ p q σ S.,ₛ ipTm d ρ p q t
 
 ------------------------------------------------------------------------
 -- unclose: closed-binder syntax back to 𝕊's open syntax.
@@ -131,7 +137,7 @@ mutual
   uTm (L.bvar d j)           = S.bvar d j
   uTm (L.coh Γ A σ)          = S.coh (uTel Γ) (uTy A) (uSub σ)
   uTm (L.cst k)              = S.cst k
-  uTm (L.bnd (b , p) y Δ ts) = openAt b y p (uTel Δ) (uSub ts)
+  uTm (L.bnd (b , p , m) y Δ ts) = openAt b y p m (uTel Δ) (uSub ts)
 
   uTel : L.Ctx → S.Ctx
   uTel L.ε             = S.ε
@@ -141,12 +147,90 @@ mutual
   uSub L.⟨⟩       = S.⟨⟩
   uSub (σ L.,ₛ t) = uSub σ S.,ₛ uTm t
 
-  openAt : S.B → Nat → Nat → S.Ctx → S.Sub → S.Tm
-  openAt b y p Δ ts = S.bnd b y (ipTel 0 (takeₛ p ts) p (dropS p Δ)) (dropₛ p ts)
+  openAt : S.B → Nat → Nat → Nat → S.Ctx → S.Sub → S.Tm
+  -- The parameters live in the surrounding scope, one binder outside
+  -- the telescope, so their bound variables are shifted (`shSub 0`)
+  -- when they are put into it (as `opTm` does under a binder).
+  openAt b y p m Δ ts = S.bnd b y (ipTel 0 (S.shSub 0 (takeₛ p ts)) p (p + m) (dropS (p + m) Δ)) (dropₛ p ts)
 
 -- b's open telescope over P: P's entries become var 0 … var (p - 1).
-reopen : Nat → L.Ctx → S.Ctx
-reopen p Δᶜ = ipTel 0 (S.fresh 0 p) p (dropS p (uTel Δᶜ))
+reopen : Nat → Nat → L.Ctx → S.Ctx
+reopen p m Δᶜ = ipTel 0 (S.fresh 0 p) p (p + m) (dropS (p + m) (uTel Δᶜ))
+
+------------------------------------------------------------------------
+-- Declared targets (notes/catt-aesthetic-audit.md §3.5). Entries
+-- p … p + m - 1 of the index declare, in order, how the nested
+-- occurrences of b's result type (depth 0, left to right) are written:
+-- a tag entry t →_A t, whose term t is a closed occurrence over P (it
+-- mentions no other entry of the index), says "this occurrence is t",
+-- and is accepted only if t's reopened form is that occurrence; an
+-- entry of type ⋆ says "close it again over P", as does running out of
+-- entries. Argument telescopes are always closed again. That is how a
+-- former names the ∀ it is about, as coh names its type.
+
+-- The term of a tag entry.
+tagTm : L.Ty → L.Tm
+tagTm (L.arr _ t _) = t
+tagTm L.⋆           = L.var 0
+
+-- Entries lo … hi - 1 of a context (snoc list), leftmost first.
+slice : Nat → Nat → L.Ctx → List L.Ty
+slice lo hi L.ε = []
+slice lo hi (Δ L.▸[ _ ] A) =
+  if (L.len Δ <ℕ hi) ∧ not (L.len Δ <ℕ lo) then slice lo hi Δ ++ (A ∷ []) else slice lo hi Δ
+
+targets : Nat → Nat → L.Ctx → List L.Tm
+targets p m Δᶜ = mapL tagTm (slice p (p + m) Δᶜ)
+  where
+  mapL : ∀ {A B : Set} → (A → B) → List A → List B
+  mapL f []       = []
+  mapL f (x ∷ xs) = f x ∷ mapL f xs
+
+-- Bound-variable discipline: at depth d (the index's own binder),
+-- every entry j referred to satisfies ok j.
+mutual
+  refsTy : (Nat → Bool) → Nat → L.Ty → Bool
+  refsTy ok d L.⋆           = true
+  refsTy ok d (L.arr A t u) = refsTy ok d A ∧ refsTm ok d t ∧ refsTm ok d u
+
+  refsTm : (Nat → Bool) → Nat → L.Tm → Bool
+  refsTm ok d (L.var _)       = true
+  refsTm ok d (L.bvar e j)    = if e ==ℕ d then ok j else true
+  refsTm ok d (L.coh _ _ σ)   = refsSub ok d σ
+  refsTm ok d (L.cst _)       = true
+  refsTm ok d (L.bnd _ _ Δ σ) = refsTel ok (suc d) Δ ∧ refsSub ok d σ
+
+  refsTel : (Nat → Bool) → Nat → L.Ctx → Bool
+  refsTel ok d L.ε             = true
+  refsTel ok d (Δ L.▸[ _ ] A) = refsTel ok d Δ ∧ refsTy ok d A
+
+  refsSub : (Nat → Bool) → Nat → L.Sub → Bool
+  refsSub ok d L.⟨⟩       = true
+  refsSub ok d (σ L.,ₛ t) = refsSub ok d σ ∧ refsTm ok d t
+
+allB : ∀ {A : Set} → (A → Bool) → List A → Bool
+allB f []       = true
+allB f (x ∷ xs) = f x ∧ allB f xs
+
+-- Targets mention only P; b's telescope does not mention the targets.
+refsOK : Nat → Nat → L.Ctx → Bool
+refsOK p m Δᶜ =
+  allB (refsTm (λ j → j <ℕ p) 0) (targets p m Δᶜ) ∧
+  allB (refsTy (λ j → (j <ℕ p) ∨ not (j <ℕ (p + m))) 0) (slice (p + m) (L.len Δᶜ) Δᶜ)
+
+-- A target with its reopened (open) form.
+reopenTm : Nat → L.Tm → S.Tm
+reopenTm p t = ipTm 0 (S.fresh 0 p) p p (uTm t)
+
+-- A target entry t →_A t declares t; an entry of type ⋆ declares
+-- "close the next occurrence again" (a placeholder).
+tgtPairs : Nat → Nat → L.Ctx → List (Maybe (S.Tm × L.Tm))
+tgtPairs p m Δᶜ = go (slice p (p + m) Δᶜ)
+  where
+  go : List L.Ty → List (Maybe (S.Tm × L.Tm))
+  go []                    = []
+  go (L.arr _ t _ ∷ ts)    = just (reopenTm p t , t) ∷ go ts
+  go (L.⋆ ∷ ts)            = nothing ∷ go ts
 
 ------------------------------------------------------------------------
 -- lift: 𝕊 syntax over P (free variables < p) and b's arguments (at
@@ -189,63 +273,99 @@ mutual
   embSub S.⟨⟩       = just L.⟨⟩
   embSub (σ S.,ₛ t) = embSub σ >>= λ σ′ → embTm t >>= λ t′ → just (σ′ L.,ₛ t′)
 
+-- Targets still to be used, in the order the nested occurrences of
+-- the output are met (depth 0, left to right): `just (u , t)` says the
+-- next occurrence must be u (open form) and is written t; `nothing`
+-- says the next occurrence is closed again over P.
+TG : Set
+TG = List (Maybe (S.Tm × L.Tm))
+
 module _ (p : Nat) (Pᶜ : L.Ctx) where
   mutual
-    liftTy : Nat → S.Ty → Maybe L.Ty
-    liftTy d S.⋆           = just L.⋆
-    liftTy d (S.arr A t u) =
-      liftTy d A >>= λ A′ → liftTm d t >>= λ t′ → liftTm d u >>= λ u′ → just (L.arr A′ t′ u′)
+    liftTy : Nat → TG → S.Ty → Maybe (L.Ty × TG)
+    liftTy d tg S.⋆           = just (L.⋆ , tg)
+    liftTy d tg (S.arr A t u) =
+      liftTy d tg A >>= λ { (A′ , tg₁) → liftTm d tg₁ t >>= λ { (t′ , tg₂) →
+      liftTm d tg₂ u >>= λ { (u′ , tg₃) → just (L.arr A′ t′ u′ , tg₃) } } }
 
-    liftTm : Nat → S.Tm → Maybe L.Tm
-    liftTm d (S.var j)         = if j <ℕ p then just (L.bvar d j) else nothing
-    liftTm d (S.bvar e k)      =
-      if e ==ℕ d then just (L.bvar e (p + k))
-      else (if e <ℕ d then just (L.bvar e k) else nothing)
-    liftTm d (S.coh Γ A σ)     =
-      embTel Γ >>= λ Γ′ → embTy A >>= λ A′ → liftSub d σ >>= λ σ′ → just (L.coh Γ′ A′ σ′)
-    liftTm d (S.cst k)         = just (L.cst k)
-    liftTm d (S.bnd b y Δn ts) =
-      liftTel 0 Δn >>= λ Δ′ → liftSub d ts >>= λ ts′ →
-      just (L.bnd (b , p) y (Pᶜ L.⧺ Δ′) (refsP d p L.++ₛ ts′))
+    liftTm : Nat → TG → S.Tm → Maybe (L.Tm × TG)
+    liftTm d tg (S.var j)         = if j <ℕ p then just (L.bvar d j , tg) else nothing
+    liftTm d tg (S.bvar e k)      =
+      if e ==ℕ d then just (L.bvar e (p + k) , tg)
+      else (if e <ℕ d then just (L.bvar e k , tg) else nothing)
+    liftTm d tg (S.coh Γ A σ)     =
+      embTel Γ >>= λ Γ′ → embTy A >>= λ A′ → liftSub d tg σ >>= λ { (σ′ , tg′) → just (L.coh Γ′ A′ σ′ , tg′) }
+    liftTm d tg (S.cst k)         = just (L.cst k , tg)
+    liftTm d tg (S.bnd b y Δn ts) = use tg
+      where
+      reclose : TG → Maybe (L.Tm × TG)
+      reclose tg′ =
+        liftTel 0 [] Δn >>= λ { (Δ′ , _) → liftSub d tg′ ts >>= λ { (ts′ , tg″) →
+        just (L.bnd (b , p , 0) y (Pᶜ L.⧺ Δ′) (refsP d p L.++ₛ ts′) , tg″) } }
+      -- A declared target is used as it is, only at depth 0 (where P's
+      -- entries are 0 … p - 1) and only if its open form is this
+      -- occurrence; otherwise lift fails.
+      use : TG → Maybe (L.Tm × TG)
+      use []                    = reclose []
+      use (nothing ∷ tg′)       = reclose tg′
+      use (just (u , t) ∷ tg′)  =
+        if (d ==ℕ 0) ∧ (S.bnd b y Δn ts S.==Tm u) then just (t , tg′) else nothing
 
-    liftTel : Nat → S.Ctx → Maybe L.Ctx
-    liftTel d S.ε             = just L.ε
-    liftTel d (Δ S.▸[ ms ] A) = liftTel d Δ >>= λ Δ′ → liftTy d A >>= λ A′ → just (Δ′ L.▸[ ms ] A′)
+    liftTel : Nat → TG → S.Ctx → Maybe (L.Ctx × TG)
+    liftTel d tg S.ε             = just (L.ε , tg)
+    liftTel d tg (Δ S.▸[ ms ] A) =
+      liftTel d tg Δ >>= λ { (Δ′ , tg₁) → liftTy d tg₁ A >>= λ { (A′ , tg₂) → just (Δ′ L.▸[ ms ] A′ , tg₂) } }
 
-    liftSub : Nat → S.Sub → Maybe L.Sub
-    liftSub d S.⟨⟩       = just L.⟨⟩
-    liftSub d (σ S.,ₛ t) = liftSub d σ >>= λ σ′ → liftTm d t >>= λ t′ → just (σ′ L.,ₛ t′)
+    liftSub : Nat → TG → S.Sub → Maybe (L.Sub × TG)
+    liftSub d tg S.⟨⟩       = just (L.⟨⟩ , tg)
+    liftSub d tg (σ S.,ₛ t) =
+      liftSub d tg σ >>= λ { (σ′ , tg₁) → liftTm d tg₁ t >>= λ { (t′ , tg₂) → just (σ′ L.,ₛ t′ , tg₂) } }
+
+-- Closing with no targets.
+liftTel₀ : Nat → L.Ctx → S.Ctx → Maybe L.Ctx
+liftTel₀ p Pᶜ Δ = liftTel p Pᶜ 0 [] Δ >>= λ r → just (fst r)
+
+liftTm₀ : Nat → L.Ctx → S.Tm → Maybe L.Tm
+liftTm₀ p Pᶜ t = liftTm p Pᶜ 0 [] t >>= λ r → just (fst r)
+
+liftTy₀ : Nat → L.Ctx → TG → S.Ty → Maybe L.Ty
+liftTy₀ p Pᶜ tg A = liftTy p Pᶜ 0 tg A >>= λ r → just (fst r)
 
 ------------------------------------------------------------------------
 -- The interface of the closed former (b , p).
 
-argsM : S.B → Nat → Nat → L.Ctx → Maybe L.Ctx
-argsM b y p Δᶜ = liftTel p (takeL p Δᶜ) 0 (S.bargs b y (reopen p Δᶜ)) >>= λ A′ → just (takeL p Δᶜ L.⧺ A′)
+argsM : S.B → Nat → Nat → Nat → L.Ctx → Maybe L.Ctx
+argsM b y p m Δᶜ =
+  liftTel₀ p (takeL p Δᶜ) (S.bargs b y (reopen p m Δᶜ)) >>= λ A′ →
+  just (takeL p Δᶜ L.⧺ A′)
 
-resM : S.B → Nat → Nat → L.Ctx → Maybe L.Ty
-resM b y p Δᶜ = liftTy p (takeL p Δᶜ) 0 (S.bres b y (reopen p Δᶜ))
+resM : S.B → Nat → Nat → Nat → L.Ctx → Maybe L.Ty
+resM b y p m Δᶜ = liftTy₀ p (takeL p Δᶜ) (tgtPairs p m Δᶜ) (S.bres b y (reopen p m Δᶜ))
 
 bargsᶜ : BL → Nat → L.Ctx → L.Ctx
-bargsᶜ (b , p) y Δᶜ = fromMaybe L.ε (argsM b y p Δᶜ)
+bargsᶜ (b , p , m) y Δᶜ = fromMaybe L.ε (argsM b y p m Δᶜ)
 
 bresᶜ : BL → Nat → L.Ctx → L.Ty
-bresᶜ (b , p) y Δᶜ = fromMaybe L.⋆ (resM b y p Δᶜ)
+bresᶜ (b , p , m) y Δᶜ = fromMaybe L.⋆ (resM b y p m Δᶜ)
 
 bsideᶜ : BL → Nat → L.Ctx → Bool
-bsideᶜ (b , p) y Δᶜ =
-  (p ≤ℕ L.len Δᶜ) ∧ L.scTel? 0 Δᶜ ∧ S.bside b y (reopen p Δᶜ) ∧
-  is-just (argsM b y p Δᶜ) ∧ is-just (resM b y p Δᶜ) ∧
-  L.scTel? 0 (bargsᶜ (b , p) y Δᶜ) ∧ L.scTy? 0 (bresᶜ (b , p) y Δᶜ)
+bsideᶜ (b , p , m) y Δᶜ =
+  ((p + m) ≤ℕ L.len Δᶜ) ∧ L.scTel? 0 Δᶜ ∧ (refsOK p m Δᶜ ∧ S.bside b y (reopen p m Δᶜ)) ∧
+  is-just (argsM b y p m Δᶜ) ∧ is-just (resM b y p m Δᶜ) ∧
+  L.scTel? 0 (bargsᶜ (b , p , m) y Δᶜ) ∧ L.scTy? 0 (bresᶜ (b , p , m) y Δᶜ)
 
 ------------------------------------------------------------------------
 -- The signature.
 
 _==BL_ : BL → BL → Bool
-(b , p) ==BL (c , q) = (b S.==B c) ∧ (p ==ℕ q)
+(b , p , m) ==BL (c , q , n) = (b S.==B c) ∧ ((p ==ℕ q) ∧ (m ==ℕ n))
 
 ==BL-sound : ∀ x z → T (x ==BL z) → x ≡ z
-==BL-sound (b , p) (c , q) h with S.==B-sound b c (∧-fst h) | ==ℕ-sound p q (∧-snd {b S.==B c} h)
-... | refl | refl = refl
+==BL-sound (b , p , m) (c , q , n) h
+  with S.==B-sound b c (∧-fst h)
+     | ==ℕ-sound p q (∧-fst {p ==ℕ q} (∧-snd {b S.==B c} h))
+     | ==ℕ-sound m n (∧-snd {p ==ℕ q} (∧-snd {b S.==B c} h))
+... | refl | refl | refl = refl
 
 -- Constants keep their types, which must be binder-free (true of every
 -- signature in the development: constants have closed types, S70).
@@ -280,14 +400,14 @@ private
   T∧₃ {a} {b} h = ∧-fst h , ∧-fst {b} (∧-snd {a} h) , ∧-snd {b} (∧-snd {a} h)
 
 closed-head : ∀ x → HeadAt x
-closed-head (b , p) y Δᶜ h =
-  let h₁ = ∧-snd {p ≤ℕ L.len Δᶜ} h
+closed-head (b , p , m) y Δᶜ h =
+  let h₁ = ∧-snd {(p + m) ≤ℕ L.len Δᶜ} h
       sc = ∧-fst {L.scTel? 0 Δᶜ} h₁
       h₂ = ∧-snd {L.scTel? 0 Δᶜ} h₁
-      h₃ = ∧-snd {S.bside b y (reopen p Δᶜ)} h₂
-      h₄ = ∧-snd {is-just (argsM b y p Δᶜ)} h₃
-      h₅ = ∧-snd {is-just (resM b y p Δᶜ)} h₄
-  in sc , ∧-fst {L.scTel? 0 (bargsᶜ (b , p) y Δᶜ)} h₅ , ∧-snd {L.scTel? 0 (bargsᶜ (b , p) y Δᶜ)} h₅
+      h₃ = ∧-snd {refsOK p m Δᶜ ∧ S.bside b y (reopen p m Δᶜ)} h₂
+      h₄ = ∧-snd {is-just (argsM b y p m Δᶜ)} h₃
+      h₅ = ∧-snd {is-just (resM b y p m Δᶜ)} h₄
+  in sc , ∧-fst {L.scTel? 0 (bargsᶜ (b , p , m) y Δᶜ)} h₅ , ∧-snd {L.scTel? 0 (bargsᶜ (b , p , m) y Δᶜ)} h₅
 
 liftSig-laws : BinderLaws
 liftSig-laws = head-laws closed-head

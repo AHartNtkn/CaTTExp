@@ -80,7 +80,7 @@ What does not change: positivity, the cone rule, BREP's higher clauses, the head
 
 ### 3.4 Agda: closed binders for any binder kernel **[checked]**
 
-`src/CaTTExp/Binder/Lift.agda` turns **any** binder signature 𝕊 into a closed-binder signature `liftSig` with formers (b , p). An occurrence is `bnd (b , p) y (P ⧺ Δ′) (ρ ++ ts)`, with the index closed. b's own interface is read on the reopened telescope, with P's entries as the variables `var 0 … var (p − 1)` and nested closed binders turned back into open ones (`unclose`). b's argument telescope and result type are closed again (`lift`): a nested binder in them becomes a closed occurrence with the same parameter context P. Every former of `liftSig` is a head in the sense of `Binder.Heads`, so **`liftSig-laws : BinderLaws` holds for every 𝕊, with no hypothesis on 𝕊's interface**. (Constants keep their types only when those are binder-free, as in every signature of the development. A constant with a binder in its type would get type ⋆ in `liftSig`; the laws are unaffected.) This is `head-laws` applied to `closed-head`.
+`src/CaTTExp/Binder/Lift.agda` turns **any** binder signature 𝕊 into a closed-binder signature `liftSig` with formers (b , p) (since 2026-12-18 (b , p , m), m declared targets, §3.5). An occurrence is `bnd (b , p) y (P ⧺ Δ′) (ρ ++ ts)`, with the index closed. b's own interface is read on the reopened telescope, with P's entries as the variables `var 0 … var (p − 1)` and nested closed binders turned back into open ones (`unclose`). b's argument telescope and result type are closed again (`lift`): a nested binder in them becomes a closed occurrence with the same parameter context P. Every former of `liftSig` is a head in the sense of `Binder.Heads`, so **`liftSig-laws : BinderLaws` holds for every 𝕊, with no hypothesis on 𝕊's interface**. (Constants keep their types only when those are binder-free, as in every signature of the development. A constant with a binder in its type would get type ⋆ in `liftSig`; the laws are unaffected.) This is `head-laws` applied to `closed-head`.
 
 What is by construction and what is not:
 - The closedness of the arity and the type is a Boolean conjunct of the closed side condition. So the laws hold by construction, which is the point: closed data leave substitution nothing to prove.
@@ -107,12 +107,21 @@ The closure translation in general (item (b) below) and the comparison cell (ite
 
 This is the same argument that makes ∀ unique up to isomorphism. For general Φ it needs β and η at general Θ, which BREP itself has only for Θ of dimension ≤ 1 (S52(b2′)).
 
+**In Agda [checked], 2026-12-18.** `Lift` now has declared targets: the former is (b , p , m), and the m index entries after P say, in order, how the nested occurrences of b's result type are written. A tag entry t →_A t, with t a closed occurrence over P, says "this occurrence is t", and is accepted only if t reopens to that occurrence. An entry of type ⋆ says "close it again over P". Argument telescopes are always closed again. Formers are still heads, so `liftSig-laws` is unchanged. The positional form is needed because a weight and a target can have the same open form: in f : A → B below, both are the open ℕ_A. `LiftExamples` checks the following:
+- Over (A, B), Λ g declaring ℕ_A has type A → ℕ_A, with exactly ℕ_A closed over (A). The obstruction case now reaches ℕ_A from an occurrence with a larger parameter context, and unclosing it gives the same open Λ.
+- A target that mentions an index entry other than P is rejected.
+- The two comparison maps f : ℕ_A → ℕ_{(A,B)} and g : ℕ_{(A,B)} → ℕ_A are typed, as Λ of the other one's leg at the generic model.
+
+The invertibility cells (f ; g ≅ id, g ; f ≅ id by η, Λ on cells and β) are not built yet.
+
+Fixed on the way: `unclose` put a nested occurrence's parameter arguments into its telescope without shifting their bound variables (`openAt` now applies `shSub 0`, as `opTm` does under a binder). It mattered only for a nested occurrence whose arguments mention an enclosing binder, which no example before the targets had.
+
 ## 4. Follow-up work (all owned by this thread, ledger S79)
 
 1. **(a) Closed BREP in Agda: done 2026-12-17 (§3.4)**, generically for every binder signature, with BREP examples. Independent review passed with nits, fixed. Open within (a): `lift` for nested binders whose telescopes mention the former's arguments.
-2. **(a′) Explicit targets (§3.5).** Add, to `Lift` or as a BREP-specific closed family, formers that carry their target ∀ in the index, with the side condition comparing `unclose`, and re-check the examples, including the ΓAB obstruction case, where Λ should now reach ℕ_A from a weight over (A, B).
+2. **(a′) Explicit targets: done 2026-12-18 (§3.5, end).** Positional declared targets in `Lift`. The ΓAB case is reached, and the comparison maps f, g are typed.
 3. **(b) The closure translation.** Show that an open BREP derivation in Γ maps to a closed one with ρ the inclusion, at the same type, and back. This is the BREP analogue of `HonestHeads.op-intro`/`op-inv`.
-4. **(c) The comparison cell.** With re-closed targets, Λ gives no B → A, so no derivation is known (§3.5; the ΓAB syntactic fact is checked, the general argument argued). With explicit targets: argued at Φ = pt (§3.5). To do: the lemma that `unclose` commutes with substitution, then the cells f, g and the two invertible composites in Agda on the ΓAB example.
+4. **(c) The comparison cell.** With re-closed targets, Λ gives no B → A, so no derivation is known (§3.5; the ΓAB syntactic fact is checked, the general argument argued). With explicit targets: argued at Φ = pt (§3.5). f and g are typed in Agda on the ΓAB example. To do: the two invertible composites, and the lemma that `unclose` commutes with substitution.
 5. **(d) FULL and SUB** in the same form, once (a) succeeds.
 
 If (a)–(c) go through, the binder chapters move to the closed form, and the open-binder `BinderLaws` items S52(b1′) and S64(c⁗)(ii″) close as consequences of `head-laws`. The other misfits in §2 stay with their current owners (S40, S49(h), §3.7's saturation, Conjecture C).

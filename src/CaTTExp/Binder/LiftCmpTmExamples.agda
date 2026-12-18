@@ -13,11 +13,19 @@
 --     S is touched, the source A is not); by construction it is built
 --     from the Λ-clause, the ∀-comparison, and K₁ for comp and for the
 --     identity.
---  3. The function's model guard: legs of the two closures at the same
---     model (X, id_X) give a cell; at different models the function
---     fails (no clause for a touched model yet). The second model used
---     here is ill-typed, so this tests only the guard of the function,
---     not an out-of-scope well-typed pair.
+--  3. Legs of the two closures U₁, U₂ at the same model (X, id_X) give a
+--     cell (β⁻_φ); legs of the two closures at two different models
+--     make the function fail (two closures at two models: not built;
+--     here also the entries var 1 / var 2 have no comparison). The
+--     second model used is ill-typed, so this tests only the function.
+--  4. The cone clause (legs at a touched model): over ΓA,
+--     U := ∀(Y, y : A → Y).Y and its legs at the models (S₁, g₁) and
+--     (S₂, g₂) (the two closures of instance 2). The translation
+--     returns BREP's cone rule at (σ₁, σ₂, h) with h = (φ, θ), the
+--     comparisons of the model's entries, of the cylinder type
+--     π_{σ₁} ; φ ⇒ π_{σ₂}; and, inside a composite k ; π_{σᵢ} with
+--     k := Λ_U(y) : A → U, the coh clause around it, of type
+--     (k ; π_{σ₁}) ; φ ⇒ k ; π_{σ₂}.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep
@@ -33,7 +41,12 @@ module CaTTExp.Binder.LiftCmpTmExamples where
 
 import CaTTExp.Binder.Lift as Lift
 open Lift BE.𝕊 using (uTm)
-open import CaTTExp.Binder.LiftClose BE.𝕊 using (closeCtx)
+open import CaTTExp.Binder.LiftClose BE.𝕊 using (closeCtx; closeIn)
+open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
+
+open BrepConstruction BE.NK BF (λ _ _ → true) (λ { BE.⊤c BE.⊤c _ → refl }) _==BF_ ==BF-sound
+       (λ x → x) (λ _ → true) coneShape (limSrcO (λ x → x) limBF)
+  using (tag)
 
 eqTy : Maybe C.Ty → C.Ty → Bool
 eqTy (just A) B = A C.==Ty B
@@ -88,7 +101,7 @@ _ : isCell r2
 _ = refl
 
 ------------------------------------------------------------------------
--- 3. Legs of the two closures at different models: no clause.
+-- 3. Legs of two closures at two models: not built.
 
 legAt : C.Tm → C.Sub → C.Tm
 legAt (C.bnd (brep _ φ′ , p , _) y Δ ts) σ = C.bnd (brep kLeg φ′ , p , 0) y Δ (ts C.++ₛ σ)
@@ -99,4 +112,57 @@ _ : (legAt NR.K.U₁ (C.⟨⟩ C.,ₛ C.var 2 C.,ₛ NR.K.idX) C.==Tm NR.K.π₁
   ∷ isCell (T1.cmpTm (legAt NR.K.U₁ (C.⟨⟩ C.,ₛ C.var 2 C.,ₛ NR.K.idX))
                      (legAt NR.K.U₂ (C.⟨⟩ C.,ₛ C.var 1 C.,ₛ NR.K.idX))) ∷ []
     ≡ true ∷ true ∷ false ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- 4. The cone clause.
+
+module Four where
+  open O
+
+  TU : Ctx
+  TU = ε ▸ ⋆ ▸ arr ⋆ (var 0) (bvar 0 0) ▸ tag ⋆ (bvar 0 0)
+
+  U k : Tm
+  U = bnd (brep kAll pt) 0 TU ⟨⟩
+  k = bnd (brep kLam pt) 0 (TU ▸ tag ⋆ (var 0) ▸ tag (arr ⋆ (var 0) (bvar 0 0)) (bvar 0 1)) ⟨⟩
+
+Uc kc : C.Tm
+Uc = closeIn ΓA Four.U
+kc = closeIn ΓA Four.k
+
+module E3θ = E3.LamClause (C.var 0) gc₂ g′c₂
+
+π₁ π₂ coneH : C.Tm
+π₁ = legAt Uc (C.⟨⟩ C.,ₛ Sc₂ C.,ₛ gc₂)
+π₂ = legAt Uc (C.⟨⟩ C.,ₛ S′c₂ C.,ₛ g′c₂)
+coneH = coneOf Uc
+  where
+  coneOf : C.Tm → C.Tm
+  coneOf (C.bnd (brep _ φ′ , p , _) y Δ ts) =
+    C.bnd (brep kCone φ′ , p , 0) y Δ (ts C.++ₛ (C.⟨⟩ C.,ₛ Sc₂ C.,ₛ gc₂ C.,ₛ S′c₂ C.,ₛ g′c₂ C.,ₛ E3.φ C.,ₛ E3θ.θ))
+  coneOf t = t
+
+r4 : Res
+r4 = T2.cmpTm π₁ π₂
+
+_ : is-just (C.tyOf T2.Γᶜ π₁) ∷ is-just (C.tyOf T2.Γᶜ π₂) ∷ isCell r4 ∷ (cellOf r4 C.==Tm coneH)
+  ∷ eqTy (C.tyOf T2.Γᶜ (cellOf r4)) (C.arr (C.arr C.⋆ Uc S′c₂) (E3.cmpC π₁ (C.arr C.⋆ Uc Sc₂) S′c₂ E3.φ) π₂)
+  ∷ is-just (O.tyOf ΓA (uTm (cellOf r4))) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- Inside a composite: k ; π_{σ₁} against k ; π_{σ₂}.
+u₁ u₂ : C.Tm
+u₁ = E3.cmpC kc (C.arr C.⋆ (C.var 0) Uc) Sc₂ π₁
+u₂ = E3.cmpC kc (C.arr C.⋆ (C.var 0) Uc) S′c₂ π₂
+
+r5 : Res
+r5 = T2.cmpTm u₁ u₂
+
+_ : eqTy (C.tyOf T2.Γᶜ kc) (C.arr C.⋆ (C.var 0) Uc) ∷ is-just (C.tyOf T2.Γᶜ u₁) ∷ is-just (C.tyOf T2.Γᶜ u₂)
+  ∷ isCell r5
+  ∷ eqTy (C.tyOf T2.Γᶜ (cellOf r5)) (C.arr (C.arr C.⋆ (C.var 0) S′c₂) (E3.cmpC u₁ (C.arr C.⋆ (C.var 0) Sc₂) S′c₂ E3.φ) u₂)
+  ∷ is-just (O.tyOf ΓA (uTm (cellOf r5))) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
 _ = refl

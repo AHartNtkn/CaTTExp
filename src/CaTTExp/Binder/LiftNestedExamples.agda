@@ -228,7 +228,8 @@ _ = refl
 -- (A, W, X) with parameters (A, S, S); in β's, over (A, X) with
 -- (A, S). Both are forced: U's telescope mentions an argument, so lift
 -- closes it and no declared target can name it (targets mention only
--- the parameters).
+-- the parameters; argued, not checked: only these closures are checked,
+-- audit §3.4.1).
 
 module Two where
   open O

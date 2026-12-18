@@ -12,12 +12,13 @@
 -- binders, 𝕊ᶜ (`liftSig`), whose formers are triples (b , p , m), m the number of declared targets
 -- (below, `targets`; m = 0 is the plain closure):
 --
---   bnd (b , p) y Δᶜ (ρ ++ ts)
+--   bnd (b , p , m) y Δᶜ (ρ ++ ts)
 --
---   Δᶜ = P ⧺ Δ′   a *closed* telescope: its first p entries P are the
---                 parameter context, Δ′ is b's telescope written over P
---                 (P's entry j is bvar 0 j, Δ′'s own entry k is
---                 bvar 0 (p + k));
+--   Δᶜ = P ⧺ Tg ⧺ Δ′   a *closed* telescope: its first p entries P are
+--                 the parameter context, the next m entries Tg are
+--                 declared targets (below; m = 0 is the plain closure),
+--                 Δ′ is b's telescope written over P (P's entry j is
+--                 bvar 0 j, Δ′'s own entry k is bvar 0 (p + m + k));
 --   ρ             the p parameters, in the surrounding scope;
 --   ts            b's own arguments.
 --
@@ -161,12 +162,15 @@ reopen p m Δᶜ = ipTel 0 (S.fresh 0 p) p (p + m) (dropS (p + m) (uTel Δᶜ))
 -- Declared targets (notes/catt-aesthetic-audit.md §3.5). Entries
 -- p … p + m - 1 of the index declare, in order, how the nested
 -- occurrences of b's result type (depth 0, left to right) are written:
--- a tag entry t →_A t, whose term t is a closed occurrence over P (it
--- mentions no other entry of the index), says "this occurrence is t",
+-- an entry t →_A u (meant as the tag t →_A t; only its source t is
+-- read), whose term t is a closed occurrence over P (it mentions no
+-- other entry of the index), says "this occurrence is t",
 -- and is accepted only if t's reopened form is that occurrence; an
 -- entry of type ⋆ says "close it again over P", as does running out of
 -- entries. Argument telescopes are always closed again. That is how a
--- former names the ∀ it is about, as coh names its type.
+-- former names the ∀ it is about, as coh names its type. Unlike coh's
+-- type, the declaration is not forced: unused targets are accepted,
+-- so closed syntax is not canonical (harmless: unclose forgets them).
 
 -- The term of a tag entry.
 tagTm : L.Ty → L.Tm

@@ -107,12 +107,14 @@ The closure translation in general (item (b) below) and the comparison cell (ite
 
 This is the same argument that makes ∀ unique up to isomorphism. For general Φ it needs β and η at general Θ, which BREP itself has only for Θ of dimension ≤ 1 (S52(b2′)).
 
-**In Agda [checked], 2026-12-18.** `Lift` now has declared targets: the former is (b , p , m), and the m index entries after P say, in order, how the nested occurrences of b's result type are written. A tag entry t →_A t, with t a closed occurrence over P, says "this occurrence is t", and is accepted only if t reopens to that occurrence. An entry of type ⋆ says "close it again over P". Argument telescopes are always closed again. Formers are still heads, so `liftSig-laws` is unchanged. The positional form is needed because a weight and a target can have the same open form: in f : A → B below, both are the open ℕ_A. `LiftExamples` checks the following:
+**In Agda [checked], 2026-12-18.** `Lift` now has declared targets: the former is (b , p , m), and the m index entries after P say, in order, how the nested occurrences of b's result type are written. A tag entry t →_A t, with t a closed occurrence over P, says "this occurrence is t", and is accepted only if t reopens to that occurrence. An entry of type ⋆ says "close it again over P". Argument telescopes are always closed again. Formers are still heads, so `liftSig-laws` is unchanged. Unlike coh's type, a declaration is not forced (unused targets are accepted, and only a tag entry's source is read), so closed syntax is not canonical; `unclose` forgets the targets. The positional form is needed because a weight and a target can have the same open form: in f : A → B below, both are the open ℕ_A. `LiftExamples` checks the following:
 - Over (A, B), Λ g declaring ℕ_A has type A → ℕ_A, with exactly ℕ_A closed over (A). The obstruction case now reaches ℕ_A from an occurrence with a larger parameter context, and unclosing it gives the same open Λ.
-- A target that mentions an index entry other than P is rejected.
+- A target that mentions the target entry itself is rejected (by the telescope premise, since the index is ill-formed; the `refsOK` check, which forbids targets that mention entries other than P and a telescope that mentions targets, has no negative example of its own).
 - The two comparison maps f : ℕ_A → ℕ_{(A,B)} and g : ℕ_{(A,B)} → ℕ_A are typed, as Λ of the other one's leg at the generic model.
 
 The invertibility cells (f ; g ≅ id, g ; f ≅ id by η, Λ on cells and β) are not built yet.
+
+Independent honesty review (2026-12-18): pass with nits (the reason the bad-target negative fails, tag form not checked, unused targets accepted, a stale header), addressed in comments and above.
 
 Fixed on the way: `unclose` put a nested occurrence's parameter arguments into its telescope without shifting their bound variables (`openAt` now applies `shSub 0`, as `opTm` does under a binder). It mattered only for a nested occurrence whose arguments mention an enclosing binder, which no example before the targets had.
 

@@ -284,8 +284,11 @@ _ = refl
 _ : uTm lamABt ≡ lamA
 _ = refl
 
--- A target that is not over P (its argument is Λ's own entry, here the
--- target entry itself) is rejected.
+-- A target whose argument is an index entry other than P (here the
+-- target entry itself) is rejected. The reason here is that the index
+-- is then ill-formed (the entry's type mentions the entry), which the
+-- telescope premise rejects before `refsOK` matters; `refsOK` has no
+-- negative example of its own.
 badTgt : C.Tm
 badTgt = withArgs ℕAᶜ (C.⟨⟩ C.,ₛ C.bvar 0 2)
 

@@ -161,16 +161,24 @@ reopen p m Δᶜ = ipTel 0 (S.fresh 0 p) p (p + m) (dropS (p + m) (uTel Δᶜ))
 ------------------------------------------------------------------------
 -- Declared targets (notes/catt-aesthetic-audit.md §3.5). Entries
 -- p … p + m - 1 of the index declare, in order, how the nested
--- occurrences of b's result type (depth 0, left to right) are written:
--- an entry t →_A u (meant as the tag t →_A t; only its source t is
--- read), whose term t is a closed occurrence over P (it mentions no
--- other entry of the index), says "this occurrence is t",
--- and is accepted only if t's reopened form is that occurrence; an
--- entry of type ⋆ says "close it again over P", as does running out of
--- entries. Argument telescopes are always closed again. That is how a
--- former names the ∀ it is about, as coh names its type. Unlike coh's
--- type, the declaration is not forced: unused targets are accepted,
--- so closed syntax is not canonical (harmless: unclose forgets them).
+-- occurrences of b's result type (depth 0, left to right, an
+-- occurrence before those in its own arguments) are written. An entry
+-- t →_A u (meant as the tag t →_A t; only its source t is read), whose
+-- term t is a closed occurrence over P (it mentions no other entry of
+-- the index), declares a *head*: the next occurrence, with former b′,
+-- selector y′ and own arguments ts, is written with t's closed index
+-- and t's parameter arguments, and with b′, y′ and ts lifted
+-- (`retarget`); it is accepted only if that term reopens to the
+-- occurrence. So t's own former, selector and non-parameter arguments
+-- are ignored: a closed ∀ T declares the head of T itself and of any
+-- former about T, such as the leg π_σ at an argument σ of b (σ is not
+-- an entry of the index, so the whole occurrence could not be
+-- declared). An entry of type ⋆ says "close it again over P", as
+-- does running out of entries. Argument telescopes are always closed
+-- again. That is how a former names the ∀ it is about, as coh names
+-- its type. Unlike coh's type, the declaration is not forced: unused
+-- targets are accepted, so closed syntax is not canonical (harmless:
+-- unclose forgets them).
 
 -- The term of a tag entry.
 tagTm : L.Ty → L.Tm
@@ -226,15 +234,27 @@ refsOK p m Δᶜ =
 reopenTm : Nat → L.Tm → S.Tm
 reopenTm p t = ipTm 0 (S.fresh 0 p) p p (uTm t)
 
--- A target entry t →_A t declares t; an entry of type ⋆ declares
--- "close the next occurrence again" (a placeholder).
-tgtPairs : Nat → Nat → L.Ctx → List (Maybe (S.Tm × L.Tm))
-tgtPairs p m Δᶜ = go (slice p (p + m) Δᶜ)
+-- A target entry t →_A t declares t's head; an entry of type ⋆
+-- declares "close the next occurrence again" (a placeholder).
+tgtList : Nat → Nat → L.Ctx → List (Maybe L.Tm)
+tgtList p m Δᶜ = go (slice p (p + m) Δᶜ)
   where
-  go : List L.Ty → List (Maybe (S.Tm × L.Tm))
+  go : List L.Ty → List (Maybe L.Tm)
   go []                    = []
-  go (L.arr _ t _ ∷ ts)    = just (reopenTm p t , t) ∷ go ts
+  go (L.arr _ t _ ∷ ts)    = just t ∷ go ts
   go (L.⋆ ∷ ts)            = nothing ∷ go ts
+
+-- A declared head used at an occurrence of former b, selector y and
+-- own (lifted) arguments ts′: the target's closed index and its first
+-- p₀ arguments (its parameters), with b, y and ts′. A target that is
+-- not a closed occurrence gives a variable, which never matches.
+takeL-ₛ : Nat → L.Sub → L.Sub
+takeL-ₛ p L.⟨⟩ = L.⟨⟩
+takeL-ₛ p (σ L.,ₛ t) = if L.lenₛ σ <ℕ p then (takeL-ₛ p σ L.,ₛ t) else takeL-ₛ p σ
+
+retarget : L.Tm → S.B → Nat → L.Sub → L.Tm
+retarget (L.bnd (_ , p₀ , m₀) _ Idx args) b y ts′ = L.bnd (b , p₀ , m₀) y Idx (takeL-ₛ p₀ args L.++ₛ ts′)
+retarget _ b y ts′ = L.var 0
 
 ------------------------------------------------------------------------
 -- lift: 𝕊 syntax over P (free variables < p) and b's arguments (at
@@ -278,11 +298,13 @@ mutual
   embSub (σ S.,ₛ t) = embSub σ >>= λ σ′ → embTm t >>= λ t′ → just (σ′ L.,ₛ t′)
 
 -- Targets still to be used, in the order the nested occurrences of
--- the output are met (depth 0, left to right): `just (u , t)` says the
--- next occurrence must be u (open form) and is written t; `nothing`
--- says the next occurrence is closed again over P.
+-- the output are met (depth 0, left to right, an occurrence before
+-- the occurrences in its own arguments): `just t` says the next
+-- occurrence is written with t's head (`retarget`), and must reopen to
+-- the open occurrence; `nothing` says the next occurrence is closed
+-- again over P.
 TG : Set
-TG = List (Maybe (S.Tm × L.Tm))
+TG = List (Maybe L.Tm)
 
 module _ (p : Nat) (Pᶜ : L.Ctx) where
   mutual
@@ -306,14 +328,17 @@ module _ (p : Nat) (Pᶜ : L.Ctx) where
       reclose tg′ =
         liftTel 0 [] Δn >>= λ { (Δ′ , _) → liftSub d tg′ ts >>= λ { (ts′ , tg″) →
         just (L.bnd (b , p , 0) y (Pᶜ L.⧺ Δ′) (refsP d p L.++ₛ ts′) , tg″) } }
-      -- A declared target is used as it is, only at depth 0 (where P's
-      -- entries are 0 … p - 1) and only if its open form is this
+      -- A declared head is used only at depth 0 (where P's entries
+      -- are 0 … p - 1), with the occurrence's own former, selector and
+      -- lifted arguments, and only if the result reopens to this
       -- occurrence; otherwise lift fails.
       use : TG → Maybe (L.Tm × TG)
-      use []                    = reclose []
-      use (nothing ∷ tg′)       = reclose tg′
-      use (just (u , t) ∷ tg′)  =
-        if (d ==ℕ 0) ∧ (S.bnd b y Δn ts S.==Tm u) then just (t , tg′) else nothing
+      use []              = reclose []
+      use (nothing ∷ tg′) = reclose tg′
+      use (just t ∷ tg′)  =
+        liftSub d tg′ ts >>= λ { (ts′ , tg″) →
+        if (d ==ℕ 0) ∧ (S.bnd b y Δn ts S.==Tm reopenTm p (retarget t b y ts′))
+        then just (retarget t b y ts′ , tg″) else nothing }
 
     liftTel : Nat → TG → S.Ctx → Maybe (L.Ctx × TG)
     liftTel d tg S.ε             = just (L.ε , tg)
@@ -344,7 +369,7 @@ argsM b y p m Δᶜ =
   just (takeL p Δᶜ L.⧺ A′)
 
 resM : S.B → Nat → Nat → Nat → L.Ctx → Maybe L.Ty
-resM b y p m Δᶜ = liftTy₀ p (takeL p Δᶜ) (tgtPairs p m Δᶜ) (S.bres b y (reopen p m Δᶜ))
+resM b y p m Δᶜ = liftTy₀ p (takeL p Δᶜ) (tgtList p m Δᶜ) (S.bres b y (reopen p m Δᶜ))
 
 bargsᶜ : BL → Nat → L.Ctx → L.Ctx
 bargsᶜ (b , p , m) y Δᶜ = fromMaybe L.ε (argsM b y p m Δᶜ)

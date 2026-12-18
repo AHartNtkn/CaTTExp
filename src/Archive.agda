@@ -491,3 +491,5 @@ import CaTTExp.Surface.SpanReturn
 import CaTTExp.Surface.SplitCoverReturn
 import CaTTExp.Binder.Lift
 import CaTTExp.Binder.LiftExamples
+import CaTTExp.Binder.LiftSubst
+import CaTTExp.Binder.LiftCompositeExamples

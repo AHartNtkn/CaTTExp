@@ -63,8 +63,8 @@ vars (suc n) = vars n C.,ₛ C.var n
 closeIn : O.Ctx → O.Tm → C.Tm
 closeIn Γ (O.bnd b y Δ ts) =
   let n  = O.len Γ
-      Pᶜ = fromMaybe C.ε (liftTel n C.ε 0 Γ)
-  in C.bnd (b , n) y (Pᶜ C.⧺ fromMaybe C.ε (liftTel n Pᶜ 0 Δ))
+      Pᶜ = fromMaybe C.ε (liftTel₀ n C.ε Γ)
+  in C.bnd (b , n , 0) y (Pᶜ C.⧺ fromMaybe C.ε (liftTel₀ n Pᶜ Δ))
            (vars n C.++ₛ fromMaybe C.⟨⟩ (embSub ts))
 closeIn Γ t = fromMaybe (C.var 0) (embTm t)
 
@@ -83,7 +83,7 @@ withArgs t               _ = t
 
 -- A closed term (no free variable), closed with p = 0.
 cl0 : O.Tm → C.Tm
-cl0 t = fromMaybe (C.var 0) (liftTm 0 C.ε 0 t)
+cl0 t = fromMaybe (C.var 0) (liftTm₀ 0 C.ε t)
 
 ------------------------------------------------------------------------
 -- p = 0: ℕ and its constructors, already closed.
@@ -194,7 +194,7 @@ _ = refl
 
 -- An index with a free variable (the open telescope used as a closed
 -- one, with p = 0) is rejected.
-_ : C.tyOf ΓA′ (C.bnd (brep kAll pt , 0) 0 (fromMaybe C.ε (embTel TθA)) C.⟨⟩) ≡ nothing
+_ : C.tyOf ΓA′ (C.bnd (brep kAll pt , 0 , 0) 0 (fromMaybe C.ε (embTel TθA)) C.⟨⟩) ≡ nothing
 _ = refl
 
 -- A closed, well-scoped index whose reopened telescope is not positive
@@ -206,7 +206,7 @@ badPos = O.ε O.▸ O.⋆ O.▸ O.arr O.⋆ (O.var 0) X O.▸ O.⋆ O.▸ tag O.
 badPosᶜ : C.Tm
 badPosᶜ = closeIn ΓA (O.bnd (brep kAll pt) 0 badPos O.⟨⟩)
 
-_ : C.scTel? 0 (indexOf badPosᶜ) ∷ O.bside (brep kAll pt) 0 (reopen 1 (indexOf badPosᶜ)) ∷ []
+_ : C.scTel? 0 (indexOf badPosᶜ) ∷ O.bside (brep kAll pt) 0 (reopen 1 0 (indexOf badPosᶜ)) ∷ []
     ≡ true ∷ false ∷ []
 _ = refl
 
@@ -253,4 +253,89 @@ _ : C.tyOf ΓAB′ lamAB ≡ just (C.arr C.⋆ (C.var 0) ℕAB)
 _ = refl
 
 _ : (ℕAB C.==Tm ℕAᶜ) ∷ (uTm ℕAB O.==Tm uTm ℕAᶜ) ∷ [] ≡ false ∷ true ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- The repair: a declared target (catt-aesthetic-audit.md §3.5). Λ g
+-- over the parameter context (A, B) declares ℕ_A, closed over (A)
+-- alone, as its target (one tag entry after P). Its type is then
+-- A → ℕ_A with exactly the closed ℕ_A of the parameter example: the
+-- universal property of ℕ_A is reached from an occurrence whose
+-- parameter context is larger than ℕ_A's.
+
+-- ℕ_A inside the index: its parameter argument is P's entry 0 (A).
+tgtℕA : C.Tm
+tgtℕA = withArgs ℕAᶜ (C.⟨⟩ C.,ₛ C.bvar 0 0)
+
+PAB : C.Ctx
+PAB = fromMaybe C.ε (liftTel₀ 2 C.ε ΓAB)
+
+-- Index: P = (A, B), one target, then Λ's telescope (own entries
+-- shifted past P and the target: lift at 3, A is entry 0).
+lamABt : C.Tm
+lamABt = C.bnd (brep kLam pt , 2 , 1) 0
+           (PAB C.⧺ (C.ε C.▸ C.arr C.⋆ tgtℕA tgtℕA) C.⧺ fromMaybe C.ε (liftTel₀ 3 C.ε lamTel))
+           (vars 2)
+
+_ : C.tyOf ΓAB′ lamABt ≡ just (C.arr C.⋆ (C.var 0) ℕAᶜ)
+_ = refl
+
+-- Unclosing forgets the target: the same open Λ as before.
+_ : uTm lamABt ≡ lamA
+_ = refl
+
+-- A target whose argument is an index entry other than P (here the
+-- target entry itself) is rejected. The reason here is that the index
+-- is then ill-formed (the entry's type mentions the entry), which the
+-- telescope premise rejects before `refsOK` matters; `refsOK` has no
+-- negative example of its own.
+badTgt : C.Tm
+badTgt = withArgs ℕAᶜ (C.⟨⟩ C.,ₛ C.bvar 0 2)
+
+_ : C.tyOf ΓAB′ (C.bnd (brep kLam pt , 2 , 1) 0
+      (PAB C.⧺ (C.ε C.▸ C.arr C.⋆ badTgt badTgt) C.⧺ fromMaybe C.ε (liftTel₀ 3 C.ε lamTel)) (vars 2))
+    ≡ nothing
+_ = refl
+
+------------------------------------------------------------------------
+-- The comparison maps between close-then-substitute and
+-- substitute-then-close (§3.5): over ΓAB, ℕ_A closed over (A) and the
+-- same ∀ closed over (A, B) (`ℕAB` above, which unclosed is ℕ_A).
+-- f : ℕ_A → ℕAB is Λ over (A, B) of ℕ_A's leg at the generic model,
+-- declaring ℕ_A for its weight and closing its ∀ again (so ℕAB);
+-- g : ℕAB → ℕ_A is Λ of ℕAB's leg, closing its weight again (a ⋆
+-- placeholder entry) and declaring ℕ_A for its ∀. Both are typed. (That f ; g and g ; f are invertible
+-- to the identities, by η, Λ on cells and β, is not built here.)
+
+-- ℕAB inside an index over (A, B): arguments P's entries 0 and 1.
+tgtℕAB : C.Tm
+tgtℕAB = withArgs ℕAB (C.⟨⟩ C.,ₛ C.bvar 0 0 C.,ₛ C.bvar 0 1)
+
+-- The leg of a closed ∀ (given by its index and parameter arguments)
+-- at a model.
+legOf : C.Tm → C.Sub → C.Sub → C.Tm
+legOf (C.bnd (b , p , m) _ Δ _) ρ σ = C.bnd (brep kLeg pt , p , m) 0 Δ (ρ C.++ₛ σ)
+legOf t _ _ = t
+
+-- Λ's telescope after P and the targets (k of them): Δ = (X, g : A → X),
+-- the θ-tag, then W and the body (X is entry q, g entry q + 1).
+lamIdx : Nat → C.Tm → C.Tm → C.Ctx
+lamIdx q W c =
+  C.ε C.▸ C.⋆ C.▸ C.arr C.⋆ (C.bvar 0 0) (C.bvar 0 q) C.▸ C.arr C.⋆ (C.bvar 0 q) (C.bvar 0 q)
+      C.▸ C.arr C.⋆ W W C.▸ C.arr (C.arr C.⋆ W (C.bvar 0 q)) c c
+
+fAB : C.Tm
+fAB = C.bnd (brep kLam pt , 2 , 1) 0
+        (PAB C.⧺ (C.ε C.▸ C.arr C.⋆ tgtℕA tgtℕA) C.⧺ lamIdx 3 tgtℕA
+           (legOf ℕAᶜ (C.⟨⟩ C.,ₛ C.bvar 0 0) (C.⟨⟩ C.,ₛ C.bvar 0 3 C.,ₛ C.bvar 0 4)))
+        (vars 2)
+
+gAB : C.Tm
+gAB = C.bnd (brep kLam pt , 2 , 2) 0
+        (PAB C.⧺ (C.ε C.▸ C.⋆ C.▸ C.arr C.⋆ tgtℕA tgtℕA) C.⧺ lamIdx 4 tgtℕAB
+           (legOf ℕAB (C.⟨⟩ C.,ₛ C.bvar 0 0 C.,ₛ C.bvar 0 1) (C.⟨⟩ C.,ₛ C.bvar 0 4 C.,ₛ C.bvar 0 5)))
+        (vars 2)
+
+_ : C.tyOf ΓAB′ fAB ∷ C.tyOf ΓAB′ gAB ∷ []
+    ≡ just (C.arr C.⋆ ℕAᶜ ℕAB) ∷ just (C.arr C.⋆ ℕAB ℕAᶜ) ∷ []
 _ = refl

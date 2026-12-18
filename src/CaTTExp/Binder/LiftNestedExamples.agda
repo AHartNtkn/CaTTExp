@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- Nested binders whose telescopes mention the enclosing former's own
 -- entries or arguments (ledger S79 (e), notes/catt-aesthetic-audit.md
--- §3.4). Every statement is `refl`.
+-- §3.4.1). Every statement is `refl`.
 --
 -- The instance, over ΓA = (A : ⋆). Take S := ∀(X, x : A → X). X and,
 -- over the generic model (X, x) of S, the ∀ that mentions X:

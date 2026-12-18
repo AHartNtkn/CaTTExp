@@ -312,14 +312,16 @@ mutual
 -- the occurrences in its own arguments): `just t` says the next
 -- occurrence is written with t's head (`retarget`), and must reopen to
 -- the open occurrence; `nothing` says the next occurrence is closed
--- again (over the prefix of P it needs).
+-- again (over the prefix of its scope it needs).
 TG : Set
 TG = List (Maybe L.Tm)
 
--- The parameters a nested telescope needs: the shortest prefix of P
--- containing its free variables (1 + the largest, or 0). A nested
--- occurrence is closed again over that prefix only (minimal closure),
--- so that it is the same closed term wherever it is closed: inside an
+-- The parameters a telescope over P only needs: the shortest prefix
+-- of P containing its free variables (1 + the largest, or 0). Used by
+-- CaTTExp.Binder.LiftClose at top level; inside `lift` the general
+-- form is `needIn` below, which agrees with `need` on telescopes over
+-- P only. Closing over that prefix only (minimal closure) makes an
+-- occurrence the same closed term wherever it is closed: inside an
 -- index, in a context entry's type (closed over its own prefix), or in
 -- an output type.
 maxL : List Nat → Nat

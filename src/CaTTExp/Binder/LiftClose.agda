@@ -11,7 +11,8 @@
 --    closed form, as an index prefix, is Pᶜ: every binder occurrence
 --    bnd b y Δ ts at top level becomes bnd (b , p , 0) y (P ⧺ Δ′)
 --    (vars p ++ ts′), with P the shortest prefix of Γ containing Δ's
---    free variables (`need`, as `lift` closes nested occurrences),
+--    free variables (`need`, which is how `lift` closes a nested
+--    telescope over P only),
 --    Δ′ = lift of Δ and ts′ the arguments closed in turn. This is the
 --    closure of §3.2 with ρ the inclusion of that prefix (the
 --    λ-lifting of `HonestHeads.open-cl`). Minimality makes the closed

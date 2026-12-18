@@ -10,12 +10,14 @@
 --  2. LiftNestedRepair's pair (the two closures U₁, U₂ of
 --     ∀(Y, y : X → Y).Y over (A, W, X, x)): φ and the four cells, and
 --     the Λ-clause θ : g₁ ; φ ⇒ g₂ between the two closures of the Λ
---     into U, at the type of the hand-built θ of that module.
+--     into U, which is exactly the hand-built θ of that module.
 --  3. A new pair with two sorts: S₂ := ∀(X, Y, f : X → Y, a : A → X,
 --     b : B → Y).Y over (A, B), B := A, and the Λ-clause for the two
 --     closures of g := Λ_{S₂}(a ; f) : A → S₂.
 -- Each: the pieces have exactly their intended types, and unclosed,
--- the cells are open cells (endo-cells on the open terms).
+-- the four cells and θ are typable by BREP (`is-just`; for instance 1
+-- also via LiftCompositeExamples, whose terms these are). The Λ-clause
+-- is exercised with W a variable only.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep
@@ -65,6 +67,9 @@ module E1 = Cmp ΓA LC.Closed.Sc LC.Closed.S′c
 _ : cells ΓA LC.Closed.Sc LC.Closed.S′c ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
 _ = refl
 
+_ : openCells ΓA LC.Closed.Sc LC.Closed.S′c ≡ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
 -- The generic construction gives exactly the hand-built terms.
 _ : (E1.φ C.==Tm LC.Closed.fc) ∷ (E1.ψ C.==Tm LC.Closed.gc)
   ∷ (E1.S12.cmp C.==Tm LC.SA.cmp) ∷ (E1.S12.cmpI C.==Tm LC.SA.cmpI)
@@ -87,8 +92,8 @@ _ = refl
 -- θ : g₁ ; φ ⇒ g₂, at the type of the hand-built θ.
 _ : eqTy (C.tyOf E2.Γᶜ E2θ.θ) (C.arr (C.arr C.⋆ (C.var 0) NR.K.U₂) E2θ.hc NR.K.g₂)
   ∷ (E2θ.hc C.==Tm NR.K.D12.hc) ∷ eqTy (C.tyOf E2.Γᶜ NR.K.D12.θ) (C.arr (C.arr C.⋆ (C.var 0) NR.K.U₂) E2θ.hc NR.K.g₂)
-  ∷ is-just (O.tyOf NR.Γg (uTm E2θ.θ)) ∷ []
-    ≡ true ∷ true ∷ true ∷ true ∷ []
+  ∷ is-just (O.tyOf NR.Γg (uTm E2θ.θ)) ∷ (E2θ.θ C.==Tm NR.K.D12.θ) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ []
 _ = refl
 
 ------------------------------------------------------------------------

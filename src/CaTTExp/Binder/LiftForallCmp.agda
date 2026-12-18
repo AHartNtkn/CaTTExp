@@ -14,7 +14,9 @@
 -- generic model that every Λ here abstracts over.
 --
 --  * φ := Λ_{T₂}(π^{T₁}) : T₁ → T₂ and ψ := Λ_{T₁}(π^{T₂}) : T₂ → T₁;
---    their β and β⁻ at any model;
+--    their β and β⁻ (`βOfᵢ`, `βOfIᵢ` inside an index; checked only at
+--    the generic model, as parts of the cells; the top-level `βOf`,
+--    `βOfI` are provided but not checked);
 --  * the four cells φ;ψ ⇒ id, id ⇒ φ;ψ, ψ;φ ⇒ id, id ⇒ ψ;φ, each
 --    η⁻ ∗ Λ(α) ∗ η as in CaTTExp.Binder.LiftCompositeExamples, whose
 --    construction this generalises from one telescope to any;
@@ -23,7 +25,8 @@
 --    θ : g₁ ; φ ⇒ g₂, as  η⁻_{g₁;φ} ∗ Λ_{T₂}(α)  with α over the generic
 --    model, (g₁;φ);π² ⇒ g₁;(φ;π²) ⇒ g₁;π¹ ⇒ b₁ (associator, g₁ ◃ β_φ,
 --    β_{g₁}); the Λ on α declares g₂ as its target. This is the cell
---    over φ that CaTTExp.Binder.LiftNestedRepair builds by hand.
+--    over φ that CaTTExp.Binder.LiftNestedRepair builds by hand. Only
+--    exercised with W a variable (W an occurrence, `occW`, is untested).
 --
 -- Scope (what the construction assumes and does not check itself):
 --  * Δ's entries are read from T₁; the generic model is typed by

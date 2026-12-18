@@ -152,7 +152,7 @@ Fixed on the way: `unclose` put a nested occurrence's parameter arguments into i
 
 Not given: a mark judgment stated natively on closed syntax. The one used is the open kernel's, applied to unclosed terms. Its stability under substitution should follow from the open one's and `uTm-sub`, but that is not assembled here.
 
-## 4. Follow-up work (ledger S79; owned by the thread "Finish closed binders for BREP, FULL and SUB" (CLB) since 2026-12-18)
+## 4. Follow-up work (ledger S79; owned by CLB, "Finish closed binders for BREP, FULL and SUB", 2026-12-18; from the end of 2026-12-18 the open items (b′), (c′), (c″) are owned by CCB, "Build comparison cells for closed binders")
 
 1. **(a) Closed BREP in Agda: done 2026-12-17 (§3.4)**, generically for every binder signature, with BREP examples. Independent review passed with nits, fixed. Open within (a): `lift` for nested binders whose telescopes mention the former's arguments (done 2026-12-18 as item (e)).
 2. **(a′) Explicit targets: done 2026-12-18 (§3.5, end).** Positional declared targets in `Lift`. The ΓAB case is reached, and the comparison maps f, g are typed.

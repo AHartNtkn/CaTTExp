@@ -13,11 +13,11 @@
 --     S is touched, the source A is not); by construction it is built
 --     from the Λ-clause, the ∀-comparison, and K₁ for comp and for the
 --     identity.
---  3. The function's model guard: legs of the two closures at the same
---     model (X, id_X) give a cell; at different models the function
---     fails (no clause for a touched model yet). The second model used
---     here is ill-typed, so this tests only the guard of the function,
---     not an out-of-scope well-typed pair.
+--  3. Legs of the two closures U₁, U₂ at the same model (X, id_X) give a
+--     cell (β⁻_φ); legs of the two closures at two different models
+--     make the function fail (two closures at two models: not built;
+--     here also the entries var 1 / var 2 have no comparison). The
+--     second model used is ill-typed, so this tests only the function.
 --  4. The cone clause (legs at a touched model): over ΓA,
 --     U := ∀(Y, y : A → Y).Y and its legs at the models (S₁, g₁) and
 --     (S₂, g₂) (the two closures of instance 2). The translation
@@ -101,7 +101,7 @@ _ : isCell r2
 _ = refl
 
 ------------------------------------------------------------------------
--- 3. Legs of the two closures at different models: no clause.
+-- 3. Legs of two closures at two models: not built.
 
 legAt : C.Tm → C.Sub → C.Tm
 legAt (C.bnd (brep _ φ′ , p , _) y Δ ts) σ = C.bnd (brep kLeg φ′ , p , 0) y Δ (ts C.++ₛ σ)

@@ -13,11 +13,14 @@
 --   two closures of a ∀ (Φ = pt)   φ := Λ_{T₂}(π^{T₁})   (LiftForallCmp)
 --   two closures of a Λ            θ : g₁ ; φ ⇒ g₂        (LamClause)
 --   two legs at one model σ        β⁻_φ : π₁_σ ⇒ φ ; π₂_σ
---   legs of one ∀ T at models      the cone clause: BREP's cone rule
+--   legs of one ∀ T at models      the cone clause: the cone rule of
+--                                  Brep.args (the lax-general reading;
+--                                  the kernel's strong-morphism cone
+--                                  also needs θ inv, open with (c″))
 --     σ₁, σ₂ with every entry      cone_{σ₁,σ₂,h} : π_{σ₁} ; h_j ⇒ π_{σ₂},
 --     touched                      with model morphism h := the
 --                                  comparisons of the model's entries
---                                  (since 2026-12-19)
+--                                  (since 2026-12-18)
 --   anything else                  `fail`
 --
 -- The output is a *term*; nothing here is trusted. The examples

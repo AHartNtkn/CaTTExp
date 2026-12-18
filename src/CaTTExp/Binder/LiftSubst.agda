@@ -5,13 +5,14 @@
 -- For every binder signature 𝕊, with `uTm` the map from the closed
 -- binder syntax of CaTTExp.Binder.Lift back to 𝕊's open syntax:
 --
---   uTm-sub : LC σ → uTm (t [ σ ]tm) ≡ (uTm t) [ uSub σ ]tm
+--   uTm-sub′ : LC σ → uTm (t [ σ ]tm) ≡ (uTm t) [ uSub σ ]tm
 --
 -- for every closed-binder term t and every locally closed
 -- substitution σ (no bound variable of σ refers outside its own term;
 -- every substitution built from typed terms is, since no typing rule
 -- types a dangling `bvar`). Likewise for types, telescopes and
--- substitutions. This is the lemma §3.5 needs: if a closed term is
+-- substitutions (`uTy-sub`, `uTel-sub`, `uSub-∘`, stated with the
+-- hypothesis on the open side, LC (uSub σ); `uTm-sub` likewise). This is the lemma §3.5 needs: if a closed term is
 -- substituted and then unclosed, the result is the unclosed term
 -- substituted, so close-then-substitute and substitute-then-close have
 -- the same open form whenever unclose inverts closing.

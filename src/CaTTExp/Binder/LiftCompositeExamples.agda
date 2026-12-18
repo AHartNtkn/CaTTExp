@@ -24,7 +24,8 @@
 --  * g ; f ⇒ id_B and id_B ⇒ g ; f likewise (roles of A, B swapped).
 --  * Each closed composite unclosed is exactly the open composite on
 --    the open ∀ (where f and g are both the open Λ(π_X)), which is
---    itself well typed in BREP.
+--    itself well typed in BREP (checked in ΓA; it does not mention B,
+--    and its type in ΓAB is the same).
 --
 -- What makes the closed terms typable is that every closed former
 -- here declares the heads of the nested occurrences of its output
@@ -166,6 +167,9 @@ _ = refl
 _ : O.tyOf Open.Γm (Open.α (O.var 1) (O.var 2)) ∷ O.tyOf Open.Γm (Open.αI (O.var 1) (O.var 2)) ∷ []
     ≡ just (O.arr (Open.NX (O.var 1)) (Open.s0 (O.var 1) (O.var 2)) (Open.s4 (O.var 1) (O.var 2)))
     ∷ just (O.arr (Open.NX (O.var 1)) (Open.s4 (O.var 1) (O.var 2)) (Open.s0 (O.var 1) (O.var 2))) ∷ []
+_ = refl
+
+_ : O.tyOf ΓAB Open.cmp ≡ O.tyOf ΓA Open.cmp
 _ = refl
 
 ------------------------------------------------------------------------

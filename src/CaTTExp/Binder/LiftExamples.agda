@@ -304,8 +304,9 @@ _ = refl
 -- f : ℕ_A → ℕAB is Λ over (A, B) of ℕ_A's leg at the generic model,
 -- declaring ℕ_A for its weight and closing its ∀ again (so ℕAB);
 -- g : ℕAB → ℕ_A is Λ of ℕAB's leg, closing its weight again (a ⋆
--- placeholder entry) and declaring ℕ_A for its ∀. Both are typed. (That f ; g and g ; f are invertible
--- to the identities, by η, Λ on cells and β, is not built here.)
+-- placeholder entry) and declaring ℕ_A for its ∀. Both are typed. The
+-- comparison cells f ; g ⇒ id, id ⇒ f ; g (and for g ; f), by η, Λ on
+-- cells and β, are in CaTTExp.Binder.LiftCompositeExamples.
 
 -- ℕAB inside an index over (A, B): arguments P's entries 0 and 1.
 tgtℕAB : C.Tm

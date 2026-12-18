@@ -498,3 +498,5 @@ import CaTTExp.Binder.LiftFullExamples
 import CaTTExp.Binder.LiftSubExamples
 import CaTTExp.Binder.LiftNestedExamples
 import CaTTExp.Binder.LiftNestedRepair
+import CaTTExp.Binder.LiftForallCmp
+import CaTTExp.Binder.LiftForallCmpExamples

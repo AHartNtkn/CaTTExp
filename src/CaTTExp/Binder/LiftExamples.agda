@@ -226,12 +226,12 @@ _ : C.tyOf ΓA′ (closeIn ΓA (O.bnd (brep kLam pt) 0 badTel O.⟨⟩)) ≡ not
 _ = refl
 
 ------------------------------------------------------------------------
--- The re-closing obstruction (catt-aesthetic-audit.md §3.5). Over
+-- Minimal re-closure (catt-aesthetic-audit.md §3.5). Over
 -- ΓAB = (A, B : ⋆), close Λ g : A → ℕ_A over the whole context
--- (p = 2). Its type's ∀ is re-closed over (A, B), so it is NOT the
--- ∀ closed over (A) alone, although both unclose to the same open ∀.
--- So with re-closed targets, maps into ℕ_A closed over (A) come only
--- from Λ's whose parameter context is (A).
+-- (p = 2). The ∀ of its type is closed again over the prefix of
+-- (A, B) that its telescope needs, (A), so the type is A → ℕ_A with
+-- exactly the closed ℕ_A. (Until 2026-12-18 it was closed again over
+-- all of (A, B), giving the second closed form ℕAB below.)
 
 ΓAB : O.Ctx
 ΓAB = ΓA O.▸ O.⋆
@@ -239,17 +239,24 @@ _ = refl
 ΓAB′ : C.Ctx
 ΓAB′ = ΓA′ C.▸ C.⋆
 
+PAB : C.Ctx
+PAB = fromMaybe C.ε (liftTel₀ 2 C.ε ΓAB)
+
 lamAB : C.Tm
 lamAB = closeIn ΓAB lamA
 
-codOf : Maybe C.Ty → C.Tm
-codOf (just (C.arr _ _ u)) = u
-codOf _                    = C.var 0
+_ : C.tyOf ΓAB′ lamAB ≡ just (C.arr C.⋆ (C.var 0) ℕAᶜ)
+_ = refl
 
+-- A second closed form of the same open ∀: closed over (A, B), a
+-- parameter context larger than its telescope needs. Declared heads
+-- can name it. Close-then-substitute produces such pairs of closed
+-- forms of one open ∀ in general (§3.3, §3.5); a genuine instance,
+-- with both forms minimal, is in CaTTExp.Binder.LiftCompositeExamples.
 ℕAB : C.Tm
-ℕAB = codOf (C.tyOf ΓAB′ lamAB)
+ℕAB = C.bnd (brep kAll pt , 2 , 0) 0 (PAB C.⧺ fromMaybe C.ε (liftTel₀ 2 PAB TθA)) (vars 2)
 
-_ : C.tyOf ΓAB′ lamAB ≡ just (C.arr C.⋆ (C.var 0) ℕAB)
+_ : C.tyOf ΓAB′ ℕAB ≡ just C.⋆
 _ = refl
 
 _ : (ℕAB C.==Tm ℕAᶜ) ∷ (uTm ℕAB O.==Tm uTm ℕAᶜ) ∷ [] ≡ false ∷ true ∷ []
@@ -261,14 +268,14 @@ _ = refl
 -- alone, as its target (one tag entry after P). Its type is then
 -- A → ℕ_A with exactly the closed ℕ_A of the parameter example: the
 -- universal property of ℕ_A is reached from an occurrence whose
--- parameter context is larger than ℕ_A's.
+-- parameter context is larger than ℕ_A's. (With minimal re-closure
+-- this Λ would get the same type without the declaration. The
+-- comparison maps and cells, which do need declarations, are in
+-- CaTTExp.Binder.LiftCompositeExamples.)
 
 -- ℕ_A inside the index: its parameter argument is P's entry 0 (A).
 tgtℕA : C.Tm
 tgtℕA = withArgs ℕAᶜ (C.⟨⟩ C.,ₛ C.bvar 0 0)
-
-PAB : C.Ctx
-PAB = fromMaybe C.ε (liftTel₀ 2 C.ε ΓAB)
 
 -- Index: P = (A, B), one target, then Λ's telescope (own entries
 -- shifted past P and the target: lift at 3, A is entry 0).
@@ -295,48 +302,4 @@ badTgt = withArgs ℕAᶜ (C.⟨⟩ C.,ₛ C.bvar 0 2)
 _ : C.tyOf ΓAB′ (C.bnd (brep kLam pt , 2 , 1) 0
       (PAB C.⧺ (C.ε C.▸ C.arr C.⋆ badTgt badTgt) C.⧺ fromMaybe C.ε (liftTel₀ 3 C.ε lamTel)) (vars 2))
     ≡ nothing
-_ = refl
-
-------------------------------------------------------------------------
--- The comparison maps between close-then-substitute and
--- substitute-then-close (§3.5): over ΓAB, ℕ_A closed over (A) and the
--- same ∀ closed over (A, B) (`ℕAB` above, which unclosed is ℕ_A).
--- f : ℕ_A → ℕAB is Λ over (A, B) of ℕ_A's leg at the generic model,
--- declaring ℕ_A for its weight and closing its ∀ again (so ℕAB);
--- g : ℕAB → ℕ_A is Λ of ℕAB's leg, closing its weight again (a ⋆
--- placeholder entry) and declaring ℕ_A for its ∀. Both are typed. The
--- comparison cells f ; g ⇒ id, id ⇒ f ; g (and for g ; f), by η, Λ on
--- cells and β, are in CaTTExp.Binder.LiftCompositeExamples.
-
--- ℕAB inside an index over (A, B): arguments P's entries 0 and 1.
-tgtℕAB : C.Tm
-tgtℕAB = withArgs ℕAB (C.⟨⟩ C.,ₛ C.bvar 0 0 C.,ₛ C.bvar 0 1)
-
--- The leg of a closed ∀ (given by its index and parameter arguments)
--- at a model.
-legOf : C.Tm → C.Sub → C.Sub → C.Tm
-legOf (C.bnd (b , p , m) _ Δ _) ρ σ = C.bnd (brep kLeg pt , p , m) 0 Δ (ρ C.++ₛ σ)
-legOf t _ _ = t
-
--- Λ's telescope after P and the targets (k of them): Δ = (X, g : A → X),
--- the θ-tag, then W and the body (X is entry q, g entry q + 1).
-lamIdx : Nat → C.Tm → C.Tm → C.Ctx
-lamIdx q W c =
-  C.ε C.▸ C.⋆ C.▸ C.arr C.⋆ (C.bvar 0 0) (C.bvar 0 q) C.▸ C.arr C.⋆ (C.bvar 0 q) (C.bvar 0 q)
-      C.▸ C.arr C.⋆ W W C.▸ C.arr (C.arr C.⋆ W (C.bvar 0 q)) c c
-
-fAB : C.Tm
-fAB = C.bnd (brep kLam pt , 2 , 1) 0
-        (PAB C.⧺ (C.ε C.▸ C.arr C.⋆ tgtℕA tgtℕA) C.⧺ lamIdx 3 tgtℕA
-           (legOf ℕAᶜ (C.⟨⟩ C.,ₛ C.bvar 0 0) (C.⟨⟩ C.,ₛ C.bvar 0 3 C.,ₛ C.bvar 0 4)))
-        (vars 2)
-
-gAB : C.Tm
-gAB = C.bnd (brep kLam pt , 2 , 2) 0
-        (PAB C.⧺ (C.ε C.▸ C.⋆ C.▸ C.arr C.⋆ tgtℕA tgtℕA) C.⧺ lamIdx 4 tgtℕAB
-           (legOf ℕAB (C.⟨⟩ C.,ₛ C.bvar 0 0 C.,ₛ C.bvar 0 1) (C.⟨⟩ C.,ₛ C.bvar 0 4 C.,ₛ C.bvar 0 5)))
-        (vars 2)
-
-_ : C.tyOf ΓAB′ fAB ∷ C.tyOf ΓAB′ gAB ∷ []
-    ≡ just (C.arr C.⋆ ℕAᶜ ℕAB) ∷ just (C.arr C.⋆ ℕAB ℕAᶜ) ∷ []
 _ = refl

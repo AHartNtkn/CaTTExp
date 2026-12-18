@@ -30,8 +30,10 @@
 -- result type, which are 𝕊 syntax over P and b's arguments, are
 -- closed again (`lift`): P's variable j becomes argument j, b's
 -- argument i becomes argument p + i, and a nested binder occurrence
--- becomes a closed one with the same parameter context P, applied to
--- P's arguments.
+-- becomes a closed one whose parameter context is the shortest prefix
+-- of P containing its telescope's free variables (minimal closure,
+-- since 2026-12-18; before, all of P), applied to that prefix's
+-- arguments, unless a declared target says otherwise (below).
 --
 -- `lift` is partial: it fails (and the side condition of (b , p) then
 -- fails) on a nested occurrence whose telescope mentions anything other
@@ -173,7 +175,7 @@ reopen p m Δᶜ = ipTel 0 (S.fresh 0 p) p (p + m) (dropS (p + m) (uTel Δᶜ))
 -- are ignored: a closed ∀ T declares the head of T itself and of any
 -- former about T, such as the leg π_σ at an argument σ of b (σ is not
 -- an entry of the index, so the whole occurrence could not be
--- declared). An entry of type ⋆ says "close it again over P", as
+-- declared). An entry of type ⋆ says "close it again" (minimally), as
 -- does running out of entries. Argument telescopes are always closed
 -- again. That is how a former names the ∀ it is about, as coh names
 -- its type. Unlike coh's type, the declaration is not forced: unused
@@ -266,9 +268,10 @@ retarget _ b y ts′ = L.var 0
 -- own depth 0, so their own entries are shifted by p, after their
 -- copy of P.
 --
--- A nested occurrence bnd b′ y′ Δn tsn becomes bnd (b′ , p) y′
--- (Pᶜ ⧺ Δn′) (P's references ++ tsn′), with Δn′ lifted at its own
--- depth 0 (so it may mention only P and its own entries).
+-- A nested occurrence bnd b′ y′ Δn tsn becomes bnd (b′ , p′ , 0) y′
+-- (Pᶜ|p′ ⧺ Δn′) (references to P's first p′ entries ++ tsn′), with
+-- p′ = `need` Δn ≤ p and Δn′ lifted at its own depth 0 over p′ (so it
+-- may mention only P and its own entries).
 --
 -- coh's data are closed and head-free in every typable term (S69);
 -- they are copied when binder-free and make lift fail otherwise.
@@ -302,53 +305,69 @@ mutual
 -- the occurrences in its own arguments): `just t` says the next
 -- occurrence is written with t's head (`retarget`), and must reopen to
 -- the open occurrence; `nothing` says the next occurrence is closed
--- again over P.
+-- again (over the prefix of P it needs).
 TG : Set
 TG = List (Maybe L.Tm)
 
-module _ (p : Nat) (Pᶜ : L.Ctx) where
-  mutual
-    liftTy : Nat → TG → S.Ty → Maybe (L.Ty × TG)
-    liftTy d tg S.⋆           = just (L.⋆ , tg)
-    liftTy d tg (S.arr A t u) =
-      liftTy d tg A >>= λ { (A′ , tg₁) → liftTm d tg₁ t >>= λ { (t′ , tg₂) →
-      liftTm d tg₂ u >>= λ { (u′ , tg₃) → just (L.arr A′ t′ u′ , tg₃) } } }
+-- The parameters a nested telescope needs: the shortest prefix of P
+-- containing its free variables (1 + the largest, or 0). A nested
+-- occurrence is closed again over that prefix only (minimal closure),
+-- so that it is the same closed term wherever it is closed: inside an
+-- index, in a context entry's type (closed over its own prefix), or in
+-- an output type.
+maxL : List Nat → Nat
+maxL []       = 0
+maxL (x ∷ xs) = max (suc x) (maxL xs)
 
-    liftTm : Nat → TG → S.Tm → Maybe (L.Tm × TG)
-    liftTm d tg (S.var j)         = if j <ℕ p then just (L.bvar d j , tg) else nothing
-    liftTm d tg (S.bvar e k)      =
-      if e ==ℕ d then just (L.bvar e (p + k) , tg)
-      else (if e <ℕ d then just (L.bvar e k , tg) else nothing)
-    liftTm d tg (S.coh Γ A σ)     =
-      embTel Γ >>= λ Γ′ → embTy A >>= λ A′ → liftSub d tg σ >>= λ { (σ′ , tg′) → just (L.coh Γ′ A′ σ′ , tg′) }
-    liftTm d tg (S.cst k)         = just (L.cst k , tg)
-    liftTm d tg (S.bnd b y Δn ts) = use tg
-      where
-      reclose : TG → Maybe (L.Tm × TG)
-      reclose tg′ =
-        liftTel 0 [] Δn >>= λ { (Δ′ , _) → liftSub d tg′ ts >>= λ { (ts′ , tg″) →
-        just (L.bnd (b , p , 0) y (Pᶜ L.⧺ Δ′) (refsP d p L.++ₛ ts′) , tg″) } }
-      -- A declared head is used only at depth 0 (where P's entries
-      -- are 0 … p - 1), with the occurrence's own former, selector and
-      -- lifted arguments, and only if the result reopens to this
-      -- occurrence; otherwise lift fails.
-      use : TG → Maybe (L.Tm × TG)
-      use []              = reclose []
-      use (nothing ∷ tg′) = reclose tg′
-      use (just t ∷ tg′)  =
-        liftSub d tg′ ts >>= λ { (ts′ , tg″) →
-        if (d ==ℕ 0) ∧ (S.bnd b y Δn ts S.==Tm reopenTm p (retarget t b y ts′))
-        then just (retarget t b y ts′ , tg″) else nothing }
+need : S.Ctx → Nat
+need Δn = maxL (S.fvTel Δn)
 
-    liftTel : Nat → TG → S.Ctx → Maybe (L.Ctx × TG)
-    liftTel d tg S.ε             = just (L.ε , tg)
-    liftTel d tg (Δ S.▸[ ms ] A) =
-      liftTel d tg Δ >>= λ { (Δ′ , tg₁) → liftTy d tg₁ A >>= λ { (A′ , tg₂) → just (Δ′ L.▸[ ms ] A′ , tg₂) } }
+mutual
+  liftTy : Nat → L.Ctx → Nat → TG → S.Ty → Maybe (L.Ty × TG)
+  liftTy p Pᶜ d tg S.⋆           = just (L.⋆ , tg)
+  liftTy p Pᶜ d tg (S.arr A t u) =
+    liftTy p Pᶜ d tg A >>= λ { (A′ , tg₁) → liftTm p Pᶜ d tg₁ t >>= λ { (t′ , tg₂) →
+    liftTm p Pᶜ d tg₂ u >>= λ { (u′ , tg₃) → just (L.arr A′ t′ u′ , tg₃) } } }
 
-    liftSub : Nat → TG → S.Sub → Maybe (L.Sub × TG)
-    liftSub d tg S.⟨⟩       = just (L.⟨⟩ , tg)
-    liftSub d tg (σ S.,ₛ t) =
-      liftSub d tg σ >>= λ { (σ′ , tg₁) → liftTm d tg₁ t >>= λ { (t′ , tg₂) → just (σ′ L.,ₛ t′ , tg₂) } }
+  liftTm : Nat → L.Ctx → Nat → TG → S.Tm → Maybe (L.Tm × TG)
+  liftTm p Pᶜ d tg (S.var j)         = if j <ℕ p then just (L.bvar d j , tg) else nothing
+  liftTm p Pᶜ d tg (S.bvar e k)      =
+    if e ==ℕ d then just (L.bvar e (p + k) , tg)
+    else (if e <ℕ d then just (L.bvar e k , tg) else nothing)
+  liftTm p Pᶜ d tg (S.coh Γ A σ)     =
+    embTel Γ >>= λ Γ′ → embTy A >>= λ A′ → liftSub p Pᶜ d tg σ >>= λ { (σ′ , tg′) → just (L.coh Γ′ A′ σ′ , tg′) }
+  liftTm p Pᶜ d tg (S.cst k)         = just (L.cst k , tg)
+  liftTm p Pᶜ d tg (S.bnd b y Δn ts) = use tg
+    where
+    -- closed again over the prefix of P its telescope needs
+    p′ : Nat
+    p′ = need Δn
+    reclose : TG → Maybe (L.Tm × TG)
+    reclose tg′ =
+      (if p′ ≤ℕ p then just tt else nothing) >>= λ _ →
+      liftTel p′ (takeL p′ Pᶜ) 0 [] Δn >>= λ { (Δ′ , _) → liftSub p Pᶜ d tg′ ts >>= λ { (ts′ , tg″) →
+      just (L.bnd (b , p′ , 0) y (takeL p′ Pᶜ L.⧺ Δ′) (refsP d p′ L.++ₛ ts′) , tg″) } }
+    -- A declared head is used only at depth 0 (where P's entries
+    -- are 0 … p - 1), with the occurrence's own former, selector and
+    -- lifted arguments, and only if the result reopens to this
+    -- occurrence; otherwise lift fails.
+    use : TG → Maybe (L.Tm × TG)
+    use []              = reclose []
+    use (nothing ∷ tg′) = reclose tg′
+    use (just t ∷ tg′)  =
+      liftSub p Pᶜ d tg′ ts >>= λ { (ts′ , tg″) →
+      if (d ==ℕ 0) ∧ (S.bnd b y Δn ts S.==Tm reopenTm p (retarget t b y ts′))
+      then just (retarget t b y ts′ , tg″) else nothing }
+
+  liftTel : Nat → L.Ctx → Nat → TG → S.Ctx → Maybe (L.Ctx × TG)
+  liftTel p Pᶜ d tg S.ε             = just (L.ε , tg)
+  liftTel p Pᶜ d tg (Δ S.▸[ ms ] A) =
+    liftTel p Pᶜ d tg Δ >>= λ { (Δ′ , tg₁) → liftTy p Pᶜ d tg₁ A >>= λ { (A′ , tg₂) → just (Δ′ L.▸[ ms ] A′ , tg₂) } }
+
+  liftSub : Nat → L.Ctx → Nat → TG → S.Sub → Maybe (L.Sub × TG)
+  liftSub p Pᶜ d tg S.⟨⟩       = just (L.⟨⟩ , tg)
+  liftSub p Pᶜ d tg (σ S.,ₛ t) =
+    liftSub p Pᶜ d tg σ >>= λ { (σ′ , tg₁) → liftTm p Pᶜ d tg₁ t >>= λ { (t′ , tg₂) → just (σ′ L.,ₛ t′ , tg₂) } }
 
 -- Closing with no targets.
 liftTel₀ : Nat → L.Ctx → S.Ctx → Maybe L.Ctx

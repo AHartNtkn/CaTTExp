@@ -493,3 +493,6 @@ import CaTTExp.Binder.Lift
 import CaTTExp.Binder.LiftExamples
 import CaTTExp.Binder.LiftSubst
 import CaTTExp.Binder.LiftCompositeExamples
+import CaTTExp.Binder.LiftClose
+import CaTTExp.Binder.LiftFullExamples
+import CaTTExp.Binder.LiftSubExamples

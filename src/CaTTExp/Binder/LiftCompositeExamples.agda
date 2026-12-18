@@ -1,38 +1,41 @@
 ------------------------------------------------------------------------
 -- The comparison cells between close-then-substitute and
 -- substitute-then-close (ledger S79 (c), notes/catt-aesthetic-audit.md
--- §3.5), built and checked by the certified checkers of BREP and of
--- its closed-binder signature `liftSig` (CaTTExp.Binder.Lift). Every
+-- §3.3, §3.5), built and checked by the certified checkers of BREP and
+-- of its closed-binder signature `liftSig` (CaTTExp.Binder.Lift). Every
 -- statement is `refl`.
 --
--- Over ΓAB = (A, B : ⋆), let A := ℕ_A = ∀(X, g : A → X).X closed over
--- (A), and B := the same ∀ closed over (A, B) (`ℕAB` of
--- CaTTExp.Binder.LiftExamples). Both unclose to the same open ∀. The
--- comparison maps of LiftExamples are f := Λ_B(π_A) : A → B and
--- g := Λ_A(π_B) : B → A (Λ of the other one's leg at the generic
--- model; each declares the ∀ it is about, §3.5).
+-- The instance. Over (A, B : ⋆) take the open ∀
+--   S := ∀(X, g : A → X, k : B → X). X,
+-- closed (minimally) over (A, B): S_{A,B}. Substitute B := A:
+--   close-then-substitute   Sc  := S_{A,B}[A, A]           (P = (A, B))
+--   substitute-then-close   S′c := ∀(X, g k : A → X).X closed over (A)
+-- Both are typed over ΓA = (A : ⋆), they are different closed terms,
+-- and they unclose to the same open ∀ (checked below, together with
+-- the fact that they really are the two orders of closing and
+-- substituting).
 --
 -- Checked here:
---  * f ; g ⇒ id_A and id_A ⇒ f ; g are well typed, as
---      η⁻_{f;g} ∗ Λ(α) ∗ η_{id}     and     η⁻_{id} ∗ Λ(α⁻) ∗ η_{f;g},
---    with α the body cell, over the generic model (X, x) of Δ,
---      (f;g);π^A ⇒ f;(g;π^A) ⇒ f;π^B ⇒ π^A ⇒ id;π^A
---    (associator, f ◃ β_g, β_f, left unitor⁻) and α⁻ its reverse
---    (left unitor, β⁻_f, f ◃ β⁻_g, associator⁻). ∗ is vertical
---    composition (the coherence rwT 1 0), Λ(α) is BREP's Λ on a 2-cell
---    body.
---  * g ; f ⇒ id_B and id_B ⇒ g ; f likewise (roles of A, B swapped).
---  * Each closed composite unclosed is exactly the open composite on
---    the open ∀ (where f and g are both the open Λ(π_X)), which is
---    itself well typed in BREP (checked in ΓA; it does not mention B,
---    and its type in ΓAB is the same).
+--  * the comparison maps f := Λ_{S′c}(π^{Sc}) : Sc → S′c and
+--    g := Λ_{Sc}(π^{S′c}) : S′c → Sc (Λ of the other one's leg at the
+--    generic model; each declares the ∀ it is about, §3.5);
+--  * f ; g ⇒ id and id ⇒ f ; g at Sc, and g ; f ⇒ id and id ⇒ g ; f at
+--    S′c, as  η⁻_{f;g} ∗ Λ(α) ∗ η_{id}  and  η⁻_{id} ∗ Λ(α⁻) ∗ η_{f;g},
+--    with α the body cell over the generic model (X, x, y) of Δ,
+--      (f;g);π ⇒ f;(g;π) ⇒ f;π′ ⇒ π ⇒ id;π
+--    (associator, f ◃ β_g, β_f, left unitor⁻) and α⁻ its reverse. ∗ is
+--    vertical composition (the coherence rwT 1 0); Λ(α) is BREP's Λ on
+--    a 2-cell body;
+--  * each closed composite unclosed is exactly the open composite on
+--    the open ∀ (where f and g are both the open Λ(π)), which BREP
+--    types.
 --
--- What makes the closed terms typable is that every closed former
--- here declares the heads of the nested occurrences of its output
--- (CaTTExp.Binder.Lift, "Declared targets"). In particular β_g's
--- output contains the leg π^A_σ at β's own argument σ: its head (the
--- index of ℕ_A and its parameter A) is declared, and lift writes the
--- leg with that head and the lifted argument σ.
+-- What makes the closed terms typable is that the closed formers
+-- declare the heads of the nested occurrences of their outputs
+-- (CaTTExp.Binder.Lift, "Declared targets"). β_g's output contains the
+-- leg π_σ at β's own argument σ: its head (the index of S_{A,B} with
+-- parameters A, A) is declared, and lift writes the leg with that head
+-- and the lifted σ.
 --
 -- What "≅" means here. The composites are cells in both directions,
 -- each a vertical composite of cells that come in inverse pairs: η/η⁻
@@ -55,14 +58,15 @@ module CaTTExp.Binder.LiftCompositeExamples where
 open import CaTTExp.Binder.Signature
 import CaTTExp.Binder.Lift as Lift
 open Lift BE.𝕊 using (liftSig; uTm; fromMaybe)
+open import CaTTExp.Binder.LiftClose BE.𝕊 using () renaming (closeIn to closeIn′)
 
 open BrepConstruction BE.NK BF (λ _ _ → true) (λ { BE.⊤c BE.⊤c _ → refl }) _==BF_ ==BF-sound
        (λ x → x) (λ _ → true) coneShape (limSrcO (λ x → x) limBF)
   using (comp; tag)
 
 ------------------------------------------------------------------------
--- The open construction, on ℕ_A over ΓA = (A : ⋆). Here f = g is the
--- open Λ(π_X) : ℕ_A → ℕ_A.
+-- The open construction, on S′ = ∀(X, g k : A → X).X over
+-- ΓA = (A : ⋆). Here f = g is the open Λ(π_X) : S′ → S′.
 
 module Open where
   open O
@@ -74,28 +78,42 @@ module Open where
   lwh : Tm → Tm → Tm → Ty → Tm
   lwh h x c C = Cy.lwT 0 1 h x c C
 
-  πat : Tm → Tm → Tm
-  πat x y = bnd (brep kLeg pt) 0 TθA (⟨⟩ ,ₛ x ,ₛ y)
+  -- S over (A, B) (var 0, var 1), and S′ = S[B := A] over (A).
+  TθS TθS′ : Ctx
+  TθS  = ε ▸ ⋆ ▸ arr ⋆ (var 0) (bvar 0 0) ▸ arr ⋆ (var 1) (bvar 0 0) ▸ tag ⋆ (bvar 0 0)
+  TθS′ = ε ▸ ⋆ ▸ arr ⋆ (var 0) (bvar 0 0) ▸ arr ⋆ (var 0) (bvar 0 0) ▸ tag ⋆ (bvar 0 0)
+
+  S S′ : Tm
+  S  = bnd (brep kAll pt) 0 TθS ⟨⟩
+  S′ = bnd (brep kAll pt) 0 TθS′ ⟨⟩
+
+  πat : Tm → Tm → Tm → Tm
+  πat x y z = bnd (brep kLeg pt) 0 TθS′ (⟨⟩ ,ₛ x ,ₛ y ,ₛ z)
+
+  X0 X1 X2 : Tm
+  X0 = bvar 0 0
+  X1 = bvar 0 1
+  X2 = bvar 0 2
 
   fTel : Ctx
-  fTel = TθA ▸ tag ⋆ ℕA ▸ tag (arr ⋆ ℕA (bvar 0 0)) (πat (bvar 0 0) (bvar 0 1))
+  fTel = TθS′ ▸ tag ⋆ S′ ▸ tag (arr ⋆ S′ X0) (πat X0 X1 X2)
 
   f : Tm
   f = bnd (brep kLam pt) 0 fTel ⟨⟩
 
-  βat βIat : Tm → Tm → Tm
-  βat  x y = bnd (brep kBeta pt) 0 fTel (⟨⟩ ,ₛ x ,ₛ y)
-  βIat x y = bnd (brep kBetaI pt) 0 fTel (⟨⟩ ,ₛ x ,ₛ y)
+  βat βIat : Tm → Tm → Tm → Tm
+  βat  x y z = bnd (brep kBeta pt) 0 fTel (⟨⟩ ,ₛ x ,ₛ y ,ₛ z)
+  βIat x y z = bnd (brep kBetaI pt) 0 fTel (⟨⟩ ,ₛ x ,ₛ y ,ₛ z)
 
   NN : Ty
-  NN = arr ⋆ ℕA ℕA
+  NN = arr ⋆ S′ S′
 
   NX : Tm → Ty
-  NX x = arr ⋆ ℕA x
+  NX x = arr ⋆ S′ x
 
   fg idN : Tm
-  fg  = comp f NN ℕA f
-  idN = coh (ε ▸ ⋆) (arr ⋆ (var 0) (var 0)) (⟨⟩ ,ₛ ℕA)
+  fg  = comp f NN S′ f
+  idN = coh (ε ▸ ⋆) (arr ⋆ (var 0) (var 0)) (⟨⟩ ,ₛ S′)
 
   Ps3 Ps1 : Ctx
   Ps3 = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ ⋆ ▸ arr ⋆ (var 1) (var 3) ▸ ⋆ ▸ arr ⋆ (var 3) (var 5)
@@ -114,67 +132,64 @@ module Open where
   lu  x y h = coh Ps1 (arr (arr ⋆ (var 0) (var 1)) idf (var 2)) (⟨⟩ ,ₛ x ,ₛ y ,ₛ h)
   luI x y h = coh Ps1 (arr (arr ⋆ (var 0) (var 1)) (var 2) idf) (⟨⟩ ,ₛ x ,ₛ y ,ₛ h)
 
-  s0 s1 s2 s4 : Tm → Tm → Tm
-  s0 x y = comp fg NN x (πat x y)
-  s1 x y = comp f NN x (comp f NN x (πat x y))
-  s2 x y = comp f NN x (πat x y)
-  s4 x y = comp idN NN x (πat x y)
+  module At (x y z : Tm) where
+    π s0 s1 s2 s4 : Tm
+    π  = πat x y z
+    s0 = comp fg NN x π
+    s1 = comp f NN x (comp f NN x π)
+    s2 = comp f NN x π
+    s4 = comp idN NN x π
 
-  α αI : Tm → Tm → Tm
-  α x y =
-    let b1 = assoc (⟨⟩ ,ₛ ℕA ,ₛ ℕA ,ₛ f ,ₛ ℕA ,ₛ f ,ₛ x ,ₛ πat x y)
-        b2 = lwh f ℕA (βat x y) (arr (NX x) (comp f NN x (πat x y)) (πat x y))
-        c12  = vc b1 (arr (NX x) (s0 x y) (s1 x y)) (s2 x y) b2
-        c123 = vc c12 (arr (NX x) (s0 x y) (s2 x y)) (πat x y) (βat x y)
-    in vc c123 (arr (NX x) (s0 x y) (πat x y)) (s4 x y) (luI ℕA x (πat x y))
-  αI x y =
-    let b3 = lwh f ℕA (βIat x y) (arr (NX x) (πat x y) (comp f NN x (πat x y)))
-        b4 = assocI (⟨⟩ ,ₛ ℕA ,ₛ ℕA ,ₛ f ,ₛ ℕA ,ₛ f ,ₛ x ,ₛ πat x y)
-        c12  = vc (lu ℕA x (πat x y)) (arr (NX x) (s4 x y) (πat x y)) (s2 x y) (βIat x y)
-        c123 = vc c12 (arr (NX x) (s4 x y) (s2 x y)) (s1 x y) b3
-    in vc c123 (arr (NX x) (s4 x y) (s1 x y)) (s0 x y) b4
+    α αI : Tm
+    α =
+      let b1 = assoc (⟨⟩ ,ₛ S′ ,ₛ S′ ,ₛ f ,ₛ S′ ,ₛ f ,ₛ x ,ₛ π)
+          b2 = lwh f S′ (βat x y z) (arr (NX x) (comp f NN x π) π)
+          c12  = vc b1 (arr (NX x) s0 s1) s2 b2
+          c123 = vc c12 (arr (NX x) s0 s2) π (βat x y z)
+      in vc c123 (arr (NX x) s0 π) s4 (luI S′ x π)
+    αI =
+      let b3 = lwh f S′ (βIat x y z) (arr (NX x) π (comp f NN x π))
+          b4 = assocI (⟨⟩ ,ₛ S′ ,ₛ S′ ,ₛ f ,ₛ S′ ,ₛ f ,ₛ x ,ₛ π)
+          c12  = vc (lu S′ x π) (arr (NX x) s4 π) s2 (βIat x y z)
+          c123 = vc c12 (arr (NX x) s4 s2) s1 b3
+      in vc c123 (arr (NX x) s4 s1) s0 b4
 
-  -- Λ over the generic model (X, x) = (bvar 0 0, bvar 0 1).
+  module G = At X0 X1 X2
+
+  -- Λ over the generic model.
   lamOn : Ty → Tm → Tm
-  lamOn A t = bnd (brep kLam pt) 0 (TθA ▸ tag ⋆ ℕA ▸ tag A t) ⟨⟩
-
-  Xg Yg : Tm
-  Xg = bvar 0 0
-  Yg = bvar 0 1
+  lamOn A t = bnd (brep kLam pt) 0 (TθS′ ▸ tag ⋆ S′ ▸ tag A t) ⟨⟩
 
   L0 L4 lamα lamαI : Tm
-  L0    = lamOn (NX Xg) (s0 Xg Yg)
-  L4    = lamOn (NX Xg) (s4 Xg Yg)
-  lamα  = lamOn (arr (NX Xg) (s0 Xg Yg) (s4 Xg Yg)) (α Xg Yg)
-  lamαI = lamOn (arr (NX Xg) (s4 Xg Yg) (s0 Xg Yg)) (αI Xg Yg)
+  L0    = lamOn (NX X0) G.s0
+  L4    = lamOn (NX X0) G.s4
+  lamα  = lamOn (arr (NX X0) G.s0 G.s4) G.α
+  lamαI = lamOn (arr (NX X0) G.s4 G.s0) G.αI
 
   etaAt : Kind → Tm → Tm
-  etaAt k h = bnd (brep k pt) 0 (TθA ▸ tag ⋆ ℕA ▸ tag NN h) ⟨⟩
+  etaAt k h = bnd (brep k pt) 0 (TθS′ ▸ tag ⋆ S′ ▸ tag NN h) ⟨⟩
 
   cmp cmpI : Tm
   cmp  = vc (vc (etaAt kEtaI fg) (arr NN fg L0) L4 lamα) (arr NN fg L4) idN (etaAt kEta idN)
   cmpI = vc (vc (etaAt kEtaI idN) (arr NN idN L4) L0 lamαI) (arr NN idN L0) fg (etaAt kEta fg)
 
-  -- The body cells, at a model in context (the generic model, opened).
+  -- A model in context, for the body cells.
   Γm : Ctx
-  Γm = ΓA ▸ ⋆ ▸ arr ⋆ (var 0) (var 1)
+  Γm = ΓA ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ arr ⋆ (var 0) (var 1)
+
+  module M = At (var 1) (var 2) (var 3)
 
 -- The open composites are typed, at the expected types.
 _ : O.tyOf ΓA Open.cmp ∷ O.tyOf ΓA Open.cmpI ∷ []
     ≡ just (O.arr Open.NN Open.fg Open.idN) ∷ just (O.arr Open.NN Open.idN Open.fg) ∷ []
 _ = refl
 
-_ : O.tyOf Open.Γm (Open.α (O.var 1) (O.var 2)) ∷ O.tyOf Open.Γm (Open.αI (O.var 1) (O.var 2)) ∷ []
-    ≡ just (O.arr (Open.NX (O.var 1)) (Open.s0 (O.var 1) (O.var 2)) (Open.s4 (O.var 1) (O.var 2)))
-    ∷ just (O.arr (Open.NX (O.var 1)) (Open.s4 (O.var 1) (O.var 2)) (Open.s0 (O.var 1) (O.var 2))) ∷ []
-_ = refl
-
-_ : O.tyOf ΓAB Open.cmp ≡ O.tyOf ΓA Open.cmp
+_ : O.tyOf Open.Γm Open.M.α ∷ O.tyOf Open.Γm Open.M.αI ∷ []
+    ≡ just (O.arr (Open.NX (O.var 1)) Open.M.s0 Open.M.s4) ∷ just (O.arr (Open.NX (O.var 1)) Open.M.s4 Open.M.s0) ∷ []
 _ = refl
 
 ------------------------------------------------------------------------
--- The closed construction, over ΓAB, every former with parameter
--- context P = (A, B) and declared heads.
+-- The closed construction, over ΓA.
 
 module Closed where
   open C
@@ -192,71 +207,77 @@ module Closed where
   tg : Ty → Tm → Ty
   tg A t = arr A t t
 
-  ty2 : Tm → Maybe Ty
-  ty2 = tyOf ΓAB′
+  ty1 : Tm → Maybe Ty
+  ty1 = tyOf ΓA′
 
-  -- The two closed ∀s and the comparison maps of LiftExamples.
-  Ac Bc fc gc : Tm
-  Ac = ℕAᶜ
-  Bc = ℕAB
-  fc = fAB
-  gc = gAB
+  -- P = (A), as an index prefix; S's own index has P = (A, B).
+  PA : Ctx
+  PA = ε ▸ ⋆
 
-  -- A top-level term inside an index: its parameter arguments var j
-  -- become P's entries bvar 0 j (closed indices contain no var).
-  P2 : Sub
-  P2 = ⟨⟩ ,ₛ bvar 0 0 ,ₛ bvar 0 1
+  P1 : Sub
+  P1 = ⟨⟩ ,ₛ bvar 0 0
 
+  -- The bound part (X at entry q, x y : A → X, θ-tag X), A = entry 0.
+  Tθq : Nat → Ctx
+  Tθq q = ε ▸ ⋆ ▸ arr ⋆ (bvar 0 0) (bvar 0 q) ▸ arr ⋆ (bvar 0 0) (bvar 0 q) ▸ tg ⋆ (bvar 0 q)
+
+  -- S's index over (A, B), and the two closed forms.
+  idxS idxS′ : Ctx
+  idxS  = PAB ⧺ (ε ▸ ⋆ ▸ arr ⋆ (bvar 0 0) (bvar 0 2) ▸ arr ⋆ (bvar 0 1) (bvar 0 2) ▸ tg ⋆ (bvar 0 2))
+  idxS′ = PA ⧺ Tθq 1
+
+  Sc S′c : Tm
+  Sc  = bnd (brep kAll pt , 2 , 0) 0 idxS  (⟨⟩ ,ₛ var 0 ,ₛ var 0)
+  S′c = bnd (brep kAll pt , 1 , 0) 0 idxS′ (⟨⟩ ,ₛ var 0)
+
+  -- A top-level term inside an index over P = (A).
   iTm : Tm → Tm
-  iTm t = t [ P2 ]tm
+  iTm t = t [ P1 ]tm
 
   iTy : Ty → Ty
-  iTy A = A [ P2 ]ty
+  iTy A = A [ P1 ]ty
 
-  -- The tag entry declaring a top-level term as a target (its type
-  -- computed by the checker).
   tgtsE : List Tm → Ctx
   tgtsE = go ε
     where
     go : Ctx → List Tm → Ctx
     go Δ []       = Δ
-    go Δ (t ∷ ts) = go (Δ ▸ tg (iTy (fromMaybe ⋆ (ty2 t))) (iTm t)) ts
+    go Δ (t ∷ ts) = go (Δ ▸ tg (iTy (fromMaybe ⋆ (ty1 t))) (iTm t)) ts
 
   lenL : List Tm → Nat
   lenL []       = 0
   lenL (_ ∷ ts) = suc (lenL ts)
 
-  -- The bound part (X at entry q, x : A → X) and its θ-tag.
-  Tθq : Nat → Ctx
-  Tθq q = ε ▸ ⋆ ▸ arr ⋆ (bvar 0 0) (bvar 0 q) ▸ tg ⋆ (bvar 0 q)
-
-  -- A BREP former at pt over P = (A, B), with declared targets ts and
-  -- body entries (given the offset of the bound part), at top level
-  -- and inside an index.
+  -- A BREP former at pt over P = (A), with declared targets and body
+  -- entries, at top level and inside an index.
   occ occI : Kind → List Tm → (Nat → Ctx) → Sub → Tm
-  occ  k ts body args = bnd (brep k pt , 2 , lenL ts) 0 (PAB ⧺ tgtsE ts ⧺ body (2 + lenL ts)) (vars 2 ++ₛ args)
-  occI k ts body args = bnd (brep k pt , 2 , lenL ts) 0 (PAB ⧺ tgtsE ts ⧺ body (2 + lenL ts)) (P2 ++ₛ args)
+  occ  k ts body args = bnd (brep k pt , 1 , lenL ts) 0 (PA ⧺ tgtsE ts ⧺ body (1 + lenL ts)) ((⟨⟩ ,ₛ var 0) ++ₛ args)
+  occI k ts body args = bnd (brep k pt , 1 , lenL ts) 0 (PA ⧺ tgtsE ts ⧺ body (1 + lenL ts)) (P1 ++ₛ args)
 
-  -- The legs of A and B at a model, inside an index.
-  legA legB : Tm → Tm → Tm
-  legA x y = legOf ℕAᶜ (⟨⟩ ,ₛ bvar 0 0) (⟨⟩ ,ₛ x ,ₛ y)
-  legB x y = legOf ℕAB P2 (⟨⟩ ,ₛ x ,ₛ y)
+  -- The legs at a model, inside an index.
+  legS legS′ : Tm → Tm → Tm → Tm
+  legS  x y z = bnd (brep kLeg pt , 2 , 0) 0 idxS  (⟨⟩ ,ₛ bvar 0 0 ,ₛ bvar 0 0 ,ₛ x ,ₛ y ,ₛ z)
+  legS′ x y z = bnd (brep kLeg pt , 1 , 0) 0 idxS′ (⟨⟩ ,ₛ bvar 0 0 ,ₛ x ,ₛ y ,ₛ z)
 
-  -- f's and g's Λ entries after the targets.
-  fBody gBody : Nat → Ctx
-  fBody q = Tθq q ▸ tg ⋆ (iTm Ac) ▸ tg (arr ⋆ (iTm Ac) (bvar 0 q)) (legA (bvar 0 q) (bvar 0 (suc q)))
-  gBody q = Tθq q ▸ tg ⋆ (iTm Bc) ▸ tg (arr ⋆ (iTm Bc) (bvar 0 q)) (legB (bvar 0 q) (bvar 0 (suc q)))
+  -- Λ entries after the targets: weight W, body the leg at the generic model.
+  lamOfLeg : Tm → (Tm → Tm → Tm → Tm) → Nat → Ctx
+  lamOfLeg W l q = Tθq q ▸ tg ⋆ (iTm W) ▸ tg (arr ⋆ (iTm W) (bvar 0 q)) (l (bvar 0 q) (bvar 0 (suc q)) (bvar 0 (suc (suc q))))
+
+  -- The comparison maps.
+  fc gc : Tm
+  fc = occ kLam (Sc ∷ S′c ∷ []) (lamOfLeg Sc legS) ⟨⟩
+  gc = occ kLam (S′c ∷ Sc ∷ []) (lamOfLeg S′c legS′) ⟨⟩
 
   -- β, β⁻ for f and g at a model, inside an index. β_g's output is
-  -- g ; π^A_σ ⇒ π^B_σ; its nested occurrences, in order, are the
-  -- weight (twice), the ∀, g, the leg π^A_σ and the leg π^B_σ; β⁻
-  -- puts the target π^B_σ second. The legs are declared by their
-  -- heads (ℕ_A, ℕ_AB) and get β's own argument σ.
-  βg βgI βf βfI : Tm → Tm → Tm
-  βg  x y = occI kBeta  (Bc ∷ Bc ∷ Ac ∷ gc ∷ Ac ∷ Bc ∷ []) gBody (⟨⟩ ,ₛ x ,ₛ y)
-  βgI x y = occI kBetaI (Bc ∷ Bc ∷ Bc ∷ Ac ∷ gc ∷ Ac ∷ []) gBody (⟨⟩ ,ₛ x ,ₛ y)
-  βf  x y = occI kBeta  (Ac ∷ Ac ∷ Bc ∷ fc ∷ Bc ∷ Ac ∷ []) fBody (⟨⟩ ,ₛ x ,ₛ y)
-  βfI x y = occI kBetaI (Ac ∷ Ac ∷ Ac ∷ Bc ∷ fc ∷ Bc ∷ []) fBody (⟨⟩ ,ₛ x ,ₛ y)
+  -- g ; π^{Sc}_σ ⇒ π^{S′c}_σ; its nested occurrences, in order, are the
+  -- weight (twice), the ∀, g, the leg π^{Sc}_σ and the leg π^{S′c}_σ;
+  -- β⁻ puts the last one second. The legs are declared by their heads
+  -- (Sc, S′c: an index with parameters) and get β's own argument σ.
+  βg βgI βf βfI : Tm → Tm → Tm → Tm
+  βg  x y z = occI kBeta  (S′c ∷ S′c ∷ Sc ∷ gc ∷ Sc ∷ S′c ∷ []) (lamOfLeg S′c legS′) (⟨⟩ ,ₛ x ,ₛ y ,ₛ z)
+  βgI x y z = occI kBetaI (S′c ∷ S′c ∷ S′c ∷ Sc ∷ gc ∷ Sc ∷ []) (lamOfLeg S′c legS′) (⟨⟩ ,ₛ x ,ₛ y ,ₛ z)
+  βf  x y z = occI kBeta  (Sc ∷ Sc ∷ S′c ∷ fc ∷ S′c ∷ Sc ∷ []) (lamOfLeg Sc legS) (⟨⟩ ,ₛ x ,ₛ y ,ₛ z)
+  βfI x y z = occI kBetaI (Sc ∷ Sc ∷ Sc ∷ S′c ∷ fc ∷ S′c ∷ []) (lamOfLeg Sc legS) (⟨⟩ ,ₛ x ,ₛ y ,ₛ z)
 
   -- Coherences.
   Ps3 Ps1 : Ctx
@@ -282,8 +303,8 @@ module Closed where
   record Side : Set where
     field
       Wc Vc hc kc       : Tm
-      βk βkI βh βhI     : Tm → Tm → Tm
-      lW lV             : Tm → Tm → Tm
+      βk βkI βh βhI     : Tm → Tm → Tm → Tm
+      lW lV             : Tm → Tm → Tm → Tm
 
   module OnSide (sd : Side) where
     open Side sd
@@ -299,15 +320,16 @@ module Closed where
 
     -- The body cell at the generic model (X at entry q), inside an index.
     module Bq (q : Nat) where
-      Wi Vi hi ki x y πW πV : Tm
+      Wi Vi hi ki x y z πW πV : Tm
       Wi = iTm Wc
       Vi = iTm Vc
       hi = iTm hc
       ki = iTm kc
       x  = bvar 0 q
       y  = bvar 0 (suc q)
-      πW = lW x y
-      πV = lV x y
+      z  = bvar 0 (suc (suc q))
+      πW = lW x y z
+      πV = lV x y z
 
       NX : Ty
       NX = arr ⋆ Wi x
@@ -321,14 +343,14 @@ module Closed where
       α αI : Tm
       α =
         let b1 = assoc (⟨⟩ ,ₛ Wi ,ₛ Vi ,ₛ hi ,ₛ Wi ,ₛ ki ,ₛ x ,ₛ πW)
-            b2 = lwh hi Wi (βk x y) (arr (arr ⋆ Vi x) (cmpC ki (arr ⋆ Vi Wi) x πW) πV)
+            b2 = lwh hi Wi (βk x y z) (arr (arr ⋆ Vi x) (cmpC ki (arr ⋆ Vi Wi) x πW) πV)
             c12  = vc b1 (arr NX s0 s1) s2 b2
-            c123 = vc c12 (arr NX s0 s2) πW (βh x y)
+            c123 = vc c12 (arr NX s0 s2) πW (βh x y z)
         in vc c123 (arr NX s0 πW) s4 (luI Wi x πW)
       αI =
-        let b3 = lwh hi Wi (βkI x y) (arr (arr ⋆ Vi x) πV (cmpC ki (arr ⋆ Vi Wi) x πW))
+        let b3 = lwh hi Wi (βkI x y z) (arr (arr ⋆ Vi x) πV (cmpC ki (arr ⋆ Vi Wi) x πW))
             b4 = assocI (⟨⟩ ,ₛ Wi ,ₛ Vi ,ₛ hi ,ₛ Wi ,ₛ ki ,ₛ x ,ₛ πW)
-            c12  = vc (lu Wi x πW) (arr NX s4 πW) s2 (βhI x y)
+            c12  = vc (lu Wi x πW) (arr NX s4 πW) s2 (βhI x y z)
             c123 = vc c12 (arr NX s4 s2) s1 b3
         in vc c123 (arr NX s4 s1) s0 b4
 
@@ -362,36 +384,53 @@ module Closed where
     cmp  = vc (vc ηIhk (arr WW hk L0) L4 lamα) (arr WW hk L4) idW ηid
     cmpI = vc (vc ηIid (arr WW idW L4) L0 lamαI) (arr WW idW L0) hk ηhk
 
-  sideA sideB : Side
-  sideA = record { Wc = Ac ; Vc = Bc ; hc = fc ; kc = gc
-                 ; βk = βg ; βkI = βgI ; βh = βf ; βhI = βfI ; lW = legA ; lV = legB }
-  sideB = record { Wc = Bc ; Vc = Ac ; hc = gc ; kc = fc
-                 ; βk = βf ; βkI = βfI ; βh = βg ; βhI = βgI ; lW = legB ; lV = legA }
+  sideS sideS′ : Side
+  sideS  = record { Wc = Sc ; Vc = S′c ; hc = fc ; kc = gc
+                  ; βk = βg ; βkI = βgI ; βh = βf ; βhI = βfI ; lW = legS ; lV = legS′ }
+  sideS′ = record { Wc = S′c ; Vc = Sc ; hc = gc ; kc = fc
+                  ; βk = βf ; βkI = βfI ; βh = βg ; βhI = βgI ; lW = legS′ ; lV = legS }
 
-  module SA = OnSide sideA
-  module SB = OnSide sideB
+  module SA = OnSide sideS
+  module SB = OnSide sideS′
 
-open Closed using (ty2)
+open Closed using (ty1; Sc; S′c; fc; gc)
 module SA = Closed.SA
 module SB = Closed.SB
 
--- f ; g ⇒ id_A and id_A ⇒ f ; g.
-_ : ty2 SA.cmp ∷ ty2 SA.cmpI ∷ []
+------------------------------------------------------------------------
+-- The instance: Sc and S′c are the two orders of closing and
+-- substituting B := A, different closed terms with one open form.
+
+_ : Sc ≡ closeIn′ ΓAB Open.S C.[ C.⟨⟩ C.,ₛ C.var 0 C.,ₛ C.var 0 ]tm
+_ = refl
+
+_ : S′c ≡ closeIn′ ΓA (Open.S O.[ O.⟨⟩ O.,ₛ O.var 0 O.,ₛ O.var 0 ]tm)
+_ = refl
+
+_ : (Sc C.==Tm S′c) ∷ (uTm Sc O.==Tm uTm S′c) ∷ [] ≡ false ∷ true ∷ []
+_ = refl
+
+_ : ty1 Sc ∷ ty1 S′c ∷ ty1 fc ∷ ty1 gc ∷ []
+    ≡ just C.⋆ ∷ just C.⋆ ∷ just (C.arr C.⋆ Sc S′c) ∷ just (C.arr C.⋆ S′c Sc) ∷ []
+_ = refl
+
+-- f ; g ⇒ id and id ⇒ f ; g at Sc.
+_ : ty1 SA.cmp ∷ ty1 SA.cmpI ∷ []
     ≡ just (C.arr SA.WW SA.hk SA.idW) ∷ just (C.arr SA.WW SA.idW SA.hk) ∷ []
 _ = refl
 
--- g ; f ⇒ id_B and id_B ⇒ g ; f.
-_ : ty2 SB.cmp ∷ ty2 SB.cmpI ∷ []
+-- g ; f ⇒ id and id ⇒ g ; f at S′c.
+_ : ty1 SB.cmp ∷ ty1 SB.cmpI ∷ []
     ≡ just (C.arr SB.WW SB.hk SB.idW) ∷ just (C.arr SB.WW SB.idW SB.hk) ∷ []
 _ = refl
 
--- The composites are composites of f and g of LiftExamples, at A and B.
+-- The composites are of f and g.
 _ : SA.hk ∷ SB.hk ∷ []
-    ≡ Closed.cmpC fAB (C.arr C.⋆ ℕAᶜ ℕAB) ℕAᶜ gAB ∷ Closed.cmpC gAB (C.arr C.⋆ ℕAB ℕAᶜ) ℕAB fAB ∷ []
+    ≡ Closed.cmpC fc (C.arr C.⋆ Sc S′c) Sc gc ∷ Closed.cmpC gc (C.arr C.⋆ S′c Sc) S′c fc ∷ []
 _ = refl
 
 -- Each piece has its expected type (η⁻, Λ on the cell, η).
-_ : ty2 SA.ηIhk ∷ ty2 SA.lamα ∷ ty2 SA.ηid ∷ []
+_ : ty1 SA.ηIhk ∷ ty1 SA.lamα ∷ ty1 SA.ηid ∷ []
     ≡ just (C.arr SA.WW SA.hk SA.L0) ∷ just (C.arr SA.WW SA.L0 SA.L4) ∷ just (C.arr SA.WW SA.L4 SA.idW) ∷ []
 _ = refl
 

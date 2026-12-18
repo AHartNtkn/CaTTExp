@@ -19,9 +19,10 @@
 -- How κ is built. It is built once, over the generic model
 --   Γg := (A : ⋆, W : ⋆, X : ⋆, x : A → X)
 -- of S″'s telescope, and then substituted (A, S, S, Λ_S(c)); closed
--- substitution touches only parameter arguments, so the instance is
--- typed because the generic cell is (liftSig-laws), and it is checked
--- by `refl` as well. Over Γg, β at (X, x) and β⁻″ at (W, X, x) force
+-- substitution touches only parameter arguments, so the instance
+-- should be typed by substitution stability (liftSig-laws; that σi is a
+-- well-typed closed substitution is not checked). The instance is
+-- checked directly by `refl`. Over Γg, β at (X, x) and β⁻″ at (W, X, x) force
 --   c₁ = g₁ ; π^{U₁}_{(X, id_X)}   (β's target;  U₁ := U closed over (A, X), params (A, X))
 --   c₂ = g₂ ; π^{U₂}_{(X, id_X)}   (β⁻″'s source; U₂ := U closed over (A, W, X), params (A, W, X))
 -- with g_i := Λ_{U_i}(x ; y) : A → U_i. (These are read off the
@@ -44,8 +45,11 @@
 --
 -- Checked:
 --  * κ : c₁ ⇒ c₂ and κ⁻ : c₂ ⇒ c₁ over Γg, at exactly these types;
---  * β ∗ κ ∗ β⁻″ is typed over Γg, at the type of the open composite's
---    closure ends (β's source to β⁻″'s target);
+--  * β ∗ κ ∗ β⁻″ is typed over Γg, from β's closed source to β⁻″'s
+--    closed target, and at the instance at that type substituted;
+--  * the shapes of c₁, c₂: U₁ has parameters (A, X), U₂ has (A, W, X),
+--    g₁ is closed over (A, X, x), g₂ over (A, W, X, x), and π_i is the
+--    leg of U_i at (X, id_X);
 --  * substituting (A, S, S, Λ_S(c)) gives exactly the closed β, β⁻″
 --    and the two middle 1-cells of LiftNestedExamples, and the
 --    repaired composite is typed over ΓA;
@@ -333,6 +337,22 @@ _ : (c₁ C.==Tm K.D12.ca) ∷ (c₂ C.==Tm K.D12.cb) ∷ (c₁ C.==Tm c₂)
     ≡ true ∷ true ∷ false ∷ false ∷ true ∷ true ∷ []
 _ = refl
 
+-- The shapes of the two closures (parameter counts and arguments; the
+-- legs at (X, id_X)).
+_ : K.pOf K.U₁ ∷ K.pOf K.U₂ ∷ K.pOf K.g₁ ∷ K.pOf K.g₂ ∷ []
+    ≡ 2 ∷ 3 ∷ 3 ∷ 4 ∷ []
+_ = refl
+
+_ : K.argsOf K.U₁ ∷ K.argsOf K.U₂ ∷ K.argsOf K.g₁ ∷ K.argsOf K.g₂ ∷ []
+    ≡ (C.⟨⟩ C.,ₛ C.var 0 C.,ₛ C.var 2) ∷ (C.⟨⟩ C.,ₛ C.var 0 C.,ₛ C.var 1 C.,ₛ C.var 2)
+    ∷ (C.⟨⟩ C.,ₛ C.var 0 C.,ₛ C.var 2 C.,ₛ C.var 3) ∷ (C.⟨⟩ C.,ₛ C.var 0 C.,ₛ C.var 1 C.,ₛ C.var 2 C.,ₛ C.var 3) ∷ []
+_ = refl
+
+_ : (K.π₁ C.==Tm C.bnd (brep kLeg pt , 2 , 0) 0 (K.idxOf K.U₁) (K.argsOf K.U₁ C.,ₛ C.var 2 C.,ₛ K.idX))
+  ∷ (K.π₂ C.==Tm C.bnd (brep kLeg pt , 3 , 0) 0 (K.idxOf K.U₂) (K.argsOf K.U₂ C.,ₛ C.var 2 C.,ₛ K.idX)) ∷ []
+    ≡ true ∷ true ∷ []
+_ = refl
+
 -- κ : c₁ ⇒ c₂ and κ⁻ : c₂ ⇒ c₁ over Γg.
 _ : eqTy (C.tyOf Γgᶜ κ) (C.arr AX c₁ c₂) ∷ eqTy (C.tyOf Γgᶜ κ⁻) (C.arr AX c₂ c₁) ∷ []
     ≡ true ∷ true ∷ []
@@ -355,6 +375,10 @@ _ = refl
 
 _ : is-just (C.tyOf (closeCtx ΓA) (rep C.[ σi ]tm)) ∷ is-just (C.tyOf (closeCtx ΓA) TwoC.vc2ᶜ) ∷ []
     ≡ true ∷ false ∷ []
+_ = refl
+
+-- At the instance, the repaired composite has the generic type substituted.
+_ : eqTy (C.tyOf (closeCtx ΓA) (rep C.[ σi ]tm)) (C.arr AX (src tyβ) (tgt ty″) C.[ σi ]ty) ≡ true
 _ = refl
 
 ------------------------------------------------------------------------

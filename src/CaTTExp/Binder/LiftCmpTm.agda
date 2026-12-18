@@ -22,7 +22,9 @@
 -- telescope entry closures, Φ = pt and (for Λ) a weight that is a
 -- variable; legs must be at the same model. There is no clause yet for
 -- β, η, cone or Λ on cells, nor for a leg at a touched model (those
--- fail). The orientation is Naturality.Raw's: x↑ : x⁻ → x⁺ for an
+-- fail). The scope conditions are not tested by the function: outside
+-- them it may return an ill-typed `cell`, which only the checker
+-- catches. The orientation is Naturality.Raw's: x↑ : x⁻ → x⁺ for an
 -- object, f↑ : f⁻ ; y↑ ⇒ x↑ ; f⁺ for f : x → y (untouched factors
 -- omitted), with ⁻ = t₁ and ⁺ = t₂.
 ------------------------------------------------------------------------

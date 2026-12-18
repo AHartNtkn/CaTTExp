@@ -10,10 +10,14 @@
 --     with S₁, S₂ the two closures of the two-sort ∀ and g₁, g₂ the two
 --     closures of Λ(a ; f) (LiftForallCmpExamples, instance 3). The
 --     translation's cell has the cylinder type t₁ ; φ ⇒ t₂ (the target
---     S is touched, the source A is not), built from the Λ-clause, the
---     ∀-comparison, and K₁ for comp and for the identity.
---  3. Out of scope, rejected by the translation itself: two legs at
---     different models (no clause for a touched model yet).
+--     S is touched, the source A is not); by construction it is built
+--     from the Λ-clause, the ∀-comparison, and K₁ for comp and for the
+--     identity.
+--  3. The function's model guard: legs of the two closures at the same
+--     model (X, id_X) give a cell; at different models the function
+--     fails (no clause for a touched model yet). The second model used
+--     here is ill-typed, so this tests only the guard of the function,
+--     not an out-of-scope well-typed pair.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep
@@ -90,7 +94,9 @@ legAt : C.Tm → C.Sub → C.Tm
 legAt (C.bnd (brep _ φ′ , p , _) y Δ ts) σ = C.bnd (brep kLeg φ′ , p , 0) y Δ (ts C.++ₛ σ)
 legAt t _ = t
 
-_ : isCell (T1.cmpTm (legAt NR.K.U₁ (C.⟨⟩ C.,ₛ C.var 2 C.,ₛ NR.K.idX))
-                     (legAt NR.K.U₂ (C.⟨⟩ C.,ₛ C.var 1 C.,ₛ NR.K.idX)))
-    ≡ false
+_ : (legAt NR.K.U₁ (C.⟨⟩ C.,ₛ C.var 2 C.,ₛ NR.K.idX) C.==Tm NR.K.π₁)
+  ∷ isCell (T1.cmpTm NR.K.π₁ NR.K.π₂)
+  ∷ isCell (T1.cmpTm (legAt NR.K.U₁ (C.⟨⟩ C.,ₛ C.var 2 C.,ₛ NR.K.idX))
+                     (legAt NR.K.U₂ (C.⟨⟩ C.,ₛ C.var 1 C.,ₛ NR.K.idX))) ∷ []
+    ≡ true ∷ true ∷ false ∷ []
 _ = refl

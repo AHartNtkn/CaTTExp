@@ -31,17 +31,23 @@
 -- closed again (`lift`): P's variable j becomes argument j, b's
 -- argument i becomes argument p + i, and a nested binder occurrence
 -- becomes a closed one whose parameter context is the shortest prefix
--- of P containing its telescope's free variables (minimal closure,
--- since 2026-12-18; before, all of P), applied to that prefix's
--- arguments, unless a declared target says otherwise (below).
+-- of its *scope* containing everything its telescope refers to, applied
+-- to the references to that prefix, unless a declared target says
+-- otherwise (below). The scope is P followed by the enclosing entries
+-- the telescope can see: b's arguments (in the result type), the
+-- earlier entries of the telescope being lifted (in an entry's type),
+-- and so on outwards through enclosing nested binders (since
+-- 2026-12-18; before, the scope was P only, all of P before minimal
+-- closure, and an occurrence mentioning b's arguments or enclosing
+-- entries made lift fail).
 --
 -- `lift` is partial: it fails (and the side condition of (b , p) then
--- fails) on a nested occurrence whose telescope mentions anything other
--- than P and its own entries (b's arguments, or the entries of an
--- enclosing nested binder), on a free variable ≥ p, and on a coh whose
--- data contain a binder (excluded anyway by S69). BREP's outputs (the ∀ in Λ's
--- and π's types) have telescopes over P only; the examples in
--- CaTTExp.Binder.LiftExamples check them.
+-- fails) on a free variable ≥ p, on a bound variable past every
+-- enclosing level, and on a coh whose data contain a binder (excluded
+-- anyway by S69). CaTTExp.Binder.LiftExamples and
+-- CaTTExp.Binder.LiftNestedExamples check BREP instances, the latter
+-- with nested telescopes that mention enclosing entries and b's
+-- arguments.
 --
 -- Result (`liftSig-laws`): for EVERY binder signature 𝕊, 𝕊ᶜ satisfies
 -- BinderLaws, because every former of 𝕊ᶜ is a head in the sense of
@@ -259,19 +265,20 @@ retarget (L.bnd (_ , p₀ , m₀) _ Idx args) b y ts′ = L.bnd (b , p₀ , m₀
 retarget _ b y ts′ = L.var 0
 
 ------------------------------------------------------------------------
--- lift: 𝕊 syntax over P (free variables < p) and b's arguments (at
--- depth d; every call in this module uses d = 0, since a nested
--- telescope is lifted at its own depth 0) to closed-binder syntax.
--- Free variable j < p becomes bvar d j and bvar d k becomes
--- bvar d (p + k); a bound variable past depth d, or a free variable
--- ≥ p, makes lift fail. Inner binders' telescopes are lifted at their
--- own depth 0, so their own entries are shifted by p, after their
--- copy of P.
+-- lift: 𝕊 syntax over P (free variables < p) and the current level's
+-- own entries (b's arguments, or the earlier entries of a telescope;
+-- at depth d, and every call in this module uses d = 0, since a nested
+-- telescope is lifted at its own depth 0) to closed-binder syntax, in
+-- a scope Oᶜ = P ⧺ (own entries). Free variable j < p becomes bvar d j,
+-- bvar d k becomes bvar d (p + k), and bvar (d + 1 + i) k (an entry of
+-- the i-th enclosing level) becomes bvar d (os[i] + k); anything else
+-- makes lift fail.
 --
 -- A nested occurrence bnd b′ y′ Δn tsn becomes bnd (b′ , p′ , 0) y′
--- (Pᶜ|p′ ⧺ Δn′) (references to P's first p′ entries ++ tsn′), with
--- p′ = `need` Δn ≤ p and Δn′ lifted at its own depth 0 over p′ (so it
--- may mention only P and its own entries).
+-- (Oᶜ|p′ ⧺ Δn′) (references to the scope's first p′ entries ++ tsn′),
+-- with p′ = `needIn` the shortest prefix of the scope that Δn refers
+-- to, and Δn′ lifted at its own depth 0 over p′, with the current
+-- level's own entries as its innermost enclosing level.
 --
 -- coh's data are closed and head-free in every typable term (S69);
 -- they are copied when binder-free and make lift fail otherwise.
@@ -305,14 +312,16 @@ mutual
 -- the occurrences in its own arguments): `just t` says the next
 -- occurrence is written with t's head (`retarget`), and must reopen to
 -- the open occurrence; `nothing` says the next occurrence is closed
--- again (over the prefix of P it needs).
+-- again (over the prefix of its scope it needs).
 TG : Set
 TG = List (Maybe L.Tm)
 
--- The parameters a nested telescope needs: the shortest prefix of P
--- containing its free variables (1 + the largest, or 0). A nested
--- occurrence is closed again over that prefix only (minimal closure),
--- so that it is the same closed term wherever it is closed: inside an
+-- The parameters a telescope over P only needs: the shortest prefix
+-- of P containing its free variables (1 + the largest, or 0). Used by
+-- CaTTExp.Binder.LiftClose at top level; inside `lift` the general
+-- form is `needIn` below, which agrees with `need` on telescopes over
+-- P only. Closing over that prefix only (minimal closure) makes an
+-- occurrence the same closed term wherever it is closed: inside an
 -- index, in a context entry's type (closed over its own prefix), or in
 -- an output type.
 maxL : List Nat → Nat
@@ -322,31 +331,80 @@ maxL (x ∷ xs) = max (suc x) (maxL xs)
 need : S.Ctx → Nat
 need Δn = maxL (S.fvTel Δn)
 
-mutual
-  liftTy : Nat → L.Ctx → Nat → TG → S.Ty → Maybe (L.Ty × TG)
-  liftTy p Pᶜ d tg S.⋆           = just (L.⋆ , tg)
-  liftTy p Pᶜ d tg (S.arr A t u) =
-    liftTy p Pᶜ d tg A >>= λ { (A′ , tg₁) → liftTm p Pᶜ d tg₁ t >>= λ { (t′ , tg₂) →
-    liftTm p Pᶜ d tg₂ u >>= λ { (u′ , tg₃) → just (L.arr A′ t′ u′ , tg₃) } } }
+-- Scope positions referred to from outside a nested telescope. While
+-- lifting, `os` gives, for each enclosing level of entries (innermost
+-- first), the scope position of its entry 0: at depth d, bvar (d + 1 + i) k
+-- is scope position os[i] + k. (The current level's own entries,
+-- bvar d k, are positions p + k.)
+nthN : Nat → List Nat → Maybe Nat
+nthN _       []       = nothing
+nthN zero    (x ∷ _)  = just x
+nthN (suc i) (_ ∷ xs) = nthN i xs
 
-  liftTm : Nat → L.Ctx → Nat → TG → S.Tm → Maybe (L.Tm × TG)
-  liftTm p Pᶜ d tg (S.var j)         = if j <ℕ p then just (L.bvar d j , tg) else nothing
-  liftTm p Pᶜ d tg (S.bvar e k)      =
+mutual
+  posTy : List Nat → Nat → S.Ty → List Nat
+  posTy os e S.⋆           = []
+  posTy os e (S.arr A t u) = posTy os e A ++ (posTm os e t ++ posTm os e u)
+
+  posTm : List Nat → Nat → S.Tm → List Nat
+  posTm os e (S.var j)       = j ∷ []
+  posTm os e (S.bvar f k)    =
+    if e <ℕ f then fromMaybe [] (nthN (f ∸ suc e) os >>= λ b → just ((b + k) ∷ [])) else []
+  posTm os e (S.coh _ _ σ)   = posSub os e σ
+  posTm os e (S.cst _)       = []
+  posTm os e (S.bnd _ _ Δ σ) = posTel os (suc e) Δ ++ posSub os e σ
+
+  posTel : List Nat → Nat → S.Ctx → List Nat
+  posTel os e S.ε             = []
+  posTel os e (Δ S.▸[ _ ] A) = posTel os e Δ ++ posTy os e A
+
+  posSub : List Nat → Nat → S.Sub → List Nat
+  posSub os e S.⟨⟩       = []
+  posSub os e (σ S.,ₛ t) = posSub os e σ ++ posTm os e t
+
+-- The scope a nested telescope needs: the shortest prefix containing
+-- every position it refers to (free variables, and entries of the
+-- enclosing levels `os`).
+needIn : List Nat → S.Ctx → Nat
+needIn os Δn = maxL (posTel os 0 Δn)
+
+-- The nested-scope check: no free variable ≥ p.
+fvBelow : Nat → S.Ctx → Bool
+fvBelow p Δn = allB (λ j → j <ℕ p) (S.fvTel Δn)
+
+mutual
+  -- Oᶜ is the closed scope: its first p entries are P, the next ones
+  -- the current level's own entries (of the telescope being lifted, or
+  -- the former's arguments), written bvar d (p + k); scope position i
+  -- is written bvar d i. os locates the enclosing levels' entries.
+  liftTy : Nat → L.Ctx → List Nat → Nat → TG → S.Ty → Maybe (L.Ty × TG)
+  liftTy p Oᶜ os d tg S.⋆           = just (L.⋆ , tg)
+  liftTy p Oᶜ os d tg (S.arr A t u) =
+    liftTy p Oᶜ os d tg A >>= λ { (A′ , tg₁) → liftTm p Oᶜ os d tg₁ t >>= λ { (t′ , tg₂) →
+    liftTm p Oᶜ os d tg₂ u >>= λ { (u′ , tg₃) → just (L.arr A′ t′ u′ , tg₃) } } }
+
+  liftTm : Nat → L.Ctx → List Nat → Nat → TG → S.Tm → Maybe (L.Tm × TG)
+  liftTm p Oᶜ os d tg (S.var j)         = if j <ℕ p then just (L.bvar d j , tg) else nothing
+  liftTm p Oᶜ os d tg (S.bvar e k)      =
     if e ==ℕ d then just (L.bvar e (p + k) , tg)
-    else (if e <ℕ d then just (L.bvar e k , tg) else nothing)
-  liftTm p Pᶜ d tg (S.coh Γ A σ)     =
-    embTel Γ >>= λ Γ′ → embTy A >>= λ A′ → liftSub p Pᶜ d tg σ >>= λ { (σ′ , tg′) → just (L.coh Γ′ A′ σ′ , tg′) }
-  liftTm p Pᶜ d tg (S.cst k)         = just (L.cst k , tg)
-  liftTm p Pᶜ d tg (S.bnd b y Δn ts) = use tg
+    else (if e <ℕ d then just (L.bvar e k , tg)
+          else (nthN (e ∸ suc d) os >>= λ b → just (L.bvar d (b + k) , tg)))
+  liftTm p Oᶜ os d tg (S.coh Γ A σ)     =
+    embTel Γ >>= λ Γ′ → embTy A >>= λ A′ → liftSub p Oᶜ os d tg σ >>= λ { (σ′ , tg′) → just (L.coh Γ′ A′ σ′ , tg′) }
+  liftTm p Oᶜ os d tg (S.cst k)         = just (L.cst k , tg)
+  liftTm p Oᶜ os d tg (S.bnd b y Δn ts) = use tg
     where
-    -- closed again over the prefix of P its telescope needs
+    -- Seen from Δn, the current level's own entries are one level out.
+    os′ : List Nat
+    os′ = p ∷ os
+    -- closed again over the prefix of the scope its telescope needs
     p′ : Nat
-    p′ = need Δn
+    p′ = needIn os′ Δn
     reclose : TG → Maybe (L.Tm × TG)
     reclose tg′ =
-      (if p′ ≤ℕ p then just tt else nothing) >>= λ _ →
-      liftTel p′ (takeL p′ Pᶜ) 0 [] Δn >>= λ { (Δ′ , _) → liftSub p Pᶜ d tg′ ts >>= λ { (ts′ , tg″) →
-      just (L.bnd (b , p′ , 0) y (takeL p′ Pᶜ L.⧺ Δ′) (refsP d p′ L.++ₛ ts′) , tg″) } }
+      (if fvBelow p Δn ∧ (p′ ≤ℕ L.len Oᶜ) then just tt else nothing) >>= λ _ →
+      liftTel p′ (takeL p′ Oᶜ) os′ 0 [] Δn >>= λ { (Δ′ , _) → liftSub p Oᶜ os d tg′ ts >>= λ { (ts′ , tg″) →
+      just (L.bnd (b , p′ , 0) y (takeL p′ Oᶜ L.⧺ Δ′) (refsP d p′ L.++ₛ ts′) , tg″) } }
     -- A declared head is used only at depth 0 (where P's entries
     -- are 0 … p - 1), with the occurrence's own former, selector and
     -- lifted arguments, and only if the result reopens to this
@@ -355,29 +413,31 @@ mutual
     use []              = reclose []
     use (nothing ∷ tg′) = reclose tg′
     use (just t ∷ tg′)  =
-      liftSub p Pᶜ d tg′ ts >>= λ { (ts′ , tg″) →
+      liftSub p Oᶜ os d tg′ ts >>= λ { (ts′ , tg″) →
       if (d ==ℕ 0) ∧ (S.bnd b y Δn ts S.==Tm reopenTm p (retarget t b y ts′))
       then just (retarget t b y ts′ , tg″) else nothing }
 
-  liftTel : Nat → L.Ctx → Nat → TG → S.Ctx → Maybe (L.Ctx × TG)
-  liftTel p Pᶜ d tg S.ε             = just (L.ε , tg)
-  liftTel p Pᶜ d tg (Δ S.▸[ ms ] A) =
-    liftTel p Pᶜ d tg Δ >>= λ { (Δ′ , tg₁) → liftTy p Pᶜ d tg₁ A >>= λ { (A′ , tg₂) → just (Δ′ L.▸[ ms ] A′ , tg₂) } }
+  -- Pᶜ has length p; entry k is lifted in the scope Pᶜ ⧺ (the entries
+  -- before it).
+  liftTel : Nat → L.Ctx → List Nat → Nat → TG → S.Ctx → Maybe (L.Ctx × TG)
+  liftTel p Pᶜ os d tg S.ε             = just (L.ε , tg)
+  liftTel p Pᶜ os d tg (Δ S.▸[ ms ] A) =
+    liftTel p Pᶜ os d tg Δ >>= λ { (Δ′ , tg₁) → liftTy p (Pᶜ L.⧺ Δ′) os d tg₁ A >>= λ { (A′ , tg₂) → just (Δ′ L.▸[ ms ] A′ , tg₂) } }
 
-  liftSub : Nat → L.Ctx → Nat → TG → S.Sub → Maybe (L.Sub × TG)
-  liftSub p Pᶜ d tg S.⟨⟩       = just (L.⟨⟩ , tg)
-  liftSub p Pᶜ d tg (σ S.,ₛ t) =
-    liftSub p Pᶜ d tg σ >>= λ { (σ′ , tg₁) → liftTm p Pᶜ d tg₁ t >>= λ { (t′ , tg₂) → just (σ′ L.,ₛ t′ , tg₂) } }
+  liftSub : Nat → L.Ctx → List Nat → Nat → TG → S.Sub → Maybe (L.Sub × TG)
+  liftSub p Oᶜ os d tg S.⟨⟩       = just (L.⟨⟩ , tg)
+  liftSub p Oᶜ os d tg (σ S.,ₛ t) =
+    liftSub p Oᶜ os d tg σ >>= λ { (σ′ , tg₁) → liftTm p Oᶜ os d tg₁ t >>= λ { (t′ , tg₂) → just (σ′ L.,ₛ t′ , tg₂) } }
 
 -- Closing with no targets.
 liftTel₀ : Nat → L.Ctx → S.Ctx → Maybe L.Ctx
-liftTel₀ p Pᶜ Δ = liftTel p Pᶜ 0 [] Δ >>= λ r → just (fst r)
+liftTel₀ p Pᶜ Δ = liftTel p Pᶜ [] 0 [] Δ >>= λ r → just (fst r)
 
 liftTm₀ : Nat → L.Ctx → S.Tm → Maybe L.Tm
-liftTm₀ p Pᶜ t = liftTm p Pᶜ 0 [] t >>= λ r → just (fst r)
+liftTm₀ p Pᶜ t = liftTm p Pᶜ [] 0 [] t >>= λ r → just (fst r)
 
 liftTy₀ : Nat → L.Ctx → TG → S.Ty → Maybe L.Ty
-liftTy₀ p Pᶜ tg A = liftTy p Pᶜ 0 tg A >>= λ r → just (fst r)
+liftTy₀ p Pᶜ tg A = liftTy p Pᶜ [] 0 tg A >>= λ r → just (fst r)
 
 ------------------------------------------------------------------------
 -- The interface of the closed former (b , p).
@@ -388,7 +448,11 @@ argsM b y p m Δᶜ =
   just (takeL p Δᶜ L.⧺ A′)
 
 resM : S.B → Nat → Nat → Nat → L.Ctx → Maybe L.Ty
-resM b y p m Δᶜ = liftTy₀ p (takeL p Δᶜ) (tgtList p m Δᶜ) (S.bres b y (reopen p m Δᶜ))
+-- The result type is lifted in the scope P ⧺ (closed arguments), so a
+-- nested occurrence whose telescope mentions b's arguments is closed
+-- over them too.
+resM b y p m Δᶜ =
+  argsM b y p m Δᶜ >>= λ Aᶜ → liftTy₀ p Aᶜ (tgtList p m Δᶜ) (S.bres b y (reopen p m Δᶜ))
 
 bargsᶜ : BL → Nat → L.Ctx → L.Ctx
 bargsᶜ (b , p , m) y Δᶜ = fromMaybe L.ε (argsM b y p m Δᶜ)

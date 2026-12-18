@@ -84,7 +84,7 @@ What does not change: positivity, the cone rule, BREP's higher clauses, the head
 
 What is by construction and what is not:
 - The closedness of the arity and the type is a Boolean conjunct of the closed side condition. So the laws hold by construction, which is the point: closed data leave substitution nothing to prove.
-- `lift` is partial. A nested binder in b's outputs whose telescope mentions anything other than P and its own entries (b's arguments, or the entries of an enclosing nested binder) is not handled, and neither is a free variable ≥ p or a coh with a binder in its data (excluded anyway by S69). In those cases the side condition fails. Handling the first case needs parameters drawn from the arguments too. None of BREP's outputs in the examples needs this.
+- `lift` is partial: a free variable ≥ p, a bound variable past every enclosing level, and a coh with a binder in its data (excluded anyway by S69) make the side condition fail. Until 2026-12-18 a nested binder whose telescope mentions anything other than P and its own entries (b's arguments, or the entries of an enclosing nested binder) also failed. That case is now handled (item (e), §3.4.1).
 - Whether the closed side condition still accepts the intended terms is not by construction. `src/CaTTExp/Binder/LiftExamples.agda` checks it with the certified checker of `liftSig` over BREP's signature, all by `refl`:
   - ℕ, zero and suc (p = 0) have their types, and β at a model, closed over its context (p = 3), has exactly the open term's type after `unclose`;
   - with a parameter source over Γ = (A : ⋆), the closed ℕ_A := ∀(X, g : A → X).X and Λg : A → ℕ_A are typed, and the ∀ that `lift` builds in Λ's type is syntactically the closed ℕ_A. β at the model (B, h) with p = 3 has the open term's type after `unclose`;
@@ -94,6 +94,12 @@ What is by construction and what is not:
 Independent honesty review (2026-12-17): pass with nits. The nits (the reason the wrong-body negative is rejected, a header slip, the constant-type default, a comment on `lift`'s depth, and the partiality statement) were fixed as above.
 
 The closure translation in general (item (b) below) is not formalised. The comparison cell (item (c)) is formalised on one instance (§3.5, "The comparison cells in Agda").
+
+### 3.4.1 Nested telescopes over enclosing entries and arguments **[checked]**
+
+Item (e), 2026-12-18. A nested occurrence's telescope may mention more than P: the entries of the telescope it sits in (a Λ whose body c contains a ∀ over the model's sort X), or the former's own arguments (β's output contains c[σ], and the ∀ inside c then mentions β's argument). `lift` now closes such an occurrence over its *scope*: P followed by the enclosing entries it can see, level by level outwards (b's arguments in the result type, the earlier entries of the telescope being lifted in an entry's type, then the entries of enclosing nested telescopes). It takes the shortest prefix of that scope the telescope refers to (`needIn`; for a telescope over P only this is the minimal closure of §3.5), and its parameter arguments are the references to that prefix. The result type is lifted in the scope P ⧺ (closed argument telescope), so a reference from a nested telescope to argument k becomes a parameter argument that the checker instantiates with the actual argument. Formers stay heads and `liftSig-laws` is unchanged. Earlier behaviour is unchanged for telescopes over P only, and every earlier example still checks.
+
+`Binder/LiftNestedExamples` checks this on BREP over (A : ⋆), by `refl`: S := ∀(X, x : A → X).X; over S's generic model, U_X := ∀(Y, y : X → Y).Y, g := Λ_{U_X}(x ; y) : A → U_X and c := g ; π^{U_X}_{(X, id_X)} : A → X. Then Λ_S(c) (whose index contains U_X twice, mentioning the index entry X) and β_S(c), β⁻_S(c) at a model (Z, z) in context (whose output contains U_Z, mentioning β's argument Z) are typed by BREP. Closed, they are accepted by the checker of `liftSig`, unclose gives back the open terms, and the closed types unclose to the open ones. (In the closed Λ, U_X comes out closed over (A, X) and g over (A, X, x); this was read off the normal form and is not a separate check.) Coverage: one enclosing level is exercised (the deepest outer reference is one level out); deeper levels and negative cases for the new guards have no example of their own.
 
 ### 3.5 The comparison cell: an obstruction in `Lift`, and the repair (explicit targets)
 
@@ -134,11 +140,11 @@ Not given: a mark judgment stated natively on closed syntax. The one used is the
 
 ## 4. Follow-up work (ledger S79; owned by the thread "Finish closed binders for BREP, FULL and SUB" (CLB) since 2026-12-18)
 
-1. **(a) Closed BREP in Agda: done 2026-12-17 (§3.4)**, generically for every binder signature, with BREP examples. Independent review passed with nits, fixed. Open within (a): `lift` for nested binders whose telescopes mention the former's arguments.
+1. **(a) Closed BREP in Agda: done 2026-12-17 (§3.4)**, generically for every binder signature, with BREP examples. Independent review passed with nits, fixed. Open within (a): `lift` for nested binders whose telescopes mention the former's arguments (done 2026-12-18 as item (e)).
 2. **(a′) Explicit targets: done 2026-12-18 (§3.5, end).** Positional declared targets in `Lift`. The ΓAB case is reached, and the comparison maps f, g are typed.
 3. **(b) The closure translation.** Show that an open BREP derivation in Γ maps to a closed one with ρ the inclusion, at the same type, and back. This is the BREP analogue of `HonestHeads.op-intro`/`op-inv`.
 4. **(c) The comparison cell.** With re-closed targets, Λ gives no B → A, so no derivation is known (§3.5; the ΓAB syntactic fact is checked, the general argument argued). With explicit targets: argued at Φ = pt (§3.5). **Done in Agda on one close-then-substitute instance, 2026-12-18 (CLB)**: declared heads, the four composite cells, minimal re-closure, and the general lemma that `unclose` commutes with substitution (§3.5, "The comparison cells in Agda"). Still open: (c′) the comparison uniformly, for every pair close-then-substitute / substitute-then-close; (c″) the inverse laws and `inv` marks of the composites, which need BREP's inverse laws and a binder-level mark for coherence composites.
 5. **(d) FULL and SUB: done in Agda on their example suites, 2026-12-18 (CLB)** (§3.6).
-6. **(e) `lift` for nested binders whose telescopes mention the former's arguments** (§3.4, partiality).
+6. **(e) `lift` for nested binders whose telescopes mention the former's arguments: done 2026-12-18 (CLB)** (§3.4.1), also for telescopes that mention enclosing entries.
 
 If (a)–(c) go through, the binder chapters move to the closed form, and the open-binder `BinderLaws` items S52(b1′) and S64(c⁗)(ii″) close as consequences of `head-laws`. The other misfits in §2 stay with their current owners (S40, S49(h), §3.7's saturation, Conjecture C).

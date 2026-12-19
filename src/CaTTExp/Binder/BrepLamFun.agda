@@ -458,8 +458,9 @@ _ = refl
 ------------------------------------------------------------------------
 -- Identities: Λ(id_a) ⇛ id_{Λa} (2026-12-19), the same way.
 
--- Transfer through η for 2-cells A, B : f₀ ⇒ f₁ (maps one → ℕ), given
--- Φ : A ▹ π ⇛ B ▹ π at the model of Γm.
+-- Transfer through η for 2-cells A, B : f₀ ⇒ f₁ (maps one → ℕ), from
+-- a body cell Φ meant to be A ▹ π ⇛ B ▹ π at the model of Γm. A term
+-- builder: its output is checked on Φ and ΦI only.
 transfer : Tm → Tm → Tm → Tm → C3 → List C3
 transfer A B f₀ f₁ Φ′ =
     unitL 1 (lf 0) (vR (lf 0) (lf 1)) (uA ∷ []) xT yT true
@@ -504,8 +505,12 @@ comp3 x y []       = c3 junk junk junk junk junk
 comp3 x y (s ∷ ss) = vcs x y s ss
 
 -- The generic transfer, applied to Φ, gives exactly F.
-_ : (ct (comp3 xT yT (transfer A2 Λαα Λa Λc Φ)) ==Tm ct F) ∷ []
-    ≡ true ∷ []
+_ : (ct (comp3 xT yT (transfer A2 Λαα Λa Λc Φ)) ==Tm ct F)
+  ∷ (cs (comp3 xT yT (transfer A2 Λαα Λa Λc Φ)) ==Tm cs F)
+  ∷ (cu (comp3 xT yT (transfer A2 Λαα Λa Λc Φ)) ==Tm cu F)
+  ∷ (h0 (comp3 xT yT (transfer A2 Λαα Λa Λc Φ)) ==Tm h0 F)
+  ∷ (h1 (comp3 xT yT (transfer A2 Λαα Λa Λc Φ)) ==Tm h1 F) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ []
 _ = refl
 
 -- The bodies.
@@ -536,7 +541,7 @@ linvRa = asC3 Γm (linv (fromM (tyH Γm (lawβ lawR TB.A1 TB.a))) (lawβ lawR TB
   fromM (just T) = T
   fromM nothing  = ⋆
 
--- u₁ ∗ id ∗ u₂ ⇛ u₁ ∗ u₂ (an identity in the middle of a chain).
+-- u₁ ∗ id ∗ u₂ ⇛ u₁ ∗ u₂ (an identity between exactly two leaves).
 midDel : List Leaf → C3
 midDel ls = ccoh (Qn 2) (arr H01 (v 2) (v 5)) e₁ e₂ (actSub xΦ yΦ ls)
   where

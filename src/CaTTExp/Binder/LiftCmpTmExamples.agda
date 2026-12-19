@@ -33,6 +33,20 @@
 --     cone rule at h = (id_X, ρ_{c₁} ∗ κᵃ), of the cylinder type
 --     π_{(X,c₁)} ⇒ π_{(X,c₂)} (the result sort X is untouched, so the
 --     factor is omitted).
+--  6. Models with a map between two sorts: F := ∀(Y, Z, f : Y → Z).Z,
+--     whose cone rule needs the component f₁ ; h_Z ⇒ h_Y ; f₂ (a factor
+--     at both sorts, h = id at an untouched one), while f's comparison
+--     has a factor only at a touched sort. Three cases:
+--     (a) over ΓA, models (A, S₁, g₁) and (A, S₂, g₂): Y untouched, Z
+--         touched; the component is θ followed by the reverse left
+--         unitor g₂ ⇒ id_A ; g₂ (and the cone without it is rejected);
+--     (b) over ΓA, models (S₁, S₁, id) and (S₂, S₂, id): both sorts
+--         touched; the component is the coh clause's cylinder of id;
+--     (c) over Γg, models (A, X, c₁) and (A, X, c₂): neither sort
+--         touched; the component is ρ_{c₁} ∗ κᵃ ∗ λ⁻_{c₂}, and the leg's
+--         cell starts with the reverse right unitor (Z = X untouched).
+--     In each case the translation's cell has the cylinder type
+--     (π_{σ₁} ; φ ⇒ π_{σ₂}, or π_{σ₁} ⇒ π_{σ₂} in (c)).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep
@@ -224,4 +238,71 @@ _ : is-just (C.tyOf T1.Γᶜ ρ₁) ∷ is-just (C.tyOf T1.Γᶜ ρ₂) ∷ (ρ�
   ∷ eqTy (C.tyOf T1.Γᶜ (cellOf r6)) (C.arr (C.arr C.⋆ U′c (C.var 2)) ρ₁ ρ₂)
   ∷ is-just (O.tyOf NR.Γg (uTm (cellOf r6))) ∷ isCoh (cellOf r6) ∷ []
     ≡ true ∷ true ∷ false ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- 6. Models with a map between two sorts.
+
+module Six where
+  open O
+
+  TF : Ctx
+  TF = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (bvar 0 0) (bvar 0 1) ▸ tag ⋆ (bvar 0 1)
+
+  F : Tm
+  F = bnd (brep kAll pt) 0 TF ⟨⟩
+
+FcA Fcg : C.Tm
+FcA = closeIn ΓA Six.F
+Fcg = closeIn NR.Γg Six.F
+
+-- (a)
+πa₁ πa₂ : C.Tm
+πa₁ = legAt FcA (C.⟨⟩ C.,ₛ C.var 0 C.,ₛ Sc₂ C.,ₛ gc₂)
+πa₂ = legAt FcA (C.⟨⟩ C.,ₛ C.var 0 C.,ₛ S′c₂ C.,ₛ g′c₂)
+
+ra : Res
+ra = T2.cmpTm πa₁ πa₂
+
+-- The cone at h = (id_A, φ, θ), without the unitor.
+bareA : C.Tm
+bareA = T2.coneAt πa₁ (T2.modelOf πa₁) (T2.modelOf πa₂) (C.⟨⟩ C.,ₛ T2.idC (C.var 0) C.,ₛ E3.φ C.,ₛ E3θ.θ)
+
+_ : is-just (C.tyOf T2.Γᶜ πa₁) ∷ is-just (C.tyOf T2.Γᶜ πa₂) ∷ isCell ra
+  ∷ eqTy (C.tyOf T2.Γᶜ (cellOf ra)) (C.arr (C.arr C.⋆ FcA S′c₂) (E3.cmpC πa₁ (C.arr C.⋆ FcA Sc₂) S′c₂ E3.φ) πa₂)
+  ∷ (cellOf ra C.==Tm T2.coneAt πa₁ (T2.modelOf πa₁) (T2.modelOf πa₂)
+                        (C.⟨⟩ C.,ₛ T2.idC (C.var 0) C.,ₛ E3.φ C.,ₛ T2.comp2 E3θ.θ (T2.luIC g′c₂)))
+  ∷ is-just (C.tyOf T2.Γᶜ bareA)
+  ∷ is-just (O.tyOf ΓA (uTm (cellOf ra))) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ false ∷ true ∷ []
+_ = refl
+
+-- (b)
+πb₁ πb₂ : C.Tm
+πb₁ = legAt FcA (C.⟨⟩ C.,ₛ Sc₂ C.,ₛ Sc₂ C.,ₛ idOf Sc₂)
+πb₂ = legAt FcA (C.⟨⟩ C.,ₛ S′c₂ C.,ₛ S′c₂ C.,ₛ idOf S′c₂)
+
+rb : Res
+rb = T2.cmpTm πb₁ πb₂
+
+_ : is-just (C.tyOf T2.Γᶜ πb₁) ∷ is-just (C.tyOf T2.Γᶜ πb₂) ∷ isCell rb
+  ∷ eqTy (C.tyOf T2.Γᶜ (cellOf rb)) (C.arr (C.arr C.⋆ FcA S′c₂) (E3.cmpC πb₁ (C.arr C.⋆ FcA Sc₂) S′c₂ E3.φ) πb₂)
+  ∷ (cellOf rb C.==Tm T2.coneAt πb₁ (T2.modelOf πb₁) (T2.modelOf πb₂)
+                        (C.⟨⟩ C.,ₛ E3.φ C.,ₛ E3.φ C.,ₛ cellOf (T2.cmpTm (idOf Sc₂) (idOf S′c₂))))
+  ∷ is-just (O.tyOf ΓA (uTm (cellOf rb))) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- (c)
+πc₁ πc₂ : C.Tm
+πc₁ = legAt Fcg (C.⟨⟩ C.,ₛ C.var 0 C.,ₛ C.var 2 C.,ₛ NR.K.c₁)
+πc₂ = legAt Fcg (C.⟨⟩ C.,ₛ C.var 0 C.,ₛ C.var 2 C.,ₛ NR.K.c₂)
+
+rc : Res
+rc = T1.cmpTm πc₁ πc₂
+
+_ : is-just (C.tyOf T1.Γᶜ πc₁) ∷ is-just (C.tyOf T1.Γᶜ πc₂) ∷ isCell rc
+  ∷ eqTy (C.tyOf T1.Γᶜ (cellOf rc)) (C.arr (C.arr C.⋆ Fcg (C.var 2)) πc₁ πc₂)
+  ∷ is-just (O.tyOf NR.Γg (uTm (cellOf rc))) ∷ isCoh (cellOf rc) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
 _ = refl

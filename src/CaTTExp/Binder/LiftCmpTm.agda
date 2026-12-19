@@ -43,9 +43,15 @@
 -- models: not built). There is no clause yet for β, η, cone or Λ on
 -- cells as terms being compared (those fail). The scope conditions are
 -- not tested by the function: outside them it may return an ill-typed
--- `cell`, which only the checker catches. The orientation is Naturality.Raw's: x↑ : x⁻ → x⁺ for an
--- object, f↑ : f⁻ ; y↑ ⇒ x↑ ; f⁺ for f : x → y (untouched factors
--- omitted), with ⁻ = t₁ and ⁺ = t₂.
+-- `cell`, which only the checker catches. Some helpers (srcOf, tgtOf,
+-- comp2) read types with the checker's `tyOf` and fall back to junk
+-- when it fails; that too only the external checker catches. Examples
+-- cover maps parameter → sort and sort → sort with the sorts (untouched,
+-- touched), (touched, touched) and (untouched, untouched); the other
+-- endpoint combinations are handled by the same rule but not tested.
+-- The orientation is Naturality.Raw's: x↑ : x⁻ → x⁺ for an object,
+-- f↑ : f⁻ ; y↑ ⇒ x↑ ; f⁺ for f : x → y (untouched factors omitted),
+-- with ⁻ = t₁ and ⁺ = t₂.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep
@@ -243,8 +249,8 @@ module Translate (Γ : O.Ctx) where
     chain es eu r with cat (pre eu) (cat (base r) (post es))
     ... | just c  = just c
     ... | nothing = just (id2 y₁)
-    -- y untouched with a touched endpoint cannot happen (y₁, y₂ would
-    -- have different types).
+    -- y untouched with a touched endpoint is rejected (it cannot be
+    -- well typed: y₁, y₂ would have different types).
     ok : End → End → Res → Bool
     ok bad _   _    = false
     ok _   bad _    = false

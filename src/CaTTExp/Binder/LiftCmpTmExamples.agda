@@ -46,7 +46,9 @@
 --         touched; the component is ρ_{c₁} ∗ κᵃ ∗ λ⁻_{c₂}, and the leg's
 --         cell starts with the reverse right unitor (Z = X untouched).
 --     In each case the translation's cell has the cylinder type
---     (π_{σ₁} ; φ ⇒ π_{σ₂}, or π_{σ₁} ⇒ π_{σ₂} in (c)).
+--     (π_{σ₁} ; φ ⇒ π_{σ₂}, or π_{σ₁} ⇒ π_{σ₂} in (c)). Not covered by
+--     an example: a map from a touched sort to an untouched one, maps
+--     from a sort to a parameter, and maps between parameters.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep
@@ -70,6 +72,10 @@ open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
 open BrepConstruction BE.NK BF (λ _ _ → true) (λ { BE.⊤c BE.⊤c _ → refl }) _==BF_ ==BF-sound
        (λ x → x) (λ _ → true) coneShape (limSrcO (λ x → x) limBF)
   using (tag)
+
+_≡M_ : Maybe C.Tm → C.Tm → Bool
+just a ≡M b = a C.==Tm b
+nothing ≡M _ = false
 
 eqTy : Maybe C.Ty → C.Ty → Bool
 eqTy (just A) B = A C.==Ty B
@@ -277,7 +283,9 @@ _ : is-just (C.tyOf T2.Γᶜ πa₁) ∷ is-just (C.tyOf T2.Γᶜ πa₂) ∷ is
     ≡ true ∷ true ∷ true ∷ true ∷ true ∷ false ∷ true ∷ []
 _ = refl
 
--- (b)
+-- (b). The `==Tm` check below only confirms that the component is f's
+-- own comparison (the translation's recursive call on id); the evidence
+-- is the type check.
 πb₁ πb₂ : C.Tm
 πb₁ = legAt FcA (C.⟨⟩ C.,ₛ Sc₂ C.,ₛ Sc₂ C.,ₛ idOf Sc₂)
 πb₂ = legAt FcA (C.⟨⟩ C.,ₛ S′c₂ C.,ₛ S′c₂ C.,ₛ idOf S′c₂)
@@ -300,6 +308,19 @@ _ = refl
 
 rc : Res
 rc = T1.cmpTm πc₁ πc₂
+
+-- The component at f is ρ_{c₁} ∗ κᵃ ∗ λ⁻¹_{c₂}; with bare κᵃ the cone
+-- is rejected.
+hc : C.Tm → C.Sub
+hc k = C.⟨⟩ C.,ₛ T1.idC (C.var 0) C.,ₛ T1.idC (C.var 2) C.,ₛ k
+
+_ : is-just (C.tyOf T1.Γᶜ (T1.coneAt πc₁ (T1.modelOf πc₁) (T1.modelOf πc₂)
+                (hc (T1.comp2 (T1.ruC NR.K.c₁) (T1.comp2 CA.κᵃ (T1.luIC NR.K.c₂))))))
+  ∷ is-just (C.tyOf T1.Γᶜ (T1.coneAt πc₁ (T1.modelOf πc₁) (T1.modelOf πc₂) (hc CA.κᵃ)))
+  ∷ (T1.compAt (same ∷ same ∷ []) (O.arr O.⋆ (O.bvar 0 0) (O.bvar 0 1)) NR.K.c₁ NR.K.c₂ (cell CA.κᵃ)
+       ≡M T1.comp2 (T1.ruC NR.K.c₁) (T1.comp2 CA.κᵃ (T1.luIC NR.K.c₂))) ∷ []
+    ≡ true ∷ false ∷ true ∷ []
+_ = refl
 
 _ : is-just (C.tyOf T1.Γᶜ πc₁) ∷ is-just (C.tyOf T1.Γᶜ πc₂) ∷ isCell rc
   ∷ eqTy (C.tyOf T1.Γᶜ (cellOf rc)) (C.arr (C.arr C.⋆ Fcg (C.var 2)) πc₁ πc₂)

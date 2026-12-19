@@ -26,7 +26,7 @@
 -- reverse 3-cell and Λ(id) ⇛ id are not built here.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
-open import CaTTExp.Binder.Brep using (brep; kAll; kLam; kBeta; kBetaI; kEta; kEtaI; kLeg; pt)
+open import CaTTExp.Binder.Brep using (brep; kAll; kLam; kBeta; kBetaI; kEta; kEtaI; pt)
 open import CaTTExp.Binder.BrepCoh
 open import CaTTExp.Binder.BrepCohExamples using (𝕊; NK; Γm; σm; Tθ; ℕ; X; one; πat; idT)
 open import CaTTExp.Binder.Des using (DesF; des; linvK)
@@ -317,8 +317,9 @@ _ = refl
 A2 : Tm                -- Λα ∗ Λα′ : Λa ⇒ Λc (maps one → ℕ)
 A2 = Cy.rwT 1 0 Λα (arr ON Λa Λb) Λc Λα′
 
-_ : okC3 Γm xΦ yΦ Φ ∷ (cs Φ ==Tm wh A2 Λa Λc) ∷ (cu Φ ==Tm wh Λαα Λa Λc) ∷ []
-    ≡ true ∷ true ∷ true ∷ []
+_ : okC3 Γm xΦ yΦ Φ ∷ (cs Φ ==Tm wh A2 Λa Λc) ∷ (cu Φ ==Tm wh Λαα Λa Λc)
+  ∷ (h0 Φ ==Tm fπ Λa) ∷ (h1 Φ ==Tm fπ Λc) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ []
 _ = refl
 
 ------------------------------------------------------------------------

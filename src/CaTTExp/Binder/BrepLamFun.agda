@@ -22,8 +22,16 @@
 -- (CaTTExp.Binder.Paste3); the certified checker (head mark judgment
 -- at cohInv?, needed by the (DES) inverses) checks each step and the
 -- composites. Example bodies: a := z ; id_X, b := z, c := id_⊤ ; z,
--- α, α′ the unitor coherences. One instance, not a general proof; the
--- reverse 3-cell and Λ(id) ⇛ id are not built here.
+-- α, α′ the unitor coherences.
+--
+-- Identities (2026-12-19): FI : Λ(id_a) ⇛ id_{Λa}, by the same
+-- transfer (`transfer`, which applied to Φ gives exactly F), from
+-- ΦI : Λ(id_a) ▹ π ⇛ id_{Λa} ▹ π (β on the identity cell, β's law and
+-- its (DES) inverse, coherences deleting an identity and turning a
+-- whiskered identity into an identity).
+--
+-- One instance each, not a general proof; the reverse 3-cells are not
+-- built here.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep using (brep; kAll; kLam; kBeta; kBetaI; kEta; kEtaI; pt)
@@ -444,5 +452,169 @@ _ = refl
 _ : okC3 ε xT yT F
   ∷ (cs F ==Tm A2) ∷ (cu F ==Tm Λαα) ∷ (h0 F ==Tm Λa) ∷ (h1 F ==Tm Λc)
   ∷ eqM (tyH ε (ct F)) (ty3 xT yT (c3 (ct F) (cu F) (cs F) (h0 F) (h1 F))) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ false ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- Identities: Λ(id_a) ⇛ id_{Λa} (2026-12-19), the same way.
+
+-- Transfer through η for 2-cells A, B : f₀ ⇒ f₁ (maps one → ℕ), from
+-- a body cell Φ meant to be A ▹ π ⇛ B ▹ π at the model of Γm. A term
+-- builder: its output is checked on Φ and ΦI only.
+transfer : Tm → Tm → Tm → Tm → C3 → List C3
+transfer A B f₀ f₁ Φ′ =
+    unitL 1 (lf 0) (vR (lf 0) (lf 1)) (uA ∷ []) xT yT true
+  ∷ gT (uid ∷ uA ∷ []) (vR (lf 0) (lf 1)) (L′ ∷ []) linv0 (uD ∷ uA ∷ []) (vR (lf 0) (lf 1))
+  ∷ gT (uD ∷ uA ∷ []) (vR (lf 0) (lf 1)) (L′ ∷ []) (d2r uηI uη xT yT) (uηI ∷ uη ∷ uA ∷ []) (vR (vR (lf 0) (lf 1)) (lf 2))
+  ∷ csT (uηI ∷ uη ∷ uA ∷ []) (vR (vR (lf 0) (lf 1)) (lf 2)) (vL (lf 0) (vL (lf 1) (lf 2)))
+  ∷ gT (uηI ∷ uη ∷ uA ∷ []) (vL (lf 0) (vL (lf 1) (lf 2))) (R′ ∷ []) ηA′ (uηI ∷ uΛA ∷ uη₁ ∷ []) (vL (lf 0) (vR (lf 1) (lf 2)))
+  ∷ gT (uηI ∷ uΛA ∷ uη₁ ∷ []) (vL (lf 0) (vR (lf 1) (lf 2))) (R′ ∷ L′ ∷ []) Λ3′ (uηI ∷ uΛB ∷ uη₁ ∷ []) (vL (lf 0) (vR (lf 1) (lf 2)))
+  ∷ gT (uηI ∷ uΛB ∷ uη₁ ∷ []) (vL (lf 0) (vR (lf 1) (lf 2))) (R′ ∷ []) ηB′ (uηI ∷ uη ∷ uB ∷ []) (vL (lf 0) (vL (lf 1) (lf 2)))
+  ∷ csT (uηI ∷ uη ∷ uB ∷ []) (vL (lf 0) (vL (lf 1) (lf 2))) (vR (vR (lf 0) (lf 1)) (lf 2))
+  ∷ gT (uηI ∷ uη ∷ uB ∷ []) (vR (vR (lf 0) (lf 1)) (lf 2)) (L′ ∷ []) (r2d uηI uη xT yT) (uD ∷ uB ∷ []) (vR (lf 0) (lf 1))
+  ∷ gT (uD ∷ uB ∷ []) (vR (lf 0) (lf 1)) (L′ ∷ []) law0 (uid ∷ uB ∷ []) (vR (lf 0) (lf 1))
+  ∷ unitL 1 (lf 0) (vR (lf 0) (lf 1)) (uB ∷ []) xT yT false
+  ∷ []
+  where
+  L₀ L₁ : Tm
+  L₀ = srcη f₀
+  L₁ = srcη f₁
+  Λ3′ ηA′ ηB′ law0 linv0 : C3
+  Λ3′   = asC3 ε (bnd (old (brep kLam pt)) 0 (Tθ ▸ tg ⋆ one ▸ tg (clTy 0 (ty3 xΦ yΦ Φ′)) (clTm 0 (ct Φ′))) ⟨⟩)
+  ηA′   = asC3 ε (η2I (arr ON f₀ f₁) A)
+  ηB′   = asC3 ε (η2 (arr ON f₀ f₁) B)
+  law0  = asC3 ε (lawη lawL f₀)
+  linv0 = asC3 ε (linv (fromM (tyH ε (lawη lawL f₀))) (lawη lawL f₀))
+    where
+    fromM : Maybe Ty → Ty
+    fromM (just T) = T
+    fromM nothing  = ⋆
+  uA uB uηI uη uη₁ uΛA uΛB uid uD : Leaf
+  uA  = leaf A f₀ f₁
+  uB  = leaf B f₀ f₁
+  uηI = leaf (η1I f₀) f₀ L₀
+  uη  = leaf (η1 f₀) L₀ f₀
+  uη₁ = leaf (η1 f₁) L₁ f₁
+  uΛA = leaf (cs Λ3′) L₀ L₁
+  uΛB = leaf (cu Λ3′) L₀ L₁
+  uid = leaf (didc 1 (⟨⟩ ,ₛ xT ,ₛ yT) f₀) f₀ f₀
+  uD  = leaf (dcomp 1 (⟨⟩ ,ₛ xT ,ₛ yT) f₀ L₀ (η1I f₀) f₀ (η1 f₀)) f₀ f₀
+
+comp3 : Tm → Tm → List C3 → C3
+comp3 x y []       = c3 junk junk junk junk junk
+comp3 x y (s ∷ ss) = vcs x y s ss
+
+-- The generic transfer, applied to Φ, gives exactly F.
+_ : (ct (comp3 xT yT (transfer A2 Λαα Λa Λc Φ)) ==Tm ct F)
+  ∷ (cs (comp3 xT yT (transfer A2 Λαα Λa Λc Φ)) ==Tm cs F)
+  ∷ (cu (comp3 xT yT (transfer A2 Λαα Λa Λc Φ)) ==Tm cu F)
+  ∷ (h0 (comp3 xT yT (transfer A2 Λαα Λa Λc Φ)) ==Tm h0 F)
+  ∷ (h1 (comp3 xT yT (transfer A2 Λαα Λa Λc Φ)) ==Tm h1 F) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- The bodies.
+TId : Ty
+TId = arr TB.A1 TB.a TB.a
+
+idA : Tm          -- Λ(id_a) : Λa ⇒ Λa
+idA = lam TId (didc 1 (⟨⟩ ,ₛ one ,ₛ X) TB.a)
+
+idΛ : Tm          -- id_{Λa}
+idΛ = didc 1 (⟨⟩ ,ₛ xT ,ₛ yT) Λa
+
+lβIa lida lWid lDa : Leaf
+lβIa = leaf (betI TB.A1 TB.a) OB.a (fπ Λa)
+lida = leaf (didc 1 (⟨⟩ ,ₛ xΦ ,ₛ yΦ) (fπ Λa)) (fπ Λa) (fπ Λa)
+lWid = leaf (wh idA Λa Λa) (fπ Λa) (fπ Λa)
+lDa  = leaf (dcomp 1 (⟨⟩ ,ₛ xΦ ,ₛ yΦ) (fπ Λa) OB.a (bet TB.A1 TB.a) (fπ Λa) (betI TB.A1 TB.a)) (fπ Λa) (fπ Λa)
+
+lidO : Leaf        -- id_a at the model
+lidO = leaf (didc 1 (⟨⟩ ,ₛ xΦ ,ₛ yΦ) OB.a) OB.a OB.a
+
+Bid lawRa linvRa : C3
+Bid    = asC3 Γm (bet TId (didc 1 (⟨⟩ ,ₛ one ,ₛ X) TB.a))
+lawRa  = asC3 Γm (lawβ lawR TB.A1 TB.a)
+linvRa = asC3 Γm (linv (fromM (tyH Γm (lawβ lawR TB.A1 TB.a))) (lawβ lawR TB.A1 TB.a))
+  where
+  fromM : Maybe Ty → Ty
+  fromM (just T) = T
+  fromM nothing  = ⋆
+
+-- u₁ ∗ id ∗ u₂ ⇛ u₁ ∗ u₂ (an identity between exactly two leaves).
+midDel : List Leaf → C3
+midDel ls = ccoh (Qn 2) (arr H01 (v 2) (v 5)) e₁ e₂ (actSub xΦ yΦ ls)
+  where
+  pl : List Leaf
+  pl = leaf (v 4) (v 2) (v 3) ∷ leaf (didc 1 (⟨⟩ ,ₛ v 0 ,ₛ v 1) (v 3)) (v 3) (v 3) ∷ leaf (v 6) (v 3) (v 5) ∷ []
+  e₁ e₂ : Tm
+  e₁ = trm (ev (v 0) (v 1) pl (vR (vL (lf 0) (lf 1)) (lf 2)))
+  e₂ = trm (ev (v 0) (v 1) (varLeaves 2) (vR (lf 0) (lf 1)))
+
+-- id_f ▹ π ⇛ id_{f ; π}, reversed.
+QW : Ctx
+QW = ε ▸ ⋆ ▸ ⋆ ▸ H01 ▸ ⋆ ▸ arr ⋆ (v 1) (v 3)
+
+whIdR : C3
+whIdR = ccoh QW (arr (arr ⋆ (v 0) (v 3)) (pπ (v 2)) (pπ (v 2)))
+          (didc 1 (⟨⟩ ,ₛ v 0 ,ₛ v 3) (pπ (v 2)))
+          (Cy.rwT 0 1 (didc 1 (⟨⟩ ,ₛ v 0 ,ₛ v 1) (v 2)) (arr H01 (v 2) (v 2)) (v 3) (v 4))
+          (⟨⟩ ,ₛ one ,ₛ ℕ ,ₛ Λa ,ₛ v 0 ,ₛ π)
+  where
+  pπ : Tm → Tm
+  pπ f = cmp f H01 (v 3) (v 4)
+
+stepsI : List C3
+stepsI =
+    unitR 1 (lf 0) (vL (lf 0) (lf 1)) (lWid ∷ []) xΦ yΦ true
+  ∷ g (lWid ∷ lida ∷ []) (vL (lf 0) (lf 1)) (R′ ∷ []) linvRa (lWid ∷ lDa ∷ []) (vL (lf 0) (lf 1))
+  ∷ g (lWid ∷ lDa ∷ []) (vL (lf 0) (lf 1)) (R′ ∷ []) (d2r lβa lβIa xΦ yΦ) (lWid ∷ lβa ∷ lβIa ∷ []) (vL (lf 0) (vR (lf 1) (lf 2)))
+  ∷ cs′ (lWid ∷ lβa ∷ lβIa ∷ []) (vL (lf 0) (vR (lf 1) (lf 2))) (vR (vR (lf 0) (lf 1)) (lf 2))
+  ∷ g (lWid ∷ lβa ∷ lβIa ∷ []) (vR (vR (lf 0) (lf 1)) (lf 2)) (L′ ∷ []) Bid (lβa ∷ lidO ∷ lβIa ∷ []) (vR (vL (lf 0) (lf 1)) (lf 2))
+  ∷ midDel (lβa ∷ lβIa ∷ [])
+  ∷ g (lβa ∷ lβIa ∷ []) (vR (lf 0) (lf 1)) [] (r2d lβa lβIa xΦ yΦ) (lDa ∷ []) (lf 0)
+  ∷ g (lDa ∷ []) (lf 0) [] lawRa (lida ∷ []) (lf 0)
+  ∷ whIdR
+  ∷ []
+
+ΦI : C3
+ΦI = go stepsI
+  where
+  go : List C3 → C3
+  go []       = c3 junk junk junk junk junk
+  go (s ∷ ss) = vcs xΦ yΦ s ss
+
+stepIOK : List Bool
+stepIOK = go stepsI
+  where
+  go : List C3 → List Bool
+  go []       = []
+  go (s ∷ ss) = okC3 Γm xΦ yΦ s ∷ go ss
+
+_ : stepIOK ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- FI : Λ(id_a) ⇛ id_{Λa}, between 2-cells Λa ⇒ Λa; the swapped type is
+-- rejected.
+FI : C3
+FI = comp3 xT yT (transfer idA idΛ Λa Λa ΦI)
+
+stepFIOK : List Bool
+stepFIOK = go (transfer idA idΛ Λa Λa ΦI)
+  where
+  go : List C3 → List Bool
+  go []       = []
+  go (s ∷ ss) = okC3 ε xT yT s ∷ go ss
+
+_ : okC3 Γm xΦ yΦ ΦI ∷ (cs ΦI ==Tm wh idA Λa Λa) ∷ (cu ΦI ==Tm wh idΛ Λa Λa) ∷ []
+    ≡ true ∷ true ∷ true ∷ []
+_ = refl
+
+_ : stepFIOK ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+_ : okC3 ε xT yT FI
+  ∷ (cs FI ==Tm idA) ∷ (cu FI ==Tm idΛ) ∷ (h0 FI ==Tm Λa) ∷ (h1 FI ==Tm Λa)
+  ∷ eqM (tyH ε (ct FI)) (ty3 xT yT (c3 (ct FI) (cu FI) (cs FI) (h0 FI) (h1 FI))) ∷ []
     ≡ true ∷ true ∷ true ∷ true ∷ true ∷ false ∷ []
 _ = refl

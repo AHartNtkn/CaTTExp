@@ -503,3 +503,4 @@ import CaTTExp.Binder.LiftForallCmpExamples
 import CaTTExp.Binder.LiftClauseAssembly
 import CaTTExp.Binder.LiftCmpTm
 import CaTTExp.Binder.LiftCmpTmExamples
+import CaTTExp.Binder.LiftCmpLaws

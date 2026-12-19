@@ -49,6 +49,8 @@ module CaTTExp.Binder.LiftCmpTmExamples where
 import CaTTExp.Binder.Lift as Lift
 open Lift BE.𝕊 using (uTm)
 open import CaTTExp.Binder.LiftClose BE.𝕊 using (closeCtx; closeIn)
+import CaTTExp.Naturality.DimOne as D1
+import CaTTExp.Binder.Cyl (Lift.liftSig BE.𝕊) D1.K₁ as Cy′
 open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
 
 open BrepConstruction BE.NK BF (λ _ _ → true) (λ { BE.⊤c BE.⊤c _ → refl }) _==BF_ ==BF-sound
@@ -196,6 +198,27 @@ r6 = T1.cmpTm ρ₁ ρ₂
 isCoh : C.Tm → Bool
 isCoh (C.coh _ _ _) = true
 isCoh _             = false
+
+-- The cell's form, assembled by hand from the pieces: the reverse
+-- right unitor at ρ₁, then the cone at h = (id_X, ρ_{c₁} ∗ κᵃ).
+module Five′ where
+  open C
+  AX X c₁id : Ty
+  AX  = arr ⋆ (var 0) (var 2)
+  X   = arr ⋆ U′c (var 2)
+  c₁id = arr AX (Cy′.rwT 0 0 NR.K.c₁ AX (var 2) (T1.idC (var 2))) NR.K.c₁
+  X′ : Ty
+  X′ = arr X ρ₁ ρ₂
+  hy hand : Tm
+  hy   = Cy′.rwT 1 0 (T1.ruC NR.K.c₁) c₁id NR.K.c₂ CA.κᵃ
+  hand = Cy′.rwT 1 0 (T1.ruIC ρ₁) (arr X ρ₁ (Cy′.rwT 0 0 ρ₁ X (var 2) (T1.idC (var 2)))) ρ₂
+           (T1.coneAt ρ₁ (T1.modelOf ρ₁) (T1.modelOf ρ₂) (⟨⟩ ,ₛ T1.idC (var 2) ,ₛ hy))
+
+-- The unitors are needed: the bare cone does not have the cylinder type.
+_ : (cellOf r6 C.==Tm Five′.hand)
+  ∷ eqTy (C.tyOf T1.Γᶜ (T1.coneAt ρ₁ (T1.modelOf ρ₁) (T1.modelOf ρ₂) (C.⟨⟩ C.,ₛ T1.idC (C.var 2) C.,ₛ Five′.hy))) Five′.X′ ∷ []
+    ≡ true ∷ false ∷ []
+_ = refl
 
 _ : is-just (C.tyOf T1.Γᶜ ρ₁) ∷ is-just (C.tyOf T1.Γᶜ ρ₂) ∷ (ρ₁ C.==Tm ρ₂) ∷ isCell r6
   ∷ eqTy (C.tyOf T1.Γᶜ (cellOf r6)) (C.arr (C.arr C.⋆ U′c (C.var 2)) ρ₁ ρ₂)

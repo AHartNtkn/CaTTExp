@@ -17,10 +17,12 @@
 --                                  Brep.args (the lax-general reading;
 --                                  the kernel's strong-morphism cone
 --                                  also needs θ inv, open with (c″))
---     σ₁, σ₂ with every entry      cone_{σ₁,σ₂,h} : π_{σ₁} ; h_j ⇒ π_{σ₂},
---     touched                      with model morphism h := the
---                                  comparisons of the model's entries
---                                  (since 2026-12-18)
+--     σ₁, σ₂ (entries sorts or     cone_{σ₁,σ₂,h} : π_{σ₁} ; h_j ⇒ π_{σ₂},
+--     parameter→sort maps)         with model morphism h := the
+--                                  comparisons of the model's entries,
+--                                  id / unitors for untouched ones
+--                                  (2026-12-18; partly touched models
+--                                  2026-12-19)
 --   anything else                  `fail`
 --
 -- The output is a *term*; nothing here is trusted. The examples
@@ -36,11 +38,10 @@
 -- other entry shapes fail. It also needs T to be its own minimal
 -- re-closure (the cone's output legs are closed again with no declared
 -- targets), and T the same in both terms (legs of two closures at two
--- models: not built).
--- of two closures at two models: not built). There is no clause yet
--- for β, η, cone or Λ on cells as terms being compared (those fail). The scope conditions are not tested by the function: outside
--- them it may return an ill-typed `cell`, which only the checker
--- catches. The orientation is Naturality.Raw's: x↑ : x⁻ → x⁺ for an
+-- models: not built). There is no clause yet for β, η, cone or Λ on
+-- cells as terms being compared (those fail). The scope conditions are
+-- not tested by the function: outside them it may return an ill-typed
+-- `cell`, which only the checker catches. The orientation is Naturality.Raw's: x↑ : x⁻ → x⁺ for an
 -- object, f↑ : f⁻ ; y↑ ⇒ x↑ ; f⁺ for f : x → y (untouched factors
 -- omitted), with ⁻ = t₁ and ⁺ = t₂.
 ------------------------------------------------------------------------

@@ -26,6 +26,13 @@
 --     π_{σ₁} ; φ ⇒ π_{σ₂}; and, inside a composite k ; π_{σᵢ} with
 --     k := Λ_U(y) : A → U, the coh clause around it, of type
 --     (k ; π_{σ₁}) ; φ ⇒ k ; π_{σ₂}.
+--  5. A partly touched model: over LiftNestedRepair's Γg, the legs of
+--     U′ := ∀(Y, y : A → Y).Y at (X, c₁) and (X, c₂), the two forced
+--     closures of c. The sort X is untouched and y is touched (by κᵃ).
+--     The translation returns the reverse right unitor followed by the
+--     cone rule at h = (id_X, ρ_{c₁} ∗ κᵃ), of the cylinder type
+--     π_{(X,c₁)} ⇒ π_{(X,c₂)} (the result sort X is untouched, so the
+--     factor is omitted).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep
@@ -42,6 +49,8 @@ module CaTTExp.Binder.LiftCmpTmExamples where
 import CaTTExp.Binder.Lift as Lift
 open Lift BE.𝕊 using (uTm)
 open import CaTTExp.Binder.LiftClose BE.𝕊 using (closeCtx; closeIn)
+import CaTTExp.Naturality.DimOne as D1
+import CaTTExp.Binder.Cyl (Lift.liftSig BE.𝕊) D1.K₁ as Cy′
 open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
 
 open BrepConstruction BE.NK BF (λ _ _ → true) (λ { BE.⊤c BE.⊤c _ → refl }) _==BF_ ==BF-sound
@@ -165,4 +174,54 @@ _ : eqTy (C.tyOf T2.Γᶜ kc) (C.arr C.⋆ (C.var 0) Uc) ∷ is-just (C.tyOf T2.
   ∷ eqTy (C.tyOf T2.Γᶜ (cellOf r5)) (C.arr (C.arr C.⋆ (C.var 0) S′c₂) (E3.cmpC u₁ (C.arr C.⋆ (C.var 0) Sc₂) S′c₂ E3.φ) u₂)
   ∷ is-just (O.tyOf ΓA (uTm (cellOf r5))) ∷ []
     ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- 5. A partly touched model.
+
+module Five where
+  open O
+
+  U′ : Tm
+  U′ = bnd (brep kAll pt) 0 (ε ▸ ⋆ ▸ arr ⋆ (var 0) (bvar 0 0) ▸ tag ⋆ (bvar 0 0)) ⟨⟩
+
+U′c : C.Tm
+U′c = closeIn NR.Γg Five.U′
+
+ρ₁ ρ₂ : C.Tm
+ρ₁ = legAt U′c (C.⟨⟩ C.,ₛ C.var 2 C.,ₛ NR.K.c₁)
+ρ₂ = legAt U′c (C.⟨⟩ C.,ₛ C.var 2 C.,ₛ NR.K.c₂)
+
+r6 : Res
+r6 = T1.cmpTm ρ₁ ρ₂
+
+isCoh : C.Tm → Bool
+isCoh (C.coh _ _ _) = true
+isCoh _             = false
+
+-- The cell's form, assembled by hand from the pieces: the reverse
+-- right unitor at ρ₁, then the cone at h = (id_X, ρ_{c₁} ∗ κᵃ).
+module Five′ where
+  open C
+  AX X c₁id : Ty
+  AX  = arr ⋆ (var 0) (var 2)
+  X   = arr ⋆ U′c (var 2)
+  c₁id = arr AX (Cy′.rwT 0 0 NR.K.c₁ AX (var 2) (T1.idC (var 2))) NR.K.c₁
+  X′ : Ty
+  X′ = arr X ρ₁ ρ₂
+  hy hand : Tm
+  hy   = Cy′.rwT 1 0 (T1.ruC NR.K.c₁) c₁id NR.K.c₂ CA.κᵃ
+  hand = Cy′.rwT 1 0 (T1.ruIC ρ₁) (arr X ρ₁ (Cy′.rwT 0 0 ρ₁ X (var 2) (T1.idC (var 2)))) ρ₂
+           (T1.coneAt ρ₁ (T1.modelOf ρ₁) (T1.modelOf ρ₂) (⟨⟩ ,ₛ T1.idC (var 2) ,ₛ hy))
+
+-- The unitors are needed: the bare cone does not have the cylinder type.
+_ : (cellOf r6 C.==Tm Five′.hand)
+  ∷ eqTy (C.tyOf T1.Γᶜ (T1.coneAt ρ₁ (T1.modelOf ρ₁) (T1.modelOf ρ₂) (C.⟨⟩ C.,ₛ T1.idC (C.var 2) C.,ₛ Five′.hy))) Five′.X′ ∷ []
+    ≡ true ∷ false ∷ []
+_ = refl
+
+_ : is-just (C.tyOf T1.Γᶜ ρ₁) ∷ is-just (C.tyOf T1.Γᶜ ρ₂) ∷ (ρ₁ C.==Tm ρ₂) ∷ isCell r6
+  ∷ eqTy (C.tyOf T1.Γᶜ (cellOf r6)) (C.arr (C.arr C.⋆ U′c (C.var 2)) ρ₁ ρ₂)
+  ∷ is-just (O.tyOf NR.Γg (uTm (cellOf r6))) ∷ isCoh (cellOf r6) ∷ []
+    ≡ true ∷ true ∷ false ∷ true ∷ true ∷ true ∷ true ∷ []
 _ = refl

@@ -21,7 +21,8 @@
 --    it is declared, in the order `lift` meets them (`occsTy`: depth
 --    0, left to right, an occurrence before its own arguments). With
 --    that list as targets, the closed law has exactly the intended
---    type, built from the translation's own cells.
+--    type, built from the translation's cell and its reverse (each
+--    checked to have the reversed type).
 --  * Checked: the leg clause (legs of the two forced closures U₁, U₂
 --    at one model over Γg, cell β⁻_φ, LiftCmpTmExamples 3) with its
 --    reverse β_φ, both laws; and the cone clause (LiftCmpTmExamples 4)
@@ -94,7 +95,7 @@ mutual
   eSub (σ C.,ₛ t) = eSub σ D.,ₛ eTm t
 
 -- Swap an occurrence's former (for the law formers, which closed BREP
--- does not have).
+-- does not have). A non-occurrence is returned unchanged (not used).
 setB : CF → D.Tm → D.Tm
 setB b (D.bnd (_ , p , m) y Δ σ) = D.bnd (b , p , m) y Δ σ
 setB _ t                         = t
@@ -106,10 +107,11 @@ eqTy nothing  _ = false
 ------------------------------------------------------------------------
 -- Conservativity on the translation's cells.
 
-_ : eqTy (D.tyOf (eCtx X.T1.Γᶜ) (eTm CA.κᵃ)) (eTy (C.arr NR.K.AX NR.K.c₁ NR.K.c₂))
+_ : eqTy (D.tyOf (eCtx X.T1.Γᶜ) (eTm CA.κᵃ)) (eTy (fromMaybe C.⋆ (C.tyOf X.T1.Γᶜ CA.κᵃ)))
+  ∷ is-just (C.tyOf X.T1.Γᶜ CA.κᵃ)
   ∷ eqTy (D.tyOf (eCtx X.T2.Γᶜ) (eTm X.coneH)) (eTy (fromMaybe C.⋆ (C.tyOf X.T2.Γᶜ X.coneH)))
   ∷ is-just (C.tyOf X.T2.Γᶜ X.coneH) ∷ []
-    ≡ true ∷ true ∷ true ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ []
 _ = refl
 
 ------------------------------------------------------------------------
@@ -137,7 +139,8 @@ mutual
 open DesConstruction BE.NK LB.BL (λ _ → (brep kAll pt , 0 , 0)) using (comp; idc)
 
 -- The intended law types for a pair occurrence t : u → v (t⁻ : v → u),
--- 1-cells u, v : a → b.
+-- 1-cells u, v : a → b. Only for pairs of 2-cells (k = 1, boundary
+-- (a, b)); BrepCoh's law type is general in the dimension.
 module Laws (Γᶜ : C.Ctx) (t t⁻ : C.Tm) where
 
   Tt : C.Ty
@@ -206,8 +209,9 @@ module Leg where
     ts : List C.Tm
     ts = occsTy (L.RoL s)
 
-  -- The same law with no declared targets: its type re-closes the
-  -- occurrences minimally, so it is not the law of the translation's
+  -- The same law with no declared targets: typed, but at a type other
+  -- than RL (its occurrences are closed again by `lift`; only the
+  -- inequality is checked), so it is not the law of the translation's
   -- cells.
   lawOcc₀ : LawSide → D.Tm
   lawOcc₀ s = setB (law s pBeta pt)
@@ -218,11 +222,12 @@ module Leg where
 
 _ : (Leg.bI C.==Tm X.cellOf (X.T1.cmpTm NR.K.π₁ NR.K.π₂))
   ∷ is-just (C.tyOf Leg.K.Γᶜ Leg.b)
+  ∷ eqTy (D.tyOf Γgᶜ (eTm Leg.bI)) (eTy (C.arr Leg.L.Aab Leg.L.v Leg.L.u))
   ∷ eqTy (D.tyOf Γgᶜ (Leg.lawOcc lawL)) (eTy Leg.L.RL)
   ∷ eqTy (D.tyOf Γgᶜ (Leg.lawOcc lawR)) (eTy Leg.L.RR)
   ∷ is-just (D.tyOf Γgᶜ (Leg.lawOcc₀ lawL))
   ∷ eqTy (D.tyOf Γgᶜ (Leg.lawOcc₀ lawL)) (eTy Leg.L.RL) ∷ []
-    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ false ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ false ∷ []
 _ = refl
 
 ------------------------------------------------------------------------
@@ -248,9 +253,10 @@ module Cone where
 ΓAᶜ = eCtx X.T2.Γᶜ
 
 _ : is-just (C.tyOf X.T2.Γᶜ Cone.cI)
+  ∷ eqTy (D.tyOf ΓAᶜ (eTm Cone.cI)) (eTy (C.arr Cone.L.Aab Cone.L.v Cone.L.u))
   ∷ eqTy (D.tyOf ΓAᶜ (Cone.lawOcc lawL)) (eTy Cone.L.RL)
   ∷ eqTy (D.tyOf ΓAᶜ (Cone.lawOcc lawR)) (eTy Cone.L.RR) ∷ []
-    ≡ true ∷ true ∷ true ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ []
 _ = refl
 
 -- The law types are not degenerate: the two 1-cells differ, and the

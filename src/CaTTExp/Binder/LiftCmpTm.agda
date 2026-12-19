@@ -17,8 +17,9 @@
 --                                  Brep.args (the lax-general reading;
 --                                  the kernel's strong-morphism cone
 --                                  also needs θ inv, open with (c″))
---     σ₁, σ₂ (entries sorts or     cone_{σ₁,σ₂,h} : π_{σ₁} ; h_j ⇒ π_{σ₂},
---     parameter→sort maps)         with model morphism h := the
+--     σ₁, σ₂ (entries sorts, or    cone_{σ₁,σ₂,h} : π_{σ₁} ; h_j ⇒ π_{σ₂},
+--     maps between parameters      with model morphism h := the
+--     and sorts)
 --                                  comparisons of the model's entries,
 --                                  id / unitors for untouched ones
 --                                  (2026-12-18; partly touched models
@@ -31,19 +32,26 @@
 -- coherences of dimension 1 only; the ∀ and Λ clauses need binder-free
 -- telescope entry closures, Φ = pt and (for Λ) a weight that is a
 -- variable. The cone clause handles models whose entries are sorts or
--- maps from a parameter to a sort; an untouched sort gets the identity
--- component and an untouched-target map a right unitor (followed by
--- its comparison if it is touched), and an untouched result sort is
--- handled by a reverse right unitor in front of the cone (2026-12-19);
--- other entry shapes fail. It also needs T to be its own minimal
+-- maps whose endpoints are parameters or sorts of the model; an
+-- untouched sort gets the identity component, a map its comparison
+-- (or the identity 2-cell) between a right unitor (untouched target
+-- sort) and a reverse left unitor (untouched source sort), and an
+-- untouched result sort is handled by a reverse right unitor in front
+-- of the cone (2026-12-19); other entry shapes fail. It also needs T to be its own minimal
 -- re-closure (the cone's output legs are closed again with no declared
 -- targets), and T the same in both terms (legs of two closures at two
 -- models: not built). There is no clause yet for β, η, cone or Λ on
 -- cells as terms being compared (those fail). The scope conditions are
 -- not tested by the function: outside them it may return an ill-typed
--- `cell`, which only the checker catches. The orientation is Naturality.Raw's: x↑ : x⁻ → x⁺ for an
--- object, f↑ : f⁻ ; y↑ ⇒ x↑ ; f⁺ for f : x → y (untouched factors
--- omitted), with ⁻ = t₁ and ⁺ = t₂.
+-- `cell`, which only the checker catches. Some helpers (srcOf, tgtOf,
+-- comp2) read types with the checker's `tyOf` and fall back to junk
+-- when it fails; that too only the external checker catches. Examples
+-- cover maps parameter → sort and sort → sort with the sorts (untouched,
+-- touched), (touched, touched) and (untouched, untouched); the other
+-- endpoint combinations are handled by the same rule but not tested.
+-- The orientation is Naturality.Raw's: x↑ : x⁻ → x⁺ for an object,
+-- f↑ : f⁻ ; y↑ ⇒ x↑ ; f⁺ for f : x → y (untouched factors omitted),
+-- with ⁻ = t₁ and ⁺ = t₂.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep
@@ -180,26 +188,78 @@ module Translate (Γ : O.Ctx) where
   ... | just (cell _) = true
   ... | _             = false
 
+  -- Left unitors (f ⇒ id ; f), in the whisker form of the cylinders
+  -- (Cy.lwT, as Cy.L builds h_x ; f⁺), and identity 2-cells.
+  fidL : Tm
+  fidL = Cy.lwT 0 0 (idC (var 0)) (var 0) (var 2) (arr ⋆ (var 0) (var 1))
+
+  luIC id2 : Tm → Tm
+  luIC f = coh Ps1 (arr (arr ⋆ (var 0) (var 1)) (var 2) fidL) (⟨⟩ ,ₛ srcOf f ,ₛ tgtOf f ,ₛ f)
+  id2  f = coh Ps1 (arr (arr ⋆ (var 0) (var 1)) (var 2) (var 2)) (⟨⟩ ,ₛ srcOf f ,ₛ tgtOf f ,ₛ f)
+
+  -- Vertical composite of 2-cells a : f ⇒ g, b : g ⇒ k.
+  comp2 : Tm → Tm → Tm
+  comp2 a b = Cy.rwT 1 0 a (fromMaybe ⋆ (tyOf Γᶜ a)) (tgtOf b) b
+
+  -- An endpoint of a map entry: a parameter (no factor in the
+  -- cylinder), a sort X_i of the model (a factor h_i, touched or
+  -- not), or anything else (not handled).
+  data End : Set where
+    noFac : End
+    fac   : Bool → End
+    bad   : End
+
+  endOf : List Res → O.Tm → End
+  endOf rs (O.var _)          = noFac
+  endOf rs (O.bvar zero i)    = fac (touchedAt rs i)
+  endOf rs _                  = bad
+
   -- The model morphism's component at one entry, from the entry's
   -- comparison. A sort: id when untouched, its comparison when
-  -- touched. A map y : A → X_j from a parameter: its comparison
-  -- (y₁ ; h_j ⇒ y₂) when X_j is touched; when X_j is untouched (h_j =
-  -- id), the right unitor, followed by y's comparison if y is touched.
-  -- Any other entry type is not handled (nothing).
+  -- touched. A map y : s → u whose endpoints are parameters or sorts
+  -- of the model: the morphism's component has the cylinder type
+  -- y₁ ; [h_u] ⇒ [h_s] ; y₂ with a factor at every sort endpoint
+  -- (h = id at an untouched one), while y's comparison has a factor
+  -- only at a touched endpoint. So the component is y's comparison
+  -- (the identity 2-cell if y is untouched), preceded by the right
+  -- unitor y₁ ; id ⇒ y₁ when u is an untouched sort and followed by
+  -- the reverse left unitor y₂ ⇒ id ; y₂ when s is an untouched sort.
+  -- (Maps from a parameter into a sort, 2026-12-19 earlier; maps
+  -- between sorts, 2026-12-19.) Any other entry type is not handled
+  -- (nothing).
   compAt : List Res → O.Ty → Tm → Tm → Res → Maybe Tm
   compAt rs O.⋆ y₁ y₂ same     = just (idC y₁)
   compAt rs O.⋆ y₁ y₂ (cell c) = just c
-  compAt rs (O.arr O.⋆ (O.var _) (O.bvar 0 j)) y₁ y₂ r =
-    if touchedAt rs j then cellOr r
-    else unit r
+  compAt rs (O.arr O.⋆ s u) y₁ y₂ r = adapt (endOf rs s) (endOf rs u) r
     where
-    cellOr : Res → Maybe Tm
-    cellOr (cell c) = just c
-    cellOr _        = nothing
-    unit : Res → Maybe Tm
-    unit same     = just (ruC y₁)
-    unit (cell c) = just (Cy.rwT 1 0 (ruC y₁) (arr (arr ⋆ (srcOf y₁) (tgtOf y₁)) (Cy.rwT 0 0 y₁ (arr ⋆ (srcOf y₁) (tgtOf y₁)) (tgtOf y₁) (idC (tgtOf y₁))) y₁) y₂ c)
-    unit fail     = nothing
+    pre : End → Maybe Tm
+    pre (fac false) = just (ruC y₁)
+    pre _           = nothing
+    post : End → Maybe Tm
+    post (fac false) = just (luIC y₂)
+    post _           = nothing
+    base : Res → Maybe Tm
+    base (cell c) = just c
+    base _        = nothing
+    cat : Maybe Tm → Maybe Tm → Maybe Tm
+    cat (just a) (just b) = just (comp2 a b)
+    cat (just a) nothing  = just a
+    cat nothing  b        = b
+    chain : End → End → Res → Maybe Tm
+    chain es eu r with cat (pre eu) (cat (base r) (post es))
+    ... | just c  = just c
+    ... | nothing = just (id2 y₁)
+    -- y untouched with a touched endpoint is rejected (it cannot be
+    -- well typed: y₁, y₂ would have different types).
+    ok : End → End → Res → Bool
+    ok bad _   _    = false
+    ok _   bad _    = false
+    ok (fac true) _ same = false
+    ok _ (fac true) same = false
+    ok _   _   fail = false
+    ok _   _   _    = true
+    adapt : End → End → Res → Maybe Tm
+    adapt es eu r = if ok es eu r then chain es eu r else nothing
   compAt _ _ _ _ _ = nothing
 
   -- All components, entry by entry (the model's entries are the

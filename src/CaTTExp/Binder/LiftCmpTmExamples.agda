@@ -26,6 +26,13 @@
 --     π_{σ₁} ; φ ⇒ π_{σ₂}; and, inside a composite k ; π_{σᵢ} with
 --     k := Λ_U(y) : A → U, the coh clause around it, of type
 --     (k ; π_{σ₁}) ; φ ⇒ k ; π_{σ₂}.
+--  5. A partly touched model: over LiftNestedRepair's Γg, the legs of
+--     U′ := ∀(Y, y : A → Y).Y at (X, c₁) and (X, c₂), the two forced
+--     closures of c. The sort X is untouched and y is touched (by κᵃ).
+--     The translation returns the reverse right unitor followed by the
+--     cone rule at h = (id_X, ρ_{c₁} ∗ κᵃ), of the cylinder type
+--     π_{(X,c₁)} ⇒ π_{(X,c₂)} (the result sort X is untouched, so the
+--     factor is omitted).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep
@@ -165,4 +172,33 @@ _ : eqTy (C.tyOf T2.Γᶜ kc) (C.arr C.⋆ (C.var 0) Uc) ∷ is-just (C.tyOf T2.
   ∷ eqTy (C.tyOf T2.Γᶜ (cellOf r5)) (C.arr (C.arr C.⋆ (C.var 0) S′c₂) (E3.cmpC u₁ (C.arr C.⋆ (C.var 0) Sc₂) S′c₂ E3.φ) u₂)
   ∷ is-just (O.tyOf ΓA (uTm (cellOf r5))) ∷ []
     ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- 5. A partly touched model.
+
+module Five where
+  open O
+
+  U′ : Tm
+  U′ = bnd (brep kAll pt) 0 (ε ▸ ⋆ ▸ arr ⋆ (var 0) (bvar 0 0) ▸ tag ⋆ (bvar 0 0)) ⟨⟩
+
+U′c : C.Tm
+U′c = closeIn NR.Γg Five.U′
+
+ρ₁ ρ₂ : C.Tm
+ρ₁ = legAt U′c (C.⟨⟩ C.,ₛ C.var 2 C.,ₛ NR.K.c₁)
+ρ₂ = legAt U′c (C.⟨⟩ C.,ₛ C.var 2 C.,ₛ NR.K.c₂)
+
+r6 : Res
+r6 = T1.cmpTm ρ₁ ρ₂
+
+isCoh : C.Tm → Bool
+isCoh (C.coh _ _ _) = true
+isCoh _             = false
+
+_ : is-just (C.tyOf T1.Γᶜ ρ₁) ∷ is-just (C.tyOf T1.Γᶜ ρ₂) ∷ (ρ₁ C.==Tm ρ₂) ∷ isCell r6
+  ∷ eqTy (C.tyOf T1.Γᶜ (cellOf r6)) (C.arr (C.arr C.⋆ U′c (C.var 2)) ρ₁ ρ₂)
+  ∷ is-just (O.tyOf NR.Γg (uTm (cellOf r6))) ∷ isCoh (cellOf r6) ∷ []
+    ≡ true ∷ true ∷ false ∷ true ∷ true ∷ true ∷ true ∷ []
 _ = refl

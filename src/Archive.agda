@@ -506,3 +506,5 @@ import CaTTExp.Binder.LiftCmpTmExamples
 import CaTTExp.Binder.LiftCmpLaws
 import CaTTExp.Binder.BrepLamFun
 import CaTTExp.Binder.BrepLamFunGen
+import CaTTExp.Binder.LiftForallLawNat
+import CaTTExp.Binder.LiftForallLawNatTop

@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- The constructions of CaTTExp.Binder.BrepLamFun, generic in the
 -- weight W and the bodies (ledger S79 (c″); audit §3.7): for any closed
--- weight W and 2-cell bodies α : a ⇒ b, α′ : b ⇒ c (maps W → X over
+-- weight W (assumed closed, not checked) and 2-cell bodies α : a ⇒ b, α′ : b ⇒ c (maps W → X over
 -- ℕ's telescope, written with its entries as bvar 0 j), the term
 -- builders
 --
@@ -11,8 +11,8 @@
 -- by the same steps. Term builders only: nothing is proved for all
 -- inputs; the certified checker checks each instance. Checked here:
 -- at BrepLamFun's bodies (W := ⊤) they give exactly F and FI, and at
--- new bodies over W := ℕ (the ∀-clause shape: maps ℕ → X built from
--- the leg at the variable model) every step and the composites check.
+-- bodies of the same unitor shape over W := ℕ with z := π_v, the leg
+-- at the variable model (maps ℕ → X, as in the ∀ clause) every step and the composites check.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep using (brep; kAll; kLam; kBeta; kBetaI; kEta; kEtaI; kLeg; pt)
@@ -342,12 +342,12 @@ module G1 = Gen one
 module C1 = G1.Comp LF.TB.a LF.TB.b LF.TB.c LF.TB.α LF.TB.α′
 module I1 = G1.Id LF.TB.a
 
-_ : (ct C1.F ==Tm ct LF.F) ∷ (ct I1.F ==Tm ct LF.FI) ∷ []
-    ≡ true ∷ true ∷ []
+_ : (ct C1.F ==Tm ct LF.F) ∷ (ct I1.F ==Tm ct LF.FI) ∷ C1.okF ∷ I1.okF ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ []
 _ = refl
 
 ------------------------------------------------------------------------
--- Check 2: new bodies over W := ℕ, built from the leg π_v of ℕ at the
+-- Check 2: the same unitor shape over W := ℕ, with the leg π_v of ℕ at the
 -- variable model (a binder occurrence inside the body): a := π_v ; id_X,
 -- b := π_v, c := id_ℕ ; π_v, α, α′ the unitors.
 

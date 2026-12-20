@@ -90,9 +90,29 @@ LAW = comp3 ℕ ℕ topSteps
 
 -- Each step separately (step k of topSteps).
 nth : Nat → List C3 → C3
-nth _ [] = LAW
+nth _ [] = c3 junk junk junk junk junk
 nth zero (c ∷ _) = c
 nth (suc k) (_ ∷ cs′) = nth k cs′
+
+lenC : List C3 → Nat
+lenC [] = zero
+lenC (_ ∷ cs′) = suc (lenC cs′)
+
+_ : lenC topSteps ≡ 12
+_ = refl
+
+-- topSteps without step 7 (Λ on the body law): the chain breaks there.
+dropped : List C3
+dropped = d 0 topSteps
+  where
+  d : Nat → List C3 → List C3
+  d _ [] = []
+  d 6 (_ ∷ cs′) = cs′
+  d k (c ∷ cs′) = c ∷ d (suc k) cs′
+
+isJust : {A : Set} → Maybe A → Bool
+isJust (just _) = true
+isJust nothing  = false
 
 okStep : Nat → Bool
 okStep k = okC3 ε ℕ ℕ (nth k topSteps)
@@ -131,7 +151,8 @@ okE Γ x′ y′ c = eqM (CE.tyE Γ (ct c)) (ty3 x′ y′ c)
 
 -- Steps 6, 7, 8 (Λ respects composition, Λ on the body law, Λ respects
 -- identities), then LAW : cmp ∗ cmpI ⇛ id_{φ;φ} with its boundaries,
--- then the swapped type (expected false).
+-- then two negatives (expected false): the swapped type, and the chain
+-- with step 7 dropped, which the checker itself must reject.
 checks : List Bool
 checks =
     okE ε ℕ ℕ (nth 5 topSteps)
@@ -141,4 +162,5 @@ checks =
   ∷ (cs LAW ==Tm trm (ev ℕ ℕ (cmpLeaves ++ cmpILeaves) (vR sh3 (shE 3 sh3))))
   ∷ (cu LAW ==Tm didc 1 (⟨⟩ ,ₛ ℕ ,ₛ ℕ) φφ) ∷ (h0 LAW ==Tm φφ) ∷ (h1 LAW ==Tm φφ)
   ∷ eqM (CE.tyE ε (ct LAW)) (ty3 ℕ ℕ (c3 (ct LAW) (cu LAW) (cs LAW) (h0 LAW) (h1 LAW)))
+  ∷ isJust (CE.tyE ε (ct (comp3 ℕ ℕ dropped)))
   ∷ []

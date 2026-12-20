@@ -1,9 +1,17 @@
+{-# OPTIONS --erasure #-}
 ------------------------------------------------------------------------
 -- (c″): the inverse law cmp ∗ cmpI ⇛ id_{φ;φ} of the ∀-clause
 -- comparison, openly at ℕ (ledger S79; notes/catt-aesthetic-audit.md
 -- §3.7). The pieces (cmp, cmpI, the body law Lb) are in
 -- CaTTExp.Binder.LiftForallLawNat; this module assembles the 3-cell
 -- (split off so each check runs in bounded memory).
+--
+-- Steps 1–5 and 9–12 are checked here by refl. Steps 6–8 and the
+-- whole 3-cell are too large for refl (step 6, Λ respecting composition
+-- at these bodies, exceeds 14 GB); `checks` below lists them with the
+-- certified checker with erased derivations (CaTTExp.Binder.CheckErased
+-- under the head mark judgment), evaluated by the compiled run
+-- tools/agda-run/LiftForallLawRun.agda.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep using (brep; kAll; kLam; kBeta; kBetaI; kEta; kEtaI; kLeg; pt)
@@ -22,6 +30,9 @@ open import CaTTExp.Binder.Signature
 open Signature 𝕊
 import CaTTExp.Binder.Paste3 𝕊 as P3
 open P3 using (C3; c3; ct; cs; cu; h0; h1; Leaf; leaf; E; lf; vR; vL; L′; R′; Dir′; gstep; vcs; ev; trm; ty3; Qn; varLeaves; actSub; cstep)
+open import CaTTExp.Binder.Typing 𝕊 using (cattSide)
+open import CaTTExp.Binder.HeadMark 𝕊 cattSide cohInv? using (headMark)
+import CaTTExp.Binder.CheckErased 𝕊 cattSide headMark as CE
 open Des.DesConstruction NK CF (λ _ → old (brep kAll pt)) using () renaming (comp to dcomp; idc to didc)
 
 ------------------------------------------------------------------------
@@ -86,12 +97,48 @@ nth (suc k) (_ ∷ cs′) = nth k cs′
 okStep : Nat → Bool
 okStep k = okC3 ε ℕ ℕ (nth k topSteps)
 
-{-FINAL
--- LAW : cmp ∗ cmpI ⇛ id_{φ;φ}; the swapped type is rejected.
-_ : okC3 ε ℕ ℕ LAW
+_ : okStep 0 ≡ true
+_ = refl
+
+_ : okStep 1 ≡ true
+_ = refl
+
+_ : okStep 2 ≡ true
+_ = refl
+
+_ : okStep 3 ≡ true
+_ = refl
+
+_ : okStep 4 ≡ true
+_ = refl
+
+_ : okStep 8 ≡ true
+_ = refl
+
+_ : okStep 9 ≡ true
+_ = refl
+
+_ : okStep 10 ≡ true
+_ = refl
+
+_ : okStep 11 ≡ true
+_ = refl
+
+-- The erased-derivation checker (same rules, derivations erased in
+-- compiled code); a `true` from okE carries a derivation (CE.tyE-sound).
+okE : Ctx → Tm → Tm → C3 → Bool
+okE Γ x′ y′ c = eqM (CE.tyE Γ (ct c)) (ty3 x′ y′ c)
+
+-- Steps 6, 7, 8 (Λ respects composition, Λ on the body law, Λ respects
+-- identities), then LAW : cmp ∗ cmpI ⇛ id_{φ;φ} with its boundaries,
+-- then the swapped type (expected false).
+checks : List Bool
+checks =
+    okE ε ℕ ℕ (nth 5 topSteps)
+  ∷ okE ε ℕ ℕ (nth 6 topSteps)
+  ∷ okE ε ℕ ℕ (nth 7 topSteps)
+  ∷ okE ε ℕ ℕ LAW
   ∷ (cs LAW ==Tm trm (ev ℕ ℕ (cmpLeaves ++ cmpILeaves) (vR sh3 (shE 3 sh3))))
   ∷ (cu LAW ==Tm didc 1 (⟨⟩ ,ₛ ℕ ,ₛ ℕ) φφ) ∷ (h0 LAW ==Tm φφ) ∷ (h1 LAW ==Tm φφ)
-  ∷ eqM (tyH ε (ct LAW)) (ty3 ℕ ℕ (c3 (ct LAW) (cu LAW) (cs LAW) (h0 LAW) (h1 LAW))) ∷ []
-    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ false ∷ []
-_ = refl
--}
+  ∷ eqM (CE.tyE ε (ct LAW)) (ty3 ℕ ℕ (c3 (ct LAW) (cu LAW) (cs LAW) (h0 LAW) (h1 LAW)))
+  ∷ []

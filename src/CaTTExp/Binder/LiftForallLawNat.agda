@@ -9,13 +9,14 @@
 --   α   := assoc ∗ conv ∗ (φ ◃ β) ∗ conv ∗ β ∗ λ⁻ : (φ;φ);π ⇒ id;π
 --
 -- (CaTTExp.Binder.LiftForallCmp builds the closed version), and its
--- reverse cmpI from α⁻. This module builds the 3-cell
+-- reverse cmpI from α⁻. This module builds cmp, cmpI and the body law
+-- Lb : α ∗ α⁻ ⇛ id (β's law whiskered, coherences); the 3-cell
 --
 --   cmp ∗ cmpI ⇛ id_{φ;φ}
 --
--- from η's law, Λ respecting composition and identities
--- (CaTTExp.Binder.BrepLamFunGen), Λ on the body law α ∗ α⁻ ⇛ id (β's
--- law whiskered, coherences), and coherences. One instance.
+-- is assembled in CaTTExp.Binder.LiftForallLawNatTop from η's laws, Λ
+-- respecting composition and identities (CaTTExp.Binder.BrepLamFunGen),
+-- Λ on Lb, and coherences. One instance.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Brep using (brep; kAll; kLam; kBeta; kBetaI; kEta; kEtaI; kLeg; pt)

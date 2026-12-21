@@ -17,11 +17,18 @@
 -- itself rejects. Evaluated by the compiled
 -- run tools/agda-run/LiftForallLawClosedRun.agda.
 --
--- Scope: both closures of ℕ here are the same closed term (ℕ has no
--- parameters), so this is the degenerate pair T₁ = T₂. Closing is not
--- typing-preserving in general (audit §3.4.1); here it is, on this
--- instance. The laws for two different closures T₁ ≠ T₂
--- (CaTTExp.Binder.LiftForallCmp's φ, ψ) are not built.
+-- Scope: over the empty context every binder occurrence closes with
+-- p = m = 0, so `closeIn ε` is the plain relabelling b ↦ (b, 0, 0)
+-- here (checked in a scratch run at review: syntactically equal, and
+-- unclose gives back the open term). So this checks only that
+-- liftSig's p = 0 interface types these terms as BrepCoh does; it says
+-- nothing about closure with parameters or declared targets (§3.4.1).
+-- The marks are the open head mark judgment read through unclose
+-- (`markᶜ`; its substitution stability is not assembled, LiftClose).
+-- LAW's and LAWI's boundaries (cmp ∗ cmpI, id) are pinned in the open
+-- runs (LiftForallLawNatTop, LiftForallLawNatRev). The laws for two
+-- different closures T₁ ≠ T₂ (CaTTExp.Binder.LiftForallCmp's φ, ψ) are
+-- not built. Run time about 3 minutes.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.BrepCoh

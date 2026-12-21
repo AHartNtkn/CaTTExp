@@ -508,3 +508,4 @@ import CaTTExp.Binder.BrepLamFun
 import CaTTExp.Binder.BrepLamFunGen
 import CaTTExp.Binder.LiftForallLawNat
 import CaTTExp.Binder.LiftForallLawNatTop
+import CaTTExp.Binder.LiftForallLawNatRev

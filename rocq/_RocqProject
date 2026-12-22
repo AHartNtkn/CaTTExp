@@ -119,6 +119,8 @@ Kernel/BrepPhiExamples.v
 Kernel/HookExamples.v
 Kernel/ObjectGrades.v
 Kernel/ObjectGradesExamples.v
+Kernel/ObjectHook.v
+Kernel/ObjectHookExamples.v
 DagPacked.v
 DagGray.v
 Design/HeadKernel.v

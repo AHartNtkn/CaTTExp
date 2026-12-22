@@ -600,6 +600,68 @@ So the only places are opaque definitions and neutral eliminations of user schem
 
 *Should the kernel write the boundaries?* Yes. It is CaTT's own style, where coh_{Δ,A}[σ] passes every face through σ, and T loses nothing by it. The spec should state (D) as the raw syntax of FULL's body and of the destructors and lifts. That is a spec edit for the thread that owns the kernel's syntax. r7 is revised in place to state (D), to give this failure as a known fact, and to ask Q1 with (D).
 
+**Design after the fourth answer: faithfulness modulo unfolding (2026-12-22) [design proposal, from the coordinator's suggestion; the (S-∀-nat) rule is unchecked].**
+
+*The fourth answer* (`conjectures/outbox/semistrict-surface-heads-r7-display-analysis.md`, under check by "Review the Rocq port") refutes Q1 as quantified, using a further pure mark rule of its own design. The rule has a generic premise over f : W → W, and uses its specialization f := 1_W in a second premise, where i ; f and f ; i become literally equal. The case of the fixed kernel stays open.
+- No kernel rule has that shape: a generic premise, its specialization at an identity in another premise, and a conclusion that records neither. (FULL-uni) and (FULL-mark) specialize FULL's body, but their evidence displays the body (D). The derived comparisons of (FIB-tr), (G-abs)'s β_t, (GLB), (GRPD-intro-rel) and (INV-pt) either display the generic premise or have no specialization.
+- **Correction (check by "Review the Rocq port", `reviews/semistrict-surface-heads-r7-display-analysis-check-2026-12-22.md` §5, PR 2148).** The statement above, that no kernel rule has that shape, is wrong. BREP/INIT has it. A bound body c over Δ is checked generically, its specialization c[σ] at a model appears in the cone cell, and c itself is not recorded there. The check's example puts an opaque head K inside the body and fills its argument by conversion. At the model (B, b, 1_B, ru_b·ℓ) the conversion's two sides become literally equal. So Q1 fails for r7 as written with no further rules.
+- **Under the unfolding design** that example's conclusion becomes trivial, because K unfolds to its body. But the mechanism does not need opaque heads: a generic premise checked by conversion, followed by a specialization that erases the conversion. The step the proof needs is that the elaborator can carry the transport through such a specialization:
+  - The elaborated body is c′ = c ∘ κ, where κ = coh_{Δ, w → w′}[τ] is the A/U/D₀ comparison that the conversion used. Its specialization is c′[σ] = c[σ] ∘ κ[σ].
+  - **Collapse lemma (argued, unchecked).** If w ≈ w′ by A, U and D₀ and w[σ] = w′[σ] literally, then κ[σ] is joined to the identity by a coherence cell of T.
+    - Reason: A never collapses, since bracketing survives substitution. A U- or D₀-difference collapses only where σ sends the variables at the difference to identities 1_t.
+    - So κ[σ] is a pure coherence applied to the disks of those t, which is a pasting context. There any two parallel coherence terms are joined, by contractibility of the free ω-category on a pasting context.
+  - With that, c′[σ] ⇝ c[σ] is an invertible cell. Every former downstream has an action, since nothing is rigid in the unfolding design. So the transport goes through INIT's and BREP's specialized premises: the cone cell, and β at a model.
+  - **Checked** (`reviews/collapse-lemma-check-2026-12-22.md`, PR 2162): the lemma holds in every dimension for **pure** conversions, by a sharper proof.
+    - Every unifier factors through the most general unifier π. So loops and formers sit in the remainder and cannot cause a collapse.
+    - π sends each disagreement variable to an identity. A and D₀ never collapse, because their sides have distinct coh heads at the disagreement. Pure U fails the occurs check.
+    - P/π is again a pasting context, and there a variable-form coherence joins coh_P[π] to the identity.
+    - Step 2 is argued; an enumeration over words would test it.
+  - **Not covered, added to what is left:**
+    - (a) a conversion under a former, where the elaborated comparison is the former's action along κ, and collapsing it needs (C2′) compatible with the join, which is (B′);
+    - (b) conversions in the subjects of proof-relevant evidence, which need conj(κ[σ]; e) ≅ e when κ[σ] ≅ 1. That is reflexivity of (S-conj)'s transport, which spec §3.9 does not state. Property schemes and `inv` are fine.
+
+*What every counterexample used as a generic head.*
+
+| Round | Head that reads convertible data | Removed by unfolding? |
+|---|---|---|
+| (O-i) motivation, o[(f;g);k] vs o[f;(g;k)] | opaque o | yes: the body's action transports |
+| 1 (neutral instances) | inst(hyp_f, δ) at a P-marked **variable** f, proof-relevant R | **no**: no opaque definition is involved |
+| 2 (erased boundaries) and its opaque-map variant | opaque O (body ⊤), reading evidence labels | yes: O unfolds to ⊤ |
+| 3 (unnamed schemes) | opaque O reading an instance | yes |
+| 4 (specialization) | opaque O (body ⊤) reading evidence constructors | yes, and its further rule is dropped anyway |
+
+*The statement.* If the surface derives Γ ⊢ t : A, the kernel derives |Γ| ⊢ t′ : |A| for some t′, where |−| unfolds opaque definitions. Then opaque applications need not be rigid: ≈ is a congruence in their arguments, and elaboration transports along the body's action. That action exists because every actual body is a kernel term.
+
+*What opacity keeps and loses.*
+- The surface typing of a client does not read bodies, since ≈ is syntactic. So a client is accepted for every body, and only its elaborated kernel term depends on the body. Changing a body cannot make a client fail, provided every former that a body can contain has an action. Neutral instances (round 1) are the one exception, which the next rule removes.
+- What is lost is kernel-level opacity. The kernel term of a client is checked against the unfolded body, so the kernel cannot check a client once and reuse it for all bodies. The surface-level refactoring guarantee of `opaque-definitions.md` (vignette 20) is kept.
+
+*The remaining generic head: neutral instances of user schemes.* A marked variable has no body to unfold. Quantifying over its actual instances would be a statement about closed substitutions only, which is far weaker than conservativity. Instead, give the instance an action:
+- **(S-∀-nat)** For a universal clause ∀ δ : Π, s carries R, and a cylinder δ ⇝ δ′ in Π (with evidence for its marked entries), there is a cylinder inst(e, δ) ⇝ inst(e, δ′) of R-evidence over s's action, given as a lift in (FULL-lift)'s pattern.
+- *Soundness (argued):* a universal clause is interpreted as a section of R over the ∞-category of substitutions into Π, so it is functorial in δ.
+- Round 1 then fails. δ₀ ⇝ δ₁ is a cylinder in T, because both evidences are (S-coh′) at coherences related by coherence cells. So Z₀ → Z₁ is inhabited in T.
+- With (S-∀-nat), no rigid former is left.
+
+*Compared with the alternatives.*
+- *Property evidence compared only by subject and scheme* removes the separations of rounds 2–4. But it keeps opaque applications rigid, so the surface would still not be strict inside them, and (O-i)'s motivation stays. It is a partial fix.
+- *Literal comparison* is what the user sees now: strictness stops at opaque arguments and at neutral instances. Four rounds were spent on its edges.
+- *Unfolding plus (S-∀-nat)* gives the user strictness everywhere. The proof then needs only actions (item 6, now including (S-∀-nat)), (FU), (B′) and the remaining cases of (G).
+
+*Independent check* (`reviews/faithfulness-modulo-unfolding-check-2026-12-22.md`, PR 2149): the design is right, under four conditions, which are adopted.
+- **C1.** (S-∀-nat) is stated for invertible cylinders only, with (S-conj)'s scope of soundness. Along a lax change the R-structures need not be related. Add a canonicity list: at (S-coh′), certificates, conjugations, DES forms and Trunc fillers it reduces by a comparison cell. It is a new rule, not derivable now, since (S-∀) instances are syntactic.
+- **C2.** Gap marks and the bare object atom do not move along changes, so (opq-mark) exports of them, and arguments carrying them, need separate handling.
+- **C3.** Lemma names that the checkers read as clauses until they are built (trhom_C, trinit_Δ) are rigid heads. That is harmless where uniqueness is derivable. Otherwise unfold them or give them an action.
+- **C4.** The kernel has no user mark rules; certificates are derivations.
+- **Attack on the design** (`reviews/faithfulness-modulo-unfolding-attack-2026-12-22.md`, PRs 2152, 2157). No counterexample was found for the fixed kernel without opaque definitions or neutral proof-relevant instances. That was a search, not a proof, and (B′) is the likeliest place for one. On (S-∀-nat):
+  - (1) The cylinder of parameters must also compare the evidence at proof-relevant marked entries of Π, not only give `inv` cells. The spec draft requires this.
+  - (2) One level is not enough. It needs (C1)–(C5) in every dimension, a block per dimension, and (C4) is the hard case.
+  - (3) mark-schemes Theorem 9.5 reads the ∀-component as a plain product over instances, which does not validate the rule. The tower semantics and the Agda towers need a *natural* ∀-component.
+- **Collapse lemma, attack:** it holds for a single coherence, by unifying w and w′ over Δ first. If the unifier's context is again pasting, κ is trivial there, and loops in the substituted terms do not matter. For 1-cells with A and U, the unifier sends letters only to closed trees of identities (29,023 pairs tested). Open: the unifier claim in dimension ≥ 2 with D₀, and conversions made of several coherences with formers in between, which is (B′).
+- **New obligation (E-act):** the formers' actions along changes of evidence. *Status (in-house, 2026-12-22, argued):* evidence enters a former in one of two ways. (1) As the evidence of a marked argument, where a change of evidence is a conjugation (S-conj) or an (S-∀-nat) comparison. (2) As the premise of a lifting rule, where FULL-uni, SUB-uni and (tr-cc) read a mark judgment, not its evidence. For property schemes the two pieces of evidence are joined by the property's uniqueness, so the former's lifting rules transport along the join, as at a change of a term argument. For a proof-relevant scheme, a change of evidence comes only from (S-conj) or (S-∀-nat), and the action is the lift at the conjugated input. Open: writing this out for BREP at a marked entry of Θ (only `inv` is allowed there, so (1) with a property) and for DESC's κ_v (`inv`, a property). Both cases reduce to property evidence, so (E-act) is expected to follow from (FU) for those formers.
+- Every filed counterexample, from r1 through the fourth answer, is blocked or out of scope (its §3 table). The only opaque-free variant is a neutral instance inside a BREP body. (S-∀-nat) blocks it, so unfolding alone is not enough, but unfolding plus (S-∀-nat) is. "Accepted for every body" restates conservativity of the unfolded kernel and is not an extra fact.
+
+*Recommendation.* Adopt faithfulness modulo unfolding and (S-∀-nat). Remove rigidity, and with it the literal-comparison parts of (D). Keep (D) itself, since it costs nothing. State Q1 for the fixed kernel. Before any new request, attempt the remaining steps in-house.
+
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
 
 **10.1 S62 under strictness that is always on: re-check the elaborated term, or trust a proved theorem?**

@@ -29,7 +29,7 @@ Definition names : Signature :=
 Definition rules (k : name) (ix : Data name) : option (rule name) :=
   match k, ix with
   | n_des p, d_nil => Some (des_rule n_des p)
-  | n_brep b, ix => brep_rule n_brep b ix
+  | n_brep b, ix => brep_rule n_brep name_eqb b ix
   | _, _ => None
   end.
 
@@ -74,10 +74,13 @@ Example succ_typed : checks [] ga (succ (var 0)) (arr star (N (var 0)) (N (var 0
 Proof. vm_compute. reflexivity. Qed.
 Example zero_is_not_succ : rejected [] ga (zero (var 0)) (arr star (N (var 0)) (N (var 0))).
 Proof. vm_compute. reflexivity. Qed.
-Example reversed_target_rejected :     (* an operation out of the sort into A *)
-  rejected [] ga (all_ (ctx [star; star; obs 1 0]) [] 1 1 (id_sub_n name 1)) star.
+(* An operation out of an unbased sort into A: the sort's ⊤ has no map to A.
+   (Right after the sort, X → A is the structure map of a sort based over A,
+   which is accepted; see the based sorts below.) *)
+Example reversed_target_rejected :
+  rejected [] ga (all_ (ctx [star; star; obs 1 1; obs 1 0]) [] 1 1 (id_sub_n name 1)) star.
 Proof. vm_compute. reflexivity. Qed.
-Example reversed_target_reason : declaration 1 1 (ctx [star; star; obs 1 0]) [] = false.
+Example reversed_target_reason : declaration name_eqb 1 1 (ctx [star; star; obs 1 1; obs 1 0]) [] = false.
 Proof. vm_compute. reflexivity. Qed.
 (* No example tests that the parameters avoid the sorts: parameters are the entries
    before q, so a well-scoped E cannot mention a sort in them, and every rule checks E.
@@ -254,15 +257,73 @@ Proof. vm_compute. reflexivity. Qed.
 Definition pt_sig := ctx [star; star; obs 0 1].
 Example inv_from_fixed_rejected : rejected [] ga (all_ pt_sig [(2, inv)] 1 1 (subs [var 0])) star.
 Proof. vm_compute. reflexivity. Qed.
-Example inv_from_fixed_reason : marks_ok 1 pt_sig [(2, inv)] = false /\ declaration 1 1 pt_sig [] = true.
+Example inv_from_fixed_reason : marks_ok 1 pt_sig [(2, inv)] = false /\ declaration name_eqb 1 1 pt_sig [] = true.
 Proof. vm_compute. split; reflexivity. Qed.
 
 (* A cell into a fixed object needs a base part, which is not covered yet.
    Parameters A, f, g : A → A, a sort X, and the cell f ⇒ g into A. *)
 Definition fixed_cell_sig := ctx [star; obs 0 0; obs 0 0; star; arr (obs 0 0) (var 1) (var 2)].
-Example cell_into_fixed_refused : declaration 3 3 fixed_cell_sig [] = false.
+Example cell_into_fixed_refused : declaration name_eqb 3 3 fixed_cell_sig [] = false.
 Proof. vm_compute. reflexivity. Qed.
-Example cell_into_fixed_reason : declaration 3 3 (ctx [star; obs 0 0; obs 0 0; star]) [] = true.
+Example cell_into_fixed_reason : declaration name_eqb 3 3 (ctx [star; obs 0 0; obs 0 0; star]) [] = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Based sorts (spec 09 §9.3). Parameters A, B, f : A → B; a sort X over B
+   (p : X → B, the entry right after X); a constructor c : A → X over f, with
+   its companion c° : c;p ≅ f, marked inv. *)
+Definition fam_pars := ctx [star; star; obs 0 1].
+Definition fam_comp := arr (obs 0 1) (comp (var 0) (var 3) (var 5) (var 1) (var 4)) (var 2).
+Definition fam_sig := ctx [star; star; obs 0 1; star; obs 3 1; obs 0 3; fam_comp].
+Example fam_declared : declaration name_eqb 3 3 fam_sig [(6, inv)] = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_formed : checks [] fam_pars (all_ fam_sig [(6, inv)] 3 3 (id_sub_n name 3)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_leg : checks [(6, inv)] fam_sig (leg fam_sig [(6, inv)] 3 3 (id_sub_n name 7))
+  (arr star (all_ fam_sig [(6, inv)] 3 3 (id_sub_n name 3)) (var 3)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_unmarked_companion : declaration name_eqb 3 3 fam_sig [] = false.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_no_companion : declaration name_eqb 3 3 (ctx [star; star; obs 0 1; star; obs 3 1; obs 0 3]) [] = false.
+Proof. vm_compute. reflexivity. Qed.
+(* The base part is read off the companion, so any term over the parameters
+   passes positivity; the context premise then checks that it is a map A → B.
+   Here it is the object A, and formation is refused. *)
+Definition fam_wrong := arr (obs 0 1) (comp (var 0) (var 3) (var 5) (var 1) (var 4)) (var 0).
+Definition fam_wrong_sig := ctx [star; star; obs 0 1; star; obs 3 1; obs 0 3; fam_wrong].
+Example fam_wrong_declared : declaration name_eqb 3 3 fam_wrong_sig [(6, inv)] = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_wrong_rejected : rejected [] fam_pars (all_ fam_wrong_sig [(6, inv)] 3 3 (id_sub_n name 3)) star.
+Proof. vm_compute. reflexivity. Qed.
+(* The base part is any map over the parameters: here a second map g : A → B *)
+Definition fam2_pars := ctx [star; star; obs 0 1; obs 0 1].
+Definition fam2_comp := arr (obs 0 1) (comp (var 0) (var 4) (var 6) (var 1) (var 5)) (var 3).
+Definition fam2_sig := ctx [star; star; obs 0 1; obs 0 1; star; obs 4 1; obs 0 4; fam2_comp].
+Example fam2_formed : checks [] fam2_pars (all_ fam2_sig [(7, inv)] 4 4 (id_sub_n name 4)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+(* An unbased sort Y and an operation from the based X into it, needing no companion *)
+Definition fam_y := ctx [star; star; obs 0 1; star; obs 3 1; obs 0 3; fam_comp; star; obs 3 7].
+Example fam_into_unbased : declaration name_eqb 3 3 fam_y [(6, inv)] = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_into_unbased_inv : declaration name_eqb 3 3 fam_y [(6, inv); (8, inv)] = false.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_out_of_unbased :
+  declaration name_eqb 3 3 (ctx [star; star; obs 0 1; star; obs 3 1; obs 0 3; fam_comp; star; obs 7 3]) [(6, inv)] = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* An endomorphism e : X → X over g : B → B, with companion e;p ≅ p;g. Marking e
+   inv needs its base part g to be inv: a premise of the formation rule. *)
+Definition endo_pars := ctx [star; obs 0 0].
+Definition endo_comp := arr (obs 2 0) (comp (var 2) (var 2) (var 4) (var 0) (var 3)) (comp (var 2) (var 0) (var 3) (var 0) (var 1)).
+Definition endo_sig := ctx [star; obs 0 0; star; obs 2 0; obs 2 2; endo_comp].
+Example endo_formed : checks [] endo_pars (all_ endo_sig [(5, inv)] 2 2 (id_sub_n name 2)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example endo_inv_formed :
+  checks [(1, inv)] endo_pars (all_ endo_sig [(1, inv); (4, inv); (5, inv)] 2 2 (id_sub_n name 2)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example endo_inv_needs_base :
+  rejected [] endo_pars (all_ endo_sig [(4, inv); (5, inv)] 2 2 (id_sub_n name 2)) star.
+Proof. vm_compute. reflexivity. Qed.
+Example endo_inv_declared : declaration name_eqb 2 2 endo_sig [(4, inv); (5, inv)] = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* The same declarations in the kernel itself (Kernel/Names.v), decided with
@@ -438,4 +499,13 @@ Example sort_source_level3_ctor : forall ms, ms = [(9, inv)] \/ ms = [] ->
       jinv (judge_term no_definitions [] kA t) = match ms with [] => false | _ => true end
   | _, _, _ => False end.
 Proof. intros ms [-> | ->]; vm_compute; (split; [eexists; reflexivity|reflexivity]). Qed.
+(* A sort based over B, with a constructor over f : A → B and its inv companion *)
+Definition kfam_pars := kctx [star; star; kobs 0 1].
+Definition kfam_sig := kctx [star; star; kobs 0 1; star; kobs 3 1; kobs 0 3;
+  arr (kobs 0 1) (Brep.comp (K:=kernel_name) (var 0) (var 3) (var 5) (var 1) (var 4)) (var 2)].
+Definition kfam := forall_at brep kfam_sig [(6, inv)] 3 3 (id_sub_n kernel_name 3).
+Example kernel_family : kchecks kfam_pars kfam star.
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_family_unmarked : kchecks kfam_pars (forall_at brep kfam_sig [] 3 3 (id_sub_n kernel_name 3)) star -> False.
+Proof. vm_compute. discriminate. Qed.
 End InKernel.

@@ -14,7 +14,8 @@ Import ListNotations.
    For instance the reversed (x, y, f, g, a : f => g) is not built by (pse).
    So D on a coherence is parameterised by a coherence duality:
    - cd D, the dual pasting context;
-   - ct D A, the dual coherence type in cd D;
+   - ct D X, which moves a type X over D to cd D along the variable
+     correspondence (it is applied to the dual of the coherence type);
    - cq D j, the entry of D that entry j of cd D comes from.
    The arguments are reordered by cq. The instance is the reversal of the
    children at depth >= 1 of the Batanin tree of D. This file proves the laws
@@ -53,7 +54,7 @@ Fixpoint dual_ty (A : Ty K) : Ty K :=
 with dual_tm (t : Tm K) : Tm K :=
   match t with
   | var i => var i
-  | coh G A s => coh (cd G) (ct G A) (reorder (cq G) (dual_sub s))
+  | coh G A s => coh (cd G) (ct G (dual_ty A)) (reorder (cq G) (dual_sub s))
   | cst k => cst (dk k)
   | former k ix s => former (dk k) (dual_data ix) (dual_sub s)
   end
@@ -210,6 +211,7 @@ Hypothesis cd_pasting : forall G, inhabited (pasting G) -> inhabited (pasting (c
 Hypothesis cd_invol : forall G, inhabited (pasting G) -> cd (cd G) = G.
 Hypothesis cd_len : forall G, inhabited (pasting G) -> len (cd G) = len G.
 Hypothesis ct_invol : forall G A, inhabited (pasting G) -> coh_args_ty A -> ct (cd G) (ct G A) = A.
+Hypothesis ct_dual : forall G A, inhabited (pasting G) -> dual_ty (ct G A) = ct G (dual_ty A).
 Hypothesis cq_range : forall G j, inhabited (pasting G) -> j < len G -> cq G j < len G.
 Hypothesis cq_invol : forall G j, inhabited (pasting G) -> j < len G -> cq G (cq (cd G) j) = j.
 
@@ -268,7 +270,7 @@ Proof.
       now rewrite (IA hA), (It ht), (Iu hu).
   - reflexivity.
   - intros G IG A IA s Is [ps [hA [hs args]]]. simpl.
-    rewrite (cd_invol G ps), (ct_invol G A ps hA), dual_reorder, (Is args).
+    rewrite (cd_invol G ps), (ct_dual G _ ps), (IA hA), (ct_invol G A ps hA), dual_reorder, (Is args).
     f_equal. now apply reorder_invol.
   - intros k. simpl. now rewrite dk_invol.
   - intros k ix Iix s Is [hix hs]. simpl. now rewrite dk_invol, (Iix hix), (Is hs).
@@ -306,8 +308,10 @@ Hypothesis dk_ty : forall k, const_ty sig (dk k) = dty (const_ty sig k).
 Hypothesis dk_valid : forall k, valid sig k -> valid sig (dk k).
 Hypothesis coh_dual : forall G D A t u s,
   pasting D -> wf_ctx sig side D -> wf_ty sig side D (arr A t u) ->
-  side D A t u = true -> wf_sub sig side (dctx G) (dsub s) (dctx D) ->
-  wf_tm sig side (dctx G) (coh (cd D) (ct D (arr A t u)) (reorder (cq D) (dsub s)))
+  side D A t u = true ->
+  wf_ctx sig side (dctx D) -> wf_ty sig side (dctx D) (dty (arr A t u)) ->
+  wf_sub sig side (dctx G) (dsub s) (dctx D) ->
+  wf_tm sig side (dctx G) (coh (cd D) (ct D (dty (arr A t u))) (reorder (cq D) (dsub s)))
         (dty (subst_ty (arr A t u) s)).
 
 Fixpoint dual_wf_ctx G (d : wf_ctx sig side G) : wf_ctx sig side (dctx G)

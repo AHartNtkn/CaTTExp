@@ -27,9 +27,9 @@ Import ListNotations.
    none, so a ∀ whose Θ has marks has no legs. Every rule is a
    Brep.plain_rule, whose last premise is that the result is well formed.
 
-   Not here yet: β at a general Φ (a cell of cones, which needs the cone
-   transfor Tr_1 and precomposition of a cone with a map), Λ on cells, the
-   cone rule's cells u and w. ⊤ = ∀ at E = Θ = [] is `top_tm` below, with `to_top_tm`. *)
+   β (BREP-β) is here for Θ of dimension at most 1, as the cylinder of the
+   cone context (below). Not here yet: β for higher Θ, Λ on cells, Φ(h), the
+   cells u and w. ⊤ = ∀ at E = Θ = [] is `top_tm` below, with `to_top_tm`. *)
 
 Inductive phi_kind := g_all | g_leg | g_lam | g_lam_cell | g_beta.
 

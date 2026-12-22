@@ -80,7 +80,7 @@ Two consequences for the k-cores.
 ## 6. Section 3 of the note
 
 - **Step 1** holds. The poles are groupoid points, a globe of the hom is a globe of W one level up, and Lemmas D⁺ and D⁻ apply one variable at a time.
-- **Step 2 has a wrong formula.** "The pullback of [I, I] → I along A → I is A ⊔_{A₁} (A₁ × I)" fails at A = I. The pullback is [I, I], the chain with two arrows. The pushout is two arrows with a common end. For the other projection the formula is right with A₀ in place of A₁, but then it does not give the map that is wanted.
+- **[Withdrawn 2026-12-22, `density-infinity-one-check-2026-12-22.md` §5: the formula is right, glued along A₁ × {0}. The "repair" below is only an alternative.]** **Step 2 has a wrong formula.** "The pullback of [I, I] → I along A → I is A ⊔_{A₁} (A₁ × I)" fails at A = I. The pullback is [I, I], the chain with two arrows. The pushout is two arrows with a common end. For the other projection the formula is right with A₀ in place of A₁, but then it does not give the map that is wanted.
 - **Repair.** Define X^◁ → I as the *cartesian* fibration with fibres ⊤ and X and transition X → ⊤, by descent at the cartesian variance (item 8, "both variances"). Maps A → X^◁ over I are preserving maps out of the free cartesian fibration on A → I. That has fibre A₁ over 1 and A over 0. By the map clause over the lax arrow, such a map is a map A₁ → X and a map A → ⊤, with no further data. This gives existence and uniqueness together.
 - With this the rest of Step 2 holds: E has fibres ⊤ and J, and if it is a cocartesian fibration its transition splits v.
 - **Step 3** holds, and (EF) ⟺ (SEG). For (EF) ⟹ (SEG), pull J back along k. A groupoid point of A lies over 0 or over 1, so it lifts.

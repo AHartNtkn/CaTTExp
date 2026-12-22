@@ -180,7 +180,7 @@ Reasons:
 Reasons:
 1. G2 strictly extends G1, and everything G1 derives is a derived rule of G2.
 2. G2 is decidable and exact, and its rule classes are those of `coh`: generic contexts, template recognition and invertible witnesses. There are no universes and no definitional equations (standard 5).
-3. G3 has no candidate test. Any candidate must reproduce G2, so G2 is the reference it would be measured against.
+3. G3 has no candidate test. Any candidate must reproduce G2, so G2 is the reference it would be measured against. A test on types alone cannot work once limits or initial models are allowed; the uniform reading of G2's cut templates is as lifts at one row each (`one-lifting-rule.md` §§2, 3).
 
 **What would overturn this.**
 - A counterexample to Lemma GB-ext. The kernel would then keep G2 for data-sorted signatures and treat element variables through G1's rules.

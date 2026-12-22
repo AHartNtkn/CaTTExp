@@ -132,3 +132,5 @@ The derived comparisons then need the stronger premise at their candidates (argu
 - "Cocartesian" for a 1-cell of E and for a k-cell of Fib(X) lost its definition when the old clauses were removed.
 - "their cells E" uses the name of the fibration. It should be E_θ, E_ζ.
 - Item 7 uses "a 2-cell with cocartesian components" in the same weak sense.
+
+**The repair was applied** to spec §9.2 and the kernel sheet (PR 2038). I read the new text: the premise is the one above, and the collapse no longer goes through. The prompt still has to follow.

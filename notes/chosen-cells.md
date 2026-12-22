@@ -88,7 +88,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | (DESC-cc), (DESC-univ) | marks | | (P) |
 | (DESC-tr) | glued families and maps, with comparisons | the gluing by (DESC₀) when Y is a colimit | (F), **once stated as a lifting rule.** Wording repaired: §3.4 |
 | (LOC-fib) | Fib data on q_L; marks; that G → L and Loc(f) are maps of Fib | the pushout's universal property | (H) for the data. The rest are properties of maps that the pushout already gives: (P) |
-| (FIB-tr), (tr-mark), (tr-lift), (tr-cc) | tr_c with one lax lift λ_c over c; for each candidate lift, a filler tr_c ∘ s ⇒ T with its comparison | a second filler over the same candidate; the cell from ℓ^♮ at a pseudo c; composites of base changes and of transports | (F): (tr-lift) is LIFT, so two fillers over one candidate are joined by LIFT₁. The comparisons (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) are derived fillers. (tr-mark) and (tr-cc) are marks: (P), once their premises also cover naturality cells (`reviews/semistrict-surface-heads-r7-rigid-reading-2026-12-22.md`, §7: unsound as stated). Soundness of (tr-lift) for families is ledger E25 |
+| (FIB-tr), (tr-mark), (tr-lift), (tr-cc) | tr_c with one lax lift λ_c over c; for each candidate lift, a filler tr_c ∘ s ⇒ T with its comparison | a second filler over the same candidate; the cell from ℓ^♮ at a pseudo c; composites of base changes and of transports | (F): (tr-lift) is LIFT, so two fillers over one candidate are joined by LIFT₁. The comparisons (tr-ps), (tr-nat), (tr-comp) and (tr-map) are derived fillers. (tr-mark) and (tr-cc) are marks: (P). Soundness of (tr-lift) for families is ledger E25 |
 
 ### Chapter 8: multimaps
 

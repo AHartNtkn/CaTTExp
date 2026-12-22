@@ -745,3 +745,25 @@ Lemma L's analogue, descent along the Gray cone to the cartesian cone, uses (P-c
 - **(J4)** "c invertible iff invertible as an (n−1)-cell of Hom(F, G)" needs n ≥ 2, since a 1-cell is an object of the hom. The base case n = 1 is the square argument. With invertible sides, reduce to a filler with identity sides; the inverse equations are then those for the filler. It is computed directly on Lemma A's pullback.
 
 *Status:* (L-inv) is in house modulo Lemma A for Dʲ, which has the same proof. C2 is in house modulo the cone-collage G-tot (§16.7, H3). Owner: this thread (S59).
+
+### 16.9 Cone-collage G-tot over Dᵏ (in-house sketch, 2026-12-22)
+
+Write Dᵏ ≃ (1 ⋆ D^{k−1}) ⊔_{D^{k−1}} 1, with the join oriented as Loubaton's 1 ⋆^co b. A cocartesian X → Dᵏ is given by X₀ over the source, X₁ over the target, and a family t : X₀ × D^{k−1} → X₁: the transports along the (k−1)-cells δ of the boundary, with the cells between them.
+
+**Claim.** The total space of X is Cone(t) := (X₀ × (1 ⋆ D^{k−1})) ⊔_{X₀ × D^{k−1}} X₁, glued along t.
+
+*Proof (as in §15, with the cone in place of ⟦D¹⟧).*
+1. *Representables.* For e : X₀, glue P_e over Dᵏ by DESC₀ at μ = all over the pushout. Over 1 ⋆ D^{k−1} take (e ↓ X₀) × (1 ⋆ D^{k−1}). Over the target take the comma D^{k−1} ×_{X₁} X₁ ↓ –, along δ ↦ t(e, δ) (H3). Glue along t.
+2. *Descent along the Gray cone.* The cartesian piece X₀ × (1 ⋆ D^{k−1}) is the localisation of X₀ ⊗ (1 ⋆ D^{k−1}) at mixed cells, by C1′ with W the cone (H4). Lemma L's argument (§15.2) then descends the piece, using the all-degree cocartesian hypothesis on t (L2).
+3. *Freeness.* Maps P_e → Q into a cocartesian Q are points of Q over the apex. This uses DJ_L, (D-all) and (D-cc), with (D-cc) applied to the free map only (B1, L3).
+4. *Homs.* Read off from P_e's fibres:
+   - Hom((e, a), (e′, a′)) = X₀(e, e′) × (1 ⋆ D^{k−1})(a, a′);
+   - Hom((e, apex), x₁) = D^{k−1} ×_{X₁} X₁/x₁, along δ ↦ t(e, δ) (H3);
+   - Hom(x₁, (e, a)) = ∅.
+
+   These are Cone(t)'s homs, computed by the pushout along the full cosieve X₀ × D^{k−1} ↪ X₀ × (1 ⋆ D^{k−1}).
+5. *Conclusion.* As in §15 step 4 (with B3 and B4): Cone(t) → Dᵏ satisfies CF-1, and CF-hom holds by Lemma A over the cone's homs. Uniqueness of gluing gives X ≃ Cone(t). ∎ (sketch)
+
+*Note.* Step 4's last sentence is the cosieve-pushout hom lemma (§16.2, route (i)), in the special case where the cosieve is a product X₀ × D^{k−1} and the pushout is along t. Here step 1 *defines* P_e by gluing, and step 3 makes it free, so the homs of Cone(t) are those of the free fibration. The identification "pushout = glued" goes through uniqueness of gluing, applied to the fibration whose homs step 4 lists, and not through a general hom formula for pushouts. The remaining question is whether the pushout Cone(t) *is* that fibration, which is DESC-univ at μ = all over the base pushout Dᵏ = (1 ⋆ D^{k−1}) ⊔ 1. DESC-univ gives the total space of the glued fibration as the pushout of its restrictions, and those restrictions are X₀ × (1 ⋆ D^{k−1}) (step 2) and X₁. So the cosieve lemma is **not needed** here. The same argument should give the cosieve lemma whenever Z → ⟦D¹⟧ is cocartesian, which suggests the general cosieve lemma is needed only for non-cocartesian Z.
+
+*Status:* sketch. If the note is right, C2 is fully in house (modulo Lemma A for Dʲ). Check requested. Owner: this thread (S59).

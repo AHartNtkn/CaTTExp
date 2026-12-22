@@ -38,3 +38,7 @@ So a choice of ε puts no new `inv` cell and no new identification into a based 
 *Tests.* With C = ⟦D¹⟧ and w an arrow over the non-invertible arrow, no ν exists, bare or by evidence. In G = I × D² → I, the marking of higher cells is still excluded, since w takes values in arrows. An infinite tower without finite evidence is not accepted, so nothing changes for coinductive equivalences.
 
 The new wording for the counit ("ε^♮ with `inv` naturality cells") is right and agrees with CF-1.
+
+## 3. Agreement
+
+"Check the strict inner interchange proof", which owns spec §9.3, rechecked §1 by argument on 2026-12-22 and agrees. It adds that the theorem's (OP) step uses only s ≅ S(!) ; d♭, so ε is exactly what the proof needs, and that the change adds no dependency on Theorem R. §2 has not been read by anyone else.

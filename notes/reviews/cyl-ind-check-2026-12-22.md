@@ -183,11 +183,31 @@ So no former is known to fail, but the rule is not established beyond these rows
 
 With 1–4 and 6 repaired as above, item 8 holds in the coinductive model, relative to the rows of §5. Point 5 is still owed.
 
+### 9.1 The updated argument (PR 2167 at `67d866b5`, items 8b–8d)
+
+**8b, (E-act) not assumed: right idea, three corrections.** It is (Core) of §5, argued from the two classes of `kernel-soundness.md` §44.3.
+- *Binders need an induction.* "A family with contractible fibres is a family over any space" presupposes that the problem being solved varies along the path. For BREP, FULL and (G-abs), that problem contains a body, so the body's naturality on cores must be the induction hypothesis. 8b should say so. It should also give the statuses: BREP with an open body rests on Theorem R, a sketch checked twice.
+- *Item 8 still says* that A's "formers act on paths by (E-act)". That sentence contradicts 8b and must go.
+- *Gap marks* do not "read the presentation". Their readings are invariant (§39.4, column (a)). They are excluded because of the syntax, not because the semantics fails.
+
+**8c, ind(d) is `inv` when d is: correct.** ⟦d⟧ and ⟦ind(d)⟧ are joined by a path over a path, and invertibility is invariant along it. For tower evidence, reading `inv` as a tower that moves as a natural section is also right. The same proof covers `ps` and the object marks, so the clause can be stated for all of them.
+
+**8d, the opaque leaf: the conclusion holds, but the cell it cites does not exist.** Spec §1.6 says that no `inv` cell joins o[σ] to b_o[σ], and `kernel-soundness.md` §40.2 (e) says that no cell joins them at all. "O2" in the first soundness check (PR 2166) was a proposal to add such a cell, and it was not adopted.
+- *Soundness does not depend on it.* A model interprets o as its body, so ⟦o[σ]⟧ = ⟦b_o[σ]⟧ by definition. The flag says that b's `inv` evidence is unconditional, so the cell is an equivalence in every model. That is the whole argument.
+- *The gluing does not depend on it either.* C5⁺ is stated for unfolded terms. Unfolding maps ind(A; d; δ′, c) to ind(|A|; |d|; |δ′|, |c|), and the flag makes |c| unconditional, so the result is well formed. No cell is used.
+- *To change:* delete the first two sentences of 8d, and correct "with the `inv` unfolding cell of O2" in the new text of §39.4. The cell should not be added to the kernel to save the wording, since it would undo opacity.
+- The flag still isn't met by exports (§0, point 3).
+
+**Still not addressed.**
+- Item 8 derives (C1)–(C5) "by repeated (CYL-ind)", which the unconditional form does not allow (§0, point 1).
+- The reflexive comparison at a ∀-clause can't be formed (§0, point 2).
+- *Its reason against dropping R1.* It says that a base model is missing in which tower-sourced cells are paths. For the gluing there is one: every entry of the tower is an equivalence in the localised syntax E_D (§39.6, step 2). For soundness there is also one, the coinductive model. C does not interpret the kernel's towers with or without this rule, so R1 buys nothing there that restricting to the fragment without towers doesn't.
+
 ## 10. Open items
 
 | Item | Owner |
 |---|---|
 | Restate the rule: the comparison judgment of §2 (iii), no R1, the mark clause, any telescope Π, condition 2 relative to E_δ; whether conversion needs clause-by-clause introduction of comparisons | "Settle what the surface may identify" (S66), in draft §5 |
-| Theorem 9.5′ with (Core) stated and proved per former, and points 1–4 and 6 of §9; the gluing step (point 5) with towers read by §39.6 | "Prove the whole kernel sound" (PR 2167) |
+| Theorem 9.5′ with (Core) stated and proved per former, and points 1–4 and 6 of §9; the corrections of §9.1; the gluing step (point 5) with towers read by §39.6 | "Prove the whole kernel sound" (PR 2167) |
 | (C1)–(C5) in every dimension: written in `cylinder-induction.md`, under a separate check; to be reread with §2 (iii) and without R1 | its author, "Find unbiased rules for the kernel" |
 | A second reading of this check, §§0–3 and 5 first | the coordinator to assign |

@@ -915,7 +915,7 @@ The cases:
 
     In the last line, x_e·q_{t⊗t₀} ↦ p_{t⊗t₀}, ε(t⊗t₀)q_{x_e} ↦ ε(t)p_{x⊗e}, (t⊗s₀)·q_{y_e} ↦ t·p_{y⊗e}, ε(y_e)q_{t⊗s₀} = q_{t⊗s₀}, and k·q_{y_{t₀}} ↦ 0.
 - **Comparison.** The assignment p_{x⊗v} ↦ q ⊗ v, p_{t⊗v} ↦ q_t ⊗ v, t·p_{y⊗v} ↦ (t·q_y) ⊗ v, with all signs +1, matches the three formulas term by term. The ε term matches because (−1)^{|t|+1}ε(t) = −ε(t). So it is a **based isomorphism of the hom complexes**, and hence it sends atoms to atoms. The homs (y, X) and (x, y) are the same computation with T empty, or unchanged. **So T23 holds for n = 1 and every Q = ΣT,** with no condition on T.
-- **Orientation.** With D on the left, K = D ⊗ Q, the AM formula gives d(e ⊗ t) = (t₀ − s₀) ⊗ t − e ⊗ dt. No choice of signs λ_t on the generators then matches: the q_t ⊗ t₀ coefficient comes out −1 against +1. So the parameter must sit on the same side as in the Tr presentation. This is the Gray-level form of B23's reorientation.
+- **Orientation.** With D on the left, K = D ⊗ Q, the AM formula gives d(e ⊗ t) = (t₀ − s₀) ⊗ t − e ⊗ dt. The only signs that match are λ_t = (−1)^{|t|+1}, which is a chain isomorphism but not a positive one, so it does not send atoms to atoms. Reversing D gives (−1)^{|t|}, positive only when T has dimension 0. So for T with cells of positive dimension the parameter must sit on the same side as in the Tr presentation. *[Corrected by the check, `reviews/t23-hom-identity-2026-12-22.md` §4: the text said that no signs match.]* This is the Gray-level form of B23's reorientation.
   - In cocone form the right statement is Cocone(Q ⊗ (λDⁿ)°)[π].
   - Whether its odd dual is literally spec's Cone((Dⁿ)° ⊗ Γ; c)[π] is a bookkeeping check on duals, not yet done. The odd dual reverses tensor order, and it composes with ° to give a different dual of Dⁿ.
 - **Still open for T23:** n ≥ 2, where hom(x_{s₀}, y_{t₀}) of Q ⊗ D has mixed words such as t ⊗ (y ⊗ e₂); and bases with two or more suspensions, which have crossing words. The computation above uses only formula (1) and the tensor differential, so the same term matching is expected. It has to be done, by script, over the R1 Part III hom formulas.
@@ -925,8 +925,8 @@ The cases:
   d(t⊗y) = dt⊗y + (−1)^{|t|+1} t⊗d_h y − (−1)^{|t||y|} (x⊗y)·t + (−1)^{|t|} t·(y⊗y).
   - The derivation sets d(t⊗y) = g_{dt,y} + a_t g_{t,d_h y} + b_{t,y} L + c_{t,y} R, and solves the four cancellation conditions on L(d_h y, t), L(y, dt), R(dt, y) and R(t, d_h y).
   - The obvious guesses fail d², which the script confirms.
-  - This is the hom differential of the L-presentation of Q ⊗ D only if that presentation's boundary terms have these 𝔉-images. Any presentation whose 𝔉-images form a hom complex of this shape must have them, but it should be checked against spec §5.3.2's templates read in 𝔉.
-- *Status of T23.* It holds for single-suspension bases and every n [computation]. Still open:
+  - This is the hom differential of the L-presentation of Q ⊗ D only if that presentation's boundary terms have these 𝔉-images. Any presentation whose 𝔉-images form a hom complex of this shape must have them, but it should be checked against spec §5.3.2's templates read in 𝔉. *[Checked: `reviews/t23-hom-identity-2026-12-22.md` §§1–2. The coefficients are forced by the strict tensor formula and d² = 0, and any templates with the strict images of §5.3.2, supported on the faces of the cell, have exactly these tables.]*
+- *Status of T23.* It holds for single-suspension bases ΣT, every T and every n [argument level; independent check passed 2026-12-22, `reviews/t23-hom-identity-2026-12-22.md`, whose §3 replaces the 45 cases by a general computation]. Still open:
   - bases with two or more suspensions, which have crossing words through the middle vertices;
   - the bookkeeping identifying the odd dual of Cocone(Q ⊗ (λDⁿ)°)[π] with spec's Cone((Dⁿ)° ⊗ Γ; c)[π].
 

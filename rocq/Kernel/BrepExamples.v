@@ -353,7 +353,8 @@ Example sort_source_cell_ctor : match BrepDerived.cell_ctor primitive brep kA []
   | Some t => kchecks kA t (arr (arr star ksU ksU) (ksop 3) (ksop 4))
   | None => False end.
 Proof. vm_compute. reflexivity. Qed.
-(* A 3-cell e : d ⇛ d' between two loops d, d' on b, by Λ on cells at level 2 *)
+(* The constructor at a cell entry of any level (BrepDerived.cell_ctor_any).
+   A 3-cell e : d ⇛ d' between two loops d, d' on b, by Λ on cells at level 2 *)
 Definition k3 := kctx [star; star; arr star (var 0) (var 1); arr (arr star (var 0) (var 1)) (var 2) (var 2);
   arr (arr star (var 0) (var 1)) (var 2) (var 2);
   arr (arr (arr star (var 0) (var 1)) (var 2) (var 2)) (var 3) (var 4)].
@@ -362,12 +363,12 @@ Definition k3_op := former (brep (mk_brep b_op 1 1 2)) (BrepDerived.op_ix kA [] 
   (id_sub_n kernel_name 1).
 Definition k3U := arr star (var 0) (forall_at brep k3 [] 1 1 (id_sub_n kernel_name 1)).
 Example kernel_3cell_ctor :
-  match BrepDerived.cell_ctor3 primitive brep kA [] 1 (id_sub_n kernel_name 1) k3 [] 5, k3_cell [] 3, k3_cell [] 4 with
+  match BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) k3 [] 5, k3_cell [] 3, k3_cell [] 4 with
   | Some t, Some l3, Some l4 => kchecks kA t (arr (arr k3U k3_op k3_op) l3 l4)
   | _, _, _ => False end.
 Proof. vm_compute. reflexivity. Qed.
 Example kernel_3cell_inv : forall ms, ms = [(5, inv)] \/ ms = [] ->
-  match BrepDerived.cell_ctor3 primitive brep kA [] 1 (id_sub_n kernel_name 1) k3 ms 5 with
+  match BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) k3 ms 5 with
   | Some t => (exists A, kchecks kA t A) /\
               jinv (judge_term no_definitions [] kA t) = match ms with [] => false | _ => true end
   | None => False end.
@@ -380,7 +381,7 @@ Definition ks3 := kctx [star; star; arr star (var 0) (var 1); arr star (var 1) (
   arr (arr (arr star (var 1) (var 1)) (var 3) (var 4)) (var 5) (var 6)].
 Definition ks3U := forall_at brep ks3 [] 1 1 (id_sub_n kernel_name 1).
 Example sort_source_3cell_ctor :
-  match BrepDerived.cell_ctor3 primitive brep kA [] 1 (id_sub_n kernel_name 1) ks3 [] 7,
+  match BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) ks3 [] 7,
         BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) ks3 [] 5,
         BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) ks3 [] 6 with
   | Some t, Some l5, Some l6 => kchecks kA t (arr (arr (arr star ks3U ks3U)
@@ -390,9 +391,48 @@ Example sort_source_3cell_ctor :
   | _, _, _ => False end.
 Proof. vm_compute. reflexivity. Qed.
 Example sort_source_3cell_inv : forall ms, ms = [(7, inv)] \/ ms = [] ->
-  match BrepDerived.cell_ctor3 primitive brep kA [] 1 (id_sub_n kernel_name 1) ks3 ms 7 with
+  match BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) ks3 ms 7 with
   | Some t => (exists A, kchecks kA t A) /\
               jinv (judge_term no_definitions [] kA t) = match ms with [] => false | _ => true end
   | None => False end.
+Proof. intros ms [-> | ->]; vm_compute; (split; [eexists; reflexivity|reflexivity]). Qed.
+(* At level 1 it is the 2-cell constructor *)
+Example any_level1 : BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) kpath [] 4 =
+  BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) kpath [] 4.
+Proof. vm_compute. reflexivity. Qed.
+Example any_level1_sort : BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) ksort_cell [] 5 =
+  BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) ksort_cell [] 5.
+Proof. vm_compute. reflexivity. Qed.
+(* Levels 3 and 4: a tower a, d, d' : a ⇒ a, e, e' : d ⇛ d', z, z' : e ⇛ e', y : z ⇛ z' *)
+Definition A1 : Ty kernel_name := arr star (var 0) (var 1).
+Definition A2 : Ty kernel_name := arr A1 (var 2) (var 2).
+Definition A3 : Ty kernel_name := arr A2 (var 3) (var 4).
+Definition A4 : Ty kernel_name := arr A3 (var 5) (var 6).
+Definition k5 := kctx [star; star; A1; A2; A2; A3; A3; A4; A4; arr A4 (var 7) (var 8)].
+Definition any5 ms x := BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) k5 ms x.
+Definition k5op := former (brep (mk_brep b_op 1 1 2)) (BrepDerived.op_ix kA [] k5 [] (id_sub_n kernel_name 1))
+  (id_sub_n kernel_name 1).
+Example kernel_level3_ctor : match any5 [] 7, any5 [] 5, any5 [] 6, any5 [] 3, any5 [] 4 with
+  | Some t, Some e, Some e', Some d, Some d' =>
+      kchecks kA t (arr (arr (arr (arr star (var 0) (forall_at brep k5 [] 1 1 (id_sub_n kernel_name 1)))
+        k5op k5op) d d') e e')
+  | _, _, _, _, _ => False end.
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_level4_ctor : match any5 [] 9, any5 [] 7, any5 [] 8 with
+  | Some t, Some z, Some z' => exists B, kchecks kA t (arr B z z')
+  | _, _, _ => False end.
+Proof. vm_compute. eexists. reflexivity. Qed.
+(* Level 3 at a sort source, inv exactly when the entry is marked *)
+Definition S1 : Ty kernel_name := arr star (var 1) (var 1).
+Definition S2 : Ty kernel_name := arr S1 (var 3) (var 4).
+Definition S3 : Ty kernel_name := arr S2 (var 5) (var 6).
+Definition ks5 := kctx [star; star; arr star (var 0) (var 1); S1; S1; S2; S2; S3; S3; arr S3 (var 7) (var 8)].
+Example sort_source_level3_ctor : forall ms, ms = [(9, inv)] \/ ms = [] ->
+  match BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) ks5 ms 9,
+        BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) ks5 ms 7,
+        BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) ks5 ms 8 with
+  | Some t, Some z, Some z' => (exists B, kchecks kA t (arr B z z')) /\
+      jinv (judge_term no_definitions [] kA t) = match ms with [] => false | _ => true end
+  | _, _, _ => False end.
 Proof. intros ms [-> | ->]; vm_compute; (split; [eexists; reflexivity|reflexivity]). Qed.
 End InKernel.

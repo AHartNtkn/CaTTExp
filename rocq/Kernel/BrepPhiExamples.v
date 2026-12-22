@@ -283,3 +283,27 @@ Example kernel_to_top :
     (to_top_tm Names.brep_phi P [] (var 0))
   = Some (arr star (var 0) (top_tm Names.brep_phi)).
 Proof. vm_compute. reflexivity. Qed.
+
+(* Completeness up to a bound, by computation: every finite globular diagram
+   context with at most 4 entries (objects, then cells between parallel
+   cells, loops included; 62 contexts) has its limit formed and every leg
+   typed, so the cone premises are met. The general statement is open
+   (ledger S86). *)
+Definition steps (G : Ctx name) : list (Ctx name) :=
+  let n := len G in
+  extend G star ::
+  flat_map (fun i => flat_map (fun j =>
+     match lookup G i, lookup G j with
+     | Some A, Some B => if Syntax.eqb_ty name name_eqb A B then [extend G (arr A (var i) (var j))] else []
+     | _, _ => [] end) (seq 0 n)) (seq 0 n).
+Fixpoint globular (k : nat) : list (Ctx name) :=
+  match k with
+  | 0 => [empty]
+  | S k' => let prev := globular k' in prev ++ flat_map steps (filter (fun G => Nat.eqb (len G) k') prev)
+  end.
+Definition cone_ok (Θ : Ctx name) : bool :=
+  let n := len Θ in
+  checks [] Θ (all_ Θ Θ (id_sub_n name n) n (id_sub_n name n)) star
+  && forallb (fun j => typed Θ (leg_ Θ Θ (id_sub_n name n) n j (id_sub_n name n))) (seq 0 n).
+Example cones_complete_4 : (length (globular 4), forallb cone_ok (globular 4)) = (62, true).
+Proof. vm_compute. reflexivity. Qed.

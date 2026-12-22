@@ -4,6 +4,27 @@
 
 > **Current state (2026-12-22):** the kernel is two-tier L (§17; what that changed: `two-tier-redecisions.md`). The decisions that only concern uniform L (§§1, 5, 6 except Proposition 6.1, 11, 12) are in [archive/design-decisions.md](archive/design-decisions.md).
 
+## 19. The surface is judged modulo unfolding; opaque arguments are not compared literally (2026-12-22, ledger S66)
+
+*Full record: `conservativity-reduction.md` §9 ("Opaque arguments", "Neutral proof-relevant eliminations", "Erased boundaries", "Design after the fourth answer"). Check: `reviews/faithfulness-modulo-unfolding-check-2026-12-22.md`.*
+
+**Context.** The surface's conversion along A, U and D₀ (Q0.3) is judged against the kernel. Earlier, opaque arguments and neutral scheme instances were *rigid*: compared letter for letter, because they have no action. Four researcher rounds refuted conservativity for that design. In each, an opaque head (or a neutral instance) read data that the surface identifies, through the scheme instance, erased boundaries, unnamed schemes, or the specialization of a generic premise, including BREP/INIT's own.
+
+**Decision.**
+- The surface is faithful **modulo unfolding**: a surface derivation of Γ ⊢ t : A gives a kernel derivation of |Γ| ⊢ t′ : |A|, where |−| unfolds opaque definitions and lemma names.
+- Opaque arguments are congruent for ≈, and elaboration transports along the body's action.
+- Neutral ∀-instances get an action from the new rule (S-∀-nat) (spec §3.9).
+- Nothing is compared literally. Displayed boundaries (D) stay in the raw syntax, at no cost.
+
+**Why.** Every counterexample used a rigid head, and unfolding plus (S-∀-nat) removes all of them (check, §3 table). The user sees strictness everywhere, opaque arguments included, which is the point of the surface. A client is accepted for every body, and only its elaborated term depends on the body.
+
+**What it costs.**
+- Kernel-level opacity is lost: the kernel checks a client against the unfolded bodies. Surface-level opacity (§16's refactoring guarantee) is kept.
+- One new kernel rule, (S-∀-nat).
+- The new proof obligation (E-act): the formers' actions along changes of evidence.
+
+**What would overturn this:** a counterexample with no opaque definition and no neutral instance, or a failure of (S-∀-nat)'s soundness.
+
 ## 0. How these choices are made
 
 These two questions stopped being research questions when the latest answers came back:

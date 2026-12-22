@@ -311,7 +311,7 @@ Write ι : Cat_ω → 𝒦 for the colimit-preserving monoidal functor of the mo
 
 *Two details of the proof that a reader of the prompt asked for.* The step from vertices to maps Dʲ → K is formula (2). Mixed cells with an arbitrary parameter X in 𝒦 are covered in Lemma P: in step 2 because the target clause has no condition on X, and in step 3 because a generic u factors through the evaluation on ι[D¹, ΣC].
 
-*The filler half by (K2′): reduced to one cartesian pullback [argued 2026-12-22, "Derive groupoid marks from the core"; check requested].* Write ∂Dᵐ = ΣA with A = ∂Dᵐ⁻¹ (m ≥ 2; ∂D¹ = ⊤ ⊔ ⊤ = Σ∅). Generator-wise lid transport (`grpd-datum.md` §7.1.4, (K2′), with (INV-fac)) applies to the computad pushout ΣA = (⊤ ⊔ ⊤) ⊔_{∂D¹ ⊗ A} (D¹ ⊗ A), and gives, in 𝒦 and in Cat_ω,
+*The filler half by (K2′) [argued 2026-12-22, "Derive groupoid marks from the core"; checked with a repair by "Check the DJ over L derivation", `reviews/filler-half-k2-prime-check-2026-12-22.md` (PR 1885); the repair read by this thread]. The first version below curried the wrong way and found a cartesian leg; the repair after it removes that leg, and the filler half then needs neither (OG) nor (T-hom-pt).* Write ∂Dᵐ = ΣA with A = ∂Dᵐ⁻¹ (m ≥ 2; ∂D¹ = ⊤ ⊔ ⊤ = Σ∅). Generator-wise lid transport (`grpd-datum.md` §7.1.4, (K2′), with (INV-fac)) applies to the computad pushout ΣA = (⊤ ⊔ ⊤) ⊔_{∂D¹ ⊗ A} (D¹ ⊗ A), and gives, in 𝒦 and in Cat_ω,
 
     [ΣA, K]  ≃  [A, [D¹, K]]  ×_{[A, K] × [A, K]}  (K × K),        (3)
 
@@ -322,6 +322,17 @@ along [A, s] × [A, t] and the constant maps Δ × Δ. Induct on m, for all K at
 So the fibred (K2′) route reduces the filler half to one statement: *ι preserves pullbacks of cartesian fibrations of the form [A, s]*, or equivalently the gluing of contravariant collages in 𝒦. That is the slice half of (BC) above, i.e. (OG), or DESC₀'s op mirror. Coslice steps are free. Slices at points are free too, because K ↓ y is the fibre of the cocartesian t over y, so ι(K ↓ y) ≃ ιK ↓ y. What fails is the pullback along s parametrised by [A, –], where the fibre is taken over a constant diagram and not over a point.
 
 A retract argument through the coslice does not close it either. E_b is a retract of E ×_B (b ↓ B) by pulling back to the initial object 1_b, and the coslice side is preserved. Identifying the 𝒦-fibre with ι(E_b) then needs the unit of that retraction to be `inv` at a generic W over 1_b, which is the mark-reflection question again. **Status:** along this route, the filler half for m ≥ 3 follows from (OG) for the fibrations [A, s], and needs nothing else. The converse is not shown. Two inputs are argued, not checked: that [A, t] is cocartesian in Cat_ω, with pointwise cocartesian lifts, and that base change commutes with ι. (OG) stays the single open step of §5.3, and its outbox prompt is `truncation-from-homs-at-points.md`.
+
+*Repair: curry the other way, and the s-leg is a comma.* Since W ⊗ (D¹ ⊗ A) = (W ⊗ D¹) ⊗ A, the cotensor convention (parameter first) gives [D¹ ⊗ A, K] = [D¹, L] with L := [A, K]. (K2′) applies to ΣA presented from D¹ ⊗ A as well. For A = ∂Dᵐ⁻¹ both orientations give ∂Dᵐ, since globe boundaries are self-dual. So
+
+    [ΣA, K]  ≃  [D¹, L]  ×_{L × L}  (K × K),        (3′)
+
+along the ends s, t of the arrow object of L and Δ × Δ, with Δ : K → L constant.
+1. *s first.* [D¹, L] ×_{L, s} K is the lax comma Δ ↓ L, that is q ↓ L for q = Δ. Proposition H step 3 shows ι(q ↓ L) ≃ ιq ↓ ιL for every q : Q → L in Cat_ω. Its reduction to Q = Dʲ is by colimits in q, so any Q and L are allowed. This is the same side of the comma: step 4 there reads q ↓ K as [D¹, K] ×_{K, s} Q.
+2. *t next.* q ↓ L → L by the target is a cocartesian fibration (step 3 there), and pulling it back along Δ : K → L is base change, which commutes with ι (point 1 above).
+3. *Induction.* ιL ≃ [ιA, ιK] by the hypothesis for A = ∂Dᵐ⁻¹, for every K. The base is A = ∂D¹ = ⊤ ⊔ ⊤, with L = K × K, using Lemma P.
+
+**So ι[∂Dᵐ, K] ≃ [∂Dᵐ, ιK] for every m and every K in Cat_ω.** With Proposition H: for S a pasting object of dimension n, [Dⁿ⁺¹, S] → [∂Dⁿ⁺², S] is ι of an isomorphism in Cat_ω, composed with the two comparisons, so it is an equivalence. That is the filler half of (O-pd). Together with the corollary, **every pasting object of dimension n satisfies `trunc n` without (T-hom-pt), (OG) or (BC)** [argued; it rests on Proposition H and Lemma P, which have been checked and repaired, and on (K2′) with (INV-fac)]. (OG), (OG₀) and (EXT) below are no longer needed for the filler. Their other uses should be re-audited: slices at points are also free, being fibres of the cocartesian t.
 
 *An equivalent form of (OG₀): extension by an initial object [argued, not checked].* Write M^c := ⊤ ⊔_M (M × ⟦D¹⟧), with M × {0} collapsed to the point 0, so that (OG₀) says M^c ≃ Π₁(M). For φ : W → ⟦D¹⟧ let W₀, W₁ be its fibres. Consider:
 

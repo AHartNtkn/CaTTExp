@@ -947,3 +947,10 @@ The checker's example breaks the proof, not the statement. A closed counterexamp
 ### 34.8 §4 check passes, with the INIT repair (PR 1483)
 
 The response's §4 passes for signatures without marked operations: the directions in (6), the induction on composites, (7) and (8). For the grammar as posed, its "yes" is false, because that grammar is unsound (§34.5). For marked operations, §34.7 replaces (8). It is checked. **The INIT row of C5⁺ is closed at paper level for the repaired grammar.** BREP's Λ on open bodies is not covered (§35.5).
+
+**§35.2 input closed (2026-12-22).** (LIFT-inv) is in spec §3.3 (PR 1488; `marks-soundness.md` §11, Prop. 11.1, checked). Its statement: if v is a lifting head of θ and θ is inv (bare or by evidence), then v is inv.
+- The lifting heads are Λ on cells ((LAM-inv)), FULL's ⟨α⟩, SUB's ⟨β⟩ and ē, and DESC_{k+1} at the full marking. FREE, INIT, colimits and localisation are covered through Λ.
+- FULL is case (a): R lifts invertible cells at every level, which is the instance §35.2 uses.
+- Evidence is now accepted at the inv premises of FULL-uni, LAM-inv and LIFT-inv (§33 item 4, closed).
+
+So stability along D (§35.2) has no open rule input. DESC at a partial μ is open with the mark thread (its §11.2), and it is used only inside binder bodies (§34.6).

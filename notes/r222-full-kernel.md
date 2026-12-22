@@ -290,7 +290,7 @@ Round 3's §6 (`conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md`)
 - the fit of squares by (F1), (F2) and their higher forms (§§4.2–4.3).
 The steps not yet available are (F1) and (F2) for changes of Δ (§3.6), the higher forms over Desc^μ, and the induction itself. The round-4 prompt asks for this lemma, or for conservativity directly, over exactly the kernel's signature or the largest class of formers that contains it.
 
-### 4.5 Toward condition 3: induction on label normal forms (2026-12-22) [checked: fails for these labels]
+### 4.5 Toward condition 3: induction on label normal forms (2026-12-22) [checked: fails for these labels; see §4.6]
 
 > **Check (2026-12-22, `reviews/r222-further-steps-check-2026-12-22.md`).** Condition 3 is false for the semantic labels, and for any labels satisfying condition 1. With α : 1_f ⇒ 1_f, the self-braiding of α is a raw loop with identity label, and no cell joins it to the identity (Hopf element of π₃(S²)). R222 needs p ≈ q, not equal image. The labels have to be finer. Also: removing collapsed action cells needs (C3) and (C4), and DESC's action is not derivably `inv` at a partial μ. Conservativity itself is not refuted.
 
@@ -349,6 +349,25 @@ These are what the round-4 prompt asks for in a different form. If they hold, co
   - Contractibility of the choices is the universal property itself: maps into Full or Sub with a fixed composite with ι form a contractible space, because ι is a monomorphism up to `inv` cells, being full on cells and wide respectively.
 - *DESC's actions.* For a cylinder of descent data e⁰ ⇒ e¹, the action is the lift v : glue(e⁰) → glue(e¹) over S given by DESC_{k+1} at θ := the transported comparison R glue(e⁰) ≅ e⁰ ⇒ e¹ ≅ R glue(e¹). Coherence: R_μ is an equivalence on the relevant data (DESC_{k+1} at every k gives essential surjectivity and injectivity on cells). So any two lifts with the same restriction are joined by an `inv` cell, and so on upwards. This is the same mapping-space argument as §4.3, with R_μ in place of the retraction r. When μ leaves a variable unmarked, the cocartesian condition on θ is a mark condition, and it is met because transport preserves cocartesian lifts.
 - Left for condition 3: (F1) and (F2) for changes of Δ (§3.6), and an independent check of all of §4.5.
+
+### 4.6 No plain labelling works; the route left (2026-12-22, after the check) [argued]
+
+*Thread "Settle what the surface may identify", after `reviews/r222-further-steps-check-2026-12-22.md` (PR 1526).*
+
+**The braiding loop is not a counterexample.** ℓ lives in the context (X, C : ⋆, f : X → C, α : 1_f ⇒ 1_f) and uses no heads. (H0) holds for head-free terms in every finite context (R222 for {A, U}, the AU construction for D₀). So T_≈ inhabits no head-free type over that context that T does not, and in particular no type that only a contraction of ℓ would inhabit. Directly: ≈ does not contain interchange inside a hom, so ℓ ≈ coh_I[σ] at most, where coh_I is the interchange coherence, and coh_I[σ] ≉ 1. A counterexample in 𝒦 would have to use a congruence step inside a head or a binder body. None is known.
+
+**The criterion is squeezed from both sides.** Item 5 of the r4 prompt asks for a *plain* labelling: an equivalence on raw expressions, stable under substitution.
+- *Too coarse.* If the labels identify pure expressions on pasting contexts with equal 𝔉-image, then ℓ ~ 1 and condition 3 fails (the check, §1).
+- *Too fine.* If the labels are ≈ itself, condition 3 is exactly relative coherence EL with `inv` comparisons. EL fails already on a point when A or U is present (`conjectures/answered/semistrict-surface-conservativity-2026-11-24.md`, Response 43: EL_S(k; X) holds iff surface-equal raw-parallel raw k-terms are literally equal). The obstruction is a ≈-invariant that records the literal arguments of every marked unary disc head.
+- The check's suggested repair, "≈ for the pure part", therefore also fails condition 3. On a tree it needs KC with t′ ≈ t, which by Theorem C of `surface-conservativity.md` implies EL, which fails.
+
+Labels between these two would have to identify the comparisons that Response 43 distinguishes, while keeping ℓ apart from 1. Both kinds are composites of substitution instances of tree coherences with identity image. A stable plain labelling sees only that, so I see no candidate.
+
+**What does work is proof-relevant.** R222 does not label. It lifts the surface value at prescribed faces cell by cell, and carries the comparison cell with each step. In that form ℓ is harmless. ℓ relates A ; B to itself only over the boundary comparison ℓ, not over the identity, and nothing asks for a cell ℓ → 1. Response 43 is harmless too, because no comparison is asked to be ≈ 1. So the open statement is: **extend R222's lifting with prescribed faces, as a proof-relevant induction carrying comparison cells, to every former of 𝒦.** The ingredients already in place are the actions with (C1)–(C5) where established (§§3.4–4.3), the cancellation lemma (r4 response §§3–4, both sides at every cut, `reviews/r222-further-steps-check-2026-12-22.md` §5), and the (C2′) table of that check's §4.
+
+**DESC at a partial μ: settled.** The action on an `inv` cylinder θ is derivably `inv` at every μ. This is the R_μ instance of (LIFT-inv) (spec §9.2, `marks-soundness.md` §11.2 (i)), which goes through R_μ being mono, so no tower arises. (DESC-cc) gives the mates at a cocartesian θ that is not invertible.
+
+**Decision.** This is not clearly progressing in house: the label route is closed, and the lifting route for binders with computed shapes is the whole open problem. Under rule 12 it goes to the outbox as round 5. The prompt asks for the general theorem, lists ℓ and Response 43 as known obstructions to plain labels, has no sorts over bases, and states the non-degeneracy tests. In house, the items of the check's §6 continue: removing action cells with (C3) and (C4); DES's composite action; the three additions to §3.6 and the change of Θ; the FULL and SUB reasons; DESC for changes of γ. Their use is now in the proof-relevant induction, not in condition 3.
 
 ## 5. Agda and its review
 

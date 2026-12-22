@@ -65,7 +65,7 @@ base = record
 module C = Construction NK Former (λ b → b) (λ _ → true)
 
 open import CaTTExp.Binder.Signature
-open Signature 𝕊new using (Tm; Ty; Ctx; Sub; ε; _▸_; _▸[_]_; ⋆; arr; bvar; var; cst; bnd; coh; ⟨⟩; _,ₛ_; len; varMark; Mark; minv; mgrpd; mtrunc)
+open Signature 𝕊new using (Tm; Ty; Ctx; Sub; ε; _▸_; _▸[_]_; ⋆; arr; bvar; var; cst; bnd; coh; ⟨⟩; _,ₛ_; len; lookup; varMark; Mark; minv; mgrpd; mtrunc)
 import CaTTExp.Binder.Typing as Ty
 
 ------------------------------------------------------------------------
@@ -75,8 +75,17 @@ oldPosFrom : Nat → Ctx → Bool
 oldPosFrom m ε             = true
 oldPosFrom m (Δ ▸[ ms ] A) = oldPosFrom m Δ ∧ C.marksOKAt m (len Δ) ms ∧ ((len Δ <ℕ m) ∨ C.entryOK m A)
 
+-- The old based check: Init's basedOK with the old companion shape
+-- (cmpShape₀, which did not ask that the right-hand side be free of
+-- the accompanied entry).
+oldInfo : Ctx → C.Info
+oldInfo Δ = record (C.infoOf Δ) { cm = λ j → C.mapMT C.cmpShape₀ nothing (lookup Δ j) }
+
+oldBasedOK : Ctx → Bool
+oldBasedOK Δ = C.allBelow (len Δ) (C.okB (C.sorts Δ) (len Δ) (oldInfo Δ))
+
 oldPositive : Ctx → Bool
-oldPositive Δ = ((0 <ℕ C.sorts Δ) ∧ oldPosFrom (C.sorts Δ) Δ) ∧ C.basedOK Δ
+oldPositive Δ = ((0 <ℕ C.sorts Δ) ∧ oldPosFrom (C.sorts Δ) Δ) ∧ oldBasedOK Δ
 
 oldSig : Signature
 oldSig = record 𝕊new { bside = λ b y Δ → oldPositive Δ ∧ C.sel b y Δ }
@@ -268,3 +277,42 @@ cell-mark-typed : ok (oldTy Γc (bnd μ 0 (Δc (minv ∷ [])) ⟨⟩)) ∷ ok (n
                 ∷ ok (newTy Γc (bnd μ 0 (Δc []) ⟨⟩)) ∷ []
                 ≡ true ∷ false ∷ true ∷ []
 cell-mark-typed = refl
+
+------------------------------------------------------------------------
+-- (iv) A companion that mentions its own entry (spec §9.3, (OP): s is
+-- a term over the entries before d, so that d♭ := s[t] exists). In
+-- context (B : ⋆):
+--   Δf := (X, p : X → B, a : B → X, c : a ; p ⇒ a ; p inv).
+-- The companion constrains nothing: a model is any (M, q, m) with
+-- m : B → M and the identity-like c. Take q := 1_B, M := B, m := f for
+-- any f : B → B. Then rec_f : μΔf → B is a model map, so its component
+-- at the structure map gives rec_f ≅ p_μ (q = 1), and its component at
+-- a gives η_a ; rec_f ≅ f. So f ≅ η_a ; p_μ for every f : B → B: any
+-- two endomaps of B are joined by an invertible cell (1_B and a
+-- constant map, if B has a point). The old check accepted Δf (and rec,
+-- rec_y at p and a are typed below, the model's cells as variables);
+-- the repaired companion shape (Init's `freshC`) rejects it. A
+-- companion whose right side mentions only earlier entries is kept
+-- (InitCellBasedExamples: 1_{a ; p} in c_l).
+cmpBX : Tm
+cmpBX = cmp (var 0) X (var 0) (bvar 0 2) (bvar 0 1)
+
+Δf : Ctx
+Δf = ε ▸ ⋆ ▸ arr ⋆ X (var 0) ▸ arr ⋆ (var 0) X ▸[ minv ∷ [] ] arr (arr ⋆ (var 0) (var 0)) cmpBX cmpBX
+
+-- A model: (B, q : B → B, f : B → B, c_f : f ; q ⇒ f ; q inv).
+Γf : Ctx
+Γf = ε ▸ ⋆ ▸ arr ⋆ (var 0) (var 0) ▸ arr ⋆ (var 0) (var 0)
+       ▸[ minv ∷ [] ] arr (arr ⋆ (var 0) (var 0)) (cmp (var 0) (var 0) (var 0) (var 2) (var 1)) (cmp (var 0) (var 0) (var 0) (var 2) (var 1))
+
+σf : Sub
+σf = ⟨⟩ ,ₛ var 0 ,ₛ var 1 ,ₛ var 2 ,ₛ var 3
+
+self-companion : oldPositive Δf ∷ C.positive Δf ∷ [] ≡ true ∷ false ∷ []
+self-companion = refl
+
+self-companion-typed :
+    ok (oldTy Γf (bnd rec 0 Δf σf)) ∷ oldWf Γf (bnd recY 1 Δf σf) ∷ oldWf Γf (bnd recY 2 Δf σf)
+  ∷ ok (newTy Γf (bnd rec 0 Δf σf)) ∷ []
+  ≡ true ∷ true ∷ true ∷ false ∷ []
+self-companion-typed = refl

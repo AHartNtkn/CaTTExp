@@ -291,19 +291,92 @@ module _ (σ : Sub) (l : LC σ) where
   whSub-[] (⟨⟩ ,ₛ _ ,ₛ _)     = refl
   whSub-[] (τ ,ₛ r ,ₛ _ ,ₛ q) rewrite sndBv-[] τ | bv0?-[] r | bv0?-[] q = refl
 
+  cmpShape₀-[] : ∀ A x → cmpShape₀ A ≡ just x → cmpShape₀ (A [ σ ]ty) ≡ just x
+  cmpShape₀-[] ⋆ x ()
+  cmpShape₀-[] (arr ⋆ _ _) x ()
+  cmpShape₀-[] (arr (arr ⋆ _ _) (coh Γ A τ) _) x e rewrite cmpSub-[] τ = e
+  cmpShape₀-[] (arr (arr ⋆ _ _) (var _) _) x ()
+  cmpShape₀-[] (arr (arr ⋆ _ _) (bvar _ _) _) x ()
+  cmpShape₀-[] (arr (arr ⋆ _ _) (cst _) _) x ()
+  cmpShape₀-[] (arr (arr ⋆ _ _) (bnd _ _ _ _) _) x ()
+  cmpShape₀-[] (arr (arr (arr A₀ _ _) _ _) (coh Γ A τ) _) x e rewrite whSub-[] τ | dim-[] A₀ σ = e
+  cmpShape₀-[] (arr (arr (arr _ _ _) _ _) (var _) _) x ()
+  cmpShape₀-[] (arr (arr (arr _ _ _) _ _) (bvar _ _) _) x ()
+  cmpShape₀-[] (arr (arr (arr _ _ _) _ _) (cst _) _) x ()
+  cmpShape₀-[] (arr (arr (arr _ _ _) _ _) (bnd _ _ _ _) _) x ()
+
+  -- Mentions of one entry: as mentions at all, stable under σ.
+  ∨-elim : ∀ a {b c} → (T a → T c) → (T b → T c) → T (a ∨ b) → T c
+  ∨-elim true  f g p = f tt
+  ∨-elim false f g p = g p
+
+  ∨-l′ : ∀ a {c} → T a → T (a ∨ c)
+  ∨-l′ true _ = tt
+
+  ∨-r′ : ∀ a {c} → T c → T (a ∨ c)
+  ∨-r′ true  _ = tt
+  ∨-r′ false p = p
+
+  mutual
+    mIxTy⇒ : ∀ d j A → T (mIxTy d j A) → T (mTy d A)
+    mIxTy⇒ d j ⋆ ()
+    mIxTy⇒ d j (arr A t u) =
+      ∨-elim (mIxTy d j A) (λ q → ∨-l′ (mTy d A) (mIxTy⇒ d j A q))
+        (∨-elim (mIx d j t) (λ r → ∨-r′ (mTy d A) (∨-l′ (mTm d t) (mIx⇒ d j t r)))
+                            (λ r → ∨-r′ (mTy d A) (∨-r′ (mTm d t) (mIx⇒ d j u r))))
+
+    mIx⇒ : ∀ d j t → T (mIx d j t) → T (mTm d t)
+    mIx⇒ d j (var _) ()
+    mIx⇒ d j (bvar e i) p = ∧-fst {e ==ℕ d} p
+    mIx⇒ d j (coh _ _ τ) p = mIxSub⇒ d j τ p
+    mIx⇒ d j (cst _) ()
+    mIx⇒ d j (bnd _ _ Δ τ) =
+      ∨-elim (mIxTel (suc d) j Δ) (λ q → ∨-l′ (mTel (suc d) Δ) (mIxTel⇒ (suc d) j Δ q))
+                                  (λ q → ∨-r′ (mTel (suc d) Δ) (mIxSub⇒ d j τ q))
+
+    mIxTel⇒ : ∀ d j Δ → T (mIxTel d j Δ) → T (mTel d Δ)
+    mIxTel⇒ d j ε ()
+    mIxTel⇒ d j (Δ ▸[ _ ] A) =
+      ∨-elim (mIxTel d j Δ) (λ q → ∨-l′ (mTel d Δ) (mIxTel⇒ d j Δ q)) (λ q → ∨-r′ (mTel d Δ) (mIxTy⇒ d j A q))
+
+    mIxSub⇒ : ∀ d j τ → T (mIxSub d j τ) → T (mSub d τ)
+    mIxSub⇒ d j ⟨⟩ ()
+    mIxSub⇒ d j (τ ,ₛ t) =
+      ∨-elim (mIxSub d j τ) (λ q → ∨-l′ (mSub d τ) (mIxSub⇒ d j τ q)) (λ q → ∨-r′ (mSub d τ) (mIx⇒ d j t q))
+
+  mIx-false : ∀ d j t → mTm d t ≡ false → mIx d j t ≡ false
+  mIx-false d j t e with mIx d j t in e′
+  ... | true  = ⊥-elim (subst T e (mIx⇒ d j t (subst T (sym e′) tt)))
+  ... | false = refl
+
+  mutual
+    mIxTy-[] : ∀ d j A → mIxTy d j (A [ σ ]ty) ≡ mIxTy d j A
+    mIxTy-[] d j ⋆ = refl
+    mIxTy-[] d j (arr A t u) = cong₂ _∨_ (mIxTy-[] d j A) (cong₂ _∨_ (mIx-[] d j t) (mIx-[] d j u))
+
+    mIx-[] : ∀ d j t → mIx d j (t [ σ ]tm) ≡ mIx d j t
+    mIx-[] d j (var i) = mIx-false d j (lookupₛ σ i) (mTm-[] d (var i))
+    mIx-[] d j (bvar _ _) = refl
+    mIx-[] d j (coh _ _ τ) = mIxSub-[] d j τ
+    mIx-[] d j (cst _) = refl
+    mIx-[] d j (bnd _ _ Δ τ) = cong₂ _∨_ (mIxTel-[] (suc d) j Δ) (mIxSub-[] d j τ)
+
+    mIxTel-[] : ∀ d j Δ → mIxTel d j (Δ [ σ ]tel) ≡ mIxTel d j Δ
+    mIxTel-[] d j ε = refl
+    mIxTel-[] d j (Δ ▸[ _ ] A) = cong₂ _∨_ (mIxTel-[] d j Δ) (mIxTy-[] d j A)
+
+    mIxSub-[] : ∀ d j τ → mIxSub d j (τ ∘ σ) ≡ mIxSub d j τ
+    mIxSub-[] d j ⟨⟩ = refl
+    mIxSub-[] d j (τ ,ₛ t) = cong₂ _∨_ (mIxSub-[] d j τ) (mIx-[] d j t)
+
   cmpShape-[] : ∀ A x → cmpShape A ≡ just x → cmpShape (A [ σ ]ty) ≡ just x
   cmpShape-[] ⋆ x ()
-  cmpShape-[] (arr ⋆ _ _) x ()
-  cmpShape-[] (arr (arr ⋆ _ _) (coh Γ A τ) _) x e rewrite cmpSub-[] τ = e
-  cmpShape-[] (arr (arr ⋆ _ _) (var _) _) x ()
-  cmpShape-[] (arr (arr ⋆ _ _) (bvar _ _) _) x ()
-  cmpShape-[] (arr (arr ⋆ _ _) (cst _) _) x ()
-  cmpShape-[] (arr (arr ⋆ _ _) (bnd _ _ _ _) _) x ()
-  cmpShape-[] (arr (arr (arr A₀ _ _) _ _) (coh Γ A τ) _) x e rewrite whSub-[] τ | dim-[] A₀ σ = e
-  cmpShape-[] (arr (arr (arr _ _ _) _ _) (var _) _) x ()
-  cmpShape-[] (arr (arr (arr _ _ _) _ _) (bvar _ _) _) x ()
-  cmpShape-[] (arr (arr (arr _ _ _) _ _) (cst _) _) x ()
-  cmpShape-[] (arr (arr (arr _ _ _) _ _) (bnd _ _ _ _) _) x ()
+  cmpShape-[] (arr B u w) x e with cmpShape₀ (arr B u w) in e₀
+  cmpShape-[] (arr B u w) x () | nothing
+  cmpShape-[] (arr B u w) x e  | just (k , j , p) with mIx 0 j w in eₓ
+  cmpShape-[] (arr B u w) x () | just (k , j , p) | true
+  cmpShape-[] (arr B u w) x refl | just (k , j , p) | false
+    rewrite cmpShape₀-[] (arr B u w) (k , j , p) e₀ | mIx-[] 0 j w | eₓ = refl
 
   isTop-[] : ∀ t → T (isTop? t) → T (isTop? (t [ σ ]tm))
   isTop-[] (cst _) p = p

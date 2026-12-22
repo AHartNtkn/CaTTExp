@@ -217,6 +217,27 @@ module ConstructionT (K B : Set) (inj : Former → B) (top? : K → Bool) (topB?
     mSub d ⟨⟩       = false
     mSub d (σ ,ₛ t) = mSub d σ ∨ mTm d t
 
+  -- Does a term mention the entry j of the binder at depth d?
+  mutual
+    mIxTy : Nat → Nat → Ty → Bool
+    mIxTy d j ⋆           = false
+    mIxTy d j (arr A t u) = mIxTy d j A ∨ mIx d j t ∨ mIx d j u
+
+    mIx : Nat → Nat → Tm → Bool
+    mIx d j (var _)       = false
+    mIx d j (bvar e i)    = (e ==ℕ d) ∧ (i ==ℕ j)
+    mIx d j (coh _ _ σ)   = mIxSub d j σ
+    mIx d j (cst _)       = false
+    mIx d j (bnd _ _ Δ σ) = mIxTel (suc d) j Δ ∨ mIxSub d j σ
+
+    mIxTel : Nat → Nat → Ctx → Bool
+    mIxTel d j ε            = false
+    mIxTel d j (Δ ▸[ _ ] A) = mIxTel d j Δ ∨ mIxTy d j A
+
+    mIxSub : Nat → Nat → Sub → Bool
+    mIxSub d j ⟨⟩       = false
+    mIxSub d j (σ ,ₛ t) = mIxSub d j σ ∨ mIx d j t
+
   srcOK tgtOK : Nat → Tm → Bool
   srcOK m S = isSort m S ∨ not (mTm 0 S)
   tgtOK m T = isSort m T ∨ not (mTm 0 T)
@@ -462,10 +483,28 @@ module ConstructionT (K B : Set) (inj : Former → B) (top? : K → Bool) (topB?
 
   -- A companion cell (a ; p) ⇒ s between maps, or (r ▹ p) ⇒ t over an
   -- n-cell r, n ≥ 2: (k, a or r, p).
+  cmpShape₀ : Ty → Maybe (Nat × Nat × Nat)
+  cmpShape₀ (arr (arr ⋆ _ _) u _)           = cmpTm u
+  cmpShape₀ (arr (arr (arr A a b) _ _) u _) = whTm (dim (arr A a b)) u
+  cmpShape₀ _                               = nothing
+
+  -- A companion's right-hand side w (the s of a ; p ⇒ s, the t of
+  -- r ▹ p ⇒ t) must not mention the entry a (or r) it accompanies
+  -- (spec §9.3, "Positive contexts (signatures)", (OP)/(CELL): s and β
+  -- are terms over the entries before it, so the base model t_Δ exists
+  -- with d♭ := s[t], resp. β♭ := β[t], and the side condition
+  -- s[t] ≅ d♭ holds by the identity). With w = a ; p the companion
+  -- a ; p ⇒ a ; p puts no condition on a, and the generic model
+  -- collapses (CaTTExp.Binder.InitInvSource, (iv)). Otherwise no base
+  -- model needs to be checked: w may mention any earlier entry, whose
+  -- base part is already defined.
+  freshC : Tm → Maybe (Nat × Nat × Nat) → Maybe (Nat × Nat × Nat)
+  freshC w nothing            = nothing
+  freshC w (just (k , j , p)) = if mIx 0 j w then nothing else just (k , j , p)
+
   cmpShape : Ty → Maybe (Nat × Nat × Nat)
-  cmpShape (arr (arr ⋆ _ _) u _)           = cmpTm u
-  cmpShape (arr (arr (arr A a b) _ _) u _) = whTm (dim (arr A a b)) u
-  cmpShape _                               = nothing
+  cmpShape (arr B u w) = freshC w (cmpShape₀ (arr B u w))
+  cmpShape ⋆           = nothing
 
   -- Per-entry data, as functions of the index.
   mapMT : ∀ {X : Set} → (Ty → X) → X → Maybe Ty → X

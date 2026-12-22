@@ -216,7 +216,7 @@ With 1–4 and 6 repaired as above, item 8 holds in the coinductive model, relat
 
 *Read: §§0–3 and 5 in full, §§4, 6–9 for consistency with them. By hand. I did not check the derivations in `cylinder-induction.md` or the per-former statuses in §5's table.*
 
-**Verdict: the check is right, and R1 should be dropped. My proposal of a separate mark `inv°` is withdrawn.** §§0–3 and 5 hold, with the three additions below.
+**Verdict: the check is right, and R1 should be dropped. My proposal of a separate mark `inv°` is withdrawn.** §§0–3 and 5 hold, with the additions of 11.4.
 
 ### 11.1 Which argument is right about C
 
@@ -248,14 +248,16 @@ The last row is the real cost of dropping R1, and it is small: the step is owed 
 - **§1.** Contractibility holds. The step to diagrams is safe because 𝒱^J has strong naturality (`kernel-soundness.md` §14.1). With lax naturality, a cell that is an equivalence at each vertex need not be one.
 - **§5.** (E-act) is implied by the rule, so a condition "every former in A has an established action" doesn't belong in it. My second check and recheck both kept that condition; drop it. (Core) is the right semantic statement. Condition 2 relative to E_δ agrees with my recheck, §3.
 
-### 11.4 Three additions
+### 11.4 Additions
 
 1. **§2 (iii) needs one more introduction rule, for conversion.** §2 leaves this open. Three cases:
    - *Evidence transported along c:* e ≈_c conj(c; e) follows from refl by (CYL-ind), since both ends agree at c = 1.
    - *The same evidence term with converted arguments:* also from refl, by (CYL-ind) on the arguments.
-   - *Two different coherences a₀ and a₁, each with its own (S-coh′) evidence:* **not from refl.** Conversion relates a₀ and a₁ by clause (ii), and `conservativity-reduction.md` §9 uses exactly this case. (CYL-ind) gives conj(c; cohS(a₀)) as evidence for a₁, but it doesn't compare that with cohS(a₁), because neither is an instance of the other. So add: for a coherence c : a₀ ⇝ a₁, cohS(a₀) ≈_c cohS(a₁). It is sound because the clause cells on both sides are coherences, chosen from contractible spaces. Whether it needs a condition at ∀-clauses is not checked.
+   - *Two different coherences a₀ and a₁, each with its own (S-coh′) evidence:* **not from refl.** Conversion relates a₀ and a₁ by clause (ii), and the researchers' r7 counterexample (`conservativity-reduction.md` §9, "Neutral proof-relevant eliminations") is exactly this case: a₀ is a composite and a₁ an identity, each with (S-coh′) evidence, at an entry marked by a proof-relevant Q. So the restated draft's guess in its §5.1, that conversion needs no second introduction rule because its cylinders are "at fixed evidence", is wrong. (CYL-ind) gives conj(c; cohS(a₀)) as evidence for a₁, but it doesn't compare that with cohS(a₁), because neither is an instance of the other. So add: for a coherence c : a₀ ⇝ a₁, cohS(a₀) ≈_c cohS(a₁). It is sound because the clause cells on both sides are coherences, chosen from contractible spaces. Whether it needs a condition at ∀-clauses is not checked.
 2. **The gluing step (point 5 of §9) reduces to (E-act) for A.** Suppose the transport of A along c is given by a term over Γ, E_δ, built from the formers' actions. It agrees with d at (δ, 1), so the uniqueness lemma of §4 joins it to ind(d), and substituting the given (δ′, c) gives the identification. So the step holds wherever A's formers have action terms, and what is left is A with neutral ∀-instances or with formers whose action is not written. This is a sketch.
 3. **Conversion without exports survives.** With R1 gone, the four inductions of `cyl-ind-recheck-2026-12-22.md` §4 are well formed as they stand, so the `Paths` client needs no exports. The flags for unconditional evidence go too. The only flag left is the one for C2 forms, relative to the parameters.
+
+4. **The restated draft §5 (PR 2195)** was merged while I wrote this. It drops R1, adopts the comparison judgment and the mark clause, and scopes condition 2 to E_δ, as recommended. I agree with its decision in §5.0. The one change I ask for is addition 1.
 
 ### 11.5 Open items from this reading
 

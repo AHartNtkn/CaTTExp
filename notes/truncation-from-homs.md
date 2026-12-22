@@ -14,7 +14,7 @@ This assumes the test (GLT) of §2, and for item 3 its form in both orders of �
 2. **Hom_C(x, y) is `trunc (n − 1)` for x : U → C with U a groupoid and y : W → C arbitrary.** Before, both had to come from groupoids.
 3. **If descent also holds for cartesian fibrations (its op mirror), then C is `trunc n`.** So (T-hom-pt) follows from the op mirror of descent and (GLT).
 
-**Later on 2026-12-22 (§2.2, not checked): (P) alone replaces both (GLT) and (Cyl), for every C.** So (T-hom-pt) follows from the op mirror of descent and (P).
+**Later on 2026-12-22 (§2.2, checked, `reviews/truncation-from-homs-points-only-check-2026-12-22.md`: correct with two fixes, F1 and F2, not yet applied; the mirror has to be coop, not op): (P) alone replaces both (GLT) and (Cyl), for every C.** So (T-hom-pt) follows from the op mirror of descent and (P).
 
 From descent as stated, the case that is left has a generic source x : W → C and a groupoidal target y.
 
@@ -112,7 +112,7 @@ A rule with that bound as an extra premise would be:
 
 By Theorem 6 it follows from the op mirror of descent, (P) and (Cyl), in both orders of ⊗.
 
-### 2.2 Cocartesian maps are detected at points, given only (P) [argued 2026-12-22, not checked]
+### 2.2 Cocartesian maps are detected at points, given only (P) [argued; checked 2026-12-22, `reviews/truncation-from-homs-points-only-check-2026-12-22.md`: correct with fixes F1 and F2, not yet applied]
 
 Proposition 2 used (GLT), and the bounded version used (P) and (Cyl). Neither (GLT) nor (Cyl) nor a bound is needed. The point is to glue a cocartesian map over W × D¹ and not over W ⊗ D¹. Then only the arrows at points of W have to be inverted, and that is (P).
 
@@ -189,7 +189,7 @@ The check states the open step as (Canc): does σ e_H ≃ e_H imply σ ≃ 1? Th
 
 ## 7. What is open
 
-*By §2.2, if it checks, only 1 and (P) matter for truncation.*
+*By §2.2 (checked), only 1 and (P) matter for truncation.*
 
 1. **Is the op mirror of descent derivable, or is descent for the source variable alone (Corollary 5) derivable?** A weaker form is enough: a map of cartesian fibrations over C that preserves cartesian cells, and is an equivalence at points, is an equivalence.
 2. **(GLT) in the kernel**, that is, the test of mixed cells on groupoid-parametrised globes. By §2.1 it matters only for an object C with no known bound on the dimension of its non-invertible cells.

@@ -94,4 +94,34 @@ Definition idθ := subs [var 0; var 1; var 2].
 Definition Lh := all_ Ah arrowΘ idθ 3 (id_sub_n name 3).
 Example arrow_limit_formed : checks [] Ah Lh star = true.
 Proof. vm_compute. reflexivity. Qed.
-Eval vm_compute in infer [] Ah (leg_ Ah arrowΘ idθ 3 2 (id_sub_n name 3)).
+Definition px := leg_ Ah arrowΘ idθ 3 0 (id_sub_n name 3).
+Definition py := leg_ Ah arrowΘ idθ 3 1 (id_sub_n name 3).
+Example arrow_cone_cell :
+  checks [] Ah (leg_ Ah arrowΘ idθ 3 2 (id_sub_n name 3))
+    (arr (arr star Lh (var 1)) py (@whisker name 0 0 (arr star Lh (var 0)) px (obs 0 1) (var 2))) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Precomposition at the arrow x -h-> y: q_h := (f ∗₀ p_h) ∗₁ assoc. *)
+Definition wh := @whisker name.
+Definition Q3 := ctx [star; star; obs 0 1; star; obs 1 3; star; obs 3 5].
+(* g1 ∗ (g2 ∗ g3) ⇒ (g1 ∗ g2) ∗ g3 in Q3 *)
+Definition c01 := wh 0 0 (obs 0 1) (var 2) (obs 1 3) (var 4).
+Definition c12 := wh 0 0 (obs 1 3) (var 4) (obs 3 5) (var 6).
+Definition assoc_ty : Ty name :=
+  arr (obs 0 5) (wh 0 0 (obs 0 1) (var 2) (obs 1 5) c12) (wh 0 0 (obs 0 3) c01 (obs 3 5) (var 6)).
+Definition PCa := precomp_ctx name_eqb [] arrowΘ.
+Definition fph := wh 0 1 (obs 7 3) (var 8) (ty_of PCa (var 6)) (var 6).
+Definition assoc_at := coh Q3 assoc_ty (subs [var 7; var 3; var 8; var 0; var 4; var 1; var 2]).
+Definition qh := wh 1 0 (ty_of PCa fph) fph (ty_of PCa assoc_at) assoc_at.
+Definition qsub := precomp_sub name_eqb [] arrowΘ [qh].
+Definition cone_a := cone_ctx name_eqb [] arrowΘ.
+(* every component of the precomposite has the type its cone entry asks for *)
+Definition entry_ok G s C k :=
+  match lookup C k with Some A => checks [] G (sub_lookup name s k) (subst_ty A s) | None => false end.
+Example precomposite_is_cone :
+  forallb (entry_ok PCa qsub cone_a) (seq 0 7) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* control: without the associator the component has the wrong type *)
+Example precomposite_needs_assoc :
+  entry_ok PCa (precomp_sub name_eqb [] arrowΘ [fph]) cone_a 6 = false.
+Proof. vm_compute. reflexivity. Qed.

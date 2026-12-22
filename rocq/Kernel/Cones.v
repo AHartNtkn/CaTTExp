@@ -172,6 +172,43 @@ Definition cone_ctx (Θ : Ctx K) : Ctx K :=
   let n := len Θ in
   let base := extend Θ star in
   fst (fold_left (fun '(C, i) T => (extend C (p_ty C n i T), S i)) (ctx_list Θ) (base, 0)).
-End ConeOf.
 
+(* Precomposition of a cone with a map (spec 09 §9.3, π_σ ∘ Λc). Over
+   PC(Θ) := Cone(Θ; c), c′ : ⋆, f : c′ → c, the generic precomposite is a
+   cone with apex c′: q_x := f ∗₀ p_x at objects, and at an entry t of
+   dimension ≥ 1 a term q_t : Q(τt) → RHS_t(q), which is (f ∗₀ p_t) with
+   boundary corrections. Those corrections are coherences over the join,
+   found by relative coherence (spec §5.4.2), so the q_t of positive
+   dimension are data from the index, in the order of Θ's entries. A head
+   that precomposes checks, as a premise, that precomp_sub is a substitution
+   from PC(Θ) into Cone(Θ; c); a precomposite at a cone (θ′, W, c) and a
+   map g : W′ → W is then precomp_sub substituted along (θ′, W, c, W′, g). *)
+Definition precomp_ctx (Θ : Ctx K) : Ctx K :=
+  let C := cone_ctx Θ in
+  extend (extend C star) (arr star (var (len C)) (var (len Θ))).
+
+Fixpoint precomp_terms (C : Ctx K) (n f : nat) (Ts : list (Ty K)) (i : nat) (qs : list (Tm K))
+  : list (Tm K) :=
+  match Ts with
+  | [] => []
+  | T :: rest =>
+      match T with
+      | star =>
+          let p := var (S (n + i)) in
+          whisker 0 0 (ty_of C (var f)) (var f) (ty_of C p) p
+            :: precomp_terms C n f rest (S i) qs
+      | _ => match qs with
+             | q :: qs' => q :: precomp_terms C n f rest (S i) qs'
+             | [] => var f :: precomp_terms C n f rest (S i) []
+             end
+      end
+  end.
+
+Definition precomp_sub (Θ : Ctx K) (qs : list (Tm K)) : Sub K :=
+  let C := precomp_ctx Θ in
+  let n := len Θ in
+  let ts := precomp_terms C n (S (S (n + n))) (ctx_list Θ) 0 qs in
+  fold_left (@sub_extend K) ts (sub_extend (id_sub_n K n) (var (S (n + n)))).
+
+End ConeOf.
 End Cones.

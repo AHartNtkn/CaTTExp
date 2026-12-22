@@ -66,6 +66,23 @@ Let W be Cone(Γ; c) with γ : Γ → Δ put in. Fix the ends x and y. Consider 
 
 If so, the loop in Γ is a loop of word conversions. It is null by follow-up §3.1, by a decorated null-homotopy, and γ carries it to the one used for the types. So λ is null, for Cone, Tr_n and Cocone alike, if (G1_γ) holds for each. (Track) is what the unifier argument tries to show scheme by scheme. Stated this way it needs no scheme and no cutting of chains. It is not proved. A proof would read the word of Γ off a cone value and its boundary, in a way that ≈ respects.
 
+### 4.2 First attempt at cones, arbitrary γ [argued in part, unread]
+
+*What carries over from Lemma F, and what does not.* For cylinders, r sends every transversal to an identity. For cones such a map exists only when γ is constant at a point.
+
+**Case 1: γ constant at a point.** Then the hom from c to the point is an ordinary CaTT context: Γ with every dimension reversed, its cells being the legs p_v. The factors I(p_f, θ) of a cone value have θ ↦ an identity, so each has a unique trivialisation over its scheme. Lemma F applies word for word. It turns P(w) into the reversed word w, p_κ into κ, and q into a word conversion. So λ is null by follow-up §3.1. *Input:* Lemma F and its citation of §3.1, scalars included.
+
+This does not give the general case by mapping Δ to a point. That map can kill loops: the braid of two scalars in one hom of Γ is not null there, and it becomes null when the outer interchange is inverted too.
+
+**Case 2: w and w′ have a common pasting scheme R, γ arbitrary.** Let σ : R → Γ be the substitution, one variable of R for each occurrence, and let W_R be the cone over γ ∘ σ : R → Δ. There is a substitution from W_R to W, sending the leg at r to P(σ(r)).
+1. (Lin) *q lifts to W_R.* Word conversion keeps the order of the factors that are not ≈ 1. So the i-th occurrence of a leg in one value is matched with the i-th in the other, and giving the occurrences different names changes nothing. [argued; the same must be checked for the legs in the types, by induction on dimension]
+2. *p_κ lifts to W_R*, for a whole chain of steps over R.
+3. By (G1_γ) for R, the loop λ over W_R corresponds to an invertible loop at w in R_γ, the localisation of R at the interchangers that γσ inverts. R is pasting, so its homs are tensors of strong Steiner complexes, and I expect invertible loops in R_γ to be trivial. Then λ is null over W_R, and so over W.
+
+This needs no unifier, no pasting quotient and no cutting. The non-pasting quotient of `shape-unifier-reduction-check` §3 never appears, because R itself is kept. *Inputs:* (Lin); (G1_γ) for pasting R; triviality of invertible loops in R_γ.
+
+**Case 3: no common pasting scheme, γ neither generic nor constant.** Open. These are the chains through scalars. Generic γ is G1, and constant γ is Case 1.
+
 ## 5. The two routes
 
 | | Cocone route (PR 2318) | Cylinder route (PR 2326) |

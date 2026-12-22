@@ -239,6 +239,19 @@ Like Proposition D, this is an argument in presentable models. It uses Lemma C f
 
 If (BC) is derivable, (O-pd) needs no assumption. Dimension 2 is Proposition E, which does not use (BC). (T-hom-pt) for a generic C stays open either way.
 
+*Reduction to suspensions [argued, not checked].* It is enough to treat pasting objects with one generating hom.
+
+*Proposition F.* Let n ≥ 1. If ΣC is `trunc n` for every pasting object C of dimension ≤ n − 1, then every pasting object S of dimension ≤ n is `trunc n`. No op-dual of descent and no (T-hom-pt) is used.
+
+*Proof.* Let S have vertices x₀, …, x_k and generating homs C₁, …, C_k. Induction on k. For k ≤ 1, S is ⊤ or ΣC₁. For k ≥ 2, let A be the pasting object on x₀, …, x_{k−1}, so that S = A ⊔_{x_{k−1}} ΣC_k, with x_{k−1} glued to 0.
+1. *S is a cocartesian fibration over A.* DESC₀ glues over A the fibres ⊤ at x₀, …, x_{k−2} and ΣC_k at x_{k−1}, with the only maps C_l × ⊤ → ⊤ for l < k − 1, and C_{k−1} × ⊤ → ΣC_k constant at 0. Its total space is the lax colimit of the fibres with product collages (spec §9.4, Theorem G, G-fibre). All fibres but the last are ⊤, so the collages give A, with ΣC_k glued on at x_{k−1}. That is S, and the projection sends ΣC_k to x_{k−1}.
+2. *Relative truncation.* The fibrewise cotensors of S → A by Dᵐ and ∂Dᵐ are cocartesian over A (proof of Proposition E, step 3), and "relatively `trunc n`" says that maps between them are equivalences. By DESC₁ this can be checked at the vertices, where the fibres are ⊤ and ΣC_k. Both are `trunc n`, by (T-unit) and by the hypothesis.
+3. *Composition.* A is `trunc n` by induction, and S → A is relatively `trunc n`. These are locality conditions for the same maps, so S is `trunc n`. ∎
+
+So (BC), and any other route to (O-pd), is needed only for S = ΣC, with vertices 0 and 1, where the fibres of S ↓ 1 are C and ⊤. This is not yet a reduction to globes: C can be any pasting object of dimension n − 1. For n = 2 the suspensions are Σ[m].
+
+*Truncation passes to subobjects.* If M → T is a mono and T is `trunc n`, so is M: the maps that `trunc n` asks to be equivalences are equivalences for T, and an extension in T of data in M lies in M, because a map W ⊗ Dᵐ → T that is determined by its restriction factors through M when the restriction does. For the collapses Dᵐ → Dᵐ⁻¹, m ≥ n + 1, restrict along a face of Dᵐ, which gives the map from Dᵐ⁻¹ directly. For ∂Dᵐ → Dᵐ, m ≥ n + 2, the filler is `inv`, so it is degenerate over a face, and that face lies in M. So it would also be enough to embed ΣC in a product of suspensions of globes. The candidate is ΣC → ΣA × ΣB for C = A ∨ B. That it is a mono is clear in Cat_ω and open in a general model.
+
 *A contravariant collage as a limit [argued, not checked].* This is a partial step towards dimension 3. Let u : M₁ → M₀ be a map, read as a contravariant family over ⟦D¹⟧. The point 1 : ⊤ → ⟦D¹⟧ is a cocartesian fibration, since no arrow leaves 1. So pullback along it preserves colimits and has a right adjoint Π₁: maps V → Π₁(M) over ⟦D¹⟧ are the maps V ×_{⟦D¹⟧} {1} → M. Put
 
     M^lim := Π₁(M₁) ×_{Π₁(M₀)} (M₀ × ⟦D¹⟧).

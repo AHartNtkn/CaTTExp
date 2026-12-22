@@ -177,7 +177,7 @@ The signature is closed to users' assumptions. Every operation symbol is either 
 
 Its rules are (op), Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ], and (opq-mark), Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] m for m ∈ M_o. No rule reads the body, and o[σ] is not identical to b_o[σ], so a derivation that uses o depends on its interface only. This adds no definitional equality; it withholds one. Like every operation symbol, o is excluded from a coherence's context and type (§1.4).
 
-An opaque definition asserts nothing. Unfolding every o[σ] to b_o[σ] maps each derivation to one without o (§1.5), and a model interprets o as its body. The surface writes opaque definitions in a named block of typed definitions, which are transparent inside the block and opaque after its end.
+A closed term that uses o need not compute: no `inv` cell joins o[σ] to b_o[σ], so canonicity (C5⁺) is stated for the unfolded term (`notes/kernel-soundness.md` §40.1). An opaque definition asserts nothing. Unfolding every o[σ] to b_o[σ] maps each derivation to one without o (§1.5), and a model interprets o as its body. The surface writes opaque definitions in a named block of typed definitions, which are transparent inside the block and opaque after its end.
 
 **Status.** Agda-checked, `CaTTExp.Signature`. **Source:** `notes/agda-sketch-findings.md` "The sketch".
 

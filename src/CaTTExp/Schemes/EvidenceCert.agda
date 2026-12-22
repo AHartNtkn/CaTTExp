@@ -18,8 +18,19 @@
 -- every environment), and for each marked clause a member: either plain
 -- evidence over the template's context, or an instance `inst j′ σ` of a
 -- template of the same family (this is how certificates corecurse).
--- `ok` is the family's well-formedness: each marked clause cell of the
--- recipe is the member's value. Meta-level substitution maps fixE to
+-- Each template also gives, for each marked clause, its clause-cell
+-- TERM `ccl k` with the recipe's interpretation `cok` (mCell of the
+-- recipe = ⟦ccl k⟧). `ok : OKY F` is the family's well-formedness and is
+-- SYNTACTIC: each member's term (`memTm`: u for `plain {u} e`,
+-- sb (root j′) σ for `inst j′ σ`) is equal, as a term, to the clause
+-- cell `ccl k` (review of kernel-soundness §39.6, A2). The semantic
+-- membership the unfolding needs is derived (`okSem`) from OKY together
+-- with each template's semantic `cok`.
+-- (S-proj) at certificate evidence is the recipe's cell (spec §3.9, A3):
+-- `πv (fixE F ok j σ) k = sb (ccl k) σ`, with evidence `πvE` the
+-- member's evidence substituted; `π e k` heads remain at the other
+-- forms; `πv-sound`: the value agrees with the head's in the model.
+-- Meta-level substitution maps fixE to
 -- fixE with the substitution composed, and its index matches
 -- definitionally, so no recipe is ever transported.
 --
@@ -42,12 +53,31 @@
 -- same evidence moved by meta-level substitution.
 --
 -- Stated limitations (not hidden):
---  * the recipe (`cls`), the no-∀ proof (`nf`) and `ok` are semantic
---    (functions of the environment), as recipes are in `Evidence.agda`.
---    Membership (`ok`) is semantic equality of the clause cell and the
---    member's value at every environment, not the syntactic, decidable
---    membership of §9.2 / `CertSyntax.agda`. `Tmpl` and `fixE` contain
---    Agda functions and proofs, so `Evd` is not a checkable syntax;
+--  * the recipe (`cls`), its interpretation `cok` and the no-∀ proof
+--    (`nf`) are semantic (functions of the environment), as recipes are
+--    in `Evidence.agda`. Membership (`ok`) is syntactic equality of Agda
+--    terms of `Tm`, but it is not decided here (no Boolean test; terms
+--    contain functions σt, as); `CertSyntax.agda` has decidable hint
+--    checking for its kernel. `Tmpl` and `fixE` contain Agda functions
+--    and proofs, so `Evd` is not a checkable syntax;
+--  * with no sb-normalisation, "the clause cell is an instance" means
+--    the clause-cell term is literally `sb (root j′) σ` (in Ex:
+--    ccl = sb root sw, not the normal form s_y ∘ s_x);
+--  * `πv`/`πvE` are functions beside the constructors `π`/`projE`, not
+--    a replacement of them: `π (fixE …) k` is still a well-formed term,
+--    whose value equals `πv`'s (`πv-sound`); no reduction relation is
+--    defined, and πvE's tower is not compared with projE's;
+--  * `ccl` is template data, tied to the recipe `cls` only by the
+--    semantic `cok`: OKY fixes which member goes with which clause-cell
+--    term (so the projection term is the member's, and in D), while the
+--    agreement of recipe and member stays a per-template semantic
+--    assumption; `introE` sets ccl := us and cok := its okp;
+--  * `πv` passes under `sub` (sb (πv e k) σ), so it iterates on its own
+--    output; at `projE e k′` and `allE e i` it leaves the head π even
+--    when e is a certificate (reducing those would need non-structural
+--    recursion), so heads remain at marked variables, projections and
+--    ∀-instances, not only at marked variables;
+--  * projections at (S-conj) evidence are not in this calculus;
 --  * every template needs `nf`, so closure and entailment certificates
 --    for names with ∀-clauses are not expressible (Tower's `Cert` /
 --    `Entail` allow ∀-components; ∀-clauses in templates remain open,
@@ -57,7 +87,8 @@
 --  * intro and entailment land at sb t σ, not at t or σt vz (no
 --    identity law t [ id ] ≡ t);
 --  * in the Ex model every bijection is self-inverse and all computed
---    values are comp notF notF (= idF), so the refl checks confirm that
+--    values are comp notF notF (= idF), so the closed-value refl checks
+--    (`val`, `inv-val`, …) confirm that
 --    projections reduce through the corecursive instance but cannot tell
 --    the inverse from the cell or catch a swapped x ↦ s_y, y ↦ s_x;
 --  * as in `EvidenceMutual.agda`: untyped terms, all variables marked,
@@ -216,6 +247,25 @@ module _ (S : Sig) where
     lk : ∀ {Φ Ψ Δ Q} → Fam Φ Ψ → Elem Ψ Δ Q → Tmpl Φ Δ Q
     lk-root : ∀ {Φ Ψ Δ Q} (F : Fam Φ Ψ) (j : Elem Ψ Δ Q) (E : Env Δ) →
               rootS (lkS ⟦ F ⟧F j) E ≡ ⟦ rootOf (lk F j) ⟧ E
+    cclOf  : ∀ {Φ Δ Q} → Tmpl Φ Δ Q → (k : CPos Q) → Tm Δ
+    memOf  : ∀ {Φ Δ Q} → Tmpl Φ Δ Q → (k : CPos Q) → Mem Φ Δ (cName Q k)
+    memTm  : ∀ {Φ Δ R} → Fam Φ Φ → Mem Φ Δ R → Tm Δ
+    -- syntactic membership: each member's term IS the recipe's clause cell
+    OKY    : ∀ {Φ} → Fam Φ Φ → Set
+    cokAt  : ∀ {Φ Ψ Δ Q} (G : Fam Φ Ψ) (j : Elem Ψ Δ Q) (k : CPos Q) (E : Env Δ) →
+             mCell Q (rootS (lkS ⟦ G ⟧F j) E) (clsS (lkS ⟦ G ⟧F j) E) (cpos Q _ _ k) ≡
+             ⟦ cclOf (lk G j) k ⟧ E
+    lk-root′ : ∀ {Φ Ψ Δ Q} (F : Fam Φ Ψ) (j : Elem Ψ Δ Q) (E : Env Δ) →
+               ⟦ rootOf (lk F j) ⟧ E ≡ rootS (lkS ⟦ F ⟧F j) E
+    memOK  : ∀ {Φ Δ R} (F : Fam Φ Φ) (m : Mem Φ Δ R) (u : Tm Δ) → memTm F m ≡ u →
+             (E : Env Δ) → ⟦ u ⟧ E ≡ memVal ⟦ F ⟧F ⟦ m ⟧M E
+    okSem  : ∀ {Φ} (F : Fam Φ Φ) → OKY F → OKS ⟦ F ⟧F
+    okAt   : ∀ {Φ Ψ} (F : Fam Φ Φ) (G : Fam Φ Ψ) →
+             (∀ {Δ Q} (j : Elem Ψ Δ Q) (k : CPos Q) →
+                memTm F (memOf (lk G j) k) ≡ cclOf (lk G j) k) →
+             ∀ {Δ Q} (j : Elem Ψ Δ Q) (k : CPos Q) (E : Env Δ) →
+             mCell Q (rootS (lkS ⟦ G ⟧F j) E) (clsS (lkS ⟦ G ⟧F j) E) (cpos Q _ _ k) ≡
+             memVal ⟦ F ⟧F (memS (lkS ⟦ G ⟧F j) k) E
 
     data Tm Γ where
       var : ∀ {P} → Var Γ P → Tm Γ
@@ -232,7 +282,7 @@ module _ (S : Sig) where
       sub   : ∀ {Δ P t} (σt : ∀ {Q} → Var Δ Q → Tm Γ)
               (σe : ∀ {Q} (x : Var Δ Q) → Evd Γ Q (σt x)) →
               Evd Δ P t → Evd Γ P (sb t σt σe)
-      fixE  : ∀ {Φ Δ Q} (F : Fam Φ Φ) (ok : OKS ⟦ F ⟧F) (j : Elem Φ Δ Q)
+      fixE  : ∀ {Φ Δ Q} (F : Fam Φ Φ) (ok : OKY F) (j : Elem Φ Δ Q)
               (σt : ∀ {P} → Var Δ P → Tm Γ)
               (σe : ∀ {P} (x : Var Δ P) → Evd Γ P (σt x)) →
               Evd Γ Q (sb (rootOf (lk F j)) σt σe)
@@ -241,6 +291,8 @@ module _ (S : Sig) where
       tmpl : ∀ {Δ Q} (root : Tm Δ)
              (cls : (E : Env Δ) → Clauses Q (⟦ root ⟧ E))
              (nf  : (E : Env Δ) → NoForall Q (⟦ root ⟧ E))
+             (ccl : (k : CPos Q) → Tm Δ)
+             (cok : ∀ k E → mCell Q (⟦ root ⟧ E) (cls E) (cpos Q _ _ k) ≡ ⟦ ccl k ⟧ E)
              (mem : (k : CPos Q) → Mem Φ Δ (cName Q k)) → Tmpl Φ Δ Q
 
     data Mem Φ Δ where
@@ -266,10 +318,10 @@ module _ (S : Sig) where
           (fi-name i (⟦ t ⟧ ρ)) (fi-cell i (⟦ t ⟧ ρ)) (all∀ (⟦ e ⟧E ρ) (fiSem i (⟦ t ⟧ ρ)))
     ⟦ sub σt σe e ⟧E ρ = ⟦ e ⟧E (tab (λ x → ⟦ σt x ⟧ ρ , ⟦ σe x ⟧E ρ))
     ⟦ fixE F ok j σt σe ⟧E ρ =
-      trT refl (lk-root F j E) (Unfolding.tower ⟦ F ⟧F ok j E)
+      trT refl (lk-root F j E) (Unfolding.tower ⟦ F ⟧F (okSem F ok) j E)
       where E = tab (λ x → ⟦ σt x ⟧ ρ , ⟦ σe x ⟧E ρ)
 
-    ⟦ tmpl root cls nf mem ⟧T =
+    ⟦ tmpl root cls nf _ _ mem ⟧T =
       record { rootS = λ E → ⟦ root ⟧ E ; clsS = cls ; nfS = nf
              ; memS = λ k → ⟦ mem k ⟧M }
 
@@ -279,13 +331,39 @@ module _ (S : Sig) where
     ⟦ [] ⟧F    = []
     ⟦ t ∷ F ⟧F = ⟦ t ⟧T ∷ ⟦ F ⟧F
 
-    rootOf (tmpl root _ _ _) = root
+    rootOf (tmpl root _ _ _ _ _) = root
+    cclOf (tmpl _ _ _ ccl _ _) = ccl
+    memOf (tmpl _ _ _ _ _ mem) = mem
+
+    memTm F (plain {u = u} e) = u
+    memTm F (inst j σt σe)    = sb (rootOf (lk F j)) σt σe
+
+    OKY {Φ} F = ∀ {Δ Q} (j : Elem Φ Δ Q) (k : CPos Q) →
+                memTm F (memOf (lk F j) k) ≡ cclOf (lk F j) k
 
     lk (t ∷ F) ez     = t
     lk (t ∷ F) (es j) = lk F j
 
-    lk-root (tmpl root _ _ _ ∷ F) ez E = refl
-    lk-root (t ∷ F) (es j) E            = lk-root F j E
+    lk-root (tmpl root _ _ _ _ _ ∷ F) ez E = refl
+    lk-root (t ∷ F) (es j) E                = lk-root F j E
+
+    cokAt (tmpl _ _ _ _ cok _ ∷ G) ez k E = cok k E
+    cokAt (t ∷ G) (es j) k E              = cokAt G j k E
+
+    lk-root′ (tmpl root _ _ _ _ _ ∷ F) ez E = refl
+    lk-root′ (t ∷ F) (es j) E                = lk-root′ F j E
+
+    memOK F (plain e) u refl E      = refl
+    memOK F (inst j σt σe) u refl E =
+      lk-root′ F j (tab (λ x → ⟦ σt x ⟧ E , ⟦ σe x ⟧E E))
+
+    -- the semantic membership used by the unfolding, from the syntactic
+    -- one and the recipe's interpretation (cok), template by template
+    okAt F (tmpl _ _ _ ccl cok mem ∷ G) okG ez k E =
+      trans (cok k E) (memOK F (mem k) (ccl k) (okG ez k) E)
+    okAt F (t ∷ G) okG (es j) k E = okAt F G (λ j′ k′ → okG (es j′) k′) j k E
+
+    okSem F ok = okAt F F ok
 
     --------------------------------------------------------------------
     -- meta-level substitution through terms and evidence (fixE included)
@@ -348,7 +426,7 @@ module _ (S : Sig) where
       cong G (tab-ext _ _ (λ x → subLE (τe x) σ ρ))
       where
         G : Env Δ → Σ Cell (Tow Q)
-        G E = ⟦ rootOf (lk F j) ⟧ E , trT refl (lk-root F j E) (Unfolding.tower ⟦ F ⟧F ok j E)
+        G E = ⟦ rootOf (lk F j) ⟧ E , trT refl (lk-root F j E) (Unfolding.tower ⟦ F ⟧F (okSem F ok) j E)
 
     --------------------------------------------------------------------
     -- (S-intro) as a one-template family with plain members (for Q
@@ -360,10 +438,53 @@ module _ (S : Sig) where
              (okp : ∀ k E → mCell Q (⟦ t ⟧ E) (cls E) (cpos Q _ _ k) ≡ ⟦ us k ⟧ E) →
              Evd Γ Q (sb t (λ x → var x) mk)
     introE {Γ} {Q} t cls nf us evs okp =
-      fixE Fm (λ { ez k E → okp k E ; (es ()) _ _ }) ez (λ x → var x) mk
+      fixE Fm (λ { ez k → refl ; (es ()) _ }) ez (λ x → var x) mk
       where
         Fm : Fam ((Γ , Q) ∷ []) ((Γ , Q) ∷ [])
-        Fm = tmpl t cls nf (λ k → plain (evs k)) ∷ []
+        Fm = tmpl t cls nf us okp (λ k → plain (evs k)) ∷ []
+
+    --------------------------------------------------------------------
+    -- (S-proj) on certificate evidence is the recipe's clause cell
+    -- (spec §3.9; review of kernel-soundness §39.6, A3). `πv e k` is
+    -- the projection as a definition on evidence forms: at fixE it is
+    -- the template's clause-cell term at the substitution, and a head
+    -- `π e k` remains only at the other (non-certificate) forms. Its
+    -- evidence `πvE` is the member's evidence at the substitution: the
+    -- plain evidence, or the corecursive instance fixE F ok j′ τ.
+
+    memEv : ∀ {Φ Δ R} (F : Fam Φ Φ) → OKY F → (m : Mem Φ Δ R) → Evd Δ R (memTm F m)
+    memEv F ok (plain e)      = e
+    memEv F ok (inst j σt σe) = fixE F ok j σt σe
+
+    πv : ∀ {Γ P t} → Evd Γ P t → CPos P → Tm Γ
+    πv (fixE F ok j σt σe) k = sb (cclOf (lk F j) k) σt σe
+    πv (sub σt σe e) k       = sb (πv e k) σt σe
+    πv e k                   = π e k
+
+    πvE : ∀ {Γ P t} (e : Evd Γ P t) (k : CPos P) → Evd Γ (cName P k) (πv e k)
+    πvE (fixE F ok j σt σe) k =
+      subst (λ u → Evd _ _ (sb u σt σe)) (ok j k)
+            (sub σt σe (memEv F ok (memOf (lk F j) k)))
+    πvE (mk x) k            = projE (mk x) k
+    πvE (projE e k′) k      = projE (projE e k′) k
+    πvE (allE e i) k        = projE (allE e i) k
+    πvE (sub σt σe e) k     = sub σt σe (πvE e k)
+
+    -- the definition agrees with the head's value in the model
+    trT-mCell : ∀ {Q x y} (p : x ≡ y) (w : Tow Q x) (k : CPos Q) →
+                mCell Q y (proj (trT refl p w)) (cpos Q y _ k) ≡ mCell Q x (proj w) (cpos Q x _ k)
+    trT-mCell refl w k = refl
+
+    πv-sound : ∀ {Γ P t} (e : Evd Γ P t) (k : CPos P) (ρ : Env Γ) →
+               ⟦ πv e k ⟧ ρ ≡ ⟦ π e k ⟧ ρ
+    πv-sound (fixE F ok j σt σe) k ρ =
+      trans (sym (cokAt F j k E))
+            (sym (trT-mCell (lk-root F j E) (Unfolding.tower ⟦ F ⟧F (okSem F ok) j E) k))
+      where E = tab (λ x → ⟦ σt x ⟧ ρ , ⟦ σe x ⟧E ρ)
+    πv-sound (mk x) k ρ        = refl
+    πv-sound (projE e k′) k ρ  = refl
+    πv-sound (allE e i) k ρ    = refl
+    πv-sound (sub σt σe e) k ρ = πv-sound e k (tab (λ x → ⟦ σt x ⟧ ρ , ⟦ σe x ⟧E ρ))
 
 ------------------------------------------------------------------------
 -- Instance: the composition certificate for Bi, corecursive.
@@ -507,11 +628,19 @@ module Ex where
   mem : (k : CP bi) → Mem Φ Δ bi
   mem tt = inst ez swt swe
 
-  Fc : Fam Φ Φ
-  Fc = tmpl root cls nf mem ∷ []
+  -- the recipe's clause-cell term: syntactically the instance root[sw]
+  ccl : (k : CP bi) → Tm Δ
+  ccl tt = sb root swt swe
 
-  ok : OKS ⟦ Fc ⟧F
-  ok ez tt ((x , wx) ∷ (y , wy) ∷ []) = refl
+  cok : ∀ k E → mC bi (⟦ root ⟧ E) (cls E) (cp bi (⟦ root ⟧ E) (cls E) k) ≡ ⟦ ccl k ⟧ E
+  cok tt ((x , wx) ∷ (y , wy) ∷ []) = refl
+
+  Fc : Fam Φ Φ
+  Fc = tmpl root cls nf ccl cok mem ∷ []
+
+  -- membership is syntactic equality of terms
+  ok : OKY Fc
+  ok ez tt = refl
 
   -- certified evidence over Δ itself, and its components
   evComp : Evd Δ bi (sb root (λ x → var x) mk)
@@ -592,20 +721,47 @@ module Ex where
   clsE : (E : Env P1) → Cl bi (⟦ var {P1} vz ⟧ E)
   clsE ((x , w) ∷ []) = subst BiCl (lunit x) (proj (all∀ w idB))
 
+  cclE : (k : CP bi) → Tm P1
+  cclE tt = π (allE (mk vz) (inst idB)) tt
+
+  cokE : ∀ k E → mC bi (⟦ var {P1} vz ⟧ E) (clsE E) (cp bi (⟦ var {P1} vz ⟧ E) (clsE E) k) ≡ ⟦ cclE k ⟧ E
+  cokE tt (((false , false) , w) ∷ []) = refl
+  cokE tt (((false , true)  , w) ∷ []) = refl
+  cokE tt (((true  , false) , w) ∷ []) = refl
+  cokE tt (((true  , true)  , w) ∷ []) = refl
+
   memE : (k : CP bi) → Mem Φe P1 bi
   memE tt = plain (projE (allE (mk vz) (inst idB)) tt)
 
   Fe : Fam Φe Φe
-  Fe = tmpl (var vz) clsE (λ _ ()) memE ∷ []
+  Fe = tmpl (var vz) clsE (λ _ ()) cclE cokE memE ∷ []
 
-  okE : OKS ⟦ Fe ⟧F
-  okE ez tt (((false , false) , w) ∷ []) = refl
-  okE ez tt (((false , true)  , w) ∷ []) = refl
-  okE ez tt (((true  , false) , w) ∷ []) = refl
-  okE ez tt (((true  , true)  , w) ∷ []) = refl
+  okE : OKY Fe
+  okE ez tt = refl
 
   entail : Evd P1 bi (sb (var vz) (λ x → var x) mk)
   entail = fixE Fe okE ez (λ x → var x) mk
 
   entail-val : ⟦ π entail tt ⟧ ((idF , towPsId) ∷ []) ≡ idF
   entail-val = refl
+
+  -- (S-proj) at a certificate is the recipe's cell (A3): the inverse of
+  -- the certified x ∘ y is, as a term, the instance root[sw] at σ, and
+  -- its evidence is the corecursive instance itself, substituted
+  πv-cert : πv evNN tt ≡ sb (sb root swt swe) σt σe
+  πv-cert = refl
+
+  πvE-cert : πvE evNN tt ≡ sub σt σe (fixE Fc ok ez swt swe)
+  πvE-cert = refl
+
+  πv-val : ⟦ πv evNN tt ⟧ ρ ≡ ⟦ π evNN tt ⟧ ρ
+  πv-val = πv-sound evNN tt ρ
+
+  -- at neutral evidence (a marked variable) the head remains
+  πv-neutral : πv (mk {Γ = Δ} vz) tt ≡ π (mk vz) tt
+  πv-neutral = refl
+
+  -- πv iterates through sub: the inverse of the inverse is again the
+  -- recipe's cell, one level down
+  πv-iter : πv (πvE evNN tt) tt ≡ sb (sb (sb root swt swe) swt swe) σt σe
+  πv-iter = refl

@@ -761,3 +761,5 @@ The syntactic component of a factorisation is the term the rule returns, so its 
 - (FULL-inv), (DESC-inv) and evidence at premises: with "Settle the kernel mark judgment";
 - Loc functoriality at higher levels: with "Extend classifiers and fibration colimits";
 - input (i) and gap marks: with chapter 8 (S40).
+
+**§33 item 3 closed (2026-12-22).** Spec §9.2's (LOC-fib) now states functoriality (PR 1460; `universe-classifiers-higher.md` §14.8). For a map f : G → G′ of Fib(C) with f ∘ w ≅ w′ ∘ g, Loc(f) is a map of Fib(C) that preserves distinguished cells at every level. This is sound because Theorem LOC is natural in F. So L_r → L_{r′} is a map of fibrations with mates in D, and (LOC-fib) translates. Theorem K's row 23 now includes the functoriality line.

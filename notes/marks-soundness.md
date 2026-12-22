@@ -12,18 +12,18 @@ Markers: **[proved here]** argued in full in this note; **[cited, verified]** a 
 1. every clause of the cell mark judgment for L (§3) and for Inv's destructors is sound in X **[proved here]**, given Theorem L, with `grpd_k` read as membership in Cat_{k−1} (spec §3.3, Semantics); its agreement with S78's datum is §10.3 (in the reference model 𝒱 = ∞Cat^coind);
 2. the evidence layer (inv-intro, `can`, (INV-clock), (S-sub)) is sound in X (§5): inv-intro and `can` **[proved here]**, (INV-clock) **[cited, verified]**;
 3. the generic scheme rules are sound in X (§6), Inv-towers in X are exactly the invertible cells of 𝒱 (Lemma T) **[proved here]**, and user schemes are sound with their checked certificates (Theorem 9.5 of `mark-schemes.md`);
-4. the former clauses (LAM-inv, FULL-mark and SUB's clauses with their term hooks, BREP's marks, chapter 8's A1, C1′, (a′) and gap marks, the object-term shortcuts, DESC's marked clause) are sound **relative to their formers' interpretations**, with the status per clause listed in §4. FULL's and SUB's own soundness propositions, proved for strict models, are proved in the reference model ∞Cat^coind in §10, FULL relative to Lemma R item 1. Of the citation owed for (MIX-intro) and (GRPD-intro), completeness of the two Campion models, the coinductive half is discharged in §2 (Fact F1).
+4. the former clauses (LAM-inv, FULL-mark and SUB's clauses with their term hooks, BREP's marks, chapter 8's A1, C1′, (a′) and gap marks, the object-term shortcuts, DESC's marked clause) are sound **relative to their formers' interpretations**, with the status per clause listed in §4. FULL's and SUB's own soundness propositions, proved for strict models, are proved in the reference model ∞Cat^coind in §10, with Lemma R item 1 proved for X in §10.5. Of the citation owed for (MIX-intro) and (GRPD-intro), completeness of the two Campion models, the coinductive half is discharged in §2 (Fact F1).
 
 Parts 1–3 are one simultaneous induction on derivations, together with Proposition C′'s interpretation of terms (§7): C′ needs the marks of substituted heads, and the mark clauses need interpreted terms. So **C′(b) holds at argument level** for the clause list of L, its destructors, the evidence layer and the schemes. The datum readings of `grpd_k` and `linv_p` agree with the cell readings by §10.3, in the reference model. For the former clauses it is reduced to the formers' own rows, which are not mark questions. Gap marks live in chapter 8's multimap judgment, which Proposition C′ does not yet cover (S40), so §4.6 is not part of C′(b). The model 𝒱 is the one the unit-condition r4 identification gives (Mod(𝕋_L)[W_L⁻¹] ≃ 𝒪, oriented categories enriched in coinductively complete higher categories). The reference instance is 𝒱 = ∞Cat^coind with Fun^lax homs (§1.1).
 
-What stays open is in §8: the former rows (owned elsewhere), Lemma R item 1 (used by FULL in §10.2), §10 for a general 𝒱, gap marks under C′ (waits on S40), the inductive half of (MIX-intro)'s citation, the two proposed gap-mark clauses (sound, §4.6; adoption is the groupoid-core thread's), and Agda work.
+What stays open is in §8: the former rows (owned elsewhere), §10 for a general 𝒱, gap marks under C′ (waits on S40), the inductive half of (MIX-intro)'s citation, the two proposed gap-mark clauses (sound, §4.6; adoption is the groupoid-core thread's), and Agda work.
 
 ## 1. The model and the readings
 
 ### 1.1 The model
 
 - **𝒱.** An oriented category in the sense of Gepner–Heine (arXiv 2510.10504): a category enriched in (∞,ω)-categories for Campion's Gray tensor, with every hom 𝒱(a, b) coinductively complete. The reference instance is ∞Cat^coind, the coinductively complete theory (Campion arXiv 2311.00205 Def. 1.33; Ozornova–Rovelli–Walde arXiv 2603.11005 Def. 5.25, which agrees with Gepner–Heine's "hypercomplete", ORW Rem. 2.2), enriched over itself by Fun^lax. It is closed for the Gray tensor because coinductive completion is a strong monoidal reflector (Campion Cor. 3.15), and its internal homs into complete objects are complete.
-- **X = S_L(Y).** For an algebraically fibrant Y presenting 𝒱, S_L(Y) := 𝒜_or(R_L(−), Y) is an L-model with strict substitution, with S_L(Y)_n the n-cells of Y (Theorem L, `models-comparison-extensions.md` B.3, given its hypotheses (H1)–(H3); (H3) is Agda-checked, (H1)–(H2) discharged, `limits-free-soundness.md` §3.1). The convention check (G) of B.4.1 is settled by the verified unit-condition r5 answer (`conjectures/answered/catt-models-unit-condition-r5-2026-11-20.md`, Q1(b)): 𝒪 = Mod(𝕋_L)[W_L⁻¹] is Gepner–Heine's oriented categories after univalent and hyper-completion of the homs, with the same tensor orientation. The hypercompletion step is Gepner–Heine arXiv 2603.09903 (r5's verification, Inaccuracy 1). So 𝒱 may be taken to be 𝒪 itself.
+- **X = S_L(Y).** For an algebraically fibrant Y presenting 𝒱, S_L(Y) := 𝒜_or(R_L(−), Y) is an L-model with strict substitution, with S_L(Y)_n the n-cells of Y (Theorem L, `models-comparison-extensions.md` B.3, given its hypotheses (H1)–(H3); (H3) is Agda-checked, (H1)–(H2) discharged, `limits-free-soundness.md` §3.1). The convention check (G) of B.4.1 is settled by the verified unit-condition r5 answer (`conjectures/answered/catt-models-unit-condition-r5-2026-11-20.md`, Q1(b)): 𝒪 = Mod(𝕋_L)[W_L⁻¹] is Gepner–Heine's oriented categories after univalent and hyper-completion of the homs, with the same tensor orientation. The hypercompletion step is Gepner–Heine arXiv 2603.09903 (r5's verification, Inaccuracy 1). So 𝒱 may be taken to be 𝒪 itself. Y is taken to present the univalent 𝒱 (complete object space; r5 lists the completion of the object space as a step), which §10.5 uses.
 - **Points as functors.** By (H1)–(H2), the free oriented category on a pasting context Δ is 𝔉(Δ) = ν_Gray(Δ), and a point γ ∈ X(Δ) is a functor of oriented categories γ : 𝔉(Δ) → 𝒱. The interpretation of a head h over Δ at γ is γ applied to a cell of F(Sp Δ) lying over h's strict filler ⟦h⟧, through the trivial fibration ε_Δ : F(Sp Δ) → N(ν_Gray Δ). Write ⟦coh_{Δ,A}[γ]⟧ ≃ γ(⟦h⟧): equal up to an invertible cell, because the fibres of ε_Δ are contractible.
 - **The rest of the kernel.** Proposition C′ chooses fillers for every other head in X, in a well-founded head order (§12.3 there), with the heads' declared marks carried by the choices (condition (a)). The formers are interpreted by the universal objects of 𝒱 (the existence table, `limits-free-soundness.md` §3.3).
 
@@ -75,7 +75,7 @@ Soundness in three steps (spec §3.3): E reflects invertibility, cells of Cone(W
 
 ### 4.2 (FULL-mark) and FULL's term hook
 
-Proposition G of `full-any-mark.md` makes every FULL rule sound in strict models for any mark with a sound reading, using strict factorisation through a sub-ω-category. In 𝒱, Full(L; x. c ms) is the full sub-object on the points satisfying the readings. It is meaningful because the readings of §1.2 are replete (invariant under invertible cells, F2), as `full-any-mark.md` notes after Prop. G. The mark clause itself, (FULL-mark), and its term hook (it reads p = u ; v, spec §6.8) are sound because a whisker of the generic point by maps keeps it among the selected points, up to the associator, which is invertible (spec §6.9's conjugation argument). **[cited, proved for strict models; proved in ∞Cat^coind in §10.2, relative to Lemma R item 1.]** (A mono alone does not give the factorisation step; §10.2 uses (M1).)
+Proposition G of `full-any-mark.md` makes every FULL rule sound in strict models for any mark with a sound reading, using strict factorisation through a sub-ω-category. In 𝒱, Full(L; x. c ms) is the full sub-object on the points satisfying the readings. It is meaningful because the readings of §1.2 are replete (invariant under invertible cells, F2), as `full-any-mark.md` notes after Prop. G. The mark clause itself, (FULL-mark), and its term hook (it reads p = u ; v, spec §6.8) are sound because a whisker of the generic point by maps keeps it among the selected points, up to the associator, which is invertible (spec §6.9's conjugation argument). **[cited, proved for strict models; proved in ∞Cat^coind in §10.2, with Lemma R item 1 proved for X in §10.5.]** (A mono alone does not give the factorisation step; §10.2 uses (M1).)
 
 ### 4.3 SUB (S_inv) and the object datum
 
@@ -154,7 +154,7 @@ Proposition C′ needs (b): each clause of (VAR), (CST), (HEAD), (COH) is sound 
 | Item | What | Owner |
 |---|---|---|
 | Former rows | BREP (S52) with its carrier `grpd` (S78(a3)), INIT/⟦Γ⟧/DESC (UFREE), lim (B17), S41(b), S43: the rows that §4 is relative to | as in the ledger |
-| FULL and SUB in (∞,ω) | **proved in ∞Cat^coind 2026-12-22 (§10)**, SUB for every invertibility profile (via (M3), no borrowed existence), FULL relative to Lemma R item 1 (term interpretation invariant under invertible cells in the point; `full-any-mark.md` §3, sketch) | T1M: Lemma R item 1 |
+| FULL and SUB in (∞,ω) | **proved in ∞Cat^coind 2026-12-22 (§10)**, SUB for every invertibility profile (via (M3), no borrowed existence), FULL with Lemma R item 1 proved for X (§10.5) | closed: Lemma R1 (§10.5) |
 | §10 for a general 𝒱 | FULL and SUB as representable sub-objects in an oriented category whose objects are not (∞,ω)-categories (e.g. 𝒪) | T1M |
 | Gap marks under C′ | §4.6 holds for the semantic reading of multimaps; it enters C′(b) when the multimap judgment is interpreted (S40, `residuals-unary.md` §9) | thread "Settle chapter 8's multimap judgment" (S40 row: Prop. C′(b) for ccoh, cites §2, Lemma 2.1 and §4.6) |
 | (MIX-intro), inductive half | the owed citation "completeness of the two Campion models" for the inductive Cat_ω (§2, F1 covers the coinductive one) | groupoid-core thread (holds S53) |
@@ -168,7 +168,9 @@ Proposition C′ needs (b): each clause of (VAR), (CST), (HEAD), (COH) is sound 
 
 2026-12-22, second independent reviewer agent, on §10 (FULL and SUB in ∞Cat^coind): **CORRECT WITH FIXES**, all applied. (M1) now cites globe detection (M0) directly; the colimit is over Θ/W, not globes; the sub-objects are built by (M3) as sub-Θ-spaces, which removes the (eso, ff) citation and the dependence on §1.7's "plausible" general Y_S; FULL is relative to Lemma R item 1; SUB-uni uses the q_{1,k} induction instead of general collapses; the tail hooks go through SUB-tail; `linv_p`'s datum agreement uses reflection; scope restricted to the reference model.
 
-## 10. FULL and SUB in the reference model [proved here, relative to the items listed in §10.4]
+2026-12-22, third independent reviewer agent, on §10.5 (Lemma R1): **CORRECT WITH FIXES**, all applied: mapping spaces via a simplicial frame and point spaces as iterated Kan fibres (not Theorem L); completeness of the homs, not of Y; fillers chosen by sections of the solution fibrations, jointly for packages contractible only as a whole (DES towers, LIFT with β), which makes every term a simplicial map and fixes the induction; paths in the total cell space with moving boundary; Y presents the univalent 𝒱; INIT/DESC conditional; S defined on the Θ-space object space.
+
+## 10. FULL and SUB in the reference model [proved here; scope and inputs in §10.4]
 
 Propositions G (`full-any-mark.md`) and W (`groupoid-core.md` §2.2) are proved for strict models: factorisation through a strict sub-ω-category is checked on cells, and ε is an identity. This section proves the same rules in the reference instance 𝒱 = ∞Cat^coind with Fun^lax homs, for the readings of §1.2. Present ∞Cat^coind as the full subcategory of complete Segal Θ-spaces that are local for the coinductive collapses ℰⁿ → Dⁿ⁻¹ (Campion Def. 1.33; ORW Def. 5.25; Rezk's Θ-spaces). "Mono" means a monomorphism: Map(A, C) → Map(A, B) is an inclusion of path components for every A. Following the spec's lax convention, a level-k cell of Fun^lax(W, B) is a map W ⊗ Dᵏ → B, so a mono induces monos on every Fun^lax(W, −).
 
@@ -186,7 +188,7 @@ Propositions G (`full-any-mark.md`) and W (`groupoid-core.md` §2.2) are proved 
 
 ### 10.2 FULL
 
-Let S be the set of objects x of ⟦L⟧ with ⟦c(x)⟧ satisfying the readings of ms. **S is replete**, i.e. a union of components of the object space, provided c's interpretation is invariant under invertible cells in the point x. That is Lemma R item 1 of `full-any-mark.md` (a sketch there; §10.4). The readings themselves are replete by Lemma R items 2–3, with F1 and F2.
+Let S be the set of objects x of ⟦L⟧ with ⟦c(x)⟧ satisfying the readings of ms. **S is replete**, i.e. a union of components of the object space, provided c's interpretation is invariant under invertible cells in the point x. That is Lemma R item 1 of `full-any-mark.md` (a sketch there), proved for X as Lemma R1 (§10.5). The readings themselves are replete by Lemma R items 2–3, with F1 and F2.
 
 Interpret Full(L; x. c ms) as L_S := L_𝔄 for 𝔄 = the θ-cells all of whose vertices lie in S. This 𝔄 satisfies (M3): 1 by repleteness of S, 2 and 3 because the vertices of a restriction or of a spine piece are vertices of the cell, and 4 because the extension's vertices are those of the ℰⁿ-cell.
 - *FULL-form.* (M3).
@@ -223,6 +225,31 @@ Interpret Sub(L; π) as L_J := L_{𝔄_J}. This is the semantic wide sub-object 
 
 ### 10.4 What §10 rests on
 
-- **Lemma R item 1** (`full-any-mark.md` §3, sketch): the interpretation of a term c over Γ, x : ⊤ → L is invariant under invertible cells x ≅ x′. FULL needs it. SUB does not, because its admissibility uses only invertibility of cells. Owner: T1M.
+- **Lemma R item 1** (`full-any-mark.md` §3, sketch there): the interpretation of a term c over Γ, x : ⊤ → L is invariant under invertible cells x ≅ x′. FULL needs it. SUB does not, because its admissibility uses only invertibility of cells. Proved for X in §10.5.
 - **The Θ-space presentation** of ∞Cat^coind used in (M0) and (M3): standard (Rezk; Campion Def. 1.33; ORW Def. 5.25). The Steiner atom generation (Steiner 2004) and F3.
 - **Scope.** §10 is proved for 𝒱 = ∞Cat^coind, the spec's reference model 𝒦. For a general 𝒱 of Theorem M, such as 𝒪 with objects that are not (∞,ω)-categories, FULL and SUB need a representable definition, as sub-objects of 𝒱(W, L) natural in W, and an existence argument. Owner: T1M, recorded in §8.
+
+### 10.5 Lemma R item 1 in X [proved here, argument level; independently checked, fixes applied]
+
+**Setting.** Every Y is fibrant in the transferred model structure on 𝒜_or (because UY is fibrant), and F(Sp Δ) is cofibrant (every presheaf is injective-cofibrant and F is left Quillen). Both facts are from `models-comparison-extensions.md` B.2, with Nikolaus's transfer, whose hypothesis holds because the cofibrations of 𝓜_or are monomorphisms. Fix a simplicial frame Y_• of Y with Y_0 = Y (Hirschhorn ch. 16) and put Map^r(A, Y) := 𝒜_or(A, Y_•). For cofibrant A this is a Kan complex whose vertices are 𝒜_or(A, Y), and precomposition with any map is simplicial. The **point space** P(Γ) of a kernel context is built by iterated strict fibres of the restrictions Map^r(F Dₙ, Y) → Map^r(F ∂Dₙ, Y). These restrictions are Kan fibrations, because F∂Dₙ → F Dₙ is a cofibration. Its vertices are Proposition C′'s points, and marked variables cut out unions of components. We also take Y to present the univalent 𝒱, with a complete object space (r5: 𝒪 includes completion of the object space; §1.1).
+
+**Choice of fillers.** Proposition C′ allows any choice of fillers as in its condition (a). Choose them by sections. For each head h, or jointly for each package of heads whose data is contractible only as a whole (DES's tower as one package; LIFT's lift with its β; a former with its comparison cells), the space Sol → P(Δ_h) of fillers with the declared marks is a trivial fibration over a cofibrant base:
+- coherence heads are fixed once in R_L;
+- formers' universal data is contractible because the object space is complete;
+- DES's tower is contractible by F1, since Map(ℰⁿ, B) ≃ Map(Dⁿ⁻¹, B) over the invertible components;
+- declared marks cut out unions of components.
+
+So Sol → P(Δ_h) has a section, and C′(a) takes its vertex values. Then, by induction on terms (and on argument tuples σ, whose later components lie over the earlier ones), every ⟦c⟧ and every ⟦σ⟧ is a simplicial map P(Γ) → (cell or object space).
+
+**Lemma R1.** Let c be a term or object term over Γ, x : ⊤ → L, interpreted in X as above. Let (γ, x), (γ, x′) be points that differ by an invertible cell e : x ≅ x′. Then ⟦c⟧(γ, x) and ⟦c⟧(γ, x′) are joined by a path in the total cell space Map^r(F Dₙ, Y), or in the object space, lying over the path of their boundaries. So every reading that is invariant along such paths holds at one iff at the other, and the readings of §1.2 are (Lemma R items 2–3 of `full-any-mark.md`, with F1 and F2).
+
+*Proof.* The fibre of P(Γ, x) over γ is the strict fibre of Map^r(F D₁, Y) over the fixed boundary (⊤, ⟦L⟧[γ]). It is equivalent to the core of the hom 𝒱(⊤, ⟦L⟧[γ]). Since the homs of Y are complete (Thm 2.4.8's morphism condition), and coinductively complete by F1, an invertible cell x ≅ x′ is a path in this fibre. ⟦c⟧ is a simplicial map, so it sends the path to a path. The binder cases are included:
+- BREP and FULL, nested in c, are interpreted from their bodies. By the induction, a body is a simplicial map over the total point space, bound variables included.
+- For a nested FULL, the inner set S is replete by R1 applied to the inner body, which is a smaller term.
+- The universal objects at the two ends are then joined by (M1)'s factorisation, transported along the path.
+- SUB has no body.
+- INIT and DESC are covered once they are interpreted (UFREE's rows, excluded from C′ for now). ∎
+
+**For §10.2.** R1 shows that the X-points x satisfying the readings form a union of components of P(Γ, x)_γ. That Kan complex is equivalent to the object space ⟦L⟧_pt of the Θ-space presentation. So S, defined as the corresponding union of components of ⟦L⟧_pt, is replete, and FULL-uni's "h sends every object into S" reads through the same equivalence. Only the direction "path ⇒ reading transfers" is used.
+
+This replaces item 1's "a term is a functor out of the free model", which would need the naturality filler for the whole kernel, by homotopy invariance in X. For syntax, the naturality filler is the stronger statement, a kernel term c(e) that exhibits the path. That belongs to the naturality-filler work, and nothing here depends on it.

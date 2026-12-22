@@ -123,7 +123,6 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [agda-sketch-findings.md](agda-sketch-findings.md): core CaTT in Agda.
 - [agda-gray-findings.md](agda-gray-findings.md): the two-tier core in Agda.
 - [port-scope.md](port-scope.md): what the Rocq port contains, and its status.
-- [port-comparison.md](port-comparison.md): Agda, Rocq and Lean compared on one slice.
 
 ## Subfolders
 
@@ -146,6 +145,8 @@ A counterexample or failed route that explains why a current rule has its form c
 2. Add a line to `archive/README.md` that says what replaced it or why it is not used, and take its line out of this file.
 3. Run `python3 tools/check_note_links.py --fix`, which rewrites the mentions of the moved file, then fix by hand whatever it still reports.
 
-**Agda notes.** The formalization is moving to Rocq (2026-12-22). These notes only describe the Agda encoding, and they stay here until the Agda code they describe is archived. The PR that moves the code to `archive/agda/` moves the note to `notes/archive/`: `agda-sketch-findings.md`, `agda-gray-findings.md`, `integrated-kernel.md`, `operation-heads.md`, `chapter8-brep-agda.md`, `gray-cylinders.md`, `gray-model-formal-plan.md`, `catt-lim-formalization.md`, `port-comparison.md`. If such a note also holds a mathematical finding that the spec or a proof cites, that part stays live. `port-scope.md` stays live.
+**Agda notes.** The formalization is moving to Rocq (2026-12-22). These notes only describe the Agda encoding, and they stay here until the Agda code they describe is archived. The PR that moves the code to `archive/agda/` moves the note to `notes/archive/`: `agda-sketch-findings.md`, `agda-gray-findings.md`, `integrated-kernel.md`, `operation-heads.md`, `chapter8-brep-agda.md`, `gray-cylinders.md`, `gray-model-formal-plan.md`, `catt-lim-formalization.md`. If such a note also holds a mathematical finding that the spec or a proof cites, that part stays live. `port-scope.md` stays live.
+
+The Agda stays in `src/` until Rocq covers the integrated kernel, and then moves as a whole. Until then, new text cites Agda by module name (such as `CaTTExp.Binder.Brep`) and not by path.
 
 If an archived note is needed again, move it back the same way. A new note gets a line in this file in the PR that adds it. `python3 tools/check_note_links.py` checks the links, the mentions of notes by name, and both indexes.

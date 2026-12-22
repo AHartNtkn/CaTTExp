@@ -1,4 +1,4 @@
-# Conservativity of semistrict associativity over a Gray kernel whose formers choose no independent comparisons
+# Conservativity of semistrict associativity over lifting-presented signatures on a Gray kernel
 
 ## 1. Setting
 
@@ -132,10 +132,10 @@ The rules hold at every dimension k ≥ 1 as follows.
 - *β on cells* is the comparison of Λ on cells.
 - *η is not a separate rule.* For f : W → ∀Δ.Φ, β at the cone c := π_X ∘ f gives an `inv` transfor from the cone of Λ_Δ(π_X ∘ f) to the cone of f. Λ on cells applied to it gives η_f : Λ_Δ(π_X ∘ f) → f, `inv`, and its composite with π_X is joined to that β cell by Λ's comparison. Higher η's are obtained in the same way from Λ on cells of the next dimension.
 - *Naturality of Λ in W is not a separate rule either.* For g : W′ → W, the comparison Λ_Δ c ∘ g → Λ_Δ(c ∘ g) is Λ on cells applied to the `inv` transfor made of β at c, whiskered by g, and the inverse of β at c ∘ g. Its triangle with β is Λ's comparison. Its compatibility with composites and identities of W, and all higher naturality, follows in the same way from Λ on cells of the next dimension.
-- *Coherence of the legs.* The legs π_σ and the (cone) cells form one coherent cone over the models of Δ, their strong morphisms and the cells between those, and β is a coherent natural comparison of cones. That is:
-  - (cone) cells are given for cells between model morphisms as well, and they respect composites and identities of model morphisms;
-  - for h : σ → τ, the composite of (cone)_h with Λc followed by β_τ is joined to Φ(h) applied to β_σ followed by the action of h on c. (The action of h on the term c is by recursion on c, from the cells of h and the (cone) cells.) In particular, for Φ = X_i, (cone)_h is a cell of model morphisms;
-  - these two families of cells are compatible with each other: the cell of the second clause at a composite h ; h′ is the paste of those at h and h′ along the cell of the first clause. The same holds in every dimension, each time witnessed by an `inv` cell.
+- *Coherence of the legs.* (cone) cells are given for `inv` cells between model morphisms as well.
+  - For Φ = X_i, (cone)_h : h ∘ π_σ ≅ π_τ is a cell of model morphisms, i.e. it comes with one `inv` cell for each variable of Δ. (The structure cells of π_σ are the β cells at the operations and cells of the generic model.)
+  - For any other Φ, let G be the generic model on the objects ∀Δ.X_i, and rec_X : G → X the leg over Γ, Δ. Then (cone) at rec_X, a cell Φ(rec_X)·π_G ≅ π_X over Γ, Δ, is joined after substituting G for the variable model to Φ applied to the cell rec_G ≅ 1. (That cell is derived from the case Φ = X_i.) The other (cone) cells at Φ are composites of this one with Φ of the cells at the X_i.
+  - The laws of the (cone) cells for composites and identities of model morphisms, and their compatibility with β at an arbitrary c, are consequences. They are not further cells of the signature.
 
 The result type of (leg) and the premise of (intro) are **computed** from Θ through Cone. Instances:
 - empty Δ gives finite lax, partially lax and weighted limits lim_Θ[θ] with their universal cone, and so ⊤, products, homs and cotensors;
@@ -220,21 +220,23 @@ Desc^μ is a **computed** shape.
 
 ## 4. Questions
 
-**Q1 (main).** Let T be CaTT_G with marks and the signature 𝒦 of §2, with all rules of every former at every dimension. Is T_≈ conservative over T, for ≈ with A, U and D₀, closed under all formers including binder bodies, in every finite context and degree? Prove it, or give a counterexample inside 𝒦 with its least failing dimension. More generally: is conservativity implied by the following properties of a signature?
-- (a) Each former is given by formation, introductions, mark rules and *lifting rules*. A lifting rule produces a cell together with an `inv` comparison, and every comparison is of that kind.
-- (b) No two comparisons with the same boundary are chosen independently (item 9).
+**Q1 (main).** Call a signature of heads and binders over CaTT_G **lifting-presented** if it has the following properties.
+- (a) Each former is given by formation, introductions, mark rules, *lifting rules* and finitely many further `inv` cells per dimension. A lifting rule is given for a map R and produces, for arbitrary parallel u, u′ (in a stated class of admissible cells) and θ : R u → R u′, a cell v : u → u′ with an `inv` comparison R v ≅ θ, in every dimension. It may also produce an object or map x with an `inv` comparison R x ≅ y.
+- (b) *The chosen cells are unique, derivably.* Take the cells that a rule gives on some inputs, and a second family of terms on the same inputs that satisfies the same rules. Then the two are joined by `inv` cells derivable in T, compatibly with all the comparisons, in every dimension. For a lifting rule this follows from its instance one dimension up. For the (cone) cells of 𝒦 and for its half-adjoint data it follows from the conditions stated with them. Item 9 is the failure of (b). An inverse is a destructor of (DES).
 - (c) Each result type is a template, or a shape computed from a diagram context whose boundary terms are pure (built from variables and coherences). A computed shape commutes with substitution, and it depends on a pure term only through its image in 𝔉, up to `inv` coherences. No result type is computed from a body or from any other term that contains heads.
 - (d) Every coherence comes in a tower that is given in every dimension.
-- (e) Every former has a coherent invertible cylinder action (§1), in all its parameters, including bodies and the context parameters Δ, Θ and Γ.
+- (e) Every former has a coherent invertible cylinder action (§1), in all its parameters, including bodies and the context parameters Δ, Θ and Γ, built from the rules of the signature.
 
-𝒦 has (a)–(d). Its actions are known only as far as item 6 says, so (e) for 𝒦 is part of the question. Property (e) cannot be dropped, because the generic head of item 3 satisfies (a)–(d). The last sentence of (c) cannot be dropped either, because of item 4.
+Is T_≈ conservative over T, in every finite context and degree, for every lifting-presented signature, with ≈ as in §1 (A, U and D₀, closed under all formers, including binder bodies and context parameters)? Prove it, or give a lifting-presented signature for which it fails, with its least failing dimension.
 
-By item 5, a proof by labels cannot use either of the two obvious labellings. It would need one in between, or a proof that carries comparison cells along, as the lifting proof of item 1 does. Item 9 shows what the twist of a free choice does, and a proof should explain why no such twist survives (a)–(e).
+Items 3, 4 and 9 do not have all of these properties. The generic head of item 3 has (a)–(d) and not (e), so (e) is needed. Item 4 breaks the last sentence of (c), and its actions are given as further heads. Item 9 breaks (b), and with it (e), since the action on the free comparison cannot be built from the rules. A proof by labels cannot use either of the two obvious labellings (item 5). It would need one in between, or a proof that carries comparison cells along, as the lifting proof of item 1 does. A proof should also say why the twist of item 9 cannot survive (a)–(e).
 
-**Q2.** If Q1 holds, which properties of a computed shape (Cone, Tr_n, Desc^μ), of an action and of a mark rule does the proof use? State the class of formers it covers. If Q1 fails, which former of 𝒦 does the counterexample use, and which change to that former's rules restores conservativity? If the failure comes only from the written form that a mark rule matches, say so, and decide Q1 with that rule closed under ≈.
+**Q2 (the instance).** The signature 𝒦 of §2 has (a)–(d). Does it have (e)? Item 6 lists what is known about its actions. Is T_≈ conservative over T for 𝒦, with all rules of every former at every dimension? If 𝒦 fails (e), say which former and which change of its rules gives (e).
 
-**Q3 (fallback, only if Q1 is out of reach).** Decide Q1 for the sub-signature of DES, BREP (all Δ) and FULL, in every finite context and degree.
+**Q3.** If Q1 holds, which properties of a computed shape (Cone, Tr_n, Desc^μ), of an action and of a mark rule does the proof use? If Q1 fails, does the counterexample violate a property that (a)–(e) leave implicit, and which sharpening of (a)–(e) restores the theorem? If a failure comes only from the written form that a mark rule matches, say so, and decide the question with that rule closed under ≈.
+
+**Q4 (fallback, only if Q1 and Q2 are out of reach).** Decide Q2 for the sub-signature of DES, BREP (all Δ) and FULL, in every finite context and degree.
 
 ## 5. What counts as an answer
 
-A proof or counterexample covering every finite context and degree for the signature 𝒦 as stated. A counterexample must use only the formers of §2 with their stated rules, and must work for every admissible choice of the terms Π and of the other chosen terms. A binder that inspects the syntax of its body, as in item 4, is not allowed. An argument that derives any of the statements of item 8 has misread a rule.
+For Q1, a proof for every lifting-presented signature, or one lifting-presented signature with a failure, covering every finite context and degree. A counterexample to Q1 must satisfy (a)–(e) as stated. Breaking one of them answers nothing new, by the remarks under Q1. For Q2, a proof or counterexample for the signature 𝒦 as stated. A counterexample to Q2 must use only the formers of §2 with their stated rules. Any counterexample must work for every admissible choice of the terms Π and of the other chosen terms. A binder that inspects the syntax of its body, as in item 4, is not allowed. An argument that derives any of the statements of item 8 has misread a rule.

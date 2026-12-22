@@ -738,6 +738,9 @@ If this case split is complete, **(G) is not a separate step**. It reduces to st
 >
 > The open residue is **(G-U)**, at unit-collapse diagrams. My normalization attempt now aims at Lemma O: a proof for every admissible Π and every dimension, plus an enumeration up to dimension 3.
 
+**Convention (LF) adopted (2026-12-22, SID; spec §5.4.2).** Every chosen cell of every shape whiskers by the left-first linearization of its pasting tree. It costs the user nothing, since chosen cells are the kernel's own and are never supplied by a user. It is deterministic, stable under substitution, and gives equal whiskers for ≈-related heads. So Proposition C of `reviews/g-loops-lemma-o-2026-12-22.md` holds, and Example X cannot arise, whatever test 1 finds for arbitrary Π. (G) at non-generic γ then needs no argument about arbitrary Π, only Lemma T, read on (NF′) trees, and Lemma S. A chosen cell supplied from outside, which no current rule allows, would be checked syntactically against (LF).
+- *To check:* that the current RC algorithm's output satisfies (LF), or can be normalized to it by (A), (U) and (D₀) alone, with no interchange. A cell whose boundary needs an interchange to reach the left-first form has to be chosen in that form from the start.
+
 **(NF), the normal form of V_∞'s cells (2026-12-22) [in-house; asked by `reviews/g-loops-lemma-o-2026-12-22.md`; argued, unchecked].**
 
 *Setting.* Words are built from variables, identities, vertical composition and whiskering (r7 §3). Vertical composition ∗ₖ joins two (k+1)-cells. Whiskering u ∗ⱼ a or a ∗ⱼ u has one argument u of dimension j + 1, below the other's. V_∞ is the free algebra modulo (A), (U), (D₀) and clause (ii) at schemes. (D₀) distributes whiskering by a **1-cell** over ∗ₖ for k ≥ 1, on both sides.

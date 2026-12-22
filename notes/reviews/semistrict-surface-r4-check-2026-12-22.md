@@ -7,7 +7,7 @@
 | Question | Result |
 |---|---|
 | Response §1 (collapse without the base clause) | **Correct** for the version it answers. Its signature is excluded by the slice clause of PR 1483. |
-| Response §§3–4 | §4 (cancellation of whiskering by a marked cell) read and found correct. §3 is correct as a construction; its marks rest on the collapse. |
+| Response §§3–4 | §4 (cancellation of whiskering by a marked cell) read and found correct. §3 is correct as a construction. The response marks it by the collapse, but the marks also hold without it (§5). |
 | Was the slice clause for marked operations sufficient? | **Yes** (Corollary 2.4). |
 | Was spec §9.3 then sound? | **No.** Three more collapses, all at sorts over a base (§1). |
 | Repair | One rule, (BASE): **the bases form a model of Δ**. Proved sufficient for the whole grammar (§2). It subsumes the slice clause. |
@@ -78,5 +78,9 @@ The derived directed clause, under (PW), uses for a based sort the cotensor over
 ## 5. The response
 
 - **§1.** Δ = (X over B, Y, d : X → Y `inv`, p : W → Y) gives W → B. The derivation is right. Here t_Δ sends d to B → ⊤, so (BASE) fails, as it should.
-- **§§3–4.** Read, with the orientation of the family Q at i = 0 and the descending induction on i. The cancellation lemma (for marked v, x ∗ᵢ v ~ y ∗ᵢ v implies x ~ y) does not use the collapse, and can be reused.
+- **§§3–4.** Read, with the orientation of the family Q at i = 0 and the descending induction on i. The cancellation lemma (for marked v, x ∗ᵢ v ~ y ∗ᵢ v implies x ~ y) can be reused: the marks it needs do not depend on the collapse (next item).
+- **Marks of §3 without the collapse** (added 2026-12-22, asked by "Settle what the surface may identify"). They hold, given q marked, so the cancellation lemma holds in the sound kernel. The marks q = ρ_v, λ_v come from (DES-inv).
+  - A, U, and Q at i > 0 above the bottom dimension have identity image. Q at the bottom dimension m = i + 1 is a whiskering of the marked q.
+  - **Q at i = 0, m ≥ 2.** The mark test asks whether Z ⊗ q is invertible in H = D^d ⊗ J. Here d = m − 1, Z is the top cell of D^d, and J is D¹ with a strict inverse q⁻¹ adjoined. H is the relevant hom, since the only paths through the pasting are the binary ones. The proof is by induction on d. For d = 0, Z ⊗ q is q. For d > 0, functoriality in J gives 1 = Z ⊗ (q ; q⁻¹) = A ∗_d B. A is Z ⊗ q and B is Z ⊗ q⁻¹ (in the order that the orientation gives), each whiskered at cuts j < d by cells W ⊗ q or W ⊗ q⁻¹ with W a j-face of Z. These are strictly invertible by induction, so the whiskerings can be undone. So Z ⊗ q has a strict inverse on one side. The same argument for q⁻¹ ; q gives the other side.
+  - This does not use the response's citation of Ara–Lucas, Prop. 6.4, which I did not open. The step is argued, not machine-checked.
 - **Finite checks run.** `heads-r4-check.py 8` gives 289 items, 0 failed. The one-sort file `heads-r4.ktt` now has 10 of 25 items failing, starting at its marked operation. That is expected: the repaired checker rejects its signature.

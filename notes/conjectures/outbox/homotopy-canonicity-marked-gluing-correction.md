@@ -3,7 +3,7 @@
 Some rules in the prompt were stated too broadly, and two of them were wrong as written. Please read the prompt with the changes below. The main question is unchanged. A counterexample that uses only a rule corrected here does not answer it.
 
 **The judgment**
-- *(UP-inv)* For descent (former 5), assume this clause only over pseudo colimits. Over a partially lax colimit, we do not know whether the glued cell is inv when its pieces are. If your argument needs that, please say so.
+- *(UP-inv)* For descent (former 5) over a partially lax colimit, the clause holds for inv families: the glued cell is then inv. It is not known whether the glued cell's mates are inv when the family is cocartesian but not inv. If your argument needs that, please say so.
 
 **The formers**
 - *Former 3 (tensor).* ⟦–⟧ is monoidal on shapes, coherently. The biclosed structure is coherent, and natural in every slot, only **along cells in D**. For a cell α that is invertible only by an infinite tower, and an object R, no rule of T gives a cell α ⊗ R. So it is not known that the oriented category 𝓔 presented by T is monoidal along all its equivalences.
@@ -15,7 +15,7 @@ Some rules in the prompt were stated too broadly, and two of them were wrong as 
 
 **Known**
 - The gluing argument for formers 1–5 assumes that 𝓔 is coherently biclosed monoidal along all its equivalences. By the change to former 3 this is not known. So the tensor joins the cases not yet covered, with Full on bodies containing objects that depend on the point, and arbitrary terms in a bound algebra.
-- *Span translation (sketch), which may help with former 8.* Let J be a finite power of the span 0 ← r → 1. Each term t over a context Γ has a translation t^J over the context of J-shaped families of Γ-data whose transition cells are in D. At an end of J it is t. At the apex it is built by the formers of T, and its transition cells are in D. Every inv mark of t holds for t^J, possibly by evidence. Applied to the graph of an algebra map h : σ → τ, it relates t(σ) and t(τ) by a derivable cell. For a term containing descent over a partially lax colimit, this depends on the point left open under (UP-inv).
+- *Span translation (sketch), which may help with former 8.* Let J be a finite power of the span 0 ← r → 1. Each term t over a context Γ has a translation t^J over the context of J-shaped families of Γ-data whose transition cells are in D. At an end of J it is t. At the apex it is built by the formers of T, and its transition cells are in D. Every inv mark of t holds for t^J, possibly by evidence. Applied to the graph of an algebra map h : σ → τ, it relates t(σ) and t(τ) by a derivable cell. This uses (UP-inv) for descent only at inv families.
 
 **Questions**
 - *2(c)* includes former 3, whose naturality T supplies only along D.

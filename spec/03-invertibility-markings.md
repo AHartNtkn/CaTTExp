@@ -167,7 +167,7 @@ The lifting heads form a fixed syntactic list, so `inv` stays decidable:
 - BREP's Λ on cells, for E : 𝒦(W, ∀Δ.Φ) → Cone(W). This instance is (LAM-inv), which is kept as the named instance.
 - FULL's ⟨α⟩, for α inv (**(FULL-inv)**, chapter 6, §6.8).
 - SUB's ⟨β⟩ and the cell ē of (SUB-cons), for β, e inv (§6.9).
-- The filler v of DESC_{k+1}, when μ marks every positive-dimensional variable (chapter 9, §9.2).
+- The filler v of DESC_{k+1}, at every marking μ (chapter 9, §9.2). At a partial μ this uses that R_μ is mono, which follows from DESC's soundness: R_μ is the equivalence Fib(S) ≃ Desc^μ_cc followed by an inclusion (`marks-soundness.md` §11.2). The components of an inv v on ℓ^♮, the unit and ε^♮ (its "mates") are then inv by (INV-fac).
 
 FREE, INIT, colimits and the localisation of §9.7 are derived through BREP. Their lifting cells are Λ-terms, so (LAM-inv) covers them.
 
@@ -181,13 +181,11 @@ The clause has a marked premise, so non-collapse is unaffected.
 
 **Semantics.** **Proved** in `notes/marks-soundness.md` §11, Proposition 11.1 (independently checked, fixes applied). There are two cases.
 - If R lifts invertible cells at every level (BREP, FULL, DESC at full μ), the cells v with R v invertible are a postfixed point of coinductive invertibility: lift an inverse of R v, then lift the witness cells, which are again lifts of invertible cells. So by F1 they are invertible.
-- If R is a monomorphism (SUB), the reflection argument of §10.6 applies.
+- If R is a monomorphism (SUB, and DESC at every μ), the reflection argument of §10.6 applies.
 
 In both cases, conjugation by the boundary comparison cells preserves invertibility. The componentwise reading of θ inv is step 2 of (LAM-inv)'s semantics above, together with reflection for the sub-category Desc^μ.
 
-**Not covered** (open, `marks-soundness.md` §11.2; not on C5⁺'s path):
-- DESC with an unmarked variable.
-- The mates of v at a θ that is cocartesian but not invertible.
+**Not covered** (open, `marks-soundness.md` §11.2 (ii); not on C5⁺'s path): whether the mates of v are inv at a θ that is cocartesian but not invertible. No rule asserts this. The filler of a non-invertible θ is not inv.
 
 **Status.** Sound: proved on paper. Agda:
 - (LAM-inv) is encoded (`Binder/LamInvMark`).

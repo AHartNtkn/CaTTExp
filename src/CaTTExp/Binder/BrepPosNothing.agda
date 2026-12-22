@@ -18,7 +18,7 @@ open Syntax K B
 open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top? shape (noSrcO inj)
 open import CaTTExp.Binder.Init using (module ConstructionT)
 open ConstructionT K B (λ _ → inj (brep kAll badΘ)) top? (λ _ → false)
-  using (srcOK; okBase; posFrom; isSort; srt; positive; sorts; base; mTm)
+  using (srcOK; okBase; posFrom; isSort; srt; positive; sorts; base; mTm; freeSort; invEnd; invSrc)
 
 private
   ∨-false : ∀ b → (b ∨ false) ≡ b
@@ -69,6 +69,35 @@ private
   res-none d m (coh _ _ _)          = refl
   res-none d m (cst _)              = refl
 
+  limInv-none : ∀ d m Δ S → limInvK d m Δ S ≡ false
+  limInv-none d m Δ (bnd b zero Tel ⟨⟩)       = refl
+  limInv-none d m Δ (bnd b zero Tel (_ ,ₛ _)) = refl
+  limInv-none d m Δ (bnd b (suc _) Tel _)     = refl
+  limInv-none d m Δ (var _)                   = refl
+  limInv-none d m Δ (bvar _ _)                = refl
+  limInv-none d m Δ (coh _ _ _)               = refl
+  limInv-none d m Δ (cst _)                   = refl
+
+  free-same : ∀ m Δ S → sortFreeK 0 m Δ S ≡ freeSort m Δ (srt m S)
+  free-same m Δ (bvar zero j) with j <ℕ m
+  ... | true  = refl
+  ... | false = refl
+  free-same m Δ (bvar (suc e) j) = refl
+  free-same m Δ (var _)          = refl
+  free-same m Δ (coh _ _ _)      = refl
+  free-same m Δ (cst _)          = refl
+  free-same m Δ (bnd _ _ _ _)    = refl
+
+-- With no extra sources, the inv-operation check is INIT's: limInvK
+-- (finite limits as inv ends) needs `lim?`, which proposes nothing.
+invSrcK-none : ∀ m Δ S → invSrcK 0 m Δ S ≡ invEnd m Δ S
+invSrcK-none m Δ S rewrite limInv-none 0 m Δ S | free-same m Δ S = ∨-false _
+
+invTyK-none : ∀ m Δ A → invTyK m Δ A ≡ invSrc m Δ A
+invTyK-none m Δ ⋆ = refl
+invTyK-none m Δ (arr ⋆ S T₀) rewrite invSrcK-none m Δ S | invSrcK-none m Δ T₀ = refl
+invTyK-none m Δ (arr (arr _ _ _) _ _) = refl
+
 srcK-none : ∀ m S → srcK 0 m S ≡ srcOK m S
 srcK-none m S rewrite lim-none 0 m S | mu-none 0 m S | lst-none 0 m S | res-none 0 m S | sort-same m S =
   ∨-false (isSort m S ∨ not (mTm 0 S))
@@ -79,7 +108,7 @@ okBaseK-none m (just (S , T)) rewrite srcK-none m S = refl
 
 posFromK-none : ∀ m Δ → posFromK m Δ ≡ posFrom m Δ
 posFromK-none m ε             = refl
-posFromK-none m (Δ ▸[ ms ] A) rewrite posFromK-none m Δ | okBaseK-none m (base A) = refl
+posFromK-none m (Δ ▸[ ms ] A) rewrite posFromK-none m Δ | okBaseK-none m (base A) | invTyK-none m Δ A = refl
 
 positiveK-none : ∀ Δ → positiveK Δ ≡ positive Δ
 positiveK-none Δ rewrite posFromK-none (sorts Δ) Δ = refl

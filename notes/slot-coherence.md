@@ -71,7 +71,7 @@ This is chapter 2's coherence clause (§2.2), with 𝔉(Γ) replaced by F_mm(Π)
 
 ### 2.3 Cells on the spine (the general form)
 
-To cover ⟪L, α, R⟫ and its compatibility with composition, let a node carry a pasting context of L-cells in its hom, as an L pasting context does. Call a node a **spine node** if it lies on the **right spine**: every slot on its path to the root is the last slot, so R is empty at each step. Only spine nodes may carry cells.
+To cover ⟪L, α⟫ for a lax α, let a node carry a pasting context of L-cells in its hom, as an L pasting context does. Call a node a **spine node** if it lies in the **last tree of the forest** and every slot on its path to that tree's root is the last slot, so no input stands to its right. Π must also be **linear**: each node and each wire is used once. Only spine nodes may carry directed cells. (Corrected after `reviews/slot-coherence-check-2026-12-22.md` §2: with "the root of any tree" in place of "the last tree", ⟪f, z⟫ ⇒ ⟪f′, z⟫ for a lax α : f ⇒ f′ would be admitted, and it does not exist. Both clauses are needed, `reviews/slot-coherence-cells-check-2026-12-22.md` §2.)
 
 The device is then the free Gray-enriched planar multicategory 𝔉_mm(Π). The hom at the total composite is the Gray tensor of the spine nodes' Steiner complexes, in execution order (leaf first), as L's 𝔉(Γ) is for a chain. Both clauses of spec §2.2 apply, coherence and operation.
 
@@ -80,9 +80,30 @@ The restriction to the spine is necessary. A node in a slot with R nonempty woul
 - ⟪L, α ; β⟫ ≅ ⟪L, α⟫ ; ⟪L, β⟫ (coherence case);
 - the naturality of `nest` and `swap` in spine cells.
 
-Off-spine invertible cells (⟪L, α, R⟫ with R nonempty and α `inv`) stay with the `sc` clause. A form of (SLOT-coh) with `inv`-marked off-spine cells, read in the pseudo tier ν for those factors, is plausible, and I have not stated it.
+Invertible cells in any slot are §2.4's. The two forms combine: collapse the `inv` nodes wherever they are, and let the spine nodes keep directed cells. In the combined form a head is `inv` in the coherence case only.
 
-**Status of §2.3.** It is stated here and argued in §4. It is not in Agda (§5).
+**Status of §2.3.** It is stated here, with the corrected condition, and checked at argument level (`reviews/slot-coherence-cells-check-2026-12-22.md` §2). It is not in Agda (§5).
+
+### 2.4 Invertible cells in every slot
+
+Let Π also have **cell entries**, each marked `inv` (exactly), with objects and nodes unmarked. The cells above the nodes of one hom must form, desuspended once, a **pasting context** in that hom: its vertices are nodes, and its cells are the cell entries in Π's order. **Collapse** each such pasting context to one node, its class. The condition is then:
+
+  SC_mm(Π, A) :⟺ the two lowest maps of A have equal forests after collapsing, and every class and every object of Π occurs in both.
+
+Cells need not occur. On a bare Π this is §2.2's condition. The cell terms of A may also use (DES)'s destructors.
+
+- *Sound* in ∞Cat with the lax Gray tensor, in every dimension (`reviews/slot-coherence-cells-check-2026-12-22.md` §1.1). Invertible cells are paths in mapping spaces. A globular pasting context with all its cells inverted is contractible, so the device stays F_mm of the collapsed context, which is discrete. L ⊗ – and – ⊗ R are functors of underlying ∞-categories, so no time slot is moved.
+- *The pasting condition is essential.* Two parallel cells, or a loop, would make the inverted context a space with a loop, and the rule would identify them.
+- *Instances.*
+  - ⟪L, α, R⟫ for every L and R, and its reverse;
+  - its functoriality, ⟪L, α ; β, R⟫ ≅ ⟪L, α, R⟫ ; ⟪L, β, R⟫;
+  - the naturality of `nest`, `unit` and `swap` in α;
+  - ⟪L, α, R⟫ ; ⟪L, α⁻ˡ, R⟫ ≅ 1.
+
+  Every head is invertible, so the clause "every head is `inv`" is sound for this form.
+- *What it does not reach.* A cell that is invertible only by an infinite tower carries no derivable mark, so it cannot instantiate a cell entry.
+
+Checked at argument level with the condition above (`reviews/slot-coherence-cells-check-2026-12-22.md` §1.3; the first draft, `reviews/slot-coherence-check-2026-12-22.md` §3, asked for every variable to occur, which refuses ⟪L, α, R⟫ itself). **Agda:** encoded (§5).
 
 ## 3. What becomes redundant
 
@@ -93,7 +114,7 @@ Off-spine invertible cells (⟪L, α, R⟫ with R nonempty and α `inv`) stay wi
 | `unit`, both directions (`su`) | an instance (also at L = R = [], where it is the identity coherence) | Agda, {0,1,2}² |
 | inverse laws, pentagon, `nest` against `swap`, all higher coherences of bare slot laws | instances | Agda: both inverse laws for `nest`, and a filler `nest ⇛ nest ; nest⁻¹ ; nest` |
 | ⟪L, α, []⟫ (`sc`, R empty) and its laws with cell composition | instances of §2.3 | not in Agda |
-| ⟪L, α, R⟫ with R nonempty and an `inv` tower | stays a clause | — |
+| ⟪L, α, R⟫ with R nonempty and an `inv` tower (`sc`) | an instance of §2.4 | Agda, at level 1 against `sc`'s type (`sc-redundant`) |
 | the "(and back)" pairing of each law | replaced: the reverse of a coherence-case instance is an instance (spec §2.4's argument) | Agda for `nest`, `unit` and `swap` |
 
 So spec §8.1 lists one former in place of the four laws and their reverses. The slot action ⟪L, –, R⟫ stays primitive.
@@ -111,15 +132,16 @@ So spec §8.1 lists one former in place of the four laws and their reverses. The
 **For C5⁺** (`reviews/c5plus-gluing-check-2026-12-22.md` §1.2, §3):
 - In M, a (SLOT-coh) head is interpreted as a `coh` head is: the syntactic head together with the 𝒱-filler over it. The solution space is contractible because the 𝒱 side is. So "the syntactic output is a point of the contractible package" holds for the slot laws.
 - With the representing objects ⟪L⟫ and the rows at every slot (spec §8.0, Lemma R), the syntax's underlying ∞-category 𝓕₀ is a representable planar ∞-multicategory, i.e. monoidal. The tensor is ⟪–⟫, and the associator ⟪L, ⟪M⟫, R⟫ ≃ ⟪L, M, R⟫ is the invertible row comparison. Biclosure comes from \ and /.
-- **This is not yet enough for that statement.** A monoidal structure on the ∞-category 𝓕₀ needs the structure cells to be natural in the paths of its mapping spaces, i.e. in invertible cells in *every* slot, and compatible with their composition (the check's §1.2 lists this). The bare form has no cell entries, and substitution cannot supply them. §2.3 has cells on the right spine only. **Open (owner this thread):** a form with `inv`-marked cells in every slot (the pseudo tier ν for those factors, §2.3's last paragraph), or a transfer through the probes that recovers naturality from the map-level coherence.
+- **Naturality in invertible cells.** A monoidal structure on 𝓕₀ needs the structure cells to be natural in the paths of its mapping spaces, i.e. in invertible cells in every slot. §2.4 gives this, coherently, for the class D of *derivably* `inv` cells. It does not give it for cells invertible only by a tower, which carry no mark. So "𝓕₀ is monoidal" along arbitrary paths does not follow from any rule that reads marks. This is `kernel-soundness.md` §35.1's obstruction at a new place: the tensor joins the rows that need gluing along marked paths (consumer's item, §35.3 there).
+- **Still owed here for route (B)** (`kernel-soundness.md` §§30–36): the span translation needs, for each (SLOT-coh) head, one marked cell relating the head at the two ends of an `inv` transition cylinder ((HR) for these heads). The cylinder moves objects by `inv` maps and nodes by `inv` cells between composites, so Π^J has cells whose boundaries are composites, which §2.4 does not admit. **Open (owner this thread, with "Prove the whole kernel sound"):** extend §2.4 to cells between composites, where collapsing must stay discrete, or derive (HR) for the heads from §2.4 by conjugation.
 - **What stays with the consumer:** the gluing argument itself (`kernel-soundness.md` §§24–27, "Prove the whole kernel sound").
 
 ## 5. Agda
 
-`Binder/BrepMMSlot`, module `SlotCoh` and former `pc`:
+The side condition is `Binder/SlotCohSide`, generic in the former set. `CaTTExp.KernelSlotCohExamples` checks, in the integrated kernel, that a `nest` instance type-checks, that (DES) inverts its head while refusing a 2-cell variable in the same place, and that the planar reordering is refused. It is used by `Binder/BrepMMSlot` (former `pc`, module `SlotCoh`) and by `CaTTExp.Kernel` (former `kp`, whose heads are `inv` by a `baseMarks` clause).
 - The telescope is Π ▸ A. The side condition checks:
-  - Π ▸ A is closed and unmarked;
-  - Π is bare;
+  - Π ▸ A is closed, and objects, nodes and the last entry are unmarked;
+  - cell entries are marked `inv`; each hom's cells form a pasting context (by `CaTTExp.PastingCheck`, desuspended once), and are collapsed (§2.4);
   - every head in A is allowed;
   - the lowest maps have equal planar-forest images and are full.
 - The arguments are Π, and the type is A.
@@ -135,8 +157,19 @@ So spec §8.1 lists one former in place of the four laws and their reverses. The
    - a marked entry;
    - a head the former does not know. The old `nest` former above the lowest level and a marked last entry are refused by the allowed-heads check and by the marks check alone.
 
+6. **The form with cells (§2.4).** These are accepted:
+   - ⟪A, α, D⟫ with R nonempty, and its reverse;
+   - ⟪A, α ; β, D⟫;
+   - its functoriality, as a 3-cell between instances.
+
+   These are refused:
+   - an unmarked cell;
+   - parallel cells (not a pasting context).
+
+   At a context, the instance has the type of the old `sc` clause. An argument for α without the mark is refused.
+
 **Not in Agda (open, owner this thread, ledger S40(e1)):**
-- cells in every slot (`inv`-marked off-spine cells), needed for C5⁺ (§4);
+- (HR) for the heads, for route (B) (§4);
 - the cell form §2.3 and its device 𝔉_mm;
 - the stability laws (`BinderLaws`) for `pc`. They are immediate in substance, since the side condition sees only a closed telescope, but they are not proved;
 - `pc` in `CaTTExp.Kernel`'s signature, with an `inv` mark clause for its heads (the (COH) analogue);

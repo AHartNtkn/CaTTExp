@@ -1,6 +1,6 @@
 # Signatures by construction: one soundness theorem for INIT and BREP
 
-*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11. Replaces rule (BASE) and its repairs in spec §9.3. Also reads `init-base-rule-check-2026-12-22.md` (PR 1527) and settles its two open items. Argument level; an independent check is requested.*
+*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11. Replaces rule (BASE) and its repairs in spec §9.3. Also reads `init-base-rule-check-2026-12-22.md` (PR 1527) and settles its two open items. Argument level; independently checked (`signatures-by-construction-check-2026-12-22.md`, PR 1535), with the corrections folded in below. §7 is new and not yet checked.*
 
 ## 0. Result
 
@@ -26,9 +26,9 @@ What "by construction" means here: soundness follows by one induction, with one 
 
 *Entries.*
 - **(SORT).** Mod(Δ, X/B) = Mod(Δ) × 𝒱/B. Everything is clear, and this is where a fixed base helps.
-- **(OP).** By naturality of s along !, s ≅ S(!) ; d♭. So a structure d on M is a point of Map_{/T[t]}(S(M), T(M)). Let M = lim M_a. As T is `lim`, this is lim_a Map_{/T[t]}(S(M), T(M_a)), and the composites S(M) → S(M_a) → T(M_a) give exactly one point compatible with the projections. So limits lift uniquely. At t the space is Map_{/T[t]}(S[t], T[t]) ≃ ⊤, with point d♭.
+- **(OP).** By naturality of s along !, s ≅ S(!) ; d♭. (Terms over Δ may contain binders, so this is Theorem R of `kernel-soundness.md`, applied to terms over the earlier entries. The same is used for the points in homs and the arrows of limit diagrams.) So a structure d on M is a point of Map_{/T[t]}(S(M), T(M)). Let M = lim M_a. As T is `lim`, this is lim_a Map_{/T[t]}(S(M), T(M_a)), and the composites S(M) → S(M_a) → T(M_a) give exactly one point compatible with the projections. So limits lift uniquely. At t the space is Map_{/T[t]}(S[t], T[t]) ≃ ⊤, with point d♭.
 - **(CELL).** The same, with S ⊗ Dᵏ relative to S ⊗ ∂Dᵏ.
-- **(M1), marks that are factorisations.** Let i_S : S′ → S″ be a localisation at a set of cells, natural in S. Here S′ is the entry's source shape. The marked entry is a d : S′ → T that factors through i_S, which is a property of d. For M = lim M_a over D^▷, d_M is given by the components S′(M) → S′(M_a) → T(M_a). Each factors through i_{S(M)}, by naturality and the hypothesis at M_a, and at t because d♭ is marked. A map into a limit inverts a cell when all components do. So d_M is marked. Instances:
+- **(M1), marks that are factorisations.** Let i_S : S′ → S″ be an epimorphism in 𝒱, natural in S. A localisation is one, and ⊗L ⊗ – ⊗ ⊗R preserves epimorphisms, which gives the last row of the table. Here S′ is the entry's source shape. The marked entry is a d : S′ → T that factors through i_S, which is a property of d. For M = lim M_a over D^▷, d_M is given by the components S′(M) → S′(M_a) → T(M_a). Each factors through i_{S(M)}, by naturality and the hypothesis at M_a, and at t because d♭ is marked. The factorisations are unique, so they are compatible and give one for d_M. Instances:
 
 | Mark | S′ | S″ |
 |---|---|---|
@@ -78,7 +78,7 @@ Found by a text search of spec and notes for sorts over a base:
 | μΔ over a parameter span (`parametricity.md` §6.4) | fixed μ⁻ × μ⁺ |
 | inductive-inductive R → X × X | `lim` in X: an (OP) with R unbased |
 
-**Dependent bases by operations.** Let B(M) be `lim`. A sort R over B(M) is a sort over the fixed object B[t], with an operation p : R → B(M) over 1_{B[t]}. An operation c : S → R over s : S → B(M) is an (OP) into R with an `inv` (CELL) c ; p ≅ s. The models are the same. So nothing `lim` is lost. This form is even more permissive for marks: (d : R → Y)^inv with R over X × X and all sorts unbased is accepted, as it should be.
+**Dependent bases by operations.** Let B(M) be `lim`. A sort R over B(M) is a sort over the fixed object B[t], with an operation p : R → B(M) over 1_{B[t]}. An operation c : S → R over s : S → B(M) is an (OP) into R with an `inv` (CELL) c ; p ≅ s. The models are the same. So nothing `lim` is lost, except for an object mark on R, which would become relative to B[t]. The clause `grpd_k` on the operation p (§7) restores it. This form is even more permissive for marks: (d : R → Y)^inv with R over X × X and all sorts unbased is accepted, as it should be.
 
 **What is lost:** a sort over an object that is not `lim` in earlier sorts, for example over a suspension or pushout of them. It is sound without marks (PR 1527, §1). No use was found. It can be added as a fourth entry form if one appears.
 
@@ -88,9 +88,27 @@ Found by a text search of spec and notes for sorts over a base:
 
 - **Fixed base B.** Use A^k := [⟦Dᵏ⟧, A] ×_{[⟦Dᵏ⟧, B]} B. For d : S → T with S and T right-strong, S(A^k) → [⟦Dᵏ⟧, S(A)] → [⟦Dᵏ⟧, T(A)] lies over constants: over the base it is S(!) followed by d♭ on S[t], and the strength of S is natural along ! and constant at t. So the pointwise operation exists. (PW) is unchanged.
 - **Dependent bases** are now operations and `inv` cells, so (PW) applies to them as entries. For R → X × X it holds, since R and X × X are right-strong. This settles PR 1527's second item.
-- **Correction to an escape.** (PW) let every `inv` operation pass. The argument given for it (second reading, §2) is about `inv` *cells*, whose naturality cells are then invertible. For a map d : [K, X] → X `inv`, the pointwise version needs a map [K, [Dᵏ, A]] → [Dᵏ, A], and the obstacle is the order of K and Dᵏ in the source. The mark on d does not change that. The escape is now for cells only. I have no model that shows the failure, so this is a withdrawn proof, not a counterexample. No use of the wider escape was found. Im_B uses an `inv` cell.
+- **Correction to an escape.** (PW) let every `inv` operation pass. The argument given for it (second reading, §2) is about `inv` *cells*, whose naturality cells are then invertible. For a map d : [K, X] → X `inv`, the pointwise version needs a map [K, [Dᵏ, A]] → [Dᵏ, A], and the obstacle is the order of K and Dᵏ in the source. The mark on d does not change that. The escape is now for cells only. The independent check found a model with no pointwise version (its §4), so the narrowing is needed for this proof. The directed clause itself is not shown false there. No use of the wider escape was found. Im_B uses an `inv` cell.
 
 ## 6. Not done
 
 - Nothing here was run. The native checker has one unbased sort and accepts operations into it only. For those signatures the new rule and PR 1483's agree, except for `ps` and gap marks, which hold at ⊤.
 - Citations as in spec §9.3; the papers were not reopened.
+
+## 7. Two additions after the check
+
+**`grpd_k` on an operation (M3′).** Adopted, in the form proposed in the check's §3. p : S → T with S and T `lim`, and p♭ relatively `grpd_k`. *Proof.* p_M is the limit over D^▷ of the arrows p_{M_a} and p♭. Maps right orthogonal to Dᵐ → Dᵐ⁻¹ (m ≥ k) are closed under limits of arrows. ∎ The closure rules of the judgment "p grpd_k" are sound: equivalences are right orthogonal to everything, a map out of an object whose cells of level ≥ k are invertible satisfies the reading, and the reading composes. With no use known, it is adopted because it is the general form and restores what dropping dependent bases lost.
+
+**Nested signatures (PAR).** Let Δ′ be a signature over Γ, Δ. Assume the sorts of Δ occur in Δ′ only in sources, and not in the source of an operation marked `inv` or `grpd_k`. *Claim:* M ↦ μΔ′(M) is an accessible functor Mod(Δ) → 𝒱.
+
+*Proof.*
+1. (Δ, Δ′) is a signature over Γ. Its targets and bases are those of Δ and Δ′. The base parts of Δ′ are terms over Γ, Δ, and at t_Δ they are terms over Γ with the same marks. So E := Mod(Δ, Δ′) is complete and accessible by the theorem, and the projection π : E → Mod(Δ) is accessible and preserves limits.
+2. *π is a cartesian fibration, and base change keeps the carriers of Δ′.* Let f : P → P′ be a map in Mod(Δ) and N a Δ′-model over P′. Define f*N on the same carriers, entry by entry, by precomposing each operation or cell with S′(f). This uses that P does not occur in targets or bases. At each stage (f, 1) is a strong morphism for the earlier entries, so the boundary of a cell entry is natural along it (Theorem R). Marks that are factorisations survive precomposition, by naturality of i_S. Operations marked `inv` or `grpd_k` are unchanged, since P is not in their source. A model map over f into N is a model map into f*N.
+3. Each fibre has an initial object μΔ′(M), by the theorem for Δ′ with M fixed. By step 2 maps (M, μΔ′(M)) → (P′, N) over f are maps μΔ′(M) → f*N, a contractible space. So M ↦ (M, μΔ′(M)) is left adjoint to π.
+4. A left adjoint preserves colimits, and the carriers E → 𝒱 are accessible. So the composite is accessible. ∎
+
+*Why the restrictions.* With P in a target, f*N would need a map backwards. With P in the source of an `inv` operation, precomposing with S′(f) destroys the mark.
+
+*Directed clause.* If Δ, Δ′ satisfy (PW), then `rec` into [⟦Dᵏ⟧, μΔ′(M)] with the pointwise model gives the strength μΔ′(M^k) → [⟦Dᵏ⟧, μΔ′(M)], so μΔ′ is a right-strong source.
+
+*Uses.* Rose trees, node : List(X) → X, and other nested types.

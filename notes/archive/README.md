@@ -11,6 +11,7 @@ The text of an archived note is not maintained: it describes the design at the t
 - [design-preference-audit.md](design-preference-audit.md): Audit of the 2026-12-14 spec against Anthony's stated preferences; its rows S38–S45 are done. The preferences themselves are in `stated-preferences.md`.
 - [port-comparison.md](port-comparison.md): Agda, Rocq and Lean compared on one slice. Rocq was chosen; the port's scope is in `port-scope.md`.
 - [simplification-blockers.md](simplification-blockers.md): Snapshot of 2026-12-15. The blockers were settled or have ledger rows; §3 is corrected by `no-go-reexamined.md`.
+- [kernel-uniform-vs-two-tier.md](kernel-uniform-vs-two-tier.md): the comparison of uniform L and two-tier L as the kernel. The outcome is in `design-decisions.md` §17.
 - [uniform-l-alternative.md](uniform-l-alternative.md): The spec text of uniform L, the studied alternative kernel, as it stood on 2026-12-16. Why it is not the kernel: `kernel-uniform-vs-two-tier.md`.
 - [uniform-l-ord-closure.md](uniform-l-ord-closure.md): `ord` under object formers, about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
 - [uniform-checker.md](uniform-checker.md): The Agda checker for uniform L (`src/CaTTExp/Uniform/`), about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
@@ -30,8 +31,10 @@ Each file here has the same name as a live note, and holds the sections of it th
 - [closed-structure.md](closed-structure.md): coherence for biclosed monoidal categories and units (Parts A, B), Mimram's criteria (C), dualities of uniform L (D.4), and the steps towards a pasting-type criterion (F.1 to F.6). Chapter 8 uses the rules of F.7.4.
 - [design-decisions.md](design-decisions.md): the decisions that only concern uniform L: its side-condition theory (§1), its coherence values (§5), how it decides `inv` (§6), and its split marks (§11, §12).
 - [invertibility-markings.md](invertibility-markings.md): two attempts at uniform L (§1.5, §7).
+- [marking-alternatives.md](marking-alternatives.md): the marking systems we did not choose, compared (§4, §5), old open items (§7) and a pointer (§11). The outcome is in `design-decisions.md` §18.
 - [object-marks.md](object-marks.md): the marks `iord`, `ord` and `split` of uniform L (§8.2 to §8.4, §9, §10).
-- [pseudo-vs-gray.md](pseudo-vs-gray.md): how early disagreements between notes were settled (R1 to R10), the old work plan (§7.1), and answered questions (§8).
+- [pseudo-vs-gray.md](pseudo-vs-gray.md): how early disagreements between notes were settled (R1 to R10), the comparison of P with L (practical gains, §5, §6, §7; outcome in `design-decisions.md` §17), the old work plan (§7.1), and answered questions (§8).
+- [trust-policy.md](trust-policy.md): the replaced trust policy, the objections to it and the options (§1, §2, §3), and the old status list (§5). The outcome is in `design-decisions.md` §15.
 - [uniform-marks.md](uniform-marks.md): the mark system for uniform L (§0 to §5, §7, §8, §9.1 to §9.4).
 - [vestigial-review.md](vestigial-review.md): the inventory of the uniform kernel (§2), candidates that are now closed or in the ledger (§4, §6), and the parts about uniform L (§7.3 to §7.5, §8.3, §8.4).
 
@@ -269,6 +272,7 @@ What each question asked and what the answer showed is in `conjectures/README.md
 - Finished checks. Their fixes are applied, and the note they checked holds the result.
   - `reviews/base-fixing-cylinder-lifting-2026-12-22.md`
   - `reviews/base-fixing-response-2026-12-22.md`
+  - `reviews/brep-bound-context-general-phi-check-2026-12-22.md`
   - `reviews/brep-bound-context-2026-12-22.md`
   - `reviews/brep-change-of-theta-check-2026-12-22.md`
   - `reviews/brep-compound-faces-second-reading-2026-12-22.md`

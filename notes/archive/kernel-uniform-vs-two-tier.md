@@ -1,5 +1,7 @@
 # Uniform L or two-tier L as the proof-assistant kernel
 
+**Archived 2026-12-22.** The comparison is finished: two-tier L is the kernel. Outcome and reason: `design-decisions.md` §17. Proposition 1 below is still cited.
+
 **Decision (Anthony, 2026-12-16): two-tier L is the kernel.** He had accepted uniform L on the understanding that 𝒦 forced it. It does not: 𝒦's homs Fun^lax(B, C) are ordinary ω-categories, so its theory is two-tier, and uniform L only adds models outside 𝒦 (§9). The spec was restated accordingly, and uniform L is archived in `archive/uniform-l-alternative.md`. The analysis below was written before the decision and is kept as its record.
 
 *Comparison requested 2026-12-16 (thread "Compare uniform L and two-tier L as the kernel"), from recommendation 1 of an external review. The review proposed treating S49(g) and S58 as an architectural fork, with two-tier L as the kernel of the proof assistant and uniform L kept as a theoretical generalization. This note sets out what each option can and cannot do, with a worked example for every point the review raised. Statuses follow the spec's tags.*

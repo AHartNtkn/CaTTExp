@@ -1,6 +1,6 @@
 # Agda milestone: the two-tier L core
 
-*2026-11-18. Code: `src/CaTTExp/TypingWith.agda`, `Subst.agda`, `Gray/`. Everything called "checked" or "proved" below is verified when `src/Everything.agda` type-checks (Agda 2.6.3, `--safe`, no postulates). Companion to `pseudo-vs-gray.md` §3 and §7.1 steps 2–3; ledger rows A1, E1–E3.*
+*2026-11-18. Code: `src/CaTTExp/TypingWith.agda`, `Subst.agda`, `Gray/`. Everything called "checked" or "proved" below is verified when `src/Everything.agda` type-checks (Agda 2.6.3, `--safe`, no postulates). Companion to `pseudo-vs-gray.md` §3 and `archive/pseudo-vs-gray.md` §7.1 steps 2–3; ledger rows A1, E1–E3.*
 
 ## What is formalized
 

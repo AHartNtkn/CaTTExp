@@ -32,7 +32,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [mark-schemes.md](mark-schemes.md): marks as coinductive schemes, and what is special about invertibility.
 - [marking-alternatives.md](marking-alternatives.md): the other marking systems considered, and why invertibility has no finite certificates.
 - [object-marks.md](object-marks.md): marks on objects (`grpd_k`, `trunc n`) and their closure rules.
-- [uniform-marks.md](uniform-marks.md): which derived constructions need marks (§6), and marks on Gray cells (§9).
+- [uniform-marks.md](uniform-marks.md): which derived constructions need marks (§6), and the rule (OBJ-seg) (§9.5).
 - [full-subobjects.md](full-subobjects.md): FULL-inv is not a marked limit; what (REC-core) needs.
 - [full-any-mark.md](full-any-mark.md): FULL generalised to any mark.
 - [groupoid-core.md](groupoid-core.md): the groupoid core by comprehension on cells (SUB).
@@ -145,5 +145,7 @@ A counterexample or failed route that explains why a current rule has its form c
 1. `git mv notes/<path> notes/archive/<path>`, keeping the file name. Nothing is deleted. If only part of a note is dead, move that part to `notes/archive/<name>` and leave its heading with a one-line pointer.
 2. Add a line to `archive/README.md` that says what replaced it or why it is not used, and take its line out of this file.
 3. Run `python3 tools/check_note_links.py --fix`, which rewrites the mentions of the moved file, then fix by hand whatever it still reports.
+
+**Agda notes.** The formalization is moving to Rocq (2026-12-22). These notes only describe the Agda encoding, and they stay here until the Agda code they describe is archived. The PR that moves the code to `archive/agda/` moves the note to `notes/archive/`: `agda-sketch-findings.md`, `agda-gray-findings.md`, `integrated-kernel.md`, `operation-heads.md`, `chapter8-brep-agda.md`, `gray-cylinders.md`, `gray-model-formal-plan.md`, `catt-lim-formalization.md`, `port-comparison.md`. If such a note also holds a mathematical finding that the spec or a proof cites, that part stays live. `port-scope.md` stays live.
 
 If an archived note is needed again, move it back the same way. A new note gets a line in this file in the PR that adds it. `python3 tools/check_note_links.py` checks the links, the mentions of notes by name, and both indexes.

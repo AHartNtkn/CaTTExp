@@ -130,7 +130,7 @@ Step 5 is where FULL does what descent cannot. Hom_S(x, y) is contravariant in x
 
 *Consequences.* The same steps give T-graph and T-loc without homs over generalised points, which was their remaining gap (`universe-free-principles.md` §6a). For these, F_j is the path set, an initial model.
 
-*Is (T-hom-pt) derivable?* From (T-hom⁻) one would need the relative statement over W = P_{n+2}(S). For a fixed source x_i that follows from descent: DESC₁ and (LIFT-inv) show that a map of cocartesian fibrations over S is `inv` when it is on the fibres at the x_j. For a varying source it needs the same for cartesian fibrations, the op-dual of DESC, which is not a rule. FULL does not help, because it lifts maps by a property of points and does not assemble pointwise fillers into a cell. So the choice is between (T-hom-pt), the op-dual of DESC, and (O-pd) itself. (T-hom-pt) is the smallest: it has one premise, no case list, and it replaces (O-pd) and implies (T-hom⁻). Whether it is independent of the other rules is open.
+*Is (T-hom-pt) derivable?* **No** (§5.3).
 
 ### 5.2 Dimension 1 without DJ or FULL [sketch]
 
@@ -140,6 +140,28 @@ Step 5 is where FULL does what descent cannot. Hom_S(x, y) is contravariant in x
 3. *Parallel cells are equal.* Let u, v be parallel k-cells of 𝒦(W, ⟦D¹⟧), k ≥ 1. Their boundary lies on the diagonal of ⟦D¹⟧ × ⟦D¹⟧. The naturality of π₁ and π₂ at (u, v), which is `inv` because they are pseudo, relates u ∧ v to u and to v along the same boundary components. The components are invertible on the diagonal, so u ≅ v.
 4. So ⟦D¹⟧ has fillers from level 1 on. Every 2-cell is then `inv` by evidence: fill its reverse, and fill the two composites against the identities. Hence ⟦D¹⟧ `trunc 1`.
 5. ⟦[k]⟧ is a retract of ⟦D¹⟧ᵏ (send (s₁, …, s_k) to the number of leading 1s), and `trunc 1` passes to powers and retracts.
+
+### 5.3 (T-hom-pt) is independent of the other rules [argued; check requested]
+
+**The model.** Let 𝒫 be the category of triples (A, B, p), where A is an (∞,ω)-category, B is a space and p : A → B is a functor (equivalently |A| → B). It is the comma of Cat_ω over the inclusion of spaces, so it is presentable. Contexts are read as spaces of tuples of points, as in Cat_ω. Write (A → B) for a triple.
+- ⊤ = (⊤ → ⊤), so a point of (A → B) is an object of A. An object (∅ → B) has no points, but it has maps into it from other such objects.
+- Limits and colimits are taken in each component. On B, colimits are those of spaces, and an oriented colimit becomes an ordinary one.
+- ⊗ is (A ⊗ A′ → B × B′). It preserves colimits in each variable, since |A ⊗ A′| ≃ |A| × |A′|. So both residuals exist. ⟦Dᵏ⟧ = (Dᵏ → ⊤).
+- A cell is `inv` iff its A-component is. The B-component always is.
+
+**The other rules hold.**
+- *BREP and INIT:* the category is presentable, and models are taken componentwise over p.
+- *DESC, DESC-univ, DESC-tr, (LOC-fib):* a cocartesian fibration over (A → B) is a cocartesian fibration on A, a map of spaces on B, and a map over p. Descent holds in Cat_ω and in spaces, and p is compatible with it.
+- *SUB:* Sub(A → B; π) = (Sub(A; π) → B).
+- *FULL:* every mark at a point x depends only on the object of A that x picks. This includes the object atoms: the fibre of (E_A → E_B) at x is (E_{A,x} → E_{B,p(x)}). So Full(A → B; φ) = (Full(A; φ) → B). A map from (A′ → B′) lifts to it iff the objects of A′ go to objects with the property, which is (FULL-uni)'s premise.
+
+**(T-hom-pt) fails.** Take C := (∅ → S²). It has no points, so the premise holds for every n ≥ 1. At n = 1, P₃(C) is ∅ → Map(S², S²), and a filler u₀ → v₀ would make every such map constant. So C is not `trunc 1`.
+
+**What this says.**
+- (T-hom-pt) cannot be derived from descent, the core or the other formers. It states that an object has no hidden part that points do not see. Cat_ω has this property and 𝒫 does not.
+- *Defining `trunc n` through homs does not remove the assumption.* Define "n-truncated" by recursion as "the homs at generic points are (n − 1)-truncated". Then every introduction rule becomes easy, but the use rule (T-fill), for cells of 𝒦(W, C) with any W, is (T-hom-pt) again, and it fails in 𝒫 for the same C. It would also not be a context entry, since it quantifies over points. The present definition is the right one: its use rules are derived, and the assumption sits in one introduction rule.
+- *(O-pd) holds in 𝒫*, since ⟦Γ′⟧ = (Γ′ → ⊤). So (T-hom-pt) is strictly stronger than (O-pd), and the model does not decide whether (O-pd) alone is derivable. Theorem P uses (T-hom-pt) only for the source variable. The target variable follows from descent: by DESC₁ and (LIFT-inv), a map of cocartesian fibrations over S is `inv` when it is on the fibres at the x_j. The same statement for cartesian fibrations, the op-dual of DESC, would do the source, and it is sound in 𝒫.
+- So there are two sound ways to have (O-pd) without assuming it: (T-hom-pt), or descent for cartesian fibrations as well. (T-hom-pt) is the smaller addition: one premise and one filler, with no new gluing operations. It is kept.
 
 ## 6. What changes
 
@@ -152,5 +174,5 @@ Step 5 is where FULL does what descent cannot. Hom_S(x, y) is contravariant in x
 ## 7. Open
 
 1. The term `trinit_Δ` built by the native checker for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread; "Build one integrated Agda kernel" for Agda. **Needs Prop. U in the checker.** Lemma F uses ordinary recursion, recursion into residuals (both exist: `05-nat`, K14) and splittings of a generic W over ⊤ ⊔ ⊤. The checker's descent is DESC₀ over groupoid pieces (K15), so even P(ℕ) ≃ ⊤ ⊔ P(ℕ) is out of reach today. *Plan.* One mark clause is enough: for f : W → A ⊔ B, the canonical comparison (W ×_{A⊔B} A) ⊔ (W ×_{A⊔B} B) → W is `inv`, spec §9.2's (U-⊔), recognised as a term in the way K15 recognises `gcmp`. The pieces need not be groupoids, and no cocartesian structure is written, because the clause is a consequence of DESC-univ along a map to ⊤ ⊔ ⊤. Uniqueness of maps out of W then comes from BREP's uniqueness for the coproduct. Disjointness comes from gluing ⊤ and ∅ over ⊤ ⊔ ⊤, whose pieces are groupoids, and the same clause. This thread builds it on main once the checker thread's pending PR (S83 in the native checker) has landed, since both change `check.rs`.
-2. Is (T-hom-pt) derivable from the other rules, or independent of them? Owner: this thread.
-3. (T-hom-pt) in the checkers, which today read (O-pd) as a clause. Owner: this thread for the native checker, "Build one integrated Agda kernel" for Agda.
+2. Independent check of §5.3 (requested from "Prove the whole kernel sound"). Not decided there: does descent for cocartesian fibrations imply it for cartesian ones? If so, (O-pd) needs no assumption. Owner: this thread.
+3. (T-hom-pt) in the checkers. Neither has it, nor (O-pd); `Uniform/ObjectMarks.agda` has (O-pd) as a clause of its mark model. Owner: this thread for the native checker, "Build one integrated Agda kernel" for Agda.

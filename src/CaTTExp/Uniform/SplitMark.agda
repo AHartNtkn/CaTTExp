@@ -26,7 +26,7 @@
 --                                    ehS-noinv)
 -- Not mechanized: the decision procedure of the side condition in
 -- V + Split(Δ) (the researcher answer §7–8, with the landing filter of
--- design-decisions.md §1.9; on paper); that the laws of SplitMarks'
+-- archive/design-decisions.md §1.9; on paper); that the laws of SplitMarks'
 -- Degree4 are the degree-4 part of Split (by inspection).
 ------------------------------------------------------------------------
 module CaTTExp.Uniform.SplitMark where

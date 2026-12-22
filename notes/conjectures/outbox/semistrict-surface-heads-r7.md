@@ -1,6 +1,6 @@
 # Conservativity of semistrict conversion over a Gray-enriched type theory with binders
 
-> *Changed since the previous version of this text:* raw terms now display the boundary of every term argument of a former (§3, "Displayed boundaries"), and rigid formers compare those boundaries literally. Item 5 gives the failure that this prevents, together with a display lemma. Q1 is asked with this convention, and §3 now lists the further rules it covers: pure mark rules, formers in universal-property form, and rigid formers. §2.1 says that an opaque body is checked with the earlier opaque definitions unfolded. Nothing else changed.
+> *Changed since the previous version of this text:* raw terms now display the boundary of every term argument of a former (§3, "Displayed boundaries"), and rigid formers compare those boundaries literally. Item 5 gives the failure that this prevents, together with a display lemma. Q1 is asked with this convention, and §3 now lists the further rules it covers: pure mark rules, formers in universal-property form, and rigid formers. §2.1 says that an opaque body is checked with the earlier opaque definitions unfolded, and §5 says how a translation treats rigid applications. Nothing else changed.
 
 The question is whether one type theory T for weak ω-categories, given in full in §§1–2, stays conservative when it gains a conversion rule along associativity, unit and whisker-distribution laws (§3). §4 lists what is known, and §5 describes a reduction and the steps it leaves. §6 has the questions, and §7 says what counts as an answer.
 
@@ -310,7 +310,7 @@ No clause of ≈ reads a mark. (i) compares words, and (ii) holds for every acce
 
 **Further rules.** Q1 is asked for T extended by any finite set of further rules of three kinds, each sound in the interpretation of item 10:
 - pure mark rules;
-- formers stated in universal-property form: an introduction, together with lifting rules in the pattern of (FULL-lift) and (tr-lift) that make a restriction an equivalence, with every comparison cell obtained as a lift. Such a former is congruent for ≈, with the action that its lifts give;
+- formers stated in universal-property form, binders included: an introduction, together with lifting rules in the pattern of (FULL-lift) and (tr-lift) that make a restriction an equivalence, with every comparison cell obtained as a lift. The restriction and the premises are built from coherences and congruent formers, applied to the former's arguments. Such a former is congruent for ≈, with the action that its lifts give;
 - formers without such lifts, which are rigid.
 
 Rules of all three kinds satisfy three conditions. Every new term argument displays its boundary. No premise inspects how a term is written (for instance, no premise asks for a cell that is an identity coherence). The result type is a template in the premises, and is not computed by recursion on how they are written. Without the second condition Q1 fails for a trivial reason: from an identity coherence p ⇒ q, let a rigid former conclude ⊤ → o[p, q]. In T this needs p and q to be identical, but in T_≈ it applies to 1_f : f ⇒ f ; 1_y.
@@ -375,7 +375,7 @@ All results here are unpublished unless cited.
 
 ## 5. The reduction, and what it leaves
 
-A proof of conservativity can carry decorated comparisons (item 2) through a T_≈ derivation, and use the actions (item 6) at every congruence step inside a former. Bodies are handled by item 8, given (FU) for every former that occurs in them and one compatibility. Rigid applications may occur in bodies, applied to bound variables. A rigid application whose arguments are typed only by conversion must be replaced by one typed in T. What is left:
+A proof of conservativity can carry decorated comparisons (item 2) through a T_≈ derivation, and use the actions (item 6) at every congruence step inside a former. Bodies are handled by item 8, given (FU) for every former that occurs in them and one compatibility. Rigid applications may occur in bodies, applied to bound variables. A rigid application whose arguments are typed only by conversion must be replaced by one typed in T. So the translation elaborates every term, the arguments of rigid applications included, to a T-term at an elaborated type. It compares elaborated and original terms only through congruent formers. Suppose a T-type is reached by conversion from a type A_≈. By rigidity, every rigid application in it has the same arguments as in A_≈, and these are typed in T, so the comparison there is the identity. What is left:
 
 - **(FU) where it is not known** (Q2 (iii)).
 - **(B′) The end compatibility of item 8:** the reflexivity cells of the formers' actions are compatible with e, so that a decorated change and a word conversion with the same values have lifts with the same ends.

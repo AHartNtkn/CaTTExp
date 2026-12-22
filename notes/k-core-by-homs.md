@@ -130,6 +130,8 @@ In step 1 the map K → Hom_{X_{n+1}} comes from the constructor and not from A�
 
 **An earlier version, (CONE), was false.** It said that C is the pushout X ⊔_{P ⊗ {0}} (P ⊗ I), localised at the 2-cells g ⊗ I with g cocartesian. For m ≥ 2 the mixed cells of higher distinguished cells also have to be inverted. The counterexample is in the ambient: x → a′ followed by a 2-cell between two arrows a′ → a (check, §6).
 
+The pushout lemma and (CONE′) were read independently (`reviews/pushout-lemma-and-density-2-2026-12-22.md`): both hold. §4 there has partial results for non-invertible 2-cells (sketch): (CONE′) holds when the homs from X to A₁ are groupoids.
+
 *What fails when one tries to prove (CONE′).*
 - **The contraction.** For m ≥ 2 the contraction is a map C ⊗ I → C, natural only up to a lax cell. The map c ↦ (c, a(c)) that gave λ and κλ for the product does not exist for ⊗. On a crossing arrow x → y it would have to go through y ⊗ {0}, and for g : y → y′ the two routes differ by the cell g ⊗ I, which is not invertible. The other route, through x ⊗ {1}, exists but carries no information.
 - **Taking coslices again.** Step 4's pushout, applied to C, gives C ≃ C′ ⊔ P glued along the part of C′ over 1, with C′ the coslice of C under X. So it is enough that C′ → C factors through M′. But the homs of C′ from its base point are Hom_A(x, a) / u, of the same form as those of C, so nothing gets simpler.

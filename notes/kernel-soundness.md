@@ -1902,7 +1902,13 @@ The semantic half of E20 is done (§§41–41.1). The syntactic half is a formul
 
 ### 41.3 The closed formula for every shape J [in-house, 2026-12-22, argument level, unchecked]
 
-This is the step that `slot-coherence.md` §2.7 (PR 1842) leaves to this thread. Its Theorem B assumes that P ⊗ J ≃ P × |J|^⊔ for every shape J. Here P is P_Π, the pair presented by Π as in §41.1, Π ⊗ J is §2.7's Leibniz tensor, and |J| is the ∞-category that the unary computad J presents. For [1], Λ, [2] and their products, |J| is the evident poset.
+This is the step that `slot-coherence.md` §2.7 (PR 1842) leaves to this thread. Its Theorem B assumes that P ⊗ J ≃ P × |J|^⊔ for every shape J. Here P is P_Π, the pair presented by Π as in §41.1, Π ⊗ J is §2.7's Leibniz tensor, and |J| is the ∞-category that the unary computad J presents.
+
+> **Checked 2026-12-22** (`reviews/slot-tensor-closed-formula-check-2026-12-22.md`, PR 1874, by hand and by brute force for bare Π). Steps 2–5 hold. Two fixes are applied below.
+> - **G1.** Products made with only one `inv` square per pair of arrows do not present the product poset. [1]³ keeps the hexagon, and [2] × [1] lacks the cell (ι, a), so in both cases a hom is S¹. The product of shapes must be their Leibniz tensor J ⊠ J′ (below).
+> - **G3.** In step 1, the general-C argument is the pushout along □ × C^⊔ → □, not a localisation.
+
+**Shapes whose |J| is a poset.** [1], Λ and [2] (with its composite arrow and `inv` 2-cell) present the posets [1], Λ and [2]. The product of two shapes is their **Leibniz tensor** J ⊠ J′. It has a generator (j, j′) of dimension dim j + dim j′ for every pair, with the Leibniz boundary, and it is `inv` whenever both dimensions are ≥ 1 or either generator is `inv`. This is §2.7's mark rule applied with Π := J. It presents |J| × |J′|, because Π ⊗ (–) has the algebras of Fun(|J|, –) by the Proposition. So iterating the cylinder, (Π ⊗ J) ⊗ J′ = Π ⊗ (J ⊠ J′). A product with only the squares does not present |J| × |J′|: at [1]³ the 3-cell (a, b, c) is missing. **Theorem B needs |J| to be a poset**, since its hom-objects must be 𝓔_Π or empty. So §2.7's class of shapes should be the closure of [1], Λ and [2] under ⊠ and gluing along objects, stated in the rule (G2 of the check, S40). The closure is contained in the shapes whose |J| is a poset, because ⊠ gives products of posets, and gluing posets along a common object gives a poset with no new composites. That is the class wanted.
 
 **Proposition.** For every shape J (objects, non-`inv` arrows, and `inv` cells of dimension ≥ 2 between composites of arrows), naturally in Q,
 
@@ -1911,7 +1917,7 @@ This is the step that `slot-coherence.md` §2.7 (PR 1842) leaves to this thread.
 So P_{Π⊗J} ≃ P_Π × |J|^⊔. Its hom-object at (x⃗ at levels j⃗; y at level j) is 𝓔_Π(x⃗; y) × ∏ₖ |J|(jₖ, j). When |J| is a poset, that is 𝓔_Π(x⃗; y) if every jₖ ≤ j, and empty otherwise.
 
 *Proof.*
-1. *The right-hand equivalence* is Higher Algebra 2.4.3.18 (with arXiv:2304.05796), with the fibre taken over BM for the typed P̂ of §41.1. It holds for every ∞-category C, so it holds at C = |J|. The hom formula is steps 2–4 of §41.1's proof with C in place of [1]. Those steps lower each cube colour to an initial level. For a poset with a least element they work verbatim. For Λ, whose minimal element r is the only one below both ends, they work too. For a general C the localisation at the e_K sends each cube colour to the colour (K, c) for any fixed object c, so the formula holds with the product of homs. (For the Proposition only the poset case is needed.)
+1. *The right-hand equivalence* is Higher Algebra 2.4.3.18 (with arXiv:2304.05796), with the fibre taken over BM for the typed P̂ of §41.1. It holds for every ∞-category C, so it holds at C = |J|. The hom formula is steps 2–4 of §41.1's proof with C in place of [1]. Being constant on □ is the pushout P̂ × C^⊔ ⊔_{□ × C^⊔} □. At a cube input this pushout takes the colimit over the possible levels of that input below the output level j, which is |C_{/j}|. That is contractible, because C_{/j} has a terminal object. So the hom-object is 𝓔_Π(x⃗; y) × ∏ₖ C(jₖ, j) for **every** ∞-category C. For weakly contractible C the pushout and the localisation agree, which covers every shape generated in §2.7, V = (0 → t ← 1) included.
 2. *Both sides send cell attachments in J to pullbacks.*
    - On the right, Fun(–, A) does, since |J| is the colimit of its cells in Cat_∞.
    - On the left, Π ⊗ J is defined generator by generator. So attaching a cell j to J adds exactly the generators (c, j), with the Leibniz boundary, and P_{Π⊗(J ∪ j)} is the pushout of P_{Π⊗J} and P_{Π⊗j} over P_{Π⊗∂j}. Then Alg_{(–)}(Q) turns that pushout into a pullback.

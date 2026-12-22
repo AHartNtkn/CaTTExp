@@ -369,7 +369,7 @@ Not checked:
 - uniqueness of the coalgebra map;
 - the other half of Lambek.
 
-### 9.6 Projections at conjugation evidence [argued 2026-12-22, "Verify the repaired inner interchange proof"; independent check requested]
+### 9.6 Projections at conjugation evidence [argued 2026-12-22, "Verify the repaired inner interchange proof"; checked 2026-12-22, CORRECT WITH FIXES G1–G4, `reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`]
 
 (S-conj) (spec §3.9) concludes Γ ⊢ t′ P by conj(c; e_c, e) from Γ ⊢ t P by e and a cylinder c : t ⇝ t′ all of whose cells are `inv`. (S-proj) then needs clause cells at t′. They cannot be new unrelated heads: the gluing has no value for those when P is proof-relevant (`reviews/kernel-soundness-39-6-and-trunc-filler-check-2026-12-22.md` §2). This section builds them as terms.
 

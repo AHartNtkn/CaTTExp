@@ -21,12 +21,15 @@
 -- adds that check to `LiftP`'s side condition (the equivalence with
 -- §4's equations is the analysis's exactness argument, on paper):
 --
---   bsideᴰ x y Δᶜ  =  LiftP.bsideᶜ x y Δᶜ  ∧  the closed argument
+--   bsideᴰ x y Δᶜ  =  LiftP.bsideᴱ x y Δᶜ  ∧  the closed argument
 --     telescope, opened, is a well-formed context, and the closed
 --     output, opened over it, is a well-formed type,
 --
--- decided by the kernel's checker (`CheckErased`), for formers with
--- declarations (m > 0). Formers without declarations are `LiftP`'s:
+-- decided by the kernel's checker (`CheckErased`), for formers whose
+-- index declares a head (a target t →_A t). `bsideᴱ` reads 𝕊's test on
+-- the erasure, since a declaration replaces the default heads the
+-- positional endpoint tests compare against (verification note §10a).
+-- Formers declaring no head (m = 0, or placeholders only) are `LiftP`'s:
 -- for them the analysis (§2, "Default instances") proves presupposition
 -- from the endpoint tests and index typing alone (paper). That needs
 -- the tests to compare closed terms; `LiftP` codes own entries, and the
@@ -119,16 +122,28 @@ module TowerWith (cside : L.Ctx → L.Ty → L.Tm → L.Tm → Bool) (mark : L.C
     R′ = L.opTy 0 (L.fresh 0 (L.len A)) R
     f = suc (szTel A + szTy R)
 
+  -- does the index declare a head (some target t →_A t, not only
+  -- placeholders)? Placeholder-only indices keep `LiftP`'s positional
+  -- test (review of PR 1689: otherwise padding a default index with a
+  -- placeholder would move it to the erasure-read test).
+  declares : Nat → Nat → L.Ctx → Bool
+  declares p m Δᶜ = go (LP.tgtList p m Δᶜ)
+    where
+    go : List (Maybe L.Tm) → Bool
+    go []             = false
+    go (just _ ∷ _)   = true
+    go (nothing ∷ ts) = go ts
+
   mutual
     -- level n's side condition
-    -- Without declarations (m = 0) the analysis's §2 proves that
+    -- Without declared heads (m = 0, or only placeholders) the analysis's §2 proves that
     -- `LiftP`'s endpoint tests and index typing suffice (paper), so the
-    -- guard is run only on formers with declarations. With declarations
+    -- guard is run only on formers that declare a head. With declared heads
     -- the endpoint tests against the default heads do not apply; 𝕊's
     -- test is read on the erasure (`bsideᴱ`, "check erasure before
     -- instantiating", analysis §2 item 3) and the guard decides the rest.
     sideAt : Nat → BL → Nat → L.Ctx → Bool
-    sideAt n x@(b , p , m) y Δᶜ = if m ==ℕ 0 then LP.bsideᶜ x y Δᶜ else (LP.bsideᴱ x y Δᶜ ∧ guardAt n x y Δᶜ)
+    sideAt n x@(b , p , m) y Δᶜ = if declares p m Δᶜ then (LP.bsideᴱ x y Δᶜ ∧ guardAt n x y Δᶜ) else LP.bsideᶜ x y Δᶜ
 
     -- the generic interface type-checks with level n - 1's checker
     guardAt : Nat → BL → Nat → L.Ctx → Bool
@@ -148,8 +163,13 @@ module TowerWith (cside : L.Ctx → L.Ty → L.Tm → L.Tm → Bool) (mark : L.C
   open import CaTTExp.Binder.Laws liftSigD using (BinderLaws)
 
   closed-headD : ∀ x → HeadAt x
-  closed-headD (b , p , zero)  y Δᶜ h = LP.closed-head (b , p , zero) y Δᶜ h
-  closed-headD (b , p , suc m) y Δᶜ h = LP.closed-headᴱ b p (suc m) y Δᶜ (∧-fst h)
+  closed-headD (b , p , m) y Δᶜ h = pick (declares p m Δᶜ) h
+    where
+    pick : (d : Bool) →
+      T (if d then (LP.bsideᴱ (b , p , m) y Δᶜ ∧ guardAt level (b , p , m) y Δᶜ) else LP.bsideᶜ (b , p , m) y Δᶜ) →
+      T (L.scTel? 0 Δᶜ) × T (L.scTel? 0 (bargsᶜ (b , p , m) y Δᶜ)) × T (L.scTy? 0 (bresᶜ (b , p , m) y Δᶜ))
+    pick true  h′ = LP.closed-headᴱ b p m y Δᶜ (∧-fst h′)
+    pick false h′ = LP.closed-head (b , p , m) y Δᶜ h′
 
   liftSigD-laws : BinderLaws
   liftSigD-laws = head-laws closed-headD

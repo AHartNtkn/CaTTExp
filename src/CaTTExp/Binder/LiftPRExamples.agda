@@ -9,7 +9,7 @@
 ------------------------------------------------------------------------
 -- Closed BREP (ledger S79, notes/catt-aesthetic-audit.md §3),
 -- checked on examples by the certified checker of the closed-binder
--- signature `liftSigP` (CaTTExp.Binder.Lift) built from BREP's
+-- signature `liftSigD` (CaTTExp.Binder.LiftPD) built from BREP's
 -- signature of CaTTExp.Binder.BrepExamples. Every statement is `refl`.
 --
 -- Checked:

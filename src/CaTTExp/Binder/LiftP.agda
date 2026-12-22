@@ -544,10 +544,10 @@ mutual
       useC (just t ∷ tg′)  = decl f
         where
         decl : BL → Maybe (L.Tm × TG)
-        decl (b , q , _) =
-          liftSubFrom tb p Oᶜ os d tg′ q σ >>= λ { (σ′ , tg″) →
-          if erTm tb (S.coh Γ A σ) S.==Tm reopenTm p (retarget t b y (dropLₛ q σ′))
-          then just (retarget t b y (dropLₛ q σ′) , tg″) else nothing }
+        decl (b , _ , _) =
+          liftSubFrom tb p Oᶜ os d tg′ q₀ σ >>= λ { (σ′ , tg″) →
+          if erTm tb (S.coh Γ A σ) S.==Tm reopenTm p (retarget t b y (dropLₛ q₀ σ′))
+          then just (retarget t b y (dropLₛ q₀ σ′) , tg″) else nothing }
     dec nothing =
       embTel Γ >>= λ Γ′ → embTy A >>= λ A′ → liftSub tb p Oᶜ os d tg σ >>= λ { (σ′ , tg′) → just (L.coh Γ′ A′ σ′ , tg′) }
   liftTm tb p Oᶜ os d tg (S.cst k)         = just (L.cst k , tg)

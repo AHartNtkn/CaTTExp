@@ -10,7 +10,7 @@
 -- Examples for CaTTExp.Binder.LiftForallCmp (ledger S79 (c′)): the
 -- ∀-comparison, its four composite cells and the Λ-clause, built by the
 -- one generic construction for three different pairs of closures, and
--- checked by `refl` with the certified checker of `liftSigP`.
+-- checked by `refl` with the certified checker of `liftSigD` (Binder/LiftPD).
 --
 --  1. LiftCompositeExamples' pair (∀(X, g : A → X, k : B → X).X over
 --     (A, B), B := A): the generic construction gives exactly the

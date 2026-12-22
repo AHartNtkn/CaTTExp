@@ -9,7 +9,7 @@
 ------------------------------------------------------------------------
 -- Closed FULL (ledger S79 (d), notes/catt-aesthetic-audit.md §3.6):
 -- the BREP + FULL signature of CaTTExp.Binder.FullExamples, made
--- closed by `liftSigP` (CaTTExp.Binder.Lift), checked by the certified
+-- closed by `liftSigD` (CaTTExp.Binder.LiftPD), checked by the certified
 -- checker of the closed signature with the mark judgment (MARK) +
 -- (FULL-mark) + head marks read through `unclose` (`markᶜ`,
 -- CaTTExp.Binder.LiftClose). Every statement is `refl`.

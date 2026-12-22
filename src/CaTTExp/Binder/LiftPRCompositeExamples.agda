@@ -10,7 +10,7 @@
 -- The comparison cells between close-then-substitute and
 -- substitute-then-close (ledger S79 (c), notes/catt-aesthetic-audit.md
 -- §3.3, §3.5), built and checked by the certified checkers of BREP and
--- of its closed-binder signature `liftSigP` (CaTTExp.Binder.Lift). Every
+-- of its closed-binder signature `liftSigD` (CaTTExp.Binder.LiftPD). Every
 -- statement is `refl`.
 --
 -- The instance. Over (A, B : ⋆) take the open ∀

@@ -33,7 +33,7 @@
 -- section).
 --
 -- Checked: the open terms are typed by BREP; closed (`closeIn`), they
--- are accepted by the checker of `liftSigP`, unclose gives back the
+-- are accepted by the checker of `liftSigD` (Binder/LiftPD), unclose gives back the
 -- open terms, and the closed types unclose to the open types.
 --
 -- At the end, a finding about S79 (b): closing does not preserve

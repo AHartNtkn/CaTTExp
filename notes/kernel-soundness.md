@@ -581,3 +581,19 @@ Route (B) matches the kernel's design, so it is the one to try first. **[open; o
 - (i) the monoidal coherence of nest, unit and swap (S40 thread);
 - (ii) invertibility at the apex, i.e. evidence through the relational interpretation, route (B) (this thread).
 The outbox prompt stays ready to send.
+
+## 29. Input (ii), invertibility at the apex: where it stands (2026-12-22)
+
+Answers from "Settle the kernel mark judgment" (relayed 2026-12-22):
+- **Evidence.** Invertibility can be carried as Inv-tower data. Theorem 9.5 (`mark-schemes.md` §9.5) holds in every model of the unmarked kernel, with towers of that model's cells, and a tower of derivable cells in 𝓕̂ is a Tow_Inv element (`Schemes/Tower.agda`, `Schemes/EvidenceCert.agda`). In X, a tower exists iff the cell is invertible (`marks-soundness.md` §6 Lemma T).
+- **No conservativity result is known** for the saturated judgment. Invertibility in free L-models is not even r.e. For cells produced by destructors, conservativity up to equivalence is plausible, because inverse packages are contractible as wholes (R1). For formers that quantify over admissible maps (FULL, SUB, marked limits), there is no argument.
+- **What §10 reads.** FULL reads the set S of points satisfying the readings (with R1 for repleteness). SUB reads invertibility at the levels in J plus the tail. Premises use only soundness. But the representing objects (E_FULL)/(E_SUB) of §10.6 must classify *every semantically admissible* map. In 𝓕̂ that includes maps that are invertible without being derivably inv, which is exactly the gap.
+
+**Analysis.** There are three ways to close (ii), and each meets a known obstruction.
+1. *Run Theorem R over 𝓕̂ with semantic marks.* Then the syntactic FULL, SUB and marked limits would have to classify all semantically invertible maps of 𝓕̂. They do not, since inv is not saturated and invertibility is not r.e.
+2. *Run Theorem R over the syntax with syntactic marks*, i.e. the syntactic span translation, so that every apex cell is a term and every leg cell is derivably inv. Over L this is blocked. The span translation is P-only as proved (spec §9.0 table, row 9.3), because relative coherence across objects fails in L (S37(e′)). (HR) itself is proved in every dimension (diagram-parametricity r6).
+3. *Saturate inv as a proof device* (route A of §28), then prove the marked kernel conservative over the saturated one for closed cells of ⟦Θ⟧. This is the open conjecture. The outbox prompt's question (1b) now asks it (PR 1442).
+
+**Restricting to graph points.** Theorem R uses only J-points built from graphs of *strong* model morphisms, and for rec_σ the structure cells are inv (INIT's conclusions). So route 2 needs only the span translation at **graph points**, not at arbitrary spans. The S37(e′) obstruction concerns general cylinders across objects. Whether it survives at tight graph cylinders (one leg an identity, the other a strong map) is the in-house question. **Next step here:** test the S37(e′) counterexample against a graph cylinder. If it does not apply, route 2 closes (ii) at graph points, with FULL's R-translation taking the conjunction of the marks at r and both ends (§21 item 1).
+
+**Status of input (ii): open, owned here.** In-house route 2 is restricted to graph points; route 3 is with the researchers via (1b).

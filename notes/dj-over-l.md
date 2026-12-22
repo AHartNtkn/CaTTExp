@@ -668,3 +668,23 @@ With (c), DESC-mix's pullback-cylinder form follows from (a′). The one remaini
 ### 16.4 Outbox (2026-12-22)
 
 The two remaining lemmas stalled in house. The cosieve-pushout hom lemma seems to need gluing over ⟦D¹⟧ for arbitrary maps, which no current rule gives. Under standards 11–12 the whole question went out as one general prompt: `conjectures/outbox/oriented-descent-without-straightening.md`. It asks whether all-map oriented descent is derivable from DESC, DJ and C1′ without straightening, or whether some model shows it is not. Its sub-steps are the cosieve-pushout lemma and C2. If an extra axiom is needed, a candidate is "every functor to ⟦D¹⟧ is exponentiable" (Ayala–Francis prove this for (∞,1)). The in-house attempt continues (owner: this thread).
+
+### 16.5 C2 in house: reduction to globes (2026-12-22, while the prompt is out)
+
+**C2.** For a cocartesian p : X → B, the comparison κ : X ⊗ ⟦D¹⟧ → pr*X = (B ⊗ ⟦D¹⟧) ×_B X is the localisation at the vertical mixed cells w ⊗ i, i.e. those with w over an identity of B.
+
+*Why X ⊗ ⟦D¹⟧ itself is not the answer.* X ⊗ ⟦D¹⟧ → B ⊗ ⟦D¹⟧ has the right fibres (X_b at both ends), but it fails CF-1. For vertical w : x → x′, the cell w ⊗ i is a non-invertible 2-cell between the two arrows (x, 0) → (x′, 1) over u_b. Lemma P would make Hom((x, 0), (x′, 1)) over u_b equivalent to X_b(x, x′), and there those two arrows are equal. So u_x is not cocartesian. Inverting exactly these cells is what C2 asserts. pr*X is the glued fibration of (X, X, 1_X) over B ⊗ ⟦D¹⟧, so by uniqueness of gluing C2 is equivalent to:
+- **(C2′)** the localisation X ⊗ ⟦D¹⟧[vertical⁻¹] is cocartesian over B ⊗ ⟦D¹⟧, with ends X and identity transport.
+
+*Reduction to globes, for finite B.*
+1. B is a finite pseudo colimit (μ = all) of its globes Dᵏ → B. Pullback of the cocartesian p along this presentation gives X ≃ colim X_σ, where X_σ := σ*X, by DESC-univ.
+2. ⊗ ⟦D¹⟧ preserves pseudo colimits in the first variable, since it is a left adjoint (to the lax cotensor). So X ⊗ ⟦D¹⟧ ≃ colim (X_σ ⊗ ⟦D¹⟧). Likewise pr*X ≃ colim pr_σ* X_σ, by DESC-univ along pr*X → B ⊗ ⟦D¹⟧ applied to the presentation B ⊗ ⟦D¹⟧ ≃ colim (Dᵏ ⊗ ⟦D¹⟧).
+3. Localisation commutes with these colimits, because a localisation is a pushout and pushouts commute with colimits. The vertical mixed cells of X are the images of those of the X_σ.
+4. So C2 for B reduces to C2 for B = Dᵏ, for all k. For k = 0 it is C1′ (X × ⟦D¹⟧ is X ⊗ ⟦D¹⟧ at all mixed cells, all of which are vertical).
+
+*Next case, k = 1.* By §15, X over ⟦D¹⟧ is the cartesian collage (X₀ × ⟦D¹⟧) ⊔ X₁ of t. Then X ⊗ ⟦D¹⟧ is ((X₀ × ⟦D¹⟧) ⊗ ⟦D¹⟧) ⊔ (X₁ ⊗ ⟦D¹⟧), and pr*X is ((X₀ × ⟦D¹⟧) ×_{D¹} (D¹ ⊗ D¹)) ⊔ (X₁ × ⟦D¹⟧). The claim becomes:
+- (X₀ × ⟦D¹⟧) ⊗ ⟦D¹⟧ localised at the mixed cells of X₀ with the second ⟦D¹⟧ is X₀ × (⟦D¹⟧ ⊗ ⟦D¹⟧).
+
+That is C1′ applied to (X₀ × ⟦D¹⟧) ⊗ ⟦D¹⟧. It needs the associativity of ⊗ against × (X₀ × D¹) ⊗ D¹ versus X₀ × (D¹ ⊗ D¹) after localisation, which is again of C1′ type. This looks provable; general k needs the same with Dᵏ in place of ⟦D¹⟧, by induction.
+
+*Status:* C2 is reduced to globes (finite B) and proved for k = 0. The k ≥ 1 cases reduce to a "C1′ with a cartesian factor" statement, (A × K) ⊗ W localised at A-mixed cells ≃ A × (K ⊗ W). That is the next in-house target. Infinite B would need a large DESC-univ, which the kernel does not have. Owner: this thread (S59).

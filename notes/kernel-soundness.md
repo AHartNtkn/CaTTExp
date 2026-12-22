@@ -821,7 +821,7 @@ One point to watch is "Choose once at each tuple … a body over a point variabl
 
 1. **Input (i):** coherent biclosed structure from the slot laws, and gap marks. Owner: S40 ("Settle chapter 8's multimap judgment").
 2. **INIT sources with cotensors and marked limits.** Either show a_M exists for them, or restrict C5⁺'s INIT to the response's grammar and check whether any kernel use needs the larger one. Owner: this thread.
-3. **INIT's lax-level clause** in Gl: a lax analogue of (8) under (PW). Owner: this thread.
+3. ~~**INIT's lax-level clause** in Gl.~~ **Closed (2026-12-22):** it is derived from strong INIT under (PW) (spec §9.3), so it adds no terms.
 4. **(LOC-fib)** in Gl by (4) and the companion's (1). Owner: this thread.
 5. **BREP / closed binders** in Gl: span translation (§§30–33.1) or the direct transpose. Owner: this thread.
 6. **FULL with finite marks:** invariance (INV) of the displayed test, or a gluing over non-saturated marked objects (`reviews/homotopy-canonicity-response-sections-1-3-6-2026-12-22.md` §3). The defect is in §33.1's formula too. Owner: this thread.
@@ -871,7 +871,7 @@ This is exactly what Gl's own formers give for the displayed source and target, 
 - The response's source grammar (⊗, ×, finite colimits) is no longer a restriction. Spec §9.3's full source grammar is covered: finite limits, colimits, ⊗ and × with fixed objects, and cotensors.
 - It also covers marked operations, where the §4 check found that K M is not a marked algebra.
 
-**Status:** in-house sketch, unchecked. It does not cover INIT's lax-level clause (§34.4 item 3).
+**Status:** in-house sketch, unchecked. The lax-level clause needs nothing separate (§34.4 item 3, closed).
 
 ## 35. FULL with finite marks (§34.4 item 6): two routes [in-house, 2026-12-22]
 

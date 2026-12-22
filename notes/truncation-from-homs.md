@@ -321,7 +321,7 @@ So if DESC^∘ is adopted, (T-hom-pt) can be replaced by (G-abs) and DESC^∘: P
 
 ## 9. The last two answers: a split-map rule, and the smallest case of (P) [2026-12-22]
 
-Filed as [finite](conjectures/answered/truncation-from-homs-at-points-finite-2026-12-22.md) and [cylinders](conjectures/answered/truncation-from-homs-at-points-cylinders-2026-12-22.md). An independent check of both is under way in "Check kernel derivations and research answers". The comparisons below are argued here and not checked.
+Filed as [finite](conjectures/answered/truncation-from-homs-at-points-finite-2026-12-22.md) and [cylinders](conjectures/answered/truncation-from-homs-at-points-cylinders-2026-12-22.md). Both are independently checked and correct (`reviews/truncation-finite-and-cylinders-check-2026-12-22.md`), and the check reaches the same choice of route. The merge of (INV-pt) with (FULL-mark) in §9.3 is argued here and not checked. The spec edits are drafted in `rule-replacements.md`.
 
 ### 9.1 The split-map rule (SPL)
 
@@ -350,7 +350,7 @@ So for detection ours are the more general rules: (SPL) detects split maps, whil
 - *Route 2 is the smallest if DESC^∘ is adopted for its own sake.* The reason to adopt it is duality (`kernel-duality.md`), not truncation. DESC^∘ is the mirror of rules that are already there, so it adds no new kind of rule, but it adds more rules than the one it removes.
 - *If DESC^∘ is not adopted, keep (T-hom-pt).*
 
-**Recommendation:** adopt DESC^∘ after an independent check of `kernel-duality.md`, and then make (T-hom-pt) a lemma. Do not add (SPL).
+**Recommendation:** adopt DESC^∘ after an independent check of `kernel-duality.md`, and then make (T-hom-pt) a lemma. Do not add (SPL). It is the fallback if DESC^∘ is not adopted and (T-hom-pt) has to go.
 
 ### 9.3 How far the cylinder result goes towards deriving (INV-pt)
 

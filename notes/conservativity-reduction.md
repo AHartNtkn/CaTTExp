@@ -107,9 +107,41 @@ A word over Δ is built from Δ's variables, identities, composition and whisker
 
 If Lemma CR holds, ≈ᵣ is conservative by Theorem R, without (GC\*) in general. So this is a provable surface that keeps the algebra.
 
+## 5″. Lemma CR and step (A) for ≈ᵣ (2026-12-22) [argued, unchecked]
+
+Throughout, w is a word over the ambient Γ, read as a tree: its internal nodes are compositions ∗ₖ, whiskerings and identities, and its leaves are *atoms*, the maximal subterms that are none of these. A **presentation** of w is (Δ, w̄, τ) with Δ pasting, w̄ a word over Δ and w̄[τ] = w. The nodes of w̄ form a **prefix** P of w's tree: a set of nodes closed under ancestors. Each leaf of w̄ is a variable of Δ, sent by τ to the subtree below it.
+
+**Lemma T (typability of a prefix).** A prefix P underlies a presentation iff at every composition node of P the two boundary prefixes agree. These are the prefixes of the shared boundary term that the two children induce, each computed leaf by leaf from P. The presentation is then unique up to renaming: take a fresh variable for each leaf, with boundary variables glued along the agreed boundary prefixes. The result is a pasting context, since it is a composite of disks along matching boundaries.
+*Sketch.* If the two boundary prefixes at a node differ, the composite over Δ needs a variable equal to a non-variable word, which no pasting context has. This is exactly the check's (α ▹ 1_f) ; (1_f ◃ β): the left child exposes t(α) ; 1_f, while the right child, cut at its leaf, offers a variable. Conversely, agreeing prefixes glue.
+
+**Lemma U (union).** If P₁ and P₂ underlie presentations, so does P₁ ∪ P₂.
+*Sketch.* The boundary prefix that a child induces is computed locally: each leaf contributes its own boundary, and a deeper cut at one leaf changes only that leaf's contribution. So the map from cuts to boundary prefixes preserves unions. At a composition node n of P₁ ∪ P₂, n lies in P₁ or in P₂, and in fact in both whenever either is cut below n, because prefixes contain ancestors. The two sides' boundary prefixes in the union are the unions of the sides' prefixes in P₁ and in P₂. These agree, because they agree in each Pᵢ where n ∈ Pᵢ. Where n ∉ Pⱼ, neither child is refined by Pⱼ, so Pⱼ contributes nothing below n. ∎
+
+**Lemma CR.** Any finite set of presentations of w has a common refinement: a presentation (Δ₃, w̄₃, τ₃) with word substitutions ρᵢ : Δᵢ → Δ₃ such that w̄ᵢ[ρᵢ] = w̄₃ and τ₃ ∘ ρᵢ = τᵢ.
+*Proof.* Take P₁ ∪ … ∪ P_n, which underlies a presentation by Lemma U. ρᵢ sends a leaf of P_i to the word of the union prefix below it. ∎
+
+**Paths live over one pasting context.**
+1. *Steps refine.* A step over Δ (A, U or D₀ at a position) stays a step after a word substitution ρ. Composites and whiskerings are preserved. U's pattern 1_t matches 1_{ρ(t)} for any t, and so do 1_{a ∗ b} = 1_a ∗ 1_b and D₀.
+2. *Steps push presentations forward.* A step from w̄ to w̄′ over Δ presents w′ = w̄′[τ] over the same Δ.
+3. *A path over one context.* Let w = w₀ → w₁ → … → w_m be a path of (P)-steps, each with its own presentation. By induction along the path, take at w_j the common refinement (Lemma CR) of the pushed-forward presentation and the next step's. Then refine the earlier steps along ρ by item 1. After m steps the whole path lies over one pasting Δ.
+4. *Two paths.* For two paths with the same ends, apply Lemma CR at w to their starting presentations, and redo item 3 for both from that common start. Joins between the ends' presentations are refinements again.
+
+**Corollary (contractibility for ≈ᵣ on words).** Any two parallel cells built from (P)-step comparisons between words over any Γ are joined, in every dimension. By the above they are σ-instances of cells over one pasting context Δ with identity 𝔉-image that use every variable, and the coherence rule joins those there. *Clause (ii-P)* is the same: its instances are coherences over a pasting context, and refinement substitutes into them.
+
+**Step (A) for ≈ᵣ (sketch).** Paths may also change a head atom h[σ] into h[σ′], by the action cell h̃[C]. Abstract each head atom as a variable of Γ⁺, and each action cell as an `inv` cylinder variable between two such variables.
+- A path is then a path of (P)-steps over Γ⁺, interleaved with replacements of a leaf v by v′ along a cylinder variable.
+- A (P)-step and a replacement at different leaves commute. The square is the naturality filler of the step's comparison, a coherence over Δ, along the cylinder at that leaf (Lemma F, `mark-schemes.md` §9.6). It lives over Δ with an `inv` cylinder attached at one leaf.
+- Contractibility over such a context: adding a pair (v′, cylinder) marked `inv` is a contraction of the free algebra onto that of Δ. This is the method of `r222-full-kernel.md` §3.5, checked there for cones. So the fibre of cells with given ends is contractible.
+- Two cylinder variables between the same pair, coming from two argument comparisons C and C′, are joined by h̃ applied to the join of C and C′, by (C4). Composites are joined by (C3).
+- (DES) enters as the composite of its lifts, unique by r6 (b).
+
+*To be written out:* the contraction for several attached cylinders at once, and at cylinders whose ends have different boundaries (σ ≈ σ′ moving the leaf's type). These follow the same induction on dimension as §3.5, with the leaves in place of the diagram's variables.
+
+**Status.** If Lemmas T and U hold as sketched, ≈ᵣ has a contractible family of step-generated comparisons in every context. With step (A) and C (§5′), Theorem R then gives **conservativity of ≈ᵣ over T for 𝒦**, without the general (GC\*). The weakest points are Lemma T's converse (that gluing along agreed prefixes gives a pasting context in the Gray sense, whiskerings included) and the multi-cylinder contraction in (A).
+
 ## 6. What is left
 
-- Lemma CR for ≈ᵣ (§5′), and with it a conservative surface that keeps monoids and monads.
+- Lemmas T and U and the multi-cylinder contraction of step (A) (§5″); with them, ≈ᵣ is conservative.
 - (GC\*) in general: condition 3 for L* on pure terms. This is Rice's open question for a Gray kernel with D₀, and r6 asks it.
 - Step (A) with `inv` action variables (§3).
 - C: closure of 𝒮 under P, Tr_n and the Desc^μ terms.

@@ -105,7 +105,7 @@ Chapter 5 has no rules of its own. Its algorithms produce derivations.
 
 ## 2. Gaps
 
-*Taken 2026-12-22 by "Prove the whole kernel sound":* G5 → `kernel-soundness.md` §51 (Theorem K for the kernel on main, with assumptions A1–A5); G3 gluing side → §52; G2 → row 54 for (PROP), rows 6, 14, 33 updated; G1 → §46.3 step 2, `mark-schemes.md` item 8, `theorem-r-proof.md` P10a; §3's rows deleted or reduced; §4's withdrawn citation in §40.1 fixed. G11: read in `reviews/g11-small-steps-reading-2026-12-22.md` (items 1, 3–5 hold; §13 rewritten, its reading owed; (T-graph)/(T-loc) already had a reading).
+*Taken 2026-12-22 by "Prove the whole kernel sound":* G5 → `kernel-soundness.md` §51 (Theorem K for the kernel on main, with assumptions A1–A5); G3 gluing side → §52; G2 → row 54 for (PROP), rows 6, 14, 33 updated; G1 → §46.3 step 2, `mark-schemes.md` item 8, `theorem-r-proof.md` P10a; §3's rows deleted or reduced; §4's withdrawn citation in §40.1 fixed. G8: closed by PR 2409 with S1–S3 applied (spec §3.9 parameter condition, kernel sheet, `mark-schemes.md` §9.5 setting and item 6′, `ks` §§39.4, 45, 51). G11: read in `reviews/g11-small-steps-reading-2026-12-22.md` (items 1, 3–5 hold; §13 rewritten, its reading owed; (T-graph)/(T-loc) already had a reading).
 
 No gap below is a known unsoundness. Ordered by weight.
 

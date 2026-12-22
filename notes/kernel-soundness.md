@@ -1575,7 +1575,7 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 - *(opq-mark):* neutral in the syntax. The C5⁺ corollary is stated for unfolded terms, and a model interprets o as its body. No cell joins o[σ] to its body.
 - *Computed* (evidence at a ∀-clause is defined as the recipe's natural section, `mark-schemes.md` Theorem 9.5′ item 9):
   - (S-coh′) and coherence cases: nat is a coherence comparison.
-  - Closure and entailment certificates: nat is the certificate's recipe applied to d (Theorem 9.5′ item 6′).
+  - Closure and entailment certificates: these conclude only schemes without ∀-parameters (`mark-schemes.md` §9.2), so they have no ∀-instance of their own. Where a recipe uses a ∀-instance, its nat is the natural section of Theorem 9.5′ item 6′ (by finality over the core of the template's generic context, S2 of PR 2409), as in §46.4.
   - conj(c; e_c, e): the pasting described in the table row.
   - (DES) forms inv(…), dinv, dλ and dρ: inverse data, unique up to contractible choice.
   - Trunc fillers fill_C and ctr: unique up to contractible choice.
@@ -2262,6 +2262,9 @@ The defect, found while encoding DESC in Rocq: Fib(X) was an infinite context, b
 
 **Open.** An independent check, by "Review the Rocq port". Also: whether (S-∀-nat) is needed for `cc` and `dist`, which have ∀-clauses over generic `dist` cells. They are properties, so nat is trivial there.
 
+
+**The parameter condition S1 at `cocart`** (PR 2409). (CF-wh) is dist-pres, a ∀-clause whose parameter is marked dist, and dist is read from the same declaration's evidence. That is a name of the declaration in a parameter context, which S1 forbids in general. It is fine here because dist uses only ε^♮, which comes from the ∃-clauses: form the towers without (CF-wh), define dist from ε^♮, and then impose (CF-wh) as a property of those towers. So `cocart` and `cart` are a two-stage declaration, each stage satisfying S1.
+
 ## 46. Tower-sourced `inv` in C: a counterexample to (S-conj), the rules it reaches, and the gluing case for (CYL-ind) [in-house, 2026-12-22, argument level, unchecked]
 
 Asked by the recheck of (CYL-ind) (`reviews/cyl-ind-recheck-2026-12-22.md` §3) and by the coordinator. Ledger E30.
@@ -2586,7 +2589,7 @@ This replaces §1's table and §17's hypotheses as the statement of record. The 
 **Assumptions** (each is a ledger item with an owner; none is a known unsoundness):
 - **A1, the cell match** (G6): DESC_{k+1}, (DESC-cc) and (LIFT-inv) at DESC use that the kernel's componentwise k-cells of Fib(S) and Desc^μ are the higher cells of the cited mapping objects. *Now argued* in `desc-cell-match.md` (PR 2389; §40.1 (G-e)), unread. It rests on the vertical cotensor lemma of the lax-straightening answer (round 1, Response 2), whose induction above degree one is followed but not checked. At a partial μ the kernel's cells of Fib(S) are cc cells by definition, so Part 1 there needs no match.
 - **A2, (E_FULL) in C and in 𝒱^J** (G4): `kernel-coverage.md` §5 proves it, unread.
-- **A3, Theorem 9.5′ items 3′ and 6′** (G8): (S-∀) at computed evidence and certificates in the natural reading. Unread.
+- **A3, the parameter condition S1** (G8): Theorem 9.5′ items 3′ and 6′ are read and right (`reviews/mark-schemes-9-5-prime-items-3-6-check-2026-12-22.md`, PR 2409) once no scheme marks its own ∀-parameters, which spec §3.9 now requires (with `cocart` as a two-stage declaration, §45). So A3 is that syntactic condition, checked by the kernel, not an unread proof.
 - **A4, the k-core inputs** (G10): `k-core-inputs.md` and the K1–K3 repairs of `k-core-theorem.md`, on which T_k, (O-colim) over an object, and (O-init-g) rest.
 - **A5, Theorem R in its relative form in Gl** (§47.1), resting on Gr_n and P10a/P10b (rev. 4, second-read in PR 2355) and on A2 for FULL.
 

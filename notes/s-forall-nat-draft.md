@@ -150,3 +150,4 @@ ind at o's name gives o's action along every `inv` cylinder without reading b. F
 - Whether conversion needs a second introduction rule for ≈_c (§5.1).
 - Uniqueness of (DES) inverses for user property schemes, which "property schemes need no comparison" rests on.
 - Whether C2 can be dropped from the side condition, since the soundness check's (Core) table lists gap marks as argued natural on cores.
+- *Not taken:* a mark `uinv` for cells that are `inv` without towers. It is not sound in C as proposed, and fails transport along D (`reviews/cyl-ind-uinv-check-2026-12-22.md`).

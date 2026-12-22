@@ -57,3 +57,44 @@ I did not reread the unchanged parts in full, and I do not claim that Q1 is true
 - The prompt asks that a property scheme be a property *derivably in T*, and the spec asks it only in the semantics. The prompt's T is therefore a little smaller. This is deliberate.
 
 **Fix made.** "π and inst are primitive only at neutral evidence" now begins "For a user scheme". For `inv` the destructors are primitive at any cell with the mark, as (DES) says.
+
+## 6. Third reading, with (FIB-tr) added (PR 2015)
+
+*Thread "Rewrite the kernel summary sheet", 2026-12-22. By hand. Only what changed since §5.*
+
+**Verdict: not ready to send.** The new rule agrees with spec §9.2, and the direction of (tr-map) is right. But the cells of (tr-ps), (tr-nat) and (tr-comp) are chosen separately, and no rule relates them. This is a defect of the kernel rule, not of the prompt's wording. It does not affect soundness.
+
+**One explicit pair.** Take c = 1_{c₀}. There are two cells tr_{1_{c₀}} ⇒ 1 on c₀*E:
+- υ, chosen by (tr-comp);
+- d, which is (tr-ps) at the degenerate ĉ, followed by the target of ε^♮ at the degenerate arrow 1_e.
+
+*They are independent (argued).* Read tr and its cells as in `kernel-soundness.md` §43.3, with every cell the canonical one, so that υ and d are joined. Choose one value (X, E) for which the identity map of E over X has a nontrivial automorphism a, for instance X = ⊤ and E = Bℤ. At this (X, E) only, replace υ by υ followed by c₀*a, for every c₀. No other clause of (FIB-tr) mentions υ, so all of them still hold. The new υ is still `inv`, and it is still natural in c₀. Now υ⁻ˡ ; d is a nontrivial loop, so no term of the rules joins υ to d. What is not checked is that every other former of T tolerates a change at one value of E.
+
+**Other pairs that no rule relates.**
+
+| First cell | Second cell |
+|---|---|
+| (tr-nat) at h₁ ; h₂ | (tr-nat) at h₂, then at h₁ |
+| (tr-nat) at the identity of B or of X | the identity |
+| (tr-nat) in B, then in X | the same in the other order |
+| (tr-comp) at c ; 1 | υ whiskered with tr_c, along the unit coherence |
+| (tr-comp) at (c ; c′) ; c″ | (tr-comp) at c ; (c′ ; c″), along the associativity coherence |
+| (tr-comp) pulled back along h | (tr-comp) at c ▹ h and c′ ▹ h, through (tr-nat) |
+| (tr-ps) at c ▹ h | (tr-ps) at c pulled back, through (tr-nat) |
+| (tr-comp) for pseudo c, c′ | the composite of lifts, through (tr-ps) |
+
+**What this does to the prompt.**
+- Item 9 lists a separately chosen comparison without a triangle as a pitfall that T avoids, and says that every naturality cell is derived from a lift. Both are false for (FIB-tr).
+- §3 says that (FIB-tr) is congruent and that (tr-nat), (tr-comp) and (tr-map) give its action. They give no action for the chosen cells themselves: nothing joins υ at c₀ to υ at c₀ ; 1. (FU) for (FIB-tr), in Q2 (iii), cannot hold for the package of these cells.
+- Two earlier versions of Q1 were false because of a pair of this kind (`../archive/reviews/semistrict-surface-heads-r6-collapse-test-2026-12-22.md` §3). I have not built the counterexample to Q1 here. In r6 the index was a binder body, which no substitution reaches. Here it is a term, so the argument does not carry over word for word.
+
+**Repairs.**
+- **(a) A universal property.** Give tr_c together with one lax cell over c, from the projection c₀*E → E to tr_c followed by the projection c₁*E → E. Add one lifting rule: cells out of tr_c over B correspond to lax cells over c out of c₀*E, with a comparison, for arbitrary parallel pairs. This is form (F) of `../chosen-cells.md`. Then (tr-ps), (tr-nat), (tr-comp) and (tr-map) are lifts, and two lifts with one boundary are joined by a lift. Its soundness over B ⊗ ⟦D¹⟧ must be checked. This is the repair I recommend.
+- **(b) The equivalence itself.** State Fib(B ⊗ ⟦D¹⟧) ≃ triples (E₀, E₁, E₀ → E₁) as a lifting rule. The kernel would need fibrations over a Gray cylinder as input.
+- **(c) Coherence clauses.** Add a clause for each pair above. This does not end, because each new clause is again a chosen cell one dimension up.
+
+**Next to the independent check** (`fib-tr-check-2026-12-22.md`). That check finds the rule sound, and finds that tr_1 ≅ 1 also follows from (tr-ps). It calls this redundancy harmless. It is harmless for soundness, but it is the pair υ, d above, so it is not harmless for conservativity. The clause (tr-cell) which that check proposes for row 47 is one more chosen cell. If it is added as a clause, it needs the same treatment. Under repair (a) it should be derived as well, because the lift determines tr_c on cells of B.
+
+**The gluing item (G), as changed by PR 2020.** The new text is consistent with Q2 (iv). It used the undefined name "HSS", which is now replaced by a reference to item 3. I did not recheck the argument for (G) itself.
+
+The rule and its repair are ledger item E25.

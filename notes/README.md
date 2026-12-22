@@ -104,7 +104,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
 - [truncation-descent-derivation.md](truncation-descent-derivation.md): descent along truncations (DESC-tr) from finite descent and INIT (checked).
 - `k-core-closure.md`: closure of the k-test under pseudo pushouts without SUB's tail (S64(c⁗)(ix)); proved for k = 1 only, its word quotient fails (`reviews/k-core-closure-check-2026-12-22.md`); k = 2 is proved by gluing marked commas, and closure at k is reduced to the (k − 1)-core (`reviews/k-core-closure-k2-check-and-rel-2026-12-22.md`)
-- `k-core-theorem.md`: the k-core T_k(Y) as a term, for every k ≥ 2: monic, `grpd_k`, with its lifting rule. One induction with (EQ-pt), without SUB (S90; argument level, not yet independently checked)
+- `k-core-theorem.md`: the k-core T_k(Y) as a term, for every k ≥ 2: monic, `grpd_k`, with its lifting rule. One induction with (EQ-pt), without SUB (S90; argument level, checked, fixes applied)
 - `k-core-by-homs.md`: the k-core term's lifting rule and density of globes, one question given closure and monicity (S64(c⁗)(ix); checked, with corrections, in `reviews/k-core-density-check-2026-12-22.md` and `reviews/density-infinity-one-check-2026-12-22.md`)
 - `low-cores-higher-cuts.md`: every p-low core has a finite term with its lifting rule (sketch, S64(c⁗)(ix))
 - [universe-cost.md](universe-cost.md): what "no universes" costs.

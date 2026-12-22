@@ -65,8 +65,53 @@ restricts on K₀ to the same composite for K₀. For K₀ = S⁰ ⊂ E¹ = K th
 
 all relative to S⁰. Tensoring with L₁ and L₂ preserves equivalences. Uniqueness up to contractible choice holds because E¹ is contractible relative to its endpoints.
 
+## 3.2 The kernel statement of (CEN)
+
+**Cells at a gap, in the kernel.** A cell at gap g of a multimap type (L ▸ Z), with L = L₁ L₂ and |L₁| = g, is a multimap
+
+  θ : (L₁, ⟦D¹⟧, L₂ ▸ Z),
+
+with faces ∂₀θ, ∂₁θ : (L ▸ Z), the restrictions along the endpoints of ⟦D¹⟧. It is `inv` when it carries the `inv` mark, which by the evidence layer means that it extends along D¹ → E¹. A k-cell at gap g is a multimap with ⟦Dᵏ⟧ at g. It is *fully invertible* when it and every cell of its boundary are `inv`.
+
+**The rule.** (CEN) is a form of (SLOT-coh). Its contexts are planar contexts Π (§2.2) that may also contain fully invertible time-slot cells: entries θ : (L₁, ⟦Dᵏ⟧, L₂ ▸ Z), marked `inv`, whose faces are terms over the earlier entries.
+
+The device is F_mm(Π) with one extra colour E, made **central** and **contractible relative to its endpoints**:
+- A time-slot cell at gap g has image (⟦∂₀θ⟧, ⟦∂₁θ⟧, g).
+- The gap is forgotten: centrality identifies E at all positions.
+- Contractibility identifies all fully invertible cells with the same faces.
+
+  SC_cen(Π, A) :⟺
+  - Π's node part passes a base test of §§2.2–2.6;
+  - A is a fully invertible time-slot cell at some gap g′, or a higher cell between such cells;
+  - the faces of A have the same images as the faces of some entry θ of Π, at any gap; at higher levels, the lowest faces;
+  - A's heads are allowed;
+  - fullness holds as in §2.6.
+
+Every (CEN) head is `inv`, and two (CEN) heads with the same boundary are joined by a (CEN) head one dimension up, so this is (K).
+
+**Instances.**
+- gt_{g,g′}(θ) for every θ and every pair of gaps, together with its inverse laws and its composites.
+- β₂ := gt_{|Φ|, |Φ|+1}(β₁) for the right residual. The coordinator's "tie" β₂ ≅ gt(β₁) is then the identity, so there is no second chosen cell.
+- The cells that (GT) needs at every object A.
+
+**Refused.** A directed cell, or a cell whose boundary has a directed cell: moving it would move a directed boundary (spec §8.3, B = C = D¹). Also refused is a time-slot cell whose faces are not the faces of a given fully invertible entry, so (CEN) gives no new paths between faces.
+
+**Soundness.**
+- Let θ be an entry. By the mark, it factors through L₁ ⊗ E¹ ⊗ L₂ relative to S⁰.
+- By (Q) relative to S⁰ (§3.1), L₁ ⊗ E¹ ⊗ L₂ ≃ L₁' ⊗ E¹ ⊗ L₂' relative to S⁰, for any other split L₁' L₂' = L₁ L₂. So θ gives a fully invertible cell at g′ with the same faces. The choice is contractible, because E¹ is contractible relative to S⁰.
+- A head whose faces are those of an entry is interpreted by this transport. Higher heads are fillers in contractible spaces.
+- For a cell Dᵏ with k ≥ 2, the same argument goes through using E^k := the walking fully invertible k-cell, which is contractible relative to its boundary sphere.
+- The node part is §2.6's Theorem A. ∎
+
+**Consequences** (from `reviews/gap-transport-check-2026-12-22.md` §4):
+- η for the right residual uses β₁.
+- The pair row with R = (W) uses β₂ = gt(β₁).
+- (a′) follows from (GT) together with both β's, so (a′) becomes a theorem. Spec §8.0 item 3 could then list it as derived.
+
+**Status.** Argument level, not yet reviewed. It is not adopted in the spec: adopting it would retire (a′) as a primitive, so it waits for an independent check. There is no Agda, because of the move to Rocq.
+
 ## 4. What is left
 
 - **(Q):** proved (§3.1). The outbox prompt is withdrawn unsent.
-- **The kernel statement of (CEN) as a (SLOT-coh) form.** Its device is F_mm with central contractible colours, and its soundness needs (Q) and the central-colour analogue of §2.6 (T0). Owner: this thread.
+- **The kernel statement of (CEN)** is in §3.2. It needs an independent check before it is adopted in the spec and (a′) is retired. Owner: this thread.
 - **If (Q) fails:** keep β at both gaps, with the tie β₂ ≅ gt(β₁) stated as a coherence only where gt is defined. Or move the pair-row derivation so that it uses β₁ only.

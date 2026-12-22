@@ -107,3 +107,31 @@ Example conj_wrong_type :
   check_row kernel_names plain_kit there delta
     {| subject := var 2; claim := ps_mark; witness := g_conj (arr star (var 1) (var 0)) true (var 4) (var 3); fuel := 1 |} = false.
 Proof. vm_compute. reflexivity. Qed.
+
+(* ps by inv(e) (spec §3.7, (INV⇒PS) at evidence): a 2-cell that is inv by a
+   certificate is ps, with no row of its own, because the kernel applies
+   (INV⇒PS) to the joined verdict, evidence included.
+   (a b : ⋆) (f g : a → b) (x : f ⇒ g) (y : g ⇒ f) (l : y ; x ⇒ 1)^inv (r : x ; y ⇒ 1)^inv *)
+Definition cell_type : Ty K := arr (arr star (var 0) (var 1)) (var 2) (var 3).
+Definition sigma : Ctx K :=
+  extend (extend (extend (extend (extend (extend (extend (extend empty star) star)
+    (arr star (var 0) (var 1))) (arr star (var 0) (var 1)))
+    cell_type) (arr (arr star (var 0) (var 1)) (var 3) (var 2)))
+    (left_type (arr star (var 0) (var 1)) (var 2) (var 3) (var 5) (var 4)))
+    (right_type (arr star (var 0) (var 1)) (var 2) (var 3) (var 4) (var 5)).
+Definition sigma_world := kernel_world [(6, inv); (7, inv)] sigma.
+Definition cell_row : row K :=
+  {| subject := var 4; claim := inv; witness := g_intro cell_type (var 5) (var 5) (var 6) (var 7); fuel := 1 |}.
+
+Example sigma_checks : check_ctx kernel_names plain_kit (premises_ok kernel_names plain_kit false 1) sigma_world sigma = true.
+Proof. vm_compute. reflexivity. Qed.
+Example cell_row_accepted : check_row kernel_names plain_kit sigma_world sigma cell_row = true.
+Proof. vm_compute. reflexivity. Qed.
+Example ps_by_inv_evidence :
+  jps (kernel_judge kernel_names (cert_kit kernel_names primitive_kit [cell_row]) sigma_world sigma (var 4)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example not_ps_without : jps (kernel_judge kernel_names plain_kit sigma_world sigma (var 4)) = false.
+Proof. vm_compute. reflexivity. Qed.
+(* hd(x) = 0 in gamma: inv by evidence, and not ps. *)
+Example no_ps_at_hd0 : jps (kernel_judge kernel_names certified here gamma (var 2)) = false.
+Proof. vm_compute. reflexivity. Qed.

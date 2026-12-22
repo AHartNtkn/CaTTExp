@@ -32,6 +32,66 @@ That is a sound strategy. It avoids a two-variable straightening for (∞,ω)-ca
 
 The Python file checks one-object idempotent monoids up to n = 3 and interval retractions of small posets. It is a sanity check of the bookkeeping only.
 
+## 1A. C1–C2 closed: check of `coll-ambient-homs.md` (PR 2327) and a second proof (added 2026-12-22)
+
+**Verdict on `coll-ambient-homs.md`: CORRECT WITH ONE FIX (orientation), plus two precisions.**
+
+*The fix: the pattern of legs alternates; it does not recur unchanged.* Lemma H's computation is right for the orientation it fixes in §1, θ : a′ ∘ σ ⇒ τ ∘ a. That orientation is the opposite of the response's: "a square from p to p′ over (a, b) has comparison b p ⇒ p′ a". It also conflicts with item 7's variance, which is a fact and not a convention.
+- D → L is cartesian. By (CF-hom) taken through coop, its fibred homs over Hom_L must be **cocartesian**.
+- Under the note's orientation, the first comma of D′ consists of cells φ′u ⇒ p′₀κ. So D′ → L′ is cartesian, by precomposition, which is the wrong variance.
+- Under the response's orientation, the hom is the **mirror** double comma D^∨. Its cells are p′₀κ ⇒ φ′u, from K into the left side, and ψ′w ⇒ p′₁κ, from the right side into K. D^∨ → L′ is cocartesian, as item 7 requires. The hom of D^∨ is D again.
+
+So the pattern recurs with period 2. The note's remark "the other convention reverses every θ below uniformly, and nothing else changes" is not right: reversing θ exchanges the roles of the two sides at each level.
+
+*Repair.* State Lemma H for D and D^∨, with D ↦ D^∨ ↦ D. Run Proposition P over both forms, and check the level-1 case for D^∨ too. That case is the same whiskering check with the comparison cells reversed, where the projection to the left side is cocartesian. With this, Lemma H and Proposition P hold.
+
+*Precisions.*
+- (i) ν′ in the step is not "ν on homs". It is ν on homs whiskered by a and b′, so that ν′ lies over p′ = (p₀(–) ∘ a, b′ ∘ p₁(–)).
+- (ii) The identification of E's restriction to homs with the extension map E′ is a coherence of the bimodule's two actions on homs. It is stated, not argued.
+
+*Freeness only at the top.* Confirmed. Proposition P uses only preservation at each level, and freeness ((3) of the response) is used once, at level 0. The proof below confirms this independently: it uses no freeness at all for preservation.
+
+### A second proof, independent of orientation (Lemma C)
+
+This proof works with single commas and maps induced by cospans. It needs neither the identification E|_homs = E′ nor a level-1 bimodule check.
+
+Ambient inputs:
+- (h) The hom of a lax comma F ↓ G between two points is the lax comma of the two whiskering functors into the hom of C, naturally in morphisms of cospans, and in families over any P, as (CF-hom) requires. The legs are exchanged or not according to the orientation. Lemma C is stated for both slots, so the orientation does not matter.
+- (u) At level 1, an arrow of F ↓ G is universal over the source leg A, that is cartesian, exactly when its B-component and its comparison cell are invertible. Dually for the target leg.
+- (n) The naturality cell of a lax transformation at an invertible cell is invertible.
+
+**Lemma C.** Let F : A → C, G : B → C, F′ : A′ → C′, G′ : B′ → C′, and u : A → A′, v : B → B′, w : C → C′. Let φ : wF ≅ F′u be **invertible**, and let τ : wG ⇒ G′v be **any** lax cell of 𝒦(B, C′). Then the induced map
+```
+Φ : F ↓ G → F′ ↓ G′,    (a, σ, b) ↦ (ua, τ_b ∘ wσ ∘ φ_a⁻¹, vb)
+```
+over u × v preserves the universal cells over A at every level of (CF-hom). The same holds with the slots exchanged: invertible comparison on the B-leg and any comparison on the A-leg gives preservation over B.
+
+*Proof,* by induction on the level, for all data at once.
+- *Level 1.* A universal arrow over A has invertible B-component β and invertible comparison, by (u). Its image has B-component vβ, which is invertible. Its comparison is pasted from the given comparison, φ and its inverse, and the naturality cell of τ at β, which is invertible by (n). So the image is universal, by (u).
+- *Step.* By (h), the fibred hom of F ↓ G at two points is a comma P₁ ↓ P₂ of whiskering functors (with legs in either order). The fibred hom of the target is P′₁ ↓ P′₂, and Φ on homs is the map induced by a morphism of hom-cospans (v_*, u_*, W), where W(ζ) = τ_{b′} ∘ wζ ∘ φ_a⁻¹. On the A-leg the comparison W ∘ P₂ ≅ P′₂ ∘ u_* is invertible: it is built from associators and the naturality of the invertible φ. On the B-leg the comparison is τ's naturality cell at β, natural in β: a lax cell. The fibration to project on at this level is the one over Hom_A, in whichever slot (h) puts it. So the hom-level map is again of the form of Lemma C, with the invertible comparison on the projected leg. Apply the hypothesis. ∎
+
+**C1 from Lemma C.** D(K) has two presentations as a single comma, both equivalent to the limit L ×_L [I, L] ×_L K ×_R [I, R] ×_R R:
+- D(K) = 1_L ↓ (x π″), with K″ := y ↓ 1_R;
+- D(K) = (y π′) ↓ 1_R, with K′ := 1_L ↓ x.
+
+Take E = f ↓ g, the restriction of H(N), and the generator Φ₀, a cell f x ⇒ g y of 𝒦(K, A). The extension (l, a, k, b, r) ↦ g(b) ∘ Φ₀(k) ∘ f(a) is, in the two presentations:
+- in the first, the map of Lemma C with u = 1_L, w = f, φ = 1 (invertible, on the L-leg) and τ = (g ∗ λ_{K″}) ∘ (Φ₀ ∗ π″) on the K″-leg. So it preserves the cartesian cells over L at every level.
+- in the second, the map with invertible (identity) comparison on the R-leg and Φ₁'s cell on the K′-leg. So it preserves the cocartesian cells over R at every level.
+
+The two formulas agree up to the associator, so the one map preserves both structures. It restricts to Φ₁ on K′ (b = 1), since the inclusion K′ → D(K) is induced by a cospan morphism with identity comparisons and so preserves by Lemma C. So by item 8's uniqueness it is the free cocartesian extension of Φ₁.
+
+Hence (3) follows. Every family map gives a both-preserving extension, and every both-preserving map restricts to a cart-preserving map on K′, hence equals the extension of its restriction to K.
+
+**C2.** Take the collage of FK, f = ι_L, g = ι_R and Φ₀ the generator inclusion. This is the same argument, so D(K) → H(FK) preserves both structures at every level.
+
+**Comparison.** Both proofs are right after the fix above.
+- Lemma C is the stronger statement. It covers any map of commas induced by a cospan morphism with an invertible comparison on the projected leg. It is insensitive to the orientation of the lax square, and its base case is (n) alone.
+- Proposition P is specific to the extension map, and needs the two precisions above.
+
+I recommend citing Lemma C for C1–C2, with `coll-ambient-homs.md` as the D-specific computation once its orientation is repaired.
+
+**Status of §2 of the collage answer:** a proof in every dimension at argument level. It rests on the ambient inputs (h), (u) and (n), on C3 (the bimodule–collage identification, Haugseng's Δ^op_{/[1]}) and on C4 (monadicity for the resolution). Those two are citations, not gaps. With these, (COLL) in the ambient is argued in every dimension and can be cited in `collage-rule.md` §2 as an independent soundness route.
+
 ## 2. Crossings: pushouts on crossing objects
 
 - **§1, (A).** j_! is right: R → D is a cosieve with full fibre, because I has no non-identity cells over 1. P[b] restricts to P|_L and K. The inverse uses the free property of x ↓ D and the restriction of freeness to L.

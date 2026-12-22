@@ -101,7 +101,7 @@ The clause-by-clause comparisons are not data. They are derived from refl by (CY
 
 At each entry marked by a proof-relevant scheme, a cylinder carries such a comparison. Property schemes need none, and being a property is syntactic: a property certificate, with proof-relevant as the default.
 
-**Owed.** Whether conversion needs a second way to build q from clause-by-clause data, for example to compare two (S-coh′) choices. As far as I can see it does not, because ≈'s cylinders are (S-coh′) coherences at fixed evidence. This still has to be checked.
+**Answered 2026-12-22 (`cylinder-induction.md` §5, argued, unchecked): it does.** Clause (ii) relates coherences with different heads, and their (S-coh′) evidence for a proof-relevant scheme is then two different pieces. With refl only, round 1's example still refutes conservativity. The rule (≈-intro) with (≈-β) closes it. The judgment is also needed at every level (§1 there). *Earlier text:* Whether conversion needs a second way to build q from clause-by-clause data, for example to compare two (S-coh′) choices. As far as I can see it does not, because ≈'s cylinders are (S-coh′) coherences at fixed evidence. This still has to be checked.
 
 ### 5.2 The rule
 
@@ -147,6 +147,6 @@ ind at o's name gives o's action along every `inv` cylinder without reading b. F
 
 - The gluing case for ind, which is overturn condition (i), building on §1 of the soundness check.
 - (Core) for the two weakest formers: BREP with an open body, and ∀-clauses and certificates.
-- Whether conversion needs a second introduction rule for ≈_c (§5.1).
+- An independent check of (≈-intro) and (≈-β) (`cylinder-induction.md` §5), then their place in §5.1.
 - Uniqueness of (DES) inverses for user property schemes, which "property schemes need no comparison" rests on.
 - Whether C2 can be dropped from the side condition, since the soundness check's (Core) table lists gap marks as argued natural on cores.

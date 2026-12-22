@@ -117,3 +117,22 @@ The researcher response takes this route: C as ambient, a presentation theorem (
 | §35.6's table and (b), in C; the F1 steps listed in §3.2 | same, with "Settle the kernel mark judgment" for `marks-soundness.md` |
 | Name the Φ^Λ comparison in the matching proof | same |
 | Independent check of the marked-gluing response (five files in `conjectures/outbox/`) | coordinator to assign |
+
+## 6. Addendum: §32.4 and the descent data at marked index cells of dimension ≥ 2
+
+*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. By hand, not checked by anyone else. §§1–5 were not re-read for this.*
+
+Spec §9.2's Desc^μ marks the comparison E_x → γ(x) ×_{γ(y)} E_y at a marked 1-cell variable. It marks nothing for the cell E_α of the family over a marked variable α : f ⇒ g. Write Ē_f for the comparison at f, α_! for cocartesian transport along γ(α), and K_α : α_! ∘ Ē_f ⇒ Ē_g. The proposed repair marks K_α `inv` when α is marked, and the same one dimension up for higher variables. The rule's final form is with "Settle the kernel mark judgment".
+
+**The hole is in DESC₀ and in DESC_{k+1}.** Take S the pseudo colimit of ⊤ over the walking 2-cell, so S ≃ ⊤, with everything marked.
+- *DESC₀.* Fibres BN, E_f = E_g = 1, E_α : 1 ⇒ 1 the generating loop. Gluing makes the loop `inv`.
+- *DESC₁.* Let u : S → S and u′ : S × B²N → S be the families, with B²N the free object on one 2-cell z : 1 ⇒ 1 of one point, commutative. Take θ with θ_x = θ_y the point, θ_f = θ_g = 1, and θ_α = z. No stated mark restricts θ_α. A map v over S has invertible restriction data at α, so R_μ v ≅ θ makes z `inv`.
+
+With the repair, K_α is a marked variable, so the component of a k-cell at it is `inv`. That is the rule already used for the comparisons at marked 1-cells. Both examples are then excluded.
+
+**Effect on §32.4, given the repair.**
+- *(1), β ∈ D: holds, with one more component.* β now has a component at K_α. K_α is built from pullback maps and α_!. The pullback part is §2.1 steps 1–3. For α_!, transport before and after base change along σ is ℓ^♮ at two points of (p ↓ X)^♮ joined by an inv cell, made of the cocone comparison and γ's transition cylinder at α. So the comparison is `inv` by (OP-inv). This is §2.1's argument at an unmarked arrow, and it does not need γ(α) to be `inv`. The mark on K_α^J is a (B2) obligation: its value at each vertex is marked and the transitions are the β component just described.
+- *(2), higher faces: holds.* The new conjugators, at K_α, are maps and cells into pullbacks or values of ℓ^♮. §2.2 step 1 covers the first kind and (OP-inv) the second. ϑ_τ is `inv`, so its component at K_α is too, and DESC_{k+2}'s new condition is met.
+- *Without the repair* the statements that v_τ ∈ D are about a rule that is unsound, so they have no use. The uses of R_μ as an equivalence in (LIFT-inv) (`marks-soundness.md` §11.2) also need the repaired Desc^μ.
+
+So §32.4 does not have to be rewritten when the rule changes, apart from naming the component of β at K_α.

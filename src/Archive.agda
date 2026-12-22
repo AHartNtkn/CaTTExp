@@ -391,6 +391,8 @@ import CaTTExp.Binder.BrepLimExamples
 import CaTTExp.Binder.BrepCohExamples
 import CaTTExp.Binder.BrepCohDesExamples
 import CaTTExp.Binder.BrepUniYMemo
+import CaTTExp.Binder.BrepUniYMemoG
+import CaTTExp.Binder.BrepUniYGenG
 import CaTTExp.Binder.BrepUniYGen
 import CaTTExp.Binder.BrepUniYTr
 import CaTTExp.Binder.BrepUniYExamples

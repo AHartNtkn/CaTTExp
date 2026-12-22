@@ -207,6 +207,7 @@ import CaTTExp.SUExamples
 import CaTTExp.Surface.Conservativity
 import CaTTExp.Surface.HeadTranslation
 import CaTTExp.Surface.HeadCongruence
+import CaTTExp.Surface.IdWhiskerDist
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.Insertion
 import CaTTExp.Surface.InsertionExamples

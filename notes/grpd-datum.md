@@ -170,6 +170,25 @@ The coproduct step is exactly where a cell argument would fail. A cell into V_1 
 
 **(T-init) and (O-pd).** Since S74 these two clauses conclude, under their side conditions, a `grpd_{max(n+1,1)}` mark and a filler head. They are facts about particular objects (ℕ is a set), not derived from other rules (`trunc-definable.md` §5.2, §7). With the datum they become **cell clauses** of the bare judgment, like (SUB-tail): under (T-init)'s side condition, a cell of 𝒦(W, μΔ) of level ≥ max(n+1, 1) is `inv`; under (O-pd)'s, the same for ⟦Γ′⟧. The datum is then SUB-uni at 1, whose tail premise these clauses discharge (bare). So object-level invertibility enters the kernel through cell clauses only. The independent check found that a first version of this note missed these two clauses.
 
+### 4.1 Lemma Tr: the marks transport along invertible cells (for C5⁺'s gluing, kernel-soundness §39.4(d)) [argued 2026-12-22; check requested]
+
+**Statement.** Let f : X → X′ and g : X′ → X with cells η : g ∘ f ⇒ 1_X and e : f ∘ g ⇒ 1_{X′}, each `inv` bare or by evidence.
+(a) If X carries the `grpd_k` datum (s, ε), X′ carries one, with ε′ `inv` bare when η, e are bare and by evidence otherwise.
+(b) If X carries the `⋆^{≤n}` telescope (§9.1 of the spec: the `grpd_{max(n+1,1)}` datum and fill_X : u₀ → v₀ in 𝒦(P_{n+2}(X), X)), X′ carries one.
+(c) The same for maps: if p : X → B and p′ : X′ → B′ are joined by such equivalences x : X ≃ X′, b : B ≃ B′ and an `inv` square cell q : b ∘ p ⇒ p′ ∘ x, the relative datum on p transports to p′, for each of the data of §7.1.3–§7.1.5 (single-level Sub data, the `linv_p` data, and the one-square datum of §7.1.4).
+
+**Proof of (a).** Sub(f) : X^{≃k} → X′^{≃k} is SUB-uni at f ∘ ι, whose premise (cells of level ≥ k inv) is (SUB-tail) whiskered by f, (OP-inv); it comes with ζ : ι ∘ Sub(f) ≅ f ∘ ι, `inv`. Put s′ := Sub(f) ∘ s ∘ g and
+```
+ε′ :  ι ∘ Sub(f) ∘ s ∘ g  ⇒(ζ ▹ s g)  f ∘ ι ∘ s ∘ g  ⇒(f ◃ ε ▹ g)  f ∘ g  ⇒(e)  1_{X′}
+```
+a composite of whiskerings of `inv` cells, `inv` by (OP-inv)/(INV-fac); bare if η, e are, else by `can`-evidence (§3.1). η is not used. The atom `X′ grpd_k` then follows through (S-sub) with this datum as evidence (§6).
+
+**Proof of (b).** The `grpd` part is (a). For the filler: P_{n+2}(g) : P_{n+2}(X′) → P_{n+2}(X) is lim's functoriality, with `inv` coherences u₀ ∘ P(g) ≅ g ∘ u₀′, v₀ ∘ P(g) ≅ g ∘ v₀′ (β). Whiskering, F := f ◃ (fill_X ▹ P(g)), conjugated by those coherences, is an (n+2)-cell fg ∘ u₀′ → fg ∘ v₀′ in 𝒦(P(X′), X′). It remains to move its boundary along e ▹ u₀′, e ▹ v₀′ to u₀′ → v₀′. That is the **construction form of Lemma T**: given an inv cylinder between the boundaries, produce a cell between the other ends. It is not written: Lemma T as stated moves invertibility, not existence. For n ≥ 0 a shortcut exists: X′ is `grpd_{n+1}` by (a), so every cell of level ≥ n + 1 is invertible, and the needed (n+2)-cell is a composite of F with the (n+2)-cells of the Gray cylinder of e at u₀′, v₀′ and their (DES) inverses, all of level ≥ n + 1. Writing that composite out is the open step of (b).
+
+**Proof of (c).** Each datum is a map out of a finite limit built from p (and B) and an `inv` cell; x, b, q induce equivalences of those limits (lim's Λ on the components, (LAM-inv)), and the construction of (a) applies with them in place of f, g. For the one-square datum: C_j(x), C_j(b) are equivalences by cotensor functoriality, q induces P_p ≃ P_{p′} commuting with c_p, c_{p′} up to `inv` cells, and s′ := C_{k−1}(x) ∘ s ∘ (P_p ≃ P_{p′})⁻¹, ε′ as in (a).
+
+*Status.* (a) and (c) argued. (b) has the open step named above. The use rule of the relative mark above level k is separately open (§7.1.4, (K2)).
+
 ## 5. It is the right notion [sketch]
 
 **The datum is a property.** For the k-core, ι_* : Map(W, C^{≃k}) → Map(W, C) is a monomorphism of spaces (an inclusion of components) for every W. A map into C^{≃k} is a map into C satisfying a condition on cells (spec §6.9, semantics). An equivalence between two such maps lies in C^{≃k} because its naturality cells at level ≥ k are invertible (an invertible transformation has invertible naturality cells, `grpd-locality.md` §9.3′ Q1 in its proved direction). So the space of pairs (s_C, ε_C : ι ∘ s_C ≃ 1_C) is the fibre of a monomorphism over 1_C, which is empty or contractible. The same holds for C^{lp}: the naturality cells of an equivalence at levels < p are invertible too.

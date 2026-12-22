@@ -1078,6 +1078,8 @@ For $n>2$, $W$ still allows conversions below the two ranks handled here. Applyi
 
 ## Verification (2026-11-29, thread "Process new researcher responses")
 
+*Update 2026-12-22: R3.2–R3.5 independently checked at argument level; main steps of R3.6–R3.11 followed, no gap found, with published lemmas taken as cited. See `../../reviews/semistrict-conservativity-older-proofs-2026-12-22.md`, which supersedes the status column below for these responses.*
+
 *Citation: "R3.n" is Researcher Response n above. The Agda block in Response 1 is extracted from this file, which is now at `notes/conjectures/answered/semistrict-surface-conservativity-r3-2026-11-27.md`.*
 
 **Summary of what the 19 responses settle.**

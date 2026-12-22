@@ -248,7 +248,7 @@ e ::= !                                   the judgment itself (ICaTT's evidence 
 - For every other form (!, can, clock, rel, dinv, dλ, dρ), they are the (DES) operations t⁻ˡ, t⁻ʳ, λ_t, ρ_t at t, whose premise `t inv` is met by e.
 
 Then Γ ⊢ linv(e) inv by dinv(e) and Γ ⊢ rinv(e) inv by dinv(e), and Γ ⊢ λ(e) inv by dλ(e) and Γ ⊢ ρ(e) inv by dρ(e).
-- The check is structural and adds no term beyond the (DES) operations that the judgment already has.
+- The check is structural. At e = `!` the four operations are the judgment's own (DES) operations. When t is `inv` only by evidence, linv(e), rinv(e), λ(e), ρ(e) are new terms that carry e, so the checker never has to search for evidence. Two evidences for t give terms joined by an `inv` cell, not equal terms.
 - It is sound, because the inverse of an invertible cell is invertible and the (DES) cells are chosen invertible (marks-soundness §3, (DES), (DES-inv); in C by §12.4).
 - With it, conjugation evidence for `inv` is admissible: from θ inv by e_θ and t inv by e, t′ is a composite of t with θ and with linv(e_θ), so it is inv by `can`.
 - It also stops Lemma C with evidenced P, P′ from running into the §8 regress.

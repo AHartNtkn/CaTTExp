@@ -33,7 +33,7 @@ Against `kernel-summary.md`. "Owner" is the ledger thread that owns the row's op
 | 8 | BREP: form, leg, cone, intro, β, η, higher (C1)–(C4), mark (§6) | ∀Δ.Φ := Φ evaluated at the initial model μΔ, i.e. the limit over Mod(Δ) of Φ; for Φ = X it is μΔ | Φ = X: **[cited]** Adámek–Rosický, spec §9.3 Semantics. *(Corrected by the check: this covers existence of μΔ only.)* **β for an open body: [sketch, checked twice]** by Theorem R (§21); was open over L (review §§1, 3). General Φ and the higher clauses (C1)–(C4): **[open, to check]** | semantics: this thread. Syntax (S52(b…)): "Encode BREP at general diagrams" |
 | 9 | Instances of BREP: lim, colim, ⟦Γ⟧, ⊗, residuals (§6, §8) | lax limits, oriented colimits, free objects, Campion's Gray tensor and its closures | lim: Loubaton's lax completeness + B17 **[paper]**; colim: Theorem A′ **[paper]**; ⟦Γ⟧: free-objects-proofs §4.2; ⊗/\: Campion 2311.00205 **[paper]**. That BREP's reading of each *is* that object is spec §§6–8 at argument level | relative to row 14 for ⊗, I and the residuals (review §4); `couni` and the colimit heads: `limits-free-soundness.md` §12.2 |
 | 10 | FULL, SUB (§6, §6.9) | full sub-object on a property of points; wide sub-object by invertibility profile | **[argument]** Theorem M §10, in ∞Cat^coind; in any oriented category with enriched disk tensors, relative to (E_FULL)/(E_SUB) (existence of the representing objects), `marks-soundness.md` §10.6 | existence of (E_FULL)/(E_SUB) in models other than ∞Cat^coind: this thread |
-| 11 | INIT (derived from BREP, B.1) | initial models for limit-preserving accessible targets | **[cited]** Adámek–Rosický; Kerodon 9.4.9, 9.5.1–2; spec §9.3 | this thread (row DESC/INIT) |
+| 11 | INIT (derived from BREP, B.1) | initial models for limit-preserving accessible targets | **[cited]** Adámek–Rosický; Kerodon 9.4.9, 9.5.1–2; spec §9.3. **Correction (2026-12-22, §34.5):** this needs the source of every `inv`-marked operation to satisfy the target condition. Without that, Δ = (X, d : A → X inv, p : ⊤ → X) has no initial model, and the rule is unsound. The repair is going into the spec and checker (§4 check thread) | this thread (row DESC/INIT) |
 | 12 | DESC₀, DESC_{k+1} (cocartesian θ), DESC-univ, DESC-tr (on all maps); heads glue, gp, DESC_k fillers (§7) | gluing of GH cocartesian fibrations over oriented colimits | see §2 below | this thread |
 | 13 | CF-L's marked clause (ε^♮ inv) | the counit of the marked adjunction is invertible | **[argument]** Theorem M part 4 relative to row 12 | — |
 | 14 | Multimap judgment, planar substitution, GB-cut/dcut (§8) | lax multimaps (Gray tensor of inputs) | **[argument, checked 2026-12-22, `reviews/multimap-interpretation-2026-12-22.md`]**, relative to rows 9 and 11, for the kernel where planar substitution is a term former: interpretation clauses in `chapter8-brep.md` §3.6 (⟨S⟩ as the left-bracketed Gray tensor, multimaps as cells of 𝒱(⊗S, T), GB-cut/dcut derived by Lemma R); ccoh's C′ (a)(b) in `residuals-unary.md` §10 except multi-slot (P2) outputs. A strict rectification would be needed only if planar substitution were judgmental. Gap marks and \ᵐ hold semantically, with their encoding still open | "Settle chapter 8's multimap judgment" (S40) |
@@ -763,3 +763,74 @@ The syntactic component of a factorisation is the term the rule returns, so its 
 - input (i) and gap marks: with chapter 8 (S40).
 
 **§33 item 3 closed (2026-12-22).** Spec §9.2's (LOC-fib) now states functoriality (PR 1460; `universe-classifiers-higher.md` §14.8). For a map f : G → G′ of Fib(C) with f ∘ w ≅ w′ ∘ g, Loc(f) is a map of Fib(C) that preserves distinguished cells at every level. This is sound because Theorem LOC is natural in F. So L_r → L_{r′} is a map of fibrations with mates in D, and (LOC-fib) translates. Theorem K's row 23 now includes the functoriality line.
+
+## 34. Researcher response to homotopy-canonicity-free-objects (2026-12-22): fold-in, before the checks
+
+The response is `conjectures/outbox/homotopy-canonicity-free-objects-analysis.md`, with its companion `-fibrations.md`. The independent checks are split three ways: §§1–3 and 6, §4, and §5 with §7 and the companion. **Nothing below is checked yet.** E11 stays open and the prompt stays in the outbox until the verdicts are in.
+
+**Claim.** e_Θ is an ω-weak equivalence for formers 1–6 with the finite, unsaturated marks, and also for 1–3. The method is gluing along G = 𝓔(⊤, –) **over specified syntactic data**:
+- each downstairs input carries its actual derivation, and each downstairs output is the term the rule returns;
+- upstairs, the construction supplies a relative solution over that term.
+
+This is the same comma Gl as §24 and the same strict pullback as §§26–27, with (B4) in the relative form of §33.1. The response never asks a syntactic limit, Full or Sub to be a semantic one; §7 shows that would fail. No mark is manufactured from a tower (§6.2). As a corollary (§6.3), the saturated kernel is conservative up to equivalence on global cells of ⟦Θ⟧, by two-out-of-three. This answers (1b) without giving decidability or reflection of `inv`.
+
+### 34.1 Coverage of the kernel, rule by rule
+
+| Kernel rule | Response clause | Covered? |
+|---|---|---|
+| CaTT core, coh, substitution, (HR) | §1, §6.1 | yes |
+| ⟦Θ⟧ (chapter 7) | §2 (free objects) | yes |
+| ⊗, ⊤, residuals \ and / (chapter 8) | §2, (2) | **only given coherent biclosed structure.** That is input (i), the slot-law coherence from S40. The response says that deriving it from separate slot cells is "a different problem" |
+| Gap marks mix(A\|W), A\ᵐC (chapter 8) | — | **no**; with input (i) |
+| Marked limits and colimits, every marking (chapter 6) | §3, (3)–(4) | yes |
+| FULL, SUB (chapter 3, §6.9) | §3, (5) | **SUB yes. FULL no in general, corrected by the check (`reviews/homotopy-canonicity-response-sections-1-3-6-2026-12-22.md` §2):** the displayed test is not invariant under tower equivalences when an object in the body depends on the point. FULL passes for bodies in which the point occurs only under core operations. *Before the check:* yes for `inv`. Any replete reading works the same way, since the test in 𝒱 is a union of components. So `ps`, `grpd_k`, `linv_p` and `trunc n` are covered. Non-replete user schemes are not |
+| INIT, strong level (§9.3) | §4, (6)–(8) | **partly.** The response's sources are X, parameters, ⊗, × and finite colimits. Spec §9.3 also allows finite limits and cotensors by fixed objects in sources. A cotensor source needs a_M : [P_A, GM] → G[A, M], which is the wrong direction (as the response notes for A\X). A marked-limit source has the same problem. Products and unmarked limits pass, since G preserves them |
+| INIT's lax-level clause ((higher), INIT-lax under (PW)) | — | **no.** The response uses strong maps only and declines to infer directed transformations from (8) |
+| DESC₀, DESC_{k+1} at cocartesian θ, DESC-univ (pseudo) | §5 and the companion | yes. Its reading of 5 matches spec §9.2: universality only for pseudo colimits, and maps strong at partial μ. §7's lax counterexample matches the spec's |
+| DESC-tr, ‖–‖_n | through §4 and §5 | yes, for the parts §4 covers |
+| (LOC-fib) with its functoriality line | — | **not stated.** L is a pushout, so it is a colimit, covered by (4). Base change of the marking is a pullback along a fibration, covered by the companion's (1). So I expect it to pass. Written below as an in-house item |
+| Closed binders and BREP (raw Λ with a computation cell per body) | — | **no.** The response excludes this explicitly |
+| DES, DES-inv, (INV-clock), evidence forms (`conj`, `can`) | §6.2 | yes |
+| 𝒱 = ∞Cat^coind, DESC transfer | the setting (V coinductively complete) | yes |
+
+### 34.2 Does it replace the span translation?
+
+**For every row it covers, yes.**
+- Route (B) and Theorem R over the syntax were needed only because §§26–28 used the relational interpretation at the apex of spans. That use came from INIT's displayed initiality and from the BREP-β matching lemma (§28 item 2).
+- The response's INIT avoids any apex. The map downstairs already exists, and the displayed problem (8) is a fibre between mapping spaces out of U₀ = μ_{Δ_P}, which is initial **in 𝒱**. No new model is passed to syntactic recursion.
+- So for those rows nothing is interpreted at a new apex, no translation is needed, and neither (FULL-inv) nor (DESC-inv) is used.
+
+**For BREP, not yet decided.** The response does not cover raw binders. The span translation remains this thread's route for BREP-β in Gl. The direct alternative is to transpose a glued body using Gl's residual (§2, (2)), with BREP in 𝒱 for the upstairs part. That works only if the upstairs part of a glued body is natural in the bound glued model. Parametricity supplied exactly that naturality, so the alternative may just move the problem. This is the open in-house question for the BREP row (owned here).
+
+**The two mark clauses.** They are sound. They are needed only if the BREP row keeps the span translation. Until that is settled, they are not on C5⁺'s critical path for any other row. "Settle the kernel mark judgment" has been told.
+
+### 34.3 The strictification (§6.1)
+
+The response's strictification agrees with §§26–27:
+- C is the closed syntax with only the core remembered. It is computad-cofibrant, with one generator per closed cell whose head is not a core operation, and there are no conversion equations.
+- u : C → Sing(Y) is the strict unit (r5, Known (X)).
+- Z → Y is a fibration presenting the comma projection, and M is the strict pullback (12).
+- Relative choices are literal lifts. Mapping a realised globe boundary into a Reedy-fibrant frame Z_• → Y_• is a Kan fibration.
+- Choices are made once per tuple of actual inputs. That gives the substitution law by induction, under binders too.
+
+It is more economical than §26.3 in one respect. §26.3 chose the former structure on S_L(Y_𝓕) as the image of the syntactic one. The response needs no such choice, because the syntactic projection of a term at σ is literally its instance at σ. This also dissolves the (B4) package question, as §33.1 already restated it.
+
+One point to watch is "Choose once at each tuple … a body over a point variable is evaluated on extensions of that tuple". That sentence is where binders interact with the strictification, so it belongs to the BREP row above.
+
+### 34.4 What C5⁺ needs beyond the response, owners
+
+1. **Input (i):** coherent biclosed structure from the slot laws, and gap marks. Owner: S40 ("Settle chapter 8's multimap judgment").
+2. **INIT sources with cotensors and marked limits.** Either show a_M exists for them, or restrict C5⁺'s INIT to the response's grammar and check whether any kernel use needs the larger one. Owner: this thread.
+3. **INIT's lax-level clause** in Gl: a lax analogue of (8) under (PW). Owner: this thread.
+4. **(LOC-fib)** in Gl by (4) and the companion's (1). Owner: this thread.
+5. **BREP / closed binders** in Gl: span translation (§§30–33.1) or the direct transpose. Owner: this thread.
+6. **FULL with finite marks:** invariance (INV) of the displayed test, or a gluing over non-saturated marked objects (`reviews/homotopy-canonicity-response-sections-1-3-6-2026-12-22.md` §3). The defect is in §33.1's formula too. Owner: this thread.
+7. **The three independent checks** of the response (§§1–3 and 6 done: all pass except FULL). Owners: "Verify coherence for homwise Steiner diagrams", "Check the strict inner interchange proof" and "Verify the repaired inner interchange proof".
+
+### 34.5 Early warning from the §4 check: INIT with marked operations
+
+INIT as spec §9.3 states it is **unsound** when an operation is marked `inv` and its source does not preserve limits. Take Δ = (X, d : A → X inv, p : ⊤ → X). Its models are A with a chosen point, which have no initial object. In the syntax, rec at (A, id, a) is the inverse of d for every a. So any two points of any object are joined by an invertible cell. The kernel checker on main accepts this derivation.
+- **Theorem K's row 11 missed it.** "Each target preserves limits" does not make models closed under limits, because an `inv` mark on an operation is a condition on its source too. Corrected in the table.
+- **Repair** (the §4 check thread is putting it into the spec and checker): the source of an `inv`-marked operation must itself satisfy the target condition. That condition is X, ⊤, finite limits of these, and cotensors by fixed objects. Marks on cell constructors are unaffected, and so is ℤ.
+- **The response's (8)** needs a repair for marked operations, since K M is not a marked algebra when the comparisons a_M and b_M are not invertible. The checker has a replacement proof, and its review will follow.
+- The prompt also allowed such signatures. So the response's "yes" fails for the unrestricted grammar of 4, and C5⁺'s INIT row is to be read with the repaired grammar.

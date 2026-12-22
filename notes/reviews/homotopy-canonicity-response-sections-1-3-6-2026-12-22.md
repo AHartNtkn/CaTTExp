@@ -85,6 +85,8 @@ So for the kernel the spans of Theorem R are still needed, with the relational l
 
 ## 5. What is left for C5⁺
 
+This adds the first row to the list in `kernel-soundness.md` §34.4. INIT below is read with the repaired grammar of §34.5. The object Z of §2 is unaffected by that repair, since its signature marks only cells and no operation.
+
 | Item | Owner |
 |---|---|
 | (INV) for FULL's bodies, or one of the three ways in §3 | "Prove the whole kernel sound" |

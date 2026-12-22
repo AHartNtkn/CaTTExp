@@ -126,7 +126,7 @@ The result type of (leg) and the premise of (intro) are **computed** from Θ thr
 
 **(FULL) Full sub-objects.** The parameters are an object L and a cell c(x) over Γ and one point variable x : ⊤ → L. The rules are:
 - Full(L; x. c) : ⋆ with ι : Full(L; x. c) → L;
-- if p : ⊤ → L is written as a composite whose last factor is ι, in some bracketing, then c(p) is `inv`;
+- if p : ⊤ → L is written as a composite whose last factor is ι, in some bracketing, then c(p) is `inv`. Here an identity last factor is skipped: if u ends in ι, so does u ; 1_L;
 - if h : W → L and c(w ; h) is `inv` over Γ, w : ⊤ → W, then there is ⟨h⟩ : W → Full(L; x. c) with an `inv` cell ι ∘ ⟨h⟩ ⇒ h;
 - for f : W → Full(L; x. c), an `inv` cell ⟨ι ∘ f⟩ ⇒ f;
 - every k-cell between maps W → L whose boundary maps satisfy the premise lifts to a k-cell between the maps ⟨–⟩, with `inv` comparisons, for every k ≥ 1.
@@ -135,7 +135,7 @@ Its result types are **templates**.
 
 **(SUB) Wide sub-objects.** The parameters are an object L and a finite or cofinite set S of levels ≥ 1. The rules are:
 - Sub(L; S) : ⋆ with ι : Sub(L; S) → L;
-- if α is a cell at a level in S into Sub(L; S), then α ▹ ι is `inv`, and so is α ▹ v for any composite v whose last factor is ι. For levels below the cofinite part of S, α must have domain ⊤. In the cofinite part α itself is `inv`;
+- if α is a cell at a level in S into Sub(L; S), then α ▹ ι is `inv`, and so is α ▹ v for any composite v whose last factor is ι, in any bracketing and with identity last factors skipped as for FULL. For levels below the cofinite part of S, α must have domain ⊤. In the cofinite part α itself is `inv`;
 - if h : W → L and h ∘ α is `inv` for the generic cell α of W at each level in S (with domain ⊤ below the cofinite part; in the cofinite part only its first level is asked for, with an arbitrary domain), then there is ⟨h⟩ : W → Sub(L; S) with an `inv` cell ι ∘ ⟨h⟩ ⇒ h;
 - for f : W → Sub(L; S), an `inv` cell ⟨ι ∘ f⟩ ⇒ f;
 - the same for k-cells between maps W → L that satisfy the premise as k-cells.

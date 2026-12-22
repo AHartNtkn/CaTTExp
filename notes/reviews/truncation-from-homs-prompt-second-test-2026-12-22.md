@@ -91,3 +91,13 @@ PR 1819 replaces the "(D2) is Question 2" framing with a sketch for pasting obje
 Owner: "Verify coherence for homwise Steiner diagrams".
 
 **Verdict on the prompt as of PR 1819: NOT READY. It is one clause away.** With Q1–Q3 applied it is ready to send. The main question is well posed and general, the corrected rules agree with the spec, and I found no collapse or cheap answer.
+
+## 6. Confirmation after PR 1830: READY TO SEND
+
+- *Item 3, "Free fibrations".* The wording is right. The version for a map q : W → C is faithful. The spec states DJ_L for points, but its proof is Riehl–Verity's FYL argument, which is stated for a generalised element (the comma q ↓ C is the free fibration on q). It runs unchanged on the marked cotensors. D_Z(X) needs exactly this form.
+- *Groupoid case.* The base-change sentence is right. In the last step, "descent over T" was the wrong name: T is not presented as a colimit. The homs come from descent along the pushouts that define L and P, with free fibrations on the pieces. I corrected those words in the prompt.
+- *Dimension 1 and 2 sketch,* "compatible with the actions … up to invertible cells": right.
+- *Question 2,* "with the free fibration x ↓ C": right.
+- *§5.3, built parameters (PR 1824).* The right adjoint R_U : 𝒦 → Cat_ω of U ⊗ – replaces my cell-structure lemma. It is cleaner: the truncation is read off in Cat_ω, where it is true, and transferred by the adjunction. It names (D2). Right.
+
+**The prompt is ready to send.** The README entry and S82 already say so.

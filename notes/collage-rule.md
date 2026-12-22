@@ -1,12 +1,12 @@
 # Objects over an arrow, and equivalences tested at points
 
-*2026-12-22, S90. By "Verify the repaired inner interchange proof", as a proposal. In-house, argument level. **§§2–5 are checked** (`reviews/collage-rule-check-2026-12-22.md`, `reviews/eq-pt-check-2026-12-22.md`), and the corrections are applied. §8 is checked and repaired (`reviews/core-without-sub-check-2026-12-22.md`). §6 and §9 are unchecked. Citations are marked. Items 1–8, (EF), (SEG) and (D)^k are those of `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6) and `k-core-by-homs.md`. All constructions are at sketch level.*
+*2026-12-22, S90. By "Verify the repaired inner interchange proof", as a proposal. In-house, argument level. **§§2–5 are checked** (`reviews/collage-rule-check-2026-12-22.md`, `reviews/eq-pt-check-2026-12-22.md`; §4.1's source in `reviews/collage-without-sub-check-2026-12-22.md`), and the corrections are applied. §8 is checked and repaired (`reviews/core-without-sub-check-2026-12-22.md`). §6 and §9 are unchecked. Citations are marked. Items 1–8, (EF), (SEG) and (D)^k are those of `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6) and `k-core-by-homs.md`. All constructions are at sketch level.*
 
 ## 0. Outcome
 
 1. **(COLL) is sound**, in the ambient and in the coinductively complete model, in every dimension (§2).
 2. **(COLL) is one more row of the lifting rule**, with a finite premise: two `inv` marks replace "preserves the cartesian and cocartesian cells" (§3). It is equivalent to one statement about terms the kernel already has: every Z → I is the collage of its fibres along its crossing arrows.
-3. **(COLL) is density restated, level by level.** The other rules already compute the homs of that collage, so the canonical map K(Z) → Z is fully faithful and hits every point. (COLL) says that it is then an equivalence. Conversely (COLL) gives that principle for every fully faithful map (§4). At each finite level the principle is equivalent to density. For W with no bound on its non-invertible cells, only density ⟹ the principle is known.
+3. **(COLL) is density restated, level by level.** The other rules already compute the homs of that collage, so the canonical map K(Z) → Z is fully faithful and hits every point. (COLL) says that it is then an equivalence. Conversely (COLL) gives that principle for every fully faithful map (§4). With (EQ-pt) in the kernel, (COLL) is a lemma, proved without SUB or a core (§4.1). At each finite level the principle is equivalent to density. For W with no bound on its non-invertible cells, only density ⟹ the principle is known.
 4. **So the rule to take is the principle itself, not (COLL):**
 
 ```
@@ -111,6 +111,51 @@ Density (D)^k is what (EF) gives by induction through homs at finite k. Converse
 
 **(EF) cannot come from the pseudo half of the rules.** r6's countable structure satisfies items 1–6 and all pseudo descent, and there the interval maps to the marked interval by a map that is fully faithful (the markings of the arrow objects agree after pulling back to the ends), bijective on points, and not an equivalence. The status relative to all of items 1–8 is r6's question.
 
+### 4.1 (COLL) as a lemma of the kernel, without SUB and without a core
+
+*Adapted from the researchers' note `conjectures/outbox/invertibility-cores-exactness-r6-collage-without-sub.md`, checked in `reviews/collage-without-sub-check-2026-12-22.md` (correct at argument level, R1–R6, which are included here).*
+
+Propositions 1 and 2 use the core at two places: step 6 of Proposition 1 tests over Core(K(Z)), and the points of Z are sorted by Core(I). Neither is needed.
+
+> **Lemma 4 (points over the arrow).** Let q : J → Z be a map with i_j : Z_j → J and q i_j ≅ z_j for the two fibre inclusions z_j. Then a generic w : ⊤ → Z lifts: there is a term ŵ : ⊤ → J with an `inv` cell e_w : q ŵ ⇒ w.
+
+*Proof.*
+1. For b : ⊤ → I let B_i(b) := ⊤_b ×_I ⊤_i, and c(b) : B₀(b) ⊔ B₁(b) → ⊤.
+2. *c(0) and c(1) are `inv`.*
+   - The ends of I are monic, by the meet argument of `truncation-of-initial-models.md` §5.2 (a sketch). So B₀(0) ≃ ⊤.
+   - B₁(0) ≃ ∅. An equivalence of the two ends contains an arrow 1 → 0 over its parameter T. Glue the cocartesian family ∅ → ⊤ over d by (DESC₀). Its transport (FIB-tr) along that arrow is a map T → ∅, and ∅ is strict.
+   - The coproduct unit laws finish it. The end 1 is the same.
+3. *c(b) is `inv` for a generic b.* Let F := Full(I; b. c(b) inv), with l : F → I. Both ends lift by step 2, and d lifts by FULL's lifting rule. So the universal property of I gives r : I → F with l r ≅ 1. (FULL-mark) at the point r b gives c(l r b) inv. Transport it along l r b ≅ b.
+4. Put b := p w. The pullbacks give w_j : B_j(b) → Z_j with z_j w_j ≅ w!. Set ŵ := [i₀ w₀, i₁ w₁] ∘ c(b)⁻¹. The comparisons q i_j w_j ≅ w! give e_w. ∎
+
+No map I → ⊤ ⊔ ⊤ is used, and the lift is one term in the context of w.
+
+> **Proposition 5.** κ_Z : K(Z) → Z is `inv` for every Z → I, by one use of (EQ-pt). So (COLL′), and with it (COLL), is a derived rule.
+
+*Proof.* Lemma 4 at q := κ_Z is the second premise. For the first, consider
+
+    Δ : [I, K] → (K × K) ×_{Z × Z} [I, Z],
+
+over its **source** copy of K. Both sides are lax commas.
+
+1. *Homs of a lax comma.* For u : P → C and v : B → C, the hom of u ↓ v from (p, r, f) to (p′, r′, f′) is the comma of v(–) f : B(r, r′) → C(u p, v r′) and f′ u(–) : P(p, p′) → C(u p, v r′). So its homs are again commas, with the two legs exchanged. A map of commas induced by a map of cospans with `inv` leg comparisons preserves the lifts at every level (Lemma C of `reviews/cores-r6-partial-answer-check-2026-12-22.md` §1A).
+2. *Preservation from the action comparison.* Let T be a map over B between two such commas, and suppose that T(b_! h) ≅ b_! T(h) is `inv` **as a family over all pairs (h, b)**. Then T preserves the lifts at every level. The reason is that the hom of step 1 is also the comma of b ↦ b_! h, from B(r, r′) to the fibre over r′, and h′. In that form the hom map of T is a map of cospans, with leg comparisons the action comparison and an identity, so step 1 applies. An `inv` comparison at each point separately would not be enough. This is why K(Z) inverts the whole families over Q_s and Q_t.
+3. *Descent over K.* A preserving map of fibrations over K that is `inv` over Z₀ and Z₁ is `inv`.
+   - Over K⁰ this is DESC₁ with (DESC-cc). It holds in both variances, because K⁰ has a presentation for each: with Z₀ ← H pseudo and H → Z₁ lax, or the reverse with the cocone cell reversed. Eliminating the pseudo leg gives the same object in both cases, H ⊗ I with its ends attached to Z₀ and Z₁.
+   - The two attachments along Q ⊗ D² → Q ⊗ D²_inv add no condition. Both fibrations are defined over K, so their transports are already invertible at the cell (Lemma L, Step 4, with L3, `dj-over-l.md` §§15.2–15.3). The attachment itself is the same for both variances, since D²_inv is unchanged when 1-cells and 2-cells are reversed.
+4. *Reduction.* Δ is a preserving map of cartesian fibrations over the source K, by step 1. By step 3 it is enough to restrict the source to A := Z_j. That leaves d_A : (i_j ↓ 1_K) → (z_j ↓ κ), with A arbitrary and not only a point.
+5. *The inverse of d_A.* View d_A over the **target** K, where both sides are cocartesian. Define θ back by step 3:
+   - for A = Z₀, over Z₀ it is f ↦ i₀ f, and over Z₁ it is u ↦ λ_u. The second preserves lifts by step 2 and the family inverted over Q_t. They are glued by λ_u i₀ f ≅ λ_{u f}, the family inverted over Q_s;
+   - for A = Z₁, the piece over Z₀ is ∅ by Lemma 4, step 2, and over Z₁ it is g ↦ i₁ g.
+6. *Cancellations.* d_A θ ≅ 1 on each piece, compatibly over λ, so step 3 applies. θ d_A is a preserving endomap of i_j ↓ 1_K that fixes the identity section, so it is the identity by (tr-lift) and (tr-cc).
+7. So d_A is an equivalence of objects, hence over A. This is the only point where the two variances meet, and it does not depend on either. By step 4, Δ is `inv`. ∎
+
+- *Cells.* For the row's k-cells, apply Proposition 5 to Z ⊗ Dᵏ → Z → I. The crossing object is the one of the whole cylinder.
+- *Evidence.* The instance is eqpt(κ; e₁; w. (ŵ, e_w, e₂)). e₁ contains the preservation evidence of steps 1–2, which is a recursion through all levels. By F4 (§5) it must be a finished certificate, with no open cyclic hypothesis under eqpt. It is, because K, κ and e₁ are built before w, and Δ is not used in its own proof.
+- *Scope.* This instance is in row (II), as (EQ-pt) is: it holds in the coinductive model, and is not claimed in C with tower evidence.
+- *What it rests on.* The meet argument (sketch), Lemma L Step 4 with L3, Lemma C, and the rules named. It does not show that (EQ-pt) is derivable.
+- *What it changes.* Together with §2 the two results say different things. §2 says that (COLL) is true in the models. Proposition 5 says that the kernel proves it.
+
 ## 5. (EQ-pt) as the rule
 
 > **Checked 2026-12-22** (`reviews/eq-pt-check-2026-12-22.md`): the rule holds. Its four additions F1–F4 are in the text below.
@@ -121,7 +166,7 @@ Density (D)^k is what (EF) gives by induction through homs at finite k. Converse
 
 *Proof of soundness.* Taking fibres over a pair of points, the first premise says that Hom_J(x, y) → Hom_W(vx, vy) is an equivalence of (∞,ω)-categories. So Map(Dⁿ, J) → Map(Dⁿ, W) is an equivalence for n ≥ 1 once it is one for n = 0. At n = 0 it is an inclusion of components by full faithfulness, and it is surjective on components by the second premise. Globes detect equivalences. In enriched terms this is Rezk completeness (Gepner–Haugseng, arXiv:1312.3178). The second premise is read pointwise, which is allowed because the conclusion is a mark (`kernel-soundness.md` §44.3).
 
-**Substitution, decidability.** Both premises are stable under substitution, since w is discharged. They are derivations that the evidence carries, as for (INV-pt) and FULL-uni. The head is eqpt(v; e₁; w. (j, e₂)). **No corecursive instance of a cyclic certificate may occur inside e₁ or e₂** (F4), the condition already imposed on ind (`kernel-soundness.md` §39.6). §9 looks at what happens without it.
+**Substitution, decidability.** Both premises are stable under substitution, since w is discharged. They are derivations that the evidence carries, as for (INV-pt) and FULL-uni. The head is eqpt(v; e₁; w. (j, e, e₂)). **No corecursive instance of a cyclic certificate may occur inside e₁ or e₂** (F4), the condition already imposed on ind (`kernel-soundness.md` §39.6). §9 looks at what happens without it.
 
 **It gives (INV-pt), and with it (FULL-mark) at maps, for cells of every dimension.** Conventions: 𝒦(V, Z) has as k-cells the maps V ⊗ Dᵏ → Z, σ : Dᵏ → Dᵏ⁻¹ is the collapse, and [Dᵏ, Z] is the lax cotensor.
 

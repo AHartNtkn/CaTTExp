@@ -2,7 +2,7 @@
 
 A free object makes a context into an object: ⟦Γ⟧ is the free ω-category on the computad Γ, and maps ⟦Γ⟧ → C are the same as Γ-shaped diagrams in C. The universal property is an equivalence stated as filler rules, one per dimension, with no definitional β or η. ⟦Γ⟧ is not a primitive: it is the initial model μ(Δ_Γ), BREP at Φ = X (chapter 9, §9.3), and the rules of §7.2 are its derived forms.
 
-**Notation.** Free objects are ordinary objects. Chapter 8's shapes ⟦Θ⟧ are these same free objects (one sort, §7.5). The notation ⟦Θ⟧♭ in older notes (`notes/design-decisions.md` §4) marked the free object when chapter 8 had a separate probe sort; that reading is retired.
+**Notation.** Free objects are ordinary objects. Chapter 8's shapes ⟦Θ⟧ are these same free objects (one sort, §7.5).
 
 ## 7.1 How a universal property is stated
 
@@ -55,7 +55,7 @@ At dimension 1: given F, G : ⟦Γ⟧ → C and a lax transformation of diagrams
 **Status.** Under the reading as an initial model, every LIFT_n is sound in Cat_ω by INIT's soundness theorem (chapter 9, §9.3). The items below concern the direct argument through decomposition of diagrams, and are kept as independent evidence and for the comparison maps they construct.
 - **Decomposition of diagrams** (C3), Diag((Γ, x : A), C) ≃ Diag(Γ, C) ×_{Diag(∂D, C)} Diag(D, C): **proved** as an isomorphism onto the strict pullback at every level for every finite Γ (the cylinder contexts exist by chapter 5). For globular Γ it is an **isomorphism of CaTT models**, compatible on the nose with composition and every higher operation (Proposition D, `notes/free-objects-proofs.md` §2.4). For strong-Steiner Γ the compatibility holds up to coherent invertible cells. For other Γ each operation is compatible separately, and the higher coherences are open (ledger C3, item C3a-ng).
 - **Lifting** (C3 (L)): unconditional at every level.
-- **Invertibility of the lift** (C3 (I)): proved semantically (independently checked). Its kernel form, and with it boundary restriction as an ω-equifibration (C3b), is conditional only on the soundness of the mark clauses (ledger C3, closed 2026-12-22 as having no consumer; `notes/limits-free-soundness.md` §11.6, §11.9).
+- **Invertibility of the lift** (C3 (I)): proved semantically (independently checked). Its kernel form, and with it boundary restriction as an ω-equifibration (C3b), is conditional only on the soundness of the mark clauses (ledger C3, not pursued because nothing uses it; `notes/limits-free-soundness.md` §11.6, §11.9).
 - **Conservativity** (C5), cells of ⟦Γ⟧ between CaTT terms are exactly CaTT terms: non-collapse half **proved** under P (strict cartesian model) and under L (strict Gray model 𝔖, Prop. 5L, argument level, independently checked); weak half by Proposition C5w (argued, independently checked), conditional on the existence table of `notes/limits-free-soundness.md` §3.3 (ledger E11).
 - Agda: cylinder contexts for globular Γ and the depth-2 left-unitor naturality cell (ledger C7).
 
@@ -83,9 +83,9 @@ The initial object 0 is ⟦ε⟧.
 
 ## 7.4 Free object as a lax colimit of the point
 
-**Statement.** ⟦Γ⟧ ≃ laxcolim_Γ(const ⊤). This would make (FREE) derivable from the colimit rules.
+**Statement.** ⟦Γ⟧ ≃ laxcolim_Γ(const ⊤). It is a second route to (FREE), from the colimit rules.
 
-**Status.** Semantically **proved** (`notes/limits-representables.md` §10.3). Syntactically, with the specified cocone: φ (family ⇒ cocone) exists in every dimension; the full equivalence is **proved** for graphs (machine-checked on 6 graphs) and in dimension 2 (ψ and one homotopy machine-checked on 9 shapes, the other on paper); level 0 holds for every globular Γ in every dimension (ledger B20, Lemma G); dimension ≥ 3 and the higher cocone morphisms are reduced by Proposition T (`notes/limits-free-soundness.md` §6) to argued steps, independently checked for globular Γ (`notes/limits-free-soundness.md` §11.8, §11.13; ledger B6, B20, B21). Since both sides are INIT instances (§7.2 Reading; chapter 6, §6.3 Reading), the statement reduces by the Morita lemma to an equivalence of the two contexts whose comparison cells are unitor coherences, which RC supplies (`notes/unified-engine.md` §5.3, "Consequence for §7.4"). The higher cocone morphisms disappear: they are INIT's levels on both sides. That context equivalence is not written out, and nothing uses it. (FREE) no longer needs to be derived from it, since it is an INIT instance. **Source:** `notes/specified-cones.md` §6.
+**Status.** Semantically **proved** (`notes/limits-representables.md` §10.3). Syntactically, with the specified cocone: φ (family ⇒ cocone) exists in every dimension; the full equivalence is **proved** for graphs (machine-checked on 6 graphs) and in dimension 2 (ψ and one homotopy machine-checked on 9 shapes, the other on paper); level 0 holds for every globular Γ in every dimension (ledger B20, Lemma G); dimension ≥ 3 and the higher cocone morphisms are reduced by Proposition T (`notes/limits-free-soundness.md` §6) to argued steps, independently checked for globular Γ (`notes/limits-free-soundness.md` §11.8, §11.13; ledger B6, B20, B21). Since both sides are INIT instances (§7.2 Reading; chapter 6, §6.3 Reading), the statement reduces by the Morita lemma to an equivalence of the two contexts whose comparison cells are unitor coherences, which RC supplies (`notes/unified-engine.md` §5.3, "Consequence for §7.4"). The higher cocone morphisms disappear: they are INIT's levels on both sides. That context equivalence is not written out, and nothing uses it: (FREE) is an INIT instance and does not need this derivation. **Source:** `notes/specified-cones.md` §6.
 
 ## 7.5 Free objects and chapter 8's shapes
 
@@ -93,16 +93,16 @@ The initial object 0 is ⟦ε⟧.
 
 **Why the identification matters.** With two sorts and no bridge, a graded countermodel satisfies every other rule and separates elements from points (`notes/ordinary-math.md` Theorem 6.4 (a)). One sort removes that gap by construction.
 
-**Status.** Sound in Cat_ω (both are Θ). Exactness of chapter 8 with one sort: **proved** at argument level and independently checked, with amendment A1, the unit is terminal (`notes/one-sort-closed-structure.md` §7.2–7.3). Conservativity, including the exact criterion for hypothetical contexts: chapter 8, §8.5.
+**Status.** Sound in Cat_ω (both are Θ). Exactness of chapter 8 with one sort: **proved** at argument level and independently checked, with amendment A1, the unit is terminal (`notes/one-sort-closed-structure.md` §7.2–7.3). Conservativity, including the exact criterion for hypothetical contexts: chapter 8, §8.5. The notation ⟦Θ⟧♭ in `notes/design-decisions.md` §4 means ⟦Θ⟧.
 
 ## 7.6 Open surface questions
 
 **Q7.1. How free objects are named.**
 - *Option A: by their context*, `⟦x : ⋆, s : x → x⟧`. Exactly the kernel; long names for common objects.
 - *Option B: by declarations*, `object N := free (x : ⋆, s : x → x)`, elaborated to ⟦…⟧ and the generic diagram. Readable; the user must know that two declarations of the same context are equivalent but not equal objects.
-- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** A, named by a user abbreviation (`let N := Mu{…}`). Two declarations of the same context, with different variable names, are the same kernel object, not merely equivalent ones (`10-surface`: `id(Nat1) : Nat1 -> Nat2`). So B's stated cost does not arise, and B's readable name is A with `let`.
+- **Decision (evidence: `notes/surface-decisions.md`):** A, named by a user abbreviation (`let N := Mu{…}`). Two declarations of the same context, with different variable names, are the same kernel object, not merely equivalent ones (`10-surface`: `id(Nat1) : Nat1 -> Nat2`). So B's stated cost does not arise, and B's readable name is A with `let`.
 
 **Q7.2. How lifts are written.** LIFT₀ produces ⟨σ⟩ and β_σ; higher LIFT produces cells with invertible comparisons.
 - *Option A: explicit* `lift σ` and `lift-cell σ`. Nothing hidden; every use of a universal property writes both.
 - *Option B: pattern-matching notation* (define a map out of ⟦Γ⟧ by giving its values on generators), elaborated to ⟨σ⟩, with β_σ inserted where a computation needs it. Reads like recursion; every elaborated β_σ is an invertible cell the user did not write, which matters when lax and pseudo comparisons are mixed.
-- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option B (pattern matching, with β inserted); explicit `rec`/`beta` stay writable. Every β is `inv` by BREP's head marks, including β on a lax cell constructor (`10-surface`, the directed loop), so an inserted β never changes a statement, just as with Q0.3's inserted coherences. Built in `checker/` (2026-12-16, `notes/surface-producers.md`): `match B { op => value | … }` elaborates to rec, and computation cells are holes filled by β on paths.
+- **Decision (evidence: `notes/surface-decisions.md`):** Option B (pattern matching, with β inserted); explicit `rec`/`beta` stay writable. Every β is `inv` by BREP's head marks, including β on a lax cell constructor (`10-surface`, the directed loop), so an inserted β never changes a statement, just as with Q0.3's inserted coherences. Built in `checker/` (`notes/surface-producers.md`): `match B { op => value | … }` elaborates to rec, and computation cells are holes filled by β on paths.

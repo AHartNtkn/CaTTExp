@@ -1311,3 +1311,17 @@ Spec §9.2 puts no invertibility condition on the family's cell over a marked in
 - (LIFT-inv) at R_μ also needs the repaired Desc^μ.
 
 If the rule's final form differs from K_α, only the β component needs rewording. This is unchecked (by hand). It goes into the same independent check as §32.4 once the rule is settled.
+
+### 38.4 Parts I–II of the marked-gluing response: checked, no gap (`reviews/marked-gluing-parts-1-2-check-2026-12-22.md`, PR 1579)
+
+Both parts are relative to unit-condition r4/r5, which are verified. That closes §37.2 item 5's reliance question for Parts I–II.
+
+- **Part I.** The marked core is presented in C, the inductive (∞,ω)-categories, and a closed cell is an equivalence there exactly when it is in D. This is requirement (a) of §35.3, and it **replaces §35.7** (withdrawn, §38) as the way marks enter the gluing.
+  - Shorter route for the write-up: one algebra with objects (x, m), m ∈ ℤ, and homs H(x, y)[n − m] for n ≥ m, with the arrows id : (x, m) → (x, m+1) inverted. Known (X) is then applied once and gives all coherences (review §1.2).
+  - The semantic half of I §5 is formal (review §1.3).
+- **Part II.** The factorization holds and was reproved from the definitions.
+  - The clock fails in C and holds relative to its syntactic instance.
+  - The strengthening to higher degree works because the kernel's clock acts by precomposition. A mirrored clock would need a lax colimit instead of the lax limit (review §2.2).
+  - Spec §3.7 is corrected: the clock is sound only in coinductively complete models.
+
+**Status:** C5⁺ in the marked form now waits on Part III and the analysis file, which "Verify the repaired inner interchange proof" is checking, and on the §37.2 items.

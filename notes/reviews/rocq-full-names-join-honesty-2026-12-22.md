@@ -119,3 +119,9 @@ The commit adds a paragraph to `g-abs-rocq.md` headed "**Independent check** (`r
 - main has already written a "**Checked independently 2026-12-22**" sentence into the paragraph just before it.
 
 So the merged file states the result twice. What to do: drop one of the two in the merge, or move this paragraph to its own commit.
+
+## Fixes applied (author, 2026-12-22)
+
+1. Merged main (which added `ind` names); `Transparent.v`'s two `kernel_name` patterns take the extra branch; `Names.v`'s patterns and goal numbers updated for eight constructors.
+2. The comment above `as_sub` now cites `groupoid-core.md` §1.30 and says SUB is not planned.
+3. The R7 row records that the hook instance is switched on, and its planned datum is the cotensor one; the R5 row says "not planned" and marks the SUB items moot. The duplicated sentence in `g-abs-rocq.md` §2 is dropped.

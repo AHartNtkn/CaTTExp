@@ -28,7 +28,7 @@ The design of the kernel with formers is [rocq-kernel-design.md](rocq-kernel-des
 
 | | Part | Owner | Needs | Status |
 |---|---|---|---|---|
-| R0 | Independent reading of the design | "Build comparison cells for closed binders" | | requested |
+| R0 | Independent reading of the design | "Build comparison cells for closed binders" | | done 2026-12-22 ([review](reviews/rocq-kernel-design-closed-binders-2026-12-22.md)): adopt, with one kernel change (hook tests read through parameters, §4) and `has_ctx P` premises |
 | R1 | Generic kernel: syntax, judgment, checker, metatheory; (DES) and opaque definitions as heads | ROCQ | R0 | prototype only |
 | R2 | BREP at Φ = X_i: form, leg, Λ, β, Λ on cells, derived η; positivity (§9.3) | "Encode BREP β on cells and telescopes" | R1 | |
 | R3 | BREP at a general Φ: cones with composite boundaries, u and w | "Encode BREP at general diagrams and its inverse laws" | R2 | |
@@ -39,7 +39,7 @@ The design of the kernel with formers is [rocq-kernel-design.md](rocq-kernel-des
 | R8 | Chapter 8: multimap types, planar substitution, (SLOT-coh), gap marks | "Settle chapter 8's multimap judgment" | R1 | |
 | R9 | Shared-term checker on the new syntax; certificates from `kcheck`; the cross-check (`checker/cross-check-rocq.sh` already replays coherences, marks and (DES)) | "Build one integrated Agda kernel", with "Build a runnable kernel checker and dogfood proofs" for the export | R1, then each part | |
 | R10 | Lemma F in dimension 3 and above (`mark-schemes.md` §9.6) | ROCQ | R4, R6 | |
-| R11 | Choice of declarations in the elaborator, and whether closing commutes with substitution | "Build comparison cells for closed binders" | R0 | |
+| R11 | Choice of declarations in the elaborator, and whether closing commutes with substitution | "Build comparison cells for closed binders" | R0 | the conjecture as stated is false at FULL/SUB mark hooks with alternative premises (review §4, argued); restated with the hook fix; proof attempt in progress |
 
 Notes from each thread on what it learned in Agda are in the project folder `rocq-handoff/`.
 

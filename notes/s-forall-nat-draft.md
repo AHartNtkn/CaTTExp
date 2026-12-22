@@ -153,11 +153,41 @@ ind at o's name gives o's action along every `inv` cylinder without reading b. F
 - So conversion needs **no** exports. This was checked on the Paths client by the recheck: transport, unit, src, tgt, D² and functoriality come from 4 inductions in the client's own term, and 0 exports are needed. Only the base points were checked by name, because kcheck has no ind.
 - Exports remain only as a library feature, for actions along lax cells. design-decisions §19 keeps their design for that use.
 
+### 5.8 Plan: (S-coh′) only at 1_u, with transport elsewhere (`cylinder-induction.md` §5, Theorem 9, PR 2218)
+
+*Held: nothing moves into the spec until "Review the conservativity reduction proof" has checked both versions, (≈-coh) and this one.*
+
+**The change.** (S-coh′)'s generic check stays as it is, but it now concludes evidence only at the generic identity 1_u. For a coherence κ : p ⇒ q of the coherence case, its P-evidence is defined as conj along the cylinder from 1_p to κ (sides 1_p and κ, with the unitor as filler) of the evidence at 1_p. Then refl is the only introduction rule for ≈_c, and (≈-coh) becomes a theorem.
+
+**What uses (S-coh′) evidence at coherences other than identities, and what each needs:**
+1. **Spec §3.9, (S-proj).** At (S-coh′) evidence, a projection is defined as the recipe's clause cell, which is a literal coh. After the change, it is the projection at conj evidence, a transported clause cell, as in `mark-schemes.md` §9.6 for proof-relevant schemes. This changes the text of the rule. Terms that used the coh as a literal head now see a term joined to it by an `inv` cell. In the kernel nothing compares terms up to anything but syntax, so this is a change of terms, not of power.
+2. **Inv itself must stay as it is.** The cylinder from 1_p to κ has cells that are `inv` by (COH-inv) and by can (spec §3.3, line 98). If the Inv evidence of a coherence were itself a transport, the definition would be circular. So the change applies to user schemes and Ps only, and (COH-inv) and (OP-inv) stay primitive. `kernel-soundness.md` §46's derivation (cells `inv` "by can, by cert(…) and by (S-coh′)") is checked against this.
+3. **Soundness scope.** Today (S-coh′) evidence is covered by Theorem 9.5, in every model of the unmarked kernel (`mark-schemes.md` §9.1, and Theorem 9.5's step at line 348). After the change it is (S-conj) evidence, so it has (S-conj)'s narrower scope, models where `inv` cylinders are paths. At these cylinders all cells are `inv` by (COH-inv) and can, with no tower, so §46.1's failure in C does not arise. The scope still has to be stated as "C for tower-free cylinders". This is a real cost, and the reviewers should weigh it.
+4. **Agda and Rocq.**
+   - `Gray/MarkSchemes.agda` builds `cohS` at every coherence.
+   - `rocq/Schemes/Tower.v` uses (S-coh′) as a certificate source.
+
+   Both have to be re-encoded, with cohS at 1_u and conj elsewhere. That goes to "Settle the kernel mark judgment" once the change is adopted.
+5. **`chosen-cells.md`, the schemes row.** Projections at two pieces of evidence for one t: under the change, coherence evidence at κ is unique by construction. The row's "not related" becomes "related by ind" for coherence evidence.
+6. **§9 of `conservativity-reduction.md`.** The r7 cases (lines 535–642) use (S-coh′) evidence at a₀, a composite, and at a₁ = 1_d. Under the change, both are transports of the evidence at 1_d, so round 1's comparison is refl plus (CYL-ind). This simplifies those cases rather than breaking them. The collapse lemma concerns conversion cells, not clause cells, so it is unaffected (§5.7).
+7. **Canonicity, §5.3.** "At (S-coh′) evidence, inst is computed" becomes "at conj of evidence at 1_u". That is computed too, so nothing changes.
+8. **spec §3.9, line 327.** There, (S-coh′) does not apply at p = 1_X because a clause cell is former-level. That case is unchanged, since it is already about 1_X.
+
+**Recommendation once both checks are in:** if Theorem 9 holds, take the transport version, because it has fewer rules (refl only) and covers cyclic parameters. Item 2 (Inv stays primitive) and item 3 (narrower scope) are the conditions to state with it. If Theorem 9 fails, keep (≈-coh), and give it the per-level law of `cylinder-induction.md` §5.1.
+
 ### 5.7 Owed
+
+- **If (S-coh′) is restated only at 1_u** (the derivation added after (≈-coh) in §5.1, PR 2218), then the clause cells of coherence evidence are only *joined* to coherences, not literally coherences. As far as I can see, no current use needs them to be literal:
+  - the collapse lemma is about the conversion cells κ, not about clause cells;
+  - elaboration of ≈ needs only a cell between a derived inverse and the coherence inverse, and the join supplies it;
+  - canonicity of inst at (S-coh′) evidence then yields transports of the clause cells at 1_u. These are computed, so §5.3 still applies.
+
+  To check when S89(f) is decided: the spec §3.3 rules that read (DES) inverses of coh cells as coh, and the r7 clause (ii) cases, in Rocq (`rocq/`).
 
 - The gluing case for ind, which is overturn condition (i), building on §1 of the soundness check.
 - (Core) for the two weakest formers: BREP with an open body, and ∀-clauses and certificates.
 - A check of the derivation of (≈-coh) from (S-coh′) at 1_u (`cylinder-induction.md` §5). If it fails, the soundness check of (≈-coh) as a rule, with its laws.
-- Uniqueness of (DES) inverses for user property schemes, which "property schemes need no comparison" rests on.
+- Uniqueness of (DES) inverses for user property schemes, which "property schemes need no comparison" rests on. *Proposed repair (`reviews/cyl-ind-attack-2026-12-22.md` §1, not yet applied):* ask for the comparison at every user scheme, and exempt only the built-in marks.
+- What πᵢ is at ind evidence, and that no corecursive instance occurs in the evidence of an ind's cylinder (same review, §2).
 - Whether C2 can be dropped from the side condition, since the soundness check's (Core) table lists gap marks as argued natural on cores.
 - *Not taken:* a mark `uinv` for cells that are `inv` without towers. It is not sound in C as proposed, and fails transport along D (`reviews/cyl-ind-uinv-check-2026-12-22.md`).

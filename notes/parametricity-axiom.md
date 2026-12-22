@@ -40,7 +40,7 @@ A ranges over types of cells and over cylinders of evidence. This is induction o
 - **Elsewhere it should be admissible.** At a cell type A with ends u and v, ind(d) is d composed with the actions of u and v on c, provided every former acts on inv cylinders. That includes the condition (E-act), which is open.
 - **Soundness scope.** That of (S-conj): models in which an inv cylinder is a path in the space of cells. The ∀-component must be a section over that space, so Theorem 9.5 of `mark-schemes.md` and the Agda towers need the change that the review already asks for.
 
-So one rule could replace (S-∀-nat) and its block of coherences. Status: [open], the target rule of `s-forall-nat-draft.md` §3, pending its soundness check. Owner: S66.
+So one rule could replace (S-∀-nat) and its block of coherences. Status: the target rule of `s-forall-nat-draft.md` §5. Its soundness check (`reviews/cyl-ind-check-2026-12-22.md`) finds the principle sound and asks for changes to the statement (§5.8 there). Owner: S66.
 
 ## 4. Lax cells
 

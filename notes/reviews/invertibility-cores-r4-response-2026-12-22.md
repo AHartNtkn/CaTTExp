@@ -1,0 +1,74 @@
+# Independent check of the cores r4 response (two presentations of the walking 2-cell)
+
+*2026-12-22. Subject: `conjectures/outbox/invertibility-cores-definability-r4-analysis.md` ("the response") and its `-check.py`, against the prompt `conjectures/outbox/invertibility-cores-definability-r4.md` ("the prompt"), spec §9.2 and `desc-marked-higher-cells.md` as on origin/main (d5173a0d). Checked by argument. I reran the script: it prints `All lax squares 14, pseudo squares 10`. I also recounted both numbers by hand (§2). This check was written without first reading the earlier check `reviews/desc-lax-index-cell-check-2026-12-22.md`. I compared the two afterwards (§6).*
+
+## 0. Verdict: PASS WITH FIXES
+
+The response is right. Read as written, the prompt's item 7 makes every structure degenerate (∅ ≃ ⊤). The cause is the clause the response names. In the intended ambient the clause is simply false, so the prompt's question has no content as stated. The fixes needed are wording and two readings that the response uses without stating them. None of them changes the conclusion.
+
+| Item | Finding |
+|---|---|
+| (a) item 7 allows (1) and gives (2) | **Yes.** Quoted in §1. "A cell" between maps means a lax cell, by the prompt's own item 1 and its own parenthetical. Two readings are used and should be stated: (R-a) restricting a fibration gives a compatible family; (R-b) the map clause applies to any two fibrations over S, not only to ones glued in the presentation at hand. |
+| (b) (3), (4), u_A, c_A | **Correct.** The Yoneda step and the projection computation check out (§3). |
+| (c) §3 consequences | **Correct.** One wording point: the result is degeneracy, not inconsistency, because the one-object structure satisfies 1–7 (§4). |
+| (d) §4 diagnosis and repair | **Right.** Under Gepner–Heine straightening, the index 2-cell goes to a cell of the cartesian Fun(A, Z), which is a map A × I → Z. So the repair is right in the constant-point case. Its general form constrains the vertical part only (§5). |
+| Spec §9.2 | **The kernel rule has the same defect**, not just the prompt's wording. Desc^μ is the Gray cylinder, §9.0 reads cells between maps as lax, and "At an unmarked variable E_v is unrestricted". The sufficiency paragraph of §9.2, and §3 of `desc-marked-higher-cells.md`, wrongly equate this with the partially lax limit of Fib(γ(−)). The prompt's sentence comes from §5 of that note (§6). |
+
+## 1. (a) What item 7 says, and what (1) and (2) use
+
+These are the clauses the response uses, quoted from the prompt:
+
+- Item 1: "lax cotensors [K, –], where maps X → [K, Z] are maps X ⊗ K → Z". This is the unqualified hom. The pseudo one is marked separately as [K, –]^♮.
+- Item 7, families: "for each arrow f : x → y of the index, a map E_x → γ(x) ×_{γ(y)} E_y over γ(x) … This map is any map when f's cell is lax".
+- Item 7, higher cells: "for each cell v : w ⇒ w′ of the index of dimension d ≥ 2, a cell E_v : E_w ⇒ E_{w′} over γ(v) … When v is lax, E_v is any cell over γ(v)."
+- Item 7, gluing: "Every compatible family glues: there is a cocartesian fibration over S whose restriction to the pieces is the family, up to an invertible cell."
+- Item 7, maps: "Maps over S between glued fibrations, and cells between such maps at every level, are glued essentially uniquely from maps and cells of the families … When S has a lax cell, only *cocartesian* maps and cells of families are glued".
+- Item 7, the parenthetical: "every lax transformation A ⊗ I → Z between maps would be equivalent to a pseudo one, since A → ⊤ is a fibration". So the prompt itself treats objects over ⊤ as fibrations and cells between maps as lax transformations.
+- Item 2: "Suspension ΣA collapses the two ends of A ⊗ I separately to poles s and t."
+
+**(1).** Take the index (x, y, f, g, v : f ⇒ g), all lax, with γ constant at ⊤. A lax cocone of the point into W is two points, two arrows and a 2-cell between them, because the cocone's 3-dimensional cylinder cell degenerates over a constant diagram. So the colimit is D² by Yoneda. A family is A, Z over ⊤, maps a, b : A → Z (arbitrary, since f and g are lax), and a cell E_v : a ⇒ b over 1_⊤ (arbitrary, since v is lax). In the prompt's language a cell a ⇒ b is a map A → [I, Z] with ends a and b, that is, A ⊗ I → Z. So the space of families with framed poles is Map(A ⊗ I, Z), and (1) is what item 7 says. A cartesian reading ("cell" meaning A × I → Z) would avoid the collapse, but it contradicts item 1 and the parenthetical. The response states its lax reading explicitly. That is correct, and it is the only reading the text supports.
+
+**(2).** ΣJ is the pseudo pushout of item 2. J ⊗ I is the all-lax colimit of J over the walking arrow, again by mapping out. The pushout's overlap identifies the two end pieces with J × A and J × Z. The arrow clause then allows *any* map J × A → J × Z over J, that is, a map A × J → Z. Only an arrow clause is used here, and in Gepner–Heine's lax descent that clause is right: the lax limit has all functors along unmarked arrows. So (2) is also what item 7 says. It is also the true answer in the ambient.
+
+**Two readings used and not stated.** The response uses both. Spec §9.2 makes both of them explicit, but the prompt does not.
+
+- (R-a) Restricting a fibration over S along a presentation gives a compatible family, with κ_v invertible at pseudo v. In the spec this is R_μ : Fib(S) → Desc^μ. §3 of the response uses it in its first bullet ("must therefore restrict with invertible κ_v by item 7"). The prompt only says that glued fibrations restrict to their family.
+- (R-b) Two fibrations over S that come from different presentations can be compared. Comparing F(A, Z) computed in (1) with F(A, Z) computed in (2) needs glue₂(R₂E) ≃ E for E = glue₁(d). That follows from the map clause only if "maps over S between glued fibrations" covers any two fibrations over S. This is how spec DESC_{k+1} reads ("u, u′ parallel k-cells of Fib(S)"). The prompt's "glued fibrations" could be read as relative to one presentation. The response's sentence "on objects and equivalences, restriction … and gluing are inverse" assumes (R-b).
+
+*Fix:* the filed version should state (R-a) and (R-b) as readings of item 7. Both are intended, since they are what descent means. The semantic counterexample of §5 below needs neither of them.
+
+## 2. The finite example
+
+D² has objects 0 and 1, identity arrows i and j, arrows r, s : 0 → 1, and β : r ⇒ s. In the script's convention the filler goes from bottom∘left to right∘top. Commuting squares: one with all corners at 0, one with all corners at 1, and two for each of the four mixed corner patterns. That gives 1 + 1 + 4·2 = 10. Lax squares add one square per mixed pattern, the one with sides (r, s) filled by β, which gives 14. D² has no non-identity equivalences, so these are also counts of components. The witness (top s, bottom r, verticals i, j) is the lax square with identity components and filler β. No pseudo square has those top and bottom sides. The script's asserts check exactly this.
+
+## 3. (b) Naturality, the constant case, and the step to c_A
+
+- **(3).** The map of families (1_A, k) from h to kh has identity comparisons, also at v. Every functor over ⊤ preserves the universal cells, since at each stage of the tower these are equivalences. So the map is cocartesian, and the lax map clause glues it. Restricting to the second presentation gives a map over J. Its end components are 1_A and k, carried by the pole identifications. Its comparison along the lax arrow of J ⊗ I is invertible, because a lift-preserving map commutes with transport up to an invertible cell. That invertible comparison *is* k ∘ T(h) ≅ T(kh). The second equation follows in the same way from (l, 1_Z). Only cocartesian maps are glued, and restriction of cocartesian maps is used only in the direction that holds. I found no use of an all-map clause.
+- **(4).** The product fibration D² × A → D² has lifts that are constant in the fibre. So in both presentations its transports are identities, with identity cell. This gives T(pr_A^⊗) = pr_A^×.
+- **u_A.** By (3), T_{A,Z}(h) = h ∘ u_A. Each T_{A,Z} is a bijection, so u_A^* : [A ⊗ I, –]₀ → [A × I, –]₀ is a natural bijection. By Yoneda in the homotopy category, u_A is an isomorphism there, and hence an equivalence. The response's explicit form is right: w u_A = 1 comes from surjectivity at Z = A × I, and u_A w = 1 from injectivity at Z = A ⊗ I.
+- **c_A.** First, pr_A^⊗ = pr_A^× c_A, and (4) gives pr_A^× c_A u_A = pr_A^×. Second, (3) at l : A → ⊤ and h = 1_I gives pr_I c_A u_A = u_⊤ pr_I. Since [W, A × I]₀ = [W, A]₀ × [W, I]₀, this gives c_A u_A = 1_A × u_⊤. Here u_⊤ is an equivalence, because it is u_A at A = ⊤. So c_A is an equivalence. The argument is correct, and it allows u_⊤ to be a non-identity automorphism of I.
+
+## 4. (c) Consequences
+
+- c_I is an equivalence. Item 3 makes c_I invert the mixed cell of I ⊗ I, so that cell is already invertible in I ⊗ I. Its image in ΣI = D² is the generating 2-cell, so 1_{D²} factors through σ₂ (item 6, X = ⊤). The face section of σ₂ makes σ₂ an equivalence. Σσ_n = σ_{n+1} then handles every higher collapse. This is correct, given Dⁿ⁺¹ = ΣDⁿ, which is how the prompt uses globes and suspension.
+- With v pseudo, the colimit and the cocone are the same, because every 2-cell is now invertible. By (R-a) the glued family (⊤, I, endpoints, the generating arrow) restricts with κ_v invertible. Over a constant point, κ_v is E_v. So I ≃ ⊤. This is correct.
+- Gluing ∅ → ⊤ over I gives fibres ∅ and ⊤ over points that are now equivalent. Hence ∅ ≃ ⊤, and Y ≃ Y × ∅ ≃ ∅ because Y × – is a left adjoint. This is correct.
+- *Wording.* "Inconsistent" (the coordinator's word) is too strong: the one-object structure interprets items 1–7. The accurate statement is the response's own: every structure satisfying the items is trivial, so the ambient is not one of them, and "provable" holds vacuously. The response's "answer as stated" (1_Y for every S, and the low-cut model is sound) is right in that sense. The response correctly adds that this says nothing about the intended question.
+
+## 5. (d) The diagnosis in the intended ambient
+
+- **The constant case.** Gepner–Heine straighten Fib(B) to functors B → Cat_ω, where Cat_ω is enriched in itself by the *cartesian* internal hom. A functor D² → Cat_ω sends the 2-cell to a cell of Fun(A, Z), which is a map A × I → Z. The lax limit of Fib(γ(−)) over the walking 2-cell therefore has cartesian cells at v. Laxness appears only in the index direction, and here it is vacuous. So (2) is the true answer, (1) is wrong, and the ambient fails item 7 as worded. A direct semantic witness needs none of §§2–3 of the response: glue the family (I, D², r, s, the lax square with filler β). In any fibration, transport along a base cell is a functor on fibres, so its square at the arrow of I is pseudo. The glued family's square has the non-invertible filler β, so it is the restriction of no fibration. **"Use A × I → Z for the family cell" is the right repair at this level.** The response's remark is also right that PR 1605's mark (κ_v invertible at pseudo v) does not touch lax v.
+- **The general form (sketch).** For general γ, E_v itself cannot be a cartesian cell, because it lies over γ(v), which may be a lax cell of the base. The correct constraint is on the vertical part. Straightened, the datum at v is a modification between lax transformations, and its components are 2-cells of Cat_ω, that is, natural transformations. Unstraightened: the naturality cells of E_v at *vertical* cells of E_x are invertible. Its cells at cocartesian lifts of base arrows lie over mixed cells of γ(v) and are not constrained. One way to state this is with domain (D^{d−1} ⊗ γ(x)) ×_{γ(x)} E_x. In that pullback, the mixed cell at a vertical e is degenerate, and the mixed cell at a lift of b lies over the cell of γ(v) at b. Over a point this domain is D^{d−1} × E_x. At d ≥ 3 the same holds, with D^{d−1}. "Pseudo-natural everywhere" would be too strong, and "lax" is too weak. The response does not claim a general repair ("gives no solution for a revised descent axiom"). Its constant-case repair is consistent with this form.
+
+## 6. Spec §9.2 and `desc-marked-higher-cells.md`
+
+- **The kernel rule has the same defect.** Desc^μ is built from "the Gray cylinder Γ ⊗ D¹". §9.0 item 1 says that under L "a k-cell between maps W → C is a lax transfor W ⊗ Dᵏ → C" and lists "the Gray cylinder in Desc^μ" among the lax statements. §9.2 says "At an unmarked variable E_v is unrestricted" and "any cells over unmarked higher cells". So over the all-unmarked walking 2-cell with γ = ⊤, a substitution into Desc^μ is exactly (a, b, A ⊗ I → Z). DESC₀ then glues the family of §5, which is false in Cat_ω. The rest of the derivation uses DESC₁ for cocartesian θ (available at a partial μ), the 1-cell clause, and PR 1605's κ_v mark, and the spec has all of these. Scope: only index variables of dimension ≥ 2 that are unmarked, with fibres that have non-invertible arrows. Discrete indices, single arrows, groupoid or set fibres, `Binder/Desc0`, and the checker's first slice are not affected.
+- **Where the soundness text goes wrong.** §9.2's "Soundness of the repaired shape" and §3 of the note both say that a point of the partially lax limit has "for each higher variable, a cell over γ(v) whose comparison is invertible exactly when v is marked", and that "the repaired Desc^μ is this description". In the limit, that cell is a cell of the cartesian-enriched Fib, as in §5. In Desc^μ it is a Gray cell. The two do not match at unmarked d ≥ 2. The "cell-match assumption" these paragraphs rely on does not cover this case: it fails there.
+- **The source of the prompt's wording.** The note's §5, "Wording for prompts", says "Over unmarked variables of any dimension, the cells E_v are arbitrary cells over γ(v)". The prompt's sentence is this one. So the note should be corrected together with §9.2, so that the same wording is not copied into later prompts. (Heads r5 had the same sentence.)
+- **Agreement with the earlier check.** After writing the above, I compared with `reviews/desc-lax-index-cell-check-2026-12-22.md`. That check reaches the same verdict on the derivation, the same spec finding and the same general clause. The two points new here are (R-a) and (R-b) in §1, and the wording point in §4.
+
+## 7. Fixes
+
+1. In the filed response, state (R-a) and (R-b) as readings of item 7.
+2. Say "forces every structure to be trivial" rather than "inconsistent".
+3. In the corrected prompt, and in spec §9.2 at unmarked variables of dimension ≥ 2: require the vertical naturality cells of E_v to be invertible, for example in the pullback-cylinder form of §5 (A × D^{d−1} → Z over a point). Correct the sufficiency paragraph of §9.2 and §§3 and 5 of `desc-marked-higher-cells.md` to match.

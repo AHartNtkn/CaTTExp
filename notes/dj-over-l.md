@@ -29,7 +29,7 @@ Sanity check of the orientation: for any E, the identity-arrow map const : E →
 
 **Cocartesian fibrations (spec §9.2).** p : E → X with a left adjoint ℓ to r : [D¹, E] → p ↓ X with invertible unit. A 2-cell into E is *cocartesian* if it lies in the essential image of ℓ.
 
-**Pseudo cells.** A 2-cell of p ↓ X (or of [D¹, E]) is *pseudo* if its square filler (the Θ or Σ above) is invertible. The pseudo cells are the 2-cells of the **marked** comma (p ↓ X)^♮ := E ×_X [D¹, X]^♮ and the marked cotensor [D¹, E]^♮, the partially lax limits of chapter 6 with the generating cell marked. Both have the same 1-cells W → (–) as the lax ones and fewer 2-cells.
+**Pseudo cells.** A 2-cell of p ↓ X (or of [D¹, E]) is *pseudo* if its square filler (the Θ or Σ above) is invertible. The pseudo cells are the 2-cells of the **marked** comma (p ↓ X)^♮ := E ×_X [D¹, X]^♮ and the marked cotensor [D¹, E]^♮, defined by their maps: W → [D¹, E]^♮ is W × D¹ → E (the marked residual of spec §8.2). Both have the same points as the lax ones and fewer 2-cells. *(Corrected 2026-12-22: these are not chapter 6's partially lax limits with the generating cell marked, which over a constant diagram give E itself; `reviews/spec-collapse-audit-2026-12-22.md` §2.)*
 
 ## 2. The definition of §9.2 is too weak over L
 

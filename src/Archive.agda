@@ -155,6 +155,8 @@ import CaTTExp.RCProc.PsChain
 import CaTTExp.RCProc.PsChainSt
 import CaTTExp.RCProc.OpSeq
 import CaTTExp.RCProc.Seq
+import CaTTExp.RCProc.StrictFree
+import CaTTExp.RCProc.StrictGen
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle
@@ -392,6 +394,8 @@ import CaTTExp.Binder.BrepLimExamples
 import CaTTExp.Binder.BrepCohExamples
 import CaTTExp.Binder.BrepCohDesExamples
 import CaTTExp.Binder.BrepUniYMemo
+import CaTTExp.Binder.BrepUniYMemoG
+import CaTTExp.Binder.BrepUniYGenG
 import CaTTExp.Binder.BrepUniYGen
 import CaTTExp.Binder.BrepUniYTr
 import CaTTExp.Binder.BrepUniYExamples
@@ -438,6 +442,11 @@ import CaTTExp.Binder.BrepInitTPUniYRes
 import CaTTExp.Binder.SubstOpen
 import CaTTExp.Binder.BrepUniYOp
 import CaTTExp.Binder.TyRead
+import CaTTExp.Binder.BrepInitTPPaste3
+import CaTTExp.Binder.BrepInitTPPaste3C
+import CaTTExp.Binder.BrepInitTPAuto
+import CaTTExp.Binder.BrepInitTPUniYDSL
+import CaTTExp.Binder.BrepInitTPRwr
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM

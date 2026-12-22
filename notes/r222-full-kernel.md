@@ -290,7 +290,7 @@ Round 3's §6 (`conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md`)
 - the fit of squares by (F1), (F2) and their higher forms (§§4.2–4.3).
 The steps not yet available are (F1) and (F2) for changes of Δ (§3.6), the higher forms over Desc^μ, and the induction itself. The round-4 prompt asks for this lemma, or for conservativity directly, over exactly the kernel's signature or the largest class of formers that contains it.
 
-### 4.5 Toward condition 3: induction on label normal forms (2026-12-22) [checked: fails for these labels]
+### 4.5 Toward condition 3: induction on label normal forms (2026-12-22) [checked: fails for these labels; see §4.6]
 
 > **Check (2026-12-22, `reviews/r222-further-steps-check-2026-12-22.md`).** Condition 3 is false for the semantic labels, and for any labels satisfying condition 1. With α : 1_f ⇒ 1_f, the self-braiding of α is a raw loop with identity label, and no cell joins it to the identity (Hopf element of π₃(S²)). R222 needs p ≈ q, not equal image. The labels have to be finer. Also: removing collapsed action cells needs (C3) and (C4), and DESC's action is not derivably `inv` at a partial μ. Conservativity itself is not refuted.
 
@@ -349,6 +349,78 @@ These are what the round-4 prompt asks for in a different form. If they hold, co
   - Contractibility of the choices is the universal property itself: maps into Full or Sub with a fixed composite with ι form a contractible space, because ι is a monomorphism up to `inv` cells, being full on cells and wide respectively.
 - *DESC's actions.* For a cylinder of descent data e⁰ ⇒ e¹, the action is the lift v : glue(e⁰) → glue(e¹) over S given by DESC_{k+1} at θ := the transported comparison R glue(e⁰) ≅ e⁰ ⇒ e¹ ≅ R glue(e¹). Coherence: R_μ is an equivalence on the relevant data (DESC_{k+1} at every k gives essential surjectivity and injectivity on cells). So any two lifts with the same restriction are joined by an `inv` cell, and so on upwards. This is the same mapping-space argument as §4.3, with R_μ in place of the retraction r. When μ leaves a variable unmarked, the cocartesian condition on θ is a mark condition, and it is met because transport preserves cocartesian lifts.
 - Left for condition 3: (F1) and (F2) for changes of Δ (§3.6), and an independent check of all of §4.5.
+
+### 4.6 Plain labellings: the two obvious ones fail, a candidate between is open (2026-12-22, corrected after the prompt check) [argued]
+
+*Thread "Settle what the surface may identify", after `reviews/r222-further-steps-check-2026-12-22.md` (PR 1526). Corrected after `reviews/semistrict-surface-heads-r5-prompt-2026-12-22.md` §3 (PR 1537). The first version said that no plain labelling works, which the obstructions do not show. Its example for labels = ≈ was also wrong.*
+
+**The braiding loop is not a counterexample.** ℓ lives in the context (X, C : ⋆, f : X → C, α : 1_f ⇒ 1_f) and uses no heads. (H0) holds for head-free terms in every finite context (R222 for {A, U}, the AU construction for D₀). So T_≈ inhabits no head-free type over that context that T does not. In particular it inhabits no type that only a contraction of ℓ would inhabit. Directly: ≈ does not contain interchange inside a hom, so ℓ is ≈ at most to the interchange coherence at σ, which is not ≈ 1. A counterexample in 𝒦 would need a congruence step inside a head or a binder body. None is known.
+
+**The two obvious labellings fail condition 3.**
+- *Image labels are too coarse.* They identify ℓ with 1 (the check, §1).
+- *≈ is too fine.* Let d be the unary composite on the 1-disc. Over a point x, put a = (1_x ; 1_x) ; 1_x and b = 1_x ; (1_x ; 1_x). Then d(a) ≈ d(b), but no raw cell d(a) → d(b) is ≈ to an identity (`conjectures/answered/semistrict-surface-conservativity-2026-11-24.md`, Response 43). The associator a → b itself *is* ≈ 1, by clause (ii). The invariant is the multiset of literal arguments of the unary disc heads, read at top positions.
+  - *D₀ keeps this invariant.* D₀ rewrites f ∗₀ (a ∗ₖ b) with k ≥ 1, so the term has rank ≥ 2. It duplicates only the 1-cell f, which sits at no top position. The clause-(ii) coherences for D₀ pairs are on arities that are not discs. So the multiset is unchanged, and Response 43's argument holds with D₀, as the prompt check says.
+
+**A candidate between them (from the prompt check).** L* is the least labelling that contains ≈ and gives coh_{Δ, p → q} the label of 1_p whenever p and q are parallel pure terms on a pasting context Δ that already have equal labels. It is stable under substitution because the clause is stated at the tree. It joins d(a) to d(b) as condition 3 asks.
+- *ℓ.* Its interchange factor is the coherence of a tree whose two ends are not label-equal there. The ends become ≈-equal only after substitution, so the clause does not apply, and nothing visible makes the factor ~ 1. To prove that ℓ stays apart one needs a model that is strict for A, U and D₀, sends coherences with label-equal ends to identities, and keeps interchange inside a hom weak. 𝔉 does not qualify, because its homs are strict. In low dimensions Gray-groupoids are such models (strict associativity and units, weak interchange). They model all homotopy 3-types, and in them the self-braiding of a 2-cell on an identity is not an identity. This is evidence, not a proof.
+- *Condition 3 for L* on pure terms is a known open problem in the literature.* The pure part of L* is the Gray and D₀ analogue of Catt_sua's equality restricted to endo-coherence removal. For Catt_sua, Rice's thesis (arXiv:2502.17068, §4.5.2, "Towards generalised rehydration") states exactly this property: the globular set of Catt terms equal to t, with cells equal to identities, is contractible. Rice proves it over pasting contexts, by single coherences, and leaves it open in general contexts. Rice's obstruction is the scalar case, α : 1_x → 1_x with α ∗₀ 1_x reducing to the unary composite of α, which is where Eckmann–Hilton arises. So condition 3 for L* in general contexts is at least as hard as an open problem stated there, and it would give general rehydration for that equality.
+- *Condition 2 for Cone* needs P(s) ~ P(s′) for s ≈ s′, which L* does not contain. Adding those pairs and their coherences is the open part named in the check of PR 1526, §1.
+
+**The proof-relevant alternative.** R222 does not label. It lifts the surface value at prescribed faces, cell by cell, and carries the comparison cell along. In that form ℓ and Response 43 are both harmless, since no comparison is asked to be ≈ 1 or ~ 1. Rice's contractibility is the labelled form of the same induction, so the two routes meet in the same open step. The ingredients in place are: the actions with (C1)–(C5) where established (§§3.4–4.3); the cancellation lemma (r4 response §§3–4, both sides at every cut, for an `inv` (i+1)-cell); the (C2′) table of the check of PR 1526, §4.
+
+**DESC at a partial μ: settled.** The action on an `inv` cylinder θ is derivably `inv` at every μ. This is the R_μ instance of (LIFT-inv) (spec §9.2, `marks-soundness.md` §11.2 (i)), which uses that R_μ is mono, so no tower arises. (DESC-cc) gives the mates at a cocartesian θ that is not invertible.
+
+**Decision.** This is not clearly progressing in house. The step left on both routes is the general-context contractibility, which is open in the literature already for plain Catt_sua. Under rule 12 it goes to the outbox as round 5 (`conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md`, checked and corrected in PR 1537). In house the items of the PR 1526 check's §6 continue: removing action cells with (C3) and (C4); DES's composite action; the three additions to §3.6 and the change of Θ; the FULL and SUB reasons; DESC for changes of γ.
+
+### 4.7 What round 5's 𝒦 leaves out, and whether a yes to Q1 extends (2026-12-22) [argued; checked with fixes, `reviews/r222-omitted-rules-check-2026-12-22.md`]
+
+*Thread "Settle what the surface may identify", at the coordinator's request after the second collapse test (PR 1555).* `conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md` asks Q1 for a signature 𝒦 smaller than the kernel. Below is what it leaves out, and whether a proof of Q1 would carry over. The tests are the ones a proof of Q1 has to pass anyway:
+- the former needs an action (C1)–(C5) on its arguments;
+- its side conditions must be invariant under ≈, or met by evidence along the comparison cells that the proof produces (condition 2′ in the prompt's item 5);
+- any computed result type needs condition 2.
+
+Two facts are used throughout.
+- *(O) The object skeleton is ≈-invariant.* The generators of ≈ (A, U, D₀, clause (ii)) relate cells. An object position (an object argument of a former, or an object variable at such a position) is changed only by congruence, which keeps the tree of object formers and object variables. A unit law such as 1_x ; f ≈ f removes an object from an *arrow* term, never from an object position. So side conditions that read only object positions are ≈-invariant: positivity, `acc`, purity, "groupoid" read off `grpd_k`.
+- *(E) Mark premises that accept evidence transfer.* If a premise "t `inv`" may be met by evidence, and the proof of Q1 gives an `inv` comparison between t and its replacement t′, then conjugation gives evidence for t′. Mark premises that only accept the bare judgment do not transfer in general, because the judgment is read off syntax. FULL-mark before its repair is the example.
+
+| Left out of 𝒦 | Extends from a yes to Q1? | Why |
+|---|---|---|
+| (DESC-tr): base change along Y → ‖Y‖_{n+1} is an equivalence, for Y a groupoid, with n-truncated fibres | **easily** (corrected, F1) | Its result type is a template. Both premises are data: "Y groupoid" is the `grpd_1` retract datum (S78), and "n-truncated" is a telescope (S74). The actions transport data. DESC-tr's action is its own map clause applied to the transported family. It is not truncation plus DESC, since DESC's action is only for a fixed γ. |
+| (LOC-fib), fibrewise localisation | **with two additions** (F2) | The localisation is a finite pushout, a BREP instance (spec §9.7). The premises ν, τ, σ are `inv` cells, which the actions transport only as evidence. Spec §9.2 now accepts evidence there (added 2026-12-22; sound, since evidence denotes an invertible cell). The clause also concludes Fib(C)-data (ℓ^♮, unit, ε^♮, the CF-hom tower), and those need actions. These should come from the clause's own functoriality clause applied to the transport, together with uniqueness of adjoint data. **Open, SID:** write this out. |
+| Entry marks `grpd_k` on sorts | **easily**, with a check (F3) | `grpd_k` on an object is a datum, a retract s_C : C → C^{≃k} with ε_C `inv` (spec §3.10, ledger S78), which the actions transport as data. On a unary OP the premise is the relative judgment p♭ grpd_k on a map term (spec §3.10). It is closed under composites with `inv` maps, hence under identity factors and rebracketing, and (BASE) accepts evidence. **To check:** that closure under `inv` factors is stated, not only for declared maps. |
+| Entry marks `ps` | **easily** (update below) | `ps` is syntactic and not closed under conjugation, but every premise that reads `ps` accepts the evidence form `t ps by conj(θ; e_θ, e′)`: (PS-fac), (OP-ps), FULL's mark premises at ms ∋ ps (spec §3.7), and (BASE)'s base part (spec §9.3). So (E) applies. |
+| Gap marks mix(P\|Q) | **with multimaps** | They mark multimap entries only (spec §9.3), so they go with the last row. |
+| Nested signatures (PAR): μΔ in the sources of Δ′ | **needs BREP at changes of Δ** (F4) | The side condition `acc` reads object positions (O). But the computed types use S(h) = rec, so they need rec's coherence in h, and BREP's coherent action at changes of Δ, which Q1 does not yet have (§3.6: (C1), (C2′) and the comparison for composites only). |
+| Sorts over bases, with (BASE) | **own argument** | (BASE) asks that t_Δ satisfy the marks of Δ, by the judgment *or with evidence*, so (E) covers the premise. What is new is the companion data. Every operation into a based target carries a companion cell over T♭, and leg and cone types are taken over the base. These are **computed** result types, from T and the p_i, so condition 2 is needed for them, as for Cone. The candidate: T♭ and T(p) are built from object positions (O), so they depend only on the skeleton, and the companion's type is a template in T(p). This looks routine, but it has not been written. |
+| Multimap entries (E2), list apices (E1), ⊗ of objects | **own argument** | A second judgment, with planar substitution as a term former and slot laws as cells. The proof needs actions for the slot action ⟪L, g, R⟫, for ⊗ and for the residuals, and those actions use the slot laws' coherence. That coherence is open (ledger S40). ≈ also has to be extended to multimaps, and the prompt's ≈ does not say how. |
+
+**Update (same day): sorts over bases [argued].** The entries are (SORT) X, p : X → B; (OP) d : S → T with d° : d ; T(!) ≅ s; and (CELL) r with r° : r ▹ T(!) ≅ β (spec §9.3).
+- *The computed part is T(!).* It is the action of the limit-type object T on the map ! from the generic model to t_Δ, computed by recursion on T. By (O), T's skeleton is ≈-invariant. What ≈ can change are the arrow terms of T's limit diagrams, which are parameters θ of BREP instances. So T(!) and T′(!) for T ≈ T′ are joined by BREP's action at a change of θ with Δ and Θ fixed. That action is coherent (§§3.5, 4.2, 4.3).
+- *Corrected by the check (F5): three more changes move T(!).* (i) The base-model terms d♭, β♭ change under ≈, and with them ! and T(!). Comparing those needs the coherence of BREP's cone rule in the model morphism, not a change of θ. (ii) Fixed objects inside T change through their own heads' actions. (iii) Leg and cone types over B, through the cotensor over B, are not treated. (iv) The companion side-condition cells ε : s[t] ≅ d♭ (spec §9.3, PR 1578) are part of the signature's data and enter T(!) for later entries. So BREP's action must also cover a change of ε, an equivalence of base models that is unique up to a contractible choice (`reviews/companion-and-loc-evidence-check-2026-12-22.md`). **Open, SID.**
+- *s.* Spec §9.3 asked for s[t] = d♭ literally, which its own example S(!) ; d♭ does not meet (F6). Corrected 2026-12-22: an `inv` cell s[t] ≅ d♭, bare or by evidence, with S(!) ; d♭ as the canonical choice.
+- *Marks.* The base-part premises accept evidence, so (E) applies.
+
+So the extension to sorts over bases is not done. Besides BREP's action at changes of θ, it needs (i)–(iii) above. The collapse-relevant conditions, purity and (BASE), read object positions or accept evidence.
+
+**Multimaps, after (SLOT-coh) (PRs 1472, 1524).** Planar substitution is a term former whose laws are instances of one coherence former. ⟪L, α, R⟫ for an `inv` α in any slot is an instance, together with its functoriality and the naturality of the laws in α, and every higher coherence between them is an instance too. This gives the slot action on an `inv` cell in one slot, with its coherences. It is not yet the full (C1)–(C5) (F7). Varying all slots at once needs interchange instances. (C2′) at ρ is a separate instance. Multimap cylinders are not defined yet, see (d). What remains:
+- (a) BREP's action with a list apex (E1). Λ must be natural in each slot of the apex with `inv` comparisons in all dimensions. The fixed-Δ argument of §4.3 carries over if (higher) holds slotwise.
+- (b) Whether the gap-mark premises mix(P|Q) accept evidence.
+- (c) That ⊗ and the residuals are BREP instances, so that their actions are BREP's.
+- (d) The surface ≈ for multimaps. I would keep ≈ as it is, with slot actions as heads, so no new generator is needed.
+
+(a)–(c) were asked of the chapter 8 thread. Its answers (2026-12-22):
+- (c) is **settled**. U ⊗ V := μ(X, m : (U, V ▸ X)) and I are initial models, and the residuals are BREP with an empty bound part and a list apex (spec §8.0). Their actions are BREP's.
+- (a) is **open**. The actions need Λ only at `inv` cylinders. The lax Λ on cells, which exists for A\C only, is not needed. Λ's naturality at `inv` cells in each apex slot is not stated anywhere. Chapter 8's owner expects it to follow from BREP's (higher) clause read with (SLOT-coh)'s `inv`-cell action, but has not checked this (ledger S40(e4), S52(b)).
+- (b) is **settled** (spec §8.1, PR 1587; `reviews/mix-evidence-2026-12-22.md`). A mix(P|Q) premise may be met by evidence `!`, intro(e), conj(θ; e_θ; m) or cut(m; s), with the same forms one level up. A rule whose mix premise is met by evidence then concludes by evidence. So (E) applies, with conj carrying the mark.
+
+So multimaps extend once (a) is written and multimap cylinders are defined (F7).
+
+**Working order while round 5 is out.**
+1. Sorts over bases: (i)–(iii) above.
+2. (LOC-fib)'s Fib(C)-data actions.
+3. (PAR) and sorts over bases both need BREP's coherent action at changes of Δ (§3.6's missing (C3)–(C5)).
+4. Multimaps: (a), (b) and multimap cylinders, with the chapter 8 and groupoid-core threads.
+5. ~~`ps`~~ (evidence form accepted everywhere).
 
 ## 5. Agda and its review
 

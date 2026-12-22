@@ -418,10 +418,20 @@ So (MIX) reduces to (MIX-glue) at general indices and to (MIX-body). Both are op
 - Criterion A is correct, but its hypotheses hold the difficulty. Class B is correct for inhabitation and contains no former of 𝒦.
 - New in the check: pure conservativity holds for whole telescopes, not only for single types (its §3, corollary).
 
+**Opaque arguments (2026-12-22; from `kernel-soundness.md` §42.1, ledger E22) [decided on the evidence below; §42 checked in PR 1917, with corrections taken in].**
+- *The problem.* An opaque definition o (spec §1.6) has only (op) and (opq-mark). So it is the generic head of `r222-full-kernel.md` Theorem 2.1. Under full congruence, o[a, d, (f;g);k] ≈ o[a, d, f;(g;k)], and the identity inhabits B := o[a, d, (f;g);k] → o[a, d, f;(g;k)] in T_≈. The binder kernel has no inhabitant (Theorem 2.1, and kcheck at `tools/researcher-checks/opaque-congruence-2026-12-22/opq.ktt`). This hits both options of Q0.3: (S) would accept B, and (E) finds no cell to insert at B.
+- *Rule adopted, for (S) and (E) alike: (O-i).* ≈ does not relate o[σ] and o[σ′] unless σ and σ′ are identical. Conversion in the **type** B_o[σ] of o[σ] stays, because that type is a template and its ≈-changes are carried by coherences. It adds no identification (check, PR 1917 §1). It is not sound outright: Lemma 3.3 does not apply as cited, because BREP, FULL, SUB and DESC stay congruent, and an opaque application on bound variables of a body moves under β's σ. So (O-i) reduces conservativity to Q2 for the kernel with rigid heads allowed inside bodies, and r7 asks exactly that. The reason to prefer it over (O-ii) stands: it needs nothing beyond Q2 itself, while (O-ii) adds a trusted rule whose soundness is a further case of Q2.
+- *What a user sees.*
+  - **Proofs are unaffected.** An opaque lemma `assoc-lemma : P(f ; (g ; k))` is used at `P((f ; g) ; k)` without a written cell, since only its type is compared.
+  - **Constructions are affected.** Take an opaque object `Paths(x, y, f)`, defined in a block as some limit built from f. A term p : Paths[a, d, (f;g);k], used where Paths[a, d, f;(g;k)] is expected, is refused: "the arguments of the opaque `Paths` differ, (f;g);k against f;(g;k); opaque arguments are compared literally". The fixes are to use one bracketing throughout, to make `Paths` transparent, or to export with it, from inside its block, a transport `Paths-tr : (e : f ⇒ f′)^inv → Paths[x, y, f] → Paths[x, y, f′]`. The transport is the definition's own action, written by hand.
+- *The other repair, (O-ii), stays open.* It is a rule (opq-act) that exports the body's action, so that opaque arguments convert as transparent ones do. With (O-ii), the `Paths` example is accepted with no transport written. Its soundness is part of Q2: an opaque definition with (opq-act) is a head with a coherent action (property (e)). r7 asks for this. If Q2 holds, (O-ii) can be added as an extension, and no development written under (O-i) changes.
+
 **Plan.** Q2 has priority over the insertion proofs.
 1. Write (MIX-glue).
 2. Attempt (MIX-body) through follow-up §3.3.
 3. If (MIX-body) does not clearly progress, write r7: one general prompt for conservativity of T_≈ over the whole two-tier kernel, reduced to (MIX-body) and stated generally for binders with template result types.
+
+*Done (2026-12-22).* r7 (`conjectures/outbox/semistrict-surface-heads-r7.md`) is now that prompt, revised once after both tests. It states the whole kernel inline, with opaque arguments rigid. Following `kernel-soundness.md` §42.3 (Proposition M), (MIX-body) reduces to (FU) for each former, plus one compatibility: the check (PR 1917 §2) found that p and q need lifts with the same ends, which is (B′) above. So the remaining steps r7 names are (FU) where unknown (BREP at changes of Δ, companions, nested μ, FULL and SUB at changes of parameters, planar substitution), (B′), and (G) over looped indices.
 
 (I2) and repairs (c)/(d) continue in parallel, since they bear on (E)'s "everywhere".
 

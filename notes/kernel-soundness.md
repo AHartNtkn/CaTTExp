@@ -1935,7 +1935,7 @@ So P_{Π⊗J} ≃ P_Π × |J|^⊔. Its hom-object at (x⃗ at levels j⃗; y at 
 
 **Status:** argued, unchecked. With it, the semantic side of §2.7 has no open step. §2.7 and Theorem B are checked against §41.2 in `reviews/slot-tensor-check-2026-12-22.md`: all fifteen items are met, and Theorem B uses §41.1's uniqueness within its hypotheses.
 
-## 42. r6 Q2 by the semantic route: strict associators and unitors over the whole kernel [in-house, 2026-12-22, argued, unchecked]
+## 42. r6 Q2 by the semantic route: strict associators and unitors over the whole kernel [in-house, 2026-12-22, argued; checked with fixes, `reviews/kernel-soundness-42-check-2026-12-22.md`, PR 1917, all applied]
 
 *At the coordinator's request.* Q2 asks whether T_≈ (A, U, D₀ and clause (ii), congruent under every former) reflects inhabitation over the two-tier kernel 𝒦, in every finite context and degree (`conservativity-reduction.md` §9; ledger S66). The pure part is reduced to checked inputs in PR 1876. This section tries the semantic route and gives the case list. The syntactic route is with "Settle what the surface may identify" (SID), and the split is in §42.5.
 
@@ -1959,14 +1959,18 @@ So **Q2 is false for 𝒦 with opaque definitions under full congruence**, at le
 
 **Two repairs** (standard 3: a description and a comparison, not a question):
 - **(O-i) Opaque arguments are rigid for ≈.** o[σ] ≈ o[σ′] only if σ = σ′. Conversion in the *type* of o[σ] stays, since the type is a template B_o[σ] whose ≈-changes are transported by coherences.
-  - *Cost:* none in the kernel. The surface refuses exactly the identifications that no kernel cell can witness.
+  - *Cost:* none in the kernel. The surface may refuse an identification that a kernel cell does witness, for instance when B_o is a type of maps into ⊤. Nothing is lost that a written cell cannot supply.
   - *Example:* lemma : T[σ] at σ = (…, (f ; g) ; k) is accepted where T[(…, f ; (g ; k))] is expected. The two terms lemma[σ₀] and lemma[σ₁] are distinct, and a type that mentions both needs a written cell.
-  - *Conservativity:* opaque heads are then used opaquely, so `reviews/r222-two-tier-2026-12-16.md` Lemma 3.3 abstracts them as variables.
+  - *Conservativity (corrected after the check):* (O-i) is **not** sound outright. It reduces Q2 to **Q2 for 𝒦 with rigid heads allowed in bodies**, which is still open.
+    - Lemma 3.3 needs every head rigid, and under (O-i) only o is.
+    - An o applied to bound variables of a body is moved by σ in β's type c[σ]. T_≈ gets c[σ′] ≅ c[σ] by congruence of the leg, and T gets it through the (cone) cells, not through any action of o. So that case belongs to BREP's action at a body containing a rigid head.
+    - An o[σ] whose σ is typed only by conversion has no T-counterpart to abstract back to. No counterexample is known, since rigidity keeps o[σ] out of every T-type, but the reduction must show this (obligation **O2**, this thread).
+    - Subject reduction survives (check §1).
 - **(O-ii) Each opaque definition exports its action.** A rule (opq-act) gives o[C] for every cylinder C : Γ → Cyl(Δ_o), checked once from the body's action b̃, at every level, with the coherences (C2′)–(C5).
   - *Cost:* the trusted base grows by one schematic rule. The action of b must exist, which is the rest of Q2 for the opaque-free kernel. Every change to the body changes b̃, but the interface stays the same, so S76's goal holds.
   - *Example:* lemma[σ₀] and lemma[σ₁] are identified, as for transparent `let`s.
 
-**Recommendation: (O-i)**, now. It is sound outright, it costs nothing, and it keeps (S) and (E) apart only where no cell exists. (O-ii) is an extension that can be added once Q2 holds for the opaque-free kernel. **The rule for opaque heads needs a decision in the surface spec (SID).**
+**Recommendation: (O-i)**, now. It removes the counterexample, costs nothing in the kernel, and introduces no identification. Its conservativity is the reduction above, so it is no worse than Q2 itself, while (O-ii) depends on Q2 for its own soundness. (O-ii) is an extension that can be added once Q2 holds for the opaque-free kernel. **The rule for opaque heads needs a decision in the surface spec (SID).**
 
 ### 42.2 What the semantic route is, and what it cannot bypass
 
@@ -1988,13 +1992,16 @@ So the semantic route does not bypass the hard step. What it adds is a uniform w
 
 **Fibre uniqueness (FU) for a former F.** Let Prem_F be the space of F's premise data and Out_F the space of F's outputs with their structure (Kan complexes of raw terms with `inv` cells, as in follow-up §3.1). F has (FU) if Out_F → Prem_F is essentially ω-surjective and essentially ω-injective (FHM Def. 3.1.1–3.1.2), relative to any fixed boundary. Then its fibres are contractible. This is the form that `r222-full-kernel.md` §3.4 proves for DES and argues for BREP.
 
-**Proposition M.** Let c be a body over Γ, Δ, built from variables, pure coherences and applications of formers that have (FU). Let σ ⇝ σ′ be a decorated change of presentation of the computed telescope (follow-up §5.1). Let p and q be two paths between the readouts c[σ] and c[σ′], one from the change and one from a word conversion. Then p ≃ q relative to the ends, with all higher joins. This holds given follow-up §1 for the pure part.
+**Proposition M (restated after the check).** Let c be a body over Γ, Δ, built from variables, pure coherences, rigid atoms and applications of formers that have (FU). Let σ ⇝ σ′ be a **decorated** change of presentation of the computed telescope, in the sense of follow-up §5.1 (the record fixes the image in V, and its space is contractible). Assume the change is **constant on the arguments of every rigid atom**. Then the space of decorated comparisons between the readouts c[σ] and c[σ′] is contractible relative to their **lifted ends**. Comparisons from changes and from word conversions both count. This holds given follow-up §1 for the pure part. So two such paths p and q are homotopic relative to the ends **when their end lifts coincide**, or when a comparison of the lifts is supplied at the index, as in follow-up §5.2's slice construction (hypothesis **(E-lift)**).
 
-*Proof sketch.* Induct on c.
-- **A pure word in atoms.** Here follow-up §3.3 applies, once its hypothesis holds: a contractible space K of choices of the atoms' arguments and changes, mapping coherently to assignments. Each atom is F(args). By the induction hypothesis its argument paths are determined up to a contractible choice. By (FU) the space of output comparisons over a given premise comparison is contractible. So K is the iterated fibre product of contractible spaces, which is contractible. §3.3's evaluation then gives one contractible source that contains both p and q.
+*What fails without (E-lift).* In follow-up §3.3, p runs in the K factor and q in the hofib factor. They share their ends in M, not in the source, so contractibility gives only p ≃ e(γ₀) · q · e(γ₁)⁻¹, for loops e(γᵢ) at the readouts. This is §3.3's own caveat about two prescribed ends.
+
+*Proof sketch.* Induct on c. The induction carries the statement about spaces, not about pairs.
+- **A pure word in atoms.** Here follow-up §3.3 applies, once its hypothesis holds: a contractible space K of choices of the atoms' arguments and changes, mapping coherently to assignments. Each atom is F(args). By the induction hypothesis its argument paths are determined up to a contractible choice. By (FU) the space of output comparisons over a given premise comparison is contractible. So K is the iterated fibre product of contractible spaces, which is contractible. §3.3's evaluation then gives a contractible source over the space of comparisons, and (E-lift) puts both p and q over the same ends.
 - **A binder atom** (Λ, ⟨–⟩ of FULL or SUB, glue). Its premise datum is a body over a larger context. The induction hypothesis on that body gives the premise comparison up to contractible choice, and (FU) at the binder lifts it.
 - **A variable.** Its changes are constant.
-- **What could fail.** The induction stops at an atom without (FU). By §42.1 opaque heads are such atoms, and under (O-i) they are rigid, so they are variables for this argument. ∎
+- **Rigid atoms.** By hypothesis the change is constant on their arguments, so they are constant along it. If a change moves a rigid atom's arguments, then there is no word conversion between the readouts (rigidity), and no change path either (no action). That case is covered by the binder's own cells (§42.1). The assembly must show that every comparison a T_≈ derivation needs is of the constant kind (obligation **O3**).
+- **What could fail.** The induction stops at an atom without (FU), or at a pair of paths whose end lifts are not comparable. ∎
 
 So **(MIX-body) reduces to (FU) for each former**, in the relative form. That turns the one mixed obligation of `conservativity-reduction.md` §9 into the per-former list below, which SID's program already builds as actions. (FU) is the statement those actions must meet: contractible fibres, not only existence.
 
@@ -2012,8 +2019,9 @@ The column (FU) says where fibre uniqueness stands. "Argued here" means this sec
 | BREP-intro, -β, (higher) | body action, all levels | §§4.2–4.3, sketch, checked; list apex (E1) open (S40(e4)) | SID, S40 |
 | BREP-mark | marks transfer | (E) of §4.7; mark judgments agree on ≈-classes | none needed |
 | INIT, colim, ⊗, I, residuals, LOC-fib's pushout | instances of BREP | as BREP; LOC-fib's Fib(C)-data open (§4.7) | SID |
-| FULL-form, -uni, -lift, -mark | ι ∘ − : K(W, Full) → K(W, L) full and faithful at every level | **argued here:** FULL-lift at every k ≥ 0 gives surjectivity on cells, and FULL-lift one level up gives injectivity. So ι ∘ − is an equivalence onto the full sub-ω-groupoid of maps meeting c(−) ms, a property that ≈ preserves (§4.4, repaired matcher) | this thread |
-| SUB-form, -uni, -lift, -tail, -cons | ι ∘ − full and faithful on cells meeting the premises; all `inv` cells lift | **argued here:** SUB-lift and SUB-cons as for FULL. An ≈-change gives an `inv` comparison, which SUB-cons lifts, and its premises transfer by whiskering with `inv` cells | this thread |
+| FULL-uni, -lift, -mark, at fixed L and c | ι ∘ − : K(W, Full) → K(W, L) full and faithful at every level | **checked** (check §3): ⟨h⟩ with ε gives surjectivity, and FULL-lift with its mark clause gives injectivity at each level. **Open:** invariance of the premise c(w ; h) ms along `inv` paths h ⇒ h′. It needs c's action along the change, which is Proposition M again, and ms closed under conjugation by `inv` cells, which holds for inv by evidence | this thread |
+| FULL-form, at changes of L and c | transport of Full(L; x. c ms) along L ≃ L′ and c ⇝ c′ | from FULL-uni once the premise transfers; **open** | this thread |
+| SUB-form, -uni, -lift, -tail, -cons | ι ∘ − full and faithful on cells meeting the premises; all `inv` cells lift | **checked at levels 0–1** (check §3), with SUB-cons for `inv` comparisons between maps. **Open:** levels ≥ 2 through Proposition H (`groupoid-core.md` §2.2), which reduces (higher) to SUB-cons; and premise transfer for profile marks other than inv, which needs those marks to be replete under conjugation by `inv` cells of L, or the row restricted to inv profiles | this thread |
 | DESC₀, DESC_{k+1} | R_μ essentially bijective along cocartesian cells | §4.9, argued, two checks; DESC_{k+1} at every k | SID |
 | DESC-cc, DESC-univ, DESC-tr | marks, and a template result type | §4.7 (DESC-tr "easily"); marks by (E) | SID |
 | trinit, trhom and the fillers of ⋆^{≤n} | contractible filler spaces | §3.2 (Trunc), argued, every level by fill | SID |
@@ -2027,9 +2035,10 @@ The column (FU) says where fibre uniqueness stands. "Argued here" means this sec
 ### 42.5 Split with SID, and what is left
 
 **This thread** takes:
-- O1, the colouring for full 𝒦;
-- Proposition M and its independent check;
-- (FU) for FULL and SUB, written out;
+- O1, B uninhabited in full 𝒦 (a colouring, or a substitution-stable model in which the two bracketings differ, check §1);
+- O2 and O3, the reduction of (O-i) to Q2 with rigid heads in bodies;
+- Proposition M's hypothesis (E-lift);
+- (FU) for FULL and SUB: premise invariance, FULL-form, SUB above level 1, repleteness;
 - the assembly: Q2 ⇐ (FU) for every former, the pure part, and (MIX-glue).
 
 **SID** keeps:

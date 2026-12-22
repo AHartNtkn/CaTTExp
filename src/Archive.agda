@@ -528,5 +528,7 @@ import CaTTExp.Binder.LiftBetaCellObs
 import CaTTExp.Binder.LiftB
 import CaTTExp.Binder.LiftBExamples
 import CaTTExp.Binder.LiftBRegress
+import CaTTExp.Binder.LiftBPresup
+import CaTTExp.Binder.LiftBArgs
 import CaTTExp.Binder.LiftLoopCancelPure
 import CaTTExp.Binder.LiftLoopCancel

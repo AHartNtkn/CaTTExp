@@ -2,7 +2,8 @@
 -- LiftB: `Binder/Lift` with repair R-b (ledger S79;
 -- notes/conjectures/closed-binder-translation-verification.md §2, §5).
 --
--- The only change: a former's output type is lifted with a dictionary
+-- The only change: a former's output type and its argument telescope
+-- are lifted with a dictionary
 -- of the closed occurrences stored in its index (`stored`; every bnd
 -- and coh met at depth 0 of the entries after P and the targets).
 -- When lifting meets, at depth 0 of the output or of a generated
@@ -10,7 +11,8 @@
 -- the stored closed term (entries renamed to the current scope,
 -- `rnTm`) instead of closing it again. A declared target still takes
 -- priority, and reuse happens only if the occurrence's arguments
--- consume no declared target. So copies of the body and its faces in
+-- consume no declared target. A generated occurrence is closed over
+-- at least the parameters its reused subterms need (`needRU`). So copies of the body and its faces in
 -- an output are the stored closed terms, and generated occurrences
 -- (β at the faces, Λ of the body) have indices built from them.
 --
@@ -433,6 +435,41 @@ mutual
 rnEntries : Nat → Nat → Nat → L.Tm → Maybe L.Tm
 rnEntries = rnTm
 
+-- Parameters a stored term needs (1 + its largest reference to P).
+mutual
+  prefTm : Nat → L.Tm → Nat
+  prefTm pS (L.bvar e j) = if (e ==ℕ 0) ∧ (j <ℕ pS) then suc j else 0
+  prefTm pS (L.coh _ _ σ) = prefSub pS σ
+  prefTm pS (L.bnd _ _ _ σ) = prefSub pS σ
+  prefTm pS _ = 0
+  prefSub : Nat → L.Sub → Nat
+  prefSub pS L.⟨⟩ = 0
+  prefSub pS (σ L.,ₛ t) = max (prefSub pS σ) (prefTm pS t)
+
+-- Does an open term occur at depth 0 of an open telescope?
+mutual
+  occTm : S.Tm → S.Tm → Bool
+  occTm o t = (t S.==Tm o) ∨ occIn o t
+  occIn : S.Tm → S.Tm → Bool
+  occIn o (S.coh _ _ σ) = occSub o σ
+  occIn o (S.bnd _ _ _ σ) = occSub o σ
+  occIn o _ = false
+  occSub : S.Tm → S.Sub → Bool
+  occSub o S.⟨⟩ = false
+  occSub o (σ S.,ₛ t) = occSub o σ ∨ occTm o t
+  occTy : S.Tm → S.Ty → Bool
+  occTy o S.⋆ = false
+  occTy o (S.arr A t u) = occTy o A ∨ occTm o t ∨ occTm o u
+  occTel : S.Tm → S.Ctx → Bool
+  occTel o S.ε = false
+  occTel o (Δ S.▸[ _ ] A) = occTel o Δ ∨ occTy o A
+
+-- The parameters the stored terms reused inside a nested telescope
+-- need: a generated occurrence is closed over at least these.
+needRU : List RUe → S.Ctx → Nat
+needRU [] Δn = 0
+needRU (e ∷ es) Δn = max (if occTel (RUe.pat e) Δn then prefTm (RUe.pS e) (RUe.cl e) else 0) (needRU es Δn)
+
 nJust : TG → Nat
 nJust [] = 0
 nJust (just _ ∷ xs) = suc (nJust xs)
@@ -476,7 +513,7 @@ mutual
     os′ = p ∷ os
     -- closed again over the prefix of the scope its telescope needs
     p′ : Nat
-    p′ = needIn os′ Δn
+    p′ = max (needIn os′ Δn) (needRU ru Δn)
     reclose : TG → Maybe (L.Tm × TG)
     reclose tg′ =
       (if fvBelow p Δn ∧ (p′ ≤ℕ L.len Oᶜ) then just tt else nothing) >>= λ _ →
@@ -553,7 +590,7 @@ stored p m Δᶜ = go (slice (p + m) (L.len Δᶜ) Δᶜ)
 
 argsM : S.B → Nat → Nat → Nat → L.Ctx → Maybe L.Ctx
 argsM b y p m Δᶜ =
-  liftTel₀ p (takeL p Δᶜ) (S.bargs b y (reopen p m Δᶜ)) >>= λ A′ →
+  liftTel (stored p m Δᶜ) p (takeL p Δᶜ) [] 0 [] (S.bargs b y (reopen p m Δᶜ)) >>= λ r → just (fst r) >>= λ A′ →
   just (takeL p Δᶜ L.⧺ A′)
 
 resM : S.B → Nat → Nat → Nat → L.Ctx → Maybe L.Ty

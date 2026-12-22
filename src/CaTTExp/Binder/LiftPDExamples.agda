@@ -9,7 +9,8 @@
 --
 -- The closed term is the one of LiftBetaCellObs.Patch: minimal closure
 -- with the stored body's declared type set to the body's actual closed
--- type R (erasure unchanged). Checked (refl, `checks-ok`):
+-- type R (erasure unchanged). Checked (refl, ok₁ … ok₆; no declarations, so the guard does not fire
+-- and these are `LiftP`'s verdicts):
 --  * Λ_Δ(d), the 3-cell β^Δ on the 2-cell body d, and id on it are
 --    accepted; T's two faces are typed and meet (same 1-cell ends);
 --    the control c₀ = x ; y also passes;

@@ -321,3 +321,693 @@ The finite enumerations are in `lax-straightening-all-functors-2026-12-22-check.
 **Consequences for the spec (owner: this thread).** (A) Fib(S)'s k-cells must carry the all-degree mixed test, not only pseudo-ness at cocartesian 1-arrows. (Review precision: the reading also needs the vertex condition, i.e. the vertex restrictions are maps of fibrations, which the component rule gives at the k-cell's ends. That this is the *right* object depends on Response 2 (1).) With the CF-L of spec §9.2 (rewritten 2026-12-22), Fib(X) contains the whole CF-hom tower. The component rule ("a component on a variable typed into a marked limit is typed into that marked limit") applied to each level's lift data gives invertible mixed cells at the distinguished cells of that level. So the rule already gives the test, provided the reading is stated for every level (sketch; spec edited accordingly). (C) Desc^μ's comparisons along unmarked arrows, read in the kernel's directed hom, are Gray cells. So §4 applies to DESC₁ for all maps, which is why spec §9.2 restricts it to cocartesian θ (2026-12-22). The candidate generalisation is comparisons in the cartesian hom (pseudo natural, not necessarily invertible), which is sound on one edge and is the rewritten prompt's lead question. DESC_{≥2} at a partially lax μ, even for cocartesian cells, has no support yet: the mapping-object result gives no partially lax gluing theorem (Response 1, end of §4 discussion in the working notes). It goes into the rewritten prompt too.
 
 *Independent check requested from the checker thread (2026-12-22).*
+
+---
+
+# Round 2 (rewritten prompt of PR 1165/1177, answered 2026-12-22, commit 4f32b8fa)
+
+## Prompt: Straightening and partially lax descent for all functors between cocartesian fibrations of (∞,ω)-categories, with cartesian cells
+
+**Setting.** Work in the ∞-category V of (∞,ω)-categories (complete Segal Θ-spaces, complicial sets, or Gepner–Heine's ∞Cat). Write ⊠ for the lax Gray tensor product and × for the cartesian product. Dᵏ is the k-globe, and I = D¹. Let U be the large (∞,ω)-category of small (∞,ω)-categories with its **cartesian** self-enrichment, U(A, B) = Fun(A, B), so that k-cells of Fun(A, B) are maps A × Dᵏ → B. For an (∞,ω)-category S, a map p : E → S is a **cocartesian fibration** in the sense of Gepner–Heine (*Fibrations in oriented category theory*, arXiv:2607.18418, §3.2): 1-arrows have cocartesian lifts, and the hom maps are fibrations of alternating variance (cartesian, cocartesian, …) recursively, stable under whiskering. A cell is *distinguished* if it is one of these lifts at its level. Straightening (Loubaton, *Categorical theories of (∞,ω)-categories*, Thm 4.1.4.2; Gepner–Heine, *Colimits in oriented category theory*, arXiv:2608.02592, Thm 1.8.2) identifies cocartesian fibrations over S and cocartesian functors with Fun(S, U). Write ∫F → S for the fibration classifying F.
+
+**The two sides.**
+- *Fibration side.* For cocartesian fibrations E, E′ over S, let **Fun_S(E, E′)** be the (∞,ω)-category of *all* functors E → E′ over S, with k-cells the maps E × Dᵏ → E′ over S (cartesian cylinders, constant over S). This is a hom of the slice V/S with its cartesian enrichment, so these homs compose.
+- *Diagram side.* For F, G : S → U, a **lax transformation** F ⇒ G is a map S ⊠ I → U restricting to F and G on the ends. Its naturality cell at f : x → y runs G f ∘ κ_x ⇒ κ_y ∘ F f (the lax direction, which is the one the fibration side produces: a functor ∫F → ∫G over S sends a cocartesian lift of f to an arrow that factors through the cocartesian lift in ∫G). Let **Fun^lax(S, U)** be the (∞,ω)-category of functors S → U, lax transformations, and their higher cells (maps S ⊠ Dᵏ → U with the appropriate boundary). Its cells in the U-direction are cells of the cartesian homs of U. Its cells in the S-direction are lax.
+- *Partially lax colimits.* For a finite diagram γ : Γ → V and a marking μ of Γ's arrows, Gepner–Heine (arXiv:2608.02592, Def. 3.3.6, Thms 1.8.1–1.8.2) construct the partially lax (oriented) colimit S = colim^μ_Γ γ, with legs ι_x : γ(x) → S, by Gray tensors.
+- *Cartesian descent object.* For cocartesian E, E′ over S = colim^μ_Γ γ, let **Desc^×_μ(E, E′)** be the partially lax limit over Γ of the (∞,ω)-categories Fun_{γ(x)}(ι_x^*E, ι_x^*E′). Along an arrow f : x → y of Γ with transports u : E_x → f^*E_y and v : E′_x → f^*E′_y, the coherence datum of a pair (r_x, r_y) is a cell of the *cartesian* hom Fun_{γ(x)}(E_x, f^*E′_y) between v ∘ r_x and f^*r_y ∘ u. It is required to be invertible when f is marked and is arbitrary otherwise. Higher coherences are formed the same way, and all coherence cells are cells of cartesian homs.
+
+**Known.**
+- *(∞,1) case.* For S an ∞-category and fibres in Cat_∞, Haugseng–Hebestreit–Linskens–Nuiten (*Lax monoidal adjunctions, two-variable fibrations and the calculus of mates*, arXiv:2011.08808, Thm E) give an equivalence of (∞,2)-categories Cocart^lax(S) ≃ Fun^lax(S, Cat_∞) with all functors over S on the left.
+- *Constant families over D².* Let S = D², the walking 2-cell α : f ⇒ g : 0 → 1, F = Δ1, G = ΔD². Lax transformations F ⇒ G are maps ΣS → U with endpoints 1 and D², i.e. maps D² → D². There are 5 of them. Functors ∫F = S → S × D² over S are also maps D² → D², so there are 5 again. Exactly 4 of these preserve the cartesian 2-cells of the hom fibrations, since α must go to an identity. The fifth lax transformation has, as its coherence on α, a non-invertible 3-cell of U(1, D²). So no class contained in the functors that preserve the distinguished cells of degree ≥ 2 matches the diagram side. (With the (∞,2)-truncated classifier the fifth transformation does not exist, which is why Abellán–Gagna–Haugseng, arXiv:2404.03971, Thm A, restrict to maps that preserve cartesian 2-morphisms.)
+- *Orientation calibration.* Let E be the locally posetal 2-category over D² with objects s over 0 and t_f, t_g over 1, and homs E(s, t_f) = {p_f} over f; E(s, t_g) = {a₀ ≤ a₁} over f and {q} over g, with a₀, a₁ ≤ q over α; E(t_f, t_g) = {A₀ ≤ A₁}; and A_i p_f = a_i. Both E and the lax slice 0 ↓ D² are cocartesian fibrations over D². The functor h₀ : 0 ↓ D² → E over D² sends (1, α) ↦ A₀ and (f, α) ↦ a₀. It preserves cocartesian 1-arrows, and it does not preserve the cartesian 2-cell (f, α) ⇒ (g, 1). For the classified diagrams, G(α) = A₁, and the coherence of a transformation at α runs from the composite through n_f to the composite through n_g. In the lax direction it reads c ⇛ A₁ with c ∈ {A₀, A₁}, and both choices exist. h₀ corresponds to c = A₀, whose coherence is the non-invertible A₀ ≤ A₁, so the count is 2 = 2. In the oplax direction only one transformation exists, against two functors.
+- *Gray cells on the fibration side fail.* Over S = 1, the functors I → D² picking g and f have a lax transformation g ⇒ f (identity components, naturality α) in the Gray functor object, and none in Fun(I, D²). Over S = I with the arrow unmarked and γ the point, take E = I × I and E′ = I × D² over I. The datum (r, s) = (g, f) with that lax comparison is the restriction of no functor E → E′ over I. So both statements below fail if cells on the fibration side, or comparisons in the descent object, are taken in the Gray hom.
+- *One edge, cartesian comparisons.* For S = I, a cocartesian fibration is the collage (A × I) ⊔_{A × {1}} B of a functor t : A → B. Functors between collages over I are exactly triples (r, s, natural transformation t′r ⇒ st), so the descent statement below holds for Γ = (• → •) with the arrow unmarked.
+- *Cocartesian functors.* Gepner–Heine (arXiv:2608.02592, Cor. 1.8.4) identify the left morphism objects of the right-enriched functor category Fun^⊠(S, V) with the oplax cells Dⁿ ⊠ ∫F → ∫G between cocartesian functors. For the lax order, define **Fun^{lax,cocart}_S(∫F, ∫G)** to have as K-points the maps ∫F ⊠ K → ∫G over S such that (i) the vertex restrictions are cocartesian functors and (ii) the mixed (n+m)-cell at every distinguished n-cell of ∫F (n > 0) and every m-cell of K (m > 0) is invertible. Expected, with a proof idea: it is the right morphism object of the left-enriched (antioriented) functor category, because the vertical arrow object S ×_{[K,S]} [K, ∫G] is again a cocartesian fibration whose distinguished cells are detected by (i) and (ii), and it classifies the pointwise cotensor of G. Testing (ii) only at cocartesian 1-arrows gives a strictly larger object once the fibres have dimension ≥ 3: in 0 ↓ D² into the constant fibration with fibre the suspension of the one-object 2-category on the monoidal poset x < e (min, unit e), two inequivalent transformations pass the 1-arrow test and one passes the full test.
+
+## Questions
+
+**1 (main).** For every (∞,ω)-category S, and cocartesian fibrations E = ∫F, E′ = ∫G over S:
+- (a) Is there an equivalence of (∞,ω)-categories Fun_S(∫F, ∫G) ≃ Fun^lax(S, U)(F, G), natural in F, G and compatible with composition, which restricts on objects and cocartesian functors to straightening? Is it natural in S under pullback along any S′ → S? If the diagram side's higher cells must be defined differently for this to hold, which definition works?
+- (b) For every finite diagram γ, every marking μ and S = colim^μ_Γ γ, is restriction along the legs an equivalence Fun_S(E, E′) → Desc^×_μ(E, E′)?
+
+Either prove both, or give a counterexample to either, with the smallest S, γ and fibre dimension for which it fails.
+
+**2.** Is the total space of every cocartesian fibration over S = colim^μ_Γ γ the partially lax colimit, in V/S, of its restrictions ι_x^*E, computed with *cartesian* cylinders (E_x × I in place of E_x ⊠ I along unmarked arrows)? This would give 1(b) for maps. In the same vein: for f : A → B and F : A → U, is the left adjoint of restriction f^* : Fun(B, U) → Fun(A, U) computed pointwise by the comma total space localised at the cocartesian cells over A, i.e. by the colimit weighted by Hom_B(f–, b) formed with ×? For B = D², A the point 0 and F = X, the value at 1 is then D¹ × X, rather than D¹ ⊠ X.
+
+**3.** Is Fun^{lax,cocart}_S(∫F, ∫G), as defined above, the right morphism object of the left-enriched functor category, at every height? And does partially lax descent hold for it? That is, for S = colim^μ_Γ γ, is Fun^{lax,cocart}_S(E, E′) the partially lax limit over Γ of the objects Fun^{lax,cocart}_{γ(x)}(ι_x^*E, ι_x^*E′), with coherence cells invertible along every arrow? Or does the mixed test at distinguished cells of degree ≥ 2 obstruct this at a partially lax marking?
+
+**4 (fallback, only if 1 is out of reach).** Questions 1 and 3 for S an (∞,n)-category with values in (∞,n)-categories, n finite, beginning with n = 2 relative to arXiv:2404.03971 and arXiv:2011.08808.
+
+# Round 2, Researcher Response 1: All maps over the base and two different lax constructions
+
+
+Write $L(A,Z)$ for the right adjoint in $Z$ to $A\boxtimes-$, and
+$O(K,Z)$ for the right adjoint to $-\boxtimes K$. Write $[A,Z]$ for the
+cartesian functor category. We work with derived mapping spaces, pullbacks
+and colimits throughout, enlarging universes for $U$.
+
+| Question | Result |
+|---|---|
+| 1(a), objects of the hom | Yes, including composition and arbitrary change of base. |
+| 1(a), the full hom | No for $L(S,U)$. Yes for Loubaton's enhanced Gray product. |
+| 1(b) | No. Even the proposed comparison on objects of the hom can fail to exist. |
+| 2, gluing total spaces over an oriented colimit | No, even for the identity fibration. |
+| 2, pointwise left Kan extension | Yes with the product marking on the comma construction. |
+| 3 | Strong comparison of the **cones** gives descent at all heights. A limit using only cocartesian homs for the comparisons need not even be defined. See the companion on right morphisms. |
+
+The first counterexample needs a directed edge in the base. The second needs
+a directed cell mixing a piece with the index. These are different tests.
+Question 4 is conditional. Both failures occur with bases and fibres of
+dimension at most two and the classifier specified in the question.
+
+## 1. Which straightening theorem applies?
+
+Use [Loubaton, *Categorical Theory of (∞, ω)-Categories*, v2](https://arxiv.org/pdf/2406.05425v2),
+denoted by L. Write $\flat$ for minimal marking and $\sharp$ for full
+marking. The product $\ominus$ of L, Construction 2.3.1.17 and §3.1.2,
+is the **enhanced** Gray product. Put
+$$
+ H(S,Z)=\operatorname{Hom}_{\ominus}(S^\flat,Z),\qquad
+ \operatorname{Map}(T,H(S,Z))=
+ \operatorname{Map}_{\rm marked}(S^\flat\ominus T^\sharp,Z^\sharp).
+$$
+For a globe parameter this uses the underlying $S\ominus D^j$ by L,
+Proposition 3.1.3.5. For an ordinary simplex $[n]$ it uses exactly
+$S\boxtimes[n]$. In particular the comparison on a base arrow $a:s\to t$
+is $G(a)r_s\to r_t F(a)$. This fixes the order of every cylinder below.
+
+Here is the translation of L, Theorem 4.1.4.2, to the question.
+
+* Over $S^\sharp$, mark the distinguished cells of a cocartesian fibration.
+  The left cancellation square of L, Definition 3.2.2.15, is the hom
+  pullback for a cocartesian edge. The opposite cancellation square is the
+  cartesian one. Theorem 3.2.2.24(5) and (5)' alternate these tests in
+  successive homs. Lifts with the indicated end fixed are unique up to
+  contractible choice by the hom pullback. The squares are squares of
+  marked homs as well, since whiskering preserves the distinguished
+  classes and the induced equivalence over the base identifies lifts.
+  Conversely the marked lifts with the cancellation property exhaust the
+  universal ones by uniqueness. Equivalently one can identify the underlying
+  classified objects directly. By L, Corollaries 4.1.2.18 and 4.1.2.23–24,
+  the universal family is the slice under the point in $U$, since
+  $U(1,-)\simeq\mathrm{id}$. Its underlying slice uses $-\boxtimes I$
+  (L, §§3.1.2, 3.2.2). This is precisely the universal cocartesian
+  fibration of [Gepner–Heine, *Colimits in Oriented Category Theory*](https://arxiv.org/pdf/2608.02592),
+  hereafter C, Theorem 1.8.2 and Corollary 1.8.3. Pulling it back identifies both
+  assignments on objects over every base.
+* Use **classified** left cartesian fibrations over $S^\flat$, obtained
+  by pulling back from $S^\sharp$. Over the minimally marked base the
+  total marking is minimal by L, Proposition 3.2.2.5. In particular all
+  over-base functors are allowed. The adjective “classified” matters
+  because every map with minimal markings is left cartesian over this
+  marked base.
+* By L, Definition 3.2.6.6 and Remark 3.2.6.7 the test of a hom on $T$
+  is a map from $E\times T^\flat$ to $E'$ over the marked base.
+  Indeed a map of the two products over $S^\flat\times T^\flat$ has
+  its second coordinate prescribed. This gives exactly the cartesian
+  slice hom of the question. It suffices to check globular sums $T$ by
+  density.
+
+Consequently the theorem gives
+$$
+ H(S,U)(F,G)\simeq [E,E']_S.                                      \tag{1}
+$$
+This is an equivalence on homs induced by an equivalence of higher
+categories. It respects units, composition, and whiskering in both
+variables. Its naturality in the marked base includes every $S'\to S$ with
+minimal markings. Naturality along $S^\flat\to S^\sharp$ identifies the
+restriction from ordinary natural transformations with the inclusion of
+cocartesian functors by L, Corollary 4.1.4.3. In particular L, Corollary
+4.1.3.30 for **all** $[n]$ already gives the assertion on maps and their
+composites for the unenhanced product.
+
+An equivalent prescription requiring only ordinary Gray cylinders and
+cartesian products is to test the corrected hom on $K$ by the space of
+lax transformations
+$$
+                     F\times\Delta K\ \Longrightarrow\ G .
+$$
+Indeed $E\times K\to S$ classifies $F\times\Delta K$. Apply the assertion
+on maps and use cartesian currying. The test is natural in $K$ and simultaneous
+parameters compose using products. In particular this prescription fixes
+all boundaries, including nonconstant ones.
+
+## 2. Where the unenhanced hom differs
+
+Put $P=S\times_{U\times U}O(I,U)$ using $(F,G)$ and evaluation at the two
+ends. There are two functors of points
+$$
+\begin{aligned}
+ \operatorname{Map}(K,L(S,U)(F,G))
+    &\simeq\operatorname{Map}_{/S}(S\boxtimes K,P),\\
+ \operatorname{Map}(K,[E,E']_S)
+    &\simeq\operatorname{Map}_{/S}(S\times K,P).
+\end{aligned}                                                     \tag{2}
+$$
+For the first, maps out of $\Sigma K$ with fixed vertices compute a hom.
+Use the suspension pushout of L, Proposition 2.3.3.6, collapsing the two
+ends of $K\boxtimes I$ separately. Tensor on the left by $S$ and curry
+the last $I$. For the second, use the assertion on maps over $S\times K$
+for the two pulled-back families. This also gives a direct comparison
+by restriction along $S\boxtimes K\to S\times K$.
+
+For constants $F=\Delta A$, $G=\Delta B$, the two homs are therefore
+$L(S,[A,B])$ and $[S,[A,B]]$. Take $A=1$, $B=D^2=(f\Rightarrow g)$ and
+$S=I$. Each hom has four objects $1_0,1_1,f,g$. In the first there is an
+arrow $g\to f$ with identity components, filled by $f\Rightarrow g$.
+In the second there is none. In fact the first has **14** arrows and the
+second **10**, counted up to equivalence with variable endpoints.
+For bottom and top $r,s$ and sides $u,v$ the two tests are
+$$
+                         su\le vr,\qquad su=vr
+$$
+in the local posets of $D^2$. There are no identifications to take in these
+counts. All component equivalences are identities, and an invertible
+square needs an invertible filler. Equivalently the spaces of squares
+are discrete by the free square presentations and the absence of
+nonidentity equivalences in $D^2$. This rules out even a permutation of
+the objects of the hom.
+
+**Dimension check.** A groupoidal $S$ gives no discrepancy in (2), since
+both products preserve colimits and agree on the point. Even for arbitrary
+$S$ there is no discrepancy if every $G(s)$ is an $(\infty,1)$-category.
+Here are details. A mixed cell of positive bidegree in $S\boxtimes K$ has
+dimension $d\ge2$ and projects to a degenerate $d$-cell in $S$. In $O(I,U)$
+its sides are thus equivalences and its filler is a $(d+1)$-cell of $U$,
+a $d$-cell of a hom $[F(s),G(t)]$. This is invertible by the dimension
+bound. The arrow and mixed-cell lemmas proved in the companion show that
+the image in $P$ is an equivalence and the map factors essentially uniquely
+through $S\times K$. The projection constraint survives factorization
+by uniqueness. Thus the edge and target height two are minimal in directed
+dimension, with terminal source fibre.
+
+## 3. An unmarked arrow with the smallest free nontrivial source piece
+
+Use the diagram $I\to 1$ indexed by a single unmarked arrow. In the order
+of the question its oriented colimit is
+$$
+       S=(I\boxtimes I)\amalg_{I\boxtimes\{1\}}1 .
+$$
+Indeed mapping out gives the leg on $I$, the vertex, and a lax arrow
+from the leg to the constant vertex. We use the forward transport
+convention of the question throughout. In the weighted description
+the weight on the source is an interval and the weight on the target
+is its endpoint, attached at $1$ for this convention.
+Write $a:0\to1$ for the bottom edge and $p:0\to2,\ q:1\to2$ for the two
+edges to the cone point. The filler is
+$$
+                             p\ \Longrightarrow\ qa.
+$$
+This is the free directed triangle. The description by maps out of the
+pushout suffices, so no comparison of strict and derived pushouts is needed.
+
+Take $E=S$, $E'=S\times D^2$. A global map is a map $S\to D^2$.
+Both transports are identities after change of base. Choose
+$$
+                      a\mapsto g,\quad p\mapsto f,\quad q\mapsto 1_1.
+$$
+The generating filler maps to $\alpha:f\Rightarrow g$. The two legs
+give $g$ and the vertex $1$. A cartesian comparison with the prescribed
+sides would require $f\simeq g$. Thus the actual cone restriction does
+not land in the proposed descent data. Forgetting the sides and choosing
+another comparison cannot give an equivalence either.
+
+For clarity, the counts with variable legs are as follows.
+
+| Vertex images in order | Directed triangles | Cartesian triangles |
+|---|---:|---:|
+| $000,111$ together | 2 | 2 |
+| $001$ | 3 | 2 |
+| $011$ | 3 | 2 |
+| Total | 8 | 6 |
+
+For each nonconstant row choose $p$ and $qa$ among $f,g$. One of $q,a$
+is an identity. There are three ordered pairs with $p\le qa$ and two
+equal pairs. The other vertex assignments are impossible. As in §2 all
+these choices are distinct in the core. This disproves 1(b) on objects
+of a hom with cartesian comparisons throughout. Keeping both pieces equal
+to $I$ and taking the identity transition gives the 14 versus 10 square
+as a second version.
+
+The conclusion is independent of a possible convention for opposites
+in the weight. With the endpoint attached at $0$, collapse the bottom
+edge instead. The directed triangle then tests $su\le v$, and product
+gluing tests $su=v$. The choice $s=f,u=1_0,v=g$ separates them, with
+the same counts. The constant square needs no choice of collapsed end.
+
+**Size and the role of the index.** Here size is measured by free generating
+cells and directed height. The empty and discrete indices give products
+of homs. A single unmarked arrow is the first possible index. For an
+arrow $A\to B$, the colimit is $(A\boxtimes I)\amalg_A B$. If $A$ is
+groupoidal, the cylinder is $A\times I$ and the one-edge collage
+calculation applies in families. More explicitly, pullbacks of $E$
+preserve this pushout by C, Theorem 4.7.3. Over $A\times I$ its total
+space is the ordinary collage of the transport over $A$, computed
+pointwise over the space $A$ and then assembled by its groupoid action.
+Mapping out of that pushout, also after product with any parameter,
+gives exactly the stated cartesian comparison. An empty target piece
+forces an empty source. The displayed example uses one generating edge
+in $A$ and just a point in $B$.
+
+Conversely, if $A$ has a noninvertible arrow, the base for this single
+unmarked transition necessarily has a noninvertible 2-cell. Collapse
+the two ends of $A\boxtimes I$ separately and map $B$ constantly to the
+second vertex. This gives a map from the pushout to $\Sigma A$. The
+mixed cell on the chosen arrow maps to that very arrow in the forward
+hom $A$. More generally, if $A$ has only invertible 1-arrows but has a
+noninvertible higher cell, the same argument detects its suspension.
+Thus a base of height at most one cannot produce the failure for this
+index.
+
+For this first index the target height is also minimal. To see this
+without a constancy hypothesis, test maps by $F\times\Delta K\Rightarrow G$
+as in §1. Since $-\boxtimes I$ preserves the pushout, these are compatible
+lax maps on the legs with one square in $L(A,U)$, by associativity of
+$\boxtimes$. Its filler is an arrow of
+$L(A,U)(F_0\times\Delta K,h^*G_1)$ for $h:A\to B$. By (2) and the
+dimension check this is exactly the cartesian comparison if target fibres
+have height at most one. The space of such fillers with fixed boundary
+is preserved, since (2) is natural and agrees on objects and their
+composition. Vary $K$ to obtain the hom statement. In particular
+a nontrivial mixed 2-cell in the base, with terminal source fibre and
+height-two target, suffices already at the first index. No ordering of
+arbitrary presentations by total number of cells is presumed.
+
+## 4. Total spaces and pointwise Kan extensions
+
+**Gluing over the specified oriented base fails.** Keep the triangle of
+§3 and take just $1_S:S\to S$. Cartesian gluing would require a map
+$I\times I\to S$ with the prescribed legs and sides. There is none,
+as witnessed by the functor to $D^2$ in §3. Even allowing a new projection
+cannot give the asserted total space. Forgetting to $V$ would give
+$(I\times I)\amalg_I1$, with six maps to $D^2$ instead of eight.
+For this last argument the forgetful functor creates the pushout and
+forgets an over-base product cylinder to the ordinary product cylinder.
+This obstruction uses only **point fibres**. In a strict slice the
+structure maps of the legs need not even admit a comparison over $S$.
+Allowing the projection to vary along the given cone still encounters
+the displayed obstruction.
+
+The absolute cartesian-enriched lax colimit of a diagram $F:A\to U$
+**is** $\int F$ by (1) with constant target, also L, Example 4.2.3.12
+and C, Theorem 3.4.6 with empty marking. Here the base is the index
+$A$. C, Remark 3.4.2 and Proposition 3.4.3 distinguish that operation
+from taking an oriented colimit of varying bases. Interchanging them is
+exactly what fails in the triangle.
+
+**Pointwise left adjoint.** Use the slice $B_{/b}$ classified
+contravariantly by $B(-,b)$, formed with $O(I,B)$ and target $b$.
+Put $W_b=A\times_B B_{/b}$ and $X=\int_A F$. Then
+$$
+ (f_!F)(b)\simeq
+ (X\times_A W_b)[M_b^{-1}]
+ \simeq\int^{a\in A} B(fa,b)\times F(a),                          \tag{3}
+$$
+where a positive cell belongs to $M_b$ iff its $X$ projection is
+distinguished for $X\to A$ **and** its $W_b$ projection is distinguished
+for the cartesian fibration $W_b\to A$. This is the marking of the
+pullback. Equivalently invert the distinguished lifts in $X\times_A W_b$
+over the distinguished cells of $W_b$. A rule looking only at the
+$X$ projection would also invert cells internal to the weight.
+
+For the first equality, mark $X$ by its distinguished cells and compose
+with $f^\sharp$ to obtain a marked object over $B^\sharp$. Take its
+left cartesian replacement there. Mapping from the replacement to a
+left cartesian fibration is mapping from the original marked object,
+hence by pullback adjunction gives exactly maps of fibrations from $X$
+to the restriction. L, Construction 4.1.4.4, supplies the higher adjunction.
+L, Construction 3.2.5.19, equation (3.2.5.20), computes the fibre of
+this replacement by localizing the marked pullback along the slice at
+$b$. The marked slice is the right cartesian representable (dual of L,
+§3.2.2 and Corollary 4.1.2.18). Pullback along $f$ gives precisely $M_b$.
+This proves the formula in every degree.
+
+Independently, the cartesian enriched coend in (3) exists by
+cocompleteness and separate cocontinuity of product. Its universal
+property gives the adjunction directly. For $J:B\to U$, take the end
+over $b$ of the cartesian hom from the coend to $Jb$. Currying and
+interchanging ends gives
+$$
+ \int_{a\in A}
+ \left[F(a),\int_{b\in B}[B(fa,b),Jb]\right]
+ \simeq\int_{a\in A}[F(a),J(fa)]
+$$
+by enriched Yoneda. This also identifies the two formulas naturally
+in $b,F$ by uniqueness of the adjoint. For $A=1$ at $0$ in $D^2$,
+$W_1=I$, whose distinguished cells over the point are equivalences.
+Thus the value is $I\times X$. Taking $X=1$ already detects the error
+of inverting all arrows of the comma category.
+
+The companion **Right morphisms and invertible cone comparisons** supplies
+the cell lemmas used in §2 and the answer to Question 3. The accompanying
+Python check enumerates the finite examples. The general arguments here
+are mathematical proofs using the stated results, independent of that
+enumeration.
+
+# Round 2, Researcher Response 2: Right morphisms and invertible cone comparisons
+
+
+## 1. What can be glued
+
+Use the tensor order in which a constant piece $A$ over an unmarked index
+$J$ has oriented colimit $A\boxtimes J$. Write
+$$
+ L(A,Z)=[A,Z]_{\rm lax},\qquad O(K,Z)=[K,Z]_{\rm oplax},
+$$
+representing maps $A\boxtimes -\to Z$ and $-\boxtimes K\to Z$
+respectively. Plain brackets denote the cartesian internal hom.
+Call an arrow in $L(A,Z)$ **strong** if it comes from $[A,Z]$.
+
+There are two distinct readings of Question 3.
+
+* **Yes** for compatible local right morphisms with invertible comparisons
+  of the given cones, taken in the ambient mapping objects. The precise
+  limit and its proof are in §§3–4. All coherences of the comparison
+  are strong, including those on higher cells of the weight. The two
+  cones being compared can themselves be lax.
+* **No** for a diagram made just of right morphism objects with transitions
+  or off-diagonal whiskerings inside that class. The comparison need not
+  be typed even at a global identity. Nor does checking just the vertex
+  values of the edge comparisons suffice for the first reading (§5).
+
+Here is the typing example. Use $A=I$ and the base $A\boxtimes I$.
+Take the diagram on its ends constant at $1$ and constant at $I$.
+The connecting lax arrow is the identity functor $A\to I$ under
+$L(A,U)(\Delta1,\Delta I)\simeq L(A,I)$ (collapse the ends of a
+cylinder). On total categories this is the section
+$$
+             u:A\longrightarrow A\times I,\qquad a\longmapsto(a,a).
+$$
+Indeed the two vertex values force this section. It takes the generating
+distinguished arrow to an arrow with noninvertible fibre component.
+Compare the family with itself. The global identity is cocartesian,
+and its two restrictions are identities. The required comparison is
+$u\simeq u$. Neither endpoint is an object of the right morphism object
+from $A$ to $A\times I$ over $A$. Both are objects of the ambient
+all-map hom. More generally, even for two transports $u,v$ there is
+usually no map from one **diagonal** hom to the next. One must compare
+$v r_x$ and $r_y u$ in a common off-diagonal object.
+
+## 2. Two tests for Gray cylinders
+
+We record the details needed to recognize the strong comparisons. Sources
+used here are [Loubaton, v2](https://arxiv.org/pdf/2406.05425v2) (L),
+[Gepner–Heine, *Oriented Category Theory*](https://arxiv.org/pdf/2510.10504)
+(OCT), [*Fibrations in Oriented Category Theory*](https://arxiv.org/pdf/2607.18418)
+(Fib), and [*Colimits in Oriented Category Theory*](https://arxiv.org/pdf/2608.02592)
+(Col). A mixed cell means evaluation on the top generator of
+$D^p\boxtimes D^q$ at the indicated pair of cells. We always test all
+faces as well as the top-dimensional inputs.
+
+**Arrow test.** A positive $n$-cell of $O(I,Z)$ or $L(I,Z)$ is an
+equivalence iff its endpoint $n$-cells and its mixed $(n+1)$-cell are
+equivalences. In dimension one an inverse square forces invertible
+sides. Transport along the sides reduces the square to a filler with
+identity sides, where the two inverse equations are exactly those for
+the filler. Conversely an inverse of the filler and inverse sides give
+an inverse by pasting. For the induction use Fib, Corollary 2.3.24.
+The hom between arrows $r,s$ in $O(I,Z)$ has two side variables $a,b$
+and a connecting arrow $br\to sa$ in the appropriate hom of $Z$.
+It is the pullback of the arrow object of that hom along the two
+whiskerings. The dual formula holds for $L$. Equivalences in a pullback
+are detected on its factors, and the ends of the connecting arrow
+are whiskerings of the side variables. The induction on the connecting
+factor gives the test, including the original top mixed cell.
+
+Consequently a positive cell of $L(A,Z)$ is invertible iff its values at
+vertices of $A$ and all its mixed cells with positive cells of $A$ are
+invertible. For a Gray cube iterate the arrow test, obtaining precisely
+the tests on atomic faces. For general $A$ use cube density (Fib,
+Theorem 2.2.29) and detection of equivalences in limits. For necessity
+at a globe restrict along that globe and precompose it with the cube
+collapse obtained by repeated suspension, L, Proposition 2.3.3.6.
+The top generator goes to the top generator. The proof also works in
+the other order.
+
+**Product test.** A map $A\boxtimes T\to Z$ comes from $A\times T$
+iff all its positive-positive mixed cells are equivalences. The space
+of factorizations is then contractible. Here are details of the
+sufficiency, which is stronger than the epimorphism statement alone.
+
+For $T=I$, L, Construction 3.1.2.1 and Proposition 3.1.3.1 give precisely
+this localization. For a marked first input $C$, the underlying marked
+cylinder construction replaces $D^n\boxtimes I$ by its $n$-truncation
+at each marked $n$-cell. Its only top generator is the mixed cell.
+Mapping from that truncation asks that this generator become invertible.
+Indeed the cylinder pushout of L, Proposition 2.3.1.10, inductively
+presents the globe-cylinder by a single top globe attached to an
+$n$-categorical boundary. Inverting the top cell replaces that globe
+by $D^n$ up to equivalence, and $n$-categories are closed under
+colimits in $V$ (Fib, §2.2). Hence this localization is already
+the $n$-truncation. Full marking yields $A\times I$.
+
+For general $T$ it suffices to treat globes, by the Segal presentations
+of globular sums, density and separate cocontinuity. Uniqueness follows
+from OCT, Theorems 4.1.9–10, so the local factorizations glue. Suppose
+$T=\Sigma D$ and the assertion holds for $D$. Pull back along
+$D\boxtimes I\to\Sigma D$ and curry the last interval. The resulting
+map $A\boxtimes D\to O(I,Z)$ has ends independent of $D$. For positive
+cells in $A,D$ its mixed cell is an equivalence by the arrow test.
+The sides are degenerate and the filler is the mixed cell for the
+$A$ input and the suspension of the $D$ input. Thus it factors through
+$A\times D$ by induction.
+
+Uncurry to $(A\times D)\boxtimes I\to Z$. Mark the first input by
+$A^\sharp\times D^\flat$. For every marked positive cell the interval
+filler is invertible. For an $A$-cell at a vertex of $D$ this is the
+original hypothesis on a suspended vertex. A general marked $n$-cell
+is a pair $(a,1_d)$ up to equivalence. For $n>1$ it is the horizontal
+composite of $a$ at the source vertex of $d$ and $1_d$ at the target
+vertex of $a$, inserting the required iterated identities. This uses
+only componentwise composition in a product. The property of having
+invertible filler is closed under these compositions by Fib,
+Proposition 4.3.6, with the tensor order reversed by even duality.
+For $n=1$ only the vertex case is needed. L, Proposition 3.1.3.2 now
+gives the factorization through $A\times(D\boxtimes I)$. The prescribed
+ends still factor through $A$, so collapse them separately to obtain
+$A\times\Sigma D$. This proves sufficiency. Necessity follows by projection
+to the two factors.
+
+**Interchanging one strong direction.** There is a natural equivalence
+$$
+ L(A,[I,Z])\ \simeq\
+ [I,L(A,Z)]_{\text{full on strong arrows}}.                       \tag{4}
+$$
+To see it, put both objects inside $O(I,L(A,Z))\simeq L(A,O(I,Z))$.
+A $T$-point there is a map $A\boxtimes T\boxtimes I\to Z$. On the
+left it must be strong between $A\boxtimes T$ and $I$. On the right
+it must be strong between $T$ and $I$ in $L(A,Z)$ and between $A$ and
+$I$ at vertices of $T$. By the two tests these are exactly the same
+conditions. Explicitly, on a pair of parameter cubes in $A,T$, the
+first condition tests the interval against every positive atomic face
+of their concatenation. The second tests the faces using a positive
+$T$-face, including all simultaneous $A$-faces by the equivalence test,
+then the remaining faces at $T$-vertices. Atomic tests suffice by
+closure under compositions and whiskering (Fib, Proposition 4.3.6)
+and generation of cubes by their faces. Passing to the colimits of
+cubes proves (4). This argument never permutes two lax directions.
+
+## 3. The limit to take
+
+Let $R_A(F,G)$ be the right morphism object of the question. For each
+parameter $K$ put $G^K=O(K,-)G$. We use the following form of the given
+right morphism description
+$$
+ \operatorname{Map}(K,R_A(F,G))
+ \simeq \operatorname{Map}_{[A,U]}(F,G^K).                        \tag{5}
+$$
+The right side is a **space of strong transformations**. To recall why,
+the right cotensor in the left-enriched diagram category is pointwise.
+For $P=A(x,y)$ transpose
+$P\boxtimes O(K,Gx)\boxtimes K\to P\boxtimes Gx\to Gy$.
+Currying in the last slot commutes with all the actions on the left,
+so currying the enriched naturality diagram gives the cotensor
+property. For ordinary $G$ the action factors through
+$P\times O(K,Gx)$, using constant $K$-diagrams in $P$ and preservation
+of products by $O(K,-)$. Hence $G^K$ is ordinary and Col, Theorem
+2.2.70, identifies the underlying mapping space with the displayed one.
+In the cylinder description (5) includes the mixed test at **every**
+distinguished input, exactly as stipulated in the question. No change
+to the definition of $R$ is made here.
+
+Let $W$ be the marked weight of the given oriented colimit, in the order
+with piece first. Use $\mathcal C(Z)$ for the **space** of its coherent
+cones to $Z$, i.e. the space of weighted maps from $W$ to
+$x\mapsto L(\gamma(x),Z)$. Thus $\mathcal C(Z)$ is computed from the
+pieces, actions and weight by Col, Definitions 3.3.3–6. In particular
+it is natural in $Z$. Denote the given cones by $c_F,c_G$.
+
+Here is a definition of the compatible families, including all their
+higher coherences, using no total category over the glued base. For a
+$K$-point use the fibre
+$$
+ \mathcal D(K)=
+ \operatorname{fib}_{(c_F,c_{G^K})}
+ \left(\mathcal C([I,U])\longrightarrow
+                  \mathcal C(U)\times\mathcal C(U)\right),         \tag{6}
+$$
+where $c_{G^K}$ is obtained by postcomposition of $c_G$ with $O(K,-)$.
+To unpack this prescription, a weight slot on a piece $A$ takes values
+in $L(A,[I,U])$. By (4) it is a diagram of **strong arrows on that
+piece**, with a strong comparison of the two weight diagrams in
+$L(A,U)$. In particular the values on the legs are just (5), hence
+local right morphisms with parameter $K$. In a slot with weight $T$
+the comparison uses $T\times I$ in $L(A,U)$, with the specified ends.
+The product test says precisely that every positive weight cell has
+invertible comparison. The cone equations also impose the original
+action and marking relations. This describes the hom in the compatible
+data, including the off-diagonal comparisons. It is important to impose
+these relations on entire diagrams. A list of unrelated choices of
+fillers for the generating arrows would lose the higher relations.
+
+For example on an unmarked edge $h:A\to B$ write $u:F_0\to h^*F_1$
+and $v:G_0\to h^*G_1$ in $L(A,U)$. Choose local $K$-points $r_0,r_1$
+by (5). Their extra datum is a path
+$$
+       O(K,-)(v)\,r_0\ \simeq\ (h^*r_1)\,u
+       \quad\text{in the core of }
+       L(A,U)(F_0,h^*G_1^K).                                    \tag{7}
+$$
+This follows either from (4) at $T=I$ or by writing out the pushout
+for the base. By the all-map assertion in §1 of the main answer the
+core in (7) is just the space of **all** over-$A$ maps into the
+corresponding cotensor. Thus the comparison is invertible in the
+ambient object even for a lax transition. At $K=1$ it is the ordinary
+invertible comparison $v r_0\simeq(h^*r_1)u$. Marking the index arrow
+constrains the original cones as well. It does not change the demand
+for invertibility of (7).
+
+## 4. Proof and interpretation on total spaces
+
+The representing property of the oriented colimit gives, naturally in $Z$,
+$\mathcal C(Z)\simeq\operatorname{Map}(S,Z)$. Apply it at $[I,U]$ and
+$U$, then take the fibre in (6). Cartesian closedness gives
+$$
+ \mathcal D(K)\simeq
+ \operatorname{Map}_{[S,U]}(F,G^K)
+ \simeq \operatorname{Map}(K,R_S(F,G)).
+$$
+All maps are restriction maps. For $K'\to K$, restriction of $K$-diagrams
+is a strong natural transformation $O(K,-)\to O(K',-)$, by the
+constant-parameter action in §3. Postcompose the comparison by it.
+This gives exactly restriction of parameters under (5). Thus the
+equivalence holds on the representing objects by Yoneda. In particular
+a possible failure of invertibility at a higher distinguished input
+cannot go undetected by (6).
+
+For precision about the whiskering in (7), write
+$V_KY=A\times_{O(K,A)}O(K,Y)$ for the vertical cotensor over $A$.
+In the right morphism description given in the question this is a
+cocartesian fibration representing $G^K$. Its distinguished cells have
+distinguished ends at vertices of $K$ and invertible mixed cells with
+positive $K$-cells. For the detailed proofs of these two facts see
+*Right morphism objects and fibrewise oplax diagrams*, Response 2,
+§§2–4, equations (3)–(10),
+<https://github.com/AHartNtkn/CaTTExp/blob/d20609374d39aa7d08112b3c627a9c4b9467b96c/notes/conjectures/answered/lax-straightening-all-functors-2026-12-22.md>.
+In particular the comparison space in (7) is a path space in the
+space of maps $E_0\boxtimes K\to h^*E'_1$ over $A$. The adjunction
+here uses the **Gray** parameter on the right.
+
+Here is a check that a possibly noncocartesian transport $v$ in (7)
+really acts by postcomposition on those cylinders. Denote by $Y$ the
+family over $A\boxtimes I$ classifying the transition, with ends $Y_i$.
+Transport is the last end of the lift
+$$
+                Y_0\boxtimes I\longrightarrow Y
+$$
+starting at the inclusion, with every cell involving the last generator
+distinguished. This follows from Fib, Corollary 4.3.15 applied to the
+base cylinder. It is also the transport in L, Construction 4.1.3.14
+and Corollary 4.1.3.30. Indeed the representing cylinder for the
+source in the adjunction of L, Construction 4.1.3.1, is
+$Y_0^\flat\otimes I^\sharp$. Its marked cells involving the interval
+are exactly the lift tests, and evaluation at the last vertex gives
+the arrow.
+
+Put $P=V_KY_0$. Precompose the lift by evaluation to get
+$$
+              P\boxtimes K\boxtimes I\longrightarrow Y .
+$$
+It factors through $P\boxtimes(K\times I)$. In fact a mixed cell of
+$K,I$ evaluated in $L(P,Y)$ has invertible values and invertible mixed
+cells with $P$. All these cells are distinguished by the lift, and lie
+over degeneracies because evaluation is vertical in $K$. Apply the two
+tests of §2. Now precompose with
+$P\boxtimes I\boxtimes K\to P\boxtimes(K\times I)$ and curry $K$.
+This gives the distinguished lift for $V_KY$ starting at $P$.
+At vertices of $K$ it is the original lift, and every further mixed cell
+with $K$ is invertible by the factorization just proved. Its last end
+is $V_Kv$. Thus after uncurrying (7) compares
+$v\circ r_0$ with $(h^*r_1)\circ(u\boxtimes 1_K)$, where the $r_i$
+now denote the cylinders. This verifies the assertion without assuming
+a braiding on the Gray tensor.
+
+## 5. What the higher test detects
+
+Take the unmarked arrow of pieces $I\to1$ and its directed triangle
+$p\Rightarrow qa$ from the main answer. Use constant point fibres on
+the bottom and the fibre $I=(F\xrightarrow{k}G)$ at the apex. Choose
+transport $u:I\to I$ the identity functor, regarded as an all-map
+transport from the bottom total category to the pulled-back apex
+family. It exists by all-map straightening. In the total category there
+are distinguished edges $r:o_0\to F$, $s:o_1\to G$ over $p,q$ and
+$a:o_0\to o_1$ over the bottom. There is a distinguished 2-cell
+$$
+                         b:kr\Longrightarrow sa
+$$
+over the generating triangle. Indeed the cartesian lift with target
+$sa$ precomposes by the component $k$ of the base comparison. This
+is the ordinary hom-fibration description, or the lifted cylinder of §4
+at the bottom edge.
+
+Let $B$ have one object with endomorphism poset $x<e$, multiplication
+minimum and unit $e$. Use constant target $\Sigma B$ and the two
+cocartesian maps picking its endpoints. A right 1-cell between them is
+a functor from the source total category to $B$ sending distinguished
+cells to equivalences, by the suspension quotient. On the bottom choose
+$a\mapsto e$, and on the apex choose $k\mapsto x$. Both are allowed
+local right cells. The two vertex comparisons can be identities
+($r,s\mapsto e$). But the image of $b$ would have to be $x\to e$,
+which is not invertible. Equivalently (7) would compare the constant
+$e$ edge with the $x$ edge over the entire bottom $I$. They cannot be
+equivalent, since the only invertible 1-cell of $B$ is $e$ and $x,e$
+are distinct in the poset. Thus the failed higher test is exactly a
+failed **whole** comparison. It is not an obstruction to the
+invertible-cone descent theorem.
+
+There is a related distinction if “every arrow” refers only to
+1-generators of a higher index. Take the constant point diagram over
+the unmarked $D^2=(f\Rightarrow g)$, so $S=D^2$. Use the source
+classifier $S(0,-)$ and the same target and endpoint maps. The two
+fibres of the source are $1,I$. The two transports select $F,G$ and
+the 2-generator acts by $k:F\to G$. The choice $k\mapsto x$ again
+passes both edge tests, now on the **entire** point pieces. At $K=I$
+the part of $O(I,\Sigma B)$ with the prescribed endpoints is $B$
+by suspension. Hence the comparison for the 2-generator would identify
+$x$ with the identity $e$ in $B$. This is impossible. Formula (6)
+includes precisely this higher requirement. It also shows why an
+interpretation retaining only strong comparisons on the 1-skeleton
+would give an incorrect answer.
+
+The finite enumerations are in `lax-straightening-all-functors-2026-12-22-round2-check.py` (this folder).
+
+## Round 2 verification (2026-12-22, thread "Re-derive DJ and its consequences over L")
+
+The response answers the rewritten prompt (its numbering, Q1(a)/(b), Q2 and Q3, matches). The script was re-run: 14/10, 8/6, 3/2, 2/1/1.
+
+- **Q1(a), on objects of the hom: holds (accepted at citation level).** Loubaton (arXiv:2406.05425v2) Thm 4.1.4.2, read over the minimally marked base, gives all functors over S with cartesian higher cells as the homs of H(S, U) = Hom_⊖(S^♭, U), formed with the *enhanced* Gray product. On maps and their composites it already agrees with the plain Gray product (L Cor. 4.1.3.30). I checked the reading of the markings, but not Loubaton's proofs. Flagged for the independent check.
+- **Q1(a), full hom with the plain Gray product: fails (checked).** For constant F = Δ1 and G = ΔD² over S = I, the two homs are Fun^lax(I, D²) and Fun(I, D²). Both have 4 objects. Their arrows are the lax squares su ≤ vr (14) and the commuting squares su = vr (10). The prompt's "maps S ⊠ Dᵏ → U" for higher cells is therefore the wrong diagram side, and Loubaton's enhanced product is the right one. *Dimension check (accepted):* there is no discrepancy if S is a groupoid or every G(s) is an (∞,1)-category.
+- **Q1(b): fails, even on objects of the hom (checked by hand).** Index: one unmarked arrow I → 1. Its oriented colimit is the free directed triangle S, with a : 0 → 1, p : 0 → 2, q : 1 → 2 and filler p ⇒ q a. For E = S and E′ = S × D², the map S → D² with a ↦ g, p ↦ f, q ↦ 1 has filler α. Its restriction to the pieces has legs g and 1, and a cartesian comparison would need the naturality square f = g. So the restriction is not cartesian descent data. Counts with variable legs: 8 directed versus 6 cartesian triangles (re-derived by hand). Together with the Gray square, this means neither the Gray nor the cartesian comparison gives all-map descent at a partially lax marking. The obstruction needs a non-invertible cell in a *piece* that is mixed with the index. When the pieces are groupoids, the one-edge collage calculation applies (Response 1 §3, accepted).
+- **Q2, total spaces over an oriented base: fails (checked).** Already for the identity fibration of the triangle S, which has point fibres: cartesian gluing would need a map I × I → S with the prescribed legs and sides, and there is none (same witness). **The absolute statement holds:** the cartesian-enriched lax colimit of F : A → U, with base the index A, *is* ∫F (Loubaton Ex. 4.2.3.12; Gepner–Heine 2608.02592 Thm 3.4.6, Rem. 3.4.2, Prop. 3.4.3). What fails is interchanging that with an oriented colimit of varying bases.
+- **Kan extensions: holds with the product marking (checked on the example).** (f_!F)(b) ≃ (X ×_A W_b)[M_b⁻¹] ≃ ∫^a B(fa, b) × F(a), where M_b consists of the cells distinguished in *both* projections. Inverting everything the X-projection distinguishes is wrong: for A = 1 at 0 in D² and X = 1, the value at 1 is I, and the wrong rule gives a point. Script: 3 versus 2. The coend argument is standard enriched Yoneda (checked).
+- **Q3: holds with strong cone comparisons (checked at the level of the argument).** The limit (6) is the fibre of cones into [I, U] over the cones c_F, c_{G^K}. Its comparisons are strong (cartesian), invertible in the core of the ambient all-map hom, including along higher cells of the weight. The proof is the oriented colimit's representing property plus cartesian closedness. It uses the arrow and product tests (§2) and the interchange (4). I checked (5), (6), (7) and the §4 transport check against the earlier round's (3)–(10). The §5 examples (re-derived by hand) show that checking only vertex values, or only the 1-skeleton of the weight, is not enough. *Also:* comparisons typed within the right morphism objects alone need not even be defined (§1, the section u : A → A × I).
+
+**What this settles for the project.**
+1. **G (spec §9.4), the absolute form, is true for all fibres** if "lax colimit" is read with the *cartesian* enrichment: the total space of the glued fibration over ⟦Γ⟧ is the cartesian collage (A × I) ⊔ B along each edge. The Gray lax colimit is a different object (the Gray square). The earlier restriction "groupoid fibres only" was to the Gray reading. The cartesian collage is a pushout of products, so the kernel can form it (L-×).
+2. **Varying bases fail.** Relative G₁-tot and the G⁺ total-space formula (base pieces B_e ⊗ ⟦D¹⟧) fail when a base piece is not a groupoid, *even for point fibres*. The earlier note "holds when the fibres C_v are groupoids" was wrong: the condition must be on the bases B_e (and the fibres, for the Gray reading).
+3. **DESC_{k+1} at a partially lax μ for cocartesian θ: holds at every k.** This holds provided Desc^μ's cells are read as (6), with whole comparisons invertible, including along every positive-dimensional unmarked variable. The spec's restriction clause already says this. It was unsourced for k ≥ 1 and is now sourced (Q3).
+4. **No stronger all-map DESC rule is available.** Both Gray and cartesian comparisons fail (Gray square; triangle). The form that might work would mix the enhanced product's directions: lax where pieces mix with the index, cartesian in the fibre direction. That is open, and no use in the project needs it.
+5. **§9.7 Kan extensions:** the pointwise formula holds for every index, with the product marking.
+6. **F11c (G_k)** holds on cocartesian maps and their cells at every height (3). It fails for all maps by (4), since the base A ⊠ ⟦Dᵏ⟧ mixes the piece A with the index.
+
+*Independent check requested from the checker thread (2026-12-22).*

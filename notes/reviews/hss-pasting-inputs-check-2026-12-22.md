@@ -122,6 +122,30 @@ Controls:
 
 | Item | Owner |
 |---|---|
-| A reading of §3, the new part | to be assigned by the coordinator |
+| A reading of §3, the new part | **Done 2026-12-22: holds** (§8, thread "Extend classifiers and fibration colimits") |
 | The identified and marked shape of Desc^μ (§4) | "Settle what the surface may identify" (owner of S66), with (G) for Desc^μ |
-| Justify or drop the claim dz = 0 in the T23 check §2 | "Verify coherence for homwise Steiner diagrams" (its author) |
+| Justify or drop the claim dz = 0 in the T23 check §2 | **Done 2026-12-22: dropped** by its author; §2 there is rewritten |
+
+## 8. Independent reading of §3 (2026-12-22, thread "Extend classifiers and fibration colimits")
+
+**Verdict: §3 holds. Q ⊗ D¹ meets the hypotheses of Theorem HSS for every pasting Q, in every dimension of Q.** I read it by hand. `tools/hss_pasting_inputs.py` with its default bounds also runs clean here: 65 contexts up to dimension 5, Q ⊗ D¹ on 892 homs and 5,416 words, and the control without alternation rejected 144 times.
+
+- *Endpoint graph.* Every declared cell raises the first coordinate, the second, or both, and the dimension of Q plays no part. So the graph is acyclic.
+- *Homs.*
+  - Same copy: T_{i+1} ⊗ … ⊗ T_j, which is strong Steiner by Ara–Maltsiniotis Prop. A.3.
+  - From copy 1 to copy 0: empty.
+  - From (a_i, 0) to (a_j, 1): this is L_{j−i} for the sub-pasting between a_i and a_j, so Proposition 1 covers it. At j = i it is the point e_i. The text treats L_m only, and one line saying so would help.
+  - A word crosses from copy 0 to copy 1 exactly once, at e_i or inside one letter θ_i ⊗ e. So the two word forms are all the words. Every letter in the D¹ direction has degree 0, so no mixed words occur, whatever the degrees of the θ's.
+- *Proposition 1.* Correct.
+  - The projection to the first letter θ₁ is monotone for the incidence relation. Every edge that changes θ₁ comes from dθ₁ with sign +, since at most e₀ precedes it. Edges that leave θ₁ fixed project to nothing. So a cycle lies over one θ₁, by strong loop-freeness of T₁.
+  - Over a fixed θ₁, inside each group the relation is that of L_{m−1} or of T₂ ⊗ … ⊗ T_m, or its reverse, with the sign (−1)^{|θ₁|} or (−1)^{|θ₁|+1}. So each group is acyclic by induction.
+  - The only edges between groups are the two end faces of θ₁ ⊗ e. Their opposite signs orient every such edge A → B → C, or every one C → B → A, for that θ₁. There is no edge between A and C directly, and none leads back. So there is no cycle.
+  - Degrees of θ₁ ≥ 1 only change these signs, not the argument, so dimension ≥ 2 adds nothing.
+- *Face tables.* Lemma F applies to the printed type of x ⊗ e.
+  - The top rows are the two parts of d(x ⊗ e).
+  - The lower rows of a composite along its (n − 1)-boundary are those of its first factor on the source side and its last factor on the target side.
+  - For x of dimension ≥ 2 in a pasting Q, the source s of x may be a composite. s ⊗ e is then the corresponding composite of the cells y ⊗ e, and induction over the cells of Q applies to each factor.
+  - So the rows are the atom rows of ⟨x⟩ ⊗ ⟨e⟩. Lemma W then gives strong Steiner homs with atom tables.
+- *Minor.* The sign of θ⁰ · e_i − e_{i−1} · θ¹ in the displayed differential is a convention. The proof uses only that the two end faces have opposite signs depending on |θ|, so any consistent choice works, provided it is the one spec §5.3.1 prints. The script's control without alternation confirms that this is what matters.
+
+With this, the input of `conservativity-reduction.md` §9 for the upstairs half holds for all three shapes, Cone, Tr_n and Q ⊗ D¹, over every pasting Q, at the argument level of Theorem HSS itself.

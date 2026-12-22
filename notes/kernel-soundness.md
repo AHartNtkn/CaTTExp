@@ -2108,19 +2108,19 @@ Two findings on the first form:
 The check's proposed fix, a fifth clause (tr-cell), would add one more separately chosen cell. **(tr-cell) is not derivable from the four clauses of the first form.** (tr-nat) along β only moves the question to the base ⟦Dᵏ⟧, where c ▹ β is still lax. (tr-comp) composes along D¹ only. (tr-map) is about maps of fibrations. None of them mentions E's hom fibrations, and lifting the family of mixed cells c(β) from (CF-hom) meets the same product-only obstruction as E_f one level up.
 
 **Decision: the lift form (repair (a) of the r7 reading, form (F) of `chosen-cells.md`).** Spec §9.2 now gives tr_c together with one lax lift λ_c : pr₀ ⇒ pr₁ ∘ tr_c over c, with three rules:
-- (tr-mark): λ_c's components at points are cocartesian;
+- (tr-mark): λ_c is distinguished (components at points cocartesian, naturality cells distinguished in the CF-hom tower);
 - (tr-lift): LIFT, for every s and T, for R_{s,T} := (pr₁ ▹ –) ∘ (λ_c ▹ s), from cells tr_c ∘ s ⇒ T over B to 2-cells pr₀ s ⇒ pr₁ T over c ▹ π s;
-- (tr-cc): the LIFT₀ filler at a cocartesian 2-cell is inv.
+- (tr-cc): the LIFT₀ filler at a distinguished 2-cell is inv.
 
 **Derived, not declared.** Each of the following is a LIFT₀ filler at a candidate lift, inv by (tr-cc). Any two fillers over one lift are joined by LIFT₁, which joins every pair in the reading's table:
 - (tr-ps), at the ℓ^♮ lift of a pseudo c;
 - (tr-nat), at λ_{c ▹ h} and at base change along φ;
 - (tr-comp), at the identity cell and at the pasting of two lifts;
 - (tr-map), at u ▹ λ_c, every k, with the higher form from LIFT_k;
-- (tr-cell), through CF-hom's cartesian property at points, since λ_c's naturality cell at (β, e) lies over c(β).
+- (tr-cell), which is now part of (tr-mark).
 
 The pair υ and d of the reading are both fillers at the identity lift, so LIFT₁ joins them.
 
 **Soundness in C.** tr_c and λ_c are the collage's third component and canonical lax cell (§43.3). (tr-lift) is the collage's universal property for families: pointwise it is the cocartesian property, and at cells of W it is the hom fibrations' cartesian property. Its statement over B ⊗ ⟦D¹⟧ for families is argued, not cited. That is the point to check.
 
-**Gluing (row 47), for the lift form.** (FIB-tr) is now a head with a universal property, stated by LIFT, like DESC and FULL-lift. So A §1 applies as it does there. Choose the semantic tr_c and λ_c as the displayed solution. The (tr-lift) fillers are the inverses of the semantic equivalence R_{s,T}. Their marks hold because those maps are equivalences, and (tr-cc) holds because the semantic filler is pointwise invertible. G1 disappears: the naturality cells of tr_c at cells of B are part of the universal solution, not free terms, and (tr-cell) is a derived statement about them.
+**Gluing (row 47), for the lift form.** (FIB-tr) is now a head with a universal property, stated by LIFT, like DESC and FULL-lift. So A §1 applies as it does there. Choose the semantic tr_c and λ_c as the displayed solution. The (tr-lift) fillers are the inverses of the semantic equivalence R_{s,T}. Their marks hold because those maps are equivalences. (tr-cc) holds at a **distinguished** lift, where the filler is invertible at points and at the naturality cells, which compare two cartesian lifts of one base cell. *Corrected 2026-12-22* (`reviews/semistrict-surface-heads-r7-rigid-reading-2026-12-22.md` §7, PR 2036): as first merged, (tr-mark) and (tr-cc) asked only for cocartesian components at points. That made every 2-cell `inv`: at c = 1 over ⊤, any θ with identity components and a non-invertible naturality cell α. The premise is now the whole family, distinguished, and the five derivations meet it (spec §9.2). G1 disappears: the naturality cells of tr_c at cells of B are part of the universal solution, not free terms, and (tr-cell) is a derived statement about them.

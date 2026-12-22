@@ -665,7 +665,12 @@ Whether the same commutation also bears on DESC-tr is not yet checked. Its first
 
 **Gluing lemma from points only (2026-12-22; `reviews/truncation-from-homs-points-only-check-2026-12-22.md` §5, PR 2024, by hand, argument level).** If M → W is monic and a cocartesian fibration, and every groupoid-parametrised point of W factors through M, then M ≃ W. The proof uses descent and the point test (P) of item 6. It does not use item 3's mixed-cell test.
 
-*Consequence to check [in-house sketch, unchecked].* In the low-cut reduction, the gluing lemma is applied to P := W ×_Y C → W. The positive globes of A_0 then serve only to feed the gluing lemma; the comma criterion for P → W at levels below d comes from pseudo families and (P), and at level d from the boundary constructor. If that is right, A_0 can be cut down to its points, A_0 := Core(Y). This would remove the assumed globe family 𝔻 → N and its exponential (G7) from the request. It needs a check of where -low-cuts §3 and -boundary use the positive globes of the evaluation. The request stays correct without it, so it is not changed now.
+*Consequence, examined the same hour: A_0 cannot be cut down to points.* The positive globes of A_0 do more than feed the gluing lemma.
+- At hom levels below d, the passing cells are invertible. A mono contains every invertible cell whose source lies in it, because maps out of I^inv ≃ ⊤ factor as their source does. So no globes are needed there.
+- At level d, the boundary constructor supplies the cells.
+- At levels above d, P := W ×_Y C → W must still lift non-invertible cells of W of degree > d, in CF-hom. C contains those only because A_0 evaluates *every* passing globe, of every dimension.
+
+So with A_0 := Core(Y), C would miss the high cells, and P → W would fail CF-hom above level d. The points-only gluing lemma simplifies the last step of the reduction, but A_0 and the assumed globe family stay. The request is unchanged.
 
 ## 2. The former SUB
 

@@ -4,11 +4,15 @@
 
 ## Verdict
 
-1. **(tr-lift) is sound** for families over B ⊗ ⟦D¹⟧, by the argument of §43.5 made precise below (§1).
-   **(tr-cc) as stated is unsound (H1).** Its premise asks only for cocartesian components at points. A filler is then pointwise invertible, but it need not be `inv`, because its naturality cells at cells of W can fail to be invertible. **Repair:** also ask that the naturality cells of the 2-cell at the cells of W be distinguished (§1.3). Each derivation in §9.2 still meets the repaired premise.
-2. **The five derivations hold**, with the repaired (tr-cc) (§2). There is one wording fix (H2): (tr-map) at k ≥ 2 is a LIFT₀ filler at the parameter c₀*E ⊗ ⟦D^{k−1}⟧. It is not LIFT_k at a fixed s and T. Its faces agree with tr_c(∂u) up to LIFT₁ cells, not on the nose.
-3. **The claim that (tr-cell) is not derivable from the old four clauses is plausible, but it is not proved (§3).** It is not load-bearing, because the lift form replaces the old clauses.
-4. **The gluing of row 47 goes through with the repaired (tr-cc), and G1 is gone (§4).** §43.5's line "(tr-cc) holds because the semantic filler is pointwise invertible" repeats H1, and the repaired premise fixes it the same way.
+This review checks the rule as merged in PR 2028. It then re-checks it against the repaired premise of PR 2038 (spec §9.2 and §43.5 as they stand now), as both the author and the r7 reading asked.
+
+1. **(tr-lift) is sound** for families over B ⊗ ⟦D¹⟧ (§1.2).
+   **(tr-cc) with the pointwise premise of PR 2028 is unsound (H1, §1.3).** I found this independently. It is the same defect as the r7 reading §7, and **that reading's derivation of the collapse is correct**: its steps 4 and 5 turn a filler that is wrongly `inv` into "every 2-cell is `inv`".
+   **The repair in PR 2038 is the one I reached, (tr-cc′), and it is sound.** λ_c's naturality cells are distinguished in the orientation that (tr-lift) needs: they are cartesian lifts in the hom fibrations, so every lax θ factors through λ_c (§1.2). A filler between distinguished lifts is `inv` (§1.3).
+2. **The five derivations meet the stronger premise (§2).** That includes the pasting in (tr-comp): (CF-wh) covers both whiskerings it uses, and composites of cartesian lifts are cartesian.
+   One wording fix stands in the current spec (H2): (tr-map) at k ≥ 2 is a LIFT₀ filler at the parameter c₀*E ⊗ ⟦D^{k−1}⟧. It is not LIFT_k at a fixed s and T. Its faces are joined to tr_c(∂u) by LIFT₁ cells, not equal to it.
+3. **The claim that (tr-cell) is not derivable from the old four clauses is plausible but not proved (§3).** It is not load-bearing.
+4. **Row 47 glues with the repaired rule, and G1 is closed (§4).**
 
 ## 1. Soundness
 
@@ -40,9 +44,10 @@
 - Let α : g ⇒ h be the lax transformation with components 1_a, 1_b and naturality cell θ.
 - Its components at points are identities, hence cocartesian. Its filler v ≃ α has naturality cell θ, which is not invertible. So v is not `inv` in [⟦D¹⟧, F], against (tr-cc).
 
-**Repair.**
+**Repair.** The repair below is the one PR 2038 applied.
 - (tr-cc′): the LIFT₀ filler at α is `inv` when α's components at points are cocartesian **and α's naturality cell at every k-cell of W (k ≥ 1) is distinguished**, i.e. in the image of the CF-hom lift structure at its level (spec §9.2, "distinguished").
 - **Soundness.** v_w is invertible. Then α_f and v_{w′} ▹ N_f are both cartesian lifts of the same cell with the same target, so v_f is invertible, and so on up the levels.
+- *Orientation.* α_f and N_f lie over the same base cell, the naturality of c ▹ π s, so they point the same way. In a cocartesian fibration the hom fibrations are cartesian, and a 2-cell acts by precomposition with the comparison α_!. So N_f is a cartesian lift whose target is at the corner λ_{s w′} ∘ pr₀ s(f). A cell into v_{w′} ∘ (that corner) factors through v_{w′} ▹ N_f, because postcomposition preserves the precomposition form, and the rest is vertical at the source corner. That is the orientation (tr-lift) needs.
 - Spec line 192 already says this for families: pointwise is not enough, which is the lesson of `Descent/DJCocartFamilies`. H1 is the same point over a lax c.
 
 ## 2. The five derivations, with (tr-cc′)
@@ -53,7 +58,7 @@
 | (tr-nat) along h | λ_c ▹ (h*c₀*E → c₀*E) | Its naturality cells are λ_c's, which are distinguished by §1.2. | holds |
 | (tr-nat) along φ | λ_c(φ*E′) followed by φ*E′ → E′ | Pullback maps preserve cocartesian cells and distinguished cells. | holds |
 | (tr-comp), identity | 1_{pr₀} over 1_{c₀} | Identities are distinguished. | holds |
-| (tr-comp), pasting | (λ_{c′} ▹ tr_c) ∘ λ_c | Its naturality cells are pastings of whiskered cartesian lifts. Whiskering and pre- or postcomposition with arrows preserve the precomposition form of the lifts. | holds |
+| (tr-comp), pasting | (λ_{c′} ▹ tr_c) ∘ λ_c | Its naturality cell at f is λ_{c′}'s at tr_c s(f), precomposed with λ_c's component, pasted with λ_{c′}'s component postcomposed onto N_f. Precomposition with a cocartesian arrow is the pullback square that defines cocartesian, so it preserves cartesian lifts. Postcomposition preserves them too. (CF-wh), whiskering by any cell of E, states both. The composite of two cartesian lifts over the pasted base cell is cartesian, up to the comparison of the lift structure. | holds |
 | (tr-map) | u ▹ λ_c, with u cocartesian | u preserves cocartesian and distinguished cells at every level (§9.2's reading of "cocartesian" for u). | holds |
 | (tr-cell) | see below | — | holds |
 
@@ -65,7 +70,7 @@
 **(tr-cell).**
 - Take W := ⟦Dᵏ⟧ and s := the lift of β at e. Let α be the 2-cell over c ▹ β that agrees with λ_c ▹ s on ∂Dᵏ and whose top naturality cell is the CF-hom lift ℓ of c(β), with the same target. α is a map out of the finite computad Dᵏ ⊗ D¹, so it is built cell by cell, by LIFT for that context (ch. 7). No family is lifted, so the product-only obstruction does not arise.
 - Its filler v is `inv` by (tr-cc′). Then N_{(β,e)} ≃ ℓ composed with v's (invertible) naturality, which is (tr-cell).
-- §9.2's one-line derivation is correct in outline. This is the version written out.
+- PR 2038 now puts (tr-cell) into (tr-mark), which makes this derivation unnecessary. Its semantic content is sound by §1.2.
 
 ## 3. Non-derivability of (tr-cell) from the old four clauses
 
@@ -80,11 +85,11 @@ The claim is not load-bearing. The lift form replaces the old clauses, and §43.
   - The (tr-lift) fillers are the inverses of the semantic equivalence R_{s,T} (§1.2).
   - Their relative boundaries, and their stability under substitution, come with LIFT as at DESC.
 - **(tr-mark)** holds semantically.
-- **(tr-cc)** glues only in the repaired form (tr-cc′), by §1.3. The §43.5 sentence "(tr-cc) holds because the semantic filler is pointwise invertible" has the same gap as the rule.
+- **(tr-cc)** glues in the repaired form (PR 2038), by §1.3. §43.5's gluing sentence should say "invertible at points and at each cell of W", as spec §9.2's soundness paragraph now does. Please check that it does.
 - **G1 is closed.** tr_c's naturality cells at cells of B are now part of the universal solution, constrained by (tr-lift), and (tr-cell) is derived (§2).
 
 **Row 47 holds at argument level once H1 is repaired.**
 
 ## Owners
 
-H1 (restate (tr-cc) as (tr-cc′) in spec §9.2, kernel-summary and §43.5, including the gluing sentence), H2 (the wording of (tr-map) at k ≥ 2) and §3 (mark the claim heuristic) belong to "Prove the whole kernel sound". Per standard 9 the countermodel of §1.3 is a candidate Agda shadow, next to `Descent/DJCocartFamilies`. It is the same owner's call.
+H1 is repaired (PR 2038), apart from the §43.5 gluing sentence, which should be checked. H2 (the wording of (tr-map) at k ≥ 2) and §3 (mark the claim heuristic) belong to "Prove the whole kernel sound". Per standard 9 the countermodel of §1.3 is a candidate Agda shadow, next to `Descent/DJCocartFamilies`. It is the same owner's call.

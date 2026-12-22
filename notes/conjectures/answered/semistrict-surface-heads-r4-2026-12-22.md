@@ -461,4 +461,9 @@ These are finite checks with the native implementation. The empty-transfor argum
 
 **Consequences.**
 - The prompt name semistrict-surface-heads-r4 is retired.
-- The repaired question, the kernel signature with the base clause, is still open. Whether a round 5 is needed depends on the independent check of the in-house argument for condition 3 (`../../r222-full-kernel.md` §4.5 and §3.6, sketch). Before any round 5, the signature it states must be tested for collapse. The test asks whether every former and mark rule fails to derive a point of the empty object, a filler between arbitrary parallel cells, and an `inv` mark on an arbitrary cell. The prompt should also state soundness in ∞Cat, with its exact hypotheses, as known, so that a degenerate reading shows up as an error in the prompt.
+- The repaired question, the kernel signature with the base clause, is still open. Whether a round 5 is needed depends on the independent check of the in-house argument for condition 3 (`../../r222-full-kernel.md` §4.5 and §3.6, sketch). Before any round 5, the signature it states must be tested for collapse. The test asks whether every former and mark rule fails to derive a point of the empty object, a filler between arbitrary parallel cells, and an `inv` mark on an arbitrary cell. The prompt should also state soundness in ∞Cat, with its exact hypotheses, as known, so that a degenerate reading shows up as an error in the prompt. Based sorts carry three further collapse risks beyond the base clause (early warning from "Check the strict inner interchange proof", 2026-12-22):
+  - an `inv` cell into a based sort must lie over an `inv` cell;
+  - an object mark on a based sort needs its base to carry the mark;
+  - an operation whose target has a based sort inside a hom, a cotensor or a limit needs an over-base cell over T(B).
+
+  The simplest course is for any round 5 to drop based sorts, unless the question needs them.

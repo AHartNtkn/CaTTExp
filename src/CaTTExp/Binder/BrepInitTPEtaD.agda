@@ -11,6 +11,7 @@ open import CaTTExp.Binder.Signature
 open import CaTTExp.Binder.Brep
 open import CaTTExp.Binder.BrepCoh
 import CaTTExp.Binder.Mark as BM
+import CaTTExp.Binder.Des as Des
 
 module CaTTExp.Binder.BrepInitTPEtaD
   (b : CBase) (shape : P.Ctx → Maybe P.Ctx)
@@ -409,3 +410,26 @@ module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R
       eq : lcTel? 1 (etaDTelF Δ k f) ≡ true
       eq rewrite T→≡ lc | T→≡ (lcTel-suc Δ lc) | T→≡ (lcTm-suc f lcf) | lc-bvPre 1 m tt
                | T→≡ (lcTel-suc Δ (lcTel-suc Δ lc)) | T→≡ (lcTm-suc f (lcTm-suc f lcf)) | lc-bvPre 2 m tt = refl
+
+  ----------------------------------------------------------------------
+  -- η⁻ as (DES)'s left inverse of the derived η: f ⇒ Λ(f ; π_X), the
+  -- primitive η⁻'s type (BrepInitTPEtaGen.etaIF-wf). It needs f typed
+  -- in Γ itself and the mark judgment to accept the derived η as inv
+  -- (under the integrated kernel's marks: kLamU is inv when its body
+  -- β is, and β is inv).
+
+  etaIDOn : Tm
+  etaIDOn = bnd (dz (Des.des Des.linvK 2)) 0 ε (⟨⟩ ,ₛ Lt ,ₛ Lt ,ₛ lamF Δ k f ,ₛ f ,ₛ etaDOn Δ k f)
+
+  module _ (fΓ : Γ ⊢tm f ∶ arr ⋆ Lt Lt) (lamΓ : Γ ⊢tm lamF Δ k f ∶ arr ⋆ Lt Lt)
+           (invη : T (mark Γ BM.minv (etaDOn Δ k f))) where
+
+    etaID-wf : Γ ⊢tm etaIDOn ∶ arr (arr ⋆ Lt Lt) f (lamF Δ k f)
+    etaID-wf =
+      bnd-wf tt tt w (subst T (sym refl) tt)
+        (,-a (,-a (,-a (,-a (,-a (⟨⟩-a w) LΓ tt) LΓ tt) lamΓ tt) fΓ tt) etaD-wf (∧T invη tt))
+      where
+      w : Γ ⊢ctx
+      w = prefix-wf Γ O₀ wf
+      LΓ : Γ ⊢tm Lt ∶ ⋆
+      LΓ = allX-wf {Γ} {Δ} {k} sc lc wf sh pos km ks lk

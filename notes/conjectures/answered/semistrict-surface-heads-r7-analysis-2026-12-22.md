@@ -1,6 +1,12 @@
+> **Filed 2026-12-22 (thread "Settle what the surface may identify", ledger S66(c)).** This is the researchers' response to r7 as sent, [pinned at 51f4c83e](https://github.com/AHartNtkn/CaTTExp/blob/51f4c83e/notes/conjectures/outbox/semistrict-surface-heads-r7.md). The prompt stays in the outbox and is revised in place, at Anthony's request (he tells the researchers to reread it).
+>
+> **Claims.** Q1 is false in dimension 1, and so is Q2 (i), the ≈_{AU} version. A user scheme P has a universal clause whose parameter telescope has a marked entry. Two pieces of evidence for one cell, (S-coh′) at a coh whose generic face is a binary composite and at one whose generic face is a variable, are congruent by clause (ii). So the projections of the two neutral instances are ≈, but they are separated in the raw theory by an interpretation that reads the evidence's "bit". No rule of §2 is at fault. Three possible restrictions are named, and no claim is made about any of them: universal clauses only with property-scheme results; the arguments of neutral proof-relevant eliminations rigid, evidence included; or a coherent action on those eliminations.
+>
+> **Checks run on filing.** `kcheck` on the .ktt: 13 items, 0 failed. The script: 768,000 evidence substitutions and 27 clause (ii) cases, passes. Independent check of the counterexample: with "Rewrite the kernel summary sheet". Comparison and the chosen restriction: `../conservativity-reduction.md` §9, "Neutral proof-relevant eliminations".
+
 # R7 | A neutral universal instance with two different projections
 
-**Q1 is false as posed, in dimension 1.** The same example works for the AU relation. It uses the user schemes explicitly allowed in [R7 §1.2](semistrict-surface-heads-r7.md), in particular a universal clause with a marked parameter. It uses neither an opaque definition nor an independently chosen comparison of a lifting rule. The distinction from the earlier attack on projections is important. Here **the two pieces of evidence are different**, the projections take the evidence, and congruence **of the evidence itself** is used.
+**Q1 is false as posed, in dimension 1.** The same example works for the AU relation. It uses the user schemes explicitly allowed in [R7 §1.2](https://github.com/AHartNtkn/CaTTExp/blob/51f4c83e/notes/conjectures/outbox/semistrict-surface-heads-r7.md), in particular a universal clause with a marked parameter. It uses neither an opaque definition nor an independently chosen comparison of a lifting rule. The distinction from the earlier attack on projections is important. Here **the two pieces of evidence are different**, the projections take the evidence, and congruence **of the evidence itself** is used.
 
 I use item 10 of R7 as the supplied non-degeneracy result. The raw separation below is a translation to that result, so it has the same dependence on non-degeneracy as an argument by substitution into that item. It needs no assertion about the faithfulness of the semistrict quotient or about the resolution for distribution.
 
@@ -201,12 +207,12 @@ One possible restriction to test in a subsequent question is to require universa
 Run from the repository root with the native checker on the path.
 
 ~~~sh
-kcheck notes/conjectures/outbox/semistrict-surface-heads-r7.ktt
-python3 notes/conjectures/outbox/semistrict-surface-heads-r7-check.py
+kcheck notes/conjectures/answered/semistrict-surface-heads-r7-2026-12-22.ktt
+python3 notes/conjectures/answered/semistrict-surface-heads-r7-check-2026-12-22.py
 ~~~
 
-* [The native test](semistrict-surface-heads-r7.ktt) checks 13 items. Both coherence heads are accepted at the literal common boundary. There is even a raw comparison between the input cells. The raw identity fails at the comparison type, also after substitution, because the two generic heads differ.
-* [The finite calculation](semistrict-surface-heads-r7-check.py) checks the induced bits and selected fields in 768,000 evidence substitutions and specialization of the reflexive clause (ii) in 27 cases. It includes repeated slots, intro and generic evidence on the very same cell, and transport. In particular the two different selected fields are present before identifying the parameters by (ii).
+* [The native test](semistrict-surface-heads-r7-2026-12-22.ktt) checks 13 items. Both coherence heads are accepted at the literal common boundary. There is even a raw comparison between the input cells. The raw identity fails at the comparison type, also after substitution, because the two generic heads differ.
+* [The finite calculation](semistrict-surface-heads-r7-check-2026-12-22.py) checks the induced bits and selected fields in 768,000 evidence substitutions and specialization of the reflexive clause (ii) in 27 cases. It includes repeated slots, intro and generic evidence on the very same cell, and transport. In particular the two different selected fields are present before identifying the parameters by (ii).
 * Neither executable implements R7's entire theory. The universal elimination, the derivation induction and the non-inhabitation argument are on paper. The native test alone would not even be evidence of non-inhabitation of the input comparison type, since it also exhibits an inhabitant of that type.
 
 The counterexample uses three specific features together. A parameter telescope can have a marked variable, (S-coh′) is an evidence form with its own projection recipe, and the result of a universal clause can have proof-relevant projections. Restricting parameters to unmarked telescopes, erasing the generic evidence constructor to an intro before **any** use of evidence, or giving neutral universal instances naturality as extra data would require separate analysis. None of those restrictions is in R7. In particular the computation of a projection **out of** generic evidence is respected here. That computation is not an equation replacing the evidence itself everywhere inside another substitution.

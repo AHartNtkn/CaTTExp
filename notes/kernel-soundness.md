@@ -1344,3 +1344,18 @@ Both Full questions from §38.2 are confirmed: displayed objects are transported
 - (g) a second reader for the Reedy rectification at the end of §5.3 and for ν's higher coherence along composites (requested).
 
 Items (a)–(d) are mine.
+
+### 38.6 Second reading: rectification and ν coherence (`reviews/marked-gluing-rectification-and-nu-coherence-2026-12-22.md`, PR 1595)
+
+Item (g) of §38.5 is closed, with one repair.
+
+- **Rectification (analysis §5.3) holds after a repair.** The text uses, at a degenerate input, the chosen lift pulled back along the projection. That lift lies over s(f^J[a]), but the rule must return one over f^{J×Λ}[s(a)]. These differ at a coherence head, where the transition is the (HR) cell.
+  - **Repair:** ask for strictness on end faces only. The semantic diagrams Y and Z keep strict projections. The interpretation gets a chosen path to the constant diagram, compatible with faces (review §1.5, Lemma C).
+  - The span H ← M → S(Y) of Part I §4 also removes the need for a strict unit natural in J.
+- **ν's coherence (analysis §6) holds for composites of any length.**
+  - Values of the body c on Λⁿ-models extend to a section of the left fibration over glued models with fibre Map(W, F(σ)).
+  - M is initial there, so the section is fixed by c[M], with value ν_σ(c) at h_σ.
+  - The cubes reduce to simplices because Λⁿ → [n] is a localization whose simplicial faces are end faces.
+  - Cited: Harpaz, *Quasi-unital ∞-categories*, arXiv:1210.0212. The paper's existence is confirmed but it has not been opened.
+
+So the response is read in full, relative to (R1)–(R3). For BREP, §36 now uses Lemma C and the section argument. **Still open for the whole kernel:** §38.5 items (a)–(f).

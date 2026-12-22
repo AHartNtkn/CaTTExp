@@ -583,7 +583,7 @@ By `-grid` §4:
 
 The response says that item 7 gives c_Z only when the relevant map is a cocartesian fibration, and that passing gives no such data.
 
-**Lemma (base change along any map) [in-house, sketch, 2026-12-22; not yet checked].** Let Q = Q(X, i) be a pseudo coequaliser in the slice over Y, with t : T → Y. Suppose t sends every 1-cell of T to an invertible cell. Then for every x : Z → Y, the comparison c_Z is an equivalence.
+**Lemma (base change along any map) [in-house, sketch, 2026-12-22; checked 2026-12-22: the proof fails at step 2, `reviews/base-change-any-map-check-2026-12-22.md`].** Let Q = Q(X, i) be a pseudo coequaliser in the slice over Y, with t : T → Y. Suppose t sends every 1-cell of T to an invertible cell. Then for every x : Z → Y, the comparison c_Z is an equivalence.
 
 *Proof.*
 1. Let E := x ↓ t, the comma of x and t. It is (x ↓ Y) ×_Y T. Its projection to T is a cocartesian fibration: x ↓ Y → Y is the free cocartesian fibration on x (DJ_L, spec §9.4, read at the generalised element x : Z → Y in place of a point), and cocartesian fibrations are stable under pullback (DESC-pb).

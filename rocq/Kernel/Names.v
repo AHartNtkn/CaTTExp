@@ -1,5 +1,5 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List PArith.BinPos Lia.
-From CaTTExp Require Import TypingWith CheckWith Subst GraySupport GrayMarks GrayMarksSubst
+From CaTTExp Require Import TypingWith CheckWith Subst GraySupport GrayMarks GrayMarksSubst Pure Kernel.Embed
   DesArity DesHeads DesInterfaces Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Substitution Kernel.Presupposition
   Kernel.Definitions Kernel.Registry Kernel.Multimap Kernel.SlotCoh
   Kernel.Fuel Kernel.Brep Kernel.BrepNatural Kernel.BrepResults Kernel.BrepFuel
@@ -292,3 +292,98 @@ Proof.
     (fitting_top kernel_names ms G) typed) as result.
   rewrite unfold_top in result. exact result.
 Qed.
+
+(* A derivation of CaTT with the Gray side condition, over no constants, is one
+   of the kernel along the inclusion of the empty set of names, for every table
+   of opaque definitions and every marking of the variables. So the checked CaTT
+   certificates count for the kernel. *)
+Section PureInclusion.
+Context (defs : kernel_definitions).
+Local Notation R := (kernel_formers defs).
+
+Section Shapes.
+Context (rule_of : K -> Data K -> option (rule K)).
+Local Notation sty := (shape_ty rule_of).
+Local Notation stm := (shape_tm rule_of).
+Local Notation sctx := (shape_ctx rule_of).
+Local Notation ssub := (shape_sub rule_of).
+
+Lemma sty_arr B t u : sty (arr B t u) =
+  match sty B, stm t, stm u with Some B, Some t, Some u => Some (arr B t u) | _, _, _ => None end.
+Proof. reflexivity. Qed.
+Lemma stm_coh D A r : stm (coh D A r) =
+  match sctx D, sty A, ssub r with Some D, Some A, Some r => Some (coh D A r) | _, _, _ => None end.
+Proof. reflexivity. Qed.
+Lemma sctx_extend G A : sctx (extend G A) =
+  match sctx G, sty A with Some G, Some A => Some (extend G A) | _, _ => None end.
+Proof. reflexivity. Qed.
+Lemma ssub_extend r t : ssub (sub_extend r t) =
+  match ssub r, stm t with Some r, Some t => Some (sub_extend r t) | _, _ => None end.
+Proof. reflexivity. Qed.
+
+Fixpoint e_shape_ty A : sty (e_ty A) = Some (e_ty A)
+with e_shape_tm t : stm (e_tm t) = Some (e_tm t)
+with e_shape_ctx G : sctx (e_ctx G) = Some (e_ctx G)
+with e_shape_sub s : ssub (e_sub s) = Some (e_sub s).
+Proof.
+  - destruct A as [|B t u]; [reflexivity|].
+    change (e_ty (L:=K) (arr B t u)) with (arr (e_ty (L:=K) B) (e_tm t) (e_tm u)).
+    now rewrite sty_arr, e_shape_ty, !e_shape_tm.
+  - destruct t as [i|D A r|k|k ix r]; [reflexivity| |destruct k|destruct k].
+    change (e_tm (L:=K) (coh D A r)) with (coh (e_ctx (L:=K) D) (e_ty A) (e_sub r)).
+    now rewrite stm_coh, e_shape_ctx, e_shape_ty, e_shape_sub.
+  - destruct G as [|G A]; [reflexivity|].
+    change (e_ctx (L:=K) (extend G A)) with (extend (e_ctx (L:=K) G) (e_ty A)).
+    now rewrite sctx_extend, e_shape_ctx, e_shape_ty.
+  - destruct s as [|r t]; [reflexivity|].
+    change (e_sub (L:=K) (sub_extend r t)) with (sub_extend (e_sub (L:=K) r) (e_tm t)).
+    now rewrite ssub_extend, e_shape_sub, e_shape_tm.
+Qed.
+End Shapes.
+
+Lemma e_kernel_side (rule_of : K -> Data K -> option (rule K)) D A t u :
+  kernel_side rule_of (e_ctx D) (e_ty A) (e_tm t) (e_tm u) = gray_side D A t u.
+Proof.
+  unfold kernel_side, coherence_case, operation_case, shape_side.
+  rewrite e_shape_ty, !e_shape_tm, e_shape_ctx.
+  rewrite <- (e_gray_side (L:=K) D A t u). reflexivity.
+Qed.
+
+Fixpoint pure_ctx w G (d : wf_ctx pure gray_side G) : ok_ctx kernel_names R w (e_ctx G)
+with pure_ty w G A (d : wf_ty pure gray_side G A) : ok_ty kernel_names R w (e_ctx G) (e_ty A)
+with pure_tm w G t A (d : wf_tm pure gray_side G t A) : ok_tm kernel_names R w (e_ctx G) (e_tm t) (e_ty A)
+with pure_sub w G s D (d : wf_sub pure gray_side G s D) :
+  ok_sub kernel_names R w (e_ctx G) (e_sub s) (e_ctx D) [].
+Proof.
+  - destruct d as [|G A g a]; [constructor|exact (ok_extend _ _ _ _ _ (pure_ctx w G g) (pure_ty w G A a))].
+  - destruct d as [G g|G A t u x y].
+    + exact (ok_star _ _ _ _ (pure_ctx w G g)).
+    + exact (ok_arr _ _ _ _ _ _ _ (pure_tm w G t A x) (pure_tm w G u A y)).
+  - destruct d as [G i A g found|G D A t u s past g a test args|G k].
+    + apply ok_var; [exact (pure_ctx w G g)|]. rewrite e_lookup. exact (f_equal (option_map e_ty) found).
+    + rewrite e_subst_ty. cbn [e_tm e_ty].
+      apply ok_coh.
+      * exact (e_pasting _ past).
+      * exact (pure_ctx _ D g).
+      * exact (pure_ty _ D _ a).
+      * now rewrite e_kernel_side.
+      * exact (pure_sub w G s D args).
+    + destruct k.
+  - destruct d as [G g|G s D t A prefix typed].
+    + apply ok_nil; [exact (pure_ctx w G g)|reflexivity].
+    + cbn [e_sub e_ctx]. apply ok_snoc; [exact (pure_sub w G s D prefix)| |reflexivity].
+      rewrite <- e_subst_ty. exact (pure_tm w G t _ typed).
+Qed.
+
+Theorem pure_kernel_typed ms G t A : wf_tm pure gray_side G t A ->
+  kernel_typed defs ms (e_ctx G) (e_tm t) (e_ty A).
+Proof. apply pure_tm. Qed.
+
+(* The same for the checkers: what CaTT's checker accepts, the kernel's accepts. *)
+Theorem pure_kernel_infer ms G t A : infer_pure G t = Some A ->
+  infer_term (kernel_fuel (e_ctx G) (e_tm t)) defs ms (e_ctx G) (e_tm t) = Some (e_ty A).
+Proof.
+  intros found. apply (fst (kernel_typed_decided defs ms _ _ _)).
+  apply pure_kernel_typed. now apply (fst (infer_pure_correct G t A)).
+Qed.
+End PureInclusion.

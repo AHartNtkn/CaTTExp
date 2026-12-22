@@ -163,6 +163,8 @@ python3 verify_negatives.py --rocq > ConeNegatives.v
 rocq compile -Q . CaTTExp ConeNegatives.v
 ```
 
+`cattexp-reference --shared FILE` checks a kernel certificate of `kcheck --rocq-ops DIR --rocq-shared`: the operations rows, then a line `schedule` and one action per line (`0 b n c` a context, `1 h` a head, `2 kind value` a former's premises, `3 b n c t s₀ t₀ …` a claim; zero-based ids), with `check_shared` (`Kernel/Shared.v`). The format is described in the project folder's `rocq-handoff/kernel-certificates.md`. With `SHARED_TRACE` set, it also prints how many actions were accepted.
+
 ## Theorems and remaining scope
 
 `GraySupport.v` defines the direct variable-form Gray rule.
@@ -188,7 +190,8 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | `Substitution.v` | derivations in a larger kernel or a stronger world, substitution, weakening |
 | `Presupposition.v` | a typed term has a well-formed type |
 | `Definitions.v`, `Registry.v` | opaque definitions. Unfolding them keeps types and at least the marks, for every table that `define` builds |
-| `Names.v` | the names the kernel has now, (DES), multimaps, (SLOT-coh), BREP and opaque definitions, and the theorems above for them |
+| `Names.v` | the names the kernel has now, (DES) and opaque definitions, and the theorems above for them; a pure CaTT derivation, and a verdict of CaTT's checker, is one of the kernel along the inclusion of the empty set of names (`pure_kernel_typed`, `pure_kernel_infer`, with `Embed.v`) |
+| `Shared.v`, `SharedExamples.v` | the shared checker for kernel certificates: each row is checked once, in an untrusted order, against claims recorded per world (`check_shared_sound`). A former's premises are checked once at its generic world, where only the parameters' declared marks hold, and hold at every use by monotonicity (`premises_from_generic`); premises that need the arguments' marks are checked at the use. The arity marks of a former, the root's verdict and opaque bodies are still read on the unfolded term |
 | `Base.v` | with no formers the kernel is the pure theory of `Pure.v` |
 | `Examples.v` | nested definitions, inverses, and rejections |
 | `Multimap.v`, `MultimapExamples.v` | chapter 8 (R8): the list former ⟪S₁ … Sₙ⟫ for n ≥ 2, so a singleton is never formed, and planar substitution, as heads with no premises. A multimap (L ▸ Z) is a term of type ⟪L⟫ → Z. The substituted list Φ is nonempty until ⊤ exists. Marks of multimaps are not encoded yet |

@@ -96,8 +96,11 @@ Kernel/SubNatural.v
 Kernel/SubResults.v
 Kernel/SubFuel.v
 Kernel/SubExamples.v
+Kernel/Embed.v
 Kernel/Names.v
 DagOperations.v
+Kernel/Shared.v
+Kernel/SharedExamples.v
 Kernel/Examples.v
 Naturality/Glue.v
 Naturality/Cylinder.v

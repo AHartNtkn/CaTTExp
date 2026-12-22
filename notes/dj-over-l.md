@@ -408,3 +408,13 @@ Since CF-L is a tower with one clause per level, Claim(n) for all n gives **DJ-c
 3. Lemma B in the kernel's terms (it is standard semantically).
 
 Items 1 and 3 can be advanced with the checker's Steiner-complex tooling: compute the hom of 0 ↓ D³ and 0 ↓ D⁴ directly and compare with the iterated slice. Item 2 needs the text of 2607.18418 §3.2.
+
+## 13. After the lax-straightening response (2026-12-22)
+
+The response and its verification are in `conjectures/answered/lax-straightening-all-functors-2026-12-22.md`. It answers the prompt as it stood before PR 1165. Summary of what it settles:
+- **Refuted:** every class of maps from the cocartesian functors up to the lax morphisms (preserving distinguished cells of degree ≥ 2), by the 5-versus-4 count over D² with constant fibres. This also refutes the rewritten prompt's expected answer (cartesian, lax morphisms). Also refuted: Gray cells on the total side (over a point), and descent with Gray comparisons on one unmarked edge. The latter is the Gray square again.
+- **Correction to earlier notes:** the D² example "all functors are too many" (§9.6 and the old prompt) holds only with the (∞,2)-truncated classifier. At full height the extra functor is a lax transformation whose coherence is a non-invertible 3-cell.
+- **Answered (S59(a)(B), (B′)):** cells between cocartesian maps in the lax order are the right morphism objects of the left-enriched functor category, with the mixed test at *every* distinguished cell. That is not the 1-arrow test, which is too weak once fibres have dimension ≥ 3. The proof is direct, not by duality, which is consistent with (B′).
+- **Surviving candidate:** cartesian cells and *all* functors, the direct generalisation of HHLN Thm E. It passes every example (5 = 5, and §§3–4 vanish), and it is true on one unmarked edge. It is now the lead question of the rewritten outbox prompt, together with the total-space question and partially lax descent for higher cocartesian cells.
+- **Spec (done 2026-12-22):** (A) §9.2's component rule now applies at every level of the CF-hom tower, which yields the all-degree test (sketch). (C) Desc^μ's comparisons are Gray, so DESC₁ stays restricted to cocartesian θ at partially lax μ. The cartesian-comparison relaxation is the outbox question. DESC_{≥2} at partially lax μ has no source yet.
+- **Agda (standard 9), owner this thread:** the §6 counterexample (the 1-arrow test admits two inequivalent transformations, the all-degree test one) is finite and locally posetal, so it can be encoded like `Descent/DJCocartFamilies`.

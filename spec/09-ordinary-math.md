@@ -128,7 +128,7 @@ Introduction and closure rules. They are of three kinds (ledger S49(h), `notes/v
 (O-pd)     Γ′ a pasting context of dimension n  ⟹  ⟦Γ′⟧ trunc n   (a lemma, from (T-hom-pt))
 (O-init-g) Δ as in T-init, X unmarked (none of these constructors), fixed objects of the sources grpd_k, ⊗ only at k = 1
            ⟹  μΔ grpd_k                                    (S36, object-marks.md §7)
-           ((O-colim) and (O-init-g) are lemmas. (O-colim) over a finite Γ: the closure theorem of k-test-closure.md
+           ((O-colim) and (O-init-g) are lemmas. (O-colim) over a finite Γ: the closure theorem (k-core-theorem.md §2)
            at h := 1 gives (GRPD-intro)'s premise. (O-colim) over an object I, and (O-init-g): the lifting rule of T_k
            (ch. 6 §6.9) and the retract lemma of grpd-k-cotensor.md §6; at k = 1, T_1 = Core. The T_k route rests on
            k-core-theorem.md, checked with fixes K1–K3)

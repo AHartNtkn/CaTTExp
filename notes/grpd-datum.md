@@ -298,6 +298,31 @@ read coinductively, holds iff p is k-conservative: unfolding m times gives L_k o
 
 *Status.* The spec keeps (R) as a primitive read (a BREP-mark on based sorts and on operations). The finite datum awaits independent review. The BREP side over a base remains open with this thread. The Agda kernel reads (R) directly. `linv_p` over a base is not treated.
 
+### 7.1.4 The cotensor datum (researcher answer, 2026-12-22) and what adopting it means [analysis; answer under independent check]
+
+The outbox question (`conjectures/outbox/relative-groupoid-datum.md`) is answered yes for every k (`conjectures/outbox/relative-groupoid-datum-analysis-2026-12-22.md`; independent check by "Check the DJ over L derivation" in progress). With C_jY := [Dʲ, Y] (lax cotensor) and d_Y := C(σ_k, Y) : C_{k−1}Y → C_kY:
+
+```
+P_p  :=  C_kX ×_{C_kB} C_{k−1}B          c_p := ⟨d_X, C_{k−1}p⟩ : C_{k−1}X → P_p
+(X over B)^{grpd_k}  :=  X over B,   s_X : P_p → C_{k−1}X,   (ε_X : c_p ∘ s_X ⇒ 1_{P_p})^{inv}
+```
+
+The datum exists iff c_p is an equivalence iff W ⊗ σ_k ⊥ p for all W iff σ_j ⊥ p for all j ≥ k (k-conservativity, spec §9.3's reading (R)); its space of solutions is contractible (s ≃ r, the restriction along a face). The pullback square commutes by functoriality of the cotensor in both arguments, so its cell is a coherence.
+
+**1. The relative mark as signature entries.** Both constructors fit spec §9.3's entry forms. s_X is an (OP): S = P_p is `acc` and `lim` (a finite pseudo limit of lax cotensors of the sort X and of fixed B by fixed globes), T = C_{k−1}X is `lim`. The diagram's arrows d_X, C_kp, d_B are terms over Δ (cotensor functoriality, by lim's Λ). The comparison's target mentions the carrier, which `lim` allows (sorts may occur under finite limits and lax cotensors by fixed objects). At t_Δ (X := B, p := 1): P[t] = C_kB ×_{C_kB} C_{k−1}B ≃ C_{k−1}B and T[t] = C_{k−1}B, base part d♭ := π₂, companion d° : C_{k−1}p ∘ s_X ≅ π₂ (the second component of ε_X). ε_X is an `inv` (CELL) into P_p, which is `lim`; its base part β♭ is ε at t, the cell c[t] ∘ π₂ ≅ 1 on P[t], `inv` since c[t] = ⟨d_B, 1⟩ is an equivalence. So the mark clause "inv on a CELL: β♭ inv" holds, and (BASE) holds. The companions add no choice: c_p commutes with the projections to C_{k−1}B, so it is an equivalence in the slice iff it is one, and the space of sections over the base is again a homotopy fibre of an equivalence. For `grpd_k` on an operation p : S → T the same entries apply with S, T for X, B; the base part then comes from the premise "p♭ grpd_k" (d♭ := s_{p♭}, β♭ := ε_{p♭}).
+
+**2. The absolute mark is the case B = ⊤.** C_j⊤ = ⊤, so P = C_kX and c = d_X: the datum is s : [Dᵏ, X] → [Dᵏ⁻¹, X] with d_X ∘ s ≅ 1 `inv`. For k = 1 it says every arrow of X is invertibly equivalent to an identity. It exists iff X ∈ Cat_{k−1}. So one definition covers both marks, and **semantically Sub is not needed for the marks**. Both the Sub-core datum (§1) and the cotensor datum are properties with the same models, so they are interchangeable as definitions.
+
+**3. What the syntax still needs.** The use rule. From the Sub datum, (OBJ-k) is derived at every level j ≥ k at once (§3, by (SUB-tail): cells of the core above level k are invertible). From the cotensor datum only **level k** is immediate: for θ of level k in 𝒦(W, X), Λθ : W → C_kX, ε_X ▹ Λθ is an `inv` cell from d_X ∘ s_X ∘ Λθ (the image of a degenerate cell, `inv` by (COH-inv)) to Λθ, and Lemma T moves invertibility along it (relative case: the same with the pair ⟨Λθ, Λ(θ ▹ p)'s lift⟩ when θ ▹ p is degenerate up to `inv`). Levels j > k: semantically by the answer's §2 (Campion's pushout formulas for Σ and I ⊗ –), which is not a kernel derivation. Two routes: (i) restrict θ along the collapse D^{j−k} ⊗ Dᵏ → Dʲ (the probe collapse of ch. 8) to a level-k cell of 𝒦(W ⊗ D^{j−k}, X) and reflect invertibility back, which needs exactly the GB-probe content of S78(e); (ii) keep (OBJ-k) at levels > k as a rule justified by the theorem (the relative reading would then remain a use rule, but no longer an atom). Neither is done. In the relative case it is the only datum known, so it replaces the primitive reading as soon as one of the routes is taken.
+
+**4. What goes away on adoption.**
+- *Spec §9.3 Marks:* the rows "grpd_k on a sort X over B: no premise; read relative" and "grpd_k on a unary OP" become notation for the two entries above, and "⋆^{≤n} on a sort over B" becomes this datum plus the slice filler. The sentence that the absolute mark may be concluded only when B carries it stays as a lemma: when B is `grpd_k`, d_B is an equivalence, so P_p ≃ C_kX and the datum is the absolute one of item 2.
+- *BREP-mark:* the based-sort object mark leaves; `linv_p` on a carrier is the only BREP-mark left (spec §3.2, §9.3 "The carrier datum", kernel summary line 63). Proposition B.1 over a base needs §7.1.2 redone with the cotensor datum (BREP carriers over a base, ledger S78(a3″)).
+- *Sub:* if (OBJ-k) at levels > k is derived from the cotensor datum (§3 route (i)), SUB is no longer load-bearing for marks (§6's "SUB becomes load-bearing" is withdrawn); otherwise keep §1's Sub datum for the absolute mark and use the cotensor datum only over a base.
+- *Agda kernel:* `okBased` with `mgrpd` reads the relative mark directly; it would become the entries (an (OP) and a `inv` (CELL) into a pseudo pullback of lax cotensors) with the use rule at level k derived. *Native checker:* no based sorts; nothing to remove, the absolute `*^{grpd k}` shortcut is unchanged.
+
+*Status.* Analysis only. Adoption waits for the independent check of the answer. Owner: this thread (ledger S78(a3″)).
+
 ### 7.2 Option B: keep `grpd` as a BREP-mark on carriers
 
 The carrier mark stays, restricted to generic models. It keeps one use of the atom as a primitive. It needs nothing new, but the object mark would not leave the kernel.

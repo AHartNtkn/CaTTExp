@@ -1,6 +1,6 @@
 # Check of (K2′), generator-wise lid transport (`grpd-datum.md` §7.1.4, item 3′, PR 1841)
 
-*Thread "Check the DJ over L derivation", 2026-12-22, at the coordinator's request. Argument level, by hand. I checked Lemma F (`mark-schemes.md` §9.6) earlier, in `archive/reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`.*
+*Thread "Check the DJ over L derivation", 2026-12-22, at the coordinator's request. Argument level, by hand. I checked Lemma F (`mark-schemes.md` §9.6) earlier, in `reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`.*
 
 ## 0. Verdict
 
@@ -63,6 +63,7 @@ The generator count matches. Θ = (I ⊗ Dʲ) ⊔_{E⊗Dʲ} E has the 2 points a
 
 ## 4. Which questions of the prompt are answered
 
+- *Correction (2026-12-22, `reviews/lax-cotensor-pushouts-response-check-2026-12-22.md`):* the answers below are for the prompt's T **plus (INV-fac)**, which (K2′) uses to read an `inv` 1-cell into a cotensor as an `inv` cylinder of components. For rule 3 as stated, Question 1 fails in the response's fragment model and is open in full T.
 - **Question 1:** yes, derivably, uniformly in Y, for every pushout of finite computads along an inclusion, with an arbitrary map Θ₀ → Θ₂. No loop-free or Cat_ω-pushout hypothesis is needed. This is argument level, given Lemma F at all m and N.
 - **Question 2:** yes, by step 3 with K-5.
 - **Question 3:** no further rule is needed. The "transport rule for cones along invertible boundary cells" that it asks about is derived: it is (ISO), from Lemma F and N.

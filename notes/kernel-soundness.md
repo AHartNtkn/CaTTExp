@@ -273,7 +273,7 @@ Three facts, each a short computation **[proved here, sketch]**:
 
 §10 is withdrawn (review §7). What Theorem K gives is **C5-full**: a derivable closed cell between CaTT terms t[η], u[η] yields a CaTT term t → u. This holds for the whole kernel, including its non-collapse half, since soundness in X with ⟦Θ⟧ = Free_∞(Θ) is enough. The review's counterexample to the inference rules out anything more from soundness alone. Adding a bare constant k : ⊤ → ⟦D¹⟧ keeps every input but makes "k is derivably connected to an endpoint" false.
 
-**Wording.** C5⁺ says *CaTT terms over Θ*, equivalently L-terms in the single hom 𝒦(⊤, ⟦Θ⟧). "L-terms over Θ" is false at Θ = D² ∨₀ D², because the reverse interchanger is a cell of ⟦Θ⟧. Spec §8.5 and S40.1 are corrected in this PR. Whether S40.1's conclusion ("an L substitution Θ ⊢ σ") still follows from the corrected C5⁺ is for the S40 thread to confirm.
+**Wording.** C5⁺ says *CaTT terms over Θ*, equivalently L-terms in the single hom 𝒦(⊤, ⟦Θ⟧). "L-terms over Θ" is false at Θ = D² ∨₀ D², because the reverse interchanger is a cell of ⟦Θ⟧. Spec §8.5 and S40.1 are corrected in this PR. Whether S40.1's conclusion ("an L substitution Θ ⊢ σ") still follows from the corrected C5⁺ is for the S40 thread to confirm. **Answered 2026-12-22 (S40 thread, PR 1397):** it does not, and it is false as stated, since for k = 1 and Δ₁ = D² the reverse interchanger is a pure judgment. The corrected conclusion, Σ_oΘ ⊢ σ : Σ_o(Δ₁ ⊗ … ⊗ Δₖ) in the single hom, follows from the corrected C5⁺ by the same argument (`one-sort-closed-structure.md` §2).
 
 **Gluing plan (homotopy canonicity for ⟦Θ⟧).**
 1. 𝓕 := the oriented category presented by the closed kernel, with derivable cells. N := 𝓕(⊤, –), valued in CaTT models.

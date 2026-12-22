@@ -815,7 +815,7 @@ coTr_n(Γ; c) is Γ, c, and these N(v, l). **For pasting Γ it is literally the 
 
 *What is not claimed.* There is no coherence of coTr_n(Γ; c) for non-pasting Γ; R3's context refutes it. Only well-formedness, the strict image, and independence of the choices up to the base-fixing question are claimed.
 
-**Base-fixing equivalence by cylinder lifting (2026-12-22, thread "Take over orphaned invertibility and colimit items") [sketch; independent check requested].** This is a candidate in-house answer to Q1 of the sent prompt `conjectures/outbox/gray-catt-base-fixing-decorations.md`, for every finite Γ. It goes through Q2(a) at pasting arities only. It never uses coherence of Γ or of 𝒞ᵢ(Γ). The idea is that σ is not chosen generically. It is built by lifting cylinders in the target syntax, which works in any L-algebra. Generic choices are needed only for the comparison cylinders of heads and types, and those live over pasting arities, where everything is coherent.
+**Base-fixing equivalence by cylinder lifting (2026-12-22, thread "Take over orphaned invertibility and colimit items") [sketch; **independent check 2026-12-22: holds at argument level for instances (I) and (II) with Steps 1 and 3 amended**, `reviews/base-fixing-cylinder-lifting-2026-12-22.md`; the amendments need a reading by someone other than their writer].** This is a candidate in-house answer to Q1 of the sent prompt `conjectures/outbox/gray-catt-base-fixing-decorations.md`, for every finite Γ. It goes through Q2(a) at pasting arities only. It never uses coherence of Γ or of 𝒞ᵢ(Γ). The idea is that σ is not chosen generically. It is built by lifting cylinders in the target syntax, which works in any L-algebra. Generic choices are needed only for the comparison cylinders of heads and types, and those live over pasting arities, where everything is coherent.
 
 *Notation.*
 - Yᵢ := P(𝒞ᵢ(Γ)) is the L⁺ syntax (with DES) of the i-th decoration. It is a raw L-model.
@@ -828,6 +828,8 @@ coTr_n(Γ; c) is Γ, c, and these N(v, l). **For pasting Γ it is literally the 
 
 K^T is itself a term over G(D^m)^inv, chosen in Step 1. The recursion is well-founded in m. G(Q)^inv marks every κ `inv`. For pasting Q, G(Q) is homwise strong Steiner (prompt item 2, the (G) check). In the strict model, padded and Gray-cylinder forms agree, so this is the same G(Q) up to the generic comparison of padding formulas, which is a hom-internal native coherence over the cylinder classifier V_i of r5 (4.1).
 
+*[Check, Step 1: r5 (5.1) is proved for Cartesian targets (App. E3) and S_c is a Gray target, so "verbatim" fails. Replacement, review §2: start from P(𝒞₂(Q)), which is trivial over S_c by HSS, and add each pair (N₁, κ) as a trivial cofibration by r5 App. B4 Theorem 2.1. No localization, and no Leibniz form of κ, is needed.]*
+
 *Step 1 ((G⁺) at pasting Q): P(G(Q)^inv) → S_c is a homwise globular trivial fibration*, where S_c is the strict model with κ collapsed. (S_c is 𝔉(Cyl₂(Q)), with N₁ sent to N₂ through θ.) The proof is r5 §§6–8 verbatim, with X = A_{G(Q)} and S = S_c, once X → S_c is an L-local equivalence (r5 (5.1)). That replaces r5's (2.5). The local equivalence holds for three reasons:
 - A_{Cyl₂(Q)} → X is an L-local equivalence. For a local Y, maps X → Y that send κ to invertible cells are maps from A_{Cyl₂(Q)} together with fillers of invertible horns. The space of such fillers is a fibre of d₁ : R_L(Y) → Y restricted to prescribed lower faces, which is contractible because d₁ is a globular trivial fibration.
 - A_{Cyl₂(Q)} → S_c is weak by Theorem HSS (Cyl₂(Q) is homwise strong Steiner, R1 Part III).
@@ -837,6 +839,8 @@ In §8, the marked ambient one-cells are loops at Γ's objects, as in r5: no κ 
 - **ELid and FULL relative to S_c in every dimension, with prescribed boundaries.**
 - Over each disk and each head arity, choose K^T_{m,l} and K^H_{Q,B,l}. These are cylinders, from T¹/H₁ applied to the N₁ data to T²/H₂ applied to the N₂ data, with prescribed lower faces. Each top cell has identity S_c-image, so it is marked and invertible. The two sides have equal S_c-image by θ for instances (I) and (II); for general decorations, this equality is the pasting-equivalence hypothesis.
 - The prompt's Q2(a) asks for this in general; here it is at argument level, on the inputs listed below.
+
+*[Check, Step 2: passes. Every pad that is inverted has identity image in 𝔉(𝒞₂(Γ)), interchangers of base cells with κ included, so it is `inv`. The transport maps are literal substitutions, DES(t) ↦ DES(t[…]); no package lifting is chosen. K^H must be chosen with K^T as its lower faces.]*
 
 *Step 2 (σ for every Γ, by lifting in Y₂).* By induction along Γ's context order and the face order on l, define:
 - a substitution σ on the N₁(v, l), with values in Y₂;
@@ -855,11 +859,15 @@ The cases:
 
 τ is built the same way, lifting through d₀ in Y₁.
 
+*[Check, Step 3: the composite cylinder does not have the lower faces a comparison τσ ⇒ id needs. Review §4 adds generic pairs (e, Φ) that supply them. Build τ with the decorations exchanged, lifting through d₁.]*
+
 *Step 3 (comparisons).* In Y₁, τ(c₂(v, l)) is a cylinder from τσN₁(v, l) to τN₂(v, l), and c₁(v, l) is a cylinder from τN₂(v, l) to N₁(v, l). Their composite is an invertible cylinder from τσ to id, relative to Γ and X. σ applied to τ is handled symmetrically. Composites of reversible cylinders exist by lifting against the joint endpoint equifibration (d₀, d₁), applied to a cylinder between cylinders, as in r5 App. B1–B2. So σ, τ form a **base-fixing equivalence**, with cylinder-shaped comparisons.
+
+*[Check: for the sent prompt this gives Q1 and Q3 for instances (I) and (II), and Q2(a) for padded κ. Q1 for general pasting-equivalent systems, and Q2(b) in general, stay open; review §5.]*
 
 *Conclusion, if the check passes.* Q1 holds for every finite Γ and every pair of decoration systems whose comparison cylinders K^T, K^H exist over pasting arities. Instances (I) and (II) have them for every n, by Step 1. The consequences:
 - couni's coTr_n premise is derived syntax in two-tier L for **every** Γ, given the definition of coTr_n as a decoration (the earlier amendment 1);
-- B23's L reading holds for every Γ, via the odd dual.
+- ~~B23's L reading holds for every Γ, via the odd dual.~~ *[Check: does not follow. Cone((Dⁿ)° ⊗ Γ; c)[π] is not shown to be a decoration in L with the matching 𝔉-image, even for pasting Γ.]*
 
 *Inputs.* Theorem HSS; r5 §§4–8 (R_L on every raw L-model, the L-local package resolution, the destructor tower) and App. B1–B2; FHM exact package lifting; r2 Part II rigidity (used only to see that lifted tops have identity strict image); θ for instances (I) and (II).
 

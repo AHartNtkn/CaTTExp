@@ -168,3 +168,4 @@ Kernel/MultimapExamples.v
 Kernel/SlotCohExamples.v
 Kernel/GlobeTensorExamples.v
 Kernel/IndExamples.v
+Kernel/GlobeTensorGeneral.v

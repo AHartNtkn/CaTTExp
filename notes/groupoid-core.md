@@ -1060,7 +1060,7 @@ All three kernels share the FULL-based `linv_p`: V_d(C) := Full([⟦Dᵈ⟧, C];
 | | Now | K_C | K_B | K_A |
 |---|---|---|---|---|
 | SUB | 6 rules, any inv profile | 5 rules, profiles k-cores k ≥ 1 | 5 rules, one profile (core) | none |
-| New primitive rules | – | none | (EQ-pt) | (EQ-pt), and (MIX-refl), (MIX-iso) unless derived |
+| New primitive rules | – | none | (EQ-pt); the gap reading of (OBJ-k), k ≥ 2, kept as a clause (§1.30) | (EQ-pt); the same clause. (MIX-refl), (MIX-iso) are derived (PR 2275) |
 | Rules that go | – | SUB-mark | SUB-mark; "(FULL-mark) at maps" (k = 1 written, k ≥ 2 expected) | all of SUB; "(FULL-mark) at maps" as in K_B |
 | `grpd_1` | SUB datum | SUB datum | SUB datum | cotensor datum (k = 1) |
 | `grpd_k`, k ≥ 2 | SUB datum | SUB datum | cotensor datum | cotensor datum |
@@ -1090,6 +1090,86 @@ Opaque definitions need no rows of their own: C5⁺ is stated for the unfolded t
 3. Take K_A only if (EQ-pt) is shown to give SUB-η and SUB-tail for Core_def, or if (MIX-refl) and (MIX-iso) are wanted for their own sake. Until then K_A trades the core's 5 rules for 2 or 3 new ones plus an INIT signature change.
 
 Owner of the spec side: this thread, once the checks pass. The matching formalization goes to "Move the formalization to Rocq" (standard 9).
+
+### 1.29 After the checks: the FULL-based shrink's gap, K_A's MIX rules derived, and the K_B spec draft [2026-12-22]
+
+*The FULL-based shrink* (`reviews/sub-narrowing-section4-check-2026-12-22.md`, PR 2260). The rules are right. Do not cut SUB's finite profiles yet.
+- **G1.** (T-init) for a free sort marked `linv_p` (`truncation-of-initial-models.md` §2(d)) uses the p-low core as a model in a retract argument, and V_d has no such object. Repair candidate: §3's explicit μΔ° with `linv_p` closure lemmas for ×, ∐ and nested μ. Until then the π_d profiles stay. Owner: this thread.
+- **P1.** "Sub(–; π) preserves limits" holds only for pseudo limits; lax cotensors are a counterexample. Not a regression. Fixed in spec §9.3's wording by the K_B draft.
+- `Binder/Sub` encodes every profile, so after a narrowing it encodes a superset. Noted in spec §6.9's status.
+
+So K_C, as planned in §1.28, waits on G1 too: both K_C and K_B move `linv_p` to V_d.
+
+*K_A's MIX rules* (`collage-rule.md` §8, PR 2264, argued by hand, **unchecked**). (MIX-refl) and (MIX-iso) are derivable, at evidence, from (×-out), DESC₀ and DJ_L, using none of (EQ-pt), (INV-pt), FULL, SUB and `grpd_1`. A gap mark is eliminated by (×-out): a marked map factors through W × I, where the mixed cell of θ and e is degenerate in both projections. SUB-η comes from (SUB-cons) (§8.3 there). The tail is exported by applying it once to the universal arrow of Core(Y), which gives Core(Y) the cotensor datum for `grpd_1`. This answers the question of §1.28: K_A needs no new mark rule besides (EQ-pt). Its remaining costs are the change of `grpd_1` on INIT sorts and Lemma F (`grpd-datum.md` §7.1.4) for the levels above 1; the case of a shape input in another gap is only indicated. §1.28's row "New primitive rules" for K_A becomes "(EQ-pt)", pending the check of §8. Its §5 also confirms that SUB's k-cores are not known to give density.
+
+**Revised order.** K_B and K_A now differ only in the core: K_B keeps SUB's core with its 5 rules; K_A replaces it by Core_def with derived rules, at the cost of the INIT signature change. All three kernels wait on G1 for `linv_p`. The K_B spec text is drafted (below), because it is the one whose every step is checked or a checked sketch; the K_A text follows once §8 is checked.
+
+*The K_B spec draft.* Spec ch. 3 §3.3 gains (EQ-pt) with the four additions of `reviews/eq-pt-check-2026-12-22.md` (tower scope, lax cotensor, canonicity row, no corecursive certificate in the evidence) and a statement that it may make the kernel stronger; (INV-pt) is re-derived from it; "(FULL-mark) at maps" is removed and stated as derived; ch. 6 §6.9 states that the k-cores T_k are expected to be derivable from (EQ-pt), to be exported once their bodies are written, with their status stated plainly (amended after the reading by "Verify coherence for homwise Steiner diagrams": SUB's k-cores are not known to give (D)^k even at finite k; the evidence head carries the cell e, eqpt(v; e₁; w. (j, e, e₂)), in ch. 3's grammar and destructor list), and the planned narrowing of SUB to the core with its three preconditions and owners; ch. 9 says pseudo limits; the kernel sheet follows. SUB's profiles are unchanged until G1 and the cotensor datum land.
+
+*The planned narrowing of SUB to the core (K_B; superseded as the target by K_A, §1.30, but its preconditions 1 and 2 are shared)*, kept out of the spec until it is in force: Once the derived k-cores carry every use of SUB's k-core profiles, SUB keeps only the profile `; inv`. Preconditions, each with its owner:
+1. `grpd_k` for k ≥ 2 moves from the retract datum over Sub(C; [], …, []; inv) to the cotensor datum s : [Dᵏ, X] → [Dᵏ⁻¹, X], d ∘ s ≅ 1 (`notes/grpd-datum.md` §7.1.4). Owner: "Derive groupoid marks from the core".
+2. `linv_p` moves to the FULL datum over V_d(C) := Full([⟦Dᵈ⟧, C]; θ. θ inv) (`notes/reviews/sub-narrowing-plan-check-2026-12-22.md` §4, checked in `notes/reviews/sub-narrowing-section4-check-2026-12-22.md`). Its gap G1, (T-init) for a free `linv_p` sort, which uses the p-low core as a model, must be closed first; and chapter 9's "preserves limits" for Sub(–; π) and V_d must say *pseudo* limits (P1). Owner: this thread.
+3. (O-colim) and (O-init-g) at k ≥ 2 are restated through T_k.
+
+Until all three hold, SUB's rules above stand unchanged.
+
+### 1.30 K_A is the target: no SUB at all [2026-12-22; after `reviews/core-without-sub-check-2026-12-22.md`, PR 2275]
+
+*The check.* `collage-rule.md` §8 holds after four repairs, which the review writes out (§§2–4 there). Core(Y) := Core_def needs no new mark rule: (SUB-cons), (SUB-η) and (SUB-tail), at the last gap and at inner gaps, follow for cells of every level and lax families over any object, from (×-out), marked evaluation, `conj`, the target clause, DESC₀, DESC₁ and (FIB-tr). Nothing used rests on SUB, (EQ-pt), (INV-pt) or FULL, and there is no circularity. (OBJ-1) at all levels and all gaps is derivable from the cotensor datum s : [I, G] → G, by the short route of the review's §5 (no Lemma F at k = 1).
+
+*The one condition, shared by K_A and K_B.* For k ≥ 2, the gap reading of (OBJ-k) (cells of level ≥ k of a `grpd_k` object are `inv` at a shape input in an inner gap) is derived today from (SUB-tail) at every gap through SUB's k-cores (`grpd-datum.md` §3.3). Once those go, it is kept as a primitive clause of the mark judgment. It is sound, because Cat_{k−1} is an exponential ideal for both Gray homs, and it costs no former and no new text in spec §8.1. A derivation by (EQ-pt) is attempted by "Derive groupoid marks from the core".
+
+**K_A against K_B**, with the condition counted in both.
+
+| | K_B: (EQ-pt), SUB for the core | K_A: (EQ-pt), no SUB |
+|---|---|---|
+| Binding formers | BREP, FULL, SUB | BREP, FULL |
+| Primitive rules for the core | SUB-form, -uni, -lift, -cons, -tail (5), plus SUB-mark gone | none: Core_def is a limit term, an opaque definition; its five rules are derived (PR 2264 §8 with PR 2275's repairs) |
+| New primitive rules | (EQ-pt); the gap clause | (EQ-pt); the gap clause |
+| `grpd_1` | retract datum over Sub(C; ; inv) | cotensor datum s : [D¹, C] → C, d ∘ s ≅ 1 |
+| `grpd_k`, k ≥ 2 | cotensor datum | cotensor datum |
+| `linv_p` | V_d (needs G1) | V_d (needs G1) |
+| INIT sorts marked `grpd_1` | unchanged | signature uses the cotensor datum; its target X is `lim`, which repairs the PR 2232 §3(b) defect rather than adding one |
+| `lim` clauses | Sub(F; core), V_d | V_d |
+| Canonicity rows | SUB (core), FULL, INIT, (EQ-pt) | FULL, INIT, (EQ-pt) |
+| Object marks with a primitive use | 1 (relative `grpd_k`) | 1 |
+| Soundness rows to argue | SUB's, (EQ-pt)'s | (EQ-pt)'s; Core_def's rules are derivations, sound with the rules they use |
+
+*What each can do.*
+- The same objects and the same marks: Core(Y) has the same universal property in both, and in both `grpd_1` objects have the same cells inverted at every gap.
+- *In K_B* "a cell into the core is `inv`" is a judgment by (SUB-tail), found by a syntactic match at each occurrence of Sub.
+- *In K_A* it is evidence at first. Applied once to the universal arrow of Core(Y), the tail gives Core(Y) the `grpd_1` datum as an object mark. From then on (OBJ-1) reads every cell into Core(Y) by the judgment, as for any `grpd_1` object. So in practice the two are level.
+- *Example.* For θ : f ⇒ g in 𝒦(X, Core(Y)), K_B concludes θ inv by (SUB-tail). K_A concludes Core(Y) grpd_1 once, by the exported datum, and then θ inv by (OBJ-1). Both conclusions are bare judgments.
+- *Only K_B:* the core's cell rules are primitive, so they need no proof, but they need a soundness and canonicity row.
+- *Only K_A:* one former fewer, five rules fewer, one `lim` clause and one canonicity row fewer, and every invertibility mark is a datum over limits, FULL and INIT.
+
+**Decision.** K_A comes out ahead, so it is the target (the coordinator's criterion: ahead or level, and one former fewer is a gain in itself). K_B is not pursued as a separate spec state. PR 2272, merged, contains only what both share: (EQ-pt), (INV-pt) from it, the removal of FULL's clause at maps, the k-cores from (EQ-pt), and "pseudo limits". G1 is needed by K_A too, since without SUB there is no low core, so its repair goes on (below).
+
+**Preconditions for the K_A spec change, each with its owner.**
+1. The repairs of PR 2275 §§2–4 written into `collage-rule.md` §8. Owner: "Verify the repaired inner interchange proof".
+2. `grpd_1` as the cotensor datum, with the short proof of PR 2275 §5 recorded in `grpd-datum.md`; `grpd_k`, k ≥ 2, as the cotensor datum; the gap clause kept, and its derivation attempted. Owner: "Derive groupoid marks from the core".
+3. (O-colim) and (O-init-g) at every k without SUB-uni. At k = 1 they use Core_def's rule. At k ≥ 2 they go through T_k, whose bodies are not yet written as kernel terms, or directly from the cotensor datum if a route is found. T_k's bodies: this thread. A direct route: "Derive groupoid marks from the core", with the clauses of item 2.
+4. `linv_p` through V_d, with G1 closed: Lemma V below, by this thread, then an independent check.
+5. The spec text: Core(Y) as the opaque definition Core_def with its derived rules in ch. 6 §6.9 (replacing SUB), the datum change in ch. 3 §3.2 and ch. 9 §9.3, the gap clause in ch. 3, and the kernel sheet. Owner: this thread, written once items 1, 2 and 4 are in.
+6. Formalization: the Rocq kernel gets no SUB former. Owner: "Move the formalization to Rocq", with "Prove SUB's binder laws", which is told.
+
+**Lemma V (repair of G1)** [in-house, 2026-12-22, argument level, unchecked]. Let Δ be a signature of `truncation-of-initial-models.md` §1, with a free sort marked `linv_p`, so that every parameter and capped sort it depends on carries `linv_p`. Let Δ° drop the marks on free sorts, X := μΔ°, and 1 ≤ d < p. Then ι : V_d(X) → [⟦Dᵈ⟧, X] has a section g with an `inv` cell ι g ≅ 1. This is the `linv_p` datum for X, with s_d := g. It uses no SUB and no (EQ-pt).
+
+*Proof.* After the reductions (a)–(c) of §4 there (nested μ, capped sorts as the parameter Q₀, `inv` operations through F_k), X is the initial algebra of a polynomial S(Y) = ∐_j A_j × Y^{k_j}, with parameters carrying `linv_p`. F_k is `trunc 0`, so it carries `linv_p` by the entailment from `grpd_1`, and Q₀ carries it by the condition of §1. The datum transports along the equivalences of the reductions, since V_d is functorial and FULL is invariant. Take one sort first. Write L := [⟦Dᵈ⟧, X] and V := V_d(X).
+1. *L is a fixed point.* [⟦Dᵈ⟧, –] preserves finite products, being a limit. It also preserves finite coproducts: a cell W ⊗ Dᵈ → A ⊔ B splits along a splitting of W, since Dᵈ is connected (spec §9.0, row T-coprod; the same step as §3 step 1 there). With Lambek, a_L : S_L(L) ≃ L, where S_L(Y) := ∐_j [⟦Dᵈ⟧, A_j] × Y^{k_j}.
+2. *A height.* ht : L → ℕ is the 0-source followed by the height of X, and it satisfies Lemma F's recursion, as in §3 step 3 there.
+3. *V is an S_L-algebra over ι.* On each summand [⟦Dᵈ⟧, A_j] × V^{k_j} separately, as in §4(d), apply FULL-uni to a_L ∘ S_L(ι). Its premise is judged at a generic point w. The first component π₀ w is a d-cell of A_j, which is `inv` because A_j carries `linv_p` and d < p (the reader of the V_d datum). The others are ι π_i w, which are `inv` by (FULL-mark) at points. The tuple is `inv` by (LIFT-inv) for the product, and its whisker by the operation a_j is `inv`. Copairing gives b : S_L(V) → V with ε : ι b ≅ a_L S_L(ι).
+4. *Recursion into V.* Put Y := V ⊔ ⊤, and extend b to b_⊥ : S_L(Y) → Y, equal to b on V-arguments and ⊥ otherwise, by (U-⊔). Let Φ_V(f) := b_⊥ ∘ S_L(f) ∘ a_L⁻¹ on L\Y, and let r_V : ℕ → L\Y be given by INIT, with r_V(0) ≅ ⊥ and r_V ∘ s ≅ Φ_V ∘ r_V. Do the same with Y′ := L ⊔ ⊤ and a_L, which gives r_L. By Lemma F steps 3–4 at h = 1, r_L(m) ≅ q_1(–, m), which is l where lt(ht(l), m) and ⊥ elsewhere.
+5. *Comparison.* ι ⊔ 1 : Y → Y′ intertwines b_⊥ with (a_L)_⊥, up to ε. So postcomposition with it intertwines Φ_V with Φ_L, and by INIT-J2 for ℕ, (ι ⊔ 1) ∘ r_V ≅ r_L ≅ q_1.
+6. *Diagonal.* Restrict along (1, s ∘ ht) : L → L × ℕ. This gives g_⊥ : L → Y with (ι ⊔ 1) g_⊥ ≅ in_L, since lt(ht(l), s(ht(l))) is true. Coproducts are disjoint and universal (T-coprod), so the pullback of in_L along ι ⊔ 1 is in_V. So g_⊥ factors as in_V ∘ g, and ι g ≅ 1_L because in_L is full and mono (Prop. U). ∎
+
+For several sorts, use ∏_i L_i\Y_i as in Lemma F. Then μΔ° carries `linv_p`, so it is a model of Δ, and the rest of §4(d) is unchanged.
+
+*Why this avoids the obstacle of PR 2260.* The check said initiality only gives X → V_d(X), which sends points to degenerate cells. Lemma V does not use initiality of X against V. It uses Lemma F's bounded recursion on the fixed point L = [⟦Dᵈ⟧, X] itself. L is not known to be initial, but it has a height, and that is all the recursion needs.
+
+*Uses.* INIT for ℕ and the height, (U-⊔), T-coprod, Prop. U, FULL-uni, (FULL-mark) at points, (LIFT-inv), and Lemma F steps 3–4, which are machine-checked in `Descent/TInitDerived`. It does not use SUB, (EQ-pt), or preservation of coproducts by V_d.
+
+*Open.* An independent check; and whether the lax cotensor's 0-source in step 2 makes ht natural at lax d-cells, as it does for P in §3.
 
 ## 2. The former SUB
 

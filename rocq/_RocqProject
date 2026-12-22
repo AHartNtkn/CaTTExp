@@ -108,6 +108,7 @@ Descent/DescLaxIndexCell.v
 Descent/DescBoundaryFaces.v
 Descent/HalfAdjointGeneral.v
 Descent/HalfAdjointCF1.v
+Descent/FibTrPointwiseCC.v
 Schemes/Tower.v
 Schemes/EvidenceSubstModel.v
 Kernel/Evidence.v

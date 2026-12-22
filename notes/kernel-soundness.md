@@ -1432,3 +1432,125 @@ New form. E_v over a variable v : x → y of dimension d ≥ 2 is a map (γ(x) �
 - **Triangle cells in Fib(X).** These are inv in the fibrewise adjunction ℓ^♮ ⊣ r^♮ of an equivalence, which is the case at the cones route (B) uses, so §32.4's transport along an inv α is unaffected.
 
 **Verdict, unchecked:** no change to the conclusions of §32.4 or §38.3. Only the coordinates of the K_α component change. I've asked the checker of the restatement to include this reread.
+
+## 39. The four kernel items left by the marked gluing [in-house, 2026-12-22, argument level, unchecked]
+
+Setting: the marked gluing of the filed response (`conjectures/answered/homotopy-canonicity-marked-gluing-analysis-2026-12-22.md`, "A" below), over E_D in C, with triples (S, X, s : S → GX), s right. A §1 is the criterion, A §3 signatures, A §4 point dependence and Full/Sub, and A §§5–6 spans and BREP.
+
+Two pending rule changes are allowed for throughout:
+- η in FULL, SUB and BREP becomes derived, with a triangle (`comparison-triangles.md` §4);
+- (O-init) and (PW) are being repaired (ledger S82, D2 and D3).
+
+§39.5 says what each change does to the four items.
+
+### 39.1 Nested sources (PAR)
+
+**Statement.** In A §3's recursion, a source μΔ′(X) (outer sorts occurring only in the sources of Δ′, spec §9.3) has a displayed value S′(μΔ′(X))(U) over G(μΔ′(M)) satisfying A §3's three requirements: accessible, functorial on strong maps of the earlier telescope, and cartesian along change of algebra.
+
+**Construction.** Let S′(μΔ′(X))(U) be the displayed initial Δ′-algebra over the syntactic μΔ′(M), with the displayed outer carriers U as fixed parameters. It is built by A §3 applied to Δ′, by induction on nesting depth. Δ′'s own sources are accessible by the induction hypothesis, and its targets satisfy the target condition. So A §3's adjoint-functor argument gives the initial object in the slice over G(μΔ′(M)).
+
+**Checks.**
+1. *Accessibility.* This is (PAR)'s left-adjoint argument run in the slice, as the PR 1550 check corrected §34.11 item 1: initial algebras as a left adjoint to the forgetful functor from algebras with parameter, which is accessible. It does not rely on filtered colimits commuting with initial algebras.
+2. *Functoriality on strong maps.* A strong map U → U′ of the earlier telescope makes the displayed initial Δ′-algebra at U′ an algebra at U, by restriction. The space of strong maps out of the initial one is contractible (A §3, last bullet), which gives the map and its coherences.
+3. *Change of base* along f : M₀ → M is displayed recursion over μΔ′(f), and it is cartesian. The pullback of the displayed initial Δ′-algebra along G(μΔ′(f)) is initial among displayed Δ′-algebras over μΔ′(M₀), by A §3's change-of-algebra argument applied to Δ′.
+4. *Marks.*
+   - A marked **operation** with a nested source would need its source to preserve limits (A §3, the correction to former 4). μΔ′(–) does not in general, and spec §9.3's target condition does not let a (PAR) source carry an operation-level `inv`.
+   - Marked **higher cells** with a nested source are allowed: precomposition preserves equivalences (A §3). So are `ps` and `mix` on them, under §39.4.
+5. *Transport (A §4).* An equivalence of parameters in D gives inverse changes of the Δ′-telescope. Both transported initial Δ′-algebras are initial in the same category, as in A §4's algebra bullet, so the transport is an equivalence in D, built from INIT's comparison cells.
+6. *Spans (A §5, route (B)).* Lemma P's nested case is §34.11 item 2, checked: (h, μΔ′(h)) is a strong morphism of the joint signature, and its graph is a span model by induction on depth. A §5.2's diagram signature on spans takes the nested source to μΔ′ on the span of parameters, which is again a (PAR) source of the span signature. So A §5.3 applies unchanged.
+
+**Status:** written. It uses only A §3 at depth n − 1 and §34.11's checked items. Reader wanted.
+
+### 39.2 Sorts over fixed bases (signatures by construction, PR 1532)
+
+**Statement.** Let Δ be a signature built with its base model t_Δ (spec §9.3). A §3 holds for Δ when the carrier of a based sort r with base B_r is a right map
+U_r → G(M_r) ×_{G(B_r)} S_{B_r},
+where (S_{B_r}, B_r, s_{B_r}) is the glued interpretation of the fixed object B_r, and the displayed terminal algebra is the glued t_Δ.
+
+**Construction.**
+- *Bases are fixed closed objects.* Their glued interpretation exists by induction on the derivation of the signature, which builds t_Δ entry by entry. The glued t_Δ is a displayed Δ-algebra, because its marks are derivations, interpreted by displayed equivalences (A §1 item 2).
+- *Limits of displayed algebras.* A diagram of displayed algebras over a diagram of models gives the carrier X_r := B_r ×_{lim B_e} lim X_e in the slice over the base. Here lim B_e is constant at the fixed S_{B_r}, so X_r = S_{B_r} ×_{S_{B_r}^{I}} lim X_e, which is the limit in the slice. This is the formula of the PR 1583 check §6, and with it A §3's creation of limits runs in the slice.
+- *Fixed objects as targets over a base.* For d : S → T over s : S → T♭ with T relatively good, T′(U) ≃ G(TM) ×_{G(T♭)} T♭′(S_B), and d_U is defined by the two components of §34.10. If d is marked, S is relatively good too, and d_U is a pullback of equivalences (checked in `reviews/init-base-rule-check-2026-12-22.md` §5, now over E_D).
+- *Object marks on based sorts* are relative. The displayed test is U_r → G(M_r) ×_{G(B_r)} S_{B_r} right orthogonal to Dᵐ → Dᵐ⁻¹ for m ≥ k (PR 1550's relative test). The class contains identities, is closed under limits in the slice and under base change, and is replete.
+
+**Checks.**
+- *Change of base* along a strong f : M₀ → M is the identity on bases, since bases are fixed. So the carrier pullback of A §3 is a pullback in the slice over S_B.
+- *Transport (A §4)* acts on carriers over a fixed base, so the base component of every transport is an identity.
+- *Spans:* the base model is constant at every vertex. Lemma P for based sorts holds because a strong h's base component is the identity. The graph of h is then a span model over the constant base.
+- (PW) is used for cells only, as narrowed by PR 1532's check.
+
+**What the gluing proves about (O-init) (S82 D3).** The relative test is what the gluing interprets. The absolute mark on a based sort's carrier is not glued: S_{B_r} need not satisfy it. So the gluing supports exactly the relative conclusion that D3's repair should give, and I'll tell the D3 owner.
+
+**Status:** written. Reader wanted.
+
+### 39.3 Sub(T; π) as a target
+
+Spec §9.3 (via `grpd-datum.md` (i)) lets X occur in a target under Sub(T; π), for T satisfying the target condition and π an inv profile.
+
+**Displayed target.** Write T′(U) for T's displayed target over G(TM). Set
+Sub(T; π)′(U) := core_π(T′(U)) ×_{G(TM)} G(Sub(TM; π)).
+Here core_π is the wide sub-object of cells invertible at the levels π names, with all retained faces. This is A §4's wide case ("the indicated core of S with retained faces") applied to the target.
+
+**Checks.**
+1. *Right over G(Sub(TM; π)).* By A §4's tower test for the wide case: an equivalence with retained boundary is never missing.
+2. *Limits.* core_π preserves limits, since a cell of a limit is invertible exactly when its components are (joint detection, A §1). Pullback preserves limits. So the target preserves limits in the slice, as A §3's second bullet requires, and it is accessible.
+3. *Covariance on strong maps* is Sub(F) := ⟨F ∘ ι⟩ (`grpd-datum.md` (i)). Displayed, it is core_π applied to the displayed F, which keeps π-invertible cells.
+4. *Change of algebra.* core_π commutes with pullback, because it is a right adjoint on the relevant slices. So the new displayed target is the pullback of the old one, as A §3's change of algebra needs.
+5. *Marked entries with a Sub target.* A displayed cell into core_π T′(U) is an equivalence exactly when it is one in T′(U): the wide sub-object contains all equivalences and is replete. This is marks-soundness §12 case (b′). So a marked operation into Sub(T; π) is handled as into T.
+6. *Transport (A §4).* This is the wide case of A §4's Full bullet, on retained disks.
+7. *Spans.* Route (B)'s SUB needs no test at the ends (§28, (B0)). At the apex, core_π of the span target is the span of cores, because core_π preserves limits.
+
+**Status:** written. Reader wanted.
+
+### 39.4 Marks other than `inv`
+
+**Lemma (mark transfer).** Let m be a mark of the kernel, read semantically as a class P_m of cells (or maps, or objects) of C. Suppose:
+- (a) P_m is replete: invariant under equivalence, in the arrow category for maps.
+- (b) P_m contains identities, is closed under the limits and base changes of A §3, and is detected on the relative pullbacks: the test on S′(U) → G(SM) ×_{G(TM)} T′(U), or on the base slice for based sorts.
+- (c) Every kernel clause concluding m is sound for P_m in C. This is marks-soundness §12's restatement without F1.
+- (d) The kernel is closed under transport of m along D: a derivation or evidence form concludes m at a conjugate by `inv` cells.
+
+Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation, and the displayed component in P_m relative to the specified output", meets A §1's criterion for every former whose premises or conclusions use m.
+
+*Proof.*
+- A §1 item 2 reads a mark as the syntactic mark plus a displayed property, and (c) supplies the displayed property at each concluding clause.
+- A §3's existence step needs (b).
+- A §4's transport assertion for terms that mention m needs (d) on the syntax and (a) on the displayed side. With both, the m-test in a Full body is a union of components, as for `inv`.
+- Spans: (d) makes the span translation of an m-derivation a derivation at each vertex (route (B)'s (B2) lines).
+
+∎
+
+**Per mark.**
+
+| Mark | (a) replete | (b) limits | (c) clauses in C | (d) transport along D | State |
+|---|---|---|---|---|---|
+| `ps` | yes, pseudo-ness | yes, factors through an epi natural in S (PR 1550) | §12 | **yes**, `ps by conj(θ; e_θ, e′)` (spec §3.7) | covered |
+| gap `mix(A\|W)` | yes | yes, as `ps` | §12 (owner S40 for the gap clauses) | **to check**: whether mix is closed under conjugation by inv cells, or needs a conj evidence form like `ps` | open, asked of S40 |
+| `grpd_k` | yes, orthogonality class | yes, relative test (PR 1550) | §12 | needed for objects and operations: an object or map joined to a `grpd_k` one by D is `grpd_k`. Expected from the core derivation of the groupoid marks | open, asked of "Derive groupoid marks from the core" |
+| `trunc n` | yes | yes | §12 | expected as for `grpd_k` | open, same owner |
+| `linv_p` | yes | carriers have no mark clause in §9.3 (S82 D4) | — | — | waits on D4 |
+| user schemes with replete readings | yes | per scheme: closure under limits is part of Theorem 9.5's hypotheses | Theorem 9.5 (§12 says it is unaffected) | the scheme's clauses must be closed under conjugation; Theorem 9.5's derived transport | covered when the scheme's semantic class is replete |
+| user schemes without a replete reading | no | — | — | — | **excluded**: A §4 needs invariance, and §35.1 shows no such test is invariant |
+| `inv` from towers (entailment certificates into Inv, cyclic fixE projections, (INV-clock)) | — | — | fail in C (§12, Lemma T ⇒) | — | item (h), §38.7: read as Inv-tower marks relative to the syntactic certificate, as A II does for the clock |
+
+**Status:** the lemma and table are written. Two inputs are asked of owners: (d) for `mix`, and (d) for `grpd_k` / `trunc`. `linv_p` waits on S82 D4. Item (h) is attempted in §39.6.
+
+### 39.5 Effect of the pending rule changes
+
+- **η derived (FULL, SUB, BREP), `comparison-triangles.md` §4.**
+  - FULL's and SUB's (higher) clauses become fully faithful in the general form: lifts of α : u ; ι ⇒ u′ ; ι for arbitrary u, u′.
+  - In the gluing, the displayed Full is a full sub-object on passing points (A §4), so its inclusion is fully faithful and the general lifts exist displayed, with identity comparisons.
+  - For SUB the lifted cells are the lifts of ε, which are inv and so lie in core_π. So derived η is glued with no new argument, and the triangle is the lift's comparison, in D.
+  - For BREP, η := Λ(β_{π∘f}) is Λ on cells, glued by A §6 with (LAM-inv).
+  - §36.2's θ_c = η ∘ (Λκ)⁻¹ stays a term in D, with η now that composite.
+  - None of §§39.1–39.4 uses η as a primitive.
+- **(PW), S82 D2.** None of §§39.1–39.4 uses (PW) beyond its narrowing to cells (PR 1532). §39.1 item 6 uses INIT at the strong level only.
+- **(O-init), S82 D3.** §39.2 glues the relative mark only. A repair to the relative conclusion fits the gluing as written, and the absolute form would not glue.
+
+### 39.6 Item (h): `inv` from towers, relative to the syntactic certificate [attempt]
+
+A II §§2–3 makes the clock hold in the glued category over its syntactic instance. The kernel's clock acts by precomposition with a syntactic word diagram, and the factorization L, R is relative. Entailment certificates into Inv and cyclic fixE projections have the same shape. Each concludes `inv` at a cell c from a finite syntactic certificate e, which describes an infinite tower by a finite cyclic presentation. The displayed reading "c is inv in the glued category over its syntactic certificate" is then the relative localization of A II applied to the diagram the certificate presents, in place of the clock's word diagram.
+
+**What it needs:** the certificate's diagram is finite and syntactic, and the conclusion is precomposition-stable. I have checked the first for both forms (EvidenceCert, spec §3.9). The second holds for entailment certificates, which are closed under substitution. For fixE it needs the scheme's projections to be natural in the scheme's parameters, which is spec §3.9's substitution clause.
+
+**Status:** attempt, by analogy with A II §2. It needs to be written out against A II's proof. I'll do that next.

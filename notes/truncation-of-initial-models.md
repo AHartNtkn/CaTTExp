@@ -141,7 +141,7 @@ Step 5 is where FULL does what descent cannot. Hom_S(x, y) is contravariant in x
 4. So ⟦D¹⟧ has fillers from level 1 on. Every 2-cell is then `inv` by evidence: fill its reverse, and fill the two composites against the identities. Hence ⟦D¹⟧ `trunc 1`.
 5. ⟦[k]⟧ is a retract of ⟦D¹⟧ᵏ (send (s₁, …, s_k) to the number of leading 1s), and `trunc 1` passes to powers and retracts.
 
-### 5.3 Is (T-hom-pt) derivable? Reduced to one step; that step is open
+### 5.3 Is (T-hom-pt) derivable? Yes for groupoids and pasting objects; open for a generic C
 
 *Status.* Argued by hand. Lemma M, Proposition Q and Proposition D were checked in `reviews/truncation-from-homs-prompt-test-2026-12-22.md`, and its corrections are applied here. Proposition Q and Proposition D are arguments in presentable models and give no kernel terms. "Model" means a presentable model of the kernel, in which contexts are read as spaces of tuples of points.
 
@@ -334,14 +334,18 @@ along the ends s, t of the arrow object of L and Δ × Δ, with Δ : K → L con
 
 **So ι[∂Dᵐ, K] ≃ [∂Dᵐ, ιK] for every m and every K in Cat_ω.** With Proposition H: for S a pasting object of dimension n, [Dⁿ⁺¹, S] → [∂Dⁿ⁺², S] is ι of an isomorphism in Cat_ω, composed with the two comparisons, so it is an equivalence. That is the filler half of (O-pd). Together with the corollary, **every pasting object of dimension n satisfies `trunc n` without (T-hom-pt), (OG) or (BC)** [argued; it rests on Proposition H and Lemma P, which have been checked and repaired, and on (K2′) with (INV-fac)]. (OG), (OG₀) and (EXT) below are no longer needed for the filler. Their other uses should be re-audited: slices at points are also free, being fibres of the cocartesian t.
 
-*An equivalent form of (OG₀): extension by an initial object [argued, not checked].* Write M^c := ⊤ ⊔_M (M × ⟦D¹⟧), with M × {0} collapsed to the point 0, so that (OG₀) says M^c ≃ Π₁(M). For φ : W → ⟦D¹⟧ let W₀, W₁ be its fibres. Consider:
+*This thread's reading of the repair.* It is correct. (3′) needs no lid transport beyond the fact that a lax cotensor sends the pushout ΣA to a pullback. In step 1, L = [A, K] is an object of Cat_ω, and Proposition H step 3 is stated for every map q : Q → K in Cat_ω, so it applies to Δ : K → L. The argument uses nothing about pasting objects: **if K in Cat_ω is an (n, n)-category, ιK is `trunc n`.** So objects ιK of this kind give no countermodel to (T-hom-pt). (This does not cover an ιK whose homs are truncated in 𝒦 while K is not an (n, n)-category, since ι need not be conservative.) (BC) and (OG) have no other use in this note: they were introduced only for pasting objects of dimension ≥ 3. They do not give (GD), which concerns a generic C.
+
+*A form of (OG₀): extension by an initial object [argued; checked with two readings made explicit, `reviews/ext-implies-og0-check-2026-12-22.md`; no longer needed].* Write M^c := ⊤ ⊔_M (M × ⟦D¹⟧), with M × {0} collapsed to the point 0, so that (OG₀) says M^c ≃ Π₁(M). For φ : W → ⟦D¹⟧ let W₀, W₁ be its fibres. Consider:
 
     (EXT)   for every φ : W → ⟦D¹⟧ and every P with an initial object 0, restriction to W₁ is an equivalence
             {g : W → P with g|W₀ constant at 0}  ≃  𝒦(W₁, P), for core cells.
 
+Here "g|W₀ constant at 0" is the homotopy fibre of restriction to W₀ over the constant map: a map g with an invertible cell from g|W₀ to it.
+
 *(EXT) implies (OG₀).*
 1. 0 is initial in M^c. The meet ⟦D¹⟧ × ⟦D¹⟧ → ⟦D¹⟧ induces a map M^c × ⟦D¹⟧ → M^c from the constant map 0 to the identity, and its component at 0 is an identity. This uses only that – × ⟦D¹⟧ preserves the pushout.
-2. Apply (EXT) to Π₁(M) → ⟦D¹⟧, whose fibre over 1 is M, and to the inclusion M → M^c. This gives r : Π₁(M) → M^c. Let j : M^c → Π₁(M) be the comparison.
+2. Apply (EXT) to Π₁(M) → ⟦D¹⟧, whose fibre over 1 is M, and to the inclusion M → M^c. The fibre over 0 is ⊤, because the points 0 and 1 of ⟦D¹⟧ are disjoint. This gives r : Π₁(M) → M^c. Let j : M^c → Π₁(M) be the comparison.
 3. j ∘ r is the identity, because a map into Π₁(M) over ⟦D¹⟧ is determined on the fibre over 1. (r is over ⟦D¹⟧, by uniqueness in (EXT) for P = ⟦D¹⟧.)
 4. r ∘ j is the identity, because M^c is a pushout. At the point both maps are 0. On M × ⟦D¹⟧ both restrict to the inclusion over 1 and to 0 over 0, so they agree by uniqueness in (EXT) for W = M × ⟦D¹⟧. The fibre of M^c over 0, which is not known, is not used.
 
@@ -349,7 +353,7 @@ along the ends s, t of the arrow object of L and Δ × Δ, with Δ : K → L con
 
 So what is missing is left Kan extension along the inclusion of a cosieve, where the value outside the cosieve is an initial object. The obvious construction is circular. The module Hom(f, –) extends from W₁ to W by Π along W₁ → W, but a representing section of the extension is the map W → P that is wanted. The form (EXT) mentions no collage and no cartesian fibration, so it may be the easier one to look for a countermodel to.
 
-The question is written up as `conjectures/outbox/truncation-from-homs-at-points.md`.
+(T-hom-pt) for a generic C is written up as `conjectures/outbox/truncation-from-homs-at-points.md`.
 
 ## 6. What changes
 
@@ -362,5 +366,5 @@ The question is written up as `conjectures/outbox/truncation-from-homs-at-points
 ## 7. Open
 
 1. The term `trinit_Δ` built by the native checker for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread; "Build one integrated Agda kernel" for Agda. **Needs Prop. U in the checker.** Lemma F uses ordinary recursion, recursion into residuals (both exist: `05-nat`, K14) and splittings of a generic W over ⊤ ⊔ ⊤. The checker's descent is DESC₀ over groupoid pieces (K15), so even P(ℕ) ≃ ⊤ ⊔ P(ℕ) is out of reach today. *Plan.* One mark clause is enough: for f : W → A ⊔ B, the canonical comparison (W ×_{A⊔B} A) ⊔ (W ×_{A⊔B} B) → W is `inv`, spec §9.2's (U-⊔), recognised as a term in the way K15 recognises `gcmp`. The pieces need not be groupoids, and no cocartesian structure is written, because the clause is a consequence of DESC-univ along a map to ⊤ ⊔ ⊤. Uniqueness of maps out of W then comes from BREP's uniqueness for the coproduct. Disjointness comes from gluing ⊤ and ∅ over ⊤ ⊔ ⊤, whose pieces are groupoids, and the same clause. This thread builds it on main once the checker thread's pending PR (S83 in the native checker) has landed, since both change `check.rs`.
-2. (GD) of §5.3, (OG) there, the one step left to derive (T-hom-pt), or a countermodel; and (BC) of §5.3, which would give (O-pd) in every dimension without (T-hom-pt). The `grpd` half of (O-pd) is Proposition H (checked). The filler half is ι[∂Dᵐ, K] ≃ [∂Dᵐ, ιK] for m ≥ 3 ("Derive groupoid marks from the core"). Also: Lemma C, on which Propositions D, D′ and E rest, was checked and repaired by "Verify the repaired inner interchange proof", and the repair was read by this thread. Owner: this thread.
+2. (GD) of §5.3, the one step left to derive (T-hom-pt) for a generic C, or a countermodel. (O-pd) is settled without (T-hom-pt), in every dimension, by an argument in presentable models: Proposition H and the filler half of §5.3, both checked. A kernel term for it is not known, so (T-hom-pt) stays the rule that provides one. (BC), (OG) and (EXT) are open but have no use. Owner: this thread.
 3. (T-hom-pt) in the checkers. Neither has it, nor (O-pd); `Uniform/ObjectMarks.agda` has (O-pd) as a clause of its mark model. Owner: this thread for the native checker, "Build one integrated Agda kernel" for Agda.

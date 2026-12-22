@@ -73,11 +73,11 @@ A declared variable may carry marks, and a substitution must preserve them: x[σ
 Every premise that asks for a mark accepts evidence, including the premise of (DES), and so does substitution into a marked variable. A premise that asks for an object mark accepts the mark's datum (below). Evidence is part of the term where it is used: in a destructor, in a substitution into a marked variable, and in ⟨h⟩. Two pieces of evidence for one t give destructors joined by an `inv` cell, not equal terms.
 
 **Schemes.** `inv` and `ps` are instances of one form, a *scheme*: a finite marked extension of a context with a generic cell, read coinductively (`inv` is "∃ s, s′, l, r with l, r again `inv`"). A user may declare others. Every scheme P has these rules:
-- (S-mark) a marked variable carries P; (S-intro) clause cells with evidence for their marks give P; substitution into a P-marked variable asks for evidence; (S-∀) its universal clauses can be instantiated; (S-coh′) a coherence whose clause cells can again be chosen as coherences carries P;
-- (S-proj) its existential clauses are projected out by π(t; e), which **takes the evidence** e. If e is built by (S-intro), (S-coh′) or a certificate, π(t; e) is the cell that e supplies. If e is a conjugation along c, it is the transport of the projection along c. π is a primitive term only at neutral evidence, such as a marked variable;
+- (S-mark) a marked variable carries P; (S-intro) clause cells with evidence for their marks give P; substitution into a P-marked variable asks for evidence; (S-∀) if P has a universal clause "∀ δ : Π, s carries R" and e is P-evidence for t, then inst(e, δ) is R-evidence for s[t, δ], for every substitution δ into Π, evidence for its marked entries included; (S-coh′) a coherence whose clause cells can again be chosen as coherences carries P. (S-intro) and (S-coh′) do not apply to schemes with a universal clause;
+- (S-proj) its existential clauses are projected out by π(t; e), which **takes the evidence** e. If e is built by (S-intro), (S-coh′) or a certificate, π(t; e) is the cell that e supplies. If e is a conjugation along c, it is the transport of the projection along c. Likewise, an instance inst(e, δ) at a conjugation e along c is the conjugation of the instance at δ transported back along c, and at a certificate it is the evidence that the certificate supplies. For a user scheme, π and inst are primitive only at *neutral* evidence: the evidence of a marked variable, the evidence that (opq-mark) (§2.1) or (FULL-mark) (§2.4) gives, and instances and projections of neutral evidence;
 - (S-conj): if t has P by evidence and c : t ⇝ t′ is a cylinder all of whose cells are `inv` by evidence, then t′ has P.
 
-A user scheme gets closure or entailment rules only through a checked finite certificate. A **property scheme** is one whose evidence is unique up to contractible choice, derivably in T: for two pieces of evidence for one t, the projections are joined by `inv` cells, compatibly in every dimension. `inv` is one.
+A user scheme gets closure or entailment rules only through a checked finite certificate. A **property scheme** is one whose evidence is unique up to contractible choice, derivably in T: for two pieces of evidence for one t, the projections are joined by `inv` cells, compatibly in every dimension. The projections include those of the evidence for marked clauses and of the instances of universal clauses. `inv` is one.
 
 **Object marks.** These are notation for data over the sub-objects of §2:
 
@@ -160,7 +160,7 @@ A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morph
 - p_x : c → x for an object x;
 - p_t : p_{τt} → p_{σt} ∗_{m−1} (p_{σ²t} ∗_{m−2} ( … (p_{σᵐt} ∗₀ t))) for t of dimension m ≥ 1, where σ and τ are source and target.
 
-Marked variables of Θ give marked p_t. The boundary terms of Θ are built from variables and coherences only (a substitution θ into Θ may use every former). p extends to terms by the recursion P(x) := p_x and P(coh_{Q,B}[γ]) := Π(Q, B)[Cone(γ)], where Cone(γ) sends q ↦ γ(q), c ↦ c and p_q ↦ P(γ(q)).
+Variables of Θ may be marked `inv` (and no other mark), and then p_t is marked `inv`. The boundary terms of Θ are built from variables and coherences only (a substitution θ into Θ may use every former). p extends to terms by the recursion P(x) := p_x and P(coh_{Q,B}[γ]) := Π(Q, B)[Cone(γ)], where Cone(γ) sends q ↦ γ(q), c ↦ c and p_q ↦ P(γ(q)).
 - The term Π(Q, B) is **chosen once** for each accepted (Q, B). It is a term of Cone(Q; c) built from coherences, with source P(τc₀) and target the whiskered composite above at c₀ = coh_{Q,B}[id].
 - Its image in 𝔉(Cone(Q; c)) is prescribed: the component at ⟦c₀⟧ of the generic lax cone. Such a term exists (unpublished).
 - Two terms with the same boundary and the same image in 𝔉 are then joined by an `inv` coherence.
@@ -223,12 +223,25 @@ For FULL and SUB, η_f : ⟨ι ∘ f⟩ ≅ f is derived as the lift of ε_{ι�
 
 These data have one finite block of entries per dimension.
 
+**Transport along lax cells.** One more operation acts on fibrations:
+```
+(FIB-tr)   (E, p, …) : Fib(X),   c : c₀ ⇒ c₁ a 2-cell between maps B → X (a lax cell, any B)
+           ⟹  tr_c : c₀*E → c₁*E,  a map over B
+(tr-ps)    c pseudo: c = ĉ read through B × ⟦D¹⟧ for some ĉ : B → [⟦D¹⟧, X]^♮
+           ⟹  tr_c ≅ target ∘ ℓ^♮(–, ĉ),  inv
+(tr-nat)   h : B′ → B   ⟹  tr_{c ▹ h} ≅ h*tr_c,  inv;        φ : X → X′, E′ : Fib(X′)   ⟹  tr_{φ ∘ c}(E′) ≅ tr_c(φ*E′),  inv
+(tr-comp)  tr_{1_{c₀}} ≅ 1,  and  tr_{c ; c′} ≅ tr_{c′} ∘ tr_c  for composable c, c′,  inv
+(tr-map)   u a k-cell of Fib(X) between (E, p) and (E′, p′), k ≥ 1
+           ⟹  tr_c(u) : tr′_c ∘ c₀*u ⇒ c₁*u ∘ tr_c,  a lax square one level up (for k ≥ 2, its higher form),
+               inv when u is cocartesian
+```
+tr_c and the cells of (tr-ps), (tr-nat), (tr-comp) and (tr-map) are operation symbols. Cocartesian means that the components of u preserve cocartesian cells at every level. Semantically, tr_c is the third component of c*E as a fibration over B ⊗ ⟦D¹⟧, which is a triple (E₀, E₁, a map E₀ → E₁ over B).
 **Descent data.** Γ is a finite context with boundary terms built from variables and coherences, μ is a marking of some of its variables of positive dimension, γ is a diagram over Γ, and S := colim^μ_Γ[γ], lax along the unmarked variables. Desc^μ(Γ; γ) is computed from Γ. It has:
 1. For each object variable x, a fibration p_x : E_x → γ(x) with the data of Fib(γ(x)).
 2. For each variable v of dimension d ≥ 1 with 0-source x and 0-target y, put B_v := γ(x) ⊗ Dᵈ⁻¹ and read the d-cell γ(v) as a map B_v → γ(y). Add a map E_v : B_v ×_{γ(x)} E_x → E_y over γ(v), with one `inv` cell identifying its restriction to γ(x) ⊗ ∂Dᵈ⁻¹ with the boundary datum assembled from the faces of v and the lower cells. A composite face is read as the pasting of its data.
 3. For each marked v, mark `inv` the cell κ_v: for d = 1 the comparison of E_x with the pullback γ(v)*E_y, for d ≥ 2 the comparison of E_v with the transport along the top cell of Dᵈ⁻¹.
 
-A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs.
+A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs: E_x is the pullback along the leg at x, and E_v is (FIB-tr) along the colimit's cell at v, read as a lax cell between maps B_v → S.
 ```
 (DESC₀)       e : Desc^μ(Γ; γ)                             ⟹  glue(e) : ⋆,   gp(e) : glue(e) → S with all the data of Fib(S),   R_μ(glue(e), gp(e)) ≅ e
 (DESC_{k+1})  u, u′ parallel k-cells of Fib(S),  θ : R_μ u → R_μ u′,
@@ -275,7 +288,7 @@ Write **T** for CaTT_G with the marks of §1.2 and the formers of §2.
 
 **Words** over a context are terms built from variables, identities, vertical composition and whiskering.
 
-**The relation ≈** is the smallest equivalence on raw terms and types that is stable under substitutions typed in T_≈ (≈ and T_≈ are defined together), is a congruence for every term former of §1–§2, evidence included, **except the arguments of an opaque definition**, and contains:
+**The relation ≈** is the smallest equivalence on raw terms and types that is stable under substitutions typed in T_≈ (≈ and T_≈ are defined together), is a congruence for every term former of §1–§2, evidence included, **except in the arguments of a rigid former (below)**, and contains:
 - (i) w ≈ w′ for words, each well typed in T itself, that are equal in the free algebra satisfying
   - (A) (x ∗ₖ y) ∗ₖ z = x ∗ₖ (y ∗ₖ z);
   - (U) 1 ∗ₖ x = x = x ∗ₖ 1, and 1_a ∗ⱼ b = 1_{a ∗ⱼ b} = a ∗ⱼ 1_b wherever the whiskering is defined;
@@ -284,7 +297,13 @@ Write **T** for CaTT_G with the marks of §1.2 and the formers of §2.
 
 Congruence includes binder bodies (if c ≈ c′ over Γ, Δ, then Λ_Δ c ≈ Λ_Δ c′) and the context parameters of a binder (Δ, Θ, Γ), compared entry by entry with the same variables and marks and ≈-related types. Interchange is not in ≈: two words that differ by an interchange are not related, even though their images in 𝔉 agree.
 
-For opaque definitions, o[σ] ≈ o[σ′] only if σ and σ′ are identical. The type B_o[σ] of o[σ] still converts. ≈ need not preserve types: π_σ ≈ π_σ′ can hold when Φ(∀Δ.Φ)[σ] and Φ(∀Δ.Φ)[σ′] are not ≈, if θ applies an opaque definition to a bound variable. This is harmless, since conversion uses ≈ only between types, and BREP's cone cells relate the two legs in T.
+**Rigid formers.** Two kinds of former have no coherent action in their arguments, and are called *rigid*. Two applications of a rigid former are ≈ only if their arguments, evidence included, are identical. The rigid formers are:
+- opaque definitions: o[σ] ≈ o[σ′] only if σ and σ′ are identical;
+- *neutral eliminations of proof-relevant schemes:* an instance inst(e, δ) of a universal clause, and a projection π(t; e), when e is neutral (§1.2) and the scheme concerned is not a property scheme. For π(t; e) this is the scheme that e is evidence for, and for inst(e, δ) it is the scheme R that the clause concludes. So e, δ and t are compared literally.
+
+At evidence that is not neutral, inst and π are not formers: they are computed as in §1.2, and the results are compared.
+
+The type of a rigid application still converts: the type B_o[σ] of o[σ], and the type of a projection, are templates whose ≈-changes are carried by coherences. Every other former is congruent in all its arguments, (FIB-tr) included, whose action is given by (tr-nat), (tr-comp) and (tr-map), and evidence for a property scheme converts with them. ≈ need not preserve types: π_σ ≈ π_σ′ can hold when Φ(∀Δ.Φ)[σ] and Φ(∀Δ.Φ)[σ′] are not ≈, if θ applies an opaque definition to a bound variable. This is harmless, since conversion uses ≈ only between types, and BREP's cone cells relate the two legs in T.
 
 **T_≈** is T plus the rule: from Γ ⊢ t : A and A ≈ B with Γ ⊢ B, conclude Γ ⊢ t : B. T_≈ is **conservative** over T if every T-type over a T-context that is inhabited in T_≈ is inhabited in T, in every finite context and degree.
 
@@ -307,13 +326,16 @@ All results here are unpublished unless cited.
 
 4. **A self-braiding that is not an identity.** Over X, C : ⋆, f : X → C, α : 1_f → 1_f (a 3-cell), put A = α ▹ 1_f and B = 1_f ◃ α. The interchange coherence A ; B → B ; A inside the hom, followed by unit coherences back, is an `inv` 4-cell ℓ : A ; B → A ; B. ℓ has the same image in 𝔉 as 1_{A;B}, but no cell joins them: in the model with hom(X, C) = S², f the base point and α a generator of π₂(S²), ℓ is the Hopf element of π₃(S²). ℓ is former-free, so by item 1 it is no counterexample to conservativity. It shows that "comparisons with equal 𝔉-image are joined" is false over contexts with identity-boundary cells.
 
-5. **Why opaque arguments are rigid.** If ≈ were a congruence in the arguments of an opaque definition o with arity (x, y : ⋆, f : x → y) and type ⋆, the type o[a, d, (f;g);k] → o[a, d, f;(g;k)] would be inhabited in T_≈ by an identity. It is not inhabited in a fragment of T with binders (proved and machine-checked), and is expected not to be in all of T (not proved).
+5. **Why rigid formers are rigid.** Conversion is not conservative if ≈ is a congruence in the arguments of either kind of rigid former.
+   - *Opaque definitions.* For o with arity (x, y : ⋆, f : x → y) and type ⋆, the type o[a, d, (f;g);k] → o[a, d, f;(g;k)] would be inhabited in T_≈ by an identity. It is not inhabited in a fragment of T with binders (proved and machine-checked), and is expected not to be in all of T (not proved).
+   - *Neutral eliminations (dimension 1, for ≈ and for ≈_{AU}; argued).* Declare schemes Q(a : p ⇒ q) := ∃ b, c : p ⇒ q, R(f : x → y) := ∃ Z : ⋆, and P(f : x → y) := (∃ Z_* : ⋆) and (∀ δ : Π, f carries R), with Π = (i, j : ⋆, p, q : i → j, a : (p ⇒ q)^Q). Over (x, y : ⋆, f : (x → y)^P) put d = f ; 1_y. Take a₀ = coh_{D, w→w}[x, y, f] with D = (i, j, h : i → j) and w = h ; 1_j, and a₁ = 1_d. Both have type d ⇒ d, each with (S-coh′) evidence for Q. Let δᵢ := (x, y, d, d, aᵢ; (S-coh′)), and Zᵢ := π_Z(f; inst(e, δᵢ)) for the variable evidence e of f. Clause (ii) gives a₀ ≈ a₁, so congruence would give Z₀ ≈ Z₁, and 1_{Z₀} would inhabit Z₀ → Z₁. In T this type is not inhabited. To see this, give (S-coh′) evidence for Q at coh_{J, u→v}[γ] the bit 1 if u is a variable of J, and 0 otherwise. A conjugation keeps the bit, a variable takes the bit of the evidence put in its place, and other evidence has bit 0. Substitution does not change J, u or v, so the bits are stable under it. The bit is 0 for δ₀ and 1 for δ₁, since a₁ = coh_{D, h→h}[x, y, d]. Replace P by the scheme with three existential fields Z_*, Z⁰, Z¹ : ⋆, and interpret the Z-field of an instance at δ as the field that the bit of δ selects. No binder of §2 binds a Q-marked variable, so this commutes with substitution and interprets T. It sends Z₀ → Z₁ to a type Z⁰ → Z¹ between independent fields. At x = y = ⊤, f = 1_⊤, Z⁰ = ⊤ and Z¹ = μ(X), an inhabitant would be a map ⊤ → μ(X), against item 10. The same happens with (opq-mark) in place of the variable: for o with arity (x, y : ⋆, f : (x → y)^P), body f and mark P, unfolding o turns the type into Z₀ → Z₁. The example uses none of the formers of §§2.2–2.7.
+   - These are the only sources of neutral output that is proof-relevant and depends on a convertible argument. The legs and diagram marks of BREP, the entries of positive contexts, the premises of FULL and SUB, and the gap and object marks carry only property marks, and the operation symbols of §2 come with lifting rules.
 
 6. **Actions of the formers at supplied changes (argued).** Every former of §2 except planar substitution has a coherent invertible cylinder action, (C1)–(C5), along *supplied* changes: changes given with a comparison of each boundary over the preceding changes and the transport of each variable. The actions are built from the lifting rules by relative filling of the pair (lift, comparison). For DES, BREP at a change of θ, FULL, SUB and DESC this is written out. For BREP at a change of Δ, (C1), (C2′) and the comparison for composites are written out, and (C3)–(C5) in all dimensions are not. For planar substitution and its coherences, cylinders of multimaps have not been defined.
 
 7. **Fibre uniqueness (argued).** (FU) holds for DES (contractible inverse data), for BREP at a change of θ (transport of cones is essentially bijective), for BREP's legs and cone cells (from Λ and η), for FULL and SUB, also at changes of L, of the body c and of the profile, provided c has an action along a change of its point variable (lifts one level apart; for SUB at every level, by (SUB-cons) applied to the two projections of the pseudo pullback Sub ×_L Sub), for DESC₀ and DESC_{k+1} (restriction is essentially bijective along cocartesian cells), and for the truncation fillers. For the formers listed in Q2 (iii) it is not known.
 
-8. **Bodies, reduced to (FU) and one compatibility (argued).** Let c be a body over Γ, Δ built from variables, pure coherences and applications of formers with (FU). A *decorated* change of presentation of a computed telescope (one that comes with a path in V_∞ to the identity, item 2) and a word conversion inside c give two paths p, q between the values of c at the two presentations. Both lie in the image of one contractible space: the space of choices of the formers' arguments and changes, an iterated fibre product of contractible fibres, times the space of decorations of item 2. That does not yet make p and q homotopic relative to their ends, because their lifts to that space can have different ends over the same values. They are homotopic, with all higher joins, if the lifts of the ends agree or a comparison between them is supplied. That is the case if the reflexivity cells (C2′) of the formers' actions are compatible with e : HD → UV_∞D. Changes must be constant on the arguments of opaque applications, which have no action; such applications inside a body are moved only by the binder's own cells (for BREP, the cone cells along a model morphism).
+8. **Bodies, reduced to (FU) and one compatibility (argued).** Let c be a body over Γ, Δ built from variables, pure coherences and applications of formers with (FU). A *decorated* change of presentation of a computed telescope (one that comes with a path in V_∞ to the identity, item 2) and a word conversion inside c give two paths p, q between the values of c at the two presentations. Both lie in the image of one contractible space: the space of choices of the formers' arguments and changes, an iterated fibre product of contractible fibres, times the space of decorations of item 2. That does not yet make p and q homotopic relative to their ends, because their lifts to that space can have different ends over the same values. They are homotopic, with all higher joins, if the lifts of the ends agree or a comparison between them is supplied. That is the case if the reflexivity cells (C2′) of the formers' actions are compatible with e : HD → UV_∞D. Changes must be constant on the arguments of rigid applications, which have no action; such applications inside a body are moved only by the binder's own cells (for BREP, the cone cells along a model morphism).
 
 9. **Pitfalls that T avoids.** Conservativity fails for rules with a premise that compares how terms are written (for instance one asking for a witness that is an identity coherence), for a former with an introduction and a separately chosen comparison not related to it by a triangle, and for a binder whose result type is computed from its body. In T, no premise inspects writing beyond the mark rules of FULL and SUB, which accept every bracketing and skip identities; every inverse is a destructor of (DES); every η and naturality cell is derived from a lift; the fibration data are half-adjoint; and result types are templates or are computed only from contexts with pure boundary terms.
 
@@ -321,7 +343,7 @@ All results here are unpublished unless cited.
 
 ## 5. The reduction, and what it leaves
 
-A proof of conservativity can carry decorated comparisons (item 2) through a T_≈ derivation, and use the actions (item 6) at every congruence step inside a former. Bodies are handled by item 8, given (FU) for every former that occurs in them and one compatibility. Opaque applications may occur in bodies, applied to bound variables, and are rigid. An application o[σ] whose σ is typed only by conversion must be replaced by one typed in T. What is left:
+A proof of conservativity can carry decorated comparisons (item 2) through a T_≈ derivation, and use the actions (item 6) at every congruence step inside a former. Bodies are handled by item 8, given (FU) for every former that occurs in them and one compatibility. Rigid applications may occur in bodies, applied to bound variables. A rigid application whose arguments are typed only by conversion must be replaced by one typed in T. What is left:
 
 - **(FU) where it is not known** (Q2 (iii)).
 - **(B′) The end compatibility of item 8:** the reflexivity cells of the formers' actions are compatible with e, so that a decorated change and a word conversion with the same values have lifts with the same ends.
@@ -329,14 +351,14 @@ A proof of conservativity can carry decorated comparisons (item 2) through a T_�
 
 ## 6. Questions
 
-**Q1 (main).** Is T_≈ conservative over T, in every finite context and degree, with every rule of every former of §2 at every dimension, and with ≈ as in §3? Prove it, or give a T-type over a T-context that is inhabited in T_≈ and not in T, with its least dimension.
+**Q1 (main).** Is T_≈ conservative over T, in every finite context and degree, with every rule of every former of §2 at every dimension, user-declared schemes included, and with ≈ as in §3, rigid formers included? Prove it, or give a T-type over a T-context that is inhabited in T_≈ and not in T, with its least dimension.
 
-If you prove Q1, identify a natural class of rules for which your proof works.
+If you prove Q1, identify a natural class of rules for which your proof works. In particular, say whether it still works when a rigid former is given a coherent action and made congruent: an opaque definition with a rule exporting its body's action, or a scheme declaration that supplies naturality data for its neutral instances.
 
 **Q2 (fallbacks, if Q1 is out of reach).**
 - (i) Decide Q1 for ≈_{AU}.
 - (ii) Decide Q1 for the formers (DES), (BREP) at every Δ and (FULL), with arbitrary bodies.
-- (iii) Prove or refute (FU), in the sense of §1.3, for BREP at a change of Δ with (C3)–(C5), for the companion cells d°, r° at a change of base model, for nested μ with parameters, for gap marks in FULL's premise along a change of their inputs or output, and for planar substitution with (SLOT-coh) and (SLOT-coh⊗); and prove or refute (B′) of §5.
+- (iii) Prove or refute (FU), in the sense of §1.3, for BREP at a change of Δ with (C3)–(C5), for the companion cells d°, r° at a change of base model, for nested μ with parameters, for gap marks in FULL's premise along a change of their inputs or output, for planar substitution with (SLOT-coh) and (SLOT-coh⊗), and for (FIB-tr) at a change of the cell c; and prove or refute (B′) of §5.
 - (iv) Prove or refute (G): for Cone, Tr_n and Desc^μ over every finite pure index, the generator-by-generator comparison of two presentations related by a ≈-derivation (a change of context parameter, §1.3) is well defined up to contractible choice, relative to the faces already compared. If (G) fails, give the index and say what must replace it.
 
 **Q3.** If Q1 fails, say whether the failure comes only from the written form that a mark rule matches. If so, decide Q1 again with that rule closed under ≈.

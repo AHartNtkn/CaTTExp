@@ -8,7 +8,7 @@ Sources: the [partial response](conjectures/answered/truncation-from-homs-at-poi
 
 ## 0. Result
 
-This assumes the test (GLT) of §2, and for item 3 its form in both orders of ⊗. **If C is `grpd_m` for some finite m, (GLT) is not needed. Item 1 then has no extra assumption, and items 2 and 3 need (Cyl) of §2.1 instead.** The proofs also use §5.3 of `truncation-of-initial-models.md`: built parameters, Propositions Q and E and Lemma C, and through them (D2).
+This assumes the test (GLT) of §2, and for item 3 its form in both orders of ⊗. **If C is `grpd_m` for some finite m, (GLT) can be replaced by the weaker point test (P) of §2.1, which is not a kernel rule either. Item 1 then needs only (P), and items 2 and 3 also need (Cyl) of §2.1.** The proofs also use §5.3 of `truncation-of-initial-models.md`: built parameters, Propositions Q and E and Lemma C, and through them (D2).
 
 1. **C is `grpd_{n+1}`.** That is the first half of `trunc n`, for every C.
 2. **Hom_C(x, y) is `trunc (n − 1)` for x : U → C with U a groupoid and y : W → C arbitrary.** Before, both had to come from groupoids.
@@ -33,7 +33,7 @@ Put B = [Dⁿ, C] and E = [∂Dⁿ⁺², C], with r : E → B the restriction to
 
 **Status of (GLT).** The cores prompts assume both tests: there a "cell" has a groupoidal parameter by definition, and item 6 has the point test. The truncation prompt and the kernel do *not* state the first one. In the prompt's item 6, and in (MIX-intro) of spec §8.1, the mixed cells to be tested are those of u : X ⊗ D¹ → W for **every** X. For X built from groupoids and globes this follows from the globes. For a generic X it is a density statement, for the one mono Map(W × D¹, Z) → Map(W ⊗ D¹, Z). It holds in Cat_ω, in Cat_ω(𝒳), and in the decorated structures, where invertibility is that of the underlying ω-category. So (GLT) is an input here, and whether it follows from the kernel's rules is open. The cores line depends on it as well.
 
-§2.1 proves (GLT) for bounded targets from the kernel's form of the test.
+The *points* test, called (P) in §2.1, is not a kernel rule either. §2.1 derives (GLT) for bounded targets from (P) and the kernel's form of the mixed test.
 
 **Proposition 1 (detection, r5).** Let V → W receive every groupoid-parametrised globe of W. A map a : E → F over W between cocartesian fibrations is an equivalence if a|_V is.
 
@@ -47,24 +47,29 @@ The copies of G are groupoid-parametrised points of W. ∎
 
 For maps that are not cocartesian the last step fails, and Proposition 1 has to be used with all globes.
 
-### 2.1 Detection without (GLT), for bounded fibres [argued; checked 2026-12-22, `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md`: holds for monos. Its repairs are applied, and P3 is reduced to (Cyl), not checked]
+### 2.1 Detection without (GLT), for bounded fibres [argued; checked 2026-12-22, `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md`: holds for monos. Its repairs are applied, and P3 is reduced to (Cyl); the reduction and the role of (P) are checked, `reviews/truncation-followup-request-and-cyl-check-2026-12-22.md`]
 
 Here the kernel's own tests are used: (MIX-intro) at every parameter X, and the point test for pseudo cells. The arguments are in presentable models.
 
-**Lemma A.** (GLT) holds for every target Z that is `grpd_m` for some finite m. More generally, for j ≥ 1, a cell h : W ⊗ Dʲ → Z is `inv` if it is `inv` along every U ⊗ Dᵏ → W.
+    (P)   A map W × D¹ → Z factors through the projection W × D¹ → W as soon as its restriction
+          along every U → W, U a groupoid, does.
+
+**The kernel does not have (P)** (2026-12-22, found through the researchers' [second response](conjectures/answered/truncation-from-homs-at-points-followup-analysis-2026-12-22.md), §2). FULL-uni, spec §6.8, gives Full(D¹\ᵐZ; inv) and lifts into it any h that is `inv` at a point variable. FULL-mark gives the mark back only at points ⊤ → L that factor through ι. `Binder/FullExamples` rejects `inv` for ι itself. So the equation Full(D¹\ᵐZ; inv) ≃ Z, which an earlier version of Lemma A cited, is (P) and not a rule. It holds in Cat_ω. (MIX-intro) and the localisation of spec §9.7 quantify over generic parameters, so they do not give it either.
+
+**Lemma A.** *Given (P) for bounded targets,* (GLT) holds for every target Z that is `grpd_m` for some finite m. (The converse holds too: response 2, §2.) More generally, for j ≥ 1, a cell h : W ⊗ Dʲ → Z is `inv` if it is `inv` along every U ⊗ Dᵏ → W.
 
 *Proof.* Downward induction on j, for all W at once. For j ≥ m every j-cell into Z is `inv`. Assume the claim for j + 1.
 1. *Transpose.* Present Dʲ as D¹ ⊗ Dʲ⁻¹ with D¹ ⊗ ∂Dʲ⁻¹ collapsed to ∂Dʲ⁻¹. Then h is a map h′ : W ⊗ D¹ → [Dʲ⁻¹, Z], and h is `inv` iff h′ factors through W, as in Proposition 3.
 2. *The mixed cell.* Let a : X ⊗ D¹ → W be generic. The mixed cell of h′ at a is a map X ⊗ D² ⊗ Dʲ⁻¹ → Z. On X ⊗ D² ⊗ ∂Dʲ⁻¹ it is constant in the second direction of the square. So it factors through X ⊗ Q, where Q is D² ⊗ Dʲ⁻¹ with D² ⊗ ∂Dʲ⁻¹ collapsed to D¹ ⊗ ∂Dʲ⁻¹. Q consists of two copies of D¹ ⊗ Dʲ⁻¹ glued along their boundary, with one (j + 1)-cell θ between their top cells. Inverting θ gives D¹ ⊗ Dʲ⁻¹. (Q and Q/θ are pushouts of globes in Cat_ω, and 𝒞 → 𝒦 and X ⊗ – preserve them.) So the mixed cell is `inv` iff the (j + 1)-cell θ* : X ⊗ Dʲ⁺¹ → Z is.
    *The right parameter.* (MIX-intro) asks for the square at every b : D¹ ⊗ Y → D¹ as well. This follows from the case above. By that case, Φ := h′ ∘ (a ⊗ 1) : X ⊗ D¹ ⊗ D¹ → [Dʲ⁻¹, Z] inverts the generating square, so it factors as Φ̄ through X ⊗ (D¹ × D¹). The square at (a, b) is then Φ̄ ∘ (X ⊗ g) for a cell g : D² ⊗ Y → D¹ × D¹, and D¹ × D¹ is `grpd_2`. So g is `inv`.
 3. *Induction.* Along U ⊗ Dᵏ → X, θ* is computed from h along U ⊗ (Dᵏ ⊗ D¹) → W. That parameter is a colimit of objects U ⊗ Dⁱ, so h is `inv` along it, and so is θ*. By the claim for j + 1, θ* is `inv`.
-4. By (MIX-intro), h′ extends to W × D¹. Its arrows at points are `inv`. So its transpose W → D¹\ᵐZ′, Z′ := [Dʲ⁻¹, Z], factors through Full(D¹\ᵐZ′; inv) ≃ Z′, and h′ extends to W. (This uses the pseudo cotensor. The lax Inv(Z′) is not Z′, spec §6.) ∎
+4. By (MIX-intro), h′ extends to a map W × D¹ → Z′ with Z′ := [Dʲ⁻¹, Z], which is `grpd_m` again. Its arrows at groupoidal points are `inv`. By (P) for Z′ it factors through W, so h′ does. ∎
 
-For an unbounded Z the level rises at each step and there is no last one. This is the only obstacle to (GLT) that I see. A proof would need a coinductive form of (MIX-intro).
+For an unbounded Z the level rises at each step and there is no last one. Given (P), this is the only obstacle to (GLT) that I see. A proof would need a coinductive form of (MIX-intro).
 
 **Lemma B (bounded families).** Let k ≥ 1, and let L_m be the localisation at the maps A ⊗ σ_j : A ⊗ Dʲ → A ⊗ Dʲ⁻¹, for all A and all j ≥ m. Its local objects are the `grpd_m` objects. For m ≥ k + 1, base change along P → L_m P is an equivalence between cocartesian fibrations with relatively `grpd_k` fibres over L_m P and over P, with their cocartesian maps.
 
-*Status.* Proved for monic families. For k ≥ 1 it depends on the statement (Cyl) below, which is open.
+*Status.* Proved for monic families, without (P). For k ≥ 1 it depends on the statement (Cyl) below, which is open.
 
 *Proof, given (Cyl) if the families are not monic.* L_m P is built from P by (transfinite) pushouts along the maps A ⊗ σ_j. By descent it is enough to treat one A ⊗ σ_j with j ≥ k + 1. A family over A ⊗ Dʲ consists of families E₀, E₁ over A and a map τ : C_i(E₀) → E₁ over A, with i := j − 1 and C_K(E) := (A ⊗ K) ×_A E, compatible with the collapsed ends. It comes from A ⊗ Dʲ⁻¹ iff τ factors through C(σ_i) : C_{Dⁱ}(E₀) → C_{Dⁱ⁻¹}(E₀).
 - *Monic families.* τ is determined by its value at one vertex of Dⁱ, since E₁ → A is monic. So it factors.
@@ -79,10 +84,10 @@ Maps of families are treated in the same way. ∎
 *What is known about (Cyl).* It is weaker than the cylinder formula P3 of the check, which says that the map is the localisation at the vertical mixed cells. The section δ makes the epimorphism sufficient.
 - It holds for a product family E = A × B. The localisation B ⊗ (A ⊗ D¹) → B × (A ⊗ D¹) is an epimorphism and factors through (B × A) ⊗ D¹, so the second factor is one too.
 - It holds for A = ⊤, for E = A, and for fibre products of slices over pasting objects (Lemma C of §5.3).
-- It is closed under retracts over A. By (CF-1), E is a retract over A of the pseudo comma E ↓ A. So it is enough to prove it for free fibrations Q ↓ A, with Q → A arbitrary.
+- It is closed under retracts over A. The lax comma p ↓ A of p : E → A is the free cocartesian fibration on p. The identity of E induces a cocartesian map p ↓ A → E over A that is a retraction of the unit. So E is a retract over A of p ↓ A. So it is enough to prove it for free fibrations Q ↓ A, with Q → A arbitrary.
 - For a generic A I have no proof. A map out of (A ⊗ D¹) ×_A E is a vertical arrow of the fibrewise mapping object, and the question is whether such an arrow is determined by its value at the universal element of E.
 
-**Proposition 1′.** Let V → W receive every groupoid-parametrised globe of W. Let a : E → F be a map over W between cocartesian fibrations that are relatively `grpd_k` over W for some finite k. If a|_V is an equivalence, then a is an equivalence. This does not use (GLT). For k ≥ 1, that is when E and F are not monic over W, it uses (Cyl).
+**Proposition 1′.** Let V → W receive every groupoid-parametrised globe of W. Let a : E → F be a map over W between cocartesian fibrations that are relatively `grpd_k` over W for some finite k. If a|_V is an equivalence, then a is an equivalence. This does not use (GLT). It uses (P) for bounded targets, through Lemma A. For k ≥ 1, that is when E and F are not monic over W, it uses (Cyl).
 
 *Proof.* Put P := (W ⊗ D¹) ⊔_{V ⊗ D¹} V. By Lemma A, Map(W, Z) → Map(P, Z) is an equivalence for every Z that is `grpd_m`. So L_m P ≃ L_m W for every m. Glue E and F along a over W ⊗ D¹, and then with E|_V over P, as in Proposition 1. The result has relatively `grpd_k` fibres: the bound says that comparisons between fibrewise cotensors are equivalences, these are cocartesian maps, and descent checks them on the pieces. So for m ≥ k + 1 it is pulled back from L_m P ≃ L_m W, hence from W. Its restriction to W ⊗ D¹ is therefore the constant family, and a is an equivalence. ∎
 
@@ -90,20 +95,20 @@ Proposition 2 follows for such E and F in the same way.
 
 **What this covers.**
 
-| Use of detection | Fibres | (GLT) needed? |
+| Use of detection | Fibres | (GLT) needed, given (P)? |
 |---|---|---|
 | Gluing lemma of the cores line: a monic cocartesian fibration that receives the globes is an equivalence | a mono E → W is relatively `grpd_1` | no |
 | Boundary test of the cores line (`-boundary` §1) | – | no: it uses that transitions are natural under base change, and the lax detection lemma, which works one cell at a time |
 | Propositions 3 and 4, Corollary 5 and Theorem 6, for C `grpd_m` for some finite m | those of [D¹, C] and its cotensors, `grpd_m` | no; Proposition 3 needs only Lemma A, the others need (Cyl) |
 | The same for C with no known bound | no bound | yes |
 
-So **the detection steps of the low-cut reduction do not need (GLT)** (checked). The tail clause of the k-cores, (SUB-tail) at every W, is a different instance of (GLT) and is not covered. In the truncation line only an object C that is not known to be `grpd_m` for any m needs (GLT).
+So **the detection steps of the low-cut reduction do not need (GLT), given (P)** (the check read (P) as a kernel rule, and it is not one). The tail clause of the k-cores, (SUB-tail) at every W, is a different instance of (GLT) and is not covered. In the truncation line only an object C that is not known to be `grpd_m` for any m needs (GLT).
 
 A rule with that bound as an extra premise would be:
 
     (T-hom-pt^b)   C `grpd_m` for some m,   Hom_C(x, y) `trunc (n − 1)` at generic points   ⟹   C `trunc n`
 
-By Theorem 6 it follows from the op mirror of descent and (Cyl), in both orders of ⊗.
+By Theorem 6 it follows from the op mirror of descent, (P) and (Cyl), in both orders of ⊗.
 
 ## 3. The groupoid half, for every C
 
@@ -148,7 +153,12 @@ The check states the open step as (Canc): does σ e_H ≃ e_H imply σ ≃ 1? Th
 
 1. **Is the op mirror of descent derivable, or is descent for the source variable alone (Corollary 5) derivable?** A weaker form is enough: a map of cartesian fibrations over C that preserves cartesian cells, and is an equivalence at points, is an equivalence.
 2. **(GLT) in the kernel**, that is, the test of mixed cells on groupoid-parametrised globes. By §2.1 it matters only for an object C with no known bound on the dimension of its non-invertible cells.
-   For a bounded C, **(Cyl)** of §2.1 is open instead.
+   For a bounded C, **(P)** and **(Cyl)** of §2.1 are open instead.
 3. *Design.* The op mirror is sound in Cat_ω. If it is adopted as a rule (DESC^op), and (GLT) is available, (T-hom-pt) becomes a lemma at the level of models. It would exchange one truncation clause for a rule family that restores the op symmetry of chapter 9. The proof uses an infinite family of globes, so it gives no kernel term as it stands.
+4. *The second response* ([file](conjectures/answered/truncation-from-homs-at-points-followup-analysis-2026-12-22.md), under check by "Check the DJ over L derivation") does not close 1 or (Cyl).
+   - Its §5 reduces the source variable to representing L ↦ Map(L ×_S A, A) for one cartesian fibration A → S. That is base change along a cartesian fibration again.
+   - Its suspension argument (§3) computes one hom of ΣY with the arbitrary-map clause of descent. (Cyl) concerns cells A ⊗ D¹ over a generic base, and I found no form of it as a suspension.
+   - Its §3 gives a case of cell detection that needs neither (P) nor (GLT): a 2-cell over W is `inv` if it is at every point, when the ordinary cells of W are invertible and the target is bounded.
+5. *Design.* (P) says that a pseudo transformation is `inv` if its components at points are. As a rule its premise would have the same form as FULL-uni's, one point variable. It is sound in Cat_ω. With it, item 2 is needed only for unbounded C.
 
-Owner of 1–3: this thread.
+Owner of 1–5: this thread. The revised request (`conjectures/outbox/truncation-from-homs-at-points.md`) asks about 1, (P), and (GLT) from (P) or (Cyl).

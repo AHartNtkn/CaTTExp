@@ -484,10 +484,11 @@ So (MIX) reduces to (MIX-glue) at general indices and to (MIX-body). Both are op
 - **Choices are indexed by elementary steps,** not only by pairs of heads. An A, U or D₀ step w → w′ over its pasting scheme R needs its own choice between P(w) and P(w′) over Cone(R; c), contractible by the same proof. Two chains of steps from u to u′ are compared at the index by the decorated join of follow-up §5.1, which P carries to the shapes, since P is defined on all raw terms.
 - **The "narrowing to a second route" is withdrawn.** Composite values (γ(q) = a ; b, rebracketed with its surroundings), zigzags through terms that are not cone values, and D₀ on P(γ(q)) are further routes, so the downstairs class is larger than the two routes first listed.
 - **Test cases.** Test 1 (P(A ; B) against P(B ; A) over α : 1_f → 1_f) cannot be decided in the S² model, where the cone kills α. The directed computation shows that the space of values is a line on which ℓ acts by one step. So the interchange route and the unit route differ by ℓ only because the two *index* changes differ by ℓ, and over one index change there is one comparison (`tools/cone_scalar_births.py`). Test 2 (Π(D¹ ∨ D¹, comp) at g := 1_y against p_f) is a real downstairs equality, but its pasting scheme is D¹, so it is the upstairs case and its loop is null (`checker/vignettes/35-cone-value-at-identity.ktt`, 25 items).
-- **New: Proposition G1 (check §4) [argued; second reading with "Extend classifiers and fibration colimits"].** Over a finite unmarked pure Γ, invertible loops at a cone value P(u), with its type fixed, form a contractible space. The proof cones Cone(Γ; c) once more and contracts back by a substitution m. So the shape's comparison along a ≈-produced index change and any word conversion with the same values are joined. **(G) then holds for Cone and Tr₁ over every finite unmarked index, for every admissible choice of the Π's,** with no list of routes. Tr₁ uses a support lemma: an invertible cell in a free raw algebra without marks uses the same variables as its source.
-- **Open in (G):** the second reading of G1; Tr_n for n ≥ 2; Desc^μ, whose shape has no apex, so the contraction does not apply; indices with marked generators.
+- **New: Proposition G1 (check §4) [second reading: step 3 and its use are right, steps 1–2 have a gap at nested composites, `reviews/looped-index-gluing-second-reading-2026-12-22.md` (PRs 1992, 1996); repaired in `reviews/looped-index-gluing-k-mark-2026-12-22.md`, which needs a reading].** Over a finite unmarked pure Γ, invertible loops at a cone value P(u), with its type fixed, form a contractible space. The proof cones Cone(Γ; c) once more and contracts back by a substitution m. So the shape's comparison along a ≈-produced index change and any word conversion with the same values are joined. **(G) then holds for Cone and Tr₁ over every finite unmarked index, for every admissible choice of the Π's,** with no list of routes. Tr₁ uses a support lemma: an invertible cell in a free raw algebra without marks uses the same variables as its source.
+- **The gap in G1 (second reading).** Take v = coh[γ] with some γ(r) not a variable, such as (f;g);h or 1_{f;g}. Then m ∘ Cone(Cone γ) and Cone(γ) ∘ m_R are not equal on the nose. So K_v = P′(Π_R)[ρ] has computed K's where m_R had chosen cells u_r. The HSS evidence over Cone(R) does not transfer, and "transport along faces" needs joins, not only invertibility. Boundaries whose arguments are variables, such as α : 1_f → 1_f, are fine, and the gap has nothing to do with loops. *Repair (K-mark):* P′(Π)[κ] is invertible over Cone(R; c) extended by fresh `inv` variables k_r in place of the legs at p_r, and the generator types are inhabited there; then substitute k_r ↦ K. This needs a marked HSS or a localized-𝔉 computation. **Answered 2026-12-22 at argument level (`reviews/looped-index-gluing-k-mark-2026-12-22.md`).** The first half holds for every pasting context and every admissible Π, from ordinary HSS over single cones: every top cell of P′(Π) has a component at a cone cell p_s as a factor, so it is invertible once the k's are. The second half is false for free k's (k_f and k_g at α : f ⇒ g must agree). It is replaced by an induction on the generators of Γ, in which G1 for the smaller index supplies the joins. Until that note has had its reading, (G) for Cone and Tr_n is argued, not known, and r7 does not list it as known.
+- **Open in (G):** the reading of the repair (`reviews/looped-index-gluing-k-mark-2026-12-22.md`), which also covers Tr_n for n ≥ 2 (its §5); Desc^μ, whose shape has no apex, so the contraction does not apply; indices with marked generators.
 
-**(G) for Tr_n, n ≥ 2 (2026-12-22) [argued, unchecked; extends G1 of the check].** It uses the same plan as the check's Tr₁ case: contract onto the minus cone, use G1 where the contraction cell is invertible, and use the support lemma elsewhere.
+**(G) for Tr_n, n ≥ 2 (2026-12-22) [second reading: right given (K-mark) and conventions (T1), (T2) below; same review].** It uses the same plan as the check's Tr₁ case: contract onto the minus cone, use G1 where the contraction cell is invertible, and use the support lemma elsewhere.
 
 *The strict cone of Dⁿ from its first pole.* Write the cells of Dⁿ as k⁻, k⁺ for k < n and the top n. The lax cone with vertex 0⁻ (orientation p_t : p_{τt} → p_{σt} ∗ … ∗ t) has the components
 - p_{0⁻} = 1;
@@ -506,7 +507,58 @@ The types check by induction on k. p_{k⁺} goes from p_{(k−1)⁺} = k⁻ to p
 - (b) The subcontext over the closure of k⁺ is Tr_k literally, not only up to equivalence.
 - (c) Marked indices are still excluded, as in G1.
 
+*Verdicts (second reading).* The strict cone from 0⁻ is right: at the minus cells and at the top, the iterated sources are minus cells, so every K in step 3 is invertible.
+- (a) The orientation agrees at chain level with the Ara–Maltsiniotis join, ∂(pt ⋆ y) = y − pt ⋆ ∂y, and with the Gray sign (−1)^{|a|}. m is typed literally only if Tr_n's boundary terms are the P′-images. Otherwise m must be conjugated by comparisons, which brings back the gap of G1.
+- (b) Tr_k is a literal subcontext, provided Tr_n's choice at (l, t) depends only on closure(l) and t.
+- (c) The unmarked restriction is needed, because the support lemma fails with marks.
+
+*Conventions adopted.* Both are choices inside the definition of Tr_n, which already makes its choices one elementary step at a time and glues them by substitution. Neither changes the type that Tr_n classifies.
+- (T1) The boundary terms of Tr_n(Γ; c) are the P′-images of the cone's boundaries.
+- (T2) The term chosen over (l, t) depends only on the closure of l and on t.
+
+With them, (a) and (b) hold, so (G) for Tr_n over unmarked indices reduces to (K-mark), as Cone and Tr₁ do. `reviews/looped-index-gluing-k-mark-2026-12-22.md` §5 carries the repair to Tr_n. It needs (T2) but not (T1). Desc^μ marks its transversals, so it needs the marked form of the argument anyway: a marked support lemma, or a route through (K-mark)'s localized 𝔉.
+
 If (a)–(c) hold, **(G) holds for Tr_n at every n**, over every finite unmarked index. That leaves Desc^μ and marked indices.
+
+**Neutral proof-relevant eliminations (2026-12-22, from the r7 response) [the counterexample is checked correct, `reviews/semistrict-surface-heads-r7-analysis-check-2026-12-22.md` (PR 1994), which recommends the same rule: congruent where the conclusion is a property, rigid otherwise; its repair of the conjugated-evidence step (translate R-evidence to the intro of its projected field) is taken in].**
+
+*The fact.* The researchers' answer to r7 (`conjectures/answered/semistrict-surface-heads-r7-analysis-2026-12-22.md`) refutes Q1 in dimension 1, for ≈ and for ≈_{AU}.
+- A user scheme P(f) has a universal clause "∀δ : Π, f carries R", whose parameter telescope Π has an entry marked by a scheme Q, and whose result R is proof-relevant.
+- Take a P-marked variable f. Consider the two instances inst(e, δᵢ), where δᵢ carries (S-coh′) evidence at a₀ = coh_{D, w→w}[…] (generic face a binary composite) and at a₁ = 1_d (generic face a variable).
+- a₀ ≈ a₁ by clause (ii), and ≈ is a congruence in the evidence and in (S-∀) and (S-proj). So the projections Z₀, Z₁ of the two instances are ≈, and 1_{Z₀} inhabits Z₀ → Z₁ in T_≈.
+- In T the instances are separated: an interpretation reads which kind of (S-coh′) evidence each δᵢ carries.
+
+*Mechanism.* It is the opaque-head mechanism of `kernel-soundness.md` §42.1 again. A term former is congruent for ≈ in an argument where it has no action: inst(e, −) at a neutral e is a family of witnesses with nothing that relates its values at two parameters.
+
+*Search for the same failure elsewhere.* The question is where a neutral output that is proof-relevant (not unique up to derivable `inv` cells) depends on an argument or evidence that ≈ can change. The kernel's sources of neutral evidence and opaque outputs are:
+
+| Source | Proof-relevant? | Depends on a convertible argument? | Verdict |
+|---|---|---|---|
+| opaque definition o[σ] | yes | σ | the same failure; rigid under (O-i) |
+| (S-∀) instance inst(e, δ) at neutral e | yes, if the result scheme is not a property | δ, evidence included | **the r7 counterexample** |
+| (S-proj) π(t; e) at neutral e | yes, for a proof-relevant scheme | t, e | e neutral: t is a variable, or e is an instance (row above) |
+| inst and π at the evidence that (opq-mark) gives for o[σ] | yes, if M_o contains a proof-relevant user scheme | δ, evidence included | **the r7 counterexample again** (o with arity (x, y, f : (x → y)^P), body f, mark P; unfolding o gives the variable case). So (opq-mark) evidence counts as neutral |
+| (DES) t⁻ˡ, t⁻ʳ, λ_t, ρ_t | no: `inv` is a property scheme with contractible inverse data | t, e | safe: (FU) holds for DES |
+| diagram marks in Cone/Tr_n, and leg marks of BREP | no: diagram variables may be marked `inv` only (spec §6.1) | θ, σ | safe. r7's "marked variables of Θ give marked p_t" is corrected to say `inv` |
+| entries of positive contexts | no: the mark table allows inv, ps, mix, grpd_k, ⋆^{≤n}, linv_p only | the model | safe |
+| FULL premise marks | no: property schemes only (spec §6.8, derivably unique) | h, c | safe |
+| SUB profiles, gap marks, object marks | no: properties | — | safe |
+| DESC, LOC-fib, truncation fillers (operation symbols) | outputs with (FU) | their premises | safe given (FU) (r7 Q2 (iii)) |
+
+So the only places are opaque definitions and neutral eliminations of user schemes with proof-relevant results.
+
+*The three restrictions, compared.*
+- **(N1) Universal clauses only with property-scheme results.**
+  - *Cost:* a user cannot declare a structure such as "every cell of this shape has a chosen adjoint" as a ∀-clause. It must be a property, or be stated as data in a context.
+  - *Coverage:* it blocks this example. But it leaves the opaque case to a separate rule, and existential projections at neutral evidence still need to depend on a variable only.
+- **(N2) Arguments of a former without an action are rigid for ≈, evidence included.** This means opaque definitions, and neutral eliminations of proof-relevant schemes (inst(e, δ) and π(t; e) with e neutral and the scheme not a property). Neutral evidence is that of a marked variable, of (opq-mark) or of (FULL-mark) (property schemes only), and instances and projections of neutral evidence. At a conjugation or a certificate, inst and π are computed (`mark-schemes.md` §9.6), not primitive.
+  - *Cost:* the surface refuses a conversion inside such an argument. The user writes the transport, which for a declared scheme is (S-conj) along the comparison, followed by the scheme's own universal clause at the new parameter. Proofs that only use the *types* of these terms are unaffected, as for opaque definitions.
+  - *Coverage:* one rule covers both known failures. It is the most general of the three, since it keeps all user schemes. Like (O-i), it reduces conservativity to Q1 with rigid formers allowed inside bodies, which is what r7 asks.
+- **(N3) A coherent action on neutral eliminations,** supplied with the scheme declaration as naturality data, as (O-ii) supplies one for opaque definitions.
+  - *Cost:* a new trusted rule per scheme, and its soundness is itself a case of the open Q1.
+  - *Coverage:* it would lift the restriction where it holds.
+
+*Decision: (N2),* stated as one rule with (O-i): **≈ is a congruence only in arguments where the former has a coherent action, and the arguments of a former without one are compared literally, evidence included.** The reasons: it covers both failures; it is the most general restriction (standard 4); and it needs nothing beyond the question already asked. (N1) is a special case of the effect of (N2) on schemes. (N3), like (O-ii), stays an open extension. r7 is revised in place to state the fact, this rule, and the general question for the restricted relation.
 
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
 

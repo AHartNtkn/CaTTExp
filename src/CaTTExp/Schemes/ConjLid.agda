@@ -15,17 +15,24 @@
 --                inverse, with the triangle (the note's τ, in the form
 --                of G1: (ρ⁻;u)·(u;λ′) ≈ 1);
 --   * zig        the triangle acted on B: the boundary cylinder of the
---                note's Ψ is the identity.  This is where the
---                comparisons of G2 are used;
+--                note's Ψ is the identity.  The comparisons of
+--                G2 appear here as the axioms a₁, a₂, pent and tri
+--                of the record.  In the note they are RC cells on
+--                generic contexts, which are not encoded;
 --   * ψ          G ≈ u;F′, by acting with ρ⁻ (no inverse cylinder);
 --   * lidF₁, lidF₂    Lemma F at m = 1, 2 with fillers;
 --   * lidF₂-inv       an invertible F has an invertible lid;
 --   * colidF₁, colidF₂  the converse, through the opposite bicategory.
--- NON-VACUITY: a bicategory with a non-identity equivalence u and a
--- non-invertible 2-cell F, on which lidF₂ is evaluated.
+-- NON-VACUITY: a bicategory with a non-identity equivalence u, a
+-- non-invertible 2-cell F on which lidF₂ is evaluated, and a λ₀ that
+-- fails the triangle, so that the correction to λ′ does work.
 --
 -- NOT PROVED: Lemma F for m ≥ 3, and the generic cylinder contexts on
--- which RC gives the comparisons of G2.  No postulates.
+-- which RC gives the comparisons of G2.  In particular the claim of
+-- step 3 that τ joins the boundary at every face of B at once is NOT
+-- TESTED here: at m = 2 the boundary of B consists of objects, and the
+-- claim first matters at m = 3.  This file is no evidence for it.
+-- No postulates.
 ------------------------------------------------------------------------
 module CaTTExp.Schemes.ConjLid where
 
@@ -467,7 +474,9 @@ module Converse (B : Bicat) where
 
 ------------------------------------------------------------------------
 -- Non-vacuity.  One object; 1-cells ℤ/2 (Bool with xor); a 2-cell
--- f → g is a proof of f ≡ g with a natural number, composed by +.
+-- f → g is a proof of f ≡ g with a label in ℕ × ℤ/2, added
+-- componentwise.  The ℕ part gives non-invertible cells, and the ℤ/2
+-- part an invertible cell that is not the identity.
 
 module Model where
   xor : Bool → Bool → Bool
@@ -498,39 +507,76 @@ module Model where
   +ass zero n k = refl
   +ass (suc m) n k = cong suc (+ass m n k)
 
+  xcomm : ∀ f g → xor f g ≡ xor g f
+  xcomm false g = sym (xr g)
+  xcomm true false = refl
+  xcomm true true = refl
+
+  L : Set
+  L = Nat × Bool
+
+  infixr 6 _⊕_
+  _⊕_ : L → L → L
+  (m , a) ⊕ (n , b) = m + n , xor a b
+
+  0L : L
+  0L = 0 , false
+
+  ⊕0 : ∀ a → a ⊕ 0L ≡ a
+  ⊕0 (m , a) = cong₂ _,_ (+0 m) (xr a)
+  ⊕comm : ∀ a b → a ⊕ b ≡ b ⊕ a
+  ⊕comm (m , a) (n , b) = cong₂ _,_ (+comm m n) (xcomm a b)
+  ⊕ass : ∀ a b c → (a ⊕ b) ⊕ c ≡ a ⊕ (b ⊕ c)
+  ⊕ass (m , a) (n , b) (k , c) = cong₂ _,_ (+ass m n k) (xa a b c)
+
   Tw : Bool → Bool → Set
-  Tw f g = (f ≡ g) × Nat
+  Tw f g = (f ≡ g) × L
 
   M : Bicat
   M = record
     { Ob = ⊤ ; _⇒_ = λ _ _ → Bool ; Two = Tw ; _≈_ = λ α β → snd α ≡ snd β
     ; ≈r = refl ; ≈s = sym ; ≈t = trans
-    ; 1₂ = refl , 0
-    ; _·_ = λ α β → trans (fst α) (fst β) , snd α + snd β
-    ; ·c = cong₂ _+_ ; idl = refl ; idr = +0 _
-    ; ass = λ {_} {_} {_} {_} {_} {_} {α} → +ass (snd α) _ _
+    ; 1₂ = refl , 0L
+    ; _·_ = λ α β → trans (fst α) (fst β) , snd α ⊕ snd β
+    ; ·c = cong₂ _⊕_ ; idl = refl ; idr = ⊕0 _
+    ; ass = λ {_} {_} {_} {_} {_} {_} {α} → ⊕ass (snd α) _ _
     ; I = false ; _⨾_ = xor
     ; _▹_ = λ α h → cong (λ f → xor f h) (fst α) , snd α
     ; _◃_ = λ h α → cong (xor h) (fst α) , snd α
     ; ▹c = λ p → p ; ◃c = λ p → p ; ▹1 = refl ; ◃1 = refl ; ▹· = refl ; ◃· = refl
-    ; xch = λ {_} {_} {_} {_} {_} {_} {_} {α} → +comm (snd α) _
-    ; a = λ f g h → xa f g h , 0 ; a⁻ = λ f g h → sym (xa f g h) , 0
+    ; xch = λ {_} {_} {_} {_} {_} {_} {_} {α} → ⊕comm (snd α) _
+    ; a = λ f g h → xa f g h , 0L ; a⁻ = λ f g h → sym (xa f g h) , 0L
     ; aa⁻ = refl ; a⁻a = refl
-    ; l = λ f → refl , 0 ; l⁻ = λ f → refl , 0 ; ll⁻ = refl ; l⁻l = refl
-    ; r = λ f → xr f , 0 ; r⁻ = λ f → sym (xr f) , 0 ; rr⁻ = refl ; r⁻r = refl
-    ; a₁ = +0 _ ; a₂ = +0 _ ; a₃ = +0 _ ; l-n = +0 _ ; r-n = +0 _
+    ; l = λ f → refl , 0L ; l⁻ = λ f → refl , 0L ; ll⁻ = refl ; l⁻l = refl
+    ; r = λ f → xr f , 0L ; r⁻ = λ f → sym (xr f) , 0L ; rr⁻ = refl ; r⁻r = refl
+    ; a₁ = ⊕0 _ ; a₂ = ⊕0 _ ; a₃ = ⊕0 _ ; l-n = ⊕0 _ ; r-n = ⊕0 _
     ; tri = refl ; pent = refl }
 
   open Lemmas M
 
   -- the non-identity 1-cell is an equivalence
+  -- with a left cancellation cell of label (0 , true)
   e : Equiv {tt} {tt} true
   e = record { uˡ = true ; uʳ = true
-             ; lam = refl , 0 ; lam-i = record { bwd = refl , 0 ; fb = refl ; bf = refl }
-             ; rho = refl , 0 ; rho-i = record { bwd = refl , 0 ; fb = refl ; bf = refl } }
+             ; lam = refl , (0 , true)
+             ; lam-i = record { bwd = refl , (0 , true) ; fb = refl ; bf = refl }
+             ; rho = refl , 0L ; rho-i = record { bwd = refl , 0L ; fb = refl ; bf = refl } }
+
+  -- One inverse u⁻ = true with the cells λ₀ := lam and ρ := rho of e.
+  -- They are invertible, but λ₀ fails the triangle `adjust`, and the
+  -- corrected λ′ is a different cell.  (Bi.λ₀ᵢ e, the cell that Bi
+  -- builds, happens to satisfy the triangle in this model.)
+  module One = OneInverse {tt} {tt} {true} {true} (Equiv.lam-i e) (Equiv.rho-i e)
+
+  λ₀-fails : ¬ (_≈_ {tt} {tt} ((bwd (Equiv.rho-i e) ▹ true)
+                 · (a true true true · ((true ◃ Equiv.lam e) · r true))) (l true))
+  λ₀-fails ()
+
+  λ′-differs : ¬ (_≈_ {tt} {tt} One.λ′ (Equiv.lam e))
+  λ′-differs ()
 
   F : Two {tt} {tt} false false
-  F = refl , 1
+  F = refl , (1 , false)
 
   F-not-inv : ¬ Inv₂ F
   F-not-inv i with fb i
@@ -538,15 +584,15 @@ module Model where
 
   -- F ▹ v between the two copies of false ⨾ true = true ⨾ false
   θ : Two {tt} {tt} (false ⨾ true) (true ⨾ false)
-  θ = refl , 0
+  θ = refl , 0L
 
   θᵢ : Inv₂ θ
-  θᵢ = record { bwd = refl , 0 ; fb = refl ; bf = refl }
+  θᵢ = record { bwd = refl , 0L ; fb = refl ; bf = refl }
 
-  -- the lid of F along the cylinder (true, true, θ, θ) is again 1
-  lid-is-1 : snd (fst (Two-dim.lidF₂ e {v = true} {A⁻ = false} {A⁺ = false}
-                                     {B⁻ = false} {B⁺ = false} θᵢ θᵢ F)) ≡ 1
-  lid-is-1 = refl
+  -- the lid of F along the cylinder (true, true, θ, θ) has the label of F
+  lid-label : snd (fst (Two-dim.lidF₂ e {v = true} {A⁻ = false} {A⁺ = false}
+                                     {B⁻ = false} {B⁺ = false} θᵢ θᵢ F)) ≡ (1 , false)
+  lid-label = refl
 
   -- so an invertible lid would invert F: the lid is not invertible
   lid-not-inv : ¬ Inv₂ (fst (Two-dim.lidF₂ e {v = true} {A⁻ = false} {A⁺ = false}

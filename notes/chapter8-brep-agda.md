@@ -93,7 +93,7 @@ Thread "Settle chapter 8's multimap judgment" (S40 owner again), with S26j's bin
     - that the cone with the 2-cell not reversed is rejected, so (D²)° reverses both the 1-cell and the 2-cell (the total dual; every dual of a disk is again a disk);
     - (a′₂) as a standalone clause.
 
-    The construction is uniform in n. The legs are `sc` at every level of the generator tower of ⟦Dⁿ⟧, whiskered by e^r, with the arrows of Dⁿ reversed, plus unitor and whisker coherences of the specified cone. **Open in (e6):** the general n as one Agda definition (n = 0, 1, 2 are separate examples), the clause's renaming and substitution laws, and the clause in the kernel's main mark judgment;
+    Unlike n = 1, κ₂ needs one coherence 3-cell (`cohα`, a unit coherence over the D² pasting context). The examples suggest a uniform construction: the legs are `sc` at every level of the generator tower of ⟦Dⁿ⟧, whiskered by e^r, with the arrows of Dⁿ reversed, corrected only by unitor and whisker coherences of the specified cone. This is unchecked beyond n = 2; see Open. **Open in (e6):** the general n as one Agda definition (n = 0, 1, 2 are separate examples), the clause's renaming and substitution laws, and the clause in the kernel's main mark judgment;
   - the (×-out) row types (types only; inhabitants need C1′ and the gap mark, which belong to thread "Get the groupoid core by comprehension").
 - **Open:**
   - the inverse laws of each pair and the higher coherences between the laws;

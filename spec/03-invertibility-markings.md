@@ -239,8 +239,19 @@ e ::= !                                   the judgment itself (ICaTT's evidence 
     | can(coh[γ]; {i ↦ e_i})               arguments upgraded by evidence, fed to §3.3
     | clock(u, v, f; e_1..e_4; W, σ, {e_w})  (INV-clock), for the cell w_0·f
     | rel(p; e)                            t : W-cell into S of level ≥ k, p : S → T with p grpd_k (relatively, §9.3), e evidence for t ▹ p
+    | dinv(e)                              (DES-inv) at evidence: for linv(e), rinv(e), where e is evidence for an inverted cell
+    | dλ(e) | dρ(e)                        (DES) at evidence: for λ(e), ρ(e)
 Γ ⊢ t inv by e
 ```
+*Destructors at evidence (added 2026-12-22, for kernel-soundness §39.4(d); `notes/grpd-datum.md` §3.1, "Lemma C with evidenced P, P′", independently checked).* For every evidence e with Γ ⊢ t inv by e, the inverse data of t exist and are inv by evidence:
+- For e = inv(t; s, s′, l, r; e_l, e_r), they are its own components: linv(e) := s, rinv(e) := s′, λ(e) := l by e_l and ρ(e) := r by e_r.
+- For every other form (!, can, clock, rel, dinv, dλ, dρ), they are the (DES) heads t⁻ˡ, t⁻ʳ, λ_t, ρ_t at t, whose premise `t inv` is met by e.
+
+Then Γ ⊢ linv(e) inv by dinv(e) and Γ ⊢ rinv(e) inv by dinv(e), and Γ ⊢ λ(e) inv by dλ(e) and Γ ⊢ ρ(e) inv by dρ(e).
+- The check is structural and adds no term beyond the (DES) heads that the judgment already has.
+- It is sound, because the inverse of an invertible cell is invertible and the (DES) cells are chosen invertible (marks-soundness §3, (DES), (DES-inv); in C by §12.4).
+- With it, conjugation evidence for `inv` is admissible: from θ inv by e_θ and t inv by e, t′ is a composite of t with θ and with linv(e_θ), so it is inv by `can`.
+- It also stops Lemma C with evidenced P, P′ from running into the §8 regress.
 (INV-clock) takes endomorphisms s, t of an object a, acting on cells by pre-composition (left whiskering, diagrammatic order; the word w′s is w′ ; s), a cell f : 1_x ⇛ 1_x with x : a → b, cells u : s ⇒ t and v : t ⇒ s with evidence e_1..e_4 for u;v, (tu);(tv), (tv);(tu) and t·f. It also takes a finite list W of prefix 1-cells with a successor map σ on W, and for each w ∈ W evidence e_w for a comparison w ⇒ σ(w)·s. It concludes that w_0·f is invertible, where w_0 is the first word. It is sound in every model whose homs are coinductively complete, or with inv read as coinductive invertibility; in the inductive (∞,ω)-categories it fails (`notes/reviews/marked-gluing-parts-1-2-check-2026-12-22.md` §2.2) (the clock criterion: following σ gives an infinite chain of comparisons, and each copy of s pays for one level of the reversal tower). It covers the known pattern that needs an infinite tower: two directed cylinders whose composite is invertible.
 `rel(p; e)` says that t is invertible because its image under p is. It is sound by the reading of the relative mark, and its check is structural, since the certificate names p. Evidence `!` is the judgment, by definition. Evidence is checked structurally, and the new terms it introduces are type-checked, so the layer is decidable. It only adds derivations, so everything §3.3 derives is kept. It is used where a judgment needs a cell that is invertible by data: substitution into a marked variable (the "equivalence certificates" of CaTT_lim) and the premises of the propagation rules. Destructors on evidence follow ICaTT without equations. The judgment's own t⁻ˡ is linv(!).
 - **Agda-checked** on the kernel's judgment `Gray.MarksG` (`Gray/MarksGSaturation.agda`, examples `MarksGSatExamples`, ledger S72; `Gray/MarksSaturation.agda` is the full-support original): the checker with inv-intro in every dimension (`invN`, agreeing with the dimension-1/2 forms; a 3-cell example), the two examples, and (INV-clock) (`clock`) with the four-mark example of the r3 answer certified (ledger S21 (a), (e)).

@@ -321,7 +321,7 @@ These are what the round-4 prompt asks for in a different form. If they hold, co
   - Every coherence occurring in k therefore has identity image, hence is `inv` by the coherence mark rule, and k is `inv`.
   - Its label is the identity: each such coherence instance is identified with an identity by clause (ii) and condition 1, and U removes the identities.
 
-  So (N2) holds for {A, U} in every finite context. For D₀ the same argument applies if the wide {A, U, D₀} construction (`reviews/whisker-distribution-wide-2026-12-22.md`) also returns by prescribed-boundary lifting of the surface value. This is to be checked.
+  So (N2) holds for {A, U} in every finite context. For D₀: the wide {A, U, D₀} argument (`reviews/whisker-distribution-wide-2026-12-22.md`) is the AU construction of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md` with one factor changed. AU also returns by lifting at prescribed faces, cell by cell, with the strict value preserved (review §§2–3: "its lifting step … applies cell by cell"). So the positivity argument applies unchanged, and (N2) holds for {A, U, D₀} at the same sketch level as that review.
 - *What remains for condition 3.* Steps (N3)–(N5) with these labels:
   - the actions of DESC, FULL and SUB, from their universal properties;
   - (F1) and (F2) for changes of Δ;

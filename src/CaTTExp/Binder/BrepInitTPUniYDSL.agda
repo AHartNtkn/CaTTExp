@@ -11,6 +11,10 @@
 -- preserve that, given that the pieces meet. Each is a closed pure
 -- coherence, certified by the pure checker (by computation) and
 -- embedded; only its substitution is typed in Γ.
+--
+-- `lc-ok` types a local coherence (`lc`) whose statement the pure
+-- checker accepts (BrepInitTPAuto.autoB, tt at a concrete statement);
+-- ten of BrepUniYGenG's local coherences are typed through it here.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P

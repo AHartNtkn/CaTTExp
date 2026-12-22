@@ -41,3 +41,12 @@ Also, the bullets headed "Third reading" belong to §4.3, where they already sta
 ## Consequence
 
 With R1–R4 of the recheck and §4.8, BREP has a coherent action at changes of θ, Θ and Δ, for every cone target, at sketch level. So the "Not established" sentence on BREP in item 6 of the r6 prompt is out of date. What stays open is the choice of weak identity for Θ (§4.6). A reader other than me and the author should read L1 with R3.
+
+## Correction (2026-12-22, after the third reading)
+
+Step 4 of L1 cites (N_Δ) for "the cone f ∘ w over the enlarged bound context". That context, Δ with w : Y → S(X), is not admissible when S contains fixed objects (`reviews/brep-actions-r1-r4-l1-third-reading-2026-12-22.md` M1). The step is repaired without it:
+- Put L₁ := Λ_{Δ₁}(f ∘ S(rec₁)) and L₂ := Λ_{Δ₂}(f[s] ∘ S(rec₂)), at the single-object target S′. β joins them through c_{s,id}, over Δ₁ and Δ₂ themselves.
+- Naturality of f along rec₁ and of f[s] along rec₂ is then the argument of `reviews/conservativity-reduction-check-2026-12-22.md` §6 (β at X, u, β at G). Along rec₁[s] it is substituted by s.
+- h = rec₁[s] ∘ k⁻ also needs naturality along k⁻. The map k : G₁ → s ∘ G₂ is joined to rec₁ at the model s ∘ G₂, by the uniqueness of maps out of G₁. So the same argument gives naturality along k, and along k⁻ because k is `inv`.
+
+L1's conclusion is unchanged.

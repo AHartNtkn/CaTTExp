@@ -662,6 +662,46 @@ So the only places are opaque definitions and neutral eliminations of user schem
 
 *Recommendation.* Adopt faithfulness modulo unfolding and (S-∀-nat). Remove rigidity, and with it the literal-comparison parts of (D). Keep (D) itself, since it costs nothing. State Q1 for the fixed kernel. Before any new request, attempt the remaining steps in-house.
 
+## 11. What is left for faithfulness of the surface, after (CYL-ind) (2026-12-22)
+
+**The theorem.** For A, U, D₀ and clause (ii), over the whole two-tier kernel T with opaque definitions unfolded (design-decisions §19; `rocq/Kernel/Names.v` kernel_conservative), take a ≈-derivation. Elaborating it by inserting `inv` cells gives a T-derivation, and any two elaborations are joined. So T_≈ adds no inhabitant and no identification.
+
+**Since (CYL-ind) is in the spec** (spec §3.9, PR 2256), the actions of formers along `inv` cylinders are rules. So are their higher laws, (C1)–(C5), and the naturality of ∀-instances. Several steps below change status because of this.
+
+| # | Step | Status | Within reach here, or open? |
+|---|---|---|---|
+| 1 | **Pure inhabitation** (A, U, D₀, clause (ii)) in every finite context | known: AU answer (`wide-au-surface.md`), WD, clause (ii) in V_∞ (§9) | done |
+| 2 | **Collapse lemma**: a ≈-loop of pure conversions elaborates to a cell joined to the identity | dimension 1 proved (Proposition U1, ready for Rocq); dimension ≥ 2 argued, enumeration over dimensions 1–2 passes (643 pairs, PR 2188); **repeated whisker words open** | within reach: write the dimension ≥ 2 proof, extend the enumeration to dimension 3, encode U1 in Rocq |
+| 3 | **Actions of formers along `inv` cylinders**, old item 6 and (E-act) | now a rule, (CYL-ind). Its soundness: gluing case `kernel-soundness.md` §46.3 (checked, PR 2230 and the final-text check); naturality on cores §46.4 for BREP with an open body and for ∀-clauses (argument, resting on Theorem R) | depends on **Theorem R** (§14), a sketch being written out by "Prove the whole kernel sound" |
+| 4 | **(B′)**: conversions under a former; the collapse lemma's case (a) | **reduced** to (CYL-ind) at level 2 (argued here, below) | within reach: write out and have checked |
+| 5 | Reflexivity of (S-conj) transport; the collapse lemma's case (b) | **closed**: conj(1; e) ≈₁ e is comp | done |
+| 6 | **(FU) at changes of parameters** (BREP at changes of Δ, companions, nested μ, FULL and SUB at changes of L, c, π) | **reduced** to (FU) at fixed parameters (argued here, below). Fixed-parameter (FU) is each former's universal property: initiality for BREP and μ, (FULL-lift), (SUB-cons) with Proposition U, contractible (DES) data | within reach: check the reduction; list fixed-parameter (FU) per former with citations |
+| 6′ | (FU) for **planar substitution and gap marks along a moving profile** | not covered by ind, since (CYL-ind)'s side condition excludes gap marks at moving positions | **open**; next in-house attempt: through `mix` being replete (spec §3.9, ind carries `mix`) |
+| 7 | **(G)**: comparisons of computed shapes over looped indices | Cone and Tr_n over unmarked indices: hold, given (K-mark) and (T1), (T2). Desc^∅: reduction to Cone, unchecked. **Desc^μ and marked indices: open** | possibly **bypassed** (below), to check first. Otherwise a real open question |
+| 8 | Neutral proof-relevant ∀-instances (round 1) | blocked by (S-coh₁) plus Theorem 9 (PR 2233) | Theorem 9's full check, S89(f), owned by "Find unbiased rules for the kernel" |
+| 9 | Rounds 2–4 (erased boundaries, unnamed schemes, BREP/INIT shape) | no counterexample in the fixed kernel (attack, PRs 2152, 2157). They are instances of the theorem, not separate steps | covered once 2, 4, 6 and 7 are done |
+| 10 | **Assembly**: elaboration plus coherence gives the theorem | not written | within reach once 2, 4, 6 and 7 are done |
+
+**Step 4, (B′), reduced to (CYL-ind) [argued, unchecked].**
+- A conversion κ inside the argument of a former F is elaborated as F's action along κ, namely ind(A_F; 1; …, κ, …).
+- When a loop of such conversions collapses, the collapse lemma gives an `inv` 2-cell Θ : κ ⇒ 1 between cylinders.
+- (CYL-ind) one level up, at the type of comparisons between the actions along κ and along 1, compares F's action along κ with F's action along 1 over Θ. Its base point is the identity.
+- F's action along 1 is joined to the identity by comp.
+- So the compatibility of (C2′) with the join, which is what (B′) asked for, is ind at level 2 followed by comp. No new property of bodies is used. The gap that r7 Q3 (B) named came from actions being computed from bodies. Under (CYL-ind) they are not computed from bodies.
+
+**Step 6, (FU) at changes, reduced to fixed parameters [argued, unchecked].**
+- Let x and y be two outputs of F over a change c of its parameters. If both are terms over the variable cylinder, that is, outputs given uniformly in (δ′, c, q⃗), take A := (x → y) over E_δ.
+- Its base is a cell x[δ, 1, refl⃗] → y[δ, 1, refl⃗]. That cell is (FU) at fixed parameters.
+- (CYL-ind) then gives the comparison over every c, and its higher data come from ind at the next levels. Uniqueness up to contractible choice follows the same way, by ind on comparisons of comparisons.
+- Outputs that are only defined at literal changes, and not uniformly, are the computed shapes of step 7.
+
+**Step 7, (G), possibly bypassed [proposal, to check first].**
+- (G) arose because a conversion in Cone's, Tr_n's or Desc^μ's index argument γ was elaborated by the **computed** change of the shape, generator by generator. That computed change has to be glued over loops.
+- Instead, elaborate it by the former's action along the cylinder γ ⇝ γ′, which is ind, uniform and needs no gluing. Then (G) is needed only if ≈ also relates parts of the computed shape that are not substitution instances of conversions in γ. That is the "downstairs" case of the (G) reduction above, an ℓ-like identification.
+- So the first question is whether ≈ on Cone(Γ; γ) can relate terms across generators other than by conversions of γ. If it cannot, (G) is unnecessary. If it can, those identifications are the real content of (G) for Desc^μ and marked indices.
+
+**Request for researchers.** None yet. Each open step is either progressing here (2, 4, 6) or has a first in-house attempt not yet made (6′, 7). If step 7 is not bypassed and the in-house attempt at Desc^μ and marked indices stalls, the request will be one general question, after an in-house attack: coherence of elaboration for computed shapes over every finite index, marked or not. It will not be a Desc^μ case.
+
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
 
 **10.1 S62 under strictness that is always on: re-check the elaborated term, or trust a proved theorem?**

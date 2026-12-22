@@ -408,6 +408,9 @@ import CaTTExp.Binder.BrepInitTPUniYTel
 import CaTTExp.Binder.BrepInitTPUniYTelX
 import CaTTExp.Binder.BrepInitTPTrCylG
 import CaTTExp.Binder.BrepInitTPUniYInstF
+import CaTTExp.Binder.BrepInitTPAtomsC
+import CaTTExp.Binder.BrepInitTPGdCyl
+import CaTTExp.Binder.BrepInitTPAtomsME
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM

@@ -750,6 +750,29 @@ The instance A := 𝔻_m is (GLB) at n = m + 1, and case 1 is n = 0. So the same
 - A cold reread is being arranged by the coordinator. Not yet ready to send.
 - *On hold (2026-12-22, coordinator, after Anthony's message about rereads).* The cold read (PR 2076) edited the file. It is now **held unchanged** until three things are done: the review by "Check the strict inner interchange proof", the independent check of its higher-cut sketch, and the repair of cut one above. The outline's "at U it is the arrow case of h_{XT}" has the gap repaired in case 1 above; the final revision will say L₁(1_T). The final revision will lead with what stays open, (a) for general sequences and the k-cores, after trying them in-house with the new method. It will be read once, and then not changed until the researchers answer.
 
+### 1.19 In-house tries at the next lead questions, with the new method [2026-12-22, S64(c⁗)(ix); sketch, unchecked]
+
+Before the final revision of the r6 request, I tried its two remaining questions in-house, with the method that settled cut one: free fibrations, (LOC-fib), and the higher-cut sketch by "Check the strict inner interchange proof" (being checked). That sketch says that the homs of Q(X, i) and every [∂Dᵈ, Q(X, i)] are the colimits over the stages, for every graded sequence. Neither question is answered.
+
+**(a) for a general graded sequence: c_Z for every Z → Y.**
+- *A reduction.* For groupoids, pullback preserves the sequential colimit: every map between groupoidal objects is a cocartesian fibration, so item 7's pseudo base change applies. So it would be enough to know three things:
+  1. the globe objects of Q(X, i) are the colimits of those of the stages: the higher-cut sketch, extended from ∂Dᵈ to Dᵈ the same way;
+  2. Core commutes with the sequential colimit, Core Q(A) ≃ Q(Core A). This is needed to pass to groupoids, where descent applies;
+  3. a map that is an equivalence on the cores of all globe objects is an equivalence.
+- *Where it stops.* (2) is not available. Core is a right adjoint, and the absorption argument that gives it for T used the stage constructors. (3) is density, which is open again (§1.17, ledger S35, DENS). Without the passage to cores, (1) alone returns the same base-change question for the sequence [Dᵈ, X] along [Dᵈ, Z] → [Dᵈ, Y], which is circular.
+- *Fibration replacement does not help.* Z → Y factors through its free fibrations, but Z is not a retract of z ↓ Y or of Y ↓ z over Y: the retraction is the other endpoint.
+- So (a) in general stays open, and the request's general form stays a real question. A positive answer would also settle the density half.
+
+**The k-cores (k ≥ 2).**
+- *A candidate term of the low-core shape.* The k-core test (every cell at a level ≥ k is invertible) has no finite cut. But 𝔻 → ℕ is now a legal INIT signature (`reviews/globe-tests-check-2026-12-22.md` §4). So the stage signature can carry one cell constructor indexed by n : ℕ, at every dimension n ≥ k at once. Over a point of B_N(X) at dimension n, it fills the boundary with a cell over a given invertible n-cell of Y. A₀ evaluates every globe whose cells at levels ≥ k are invertible. This is a finite signature. Its comparisons have the same form as the low cores' at every d, uniformly in n. If the higher-cut sketch holds uniformly over 𝔻, it would give them.
+- *Where it stops: passing.* t must send every cell of T at a level ≥ k to an invertible cell. For the low cores, this used closure of L_d under finite pseudo colimits, proved one cut at a time with the lifting rule at the cut below. For the k-core, the test has no bottom cut to start from.
+  - Through homs, the k-test of a map is the (k − 1)-test on its homs, down to the 1-test, which is factoring through Core and is closed under colimits.
+  - So closure of the k-test would follow from homs of pseudo pushouts being colimits of homs of the pieces. The higher-cut sketch covers sequential colimits, not the pushouts that build each stage. Homs of pushouts are zig-zag colimits.
+  - This is the passing witness the request already lists as known for the 2-core (pseudo triangles and groupoidal fibres), without a general proof.
+- So the k-cores stay open. The request's second question stands, and the ℕ-indexed constructor is worth offering in it as a route.
+
+**For the final revision.** Lead with (a) for general sequences, with this reduction to (2) and (3) stated as known. Then the k-cores, with the ℕ-indexed term and the passing obstacle. The final revision waits on the review, the check of the higher-cut sketch, and the cut-one repair (§1.18).
+
 ## 2. The former SUB
 
 ### 2.1 Rules

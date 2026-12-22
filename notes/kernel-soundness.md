@@ -1156,3 +1156,12 @@ A map additionally carries a map of σ-data over the core of the base map; base 
 **Main risk.** Fully faithfulness of P_D at the limit and tensor rows at every level. That is the same tower question one level up: a D-path between cones gives a D-path between limits, but a P_D-path between limits must come from one between cones. That direction uses the limit's universal property **at marked higher inputs**, which the kernel has (marked higher legs, §3 of the response).
 
 *Status:* proposal, unchecked. Next: write the limits row in full, then Full.
+
+**§35.7, the limits row written out [sketch].**
+- *Correction to the statement above.* P_D X has **all** closed points as objects; only its positive-dimensional cells are restricted to D. So P_D(lim^M X_i) is not lim^M P_D X_i. The objects of a marked lax limit are cones whose unmarked comparisons need not be invertible.
+- *The right statement.* P_D(L) ≃ Cone_D(X_•): the ∞-groupoid whose objects are closed syntactic cones (components, comparisons, marked comparisons inv) and whose cells are modifications with every component in D, at every level.
+- *The map.* A point of L restricts to its cone along the legs. A D-path restricts to a D-modification: its components are whiskerings of a D-cell by legs, which stay in D.
+- *Essentially surjective.* The introduction rule turns a cone into a point, and the β cells are comparison cells, hence in D.
+- *Fully faithful at every level.* A D-modification between the cones of two points gives, by the universal property at the next level, a cell between the points whose restriction is that modification. That cell must be **in D**. Its restriction is in D, and restriction along all the legs is jointly fully faithful on homs, by the universal property. So this is an instance of the (LIFT-inv) pattern with Φ = restriction along the cone. **Limits are not on (LIFT-inv)'s current list** (Λ, FULL, SUB, DESC at full μ), unless limits are derived through BREP. That has to be checked (`marks-soundness.md` §11). If they are not derived that way, the list needs the limit former's induced cells, which is sound by Prop. 11.1 case (b), since restriction along a limit cone is mono on homs.
+
+So the limits row reduces to one mark question: are a limit's induced cells inv when their restrictions are? I have asked the mark thread.

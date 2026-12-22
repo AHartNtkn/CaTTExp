@@ -1,6 +1,6 @@
 # Second independent full test of the outbox prompt planar-operad-squier (2026-12-22)
 
-*By "Encode BREP β on cells and telescopes", at the coordinator's request. The object is `conjectures/outbox/planar-operad-squier.md` as corrected in PR 1873, at main on 2026-12-22. I read the whole prompt and checked its two key citations before reading the earlier tests (`planar-operad-squier-prompt-self-test-2026-12-22.md`, `planar-operad-squier-prompt-full-test-2026-12-22.md`). The comparison with them is in §4.*
+*By "Encode BREP β on cells and telescopes", at the coordinator's request. The object is `conjectures/answered/planar-operad-squier-prompt-2026-12-22.md` as corrected in PR 1873, at main on 2026-12-22. I read the whole prompt and checked its two key citations before reading the earlier tests (`planar-operad-squier-prompt-self-test-2026-12-22.md`, `planar-operad-squier-prompt-full-test-2026-12-22.md`). The comparison with them is in §4.*
 
 ## Verdict
 

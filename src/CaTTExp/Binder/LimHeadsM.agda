@@ -15,7 +15,10 @@
 --     entry, LimConstruction over the given shape), and the leg over a
 --     marked entry is judged inv (`legMarks`, read by the mark judgment
 --     through MarksBG's formerMarks): the limit is the one whose cone
---     cells over the marked arrows are pseudo.
+--     cells over the marked arrows are pseudo. Only the leg's own inv
+--     mark is given here; spec §6.1's reading of a marked leg as inv in
+--     every dimension (its inverse and the coherence cells) is not
+--     formalized in this module.
 --
 -- With ms = [] the head is LimHeads' lax head under another name.
 -- A pseudo pullback is the cospan base with both arrows in ms

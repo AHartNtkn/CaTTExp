@@ -9,8 +9,8 @@
 -- ask nothing of the instance), and its cone cells over them are inv.
 -- With one arrow marked it is the comma-style limit with one inv cone
 -- cell. With none, it is the lax pullback, with no inv cone cell.
--- Marks on an object entry, out of order, or out of range are
--- rejected by the head's validity test.
+-- Marks on an object entry, out of order, repeated, or out of range
+-- are rejected by the head's validity test.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -33,7 +33,7 @@ Csp : P.Ctx
 Csp = P.ε P.▸ P.⋆ P.▸ P.⋆ P.▸ P.⋆ P.▸ P.arr P.⋆ (P.var 0) (P.var 2) P.▸ P.arr P.⋆ (P.var 1) (P.var 2)
 
 -- Instances: A, B, C : ⋆, F : A → C, G : B → C, unmarked (Θ₀), and
--- with F and G marked inv (Θ), which changes nothing below.
+-- with F and G marked inv (Θ), checked once below to change nothing.
 Θ Θ₀ : Ctx
 Θ  = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸[ minv ∷ [] ] arr ⋆ (var 0) (var 2) ▸[ minv ∷ [] ] arr ⋆ (var 1) (var 2)
 Θ₀ = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 2) ▸ arr ⋆ (var 1) (var 2)
@@ -71,6 +71,11 @@ _ = refl
 _ : mapB (λ g → mark Θ₀ minv (leg ps g)) (0 ∷ 1 ∷ 2 ∷ 3 ∷ 4 ∷ []) ≡ false ∷ false ∷ false ∷ true ∷ true ∷ []
 _ = refl
 
+-- Over inv-marked F and G the same: typed, the same inv legs.
+_ : mapB (λ g → typed Θ (leg ps g)) (3 ∷ 4 ∷ []) ∷ mapB (λ g → mark Θ minv (leg ps g)) (0 ∷ 3 ∷ 4 ∷ [])
+  ∷ [] ≡ (true ∷ true ∷ []) ∷ (false ∷ true ∷ true ∷ []) ∷ []
+_ = refl
+
 -- The cone cell over f is a 2-cell λ_z ⇒ (λ_x then F) in the hom
 -- from the limit to C, as for the lax cone.
 srcBase : Maybe Ty → Maybe (Ty × Tm)
@@ -86,7 +91,7 @@ _ = refl
 _ : typed Θ₀ (lim px 0) ∷ mapB (λ g → typed Θ₀ (leg px g)) (3 ∷ 4 ∷ []) ≡ true ∷ true ∷ true ∷ []
 _ = refl
 
-_ : mapB (λ g → mark Θ₀ minv (leg px g)) (3 ∷ 4 ∷ []) ≡ true ∷ false ∷ []
+_ : mapB (λ g → mark Θ₀ minv (leg px g)) (0 ∷ 1 ∷ 2 ∷ 3 ∷ 4 ∷ []) ≡ false ∷ false ∷ false ∷ true ∷ false ∷ []
 _ = refl
 
 ------------------------------------------------------------------------

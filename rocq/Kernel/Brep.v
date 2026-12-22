@@ -100,7 +100,7 @@ Fixpoint sub_firstn n (s : Sub K) : Sub K :=
   | sub_extend s' _ => if Nat.leb (sub_len K s) n then s else sub_firstn n s'
   end.
 
-(* The cells of level ≤ L between maps W → U with boundary s_1, t_1, … *)
+(* The type of level-m cells between maps W → U with boundary s_1, t_1, … *)
 Fixpoint cell_ty (W U : Tm K) (bnds : Sub K) m : Ty K :=
   match m with
   | 0 => arr star W U

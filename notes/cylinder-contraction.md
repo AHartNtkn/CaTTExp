@@ -56,8 +56,26 @@ No property of the context that receives σ is used. Two terms that agree after 
 - **(T), for the pullback form of the descent datum:** E_v is a map B_v ×_{γ(x)} E_x → E_y. Steps 2 and 3 do not depend on the form of the data. N is then taken with the functoriality of B_v ×_{γ(x)} – along p, and h at the pullback is its projection to B_v. What changes is the pasting input, which is a theorem about pure contexts, and the pullback is not a pure former.
   > **(T_R).** For a pasting index R, the pasting input holds for the shape of R in the pullback form, where E_x → γ(x) are variables.
 
-  Only the contexts of single heads are needed, never an arbitrary index. (T_R) holds in the models, by Proposition T there. In the kernel it is open.
+  Only the contexts of single heads are needed, never an arbitrary index. (T_R) holds in the models, by Proposition T there. In the kernel it is open; §3.1 gives a route around it.
 - **(H)**, the hom formula for the cartesian collage, is not used here either.
+
+### 3.1 A route to the pullback form that does not use (T_R) (2026-12-22)
+
+Steps 1 and 2 do not need two *arbitrary* comparisons to be joined. They need D_d, and the cells C_t between two given terms. That is less than (T_R), and (CYL-ind) reaches part of it directly.
+
+**Observation.** In the pullback form write Q_v := B_v ×_{γ(x)} E_x, with projection π_v : Q_v → B_v. The cell Φ_v : p_y ∘ E_v ≅ γ(v) ∘ π_v lives in 𝒦(Q_v, γ(y)). Its source is not a variable, so (CYL-ind) does not apply to it as it stands. But wherever E_v occurs only through p_y ∘ E_v, one may replace p_y ∘ E_v by a variable a_v. The telescope (a_v, φ_v : a_v ≅ γ(v) ∘ π_v), with the boundary identifications, is then a telescope of based path spaces, for the faces of v as well. (CYL-ind) reduces it to a_v = γ(v) ∘ π_v and φ_v = 1. What remains is a cell of the index, precomposed with π_v. The pullback enters only as the source of a map, and no property of it is used.
+
+**(a) D_d exists in the pullback form, without the pasting input [argued].** The type of D_d contains E_v and its faces only through p_y ∘ E_v, Φ_v and N_h of these, which is Φ_v with units. By the observation it is enough to fill it at φ = 1. There it is the image under – ∘ π_v of a type of unit comparisons over the disk Dᵈ of the index, which is filled by a coherence. So Step 1 holds in the pullback form. In the cylinder form this also replaces the use of (HSS^μ) in Step 1.
+
+**(b) C_t over a one-block scheme R = ΣΘ [sketch].**
+- All cells of R of dimension ≥ 1 run from x to y, so every E_v is followed by p_y only. Postcomposition with p_y does not meet the pullback, which acts on the source. So after moving p_y inside by associativity coherences, every E_v occurs through p_y ∘ E_v, and the observation applies to all v ∈ Θ together.
+- At φ = 1 the boundary C(∂t) is not literally a coherence of the index, since it contains ind terms. So C_t is chosen together with a cell ψ_t from its value at φ = 1 to K_t ∘ π, where K_t is the corresponding coherence over R. Both are obtained as in Step 3: ψ(∂t) is given by recursion, C_t at φ = 1 is the lid over it on K_t ∘ π, and ψ_t is the filler. ψ_t at a general argument is again an ind term, from the end where the argument is the base point. Then C_t is the ind term with this base. Its computation cell is absorbed into ψ_t.
+
+**(c) Several blocks [open].** For R = ΣΘ₁ ∨ … ∨ ΣΘ_m, a cell E_f of an inner block is followed by E_g and not by p.
+- One can contract from the outside in: first the last block, with the inner E's as parameters. Its base value γ(g) ∘ π contains p_y ∘ E_f, and then the next block can be contracted. So for a single head, with a boundary already of the form K ∘ π, the argument of (b) goes through block by block.
+- What is missing is the recursion for ψ. For a head substituted by composites that cross blocks, "the value at φ = 1" depends on the block that is being contracted, so ψ(∂t) has to be stated for all stages of the contraction, and compatibly. I have not found the right statement yet.
+
+So **(T_R) can be replaced by the statement in (c)**, about given terms and not about all comparisons. If (c) holds, the pullback form needs neither (T) nor (T_R). The case m = 1 covers indices whose cells are never composed along objects.
 
 ## 4. What a check should look at
 
@@ -65,3 +83,4 @@ No property of the context that receives σ is used. Two terms that agree after 
 2. In Step 2, the claim that N, P and D commute with substitution literally, so that the boundary of C_t is C of the boundary. For P this needs the values P(w) to be defined by structural recursion. If the convention (C) of spec §9.2 allows another choice, compare the two choices first, over the scheme of each head.
 3. N at a lax cylinder with these components: the mixed Gray cells it inverts have an `inv` factor (spec §5.0, (H3)).
 4. In Step 3, that the boundary of h(Φ_v) contains nothing except components already covered by C.
+5. In §3.1, that the type of D_d contains E_v only through p_y ∘ E_v, and in (b) that p_y can be moved inside for every head over ΣΘ.

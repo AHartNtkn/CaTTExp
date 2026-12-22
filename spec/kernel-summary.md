@@ -107,7 +107,7 @@ mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 ```
 `!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above. `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv`, `dλ` and `dρ` are (DES-inv) and (DES) at evidence: if t is `inv` by e, then its inverses and the cells λ and ρ, as e supplies them, are `inv` too. `conj` transports a mark along an invertible cell. The same form exists for every declared scheme: (S-conj), below. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
 
-**Schemes.** Inv and Ps are the two built-in instances of a general form: a finite marked extension of a context with a generic cell, read coinductively. A user may declare others. They have the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′) and (S-conj), and a closure or entailment rule only with a checked certificate. (S-conj) says that if t has a scheme P by evidence, and c : t ⇝ t′ is a cylinder, i.e. a cell of the lax cotensor [⟦Dⁿ⟧, C], all of whose cells (the sides and the top cell) are `inv` by evidence, then t′ has P.
+**Schemes.** Inv and Ps are the two built-in instances of a general form: a finite marked extension of a context with a generic cell, read coinductively. A user may declare others. They have the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′) and (S-conj), and a closure or entailment rule only with a checked certificate. The projection π(t; e) of (S-proj) takes the evidence e: if e is built by (S-intro), (S-coh′) or a certificate, it is the cell that e supplies, if e is a conjugation, it is the transport along the cylinder, and it is an operation symbol only at neutral evidence such as a marked variable. A *property scheme* is one whose evidence is unique up to contractible choice, as for Inv. (S-conj) says that if t has a scheme P by evidence, and c : t ⇝ t′ is a cylinder, i.e. a cell of the lax cotensor [⟦Dⁿ⟧, C], all of whose cells (the sides and the top cell) are `inv` by evidence, then t′ has P.
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
@@ -188,7 +188,7 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 
 ### FULL: the full sub-object on points with given marks
 
-Γ ⊢ L : ⋆, c(x) is a term over Γ, x : ⊤ → L, and ms is a list of marks.
+Γ ⊢ L : ⋆, c(x) is a term over Γ, x : ⊤ → L, and ms is a list of marks, each a cell mark, an object mark or a property scheme (§4).
 ```
 (FULL-form)   Full(L; x. c ms) : ⋆,   ι : Full(L; x. c ms) → L
 (FULL-mark)   p : ⊤ → L a composite ending in ι            ⟹  c(p) ms

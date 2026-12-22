@@ -11,7 +11,7 @@
 | R3.2–R3.5: ≈ʳ_S is conservative over CaTT in every finite context and degree, S ⊆ {A, U, I} | **holds**, argument level, given the inputs in §2 |
 | R2.227, R2.230 (reduction to equal-rank word equations), used by R3.5 | **hold**, argument level |
 | R1.11: ≈ʳ_S is conservative over CaTT and CaTT_G at Σᵏ(finite 2-computad), k ≥ 1 | **holds**; follows from §3 |
-| **Extension of R1.11:** ≈ʳ_S is conservative over CaTT_G at ΣΛ for **every** finite computad Λ and every S ⊆ {A, U, I}, in both coherence forms | **proved on paper** here (§3); not independently checked |
+| **Extension of R1.11:** ≈ʳ_S is conservative over CaTT_G at ΣΛ for **every** finite computad Λ and every S ⊆ {A, U, I}, in both coherence forms | **proved on paper** here (§3); independently checked 2026-12-22 (§6) |
 | R3.6 (positive insertions) | **holds**, argument level |
 | R3.7 (lower insertion and pruning), R3.8 (mixed contraction flags), R3.9 (strict lower diagrams, grafts), R3.10 (normalized charts) | main steps followed, no gap found; lemmas of Finster–Rice–Vicary taken as cited |
 | R3.11 (operad action and low-site comparison) | main steps followed, no gap found; the higher coherence was checked by reducing it to equalities of substitutions (§5), not square by square |
@@ -86,5 +86,5 @@ No kernel rule or surface decision depends on Catt_sua. The project adopted no d
 | Item | Owner |
 |---|---|
 | ≈ʳ_{A,U,I⁺} over CaTT_G in contexts that are not suspensions (§4) | "Settle what the surface may identify" (S65) |
-| Independent check of the theorem in §3 | requested from the coordinator |
-| Second reader for R3.7–R3.11, including the cited lemmas of Finster–Rice–Vicary | requested from the coordinator, together with the check of §3 |
+| Independent check of the theorem in §3 | **done**: holds, and extends to contexts with no composable generators (`semistrict-conservativity-second-reading-2026-12-22.md`) |
+| Second reader for R3.7–R3.11, including the cited lemmas of Finster–Rice–Vicary | **done**, no gap found (same file) |

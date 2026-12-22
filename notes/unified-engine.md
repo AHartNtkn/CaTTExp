@@ -417,7 +417,7 @@ Limits:
   - *Properties.* ELid(Δ) ⇒ ELid(Δ^O): when the connecting dimension is reversed, apply ELid(Δ) to the pair (u, t). FULL transfers the same way, using cells of both orientations. Both transfers hold dimension by dimension.
 - **(C) Γ^op is pasting**, by the above. **The strict isomorphism (A) does not by itself transport the L-context.** It identifies only the strict quotients F. Declared boundary terms with equal strict images can have different 𝔉-images, which differ by mixed corrections; this is R1 Part III §7's caveat. What does the transport is definitional. By spec §5.4.3, coTr_n(Γ; c) := O(Tr_n(OΓ; c)), and O is involutive on syntax up to the ps renaming above. So **Tr_n(Γ; c) = O(coTr_n(Γ^op; c)) as L-contexts**, declared boundary terms included, and (B) carries ELid and FULL across. (A) is then the consistency check that F(Tr_n(Γ)) = ν(Q_n(Γ)) and F(coTr_n(Γ^op)) ≅ ν(K(Γ^op, n)) correspond.
   - *Amended proviso.* No separate proviso on Tr_n is needed, beyond the one already discharged for coTr_n(Γ^op; c) by the θ check: coTr_n's declared boundary terms have the canonical Gray images of the R1 Part III cocone-cylinder model over Γ^op. Equivalently, Tr_n's declared boundaries evaluate in 𝔉 to the **O-image** of those canonical faces, i.e. to the canonical faces of the cone-cylinder Gray model. Faces that are merely canonical in F do not suffice. If Tr_n is ever re-implemented without passing through the definition by O, this 𝔉-level condition has to be rechecked.
-  - *Scope.* B23's L reading then holds for every pasting Γ and every n, with exactly the status of the coTr_n result above: argument level, resting on E5 r5 §3 (independently reviewed) and on point 2 of the 2026-12-15 check (the extension of the strong Steiner tensor comparison; *update 2026-12-22: independently checked, pass with amendments, with its strict-side step replaced; see 'Independent check of point 2' below*). For non-pasting strong Steiner Γ, (A) still holds. The [round 3 answer](conjectures/outbox/gray-catt-relative-coherence-steiner-r3-analysis.md#6-cylinders-and-the-quantifier-in-q2) gives counterexamples to FULL on these contexts.
+  - *Scope.* B23's L reading then holds for every pasting Γ and every n, with exactly the status of the coTr_n result above: argument level, resting on E5 r5 §3 (independently reviewed) and on point 2 of the 2026-12-15 check (the extension of the strong Steiner tensor comparison; *update 2026-12-22: independently checked, pass with amendments, with its strict-side step replaced; see 'Independent check of point 2' below*). For non-pasting strong Steiner Γ, (A) still holds. The [round 3 answer](conjectures/answered/gray-catt-relative-coherence-steiner-r3-2026-12-22.md#6-cylinders-and-the-quantifier-in-q2) gives counterexamples to FULL on these contexts.
 
 **Independent check of point 2 (strong Steiner tensor comparison), 2026-12-22** *[the conclusion holds at argument level, but step (c) as written does not: the Campion/Chanavat route has no bridge to Q-algebras. A replacement argument using only r5-internal results is given below. Overall: pass with amendments; the amendment to (c) is substantive]*. This reviewer did not write point 2. It was checked against r5 §3, (3.1), (5.2), Appendices A2 Part A §5 and Part C §§3, 6, D2–D4 and D6 §0, against r5's two independent reviews, against r2 Parts VIII, X, XIII and XV, and against the arXiv pages of 2311.00200, 2311.00205 and 2603.22242.
 - **What is needed.** The sketch's induction (S37(e′), fourth sub-bullet) needs the strict-image map E′_r(νK₁, …, νK_r) → ν(K₁ ⊗ … ⊗ K_r) to be weak, for finite strong Steiner K_i and r ≥ 1. It is used only after (3.1) has replaced the raw shorter homs by their strict homs. The inputs νK_i are not cofibrant Q-algebras.
@@ -587,7 +587,61 @@ Let Q_C = W(ΣX)(−, +) be the full unary monad of CaTT, and α_C : W → Q_C l
 
   **Amendment 4.** List these inputs. Change X_C's status to "argument level, independently checked (pass with amendments)". The 17-variable header's "**conditional** on r2 Part X redone for Q_C" can then be lifted, and S37's entry in `open-issues.md` should be updated to match (not done here).
 
-**Strict-quotient counterexample (2026-12-22, argument level).** The [round 3 analysis](conjectures/outbox/gray-catt-relative-coherence-steiner-r3-analysis.md) applies the suspension comparison before each of two hom calculations. A shared directed interchanger realizes the middle-wire obstruction, with first failures ELid₆ and FULL₇. This refutes both the strict-quotient conjecture and (P) above. Every relative cylinder retains the base hom, so full relative coherence cannot establish U4.6 for all strong Steiner bases in L. The counterexample does not decide the existence of a direct equivalence fixing the base.
+**Strict-quotient counterexample (2026-12-22, argument level).** The [round 3 analysis](conjectures/answered/gray-catt-relative-coherence-steiner-r3-2026-12-22.md) applies the suspension comparison before each of two hom calculations. A shared directed interchanger realizes the middle-wire obstruction, with first failures ELid₆ and FULL₇. This refutes both the strict-quotient conjecture and (P) above. Every relative cylinder retains the base hom, so full relative coherence cannot establish U4.6 for all strong Steiner bases in L. The counterexample does not decide the existence of a direct equivalence fixing the base.
+
+**After the round-3 counterexample: what is lost, and the base-fixing route (2026-12-22, thread "Take over orphaned invertibility and colimit items").** The answer (`conjectures/answered/gray-catt-relative-coherence-steiner-r3-2026-12-22.md`) was re-run, and its script reproduces. It was then independently checked, with the verdict pass with amendments and no conclusion changed; the check is appended to that file.
+
+The answer gives a 25-variable L-context Γ with three properties:
+- its strict quotient is strong Steiner;
+- η_Γ ∉ W_O, with first failures ELid₆ and FULL₇;
+- every relative cocone or cone cylinder on Γ contains the failing (x, z)-hom unchanged.
+
+It uses this thread's Lemma SS and Proposition X_C in finite-degree form. It also refutes statement (P) above, already on the ordinary middle-wire context M.
+
+*What is unaffected.* Everything proved through homwise strong Steinerness:
+- couni's coTr_n for every pasting Γ and every n;
+- the single-suspension and one-dimensional cases;
+- B23's L reading for every pasting Γ, by the odd dual;
+- the 17-variable result.
+
+The cocone cylinders over pasting bases are homwise strong Steiner, by R1 Part III.
+
+*What is lost.* The whole-context route, ELid/FULL on all of coTr_n(Γ; c) or Tr_n(Γ; c), is false for some strong Steiner Γ that is not pasting, for every n. Its uses beyond pasting Γ:
+1. **couni's coTr_n premise as derived syntax for non-pasting Γ** (spec §6.3; kernel summary item 4; `grpd-locality.md` row 11). The colimit heads stay in chapter 1's table for such Γ, and INIT's levels remain the universal property. Nothing is unsound.
+2. **B23's L reading for non-pasting strong Steiner Γ** (`limits-free-soundness.md` §12.10).
+3. Spec §9's span translation, which was already P-only.
+
+The Chapter 8 instances that once fell back to U4.6-L were settled by the one-cut theorem (`chapter8-brep.md` §7.8), so they lose nothing.
+
+*The weaker statement suffices.* Both uses need only a **base-fixing equivalence**.
+- couni needs σ, τ between coTr_n(Γ; c)[γ] and the transposed cocone context, identity on Γ and X, with invertible comparisons κ that are identities there. Lemma U4.3 then transports INIT's universal property. That lemma uses nothing else.
+- B23 is the statement Tr_n(Γ; c) ≃ Cone((Dⁿ)° ⊗ Γ; c)[π], which is again a base-fixing context equivalence. The L reading needed FULL only to build it by Corollary G′.
+- The counterexample does not touch this. The failure sits in the shared base hom, which σ, τ and κ never move. This agrees with the check's item (5).
+
+*A caution on the form of the general statement.* "Two sink extensions of Γ with the same strict image relative to 𝔉(Γ) are equivalent under A_Γ" is probably **false** for this Γ. Its (x, z)-hom contains two parallel 6-cells with the same strict image and no 7-cell between them. Two sink extensions that attach a variable along one or the other would have equal strict images, but would plausibly not be equivalent under A_Γ. (Not proved; the obstruction would need the attachment to detect the missing 7-cell.) So the base-fixing statement must use the fact that both contexts are built by **the same syntactic decoration of Γ's actual terms**, not merely that their strict images agree.
+
+**Proposition U4.6-rel (base-fixing equivalence by generic decoration) [sketch; independent check requested].** For every finite L-context Γ and every n, there are σ, τ and κ as above between coTr_n(Γ; c)[γ] and the transposed cocone context, so colim's couni is derived at level n. The same construction gives B23's Tr_n(Γ; c) ≃ Cone((Dⁿ)° ⊗ Γ; c)[π] for every finite Γ.
+
+*Construction.* Both contexts are **decorations** of Γ: Γ followed by new variables N_i(v, l), one for each variable v of Γ and each basis cell l of the parameter. Their types are instances of templates over the universal disk D^{dim v}, with v's actual boundary terms w and their decorations decor_i(w) substituted in.
+- Decorations of composite terms come from generic decorated heads. For each head h over its pasting arity Q, there is a fixed term over the decorated cylinder Cyl_i(Q). This is spec §5.4.2's P(coh) := Π(Q, B)[Cone(γ)] for the cone side, and the r3 answer §7 "Decorating the heads" for the cocone cylinders.
+- Lemma U4.5 shows that the transposed context has this form, with Gray cylinder entries t ⊗ Dⁿ of the decorated cocone entries.
+
+Then build σ, κ (and symmetrically τ) **by the same pattern, once per arity, then substitute.**
+1. *Generic comparison context.* For a pasting arity Q, let G(Q) be Q, then both decorations Cyl₁(Q)|_new and Cyl₂(Q)|_new over the same Q and X, then a comparison variable κ(q, l) : N₁(q, l) → N₂(q, l)-as-transported for each variable q of Q. Its strict model is the relative cylinder of the cocone over Q with parameter (λDⁿ ⊗ λD¹)°, which is strong Steiner. Its homs are R1 Part III's C(T) ⊗ D with D now the strong Steiner complex (λDⁿ ⊗ λD¹)°.
+   - **Input (G):** G(Q) is homwise strong Steiner for every pasting Q, so ELid/FULL hold there by item 8. R1 Part III is stated for the parameter (λDⁿ)°; its construction uses only that D is finite strong Steiner, but this has not been re-checked.
+2. *Generic head comparisons.* For each head h over Q, choose once, by FULL in G(Q) at the identity strict image, an invertible cell ρ_h between decor₁(h)[σ_Q] and decor₂(h), whiskered by the κ's of h's inputs, together with its higher coherences. Here σ_Q is the generic σ on Cyl₁(Q), built in increasing dimension of Q's variables by FULL in G(Q). These choices restrict on faces, because they are made in the parameter face globe and in increasing dimension of Q's variables, as in r3 §7 steps 1–4.
+3. *Substitution into Γ.* Define σ(N₁(v, l)) as the generic top term over D^{dim v}, with the base variables sent to v's actual boundary terms, N₁(b) ↦ σ(decor₁(w_b)), N₂(b) ↦ decor₂(w_b), and κ(b) ↦ the comparison κ(w_b) that ρ assembles on composite w_b.
+   - Its type is literally σ applied to N₁(v, l)'s type, because σ(decor₁(w)) = decor₁(w)[σ] by definition of substitution, and decor₁ is itself defined by substituting generic head terms.
+   - Define κ(N₁(v, l)) the same way, and τ and the second comparison symmetrically.
+   - Every choice is a generic term over a pasting-arity context G(Q) or G(D^m), substituted along Γ's actual terms. So substitution compatibility is associativity of raw substitution, and nothing is ever lifted in a hom of Γ itself.
+4. *Invertibility.* κ's components are invertible because their generic versions are invertible in G(Q) (identity strict image and ELid there, so inverse data come from FULL), and substitution preserves inverse data.
+
+*Status and inputs.* This is a sketch. Its only coherence input is (G), together with ELid/FULL on G(Q) for pasting Q (item 8). It never uses coherence of Γ. What needs checking:
+- (G) itself;
+- that "decorations of Γ" really describes both contexts, since spec §5.4.2 builds cones over arbitrary Γ by exactly this recursion and Lemma U4.5 identifies the transposed context;
+- the face-compatibility bookkeeping in step 2, which is the same as in r3 §7.
+
+If the check fails, the general form to pose is: generic decorations that agree over every pasting arity give base-fixing equivalent decorations of every finite L-context (standard 11).
 
 **Lemma U4.5 also settles S23's higher levels.** With Δ = Δ_Γ (B = ⊤), the n-cells of Diag(Γ, C) are Γ ⊗ Dⁿ relative to Γ ⊗ ∂Dⁿ, entry index first, which is chapter 7's description of LIFT_n's premises (spec §7.2, cylinders Γ ⊗ Dᵏ). So LIFT_n is INIT's derived level n for μ(Δ_Γ), for every n, at argument level.
 

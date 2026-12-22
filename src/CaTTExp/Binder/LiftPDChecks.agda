@@ -10,7 +10,9 @@
 --     type.
 --   * K5 (`Binder/LiftBAmbig`): the β at (U₄, 1, 1) is rejected; the
 --     control is typed with a well-formed type.
---   * `Binder/LiftBArgs`: the same verdicts as under `LiftB`.
+--   * `Binder/LiftBArgs`: the same verdicts as under `LiftB`. Padding
+--     the index with placeholder targets does not change the verdicts
+--     (placeholder-only indices keep the positional test).
 --   * Regression: the ten terms of `Binder/LiftBRegress` get the same
 --     verdicts and types as under `Lift`; its five typed terms are
 --     typed.
@@ -37,7 +39,7 @@ import CaTTExp.Binder.LiftP as LiftP
 import CaTTExp.Binder.LiftParallelJ as PJ
 import CaTTExp.Binder.LiftParallelJAll as PJA
 import CaTTExp.Binder.LiftParallelJ2 as PJ2
-open import CaTTExp.Binder.LiftBArgs using (module LC; module CS; U₄; UN; vb; βplain; β4; β4′)
+open import CaTTExp.Binder.LiftBArgs using (module LC; module CS; U₄; UN; vb; βplain; β4; β4′; rpT; TelLV; gD; σᶜ)
 import CaTTExp.Binder.LiftBAmbig as Amb
 import CaTTExp.Binder.LiftBUnique as Uni
 module CaTTExp.Binder.LiftPDChecks where
@@ -154,3 +156,18 @@ higher = LP.sideAt 17 (old (brep kBeta pt) , 4 , 1) 0 idx0 ∷ LP.sideAt 24 (old
 higher-ok : higher ≡ false ∷ false ∷ true ∷ true ∷ []
 higher-ok = refl
 
+
+-- Placeholder padding: `LiftBArgs`'s βplain and β4 with k placeholder
+-- targets (and no declaration) get the verdicts of the unpadded terms.
+-- β4 is rejected by the positional test; padding must not move it to
+-- the erasure-read test (review of PR 1689).
+pad : Nat → CS.Ctx → CS.Tm
+pad k T = CS.bnd (old (brep kBeta pt) , 4 , k) 0 (Pᶜ CS.⧺ stars k CS.ε CS.⧺ upTel k T) σᶜ
+
+padded : List Bool
+padded = pres (CEP.tyE Γᶜ) (pad 1 TelLV) ++ pres (CEP.tyE Γᶜ) (pad 2 TelLV)
+  ++ pres (CEP.tyE Γᶜ) (pad 1 (rpT (vb PJ.gN) (vb gD) (rpT (vb UN) (vb U₄) TelLV)))
+  ++ pres (CEP.tyE Γᶜ) (pad 2 (rpT (vb PJ.gN) (vb gD) (rpT (vb UN) (vb U₄) TelLV)))
+
+padded-ok : padded ≡ true ∷ true ∷ true ∷ true ∷ false ∷ false ∷ []
+padded-ok = refl

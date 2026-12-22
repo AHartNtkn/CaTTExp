@@ -469,6 +469,12 @@ So (MIX) reduces to (MIX-glue) at general indices and to (MIX-body). Both are op
   - So the question is whether cone values P(w), P(w′) can be identified downstairs in the same way, with the upstairs comparison pushing down to an ℓ-like loop. If yes, (G) fails for some admissible choice of the Π's unless the choices are constrained. If no, (G) holds.
 - *Input for the upstairs half.* Cone(Q; c), Tr_n(Q; c) and Q ⊗ D¹ must satisfy Theorem HSS for **every pasting** Q, not only for one disk. `unified-engine.md` §5.3 ('Consequences', after Theorem HSS) gives that for pasting bases, at argument level.
 
+*Narrowing the downstairs case [argued].* A word conversion between two cone values P(t)[…] and P(t′)[…] exists only if they are ≈. Cone values are built by P's recursion, so there are two ways for them to be ≈.
+- **By congruence**, at t = coh_{Q,B}[γ], t′ = coh_{Q,B}[γ′] with γ ≈ γ′. Then both values are the one chosen Π(Q, B) at ≈-related arguments. The shape's path is Π applied, as an operation, to the recursive paths, so the loop is Π applied to the recursive loops. Induction on P makes it null. This also covers congruence in B (same Q, Π(Q, B) against Π(Q, B′)), where the comparison is upstairs over Cone(Q; c) and both ends are already ≈ there.
+- **Inside a chosen Π's own body**, after Cone(γ) substitutes identities for base variables q of Q (γ(q) = 1). Then (U) or (ii) can apply inside the composite of coherences that Π is, where it did not apply upstairs. Note that P(1_y) is Π_id[p_y], not an identity, so identities enter only through base variables, never through the cone variables p.
+
+So the downstairs case is exactly the second route. The test case is a chosen Π(Q, B) whose body, at an identity substitution of a base variable, becomes ≈ to another cone value along a route other than congruence. Π(D¹ ∨ D¹, composite) at g := 1_y, against P(f) = p_f, is the first to compute.
+
 So (G) reduces to the downstairs case. That is r7 Q2 (iv), now narrowed. *First test case:* Θ = (X, C, f : X → C, α : 1_f → 1_f), the word α ; α with its two bracketings through A ; B and B ; A, and the cone values P(A ; B), P(B ; A) over Cone(Θ; c). Compute whether the comparison that the chosen Π's induce is ℓ conjugated into the cone, in the S² model.
 
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")

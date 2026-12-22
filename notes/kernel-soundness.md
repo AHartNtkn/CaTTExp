@@ -2476,3 +2476,48 @@ With it, H1 holds for Gl. H2(b) holds for every (∞,ω)-category, Gl included. 
 **Main line: one universe, the full 𝒱** (check §4). 𝒱 (or C) is the category of U-small objects. Y_𝒱 is a presheaf in the ordinary sense, and 𝓜_or is a model category with a proper class of objects, as usual. Nothing forms a set of all its objects. So H7 suffices, and neither H7′ nor this small-set form is needed. The form is kept as a remark.
 
 **Status.** §49.1 withdrawn (M is used). §49.2 is a remark, corrected. Checked: `reviews/kernel-soundness-48-check-2026-12-22.md`. Ledger E11.
+
+## 50. The target kernel K_A (no SUB): soundness, canonicity and conservativity, addition by addition [in-house, 2026-12-22, argument level, unchecked]
+
+K_A is `groupoid-core.md` §1.30, with its spec text in draft PR 2294. Relative to the kernel of §40.3 it removes SUB and (FULL-mark) at maps, and it adds or changes the items below. For each, the table says what interprets it:
+- *Sound:* in C (the kernel without tower sources, §46.2) and in the coinductive model D;
+- *Canonicity:* in the marked gluing over C, restricted to right triples (§§40, 46.3, 48.1);
+- *Theorem R:* whether the item affects bodies of BREP, and through (Core_J), (CYL-ind).
+
+Conservativity uses canonicity in Gl and the unfolding of opaque definitions (`conservativity-reduction.md` §9, C3). So an item that adds no term head beyond opaque definitions and derived terms adds nothing there. The last column says which kind each item is.
+
+| Addition | Sound (C, D) | Canonicity (Gl) | Theorem R / (Core_J) | Conservativity |
+|---|---|---|---|---|
+| **(EQ-pt)** | §53's row, check §1: globes detect equivalences. In C only for tower-free evidence (§46.2 row (II)) | row 53: totals fully faithful through the lax cotensor; points hit through the glued point variable; premises are equivalences in Gl | concludes a mark and adds the evidence head eqpt. v⁻ comes by (DES) and is unique up to contractible choice, so (Core_J) clause (b). It is not a binder, so it adds no package | evidence head only; no term head |
+| **(INV-pt) from (EQ-pt)** (replaces row 48) | derived | derived, so it has (EQ-pt)'s row | — | none |
+| **V_d(C) := Full([⟦Dᵈ⟧, C]; θ. (λ ∘ θ) inv)** and `linv_p` as the datum s_d, ε_d | FULL at the replete mark `inv` on a constructed body: row 33 (A §4) | row 33. The test (λ ∘ θ) inv is a mark of a term at the point variable, so its displayed reading is the displayed `inv`, replete. Transfer (d) for `linv_p` is transport of the data terms, since V_d is functorial and FULL is invariant | FULL bodies: row 10's status ((E_FULL) in 𝒱^J), as `theorem-r-proof.md` §8 says | data terms and FULL. Lemma V's derivation uses no SUB |
+| **`grpd_k` as the cotensor datum** s_C : C_kC → C_{k−1}C, ε_C : d_C s_C ⇒ 1 inv | the datum exists iff C ∈ Cat_{k−1}, and its space is contractible (spec §3.9). The terms are limits (lax cotensors) | the data are terms, so they are glued as terms. The glued ε_C is `inv` in Gl, so the displayed C is in Cat_{k−1}. Transfer (d): transport of a section along the induced equivalence of cotensors, which is functorial in C on equivalences. This replaces Lemma Tr's SUB-form | data terms; contractible, so (Core_J) clause (b) | data terms only |
+| **(OBJ-k)**, k ≤ 2, and (OBJ-gap) at the cases where it is admissible | admissible from the datum: θ ≅ u_C ∘ (θ̂ ⊗ 1) and u_C `inv` (Lemma U), then (INV-fac) and (S-conj) | derived | — | none |
+| **(OBJ-gap)**, k ≥ 3, primitive | Cat_{k−1} is an exponential ideal for both Gray homs (F4_C, `marks-soundness.md` §12.4; Campion Cor. 3.15). In C, if ε_C is `inv` by a tower, C need not be in Cat_{k−1}, so this is row (II) of §46.2 | the glued C has a displayed datum whose ε_C is an equivalence in Gl. So the displayed C is in Cat_{k−1}, and the displayed cell is `inv` by F4_C. The syntactic side is the rule, and the glued cell is `inv` | a mark clause | none |
+| **(GRPD-intro)** at full parameter | a substitution X := C_kC, α := u_C, then Lemma U: derived | derived | — | none |
+| **(GRPD-intro) in (GLB) form**, at every k (primitive) | `grpd-locality.md` §9.3′: invertibility at globes U ⊗ 𝔻_n detects Cat_{k−1} | as row 49 for (MIX-intro): the glued premise at glued globes gives the displayed C invertibility at globes, so the displayed C is in Cat_{k−1} by locality, and the displayed κ_C is an equivalence. The datum s_C := r_C is a term | the conclusion is a datum, unique up to contractible choice: (b) | data terms |
+| **Core(Y) := Core_def**, an opaque limit term, with the derived (CORE-uni), (CORE-cons), (CORE-η), (CORE-tail), (CORE-grpd) | derivations, sound with the rules they use: limits, (×-out), marked evaluation, `conj`, the target clause, DESC₀, DESC₁, (FIB-tr). In C for tower-free evidence (spec §6.9), because `conj` and (MIX-intro) are in row (II) | derivations, so they are glued by the rows of the rules they use. Core_def is opaque, interpreted as its body, and C5⁺ is stated for unfolded terms | Core is not lax-functorial, but Theorem R needs only strong maps and cores. Its body is a limit term, so its package is P2 (limits) | an opaque definition, unfolded (C3) |
+| **T_k, k ≥ 2** (when exported) | from (EQ-pt) once each lifting rule is proved for its body (spec §6.9) | as for its body | INIT and coequalisers, packages P2 and P4 | opaque definitions |
+| **INIT sorts marked `grpd_1`**, the signature using the cotensor datum with target `lim` | INIT row 11 with the corrected hypotheses: the datum is a limit-target operation | §34.7 slice formulation, with the limit target relatively good (§34.10) | P4 | none new |
+| **(O-colim), (O-init-g)** at every k without SUB-uni | at k = 1 by (CORE-uni); at k ≥ 2 through T_k or directly from the datum, open (precondition 3 of `groupoid-core.md` §1.30) | as derived | — | — |
+
+**The SUB cases are dropped.** These rows and cases concern a former that K_A does not have:
+- row 34;
+- row 6's "SUB's β̄ and ē";
+- row 23 (X under Sub(F; π) in a target), whose limit clause is now V_d;
+- the SUB routes in rows 17, 18, 25, 26 and 46, which are now via the datum, V_d and Core_def;
+- row 49's SUB-uni tail premise (only (MIX-intro) and (GRPD-intro) keep (GLB));
+- row 48 (FULL-mark at maps), replaced by (INV-pt) from (EQ-pt);
+- in §46.2, the (SUB-uni), (SUB-cons) and SUB cases of (LIFT-inv) and (LAM-inv);
+- in Theorem R, the (E_SUB) half of input (c) and the SUB package of P8.
+
+They stay in the text for the old kernel and are marked "not in K_A" there.
+
+**Verdict.** Every addition is interpreted by an existing row, a derivation, or a new row written here, which are row 53 and the (OBJ-gap) and (GLB)-(GRPD-intro) rows above. So soundness (C without tower sources; D), canonicity (Gl) and conservativity hold for K_A at the status of their parts:
+- row 33 and (E_FULL) for FULL bodies;
+- Theorem R rev. 3 with T5 by §§47–48;
+- the open precondition 3 for (O-colim) and (O-init-g) at k ≥ 2.
+
+Nothing in K_A needs a row that the old kernel lacked, except the ones above.
+
+**Open.** An independent check of this section. Precondition 3 at k ≥ 2 (owner "Derive groupoid marks from the core").

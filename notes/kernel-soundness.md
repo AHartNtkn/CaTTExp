@@ -2231,6 +2231,8 @@ The defect, found while encoding DESC in Rocq: Fib(X) was an infinite context, b
 
 Asked by the recheck of (CYL-ind) (`reviews/cyl-ind-recheck-2026-12-22.md` §3) and by the coordinator. Ledger E30.
 
+> **Checked 2026-12-22 (`reviews/kernel-soundness-46-check-2026-12-22.md`); corrections not yet applied.** §46.1 is correct. §46.2: every former that takes an `inv`-marked entry (INIT, BREP, FULL-uni, SUB-uni, marked limits and colimits) belongs in row (II), and (GB-cut) in row (I). What C models is the kernel without the tower sources. §46.3 holds with three repairs: the comparisons read as a primitive path, a comparison at every user scheme, and a row for ind under a binder.
+
 ### 46.1 (S-conj) is unsound in C at tower evidence
 
 C is Loubaton's inductive (∞,ω)-categories (§22.2). ℰ is ORW's walking coinductive isomorphism (arXiv:2603.11005, Def. 5.14). Its tautological arrow f : 0 → 1 has a tower of inverse data and is not invertible in C. If it were, ℰ would be equivalent to the walking inductive isomorphism, hence to ∗, since C is univalent (F1_C, `marks-soundness.md` §12.4). But ℰ → ∗ is one of the maps that the completion Q : C → D inverts and C does not (ORW Cor. 5.31).

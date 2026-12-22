@@ -60,6 +60,14 @@ cd ../src && LC_ALL=C.UTF-8 agda +RTS -M12G -RTS CaTTExp/Generated/All.agda
 
 `lax_gluing_two_tops.py` checks the chain-level claims of `notes/reviews/lax-cotensor-pushouts-gluing-check-2026-12-22.md` §1 (doubled last atom, projected comparison faces, loop-freeness of Dʳ ⊗ M) on 12 shapes. Run `python3 -I tools/lax_gluing_two_tops.py`.
 
+`planar_branching_resolution.py` checks the critical-branching resolution of `notes/conjectures/answered/planar-operad-squier-branchings-2026-12-22.md` on small planar rewriting systems (homology and π₁ below a tree, with negative controls). Run `python3 -I tools/planar_branching_resolution.py`.
+
+`cone_scalar_births.py` computes the cone values over a scalar α : 1_f → 1_f for `notes/reviews/looped-index-gluing-check-2026-12-22.md` §3. Run `python3 -I tools/cone_scalar_births.py`.
+
+`hss_pasting_inputs.py` checks the hypotheses of Theorem HSS for Cone(Q; c), Tr_n(Q; c) with n ≤ 3 and Q ⊗ D¹, over all small pasting contexts Q, for `notes/reviews/hss-pasting-inputs-check-2026-12-22.md` §6. Run `python3 -I tools/hss_pasting_inputs.py 6`.
+
+`double_cone_top_cells.py` checks the top cells of a cone over a cone, and over a transfor shape Tr_n for n ≤ 3, for `notes/reviews/looped-index-gluing-k-mark-2026-12-22.md` §6. Run `python3 -I tools/double_cone_top_cells.py`.
+
 `tensor_atom_tableau.py` checks the tensor-atom tableau formula (4) of `notes/conjectures/answered/gray-tensor-of-contexts-rule-2026-11-18.md` for p, q ≤ 4 (Steiner sign convention). Run `python3 tools/tensor_atom_tableau.py`; it prints the number of mismatches (0).
 
 `fibration_pentagon_counterexample.py` re-checks the base-dimension-4 counterexample to the relative Gray-generator presentation (`notes/conjectures/answered/fibration-presentations-all-dimensions-2026-11-19.md`, Followup §1): it enumerates the 2-cells gt⁴ ⇒ t (18 paths, 8 cells modulo interchange), every contextual 3-generator instance (8 edges), and shows that no positive 3-cell starting at R lies over the short side of the pentagon. Run `python3 tools/fibration/fibration_pentagon_counterexample.py`.

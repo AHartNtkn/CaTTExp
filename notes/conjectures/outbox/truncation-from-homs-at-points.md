@@ -20,12 +20,15 @@ A **model** is a presentable (∞,1)-category 𝒦 with the structure below. �
    - The comparison P ⊗ Q → P × Q is the localisation at the mixed cells: maps P × Q → Z are the maps P ⊗ Q → Z that invert all of them.
    - Let p, q ≥ 1. Suppose every cell of P of dimension j with 1 ≤ j < p is invertible, every cell of Q of dimension j with 1 ≤ j < q is invertible, and Z is (p + q)-groupoidal. Then every map P ⊗ Q → Z inverts all mixed cells.
    - If P or Q is a groupoid, every map P ⊗ Q → Z inverts all mixed cells, for every Z.
+7. **Fibrewise localisation.** Let q : G → S be a cocartesian fibration and w : W × D¹ → G a family of arrows, with W arbitrary, whose arrows lie in the fibres of q and are carried to arrows of the family by cocartesian transport. Let L := G ⊔_{W × D¹} W be the localisation of G at w. Then L → S is a cocartesian fibration, G → L preserves cocartesian cells at every level, and the formation of L commutes with base change along every X → S. A map of fibrations that preserves cocartesian cells and carries one such family into another induces a map of the localisations that preserves cocartesian cells.
 
 **Truncation.** Let P_m(C) be the object of parallel pairs of (m − 1)-cells of C, the lax cotensor of C by ∂Dᵐ. For n ≥ 0, C is *n-truncated* if it is (n + 1)-groupoidal and the universal pair over P_{n+2}(C) has a filler. Equivalently, for every W, cells of 𝒦(W, C) above dimension n are invertible and any two parallel (n + 1)-cells of 𝒦(W, C) are joined by a cell. In 𝒞 these are the (n, n)-categories.
 
 ## Question
 
-Let n ≥ 1, and suppose Hom_C(x, y) is (n − 1)-truncated for all points x, y of C. Is C n-truncated, in every model? Give a proof from 1–6, or a model and an object C where it fails. If it fails, give the weakest additional principle that implies it.
+*A partial answer has been received. The section "Follow-up" at the end says what is now known and asks what is left.*
+
+Let n ≥ 1, and suppose Hom_C(x, y) is (n − 1)-truncated for all points x, y of C. Is C n-truncated, in every model? Give a proof from 1–7, or a model and an object C where it fails. If it fails, give the weakest additional principle that implies it.
 
 A proof should be finitary if possible: it should use the universal properties for finitely many diagrams, and not a colimit indexed by the points of C.
 
@@ -42,7 +45,7 @@ A proof should be finitary if possible: it should use the universal properties f
   - *Monos are detected on points.* Let T be a groupoid and S → T a mono through which all points factor. Then S ≃ T, given (D2). Let P be T × D¹ with its arrow inverted over S. Base change along a point t : ⊤ → T is along a cocartesian fibration, because every cell of T is invertible. So it preserves the colimit P. Every 1-cell of P is invertible, because it lies over a point t of T, and there S_t ≃ ⊤ and the fibre of P is ⊤. Let L be T × D² with its 2-cell inverted over S, and Z := Sub(L; ∅, 3), which is 3-groupoidal. By (D2) the maps T × D² → L and S × D¹ → L factor through Z. So the collapse T × (D¹ ⊗ D¹) → T × D² → Z extends to a map P ⊗ D¹ → Z. By 6 with (p, q) = (2, 1) it inverts the mixed cell, so T × D² → L factors through T × D¹. Hence L ≃ T × D¹ over T. Now compare the homs from the target 1-cell to the source 1-cell. In T × D¹ it is T, over T. In L it is S: by the free fibrations of item 3 and descent along the pushouts that define L and P, Hom_L(0, 1) ≃ P and Hom_P(1, 0) ≃ S. So S ≃ T.
   - *Families over groupoids.* Let g : X → Y be a map over a groupoid B that is an equivalence at every point of B. The object of inverse data for g over B exists by 3, and is a mono into B through which every point factors. So g is an equivalence.
   - Apply this over C × C to the fibrewise (n − 1)-truncation of [D¹, C].
-- Given (D2), the same argument over the groupoid core of C shows, for every C satisfying the hypothesis, that Hom_C(x, y) is (n − 1)-truncated over U for all maps x, y : U → C with **U a groupoid**. What is missing is the passage from groupoids U to arbitrary W.
+- Given (D2), the same argument over U × U shows, for every C satisfying the hypothesis, that Hom_C(x, y) is (n − 1)-truncated over U for all maps x, y : U → C with **U a groupoid**. What is missing is the passage from groupoids U to arbitrary W. (The follow-up below does this for one of the two variables, under an assumption.)
 - The statement holds in every model that consists of ω-categories internal to an ∞-topos. There, objects are determined by maps out of U ⊗ Dᵏ with U a groupoid.
 - In general, objects need not be determined by such maps. Take pairs of an object of 𝒞 and a class of distinguished arrows, containing the equivalences and closed under composition, with maps that preserve the class. This structure appears to satisfy 1, 2, 4, 5 and 6, but it violates 3. Over D² = ΣD¹, the fibres ⊤ and D¹ with the identity action do not glue to a cocartesian fibration, as one sees by restricting along W ⊗ D¹ → D², where W is D¹ with its arrow distinguished. We know no model that satisfies 3 and in which the U ⊗ Dᵏ do not determine objects.
 - Two structures that are not models: the arrow category of 𝒞 violates 6 (take P = (∅ → D¹), which has no cells of its own). Functors from objects of 𝒞 to spaces violate descent over lax colimits.
@@ -53,7 +56,7 @@ In a formal language for (∞,ω)-categories whose constructions are given by un
 
 ## What would count as a solution
 
-A proof from the listed structure, a countermodel with the verification that 1–6 hold in it, or a reference.
+A proof from the listed structure, a countermodel with the verification that 1–7 hold in it, or a reference.
 
 ## Literature
 
@@ -61,3 +64,40 @@ A proof from the listed structure, a countermodel with the verification that 1�
 - L. Martini, *Yoneda's lemma for internal higher categories* (arXiv:2103.17141), treats categories internal to an ∞-topos, where equivalences are tested on families over all objects of the topos and not on global points.
 - F. Abellán and L. Martini, *(∞,2)-Topoi and descent* (arXiv:2410.02014), is the closest treatment of descent that we know.
 - We found no statement of the question itself in a brief search.
+
+## Follow-up
+
+*Second revision. This section replaces both earlier versions. If you have read the previous one: questions 1 and 2 remain, question 1 now assumes only the point test (P), and question 3 is dropped, because a shorter argument makes the globe test (G) and the statement (Cyl) unnecessary. Item 7 of the setting was new in the previous revision and has not changed.*
+
+Thank you for both partial answers. The reduction to one split map and its swap checks out. The second answer also corrected us: our own argument for bounded targets used the point test (P) below without saying so. This section collects what is known and asks only what is left. Everything in it is at the level of a sketch.
+
+**The reduction.** Put B = [Dⁿ, C] and E = [∂Dⁿ⁺², C]. Let r : E → B be the restriction to one of the two n-faces, with section d given by the fold ∂Dⁿ⁺² → Dⁿ. Then C is n-truncated exactly when r is an equivalence, and exactly when the swap of the two factors of E ×_B E is homotopic to the identity. The hypothesis on homs says the same for the fibres of r over all pairs of points of C, and also over U → C × C for every groupoid U.
+
+**The point test.**
+
+(P) A map W × D¹ → Z factors through the projection W × D¹ → W as soon as its restriction along every U → W, U a groupoid, does.
+
+(P) holds in 𝒞, and it is not among items 1–7. Item 4 does not give it: the full sub-object of W on the points where the arrow is invertible is all of W, but item 4 asserts nothing about the arrow over W itself. Item 7 does not give it either, because it inverts a family as a cell over W. By your second answer, (P) for bounded targets (Z is *bounded* if it is m-groupoidal for some finite m) implies that every 2-groupoidal object Y whose arrows ⊤ ⊗ D¹ → Y are all invertible is a groupoid.
+
+**(P) detects maps of fibrations at points.** Let a : F → F′ be a map over W between cocartesian fibrations that preserves cocartesian cells, and suppose that a is an equivalence over every U → W with U a groupoid. Given (P), a is an equivalence.
+- For a cocartesian fibration F → W there is a cocartesian fibration cof(F) → W × D¹ whose maps from X are the maps X ×_{D¹} {0} → F over W. It has F over the end 0 and W over the end 1.
+- So M(a) := (F′ × D¹) ×_{cof(F′)} cof(F) is a cocartesian fibration over W × D¹, with ends F and F′ and transition a.
+- Let V be a coproduct of enough groupoids U → W. Over V × D¹, M(a) is constant, so it glues to a fibration over the pushout (W × D¹) ⊔_{V × D¹} V. By (P) this pushout is W. So M(a) is constant along D¹, and a is an equivalence.
+
+**Consequences of (P) and the hypothesis on homs, for every C.**
+1. r is an equivalence over U × C for every groupoid U → C in the source variable. So Hom_C(x, y) is (n − 1)-truncated for x : U → C with U a groupoid and y : W → C arbitrary.
+2. C is n-truncated as soon as r is an equivalence over C × U for every groupoid U → C. There the objects are cartesian fibrations in the source variable, so item 3 does not apply.
+3. If item 3 also holds for cartesian fibrations, the answer to the question at the top is yes.
+
+*Convention.* A *cartesian fibration* here is the dual of item 3's notion under reversal of the cells of **every** positive dimension: 1-cells have cartesian lifts, and the maps on homs are cocartesian fibrations. This duality keeps the order of the factors of ⊗. The projection C ↓ y → C is an example. Reversing only the odd-dimensional cells swaps the factors of ⊗ and gives a different notion, which is not the one needed.
+
+**The source variable.** Fix y : U → C with U a groupoid and put S = C × U. Let A → S be the restriction of E to the target y, a cartesian fibration over C. Let e be the idempotent of A over S given by restriction to the n-face followed by the section d. Given (P), the answer to the question at the top is yes if, for each y, the functor L ↦ Map(L ×_S A, A) on objects over S is represented by a cocartesian fibration N → S, and the endomorphism of N induced by e preserves cocartesian cells. The representability needs base change along the cartesian fibration A → S to preserve certain colimits, and item 3 gives this only for cocartesian fibrations.
+
+### Follow-up questions
+
+There are two. Positive answers to both settle the question at the top, and either one alone removes an assumption.
+
+1. **The source variable.** Assume (P). Do items 1–7 then imply that a map of cartesian fibrations over C which preserves cartesian cells, and is an equivalence over every U → C with U a groupoid, is an equivalence? The case of r over C × U, for every groupoid U → C, is enough for the question at the top. If the answer is no, is there a model of items 1–7 with (P) in which it fails, and does the question at the top fail there too?
+2. **The point test.** Does (P) follow from items 1–7? The smallest case we know is this: is every 2-groupoidal object Y whose arrows ⊤ ⊗ D¹ → Y are all invertible a groupoid? A model where it is not would also be an answer.
+
+If both answers are negative, what is the weakest principle, sound in 𝒞, that gives a positive answer to the question at the top?

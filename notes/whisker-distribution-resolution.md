@@ -1,6 +1,6 @@
 # A resolution for whisker distribution
 
-*Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger S65. Argument level, not yet checked by anyone else. It replaces `archive/reviews/whisker-distribution-check-2026-12-22.md` §3 (from "Subdivisions" on) and the cell model of its §4, after the findings W2–W4 of `reviews/whisker-distribution-second-reading-2026-12-22.md`. "AU" is the part "Wide associativity and units by separate composition cuts" of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`. "WD" is `reviews/whisker-distribution-wide-2026-12-22.md`.*
+*Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger S65. Argument level. Independently rechecked 2026-12-22, no gap found (`reviews/whisker-distribution-resolution-recheck-2026-12-22.md`; its three wording points are applied here). It replaces `archive/reviews/whisker-distribution-check-2026-12-22.md` §3 (from "Subdivisions" on) and the cell model of its §4, after the findings W2–W4 of `reviews/whisker-distribution-second-reading-2026-12-22.md`. "AU" is the part "Wide associativity and units by separate composition cuts" of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`. "WD" is `reviews/whisker-distribution-wide-2026-12-22.md`.*
 
 ## 0. What is needed, and the idea
 
@@ -43,13 +43,13 @@ The second point is what fails for actual labels, where f g = 1 can happen. It i
 
 ## 2. The category of trees
 
-Fix q. All labels are in degree q.
+Fix q. All labels are in degree q. Trees are drawn with the root (the output) on top. So "above" means towards the root, and "below" means towards the inputs.
 
 **Presentations.** A *presentation* is a pair v = (h, p) ≠ (1, 1) of a formal action and a formal list at one cut. It denotes h ∘ p. It is *pure* if p = 1, *a list* if h = 1, and *mixed* otherwise.
 
 **Refinements.** Ref(v) is the set of trees obtained by cutting p into a tree T of pieces and letting letters of h slide down. In detail, a refinement is given by:
 - a tree T of non-unit pieces of p whose splice is p. A piece may be a constant (a);
-- for each piece u, the prefix c(u) of h that is still **above** u. It is monotone: c(u) ≤ c(u′) if u′ is below u. For the two-sided words this is a pair of prefixes;
+- for each piece u, the prefix c(u) of h that is still **above** u. It is monotone: c(u) ≤ c(u′) if u′ is below u. For the two-sided words, c(u) is the **outer** part of h on both sides, and the letters that have passed u are the inner ones. In reading order this is a prefix of the left word and a suffix of the right word;
 - a grouping of the letters between consecutive pieces, and between pieces and slots, into pure vertices. The last group above a piece may be joined to it, which gives a mixed vertex.
 
 The label of u is the piece of p, acted on by the letters that have passed it, that is, those of h after c(u). At an input all remaining letters are above it. Below a constant there is nothing, and letters that pass it only act on its entry.
@@ -123,7 +123,7 @@ For a mixed v let D(v) = {s ∈ Ref(v) : Φ(s) < Φ(v)}. It is closed downwards.
 
 *Proof.* Induction on Φ(v) = w(p)·|h|. Use Proposition 6 for 𝒞 = Ref(v), at the levels k = 1, …, Φ(v) − 1. A mixed vertex v′ of an element t at such a level has w(p′)·|h′| ≤ Φ(t) < Φ(v), so D(v′) is contractible by induction. Hence D(v) = F_{Φ(v)−1} is equivalent to F₀. The elements of F₀ are those in which every letter has passed every piece. They are the refinements of s₀ = p^h ∘ (h, …, h), so s₀ is the greatest element of F₀. (If p has no slots, s₀ = p^h.) As Φ(v) ≥ 1, F₀ ⊆ D(v). ∎
 
-*Proof of Theorem 3.* By Lemma 7 and Proposition 6 all inclusions F₀ ⊆ F₁ ⊆ … are equivalences, and 𝒟_q(ω) is their union. So N𝒟_q(ω) ≃ N(F₀). In F₀ no letter is above a list, so its objects are trees of lists and constants with stacks of pure vertices at the inputs. The normal form of ω, a reduced tree of lists with one action at each input, is a terminal object of F₀: from t there is exactly one morphism to it. It contracts each maximal connected set of lists of one cut, together with the constants (a) grafted into it, and each stack. If ω is the unit, F₀ is the empty tree. ∎
+*Proof of Theorem 3.* By Lemma 7 and Proposition 6 all inclusions F₀ ⊆ F₁ ⊆ … are equivalences, and 𝒟_q(ω) is their union. The chain is finite: ω has finitely many trees, because every label is positive, so Φ is bounded on 𝒟_q(ω). So N𝒟_q(ω) ≃ N(F₀). In F₀ no letter is above a list, so its objects are trees of lists and constants with stacks of pure vertices at the inputs. The normal form of ω, a reduced tree of lists with one action at each input, is a terminal object of F₀: from t there is exactly one morphism to it. It contracts each maximal connected set of lists of one cut, together with the constants (a) grafted into it, and each stack. If ω is the unit, F₀ is the empty tree. ∎
 
 **The finite check.** `tools/researcher-checks/whisker-distribution-resolution-2026-12-22/drops.py` builds Ref(v) from elementary refinements and D(v) from Φ, tests Lemma 4's inequality, and computes D(v). In all 65 cases with |h|·|p| ≤ 6 and |p| ≤ 4 (up to three letters, on one side or on both), D(v) reduces to a point by removing beat points, so it is contractible. The largest has 8,464 refinements. For h one letter and p = p₁ ∘ p₂ this is the pentagon, and D(v) is the path that remains when the face "h on top" is taken away.
 
@@ -147,7 +147,7 @@ These are the places that use the resolution.
 - **Follow-up of heads r6, §§2.3–2.4.** On strict points one prescribes the constant path at the strict value. This is compatible with every face, because by Lemma 1 all readouts of the pieces of a generator are equal in V_r after evaluation, and a unit acts as the identity. So the added strip there extends over K as it did over the earlier model. No other property of the resolution is used.
 - **The A, U part alone** (AU itself) does not use this note. The construction with Act removed is a second proof of AU §4 for the cuts i ≥ 1.
 
-**Consequence, once this note is checked.** Wide {A, U, D₀} is conservative over CaTT_G in every finite context and dimension, and HD → UV_∞D is a weak equivalence for every finite pure computad D, on the inputs listed in `reviews/semistrict-surface-heads-r6-response-check-2026-12-22.md` §2, with this note in place of the D₀ resolution.
+**Consequence.** Wide {A, U, D₀} is conservative over CaTT_G in every finite context and dimension, and HD → UV_∞D is a weak equivalence for every finite pure computad D, on the inputs listed in `reviews/semistrict-surface-heads-r6-response-check-2026-12-22.md` §2, with this note in place of the D₀ resolution.
 
 ## 7. What a check should test
 

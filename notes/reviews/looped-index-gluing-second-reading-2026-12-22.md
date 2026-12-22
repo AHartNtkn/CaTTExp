@@ -2,6 +2,8 @@
 
 *Thread "Extend classifiers and fibration colimits", 2026-12-22, ledger S66. Subject: `reviews/looped-index-gluing-check-2026-12-22.md` §4 (by "Check the strict inner interchange proof"), with `conservativity-reduction.md` §9, spec §5.4 (P, Π, Cone), Theorem HSS and the r6 follow-up §§1, 3.1, 5.1. Argument level, by hand.*
 
+> **Update 2026-12-22 (`reviews/looped-index-gluing-k-mark-2026-12-22.md`).** The gap of §2 is repaired. The first half of (K-mark) is proved. The second half is false for free k_r, and is replaced by an induction on the index that uses G1 for the smaller index.
+
 **Verdict.**
 - The idea is right, and step 3 is correct: contract the cone onto its apex by a cone over the cone, then cancel the invertible legs.
 - G1 holds for every admissible choice of the Π's, because only their 𝔉-images are used.

@@ -45,6 +45,8 @@ The **upstairs case** is correct: a loop formed over Cone(Q; c) is null there, a
 
 ## 4. The remaining case is harmless for Cone and Tr₁ [argued here, needs a second reading]
 
+> **Update 2026-12-22.** Steps 1 and 2 below do not cover nested composites (second reading, `reviews/looped-index-gluing-second-reading-2026-12-22.md` §2). They are replaced by Propositions 1 and 3 of `reviews/looped-index-gluing-k-mark-2026-12-22.md`. Step 3 stands.
+
 **Proposition G1.** Let Γ be a finite pure context without marks and u a term of Γ. In H Cone(Γ; c), any two parallel invertible cells y₀, y₁ whose iterated boundary starts at the value P(u), relative to its type, are joined by an invertible cell. So the space of invertible loops at P(u), with its type fixed, is contractible.
 
 *Proof.*

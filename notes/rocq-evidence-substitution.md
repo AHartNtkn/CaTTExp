@@ -63,10 +63,21 @@ The model's `piS` computes at intro evidence only; certificate evidence is folde
 
 The model is untyped and leaves out the mark judgment, derivation-level evidence and `check_ev`.
 
-## What changes in the kernel syntax
+## What changes in the kernel syntax (agreed with "Move the formalization to Rocq")
 
-- **(DES) and π heads.** Each takes an evidence argument at its consuming position.
-- **Substitution.** Substitution takes κ alongside σ. Either Sub entries carry κ, or κ is passed beside Sub; that is the kernel thread's choice.
-- **No `ev` node and no `evc`.** Neither is added: there is no ev node at non-consuming positions, and no comparison cell.
+R1 lands first, with no evidence in it. This design is added afterwards.
+
+- **κ sits beside the substitution, not inside its entries.** Substitution takes (σ, κ). The arguments stored in coh and in a former stay plain terms.
+- **Only consuming parameters get an evidence argument.** A former gets one only when its head declares a consuming parameter: (DES), πᵢ, or a proof-relevant slot.
+- **No new nodes.** There is no `ev` node and no `evc` node.
+
+## Encoding obligations (owner T1M)
+
+1. **A checker with certificates.** R1's `infer_kernel` decides typing from the term alone. A term that is well typed only because of an evidence step (a former whose inv premise is met by evidence, or a composite whose inv lift uses it) no longer contains the reason. So the checker takes a separate certificate: the derivation-level evidence for the mark premises.
+   - Soundness: whatever it accepts is derivable.
+   - Completeness: every derivation has a certificate that the checker accepts.
+   - The term-only checker is the special case with the empty certificate.
+2. **The substitution theorem for derivations with certificates.** From Δ ⊢ t : A with certificate c, and (σ, κ) : Γ → Δ with its certificates, conclude Γ ⊢ t[σ,κ] : A[σ,κ] with certificate c[σ,κ]. The mark premises that held by `!` over Δ become (S-sub) evidence read from κ.
+3. **Opaque definitions.** `Kernel/Definitions.v` proves that unfolding keeps types and marks. It must also keep certificates usable: a certificate for a term that mentions a definition gives a certificate for its unfolding.
 
 **Ledger:** S35. The Rocq encoding is owned by T1M, after R1.

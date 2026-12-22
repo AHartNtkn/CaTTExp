@@ -293,7 +293,7 @@ Some primitive formers state their universal property as lifts against a compari
 | BREP, Λ on cells (spec §9.3) | E : 𝒦(W, ∀Δ.Φ) → Cone(W) | Λc |
 | FULL (higher) (§6.8) | ι ∘ − onto Full_S(W), fully faithful | ⟨α⟩ |
 | SUB (higher) and (SUB-cons) (§6.9) | ι ∘ − onto Adm_J(W), mono | ⟨β⟩, ē |
-| DESC_{k+1} (§9.2), μ marking every positive-dimensional variable | R_μ | v |
+| DESC_{k+1} (§9.2), every marking μ | R_μ, mono (§11.2) | v |
 
 Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits (initial models, §6.3), and the localisation of §9.7, which is a pushout. Their lifting cells are Λ-terms, so (LAM-inv) covers them, with body-cell premises. They need no clause of their own. The clause is:
 
@@ -317,12 +317,12 @@ Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits
 - BREP and FULL satisfy (a): their rules give lifts at every cell, so in particular at invertible ones.
 - SUB satisfies (b) by (E_SUB) (§10.6).
 - DESC_{k+1} satisfies (a) when μ marks every positive-dimensional variable, because then there is no side condition on θ.
-- For partial μ, DESC lifts only cocartesian θ. Case (a) then also needs ψ and the later witness cells to meet that side condition. That is open (§11.2).
+- For partial μ, DESC lifts only cocartesian θ, so case (a) would need ψ and the later witness cells to be cocartesian. Case (b) needs no such thing: R_μ is mono at every μ (§11.2).
 
 **Reading the premise θ inv.**
 - **Y a hom of the kernel.** θ inv is the mark judgment, or evidence for it (§3.7).
 - **Y = Cone(W), or Diag(Γ, C).** θ is a tuple of components, and θ inv means every component is inv, comparison and naturality components included. This is step 2 of (LAM-inv)'s semantics (spec §3.3): Y is a lax limit of homs (for Diag, also Diag(Γ, C) ≃ 𝒦(⟦Γ⟧, C)), so a cell is invertible iff each of its images is, and in each lax cotensor iff its adjunct inverts every atom (Lemma L).
-- **Y = Desc^μ(Γ; γ), the full-μ case of DESC.** Y is a sub-(∞,ω)-category of such a lax limit, cut out by inv marks and the cocartesian structure. Its inclusion is mono, so it reflects invertibility by (b). The inverse of an invertible cell stays in it, because equivalences preserve cocartesian structure and inverses of inv cells are inv. So the componentwise reading holds there too.
+- **Y = Desc^μ(Γ; γ), at any μ.** Y is a sub-(∞,ω)-category of such a lax limit, cut out by inv marks and the cocartesian structure. Its inclusion is mono, so it reflects invertibility by (b). The inverse of an invertible cell stays in it, because equivalences preserve cocartesian structure and inverses of inv cells are inv. So the componentwise reading holds there too.
 
 **Evidence at premises.** The inv premises of FULL-uni (at ms ∋ inv), of (LAM-inv) and of (LIFT-inv) may be met by evidence, as SUB-uni's already are. This is sound because evidence is sound (§5), and these clauses are proved from the semantic reading of their premises only.
 
@@ -335,8 +335,55 @@ Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits
 - The componentwise reading is justified for Desc.
 - The Agda claims for (SUB-cons) are qualified.
 
-### 11.2 DESC at partial markings [open, owner T1M]
+### 11.2 DESC at partial markings [(i) proved here relative to the oriented-straightening citations of DESC's soundness and the cell-match assumption; independently checked, fixes applied. (ii) settled, positive, same assumptions; adopted as (DESC-cc); not needed on C5⁺'s path]
 
-When μ leaves a positive-dimensional variable unmarked, two questions are open. Neither is needed on C5⁺'s path (`kernel-soundness.md` §35).
-- (i) Is the DESC_{k+1} filler of an invertible cocartesian θ inv? That holds if the inverse of θ and the witness cells of case (a) are again cocartesian.
-- (ii) Are the mates of v inv when θ is only cocartesian?
+*Revised 2026-12-22. BREP-β in the gluing needs DESC's marks at a partial marking inside a binder body (`kernel-soundness.md` §36.1; `reviews/c5plus-brep-reduction-check-2026-12-22.md` item 1). An earlier prompt overclaimed an invertibility rule for descent over partially lax colimits. This section separates what holds from what does not follow.*
+
+**(i) The filler of an invertible θ is inv, at every μ.** Let θ be invertible, and cocartesian as DESC_{k+1} requires, and let v be its filler, with R_μ v ≅ θ. By case (b) of Proposition 11.1, v is invertible once R_μ : Fib(S) → Desc^μ(Γ; γ) is a monomorphism. R_μ is one, by the semantics on which DESC's soundness already rests (`kernel-soundness.md` §2.1 and §22.2; the verified lax-straightening answer, round 2, Q3; Gepner–Heine 2608.02592, Def. 3.3.6, Thms 1.8.1–1.8.2, Cor. 1.8.4):
+- **The equivalence.** Restriction to the pieces is an equivalence of (∞,ω)-categories Fib(S) ≃ Desc^μ_cc. Here Desc^μ_cc is the sub-(∞,ω)-category of descent data whose cells at every level are cocartesian: their components are cocartesian functors, and their comparison cells along the unmarked variables are invertible.
+- **The inclusion.** R_μ is this equivalence followed by the inclusion Desc^μ_cc ⊂ Desc^μ. The inclusion is cut out by replete conditions on cells, so it is (−1)-truncated on every Map(D^ℓ, −), i.e. mono.
+
+*Assumed, as for DESC's own soundness row:* the kernel's componentwise k-cells of Fib(S) and of Desc^μ are the higher cells of the cited mapping objects, oriented as μ prescribes. Spec §9.2 lists that match as open at all degrees; the all-degree test is a sketch. *(An earlier draft argued monicity by "the first factor of a mono is mono", which is false for ∞-categories; the route above avoids it.)*
+
+Case (b) needs neither θ⁻¹ nor any witness cell to be cocartesian. So the clause holds at every μ: **θ inv ⟹ v inv**. The componentwise reading of θ inv in Desc^μ is as above: the inclusion reflects invertibility, and Desc^μ is closed under inverses (§11.1).
+
+**Its components.** Once v is inv, each of its components is inv. That includes its components on ℓ^♮, the unit, ε^♮ and the CF-hom data, which are the rule's "mates". This is the componentwise reading again. Syntactically it is (INV-fac) wherever a component is formed as a Gray cell with the inv factor v. If the kernel names a component by a separate head, that head needs the clause "v inv ⟹ component inv", which is sound by the same reading. That is to be checked against how the DESC heads are encoded.
+
+**Route (B) needs only (i).** The induction of `reviews/c5plus-gluing-fourth-reading-2026-12-22.md` §3.1 proves two things:
+- the vertex components of an inv t are in D;
+- the transition cells of every t^J are in D, including fillers v of a θ that is cocartesian but not invertible.
+
+For the second, the transition cell of v^J at an arrow of J is a DESC lift, by pointwise DESC (`kernel-soundness.md` §18.3), of the transition cell of θ^J. That cell is in D by the induction hypothesis, so (i) applies to it. (ii) is not used. *Assumed earlier:* the translation of the DESC filler heads realises their transitions as such lifts. §11.3 shows that t^J can be defined so (sketch, same ingredients as glue's transitions).
+
+**(ii) Mates at a θ that is cocartesian but not invertible [settled 2026-12-22, positive, relative to the same citations and cell match; independently checked, `reviews/desc-partial-marking-check-2026-12-22.md` §3; adopted as (DESC-cc), spec §9.2].** Is v then cocartesian, meaning its naturality cells at ℓ^♮ are inv? Yes, with the filler interpreted as follows.
+- **The interpretation.** DESC_{k+1}'s side condition (at a partial μ) puts θ in Desc^μ_cc. Interpret the filler as v := E⁻¹(θ), with E : Fib(S) ≃ Desc^μ_cc the equivalence of (i). Then R_μ v ≅ θ, as the rule requires. The filler is a named head, so this choice is ours.
+- **The mates.** v is a cell of Fib(S), read componentwise. Its component on ℓ^♮ is typed into the marked cotensor (spec §9.2), so its 1-cell components there are pseudo squares and its naturality cells at ℓ^♮ are inv. The same holds at every level of the CF-hom tower, by the all-degree reading of spec §9.2. Equivalently: a map of cocartesian fibrations over S preserves cocartesian lifts.
+- **Scope.** At the full μ, DESC_{k+1} has no cocartesian side condition, and θ, v may be any maps over S. There the clause needs "θ cocartesian" as an extra premise, and without it the clause is false. v itself is not inv unless θ is (the reflection argument above).
+- **Why the earlier worry did not apply.** The review checks the unmarked-arrow case directly. Conjugating θ's comparison c gives the inverse's comparison in the wrong direction, so c itself must be inv. It is, both as a component of θ and by the side condition. So "θ inv" in (i) must be read as including its comparison cells, as above.
+
+Uses: not on C5⁺'s path. It does serve the surface conservativity argument (`reviews/r222-further-steps-check-2026-12-22.md` §4), which needs DESC's action on an inv cylinder of descent data. That case is (i), not (ii).
+
+### 11.3 The DESC fillers' transitions in route (B) [sketch, 2026-12-22, T1M; not yet independently checked]
+
+Route (B) assumed that, in the span translation t^J (`kernel-soundness.md` §32, DESC item), the transition cells of a filler v^J are DESC lifts of θ^J's transition cells (§11.2, "Assumed"). That assumption is not about an existing encoding. t^J is defined in `kernel-soundness.md`, and no Agda encodes it. So the question is whether t^J *can* be defined so that it holds. It can, using only ingredients the DESC item of §32 already uses for glue's transitions.
+
+**Setting.** The base S_r := colim^μ γ_r at each vertex r, and a transition σ : S_r → S_{r′}. u^J and u′^J are k-cells of Fib(S^J), translated already. Their transitions are cells ψ_u : u_r → σ*u_{r′} and ψ_{u′} : u′_r → σ*u′_{r′}, which are DESC lifts by the induction. θ^J is an evidenced J-point of the cell type R_μ u → R_μ u′ in Desc^μ, with transition cells θ_τ in D.
+
+**Definition.** At r, v_r := the DESC_{k+1} filler of θ_r. The transition cell v_τ is the DESC_{k+2} filler, over S_r, of the cell
+
+  ϑ_τ : R_μ(ψ_u ; σ*v_{r′}) → R_μ(v_r ; ψ_{u′}),
+
+which is θ_τ conjugated by the following cells:
+- the restriction cells R_μ v_r ≅ θ_r and R_μ v_{r′} ≅ θ_{r′} of DESC_{k+1}, which are inv;
+- R_μ ψ ≅ (the transition of R_μ u^J), which holds by the induction;
+- the base-change comparison R_μ σ* ≅ σ* R_μ. It is inv, by pullback pasting: restriction along a leg of S_r followed by σ agrees with the leg of S_{r′} up to γ's transition cells, which are inv by (B2). This is the same comparison the DESC item of §32 uses for glue_r → σ*glue_{r′} ("DESC's restriction cells, which are inv").
+
+The two sides are parallel (k+1)-cells of Fib(S_r), so DESC_{k+2} applies.
+
+**Its side condition at a partial μ.** ϑ_τ must be cocartesian. θ_τ is in D, and an inv cell is cocartesian (§11.2 (ii), review §1: its components are equivalences and its comparisons inv). The conjugating cells are inv. So ϑ_τ is inv, and hence cocartesian. If θ_τ were only cocartesian, it would still be cocartesian after conjugation by inv cells, because Desc^μ_cc is replete.
+
+**In D.** ϑ_τ is inv, since D is closed under conjugation (`reviews/c5plus-gluing-third-reading-2026-12-22.md` §2). So v_τ is inv by (i), and v_τ ∈ D. This is the step §11.2 "Route (B)" needs. The same scheme, one level up, gives the higher transition data (squares at composites in J): each is a DESC_{k+j} lift of the corresponding cell of θ^J, conjugated by inv cells.
+
+**Strict stability.** t^J must commute strictly with substitution (`kernel-soundness.md` §32.1). The definition uses only the named filler heads applied to translated arguments, and the conjugating cells are fixed composites of named heads. So substituting into θ commutes with the clause, as for glue. The definition does not choose any filler up to equivalence.
+
+**What this leaves.** The base-change comparison is used here just as in the glue item, so this adds no new input. The sketch is owed an independent check. The owner of t^J ("Prove the whole kernel sound") is to adopt this clause in §32's DESC item.

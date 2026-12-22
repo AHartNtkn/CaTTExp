@@ -201,6 +201,7 @@ import CaTTExp.Schemes.Evidence
 import CaTTExp.Schemes.EvidenceProj
 import CaTTExp.Schemes.EvidenceMutual
 import CaTTExp.Schemes.EvidenceCert
+import CaTTExp.Schemes.MarksGTower
 import CaTTExp.Gray.MarksSubst
 import CaTTExp.GrayDuality
 import CaTTExp.Surface.SemistrictCounterexampleA
@@ -350,6 +351,8 @@ import CaTTExp.Lim.ConeCells
 import CaTTExp.Binder.HeadMark
 import CaTTExp.Binder.LamInvMark
 import CaTTExp.Binder.LamInvMarkExamples
+import CaTTExp.Binder.LiftInvMark
+import CaTTExp.Binder.LiftInvMarkExamples
 import CaTTExp.Binder.LamInvSound
 import CaTTExp.Binder.FreeModelMark
 import CaTTExp.Binder.UniMark

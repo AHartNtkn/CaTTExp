@@ -165,6 +165,16 @@ Both readings rest on the model structure on marked algebras used in `reviews/br
 
 **What it depends on.** Lemma G, §3.5 with apex naturality, (C1) for the heads in the types of Δ and in θ, and BREP's own rules. It does not depend on (N_Δ) or on (F2).
 
+**(F1) and (F2) for changes of Δ (2026-12-22) [sketch, checked: the chains are right; add the link from cylinders to (s, R), (C2′), and the corrected coherence reason, `reviews/r222-further-steps-check-2026-12-22.md` §3].**
+- *(F1).* Take changes (s, R) : Δ₂ → Δ₁ and (s′, R′) : Δ₃ → Δ₂. Their composite is (s ∘ s′, R′ ∘ R[s′]). It is again of conjugation type, and R′ ∘ R[s′] is natural in W, stable under substitution and essentially bijective. For a model t of Δ₃, this chain joins π_t ∘ c_{s′,R′} ∘ c_{s,R} to π_t ∘ c_{s∘s′, R′∘R[s′]}:
+
+  π_t ∘ c_{s′,R′} ∘ c_{s,R} ~ R′[t](π_{s′∘t}) ∘ c_{s,R} ~ R′[t](π_{s′∘t} ∘ c_{s,R}) ~ R′[t](R[s′∘t](π_{s∘s′∘t})) ~ π_t ∘ c_{s∘s′, R′∘R[s′]}.
+
+  The steps use BREP-β for c′, naturality of R′ in the apex, BREP-β for c, and BREP-β for the composite. At the generic model, BREP-η and Λ on cells then give an `inv` cell between the two maps.
+- *(F2).* A cell between changes (s, R) ⇒ (s₁, R₁) consists of an `inv` strong model morphism m : s ⇒ s₁ and an `inv` modification R ⇒ R₁ over the cone action of m. Together with BREP-cone along m, it gives an `inv` cell R π_s ⇒ R₁ π_{s₁}. Λ on cells (W ⊗ D¹ for W) turns this into c_{s,R} ⇒ c_{s₁,R₁}. Higher cells are the same with W ⊗ Dᵏ.
+- *Coherence.* In mapping-space form, BREP's universal property says that maps W → ∀Δ.Φ are equivalent to cones at the generic model, by Λ with β and η, at every level. All comparisons above are chosen in such mapping spaces, between maps whose cones are joined by `inv` cells. So the space of choices is contractible, and the associativity, unit and higher coherences of (C3)–(C5) follow as in §4.3.
+- *Uses.* BREP's rules, §3.5's T (for R), Lemma 1 (sections), and stability of the R's under substitution. It does not use (N_Δ).
+
 **(N_Δ), for the record (review §4).** It is proved from BREP-β and BREP-cone for cones out of an object over Γ. It is also proved for κ : S → S′ when S and S′ satisfy the target condition, via the bound context Δ, w : Y → S(X). For other sources (coproducts, X ⊗ X), it would need a span translation of every head. Nothing in S66 needs it.
 
 **Agda.** `CaTTExp.Surface.BREPBoundContext` (`--safe`, no postulates) checks Lemma 2's chain from BREP's rules taken as an interface, 1-truncated: c′ ∘ c ~ 1. It also checks the conclusion, that two left inverses in a row give an inverse. Lemma 1, the essential bijectivity of R, and the fact that c′ is again of the form c_{s,R} are hypotheses. Independent honesty review passed (PR 1284).
@@ -280,7 +290,9 @@ Round 3's §6 (`conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md`)
 - the fit of squares by (F1), (F2) and their higher forms (§§4.2–4.3).
 The steps not yet available are (F1) and (F2) for changes of Δ (§3.6), the higher forms over Desc^μ, and the induction itself. The round-4 prompt asks for this lemma, or for conservativity directly, over exactly the kernel's signature or the largest class of formers that contains it.
 
-### 4.5 Toward condition 3: induction on label normal forms (2026-12-22) [plan with sketched steps, unchecked]
+### 4.5 Toward condition 3: induction on label normal forms (2026-12-22) [checked: fails for these labels; see §4.6]
+
+> **Check (2026-12-22, `reviews/r222-further-steps-check-2026-12-22.md`).** Condition 3 is false for the semantic labels, and for any labels satisfying condition 1. With α : 1_f ⇒ 1_f, the self-braiding of α is a raw loop with identity label, and no cell joins it to the identity (Hopf element of π₃(S²)). R222 needs p ≈ q, not equal image. The labels have to be finer. Also: removing collapsed action cells needs (C3) and (C4), and DESC's action is not derivably `inv` at a partial μ. Conservativity itself is not refuted.
 
 Condition 3 asks for a marked raw comparison of identity label between any two literally parallel raw terms p, q with p ~ q in L_G.
 
@@ -307,6 +319,57 @@ Condition 3 asks for a marked raw comparison of identity label between any two l
 - The open ingredients are (N1), the union being confluent, and the strong form of (H0) in (N2).
 
 These are what the round-4 prompt asks for in a different form. If they hold, condition 3 follows for the kernel.
+
+**Update (2026-12-22): (N1) without confluence, and the strong form of (H0) [sketch, unchecked].**
+- *Semantic labels instead of a rewriting system.* Define the label of a term as its image in a free Gray-enriched computad. Build it by induction on dimension.
+  - The generators are the variables of the context and the **atoms**.
+  - An atom is a head, destructor or binder application, identified by its head and the labels of its arguments and bodies.
+  - The action cell of a former at a cylinder whose cells all have identity label is sent to the identity on the label of h[ι⁰C].
+  - A pure term goes to its image in the free Gray-enriched category on these generators.
+
+  This is an equivalence by construction, so no confluence is needed. It is a congruence and stable under substitution, because evaluation in a free Gray-enriched category is functorial. It contains A, U and D₀, since whiskering by a 1-cell is a strict functor of homs. It identifies pure expressions on trees with equal 𝔉-image. On the strong-Steiner contexts used for Cone and Desc^μ it agrees with L_G, because the chosen cells have their canonical images there (§4.4). So these labels can replace L_G in conditions 1–3. The rewriting check of (N1) is then needed only for a decision procedure, not for the proof.
+- *The strong form of (H0) for {A, U}.* R222 (`conjectures/answered/semistrict-surface-conservativity-2026-11-24.md`, Response 222) returns a raw inhabitant k of p → q by prescribed-boundary lifting of the surface value. For p ~ q that value is the converted identity, so k has identity image in 𝔉 of the context, with atoms abstracted as variables.
+  - *Corrected after the check (`reviews/r222-labels-strong-h0-2026-12-22.md`, F1–F4).* The homs of a free Gray-enriched category on a computad are free strict ω-categories (Ara–Lucas 2020), and a cell there is an identity iff its top generator content is zero. Content is additive under composition. So in a composite with identity image, every **top-dimensional** factor has zero content. This does not hold for whiskers: 1_α ∗₀ g is an identity for any g.
+  - *"Identity image ⇒ `inv`", by induction on size.* In the coherence case this is (COH-inv). In the operation case, for example an interchanger with an identity argument, each top factor g[γ] has zero content, by additivity. On Gray atoms content is multiplicative, so some positive-dimensional factor has zero content. That factor is `inv` by induction, so (INV-fac) and then (OP-inv) apply. Collapsed action cells are `inv` by (C1). Whiskering preserves `inv`. So k is `inv`.
+  - *Label.* The label is the image by definition, so k has identity label without further argument.
+  - *Collapsed action cells first (F3).* R222 treats atoms as generators, but the labels collapse action cells at identity-label cylinders. So before (N2) applies R222, each collapsed action cell in p and q is replaced by an identity, through the (C2′) cell of its former. That needs (C2′) for DES (§3.4), BREP (§§3.5, 4.3), and DESC, FULL and SUB. For the last three, (C2′) is the reflexivity case of the contractibility arguments in "Further steps" below: the action at the reflexivity cylinder and the identity are both maps whose composite with ι, or whose restriction R_μ, is joined to the same map, so ε/η or the essential injectivity of R_μ joins them by an `inv` cell.
+
+  So (N2) holds for {A, U} in every finite context. For D₀: the wide {A, U, D₀} argument (`reviews/whisker-distribution-wide-2026-12-22.md`) is the AU construction of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md` with one factor changed. AU also returns by lifting at prescribed faces, cell by cell, with the strict value preserved (review §§2–3: "its lifting step … applies cell by cell"). So the positivity argument applies unchanged, and (N2) holds for {A, U, D₀} at the same sketch level as that review.
+- *What remains for condition 3.* Steps (N3)–(N5) with these labels:
+  - the actions of DESC, FULL and SUB, from their universal properties;
+  - (F1) and (F2) for changes of Δ;
+  - the check that the naturality cells of (N4), taken at cylinders of identity label, have identity label. They do if the reflexivity substitution sends N's image to an identity, which is the (C2′) statement for coherences.
+
+**Further steps (2026-12-22) [sketch, unchecked].**
+- *Naturality cells at identity-label cylinders.* N(w; C), for a pure word w over a pasting context Q, is a coherence over Cyl(Q). Its label at C is its 𝔉-image in Cyl(Q), pushed along the strict functor that sends each cylinder cell to the identity, because C's cells have identity label. That image is a cell from the label of w to itself in 𝔉(Q). Q is a pasting context, so its homs are loop-free Steiner, and an endo-cell there is an identity. Substitution then carries this to the actual context. So (N4)'s cells have identity label.
+- *FULL's and SUB's actions.* These are given by the universal property, as for BREP.
+  - For an `inv` cylinder L̃ : L⁰ → L¹ with bodies c⁰, c¹ joined by a body change, the action on Full is ⟨ι ; L̃⟩. Its premise c¹(w ; ι ; L̃) is `inv`, by transport of the mark along the body change, which (C1) makes `inv`.
+  - Coherence: two choices are compared by ε and η, which are `inv`, and the higher clauses (ι full on cells, in horn form) give the comparisons in every dimension.
+  - SUB is the same with ⟨–⟩ at Sub. Its premise is transported cell by cell, since whiskering by `inv` cells preserves `inv`.
+  - Contractibility of the choices is the universal property itself: maps into Full or Sub with a fixed composite with ι form a contractible space, because ι is a monomorphism up to `inv` cells, being full on cells and wide respectively.
+- *DESC's actions.* For a cylinder of descent data e⁰ ⇒ e¹, the action is the lift v : glue(e⁰) → glue(e¹) over S given by DESC_{k+1} at θ := the transported comparison R glue(e⁰) ≅ e⁰ ⇒ e¹ ≅ R glue(e¹). Coherence: R_μ is an equivalence on the relevant data (DESC_{k+1} at every k gives essential surjectivity and injectivity on cells). So any two lifts with the same restriction are joined by an `inv` cell, and so on upwards. This is the same mapping-space argument as §4.3, with R_μ in place of the retraction r. When μ leaves a variable unmarked, the cocartesian condition on θ is a mark condition, and it is met because transport preserves cocartesian lifts.
+- Left for condition 3: (F1) and (F2) for changes of Δ (§3.6), and an independent check of all of §4.5.
+
+### 4.6 No plain labelling works; the route left (2026-12-22, after the check) [argued]
+
+> **Check (`reviews/semistrict-surface-heads-r5-prompt-2026-12-22.md` §3).** The two obstructions exclude the image labels and ≈, not every labelling between them. A candidate is given there, so the label route is not closed.
+
+*Thread "Settle what the surface may identify", after `reviews/r222-further-steps-check-2026-12-22.md` (PR 1526).*
+
+**The braiding loop is not a counterexample.** ℓ lives in the context (X, C : ⋆, f : X → C, α : 1_f ⇒ 1_f) and uses no heads. (H0) holds for head-free terms in every finite context (R222 for {A, U}, the AU construction for D₀). So T_≈ inhabits no head-free type over that context that T does not, and in particular no type that only a contraction of ℓ would inhabit. Directly: ≈ does not contain interchange inside a hom, so ℓ ≈ coh_I[σ] at most, where coh_I is the interchange coherence, and coh_I[σ] ≉ 1. A counterexample in 𝒦 would have to use a congruence step inside a head or a binder body. None is known.
+
+**The criterion is squeezed from both sides.** Item 5 of the r4 prompt asks for a *plain* labelling: an equivalence on raw expressions, stable under substitution.
+- *Too coarse.* If the labels identify pure expressions on pasting contexts with equal 𝔉-image, then ℓ ~ 1 and condition 3 fails (the check, §1).
+- *Too fine.* If the labels are ≈ itself, condition 3 is exactly relative coherence EL with `inv` comparisons. EL fails already on a point when A or U is present (`conjectures/answered/semistrict-surface-conservativity-2026-11-24.md`, Response 43: EL_S(k; X) holds iff surface-equal raw-parallel raw k-terms are literally equal). The obstruction is a ≈-invariant that records the literal arguments of every marked unary disc head.
+- The check's suggested repair, "≈ for the pure part", therefore also fails condition 3. On a tree it needs KC with t′ ≈ t, which by Theorem C of `surface-conservativity.md` implies EL, which fails.
+
+Labels between these two would have to identify the comparisons that Response 43 distinguishes, while keeping ℓ apart from 1. Both kinds are composites of substitution instances of tree coherences with identity image. A stable plain labelling sees only that, so I see no candidate.
+
+**What does work is proof-relevant.** R222 does not label. It lifts the surface value at prescribed faces cell by cell, and carries the comparison cell with each step. In that form ℓ is harmless. ℓ relates A ; B to itself only over the boundary comparison ℓ, not over the identity, and nothing asks for a cell ℓ → 1. Response 43 is harmless too, because no comparison is asked to be ≈ 1. So the open statement is: **extend R222's lifting with prescribed faces, as a proof-relevant induction carrying comparison cells, to every former of 𝒦.** The ingredients already in place are the actions with (C1)–(C5) where established (§§3.4–4.3), the cancellation lemma (r4 response §§3–4, both sides at every cut, `reviews/r222-further-steps-check-2026-12-22.md` §5), and the (C2′) table of that check's §4.
+
+**DESC at a partial μ: settled.** The action on an `inv` cylinder θ is derivably `inv` at every μ. This is the R_μ instance of (LIFT-inv) (spec §9.2, `marks-soundness.md` §11.2 (i)), which goes through R_μ being mono, so no tower arises. (DESC-cc) gives the mates at a cocartesian θ that is not invertible.
+
+**Decision.** This is not clearly progressing in house: the label route is closed, and the lifting route for binders with computed shapes is the whole open problem. Under rule 12 it goes to the outbox as round 5. The prompt asks for the general theorem, lists ℓ and Response 43 as known obstructions to plain labels, has no sorts over bases, and states the non-degeneracy tests. In house, the items of the check's §6 continue: removing action cells with (C3) and (C4); DES's composite action; the three additions to §3.6 and the change of Θ; the FULL and SUB reasons; DESC for changes of γ. Their use is now in the proof-relevant induction, not in condition 3.
 
 ## 5. Agda and its review
 

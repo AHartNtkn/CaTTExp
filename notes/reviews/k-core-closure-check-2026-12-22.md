@@ -62,6 +62,8 @@
 
 ## 3. A proof for k = 2 without words [sketch]
 
+> **Checked 2026-12-22 (`k-core-closure-k2-check-and-rel-2026-12-22.md`): correct, with a fix in step 4** (the body of the FULL must be formed with a pullback). What closure needs of (REL) is reduced there to the absolute (k − 1)-core.
+
 Let h pass H₂ on A, B and C. Let s : U → S be any map with U grpd_1. Write Λ := h*L_Z(h s), the cocartesian fibration over S with fibre Hom_Z(h s, h x).
 
 1. *The pieces.* Let K_A := h s ↓^♮ h_A be the marked comma, with pseudo fillers. It is a marked limit. Its fibre at a is Core(Hom_Z(h s, h a)).

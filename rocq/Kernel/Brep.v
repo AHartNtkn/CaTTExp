@@ -146,6 +146,8 @@ Definition leg_at E ms q i s : Tm K := former (brep (mk_brep b_leg 0 q i)) (d_ct
      sorts, read off r°'s type. That is spec §9.3's r° : r ▹ T(!) ≅ β with
      β := a° ∗ β♭ ∗ b°⁻¹, written as a square so that no inverse is needed;
      a° and b° are inv, so the two give equivalent categories of models.
+     β♭ is a term over the parameters only (the spec allows β over earlier
+     entries); its type is checked by the context premise, not here.
    Marks (the §9.3 mark table, "its base part must carry the same mark"):
    inv on a cell into an unbased sort (its base part is a cell of ⊤) and on a
    companion (its base part is a unit cell, inv); inv on an operation whose

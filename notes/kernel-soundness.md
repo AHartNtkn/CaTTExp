@@ -451,3 +451,22 @@ Item (a) is promising. Since the kernel has no β/η, N⟦Θ⟧ may be the free 
 *Proviso (to check).* Step 2 needs the single-hom heads of L to be *exactly* t's image, bijectively. If L had two distinct heads in a hom over the same CaTT coherence, or a single-hom head not in t's image, freeness would fail. The project's statement that "L-terms in the single hom are CaTT terms" (review §7) suggests the bijection, but it has to be checked against the two-tier side condition. That is the one point to verify.
 
 **Consequence.** Route (G2) no longer stalls on (U). C5⁺ reduces to two things: the proviso, and step 2, interpreting every former in the glued category Gl = 𝒱 ↓ 𝓛N. Step 2 is [sketch] above. The outbox prompt is updated to match: its cofibrancy subquestion is now marked as believed known, and it asks only about the glued interpretation.
+
+### 23.2 Step 2 made precise: what the glued model needs [sketch]
+
+**Strictness.** Postcomposition on 𝓕(⊤, X) is not strictly functorial, because (f ∘ g) ∘ h and f ∘ (g ∘ h) are different terms. So glue along **contexts**, not objects: NΓ := the closed substitutions ⊤ ⊢ σ : Γ. Context maps act by substitution, which is strict. NΓ is a CaTT model in the evident way, and §23.1 applies to it componentwise: NΓ is free on the neutral closed substitutions. The glued model's contexts are triples (Γ, S ∈ 𝒱, s : S → 𝓛NΓ), and a type over one is a syntactic type A over Γ with a family P → S ×_{𝓛NΓ} 𝓛N(Γ.A). This is the Kapulkin–Sattler / Shulman shape.
+
+**Lexness of 𝓛N, up to equivalence.** Context extension in the glued model needs 𝓛N(Γ.A) → 𝓛NΓ to be a fibration in 𝒱 (in the presentation), and substitution needs 𝓛N to preserve the pullbacks N(Γ′.A[τ]) = NΓ′ ×_{NΓ} N(Γ.A) up to equivalence. N preserves them strictly, since they hold by definition. For 𝓛, use (U) at cofibrant models (§23.1) and the fact that S₀ preserves limits and reflects equivalences between fibrant objects. Then 𝓛 preserves such a pullback up to equivalence, provided the strict pullback of CaTT models is a *homotopy* pullback. That holds if N(Γ.A) → NΓ is an FHM fibration, i.e. lifts invertible cells.
+- For A = ⋆, it lifts trivially.
+- For a cell type A = (u →_X v), it lifts by transport: given an invertible σ ≅ σ′ and a : u[σ] → v[σ], conjugate a by the induced equivalences u[σ] ≃ u[σ′] and v[σ] ≃ v[σ′].
+Only invertible cells need lifting, so directedness does not obstruct this. **[sketch]**
+
+**Formers in the glued model**, given the above. Each former is interpreted on the syntactic side by itself and on the 𝒱 side as in Theorem K, *over* the image of the syntactic one.
+- Limits, FULL and SUB: componentwise, since 𝓛N is lex up to equivalence.
+- Colimits: componentwise, with the comparison map.
+- INIT: the initial Δ-model in 𝒱 over 𝓛N(μΔ), i.e. INIT over a base.
+- DESC: componentwise, using DESC-univ in 𝒱 and lexness of 𝓛N on fibrations.
+- BREP-β: Theorem R run in the glued model's cube diagrams.
+Each needs checking against its universal property *in the glued model*. In Shulman's homotopy canonicity this step is routine for Π, Σ and Id, and the new cases here are INIT over a base and DESC.
+
+**Summary of C5⁺'s status.** It reduces to §23.1's proviso (L's single-hom heads are t's image), lexness of 𝓛N up to equivalence (sketched above), and the former-by-former glued clauses. All are [sketch]. The outbox prompt stays as drafted, pending its check, as a backstop under standard 12.

@@ -763,3 +763,65 @@ The syntactic component of a factorisation is the term the rule returns, so its 
 - input (i) and gap marks: with chapter 8 (S40).
 
 **§33 item 3 closed (2026-12-22).** Spec §9.2's (LOC-fib) now states functoriality (PR 1460; `universe-classifiers-higher.md` §14.8). For a map f : G → G′ of Fib(C) with f ∘ w ≅ w′ ∘ g, Loc(f) is a map of Fib(C) that preserves distinguished cells at every level. This is sound because Theorem LOC is natural in F. So L_r → L_{r′} is a map of fibrations with mates in D, and (LOC-fib) translates. Theorem K's row 23 now includes the functoriality line.
+
+## 34. Researcher response to homotopy-canonicity-free-objects (2026-12-22): fold-in, before the checks
+
+The response is `conjectures/outbox/homotopy-canonicity-free-objects-analysis.md`, with its companion `-fibrations.md`. The independent checks are split three ways: §§1–3 and 6, §4, and §5 with §7 and the companion. **Nothing below is checked yet.** E11 stays open and the prompt stays in the outbox until the verdicts are in.
+
+**Claim.** e_Θ is an ω-weak equivalence for formers 1–6 with the finite, unsaturated marks, and also for 1–3. The method is gluing along G = 𝓔(⊤, –) **over specified syntactic data**:
+- each downstairs input carries its actual derivation, and each downstairs output is the term the rule returns;
+- upstairs, the construction supplies a relative solution over that term.
+
+This is the same comma Gl as §24 and the same strict pullback as §§26–27, with (B4) in the relative form of §33.1. The response never asks a syntactic limit, Full or Sub to be a semantic one; §7 shows that would fail. No mark is manufactured from a tower (§6.2). As a corollary (§6.3), the saturated kernel is conservative up to equivalence on global cells of ⟦Θ⟧, by two-out-of-three. This answers (1b) without giving decidability or reflection of `inv`.
+
+### 34.1 Coverage of the kernel, rule by rule
+
+| Kernel rule | Response clause | Covered? |
+|---|---|---|
+| CaTT core, coh, substitution, (HR) | §1, §6.1 | yes |
+| ⟦Θ⟧ (chapter 7) | §2 (free objects) | yes |
+| ⊗, ⊤, residuals \ and / (chapter 8) | §2, (2) | **only given coherent biclosed structure.** That is input (i), the slot-law coherence from S40. The response says that deriving it from separate slot cells is "a different problem" |
+| Gap marks mix(A\|W), A\ᵐC (chapter 8) | — | **no**; with input (i) |
+| Marked limits and colimits, every marking (chapter 6) | §3, (3)–(4) | yes |
+| FULL, SUB (chapter 3, §6.9) | §3, (5) | yes for `inv`. Any replete reading works the same way, since the test in 𝒱 is a union of components. So `ps`, `grpd_k`, `linv_p` and `trunc n` are covered. Non-replete user schemes are not |
+| INIT, strong level (§9.3) | §4, (6)–(8) | **partly.** The response's sources are X, parameters, ⊗, × and finite colimits. Spec §9.3 also allows finite limits and cotensors by fixed objects in sources. A cotensor source needs a_M : [P_A, GM] → G[A, M], which is the wrong direction (as the response notes for A\X). A marked-limit source has the same problem. Products and unmarked limits pass, since G preserves them |
+| INIT's lax-level clause ((higher), INIT-lax under (PW)) | — | **no.** The response uses strong maps only and declines to infer directed transformations from (8) |
+| DESC₀, DESC_{k+1} at cocartesian θ, DESC-univ (pseudo) | §5 and the companion | yes. Its reading of 5 matches spec §9.2: universality only for pseudo colimits, and maps strong at partial μ. §7's lax counterexample matches the spec's |
+| DESC-tr, ‖–‖_n | through §4 and §5 | yes, for the parts §4 covers |
+| (LOC-fib) with its functoriality line | — | **not stated.** L is a pushout, so it is a colimit, covered by (4). Base change of the marking is a pullback along a fibration, covered by the companion's (1). So I expect it to pass. Written below as an in-house item |
+| Closed binders and BREP (raw Λ with a computation cell per body) | — | **no.** The response excludes this explicitly |
+| DES, DES-inv, (INV-clock), evidence forms (`conj`, `can`) | §6.2 | yes |
+| 𝒱 = ∞Cat^coind, DESC transfer | the setting (V coinductively complete) | yes |
+
+### 34.2 Does it replace the span translation?
+
+**For every row it covers, yes.**
+- Route (B) and Theorem R over the syntax were needed only because §§26–28 used the relational interpretation at the apex of spans. That use came from INIT's displayed initiality and from the BREP-β matching lemma (§28 item 2).
+- The response's INIT avoids any apex. The map downstairs already exists, and the displayed problem (8) is a fibre between mapping spaces out of U₀ = μ_{Δ_P}, which is initial **in 𝒱**. No new model is passed to syntactic recursion.
+- So for those rows nothing is interpreted at a new apex, no translation is needed, and neither (FULL-inv) nor (DESC-inv) is used.
+
+**For BREP, not yet decided.** The response does not cover raw binders. The span translation remains this thread's route for BREP-β in Gl. The direct alternative is to transpose a glued body using Gl's residual (§2, (2)), with BREP in 𝒱 for the upstairs part. That works only if the upstairs part of a glued body is natural in the bound glued model. Parametricity supplied exactly that naturality, so the alternative may just move the problem. This is the open in-house question for the BREP row (owned here).
+
+**The two mark clauses.** They are sound. They are needed only if the BREP row keeps the span translation. Until that is settled, they are not on C5⁺'s critical path for any other row. "Settle the kernel mark judgment" has been told.
+
+### 34.3 The strictification (§6.1)
+
+The response's strictification agrees with §§26–27:
+- C is the closed syntax with only the core remembered. It is computad-cofibrant, with one generator per closed cell whose head is not a core operation, and there are no conversion equations.
+- u : C → Sing(Y) is the strict unit (r5, Known (X)).
+- Z → Y is a fibration presenting the comma projection, and M is the strict pullback (12).
+- Relative choices are literal lifts. Mapping a realised globe boundary into a Reedy-fibrant frame Z_• → Y_• is a Kan fibration.
+- Choices are made once per tuple of actual inputs. That gives the substitution law by induction, under binders too.
+
+It is more economical than §26.3 in one respect. §26.3 chose the former structure on S_L(Y_𝓕) as the image of the syntactic one. The response needs no such choice, because the syntactic projection of a term at σ is literally its instance at σ. This also dissolves the (B4) package question, as §33.1 already restated it.
+
+One point to watch is "Choose once at each tuple … a body over a point variable is evaluated on extensions of that tuple". That sentence is where binders interact with the strictification, so it belongs to the BREP row above.
+
+### 34.4 What C5⁺ needs beyond the response, owners
+
+1. **Input (i):** coherent biclosed structure from the slot laws, and gap marks. Owner: S40 ("Settle chapter 8's multimap judgment").
+2. **INIT sources with cotensors and marked limits.** Either show a_M exists for them, or restrict C5⁺'s INIT to the response's grammar and check whether any kernel use needs the larger one. Owner: this thread.
+3. **INIT's lax-level clause** in Gl: a lax analogue of (8) under (PW). Owner: this thread.
+4. **(LOC-fib)** in Gl by (4) and the companion's (1). Owner: this thread.
+5. **BREP / closed binders** in Gl: span translation (§§30–33.1) or the direct transpose. Owner: this thread.
+6. **The three independent checks** of the response. Owners: "Verify coherence for homwise Steiner diagrams", "Check the strict inner interchange proof" and "Verify the repaired inner interchange proof".

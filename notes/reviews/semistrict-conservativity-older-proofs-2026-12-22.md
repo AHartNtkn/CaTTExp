@@ -13,9 +13,9 @@
 | R1.11: ≈ʳ_S is conservative over CaTT and CaTT_G at Σᵏ(finite 2-computad), k ≥ 1 | **holds**; follows from §3 |
 | **Extension of R1.11:** ≈ʳ_S is conservative over CaTT_G at ΣΛ for **every** finite computad Λ and every S ⊆ {A, U, I}, in both coherence forms | **proved on paper** here (§3); not independently checked |
 | R3.6 (positive insertions) | **holds**, argument level |
-| R3.7 (lower insertion and pruning), R3.8 (mixed contraction flags), R3.9 (strict lower diagrams, grafts) | no gap found; main steps followed, published lemmas of Finster–Rice–Vicary taken as cited |
-| R3.10 (normalized charts), R3.11 (operad action and low-site comparison) | **construction level only**, no gap found |
-| Catt_sua is conservative over CaTT in every finite context and degree | **still not fully verified**: rests on R3.10–R3.11 |
+| R3.7 (lower insertion and pruning), R3.8 (mixed contraction flags), R3.9 (strict lower diagrams, grafts), R3.10 (normalized charts) | main steps followed, no gap found; lemmas of Finster–Rice–Vicary taken as cited |
+| R3.11 (operad action and low-site comparison) | main steps followed, no gap found; the higher coherence was checked by reducing it to equalities of substitutions (§5), not square by square |
+| Catt_sua is conservative over CaTT in every finite context and degree | **supported, with less certainty than ≈ʳ_S**: no gap found in R3.6–R3.11, under the two limits just named |
 
 ## 2. R3.2–R3.5
 
@@ -76,7 +76,8 @@ The method of R3.5 looks adaptable to ≈ʳ_{A,U,I⁺} over CaTT_G in every cont
 - *R3.7.* Terminality is proved for the chart *together with its exterior map*, which is what the resolution needs. The free-grafting filtration handles components that contain a disc or an identity.
 - *R3.8.* The one-edge assertion follows from published confluence: if both vertices survive a specialization and their edge were irreducible, there would be two normal forms. The restricted-partition description then gives associativity.
 - *R3.9.* The first lower cut of a word is canonical, because any structural map through a lower object factors uniquely through the total identity quotient. This gives both facts about i_!, and so the strict point values on lower arities.
-- *R3.10–R3.11.* Read, not re-derived. The parts that carry the weight are the uniqueness of intermediate lower labels (R3.10), the coherence of presentation changes for whole strings, and the realization of the interval diagrams as a symmetric monoidal functor (R3.11). The last two are argued in prose on cones, and a reader has to supply many squares.
+- *R3.10.* Uniqueness of intermediate lower labels holds: two candidate labellings of a chart have the same map to the terminal chart after relabelling, so both are the pullback of one labelling. Its hypothesis holds at each use. Every lower maximal slot of a vertex in a positive flag survives as a lower maximal slot of the last chart, with the same label and the same branch test. So a terminal last chart leaves no insertion at the vertex. The two routes of a composite transition then agree on the normalized source. For an erased root, removing the top slots of a tree gives its boundary, and the exterior becomes the identity or a lower insertion.
+- *R3.11.* The charts, readouts and classifying tuples are substitutions, that is, arrows of an ordinary category. The derived diagram is a functor on it that is strict on structural maps and a point on lower arities. So higher coherence follows once the assignment of incidence diagrams to presentations is functorial. The case to check is permanent composition, where vertices disappear. A disc vertex contributes a sort space with two identity legs, so it can be dropped from the limit. A wholly erased vertex contributes a point, and its receiving slot is marked, so that wire is a point too. The surviving vertices keep their normalized charts, and a persistent seam never joins two blocks. The comparison with the presheaf uses charts normalized over the formal coefficients first, then specialized. This is needed, because a factorization in the actual lower data need not lift. It is covered by R3.10's change of coefficients.
 
 No kernel rule or surface decision depends on Catt_sua. The project adopted no definitional strictness.
 
@@ -86,4 +87,4 @@ No kernel rule or surface decision depends on Catt_sua. The project adopted no d
 |---|---|
 | ≈ʳ_{A,U,I⁺} over CaTT_G in contexts that are not suspensions (§4) | "Settle what the surface may identify" (S65) |
 | Independent check of the theorem in §3 | requested from the coordinator |
-| Line-by-line check of R3.10–R3.11 | this thread |
+| Second reader for R3.7–R3.11, including the cited lemmas of Finster–Rice–Vicary | requested from the coordinator, together with the check of §3 |

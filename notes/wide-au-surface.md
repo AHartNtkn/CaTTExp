@@ -8,7 +8,7 @@ The wide relation ≈ʷ_{A,U} has clause (i) for every pair of words equal in th
 
 Known:
 - Over pasting contexts: yes. Wide-equal words have equal 𝔉-images, and Theorem 1 (FULL) joins parallel terms with equal images.
-- Over CaTT: ≈ʷ_{A,U} ⊆ ≡_sua, and conservativity of Catt_sua is R3.6–R3.11 (R3.10–R3.11 read at construction level only, 2026-12-22).
+- Over CaTT: ≈ʷ_{A,U} ⊆ ≡_sua, and conservativity of Catt_sua is R3.6–R3.11 (main steps followed 2026-12-22, no gap found).
 - *2026-12-16 (`strict-surface-two-tier.md`):* yes for cells of dimension ≤ 3 in every finite context, and in every dimension at every context homotopical for L, since ≈ʷ_{A,U} ⊆ ≡_𝔉 and ≡_𝔉 is conservative there. Ownership of S66(b) moved to thread "Settle what the surface may identify".
 - Not ≈ʷ-gaps, and settled: every raw-parallel instance (R222, with S66(a) and (d)).
 

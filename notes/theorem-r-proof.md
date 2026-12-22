@@ -4,7 +4,7 @@
 
 *This replaces the sketches of `kernel-soundness.md` §14, §18 and §§20–21, which were checked by `reviews/theorem-r-2026-12-22.md` and `archive/reviews/theorem-r-second-reading-2026-12-22.md`. All their corrections are included: 𝒥 is the cube category □; FULL tests marks on j/J; Lemma P goes along the telescope; DESC is used at every level; (F) is dropped.*
 
-*Status: argued in full, by hand. Nothing is machine-checked. Every step is written out relative to the hypotheses H1–H7 of §0. H2(a) and the EZ property are pinned to the literature. H2(b) is still cited from memory. Where a step needs more than the existing sketches assumed, §8 says so.*
+*Status: argued in full, by hand. Nothing is machine-checked. Every step is written out relative to the hypotheses H1–H7 of §0. The EZ property is pinned (Campion). The lifting of equivalences is proved here (Lemma 2.3). Where a step needs more than the existing sketches assumed, §8 says so.*
 
 ## 0. Statement, scope, hypotheses
 
@@ -20,11 +20,13 @@
 
 **Hypotheses.** Each is cited, or is a row of the soundness table, as noted.
 - **H1** (presentation). 𝒱 is presented by an algebraically fibrant object Y of a combinatorial model category 𝓜_or of (∞,ω)-categories. Fibrant objects are the (∞,ω)-categories, and Theorem L interprets the coherence fragment in S_L(Y) for every algebraically fibrant Y, functorially along maps that preserve the chosen fillers (`models-comparison-extensions.md` §B.3; second reading §2, step 3).
-- **H2** (strict diagram objects).
-  - (a) For a finite poset J there is a *pseudo cotensor* Y^{(J)} in 𝓜_or, which presents Fun(J, 𝒱) with strong naturality. It is strictly functorial in J for all poset maps, and Y^{(–)} sends a monomorphism J′ ↪ J to a fibration Y^{(J)} → Y^{(J′)}. This is the pushout-product property for the Gray tensor with posets whose arrows are all marked thin.
-  - (b) Fibrations between fibrant objects lift equivalences: given a fibration q : A → B, a cell complex R relative to R₀, a map x : R → A, and an equivalence e from q x to y in B relative to R₀, there is x′ : R → A with q x′ = y strictly and an equivalence x ≃ x′ over e.
-  - *Source for (a), pinned:* Ozornova–Rovelli–Verity, "Gray tensor product and saturated N-complicial sets", Higher Structures 7(1) (2023), 1–21, arXiv:2007.01235. The *pretensor* of marked simplicial sets is a left Quillen bifunctor for saturated complicial sets, and the tensor is homotopical. So Y^{(J)} is taken as the right adjoint of the pretensor with J's nerve, every 1-simplex marked. Then Y^{(–)} sends monomorphisms to fibrations (Quillen bifunctor), and it presents the pseudo cotensor (the tensor and the pretensor agree homotopically).
-  - *Source for (b), still from memory:* in Verity's complicial model structure, fibrations between fibrant objects have the right lifting property against the anodyne extensions that adjoin an equivalence ("Weak complicial sets I", Adv. Math. 219 (2008)). The exact statement is to be pinned.
+- **H2** (the model category and the diagram objects).
+  - (a) 𝓜_or is the left Bousfield localisation of the injective model structure on simplicial presheaves on Θ^or that presents oriented (∞,ω)-categories (`models-comparison-extensions.md` §B.2).
+    - So it is combinatorial, left proper and **simplicial**: a left Bousfield localisation of a left proper combinatorial simplicial model category is simplicial (Hirschhorn, *Model Categories and Their Localizations*, Thm 4.1.1).
+    - Its cofibrations are the monomorphisms.
+    - Its fibrant objects are the local injective-fibrant presheaves, i.e. (∞,ω)-categories. For fibrant B and any R, the derived mapping space Map(R, B) is the ∞-groupoid of R-shaped diagrams in B.
+  - (b) J ↦ 𝒱^{(J)}, the (∞,ω)-category of J-diagrams in 𝒱 with strong naturality, is an ∞-functor □^op → ∞Cat_ω. Every section from §14 on presupposes this.
+  - *Earlier version.* PR 2273 pinned H2 to Ozornova–Rovelli–Verity 2023, which is about the pretensor of *saturated N-complicial sets*. Those present (∞,N)-categories for finite N, which is not the model 𝓜_or used here, so that pin did not apply. It is replaced by (a) and (b), and by Lemmas 2.1 and 2.3, which prove what was asked of H2 directly.
 - **H3** (formers in 𝒱^J). 𝒱^J is presentable, and the formers of the kernel exist in it: limits, colimits, ⊗ and the residuals, INIT under the corrected hypotheses of row 11, FULL and SUB under (E_FULL) and (E_SUB) of row 10, and DESC at cocartesian θ at every k as an equivalence natural in base change (row 12; first review §5).
 - **H4** (Lemma P, as corrected by the first review §4 and the second reading §4). For an admitted positive Δ and an admitted Φ, sources, targets and Φ are functors of the model built so far, on strong morphisms. Along a factor Λ with constant parameters they are pointwise. Targets preserve limits and are accessible. I re-derive the one consequence that is used, the graph lemma, in §4.6.
 - **H5** (INIT). Initial models exist in Mod_J(Δ) (strong morphisms) for every J and every admitted Δ. Map_Mod(μΔ, σ) is contractible.
@@ -70,19 +72,32 @@ The same two lemmas hold with Λ replaced by 𝔼 (§7), where both are immediat
 
 ## 2. The presentation
 
-**Definition.** Y_J := Y^{(J)} (H2(a)), for J ∈ □. Restriction along faces and projections is strict, by functoriality in J.
+**Lemma 2.1 (a strict Reedy fibrant presentation).** There is a strict functor Y_• : □^op → 𝓜_or that is Reedy fibrant and presents J ↦ 𝒱^{(J)} (H2(b)), with Y_{pt} ≃ Y.
 
-**Lemma 2.1.** Y_• : □^op → 𝓜_or is Reedy fibrant. The matching object at Λᵐ is Y^{(∂Λᵐ)}, where ∂Λᵐ ⊂ Λᵐ is the union of the proper end faces, and the matching map is the restriction Y^{(Λᵐ)} → Y^{(∂Λᵐ)}.
+*Proof.*
+1. *Rectify.* □ is an ordinary 1-category. By H2(b), J ↦ 𝒱^{(J)} is an ∞-functor from □^op into the underlying ∞-category of 𝓜_or. Every such functor is equivalent to the image of a strict diagram □^op → 𝓜_or (Lurie, HTT Prop. 4.2.4.4, for the combinatorial simplicial model category 𝓜_or).
+2. *Reedy fibrant replacement.* By Campion's Thm 7.9 (Lemma 1.1), with no symmetries or reversals, □ is a regular skeletal Reedy category with trivial automorphism groups, i.e. an ordinary Reedy category. So the Reedy model structure on Fun(□^op, 𝓜_or) exists (Hovey, *Model Categories*, Thm 5.2.5). Its weak equivalences are pointwise. A fibrant replacement Y_• of the rectified diagram is Reedy fibrant and pointwise equivalent to it.
+3. *Matching maps.* The matching object M_J Y at J = Λᵐ is the limit of Y over the proper end faces. Reedy fibrancy says Y_J → M_J Y is a fibration. M_J Y is a homotopy limit, and it presents 𝒱^{(∂Λᵐ)}, the diagrams on the union of the proper faces. ∎
 
-*Proof.* The matching category at Λᵐ in an EZ category is the category of proper faces, with the degeneracies excluded. Its colimit in posets is ∂Λᵐ, and Y^{(–)} sends that colimit to a limit. The inclusion ∂Λᵐ ↪ Λᵐ is a monomorphism, so the matching map is a fibration by H2(a). ∎
+**What this costs compared with a strict cotensor.** Y_{J×Λ} is equivalent to spans in Y_J, but not equal to them. So "a map in Y_{J×Λ} is a triple of maps with invertible squares" is a *reading*, chosen by one more package, P6′ in §4.6. That is the second reading's "second unsaid point".
 
 **Lemma 2.2 (strict fillers).** There is a choice of fillers for the generators of R_L at every Y_J such that every face restriction and every projection preserves the chosen fillers. So each S_L(Y_J) is an L-model, and restrictions are strict L-model maps.
 
 *Proof.* This is Lemma S of §3 applied to the package P1 of §4.1. ∎
 
+**Lemma 2.3 (lifting equivalences along fibrations; replaces the citation in H2(b) of PR 2270).** Let q : A → B be a fibration between fibrant objects of 𝓜_or, i : R₀ ↪ R a monomorphism, and x : R → A. Let e be a path in Map(R, B), constant on R₀, from q x to a map y. Then there is x′ : R → A with q x′ = y and x′|_{R₀} = x|_{R₀} strictly, and a path from x to x′ in Map(R, A) over e, constant on R₀.
+
+*Proof.* By SM7 (H2(a)), the map
+Map(R, A) → Map(R₀, A) ×_{Map(R₀, B)} Map(R, B)
+is a Kan fibration, because i is a cofibration and q a fibration. The path e, together with the constant path at x|_{R₀}, is a path in the base starting at the image of x. A Kan fibration has the right lifting property against Λ⁰[1] ↪ Δ[1]. So e lifts to a path starting at x, and its endpoint is x′. ∎
+
+*Every dimension.* R is any finite cell complex, cells of every dimension included, so e is the whole relative equivalence of an R-shaped tuple at once. Nothing is lifted cell by cell, and no saturation or marking is needed.
+
+*Why paths are the right notion.* An "equivalence relative to R₀" in §3 means exactly a path in the fibre of Map(R, B) → Map(R₀, B), because the solution ∞-groupoids of §3 are defined as subspaces of these fibres (below). So Lemma 2.3 is all that the strictification step uses. The coordinator's suggested route (the end inclusion into the marked edge is an acyclic cofibration, plus saturation) would also work in a marked model. In 𝓜_or the simplicial direction gives it for free.
+
 ## 3. The section lemma: the one place contractibility is used
 
-**Definition (package).** A *package* h consists of:
+**Definition (package).** Solution ∞-groupoids are taken literally as spaces. For data d at J, Sol_h(J, d) is the union of the path components of the fibre of Map(R_h, Y_J) → Map(R_h⁰, Y_J) over ⌈d⌉ on which the predicate holds. An "equivalence relative to R_h⁰" means a path in that fibre. A *package* h consists of:
 1. a presheaf of sets D_h on □, the *data*;
 2. for each J and d ∈ D_h(J), a finite cell complex R_h relative to a subcomplex R_h⁰, and a map ⌈d⌉ : R_h⁰ → Y_J. The *solutions* over d are the maps s : R_h → Y_J extending ⌈d⌉ that satisfy a predicate Sol_h(J, d) invariant under equivalence relative to R_h⁰;
 3. stability:
@@ -101,10 +116,10 @@ Then the solutions form a presheaf Sol_h → D_h.
 *Proof.* By induction on the degree m, over all data at once. Suppose s has been chosen on all data of degree < m, compatibly with faces and projections. Let d ∈ D_h(Λᵐ).
 
 1. *Degenerate d.* By Lemma 1.1, d = p*e for a unique projection p and a unique non-degenerate e, of lower degree. Put s(d) := p* s(e). It is a solution by (S-deg). It is well defined by the uniqueness of the root.
-2. *Non-degenerate d.* The faces ∂_{i,ε}*d have degree m − 1, so their solutions s(∂_{i,ε}*d) are chosen. They agree on shared sub-faces, by induction, so they define one map s_∂ : R_h → Y^{(∂Λᵐ)} extending ⌈d⌉|_∂ (Lemma 2.1).
+2. *Non-degenerate d.* The faces ∂_{i,ε}*d have degree m − 1, so their solutions s(∂_{i,ε}*d) are chosen. They agree on shared sub-faces, by induction, so they define one map s_∂ : R_h → M_J Y extending ⌈d⌉|_∂ (Lemma 2.1).
    - *A solution at J exists.* By (S-contr) the solution space over d is non-empty: pick a solution s₀.
    - *Its boundary agrees with s_∂ up to equivalence.* By (S-face), each face of s₀ is a solution over the corresponding face datum. The solution ∞-groupoid over ∂d is the limit over the faces of contractible ∞-groupoids. It is a homotopy limit, because Y_• is Reedy fibrant (Lemma 2.1), so it is contractible. So s₀|_∂ ≃ s_∂ by an equivalence e relative to R_h⁰.
-   - *Strictify.* By H2(b), applied to the fibration Y^{(Λᵐ)} → Y^{(∂Λᵐ)}, there is s′ with s′|_∂ = s_∂ strictly and s′ ≃ s₀. The predicate is invariant, so s′ is a solution. Put s(d) := s′.
+   - *Strictify.* By Lemma 2.3, applied to the fibration Y_J → M_J Y (Lemma 2.1) with R := R_h and R₀ := R_h⁰,, there is s′ with s′|_∂ = s_∂ strictly and s′ ≃ s₀. The predicate is invariant, so s′ is a solution. Put s(d) := s′.
 3. *Compatibility.*
    - A face of a degenerate d = p*e, in a direction that p deletes, is e. In any other direction it is p′* of a face of e, whose solution is p′* of the chosen one.
    - Faces of non-degenerate d have the chosen values by construction.
@@ -171,7 +186,13 @@ S_{J×Λ}(M)(j, k) = S_J(M(–, k))(j).
   - Forgetting ρ and ω is an equivalence onto the space of (G_r, l), because (ρ, ω) ranges over the paths from h l, which is a contractible space.
   - The space of objects with an equivalence to σ is contractible.
   - So the whole space is contractible.
-- At h = rec_σ this is Gr(rec_σ). By the third point of the second reading's §2, Gr(1_σ) need not be degenerate, and nothing below uses that it is.
+- At h = rec_σ this is Gr(rec_σ).
+
+**P6′: reading maps of Y_{J×Λ} as spans.**
+- *Data:* a map g in Y_{J×Λ}.
+- *Solutions:* an apex component g_r in Y_J and leg cells exhibiting the two squares against the end components g_{e⁻} and g_{e⁺}. The end components are strict, being the restrictions along the two end faces. The apex r is not an object of □, since {r} ⊂ Λ is not a cosieve, so g_r is part of the solution rather than a restriction.
+- *(S-contr):* Y_{J×Λ} presents 𝒱^{(J×Λ)} ≃ (𝒱^{(J)})^{(Λ)}, the (∞,ω)-category of spans in 𝒱^{(J)} (H2(b)). So the solution space is the fibre of an equivalence over the given components, and it is contractible.
+- *At degenerate data* p*V the root rule of Lemma S gives p* of the identity reading, so the leg cells are identities. By the third point of the second reading's §2, Gr(1_σ) need not be degenerate, and nothing below uses that it is.
 
 ### 4.7 P7: the cells of BREP at general Φ
 - *u* : Φ(rec_X)·π_G ≅ π_{X,Δ}, over Γ, Δ. At a J-point (γ, σ), both sides are cones from ∀Δ.Φ to Φ_J(σ) of the form Φ_J(m)·λ, for m a point of the contractible Map_Mod(μ, σ):
@@ -212,9 +233,12 @@ over all J′ → J. Since c is a proper subterm, ⟦c⟧ is defined at every sh
 
 **(B).** Let γ be a J-point of Γ, σ a J-model, and put μ := μΔ_J(γ) (P4) and L := ∀Δ.Φ (P5).
 1. *The graph.* Let G := Gr(rec_σ) (P6). It is a model at the J × Λ-point p*γ, by Lemma 4.6, because Δ(p*γ) = p*Δ(γ) by (I). Its ends are μ and σ, its legs are l : G_r → μ (an equivalence) and ρ : G_r → σ, and ω : ρ ≅ rec_σ ∘ l.
-2. *The body at the graph.* ⟦W⟧(p*γ) = p*⟦W⟧(γ) by (I), and p* has identity transitions in Y^{(J×Λ)} (H2(a)). So ν := ⟦c⟧(p*γ, G) is a map in Y^{(J×Λ)} from the constant diagram on W to Φ_{J×Λ}(G). In the pseudo cotensor, such a map is literally a triple of cones (ν_{e⁻}, ν_r, ν_{e⁺}) with invertible cells
-   θ₋ : Φ(l) ∘ ν_r ≅ ν_{e⁻},   θ₊ : Φ(ρ) ∘ ν_r ≅ ν_{e⁺},
-   where Φ_{J×Λ}(G) has legs Φ(l) and Φ(ρ) by Lemma 4.6 and H4. No reading choice is made: the pseudo cotensor by Λ is the pullback of two pseudo arrow objects.
+2. *The body at the graph.* ⟦W⟧(p*γ) = p*⟦W⟧(γ) by (I). So ν := ⟦c⟧(p*γ, G) is a map in Y_{J×Λ} from p*W to Φ_{J×Λ}(G). Its reading by P6′ (§4.6) is a triple of cones (ν_{e⁻}, ν_r, ν_{e⁺}), with the cells of p*W's legs ι₋ and ι₊ (P6′'s reading of a degenerate datum) and invertible cells
+   θ₋ : Φ(l) ∘ ν_r ≅ ν_{e⁻} ∘ ι₋,   θ₊ : Φ(ρ) ∘ ν_r ≅ ν_{e⁺} ∘ ι₊.
+   Here Φ_{J×Λ}(G) has legs Φ(l) and Φ(ρ) by Lemma 4.6 and H4.
+   - P6′ reads the degenerate datum p*W as the constant span, so ι₋ and ι₊ are its two leg equivalences, read on the same apex.
+   - By (S-deg) and the root rule of Lemma S, P6′'s reading of p*V is p* of the reading at J. That is the identity span on V, so ι₋ = ι₊ = 1_W.
+   - This is where strictness in the projection direction does its work: it fixes the reading of constant data, so the first review's non-unique equivalence cannot enter.
 3. *The ends.* By (E), ν_{e⁻} = ⟦c⟧(γ, μ) and ν_{e⁺} = ⟦c⟧(γ, σ).
 4. *Λ.* Λ_Δ c := the P3 solution f : W → L with a cell χ : λ ∘ f ≅ ν_{e⁻} = ⟦c⟧(γ, μ).
 5. *β.* The composite
@@ -257,7 +281,7 @@ over all J′ → J. Since c is a proper subterm, ⟦c⟧ is defined at every sh
 *Proof.*
 1. *□_𝔼 is EZ Reedy*, being a product of the EZ categories generated by Λ and by 𝔼, each with faces and projections (the proof of Lemma 1.1 uses only the coordinatewise face/projection combinatorics, so it applies verbatim with two kinds of coordinate). So Lemma 1.1 holds.
 2. *Lemmas 1.2 and 1.3 for 𝔼 factors.* By H6, evaluation at an end of 𝔼 and the constant functor are inverse equivalences 𝒱^{(𝔼)} ≃ 𝒱. So they preserve every former and every universal property.
-3. *Lemma 2.1:* Y^{(J × 𝔼ⁿ)} with H2(a) for the inclusion of the boundary. 𝔼 is a contractible (∞,ω)-category, presented by a finite marked object, so the pseudo cotensor applies.
+3. *Lemma 2.1* for □_𝔼: rectify J ↦ 𝒱^{(J)} on □_𝔼^op, which is again an ordinary Reedy category with trivial automorphisms, then replace it Reedy fibrantly. Lemma 2.3 is unchanged.
 4. *Packages.* P1–P9 have (S-contr) at J × 𝔼ⁿ, because 𝒱^{J×𝔼ⁿ} ≃ 𝒱^J preserves every universal property used in §4. Lemma 4.6 is unchanged, since Λ and 𝔼 factors are independent.
 5. So Lemma S gives sections over □_𝔼, and §5's recursion defines ⟦t⟧ on □_𝔼-points.
 6. *The body.* Its family is now indexed over □_𝔼. This is the induction hypothesis of (Core) for the body: it is exactly what it means for ⟦c⟧ to be natural on cores, and it holds because c is a proper subterm.
@@ -271,8 +295,8 @@ over all J′ → J. Since c is a proper subterm, ⟦c⟧ is defined at every sh
 
 ## 8. Where the proof needs more than the earlier sketches stated
 
-1. **The strictification step of Lemma S** needs H2(b) (fibrations lift equivalences relative to a subcomplex) and the contractibility of the boundary solution space. That in turn needs (S-face) for *every* package and the homotopy-limit property of Lemma 2.1. The earlier sketches used both implicitly. *Weakest assumption:* H2(b) for the fibrations Y^{(J)} → Y^{(∂J)}. It is standard for complicial-type model structures, but not yet pinned in the project.
-2. **The pseudo cotensor H2(a)** is what makes (I)'s "identity transitions" and §5 step 2's "no reading choice" literal. With a cotensor that is only homotopy-correct, both become chosen packages: the second reading's "second unsaid point", which is still a valid P-package. So H2(a) can be weakened to "a Reedy fibrant strict presentation of J ↦ 𝒱^J", at the cost of one more package (the leg-square reading, contractible as a fibre of the equivalence Y^{(J×Λ)} → spans in Y^{(J)}).
+1. **The strictification step of Lemma S** needs two things: lifting of relative equivalences along the matching fibrations, which is now proved as Lemma 2.3 from SM7, and contractibility of the boundary solution space. The second needs (S-face) for *every* package and the homotopy-limit property of Lemma 2.1. The earlier sketches used both implicitly. *No extra assumption remains here.*
+2. **No strict cotensor is assumed.** The leg-square reading is the package P6′. Strictness along projections makes the reading of constant data the identity, which is what (B) needs. The only assumption is H2(b), that J ↦ 𝒱^{(J)} exists as an ∞-functor, which every earlier version presupposed.
 3. **(Core_J) needs H6**, the walking equivalence with 𝒱^{(𝔼)} ≃ 𝒱. In C taken absolutely, tower-sourced equivalences do not extend to 𝔼 (Lemma T). So (Core_J), and with it (CYL-ind)'s BREP row, holds in the coinductively complete model and in Gl, and in C for tower-free parameters. This is (S-conj)'s scope (`s-forall-nat-draft.md` §5.0), so nothing new is lost. *Weakest assumption:* H6 for the cells along which naturality is asked, i.e. "every cell of the parameter cylinder is a path in the model". This is §46.3 step 1.
 4. **INIT at non-constant parameters (P4 at J).** This needs H5 in 𝒱^J for Δ(γ) with γ varying along J, under row 11's corrected hypotheses: the sources of `inv` operations satisfy the target condition, and sorts are over fixed bases.
    - The first hypothesis is pointwise, so it holds in 𝒱^J.
@@ -289,10 +313,10 @@ over all J′ → J. Since c is a proper subterm, ⟦c⟧ is defined at every sh
 | BREP rules at every J, including (C2) by construction | argued (Cor. 5.1) |
 | (Core_J) for BREP with an open body | argued (Thm 7.1), relative to H6 as well |
 | FULL/SUB bodies | relative to row 10's (E_FULL)/(E_SUB) |
-| H2(a) | **pinned** (Ozornova–Rovelli–Verity 2023, via the pretensor) |
-| H2(b) | cited from memory (Verity 2008), to pin |
+| H2(a) | 𝓜_or as in `models-comparison-extensions.md` §B.2; simplicial by Hirschhorn Thm 4.1.1 |
+| former H2(b) (lifting equivalences) | **proved** (Lemma 2.3, from SM7) |
+| H2(b) (J ↦ 𝒱^{(J)} as an ∞-functor) | presupposed by every version of Theorem R |
 
 **Owner of the remaining items:**
-- pinning H2 (Ozornova–Rovelli, or the model of §16): this thread, next;
 - updating `kernel-soundness.md` §§14–21, §46.4 and E11 to point here: "Prove the whole kernel sound";
 - an independent check of this file: to be assigned by the coordinator.

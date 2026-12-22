@@ -137,7 +137,7 @@ Recall (`universe-cost.md` §2.2): from A : ⋆ and X : ⋆ ⊢ G(X) : ⋆ of an
 
 | Item | Content | Owner |
 |---|---|---|
-| S64(a′) | Theorem A for F an n-type with n ≥ 1. **2026-12-16:** reduced for every n to a univalent F-family, constructed by the finite join construction modulo (J1), (J2) (`universe-classifiers-higher.md` §1) | outbox `universe-free-deloopings.md`; (J1)/(J2) in-house: unowned, thread requested |
+| S64(a′) | Theorem A for F an n-type with n ≥ 1. **2026-12-16:** reduced for every n to a univalent F-family, constructed by the finite join construction modulo (J1), (J2) (`universe-classifiers-higher.md` §1) | answered `universe-free-deloopings` (2026-12-22); (J1)/(J2) in-house: unowned, thread requested |
 | S64(a-agda) | Agda for EX-G in a 1-truncated model. **Done 2026-12-16** (`Descent/EffectiveGroupoidQuotient`, honesty review passed); Theorem A's steps 4–7 over a base not encoded | closed (thread "Extend classifiers and fibration colimits") |
 | S64(b′) | duality for chapters 6–9 (§2 adds the soundness of DESC^∘) | thread "Revisit decisions forced by uniform L" |
 | S64(c′) | is the full sub-object of invertible arrows of the lax arrow object a (partially lax, marked) limit? If not, propose (LIM-pt) | **closed 2026-12-16: no** (`full-subobjects.md` §1, Agda-checked); (LIM-pt) written up as FULL-inv (§2); adoption is S64(c″) |

@@ -4,6 +4,40 @@
 
 > **Current state (2026-12-22):** the kernel is two-tier L (§17; what that changed: `two-tier-redecisions.md`). The decisions that only concern uniform L (§§1, 5, 6 except Proposition 6.1, 11, 12) are in [archive/design-decisions.md](archive/design-decisions.md).
 
+## 19. The surface is judged modulo unfolding; opaque arguments are not compared literally (2026-12-22, ledger S66)
+
+*Full record: `conservativity-reduction.md` §9 ("Opaque arguments", "Neutral proof-relevant eliminations", "Erased boundaries", "Design after the fourth answer"). Check: `reviews/faithfulness-modulo-unfolding-check-2026-12-22.md`.*
+
+**Context.** The surface's conversion along A, U and D₀ (Q0.3) is judged against the kernel. Earlier, opaque arguments and neutral scheme instances were *rigid*: compared letter for letter, because they have no action. Four researcher rounds refuted conservativity for that design. In each, an opaque head (or a neutral instance) read data that the surface identifies, through the scheme instance, erased boundaries, unnamed schemes, or the specialization of a generic premise, including BREP/INIT's own.
+
+**Decision.**
+- The surface is faithful **modulo unfolding**: a surface derivation of Γ ⊢ t : A gives a kernel derivation of |Γ| ⊢ t′ : |A|, where |−| unfolds opaque definitions and lemma names.
+- Opaque arguments are congruent for ≈, and elaboration transports along the body's action.
+- Neutral ∀-instances get an action from the new rule (S-∀-nat) (spec §3.9).
+- Nothing is compared literally. Displayed boundaries (D) stay in the raw syntax, at no cost.
+
+**Why.** Every counterexample used a rigid head, and unfolding plus (S-∀-nat) removes all of them (check, §3 table). The user sees strictness everywhere, opaque arguments included, which is the point of the surface. A client is accepted for every body, and only its elaborated term depends on the body.
+
+**Metatheory and checker are separate.** Faithfulness *modulo unfolding* is a statement about the metatheory. Opaque definitions add no power (kernel_conservative in `rocq/Kernel/Names.v`; `opaque-definitions.md` §4.3 for the rules not ported), so proofs and requests are stated for the kernel without them and cite unfolding once. The **checker** never unfolds:
+- **Derived action exports.** When o is admitted with body b over Δ, its action along a change of arguments is the Gray-tensor transform b ⊗ P of the body over Δ ⊗ P, for a pasting shape P (Dᵏ for a k-cylinder, unions of disks for composites). It is computed from b, checked once, and exported as a further opaque definition o ⊗ P, whose interface (Δ ⊗ P, B_o ⊗ P) is computed from o's interface alone.
+- **On demand and cached.** A client that converts inside an opaque argument uses o ⊗ P by name, at the shapes that its conversions need, which are finitely many for one client. No finite set suffices for all clients, because there is one export per shape, and the higher coherence of the action is again an export at a larger shape. But each export is made on demand and cached per definition and shape.
+- **Each export has a checked body,** so the unfolding theorem covers it, and it adds no power.
+- **Superseded for conversion by (CYL-ind)** (`s-forall-nat-draft.md` §5.6). ind at o's name gives o's action along every `inv` cylinder without reading its body. ≈ produces only such cylinders, so conversion needs no exports. The recheck found 0 exports for the Paths client. Admission keeps one flag: b has no C2 form at positions that depend on its arguments. Exports remain a library feature for lax cells only, and the design below is for that use.
+- **Checked on an example** (`reviews/action-exports-check-2026-12-22.md`, PR 2178). An unchanged client over two bodies of Paths is checked by name only. It needed 5 exports, and the addition client needed 0. In general the count is bounded by the definitions reached (including opaque names in bodies) times the shapes used. Three repairs from that check:
+  - **Comparison exports for degenerate and composite shapes.** These are transport at the identity against the identity, and two transports against one along the composite. They do not follow from disk shapes and faces, and the `inv` evidence of a transport needs them. They are exported like the others, with bodies computed from b.
+  - **Unconditional evidence is part of the interface too.** Admission also records whether o's `inv` evidence is unconditional, so that exports can be cells of the cylinders of (CYL-ind) (`s-forall-nat-draft.md` §5.4).
+  - **Acting is part of the interface.** "A client is accepted for every body" holds only for bodies that act. So o's interface records that o acts, which is checked at admission (b ⊗ P exists for every shape). A new body without an action is refused as a replacement.
+  - **Canonical names.** An export is named by (o, P up to renaming), and the transform is deterministic, so two libraries build the same export. The functoriality export (restriction along face maps) was argued, not built.
+- **Clients are checked against interfaces only,** so the kernel checks a client once, by name, and a change of body re-checks only the exports.
+- **Restriction maps between shapes.** For a face map f : P → P′, (o ⊗ P′)[Δ ⊗ f] and o ⊗ P have bodies that agree when the transform is functorial on face maps. Their join is then an export with an identity body. Otherwise it is a comparison export, built like (B′).
+- **What forces unfolding:** a body whose transform b ⊗ P does not exist. Those are bodies with gap marks or the bare object atom, which do not move (condition C2, so excluded from M_o and from bodies that clients convert through), and bodies containing a former whose action along evidence changes is not yet established ((E-act)). Nothing else does.
+
+**What it costs.**
+- One new kernel rule, (S-∀-nat), and the export mechanism in the checker, which adds no rule, only opaque definitions with checked bodies.
+- The new proof obligation (E-act): the formers' actions along changes of evidence.
+
+**What would overturn this:** a counterexample with no opaque definition and no neutral instance, or a failure of (S-∀-nat)'s soundness.
+
 ## 0. How these choices are made
 
 These two questions stopped being research questions when the latest answers came back:
@@ -152,7 +186,7 @@ Reasons:
 Reasons:
 1. G2 strictly extends G1, and everything G1 derives is a derived rule of G2.
 2. G2 is decidable and exact, and its rule classes are those of `coh`: generic contexts, template recognition and invertible witnesses. There are no universes and no definitional equations (standard 5).
-3. G3 has no candidate test. Any candidate must reproduce G2, so G2 is the reference it would be measured against.
+3. G3 has no candidate test. Any candidate must reproduce G2, so G2 is the reference it would be measured against. A test on types alone cannot work once limits or initial models are allowed; the uniform reading of G2's cut templates is as lifts at one row each (`one-lifting-rule.md` §§2, 3).
 
 **What would overturn this.**
 - A counterexample to Lemma GB-ext. The kernel would then keep G2 for data-sorted signatures and treat element variables through G1's rules.

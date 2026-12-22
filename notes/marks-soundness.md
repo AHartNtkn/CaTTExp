@@ -294,6 +294,8 @@ Some primitive formers state their universal property as lifts against a compari
 | FULL (higher) (§6.8) | ι ∘ − onto Full_S(W), fully faithful | ⟨α⟩ |
 | SUB (higher) and (SUB-cons) (§6.9) | ι ∘ − onto Adm_J(W), mono | ⟨β⟩, ē |
 | DESC_{k+1} (§9.2), every marking μ | R_μ, mono (§11.2) | v |
+| (G-abs) at k ≥ 1 (§6.10) | restriction Sect(P → Y) → Sect_g(P_g → Y_g) | the lifts of G-abs |
+| (tr-lift) at k ≥ 1 (§9.2) | R_{s,T} | its fillers |
 
 Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits (initial models, §6.3), and the localisation of §9.7, which is a pushout. Their lifting cells are Λ-terms, so (LAM-inv) covers them, with body-cell premises. They need no clause of their own. The clause is:
 
@@ -325,6 +327,11 @@ Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits
 - **Y = Desc^μ(Γ; γ), at any μ.** Y is a sub-(∞,ω)-category of such a lax limit, cut out by inv marks and the cocartesian structure. Its inclusion is mono, so it reflects invertibility by (b). The inverse of an invertible cell stays in it, because equivalences preserve cocartesian structure and inverses of inv cells are inv. So the componentwise reading holds there too.
 
 **Evidence at premises.** The inv premises of FULL-uni (at ms ∋ inv), of (LAM-inv) and of (LIFT-inv) may be met by evidence, as SUB-uni's already are. So may DESC_{k+1}'s cocartesian side condition at a partial μ: "θ inv", by mark or evidence, meets it (an inv cell read componentwise with its comparisons is cocartesian, §11.2 (ii); §11.3). This is sound because evidence is sound (§5), and these clauses are proved from the semantic reading of their premises only.
+
+**The rows G-abs and tr** *[added 2026-12-22, ledger S88(d); argued, checked by "Settle the kernel mark judgment"].* Both rows admit every θ, so LIFT holds at every level and case (a) applies.
+- *G-abs.* Y is a limit over the space G of the section spaces of the fibres. A cell of a limit is invertible iff its components are. So "θ inv" judged in Γ, g, at the generic point, says that θ is invertible in Y. This uses that G is `grpd_1`: every arrow of G is invertible, so the lax naturality cells of a cell of Y are too. Over a base like D¹, a cell that is `inv` at each point need not be invertible, which is the (INV-pt) collapse of E26. The conclusion is a mark in Γ and not a new term, so the standing constraint of spec §6.10 is not touched.
+- *tr.* X and Y are categories of 2-cells between fixed maps, so for k ≥ 1 θ is a cell of dimension k + 2 of the kernel, and its mark is the judgment. At k = 0, θ is an object of Y, a 2-cell over c. R_{s,T} is an equivalence between categories whose objects are lax 2-cells, and this says nothing about whether the 2-cell R⁻¹θ is invertible as a 2-cell. That mark is (tr-cc), and (LIFT-inv) must not be read at k = 0.
+- *Why the clause is needed.* The cell that joins two lifts of one θ, and η for G-abs, are lifts at k = 1 of `inv` cells. Without the clause, LIFT gives inverses for them up to further lifts at every level, but no finite derivation of the mark.
 
 *Check (2026-12-22, independent reviewer agent): CORRECT WITH FIXES, applied.*
 - (a) is weakened to lifts at invertible θ, with the F1 transfer step and the coinduction principle named.

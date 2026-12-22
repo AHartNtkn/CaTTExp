@@ -1,6 +1,7 @@
 From Stdlib Require Import Arith.PeanoNat Lists.List.
 From CaTTExp Require Import Syntax TypingWith Subst GrayMarks DesArity DesHeads Kernel.Names
   Kernel.Marks Kernel.Typing Naturality.Glue Naturality.DimOne.
+From CaTTExp Require Export Naturality.Cells.
 Import ListNotations.
 
 (* Lids of invertible cylinders (notes/mark-schemes.md §9.6, Lemma F), as terms
@@ -10,26 +11,14 @@ Import ListNotations.
    For a cell F : A⁻ → A⁺ the lid is a cell F′ : B⁻ → B⁺, and the filler is an
    inv cell that completes the cylinder.
 
-   Here: the lid with its filler for 1-cells, in both directions, and the
-   corrected cancellation λ′ : u⁻ ; u ⇛ 1 for the right inverse u⁻; and for
-   2-cells the lid without its filler. Each is one term over a generic
-   context, with a typing theorem and its marks: the filler is inv, and the lid is
-   inv when F is. They hold for every instance: typing by kernel_substitution,
-   marks by judge_subst.
-   Not here: the triangle cell τ : u ; λ′ ≅ ρ ; u, and with it the filler for
-   2-cells and every lid from dimension 3 on. *)
+   Here: the lid with its filler for 1-cells, in both directions, each one term
+   over a generic context, with a typing theorem and its marks. The filler is
+   inv, and the lid is inv when F is. For any instance, kernel_substitution
+   gives the typing and judge_subst the marks. Also the generic boundary for
+   2-cells, whose lid and filler are in LidTwo.v. Triangle.v has the triangle
+   cell they need. *)
 Local Notation K := kernel_name.
-Definition cell := (Tm K * Ty K)%type.
-
-(* Composites along dimension k, with their types *)
-Definition cc k (a b : cell) : cell :=
-  (comp k (fst a) (snd a) (fst b) (snd b), comp_type k (fst a) (snd a) (fst b) (snd b)).
-Definition ident (x : cell) : cell :=
-  let n := dim K (snd x) in
-  (identity n (of_list sub_empty (bd (snd x))) (fst x), arr (snd x) (fst x) (fst x)).
-Definition from (c : cell) : Tm K := match snd c with arr _ a _ => a | star => var 0 end.
-Definition to (c : cell) : Tm K := match snd c with arr _ _ b => b | star => var 0 end.
-Definition base (c : cell) : Ty K := match snd c with arr B _ _ => B | star => star end.
+Definition cell := cell_over K.
 
 (* The (DES) heads at a cell c : a → b *)
 Definition des_at op (c : cell) : Tm K :=
@@ -70,18 +59,6 @@ Fixpoint pasted (c : cell) (rest : list cell) : cell :=
 
 Local Notation "a # b" := (node a b) (at level 40, left associativity).
 
-(* λ′ : u⁻ ; u ⇛ 1 for u⁻ = u⁻ʳ, from ρ and the cancellation of a = u⁻ˡ:
-   u⁻ ; u ⇛ (a ; u) ; (u⁻ ; u) ⇛ a ; ((u ; u⁻) ; u) ⇛ a ; u ⇛ 1 *)
-Definition corrected (u : cell) : cell :=
-  let a := linv u in let v := rinv u in
-  let path := cc 0 v u in
-  pasted (rebracket [v; u] (leaf 0 # leaf 1) (unit_at 0 # (leaf 0 # leaf 1)))
-    [cc 0 (linv (lcancel u)) path;
-     rebracket [a; u; v; u] ((leaf 0 # leaf 1) # (leaf 2 # leaf 3)) (leaf 0 # ((leaf 1 # leaf 2) # leaf 3));
-     cc 0 a (cc 0 (rcancel u) u);
-     rebracket [a; u] (leaf 0 # (unit_at 1 # leaf 1)) (leaf 0 # leaf 1);
-     lcancel u].
-
 (* Dimension 1. A⁻ A⁺ B⁻ B⁺ = 0 1 2 3, e_a : A⁻ → B⁻ and e_b : A⁺ → B⁺ inv. *)
 Definition square : Ctx K :=
   extend (extend (extend (extend (extend (extend empty star) star) star) star)
@@ -105,8 +82,8 @@ Definition colid1_filler (F' : cell) : cell :=
     [cc 0 (cc 0 ea F') (lcancel eb);
      rebracket [ea; F'] ((leaf 0 # leaf 1) # unit_at 2) (leaf 0 # leaf 1)].
 
-(* Dimension 2, the lid without its filler. A⁻ A⁺ : A-side arrows 6 7, B⁻ B⁺ :
-   B-side arrows 8 9, and the inv cells e⁻ e⁺ : A ; e_b ⇛ e_a ; B at 10 and 11. *)
+(* The boundary for dimension 2. A⁻ A⁺ : A-side arrows 6 7, B⁻ B⁺ : B-side
+   arrows 8 9, and the inv cells e⁻ e⁺ : A ; e_b ⇛ e_a ; B at 10 and 11. *)
 Definition over (l : nat) (a b : nat) : cell := (var l, arr star (var a) (var b)).
 Definition front := over 6 0 1. Definition back := over 7 0 1.
 Definition front' := over 8 2 3. Definition back' := over 9 2 3.
@@ -117,29 +94,15 @@ Definition boundary : Ctx K :=
   extend (extend G (snd (side 10 front front'))) (snd (side 11 back back')).
 Definition boundary_marks : marks := (10, inv) :: (11, inv) :: square_marks.
 
-(* The lid in the hom: G : e_a ; B⁻ ⇛ e_a ; B⁺ *)
-Definition transported (F : cell) : cell := pasted (rinv (side 10 front front')) [cc 0 F eb; side 11 back back'].
-(* B ⇛ e_a⁻ ; (e_a ; B), and its inverse *)
-Definition enter (b : cell) : cell :=
-  pasted (rebracket [b] (leaf 0) (unit_at 0 # leaf 0))
-    [cc 0 (rinv (corrected ea)) b; rebracket [rinv ea; ea; b] ((leaf 0 # leaf 1) # leaf 2) (leaf 0 # (leaf 1 # leaf 2))].
-Definition leave (b : cell) : cell :=
-  pasted (rebracket [rinv ea; ea; b] (leaf 0 # (leaf 1 # leaf 2)) ((leaf 0 # leaf 1) # leaf 2))
-    [cc 0 (corrected ea) b; rebracket [b] (unit_at 0 # leaf 0) (leaf 0)].
-Definition lid2 (F : cell) : cell := pasted (enter front') [cc 0 (rinv ea) (transported F); leave back'].
-
 (* The theorems. Each lid is over the generic context of its own data. *)
 Local Notation typed := (kernel_typed no_definitions).
 Definition inverted ms G t := jinv (judge_term no_definitions ms G t).
-Ltac checked := split; [apply (infer_term_sound 1)|]; vm_compute; reflexivity.
+(* The evaluation runs once, when Qed checks the cast. *)
+Ltac checked := split; [apply (infer_term_sound 1)|];
+  match goal with |- _ = ?b => vm_cast_no_check (@eq_refl _ b) end.
 
 Definition arrow : Ctx K := extend (extend (extend empty star) star) (arr star (var 0) (var 1)).
 Definition u : cell := (var 2, arr star (var 0) (var 1)).
-Theorem corrected_typed :
-  typed [(2, inv)] arrow (fst (corrected u))
-    (arr (arr star (var 1) (var 1)) (fst (cc 0 (rinv u) u)) (fst (ident (var 1, star)))) *
-  (inverted [(2, inv)] arrow (fst (corrected u)) = true).
-Proof. checked. Qed.
 
 Definition F1 : cell := over 6 0 1.
 Definition over_front : Ctx K := extend square (snd F1).
@@ -168,16 +131,7 @@ Proof. checked. Qed.
 
 Definition F2 : cell := (var 12, arr (arr star (var 0) (var 1)) (var 6) (var 7)).
 Definition over_boundary : Ctx K := extend boundary (snd F2).
-Theorem lid2_typed :
-  typed boundary_marks over_boundary (fst (lid2 F2)) (arr (arr star (var 2) (var 3)) (var 8) (var 9)) *
-  (inverted ((12, inv) :: boundary_marks) over_boundary (fst (lid2 F2)) = true).
-Proof. checked. Qed.
-
 (* The marks of the cylinder are needed. *)
 Example lid1_needs_marks :
   refuted_term 1 no_definitions [] over_front (fst (lid1 F1)) (arr star (var 2) (var 3)) = true.
-Proof. vm_compute. reflexivity. Qed.
-Example lid2_needs_marks :
-  refuted_term 1 no_definitions square_marks over_boundary (fst (lid2 F2))
-    (arr (arr star (var 2) (var 3)) (var 8) (var 9)) = true.
 Proof. vm_compute. reflexivity. Qed.

@@ -1,0 +1,176 @@
+-- A counterexample to Q1 of semistrict-surface-heads-r7 with built-in rules only.
+-- See notes/reviews/semistrict-surface-heads-r7-display-analysis-check-2026-12-22.md, section 5.
+-- The checker has no conversion and no user schemes. So K (whose last argument is
+-- wanted at 1;s => s) is checked to be rejected in the bound term and accepted at
+-- s = 1, and the derivation is run for the stand-in K' (wanted at s;1 => s). The
+-- derivation uses the bound term only as a cell x;s => x.
+import "../../../checker/vignettes/prelude.ktt"
+let top := Lim{ | }
+coh cyl1 (x0 : *) : id(x0) -> id(x0)
+coh cyl2 (x0 : *) (x1 : *) (e1 : x0 -> x1) : comp(id(x0), e1) -> comp(id(x0), e1)
+coh cyl3 (x0 : *) (x1 : *) (e1 : x0 -> x1) (x2 : *) (e2 : x1 -> x2) : comp(comp(id(x0), e1), e2) -> comp(id(x0), comp(e1, e2))
+coh cyl4 (x0 : *) (x1 : *) (e1 : x0 -> x1) (x2 : *) (e2 : x1 -> x2) : comp(comp(id(x0), e1), e2) -> comp(comp(id(x0), e1), e2)
+coh cyl5 (x0 : *) (x1 : *) (e1 : x0 -> x1) (x2 : *) (e2 : x1 -> x2) (x3 : *) (e3 : x2 -> x3) : comp(comp(id(x0), e1), comp(e2, e3)) -> comp(comp(comp(id(x0), e1), e2), e3)
+coh cyl6 (x0 : *) (x1 : *) (e1 : x0 -> x1) (x2 : *) (e2 : x1 -> x2) (x3 : *) (e3 : x2 -> x3) : comp(comp(comp(id(x0), e1), e2), e3) -> comp(comp(id(x0), e1), comp(e2, e3))
+coh cyl7 (x0 : *) (x1 : *) (e1 : x0 -> x1) (x2 : *) (e2 : x1 -> x2) : comp(comp(id(x0), e1), e2) -> comp(e1, e2)
+coh cyl8 (x0 : *) (x1 : *) (e1 : x0 -> x1) (x2 : *) (e2 : x1 -> x2) (x3 : *) (e3 : x2 -> x3) : comp(comp(e1, e2), e3) -> comp(comp(comp(id(x0), e1), e2), e3)
+coh cyl9 (x0 : *) (x1 : *) (e1 : x0 -> x1) : comp(id(x0), e1) -> comp(e1, id(x1))
+coh cyl10 (x0 : *) (x1 : *) (e1 : x0 -> x1) (x2 : *) (e2 : x1 -> x2) : comp(comp(e1, id(x1)), e2) -> comp(e1, comp(id(x1), e2))
+coh cyl11 (x0 : *) (x1 : *) (e1 : x0 -> x1) (x2 : *) (e2 : x1 -> x2) : comp(id(x0), comp(e1, e2)) -> comp(comp(id(x0), e1), e2)
+coh cyl12 (x0 : *) (x1 : *) (e1 : x0 -> x1) (x2 : *) (e2 : x1 -> x2) (x3 : *) (e3 : x2 -> x3) : comp(comp(e1, comp(id(x1), e2)), e3) -> comp(e1, comp(comp(id(x1), e2), e3))
+coh cyl13 (x0 : *) (x1 : *) (e1 : x0 -> x1) (x2 : *) (e2 : x1 -> x2) (x3 : *) (e3 : x2 -> x3) : comp(e1, comp(comp(id(x1), e2), e3)) -> comp(e1, comp(e2, e3))
+-- the bound context: X, a point x, an endomap s, a cell k : x;s => x
+let M := Mu{ (X : *) (x : top -> X) (s : X -> X) (k : comp(x, s) -> x) }
+let k0 : comp(id(top), id(top)) -> id(top) := lu(id(top))
+let lam (B : *) (b : top -> B) (l : b -> b) : comp(b, id(B)) -> b := vcomp(ru(b), l)
+let hs (B : *) (b : top -> B) (l : b -> b)^inv : comp(id(top), b) -> comp(b, id(B)) := vcomp3(lu(b), inv_l(l), ru'(b))
+let recT : M -> top := rec(M; top, id(top), id(top), k0)
+let recB (B : *) (b : top -> B) (l : b -> b) : M -> B := rec(M; B, b, id(B), lam(B, b, l))
+-- the structure cell at k, for the twisted structure cell hs at s
+coh cc1 (x y : *) (f g : x -> y) (nu : f -> g) (h : x -> y) (ka : g -> h)
+  : vcomp(vcomp(cyl8(id(x), id(x), f), vcomp(vcomp(cyl6(id(x), id(x), f), vcomp(whiskL(comp(id(x), id(x)), vcomp3(lu(f), nu, ru'(g))), vcomp(cyl5(id(x), g, id(y)), vcomp(whiskR(vcomp(cyl3(id(x), g), vcomp(whiskL(id(x), lu(g)), vcomp(cyl2(g), vcomp(whiskR(cyl1(x), g), cyl2(g))))), id(y)), cyl4(g, id(y)))))), cyl7(g, id(y)))), vcomp(ru(g), ka)) -> vcomp(vcomp(whiskR(lu(id(x)), f), lu(f)), vcomp(nu, ka))
+coh cc2 (x y : *) (f g : x -> y) (p : f -> g) : vcomp(p, id2(g)) -> p
+let hk' (B : *) (b : top -> B) (l : b -> b)^inv
+  : vcomp(vcomp(cyl8(id(top), id(top), b), vcomp(vcomp(cyl6(id(top), id(top), b), vcomp(whiskL(comp(id(top), id(top)), hs(B, b, l)), vcomp(cyl5(id(top), b, id(B)), vcomp(whiskR(vcomp(cyl3(id(top), b), vcomp(whiskL(id(top), lu(b)), vcomp(cyl2(b), vcomp(whiskR(cyl1(top), b), cyl2(b))))), id(B)), cyl4(b, id(B)))))), cyl7(b, id(B)))), lam(B, b, l)) -> vcomp(whiskR(k0, b), lu(b))
+  := vcomp2(cc1(inv_l(l), l), vcomp2(whiskL3(vcomp(whiskR(k0, b), lu(b)), inv_lam(l)), cc2(vcomp(whiskR(k0, b), lu(b)))))
+-- rec at (B, b, 1, l) factors through the terminal object, for every inv loop l
+let th (B : *) (b : top -> B) (l : b -> b)^inv : comp(recT, b) -> recB(B, b, l)
+  := cone(M; top, id(top), id(top), k0; B, b, id(B), lam(B, b, l); b; lu(b), hs(B, b, l), inv_l(hk'(B, b, l)))
+
+
+seal Right
+let R (X Y : *) (h : X -> Y) : comp(h, id(Y)) -> h := ru(h)
+end Right
+-- the opaque cell; its last argument is wanted at 1;s => s
+seal Cell
+let K (X : *) (x : top -> X) (s : X -> X) (k : comp(x, s) -> x) (a : comp(id(X), s) -> s) : comp(x, s) -> x := k
+-- a stand-in whose last argument is wanted at s;1 => s, so that the bound term is typed without conversion
+let K' (X : *) (x : top -> X) (s : X -> X) (k : comp(x, s) -> x) (a : comp(s, id(X)) -> s) : comp(x, s) -> x := k
+end Cell
+fail "the bound term needs conversion" (X : *) (x : top -> X) (s : X -> X) (k : comp(x, s) -> x) : comp(x, s) -> x
+  := K(X, x, s, k, R(X, X, s))
+check "its specialization at s = 1 does not" (X : *) (x : top -> X) (k : comp(x, id(X)) -> x) : comp(x, id(X)) -> x
+  := K(X, x, id(X), k, R(X, X, id(X)))
+let u : top -> M := Lam(M; top; comp(x, s))
+let v : top -> M := Lam(M; top; x)
+let kb : u -> v := LamC(M; top; k)
+let cb : u -> v := LamC(M; top; K'(X, x, s, k, R(X, X, s)))
+
+-- parallel 2-cells into an object with a contraction are joined (vignette 18, part 1)
+let prod (A B : *) := Lim{ (a b : *) | A, B }
+coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : vcomp(whiskL(f, b), whiskR(a, g')) -> vcomp(whiskR(a, g), whiskL(f', b))
+-- 3-cell regroupings and units over 2-cells (coherence case)
+coh a3 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp(vcomp(a, b), c) -> vcomp(a, vcomp(b, c))
+coh a3' (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp(a, vcomp(b, c)) -> vcomp(vcomp(a, b), c)
+coh l3' (x y : *) (f g : x -> y) (a : f -> g) : a -> vcomp(id2(f), a)
+coh r3 (x y : *) (f g : x -> y) (a : f -> g) : vcomp(a, id2(g)) -> a
+coh l3 (x y : *) (f g : x -> y) (a : f -> g) : vcomp(id2(f), a) -> a
+coh v3n (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp3(a, b, c) -> vcomp(a, vcomp(b, c))
+coh v3n' (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp(a, vcomp(b, c)) -> vcomp3(a, b, c)
+coh v4 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) (l : x -> y) (d : k -> l)
+  : vcomp(vcomp(a, vcomp(b, c)), d) -> vcomp(a, vcomp(b, vcomp(c, d)))
+
+coh r3' (x y : *) (f g : x -> y) (a : f -> g) : a -> vcomp(a, id2(g))
+coh rg4 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) (l : x -> y) (d : k -> l)
+  : vcomp(vcomp(a, b), vcomp(c, d)) -> vcomp(a, vcomp(vcomp(b, c), d))
+
+-- for an invertible 2-cell t, t · t⁻ˡ ⇛ id (from λ_t and ρ_t of (DES))
+let rl {x y : *} {f g : x -> y} (t : f -> g)^inv : vcomp(t, inv_l(t)) -> id2(f)
+  := vcomp2(r3'(vcomp(t, inv_l(t))),
+     vcomp2(whiskL3(vcomp(t, inv_l(t)), inv_l(inv_rho(t))),
+     vcomp2(rg4(t, inv_l(t), t, inv_r(t)),
+     vcomp2(whiskL3(t, whiskR3(inv_lam(t), inv_r(t))),
+     vcomp2(whiskL3(t, l3(inv_r(t))),
+            inv_rho(t))))))
+
+section S (W : *) (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b))
+let L (u v : W -> C) := Lam(prod(C, C); W; u, v)
+let Ba (u v : W -> C) := beta(prod(C, C); W; u, v; a)
+let Bb (u v : W -> C) := beta(prod(C, C); W; u, v; b)
+let w (u : W -> C) {v v2 : W -> C} (p : v -> v2) : L(u, v) -> L(u, v2)
+  := LamC(prod(C, C); W; u, v; u, v2; id2(u), p)
+let Cb (u : W -> C) {v v2 : W -> C} (p : v -> v2)
+  : vcomp(whiskR(w(u, p), pi(prod(C, C); b)), Bb(u, v2)) -> vcomp(Bb(u, v), p)
+  := betaC(prod(C, C); W; u, v; u, v2; id2(u), p; b)
+let Ca (u : W -> C) {v v2 : W -> C} (p : v -> v2)
+  : vcomp(whiskR(w(u, p), pi(prod(C, C); a)), Ba(u, v2)) -> vcomp(Ba(u, v), id2(u))
+  := betaC(prod(C, C); W; u, v; u, v2; id2(u), p; a)
+let KK (u : W -> C) {v v2 : W -> C} (p : v -> v2)
+  : vcomp(inv_l(Ba(u, v)), whiskR(w(u, p), pi(prod(C, C); a))) -> inv_l(Ba(u, v2))
+  := vcomp2(r3'(vcomp(inv_l(Ba(u, v)), whiskR(w(u, p), pi(prod(C, C); a)))),
+     vcomp2(whiskL3(vcomp(inv_l(Ba(u, v)), whiskR(w(u, p), pi(prod(C, C); a))), inv_l(rl(Ba(u, v2)))),
+     vcomp2(rg4(inv_l(Ba(u, v)), whiskR(w(u, p), pi(prod(C, C); a)), Ba(u, v2), inv_l(Ba(u, v2))),
+     vcomp2(whiskL3(inv_l(Ba(u, v)), whiskR3(Ca(u, p), inv_l(Ba(u, v2)))),
+     vcomp2(whiskL3(inv_l(Ba(u, v)), whiskR3(r3(Ba(u, v)), inv_l(Ba(u, v2)))),
+     vcomp2(a3'(inv_l(Ba(u, v)), Ba(u, v), inv_l(Ba(u, v2))),
+     vcomp2(whiskR3(inv_lam(Ba(u, v)), inv_l(Ba(u, v2))),
+            l3(inv_l(Ba(u, v2))))))))))
+
+-- Nbar: fill(u, v) · p ⇛ fill(u, v2) (§3 steps 2–3); canon: p ⇛ fill(u,u)⁻¹ · fill(u,v)
+end S
+
+let F (W : *) (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u v : W -> C) : u -> v
+  := vcomp3(inv_l(Ba(u, v)), whiskL(L(u, v), fl), Bb(u, v))
+let N (W : *) (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u : W -> C) {v v2 : W -> C} (p : v -> v2)
+  : vcomp(whiskL(L(u, v), fl), whiskR(w(u, p), pi(prod(C, C); b))) -> vcomp(whiskR(w(u, p), pi(prod(C, C); a)), whiskL(L(u, v2), fl))
+  := ich(w(u, p), fl)
+let Nbar (W : *) (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u : W -> C) {v v2 : W -> C} (p : v -> v2)
+  : vcomp(F(W, C, fl, u, v), p) -> F(W, C, fl, u, v2)
+  := vcomp2(whiskR3(v3n(inv_l(Ba(u, v)), whiskL(L(u, v), fl), Bb(u, v)), p),
+     vcomp2(v4(inv_l(Ba(u, v)), whiskL(L(u, v), fl), Bb(u, v), p),
+     vcomp2(whiskL3(inv_l(Ba(u, v)), whiskL3(whiskL(L(u, v), fl), inv_l(Cb(u, p)))),
+     vcomp2(whiskL3(inv_l(Ba(u, v)), a3'(whiskL(L(u, v), fl), whiskR(w(u, p), pi(prod(C, C); b)), Bb(u, v2))),
+     vcomp2(whiskL3(inv_l(Ba(u, v)), whiskR3(N(W, C, fl, u, p), Bb(u, v2))),
+     vcomp2(whiskL3(inv_l(Ba(u, v)), a3(whiskR(w(u, p), pi(prod(C, C); a)), whiskL(L(u, v2), fl), Bb(u, v2))),
+     vcomp2(a3'(inv_l(Ba(u, v)), whiskR(w(u, p), pi(prod(C, C); a)), vcomp(whiskL(L(u, v2), fl), Bb(u, v2))),
+     vcomp2(whiskR3(KK(u, p), vcomp(whiskL(L(u, v2), fl), Bb(u, v2))),
+            v3n'(inv_l(Ba(u, v2)), whiskL(L(u, v2), fl), Bb(u, v2))))))))))
+let canon (W : *) (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) {u v : W -> C} (p : u -> v)
+  : p -> vcomp(inv_l(F(W, C, fl, u, u)), F(W, C, fl, u, v))
+  := vcomp2(l3'(p),
+     vcomp2(whiskR3(inv_l(inv_lam(F(W, C, fl, u, u))), p),
+     vcomp2(a3(inv_l(F(W, C, fl, u, u)), F(W, C, fl, u, u), p),
+            whiskL3(inv_l(F(W, C, fl, u, u)), Nbar(W, C, fl, u, p)))))
+
+let fu (W : *) (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u v : W -> C) (p q : u -> v)
+  : p -> q
+  := vcomp2(canon(W, C, fl, p), inv_l(canon(W, C, fl, q)))
+
+
+let tt3 (f g : top -> top) (p q : f -> g) : p -> q
+  := fu(top, top, vcomp(eta'(top; pi(prod(top, top); a)), eta(top; pi(prod(top, top); b))), f, g, p, q)
+coh wsplit (x y : *) (f g : x -> y) (p : f -> g) (z : *) (h : y -> z) (w : *) (k : z -> w)
+  : whiskR(p, comp(h, k)) -> vcomp3(assoc'(f, h, k), whiskR(whiskR(p, h), k), assoc(g, h, k))
+coh wh3 (x y : *) (f g : x -> y) (p q : f -> g) (m : p -> q) (z : *) (k : y -> z) : whiskR(p, k) -> whiskR(q, k)
+coh mid3 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b b2 : g -> h) (m : b -> b2) (k : x -> y) (c : h -> k)
+  : vcomp3(a, b, c) -> vcomp3(a, b2, c)
+let cancel {x y : *} {f g h : x -> y} (w : f -> g)^inv {a b : g -> h} (m : vcomp(w, a) -> vcomp(w, b)) : a -> b
+  := vcomp2(l3'(a), vcomp2(whiskR3(inv_l(inv_lam(w)), a), vcomp2(a3(inv_l(w), w, a), vcomp2(whiskL3(inv_l(w), m),
+     vcomp2(a3'(inv_l(w), w, b), vcomp2(whiskR3(inv_lam(w), b), l3(b)))))))
+-- any two parallel cells p, q of M agree after recB
+let same (B : *) (b : top -> B) (l : b -> b)^inv {f g : top -> M} (p q : f -> g)
+  : whiskR(p, comp(recT, b)) -> whiskR(q, comp(recT, b))
+  := vcomp2(wsplit(p, recT, b), vcomp2(mid3(assoc'(f, recT, b), wh3(tt3(comp(f, recT), comp(g, recT), whiskR(p, recT), whiskR(q, recT)), b), assoc(g, recT, b)),
+     inv_l(wsplit(q, recT, b))))
+let sameB (B : *) (b : top -> B) (l : b -> b)^inv {f g : top -> M} (p q : f -> g)
+  : whiskR(p, recB(B, b, l)) -> whiskR(q, recB(B, b, l))
+  := cancel(whiskL(f, th(B, b, l)), vcomp2(ich(p, th(B, b, l)), vcomp2(whiskR3(same(B, b, l, p, q), whiskL(g, th(B, b, l))), inv_l(ich(q, th(B, b, l))))))
+-- the free theorem at the twisted model: the specialized opaque cell equals the cell k := ru(b) ; l
+check "derived for the stand-in" (B : *) (b : top -> B) (l : b -> b)^inv
+  : K'(B, b, id(B), lam(B, b, l), R(B, B, id(B))) -> lam(B, b, l)
+  := cancel(beta(M; B, b, id(B), lam(B, b, l); top; comp(x, s)),
+       vcomp2(inv_l(betaC(M; B, b, id(B), lam(B, b, l); top; K'(X, x, s, k, R(X, X, s)))),
+       vcomp2(whiskR3(sameB(B, b, l, cb, kb), beta(M; B, b, id(B), lam(B, b, l); top; x)),
+              betaC(M; B, b, id(B), lam(B, b, l); top; k))))
+check "the goal type for K is a type without conversion" (B : *) (b : top -> B) (l : b -> b)^inv
+  (g : K(B, b, id(B), lam(B, b, l), R(B, B, id(B))) -> lam(B, b, l)) : lam(B, b, l) -> lam(B, b, l) := id3(lam(B, b, l))
+-- the same type with the reading K := unitor, which the raw interpretation uses, says that l is trivial
+let triv (B : *) (b : top -> B) (l : b -> b)^inv (g : ru(b) -> lam(B, b, l)) : id2(b) -> l
+  := cancel(ru(b), vcomp2(r3(ru(b)), g))
+fail "without the twist's inverse" (B : *) (b : top -> B) (l : b -> b) : comp(recT, b) -> recB(B, b, l) := th(B, b, l)
+

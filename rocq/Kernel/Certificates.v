@@ -17,6 +17,10 @@
      the spec also takes linv(e) := s, inv by dinv(e); here s itself gets no
      mark unless it has a row of its own (t⁻ˡ is used instead);
    - ! is the judgment itself, and the leaf e_vmark is a marked variable.
+   - inv(e) for ps (spec §3.7, (INV⇒PS) at evidence): t ps when t is inv by
+     e and hd(t) ≥ 1. The kernel applies (INV⇒PS) to the joined verdict,
+     evidence included ([object_verdict]), so this is automatic
+     (examples [ps_by_inv_evidence], [no_ps_at_hd0]).
    The rows here are the forms that conclude a mark from new data:
    - [g_intro A s s' l r]: inv-intro, inv(t; s, s′, l, r; e_l, e_r). A is the
      displayed type of t (spec §1.1, displayed boundaries), A = (B ∋ f → g),

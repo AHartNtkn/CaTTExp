@@ -2,6 +2,7 @@
 Syntax.v
 Pasting.v
 TypingWith.v
+Duality.v
 PastingCheck.v
 CheckWith.v
 Weakening.v

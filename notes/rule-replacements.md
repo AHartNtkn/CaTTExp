@@ -1,12 +1,12 @@
-# Two rules replaced: (INV-pt) and (T-hom-pt)
+# Two rules replaced: (INV-pt) and (T-hom-pt); and an attempt at (DESC-tr)
 
-2026-12-22, thread "Verify coherence for homwise Steiner diagrams". [argued, not checked]
+2026-12-22, thread "Verify coherence for homwise Steiner diagrams". [Part A checked and in the spec; Part B checked and in the spec]
 
-This is the draft of two spec edits. Neither is in the spec yet.
-- **Part A** replaces the mark rule (INV-pt) by a second clause of (FULL-mark). It waits for an independent check.
-- **Part B** replaces the primitive rule (T-hom-pt) by a lemma. It waits for the same check. The last rule it needs, DESC at v = −, is in the kernel (spec §9.2).
+This note holds two spec edits.
+- **Part A** replaces the mark rule (INV-pt) by a second clause of (FULL-mark). It is checked (`reviews/inv-pt-full-mark-merge-check-2026-12-22.md`) and in the spec (§§3.3, 3.7, 6.8), with that check's fix F4: `ps by inv(e)`, and ps evidence at the clause's premise.
+- **Part B** replaces the primitive rule (T-hom-pt) by a lemma. It is checked (`reviews/t-hom-pt-lemma-check-2026-12-22.md`) and in the spec (§9.1). No rule that concludes `trunc n` is primitive any more.
 
-Part B uses pointwise detection, in whichever form Part A leaves it. So the two edits can go in separately.
+Part B uses (INV-pt) in its derived form.
 
 ## Part A. (INV-pt) becomes a clause of (FULL-mark)
 
@@ -57,7 +57,7 @@ The two forms therefore prove the same marks, up to evidence.
 - *Decision.* To judge h ; α: find F from the last factor ι of h, compare the body of F with (x ; α) syntactically, up to the bracketings and identities that (FULL-mark) already skips, and judge α ps.
 - *Duality.* D = D_{2,3,…} sends the clause to itself, as it does (INV-pt).
 
-### A.5 Edits to make when the check passes
+### A.5 The edits [items 1–6 made 2026-12-22; 7 and 8 open]
 
 1. **Spec §6.8.** Write (FULL-mark) as in A.1. Replace "The domain check matters once c may be a map: …" by: "The clause at points checks that the domain is ⊤. The clause at maps applies only to c = (x ; α) with α ps. For c(x) = x, a map W → Full ending in ι is not a point, and judging it `inv` would be unsound." Add A.4's soundness and the Inv(Y) example.
 2. **Spec §3.3, "Pointwise detection".** Replace the rule by: "A pseudo cell α between maps W → Z that is `inv` at a point variable of W is `inv` by evidence: (FULL-uni) at 1_W, the clause of (FULL-mark) at maps, and (S-conj). We write (INV-pt) for this derived form." Keep the sentence on why ps is needed. Delete the paragraph on the decision.
@@ -71,7 +71,7 @@ The two forms therefore prove the same marks, up to evidence.
 
 ## Part B. (T-hom-pt) becomes a lemma
 
-**Lemma (T-hom-pt).** Let n ≥ 1 and Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1). Then C trunc n. The witness trhom_C : u₀ → v₀ over P_{n+2}(C) is a term built from (SUB), (FULL), (G-abs), DESC₀ at both variances, finite limits and one pushout per detection.
+**Lemma (T-hom-pt).** Let n ≥ 1 and Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1). Then C trunc n. The witness trhom_C : u₀ → v₀ over P_{n+2}(C) is a term built from (SUB), (FULL), (G-abs), (DES), DESC₀ and DESC₁ at both variances, finite limits and one pushout per detection. The marks use (INV-pt) in its derived form and (S-conj).
 
 ### B.1 Setting
 
@@ -89,24 +89,24 @@ The two forms therefore prove the same marks, up to evidence.
 3. Over V, M(a) ≃ F′|_V × D¹ by the given inverse. DESC₀ for P₁ glues M(a) and F′|_V to a fibration over P₁ ≃ W. So M(a) ≃ N × D¹.
 4. The map F × D¹ → M(a) ≃ N × D¹ followed by the projection to N is constant along D¹. At the end 0 it is an equivalence F ≃ N. At the end 1 it is a, followed by F′ ≃ N. So a has an inverse. ∎
 
-**Lemma D⁻.** The same holds for cartesian fibrations and cartesian cells. It is the image of Lemma D⁺ under D. It uses DESC₀^− for cof (over ⟦D¹⟧) and for the pushout P₁, which is fully marked, so colim^{μ,−} is colim^μ there. The two levels of gluing used in Lemma F are DESC_{≥1}^− at μ = all, which is derived (spec §9.2). Core, P₁ (a pseudo pushout) and (INV-pt) are fixed by D.
+**Lemma D⁻.** The same holds for cartesian fibrations and cartesian cells. It is the image of Lemma D⁺ under D. It uses DESC₀^− for cof (over ⟦D¹⟧) and for the pushout P₁, which is fully marked, so colim^{μ,−} is colim^μ there. The maps between the cof are glued over ⟦D¹⟧, whose arrow is unmarked. So they use DESC₁^− at a partial μ, which is primitive at v = − (spec §9.2). Uniqueness of the gluing over P₁ is DESC_{≥1}^− at μ = all, which is derived. Core, P₁ (a pseudo pushout) and (INV-pt) are fixed by D.
 
 ### B.3 Proof of the lemma
 
-1. **Over groupoids in both poles.** Let G := Core(C) × Core(C), which is `grpd_1`, with point variable g = (p, q). Substitute x := p ; ι and y := q ; ι in the premise. The filler of Hom_C(x, y) gives d_g ∘ r_g ≅ 1 over g.
+1. **Over groupoids in both poles.** Let G := Core(C) × Core(C), which is `grpd_1`, with point variable g = (p, q). Substitute x := p ; ι and y := q ; ι in the premise. The filler of Hom_C(x, y) gives d_g ∘ r_g ≅ 1 over g. It is `inv` because the `grpd_n` datum of Hom_C(x, y) makes the universal n-cells `inv`.
 
    Let E_G → G be the restriction of E. Let P′ → E_G be the pullback of Full([⟦D¹⟧, E_G]^♮; inv) along (d ∘ r, 1). The cell over g is a section of P′_g over (E_G)_g. (G-abs) with Y := E_G gives a section of P′ → E_G. That is a pseudo cell d ∘ r ⇒ 1 which is `inv` at points, so it is `inv` by (INV-pt). Hence r is an equivalence over G, with inverse d. One use of (G-abs) is enough, because the section d is given.
 2. **Target pole generic.** Let W := Core(C) × C. The restrictions of E and B to W are cocartesian fibrations, and r preserves cocartesian cells (`truncation-from-homs.md` §§4–5). Core(W) ≃ Core(C) × Core(C) = G, because Core preserves finite products and Core(C) is its own core. By step 1 and Lemma D⁺, r is an equivalence over W.
-3. **Source pole generic.** By the source pole alone, E → C and B → C are cartesian fibrations, and r preserves cartesian cells. This is the image under D of the statement for the target pole (§5 there). Core(C) → C pulls r back to the r of step 2, taken over the total base W. So r has an inverse over Core(C). By Lemma D⁻ with W := C, r is an equivalence.
+3. **Source pole generic.** By the source pole alone, E → C and B → C are cartesian fibrations, and r preserves cartesian cells. This is the image under D of the statement for the target pole (§5 there). D exchanges the source n-cell with the target n-cell, so r is the image of the restriction to the target n-cell, which preserves cocartesian cells for the same reason. Core(C) → C pulls r back to the r of step 2, taken over the total base W. So r has an inverse over Core(C). By Lemma D⁻ with W := C, r is an equivalence.
 4. **The filler.** From r ∘ d ≅ 1 and step 3, d ∘ r ≅ 1_E. At the universal pair this is an `inv` cylinder from (1_f, 1_f) to (u₀, v₀), where f is the source of u₀. Its two halves have the same boundary, because E is a pullback over the boundary. So 1_f ⇒ 1_f, conjugated by the two halves, is a cell u₀ → v₀. This is trhom_C.
 5. **The cell clause.** Let γ be a cell of level n + 1 into C, with any parameter X. The pair (γ, γ) is a map X → E. By 4 there is an `inv` cylinder from an identity to γ, so γ is `inv` by (S-conj). The `grpd_{n+1}` datum is then (SUB-uni) at 1_C with the profile (∅, …, ∅; inv), whose premise is a generic cell of level n + 1 only. (SUB-tail) gives the higher levels. ∎
 
 **Remarks.**
 - *Why n ≥ 1.* At n = 0, r is not a map over C × C, and the statement is false at C = ⟦D¹⟧.
-- *No circle.* (SUB), (FULL), (G-abs) and DESC₀ do not use `trunc`. (DESC-tr), (T-init) and (O-pd) are not used. (O-pd) is derived from this lemma, as before.
+- *No circle.* (SUB), (FULL), (G-abs), (S-conj) and DESC do not use `trunc`. Lemma E uses that ⟦D¹⟧ is a poset over a generic parameter, which `truncation-of-initial-models.md` §5.2 proves without this lemma. (DESC-tr), (T-init) and (O-pd) are not used. (O-pd) is derived from this lemma, as before.
 - *One abstraction, not two.* `truncation-from-homs.md` §8.4 uses (G-abs) twice for a general map over a groupoid. Here the section is d.
 
-### B.4 Edits to make when the check passes
+### B.4 The edits [made 2026-12-22, except the checkers in item 7]
 
 1. **Spec §9.1.** In "How the clauses below are read", change "(T-hom-pt) is **primitive**" to "(T-hom-pt) is a lemma (`notes/rule-replacements.md` Part B): detection at Core(C) for each pole, by DESC₀ at both variances". Add it to the list of lemmas. In the list of closure certificates, delete "the one primitive truncation clause is (T-hom-pt)" and say that no truncation clause is primitive. Update the status line and the line in §9.0's table.
 2. **`trhom_C`.** It has the status of `trinit_Δ`: a name for the term of B.3, which the checkers read as a clause until the elaborator builds it. In spec §1.6 and the kernel sheet §5, say so in the row for §9.1.
@@ -116,11 +116,35 @@ The two forms therefore prove the same marks, up to evidence.
 6. **Ledger.** S82: the item "(T-hom-pt) is primitive" closes. E28 (4) closes. S84 (a)(4) drops (T-hom-pt) from the primitive h-level clauses.
 7. **Checkers and Rocq.** (T-hom-pt) is in neither checker. The native checker can add it as a clause at once, on the authority of the lemma. A term certificate needs DESC₀ at both variances, which is separate work.
 
+8. **Other notes that call the rule primitive.** `truncation-of-initial-models.md` (the table before §5.1, §§5.1, 5.3), `truncation-from-homs.md` (§8.4, §9.2) and `kernel-soundness.md` (assumptions that are not gaps in C5⁺).
+9. **The witness.** The term depends on the filler and the datum of Hom_C(x, y), and `trhom_C` shows only C. Say in spec §1.6 that the symbol displays that witness once the elaborator builds the term (review W5).
+
+## Part C. (DESC-tr): the new rules do not help [attempt, 2026-12-22; argued, not checked]
+
+(DESC-tr) is the last primitive clause that mentions truncation. It says that families with n-truncated fibres over a groupoid Y descend along Y → ‖Y‖_{n+1}. Two researcher rounds left open whether it follows from finite descent (`conjectures/answered/truncation-descent-2026-12-14.md`, `-r2-2026-12-14.md`). The idea was to try again with (G-abs), (FULL) and relative truncation.
+
+**The attempt.** For E → Y with n-truncated fibres, let F → ‖Y‖_{n+1} be the fibrewise n-truncation of E. By (G-abs), E ≃ Y ×_{‖Y‖_{n+1}} F can be tested at a generic point. It then reduces to:
+
+    (C_n)   if ‖Y‖_{n+1} ≃ ⊤ and y is a point of Y, then ‖y = y′‖_n ≃ ⊤ at a generic point y′.
+
+The usual proof of (C_n) is encode–decode over ‖Y‖_{n+1}, with the family ‖y = y′‖_n. That uses (DESC-tr) to extend the family.
+
+**Why the new rules cannot give (C_n).** Let 𝒢 be a locally cartesian closed ∞-category with finite descent, truncations and initial algebras, as in round 2. Read contexts as objects of 𝒢, so that a point variable of G is a generic element of G.
+- (G-abs) then holds automatically, because a section over the generic element is a section.
+- On groupoids, (FULL) at `inv` is the sub-object of elements at which a map is an equivalence. It exists by local cartesian closure.
+- So on groupoids these rules say nothing that round 2 did not already assume. Round 2 proved that (DESC-tr) is fully faithful there and left essential surjectivity open. The question is the same as before.
+
+This does not show that (DESC-tr) is underivable.
+
+**What a derivation would need, at n = −1.** Let R(g, g′) := ‖g = g′‖_{−1}, an equivalence relation on Y. If Y/R is effective and 0-truncated, then ‖Y‖_0 ≃ ⊤ gives Y/R ≃ ⊤, so R is everything, which is (C_{−1}). An effective Y/R is the colimit of a sequence X₀ := Y, X_{k+1} := X_k ⊔_{F_k} Y, where F_k ⊆ X_k × Y is the part that lies over the same class. Each step is a finite colimit, and F_{k+1} is glued by descent. But the family (X_k)_k over ℕ is a recursion with values in objects, and the kernel has none (ledger S64, large elimination). Presenting the F_k as one initial model needs the action of R on them as part of the signature. I did not find such a presentation.
+
+**Status.** (DESC-tr) stays primitive. It is sound, and in presentable models it holds automatically, because the groupoids there form an ∞-topos. A derivation would only make the kernel smaller, and nothing waits for it. So this is not written up as a request.
+
 ## Open
 
 | Item | Owner |
 |---|---|
-| Independent check of Part A (A.2, A.4) and Part B (B.2 step 1, B.3 steps 1, 3 and 5) | to be assigned by the coordinator; "Check kernel derivations and research answers" is reading `truncation-from-homs.md` §9, which has the argument of A.2 |
-| Making the edits of A.5 and B.4 | this thread |
+| The two clauses in the native checker (A.5 item 8, B.4 item 7), after PR 1772 | this thread |
 | The Rocq side of A.5, item 7 | "Settle the kernel mark judgment" |
-| Rows 33 and 18 of C5⁺ | "Prove the whole kernel sound" |
+| Deriving (DESC-tr) (Part C); nothing waits for it | this thread |
+| Reading rows 18 and 48 as rewritten | "Prove the whole kernel sound" |

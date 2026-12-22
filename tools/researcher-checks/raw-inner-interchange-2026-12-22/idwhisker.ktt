@@ -1,0 +1,22 @@
+-- Raw-parallel identity-whisker distribution (ledger S65, review of raw-inner-interchange-gray.md §2).
+coh id0 (x : *) : x -> x
+coh c1 (x y : *) (f : x -> y) (z : *) (g : y -> z) : x -> z
+coh wl (x y : *) (f : x -> y) (z : *) (p q : y -> z) (a : p -> q) : c1(f,p) -> c1(f,q)
+coh seq (s t : *) (p q : s -> t) (a : p -> q) (r : s -> t) (b : q -> r) : p -> r
+
+section Row (x z : *) (p q : x -> z) (a : p -> q) (r : x -> z) (b : q -> r)
+let lhs : c1(id0(x),p) -> c1(id0(x),r) := wl(id0(x),seq(a,b))
+let rhs : c1(id0(x),p) -> c1(id0(x),r) := seq(wl(id0(x),a),wl(id0(x),b))
+-- Both sides are raw-parallel (same literal type above) and have equal F-image,
+-- so the variable-form coherence case accepts a cell between them, in both directions.
+coh dist (x z : *) (p q : x -> z) (a : p -> q) (r : x -> z) (b : q -> r)
+  : wl(id0(x),seq(a,b)) -> seq(wl(id0(x),a),wl(id0(x),b))
+coh dist' (x z : *) (p q : x -> z) (a : p -> q) (r : x -> z) (b : q -> r)
+  : seq(wl(id0(x),a),wl(id0(x),b)) -> wl(id0(x),seq(a,b))
+end Row
+
+-- Control: with a non-identity whisker f : x -> y, the two sides still have equal
+-- F-image (strict Gray categories satisfy distribution), so this is also accepted;
+-- the identity case is the one that is an instance of clause (i) of {A,U}.
+coh distf (x y : *) (f : x -> y) (z : *) (p q : y -> z) (a : p -> q) (r : y -> z) (b : q -> r)
+  : wl(f,seq(a,b)) -> seq(wl(f,a),wl(f,b))

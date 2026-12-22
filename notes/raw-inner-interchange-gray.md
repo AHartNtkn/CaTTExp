@@ -135,4 +135,4 @@ Let Γ be the refuting context of the Gray relative-coherence r3 answer. ELid₆
 | (b) face realizations | correct, not used | — |
 | (c) tree lifting at converted faces | holds, argument level (review §5) | done |
 | 25-variable context | not a counterexample, by computation (review §6) | done |
-| Agda: the identity-whisker equation and the D̃^G equations at their raw types (standard 9) | not started | this thread |
+| Agda: the identity-whisker equation (standard 9) | **done 2026-12-22** for the defect and repair on the counterexample row: `CaTTExp.Surface.IdWhiskerDist` (`--safe`, no postulates; raw-parallel, equal in a sound {A, U} model with an explicit derivation, not derivable in D^G, derivable in D̃^G, D̃^G does not impose distribution under a non-identity whisker). Kernel side: `tools/researcher-checks/raw-inner-interchange-2026-12-22/idwhisker.ktt` (both sides typed at the same literal type; the coherence-case cells between them are accepted). Prop. 2.2′ in general and the mirror case are not formalized. Independent honesty review passed 2026-12-22 (PR 1233) | this thread |

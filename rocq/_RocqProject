@@ -75,6 +75,7 @@ Kernel/Definitions.v
 Kernel/Registry.v
 Kernel/Base.v
 Kernel/Multimap.v
+Kernel/SlotCoh.v
 Kernel/Names.v
 DagOperations.v
 Kernel/Examples.v
@@ -95,3 +96,4 @@ Schemes/Tower.v
 Schemes/EvidenceSubstModel.v
 Kernel/Evidence.v
 Kernel/MultimapExamples.v
+Kernel/SlotCohExamples.v

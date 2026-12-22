@@ -508,7 +508,7 @@ The types check by induction on k. p_{k⁺} goes from p_{(k−1)⁺} = k⁻ to p
 
 If (a)–(c) hold, **(G) holds for Tr_n at every n**, over every finite unmarked index. That leaves Desc^μ and marked indices.
 
-**Neutral proof-relevant eliminations (2026-12-22, from the r7 response) [comparison decided on the evidence below; the counterexample's check is with "Rewrite the kernel summary sheet"].**
+**Neutral proof-relevant eliminations (2026-12-22, from the r7 response) [the counterexample is checked correct, `reviews/semistrict-surface-heads-r7-analysis-check-2026-12-22.md` (PR 1994), which recommends the same rule: congruent where the conclusion is a property, rigid otherwise; its repair of the conjugated-evidence step (translate R-evidence to the intro of its projected field) is taken in].**
 
 *The fact.* The researchers' answer to r7 (`conjectures/answered/semistrict-surface-heads-r7-analysis-2026-12-22.md`) refutes Q1 in dimension 1, for ≈ and for ≈_{AU}.
 - A user scheme P(f) has a universal clause "∀δ : Π, f carries R", whose parameter telescope Π has an entry marked by a scheme Q, and whose result R is proof-relevant.

@@ -2,7 +2,7 @@
 >
 > **Claims.** Q1 is false in dimension 1, and so is Q2 (i), the ≈_{AU} version. A user scheme P has a universal clause whose parameter telescope has a marked entry. Two pieces of evidence for one cell, (S-coh′) at a coh whose generic face is a binary composite and at one whose generic face is a variable, are congruent by clause (ii). So the projections of the two neutral instances are ≈, but they are separated in the raw theory by an interpretation that reads the evidence's "bit". No rule of §2 is at fault. Three possible restrictions are named, and no claim is made about any of them: universal clauses only with property-scheme results; the arguments of neutral proof-relevant eliminations rigid, evidence included; or a coherent action on those eliminations.
 >
-> **Checks run on filing.** `kcheck` on the .ktt: 13 items, 0 failed. The script: 768,000 evidence substitutions and 27 clause (ii) cases, passes. Independent check of the counterexample: with "Rewrite the kernel summary sheet". Comparison and the chosen restriction: `../conservativity-reduction.md` §9, "Neutral proof-relevant eliminations".
+> **Checks run on filing.** `kcheck` on the .ktt: 13 items, 0 failed. The script: 768,000 evidence substitutions and 27 clause (ii) cases, passes. Independent check of the counterexample: correct (`../../reviews/semistrict-surface-heads-r7-analysis-check-2026-12-22.md`, PR 1994), with one small repair at conjugated evidence: translate all R-evidence to the intro of its projected field. Comparison and the chosen restriction: `../conservativity-reduction.md` §9, "Neutral proof-relevant eliminations".
 
 # R7 | A neutral universal instance with two different projections
 

@@ -125,3 +125,28 @@ This is an argument, not the finite search the author asked for. Test 2, an enum
 - In dimension ≥ 3 it rests on (N) and on step 3 for E-moves.
 - Tr_n and Cocone transfer as stated there.
 - No pair of terms the surface identifies is known to differ.
+
+## 8. Addendum: revised §§4.4–4.5 of `desc-cocone-route-check` (dimension ≥ 3), first reading
+
+**Verdict.** Correct, with three points to write in. (N′) can always be met, and it is enough for Lemma B once condition B-3 below is part of it. What remains is the author's list: (Unit) at cuts j ≥ 2 and the induction on faces.
+
+**What holds.**
+- *P(h[b, X]) is Π(h) with P(X) put in for p_X.* This is the recursion on (NF), so the list is the prefix of h, then the whiskered list of P(X), then the suffix of h.
+- *Nodes at cuts j ≥ 1.* (D₀) distributes only 1-cell whiskers, so a whisker at a cut j ≥ 1 stays a node b ∗ⱼ –. The matching then runs inside each node, and Lemma B's count is needed only for 1-cell whiskers.
+- *Units at b.* When b is a collapsed variable, p_b is a free leg of the cone and not ≈ 1 (§7, the correction to Lemma E). So the prefix and suffix of the node stay, and they are placed by the order of the legs. This is right.
+- *Why (N′) holds, steps 1–4.* They are right.
+  - Step 1: the top words come from `looped-index-gluing-k-mark` §1, with coefficient 1.
+  - Step 2: the HSS representative has one layer per top word and is joined to any other choice of Π(h).
+  - Step 3: composites along an (n − 1)-cell need only rebracketing.
+- *(Unit) at cut 1, n = 3.* Written out: E(1_α, p_β) has both ends equal to the whiskered p_β up to (U). This agrees with the author.
+- *(N′) and (LF) are compatible.* (LF) fixes a linear extension of the pasting order of the layers. The HSS representative of step 2 exists for every linear extension, since any linear extension of a Steiner pasting scheme composes. So the left-first one can be taken.
+
+**Points to write in.**
+- **B-1. (A) regroups nodes.** "No rule splits or merges such nodes" is false as written. (A) takes b ∗ⱼ (b′ ∗ⱼ X) to (b ∗ⱼ b′) ∗ⱼ X, and (D₀) takes f ∗₀ (b ∗ⱼ X) to (f ∗₀ b) ∗ⱼ (f ∗₀ X). Both keep the node, but they change its whisker to a composite or whiskered cell. The proof already covers this through the remark on consecutive partners after Lemma B. The sentence should say "nodes correspond up to the whisker, which may become a composite".
+- **B-2. The prefix and suffix of Π(h) can hold several factors for one partner.** The count in step 4 of Lemma B assumes one factor per partner. Under (N′) it is replaced by the heads, as the author notes: each factor of Π(h) is told apart by its place. This is fine, but it is what makes (N′) enough, so it belongs in the statement of (N′) and not in a remark.
+- **B-3. The factors of Π(h) other than p_X may become ≈ 1 under γ while X survives.** Take a face-matching coherence of step 2 whose arguments all become units. It disappears from the reduced list, and the place-based matching of B-2 can then pair the wrong factors. For the usual choices this does not happen: the non-leg factors are exchanges of a leg of b with X, and they survive as long as the block of X does. So (N′) should require this: each factor of Π(h) other than p_X has the leg of its partner among its arguments. With that, a factor is ≈ 1 only when its whole node goes away.
+
+**Status.**
+- (Red) in dimension ≥ 3 holds given (N′) with B-3, (LF), (Unit) at cuts j ≥ 2, and the induction on faces.
+- Proposition C of `g-loops-lemma-o-2026-12-22.md` is the right first try for the induction on faces, as the author says. With (LF), matched factors whisker by the same left-first pasting of face values. So their whiskers agree as terms, not just up to (Red) on faces.
+- No pair of terms the surface identifies is known to differ.

@@ -108,7 +108,7 @@ mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 
 **Schemes.** Inv and Ps are the two built-in instances of a general form: a finite marked extension of a context with a generic cell, read coinductively. A user may declare others. They have the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub) and (S-coh′), and a closure or entailment rule only with a checked certificate.
 
-## 5. Heads and sealed definitions (ch. 1 §1.6)
+## 5. Heads and opaque definitions (ch. 1 §1.6)
 
 A head h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them:
 
@@ -118,11 +118,10 @@ A head h has an arity context Γ_h, a type A_h and a decidable validity test. It
 | ch. 9 §9.1 | `trinit_Δ`, `trpd_Γ`, the fillers of (T-init) and (O-pd) |
 | ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib) |
 
-A user cannot add an assumption to the signature. Assumptions are context variables. A user can add a **sealed definition**: a head o whose arity Δ_o, type B_o and marks M_o are those of a body checked once. Its rules are (op) and
+A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is a head o whose arity Δ_o, type B_o and marks M_o are those of its body. Its rules are (op) and
 ```
 (opq-mark)   Γ ⊢ σ : Δ_o   ⟹   o[σ] m     (m ∈ M_o)
 ```
-No rule reads the body.
 
 ## 6. Binding formers (ch. 9 §9.3, ch. 6 §6.8–6.9)
 

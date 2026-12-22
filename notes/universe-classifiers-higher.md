@@ -463,3 +463,69 @@ Under (H)'s hypotheses, every piece of the localising pushout L = G ⊔_{W × �
 So (H) is the statement that this particular pushout of CF-L fibrations along cocartesian maps, computed on total spaces, is again CF-L. That reduces (H) to a closure property of Fib(C) → ⋆/C under one class of pushouts: those whose second leg is fibrewise a localisation W_c × ⟦D¹⟧ → W_c × ⟦J⟧. In general the inclusion Fib(C) → ⋆/C does not preserve pushouts: total-space colimits must be localised, which is (d′) itself. So the reduction is only useful if that class is special. A route to check next: the fibrewise localisation inclusion is a pushout of ⊤ × ⟦D¹⟧ → ⊤ × ⟦J⟧ along W → ⊤, and pushouts along maps that become invertible after groupoidification might be computed fibrewise by DESC-univ applied to the groupoid core. Not attempted yet.
 
 *The groupoid-core route, tried.* Since J ≃ ⊤, the pushout is L = G ⊔_{W × ⟦D¹⟧} W. Pulling back along a point c : ⊤ → C would give the fibre formula, but a point is not a fibration, so DESC-univ does not apply. Pulling back along the free fibration c ↓ C → C (cocartesian, DJ-cocart_L) is allowed. It gives the oriented fibre c ↓ L = (c ↓ G) ⊔_{(c ↓ W) × ⟦D¹⟧} (c ↓ W) by DESC-univ. Oriented fibres of this kind feed the *pointwise* Chevalley criterion, but in the wrong variance. q is cocartesian iff each G_c → G ×_C (C ↓ c) has a left adjoint, and that uses the slice C ↓ c → C, which is a *right* (cartesian) fibration. So the pointwise route needs pullback along a cartesian fibration, as §3.2's global route did. **Both routes to CF-1 for L meet DESC^∘ at the same point,** and CF-hom needs the same tool one level down, on hom objects. This is the crux the outbox prompt asks about (its Question 1, last item). The in-house attempt has no further route. The line now waits on that answer, with (LOC-fib) (§12.1) as the fallback.
+
+## 13. Soundness of (LOC-fib) in ∞Cat (2026-12-22, full proof)
+
+Work in the (∞,1)-category ∞Cat of (∞,∞)-categories (Cat_ω), with the cartesian closed structure Fun(–, –). "Fibration" means Gepner–Heine cocartesian fibration (2607.18418, Def. 3.2.9), which is the reading of CF-L (spec §9.2).
+
+**Theorem LOC.** Let q : G → C be a cocartesian fibration. Let W be a set of equivalence classes of 1-morphisms of G, each lying over an identity of C, and stable under cocartesian transport: if w : x → x′ in W lies over c and f : c → c′, then f_!w ∈ W. Let L := G ⊔_{W × D¹} W be the localisation (§9.7's product presentation; W × J ≃ W since J ≃ D⁰ in ∞Cat). Then:
+1. q_L : L → C is a cocartesian fibration;
+2. its fibres are L_c ≃ G_c[W_c⁻¹], with W_c := W ∩ G_c;
+3. the unit u : G → L is a cocartesian functor, so it preserves distinguished cells at every level.
+
+In the kernel's form (§12.1), W is the essential image of w : W → [⟦D¹⟧, G]^♮. The hypothesis ν says that image is vertical, and τ says it is transport stable.
+
+### Inputs (all published or verified)
+
+- **(S) Straightening.** Unstraightening ∫ : Fun(C, ∞Cat) → Cocart(C) is an equivalence onto cocartesian fibrations and cocartesian functors (Gepner–Heine 2607.18418, Cor. 4.3.15 and §1.6; Loubaton 2406.05425, Thm. 4.1.4.2). Natural transformations F ⇒ F′ go to cocartesian functors ∫F → ∫F′ over C.
+- **(Lax) The total space is the cartesian lax colimit.** For F : C → ∞Cat and every Z, Fun(∫F, Z) ≃ Nat^{lax,×}(F, ΔZ), naturally in F (along natural transformations) and in Z. Here Nat^{lax,×}(F, ΔZ) is the lax limit, for the cartesian enrichment, of c ↦ Fun(F(c), Z) over C^{op}. References: Loubaton, Ex. 4.2.3.12; Gepner–Heine 2608.02592, Thm. 3.4.6 with empty marking (verified answer `conjectures/answered/lax-straightening-all-functors-2026-12-22.md`, round 2, "The absolute statement holds"). Being a weighted limit for the cartesian enrichment, Nat^{lax,×} is an iterated limit of cotensors Fun(θ, –) by cells θ of C.
+- **(Loc) Localisation at Fun level.** For A and a set V of 1-morphisms, Fun(A[V⁻¹], Z) → Fun(A, Z) is fully faithful, with essential image the functors inverting V. This is the pushout's universal property after Fun(–, Z), which sends colimits to limits by cartesian closure. It uses that Fun(D⁰, Z) → Fun(D¹, Z) is fully faithful with image the invertible arrows, i.e. D¹ → J ≃ D⁰ is a localisation.
+- **(FF) Fully faithful maps.**
+  - Fully faithful functors (equivalences on all hom objects) are stable under limits, and under cotensors Fun(θ, –). They are the right class of the factorisation system whose left class is the essentially surjective maps, and θ × – preserves essential surjectivity.
+  - A full sub-object is determined by a set of objects. A limit of full sub-objects, taken pointwise, is the full sub-object of the limit on the cones whose object components lie in them.
+
+### Proof
+
+*Step 1 (the fibrewise localisation as a functor).*
+- Let F := St(q) : C → ∞Cat. Let Mrk be the (∞,∞)-category of marked (∞,∞)-categories (A, M), with M a set of equivalence classes of 1-morphisms containing the equivalences. Its morphism objects Fun^♮((A, M), (B, N)) ⊆ Fun(A, B) are the full sub-objects on functors sending M into N.
+- The forgetful functor Mrk → ∞Cat is locally fully faithful. So F lifts to F^♮ : C → Mrk, F^♮(c) = (G_c, W_c ∪ equivalences), as soon as every F(f) sends W_c into W_{c′}. That is transport stability: F(f) = f_! on fibres. Higher cells of C need no check, because the morphism objects are full.
+- Localisation ℒ : Mrk → ∞Cat, (A, M) ↦ A[M⁻¹], is left adjoint to the maximal marking (–)^♯ as an *enriched* adjunction: Fun(A[M⁻¹], Z) ≃ Fun^♮((A, M), Z^♯) is (Loc). So it is an (∞,∞)-functor.
+- Put F′ := ℒ ∘ F^♮ : C → ∞Cat. The unit gives η : F ⇒ F′ with η_c : G_c → G_c[W_c⁻¹] the localisation.
+
+*Step 2 (the candidate).* Let L′ := ∫F′ → C and u′ := ∫η : G → L′. By (S):
+- L′ → C is a cocartesian fibration;
+- u′ is a cocartesian functor over C;
+- the fibres are L′_c ≃ F′(c) = G_c[W_c⁻¹].
+u′ inverts W, since each η_c inverts W_c. So u′ factors as G → L → L′, through a map κ : L → L′ over C.
+
+*Step 3 (κ is an equivalence).* Fix Z. By (Lax), naturally in Z,
+```
+Fun(L′, Z) ≃ Nat^{lax,×}(F′, ΔZ)  →  Nat^{lax,×}(F, ΔZ) ≃ Fun(G, Z),
+```
+and the composite is precomposition with u′. The middle map is the lax limit over C^{op} of the maps η_c^* : Fun(F′(c), Z) → Fun(F(c), Z).
+- By (Loc), each η_c^* is fully faithful with image D″(c) := the functors inverting W_c.
+- D″ is a sub-diagram: if g inverts W_{c′}, then g ∘ F(f) inverts W_c by transport stability. So the η_c^* form an equivalence of diagrams Fun(F′(–), Z) ≃ D″ ⊆ Fun(F(–), Z).
+- By (FF), Nat^{lax,×}(F′, ΔZ) → Nat^{lax,×}(F, ΔZ) is fully faithful. Its image is the full sub-object on the lax cocones whose object components lie in D″(c) for every c.
+- Under (Lax), the object component at c of the cocone of h : G → Z is the restriction h|_{G_c}. So the image consists of the h that invert every W_c, i.e. that invert W.
+So u′^* : Fun(L′, Z) → Fun(G, Z) is fully faithful with image the W-inverting functors. By (Loc) the same holds for u^* : Fun(L, Z) → Fun(G, Z). Hence κ^* : Fun(L′, Z) → Fun(L, Z) is an equivalence for every Z, naturally in Z, and κ is an equivalence by Yoneda in ∞Cat.
+
+*Step 4 (conclusion).* q_L = q_{L′} ∘ κ is a cocartesian fibration, which gives 1. Its fibres are those of L′, which gives 2. And u = κ⁻¹ ∘ u′ is a cocartesian functor, which gives 3. ∎
+
+### Remarks
+
+- *Where each hypothesis is used.* Verticality makes W = ⋃_c W_c, which Step 3's last bullet needs. Transport stability is used twice, for the lift F^♮ in Step 1 and for D″ being a sub-diagram in Step 3. Stability is Hinich's hypothesis (his Def. 2.1.1 with trivial base marking). Without it, the fibrewise localisations do not form a functor of c, and Step 1 has no F′. No counterexample to the conclusion is recorded here.
+- *The (∞,1) case* is Hinich, 1311.4128, Prop. 2.1.4. The argument above is his, with (Lax) in place of his model-structure comparison.
+- *Relation to Loubaton.* Loubaton's left cartesian replacement of a marked object over the base (Construction 3.2.5.19, eq. 3.2.5.20) computes fibres of replacements by localising marked pullbacks. Theorem LOC says that, for (G, W ∪ cocart) with W vertical and stable, the replacement is G[W⁻¹] itself. This gives a second route through his marked theory, not written here.
+- *Higher-cell W.* For W containing n-cells over identity cells, stable under whiskering and the hom transports, the same proof runs with Mrk replaced by n-marked objects (Loubaton's markings) and (Loc) by the corresponding localisation. This is not written out, and (LOC-fib) as stated in §12.1 uses 1-cells only, which is all (d′) needs.
+
+**Status: (LOC-fib) is sound in Cat_ω [proof written; independent check requested].**
+
+### Would (LOC-fib) let another descent clause be narrowed or dropped?
+
+Each candidate was checked against what (LOC-fib) proves.
+- **DESC-univ: no.** (LOC-fib) is a statement at a fixed base. DESC-univ (pullback along a cocartesian fibration preserves pseudo colimits) is used where no localisation occurs: (U-⊔), (U-∅), DESC_{≥1} at μ = all, and the groupoid-indexed descent of §9.2. Neither clause implies the other. Theorem D′ with (LOC-fib) still uses DESC-univ, to compute fibres of L (§12.1).
+- **DESC₀ / DESC_{≥1}: no.** One can try to build glue(e) over S = colim γ as a colimit in Fib(S) of the left Kan extensions (ι_x)_!E_x, which (LOC-fib) makes fibrations by the §9.7 formula. Showing that its restriction along ι_x is E_x is effectivity. Effectivity needs base change along ι_x to commute with the localisation, and ι_x is not a fibration, so DESC-univ does not give it. So DESC₀ stays a rule.
+- **DESC^∘-univ: not needed at all.** Its only consumer was (H3) (§9), which (LOC-fib) replaces. Cartesian descent has no other use.
+- **What (LOC-fib) adds.** Colimits in Fib(C) over every C (Theorem D′). Also left Kan extensions as fibrations, wherever the marking M_b of the §9.7 formula is vertical and stable for the global free fibration Env(X → B). That should be checked against the formula's product marking before it is claimed; it is relevant to §9.7's open item on Kan extensions over non-groupoid homs.
+
+So adopting (LOC-fib) **adds one clause, removes the need for DESC^∘, and narrows nothing.**

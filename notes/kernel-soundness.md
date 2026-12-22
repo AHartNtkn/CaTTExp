@@ -32,7 +32,7 @@ Against `kernel-summary.md`. "Owner" is the ledger thread that owns the row's op
 | 7 | Heads: Inv projections, trinit_Δ, trpd_{Γ′} (§5) | as DES; T-init and O-pd witnesses | DES under row 4. (T-init) and (O-pd) are **[paper]** spec §9.1 (F10d) | this thread (check T-init's soundness reference) |
 | 8 | BREP: form, leg, cone, intro, β, η, higher (C1)–(C4), mark (§6) | ∀Δ.Φ := Φ evaluated at the initial model μΔ, i.e. the limit over Mod(Δ) of Φ; for Φ = X it is μΔ | Φ = X: **[cited]** Adámek–Rosický, spec §9.3 Semantics. *(Corrected by the check: this covers existence of μΔ only.)* **β for an open body: [sketch, checked twice]** by Theorem R (§21); was open over L (review §§1, 3). General Φ and the higher clauses (C1)–(C4): **[open, to check]** | semantics: this thread. Syntax (S52(b…)): "Encode BREP at general diagrams" |
 | 9 | Instances of BREP: lim, colim, ⟦Γ⟧, ⊗, residuals (§6, §8) | lax limits, oriented colimits, free objects, Campion's Gray tensor and its closures | lim: Loubaton's lax completeness + B17 **[paper]**; colim: Theorem A′ **[paper]**; ⟦Γ⟧: free-objects-proofs §4.2; ⊗/\: Campion 2311.00205 **[paper]**. That BREP's reading of each *is* that object is spec §§6–8 at argument level | relative to row 14 for ⊗, I and the residuals (review §4); `couni` and the colimit heads: `limits-free-soundness.md` §12.2 |
-| 10 | FULL, SUB (§6, §6.9) | full sub-object on a property of points; wide sub-object by invertibility profile | **[argument]** Theorem M §10, in ∞Cat^coind | — |
+| 10 | FULL, SUB (§6, §6.9) | full sub-object on a property of points; wide sub-object by invertibility profile | **[argument]** Theorem M §10, in ∞Cat^coind; in any oriented category with enriched disk tensors, relative to (E_FULL)/(E_SUB) (existence of the representing objects), `marks-soundness.md` §10.6 | existence of (E_FULL)/(E_SUB) in models other than ∞Cat^coind: this thread |
 | 11 | INIT (derived from BREP, B.1) | initial models for limit-preserving accessible targets | **[cited]** Adámek–Rosický; Kerodon 9.4.9, 9.5.1–2; spec §9.3 | this thread (row DESC/INIT) |
 | 12 | DESC₀, DESC_{k+1} (cocartesian θ), DESC-univ, DESC-tr (on all maps); heads glue, gp, DESC_k fillers (§7) | gluing of GH cocartesian fibrations over oriented colimits | see §2 below | this thread |
 | 13 | CF-L's marked clause (ε^♮ inv) | the counit of the marked adjunction is invertible | **[argument]** Theorem M part 4 relative to row 12 | — |
@@ -455,3 +455,22 @@ Item (a) is promising. Since the kernel has no β/η, N⟦Θ⟧ may be the free 
 *Proviso (to check).* Step 2 needs the single-hom heads of L to be *exactly* t's image, bijectively. If L had two distinct heads in a hom over the same CaTT coherence, or a single-hom head not in t's image, freeness would fail. The project's statement that "L-terms in the single hom are CaTT terms" (review §7) suggests the bijection, but it has to be checked against the two-tier side condition. That is the one point to verify.
 
 **Consequence.** Route (G2) no longer stalls on (U). C5⁺ reduces to two things: the proviso, and step 2, interpreting every former in the glued category Gl = 𝒱 ↓ 𝓛N. Step 2 is [sketch] above. The outbox prompt is updated to match: its cofibrancy subquestion is now marked as believed known, and it asks only about the glued interpretation.
+
+### 23.2 Step 2 made precise: what the glued model needs [sketch]
+
+**Strictness.** Postcomposition on 𝓕(⊤, X) is not strictly functorial, because (f ∘ g) ∘ h and f ∘ (g ∘ h) are different terms. So glue along **contexts**, not objects: NΓ := the closed substitutions ⊤ ⊢ σ : Γ. Context maps act by substitution, which is strict. NΓ is a CaTT model in the evident way, and §23.1 applies to it componentwise: NΓ is free on the neutral closed substitutions. The glued model's contexts are triples (Γ, S ∈ 𝒱, s : S → 𝓛NΓ), and a type over one is a syntactic type A over Γ with a family P → S ×_{𝓛NΓ} 𝓛N(Γ.A). This is the Kapulkin–Sattler / Shulman shape.
+
+**Lexness of 𝓛N, up to equivalence.** Context extension in the glued model needs 𝓛N(Γ.A) → 𝓛NΓ to be a fibration in 𝒱 (in the presentation), and substitution needs 𝓛N to preserve the pullbacks N(Γ′.A[τ]) = NΓ′ ×_{NΓ} N(Γ.A) up to equivalence. N preserves them strictly, since they hold by definition. For 𝓛, use (U) at cofibrant models (§23.1) and the fact that S₀ preserves limits and reflects equivalences between fibrant objects. Then 𝓛 preserves such a pullback up to equivalence, provided the strict pullback of CaTT models is a *homotopy* pullback. That holds if N(Γ.A) → NΓ is an FHM fibration, i.e. lifts invertible cells.
+- For A = ⋆, it lifts trivially.
+- For a cell type A = (u →_X v), it lifts by transport: given an invertible σ ≅ σ′ and a : u[σ] → v[σ], conjugate a by the induced equivalences u[σ] ≃ u[σ′] and v[σ] ≃ v[σ′].
+Only invertible cells need lifting, so directedness does not obstruct this. **[sketch]**
+
+**Formers in the glued model**, given the above. Each former is interpreted on the syntactic side by itself and on the 𝒱 side as in Theorem K, *over* the image of the syntactic one.
+- Limits, FULL and SUB: componentwise, since 𝓛N is lex up to equivalence.
+- Colimits: componentwise, with the comparison map.
+- INIT: the initial Δ-model in 𝒱 over 𝓛N(μΔ), i.e. INIT over a base.
+- DESC: componentwise, using DESC-univ in 𝒱 and lexness of 𝓛N on fibrations.
+- BREP-β: Theorem R run in the glued model's cube diagrams.
+Each needs checking against its universal property *in the glued model*. In Shulman's homotopy canonicity this step is routine for Π, Σ and Id, and the new cases here are INIT over a base and DESC.
+
+**Summary of C5⁺'s status.** It reduces to §23.1's proviso (L's single-hom heads are t's image), lexness of 𝓛N up to equivalence (sketched above), and the former-by-former glued clauses. All are [sketch]. The outbox prompt stays as drafted, pending its check, as a backstop under standard 12.

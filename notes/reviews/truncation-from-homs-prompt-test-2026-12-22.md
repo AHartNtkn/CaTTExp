@@ -1,6 +1,6 @@
 # Test of the prompt "Do homs between points determine truncation?", with a check of Lemma M, Proposition Q and Proposition D (2026-12-22)
 
-*Thread "Verify the repaired inner interchange proof", at the coordinator's request, taken over from "Prove the whole kernel sound". By hand, argument level. Scope: `conjectures/outbox/truncation-from-homs-at-points.md` as of PR 1782, and `truncation-of-initial-models.md` §5.3 as of PR 1795.*
+*Thread "Verify the repaired inner interchange proof", at the coordinator's request, taken over from "Prove the whole kernel sound". By hand, argument level. Scope: `archive/conjectures/answered/truncation-from-homs-at-points-prompt-2026-12-22.md` as of PR 1782, and `truncation-of-initial-models.md` §5.3 as of PR 1795.*
 
 **Verdict on the prompt: READY TO SEND after two re-reads (§§6, 8).** The first test found it not ready. Four of the stated rules differ from the spec. With one of them the intended model 𝒞 is not a model, and another is vacuous (F1–F4). The groupoid case that the prompt states as known has a gap (F5). The main question itself survives: I found no cheap answer in either direction.
 

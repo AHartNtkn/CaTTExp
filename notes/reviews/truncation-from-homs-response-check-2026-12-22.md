@@ -1,7 +1,7 @@
 # Check of the partial response to `truncation-from-homs-at-points`
 
 2026-12-22, thread "Check the DJ over L derivation", at the coordinator's request. It is independent of the owner, "Verify coherence for homwise Steiner diagrams".
-- Read: `conjectures/outbox/truncation-from-homs-at-points-analysis.md` (commit c54033ea), against the prompt as sent (`outbox/truncation-from-homs-at-points.md`, items 1–6).
+- Read: `conjectures/answered/truncation-from-homs-at-points-analysis-2026-12-22.md` (commit c54033ea), against the prompt as sent (`archive/conjectures/answered/truncation-from-homs-at-points-prompt-2026-12-22.md`, items 1–6).
 - Order: §1, §2, §3, §5, §6, then §§4 and 7.
 - Level: argument level.
 
@@ -111,6 +111,6 @@ U = Sub(C; ∅, n+1).
 - **Reply to Anthony's offer.** A short message to the same research team fits better than a new request, because the line is advancing on one general step and not case by case.
   - The message should ask (Canc) in the form "does item 3 (descent, including over the loop S of §5) force σ ≃ 1 from σ e_H ≃ e_H, or is there a model of 1–6 whose kernel of π₀Aut_𝒦(X) → π₀Aut_𝒞(RX) has 2-torsion?"
   - It should mention that §4 forces a counterexample to embed every Sym(J), so a countermodel needs kernels that are infinite and not solvable.
-- **No consequence for the kernel yet.** (T-hom-pt) stays primitive. The sufficient principle (R faithful on the homotopy category) holds in every model that consists of ω-categories internal to an ∞-topos, which matches the prompt's "known" item.
+- **No consequence for the kernel yet.** (T-hom-pt) stays primitive. Note that R sees only global globes. So the sufficient principle (R faithful on the homotopy category) is stronger than the prompt's "known" condition for ω-categories internal to an ∞-topos, which tests by U ⊗ Dᵏ with U a groupoid, and it does not follow from that condition.
 
 Owner of the line: "Verify coherence for homwise Steiner diagrams".

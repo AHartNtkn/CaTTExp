@@ -1,6 +1,6 @@
 # Truncation of initial models, derived
 
-*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82, S74(b). By hand, argument level, except Lemma F and its use for groupoids, which are machine-checked (`src/CaTTExp/Descent/TInitDerived.agda`, `--safe --without-K`). Independent check requested.*
+*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82, S74(b). By hand, argument level, except Lemma F and its use for groupoids, which are machine-checked (`src/CaTTExp/Descent/TInitDerived.agda`, `--safe --without-K`). §2 step 3 and §3 step 4 independently checked: they hold, and the three points raised are now stated (`reviews/truncation-of-initial-models-check-2026-12-22.md`). Check of §4 requested.*
 
 ## 0. Result
 
@@ -30,14 +30,14 @@ Since dependence is followed through all sorts, a nested source needs no clause 
 
 Take first one free sort, no marks and no `inv` operations. Distributing × over ⊔ (U-⊔), write S(Y) = ∐_j A_j × Y^{k_j}, a finite coproduct of finite products.
 
-**Lemma F.** Let a : S(L) → L be `inv`. Let ht : L → ℕ satisfy ht ∘ a ≅ max_i (1 + ht(l_i)) at each operation. Let h : L → L satisfy h ∘ a ≅ a ∘ S(h) and ht ∘ h ≅ ht. Then h ≅ 1_L.
+**Lemma F.** Let a : S(L) → L be `inv`. Let ht : L → ℕ satisfy ht ∘ a ≅ max_i (1 + ht(l_i)) at each operation, where the maximum of the empty family is 0, so that a constant has height 0. Let h : L → L satisfy h ∘ a ≅ a ∘ S(h) and ht ∘ h ≅ ht. Then h ≅ 1_L.
 
 *Proof.* Let Y := L ⊔ ⊤ and write ⊥ for the second summand. Extend a to a_⊥ : S(Y) → Y, equal to a when all arguments lie in L and to ⊥ otherwise. This uses only (U-⊔).
 1. *The step.* Φ : L\Y → L\Y is the transpose of
    L ⊗ (L\Y) ≃ ∐_j (A_j × L^{k_j}) ⊗ (L\Y) → ∐_j A_j × (L ⊗ (L\Y))^{k_j} → ∐_j A_j × Y^{k_j} → Y.
    The first map is a⁻¹ and ⊗ preserving coproducts. The second is made of projections, with (L\Y) → ⊤ at A_j. The third is evaluation. So Φ(f) = a_⊥ ∘ S(f) ∘ a⁻¹.
 2. *Recursion.* INIT for ℕ gives r : ℕ → L\Y with r(0) ≅ ⊥ and r ∘ s ≅ Φ ∘ r.
-3. *A second solution.* Let lt : ℕ × ℕ → ⊤ ⊔ ⊤ be the strict order, by recursion. ℕ is `grpd_1` by (O-init-g), so L ⊗ ℕ ≃ L × ℕ (§9.6, source clause). Split L × ℕ along lt(ht(l), m). Let q_h(l, m) be h(l) in L where the value is true, and ⊥ where it is false. Then q_h(–, 0) ≅ ⊥, since lt(–, 0) is false. And q_h(–, s m) ≅ Φ(q_h(–, m)): at l = a(x, l₁, …, l_k), lt(ht(l), s m) is the conjunction of the lt(ht(l_i), m). When it holds, both sides are a(x, h(l₁), …, h(l_k)), by the hypothesis on h. When it fails, both are ⊥. The facts about lt and max are cells between maps into ⊤ ⊔ ⊤, by uniqueness in INIT.
+3. *A second solution.* Let lt : ℕ × ℕ → ⊤ ⊔ ⊤ be the strict order, by recursion. ℕ is `grpd_1` by (O-init-g), so the canonical comparison L ⊗ ℕ → L × ℕ is an equivalence (§9.6, source clause). It is natural in L and is also an equivalence at each A_j × L^{k_j}, so the transpose of the q_h below satisfies the recursion of Φ as soon as q_h does. Split L × ℕ along lt(ht(l), m). Let q_h(l, m) be h(l) in L where the value is true, and ⊥ where it is false. Then q_h(–, 0) ≅ ⊥, since lt(–, 0) is false. And q_h(–, s m) ≅ Φ(q_h(–, m)): at l = a(x, l₁, …, l_k), lt(ht(l), s m) is the conjunction of the lt(ht(l_i), m). When it holds, both sides are a(x, h(l₁), …, h(l_k)), by the hypothesis on h. When it fails, both are ⊥. The facts about lt and max are cells between maps into ⊤ ⊔ ⊤, by uniqueness in INIT.
 4. *Uniqueness.* INIT-J2 for ℕ gives r ≅ q_h. The definition of r does not mention h. The identity satisfies the same hypotheses, so q_h ≅ r ≅ q_1.
 5. *Diagonal.* Restrict along (1, s ∘ ht) : L → L × ℕ. There lt(ht(l), s(ht(l))) is true, so in_L ∘ h ≅ in_L. Coproduct inclusions are full and mono (Prop. U), so h ≅ 1. ∎
 
@@ -53,7 +53,7 @@ Let X := μΔ, and let P(C) := P_{n+2}(C) be the limit of parallel pairs (u, v) 
    P(X) ≃ S_P(P(X)),   S_P(Y) := ∐_j P(A_j) × Y^{k_j}.
 2. *h_X commutes with it.* By naturality h_X acts on S_P(P(X)) as h_{A_j} on P(A_j) and h_X on the other factors. Here h_{A_j} ≅ 1, by the cell (1, fill_{A_j}) : (u, u) → (u, v). So h_X satisfies the hypothesis of Lemma F for S_P.
 3. *Height.* Let ht : P(X) → X → ℕ be the 0-source of u, followed by the height of X, which is defined by INIT. It satisfies the recursion because the 0-source is natural. Since h_X does not change u, ht ∘ h_X = ht.
-4. *Conclusion.* Lemma F gives an `inv` cell h_X ≅ 1 on P(X), that is, a family of invertible cells (u, u) ≅ (u, v). Let φ be its component on the common boundary. The components at u and at v are invertible cells α : φ⁻·u ⇒ u·φ⁺ and β : φ⁻·u ⇒ v·φ⁺, where φ^± are the paddings by φ. Then α⁻¹ ; β : u·φ⁺ ⇒ v·φ⁺. Cancelling the invertible padding φ⁺ gives fill_X : u₀ → v₀, `inv`.
+4. *Conclusion.* Lemma F gives an `inv` cell h_X ≅ 1 on P(X), that is, a family of invertible cells (u, u) ≅ (u, v). Let φ be its component on the common boundary. Write φ_a and φ_b for its source and target paddings. The components at u and at v are invertible cells α : u;φ_b ⇛ φ_a;u and β : u;φ_b ⇛ φ_a;v, so α⁻¹;β : φ_a;u ⇛ φ_a;v is invertible. Conjugation by the invertible boundary family φ is fully faithful (the construction of Lemma Tr (b), step n ≥ 0, `grpd-datum.md` §4.1). So α⁻¹;β comes from an `inv` cell fill_X : u₀ → v₀.
 
 The `grpd_{n+1}` datum is (O-init-g) at k = n + 1, with coproduct sources by S78(a4). The parameters carry `grpd_{n+1}` by their telescopes. Together these are the datum `trunc n`. ∎
 
@@ -118,6 +118,6 @@ This proves Theorem T.
 
 ## 7. Open
 
-1. Independent check of §§2–4. Requested from "Check the strict inner interchange proof" and "Prove the whole kernel sound".
+1. Independent check of §4, requested from "Check the strict inner interchange proof". §2 step 3 and §3 step 4 are checked.
 2. The term `trinit_Δ` built by the checkers for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread for the native checker; "Build one integrated Agda kernel" for Agda.
 3. (O-pd), §5. Owner: this thread.

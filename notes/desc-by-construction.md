@@ -10,10 +10,12 @@
   - This thread machine-checked that counterexample (`Descent/DescLaxIndexCell`).
 - **The repair is a definition, not another side condition.** Each block of Desc^μ is the restriction of a fibration over S to one piece of S, computed by the one-arrow clause over the base B_v := γ(x) ⊗ Dᵈ⁻¹:
 
-  `E_v : B_v ×_{γ(x)} E_x → E_y` over γ(v) : B_v → γ(y), any map, with its faces E_w and E_{w′}.
+  `E_v : B_v ×_{γ(x)} E_x → E_y` over γ(v) : B_v → γ(y), any map, with **one** invertible cell identifying its restriction to ∂B_v = γ(x) ⊗ ∂Dᵈ⁻¹ with the boundary datum assembled from E_w, E_{w′} and the lower cells (not two independent face identifications; check F2).
 
   κ_v is the naturality cell of E_v at the top cell of Dᵈ⁻¹, and it is `inv` exactly at marked v.
 - At d = 1 this is the old clause. At marked v it is PR 1605's clause. At unmarked v of dimension ≥ 2 it is new.
+
+> **Checked 2026-12-22, PASS WITH FIXES** (`reviews/desc-by-construction-check-2026-12-22.md`). The construction, the parity of κ_v and presentation invariance hold in every dimension. Two fixes to the wording below: the faces of E_v need **one** identification over ∂Dᵈ⁻¹, not two independent ones (unsound at d ≥ 3), and E_w has to be read for composite w. The spec has both.
 
 ## 1. The construction
 
@@ -43,7 +45,7 @@ Notation:
 |---|---|---|
 | object x | E_x ∈ Fib(γ(x)) | none |
 | 1-cell f | any map E_x → γ(f)*E_y over γ(x) (B_f = γ(x)) | marked: the pullback comparison is inv |
-| d-cell v, d ≥ 2 | any map B_v ×_{γ(x)} E_x → E_y over γ(v), with faces E_w, E_{w′} | marked: κ_v inv |
+| d-cell v, d ≥ 2 | any map B_v ×_{γ(x)} E_x → E_y over γ(v), with one identification of its restriction to ∂B_v with the assembled boundary | marked: κ_v inv |
 
 At an unmarked v of dimension ≥ 2:
 - E_v's naturality cell at a vertical cell e of E_x lies over the mixed cell of an identity and the top cell of Dᵈ⁻¹. That mixed cell is degenerate in B_v, so in the pullback the cell is invertible, and so is its image.

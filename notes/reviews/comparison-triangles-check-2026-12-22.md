@@ -131,6 +131,6 @@ Part III treats Fib(S) as the space of fibrations. That needs the Fib data to be
 ## 7. Open items
 
 1. Spec: FULL and SUB's general lifts, derived η in FULL, SUB and BREP, inverses from (DES). Owner: "Settle what the surface may identify".
-2. A second reader for §4's proof that τ_ℓ alone suffices. Requested from the coordinator.
+2. A second reader for §4's proof that τ_ℓ alone suffices. *Done 2026-12-22: correct* (`desc-by-construction-check-2026-12-22.md` §5).
 3. Agda and kcheck: F1 and F3. FULL and SUB: "Prove SUB's binder laws". BREP: "Encode BREP β on cells and telescopes". E11 is already owned.
 4. Conservativity with derived comparisons, item (c) of the note: still open there.

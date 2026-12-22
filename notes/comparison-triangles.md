@@ -49,6 +49,13 @@ The heuristic is that a former can be twisted in the response's way exactly when
 - *F2.* The same shape is expected in SUB-η, in BREP-η at nonempty Δ, and possibly in DESC, with a ≈-variation of a parameter in place of FULL's body. This agrees with §3. The survey still needs its own independent check.
 - *F3.* The §6 rule's clause 2 is false in the twisted model, since δ₀ ≈ δ₁ have different interpretations there. So the strong rule is sound only where ≈ already holds semantically. It is not a design option, which settles item (d) below against it.
 
+**Independent check of §§2–4: CORRECT, WITH FIXES** (`reviews/comparison-triangles-check-2026-12-22.md`, PR 1647, ledger S83). All four fixes are taken into the spec (PR below):
+- *F1.* The primitive inverses ε⁻, η⁻, β⁻ and cone⁻ have the same gap. They are replaced by (DES)'s inverses with (DES)'s laws.
+- *F2.* With τ_ℓ alone, τ_r follows for CF-1's r^♮, because of the identity arrows (the check's §4 gives the proof), but not for a general r (its counterexample). A second reader is wanted for that proof.
+- *F3.* The Agda and kcheck encodings need Λ on cells and the FULL lift with prescribed arbitrary boundaries. Owners: "Prove SUB's binder laws" (FULL, SUB) and "Encode BREP β on cells and telescopes" (BREP).
+- *F4.* Survey corrections. (SUB-cons) already gives SUB's derived η. Agda's `BrepCoh` already has the triangle `tri` at one-object targets, but its `uni` at general targets has none. (BREP-cone) has no gap only because of (C2), so (C2) must stay.
+- FULL's general lift needs no premise, because the objects of W ⊗ D^{k+1} lie on its boundary.
+
 ## 5. What is left
 
 *Independent check (2026-12-22, `reviews/comparison-triangles-check-2026-12-22.md`): the derivation of η is CORRECT, WITH FIXES. (F1) The primitive inverses ε⁻, η⁻, β⁻, cone⁻ have the same gap; take them from (DES). (F2) In the Fib data, τ_ℓ alone is right (PR 1644), but not for a general r, where τ_r does not follow; for CF-1's r^♮ it does, by the identity arrows (check §4). (F3) Agda's and kcheck's lifts need arbitrary boundaries. (F4) (SUB-cons) already gives SUB's derived η. This settles (a) and (b).*

@@ -83,14 +83,14 @@ pub struct Elab {
     /// --rw-auto-inverse: rw uses a cell backwards on its own when the marks allow it
     pub rw_auto_inverse: bool,
     pub rw_sweep_out: Vec<(String, usize, Vec<String>)>,
-    /// open seals: name, line, and the lets defined in the block (in order)
-    seals: Vec<(String, usize, Vec<(String, Item)>)>,
-    /// --unseal: after the run, unfold every sealed head and re-check
-    pub unseal: bool,
-    pub unseal_out: Vec<String>,
-    /// --seal-all: every typed `let` outside an explicit seal is sealed as
+    /// open opaque blocks: name, line, and the lets defined in the block (in order)
+    opaques: Vec<(String, usize, Vec<(String, Item)>)>,
+    /// --unfold-opaque: after the run, unfold every opaque head and re-check
+    pub unfold_opaque: bool,
+    pub unfold_out: Vec<String>,
+    /// --opaque-all: every typed `let` outside an explicit opaque block is made opaque as
     /// soon as it is checked (an experiment: which proofs use unfoldings)
-    pub seal_all: bool,
+    pub opaque_all: bool,
 }
 
 type R<T> = Result<T, String>;
@@ -268,10 +268,10 @@ impl Elab {
             rw_sweep: false,
             rw_auto_inverse: false,
             rw_sweep_out: vec![],
-            seals: vec![],
-            unseal: false,
-            unseal_out: vec![],
-            seal_all: false,
+            opaques: vec![],
+            unfold_opaque: false,
+            unfold_out: vec![],
+            opaque_all: false,
         }
     }
 
@@ -1889,13 +1889,13 @@ impl Elab {
                     self.sections.push((name.clone(), ctx.clone()));
                     continue;
                 }
-                Item::Seal { name, line } => {
-                    self.seals.push((name.clone(), *line, vec![]));
+                Item::Opaque { name, line } => {
+                    self.opaques.push((name.clone(), *line, vec![]));
                     continue;
                 }
-                Item::End { name, line } if self.seals.last().map_or(false, |s| &s.0 == name) => {
-                    let (n, l, lets) = self.seals.pop().unwrap();
-                    self.close_seal(&n, l, *line, lets);
+                Item::End { name, line } if self.opaques.last().map_or(false, |s| &s.0 == name) => {
+                    let (n, l, lets) = self.opaques.pop().unwrap();
+                    self.close_opaque(&n, l, *line, lets);
                     continue;
                 }
                 Item::End { name, line } => {
@@ -1915,18 +1915,18 @@ impl Elab {
                     self.register_cum(name).map_err(|e| format!("line {}: trunc-cum {}: {}", line, name, e))?;
                 }
             }
-            if let (Item::Let { name, .. }, Some(seal)) = (&it, self.seals.last_mut()) {
+            if let (Item::Let { name, .. }, Some(blk)) = (&it, self.opaques.last_mut()) {
                 if ok {
-                    seal.2.push((name.clone(), it.clone()));
+                    blk.2.push((name.clone(), it.clone()));
                 }
             } else if let Item::Let { name, ty: Some(_), line, .. } = &it {
-                if self.seal_all && ok {
-                    self.close_seal("auto", *line, *line, vec![(name.clone(), it.clone())]);
+                if self.opaque_all && ok {
+                    self.close_opaque("auto", *line, *line, vec![(name.clone(), it.clone())]);
                 }
             }
         }
-        if let Some((n, _, _)) = self.seals.last() {
-            return Err(format!("seal {} is not closed", n));
+        if let Some((n, _, _)) = self.opaques.last() {
+            return Err(format!("opaque {} is not closed", n));
         }
         self.insert = saved_insert;
         self.ck.rw_explicit = saved_explicit;
@@ -1984,7 +1984,7 @@ impl Elab {
                 *line,
                 *expect_fail,
             ),
-            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Seal { .. } => unreachable!(),
+            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Opaque { .. } => unreachable!(),
         };
         self.pending_check = None;
         self.pending_reject = None;
@@ -2527,34 +2527,34 @@ impl Elab {
                 self.pending_check = Some((vs, tt, t));
                 Ok((Some(t), Some(tt)))
             }
-            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Seal { .. } => Ok((None, None)),
+            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Opaque { .. } => Ok((None, None)),
         }
     }
 
     // ---------------------------------------------------------------
-    // Sealed definitions (notes/opaque-definitions.md). A producer step:
+    // Opaque definitions (notes/opaque-definitions.md). A producer step:
     // what it hands the kernel is the table entry (Δ_o, B_o, marks, body),
     // and the kernel's (opq) rule reads only Δ_o, B_o and the marks.
 
-    fn close_seal(&mut self, seal: &str, _open_line: usize, end_line: usize, lets: Vec<(String, Item)>) {
+    fn close_opaque(&mut self, blk: &str, _open_line: usize, end_line: usize, lets: Vec<(String, Item)>) {
         for (lname, it) in lets {
             let t0 = Instant::now();
             let c0 = self.ck.cnt.clone();
             let line = if let Item::Let { line, .. } = &it { *line } else { end_line };
-            let res = self.seal_one(&lname, &it);
+            let res = self.opaque_one(&lname, &it);
             let (ok, msg) = match res {
                 Ok(()) => (true, String::new()),
                 Err(e) => (false, e),
             };
-            let r = stats::measure(&self.ck, &mut self.sizes, false, &self.file.clone(), &format!("seal {}: {}", seal, lname), line, ok, false, msg, None, None, t0.elapsed(), &c0);
+            let r = stats::measure(&self.ck, &mut self.sizes, false, &self.file.clone(), &format!("opaque {}: {}", blk, lname), line, ok, false, msg, None, None, t0.elapsed(), &c0);
             self.results.push(r);
         }
     }
 
-    fn seal_one(&mut self, lname: &str, it: &Item) -> R<()> {
+    fn opaque_one(&mut self, lname: &str, it: &Item) -> R<()> {
         let (ctx, ty) = match it {
             Item::Let { ctx, ty: Some(ty), .. } => (ctx.clone(), ty.clone()),
-            _ => return Err("a sealed let needs a declared type (its interface)".into()),
+            _ => return Err("an opaque let needs a declared type (its interface)".into()),
         };
         let (vs0, t0) = match self.defs.get(lname) {
             Some(Def::Let { params, body, .. }) => (params.clone(), *body),
@@ -2562,13 +2562,13 @@ impl Elab {
         };
         let tt0 = self.ck.infer(t0)?;
         // the interface, elaborated again now that the earlier lets of the
-        // block are sealed: it names their heads, not their bodies
+        // block are opaque: it names their heads, not their bodies
         let (vs1, imp1) = self.open_ctx(&ctx)?;
         let ty1 = self.ty(&ty);
         self.scopes.pop();
         let ty1 = ty1?;
         if vs1.len() != vs0.len() {
-            return Err("the parameters changed when the block was sealed".into());
+            return Err("the parameters changed when the block was closed".into());
         }
         // its unfolding must be the interface the body was checked at
         let mut m01 = HashMap::new();
@@ -2637,11 +2637,11 @@ impl Elab {
         Ok(())
     }
 
-    /// --unseal: every accepted check, with its context, unfolded and
-    /// checked again by the kernel with no sealed head in it. By the
+    /// --unfold-opaque: every accepted check, with its context, unfolded and
+    /// checked again by the kernel with no opaque head in it. By the
     /// conservativity theorem (notes/opaque-definitions.md §4) this never
     /// fails; the pass tests the implementation against the theorem.
-    pub fn unseal_all(&mut self) {
+    pub fn unfold_opaque_all(&mut self) {
         let checks = self.checks.clone();
         let mut n = 0;
         let mut bad = 0;
@@ -2695,14 +2695,14 @@ impl Elab {
                 Ok(a) if a == ty2 => {}
                 Ok(a) => {
                     bad += 1;
-                    self.unseal_out.push(format!("{}: unfolded term has type {}, expected {}", label, self.ck.pp_ty(a), self.ck.pp_ty(ty2)));
+                    self.unfold_out.push(format!("{}: unfolded term has type {}, expected {}", label, self.ck.pp_ty(a), self.ck.pp_ty(ty2)));
                 }
                 Err(e) => {
                     bad += 1;
-                    self.unseal_out.push(format!("{}: unfolded term rejected: {}", label, e));
+                    self.unfold_out.push(format!("{}: unfolded term rejected: {}", label, e));
                 }
             }
         }
-        self.unseal_out.push(format!("{} checks mention sealed heads; unfolded and re-checked: {} agree, {} disagree", n, n - bad, bad));
+        self.unfold_out.push(format!("{} checks mention opaque heads; unfolded and re-checked: {} agree, {} disagree", n, n - bad, bad));
     }
 }

@@ -234,14 +234,14 @@ pub enum Tm {
     MM(Mm, Vec<TmId>),
     /// FULL and SUB: (former, arguments, body under one binder)
     Cm(Cmp, Vec<TmId>, Option<TmId>),
-    /// A sealed (opaque) definition applied to its parameters: entry `o` of
+    /// An opaque definition applied to its parameters: entry `o` of
     /// `Store::opqs`, args in the order of its closed context. Its only
     /// rule is (opq): Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ]. It is not identical
     /// to its body (notes/opaque-definitions.md).
     Opq(OpqId, Vec<TmId>),
 }
 
-/// A sealed definition: an operation head whose context, type and marks
+/// A opaque definition: an operation head whose context, type and marks
 /// were established once from a checked body (notes/opaque-definitions.md).
 #[derive(Clone, Debug)]
 pub struct OpqDef {
@@ -249,9 +249,9 @@ pub struct OpqDef {
     /// closed context (level form), with the parameters' marks
     pub ctx: CtxId,
     /// the interface type over `ctx` (level form); may mention earlier
-    /// sealed heads
+    /// opaque heads
     pub ty: TyId,
-    /// the body over `ctx` (level form). Kept for `--unseal` and the
+    /// the body over `ctx` (level form). Kept for `--unfold-opaque` and the
     /// audit; the kernel's (opq) rule never reads it.
     pub body: TmId,
     /// the marks the body was shown to have in `ctx` (stored once)
@@ -333,7 +333,7 @@ pub struct Store {
     pub ctx_alias: HashMap<CtxId, Vec<Vec<String>>>,
     pub brep_names: HashMap<BrepId, Vec<String>>,
     pub head_names: HashMap<HeadId, String>,
-    /// sealed definitions, in order (an entry mentions only earlier ones)
+    /// opaque definitions, in order (an entry mentions only earlier ones)
     pub opqs: Vec<OpqDef>,
 }
 
@@ -698,10 +698,10 @@ impl Store {
         found
     }
 
-    // ---------- sealed definitions ----------
+    // ---------- opaque definitions ----------
 
     /// The unfolding |t| (notes/opaque-definitions.md §3): every o[σ] is
-    /// replaced by B's body at |σ|. One pass replaces every sealed node by
+    /// replaced by B's body at |σ|. One pass replaces every opaque node by
     /// its body; bodies mention only earlier entries, so the largest
     /// remaining index drops at each pass.
     pub fn unfold_tm(&mut self, t: TmId) -> TmId {
@@ -740,7 +740,7 @@ impl Store {
             }
         }
     }
-    /// Does t contain a sealed node?
+    /// Does t contain a opaque node?
     pub fn has_opq(&mut self, t: TmId) -> bool {
         let mut found = false;
         let mut memo = HashMap::new();

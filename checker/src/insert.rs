@@ -900,7 +900,7 @@ impl Checker {
                 let r = self.st.tm(Tm::LamC(b, w, vec![body]));
                 Ok(Some(r))
             }
-            Brep::Lim(ctx, th) => {
+            Brep::Lim(ctx, _th) => {
                 let es = self.st.ctxs.get(ctx).clone();
                 let n = es.len();
                 if c.len() != 3 * n || d1.len() != n || d2.len() != n {

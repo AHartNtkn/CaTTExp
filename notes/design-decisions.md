@@ -911,24 +911,24 @@ The kernel states one representability schema with a binder, BREP (`binder-repre
 
 *Same thread; full comparison in `trust-policy.md`.* Options: A, trust producers by formalized proofs and do not re-check (the S19 (2) policy); B, the kernel checker re-checks all producer output, on shared input, with formal proofs of producers as a confidence tool; C, B with producers promoted into the trusted base once proved. **Decision: B** (Anthony judged the external review's point 2 right, 2026-12-16). Evidence: the large results of the project were certified by re-checking shared output (Horiz3, `dag-certificates.md`), while the proof of the RC generator is still incomplete after weeks of producer changes; producers had real bugs (`catt.py`, 2026-11-25); the memory failures came from tree walks, which sharing removes. Sharing is the kernel's input format (hash-consed tables, named definitions as named nodes) and adds no definitional equality. Spec §0.5, §0.6, §4.4 restated.
 
-## 16. Opacity by sealed definitions (2026-12-16, ledger S76)
+## 16. Opacity by opaque definitions (2026-12-16, ledger S76)
 
 *Thread "Add opaque definitions without postulates"; full comparison in `opaque-definitions.md`.*
 
 **Options:**
-- A, sealed heads in the kernel;
-- B, seals in the surface only, with the kernel checking unfolded terms;
+- A, opaque heads in the kernel;
+- B, opacity in the surface only, with the kernel checking unfolded terms;
 - C, interfaces as context variables (sections);
 - D, transparent definitions only.
 
 **Decision: A.**
 
 **Evidence:**
-- The refactoring test: one client file checks unchanged over two implementations of ℕ addition. The same change without a seal breaks vignette 05's proofs.
-- `--seal-all` measures where existing proofs use unfoldings: 75 of 756 items, all in the BREP-built objects.
+- The refactoring test: one client file checks unchanged over two implementations of ℕ addition. The same change without an opaque block breaks vignette 05's proofs.
+- `--opaque-all` measures where existing proofs use unfoldings: 75 of 756 items, all in the BREP-built objects.
 - B keeps kernel types dependent on bodies.
 - C cannot state `add(m)` without currying, since a context variable has a fixed boundary.
 
-**Justification:** A sealed head is an operation head (spec §1.1). It is eliminable by unfolding (conservativity, `CaTTExp.Opaque.Conservative`), so it is not a postulate and adds no definitional equality.
+**Justification:** An opaque head is an operation head (spec §1.1). It is eliminable by unfolding (conservativity, `CaTTExp.Opaque.Conservative`), so it is not a postulate and adds no definitional equality.
 
 **Spec:** §1.5 and §1.6 restated, kernel summary §5.

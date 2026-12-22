@@ -1575,7 +1575,7 @@ impl Checker {
             }
             Tm::MM(k, a) => self.infer_mm(k, &a),
             Tm::Cm(k, a, b) => self.infer_cm(k, &a, b),
-            // (opq): a sealed definition is an operation head over its
+            // (opq): a opaque definition is an operation head over its
             // closed context; its body is never consulted here
             Tm::Opq(o, sig) => {
                 let d = self.st.opqs[o as usize].clone();
@@ -3261,7 +3261,7 @@ impl Checker {
                     Marks::default().close_obj()
                 }
             }
-            // (opq-mark): the object marks stored when the definition was sealed
+            // (opq-mark): the object marks stored when the definition was made opaque
             Tm::Opq(o, _) if self.st.opqs[o as usize].obj.is_some() => self.st.opqs[o as usize].obj.unwrap().close_obj(),
             _ => {
                 // (FULL-mark) at object atoms: t = c(p) with c's marks
@@ -3728,7 +3728,7 @@ impl Checker {
                 }
             }
             Tm::Des(_, _) => true, // (DES-inv)
-            // (opq-mark): the marks stored when the definition was sealed
+            // (opq-mark): the marks stored when the definition was made opaque
             Tm::Opq(o, _) => self.st.opqs[o as usize].inv,
             Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks
             // ε of (GB-cut_{ρ,0}) is invertible (chapter 8 §8.3)

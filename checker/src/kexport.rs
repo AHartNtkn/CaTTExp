@@ -745,7 +745,7 @@ impl KExport {
                 let tel = self.body_tel(ck, cx, b, w, &c, false, sh, loc)?;
                 Ok(Self::bnd(if inv { "kBetaCI" } else { "kBetaC" }, &theta, g, &tel, "⟨⟩"))
             }
-            Tm::Opq(..) => Err("a sealed head (S76: no sealed heads in the Agda kernel)".into()),
+            Tm::Opq(..) => Err("an opaque head (S76: no opaque heads in the Agda kernel)".into()),
             Tm::BetaC(b, inv, m, w, gam) => {
                 let tel = self.body_tel(ck, cx, b, w, &[gam], true, sh, loc)?;
                 let s = self.sub(ck, cx, &m, sh, loc)?;

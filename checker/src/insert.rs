@@ -858,6 +858,108 @@ impl Checker {
         Ok(r)
     }
 
+    /// T₁ under a binder: Λ on cells, Λ(W; γ) : Λ(W; c₁) → Λ(W; c₂), wanted
+    /// at Λ(W; d₁) → Λ(W; d₂). The ends Λ(W; d) are opaque to insertion
+    /// outside, so the gap is closed inside: for an initial model, γ is
+    /// coerced to d₁ → d₂ under the binder (over the generic model); for a
+    /// limit, each component is coerced to the type it has over the wanted
+    /// cones, the object entries first, then the arrow entries, whose types
+    /// mention the new object components. None when t is not Λ on cells or
+    /// the wanted ends are not Λ terms of the same former and apex.
+    fn coerce_under(&mut self, t: TmId, have: TyId, want: TyId) -> R<Option<TmId>> {
+        let Tm::LamC(b, w, c) = self.st.tmd(t).clone() else { return Ok(None) };
+        let (Ty::Arr(base, _, _), Ty::Arr(base2, l1, l2)) = (self.st.tyv(have), self.st.tyv(want)) else {
+            return Ok(None);
+        };
+        if base != base2 {
+            return Ok(None);
+        }
+        let ends = |me: &Checker, l: TmId| match me.st.tmd(l).clone() {
+            Tm::Lam(b2, w2, d) if b2 == b && w2 == w => Some(d),
+            _ => None,
+        };
+        let (Some(d1), Some(d2)) = (ends(self, l1), ends(self, l2)) else { return Ok(None) };
+        match self.st.breps.get(b).clone() {
+            Brep::Mu(_) => {
+                if c.len() != 1 || d1.len() != 1 || d2.len() != 1 {
+                    return Ok(None);
+                }
+                let gens = self.brep_gens[&b].clone();
+                let gt = self.gens_tm(b)?;
+                let g = self.st.open_tm(c[0], &gt);
+                let tg = self.infer(g)?;
+                let (gb, _, _) = match self.st.tyv(tg) {
+                    Ty::Arr(x, y, z) => (x, y, z),
+                    _ => return Ok(None),
+                };
+                let e1 = self.st.open_tm(d1[0], &gt);
+                let e2 = self.st.open_tm(d2[0], &gt);
+                let wt = self.st.arr(gb, e1, e2);
+                let g2 = self.coerce(g, tg, wt)?;
+                let body = self.st.close_tm(g2, &gens);
+                let r = self.st.tm(Tm::LamC(b, w, vec![body]));
+                Ok(Some(r))
+            }
+            Brep::Lim(ctx, th) => {
+                let es = self.st.ctxs.get(ctx).clone();
+                let n = es.len();
+                if c.len() != 3 * n || d1.len() != n || d2.len() != n {
+                    return Ok(None);
+                }
+                let mut m: Vec<TmId> = c[2 * n..].to_vec();
+                for j in self.lamc_order(b) {
+                    let Some(exp) = self.lamc_entry_ty(b, w, &d1, &d2, &m, j)? else { return Ok(None) };
+                    let got = self.infer(m[j])?;
+                    m[j] = self.coerce(m[j], got, exp)?;
+                }
+                let mut args = d1.clone();
+                args.extend(d2.iter().copied());
+                args.extend(m);
+                let r = self.st.tm(Tm::LamC(b, w, args));
+                Ok(Some(r))
+            }
+            _ => Ok(None),
+        }
+    }
+
+    /// The entries of a limit's diagram, objects first, then arrows: the
+    /// order in which Λ on cells' components get their types (an arrow
+    /// entry's type mentions the components at its ends).
+    pub fn lamc_order(&mut self, b: BrepId) -> Vec<usize> {
+        let Brep::Lim(ctx, _) = self.st.breps.get(b).clone() else { return vec![] };
+        let es = self.st.ctxs.get(ctx).clone();
+        let mut o: Vec<usize> = (0..es.len()).filter(|&j| matches!(self.st.tyv(es[j].ty), Ty::Star)).collect();
+        o.extend((0..es.len()).filter(|&j| !matches!(self.st.tyv(es[j].ty), Ty::Star)));
+        o
+    }
+
+    /// The type of component j of Λ on cells over a limit with cones c₁, c₂
+    /// and components m (those of the entries at j's ends already set), as
+    /// the kernel's (Λ on cells) rule states it. None at an entry the rule
+    /// has no case for (a cell or multimap entry).
+    pub fn lamc_entry_ty(&mut self, b: BrepId, w: TmId, c1: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<Option<TyId>> {
+        let Brep::Lim(ctx, th) = self.st.breps.get(b).clone() else { return Ok(None) };
+        let es = self.st.ctxs.get(ctx).clone();
+        Ok(match self.st.tyv(es[j].ty) {
+            Ty::Star => {
+                let bt = self.map_ty(w, th[j]);
+                Some(self.st.arr(bt, c1[j], c2[j]))
+            }
+            Ty::Arr(a, x, y) if a == self.st.star => {
+                let (xi, yi) = (self.lvl_idx(x)? as usize, self.lvl_idx(y)? as usize);
+                if xi >= m.len() || yi >= m.len() {
+                    return Ok(None);
+                }
+                let wr = self.whisk_r(m[xi], th[j])?;
+                let l = self.comp(c1[j], wr)?;
+                let r = self.comp(m[yi], c2[j])?;
+                let tl = self.infer(l)?;
+                Some(self.st.arr(tl, l, r))
+            }
+            _ => None,
+        })
+    }
+
     /// A cell type's boundary from the bottom: (type, source, target) of
     /// the 1-cells, then of the 2-cells, …, up to the top.
     fn tower(&mut self, a: TyId) -> Vec<(TyId, TmId, TmId)> {
@@ -875,6 +977,9 @@ impl Checker {
     pub fn coerce(&mut self, t: TmId, have: TyId, want: TyId) -> R<TmId> {
         if have == want {
             return Ok(t);
+        }
+        if let Some(r) = self.coerce_under(t, have, want)? {
+            return Ok(r);
         }
         match (self.st.tyv(have), self.st.tyv(want)) {
             (Ty::Arr(b, s, u), Ty::Arr(b2, s2, u2)) if b == b2 => {

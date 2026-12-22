@@ -2071,7 +2071,7 @@ impl Checker {
         }
     }
 
-    fn lvl_idx(&self, t: TmId) -> R<u32> {
+    pub(crate) fn lvl_idx(&self, t: TmId) -> R<u32> {
         match self.st.tmd(t) {
             Tm::Lvl(i) => Ok(*i),
             _ => Err("diagram boundary must be a variable".into()),

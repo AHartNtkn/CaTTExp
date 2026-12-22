@@ -861,18 +861,40 @@ impl Elab {
                     let w = self.expr(&g[1][0])?;
                     let mut c = self.lim_cone(b, w, &g[2])?;
                     c.extend(self.lim_cone(b, w, &g[3])?);
-                    // the i-th cell has type src_i -> tgt_i, so holes in it
-                    // have a known type (S73(a))
+                    // component j has the type the (Λ on cells) rule gives it
+                    // over the cones (objects first; an arrow entry's type
+                    // mentions the components at its ends), so a hole in it
+                    // has a known type (S73(a)), and with insertion on a gap
+                    // to that type is closed under the former (T₁ under a
+                    // binder, K25)
                     let (ns, nt) = (g[2].len(), g[3].len());
-                    for (i, e) in g[4].iter().enumerate() {
-                        let want = if needs_want(e) && i < ns && i < nt {
-                            let (s, t) = (c[i], c[ns + i]);
-                            let ts = self.ck.infer(s)?;
-                            Some(self.ck.st.arr(ts, s, t))
-                        } else {
-                            None
-                        };
-                        c.push(self.expr_want(e, want)?);
+                    let k = g[4].len();
+                    if ns == nt && ns == k {
+                        let (c1, c2) = (c[..ns].to_vec(), c[ns..].to_vec());
+                        let mut m: Vec<Option<TmId>> = vec![None; k];
+                        for j in self.ck.lamc_order(b) {
+                            if j >= k {
+                                continue;
+                            }
+                            let set: Vec<TmId> = m.iter().map(|x| x.unwrap_or(TmId::MAX)).collect();
+                            let want = self.ck.lamc_entry_ty(b, w, &c1, &c2, &set, j).ok().flatten();
+                            let mut t = self.expr_want(&g[4][j], want)?;
+                            if let Some(wt) = want {
+                                let tt = self.ck.infer(t)?;
+                                t = self.close_gap(t, tt, wt)?.0;
+                            }
+                            m[j] = Some(t);
+                        }
+                        for (j, e) in g[4].iter().enumerate() {
+                            if m[j].is_none() {
+                                m[j] = Some(self.expr(e)?);
+                            }
+                        }
+                        c.extend(m.into_iter().map(|x| x.unwrap()));
+                    } else {
+                        for e in g[4].iter() {
+                            c.push(self.expr(e)?);
+                        }
                     }
                     return Ok(self.ck.st.tm(Tm::LamC(b, w, c)));
                 }

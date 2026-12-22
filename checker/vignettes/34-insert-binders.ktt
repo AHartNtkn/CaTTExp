@@ -1,0 +1,37 @@
+-- kcheck: insert
+-- Vignette 34. T₁ under binders (ledger S73; notes/kernel-checker.md K25).
+-- Λ on cells, Λ(W; γ) : Λ(W; c₁) → Λ(W; c₂), wanted at Λ(W; d₁) → Λ(W; d₂):
+-- the ends Λ(W; d) are opaque to insertion outside, so the gap is closed
+-- inside the former. Over an initial model, γ is coerced to d₁ → d₂ under
+-- the binder (over the generic model). Over a limit, each component is
+-- coerced to the type the (Λ on cells) rule gives it over the wanted cones,
+-- objects first, then arrows, whose types mention the components at their
+-- ends. A component written with a gap, or as a hole, gets that type too.
+-- Every item is re-checked by the kernel.
+import "prelude.ktt"
+let top := Lim{ | }
+let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
+let base : top -> S := Lam(S; top; b)
+let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+let zero : top -> N := Lam(N; top; z)
+let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
+let one : top -> N := comp(zero, succ)
+-- initial models: the body's ends differ from the wanted ones by coherences
+check "under Λ on cells, source" : base -> base := LamC(S; top; vcomp(lu(b), vcomp(lu'(b), l)))
+check "under Λ on cells, both ends" : base -> base := LamC(S; top; vcomp(lu(b), vcomp(l, lu'(b))))
+check "under Λ on cells, wanted ends with a gap" : Lam(S; top; comp(b, id(X))) -> base := LamC(S; top; l)
+-- limits: object entries, then an arrow entry
+let Q := Lim{ (a b : *) | N, N }
+check "under Λ on cells at a limit" : Lam(Q; top; comp(zero, id(N)), zero) -> Lam(Q; top; zero, comp(id(top), zero))
+  := LamC(Q; top; zero, zero; zero, zero; id2(zero), id2(zero))
+check "a component with a gap" : Lam(Q; top; zero, zero) -> Lam(Q; top; zero, zero)
+  := LamC(Q; top; zero, zero; zero, zero; ru(zero), id2(zero))
+let P := Lim{ (a b : *) (f : a -> b) | N, N, succ }
+check "a hole at an arrow entry" : Lam(P; top; zero, one, id2(one)) -> Lam(P; top; zero, one, id2(one))
+  := LamC(P; top; zero, one, id2(one); zero, one, id2(one); id2(zero), id2(one), ?)
+check "under Λ on cells at a limit with an arrow" : Lam(P; top; comp(zero, id(N)), one, whiskR(ru'(zero), succ)) -> Lam(P; top; zero, one, id2(one))
+  := LamC(P; top; zero, one, id2(one); zero, one, id2(one); id2(zero), id2(one), ?)
+-- controls
+fail "under Λ on cells, not a coherence" : zero -> Lam(N; top; comp(z, s)) := LamC(N; top; id2(z))
+fail "a component gap that is not a coherence" : Lam(Q; top; zero, zero) -> Lam(Q; top; zero, zero)
+  := LamC(Q; top; zero, zero; zero, zero; id2(zero), id2(one))

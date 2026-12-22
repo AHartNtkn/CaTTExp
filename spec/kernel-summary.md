@@ -256,7 +256,11 @@ A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read a
 ```
 (SLOT-coh)   coh over a planar pasting context, with the side condition of §2 decided in the free planar multicategory on the context
 ```
-A planar pasting context has objects, single-output multimaps, and cells of one of three kinds: `inv` cells in any slot; directed cells in last slots of the last tree, in a linear context; or `inv` 2-cells between composites that form an oriented rewriting system without critical pairs. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
+A planar pasting context has objects, single-output multimaps, and cells of one of two kinds: `inv` cells in any slot; directed cells in last slots of the last tree, in a linear context. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
+
+(SLOT-coh⊗)  the same rule over Π ⊗ J, the Gray tensor of a planar pasting context with a shape J given by a derivation in the class 𝒮 (pt, [1], gluing along one object, path filling with an `inv` 2-cell, Leibniz products). The side condition tests Π with a base test and asks that the projection of the type to Π have top faces of one image. Every head with J ≠ pt is `inv`. Cylinders, (HR) cells and spans are instances (spec §8.1).
+
+*Optional extension, not in the kernel:* `inv` 2-cells between composites that form an oriented rewriting system without critical pairs (the rewriting form). It is sound given Claim D, which is open (spec §8.1).
 
 **Marks on canonical comparisons.**
 ```

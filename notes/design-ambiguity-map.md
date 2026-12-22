@@ -84,7 +84,7 @@ Ordered by how much of the design rests on them.
 | Marks | E5 | Conjecture 3.2: P = two-tier L + marks, syntactic half (realize the strict inverse as an L⁺ term) | §0.4's generality claim |
 | Semantics | E11 | sound weak interpretation of L (L's coherator); strict substitution vs (∞,ω) | blocks C5a, B4's soundness under P |
 | Limits | B17, B4 | (∞,ω) Theorem A for general Γ; composition of transfors over higher generators | soundness of chapter 6 beyond the strict model |
-| Free objects | C3a, C3b, C3(I) | composition compatibility, ω-equifibration, invertibility of the lift | LIFT at all levels |
+| Free objects | C3 (closed 2026-12-22) | none: since decision C2, LIFT at all levels is sound from INIT; C3 was the superseded direct route | none |
 | Free objects | B20, B21, B23 | free object = lax colimit of the point in dimension ≥ 3; Step B; horns are cones | none (redundancy results) |
 | Derived constructions | D2, D3 remainder | RC for contexts that are not strong Steiner (equivalent to homotopicality) | only for Gray tensors of such contexts |
 | Derived constructions | D4 (G4), D14, D15(b), E8 (CT) | associativity of ⊗ on contexts; cube bracketings; laws of vertical composition; canonical Gray terms for general pairs | none known |

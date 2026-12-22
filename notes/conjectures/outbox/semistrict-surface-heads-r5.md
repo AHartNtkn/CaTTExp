@@ -168,9 +168,11 @@ The parameters of descent are a finite context Γ, with boundary terms built fro
 3. Mark `inv` every transversal cell over a positive-dimensional variable.
 4. Add, for each object x, the cocartesian structure of the transversal map p_x : E_x → γ(x). For each marked arrow f : x → y, mark `inv` the comparison E_x → γ(x) ×_{γ(y)} E_y.
 
+For each marked variable v : w ⇒ w′ of Γ of dimension d ≥ 2, the descent datum includes a cell E_v : E_w ⇒ E_{w′} over γ(v), and its comparison is required to be invertible. The comparison is the vertical cell κ_v obtained by factoring E_v through the cocartesian (distinguished) lift of γ(v). At d = 2, for v = α : f ⇒ g, it is κ_α : γ(α)_! ∘ Ē_f ⇒ Ē_g over γ(x), where Ē_f : E_x → γ(f)*E_y and γ(α)_! is transport along γ(α). At d ≥ 3 it is defined in the same way from the comparisons of its boundary, and the transport alternates between source and target by the parity of d (target at odd d). Over unmarked variables of any dimension, the cells E_v are arbitrary cells over γ(v). In particular, the maps over unmarked 1-cells need not preserve cocartesian edges. A morphism of descent data (a higher cell, as used for gluing maps) has invertible components at every marked variable, at the 1-cell comparisons and at every κ_v.
+
 Restriction along the colimit's legs is a substitution R_μ from Fib(S) to Desc^μ(Γ; γ). The rules are:
 - for e : Desc^μ(Γ; γ), an object glue(e) with gp(e) : glue(e) → S in Fib(S), and an `inv` cell R_μ(gp(e)) ≅ e;
-- for parallel k-cells u, u′ of Fib(S), k ≥ 0, and θ : R_μ u → R_μ u′, a cell v : u → u′ over S with an `inv` cell R_μ v ≅ θ. If μ leaves a variable unmarked, θ must be cocartesian: its components preserve cocartesian lifts, and its comparison cells along unmarked variables are `inv`;
+- for parallel k-cells u, u′ of Fib(S), k ≥ 0, and θ : R_μ u → R_μ u′, a cell v : u → u′ over S with an `inv` cell R_μ v ≅ θ. Here θ is a morphism of descent data in the sense above. If μ leaves a variable unmarked, θ must be cocartesian: its components preserve cocartesian lifts, and its comparison cells along unmarked variables are `inv`;
 - if θ is `inv`, then v is `inv`, at every μ;
 - if θ is cocartesian, the components of v on the cocartesian structure (its mates) are `inv`;
 - if μ marks every positive-dimensional variable, the comparison colim_Γ[E] → glue(e) is `inv`.

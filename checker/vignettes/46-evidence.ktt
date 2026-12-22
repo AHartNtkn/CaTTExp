@@ -66,3 +66,7 @@ check "N1: an evidenced ⟨h⟩ as a head argument" (W A : *) (e : A -> A) (th :
   (l : vcomp(tt, th) -> id2(e))^inv (r : vcomp(th, tt) -> id2(id(A)))^inv (h : W -> A)
   : uniby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang))) -> uniby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang)))
   := id2(uniby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang))))
+check "N1: an evidenced ⟨h⟩ at an h with evidence" (W A : *) (e : A -> A) (th : id(A) -> e) (tt : e -> id(A))
+  (l : vcomp(tt, th) -> id2(e))^inv (r : vcomp(th, tt) -> id2(id(A)))^inv (h : W -> A)^inv
+  : uniby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang))) -> uniby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang)))
+  := id2(uniby(Fu(A, e, th); by(h; bang); can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang))))

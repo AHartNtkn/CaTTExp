@@ -417,6 +417,24 @@ impl Store {
         self.strip_ev = false;
         r
     }
+    /// Inside an evidence slot (S85, review of PR 1772, N1): keep every
+    /// evidence node and strip the evidence from their subjects, so the
+    /// slot stays consistent with stripped arguments. Called with
+    /// `strip_ev` set.
+    fn strip_keep(&mut self, t: TmId) -> TmId {
+        match self.tmd(t).clone() {
+            Tm::Ev(y, k, ps) => {
+                let mut memo = HashMap::new();
+                let y2 = self.map_tm(y, 0, &mut |_, _, _| None, &mut memo);
+                let ps2: Vec<TmId> = ps.iter().map(|p| self.strip_keep(*p)).collect();
+                self.tm(Tm::Ev(y2, k, ps2))
+            }
+            _ => {
+                let mut memo = HashMap::new();
+                self.map_tm(t, 0, &mut |_, _, _| None, &mut memo)
+            }
+        }
+    }
     pub fn tm(&mut self, t: Tm) -> TmId {
         if matches!(t, Tm::Ev(..)) {
             self.any_ev = true;
@@ -601,8 +619,10 @@ impl Store {
                 let a2 = self.map_vec(a, depth, f, memo);
                 // S85 (review of PR 1772, N1): the evidence slot of an
                 // evidenced ⟨h⟩ / ε (`uniby`, `epsby`) is the premise itself,
-                // not a subterm a type mentions, so stripping leaves it alone
-                let b2 = if self.strip_ev { *b } else { b.map(|x| self.map_tm(x, depth + 1, f, memo)) };
+                // not a subterm a type mentions: stripping keeps its outer
+                // evidence node and strips only its subject, so the slot
+                // stays consistent with the stripped arguments
+                let b2 = if self.strip_ev { b.map(|x| self.strip_keep(x)) } else { b.map(|x| self.map_tm(x, depth + 1, f, memo)) };
                 self.tm(Tm::Cm(*k, a2, b2))
             }
             Tm::MM(k, a) => {

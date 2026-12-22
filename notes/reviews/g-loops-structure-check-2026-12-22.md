@@ -77,3 +77,22 @@ This is an argument, not the finite search the author asked for. Test 2, an enum
 - For indices with acyclic endpoint graphs and P by recursion on (NF), (G) holds by kernel arguments: Lemmas W, T, (AA) via Proposition C, and §3's localisation. The inputs are (NF) and G1 at the generic diagram.
 - Cyclic indices are the open residue, as in §3 item 5.
 - **No counterexample to the surface is known.**
+
+## 6. Addendum: (LF) (spec §5.4.2, PR 2392) and (NF′) (PR 2386)
+
+**The smallest instance under (LF).** The local scheme of §2, (p_f, α, k), has no side-by-side pair of top cells. So (LF) does not change the chosen cells there, and §2's conclusion stands: the loop is null.
+
+**Does (LF) survive substitution?** Yes, in the sense that Proposition C needs.
+- (LF) is a property of a chosen cell *over its scheme Q*. A substitution σ acts only on the arguments and leaves Q alone. So the substituted cell is the image of the left-first form, as the spec says.
+- **Identity substitution.** If σ sends a top cell to an identity, (U) deletes its node. Left-first traversal of a tree with a node removed is a subsequence of the old order, so no reordering occurs.
+- **Sending a 1-cell to an identity.** This can turn the pasting into a non-pasting context, for instance making α a scalar beside δ. Then "the left-first linearization of the collapsed pasting" is no longer defined. What remains is the image of the left-first form, and that is all Proposition C uses.
+  - Aligned positions of P(w) and P(w′), for w ≈ w′, whisker by ≈-related index subterms. Those have the same 𝔉-class *before* γ, so their (LF) whiskers are equal before γ, and hence after.
+  - Example X needed subterms whose 𝔉-classes differ before γ and agree after. Aligned subterms are never of that kind.
+- **Two things to say in §5.4.2.**
+  - The syntactic check of a cell supplied from outside must be made at Q, before substitution, because after a collapse there may be no left-first form to compare with.
+  - Substituting a composite for a top cell keeps (LF). The left-first form of a nested pasting is left-first, after (D₀) flattening. Arguments that are user terms in another order are arguments, not whiskers of Q, so (LF) does not constrain them.
+
+**(NF′) and its critical pairs.** The dimension-3 counterexample to (NF) is right: θ ∗₁ (α ∗₂ β) against (θ ∗₁ α) ∗₂ (θ ∗₁ β). So is the block form, given that (D₀) covers 1-cell whiskers over vertical ∗ₖ only. Three points:
+1. **The scope of (D₀) on higher whiskers.** Does (D₀) rewrite f ∗₀ (θ ∗ⱼ N) to (f ∗₀ θ) ∗ⱼ (f ∗₀ N)? The answer decides between two block forms. Read "whiskering is a separate operation from ∗ₖ", it does not, and blocks u ∗₀ (θ ∗ⱼ N) ∗₀ v are normal, as (NF′) says. But conservativity-reduction §11 describes (D₀) as "lower-dimensional whiskers only … inside whiskers at every dimension", which could be read to include it. If it does, the critical pair (D₀) against a higher whisker is missing from the list, and the normal form pushes u and v inside. Either is confluent. The statement of (D₀) has to fix which one holds.
+2. **Two critical pairs to add:** (ii) against (D₀), at f ∗₀ (coh ∗ₖ b); and (U) for whiskers of identities, f ∗₀ 1 = 1, against (D₀), at f ∗₀ (1 ∗ₖ b). Both join in two steps. The first joins because triviality by (ii) depends only on (Q, B), not on σ.
+3. **Lemma T on (NF′) trees.** Substitution changes more than a unit collapse does. A whisker argument θ ↦ θ₁ ∗ⱼ θ₂ splits one node into two same-side nodes. A θ ↦ 1 deletes a node. Neither touches top leaves, because γ does not substitute top atoms. So Lemma T should align **top leaves together with the composite of the whiskers on their path from the root**, compared modulo (A), not node by node. With that reading it holds.

@@ -111,7 +111,7 @@ The two values are ≈ after γ. But q matches I(p_{f₂}, 1) with I(p_{f₁}, f
 
 > **Proposition S′.** Suppose some invertible s over Cone(Γ; c), parallel to p_κ, has s[γ] joined to u_w ; d ; u_{w′}⁻¹ with d decorated. Then λ is null.
 
-*Proof.* As for S, p_κ[γ] is joined to s[γ]. By Lemma F's argument (each removal is taken at its own scheme and carried along conversions), q is joined to u_w ; d′ ; u_{w′}⁻¹ with d′ decorated. d and d′ have the same ends, so follow-up §3.1 joins them. ∎
+*Proof.* As for S, p_κ[γ] is joined to s[γ]. By Lemma F's argument (each removal is taken at its own scheme and carried along conversions by (CYL-ind), `lemma-f-scalars-check-2026-12-22.md` F1), q is joined to u_w ; d′ ; u_{w′}⁻¹ with d′ decorated. d and d′ have the same ends, so follow-up §3.1 joins them. ∎
 
 > **(Red).** If w ≈ w′ in Γ and P(w)[γ] ≈ P(w′)[γ], such an s exists.
 

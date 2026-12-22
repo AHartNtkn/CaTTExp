@@ -1829,7 +1829,7 @@ impl Checker {
                 }
                 Ok((a, c))
             }
-            _ => Err("this checker's diagram 2-cells go between identities and composites of arrows (2-dimensional boundaries: ledger B5)".into()),
+            _ => Err("this checker's diagram 2-cells go between identities and composites of arrows (2-dimensional boundaries: ledger S77(r))".into()),
         }
     }
 
@@ -2041,7 +2041,7 @@ impl Checker {
                         Ty::Arr(a, u, v) if a != self.st.star => {
                             let (x, y) = match self.st.tyv(a) {
                                 Ty::Arr(a0, x, y) if a0 == self.st.star => (x, y),
-                                _ => return Err("this checker's limits are over diagrams of dimension ≤ 2 (ledger B5, B22)".into()),
+                                _ => return Err("this checker's limits are over diagrams of dimension ≤ 2 (ledger S77(r))".into()),
                             };
                             let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
                             let (ux, uy) = self.diag_path(&es, u)?;
@@ -2055,7 +2055,7 @@ impl Checker {
                         }
                         Ty::Arr(a, x, y) => {
                             if a != self.st.star {
-                                return Err("this checker's limits are over diagrams of dimension ≤ 2 (ledger B5, B22)".into());
+                                return Err("this checker's limits are over diagrams of dimension ≤ 2 (ledger S77(r))".into());
                             }
                             self.lvl_idx(x)?;
                             self.lvl_idx(y)?;
@@ -2182,7 +2182,7 @@ impl Checker {
             }
             Ty::Arr(a, s, t) if a == self.st.star => {
                 if t != x {
-                    return Err("this checker's positive contexts have operations with target X (operations into homs and cotensors: ledger S52(b))".into());
+                    return Err("this checker's positive contexts have operations with target X (operations into homs and cotensors: ledger S77(q))".into());
                 }
                 if !self.positive_src(gens, x, s) {
                     return Err("an operation's source must be built from X and objects not mentioning Δ by finite limits (fixed arrows), colimits (initial models in a fresh sort with X a parameter), ⊗, and cotensors P\\S, S/P by fixed P (spec §9.3)".into());

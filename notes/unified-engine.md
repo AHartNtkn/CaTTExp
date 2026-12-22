@@ -930,7 +930,7 @@ The cases:
   - bases with two or more suspensions, which have crossing words through the middle vertices;
   - the bookkeeping identifying the odd dual of Cocone(Q ⊗ (λDⁿ)°)[π] with spec's Cone((Dⁿ)° ⊗ Γ; c)[π].
 
-**T23 over bases with several suspensions, and the two remaining B23 points (2026-12-22, same thread) [argument level; independent check requested].** These are the open items (a)–(c) of `reviews/t23-hom-identity-2026-12-22.md`.
+**T23 over bases with several suspensions, and the two remaining B23 points (2026-12-22, same thread) [argument level; independent check passed 2026-12-22, `reviews/t23-hom-identity-2026-12-22.md` §7].** These are the open items (a)–(c) of `reviews/t23-hom-identity-2026-12-22.md`.
 
 - **(a) Several suspensions: reduction to the single-suspension case, by induction on the number of suspensions.** Let Q = ΣT₁ ∨ … ∨ ΣT_m, with vertices x₀ < … < x_m.
   - *Tr side.* By the answer's §3, the hom (x_i, X) is H_i ⊗ D with H_i = C(T_{i+1}) ⊔_{T_{i+1}} (T_{i+1} ⊗ H_{i+1}). It splits as:
@@ -955,7 +955,7 @@ The cases:
   - The literal composite Cone(T(Γ); c)[π_Γ] is CaTT syntax. Its tensor templates (spec §5.3.2) and cone fillers (§5.4.2) are RC fillers across objects, which L accepts only over pasting arities. So in L the cone side is 𝒞_III by definition, with heads by FULL over pasting arities.
   - In P the two agree up to RC.
   - This is a definitional point, not an open mathematical step.
-- **Consequence for B23 [argument level, conditional on the check of (a)].** For pasting Q, the generic context of 𝒞_III is Tr_n(Q; c) up to the choice of boundary terms, by T23. So the verified base-fixing answer, §§2–4, gives **Tr_n(Γ; c) ≃ Cone((Dⁿ)° ⊗ Γ; c)[π] in two-tier L for every finite Γ and every n**, relative to Γ and c, with the cone side read as 𝒞_III.
+- **Consequence for B23 [argument level; (a) checked].** For pasting Q, the generic context of 𝒞_III is Tr_n(Q; c) up to the choice of boundary terms, by T23. So the verified base-fixing answer, §§2–4, gives **Tr_n(Γ; c) ≃ Cone((Dⁿ)° ⊗ Γ; c)[π] in two-tier L for every finite Γ and every n**, relative to Γ and c, with the cone side read as 𝒞_III.
 
 **Lemma U4.5 also settles S23's higher levels.** With Δ = Δ_Γ (B = ⊤), the n-cells of Diag(Γ, C) are Γ ⊗ Dⁿ relative to Γ ⊗ ∂Dⁿ, entry index first, which is chapter 7's description of LIFT_n's premises (spec §7.2, cylinders Γ ⊗ Dᵏ). So LIFT_n is INIT's derived level n for μ(Δ_Γ), for every n, at argument level.
 

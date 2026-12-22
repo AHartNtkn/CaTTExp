@@ -111,5 +111,5 @@ are non-trivial, so the target is: every model with r, t, ι trivialized (`Gray3
   words' two sides agree, which for (2,1), (1,2) is r, t trivialized (`Gray3`) and for (2,2) is
   `GrayAtoms.W22` with r, t trivialized. Needs first: H2c's one-hom restriction (hom(a,b) as `ωCat≈`).
   Naturality in shape maps and non-globular shapes are still open on the Gray tensor side (Crans
-  compatibility, outbox `crans-presentation-gray.md`).
+  compatibility, prompt `crans-presentation-gray.md`, answered 2026-12-22: `conjectures/answered/crans-presentation-gray-analysis-2026-12-22.md`).
 - **H4:** composition bimorphism, associativity and units: the `GrayCat` fields.

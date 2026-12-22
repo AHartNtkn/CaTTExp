@@ -1,6 +1,8 @@
 # The lax Gray tensor by pairs of cells
 
-[Problem](crans-presentation-gray.md) · [Word generator and checks](crans-presentation-gray-check.py)
+[Problem](crans-presentation-gray-prompt-2026-12-22.md) · [Word generator and checks](crans-presentation-gray-check-2026-12-22.py)
+
+> **Filed 2026-12-22 (thread GTEN), sanity-checked, not fully verified.** E16 is closed with no consumer (`closed-issues.md` E16): nothing in `Core.agda`/`Checks.agda` (the spec-cited modules) imports the Agda Gray tensor, which is archive-only. Checks done: the sign rule (1) (flip on odd degree of the left row, i.e. odd depth difference |x| − a in the prompt's notation) agrees with Steiner's formula as used in `TensorUnit.Pair.entF`; the boundary convention (minus = source, rows by degree, travelling-order composition) agrees with Ara–Maltsiniotis and with `GrayTensor/Free/GlobeWords`; the script runs clean ("Passed 70 boundaries, 180 binary words, 225 two-sided composites, 60 identities, 360 unit substitutions, 2 square faces"). The proofs of §§3–6 were not re-derived.
 
 **Strict functors out of the lax Gray tensor are naturally in bijection
 with Crans families. Binary composites suffice in every dimension.**

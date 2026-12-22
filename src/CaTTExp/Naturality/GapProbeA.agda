@@ -71,10 +71,11 @@ module _ where
   ga = refl
   gb : answers Δ B3 Λ⁺ (bc c) ≡ true
   gb = refl
-  -- g-ab is not among the gaps the filler uses for Y = everything, and
-  -- here it is no gap at all: its ends have different strict top chains
-  -- in a support with no 3-variables, so by StrictFree.Cx.top3 no
-  -- 3-cell joins them. Theorem A's first two checks pass, the third
+  -- g-ab is not among the gaps the filler uses for Y = everything. On
+  -- its support (which has no 3-variables) its ends have different
+  -- strict top chains, so by StrictFree.Cx.top3 no 3-cell joins them in
+  -- the support context; Δ itself has the 3-variable α↑, so nothing is
+  -- claimed about Δ. Theorem A's first two checks pass, the third
   -- fails, as for the control Λ⁻ against Λ⁺.
   gab : diag Δ B3 (ac c) (bc c) ≡ true ∷ true ∷ false ∷ []
   gab = refl

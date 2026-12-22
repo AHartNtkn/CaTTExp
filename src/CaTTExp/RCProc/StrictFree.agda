@@ -2,7 +2,8 @@
 -- The complex of a context, and 3-cells between 2-cells (ledger C1d,
 -- Theorem A piece A2).
 --
--- Any context G gives a chain complex K(G) with a basis: one basis
+-- Any context G gives boundary data K(G) with a basis (∂∂ = 0 is not
+-- checked and not needed: Strict.Sound takes arbitrary ∂ and Bas): one basis
 -- element tup v of degree dim A for each variable v : A of G, with
 -- ∂⁻(tup v) = top ⟦s⟧ and ∂⁺(tup v) = top ⟦t⟧ for v : s → t (the top
 -- chains of the strict images of its boundaries, so these may be

@@ -257,6 +257,7 @@ import CaTTExp.Uniform.ForcedLift
 import CaTTExp.Uniform.ForcedUniform
 import CaTTExp.Uniform.InnerInv
 import CaTTExp.Uniform.Marks
+import CaTTExp.Density.DecoratedInterval
 import CaTTExp.Descent.PushoutNotUniversal
 import CaTTExp.Descent.CocartLemmas
 import CaTTExp.Descent.DJOneTruncated

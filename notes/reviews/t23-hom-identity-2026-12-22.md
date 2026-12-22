@@ -2,7 +2,7 @@
 
 *2026-12-22, thread "Verify coherence for homwise Steiner diagrams". The reviewer wrote neither the reduction nor the computation. Object: `unified-engine.md` §5.3, "B23 in two-tier L: reduction", "T23 for n = 1", "T23 for every n" (PRs 1243, 1263, 1269), and `tools/t23_hom_identity.py`.*
 
-**Verdict: pass for Q = ΣT, for every T and every n, argument level.** The Gray hom differential is right, signs included, and it is the only one. The check against spec §5.3.2 that the text left open is supplied in §2. One side remark (parameter on the left) is wrong as argued and is corrected in place. T23 for two or more suspensions, and the duals bookkeeping, stay open, so B23 in L is still not closed.
+**Verdict: pass for Q = ΣT, for every T and every n, argument level.** The Gray hom differential is right, signs included, and it is the only one. The check against spec §5.3.2 that the text left open is supplied in §2. One side remark (parameter on the left) is wrong as argued and is corrected in place. Two or more suspensions and the duals were open when this was written; §7 closes them.
 
 ## 1. The differential, derived
 
@@ -57,7 +57,9 @@ The text says that with D on the left no signs λ_t make the complexes match. Th
 
 Passes as a reduction. 𝒞_III is defined by generic heads with prescribed 𝔉-images. The base-fixing theorem needs only that both presentations have the same atomic tables over pasting Q. The step "its generic context is homwise strong Steiner" uses T23 and R1 Part III, for the shape in question.
 
-## 6. Open
+## 6. Open when first written
+
+All three are answered in §7.
 
 Owner: thread "Take over orphaned invertibility and colimit items".
 
@@ -66,3 +68,21 @@ Owner: thread "Take over orphaned invertibility and colimit items".
 3. The literal composite of spec §5.3.2 and §5.4.2 against 𝒞_III. §2 settles its tensor part for single suspensions.
 
 Not formalized. The original script was re-run: 45 cases, 0 failing.
+
+## 7. Addendum: several suspensions and the duals (2026-12-22)
+
+Object: `unified-engine.md` §5.3, "T23 over bases with several suspensions", items (a)–(c). **Verdict: pass, argument level.** No script was run for this part. The argument reduces to §§1–3 above.
+
+**(a) Several suspensions.** Let Q = ΣT₁ ∨ … ∨ ΣT_m, K = Q ⊗ D. Write A_i for the hom complex (x_i, X) on the cone side and B_i for the one on the Tr side.
+- *Boundaries of generators.* D is a globe, so its atoms of positive dimension all lie in the one hom from s₀ to t₀. The faces of t ⊗ v with t in T_{i+1} are single generators, or words with one factor in the T-direction and one in the D-direction. The latter are (x_i ⊗ v)·t and t·(x_{i+1} ⊗ v). The faces of x_i ⊗ v stay in the column of x_i. So no word through a third vertex x_{i+2} occurs, as claimed.
+- *Both sides are the same pushout.* Let P_i be the hom complex (x, X) of the single-suspension case Q = ΣT_{i+1}. Its words t·p_{y⊗v} span a subcomplex T_{i+1} ⊗ D.
+  - Cone side: every path from x_i to X is a generator p at x_i, or some t in T_{i+1} followed by a word of A_{i+1}. The generators p_{x_{i+1}⊗v} span a subcomplex D ⊂ A_{i+1}, by the previous point. So A_i = P_i ⊔_{T_{i+1} ⊗ D} (T_{i+1} ⊗ A_{i+1}), with the Leibniz differential on the second part.
+  - Tr side: H_i = C(T_{i+1}) ⊔_{T_{i+1}} (T_{i+1} ⊗ H_{i+1}). Tensoring with D on the right preserves the pushout and gives the same formula for B_i = H_i ⊗ D.
+- *Induction.* Φ_{i+1} is the identity on the subcomplexes D, where it sends p_{x_{i+1}⊗v} to q_{x_{i+1}} ⊗ v. So the single-suspension isomorphism on P_i and T_{i+1} ⊗ Φ_{i+1} agree on T_{i+1} ⊗ D and glue. All signs are +1, so the result is a based isomorphism, and it sends atoms to atoms.
+- *Composition.* The homs (x_i, x_j) are those of Q on both sides, and Φ_i(t·w) = t·Φ_{i+1}(w) by construction. So the maps form an isomorphism of the Gray-enriched presentations, not only of each hom. The text did not state this.
+
+**(b) Duals.** Pass. The odd dual reverses the tensor order, which puts the parameter on the left. All duals of Dⁿ are isomorphic to Dⁿ by the unique relabelling of poles, and this fixes Γ and c. The ends of the transfor are exchanged or not according to that relabelling, which `specified-cones.md` §4.4 fixes.
+
+**(c) The literal composite.** Agreed that this is a definition: in L the cone side is 𝒞_III.
+
+**B23 in L** therefore holds at argument level for every finite Γ and every n. It rests on the base-fixing answer, checked in `base-fixing-response-2026-12-22.md`. It is not formalized beyond the smallest instance.

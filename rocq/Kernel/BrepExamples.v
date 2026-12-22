@@ -1,6 +1,7 @@
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Syntax TypingWith GrayMarks DesHeads DesInterfaces
   Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Brep.
+From CaTTExp Require Kernel.Names.
 Import ListNotations.
 
 (* BREP at a sort beside (DES), in a kernel of their names alone. These are
@@ -172,3 +173,49 @@ Example op_beta_typed :
        (comp (all1 [(1, inv)]) (all1 [(1, inv)]) (op_d [(1, inv)]) (var 0) (leg e1 [(1, inv)] 0 0 (subs [var 0; var 1])))
        (comp (all1 [(1, inv)]) (var 0) (leg e1 [(1, inv)] 0 0 (subs [var 0; var 1])) (var 0) (var 1))) = true.
 Proof. vm_compute. reflexivity. Qed.
+
+(* (CELL) entries: a point b out of a parameter A and a loop on it *)
+Definition loop_sig := ctx [star; star; obs 0 1; arr (obs 0 1) (var 2) (var 2)].
+Example loop_formed : checks [] ga (all_ loop_sig [] 1 1 (subs [var 0])) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example loop_inv_formed : checks [] ga (all_ loop_sig [(3, inv)] 1 1 (subs [var 0])) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example loop_lam :
+  checks [] ga (lam 1 1 1 (lam_ix ga [] loop_sig [] (id_sub_n name 1) (var 0) (var 2)) (subs [var 0]))
+    (arr star (var 0) (all_ loop_sig [] 1 1 (subs [var 0]))) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* inv on an operation out of a fixed object is refused: its base part A → ⊤
+   is not inv (spec 09 §9.3, "What is excluded") *)
+Definition pt_sig := ctx [star; star; obs 0 1].
+Example inv_from_fixed_rejected : rejected [] ga (all_ pt_sig [(2, inv)] 1 1 (subs [var 0])) star.
+Proof. vm_compute. reflexivity. Qed.
+Example inv_from_fixed_reason : marks_ok 1 pt_sig [(2, inv)] = false /\ declaration 1 1 pt_sig [] = true.
+Proof. vm_compute. split; reflexivity. Qed.
+
+(* A cell into a fixed object needs a base part, which is not covered yet *)
+Definition fixed_cell_sig := ctx [star; star; obs 1 0; obs 1 0; arr (obs 1 0) (var 2) (var 3)].
+Example cell_into_fixed_refused : declaration 1 1 fixed_cell_sig [] = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* The same declarations in the kernel itself (Kernel/Names.v), decided with
+   the fuel computed from the term. *)
+Module InKernel.
+Import Kernel.Names.
+Definition kctx (As : list (Ty kernel_name)) := fold_left (@extend kernel_name) As empty.
+Definition kobs x y : Ty kernel_name := arr star (var x) (var y).
+Definition knat := kctx [star; star; kobs 0 1; kobs 1 1].
+Definition kN a := forall_at brep knat [] 1 1 (Brep.subs (K:=kernel_name) [a]).
+Definition kzero a := former (brep (mk_brep b_lam 1 1 1))
+  (d_ctx (kctx [star]) [] (d_ctx knat [] (d_sub (id_sub_n kernel_name 1) (d_tm (var 0) (d_tm (var 2) d_nil)))))
+  (Brep.subs (K:=kernel_name) [a]).
+Definition kchecks G t A := infer_term (kernel_fuel G t) no_definitions [] G t = Some A.
+Example kernel_nat : kchecks (kctx [star]) (kN (var 0)) star.
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_zero : kchecks (kctx [star]) (kzero (var 0)) (arr star (var 0) (kN (var 0))).
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_zero_fuel : kernel_fuel (kctx [star]) (kzero (var 0)) = 2.
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_zero_typed : kernel_typed no_definitions [] (kctx [star]) (kzero (var 0)) (arr star (var 0) (kN (var 0))).
+Proof. apply (snd (kernel_typed_decided _ _ _ _ _)). vm_compute. reflexivity. Qed.
+End InKernel.

@@ -77,10 +77,15 @@ Definition whisker a b f g al c h : Tm K :=
 Definition forall_at E ms q i s : Tm K := former (brep (mk_brep b_all 0 q i)) (d_ctx E ms d_nil) s.
 Definition leg_at E ms q i s : Tm K := former (brep (mk_brep b_leg 0 q i)) (d_ctx E ms d_nil) s.
 
-(* Positivity, for the fragment of spec 09 §9.3 covered here: unbased sorts,
-   and operations into a sort from a sort or from an object free of the
-   sorts; an operation may be marked inv (its source is lim). Cells, bases
-   and the lim/acc classes beyond these are not covered yet. *)
+(* Positivity, for the fragment of spec 09 §9.3 covered here. Entries after
+   the q parameters are unbased sorts (SORT with B = ⊤), operations (OP)
+   S → T, and cells (CELL) r : u ⇒ v between parallel cells S → T, where the
+   source S is a sort or free of the sorts and the target T is a sort. With T a
+   sort, T at the base model is ⊤, so the base parts d♭, d°, r° are left out.
+   Marks (the §9.3 mark table): inv on a cell (its base part is a cell of ⊤),
+   inv on an operation whose source is a sort (its base part is ⊤ → ⊤). Not
+   covered yet: based sorts, fixed or limit targets with base parts, sources
+   built by the acc clauses, ps and grpd marks. *)
 Fixpoint uses_from q (t : Tm K) : bool :=
   match t with
   | var i => Nat.leb q i
@@ -94,21 +99,32 @@ Fixpoint ty_uses q (A : Ty K) : bool :=
 Definition sort_at q (E : Ctx K) i := Nat.leb q i && match lookup E i with Some star => true | _ => false end.
 Definition sort_var q (E : Ctx K) (t : Tm K) := match t with var i => sort_at q E i | _ => false end.
 
+(* The 1-cell under a cell type: its source and target objects *)
+Fixpoint bottom (A : Ty K) : option (Tm K * Tm K) :=
+  match A with
+  | star => None
+  | arr star s t => Some (s, t)
+  | arr B _ _ => bottom B
+  end.
+Definition op_ok q (E : Ctx K) src tgt := (sort_var q E src || negb (uses_from q src)) && sort_var q E tgt.
 Definition entry_ok q (E : Ctx K) (A : Ty K) :=
   match A with
   | star => true
-  | arr star src tgt => (sort_var q E src || negb (uses_from q src)) && sort_var q E tgt
-  | _ => false
+  | arr _ _ _ => match bottom A with Some (src, tgt) => op_ok q E src tgt | None => false end
   end.
 Fixpoint entries_ok q (E0 : Ctx K) (E : Ctx K) : bool :=
   match E with
   | empty => true
   | extend E' A => if Nat.leb (len E) q then true else entries_ok q E0 E' && entry_ok q E0 A
   end.
-Definition is_op q (E : Ctx K) i := Nat.leb q i && match lookup E i with Some (arr star _ _) => true | _ => false end.
+Definition mark_ok q (E : Ctx K) i m :=
+  match m, lookup E i with
+  | inv, Some (arr star src _) => sort_var q E src
+  | inv, Some (arr (arr _ _ _) _ _) => true
+  | _, _ => false
+  end.
 Definition marks_ok q (E : Ctx K) (ms : marks) :=
-  forallb (fun '(i, m) => if Nat.ltb i q then true
-                          else match m with inv => is_op q E i | _ => false end) ms.
+  forallb (fun '(i, m) => if Nat.ltb i q then true else mark_ok q E i m) ms.
 Definition positive q (E : Ctx K) ms := Nat.leb q (len E) && entries_ok q E E && marks_ok q E ms.
 Definition declaration q i (E : Ctx K) ms := positive q E ms && sort_at q E i.
 
@@ -131,8 +147,12 @@ Definition no_verdict := {| jinv := false; jps := false |}.
 Definition inv_verdict := {| jinv := true; jps := false |}.
 Definition marked_inv (ms : marks) d := existsb (fun '(i, m) => Nat.eqb i d && mark_eqb m inv) ms.
 
+(* Every rule ends with the premise that its result is well formed. That
+   premise follows from the others (not proved here); it makes the result
+   obligation of Kernel/Presupposition.v hold by construction. *)
 Definition plain_rule p arity arity_marks result premises declared lift : rule K :=
-  {| parameters := p; premises := premises; arity := arity; arity_marks := arity_marks;
+  {| parameters := p; premises := premises ++ [has_ty arity arity_marks result];
+     arity := arity; arity_marks := arity_marks;
      result := result; declared := declared; is_lift := lift; shape := None |}.
 
 (* The rules. Items of an index are counted from 0 over its terms: in a Λ

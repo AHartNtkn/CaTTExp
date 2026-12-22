@@ -179,13 +179,17 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | `Substitution.v` | weakening, substitution, composition |
 | `Presupposition.v` | a typed term has a well-formed type |
 | `Definitions.v`, `Registry.v` | opaque definitions. Unfolding them keeps types and at least the marks, for every table that `define` builds |
-| `Names.v` | the names the kernel has now, (DES) and opaque definitions, and the theorems above for them |
+| `Names.v` | the names the kernel has now, (DES), multimaps, (SLOT-coh), BREP and opaque definitions, and the theorems above for them |
 | `Base.v` | with no formers the kernel is the pure theory of `Pure.v` |
 | `Extension.v` | a larger kernel keeps every derivation and every mark |
 | `Examples.v` | nested definitions, inverses, and rejections |
 | `Multimap.v`, `MultimapExamples.v` | chapter 8 (R8): the list former ⟪S₁ … Sₙ⟫ for n ≥ 2, so a singleton is never formed, and planar substitution, as heads with no premises. A multimap (L ▸ Z) is a term of type ⟪L⟫ → Z. The substituted list Φ is nonempty until ⊤ exists. Marks of multimaps are not encoded yet |
-| `SlotCoh.v`, `SlotCohExamples.v` | chapter 8's (SLOT-coh), bare form: a head over a planar context Π (objects and nodes ⟪L⟫ → Z) at a cell type s ⇒ t between multimaps built from nodes, planar substitution and L's composites of chains. The side condition compares the faces' planar trees (preorder token lists) and asks that every node occur in both faces and every object in a type. Premises check Π and the type, so typing is decided with two units of fuel (`kernel_typed_decided`). Each substituted tree must have as many leaves as its typed list has entries. Examples: interchange of disjoint slots, and planar substitution against L's composite, accepted; distinct nodes, a list object read as several leaves, a type of maps between objects (the X₁ → X₀ reversal), and an unused node refused. Not yet: cells in Π, higher dimensions, other heads inside faces, (SLOT-coh⊗) |
+| `SlotCoh.v`, `SlotCohExamples.v` | chapter 8's (SLOT-coh), bare form: a head over a planar context Π (objects and nodes ⟪L⟫ → Z) at a cell type s ⇒ t between multimaps built from nodes, planar substitution and L's composites of chains. The side condition compares the faces' planar trees (preorder token lists) and asks that every node occur in both faces and every object in a type. Premises check Π and the type, which are pieces of the index, so its rank is 0. Each substituted tree must have as many leaves as its typed list has entries. Examples: interchange of disjoint slots, and planar substitution against L's composite, accepted; distinct nodes, a list object read as several leaves, a type of maps between objects (the X₁ → X₀ reversal), and an unused node refused. Not yet: cells in Π, higher dimensions, other heads inside faces, (SLOT-coh⊗) |
 | `HookExamples.v` | a small test kernel with a hook, a former with a premise, and both theorems for it |
+| `Fuel.v` | fuel computed from the term: if each former has a rank that bounds its premises (`ranked`), `fuel_for G t` bounds the premise nesting of every derivation, so that fuel decides typing (`fuel_decides`) |
+| `Brep.v` | spec 09 §9.3, BREP at Φ = X_i (R2): names and records for ∀, the leg, Λ, β, the generic model's operations and their β, Λ on cells (a lift) and its comparison; instantiation, the generic model, and positivity for unbased sorts, operations and cells into a sort from a sort or a sort-free object, with `inv` on cells and on operations out of a sort. Every rule ends with the premise that its result is well formed. Not yet: based sorts, base parts, `acc` sources, multimap entries, `ps`/`grpd` marks, Λ on cells above level 1 |
+| `BrepNatural.v`, `BrepResults.v`, `BrepFuel.v` | BREP's two obligations and its ranks |
+| `BrepExamples.v` | ℕ, S79's composite, derived η, lifts, generic operations, a loop on a point, and refutations, in a kernel of DES and BREP; ℕ and zero again in `Names.v`'s kernel |
 
 To add a former, add its name and its record, and prove two things about it:
 that its rule commutes with unfolding definitions (`natural`), and that its
@@ -205,10 +209,11 @@ The general theorems are about a world w. `top ms (len G)` is the world of a
 context G whose variables have the marks ms, and the definitions in `Names.v`
 use it.
 
-The checker takes fuel, which bounds how deeply premises are nested. No former
-has premises yet, and `kernel_typed_decided` proves that one unit decides
-typing. The first former with premises has to replace that proof by a bound
-computed from the term.
+The checker takes fuel, which bounds how deeply premises are nested.
+`kernel_typed_decided` proves that `kernel_fuel G t`, computed from the
+context and the term by `Fuel.v`, decides typing. A new former with premises
+gives its name a rank and proves that its premises are bounded by the rank plus
+the bound of its index.
 
 The extracted checker accepts formers and opaque definitions in its operation
 certificate mode:

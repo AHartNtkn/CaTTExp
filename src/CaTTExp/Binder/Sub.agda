@@ -55,7 +55,8 @@
 --   postcomposition by v commute strictly in Fun_lax.
 -- Former marks (`subFormerMarks`): (SUB-grpd), an occurrence of sub
 -- with τ = [inv] carries grpd_{n+1} (read from the tail entry's marks
--- and the selector); ε, ε⁻, η, η⁻ and the four inverse laws carry inv.
+-- and the selector); ε, ε⁻, η, η⁻ and the four inverse laws carry inv;
+-- ⟨β⟩ carries inv when its only premise is "β inv".
 --
 -- The inverse laws are formers whose types are the cells, marked inv
 -- (as FULL's kEpsL … kEtaR): ε and ε⁻ (η and η⁻) are inverse pairs
@@ -71,7 +72,7 @@
 --     ηC, ηC⁻ and their four inverse laws; ledger S64(c⁗)(ii‴)) is
 --     encoded with a fixed boundary s, t and only in the cases whose
 --     premises are the j = 0 component (a left whisker x ▹ β at a
---     generic point) or β inv (tail inv, all levels ≥ k above n), and,
+--     generic point) or β inv (k > n with tail inv, or (SUB-cons)), and,
 --     at k = 1, the components of β at the 1-cells α of 𝒦(T, W)
 --     (level 2): the lax interchange cell of α and β, Binder.CylTop's
 --     top-reversed component of the whisker α ▹ v with v moved to β.
@@ -79,17 +80,15 @@
 --     reading of an operation-case coherence (Naturality.
 --     LaxSideExamples); it is typed and marked by the kernel itself
 --     (a telescope entry), so a component the kernel does not admit
---     only makes ⟨β⟩ unformable. At k = 1, where the component form
+--     only makes ⟨β⟩ unformable. At every k, where the component form
 --     does not apply (an inv tail with k ≤ n, or restricted levels
---     above 2), ⟨β⟩ is (SUB-cons) with the single premise "β inv"
+--     above k + compN k), ⟨β⟩ is (SUB-cons) with the single premise "β inv"
 --     (consCase), sound because an invertible β has invertible
 --     components (Lemma L); by Proposition H (notes/groupoid-core.md
---     §2.2) every (higher) case reduces to this one. ⟨β⟩ is not yet
---     marked inv there (its invertibility is (higher) at k = 2; ledger
---     S64(c⁗)(ii⁗)(1d)). The remaining
---     cases at k ≥ 2 outside the component form are rejected by the
---     side condition (cellOK), so they are not typed rather than typed
---     unsoundly (ledger S64(c⁗)(ii⁗)).
+--     §2.2) every (higher) case reduces to this one. ⟨β⟩ is marked
+--     inv there (a former mark; (SUB-cons)'s lift is invertible). What is
+--     not encoded is a premise weaker than "β inv" in those cases
+--     (components at j ≥ 2 or k ≥ 2; ledger S64(c⁗)(ii⁗)(1c)).
 --     ηC is not a former where the component premise is present
 --     (compOn), since the hook does not discharge it for ⟨θ ▹ ι⟩. That "β inv ⇒ every
 --     component of β invertible" is Lemma L (notes/grpd-locality.md
@@ -406,8 +405,7 @@ module SubConstruction (K B : Set)
   -- cells of β, lax) are stated only for j = 1, k = 1 (compEs below);
   -- otherwise the component form requires that no level in (k + compN
   -- k, n] restricts (ms_ℓ = []) and, when k ≤ n, that the tail is empty.
-  -- At k = 1 the remaining cases are (SUB-cons) (consCase); at k ≥ 2
-  -- they are rejected (ledger S64(c⁗)(ii⁗)).
+  -- The remaining cases are (SUB-cons) (consCase), at every k.
 
   -- the left whisker x ▹ c of c : C (a cell over maps W → Z) by
   -- x : D → W, and its type
@@ -459,15 +457,17 @@ module SubConstruction (K B : Set)
     then not (isInvTail (Base.tail b)) ∧ allNull (dropL (k + compN k) (Base.prof b))
     else true
 
-  -- (SUB-cons): at k = 1, for every profile, ⟨β⟩ with the single
+  -- (SUB-cons): at every k, for every profile, ⟨β⟩ with the single
   -- premise "β inv" (notes/groupoid-core.md §2.2, Proposition H: an
-  -- invertible β has invertible components at every cell, Lemma L).
-  -- Used where the component form does not apply.
+  -- invertible β has invertible components at every cell, Lemma L, so
+  -- under S_inv it lies in Sub at every level, and ι is mono). Used
+  -- where the component form does not apply.
   consCase : Base → Nat → Bool
-  consCase b k = (k ==ℕ 1) ∧ not (cellOKc b k)
+  consCase b k = not (cellOKc b k)
 
+  -- every case is admitted: by the component form or by (SUB-cons)
   cellOK : Base → Nat → Bool
-  cellOK b k = cellOKc b k ∨ (k ==ℕ 1)
+  cellOK b k = cellOKc b k ∨ consCase b k
 
   idPre : Nat → Sub
   idPre zero    = ⟨⟩
@@ -709,12 +709,24 @@ module SubConstruction (K B : Set)
   -- change, so it is stable as an equation (MarksBGSubst.FormerStable);
   -- on an occurrence whose side condition holds it is the tail read by
   -- baseOf (CaTTExp.Binder.SubMarkStable.grpd-agrees).
+  --
+  -- ⟨β⟩ (sIntroC) is inv when its premise list is the single entry
+  -- "β inv": the telescope has 3 + y base entries, W, s, t, β and that
+  -- one premise, so y + 8 entries. (The component form has at least two
+  -- premise entries; k > n with an empty tail has none.) These are
+  -- (SUB-cons) (consCase) and k > n with tail inv; in both, β inv gives
+  -- ⟨β⟩ inv: for (SUB-cons) by notes/groupoid-core.md §2.2,
+  -- Proposition H ((SUB-cons)'s lift is invertible); for k > n by
+  -- Proposition W (a) and ι mono (β⁻¹ and the inverse-law cells lie in
+  -- Sub, and their lifts are an inverse of ⟨β⟩). The count reads only the telescope's length,
+  -- which substitution does not change (FormerStable).
   subFormerMarks : SKind → Nat → Ctx → List Mark
   subFormerMarks sSub   y Tel =
     if isInvTail (nthMs (suc (suc y)) (telMarks Tel)) then mgrpd (suc y) ∷ [] else []
   subFormerMarks sIota  _ _ = []
   subFormerMarks sIntro _ _ = []
-  subFormerMarks sIntroC _ _ = []
+  subFormerMarks sIntroC y Tel =
+    if lenE (telMarks Tel) ==ℕ (y + 8) then minv ∷ [] else []
   subFormerMarks sMk    _ _ = []
   subFormerMarks _      _ _ = minv ∷ []
 

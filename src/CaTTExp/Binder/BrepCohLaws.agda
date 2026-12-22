@@ -97,7 +97,11 @@ private
 ==CF-refl (cell pNatWE fwd Θ) = PC.==Ctx-refl Θ
 ==CF-refl (cell pNatWE bwd Θ) = PC.==Ctx-refl Θ
 ==CF-refl (cell pNatWB fwd Θ) = PC.==Ctx-refl Θ
+==CF-refl (cell pNatWG fwd Θ) = PC.==Ctx-refl Θ
+==CF-refl (cell pNatWI fwd Θ) = PC.==Ctx-refl Θ
 ==CF-refl (cell pNatWB bwd Θ) = PC.==Ctx-refl Θ
+==CF-refl (cell pNatWG bwd Θ) = PC.==Ctx-refl Θ
+==CF-refl (cell pNatWI bwd Θ) = PC.==Ctx-refl Θ
 ==CF-refl (law lawL pBeta Θ) = PC.==Ctx-refl Θ
 ==CF-refl (law lawR pBeta Θ) = PC.==Ctx-refl Θ
 ==CF-refl (law lawL pEta Θ) = PC.==Ctx-refl Θ
@@ -125,7 +129,11 @@ private
 ==CF-refl (law lawL pNatWE Θ) = PC.==Ctx-refl Θ
 ==CF-refl (law lawR pNatWE Θ) = PC.==Ctx-refl Θ
 ==CF-refl (law lawL pNatWB Θ) = PC.==Ctx-refl Θ
+==CF-refl (law lawL pNatWG Θ) = PC.==Ctx-refl Θ
+==CF-refl (law lawL pNatWI Θ) = PC.==Ctx-refl Θ
 ==CF-refl (law lawR pNatWB Θ) = PC.==Ctx-refl Θ
+==CF-refl (law lawR pNatWG Θ) = PC.==Ctx-refl Θ
+==CF-refl (law lawR pNatWI Θ) = PC.==Ctx-refl Θ
 ==CF-refl (dz b) = Des.==D-refl b
 
 ------------------------------------------------------------------------
@@ -171,13 +179,14 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   -- Stage 1: Brep's formers and (DES)'s destructors.
 
   private
-    module BL = BLG K CF _==K_ ==K-sound ==K-refl _==CF_ ==CF-sound ==CF-refl old top? shape (noSrcO old) (λ _ → refl) (λ _ → refl) (λ _ → refl)
+    module BL = BLG K CF _==K_ ==K-sound ==K-refl _==CF_ ==CF-sound ==CF-refl old top? shape (noSrcO old)
+    module BLN (σ : Sub) (l : LC σ) = BL.Stab.NoSrc σ l (λ _ → refl) (λ _ → refl) (λ _ → refl)
     module DL = DLG K CF dz
 
   stage1-former : ∀ f → T (stage1 f) → FormerLaws f
   stage1-former (old b) _ = record
     { side-st = λ y Δ σ l q → BL.Stab.side-stable σ l b y Δ q
-    ; args-st = λ y Δ σ l q → BL.Stab.args-stable σ l b y Δ q
+    ; args-st = λ y Δ σ l q → BLN.args-stable σ l b y Δ q
     ; res-st  = λ y Δ σ l q → BL.Stab.res-stable σ l b y Δ q }
   stage1-former (dz b) _ = record
     { side-st = λ y Δ σ l q → DL.side-stableD b y Δ σ l q
@@ -223,19 +232,19 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage1L-former (dz b)  p = stage1-former (dz b) p
   stage1L-former (law s pBeta Θ) _ = record
     { side-st = λ y Δ σ l q → BL.Stab.side-stable σ l (brep kBeta Θ) y Δ q
-    ; args-st = λ y Δ σ l q → BL.Stab.args-stable σ l (brep kBeta Θ) y Δ q
+    ; args-st = λ y Δ σ l q → BLN.args-stable σ l (brep kBeta Θ) y Δ q
     ; res-st  = λ y Δ σ l q → lawTy-[] σ l s pBeta Θ y Δ (BL.Stab.res-stable σ l (brep kBeta Θ) y Δ q)
-                                        (BL.Stab.args-stable σ l (brep kBeta Θ) y Δ q) }
+                                        (BLN.args-stable σ l (brep kBeta Θ) y Δ q) }
   stage1L-former (law s pEta Θ) _ = record
     { side-st = λ y Δ σ l q → BL.Stab.side-stable σ l (brep kEta Θ) y Δ q
-    ; args-st = λ y Δ σ l q → BL.Stab.args-stable σ l (brep kEta Θ) y Δ q
+    ; args-st = λ y Δ σ l q → BLN.args-stable σ l (brep kEta Θ) y Δ q
     ; res-st  = λ y Δ σ l q → lawTy-[] σ l s pEta Θ y Δ (BL.Stab.res-stable σ l (brep kEta Θ) y Δ q)
-                                        (BL.Stab.args-stable σ l (brep kEta Θ) y Δ q) }
+                                        (BLN.args-stable σ l (brep kEta Θ) y Δ q) }
   stage1L-former (law s pCone Θ) _ = record
     { side-st = λ y Δ σ l q → BL.Stab.side-stable σ l (brep kCone Θ) y Δ q
-    ; args-st = λ y Δ σ l q → BL.Stab.args-stable σ l (brep kCone Θ) y Δ q
+    ; args-st = λ y Δ σ l q → BLN.args-stable σ l (brep kCone Θ) y Δ q
     ; res-st  = λ y Δ σ l q → lawTy-[] σ l s pCone Θ y Δ (BL.Stab.res-stable σ l (brep kCone Θ) y Δ q)
-                                        (BL.Stab.args-stable σ l (brep kCone Θ) y Δ q) }
+                                        (BLN.args-stable σ l (brep kCone Θ) y Δ q) }
   stage1L-former (cell _ _ _) ()
   stage1L-former (law _ pBetaG _) ()
   stage1L-former (law _ pConeG _) ()
@@ -248,6 +257,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage1L-former (law _ pNatWC _) ()
   stage1L-former (law _ pNatWE _) ()
   stage1L-former (law _ pNatWB _) ()
+  stage1L-former (law _ pNatWG _) ()
+  stage1L-former (law _ pNatWI _) ()
 
   stage1L-laws : Laws.BinderLaws (cohSigOn base shape stage1L)
   stage1L-laws = lawsOn stage1L stage1L-former
@@ -412,7 +423,7 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
       S.∧-map (common Θ (p₀ Tel)) _ (TR.common-st Θ (p₀ Tel)) (λ x → x) q
 
     coneYArgs-st : ∀ Θ y Tel → T (cellSide pConeY Θ y Tel) → cellArgs pConeY Θ y (Tel [ σ ]tel) ≡ cellArgs pConeY Θ y Tel [ σ ]tel
-    coneYArgs-st Θ y Tel q rewrite len-tel[] Tel σ = S.argsGo-[] (p₀ Tel) kCone
+    coneYArgs-st Θ y Tel q rewrite len-tel[] Tel σ = S.argsGo-[] (p₀ Tel) kCone (BLN.allComm-no σ l (Parts.Δ (p₀ Tel)) (Parts.m (p₀ Tel)))
 
     coneYRes-st : ∀ d Θ y Tel → T (cellSide pConeY Θ y Tel) → cellRes pConeY d Θ y (Tel [ σ ]tel) ≡ cellRes pConeY d Θ y Tel [ σ ]ty
     coneYRes-st d Θ y Tel q
@@ -455,6 +466,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage2-former (cell pNatWC _ _) ()
   stage2-former (cell pNatWE _ _) ()
   stage2-former (cell pNatWB _ _) ()
+  stage2-former (cell pNatWG _ _) ()
+  stage2-former (cell pNatWI _ _) ()
   stage2-former (law _ pBetaG _) ()
   stage2-former (law _ pConeG _) ()
   stage2-former (law _ pUni _) ()
@@ -465,6 +478,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage2-former (law _ pNatWC _) ()
   stage2-former (law _ pNatWE _) ()
   stage2-former (law _ pNatWB _) ()
+  stage2-former (law _ pNatWG _) ()
+  stage2-former (law _ pNatWI _) ()
 
   stage2-laws : Laws.BinderLaws (cohSigOn base shape stage2)
   stage2-laws = lawsOn stage2 stage2-former
@@ -504,6 +519,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage3-former (cell pNatWC _ _) ()
   stage3-former (cell pNatWE _ _) ()
   stage3-former (cell pNatWB _ _) ()
+  stage3-former (cell pNatWG _ _) ()
+  stage3-former (cell pNatWI _ _) ()
   stage3-former (law _ pBetaG _) ()
   stage3-former (law _ pConeG _) ()
   stage3-former (law _ pUni _) ()
@@ -513,6 +530,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage3-former (law _ pNatWC _) ()
   stage3-former (law _ pNatWE _) ()
   stage3-former (law _ pNatWB _) ()
+  stage3-former (law _ pNatWG _) ()
+  stage3-former (law _ pNatWI _) ()
 
   stage3-laws : Laws.BinderLaws (cohSigOn base shape stage3)
   stage3-laws = lawsOn stage3 stage3-former
@@ -688,6 +707,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage4-former (cell pNatWC _ _) ()
   stage4-former (cell pNatWE _ _) ()
   stage4-former (cell pNatWB _ _) ()
+  stage4-former (cell pNatWG _ _) ()
+  stage4-former (cell pNatWI _ _) ()
   stage4-former (law _ pBetaG _) ()
   stage4-former (law _ pConeG _) ()
   stage4-former (law _ pUni _) ()
@@ -695,6 +716,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage4-former (law _ pNatWC _) ()
   stage4-former (law _ pNatWE _) ()
   stage4-former (law _ pNatWB _) ()
+  stage4-former (law _ pNatWG _) ()
+  stage4-former (law _ pNatWI _) ()
 
   stage4-laws : Laws.BinderLaws (cohSigOn base shape stage4)
   stage4-laws = lawsOn stage4 stage4-former
@@ -893,12 +916,100 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
     natWCRes-st d Θ y Tel q | just p | _ ∷ _ ∷ _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
     natWCRes-st d Θ y Tel q | just p | _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ = ⊥-elim (r∧ (common Θ p) q)
 
+    θ-neK : ∀ k Θ Tel {p} → T (isPt Θ) → partsN (P.len Θ) (P.len Θ + k) Tel ≡ just p → T (0 <ℕ lengthL (Parts.θs p))
+    θ-neK k Θ Tel pt e =
+      subst (λ j → T (0 <ℕ j)) (sym (trans (TR.partsN-θlen (P.len Θ) (P.len Θ + k) Tel (S.le-+ (P.len Θ) k) e)
+                                           (S.isPt-len Θ pt))) tt
+
+    -- natW coherent with composition (natWG) and identities (natWI) in g.
+    natWGSide-st : ∀ Θ y Tel → T (cellSide pNatWG Θ y Tel) → T (cellSide pNatWG Θ y (Tel [ σ ]tel))
+    natWGSide-st Θ y Tel q with partsN (P.len Θ) (P.len Θ + 6) Tel in e
+    ... | nothing = ⊥-elim q
+    ... | just p rewrite TR.partsN-[] (P.len Θ) (P.len Θ + 6) Tel e with Parts.rest p
+    ...   | (A₀ , W) ∷ (A , c) ∷ (AW′ , W′) ∷ (Ag , g) ∷ (AW″ , W″) ∷ (Ah , h) ∷ []
+      rewrite S.dropR-[] 4 Tel | BL.IL.mTm-[] σ l 0 g | BL.IL.mTm-[] σ l 0 h
+            | headOrT-[] (Parts.θs p) (θ-neK 6 Θ Tel (l∧ (isPt Θ) (r∧ (common Θ p) q)) e) =
+      S.∧-map (common Θ p) _ (TR.common-st Θ p)
+       (S.∧-map (isPt Θ) _ (λ x → x)
+        (S.∧-map (y ==ℕ 0) _ (λ x → x)
+         (S.∧-map (side (brep kLam Θ) 0 (dropR 4 Tel)) _ (S.side-stable (brep kLam Θ) 0 (dropR 4 Tel))
+          (S.∧-map (A ≈Ty arr ⋆ W (headOrT (Parts.θs p))) _ (S.≈-[] {A} {arr ⋆ W (headOrT (Parts.θs p))})
+           (S.∧-map (wOK (Parts.m p) (AW′ , W′)) _ (S.wOK-stable (Parts.m p) (AW′ , W′))
+            (S.∧-map (Ag ≈Ty arr ⋆ W′ W) _ (S.≈-[] {Ag} {arr ⋆ W′ W})
+             (S.∧-map (not (mTm 0 g)) _ (λ x → x)
+              (S.∧-map (wOK (Parts.m p) (AW″ , W″)) _ (S.wOK-stable (Parts.m p) (AW″ , W″))
+               (S.∧-map (Ah ≈Ty arr ⋆ W″ W′) _ (S.≈-[] {Ah} {arr ⋆ W″ W′}) (λ x → x)))))))))) q
+    ...   | [] = ⊥-elim (r∧ (common Θ p) q)
+    ...   | _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    ...   | _ ∷ _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    ...   | _ ∷ _ ∷ _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    ...   | _ ∷ _ ∷ _ ∷ _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    ...   | _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    ...   | _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ = ⊥-elim (r∧ (common Θ p) q)
+
+    natWISide-st : ∀ Θ y Tel → T (cellSide pNatWI Θ y Tel) → T (cellSide pNatWI Θ y (Tel [ σ ]tel))
+    natWISide-st Θ y Tel q with partsN (P.len Θ) (P.len Θ + 2) Tel in e
+    ... | nothing = ⊥-elim q
+    ... | just p rewrite TR.partsN-[] (P.len Θ) (P.len Θ + 2) Tel e with Parts.rest p
+    ...   | (AW , W) ∷ (A , c) ∷ []
+      rewrite headOrT-[] (Parts.θs p) (θ-neK 2 Θ Tel (l∧ (isPt Θ) (r∧ (common Θ p) q)) e) =
+      S.∧-map (common Θ p) _ (TR.common-st Θ p)
+       (S.∧-map (isPt Θ) _ (λ x → x)
+        (S.∧-map (y ==ℕ 0) _ (λ x → x)
+         (S.∧-map (side (brep kLam Θ) 0 Tel) _ (S.side-stable (brep kLam Θ) 0 Tel)
+          (S.∧-map (A ≈Ty arr ⋆ W (headOrT (Parts.θs p))) _ (S.≈-[] {A} {arr ⋆ W (headOrT (Parts.θs p))})
+           (S.∧-map (wOK (Parts.m p) (AW , W)) _ (S.wOK-stable (Parts.m p) (AW , W))
+             (subst (λ b → T (not b)) (sym (BL.IL.mTm-[] σ l 0 W)))))))) q
+    ...   | [] = ⊥-elim (r∧ (common Θ p) q)
+    ...   | _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    ...   | _ ∷ _ ∷ _ ∷ _ = ⊥-elim (r∧ (common Θ p) q)
+
+    natWGArgs-st : ∀ Θ y Tel → T (cellSide pNatWG Θ y Tel) → cellArgs pNatWG Θ y (Tel [ σ ]tel) ≡ cellArgs pNatWG Θ y Tel [ σ ]tel
+    natWGArgs-st Θ y Tel q with partsN (P.len Θ) (P.len Θ + 6) Tel in e
+    ... | nothing = ⊥-elim q
+    ... | just p rewrite TR.partsN-[] (P.len Θ) (P.len Θ + 6) Tel e = refl
+
+    natWIArgs-st : ∀ Θ y Tel → T (cellSide pNatWI Θ y Tel) → cellArgs pNatWI Θ y (Tel [ σ ]tel) ≡ cellArgs pNatWI Θ y Tel [ σ ]tel
+    natWIArgs-st Θ y Tel q with partsN (P.len Θ) (P.len Θ + 2) Tel in e
+    ... | nothing = ⊥-elim q
+    ... | just p rewrite TR.partsN-[] (P.len Θ) (P.len Θ + 2) Tel e = refl
+
+    natWGRes-st : ∀ d Θ y Tel → T (cellSide pNatWG Θ y Tel) → cellRes pNatWG d Θ y (Tel [ σ ]tel) ≡ cellRes pNatWG d Θ y Tel [ σ ]ty
+    natWGRes-st d Θ y Tel q with partsN (P.len Θ) (P.len Θ + 6) Tel in e
+    ... | nothing = ⊥-elim q
+    ... | just p rewrite TR.partsN-[] (P.len Θ) (P.len Θ + 6) Tel e with Parts.rest p
+    ...   | (A₀ , W) ∷ (A , c) ∷ (AW′ , W′) ∷ (Ag , g) ∷ (AW″ , W″) ∷ (Ah , h) ∷ [] with d
+    ...     | fwd rewrite TR.nthTm-[] (Parts.θs p) (θ-neK 6 Θ Tel (l∧ (isPt Θ) (r∧ (common Θ p) q)) e) = refl
+    ...     | bwd rewrite TR.nthTm-[] (Parts.θs p) (θ-neK 6 Θ Tel (l∧ (isPt Θ) (r∧ (common Θ p) q)) e) = refl
+    natWGRes-st d Θ y Tel q | just p | [] = ⊥-elim (r∧ (common Θ p) q)
+    natWGRes-st d Θ y Tel q | just p | _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    natWGRes-st d Θ y Tel q | just p | _ ∷ _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    natWGRes-st d Θ y Tel q | just p | _ ∷ _ ∷ _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    natWGRes-st d Θ y Tel q | just p | _ ∷ _ ∷ _ ∷ _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    natWGRes-st d Θ y Tel q | just p | _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    natWGRes-st d Θ y Tel q | just p | _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ = ⊥-elim (r∧ (common Θ p) q)
+
+    natWIRes-st : ∀ d Θ y Tel → T (cellSide pNatWI Θ y Tel) → cellRes pNatWI d Θ y (Tel [ σ ]tel) ≡ cellRes pNatWI d Θ y Tel [ σ ]ty
+    natWIRes-st d Θ y Tel q with partsN (P.len Θ) (P.len Θ + 2) Tel in e
+    ... | nothing = ⊥-elim q
+    ... | just p rewrite TR.partsN-[] (P.len Θ) (P.len Θ + 2) Tel e with Parts.rest p
+    ...   | (AW , W) ∷ (A , c) ∷ [] with d
+    ...     | fwd rewrite TR.nthTm-[] (Parts.θs p) (θ-neK 2 Θ Tel (l∧ (isPt Θ) (r∧ (common Θ p) q)) e) = refl
+    ...     | bwd rewrite TR.nthTm-[] (Parts.θs p) (θ-neK 2 Θ Tel (l∧ (isPt Θ) (r∧ (common Θ p) q)) e) = refl
+    natWIRes-st d Θ y Tel q | just p | [] = ⊥-elim (r∧ (common Θ p) q)
+    natWIRes-st d Θ y Tel q | just p | _ ∷ [] = ⊥-elim (r∧ (common Θ p) q)
+    natWIRes-st d Θ y Tel q | just p | _ ∷ _ ∷ _ ∷ _ = ⊥-elim (r∧ (common Θ p) q)
+
   -- Stage 5: stage 4, natW, its compatibilities and their laws.
   stage5 : CF → Bool
   stage5 (cell pNatW _ _)  = true
   stage5 (law _ pNatW _)   = true
   stage5 (cell pNatWB _ _) = true
+  stage5 (cell pNatWG _ _) = true
+  stage5 (cell pNatWI _ _) = true
   stage5 (law _ pNatWB _)  = true
+  stage5 (law _ pNatWG _)  = true
+  stage5 (law _ pNatWI _)  = true
   stage5 (cell pNatWC _ _) = true
   stage5 (law _ pNatWC _)  = true
   stage5 (cell pNatWE _ _) = true
@@ -938,6 +1049,22 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
     { side-st = λ y Δ σ l q → NatW.natWESide-st σ l Θ y Δ q
     ; args-st = λ y Δ σ l q → NatW.natWEArgs-st σ l Θ y Δ q
     ; res-st  = λ y Δ σ l q → lawTy-[] σ l s pNatWE Θ y Δ (NatW.natWERes-st σ l fwd Θ y Δ q) (NatW.natWEArgs-st σ l Θ y Δ q) }
+  stage5-former (cell pNatWG d Θ) _ = record
+    { side-st = λ y Δ σ l q → NatW.natWGSide-st σ l Θ y Δ q
+    ; args-st = λ y Δ σ l q → NatW.natWGArgs-st σ l Θ y Δ q
+    ; res-st  = λ y Δ σ l q → NatW.natWGRes-st σ l d Θ y Δ q }
+  stage5-former (law s pNatWG Θ) _ = record
+    { side-st = λ y Δ σ l q → NatW.natWGSide-st σ l Θ y Δ q
+    ; args-st = λ y Δ σ l q → NatW.natWGArgs-st σ l Θ y Δ q
+    ; res-st  = λ y Δ σ l q → lawTy-[] σ l s pNatWG Θ y Δ (NatW.natWGRes-st σ l fwd Θ y Δ q) (NatW.natWGArgs-st σ l Θ y Δ q) }
+  stage5-former (cell pNatWI d Θ) _ = record
+    { side-st = λ y Δ σ l q → NatW.natWISide-st σ l Θ y Δ q
+    ; args-st = λ y Δ σ l q → NatW.natWIArgs-st σ l Θ y Δ q
+    ; res-st  = λ y Δ σ l q → NatW.natWIRes-st σ l d Θ y Δ q }
+  stage5-former (law s pNatWI Θ) _ = record
+    { side-st = λ y Δ σ l q → NatW.natWISide-st σ l Θ y Δ q
+    ; args-st = λ y Δ σ l q → NatW.natWIArgs-st σ l Θ y Δ q
+    ; res-st  = λ y Δ σ l q → lawTy-[] σ l s pNatWI Θ y Δ (NatW.natWIRes-st σ l fwd Θ y Δ q) (NatW.natWIArgs-st σ l Θ y Δ q) }
   stage5-former (old b) p = stage4-former (old b) p
   stage5-former (dz b)  p = stage4-former (dz b) p
   stage5-former (law s pBeta Θ) p = stage4-former (law s pBeta Θ) p
@@ -1106,6 +1233,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage6-former (law s pConeI Θ) p = stage5-former (law s pConeI Θ) p
   stage6-former (law s pNatW Θ) p = stage5-former (law s pNatW Θ) p
   stage6-former (law s pNatWB Θ) p = stage5-former (law s pNatWB Θ) p
+  stage6-former (law s pNatWG Θ) p = stage5-former (law s pNatWG Θ) p
+  stage6-former (law s pNatWI Θ) p = stage5-former (law s pNatWI Θ) p
   stage6-former (law s pNatWC Θ) p = stage5-former (law s pNatWC Θ) p
   stage6-former (law s pNatWE Θ) p = stage5-former (law s pNatWE Θ) p
   stage6-former (cell pTri d Θ) p = stage5-former (cell pTri d Θ) p
@@ -1114,6 +1243,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage6-former (cell pConeI d Θ) p = stage5-former (cell pConeI d Θ) p
   stage6-former (cell pNatW d Θ) p = stage5-former (cell pNatW d Θ) p
   stage6-former (cell pNatWB d Θ) p = stage5-former (cell pNatWB d Θ) p
+  stage6-former (cell pNatWG d Θ) p = stage5-former (cell pNatWG d Θ) p
+  stage6-former (cell pNatWI d Θ) p = stage5-former (cell pNatWI d Θ) p
   stage6-former (cell pNatWC d Θ) p = stage5-former (cell pNatWC d Θ) p
   stage6-former (cell pNatWE d Θ) p = stage5-former (cell pNatWE d Θ) p
   stage6-former (cell pBeta _ _) ()
@@ -1200,7 +1331,7 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
     coneGArgs-st : ∀ Θ y Tel → T (cellSide pConeG Θ y Tel) → cellArgs pConeG Θ y (Tel [ σ ]tel) ≡ cellArgs pConeG Θ y Tel [ σ ]tel
     coneGArgs-st Θ y Tel q with partsN (P.len Θ) (P.len Θ) Tel in e
     ... | nothing = ⊥-elim q
-    ... | just p rewrite TR.partsN-[] (P.len Θ) (P.len Θ) Tel e = S.argsGo-[] p kCone
+    ... | just p rewrite TR.partsN-[] (P.len Θ) (P.len Θ) Tel e = S.argsGo-[] p kCone (BLN.allComm-no σ l (Parts.Δ p) (Parts.m p))
 
     -- m-depth substitutions (mTm at depth 0 means the cylinder touches t).
     anyT : List Nat → Bool
@@ -1317,6 +1448,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage7-former (law s pConeI Θ) p = stage6-former (law s pConeI Θ) p
   stage7-former (law s pNatW Θ) p = stage6-former (law s pNatW Θ) p
   stage7-former (law s pNatWB Θ) p = stage6-former (law s pNatWB Θ) p
+  stage7-former (law s pNatWG Θ) p = stage6-former (law s pNatWG Θ) p
+  stage7-former (law s pNatWI Θ) p = stage6-former (law s pNatWI Θ) p
   stage7-former (law s pNatWC Θ) p = stage6-former (law s pNatWC Θ) p
   stage7-former (law s pNatWE Θ) p = stage6-former (law s pNatWE Θ) p
   stage7-former (law s pBetaG Θ) p = stage6-former (law s pBetaG Θ) p
@@ -1326,6 +1459,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage7-former (cell pConeI d Θ) p = stage6-former (cell pConeI d Θ) p
   stage7-former (cell pNatW d Θ) p = stage6-former (cell pNatW d Θ) p
   stage7-former (cell pNatWB d Θ) p = stage6-former (cell pNatWB d Θ) p
+  stage7-former (cell pNatWG d Θ) p = stage6-former (cell pNatWG d Θ) p
+  stage7-former (cell pNatWI d Θ) p = stage6-former (cell pNatWI d Θ) p
   stage7-former (cell pNatWC d Θ) p = stage6-former (cell pNatWC d Θ) p
   stage7-former (cell pNatWE d Θ) p = stage6-former (cell pNatWE d Θ) p
   stage7-former (cell pBetaG d Θ) p = stage6-former (cell pBetaG d Θ) p
@@ -1473,6 +1608,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage8-former (law s pConeI Θ) p = stage7-former (law s pConeI Θ) p
   stage8-former (law s pNatW Θ) p = stage7-former (law s pNatW Θ) p
   stage8-former (law s pNatWB Θ) p = stage7-former (law s pNatWB Θ) p
+  stage8-former (law s pNatWG Θ) p = stage7-former (law s pNatWG Θ) p
+  stage8-former (law s pNatWI Θ) p = stage7-former (law s pNatWI Θ) p
   stage8-former (law s pNatWC Θ) p = stage7-former (law s pNatWC Θ) p
   stage8-former (law s pNatWE Θ) p = stage7-former (law s pNatWE Θ) p
   stage8-former (law s pBetaG Θ) p = stage7-former (law s pBetaG Θ) p
@@ -1483,6 +1620,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   stage8-former (cell pConeI d Θ) p = stage7-former (cell pConeI d Θ) p
   stage8-former (cell pNatW d Θ) p = stage7-former (cell pNatW d Θ) p
   stage8-former (cell pNatWB d Θ) p = stage7-former (cell pNatWB d Θ) p
+  stage8-former (cell pNatWG d Θ) p = stage7-former (cell pNatWG d Θ) p
+  stage8-former (cell pNatWI d Θ) p = stage7-former (cell pNatWI d Θ) p
   stage8-former (cell pNatWC d Θ) p = stage7-former (cell pNatWC d Θ) p
   stage8-former (cell pNatWE d Θ) p = stage7-former (cell pNatWE d Θ) p
   stage8-former (cell pBetaG d Θ) p = stage7-former (cell pBetaG d Θ) p
@@ -1517,6 +1656,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   all-former (cell pNatWC d Θ) _ = stage8-former (cell pNatWC d Θ) tt
   all-former (cell pNatWE d Θ) _ = stage8-former (cell pNatWE d Θ) tt
   all-former (cell pNatWB d Θ) _ = stage8-former (cell pNatWB d Θ) tt
+  all-former (cell pNatWG d Θ) _ = stage8-former (cell pNatWG d Θ) tt
+  all-former (cell pNatWI d Θ) _ = stage8-former (cell pNatWI d Θ) tt
   all-former (law s pBeta Θ) _ = stage8-former (law s pBeta Θ) tt
   all-former (law s pEta Θ) _ = stage8-former (law s pEta Θ) tt
   all-former (law s pCone Θ) _ = stage8-former (law s pCone Θ) tt
@@ -1531,6 +1672,8 @@ module _ (base : CBase) (==K-refl : ∀ k → T (CBase._==K_ base k k)) (shape :
   all-former (law s pNatWC Θ) _ = stage8-former (law s pNatWC Θ) tt
   all-former (law s pNatWE Θ) _ = stage8-former (law s pNatWE Θ) tt
   all-former (law s pNatWB Θ) _ = stage8-former (law s pNatWB Θ) tt
+  all-former (law s pNatWG Θ) _ = stage8-former (law s pNatWG Θ) tt
+  all-former (law s pNatWI Θ) _ = stage8-former (law s pNatWI Θ) tt
 
   cohSig-laws : Laws.BinderLaws (cohSig base shape)
   cohSig-laws = lawsOn (λ _ → true) all-former

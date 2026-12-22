@@ -78,12 +78,28 @@ Thread "Settle chapter 8's multimap judgment" (S40 owner again), with S26j's bin
   - A1 as a standalone mark clause, so that (DES) gives (!_I)⁻ˡ : ⊤ → I;
   - weakening, and κ_{A,W} := Λ_{A×W}(c_A, c_W) : ⟪A, W⟫ → A × W;
   - **the pair row at an inner slot** (2026-12-22). At L = [A], from b : ⟪A, U, V⟫ → Z, the example builds c := ⟪A, π_{(A\Z, Λb)}⟫ ; e^ℓ : ⟪A, U ⊗ V⟫ → Z and its level-0 cut goal ε : ⟪A, m_{U,V}⟫ ; c ⇒ b, with the exact type checked, the same way as the unit row. At R = [W] it builds c only. The left evaluation row at apex [U, V] is residual BREP's Λ and β with n = 2. The example checks their exact types, plus one negative (a body whose apex is not after A). The other evaluation rows at a nonempty apex are the same former (`rsd rLam/rBeta`) at other n and at shape [(0,1)]; they are not checked here;
+  - **Λ and β on cells for the left residual** (2026-12-22, part of (e4)). These are the formers `rl n` and `rb n d` of `BrepMMSlot`, over residual BREP's Λ telescope for A\C with an apex of n objects and a cell body. `rl` gives Λα : Λ∂⁻α → Λ∂⁺α at every level. `rb` gives β at 2-cell bodies, (⟪A, Λα⟫ ▹ e^ℓ) ∗₁ β_v ⇛ β_u ∗₁ α, and its reverse. The examples check:
+    - the exact types of Λ at a 2-cell and a 3-cell;
+    - β's type, against a hand-built composite whose two sides are both well typed;
+    - four negatives, including a nonempty Δ.
+
+    These are the left evaluation row's level-1 goals c and ε, in the case where the faces are Λu and Λv and the collars are β_u and β_v. Arbitrary collars, and the invertibility of ε, are not encoded. **Only \ is encoded.** A lax cell of maps ⟪Φ⟫ → C/A is a multimap (Φ, D¹, A ▸ C), with the time slot before A. So it is not a kernel cell of ⟪Φ, A⟫ → C, and / needs the time slot in its gap (spec §8.3). That needs multimaps with a time slot inside the list. **Still open in (e4):** η on cells, β at bodies of dimension ≥ 3, the inverse laws, the cone rule on cells, and Δ nonempty;
+  - **clause (a′) at n = 1** (2026-12-22, part of (e6)). ⟦D¹⟧ is μ(X, s, t : ⟪⟫ → X, g : s ⇒ t), with its generators given by Λ at the generic model. κ₁ : T/⟦D¹⟧ → lim_{(D¹)°}(const T) is Λ of a cone:
+    - its legs are the time-slot readings ⟪W, e_s⟫ ; e^r and ⟪W, e_t⟫ ; e^r;
+    - its cell is ⟪W, e_g⟫ ▹ e^r (the slot action on a 1-cell), followed by a right unitor.
+
+    The specified cone has p_f : p_y ⇒ p_x ; F, so the legs are swapped. This is the ° of (a′): the version with the arrow not reversed is checked to be rejected. (a′₁) is a standalone mark clause, as (a′₀) is in `BrepGBMark`. With it, (DES) gives κ₁ an inverse; without it, (DES) does not. **n = 2 is also done** (§8 of the examples). κ₂'s cone uses the time-slot readings of e^r at all five generators of ⟦D²⟧. For the generating 2-cell this reading is the slot action on a 2-cell, `sc` at k = 2. Unitors and one coherence 3-cell correct the boundaries. The examples check:
+    - the exact types of the pieces and of κ₂;
+    - that the cone with the 2-cell not reversed is rejected, so (D²)° reverses both the 1-cell and the 2-cell (the total dual; every dual of a disk is again a disk);
+    - (a′₂) as a standalone clause.
+
+    Unlike n = 1, κ₂ needs one coherence 3-cell (`cohα`, a unit coherence over the D² pasting context). The examples suggest a uniform construction: the legs are `sc` at every level of the generator tower of ⟦Dⁿ⟧, whiskered by e^r, with the arrows of Dⁿ reversed, corrected only by unitor and whisker coherences of the specified cone. This is unchecked beyond n = 2; see Open. **Open in (e6):** the general n as one Agda definition (n = 0, 1, 2 are separate examples), the clause's renaming and substitution laws, and the clause in the kernel's main mark judgment;
   - the (×-out) row types (types only; inhabitants need C1′ and the gap mark, which belong to thread "Get the groupoid core by comprehension").
 - **Open:**
   - the inverse laws of each pair and the higher coherences between the laws;
   - ⟪L, α, R⟫'s compatibility with composition of cells;
   - the laws in `CaTTExp.Kernel`'s combined signature;
   - A1 in the kernel's main mark judgment;
-  - the goals at levels ≥ 1 of every inner-slot row. They need Λ and β on cells for residual BREP, which is (e4);
+  - the goals at levels ≥ 1 of every inner-slot row. They need the slot laws' action on cells (e1). Λ and β on cells for the left residual are now encoded (above);
   - the pair row's ε at R nonempty. It needs ⟪–, β_⊗, W⟫, which is a cell in a slot with inputs to its right, so β_⊗ must carry an `inv` mark. No mark function here gives it one;
   - (e2)–(e6) as in §5.

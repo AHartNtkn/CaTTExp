@@ -95,11 +95,12 @@ Cone and Tr_n are **computed** shapes: the cones over (f ; g) ; k and over f ; (
 
 **(BREP) Representability with a bound context.** The parameters are as follows.
 - A context Γ.
-- A **positive** context Δ over Γ, with finitely many distinguished object variables X₁, …, X_m. Each X_i may have a fixed base, that is a map X_i → B_i with B_i over Γ, and then operations into X_i are taken over B_i.
+- A **positive** context Δ over Γ, with finitely many distinguished object variables X₁, …, X_m. There are no sorts over a base.
   - In the target of each operation, X_i occurs only as X_i itself, or inside homs Hom_{X_i}(x, y), cotensors and lax cotensors [K, X_i] by objects K not mentioning the X's, and finite limits of these.
   - In the source of each operation, X_i occurs only inside finite limits, colimits, and cotensors by fixed objects.
   - Nothing is contravariant in X_i.
   - Δ may also contain cell variables between composites of earlier operations, and `inv` marks.
+  - An operation of Δ may be marked `inv` only if its **source** also satisfies the target condition of the first bullet. (Without this the rule is unsound. With Δ = (X, d : A → X `inv`, p : ⊤ → X), the recursor at (A, id, a) inverts d for every point a, which joins any two points of any object by an `inv` cell.) `inv` marks on cell variables are not restricted.
   - Homs, cotensors and colimits here are the instances of (BREP) itself listed below.
 - A **cone target** Φ = (Θ, θ): a finite diagram context Θ with a substitution θ into Θ over Γ, Δ, whose objects satisfy the target condition.
 
@@ -126,18 +127,20 @@ The result type of (leg) and the premise of (intro) are **computed** from Θ thr
 
 **(FULL) Full sub-objects.** The parameters are an object L and a cell c(x) over Γ and one point variable x : ⊤ → L. The rules are:
 - Full(L; x. c) : ⋆ with ι : Full(L; x. c) → L;
-- if p : ⊤ → L is written as a composite whose last factor is ι, in some bracketing, then c(p) is `inv`;
+- if p : ⊤ → L is written as a composite whose last factor is ι, in some bracketing, then c(p) is `inv`. Here an identity last factor is skipped: if u ends in ι, so does u ; 1_L;
 - if h : W → L and c(w ; h) is `inv` over Γ, w : ⊤ → W, then there is ⟨h⟩ : W → Full(L; x. c) with an `inv` cell ι ∘ ⟨h⟩ ⇒ h;
 - for f : W → Full(L; x. c), an `inv` cell ⟨ι ∘ f⟩ ⇒ f;
+- the lift ⟨α⟩ of an `inv` cell α is `inv`;
 - every k-cell between maps W → L whose boundary maps satisfy the premise lifts to a k-cell between the maps ⟨–⟩, with `inv` comparisons, for every k ≥ 1.
 
 Its result types are **templates**.
 
 **(SUB) Wide sub-objects.** The parameters are an object L and a finite or cofinite set S of levels ≥ 1. The rules are:
 - Sub(L; S) : ⋆ with ι : Sub(L; S) → L;
-- if α is a cell at a level in S into Sub(L; S), then α ▹ ι is `inv`, and so is α ▹ v for any composite v whose last factor is ι. For levels below the cofinite part of S, α must have domain ⊤. In the cofinite part α itself is `inv`;
+- if α is a cell at a level in S into Sub(L; S), then α ▹ ι is `inv`, and so is α ▹ v for any composite v whose last factor is ι, in any bracketing and with identity last factors skipped as for FULL. For levels below the cofinite part of S, α must have domain ⊤. In the cofinite part α itself is `inv`;
 - if h : W → L and h ∘ α is `inv` for the generic cell α of W at each level in S (with domain ⊤ below the cofinite part; in the cofinite part only its first level is asked for, with an arbitrary domain), then there is ⟨h⟩ : W → Sub(L; S) with an `inv` cell ι ∘ ⟨h⟩ ⇒ h;
 - for f : W → Sub(L; S), an `inv` cell ⟨ι ∘ f⟩ ⇒ f;
+- the lift ⟨β⟩ of an `inv` cell β is `inv`;
 - the same for k-cells between maps W → L that satisfy the premise as k-cells.
 
 Its result types are **templates**. The case of all levels is the groupoid core. An object C is *k-groupoidal* when it is given with a map s : C → Sub(C; {k, k+1, …}) and an `inv` cell ι ∘ s ⇒ 1_C. If C is k-groupoidal, every cell into C of level ≥ k is `inv`.
@@ -158,6 +161,7 @@ The parameters of descent are a finite context Γ, with boundary terms built fro
 Restriction along the colimit's legs is a substitution R_μ from Fib(S) to Desc^μ(Γ; γ). The rules are:
 - for e : Desc^μ(Γ; γ), an object glue(e) with gp(e) : glue(e) → S in Fib(S), and an `inv` cell R_μ(gp(e)) ≅ e;
 - for parallel k-cells u, u′ of Fib(S), k ≥ 0, and θ : R_μ u → R_μ u′, a cell v : u → u′ over S with an `inv` cell R_μ v ≅ θ. If μ leaves a variable unmarked, θ must be cocartesian: its components preserve cocartesian lifts, and its comparison cells along unmarked variables are `inv`;
+- if θ is `inv`, then v is `inv`, at every μ;
 - if μ marks every positive-dimensional variable, the comparison colim_Γ[E] → glue(e) is `inv`.
 
 Desc^μ is a **computed** shape.
@@ -172,26 +176,32 @@ Desc^μ is a **computed** shape.
    - A second binder H takes a loop s on a bound point x and two parallel arrows r₀, r₁. Its result type is r₀ ⇒ r₀ or r₀ ⇒ r₁, according to whether u_i(x) and its inverses occur an even or odd number of times as arrow factors of s.
    - All heads can be given contractible coherent actions that commute with substitution. In T every loop s has even parity. In T_≈ the loop u_i ; u_j⁻ˡ is typed and has odd parity, so r₀ ⇒ r₁ is inhabited.
    - Let P_{i,j} : B(x; i) → B(x; j) be the action at i ≈ j. Then H gives different result types to u_i ; P_{i,j} ; u_j⁻ˡ and u_i ; u_j⁻ˡ.
-5. **A sufficient criterion** (unpublished; by induction on typing). Use labels: an equivalence relation on raw expressions, preserved by all formers and by substitution. Arrow types have equal labels only if their bases, sources and targets do. T_≈ is conservative over T under the following conditions:
-   - (1) labels identify ≈-related expressions, and pure expressions on a pasting context with equal 𝔉-image;
-   - (2) equally labelled parameters and bodies give equally labelled bound telescopes and result types, with the same marks;
-   - (2′) the premises of the rules other than typing, such as `inv` premises and positivity, depend only on labels, or are preserved by the translation of T_≈-derivations into T;
-   - (3) any two literally parallel raw terms p, q of equal label are joined by an `inv` raw cell p → q with the label of 1_p.
-
-   A partial converse: if T_≈ is conservative over T and p ≈ q are raw and literally parallel, then p → q is inhabited in T, since it is ≈ p → p. The cell need not be `inv` or have the label of 1_p.
+5. **Plain labellings cannot prove conservativity** (unpublished). A natural route is an induction on typing with *labels*: an equivalence relation on raw expressions, preserved by all formers and by substitution, such that (1) labels identify ≈-related expressions; (2) equally labelled parameters and bodies give equally labelled bound telescopes and result types; (2′) the premises of the rules other than typing depend only on labels; (3) any two literally parallel raw terms p, q of equal label are joined by an `inv` raw cell p → q with the label of 1_p. Condition (3) fails at both ends of the range.
+   - *Image labels are too coarse.* Suppose labels identify pure expressions on pasting contexts with equal 𝔉-image. In the context X, C : ⋆, f : X → C, α : 1_f → 1_f (α a 3-cell), put A = α ▹ 1_f and B = 1_f ◃ α, the whiskerings at cut 1, both 3-cells 1_f ; 1_f → 1_f ; 1_f. There is a raw `inv` 4-cell ℓ : A ; B → A ; B, the composite of the interchange coherence A ; B → B ; A inside the hom and unit coherences B ; A → A ; B. Each factor is a substitution instance of a coherence on a pasting context with identity image, so ℓ has the label of 1_{A ; B}. But in the model with hom(X, C) = S², f the base point and α a generator of π₂(S²), ℓ is the self-braiding of α, whose class in π₃(S²) is the Hopf element. So no cell joins ℓ to 1_{A ; B}.
+   - *≈ is too fine.* With labels = ≈, condition (3) says that ≈-equal parallel raw terms are joined by raw cells that are ≈ to identities. This fails already over a single object x, for 1-terms such as (1_x ; 1_x) ; 1_x and 1_x ; (1_x ; 1_x). More precisely, over any context and in any degree k ≥ 1, raw-parallel ≈-equal raw k-terms are joined by raw cells ≈ to identities only if they are literally equal. The invariant is the multiset of literal arguments of the unary disc heads occurring in a cell.
+   - The loop ℓ is head-free, so by item 1 it is no counterexample to conservativity. Both obstructions concern only the proof method. They suggest a proof-relevant induction that carries the comparison cells along, as the proof of item 1 does by lifting at prescribed faces.
 6. **For 𝒦 (unpublished sketches).**
-   - *Condition (2)* holds for DES, FULL, SUB, and BREP at a fixed Δ and Θ.
-   - *Cone.* P commutes with substitution. For pure t on a pasting context, the image of P(t) in 𝔉 is the component of the generic lax cone at ⟦t⟧, so it depends only on ⟦t⟧. So (2) holds for Cone on such expressions if labels also identify pure expressions on Cone(Q; c) with equal 𝔉-image. The same applies to Tr_n.
    - *Labels cannot come from strict ω-categories.* The two composites of a pair of 2-cells in adjacent homs have the same strict image, and no `inv` cell joins them.
-   - *Condition (2′) is not automatic.* The mark rules of FULL and SUB match the written form of a composite. If p = u ; ι then c(p) is `inv`, but the equally labelled p ; 1_L does not match the pattern.
-   - *Actions.* DES has a coherent action. For BREP at a fixed Δ, a change of parameters acts by Λ of the transported cone. Coherence for changes of Δ, and for DESC, is not established.
+   - *Cone.* P commutes with substitution. For pure t on a pasting context, the image of P(t) in 𝔉 is the component of the generic lax cone at ⟦t⟧, so it depends only on ⟦t⟧. The same applies to Tr_n.
+   - *The mark rules of FULL and SUB match written forms.* If p = u ; ι then c(p) is `inv`, and so is c(p ; 1_L) by the identity-skipping clause. A composite with an associator after ι does not match. Its mark must be obtained by conjugating with `inv` cells.
+   - *Actions.* DES has a coherent action. For BREP at a fixed Δ, a change of parameters acts by Λ of the transported cone. For a change of Δ, the action is defined and has (C1), (C2′) and the composition comparison. FULL and SUB act by ⟨–⟩ of the transported map. DESC acts by the lift of the transported descent datum, which is `inv` at every μ. Each has (C1) and (C2′). (C3)–(C5) in all dimensions are not established for BREP at changes of Δ or of the diagram context Θ, nor for DESC at changes of γ.
+7. **Cancellation of whiskering** (unpublished). Let v be an `inv` k-cell and i < k. If x ∗ᵢ v and y ∗ᵢ v are joined by an `inv` cell, then so are x and y. The same holds for v ∗ᵢ x and v ∗ᵢ y. The proof uses only CaTT_G and DES, in every dimension.
+8. **Non-degeneracy** (unpublished soundness sketch: T is interpreted in (∞,ω)-categories, each former read as the stated universal construction). In T:
+   - there is no closed term ⊤ → 0, where 0 is ∀Δ.X for Δ = (X), the initial object;
+   - over (x, y : ⋆, f, g : x → y) there is no term f → g;
+   - over (x, y : ⋆, f : x → y) f is not invertible: there are no g : y → x and `inv` cells f ; g → 1_x and g ; f → 1_y.
+
+   The restriction on `inv` operations in (BREP) is needed for this.
 
 ## 4. Questions
 
-**Q1 (main).** Let T be CaTT_G with marks and the signature 𝒦 of §2, with all rules of every former at every dimension. Is T_≈ conservative over T, for ≈ with A, U and D₀, closed under all formers including binder bodies, in every finite context and degree? Prove it, for instance by a labelling as in item 5, or give a counterexample inside 𝒦 with its least failing dimension.
+**Q1 (main).** Let T be CaTT_G with marks and the signature 𝒦 of §2, with all rules of every former at every dimension. Is T_≈ conservative over T, for ≈ with A, U and D₀, closed under all formers including binder bodies, in every finite context and degree? Prove it, or give a counterexample inside 𝒦 with its least failing dimension. By item 5 a proof cannot go through a plain labelling. A proof that carries comparison cells along, as the lifting proof of item 1 does, is one possibility.
 
 **Q2.** If Q1 holds, which properties of a computed shape (Cone, Tr_n, Desc^μ), of an action and of a mark rule does the proof use? State the class of formers it covers. If Q1 fails, which former of 𝒦 does the counterexample use, and which change to that former's rules restores conservativity? If the failure comes only from the written form that a mark rule matches, say so, and decide Q1 with that rule closed under ≈.
 
+**Q3 (fallback, only if Q1 is out of reach).** Decide Q1 for the sub-signature of DES, BREP with empty Δ (finite limits) and FULL, in every finite context and degree.
+
 ## 5. What counts as an answer
 
-A proof or counterexample covering every finite context and degree for the signature 𝒦 as stated. A counterexample must use only the formers of §2 with their stated rules, and must work for every admissible choice of the terms Π and of the other chosen terms. A binder that inspects the syntax of its body, as in item 4, is not allowed.
+A proof or counterexample covering every finite context and degree for the signature 𝒦 as stated. A counterexample must use only the formers of §2 with their stated rules, and must work for every admissible choice of the terms Π and of the other chosen terms. A binder that inspects the syntax of its body, as in item 4, is not allowed. An argument that derives any of the statements of item 8 has misread a rule.
+

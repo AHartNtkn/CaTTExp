@@ -44,7 +44,8 @@
 --     component form does not apply), ⟨β⟩ is (SUB-cons): typed iff β is
 --     inv; εC typed there, ηC rejected. At
 --     k = 2: Sub(L; [], [inv]; ∅) typed iff β inv, Loc(L) for any β, εC
---     there typed and inv.
+--     there typed and inv; Sub(L; [], [inv]; inv) (k ≤ n, inv tail) is
+--     (SUB-cons): typed iff β inv, then marked inv, εC typed.
 --   * components at 1-cells (k = 1, level 2), into Sub(L; [], [inv]; ∅):
 --     ⟨β⟩ from G (grpd_1) for any β, from W (unmarked) only for β inv;
 --     εC typed there, ηC rejected (the hook does not discharge the
@@ -397,6 +398,17 @@ _ : is-just (tyOf (cellsCtx SubI ιI (minv ∷ [])) (introCAt sIntroC 1 TbI W (a
   ∷ [] ≡ true ∷ false ∷ true ∷ []
 _ = refl
 
+-- ⟨β⟩ is inv exactly when its only premise is "β inv": (SUB-cons) at
+-- Sub(L; [inv]; inv) and Core(L) (k > n, tail inv); not with the
+-- component-form premise (Loc(L) at k = 1, Sub(L; [], [inv]; ∅) at
+-- k = 2) nor with no premise (the empty profile)
+_ : mark (cellsCtx SubI ιI (minv ∷ [])) minv (introCAt sIntroC 1 TbI W (arr ⋆ W SubI) (var 5) (var 6) (var 7))
+  ∷ mark (cellsCtx CoreL ιC (minv ∷ [])) minv (introCAt sIntroC 0 TbC W (arr ⋆ W CoreL) (var 5) (var 6) (var 7))
+  ∷ mark (cellsCtx LocL ιL (minv ∷ [])) minv (introCAt sIntroC 1 TbL W (arr ⋆ W LocL) (var 5) (var 6) (var 7))
+  ∷ mark (cellsCtx EmpL ιE []) minv (introCAt sIntroC 0 TbE W (arr ⋆ W EmpL) (var 5) (var 6) (var 7))
+  ∷ [] ≡ true ∷ true ∷ false ∷ false ∷ []
+_ = refl
+
 ΓθI : Ctx
 ΓθI = Γ ▸ arr ⋆ W SubI ▸ arr ⋆ W SubI ▸ arr (arr ⋆ W SubI) (var 5) (var 6)
 
@@ -419,6 +431,32 @@ _ : is-just (tyOf (cells2Ctx SubR ιR (minv ∷ [])) (intro2 2 TbR SubR))
   ∷ is-just (tyOf (cells2Ctx SubR ιR []) (intro2 2 TbR SubR))
   ∷ is-just (tyOf (cells2Ctx LocL ιL []) (intro2 1 TbL LocL))
   ∷ [] ≡ true ∷ false ∷ true ∷ []
+_ = refl
+
+-- and at k = 2: Core(L) (k > n, tail inv) is inv, Sub(L; [], [inv]; ∅)
+-- (component form) is not
+_ : is-just (tyOf (cells2Ctx CoreL ιC (minv ∷ [])) (intro2 0 TbC CoreL))
+  ∷ mark (cells2Ctx CoreL ιC (minv ∷ [])) minv (intro2 0 TbC CoreL)
+  ∷ mark (cells2Ctx SubR ιR (minv ∷ [])) minv (intro2 2 TbR SubR) ∷ [] ≡ true ∷ true ∷ false ∷ []
+_ = refl
+
+-- (SUB-cons) at k = 2: Sub(L; [], [inv]; inv) (n = 2, tail inv, k ≤ n,
+-- outside the component form): ⟨β⟩ typed iff β inv, then marked inv
+TbX : Ctx
+TbX = ε ▸ tag ⋆ one ▸ tag ⋆ L ▸ tag ⋆ one ▸[ minv ∷ [] ] tag ⋆ one ▸[ minv ∷ [] ] tag ⋆ L
+
+SubX ιX : Tm
+SubX = subOf 2 TbX
+ιX   = iotaOf 2 TbX
+
+_ : tyOf Γ SubX ≡ just ⋆
+_ = refl
+
+_ : is-just (tyOf (cells2Ctx SubX ιX (minv ∷ [])) (intro2 2 TbX SubX))
+  ∷ is-just (tyOf (cells2Ctx SubX ιX []) (intro2 2 TbX SubX))
+  ∷ mark (cells2Ctx SubX ιX (minv ∷ [])) minv (intro2 2 TbX SubX)
+  ∷ is-just (tyOf (cells2Ctx SubX ιX (minv ∷ [])) (introCAt sEpsC 2 TbX W (arr (arr ⋆ W SubX) (var 5) (var 6)) (var 7) (var 8) (var 9)))
+  ∷ [] ≡ true ∷ false ∷ true ∷ true ∷ []
 _ = refl
 
 -- εC at k = 2 (Loc(L)) and its inv mark

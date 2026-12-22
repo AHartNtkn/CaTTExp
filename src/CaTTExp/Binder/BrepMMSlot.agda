@@ -19,6 +19,11 @@
 --   unit (su …)         L, S, R                            ⟪L, 1_S, R⟫ ⇒ 1_⟪L,S,R⟫  (and back)
 --   swap (si …)         L, Φ, S, M, Ψ, S′, R;              ⟪L, f, MΨR⟫ ; ⟪LSM, g, R⟫  ⇒
 --                       f : ⟪Φ⟫ → S, g : ⟪Ψ⟫ → S′           ⟪LΦM, g, R⟫ ; ⟪L, f, MS′R⟫  (and back)
+--   Λ on cells (rl n)   residual BREP's Λ telescope for A\C   Λα : Λ∂⁻α → Λ∂⁺α, every level
+--                       (apex of n objects) with a cell body
+--                       α between maps ⟪A, Φ⟫ → C
+--   β on cells (rb n d) the same, α : u ⇒ v a 2-cell          (⟪A, Λα⟫ ▹ e^ℓ) ∗₁ β_v ⇛ β_u ∗₁ α
+--                                                          (and back)
 --
 -- `nest` is associativity of planar substitution. Its case L₂ = R₂ = []
 -- is functoriality of the slot action in f, and with L₁ = R₁ = [] it is
@@ -39,9 +44,18 @@
 -- the arity: an invertible lax cell inverts all its atoms, so it is
 -- also an oplax cell (by the invertibility criterion of
 -- notes/conjectures/answered/lax-functor-invertibility-2026-12-14.md,
--- Q1), and – ⊗ R applies [argued, not checked independently]. `nest`,
+-- Q1), and – ⊗ R applies; collapsing every level of the tower is needed and sufficient (independently checked: notes/reviews/multimap-interpretation-2026-12-22.md, A2). `nest`,
 -- `unit` and `swap` are laws on 1-cells and hold on the nose in this
 -- model, since ⊗ is a functor; their cells are identities there.
+--
+-- (SLOT-coh) (module SlotCoh, former `pc`; notes/slot-coherence.md):
+-- `coh` for planar substitution on bare planar pasting contexts, its
+-- side condition decided in the free strict monoidal category on the
+-- context's nodes. `nest`, `unit` and `swap`, both directions, are its
+-- instances with the same telescope and type
+-- (CaTTExp.Binder.BrepMMSlotCohExamples), and so are their inverse
+-- laws and higher coherences; `sn`, `su` and `si` are kept only for
+-- that comparison. The first two scope notes below are about them.
 --
 -- Scope and honesty notes.
 --   * Each law is a former with a type, given in both directions, like
@@ -60,6 +74,13 @@
 --   * These formers are not part of CaTTExp.Kernel's combined
 --     signature (neither are BrepMM's): the examples use this module's
 --     own signature.
+--   * Λ and β on cells (rl, rb; ledger S40(e4)) are for the left
+--     residual only, with Δ empty: for C/A a lax cell of maps
+--     ⟪Φ⟫ → C/A is a multimap (Φ, D¹, A ▸ C), with the time slot before
+--     A, so it is not a cell of ⟪Φ, A⟫ → C (see ResCell). β is given at
+--     2-cell bodies only; η on cells, β at bodies of dimension ≥ 3, the
+--     inverse laws, and the cone rule on cells are not encoded, and the
+--     cells carry no inv mark.
 --   * That the result types are well formed is not proved; it is
 --     checked on examples (CaTTExp.Binder.BrepMMSlotExamples).
 ------------------------------------------------------------------------
@@ -70,6 +91,8 @@ open import CaTTExp.Binder.Signature
 open import CaTTExp.Binder.Brep
 open import CaTTExp.Binder.BrepMM
 import CaTTExp.Binder.Des as Des
+open import CaTTExp.Binder.Init using (module ConstructionT)
+open import CaTTExp.Naturality.DimOne using (K₁)
 
 module CaTTExp.Binder.BrepMMSlot where
 
@@ -82,6 +105,9 @@ data SF : Set where
   sn : Nat → Nat → Nat → Nat → Nat → Bool → SF    -- nest: |L₁| |L₂| |Φ| |R₂| |R₁|, direction
   su : Nat → Nat → Bool → SF                      -- unit: |L| |R|, direction
   si : Nat → Nat → Nat → Nat → Nat → Bool → SF    -- swap: |L| |Φ| |M| |Ψ| |R|, direction
+  rl : Nat → SF                                   -- Λ on cell bodies for A\C: |Φ|
+  rb : Nat → Bool → SF                            -- β on 2-cell bodies for A\C: |Φ|, direction
+  pc : SF                                         -- (SLOT-coh): coherence of planar substitution
 
 private
   T∧ : ∀ {a b} → T (a ∧ b) → T a × T b
@@ -114,6 +140,9 @@ code (sc a n b k)        = 1 , (a ∷ n ∷ b ∷ k ∷ [])
 code (sn a c n d b x)    = 2 , (a ∷ c ∷ n ∷ d ∷ b ∷ (if x then 1 else 0) ∷ [])
 code (su a b x)          = 3 , (a ∷ b ∷ (if x then 1 else 0) ∷ [])
 code (si a n m p b x)    = 4 , (a ∷ n ∷ m ∷ p ∷ b ∷ (if x then 1 else 0) ∷ [])
+code (rl n)              = 5 , (n ∷ [])
+code (rb n x)            = 6 , (n ∷ (if x then 1 else 0) ∷ [])
+code pc                  = 7 , []
 
 _==SF_ : SF → SF → Bool
 mm x             ==SF mm y             = x ==MF y
@@ -123,6 +152,9 @@ sn a c n d b x   ==SF sn a′ c′ n′ d′ b′ x′ =
 su a b x         ==SF su a′ b′ x′      = ((a ∷ b ∷ []) ==ns (a′ ∷ b′ ∷ [])) ∧ (x ==b x′)
 si a n m p b x   ==SF si a′ n′ m′ p′ b′ x′ =
   ((a ∷ n ∷ m ∷ p ∷ b ∷ []) ==ns (a′ ∷ n′ ∷ m′ ∷ p′ ∷ b′ ∷ [])) ∧ (x ==b x′)
+rl n             ==SF rl n′            = n ==ℕ n′
+rb n x           ==SF rb n′ x′         = (n ==ℕ n′) ∧ (x ==b x′)
+pc               ==SF pc               = true
 _                ==SF _                = false
 
 ==SF-sound : ∀ x y → T (x ==SF y) → x ≡ y
@@ -140,6 +172,10 @@ _                ==SF _                = false
   with T∧ {(a ∷ n ∷ m ∷ p ∷ b ∷ []) ==ns (a′ ∷ n′ ∷ m′ ∷ p′ ∷ b′ ∷ [])} h
 ... | h₁ , h₂ with ==ns-sound (a ∷ n ∷ m ∷ p ∷ b ∷ []) (a′ ∷ n′ ∷ m′ ∷ p′ ∷ b′ ∷ []) h₁ | ==b-sound x x′ h₂
 ... | refl | refl = refl
+==SF-sound (rl n) (rl n′) h = cong rl (==ℕ-sound n n′ h)
+==SF-sound (rb n x) (rb n′ x′) h with T∧ {n ==ℕ n′} h
+... | h₁ , h₂ = cong₂ rb (==ℕ-sound n n′ h₁) (==b-sound x x′ h₂)
+==SF-sound pc pc _ = refl
 
 limSF : SF → Maybe P.Ctx
 limSF (mm x) = limMF x
@@ -165,6 +201,9 @@ module SlotConstruction (K : Set)
          (λ b → mm (old b)) (λ k → mm (lst k)) (λ a n b → mm (act a n b))
          (λ k s n → mm (rsd k s n)) top? shape limSF lstSF resSF public
   module D = Des.DesConstruction K SF (λ d → mm (dz d))
+  open ConstructionT K SF (λ _ → mm (old (brep kAll badΘ))) top? (λ _ → false) using (𝕊c)
+  import CaTTExp.Binder.Cyl 𝕊c K₁ as Cy
+  open Syntax.Equality K SF _==K_ ==K-sound _==SF_ ==SF-sound using () renaming (_==Ty_ to _≈Ty_)
 
   ----------------------------------------------------------------------
   -- The identity on an object and the composite of two maps.
@@ -343,6 +382,317 @@ module SlotConstruction (K : Set)
     resTy false = arr (arr ⋆ src tgt) rhs lhs
 
   ----------------------------------------------------------------------
+  -- Λ and β on cells for the left residual A\C (shape [(1,0)]), with an
+  -- apex of n objects and Δ empty. The telescope is residual BREP's Λ
+  -- telescope (A, C, the n apex objects, one body tag), with a body α
+  -- that is a cell (dimension ≥ 1) between maps ⟪A, Φ⟫ → C:
+  --
+  --   rl n     Λα : Λ∂⁻α → Λ∂⁺α, at every level (Λ at a map is rsd's Λ);
+  --   rb n d   for a 2-cell α : u ⇒ v,
+  --              β_α : (⟪A, Λα⟫ ▹ e^ℓ) ∗₁ β_v  ⇛  β_u ∗₁ α   (d = true)
+  --            and back, Brep's β on 2-cell bodies read through ⟪A, –⟫.
+  --
+  -- Only the left residual: a kernel (lax) cell of maps ⟪Φ⟫ → C/A is a
+  -- multimap (Φ, D¹, A ▸ C), with the time slot before A (spec §8.3, "a
+  -- time slot in Φ stays in its gap"), not a cell of ⟪Φ, A⟫ → C. So Λ on
+  -- lax cells is sound for \ only.
+
+  module ResCell (n : Nat) (Tel : Ctx) where
+    shp : Shape
+    shp = (1 , 0) ∷ []
+
+    baseTy : Ty → Ty
+    baseTy ⋆                     = ⋆
+    baseTy (arr ⋆ s t)           = arr ⋆ s t
+    baseTy (arr (arr B a b) s t) = baseTy (arr B a b)
+
+    TelB : Ty → Tm → Ctx
+    TelB B v = dropR 1 Tel ▸ tag B v
+
+    lamAt : Ty → Tm → Tm
+    lamAt ⋆         v = bnd (mm (rsd rLam shp n)) 0 (TelB ⋆ v) ⟨⟩
+    lamAt (arr ⋆ s t) v = bnd (mm (rsd rLam shp n)) 0 (TelB (arr ⋆ s t) v) ⟨⟩
+    lamAt (arr (arr B a b) s t) v = bnd (rl n) 0 (TelB (arr (arr B a b) s t) v) ⟨⟩
+
+    module WithParts (p : RParts) where
+      Φs : List Tm
+      Φs = mapL snd (RParts.Φ p)
+      all′ : Tm
+      all′ = allR shp (RParts.Tθ p)
+
+      lamTy : Ty → Ty
+      lamTy ⋆                     = ⋆
+      lamTy (arr ⋆ s t)           = arr ⋆ (lstT Φs) all′
+      lamTy (arr (arr B a b) s t) = arr (lamTy (arr B a b)) (lamAt (arr B a b) s) (lamAt (arr B a b) t)
+
+      sideAt : Entry → Ty → Bool
+      sideAt e A = (RParts.m p ==ℕ 0) ∧ (lengthL (entL e) ==ℕ 1) ∧ isNil (entR e) ∧
+                   allL objFree (RParts.Φ p) ∧ (1 <ℕ dim A) ∧
+                   allL (λ { (B , t) → bbTy 0 0 B ∧ bbTm 0 0 t }) (RParts.tags p) ∧
+                   (baseTy A ≈Ty arr ⋆ (srcAt e Φs) (entT e))
+
+      -- β on a 2-cell body α : u ⇒ v between maps X → C, X = ⟪A, Φ⟫.
+      betaCellTy : Bool → Entry → Ty → Tm → Ty
+      betaCellTy d e (arr (arr ⋆ X c) u v) α =
+        let a   = nthOr 0 (entL e)
+            B   = arr ⋆ X c
+            Λu  = lamAt B u
+            Λv  = lamAt B v
+            Λα  = bnd (rl n) 0 Tel ⟨⟩
+            XA  = lstT (a ∷ all′ ∷ [])
+            aU  = actT (a ∷ []) Φs all′ [] Λu
+            aV  = actT (a ∷ []) Φs all′ [] Λv
+            eℓ  = legR shp (RParts.Tθ p) 0 ⟨⟩
+            cl  = bnd (sc 1 n 0 1) 0 ε ((subOf (a ∷ Φs ++ all′ ∷ [])) ,ₛ Λu ,ₛ Λv ,ₛ Λα)
+            xu  = cmp X XA c aU eℓ
+            xv  = cmp X XA c aV eℓ
+            wr  = Cy.rwT 0 1 cl (arr (arr ⋆ X XA) aU aV) c eℓ
+            βu  = bnd (mm (rsd rBeta shp n)) 0 (TelB B u) ⟨⟩
+            βv  = bnd (mm (rsd rBeta shp n)) 0 (TelB B v) ⟨⟩
+            l   = Cy.rwT 1 0 wr (arr (arr ⋆ X c) xu xv) v βv
+            r   = Cy.rwT 1 0 βu (arr (arr ⋆ X c) xu u) v α
+        in if d then arr (arr (arr ⋆ X c) xu v) l r else arr (arr (arr ⋆ X c) xu v) r l
+      betaCellTy _ _ _ _ = ⋆
+
+    rcSide : Bool → Bool
+    rcSide two with rparts rLam shp n Tel
+    ... | nothing = false
+    ... | just p  with RParts.ents p | RParts.rest p
+    ...   | e ∷ [] | (A , _) ∷ [] = WithParts.sideAt p e A ∧ (not two ∨ (dim A ==ℕ 2))
+    ...   | _      | _            = false
+
+    resL : Ty
+    resL with rparts rLam shp n Tel
+    ... | nothing = ⋆
+    ... | just p  with RParts.rest p
+    ...   | (A , _) ∷ [] = WithParts.lamTy p A
+    ...   | _            = ⋆
+
+    resB : Bool → Ty
+    resB d with rparts rLam shp n Tel
+    ... | nothing = ⋆
+    ... | just p  with RParts.ents p | RParts.rest p
+    ...   | e ∷ [] | (A , α) ∷ [] = WithParts.betaCellTy p d e A α
+    ...   | _      | _            = ⋆
+
+
+  ----------------------------------------------------------------------
+  -- (SLOT-coh), the coherence former of planar substitution, on bare
+  -- planar pasting contexts (notes/slot-coherence.md §2).
+  --
+  -- The telescope is Π ▸ A. Π is a bare planar pasting context: object
+  -- entries ⋆ and node entries ⟪x₁ … xₙ⟫ → y (n ≥ 0) between object
+  -- entries. A = arr B s u is the coherence's type over Π. The former is
+  -- `coh` for planar substitution: its arguments instantiate Π and its
+  -- type is A. The side condition sees only Π and A:
+  --   * Π ▸ A is closed (no variable of the surrounding context);
+  --   * s, u and B are built from Π's variables, list objects, slot
+  --     actions ⟪L, –, R⟫, CaTT/L coherences and (SLOT-coh) itself;
+  --   * at the lowest level of A, the two maps s₀, u₀ : X → Y have the
+  --     same image in the free strict monoidal category on Π's nodes
+  --     (a planar forest: every map there is a tensor of planar trees,
+  --     since each node has one output), and each uses every variable
+  --     of Π (Finster–Mimram's fullness, read on the image).
+  -- Over a bare Π every cell term is built from invertible coherences,
+  -- so the condition at higher levels is the one at the lowest level;
+  -- this is the coherence case of chapter 2's side condition, with
+  -- 𝔉(Γ) replaced by the free planar multicategory on Π. No operation
+  -- case is admitted (a bare Π has no cells), and no cell entries.
+  module SlotCoh where
+    data Tr : Set where
+      wire : Nat → Tr
+      node : Nat → List Tr → Tr
+
+    mutual
+      _==Tr_ : Tr → Tr → Bool
+      wire x    ==Tr wire y    = x ==ℕ y
+      node j ts ==Tr node k us = (j ==ℕ k) ∧ (ts ==Trs us)
+      _         ==Tr _         = false
+
+      _==Trs_ : List Tr → List Tr → Bool
+      []       ==Trs []       = true
+      (t ∷ ts) ==Trs (u ∷ us) = (t ==Tr u) ∧ (ts ==Trs us)
+      _        ==Trs _        = false
+
+    -- An entry of Π: an object, or a node ⟪xs⟫ → y.
+    data Kd : Set where
+      ob : Kd
+      nd : List Nat → Nat → Kd
+
+    lookupK : List Kd → Nat → Maybe Kd
+    lookupK []       _       = nothing
+    lookupK (k ∷ ks) zero    = just k
+    lookupK (k ∷ ks) (suc i) = lookupK ks i
+
+    isOb : List Kd → Nat → Bool
+    isOb ks j with lookupK ks j
+    ... | just ob = true
+    ... | _       = false
+
+    objVar : List Kd → Tm → Maybe Nat
+    objVar ks (bvar zero j) = if isOb ks j then just j else nothing
+    objVar ks _             = nothing
+
+    objVars : List Kd → Sub → Maybe (List Nat)
+    objVars ks ⟨⟩       = just []
+    objVars ks (σ ,ₛ t) = objVars ks σ >>= λ xs → objVar ks t >>= λ x → just (xs ++ (x ∷ []))
+
+    domOf : List Kd → Tm → Maybe (List Nat)
+    domOf ks (bnd (mm (lst k)) zero ε σ) = objVars ks σ
+    domOf ks t = objVar ks t >>= λ x → just (x ∷ [])
+
+    entryK : List Kd → Ty → Maybe Kd
+    entryK ks ⋆           = just ob
+    entryK ks (arr ⋆ X Y) = domOf ks X >>= λ xs → objVar ks Y >>= λ y → just (nd xs y)
+    entryK ks _           = nothing
+
+    kindsOf : Ctx → Maybe (List Kd)
+    kindsOf ε               = just []
+    kindsOf (Π ▸[ [] ] A)   = kindsOf Π >>= λ ks → entryK ks A >>= λ k → just (ks ++ (k ∷ []))
+    kindsOf (Π ▸[ _ ∷ _ ] A) = nothing
+
+    -- Object terms, flattened (lists nest).
+    mutual
+      flatObj : List Kd → Tm → Maybe (List Nat)
+      flatObj ks (bvar zero j) = if isOb ks j then just (j ∷ []) else nothing
+      flatObj ks (bnd (mm (lst k)) zero ε σ) = flatSub ks σ
+      flatObj ks _ = nothing
+
+      flatSub : List Kd → Sub → Maybe (List Nat)
+      flatSub ks ⟨⟩       = just []
+      flatSub ks (σ ,ₛ t) = flatSub ks σ >>= λ xs → flatObj ks t >>= λ ys → just (xs ++ ys)
+
+    wires : List Nat → List Tr
+    wires []       = []
+    wires (x ∷ xs) = wire x ∷ wires xs
+
+    -- Composition of forests: F then G plugs F's trees into G's wires.
+    mutual
+      plugT : Tr → List Tr → Maybe (Tr × List Tr)
+      plugT (wire x)    []       = nothing
+      plugT (wire x)    (t ∷ ts) = just (t , ts)
+      plugT (node j cs) ts       = plugF cs ts >>= λ r → just (node j (fst r) , snd r)
+
+      plugF : List Tr → List Tr → Maybe (List Tr × List Tr)
+      plugF []       ts = just ([] , ts)
+      plugF (c ∷ cs) ts = plugT c ts >>= λ r → plugF cs (snd r) >>= λ r′ → just (fst r ∷ fst r′ , snd r′)
+
+    compose : List Tr → List Tr → Maybe (List Tr)
+    compose F G = plugF G F >>= λ r → if isNil (snd r) then just (fst r) else nothing
+
+    -- A slot action's arguments ⟪L ++ Φ ++ S ∷ R ++ f⟫, split off its
+    -- last b + 1 entries (R and f) and its first a entries (L).
+    takeEnd : Nat → Sub → Sub × Sub      -- (all but the last b, the last b)
+    takeEnd zero    σ        = σ , ⟨⟩
+    takeEnd (suc b) ⟨⟩       = ⟨⟩ , ⟨⟩
+    takeEnd (suc b) (σ ,ₛ t) = let r = takeEnd b σ in fst r , (snd r ,ₛ t)
+
+    lenS : Sub → Nat
+    lenS ⟨⟩       = 0
+    lenS (σ ,ₛ _) = suc (lenS σ)
+
+    -- Images of maps over Π.
+    mutual
+      img : List Kd → Tm → Maybe (List Tr)
+      img ks (bvar zero j) with lookupK ks j
+      ... | just (nd xs y) = just (node j (wires xs) ∷ [])
+      ... | _              = nothing
+      img ks (bnd (mm (act a n b)) zero ε (σ ,ₛ f)) =
+        let r = takeEnd b σ ; l = takeEnd (lenS (fst r) ∸ a) (fst r) in
+        flatSub ks (fst l) >>= λ Ls → flatSub ks (snd r) >>= λ Rs → img ks f >>= λ F →
+        just (wires Ls ++ (F ++ wires Rs))
+      img ks (coh Δ (arr ⋆ _ _) σ) = chain ks Δ σ
+      img ks _ = nothing
+
+      -- A one-dimensional coherence is the composite of its chain.
+      chain : List Kd → Ctx → Sub → Maybe (List Tr)
+      chain ks (ε ▸[ _ ] ⋆) (⟨⟩ ,ₛ t)       = flatObj ks t >>= λ xs → just (wires xs)
+      chain ks (Δ ▸[ _ ] ⋆) (σ ,ₛ t)        = chain ks Δ σ
+      chain ks (Δ ▸[ _ ] arr ⋆ _ _) (σ ,ₛ t) = chain ks Δ σ >>= λ F → img ks t >>= λ G → compose F G
+      chain ks _ _ = nothing
+
+    kdObjs : Maybe Kd → List Nat
+    kdObjs (just (nd xs y)) = y ∷ xs
+    kdObjs _                = []
+
+    mutual
+      usedT : List Kd → Tr → List Nat
+      usedT ks (wire x)    = x ∷ []
+      usedT ks (node j cs) = j ∷ (kdObjs (lookupK ks j) ++ usedF ks cs)
+
+      usedF : List Kd → List Tr → List Nat
+      usedF ks []       = []
+      usedF ks (t ∷ ts) = usedT ks t ++ usedF ks ts
+
+    upto : Nat → List Nat
+    upto zero    = []
+    upto (suc n) = upto n ++ (n ∷ [])
+
+    lenL : ∀ {a} {X : Set a} → List X → Nat
+    lenL []       = 0
+    lenL (_ ∷ xs) = suc (lenL xs)
+
+    orNil : Maybe (List Nat) → List Nat
+    orNil (just xs) = xs
+    orNil nothing   = []
+
+    full : List Kd → List Tr → Tm → Tm → Bool
+    full ks F X Y = all (λ i → elem i (usedF ks F ++ (orNil (flatObj ks X) ++ orNil (flatObj ks Y))))
+                        (upto (lenL ks))
+
+    -- The terms the former's type may be built from.
+    mutual
+      okTm : Tm → Bool
+      okTm (bvar zero _)                  = true
+      okTm (coh _ _ σ)                    = okSub σ
+      okTm (bnd (mm (lst _)) zero ε σ)    = okSub σ
+      okTm (bnd (mm (act _ _ _)) zero ε σ) = okSub σ
+      okTm (bnd pc zero _ σ)              = okSub σ
+      okTm _                              = false
+
+      okSub : Sub → Bool
+      okSub ⟨⟩       = true
+      okSub (σ ,ₛ t) = okSub σ ∧ okTm t
+
+    okTy : Ty → Bool
+    okTy ⋆           = true
+    okTy (arr B s u) = okTy B ∧ okTm s ∧ okTm u
+
+    -- The two maps at the lowest level of a cell type, with their hom.
+    lowest : Ty → Tm → Tm → Maybe (Tm × (Tm × (Tm × Tm)))
+    lowest ⋆             s u = nothing
+    lowest (arr ⋆ X Y)   s u = just (X , (Y , (s , u)))
+    lowest (arr B s′ u′) s u = lowest B s′ u′
+
+    sameImg : List Kd → Tm → Tm → Maybe (List Tr) → Maybe (List Tr) → Bool
+    sameImg ks X Y (just F) (just G) = (F ==Trs G) ∧ full ks F X Y ∧ full ks G X Y
+    sameImg ks X Y _        _        = false
+
+    atBottom : List Kd → Maybe (Tm × (Tm × (Tm × Tm))) → Bool
+    atBottom ks (just (X , (Y , (s , u)))) = sameImg ks X Y (img ks s) (img ks u)
+    atBottom ks nothing                    = false
+
+    sideA : Maybe (List Kd) → Ty → Bool
+    sideA (just ks) (arr B s u) = okTy B ∧ okTm s ∧ okTm u ∧ atBottom ks (lowest B s u)
+    sideA _         _           = false
+
+    shSide : Ctx → Bool
+    shSide ε             = false
+    shSide (Π ▸[ ms ] A) = isNil ms ∧ isNil (fvTel (Π ▸[ ms ] A)) ∧ sideA (kindsOf Π) A
+
+    shArgs : Ctx → Ctx
+    shArgs ε            = ε
+    shArgs (Π ▸[ _ ] _) = Π
+
+    shRes : Ctx → Ty
+    shRes ε            = ⋆
+    shRes (_ ▸[ _ ] A) = A
+
+  -- (SLOT-coh) at a telescope Π ▸ A and arguments.
+  slotCohT : Ctx → Ty → Sub → Tm
+  slotCohT Π A σ = bnd pc 0 (Π ▸ A) σ
+
+  ----------------------------------------------------------------------
   -- The interface.
 
   slotSide : SF → Nat → Ctx → Bool
@@ -355,6 +705,9 @@ module SlotConstruction (K : Set)
   slotSide (sn a₁ _ _ _ b₁ _) y Tel = (y ==ℕ 0) ∧ isε Tel ∧ (0 <ℕ a₁ + b₁)
   slotSide (su a b _)        y Tel = (y ==ℕ 0) ∧ isε Tel ∧ (0 <ℕ a + b)
   slotSide (si _ _ _ _ _ _)  y Tel = (y ==ℕ 0) ∧ isε Tel
+  slotSide (rl n)            y Tel = (y ==ℕ 0) ∧ ResCell.rcSide n Tel false
+  slotSide (rb n _)          y Tel = (y ==ℕ 0) ∧ ResCell.rcSide n Tel true
+  slotSide pc                y Tel = (y ==ℕ 0) ∧ SlotCoh.shSide Tel
 
   slotArgs : SF → Nat → Ctx → Ctx
   slotArgs (mm (old b))      y Tel = args b y Tel
@@ -366,6 +719,9 @@ module SlotConstruction (K : Set)
   slotArgs (sn a₁ a₂ n b₂ b₁ _) y Tel = Nest.arity a₁ a₂ n b₂ b₁
   slotArgs (su a b _)        y Tel = Unit.arity a b
   slotArgs (si a n m p b _)  y Tel = Swap.arity a n m p b
+  slotArgs (rl _)            y Tel = ε
+  slotArgs (rb _ _)          y Tel = ε
+  slotArgs pc                y Tel = SlotCoh.shArgs Tel
 
   slotRes : SF → Nat → Ctx → Ty
   slotRes (mm (old b))      y Tel = res b y Tel
@@ -377,6 +733,9 @@ module SlotConstruction (K : Set)
   slotRes (sn a₁ a₂ n b₂ b₁ d) y Tel = Nest.resTy a₁ a₂ n b₂ b₁ d
   slotRes (su a b d)        y Tel = Unit.resTy a b d
   slotRes (si a n m p b d)  y Tel = Swap.resTy a n m p b d
+  slotRes (rl n)            y Tel = ResCell.resL n Tel
+  slotRes (rb n d)          y Tel = ResCell.resB n Tel d
+  slotRes pc                y Tel = SlotCoh.shRes Tel
 
   ----------------------------------------------------------------------
   -- The laws as terms at given arguments.

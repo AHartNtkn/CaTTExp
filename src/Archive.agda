@@ -136,6 +136,24 @@ import CaTTExp.Naturality.Ladder
 import CaTTExp.Naturality.Column
 import CaTTExp.Naturality.Whisker
 import CaTTExp.Naturality.LaxSideExamples
+import CaTTExp.Naturality.GapProbe
+import CaTTExp.RCProc.StrictTop
+import CaTTExp.RCProc.StrictTopExamples
+import CaTTExp.RCProc.FullE
+import CaTTExp.RCProc.SeqVar
+import CaTTExp.RCProc.Spine
+import CaTTExp.RCProc.Seg
+import CaTTExp.RCProc.NestSub
+import CaTTExp.RCProc.NestCoh
+import CaTTExp.RCProc.Nest
+import CaTTExp.RCProc.WhiskerOps
+import CaTTExp.RCProc.WSpine
+import CaTTExp.RCProc.WTerm
+import CaTTExp.RCProc.SeqPs
+import CaTTExp.RCProc.PsChain
+import CaTTExp.RCProc.PsChainSt
+import CaTTExp.RCProc.OpSeq
+import CaTTExp.RCProc.Seq
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle
@@ -330,6 +348,7 @@ import CaTTExp.Descent.EffectiveGroupoidQuotient
 import CaTTExp.Descent.FrameUnivalence
 import CaTTExp.Descent.DescTrInterface
 import CaTTExp.Descent.JoinContractible
+import CaTTExp.Descent.LocFib
 import CaTTExp.Binder.MarkExamples
 import CaTTExp.Binder.DesExamples
 import CaTTExp.Binder.CylExamples
@@ -415,6 +434,9 @@ import CaTTExp.Binder.BrepInitTPAtomsME
 import CaTTExp.Binder.BrepInitTPJ2Op
 import CaTTExp.Binder.BrepInitTPAtomsU
 import CaTTExp.Binder.BrepInitTPUniYRes
+import CaTTExp.Binder.SubstOpen
+import CaTTExp.Binder.BrepUniYOp
+import CaTTExp.Binder.TyRead
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM
@@ -548,5 +570,12 @@ import CaTTExp.Binder.LiftBRegress
 import CaTTExp.Binder.LiftBPresup
 import CaTTExp.Binder.LiftBArgs
 import CaTTExp.Binder.LiftBAmbig
+import CaTTExp.Binder.LiftBUnique
+import CaTTExp.Binder.LiftP
+import CaTTExp.Binder.LiftPChecks
+import CaTTExp.Binder.LiftPExamples
+import CaTTExp.Binder.LiftPD
+import CaTTExp.Binder.LiftPDChecks
+import CaTTExp.Binder.LiftPDExamples
 import CaTTExp.Binder.LiftLoopCancelPure
 import CaTTExp.Binder.LiftLoopCancel

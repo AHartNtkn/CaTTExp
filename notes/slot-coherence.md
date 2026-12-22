@@ -138,7 +138,7 @@ So spec §8.1 lists one former in place of the four laws and their reverses. The
 
 ## 5. Agda
 
-The side condition is `Binder/SlotCohSide`, generic in the former set. `CaTTExp.KernelSlotCohExamples` checks, in the integrated kernel, that a `nest` instance type-checks, that (DES) inverts its head while refusing a 2-cell variable in the same place, and that the planar reordering is refused. It is used by `Binder/BrepMMSlot` (former `pc`, module `SlotCoh`) and by `CaTTExp.Kernel` (former `kp`, whose heads are `inv` by a `baseMarks` clause).
+The side condition is `Binder/SlotCohSide`, generic in the former set. `CaTTExp.KernelSlotCohExamples` checks, in the integrated kernel, that a `nest` instance type-checks, that (DES) inverts its head while refusing a 2-cell variable in the same place, and that the planar reordering is refused. It is used by `Binder/BrepMMSlot` (former `pc`, module `SlotCoh`) and by `CaTTExp.Kernel` (former `kh`, whose heads are `inv` by a `baseMarks` clause).
 - The telescope is Π ▸ A. The side condition checks:
   - Π ▸ A is closed, and objects, nodes and the last entry are unmarked;
   - cell entries are marked `inv`; each hom's cells form a pasting context (by `CaTTExp.PastingCheck`, desuspended once), and are collapsed (§2.4);

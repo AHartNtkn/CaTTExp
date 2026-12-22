@@ -34,6 +34,8 @@ A row is a restriction R : X → Y with a condition saying which θ it admits. F
 (LIFT-inv)    θ inv                                     ⟹  lift θ inv
 ```
 
+(LIFT-inv) is stated in the kernel for BREP, FULL, SUB and DESC. For G-abs and tr it would be new. It is sound there for the same reason, since an equivalence reflects invertibility [argued], but nothing has needed it yet (S88(d)).
+
 | Row | R | Which θ are admitted | Rules it replaces |
 |---|---|---|---|
 | BREP | (W → ∀Δ.Φ) → cones to Φ over Γ, Δ, by the legs | all | BREP-intro, BREP-β, (higher), LAM-inv |

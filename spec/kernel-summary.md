@@ -297,7 +297,8 @@ n = −2:   (C : ⋆)^{grpd_1},   fill_C : π₁ → π₂ over C × C,   ctr_C 
 Two rules about it are primitive. Each gives a filler u₀ → v₀, and makes the cells of level ≥ max(n+1, 1) into the object `inv`:
 ```
 (T-init)   n ≥ 0;  every operation of Δ has target X and a source built from coproducts, finite products, parameters with trunc n, and nested μΔ′
-           under the same condition;  no cell variables except those of bi-invertibility data and of X's own marks   ⟹  trinit_Δ,  μΔ trunc n
+           under the same condition;  no cell variables except those of bi-invertibility data and of X's own marks;
+           if n ≥ 1, at most one operation is marked inv, or all those marked inv have source X   ⟹  trinit_Δ,  μΔ trunc n
 (O-pd)     Γ a pasting context of dimension n                                                                       ⟹  trpd_Γ,   ⟦Γ⟧ trunc n
 ```
 (T-fill), (T-inv), (T-ctr), (TRUNC-intro), the truncation ‖A‖_n := μ(X : ⋆^{≤n}, A → X), and closure under limits, homs, residuals and coproducts (n ≥ 0) are derived.

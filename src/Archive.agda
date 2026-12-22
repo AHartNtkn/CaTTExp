@@ -533,5 +533,6 @@ import CaTTExp.Binder.LiftBExamples
 import CaTTExp.Binder.LiftBRegress
 import CaTTExp.Binder.LiftBPresup
 import CaTTExp.Binder.LiftBArgs
+import CaTTExp.Binder.LiftBAmbig
 import CaTTExp.Binder.LiftLoopCancelPure
 import CaTTExp.Binder.LiftLoopCancel

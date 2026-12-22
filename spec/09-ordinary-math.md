@@ -374,13 +374,15 @@ A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morph
               coherent with composition of model morphisms and with the β cells
 (BREP-intro)  Γ, Δ ⊢ c : Φ(W),  W an object over Γ alone  ⟹   Λ_Δ c : W → ∀Δ.Φ
 (BREP-β)      Γ' ⊢ σ : Δ[A/X]                             ⟹   an invertible cell  π_σ ∘ Λ_Δ c ≅ c[A/X, σ]
-(BREP-η)      f : W → ∀Δ.Φ                                ⟹   an invertible cell  Λ_Δ(π_{X,Δ} ∘ f) ≅ f
+(BREP-η)      derived: η_f := Λ on cells of β at π_{X,Δ} ∘ f, from Λ_Δ(π_{X,Δ} ∘ f) to f  (below)
 (higher)      Λ on cells: W ⊗ Dᵏ in place of W, with fixed boundary (chapter 6's horn form, §6.2);
               the cells above are coherent at every level (clauses (C1)–(C4) below)
 (BREP-mark)   for Φ = X_i:  each operation of the generic model carries its mark of Δ,
               and ∀Δ.X_i carries those object marks of X_i that are not unfolded
               (`linv_p`, marks on based sorts; a `grpd_k` carrier is its datum, below)
 ```
+*BREP-η is derived (2026-12-22, ledger S66(c), S83; `notes/comparison-triangles.md` §4, checked).* Λ on cells with prescribed boundary Λ_Δ(π_{X,Δ} ∘ f) and f, applied to the `inv` transfor β_{X}(π_{X,Δ} ∘ f), gives η_f, `inv` by (LAM-inv). Its triangle π_{X,Δ} · η_f ≅ β is Λ's comparison over Γ, Δ, and at a model σ it is the substitution instance. With Δ empty this is chapter 6's horn form, where (J2) is the triangle. A primitive η with no triangle, as before, breaks surface conservativity by the twist of `notes/conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md`. The inverses η⁻, β⁻ and cone⁻ are (DES)'s, with (DES)'s laws. (C2) is needed: it is what makes cone_h a point of a contractible space.
+
 π_σ ∘ Λ c is the cone π_σ precomposed with Λ c. Φ(h) is the action of h on cones, which exists because θ is covariant in X. π_{X,Δ} is the leg at the variable model. W has no variable of Δ. The coherence clauses that "(higher)" stands for are: (C1) Λ is natural in W, (C2) cone cells are cells of model morphisms, (C3) cone cells compose and are unital, (C4) each of these in every dimension, with W ⊗ Dᵏ for W (`notes/binder-representability.md` §2, B.1 step 5). They are the standard coherence of a limit's universal cone, which chapter 6 states through the transfor shapes Tr_n.
 
 **Instances.**

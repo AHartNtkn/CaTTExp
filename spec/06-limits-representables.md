@@ -139,15 +139,22 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
               ⟹  c(p) ms
 
 (FULL-uni)    Γ ⊢ h : W → L      Γ, w : ⊤ → W ⊢ c(w ; h) ms
-              ⟹  ⟨h⟩ : W → Full(L; x. c ms),   ε_h : ι ∘ ⟨h⟩ ⇒ h  and  ε⁻_h,  both inv
+              ⟹  ⟨h⟩ : W → Full(L; x. c ms),   ε_h : ι ∘ ⟨h⟩ ⇒ h,  inv
 
-(higher)      for a k-cell α : h₀ ⇒ ⋯ between maps W → L whose boundary maps satisfy the
-              premise, ⟨α⟩ is a k-cell between the corresponding ⟨–⟩: ι is full on cells
-              (fully faithful at every level), in chapter 6's horn form
-
-(FULL-η)      f : W → Full(L; x. c ms)   ⟹   η_f : ⟨ι ∘ f⟩ ⇒ f  and  η⁻_f,  both inv
+(FULL-lift)   u, u′ parallel k-cells of 𝒦(W, Full(L; x. c ms)), k ≥ 0 (maps at k = 0),
+              α : ι·u ⇒ ι·u′
+              ⟹  ᾱ : u ⇒ u′,   E_α : ι·ᾱ ≅ α  inv          (no premise; ᾱ inv when α is, by LIFT-inv)
 ```
-FULL-mark makes the premise of ⟨ι ∘ f⟩ in FULL-η derivable, so FULL-η is well formed. The premise of FULL-uni is a judgment in a context extended by one point variable w, the same kind of binder as BREP's Λ_Δ. Its conclusion is witnessed by invertible cells, with no definitional equality. The marks of ε, η and their inverses are `inv` whatever ms is: they are comparison cells, not property cells. The lift ⟨α⟩ of an `inv` cell α is `inv` by (LIFT-inv) (chapter 3, §3.3; **(FULL-inv)**). FULL-uni's premises at ms ∋ inv may be met by evidence (chapter 3, §3.7), as SUB-uni's may.
+**Derived (2026-12-22, ledger S66(c), S83; `notes/comparison-triangles.md` §4, checked in `notes/reviews/comparison-triangles-check-2026-12-22.md`).**
+- *η.* η_f := the lift of ε_{ι∘f} : ι·⟨ι ∘ f⟩ ⇒ ι·f, a cell ⟨ι ∘ f⟩ ⇒ f, `inv` by (LIFT-inv). Its triangle ι·η_f ≅ ε_{ι∘f} is E. On a cell γ : f₀ ⇒ f₁, η_γ is the lift of the conjugate of ε_{ι·γ} by the triangles of η_{f₀} and η_{f₁}, and so on upwards.
+- *Lifts between ⟨–⟩'s.* For α : h ⇒ h′ between maps W → L that satisfy the premise, ⟨α⟩ := the lift of ε_{h′}⁻ˡ α ε_h, between ⟨h⟩ and ⟨h′⟩. This is the former (higher).
+- *Inverses.* ε⁻ and η⁻ are (DES)'s ε⁻ˡ and η⁻ˡ, with (DES)'s laws. There is no separately chosen inverse.
+- *Uniqueness.* Two lifts v, v′ of α are joined by the lift of E_{v′}⁻ˡ E_v, one dimension up.
+
+*Why η is not a primitive.* With an η chosen independently of ε (the earlier FULL-η), surface conservativity fails at dimension 1. Reading η on one substitution component as η composed with a central automorphism respects every rule and separates ≈-equal loops (verified researcher answer, `notes/conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md`). The same holds for primitive inverses with no law, or with two unrelated laws.
+
+*Why FULL-lift needs no premise.* A (k+1)-cell into L is a functor W ⊗ D^{k+1} → L, and its objects lie on its boundary, which already factors through ι. So the lift is sound for any marks ms and any u, u′.
+FULL-mark makes the premise of ⟨ι ∘ f⟩ derivable, so the derived η is well formed. The premise of FULL-uni is a judgment in a context extended by one point variable w, the same kind of binder as BREP's Λ_Δ. Its conclusion is witnessed by invertible cells, with no definitional equality. The marks of ε, η and E are `inv` whatever ms is: they are comparison cells, not property cells. The lift ᾱ of an `inv` cell α is `inv` by (LIFT-inv) (chapter 3, §3.3; **(FULL-inv)**). FULL-uni's premises at ms ∋ inv may be met by evidence (chapter 3, §3.7), as SUB-uni's may.
 
 **Instances.** (LIM-pt) is the case L = lim_Γ[γ] with c the cone cell at a `pt`-marked variable and ms = [inv]: lim^{pt}_Γ[γ] := Full(lim_Γ[γ]; x. (λ_v ∘ x) inv). In particular Inv(Y) := Full([⟦D¹⟧, Y]; x. (λ ∘ x) inv) is the full sub-object of invertible arrows. The object of cocartesian maps with all lax cells (Gepner–Heine's Fun^{oplax,cocart}) is Map^{cc}_C(E, E′) := Full(Map_C(E, E′); i. κ_i inv), with κ the mate comparison of chapter 9 (`notes/universe-classifiers.md` §3.1). The marked limit gives only its pseudo-cell version, Map^{cc,ps}. Other marks: Ps(Y) := Full([⟦D¹⟧, Y]; x. (λ ∘ x) ps), the pseudo arrows; Full(B; b. E_b trunc n), for p : E → B with fibre E_b at b, the part of B over which p has n-truncated fibres (`notes/full-any-mark.md` §1).
 
@@ -181,13 +188,16 @@ Gaps in the encoding: the inverse laws are stated as cells (formers), not derive
             Γ, α : a generic j-cell of W ⊢ (h ∘ α) ms_j                       (1 ≤ j ≤ n)
             Γ, X : ⋆, α : a generic level-(n+1) cell of 𝒦(X, W) ⊢ (h ∘ α) inv   (if τ = inv)
             (each premise bare, or by evidence, chapter 3 §3.7)
-            ⟹  ⟨h⟩ : W → Sub(L; π),  ε_h : ι ∘ ⟨h⟩ ⇒ h  and  ε⁻_h,  both inv
-(higher)    k-cells into Sub are ⟨–⟩ of k-cells of 𝒦(W, L) satisfying SUB-uni's premises at W ⊗ Dᵏ (horn form)
-(SUB-η)     f : W → Sub(L; π)   ⟹   η_f : ⟨ι ∘ f⟩ ⇒ f  and  η⁻_f,  both inv
+            ⟹  ⟨h⟩ : W → Sub(L; π),  ε_h : ι ∘ ⟨h⟩ ⇒ h,  inv
+(SUB-lift)  u, u′ parallel k-cells of 𝒦(W, Sub(L; π)), k ≥ 0 (maps at k = 0),  β : ι·u ⇒ ι·u′
+            satisfying SUB-uni's premises at W ⊗ D^{k+1} (they mention only β and its faces)
+            ⟹  β̄ : u ⇒ u′,  E_β : ι·β̄ ≅ β  inv
 (SUB-cons)  f, g : V → Sub(L; π),  e : ι ∘ f ⇒ ι ∘ g,  e inv (bare or by evidence)
             ⟹  ē : f ⇒ g, marked inv,  with an inv cell ι ▹ ē ≅ e
 ```
-(SUB-cons) is the invertible k = 1 case of (higher), at every profile. It is stated because (higher) reduces to it (`notes/groupoid-core.md` §2.2, Proposition H), and SUB has no uniqueness rule from which it would follow. Its mark is the SUB instance of (LIFT-inv) (chapter 3, §3.3). **Agda, partly:** `Binder/Sub` has the case as `consCase` (⟨β⟩ with the single premise β inv, marked inv, at every k) only where the component form of the premises does not apply. Outside `consCase` (component form, or no premise), ⟨β⟩ of an inv β is formed, and the integrated kernel marks it inv by (LIFT-inv) (`Kernel.agda`'s lamBodies/lamSkip, `KernelLiftExamples`; 2026-12-22). At some profiles (for example Sub(L; [], [inv]; ∅) at k = 1, which needs the CylTop component premise) β inv does not form ⟨β⟩. Closing this formation gap is owned by T1M (ledger E11).
+**Derived (2026-12-22, ledger S66(c), S83).** η_f := the (SUB-cons) lift ē at e = ε_{ι∘f}, `inv`, with triangle the comparison ι ▹ ē ≅ e. Every ε is `inv`, so this needs no component premise. The inverses ε⁻, η⁻ are (DES)'s, with (DES)'s laws. The former (higher), ⟨–⟩ on a k-cell between maps into L satisfying the premises, is SUB-lift conjugated by ε, as for FULL. A primitive η chosen independently of ε breaks surface conservativity, as for FULL (above).
+
+(SUB-cons) is the invertible case of (SUB-lift), at every profile. It is stated because (higher) reduces to it (`notes/groupoid-core.md` §2.2, Proposition H), and SUB has no uniqueness rule from which it would follow. Its mark is the SUB instance of (LIFT-inv) (chapter 3, §3.3). **Agda, partly:** `Binder/Sub` has the case as `consCase` (⟨β⟩ with the single premise β inv, marked inv, at every k) only where the component form of the premises does not apply. Outside `consCase` (component form, or no premise), ⟨β⟩ of an inv β is formed, and the integrated kernel marks it inv by (LIFT-inv) (`Kernel.agda`'s lamBodies/lamSkip, `KernelLiftExamples`; 2026-12-22). At some profiles (for example Sub(L; [], [inv]; ∅) at k = 1, which needs the CylTop component premise) β inv does not form ⟨β⟩. Closing this formation gap is owned by T1M (ledger E11).
 The tail premise has the pattern of (GRPD-intro): one level, with genericity in X reaching the higher ones through Lemma L. ι is not full on cells, so the higher clause is SUB-uni at W ⊗ Dᵏ.
 
 (SUB-tail) replaces the former (SUB-grpd), "τ = inv ⟹ Sub(L; π) grpd_{n+1}" (ledger S78, `notes/grpd-datum.md` §2): since `grpd_k` is defined from SUB (chapter 3, §3.2), SUB's own rule may not conclude the atom. It is (OBJ-k) at the object Sub(L; π) only, a cell clause read off the 0-target, and is sound by the same argument (Sub(L; π) ∈ Cat_n, and Cat_n is an exponential ideal for the lax hom). The atom `Sub(L; π) grpd_{n+1}` is a derived shortcut with datum ⟨1_{Sub}⟩, ε_{1}. SUB-uni's premises may be met by evidence because (GRPD-intro) is SUB-uni at 1_C (chapter 3, §3.9).

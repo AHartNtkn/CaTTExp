@@ -293,7 +293,7 @@ The geometric inputs are not stated in the module: truncation preserving product
 | (K1) | **closed** (review §4) |
 | (J1)-general | **closed for locally trivial families (§7)**: a family trivial over a (−1)-connected cover has a frame object, so "locally F" in the cover sense and in the frame sense agree. Left over: Π along arbitrary groupoid fibrations; no consumer, so closed as a ledger item (§7) |
 | Agda-join | **join estimate done (1-truncated, (m, m′) = (0, −1)):** `Descent/JoinContractible`: for X connected and G inhabited, any cocone J of X ← X × G → G satisfying descent for maps (`DescMap`) is contractible; DescMap is satisfiable (the cone on G, X = ⊤). Honesty review passed (nits fixed). Not checked: the groupoid pushout for general X, the step T_{k+1} ≃ T_k * G, other (m, m′), higher h-levels; these are covered by the researcher answer and need no rule, so they are not listed as open |
-| S64(b′), (d′) | reopened by the ledger audit check (PR 1315) and listed under this thread: (H1), (Inv-ff), and (b′)'s items (i) and (ii) in `two-tier-redecisions.md` §1.5. Low priority: no rule or soundness claim depends on them |
+| S64(b′), (d′) | reopened by the ledger audit check (PR 1315) and listed under this thread: (H1), (Inv-ff) (reduced to (Ps×), §8), and (b′)'s items (i) and (ii) in `two-tier-redecisions.md` §1.5. Low priority: no rule or soundness claim depends on them |
 
 ## 7. (J1) for locally trivial families (2026-12-22)
 
@@ -327,3 +327,15 @@ Universal properties are against groupoid test objects W, as everywhere in these
 - Theorem A of `universe-classifiers.md` (n = 0) is covered the same way.
 
 **What is left.** Iso_I(E, E′) for families E, E′ that are not locally trivial with a common fibre, and Hom_I(E, E′) even for locally trivial ones (covers are not known to be effective, so there is no descent along them; a plausible route is §3.3's induction over A × A with pre- and post-composition in place of conjugation, descended to B × B by DESC-tr, then pulled back along (f, f′); not written). In general this is a dependent product along E → I, so it asks whether maps into groupoids are exponentiable. No result in the notes uses it: every family the classifiers handle is locally trivial, and they use Iso, not Hom. Semantically it holds (slices of ∞-groupoids over a groupoid are presheaf categories); whether it follows from the rules is open. Truncation-descent's Part III result 4 uses the same input (slice exponentials make TD(n) fully faithful), but DESC-tr is a rule and that result would not give essential surjectivity, so nothing there depends on it either. Under the outbox rule "only questions the project needs" (`conjectures/README.md`) no prompt is written, and the item is closed with no consumer. It reopens if a construction needs Iso_I or Hom_I between families that are not locally trivial.
+
+## 8. (Inv-ff): what it reduces to (2026-12-22, analysis)
+
+(Inv-ff) of §3.2 (H2) asks that restriction along D¹ → J, from the cotensor [⟦J⟧, Z] to the marked cotensor [⟦D¹⟧, Z]^♮, be fully faithful. The two objects are presented differently in the kernel.
+- [⟦J⟧, Z] is chapter 6's limit with the generating cell marked: points are invertible arrows, 1-cells are pseudo squares (`Descent/FullSubInvArrows`, header).
+- [⟦D¹⟧, Z]^♮ is the right adjoint of – × ⟦D¹⟧ of the product presentation (`ordinary-math.md` §6.1; §3.1 above): maps W → [⟦D¹⟧, Z]^♮ are maps W × ⟦D¹⟧ → Z.
+
+**Reduction.** The restriction lands in Inv^♮(Z) := Full([⟦D¹⟧, Z]^♮; x. (λ ∘ x) inv) (FULL, spec §6.8), whose inclusion ι is full on cells at every level by FULL's higher clause. So (Inv-ff) holds iff the comparison c : [⟦J⟧, Z] → Inv^♮(Z) is invertible. A map back is FULL-uni's ⟨–⟩ applied to the generic point, with its inverse data given by (DES); the composite on [⟦J⟧, Z] is the identity up to invertible cells because `inv` is a property mark (projections depend on the cell only, spec §3.9). What is left is the comparison of the cells. A cell of [⟦J⟧, Z] of shape W is a map W ⊗ ⟦D¹⟧ → Z (lax) whose naturality cells are invertible, while a cell of [⟦D¹⟧, Z]^♮ is a map W × ⟦D¹⟧ → Z. So:
+
+**(Inv-ff) ⇐ (Ps×)**: for every W, maps W × ⟦D¹⟧ → Z are the maps W ⊗ ⟦D¹⟧ → Z whose naturality cells are `inv`, through κ_{W,D¹} : W ⊗ ⟦D¹⟧ → W × ⟦D¹⟧, at every level.
+
+(Ps×) is a statement about κ, of the same kind as `vestigial-review.md` Proposition 9.3, which proves κ_{A,W} invertible when A or W is an ∞-groupoid. D¹ is not, so Proposition 9.3 does not cover it. Over a groupoid W it does, so (Inv-ff) holds there, which is the case (d′) already closed by §2.2. For general W, (Ps×) says that W × ⟦D¹⟧ is the localisation of W ⊗ ⟦D¹⟧ at its interchange cells over D¹; that is how the pseudo Gray tensor is usually compared with the cartesian product, and it is not checked here. Status of (Inv-ff): **reduced to (Ps×)**; owner this thread; low priority (only (H) for non-groupoid C uses it).

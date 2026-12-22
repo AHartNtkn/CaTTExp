@@ -207,7 +207,17 @@ a composite of whiskerings of `inv` cells and coherences, `inv` by (OP-inv)/(INV
 2. The associators from f ∘ (g ∘ –) to (f ∘ g) ∘ –.
 3. The Gray cells of e with the faces of (u₀′, v₀′), from (f ∘ g) ∘ (u₀′, v₀′) to (u₀′, v₀′). Their faces are shared for the same reason.
 
-The result is fill′ : u₀′ → v₀′. Evidenced e is allowed: the lemma uses only inverses and λ's, which are `inv` by dinv and dλ (§3.1). For ctr at n = −2 nothing changes. **Status:** (b) holds for every n, at argument level. **Open:** the relative version, where fill′ must be vertical over B and the lid lemma has to be run over the base.
+The result is fill′ : u₀′ → v₀′. Evidenced e is allowed: the lemma uses only inverses and λ's, which are `inv` by dinv and dλ (§3.1). For ctr at n = −2 nothing changes. **Status:** (b) holds for every n, at argument level. **The relative version** [argued by "Prove the whole kernel sound", 2026-12-22, unchecked]. Data: p : X → B with the relative ⋆^{≤n}, meaning the relative `grpd_{max(n+1,1)}` datum and a filler fill_p : u₀ → v₀ in the slice hom H_B := 𝒦/B((P^B(X), p ∘ u₀), (X, p)). Here P^B(X) := P(X) ×_{P(B)} B is the object of parallel pairs with the same image (B through the diagonal), and H_B is the fibre lim([P^B X, X] → [P^B X, B] ← ⊤) at p ∘ u₀. Equivalences x : X ≃ X′ and b : B ≃ B′, with q : b ∘ p ⇒ p′ ∘ x `inv`, as in (c). Two steps.
+1. *Along b.* (X, b ∘ p) carries the relative ⋆^{≤n} over B′. Whiskering by b sends H_B into the fibre over B′, and P^B(X) ≃ P^{B′}(X) as b ∘ – is an equivalence on parallel pairs. The relative `grpd` datum moves by (c) with x = 1.
+2. *Along x, in the slice over B′.* (x, q) is an equivalence in 𝒦/B′ from (X, b ∘ p) to (X′, p′). Its inverse and cells e, η come from the mate of q, as in (c), and lie in the slice. Now run the absolute proof of (b) in 𝒦/B′:
+   - P^{B′}(x) is lim's functoriality in the slice. Its β cells are the uni^c[σ] heads of that lim, shared on u and v exactly as in step 1 of the filler.
+   - The lid lemma is applied in H_{B′}. It uses only composition, inverses, the λ's, (INV-fac) and (COH-inv), and H_{B′} is a hom object of a limit, where these exist componentwise. A cell of H_{B′} is `inv` when its components are, by joint detection and (LAM-inv).
+   - The inverse of a vertical `inv` cell is vertical, by conjugating with (p′ ▹ c)⁻ ≅ 1⁻ ≅ 1.
+   - The three cylinders of the filler (β, associators, the Gray cells of e) are cells of the slice, because they are formed from slice data.
+
+   The result is fill′_{p′} in H_{B′}, which is vertical over B′ by construction.
+
+So the relative version reduces to the absolute one, run in the slice hom object. This is what §39.2 F2 of `kernel-soundness.md` needs for condition (d).
 
 **Proof of (c).** Each datum is a map out of a finite limit built from p (and B) and an `inv` cell; x, b, q induce equivalences Q of those limits (lim's Λ on the components, (LAM-inv)); the inverse Q⁻ needs a mate of q built from q, η and e (this is where η is used). The construction of (a) applies with Q in place of f, g. For the Sub-type data ε targets π₁, so ε′ also uses π₁ ∘ Q⁻ ≅ x⁻ ∘ π₁′ (lim's β) and e ▹ π₁′. The single-level and `linv_p` data need Sub(x) by SUB-uni with its level premises discharged by (SUB-mark) and (OP-inv), not (SUB-tail). For the one-square datum: C_j(x), C_j(b) are equivalences by cotensor functoriality (C_j(η), C_j(e) `inv` by (LAM-inv), as in (K1)), q induces P_p ≃ P_{p′} commuting with c_p, c_{p′} up to `inv` cells, and s′ := C_{k−1}(x) ∘ s ∘ (P_p ≃ P_{p′})⁻¹, ε′ as in (a).
 

@@ -31,6 +31,15 @@ constant types, and generic checker completeness takes reflexive constant
 equality and complete constant-validity decisions. These are theorem premises.
 `Print Assumptions` reports no global axioms for the main proofs.
 
+`Duality.v` defines the total duality D = D_{2,3,…} of `notes/kernel-duality.md` on raw syntax: dual_ty, dual_tm, dual_ctx, dual_sub and dual_data. D reverses cells of dimension ≥ 2 and keeps variables and the order of entries. Formers map their kind by a parameter dk; for DESC this is v = + ↔ v = −. A coherence is dualized through a coherence duality (cd, ct, cq): the dual pasting context, the dual type, and the reordering of the arguments. The proved laws are:
+- `dual_subst` (`dual_subst_ty`, `dual_subst_tm`, `dual_compose`): D commutes with substitution;
+- `dual_invol`: D is involutive on terms whose coherences are over pasting contexts and have as many arguments as their contexts have entries, given that (cd, ct, cq) and dk are involutive at pasting contexts, and that cd preserves pasting (`cd_pasting`);
+- `dual_wf_ctx`, `dual_wf_ty`, `dual_wf_tm`, `dual_wf_sub`: D preserves the typing of TypingWith.v for any signature and side condition, given `dk_ty`, `dk_valid` for constants and `coh_dual` for coherences. `coh_dual` is the whole coherence case and asks five things of a valid coherence: cd D is a pasting context, the dual type is well formed in it, the side condition holds of it, the reordered dual arguments are a well-formed substitution, and its type is the dual of the original type.
+
+TypingWith.v has typing rules for variables, coherences and constants only. So `dual_wf_*` says nothing about the formers BREP, FULL, SUB or DESC: for them only the raw map (through dk and dual_data) and its substitution law are proved. Typing for formers under D is open.
+
+Two parts are premises and are not yet instantiated: the instance of (cd, ct, cq) for Finster–Mimram pasting contexts, which reverses the children at depth ≥ 1 of the Batanin tree, and `coh_dual` for the Gray side condition (Theorem D2). `Print Assumptions` reports no axioms.
+
 ## Parity export
 
 `checker/cross-check-rocq.sh` runs everything in this section on the current

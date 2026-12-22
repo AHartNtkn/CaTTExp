@@ -137,22 +137,23 @@ Horn_n(Γ, γ; c) consists of:
 Tr_n(Γ; c) is the cone data on c ⊗ ⟦Dⁿ⟧. Its generators are g ⊗ e, for g a generator of Γ of dimension k and e a cell of Dⁿ. The boundary is the Leibniz formula ∂(g ⊗ e) = ∂g ⊗ e + (−1)^k g ⊗ ∂e, and the comparison transfor E has the components g ⊗ e_top.
 
 **Check.**
-1. *The sign.* D acts on the Steiner complexes of the homs by ε ≡ −1 in every positive dimension, so ∂ ↦ −∂. In DΓ ⊗ D(Dⁿ):
+1. *The sign.* D acts on the Steiner complexes of the objects (D on 𝒦 is the total dual of the objects) by ε ≡ −1 in every positive dimension, so ∂ ↦ −∂. In DΓ ⊗ D(Dⁿ):
    ∂^D(g ⊗ e) = (−∂g) ⊗ e + (−1)^k g ⊗ (−∂e) = −(∂g ⊗ e + (−1)^k g ⊗ ∂e) = D(∂(g ⊗ e)).
 
    So the generator map g ⊗ e ↦ Dg ⊗ De is an isomorphism D(ν(Γ ⊗ Dⁿ)) ≅ ν(DΓ ⊗ D(Dⁿ)) with sign +1 on bases. This is D1's id condition at K = all, written out on the horn's generators.
-2. *The globe.* The swap σ : D(Dⁿ) ≅ Dⁿ exchanges e_j⁻ and e_j⁺ for j < n and fixes e_n. It is a basis isomorphism with sign +1, because D's sign on e_n is absorbed by exchanging its faces. So D(c ⊗ Dⁿ) ≅ Dc ⊗ Dⁿ, and the horn's n-cell w : u ⇒ v goes to an n-cell v ⇒ u. The sphere ∂w goes to D∂w, with the faces at each level exchanged.
+2. *The globe.* The swap σ : D(Dⁿ) ≅ Dⁿ exchanges e_j⁻ and e_j⁺ for j < n and fixes e_n. It is a basis isomorphism with sign +1, because D's sign on e_n is absorbed by exchanging its faces. So D(c ⊗ Dⁿ) ≅ Dc ⊗ Dⁿ, and the horn's n-cell w : u ⇒ v goes to an n-cell v ⇒ u. The sphere ∂w goes to D∂w, with the faces at each level exchanged, level 0 included: the two maps c → L bounding w swap as source and target, though D fixes each map.
 3. *The comparison cells.*
    - A component g ⊗ e_top over a marked generator g is a marked declaration, and it stays marked, since `inv` is invariant.
    - Over unmarked generators it is unrestricted on both sides.
    - (J2)'s marks go to (J2)'s marks, and (UNI-inv) is invariant.
+   - ps and gap marks on generators are invariant too, by §1, so this item covers every mark, not only `inv`.
 4. *The images F(w)_g.*
    - At n = 0 they are wedge cells pasted with associators, naturality of associators and distributivity. These are coherence cells, sent to coherence cells of the reversed type by 1.1.
    - At n = 1, arrow: the forward interchanger of (U, λ_f) goes to the forward interchanger of (DU, Dλ_f), in the same factor order (D2: symmetry, lax to lax).
    - In general, F(w)_g is the lift along the n-fold cylinder (rules R0, RW, RP, RC of `specified-cones.md` §4.3). Each rule is stated by coherences and cylinder lifts, which D sends to rules of the same name.
 5. *Decorations for non-pasting Γ.* In two-tier L, Tr_n(Γ; c) is a decoration. Its coherences H_{Q,B,l} are chosen once, by prescribed-boundary FULL over pasting Q. D sends a chosen H to a cell of the right type, but not to the chosen H of the dual shape. The two decorations differ by a choice of coherences, so they are equivalent relative to Γ, by the base-fixing equivalence (spec §5.4.3; `conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md`, ledger S37(e′)). So D(Horn_n(Γ, γ; c)) ≃ Horn_n^{rev}(DΓ, Dγ; c) relative to Γ. That is enough for Lemma R's last clause, which needs only an equivalence fixing the base.
 
-So part (i) holds. What Proposition D1 was cited for is items 1 and 2. Items 3–5 are what it did not cover: the marks, the bracketing coherences and the decorations.
+So part (i) holds. Items 1–4 were read independently (`reviews/kernel-duality-horns-check-2026-12-22.md`): correct, with the three wording fixes applied here. What Proposition D1 was cited for is items 1 and 2. Items 3–5 are what it did not cover: the marks, the bracketing coherences and the decorations.
 
 ## 4. DESC
 

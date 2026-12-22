@@ -114,12 +114,7 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 - (LIFT-inv) covers five kinds of lift: BREP's Λ on cells (where it is called (LAM-inv)), FULL's ᾱ (where it is called (FULL-inv)), the fillers of (DESC_{k+1}), and the lifts of (G-abs) and (tr-lift) at k ≥ 1. If θ is a tuple of components, θ `inv` means that every component is `inv`.
 - Every comparison cell of a former is `inv`.
 
-*Two further rules on `grpd_k`.* Both are primitive here, and both may be derivable from the others:
-```
-(OBJ-gap)              t : (X, ⟦Dʲ⟧, X′ ▸ C) at a shape input in any gap (§8),  C grpd_k,  k ≥ 3,  j ≥ k      ⟹  t inv
-(GRPD-intro) + (GLB)   the premise of (GRPD-intro) only at X := U ⊗ 𝔻_n, with U and n as in (GLB)            ⟹  C grpd_k
-```
-(OBJ-gap) is needed only when the object X′ on the right of the shape input is not a shape. The other cases, and k ≤ 2, are admissible from the datum.
+(OBJ-k) in any gap and (GRPD-intro) with a (GLB)-restricted premise are derived (GT′, §3.3 and §3.9).
 
 **Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for an object mark, where the evidence is the mark's datum, and for a declared scheme. It is checked structurally.
 ```

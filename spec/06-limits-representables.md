@@ -211,7 +211,7 @@ It is the **all-marked** limit over the cospan, the pullback of §6.5. With the 
 
 *Why the core is not one of the lax-functorial formers.* It does not act on non-invertible transformations (`notes/groupoid-core.md` Proposition N1; test case **Agda-checked**, `Descent/WideSemantic`). The definition uses the oplax-functorial – ⊗ I and –/I and the marked residual, which is not lax-functorial.
 
-**Semantics.** In Cat_ω, Core(Y) is the maximal sub-∞-groupoid (`groupoid-core.md` §1.4, Theorem P, independently checked). The derived rules hold wherever the rules they use hold: in the coinductive model and the marked gluing in full, and in C for evidence without towers. The duality D_S sends Core(Y) to Core(Y^D).
+**Semantics.** In Cat_ω, Core(Y) is the maximal sub-∞-groupoid (`groupoid-core.md` §1.4, Theorem P, independently checked). The derived rules hold wherever the rules they use hold: in the coinductive model and the marked gluing in full, and in C for the kernel without the tower sources (`notes/kernel-soundness.md` §46.2; F5 of `notes/reviews/kernel-soundness-50-check-2026-12-22.md`). The duality D_S sends Core(Y) to Core(Y^D).
 
 **Uses.** `grpd_1` is the cotensor datum, which Core(Y) carries by (CORE-grpd) (chapter 3, §3.2). (O-colim) and (O-init-g) at k = 1 compute their data by (CORE-uni). The (∞,1) coend in A ↦ A^lax (§9.8, not part of the system) uses Core.
 

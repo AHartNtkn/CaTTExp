@@ -27,13 +27,14 @@ module CaTTExp.Gray.MarksBGLFuel
                List (CaTTExp.Gray.MarksG.IP 𝕊₀ cc) → Bool)
   (termMarks : NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → NSyn.Tm (Old.Signature.K 𝕊₀) (Binders.B bi) → List NSyn.Mark)
   (lamBodies : Binders.B bi → Nat → NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → Nat)
+  (lamSkip : Binders.B bi → Nat → NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → Nat)
   where
 
 private
   K = Old.Signature.K 𝕊₀
   B = Binders.B bi
 open NSyn K B
-open CaTTExp.Gray.MarksBGL 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies
+open CaTTExp.Gray.MarksBGL 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies lamSkip
 open CaTTExp.Gray.MarksG 𝕊₀ cc using (IP; jinv)
 
 ------------------------------------------------------------------------
@@ -156,6 +157,14 @@ bodies-small (suc k) (Δ ▸[ ms ] A) with untagT A in e
   lt (arr A′ t′ u′) refl = ≤-trans (≤-step (tm-in-tag A′ t′ u′)) (ty-in-tel Δ ms (arr A′ t′ u′))
 ... | nothing = small-≤ (<⇒≤ (tel-in-tel Δ ms A)) (bodies-small k Δ)
 
+dropT-size : ∀ s Δ → sizeTel (dropT s Δ) ≤ sizeTel Δ
+dropT-size zero    Δ             = ≤-refl _
+dropT-size (suc s) ε             = ≤-refl _
+dropT-size (suc s) (Δ ▸[ ms ] A) = ≤-trans (dropT-size s Δ) (<⇒≤ (tel-in-tel Δ ms A))
+
+sel-small : ∀ b y Δ → Small (sizeTel Δ) (selBodies b y Δ)
+sel-small b y Δ = small-≤ (dropT-size (lamSkip b y Δ) Δ) (bodies-small (lamBodies b y Δ) (dropT (lamSkip b y Δ) Δ))
+
 ------------------------------------------------------------------------
 -- Subterms.
 
@@ -191,9 +200,9 @@ mutual
                            (<⇒≤ (<-≤ (sub-in-coh Θ (arr A t u) γ) q)) = refl
   adCN n m Γ (bnd b y Δ ts) p q
     rewrite adSubN n m Γ ts (<⇒≤ (<-≤ (sub-in-bnd b y Δ ts) p)) (<⇒≤ (<-≤ (sub-in-bnd b y Δ ts) q))
-          | adBodies n m Γ (bodiesOf (lamBodies b y Δ) Δ)
-              (small-≤ (<⇒≤ (<-≤ (tel-in-bnd b y Δ ts) p)) (bodies-small (lamBodies b y Δ) Δ))
-              (small-≤ (<⇒≤ (<-≤ (tel-in-bnd b y Δ ts) q)) (bodies-small (lamBodies b y Δ) Δ)) = refl
+          | adBodies n m Γ (selBodies b y Δ)
+              (small-≤ (<⇒≤ (<-≤ (tel-in-bnd b y Δ ts) p)) (sel-small b y Δ))
+              (small-≤ (<⇒≤ (<-≤ (tel-in-bnd b y Δ ts) q)) (sel-small b y Δ)) = refl
 
   -- components are smaller than sizeSub γ
   adSubN : ∀ n m Γ γ → sizeSub γ ≤ n → sizeSub γ ≤ m → judgeSubN n Γ γ ≡ judgeSubN m Γ γ

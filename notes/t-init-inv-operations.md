@@ -8,7 +8,7 @@
 
 - **For every n ≥ 1 this is false** when Δ has two `inv` operations of two inputs each. Counterexample: Δ = (X, d₁ : X × X → X `inv`, d₂ : X × X → X `inv`, x : ⊤ → X, y : A → X), with A a groupoid of type n. For n = 1 take A = S¹ × S¹: then π₂(μΔ) ≠ 0 (§1).
 - One `inv` operation with two inputs and one with a single input, g : X ≃ X, is no better: (d₁, g) and (d₁, d₂ := g ∘ d₁) are the same data.
-- **True, with proofs in §2,** in three cases:
+- **True, with proofs in §2,** in three cases, when X has no object mark (§5 treats marks on X, a second fault in the rule):
   1. n = 0, any number of `inv` operations of any arity;
   2. at most one `inv` operation, any arity, any n ≥ 0;
   3. every `inv` operation has source X, any number, any n ≥ 0.
@@ -85,6 +85,21 @@ So L(A) = colim_k (W × A)^{r^k}. This is a sequential colimit of finite powers 
 
 ## 4. Open
 
-1. An independent check of §1 and §2.
-2. The Agda repair in §3.
+1. An independent check of §1, §2 and §5.
+2. The Agda repairs in §3 and §5.
 3. Which signatures at n ≥ 1 with parameters that are not sets still work is not characterised beyond cases 2 and 3. Two operations with at least one of several inputs always fail for a general parameter, so nothing more can be added at the level of arities.
+
+## 5. A second fault: marks on X
+
+(T-init) exempts the entries that an object mark on X unfolds to, because the mark is a property. That covers the extra operations, but not the effect of the mark. When a parameter lacks the mark, μΔ is a localisation, and localisations do not preserve `trunc n`.
+
+- *Counterexample, `grpd_1`.* Δ = (X : ⋆^{grpd_1}, i : A → X), with A `trunc 1`. A may be any 1-category, and μΔ is its classifying space. For A the poset of proper non-empty subsets of a 4-element set, that is S², which is not `trunc 1`.
+- *`linv_p`, p ≥ 2.* The same A works. A has no non-identity cells above dimension 1, so inverting its 1-cells gives S² again.
+
+**Repair.** If X carries `grpd_k` with k ≤ n, or `linv_p`, every parameter must carry the same mark.
+- If k ≥ n + 1, `trunc n` already includes the mark, so it is no restriction on the initial model of the unmarked context.
+- If every parameter carries the mark, the unmarked initial model does too: the class is closed under coproducts, finite products and filtered colimits, and §2's three cases build L from these. So the marked and unmarked initial models agree, and §2 applies.
+
+At n = 0 nothing changes, since sets satisfy every mark. If X itself carries `trunc m`, (O-init) still gives `trunc m`.
+
+*Encodings.* kcheck accepted both bad cases and now rejects them (`checker/vignettes/30-t-init-inv-operations.ktt`, four more cases; all vignettes pass). `Kernel.agda`'s `tinitE` ignores the marks on X, so it has this fault too.

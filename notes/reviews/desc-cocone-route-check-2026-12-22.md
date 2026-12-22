@@ -119,6 +119,7 @@ The two values are ≈ after γ. But q matches I(p_{f₂}, 1) with I(p_{f₁}, f
 1. *Legs.* They are variables of W, so they never disappear. Their order is the reverse of the order of the 2-cells in w, the same for w and w′.
 2. *Interchangers.* Each I(p_f, X) stands directly after the block of legs of X. So equal reduced lists force the same division of the 2-cells that survive γ into blocks, for each f. No two factors that survive are exchanged.
 3. *The path.* So s is made of three kinds of moves: moving a whisker k in or out of an interchanger, splitting I(p_f, X ∗ Y) where γ(X) or γ(Y) is a unit, and moving an interchanger at a unit past another factor. Each is a coherence over its own scheme, which contains p_f and the cells moved, but **not the legs over the collapsed cells**. Putting units into that scheme leaves a pasting context, where HSS joins the move to the comparison made of u's.
+   *Moving past a leg p_a with γ(a) a unit* (raised by "Review the conservativity reduction proof"). Splitting I(p_f, X ∗ Y) does need such moves. In W the leg p_a is then an endo-cell, so the scheme must not name it as a leg. Take instead a disk variable y, with variable boundary, for the factor that is passed. The scheme consists of p_f, the argument θ and y, and units are put only into θ. This stays pasting, and the move is joined to the comparison made of u there. The substitution y ↦ p_a and the collapse of a come afterwards. [argued; to be read with the rest of step 3]
 
 Step 2 is **tested**, not proved: `tools/cone_value_factor_lists.py` runs over words on the line f₁ ; f₂ ; (α ∗ β) ; k₁ ; k₂, five ways of repeating variables, and every choice of units. At nesting depth 6 with at most one interchanger of an identity there are 2,478 values, and diagrams create 234,359 coincidences. Equal reduced lists always come from the same occurrences. Without the reduction this fails in 3,476 classes, of which the example is one. Step 3 is argued, and is the part to read most carefully.
 
@@ -153,6 +154,12 @@ Call b the *partner* of the extra factor, and the interval of top cells in X its
 If a node whiskers by a composite, its factor has several consecutive partners, and the count in step 4 is a count of their legs.
 
 **Consequence.** If the values of w ≈ w′ agree under γ, then factors matched by q have the same partner and the same surviving block. No two surviving factors are exchanged. This is step 2 of §4.3 for every n, given (N), and in dimension 2 it agrees with the script.
+
+**With the left-first convention (LF)** of spec §5.4.2 (PR 2392), assumed here. Its feasibility for every output of RC is being proved by "Settle what the surface may identify".
+- *It closes* the open point on the choice of Π in §4.3. Two heads for one composite list their legs in one order, so p_κ does not exchange two legs and no braid arises.
+- *It gives part of (N)*: the order of the factors that lie side by side. It should also make the whiskers of matched factors agree, which is the third item below.
+- *It does not give* the rest of (N), that a whiskering adds at most one extra factor, standing directly after its block. For this one has to say what the left-first order is on the words p_s ⊗ ρ of Cone(Q; c), since (LF) is stated on the pasting tree of Q.
+- *It does not bear on* step 3 of §4.3. The moves of s are not chosen cells. The move past a collapsed leg is handled there by a disk variable, with or without (LF).
 
 **What is left for (Red) in dimension ≥ 3:**
 - (N), from the recursion for P;

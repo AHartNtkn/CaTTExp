@@ -101,6 +101,11 @@ Kernel/SubNatural.v
 Kernel/SubResults.v
 Kernel/SubFuel.v
 Kernel/SubExamples.v
+Kernel/GAbs.v
+Kernel/GAbsNatural.v
+Kernel/GAbsResults.v
+Kernel/GAbsFuel.v
+Kernel/GAbsExamples.v
 Kernel/Embed.v
 Kernel/GlobeTensor.v
 Kernel/Names.v
@@ -113,9 +118,11 @@ Naturality/Glue.v
 Naturality/Cylinder.v
 Naturality/DimOne.v
 Naturality/GlueTest.v
+Naturality/Cells.v
 Naturality/Lid.v
 Naturality/Triangle.v
 Naturality/LidTwo.v
+Naturality/TopFillerCore.v
 Naturality/TopFiller.v
 Naturality/TopFillerTest.v
 Naturality/Named.v
@@ -128,6 +135,7 @@ Kernel/BrepPhiNatural.v
 Kernel/BrepPhiTyped.v
 Kernel/BrepPhiFuel.v
 Kernel/BrepPhiExamples.v
+Kernel/BrepPhiHigher.v
 Kernel/HookExamples.v
 Kernel/ObjectGrades.v
 Kernel/ObjectGradesExamples.v

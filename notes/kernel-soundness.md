@@ -1589,6 +1589,8 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 
 **Difference from the clock.** For (INV-clock), Part II §3 had to show that the new cancellation cells built by the clock also project to equivalences, via the strengthening in the base. Here the certificate marks every entry, so that step is immediate.
 
+**Scope (2026-12-22, `reviews/cyl-ind-attack-2026-12-22.md` §2).** The clock is not covered here but in Part II §3. If (CYL-ind) is added, projections πᵢ at ind evidence of a proof-relevant scheme need a line of their own, given here. *Projections at ind evidence* [sketch, from the review]: πᵢ(ind(A; e; δ′, c, q⃗)) is a new head, so by A3 it needs a cell in D joining it to a treated one. Apply (CYL-ind) to the telescope (a′, c, e′, q) at A := the cylinders from πᵢ(e) to πᵢ(e′), with base the identity cylinder. This turns the comparison q into an `inv` cylinder between the projections, clause by clause, each over the cylinders before it. So πᵢ(ind(e)) is joined to πᵢ(e) at the base, and the action of terms along c does the rest. Its displayed value is the transport of the displayed πᵢ(e) along these cells. For a cyclic scheme the later cylinders use the earlier ones literally, so the infinite family is compatible by construction. *Grammar condition:* certificate members stay `plain e` or `inst j σ`, and a corecursive instance may not occur inside the evidence of an ind's cylinder, or the displayed tower would be built from the conclusion (A1).
+
 **Inputs.** (i) For entailment certificates, closure of the certificate under the tower's entries, as in step 1. It holds by the certificate grammar, with syntactic membership. (ii) For fixE, the scheme's substitution clause, so that each projection is natural in the scheme's parameters and the unfolded terms live over one context. It holds: (fixE F ok j σ)[τ] = fixE F ok j (σ[τ]). (iii) Projections of a certificate are the recipe's cells (spec §3.9, (S-proj)). As separate heads they would have no displayed value for a proof-relevant scheme.
 
 **Status:** written and checked. Projections at (S-conj) evidence of a proof-relevant scheme are covered by `mark-schemes.md` §9.6 (argued, unchecked). If (i) fails for some certificate form, that form's conclusions get the Inv-tower reading instead, relative to the syntactic certificate as for the clock. The proof above still applies, provided its step 1 is replaced by Part II §3's strengthening.
@@ -2218,8 +2220,106 @@ The defect, found while encoding DESC in Rocq: Fib(X) was an infinite context, b
   - (e) G sends cocart evidence to fibrations, because the projections are interpreted.
   No row changes its argument.
 - *`cc` and `dist`* are properties. They are transported cellwise as `ps` is (§39.4 table), and their recursion runs through the cocart evidence.
-- *FULL-mark and unfolding* are unaffected: cocart evidence is unique up to contractible choice, and unfolding treats it like any scheme evidence.
+- *FULL-mark and unfolding* are unaffected. Unfolding treats cocart evidence like any scheme evidence, and FULL does not take proof-relevant schemes (F4). Mark transfer (d) for cocart rests on (S-conj) for former schemes, which needs the formers' action on `inv` cells, (Core) (F7).
+- *Check:* `reviews/fib-finite-form-check-2026-12-22.md` passes with F1–F9, all applied here and in spec §§3.9, 9.2 and 9.4, except the owed parts of F3 (the certificate theory for former templates, and the closure of grpd_1 under the comma and the cotensor) and F6 (pinning the mate citation).
 
-**Truncated objects.** For E and X `trunc n`, the hom maps above level n + 1 are maps between groupoids. They are covered by the groupoid certificate, so only finitely many levels carry content.
+**Truncated objects.** *Withdrawn* (F5): Hom_E(x, y) is a hom of [⟦D¹⟧, E], which is not a groupoid, so the hom maps above level n + 1 are not maps between groupoids. A fibrewise version is not needed, because the mark is already one finite premise.
 
 **Open.** An independent check, by "Review the Rocq port". Also: whether (S-∀-nat) is needed for `cc` and `dist`, which have ∀-clauses over generic `dist` cells. They are properties, so nat is trivial there.
+
+## 46. Tower-sourced `inv` in C: a counterexample to (S-conj), the rules it reaches, and the gluing case for (CYL-ind) [in-house, 2026-12-22, argument level, unchecked]
+
+Asked by the recheck of (CYL-ind) (`reviews/cyl-ind-recheck-2026-12-22.md` §3) and by the coordinator. Ledger E30.
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-46-check-2026-12-22.md`); corrections applied below.** §46.1 is correct. §46.2: every former that takes an `inv`-marked entry (INIT, BREP, FULL-uni, SUB-uni, marked limits and colimits) belongs in row (II), and (GB-cut) in row (I). What C models is the kernel without the tower sources. §46.3 holds with three repairs: the comparisons read as a primitive path, a comparison at every user scheme, and a row for ind under a binder.
+
+### 46.1 (S-conj) is unsound in C at tower evidence
+
+C is Loubaton's inductive (∞,ω)-categories (§22.2). ℰ is ORW's walking coinductive isomorphism (arXiv:2603.11005, Def. 5.14). Its tautological arrow f : 0 → 1 has a tower of inverse data (ℰ → ∗ is ∞-surjective, so the data lift against boundaries) and is not invertible in C (ORW Remark 5.15, by Lemma 5.10).
+
+*The main example: P := ps.* Suspend once, so that f has hom-dimension ≥ 1. 1_x is `ps`, and conj along the cylinder c below gives f `ps`. By Theorem 2.2′ that says x ⊗ f is invertible for every x, and for generic x that means f is. `ps` is not a tower, so there is no weaker reading to fall back on. So (S-conj) fails in C whatever is propagated.
+
+*The example at Inv, which shows that the flag is lost.*
+- Context: Γ := (E : ⋆, x, y : ⊤ → E, f : x → y P).
+- P is the proof-relevant user scheme of coinductive inverse data, which is cyclic: P(f) := ∃ g : y → x, ∃ η : 1_x → f ; g carrying P, ∃ ε : g ; f → 1_y carrying P.
+- The cyclic entailment certificate P ⊑ Inv gives f inv by cert(…). It has two templates, because P's η points the other way from Inv's r: the root t, with s = s′ = π_g(t), l := ε, r := the P-inverse of η; and the P-inverse π_g(t), with s = s′ = t, l := the P-inverse of η, r := ε. This is tower-sourced, and item (h) of §38.7 flags it.
+- c is the cylinder from 1_x to f: its sides are 1_x and f, and its filler is the unitor. Its cells are `inv` by can, by cert(…) and by (S-coh′).
+- (S-conj) gives f inv by conj(c; e_c, can).
+
+*Why this is false in C.* The evidence head is conj, which is not on §38.7's list of tower sources. So the conclusion is read as the kernel judgment `inv`, and spec §3.9 justifies conj by "in C, an `inv` cylinder is a path". Interpret Γ in C by E := ℰ, f := the tautological arrow, and P's evidence := ℰ's canonical tower. This interpretation exists, because P-marks are interpreted as P-towers (Theorem 9.5), in every model. Then the conclusion says that f is invertible, which is false in C. It is true if conj passes on the flag, since f does have a tower. So this example shows only that the flag is lost. The `ps` example above shows the failure that no flag repairs.
+
+*Conclusion.* (S-conj) is sound in C only when e_c uses no tower, and §3.9's scope sentence is wrong as stated. Item (h)'s flag does not propagate through conj, or through any evidence form that takes `inv` evidence as input. So (CYL-ind) without R1 is unsound in C for the same reason, and its soundness rests on the marked gluing alone, as for (S-conj) (§46.3).
+
+### 46.2 Every rule that reads `inv` as an equivalence in C, and whether tower evidence reaches it
+
+Tower evidence reaches every rule with an `inv` premise. (S-sub), inv-intro and the evidence forms do not track the source, and a variable marked `inv` can be instantiated by tower evidence.
+
+**(I) Rules whose conclusion is again `inv`.** These are (OP-inv), (INV-fac), (INV-obj), (DES-inv), dinv, inv-intro, (LIFT-inv) and (LAM-inv) at FULL (not at SUB, which is row (II)), (SUB-tail), can and rel. Also in row (I): (S-conj) at a P all of whose clause marks are Inv or schemes of the same kind, since P is then read as a tower throughout and §9.6's projections build the transported tower from cells that exist in C; and (GB-cut_{ρ,n}) at the five unmarked rows, where r : H → B is an equivalence that lifts towers (check §3). In C, a functor sends a tower to a tower, so the conclusion holds in C *as a tower*. These rules are sound in C exactly when their output inherits the flag. Without the flag, each one launders tower `inv` into kernel `inv`, as conj does in §46.1. (DES) itself is sound at tower evidence: its outputs are the tower's components, which exist in C as data. Its `inv` outputs inherit the flag.
+
+**(II) Rules that conclude an absolutely-read mark, or data in a sub-object.** These fail in C at tower input, whatever is propagated:
+
+| Rule | What it concludes | Failure in C at ℰ's arrow |
+|---|---|---|
+| (S-conj) at a P with an absolutely-read clause mark | P at the far end | §46.1 (`ps`) |
+| (CYL-ind), (S-∀-nat) | transport along c | c is not a path |
+| (INV⇒PS); (FULL-mark) with `ps by inv(e)` (row 48) | t ps | ps means "x ⊗ t is invertible for all x" (Theorem 2.2′); x ⊗ f is only a tower |
+| (SUB-cons) | a lift ē into Sub(L; π) with ē inv | the k-core contains only genuinely invertible cells, so there is no lift |
+| (GRPD-intro), (GRPD-intro-rel), (TRUNC-intro) | X grpd_k / trunc | X := ℰ, with inverse data from (DES) on tower evidence; ℰ is not a groupoid in C |
+| (MIX-intro), (target) | t mix | the same, at the square |
+| DESC₀ at a κ_v or a marked comparison that is `inv` by a tower; DESC_{k+1} at θ inv; (DESC-cc) | glue, or fillers | descent (GH, Loubaton) is for genuine equivalences |
+| (LOC-fib) ("up to inv cells") | a localisation that is a fibration | as for DESC |
+| **every former with an `inv`-marked entry in its input**: INIT recursion and BREP's legs at (f : x → x)^inv, marked limits and colimits, localisations | the recursor | Y := ℰ with 0 and 1 identified, f the image of u. μΔ is Bℤ, and a map Bℤ → Y sends the generator to an invertible loop, i.e. 1ₓ, which is not joined to f (no tower joins them: Y's completion is Bℤ) |
+| (FULL-uni) at c(p) := p `inv` | a lift of the point f into Full(Hom_Y(x, x); p inv) | a lift is an invertible loop joined to f |
+| (SUB-uni) at the profile `inv`; (LIFT-inv)/(LAM-inv) at SUB | a lift of Bℕ → Y (given by f) into the core | the core of Y at x is a point |
+| (GB-cut) at (×-out) and marked evaluation, when b's `mix` came from (MIX-intro) or (INV⇒PS) at a tower | the cut | the failure belongs to those two rules |
+
+Rules that take *grpd_k* as premise, such as (OBJ-k), (OBJ-seg) and (G-abs), are consumers. They are affected only through a grpd_k concluded by a row (II) rule.
+
+**(III) No `inv` premise:** (COH-inv), (T-fill), (T-inv), (T-ctr), (U-⊔), (U-∅), (A1), (C1′), (a′), (T-loc), and BREP-β and the INIT rows at signatures with no `inv`-marked entries.
+
+**BREP at an `inv`-marked entry of Θ.** Row (II), by the INIT row of the table (the legs). The separate question of BREP-cone between two given models with tower components is open, and not needed: it arises only with tower sources, where C is not used as a model.
+
+**What C still models.** *Corrected:* C models the kernel without the tower sources (INV-clock, cyclic certificates into Inv). "Every row-(II) rule restricted to tower-free evidence" is not closed under substitution, since an `inv` variable may be filled by a tower. The full kernel, with tower evidence reaching row (II), is modelled only by the marked gluing over C, in which every `inv` cell, tower-sourced included, is displayed as an equivalence (§39.6), and by D, where Lemma T ⇒ holds. So "C as a model" in the earlier soundness claims means one of two things: the restricted kernel, or the 𝒱-base of the gluing. Spec §3.9's scope sentence for (S-conj) is corrected accordingly.
+
+### 46.3 The gluing case for (CYL-ind): ind(d) at c is the transport of d, tower-sourced c included
+
+Gl is the pseudo comma 𝒱 ↓ 𝓛N, with 𝒱 = C (§23), read with the marked realization of Part I, in which every cell of D is realized as an equivalence. D includes the tower-sourced cells, by (h1).
+
+1. *Every cell of c is an equivalence of Gl.* Its syntactic component lies in D, so the marked realization makes 𝓛N(c) an equivalence. Its displayed component is an equivalence by §39.6 (and by Part II §3 of the marked-gluing answer for the clock), relative to the right map s, which every interpretation of a type satisfies. A cell of a pseudo comma is invertible when both components are.
+2. *The glued E_δ is contractible.* Both components are based path spaces of cores: the syntactic one in the marked realization, and the displayed one in C. A pseudo comma of contractible objects over a contractible object is contractible. Three points (check R1, R2):
+   - *Comparisons as a primitive path (R1).* The adopted rule has a primitive judgment e ≈_c e′. On the displayed side, q is read as a path over c between displayed towers, so (e′, q) ranges over a based path space. On the syntactic side, a closed point (δ′, c, q) is joined to (δ, 1, refl) by (CYL-ind) itself, at A := the cylinders from (δ, 1, refl) to (δ′, c, q) with d := 1. That is a derivation in the syntax, so it is not circular, and the same argument one level up gives contractibility.
+   - *Every user scheme is compared (R2).* Without a comparison at a property-certified user scheme, E_δ is contractible on the displayed side only if the scheme is a property there, and a certificate that rests on the coinductive reading does not give that (`reviews/cyl-ind-attack-2026-12-22.md` §1). So step 2 needs the comparison at every user scheme, property-certified ones included. The built-in marks are fine. This is a change to draft §5.1, owned by S66.
+   - *Object entries.* A point is a closed object Z′ with an `inv` map from Z, and contractibility there is the univalence of the gluing at objects. It holds, because triples are taken over a univalent base.
+3. *The glued A is a family over the glued E_δ.* Its formers are interpreted in Gl functorially on cores, or unique up to contractible choice. This is §44.3's criterion, which Gl's formers meet because they are chosen by lifting along the comma projection (§32.3). Its marks satisfy transfer (d) along D-cells. For `grpd_k`, `trunc` and `linv` this is Lemma Tr along any D-cell (§39.4). For `inv` it is item (h). For `ps` and user schemes it is the §39.4 table. Gap marks and the bare atom are excluded by the scan.
+4. *ind(d) is the transport.* Gl interprets ind(A; d; δ′, c) as the pair: the syntactic term, and the transport of d's displayed part along c's displayed part. The criterion of A §1 asks that s of the displayed part agree with 𝓛N of the syntactic part. Both are sections of the family 𝓛N(A) over the contractible 𝓛N(E_δ), and both have the value 𝓛N(d) at the centre, up to 𝓛N(comp). Sections of a family over a contractible base with a fixed value at the centre form a contractible space. So the two agree, up to contractible choice, and comp is displayed as the transport along the constant path. This is "choose the universal one" (A §1) for a head whose universal property is the contractibility of E_δ. It needs p ↦ 𝓛N(ind(d)[p]) to be a *section*, natural along the paths of E_δ. That is step 5 at J = a simplex of equivalences.
+5. *ind under a binder (R3)* [sketch, from the check; second reading by "Review the Rocq port"]. A term ind(…) may occur in the body of a BREP, and then Theorem R needs its value at diagrams of models, whose legs are arbitrary strong maps.
+   - For a diagram shape J, the translated cylinder c^J has `inv` cells at every vertex and `inv` transitions, so it is an equivalence of J-diagrams.
+   - Based path spaces in a category of diagrams are contractible for every J, since equivalences of diagrams are detected at the vertices. So steps 2–4 apply in Gl^J, relative to prescribed end faces.
+   - On the syntactic side, take ind at the apex. For a leg λ, the square between λ applied to ind at the apex and ind at the end is ind again, over the apex telescope, with base d's own square. The leg sends the apex cylinder to the end cylinder, so the type is well formed, and the square is `inv` by the mark clause.
+   (S-conj) needs no such row, because §32.3 (B2) translates conj componentwise.
+
+*Where a failure was looked for.*
+- (i) A displayed cell over a tower-sourced cell that is not an equivalence. Excluded by §39.6, but only for objects in the right class. An object of Gl that is not the interpretation of a type is never a fibre of A, so it does not arise.
+- (ii) A mark in A whose transfer (d) fails along a tower cell. The table of §39.4 gives (d) along every D-cell for every mark except the gap marks, which the scan excludes.
+- (iii) The 𝒱-component alone. ⟦c⟧ in C's standard interpretation is not a path, which is §46.1, but Gl never uses that interpretation.
+- (iv) Q-evidence at the far end that is not compared. Excluded by the primitive comparison e ≈_c e′ (R1), at every user scheme (R2).
+- (v) Lax cylinders. Excluded by the rule.
+
+I found no case where the ind case fails and (S-conj)'s case holds: (S-conj) is the instance A := the evidence of P, by the same steps. The check agrees. **The decision of `s-forall-nat-draft.md` §5 stands, given R2 at user property schemes.**
+
+*Status.* Checked with R1–R3, which are applied here (`reviews/kernel-soundness-46-check-2026-12-22.md`). Step 5 and the §39.6 line on projections at ind evidence are sketches, and "Review the Rocq port" second-reads them. It rests on §39.6 and Part II §3 (checked), on Part I's marked realization, and on the criterion of §44.3.
+
+### 46.4 Naturality on invertible changes: BREP with an open body, and ∀-clauses [in-house, 2026-12-22, argument level, unchecked]
+
+This is what step 3 of §46.3 uses, namely (Core) at the two cases the coordinator named and at the residue of the second reading (`reviews/cyl-ind-check-2026-12-22.md` §11 item 2).
+
+- **BREP with an open body.** Let c be the body over Γ, Δ, and let d be an invertible change of Γ's parameters, whose cells may be tower-sourced in the gluing.
+  - By the induction hypothesis of (Core), ⟦c⟧ is natural on cores along d: it is a section of the body family over the glued E_δ.
+  - Λ_Δ c is the solution of the problem "a model map out of μΔ whose cone is ⟦c⟧", and that solution is unique up to contractible choice (§9 (i), BREP-cone).
+  - A family of problems over E_δ, each with a contractible space of solutions, has a section, unique up to contractible choice. So Λ_Δ c moves along d, and its value at the centre is the given one.
+  - The coherence of the moved cone with BREP-β is the same uniqueness one level up. Theorem R supplies it, and Theorem R is a sketch, checked twice (§21). So this case has that status.
+  - Tower-sourced d adds nothing: in Gl, d is an equivalence (§46.3 step 1), and the argument uses only that.
+- **∀-clauses.** A neutral ∀-instance inst(e, δ) in A is interpreted by the natural section φ (`mark-schemes.md` Theorem 9.5′ items 3′ and 8a). So it is natural on cores by the reading itself, and no further argument is needed. A computed instance is natural by its recipe, with can joining the two (item 9). Parameter-free mark clauses, such as cocart's, are single instances, where natural and product readings agree.
+- **Residue of the second reading.** The second reading reduced the gluing step to "A's transport is given by a term over Γ, E_δ". What was left were neutral ∀-instances and formers whose action term is not written. Semantically, neutral ∀-instances are the previous bullet. A former whose action term is not written is covered by (Core) through its interpretation, (a) or (b) of §44.3. That is what soundness needs. The syntactic action term is Lemma 2's output and is not used by the soundness proof.
+
+*Open:* Theorem R's status (sketch) bounds the BREP case. Everything else here rests on checked rows.

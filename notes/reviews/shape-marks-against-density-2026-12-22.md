@@ -2,6 +2,8 @@
 
 *2026-12-22, ledger S64(c⁗)(ix). By "Check the strict inner interchange proof". Follows `pushout-lemma-and-density-2-2026-12-22.md` §5. By hand, argument level, not checked by a second reader. J, W, (EF), (SEG), Lemma D⁺ as in `k-core-by-homs.md`; items 1–8 as in r6.*
 
+> **Checked 2026-12-22 (`density-susp-posets-2026-12-22.md`).** §§2–6 hold; the fullness step of §6 gets a repair there. For Q a finite poset, items 7 and 8 already make the base changes of §6 preserve pseudo colimits, so only the right adjoint is an assumption.
+
 ## Verdict
 
 1. **Marks on D² alone are excluded** (§2).
@@ -73,10 +75,28 @@ Let T be s → p → t, s → p′ → t with a 2-cell α between the composites
 - *(CF-1).* A pseudo cylinder in B starting under a new mark cannot move s, by naturality at the two composites, and t is already at 1. It may move p and p′ from 0 to 1. The result is again a new mark.
 - So E⁺ is a fibration with the fibres of E, and E ≃ E⁺ by Lemma D⁺. If the map with p = p′ = y was not marked in E, this is a contradiction.
 
-**A lead for a proof of (SUSP) at Q = I.** E⁺ is the largest sub-object of A ↓ A that has the fibres of M ↓ A, among the marks considered. In general let N ⊆ A ↓ A be the largest sub-object whose fibre over t is that of M ↓ A. It exists in every structure, by the relative cone X^◁ of `k-core-by-homs.md` §3. It contains the identity section A, and it is full in A ↓ A. **If N, or a sub-object of it that contains A and M ↓ A, is a fibration, then M ≃ A.** N itself is not closed under pushing along pseudo arrows: a map Z → N can cross over a constant arrow q with a non-constant arrow Z → Q / q. One has to cut N down by the condition that all pushes stay in it. For this, base change along an arrow I → A needs a right adjoint. That is plausible for A = D², and doubtful when Q has non-trivial retracts. I have not carried it out.
+**A lead for a proof of (SUSP) at Q = I.** E⁺ is the largest sub-object of A ↓ A that has the fibres of M ↓ A, among the marks considered. In general let N ⊆ A ↓ A be the largest sub-object whose fibre over t is that of M ↓ A. It exists in every structure, by the relative cone X^◁ of `k-core-by-homs.md` §3. It contains the identity section A, and it is full in A ↓ A. **If N, or a sub-object of it that contains A and M ↓ A, is a fibration, then M ≃ A.** N itself is not closed under pushing along pseudo arrows: a map Z → N can cross over a constant arrow q with a non-constant arrow Z → Q / q. §6 cuts it down, at the price of one hypothesis.
 
-## 6. Open items
+## 6. (SUSP) follows from one exponentiability hypothesis [sketch]
+
+Let A, Q and M = ΣQ be as in §4. Put G := Core(Q), and let e : G^▷ → A send the points of G to s, the cone point to t, and the arrow at q to q.
+
+> **Proposition.** If base change along e has a right adjoint on maps into A, then M ≃ A, for every Q.
+
+*Proof.* Let N₂ ⊆ N be the sub-object of A ↓ A through which Z → A ↓ A factors exactly when it factors through N and the source map of Z ×_A G^▷ lifts to M. Here Z → A is the target coordinate, and the hypothesis provides N₂.
+- *It contains A.* For the identity section, Z ×_A G^▷ is G^▷, an (∞,1)-object, so its map to A lifts to M.
+- *It contains M ↓ A*, whose source coordinate is in M. Its fibres are those of M ↓ A, since N has them.
+- *(CF-1).* Let Z → N₂ and push along a pseudo cylinder in A. Z splits into Z₀ (stays over s), Z_m (moves from s to t along points of G) and Z₁ (stays over t). Since the cylinder is pseudo, the arrows from Z_m to Z₁ lie over constant arrows q. So Z_m ∪ Z₁ maps to Z ×_A G^▷, and its source coordinate lifts to M. This is the condition for N. The second condition for the result holds as well: its base change along e maps to that of Z, with the same source coordinate.
+- *(CF-hom), (CF-wh).* N₂ is taken to be full in A ↓ A. For N this holds as for J^◁ → W^◁. For the second condition it holds because M → A is fully faithful and right adjoints preserve this.
+
+So M ↓ A → N₂ is a preserving map of fibrations with equal fibres. By Lemma D⁺ it is an equivalence. The identity section A → N₂ ≃ M ↓ A then gives a section of the mono M → A. ∎
+
+**Status of the hypothesis.** Items 1–8 give base change that preserves colimits only along fibrations, and e is not one. So this is not a proof from items 1–8. The hypothesis is also not a safe axiom for all A: it fails in the ambient when Q has a non-trivial retract, i : q → q′ and r : q′ → q with r i = 1. Two composable 2-cells over i and r have a composite over 1_q, which the base changes of the two pieces do not contain. For Q = I there is no such retract. I expect the hypothesis to hold there in the ambient, but have not proved it.
+
+**What it says about countermodels at (SUSP).** In one, base change along e : G^▷ → A has no right adjoint.
+
+## 7. Open items
 
 1. Density for W with non-invertible 2-cells: "Verify coherence for homwise Steiner diagrams". §4 is an entry point.
-2. The lead of §5, a proof of (SUSP) at Q = I: this thread, next.
-3. A second reading of §§2–5: coordinator to assign.
+2. (SUSP) without the hypothesis of §6, or a structure where it fails: with density, "Verify coherence for homwise Steiner diagrams". For the researchers it belongs in r6's lead question as a known reduction, once checked: "Get the groupoid core by comprehension".
+3. A second reading of §§2–6: coordinator to assign.

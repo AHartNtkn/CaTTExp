@@ -1,6 +1,6 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Syntax Kernel.Rules DesHeads GrayMarks Kernel.Brep Kernel.Cones
-  Naturality.Cylinder Naturality.DimOne.
+  PastingCheck Naturality.Cylinder Naturality.DimOne Naturality.TopFillerCore.
 Import ListNotations.
 
 (* BREP at a general cone target Φ = (Θ, θ) (spec 09 §9.3, BREP-form,
@@ -28,10 +28,19 @@ Import ListNotations.
    none, so a ∀ whose Θ has marks has no legs. Every rule is a
    Brep.plain_rule, whose last premise is that the result is well formed.
 
-   β (BREP-β) and Λ on cells are here for Θ of dimension at most 1, as
-   cylinders of the cone context (below). Not here yet: both for higher Θ,
-   Λ on cells' comparison Λα ▹ π ⇛ α (a cylinder of a cylinder), Λ on cells
-   at higher levels (W ⊗ Dᵏ), Φ(h), the cells u and w. (LAM-inv) at a general
+   β (BREP-β) is here for every Θ of dimension at most 1, and for higher Θ
+   that is a pasting context whose cylinder needs no filler that
+   TopFillerCore.v builds from an opposite (checked: the 2-cell, and two
+   2-cells composable either way; not D³, whose top cylinder entry is junk,
+   so β is refused there, BrepPhiHigher.v); its index is d_sub qs (Λ's index), where qs are
+   the boundary corrections of the precomposite at the entries of dimension
+   ≥ 2 (empty for dimension ≤ 1). Λ on cells is here for Θ of dimension at
+   most 1, with index d_sub qs (its index) and qs empty; above that the rule
+   would be the same, but there is no test yet. Both are cylinders of the cone
+   context (below). Not here yet: Λ on cells for higher Θ, β for higher Θ
+   that is not pasting (composite boundaries or loops, where a datum is not
+   fixed by its chains), Λ on cells' comparison Λα ▹ π ⇛ α (a cylinder of a
+   cylinder), Λ on cells at higher levels (W ⊗ Dᵏ), Φ(h), the cells u and w. (LAM-inv) at a general
    Φ is not here: Λ on cells is never `inv` (it is not a lift, since α is a
    has_sub and lifts read only has_item premises). ⊤ = ∀ at E = Θ = [] is `top_tm` below, with `to_top_tm`. *)
 
@@ -133,18 +142,22 @@ Definition phi_decl q (E : Ctx K) ms (Θ : Ctx K) (θ : Sub K) (fs : fillers) :=
 (* β at a general Φ (BREP-β): the cell of cones π ∘ Λc ⇛ c, one component
    per entry of Θ, as the cylinder of Cone(Θ; c) with the components selected
    and Θ and the apex fixed (Naturality/Cylinder.v). The minus end is the
-   precomposite of the universal cone with Λc, whose arrow components are
-   (Λc ∗₀ π_t) ∗₁ assoc. This needs the cylinders of the cone's whiskers
-   (Naturality/DimOne.v's k1, dimension 1) and the rebracketing coherences, so
-   it is stated for Θ of dimension at most 1 (objects and arrows, so no
-   composite boundaries); higher Θ is open (ledger S86, R3 part). *)
+   precomposite of the universal cone with Λc. Its component at an object t is
+   Λc ∗₀ π_t, at an arrow (Λc ∗₀ π_t) ∗₁ assoc. For Θ of dimension at most 1
+   the cylinder's fillers are Naturality/DimOne.v's k1. For higher Θ they are
+   Naturality/TopFillerCore.v's family (with no opposites, so a filler that
+   needs one is junk and the rule refuses), and the components of the
+   precomposite at entries of dimension ≥ 2 are boundary corrections, found by
+   relative coherence (spec §5.4.2), which come from the index (hi_ok below). *)
 Definition low_dim (Θ : Ctx K) : bool :=
   forallb (fun A => match A with star => true | arr star (var _) (var _) => true | _ => false end)
     (ctx_list Θ).
 
 Definition sel_cone (n : nat) : Sel := repeat false (S n) ++ repeat true n.
+Definition beta_filler (Θ : Ctx K) : filler (K:=K) :=
+  if low_dim Θ then k1 else top_filler eqbK (fun _ => junk) (S (S (len Θ))).
 Definition beta_cyl (fs : fillers) (Θ : Ctx K) : Ctx K :=
-  cyl_ctx k1 (cone_ctx eqbK fs Θ) (sel_cone (len Θ)).
+  cyl_ctx (beta_filler Θ) (cone_ctx eqbK fs Θ) (sel_cone (len Θ)).
 Definition cyl_entry fs Θ k : Ty K := match lookup (beta_cyl fs Θ) k with Some T => T | None => star end.
 
 (* (g1 ∗ g2) ∗ g3 ⇐ g1 ∗ (g2 ∗ g3), over (0, 1, g1, 3, g2, 5, g3) *)
@@ -160,13 +173,64 @@ Definition assoc_ty : Ty K :=
 
 Definition subs_of (ts : list (Tm K)) : Sub K := sub_of_list ts sub_empty.
 
+(* Entries of dimension ≥ 2, whose precomposite components are data. *)
+Definition is_hi (A : Ty K) : bool := match A with arr (arr _ _ _) _ _ => true | _ => false end.
+Definition hi_index (Θ : Ctx K) (t : nat) : nat := length (filter is_hi (firstn t (ctx_list Θ))).
+
+(* The precomposite over PC(Θ) (Kernel/Cones.v's precomp_ctx: Θ, c at n, p_t
+   at n+1+t, c′ at 2n+1, f : c′ → c at 2n+2), component t of positive
+   dimension: (f ∗₀ p_t) ∗₁ assoc at an arrow, the next datum otherwise. *)
+Definition pc_comp (fs : fillers) (Θ : Ctx K) (qs : list (Tm K)) (t : nat) : Tm K :=
+  let n := len Θ in
+  let C := precomp_ctx eqbK fs Θ in
+  match lookup Θ t with
+  | Some (arr star (var x) (var y)) =>
+      let a1 := whisker 0 1 (ty_of C (var (2 * n + 2))) (var (2 * n + 2)) (ty_of C (var (n + 1 + t))) (var (n + 1 + t)) in
+      let a2 := coh assoc_ctx assoc_ty
+        (subs_of [var (2 * n + 1); var n; var (2 * n + 2); var x; var (n + 1 + x); var y; var t]) in
+      whisker 1 0 (ty_of empty a1) a1 (ty_of empty a2) a2
+  | _ => nth (hi_index Θ t) qs (var 0)
+  end.
+Definition pc_list fs Θ qs : list (Tm K) :=
+  map (pc_comp fs Θ qs) (filter (fun t => match lookup Θ t with Some (arr _ _ _) => true | _ => false end)
+    (seq 0 (len Θ))).
+
+(* A datum q_t must be a correction of f ∗₀ p_t: the only variable of its
+   dimension in it is p_t. Then, Θ being a pasting context, its strict image
+   in the free category on PC(Θ) is fixed by its type: PC(Θ) is Cone(Θ; c),
+   the join of a point with Θ, with D¹ (c′ → c) glued at c; that is a closed
+   subcomplex of the join D¹ ⋆ Θ, so strong Steiner, where a cell is fixed by
+   its chains and its boundary. The top chain of a pure datum is k·p_t, and
+   its boundary forces k = 1. So any two such data are joined by relative
+   coherence (spec §5.1). Without the condition, a component could be a
+   composite of other components with the same type: one dimension down,
+   q_f ∗₁ (q_x ∗₀ α) has the type of q_g; for Θ = D³ with γ : α ⇛ α′, a
+   composite of q_α with q_x ∗₀ γ would stand in for q_α′. *)
+Definition corrects (fs : fillers) (Θ : Ctx K) (q : Tm K) (t : nat) : bool :=
+  let n := len Θ in
+  let C := precomp_ctx eqbK fs Θ in
+  let d := match lookup C (n + 1 + t) with Some A => dim K A | None => 0 end in
+  existsb (Nat.eqb (n + 1 + t)) (fv_tm K q) &&
+  forallb (fun i => negb (Nat.eqb (match lookup C i with Some A => dim K A | None => 0 end) d) || Nat.eqb i (n + 1 + t))
+    (fv_tm K q).
+Definition hi_ok (fs : fillers) (Θ : Ctx K) (qs : list (Tm K)) : bool :=
+  if low_dim Θ then Nat.eqb (length qs) 0
+  else check_pasting eqbK Θ && Nat.eqb (length qs) (length (filter is_hi (ctx_list Θ))) &&
+       pure_ctx (precomp_ctx eqbK fs Θ) && pure_sub (precomp_sub eqbK fs Θ (pc_list fs Θ qs)) &&
+       forallb (fun t => if is_hi (match lookup Θ t with Some A => A | None => star end)
+                         then corrects fs Θ (nth (hi_index Θ t) qs (var 0)) t else true) (seq 0 (len Θ)).
+(* For higher Θ, the premise that the corrections make a cone over PC(Θ). *)
+Definition pc_premise (fs : fillers) (Θ : Ctx K) (qs : list (Tm K)) : list (premise K) :=
+  if low_dim Θ then []
+  else [has_sub (precomp_ctx eqbK fs Θ) [] (precomp_sub eqbK fs Θ (pc_list fs Θ qs)) (cone_ctx eqbK fs Θ) []].
+
 (* β is computed as a template over variables, then substituted: levels
    0..n−1 are θ', n is W, n+1 is U, n+2 is L : W → U, n+3+t the leg π_t,
    2n+3+t the component c_t of the given cone, 3n+3+t the cell of
    component t. The template has no former (a computed check), so that
    unfolding acts on the substitution only. *)
 Section Template.
-Context (fs : fillers (K:=K)) (Θ : Ctx K).
+Context (fs : fillers (K:=K)) (Θ : Ctx K) (qs : list (Tm K)).
 Local Notation n := (len Θ).
 
 Definition t_legty (t : nat) : Ty K :=
@@ -183,6 +247,9 @@ Definition t_minus_at (l t : nat) : Tm K :=
       let a1 := whisker 0 1 TL L (t_legty t) (leg t) in
       let a2 := coh assoc_ctx assoc_ty (subs_of [var n; var (n + 1); L; var x; leg x; var y; var t]) in
       whisker 1 0 (ty_of empty a1) a1 (ty_of empty a2) a2
+  | Some (arr (arr _ _ _) _ _) =>
+      subst_tm K (nth (hi_index Θ t) qs (var 0))
+        (subs_of (map var (seq 0 n) ++ [var (n + 1)] ++ map (fun t' => var (n + 3 + t')) (seq 0 n) ++ [var n; L]))
   | _ => whisker 0 0 TL L (t_legty t) (leg t)
   end.
 
@@ -216,14 +283,14 @@ Fixpoint beta_ext_from (cell : nat -> Ty K) n (args : list (Tm K) -> Sub K) (D :
       let ups := map (fun t' => var (len D - t + t')) (seq 0 n) in
       beta_ext_from cell n args (extend D (subst_ty (cell t) (args ups))) (S t) fuel'
   end.
-Definition beta_ext fs Θ args D m := beta_ext_from (t_cell fs Θ) (len Θ) args D 0 m.
+Definition beta_ext fs Θ qs args D m := beta_ext_from (t_cell fs Θ qs) (len Θ) args D 0 m.
 
 (* The first j of n heads, padded: entries at or after j are never read by
    the types that use the list, and leaving them out keeps every premise
    within the head's rank (Kernel/Fuel.v). *)
 Definition upto (j : nat) (f : nat -> Tm K) (n : nat) : list (Tm K) :=
   map (fun t => if Nat.ltb t j then f t else var 0) (seq 0 n).
-Definition cell_ext fs Θ args D := beta_ext_from (t_cell2 fs Θ) (len Θ) args D 0 (len Θ).
+Definition cell_ext fs Θ qs args D := beta_ext_from (t_cell2 fs Θ qs) (len Θ) args D 0 (len Θ).
 
 (* Λ on cells: θs, W, U, f, the legs, n unused slots, the cells, g *)
 Definition lam_cell_args (θs : list (Tm K)) (W U f g : Tm K) (legs ups : list (Tm K)) : Sub K :=
@@ -278,9 +345,10 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
       end
   (* Λ on cells. The name's g_j must be len Θ (checked), so that its rank, a
      function of the name, exceeds every leg's (Kernel/BrepPhiFuel.v). *)
-  | g_lam_cell, d_ctx P ns (d_ctx E ms (d_ctx Θ _ (d_sub θ (d_sub v (d_tm W (d_tm f (d_tm g (d_sub a fsd)))))))) =>
+  | g_lam_cell, d_sub qsd (d_ctx P ns (d_ctx E ms (d_ctx Θ _ (d_sub θ (d_sub v (d_tm W (d_tm f (d_tm g (d_sub a fsd))))))))) =>
       match read_fillers fsd with
       | Some fs =>
+          let qs := sub_terms qsd in
           let n := len Θ in
           let D := instantiate P q v E in
           let ds := ns ++ shift_marks p q ms in
@@ -288,33 +356,36 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
           let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) v in
           let legs := upto n (fun t => leg_phi E ms Θ θ fsd q t md) n in
           let args := lam_cell_args (sub_terms (compose K θ md)) W U f g legs in
-          if phi_decl q E ms Θ θ fs && low_dim Θ && t_pure2 fs Θ && Nat.eqb p (len P)
+          if phi_decl q E ms Θ θ fs && low_dim Θ && hi_ok fs Θ qs && pure_sub qsd && t_pure2 fs Θ qs && Nat.eqb p (len P)
              && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K a) n && Nat.eqb j n then
             Some (plain_rule p P ns (arr (arr star W U) f g)
-                    [has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;
-                     has_item P ns 1 (arr star W U) [] false; has_item P ns 2 (arr star W U) [] false;
-                     has_sub D ds (sub_of_list (sub_terms a) (id_sub_n K (len D))) (cell_ext fs Θ args D) []]
+                    ([has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;
+                     has_item P ns 1 (arr star W U) [] false; has_item P ns 2 (arr star W U) [] false]
+                     ++ pc_premise fs Θ qs ++
+                     [has_sub D ds (sub_of_list (sub_terms a) (id_sub_n K (len D))) (cell_ext fs Θ qs args D) []])
                     no_verdict false)
           else None
       | None => None
       end
-  | g_beta, d_ctx P ns (d_ctx E ms (d_ctx Θ _ (d_sub θ (d_sub v (d_tm W (d_sub c fsd)))))) =>
+  | g_beta, d_sub qsd (d_ctx P ns (d_ctx E ms (d_ctx Θ ms0 (d_sub θ (d_sub v (d_tm W (d_sub c fsd))))))) =>
       match read_fillers fsd with
       | Some fs =>
+          let qs := sub_terms qsd in
+          let ixL := d_ctx P ns (d_ctx E ms (d_ctx Θ ms0 (d_sub θ (d_sub v (d_tm W (d_sub c fsd)))))) in
           let n := len Θ in
           let D := instantiate P q v E in
           let ds := ns ++ shift_marks p q ms in
           let md := model P q v E in
           let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) v in
-          let L := former (phi (mk_phi g_lam p q 0)) ix (id_sub_n K p) in
+          let L := former (phi (mk_phi g_lam p q 0)) ixL (id_sub_n K p) in
           let legs := upto (S j) (fun t => leg_phi E ms Θ θ fsd q t md) n in
           let args := beta_args (sub_terms (compose K θ md)) W U L legs (sub_terms c) in
           let βs := upto j (fun t => former (phi (mk_phi g_beta p q t)) ix (id_sub_n K (len D))) n in
-          if phi_decl q E ms Θ θ fs && low_dim Θ && t_pure fs Θ && Nat.ltb j n && Nat.eqb p (len P)
+          if phi_decl q E ms Θ θ fs && hi_ok fs Θ qs && pure_sub qsd && t_pure fs Θ qs && Nat.ltb j n && Nat.eqb p (len P)
              && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K c) n then
-            Some (plain_rule p D ds (subst_ty (t_cell fs Θ j) (args βs))
-                    [has_ctx P ns; has_tm P ns L (arr star W U) [];
-                     has_ctx (beta_ext fs Θ args D (S j)) ds] inv_verdict false)
+            Some (plain_rule p D ds (subst_ty (t_cell fs Θ qs j) (args βs))
+                    ([has_ctx P ns; has_tm P ns L (arr star W U) []] ++ pc_premise fs Θ qs ++
+                     [has_ctx (beta_ext fs Θ qs args D (S j)) ds]) inv_verdict false)
           else None
       | None => None
       end

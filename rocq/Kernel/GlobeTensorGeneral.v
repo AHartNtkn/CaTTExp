@@ -67,7 +67,11 @@ Proof.
   - cbn [disk_ty]. pose proof (bottom_disk_ty (S j)) as bt. cbn [disk_ty bottom] in bt.
     remember (disk_ty (K:=K) (S j)) as B eqn:HB. destruct B as [|B' t u].
     + cbn [disk_ty] in HB. discriminate.
-    + cbn [bottom] in bt |- *. rewrite bt, source_zero. unfold unbased. now rewrite at_base_one.
+    + destruct j as [|j].
+      * cbn [disk_ty] in HB. injection HB as -> -> ->. cbn -[at_base source_ok cell_companion_ok]. rewrite at_base_one. exact source_zero.
+      * cbn [disk_ty] in HB. injection HB as eB' -> ->. destruct B' as [|B'' t' u'].
+        -- destruct j; discriminate eB'.
+        -- cbn [bottom] in bt |- *. rewrite bt, source_zero. unfold unbased. now rewrite at_base_one.
 Qed.
 
 Lemma entries_disk m : entries_ok eqk 1 E [] (disk (K:=K) m) = true.

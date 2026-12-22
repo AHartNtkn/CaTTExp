@@ -58,6 +58,12 @@ Let C : γ ⇒ γ′ be the `inv` cylinder, with c_x : γ(x) ≃ γ′(x). For a
 - **D2 (step 3).** Passing from γ to γ′ is not a substitution at the end Γ × {1}, because the fibrations E_x move as well. The definition of e_C is the one in §2.
 - **D3 (step 4).** θ : R_μ(s_C⁻ˡ* glue(e)) ≅ e_C needs components at the variables and at the b_v. At x it is the β of s_C at the leg x with gp(e)'s comparison. At v it is the β at the cocone cell over v, which is one head for each generator, with C_v. It restricts to the boundary because that head does. So θ is a cell of Desc^μ. The rest of steps 4 and 5 holds: θ is `inv`, so DESC₁ applies at every μ, and v is `inv` by (LIFT-inv).
 
+## Correction after the second check
+
+A second independent check (`desc-change-of-gamma-check-2026-12-22.md`) was written at the same time.
+- **Its K1 is right, and this review missed it.** The colimit is μ(Cocone(Γ; X)[γ]) (spec ch. 6), so γ and Γ sit in BREP's bound context Δ, not in its cone target. Step 1 of §4.9 needs K1's argument (INIT-J2 on model morphisms out of the colimit), not §3.5. For the same reason "The change of Γ rests on §4.8" above holds only for the choice of σ and the lids. The colimit part rests on K1. §§1–2 here do not depend on this: they use only that s_C is an equivalence that commutes with the legs up to `inv` cells, which K1 supplies.
+- **On K2 the two agree in the conclusion.** K2 says that ε′ and τ′_ℓ are lifts with comparisons. That needs steps 2 and 3 of Proposition BC: τ_r for ε′, and the correction by ω for τ′_ℓ.
+
 ## 4. What is left
 
 - For the change of Γ, the choice of σ (the general-context contractibility of §4.6), as in §4.8.

@@ -140,6 +140,8 @@ Everything here is owned by "Prove the whole kernel sound", except the last two 
 
 ## 7. What was not checked
 
+> *The first two items were worked out on the same day in `marked-gluing-rectification-and-nu-coherence-2026-12-22.md`. Both hold; the first needs one repair.*
+
 - The rectification at the end of A §5.3 (Reedy frames over the category of cubes, with degeneracies) was read for its shape only. I checked that it chooses only contractible packages, but not every matching condition.
 - The coherence of ν along composites of strong maps (A §6, "compatibility with a further strong map") was checked at the first level.
 - The cited statements in "Diagram parametricity" round 6 and "Lax straightening, all functors" round 2 were taken as verified in their own files.

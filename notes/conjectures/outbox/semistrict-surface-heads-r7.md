@@ -294,9 +294,9 @@ Write **≈_{AU}** for the relation generated in the same way by (A) and (U) alo
 
 All results here are unpublished unless cited.
 
-1. **Former-free case.** For CaTT_G without marks or formers, T_≈ is conservative over T in every finite context and degree. For ≈_{AU} this holds by an unpublished argument. For (D₀) it is relative to the contractibility of a resolution of the operad for (D₀): that resolution's rewriting system is terminating and confluent, with one normal form per operation, and contractibility is proved by an unpublished argument (contracting a polytope model over each normal form). Pure conservativity holds for whole telescopes, not only for single types.
+1. **Former-free case.** For CaTT_G without marks or formers, T_≈ is conservative over T in every finite context and degree. For ≈_{AU} this holds by an unpublished argument. With (D₀) it holds by an unpublished argument that uses a resolution of the operad for (D₀), shown contractible as the nerve of a category of trees. Pure conservativity holds for whole telescopes, not only for single types.
 
-2. **The pure part as a weak equivalence (conditional on item 1's (D₀) input).** Let D be a finite context whose boundary terms are built from variables and coherences (a *pure computad*), with its marks forgotten.
+2. **The pure part as a weak equivalence.** Let D be a finite context whose boundary terms are built from variables and coherences (a *pure computad*), with its marks forgotten.
    - A *raw algebra* is a globular set with an operation for every accepted coherence (Δ, A), of arity Δ, satisfying only the equations of substitution. HD is the raw algebra of terms over D.
    - V_∞D is the free algebra on D for the same operations modulo at least the equations (A), (U), (D₀) and (ii). U forgets it to a raw algebra, and e : HD → UV_∞D is the quotient.
    - Raw algebras carry a model structure in which every object is fibrant, trivial fibrations are the maps with the lifting property against the boundary inclusions of free globes, and weak equivalences are the maps that are essentially surjective at every prescribed parallel pair, in every dimension.
@@ -334,7 +334,7 @@ A proof of conservativity can carry decorated comparisons (item 2) through a T_�
 If you prove Q1, identify a natural class of rules for which your proof works.
 
 **Q2 (fallbacks, if Q1 is out of reach).**
-- (i) Decide Q1 for ≈_{AU}, which does not need the (D₀) input of item 1. If the (D₀) input is needed for Q1 itself, is the resolution of the (D₀) operad contractible?
+- (i) Decide Q1 for ≈_{AU}.
 - (ii) Decide Q1 for the formers (DES), (BREP) at every Δ and (FULL), with arbitrary bodies.
 - (iii) Prove or refute (FU), in the sense of §1.3, for BREP at a change of Δ with (C3)–(C5), for the companion cells d°, r° at a change of base model, for nested μ with parameters, for gap marks in FULL's premise along a change of their inputs or output, and for planar substitution with (SLOT-coh) and (SLOT-coh⊗); and prove or refute (B′) of §5.
 - (iv) Prove or refute (G): for Cone, Tr_n and Desc^μ over every finite pure index, the generator-by-generator comparison of two presentations related by a ≈-derivation (a change of context parameter, §1.3) is well defined up to contractible choice, relative to the faces already compared. If (G) fails, give the index and say what must replace it.

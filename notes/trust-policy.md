@@ -29,7 +29,7 @@
 ### 4.1 Three parts
 
 1. **The kernel theory**: the rules of spec chapters 1–9. It says what is derivable, and it does not change with any implementation.
-2. **The kernel checker**: a program that decides the kernel's judgments on its input. It is the trusted base. It is small, changes rarely, and its soundness and completeness for the rules are proved in Agda (S3; `src/CaTTExp/Uniform/`, `src/CaTTExp/Dag/`). Checker optimisations that change what is computed but not what is accepted live here, inside the trusted base, and each comes with a formalized correctness proof before it is enabled. The fast path `⊢hpol` (spec §4.4) is one: it lets the checker use Γ as its own resolution, so it must be proved to give F(Γ) ≃ Free(Γ) for each base rule before that rule is used.
+2. **The kernel checker**: a program that decides the kernel's judgments on its input. It is the trusted base. It is small, changes rarely, and its soundness and completeness for the rules are proved in Agda (S3; `src/CaTTExp/Uniform/`, `src/CaTTExp/Dag/`). It implements the rules only. The test `⊢hpol` (spec §4.4) and derived rules are not in it (`kernel-shortcuts.md`).
 3. **Producers**: everything that writes kernel terms for the checker. They are untrusted. Their output is checked by 2. They may be formalized, and the project's standing practice (standard 8) is to formalize where that finds problems, but formalization is not required for use.
 
 ### 4.2 Sharing without a definitional equality

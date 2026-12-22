@@ -45,7 +45,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | (GRPD-intro) | the datum (r_C, κ_C), by a substitution | another datum for the same C | (F): the datum's space is contractible (`notes/grpd-k-cotensor.md` §1), and Lemma R joins any s_C to r_C |
 | (LIFT) | the lift and its comparison, at each row of its table (kernel summary §6) | a second lift of the same θ | (F), at every row; the rows are listed below by former |
 | (G-abs) | abs(t), β_t, and the lifts one level up | a second section over G with the same restriction | (F): joined by (LIFT) at the next level |
-| (EQ-pt), which gives (INV-pt) and invertibility at maps on a full sub-object (the former clause of (FULL-mark) at maps); (GLB), (GRPD-intro-rel) | marks only; (EQ-pt)'s inverse is the (DES) head at its evidence, so it introduces no cell; (GLB) restricts the parameters of other premises | – | (P) |
+| (EQ-pt), which gives (INV-pt) and invertibility at maps on a full sub-object; (GLB), (GRPD-intro-rel) | marks only; (EQ-pt)'s inverse is the (DES) head at its evidence, so it introduces no cell; (GLB) restricts the parameters of other premises | – | (P) |
 | (DES), (DES-inv) | t⁻ˡ, λ_t, t⁻ʳ, ρ_t | t⁻ˡ and t⁻ʳ; the coherence inverse of a coherence; the lift of an inverse | (B). No cell t⁻ˡ ⇒ t⁻ʳ is given, and none may be: it is derived |
 | Evidence `inv`, `can`, `clock`, `rel`, `conj`, `dinv`, `dλ`, `dρ`, `eqpt` | none beyond (DES) heads | the components s, s′ of `inv(t; …)` and the heads t⁻ˡ, t⁻ʳ | (B): two pieces of inverse data for one t |
 | `grpd_k`, `linv_p` data | s_C with ε_C; s_d with ε_d | two data for one object, for example from two clauses | (F): Lemma R for `grpd_k`; for `linv_p`, as maps into V_d, by (FULL-lift) |
@@ -76,6 +76,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | (FULL-uni) | ⟨h⟩, ε_h | η, derived | (F) with the next row |
 | (FULL-lift) | ᾱ, E_α | η_f ▹ ι against ε_{ι∘f} | (F): this is E |
 | Core(Y) and its derived rules (CORE-uni), (CORE-cons), (CORE-η), (CORE-tail), (CORE-grpd) | ⟨h⟩, ε_h, ē, η, all derived terms of a limit | another tupling into the limit | (F): the limit's uniqueness (BREP row) joins them |
+| T_k(Y), k ≥ 2, and its lifting rule | the factorisation of h through t, a derived term | another factorisation | (F): t is monic (`notes/k-core-theorem.md`), so they are joined |
 
 ### Chapter 9 §9.2: descent
 

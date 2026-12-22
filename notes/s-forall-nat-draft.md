@@ -155,6 +155,13 @@ ind at o's name gives o's action along every `inv` cylinder without reading b. F
 
 ### 5.7 Owed
 
+- **If (S-coh′) is restated only at 1_u** (the derivation added after (≈-coh) in §5.1, PR 2218), then the clause cells of coherence evidence are only *joined* to coherences, not literally coherences. As far as I can see, no current use needs them to be literal:
+  - the collapse lemma is about the conversion cells κ, not about clause cells;
+  - elaboration of ≈ needs only a cell between a derived inverse and the coherence inverse, and the join supplies it;
+  - canonicity of inst at (S-coh′) evidence then yields transports of the clause cells at 1_u. These are computed, so §5.3 still applies.
+
+  To check when S89(f) is decided: the spec §3.3 rules that read (DES) inverses of coh cells as coh, and the r7 clause (ii) cases, in Rocq (`rocq/`).
+
 - The gluing case for ind, which is overturn condition (i), building on §1 of the soundness check.
 - (Core) for the two weakest formers: BREP with an open body, and ∀-clauses and certificates.
 - A check of the derivation of (≈-coh) from (S-coh′) at 1_u (`cylinder-induction.md` §5). If it fails, the soundness check of (≈-coh) as a rule, with its laws.

@@ -166,4 +166,5 @@ Kernel/SchemeMarkExamples.v
 Kernel/MultimapExamples.v
 Kernel/SlotCohExamples.v
 Kernel/GlobeTensorExamples.v
+Kernel/GlobeTensorGeneral.v
 UnifierCollapse.v

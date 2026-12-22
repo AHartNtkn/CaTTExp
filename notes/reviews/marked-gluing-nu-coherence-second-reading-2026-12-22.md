@@ -1,6 +1,6 @@
 # Second reading: coherence of ν, rectification, and the monoidality of completion
 
-*Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger E11. Subject: `marked-gluing-rectification-and-nu-coherence-2026-12-22.md` ("R"), §§1 and 2, with step 4 of §2.4 as completed in PR 1598, and Campion, arXiv:2311.00205, as used in Part II. By argument; nothing was run.*
+*Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger E11. Subject: `archive/reviews/marked-gluing-rectification-and-nu-coherence-2026-12-22.md` ("R"), §§1 and 2, with step 4 of §2.4 as completed in PR 1598, and Campion, arXiv:2311.00205, as used in Part II. By argument; nothing was run.*
 
 ## 0. Verdict
 

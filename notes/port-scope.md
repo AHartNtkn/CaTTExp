@@ -1,6 +1,6 @@
 # What a port of the CaTT formalization should include
 
-*Thread "Compare Agda, Rocq and Lean ports" (PORT), 2026-12-22. Ledger row S80. There is also a [Claude Doc](https://claude.ai/artifact/3ExCd5ASz9KGLphAfHvGoD). The trial in [port-comparison.md](port-comparison.md) recommends Rocq; this note covers the contents of a port, and the [state of the Rocq port and the work it still needs](#status-of-the-rocq-port-and-work-still-needed).*
+*Thread "Compare Agda, Rocq and Lean ports" (PORT), 2026-12-22. Ledger row S80. There is also a [Claude Doc](https://claude.ai/artifact/3ExCd5ASz9KGLphAfHvGoD). The trial in [archive/port-comparison.md](archive/port-comparison.md) recommends Rocq; this note covers the contents of a port, and the [state of the Rocq port and the work it still needs](#status-of-the-rocq-port-and-work-still-needed).*
 
 Port the stable part of the kernel and its verified checker: about 28,000 of the roughly 380,000 lines of Agda. Another 21,000 lines, the binding formers and the closed structure, should wait because their rules are still changing. The rest stays in Agda as the research record.
 
@@ -10,7 +10,7 @@ Port the stable part of the kernel and its verified checker: about 28,000 of the
 | Port when the rules settle | Limits and initial models (BREP), full and wide sub-objects (FULL, SUB), descent, chapter 8 | about 21,000 in the integrated kernel, plus separate developments |
 | Leave in Agda | Superseded designs, counterexamples, generators and their output, semantic studies | about 330,000 |
 
-The recommended target is Rocq, after a trial in Rocq and Lean ([comparison](port-comparison.md)). The contents would be the same for any assistant. Line counts come from following the imports of the modules named below. In the trial, the ported text was less than half as long.
+The recommended target is Rocq, after a trial in Rocq and Lean ([comparison](archive/port-comparison.md)). The contents would be the same for any assistant. Line counts come from following the imports of the modules named below. In the trial, the ported text was less than half as long.
 
 ## Background
 

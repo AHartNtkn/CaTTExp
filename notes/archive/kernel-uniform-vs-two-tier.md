@@ -1,5 +1,7 @@
 # Uniform L or two-tier L as the proof-assistant kernel
 
+**Archived 2026-12-22.** The comparison is finished: two-tier L is the kernel. Outcome and reason: `design-decisions.md` §17. Proposition 1 below is still cited.
+
 **Decision (Anthony, 2026-12-16): two-tier L is the kernel.** He had accepted uniform L on the understanding that 𝒦 forced it. It does not: 𝒦's homs Fun^lax(B, C) are ordinary ω-categories, so its theory is two-tier, and uniform L only adds models outside 𝒦 (§9). The spec was restated accordingly, and uniform L is archived in `archive/uniform-l-alternative.md`. The analysis below was written before the decision and is kept as its record.
 
 *Comparison requested 2026-12-16 (thread "Compare uniform L and two-tier L as the kernel"), from recommendation 1 of an external review. The review proposed treating S49(g) and S58 as an architectural fork, with two-tier L as the kernel of the proof assistant and uniform L kept as a theoretical generalization. This note sets out what each option can and cannot do, with a worked example for every point the review raised. Statuses follow the spec's tags.*
@@ -88,7 +90,7 @@ The repair (CF-L, with a marked comma/cotensor clause) uses interchange only whe
 
 ### 2.7 Canonicity of the device (S49(g))
 
-In two-tier L the device 𝔉(Γ) is the free strict Gray-enriched category on Γ, and its weak models are established (Gepner–Heine's oriented (∞,ω)-categories, with hypotheses discharged by Campion and Chanavat; spec §2.5). In uniform L, V is least only among admissible theories on the T₁₂ signature, and the literature has no weak notion with directed inner interchange (search of 2026-12-15, `vestigial-review.md` §4.3). The question is posed generally in `archive/conjectures/retired/weak-models-directed-interchange-every-level.md` and owned by the thread "Remove vestigial design elements". By Proposition 1 it bears only on non-`ord` objects. Whatever the answer, the `ord` fragment is two-tier L, and its device is canonical.
+In two-tier L the device 𝔉(Γ) is the free strict Gray-enriched category on Γ, and its weak models are established (Gepner–Heine's oriented (∞,ω)-categories, with hypotheses discharged by Campion and Chanavat; spec §2.5). In uniform L, V is least only among admissible theories on the T₁₂ signature, and the literature has no weak notion with directed inner interchange (search of 2026-12-15, `archive/vestigial-review.md` §4.3). The question is posed generally in `archive/conjectures/retired/weak-models-directed-interchange-every-level.md` and owned by the thread "Remove vestigial design elements". By Proposition 1 it bears only on non-`ord` objects. Whatever the answer, the `ord` fragment is two-tier L, and its device is canonical.
 
 Per standard 1, this open question counts against neither option. What it does affect is how much the *extra* generality of uniform L is worth today: the models it adds are strict algebras, with no weak class defined yet.
 

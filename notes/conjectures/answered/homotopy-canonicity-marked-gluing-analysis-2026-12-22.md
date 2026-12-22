@@ -1,5 +1,7 @@
 # Homotopy canonicity by marked gluing
 
+> **Read with its corrections:** [homotopy-canonicity-marked-gluing-corrections-2026-12-22.md](../../archive/conjectures/answered/homotopy-canonicity-marked-gluing-corrections-2026-12-22.md).
+
 ## Result and scope
 
 **Yes, with joining cells in $D$.** For a pasting context $\Theta$ let $e_\Theta$ substitute the universal diagram into ordinary CaTT terms. For every literal parallel pair $w,w'$ in $F(\Theta)$ and every closed cell $a:e_\Theta w\to e_\Theta w'$, there is a term $v:w\to w'$ over $\Theta$ and a cell $a\to e_\Theta v$ in $D$. At dimension zero take $v$ to be an object of $\Theta$. There is no recursive enumeration of all tower equivalences in this argument.

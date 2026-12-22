@@ -1,5 +1,5 @@
 -- Lemma G of notes/r222-full-kernel.md §3.4, levels 1 and 2, in the
--- forward-cell form of notes/reviews/r222-fibre-uniqueness-2026-12-22.md §2.
+-- forward-cell form of notes/archive/reviews/r222-fibre-uniqueness-2026-12-22.md §2.
 -- u : x -> y is inv; uv := inv_l(u) : y -> x; q := inv_lam(u) : uv ; u => 1_y.
 -- P = (uv ; u) ▷ -, E = 1_y ▷ - on the hom K(y, z).
 import "../../../checker/vignettes/02-lax-naturality.ktt"

@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- Step 4 of Prop. 5.2, first piece (S19, notes/conjectures/
--- support-pasting.md): pruning the last peak, and the doubling lemma.
+-- notes/archive/conjectures/support-pasting.md): pruning the last peak, and the doubling lemma.
 -- Plain CaTT over ∅.
 --
 -- Let Γ ⊢ps x ∶ A, n = len Γ and Γ′ = Γ, y : A, f : x → y (the pse

@@ -1,6 +1,6 @@
 # Signatures by construction: one soundness theorem for INIT and BREP
 
-*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11. Replaces rule (BASE) and its repairs in spec §9.3. Also reads `init-base-rule-check-2026-12-22.md` (PR 1527) and settles its two open items. Argument level; independently checked (`signatures-by-construction-check-2026-12-22.md`, PR 1535), with the corrections folded in below. §7 is checked too (`nested-signatures-check-2026-12-22.md`, PR 1540). §8 is checked (`nested-signatures-repairs-check-2026-12-22.md`), with one clarification in step 1.*
+*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11. Replaces rule (BASE) and its repairs in spec §9.3. Also reads `archive/reviews/init-base-rule-check-2026-12-22.md` (PR 1527) and settles its two open items. Argument level; independently checked (`archive/reviews/signatures-by-construction-check-2026-12-22.md`, PR 1535), with the corrections folded in below. §7 is checked too (`nested-signatures-check-2026-12-22.md`, PR 1540). §8 is checked (`archive/reviews/nested-signatures-repairs-check-2026-12-22.md`), with one clarification in step 1.*
 
 ## 0. Result
 

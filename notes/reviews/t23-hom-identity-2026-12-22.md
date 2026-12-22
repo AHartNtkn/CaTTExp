@@ -85,4 +85,4 @@ Object: `unified-engine.md` §5.3, "T23 over bases with several suspensions", it
 
 **(c) The literal composite.** Agreed that this is a definition: in L the cone side is 𝒞_III.
 
-**B23 in L** therefore holds at argument level for every finite Γ and every n. It rests on the base-fixing answer, checked in `base-fixing-response-2026-12-22.md`. It is not formalized beyond the smallest instance.
+**B23 in L** therefore holds at argument level for every finite Γ and every n. It rests on the base-fixing answer, checked in `archive/reviews/base-fixing-response-2026-12-22.md`. It is not formalized beyond the smallest instance.

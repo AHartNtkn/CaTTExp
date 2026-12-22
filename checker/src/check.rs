@@ -1490,8 +1490,22 @@ impl Checker {
                 let es = self.st.ctxs.get(ctx).clone();
                 let n = es.len();
                 let e = es.get(g as usize).ok_or("β component out of range")?;
-                if !matches!(self.st.tyd(e.ty), Ty::Star) {
-                    return Err("β on cells over a limit is at object entries only in this slice".into());
+                if c.len() != 3 * n {
+                    return Err("betaC over a limit takes the cones c, c' and one cell per diagram entry".into());
+                }
+                if let Ty::Arr(a0, x, y) = self.st.tyd(e.ty).clone() {
+                    // S74(a′): at an arrow entry, the 4-cell of betacl.rs
+                    if a0 != self.st.star {
+                        return Err("β on cells over a limit at a cell entry of the diagram is not in this slice".into());
+                    }
+                    let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
+                    let th = match self.st.breps.get(b).clone() {
+                        Brep::Lim(_, th) => th,
+                        _ => unreachable!(),
+                    };
+                    let (pb, pa) = self.betacl_arrow(b, w, &c, g, xi, yi, th[g as usize])?;
+                    let t = self.infer(pb)?;
+                    return Ok(if inv { self.st.arr(t, pa, pb) } else { self.st.arr(t, pb, pa) });
                 }
                 let (c1, c2) = (c[..n].to_vec(), c[n..2 * n].to_vec());
                 let pg = self.st.tm(Tm::Pi(b, vec![], g));

@@ -52,7 +52,7 @@ Every word out of c contains exactly one letter p. So the homs out of c are Dⁿ
 
 Applying d to a letter either changes that letter in the direction shown, or replaces it by a word whose first letter is smaller for a source term and larger for a target term. The prefix sign is the parity rule. So each hom is strongly loop-free.
 
-*Unital.* Composition of homs sends basis words to basis words injectively and commutes with d, so the atoms of a word are the products of the atoms of its letters. For the letters h̃ and p_h only one disk is involved, which is `brep-transport-2026-12-22.md` §2. ∎
+*Unital.* Composition of homs sends basis words to basis words injectively and commutes with d, so the atoms of a word are the products of the atoms of its letters. For the letters h̃ and p_h only one disk is involved, which is `archive/reviews/brep-transport-2026-12-22.md` §2. ∎
 
 So J_n(Q) is homwise strong Steiner, and Theorem HSS gives FULL and ELid on it, for every pasting Q and every n.
 
@@ -100,7 +100,7 @@ Proposition 3.5 then follows as in the note.
 
 They extend to every finite Θ, and the argument is shorter than in the globular case.
 
-- **(F2) and all its higher forms.** `brep-higher-forms-2026-12-22.md` §3 reduces them to the existence of φ as one map of algebras. That review needed Θ globular only to build φ. Step 2 builds it for every finite Θ.
+- **(F2) and all its higher forms.** `archive/reviews/brep-higher-forms-2026-12-22.md` §3 reduces them to the existence of φ as one map of algebras. That review needed Θ globular only to build φ. Step 2 builds it for every finite Θ.
 - **(F1), the bracketings and the mixed cases.** A stack of `inv` cylinders over J contracts to Cone(Θ; c) as in step 1. Two composites such as T_D T_C and T_{C·D} are maps into the stack that both become the identity under the retraction, up to `inv`. A weak equivalence between cofibrant algebras, all of which are fibrant, reflects such homotopies at every level. So the comparisons exist and are coherent. This replaces ELid on the cone glued to a stack, which was available only one disk at a time.
 - **Apex naturality.** x ; T(q) and T(x ; q) both become x ; q under the retraction, with the apex cell x added to the context.
 - **(C2′).** The retraction r is transport along the reflexivity cylinder, and r φ ~ id is the statement.

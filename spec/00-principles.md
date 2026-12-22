@@ -56,7 +56,7 @@ Rule classes are those of the published CaTT variants, each with its precedent:
 
 One kernel construct is not yet in one of these classes, and it is an open finding rather than an accepted class: chapter 8's multimap judgment, with the clauses A1, C1′ and (a′) (its universal multimaps, rows and cut rules are BREP read in it, and the shape-pair row is derived from (a′), chapter 8 §8.0; ledger S40). DESC is a family of operation symbols over a computed shape, like the limit rules (S41(b)), and lax functors are substitutions into a computed context with dcoh_S derived (S43). §1.6 lists every operation symbol.
 
-*Source:* project standard 5; `notes/design-decisions.md` §1.1 (laws of T are never definitional); ledger S6, S19 (surface conveniences).
+*Source:* project standard 5; `notes/archive/design-decisions.md` §1.1 (laws of T are never definitional); ledger S6, S19 (surface conveniences).
 
 ## 0.4 Lax by default, the most general version first
 
@@ -68,11 +68,11 @@ Where a construction has lax, pseudo and strict versions, the kernel takes the *
 
 **How far marks go back down the ordering.** *From L to P:* by marks. P has exactly the models of L in which every mixed cell is invertible (Theorem 3.5.1), and syntactically CaTT translates into L with every positive-dimensional variable marked `ps`, given SSC, a coherence theorem for ordinary CaTT (Theorem 3.5.2; ledger E5).
 
-**Where the kernel is not the most general.** Directed interchange inside objects too ("uniform L", with its device F_V and the object marks `iord`, `split_F`, `ord`) is strictly more general by derivability. It is a studied alternative, not the kernel. Its extra models have objects that are not ω-categories, so they are outside 𝒦, and it derives nothing true in 𝒦 that L does not. L is uniform L with every object `ord` (`notes/kernel-uniform-vs-two-tier.md` Proposition 1; `notes/archive/uniform-l-alternative.md`).
+**Where the kernel is not the most general.** Directed interchange inside objects too ("uniform L", with its device F_V and the object marks `iord`, `split_F`, `ord`) is strictly more general by derivability. It is a studied alternative, not the kernel. Its extra models have objects that are not ω-categories, so they are outside 𝒦, and it derives nothing true in 𝒦 that L does not. L is uniform L with every object `ord` (`notes/archive/kernel-uniform-vs-two-tier.md` Proposition 1; `notes/archive/uniform-l-alternative.md`).
 
 Specialisation happens only for a concrete, recorded reason. The exceptions are the one above, and one at directed interchange: dropping the interchanger altogether (ω-sesquicategories) would lose the naturality cells that every lax transformation of 𝒦 has.
 
-*Source:* project standard 4; `notes/pseudo-vs-gray.md` §2.5, §3, §7; `notes/kernel-uniform-vs-two-tier.md` (uniform L does not match the intended model, so two-tier L is the kernel).
+*Source:* project standard 4; `notes/pseudo-vs-gray.md` §2.5, §3; `notes/design-decisions.md` §17; `notes/archive/kernel-uniform-vs-two-tier.md` (uniform L does not match the intended model, so two-tier L is the kernel).
 
 ## 0.5 The kernel and the surface are kept apart
 
@@ -112,7 +112,7 @@ Every kernel judgment is decidable. Where a property of interest is undecidable 
 
 Decidability is not the same as efficiency. Several side conditions are decidable but expensive (chapter 2, §2.6). Efficiency is an implementation question and never changes the rules.
 
-*Source:* `notes/design-decisions.md` §0, §1.5, §1.7, §2.7.
+*Source:* `notes/design-decisions.md` §0, §2.7; for uniform L, `notes/archive/design-decisions.md` §1.5, §1.7.
 
 ## 0.7 Open surface questions
 

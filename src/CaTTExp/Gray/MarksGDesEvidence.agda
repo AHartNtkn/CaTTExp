@@ -35,7 +35,7 @@
 --     λ_t, ρ_t, in the binder kernel (Gray/MarksBGDes; full-support
 --     reference Gray/MarksBDes). The heads linv(e), rinv(e), λ(e), ρ(e)
 --     that carry evidence e = can, clock, rel, dinv, dλ or dρ (spec §3.7,
---     as corrected by notes/reviews/marks-soundness-12-4-check-2026-12-22.md)
+--     as corrected by notes/archive/reviews/marks-soundness-12-4-check-2026-12-22.md)
 --     are encoded nowhere. Here the inv-intro case needs no new head, since
 --     linv(e) := s is an existing term, and every form carries its e;
 --   * nothing built on `clock` evidence is sound in C (marks-soundness §12);

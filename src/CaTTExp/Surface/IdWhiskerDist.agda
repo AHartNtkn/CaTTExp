@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- The equation missing from step (a) of notes/raw-inner-interchange-gray.md
--- (ledger S65; independent check notes/reviews/raw-inner-interchange-gray-2026-12-22.md §2).
+-- (ledger S65; independent check notes/archive/reviews/raw-inner-interchange-gray-2026-12-22.md §2).
 --
 -- Rank-2 words in one hom (x, z) over the row a : p ⇒ q, b : q ⇒ r,
 -- with cut-0 whiskering by an arrow word g, which is either the

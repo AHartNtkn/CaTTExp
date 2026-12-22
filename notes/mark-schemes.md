@@ -1,6 +1,6 @@
 # Mark schemes: is invertibility special? (S35)
 
-*Design note, 2026-11-24. Ledger S35 (new). Thread "Decide whether invertibility needs special marks". Builds on `marking-alternatives.md` (S17, S21, S22), `invertibility-markings.md`, spec chapter 3, `design-decisions.md` §1.4(c) and §1.8 (E12, S31), `semantics-gaps.md` (S3).*
+*Design note, 2026-11-24. Ledger S35 (new). Thread "Decide whether invertibility needs special marks". Builds on `marking-alternatives.md` (S17, S21, S22), `invertibility-markings.md`, spec chapter 3, `archive/design-decisions.md` §1.4(c) and §1.8 (E12, S31), `semantics-gaps.md` (S3).*
 
 *Markers: **[proved]** proved here; **[Agda]** machine-checked; **[paper]** checked against the source; **[sketch]** argument given, not written out in full; **[proposal]**; **[conj]**.*
 
@@ -85,7 +85,7 @@ Grpd_k(C : ⋆)   :=  ∀ t with 0-target C and hd(t) ≥ k.  t [Inv].
 
 ### 4.1 Periodic towers versus shape-indexed towers (why E12 and E13 do not apply to `inv`)
 
-E12's argument (`design-decisions.md` §1.4(c)) was against a **law** declared as a cell κ : u ≅ v. Two different splittings of A₁ ∗ A₂ ∗ A₃ past B are composites of κ-instances, and nothing relates them unless a 6-cell is declared, then a 7-cell, and so on. That tower is indexed by the **pasting shapes** κ can be used in: composites of any length, in any position. A finite scheme attached to κ adds finitely many cells per dimension, and its clause types mention only κ and its own cells. So it cannot name a coherence between two arbitrary composites of κ-instances. The only finite device that quantifies over every pasting shape is the side condition. That is why laws are object marks acting through the side condition (§1.8 there), and why `ord` is too (E13: inverting every inner letter does not connect H to 1_w).
+E12's argument (`archive/design-decisions.md` §1.4(c)) was against a **law** declared as a cell κ : u ≅ v. Two different splittings of A₁ ∗ A₂ ∗ A₃ past B are composites of κ-instances, and nothing relates them unless a 6-cell is declared, then a 7-cell, and so on. That tower is indexed by the **pasting shapes** κ can be used in: composites of any length, in any position. A finite scheme attached to κ adds finitely many cells per dimension, and its clause types mention only κ and its own cells. So it cannot name a coherence between two arbitrary composites of κ-instances. The only finite device that quantifies over every pasting shape is the side condition. That is why laws are object marks acting through the side condition (§1.8 there), and why `ord` is too (E13: inverting every inner letter does not connect H to 1_w).
 
 Invertibility's tower is indexed by **dimension only**: four cells per inv cell per level. The interaction of inverses with arbitrary shapes is not a further declared tower. It is closure (§4.2): the inverse of a composite is built from the components' inverses. So the dividing line is:
 
@@ -369,7 +369,7 @@ Not checked:
 - uniqueness of the coalgebra map;
 - the other half of Lambek.
 
-### 9.6 Projections at conjugation evidence [argued 2026-12-22, "Verify the repaired inner interchange proof"; checked 2026-12-22, CORRECT WITH FIXES G1–G4, `reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`; fixes applied 2026-12-22]
+### 9.6 Projections at conjugation evidence [argued 2026-12-22, "Verify the repaired inner interchange proof"; checked 2026-12-22, CORRECT WITH FIXES G1–G4, `archive/reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`; fixes applied 2026-12-22]
 
 (S-conj) (spec §3.9) concludes Γ ⊢ t′ P by conj(c; e_c, e) from Γ ⊢ t P by e and a cylinder c : t ⇝ t′ all of whose cells are `inv`. (S-proj) then needs clause cells at t′. They cannot be new unrelated heads: the gluing has no value for those when P is proof-relevant (`reviews/kernel-soundness-39-6-and-trunc-filler-check-2026-12-22.md` §2). This section builds them as terms.
 
@@ -415,4 +415,4 @@ where e.i is the evidence for the mark of πᵢ(t; e). A ∀-clause (Π, s, Q) a
 
 **Relies on:** the action of terms on `inv` cylinders in every dimension (spec §5.2, §5.3.1), as (S-conj) itself does.
 
-**Agda** (`Schemes/ConjLid`, type-checked, merges after its honesty review): the bicategorical shadow, where "an `inv` 3-cell exists" is the equality of 2-cells. In any bicategory, from bare bi-invertibility data: the corrected λ′ and τ̂ (`adjust`); the action of τ̂ on B, comparisons of G2 included (`zig`); step 3 by acting with ρ⁻ (`ψ`); Lemma F at m = 1 and 2 with fillers, the lid of an `inv` cell is `inv`, and the converse through the opposite bicategory. The bicategory laws are a hypothesis there. **Not encoded:** m ≥ 3, and the RC cells on generic cylinder contexts. Those need N beyond dimension 1 in Agda (ledger C1d).
+**Agda** (`Schemes/ConjLid`): the bicategorical shadow, where "an `inv` 3-cell exists" is the equality of 2-cells. In any bicategory, from bare bi-invertibility data: the corrected λ′ and τ̂ (`adjust`); the action of τ̂ on B, with the bicategory axioms in the place of G2's comparisons (`zig`); step 3 by acting with ρ⁻ (`ψ`); Lemma F at m = 1 and 2 with fillers, the lid of an `inv` cell is `inv`, and the converse through the opposite bicategory. The bicategory laws are a hypothesis there. Honesty review PASS WITH FIXES, applied (`archive/reviews/conjlid-agda-honesty-review-2026-12-22.md`). **Not encoded:** m ≥ 3, where step 3's claim about every face of B at once first matters, and the RC cells on generic cylinder contexts. Those need N beyond dimension 1 (ledger C1d) and wait for the Rocq evidence layer (ledger S35).

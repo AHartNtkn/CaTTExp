@@ -1,5 +1,5 @@
 """D11: the N/beta/eta rewriting system for 1-cells of the free Gray-monoidal biclosed 2-category G
-(answered/gray-biclosed-coherence-2026-11-19.md, Followup 2 section 1).
+(notes/archive/conjectures/answered/gray-biclosed-coherence-2026-11-19.md, Followup 2 section 1).
 
 Syntax.
   formula = nonempty tuple of factors; factor = ('a',name) | ('L',A,Z) for A\\Z | ('R',Z,A) for Z/A

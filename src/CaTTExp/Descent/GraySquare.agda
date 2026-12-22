@@ -27,8 +27,13 @@
 --     not factor a, and a and b do not factor each other.  In an
 --     antisymmetric locally posetal 2-category an invertible 2-cell is
 --     an identity, so the same argument rules out factorisations up to
---     invertible 2-cells: what blocks them is exactly that α is not
---     invertible.
+--     invertible 2-cells.  The proof uses only a ≠ b, which in the
+--     antisymmetric GS is the same as α not being invertible.  The
+--     bridge from this 1-categorical statement to the 2-categorical
+--     cocartesian condition (an equivalence, hence an isomorphism, of
+--     hom posets implies the 1-categorical condition on U, since GS's
+--     only invertible 1-cells are identities and D¹ has no non-identity
+--     2-cells) is on paper, not encoded.
 --   * sq-u0-cocart : by contrast, in the commuting square I × D¹ the
 --     lift u₀ is cocartesian.
 --   * no-restriction : there is no functor Sq → I ⊗ I that is the

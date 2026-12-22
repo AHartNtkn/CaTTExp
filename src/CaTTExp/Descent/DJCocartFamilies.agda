@@ -33,6 +33,11 @@
 -- 2-category is equality of first components (and then of 1-cells,
 -- `SHom-≡`).
 --
+-- `MarkedImage` is defined as Pseudo × FillerInv, not computed from
+-- ℓ^♮.  The refutation only uses "marked image ⊆ Pseudo", which holds
+-- by construction of the marked cotensor (its 1-cells are pseudo
+-- squares).  The proven content is FillerInv ∧ ¬ Pseudo.
+--
 -- Not encoded: the distinguished reading (review F2), under which this
 -- family *is* cocartesian at the strict height because every 2-cell of
 -- a ↓ C is cartesian for the hom projection; and the general direction

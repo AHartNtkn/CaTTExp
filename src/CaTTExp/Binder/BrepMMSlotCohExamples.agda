@@ -1,0 +1,250 @@
+------------------------------------------------------------------------
+-- Examples for (SLOT-coh), the coherence former of planar substitution
+-- (CaTTExp.Binder.BrepMMSlot, module SlotCoh; notes/slot-coherence.md).
+-- Every check is by refl.
+--
+--   1. nest, unit and swap (both directions) are (SLOT-coh) instances
+--      with the same telescope and the same type, at every parameter
+--      in {0, 1, 2}⁵ (nest, swap) and {0, 1, 2}² (unit) that the old
+--      formers admit; so those formers are redundant.
+--   2. At a context: the instance and the old former have the same
+--      type.
+--   3. Higher coherence: the inverse laws (nest ; nest⁻¹ ⇛ 1 and
+--      nest⁻¹ ; nest ⇛ 1) and a filler between two different parallel
+--      composites of slot laws, all accepted.
+--   4. Associativity across list objects is a coherence; the planar
+--      reordering f ∘ (a, b) ⇒ f ∘ (b, a) is rejected (different
+--      images); a coherence that leaves a node unused is rejected; so
+--      are a telescope with a free variable, a marked entry, and a type
+--      built from a head the former does not know.
+------------------------------------------------------------------------
+open import CaTTExp.Prelude
+import CaTTExp.Pure as P
+open import CaTTExp.Binder.Brep using (brep; kAll; kLam; kBeta; pt)
+open import CaTTExp.Binder.BrepMM using (MF; old; lst; act; rsd; dz; rLam; rBeta; Shape)
+open import CaTTExp.Binder.BrepMMSlot
+open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
+
+module CaTTExp.Binder.BrepMMSlotCohExamples where
+
+data NK : Set where
+  ⊤c : NK
+
+base : SBase
+base = record
+  { K         = NK
+  ; _==K_     = λ _ _ → true
+  ; ==K-sound = λ { ⊤c ⊤c _ → refl }
+  ; ty        = λ _ → Syntax.⋆
+  ; Valid     = λ _ → ⊤
+  ; valid?    = λ _ → just tt
+  ; top?      = λ _ → true
+  }
+  where import CaTTExp.Binder.Syntax NK SF as Syntax
+
+𝕊 = slotSig base coneShape
+
+open import CaTTExp.Binder.Signature
+open Signature 𝕊
+open SlotConstruction NK (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) (λ _ → true) coneShape
+
+open import CaTTExp.Binder.Typing 𝕊 using (cattSide)
+import CaTTExp.Binder.CheckWith as CW
+module V = CW 𝕊 cattSide varMark
+
+tyOf : Ctx → Tm → Maybe Ty
+tyOf Γ t = V.infer Γ t >>= λ r → just (fst r)
+
+open import CaTTExp.Naturality.DimOne using (K₁)
+import CaTTExp.Binder.Cyl 𝕊 K₁ as Cy
+
+-- p then q, 2-cells x ⇒ y ⇒ z between maps P → Q.
+vc : Tm → Tm → Tm → Tm → Tm → Tm → Tm → Tm
+vc P Q x y z p q = Cy.rwT 1 0 p (arr (arr ⋆ P Q) x y) z q
+
+ok : ∀ {a} {A : Set a} → Maybe A → Bool
+ok = is-just
+
+andL : List Bool → Bool
+andL []       = true
+andL (b ∷ bs) = b ∧ andL bs
+
+concatL : ∀ {a} {X : Set a} → List (List X) → List X
+concatL []         = []
+concatL (xs ∷ xss) = xs ++ concatL xss
+
+mapL′ : ∀ {a b} {X : Set a} {Y : Set b} → (X → Y) → List X → List Y
+mapL′ f []       = []
+mapL′ f (x ∷ xs) = f x ∷ mapL′ f xs
+
+r3 : List Nat
+r3 = 0 ∷ 1 ∷ 2 ∷ []
+
+pside : Ctx → Bool
+pside Tel = slotSide pc 0 Tel
+
+------------------------------------------------------------------------
+-- 1. The old laws are instances, at every small parameter.
+
+nestOK : Nat → Nat → Nat → Nat → Nat → Bool
+nestOK a₁ a₂ n b₂ b₁ =
+  (not (0 <ℕ a₁ + b₁)) ∨
+  (pside (Nest.arity a₁ a₂ n b₂ b₁ ▸ Nest.resTy a₁ a₂ n b₂ b₁ true) ∧
+   pside (Nest.arity a₁ a₂ n b₂ b₁ ▸ Nest.resTy a₁ a₂ n b₂ b₁ false))
+
+swapOK : Nat → Nat → Nat → Nat → Nat → Bool
+swapOK a n m p b =
+  pside (Swap.arity a n m p b ▸ Swap.resTy a n m p b true) ∧
+  pside (Swap.arity a n m p b ▸ Swap.resTy a n m p b false)
+
+unitOK : Nat → Nat → Bool
+unitOK a b = pside (Unit.arity a b ▸ Unit.resTy a b true) ∧ pside (Unit.arity a b ▸ Unit.resTy a b false)
+
+grid5 : (Nat → Nat → Nat → Nat → Nat → Bool) → Bool
+grid5 F = andL (concatL (mapL′ (λ a → concatL (mapL′ (λ c → concatL (mapL′ (λ n →
+            concatL (mapL′ (λ d → mapL′ (λ b → F a c n d b) r3) r3)) r3)) r3)) r3))
+
+nest-instances : grid5 nestOK ≡ true
+nest-instances = refl
+
+swap-instances : grid5 swapOK ≡ true
+swap-instances = refl
+
+unit-instances : andL (concatL (mapL′ (λ a → mapL′ (λ b → unitOK a b) r3) r3)) ≡ true
+unit-instances = refl
+
+------------------------------------------------------------------------
+-- 2. At a context. Γ₃ = (A B C D E : ⋆, f : B → C, g : C → D,
+-- g′ : ⟪E, C⟫ → D), as in BrepMMSlotExamples.
+
+Γ₃ : Ctx
+Γ₃ = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 1) (var 2) ▸ arr ⋆ (var 2) (var 3)
+       ▸ arr ⋆ (lstT (var 4 ∷ var 2 ∷ [])) (var 3)
+
+module NF = Nest 1 0 1 0 0      -- ⟪A, f ; g⟫ ⇒ ⟪A, f⟫ ; ⟪A, g⟫
+module NI = Nest 1 1 1 0 0      -- with g′ : ⟪E, C⟫ → D
+
+σF σI : Sub
+σF = ⟨⟩ ,ₛ var 0 ,ₛ var 1 ,ₛ var 2 ,ₛ var 3 ,ₛ var 5 ,ₛ var 6
+σI = ⟨⟩ ,ₛ var 0 ,ₛ var 4 ,ₛ var 1 ,ₛ var 2 ,ₛ var 3 ,ₛ var 5 ,ₛ var 7
+
+nest-same :
+  tyOf Γ₃ (slotCohT NF.arity (NF.resTy true) σF) ∷
+  tyOf Γ₃ (slotCohT NI.arity (NI.resTy false) σI) ∷ [] ≡
+  tyOf Γ₃ (nestT true (var 0 ∷ []) [] (var 1 ∷ []) (var 2) [] (var 3) [] (var 5) (var 6)) ∷
+  tyOf Γ₃ (nestT false (var 0 ∷ []) (var 4 ∷ []) (var 1 ∷ []) (var 2) [] (var 3) [] (var 5) (var 7)) ∷ []
+nest-same = refl
+
+nest-ok : ok (tyOf Γ₃ (slotCohT NF.arity (NF.resTy true) σF)) ≡ true
+nest-ok = refl
+
+------------------------------------------------------------------------
+-- 3. Higher coherence over NF's context Π (A B C D : ⋆, f : B → C,
+-- g : C → D).
+
+bvS : Nat → Sub
+bvS zero    = ⟨⟩
+bvS (suc n) = bvS n ,ₛ bvar 0 n
+
+-- The identity 2-cell on h : P → Q.
+id2 : Tm → Tm → Tm → Tm
+id2 P Q h = coh (ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1)) (arr (arr ⋆ (var 0) (var 1)) (var 2) (var 2)) (⟨⟩ ,ₛ P ,ₛ Q ,ₛ h)
+
+nT nB : Tm               -- the two nest cells, over Π
+nT = slotCohT NF.arity (NF.resTy true)  (bvS 6)
+nB = slotCohT NF.arity (NF.resTy false) (bvS 6)
+
+open NF using (src; tgt; lhs; rhs)
+
+inv₁ inv₂ : Ty              -- nest ; nest⁻¹ ⇛ 1 and nest⁻¹ ; nest ⇛ 1
+inv₁ = arr (arr (arr ⋆ src tgt) lhs lhs) (vc src tgt lhs rhs lhs nT nB) (id2 src tgt lhs)
+inv₂ = arr (arr (arr ⋆ src tgt) rhs rhs) (vc src tgt rhs lhs rhs nB nT) (id2 src tgt rhs)
+
+-- A filler between nest and nest ; nest⁻¹ ; nest.
+fill : Ty
+fill = arr (arr (arr ⋆ src tgt) lhs rhs) nT (vc src tgt lhs lhs rhs (vc src tgt lhs rhs lhs nT nB) nT)
+
+higher : andL (pside (NF.arity ▸ inv₁) ∷ pside (NF.arity ▸ inv₂) ∷ pside (NF.arity ▸ fill) ∷ []) ≡ true
+higher = refl
+
+higher-at : ok (tyOf Γ₃ (slotCohT NF.arity inv₁ σF)) ∷ ok (tyOf Γ₃ (slotCohT NF.arity fill σF)) ∷ []
+          ≡ true ∷ true ∷ []
+higher-at = refl
+
+------------------------------------------------------------------------
+-- 4. Images. Π₄ = (x Z : ⋆, a b : ⟪⟫ → x, f : ⟪x, x⟫ → Z, c : ⟪⟫ → x).
+
+e₀ : Tm
+e₀ = lstT []
+
+Π₄ : Ctx
+Π₄ = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ e₀ (bvar 0 0) ▸ arr ⋆ e₀ (bvar 0 0)
+       ▸ arr ⋆ (lstT (bvar 0 0 ∷ bvar 0 0 ∷ [])) (bvar 0 1) ▸ arr ⋆ e₀ (bvar 0 0)
+
+x Z a b f c xx : Tm
+x = bvar 0 0 ; Z = bvar 0 1 ; a = bvar 0 2 ; b = bvar 0 3 ; f = bvar 0 4 ; c = bvar 0 5
+xx = lstT (x ∷ x ∷ [])
+
+-- a in the left slot of ⟪x, x⟫, b in the right.
+aL bR : Tm
+aL = actT [] [] x (x ∷ []) a          -- x → ⟪x, x⟫
+bR = actT (x ∷ []) [] x [] b          -- x → ⟪x, x⟫
+
+fab₁ fab₂ fba fbaR : Tm
+fab₁ = cmp e₀ xx Z (cmp e₀ x xx b aL) f          -- (b ; ⟪a, x⟫) ; f = f ∘ (a, b)
+fab₂ = cmp e₀ x Z b (cmp x xx Z aL f)            -- b ; (⟪a, x⟫ ; f)
+fba  = cmp e₀ xx Z (cmp e₀ x xx a bR) f          -- f ∘ (a, b) through the other slot
+fbaR = cmp e₀ xx Z (cmp e₀ x xx a (actT [] [] x (x ∷ []) b)) f   -- f ∘ (b, a)
+
+Π₄′ : Ctx                                        -- Π₄ without c
+Π₄′ = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ e₀ (bvar 0 0) ▸ arr ⋆ e₀ (bvar 0 0)
+        ▸ arr ⋆ (lstT (bvar 0 0 ∷ bvar 0 0 ∷ [])) (bvar 0 1)
+
+hom : Tm → Tm → Ty
+hom s u = arr (arr ⋆ e₀ Z) s u
+
+images :
+  pside (Π₄′ ▸ hom fab₁ fab₂) ∷        -- associativity across list objects
+  pside (Π₄′ ▸ hom fab₁ fba) ∷         -- a then b, two ways: same image
+  pside (Π₄′ ▸ hom fab₁ fbaR) ∷        -- planar reordering: different images
+  pside (Π₄ ▸ hom fab₁ fab₂) ∷         -- c unused: not full
+  [] ≡ true ∷ true ∷ false ∷ false ∷ []
+
+-- The reordering is well typed (so it is the side condition that
+-- refuses it), and the accepted coherences type-check at a context.
+Γ₄ : Ctx
+Γ₄ = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ e₀ (var 0) ▸ arr ⋆ e₀ (var 0) ▸ arr ⋆ (lstT (var 0 ∷ var 0 ∷ [])) (var 1)
+
+σ₄ : Sub
+σ₄ = ⟨⟩ ,ₛ var 0 ,ₛ var 1 ,ₛ var 2 ,ₛ var 3 ,ₛ var 4
+
+-- The reordered pair, read in Γ₄.
+fab₁Γ fbaRΓ : Tm
+fab₁Γ = cmp (lstT []) (lstT (var 0 ∷ var 0 ∷ [])) (var 1)
+          (cmp (lstT []) (var 0) (lstT (var 0 ∷ var 0 ∷ [])) (var 3) (actT [] [] (var 0) (var 0 ∷ []) (var 2))) (var 4)
+fbaRΓ = cmp (lstT []) (lstT (var 0 ∷ var 0 ∷ [])) (var 1)
+          (cmp (lstT []) (var 0) (lstT (var 0 ∷ var 0 ∷ [])) (var 2) (actT [] [] (var 0) (var 0 ∷ []) (var 3))) (var 4)
+
+at-ctx : ok (tyOf Γ₄ fab₁Γ) ∷ ok (tyOf Γ₄ fbaRΓ) ∷
+         ok (tyOf Γ₄ (slotCohT Π₄′ (hom fab₁ fab₂) σ₄)) ∷ ok (tyOf Γ₄ (slotCohT Π₄′ (hom fab₁ fba) σ₄)) ∷
+         ok (tyOf Γ₄ (slotCohT Π₄′ (hom fab₁ fbaR) σ₄)) ∷ []
+       ≡ true ∷ true ∷ true ∷ true ∷ false ∷ []
+at-ctx = refl
+
+-- Other refusals: a free variable in the telescope, a marked entry, a
+-- head the former does not know (a constant object).
+Π₅ : Ctx
+Π₅ = ε ▸ ⋆ ▸ arr ⋆ (bvar 0 0) (bvar 0 0)
+
+idv : Tm → Tm
+idv X = coh (ε ▸ ⋆) (arr ⋆ (var 0) (var 0)) (⟨⟩ ,ₛ X)
+
+refusals :
+  pside (Π₅ ▸ arr (arr ⋆ (bvar 0 0) (bvar 0 0)) (bvar 0 1) (cmp (bvar 0 0) (bvar 0 0) (bvar 0 0) (bvar 0 1) (idv (bvar 0 0)))) ∷
+  pside (Π₅ ▸ arr (arr ⋆ (bvar 0 0) (bvar 0 0)) (bvar 0 1) (cmp (bvar 0 0) (bvar 0 0) (bvar 0 0) (bvar 0 1) (idv (var 0)))) ∷
+  pside (ε ▸ ⋆ ▸[ minv ∷ [] ] arr ⋆ (bvar 0 0) (bvar 0 0)
+           ▸ arr (arr ⋆ (bvar 0 0) (bvar 0 0)) (bvar 0 1) (cmp (bvar 0 0) (bvar 0 0) (bvar 0 0) (bvar 0 1) (idv (bvar 0 0)))) ∷
+  pside (ε ▸ ⋆ ▸ arr (arr ⋆ (cst ⊤c) (cst ⊤c)) (idv (cst ⊤c)) (idv (cst ⊤c))) ∷
+  [] ≡ true ∷ false ∷ false ∷ false ∷ []
+refusals = refl
+images = refl

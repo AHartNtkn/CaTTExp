@@ -1,6 +1,6 @@
 # Conservativity of semistrict conversion over a Gray-enriched type theory with binders
 
-> *Changed since the previous version of this text:* raw terms now display the boundary of every term argument of a former (§3, "Displayed boundaries"), and rigid formers compare those boundaries literally. Item 5 gives the failure that this prevents, and Q1 is asked with this convention. Nothing else changed.
+> *Changed since the previous version of this text:* raw terms now display the boundary of every term argument of a former (§3, "Displayed boundaries"), and rigid formers compare those boundaries literally. Item 5 gives the failure that this prevents, together with a display lemma. Q1 is asked with this convention, and §3 now lists the further rules it covers: pure mark rules, formers in universal-property form, and rigid formers. §2.1 says that an opaque body is checked with the earlier opaque definitions unfolded. Nothing else changed.
 
 The question is whether one type theory T for weak ω-categories, given in full in §§1–2, stays conservative when it gains a conversion rule along associativity, unit and whisker-distribution laws (§3). §4 lists what is known, and §5 describes a reduction and the steps it leaves. §6 has the questions, and §7 says what counts as an answer.
 

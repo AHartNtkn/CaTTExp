@@ -1,0 +1,14 @@
+# Reading of Proposition F, step 1 (`truncation-of-initial-models.md` §5.3)
+
+*2026-12-22, thread "Derive groupoid marks from the core", at the request of "Verify coherence for homwise Steiner diagrams". By hand, argument level.*
+
+**Claim read.** Write S = A ⊔_{x_{k−1}} ΣC_k. The family over A with fibres ⊤ at x₀, …, x_{k−2} and ΣC_k at x_{k−1} is glued by DESC₀. The actions C_l × ⊤ → ⊤, and C_{k−1} × ⊤ → ΣC_k constant at 0, are its transports. The total space of this family is S.
+
+**Verdict: correct semantically, with one dependency missing from the citation.**
+
+1. *Semantics.* In Cat_ω the total space is the cartesian-enriched lax colimit of the diagram A → Cat_ω. The lax colimit of the constant diagram ⊤ over A is A itself. Changing the value at the final vertex x_{k−1} to ΣC_k, with every incoming transport constant at 0, attaches ΣC_k at x_{k−1}. The homs are Hom(x_i, y) = Hom_A(x_i, x_{k−1}) × Hom_{ΣC_k}(0, y) for y in ΣC_k, and these are the homs of the wedge. The projection is cocartesian: the lift of c : x_i → x_{k−1} is c itself, landing at 0. The hom maps C_{k−1} × C_k → C_{k−1} are product projections, so (CF-hom) and (CF-wh) hold. So step 1 is right.
+2. *Kernel citation: Theorem G is stated over graph shapes.* Spec §9.4, Theorem G, gives the G-fibre formula, "E is the cartesian-enriched lax colimit with product collages", only for a diagram over a **graph** shape ⟦Γ⟧. Its proof sketch covers only groupoid fibres. A is a pasting object whose generating homs C_l are pasting objects of dimension up to n − 1, so for n ≥ 2 it is not a graph shape. Step 1 therefore needs G-fibre over pasting shapes, at least for families whose fibres are ⊤ except at one final vertex. That is not in the spec.
+   - *A way around it, for this special family.* x_{k−1} is final in A: no arrow leaves it. So ⊤ → A at x_{k−1} is a cocartesian fibration, and DESC-univ computes the fibre of S there as ⊤ ⊔_⊤ ΣC_k = ΣC_k. That holds because S is a pushout and pushouts are pseudo colimits. The other fibres are not computed this way, since x_i for i < k − 1 is not a cocartesian fibration. What is missing is that S → A is cocartesian. The direct lift computation in item 1 is that statement, but in the kernel it needs the homs of the pushout S, which is the same G-type computation. I see no shortcut. The honest dependency is "G-fibre over pasting shapes" (or over this family).
+3. *The same dependency in my (BC) paragraph.* Step 1 of "(BC) at a suspension, and (OG)" applies Theorem G over ΣC. That is also not a graph shape when dim C ≥ 1. So it carries the same dependency, and the paragraph now says so.
+
+**Owner of the dependency.** G-fibre over pasting shapes belongs with Theorem G. Its general-fibre sketch is `notes/dj-over-l.md` §15 (F10g), via cocartesian fibrations and DJ_L, and that is the natural place to extend it from graph shapes to pasting shapes.

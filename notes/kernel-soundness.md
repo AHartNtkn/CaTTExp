@@ -2386,6 +2386,8 @@ So the data form a package over J with contractible solution spaces, and Lemma S
 
 ## 48. (G-pres) as a theorem: a fibrant presentation of Gl [in-house, 2026-12-22, argument level, unchecked]
 
+> **Checked 2026-12-22 (`reviews/kernel-soundness-48-check-2026-12-22.md`): the construction holds, with repairs to fold in.** (1) Step 3 needs that − × N[1] preserves local equivalences (Lemma A there). (2) The Gl below is §23's unmarked comma. C5⁺ (§40) and (CYL-ind) (§46.3) use the marked gluing: C, E_D, and s right. The same proof works, since the right triples form a fibration over it. (3) Over the cubes one needs a Reedy fibration over the syntax: use the powers Y^{NJ} (Lemma B there). (4) One universe suffices, so H7′ is not needed. (5) The injective replacement of §26.3 item 1 is not open: §27 withdrew it.
+
 §47 recorded the input (G-pres): "Y_Gl is a simplicial model category with Reedy-fibrant pseudo cotensors". That is more than §§26.3 and 47 use. What they use is the following weaker statement, which is provable.
 
 **What is used.** `theorem-r-proof.md` asks two things of its ambient 𝒱:
@@ -2419,6 +2421,8 @@ With it, H1 holds for Gl. H2(b) holds for every (∞,ω)-category, Gl included. 
 **Status.** Argued, using only H1, H2(a), H2(b) (in the form of Lemma 2.1) and H7′. It needs an independent check.
 
 ## 49. §26.3 step 1: an injective strict unit, and the small-set form of §48 [in-house, 2026-12-22, argument level, unchecked]
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-48-check-2026-12-22.md` §§4, 6): §49.1 fails as written; §49.2 holds after corrections.** In §49.1 the proviso is false: B.3 interprets a head by a chosen cell, which need not be a lift of its own. Also, the maps i_h are not anodyne (for the unary composite, i_h goes from one arrow to two parallel arrows), so Y does not present 𝓕̂. A repair is given there, but injectivity is not needed: use §27's strict pullback M. In §49.2 the closure is small and initial models stay initial. The stages must also range over the maps and cells that the formers take, include the values at every cube shape, and leave out the slices 𝒱/GM. One universe also suffices with the full 𝒱.
 
 ### 49.1 u : 𝓕 → S_L(Y_𝓕) injective on cells
 

@@ -1,10 +1,10 @@
 # `grpd_k` as its cotensor datum, at every k (kernels K_A and K_B)
 
-*2026-12-22, thread "Derive groupoid marks from the core", ledger S78 and S90. This is precondition 2 of `groupoid-core.md` §1.30. The target is now K_A, with no SUB at all. §§1–8 were written for K_B, where k ≥ 2 moves to the cotensor datum, and they carry over to K_A unchanged. §9 adds k = 1, which K_A also moves to the cotensor datum. The note gives the exact clauses and goes through every rule that reads or concludes `grpd_k`. It is at argument level and **unchecked**. Markers follow `universe-free-principles.md`.*
+*2026-12-22, thread "Derive groupoid marks from the core". **Checked 2026-12-22 (`reviews/grpd-k-cotensor-check-2026-12-22.md`, PR 2302): correct.** Lemmas R and U, (GRPD-intro), (O-init), the retract lemma and §9 hold, and (OBJ-gap) is sound with its canonicity row. The fixes from the check are applied. Its Theorem GT, which would derive items G and H, is unchecked. Ledger S78 and S90. This is precondition 2 of `groupoid-core.md` §1.30. The target is now K_A, with no SUB at all. §§1–8 were written for K_B, where k ≥ 2 moves to the cotensor datum, and they carry over to K_A unchanged. §9 adds k = 1, which K_A also moves to the cotensor datum. The note gives the exact clauses and goes through every rule that reads or concludes `grpd_k`. It is at argument level. Markers follow `universe-free-principles.md`.*
 
 ## 0. Outcome
 
-1. **Definition (§1).** For k ≥ 2, `(C : ⋆)^{grpd_k}` is the telescope `C : ⋆, s_C : C_kC → C_{k−1}C, (ε_C : d_C ∘ s_C ⇒ 1_{C_kC})^{inv}`. Here C_jC is the lax cotensor [⟦Dʲ⟧, C] and d_C is restriction along the collapse σ_k : Dᵏ → Dᵏ⁻¹. No SUB object occurs. `grpd_1` stays the SUB datum over the groupoid core, as K_B says.
+1. **Definition (§1).** For k ≥ 2, `(C : ⋆)^{grpd_k}` is the telescope `C : ⋆, s_C : C_kC → C_{k−1}C, (ε_C : d_C ∘ s_C ⇒ 1_{C_kC})^{inv}`. Here C_jC is the lax cotensor [⟦Dʲ⟧, C] and d_C is restriction along the collapse σ_k : Dᵏ → Dᵏ⁻¹. No SUB object occurs. In K_B `grpd_1` stays the SUB datum. In K_A, the target, `grpd_1` is the same cotensor datum at k = 1 (§9).
 2. **One cell carries the whole datum (§2).**
    - Lemma R: every datum has s_C ≅ r_C, where r_C is restriction along the source face, so d_C is an equivalence.
    - Lemma U: C has the datum iff the universal level-k cell u_C of 𝒦(C_kC, C) is `inv`.
@@ -16,10 +16,10 @@
    - At a shape input that is not in the rightmost gap it is admissible when the inputs to the right of the slot are free objects on computads, and for any inputs on the left. For a general input on the right it is derived at k = 2, through the gap mark's target clause. At k ≥ 3 it is **not derivable by any route I found**, so it is stated as a cell clause (OBJ-gap), with its soundness and canonicity row (§4, item H). Today it is admissible through (SUB-tail) at every gap on the k-core, which K_B removes for k ≥ 2.
 5. **INIT carriers (§5).**
    - A `grpd_k` carrier, k ≥ 2, unfolds to an (OP) s_X : C_kX → C_{k−1}X and an `inv` (CELL) ε_X. Both are ordinary entry forms: the source is a finite limit of the sort, and the target is `lim`.
-   - Option A's Sub target-class entry is then needed only for the core (k = 1).
+   - Option A's Sub target-class entry is then needed only for the core (k = 1) in K_B. In K_A it goes entirely (§9).
    - (O-init) is (GRPD-intro) at μΔ, proved by `grpd-datum.md` §7.1.1 (v) steps 1–4 with the level-k use rule of X in place of (SUB-tail).
    - (PW-mark) needs A/⟦Dʲ⟧ `grpd_k`, which holds by the shape case of §4.
-   - (O-init-g) and (O-colim) at k ≥ 2 go through T_k and the retract lemma (§6).
+   - (O-colim) and (O-init-g) go through the closure theorem at h := 1_L (§9). The route through T_k and the retract lemma (§6) also works, given t_k monic.
 6. **Nothing becomes unsound.** The new datum and the SUB datum are both properties with the same models (C ∈ Cat_{k−1}). So every reader's soundness proof, which uses only the semantic content of the mark, is unchanged. What changes is which readers are *admissible* from the datum. The table in §7 gives this, rule by rule.
 
 ## 1. Definition
@@ -74,7 +74,8 @@ The premise is word for word the tail premise of SUB-uni at 1_C, which the prese
 **Open item G: the (GLB) form.** (GLB) lets the premise be proved only for X := U ⊗ 𝔻_n with U `grpd_1`. That premise cannot be instantiated at X := C_kC, so the derivation above does not apply. Today the (GLB) form is SUB-uni's tail premise, whose soundness is semantic (`grpd-locality.md` §9.3′). Under K_B, at k ≥ 2, there are three options:
 - (i) keep (GLB)-(GRPD-intro) at k ≥ 2 as a primitive intro, sound by §9.3′. This costs one rule.
 - (ii) route it through T_k's lifting rule, if that rule has a (GLB) form. This is not known.
-- (iii) restrict (GLB) to the core profile (k = 1) and check that every use of the (GLB) form is at k = 1.
+- (iii) restrict (GLB) to the core profile (k = 1) and check that every use of the (GLB) form is at k = 1. *Ruled out by the check:* `k-core-closure.md` §3 (K1) uses (GLB-Σ) at every k ≥ 2.
+- (iv) *Theorem GT* of `reviews/grpd-k-cotensor-check-2026-12-22.md` §2 (unchecked) derives it.
 
 The uses named in the spec are (MIX-intro) and the cores line's cut one, which is at k = 1 (spec §3.9, *Why the groupoid parameter*). So (iii) looks enough, but I have not checked every use.
 
@@ -249,16 +250,16 @@ s_X : [I, X] → X                     an (OP)
 
 **Item G at k = 1.** In K_A the (GLB) form of the premise can no longer fall back on SUB-uni at k = 1 either. Item G therefore covers every k. Its uses, (MIX-intro) and the cores line's cut one, need a fresh look under K_A. The cut-one use was for building the core without SUB, which K_A now does through Core_def, so it may simply have gone.
 
-**A second route for (O-colim) at every k.** H_k(1_L) ("the identity of L sends cells of level ≥ k to `inv` cells") is exactly (GRPD-intro)'s premise. So the closure theorem of `k-test-closure.md`, applied to h := 1_L, gives (O-colim) with no T_k at all. That theorem is "if h passes H_k on A, B and C, it passes on the pushout", and the vertices' inclusions pass H_k because the vertices are `grpd_k`. The route through T_k in §6 needs T_k(L) `grpd_k`. That is not among the three claims of `groupoid-core.md` §1.31 as stated: (ii) is about t_k, so it would also need t_k to reflect invertibility. So the closure route is the simpler one, and its status is the closure theorem's.
+**A second route for (O-colim) at every k.** H_k(1_L) ("the identity of L sends cells of level ≥ k to `inv` cells") is exactly (GRPD-intro)'s premise. So the closure theorem of `k-test-closure.md`, applied to h := 1_L, gives (O-colim) with no T_k at all. That theorem is "if h passes H_k on A, B and C, it passes on the pushout", and the vertices' inclusions pass H_k because the vertices are `grpd_k`. The route through T_k in §6 needs T_k(L) `grpd_k`. That follows from claims (i) and (ii) of `groupoid-core.md` §1.31, t_k monic and t_k passing H_k (`reviews/grpd-k-cotensor-check-2026-12-22.md` §6). So both routes work. The closure route is the primary one: it uses no T_k, and its status is the closure theorem's. The T_k route needs t_k monic in its interface.
 
 ## 10. Open items
 
 | Item | What | Owner |
 |---|---|---|
-| G | (GRPD-intro) with a (GLB)-restricted premise, at every k in K_A (§9): keep it primitive, or show that its uses are gone | this thread |
-| H | (OBJ-gap) at k ≥ 3 is stated as a rule. Its derivation from the datum, (EQ-pt) and the gap-mark clauses failed by five routes (§4). It stays open as a redundancy question, and it blocks nothing | this thread |
+| G | (GRPD-intro) with a (GLB)-restricted premise, at every k in K_A (§9). It is still in use: `k-core-closure.md` §3 (K1) uses the (GLB-Σ) test for H_k at every k ≥ 2, and T_k's closure rests on it, so option (iii) of §3 is out. Theorem GT of `reviews/grpd-k-cotensor-check-2026-12-22.md` §2 would derive it (unchecked). Keep it as a rule until GT is checked | this thread; GT's check requested |
+| H | (OBJ-gap) at k ≥ 3 is stated as a rule. My five routes failed (§4). Theorem GT of the check (§2 there, unchecked) would derive it for every k ≥ 2, by passing to the arrow objects I\S over their ends, where the relative level drops by one. Keep it as a rule until GT is checked | this thread; GT's check requested |
 | — | Lemma D item 3 for the cotensor datum written as a term (replaces vignette 31) | this thread |
-| — | T_k's assumed interface (§6) against `groupoid-core.md` §1.31: "T_k(L) grpd_k" is not among its claims, so prefer the closure route of §9 | this thread, with "Get the groupoid core by comprehension" |
+| — | T_k's interface (§6): T_k(L) `grpd_k` follows from §1.31's (i) and (ii) (check §6); the T_k route needs t_k monic | closed by the check |
 | — | an independent check of this note | requested |
 | — | spec text (chapter 3 §3.2 and §3.9, chapter 6 §6.9 *Uses*, chapter 9 §9.3 *The carrier datum*, kernel summary §4) | "Get the groupoid core by comprehension", from this note |
 | — | Rocq encoding of the datum and of Lemmas R and U | this thread (standard 9) |

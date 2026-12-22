@@ -7,6 +7,8 @@
 - the owner's "second attempt" in `conservativity-reduction.md` §11, step 7 (ind for compatible steps, and the most general unifier for the others);
 - for comparison: §9 there (Proposition G1, (K-mark), Tr_n, and the Desc^∅ sketch), follow-up §§3.1, 3.3 and 5.1–5.3 (`conjectures/answered/semistrict-surface-heads-r6-followup-2026-12-22.md`), spec §5.4 (Cone and Cocone), and spec §9.2 (Desc^μ, R_μ, DESC₀).*
 
+> **Checked 2026-12-22** (`desc-cocone-route-check-2026-12-22.md`): right for generic γ. (TR-coh) is an instance of (tr-lift), and (T-choice) is not needed. Gap in §4 step 4, and in §1: G1 is proved for the generic diagram, and its contractibility is false at a general γ.
+
 ## Verdict
 
 1. **The reduction is right for Cone and Tr_n, but it adds nothing there.** G1 with (K-mark) already settles both, over every finite unmarked index (§1).
@@ -35,7 +37,7 @@ So I recommend that row 7 of §11 read: "Desc^μ and marked indices: reduced to 
 
 **The owner's second attempt.** The ind argument for compatible steps is right for Cone and Tr_n, with the same four conditions. For unifiers that send the moved cells to unit words, R/π is pasting, and the argument goes through.
 
-But G1 already joins every invertible loop at a cone value over every finite unmarked Γ, looped or not. So for Cone and Tr_n the reduction is a second proof, not a new result. The (D₀) example of check §4 is covered by G1 directly.
+But G1 already joins every invertible loop at a cone value over every finite unmarked Γ, looped or not. So for Cone and Tr_n the reduction is a second proof, not a new result. *Limited after PR 2343:* G1 is proved for the generic diagram. At a special γ, invertible loops at cone values need not be contractible: a 3-cell scalar a with γ(w) = a ∗ a gives π₂(ℝP²). So G1 settles the loops that are γ-instances of generic ones. Loops whose word conversion exists only at the special γ need the argument of §4, Step 4′. The (D₀) example of check §4 is covered by G1 directly.
 
 ## 2. Why the reduction does not reach Desc^μ
 
@@ -92,7 +94,7 @@ The idea is to take the computation off the descent context, where there is no a
 - *The index action.* **Choose** Desc^μ's pasting-level action along an index step κ over R as the transport of the cocone's: at R_μ(F_R) it is c_{w′}⁻¹ ∘ tr(p^co_κ) ∘ c_w, extended to the generic datum by Step 1's ind.
   - This is an admissible choice: the elaborator fixes choices, and this one is uniform over R.
   - It is stable under the substitutions Desc(σ). Restriction along σ : R → Γ commutes with R_μ: the induced map colim_R[γσ] → colim_Γ[γ] pulls F back, and tr commutes with base change, by (tr-nat).
-- *The word conversion.* q is a chain of A, U and D₀ steps among pastings of tr's, possibly under ⟨h, –⟩ (check §2(b)). At R_μ(F) each step is the image of the same step among pastings of cocone cells, up to (TR-coh) cells.
+- *The word conversion.* q is a chain of A, U and D₀ steps among pastings of tr's, possibly under ⟨h, –⟩ (check §2(b)). *Corrected after `desc-cocone-route-check-2026-12-22.md` (PR 2343):* q need not lie over a word conversion of the cocone. For example, E_{α ▹ k} = E_k ∘ E_α has no interchanger, while the cocone values can have one. So take q^co to be the invertible cell of the cocone that lies under q, by (TR-coh), not a word conversion.
   - The reason: E_w is "the corresponding composite or pasting of the data at its variables" (spec §9.2), and the cocone value at w is the chosen pasting Π[Cocone γ] of the components.
 - So c_w ∘ λ ∘ c_w⁻¹ is joined, by (TR-coh), to tr(λ^co), where λ^co := p^co_κ ; (q^co)⁻¹ is a loop of (G) for Cocone(Γ; S)[γ].
 
@@ -101,6 +103,12 @@ The idea is to take the computation off the descent context, where there is no a
 - If A, U, D₀ and clause (ii) are O-symmetric, so that ≈ is, then G1 with (K-mark) dualizes: invertible loops at cocone values over a finite unmarked index are contractible. D₀'s two whisker sides are exchanged by O, so this is a check that ≈ contains both sides, not a new property.
 - λ^co lives over the generic cocone Cocone(Γ°; X)[γ], by Lemma M with Cocone. The marks μ give `inv` marks on the cocone cells (spec chapter 6, the colim rule), and λ^co does not use them.
 - So λ^co is joined to 1 there, and then at X := S, legs := ι.
+
+**Step 4′: the gap at special diagrams (after PR 2343; open).** G1 is for the generic diagram, so Step 4 holds as written when λ^co is the γ-instance of a loop over the generic cocone. Substitution then carries the null-homotopy.
+- *Uniform case.* If q^co already exists over the generic diagram, then λ^co is such an instance. This covers every q that uses no identification made by γ.
+- *Residue.* q^co may use identifications that γ makes. The legs stay variables, and clause (ii) is read at schemes, so interchangers with γ-terms stay. So these are A and U steps on whiskers by γ-terms, and conversions inside γ (kind (i), handled by ind).
+- *Why the ℝP² example may not bite.* Its extra loops come from exchanging the two factors of a ∗ a, which is interchange inside a hom. ≈ contains no interchange, and p^co_κ is pushed from the generic diagram. So λ^co plausibly lies in the part of the loop space that the generic case contracts. **This is not proved.**
+- *The statement needed:* (G1-γ) for loops p_κ ; q⁻¹ whose word part uses only A and U on γ-whiskers, at every γ. "Verify coherence for homwise Steiner diagrams" is attempting it for cones.
 
 **Step 5: lift the null-homotopy.** tr of a null-homotopy is a null-homotopy, so tr(λ^co) ≃ 1. By Step 3, c_w ∘ λ ∘ c_w⁻¹ ≃ 1, so λ ≃ 1 at R_μ(F), and so at e by Step 1. ∎
 

@@ -74,6 +74,8 @@ What the argument needs is weaker:
 
 > **(HSS^μ).** For the shapes S = Shape(R′), R′ pasting: any two parallel comparisons between pure values of S that are identities in the free strict category on S, *localised at its marked cells*, are joined by a cell of the free marked algebra on S, and so on in every dimension.
 
+> **Corrected 2026-12-22, after the second reading** (`reviews/shape-unifier-reduction-second-reading-2026-12-22.md` §4). (HSS^μ) as worded above is not safe. If the comparisons may use destructors of marked cells, the strict localisation can send a non-trivial braiding of invertible endo-2-cells to an identity, by Eckmann–Hilton. **Use instead: comparisons without destructors.** With that restriction the statement is HSS for the shape with its marks forgotten, after the b_v are removed as described next. (G) needs no more than this, by Lemma M of `reviews/computed-shape-case-split-second-reading-2026-12-22.md`. The second reading confirms §§1–3. It also proposes a route for Desc^μ that uses no schemes and would bypass §5; that route is unread.
+
 *A way to simplify.* The cells b_v can be removed first. For fixed lower data, the pairs (E_v, b_v) form a space equivalent to that of the E_v with boundary exactly E_{∂v}. So S can be replaced by an equivalent shape in which no b_v occurs. At μ = ∅ that shape has no marks left, and HSS in its present form is the right target. At μ ≠ ∅ the marks on the κ_v remain. [argued, unchecked]
 
 ## 5. What (G) for Desc^μ needs now

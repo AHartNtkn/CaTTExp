@@ -1,6 +1,6 @@
 # Closure certificates with former applications: base change, groupoids, commas (F3 of the Fib finite-form check)
 
-Status: in-house, argument level, 2026-12-22, unchecked. This discharges F3 of `reviews/fib-finite-form-check-2026-12-22.md` and the "owed" sentence of spec §9.2. Owner: "Prove the whole kernel sound" (ledger E29).
+Status: in-house, argument level, 2026-12-22. Checked in `reviews/former-certificates-check-2026-12-22.md` (PR 2331): §§1–4 hold; R1, W1 and W2 applied below. This discharges F3 of `reviews/fib-finite-form-check-2026-12-22.md` and the "owed" sentence of spec §9.2. Owner: "Prove the whole kernel sound" (ledger E29).
 
 ## 1. The extension of S35's certificate theory
 
@@ -13,7 +13,7 @@ S35's certificates (`mark-schemes.md` §9.2, `Schemes/CertSyntax.agda`) have tem
 - as before: a template instance (possibly suspended), a coherence-case cell, or a generic P-cell's own clause cell;
 - *new:* a former application to such cells, conjugated by (S-conj) along limit comparisons.
 
-Membership stays syntactic: it is checked up to a named comparison, which the certificate lists.
+Membership stays syntactic: it is checked up to a named comparison, which the certificate lists. *A certificate displays its types* (W1; spec ch. 1 §1.1, as for rows in `Kernel/Certificates.v`): the type of each template instance, and both ends L₁, L₂ of every named comparison κ : L₁ → L₂. So membership up to a named comparison is a syntactic test.
 
 **Soundness.** The argument is the one for S35: the instances form a postfixed family, so they lie below the greatest fixed point. Two things are new.
 - *Former applications preserve the family semantically.* Each former is interpreted by a limit in C, in D and in the marked gluing Gl (§§40, 48.1 of `kernel-soundness.md`). Limits are functorial on the cells they are applied to.
@@ -57,22 +57,26 @@ So 𝒮_gpd is postfixed. This is the place where F3 needed Lemma G.
 
 ## 5. The comma certificate (F3's option (a) for DJ-cocart_L)
 
-𝒮_comma consists of two templates over a generic map G : D → B and generic point b : ⊤ → B (this is the most general form; the lax comma throughout):
-- π : b ↓ G → D, concluding cocart;
-- π′ : G ↓ b → D, concluding cart.
+𝒮_comma consists of two templates over a generic base T, a generic map G : D → B and a generic family b : T → B (R1). This form at a generic base is the most general one, and it is the one the recursion needs (W2). Commas are lax throughout.
+- b ↓ G := T ×_B (B ↓ G) → T × D, read as a map over T, concluding cocart (equivalently for its projection to D at T = ⊤);
+- G ↓ b → T × D over T, concluding cart.
 
-**Recipe for b ↓ G.** Objects are (d, u : b → Gd).
+The base has to be a family because the cocart scheme states its hom clause at the generic pair x, y : T → E with T := E × E (spec §9.2, (CF-hom)). So the hom objects of a comma are objects over a pair object, and the sections u′ there are maps out of it, not points.
+
+**Recipe for b ↓ G.** Objects over T are (d, u : b → Gd), with u a cell over T.
 - ℓ^♮ at ((d, u), v : d → d′) is (d′, Gv ∘ u), with the lift cell (v, the composition coherence). All of this is terms: G's action on cells (application), composition, and coherence.
 - The unit and ε^♮ are `inv` because they are composites of coherences. τ_ℓ is a coherence.
 - dist: a cell (v, φ) is distinguished iff φ : Gv ∘ u ⇒ u′ is `inv`. dist-pres holds because composites of `inv` cells are `inv`.
-- *Hom maps.* At ((d, u), (d′, u′)), Hom_{b↓G} ≅ H ↓ u′, where H : Hom_D(d, d′) → Hom_B(b, Gd′) is v ↦ Gv ∘ u. This is a limit comparison, since both sides are limits of the same diagram. So the hom map is the projection H ↓ u′ → Hom_D(d, d′), an instance of the G ↓ b template (cart), with G := H and b := u′.
+- *Hom maps.* At the generic pair ((d, u), (d′, u′)) over the pair object T′, Hom_{b↓G} ≅ H ↓ u′, where H : Hom_D(d, d′) → Hom_B(b, Gd′) is v ↦ Gv ∘ u and u′ : T′ → Hom_B(b, Gd′) is a family. The comparison is a limit comparison: both sides are limits of the same diagram, and its two ends are displayed (W1). So the hom map is the projection H ↓ u′ → Hom_D(d, d′) over T′, an instance of the G ↓ b template (cart) at base T′, with G := H and b := u′. Base change along T′ → T, where it is needed, is §3.
 
-The G ↓ b template is dual: its hom maps are b′ ↓ H′ projections (cocart). The two variances alternate as the cocart scheme's hom maps require (cocart at level 0, cart hom maps, and so on). So 𝒮_comma is postfixed.
+The G ↓ b template is dual: its hom maps are b′ ↓ H′ projections (cocart) at the next pair object. The two variances alternate as the cocart scheme's hom maps require (cocart at level 0, cart hom maps, and so on). So 𝒮_comma is postfixed.
 
-**DJ-cocart_L is derived.** π_a : a ↓ C → C is the instance G := 1_C, b := a. So DJ-cocart_L's conclusion is a certificate instance, and its primitive head (F3 (b), Env(a)) becomes redundant once this is checked. The spec keeps the head until then, and the retirement is a kernel-sheet change under S84.
+**DJ-cocart_L is derived.** π_a : a ↓ C → C is the instance T := ⊤, G := 1_C, b := a. So DJ-cocart_L's conclusion is a certificate instance, and its primitive head (F3 (b), Env(a)) is retired (2026-12-22, after the check): spec §3.9 *Primitive heads*, §9.2 *Evidence*, §9.4 and the kernel sheet now derive it. Env(a) remains its semantics.
 
 ## 6. What this closes and what it needs
 
 - Closes F3: the certificate theory for templates with formers and limit comparisons (§1), Lemma G (§2), and the comma certificate (§5).
 - Uses: the limit rules' uniqueness, limit formers' action on `inv` cells (Lemma Tr), Lemma U, (INV-fac), and `mark-schemes.md` §9.3. Nothing in it uses SUB, so it holds in K_A.
-- **Open:** an independent check; the Agda extension of `Schemes/CertSyntax.agda` to former applications (standard 9; owner "Settle the uniform-L mark judgment", which owns CertSyntax); F6, the mate citation, is separate.
+- Checked (PR 2331), with R1, W1, W2 applied here.
+- **One format.** Property certificates (S91, `property-certificates.md`) are closure certificates with one template, so the two kinds share one format (check §6). The format and its encoding are in Rocq (`Kernel/Certificates.v`), owner "Settle the kernel mark judgment".
+- **Open:** F6, the mate citation, is separate.

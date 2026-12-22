@@ -80,9 +80,18 @@ Context (sig : Signature).
 Local Notation K := (constants sig).
 Context (brep : brep_name -> K) (eqk : K -> K -> bool).
 
+(* The index of a generic model's operation occurs in the operation's source. *)
+Lemma fix_judged P q v E ms d W c T : fix_parts brep P q v E ms d = Some (W, c, T) ->
+  coh_args_tm W -> coh_args_ctx E /\ coh_args_sub v.
+Proof.
+  unfold fix_parts. destruct (negb _); [discriminate|].
+  destruct (lookup E d) as [[|[] [| | |] [| | |]]|]; try discriminate. destruct (_ && _); [|discriminate].
+  intros [= <- _ _]. cbn [forall_at coh_args_tm coh_args_data]. tauto.
+Qed.
+
 Lemma brep_index n ix r : brep_rule brep eqk n ix = Some r ->
   Forall (premise_args sig ix) (premises r) -> coh_args_data ix /\ coh_args_ty (result r).
-Proof. intros found all. unfold brep_rule in found. index_case all found. Qed.
+Proof. intros found all. unfold brep_rule in found. index_case all found; eapply fix_judged; eassumption. Qed.
 End BrepIndex.
 
 (* For a table, the condition at its heads follows from the condition at its

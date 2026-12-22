@@ -130,7 +130,7 @@ Step 5 is where FULL does what descent cannot. Hom_S(x, y) is contravariant in x
 
 *Consequences.* The same steps give T-graph and T-loc without homs over generalised points, which was their remaining gap (`universe-free-principles.md` §6a). For these, F_j is the path set, an initial model.
 
-*Is (T-hom-pt) derivable?* **No** (§5.3).
+*Is (T-hom-pt) derivable?* **Open** (§5.3; the first countermodel failed its check).
 
 ### 5.2 Dimension 1 without DJ or FULL [sketch]
 
@@ -141,7 +141,9 @@ Step 5 is where FULL does what descent cannot. Hom_S(x, y) is contravariant in x
 4. So ⟦D¹⟧ has fillers from level 1 on. Every 2-cell is then `inv` by evidence: fill its reverse, and fill the two composites against the identities. Hence ⟦D¹⟧ `trunc 1`.
 5. ⟦[k]⟧ is a retract of ⟦D¹⟧ᵏ (send (s₁, …, s_k) to the number of leading 1s), and `trunc 1` passes to powers and retracts.
 
-### 5.3 (T-hom-pt) is independent of the other rules [argued; check requested]
+### 5.3 Is (T-hom-pt) independent of the other rules? [OPEN]
+
+**The model 𝒫 below does not show it.** The check ("Prove the whole kernel sound", 2026-12-22) found that DESC₀ fails in 𝒫 at a partial marking: over (D¹ → ⊤), the fibres (∅ → ∅) and (∅ → ⊤) with the unique, unmarked transport cannot be glued, because B is a space and so transport on B-parts is invertible. "The other rules hold", "(T-hom-pt) fails, so it cannot be derived", and the comparison with (O-pd) below are therefore withdrawn. The text is kept as the record of the attempt.
 
 **The model.** Let 𝒫 be the category of triples (A, B, p), where A is an (∞,ω)-category, B is a space and p : A → B is a functor (equivalently |A| → B). It is the comma of Cat_ω over the inclusion of spaces, so it is presentable. Contexts are read as spaces of tuples of points, as in Cat_ω. Write (A → B) for a triple.
 - ⊤ = (⊤ → ⊤), so a point of (A → B) is an object of A. An object (∅ → B) has no points, but it has maps into it from other such objects.

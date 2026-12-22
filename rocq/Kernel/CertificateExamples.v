@@ -17,9 +17,12 @@ Definition gamma : Ctx K :=
 Definition gamma_marks : marks := [(4, inv); (5, inv)].
 Definition here := kernel_world gamma_marks gamma.
 
-(* x is invertible: y is its left and right inverse, by l and r. *)
+(* x is invertible: y is its left and right inverse, by l and r. The row
+   displays the type of x (spec §1.1, displayed boundaries), which fixes the
+   types of y, l and r. *)
+Definition x_type : Ty K := arr star (var 0) (var 1).
 Definition intro_row : row K :=
-  {| subject := var 2; claim := inv; witness := g_intro (var 3) (var 3) (var 4) (var 5); fuel := 1 |}.
+  {| subject := var 2; claim := inv; witness := g_intro x_type (var 3) (var 3) (var 4) (var 5); fuel := 1 |}.
 Definition certified := cert_kit kernel_names primitive_kit [intro_row].
 Definition plain_kit := cert_kit kernel_names primitive_kit [].
 
@@ -50,7 +53,7 @@ Proof. vm_compute. reflexivity. Qed.
 
 (* Negative control: a row whose cancellation cell has the wrong type is rejected. *)
 Definition bad_row : row K :=
-  {| subject := var 2; claim := inv; witness := g_intro (var 3) (var 3) (var 5) (var 4); fuel := 1 |}.
+  {| subject := var 2; claim := inv; witness := g_intro x_type (var 3) (var 3) (var 5) (var 4); fuel := 1 |}.
 Example bad_row_rejected : check_row kernel_names plain_kit here gamma bad_row = false.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -59,10 +62,16 @@ Example intro_needs_inv :
   check_row kernel_names plain_kit (kernel_world [] gamma) gamma intro_row = false.
 Proof. vm_compute. reflexivity. Qed.
 
+(* Negative control: a displayed type that is not the type of x. *)
+Example wrong_type_rejected :
+  check_row kernel_names plain_kit here gamma {| subject := var 2; claim := inv;
+    witness := g_intro (arr star (var 1) (var 0)) (var 3) (var 3) (var 4) (var 5); fuel := 1 |} = false.
+Proof. vm_compute. reflexivity. Qed.
+
 (* Negative control: the right claim for the wrong mark. *)
 Example wrong_mark_rejected :
   check_row kernel_names plain_kit here gamma {| subject := var 2; claim := ps_mark;
-    witness := g_intro (var 3) (var 3) (var 4) (var 5); fuel := 1 |} = false.
+    witness := g_intro x_type (var 3) (var 3) (var 4) (var 5); fuel := 1 |} = false.
 Proof. vm_compute. reflexivity. Qed.
 
 (* ps by conjugation: (a b : ⋆) (f g : a → b)^{g ps} (θ : f ⇒ g)^inv. f is ps by θ and g. *)
@@ -71,7 +80,9 @@ Definition delta : Ctx K :=
     (arr star (var 0) (var 1))) (arr star (var 0) (var 1))) (arr (arr star (var 0) (var 1)) (var 2) (var 3)).
 Definition delta_marks : marks := [(3, ps_mark); (4, inv)].
 Definition there := kernel_world delta_marks delta.
-Definition conj_row : row K := {| subject := var 2; claim := ps_mark; witness := g_conj (var 4) (var 3); fuel := 1 |}.
+(* The displayed type of f and g in delta. *)
+Definition f_type : Ty K := arr star (var 0) (var 1).
+Definition conj_row : row K := {| subject := var 2; claim := ps_mark; witness := g_conj f_type true (var 4) (var 3); fuel := 1 |}.
 
 Example conj_accepted : check_row kernel_names plain_kit there delta conj_row = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -83,4 +94,16 @@ Proof. vm_compute. reflexivity. Qed.
 (* Negative control: θ is not inv without its mark. *)
 Example conj_needs_inv :
   check_row kernel_names plain_kit (kernel_world [(3, ps_mark)] delta) delta conj_row = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Negative control: θ displayed in the wrong direction. *)
+Example conj_wrong_direction :
+  check_row kernel_names plain_kit there delta
+    {| subject := var 2; claim := ps_mark; witness := g_conj f_type false (var 4) (var 3); fuel := 1 |} = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Negative control: a displayed type of f and g that is not theirs. *)
+Example conj_wrong_type :
+  check_row kernel_names plain_kit there delta
+    {| subject := var 2; claim := ps_mark; witness := g_conj (arr star (var 1) (var 0)) true (var 4) (var 3); fuel := 1 |} = false.
 Proof. vm_compute. reflexivity. Qed.

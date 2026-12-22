@@ -131,7 +131,7 @@ An operation symbol h has an arity context Γ_h, a type A_h and a decidable vali
 |---|---|
 | ch. 3 | t⁻ˡ, t⁻ʳ, λ_t, ρ_t (DES) |
 | ch. 9 §9.1 | `trinit_Δ`, `trhom_C`, the fillers of (T-init) and (T-hom-pt) |
-| ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib), `tr_c`, its lax lift λ_c, and the fillers of (tr-lift) |
+| ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib), `tr_c`, its lax lift λ_c, and the fillers of (tr-lift), each at both variances v ∈ {+, −} |
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is an operation symbol o whose arity Δ_o, type B_o and marks M_o are those of its body. Its rules are (op) and
 ```
@@ -282,6 +282,8 @@ A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) 
                   a map of Fib(C) that preserves the markings induces a map of Fib(C) between the localisations
 ```
 Loc_w(G) is the pushout G ⊔_{W×⟦D¹⟧} (W × ⟦J⟧), with J the walking invertible arrow, and w_X is the pulled-back marking.
+
+**Both variances.** Every rule of this section, (FIB-tr) and (LOC-fib) included, holds at a variance v ∈ {+, −}. v = + is as written. v = − is its image under D = D_{2,3,…}: Fib^−(X) has cartesian fibrations ((CF-1) with a right adjoint to r′ : [⟦D¹⟧, E]^♮ → (X ↓ p)^♮ and an `inv` counit, the variances of (CF-hom) exchanged), over colim^{μ,−}_Γ[γ] := μ(D Cocone(Γ; X)[γ]), which is colim^μ_Γ[γ] at μ = all, with Desc^{μ,−} the D-image of Desc^μ, and tr^−_c : c₁*E → c₀*E. It is checked by dualizing, checking at v = + and dualizing back. D is a symmetry of every other rule, so every derivation dualizes (ch. 9 §9.2).
 
 ## 8. Multimaps and the closed structure (ch. 8)
 

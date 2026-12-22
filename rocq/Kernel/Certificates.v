@@ -18,10 +18,17 @@
      mark unless it has a row of its own (t⁻ˡ is used instead);
    - ! is the judgment itself, and the leaf e_vmark is a marked variable.
    The rows here are the forms that conclude a mark from new data:
-   - [g_intro s s' l r]: inv-intro, inv(t; s, s′, l, r; e_l, e_r). The cells
-     l : s ; t ⇒ 1 and r : t ; s′ ⇒ 1 are type-checked, with the composite and
-     the identity of (DES), and must be inv in the earlier kernel;
-   - [g_conj θ t']: ps by conjugation, θ : t ⇛ t′ or θ : t′ ⇛ t inv, t′ ps.
+   - [g_intro A s s' l r]: inv-intro, inv(t; s, s′, l, r; e_l, e_r). A is the
+     displayed type of t (spec §1.1, displayed boundaries), A = (B ∋ f → g),
+     and it fixes the types of the other cells: t : A, s, s′ : g → f, and
+     l : s ; t ⇒ 1 and r : t ; s′ ⇒ 1, with the composite and the identity
+     of (DES). Each is type-checked against its type, and l, r must be inv
+     in the earlier kernel;
+   - [g_conj X d θ t']: ps by conjugation. X is the displayed type of t and
+     t′, d the direction, so θ : t ⇛ t′ (d = true) or θ : t′ ⇛ t is checked
+     against that type; θ inv and t′ ps.
+   No type of a row is inferred alone: each term is checked against a type
+   that the row displays.
    rel, clock and closed templates are not rows yet (owner T1M).
 
    Each row carries the fuel with which its new terms are type-checked by
@@ -70,8 +77,8 @@ Section Rows.
 Context {K : Type}.
 
 Inductive generator :=
-| g_intro (s s' l r : Tm K)
-| g_conj (th t' : Tm K).
+| g_intro (A : Ty K) (s s' l r : Tm K)
+| g_conj (X : Ty K) (forward : bool) (th t' : Tm K).
 
 Record row := { subject : Tm K; claim : mark; witness : generator; fuel : nat }.
 Definition certificate := list row.
@@ -109,7 +116,10 @@ Local Abbreviation same := (eqb_tm K (eqb_const sig)).
 
 (* The terms of a row, which must lie in the room of the world *)
 Definition row_terms (r : row K) : list (Tm K) :=
-  subject r :: match witness r with g_intro s s' l e => [s; s'; l; e] | g_conj th t' => [th; t'] end.
+  subject r :: match witness r with g_intro _ s s' l e => [s; s'; l; e] | g_conj _ _ th t' => [th; t'] end.
+
+(* The type of the cell θ of a conjugation row, from its displayed ends. *)
+Definition conj_type (X : Ty K) (forward : bool) t t' : Ty K := if forward then arr X t t' else arr X t' t.
 
 (* One row, checked by the kernel [kit] of the earlier rows. Its new terms are
    type-checked in G at the row's fuel; the context itself is the ambient one. *)
@@ -118,23 +128,20 @@ Definition check_row (kit : formers K) w (G : Ctx K) (r : row K) : bool :=
   let judge := kernel_judge sig kit w G in
   forallb (tm_scoped (room sig w)) (row_terms r) &&
   match witness r, claim r with
-  | g_intro s s' l e, inv =>
-      match typed (subject r) with
-      | Some (arr B f g) =>
+  | g_intro A s s' l e, inv =>
+      match A with
+      | arr B f g =>
+          type_matches sig (typed (subject r)) (arr B f g) &&
           type_matches sig (typed s) (arr B g f) && type_matches sig (typed s') (arr B g f) &&
           type_matches sig (typed l) (left_type B f g s (subject r)) &&
           type_matches sig (typed e) (right_type B f g (subject r) s') &&
           jinv (judge l) && jinv (judge e)
-      | _ => false
+      | star => false
       end
-  | g_conj th t', ps_mark =>
-      match typed th with
-      | Some (arr X a b) =>
-          type_matches sig (typed (subject r)) X && type_matches sig (typed t') X &&
-          ((same a (subject r) && same b t') || (same a t' && same b (subject r))) &&
-          jinv (judge th) && jps (judge t')
-      | _ => false
-      end
+  | g_conj X fw th t', ps_mark =>
+      type_matches sig (typed th) (conj_type X fw (subject r) t') &&
+      type_matches sig (typed (subject r)) X && type_matches sig (typed t') X &&
+      jinv (judge th) && jps (judge t')
   | _, _ => false
   end.
 
@@ -155,15 +162,18 @@ Definition cert_kit c := with_evidence base (cert_evidence c).
 Definition row_holds (kit : formers K) w G (r : row K) : Type :=
   let judge := kernel_judge sig kit w G in
   match witness r, claim r with
-  | g_intro s s' l e, inv =>
-      { B : Ty K & { f : Tm K & { g : Tm K &
+  | g_intro A s s' l e, inv =>
+      match A with
+      | arr B f g =>
         ok_tm sig kit w G (subject r) (arr B f g) * ok_tm sig kit w G s (arr B g f) *
         ok_tm sig kit w G s' (arr B g f) *
         ok_tm sig kit w G l (left_type B f g s (subject r)) * ok_tm sig kit w G e (right_type B f g (subject r) s') *
-        (jinv (judge l) = true) * (jinv (judge e) = true) }}}
-  | g_conj th t', ps_mark =>
-      { X : Ty K & (ok_tm sig kit w G th (arr X (subject r) t') + ok_tm sig kit w G th (arr X t' (subject r))) *
-        ok_tm sig kit w G (subject r) X * ok_tm sig kit w G t' X * (jinv (judge th) = true) * (jps (judge t') = true) }
+        (jinv (judge l) = true) * (jinv (judge e) = true)
+      | star => Empty_set
+      end
+  | g_conj X fw th t', ps_mark =>
+      ok_tm sig kit w G th (conj_type X fw (subject r) t') *
+        ok_tm sig kit w G (subject r) X * ok_tm sig kit w G t' X * (jinv (judge th) = true) * (jps (judge t') = true)
   | _, _ => Empty_set
   end.
 
@@ -181,22 +191,13 @@ Qed.
 Theorem check_row_sound kit w G r : ok_ctx sig kit w G -> check_row kit w G r = true -> row_holds kit w G r.
 Proof.
   intros ambient. unfold check_row, row_holds. intros checked. apply andb_prop in checked as [_ checked].
-  revert checked. destruct (witness r) as [s s' l e|th t'], (claim r); try discriminate.
-  - destruct (infer_tm sig kit (premises_ok sig kit false (fuel r)) w G (subject r)) as [[|B f g]|] eqn:typed;
-      try discriminate.
-    intros checked. repeat rewrite andb_true_iff in checked.
-    destruct checked as [[[[[left_inv right_inv] lt] rt] linv] rinv].
-    exists B, f, g. repeat split; try assumption; try (eapply typed_sound; eassumption).
-    exact (infer_tm_sound sig kit _ (premises_ok_sound sig kit (fuel r)) w G _ _ ambient typed).
-  - destruct (infer_tm sig kit (premises_ok sig kit false (fuel r)) w G th) as [[|X a b]|] eqn:typed; try discriminate.
-    intros checked. repeat rewrite andb_true_iff in checked.
-    destruct checked as [[[[here other] ends] invertible] pseudo].
-    apply (infer_tm_sound sig kit _ (premises_ok_sound sig kit (fuel r)) w G _ _ ambient) in typed.
-    exists X. repeat split; try assumption; [|eapply typed_sound; eassumption|eapply typed_sound; eassumption].
-    destruct (same a (subject r) && same b t') eqn:forward.
-    + apply andb_true_iff in forward as [one two]. apply same_sound in one, two. subst. left. exact typed.
-    + cbn [orb] in ends. apply andb_true_iff in ends as [one two]. apply same_sound in one, two. subst.
-      right. exact typed.
+  revert checked. destruct (witness r) as [A s s' l e|X fw th t'], (claim r); try discriminate.
+  - destruct A as [|B f g]; [discriminate|]. intros checked. repeat rewrite andb_true_iff in checked.
+    destruct checked as [[[[[[here left_inv] right_inv] lt] rt] linv] rinv].
+    repeat split; try assumption; eapply typed_sound; eassumption.
+  - intros checked. repeat rewrite andb_true_iff in checked.
+    destruct checked as [[[[ends here] other] invertible] pseudo].
+    repeat split; try assumption; eapply typed_sound; eassumption.
 Qed.
 
 (* The marks that a certificate gives come from accepted rows, each checked by
@@ -417,29 +418,22 @@ Proof.
     by (intros u present; apply tm_scoped_iff; exact (scope u present)).
   pose proof (fun u present A => infer_mono sig kit grows stable' (fuel r) w w' G u A (scoped u present) le) as moved.
   pose proof (proj1 (proj2 (judge_mono sig kit kit grows stable'))) as judged.
-  unfold row_terms in moved. revert checked moved.
-  destruct (witness r) as [s s' l e|th t'], (claim r); try discriminate; intros checked moved.
-  - destruct (infer_tm sig kit (premises_ok sig kit false (fuel r)) w G (subject r)) as [[|B f g]|] eqn:typed;
-      try discriminate.
-    rewrite (moved (subject r) ltac:(now left) _ typed).
-    repeat rewrite andb_true_iff in checked |- *.
-    destruct checked as [[[[[one two] three] four] five] six].
-    assert (carry : forall u, In u [s; s'; l; e] -> forall A, type_matches sig (infer_tm sig kit (premises_ok sig kit false (fuel r)) w G u) A = true ->
+  assert (carry : forall u, In u (row_terms sig r) -> forall A,
+      type_matches sig (infer_tm sig kit (premises_ok sig kit false (fuel r)) w G u) A = true ->
       type_matches sig (infer_tm sig kit (premises_ok sig kit false (fuel r)) w' G u) A = true)
-      by (intros u present A; apply matches_mono; intros C found; apply moved; [now right|exact found]).
-    repeat split.
-    + exact (carry s ltac:(cbn; tauto) _ one).
-    + exact (carry s' ltac:(cbn; tauto) _ two).
-    + exact (carry l ltac:(cbn; tauto) _ three).
-    + exact (carry e ltac:(cbn; tauto) _ four).
+    by (intros u present A; apply matches_mono; intros C found; apply moved; [exact present|exact found]).
+  unfold row_terms in carry. revert checked carry.
+  destruct (witness r) as [A s s' l e|X fw th t'], (claim r); try discriminate; intros checked carry.
+  - destruct A as [|B f g]; [discriminate|].
+    repeat rewrite andb_true_iff in checked |- *.
+    destruct checked as [[[[[[zero one] two] three] four] five] six].
+    repeat split; try (eapply carry; [cbn; tauto|eassumption]).
     + exact (proj1 (judged l w w' G le) five).
     + exact (proj1 (judged e w w' G le) six).
-  - destruct (infer_tm sig kit (premises_ok sig kit false (fuel r)) w G th) as [[|X a b]|] eqn:typed; try discriminate.
-    rewrite (moved th ltac:(cbn; tauto) _ typed).
-    repeat rewrite andb_true_iff in checked |- *. destruct checked as [[[[here other] ends] invertible] pseudo].
-    repeat split; [| |exact ends|exact (proj1 (judged th w w' G le) invertible)|exact (proj2 (judged t' w w' G le) pseudo)].
-    + eapply matches_mono; [|exact here]. intros C found. apply moved; [cbn; tauto|exact found].
-    + eapply matches_mono; [|exact other]. intros C found. apply moved; [cbn; tauto|exact found].
+  - repeat rewrite andb_true_iff in checked |- *. destruct checked as [[[[ends here] other] invertible] pseudo].
+    repeat split; try (eapply carry; [cbn; tauto|eassumption]).
+    + exact (proj1 (judged th w w' G le) invertible).
+    + exact (proj2 (judged t' w w' G le) pseudo).
 Qed.
 
 (* Worlds are compared through the hook only, which all certificates share. *)
@@ -638,24 +632,17 @@ Proof.
   assert (typed_of : forall u A, type_matches sig (infer_tm sig kit P w G u) A = true -> infer_tm sig kit P w G u = Some A)
     by (intros u A; apply type_matches_sound).
   unfold row_terms in carry, moved. revert checked. fold P. intros checked. revert checked carry moved.
-  destruct (witness r) as [s s' l e|th t'], (claim r); try discriminate; intros checked carry moved.
-  - destruct (infer_tm sig kit P w G (subject r)) as [[|C f g]|] eqn:typed; try discriminate.
-    rewrite (moved (subject r) ltac:(now left) _ typed).
+  destruct (witness r) as [A s s' l e|X fw th t'], (claim r); try discriminate; intros checked carry moved.
+  - destruct A as [|C f g]; [discriminate|].
     repeat rewrite andb_true_iff in checked |- *.
-    destruct checked as [[[[[one two] three] four] five] six].
-    repeat split.
-    + exact (carry s ltac:(cbn; tauto) _ one).
-    + exact (carry s' ltac:(cbn; tauto) _ two).
-    + exact (carry l ltac:(cbn; tauto) _ three).
-    + exact (carry e ltac:(cbn; tauto) _ four).
+    destruct checked as [[[[[[zero one] two] three] four] five] six].
+    repeat split; try (eapply carry; [cbn; tauto|eassumption]).
     + exact (proj1 (judged l _ (typed_of _ _ three)) five).
     + exact (proj1 (judged e _ (typed_of _ _ four)) six).
-  - destruct (infer_tm sig kit P w G th) as [[|X a b]|] eqn:typed; try discriminate.
-    rewrite (moved th ltac:(cbn; tauto) _ typed).
-    repeat rewrite andb_true_iff in checked |- *. destruct checked as [[[[here other] ends] invertible] pseudo].
-    repeat split; [exact (carry (subject r) ltac:(cbn; tauto) _ here)|exact (carry t' ltac:(cbn; tauto) _ other)|exact ends|
-      exact (proj1 (judged th _ typed) invertible)|].
-    exact (proj2 (judged t' _ (typed_of _ _ other)) pseudo).
+  - repeat rewrite andb_true_iff in checked |- *. destruct checked as [[[[ends here] other] invertible] pseudo].
+    repeat split; try (eapply carry; [cbn; tauto|eassumption]).
+    + exact (proj1 (judged th _ (typed_of _ _ ends)) invertible).
+    + exact (proj2 (judged t' _ (typed_of _ _ other)) pseudo).
 Qed.
 
 (* Certificates weaken: a row accepted in G is accepted in G extended. *)
@@ -709,8 +696,8 @@ Proof. unfold right_type, composition, identity. cbn [subst_ty subst_tm compose]
 
 Definition subst_generator (x : generator K) s : generator K :=
   match x with
-  | g_intro u u' l e => g_intro (subst_tm K u s) (subst_tm K u' s) (subst_tm K l s) (subst_tm K e s)
-  | g_conj th t' => g_conj (subst_tm K th s) (subst_tm K t' s)
+  | g_intro A u u' l e => g_intro (subst_ty A s) (subst_tm K u s) (subst_tm K u' s) (subst_tm K l s) (subst_tm K e s)
+  | g_conj X fw th t' => g_conj (subst_ty X s) fw (subst_tm K th s) (subst_tm K t' s)
   end.
 Definition subst_row (r : row K) s n : row K :=
   {| subject := subst_tm K (subject r) s; claim := claim r; witness := subst_generator (witness r) s; fuel := n |}.
@@ -760,8 +747,9 @@ Proof.
     destruct (witness r); cbn [subst_generator] in *; intros u present;
       repeat destruct present as [<-|present]; try contradiction; apply moved_scope, scope; cbn; tauto. }
   unfold check_row, row_holds in *. cbn [subst_row subject claim witness fuel] in *.
-  destruct (witness r) as [u u' l e|th t'], (claim r); try contradiction; cbn [subst_generator].
-  - destruct holds as (B & f & g & (((((dt & du) & du') & dl) & de) & linv) & rinv).
+  destruct (witness r) as [A u u' l e|X fw th t'], (claim r); try contradiction; cbn [subst_generator].
+  - destruct A as [|B f g]; [contradiction|]. cbn [subst_ty].
+    destruct holds as ((((((dt & du) & du') & dl) & de) & linv) & rinv).
     destruct (carried _ _ dt) as [n1 t1], (carried _ _ du) as [n2 t2], (carried _ _ du') as [n3 t3],
       (carried _ _ dl) as [n4 t4], (carried _ _ de) as [n5 t5].
     pose (n := Nat.max n1 (Nat.max n2 (Nat.max n3 (Nat.max n4 n5)))).
@@ -770,23 +758,23 @@ Proof.
     rewrite (t2 n ltac:(lia)), (t3 n ltac:(lia)), (t4 n ltac:(lia)), (t5 n ltac:(lia)).
     rewrite left_type_subst, right_type_subst. cbn [subst_ty]. rewrite !type_matches_refl by exact name_refl.
     rewrite (proj1 (judged _ _ dl) linv), (proj1 (judged _ _ de) rinv). reflexivity.
-  - destruct holds as (X & (((ends & dt) & dt') & invertible) & pseudo).
-    destruct (carried _ _ dt) as [n2 t2], (carried _ _ dt') as [n3 t3].
-    destruct ends as [dth|dth]; destruct (carried _ _ dth) as [n1 t1];
-      pose (n := Nat.max n1 (Nat.max n2 n3)); exists n; rewrite (scope' n); cbn [andb];
-      rewrite (t1 n ltac:(lia)); cbn [subst_ty]; rewrite (t2 n ltac:(lia)), (t3 n ltac:(lia));
-      rewrite !type_matches_refl by exact name_refl; rewrite !same_refl; cbn [andb orb];
-      [|rewrite orb_true_r]; cbn [andb];
-      rewrite (proj1 (judged _ _ dth) invertible), (proj2 (judged _ _ dt') pseudo); reflexivity.
+  - destruct holds as ((((dth & dt) & dt') & invertible) & pseudo).
+    destruct (carried _ _ dth) as [n1 t1], (carried _ _ dt) as [n2 t2], (carried _ _ dt') as [n3 t3].
+    pose (n := Nat.max n1 (Nat.max n2 n3)). exists n. rewrite (scope' n). cbn [andb].
+    rewrite (t1 n ltac:(lia)), (t2 n ltac:(lia)), (t3 n ltac:(lia)).
+    assert (ct : subst_ty (conj_type sig X fw (subject r) t') s =
+      conj_type sig (subst_ty X s) fw (subst_tm K (subject r) s) (subst_tm K t' s)) by (destruct fw; reflexivity).
+    rewrite ct, !type_matches_refl by exact name_refl. cbn [andb].
+    rewrite (proj1 (judged _ _ dth) invertible), (proj2 (judged _ _ dt') pseudo). reflexivity.
 Qed.
 End RowSubstitution.
 
 Lemma subject_typed sig kit w G (r : row (constants sig)) :
   row_holds sig kit w G r -> { A : Ty (constants sig) & ok_tm sig kit w G (subject r) A }.
 Proof.
-  unfold row_holds. destruct (witness r), (claim r); try contradiction.
-  - intros (B & f & g & (((((dt & _) & _) & _) & _) & _) & _). eexists. exact dt.
-  - intros (X & (((_ & dt) & _) & _) & _). eexists. exact dt.
+  unfold row_holds. destruct (witness r) as [A|], (claim r); try contradiction.
+  - destruct A; [contradiction|]. intros ((((((dt & _) & _) & _) & _) & _) & _). eexists. exact dt.
+  - intros ((((_ & dt) & _) & _) & _). eexists. exact dt.
 Qed.
 
 Section CertificateSubstitution.

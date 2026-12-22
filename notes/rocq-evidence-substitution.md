@@ -94,8 +94,8 @@ The kernel (PR 1965) takes evidence as a parameter: a function from a world, a c
 - `!` and the leaf `e_vmark`.
 
 The rows are the forms that conclude a mark from new data:
-- **inv-intro**, `g_intro s s′ l r`. The cells l : s ; t ⇒ 1 and r : t ; s′ ⇒ 1 are type-checked with the composite and identity of the (DES) heads, and must be inv in the earlier kernel.
-- **ps by conjugation**, `g_conj θ t′`. θ : t ⇛ t′ or θ : t′ ⇛ t is inv, t and t′ are typed, and t′ is ps.
+- **inv-intro**, `g_intro A s s′ l r`, with A the displayed type of the subject (spec §1.1, displayed boundaries; it fixes the types of s, s′, l and r, and the subject is checked against it). The cells l : s ; t ⇒ 1 and r : t ; s′ ⇒ 1 are type-checked with the composite and identity of the (DES) heads, and must be inv in the earlier kernel.
+- **ps by conjugation**, `g_conj X d θ t′`, with X the displayed type of t and t′ and d the direction. θ is checked against t ⇛ t′ (d = true) or t′ ⇛ t, and is inv; t and t′ are typed, and t′ is ps.
 
 A row carries the fuel with which its new terms are type-checked.
 
@@ -106,7 +106,7 @@ A row carries the fuel with which its new terms are type-checked.
 - Weakening: `cert_weakens` gives the kernel's `evidence_weakens`.
 - Substitution: `cert_evidence_moves` gives the kernel's `evidence_moves`, with a certificate c′ = new ++ c0, where new is c's rows that are accepted in the source, substituted (the statement shows only the shape). Here c0 ends with c, so the original rows are kept for closed premises, and s is a substitution in c0's kernel. The fuel of the substituted rows is the depth of the substituted derivations. `cert_ok_tm_subst` is the resulting typing substitution theorem.
 
-**Examples.** In (a b : ⋆)(x : a → b)(y : b → a)(l : y ; x ⇒ 1)^inv(r : x ; y ⇒ 1)^inv, x is inv with the row and not without it, which is spec §3.7's saturation example. x⁻ˡ is typed with the certificate and refused without it. f is ps by conjugation along an inv θ : f ⇒ g with g ps. The negative controls are swapped cancellation cells, a wrong mark, and θ without its mark.
+**Examples.** In (a b : ⋆)(x : a → b)(y : b → a)(l : y ; x ⇒ 1)^inv(r : x ; y ⇒ 1)^inv, x is inv with the row and not without it, which is spec §3.7's saturation example. x⁻ˡ is typed with the certificate and refused without it. f is ps by conjugation along an inv θ : f ⇒ g with g ps. The negative controls are swapped cancellation cells, a wrong displayed type of x, a wrong mark, θ without its mark, θ displayed in the wrong direction, and a wrong displayed type of f and g.
 
 **Limits (owner T1M).**
 - *Contexts that need evidence.* A row is checked in the ambient context, so its soundness needs that context to be well-formed in the kernel of the earlier rows. The substitution theorem assumes that the source context is well-formed without evidence.

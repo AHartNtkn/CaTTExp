@@ -77,3 +77,43 @@ So, as a body of derivable facts, the unified rule is at least as general: equal
 - apply F1–F3 to the clause;
 - rewrite row 48;
 - start the Agda change (standard 9). That change gives `Binder/FullBG`'s term hook a premise for this pattern, extends `Binder/FullMarkStable` to it, and adds the derivation of (INV-pt) at evidence.
+
+## 6. The written-out draft (`rule-replacements.md` Part A)
+
+I read Part A against §§1–5. Part B was checked elsewhere.
+
+**A.1, A.2 and A.4 are correct.**
+- A.1 already states the clause by pattern (F1).
+- A.2 lands at evidence and says so (F2). Its step 4 uses the parallel case of (S-conj), as I did. Step 3's query (i ; ι) ; α matches literally, so F3 arises only in the converse. That converse is now a soundness remark, not a step the checker takes.
+- The A.4 example is valid. In L = [⟦D¹⟧, Y], α = λ is lax, F = Inv(Y), and ι ; λ has the non-invertible filler of the §6.8 square as a naturality cell.
+- A.4's substitution and duality claims hold.
+- The two files A.5 items 7 and 8 name exist: `rocq/Descent/FibTrPointwiseCC.v` and `checker/src/check.rs` `full_mark`.
+
+**The claim that the elaborator can always write the evidence holds only after one addition (F4).** The elaborator can replay the old decision procedure, with (INV-pt)'s two restrictions, and replace each (INV-pt) node by A.2's fixed term. So the cost is linear in the old derivation.
+
+That works only if every position that consumed a `!` judgment from (INV-pt) accepts evidence. I went through the consumers:
+- (DES), through linv(e) and the rest;
+- the propagation premises, through `can`;
+- the premises of FULL-uni, SUB-uni, LAM-inv and LIFT-inv;
+- (MIX-intro), through intro(e);
+- substitution into marked variables;
+- the point premise of a nested use, which is now a FULL-uni premise.
+
+All of these accept evidence. **One consumer does not: (INV⇒PS).** The `ps` evidence grammar (§3.7) has only `!` and conj(θ; e_θ, e′). So a cell that is `inv` only by evidence has no route to `ps`.
+- *Example.* α inv by A.2's evidence e. Its inverse linv(e) is `inv` by dinv(e). Before the merge, α⁻ˡ was `inv` by `!` and so `ps` by (INV⇒PS), and the composite β ; α⁻ˡ with β ps was `ps` by (OP-ps). After the merge, linv(e) ps has no evidence, so that composite is no longer `ps`.
+- α itself is unaffected, since (INV-pt) required α ps already. The cells built from α are affected.
+- **F4 fixes this.** Add (INV⇒PS) at evidence:
+
+  ```
+  Γ ⊢ t ps by inv(e)    if  Γ ⊢ t inv by e  and  hd(t) ≥ 1
+  ```
+
+  It is sound by (INV⇒PS). It is not certification of `ps` from data, because the premise is invertibility, so §3.7's "ps is declared, never certified from data" is unaffected. That remark is about cells that are pseudo but not invertible. Also let the clause's own premise "α ps" be met by ps evidence. That is needed for stability under substitution into a ps-marked variable whose argument is ps only by evidence, as FULL-uni's premise allows.
+- The same gap already exists for inv-intro evidence, so F4 is a fix to the evidence layer in general. The merge makes it more frequent.
+
+With F4 the elaborator claim holds: every former (INV-pt) node has a fixed evidence term, accepted where the judgment was. Without F4, A.3's "the notes that cite it remain correct" still holds for the current uses (F2), but the general claim fails at (INV⇒PS).
+
+**Edits to A.5 when it is applied.**
+- Add F4 to item 2: spec §3.7, the ps grammar.
+- Item 6 is right that row 48's "glued premise at a point variable" is no longer needed. In the glued Full, the components are `inv` by definition.
+- Item 2's phrase "by evidence" should name the form: FULL-uni at 1_W with the unit conjugation of the premise, the clause at maps, then (S-conj) along ε ⊗ α and the unitor.

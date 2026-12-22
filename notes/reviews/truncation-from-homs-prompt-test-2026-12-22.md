@@ -138,3 +138,25 @@ What it rests on: G⁺'s mixed collage over a general base W, which the spec has
 **Built parameters: the claim holds, for a better reason, and more generally.** The reason given (contractible fillers over a groupoid) covers pieces U, and not by itself pieces U ⊗ Dᵏ. Use the right adjoint R_U of K ↦ U ⊗ K : 𝒞 → 𝒦. The premise makes R_U(C) an ω-category with (n − 1)-truncated homs, so it is n-truncated in 𝒞, where the statement is known. This gives all cells with parameter U ⊗ K at once, as equivalences of mapping spaces, and those pass to arbitrary small colimits in W. So "finite" is not needed. Like the corollary, this rests on (D2). Point 2 (why it is not (GD)) is correct.
 
 **Prompt.** The caveat on the fibre product of two slices is removed. The item stays marked as a sketch.
+
+## 10. Proposition H (PR 1852)
+
+**Verdict: the statement and its corollary hold at argument level. The proof had two gaps, both repaired in the note.** With the corollary, (D2) has a second proof, and the `grpd` half of (O-pd) holds in every dimension without (T-hom-pt), in presentable models. The repairs are mine and need a reader.
+
+- **H-1, products.** Steps 1 and 2 use ι(P × Q) ≃ ιP × ιQ, for the cylinders (C ⊗ ⟦D¹⟧) × F, for the actions, and for reading fibrations over ιK as K-modules. This is not part of the structure. ι is monoidal for ⊗, and C1′ localises at mixed cells with parameters in 𝒦, which could be more than those from Cat_ω. It is true, and the proof is Lemma P in the note. The order matters, to avoid a circle: first Proposition H for posets, where the products are trivial, then D¹ × D¹ by the target clause, then suspensions, where the slices involve no products.
+- **H-2, step 3.** The induction presented Dʲ as a cell between (j−1)-cells. Then the cylinder is Cyl_W(s′ ↓ K), a fibre product over W = Dʲ⁻¹, and nothing says that ι preserves it. Presenting Dʲ as ΣDʲ⁻¹, with constant ends, replaces it by a product (formula (2)), and no induction is needed.
+- *Step 1: correct* with Lemma P. The restrictions E_θ are compatible along maps of pasting objects, since such maps send vertices to vertices and the actions along composites are composites.
+- *Step 2: correct* with Lemma P. It is the enriched Yoneda lemma for modules in 𝒦, tensored over Cat_ω by ι and ×.
+- *Formula (1) over a general K: correct.* D_Z(K ↓ y) has fibres Z^{Hom_K(x, y)}, and its universal property is the co-Yoneda lemma. It is enough to compare at vertices y, since maps in Fib(ιK) are tested there.
+- *Steps 4 and 5: correct.* The iteration needs Proposition H for all K, which is what is proved. The retraction of the cube onto Dᵐ lives in Cat_ω, and the comparison is natural in the shape.
+- *Corollary: correct.*
+
+**The class-of-arrows structure.** Confirmed: it is not a model, and descent is what fails. The computation in the note used a map from W × ⟦D¹⟧, which does not exist, since it would invert the 2-cell. The right version uses the Gray cell W ⊗ ⟦D¹⟧ → ⟦D²⟧ and the transport of the restricted fibration over that lax colimit. Corrected in the note. This settles item 3 in F6.
+
+**What it rests on.** G⁺'s mixed collage over a general base (by citation), Lemma C, DESC along possibly infinite presentations, C1′ and (MIX-intro).
+
+**Consequences for the prompt.** It stays correct. It should be updated before it is sent, if it has not been sent yet:
+- the class-of-arrows structure violates item 3;
+- D^n is (n + 1)-groupoidal in every model, so Question 2 is only about fillers, and for D³ about the first of them;
+- (D2) has this proof as well.
+

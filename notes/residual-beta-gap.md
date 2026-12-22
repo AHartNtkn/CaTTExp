@@ -9,7 +9,7 @@
   - With (CEN), β₂ := gt(β₁) is derived, so there is no second chosen cell and no tie law to state.
   - (GT) is derived at every A.
   - (a′) becomes a theorem: by the review's §4, (GT) together with both β's gives (a′).
-- **Soundness rests on one semantic fact, (Q).** It is posed in `conjectures/outbox/gray-tensor-groupoid-factor.md`: for an ∞-groupoid K, X ⊗ K ≃ X × K ≃ K ⊗ X, naturally and relative to K's points. A targeted search did not settle it. The pseudo-Gray analogue for 2-categories is classical (Gordon–Power–Street): the comparison A ⊗_p B → A × B is a biequivalence.
+- **Soundness rests on one semantic fact, (Q), proved in §3.1:** for an ∞-groupoid K, X ⊗ K ≃ X × K ≃ K ⊗ X, naturally and relative to subspaces of K. The proof is the coordinator's colimit argument, checked here.
 
 ## 1. Why β₁ is native
 
@@ -41,7 +41,25 @@ The same applies to higher cells whose whole boundary is `inv`. It does *not* ap
 - (GT) at every A.
 - (a′), by the review's §4 (⇐).
 
-**Soundness, given (Q).** We need L₁ ⊗ E¹ ⊗ A ⊗ L₂ ≃ L₁ ⊗ A ⊗ E¹ ⊗ L₂ relative to L₁ ⊗ S⁰ ⊗ A ⊗ L₂, where S⁰ is the set of endpoints. By (Q):
+**3.1 (Q) and its proof.** Let K be an ∞-groupoid and X an (∞,ω)-category.
+
+*Claim.* The comparisons X ⊗ K → X × K and K ⊗ X → K × X are equivalences, natural in X and K.
+
+*Proof.*
+1. The inclusion of ∞-groupoids into Cat_ω has a right adjoint, the core, so it preserves colimits. In spaces, K ≃ colim_{k ∈ K} pt, the colimit of the constant diagram at the point indexed by K itself. So the same holds in Cat_ω.
+2. The Gray tensor preserves colimits in each variable, since it has lax internal homs on both sides, and its unit is pt. So X ⊗ K ≃ colim_{K} (X ⊗ pt) ≃ colim_{K} X.
+3. Cat_ω is cartesian closed, so X × – preserves colimits. Hence X × K ≃ colim_{K} (X × pt) ≃ colim_{K} X.
+4. The comparison X ⊗ – → X × – is natural, and on pt it is the identity of X. So on the colimit it is the identity of colim_K X. The other side is the same. ∎
+
+*Relative form.* For K₀ ⊂ K, naturality of the comparison in the map K₀ → K gives a commuting square. So the composite
+
+  X ⊗ K ⊗ Y ≃ X ⊗ (K × Y) ≃ X ⊗ (Y × K) ≃ X ⊗ Y ⊗ K
+
+restricts on K₀ to the same composite for K₀. For K₀ = S⁰ ⊂ E¹ = K that is the evident identification. The space of such equivalences relative to S⁰ is contractible, because E¹ is contractible relative to S⁰.
+
+*Remark.* This is consistent with the known criterion that "A is a space iff A ⊗ I → A × I is an equivalence" (`conjectures/answered/gray-cartesian-locality-classes-2026-12-15.md`), where I is the interval, which is not a groupoid.
+
+**Soundness of (CEN).** We need L₁ ⊗ E¹ ⊗ A ⊗ L₂ ≃ L₁ ⊗ A ⊗ E¹ ⊗ L₂ relative to L₁ ⊗ S⁰ ⊗ A ⊗ L₂, where S⁰ is the set of endpoints. By (Q):
 
   E¹ ⊗ A ≃ E¹ × A ≃ A × E¹ ≃ A ⊗ E¹,
 
@@ -94,6 +112,6 @@ Every (CEN) head is `inv`, and two (CEN) heads with the same boundary are joined
 
 ## 4. What is left
 
-- **(Q):** outbox, ready to send.
+- **(Q):** proved (§3.1). The outbox prompt is withdrawn unsent.
 - **The kernel statement of (CEN)** is in §3.2. It needs an independent check before it is adopted in the spec and (a′) is retired. Owner: this thread.
 - **If (Q) fails:** keep β at both gaps, with the tie β₂ ≅ gt(β₁) stated as a coherence only where gt is defined. Or move the pair-row derivation so that it uses β₁ only.

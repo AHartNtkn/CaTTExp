@@ -47,6 +47,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [grpd-datum.md](grpd-datum.md): `grpd_k` and `linv_p` as data over SUB's cores.
 - [grpd-locality.md](grpd-locality.md): `grpd_k` as locality, and what that cannot remove.
 - [trunc-definable.md](trunc-definable.md): `trunc n` defined by a filler datum.
+- [object-mark-certificates.md](object-mark-certificates.md): property certificates for `grpd_k`, `linv_p`, `trunc n` and `mix` (S91; argument level, not yet independently checked).
 
 ## Coherence, naturality and contexts
 

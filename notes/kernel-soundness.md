@@ -833,6 +833,8 @@ INIT as spec §9.3 states it is **unsound** when an operation is marked `inv` an
 - **Theorem K's row 11 missed it.** "Each target preserves limits" does not make models closed under limits, because an `inv` mark on an operation is a condition on its source too. Corrected in the table.
 - **Repair** (the §4 check thread is putting it into the spec and checker): the source of an `inv`-marked operation must itself satisfy the target condition. That condition is X, ⊤, finite limits of these, and cotensors by fixed objects. Marks on cell constructors are unaffected, and so is ℤ.
 - **The response's (8)** needs a repair for marked operations, since K M is not a marked algebra when the comparisons a_M and b_M are not invertible. The checker has a replacement proof, and its review will follow.
+- **Exact condition** (relayed by the §4 check thread): the source of an `inv` operation satisfies the whole target condition. That is X_i, ⊤, Hom_{X_i}(x, y), cotensors and lax cotensors by fixed objects, and finite limits of these. Multimap entries may not be marked `inv`, and cell marks are unrestricted. For sorts over bases the condition is read in the slice over the target's base. A sort over a different base is not a legal source, since q : A → X₁ (inv) followed by d : X₁ → X (inv) would bring back the counterexample.
+- §34.7 and the check thread's replacement for (8) are the same argument, with S′ defined by recursion on S (PR 1478).
 - The prompt also allowed such signatures. So the response's "yes" fails for the unrestricted grammar of 4, and C5⁺'s INIT row is to be read with the repaired grammar.
 
 ### 34.6 Descent check passes (`reviews/homotopy-canonicity-descent-check-2026-12-22.md`, PR 1467)

@@ -90,6 +90,6 @@ So no word over Δ, kernel-typed or typed by conversion, has a route as its kern
 
 | Item | Owner |
 |---|---|
-| Q1(b): all-cuts exchange, three or more cuts, no triple a < b < c = b + 1 | SID (S65), prompt `conjectures/outbox/semistrict-surface-gray-kernel-r3.md` |
+| Q1(b): all-cuts exchange, three or more cuts, no triple a < b < c = b + 1 | SID (S65), prompt `conjectures/outbox/semistrict-surface-gray-kernel-r3.md`. *Closed as not needed 2026-12-22, prompt withdrawn unsent (`../conjectures/retired/semistrict-surface-gray-kernel-r3.md`): the project uses the immediate reading.* |
 | Add the repaired case to wide §3 and the bound for wide S to analysis §6, in the filed answer | SID (proposed) |
 | New: is **wide** A, U with distribution f ▷ (a ; b) = (f ▷ a) ; (f ▷ b) at cut 0 conservative? §1 settles only its raw-parallel form | SID (proposed) |

@@ -14,6 +14,8 @@ These prompts were written as the next incremental round of a researcher line an
 
 | Retired prompt | Reason |
 |---|---|
+| `semistrict-surface-gray-kernel-r3.md` (2026-12-22, Anthony: nothing literally irrelevant to the project in the outbox) | It asks only about the all-cuts reading of unequal-height exchange. The project uses the immediate reading, where the classification is complete, so no rule depends on the answer |
+| `gray-cylinder-naturality.md` (2026-12-22, same rule) | Higher coherences of cylinders on weak CaTT computads (C3a-ng). C3 has had no soundness consumer since decision C2, and the kernel is two-tier L |
 | `homotopy-polygraphs-r9.md` | No rule checks homotopicality any more (C4, design-decisions §2); the optional ⊢hpol judgement already has decidable base classes, and further complexity or fibre refinements change no rule. |
 | `fibration-presentations-characterization-r5.md` | Proposition W (design-decisions §2.5) already gives finite presentations over every finite base; the unaugmented presentation and a minimal augmentation are optimizations no rule needs. |
 | `catt-models-unit-condition-r7.md` | The semantics needed by the design is settled (both comparisons, model structures, strict-presentation test); the remaining questions change no rule or construction. |

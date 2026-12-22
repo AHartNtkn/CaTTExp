@@ -160,14 +160,18 @@ Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 Context (make_hint : nat -> @indexed K -> reference -> rty -> bool).
 
 Definition check_external_with items actions root expected :=
-  if check_scheduled_with sig side make_hint items actions root then
-    match @read_indexed K (external_items expected), @read_indexed K items with
-    | Some Q, Some R =>
-        check_query_eq Q R (external_alignment expected) (external_ctx expected)
-          (query_ctx root) (external_ty expected) (query_ty root)
-    | _, _ => false
-    end
-  else false.
+  match @read_indexed K items with
+  | Some R =>
+      if check_indexed_with sig side make_hint R (count_items items 0) actions root then
+        match @read_indexed K (external_items expected) with
+        | Some Q =>
+            check_query_eq Q R (external_alignment expected) (external_ctx expected)
+              (query_ctx root) (external_ty expected) (query_ty root)
+        | None => false
+        end
+      else false
+  | None => false
+  end.
 
 Hypothesis hint_sound : forall count index c A D B t u,
   indexed_sound index -> ctx_at (decoded index) c = Some D ->
@@ -185,10 +189,12 @@ Theorem check_external_with_sound items actions root expected :
      wf_tm sig side G t A)%type } } } } }.
 Proof.
   unfold check_external_with.
-  destruct (check_scheduled_with sig side make_hint items actions root) eqn:accepted; [|discriminate].
-  destruct (check_scheduled_with_sound sig side make_hint hint_sound items actions root accepted)
-    as (R & G & t & A & [[[[decoded_R ctx] term] ty] proof]).
-  rewrite decoded_R.
+  destruct (read_indexed items) as [R|] eqn:decoded_R; [|discriminate].
+  pose proof (read_indexed_sound items R decoded_R) as consistent.
+  destruct (check_indexed_with sig side make_hint R (count_items items 0) actions root)
+    eqn:accepted; [|discriminate].
+  destruct (check_indexed_with_sound sig side make_hint hint_sound R _ actions root consistent accepted)
+    as (G & t & A & [[[ctx term] ty] proof]).
   destruct (read_indexed (external_items expected)) as [Q|] eqn:decoded_Q; [|discriminate].
   intros aligned.
   pose proof (check_query_eq_sound Q R (read_indexed_sound _ _ decoded_Q)

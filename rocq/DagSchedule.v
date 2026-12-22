@@ -327,21 +327,23 @@ Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 
 Context (make_hint : nat -> @indexed K -> reference -> rty -> bool).
 
-Definition check_scheduled_with (items : list item) (actions : list action) (q : query) : bool :=
-  match @read_indexed K items with
-  | Some index =>
-      match run_actions sig side index (count_items items 0) (make_hint (count_items items 0) index) (initial sig) actions with
-      | Some cache =>
-          match ctx_at (decoded index) (query_ctx q), term_at (decoded index) (query_term q),
-                eval_rty (decoded index) (query_ty q) with
-          | Some _, Some _, Some B =>
-              if same_claim (raw_types sig cache) (query_ctx q) (query_term q) (query_ty q)
-              then true
-              else type_matches sig (claim_type sig (terms sig cache) (query_ctx q) (query_term q)) B
-          | _, _, _ => false
-          end
-      | None => false
+Definition check_indexed_with index count (actions : list action) (q : query) : bool :=
+  match run_actions sig side index count (make_hint count index) (initial sig) actions with
+  | Some cache =>
+      match ctx_at (decoded index) (query_ctx q), term_at (decoded index) (query_term q),
+            eval_rty (decoded index) (query_ty q) with
+      | Some _, Some _, Some B =>
+          if same_claim (raw_types sig cache) (query_ctx q) (query_term q) (query_ty q)
+          then true
+          else type_matches sig (claim_type sig (terms sig cache) (query_ctx q) (query_term q)) B
+      | _, _, _ => false
       end
+  | None => false
+  end.
+
+Definition check_scheduled_with items actions q : bool :=
+  match @read_indexed K items with
+  | Some index => check_indexed_with index (count_items items 0) actions q
   | None => false
   end.
 
@@ -349,6 +351,34 @@ Hypothesis hint_sound : forall count index c A D B t u,
   indexed_sound index -> ctx_at (decoded index) c = Some D ->
   eval_rty (decoded index) A = Some (arr B t u) ->
   make_hint count index c A = true -> side D B t u = true.
+
+Theorem check_indexed_with_sound index count actions q :
+  indexed_sound index ->
+  check_indexed_with index count actions q = true ->
+  { G : Ctx K & { t : Tm K & { A : Ty K &
+      ((ctx_at (decoded index) (query_ctx q) = Some G) *
+       (term_at (decoded index) (query_term q) = Some t) *
+       (eval_rty (decoded index) (query_ty q) = Some A) *
+       wf_tm sig side G t A)%type } } }.
+Proof.
+  intros consistent. unfold check_indexed_with.
+  destruct (run_actions sig side index count (make_hint count index) (initial sig) actions)
+    as [cache|] eqn:ran; [|discriminate].
+  destruct (ctx_at (decoded index) (query_ctx q)) as [G|] eqn:ctx; [|discriminate].
+  destruct (term_at (decoded index) (query_term q)) as [t|] eqn:term; [|discriminate].
+  destruct (eval_rty (decoded index) (query_ty q)) as [A|] eqn:ty; [|discriminate].
+  intros checked.
+  pose proof (run_actions_sound sig side index count (make_hint count index)
+    consistent ltac:(intros; eapply hint_sound; eauto)
+    actions (initial sig) cache (initial_sound sig side index) ran) as sound.
+  exists G, t, A. repeat split; try assumption.
+  destruct (same_claim (raw_types sig cache) (query_ctx q) (query_term q) (query_ty q))
+    eqn:same.
+  - exact (same_claim_sound sig side index _ _ _ _ _ _ _ (raw_types_sound _ _ _ cache sound)
+      ctx term ty same).
+  - exact (terms_sound _ _ _ cache sound (query_ctx q) (query_term q) G t A ctx term
+      (type_matches_sound sig _ _ checked)).
+Qed.
 
 Theorem check_scheduled_with_sound items actions q :
   check_scheduled_with items actions q = true ->
@@ -362,22 +392,10 @@ Theorem check_scheduled_with_sound items actions q :
 Proof.
   unfold check_scheduled_with.
   destruct (read_indexed items) as [index|] eqn:parsed; [|discriminate].
-  destruct (run_actions sig side index (count_items items 0) (make_hint (count_items items 0) index) (initial sig) actions) as [cache|] eqn:ran; [|discriminate].
-  destruct (ctx_at (decoded index) (query_ctx q)) as [G|] eqn:ctx; [|discriminate].
-  destruct (term_at (decoded index) (query_term q)) as [t|] eqn:term; [|discriminate].
-  destruct (eval_rty (decoded index) (query_ty q)) as [A|] eqn:ty; [|discriminate].
-  intros checked.
-  pose proof (read_indexed_sound items index parsed) as consistent.
-  pose proof (run_actions_sound sig side index (count_items items 0) (make_hint (count_items items 0) index)
-    consistent ltac:(intros; eapply hint_sound; eauto)
-    actions (initial sig) cache (initial_sound sig side index) ran) as sound.
-  exists index, G, t, A. repeat split; try assumption.
-  destruct (same_claim (raw_types sig cache) (query_ctx q) (query_term q) (query_ty q))
-    eqn:same.
-  - exact (same_claim_sound sig side index _ _ _ _ _ _ _ (raw_types_sound _ _ _ cache sound)
-      ctx term ty same).
-  - exact (terms_sound _ _ _ cache sound (query_ctx q) (query_term q) G t A ctx term
-      (type_matches_sound sig _ _ checked)).
+  intros accepted.
+  destruct (check_indexed_with_sound index _ actions q (read_indexed_sound items index parsed) accepted)
+    as (G & t & A & [[[ctx term] ty] derivation]).
+  exists index, G, t, A. repeat split; assumption.
 Qed.
 
 End Run.

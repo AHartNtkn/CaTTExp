@@ -1,10 +1,11 @@
 # CaTTExp in Rocq
 
-The port follows [the port scope](../notes/port-scope.md). Build the checked
-modules with Rocq 9.0 and its standard library:
+The port follows [the port scope](../notes/port-scope.md). The project pins
+Rocq 9.3.1 and its standard library 9.2.0 in `cattexp.opam`:
 
 ```sh
 cd rocq
+opam install --deps-only .
 rocq makefile -f _RocqProject -o Makefile.rocq
 make -f Makefile.rocq
 ```
@@ -23,7 +24,7 @@ discharges that premise for Finster–Mimram CaTT. The generic substitution
 theorem takes closed constant types, presupposition also takes well-formed
 constant types, and generic checker completeness takes reflexive constant
 equality and complete constant-validity decisions. These are theorem premises.
-Rocq 9.0.1 reports no global axioms for the main proofs.
+`Print Assumptions` reports no global axioms for the main proofs.
 
 ## Parity export
 
@@ -79,19 +80,36 @@ python3 dag_query.py --scheduled \
 ```
 
 Use `--catt` for Finster–Mimram CaTT certificates, including DagSmall, DagMid
-and Horiz3 query 2. This mode uses a verified memo of free-variable sets
-for head checks. The default uses the direct directed Gray rule. Use `--symbolic` for the
-factored Gray implementation. Exported native
-mark claims can be converted with `dag_query.py --marks` and passed with
-`cattexp-reference --marks MARKS FILE`.
+and Horiz3 query 2. This mode caches head free-variable sets. The default
+uses the direct directed Gray rule and caches term supports by table ID.
+`--symbolic` uses the same verified cache and the factored Gray rule. All
+three modes memoize reference pairs during substitution comparisons.
+Convert native mark claims with `dag_query.py --marks` and pass the result
+with `cattexp-reference --marks MARKS FILE`.
 
-The same DagSmall scheduled and external query check can run inside Rocq:
+To check a certificate in Rocq against a separately encoded query, emit
+packed primitive strings. The generated module contains a Boolean check
+and a theorem asserting the existence of a derivation at the independent
+query's type:
 
 ```sh
-python3 dag_query.py --rocq --scheduled \
+python3 dag_query.py --rocq --packed --scheduled \
   --query-table ../src/CaTTExp/Generated/DagSmallQTable.agda \
   ../src/CaTTExp/Generated/DagSmallData.agda > DagReferenceCheck.v
 rocq compile -Q . CaTTExp DagReferenceCheck.v
+```
+
+`--theory gray` selects the two-tier rule for an Agda export. Include
+`--with-marks` when its data includes mark claims. `--native` selects
+`native_compute` on Rocq installations built with native evaluation.
+
+`kcheck --dagjson` exports can go directly to the Rocq checker. JSON
+defaults to Gray and includes any exported mark claims. `--problem`
+selects the zero-based item from the export:
+
+```sh
+python3 dag_query.py --rocq --packed --problem 20 examples.json > Examples.v
+rocq compile -Q . CaTTExp Examples.v
 ```
 
 The program exits with 0 for acceptance, 1 for a rejected certificate, or 2
@@ -100,6 +118,10 @@ transport the intended data. The executable also relies on Rocq extraction,
 the OCaml compiler, and the runtime. Rocq certifies the decoded input.
 The producer's claimed typing, mark values, ordering, and query alignment
 are all checked.
+Packed Rocq proofs also trust Rocq's primitive strings, primitive integers,
+and the selected evaluation backend. The theorem concerns the decoded
+certificate and the independent query, and the decoder's success alone
+proves no typing judgment.
 
 The compiled checker accepted DagSmall and the 18,794-item DagMid against
 their separate query tables and accepted all 66 typed mark exports from

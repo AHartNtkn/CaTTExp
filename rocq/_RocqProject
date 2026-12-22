@@ -65,3 +65,5 @@ StrictHomIndex.v
 StrictHomAttachment.v
 DesComposition.v
 DesInterfaces.v
+DagPacked.v
+DagGray.v

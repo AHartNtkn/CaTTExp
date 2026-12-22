@@ -3,6 +3,7 @@ import argparse
 from itertools import islice
 from pathlib import Path
 import re
+import sys
 
 BUCKET_SIZE = 16
 WORD_BASE = 1 << 24
@@ -240,35 +241,124 @@ def rocq_list(name, ty, elements):
     print(f"Definition {name} : list {ty} := {' ++ '.join(parts)}.")
 
 
-def emit_rocq(query, items, actions=None, external=None):
+def packed_rows(name, elements):
+    def encode(number):
+        if not 0 <= number < (1 << 63):
+            raise ValueError("certificate field exceeds Uint63")
+        digits = [chr(48 + (number & 31))]
+        number >>= 5
+        while number:
+            digits.append(chr(93 + (number & 31)))
+            number >>= 5
+        return "".join(reversed(digits))
+
+    print(f"Definition {name} : list PrimString.string := [")
+    block, size = [], 0
+    for row in elements:
+        record = "".join(map(encode, row)) + "!"
+        if len(record) > 250_000:
+            raise ValueError("certificate record exceeds packed block size")
+        if size + len(record) > 250_000:
+            print(f'  "{"".join(block)}"%pstring;')
+            block, size = [], 0
+        block.append(record)
+        size += len(record)
+    if block:
+        print(f'  "{"".join(block)}"%pstring')
+    print("].")
+
+
+def emit_rocq(query, items, actions=None, external=None, *, theory="catt", packed=False,
+              mark_data=None, native=False):
     ctx, term, *ty = query
+    module, side = {"catt": ("CattSide", "catt_side"),
+                    "gray": ("GraySupport", "gray_side"),
+                    "symbolic": ("GraySymbolicRule", "symbolic_side")}[theory]
+    scheduled = f"check_scheduled_{theory}"
+    against = f"check_external_{theory}"
+    hint = "catt_hint" if theory == "catt" else "gray_hint"
     print("From Stdlib Require Import PArith.BinPos Lists.List.")
-    print("From CaTTExp Require Import DagTable DagSchedule DagQueryEq DagCatt Pure CattSide.")
+    print(f"From CaTTExp Require Import DagTable DagSchedule DagQueryEq DagCatt DagGray Pure {module}.")
+    if packed:
+        print("From Stdlib Require Import PrimString.")
+        print("From CaTTExp Require Import DagPacked.")
+    if mark_data is not None:
+        print("From CaTTExp Require Import DagMarks GrayMarks.")
     print("Import ListNotations.")
-    rocq_list("sample", "item", map(rocq_item, items))
+
+    def table(name, rows, ty, term_of, parser):
+        if packed:
+            packed_rows(f"{name}_data", rows)
+            print(f"Definition {name} := decode_packed {parser} {name}_data.")
+        else:
+            rocq_list(name, ty, map(term_of, rows))
+
+    table("sample", items, "item", rocq_item, "packed_item")
     print(f"Definition root := Build_query {rocq_ref(ctx)} {rocq_ref(term)} {rocq_ty(ty)}.")
+    params = ["sample"]
     if actions is None:
-        print("Definition verify := check_query pure catt_side sample.")
+        check = f"check_query pure {side} sample q"
     else:
-        rocq_list("schedule", "action", map(rocq_action, actions))
+        table("schedule", actions, "action", rocq_action, "packed_action")
+        params.append("schedule")
         if external is None:
-            print("Definition verify := check_scheduled_catt sample schedule.")
+            check = f"{scheduled} sample schedule q"
         else:
             target, query_items, alignment = external
-            rocq_list("query_items", "item", map(rocq_item, query_items))
-            rocq_list("alignment", "(reference * reference)%type",
-                      (f"({rocq_ref(q)}, {rocq_ref(r)})" for q, r in alignment))
-            print(f"Definition expected := Build_external_query query_items "
+            table("query_items", query_items, "item", rocq_item, "packed_item")
+            table("alignment", alignment, "(reference * reference)%type",
+                  lambda pair: f"({rocq_ref(pair[0])}, {rocq_ref(pair[1])})", "packed_pair")
+            print(f"Definition expected query_items alignment := Build_external_query query_items "
                   f"{rocq_ref(target[0])} {rocq_ty(target[1:])} alignment.")
-            print("Definition verify q := check_external_catt sample schedule q expected.")
+            check = f"{against} sample schedule q (expected query_items alignment)"
+            if packed:
+                print("Definition target_query := match query_items, alignment with")
+                print("  | Some q, Some pairs => Some (expected q pairs)")
+                print("  | _, _ => None end.")
+                check = f"packed_external_check pure {side} {hint} sample schedule q target_query"
+    # Mark exports share the numbered item table with the typing claims.
+    if mark_data is not None:
+        annotations, claims, verdict = mark_data
+        atoms = {0: "inv", 1: "ps_mark", 2: "grpd", 3: "trunc"}
+        rocq_list("annotations", "(nat * mark)%type",
+                  (f"({i}, {atoms[kind]}{f' {value}' if kind >= 2 else ''})"
+                   for i, kind, value in annotations))
+        rocq_list("mark_claims", "(reference * verdict)%type",
+                  (f"({rocq_ref(i)}, Build_verdict {str(bool(inv)).lower()} {str(bool(ps)).lower()})"
+                   for i, inv, ps in claims))
+        flags = " ".join(str(bool(bit)).lower() for bit in verdict)
+        mark_check = f"check_marks_on_query pure sample q annotations mark_claims (Build_verdict {flags})"
+        if packed and external is not None:
+            print(f"Definition typing_ok q := {check}.")
+            print(f"Definition marks_ok q := match sample with Some sample => {mark_check} | None => false end.")
+            check, mark_check = "typing_ok q", "marks_ok q"
+        check = f"andb ({check}) ({mark_check})"
+
+    if packed and external is None:
+        print("Definition verify q :=")
+        print(f"  match {', '.join(params)} with")
+        print(f"  | {', '.join(f'Some {name}' for name in params)} => {check}")
+        print(f"  | {', '.join('_' for _ in params)} => false")
+        print("  end.")
+    else:
+        print(f"Definition verify q := {check}.")
+    compute = "native_compute" if native else "vm_compute"
     print("Example accepted : verify root = true.")
-    print("Proof. vm_compute. reflexivity. Qed.")
-    print("Example wrong_type :")
-    print("  verify (Build_query (query_ctx root) (query_term root) rstar) = false.")
-    print("Proof. vm_compute. reflexivity. Qed.")
+    print(f"Proof. {compute}. reflexivity. Qed.")
+    if packed and external is not None:
+        sound = f"{theory}_hint_sound"
+        proof = "accepted" if mark_data is None else (
+            "(proj1 (proj1 (Bool.andb_true_iff (typing_ok root) (marks_ok root)) accepted))")
+        print("Opaque sample schedule root target_query.")
+        print(f"Definition answer := packed_external_sound pure {side} {hint} sample schedule root "
+              f"target_query {sound} {proof}.")
+    if not packed and ty:
+        print("Example wrong_type :")
+        print("  verify (Build_query (query_ctx root) (query_term root) rstar) = false.")
+        print(f"Proof. {compute}. reflexivity. Qed.")
 
 
-def emit_marks(path, text):
+def read_marks(path, text):
     stem = path.stem.removesuffix("Data")
     query = path.with_name(stem + "Query.agda").read_text(encoding="utf-8")
     body, _ = binding(query, "queryMarks")
@@ -287,51 +377,57 @@ def emit_marks(path, text):
     expected = re.search(r"^markedOK : .* \(ip (true|false) (true|false)\) ≡ true$", check, re.MULTILINE)
     if not expected:
         raise ValueError("missing expected root mark verdict")
-    print(*(int(bit == "true") for bit in expected.groups()))
-    print(len(marks))
-    for mark in marks:
-        print(*mark)
+    verdict = [int(bit == "true") for bit in expected.groups()]
     values = iter(unpack_stream(stream_chunks(path, text, "marksS")))
+    claims = []
     for bucket in values:
         for id_, words in read_bucket(bucket, values):
             if words not in ([0], [1], [2], [3]):
                 raise ValueError(f"invalid mark bits {words}")
-            print(id_, words[0] >> 1, words[0] & 1)
+            claims.append([id_, words[0] >> 1, words[0] & 1])
+    return marks, claims, verdict
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="Agda *Data.agda export")
-    mode = parser.add_mutually_exclusive_group()
-    parser.add_argument("--rocq", action="store_true", help="emit Rocq checks for a positive-dimensional CaTT root")
-    mode.add_argument("--marks", action="store_true", help="emit annotations and mark claims")
-    mode.add_argument("--scheduled", action="store_true", help="emit the typing claims in dependency order")
-    parser.add_argument("--query-table", type=Path, help="independent Agda *QTable.agda query")
-    args = parser.parse_args()
-    if args.rocq and args.marks:
-        parser.error("--rocq and --marks cannot be used together")
-    if args.query_table and not args.scheduled:
-        parser.error("--query-table requires --scheduled")
-    text = args.source.read_text(encoding="utf-8")
-    if args.marks:
-        emit_marks(args.source, text)
-        return
-    query = read_query(text)
-    items = item_words(unpack_stream(stream_chunks(args.source, text, "itemsS")))
-    actions = None
-    external = None
-    if args.scheduled:
-        items = list(items)
-        stream = unpack_stream(stream_chunks(args.source, text, "claimsS"))
-        actions = order_actions(items, read_claims(stream))
-    if args.query_table:
-        target, query_items = read_external(args.query_table)
-        external = target, query_items, align_tables(query, items, target, query_items)
-    if args.rocq:
-        if len(query) == 2:
-            parser.error("--rocq expects a positive-dimensional root")
-        emit_rocq(query, items, actions, external)
-        return
+def native_problem(path, index):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "checker"))
+    import dag_export
+
+    problems = dag_export.load(path)
+    if not 0 <= index < len(problems):
+        raise ValueError(f"problem {index} is outside the export's {len(problems)} problems")
+    _, ctx, ty, witness, marked = problems[index]
+    cert = dag_export.dag_cert
+    table, g, n, a = cert.build(ctx, ty, witness)
+    query = [g, n, *cert.flat(a)]
+    items = [cert.item_list(item) for item in table.items]
+    actions = order_actions(items, ((c, t, cert.flat(T)) for (c, t), T in table.J.items()))
+
+    target_table = cert.Cert()
+    target = [target_table.ctx(ctx), *cert.flat(target_table.ty(ty))]
+    target_items = [cert.item_list(item) for item in target_table.items]
+    external = target, target_items, align_tables(query, items, target, target_items)
+
+    marks = None
+    if marked is not None:
+        annotations, native_claims, root_mark = marked
+        codes = {"inv": 0, "ps": 1, "grpd": 2, "trunc": 3}
+        claims = {table.tm_memo[id(t)][1]: code - 1 for t, code in native_claims}
+        marks = ([(i, codes[kind], grade) for i, kind, grade in annotations],
+                 [(i, code >> 1, code & 1) for i, code in sorted(claims.items())],
+                 [(root_mark - 1) >> 1, (root_mark - 1) & 1])
+    return query, items, actions, external, marks
+
+
+def emit_mark_stream(mark_data):
+    annotations, claims, verdict = mark_data
+    print(*verdict)
+    print(len(annotations))
+    for rows in (annotations, claims):
+        for row in rows:
+            print(*row)
+
+
+def emit_certificate_stream(query, items, actions, external):
     print(*query)
     for words in items:
         print(*words)
@@ -348,6 +444,66 @@ def main():
         print("alignment")
         for pair in alignment:
             print(*pair)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="Agda *Data.agda or kcheck --dagjson export")
+    mode = parser.add_mutually_exclusive_group()
+    parser.add_argument("--rocq", action="store_true", help="emit Rocq checks for a positive-dimensional CaTT root")
+    mode.add_argument("--marks", action="store_true", help="emit annotations and mark claims")
+    mode.add_argument("--scheduled", action="store_true", help="emit the typing claims in dependency order")
+    parser.add_argument("--query-table", type=Path, help="independent Agda *QTable.agda query")
+    parser.add_argument("--theory", choices=["catt", "gray", "symbolic"],
+                        help="side condition for the Rocq module")
+    parser.add_argument("--packed", action="store_true", help="emit packed primitive strings in Rocq")
+    parser.add_argument("--with-marks", action="store_true", help="check the exported mark claims in Rocq")
+    parser.add_argument("--problem", type=int, help="zero-based problem index in a JSON export")
+    parser.add_argument("--native", action="store_true", help="evaluate using native_compute")
+    args = parser.parse_args()
+    if args.rocq and args.marks:
+        parser.error("--rocq and --marks cannot be used together")
+    if args.query_table and not args.scheduled:
+        parser.error("--query-table requires --scheduled")
+    if (args.packed or args.with_marks or args.theory or args.native) and not args.rocq:
+        parser.error("--packed, --with-marks, --theory and --native require --rocq")
+    if args.source.suffix == ".json":
+        if args.query_table:
+            parser.error("JSON input supplies its own query")
+        query, items, actions, external, marks = native_problem(args.source, args.problem or 0)
+        if (args.with_marks or args.marks) and marks is None:
+            parser.error("this JSON problem has no mark claims")
+        if args.marks:
+            emit_mark_stream(marks)
+        elif args.rocq:
+            emit_rocq(query, items, actions, external, theory=args.theory or "gray", packed=args.packed,
+                      mark_data=marks, native=args.native)
+        else:
+            emit_certificate_stream(query, items, actions, external)
+        return
+    if args.problem is not None:
+        parser.error("--problem requires JSON input")
+    text = args.source.read_text(encoding="utf-8")
+    if args.marks:
+        emit_mark_stream(read_marks(args.source, text))
+        return
+    query = read_query(text)
+    items = item_words(unpack_stream(stream_chunks(args.source, text, "itemsS")))
+    actions = None
+    external = None
+    if args.scheduled:
+        items = list(items)
+        stream = unpack_stream(stream_chunks(args.source, text, "claimsS"))
+        actions = order_actions(items, read_claims(stream))
+    if args.query_table:
+        target, query_items = read_external(args.query_table)
+        external = target, query_items, align_tables(query, items, target, query_items)
+    if args.rocq:
+        mark_data = read_marks(args.source, text) if args.with_marks else None
+        emit_rocq(query, items, actions, external, theory=args.theory or "catt", packed=args.packed,
+                  mark_data=mark_data, native=args.native)
+        return
+    emit_certificate_stream(query, items, actions, external)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 # The total duality on the whole kernel (S64(b′))
 
+*SUB is no longer a rule (spec PR 2294, kernel K_A). This note's uses of SUB are a record of the kernel of its time; the replacements are in `groupoid-core.md` §1.30 and `kernel-soundness.md` §50.*
+
 Thread "Extend classifiers and fibration colimits", 2026-12-22. [argued, not checked]
 
 This note settles S64(b′) (`two-tier-redecisions.md` §1.5): does D := D_{2,3,…} extend from the core to chapters 6–9, and in particular to DESC?

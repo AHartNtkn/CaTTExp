@@ -286,9 +286,10 @@ n = −2:   (C : ⋆)^{grpd_1},   fill_C : π₁ → π₂ over C × C,   ctr_C 
 ```
 Two rules about it are primitive. Each gives a filler u₀ → v₀, and makes the cells of level ≥ max(n+1, 1) into the object `inv`:
 ```
-(T-init)   n ≥ 0;  each sort of Δ, nested sorts included, carries ⋆^{≤m} with m ≤ n, or is free: operations into it have sources
+(T-init)   n ≥ 0;  each sort of Δ, nested sorts included, is unbased, and is capped or free.  capped: carries ⋆^{≤m} with m ≤ n, and
+           an operation into it marked inv or grpd_k has no free sort in its source.  free: operations into it have sources
            built from sorts, parameters with trunc n, coproducts, finite products and nested μΔ′, or are X_i → X_i marked inv
-           (bi-invertibility data);  no other cell variables;  if a free sort carries grpd_k with k ≤ n, or linv_p, so does every
+           (bi-invertibility data);  no other marked operations or cell variables;  if a free sort carries grpd_k with k ≤ n, or linv_p, so does every
            parameter and capped sort it depends on  (a lemma, notes/truncation-of-initial-models.md)              ⟹  trinit_Δ,  μΔ trunc n
 (O-pd)     Γ a pasting context of dimension n                                                                       ⟹  trpd_Γ,   ⟦Γ⟧ trunc n
 ```

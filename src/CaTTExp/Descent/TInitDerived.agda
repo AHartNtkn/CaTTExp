@@ -7,13 +7,16 @@
 --
 -- * Part 1 (Lemma F).  Let a : S L → L have a section `out`, for S a finitary
 --   polynomial functor, and let ht : L → ℕ satisfy the height recursion.
---   A map h : L → L that commutes with a and preserves ht is the identity.
+--   A map h : L → L that commutes with a is the identity.  That a is an
+--   equivalence is not needed; only the section is assumed.
 --   The proof is recursion on ℕ into partial maps L → Maybe L.
 -- * Part 2.  X is the initial algebra of S, K any pointed type.  If the
 --   parameters and the set of operations are K-null (every map from K is
---   constant), so is X.  At K = the (n+1)-sphere, K-null is n-truncated.
+--   constant), so is X.  The intended K is the (n+1)-sphere, where K-null is
+--   n-truncated; that equivalence is not proved here.
 --
--- Function extensionality is a hypothesis, used in Part 2 only.
+-- Function extensionality is a hypothesis, used in Part 2 only.  All types
+-- are in the lowest universe.
 --
 -- Not covered: directed cells (the note uses parallel pairs in place of maps
 -- from K), signatures with inverted operations, several sorts.
@@ -151,7 +154,7 @@ module _ (J : Set) (k : J → Nat) where
       map-id []       = refl
       map-id (y ∷ v) = ap (y ∷_) (map-id v)
 
-    -- Any endomorphism of the fixed point is the identity.
+    -- An endomorphism of the fixed point that commutes with a is the identity.
     lemma-F : (h : L → L) → (∀ s → h (a s) ≡ a (Smap h s)) → ∀ l → h l ≡ l
     lemma-F h h-a l =
       just-inj (sym (r-h h h-a (suc (ht l)) l (lt-suc (ht l)))

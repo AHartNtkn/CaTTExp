@@ -43,12 +43,12 @@ Terms   t, u ::= … | Full(L; x. c : A ms) | ι | ⟨h : W → L⟩ | ε_h | �
 
 **The groupoid core** is not a binder. Core(Y) is a limit term, an opaque definition (chapter 6, §6.9), and its ⟨h⟩, ε_h and ē are derived terms.
 
-**Binders (G-abs).** The fourth binding former, (G-abs) (chapter 6, §6.10), extends a section over a generic point g of a groupoid G to a section over G. Its term premises bind g.
+**Binders (G-abs).** The third binding former, (G-abs) (chapter 6, §6.10), extends a section over a generic point g of a groupoid G to a section over G. Its term premises bind g.
 ```
 Terms   t, u ::= … | abs(G, q, r; g. t : A) | β_t        and their (LIFT) analogues at higher levels
 ```
 
-**Binders (CYL-ind).** The fifth binding former, cylinder induction (chapter 3, §3.9), moves a term or a piece of evidence along an `inv` cylinder of parameters δ : Π. Its premise A lives over the telescope E_δ = (δ′ : Π, c : δ ⇝ δ′, q⃗), whose variables it binds.
+**Binders (CYL-ind).** The fourth binding former, cylinder induction (chapter 3, §3.9), moves a term or a piece of evidence along an `inv` cylinder of parameters δ : Π. Its premise A lives over the telescope E_δ = (δ′ : Π, c : δ ⇝ δ′, q⃗), whose variables it binds.
 ```
 Terms   t, u ::= … | ind(Π, δ, A; d; δ′, c, q⃗) | comp(Π, δ, A; d)        and, with the same forms, evidence and comparisons e ≈_c e′
 ```

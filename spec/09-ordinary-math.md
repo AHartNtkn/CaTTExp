@@ -128,8 +128,10 @@ Introduction and closure rules. They are of three kinds (ledger S49(h), `notes/v
 (O-pd)     Γ′ a pasting context of dimension n  ⟹  ⟦Γ′⟧ trunc n   (a lemma, from (T-hom-pt))
 (O-init-g) Δ as in T-init, X unmarked (none of these constructors), fixed objects of the sources grpd_k, ⊗ only at k = 1
            ⟹  μΔ grpd_k                                    (S36, object-marks.md §7)
-           ((O-colim) and (O-init-g) are lemmas: the closure theorem of k-test-closure.md at h := 1 gives
-           (GRPD-intro)'s premise, grpd-k-cotensor.md §§6, 9, sketch; at k = 1 they factor through Core, ch. 6 §6.9)
+           ((O-colim) and (O-init-g) are lemmas. (O-colim) over a finite Γ: the closure theorem of k-test-closure.md
+           at h := 1 gives (GRPD-intro)'s premise. (O-colim) over an object I, and (O-init-g): the lifting rule of T_k
+           (ch. 6 §6.9) and the retract lemma of grpd-k-cotensor.md §6; at k = 1, T_1 = Core. The T_k route rests on
+           k-core-theorem.md, not yet independently checked)
 (T-hom)    C trunc n,  a, b : ⊤ → C  ⟹  Hom_C(a, b) trunc (n − 1)          (n ≥ −1)
 (T-hom-pt) n ≥ 1,  Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1)  ⟹  C trunc n
 (T-hom⁻)   (s, t) : [⟦D¹⟧, C] → C × C  relatively trunc (n − 1)
@@ -534,7 +536,7 @@ s_d : [⟦Dᵈ⟧, X] ×_{[⟦Dᵈ⟧, B]} V_d(B) → V_d(X)     an (OP);  base 
 ```
 - *Meaning.* The points of the source are a d-cell u of X, an `inv` d-cell of B and an `inv` comparison from u ▹ p_X to it, that is, by (S-conj), the d-cells u with u ▹ p_X `inv`. So the d-th pair says that such a u is `inv`. ι is mono, so the pair is a property. On an unbased sort the pair is s_d : [⟦Dᵈ⟧, X] → V_d(X) with ε_d : ι ∘ s_d ⇒ 1, `inv`. For p = ∞ the mark is `grpd_1`.
 - *Generic model.* μΔ → B has the datum: the d-cell u of μΔ is `inv` by evidence as soon as its image in B is. In Γ, Δ the cell π_{X,Δ} ∘ u is `inv` by the use rule for X, so its Λ is `inv` by (LAM-inv) with an evidenced premise (chapter 3, §3.3), and u is joined to that Λ by an `inv` cell. This is the premise of FULL-uni into V_d(μΔ), at a generic point.
-- *Free sorts* (T-init, §9.1). μΔ° carries `linv_p` by Lemma V of `notes/groupoid-core.md` §1.30 (checked with precisions, applied). It runs Lemma F's bounded recursion on [⟦Dᵈ⟧, μΔ°] jointly over the dependence closure of the marked sort.
+- *Free sorts* (T-init, §9.1). For the signatures of (T-init), that is unbased sorts whose parameters and capped sorts carry the mark, μΔ° carries `linv_p` by Lemma V of `notes/groupoid-core.md` §1.30 (checked with precisions, applied). It runs Lemma F's bounded recursion on [⟦Dᵈ⟧, μΔ°] jointly over the dependence closure of the marked sort.
 - *Scope.* V_d(X) is not known to be a right-strong target, so INIT's directed (higher) clause and (INIT-lax) do not cover a `linv_p` carrier with p ≥ 2.
 - *Status:* argued; the entries are checked in `notes/reviews/sub-narrowing-section4-check-2026-12-22.md`, and Lemma V in `notes/reviews/lemma-v-check-2026-12-22.md`. The relative form with source [⟦Dᵈ⟧, X] ×_{[⟦Dᵈ⟧, B]} V_d(B) is the pullback that check describes in its §1, and it is argued there.
 

@@ -1,6 +1,6 @@
 # Round five. What descent over graphs detects
 
-**Partial answer.** The graph rule gives a detection principle for arbitrary maps between fibrations, stronger than the monic fibration lemma. It also gives a way to test low invertibility conditions by gluing full restrictions of a fibration. The companion note uses that method to prove soundness for every low cut under extra hypotheses. I do not have a proof in all interpretations or a countermodel to the term question.
+**Partial answer.** The graph rule gives a detection principle for arbitrary maps between fibrations, stronger than the monic fibration lemma. It also gives a way to test low invertibility conditions by gluing full restrictions of a fibration. The low-cut note uses that method to prove soundness of the proposed initial algebra for every low cut under extra hypotheses. The 2-core note gives a sufficient witness for passing and a conditional converse via pseudo triangles. I do not have a proof in all interpretations or a countermodel to the term question.
 
 ## 1. The change in descent
 

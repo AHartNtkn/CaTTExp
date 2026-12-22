@@ -677,7 +677,7 @@ So the only places are opaque definitions and neutral eliminations of user schem
 | 5 | Reflexivity of (S-conj) transport; the collapse lemma's case (b) | **closed**: conj(1; e) ≈₁ e is comp | done |
 | 6 | **(FU) at changes of parameters** (BREP at changes of Δ, companions, nested μ, FULL and SUB at changes of L, c, π) | **reduced** to (FU) at fixed parameters (argued here, below). Fixed-parameter (FU) is each former's universal property: initiality for BREP and μ, (FULL-lift), (SUB-cons) with Proposition U, contractible (DES) data | within reach: check the reduction; list fixed-parameter (FU) per former with citations |
 | 6′ | (FU) for **planar substitution and gap marks along a moving profile** | not covered by ind, since (CYL-ind)'s side condition excludes gap marks at moving positions | **open**; next in-house attempt: through `mix` being replete (spec §3.9, ind carries `mix`) |
-| 7 | **(G)**: comparisons of computed shapes over looped indices | Cone and Tr_n over unmarked indices: hold, given (K-mark) and (T1), (T2). Desc^∅: reduction to Cone, unchecked. **Desc^μ and marked indices: open** | possibly **bypassed** (below), to check first. Otherwise a real open question |
+| 7 | **(G)**: comparisons of computed shapes over looped indices | Cone and Tr_n over unmarked indices: hold, given (K-mark) and (T1), (T2). Desc^∅: reduction to Cone, unchecked. Desc^μ and marked indices: **reduced to steps 2 and 3 by the case split below** (argued, unchecked) | within reach: check that the case split is complete |
 | 8 | Neutral proof-relevant ∀-instances (round 1) | blocked by (S-coh₁) plus Theorem 9 (PR 2233) | Theorem 9's full check, S89(f), owned by "Find unbiased rules for the kernel" |
 | 9 | Rounds 2–4 (erased boundaries, unnamed schemes, BREP/INIT shape) | no counterexample in the fixed kernel (attack, PRs 2152, 2157). They are instances of the theorem, not separate steps | covered once 2, 4, 6 and 7 are done |
 | 10 | **Assembly**: elaboration plus coherence gives the theorem | not written | within reach once 2, 4, 6 and 7 are done |
@@ -699,6 +699,15 @@ So the only places are opaque definitions and neutral eliminations of user schem
 - (G) arose because a conversion in Cone's, Tr_n's or Desc^μ's index argument γ was elaborated by the **computed** change of the shape, generator by generator. That computed change has to be glued over loops.
 - Instead, elaborate it by the former's action along the cylinder γ ⇝ γ′, which is ind, uniform and needs no gluing. Then (G) is needed only if ≈ also relates parts of the computed shape that are not substitution instances of conversions in γ. That is the "downstairs" case of the (G) reduction above, an ℓ-like identification.
 - So the first question is whether ≈ on Cone(Γ; γ) can relate terms across generators other than by conversions of γ. If it cannot, (G) is unnecessary. If it can, those identifications are the real content of (G) for Desc^μ and marked indices.
+
+**Step 7, first in-house attempt (2026-12-22) [argued, unchecked].** A computed shape value, such as Cone(Γ; γ), is a term built from three things: coherences, the former's own chosen heads Π(Q, B) applied to substitution instances, and the terms of γ. So a ≈-step inside such a value is one of three kinds.
+- (i) A conversion inside a term of γ. This is elaborated by ind along the cylinder γ ⇝ γ′ (step 3).
+- (ii) A pure conversion among the coherences, including the "downstairs" identifications across generators that (G) worried about. A loop of these is null by the collapse lemma (step 2). That lemma is about pure conversions in any context, so loops and identity boundaries in Γ are inside its scope, as the most general unifier argument shows.
+- (iii) A conversion in the arguments of a chosen head Π(Q, B). This is again a conversion in a substitution instance, so it is (i) or (ii) at a smaller term.
+
+If this case split is complete, **(G) is not a separate step**. It reduces to steps 2 and 3 for Cone, Tr_n and Desc^μ alike, over every finite index. The one place that needs care is marked indices, where a chosen head's argument can carry evidence. That is (i) with a comparison q, given by refl and (S-coh₁).
+
+*What to check.* Whether ≈ can relate a chosen head Π(Q, B) to a term that is not itself a Π application. The surface's clause (ii) and the (G) reduction's "upstairs case" suggest not. If it can, that step is the real content of (G).
 
 **Request for researchers.** None yet. Each open step is either progressing here (2, 4, 6) or has a first in-house attempt not yet made (6′, 7). If step 7 is not bypassed and the in-house attempt at Desc^μ and marked indices stalls, the request will be one general question, after an in-house attack: coherence of elaboration for computed shapes over every finite index, marked or not. It will not be a Desc^μ case.
 

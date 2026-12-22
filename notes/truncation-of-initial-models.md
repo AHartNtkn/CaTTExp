@@ -55,7 +55,7 @@ Let X := μΔ, and let P(C) := P_{n+2}(C) be the limit of parallel pairs (u, v) 
    P(X) ≃ S_P(P(X)),   S_P(Y) := ∐_j P(A_j) × Y^{k_j}.
 2. *h_X commutes with it.* By naturality h_X acts on S_P(P(X)) as h_{A_j} on P(A_j) and h_X on the other factors. Here h_{A_j} ≅ 1, by the cell (1, fill_{A_j}) : (u, u) → (u, v). So h_X satisfies the hypothesis of Lemma F for S_P.
 3. *Height.* Let ht : P(X) → X → ℕ be the 0-source of u, followed by the height of X, which is defined by INIT. It satisfies the recursion because the 0-source is natural.
-4. *Conclusion.* Lemma F gives an `inv` cell h_X ≅ 1 on P(X), that is, a family of invertible cells (u, u) ≅ (u, v). Let φ be its component on the common boundary. Write φ_a and φ_b for its source and target paddings. The components at u and at v are invertible cells α : u;φ_b ⇛ φ_a;u and β : u;φ_b ⇛ φ_a;v, so α⁻¹;β : φ_a;u ⇛ φ_a;v is invertible. Conjugation by the invertible boundary family φ is fully faithful (the construction of Lemma Tr (b), step n ≥ 0, `grpd-datum.md` §4.1). So α⁻¹;β comes from an `inv` cell fill_X : u₀ → v₀.
+4. *Conclusion.* Lemma F gives an `inv` cell h_X ≅ 1 on P(X), that is, a family of invertible cells (u, u) ≅ (u, v). Let φ be its component on the common boundary. Write φ_a and φ_b for its source and target paddings. The components at u and at v are invertible cells α : u;φ_b ⇛ φ_a;u and β : u;φ_b ⇛ φ_a;v, so α⁻¹;β : φ_a;u ⇛ φ_a;v is invertible. Conjugation by the invertible boundary family φ is fully faithful (the lid lemma, `grpd-datum.md` §4.1 (b)). So α⁻¹;β comes from an `inv` cell fill_X : u₀ → v₀.
 
 The `grpd_{n+1}` datum is (O-init-g) at k = n + 1, with coproduct sources by S78(a4). The parameters carry `grpd_{n+1}` by their telescopes. Together these are the datum `trunc n`. ∎
 
@@ -120,5 +120,5 @@ This proves Theorem T.
 
 ## 7. Open
 
-1. The term `trinit_Δ` built by the checkers for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread for the native checker; "Build one integrated Agda kernel" for Agda.
+1. The term `trinit_Δ` built by the native checker for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread; "Build one integrated Agda kernel" for Agda. **Waits on descent in the checker.** Lemma F uses ordinary recursion, recursion into residuals and splittings of a generic W over ⊤ ⊔ ⊤. The first two exist in the checker (K14, `05-nat`). The splittings are Prop. U, that is, DESC-univ and the uniqueness half of descent, for pieces that are not groupoids. The checker has only DESC₀ over groupoid pieces (K15), so even ℕ is out of reach today: P(ℕ) ≃ ⊤ ⊔ P(ℕ) already needs a splitting.
 2. (O-pd), §5. Owner: this thread.

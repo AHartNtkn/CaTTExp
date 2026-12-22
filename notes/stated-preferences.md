@@ -51,6 +51,8 @@ None of these depends on uniform L, except where the last column says so.
 
 **How surface choices are made.** 2026-11-20: "When we actually do get to the implementation side, I'd like to be much more involved with the process. Having, you know, different ergonomic aspects and capabilities explained to me fairly slowly and deliberately to make sure I fully digest what's being made." This asks for explanation. It does not reserve the choices, which standard 3 leaves to the evidence. Q2.2–Q9.4 were settled by evidence on 2026-12-16 without being explained to Anthony, so they are **provisional** until the walkthrough has covered them (ledger T7). §4.1 says which to start with.
 
+**A changed request is announced once.** 2026-12-22: "You are overcomplicating this. Just never, ever send me a reminder to tell them to reread something." The context: Anthony had been told more than once about a request that hadn't changed in between. Asked what a "reminder" is, the coordinator explained it as bringing up a reread Anthony has already been told about, and said it would mention a real change once and not again. Anthony replied "Thank you." Changing a request in place is still fine. So the rule is: when a request really changes, tell Anthony once, and never bring that version up again. Anthony passes each such message on immediately, so repeating it sends the researchers back to unchanged text. This is about working with Anthony, not a design decision, so it does not depend on the kernel.
+
 ## 3. The preferences P1–P14
 
 The project standards are Anthony's rules for the project. Where a row below only restates a standard, the words behind it are given.

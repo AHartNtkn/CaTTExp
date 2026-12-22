@@ -9,7 +9,7 @@ The whole kernel on one page: its syntax, its judgments and its rules, with the 
 A, B ::= ⋆ | t →_A u
 t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), operation (§5)
        | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ | cone_h              BREP (§6)
-       | Full(L; x. c ms) | ι | ⟨h⟩ | ε_h | ᾱ | E_α                            FULL (§6)
+       | Full(L; x. c : A ms) | ι | ⟨h⟩ | ε_h | ᾱ | E_α                        FULL (§6)
        | Sub(L; π) | ι | ⟨h⟩ | ε_h | β̄ | E_β | ē                               SUB (§6)
        | f ∘ ⟪L, g, R⟫ | coh_{Π,A}[σ]                                          planar composite and its coherences (§8)
 σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
@@ -17,6 +17,8 @@ t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), opera
 Φ    ::= (Θ, θ)                              cone target: a finite diagram
 ```
 The comparison cells β_σ, cone_h, ε_h, E_α and E_β are `inv`, and their inverses are the ones (DES) gives (§4). A constant is an operation symbol of empty arity.
+
+**Displayed boundaries.** In raw syntax every term argument of a former is written with its type, unless the arguments beside it fix that type. In coh_{Δ,A}[σ] and h[σ], σ passes every face as an entry. FULL's body carries its type A, ⟨h⟩ carries W, the lifts ᾱ, β̄ and ē carry the faces of their arguments, and the cells in evidence carry their types. This sheet omits the types that the context gives. The choice concerns the syntax only: types are unique, so terms with and without displayed types correspond one to one (ch. 1, §1.1).
 
 | Judgment | Reading |
 |---|---|
@@ -200,9 +202,9 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 
 ### FULL: the full sub-object on points with given marks
 
-Γ ⊢ L : ⋆, c(x) is a term over Γ, x : ⊤ → L, and ms is a list of marks, each a cell mark, an object mark or a property scheme (§4).
+Γ ⊢ L : ⋆, c(x) is a term of type A over Γ, x : ⊤ → L, and ms is a list of marks, each a cell mark, an object mark or a property scheme (§4).
 ```
-(FULL-form)   Full(L; x. c ms) : ⋆,   ι : Full(L; x. c ms) → L
+(FULL-form)   Full(L; x. c : A ms) : ⋆,   ι : Full(L; x. c : A ms) → L
 (FULL-mark)   p : ⊤ → L a composite ending in ι            ⟹  c(p) ms
 (FULL-uni)    h : W → L,   Γ, w : ⊤ → W ⊢ c(w ; h) ms      ⟹  ⟨h⟩ : W → Full(L; x. c ms),   ε_h : ι ∘ ⟨h⟩ ≅ h
 (FULL-lift)   u, u′ parallel k-cells of 𝒦(W, Full(L; x. c ms)),  k ≥ 0,

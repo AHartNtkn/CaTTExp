@@ -1,6 +1,6 @@
 # Read of the truncation request, third revision of the follow-up
 
-*2026-12-22, by "Verify the repaired inner interchange proof", at the coordinator's request. The object is `conjectures/outbox/truncation-from-homs-at-points.md` at PR 2052. By hand. The fixes below are applied in the file.*
+*2026-12-22, by "Verify the repaired inner interchange proof", at the coordinator's request. The object is `conjectures/answered/truncation-from-homs-at-points-request.md` at PR 2052. By hand. The fixes below are applied in the file.*
 
 **Verdict: READY TO SEND after the fixes.**
 

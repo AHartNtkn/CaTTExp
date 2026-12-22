@@ -166,7 +166,7 @@ Let b : W × D¹ → Z have `inv` arrows at the points of W, and let M → W be 
 
 So a counterexample to (P) is a full mono M → W that contains all points, is met by every nonempty X → W, and is not an equivalence. Item 1 rules out a detached phantom part. What is missing is a step from "met by everything" to "everything".
 
-*Attempts that return to (P).* (a) Proposition 2′ for the maps z ↓ f → z ↓ g induced by b: the proof uses (P) again. (b) (LOC-fib) at the arrows indexed by V ↓ W, the closure of the points under transport: the localisation is a fibration over W that is an equivalence at points, and concluding needs Proposition 2′. (c) A classifying map W → D¹ for a cosieve K ⊆ W: with it, FULL gives K = W, but in general it does not exist, as Cat_ω(𝒳) shows.
+*Attempts that return to (P).* (a) Proposition 2′ for the maps z ↓ f → z ↓ g induced by b: the proof uses (P) again. (b) (LOC-fib) at the arrows indexed by V ↓ W, the closure of the points under transport: the localisation is a fibration over W that is an equivalence at points, and concluding needs Proposition 2′. (c) A classifying map W → D¹ for a cosieve K ⊆ W: with it, FULL gives K = W, but in general it does not exist, as Cat_ω(𝒳) shows. (In presentable models a classifier Ω of cosieves does exist, but it is not D¹; see §9.3.)
 
 ## 3. The groupoid half, for every C
 
@@ -221,7 +221,7 @@ The check states the open step as (Canc): does σ e_H ≃ e_H imply σ ≃ 1? Th
    - Its §3 gives a case of cell detection that needs neither (P) nor (GLT): a 2-cell over W is `inv` if it is at every point, when the ordinary cells of W are invertible and the target is bounded.
 5. *Design.* (P) says that a pseudo transformation is `inv` if its components at points are. As a rule its premise would have the same form as FULL-uni's, one point variable. It is sound in Cat_ω. With it, item 2 is needed only for unbounded C.
 
-Owner of 1–5: this thread. The revised request (`conjectures/outbox/truncation-from-homs-at-points.md`) asks about 1, given (P), and about (P).
+Owner of 1–5: this thread. The revised request (`conjectures/answered/truncation-from-homs-at-points-request.md`) asks about 1, given (P), and about (P).
 
 ## 8. The third response: only (P) is left [2026-12-22; the response is checked, §§8.1–8.2 are not]
 
@@ -282,11 +282,8 @@ So the question for the kernel is whether D_Z(X) can be built by finitely many r
 
 ### 8.3 What is open
 
-1. (P) from the other rules, in general, and for T. The kernel has (P) as a rule now, so this only decides whether the rule is primitive. For T, (Cyl) for the pullbacks of s ↓ ΣT is enough. It is the second question of the request.
-2. The finite form (§8.4). It is the lead question of the request.
-3. ~~An independent reading of the soundness of (INV-pt)~~ Done: `reviews/inv-pt-check-2026-12-22.md`. It is sound, and it is in spec §3.3 with a side condition and a decision restriction (ledger E26).
-
-Owner of all three: this thread.
+1. The trade of (T-hom-pt) for DESC^∘ (§9.2), once DESC^∘ is adopted and checked. Owner: this thread, after the adoption.
+2. (P) from the other rules, at a general W (§9.3). Nothing is waiting for it: the kernel has (INV-pt). Owner: this thread.
 
 ### 8.4 Towards a finite derivation of (T-hom-pt) [argued 2026-12-22; read in `reviews/truncation-request-fourth-revision-read-2026-12-22.md` and, for (G-abs), in `reviews/g-abs-check-2026-12-22.md`; its repairs R1–R3 are applied here]
 
@@ -321,3 +318,61 @@ LIFT₀ gives, for a section t over Y_g in context Γ, g, a section abs(t) of P 
 - *Constraint on later rules.* A rule that gives a path b → g at a generic point g of G, for example from connectedness, would collapse together with (G-abs): over BZ it would give a section of the universal cover.
 
 So if DESC^∘ is adopted, (T-hom-pt) can be replaced by (G-abs) and DESC^∘: Proposition Q by two abstractions, then item 1 for the target pole, then item 1 under D_{2,3,…} for the source pole. Until then, (T-hom-pt) is the smallest rule known to give the filler. This is not a proof that no finite derivation exists from the present rules.
+
+## 9. The last two answers: a split-map rule, and the smallest case of (P) [2026-12-22]
+
+Filed as [finite](conjectures/answered/truncation-from-homs-at-points-finite-2026-12-22.md) and [cylinders](conjectures/answered/truncation-from-homs-at-points-cylinders-2026-12-22.md). An independent check of both is under way in "Check kernel derivations and research answers". The comparisons below are argued here and not checked.
+
+### 9.1 The split-map rule (SPL)
+
+*Input.* A preserving map a : X → Y of cartesian fibrations over S with a preserving section b. Put e := b ∘ a.
+
+*Output.* A cocartesian B → S with a preserving endomorphism w, a section k with θ : w²k ≃ wk, and a map D : B ×_S X → X with D(k, 1) ≃ 1 and D(wk, 1) ≃ e. If a is invertible after a base change h, then so is w.
+
+I read the finite construction (its §2) step by step and found no gap. Its new idea is to test invertibility of a by the object H of paths k ≃ wk over S. H → S is a mono, because a becomes invertible over H itself. So the groupoid step needs only the mono test, and no object of inverses. Then cocartesian detection applies to w.
+
+**Do (G-abs) and DESC^∘ derive (SPL)?**
+- *Where a is invertible at points: yes.* This is the only case in which (SPL) is used. By (G-abs) and cocartesian detection for the target pole, and cartesian detection (DESC^∘) for the source pole, a is an equivalence and e ≃ 1. Then B := S, w := 1, k := 1 and D := the projection to X satisfy every clause.
+- *For an arbitrary split a: no derivation known.* These trivial data would force e ≃ 1. The output is then a part of the dual D_X(X), a dependent product along X → S, which neither rule forms.
+- *Conversely,* (SPL) gives neither of ours by any route I see. It says something only about a map that already has a section, and only over the base where it is given. (G-abs) constructs sections, and DESC^∘ constructs fibrations.
+
+So for detection ours are the more general rules: (SPL) detects split maps, while ours detect every preserving map. As a statement about all split maps, (SPL) is not a consequence of ours that we can prove.
+
+### 9.2 Which route gives the smallest kernel
+
+| Route | Rules added | Rules removed | Remarks |
+|---|---|---|---|
+| 0. Keep (T-hom-pt) | none | none | One former, trhom_C. |
+| 1. (SPL) | One rule with outputs B, w, k, θ, D, two comparisons and a mark clause | (T-hom-pt) | B has no universal property. Two choices of the output are not joined by any cell, which is the shape that R1 repaired in (G-abs). |
+| 2. (G-abs) and DESC^∘ | DESC^∘, the D-image of the descent block; (G-abs) is already in the kernel | (T-hom-pt) | Both have universal properties and other uses. The kernel becomes closed under D_{2,3,…}. |
+
+- *Route 1 is not smaller than route 0.* It trades one former for five and two comparison cells, for the same purpose. Confining it to the incoming comparison of (T-hom-pt) does not change this. Giving B its universal property makes it the dual D_X(X), which is a stronger rule.
+- *Route 2 is the smallest if DESC^∘ is adopted for its own sake.* The reason to adopt it is duality (`kernel-duality.md`), not truncation. DESC^∘ is the mirror of rules that are already there, so it adds no new kind of rule, but it adds more rules than the one it removes.
+- *If DESC^∘ is not adopted, keep (T-hom-pt).*
+
+**Recommendation:** adopt DESC^∘ after an independent check of `kernel-duality.md`, and then make (T-hom-pt) a lemma. Do not add (SPL).
+
+### 9.3 How far the cylinder result goes towards deriving (INV-pt)
+
+The result, from items 1–7 only, in presentable models:
+- *The smallest case.* (Cyl) holds for every pullback of a cocartesian fibration on a suspension. So a 2-groupoidal object with all ordinary arrows invertible is a groupoid, and T = ⊤.
+- *Bounded objects.* A bounded object with all ordinary positive cells invertible is a groupoid. The core of W is Sub(W; {1}, 2).
+- *Cosieves.* A monic cocartesian fibration M → W that contains all points is all of W, for every W. This uses a classifier Ω of cosieves.
+- *(P) for every W with target Ω.*
+
+**This does not make (INV-pt) derivable.** Two things are missing.
+1. *A general W.* Let M → W be the locus where a given arrow is invertible (§2.3). M is full and contains all points, but it need not be closed under arrows out of it, so the result on cosieves does not apply. What it adds is that the smallest cosieve containing M is all of W. So in a counterexample M generates W under arrows, and still is not W.
+2. *A finite proof.* The proofs use representing objects, monadicity and a transfinite localisation. Even the bounded case is a fact about models, and not yet a derivation. With DESC^∘ and (LOC-fib) the bounded case may become finite: cartesian detection over a suspension is then the graph clause, and one use of (LOC-fib) would replace the transfinite localisation. That is not worked out, and (INV-pt) covers its uses.
+
+**What the result does give.** The only candidate we had for a model without (P) is excluded. There is now no known obstruction to (P) following from 1–7 in presentable models.
+
+**(INV-pt) can be merged with (FULL-mark).** Let α : f ⇒ g be a pseudo cell between maps W → Z, and let ι : Full(W; w. (w ; α) inv) → W. (FULL-mark) says that p ; α is `inv` for a *point* p that factors through ι. Consider the wider form:
+
+```
+(FULL-mark⁺)   h : V → W a composite ending in ι,   α ps   ⟹   (h ; α) inv
+```
+
+- *It gives (INV-pt).* If (w ; α) inv holds at a generic point, (FULL-uni) gives i : W → Full with ι ∘ i ≅ 1_W. By (FULL-mark⁺), i ; ι ; α is `inv`, so α is.
+- *(INV-pt) gives it.* ι ; α is pseudo by whiskering, and it is `inv` at a generic point of Full by (FULL-mark). So it is `inv` by (INV-pt), and then h ; α is.
+
+So the two rules are interderivable over FULL. The kernel can state one clause of (FULL-mark) in place of a separate rule with its own binder: the point variable is then bound only in (FULL-uni). The domain check of (FULL-mark) stays for everything that is not a pseudo cell. In particular c(x) = x at a map into Full stays rejected. This saves a rule in the presentation, and it does not reduce the assumptions. The decision procedure needs a look. The side condition of (INV-pt) at W = ⊤ disappears, but the use of (FULL-mark⁺) for (INV-pt) goes through a conjugation by ε, so it needs evidence (spec §3.7) where (INV-pt) is found by search.

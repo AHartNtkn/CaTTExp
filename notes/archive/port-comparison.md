@@ -1,5 +1,7 @@
 # Agda, Rocq and Lean compared on one slice
 
+**Archived 2026-12-22.** The comparison is done and Rocq was chosen. The port's scope is in `port-scope.md`.
+
 *Thread "Compare Agda, Rocq and Lean ports" (PORT), 2026-12-22. Ledger row S80. Code: `tools/port-trial/`. Contents of a port: `port-scope.md`.*
 
 ## Answer

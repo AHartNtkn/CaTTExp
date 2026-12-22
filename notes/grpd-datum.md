@@ -323,6 +323,22 @@ The datum exists iff c_p is an equivalence iff W ⊗ σ_k ⊥ p for all W iff σ
 
 *Status.* The answer is checked. Adoption into the spec waits on item 3, the syntactic use rule above level k: the check names the route, the suspension pushout (Campion Lemma 3.8) as a BREP colimit inside the kernel, i.e. route (i) without the probe collapse. Owner: this thread (ledger S78(a3″)).
 
+### 7.1.5 `linv_p` on a carrier, absolute and relative (asked by S82, 2026-12-22) [argued, not yet checked]
+
+*The cotensor square cannot define it.* The square of §7.1.4 tests W ⊗ σ_k ⊥ X for every W, and lax homs raise dimension, so it forces every level ≥ k: it expresses only upward-closed conditions. `linv_p` (cells of X of dimension 1 ≤ d < p inv, X's own cells) needs Sub.
+
+*Unbased.* §1's p-low datum s : X → Sub(X; [inv]^{p−1}; ∅), (ε : ι ∘ s ⇒ 1)^{inv}. Contractible (ι mono), inhabited exactly under `linv_p` (the faces of a level-d cell have lower level, so they are covered). As spec §9.3 entries: s an (OP) with source X (`acc`) and target Sub(X; π) (`lim`; Sub(–; π) preserves limits since invertibility in a limit is componentwise), ε an `inv` (CELL) with trivial base part. No mark clause is needed for the entries. The open part is not the definition but BREP's transfer for a `linv_p` carrier: §7.1.1 *Scope* (Proposition B.1 step 1 fails since SUB-mark makes the cell `inv` only after ι; (LAM-inv) has no evidence form).
+
+*Relative, X over B ("u inv as soon as p(u) is", 1 ≤ d < p).* Not the pullback X ×_B Sub(B; [inv]^{p−1}): its level-d cells (d ≥ 2) also need faces with `inv` image, the defect of §7.1.3 (p = 3: B with non-inv f, g and an inv f ⇒ g, X the walking non-inv 2-cell over it). Instead one single-level datum per level, finitely many: for d = 1, …, p − 1, with π_d the profile with only level d marked (tail ∅),
+
+```
+s_d : X ×_B Sub(B; π_d) → Sub(X; π_d),     (ε_d : ι ∘ s_d ⇒ π₁)^{inv}
+```
+
+The level-d cells of the pullback are exactly the u with p(u) inv (faces unconstrained), so the d-th datum is exactly the relative reading at level d (the single-level step was checked with §7.1.3's tower paragraph). Base part at t_Δ: d♭ = π₂, β♭ the pseudo pullback's cell, `inv`, so (BASE) holds. For B = ⊤ the family is equivalent to the unbased datum.
+
+*Easy cases.* p = ∞ is `grpd_1`: §7.1.4's cotensor datum at k = 1, no Sub. p = 2 is the single datum at d = 1.
+
 ### 7.2 Option B: keep `grpd` as a BREP-mark on carriers
 
 The carrier mark stays, restricted to generic models. It keeps one use of the atom as a primitive. It needs nothing new, but the object mark would not leave the kernel.

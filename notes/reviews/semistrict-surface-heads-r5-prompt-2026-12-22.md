@@ -1,6 +1,6 @@
 # Check of the round-5 prompt (semistrict surface, heads)
 
-*2026-12-22, thread "Verify coherence for homwise Steiner diagrams". Object: `conjectures/outbox/semistrict-surface-heads-r5.md` as merged in PR 1534, by "Settle what the surface may identify". Collapse test and comparison with the spec, as `conjectures/README.md` asks. By hand; the few checker runs are named.*
+*2026-12-22, thread "Verify coherence for homwise Steiner diagrams". Object: `conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md` as merged in PR 1534, by "Settle what the surface may identify". Collapse test and comparison with the spec, as `conjectures/README.md` asks. By hand; the few checker runs are named.*
 
 **Verdict: not ready as merged. It had three collapses, one wrong counterexample and several inaccuracies. All are fixed in the prompt.** I found no collapse in the fixed version.
 

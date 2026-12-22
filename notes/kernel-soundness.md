@@ -1507,7 +1507,7 @@ Here core_π is the wide sub-object of cells invertible at the levels π names, 
 - (a) P_m is replete: invariant under equivalence, in the arrow category for maps.
 - (b) P_m contains identities, is closed under the limits and base changes of A §3, and is detected on the relative pullbacks: the test on S′(U) → G(SM) ×_{G(TM)} T′(U), or on the base slice for based sorts.
 - (c) Every kernel clause concluding m is sound for P_m in C. This is marks-soundness §12's restatement without F1.
-- (d) The kernel is closed under transport of m along D: a derivation or evidence form concludes m at a conjugate by `inv` cells.
+- (d) The kernel is closed under transport of m along D: a derivation or evidence form concludes m at a conjugate by `inv` cells. Evidence suffices. The lemma transports evidence, as A §4 does for `inv` and `ps`, and every cell of D carries finite evidence.
 
 Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation, and the displayed component in P_m relative to the specified output", meets A §1's criterion for every former whose premises or conclusions use m.
 
@@ -1524,7 +1524,7 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 | Mark | (a) replete | (b) limits | (c) clauses in C | (d) transport along D | State |
 |---|---|---|---|---|---|
 | `ps` | yes, pseudo-ness | yes, factors through an epi natural in S (PR 1550) | §12 | **yes**, `ps by conj(θ; e_θ, e′)` (spec §3.7) | covered |
-| gap `mix(A\|W)` | yes | yes, as `ps` | §12 (owner S40 for the gap clauses) | **to check**: whether mix is closed under conjugation by inv cells, or needs a conj evidence form like `ps` | open, asked of S40 |
+| gap `mix(A\|W)` | yes | yes, as `ps` | §12 (owner "Get the groupoid core by comprehension" for the gap clauses) | **yes, by evidence**: `conj(θ; e_θ; m)`, spec §8.1, at any gap and one level up under the cells clause (checked, `reviews/mix-evidence-2026-12-22.md`). θ ∈ D always carries finite evidence e_θ | covered |
 | `grpd_k` | yes, orthogonality class | yes, relative test (PR 1550) | §12 | needed for objects and operations: an object or map joined to a `grpd_k` one by D is `grpd_k`. Expected from the core derivation of the groupoid marks | open, asked of "Derive groupoid marks from the core" |
 | `trunc n` | yes | yes | §12 | expected as for `grpd_k` | open, same owner |
 | `linv_p` | yes | carriers have no mark clause in §9.3 (S82 D4) | — | — | waits on D4 |
@@ -1532,7 +1532,7 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 | user schemes without a replete reading | no | — | — | — | **excluded**: A §4 needs invariance, and §35.1 shows no such test is invariant |
 | `inv` from towers (entailment certificates into Inv, cyclic fixE projections, (INV-clock)) | — | — | fail in C (§12, Lemma T ⇒) | — | item (h), §38.7: read as Inv-tower marks relative to the syntactic certificate, as A II does for the clock |
 
-**Status:** the lemma and table are written. Two inputs are asked of owners: (d) for `mix`, and (d) for `grpd_k` / `trunc`. `linv_p` waits on S82 D4. Item (h) is attempted in §39.6.
+**Status:** the lemma and table are written. Two inputs are asked of owners: (d) for `grpd_k` / `trunc` (`mix` is answered: covered by the conj evidence of spec §8.1). `linv_p` waits on S82 D4. Item (h) is attempted in §39.6.
 
 ### 39.5 Effect of the pending rule changes
 

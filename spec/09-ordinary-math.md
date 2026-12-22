@@ -131,7 +131,7 @@ Introduction and closure rules. They are of three kinds (ledger S49(h), `notes/v
            ((O-colim) and (O-init-g) are lemmas. (O-colim) over a finite Γ: the closure theorem of k-test-closure.md
            at h := 1 gives (GRPD-intro)'s premise. (O-colim) over an object I, and (O-init-g): the lifting rule of T_k
            (ch. 6 §6.9) and the retract lemma of grpd-k-cotensor.md §6; at k = 1, T_1 = Core. The T_k route rests on
-           k-core-theorem.md, not yet independently checked)
+           k-core-theorem.md, checked with fixes K1–K3)
 (T-hom)    C trunc n,  a, b : ⊤ → C  ⟹  Hom_C(a, b) trunc (n − 1)          (n ≥ −1)
 (T-hom-pt) n ≥ 1,  Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1)  ⟹  C trunc n
 (T-hom⁻)   (s, t) : [⟦D¹⟧, C] → C × C  relatively trunc (n − 1)

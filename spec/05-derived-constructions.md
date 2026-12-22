@@ -54,7 +54,7 @@ Every recursive call decreases the measure (checked call by call, `notes/relativ
 - RC(2) in every context: **proved** (`notes/relative-coherence.md` §2), generated terms **Agda-checked** on instances (§9 there).
 - RC in every dimension for every finite **homotopical** context (by search, which terminates since a witness exists): RC_id(∞) ⟺ homotopical (verified, relative-coherence r8 Response 18). Homotopical classes beyond strong Steiner: loop-free Steiner complexes (Campion, arXiv 2311.00200, Rem. 1.5) and directed complexes with frame-acyclic molecules (Chanavat, arXiv 2603.22242, Thm 3.17). Source: `notes/limits-free-soundness.md` §1.
 - RC fails for contexts with loops in dimension 3 (Eckmann–Hilton; the acyclic context (x, a : 1_x → 1_x)): counterexamples.
-- Open: an elementary size bound (ledger C1), and a polynomial recognizer for shared canonical forms (E9′). These are cost questions.
+- Not pursued: an elementary size bound and a polynomial recognizer for shared canonical forms (E9′). These are cost questions only, and producer output is re-checked (ledger C1, E9 closed 2026-12-22).
 
 **Source.** `notes/relative-coherence.md` §0, §2, §7.14–7.15; ledger C1, D2.
 
@@ -143,7 +143,7 @@ f : x → y      p_f : p_y ⇒ p_x ∗₀ f
 
 **Semantics.** For Steiner Γ, the free strict ω-category of Cone(Γ; c) is the Ara–Maltsiniotis join c ⋆ Γ (Prop. 2.5 there; the join's sign convention is cited, not re-checked). The cone is lax at the vertices, in Mikhail's orientation.
 
-**Status.** Well-typedness: **proved** (Lemma 2.2), **Agda-checked** on 12 shapes up to dimension 4 (`CaTTExp.Cones`, `ConesExamples`); a general Agda typing proof is open (B22). It is one of the cones Mikhail's (KE) admits: **proved** and machine-checked. **Source:** `notes/specified-cones.md` §2.
+**Status.** Well-typedness: **proved** (Lemma 2.2), **Agda-checked** on 12 shapes up to dimension 4 (`CaTTExp.Cones`, `ConesExamples`); a general Agda typing proof is not pursued (B22 closed 2026-12-22: every cone is re-checked by the certified checker). It is one of the cones Mikhail's (KE) admits: **proved** and machine-checked. **Source:** `notes/specified-cones.md` §2.
 
 ### 5.4.2 Cones over arbitrary contexts
 

@@ -915,7 +915,7 @@ The cases:
 
     In the last line, x_e·q_{t⊗t₀} ↦ p_{t⊗t₀}, ε(t⊗t₀)q_{x_e} ↦ ε(t)p_{x⊗e}, (t⊗s₀)·q_{y_e} ↦ t·p_{y⊗e}, ε(y_e)q_{t⊗s₀} = q_{t⊗s₀}, and k·q_{y_{t₀}} ↦ 0.
 - **Comparison.** The assignment p_{x⊗v} ↦ q ⊗ v, p_{t⊗v} ↦ q_t ⊗ v, t·p_{y⊗v} ↦ (t·q_y) ⊗ v, with all signs +1, matches the three formulas term by term. The ε term matches because (−1)^{|t|+1}ε(t) = −ε(t). So it is a **based isomorphism of the hom complexes**, and hence it sends atoms to atoms. The homs (y, X) and (x, y) are the same computation with T empty, or unchanged. **So T23 holds for n = 1 and every Q = ΣT,** with no condition on T.
-- **Orientation.** With D on the left, K = D ⊗ Q, the AM formula gives d(e ⊗ t) = (t₀ − s₀) ⊗ t − e ⊗ dt. No choice of signs λ_t on the generators then matches: the q_t ⊗ t₀ coefficient comes out −1 against +1. So the parameter must sit on the same side as in the Tr presentation. This is the Gray-level form of B23's reorientation.
+- **Orientation.** With D on the left, K = D ⊗ Q, the AM formula gives d(e ⊗ t) = (t₀ − s₀) ⊗ t − e ⊗ dt. The only signs that match are λ_t = (−1)^{|t|+1}, which is a chain isomorphism but not a positive one, so it does not send atoms to atoms. Reversing D gives (−1)^{|t|}, positive only when T has dimension 0. So for T with cells of positive dimension the parameter must sit on the same side as in the Tr presentation. *[Corrected by the check, `reviews/t23-hom-identity-2026-12-22.md` §4: the text said that no signs match.]* This is the Gray-level form of B23's reorientation.
   - In cocone form the right statement is Cocone(Q ⊗ (λDⁿ)°)[π].
   - Whether its odd dual is literally spec's Cone((Dⁿ)° ⊗ Γ; c)[π] is a bookkeeping check on duals, not yet done. The odd dual reverses tensor order, and it composes with ° to give a different dual of Dⁿ.
 - **Still open for T23:** n ≥ 2, where hom(x_{s₀}, y_{t₀}) of Q ⊗ D has mixed words such as t ⊗ (y ⊗ e₂); and bases with two or more suspensions, which have crossing words. The computation above uses only formula (1) and the tensor differential, so the same term matching is expected. It has to be done, by script, over the R1 Part III hom formulas.
@@ -925,10 +925,37 @@ The cases:
   d(t⊗y) = dt⊗y + (−1)^{|t|+1} t⊗d_h y − (−1)^{|t||y|} (x⊗y)·t + (−1)^{|t|} t·(y⊗y).
   - The derivation sets d(t⊗y) = g_{dt,y} + a_t g_{t,d_h y} + b_{t,y} L + c_{t,y} R, and solves the four cancellation conditions on L(d_h y, t), L(y, dt), R(dt, y) and R(t, d_h y).
   - The obvious guesses fail d², which the script confirms.
-  - This is the hom differential of the L-presentation of Q ⊗ D only if that presentation's boundary terms have these 𝔉-images. Any presentation whose 𝔉-images form a hom complex of this shape must have them, but it should be checked against spec §5.3.2's templates read in 𝔉.
-- *Status of T23.* It holds for single-suspension bases and every n [computation]. Still open:
+  - This is the hom differential of the L-presentation of Q ⊗ D only if that presentation's boundary terms have these 𝔉-images. Any presentation whose 𝔉-images form a hom complex of this shape must have them, but it should be checked against spec §5.3.2's templates read in 𝔉. *[Checked: `reviews/t23-hom-identity-2026-12-22.md` §§1–2. The coefficients are forced by the strict tensor formula and d² = 0, and any templates with the strict images of §5.3.2, supported on the faces of the cell, have exactly these tables.]*
+- *Status of T23.* It holds for single-suspension bases ΣT, every T and every n [argument level; independent check passed 2026-12-22, `reviews/t23-hom-identity-2026-12-22.md`, whose §3 replaces the 45 cases by a general computation]. Still open:
   - bases with two or more suspensions, which have crossing words through the middle vertices;
   - the bookkeeping identifying the odd dual of Cocone(Q ⊗ (λDⁿ)°)[π] with spec's Cone((Dⁿ)° ⊗ Γ; c)[π].
+
+**T23 over bases with several suspensions, and the two remaining B23 points (2026-12-22, same thread) [argument level; independent check requested].** These are the open items (a)–(c) of `reviews/t23-hom-identity-2026-12-22.md`.
+
+- **(a) Several suspensions: reduction to the single-suspension case, by induction on the number of suspensions.** Let Q = ΣT₁ ∨ … ∨ ΣT_m, with vertices x₀ < … < x_m.
+  - *Tr side.* By the answer's §3, the hom (x_i, X) is H_i ⊗ D with H_i = C(T_{i+1}) ⊔_{T_{i+1}} (T_{i+1} ⊗ H_{i+1}). It splits as:
+    - the C(T_{i+1})-part tensored with D;
+    - the words t·h with t ∈ T_{i+1} and h a generator of H_{i+1} ⊗ D, with differential d(t·h) = dt·h + (−1)^{|t|} t·dh.
+  - *Cone side.* Take the cocone over K = Q ⊗ D, pulled back along π. Its hom (x_i, X) has the generators p_{x_i⊗y} and p_{t⊗y} (t ∈ T_{i+1}), together with the words t·w, where w runs over the hom (x_{i+1}, X) of the same cocone. Those words include, inductively, the longer crossing words t·u·…·p_{…}.
+  - *The key observation.* Every generator k of K lies in a hom between adjacent vertices. So does its boundary dk: (x_a, y_b) homs for the T_{i+1}-generators, and x⊗y within one column. A cocone generator has differential d p_k = π(q_{dk}) + (−1)^{|k|} π(k·q_{tgt}) − ε(k) π(q_{src}). This involves only:
+    - q of two-factor words of adjacent homs, by formula (1) with two blocks;
+    - legs and generators at x_i and x_{i+1}.
+
+    Words with three or more positive factors, which the reviewer flagged in the crossing homs of K, never occur in a cocone generator's boundary. They occur only as words t·w, whose differential is the Leibniz rule on both sides.
+  - *Induction.* Assume the single-suspension assignment, extended, is a based isomorphism Φ_{i+1} on the hom (x_{i+1}, X). Define Φ_i on (x_i, X) by the single-suspension formulas for T_{i+1}, with "t·q_y" read as t·Φ_{i+1}(−) on all of the hom (x_{i+1}, X), and by t·w ↦ t·Φ_{i+1}(w) on words.
+    - On generators the differentials match, by the single-suspension computation, which used the hom (y, X) only through its leg q_y = p_{y⊗v} and the words t·p_{y⊗y}. Those are matched by Φ_{i+1}.
+    - On words they match by the Leibniz rule and the inductive hypothesis.
+    - Φ_i sends generators to generators with sign +1, so it is a based isomorphism, and it sends atoms to atoms.
+  - The base case i = m − 1 is the single-suspension theorem, checked in `reviews/t23-hom-identity-2026-12-22.md`. **So T23 holds for every pasting Q and every n.**
+- **(b) The odd dual against spec's form.**
+  - Tr_n(Γ; c) = O(coTr_n(Γ^op; c)) (spec §5.4.3). By (a), coTr_n(Γ^op; c) is equivalent to Cocone(Γ^op ⊗ D; c)[π] with D = (λDⁿ)°, relative to the base. O(Cocone(M)) = Cone(O(M)), and O reverses tensor order, (A ⊗ B)^op ≅ B^op ⊗ A^op (odd-dual check (A)). So Tr_n(Γ; c) ≃ Cone(D^op ⊗ Γ; c)[π]. **The parameter is on the left, as in spec's (Dⁿ)° ⊗ Γ.**
+  - D^op and (Dⁿ)° are both duals of the globe. They differ at most by a pole relabelling σ (globe self-duality, as in the odd-dual check's explicit map). A based isomorphism of parameters induces an isomorphism of contexts Cone(D ⊗ Γ; c)[π] ≅ Cone(D′ ⊗ Γ; c)[π] that fixes Γ and c. It only renames which end-cone is which.
+  - So the two forms are base-fixing isomorphic. B23's orientation content, that the transfor runs from p⁻ to p⁺, is the choice of σ. That choice is fixed by `specified-cones.md` §4.4 in the strict model, and every T23 isomorphism is compatible with it, because it descends to the strict quotient.
+- **(c) The literal spec composite against 𝒞_III.**
+  - The literal composite Cone(T(Γ); c)[π_Γ] is CaTT syntax. Its tensor templates (spec §5.3.2) and cone fillers (§5.4.2) are RC fillers across objects, which L accepts only over pasting arities. So in L the cone side is 𝒞_III by definition, with heads by FULL over pasting arities.
+  - In P the two agree up to RC.
+  - This is a definitional point, not an open mathematical step.
+- **Consequence for B23 [argument level, conditional on the check of (a)].** For pasting Q, the generic context of 𝒞_III is Tr_n(Q; c) up to the choice of boundary terms, by T23. So the verified base-fixing answer, §§2–4, gives **Tr_n(Γ; c) ≃ Cone((Dⁿ)° ⊗ Γ; c)[π] in two-tier L for every finite Γ and every n**, relative to Γ and c, with the cone side read as 𝒞_III.
 
 **Lemma U4.5 also settles S23's higher levels.** With Δ = Δ_Γ (B = ⊤), the n-cells of Diag(Γ, C) are Γ ⊗ Dⁿ relative to Γ ⊗ ∂Dⁿ, entry index first, which is chapter 7's description of LIFT_n's premises (spec §7.2, cylinders Γ ⊗ Dᵏ). So LIFT_n is INIT's derived level n for μ(Δ_Γ), for every n, at argument level.
 

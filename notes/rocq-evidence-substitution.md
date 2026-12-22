@@ -1,76 +1,72 @@
 # Evidence under substitution in the Rocq kernel
 
-Owner: "Settle the kernel mark judgment" (T1M). Steps 1–5 agreed with "Move the formalization to Rocq"; the comparison section below is a revision sent to it for agreement. Checked on a model syntax in `rocq/Schemes/EvidenceSubstModel.v`.
+**Owner:** "Settle the kernel mark judgment" (T1M). Being agreed with "Move the formalization to Rocq".
+
+**Machine check:** the design is checked on a model syntax in `rocq/Schemes/EvidenceSubstModel.v`.
+
+**History:**
+1. The first version put an `ev u m e` node at any position. It then needed either a comparison cell ev u m e ≅ u, or a term comparison that ignores ev nodes.
+2. The comparison cell turned out to be avoidable.
+3. A comparison that ignores nodes is a definitional equality beyond syntactic identity, which standard 5 rules out.
+4. The design below replaces both.
 
 ## The question
 
-A head application stores no evidence slot of its own. When a substitution entry meets a mark only by evidence, two things go wrong:
+When a substitution entry meets a mark only by evidence, two things can go wrong:
 
-- **DES heads.** In λ_t's result type, the inverse head t⁻ˡ is applied to the marked variable t. After t ↦ u, where u is `inv` only by evidence, plain substitution gives the head applied at u with no evidence.
-- **The `!` judgment.** A composite that is `!` because x is marked is no longer `!` once x ↦ u.
+- a (DES) head in a result type, such as t⁻ˡ in λ_t's type, loses the evidence it reads;
+- a composite that was `!` because a variable is marked is no longer `!` by the judgment.
 
-Whatever substitution does to evidence has to meet two conditions:
+Whatever substitution does has to commute with composition of substitutions, and has to need no typing information.
 
-- it commutes with composition of substitutions;
-- it needs no typing information.
+## Design: evidence in the term only where it is consumed
 
-## The design
+1. **Consuming positions.** A consuming position is an argument whose head's value reads the evidence:
+   - the cell argument of a (DES) head (t⁻ˡ, t⁻ʳ, λ_t, ρ_t), because at intro evidence linv is the given s;
+   - the argument of a projection πᵢ of a proof-relevant scheme;
+   - an argument slot that a head declares as consuming a proof-relevant mark.
 
-1. **One new term node, `ev u m e`.** It means "u, with evidence e that u carries mark m". A list of marks is written as nested nodes.
-   - A substitution entry is just a term, and `Sub` is unchanged. An argument that meets a mark only by evidence is written as `ev u m e`.
-   - On terms, substitution is plain: `x[σ] = σ_x` and `(ev u m e)[σ] = ev u[σ] m e[σ]`.
-   - When every mark is met by the judgment, no evidence appears anywhere.
-2. **Evidence leaves.** The only leaf is `!` (the judgment). There is no leaf that names a variable's mark, because `!` reads it at the occurrence. So substitution on evidence is purely structural (`![σ] = !`).
-3. **The mark judgment reads `ev` nodes.** marks(ev u m e) = marks(u) ∪ {m}, when e checks for m at u.
-   - A composite that was `!` because x is marked stays `!` after x ↦ ev u m e, because the judgment reads e at that occurrence.
-   - Nothing turns into `can`. The lemma this needs is monotonicity of the judgment in the marks at occurrences.
-4. **DES at evidence is the ordinary DES head.** Substituting t ↦ ev u m e into λ_t's type gives t⁻ˡ applied to ev u m e.
-5. **Projections of a proof-relevant scheme are the one computing step.** `πₘ(u)` is formed by `piS`:
-   - if u's evidence for m, read through its ev nodes, is `intro s _`, then `piS` returns the recipe's cell s;
-   - otherwise it returns the head.
+   At these positions, and only at them, the head carries its evidence as an argument: `des{e}(t)` and `πᵢ{e}(t)`. Terms are compared by plain syntactic equality, and no erase or normal form is needed.
+2. **Everywhere else, evidence belongs to the derivation.** The mark premise of a composite argument, of a (head) premise, or of a FULL, SUB or BREP lift is justified in the derivation, as `t m by e` (spec §3.7), and not in the term. Marks are proof-irrelevant judgments (§3.7, "What is a choice"). So a lift whose premise is met by evidence and the lift met by the judgment are literally the same term. No comparison and no chosen cell are needed.
+3. **Certified substitutions.** A substitution is a pair (σ, κ):
+   - σ gives a term for each variable, as now;
+   - κ gives, for each variable x and each mark m, evidence that σ_x meets m. When the judgment gives the mark, κ holds `!`.
 
-   Substitution calls `piS`, so a π head at intro evidence is never formed. This is spec §3.9's definition of πᵢ on evidence forms. No definitional equality between two well-formed terms is added. For property schemes (Inv), nothing computes. Certificates (named closed data, with membership by syntactic equality after substitution) behave in the same way.
+   κ is derivation data. It changes a term only at consuming positions.
+4. **Evidence syntax.** Evidence is open. It has two kinds of leaf:
+   - `vmark x m`, which is (S-mark): the mark of a variable;
+   - closed facts that are stable under substitution, such as (COH-inv).
 
-## Machine-checked (model syntax)
+   The other forms (dinv, dλ, dρ, conj, `can`, intro, cert, …) are structural. At a consuming position, evidence for a composite is written with `vmark` leaves, for example `can(coh; {i ↦ vmark xᵢ inv})`, and not with a bare `!` that depends on variable marks.
+5. **Substitution.** On terms, `x[σ,κ] = σ_x`, and every other clause is structural. On evidence, `(vmark x m)[σ,κ] = κ x m`, and every other clause is structural.
+6. **The one computing step is a proof-relevant πᵢ.** `πᵢ{e}(u)` is formed by `piS`: it gives the recipe's cell s when e is `intro s _` (and likewise at certificate evidence), and keeps the head otherwise. So a π head at intro evidence is never formed. This is spec §3.9's definition of πᵢ on evidence forms, and no equation between two well-formed terms is added. For property schemes (Inv), nothing computes.
+7. **Derivations after substitution.** A derivation of `t m by e` over Δ, together with (σ, κ), gives a derivation of `t[σ] m by e[σ,κ]`. A `!` that depended on Δ's variable marks becomes (S-sub) evidence at derivation level, read from κ. Derivations are not compared for equality, so nothing here needs a composition law beyond the terms'.
 
-`rocq/Schemes/EvidenceSubstModel.v` checks the model with no axioms:
+## The two test cases raised by the kernel thread
 
-- `sub_comp`: t[σ][ρ] = t[σ;ρ] and e[σ][ρ] = e[σ;ρ];
-- `sub_id`: t[id] = t on normal terms;
-- `no_redex`: substitution preserves the invariant that no π head stands at intro evidence.
+- **A variable that is both a consuming and an ordinary argument.** λ_t's type is des{vmark t inv}(t) ; t → 1. Under t ↦ u, with κ t inv = e, it becomes des{e}(u) ; u → 1. Only the (DES) argument carries evidence. The second occurrence is the bare u, which is ICaTT's λ(e) : t⁻ˡ(e) ; t → 1. In the model this is `lambda_type`, which holds by reflexivity.
+- **A former whose index holds a term.** Index terms carry evidence only at consuming positions.
+  - Two indexes that differ only in derivation evidence are the same index, so the head is the same.
+  - Two indexes that differ in consuming evidence are different heads, which is intended: their values differ. DES at different evidence is then joined by the inv cell that §3.7 already derives (s ⇒ s ; t ; s′ ⇒ s′).
 
-The model is untyped and leaves out the mark judgment and `check_ev`.
+## Machine-checked (model syntax, no axioms)
 
-## Terms with evidence and bare terms: no new cell (supersedes the (EV-cmp) proposal)
+These are in `rocq/Schemes/EvidenceSubstModel.v`:
 
-`ev u m e` and u are different syntax. So, for example, λ at evidence has type (ev u m e)⁻ˡ ; (ev u m e) → 1. A first version of this note proposed an inv comparison cell evc : ev u m e → u. The review question was whether the difference can be avoided, or the comparison derived. It can be avoided, and so no cell is added.
+- `sub_comp`: t[σ,κ][ρ,λ] = t[(σ,κ);(ρ,λ)], and the same for evidence;
+- `sub_id`: the identity (var, vmark) acts trivially on normal terms;
+- `no_redex`: substitution preserves the invariant that no π head stands at intro evidence;
+- `kappa_irrelevant`: on terms without consuming positions, the result does not depend on κ;
+- `lambda_type`, `lambda_type_var`: the first test case above.
 
-**1. Evidence matters to a term's meaning only at *consuming* positions.** A consuming position is an argument whose head reads the evidence:
+The model's `piS` computes at intro evidence only; certificate evidence is folded into the generic structural form. κ-irrelevance holds by construction in the model, which has no lift construct.
 
-- the cell argument of a (DES) head (t⁻ˡ, t⁻ʳ, λ_t, ρ_t), because at intro evidence linv is the given s;
-- the argument of a projection πᵢ of a proof-relevant scheme;
-- an argument slot that a head declares as consuming a proof-relevant mark.
+The model is untyped and leaves out the mark judgment, derivation-level evidence and `check_ev`.
 
-Everywhere else the evidence is only a certificate for a mark premise. Marks are proof-irrelevant judgments (spec §3.7, "What is a choice"), and ⟦ev u m e⟧ = ⟦u⟧. This covers:
+## What changes in the kernel syntax
 
-- the arguments of composites;
-- the premises of (head);
-- FULL, SUB and BREP lifts, whose mark premises are all properties: inv, ps, grpd_k, mix.
+- **(DES) and π heads.** Each takes an evidence argument at its consuming position.
+- **Substitution.** Substitution takes κ alongside σ. Either Sub entries carry κ, or κ is passed beside Sub; that is the kernel thread's choice.
+- **No `ev` node and no `evc`.** Neither is added: there is no ev node at non-consuming positions, and no comparison cell.
 
-**The rule.** Term comparison (the syntactic equality the checker uses on types and boundaries) ignores ev nodes at non-consuming positions. At consuming positions it compares them, and inside them it again ignores the nodes that are not consuming.
-
-- **The term still stores the nodes.** The mark judgment reads them, so `!` still survives substitution (step 3 of the design above).
-- **No typing information is needed.** Positions are fixed by head tags and argument index.
-- **Substitution stability.** The comparison is a congruence, stable under substitution when substitution entries are compared in the consuming mode. This is the stronger mode, because a variable may sit in a consuming position.
-- **λ at evidence.** Its type now compares as linv(u; e) ; u → 1, which is ICaTT's λ(e) : t⁻ˡ(e) ; t → 1 (spec §3.7).
-- **The lift question.** A FULL, SUB or BREP lift whose argument meets its premise by evidence is the same term as the lift by judgment. So no comparison between the two lifts is needed, and no triangle law.
-
-**Is this a definitional equality?** No cell is identified with another cell. The ev annotation is not a cell former. It records the derivation of a proof-irrelevant judgment, and it is stored only so that checking needs no search. Ignoring it in comparison is the same as not storing derivations in terms. The terms that stay distinct are exactly those whose value depends on the evidence.
-
-**2. The terms that remain different already have their comparison.** These are DES heads at different evidence: linv(u; e) and linv(u; e′), or linv(u; e) against the judgment's u⁻ˡ. Spec §3.7 already joins them by an inv cell, s ⇒ s ; t ; s′ ⇒ s′, built from the unit cells, which are inv by (DES-inv) at evidence (Destructors at evidence). This is derived, not chosen.
-
-The same holds for proof-relevant πᵢ. Different evidence gives different clause cells, and that is intended: for a proof-relevant scheme there is in general no comparison.
-
-**So:** no (EV-cmp) rule, and no row in `notes/chosen-cells.md`.
-
-**Machine check.** `rocq/Schemes/EvidenceSubstModel.v` still contains the `evc` node from the first proposal. Removing it and adding the erasing comparison, together with its substitution-congruence lemma, is the next model step (owner T1M).
+**Ledger:** S35. The Rocq encoding is owned by T1M, after R1.

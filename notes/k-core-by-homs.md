@@ -14,7 +14,8 @@ Status: 2026-12-22, S64(c⁗)(ix). In-house, **not yet checked by a second reade
 2. Conversely, if t : T → Y is monic and passes H_k, density gives the lifting rule in one step (§2). The boundary comparisons and the gluing step are not needed.
 3. No new term escapes 1 by being generated from globes. This includes the term I set out to try: points Core(Y), arrows from the (k−1)-core of the homs, and kernel pairs contracted (§1, Remark).
 4. Density for (∞,n)-categories reduces to one statement about a single arrow, (SEG) (§3, sketch).
-5. **(SEG) holds when W is an (∞,1)-category, so density holds there (§4, sketch, unchecked).** With closure this makes T the 2-core.
+5. For k ≥ 3, the k-core follows by induction from density alone (§5, sketch), and density from one statement, (CONE), which is open.
+6. **(SEG) holds when W is an (∞,1)-category, so density holds there (§4, sketch, unchecked).** With closure this makes T the 2-core.
 
 So r6 should lead with density, or name it as the obstruction. It is not a side remark there.
 
@@ -102,10 +103,46 @@ So T is the 2-core, given closure at k = 2 (checked sketch) and §1.23 (unchecke
 
 **Look hardest at:** the equivalence C ≃ P^◁ in families over X; whether the join G_n ×_A G stays a fibration with total space the pushout (item 8's "stable under transport"); and whether Step 3 of §3 needs (SEG) only for this A.
 
-**What is missing for k ≥ 3.** The contraction K is lax when W has non-invertible 2-cells, so C is not the cone P^◁ but a lax version, for which I have no universal property. The rest of the argument does not use dimension 1. So (SEG) for the coslices X ↓ A is what is left.
+**What is missing for k ≥ 3:** §5.
 
-## 5. Owners
+## 5. The induction on k, and the one missing step for k ≥ 3 [sketch, unchecked]
+
+Here T is the homs-based term: points Core(Y), one arrow constructor over K, the shift, and the kernel pair. K is the (k − 1)-core of Hom_Y over Core(Y)², a groupoid base. The arrow constructor is a map K → [D¹, X] over K → [D¹, Y].
+- It uses only the fixed cotensor [D¹, –], so it is a legal target.
+- It may be lax. The piece it attaches is K ⊗ I. Its mixed cell at a j-cell κ of K has level j + 1. If j + 1 ≥ k, then κ is invertible, and so is the mixed cell.
+
+**Proposition 3 (monicity).** Assume the lifting rule for the (k − 1)-core, closure at k, and density for objects whose cells at levels ≥ k are invertible. Then t : T → Y is monic.
+
+*Proof.*
+1. *Homs.* Work over pairs of groupoid points.
+   - X_n passes H_k by closure. So Hom_{X_n} → Hom_Y passes H_{k−1}, and it lifts to K by the rule at k − 1.
+   - The constructor is a map K → Hom_{X_{n+1}} over Hom_Y.
+   - K → Hom_{X_{n+1}} → K is the identity, since K → Hom_Y is monic.
+   - Hom_{X_n} → K → Hom_{X_{n+1}} agrees with the shift after a bounded number of further shifts. Both have the same image in Y, so the kernel-pair constructor joins them, and one more shift corrects the end paths (as in `low-cores-higher-cuts.md` §5.2).
+   - So Hom_T ≃ K, by Proposition 1 of `low-cores-higher-cuts.md` (homs of T between stage points).
+2. *Δ : T → T ×_Y T is fully faithful*, since K → Hom_Y is monic. Groupoid points lift through Δ by the kernel-pair constructor (`groupoid-core.md` §1.23).
+3. T has invertible cells at levels ≥ k, since t passes H_k and reflects invertibility. So does T ×_Y T. So (EF) applies to Δ. ∎
+
+In step 1 the map K → Hom_{X_{n+1}} comes from the constructor and not from A₀. That answers the check's objection at k ≥ 3.
+
+**So the k-cores need only density.** Suppose density holds for (∞, m)-objects, for every m ≤ k − 1. Then closure at k (given the (k − 1)-core), Proposition 3 and Proposition 2 give the k-core with its lifting rule, by induction from Core(Y) at k = 1. By §§3–4, density for (∞, m)-objects needs one statement:
+
+> **(CONE)** Let A → I with A₀ = X groupoidal, C := X ↓ A, and P := C₁ → A₁, a cocartesian fibration. Let N be the pushout X ⊔_{P ⊗ {0}} (P ⊗ I), localised at the 2-cells g ⊗ I for g cocartesian in P over A₁. Then N → C is an equivalence.
+
+*(CONE) suffices.* It replaces step 1 of §4. The family P ⊗ I → W has its ends in J, so it lifts by full faithfulness, and the cells that are inverted in W are inverted in J. So C → W lifts to J. Steps 3 and 4 do not use the dimension.
+
+*What is known about (CONE).*
+- At m = 1 it is step 1 of §4: every arrow g ⊗ I is inverted, and N is the cone P^◁.
+- In the ambient it holds. The homs of N from x to p are the localisation of P / p at the cocartesian arrows, which is Hom_A(x, a) / f for p = (a, f). That is Hom_C(1_x, p).
+- N → C is fully faithful at groupoid points and bijective on them, so (CONE) follows from (EF). The two are equivalent for objects of a given dimension.
+
+*What fails.*
+- **The contraction.** For m ≥ 2 the contraction is a map C ⊗ I → C, natural only up to a lax cell. The map c ↦ (c, a(c)) that gave λ and κλ for the product does not exist for ⊗. On a crossing arrow x → y it would have to go through y ⊗ {0}, and for g : y → y′ the two routes differ by the cell g ⊗ I, which is not invertible. The other route, through x ⊗ {1}, exists but carries no information.
+- **Showing that N → A is a cocartesian fibration.** Lemma D⁺ over A would then finish, since N and C have the same fibres. But (CF-1) asks for a map into N from an object that mixes sources over 0 and over 1, which is (SEG) again.
+- **Taking coslices again.** The coslice of C under 1_x has homs from its base point of the same form, Hom_A(x, a) / u, so nothing gets simpler.
+
+## 6. Owners
 
 - An independent check of §4 and of the check's own two repairs: requested through the coordinator.
 - r6's lead question: "Get the groupoid core by comprehension" (S64(c⁗)(ix)).
-- (SEG) for k ≥ 3, and monicity of t in the induction on k: this note's thread, "Verify coherence for homwise Steiner diagrams".
+- (CONE) for objects with non-invertible 2-cells (§5): this note's thread, "Verify coherence for homwise Steiner diagrams".

@@ -3,7 +3,7 @@ From CaTTExp Require Import TypingWith CheckWith Subst GraySupport GrayMarks Gra
   DesArity DesHeads DesInterfaces Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Substitution Kernel.Presupposition
   Kernel.Definitions Kernel.Registry Kernel.Multimap Kernel.SlotCoh
   Kernel.Fuel Kernel.Brep Kernel.BrepNatural Kernel.BrepResults Kernel.BrepFuel
-  Kernel.Cones Kernel.BrepPhi Kernel.BrepPhiNatural Kernel.BrepPhiTyped Kernel.BrepPhiFuel.
+  Kernel.Cones Kernel.BrepPhi Kernel.BrepPhiNatural Kernel.BrepPhiTyped Kernel.BrepPhiFuel Kernel.Ind.
 Import ListNotations.
 
 (* The kernel's formers. A new former is a constructor here, a case of
@@ -14,6 +14,7 @@ Inductive kernel_name :=
 | slot_coh                         (* chapter 8's (SLOT-coh), bare form, Kernel/SlotCoh.v *)
 | brep (name : brep_name)          (* spec 09 §9.3, BREP at a sort, Kernel/Brep.v *)
 | brep_phi (name : phi_name)       (* spec 09 §9.3, BREP at a cone target, Kernel/BrepPhi.v *)
+| ind (name : ind_name)            (* (CYL-ind), Kernel/Ind.v *)
 | opaque (name : BinNums.positive).
 
 Definition kernel_name_eqb a b :=
@@ -23,6 +24,7 @@ Definition kernel_name_eqb a b :=
   | slot_coh, slot_coh => true
   | brep a, brep b => brep_eqb a b
   | brep_phi a, brep_phi b => phi_eqb a b
+  | ind a, ind b => ind_eqb a b
   | opaque a, opaque b => Pos.eqb a b
   | _, _ => false
   end.
@@ -35,11 +37,12 @@ Proof.
   - reflexivity.
   - now apply brep_eqb_sound.
   - now apply phi_eqb_sound.
+  - now apply ind_eqb_sound.
   - now apply Pos.eqb_eq.
 Qed.
 
 Lemma kernel_name_eqb_refl a : kernel_name_eqb a a = true.
-Proof. destruct a; [apply des_eqb_refl|apply mm_eqb_refl|reflexivity|apply brep_eqb_refl|apply phi_eqb_refl|apply Pos.eqb_refl]. Qed.
+Proof. destruct a; [apply des_eqb_refl|apply mm_eqb_refl|reflexivity|apply brep_eqb_refl|apply phi_eqb_refl|apply ind_eqb_refl|apply Pos.eqb_refl]. Qed.
 
 Definition kernel_names : Signature :=
   {| constants := kernel_name; eqb_const := kernel_name_eqb;
@@ -56,6 +59,7 @@ Definition primitive_rule (k : K) (ix : Data K) : option (rule K) :=
   | slot_coh, ix => slot_rule mm_view ix
   | brep b, ix => brep_rule brep kernel_name_eqb b ix
   | brep_phi b, ix => phi_rule brep_phi kernel_name_eqb b ix
+  | ind n, ix => ind_rule ind n ix
   | _, _ => None
   end.
 (* No former marks the terms that contain it yet. *)
@@ -63,7 +67,7 @@ Definition primitive_kit : formers K := {| rule_of := primitive_rule; hook := No
 Definition reserved_name (k : K) := match k with opaque _ => true | _ => false end.
 
 Lemma primitive_unreserved k ix r : primitive_rule k ix = Some r -> reserved_name k = false.
-Proof. destruct k; [reflexivity|reflexivity|reflexivity|reflexivity|reflexivity|discriminate]. Qed.
+Proof. destruct k; [reflexivity..|discriminate]. Qed.
 
 (* Obligation 1: rules commute with unfolding. *)
 Section Natural.
@@ -114,7 +118,9 @@ End Natural.
 
 Lemma primitive_natural : natural kernel_names primitive_kit.
 Proof.
-  intros defs k ix r separate bodies. destruct k as [p|p| |b|b|]; [| | | | |discriminate].
+  intros defs k ix r separate bodies. destruct k as [p|p| |b|b|n|]; [| | | | | |discriminate].
+  6:{ refine (ind_natural kernel_names ind defs _ bodies n ix r). intros m.
+      destruct (ind_rule_at ind m) as [r' found]. exact (separate (ind m) _ r' found). }
   5:{ exact (phi_natural kernel_names brep_phi defs (fun b' ix' r' found => separate (brep_phi b') ix' r' found)
         bodies kernel_name_eqb_refl b ix r). }
   4:{ exact (brep_natural kernel_names brep kernel_name_eqb defs kernel_name_eqb_sound kernel_name_eqb_refl (fun b' ix' r' found => separate (brep b') ix' r' found)
@@ -174,7 +180,8 @@ Lemma primitive_results_typed (larger : formers K) :
   forall k ix r, primitive_rule k ix = Some r -> head (rule_of larger) k ix = Some r ->
   result_typed kernel_names larger r ix.
 Proof.
-  intros more stable good k ix r found _. destruct k as [p|p| |b|b|]; [| | | | |discriminate].
+  intros more stable good k ix r found _. destruct k as [p|p| |b|b|n|]; [| | | | | |discriminate].
+  6:{ exact (ind_results_typed kernel_names ind larger n ix r found). }
   5:{ exact (phi_results_typed kernel_names brep_phi larger b ix r found). }
   4:{ exact (brep_results_typed kernel_names larger brep kernel_name_eqb b ix r found). }
   3:{ exact (slot_result_typed kernel_names larger mm_view ix r found). }
@@ -218,17 +225,18 @@ Proof.
 Qed.
 
 (* Fuel computed from the term decides typing (Kernel/Fuel.v). Ranks: BREP's
-   kinds as in Kernel/BrepFuel.v and Kernel/BrepPhiFuel.v; every other former has rank 0, since its
+   kinds as in Kernel/BrepFuel.v and Kernel/BrepPhiFuel.v, (CYL-ind) as in Kernel/Ind.v; every other former has rank 0, since its
    premises (only (SLOT-coh) has any) judge pieces of its index. *)
 Definition kernel_rank (k : K) : nat :=
-  match k with brep b => kind_rank (b_kind b) | brep_phi b => phi_rank b | _ => 0 end.
+  match k with brep b => kind_rank (b_kind b) | brep_phi b => phi_rank b | ind n => ind_rank n | _ => 0 end.
 
 Lemma kernel_ranked defs : ranked kernel_names (kernel_formers defs) kernel_rank.
 Proof.
   intros k ix r found h here.
   cbn [kernel_formers with_definitions rule_of] in found. unfold rule_with in found.
   destruct (defs k); [destruct ix; [injection found as <-; destruct here|discriminate..]|].
-  destruct k as [p|p| |b|b|]; [| | | | |discriminate].
+  destruct k as [p|p| |b|b|n|]; [| | | | | |discriminate].
+  6:{ exact (ind_ranked kernel_names ind kernel_rank 0 (fun _ => eq_refl) n ix r found h here). }
   5:{ exact (phi_ranked kernel_names brep_phi kernel_rank (fun _ => eq_refl) b ix r found h here). }
   - destruct ix; try discriminate. injection found as <-. destruct here.
   - destruct ix; try discriminate. injection found as <-. destruct p; destruct here.

@@ -519,3 +519,35 @@ The universal properties hold in Gl componentwise. A multimap ((S, X), (T, Y)) �
 **INIT's dependency (review §3).** Sources built with ⊗ now give the comparison S(GX) → G(SX) from μ, and targets give G(TX) ≃ T(GX) from limit preservation. So the INIT row of the glued model holds as the review stated it.
 
 **C5⁺ status:** reduced to strictness of the glued interpretation, plus DESC and BREP-β over Gl written out. All sketch-level. Owned here.
+
+## 26. C5⁺: DESC, BREP-β and strictness in Gl (sketch, 2026-12-22)
+
+### 26.1 DESC over Gl
+
+- **G preserves fibrations.** CF-L is stated by kernel rules at every apex W, in particular at W = ⊤. So for a cocartesian p : E → X in 𝓕̂, G(p) : 𝓕̂(⊤, E) → 𝓕̂(⊤, X) has cocartesian lifts (CF-1 at ⊤), and its fibred homs are the global points of CF-hom's tower. So G(p) is a GH cocartesian fibration in 𝒱, and G sends cocartesian maps to cocartesian maps.
+- **Fibrations in Gl.** A fibration over (S, X, s) is a triple. It has a cocartesian E_𝓕 → X in 𝓕̂, a cocartesian E_𝒱 → S in 𝒱, and a cocartesian map e : E_𝒱 → S ×_{GX} G E_𝓕 over S. The target is a fibration by base change.
+- **DESC₀.** The colimit in Gl of (S_i, X_i, s_i) is (colim S_i, colim X_i), with the comparison colim G X_i → G colim X_i. A fibration over it splits into three parts.
+  - E_𝓕 is a descent datum in 𝓕̂, by DESC₀ in the syntax, since 𝓕̂ presents 𝓕.
+  - E_𝒱 is a descent datum in 𝒱, by DESC₀ in 𝒱.
+  - e restricts over S_i to S_i ×_{G X_i} G(E_𝓕|X_i). This uses that G preserves pullbacks and that base changes compose.
+  Since e is cocartesian, DESC₁ at cocartesian θ in 𝒱 identifies it with a compatible family of the e_i. So fibrations over the glued colimit are glued descent data. DESC_{k+1} at cocartesian θ follows one level up in the same way.
+- **DESC-univ, DESC-tr.** Base change in Gl is componentwise, because G preserves pullbacks. Universality holds on each side, in 𝒱 and in the syntax. Groupoid bases are componentwise groupoids.
+**[sketch]**
+
+### 26.2 BREP-β over Gl
+
+Theorem R's proof (§14.2) uses only two things: facts 1–2 for the diagram categories, and the rows of the table at J. Gl^J is the gluing of 𝒱^J along G^J. Evaluation at ends and constant diagrams act componentwise, and they commute with G^J, because G^J is G applied pointwise. So facts 1–2 hold for Gl^J. The rows in Gl^J are the Gl rows (§§24–26.1) in their diagram form. So (B) holds in Gl. **[sketch]**
+
+### 26.3 Strictness of the glued interpretation
+
+1. **The tautological interpretation is strict.** 𝓕 is computad-cofibrant as an L-model (§24). Take its algebraically fibrant replacement u : 𝓕 → S_L(Y_𝓕) to be a trivial cofibration, which for these model structures is a monomorphism. So u is strict and injective on cells, and Y_𝓕 presents 𝓕̂.
+2. **Former structure on S_L(Y_𝓕) chosen as the image.** For a former instance whose inputs lie in u's image, choose its interpretation to be u of the syntactic instance. This is well defined because u is injective: the same inputs come from the same syntactic arguments, and a former applied to given arguments is one term. Off the image, choose by §21's induction. Then u is a strict map of *kernel* models.
+3. **Gl over 𝓕.** Present Gl by Y_Gl, the comma of Y_𝒱 and Y_𝓕 along a strict model of G, with the projection π : Y_Gl → Y_𝓕 a fibration. Choose Gl's former structure over the structure chosen in 2, by lifting along π (contractible packages lift along fibrations, as in §21 item 3). Then π is a strict map of kernel models S_L(Y_Gl) → S_L(Y_𝓕).
+4. **Conclusion.** The syntax 𝓣 is the initial strict kernel model. π ∘ ⟦–⟧_Gl and u ∘ (𝓣 → 𝓕) are two strict kernel-model maps out of 𝓣, so they are equal. So the second component of ⟦e⟧_Gl is (the image of) e itself, which is what the last step of the review's §3 needs.
+**[sketch; the step to check is 1, that the replacement can be taken injective on cells]**
+
+### 26.4 C5⁺, assembled
+
+Glue ⟦Θ⟧ as (Free_∞(Θ), ⟦Θ⟧, e_Θ). A closed derivable cell e of ⟦Θ⟧ is interpreted in Gl, so it has a 𝒱-component x ∈ Free_∞(Θ) with s(x) ≃ e in G⟦Θ⟧ = 𝓕̂(⊤, ⟦Θ⟧). Here e appears on the nose, by 26.3. Free_∞(Θ) ≃ 𝓛F(Θ) by (U), so x ≃ w for a CaTT term w, and e ≃ w[η] in 𝓕̂. That is a derivable invertible cell, by the derived unit (r5). Doing this at every level with fixed ends gives that **F(Θ) → N⟦Θ⟧ is an ω-weak equivalence**: it is essentially surjective on cells at prescribed ends, and it is injective up to equivalence by C5-full.
+
+**Status: C5⁺ [sketch], with every piece written.** The rows are §§24–26, and the open point to check is 26.3 step 1. An independent check is next. The outbox prompt stays ready as a backstop.

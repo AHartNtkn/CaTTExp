@@ -1121,3 +1121,7 @@ This replaces §32's DESC item and §32.1's κ_v.
 - (b) *Transport along an inv base 2-cell α : f ≅ g, f*E → g*E, is in D by evidence.* Its inverse is the transport along α⁻¹. Its cancellation cells are composites of ℓ^♮'s functoriality cells, the unit and ε^♮, which are all derivably inv.
 
 β's naturality cells use the same two ingredients. With them, (1) is a sketch read by the mark thread.
+
+**(B2) additions (after `reviews/brep-matching-and-nested-gluing-check-2026-12-22.md`, PR 1550).** That check's correction notes for §36.2, the §34.10 follow-up and §34.11 are in place at each section, and their conclusions hold. Two more lines for §33.1's (B2) list:
+- *The heads of (C1)–(C4)* are marked inv by spec §9.3. They re-apply at each vertex as head-mark clauses, and their transition cells are comparison cells of the BREP universal property, in D by the same clause.
+- *The evidence form rel(p; e)* translates componentwise, like `conj` and `can`. Its components are in D by induction, and D is closed under the conjugation it performs.

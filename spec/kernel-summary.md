@@ -234,10 +234,11 @@ The groupoid core is L^≃ := Sub(L; ; inv).
 (FIB-tr)   (E, p, …) : Fib(X),   c : c₀ ⇒ c₁ a 2-cell between maps B → X (a lax cell, any B)
            ⟹  tr_c : c₀*E → c₁*E,  a map over B,  and
                λ_c : pr₀ ⇒ pr₁ ∘ tr_c,  a 2-cell between maps c₀*E → E over c ▹ π
-(tr-mark)  the components of λ_c at points are cocartesian
+(tr-mark)  λ_c is distinguished: its components at points are cocartesian, and its naturality cells at the cells of c₀*E
+           are distinguished in E's CF-hom tower, at the variance of their level
 (tr-lift)  for all s : W → c₀*E and T : W → c₁*E over B:  LIFT (ch. 7 §7.1) for
                R_{s,T} := (pr₁ ▹ –) ∘ (λ_c ▹ s) :  cells tr_c ∘ s ⇒ T over B  →  2-cells pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s)
-(tr-cc)    the LIFT₀ filler of (tr-lift) at a 2-cell whose components at points are cocartesian is inv
+(tr-cc)    the LIFT₀ filler of (tr-lift) at a distinguished 2-cell (in the sense of (tr-mark)) is inv
 ```
 No comparison cell is chosen separately: (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) are LIFT₀ fillers at candidate lifts, inv by (tr-cc), and joined by LIFT₁ (spec §9.2).
 

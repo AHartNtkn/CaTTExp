@@ -8,6 +8,7 @@ import CaTTExp.GroupModel
 import CaTTExp.Sketch.Representables
 import CaTTExp.Sketch.NonDerivable
 import CaTTExp.Free.Reflect
+import CaTTExp.FullTwist
 import CaTTExp.Free.LeftUnitorDepth2
 import CaTTExp.Gray.BiclosedNF
 import CaTTExp.Gray.BiclosedNFData
@@ -137,6 +138,11 @@ import CaTTExp.Naturality.Column
 import CaTTExp.Naturality.Whisker
 import CaTTExp.Naturality.LaxSideExamples
 import CaTTExp.Naturality.GapProbe
+import CaTTExp.Naturality.GapProbeA
+import CaTTExp.Naturality.WhiskerRC
+import CaTTExp.Naturality.WhiskerRCL
+import CaTTExp.Naturality.ColumnRC
+import CaTTExp.Naturality.CohRC
 import CaTTExp.RCProc.StrictTop
 import CaTTExp.RCProc.StrictTopExamples
 import CaTTExp.RCProc.FullE
@@ -156,6 +162,9 @@ import CaTTExp.RCProc.OpSeq
 import CaTTExp.RCProc.Seq
 import CaTTExp.RCProc.StrictFree
 import CaTTExp.RCProc.StrictGen
+import CaTTExp.RCProc.ThmA
+import CaTTExp.RCProc.Key2Dec
+import CaTTExp.RCProc.RcThmA
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle

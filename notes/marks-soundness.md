@@ -60,7 +60,7 @@ The kernel decides (COH) by the syntax-directed clause list of spec §3.3 (§3.2
 - **(COH-inv) [proved here].** In the coherence case the strict filler ⟦h⟧ is an identity (supports determine cells; (H3), Agda-checked in `Strict/Recon`). Its lift R_L(h) lies over an identity in the contractible fibre of ε_Δ, so it is equivalent to an identity, hence invertible. γ preserves that (F2). This replaces the appeal to Theorem 2 of `pseudo-vs-gray.md` §3.6 by Theorem L's construction, which has the same inputs ((D)–(F) are what make (H1)–(H2) hold).
 - **(OBJ-k) [proved here, for the Cat_{k−1} reading].** The 0-target of t is C, C grpd_k, hd(t) ≥ k. The cell ⟦t⟧ is a cell of hom-dimension ≥ k of some 𝒱(W, C), invertible by the reading. For the datum reading, add §4.3. Read at a time slot in any gap of a multimap, it is the same statement after currying, and Cat_{k−1} is an exponential ideal for both Gray homs (Campion Thm 3.14; spec §8.1).
 - **(OBJ-seg) [proved here].** g = x₁ ⊗ … ⊗ xₙ, p < m with Σ_{p<h≤m} dₕ ≥ k, and the 0-target of xₘ[γ] grpd_k. The block x_{p+1} ⊗ … ⊗ xₘ is a cell of 𝒱(a_p, a_m) of hom-dimension ≥ k with 0-target a_m, so it is invertible by (OBJ-k). Then g[γ] is (front) ⊗ (block) ⊗ (rest), invertible by Lemma 2.1 with the invertible block as a factor.
-- **(mark), (CST), (HEAD), (opq-mark).** (mark) is the definition of a point of a marked context. A head's or a constant's declared marks are carried by its chosen filler (condition (a) of C′). The existence of such fillers is the former's row in the existence table, for instance invertible β, η, cone cells for BREP. A sealed definition's marks are those derived for its body, so (opq-mark) is sound by unfolding and the soundness of the body's derivation.
+- **(mark), (CST), (HEAD), (opq-mark).** (mark) is the definition of a point of a marked context. A head's or a constant's declared marks are carried by its chosen filler (condition (a) of C′). The existence of such fillers is the former's row in the existence table, for instance invertible β, η, cone cells for BREP. An opaque definition's marks are those derived for its body, so (opq-mark) is sound by unfolding and the soundness of the body's derivation.
 - **(DES), (DES-inv) [proved here].** If t inv, ⟦t⟧ is invertible in 𝒱. Inverse data exists in X: X has every cell of Y, and the composite and identity cells of X are L-coherences, equivalent to 𝒱's by §1.1. So choose t⁻ˡ, t⁻ʳ and λ_t, ρ_t (invertible by F1 and F2: the comparison between X's composite and 𝒱's is invertible, so λ_t can be taken invertible). This is condition (a) for the destructor heads, with their declared marks. (DES-inv): an inverse of an invertible cell is invertible.
 
 **Non-collapse** is unaffected. In the free model it is a syntactic property of derivations (spec §3.3), and in X nothing above inverts an unmarked interchanger.
@@ -435,4 +435,33 @@ The following do not depend on Lemma T in C:
 - Theorem 9.5 for user schemes. Their marks are towers by definition in any model, so they need no comparison with `inv`;
 - B4-g and B4-inv, which use (DES) towers over generators only, i.e. Lemma T ⇐.
 
-*Caveat.* The proofs in §3 cite F1 and F2 in places, for example Lemma 2.1's weak form, which uses F1 to factor an invertible e through q_k. In C that factorisation holds with the walking inductive equivalence in place of ℰᵏ. I have not re-derived each §3 proof in C. The claim above is only that none of them uses Lemma T. A clause-by-clause check of §3 in C is open (owner T1M).
+*Caveat (superseded by §12.4).* The proofs in §3 cite F1 and F2. §12.4 checks them clause by clause in C.
+
+### 12.4 The clauses of §3 in C, one by one [argument level, 2026-12-22, T1M; check requested]
+
+**What §3 uses, and its form in C.** C is Loubaton's inductive, univalent (∞,ω)-categories with Campion's Gray tensor. In C, `t inv` reads: ⟦t⟧ is an invertible cell, inductively.
+- **F1_C (invertible ⟹ factors through the collapse) [cited, exact statement to confirm].** In C an n-cell is invertible iff it factors through σ_n = q_n : Dⁿ → Dⁿ⁻¹. This is univalence (completeness at every level) of Loubaton's model, for the walking *inductive* equivalence (ORW arXiv:2603.11005 §5 contrasts it with the coinductive ℰⁿ). What fails in C is only the step from a coinductive tower to invertibility (§12 (3)). §3 never takes that step: **every use of F1 in §3 is the direction "invertible ⟹ factors through q_k"**, which holds in C.
+- **F2_C (closure, preservation, reflection by equivalences).** This follows from F1_C by the same proof as F2. Composites of collapsed cells are images of pastings of collapsed disks, which are degenerate by F3_C.
+- **F3_C (Gray products of strict shapes are strict).** Campion's Cor. 3.5 is a statement about the Gray tensor before coinductive completion (Thm 3.14 then says that completion is strong monoidal). So it holds in C.
+- **F4_C (atom criterion).** This is used once, for (OBJ-k) at a gap: Cat_{k−1} is an exponential ideal for the Gray homs of C. *Cited, to confirm for the inductive theory* (Campion Thm 3.14, as spec §8.1 cites it). An argument: W ⊗ σ_m is the localisation at the atoms w ⊗ τ_m (F4), each of dimension ≥ m ≥ k, and an object of Cat_{k−1} inverts them. Only the "only if" half, Lemma L, is unconditional.
+- **The model in C.** For the C-side model and its head fillers, §38 (marked gluing, Part I) stands in for §1.1's X. That gives (H1)–(H2), the contractible fibres of ε_Δ, and condition (a).
+
+**The clauses.**
+
+| Clause | Uses | In C |
+|---|---|---|
+| Lemma 2.1, weak form | F1 (inv ⟹ factors through q_k), F3, F2 | **holds** with F1_C and F3_C |
+| (INV-fac) | Lemma 2.1, F2 | holds |
+| (INV-obj) | F2 at hom-dimension 0 | holds: a composite of equivalence 1-cells is one |
+| (INV⇒PS) | Lemma 2.1 | holds. `ps` reading (A) is read with C's invertibility |
+| (PS-fac) | reading (A), Lemma 2.1, F2 | holds |
+| (OP-inv) | γ a functor; Steiner decomposition of T; F2 | holds. The decomposition is strict (F3_C) |
+| (OP-ps) | F3, Lemma 2.1, (PS-fac), F2 | holds |
+| (COH-inv) | the contractible fibre of ε_Δ, F2 | holds, given §38's model (the fibre is contractible in the model, independently of completeness) |
+| (OBJ-k), no gap | the Cat_{k−1} reading | holds by definition. The datum reading: §4.3, whose proofs use (SUB) and F2 only |
+| (OBJ-k), at a gap | the exponential ideal | holds **given F4_C** (cited, to confirm) |
+| (OBJ-seg) | (OBJ-k), Lemma 2.1 | holds, as (OBJ-k) does |
+| (mark), (CST), (HEAD), (opq-mark) | condition (a) of C′ | hold, given §38's fillers |
+| (DES), (DES-inv) | inverse data from F1 and F2 | **hold**. F1_C factors ⟦t⟧ through q_n, which gives an inverse and invertible witnesses. The inverse of an invertible cell is invertible |
+
+**Result.** Every clause of §3 is sound in C, at argument level, relative to two citations, F1_C and F4_C (the latter only for (OBJ-k) at a gap), and to §38's construction of the C-side model. None of them uses Lemma T ⇒. So §12's caveat is discharged up to those citations, and the `ps` row of C5⁺ (`reviews/kernel-soundness-39-1-39-4-check-2026-12-22.md` §4) may use §3 in C. **Open:** confirm the exact statements of F1_C and F4_C in Loubaton/ORW/Campion (owner T1M), and an independent check of this subsection.

@@ -54,7 +54,7 @@ What the export translates:
 
 These are not exported, with their counts and the reason printed by `KEXPORT_VERBOSE=1` (counts of the 2026-12-16 run):
 - DESC₀'s comparison into the pseudo pullback (6; K-I8) and Λ on cells over a pseudo limit (3; K-I8), which replaced the 16 pseudo-limit skips of the 2026-12-17 run;
-- sealed heads (14; S76);
+- opaque heads (14; S76);
 - context marks `trunc` (23; truncation is defined, S74) and `linv` (3);
 - truncation witness atoms `fill_w`/`ctr_w` (5; K-I15);
 - polarity diagrams (3; K-I9);
@@ -192,7 +192,7 @@ Stability under substitution is proved (`InitLawsGen.invOK-stable`, `hdrOK-stabl
 16. ~~**Regenerate the uncommitted K-I18/19/20 probes**~~ superseded by K-I25: the vignette negative controls they mirrored are now claimed in every cross-check run.
 6. **FULL and SUB** in `Kernel`: **done** (formers `kf`, `ks`; term hook FULL-mark ++ SUB-mark; stability from `FullMarkStable`/`SubMarkStable`; `KernelFullSubExamples`, with a negative control).
 7. ~~**Negative controls.**~~ **done 2026-12-17** (K-I25): the export claims `not (checks Γ t A)` for every `fail` item native rejects after elaborating its term (80 in the run), with two known divergences pinned the other way (K-I23 and K-I24, both since closed; none is pinned now) and one seam fixed (K-I22).
-8. **S76(a) remainder.** The unfolding theorem for `MarksBG.Kernel` with a sealed head as a former with stored marks (opq-mark), so that OBJ-k, INV-obj and INV⇒PS are discharged on the kernel's own judgment. The template is `MarksBGSubst.judge-[]`, case by case, with `cohRules-μ` for (COH). The obstacle is goodness of sealed occurrences *inside types*, which (OBJ-k) reads: an object-valued sealed head at the 0-target of a variable's type. That needs either presupposition for the extended kernel, or an induction indexed by the context derivation, so that the occurrence's arguments are typed in Γ and not in a prefix.
+8. **S76(a) remainder.** The unfolding theorem for `MarksBG.Kernel` with an opaque head as a former with stored marks (opq-mark), so that OBJ-k, INV-obj and INV⇒PS are discharged on the kernel's own judgment. The template is `MarksBGSubst.judge-[]`, case by case, with `cohRules-μ` for (COH). The obstacle is goodness of opaque occurrences *inside types*, which (OBJ-k) reads: an object-valued opaque head at the 0-target of a variable's type. That needs either presupposition for the extended kernel, or an induction indexed by the context derivation, so that the occurrence's arguments are typed in Γ and not in a prefix.
 9. **Unit of ⊗** (K-I10): **done** (cut-row formers `kc`).
 10. **Binder laws** for BREP (S52(b1)), BrepMM and DESC₀, on which `Admissible` depends. These are tracked under S52 and S40.
 11. **Truncation witnesses** (K-I15): a kernel term for fill/ctr of a derived trunc n (a former whose typing reads the mtrunc mark), so the export can claim them.

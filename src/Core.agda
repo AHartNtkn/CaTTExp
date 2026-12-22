@@ -202,6 +202,8 @@ import CaTTExp.Schemes.EvidenceProj
 import CaTTExp.Schemes.EvidenceMutual
 import CaTTExp.Schemes.EvidenceCert
 import CaTTExp.Schemes.MarksGTower
+-- Lemma F of notes/mark-schemes.md §9.6 in the bicategorical shadow (S35).
+import CaTTExp.Schemes.ConjLid
 import CaTTExp.Gray.MarksSubst
 import CaTTExp.GrayDuality
 import CaTTExp.Surface.SemistrictCounterexampleA

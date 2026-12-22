@@ -300,7 +300,7 @@ At k = 0 it gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t. Standing constraint: no
 
 ## 7. Descent (DESC) (ch. 9 §9.2)
 
-**Cocartesian fibrations.** The marked cotensor [⟦D¹⟧, E]^♮ := ⟦D¹⟧\ᵐE has as maps W → [⟦D¹⟧, E]^♮ the maps W × ⟦D¹⟧ → E, and (p ↓ X)^♮ := E ×_X [⟦D¹⟧, X]^♮. For p : E → X, a cocartesian fibration over X is a substitution into the finite context
+**Cocartesian fibrations.** The marked cotensor [⟦D¹⟧, E]^♮ := ⟦D¹⟧\ᵐE has as maps W → [⟦D¹⟧, E]^♮ the maps W × ⟦D¹⟧ → E, and (p ↓ X)^♮ := E ×_X [⟦D¹⟧, X]^♮. A cocartesian fibration over X is given by the finite context
 ```
 Fib(X) := (E : ⋆, p : E → X cocart)
 ```
@@ -312,7 +312,7 @@ Fib(X) := (E : ⋆, p : E → X cocart)
 The data of the fibration at every level (ℓ^♮, the unit, ε^♮, τ_ℓ and those of the hom maps) are the projections of p's evidence.
 - *Distinguished.* A k-cell of E is distinguished if its comparison with the lift of its image, given by ε^♮ or its dual at that level, is `inv`. A family of cells indexed by W is distinguished if its components are, and its naturality cells at the cells of W are distinguished in the hom fibration. This is the property scheme `dist`.
 - *Cells.* A k-cell of Fib(X) is a k-cell over X between maps of total spaces whose mixed cell at every distinguished cell, of every level, is `inv`. This is the property scheme `cc`.
-- *Which maps are `cocart`:* gp(e) of (DESC₀), L → C of (LOC-fib), and the projection π_a : a ↓ C → C of a lax comma (ch. 9 §9.4), each by its own rule; every base change of a `cocart` map, and every map between `grpd_1` objects, by a certificate. The rules at v = − conclude `cart`.
+- *Which maps are `cocart`:* gp(e) of (DESC₀), L → C of (LOC-fib), and the projection π_a : a ↓ C → C of a lax comma (ch. 9 §9.4), for a point a : ⊤ → C, each by its own rule; every base change of a `cocart` map, and every map between `grpd_1` objects, by a certificate. The rules at v = − conclude `cart`.
 
 **Descent data.** Γ is a finite context with a marking μ of some of its variables of positive dimension, γ is a diagram over Γ, and S := colim^μ_Γ[γ]. Desc^μ(Γ; γ) has:
 - for each object variable x, a fibration (E_x, p_x) : Fib(γ(x));
@@ -349,6 +349,11 @@ A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) 
                   a map of Fib(C) that preserves the markings induces a map of Fib(C) between the localisations
 ```
 Loc_w(G) is the pushout G ⊔_{W×⟦D¹⟧} (W × ⟦J⟧), with J the walking invertible arrow, and w_X is the pulled-back marking.
+
+One more rule concludes `cocart`, for the comma of a point:
+```
+(DJ-cocart_L)  a : ⊤ → C                                   ⟹  π_a : a ↓ C → C cocart
+```
 
 **Both variances.** Every rule of this section, (FIB-tr) and (LOC-fib) included, holds at a variance v ∈ {+, −}. v = + is as written. v = − is its image under D = D_{2,3,…}: Fib^−(X) has cartesian fibrations ((CF-1) with a right adjoint to r′ : [⟦D¹⟧, E]^♮ → (X ↓ p)^♮ and an `inv` counit, the variances of (CF-hom) exchanged), over colim^{μ,−}_Γ[γ] := μ(D Cocone(Γ; X)[γ]), which is colim^μ_Γ[γ] at μ = all, with Desc^{μ,−} the D-image of Desc^μ, and tr^−_c : c₁*E → c₀*E. It is checked by dualizing, checking at v = + and dualizing back. D is a symmetry of every other rule, so every derivation dualizes (ch. 9 §9.2).
 

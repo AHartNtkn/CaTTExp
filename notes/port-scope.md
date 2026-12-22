@@ -39,7 +39,7 @@ The design of the kernel with formers is [rocq-kernel-design.md](rocq-kernel-des
 | R8 | Chapter 8: multimap types, planar substitution, (SLOT-coh), gap marks | "Settle chapter 8's multimap judgment" | R1 | |
 | R9 | Shared-term checker on the new syntax; certificates from `kcheck`; the cross-check (`checker/cross-check-rocq.sh` already replays coherences, marks and (DES)) | "Build one integrated Agda kernel", with "Build a runnable kernel checker and dogfood proofs" for the export | R1, then each part | |
 | R10 | Lemma F in dimension 3 and above (`mark-schemes.md` §9.6) | ROCQ | R4, R6 | |
-| R11 | Choice of declarations in the elaborator, and whether closing commutes with substitution | "Build comparison cells for closed binders" | R0 | the conjecture as stated is false at FULL/SUB mark hooks with alternative premises (review §4, argued); restated with the hook fix; proof attempt in progress |
+| R11 | Choice of declarations in the elaborator, and whether closing commutes with substitution | "Build comparison cells for closed binders" | R0 | the conjecture as stated is false at FULL/SUB mark hooks with alternative premises (review §4, argued); restated with the hook fix; proof attempt in [conjectures/closed-binder-declaration-choice.md](conjectures/closed-binder-declaration-choice.md): canonical closing commutes with substitution (L1, L2 argued); left: the per-rule mark factorization (L3, with R7 for (SUB-tail)) and the records beyond BREP at Φ = X_i (L4) |
 
 Notes from each thread on what it learned in Agda are in the project folder `rocq-handoff/`.
 

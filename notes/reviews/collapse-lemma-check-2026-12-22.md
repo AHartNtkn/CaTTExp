@@ -131,7 +131,7 @@ Apply U1 to the list of top-dimensional factors of the normal form, with ℓ cou
 
 **Two instances.**
 - `U1_dim1`: composites and identities of 1-cells. This is §3.2 exactly.
-- `U1_top2`: the top dimension of the dimension-2 words of the enumeration script. Vertical composites contribute both 2-cell arguments, whiskers contribute their 2-cell argument, and identities contribute nothing. Rocq's nf for this instance is the projection of the script's nf2 to 2-cell names: the script's nf2 carries whisker triples, and the Rocq nf drops the whiskering 1-cells. So `U1_top2`'s hypothesis NoDup (nf w) is about that projection. It is stronger than the script's nf2 being duplicate-free, and it can fail where the script's condition holds, outside pasting contexts. In globular pasting contexts each 2-cell variable occurs at most once in a normal form, so the two conditions agree there.
+- `U1_top2`: the top dimension of the dimension-2 words of the enumeration script. Vertical composites contribute both 2-cell arguments, whiskers contribute their 2-cell argument, and identities contribute nothing. Rocq's nf for this instance is the projection of the script's nf2 to 2-cell names: the script's nf2 carries whisker triples, and the Rocq nf drops the whiskering 1-cells. So `U1_top2`'s hypothesis NoDup (nf w) is about that projection. It is stronger than the script's nf2 being duplicate-free, and it can fail where the script's condition holds, outside pasting contexts. In globular pasting contexts I expect the two conditions to agree, since a typable word there should use each 2-cell at most once. That is not proved or tested here.
 
 Both instances have worked examples, checked by computation:
 - (1 ; 1) ; f against f ; (1 ; 1);

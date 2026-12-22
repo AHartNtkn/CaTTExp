@@ -28,7 +28,9 @@ One paragraph to this effect should be added to step 2.
 - "Inv iff θ* inv" holds because D² ⊗ Dʲ⁻¹ → Q is an epimorphism and X ⊗ – preserves the pushout. Q and Q/θ are images of polygraphic pushouts of Cat_ω, which is the same transfer that Proposition 3 already uses (P2). The text should say so.
 - Step 3 holds. Inv along a colimit parameter is checked on the pieces, because Map(– ⊗ Dʲ⁻¹, Z) → Map(– ⊗ Dʲ, Z) is a mono, and a limit of monos is a mono.
 
-**Point test.** The kernel form is FULL-uni on the pseudo cotensor D¹\ᵐZ′ with the mark `inv`, tested at a point variable, together with Full(D¹\ᵐZ′; inv) ≃ Z′. The note should cite the second fact.
+**Erratum (later the same day, `truncation-from-homs-followup-analysis-check-2026-12-22.md` §1).** The paragraph below is wrong. The kernel has no point test at a generic W. Full(D¹\ᵐZ′; inv) ≃ Z′ is not a citable fact, because it is the point test (P) itself at W = Full, and FULL-mark refuses it. So Lemma A proves (P) for bounded targets ⟹ (G) for bounded targets, and everything below that rests on Lemma A (Proposition 1′, the monic case, the gluing lemma) also needs (P) for bounded targets.
+
+**Point test (superseded).** The kernel form is FULL-uni on the pseudo cotensor D¹\ᵐZ′ with the mark `inv`, tested at a point variable, together with Full(D¹\ᵐZ′; inv) ≃ Z′. The note should cite the second fact.
 - It is *not* the lax Inv(Z′), which is not Z′ (spec §6, Example).
 - Point variables are covered by the hypothesis at U = ⊤, k = 0.
 

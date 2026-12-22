@@ -129,6 +129,15 @@ Step 1 also closes the dimension-3 gap named in `reviews/r222-square-law-2026-12
 
 *Check: `reviews/brep-bound-context-2026-12-22.md`. The first draft used (N_Δ), the action of terms over Δ on strong model morphisms, in its step 2. Steps 3 and 4 never used it. Step 4 also gave the wrong reason: T changes θ, but does not compare p[e⁻e] with p. The argument below is the review's. It uses only BREP's own rules and one explicit strong morphism.*
 
+*Third reading (`reviews/brep-transport-lemma-second-reading-2026-12-22.md`): holds at sketch level at every depth.* Its precisions are folded in here:
+- At depth ≥ 2 the σ's chosen for N_h may involve lower components N_e of the same layer. So the copy must be ∂N′_h := ∂N_h[N′_e/N_e], σ's included. Only then is r(∂N′_h) = r(∂N_h) literal.
+- The copy-side inclusion is also a weak equivalence, so the towers are path objects. That is what "towers model the mapping cells" needs.
+- Only σ and N need to be `inv`; M may be directed. With directed modifications the mapping object is a hom ω-category, not a space, and precomposition still acts on it.
+- The direction is right: precomposition by φ sends a map out of A(J(Θ)) (a cone at end 0 with a cylinder) to a map out of A(Cone(Θ)) (the transported cone).
+- "Lying over" means up to ~, and "up to unitors" means up to whiskering by coherences.
+- Whiskering along a general cut j uses FHM. `CaTTExp.Surface.LemmaGLevel1` covers only whiskering by a 1-cell, at the first level.
+- Independence of the choices follows from r being essentially injective on homs; ELid is not needed for it.
+
 *Second reading (this thread, 2026-12-22, as an independent reader of the review's §§2–3).* The argument holds at sketch level. I re-derived each step of Lemma 2's chain: β at the identity model, naturality of Q in the apex, β at r with π_s[r] = π_{s∘r}, Q R[r] ~ id, and BREP-cone along m, followed by η and Λ on cells. The left-inverse trick then makes c `inv`. Two points the review leaves implicit, neither of which blocks the argument:
 - In Lemma 1, a declared **cell** of Δ needs a component of m that is a cell one level up, compatible with the components already chosen. It comes from the surjective half of Lemma G one dimension up, as for operations.
 - Q must be stable under substitution, so that the trick can be applied a second time to c_{r,Q}. It is: R[r] is stable, and the action Φ₁(m) is stable because BREP-cone is a rule in every context.
@@ -199,6 +208,15 @@ Then, if e₁ ; e₂ ~ e₃ ; e₄, the two composite comparisons are joined. Th
 - Every comparison chosen so far goes to a cell with identity image: the N because r(N) is a coherence, and the σ's by construction.
 
 **Conclusion [sketch].** BREP has a coherent action on cylinders for every finite globular diagram. With Proposition 4.2, DES and BREP both satisfy the hypothesis of Conjecture 4.1″, for bodies changed over a fixed bound context. Not covered: (F1) and (F2) for changes of Δ (§3.6), and compound faces (S52(b2′)).
+
+*Third reading (`reviews/brep-transport-lemma-second-reading-2026-12-22.md`): holds at sketch level at every depth.* Its precisions are folded in here:
+- At depth ≥ 2 the σ's chosen for N_h may involve lower components N_e of the same layer. So the copy must be ∂N′_h := ∂N_h[N′_e/N_e], σ's included. Only then is r(∂N′_h) = r(∂N_h) literal.
+- The copy-side inclusion is also a weak equivalence, so the towers are path objects. That is what "towers model the mapping cells" needs.
+- Only σ and N need to be `inv`; M may be directed. With directed modifications the mapping object is a hom ω-category, not a space, and precomposition still acts on it.
+- The direction is right: precomposition by φ sends a map out of A(J(Θ)) (a cone at end 0 with a cylinder) to a map out of A(Cone(Θ)) (the transported cone).
+- "Lying over" means up to ~, and "up to unitors" means up to whiskering by coherences.
+- Whiskering along a general cut j uses FHM. `CaTTExp.Surface.LemmaGLevel1` covers only whiskering by a 1-cell, at the first level.
+- Independence of the choices follows from r being essentially injective on homs; ELid is not needed for it.
 
 *Second reading (this thread, 2026-12-22, as an independent reader of the review's §§2–3).* The transport lemma holds at sketch level. The induction starts because r is the identity on objects, so spheres with equal images have equal objects. Each σ_j^± exists because r is a weak equivalence between fibrant algebras, so cells between images of parallel cells lift up to ~, and the lift is `inv` because r reflects `inv`. At j = 0 the σ's are 1-cells, so the cut-0 composites are whiskerings, which the Gray kernel allows. The mapping-space form is precomposition by a map of cofibrant algebras into fibrant ones, so it acts on cells of every dimension.
 

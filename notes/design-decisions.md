@@ -345,7 +345,7 @@ So readings 1 and 3 of the ambiguity map (§1.2 there) coincide at 𝔉. The onl
 
 **C2.** colim and ⟦Γ⟧ are read as INIT instances. The spec states colim's and FREE's rules as derived forms of INIT. lim stays the one contravariant primitive.
 
-Reasons: C2 removes two head families (P6, P5 of `stated-preferences.md`), it is the most general form (one schema), and it gives soundness at every level from a verified theorem where C1 has open items. The only thing it does not yet give is the derivation of couni's coTr_n *syntax*, which is a convenience form of the same universal property (S37(e′)).
+Reasons: C2 removes two head families (compare P5 and P6 of `stated-preferences.md`), it is the most general form (one schema), and it gives soundness at every level from a verified theorem where C1 has open items. The only thing it does not yet give is the derivation of couni's coTr_n *syntax*, which is a convenience form of the same universal property (S37(e′)).
 
 **What would overturn this.** A failure of Lemma U4.5 for some Γ (a cocone datum in coTr_n that is not a model in the cotensor, or the reverse), found while writing out S37(e′). The colimit would then keep its own head at the failing levels.
 
@@ -493,7 +493,7 @@ The kernel states one representability schema with a binder, BREP (`binder-repre
 
 ## 15. Trust comes from the kernel checker (2026-12-16, ledger S62)
 
-*Same thread; full comparison in `trust-policy.md`.* Options: A, trust producers by formalized proofs and do not re-check (the S19 (2) policy); B, the kernel checker re-checks all producer output, on shared input, with formal proofs of producers as a confidence tool; C, B with producers promoted into the trusted base once proved. **Decision: B** (Anthony judged the external review's point 2 right, 2026-12-16). Evidence: the large results of the project were certified by re-checking shared output (Horiz3, `dag-certificates.md`), while the proof of the RC generator is still incomplete after weeks of producer changes; producers had real bugs (`catt.py`, 2026-11-25); the memory failures came from tree walks, which sharing removes. Sharing is the kernel's input format (hash-consed tables, named definitions as named nodes) and adds no definitional equality. Spec §0.5, §0.6, §4.4 restated.
+*Same thread; full comparison in `trust-policy.md`.* Options: A, trust producers by formalized proofs and do not re-check (the S19 (2) policy); B, the kernel checker re-checks all producer output, on shared input, with formal proofs of producers as a confidence tool; C, B with producers promoted into the trusted base once proved. **Decision: B.** (It was prompted by an external review that Anthony forwarded as a whole, saying "which I think are right"; `stated-preferences.md` §1.) *Open since 2026-12-22 for an always-strict surface (S87):* under uniform L strictness was not conservative, so option A had no strict surface to be compared on. Evidence: the large results of the project were certified by re-checking shared output (Horiz3, `dag-certificates.md`), while the proof of the RC generator is still incomplete after weeks of producer changes; producers had real bugs (`catt.py`, 2026-11-25); the memory failures came from tree walks, which sharing removes. Sharing is the kernel's input format (hash-consed tables, named definitions as named nodes) and adds no definitional equality. Spec §0.5, §0.6, §4.4 restated.
 
 ## 16. Opacity by opaque definitions (2026-12-16, ledger S76)
 

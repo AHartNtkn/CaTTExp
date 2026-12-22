@@ -718,3 +718,11 @@ Over Dᵏ = colim^lax_{D^{k−1}}(point → point) seen as a cone 1 ⋆ D^{k−1
 - Homs: read off. The cone's homs from the apex are D^{k−1}, which gives Hom((e, apex), x₁) = D^{k−1} × X₁(te, x₁) on the cell part.
 
 Lemma L's analogue, descent along the Gray cone to the cartesian cone, uses (P-cart) with K = 1 ⋆ D^{k−1}. *Status:* plan. Owner: this thread (S59).
+
+**After the check of §16.6–16.7 (`reviews/dj-pcart-cone-2026-12-22.md`).**
+- **(H1) Step 4 holds once everything is reduced to globes.** Both sides of (P-cart) are separately cocontinuous: × by cartesian closedness, ⊗ as a left adjoint, and localisation as a pushout. So it suffices to take A, K and W to be globes, as Loubaton does. On Steiner atoms, the positive atoms of K ⊗ W are κ ⊗ ω with either κ positive (giving I₁) or κ an object and ω positive (giving I₂). So I₁ ∪ I₂ is exactly the mixed generators. The two localisations compose, since a pushout of pushouts is a pushout.
+- **(H2) (L-inv) is true, and the in-house route is different from the one I proposed.** Transpose through the lax cotensor. (L-inv) then says: an n-cell of [W, Z] is invertible iff its values at the objects of W and all its mixed cells with positive cells of W are invertible. That is round 2's arrow test. The in-house proof goes by induction on n via Lemma A and the hom pullback (Gepner–Heine Fib Cor. 2.3.24). Equivalences are detected on the factors, and the connecting factor carries the mixed cell. "C1′ applied to D^n_inv" is withdrawn, since that is a different comparison. Sanity check: n = 1 gives D¹ ⊗ W[e ⊗ ω⁻¹] ≃ W.
+- **(H3) §16.7's hom formula is corrected.** Hom((e, apex), x₁) is a comma, not a product: over δ its objects are arrows t(e, δ) → x₁, so it is D^{k−1} ×_{X₁} X₁/x₁ along δ ↦ t(e, δ). It is a product only when t(e, –) is constant. Example at k = 2: X₀ = 1, X₁ = {0 → 1}, t_f = 0, t_g = 1. The shape (X₀ × (1 ⋆ D^{k−1})) ⊔ X₁ is right, with the orientation of the join taken from Loubaton's 1 ⋆^co b.
+- **(H4)** The Lemma L analogue, A ⊗ cone → A × cone, is C1′ with W the cone (C1′ holds for every W) plus §15.2's gluing. P-cart is not needed there. It is used only in C2's pr*X over Dᵏ (§16.5, G3).
+
+*Status of C2:* in house, modulo (L-inv), whose route is now the arrow-test induction, and the cone-collage G-tot (§16.7, with H3's hom formula). Owner: this thread (S59).

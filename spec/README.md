@@ -6,7 +6,7 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 
 ## Chapters
 
-[`kernel-summary.md`](kernel-summary.md) states the whole kernel on one page, citing the chapters below, and lists where it does not fit cleanly.
+[`kernel-summary.md`](kernel-summary.md) states the whole kernel on one page: syntax, judgments and rules, citing the chapters below. It changes in the same PR as the rule it states, and it carries no history or status.
 
 | # | File | Contents | Layer |
 |---|---|---|---|

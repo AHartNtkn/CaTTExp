@@ -1431,4 +1431,6 @@ New form. E_v over a variable v : x → y of dimension d ≥ 2 is a map (γ(x) �
 - **(B2).** The mark on κ_v^J at marked v stays. There is no new line at unmarked v: pseudo-naturality is part of the family's type, not a mark.
 - **Triangle cells in Fib(X).** These are inv in the fibrewise adjunction ℓ^♮ ⊣ r^♮ of an equivalence, which is the case at the cones route (B) uses, so §32.4's transport along an inv α is unaffected.
 
+**Checked 2026-12-22 (`reviews/desc-by-construction-check-2026-12-22.md` §6): the conclusions hold; two reasons above are wrong.** κ_v is at the top cell, not on ∂. The transport part is inv by (OP-inv) alone, without pseudo-naturality. The triangle cell τ_ℓ (the only one kept since PR 1644) is inv because Fib(X) declares it, not because ℓ^♮ ⊣ r^♮ is an equivalence. (B2) gets the declared marks of E_v's boundary identification and of τ_ℓ.
+
 **Verdict, unchecked:** no change to the conclusions of §32.4 or §38.3. Only the coordinates of the K_α component change. I've asked the checker of the restatement to include this reread.

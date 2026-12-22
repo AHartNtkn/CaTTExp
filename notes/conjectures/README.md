@@ -8,6 +8,12 @@ This folder holds problem statements written to be **self-contained**: a reader 
 
 **Only questions the project needs (Anthony, 2026-12-22).** Nothing literally irrelevant to the project goes in an outbox prompt. Before a prompt is written, and for every question inside it, name the current rule, open ledger item or design decision whose outcome depends on the answer. A question that settles only a reading, variant or case the project does not use is left out, even if it is the last open case of a classification. If nothing depends on a prompt any more, withdraw it to `retired/` and close or move its ledger row.
 
+**Collapse test before a prompt is called ready (adopted 2026-12-22).** A prompt that states a theory or a list of rules can be answered trivially if the rules as written are inconsistent, even when the spec's rules are fine. So someone other than the prompt's author does two things first:
+1. *Try to break the stated rules.* From the prompt's text alone, try to derive a point of the empty object, a filler between arbitrary parallel cells, and an `inv` mark on an arbitrary cell.
+2. *Compare each stated rule with the spec.* Look for side conditions that were dropped in the shortening.
+
+Record the result in a review or in the prompt's entry below. The case that prompted this: the marked-gluing prompt left out the target condition on cells of a signature, so a signature could identify the two copies of a point in X ⊔ X (`../reviews/c5plus-brep-reduction-check-2026-12-22.md` §5).
+
 **Project standard (adopted 2026-11-18).** "Unproved" is a reason to investigate, never a reason to reject a design. When a design note rests on an unproved claim:
 1. The note attempts a proof and records how far the attempt got.
 2. Where the attempt stalls, the remaining gap is written up here as a well-posed problem.

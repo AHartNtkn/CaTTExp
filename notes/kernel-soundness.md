@@ -2381,5 +2381,39 @@ So the data form a package over J with contractible solution spaces, and Lemma S
 **4. What this gives.** With §§1–3, Theorem R holds in Gl^J at the status of `theorem-r-proof.md` with T1–T4, T6 and T7 applied, relative to (G-pres) and row 10 (FULL, SUB). So (CYL-ind) with tower evidence (§46.3), C5⁺ and conservativity inherit the same status, and not a sketch. (Core_J) holds in C without restriction (T6, H6a). H6b, the extension of `inv` cells to 𝔼, is needed only where an `inv` cylinder is read as a path (ind, conj), and it holds in Gl by §46.3 step 1.
 
 **Open.**
-- (G-pres): that Y_Gl is a simplicial model category with Reedy-fibrant pseudo cotensors. §26.3 assumes it, and its step 1 (an injective replacement) is the point §26.3 marks to check.
+- (G-pres): *replaced by (G-pres′), proved in §48*: Y_Gl is an algebraically fibrant object of 𝓜_or presenting Gl, with π a fibration, which is all that Lemmas 2.1 and 2.3 and §26.3 item 3 use. §26.3's step 1 (an injective replacement) is a separate open point.
 - An independent check of this section.
+
+## 48. (G-pres) as a theorem: a fibrant presentation of Gl [in-house, 2026-12-22, argument level, unchecked]
+
+§47 recorded the input (G-pres): "Y_Gl is a simplicial model category with Reedy-fibrant pseudo cotensors". That is more than §§26.3 and 47 use. What they use is the following weaker statement, which is provable.
+
+**What is used.** `theorem-r-proof.md` asks two things of its ambient 𝒱:
+- H1, that 𝒱 is presented by an algebraically fibrant object Y of 𝓜_or;
+- H2(b), that J ↦ 𝒱^{(J)} is an ∞-functor □^op → ∞Cat_ω.
+
+From these, its Lemma 2.1 builds the Reedy fibrant strict presentation Y_•, and its Lemma 2.3 lifts equivalences along fibrations between fibrant objects. No model structure *on* Y is used: 𝓜_or is the model category, and Y is one fibrant object in it. §26.3 item 3 asks in addition that the projection π to the syntax be a fibration. So (G-pres) can be replaced by:
+
+> **Theorem (G-pres′).** There is an algebraically fibrant object Y_Gl of 𝓜_or that presents the pseudo comma Gl = 𝒱 ↓ G, together with a fibration π : Y_Gl → Y_𝓕 that presents the projection to 𝓕̂, and a map Y_Gl → Y_𝒱 that presents the projection to 𝒱.
+
+With it, H1 holds for Gl. H2(b) holds for every (∞,ω)-category, Gl included. So Lemmas 2.1 and 2.3 apply to Gl verbatim, and so do §47 and §26.3 item 3.
+
+**Proof.**
+1. *The pieces.*
+   - Y_𝓕 is the fibrant object that presents 𝓕̂ (§26.3 item 1).
+   - Y_𝒱 is a fibrant object that presents 𝒱 (H1). 𝒱 is the large (∞,ω)-category of small ones, so Y_𝒱 lives in the copy of 𝓜_or built in a larger universe. *Size:* this uses a second Grothendieck universe U ∈ U′ in the metatheory (H7′). This is metatheory only; the kernel gets none. Alternatively, Y_𝒱 can present the full sub-(∞,ω)-category of 𝒱 on a set of objects that contains the interpretation and is closed under the formers. That is a set because the syntax is countable. Then H7 alone suffices, at the cost of restating initiality inside that sub-object, which every package of §47 does anyway.
+2. *G as a map.* G = 𝓕̂(⊤, –) is an ∞-functor 𝓕̂ → 𝒱. Every object of 𝓜_or is cofibrant, because the cofibrations are the monomorphisms (H2(a)), and Y_𝒱 is fibrant. So G is presented by a map G̃ : Y_𝓕 → Y_𝒱, unique up to homotopy.
+3. *The arrow object.* Let P := Y_𝒱^{(Δ¹)} be the cotensor of Y_𝒱 by the walking arrow, for the cartesian internal hom of 𝓜_or. This internal hom is what presents Fun(Δ¹, 𝒱) with pseudo-natural squares. It is the J = Δ¹ instance of H2(b), and it is fibrant, by Lemma 2.1's argument at the poset Δ¹. The inclusion ∂Δ¹ ↪ Δ¹ is a monomorphism, so (ev₀, ev₁) : P → Y_𝒱 × Y_𝒱 is a fibration. This is the matching map of Lemma 2.1 step 3 at this shape.
+4. *The comma.* Put Y_Gl := Y_𝒱 ×_{Y_𝒱} P ×_{Y_𝒱} Y_𝓕. Concretely, Y_Gl := P ×_{Y_𝒱 × Y_𝒱} (Y_𝒱 × Y_𝓕), along (ev₀, ev₁) and 1 × G̃.
+   - It is a strict pullback of a fibration between fibrant objects, so it is fibrant and a homotopy pullback. So it presents the pseudo comma 𝒱 ↓ G, whose objects are (X, S, s : X → GS).
+   - π : Y_Gl → Y_𝓕 is the pullback of the fibration ev₁ composed with a product projection, and it is a fibration. The same holds for the projection to Y_𝒱.
+5. *Algebraic fibrancy.* Choose lifts against the generating anodyne maps. Y_Gl is fibrant, so such a choice exists. It may be taken compatible with π: choose the lifts in Y_𝓕 first, then lift along the fibration π.
+   - This is what §26.3 item 3 needs: Gl's former structure is chosen over the syntactic one by lifting along π.
+   - It also makes π a map of algebraically fibrant objects, so S_L(π) is a strict L-model map (Theorem L's functoriality, H1). ∎
+
+**What it replaces, and what it does not.**
+- §47's open input (G-pres) is replaced by (G-pres′), proved here, plus H7′ or the small-set alternative of step 1.
+- "Simplicial model category *on* Y_Gl" is not needed anywhere. The simplicial structure used is 𝓜_or's (H2(a), SM7 in Lemma 2.3).
+- §26.3 item 1 (u : 𝓕 → S_L(Y_𝓕) can be taken injective on cells) is a separate point and is not touched here. It concerns the syntactic presentation and is still open.
+
+**Status.** Argued, using only H1, H2(a), H2(b) (in the form of Lemma 2.1) and H7′. It needs an independent check.

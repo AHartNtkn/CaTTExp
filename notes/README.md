@@ -94,6 +94,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
+- [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
 - [universe-cost.md](universe-cost.md): what "no universes" costs.
 - [universe-classifiers.md](universe-classifiers.md): small classifiers, maps of fibrations and density without universes.
 - [universe-classifiers-higher.md](universe-classifiers-higher.md): higher classifiers and colimits of fibrations.

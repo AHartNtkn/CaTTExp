@@ -604,7 +604,14 @@ So the only places are opaque definitions and neutral eliminations of user schem
 
 *The fourth answer* (`conjectures/outbox/semistrict-surface-heads-r7-display-analysis.md`, under check by "Review the Rocq port") refutes Q1 as quantified, using a further pure mark rule of its own design. The rule has a generic premise over f : W → W, and uses its specialization f := 1_W in a second premise, where i ; f and f ; i become literally equal. The case of the fixed kernel stays open.
 - No kernel rule has that shape: a generic premise, its specialization at an identity in another premise, and a conclusion that records neither. (FULL-uni) and (FULL-mark) specialize FULL's body, but their evidence displays the body (D). The derived comparisons of (FIB-tr), (G-abs)'s β_t, (GLB), (GRPD-intro-rel) and (INV-pt) either display the generic premise or have no specialization.
-- So the problem lies in the request's quantification over further rules, which is dropped.
+- **Correction (check by "Review the Rocq port", `reviews/semistrict-surface-heads-r7-display-analysis-check-2026-12-22.md` §5, PR 2148).** The statement above, that no kernel rule has that shape, is wrong. BREP/INIT has it. A bound body c over Δ is checked generically, its specialization c[σ] at a model appears in the cone cell, and c itself is not recorded there. The check's example puts an opaque head K inside the body and fills its argument by conversion. At the model (B, b, 1_B, ru_b·ℓ) the conversion's two sides become literally equal. So Q1 fails for r7 as written with no further rules.
+- **Under the unfolding design** that example's conclusion becomes trivial, because K unfolds to its body. But the mechanism does not need opaque heads: a generic premise checked by conversion, followed by a specialization that erases the conversion. The step the proof needs is that the elaborator can carry the transport through such a specialization:
+  - The elaborated body is c′ = c ∘ κ, where κ = coh_{Δ, w → w′}[τ] is the A/U/D₀ comparison that the conversion used. Its specialization is c′[σ] = c[σ] ∘ κ[σ].
+  - **Collapse lemma (argued, unchecked).** If w ≈ w′ by A, U and D₀ and w[σ] = w′[σ] literally, then κ[σ] is joined to the identity by a coherence cell of T.
+    - Reason: A never collapses, since bracketing survives substitution. A U- or D₀-difference collapses only where σ sends the variables at the difference to identities 1_t.
+    - So κ[σ] is a pure coherence applied to the disks of those t, which is a pasting context. There any two parallel coherence terms are joined, by contractibility of the free ω-category on a pasting context.
+  - With that, c′[σ] ⇝ c[σ] is an invertible cell. Every former downstream has an action, since nothing is rigid in the unfolding design. So the transport goes through INIT's and BREP's specialized premises: the cone cell, and β at a model.
+  - To check: the case analysis of the collapse lemma for D₀, and the claim that the support of κ[σ] is a pasting context when the substituted terms are arbitrary (loops included).
 
 *What every counterexample used as a generic head.*
 

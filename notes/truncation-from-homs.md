@@ -284,6 +284,6 @@ So the question for the kernel is whether D_Z(X) can be built by finitely many r
 
 1. (P), in general, and for T, where (Cyl) for the pullbacks of s ↓ ΣT is enough. It goes to the researchers in the next revision of the request.
 2. The finite form of the source-variable step (8.2, items 3 and 4). The same.
-3. An independent reading of the soundness of (INV-pt), before it is proposed for the spec.
+3. ~~An independent reading of the soundness of (INV-pt)~~ Done: `reviews/inv-pt-check-2026-12-22.md`. It is sound, and it is in spec §3.3 with a side condition and a decision restriction (ledger E26).
 
 Owner of all three: this thread.

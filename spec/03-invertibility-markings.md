@@ -110,12 +110,17 @@ Below, `coh_{Γ,A}[γ]` is an L-coherence and g ranges over the generators of U(
 
 (OP-ps) concludes only at hd ≥ 1, like (INV⇒PS). At hd(t) = 0 the Gray cell y ⊗ t of an earlier y is a whiskering of y, so "t ps" would say that every earlier positive cell is invertible. That is false in general, for example for a composite of two `inv` arrows, and it holds only when every such whiskering is invertible anyway, e.g. when the 0-target of t is `grpd_1`. No rule reads `ps` at hom-dimension 0 ((PS-fac) and (OP-ps) read it on factors with dⱼ ≥ 1), so the premise matters only for which arguments meet a declared `ps` mark on an arrow variable.
 
-**Pointwise detection.** One mark rule binds a point variable, as FULL-uni's premise does:
+**Pointwise detection.** A pseudo cell between maps is `inv` when it is `inv` at a generic point. This is a derived form of evidence, not a clause of the judgment:
 ```
 (INV-pt)    α : f ⇒ g a k-cell of 𝒦(W, Z), k ≥ 1, as a cell between maps, with W, Z, α not mentioning w;
-            α ps;   Γ, w : ⊤ → W ⊢ (w ; α) inv                               ⇒  α inv
+            α ps;   Γ, w : ⊤ → W ⊢ (w ; α) inv                               ⇒  α inv by evidence
 ```
-It adds no term. A pseudo cell between maps is `inv` when it is `inv` at a generic point. With (INV⇒PS) and whiskering, α inv holds exactly when α ps holds and α is `inv` at a generic point. *Soundness:* in ωCat_lax a cell of Fun^lax(W, Z) is invertible iff its adjunct inverts x ⊗ τ for every cell x of W, objects included (Theorem 2.2′ of `notes/invertibility-markings.md`, full form). `ps` gives this at cells of dimension ≥ 1, and the premise gives it at objects. The ps premise is necessary: without it, a lax cell with identity components would be `inv` (`Descent/FibTrPointwiseCC`). *Decision:* the search does not apply (INV-pt) at W = ⊤, where the conclusion follows by transport along ⊤'s unit cells, and it does not meet the ps premise by (INV⇒PS) on the same α. (INV-pt) is admissible when W is presented by points and cells (μΔ, INIT), by (LIFT) and (LIFT-inv). Its content is at abstract W. Checked in house (`notes/reviews/inv-pt-check-2026-12-22.md`; ledger E26). Proposed in `notes/truncation-from-homs.md` §8.2, where it gives (T-hom-pt)'s mark in presentable models. (T-hom-pt) stays primitive, because it also supplies the filler as a term.
+It comes from FULL (chapter 6, §6.8). Put F := Full(W; w. (w ; α) inv).
+- (FULL-uni) at 1_W gives i := ⟨1_W⟩ and ε : ι ∘ i ≅ 1_W, `inv`. Its premise is the premise above, conjugated by a unit coherence.
+- (i ; ι) ; α is `inv`, by the clause of (FULL-mark) at maps.
+- α is `inv` by (S-conj) (§3.9), along the interchanger ε ⊗ α, which is `inv` by (INV-fac), and the unitor.
+
+The ps premise is necessary: without it, a lax cell with identity components would be `inv` (`Descent/FibTrPointwiseCC`). With (INV⇒PS) and whiskering, α is `inv` exactly when it is ps and `inv` at a generic point. When W is presented by points and cells (μΔ, INIT), the conclusion already follows by (LIFT) and (LIFT-inv). (`notes/rule-replacements.md` Part A; checked in `notes/reviews/inv-pt-full-mark-merge-check-2026-12-22.md`; ledger E26.)
 
 Pseudo is **one-sided**: (PS-fac) needs the *later* factor to be pseudo. (INV-fac) and (INV-obj) are symmetric. The premises of (PS-fac) and (OP-ps) are top-only `ps`, not `ps*` (ledger S47): a pseudo modification with lax boundaries already propagates. For example, with m : β ⇛ β′ marked ps and β, β′ unmarked, the whiskering f ◁ m is ps, and the Gray cell α ⊗ m is inv for any earlier α of hom-dimension ≥ 1.
 
@@ -239,11 +244,11 @@ The marks are proof-irrelevant judgments. This form was compared against an equa
 - **Its cost.** `inv` is not *saturated*: it is not closed under ICaTT's inv-intro. In Γ₁ = (x : a → b)(y : b → a)(l : y;x ⇛ 1)^inv(r : x;y ⇛ 1)^inv, x is invertible in every model, but x is not derivably inv (**Agda-checked**, `Gray/MarksSaturation.agda`). In fact no 1-cell a → b is derivably inv (**proved** on paper). One dimension up, the naturality cell of a lax transformation at such an x is invertible in every model and not derivably so (**Agda-checked**).
 - **Theorem (saturation vs decidability).** No sound judgment on raw terms is decidable, uniformly in Γ, if it contains the marked variables and the coherence-case cohs and is closed under inv-intro, (OP-inv), (INV-fac), (DES) and (DES-inv). This holds already for one object, 1-cells and inv-marked 2-cells. **Proved** (`notes/marking-alternatives.md` Theorem 3.3), by reduction of the unit problem of finitely presented monoids (Narendran–Ó'Dúnlaing–Otto 1991).
 
-**The evidence layer.** *Evidence* for a mark is a finite term, a witness that the cell is invertible (or pseudo), which the checker verifies. `t m by e` says that t has the mark m by evidence e. This is the (S-intro) and (S-sub) part of the scheme rules (§3.9), written out for Inv.
+**The evidence layer.** *Evidence* for a mark is a finite term, a witness that the cell is invertible (or pseudo), which the checker verifies. `t m by e` says that t has the mark m by evidence e. This is the (S-intro) and (S-sub) part of the scheme rules (§3.9), written out for Inv. In evidence that is an argument of a term, every cell is written with its type (chapter 1, §1.1, "Displayed boundaries"). The grammar omits these types.
 ```
 e ::= !                                   the judgment itself (ICaTT's evidence erased)
     | inv(t; s, s′, l, r; e_l, e_r)        inv-intro: l : s ; t → 1, r : t ; s′ → 1
-    | can(coh[γ]; {i ↦ e_i})               arguments upgraded by evidence, fed to §3.3
+    | can(coh[γ]; {i ↦ e_i})               arguments upgraded by evidence, fed to §3.3 and to (FULL-mark) at maps
     | clock(u, v, f; e_1..e_4; W, σ, {e_w})  (INV-clock), for the cell w_0·f
     | rel(p; e)                            t : W-cell into S of level ≥ k, p : S → T with p grpd_k (relatively, §9.3), e evidence for t ▹ p
     | dinv(e)                              (DES-inv) at evidence: for linv(e), rinv(e), where e is evidence for an inverted cell
@@ -267,12 +272,13 @@ Then Γ ⊢ linv(e) inv by dinv(e) and Γ ⊢ rinv(e) inv by dinv(e), and Γ ⊢
 - **Open**:
   - **No complete certificate language exists in L** (verified researcher answers, `notes/conjectures/answered/invertibility-certificates-r2-2026-11-23.md` and `-r3-2026-11-23.md`; `notes/marking-alternatives.md` §§9–10). A finite marked computad has an invertible 3-cell that no finite certificate reaches. More strongly, invertibility in free L-models is not recursively enumerable. Nonhalting reduces to it, even for one fixed computad. So no decidably checked evidence language is complete, and no maximal one exists. `inv` and the evidence layer are decidable sufficient criteria, permanently incomplete in L, as principle 0.6 allows; in P they are complete. A development that needs a cell outside them declares it `inv` as a hypothesis.
 
-**`ps` is declared, never certified from data.** Freely attaching a generic cell y before t makes y ⊗ t invertible iff t is invertible (Ara–Maltsiniotis B.6.5–6; verified researcher answer, `notes/conjectures/answered/invertibility-certificates-2026-11-23.md`). So in a context without `ps` or `grpd_k` marks, a term that is pseudo in every model is invertible in every model (`notes/marking-alternatives.md` Prop. 8.2). The evidence layer therefore has no Ps-intro rule: pseudo-ness enters only through declared marks and (PS-fac)/(OP-ps). **Proved**, from the verified answer.
+**`ps` is declared, never certified from data.** Freely attaching a generic cell y before t makes y ⊗ t invertible iff t is invertible (Ara–Maltsiniotis B.6.5–6; verified researcher answer, `notes/conjectures/answered/invertibility-certificates-2026-11-23.md`). So in a context without `ps` or `grpd_k` marks, a term that is pseudo in every model is invertible in every model (`notes/marking-alternatives.md` Prop. 8.2). The evidence layer therefore has no Ps-intro rule: pseudo-ness enters only through declared marks, (PS-fac)/(OP-ps), and invertibility ((INV⇒PS)). **Proved**, from the verified answer.
 
 **Conjugation evidence for `ps` (ledger E11 (B2)).** Pseudo-ness does transfer along an invertible cell, which is not certification from data, since the premise is already `ps`:
 ```
 Γ ⊢ t ps by e ::= !                    the judgment itself
                | conj(θ; e_θ, e′)      θ : t ⇛ t′ or θ : t′ ⇛ t, Γ ⊢ θ inv by e_θ, Γ ⊢ t′ ps by e′
+               | inv(e)                Γ ⊢ t inv by e,  hd(t) ≥ 1     (INV⇒PS at evidence)
 ```
 The check is structural. θ is type-checked with t or t′ as a boundary, e_θ by the inv layer above, and e′ recursively. So the layer stays decidable and adds no term. It is used wherever a `ps` premise is read: the `ps` premises of (PS-fac) and (OP-ps) (through `can`, whose upgraded arguments may now carry ps evidence) and FULL's mark premises at ms ∋ ps. Without it, nothing derives `ps` for an unmarked t that is equivalent to a `ps` cell (for example a variable). With it, FULL at `ps` is invariant under equivalence inside the kernel, which the span translation of C5⁺ needs (`reviews/c5plus-gluing-fourth-reading-2026-12-22.md` §3.2). Restricting FULL to conjugation-closed marks instead would lose generality. **Sound** (`marks-soundness.md` §5, by repleteness of the ps reading, `full-any-mark.md` Lemma R item 2). Prop. 8.2 is unaffected: in a context without `ps` marks there is no `ps` evidence for conj to start from. **Agda-checked** on the kernel's judgment `Gray.MarksG` (`Gray/MarksGPsEvidence.agda`, examples `Gray/MarksGPsEvExamples.agda`, independently reviewed): conj, ps evidence fed to (PS-fac)/(OP-ps) through `can`, conservativity over the judgment; an unmarked β with θ : β ⇛ β′ inv and β′ ps is ps by conj, and the interchanger α ⊗ β becomes inv. FULL's premises with ps evidence are not encoded (the kernel fragment has no FULL).
 

@@ -94,12 +94,15 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
+- [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
+- [truncation-descent-derivation.md](truncation-descent-derivation.md): descent along truncations (DESC-tr) from finite descent and INIT (checked).
 - [universe-cost.md](universe-cost.md): what "no universes" costs.
 - [universe-classifiers.md](universe-classifiers.md): small classifiers, maps of fibrations and density without universes.
 - [universe-classifiers-higher.md](universe-classifiers-higher.md): higher classifiers and colimits of fibrations.
 
 ## Soundness and models
 
+- [kernel-duality.md](kernel-duality.md): the total duality D on the whole kernel, extended to chapters 1–9 except descent (S64(b′)).
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
 - [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).

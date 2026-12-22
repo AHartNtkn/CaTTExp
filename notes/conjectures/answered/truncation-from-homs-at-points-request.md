@@ -1,3 +1,5 @@
+*Answered 2026-12-22 (five answers in all; the last two are `truncation-from-homs-at-points-finite-2026-12-22.md` and `truncation-from-homs-at-points-cylinders-2026-12-22.md`). Fourth revision, as it was sent.*
+
 # Do homs between points determine truncation?
 
 ## Setting

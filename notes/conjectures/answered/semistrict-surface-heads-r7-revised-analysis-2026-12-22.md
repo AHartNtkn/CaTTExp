@@ -1,8 +1,14 @@
+> **Filed 2026-12-22 (thread "Settle what the surface may identify", ledger S66(c)).** This is the researchers' answer to the revised r7, [pinned at 541706ea](https://github.com/AHartNtkn/CaTTExp/blob/541706ea/notes/conjectures/outbox/semistrict-surface-heads-r7.md). The prompt stays in the outbox and is revised in place.
+>
+> **Claim.** Q1 is false in dimension 1, also for ≈_{AU}, by the right unit law at one arrow. An instance of a universal clause, at a parameter typed only by conversion, has a result that is a T-type. That is because FULL's body has an inferred, undisplayed boundary, and the result's rigid arguments match literally. A raw interpretation reading evidence labels separates the two sides. §4.1 avoids (S-coh′).
+>
+> **Checks run on filing.** `kcheck` on the .ktt: 27 items, 0 failed. The script: 882 clause substitutions and 745 binder tests, controls passed. The independent check finds the counterexample correct at argument level, and the universal clause inessential (`../../reviews/semistrict-surface-heads-r7-revised-analysis-check-2026-12-22.md`, PR 2081). The diagnosis and the chosen condition (displayed boundaries) are in `../conservativity-reduction.md` §9, "Erased boundaries".
+
 # Revised R7 | A universal clause on endomorphisms
 
 **Q1 is false in dimension 1**, also for the AU variant. The only surface step needed is the right unit law on a 1-cell. No two distinct rigid applications are identified. The new issue is that a term argument to FULL has an **inferred** type. A substitution can be illegal in T because of an equation on the faces of a parameter, while the result of the substitution, including the arguments of a rigid head, is already a T-expression. The recipe below exploits this without adding an equality premise to any rule.
 
-I use [the revised R7](semistrict-surface-heads-r7.md) at `541706ea`, including (INV-pt) and the quantifier over further pure mark rules, with §§1–3 as stated and item 10 for the raw separation. In particular the term \(s\) in a universal clause is a term over the indicated telescope. It need not be a word. I use a clause independent of the cell bearing the scheme. I use no suspension operation, scheme closure certificate, or additional rule. Fix the declaration list below. The assertion with user schemes must hold in particular for this list.
+I use [the revised R7](https://github.com/AHartNtkn/CaTTExp/blob/541706ea/notes/conjectures/outbox/semistrict-surface-heads-r7.md) at `541706ea`, including (INV-pt) and the quantifier over further pure mark rules, with §§1–3 as stated and item 10 for the raw separation. In particular the term \(s\) in a universal clause is a term over the indicated telescope. It need not be a word. I use a clause independent of the cell bearing the scheme. I use no suspension operation, scheme closure certificate, or additional rule. Fix the declaration list below. The assertion with user schemes must hold in particular for this list.
 
 ## 1. Three declarations, in order
 
@@ -150,11 +156,11 @@ with body the right unitor and exported mark \(H\), checked by **empty intro**. 
 From the repository root with the checker on the path, run
 
 ~~~sh
-kcheck notes/conjectures/outbox/semistrict-surface-heads-r7-revised.ktt
-python3 notes/conjectures/outbox/semistrict-surface-heads-r7-revised-check.py
+kcheck notes/conjectures/answered/semistrict-surface-heads-r7-revised-2026-12-22.ktt
+python3 notes/conjectures/answered/semistrict-surface-heads-r7-revised-check-2026-12-22.py
 ~~~
 
-- [The kernel vignette](semistrict-surface-heads-r7-revised.ktt) has 27 items and zero failures, including expected rejections. It uses the available inverse mark in place of the user property. It checks the two faces and the raw diagonal obstruction, formation at unequal faces of the nested FULL terms and the opaque result, and the faces of the separately sealed variant. The checker uses its own abbreviated evidence syntax. Separation specifically uses the user property because the built-in inverse mark can occur on bound variables.
-- [The syntax test](semistrict-surface-heads-r7-revised-check.py) checks literal substitution into the displayed tree, the exclusion and label calculation on 882 cases and the fresh-variable argument on 745 cases. It includes negative controls for storing the disk separately and recognizing an introduction without a bound argument. The binder stress cases are syntactic and need not be well typed.
+- [The kernel vignette](semistrict-surface-heads-r7-revised-2026-12-22.ktt) has 27 items and zero failures, including expected rejections. It uses the available inverse mark in place of the user property. It checks the two faces and the raw diagonal obstruction, formation at unequal faces of the nested FULL terms and the opaque result, and the faces of the separately sealed variant. The checker uses its own abbreviated evidence syntax. Separation specifically uses the user property because the built-in inverse mark can occur on bound variables.
+- [The syntax test](semistrict-surface-heads-r7-revised-check-2026-12-22.py) checks literal substitution into the displayed tree, the exclusion and label calculation on 882 cases and the fresh-variable argument on 745 cases. It includes negative controls for storing the disk separately and recognizing an introduction without a bound argument. The binder stress cases are syntactic and need not be well typed.
 
 The general scheme rules, surface derivation and all-rules separation are on paper. Neither finite test proves non-inhabitation.

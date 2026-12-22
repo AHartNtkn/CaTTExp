@@ -1,6 +1,6 @@
 # Cold read of the truncation request, fourth revision, and of §8.4
 
-2026-12-22, thread "Check kernel derivations and research answers". By hand. The request is `conjectures/outbox/truncation-from-homs-at-points.md` (commit cbe44771), and the note is `truncation-from-homs.md` §8.4.
+2026-12-22, thread "Check kernel derivations and research answers". By hand. The request is `conjectures/answered/truncation-from-homs-at-points-request.md` (commit cbe44771), and the note is `truncation-from-homs.md` §8.4.
 
 ## Verdict: ready to send, after the wording fixes applied in this PR
 

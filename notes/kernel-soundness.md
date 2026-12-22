@@ -1727,7 +1727,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1). **Owne
 | 15 | (S-conj) (§4) | `mark-schemes.md` §9.6, projections at conj evidence as terms; then §39.6 | yes, with fixes G1–G4 being applied (PR 1741) | — |
 | 16 | Operation symbols of (DES) (§5) | A §1, Part I | yes: PR 1583 | — |
 | 17 | trinit_Δ and the (T-init) filler (§5, §9) | a derived rule: Theorem T (`truncation-of-initial-models.md`) builds it from INIT, DESC, SUB and chapter 8, so its gluing is theirs. Second route: §39.7's Proposition | Theorem T: yes, twice; §39.7: yes, PR 1698 | the current rule (capped and free sorts, `inv` operations X_i → X_i only, nested sorts as sorts of Δ) |
-| 18 | trpd_Γ and the (O-pd) filler (§5, §9) | §39.7, reduced to soundness in C | yes: PR 1698, with the semantic input proved there (§1) | the pasting theorem for Dʲ ⊗ Dᵐ; (O-pd) primitive for n ≥ 2 |
+| 18 | trhom_C, the filler of (T-hom-pt); (O-pd) is derived from it (`truncation-of-initial-models.md` §5.1) | `reviews/t-hom-pt-soundness-and-gluing-check-2026-12-22.md` §2 | yes: that review; the derivation of (O-pd) in `reviews/theorem-p-truncation-check-2026-12-22.md` | the pasting theorem for Dʲ ⊗ Dᵐ |
 | 19 | glue^μ, gp^μ, the DESC_{k+1} fillers, the (LOC-fib) data (§5, §7) | A Part III; §32.4, §38.3, §38.10 | yes: PRs 1583, 1625, 1646 | (R1), (R4′) |
 | 20 | Opaque definitions, (opq-mark) (§5) | §40.2 (e) | **no, argued** | — |
 | 21 | Positive contexts: (SORT), (OP), (CELL), base model, companions d°, r° (§6) | A §3; §39.2 with F1 | yes: PRs 1583, 1669 | — |

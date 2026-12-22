@@ -157,7 +157,7 @@ Later chapters extend the kernel by adding operation symbols, families of them i
 | Chapter | Symbol | Arity context Γ_h | Type A_h |
 |---|---|---|---|
 | 3 | `t⁻ˡ`, `t⁻ʳ`, `λ_t`, `ρ_t` (DES: the projections of the Inv scheme, §3.3), for t with `t inv` | (u, v, t : u → v) with t marked `inv` | v → u, v → u, t⁻ˡ ; t → id_v, t ; t⁻ʳ → id_u |
-| 9 | `trinit_Δ`, `trpd_{Γ′}` (the witnesses of (T-init) and (O-pd), §9.1; `trunc n` is notation and adds no operation symbol) | Δ under T-init's side condition, resp. a pasting context Γ′ of dimension n | the filler u₀ → v₀ over P_{n+2}(μΔ), resp. P_{n+2}(⟦Γ′⟧) |
+| 9 | `trinit_Δ`, `trhom_C` (the witnesses of (T-init) and (T-hom-pt), §9.1; `trunc n` is notation and adds no operation symbol) | Δ under T-init's side condition, resp. a context Γ with an object term C whose hom at two generic points is `trunc (n − 1)`, n ≥ 1 | the filler u₀ → v₀ over P_{n+2}(μΔ), resp. P_{n+2}(C) |
 | 9 | `glue^μ_Γ`, `gp^μ_Γ` and its cocartesian structure, and the DESC_{k} fillers, one family per finite context Γ and marking μ (§9.2) | γ (the diagram) followed by Desc^μ(Γ; γ) (for the fillers: two parallel cells of Fib(S) and θ) | ⋆; glue → colim^μ_Γ[γ]; the LIFT cells |
 | 9 | the Fib(C)-data of (LOC-fib) on the localisation Loc_w(G) → C (§9.2) | (G, q) : Fib(C), the marking w and its cells ν, τ | that data's types |
 

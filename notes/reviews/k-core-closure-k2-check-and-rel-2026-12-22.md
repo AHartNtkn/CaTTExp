@@ -2,6 +2,8 @@
 
 *2026-12-22, ledger S64(c⁗)(ix). By "Check the strict inner interchange proof". Subject: `k-core-closure-check-2026-12-22.md` §3 (PR 2136). By hand, argument level.*
 
+> **§3 checked 2026-12-22 (`rel-reduction-check-2026-12-22.md`):** steps 1, 2, 4 and 5 and the induction on k hold. In step 3 the fibration structure of the sequence is not derived. A quotient without recursion replaces it (sketch, unchecked).
+
 ## Verdict
 
 1. **k = 2: correct, with one fix in step 4** and two precisions (§1). It gives the right answer on the three tests (§2).

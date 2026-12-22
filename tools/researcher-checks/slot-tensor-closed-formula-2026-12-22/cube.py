@@ -20,12 +20,13 @@ for o in objs:
             cells[f'sq{o}{i}{j}'] = ((f'{o}>{oi}', f'{oi}>{oij}'), (f'{o}>{oj}', f'{oj}>{oij}'))
 J = Shape(objs, arrows, cells)
 print('faces', len(cells), 'paths 000->111', len(J.paths('000', '111')))
-for tn in ('m(L,L)', 'm(u,L)', 'g(m(L,L))'):
-    T = TREES[tn]
-    print(tn, '000 -> 111: (π0, H1) =', analyse(J, T, ['000'] * len(tree_leaves(T)), '111')[3][None])
+if __name__ == "__main__":
+  for tn in ('m(L,L)', 'm(u,L)', 'g(m(L,L))'):
+      T = TREES[tn]
+      print(tn, '000 -> 111: (π0, H1) =', analyse(J, T, ['000'] * len(tree_leaves(T)), '111')[3][None])
 # with the cube 3-cell added (the hexagon filled), the loop goes away: emulate by a shape whose
 # hom is filled -- not expressible with 2-cells only; we report the unfilled case.
-T = ('g', 1, [('L',)])
-print('g(L) 000 -> 111: (π0, H1) =', analyse(J, T, ['000'], '111')[3][None])
-for lo, hi in (('000', '110'), ('100', '111')):
-    print('g(L)', lo, '->', hi, analyse(J, T, [lo], hi)[3][None])
+  T = ('g', 1, [('L',)])
+  print('g(L) 000 -> 111: (π0, H1) =', analyse(J, T, ['000'], '111')[3][None])
+  for lo, hi in (('000', '110'), ('100', '111')):
+      print('g(L)', lo, '->', hi, analyse(J, T, [lo], hi)[3][None])

@@ -1,6 +1,6 @@
-# `grpd_k` for k ≥ 2 as its cotensor datum (kernel K_B)
+# `grpd_k` as its cotensor datum, at every k (kernels K_A and K_B)
 
-*2026-12-22, thread "Derive groupoid marks from the core", ledger S78 and S90. This is the step that kernel K_B of `groupoid-core.md` §1.28 needs before SUB's k-cores for k ≥ 2 can be derived from (EQ-pt) (`collage-rule.md` §5). The note gives the exact clauses and goes through every rule that reads or concludes `grpd_k`. It is at argument level and **unchecked**. Markers follow `universe-free-principles.md`.*
+*2026-12-22, thread "Derive groupoid marks from the core", ledger S78 and S90. This is precondition 2 of `groupoid-core.md` §1.30. The target is now K_A, with no SUB at all. §§1–8 were written for K_B, where k ≥ 2 moves to the cotensor datum, and they carry over to K_A unchanged. §9 adds k = 1, which K_A also moves to the cotensor datum. The note gives the exact clauses and goes through every rule that reads or concludes `grpd_k`. It is at argument level and **unchecked**. Markers follow `universe-free-principles.md`.*
 
 ## 0. Outcome
 
@@ -212,14 +212,53 @@ Its use rule at level k is the relative version of §4, and at every level above
 
 This section is separable: K_B as stated in §1.28 needs only §§1–7.
 
-## 9. Open items
+## 9. k = 1 in K_A
+
+In K_A there is no SUB, so `grpd_1` is a cotensor datum too (`groupoid-core.md` §1.30). Everything in §§1–3 is stated for every k ≥ 1 and holds at k = 1 as written:
+- C_0C = C;
+- d_C : C → [I, C] sends a point to its identity arrow;
+- r_C : [I, C] → C is the source;
+- σ_1 : D¹ → D⁰ and ∂⁻ : D⁰ → D¹.
+
+So:
+```
+(C : ⋆)^{grpd_1}  :=  C : ⋆,   s_C : [I, C] → C,   (ε_C : d_C ∘ s_C ⇒ 1_{[I, C]})^{inv}
+```
+- Lemma R gives s_C ≅ r_C, and Lemma U says the datum is the universal arrow u_C of 𝒦([I, C], C) being `inv`.
+- (GRPD-intro) at k = 1 is the substitution at u_C, with the premise "a generic 1-cell of 𝒦(X, C) is `inv`". It no longer goes through SUB-uni at 1_C, because there is no SUB.
+
+**The use rule at every level and every gap [argued, from `reviews/core-without-sub-check-2026-12-22.md` §§4–5].**
+- Level 1 is §4's level-k step.
+- Levels above 1 do not need the upward step: they come through Core(C) := Core_def, whose rules are derived in K_A (`grpd-datum.md` §7.1.4 item 3″).
+- Inner gaps come through the gap mark's target clause at p = q = 1 (review §4). That clause needs C `grpd_2`. This holds by (GRPD-intro) at 2, with premise (OBJ-1) at level 2 from the short route. So (OBJ-gap) is needed only at k ≥ 3, in K_A as in K_B.
+
+**INIT carriers marked `grpd_1`.** On an unbased sort, or one whose base carries the mark, the mark unfolds to:
+```
+s_X : [I, X] → X                     an (OP)
+ε_X : d_X ∘ s_X ⇒ 1_{[I, X]},  inv   a (CELL)
+```
+- *Entry forms.* The source is a finite lax limit of the sort, so it is `acc`. The target is the sort itself. The cell's target [I, X] is `lim`. Base parts are as in §5.
+- *Option A goes entirely.* Sub is no longer used, so the Sub target-class entry, the cone-target entry and the ι extension of `grpd-datum.md` §7.1.1 (i), (iii) and (iv) are not needed at any k. This is the repair of PR 2232 §3(b) that `groupoid-core.md` §1.30 counts: the target is `lim`.
+- *S¹, ‖A‖₀ and set-level quotients* keep their signatures, with these two entries in place of the Sub pair.
+
+**(O-init) and T-init-grpd at k = 1.** (O-init) is (GRPD-intro) at μΔ, by §5 with the level-1 use rule of X. T-init-grpd (μΔ is `grpd_1` when its parameters are) used "μΔ is a retract of (μΔ)^≃" (spec ch. 6 §6.9, *Uses*). In K_A it is the retract lemma of §6 with D := Core_def(μΔ), or (GRPD-intro) directly, whichever the lemma's proof needs.
+
+**(O-colim) and (O-init-g) at k = 1.** Factor the vertices through Core_def(L) by its derived lifting rule. Core_def(L) is `grpd_1` by the datum that its tail exports once (§1.30, *In K_A*). Then the retract lemma applies, as in §6 with T_1 = Core_def.
+
+**Readers of `grpd_1` alone.** (G-abs), DJ_L, (PW-grpd), `grpd_1 ⇒ linv_p` (FULL-uni into V_d, whose premise is a d-cell at a generic point, `inv` by (OBJ-1)), and the source clause of the gap mark. None of their soundness proofs changes. `grpd_1 ⇒ linv_p` keeps its derivation through V_d. The others are primitive readers and stay primitive.
+
+**Item G at k = 1.** In K_A the (GLB) form of the premise can no longer fall back on SUB-uni at k = 1 either. Item G therefore covers every k. Its uses, (MIX-intro) and the cores line's cut one, need a fresh look under K_A. The cut-one use was for building the core without SUB, which K_A now does through Core_def, so it may simply have gone.
+
+**A second route for (O-colim) at every k.** H_k(1_L) ("the identity of L sends cells of level ≥ k to `inv` cells") is exactly (GRPD-intro)'s premise. So the closure theorem of `k-test-closure.md`, applied to h := 1_L, gives (O-colim) with no T_k at all. That theorem is "if h passes H_k on A, B and C, it passes on the pushout", and the vertices' inclusions pass H_k because the vertices are `grpd_k`. The route through T_k in §6 needs T_k(L) `grpd_k`. That is not among the three claims of `groupoid-core.md` §1.31 as stated: (ii) is about t_k, so it would also need t_k to reflect invertibility. So the closure route is the simpler one, and its status is the closure theorem's.
+
+## 10. Open items
 
 | Item | What | Owner |
 |---|---|---|
-| G | (GRPD-intro) with a (GLB)-restricted premise at k ≥ 2: keep it primitive, or show every use is at k = 1 | this thread |
+| G | (GRPD-intro) with a (GLB)-restricted premise, at every k in K_A (§9): keep it primitive, or show that its uses are gone | this thread |
 | H | (OBJ-gap) at k ≥ 3 is stated as a rule. Its derivation from the datum, (EQ-pt) and the gap-mark clauses failed by five routes (§4). It stays open as a redundancy question, and it blocks nothing | this thread |
 | — | Lemma D item 3 for the cotensor datum written as a term (replaces vignette 31) | this thread |
-| — | T_k's assumed interface (§6) against `collage-rule.md` §5 | this thread, with "Get the groupoid core by comprehension" |
+| — | T_k's assumed interface (§6) against `groupoid-core.md` §1.31: "T_k(L) grpd_k" is not among its claims, so prefer the closure route of §9 | this thread, with "Get the groupoid core by comprehension" |
 | — | an independent check of this note | requested |
 | — | spec text (chapter 3 §3.2 and §3.9, chapter 6 §6.9 *Uses*, chapter 9 §9.3 *The carrier datum*, kernel summary §4) | "Get the groupoid core by comprehension", from this note |
 | — | Rocq encoding of the datum and of Lemmas R and U | this thread (standard 9) |

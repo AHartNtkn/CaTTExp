@@ -954,3 +954,15 @@ The response's §4 passes for signatures without marked operations: the directio
 - Evidence is now accepted at the inv premises of FULL-uni, LAM-inv and LIFT-inv (§33 item 4, closed).
 
 So stability along D (§35.2) has no open rule input. DESC at a partial μ is open with the mark thread (its §11.2), and it is used only inside binder bodies (§34.6).
+
+### 34.9 Input (i), slot-law coherence: progress from S40 (`slot-coherence.md`, PR 1472)
+
+- **No derivation from the current rules is known.** Non-derivability is not proved either.
+- **New former (SLOT-coh):** coh for planar substitution. It is the input of the response's former 3, the coherent biclosed structure.
+  - Its contexts are planar pasting contexts: objects plus single-output multimap entries.
+  - Its side condition is decided in the free strict monoidal category on the nodes.
+  - nest, unit and swap, their inverse laws and all higher fillers are instances. The bare form is Agda-checked on grids, and its honesty review passed.
+  - Its heads are interpreted as one package, like coh heads. So the gluing gets a package point for the slot laws on maps. This is argument level, and it shares L's (S2′) open end.
+- **Remaining gap (owner S40, in progress):** the slot laws must also be natural in invertible cells in every slot. The bare form and the right-spine cell form do not give that.
+
+Status of input (i): **open** until the naturality form lands. Gap marks (§33.1) are still with S40.

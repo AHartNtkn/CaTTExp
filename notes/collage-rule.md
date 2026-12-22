@@ -1,6 +1,6 @@
 # Objects over an arrow, and equivalences tested at points
 
-*2026-12-22, S90. By "Verify the repaired inner interchange proof", as a proposal. In-house, argument level. **§§2–5 are checked** (`reviews/collage-rule-check-2026-12-22.md`, `reviews/eq-pt-check-2026-12-22.md`), and the corrections are applied. §6 and §§8–9 are unchecked. Citations are marked. Items 1–8, (EF), (SEG) and (D)^k are those of `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6) and `k-core-by-homs.md`. All constructions are at sketch level.*
+*2026-12-22, S90. By "Verify the repaired inner interchange proof", as a proposal. In-house, argument level. **§§2–5 are checked** (`reviews/collage-rule-check-2026-12-22.md`, `reviews/eq-pt-check-2026-12-22.md`), and the corrections are applied. §8 is checked and repaired (`reviews/core-without-sub-check-2026-12-22.md`). §6 and §9 are unchecked. Citations are marked. Items 1–8, (EF), (SEG) and (D)^k are those of `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6) and `k-core-by-homs.md`. All constructions are at sketch level.*
 
 ## 0. Outcome
 
@@ -210,13 +210,14 @@ This is easier than a row for (COLL), because no lift has to be chosen: `inv` da
 | (EQ-pt): soundness, canonicity row, (D)^k | checked, `reviews/eq-pt-check-2026-12-22.md` |
 | §2 Step 2, §3's finite premise, Propositions 1–3 | checked, `reviews/collage-rule-check-2026-12-22.md` |
 | (EXP), §6 | unchecked |
-| The groupoid core, §8; the corecursive form, §9 | unchecked |
+| The groupoid core, §8 | checked, repairs applied and read a second time |
+| The corecursive form, §9 | unchecked |
 
 ## 8. The groupoid core without SUB: (MIX-refl) and (MIX-iso) are derivable
 
-> **Checked 2026-12-22 (`reviews/core-without-sub-check-2026-12-22.md`): the result holds for Core(Y), with four repairs still to be applied here.** Lemma 1 is right. Lemma 2 has a proof by (FIB-tr) that avoids DJ_L. The proofs of Lemma 3 and (MIX-iso) fail when an arbitrary input stands between the two cells; row uniqueness and `conj` prove both. The inner-gap case needs the target clause instead of Lemma 1. No circle. For k ≥ 2, the inner-gap reading of (OBJ-k) rested on (SUB-tail) and has to stay a clause for now.
+> **Checked 2026-12-22 (`reviews/core-without-sub-check-2026-12-22.md`): the result holds, with four repairs, applied here.** The repairs are the proofs of Lemma 2, Lemma 3 and (MIX-iso), and the inner-gap case of (SUB-tail). I read each replacement proof again and agree with all four. Where I made a step explicit, the text says *added on second reading*.
 
-*2026-12-22, answering `groupoid-core.md` §1.28. In-house, argument level, **unchecked**. Notation of §1.6 there: Z/I is the lax cotensor, with maps X ⊗ I → Z; I\ᵐZ is the marked residual; Core(Y) := lim(Y →^{η} (Y ⊗ I)/I ←^{j} I\ᵐ(Y ⊗ I)); t_f := m ∘ (f, 1_I) : (W, I ▸ Y ⊗ I).*
+*2026-12-22, answering `groupoid-core.md` §1.28. In-house, argument level. Notation of §1.6 there: Z/I is the lax cotensor, with maps X ⊗ I → Z; I\ᵐZ is the marked residual; Core(Y) := lim(Y →^{η} (Y ⊗ I)/I ←^{j} I\ᵐ(Y ⊗ I)); t_f := m ∘ (f, 1_I) : (W, I ▸ Y ⊗ I).*
 
 **Result.** Both rules follow from rules already in the spec, **at evidence**, for cells of every level, with lax families of any parameter object. (EQ-pt) is not used and does not have to be widened. So SUB-η and SUB-tail hold for Core(Y), and Core(Y) is `grpd_1` by the cotensor datum. §1.6 there says that SUB-tail does not follow because the gap-mark clauses never eliminate a mark. As clauses of the bare judgment that is right. The row (×-out) does eliminate it.
 
@@ -228,13 +229,23 @@ This is easier than a row for (COLL), because no lift has to be chosen: `inv` da
 
 No step looks at the points of X, so θ may be lax in X. The same proof works for blocks on either side of the gap, for two generic cells a, b in place of θ, e, and with I on the left.
 
+*Limit of the lemma.* The two shape inputs must be next to each other. If an arbitrary input B stands between them, a cell at one and a cell at the other do not form a cell at one shape input, and "the mixed cell" is not a statement of the kernel. The first version of §8 overlooked this in three places.
+
 **Lemma 2 (homs of a suspension).** Let ΣY be Y ⊗ I with its ends collapsed to s and t, and let φ : Y ⊗ I → ΣY. The transpose φ̂ : Y → Hom_{ΣY}(s, t) := {s} ×_{ΣY} (ΣY/I) ×_{ΣY} {t} is `inv`.
 
-*Proof.* This is Proposition 1 at X = Y = ⊤ and H = Y. By DESC₀ glue P over ΣY from the fibres ⊤ and Y along the diagonal Y → Y × Y over Y. Steps 3 and 4 there give P ≃ s ↓ ΣY. The two inverted families are degenerate here, and the source s is a closed point, so step 6, which uses (INV-pt), is not needed. ∎
+*Proof.* Let H := Hom_{ΣY}(s, t), let c : H ⊗ I → ΣY be its universal cell, and let c₀, c₁ be the constants at s and t. By DESC₀ glue P over ΣY from the fibres ⊤ and Y along the diagonal Y → Y × Y over Y. By DESC₁ for cocartesian maps there is a cocartesian θ : P → s ↓ ΣY over ΣY with θ_s(pt) = 1_s and θ_t = φ̂. Let ψ : H → Y be the transport tr_c of P along c (spec §9.2, (FIB-tr)).
+1. *ψ φ̂ ≅ 1.* The cell c ∘ (φ̂ ⊗ I) is joined to φ by an `inv` cell. So by (tr-nat), ψ φ̂ is the transport of P along φ. By DESC₀ that is the second component of the diagonal, 1_Y.
+2. *tr_c of s ↓ ΣY takes 1_s to 1_H.* The cell from 1_s to f over f with identity filler, for f generic in H, has cocartesian components and naturality cells with identity fillers. So it is distinguished, and (tr-cc) applies with W := H.
+3. *φ̂ ψ ≅ 1.* θ is cocartesian, so (tr-map) gives an `inv` cell θ_t ψ ≅ tr_c(θ_s pt) = tr_c(1_s) ≅ 1_H. ∎
+
+The proof does not use the uniqueness half of DJ_L, whose in-house argument (`dj-over-l.md` §12.4) goes by coinduction on homs and is not a kernel derivation. It does use that s ↓ ΣY → ΣY is cocartesian with the expected distinguished cells (DJ-cocart_L, a checked sketch).
 
 **Lemma 3 (cells of the marked residual).** Let c be a k-cell of 𝒦(V, I\ᵐZ), k ≥ 1. If its evaluations at 0 and at 1 are `inv`, then c is `inv`.
 
-*Proof.* By (LAM-inv) it is enough that the cell of (I, V ▸ Z) that c represents is `inv`. The input I is a shape input, so this is tested at 0, 1 and e. At 0 and 1 it is the hypothesis. At e it is the mixed cell of e with the k-cell c, and that is `inv` by Lemma 1, because the multimap for c, (I, V, ⟦Dᵏ⟧ ▸ Z), has mix(I | V, ⟦Dᵏ⟧). ∎
+*Proof* (uses (MIX-iso), whose proof below does not use this lemma). Testing c itself at e is not possible, because V stands between I and ⟦Dᵏ⟧ in (I, V, ⟦Dᵏ⟧ ▸ Z). So test j c, where j : I\ᵐZ → Z/I.
+1. j c is a map V ⊗ Dᵏ ⊗ I → Z, with Dᵏ and I adjacent. It is `inv` by (LIFT-inv) for the cotensor: at 0 and 1 by hypothesis, at e by Lemma 1.
+2. j c has the mark mix(V, ⟦Dᵏ⟧ | I), as a cut of the marked map of j. By (MIX-iso) its inverse and the cancellation cells have the mark too *(added on second reading: this is where (MIX-iso) is needed)*. So the rows (×-out) and marked evaluation act on all of its `inv` data, and give an `inv` cell c′ with the boundary of c and j c′ ≅ j c.
+3. That comparison is `inv`, so it is marked by (MIX-iso). Uniqueness in the same two rows gives an `inv` cylinder c′ ≅ c. By (S-conj), c is `inv`. ∎
 
 ### 8.2 The two rules
 
@@ -244,13 +255,14 @@ No step looks at the points of X, so θ may be lax in X. The same proof works fo
 
 The order of the inputs matters and is right: a j-cell of 𝒦(X, ΣY/I) is a map out of X ⊗ Dʲ ⊗ I, the same order as in t_f ∘ (θ, 1_I).
 
-**(MIX-iso)** *If t, t′ : (U, V ▸ Z) have mix(U|V) and c : t ⇒ t′ is `inv`, then c has mix(U|V).*
+**(MIX-iso)** *Let c be an `inv` k-cell, k ≥ 1, at a shape input in any gap of (U, V ▸ Z), and let its source face have the mark at the gap U|V. Then c, as a multimap with the further input ⟦Dᵏ⟧, has the mark at that gap. If ⟦Dᵏ⟧ stands in the gap itself, c has both mix(U, ⟦Dᵏ⟧ | V) and mix(U | ⟦Dᵏ⟧, V).* For k = 1 the source face is t in c : t ⇒ t′. Nothing is asked of t′.
 
-*Proof.* Use (MIX-intro) one level up, the evidence form intro(e) of spec §8.1. It asks that the generating square of c at generic a, b be `inv`. Read in the target Z/I, this cell has three parts:
-- the squares of t and of t′ at a, b, `inv` by Lemma 1;
-- the interchanger of the square a ⊗ b with c, `inv` by (INV-fac), since c is `inv`.
+*Proof.*
+1. There is an `inv` cell θ from c to the degenerate cell on its source face: identities on the lower faces, c⁻ on the target face, and the cancellation cell on top (step 1 of Proposition 3). Here c is read as a multimap with input ⟦Dᵏ⟧, and θ has one more shape input ⟦D¹⟧ next to it.
+2. The degenerate cell is the source face cut along a collapse of the slot into a neighbouring input, U ⊗ Dᵏ → U ⊗ Dᵏ⁻¹ or Dᵏ ⊗ V → Dᵏ⁻¹ ⊗ V (for k = 1, into U or V). So it has the mark by *closure*, with evidence cut(m; s). A slot in the gap may be collapsed to either side, which gives the two readings.
+3. conj(θ⁻; …; cut(m; s)) of spec §8.1 gives c the mark. This is the form for multimaps, which allows the slot of θ in any gap. The *cells* form does not apply, because c and the degenerate cell are not parallel. ∎
 
-(LIFT-inv) for the cotensor gives the claim. For c at a shape input in another gap, read the target as the corresponding residual. ∎
+For a slot at an end, read with the slot curried into the target (the *cells* clause), the degenerate cell is t followed by the constant map Z → Z/⟦Dᵏ⟧. By (×-out) for t it is joined by an `inv` cell to a cut along κ, so it has the mark by conj, and steps 1 and 3 are the same. (MIX-intro) is not used.
 
 The related statement that t′ is marked when t is needs no proof: it is the evidence form conj(θ; e_θ; m) of spec §8.1.
 
@@ -259,31 +271,35 @@ The related statement that t′ is marked when t is needs no proof: it is the ev
 - *(SUB-uni):* `groupoid-core.md` §1.6, no new rule.
 - *(SUB-cons), at every level.* Let e : ι f ⇒ ι g be `inv`, f, g : V → Core(Y).
   1. Whiskering with η and conjugating by the cone cells gives an `inv` cell c : j pr₂ f ⇒ j pr₂ g into (Y ⊗ I)/I.
-  2. As a map (V ⊗ D¹) ⊗ I → Y ⊗ I it is marked, by (MIX-iso). So it factors through (V ⊗ D¹) × I. After the swap it gives c₂ : pr₂ f ⇒ pr₂ g with j c₂ ≅ c.
-  3. c₂ is `inv` by Lemma 3, since its evaluations at 0 and 1 are those of c.
+  2. As a multimap (V, ⟦D¹⟧, I ▸ Y ⊗ I) it has mix(V, ⟦D¹⟧ | I), by (MIX-iso) with the slot in the gap: its source face j pr₂ f is a cut along κ. So it factors through (V ⊗ D¹) × I. After the swap it gives c₂ : pr₂ f ⇒ pr₂ g with j c₂ ≅ c.
+  3. c₂ is `inv`, because the rows take the `inv` data of c, all marked by (MIX-iso), to `inv` data (Lemma 3, step 2).
   4. (e, c₂) with that comparison is an `inv` cell ē : f ⇒ g over e, by (LIFT-inv) for the pullback.
 
-  For higher cells replace V by V ⊗ Dᵏ and keep the boundary fixed.
+  For a k-cell e replace ⟦D¹⟧ by ⟦Dᵏ⟧ and keep the boundary fixed.
 - *(SUB-η)* is (SUB-cons) at ε, as in spec §6.9.
 - *(SUB-tail).* Let θ be a j-cell of 𝒦(X, Core(Y)), j ≥ 1.
   1. t_ι has mix(Core(Y)|I): the cone cell joins it by an `inv` cell to the uncurrying of j pr₂, which is a cut along κ. Use conj.
   2. ι θ is `inv`, by (MIX-refl).
-  3. So ι θ is joined by an `inv` cell e to a degenerate cell ι σ*u, with u the source face of θ (step 1 of Proposition 3).
+  3. So ι θ is joined by an `inv` cell e to a degenerate cell ι σ*u, with u the source face of θ (step 1 of Proposition 3, with the cylinder in the order X ⊗ Dʲ ⊗ D¹).
   4. (SUB-cons) lifts e to an `inv` cell θ ≅ σ*u, over X ⊗ Dʲ. So θ is `inv`, by (S-conj).
 - *(SUB-lift).* At the profile of the core its premise makes β `inv`, so it is (SUB-cons).
-- *At a shape input in another gap,* (X, ⟦Dʲ⟧, X′ ▸ Core(Y)): the same proof with X′ carried along. Lemma 1 is stated for blocks. I have not written this case separately.
+- *(SUB-tail) at an inner gap.* Let C := Core(Y) and θ : (X, ⟦Dʲ⟧, X′ ▸ C), j ≥ 1. Carrying X′ along does not work: in X ⊗ Dʲ ⊗ X′ ⊗ I the inputs Dʲ and I are not adjacent. Instead:
+  1. By the last-gap case C carries the cotensor datum at k = 1 (below). It carries it at k = 2 too: apply the last-gap case to the universal 2-cell *(added on second reading)*. So C is `grpd_2`.
+  2. The *target* clause of spec §8.1 at p = q = 1 gives θ the mark mix(X, ⟦Dʲ⟧ | X′).
+  3. So θ ≅ θ̂ ∘ κ with θ̂ : (X ⊗ Dʲ) × X′ → C. Swap the factors and restrict along κ. This gives θ♯ : (X′, X, ⟦Dʲ⟧ ▸ C) with the slot last, and θ♯ is `inv` by the last-gap case.
+  4. So θ♯ is joined by an `inv` cell to the degenerate cell on its source face. That cell is marked by the target clause. By uniqueness in (×-out), θ̂ is joined by an `inv` cell to the map given by the source face of θ.
+  5. Restrict back along κ. The result joins θ to its degenerate cell, as maps X ⊗ Dʲ ⊗ X′ → C. By uniqueness in the right row, their transposes X ⊗ Dʲ → C/X′ are joined by an `inv` cell *(added on second reading: the slot of the comparison has to come next to Dʲ before (S-conj) applies)*. By (S-conj) the transpose of θ is `inv`, and that is what `inv` means for θ at an inner gap (spec §8.1). ∎
 
-**Core(Y) is `grpd_1`, once and for all.** Apply SUB-tail to one cell, the universal arrow λ of 𝒦(Core(Y)/I, Core(Y)). It is `inv`, so by step 3 above 1 ≅ d ∘ s on Core(Y)/I, with s the source and d the identities. That is the cotensor datum at k = 1 (`grpd-datum.md` §7.1.4). So the export problem of a rule about *every* cell disappears. The opaque definition Core carries one object mark, and cells into it are read by (OBJ-1).
+**Core(Y) is `grpd_1`, once and for all.** Apply SUB-tail to one cell, the universal arrow λ of 𝒦(Core(Y)/I, Core(Y)). It is `inv`, so by step 3 above 1 ≅ d ∘ s on Core(Y)/I, with s the source and d the identities. That is the cotensor datum at k = 1 (`grpd-datum.md` §7.1.4). So the export problem of a rule about *every* cell disappears. The opaque definition Core carries one object mark, and cells into it are read by (OBJ-1). For any `grpd_1` object G, (OBJ-1) at every level and every gap follows from the core: G is a retract of Core(G) up to an `inv` cell (§5 of the check).
 
 ### 8.4 What this changes, and what it does not
 
 - *K_A of `groupoid-core.md` §1.28 needs no new mark rule.* Its new primitive is (EQ-pt) alone. All of SUB and the clause "(FULL-mark) at maps" go.
 - *The marks come by evidence,* apart from those read through the object mark of Core(Y). (MIX-refl) and (MIX-iso) themselves do not become clauses of the bare judgment.
-- *No circle.* Used: (×-out), (MIX-intro), the mix evidence forms, (LIFT-inv), (S-conj), (LAM-inv), (INV-fac), (COH-inv), DESC and DJ_L at the closed point s. No `grpd_1`, SUB, FULL, (INV-pt) or (EQ-pt). So Core(Y) can be defined before `grpd_1`.
-- *Scope.* In C, evidence without towers only: (S-conj) and (MIX-intro) are in row (II) of `kernel-soundness.md` §46.2. Otherwise as for Theorem P: models where × is ⊗ with its mixed cells inverted, which is where (×-out) is sound. Strict models are excluded.
+- *No circle.* Used: (×-out), marked evaluation, the mix evidence forms conj and cut, (MIX-intro) in (SUB-uni) only, (LIFT-inv), (S-conj), (LAM-inv), (COH-inv), DESC₀ and DESC₁, (FIB-tr) and DJ-cocart_L at the closed point s. No SUB, FULL, (INV-pt) or (EQ-pt). The order is: rows and marks, Core(Y) with SUB-tail at the last gap, the datum of `grpd_1`, then the inner gaps, which use it through the target clause.
+- *At k ≥ 2 one reading loses its derivation.* (OBJ-k) at a shape input in an inner gap rested on (SUB-tail) at every gap (`grpd-datum.md` §3.3). Without SUB's k-cores it stays a clause of the mark judgment, which is sound as it stands, until it is derived. The proof above does not extend, because the target clause then needs p + q ≥ k. Owner: "Derive groupoid marks from the core" (S78).
+- *Scope.* In C, evidence without towers only: (S-conj), conj and (MIX-intro) are in row (II) of `kernel-soundness.md` §46.2. Otherwise as for Theorem P: models where × is ⊗ with its mixed cells inverted, which is where (×-out) is sound. Strict models are excluded.
 - *Still a cost of K_A:* `grpd_1` on INIT sorts changes to the cotensor datum, and the use rule of that datum above level 1 rests on `grpd-datum.md` §7.1.4 (Lemma F).
-
-**What to check:** Lemma 1 (that forgetting I sends the top cell to a degenerate one at every j and X), Lemma 2, and the use of (MIX-intro) one level up in (MIX-iso).
 
 ## 9. The corecursive form of (EQ-pt)
 

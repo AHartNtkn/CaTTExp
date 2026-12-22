@@ -99,18 +99,23 @@ End Unfold.
    the unfolded rule: no rule looks for a definition in its index. A hook gives
    at least its marks after unfolding. *)
 Definition plain (defs : definitions) := forall k ix r, rule_of base k ix = Some r -> defs k = None.
-Definition natural := forall defs k ix r, plain defs -> rule_of base k ix = Some r ->
+(* Bodies mention only their arity's variables; every registered table has
+   this (body_scope below). Rules and hooks that test which variables occur
+   need it. *)
+Definition scoped_bodies (defs : definitions) :=
+  forall k d, defs k = Some d -> scoped_tm (len (def_arity d)) (def_body d).
+Definition natural := forall defs k ix r, plain defs -> scoped_bodies defs -> rule_of base k ix = Some r ->
   rule_of base k (unfold_data defs ix) = Some (unfold_rule defs r).
 Record hook_natural : Prop := {
-  cells_natural : forall defs t A, plain defs ->
+  cells_natural : forall defs t A, plain defs -> scoped_bodies defs ->
     verdict_le (cell_marks (hook base) t A) (cell_marks (hook base) (unfold_tm defs t) (unfold_ty defs A));
-  objects_natural : forall defs ms t, plain defs ->
+  objects_natural : forall defs ms t, plain defs -> scoped_bodies defs ->
     grades_le (object_grades (hook base) ms t) (object_grades (hook base) ms (unfold_tm defs t))
 }.
 Lemma no_hook_natural : hook base = None -> hook_natural.
 Proof.
-  intros none. split; rewrite none; intros defs; [intros t A _; split; intros yes; exact yes|].
-  intros ms t _ g here. exists g. split; [reflexivity|]. unfold object_grades in *. rewrite app_nil_r in *.
+  intros none. split; rewrite none; intros defs; [intros t A _ _; split; intros yes; exact yes|].
+  intros ms t _ _ g here. exists g. split; [reflexivity|]. unfold object_grades in *. rewrite app_nil_r in *.
   apply declared_at in here as (x & -> & here). apply declared_at. now exists x.
 Qed.
 
@@ -203,7 +208,7 @@ Lemma unfold_head k ix r : defs k = None -> head (rule_with defs) k ix = Some r 
 Proof.
   intros other found. pose proof (head_scope (rule_with defs) k ix r found) as [bound [closed scope]].
   apply head_rule in found. cbn [with_definitions rule_of] in found. unfold rule_with in found. rewrite other in found.
-  unfold head. rewrite (naturality defs k ix r separate found).
+  unfold head. rewrite (naturality defs k ix r separate body_scope found).
   assert (ok : rule_scoped (unfold_rule defs r) = true).
   { unfold rule_scoped, unfold_rule. cbn [parameters arity result].
     rewrite !andb_true_iff, Nat.leb_le, ctx_scope_test, (proj1 (scope_test _)), unfold_len.
@@ -271,12 +276,12 @@ Proof.
   apply (scope_test (room sig w)) in scope.
   rewrite (proj2 (proj1 (proj2 (scope_test (room sig w))) _) (proj1 (proj2 (unfold_scope _)) t scope)).
   cbn [with_definitions hook unfold_world ambient values]. rewrite <- (proj1 (proj2 unfold_subst)).
-  now apply (objects_natural hooks_natural).
+  exact (objects_natural hooks_natural defs _ _ separate body_scope).
 Qed.
 
 Lemma unfold_hooked w t A : verdict_le (hooked sig full w t A) (hooked sig base (uworld w) (utm t) (uty A)).
 Proof.
-  pose proof (cells_natural hooks_natural defs (subst_tm K t (values sig w)) (subst_ty A (values sig w)) separate) as le.
+  pose proof (cells_natural hooks_natural defs (subst_tm K t (values sig w)) (subst_ty A (values sig w)) separate body_scope) as le.
   unfold hooked, cell_marks in *. cbn [with_definitions hook] in *. destruct (hook base); [|apply verdict_no_marks].
   rewrite unfold_room.
   destruct (tm_scoped (room sig w) t && ty_scoped (room sig w) A) eqn:scope; [|apply verdict_no_marks].

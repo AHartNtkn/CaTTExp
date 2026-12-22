@@ -108,10 +108,10 @@ Qed.
 Lemma toy_hooks_natural : hook_natural toys toy_kit.
 Proof.
   split.
-  - intros defs t A separate. split; [intros [=]|]. cbn [toy_kit hook cell_marks toy_hooks cell_hook jps]. intros yes.
+  - intros defs t A separate _. split; [intros [=]|]. cbn [toy_kit hook cell_marks toy_hooks cell_hook jps]. intros yes.
     apply andb_true_iff in yes as [last size].
     now rewrite (proj1 (proj2 (ends_unfold defs separate)) t last), (unfold_dim toys).
-  - intros defs ms t separate. revert t. fix IH 1. intros [x|D A s|k|k ix s]; try (intros g []; fail).
+  - intros defs ms t separate _. revert t. fix IH 1. intros [x|D A s|k|k ix s]; try (intros g []; fail).
     + apply grades_refl.
     + destruct k, s as [|s u]; try (intros g []; fail).
       cbn [unfold_tm]. rewrite (separate core d_nil _ eq_refl). apply succ_grades. exact (IH u).
@@ -120,7 +120,7 @@ Qed.
 (* The obligations of the rules *)
 Lemma toy_natural : natural toys toy_kit.
 Proof.
-  intros defs k ix r separate. destruct k; destruct ix as [| | |t []|]; try discriminate; intros [= <-]; try reflexivity.
+  intros defs k ix r separate _. destruct k; destruct ix as [| | |t []|]; try discriminate; intros [= <-]; try reflexivity.
   pose proof (separate core d_nil _ eq_refl) as fresh.
   cbv [toy_kit rule_of toy_rule unfold_data unfold_rule plain_rule parameters premises map arity arity_marks result
     declared is_lift shape unfold_ctx unfold_ty unfold_tm unfold_sub object core_of one].

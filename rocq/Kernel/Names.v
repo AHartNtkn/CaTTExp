@@ -94,7 +94,7 @@ End Natural.
 
 Lemma primitive_natural : natural kernel_names primitive_kit.
 Proof.
-  intros defs k ix r separate. destruct k as [p|]; [|discriminate]. destruct ix; try discriminate.
+  intros defs k ix r separate _. destruct k as [p|]; [|discriminate]. destruct ix; try discriminate.
   intros [= <-]. cbn [unfold_data primitive_kit rule_of primitive_rule]. now rewrite unfold_des_rule.
 Qed.
 

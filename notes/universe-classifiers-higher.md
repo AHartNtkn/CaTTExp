@@ -291,6 +291,65 @@ The geometric inputs are not stated in the module: truncation preserving product
 |---|---|
 | S64(a′) | **derived (sketch, two readers):** a univalent F-family for every n-type F, univalent over B × B; Theorem A′ over every groupoid base, for families with a (−1)-connected frame object. Rests on DESC-tr with maps (now the rule text) |
 | (K1) | **closed** (review §4) |
-| (J1)-general | whether every "locally F" family has a frame object; nothing depends on it |
-| Agda-join | 1-truncated join estimate and T_{k+1} ≃ T_k * G against a descent interface: open |
-| S64(b′), (d′) | reopened by the ledger audit check (PR 1315) and listed under this thread: (H1), (Inv-ff), and (b′)'s items (i) and (ii) in `two-tier-redecisions.md` §1.5. Low priority: no rule or soundness claim depends on them |
+| (J1)-general | **closed for locally trivial families (§7)**: a family trivial over a (−1)-connected cover has a frame object, so "locally F" in the cover sense and in the frame sense agree. Left over: Π along arbitrary groupoid fibrations; no consumer, so closed as a ledger item (§7) |
+| Agda-join | **join estimate done (1-truncated, (m, m′) = (0, −1)):** `Descent/JoinContractible`: for X connected and G inhabited, any cocone J of X ← X × G → G satisfying descent for maps (`DescMap`) is contractible; DescMap is satisfiable (the cone on G, X = ⊤). Honesty review passed (nits fixed). Not checked: the groupoid pushout for general X, the step T_{k+1} ≃ T_k * G, other (m, m′), higher h-levels; these are covered by the researcher answer and need no rule, so they are not listed as open |
+| S64(b′), (d′) | reopened by the ledger audit check (PR 1315) and listed under this thread: (H1), (Inv-ff) (reduced to (Ps×), §8), DESC^∘ (only consumer the cocartesian half of (d′), §9), and (b′)'s items (i) and (ii) in `two-tier-redecisions.md` §1.5. Low priority: no rule or soundness claim depends on them |
+
+## 7. (J1) for locally trivial families (2026-12-22)
+
+The remaining question of §6.2 was whether a family that is "locally F" in some sense other than "Fr(H) exists and is (−1)-connected" has a frame object. Internally (without points or universes) the standard meaning of "locally F" is local triviality over a cover. This section shows that local triviality gives the frame object, so the two notions agree. What is left is (J1) for families with no local triviality, which is Π along groupoid fibrations in general, and nothing uses it.
+
+**Inputs.** All of them are already derived or are rules.
+- (I1) Constant-domain homs: M := Hom_I(I × F, H) exists and is stable under base change in I (§3.3).
+- (I2) Aut(F) := Iso(F, F) over ⊤, the bi-invertible part of F\F, a finite limit of residuals (`universe-classifiers.md` §1.2). Write G for it. It is a sub-object of F\F (at the generic f, once one inverse exists, precomposition with f is invertible on F\F, so the object of inverses is contractible), and maps W → G are exactly the automorphisms of W × F over W, for every groupoid W.
+- (I3) Pullback-stable (left class, mono) factorisations in every slice, from finite van Kampen descent (`conjectures/answered/truncation-descent-2026-12-14.md`, Part II). "Cover" means a map in the left class (a (−1)-connected map). Covers are stable under pullback and composition, and if a composite v ∘ u is a cover then so is v (factor v = m ∘ e with m mono; the square from v ∘ u to m has a lift d with m ∘ d = 1, and d ∘ m = 1 since m is mono). Split epis are covers (with section s the lift is u ∘ s). Effective epis are left orthogonal to monos, so effective-epi covers are covers in this sense.
+- (I4) *Covers detect invertibility.* A mono through which a cover factors is invertible (orthogonality). A map between n-families over W that becomes invertible after pullback along a cover W′ → W is invertible (induction on truncation level through the diagonal, as in `reviews/universe-classifiers-transfer-2026-12-22.md` §5 step 3). Such a map is itself n-truncated (if g and g ∘ f are n-truncated then so is f); the induction runs over its codomain, with the cover pulled back there, and the diagonal of a pullback is the pullback of the diagonal.
+
+Universal properties are against groupoid test objects W, as everywhere in these notes.
+
+**Proposition J1-loc [sketch; independently checked 2026-12-22, holds at sketch level, minor repairs applied].** Let I be a groupoid, F an n-type, H → I an n-family, and p : Q → I a cover with an isomorphism τ : Q × F ≅ p^*H over Q. Then H has a frame object Fr(H) = Iso_I(I × F, H), it is a sub-object of M, it commutes with base change in I, and Fr(H) → I is a cover.
+
+*Proof.*
+1. *Over Q.* By (I1), p^*M ≅ Hom_Q(Q × F, Q × F) ≅ Q × (F\F), through τ. Let V := Q × G ⊆ p^*M, the bi-invertible part.
+2. *Definition.* Let Fr(H) ⊆ M be the image (I3) of the composite V → p^*M → M.
+3. *Fr(H) restricts to V.* By pullback-stability, p^*Fr(H) is the image of V ×_M p^*M → p^*M. The source is W₀ := Q ×_I Q × G, and at its generic element the map W₀ → F\F names pr₂^*τ⁻¹ ∘ pr₁^*τ ∘ g, an endomorphism of W₀ × F over W₀. It is a composite of isomorphisms, so it factors through G (I2), and the image lies in the mono V. It contains V, since V ↪ p^*M factors through the source via the diagonal of Q ×_I Q (τ⁻¹τ ≅ 1). So p^*Fr(H) = V.
+4. *Universal property.* Let w : W → M over I, and w̄ : W × F → W ×_I H the map it names. Put W′ := W ×_I Q, a cover of W.
+   - If w̄ is invertible, then over W′ the map w′ lands in V, since bi-invertibility is the iso-object property over ⊤ (I2). So w′ factors through Fr(H). Then w^*Fr(H) ⊆ W is a mono through which the cover W′ → W factors, hence invertible (I4), and w factors through Fr(H).
+   - If w factors through Fr(H), then over W′ it factors through p^*Fr(H) = V (step 3), so w̄ is invertible over W′. Both sides are n-families over W, so w̄ is invertible (I4).
+   So maps W → Fr(H) over I are exactly the isomorphisms W × F ≅ W ×_I H. Since Fr(H) ⊆ M is a mono, maps into it form a union of components of the maps into M, full on cells; M is a groupoid, so its cells between isomorphisms are those of the iso-object.
+5. *Base change and independence.* By step 4, maps W → g^*Fr(H) over J (for any g : J → I) are isomorphisms W × F ≅ W ×_J g^*H, so g^*Fr(H) is the frame object of g^*H. For the same reason Fr(H) does not depend on (Q, τ).
+6. *Cover.* V → Q is split by the identity of F, so it is a cover; Q → I is a cover; V → Fr(H) → I is their composite, so Fr(H) → I is a cover (I3). ∎
+
+**Consequences.**
+- The two readings of "locally F" agree. If Fr(H) exists and is a cover, then Q := Fr(H) trivialises H tautologically. Conversely, Proposition J1-loc.
+- Theorem A′ (§6.2) holds for every locally trivial n-family over every groupoid, with no frame object assumed.
+- For two locally trivial F-families E, E′ over I (covers may differ), the iso-object Iso_I(E, E′) exists: with f, f′ : I → B their classifying maps (Theorem A′), it is the pullback along (f, f′) of Iso_{B×B}(El, El), which has the iso-object property against every groupoid over B × B (§6.1, (K1)). Univalence only identifies it as I ×_{B×B} [J, B].
+- Theorem A of `universe-classifiers.md` (n = 0) is covered the same way.
+
+**What is left.** Iso_I(E, E′) for families E, E′ that are not locally trivial with a common fibre, and Hom_I(E, E′) even for locally trivial ones (covers are not known to be effective, so there is no descent along them; a plausible route is §3.3's induction over A × A with pre- and post-composition in place of conjugation, descended to B × B by DESC-tr, then pulled back along (f, f′); not written). In general this is a dependent product along E → I, so it asks whether maps into groupoids are exponentiable. No result in the notes uses it: every family the classifiers handle is locally trivial, and they use Iso, not Hom. Semantically it holds (slices of ∞-groupoids over a groupoid are presheaf categories); whether it follows from the rules is open. Truncation-descent's Part III result 4 uses the same input (slice exponentials make TD(n) fully faithful), but DESC-tr is a rule and that result would not give essential surjectivity, so nothing there depends on it either. Under the outbox rule "only questions the project needs" (`conjectures/README.md`) no prompt is written, and the item is closed with no consumer. It reopens if a construction needs Iso_I or Hom_I between families that are not locally trivial.
+
+## 8. (Inv-ff): what it reduces to (2026-12-22, analysis)
+
+(Inv-ff) of §3.2 (H2) asks that restriction along D¹ → J, from the cotensor [⟦J⟧, Z] to the marked cotensor [⟦D¹⟧, Z]^♮, be fully faithful. The two objects are presented differently in the kernel.
+- [⟦J⟧, Z] is chapter 6's limit with the generating cell marked: points are invertible arrows, 1-cells are pseudo squares (`Descent/FullSubInvArrows`, header).
+- [⟦D¹⟧, Z]^♮ is the right adjoint of – × ⟦D¹⟧ of the product presentation (`ordinary-math.md` §6.1; §3.1 above): maps W → [⟦D¹⟧, Z]^♮ are maps W × ⟦D¹⟧ → Z.
+
+**Reduction.** The restriction lands in Inv^♮(Z) := Full([⟦D¹⟧, Z]^♮; x. (λ ∘ x) inv) (FULL, spec §6.8), whose inclusion ι is full on cells at every level by FULL's higher clause. So (Inv-ff) holds iff the comparison c : [⟦J⟧, Z] → Inv^♮(Z) is invertible. A map back is FULL-uni's ⟨–⟩ applied to the generic point, with its inverse data given by (DES); the composite on [⟦J⟧, Z] is the identity up to invertible cells because `inv` is a property mark (projections depend on the cell only, spec §3.9). What is left is the comparison of the cells. A cell of [⟦J⟧, Z] of shape W is a map W ⊗ ⟦D¹⟧ → Z (lax) whose naturality cells are invertible, while a cell of [⟦D¹⟧, Z]^♮ is a map W × ⟦D¹⟧ → Z. So:
+
+**(Inv-ff) ⇐ (Ps×)**: for every W, maps W × ⟦D¹⟧ → Z are the maps W ⊗ ⟦D¹⟧ → Z whose naturality cells are `inv`, through κ_{W,D¹} : W ⊗ ⟦D¹⟧ → W × ⟦D¹⟧, at every level.
+
+(Ps×) is a statement about κ, of the same kind as `vestigial-review.md` Proposition 9.3, which proves κ_{A,W} invertible when A or W is an ∞-groupoid. D¹ is not, so Proposition 9.3 does not cover it. Over a groupoid W it does, so (Inv-ff) holds there, which is the case (d′) already closed by §2.2. For general W, (Ps×) says that W × ⟦D¹⟧ is the localisation of W ⊗ ⟦D¹⟧ at its interchange cells over D¹; that is how the pseudo Gray tensor is usually compared with the cartesian product, and it is not checked here. Status of (Inv-ff): **reduced to (Ps×)**; owner this thread; low priority (only (H) for non-groupoid C uses it).
+
+## 9. DESC^∘: who uses it, and which half of (d′) avoids it (2026-12-22, analysis)
+
+DESC^∘ is DESC with cartesian fibrations in place of cocartesian ones: gluing of cartesian fibrations along pseudo colimits, and DESC^∘-univ, "base change along a cartesian fibration preserves pseudo colimits". It is sound (`two-tier-redecisions.md` §1.5 (ii)), and over groupoid bases it is DESC.
+
+**Consumers.** A search of spec and notes finds one use: (H3) of §3.2, where the localising pushout L = Loc_W(G) is pulled back along dom : [⟦D¹⟧, C] → C to identify Loc_{W′}(G ↓ C) with L ↓ C. dom is a cartesian fibration and is not cocartesian unless C has pushouts, so DESC-univ does not apply there. Nothing glues cartesian fibrations: the S64(b) remark that cartesian descent "comes with no new rule" has no consumer.
+
+**The cartesian half of (d′) does not need it.** Dualise §3.2 by D_{2,3,…}. For a *cartesian* fibration q : G → C, the Chevalley form uses i : G → (C ↓ q)^♮, and C ↓ q = [⟦D¹⟧, C] ×_C G is a pullback along cod. cod : [⟦D¹⟧, C] → C is CF-L in the kernel: it is DJ-cocart_L for the identity of C, the case π = 1_C of §2.3 step 2. So (H3)^∘ is DESC-univ applied to the product-presented localising pushout (§3.1), and (H)^∘ rests on (H1)^∘, (Inv-ff) (D¹, J and the pseudo cotensor are fixed by the duality) and DESC-univ. (H1)^∘ is (H1) run on the cartesian definition, which is CF-L's D_{2,3,…}-image. Its proof uses only limit rules, whose duals are kernel limits at level 0 (`two-tier-redecisions.md` §1.5, item 2) and, at higher levels, by the horn check (b′)(i). So colimits of cartesian fibrations in Fib^∘(C), which include colimits of presheaves as right fibrations (the density case of `universe-cost.md` (d)), rest on (H1)^∘, (Inv-ff) and (b′)(i), and not on DESC^∘.
+
+**The cocartesian half needs it, or a substitute.** For colimits in Fib(C) itself, DESC^∘-univ is used only along dom : [⟦D¹⟧, C] → C. Two observations bound the question.
+- DESC-univ and DESC^∘-univ are both cases of "pullback along an exponentiable map preserves colimits" (cocartesian and cartesian fibrations are Conduché in Cat_ω). The kernel has neither exponentiability as a rule, so neither univ clause is a consequence of the other through it.
+- The free-fibration adjunction (DJ_L: maps π ↓ C → F in Fib(C) are maps π → F over C) shows that L ↓ C and Loc_{W′}(G ↓ C) corepresent the same functor on Fib(C), *once* Loc_{W′}(G ↓ C) is known to lie in Fib(C), which is (H). So this route is circular, and no other route was found.
+
+Status: **DESC^∘ derivability open; its only consumer is the cocartesian half of (d′).** No model separating DESC from DESC^∘ is known. Both are sound, so the fallback for that half is to add DESC^∘-univ (only along dom, or in general) as a clause with no soundness obligation of its own. Owner: this thread, low priority.

@@ -78,6 +78,9 @@ Kernel/Names.v
 DagOperations.v
 Kernel/Examples.v
 Kernel/Brep.v
+Kernel/Cones.v
+Kernel/BrepPhi.v
+Kernel/BrepPhiExamples.v
 Kernel/BrepNatural.v
 Kernel/BrepExamples.v
 Kernel/HookExamples.v

@@ -99,19 +99,35 @@ This needs no unifier, no pasting quotient and no cutting. The non-pasting quoti
 - The same proof works for Tr_n, given its G1, and for Cocone, given G1 dualized. So it also covers Step 4′ of the cocone route.
 - Inputs: G1 for the former, and follow-up §3.1. (G1_γ) and (Track) are not used.
 
-**What is left.**
+**What is left: the existence of s.** An earlier version of this section asked for s[γ] to be decorated and called that (Dec). Its plan said that I(p_f, θ) becomes ≈ 1 when γ(θ) is a unit. That is wrong: clause (ii) never applies to an interchanger (`shape-unifier-reduction-check` §2). It is only *joined* to 1, by the coherence u of its own scheme. This matters, as the example shows.
 
-> **(Dec).** If w ≈ w′ in Γ and P(w)[γ] ≈ P(w′)[γ], then some invertible s : P(w) → P(w′) over κ in Cone(Γ; c) becomes decorated under γ.
+*Example (found by the script below).* Let f₁ = f₂ = f be a loop, α, β composable 2-cells, γ(f) = 1 and γ(β) = 1. Compare
+- w = f₁ ◃ ((f₂ ◃ α) ∗ (f₂ ◃ 1) ∗ (f₂ ◃ β)), whose value contains I(p_{f₂}, β), I(p_{f₂}, 1), I(p_{f₁}, (f₂ ◃ α) ∗ (f₂ ◃ β));
+- w′ = (f₁ ◃ (f₂ ◃ α)) ∗ (f₁ ◃ (f₂ ◃ β)), whose value contains I(p_{f₂}, β), I(p_{f₁}, f₂ ◃ β), I(p_{f₁}, f₂ ◃ α).
 
-This asks for the *existence* of one path. No loop has to be compared.
+The two values are ≈ after γ. But q matches I(p_{f₂}, 1) with I(p_{f₁}, f₂ ◃ β), which are different occurrences. In p_κ the first is cancelled and the second is created. So q is not the image of a step-by-step comparison, and s must be allowed to cancel interchangers at units.
 
-*Plan for (Dec).* Write P(w) as an ordered list of factors: legs p_a, and interchangers I(p_f, θ), split along (D₀) so that θ is a single factor. Call a factor γ-trivial if its γ-image is ≈ 1. An exchange of two adjacent factors becomes decorated under γ if one of them is γ-trivial. Splitting I(p_f, α ∗ β) becomes decorated if γ(α) or γ(β) is ≈ 1. I expect this from the collapse lemma and have not checked it.
-1. *Matching.* The factors that are not γ-trivial must be matched by q with their own occurrences. For the legs this holds: words have only binary composites and whiskerings, and (A), (U), (D₀) keep both the order of two occurrences and the cut at which they are composed. So Π puts them in the same order in P(w) and P(w′). For the interchangers it is open. Only factors with the same leg p_f could be confused.
-2. *Path, with a common scheme R.* The possible orders are the linear extensions of one partial order. Any two of them are joined by adjacent exchanges of exactly the pairs on which they disagree (linear extensions are convex in the weak order). By 1, each such pair has a γ-trivial member. This is checked only for index dimension 2. In higher dimensions the whiskers of the factors change too, and an induction on dimension is needed.
-3. *Path, without a common scheme.* The schemes of w and w′ can give different partial orders, for example (α ▹ 1) ∗ (1 ◃ β) and α ∗ β. It has to be shown that the exchanges of the disagreeing pairs are still possible in Cone(Γ; c). Open.
-4. *Unsplit interchangers.* If neither γ(α) nor γ(β) is ≈ 1, a path must not split I(p_f, α ∗ β). Both ends then contain it unsplit, or both contain it split, since q preserves the list. That a path can respect this is also open.
+**Corrected statement.** Let the *reduced list* of P(w)[γ] be its list of factors without the interchangers I(p_f, θ) with γ(θ) a unit. Let u_w be the comparison that removes them, each by its scheme's coherence.
 
-**Convention on Π.** (C) of spec §9.2 is not enough by itself if a head other than the binary composites were ever added to the words. If two ≈-related heads had Π's that order the same legs differently, then at a scalar with γ-image ≈ 1 the two values would be ≈ while p_κ exchanges two equal factors. With the present words this does not happen, by 1.
+> **Proposition S′.** Suppose some invertible s over Cone(Γ; c), parallel to p_κ, has s[γ] joined to u_w ; d ; u_{w′}⁻¹ with d decorated. Then λ is null.
+
+*Proof.* As for S, p_κ[γ] is joined to s[γ]. By Lemma F's argument (each removal is taken at its own scheme and carried along conversions), q is joined to u_w ; d′ ; u_{w′}⁻¹ with d′ decorated. d and d′ have the same ends, so follow-up §3.1 joins them. ∎
+
+> **(Red).** If w ≈ w′ in Γ and P(w)[γ] ≈ P(w′)[γ], such an s exists.
+
+*Why I expect (Red), index dimension 2, usual choices of Π.* Up to ≈, P(a) = p_a; P(X ∗ Y) is P(Y) followed by P(X); P(X ▹ k) = P(X) ▹ k; and P(f ◃ X) is f ◃ P(X) followed by I(p_f, X).
+1. *Legs.* They are variables of W, so they never disappear. Their order is the reverse of the order of the 2-cells in w, the same for w and w′.
+2. *Interchangers.* Each I(p_f, X) stands directly after the block of legs of X. So equal reduced lists force the same division of the 2-cells that survive γ into blocks, for each f. No two factors that survive are exchanged.
+3. *The path.* So s is made of three kinds of moves: moving a whisker k in or out of an interchanger, splitting I(p_f, X ∗ Y) where γ(X) or γ(Y) is a unit, and moving an interchanger at a unit past another factor. Each is a coherence over its own scheme, which contains p_f and the cells moved, but **not the legs over the collapsed cells**. Putting units into that scheme leaves a pasting context, where HSS joins the move to the comparison made of u's.
+
+Step 2 is **tested**, not proved: `tools/cone_value_factor_lists.py` runs over words on the line f₁ ; f₂ ; (α ∗ β) ; k₁ ; k₂, five ways of repeating variables, and every choice of units. At nesting depth 6 with at most one interchanger of an identity there are 2,478 values, and diagrams create 234,359 coincidences. Equal reduced lists always come from the same occurrences. Without the reduction this fails in 3,476 classes, of which the example is one. Step 3 is argued, and is the part to read most carefully.
+
+**Open:** (Red) in index dimension ≥ 3; the transfer to Tr_n and Cocone; other choices of Π. On the last point, (C) of spec §9.2 does not fix the order of two legs at a positive cut. That is harmless while words have only binary composites, because (A), (U) and (D₀) keep the cut at which two occurrences meet. If a second head for the same composite were added to the words, with a Π that orders the legs differently, λ could be a braid at a scalar.
+
+**Relation to `g-loops-structure-2026-12-22.md`** (PR 2373, unchecked, written at the same time).
+- Its Lemma W is used here in the same way.
+- Its gap (Shape(R)[π] is not Shape(R/π)) is right. Step 3 above avoids it, because each move is taken over its own scheme, where the free legs p_k do not occur. For its smallest instance, f ◃ (α ▹ k) → (f ◃ α) ▹ k at k ↦ 1, the scheme is (p_f, α, k), and it becomes (p_f, α).
+- Its Lemma E is too strong. If Γ has a : 1_x → 1_x and γ(a) is a unit, p_a is an endo-cell of 1_{p_x}, a scalar made of a leg. So legs can braid in W. What excludes it for (G)-loops is the order of the legs, step 1.
 
 ## 5. The two routes
 
@@ -129,7 +145,7 @@ They fail at different places. The cocone route needs a version of G1 at γ. The
 
 | Item | Owner |
 |---|---|
-| (G) for Cone, Tr_n and Cocone at an arbitrary γ: (Dec) of §4.3, which replaces (G1_γ) and (Track) of §4.1 | this thread, with "Settle what the surface may identify" (S66(c)) |
+| (G) for Cone, Tr_n and Cocone at an arbitrary γ: (Red) of §4.3, in index dimension ≥ 3 and with a reading of dimension 2; it replaces (G1_γ) and (Track) of §4.1 | this thread, with "Settle what the surface may identify" (S66(c)) |
 | Row 7 of §11: the settled part is generic γ; drop (T-choice); (TR-coh) is (tr-lift) | same |
 | Step 3's wording (§2) | "Review the conservativity reduction proof" |
 | A reading of §4 and of Lemma F | the coordinator to assign |

@@ -38,6 +38,9 @@ At unmarked variables E_v is unrestricted, as before.
 
 ## 3. Soundness
 
+> **Superseded in part (2026-12-22, `desc-by-construction.md`).** §§3 and 5 below read the component of the partially lax limit at a higher variable as any cell over γ(v) in the directed hom out of E_x. That reading is wrong at unmarked variables: the component is a map (γ(x) ⊗ Dᵈ⁻¹) ×_{γ(x)} E_x → E_y (spec §9.2, as restated). The κ_v clause at marked variables stands. Use the wording of `desc-by-construction.md` for prompts, not §5.
+
+
 **Necessity.** For F ∈ Fib(S), the component of R_μ F over v is the transport along the cocone cell at v. That cell is invertible when v is marked, so κ_v is inv.
 
 **Sufficiency** holds relative to the citations of DESC's soundness and the cell-match assumption (spec §9.2; `marks-soundness.md` §11.2).
@@ -62,5 +65,8 @@ This is the pseudo half of the limit, and it is now stated in spec §9.2. At a p
 - **The native checker** implements only the same discrete first slice (checker/README.md, "DESC₀, first slice"). It is not affected.
 
 ## 5. Wording for prompts
+
+> **Superseded in part (2026-12-22, `desc-by-construction.md`).** §§3 and 5 below read the component of the partially lax limit at a higher variable as any cell over γ(v) in the directed hom out of E_x. That reading is wrong at unmarked variables: the component is a map (γ(x) ⊗ Dᵈ⁻¹) ×_{γ(x)} E_x → E_y (spec §9.2, as restated). The κ_v clause at marked variables stands. Use the wording of `desc-by-construction.md` for prompts, not §5.
+
 
 > For each marked variable v : w ⇒ w′ of Γ of dimension d ≥ 2, the descent datum includes a cell E_v : E_w ⇒ E_{w′} over γ(v). Its comparison is required to be invertible. The comparison is the vertical cell κ_v obtained by factoring E_v through the cocartesian (distinguished) lift of γ(v). At d = 2, for v = α : f ⇒ g, it is κ_α : γ(α)_! ∘ Ē_f ⇒ Ē_g over γ(x), where Ē_f : E_x → γ(f)*E_y and γ(α)_! is transport along γ(α). At d ≥ 3 it is defined in the same way from the comparisons of its boundary; the transport alternates between source and target by the parity of d (target at odd d). Over unmarked variables of any dimension, the cells E_v are arbitrary cells over γ(v); in particular the maps over unmarked 1-cells need not preserve cocartesian edges. A morphism of descent data (a higher cell, as used for gluing maps) has invertible components at every marked variable, at the 1-cell comparisons and at every κ_v.

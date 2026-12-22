@@ -223,12 +223,25 @@ For FULL and SUB, η_f : ⟨ι ∘ f⟩ ≅ f is derived as the lift of ε_{ι�
 
 These data have one finite block of entries per dimension.
 
+**Transport along lax cells.** One more operation acts on fibrations:
+```
+(FIB-tr)   (E, p, …) : Fib(X),   c : c₀ ⇒ c₁ a 2-cell between maps B → X (a lax cell, any B)
+           ⟹  tr_c : c₀*E → c₁*E,  a map over B
+(tr-ps)    c pseudo: c = ĉ read through B × ⟦D¹⟧ for some ĉ : B → [⟦D¹⟧, X]^♮
+           ⟹  tr_c ≅ target ∘ ℓ^♮(–, ĉ),  inv
+(tr-nat)   h : B′ → B   ⟹  tr_{c ▹ h} ≅ h*tr_c,  inv;        φ : X → X′, E′ : Fib(X′)   ⟹  tr_{φ ∘ c}(E′) ≅ tr_c(φ*E′),  inv
+(tr-comp)  tr_{1_{c₀}} ≅ 1,  and  tr_{c ; c′} ≅ tr_{c′} ∘ tr_c  for composable c, c′,  inv
+(tr-map)   u a k-cell of Fib(X) between (E, p) and (E′, p′), k ≥ 1
+           ⟹  tr_c(u) : tr′_c ∘ c₀*u ⇒ c₁*u ∘ tr_c,  a lax square one level up (for k ≥ 2, its higher form),
+               inv when u is cocartesian
+```
+tr_c and the cells of (tr-ps), (tr-nat), (tr-comp) and (tr-map) are operation symbols. Cocartesian means that the components of u preserve cocartesian cells at every level. Semantically, tr_c is the third component of c*E as a fibration over B ⊗ ⟦D¹⟧, which is a triple (E₀, E₁, a map E₀ → E₁ over B).
 **Descent data.** Γ is a finite context with boundary terms built from variables and coherences, μ is a marking of some of its variables of positive dimension, γ is a diagram over Γ, and S := colim^μ_Γ[γ], lax along the unmarked variables. Desc^μ(Γ; γ) is computed from Γ. It has:
 1. For each object variable x, a fibration p_x : E_x → γ(x) with the data of Fib(γ(x)).
 2. For each variable v of dimension d ≥ 1 with 0-source x and 0-target y, put B_v := γ(x) ⊗ Dᵈ⁻¹ and read the d-cell γ(v) as a map B_v → γ(y). Add a map E_v : B_v ×_{γ(x)} E_x → E_y over γ(v), with one `inv` cell identifying its restriction to γ(x) ⊗ ∂Dᵈ⁻¹ with the boundary datum assembled from the faces of v and the lower cells. A composite face is read as the pasting of its data.
 3. For each marked v, mark `inv` the cell κ_v: for d = 1 the comparison of E_x with the pullback γ(v)*E_y, for d ≥ 2 the comparison of E_v with the transport along the top cell of Dᵈ⁻¹.
 
-A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs.
+A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs: E_x is the pullback along the leg at x, and E_v is (FIB-tr) along the colimit's cell at v, read as a lax cell between maps B_v → S.
 ```
 (DESC₀)       e : Desc^μ(Γ; γ)                             ⟹  glue(e) : ⋆,   gp(e) : glue(e) → S with all the data of Fib(S),   R_μ(glue(e), gp(e)) ≅ e
 (DESC_{k+1})  u, u′ parallel k-cells of Fib(S),  θ : R_μ u → R_μ u′,
@@ -290,7 +303,7 @@ Congruence includes binder bodies (if c ≈ c′ over Γ, Δ, then Λ_Δ c ≈ �
 
 At evidence that is not neutral, inst and π are not formers: they are computed as in §1.2, and the results are compared.
 
-The type of a rigid application still converts: the type B_o[σ] of o[σ], and the type of a projection, are templates whose ≈-changes are carried by coherences. Every other former is congruent in all its arguments, and evidence for a property scheme converts with them. ≈ need not preserve types: π_σ ≈ π_σ′ can hold when Φ(∀Δ.Φ)[σ] and Φ(∀Δ.Φ)[σ′] are not ≈, if θ applies an opaque definition to a bound variable. This is harmless, since conversion uses ≈ only between types, and BREP's cone cells relate the two legs in T.
+The type of a rigid application still converts: the type B_o[σ] of o[σ], and the type of a projection, are templates whose ≈-changes are carried by coherences. Every other former is congruent in all its arguments, (FIB-tr) included, whose action is given by (tr-nat), (tr-comp) and (tr-map), and evidence for a property scheme converts with them. ≈ need not preserve types: π_σ ≈ π_σ′ can hold when Φ(∀Δ.Φ)[σ] and Φ(∀Δ.Φ)[σ′] are not ≈, if θ applies an opaque definition to a bound variable. This is harmless, since conversion uses ≈ only between types, and BREP's cone cells relate the two legs in T.
 
 **T_≈** is T plus the rule: from Γ ⊢ t : A and A ≈ B with Γ ⊢ B, conclude Γ ⊢ t : B. T_≈ is **conservative** over T if every T-type over a T-context that is inhabited in T_≈ is inhabited in T, in every finite context and degree.
 
@@ -345,7 +358,7 @@ If you prove Q1, identify a natural class of rules for which your proof works. I
 **Q2 (fallbacks, if Q1 is out of reach).**
 - (i) Decide Q1 for ≈_{AU}.
 - (ii) Decide Q1 for the formers (DES), (BREP) at every Δ and (FULL), with arbitrary bodies.
-- (iii) Prove or refute (FU), in the sense of §1.3, for BREP at a change of Δ with (C3)–(C5), for the companion cells d°, r° at a change of base model, for nested μ with parameters, for gap marks in FULL's premise along a change of their inputs or output, and for planar substitution with (SLOT-coh) and (SLOT-coh⊗); and prove or refute (B′) of §5.
+- (iii) Prove or refute (FU), in the sense of §1.3, for BREP at a change of Δ with (C3)–(C5), for the companion cells d°, r° at a change of base model, for nested μ with parameters, for gap marks in FULL's premise along a change of their inputs or output, for planar substitution with (SLOT-coh) and (SLOT-coh⊗), and for (FIB-tr) at a change of the cell c; and prove or refute (B′) of §5.
 - (iv) Prove or refute (G): for Cone, Tr_n and Desc^μ over every finite pure index, the generator-by-generator comparison of two presentations related by a ≈-derivation (a change of context parameter, §1.3) is well defined up to contractible choice, relative to the faces already compared. If (G) fails, give the index and say what must replace it.
 
 **Q3.** If Q1 fails, say whether the failure comes only from the written form that a mark rule matches. If so, decide Q1 again with that rule closed under ≈.

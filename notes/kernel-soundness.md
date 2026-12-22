@@ -1759,7 +1759,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 44 | ⋆^{≤n} as a telescope; the derived (T-fill), (T-inv), (T-ctr), (TRUNC-intro), ‖A‖_n and closure (§9) | derived: glued as their derivations; (d) for `trunc` by Lemma Tr | Lemma Tr: yes (checks in PRs 1725, 1738, 1741) | — |
 | 45 | Derived rules: the instances of BREP in §6; ⊗, residuals, pairing, evaluation, (GB-cut), (GB-dcut) (§8); INIT-lax under (PW), Gray tensors of contexts, tactics (§10) | derived, so glued as their derivations | — | (PW) in its repaired form (ledger S82 D2) |
 | 46 | Object marks: the clause of Γ ⊢ D m for each object former, the entailments, the mark on μΔ, and the relative `grpd_k` of a map (§4, §6) | clauses that compute a datum are terms; (O-init-g) with ⊗ by the core coreflection; μΔ: §39.2 F4; maps: §39.2 F2, F3, and k-conservative maps compose | yes: PRs 1669, 1675, 1677; `reviews/kernel-soundness-40-check-2026-12-22.md` §4 | — |
-| 47 | (FIB-tr) in lift form: tr_c with one lax lift λ_c, (tr-mark), (tr-lift), (tr-cc); R_μ defined from it (§7, ledger E25) | §43.5 | **no**: the first form was checked (PR 2019, gap G1), the lift form is unchecked (E25) | straightening over B ⊗ ⟦D¹⟧ (spec §9.0 row G⁺; GH 2608.02592 Cor. 2.3.24) |
+| 47 | (FIB-tr) in lift form: tr_c with one lax lift λ_c, (tr-mark), (tr-lift), (tr-cc); R_μ defined from it (§7, ledger E25) | §43.5 | **yes**: the lift form with the distinguished premise was checked (`reviews/fib-tr-lift-form-check-2026-12-22.md`, PR 2040); the first form had gap G1 (PR 2019) | straightening over B ⊗ ⟦D¹⟧ (spec §9.0 row G⁺; GH 2608.02592 Cor. 2.3.24) |
 
 ### 40.4 What is not yet checked, with owners
 
@@ -1772,7 +1772,7 @@ Every row marked **no** is a ledger row:
 
 Two assumptions are already on the ledger and are not gaps in C5⁺. (G-d) is S35, the property criterion. (T-hom-pt) is a primitive rule whose soundness in C is proved relative to the pasting theorem (row 18), and (O-pd) is derived from it.
 
-**Status.** *Since 2026-12-22 (E25): row 47, transport along lax cells, which R_μ at a partial marking needs, was added after the theorem was assembled, and it is argued but not checked (§43). Until that check, the statement below holds for every row except row 47.* C5⁺ holds at argument level for the kernel as it stands, without opaque definitions, and with them after unfolding. It is relative to (G-a)–(G-d) and the cited inputs named in the table. With the optional rewriting extension it also holds, since Claim D is proved at argument level (§2.6, both checks passed).
+**Status.** *Row 47, transport along lax cells (needed for R_μ at a partial marking, E25), was added after the theorem was assembled. It has been checked in lift form (§43.5, PR 2040).* C5⁺ holds at argument level for the kernel as it stands, without opaque definitions, and with them after unfolding. It is relative to (G-a)–(G-d) and the cited inputs named in the table. With the optional rewriting extension it also holds, since Claim D is proved at argument level (§2.6, both checks passed).
 
 **Second reading** (`reviews/kernel-soundness-40-second-reading-2026-12-22.md`, PR 1775): the arguments for rows 41, 42 and 46 are correct, the corrected theorem survived seven attempts to break it, and the four citation fixes are applied above. E19 is closed. E20 is closed since (§40.4).
 
@@ -2066,7 +2066,7 @@ Spec §9.2 called R_μ : Fib(S) → Desc^μ(Γ; γ) a substitution map. At an un
 - §40's rows 36 and 37, §38.10 and §2.1 (row 12) read R_μ as restriction along the legs: as given in syntax, and as the straightening equivalence in C.
 - No row gave a displayed solution for E_f at an unmarked f, because no kernel rule produced E_f.
 - So the "whole kernel" of C5⁺ was a kernel in which R_μ u, and so DESC₀'s and DESC_{k+1}'s conclusions at a partial μ, were not well-formed terms. The semantic soundness of DESC (row 12) is unaffected, since R_μ was always interpreted by restriction.
-- With (FIB-tr) added, C5⁺ needs one more row, row 47. So **C5⁺ for the whole kernel is open again, at that row**, until the check of the lift form (§43.5).
+- With (FIB-tr) added, C5⁺ needs one more row, row 47. Row 47 is checked in lift form (§43.5), so C5⁺ covers the whole kernel again at argument level.
 
 ### 43.2 The rule
 
@@ -2105,7 +2105,7 @@ Two findings on the first form:
 - the independent check (`reviews/fib-tr-check-2026-12-22.md`, PR 2019) found gap G1. The naturality cells of tr_c at cells of B were unconstrained, so the gluing had no displayed filler there;
 - the r7 reading (`reviews/semistrict-surface-heads-r7-rigid-reading-2026-12-22.md` §6, PR 2021) found that the cells of (tr-ps), (tr-nat) and (tr-comp) were chosen separately and joined by nothing. For example, υ : tr_1 ⇒ 1 from (tr-comp) and the cell from (tr-ps) at the degenerate ĉ.
 
-The check's proposed fix, a fifth clause (tr-cell), would add one more separately chosen cell. **(tr-cell) is not derivable from the four clauses of the first form.** (tr-nat) along β only moves the question to the base ⟦Dᵏ⟧, where c ▹ β is still lax. (tr-comp) composes along D¹ only. (tr-map) is about maps of fibrations. None of them mentions E's hom fibrations, and lifting the family of mixed cells c(β) from (CF-hom) meets the same product-only obstruction as E_f one level up.
+The check's proposed fix, a fifth clause (tr-cell), would add one more separately chosen cell. *Heuristically*, (tr-cell) does not follow from the four clauses of the first form. No countermodel is given, and nothing below depends on this (check, `reviews/fib-tr-lift-form-check-2026-12-22.md`). (tr-nat) along β only moves the question to the base ⟦Dᵏ⟧, where c ▹ β is still lax. (tr-comp) composes along D¹ only. (tr-map) is about maps of fibrations. None of them mentions E's hom fibrations, and lifting the family of mixed cells c(β) from (CF-hom) meets the same product-only obstruction as E_f one level up.
 
 **Decision: the lift form (repair (a) of the r7 reading, form (F) of `chosen-cells.md`).** Spec §9.2 now gives tr_c together with one lax lift λ_c : pr₀ ⇒ pr₁ ∘ tr_c over c, with three rules:
 - (tr-mark): λ_c is distinguished (components at points cocartesian, naturality cells distinguished in the CF-hom tower);
@@ -2116,11 +2116,11 @@ The check's proposed fix, a fifth clause (tr-cell), would add one more separatel
 - (tr-ps), at the ℓ^♮ lift of a pseudo c;
 - (tr-nat), at λ_{c ▹ h} and at base change along φ;
 - (tr-comp), at the identity cell and at the pasting of two lifts;
-- (tr-map), at u ▹ λ_c, every k, with the higher form from LIFT_k;
+- (tr-map), at u ▹ λ_c, every k. The higher form is LIFT₀ at W := c₀*E ⊗ ⟦D^{k−1}⟧, with faces joined to tr_c(∂u) by LIFT₁, not equal to it (check H2);
 - (tr-cell), which is now part of (tr-mark).
 
 The pair υ and d of the reading are both fillers at the identity lift, so LIFT₁ joins them.
 
 **Soundness in C.** tr_c and λ_c are the collage's third component and canonical lax cell (§43.3). (tr-lift) is the collage's universal property for families: pointwise it is the cocartesian property, and at cells of W it is the hom fibrations' cartesian property. Its statement over B ⊗ ⟦D¹⟧ for families is argued, not cited. That is the point to check.
 
-**Gluing (row 47), for the lift form.** (FIB-tr) is now a head with a universal property, stated by LIFT, like DESC and FULL-lift. So A §1 applies as it does there. Choose the semantic tr_c and λ_c as the displayed solution. The (tr-lift) fillers are the inverses of the semantic equivalence R_{s,T}. Their marks hold because those maps are equivalences. (tr-cc) holds at a **distinguished** lift, where the filler is invertible at points and at the naturality cells, which compare two cartesian lifts of one base cell. *Corrected 2026-12-22* (`reviews/semistrict-surface-heads-r7-rigid-reading-2026-12-22.md` §7, PR 2036): as first merged, (tr-mark) and (tr-cc) asked only for cocartesian components at points. That made every 2-cell `inv`: at c = 1 over ⊤, any θ with identity components and a non-invertible naturality cell α. The premise is now the whole family, distinguished, and the five derivations meet it (spec §9.2). G1 disappears: the naturality cells of tr_c at cells of B are part of the universal solution, not free terms, and (tr-cell) is a derived statement about them.
+**Gluing (row 47), for the lift form.** (FIB-tr) is now a head with a universal property, stated by LIFT, like DESC and FULL-lift. So A §1 applies as it does there. Choose the semantic tr_c and λ_c as the displayed solution. The (tr-lift) fillers are the inverses of the semantic equivalence R_{s,T}. Their marks hold because those maps are equivalences. (tr-cc) holds at a **distinguished** lift, where the filler is invertible at points and at each cell of W, since its naturality cells compare two cartesian lifts of one base cell. *Corrected 2026-12-22* (`reviews/semistrict-surface-heads-r7-rigid-reading-2026-12-22.md` §7, PR 2036): as first merged, (tr-mark) and (tr-cc) asked only for cocartesian components at points. That made every 2-cell `inv`: at c = 1 over ⊤, any θ with identity components and a non-invertible naturality cell α. The premise is now the whole family, distinguished, and the five derivations meet it (spec §9.2). Checked (`reviews/fib-tr-lift-form-check-2026-12-22.md`, PR 2040): (tr-lift) is sound, the five derivations meet the distinguished premise, and G1 disappears: the naturality cells of tr_c at cells of B are part of the universal solution, not free terms, and (tr-cell) is a derived statement about them.

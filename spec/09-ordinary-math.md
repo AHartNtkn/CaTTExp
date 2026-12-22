@@ -359,6 +359,8 @@ Localisations and sequential colimits are finite pushouts (§9.7), so DESC for f
   - *The rest:* DESC_{k+1}^− is restricted to cartesian θ at a partial μ, and (DESC-cc)^−, DESC-univ^− (base change along a cartesian fibration) and (LOC-fib)^− are the D-images, with ℓ^♮-transport read as ρ^♮-transport.
   - *Operation symbols:* glue^{μ,−}_Γ, gp^{μ,−}_Γ, tr^−_c, λ^−_c and the fillers.
 
+*Primitive and derived (review `notes/reviews/kernel-duality-check-2026-12-22.md` F3).* At v = − four entries are primitive: DESC₀^−, (FIB-tr)^− with its clauses, (LOC-fib)^−, and DESC_{k+1}^− at a partial μ. The rest are derived from the v = + rules: DESC-univ^− (by the retract argument of `notes/truncation-from-homs.md` §8.4 item 2, argued); DESC_{≥1}^− at μ = all (from DESC-univ^−, as for v = +); (DESC-tr)^− (over a groupoid, Fib^− = Fib); free cartesian fibrations (the incoming commas, which are limits). The block is adopted whole, since it is sound, and these parts are recorded as derivable.
+
 *Why one statement.* D is a symmetry of every other rule of the kernel (`notes/kernel-duality.md` §§1–3, argued; limits dualize as pseudo limits of lax cotensors, Lemma R there). So the kernel with both variances is closed under D, and every derivation dualizes. Without v = −, D stops at this section: DESC₀ (effectivity), (FIB-tr), (LOC-fib) and DESC_{k+1} at a partial μ have no derivable D-image, because they are operation symbols on Fib(–) and the kernel has no internal object duality (§4.3 there). At v = −, these still derive from the v = + rules:
 - (DESC-tr), since over a groupoid Fib^− = Fib;
 - DESC-univ^− and DESC_{≥1}^− at μ = all;
@@ -366,7 +368,13 @@ Localisations and sequential colimits are finite pushouts (§9.7), so DESC for f
 
 *Decision procedure for v = −.* Dualize the input by D, which is syntax-directed, check it at v = +, and dualize back. No new procedure is needed.
 
-*Semantics for v = −.* X ↦ X^∘, which reverses every positive cell, is an automorphism of Cat_ω with (A ⊗ B)^∘ ≅ A^∘ ⊗ B^∘. It sends Gepner–Heine cocartesian fibrations to cartesian ones and colim^μ to colim^{μ,−}. So each instance at v = − is the image of an instance at v = +, and it is sound because v = + is. The counterexamples above (the Gray square, the oriented triangle, the pointwise (tr-cc)) are excluded at v = − in their dual forms. Gepner–Heine state both variances (arXiv:2607.18418 Def. 3.2.3; arXiv:2608.02592 Thms 1.8.1–1.8.2).
+*Semantics for v = −.* X ↦ X^∘, which reverses every positive cell, is an automorphism of Cat_ω with (A ⊗ B)^∘ ≅ A^∘ ⊗ B^∘. It sends colim^μ to colim^{μ,−}.
+
+*It gives Gepner–Heine's cartesian variance.* By straightening, a cocartesian E → S is classified by F : S → Cat_ω. Its ∘-image, read over S, is classified by x ↦ F(x)^∘, that is, F on S^∘ followed by ∘. Now ∘ is an isomorphism Cat_ω ≅ Cat_ω^{(≥2)}, the reversal of every cell of dimension ≥ 2. So the composite is a functor S^op → Cat_ω, contravariant in base 1-cells only. That is Gepner–Heine's cartesian variance (φ^op anticocartesian, arXiv:2608.02592). For example, D(u ↓ S) is classified by x ↦ Hom_{S^∘}(u, x)^∘ = Hom_S(x, u), which is S ↓ u.
+
+*Internal models.* In Cat_ω(𝒳), complete Segal Θ-objects in an ∞-topos 𝒳, the same total dual is induced by the automorphism of Θ that reverses every cell, so the argument carries over relative to DESC's status there.
+
+*Glued model (C5⁺ row 52).* One glued model interprets both variances, because a derivation may mix them. Since the gluing is a pseudo comma 𝒱 ↓ 𝓛N with N(DX) ≅ (NX)^∘, Φ(S, X, s) := (S^∘, DX, s^∘) is an equivalence Gl → Gl^D. It preserves the marked gluing. DESC^−'s heads get their universal displayed solutions by transporting DESC's along Φ (`notes/kernel-soundness.md` §40.3, row 52). So each instance at v = − is the image of an instance at v = +, and it is sound because v = + is. The counterexamples above (the Gray square, the oriented triangle, the pointwise (tr-cc)) are excluded at v = − in their dual forms. Gepner–Heine state both variances (arXiv:2607.18418 Def. 3.2.3; arXiv:2608.02592 Thms 1.8.1–1.8.2).
 
 *What v = − does not give.* Cartesian descent over the same lax colimit, with the transition along the original cocone cell, would be the image of DESC under a duality with 1 ∈ J, which is not a symmetry (§2.7). No rule asks for it.
 

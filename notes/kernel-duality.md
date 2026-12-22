@@ -97,6 +97,7 @@ Then there is an object R, built from the T's by lax cotensors [⟦Dᵏ⟧, T] =
 - So R_{≤e} := R_{<e} ×_{[⟦∂Dᵏ⟧, T]} [⟦Dᵏ⟧, T], a pseudo pullback.
 - The bracketing of the entry types, F(w)_g's rebracketing coherences included, is matched up to `inv` coherences by conj.
 - Naturality in W holds up to the `inv` cells β of BREP.
+- *Marked generators.* An `inv` generator is handled by (DES), as above. A `ps`- or gap-marked generator gets one FULL step, R_{≤e} := Full(R_{≤e}; x. e(x) m), since FULL takes any mark (spec §6.8). Point added by "Prove the whole kernel sound".
 - At W ⊗ ⟦Dⁿ⟧ the same induction runs on the cells of the tensor. This is BREP's (higher) clause for R. ∎
 
 Apply Lemma R to D(Cone(Θ; W)[θ]). This is a context of the stated kind, because D sends coherences to coherences (1.1).
@@ -206,6 +207,8 @@ This is not a proof that no derivation exists. A countermodel would have to sati
 
 Since D is a symmetry of everything else (§§1–3), the checker can implement DESC^∘ by dualizing the input, checking DESC and dualizing back. So it costs no new decision procedure.
 
+**Variance.** The ∘-image of a cocartesian fibration is Gepner–Heine's cartesian one, contravariant in base 1-cells only. By straightening it is classified by x ↦ F(x)^∘, a functor S^∘ → Cat_ω followed by ∘, and ∘ ≅ reversal of dimensions ≥ 2 on Cat_ω, so the composite is a functor S^op → Cat_ω (`reviews/kernel-duality-check-2026-12-22.md` F1).
+
 **Soundness.** Sound in Cat_ω.
 - (–)^∘ is an automorphism of Cat_ω.
 - It preserves ⊗ in order.
@@ -235,4 +238,5 @@ Since D is a symmetry of everything else (§§1–3), the checker can implement 
 | Adopt DESC^∘ (spec §9.2, kernel summary §7, kernel sheet, C5⁺ soundness row by duality) | recommended here | to be assigned by the coordinator |
 | Agda: the D-action on the descent data (a finite check that Desc^μ goes to Desc^{μ,∘}), standard 9 | not started | with the adoption |
 | Derivability of DESC₀^∘ from the other rules (if derivable, DESC^∘ is redundant) | open, low value once adopted | this thread |
-| An independent check of this note, in particular Lemma R and §3 item 5 | requested | to be assigned |
+| An independent check of this note | **done**: DESC^∘ sound, no collapse, repairs F1–F3 applied (`reviews/kernel-duality-check-2026-12-22.md`); Lemma R and §3 item 5 read by "Prove the whole kernel sound" (kernel-soundness §40.3, row 52), with the FULL step for marked generators added | — |
+| A reading of §3 items 1–4 (the level-n horn signs, globe swap, marks and images) | not needed for adoption: DESC^∘'s soundness is semantic and the C5⁺ row uses only item 5 | "Check kernel derivations and research answers", to be confirmed |

@@ -6,12 +6,12 @@ Import ListNotations.
 (* BREP at a general cone target Φ = (Θ, θ) (spec 09 §9.3, BREP-form,
    BREP-leg, BREP-intro), as closed heads beside Kernel/Brep.v's Φ = X_i.
 
-   Index of ∀ and of the legs:  d_ctx E ms (d_ctx Θ [] (d_sub θ fs)),
+   Index of ∀ and of the legs:  d_ctx E ms (d_ctx Θ tm (d_sub θ fs)),
    where E is a declaration with q parameters (as in Kernel/Brep.v), Θ a
    closed diagram context, θ a substitution from Θ into E, and fs the
    fillers of Θ's composite boundaries, encoded as a list of
    d_ctx Q [] (d_ty B (d_tm Π ...)) ending in d_nil.
-   Index of Λ: d_ctx P ns (d_ctx E ms (d_ctx Θ [] (d_sub θ (d_sub υ
+   Index of Λ: d_ctx P ns (d_ctx E ms (d_ctx Θ tm (d_sub θ (d_sub υ
    (d_tm W (d_sub c fs)))))), with W item 0 and the cone c a substitution.
 
    Φ(W) over a context D is phi_ext: D followed by the cone's components,
@@ -24,8 +24,10 @@ Import ListNotations.
    Restrictions against the spec, all of which only remove instances: θ sends
    each object of Θ to a sort variable of Δ or to a term free of Δ (the spec
    allows any `lim` object); Θ, the fillers and the cone are former-free
-   (phi_decl); Θ's marks are not read, and the legs and Λ rebuild ∀ with
-   none, so a ∀ whose Θ has marks has no legs. Every rule is a
+   (phi_decl); of Θ's marks only inv on entries of positive dimension is
+   accepted, and any other mark refuses the head (theta_ok, partially lax
+   limits). Λ and Λ on cells ask the given cone, or cell of cones, to be inv
+   at the marked entries. Every rule is a
    Brep.plain_rule, whose last premise is that the result is well formed.
 
    β (BREP-β) is here for every Θ of dimension at most 1, and for higher Θ
@@ -296,56 +298,72 @@ Definition cell_ext fs Θ qs args D := beta_ext_from (t_cell2 fs Θ qs) (len Θ)
 Definition lam_cell_args (θs : list (Tm K)) (W U f g : Tm K) (legs ups : list (Tm K)) : Sub K :=
   subs_of (θs ++ [W; U; f] ++ legs ++ repeat W (length legs) ++ ups ++ [g]).
 
-Definition all_phi E ms Θ θ fsd q (s : Sub K) : Tm K :=
-  former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) s.
-Definition leg_phi E ms Θ θ fsd q j (s : Sub K) : Tm K :=
-  former (phi (mk_phi g_leg 0 q j)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) s.
+Definition all_phi E ms Θ tm θ fsd q (s : Sub K) : Tm K :=
+  former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ tm (d_sub θ fsd))) s.
+Definition leg_phi E ms Θ tm θ fsd q j (s : Sub K) : Tm K :=
+  former (phi (mk_phi g_leg 0 q j)) (d_ctx E ms (d_ctx Θ tm (d_sub θ fsd))) s.
+
+(* Marks on Θ give partially lax limits: the cone component over an entry of
+   Θ marked inv is inv (spec 09 §9.3, `lim` includes lax and partially lax
+   limits). Only inv marks on entries of positive dimension are accepted;
+   theta_ok refuses any other. In a
+   cone context starting at level o, component t is at o + t. *)
+Definition theta_ok (Θ : Ctx K) (tm : marks) : bool :=
+  forallb (fun e => match snd e with
+                    | inv => match lookup Θ (fst e) with Some (arr _ _ _) => true | _ => false end
+                    | _ => false end) tm.
+Definition cone_marks (o : nat) (tm : marks) : marks := map (fun e => (o + fst e, snd e)) tm.
+(* ds ++ ks, and ds itself when ks is empty *)
+Definition marks_then (ds ks : marks) : marks := match ks with [] => ds | _ => ds ++ ks end.
+Definition leg_verdict (tm : marks) (j : nat) : verdict :=
+  if existsb (fun e => Nat.eqb (fst e) j) tm then inv_verdict else no_verdict.
 
 Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
   let q := g_q b in let p := g_p b in let j := g_j b in
   match g_kind b, ix with
-  | g_all, d_ctx E ms (d_ctx Θ _ (d_sub θ fsd)) =>
+  | g_all, d_ctx E ms (d_ctx Θ tm (d_sub θ fsd)) =>
       match read_fillers fsd with
       | Some fs =>
-          if phi_decl q E ms Θ θ fs then
+          if phi_decl q E ms Θ θ fs && theta_ok Θ tm then
             Some (plain_rule q (take q E) (below q ms) star
-                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ (var (len E)) (extend E star)) ms]
+                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ (var (len E)) (extend E star)) (marks_then ms (cone_marks (S (len E)) tm))]
                     no_verdict false)
           else None
       | None => None
       end
-  | g_leg, d_ctx E ms (d_ctx Θ _ (d_sub θ fsd)) =>
+  | g_leg, d_ctx E ms (d_ctx Θ tm (d_sub θ fsd)) =>
       match read_fillers fsd with
       | Some fs =>
-          if phi_decl q E ms Θ θ fs && Nat.ltb j (len Θ) then
-            let U := all_phi E ms Θ θ fsd q (id_sub_n K q) in
-            let legs := upto j (fun j' => leg_phi E ms Θ θ fsd q j' (id_sub_n K (len E))) (len Θ) in
+          if phi_decl q E ms Θ θ fs && theta_ok Θ tm && Nat.ltb j (len Θ) then
+            let U := all_phi E ms Θ tm θ fsd q (id_sub_n K q) in
+            let legs := upto j (fun j' => leg_phi E ms Θ tm θ fsd q j' (id_sub_n K (len E))) (len Θ) in
             let T := subst_ty (cone_entry fs Θ j) (phi_sub Θ θ U legs) in
             Some (plain_rule q E ms T
-                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ U E) ms] no_verdict false)
+                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ U E) (marks_then ms (cone_marks (len E) tm))] (leg_verdict tm j) false)
           else None
       | None => None
       end
-  | g_lam, d_ctx P ns (d_ctx E ms (d_ctx Θ _ (d_sub θ (d_sub v (d_tm W (d_sub c fsd)))))) =>
+  | g_lam, d_ctx P ns (d_ctx E ms (d_ctx Θ tm (d_sub θ (d_sub v (d_tm W (d_sub c fsd)))))) =>
       match read_fillers fsd with
       | Some fs =>
           let D := instantiate P q v E in
           let ds := ns ++ shift_marks p q ms in
           let θ' := compose K θ (model P q v E) in
-          let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) v in
+          let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ tm (d_sub θ fsd))) v in
           let F := phi_ext fs Θ θ' W D in
-          if phi_decl q E ms Θ θ fs && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q
+          if phi_decl q E ms Θ θ fs && theta_ok Θ tm && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q
              && Nat.eqb (sub_len K c) (len Θ) then
             Some (plain_rule p P ns (arr star W U)
                     [has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;
-                     has_ctx F ds; has_sub D ds (sub_of_list (sub_terms c) (id_sub_n K (len D))) F []]
+                     has_ctx F (marks_then ds (cone_marks (len D) tm));
+                     has_sub D ds (sub_of_list (sub_terms c) (id_sub_n K (len D))) F (cone_marks (len D) tm)]
                     no_verdict false)
           else None
       | None => None
       end
   (* Λ on cells. The name's g_j must be len Θ (checked), so that its rank, a
      function of the name, exceeds every leg's (Kernel/BrepPhiFuel.v). *)
-  | g_lam_cell, d_sub qsd (d_ctx P ns (d_ctx E ms (d_ctx Θ _ (d_sub θ (d_sub v (d_tm W (d_tm f (d_tm g (d_sub a fsd))))))))) =>
+  | g_lam_cell, d_sub qsd (d_ctx P ns (d_ctx E ms (d_ctx Θ tm (d_sub θ (d_sub v (d_tm W (d_tm f (d_tm g (d_sub a fsd))))))))) =>
       match read_fillers fsd with
       | Some fs =>
           let qs := sub_terms qsd in
@@ -353,35 +371,35 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
           let D := instantiate P q v E in
           let ds := ns ++ shift_marks p q ms in
           let md := model P q v E in
-          let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) v in
-          let legs := upto n (fun t => leg_phi E ms Θ θ fsd q t md) n in
+          let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ tm (d_sub θ fsd))) v in
+          let legs := upto n (fun t => leg_phi E ms Θ tm θ fsd q t md) n in
           let args := lam_cell_args (sub_terms (compose K θ md)) W U f g legs in
-          if phi_decl q E ms Θ θ fs && low_dim Θ && hi_ok fs Θ qs && pure_sub qsd && t_pure2 fs Θ qs && Nat.eqb p (len P)
+          if phi_decl q E ms Θ θ fs && theta_ok Θ tm && low_dim Θ && hi_ok fs Θ qs && pure_sub qsd && t_pure2 fs Θ qs && Nat.eqb p (len P)
              && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K a) n && Nat.eqb j n then
             Some (plain_rule p P ns (arr (arr star W U) f g)
                     ([has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;
                      has_item P ns 1 (arr star W U) [] false; has_item P ns 2 (arr star W U) [] false]
                      ++ pc_premise fs Θ qs ++
-                     [has_sub D ds (sub_of_list (sub_terms a) (id_sub_n K (len D))) (cell_ext fs Θ qs args D) []])
+                     [has_sub D ds (sub_of_list (sub_terms a) (id_sub_n K (len D))) (cell_ext fs Θ qs args D) (cone_marks (len D) tm)])
                     no_verdict false)
           else None
       | None => None
       end
-  | g_beta, d_sub qsd (d_ctx P ns (d_ctx E ms (d_ctx Θ ms0 (d_sub θ (d_sub v (d_tm W (d_sub c fsd))))))) =>
+  | g_beta, d_sub qsd (d_ctx P ns (d_ctx E ms (d_ctx Θ tm (d_sub θ (d_sub v (d_tm W (d_sub c fsd))))))) =>
       match read_fillers fsd with
       | Some fs =>
           let qs := sub_terms qsd in
-          let ixL := d_ctx P ns (d_ctx E ms (d_ctx Θ ms0 (d_sub θ (d_sub v (d_tm W (d_sub c fsd)))))) in
+          let ixL := d_ctx P ns (d_ctx E ms (d_ctx Θ tm (d_sub θ (d_sub v (d_tm W (d_sub c fsd)))))) in
           let n := len Θ in
           let D := instantiate P q v E in
           let ds := ns ++ shift_marks p q ms in
           let md := model P q v E in
-          let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) v in
+          let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ tm (d_sub θ fsd))) v in
           let L := former (phi (mk_phi g_lam p q 0)) ixL (id_sub_n K p) in
-          let legs := upto (S j) (fun t => leg_phi E ms Θ θ fsd q t md) n in
+          let legs := upto (S j) (fun t => leg_phi E ms Θ tm θ fsd q t md) n in
           let args := beta_args (sub_terms (compose K θ md)) W U L legs (sub_terms c) in
           let βs := upto j (fun t => former (phi (mk_phi g_beta p q t)) ix (id_sub_n K (len D))) n in
-          if phi_decl q E ms Θ θ fs && hi_ok fs Θ qs && pure_sub qsd && t_pure fs Θ qs && Nat.ltb j n && Nat.eqb p (len P)
+          if phi_decl q E ms Θ θ fs && theta_ok Θ tm && hi_ok fs Θ qs && pure_sub qsd && t_pure fs Θ qs && Nat.ltb j n && Nat.eqb p (len P)
              && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K c) n then
             Some (plain_rule p D ds (subst_ty (t_cell fs Θ qs j) (args βs))
                     ([has_ctx P ns; has_tm P ns L (arr star W U) []] ++ pc_premise fs Θ qs ++
@@ -394,7 +412,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
 
 (* ⊤, the limit of the empty diagram over the empty declaration, and the map
    to it from an object W of a parameter context P with marks ns. *)
-Definition top_tm : Tm K := all_phi empty [] empty sub_empty d_nil 0 sub_empty.
+Definition top_tm : Tm K := all_phi empty [] empty [] sub_empty d_nil 0 sub_empty.
 Definition to_top_tm (P : Ctx K) ns (W : Tm K) : Tm K :=
   former (phi (mk_phi g_lam (len P) 0 0))
     (d_ctx P ns (d_ctx empty [] (d_ctx empty [] (d_sub sub_empty (d_sub sub_empty (d_tm W (d_sub sub_empty d_nil)))))))

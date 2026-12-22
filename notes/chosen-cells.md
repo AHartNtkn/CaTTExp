@@ -103,7 +103,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | Rule | Cells it introduces | A second cell with the same boundary | Verdict |
 |---|---|---|---|
 | `C : ⋆^{≤n}` | s_C, ε_C, fill_C; ctr_C at n = −2 | two fillers of one pair; ctr_C ∘ ! and 1_C at n = −2 | joined by the derived (T-fill) one level up. No triangle is needed, because every parallel pair above level n has a filler |
-| (T-init), (O-pd) | trinit_Δ, trpd_Γ | fillers derived another way | the same |
+| (T-init), (T-hom-pt) | trinit_Δ, trhom_C | fillers derived another way | the same |
 
 ## 3. What was found
 

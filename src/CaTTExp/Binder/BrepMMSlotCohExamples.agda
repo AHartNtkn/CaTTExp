@@ -421,7 +421,9 @@ module Cyl where
   hr : Ty
   hr = arr (arr ⋆ e₀ y₁) fcc₁ (cmp e₀ y₀ y₁ fcc₀ e_y)
 
-  -- Its reverse, and a higher coherence: hr ; hr⁻ ⇛ 1.
+  -- Its reverse. (The inverse law hr ; hr⁻ ⇛ 1 is below, CylHi; its
+-- lowest maps agree trivially, so it is also checked at a context,
+-- law-at.)
   hrR : Ty
   hrR = arr (arr ⋆ e₀ y₁) (cmp e₀ y₀ y₁ fcc₀ e_y) fcc₁
 
@@ -474,3 +476,111 @@ cyl :
   pside (ΠC ▸ CylHi.law) ∷              -- the inverse law, one level up
   [] ≡ true ∷ true ∷ true ∷ false ∷ false ∷ false ∷ false ∷ false ∷ false ∷ true ∷ false ∷ true ∷ []
 cyl = refl
+
+------------------------------------------------------------------------
+-- 6b. (HR) for a head, as a 3-cell. The head H over Πb = (x y : ⋆,
+-- f : ⟪x, x⟫ → y, c : ⟪⟫ → x) is associativity across a list object:
+-- (c ; ⟪c, x⟫) ; f ⇒ c ; (⟪c, x⟫ ; f). Over the cylinder (entries as in
+-- §6), with Sₘ : m₁ ⇒ e_y ∘ m₀ the square of a map m (itself an
+-- instance), (HR) for H is the 3-cell
+--   H₁ ; S_{m2}  ⇛  S_{m1} ; (H₀ ▹ e_y).
+-- It is accepted over ΠC, and type-checks at the context ΓC of the same
+-- shape; over ΠC-noC (no s_c) the squares are not instances, and the
+-- 3-cell is refused at the context.
+
+-- f ∘ (c, c), two ways.
+m1 m2 : Tm → Tm → Tm → Tm → Tm
+m1 x y f c = cmp e₀ (lstT (x ∷ x ∷ [])) y (cmp e₀ x (lstT (x ∷ x ∷ [])) c (actT [] [] x (x ∷ []) c)) f
+m2 x y f c = cmp e₀ x y c (cmp x (lstT (x ∷ x ∷ [])) y (actT [] [] x (x ∷ []) c) f)
+
+Πb : Ctx
+Πb = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (lstT (bvar 0 0 ∷ bvar 0 0 ∷ [])) (bvar 0 1) ▸ arr ⋆ e₀ (bvar 0 0)
+
+Hty : Ty
+Hty = arr (arr ⋆ e₀ (bvar 0 1)) (m1 (bvar 0 0) (bvar 0 1) (bvar 0 2) (bvar 0 3)) (m2 (bvar 0 0) (bvar 0 1) (bvar 0 2) (bvar 0 3))
+
+-- Whiskering a 2-cell α : p ⇒ q (P → Q) by k : Q → R.
+wh : Tm → Tm → Tm → Tm → Tm → Tm → Tm → Tm
+wh P Q R p q α k =
+  coh (ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ arr ⋆ (var 0) (var 1) ▸ arr (arr ⋆ (var 0) (var 1)) (var 2) (var 3)
+         ▸ ⋆ ▸ arr ⋆ (var 1) (var 5))
+      (arr (arr ⋆ (var 0) (var 5)) (cmp (var 0) (var 1) (var 5) (var 2) (var 6)) (cmp (var 0) (var 1) (var 5) (var 3) (var 6)))
+      (⟨⟩ ,ₛ P ,ₛ Q ,ₛ p ,ₛ q ,ₛ α ,ₛ R ,ₛ k)
+
+-- The cylinder at v (bvar 0 for the telescope, var for a context).
+module CylP (v : Nat → Tm) where
+  x₀ x₁ y₀ y₁ eₓ e_y f₀ c₀ f₁ c₁ : Tm
+  x₀ = v 0 ; x₁ = v 1 ; y₀ = v 2 ; y₁ = v 3 ; eₓ = v 4 ; e_y = v 5
+  f₀ = v 6 ; c₀ = v 7 ; f₁ = v 8 ; c₁ = v 9
+
+  X00 X10 X11 : Tm
+  X00 = lstT (x₀ ∷ x₀ ∷ []) ; X10 = lstT (x₁ ∷ x₀ ∷ []) ; X11 = lstT (x₁ ∷ x₁ ∷ [])
+
+  ee : Tm
+  ee = cmp X00 X10 X11 (actT [] (x₀ ∷ []) x₁ (x₀ ∷ []) eₓ) (actT (x₁ ∷ []) (x₀ ∷ []) x₁ [] eₓ)
+
+  baseC : Ctx
+  baseC = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ x₀ x₁ ▸ arr ⋆ y₀ y₁
+           ▸ arr ⋆ X00 y₀ ▸ arr ⋆ e₀ x₀ ▸ arr ⋆ X11 y₁ ▸ arr ⋆ e₀ x₁
+
+  sqFc sqCc : Ty
+  sqFc = arr (arr ⋆ X00 y₁) (cmp X00 X11 y₁ ee f₁) (cmp X00 y₀ y₁ f₀ e_y)
+  sqCc = arr (arr ⋆ e₀ x₁) c₁ (cmp e₀ x₀ x₁ c₀ eₓ)
+
+  ctx ctxNoC : Ctx
+  ctx    = baseC ▸[ minv ∷ [] ] sqFc ▸[ minv ∷ [] ] sqCc
+  ctxNoC = baseC ▸[ minv ∷ [] ] sqFc
+
+  -- The two copies of each map, and the square type of a map.
+  a₀ a₁ b₀ b₁ : Tm
+  a₀ = m1 x₀ y₀ f₀ c₀ ; a₁ = m1 x₁ y₁ f₁ c₁
+  b₀ = m2 x₀ y₀ f₀ c₀ ; b₁ = m2 x₁ y₁ f₁ c₁
+
+  e∘ : Tm → Tm
+  e∘ m = cmp e₀ y₀ y₁ m e_y
+
+  sqTy : Tm → Tm → Ty
+  sqTy m₁ m₀ = arr (arr ⋆ e₀ y₁) m₁ (e∘ m₀)
+
+module CB6 = CylP (bvar 0)
+
+-- The heads, with arguments at v, and the (HR) type.
+module HRP (v : Nat → Tm) (tel : Ctx) where
+  open CylP v
+  vS : Nat → Sub
+  vS zero    = ⟨⟩
+  vS (suc n) = vS n ,ₛ v n
+
+  H₀ H₁ Sa Sb : Tm
+  H₀ = slotCohT Πb Hty (⟨⟩ ,ₛ x₀ ,ₛ y₀ ,ₛ f₀ ,ₛ c₀)
+  H₁ = slotCohT Πb Hty (⟨⟩ ,ₛ x₁ ,ₛ y₁ ,ₛ f₁ ,ₛ c₁)
+  Sa = slotCohT tel (CB6.sqTy CB6.a₁ CB6.a₀) (vS 12)
+  Sb = slotCohT tel (CB6.sqTy CB6.b₁ CB6.b₀) (vS 12)
+
+  hrH : Ty
+  hrH = arr (arr (arr ⋆ e₀ y₁) a₁ (e∘ b₀))
+            (vc e₀ y₁ a₁ b₁ (e∘ b₀) H₁ Sb)
+            (vc e₀ y₁ a₁ (e∘ a₀) (e∘ b₀) Sa (wh e₀ y₀ y₁ a₀ b₀ H₀ e_y))
+
+module HB  = HRP (bvar 0) CB6.ctx
+module HBn = HRP (bvar 0) CB6.ctxNoC
+module CV6 = CylP var
+module HV  = HRP var CB6.ctx
+module HVn = HRP var CB6.ctxNoC
+
+hr-head :
+  pside (Πb ▸ Hty) ∷                                 -- H is a head
+  pside (CB6.ctx ▸ CB6.sqTy CB6.a₁ CB6.a₀) ∷          -- the squares of its maps
+  pside (CB6.ctx ▸ CB6.sqTy CB6.b₁ CB6.b₀) ∷
+  pside (CB6.ctx ▸ HB.hrH) ∷                          -- (HR) for H
+  ok (tyOf CV6.ctx (slotCohT CB6.ctx HB.hrH (HV.vS 12))) ∷    -- at a context
+  ok (tyOf CV6.ctxNoC (slotCohT CB6.ctxNoC HBn.hrH (HVn.vS 11))) ∷  -- no s_c: refused
+  [] ≡ true ∷ true ∷ true ∷ true ∷ true ∷ false ∷ []
+hr-head = refl
+
+-- The inverse law of §6 at a context: it type-checks over ΠC, and over
+-- ΠC-noC, where hr is not an instance, it is refused.
+law-at :
+  ok (tyOf CV6.ctx (slotCohT Cyl.ΠC CylHi.law (HV.vS 12))) ∷
+  ok (tyOf CV6.ctxNoC (slotCohT Cyl.ΠC-noC CylHi.law (HVn.vS 11))) ∷ [] ≡ true ∷ false ∷ []
+law-at = refl

@@ -121,9 +121,13 @@ Then:
 
 A *class* is a set of nodes joined by the rules. Occurring in A means occurring as a variable of A, or as an object of a node that A mentions.
 
-Fullness is read on the whole type, not on each lowest map. The comparisons below use the copy-1 objects on one side and the copy-0 objects on the other. Their inverse laws have the same map on both sides. In a discrete device, fullness plays no part in soundness. It only keeps the head from being vacuous in a variable.
+Fullness is read on the whole type, not on each lowest map. The comparisons below use the copy-1 objects on one side and the copy-0 objects on the other. Their inverse laws have the same map on both sides, and they are full through the arguments of the heads they mention.
+
+In a discrete device fullness plays no part in soundness, in this form as in §2.2 and §2.4. It only keeps a head from being vacuous in a variable.
 
 When every cell is between two nodes, §2.4 applies unchanged. The rewriting form is used as soon as some inv 2-cell has a composite boundary. In this form, cells of dimension ≥ 3 are refused for now (see below).
+
+Acceptance is not monotone in Π. Once one composite cell is present, inv cells between nodes are also read as rules. So some configurations that §2.4 refuses are accepted, for example α : f ⇒ g and β : f ⇒ h, which orient to two rules into f. This is sound, because the device is still discrete.
 
 **The instance (HR) needs: the cylinder.** For a bare Π, let Cyl(Π) be:
 - two copies x₀, x₁ of each object and f₀, f₁ of each node;
@@ -135,16 +139,26 @@ Cyl(Π) satisfies (R1)–(R3):
 - Each rule rewrites f₁ with e's at all its inputs to e above f₀, and f₁ is the largest node in the rule.
 - A left side's only proper node subtrees are e's, and no left side is headed by an e.
 
-For each head c : A over Π, the comparison of c at the two ends, whiskered by the e's, is an instance over Cyl(Π). So are its reverse, its inverse laws, and every higher filler between such composites. The lowest-level case is c₁ ∘ ⟪e⟫ ⇒ e ∘ c₀. This is (HR) for every bare head. It is what the marked-gluing translation uses (`conjectures/outbox/homotopy-canonicity-marked-gluing-analysis.md` §5.3, second bullet): "The changing object legs themselves are arbitrary maps. The transformations to which slot functoriality is applied are the invertible squares."
+**(HR) for a head.** A head c : s ⇒ t over a bare Π is a cell of dimension ≥ 2. Write c₀ and c₁ for it with copy-0 and copy-1 arguments, and S_m : m₁ ⇒ e ∘ m₀ for the square of a map m.
+- S_m is itself an instance over Cyl(Π), since m₁ and e ∘ m₀ have equal normal forms.
+- (HR) for c is the cell c₁ ; S_t ⇛ S_s ; (c₀ ▹ e) one dimension up. Its lowest maps are s₁ and e ∘ t₀, which have equal normal forms because ⟦s⟧ = ⟦t⟧. So it is an instance whenever its terms are allowed heads, which they are: squares, the whiskering `coh`, composites, and c₀ and c₁ themselves.
+- The same holds one level up for (HR) at the next dimension, and for reverses and inverse laws.
+
+This is (HR) for every bare head, by this argument. Agda checks it at one head, `nest`-type associativity across a list object (`BrepMMSlotCohExamples` §6b, `hr-head`), both in the telescope and at a context. The lowest case, the squares of maps such as f ∘ (c, c), is checked in §6 and in the kernel. It is what the marked-gluing translation uses (`conjectures/outbox/homotopy-canonicity-marked-gluing-analysis.md` §5.3, second bullet): "The changing object legs themselves are arbitrary maps. The transformations to which slot functoriality is applied are the invertible squares."
 
 **Soundness. Argument level, for review.**
-- *The cylinder.* A map Cyl(Π) → 𝒱 is two node assignments φ₀ and φ₁, maps e_x, and invertible squares. That is, it is an arrow φ₀ → φ₁ of algebras over the free planar ∞-operad O_Π: in ∞-categories every transformation of algebras is strong. So Cyl(Π) with its squares inverted presents the Boardman–Vogt tensor O_Π ⊗ Δ¹, whose algebras are Fun(Δ¹, Alg_{O_Π}).
-  - Its colours are pairs (x, i). Its operations (x⃗, i⃗) → (y, j) are those of O_Π, the discrete set of planar trees, when every iᵢ ≤ j, and there are none otherwise.
-  - So the device is discrete, and its operations are the normal forms the side condition compares. Each rule pushes e's toward the root, and a tree is normal exactly when no f₁ has e's at all its inputs. There is one operation per tree of O_Π and level pattern, so distinct normal forms are distinct operations.
-  - The tensor is with a 1-category, which has only unary operations, so no E₂-type phenomenon arises (Lurie, *Higher Algebra*, §2.2.5).
-- *The general rewriting form.* The presented operad is F_mm(Π) with the oriented cells adjoined as invertible 2-cells. The system is convergent with no critical branchings. Squier's theorem gives a homotopy basis by critical branchings, here for term rewriting (Malbos–Mimram, *Homological computations for term rewriting systems*, FSCD 2016). The higher Kobayashi–Guiraud–Malbos resolution (Guiraud–Malbos, *Higher-dimensional normalisation strategies for acyclicity*, Adv. Math. 2012) is generated by critical n-branchings, and there are none for any n. So the (ω,1)-presentation is acyclic, and each hom is a disjoint union of contractible components indexed by normal forms.
+- *The cylinder.* Let P be the discrete planar operad with colours (x, i), i ∈ {0, 1}, and with operations (x⃗, i⃗) → (y, j) equal to O_Π(x⃗; y) × ∏ₖ Δ¹(iₖ, j). Here O_Π is the free planar operad on Π's nodes, whose operations are planar trees.
+  - The claim to prove is Alg_P(Q) ≃ Fun(Δ¹, Alg_{O_Π}(Q)) for every planar ∞-operad Q.
+    - A morphism in Alg_{O_Π}(Q) has invertible structure squares by definition. Since O_Π is free, such a morphism is determined by its components e_x and one invertible square per node.
+    - P is presented by the nodes f₀, f₁, e_x and the relations f₁ ∘ ⟪e⟫ = e ∘ f₀.
+    - Maps out of Cyl(Π) with its squares inverted are the same data. By Yoneda, Cyl(Π)[s⁻¹] presents P.
+  - This is the statement for planar operads. Higher Algebra's Boardman–Vogt tensor (§2.2.5) is for symmetric ∞-operads, so it is cited only as the analogue. The planar case is what needs checking.
+  - P is discrete, and its operations are the normal forms that the side condition compares. Each rule pushes e's toward the root, and a tree is normal exactly when no f₁ has e's at all its inputs. That gives one normal form per tree of O_Π and level pattern with every iₖ ≤ j, which is P's set of operations.
+- *The general rewriting form.* The presented operad is F_mm(Π) with the oriented cells adjoined as invertible 2-cells. The system is convergent with no critical branchings. Squier's theorem gives a homotopy basis by critical branchings (Malbos–Mimram, *Homological computations for term rewriting systems*, FSCD 2016, for cartesian term rewriting). The higher resolution (Guiraud–Malbos, *Higher-dimensional normalisation strategies for acyclicity*, Adv. Math. 2012, for polygraphs) is generated by critical n-branchings, and there are none for any n.
+  - Our setting is linear, non-symmetric term rewriting, that is, planar operads. Using these results there is an adaptation, not a citation.
+  - With that adaptation, the (ω,1)-presentation is acyclic, and each hom is a disjoint union of contractible components indexed by normal forms.
   - The step from polygraphic acyclicity to discreteness of the ∞-operad's operation spaces is the same step §2.4 takes for inverted pasting contexts. It is the part to check.
-- *The orthogonality condition is essential.* Two squares with one source (ΠC-2 in Agda) give a critical pair with no filler. The two composites to e ∘ f₀ are then distinct points of one component, joined by a loop, and the rule would identify them.
+- *The orthogonality condition is essential.* Two squares with one source (ΠC-2 in Agda) give a critical pair with no filler. The two squares are then two parallel invertible 2-cells, which make a loop in the hom-space, and the rule would identify them.
 
 **What it does not reach yet.**
 - *Cylinders of Π with cells.* For α : g ⇒ h inv in Π, Cyl(Π) has α₀ and α₁ and the squares s_g and s_h. The rules α₁ and s_g overlap at g₁. The critical pair (e ∘ α₀) ∘ s_g ⇛ s_h ∘ ⟪α₁, e⟫ needs a 3-cell entry σ_α, the cylinder's component on α. Without σ_α the device has a loop. The general statement is:
@@ -222,8 +236,9 @@ The side condition is `Binder/SlotCohSide`, generic in the former set. `CaTTExp.
 7. **The rewriting form (§2.5).** At the cylinder of (x y : ⋆, f : ⟪x, x⟫ → y, c : ⟪⟫ → x), these are accepted:
    - the square;
    - the (HR) comparison f₁ ∘ (c₁, c₁) ⇒ e_y ∘ f₀ ∘ (c₀, c₀), and its reverse;
-   - its inverse law one level up;
-   - s_c written the other way round.
+   - its inverse law one level up, which also type-checks at a context and is refused over the context without s_c (`law-at`);
+   - s_c written the other way round;
+   - (§6b) (HR) for a head: the 3-cell H₁ ; S_{m2} ⇛ S_{m1} ; (H₀ ▹ e_y) for associativity across a list object. It is accepted in the telescope and type-checks at a context, and it is refused at the context without s_c (`hr-head`).
 
    These are refused:
    - the context without s_c (different normal forms);

@@ -452,8 +452,9 @@ noOverlap rs = all (λ ik → ok₂ (fst ik) (snd ik)) (pairs (lenL rs))
     ((i ==ℕ k) ∨ not (unif l l′)) ∧ all (λ u → not (unif u l′)) (innerT l)
   ... | _ | _ = false
 
--- Normal forms, innermost first (fuel only bounds the depth; with an
--- LPO-decreasing system, running out refuses).
+-- Normal forms, innermost first. The fuel bounds the depth plus the
+-- chains of successive root rewrites; running out refuses, so it can
+-- only make the check stricter.
 match : Tr → Tr → Maybe (List Tr)
 matchL : List Tr → List Tr → Maybe (List Tr)
 match (wire _)    t           = just (t ∷ [])

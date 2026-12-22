@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- Ledger S59 (notes/dj-over-l.md §16; independent check
 -- notes/reviews/lax-straightening-round2-verification-2026-12-22.md,
--- R2): all-map descent holds over the free directed triangle when
+-- R2): all-map descent holds, on objects, over the free directed triangle when
 -- the comparison is read *mixed* (an arrow of L(I, D²), i.e. a lax
 -- transformation r₀ ⇒ const r₁), and fails when it is read
 -- cartesianly (a natural transformation).  Companion to
@@ -17,7 +17,8 @@
 --     arrow), r₁ a point, and a lax transformation r₀ ⇒ const r₁.
 --     restrict : Dir → Mixed is a bijection (restrict-iso₁, ₂).  It is
 --     a relabelling: the content is that Dir presents the 2-functors
---     S → D² (above) and that the lax transformation is the mixed
+--     S → D² (above; only fun→dir ∘ dir→fun is checked, the other
+--     round trip needs funext on G₁) and that the lax transformation is the mixed
 --     comparison; the paper step is the identification of the pieces.
 --   * Dir ≅ Eight and Cart ≅ Six (explicit bijections with both
 --     round trips), so Mixed has 8 elements and Cart has 6, as counted

@@ -8,7 +8,7 @@
 3. As written it also has only one level, and it is not a lift in (FULL-lift)'s pattern (§2).
 4. Its soundness needs a changed meaning of universal clauses. The interpretation behind Theorem 9.5 does not validate it (§3).
 5. I found no counterexample in the fixed kernel without opaque definitions and without neutral proof-relevant instances (§4). This is a search, not a proof.
-6. The section's remark that no kernel rule has the shape of the fourth answer is wrong: BREP has it. The remark is not needed once opaque definitions are unfolded.
+6. The remark in §9 that no kernel rule has the shape of the fourth answer was wrong, since BREP has it. PR 2151 has corrected it.
 
 ## 1. Marked entries of Π need compared evidence
 
@@ -52,3 +52,15 @@ The BREP example needs a head that treats R[1_B] with exported evidence differen
 | The same loop through a former's action | trivial if the action's reflexivity cells match e; this is (B′), which is open |
 
 So the likeliest place for a remaining counterexample is (B′): specialize a BREP body at a point where a conversion becomes literal, and ask whether the action of the inserted coherence is the identity there. The formers for which (FU) is open in r7 Q2(iii) were not examined.
+
+## 5. The collapse lemma (added after PR 2151)
+
+PR 2151 corrects the remark in finding 6 and adds a *collapse lemma* to §9: if w ≈ w′ by A, U and D₀ and w[σ] = w′[σ] literally, then κ[σ] is joined to the identity. It covers the pure row of §4. **It holds for one coherence κ = coh_{Δ, w → w′}[τ], and loops in the substituted terms do no harm** (argued). The proof should be changed:
+- Unify w and w′ as raw terms over the pasting context Δ, *before* looking at τ and σ. Every literal equality w[τσ] = w′[τσ] factors through the most general unifier m : Δ → Δ′.
+- If Δ′ is a pasting context, then κ[m] is a coherence between two equal words over Δ′. One coherence of T joins it to the identity, and substitution carries that cell to κ[σ]. The terms put in place of the variables of Δ′ play no part, loops included. This answers the note's second "to check".
+- The note says that the collapsed variables go to identities 1_t. In general they go to closed *trees* of identities: 1 ; f and f ; 1 collapse at f := 1, but (1 ; 1) ; f and f ; (1 ; 1) at f := 1 ; 1. The argument is unaffected.
+- *Why Δ′ is a pasting context, for 1-cells and A, U.* A letter of the linear word can only be matched with a subterm that covers the same non-identity letters, so with itself or with a tree of identities. Deleting such letters leaves a linear word. `tools/researcher-checks/collapse-2026-12-22/unify_words.py` confirms this for all pairs of words with up to 3 letters and 5 leaves (29,023 pairs, 1,785 unify).
+
+*Still to do.*
+- The same statement about Δ′ in dimension 2 and above, D₀ included. There a collapsed 2-cell also identifies its two faces, and one must exclude that a single face of an uncollapsed cell becomes an identity, since that would turn Δ′ into a context with a loop.
+- Conversions made of several coherences, with formers between them. A composite can return to the same term without each step collapsing. That case is item 2 of r7 for pure terms, and (B′) for formers, not this lemma.

@@ -119,3 +119,14 @@ Both flags are decidable, by scanning b.
 - Uniqueness of (DES) inverses for user property schemes, which "property clauses need nothing" rests on. Owed, unless a proof is found in the spec or the notes; to cite or prove.
 - The soundness check of this section ("Prove the whole kernel sound", draft PR 2167 already reads this form).
 - A recheck by the second-check reviewer.
+
+### 5.7 If `cylinder-induction.md` (PR 2179) holds: exports become unnecessary for conversion
+
+That note claims, unchecked, that (CYL-ind), with the added clause "ind(A; d; δ′, c) is `inv` when d is", gives (C1)–(C5), (S-conj) and every action along unconditional cylinders. If so:
+- **The action of an opaque o comes from its name.** For a term t over Δ that mentions o, and an unconditional c : δ ⇝ δ′, take A(δ′, c) := (cells t[δ] → t[δ′]) and d := 1. Then t(c) := ind(A; 1; δ′, c). This uses only o's interface, never its body. It agrees with the body's transform b ⊗ P up to a cell, which is itself an instance of ind, since both agree at c = 1.
+- **Conversions need no exports.** Every cylinder that ≈ produces is unconditional (§5.4). So every conversion inside an opaque argument is served by ind at the name. The kcheck prototype should build **no** exports for conversion.
+- **What stays in the interface.** The scan of §5.2 still needs to know that o's body has no C2 form (no gap mark and no bare object atom), since those do not move. That stays as an admission flag, checked once by scanning b. The flag "o acts" becomes this flag. The flag for unconditional evidence (§5.5) is no longer needed, because the cell is now ind, whose evidence is unconditional when c's evidence is.
+- **Where exports remain useful.** Exports are still useful for actions along cylinders that are not unconditional: along hypothesis `inv` variables, along tower-sourced cells, and along non-invertible (lax) cells. ≈ needs none of these. They are a library feature (functoriality of o along arbitrary cells), not part of conversion. If they are wanted, they keep the design of design-decisions §19.
+- **(b) closes.** With (S-conj) derived from ind, conj(1; x) ≅ x is comp, so §5.6's first item and §9's item (b) close.
+
+All of this is conditional on PR 2179's check, and on the soundness check of (CYL-ind) with the extra clause.

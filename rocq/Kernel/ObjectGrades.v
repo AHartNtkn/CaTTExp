@@ -208,9 +208,11 @@ Context (defs : definitions sig).
 Hypothesis separate : forall b ix r, brep_rule brep b ix = Some r -> defs (brep b) = None.
 Hypothesis bodies : scoped_bodies sig defs.
 Hypothesis extra_natural : forall ms t, grades_le (extra ms t) (object_grades h ms (unfold_tm sig defs t)).
-Hypothesis extra_node_natural : forall ms k ix s,
-  grades_le (extra_node k ix (all_args ms s)) (object_grades h ms (unfold_tm sig defs (former k ix s))).
-(* the argument grades only grow under unfolding: args_unfold below *)
+(* The argument grades only grow under unfolding (args_unfold below), so with
+   extra_node_mono only the head and the index are left to compare. *)
+Hypothesis extra_node_free : forall k ix A, extra_node k ix A <> [] -> defs k = None.
+Hypothesis extra_node_natural : forall k ix A,
+  grades_le (extra_node k ix A) (extra_node k (unfold_data sig defs ix) A).
 
 Lemma u_srcs q E js : srcs q E = Some js -> srcs q (unfold_ctx sig defs E) = Some js.
 Proof.
@@ -245,7 +247,12 @@ Proof.
     + destruct t as [x| | |]; try apply grades_nil. intros g here. exists g. split; [lia|].
       unfold object_grades. apply in_app_iff. left. exact here.
     + destruct t as [x|D A s|k|k ix s]; try apply grades_nil. unfold node. apply grades_app_l.
-      { cbn [xnode]. apply extra_node_natural. }
+      { cbn [xnode]. destruct (extra_node k ix (all_args ms s)) as [|g0 gs] eqn:given; [apply grades_nil|].
+        assert (free : defs k = None) by (apply (extra_node_free k ix (all_args ms s)); now rewrite given).
+        rewrite <- given. cbn [unfold_tm]. rewrite free.
+        apply (grades_into _ (xnode ms (former k (unfold_data sig defs ix) (unfold_sub sig defs s)))); [|apply xnode_into].
+        cbn [xnode]. eapply grades_trans; [apply extra_node_natural|].
+        apply extra_node_mono. exact (args_unfold ms s). }
       cbn [mu_node]. destruct (as_brep k) as [b|] eqn:dec; [|apply grades_nil].
       apply (grades_into _ (mu_node ms (unfold_tm sig defs (former k ix s)))); [|apply mu_into].
       pose proof (as_brep_sound k b dec) as ->.

@@ -136,6 +136,12 @@ import CaTTExp.Naturality.Ladder
 import CaTTExp.Naturality.Column
 import CaTTExp.Naturality.Whisker
 import CaTTExp.Naturality.LaxSideExamples
+import CaTTExp.Naturality.GapProbe
+import CaTTExp.RCProc.StrictTop
+import CaTTExp.RCProc.StrictTopExamples
+import CaTTExp.RCProc.FullE
+import CaTTExp.RCProc.SeqVar
+import CaTTExp.RCProc.Spine
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle
@@ -329,7 +335,7 @@ import CaTTExp.Descent.EncodeDecodeDJ
 import CaTTExp.Descent.EffectiveGroupoidQuotient
 import CaTTExp.Descent.FrameUnivalence
 import CaTTExp.Descent.DescTrInterface
-import CaTTExp.Descent.DescTrInterface
+import CaTTExp.Descent.JoinContractible
 import CaTTExp.Binder.MarkExamples
 import CaTTExp.Binder.DesExamples
 import CaTTExp.Binder.CylExamples
@@ -550,5 +556,9 @@ import CaTTExp.Binder.LiftBRegress
 import CaTTExp.Binder.LiftBPresup
 import CaTTExp.Binder.LiftBArgs
 import CaTTExp.Binder.LiftBAmbig
+import CaTTExp.Binder.LiftBUnique
+import CaTTExp.Binder.LiftP
+import CaTTExp.Binder.LiftPChecks
+import CaTTExp.Binder.LiftPExamples
 import CaTTExp.Binder.LiftLoopCancelPure
 import CaTTExp.Binder.LiftLoopCancel

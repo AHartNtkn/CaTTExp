@@ -27,7 +27,7 @@ Judgments: `Γ ⊢`, `Γ ⊢ A`, `Γ ⊢ t : A`, `Δ ⊢ σ : Γ`, `Γ ⊢ps`; t
 - **Head-free.** No head of positive arity and no binder former occurs in Δ or in t →_A u, at any depth; heads may occur in σ (S69).
 - **Device.** 𝔉(Δ), the free Gray-enriched category on Δ: homs are Gray tensors of Steiner complexes, 𝔉(Δ)(aᵢ, aⱼ) = ν(λΘᵢ₊₁ ⊗ … ⊗ λΘⱼ). Interchange is directed across objects and an equation inside each hom ("two-tier L"). Plain CaTT is the same rule with ν(λΔ) in place of 𝔉(Δ).
 - **SC.** *Coherence:* ⟦t⟧ = ⟦u⟧ and Var(t : A) = Var(u : A) = Var(Δ). *Operation:* ⟦t⟧ = ∂⁻τ_Δ and ⟦u⟧ = ∂⁺τ_Δ, with τ_Δ the total cell (Lemma 2.2.1).
-- **Decision.** Symbolic Steiner supports and an exact cover check (`Gray/Fast` ≡ `Gray/Pure`), about n⁶ on n-fold wedges. Rule, checker and strict soundness Agda-checked; the implemented `graySide` uses a stronger coherence clause that derives the same types.
+- **Decision.** Symbolic Steiner supports and an exact cover check (`Gray/Fast` ≡ `Gray/Pure`), about n⁶ on n-fold wedges, proved for the implemented `graySide` only, which uses a stronger coherence clause that derives the same types. Rule, checker and strict soundness Agda-checked for `graySide`. For the variable form above (the integrated kernel's `SupportG.sideG` at `ccV`) the decision is by explicit, exponential supports; the fast form and its equivalence proof are open (ledger S77(t)).
 
 ## 3. Contexts as bases (ch. 4)
 
@@ -62,6 +62,8 @@ The signature is closed to assumptions: users assume things only as context vari
 (BREP-β)     π_σ ∘ Λ_Δ c ≅ c[A/X, σ]                   (BREP-η)      Λ_Δ(π_{X,Δ} ∘ f) ≅ f
 (higher)     Λ on cells via W ⊗ Dᵏ; clauses (C1)–(C4)   (BREP-mark)   at Φ = X_i, the generic model carries Δ's marks
 ```
+(C2) and (C4) are rules at invertible levels and hold for every positive Δ. Read at directed levels, and likewise INIT's derived lax-level clause and INIT-lax, they need the side condition (PW) of §9.3. (PW) says: every operation whose source mentions X is `inv`, or has a `grpd` carrier, or has a right-strong source and target. No rule here needs (PW).
+
 Read in the multimap judgment, the apex may be a list (E1) and Δ may have multimap entries (E2). Instances: Δ empty gives the limit rules of ch. 6 (`lim`, universal cone, `uni` in horn form); Φ = X gives μΔ, from which INIT is derived (Prop. B.1); colim_Γ[γ] := μ(Cocone(Γ; X)[γ]), ⟦Γ⟧ := μ(Δ_Γ), U ⊗ V := μ(X, m : (U, V ▸ X)), A\C := ∀().(e : (A, Φ ▸ C)) (ch. 6, 7, 8).
 
 **FULL.** For Γ ⊢ L : ⋆, a term c(x) over Γ, x : ⊤ → L (a cell, a map or an object term) and a finite list ms of marks: (FULL-form) Full(L; x. c ms) : ⋆ with ι into L; (FULL-mark) c(p) ms for points p : ⊤ → L factoring through ι; (FULL-uni) from h : W → L with c(w ; h) ms over a fresh point w, ⟨h⟩ with invertible ε_h; (higher) ι full on cells; (FULL-η). Sound for every mark with a sound reading; FULL-inv is ms = [inv].
@@ -74,7 +76,7 @@ A cocartesian fibration (CF-L, Gepner–Heine's notion) is a map whose restricti
 
 ## 8. Closed structure (ch. 8)
 
-- The multimap judgment (X₁, …, Xₙ ▸ Z), with planar substitution; a time slot is an input ⟦Dᵏ⟧; one sort of objects, unit ⊤.
+- The multimap judgment (X₁, …, Xₙ ▸ Z), with planar substitution as a term former whose laws are cells (spec §8.1); a time slot is an input ⟦Dᵏ⟧; one sort of objects, unit ⊤.
 - ⊗, I, \, /, \ᵐ, the corollas m, tt, e^ℓ, e^r, e^m, and every row except the probe pair (derived from (a′), below), with its (GB-cut) and (GB-dcut) goals, are BREP read in the multimap judgment (§8.0).
 - What chapter 8 adds beyond BREP: the multimap judgment itself; the `inv` clauses **A1** (I → ⊤) and **C1′** (the gap-marked tensor → A × W); a third `inv` clause **(a′)**, κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) (the right residual by a disk is chapter 6's lax cotensor), from which the probe corolla p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) and the probe-pair row (the mixed cells, where two time slots meet) are derived at every pair of shapes (`notes/chapter8-brep.md` §7.9, argument level, independently checked). Chapter 8 adds no heads; and the gap marks `t mix(P|Q)`, with clauses *declared*, *target (graded)*, *source*, *closure*, *cells* and (MIX-intro).
 - (GB-cut_{ρ,n}) and (GB-dcut_{ρ,k}): the goals are admissible iff a template up to renaming (Lemma GB-dec); the only directed goal is oriented as its hypothesis.

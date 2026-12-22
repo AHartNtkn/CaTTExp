@@ -23,6 +23,9 @@
 -- contractible.
 --
 -- Scope and honesty notes.
+--   * This context satisfies (PW) of spec §9.3 (the source of s is X,
+--     right-strong), under which Theorem L holds; outside (PW) the
+--     pointwise model fails (CaTTExp.HIT.LaxCotensorPW).
 --   * 1-truncated: cells are equalities.
 --     ℕ is the discrete category, so a functor out of it is a family of
 --     objects.  The (∞,ω) theorem and its general proof (the comma model

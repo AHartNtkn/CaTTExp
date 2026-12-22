@@ -1,6 +1,6 @@
 """Randomized check of the factorization lemma for closed binders.
 
-Object: conjectures/outbox/closed-binder-stored-outputs-translation.md, section 2.
+Object: conjectures/answered/closed-binder-stored-outputs-translation-2026-12-22.md, section 2.
 Written independently of the response's script. That script covers one sort and
 one arrow; this one covers telescopes with several sorts and arrows, bodies of
 dimension 1 and 2, nested applications with dependent types, and demanded marks.

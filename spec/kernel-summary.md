@@ -171,10 +171,10 @@ Let Δ be positive, possibly empty. Let Φ = (Θ, θ) be a finite diagram whose 
 (BREP-intro)  Γ, Δ ⊢ c : Φ(W),  W over Γ alone             ⟹  Λ_Δ c : W → ∀Δ.Φ
 (BREP-β)      σ : Δ[A/X]                                   ⟹  β_σ : π_σ ∘ Λ_Δ c ≅ c[A/X, σ]
 (higher)      Λ on cells: W ⊗ Dᵏ in place of W, with prescribed boundary maps and cells into ∀Δ.Φ
-(C1)–(C4)     Λ is natural in W; cone cells are cells of model morphisms; cone cells compose and are unital; each of these in every dimension
+(C2)–(C4)     cone cells are cells of model morphisms; cone cells compose and are unital; each of these in every dimension
 (BREP-mark)   at Φ = X_i: each operation of the generic model carries its mark in Δ, and ∀Δ.X_i → B_i carries the relative `grpd_k` of a sort X_i over B_i
 ```
-Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle.
+Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W, clause (C1), is derived in the same way.
 
 The apex may be a list of objects, and Δ and Θ may have multimap entries (§8). In a multimap entry of Θ, the apex is one consecutive block of inputs and the sorts occur only in the output.
 

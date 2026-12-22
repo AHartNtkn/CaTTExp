@@ -81,6 +81,25 @@ Fixpoint phi_ext_from (fs : fillers) (Θ : Ctx K) (θ' : Sub K) (W : Tm K) (D : 
 
 Definition phi_ext fs Θ θ' W D := phi_ext_from fs Θ θ' W D 0 (len Θ).
 
+(* Θ and the keys of its fillers contain no former, so that unfolding
+   opaque definitions leaves them as they are (the obligation `natural`).
+   This is a restriction: a diagram whose boundaries use (DES) inverses is
+   not accepted yet. *)
+Fixpoint pure_tm (t : Tm K) : bool :=
+  match t with
+  | var _ => true
+  | coh G A s => pure_ctx G && pure_ty A && pure_sub s
+  | _ => false
+  end
+with pure_ty (A : Ty K) : bool :=
+  match A with star => true | arr B t u => pure_ty B && pure_tm t && pure_tm u end
+with pure_ctx (G : Ctx K) : bool :=
+  match G with empty => true | extend G A => pure_ctx G && pure_ty A end
+with pure_sub (s : Sub K) : bool :=
+  match s with sub_empty => true | sub_extend s t => pure_sub s && pure_tm t end.
+
+Definition pure_keys (fs : fillers (K:=K)) := forallb (fun '(Q, B, _) => pure_ctx Q && pure_ty B) fs.
+
 (* θ sends objects of Θ to sorts or to objects free of Δ (spec: lim over Δ). *)
 Fixpoint target_ok q (E : Ctx K) (Θ : Ctx K) (θ : Sub K) : bool :=
   match Θ, θ with
@@ -94,8 +113,8 @@ Fixpoint target_ok q (E : Ctx K) (Θ : Ctx K) (θ : Sub K) : bool :=
   | _, _ => false
   end.
 
-Definition phi_decl q (E : Ctx K) ms (Θ : Ctx K) (θ : Sub K) :=
-  positive q E ms && Nat.eqb (sub_len K θ) (len Θ) && target_ok q E Θ θ.
+Definition phi_decl q (E : Ctx K) ms (Θ : Ctx K) (θ : Sub K) (fs : fillers) :=
+  positive q E ms && Nat.eqb (sub_len K θ) (len Θ) && target_ok q E Θ θ && pure_ctx Θ && pure_keys fs.
 
 Definition all_phi E ms Θ θ fsd q (s : Sub K) : Tm K :=
   former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) s.
@@ -108,7 +127,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
   | g_all, d_ctx E ms (d_ctx Θ _ (d_sub θ fsd)) =>
       match read_fillers fsd with
       | Some fs =>
-          if phi_decl q E ms Θ θ then
+          if phi_decl q E ms Θ θ fs then
             Some (plain_rule q (take q E) (below q ms) star
                     [has_ctx E ms; has_ctx (phi_ext fs Θ θ (var (len E)) (extend E star)) ms]
                     no_verdict false)
@@ -118,7 +137,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
   | g_leg, d_ctx E ms (d_ctx Θ _ (d_sub θ fsd)) =>
       match read_fillers fsd with
       | Some fs =>
-          if phi_decl q E ms Θ θ && Nat.ltb j (len Θ) then
+          if phi_decl q E ms Θ θ fs && Nat.ltb j (len Θ) then
             let U := all_phi E ms Θ θ fsd q (id_sub_n K q) in
             let legs := map (fun j' => leg_phi E ms Θ θ fsd q j' (id_sub_n K (len E))) (seq 0 (len Θ)) in
             Some (plain_rule q E ms (subst_ty (cone_entry fs Θ j) (phi_sub Θ θ U legs))
@@ -134,7 +153,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
           let θ' := compose K θ (model P q v E) in
           let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) v in
           let F := phi_ext fs Θ θ' W D in
-          if phi_decl q E ms Θ θ && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q
+          if phi_decl q E ms Θ θ fs && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q
              && Nat.eqb (sub_len K c) (len Θ) then
             Some (plain_rule p P ns (arr star W U)
                     [has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;

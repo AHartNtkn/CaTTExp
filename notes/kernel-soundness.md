@@ -1356,6 +1356,6 @@ Item (g) of §38.5 is closed, with one repair.
   - Values of the body c on Λⁿ-models extend to a section of the left fibration over glued models with fibre Map(W, F(σ)).
   - M is initial there, so the section is fixed by c[M], with value ν_σ(c) at h_σ.
   - The cubes reduce to simplices because Λⁿ → [n] is a localization whose simplicial faces are end faces.
-  - Cited: Harpaz, *Quasi-unital ∞-categories*, arXiv:1210.0212. The paper's existence is confirmed but it has not been opened.
+  - **Proof corrected (2026-12-22, `reviews/marked-gluing-nu-coherence-second-reading-2026-12-22.md` §§1–2).** The faces used there do not satisfy the simplicial identities (d₀d₁ ≠ d₀d₀). The repair puts M in front of every simplex and uses only faces that insert the end 0. It gives a semi-simplicial map 𝓜_{M/} → 𝓔_{c[M]/} into a trivial fibration, and does not need Harpaz's theorem.
 
 So the response is read in full, relative to (R1)–(R3). For BREP, §36 now uses Lemma C and the section argument. **Still open for the whole kernel:** §38.5 items (a)–(f).

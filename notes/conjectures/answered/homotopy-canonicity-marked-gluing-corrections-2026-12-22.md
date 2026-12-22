@@ -18,7 +18,7 @@ These are project notes on the response files `homotopy-canonicity-marked-gluing
 - Restricting to prescribed ends needs the corrected target condition.
 - Spec §3.7 is corrected: (INV-clock) needs coinductive completeness. The response's relative localisation handles it.
 
-**Second reading of the Reedy rectification (§5.3) and ν's coherence (§6): done** (`../../reviews/marked-gluing-rectification-and-nu-coherence-2026-12-22.md`, PR 1595). Both hold. The rectification needs a repair: strictness only on end faces, with a chosen path to the constant diagram, compatible with faces (Lemma C there), because at a coherence head the pulled-back lift lies over a different term. ν is coherent for composites of any length by a section argument; it cites Harpaz arXiv:1210.0212, not opened.
+**Second reading of the Reedy rectification (§5.3) and ν's coherence (§6): done** (`../../reviews/marked-gluing-rectification-and-nu-coherence-2026-12-22.md`, PR 1595). Both hold. The rectification needs a repair: strictness only on end faces, with a chosen path to the constant diagram, compatible with faces (Lemma C there), because at a coherence head the pulled-back lift lies over a different term. ν is coherent for composites of any length by a section argument. That argument had a gap (a simplicial identity fails for the chosen faces); it is repaired in `../../reviews/marked-gluing-nu-coherence-second-reading-2026-12-22.md` §2, without Harpaz's theorem. The same review confirms the rectification, and Campion's Theorem 3.14 for Part II.
 
 **Not covered, for the kernel** (`kernel-soundness.md` §37.2, §38). The owner is "Prove the whole kernel sound" unless stated otherwise:
 - nested sources (PAR);

@@ -737,3 +737,11 @@ Lemma L's analogue, descent along the Gray cone to the cartesian cone, uses (P-c
 3. c is invertible iff it is invertible as an (n−1)-cell of Hom_{[W, Z]}(F, G). By steps 1–2 that holds iff its images in (a) and (b) are invertible. The image in (a) is (c_w)_w. The image in the factor for ω is a cell of a hom of the same form, one dimension down, whose own components are the mixed cells c ⊗ ω. So the induction hypothesis applies. ∎ (sketch)
 
 *Uses:* Lemma A (in house), and limits detecting invertibility (standard). *Owed:* writing out step 1's identification of the connecting factor in kernel terms. With this, (P-cart) and C2 are in house modulo the cone-collage G-tot (§16.7, H3). *Status:* sketch. Owner: this thread (S59).
+
+**After the check of §16.8 (`reviews/dj-arrow-test-2026-12-22.md`).** Correct at sketch level, with four fixes.
+- **(J1)** The n-cells of [W, Z] are maps Dⁿ ⊗ W → Z, parameter first, since [W, –] is right adjoint to – ⊗ W. That is the transpose (L-inv) uses. Step 1's "W ⊗ Dⁿ" was the other cotensor.
+- **(J2)** Step 1 is Lemma A itself, not its transpose. First reduce W to globes: [W, Z] ≃ lim [Dʲ, Z], homs of a limit are limits, and step 2 detects invertibility. Then Hom_{[Dʲ, Z]}(F, G) is the boundary data pulled back along the connecting factor [Dʲ, Hom_Z(Fs, Gt)]. For j = 1 this is Lemma A (Gepner–Heine Cor. 2.3.24's oplax line). For j ≥ 2, Lemma A's proof goes through unchanged, since ∂^α(σx ⊗ ω) ∋ σx ⊗ ∂^{(−1)^{|x|+1}α} ω flips the ω-boundaries for atoms of any dimension.
+- **(J3)** Step 3 also needs this: the image c̃ in the ω-factor has top mixed cell c ⊗ ω, but the induction hypothesis also asks for its vertex components and its mixed cells with the generators of ∂ω to be invertible. These are whiskerings of c's components and of the c ⊗ ω′, so (i) and (ii) make them invertible.
+- **(J4)** "c invertible iff invertible as an (n−1)-cell of Hom(F, G)" needs n ≥ 2, since a 1-cell is an object of the hom. The base case n = 1 is the square argument. With invertible sides, reduce to a filler with identity sides; the inverse equations are then those for the filler. It is computed directly on Lemma A's pullback.
+
+*Status:* (L-inv) is in house modulo Lemma A for Dʲ, which has the same proof. C2 is in house modulo the cone-collage G-tot (§16.7, H3). Owner: this thread (S59).

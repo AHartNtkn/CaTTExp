@@ -254,7 +254,9 @@ data Ob : Set where
                     -- μΔ: the marks of X in Δ, the parameters, and whether
                     -- Δ has T-init's shape (no cell variables except inv marks
                     -- on operations given by bi-invertibility data; sources from
-                    -- coproducts, finite products and parameters)
+                    -- coproducts, finite products and parameters; above
+                    -- sets, at most one inv operation or only inv
+                    -- operations X -> X, notes/t-init-inv-operations.md)
 
 -- The largest h-level n ≥ 0 whose `trunc n` entails m (t = n + 2), used by
 -- T-init and T-coprod, which conclude `trunc n` only for n ≥ 0.

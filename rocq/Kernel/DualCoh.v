@@ -351,8 +351,10 @@ Qed.
 End CohCase.
 
 (* The transfer theorem for the pasting instance and the dual table, for any
-   table without shaped heads. Left as premises: the index condition (one per
-   former) and the invariance of the marks (Kernel/DualMarks.v). *)
+   table without shaped heads. Left as premises: the index condition (local,
+   one per former) and the invariance of the marks; neither is proved yet
+   (ledger S64 (R-form)). This does not apply to Kernel/Names.v's table,
+   which has (DES) and so has shaped heads. *)
 Section Instance.
 Context (sig : Signature).
 Local Notation K := (constants sig).
@@ -382,8 +384,8 @@ Proof.
   apply hd.
 Qed.
 
-Hypothesis index_args : forall k ix r env,
-  head (rule_of kit) k ix = Some r -> ok_premises sig kit env (parameters r) ix (premises r) ->
+Hypothesis index_args : forall k ix r,
+  head (rule_of kit) k ix = Some r -> Forall (premise_args sig ix) (premises r) ->
   coh_args_data ix /\ coh_args_ty (result r).
 Hypothesis judge_dual : forall w G t A, good sig w -> ok_tm sig kit w G t A ->
   kernel_judge sig dkit (dworld w) (dctx G) (dtm t) = kernel_judge sig kit w G t.
@@ -399,6 +401,14 @@ Proof.
             w G t A d gw).
   intros k ix r env found hs.
   exact (dual_kit_head sig dk (@pcd K) (@pct K) (@pcq K) dk_invol pasting_data_invol kit k ix r
-           (proj1 (index_args k ix r env found hs)) found).
+           (proj1 (index_args k ix r found (ok_premises_args sig kit index_args _ _ _ _ hs))) found).
+Qed.
+
+(* At the starting worlds, where [good] holds. *)
+Corollary kernel_dual_top ms G t A : ok_tm sig kit (top sig ms (len G)) G t A ->
+  ok_tm sig dkit (top sig ms (len G)) (dctx G) (dtm t) (dty A).
+Proof.
+  intros d. pose proof (kernel_dual_tm _ G t A (good_top sig ms (len G)) d) as e.
+  now rewrite dual_top in e.
 Qed.
 End Instance.

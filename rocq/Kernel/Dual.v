@@ -150,10 +150,23 @@ Hypothesis head_dual : forall k ix r env,
   head (rule_of kit) k ix = Some r -> ok_premises sig kit env (parameters r) ix (premises r) ->
   head (rule_of kit') (dk k) (ddata ix) = Some (drule r).
 
-(* Every index at which the premises of a head hold, and the head's result,
-   have their coherences' arguments, so D is an involution on them. *)
-Hypothesis index_args : forall k ix r env,
-  head (rule_of kit) k ix = Some r -> ok_premises sig kit env (parameters r) ix (premises r) ->
+(* What a premise judges has its coherences' arguments. Premise contexts
+   other than [has_ctx]'s, and the target of [has_sub], are not judged by the
+   premise itself, so they are not asked for. *)
+Definition premise_args (ix : Data K) (h : premise K) : Prop :=
+  match h with
+  | has_ctx D _ => coh_args_ctx D
+  | has_ty _ _ A => coh_args_ty A
+  | has_tm _ _ t A _ => coh_args_tm t /\ coh_args_ty A
+  | has_sub _ _ s _ _ => coh_args_sub s
+  | has_item _ _ n A _ _ => coh_args_ty A /\ (forall t, item n ix = Some t -> coh_args_tm t)
+  end.
+
+(* Local, one fact per former: if what the premises judge has its
+   coherences' arguments, so do the index and the result. The global fact
+   (every typed term has them, [ok_tm_args]) is proved below from this. *)
+Hypothesis index_args : forall k ix r,
+  head (rule_of kit) k ix = Some r -> Forall (premise_args ix) (premises r) ->
   coh_args_data ix /\ coh_args_ty (result r).
 
 (* The marks that the kernel finds for a typed term are those of its dual, in
@@ -174,7 +187,8 @@ Qed.
 Fixpoint ok_ctx_args w G (d : ok_ctx sig kit w G) {struct d} : coh_args_ctx G
 with ok_ty_args w G A (d : ok_ty sig kit w G A) {struct d} : coh_args_ty A
 with ok_tm_args w G t A (d : ok_tm sig kit w G t A) {struct d} : coh_args_tm t /\ coh_args_ty A
-with ok_sub_args w G s D ns (d : ok_sub sig kit w G s D ns) {struct d} : coh_args_sub s.
+with ok_sub_args w G s D ns (d : ok_sub sig kit w G s D ns) {struct d} : coh_args_sub s
+with ok_premises_args env p ix hs (d : ok_premises sig kit env p ix hs) {struct d} : Forall (premise_args ix) hs.
 Proof.
   - destruct d as [|G A wf a]; [exact I|]. split; [exact (ok_ctx_args _ _ wf)|exact (ok_ty_args _ _ _ a)].
   - destruct d as [G wf|G A t u dt du]; [exact I|].
@@ -185,10 +199,19 @@ Proof.
       split; [|exact (proj1 (args_subst sig) _ _ hA hs)].
       split; [exact (inhabits past)|]. split; [exact hA|].
       split; [exact (proj2 (Kernel.Substitution.ok_sub_scope sig kit _ _ _ _ _ args))|exact hs].
-    + destruct (index_args k ix r _ found hs) as [hix hr]. pose proof (ok_sub_args _ _ _ _ _ args) as hsub.
+    + destruct (index_args k ix r found (ok_premises_args _ _ _ _ hs)) as [hix hr]. pose proof (ok_sub_args _ _ _ _ _ args) as hsub.
       split; [split; [exact hix|exact hsub]|exact (proj1 (args_subst sig) _ _ hr hsub)].
   - destruct d as [G ns wf marked|G s D t A ns ds dt marked]; [exact I|].
     split; [exact (ok_sub_args _ _ _ _ _ ds)|exact (proj1 (ok_tm_args _ _ _ _ dt))].
+  - destruct d as [p ix|p ix D ns rest a hs|p ix D ns A rest a hs|p ix D ns t A tags rest a marked hs
+                  |p ix D ns s E ks rest a hs|p ix D ns n t A tags lifted rest found a marked hs];
+      [constructor|constructor; [|exact (ok_premises_args _ _ _ _ hs)]..]; cbn [premise_args].
+    + exact (ok_ctx_args _ _ a).
+    + exact (ok_ty_args _ _ _ a).
+    + exact (ok_tm_args _ _ _ _ a).
+    + exact (ok_sub_args _ _ _ _ _ a).
+    + destruct (ok_tm_args _ _ _ _ a) as [ht hA]. split; [exact hA|].
+      intros t' found'. rewrite found in found'. injection found' as <-. exact ht.
 Qed.
 
 

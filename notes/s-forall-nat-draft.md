@@ -99,7 +99,15 @@ Three reviews found the same defect. The first restriction, R1 (cells `inv` by e
 
 The clause-by-clause comparisons are not data. They are derived from refl by (CYL-ind): the `inv` cells between ∃-projections, and at ∀-clauses the comparison of instances, which is (S-∀-nat). So there is no recursion on Q's clauses, no depth bound and no special case for cyclic Q. A bare clause "Z carries R′" is a ∀-clause over the empty telescope.
 
-At each entry marked by a proof-relevant scheme, a cylinder carries such a comparison. Property schemes need none, and being a property is syntactic: a property certificate, with proof-relevant as the default.
+**Which entries need a comparison** (attack on (CYL-ind), PR 2221). At each entry marked by a **user-defined** scheme, a cylinder carries such a comparison. This includes schemes certified as properties. A property certificate may rest only on the intended semantics, and then the gluing has no argument that the evidence at the free end is determined. Without the comparison, ind could give an `inv` that the gluing cannot justify.
+
+Only the built-in schemes need no comparison: Inv, Ps, and the defined Grpd_k and Trunc_n. Their uniqueness is proved, not certified. For a user property scheme the comparison is cheap, because refl and (CYL-ind) supply it whenever the certificate's uniqueness is argued in the gluing.
+
+**Projections at ind evidence.** When A is a judgment of evidence, so that ind(A; d; δ′, c, q⃗) is Q-evidence, its projections and instances are defined to be ind of the projected or instantiated families. This follows (S-proj) at conj evidence (`mark-schemes.md` §9.6).
+- At an ∃-clause i, πᵢ(t; ind(A; d; …)) := ind(Aᵢ; πᵢ(d); …), where Aᵢ is the type of the i-th clause cell over E_δ.
+- At a ∀-clause, inst(ind(A; d; …), δ″) := ind(A_∀; inst(d, δ″); …).
+
+These are definitions of terms, as at (S-coh′) evidence, not equalities. comp gives the cell between them and the base at (δ, 1, refl⃗). Projections are heads only at neutral evidence.
 
 **Second introduction rule, (≈-coh)** [proposed; `reviews/cyl-ind-check-2026-12-22.md` §11, PR 2202]. My earlier guess that conversion needs no such rule was wrong. In the r7 counterexample, a₀ (a composite) and a₁ (an identity) are related by clause (ii), and each carries its own (S-coh′) evidence at an entry marked by a proof-relevant Q. refl and ind give conj(c; cohS(a₀)) as evidence for a₁, but nothing compares that with cohS(a₁), so the r7 case would come back.
 
@@ -152,6 +160,28 @@ A definition o with body b records that b has no C2 form at positions that depen
 ind at o's name gives o's action along every `inv` cylinder without reading b. For a term t that mentions o, t(c) := ind((t[δ] → t[δ′]); 1; δ′, c, q⃗).
 - So conversion needs **no** exports. This was checked on the Paths client by the recheck: transport, unit, src, tgt, D² and functoriality come from 4 inductions in the client's own term, and 0 exports are needed. Only the base points were checked by name, because kcheck has no ind.
 - Exports remain only as a library feature, for actions along lax cells. design-decisions §19 keeps their design for that use.
+
+### 5.8 Plan: (S-coh′) only at 1_u, with transport elsewhere (`cylinder-induction.md` §5, Theorem 9, PR 2218)
+
+*Held: nothing moves into the spec until "Review the conservativity reduction proof" has checked both versions, (≈-coh) and this one.*
+
+**The change.** (S-coh′)'s generic check stays as it is, but it now concludes evidence only at the generic identity 1_u. For a coherence κ : p ⇒ q of the coherence case, its P-evidence is defined as conj along the cylinder from 1_p to κ (sides 1_p and κ, with the unitor as filler) of the evidence at 1_p. Then refl is the only introduction rule for ≈_c, and (≈-coh) becomes a theorem.
+
+**What uses (S-coh′) evidence at coherences other than identities, and what each needs:**
+1. **Spec §3.9, (S-proj).** At (S-coh′) evidence, a projection is defined as the recipe's clause cell, which is a literal coh. After the change, it is the projection at conj evidence, a transported clause cell, as in `mark-schemes.md` §9.6 for proof-relevant schemes. This changes the text of the rule. Terms that used the coh as a literal head now see a term joined to it by an `inv` cell. In the kernel nothing compares terms up to anything but syntax, so this is a change of terms, not of power.
+2. **Inv itself must stay as it is.** The cylinder from 1_p to κ has cells that are `inv` by (COH-inv) and by can (spec §3.3, line 98). If the Inv evidence of a coherence were itself a transport, the definition would be circular. So the change applies to user schemes and Ps only, and (COH-inv) and (OP-inv) stay primitive. `kernel-soundness.md` §46's derivation (cells `inv` "by can, by cert(…) and by (S-coh′)") is checked against this.
+3. **Soundness scope.** Today (S-coh′) evidence is covered by Theorem 9.5, in every model of the unmarked kernel (`mark-schemes.md` §9.1, and Theorem 9.5's step at line 348). After the change it is (S-conj) evidence, so it has (S-conj)'s narrower scope, models where `inv` cylinders are paths. At these cylinders all cells are `inv` by (COH-inv) and can, with no tower, so §46.1's failure in C does not arise. The scope still has to be stated as "C for tower-free cylinders". This is a real cost, and the reviewers should weigh it.
+4. **Agda and Rocq.**
+   - `Gray/MarkSchemes.agda` builds `cohS` at every coherence.
+   - `rocq/Schemes/Tower.v` uses (S-coh′) as a certificate source.
+
+   Both have to be re-encoded, with cohS at 1_u and conj elsewhere. That goes to "Settle the kernel mark judgment" once the change is adopted.
+5. **`chosen-cells.md`, the schemes row.** Projections at two pieces of evidence for one t: under the change, coherence evidence at κ is unique by construction. The row's "not related" becomes "related by ind" for coherence evidence.
+6. **§9 of `conservativity-reduction.md`.** The r7 cases (lines 535–642) use (S-coh′) evidence at a₀, a composite, and at a₁ = 1_d. Under the change, both are transports of the evidence at 1_d, so round 1's comparison is refl plus (CYL-ind). This simplifies those cases rather than breaking them. The collapse lemma concerns conversion cells, not clause cells, so it is unaffected (§5.7).
+7. **Canonicity, §5.3.** "At (S-coh′) evidence, inst is computed" becomes "at conj of evidence at 1_u". That is computed too, so nothing changes.
+8. **spec §3.9, line 327.** There, (S-coh′) does not apply at p = 1_X because a clause cell is former-level. That case is unchanged, since it is already about 1_X.
+
+**Recommendation once both checks are in:** if Theorem 9 holds, take the transport version, because it has fewer rules (refl only) and covers cyclic parameters. Item 2 (Inv stays primitive) and item 3 (narrower scope) are the conditions to state with it. If Theorem 9 fails, keep (≈-coh), and give it the per-level law of `cylinder-induction.md` §5.1.
 
 ### 5.7 Owed
 

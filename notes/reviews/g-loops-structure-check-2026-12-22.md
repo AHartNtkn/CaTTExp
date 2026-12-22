@@ -96,3 +96,32 @@ This is an argument, not the finite search the author asked for. Test 2, an enum
 1. **The scope of (D₀) on higher whiskers.** Does (D₀) rewrite f ∗₀ (θ ∗ⱼ N) to (f ∗₀ θ) ∗ⱼ (f ∗₀ N)? The answer decides between two block forms. Read "whiskering is a separate operation from ∗ₖ", it does not, and blocks u ∗₀ (θ ∗ⱼ N) ∗₀ v are normal, as (NF′) says. But conservativity-reduction §11 describes (D₀) as "lower-dimensional whiskers only … inside whiskers at every dimension", which could be read to include it. If it does, the critical pair (D₀) against a higher whisker is missing from the list, and the normal form pushes u and v inside. Either is confluent. The statement of (D₀) has to fix which one holds.
 2. **Two critical pairs to add:** (ii) against (D₀), at f ∗₀ (coh ∗ₖ b); and (U) for whiskers of identities, f ∗₀ 1 = 1, against (D₀), at f ∗₀ (1 ∗ₖ b). Both join in two steps. The first joins because triviality by (ii) depends only on (Q, B), not on σ.
 3. **Lemma T on (NF′) trees.** Substitution changes more than a unit collapse does. A whisker argument θ ↦ θ₁ ∗ⱼ θ₂ splits one node into two same-side nodes. A θ ↦ 1 deletes a node. Neither touches top leaves, because γ does not substitute top atoms. So Lemma T should align **top leaves together with the composite of the whiskers on their path from the root**, compared modulo (A), not node by node. With that reading it holds.
+
+## 7. Addendum: (Red), `desc-cocone-route-check` §§4.3–4.4 (PR 2395), first reading
+
+**Proposition S and S′.** Both hold.
+- S: G1 is applied to s and p_κ *before* γ, and follow-up §3.1 is applied after.
+- S′: in the script's example, q matches two different unit-interchangers, I(p_{f₂}, 1) and I(p_{f₁}, f₂ ◃ β). Their γ-images are the same instance I(p, 1) up to (U). So the scheme-level trivialisation of (p, θ) at θ = 1, instanced there, serves both, and u_w and u_{w′} agree on them. This is Lemma F's "depends only on head and arguments", read after γ.
+
+**(Red), step 3, at index dimension 2.** It holds.
+- Each move — (a) a whisker in or out of an interchanger, (b) a split of I(p_f, X ∗ Y), (c) a unit interchanger past another factor — is a coherence over its own scheme. That scheme has one variable per occurrence, and the legs are disk variables with variable boundary.
+- Putting units in only for the emptied occurrence keeps the scheme pasting:
+  - a 2-cell θ ↦ 1 removes a top disk;
+  - a whiskering 1-cell k ↦ 1 sits at a free end.
+- So the move is joined there to the comparison made of u's. Everything else (the legs, the other occurrences of a looped variable, the remaining γ) is substituted afterwards, and joins survive substitution.
+- The disk-variable device for passing a collapsed leg p_a is sound for the same reason.
+
+**Consequences for §§2–3 above.**
+- The identity-valued instance of §2 is an instance of (Red) step 3. Its scheme (p_f, α, k) becomes (p_f, α). The device agrees with the direct computation.
+- **The cyclic-index residue of §3 item 5 is closed by the same device.** Separate the occurrences in the move's scheme, collapse only the block occurrence, and substitute the separator's variable afterwards. I had compared at Σ_i[π], where the free leg is present. The right comparison is at the scheme before identification. So (G-U) holds for every finite index in index dimension 2, and the "acyclic" restriction of §4 can be dropped there.
+- **Correction to §1 (Lemma E).** The author is right that Lemma E is too strong. Take a : 1_x → 1_x in a looped index with γ(a) a unit. Then p_a becomes an endo-cell of 1_{p_x}, a scalar made of a leg. What keeps legs from braiding in a (G)-loop is the order of the legs (§4.3 step 1), not Lemma E.
+
+**§4.4, Lemma B.** Given (N), it holds.
+- Steps 3–4 work because (A), (U) and (D₀) keep the inside-out order of a cell's partners at a cut.
+- (N) itself (at most one extra factor per whiskering, directly after its block) is assumed, not derived. With (LF) it is the remaining input in dimension ≥ 3. So is step 3 for the moves with E(A, p_β), whose schemes must stay pasting when units are put in. A 3-cell A ↦ 1 removes a top disk, as above, so I expect it to hold. It is not checked.
+
+**Status.**
+- (G) for cones holds over every diagram and every finite index in index dimension 2, given (LF), HSS on pasting schemes, follow-up §3.1 and G1 at the generic diagram.
+- In dimension ≥ 3 it rests on (N) and on step 3 for E-moves.
+- Tr_n and Cocone transfer as stated there.
+- No pair of terms the surface identifies is known to differ.

@@ -188,9 +188,24 @@ So (N′) is a **convention that can always be met**. Like (LF), it is a rule fo
 
 > **(Unit).** When X is put to a unit, each prefix and suffix factor of Π(h) other than p_X has ends that are ≈.
 
-Then it can be removed by itself. The scheme after the collapse is Cone(Q′; c), with Q′ the wedge Q without the top cell of X. It contains no leg over X, because p_X is not an argument of these factors. So HSS applies, and the removal u is unique. For I(p_f, X) and for E(X, p_β) at cut 1, (Unit) is clear: the exchanges are past an identity. At cuts j ≥ 2 the exchanges are nested, and it has not been checked.
+Then it can be removed by itself. The scheme after the collapse is Cone(Q′; c), with Q′ the wedge Q without the top cell of X. It contains no leg over X, because p_X is not an argument of these factors. So HSS applies, and the removal u is unique. For I(p_f, X) and for E(X, p_β) at cut 1, (Unit) is clear: the exchanges are past an identity. At other cuts, a sketch:
+- X and b share their faces below dimension j. So the types of P(X) and P(b) have the same lower legs, and the only thing X must be moved past is p_b.
+- For dim X = n and j = 1 with n = 4, the move is the naturality of E(A, p_β) along X : A → A′. One end is X followed by E(A′, p_β), the other is E(A, p_β) followed by X.
+- With X a unit, each end is E(A, p_β) with a unit, so the ends are ≈ by (U). The same holds one dimension up each time, since each move is the naturality of the previous one along X.
+- I checked this on n = 3 and n = 4 at j = 1 by writing out the types. For j ≥ 2 it is expected, by the first point.
 
-**So what is left of (Red) in dimension ≥ 3 is:** (Unit) at cuts j ≥ 2, and the induction on faces. (N) is replaced by (N′).
+**So what is left of (Red) in dimension ≥ 3 is:**
+- (Unit) at cuts j ≥ 2, written out;
+- the induction on faces. The whiskers of matched factors are pastings of cone values of faces, and not single cone values. So the induction needs (Red) for such pastings. With (LF) the whiskers of matched factors may simply agree, by Proposition C of `g-loops-lemma-o-2026-12-22.md`. This is the first thing to try.
+
+**Plan for the induction on faces [plan only].** Read P(w) as a sequence of rewrites of (n − 1)-dimensional *states*. It starts at w followed by P of its target and ends at P of its source, and each factor rewrites a part of the state. A whisker of a factor is the rest of the state, so whiskers need no separate matching: they are fixed by the starting state and the factors before them.
+1. The starting states of w and w′ are compared by (Red) for their faces, one dimension down.
+2. After each pair of matched surviving factors, the two states are compared by cells of dimension n − 1. These should again be made of decorated comparisons and of removals u.
+3. For each matched pair, a square is needed between the factor in P(w), the factor in P(w′) and the two comparisons of states. Generically the square exists by HSS, or by G1 where Γ has loops. It has to be shown that after γ it is made of decorated comparisons and removals, by taking it over a scheme with one variable per occurrence, as in step 3 of §4.3.
+
+In dimension 2 the states are paths of 1-cells and legs, and point 3 is step 3 of §4.3.
+
+**(OA)** of that note is the matching step for dimension ≥ 3. It follows from §§4.4 and 4.5 where they hold.
 
 ## 5. The two routes
 

@@ -35,3 +35,27 @@ Steps 2 and 3 of (K2′) after that (assembly, Λ of the fillers, the compatibil
 
 - The prompt's defect is a fidelity error in its drafting: rule 3 was meant to list the kernel's marking rules and missed (INV-fac). The two prompt tests (PRs 1711, 1736) did not catch it. When a prompt states a fragment of the kernel's rules, check the list against spec §3's propagation table clause by clause. Owner: this thread, for its own prompts.
 - (INV-fac) is already in the kernel and the Agda marks judgment. Nothing changes in the rules.
+
+## Follow-up response (2026-12-22, second round)
+
+Filed as `conjectures/answered/lax-cotensor-pushouts-followup-2026-12-22.md`, with `-gluing`, `-suspension`, `-change` and `-2026-12-22-relative-check.py` (re-run: 504 cylinder atoms for j ≤ 12, and 46656 conjugations, all pass). "Check the strict inner interchange proof" checked `-gluing`: it holds, with one step replaced (`reviews/lax-cotensor-pushouts-gluing-check-2026-12-22.md`).
+
+**1. The interchange convention.** The kernel is two-tier L (spec §2, 02-lax-core.md): inside one hom 𝒦(W, Y), composition is ordinary CaTT, and interchange there is an equation of the strict test. Only a crossing over an intermediate object is directed. (K2′) uses exactly this convention, which is also the one the follow-up adopts. Read the four (INV-fac) uses above under it:
+- Uses 1 and 2 (Lemma F step 3, and the boundary cylinders of step 1) act on cells of one hom 𝒦(W, Y). Their mixed cells are ordinary coherences in that hom, `inv` by (COH-inv) and (OP-inv). They need (INV-fac) only if rule 1 is read as Gray inside a hom, which was the prompt's reading.
+- Uses 3 and 4 (the componentwise reading of an `inv` 1-cell into C_Θ Y, and K-4's β cylinder) cross the object C_Θ Y or C_{Θ₀} Y: a cell of 𝒦(W, C_Θ Y) against a leg in 𝒦(C_Θ Y, Y). These are directed Gray cells, and (INV-fac) marks them.
+
+So in the kernel's convention, (K2′) needs (INV-fac) only at crossings. That fits the fragment model, where only use 3 fails. No relative coherence argument in (K2′) relies on directed interchange inside a hom.
+
+**2. Scope of `-gluing` against (K2′).**
+
+| | `-gluing` | (K2′) |
+|---|---|---|
+| Leg Θ₀ → Θ₁ | inclusion of a face-closed part of the basis | inclusion of computads, generators added in dimension order |
+| Leg Θ₀ → Θ₂ | any strict map b, including generators sent to composites or identities (corrected by the check of `-gluing`: the note's disclaimer about a mono sending a generator to a composite is about the leg Θ₀ → Θ₁) | any map of computads (variables to identities lift as coherences, K-2) |
+| Shapes | finite loop-free Steiner bases (needs Campion's coherence) | any finite indexing computad of the kernel |
+| Rules | T + (F) = (INV-fac); free-context coherence (HSS, Lemma T) | T + (INV-fac); Lemma F, the action N, Λ on cells |
+| Collapse (Q2) | covered directly, without the probe | (ISO′) and one Λ of unitors (K-5) |
+
+Neither covers a span where both legs are non-inclusions. Where both apply, they agree. **The more general statement is (K2′)'s:** for finite computads Θ₀ ⊆ Θ₁ and any map Θ₀ → Θ₂, C_{Θ₁ ⊔_{Θ₀} Θ₂} Y ≃ C_{Θ₁} Y ×^ps_{C_{Θ₀} Y} C_{Θ₂} Y in T + (INV-fac). `-gluing` is an independent second proof on loop-free Steiner shapes, by a different method (free-context coherence in place of lid transport). One reservation: (K2′)'s generality beyond loop-free shapes rests on N acting on arbitrary composite boundaries, which is checked at argument level only (`k2-prime-lid-transport-check-2026-12-22.md`).
+
+**New for the bare rules (without (INV-fac)):** `-suspension` builds a marked left inverse for every j, and more generally whenever a shape map into the pushout has a computad section. The existence clause at the pseudo-pullback apex stays open. The kernel does not need this, since it has (INV-fac).

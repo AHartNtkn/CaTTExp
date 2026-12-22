@@ -583,7 +583,7 @@ By `-grid` §4:
 
 The response says that item 7 gives c_Z only when the relevant map is a cocartesian fibration, and that passing gives no such data.
 
-**Lemma (base change along any map) [in-house, sketch, 2026-12-22; not yet checked].** Let Q = Q(X, i) be a pseudo coequaliser in the slice over Y, with t : T → Y. Suppose t sends every 1-cell of T to an invertible cell. Then for every x : Z → Y, the comparison c_Z is an equivalence.
+**Lemma (base change along any map) [in-house, sketch, 2026-12-22; checked 2026-12-22: the proof fails at step 2, `reviews/base-change-any-map-check-2026-12-22.md`].** Let Q = Q(X, i) be a pseudo coequaliser in the slice over Y, with t : T → Y. Suppose t sends every 1-cell of T to an invertible cell. Then for every x : Z → Y, the comparison c_Z is an equivalence.
 
 *Proof.*
 1. Let E := x ↓ t, the comma of x and t. It is (x ↓ Y) ×_Y T. Its projection to T is a cocartesian fibration: x ↓ Y → Y is the free cocartesian fibration on x (DJ_L, spec §9.4, read at the generalised element x : Z → Y in place of a point), and cocartesian fibrations are stable under pullback (DESC-pb).
@@ -612,6 +612,10 @@ The inputs to check in the lemma are three:
 **Round 6, only for what is left.** It waits for the two checks, of the follow-up and of the lemma.
 - If both pass, the lead question is commutation of internal sequential colimits with globe cotensors, Q([Dʲ, X], [Dʲ, i]) ≃ [Dʲ, Q(X, i)], in every interpretation of items 1–7 (with R1 and R2). The alternative is an interpretation where it fails. The high cuts follow it as the second question.
 - If the lemma fails, the coordinator's form applies instead: the two comparisons at every cut.
+
+**In-house, after the lemma failed (2026-12-22).**
+- *What was tried.* Reducing c_Z to groupoidal points with item 4 needs base change along G → T, which is again not a fibration. Factoring Z → T through its free cocartesian fibration Z ↓ T needs base change along the unit Z → Z ↓ T, which is the same problem. Both routes are circular.
+- *Decorated structures satisfy (a) and (b)* (sketch). In M_{≥1}-type structures the class on a sequential colimit is the union of the stage classes, and pullbacks and finite cotensors are componentwise. So a countermodel has to make sequential colimits more than unions of their stages. Round 6 records this.
 
 Whether the same commutation also bears on DESC-tr is not yet checked. Its first researcher round reduced it to van Kampen sequential colimits (spec §9.2, Status).
 

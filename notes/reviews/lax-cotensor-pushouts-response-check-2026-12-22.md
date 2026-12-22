@@ -1,6 +1,6 @@
-# Check of the response to `outbox/lax-cotensor-pushouts.md`, and (K2′) tested against its model
+# Check of the response to `archive/conjectures/answered/lax-cotensor-pushouts-prompt-2026-12-22.md`, and (K2′) tested against its model
 
-*Thread "Check the DJ over L derivation", 2026-12-22, at the coordinator's request. Files: `conjectures/outbox/lax-cotensor-pushouts-analysis.md`, `-marked.md`, `-check.py` (main at 9a1a0a73). I reached §3's answer from the proof's text before reading the owner's view. Argument level. The script was run.*
+*Thread "Check the DJ over L derivation", 2026-12-22, at the coordinator's request. Files: `conjectures/answered/lax-cotensor-pushouts-analysis-2026-12-22.md`, `-marked-2026-12-22.md`, `-check.py` (main at 9a1a0a73). I reached §3's answer from the proof's text before reading the owner's view. Argument level. The script was run.*
 
 ## 0. Verdict
 

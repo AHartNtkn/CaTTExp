@@ -71,7 +71,29 @@ R1 lands first, with no evidence in it. This design is added afterwards.
 - **Only consuming parameters get an evidence argument.** A former gets one only when its head declares a consuming parameter: (DES), πᵢ, or a proof-relevant slot.
 - **No new nodes.** There is no `ev` node and no `evc` node.
 
+## Rocq status
+
+`rocq/Kernel/Evidence.v` defines the derivation-level evidence syntax `Ev`:
+
+- the leaves `e_vmark` and `e_bang`;
+- the forms intro, can, rel, the four (DES) at evidence, conj, clock and cert;
+- substitution by a pair (σ, κ), with the only non-structural clause `e_vmark i m ↦ κ i m`;
+- certificates `Cert`, aligned with a term's tree, where `c_none` means "everything by the judgment".
+
+Inv-intro keeps both inverses s and s′. The spec's dinv(e) is split into its linv and rinv parts. Clock keeps all of its data. Certificate substitution c[σ,κ] is not defined yet.
+
+It proves `ev_sub_assoc` (composition) and `ev_sub_scoped`. Everything else waits for R1b, which turns the judgment's mark list into a world. The statements below are written against R1's names and will be restated on the world.
+
 ## Encoding obligations (owner T1M)
+
+In Rocq form, the targets are:
+- `ok_tm_c w G t A c`: R1's `ok_tm`, where every `satisfies` premise is met at entry i and mark m either by the judgment or by `check_ev w G (σ_i) m (κ i m)`, with κ read from the certificate node;
+- `infer_c fuel w G t c` with
+  - `infer_c_sound : infer_c fuel w G t c = Some A -> ok_tm_c w G t A c`,
+  - `infer_c_complete : ok_tm_c w G t A c -> exists fuel, infer_c fuel w G t c = Some A`,
+  - `infer_c_none : infer_c fuel w G t c_none = infer_kernel fuel w G t`;
+- `ok_tm_c_subst : ok_tm_c w D t A c -> ok_sub_c w′ G (σ, κ) D w -> ok_tm_c w′ G t[σ] A[σ] (c[σ,κ])`;
+- `unfold_c`: for a term over opaque definitions, a certificate for the term gives one for its unfolding, by the same induction as `Definitions.v`.
 
 1. **A checker with certificates.** R1's `infer_kernel` decides typing from the term alone. A term that is well typed only because of an evidence step (a former whose inv premise is met by evidence, or a composite whose inv lift uses it) no longer contains the reason. So the checker takes a separate certificate: the derivation-level evidence for the mark premises.
    - Soundness: whatever it accepts is derivable.

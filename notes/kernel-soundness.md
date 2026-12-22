@@ -852,6 +852,8 @@ Consequences here:
 
 §34.4 item 2. The response's (6) needs a_M : S_P(GM) → G(S_A M). For a cotensor source [A, X] that map runs the wrong way: [P_A, GM] → G[A, M] does not exist in general. For a marked-limit source it needs marks that G does not supply. The fix is to drop K M and use the **glued source itself**.
 
+**[Corrected by the prompt check, 2026-12-22: S′ is defined by recursion on S with Gl's formers, not by the single formula below. For limits and cotensors the comparison is G(S_A M) → S_P GM and the pullback formula is right. For ⊗ and finite colimits it is S_P GM → G(S_A M), so no pullback can be formed there, and S′ is the ⊗ or colimit of the earlier S′ with its map to G(S_A M). The rest of the argument uses only S′ → G(S_A M), accessibility, and the pullback property of T′, and it goes through.]**
+
 **Displayed signature over M.** For a downstairs Δ_A-algebra M and a displayed carrier j : U → GM, set:
 - S′(U) := S_P U ×_{S_P GM} G(S_A M), formed entry by entry. ⊗ uses the ordered pairing m. Colimits use (4). Limits and cotensors use (3) and (2).
 - T′(U) := T_P U ×_{T_P GM} G(T_A M), which is (7).
@@ -919,6 +921,13 @@ Replace G by the *marked* global sections G_m X: the closed syntax of X as a **n
   - (c) the relative constructions of the response, §§2–6, redone there. §§2–4 use only the hom pullbacks, which carry over. §5's companion is already stated with D-comparisons only.
 
 Of these, (a) and (b) are the big steps. Neither is in the literature for the full list of formers.
+
+**Corrections to 35.3 from the prompt check (2026-12-22, thread "Verify coherence for homwise Steiner diagrams").**
+- *Non-saturated is more than is needed.* D is closed under finite inverse data (inv-intro evidence), which is what saturation of complicial sets asks (2-out-of-6). What has to be avoided is *coinductive* completeness. So the ambient can be (∞,ω)-categories that need not be coinductively complete. By Loubaton (arXiv:2207.08504, Thm 3.3.1.7; read through an automated summary, wording to confirm), saturated complicial sets model (∞,ω)-categories and Verity's model non-complete ones.
+- *(INV-clock) is a new condition on the ambient.* It concludes invertibility from an infinite tower, so it need not hold without coinductive completeness. The ambient must be localised to validate it, or the clock must leave D.
+- *Citations.* arXiv:2307.11931 is Loubaton's *Theory and models of (∞,ω)-categories*, not a survey by Ozornova and Rovelli. arXiv:2007.01235 is about the Gray tensor on *saturated* N-complicial sets; the Gray tensor for the non-saturated ones is in Verity (arXiv:math/0604414).
+- *35.1 is right*, with the hypothesis made explicit: the rule set is sound and its derivations are checkable. Decidability of `inv` is not needed.
+- *INIT's lax-level clause* is derived from strong INIT under (PW) (spec §9.3), so it adds no terms and C5⁺ needs no separate argument for it. §34.4 item 3 can be closed.
 
 ### 35.4 Route 0: is C5⁺ for FULL false?
 

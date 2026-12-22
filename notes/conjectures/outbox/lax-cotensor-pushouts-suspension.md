@@ -1,5 +1,7 @@
 # The suspension square reduced to naturality in dimensions one and two
 
+**Convention.** As in `lax-cotensor-pushouts-followup.md`, we use ordinary CaTT in each fixed hom and directed Gray composition across objects. The distinction affects which pastes have structural comparisons.
+
 This note uses the groupoid $G_W$ of **marked** paths modulo marked 2-cells from `lax-cotensor-pushouts-change.md`. In particular, an isomorphism of two maps in this groupoid is an actual term with the judgment required by the question.
 
 ## Result and conventions

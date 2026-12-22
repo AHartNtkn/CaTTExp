@@ -1,5 +1,7 @@
 # An obstruction to naturality confined to a single hom
 
+**Convention.** As in `lax-cotensor-pushouts-followup.md`, we use ordinary CaTT in each fixed hom and directed Gray composition across objects. The distinction affects which pastes have structural comparisons.
+
 This argument uses **full T**, including a nonconstant diagram with a marked 2-generator and unmarked edges. Marks on the index are coherent, as in the pseudo pullback convention. Over a marked index generator the components of a modification must be marked. In particular the image of a cell under the universal cone has this property. We use the prescribed-boundary lifts, not an independent choice of $\eta$.
 
 Write $G_W(X)$ for the following groupoid. Its objects are maps $W\to X$. Its arrows are marked 1-cells of the hom modulo the existence of a marked 2-cell with the given ends. Write $[a]$ for an arrow. Composition is in traversal order, written $a;b$. Use brackets also for arbitrary 1-cells in the larger **category** modulo marked 2-cells. Both quotients are legitimate by whiskering, composition, the inverse destructors and the ordinary hom coherences. An equation in either quotient gives an actual marked 2-cell by pasting. One can cancel in the larger category any arrow represented by a marked cell. A cell with such a representative need not itself have the judgment.

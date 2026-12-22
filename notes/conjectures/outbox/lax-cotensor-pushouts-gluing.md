@@ -1,5 +1,7 @@
 # Gluing with the factor rule alone
 
+**Convention.** As in `lax-cotensor-pushouts-followup.md`, we use ordinary CaTT in each fixed hom and directed Gray composition across objects. The distinction affects which pastes have structural comparisons.
+
 **Claim.** For Q1 with a subcomputad inclusion it suffices to add the positive-factor marking clause to T. In particular this answers Q2 under that clause, for every $j$, without using the probe comparison. There is no inverse introduction hypothesis. This is a conditional positive result for the question about the bare rules.
 
 Use coherent index marks. The extra clause, called (F) here, marks a positive-dimensional operation when each top atom has a marked positive factor. In particular a single positive slot must itself be marked. The soundness argument by globe inversion is in §1 of the marked companion. The mathematical inputs below concern **free contexts only**. In particular we will never have to reflect a semantic equivalence in a hom of T.

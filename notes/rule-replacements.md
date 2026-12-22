@@ -4,7 +4,7 @@
 
 This is the draft of two spec edits. Neither is in the spec yet.
 - **Part A** replaces the mark rule (INV-pt) by a second clause of (FULL-mark). It waits for an independent check.
-- **Part B** replaces the primitive rule (T-hom-pt) by a lemma. It waits for the same check, and for DESC at v = − (spec §9.2, PR 2095).
+- **Part B** replaces the primitive rule (T-hom-pt) by a lemma. It waits for the same check. The last rule it needs, DESC at v = −, is in the kernel (spec §9.2).
 
 Part B uses pointwise detection, in whichever form Part A leaves it. So the two edits can go in separately.
 
@@ -89,7 +89,7 @@ The two forms therefore prove the same marks, up to evidence.
 3. Over V, M(a) ≃ F′|_V × D¹ by the given inverse. DESC₀ for P₁ glues M(a) and F′|_V to a fibration over P₁ ≃ W. So M(a) ≃ N × D¹.
 4. The map F × D¹ → M(a) ≃ N × D¹ followed by the projection to N is constant along D¹. At the end 0 it is an equivalence F ≃ N. At the end 1 it is a, followed by F′ ≃ N. So a has an inverse. ∎
 
-**Lemma D⁻.** The same holds for cartesian fibrations and cartesian cells. It is the image of Lemma D⁺ under D. It uses DESC₀ at v = − for cof and for the pushout P₁. Core, P₁ (a pseudo pushout) and (INV-pt) are fixed by D.
+**Lemma D⁻.** The same holds for cartesian fibrations and cartesian cells. It is the image of Lemma D⁺ under D. It uses DESC₀^− for cof (over ⟦D¹⟧) and for the pushout P₁, which is fully marked, so colim^{μ,−} is colim^μ there. The two levels of gluing used in Lemma F are DESC_{≥1}^− at μ = all, which is derived (spec §9.2). Core, P₁ (a pseudo pushout) and (INV-pt) are fixed by D.
 
 ### B.3 Proof of the lemma
 
@@ -106,7 +106,7 @@ The two forms therefore prove the same marks, up to evidence.
 - *No circle.* (SUB), (FULL), (G-abs) and DESC₀ do not use `trunc`. (DESC-tr), (T-init) and (O-pd) are not used. (O-pd) is derived from this lemma, as before.
 - *One abstraction, not two.* `truncation-from-homs.md` §8.4 uses (G-abs) twice for a general map over a groupoid. Here the section is d.
 
-### B.4 Edits to make when DESC at v = − is in and the check passes
+### B.4 Edits to make when the check passes
 
 1. **Spec §9.1.** In "How the clauses below are read", change "(T-hom-pt) is **primitive**" to "(T-hom-pt) is a lemma (`notes/rule-replacements.md` Part B): detection at Core(C) for each pole, by DESC₀ at both variances". Add it to the list of lemmas. In the list of closure certificates, delete "the one primitive truncation clause is (T-hom-pt)" and say that no truncation clause is primitive. Update the status line and the line in §9.0's table.
 2. **`trhom_C`.** It has the status of `trinit_Δ`: a name for the term of B.3, which the checkers read as a clause until the elaborator builds it. In spec §1.6 and the kernel sheet §5, say so in the row for §9.1.

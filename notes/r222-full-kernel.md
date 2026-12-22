@@ -308,6 +308,25 @@ Condition 3 asks for a marked raw comparison of identity label between any two l
 
 These are what the round-4 prompt asks for in a different form. If they hold, condition 3 follows for the kernel.
 
+**Update (2026-12-22): (N1) without confluence, and the strong form of (H0) [sketch, unchecked].**
+- *Semantic labels instead of a rewriting system.* Define the label of a term as its image in a free Gray-enriched computad. Build it by induction on dimension.
+  - The generators are the variables of the context and the **atoms**.
+  - An atom is a head, destructor or binder application, identified by its head and the labels of its arguments and bodies.
+  - The action cell of a former at a cylinder whose cells all have identity label is sent to the identity on the label of h[ι⁰C].
+  - A pure term goes to its image in the free Gray-enriched category on these generators.
+
+  This is an equivalence by construction, so no confluence is needed. It is a congruence and stable under substitution, because evaluation in a free Gray-enriched category is functorial. It contains A, U and D₀, since whiskering by a 1-cell is a strict functor of homs. It identifies pure expressions on trees with equal 𝔉-image. On the strong-Steiner contexts used for Cone and Desc^μ it agrees with L_G, because the chosen cells have their canonical images there (§4.4). So these labels can replace L_G in conditions 1–3. The rewriting check of (N1) is then needed only for a decision procedure, not for the proof.
+- *The strong form of (H0) for {A, U}.* R222 (`conjectures/answered/semistrict-surface-conservativity-2026-11-24.md`, Response 222) returns a raw inhabitant k of p → q by prescribed-boundary lifting of the surface value. For p ~ q that value is the converted identity, so k has identity image in 𝔉 of the context, with atoms abstracted as variables.
+  - In a free Gray-enriched category on a computad, every cell carries additive, nonnegative generator counts. So a composite or whisker with identity image has only factors with identity image.
+  - Every coherence occurring in k therefore has identity image, hence is `inv` by the coherence mark rule, and k is `inv`.
+  - Its label is the identity: each such coherence instance is identified with an identity by clause (ii) and condition 1, and U removes the identities.
+
+  So (N2) holds for {A, U} in every finite context. For D₀ the same argument applies if the wide {A, U, D₀} construction (`reviews/whisker-distribution-wide-2026-12-22.md`) also returns by prescribed-boundary lifting of the surface value. This is to be checked.
+- *What remains for condition 3.* Steps (N3)–(N5) with these labels:
+  - the actions of DESC, FULL and SUB, from their universal properties;
+  - (F1) and (F2) for changes of Δ;
+  - the check that the naturality cells of (N4), taken at cylinders of identity label, have identity label. They do if the reflexivity substitution sends N's image to an identity, which is the (C2′) statement for coherences.
+
 ## 5. Agda and its review
 
 `src/CaTTExp/Surface/HeadCongruence.agda`, in `Everything.agda`. It type-checks with Agda 2.7.0.1 under the library's `--safe`, about 2 s. An independent reviewer (2026-12-16) found it **honest**: no postulates or pragmas; `no-inhabitant` quantifies over all derivations with the side condition and marks as real parameters; (HF) is the only hypothesis and is satisfied by `hfSide`; the Checks run in the same kernel and certify derivations through the certified checker; the signature is exactly one generic head (`HeadSpec` with `Pure.∅`). Non-blocking points, all fixed: a check that was labelled as B's well-formedness was really the identity's (renamed `id-wf`, B's is `B-ty`); the header now says the conclusion uses the paper step; the instance with fixed `varMark` is no longer described as "every mark judgment"; and the header records that (HF) is a design choice, not forced by soundness.

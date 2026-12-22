@@ -4,6 +4,8 @@
 
 ## 0. Verdict
 
+> **Corrected 2026-12-22** (`desc-lax-index-cell-check-2026-12-22.md`). The claim below that the response holds under all the corrected rules is wrong for former 5. The corrected wording allows any lax cell over an unmarked index cell of dimension ≥ 2, which is unsound. Part III's proof uses pseudo-natural cells there, so the verdict stands with the additional reading (R4′) of that review.
+
 **No gap found, at argument level, for formers 1–8 under the corrected rules.** With the check of Parts I and II, this gives the marked form of canonicity for the prompt's theory T, relative to the inputs those parts use. It does not yet give C5⁺ for the kernel; §6 lists what is between the two.
 
 | Target | Verdict |

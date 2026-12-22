@@ -1,6 +1,6 @@
 # DESC over marked index cells of dimension ≥ 2 (ledger S59 (D), 2026-12-22, T1M)
 
-*Independently checked: PASS WITH FIXES, fixes applied (`reviews/desc-marked-higher-cells-check-2026-12-22.md`).*
+*Independently checked: PASS WITH FIXES, fixes applied (`archive/reviews/desc-marked-higher-cells-check-2026-12-22.md`).*
 
 ## 1. The hole
 

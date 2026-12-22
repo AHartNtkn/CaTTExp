@@ -44,7 +44,7 @@ condition on their higher morphisms. The preceding unrestricted
 square is inadequate as a description of descent data in that
 theory. See [Fibrations, §4.3](https://arxiv.org/html/2607.18418v1#S4.SS3)
 and [Colimits, Theorems 1.8.1–2 and Corollary 1.8.4](https://arxiv.org/html/2608.02592v1#S1.SS8).
-The [repository's right morphism analysis](../answered/lax-straightening-all-functors-2026-12-22.md)
+The [repository's right morphism analysis](../../../conjectures/answered/lax-straightening-all-functors-2026-12-22.md)
 gives the product-square calculation and spells out the off-diagonal
 comparison objects. The counterexample therefore cannot establish
 failure of genuine Gepner–Heine descent.
@@ -196,7 +196,7 @@ from the constant point fibre to the constant $I^\flat$ fibre.
 Its lax edge has values $0,1$, with the comparison given by
 the arrow $0\to1$ of $I^\flat$. Choose the direction as in
 the right-morphism convention in
-[the repository's cone example](../answered/lax-straightening-all-functors-2026-12-22.md).
+[the repository's cone example](../../../conjectures/answered/lax-straightening-all-functors-2026-12-22.md).
 This is allowed in the classifier. Both endpoint transports
 preserve the decorations, and a comparison between the two
 point-fibre functors is an ordinary arrow of $I^\flat$.

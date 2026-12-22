@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- The square of closed bodies (ledger S66(c); researcher answer
 -- notes/conjectures/answered/semistrict-surface-heads-r2-2026-12-22.md,
--- independent check notes/reviews/semistrict-surface-heads-r2-2026-12-22.md).
+-- independent check notes/archive/reviews/semistrict-surface-heads-r2-2026-12-22.md).
 --
 -- A binder B on closed bodies over one bound point has, as its body
 -- action, a free comparison P s t : B s → B t for every pair of bodies.

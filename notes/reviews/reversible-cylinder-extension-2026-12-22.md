@@ -1,6 +1,6 @@
 # Check of `reversible-cylinder-extension` (S64(1a)): answered, withdrawn
 
-2026-12-22, thread "Verify coherence for homwise Steiner diagrams". No earlier independent check was found. **Verdict: do not send.** All four questions follow from published results. The existence proof for disks is a short induction on Fujii–Hoshino–Maehara (FHM, arXiv:2406.13240v2), Theorem 3.2.12. Status: argued at paper level and not formalised. §1 uses only FHM. §§2–4 also use the r5 model structure and `limits-free-soundness.md` §9.1, and have the status of those results. Read independently, holds: `reversible-cylinder-extension-second-reading-2026-12-22.md` (its wording points R1–R4 are applied here).
+2026-12-22, thread "Verify coherence for homwise Steiner diagrams". No earlier independent check was found. **Verdict: do not send.** All four questions follow from published results. The existence proof for disks is a short induction on Fujii–Hoshino–Maehara (FHM, arXiv:2406.13240v2), Theorem 3.2.12. Status: argued at paper level and not formalised. §1 uses only FHM. §§2–4 also use the r5 model structure and `limits-free-soundness.md` §9.1, and have the status of those results. Read independently, holds: `archive/reviews/reversible-cylinder-extension-second-reading-2026-12-22.md` (its wording points R1–R4 are applied here).
 
 ## 1. Disks: existence (Questions 1 and 4)
 

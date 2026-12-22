@@ -1,7 +1,7 @@
 """
 Checks toward RC(3) on the full cylinder of a finite chain
 x0 -> x1 -> ... -> xk  (round-5 answer,
-notes/conjectures/answered/naturality-arbitrary-depth-r5-2026-11-18.md, §§1-2),
+notes/archive/conjectures/answered/naturality-arbitrary-depth-r5-2026-11-18.md, §§1-2),
 for k = 3.
 
     x_i-, x_i+, v_i : x_i- -> x_i+            (i = 0..k)

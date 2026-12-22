@@ -9,7 +9,7 @@
 -- closed signature. Var(t : A) = FV(t) ∪ FV(A) (Syntax.fvTmTy), and
 -- Reach is the face order of Gray.DownAgree, so every entry of every
 -- tuple of ↓supp(t : A) is a variable of t : A. This is the "⇒" half of
--- single-hom conservativity (notes/conjectures/single-hom-conservativity.md);
+-- single-hom conservativity (notes/archive/conjectures/single-hom-conservativity.md);
 -- it holds in any number of homs.
 --
 -- Two steps:

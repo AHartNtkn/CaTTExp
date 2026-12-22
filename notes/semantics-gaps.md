@@ -53,7 +53,7 @@ The table already shows the first gap: **P's intended model (ω-categories with 
 
 **What is open.**
 - (S3) Which notion is the intended semantics of CaTT over ωCat, and of L. Partly answered (§2): CaTT's weak equivalences rule out the raw inductive nerve, so the target is coinductive, or inductive with coinductive markings. The limit and Yoneda results we cite (Loubaton) are for the inductive one, so using them needs the marked version or a transfer.
-- (S4) Whether the results the notes rely on hold in the chosen notion. For finite free shapes and their Gray products, yes in both (§2). `free-infinity-gray-of-pasting-diagrams.md` is solved in Cat^f_ω and transferred to Cat_n (its "Literature status"). The oriented-limits question (`conjectures/oriented-lax-limits.md`, B8) should state which notion it uses.
+- (S4) Whether the results the notes rely on hold in the chosen notion. For finite free shapes and their Gray products, yes in both (§2). `archive/conjectures/free-infinity-gray-of-pasting-diagrams.md` is solved in Cat^f_ω and transferred to Cat_n (its "Literature status"). The oriented-limits question (`conjectures/oriented-lax-limits.md`, B8) should state which notion it uses.
 
 ## 4. Is ωCat itself a model?
 

@@ -114,6 +114,14 @@ Because indices are closed, none of these has to commute with substitution, whic
 
 **Chapter 8.** Multimaps are ordinary terms, maps ⟪L⟫ → Z, where ⟪S₁ … S_k⟫ is a head on objects and a singleton list is never formed. So neither a second judgment nor a new type former is needed. Planar substitution and (SLOT-coh) are heads. The gap marks mix(P|Q) are a new kind of mark that carries positions. How the right residual is encoded waits for "Settle chapter 8's multimap judgment", which is choosing between two forms.
 
+**Bracketed lists (R8, decided 2026-12-22 by "Settle chapter 8's multimap judgment", after `reviews/rocq-multimap-heads-honesty-2026-12-22.md` point 1).** ⟪P, Q⟫ is an object, so ⟪A, ⟪P, Q⟫⟫ can be formed. Substituting the identity of ⟪P, Q⟫ flattens it to ⟪A, P, Q⟫, and nothing yet gives the converse.
+
+*Decision:* ⟪U, V⟫ **is** the kernel's tensor. Spec §8's derived U ⊗ V := μ(X, m : (U, V ▸ X)) is ⟪U, V⟫ itself, with m its identity. It is one object, not a second notion. Its row, the converse ⟪A, P, Q⟫ → Z ⇒ ⟪A, ⟪P, Q⟫⟫ → Z, is BREP's λ at that declaration, and it arrives with part R2.
+
+*Why not forbid bracketing?* A head cannot inspect its arguments, so forbidding would need a new sort, and the design rules out new type formers. Bracketing is also sound now: the model reads ⟪L⟫ as the Gray tensor ⊗L, and then ⟪A, ⟪P, Q⟫⟫ ≃ ⟪A, P, Q⟫. Until R2, the only cost is a missing converse.
+
+*Spec reading:* §8.1's "lists are never bracketed" is about the input lists of the multimap judgment. In the encoding, ⟪A, ⟪P, Q⟫⟫ → Z is a multimap with two inputs, A and the object P ⊗ Q, so §8.1 still holds.
+
 ## 7. What the reader is asked to attack
 
 1. Is a rule of kernel-summary §5–7 not expressible as a `rule_of` record?

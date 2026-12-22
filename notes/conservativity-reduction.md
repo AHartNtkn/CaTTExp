@@ -435,6 +435,38 @@ So (MIX) reduces to (MIX-glue) at general indices and to (MIX-body). Both are op
 
 (I2) and repairs (c)/(d) continue in parallel, since they bear on (E)'s "everywhere".
 
+**(FU) for FULL and SUB at changes of their parameters (2026-12-22) [argued, unchecked; asked of r7 Q2 (iii)].** This follows the check of `kernel-soundness.md` §42 (PR 1917 §3), which found FULL's (FU) correct only at fixed L and c, and SUB's only at levels 0–1.
+
+*Step 1: the premise transfers along `inv` cells.* Let e : h ⇒ h′ be an `inv` cell between maps W → L, and suppose c(w ; h) ms over Γ, w : ⊤ → W.
+- w ▹ e : w ; h ⇒ w ; h′ is `inv` by (INV-fac). It is a cylinder on the one variable x of c's context Γ, x : ⊤ → L, with the identity on Γ.
+- c is built from formers. By its action along that cylinder (item 6 of r7's §4, argued at supplied changes, and this change is supplied), there is an `inv` cylinder c̃[w ▹ e] : c(w ; h) ⇝ c(w ; h′).
+- Every m ∈ ms moves along it. For `inv` and `ps`, by conjugation evidence. For a property scheme, by (S-conj). For an object mark, the datum is carried by the action on the object c(−) and the cylinder's `inv` comparison. For a gap mark, by its conj form.
+- So c(w ; h′) ms holds by evidence. This is the "premise invariance along `inv` paths" that the check asked for, in place of invariance under ≈. *It needs c's action.* If c applies an opaque definition to x, there is none. Then the premise transfers only along changes that are constant on o's arguments, as in r7 §4 item 8. The question is then whether FULL at such a c is still conservative, which is O3 of `kernel-soundness.md` §42 (owned there).
+
+*Step 2: Full at a change of L and c.* Let a : L ≃ L′ be an equivalence (`inv` maps both ways with `inv` comparisons), and c ⇝ c′ a body cylinder over the change of x along a, that is, an `inv` cylinder between c(x) and c′(x ; a) over Γ, x : ⊤ → L.
+- *Forward map.* F := ⟨ι ; a⟩ : Full(L; c) → Full(L′; c′). Its premise is c′(w ; ι ; a) ms. It comes from c(w ; ι) ms (FULL-mark) moved along the body cylinder at x := w ; ι, by Step 1's mark transport.
+- *Backward map.* G := ⟨ι′ ; a⁻⟩, in the same way with the inverse cylinder.
+- *Composites.* ι ∘ (G ∘ F) ≅ ι ; a ; a⁻ ≅ ι, by the two ε cells and a's comparison. The composite is `inv`, so (FULL-lift) at k = 1 lifts it to G ∘ F ⇒ 1, and (LIFT-inv) makes the lift `inv`. The same holds for F ∘ G.
+- *Coherence (C3)–(C5).* Each cell is a lift through ι of a cell that the action of the change on L provides. Two lifts with the same projection are joined by (FULL-lift) one level up, with its `inv` comparison. So the relative filling argument of the r6 analysis §7.1 applies to the pair (lift, comparison), and all higher cells follow.
+- *(FU).* An output over the change consists of F, the triangle ι′ ∘ F ≅ ι ; a, and their higher data. Any two are joined by lifting the composite of their triangles. That is (FULL-lift) at k = 1, and at k + 1 for their joins. This gives (FU) at changes of L and c, given Step 1.
+
+*SUB, levels ≥ 2.* By Proposition H (`groupoid-core.md` §2.2, checked with fixes), every higher lift of SUB whose premise is β `inv` reduces to (SUB-cons). An output comparison over an `inv` change is always `inv`, so injectivity at levels ≥ 2 is (SUB-cons) at the comparison cell, with its `inv` mark, and one level up. Changes of L and π: π is a finite profile, compared literally, since ≈ does not act on it. L changes as for FULL. The premises "h ∘ α ms_j" transfer along a ⊗ the generic cells by conjugation. For ms_j = inv this is evidence. *For a profile entry other than `inv` this needs the mark to be replete under conjugation, which the check flagged.* Every SUB profile in the kernel has entries in {∅, inv} (spec §6.9), so the condition holds.
+
+*What is left of (FU) for these two formers:* only Step 1's dependence on c's action, which reduces to the action of the formers inside c (item 6), and the opaque case O3.
+
+**(G) over looped indices: a reduction (2026-12-22) [argued, unchecked].** (G) asks whether the generator-by-generator comparison of two ≈-related presentations of an index is well defined up to contractible choice, when the index Γ has loops or identity-boundary cells.
+
+*Make every choice at the pasting level.* The chosen terms of Cone, Tr_n and Desc^μ are indexed by accepted pairs (Q, B), Q a pasting context, and enter the shape over Γ only by the substitution Cone(γ). So the comparisons can be chosen in the same way, once per pair of ≈-related heads (Q, B) ≈ (Q, B′), as a decorated path between Π(Q, B) and Π(Q, B′) in V_∞(Cone(Q; c)). Order the choices by the dimension of c₀, and choose each relative to the already chosen paths on P(∂c₀).
+- *The choice is contractible.* Cone(Q; c) is homwise strong Steiner, with an acyclic endpoint graph and face tables equal to atom tables (Theorem HSS, §4). So H → U𝔉 is a weak equivalence there, and so is H → UV_∞ (follow-up §1, conditional on the D₀ input). Hence V_∞ → 𝔉 is a weak equivalence on Cone(Q; c), and 𝔉 has discrete cores. The two Π's have the same 𝔉-image, so the space of paths between them, relative to the chosen face paths, is contractible (follow-up §3.1, relative version (4)).
+- *Gluing is then automatic.* Substitution carries decorations on the nose (follow-up §3.1). A generator of the shape over Γ is either a variable p_v, whose change is the transport of a free generator with one free end (contractible), or a substitution instance of a pasting-level choice. Two generators that share a face get, on that face, the substitution image of one pasting-level choice. The closure of a compound face in Γ is never used. This removes the gap of the 2026-12-22 correction above, which compared at the closure.
+
+*What this proves, and what it does not.* Let p be the change produced by the shape's action and q a word conversion between the same two values.
+- **Upstairs case.** Suppose the ≈-steps that relate the two values are substitution instances of ≈-steps between terms over Cone(Q; c). Then p and q form a loop already over Cone(Q; c). Its image in 𝔉 is constant, 𝔉 has discrete cores there, and V_∞ → 𝔉 is an equivalence, so the loop is null upstairs. The null-homotopy is carried by substitution. **So (G) holds in this case, for every index Γ, looped or not.**
+- **Downstairs case (open).** The values can also become ≈-related only after substitution. For example, an identity boundary in Γ lets a (U) step apply that has no counterpart over Q. Then p and q form a loop only over Γ. Its 𝔉-image is still constant, but V_∞(D) over a looped D need not have discrete cores: the braid ℓ (r6 §3 item 5) is a loop of exactly this kind, a loop only after identity boundaries are substituted. Nothing above rules out such a loop being ℓ.
+- *A test case to decide it.* Find pasting-level heads (Q, B), (Q, B′) with B ≈ B′ only after a substitution γ that sends some cell to an identity, and compute the loop p · q⁻¹ in the S² model of ℓ. If it is the Hopf element for some admissible choice of the Π's, (G) fails for that choice, and Q1 with "every admissible choice" fails artificially, so the choices would need a constraint. If it is null for every such pair, (G) holds.
+
+So (G) reduces to the **downstairs case**. That is r7 Q2 (iv), now narrowed. The first test case to compute is the cone over Θ = (x, f : x → x) with the head coh_{D², (f ; 1) → f} at f := 1_x.
+
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
 
 **10.1 S62 under strictness that is always on: re-check the elaborated term, or trust a proved theorem?**

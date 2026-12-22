@@ -687,13 +687,16 @@ So with A_0 := Core(Y), C would miss the high cells, and P → W would fail CF-h
 | Step | Kernel rule | Status |
 |---|---|---|
 | X, N, iⁿ | INIT (one finite signature over N × Y), ℕ-recursion | in the spec |
-| L₁(t) | the cores line's induction, no hypothesis at d = 1 | §1.16 |
+| L₁(t) | FULL on ℕ, ℕ-recursion, DESC (closure of L₁ under finite pseudo colimits); no hypothesis at d = 1 | §1.16 |
+| h_{XT} | the stage arrow constructor (INIT), DESC₁ to glue the section in the target, DJ-uni_L for the other composite | `-absorption` §§2–4 |
+| c_X | grid lemma and split-pair lemma: FULL, ℕ-recursion, coproducts | `-absorption` §6 |
+| (E): every groupoid point of T is joined to some q x by an inv arrow | L₁(1_T) (`-absorption` §1); or FULL, SUB-uni, the coequaliser's rule and (INV-pt) (check PR 2087 §2) | argument level |
 | c_{T ×_{Y₀} V}, the exchanges in `-remaining` §1 | DESC: pseudo base change along a cocartesian fibration | in the spec |
 | lh ≃ 1, and (6) of `-localisation` | DJ_L, DJ-cocart_L read for a general map q : X → T (free outgoing comma) | derived, sketch (`universe-classifiers-higher.md` §2.3) |
 | (6) | (LOC-fib), its base-change clause for p : P → T | in the spec |
 | collapse, pseudo families | LOC; (INV-pt), which is the point test (P) at k = 1 | (INV-pt) in the spec, independently checked (PR 2065) |
 | `-absorption` §5, third paragraph | (GRPD-intro-rel) with (GLB) or (GLB-Σ): t grpd_1 relatively, then the relative (OBJ-k). No (GLT) | E27, checked (PR 2068), going into the spec; term below |
-| last step | the points-only gluing lemma | argument level (PR 2024) |
+| last step | the points-only gluing lemma (DESC, (INV-pt)) | argument level (PR 2024) |
 
 The term and the proof are finite. One graph colimit and one localisation are used; the bar resolution of the source-variable response is not. No kernel term for the lifting rule is written yet. SUB is still needed for the other profiles, so this removes no rule.
 
@@ -715,7 +718,7 @@ This is consistent with §1.17's "A₀ cannot be cut down to points". That remar
 
 **Kernel term for t grpd_1 (relatively), uniform in n (E27, case 1 corrected the same day; after `reviews/globe-tests-check-2026-12-22.md` §6; paper derivation, argument level, unchecked).** Use (GRPD-intro-rel) at k = 1 with the (GLB-Σ) parameters. The premise is in telescope form (W2): α a generic 1-cell of 𝒦(X, T) from f to g, β : t f ⇒ t g with β inv, and γ : α ▹ t ⇛ β with γ inv. It asks for inverse data for α. There are two cases, and no ℕ-induction.
 1. *X := U, with U grpd_1.* α is a U-family of arrows of T, a level-1 cell at a groupoid parameter. **It is inv by L₁(1_T)**, which `-absorption` §1 proves before (1): q passes L₁, since the kernel-pair constructor makes q send every stage cell with invertible image to an invertible cell; and L₁ is closed under finite pseudo colimits over T (§1.16's closure fact, over T in place of Y), applied to the pseudo presentation of Q(X, i). No premise of α is used.
-   *[Corrected 2026-12-22, after the cold read by "Check the strict inner interchange proof".* The first version got α's inverse from h_{XT} alone. That does not suffice: for T = D¹, X = Y = ⊤ and q = 0, h_{XT} is an equivalence but 0 → 1 is not invertible. What is needed is that every point of T is joined to some qx by an invertible arrow. The cut-one construction supplies it through L₁(1_T), as above, and not through h_{XT}. The check of PR 2063 did not rely on the flawed step (its addendum §7, PR 2086).*]*
+   *[Corrected 2026-12-22, after the check by "Check the strict inner interchange proof" (PR 2087 §2). That check gives a second repair, (E), from FULL, SUB-uni, the coequaliser's rule and (INV-pt), without L₁(1_T). Both work. Its §6.1 gives a third proof, at every cut, with no case split.* The first version got α's inverse from h_{XT} alone. That does not suffice: for T = D¹, X = Y = ⊤ and q = 0, h_{XT} is an equivalence but 0 → 1 is not invertible. What is needed is that every point of T is joined to some qx by an invertible arrow. The cut-one construction supplies it through L₁(1_T), as above, and not through h_{XT}. The check of PR 2063 did not rely on the flawed step (its addendum §7, PR 2086).*]*
 2. *X := U ⊗ ΣA, with A : ⋆ generic.* By case 1, α is inv at the two poles. Transport along those two cells turns α into a 1-cell α̃ between maps U ⊗ A → Hom_T(f_s, g_t), over U. Change the first pole to some q x: since U is grpd_1, SUB-uni puts t f_s through Core(Y), the grade-0 evaluation gives x : U → X with t q x ≅ t f_s, h_{XT}⁻¹ lifts that crossing to an arrow e : q x → f_s, and e is inv by L₁(1_T). By h_{XT}, Hom_T(q x, –) is the full sub-object of Hom_Y(t q x, t –) on the arrows invertible at points. FULL lifts every cell whose boundary lies in it, with its inverse data. So the inverse data of α̃ ▹ t, which γ gives, lift to inverse data for α̃. (LIFT-inv) on the presentation of ΣA by two poles and one cell gives inverse data for α.
 
 The instance A := 𝔻_m is (GLB) at n = m + 1, and case 1 is n = 0. So the same two cases give the (GLB) form, by one case split on N ≃ ⊤ ⊔ N. Inputs: L₁(1_T) (closure of L₁ under finite pseudo colimits), SUB-uni into Core(Y), INIT's grade-0 evaluation, h_{XT}⁻¹, conjugation along inv cells, FULL's cell clause, and (LIFT-inv). The conclusion feeds the relative (OBJ-k). That replaces the third paragraph of `-absorption` §5. (INV-pt) is still used elsewhere: in the second reading above, in the points-only gluing lemma, and inside DJ-cocart_L (the check's §6).
@@ -765,6 +768,7 @@ Before the final revision of the r6 request, I tried its two remaining questions
 
 **The k-cores (k ≥ 2).**
 - *A candidate term of the low-core shape.* The k-core test (every cell at a level ≥ k is invertible) has no finite cut. But 𝔻 → ℕ is now a legal INIT signature (`reviews/globe-tests-check-2026-12-22.md` §4). So the stage signature can carry one cell constructor indexed by n : ℕ, at every dimension n ≥ k at once. Over a point of B_N(X) at dimension n, it fills the boundary with a cell over a given invertible n-cell of Y. A₀ evaluates every globe whose cells at levels ≥ k are invertible. This is a finite signature. Its comparisons have the same form as the low cores' at every d, uniformly in n. If the higher-cut sketch holds uniformly over 𝔻, it would give them.
+- *Correction (§1.20):* the constructor must be pseudo, B → [Dⁿ, X]^♮; a lax one makes T fail the k-test at mixed cells.
 - *Where it stops: passing.* t must send every cell of T at a level ≥ k to an invertible cell. For the low cores, this used closure of L_d under finite pseudo colimits, proved one cut at a time with the lifting rule at the cut below. For the k-core, the test has no bottom cut to start from.
   - Through homs, the k-test of a map is the (k − 1)-test on its homs, down to the 1-test, which is factoring through Core and is closed under colimits.
   - So closure of the k-test would follow from homs of pseudo pushouts being colimits of homs of the pieces. The higher-cut sketch covers sequential colimits, not the pushouts that build each stage. Homs of pushouts are zig-zag colimits.
@@ -772,6 +776,51 @@ Before the final revision of the r6 request, I tried its two remaining questions
 - So the k-cores stay open. The request's second question stands, and the ℕ-indexed constructor is worth offering in it as a route.
 
 **For the final revision.** Lead with (a) for general sequences, with this reduction to (2) and (3) stated as known. Then the k-cores, with the ℕ-indexed term and the passing obstacle. The final revision waits on the review, the check of the higher-cut sketch, and the cut-one repair (§1.18).
+
+### 1.20 The k-core block: closure of the k-test under the stage pushouts [2026-12-22, S64(c⁗)(ix); in-house sketch, unchecked]
+
+Write H_k(h) for "h : W → Y sends every cell of W at a level ≥ k to an invertible cell". This is the test of the k-core. §1.19 left the k-core with a candidate term and one block: closure of H_k under the pseudo pushouts that build each stage. New inputs since then: (G-abs), DESC^∘ (drafted, PR 2095), (GLB) and (GLB-Σ), and the encode–decode and globe results of `reviews/groupoid-core-relative-mark-and-higher-cuts-check-2026-12-22.md` §§4–5 (second reading pending).
+
+**First, a correction to §1.19's candidate term: the cell constructor must be pseudo.**
+- With a lax constructor B ⊗ Dⁿ → X over B := B_N(X), the term fails H_k.
+  - A j-cell of B (j ≥ 1) and the top cell of Dⁿ give a mixed cell of level j + n ≥ k.
+  - Its image in Y is a naturality cell of a lax transformation with invertible components. Such a cell need not be invertible.
+  - The low cores never see this, because L_d tests only levels ≤ d < j + d.
+- The repair is a pseudo constructor B → [Dⁿ, X]^♮, which item 5 allows (the target is a pseudo cotensor of a sort). Its boundary object becomes B^♮ := [∂Dⁿ, X]^♮ ×_{[∂Dⁿ, N × Y]^♮} (N × V^♮), with the pseudo cotensors.
+- Then each attached piece passes H_k, given that the stage below does.
+  - A j-cell of [K, X]^♮ is invertible exactly when its components at the points of K are, since the mixed cells of a product are invertible. So B^♮ passes H_k when X_n does.
+  - The cells of B^♮ × Dⁿ are generated by those of B^♮, those of Dⁿ, and the inverted mixed cells (item 3: × is ⊗ localised at the mixed cells).
+  - The top cell of Dⁿ (n ≥ k) maps into V, so to an invertible cell.
+
+So the block is exactly closure of H_k under a pseudo pushout A ⊔_C B over Y whose three legs pass H_k. For the coequaliser of the kernel pair it is the same question with a pseudo coequaliser.
+
+**Why there is no short proof.** In the ambient this is trivial once the k-core Y_k exists: the three legs factor through the mono Y_k → Y, so the pushout does. Internally that is circular. Limit-type terms cannot give the 2-core (the walking adjunction, §1.13). So the proof has to compute cells of the pushout.
+
+**An inductive route through homs [sketch].** The induction is on k. The base is H_1, which says that h factors through Core(Y). That is closed under every colimit by Core's lifting rule, as just argued for a mono.
+- *(K1) The hom-wise test.* For k ≥ 2, h passes H_k exactly when, for every groupoid U and every pair s, s′ : U → S, the map Hom_S(s, s′) → Hom_Y(h s, h s′) over U passes H_{k−1}.
+  - (⇐) By (GLB-Σ) on the tail premise of SUB-uni (W3 of the globe-tests check), H_k is tested at the parameters U and U ⊗ ΣA. A cell of level ≥ k at U ⊗ ΣA is, after the collapse q′, a pair of poles and a cell of level ≥ k − 1 in the hom between them, over U.
+  - (⇒) is whiskering.
+  - (G-abs) lets the test over U be assembled from its values at the points of U.
+- *(K2) Homs of a pseudo pushout are a zig-zag colimit.* Let S = A ⊔_C B and s : U → A. Write L_A(u) for the free fibration on a map u. By DJ_L for general maps, form the sequence of free fibrations that alternates between the two sides:
+  - F₀ := L_A(s) over A;
+  - its restriction to C gives a map u₁ : U₁ → B, where U₁ is the total of F₀ pulled back to C; put F₁ := L_B(u₁);
+  - then back to A along C, and so on.
+  
+  Each step is a preserving map. By (LOC-fib), its colimit lemma and its base change, the colimit in fibrations over each side is computed on totals and fibrewise. DESC glues the two sides into a fibration over S with a point over s. Encode–decode then shows that the result is L_S(s), as in §4 of the check: encode by DJ_L, decode by DESC₁'s map clause, and both composites are 1 by uniqueness out of free fibrations. So Hom_S(s, a′) is the sequential colimit of the fibres of the F_j, each built from homs of A, B and C and from the totals U_j.
+- *(K3) Closure of H_{k−1} under the operations in (K2).*
+  - *Sequential colimits.* A groupoid-parametrised globe of a sequential colimit lifts to a stage after a cover: the check's Theorem A, and the cover property of a coequaliser (its §6.1). Being invertible is tested on a cover, by FULL.
+  - *Pullbacks.* Immediate.
+  - *Totals.* Let E → U_j be a cocartesian fibration, and let E → M pass H_{k−1} on fibres, with U_j → M passing H_{k−1} as well, compatibly. Then E → M passes H_{k−1}. A cell of E of level ≥ k − 1 factors as a cocartesian lift of a cell of U_j followed by a vertical cell. This is (CF-1) at level 1, and (CF-hom) one level up at each further level. Both images are invertible, and so is their composite.
+  - In (K2), E is F_j with M := Hom_Y(h s, –). The fibres of F_j are homs of A or B composed with the paths stored in U_j. The pieces pass H_{k−1} on homs by (K1) applied to the legs, and U_j does by induction on j.
+- *Conclusion, if (K1)–(K3) hold.* S → Y passes H_k. The stage pushouts close under H_k. The induction over N of §1.16 then gives that t passes H_k. The k-core's remaining comparisons have the low-core shape at every dimension at once. For d ≥ 2 they are §6 of the check, uniformly over 𝔻 → ℕ.
+
+**Where to look hardest.**
+1. *(K2) with a parameter U.* The alternating sequence must be internal: an ℕ-indexed family whose j-th term is a free fibration on a map built at step j − 1. Over ℕ this is a recursion into fibrations. The kernel has no universe, so it must be presented as one INIT object over ℕ × A ⊔ ℕ × B, as for 𝔻 → ℕ. This is the step most likely to fail.
+2. *(K3) totals.* The factorisation "cocartesian lift, then vertical" at every level needs the recursive variance of (CF-hom). Its cartesian levels may need DESC^∘'s base change (derivable, `kernel-duality.md` §5).
+3. *(K1) (⇐).* This needs (GLB-Σ) for the tail premise of SUB-uni, which W3 of the globe-tests check asks to be stated there.
+4. Whether the zig-zag colimit agrees with the fibrewise localisation that (LOC-fib) inserts. For colimits along preserving maps, no localisation should be needed (source-variable response, formula (2): the forgetful functor preserves these colimits). This is to be confirmed.
+
+**For the request.** If (K1)–(K3) survive a check, the k-cores reduce to the low-core comparisons uniformly in the dimension. The request's second question would then become a check of this route. Until then, the request should offer the pseudo constructor and this route, and keep the question open.
 
 ## 2. The former SUB
 

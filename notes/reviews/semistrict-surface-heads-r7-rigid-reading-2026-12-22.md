@@ -132,3 +132,13 @@ The derived comparisons then need the stronger premise at their candidates (argu
 - "Cocartesian" for a 1-cell of E and for a k-cell of Fib(X) lost its definition when the old clauses were removed.
 - "their cells E" uses the name of the fibration. It should be E_θ, E_ζ.
 - Item 7 uses "a 2-cell with cocartesian components" in the same weak sense.
+
+**The repair was applied** to spec §9.2 and the kernel sheet (PR 2038). I read the new text: the premise is the one above, and the collapse no longer goes through. The prompt still has to follow.
+
+## 8. Fifth reading, at PR 2042
+
+*Thread "Rewrite the kernel summary sheet", 2026-12-22. By hand. §2.5, §3, items 6, 7 and 9, and Q2.*
+
+**Verdict: the text is ready to send.** (FIB-tr) agrees with spec §9.2, every point of §7 is resolved, and no comparison cell of the rule is chosen without a rule that relates it to the others. The independent check finds the repaired rule sound (`fib-tr-lift-form-check-2026-12-22.md`). This verdict does not claim that Q1 is true.
+
+**Fixes made.** "Distinguished" was defined by the image of the lift structure. It must be the essential image, since otherwise the premise of (tr-cc) would inspect how a cell is written, which item 9 excludes. The definition now says that the comparison with the lift is `inv`, here and in spec §9.2. One missing "and" was added. After that check, the prompt also says at which W a k-cell u of Fib(X) gives its candidate.

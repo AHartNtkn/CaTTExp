@@ -3,8 +3,8 @@
 -- 𝕊₀, under the kernel's mark judgment on binder syntax
 -- (CaTTExp.Gray.MarksBG) with FULL-mark as its term hook:
 --
---  * fullLaws : BinderLaws for FULL's whole interface (Full, ι, intro,
---    ε, ε⁻, η, η⁻ on maps and cells, the inverse laws, mk): side,
+--  * fullLaws : BinderLaws for FULL's whole interface (Full, ι, intro
+--    and ε on maps and cells, the lift and its comparison E, mk): side,
 --    args and res commute with locally closed substitutions
 --    (CaTTExp.Binder.FullLaws) and res is scoped where the telescope
 --    is (CaTTExp.Binder.FullScope);
@@ -57,16 +57,12 @@ private
 ==F-refl : ∀ k → T (k ==F k)
 ==F-refl k = ==ℕ-refl (fcode k)
 
--- ε, ε⁻, η, η⁻ and the inverse laws are inv (head-mark clause).
+-- ε and E are inv, and the lift at its premise variant y ≥ 1 (whose
+-- premise is α inv; LIFT-inv): the head-mark clause.
 invF : FKind → Nat → Bool
-invF kEps  _ = true
-invF kEpsI _ = true
-invF kEta  _ = true
-invF kEtaI _ = true
-invF kEpsL _ = true
-invF kEpsR _ = true
-invF kEtaL _ = true
-invF kEtaR _ = true
+invF kEps   _ = true
+invF kLift  y = not (y ==ℕ 0)
+invF kLiftE _ = true
 invF _     _ = false
 
 module FC = FullConstruction K FKind _==K_ ==K-sound _==F_ ==F-sound (λ k → k) top? (λ _ → false) invF

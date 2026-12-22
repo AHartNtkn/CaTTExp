@@ -1,5 +1,7 @@
 # Conservativity of semistrict conversion over a Gray-enriched type theory with binders
 
+> *Changed since the previous version of this text:* one mark rule, (INV-pt), is added to the rules of §1.2. §3 now says that ≈ reads no mark, and Q1 now covers T extended by any further *pure* mark rule (defined in §3). Nothing else changed.
+
 The question is whether one type theory T for weak ω-categories, given in full in §§1–2, stays conservative when it gains a conversion rule along associativity, unit and whisker-distribution laws (§3). §4 lists what is known, and §5 describes a reduction and the steps it leaves. §6 has the questions, and §7 says what counts as an answer.
 
 *Terminology.* A **former** is any term former of §2 other than variables and coherences. A term is **former-free** if no former occurs in it. The **level** of a cell into an object C is its dimension as a cell of maps into C: a map is level 0, a cell between maps level 1, and so on. Its **hom-dimension** is its dimension minus one.
@@ -58,7 +60,10 @@ A declared variable may carry marks, and a substitution must preserve them: x[σ
 (INV⇒PS)    t inv,  hd(t) ≥ 1                                                ⟹  t ps
 (OBJ-k)     t has 0-target C,  C grpd_k,  hd(t) ≥ k                          ⟹  t inv
 (OBJ-seg)   some p < m with Σ_{p<h≤m} dₕ ≥ k and the 0-target of xₘ[γ] grpd_k  ⟹  g[γ] inv
+(INV-pt)    α : f ⇒ g a k-cell between maps W → Z, k ≥ 1, with W, Z, α not mentioning w;
+            α ps;   Γ, w : ⊤ → W ⊢ (w ; α) inv                             ⟹  α inv
 ```
+- (INV-pt) adds no term: a pseudo cell between maps is `inv` when it is `inv` at a generic point. The decision procedure does not apply it at W = ⊤, and does not meet its `ps` premise through (INV⇒PS) on the same α.
 - Every comparison cell of a former in §2 is `inv`.
 
 **Evidence.** `t inv` is not closed under giving explicit inverse data, since then it would not be decidable. *Evidence* covers that case. It is a finite tree, checked structurally:
@@ -228,14 +233,15 @@ These data have one finite block of entries per dimension.
 (FIB-tr)   (E, p, …) : Fib(X),   c : c₀ ⇒ c₁ a 2-cell between maps B → X (a lax cell, any B)
            ⟹  tr_c : c₀*E → c₁*E,  a map over B,  and
                λ_c : pr₀ ⇒ pr₁ ∘ tr_c,  a 2-cell between maps c₀*E → E over c ▹ π
-(tr-mark)  the components of λ_c at points are cocartesian
+(tr-mark)  λ_c is distinguished: its components at points are cocartesian, and its naturality cells at the cells of c₀*E
+           are distinguished in E's CF-hom tower, at the variance of their level
 (tr-lift)  s : W → c₀*E,  T : W → c₁*E over B;  write R_{s,T}(v) := (pr₁ ▹ v) ∘ (λ_c ▹ s), which takes
            cells v : tr_c ∘ s ⇒ T over B to 2-cells pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s).
            θ such a 2-cell                         ⟹  θ̄ : tr_c ∘ s ⇒ T over B,   E_θ : R_{s,T}(θ̄) ≅ θ
            v, v′ parallel k-cells,  ζ : R v → R v′  ⟹  ζ̄ : v → v′,   E_ζ : R ζ̄ ≅ ζ
-(tr-cc)    θ with cocartesian components at points  ⟹  θ̄ inv
+(tr-cc)    θ distinguished (in the sense of (tr-mark))  ⟹  θ̄ inv
 ```
-pr₀ : c₀*E → E and pr₁ : c₁*E → E are the pullback projections, and π : c₀*E → B. tr_c, λ_c, the lifts and their cells E are operation symbols. No comparison cell is chosen separately. Pseudo cells (via ℓ^♮), base change along B′ → B and along X → X′, identities and composites of lax cells, and k-cells of Fib(X) all give candidate 2-cells with cocartesian components. Their lifts, invertible by (tr-cc), are the comparisons, and any two lifts of one 2-cell are joined by the higher lifts. Semantically, tr_c is the third component of c*E as a fibration over B ⊗ ⟦D¹⟧, which is a triple (E₀, E₁, a map E₀ → E₁ over B).
+pr₀ : c₀*E → E and pr₁ : c₁*E → E are the pullback projections, and π : c₀*E → B. A k-cell of E is *distinguished* if it is in the essential image of the lift structure at its level: (CF-1) for k = 1, and level k − 1 of (CF-hom) for k ≥ 2. That is, its comparison with the lift of its image, given by ε^♮ or its dual, is `inv`. The distinguished 1-cells of E are also called *cocartesian*. A k-cell u of Fib(X) is *cocartesian* if its components preserve distinguished cells at every level. tr_c, λ_c, the lifts and their cells E_θ, E_ζ are operation symbols. No comparison cell is chosen separately. Pseudo cells (via ℓ^♮), base change along B′ → B and along X → X′, and identities and composites of lax cells all give distinguished candidate 2-cells. So does u ▹ λ_c for a cocartesian k-cell u of Fib(X), read as a 2-cell at W := c₀*E ⊗ ⟦D^{k−1}⟧; for another u it is a candidate whose lift need not be invertible. Their lifts are the comparisons, invertible by (tr-cc) at distinguished candidates, and any two lifts of one 2-cell are joined by the higher lifts. Pointwise cocartesian components would not be enough for (tr-cc): at c = 1 over ⊤, a 2-cell with identity components and any naturality cell α would make α invertible. Semantically, tr_c is the third component of c*E as a fibration over B ⊗ ⟦D¹⟧, which is a triple (E₀, E₁, a map E₀ → E₁ over B).
 
 **Descent data.** Γ is a finite context with boundary terms built from variables and coherences, μ is a marking of some of its variables of positive dimension, γ is a diagram over Γ, and S := colim^μ_Γ[γ], lax along the unmarked variables. Desc^μ(Γ; γ) is computed from Γ. It has:
 1. For each object variable x, a fibration p_x : E_x → γ(x) with the data of Fib(γ(x)).
@@ -298,6 +304,8 @@ Write **T** for CaTT_G with the marks of §1.2 and the formers of §2.
 
 Congruence includes binder bodies (if c ≈ c′ over Γ, Δ, then Λ_Δ c ≈ Λ_Δ c′) and the context parameters of a binder (Δ, Θ, Γ), compared entry by entry with the same variables and marks and ≈-related types. Interchange is not in ≈: two words that differ by an interchange are not related, even though their images in 𝔉 agree.
 
+No clause of ≈ reads a mark. (i) compares words, and (ii) holds for every accepted coherence whose type is a pair of words, whatever the marks of σ. A mark rule such as (INV-pt) therefore adds no ≈-generator. The same holds for any **pure mark rule**: a rule whose conclusion is a mark for a property scheme, and which adds no term. Its premises must not compare how terms are written, and it must be sound in the interpretation of item 10. Such a rule adds no ≈-generator either. It only adds derivations of marks, which enlarges the set of substitutions typed in T_≈, and ≈ already quantifies over all of these. Evidence for `inv` is evidence for a property scheme, so it converts by congruence.
+
 **Rigid formers.** Two kinds of former have no coherent action in their arguments, and are called *rigid*. Two applications of a rigid former are ≈ only if their arguments, evidence included, are identical. The rigid formers are:
 - opaque definitions: o[σ] ≈ o[σ′] only if σ and σ′ are identical;
 - *neutral eliminations of proof-relevant schemes:* an instance inst(e, δ) of a universal clause, and a projection π(t; e), when e is neutral (§1.2) and the scheme concerned is not a property scheme. For π(t; e) this is the scheme that e is evidence for, and for inst(e, δ) it is the scheme R that the clause concludes. So e, δ and t are compared literally.
@@ -334,7 +342,7 @@ All results here are unpublished unless cited.
 
 6. **Actions of the formers at supplied changes (argued).** Every former of §2 except planar substitution has a coherent invertible cylinder action, (C1)–(C5), along *supplied* changes: changes given with a comparison of each boundary over the preceding changes and the transport of each variable. The actions are built from the lifting rules by relative filling of the pair (lift, comparison). For DES, BREP at a change of θ, FULL, SUB and DESC this is written out. For BREP at a change of Δ, (C1), (C2′) and the comparison for composites are written out, and (C3)–(C5) in all dimensions are not. For planar substitution and its coherences, cylinders of multimaps have not been defined.
 
-7. **Fibre uniqueness (argued).** (FU) holds for DES (contractible inverse data), for (FIB-tr) (a change of c, E or B moves λ_c to a 2-cell with cocartesian components over the new cell, whose lift by (tr-lift) is the comparison, invertible by (tr-cc) and unique up to the higher lifts), for BREP at a change of θ (transport of cones is essentially bijective), for BREP's legs and cone cells (from Λ and η), for FULL and SUB, also at changes of L, of the body c and of the profile, provided c has an action along a change of its point variable (lifts one level apart; for SUB at every level, by (SUB-cons) applied to the two projections of the pseudo pullback Sub ×_L Sub), for DESC₀ and DESC_{k+1} (restriction is essentially bijective along cocartesian cells), and for the truncation fillers. For the formers listed in Q2 (iii) it is not known.
+7. **Fibre uniqueness (argued).** (FU) holds for DES (contractible inverse data), for (FIB-tr) (a change of c, E or B moves λ_c to a distinguished 2-cell over the new cell, whose lift by (tr-lift) is the comparison, invertible by (tr-cc) and unique up to the higher lifts), for BREP at a change of θ (transport of cones is essentially bijective), for BREP's legs and cone cells (from Λ and η), for FULL and SUB, also at changes of L, of the body c and of the profile, provided c has an action along a change of its point variable (lifts one level apart; for SUB at every level, by (SUB-cons) applied to the two projections of the pseudo pullback Sub ×_L Sub), for DESC₀ and DESC_{k+1} (restriction is essentially bijective along cocartesian cells), and for the truncation fillers. For the formers listed in Q2 (iii) it is not known.
 
 8. **Bodies, reduced to (FU) and one compatibility (argued).** Let c be a body over Γ, Δ built from variables, pure coherences and applications of formers with (FU). A *decorated* change of presentation of a computed telescope (one that comes with a path in V_∞ to the identity, item 2) and a word conversion inside c give two paths p, q between the values of c at the two presentations. Both lie in the image of one contractible space: the space of choices of the formers' arguments and changes, an iterated fibre product of contractible fibres, times the space of decorations of item 2. That does not yet make p and q homotopic relative to their ends, because their lifts to that space can have different ends over the same values. They are homotopic, with all higher joins, if the lifts of the ends agree or a comparison between them is supplied. That is the case if the reflexivity cells (C2′) of the formers' actions are compatible with e : HD → UV_∞D. Changes must be constant on the arguments of rigid applications, which have no action; such applications inside a body are moved only by the binder's own cells (for BREP, the cone cells along a model morphism).
 
@@ -352,7 +360,7 @@ A proof of conservativity can carry decorated comparisons (item 2) through a T_�
 
 ## 6. Questions
 
-**Q1 (main).** Is T_≈ conservative over T, in every finite context and degree, with every rule of every former of §2 at every dimension, user-declared schemes included, and with ≈ as in §3, rigid formers included? Prove it, or give a T-type over a T-context that is inhabited in T_≈ and not in T, with its least dimension.
+**Q1 (main).** Is T_≈ conservative over T, in every finite context and degree, with every rule of every former of §2 at every dimension, user-declared schemes included, and with ≈ as in §3, rigid formers included, and with any further pure mark rules (§3)? Prove it, or give a T-type over a T-context that is inhabited in T_≈ and not in T, with its least dimension.
 
 If you prove Q1, identify a natural class of rules for which your proof works. In particular, say whether it still works when a rigid former is given a coherent action and made congruent: an opaque definition with a rule exporting its body's action, or a scheme declaration that supplies naturality data for its neutral instances.
 

@@ -2,16 +2,16 @@ From Stdlib Require Import Arith.PeanoNat Lists.List.
 From CaTTExp Require Import Syntax DesHeads Kernel.Rules Kernel.Brep Kernel.BrepDerived.
 Import ListNotations.
 
-(* The Gray tensor with a globe, W ⊗ Dᵏ (spec 05 §5.3.2 at M an object;
-   spec 09 §9.0 item 1: a k-cell between maps W → C is a lax transfor
+(* The Gray tensor with a globe, W ⊗ Dᵏ (spec 09 §9.0 item 1: a k-cell between maps W → C is a lax transfor
    W ⊗ Dᵏ → C), as an instance of BREP at a sort. No head of its own.
 
    W ⊗ Dᵏ := ∀_{G_k}[W] at the sort X, where G_k is the declaration with one
    parameter W and the globe Dᵏ over the hom from W to X:
      W : ⋆, X : ⋆,  x⁻ x⁺ : W → X,  f⁻ f⁺ : x⁻ ⇒ x⁺, …,  top : (k-cell).
-   A model of G_k in C is a k-cell between maps W → C, so this object
-   represents exactly what §9.0 item 1 asks of W ⊗ Dᵏ: its initial algebra is
-   the lax colimit of the constant diagram at W over Dᵏ.
+   A model of G_k in C is a k-cell between maps W → C, so by BREP's universal
+   property this object represents what §9.0 item 1 asks of W ⊗ Dᵏ (argued,
+   not checked here: the theorems below give types only). At k = 0, tensor 0 W
+   is ∀(W → X), equivalent to W but not W itself.
 
    Levels: W = 0, X = 1, the level-j pair at 2 + 2j and 3 + 2j (j < k), the
    top cell at 2 + 2k. *)
@@ -98,9 +98,10 @@ Definition sphere_decl (k : nat) : Ctx K :=
 Definition boundary (k : nat) (W : Tm K) : Tm K := forall_at brep (sphere_decl k) [] 1 1 (subs [W]).
 
 (* Its inclusion W ⊗ ∂Dᵏ → W ⊗ Dᵏ: the leg at the generic model of G_k
-   without its top. This is the map assembled from the two faces: both are
-   legs at generic entries of G_k, and the faces are its restrictions to the
-   two copies of W ⊗ Dᵏ⁻¹ in the boundary. *)
+   without its top. It is the map assembled from the two faces (argued, not
+   checked: both are legs at generic entries of G_k, and the faces are its
+   restrictions to the two copies of W ⊗ Dᵏ⁻¹ in the boundary; source and
+   target faces have the same type). *)
 Definition boundary_incl (k : nat) (W : Tm K) : Tm K :=
   subst_tm K (leg_at brep (sphere_decl k) [] 1 1
                 (subs ([var 0; tensor k (var 0)] ++ map (ctor k) (seq 2 (2 * k))))) (subs [W]).

@@ -100,3 +100,19 @@ Qed.
 Example disk_three : all_typed 3 = true.
 Proof. vm_compute. reflexivity. Qed.
 
+
+(* The generic model is a model: each constructor at entry e has the type of
+   entry e of G_k at (W, W ⊗ Dᵏ, the earlier constructors); in particular the
+   fallback of `ctor` is never reached. *)
+Definition ctor_ok k :=
+  let D := globe_decl (K:=K) k in
+  let cs := map (GlobeTensor.ctor primitive brep k) (seq 2 (len D - 2)) in
+  forallb (fun e => match lookup D e, I (nth (e - 2) cs (var 0)) with
+    | Some T, Some B => eqb_ty K kernel_name_eqb (subst_ty T (subs ([var 0; tensor k (var 0)] ++ firstn (e - 2) cs))) B
+    | _, _ => false end) (seq 2 (len D - 2)).
+Example generic_model_one : ctor_ok 1 = true.
+Proof. vm_compute. reflexivity. Qed.
+Example generic_model_two : ctor_ok 2 = true.
+Proof. vm_compute. reflexivity. Qed.
+Example generic_model_three : ctor_ok 3 = true.
+Proof. vm_compute. reflexivity. Qed.

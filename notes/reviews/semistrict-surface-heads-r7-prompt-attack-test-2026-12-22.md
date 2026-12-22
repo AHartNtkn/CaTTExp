@@ -94,7 +94,7 @@ No rule tests literal equality or uses one witness at two types. The new (f) exc
 
 F3–F8 are wording fixes. With F1 and F2 repaired, I know of no cheap answer to Q1 or Q2.
 
-## 5. Re-read of the revision (PR 1939), 2026-12-22
+## 5. Re-read of the revision (PR 1939, with the edits of PR 1944), 2026-12-22
 
 *Scope: the parts changed since the text tested above.*
 
@@ -102,17 +102,17 @@ F3–F8 are wording fixes. With F1 and F2 repaired, I know of no cheap answer to
 
 | Item | Result |
 |---|---|
-| F1 | Fixed. π(t; e) takes the evidence and is primitive only at neutral evidence, so π(f ; 1_y; conj) is a transport of π(f) and is joined to it. FULL takes property schemes only. See R2 |
+| F1 | Fixed. π(t; e) takes the evidence and is primitive only at neutral evidence, so π(f ; 1_y; conj) is a transport of π(f) and is joined to it. FULL takes property schemes only. R2 is closed |
 | F2 | Fixed. The class question is gone, every choice in T is over a shape on a pasting context, and changes of a context parameter are defined |
 | F3, F5–F8 | Fixed as asked |
 | F4 | Fixed. 1_a ∗ⱼ b = 1_{a ∗ⱼ b} = a ∗ⱼ 1_b is a law between words |
 
 **R1 (blocking). (SLOT-coh⊗) as written reverses every map.** Take Π := (X : ⋆), one object, and J the arrow. Then Π ⊗ J is (X₀, X₁ : ⋆, e : X₀ → X₁). Take the type X₁ → X₀.
 - J's derivation is checked: it is a generator.
-- Π is bare, so it passes the base test.
+- Π is bare, so it is a planar pasting context, and it is the least one containing X.
 - The two top faces of the type project to X and X, which have equal images.
 
-So coh_{Π⊗J, X₁→X₀} is accepted, and at σ = (A, B, f) it is a map B → A for every f : A → B. This contradicts item 10, and it makes Q1 trivially true at every type of that kind.
+So coh_{Π⊗J, X₁→X₀} is accepted, and at σ = (A, B, f) it is a map B → A for every f : A → B. This contradicts item 10.
 
 The source has the missing condition. `slot-coherence.md` §2.1 takes A to be a cell type of dimension ≥ 2, that is, of cells between parallel maps. Theorem B also uses it, since its proof starts from faces in one hom-object of Π ⊗ J. The type X₁ → X₀ has objects as faces. So the rule in the note is sound, and only the short statements drop the condition. The statement in `spec/kernel-summary.md` §8 and the paragraph in spec §8.1 do not repeat it either, and should.
 
@@ -120,6 +120,8 @@ The source has the missing condition. `slot-coherence.md` §2.1 takes A to be a 
 
 With that condition I found no other collapse in the rule: J realizes to a poset, so parallel maps of Π ⊗ J with equal projections are joined, and every cell over two non-objects is `inv`.
 
-**R2 (one phrase).** "A property scheme is one whose evidence is unique up to contractible choice" should say "derivably in T". (FULL-mark) gives neutral evidence at c(p), so π(c(p); –) is a primitive term there. For p ≈ p′ the two projections are ≈, and in T they are joined only if uniqueness can be derived. Uniqueness in the intended semantics alone would leave the gap of §1 open.
+**R2 (closed by PR 1944).** PR 1939 did not say where a property scheme's evidence is unique. It has to be unique derivably in T: (FULL-mark) gives neutral evidence at c(p), so π(c(p); –) is a primitive term there, and for p ≈ p′ the two projections are joined in T only if uniqueness can be derived. PR 1944 says so.
 
-With R1 and R2 applied as worded here, I have no further objection to the changed parts.
+The added condition of PR 1944 on (SLOT-coh⊗), that Π is the least subcontext containing the variables of the projected type, does not exclude R1: X occurs in the projection X → X.
+
+With R1's sentence added, I have no further objection, and the prompt is ready to send.

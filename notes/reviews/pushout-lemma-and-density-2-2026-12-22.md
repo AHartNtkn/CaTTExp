@@ -2,6 +2,8 @@
 
 *2026-12-22, ledger S64(c⁗)(ix). By "Check the strict inner interchange proof". Subjects: `density-infinity-one-check-2026-12-22.md` §§2 and 6 (PR 2169), and the open question of density. By hand, argument level. J, W, (EF), (SEG), X, A, C, P as in `k-core-by-homs.md`.*
 
+> **§4 checked 2026-12-22 (`density-partial-results-check-2026-12-22.md`).** (a), (b) and (d) hold. In (c) a fibration is not a localisation of a free one at arrows only, and full faithfulness is more than detection. (c) is repaired there for W of finite dimension.
+
 ## Verdict
 
 1. **The pushout lemma holds, in every dimension** (§1). So the k = 2 proof stands on it.

@@ -27,7 +27,7 @@ Seven files, each ending in negative controls (`fail` items that must be rejecte
 | `06-int` | ℤ := μ(X, z, s^inv), predecessor by (DES), negation by rec, ℤ is a set | 35 | 1.2 ms | 265 |
 | `07-circle` | S¹ := μ(X, b, l : b → b): β at the point and at the loop (a 3-cell); the directed loop has no inverse; with l^inv, loop⁻¹ | 33 | 1.4 ms | 262 |
 
-Vignettes 08–46 were added later and are described with their findings (K5, K8, K13–K28); `46-evidence` (38 items with the prelude) is K28; `45-derived-eta` (42 items with the prelude) is K27; `44-insert-binders` (40 items with the prelude) and `42-insert-below` (33 items) are K25; `27-inv-operations` is the INIT source condition (PR 1483); `43-slot-coh` (36 items with the prelude) is K26; `41-trunc-cum` (246 items with 18, 40 and their imports) is K24; `40-trunc-m1-unique` (192 items with 39 and the prelude) is K23; `39-trunc-m1` (99 items with the prelude) is K22; `38-betac-arrow` (41 items) is K21; `25-multimap-entries` (32 items) is K20; `26-boundary-cylinders` (44 items with the prelude) is `integrated-kernel.md` K-I31; `24-sources` (47 items) is K19; `22-trunc` (86 items) is K16, `19-insert-mixed` (55 items) is K17, `23-full-sub` (52 items) is K18. Times include the prelude (17 heads). The associativity proof is 114 DAG nodes and 12,300 tree nodes; it is checked in well under a millisecond.
+Vignettes 08–46 were added later and are described with their findings (K5, K8, K13–K28); `46-evidence` (40 items with the prelude) is K28; `45-derived-eta` (42 items with the prelude) is K27; `44-insert-binders` (40 items with the prelude) and `42-insert-below` (33 items) are K25; `27-inv-operations` is the INIT source condition (PR 1483); `43-slot-coh` (36 items with the prelude) is K26; `41-trunc-cum` (246 items with 18, 40 and their imports) is K24; `40-trunc-m1-unique` (192 items with 39 and the prelude) is K23; `39-trunc-m1` (99 items with the prelude) is K22; `38-betac-arrow` (41 items) is K21; `25-multimap-entries` (32 items) is K20; `26-boundary-cylinders` (44 items with the prelude) is `integrated-kernel.md` K-I31; `24-sources` (47 items) is K19; `22-trunc` (86 items) is K16, `19-insert-mixed` (55 items) is K17, `23-full-sub` (52 items) is K18. Times include the prelude (17 heads). The associativity proof is 114 DAG nodes and 12,300 tree nodes; it is checked in well under a millisecond.
 
 ## 3. Sharing: measurements
 
@@ -173,7 +173,7 @@ The forms are:
 
 The evidence reaches every premise that reads a mark of a written term: (DES), substitution into a marked variable, (OP-inv) through `can`, and (LAM-inv), when a body is `by(γ; e)`. FULL-uni's inv premise at the generic point is met by evidence with `uniby(F; h; e)` and `epsby(F; h; e)`. Here e is evidence for c(w ; h), the generic point is in scope as `w`, and the kernel stores e under that binder in the ⟨h⟩ node and checks it at the generic point.
 
-`46-evidence` (38 items with the prelude) has these checks:
+`46-evidence` (40 items with the prelude) has these checks:
 - linv(e) is s, and λ(e) is l;
 - substitution into a marked variable;
 - `can` feeding (OP-inv);
@@ -181,6 +181,7 @@ The evidence reaches every premise that reads a mark of a written term: (DES), s
 - dinv;
 - nested evidence for l;
 - FULL-uni by evidence, and ε at the evidenced ⟨h⟩.
+- Review of PR 1772, N1: `strip_ev` used to rewrite the evidence slot of an evidenced ⟨h⟩ or ε, after which the term was ill-formed, so no head could take `uniby`/`epsby` as an argument. The slot is now left alone. Two checks cover this: ε by evidence composed with `id2(h)`, and `id2` of an evidenced ⟨h⟩.
 
 It has these controls:
 - x without evidence;

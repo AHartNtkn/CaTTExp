@@ -57,3 +57,12 @@ check "ε at the evidenced ⟨h⟩" (W A : *) (e : A -> A) (th : id(A) -> e) (tt
 fail "FULL-uni by evidence checks the evidence" (W A : *) (e : A -> A) (th : id(A) -> e) (tt : e -> id(A))
   (l : vcomp(tt, th) -> id2(e)) (r : vcomp(th, tt) -> id2(id(A)))^inv (h : W -> A)
   : W -> Fu(A, e, th) := uniby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang)))
+-- review of PR 1772, N1: an evidenced ⟨h⟩ or ε is an ordinary head argument
+check "N1: ε by evidence composed (types strip evidence)" (W A : *) (e : A -> A) (th : id(A) -> e) (tt : e -> id(A))
+  (l : vcomp(tt, th) -> id2(e))^inv (r : vcomp(th, tt) -> id2(id(A)))^inv (h : W -> A)
+  : comp(uniby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang))), iota(Fu(A, e, th))) -> h
+  := vcomp(epsby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang))), id2(h))
+check "N1: an evidenced ⟨h⟩ as a head argument" (W A : *) (e : A -> A) (th : id(A) -> e) (tt : e -> id(A))
+  (l : vcomp(tt, th) -> id2(e))^inv (r : vcomp(th, tt) -> id2(id(A)))^inv (h : W -> A)
+  : uniby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang))) -> uniby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang)))
+  := id2(uniby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang))))

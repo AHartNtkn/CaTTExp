@@ -599,7 +599,10 @@ impl Store {
             }
             Tm::Cm(k, a, b) => {
                 let a2 = self.map_vec(a, depth, f, memo);
-                let b2 = b.map(|x| self.map_tm(x, depth + 1, f, memo));
+                // S85 (review of PR 1772, N1): the evidence slot of an
+                // evidenced ⟨h⟩ / ε (`uniby`, `epsby`) is the premise itself,
+                // not a subterm a type mentions, so stripping leaves it alone
+                let b2 = if self.strip_ev { *b } else { b.map(|x| self.map_tm(x, depth + 1, f, memo)) };
                 self.tm(Tm::Cm(*k, a2, b2))
             }
             Tm::MM(k, a) => {

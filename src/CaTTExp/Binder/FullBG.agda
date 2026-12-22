@@ -5,13 +5,13 @@
 -- ledger S64(c⁗)(i), notes/full-any-mark.md §4.
 --
 -- Binder.Full's own instance (`fullMark`) has (MARK), (FULL-mark) and
--- the head marks of ε, ε⁻, η, η⁻ and nothing else, so a FULL-uni
+-- the head marks of ε, E and the inv lift and nothing else, so a FULL-uni
 -- premise needing chapter 3's coherence clauses was rejected. Here the
 -- mark parameter of the kernel is MarksBG's `mark`, with
 --
---   formerMarks   ε, ε⁻, η, η⁻ (and their cell and law forms) are inv
---                 (FULL-uni, FULL-η: comparison cells), as Binder.Full's
---                 head-mark clause;
+--   formerMarks   ε (on maps and cells) and E are inv, and the lift at
+--                 its premise variant (premise α inv; LIFT-inv), as
+--                 Binder.Full's head-mark clause;
 --   formerInv     none (no clause reads a former's arguments);
 --   termMarks     (FULL-mark): t gets the marks ms of every c^ms such
 --                 that t is c(s) for a point s through that c's ι
@@ -80,7 +80,7 @@ bi = record
 private
   module N = NSyn K FB
 
--- ε, ε⁻, η, η⁻ are inv.
+-- ε, E and the inv lift are inv.
 formerMarks : FB → Nat → N.Ctx → List N.Mark
 formerMarks b y Δ = if epsEta b y then N.minv ∷ [] else []
 

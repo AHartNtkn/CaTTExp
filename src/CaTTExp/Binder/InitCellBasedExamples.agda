@@ -14,10 +14,13 @@
 -- B that l's boundary already has. Checked: μ admits it and is typed,
 -- η at every entry, rec into a model that certifies both companions
 -- (and not into one that leaves c_l unmarked), rec_y at the vertex and
--- the loop. Rejections: the loop with no companion (as before), the
--- companion unmarked, a companion whose source whiskers another cell,
--- a companion one level too high, and a companion target over the
--- wrong base map.
+-- the loop. Not available: rec_y at c_l, uni and uni_y, since c_l's
+-- type contains the 2-dimensional coherence l ▹ p, whose cylinder needs
+-- C1d (2) (`goodTy`; pinned below). Rejections by positivity: the loop
+-- with no companion (as before), the companion unmarked, a companion
+-- whose source whiskers another cell, a companion one level too high
+-- (rejected by the whisker's shape), and a whisker by a instead of the
+-- structure map p.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Init
@@ -80,10 +83,15 @@ _ : ( sideOf μ 0 (Δb ▸ loopTy)
     -- the companion's source whiskers the companion c of a (entry 3), not l
     ∷ sideOf μ 0 (Δb ▸ loopTy ▸[ minv ∷ [] ] compTy X (var 0) (bvar 0 2) (bvar 0 3) (bvar 0 1))
     -- a companion one level too high: a 4-cell on the companion's source
+    -- (its source is a 2-cell whisker, not BK 0 2's, so the shape fails)
     ∷ sideOf μ 0 (Δb ▸ loopTy ▸[ minv ∷ [] ]
                     arr (compTy X (var 0) (bvar 0 2) (bvar 0 4) (bvar 0 1))
                         (w1 X (var 0) (bvar 0 2) (bvar 0 4) (bvar 0 1)) (w1 X (var 0) (bvar 0 2) (bvar 0 4) (bvar 0 1)))
-    -- whiskered by the sort's identity-free other map: a, not p
+    -- whiskered by a, not by the structure map p
     ∷ sideOf μ 0 (Δb ▸ loopTy ▸[ minv ∷ [] ] compTy X (var 0) (bvar 0 2) (bvar 0 4) (bvar 0 2))
     ∷ []) ≡ (false ∷ false ∷ false ∷ false ∷ false ∷ [])
+_ = refl
+
+-- rec_y at c_l, uni and uni_y wait on C1d (2).
+_ : sideOf recY 5 Δl ∷ sideOf uni 0 Δl ∷ sideOf uniY 2 Δl ∷ sideOf uniY 4 Δl ∷ [] ≡ false ∷ false ∷ false ∷ false ∷ []
 _ = refl

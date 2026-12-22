@@ -293,7 +293,7 @@ module ConstructionT (K B : Set) (inj : Former → B) (top? : K → Bool) (topB?
   --
   -- Cells into a based sort (spec §9.3, "a cell operation into X_i
   -- carries a companion one level up"; ledger S26c): an n-cell r into
-  -- X_k (n ≥ 2, its underlying arrow S → X_k) must be followed by its
+  -- X_k (n ≥ 2; n = 1 is the map case above, its underlying arrow S → X_k) must be followed by its
   -- companion, an (n+1)-cell c : (r ▹ p_k) ⇒ t marked inv, with t a
   -- term: the cell over B_k that r's boundary already has. r ▹ p_k is
   -- the right whisker of CaTTExp.Derived (coh (BK 0 (n−1)) (wK 0 (n−1))

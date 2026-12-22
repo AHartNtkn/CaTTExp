@@ -2,7 +2,7 @@
 
 *Thread "Verify the repaired inner interchange proof", at the coordinator's request, taken over from "Prove the whole kernel sound". By hand, argument level. Scope: `conjectures/outbox/truncation-from-homs-at-points.md` as of PR 1782, and `truncation-of-initial-models.md` §5.3 as of PR 1795.*
 
-**Verdict on the prompt: correct after the re-read (§6), on hold until Question 2 is updated with Proposition E (§7).** The first test found it not ready. Four of the stated rules differ from the spec. With one of them the intended model 𝒞 is not a model, and another is vacuous (F1–F4). The groupoid case that the prompt states as known has a gap (F5). The main question itself survives: I found no cheap answer in either direction.
+**Verdict on the prompt: READY TO SEND after two re-reads (§§6, 8).** The first test found it not ready. Four of the stated rules differ from the spec. With one of them the intended model 𝒞 is not a model, and another is vacuous (F1–F4). The groupoid case that the prompt states as known has a gap (F5). The main question itself survives: I found no cheap answer in either direction.
 
 **Verdict on §5.3.** Lemma M's proof infers `grpd_3` for ΣP from homs at points, which is the inference under question. With another target the proof needs only that ⟦D²⟧ is `grpd_3` (§2). Proposition Q is correct relative to Lemma M. Proposition D is correct with one hypothesis added, and CF-hom for D_Z(X) is still owed (§4).
 
@@ -118,3 +118,9 @@ Statement: a map φ : X → Y over a pasting object S, with X and Y finite fibre
 
 **For the prompt.** Its statements are still correct, but Question 2 should no longer offer D² as the first case. State dimensions 1 and 2 as argued, with the first open case at dimension 3. State the groupoid case with (D2) as a consequence, and say that the argument is a sketch.
 
+## 8. Read of the update (PR 1817): READY TO SEND
+
+Question 2 and "What is known" state Proposition E correctly, as a sketch, and dimension 3 is the first open case. E-1 to E-4 are applied in §5.3, and spec §9.1 says that the argument gives no kernel term. I made three wording changes in the prompt:
+- it now says that the argument uses the unchecked case, a fibre product of two slices;
+- u and v are compared with u ∧ v through the same invertible cells on the boundary, and are not themselves parallel to it;
+- the groupoid case is marked as a sketch, since it rests on the case C = D².

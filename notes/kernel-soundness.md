@@ -46,7 +46,7 @@ Against `kernel-summary.md`. "Owner" is the ledger thread that owns the row's op
 | 19 | Several sorts, sorts over bases (row 8/11 extension) | initial models in a presentable category of carriers | verified INIT answer (any presentable carriers) | this thread |
 | 20 | List apices and multimap entries (E1, E2) | ⊗ of a list | `chapter8-brep.md` §§3.4, 3.6 | S40 |
 | 21 | h-level clauses T-unit, T-lim, T-hom, T-hom⁻, O-colim, O-init-g | closure of Cat_{k−1} | spec §9.1 Semantics; `marks-soundness.md` §4.3 **[cited/paper]** | — |
-| 22 | (MIX-intro) | the mixed comparison | `marks-soundness.md` §4.6; coinductive half cited | "Get the groupoid core by comprehension" |
+| 22 | (MIX-intro) | the mixed comparison | `marks-soundness.md` §4.6; both halves of the citation supplied (§2 there, F1 and F1⁻) | "Get the groupoid core by comprehension" |
 | 23 | (LOC-fib), spec §9.2 (added 2026-12-22, PR 1446) | fibrewise localisation of a cocartesian fibration at a vertical transport-stable 1-cell marking: q_L : Loc_w(G) → C in Fib(C), with the unit a map of Fib(C), and base change along **every** a : X → C commuting with localisation (comparison inv) | **[argument, two checked proofs]**: Theorem LOC (`universe-classifiers-higher.md` §13, via straightening) and the answered Θ-space proof (without straightening). The base-change line along all maps is the strongest clause: in Theorem K it is the cited statement; the coinductive transfer (§22, (P)) applies because localisation is a colimit and base change along any map in 𝒱 preserves the units' ∞-surjectivity | "Extend classifiers and fibration colimits" (rule); this thread (Theorem K, C5⁺) |
 
 **Differences from the old table (`limits-free-soundness.md` §3.3):**

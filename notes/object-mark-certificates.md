@@ -118,6 +118,6 @@ The mark on a k-cell at a shape input is the same, with sq read on the cell.
 
 - *Tower-free.* The cells of §§2–4 are finite terms in the generic data, and their `inv` members come from (INV-fac), (OP-inv), (DES-inv), (LIFT-inv) and lid transport. None is tower-sourced. So these certificates also hold in C (X1 of `reviews/prop-exemption-check-2026-12-22.md`). The certificate for `mix` has the scope of the one for `inv`.
 - *Inputs that are argued, not machine-checked:* the upward step for `grpd_k` (checked relative to Lemma F at every m), and lid transport in §4. `linv_p`, `mix` and `grpd_k` use neither. The Proposition at n ≥ 0 already uses the upward step (K2′), for d_{m+1}, and so does the Corollary; it is relative to Lemma F. Only n = −1 and n = −2 use the mark's own level alone. The relative mark over B uses the upward step in the slice, with the same status.
-- *Lemma M* has the status of (MIX-intro), with its owed citation (the inductive half of the completeness of the two Campion models), and of C1′, through (×-out).
+- *Lemma M* has the status of (MIX-intro), whose citation is now supplied (`marks-soundness.md` §2, F1⁻), and of C1′, through (×-out).
 - *Spec.* The four marks are on the certified list of §3.9, and no built-in mark is compared.
 - *Open:* encoding the templates in `Kernel/Templates.v`, by the thread that asked for them. The (CYL-ind) side condition for gap marks (§5), by the owner of §3.9, after the check.

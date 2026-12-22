@@ -165,7 +165,7 @@ Both readings rest on the model structure on marked algebras used in `reviews/br
 
 **What it depends on.** Lemma G, §3.5 with apex naturality, (C1) for the heads in the types of Δ and in θ, and BREP's own rules. It does not depend on (N_Δ) or on (F2).
 
-**(F1) and (F2) for changes of Δ (2026-12-22) [sketch, unchecked].**
+**(F1) and (F2) for changes of Δ (2026-12-22) [sketch, checked: the chains are right; add the link from cylinders to (s, R), (C2′), and the corrected coherence reason, `reviews/r222-further-steps-check-2026-12-22.md` §3].**
 - *(F1).* Take changes (s, R) : Δ₂ → Δ₁ and (s′, R′) : Δ₃ → Δ₂. Their composite is (s ∘ s′, R′ ∘ R[s′]). It is again of conjugation type, and R′ ∘ R[s′] is natural in W, stable under substitution and essentially bijective. For a model t of Δ₃, this chain joins π_t ∘ c_{s′,R′} ∘ c_{s,R} to π_t ∘ c_{s∘s′, R′∘R[s′]}:
 
   π_t ∘ c_{s′,R′} ∘ c_{s,R} ~ R′[t](π_{s′∘t}) ∘ c_{s,R} ~ R′[t](π_{s′∘t} ∘ c_{s,R}) ~ R′[t](R[s′∘t](π_{s∘s′∘t})) ~ π_t ∘ c_{s∘s′, R′∘R[s′]}.
@@ -290,7 +290,9 @@ Round 3's §6 (`conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md`)
 - the fit of squares by (F1), (F2) and their higher forms (§§4.2–4.3).
 The steps not yet available are (F1) and (F2) for changes of Δ (§3.6), the higher forms over Desc^μ, and the induction itself. The round-4 prompt asks for this lemma, or for conservativity directly, over exactly the kernel's signature or the largest class of formers that contains it.
 
-### 4.5 Toward condition 3: induction on label normal forms (2026-12-22) [plan with sketched steps, unchecked]
+### 4.5 Toward condition 3: induction on label normal forms (2026-12-22) [checked: fails for these labels; see §4.6]
+
+> **Check (2026-12-22, `reviews/r222-further-steps-check-2026-12-22.md`).** Condition 3 is false for the semantic labels, and for any labels satisfying condition 1. With α : 1_f ⇒ 1_f, the self-braiding of α is a raw loop with identity label, and no cell joins it to the identity (Hopf element of π₃(S²)). R222 needs p ≈ q, not equal image. The labels have to be finer. Also: removing collapsed action cells needs (C3) and (C4), and DESC's action is not derivably `inv` at a partial μ. Conservativity itself is not refuted.
 
 Condition 3 asks for a marked raw comparison of identity label between any two literally parallel raw terms p, q with p ~ q in L_G.
 
@@ -347,6 +349,28 @@ These are what the round-4 prompt asks for in a different form. If they hold, co
   - Contractibility of the choices is the universal property itself: maps into Full or Sub with a fixed composite with ι form a contractible space, because ι is a monomorphism up to `inv` cells, being full on cells and wide respectively.
 - *DESC's actions.* For a cylinder of descent data e⁰ ⇒ e¹, the action is the lift v : glue(e⁰) → glue(e¹) over S given by DESC_{k+1} at θ := the transported comparison R glue(e⁰) ≅ e⁰ ⇒ e¹ ≅ R glue(e¹). Coherence: R_μ is an equivalence on the relevant data (DESC_{k+1} at every k gives essential surjectivity and injectivity on cells). So any two lifts with the same restriction are joined by an `inv` cell, and so on upwards. This is the same mapping-space argument as §4.3, with R_μ in place of the retraction r. When μ leaves a variable unmarked, the cocartesian condition on θ is a mark condition, and it is met because transport preserves cocartesian lifts.
 - Left for condition 3: (F1) and (F2) for changes of Δ (§3.6), and an independent check of all of §4.5.
+
+### 4.6 Plain labellings: the two obvious ones fail, a candidate between is open (2026-12-22, corrected after the prompt check) [argued]
+
+*Thread "Settle what the surface may identify", after `reviews/r222-further-steps-check-2026-12-22.md` (PR 1526). Corrected after `reviews/semistrict-surface-heads-r5-prompt-2026-12-22.md` §3 (PR 1537). The first version said that no plain labelling works, which the obstructions do not show. Its example for labels = ≈ was also wrong.*
+
+**The braiding loop is not a counterexample.** ℓ lives in the context (X, C : ⋆, f : X → C, α : 1_f ⇒ 1_f) and uses no heads. (H0) holds for head-free terms in every finite context (R222 for {A, U}, the AU construction for D₀). So T_≈ inhabits no head-free type over that context that T does not. In particular it inhabits no type that only a contraction of ℓ would inhabit. Directly: ≈ does not contain interchange inside a hom, so ℓ is ≈ at most to the interchange coherence at σ, which is not ≈ 1. A counterexample in 𝒦 would need a congruence step inside a head or a binder body. None is known.
+
+**The two obvious labellings fail condition 3.**
+- *Image labels are too coarse.* They identify ℓ with 1 (the check, §1).
+- *≈ is too fine.* Let d be the unary composite on the 1-disc. Over a point x, put a = (1_x ; 1_x) ; 1_x and b = 1_x ; (1_x ; 1_x). Then d(a) ≈ d(b), but no raw cell d(a) → d(b) is ≈ to an identity (`conjectures/answered/semistrict-surface-conservativity-2026-11-24.md`, Response 43). The associator a → b itself *is* ≈ 1, by clause (ii). The invariant is the multiset of literal arguments of the unary disc heads, read at top positions.
+  - *D₀ keeps this invariant.* D₀ rewrites f ∗₀ (a ∗ₖ b) with k ≥ 1, so the term has rank ≥ 2. It duplicates only the 1-cell f, which sits at no top position. The clause-(ii) coherences for D₀ pairs are on arities that are not discs. So the multiset is unchanged, and Response 43's argument holds with D₀, as the prompt check says.
+
+**A candidate between them (from the prompt check).** L* is the least labelling that contains ≈ and gives coh_{Δ, p → q} the label of 1_p whenever p and q are parallel pure terms on a pasting context Δ that already have equal labels. It is stable under substitution because the clause is stated at the tree. It joins d(a) to d(b) as condition 3 asks.
+- *ℓ.* Its interchange factor is the coherence of a tree whose two ends are not label-equal there. The ends become ≈-equal only after substitution, so the clause does not apply, and nothing visible makes the factor ~ 1. To prove that ℓ stays apart one needs a model that is strict for A, U and D₀, sends coherences with label-equal ends to identities, and keeps interchange inside a hom weak. 𝔉 does not qualify, because its homs are strict. In low dimensions Gray-groupoids are such models (strict associativity and units, weak interchange). They model all homotopy 3-types, and in them the self-braiding of a 2-cell on an identity is not an identity. This is evidence, not a proof.
+- *Condition 3 for L* on pure terms is a known open problem in the literature.* The pure part of L* is the Gray and D₀ analogue of Catt_sua's equality restricted to endo-coherence removal. For Catt_sua, Rice's thesis (arXiv:2502.17068, §4.5.2, "Towards generalised rehydration") states exactly this property: the globular set of Catt terms equal to t, with cells equal to identities, is contractible. Rice proves it over pasting contexts, by single coherences, and leaves it open in general contexts. Rice's obstruction is the scalar case, α : 1_x → 1_x with α ∗₀ 1_x reducing to the unary composite of α, which is where Eckmann–Hilton arises. So condition 3 for L* in general contexts is at least as hard as an open problem stated there, and it would give general rehydration for that equality.
+- *Condition 2 for Cone* needs P(s) ~ P(s′) for s ≈ s′, which L* does not contain. Adding those pairs and their coherences is the open part named in the check of PR 1526, §1.
+
+**The proof-relevant alternative.** R222 does not label. It lifts the surface value at prescribed faces, cell by cell, and carries the comparison cell along. In that form ℓ and Response 43 are both harmless, since no comparison is asked to be ≈ 1 or ~ 1. Rice's contractibility is the labelled form of the same induction, so the two routes meet in the same open step. The ingredients in place are: the actions with (C1)–(C5) where established (§§3.4–4.3); the cancellation lemma (r4 response §§3–4, both sides at every cut, for an `inv` (i+1)-cell); the (C2′) table of the check of PR 1526, §4.
+
+**DESC at a partial μ: settled.** The action on an `inv` cylinder θ is derivably `inv` at every μ. This is the R_μ instance of (LIFT-inv) (spec §9.2, `marks-soundness.md` §11.2 (i)), which uses that R_μ is mono, so no tower arises. (DESC-cc) gives the mates at a cocartesian θ that is not invertible.
+
+**Decision.** This is not clearly progressing in house. The step left on both routes is the general-context contractibility, which is open in the literature already for plain Catt_sua. Under rule 12 it goes to the outbox as round 5 (`conjectures/outbox/semistrict-surface-heads-r5.md`, checked and corrected in PR 1537). In house the items of the PR 1526 check's §6 continue: removing action cells with (C3) and (C4); DES's composite action; the three additions to §3.6 and the change of Θ; the FULL and SUB reasons; DESC for changes of γ.
 
 ## 5. Agda and its review
 

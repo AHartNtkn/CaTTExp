@@ -55,7 +55,7 @@ The signature is closed to assumptions: users assume things only as context vari
 
 ## 6. Binding formers (ch. 9 §9.3, ch. 6 §6.8)
 
-**BREP.** Δ is **positive** in its sorts X_i (optionally over bases B_i): in targets, X_i only under X_i, ⊤, Hom_{X_i}(x, y), (lax) cotensors by X-free objects and finite limits of these; in sources, any accessible covariant operation; never contravariant; marks `⋆^{≤n}`, `inv`; the source of an *operation* marked `inv` must itself obey the target condition (soundness needs this, §9.3). A **cone target** Φ = (Θ, θ) obeys the target condition. Both are syntax-directed checks.
+**BREP.** Δ is **positive**: built from (SORT) X over a fixed base B (⊤ by default), (OP) d : S → T and (CELL) r : u ⇒ v, with S `acc`, T `lim` (two syntactic judgments, §9.3), together with its base model t_Δ over Γ. An entry lies over its base part d♭ : S[t] → T[t] (omitted when T[t] = ⊤), and a mark on an entry must be carried by its base part; an operation marked `inv` also needs S `lim`. Object marks on sorts are relative to the base; `grpd_k` may also mark an operation between `lim` objects. μΔ′ with sorts of Δ only in its sources is `acc` ((PAR), §9.3), so nested types such as List(X) → X are allowed, and (T-init), (O-init-g) extend to them. A **cone target** Φ = (Θ, θ) has `lim` objects. Both are syntax-directed checks.
 ```
 (BREP-form)  ∀Δ.Φ : ⋆         (BREP-leg)  σ : Δ[A/X] ⟹ π_σ : Φ(∀Δ.Φ)[A/X, σ]
 (BREP-cone)  h : σ → τ strong ⟹ Φ(h)·π_σ ≅ π_τ        (BREP-intro)  Γ, Δ ⊢ c : Φ(W), W over Γ ⟹ Λ_Δ c : W → ∀Δ.Φ

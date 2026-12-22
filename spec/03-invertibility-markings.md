@@ -167,7 +167,7 @@ The lifting heads form a fixed syntactic list, so `inv` stays decidable:
 - BREP's Λ on cells, for E : 𝒦(W, ∀Δ.Φ) → Cone(W). This instance is (LAM-inv), which is kept as the named instance.
 - FULL's ⟨α⟩, for α inv (**(FULL-inv)**, chapter 6, §6.8).
 - SUB's ⟨β⟩ and the cell ē of (SUB-cons), for β, e inv (§6.9).
-- The filler v of DESC_{k+1}, when μ marks every positive-dimensional variable (chapter 9, §9.2).
+- The filler v of DESC_{k+1}, at every marking μ (chapter 9, §9.2). At a partial μ this uses that R_μ is mono, which follows from DESC's soundness: R_μ is the equivalence Fib(S) ≃ Desc^μ_cc followed by an inclusion (`marks-soundness.md` §11.2). The components of an inv v on ℓ^♮, the unit and ε^♮ (its "mates") are then inv by (INV-fac).
 
 FREE, INIT, colimits and the localisation of §9.7 are derived through BREP. Their lifting cells are Λ-terms, so (LAM-inv) covers them.
 
@@ -181,13 +181,11 @@ The clause has a marked premise, so non-collapse is unaffected.
 
 **Semantics.** **Proved** in `notes/marks-soundness.md` §11, Proposition 11.1 (independently checked, fixes applied). There are two cases.
 - If R lifts invertible cells at every level (BREP, FULL, DESC at full μ), the cells v with R v invertible are a postfixed point of coinductive invertibility: lift an inverse of R v, then lift the witness cells, which are again lifts of invertible cells. So by F1 they are invertible.
-- If R is a monomorphism (SUB), the reflection argument of §10.6 applies.
+- If R is a monomorphism (SUB, and DESC at every μ), the reflection argument of §10.6 applies.
 
 In both cases, conjugation by the boundary comparison cells preserves invertibility. The componentwise reading of θ inv is step 2 of (LAM-inv)'s semantics above, together with reflection for the sub-category Desc^μ.
 
-**Not covered** (open, `marks-soundness.md` §11.2; not on C5⁺'s path):
-- DESC with an unmarked variable.
-- The mates of v at a θ that is cocartesian but not invertible.
+**Not a (LIFT-inv) instance, but adopted separately:** at a θ that is cocartesian but not invertible, the mates of the DESC filler v are inv by (DESC-cc) (chapter 9, §9.2; `marks-soundness.md` §11.2 (ii)). The filler itself of a non-invertible θ is not inv.
 
 **Status.** Sound: proved on paper. Agda:
 - (LAM-inv) is encoded (`Binder/LamInvMark`).
@@ -231,10 +229,11 @@ e ::= !                                   the judgment itself (ICaTT's evidence 
     | inv(t; s, s′, l, r; e_l, e_r)        inv-intro: l : s ; t → 1, r : t ; s′ → 1
     | can(coh[γ]; {i ↦ e_i})               arguments upgraded by evidence, fed to §3.3
     | clock(u, v, f; e_1..e_4; W, σ, {e_w})  (INV-clock), for the cell w_0·f
+    | rel(p; e)                            t : W-cell into S of level ≥ k, p : S → T with p grpd_k (relatively, §9.3), e evidence for t ▹ p
 Γ ⊢ t inv by e
 ```
 (INV-clock) takes endomorphisms s, t of an object a, acting on cells by pre-composition (left whiskering, diagrammatic order; the word w′s is w′ ; s), a cell f : 1_x ⇛ 1_x with x : a → b, cells u : s ⇒ t and v : t ⇒ s with evidence e_1..e_4 for u;v, (tu);(tv), (tv);(tu) and t·f. It also takes a finite list W of prefix 1-cells with a successor map σ on W, and for each w ∈ W evidence e_w for a comparison w ⇒ σ(w)·s. It concludes that w_0·f is invertible, where w_0 is the first word. It is sound in every model (the clock criterion: following σ gives an infinite chain of comparisons, and each copy of s pays for one level of the reversal tower). It covers the known pattern that needs an infinite tower: two directed cylinders whose composite is invertible.
-Evidence `!` is the judgment, by definition. Evidence is checked structurally, and the new terms it introduces are type-checked, so the layer is decidable. It only adds derivations, so everything §3.3 derives is kept. It is used where a judgment needs a cell that is invertible by data: substitution into a marked variable (the "equivalence certificates" of CaTT_lim) and the premises of the propagation rules. Destructors on evidence follow ICaTT without equations. The judgment's own t⁻ˡ is linv(!).
+`rel(p; e)` (added 2026-12-22) says that t is invertible because its image under p is. It is sound by the reading of the relative mark, and its check is structural, since the certificate names p. Evidence `!` is the judgment, by definition. Evidence is checked structurally, and the new terms it introduces are type-checked, so the layer is decidable. It only adds derivations, so everything §3.3 derives is kept. It is used where a judgment needs a cell that is invertible by data: substitution into a marked variable (the "equivalence certificates" of CaTT_lim) and the premises of the propagation rules. Destructors on evidence follow ICaTT without equations. The judgment's own t⁻ˡ is linv(!).
 - **Agda-checked** on the kernel's judgment `Gray.MarksG` (`Gray/MarksGSaturation.agda`, examples `MarksGSatExamples`, ledger S72; `Gray/MarksSaturation.agda` is the full-support original): the checker with inv-intro in every dimension (`invN`, agreeing with the dimension-1/2 forms; a 3-cell example), the two examples, and (INV-clock) (`clock`) with the four-mark example of the r3 answer certified (ledger S21 (a), (e)).
 - **Proved on paper**: soundness, for well-typed evidence (the Agda checker type-checks the evidence terms). For (INV-clock), soundness is the clock criterion of the verified r3 answer. It is proved for strict Gray ω-categories, and for the weak case by coinductive completion of the ordinary homs (citations checked against the sources).
 - **Open**:

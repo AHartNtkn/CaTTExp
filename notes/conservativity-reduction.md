@@ -711,6 +711,8 @@ If this case split is complete, **(G) is not a separate step**. It reduces to st
 
 *What to check.* Whether ≈ can relate a chosen head Π(Q, B) to a term that is not itself a Π application. The surface's clause (ii) and the (G) reduction's "upstairs case" suggest not. If it can, that step is the real content of (G).
 
+> **Checked 2026-12-22 (`reviews/shape-unifier-reduction-check-2026-12-22.md`): right in outline for one step at a time, but (G) for Desc^μ does not yet reduce to the one statement below.** Missing: (1) chains of steps whose ends agree while no single step is compatible, where R/π need not be pasting; (2) chains with no common pasting scheme (scalars), which need a replacement for G1 and not HSS; (3) with marks, "HSS" has to be restated, since discrete cores fail and every Desc^μ shape has the `inv` cells b_v. Also, factoring through π is modulo ≈ and does not follow from the collapse lemma; it is argued there for index dimension ≤ 2. (R, b, c) is not pasting (harmless).
+
 **Step 7, second attempt after the check: the missing join by ind, and by the most general unifier [in-house, 2026-12-22, argued, unchecked].** Let κ : w → w′ be an index step, with the shape's action p_κ and a word conversion q between P(w) and P(w′). In the check's terms, a step is *compatible* if q exists already over Shape(R), where R is the step's pasting scheme.
 - **ind closes compatible steps, with no apex.** Treat "p_c and r(c) are joined" as a family over the cylinder (b, c : w ⇒ b).
   - (R, b, c) is again a pasting context, and Shape(R, b, c) contains the cell P(c). So the pure comparison r(c) : P(w) → P(b) through P(c) is a family over the variable cylinder.

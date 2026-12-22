@@ -2422,6 +2422,8 @@ With it, H1 holds for Gl. H2(b) holds for every (∞,ω)-category, Gl included. 
 
 ## 49. §26.3 step 1: an injective strict unit, and the small-set form of §48 [in-house, 2026-12-22, argument level, unchecked]
 
+> **Checked 2026-12-22 (`reviews/kernel-soundness-48-check-2026-12-22.md` §§4, 6): §49.1 fails as written; §49.2 holds after corrections.** In §49.1 the proviso is false: B.3 interprets a head by a chosen cell, which need not be a lift of its own. Also, the maps i_h are not anodyne (for the unary composite, i_h goes from one arrow to two parallel arrows), so Y does not present 𝓕̂. A repair is given there, but injectivity is not needed: use §27's strict pullback M. In §49.2 the closure is small and initial models stay initial. The stages must also range over the maps and cells that the formers take, include the values at every cube shape, and leave out the slices 𝒱/GM. One universe also suffices with the full 𝒱.
+
 ### 49.1 u : 𝓕 → S_L(Y_𝓕) injective on cells
 
 §26.3 item 2 chooses Gl's former structure on the image of u as u of the syntactic instance. That is well defined only if u is injective on cells, or at least a congruence for every former. §26.3 item 1 obtains injectivity from "trivial cofibrations are monos". But u is a map of L-models, not of presheaves, so that does not apply directly. Here is a direct construction.

@@ -1,10 +1,12 @@
-# Check of `kernel-soundness.md` §48: a fibrant presentation of the gluing
+# Check of `kernel-soundness.md` §§48–49: a fibrant presentation of the gluing, and an injective unit
 
-*2026-12-22, ledger E11. By "Verify the repaired inner interchange proof", at the coordinator's request. Text: PR 2295. By hand, argument level. Read with it: §§23–28, 34, 37–40, 46.3 and 47 of that note, `theorem-r-proof.md` §§0–3, `models-comparison-extensions.md` §§B.2–B.3, and Parts I–II and §1 of the filed marked-gluing answer.*
+*2026-12-22, ledger E11. By "Verify the repaired inner interchange proof", at the coordinator's request. Text: PR 2295 (§48) and PR 2304 (§49). By hand, argument level. Read with it: §§23–28, 34, 37–40, 46.3 and 47 of that note, `theorem-r-proof.md` §§0–3, `models-comparison-extensions.md` §§B.2–B.3, and Parts I–II and §1 of the filed marked-gluing answer.*
 
 ## Verdict
 
 **The construction is right, and the model-category steps hold after one repair (§1). But the section as written presents the wrong gluing (§2), and it does not give what is needed over the cubes (§3).** Both have short repairs, given here. With them, the assumption (G-pres) is discharged for the gluing that C5⁺ and (CYL-ind) use.
+
+**§49.1 (the injective unit) fails as written, in three places, and its proviso is false. The statement is true after changing the choices in Theorem L (§6). It is not needed.** **§49.2 (the small set) is right in substance:** the closure is small and initial models stay initial, but the count and the list need corrections (§4).
 
 | Asked | Answer |
 |---|---|
@@ -68,22 +70,53 @@ So C5⁺ and (CYL-ind), which §47 lists as consumers, do not use the category t
 
 **One universe is enough, with the full 𝒱.** Let U be the universe of H7 and let 𝒱 (or C) be the category of U-small objects. Its objects form a set, so Y_𝒱 is a presheaf of simplicial sets in the ordinary sense. 𝓜_or, on all simplicial presheaves on the small category Θ^or, is a model category whose objects form a proper class, as model categories usually do. Nothing in §48 or in Theorem R forms a set of all its objects. So H7′ can be dropped. A second universe is only a convenience, for treating 𝓜_or itself as a set.
 
-**The small-set version works too, and needs a more careful closure.** "Closed under the formers, a set because the syntax is countable" is not yet a definition. Take 𝒱₀ ⊂ 𝒱 full on a set of objects closed under:
+**The small-set version (§49.2) works too, after corrections.** §49.2 adds one output for each finite tuple of *objects* and each former kind, and bounds the stage by |𝒪_n|^{<ω} · ℵ₀. That is not enough: a pullback depends on its two maps, a signature on its cell parameters, Full on its body. *Is the closure still small? Yes.* Homs of 𝒱 are U-small, and a Full or Sub object of L is a choice of components or cells of L. So each stage adds U-few outputs, the inputs are finite, and the ω-step union is U-small. The remark "the syntax is countable" bounds the number of formers, not their inputs. Also, "the slices 𝒱/GM" must be struck from the list: a slice of 𝒱 is not an object of 𝒱, and it is as large as 𝒱. What is added is the initial algebras found in it. So take 𝒱₀ ⊂ 𝒱 full on a set of objects closed under:
 - every former at every tuple of parameters *in 𝒱₀*, not only at the interpreted ones. Each former has finitely many inputs and there are countably many formers, so ω steps suffice, and each step adds a set;
 - the vertex values of the formers at **every cube shape J**. An internal hom at a span is a limit over J and not a value at one vertex, so an initial model at a span is not determined by closure at a point;
 - the objects G X for X in the syntax, the free shapes, the displayed initial algebras over them, and the middle objects of the (left, right) factorisation;
 - the test shapes: globes, their Gray products, and U ⊗ 𝔻_n. Then marks tested on generic cells mean the same in 𝒱₀ as in 𝒱.
 
-*Existence* must still be proved in 𝒱, because 𝒱₀ is not presentable. The solution then lies in 𝒱₀, and its universal property restricts, because 𝒱₀ is full. So no circle arises. Since one universe suffices anyway, I recommend the full 𝒱 and dropping both H7′ and this alternative from the main line.
+*Do initial models stay initial? Yes.* Existence is proved in 𝒱, because 𝒱₀ is not presentable. The solution lies in 𝒱₀ by closure. 𝒱₀ is full at every level, and the sources and targets of a signature take values in 𝒱₀. So for a model σ in 𝒱₀, Map_Mod(μ, σ) is the same space in 𝒱₀ as in 𝒱, and it is contractible. The higher clauses at W ⊗ Dᵏ are the same, since W ⊗ Dᵏ is in 𝒱₀. Since one universe suffices anyway, I recommend the full 𝒱 and dropping both H7′ and this alternative from the main line.
 
-## 5. A stale item
+## 5. The injective unit is not on the path
 
-§48 and E11 list "§26.3 item 1 (an injective replacement of 𝓕)" as still open. It is not needed. §27 withdrew it and replaced it by the strict pullback M := 𝓕 ×_{S_L(Y_𝓕)} S_L(Y_Gl), which was read twice (§28, item 1). M needs that the unit and S_L(π) are strict, which hold, and no injectivity.
+§48 lists "§26.3 item 1 (an injective replacement of 𝓕)" as still open, and §49.1 sets out to prove it. It is not needed. §27 withdrew it and replaced it by the strict pullback M := 𝓕 ×_{S_L(Y_𝓕)} S_L(Y_Gl), which was read twice (§28, item 1). M needs that the unit and S_L(π) are strict, which hold, and no injectivity.
 
-## 6. Open items
+## 6. §49.1: the injective unit
+
+### 6.1 What fails
+
+1. **The proviso is false.** B.3 does not interpret a head h by a lift against a map i_h. It *chooses a cell* R_L(h) of the free algebra F(Sp Γ), by lifting ⟦h⟧ against the trivial fibration ε_Γ, and S_L(Y) interprets h by evaluating that cell. "Adjoining each head once" is about the syntax 𝕋_L, not about these choices. The cell can be any term in the fillers, or no filler at all. For the unary composite of f, the cell f itself is allowed, and then u identifies f with its unary composite. This is already noted in `c5plus-gluing-check` §3.
+2. **The maps i_h are not anodyne.** Attaching h freely along its boundary does not give something contractible relative to the boundary. For the unary composite, i_h is the inclusion of the arrow f : x → y into *two parallel arrows* f, h : x → y. That is not an equivalence. Every fibrant object does have lifts against it, so Λ⁺ detects the same fibrant objects, but attaching fresh cells along i_h changes the homotopy type. So Y₀ → Y is not a weak equivalence, and Y does not present 𝓕̂. (Also, ∂h consists of composites, which are not cells of the presheaf Sp Γ, so i_h is only a map of algebras.)
+3. **Y₀ = ℜC is not defined in presheaves.** The boundary of a neutral cell may be a composite, as in α : f ; g ⇒ h. There is no cell f ; g to attach α to until fillers have been added. The cells of C and the fillers have to be added in turns.
+
+*The question on fresh cells.* "Equal fresh cells come from the same problem" is right. In a pushout of monomorphisms of presheaves, the complements of the attached pieces are disjoint. The trouble is only which problems are used.
+
+### 6.2 A repair
+
+The idea is to attach the new cell *together with an equivalence to an old one*, and to record h and the arguments in the lifting problem.
+
+- *Generating maps.* Let Cyl_m be a cylinder on D_m relative to ∂D_m, with ends 0 and 1. For each head h of 𝕋_L, with arity Γ and dimension m, add to Λ the map
+  j_h := id ⊔ (end 0) : Sp Γ ⊔ D_m → Sp Γ ⊔ Cyl_m,
+  one copy for each h. Every j_h is a trivial cofibration. So the fibrant objects are the same, Nikolaus's theory applies to the enlarged family, and Theorem L's proof is unchanged.
+- *Choice of R_L.* Let c_h be any cell that B.3 allows for h. Put R_L(h) := end 1 of the chosen filler of the problem (j_h; the generic Sp Γ, c_h) in F(Sp Γ). It has the boundary of c_h. Its strict image is that of c_h, because the target of ε_Γ is discrete. So the invariant ε_Γ ∘ R_L(h) = ⟦h⟧ holds.
+- *Y.* Go up by dimension. Given Y^{n−1} with a strict map u from Free_L(C_{<n}), attach D_n along u(∂c) for each c ∈ C_n. Then add fresh fillers for all lifting problems that do not already lie in Y^{n−1}, keeping the old choices on those that do. After all n, take the union and complete once more in the same way. Each attachment of D_n is a homotopy pushout, and the fresh fillers do not change the homotopy type. So Y presents the realisation of Free_L(C), which is 𝓕̂.
+- *Injectivity.* u(h[γ]) is end 1 of the chosen filler of (j_h; u(γ), c_h[u(γ)]).
+  - A generator is attached as a generator, and u(h[γ]) is attached as part of a filler and is not in the old part. So they differ.
+  - If u(h[γ]) = u(h′[γ′]), the problems are equal. So h = h′ by the label, and u(γ) = u(γ′) because Sp Γ is part of the problem. Then γ = γ′ by induction on terms. ∎
+
+Recording Sp Γ in the problem matters. With D_m alone one gets only c_h[u(γ)] = c_h[u(γ′)], and for an operation this need not determine γ.
+
+*What the repair costs.* It fixes a particular family of generators and a particular R_L. The later results for S_L (unit condition r4–r5) have to be read for that choice. They should hold for every choice, but I have not checked this. The repair is argued here and unchecked. It is about the unmarked 𝓕̂. For the marked presentation E_D (§2) nothing has been shown.
+
+### 6.3 It is not needed
+
+§27's strict pullback M := 𝓕 ×_{S_L(Y_𝓕)} S_L(Y_Gl) carries the syntactic inputs as data. So nothing has to be recovered from the image of u. It was read twice, the filed marked-gluing answer uses the same device, and it works for any strict unit, E_D's included. I recommend keeping M in the main line and recording §6.2 as a remark.
+
+## 7. Open items
 
 | Item | Owner |
 |---|---|
-| Fold in: Lemma A in step 3; the marked gluing with right maps (§2) in §§47–48; Lemma B in place of Lemma 2.1; drop H7′; remove the stale item | "Prove the whole kernel sound" |
+| Fold in: Lemma A in step 3; the marked gluing with right maps (§2) in §§47–48; Lemma B in place of Lemma 2.1; one universe; in §49.1, M in place of the injective unit; in §49.2, the corrected closure, if it is kept | "Prove the whole kernel sound" |
 | §47 read over the marked gluing | "Review the Rocq port", which is checking it |
-| A reading of Lemmas A and B | the coordinator to assign |
+| A reading of Lemmas A and B, and of §6.2 if it is kept | the coordinator to assign |

@@ -1,6 +1,6 @@
 # `grpd_k` as its cotensor datum, at every k (kernels K_A and K_B)
 
-*2026-12-22, thread "Derive groupoid marks from the core". **Checked 2026-12-22 (`reviews/grpd-k-cotensor-check-2026-12-22.md`, PR 2302): correct.** Lemmas R and U, (GRPD-intro), (O-init), the retract lemma and §9 hold, and (OBJ-gap) is sound with its canonicity row. The fixes from the check are applied. Its Theorem GT, which would derive items G and H, is unchecked. Ledger S78 and S90. This is precondition 2 of `groupoid-core.md` §1.30. The target is now K_A, with no SUB at all. §§1–8 were written for K_B, where k ≥ 2 moves to the cotensor datum, and they carry over to K_A unchanged. §9 adds k = 1, which K_A also moves to the cotensor datum. The note gives the exact clauses and goes through every rule that reads or concludes `grpd_k`. It is at argument level. Markers follow `universe-free-principles.md`.*
+*2026-12-22, thread "Derive groupoid marks from the core". **Checked 2026-12-22 (`reviews/grpd-k-cotensor-check-2026-12-22.md`, PR 2302): correct.** Lemmas R and U, (GRPD-intro), (O-init), the retract lemma and §9 hold, and (OBJ-gap) is sound with its canonicity row. The fixes from the check are applied. Items G and H are now derived (`reviews/globe-test-gt-check-2026-12-22.md` §§2–3, second reading `reviews/gt-prime-second-reading-2026-12-22.md`), so no new mark rule remains. Ledger S78 and S90. This is precondition 2 of `groupoid-core.md` §1.30. The target is now K_A, with no SUB at all. §§1–8 were written for K_B, where k ≥ 2 moves to the cotensor datum, and they carry over to K_A unchanged. §9 adds k = 1, which K_A also moves to the cotensor datum. The note gives the exact clauses and goes through every rule that reads or concludes `grpd_k`. It is at argument level. Markers follow `universe-free-principles.md`.*
 
 ## 0. Outcome
 
@@ -9,11 +9,11 @@
    - Lemma R: every datum has s_C ≅ r_C, where r_C is restriction along the source face, so d_C is an equivalence.
    - Lemma U: C has the datum iff the universal level-k cell u_C of 𝒦(C_kC, C) is `inv`.
 3. **(GRPD-intro) keeps its premise (§3).** The premise is still "a generic level-k cell α of 𝒦(X, C) is `inv`". Only the conclusion changes: it is now the canonical datum (r_C, κ_C), by a substitution at X := C_kC, α := u_C, and no longer SUB-uni at 1_C. Every concluder that reaches `grpd_k` through (GRPD-intro) therefore keeps its proof: (T-lim), (T-hom), residuals by free shapes, (T-hom-pt), (O-init), and the entailments.
-   - Exception: the premise restricted by (GLB) cannot be instantiated at C_kC. That form needs its own derivation (§3, open item G).
+   - Exception: the premise restricted by (GLB) cannot be instantiated at C_kC. That form is **derived** by another route, through homs, at every k ≥ 1 (`reviews/globe-test-gt-check-2026-12-22.md` §3, read a second time in `reviews/gt-prime-second-reading-2026-12-22.md`). See §3, item G.
 4. **(OBJ-k) stays admissible (§4).**
    - At level k it follows in three steps from Lemma U.
    - At levels j > k it follows from the upward step of `grpd-datum.md` §7.1.4 item 3′, whose one lemma (K2) is closed in house as (K2′).
-   - At a shape input that is not in the rightmost gap it is admissible when the inputs to the right of the slot are free objects on computads, and for any inputs on the left. For a general input on the right it is derived at k = 2, through the gap mark's target clause. At k ≥ 3 it is **not derivable by any route I found**, so it is stated as a cell clause (OBJ-gap), with its soundness and canonicity row (§4, item H). Today it is admissible through (SUB-tail) at every gap on the k-core, which K_B removes for k ≥ 2.
+   - At a shape input that is not in the rightmost gap it is admissible when the inputs to the right of the slot are free objects on computads, and for any inputs on the left. For a general input on the right it is derived at k = 2, through the gap mark's target clause. At k ≥ 3 none of my routes worked. It is **derived** at every k ≥ 2 by Theorem GT′ (`reviews/globe-test-gt-check-2026-12-22.md` §2, read a second time in `reviews/gt-prime-second-reading-2026-12-22.md`). So (OBJ-gap) is not a rule. The clause, its soundness and its canonicity row stay in §4 as the statement that is derived (item H). Today it is admissible through (SUB-tail) at every gap on the k-core, which K_B removes for k ≥ 2.
 5. **INIT carriers (§5).**
    - A `grpd_k` carrier, k ≥ 2, unfolds to an (OP) s_X : C_kX → C_{k−1}X and an `inv` (CELL) ε_X. Both are ordinary entry forms: the source is a finite limit of the sort, and the target is `lim`.
    - Option A's Sub target-class entry is then needed only for the core (k = 1) in K_B. In K_A it goes entirely (§9).
@@ -75,7 +75,7 @@ The premise is word for word the tail premise of SUB-uni at 1_C, which the prese
 - (i) keep (GLB)-(GRPD-intro) at k ≥ 2 as a primitive intro, sound by §9.3′. This costs one rule.
 - (ii) route it through T_k's lifting rule, if that rule has a (GLB) form. This is not known.
 - (iii) restrict (GLB) to the core profile (k = 1) and check that every use of the (GLB) form is at k = 1. *Ruled out by the check:* `k-core-closure.md` §3 (K1) uses (GLB-Σ) at every k ≥ 2.
-- (iv) *Theorem GT* of `reviews/grpd-k-cotensor-check-2026-12-22.md` §2 (unchecked) derives it.
+- (iv) **Derived, closed.** `reviews/globe-test-gt-check-2026-12-22.md` §3 proves it through homs: (MIX-intro) with (GLB) at k = 1, then T1 of `k-core-theorem.md` at k ≥ 2. It uses no (S1), SUB, k-core theorem or `grpd_j` for j ≥ 2. Read a second time in `reviews/gt-prime-second-reading-2026-12-22.md`. (GLB) stays primitive only in (MIX-intro). The relative form (GRPD-intro-rel) with (GLB) is not covered: it still needs (S1), owned by "Verify coherence for homwise Steiner diagrams".
 
 The uses named in the spec are (MIX-intro) and the cores line's cut one, which is at k = 1 (spec §3.9, *Why the groupoid parameter*). So (iii) looks enough, but I have not checked every use.
 
@@ -107,7 +107,7 @@ Two points from §7.1.4 carry over unchanged:
   4. *Through (EQ-pt) on d_V : C/(Dᵏ⁻¹ ⊗ V) → C/(Dᵏ ⊗ V).* Points lift only if (⟦Dᵏ⟧, V ▸ C), a cell in the *first* gap, is joined to a degenerate one. That is the same reading again, at W = ⊤. Full faithfulness is the same statement one level up, for C/I over C × C, so the induction does not end (the review found the same).
   5. *Through density (D)^k,* presenting V as the colimit of its globes for Cat_{k−1}-valued maps. This would give C/V ≃ lim C/⟦Dᵈ⟧, and the shape case would finish. But (D)^k as derived from (EQ-pt) is about maps *into* the k-core, (D)^k of `collage-rule.md` §0 item 5. It does not present V by globes inside a residual. I see no way to make it do so without the orthogonality above.
 
-  So for k ≥ 3 I state it as a cell clause of the mark judgment, as the review's "safe choice" suggests:
+  **Resolved: derived at every k ≥ 2** by Theorem GT′ (`reviews/globe-test-gt-check-2026-12-22.md` §2, with h := 1_C and B := ⊤, from the use rule at the last gap for every W), read a second time in `reviews/gt-prime-second-reading-2026-12-22.md`. The proof uses cubes on the right of the slot and then (EQ-pt). The clause below is the statement it derives. Its soundness and canonicity rows are kept as a cross-check, and it is not a rule:
 ```
 (OBJ-gap)   C grpd_k  (k ≥ 3),   t : (X, ⟦Dʲ⟧, X′ ▸ C)  a cell at a shape input in any gap,  j ≥ k   ⟹   t inv
 ```
@@ -183,17 +183,17 @@ No SUB, no map into ∀Δ.Sub(X; π), and only level k of the use rule are neede
 |---|---|---|---|
 | (mark), declarations | concludes | telescope over C^{≃k} | telescope over C_kC, C_{k−1}C (§1) |
 | (GRPD-intro) | concludes | SUB-uni at 1_C | substitution at u_C, Lemma U (§3) |
-| (GRPD-intro) with (GLB) | concludes | SUB-uni's tail premise | **open, item G** (§3) |
+| (GRPD-intro) with (GLB) | concludes | SUB-uni's tail premise | **derived**, through homs (item G) |
 | entailments | both | SUB-uni at ι or 1_C | (GRPD-intro) and the use rule (§6) |
 | (T-lim), (T-hom) | concludes | (GRPD-intro) | (GRPD-intro), the same premise proof (§6) |
 | (T-exp) at shapes, C/⟦Θ⟧, ⟦Θ⟧\C | concludes | (SUB-tail) at gaps | derived through the lim presentation (§4) |
-| residuals by general objects on the right | concludes | (SUB-tail) at gaps | through (OBJ-gap), a rule (§4, item H) |
+| residuals by general objects on the right | concludes | (SUB-tail) at gaps | through (OBJ-gap), derived by GT′ (§4, item H) |
 | (T-hom-pt) | concludes `trunc n` | (GRPD-intro) | unchanged (§6) |
 | (O-init) | concludes | Option A + §7.1.1 (v) | (GRPD-intro) at μΔ, §7.1.1 (v) with the level-k use rule (§5) |
 | (O-colim), (O-init-g) | concludes | SUB-uni into the k-core | T_k and the retract lemma; T_k's status (§6) |
 | (GRPD-intro-rel), relative `grpd_k` | concludes | primitive relative reading | §8 |
 | (OBJ-k), rightmost gap | reads | (SUB-tail) + Lemma C, all j | level k: Lemma U; j > k: upward step with (K2′) (§4) |
-| (OBJ-k), other gaps | reads | (SUB-tail) at gaps | left inputs and free shapes: derived; general right inputs: derived at k = 2, (OBJ-gap) at k ≥ 3 (item H) |
+| (OBJ-k), other gaps | reads | (SUB-tail) at gaps | derived at every k: left inputs and free shapes directly, general right inputs by route 3 (k = 2) and GT′ (every k ≥ 2) |
 | (OBJ-seg), F(Δ, μ) in (COH) | reads | through (OBJ-k) | unchanged |
 | mix(P\|Q) target clause | reads | primitive clause, not derived | the same |
 | (PW-mark) | reads entries | A/⟦Dᵏ⟧ by (T-exp) | the same, (T-exp) at shapes derived (§5) |
@@ -231,7 +231,7 @@ So:
 **The use rule at every level and every gap [argued, from `reviews/core-without-sub-check-2026-12-22.md` §§4–5].**
 - Level 1 is §4's level-k step.
 - Levels above 1 do not need the upward step: they come through Core(C) := Core_def, whose rules are derived in K_A (`grpd-datum.md` §7.1.4 item 3″).
-- Inner gaps come through the gap mark's target clause at p = q = 1 (review §4). That clause needs C `grpd_2`. This holds by (GRPD-intro) at 2, with premise (OBJ-1) at level 2 from the short route. So (OBJ-gap) is needed only at k ≥ 3, in K_A as in K_B.
+- Inner gaps come through the gap mark's target clause at p = q = 1 (review §4). That clause needs C `grpd_2`. This holds by (GRPD-intro) at 2, with premise (OBJ-1) at level 2 from the short route. So route 3 alone covers k ≤ 2. At k ≥ 3, (OBJ-gap) is derived by GT′ (§4), in K_A as in K_B.
 
 **INIT carriers marked `grpd_1`.** On an unbased sort, or one whose base carries the mark, the mark unfolds to:
 ```
@@ -256,8 +256,8 @@ s_X : [I, X] → X                     an (OP)
 
 | Item | What | Owner |
 |---|---|---|
-| G | (GRPD-intro) with a (GLB)-restricted premise, at every k in K_A (§9). It is still in use: `k-core-closure.md` §3 (K1) uses the (GLB-Σ) test for H_k at every k ≥ 2, and T_k's closure rests on it, so option (iii) of §3 is out. Theorem GT of `reviews/grpd-k-cotensor-check-2026-12-22.md` §2 would derive it (unchecked). Keep it as a rule until GT is checked | this thread; GT's check requested |
-| H | (OBJ-gap) at k ≥ 3 is stated as a rule. My five routes failed (§4). Theorem GT of the check (§2 there, unchecked) would derive it for every k ≥ 2, by passing to the arrow objects I\S over their ends, where the relative level drops by one. Keep it as a rule until GT is checked | this thread; GT's check requested |
+| G | (GRPD-intro) with a (GLB)-restricted premise, at every k ≥ 1: **derived** (`reviews/globe-test-gt-check-2026-12-22.md` §3; second reading `reviews/gt-prime-second-reading-2026-12-22.md`). The relative form (GRPD-intro-rel) with (GLB) still needs (S1) | closed; (S1): "Verify coherence for homwise Steiner diagrams" |
+| H | (OBJ-gap) at every k ≥ 2: **derived** by GT′ (`reviews/globe-test-gt-check-2026-12-22.md` §2; second reading `reviews/gt-prime-second-reading-2026-12-22.md`). It is not a rule | closed |
 | — | Lemma D item 3 for the cotensor datum written as a term (replaces vignette 31) | this thread |
 | — | T_k's interface (§6): T_k(L) `grpd_k` follows from §1.31's (i) and (ii) (check §6); the T_k route needs t_k monic | closed by the check |
 | — | an independent check of this note | requested |

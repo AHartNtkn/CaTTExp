@@ -110,3 +110,106 @@ Apply U1 to the list of top-dimensional factors of the normal form, with ℓ cou
 - D₀ duplicates whiskers, never top cells, so the list is duplicate-free. A top-dimensional variable at a disagreement goes to a unit word.
 - A lower-dimensional variable is moved either as a face of a collapsed top cell, or as a whiskering variable facing an identity (U1 inside one factor's whisker word).
 - **Open:** the whisker word can repeat because of D₀. This case needs "each occurrence is matched within its own factor" in place of NoDup, and that is argued, not proved.
+
+## 4. Machine-checked U1, the sub-case in dimension ≥ 2, and a correction to Step 3 (added the same day)
+
+### 4.1 Rocq: Proposition U1 for any signature [machine-checked]
+
+`rocq/UnifierCollapse.v` (Rocq 9.3.1, standard library only; `Print Assumptions U1` reports no axioms).
+
+**What it formalizes.**
+- *Terms.* First-order terms over an arbitrary set of heads. Each head h and argument position i carry a Boolean nfk h i, which says whether the argument contributes to the normal form.
+- *Normal form.* nf t is the list of variables reached from the root through such positions, read left to right.
+
+**What it proves.**
+- *(L0) `nf_subst`.* nf(t[π]) = flat_map (nf ∘ π) (nf t).
+- *The decomposition at an nf-position* (`dec`, `dec_nf`, `dec_subst`).
+- *Transfer of the position to the other side* (`dec_other`): if w has an nf-path to p, w′ has a subterm at p, and π unifies them, then p is an nf-path of w′ as well.
+- *The occurs check by size* (`occurs_check`).
+- *The list lemma* (`core_list`).
+- **Theorem `U1`.** Suppose nf w = nf w′ is duplicate-free, π is any unifier, and w has var x at an nf-position p where w′ has a subterm t ≠ var x. Then nf(π x) = [], and nf(π g) = [] for every g in nf t.
+
+**Two instances.**
+- `U1_dim1`: composites and identities of 1-cells. This is §3.2 exactly.
+- `U1_top2`: the top dimension of the dimension-2 words of the enumeration script. Vertical composites contribute both 2-cell arguments, whiskers contribute their 2-cell argument, and identities contribute nothing.
+
+Both instances have worked examples, checked by computation:
+- (1 ; 1) ; f against f ; (1 ; 1);
+- 1_f ; α against α ; 1_{f2}, with U1 applied at the position where α faces 1_{f2}.
+
+**What is not formalized.**
+- That Robinson's most general unifier moves only variables occurring in the outermost disagreement pairs. This is standard.
+- That ≈ preserves nf, and that nf of a full word over a pasting context is duplicate-free. These are the hypotheses of `U1`, stated as hypotheses.
+
+The theorem is stated for every unifier, so it does not depend on how the mgu is computed.
+
+### 4.2 The top dimension, in every dimension [proved, given 4.1]
+
+Take nfk to mark the n-cell arguments of composites at every cut and the n-cell argument of whiskers. Then nf w is the list of top-dimensional generators in w.
+- A, U and D₀ preserve this list: they rebracket, insert identities, and distribute whiskers, which never copies an n-cell.
+- For a full word over a globular pasting context, the list holds every top-dimensional variable exactly once. Its multiplicities are the top chain of the full composite, whose coefficients are all 1.
+
+So `U1` applies. **Every top-dimensional variable met by the mgu goes to a unit word, and so does every top-dimensional variable of the term facing it.** Hence, for the mgu, gens(u[π]) = gens(u) with the collapsed generators Z removed, for every subterm u.
+
+### 4.3 Lower-dimensional variables in whisker slots: the open sub-case of §3.3, closed when a surviving generator lies below
+
+In every dimension the whiskers of a word are at cut 0. They are words of 1-cells: the action letters of `whisker-distribution-resolution.md` §0. So the sub-case of §3.3 is a disagreement inside a whisker word.
+- W is the whisker word at a node q of w, and W′ is the one at q in w′.
+- u is a 1-cell variable of W at a disagreement, facing t in W′.
+
+The difficulty in §3.3 was that D₀ copies W into several factors, so the decorated factor list has repeated words. **The fix is to apply the list lemma to the decoration of one generator, not to the whole factor list.**
+
+Suppose some top generator g ∉ Z lies below q in w. Then:
+- g lies below q in w′ too, by 4.2 applied to the subterms at q, which are equal after π.
+- g occurs once in nf w = nf w′. So its left decorations agree, as 1-paths: D · nf(W) · E = D′ · nf(W′) · E′. Here D, D′ come from the ancestors' whisker words, and E, E′ from inside the subterms at q.
+- The list is a path in the 1-skeleton of a globular pasting context, which visits each segment once, so it is duplicate-free.
+- The blocks agree after π:
+  - D_i[π] = D′_i[π], because they sit at the same positions;
+  - W[π] = W′[π];
+  - E and E′ give g the same decoration in the subterm at q after π, by (L0) applied to g's branch.
+- So the three sums of the list lemma agree, and `core_list` gives ℓ(u) = 0, and ℓ = 0 on nf t.
+
+This is the same proof as U1, with the decoration of g as the list.
+
+**Still open (argued, tested):** a whisker word all of whose generators below are collapsed, the arguments of identities, and the displayed boundary slots. At these positions no surviving factor records the word, so only typing constrains it. The conclusion needed there is the one of 4.4.
+
+### 4.4 Correction to Step 3: P/π is a quotient, not a sub-context
+
+§1 Step 3 reads P′ as P with the collapsed variables removed. That is not always a sub-context of P.
+
+**Example (by hand).** Take the vertical chain α : f ⇒ f2, β : f2 ⇒ f3, γ : f3 ⇒ h, and
+
+    w  = (α ; 1_{f2}) ; (β ; γ),     w′ = (α ; β) ; (1_{f3} ; γ).
+
+Unifying gives β ↦ 1, and f2 and f3 identified.
+- With f3 ↦ f2, the surviving γ has a moved face.
+- With f2 ↦ f3, the surviving α has one.
+
+No orientation leaves the set of unmoved variables closed under faces. In the enumeration the check `downclosed.py` finds 5 such cases in `vchain2`; there a better orientation exists, but in the 3-chain it does not.
+
+**Corrected reading.** P′ is the context Γ′ of the unmoved variables with their types substituted by π. Here Γ′ is α : f ⇒ f2, γ : f2 ⇒ h, which is pasting. Step 4 needs exactly that Γ′ is a pasting context and π : P → Γ′ is well typed.
+
+**Two checks over the seven contexts, on every unifiable pair, with the variables that occur and their faces:**
+- `ncheck.py`: if a variable is collapsed, so is every variable that has it as a face. **0 violations.**
+- `pastecheck.py`: Γ′ is a globular pasting context, by a recogniser for dimension ≤ 2. **0 failures.**
+
+**Dimension 1 is complete.**
+- Every 1-cell variable met at a disagreement is at an nf-position, so by U1 it goes to a unit word.
+- Object variables are identified only across collapsed 1-cells. At a composite node, the displayed middle objects of the two sides sit at prefix positions i, i′ of the same list. The prefix sums agree after π, so every edge between i and i′ has ℓ = 0.
+- So Γ′ is P's chain with the collapsed edges contracted, which is pasting.
+
+**Dimension ≥ 2.** The top dimension (4.2) and whisker slots with a surviving generator below (4.3) are proved. The remaining positions of 4.3, together with "Γ′ is pasting", are argued and tested only. The intended proof is the degeneracy picture:
+- π is, semantically, a codegeneracy of Joyal's Θ.
+- It sends each generator to a generator or an identity, and its image is a globular pasting diagram.
+
+The tests above support this. It is not written.
+
+### 4.5 Status
+
+| Piece | Status |
+|---|---|
+| U1, dimension 1 | Rocq |
+| U1, top dimension of any dimension | Rocq for the schema; the instance hypotheses (nf preserved by ≈, duplicate-free) on paper |
+| Whisker slots with a surviving generator | Paper, by the list lemma of the Rocq file |
+| The other lower-dimensional positions; Γ′ pasting in dimension ≥ 2 | Argued; tested with 0 failures |
+| Step 3 | Corrected: P′ is the substituted context Γ′ |

@@ -142,6 +142,7 @@ It is (EQ-pt) at the pullback J → W of the degenerate cells [⟦Dᵏ⁻¹⟧, 
 **Schemes.** A scheme P is a finite list of clauses about one generic cell t and its faces. It is written inline in the mark and read coinductively. A clause has one of two forms:
 - an *∃-clause* asks for a cell, whose type may mention t and the earlier clause cells, and which may itself carry a scheme;
 - a *∀-clause* "∀ δ : Π, s carries R" says that the term s, built from t and the parameters δ, always carries the scheme R.
+- *No scheme marks its own ∀-parameters:* names of one declaration, mutual ones included, occur only as ∃-clause marks and as the R of a ∀-clause, never in Π (ch. 3 §3.9; `cocart` is read in two stages there).
 
 `inv` and `ps` are the two built-in schemes, and a user may declare others. For example, Inv(t : u → v) has the ∃-clauses s, s′ : v → u, l : s ; t → 1_v and r : t ; s′ → 1_u, with l and r again Inv. A *former scheme* is about a generic map p : E → X, and its clauses may apply the formers of §6 to E and X. Its instances are `cocart` and `cart` (§7).
 ```

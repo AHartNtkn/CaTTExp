@@ -49,11 +49,11 @@ All results below are for the variable form of the coherence case. Items 1–8 a
 
 **Q1 (main).** For the wide relation, settle the two cases item 5 leaves:
 - (a) under the **kernel reading** of (ii), are the no-unit sets {A, I_a, I_c} and {I_a, I_b, I_c} (c = b + 1) conservative?
-- (b) under the **all-cuts reading** of unequal-dimension exchange, which sets of three or more positive cuts, without A or U, are conservative?
+- (b) under the **all-cuts reading** of unequal-dimension exchange, which sets of three or more positive cuts, without A or U, are conservative? (Sets containing a triple a < b < c = b + 1 already fail, since the all-cuts relation contains the immediate one. The other rows of item 5, and all sets of one or two cuts, are the same under both readings.)
 
 Answer Q1 by one argument covering both readings if possible, together with a statement of how the classification depends on the reading in general.
 
-**Q2.** For each raw-parallel S of item 9, and each wide S that Q1 shows conservative, an algorithm that returns a CaTT_G term from a CaTT_G + ≈_S derivation, with a bound better than proof enumeration if possible.
+**Q2.** For each raw-parallel S of item 9, and each wide S that is conservative by item 5 or Q1, an algorithm that returns a CaTT_G term from a CaTT_G + ≈_S derivation, with a bound better than proof enumeration if possible.
 
 ## 4. What counts as an answer
 

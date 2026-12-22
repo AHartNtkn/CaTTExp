@@ -1,6 +1,6 @@
 # Evidence under substitution in the Rocq kernel
 
-Owner: "Settle the kernel mark judgment" (T1M), agreed with "Move the formalization to Rocq". Checked on a model syntax in `rocq/Schemes/EvidenceSubstModel.v`.
+Owner: "Settle the kernel mark judgment" (T1M). Steps 1–5 agreed with "Move the formalization to Rocq"; the comparison section below is a revision sent to it for agreement. Checked on a model syntax in `rocq/Schemes/EvidenceSubstModel.v`.
 
 ## The question
 
@@ -41,27 +41,36 @@ Whatever substitution does to evidence has to meet two conditions:
 
 The model is untyped and leaves out the mark judgment and `check_ev`.
 
-## (EV-cmp): the comparison cell `ev u m e ≅ u`
+## Terms with evidence and bare terms: no new cell (supersedes the (EV-cmp) proposal)
 
-`ev u m e` and u are different terms. So λ at evidence has type (ev u m e)⁻ˡ ; (ev u m e) → 1, which mentions ev u m e and not u. A user holding cells out of u cannot compose with it.
+`ev u m e` and u are different syntax. So, for example, λ at evidence has type (ev u m e)⁻ˡ ; (ev u m e) → 1. A first version of this note proposed an inv comparison cell evc : ev u m e → u. The review question was whether the difference can be avoided, or the comparison derived. It can be avoided, and so no cell is added.
 
-**Nothing in the current evidence rules gives a cell between them.**
+**1. Evidence matters to a term's meaning only at *consuming* positions.** A consuming position is an argument whose head reads the evidence:
 
-- (COH) relates terms built from one substitution σ, so `id[x ↦ ev u m e]` is an endo-cell of ev u m e.
-- §3.7's "two evidences give terms joined by an `inv` cell" compares two inverse heads, not a term with its wrapped form.
+- the cell argument of a (DES) head (t⁻ˡ, t⁻ʳ, λ_t, ρ_t), because at intro evidence linv is the given s;
+- the argument of a projection πᵢ of a proof-relevant scheme;
+- an argument slot that a head declares as consuming a proof-relevant mark.
 
-So a rule is needed. It follows chapter 0's principle 0.4: a comparison is a cell, not a conversion.
+Everywhere else the evidence is only a certificate for a mark premise. Marks are proof-irrelevant judgments (spec §3.7, "What is a choice"), and ⟦ev u m e⟧ = ⟦u⟧. This covers:
 
-**(EV-cmp).** If Γ ⊢ u : A and e checks for m at u, then
+- the arguments of composites;
+- the premises of (head);
+- FULL, SUB and BREP lifts, whose mark premises are all properties: inv, ps, grpd_k, mix.
 
-    Γ ⊢ evc(u; m, e) : ev u m e →_A u,   and evc(u; m, e) is inv.
+**The rule.** Term comparison (the syntactic equality the checker uses on types and boundaries) ignores ev nodes at non-consuming positions. At consuming positions it compares them, and inside them it again ignores the nodes that are not consuming.
 
-- **Ends.** Both ends are syntactic, and ev u m e has the same type A as u.
-- **Inverse.** The inverse comes from (DES) at the judgment. The mark is `!`, by a clause of the mark judgment that makes evc `inv`.
-- **Substitution.** It is structural: evc(u; m, e)[σ] = evc(u[σ]; m, e[σ]). The model checks this along with `sub_comp`.
+- **The term still stores the nodes.** The mark judgment reads them, so `!` still survives substitution (step 3 of the design above).
+- **No typing information is needed.** Positions are fixed by head tags and argument index.
+- **Substitution stability.** The comparison is a congruence, stable under substitution when substitution entries are compared in the consuming mode. This is the stronger mode, because a variable may sit in a consuming position.
+- **λ at evidence.** Its type now compares as linv(u; e) ; u → 1, which is ICaTT's λ(e) : t⁻ˡ(e) ; t → 1 (spec §3.7).
+- **The lift question.** A FULL, SUB or BREP lift whose argument meets its premise by evidence is the same term as the lift by judgment. So no comparison between the two lifts is needed, and no triangle law.
 
-**Meaning in the model.** ⟦ev u m e⟧ = ⟦u⟧, because evidence does not change the cell. Then ⟦evc(u; m, e)⟧ is the identity of ⟦u⟧, which is invertible in every model. So the rule is sound wherever the evidence layer is.
+**Is this a definitional equality?** No cell is identified with another cell. The ev annotation is not a cell former. It records the derivation of a proof-irrelevant judgment, and it is stored only so that checking needs no search. Ignoring it in comparison is the same as not storing derivations in terms. The terms that stay distinct are exactly those whose value depends on the evidence.
 
-**Coherence side conditions.** evc and ev are binder-like formers. As spec §1's operation-free condition requires, they do not occur in the type of a coherence.
+**2. The terms that remain different already have their comparison.** These are DES heads at different evidence: linv(u; e) and linv(u; e′), or linv(u; e) against the judgment's u⁻ˡ. Spec §3.7 already joins them by an inv cell, s ⇒ s ; t ; s′ ⇒ s′, built from the unit cells, which are inv by (DES-inv) at evidence (Destructors at evidence). This is derived, not chosen.
 
-**Ledger:** S35, items (ev) and (EV-cmp). Rocq encoding is owned by T1M, after R1.
+The same holds for proof-relevant πᵢ. Different evidence gives different clause cells, and that is intended: for a proof-relevant scheme there is in general no comparison.
+
+**So:** no (EV-cmp) rule, and no row in `notes/chosen-cells.md`.
+
+**Machine check.** `rocq/Schemes/EvidenceSubstModel.v` still contains the `evc` node from the first proposal. Removing it and adding the erasing comparison, together with its substitution-congruence lemma, is the next model step (owner T1M).

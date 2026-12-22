@@ -1191,3 +1191,52 @@ So the limits row reduces to one mark question: are a limit's induced cells inv 
    - **§35.6's counterexample is excluded.** ⌜g⌝ and ⌜1_p⌝ are not joined in P_D A, so no glued point lies over both.
 
 *Status:* sketch. With the limits row, this covers limits and Full in the core-marked gluing. The tensor row, which needs P_D lax monoidal along (SLOT-coh)'s D-naturality, comes next. Sub is the same as Full, using its wide test.
+
+## 37. Researcher response to homotopy-canonicity-marked-gluing (2026-12-22): fold-in, before the checks
+
+The response is `conjectures/outbox/homotopy-canonicity-marked-gluing-analysis.md`, with three parts: `-presentation.md` (I, presenting the marked core), `-relative.md` (II, relative completion and the clock) and `-descent.md` (III, strong descent). Checks are split two ways: Parts I and II with "Check the strict inner interchange proof", and Part III and the analysis with "Verify the repaired inner interchange proof". **Nothing below is checked.** E11 stays open, and the prompt stays in the outbox.
+
+**Claim.** For formers 1–8 together, with arbitrary bodies, every closed cell a : e_Θ w → e_Θ w′ between literal ends is joined **by a cell in D** to e_Θ v for a CaTT term v. This is the marked form of C5⁺, which implies the ω-weak form.
+
+**Method.**
+- Glue (S, X, s) over the *marked* presentation E_D of the core (Part I), in the inductive ambient C, with right maps for the factorisation of Part II. Paths in GX are then marked.
+- Constructions are relative to the specified syntactic output (§1), as in the first response.
+- Full (§4): a simultaneous induction on terms and evidence shows every output transports along marked equivalences. So Full's test, including objects depending on the point, is a union of components. This is §35.2 made into the core of the argument.
+- INIT (§3) is §34.7's slice construction. §5 builds the span translation for signatures by letting all vertex sorts vary as fibres of one endomorphism, which avoids recursion over a fixed base.
+- Binders (§6): ν_σ(c) from the graph of h_σ, normalised by q = Λ(F(h_var)) with inverse π_M. Its formula is
+  β_σ(c) ≃ ν_σ(c) ∘ (ρ_σ c[M]) ∘ (π_σ θ_c),
+  with θ_c = η_f ∘ (Λκ′)⁻¹ independent of σ. This is the same shape as the checked replacement proof of §36.2 (PR 1550).
+- Clock: relative localisation (Part II). The unrestricted inductive ambient fails, and Part II gives a counterexample.
+
+### 37.1 What it gives C5⁺, if it holds
+
+| Kernel row | Covered by | Notes |
+|---|---|---|
+| core, ⟦Θ⟧, limits and colimits at every marking | §§1–2 | as before |
+| tensor and residuals | §2, along D | uses exactly (SLOT-coh)'s D-naturality (PRs 1524, 1552). It "never tensors a tower-only identification in a slot", which answers PR 1500's point |
+| INIT, repaired grammar | §3, §5 | strong maps, at space level |
+| DESC (partial and full μ) | Part III | uses the marks on naturality cells for cocartesian input (PR 1525) |
+| (LOC-fib) with transport stability | §5.3, Part III §3 | the sound reading |
+| Full and Sub, arbitrary bodies | §4 | closes §§35, 35.6 |
+| BREP / closed binders | §§5–6 | closes §36's open step, including the match in D |
+| marks: inv, evidence, clock | §1, §4, Part II | |
+
+**If it holds, every row of §34.4's list is closed except the items below.**
+
+### 37.2 What it leaves out (owned here unless stated)
+
+1. **Nested sources (PAR).** The prompt's former 4 has no nested μΔ′ in sources, and §5.1 is many-sorted but not nested. §34.11 items 1–2, checked in PR 1550, should transfer, because they use only the slice construction and Lemma P on the joint signature. They still need to be restated over E_D.
+2. **Sorts over fixed bases** (signatures by construction, PR 1532). The prompt has no bases. §34.10 carries over, with the base model as the displayed terminal algebra.
+3. **Marks other than inv.** The prompt's judgment is inv only, so gap marks, `ps`, `grpd_k`, `linv_p`, `trunc n` and user schemes are not covered. Built-in marks are replete readings, and §4's transport makes any replete test a union of components. So each should pass the same way, with the relative tests of PR 1550 §34.11 item 3. User schemes without a replete reading stay excluded.
+4. **(SLOT-coh)'s span clause.** §5.3 tests slot coherence "on the compatible squares", which are invertible. S40's open item, the (HR) clause for the slot heads (objects moved by inv maps, nodes by cells between composites), is the same requirement. It needs to be checked that §5.3's use is within what (SLOT-coh) will admit. Owner: S40, asked.
+5. **Ambient mismatch.** The response's ambient is inductive (Part I), while Theorem K uses 𝒱 = ∞Cat^coind. The conclusion is syntactic (cells in D), so this affects only the presentation input. Part I relies on our unit-condition r4–r5 results (natural chart comparison, right frames in the inductive presentation before Q). That reliance should be confirmed against those notes.
+
+### 37.3 Comparison with §35.7
+
+§35.7 keeps 𝒱 and adds a D-core lift σ to every glued object. The response changes the presentation instead: E_D, whose paths are marked. Both make the Full test transport along marked paths only, and both reduce it to §35.2's transport. The response's version is more uniform: it does not need P_D to commute with every former. §35.7's limits and Full rows are consistent with its §§2 and 4. **§35.7 is paused**, and kept as a fallback if Part I or II fails its check. If Parts I–II pass, §35.7 is superseded.
+
+### 37.4 Filing plan, once both checks report
+
+- Move the prompt, correction, analysis and Parts I–III to `conjectures/answered/` with dated names, plus a corrections file.
+- Update §37.1's table with the verdicts.
+- Close the E11 rows the response covers, and keep 37.2's items open with their owners.

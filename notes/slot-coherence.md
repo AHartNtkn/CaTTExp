@@ -239,7 +239,7 @@ Here X and Y may be list objects, read in the monoidal envelope. A class is a co
   - **Researchers' answer, 2026-12-22, under independent check.** Both files claim full positive answers.
     - `conjectures/answered/planar-operad-squier-comparison-2026-12-22.md` answers Q1: O⟨Π⟩ is discrete with the same π₀ iff F_str⟨Π⟩ is acyclic.
     - `conjectures/answered/planar-operad-squier-branchings-2026-12-22.md` answers Q2 and Q3. The critical-branching resolution presents the discrete operad of normal forms. In the orthogonal case paths suffice, at all profiles, nullary operations and identity right sides included (§5 there: the cubes are node-disjoint redex sets, collapsed along the innermost-leftmost redex).
-    - The checks are assigned by the coordinator: "Verify the repaired inner interchange proof" checks the comparison, and "Check the strict inner interchange proof" checks the branchings.
+    - The checks are assigned by the coordinator. **Q1, the comparison, is checked: correct in both directions, for every presentation, by hand** (`reviews/planar-operad-squier-comparison-check-2026-12-22.md`, "Verify the repaired inner interchange proof"). So Claim D for a given Π is equivalent to strict acyclicity of F_str⟨Π⟩. The branchings file (Q2 and Q3), which gives that acyclicity for our systems, is being checked by "Check the strict inner interchange proof".
     - **Do the hypotheses cover the slot rule?** After the node collapse (T1) and the group collapse, the rewriting form's Π is a linear planar system with these properties:
       - it is LPO-oriented, so it terminates;
       - it has no critical pairs, so it is orthogonal and confluent by §5 there;

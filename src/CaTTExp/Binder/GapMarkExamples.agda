@@ -158,3 +158,70 @@ certify k = ok (M.ctx? Γ >>= λ w → M.checkSub 400 Γ w (σ k) Θ)
 
 certified : certify t₁ ∷ certify t₆ ∷ [] ≡ true ∷ false ∷ []
 certified = refl
+
+------------------------------------------------------------------------
+-- Edge cases. Context Γ′: objects U A W Z X Y (0 … 5), then
+--   6  k  : ⟪U, A, A, W⟫ → Z   mix(AA|W)  (gap 1 2 1)
+--   7  e₀ : ⟪⟫ → U
+--   8  a₀ : ⟪⟫ → A
+--   9  w  : ⟪X, Y⟫ → W
+--   10 r  : ⟪A, W, U⟫ → Z      mix(A|W)   (gap 0 1 1)
+--   11 e  : ⟪X, Y⟫ → U
+
+Γ′ : Ctx
+Γ′ = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆
+       ▸[ mmix (gap 1 2 1) ∷ [] ] arr ⋆ (lstT (U ∷ A ∷ A ∷ W ∷ [])) Z
+       ▸ arr ⋆ (lstT []) U
+       ▸ arr ⋆ (lstT []) A
+       ▸ arr ⋆ (lstT (X ∷ Y ∷ [])) W
+       ▸[ mmix g011 ∷ [] ] arr ⋆ (lstT (A ∷ W ∷ U ∷ [])) Z
+       ▸ arr ⋆ (lstT (X ∷ Y ∷ [])) U
+
+k e₀ a₀ w r e : Tm
+k  = var 6
+e₀ = var 7
+a₀ = var 8
+w  = var 9
+r  = var 10
+e  = var 11
+
+-- n = 0 into L: ⟪A, A, W⟫ → Z, the blocks move left by one.
+u₁ : Tm
+u₁ = cut [] [] U (A ∷ A ∷ W ∷ []) e₀ k
+
+-- n = 0 into the two-input block P: ⟪U, A, W⟫ → Z, P shrinks to one.
+u₂ : Tm
+u₂ = cut (U ∷ []) [] A (A ∷ W ∷ []) a₀ k
+
+-- A cut at the boundary slot after P, i.e. into Q: Q grows to two.
+u₃ : Tm
+u₃ = cut (U ∷ A ∷ A ∷ []) (X ∷ Y ∷ []) W [] w k
+
+-- A cut into R: ⟪A, W, X, Y⟫ → Z, the mark is unchanged.
+u₄ : Tm
+u₄ = cut (A ∷ W ∷ []) (X ∷ Y ∷ []) U [] e r
+
+-- The composite's substitution shape under another coherence (here
+-- the identity's context and type): not read as a cut.
+u₅ : Tm
+u₅ = coh (ε ▸ ⋆) (arr ⋆ (var 0) (var 0))
+       (⟨⟩ ,ₛ actT [] [] U (A ∷ A ∷ W ∷ []) e₀ ,ₛ Z ,ₛ k)
+
+edge-types : tyOf Γ′ u₁ ∷ tyOf Γ′ u₂ ∷ tyOf Γ′ u₃ ∷ tyOf Γ′ u₄ ∷ []
+           ≡ just (arr ⋆ (lstT (A ∷ A ∷ W ∷ [])) Z)
+           ∷ just (arr ⋆ (lstT (U ∷ A ∷ W ∷ [])) Z)
+           ∷ just (arr ⋆ (lstT (U ∷ A ∷ A ∷ X ∷ Y ∷ [])) Z)
+           ∷ just (arr ⋆ (lstT (A ∷ W ∷ X ∷ Y ∷ [])) Z)
+           ∷ []
+edge-types = refl
+
+edge-marks : mixMark Γ′ (mmix (gap 0 2 1)) u₁
+           ∷ mixMark Γ′ (mmix (gap 1 1 1)) u₂
+           ∷ mixMark Γ′ (mmix (gap 1 2 2)) u₃
+           ∷ mixMark Γ′ (mmix g011) u₄
+           ∷ mixMark Γ′ (mmix (gap 1 2 1)) u₁
+           ∷ mixMark Γ′ (mmix (gap 1 2 1)) u₂
+           ∷ mixMark Γ′ (mmix (gap 0 1 2)) u₄
+           ∷ mixMark Γ′ (mmix (gap 0 2 1)) u₅
+           ∷ [] ≡ true ∷ true ∷ true ∷ true ∷ false ∷ false ∷ false ∷ false ∷ []
+edge-marks = refl

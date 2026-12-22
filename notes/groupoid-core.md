@@ -367,6 +367,15 @@ That thread is adding the slot-action coherence and Λ/β/η on cells for the re
 **Status (2026-12-22).**
 - *Step 1, done.* `Binder/Mark` has `mmix : Gap → Mark`, where `gap at pl ql` gives the blocks P = inputs at … at+pl−1 and Q the next ql. Spec §8.1's blocks may be longer than one input, so the plan's single gap position was not enough. Every existing kernel reads the new mark by rule (MARK) only. Their MarkSub and MarkRen are extended.
 - *Step 3, declared and closure clauses, done.* `Binder/GapMark`'s `mixMark` is a standalone judgment over BrepMMSlot's signature. It has rule (MARK), and closure under one-slot cuts ⟪L, f, R⟫ ; g, with the block arithmetic of §8.1: a cut into L shifts the blocks, a cut into P or Q enlarges that block, and a nullary cut that empties a block removes the mark. It is stable under substitution and renaming, so MarkSub, MarkRen and MarkVar hold. `Binder/GapMarkExamples` checks the marks, the non-marks, and the certification of a marked entry by refl.
+- *Next, \ᵐ (design).* The heads are:
+  - A\ᵐC : ⋆;
+  - e^m : ⟪A, A\ᵐC⟫ → C, with a former-mark clause giving it `gap 0 1 1`;
+  - Λ^m_n, whose arity has the body entry c : ⟪A, Φ⟫ → C marked `gap 0 1 n`, so the checker certifies the body's mark;
+  - β^m, η^m and their inverses.
+
+  η^m's Λ^m argument ⟪A, f⟫ ; e^m gets its mark from e^m's by the closure clause, a cut into Q. j_m is then the residual Λ of e^m.
+
+  The heads go in a signature over BrepMM's generic construction (`MMConstructionG`, generic in the former type) together with a new former type. BrepMMSlot's construction fixes its former type, and the closure clause needs only `act` and CaTT's composite. `Binder/GapMark` is to be generalised to any signature with an `act` injection.
 - *Still open:* the target, source and cells clauses, cuts along κ, \ᵐ, (MIX-intro), (×-out) and C1′, (MIX-refl) and (MIX-iso), and the derivation of the core's rules.
 
 **Agda steps.**
@@ -408,7 +417,18 @@ Then:
   - The lax cotensor [K, Z] is no longer the underlying one. It keeps only the lax transformations that send x ⊗ k to a distinguished cell for distinguished k. Its universal property then holds by the generated-class argument, but I have not checked the other formers.
   - Descent is open there too.
 
+<<<<<<< HEAD
 *Update (§1.13): M_{≥1} interprets items 1–7 and refutes Q_S, but terms T_p, B_k and Im(D_S ⊔ Q_S) have their rules there, so it does not refute definability.*
+=======
+**Second reading of the prompt review §§2–3 (this thread, 2026-12-22): agreed, at argument level.**
+- *§2, the p-low cores.* Its W = Dᵖ ⊔_∂ ⊤ is already the right test object Ḋᵖ. Its cells below level p are identities, so 1_W passes the S-test for S = {1, …, p−1}. Only levels in S enter the premise, so W's higher cells do not matter. The pure tensor class is adjoint to the componentwise class on residuals, and the image carries only the generated, invertible, p-cells. So 1_W does not lift.
+- *§3, R and its 2-core.*
+  - C → R is an epimorphism. Given (i, p, η), the space of counits making an adjunction is empty or contractible (Riehl–Verity, *Elements*, the uniqueness of adjunction data). So Map(R, Z) → Map(C, Z) is an inclusion of components.
+  - The pseudo-square step needs only that transposition along F i ⊣ F p is an equivalence of hom-categories.
+  - Suspension preserves epimorphisms by the codiagonal criterion, R ⊔_C R ≃ R. Pushouts under ΣC, which contains both poles, are computed as bipointed pushouts, which Σ preserves.
+  - Points agree.
+  - The argument excludes only limit-type terms, as the review says.
+>>>>>>> 5c861768 (Gap marks: review fixes and edge cases; Density/CounitUnique; §1.11 \ᵐ design; §1.12 second reading)
 
 **Where this leaves SUB.** Whether any term has a provable lifting rule is open. In the ambient, Q_S = P_S. M_{≥r} is a candidate structure in which Q_S fails. So the evidence does not make SUB definable with its rule, and S_inv stays (§1.9).
 - If Q_S's rule were provable, the k-cores and p-low cores would be terms, and S_inv could shrink to the core. That would take nesting cost like DENS's (S78(a3)), plus the image's (DES) inverses.

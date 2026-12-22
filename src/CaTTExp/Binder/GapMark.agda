@@ -21,14 +21,17 @@
 --                 slot j in Q:  Q has ql + n − 1 inputs;
 --                 slot j in R:  unchanged;
 --               and no mark when the cut empties a block (n = 0 into a
---               block of one input).
+--               block of one input); a nullary cut into a longer block
+--               shrinks it by one.
 --
 -- The closure clause reads the composite syntactically: a CaTT
 -- composite whose first argument is an `act` former occurrence. It
 -- does not look at types: the gap is shifted by the act's numbers
 -- alone. When the composite is well typed, the act's source list has
 -- j + n + b inputs and g's has j + 1 + b, so the arithmetic is the
--- planar substitution of spec §8.1.
+-- planar substitution of spec §8.1 [argued, not proved]. Marks may
+-- therefore hold of ill-typed terms; they are meaningful only on typed
+-- ones, which is all the checker consults.
 --
 -- PROVED: the judgment is stable under substitution and renaming
 -- without using typing (`mix-sub`, `mix-ren`), so it satisfies the
@@ -41,7 +44,18 @@
 --   * cuts along κ, (×-out) and C1′;
 --   * the cells clause (the mark read on a cell at a time slot);
 --   * (MIX-intro), and the \ᵐ heads (e^m, Λ^m, β^m, η^m);
---   * (MIX-refl) and (MIX-iso) (sound by notes/marks-soundness.md §4.6).
+--   * (MIX-refl) and (MIX-iso) (sound by notes/marks-soundness.md §4.6);
+--   * soundness of the closure clause in the model (spec §8.1), not
+--     checked here;
+--   * a declared Gap is not checked against the entry's arity, nor for
+--     nonempty blocks: `gap 0 0 1` or a gap past the last input may be
+--     declared, and closure then shifts it (Binder/Mark's Gap record
+--     admits pl = 0 and ql = 0);
+--   * closure is literal syntax: a cut written another way (up to the
+--     nest, swap and unit laws, through actT [] Φ S [] f = f, or as
+--     another composite coherence) gets no mark;
+--   * bound variables (`bvar`) of a telescope get no (MARK): varMark
+--     reads `var` only.
 -- The other marks (inv, ps, grpd, trunc) have rule (MARK) only here.
 -- This is a standalone mark judgment over BrepMMSlot's signature, not
 -- CaTTExp.Kernel's main one.

@@ -584,3 +584,4 @@ import CaTTExp.Binder.LiftPDChecks
 import CaTTExp.Binder.LiftPDExamples
 import CaTTExp.Binder.LiftLoopCancelPure
 import CaTTExp.Binder.LiftLoopCancel
+import CaTTExp.Density.CounitUnique

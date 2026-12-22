@@ -25,4 +25,4 @@ All three are paper level.
 
 **Not covered, as the response says.** Raw binders with a computation cell per body (BREP-β on open bodies), and deriving monoidal coherence from separate slot cells.
 
-**Follow-up.** `../outbox/homotopy-canonicity-marked-gluing.md` (gluing over non-saturated marked objects, Full with point-dependent bodies, binders).
+**Follow-up.** `homotopy-canonicity-marked-gluing-prompt-2026-12-22.md` (gluing over non-saturated marked objects, Full with point-dependent bodies, binders).

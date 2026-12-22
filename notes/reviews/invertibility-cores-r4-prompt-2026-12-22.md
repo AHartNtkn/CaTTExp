@@ -216,3 +216,24 @@ In the detection rule, after "with G_all(W) the groupoidal index of all globes",
 ## 5. Disposition
 
 All fourteen fixes were applied verbatim by the prompt author on 2026-12-22. In 10(b) the wording is "marks only in degrees ≥ r for a fixed r > d", which matches the detection note §1. On that basis the prompt is READY.
+
+## 6. Second collapse test, on the corrected text (thread "Verify coherence for homwise Steiner diagrams", 2026-12-22)
+
+By another reader, after §4's fixes were applied. By hand, argument level. Sources: spec §§6.8, 6.9, 9.1, 9.2, 9.3, 9.7 and the round 1–3 reviews. **Result: three more collapses in the wording, all fixed in the prompt.** None affects the round-3 results.
+
+1. **Item 5, invertible constructors over a base: a point of ∅.** Fix 1 of §4 gave the target condition and asked that a constructor lie over a given map or cell of the base. It did not ask that the base part of an invertible constructor be invertible. Take B = ⊤ ⊔ ⊤, X over B with a : ⊤ → X over inl and b : ⊤ → X over inr, Y without a base, t : X → Y required invertible, and r : t a ≃ t b. All targets are sorts and the source of t is a sort. Inverting t gives a ≃ b, hence inl ≃ inr. Two variants: t : ⊤ → X required invertible over inl, together with b over inr; and an invertible cell over a non-invertible cell of B. Spec §9.3 excludes all three, because a base part carries the same mark as its entry. The prompt now states this as the *base condition*.
+2. **Item 7, index cells of dimension ≥ 2: a point of ∅.** "Compatible family" gave data for the pieces and arrows of the index only. Take the pseudo colimit of ⊤ over the walking 2-cell, which is ⊤. Take the fibres ⊤ ⊔ ⊤ and, along the two arrows, the identity and the swap. Gluing gives one object over ⊤ to which both maps restrict, so the identity is equivalent to the swap and inl ≃ inr. The spec's Desc^μ is a full Gray cylinder, so it includes a cell E_α : E_f ⇒ E_g, which excludes this example. But the spec does not ask that it be invertible (cocartesian) when α is marked. With fibres BN, both maps the identity and E_α : id ⇒ id the generating loop, the spec's rule makes that loop `inv`, which is false in Cat_ω. So following the spec's wording is not enough. The prompt now asks that α_! ∘ Ē_f ⇒ Ē_g be invertible at a pseudo α. *The spec's own clause is with "Settle the kernel mark judgment". The prompt is on hold until it is settled.*
+3. **Item 7, higher cells at a lax colimit: every cell at a level ≥ 3 invertible.** The cocartesian restriction was stated for maps only, while the text glues "cells between such maps at every level". Let S = I be the lax colimit of ⊤ over the walking arrow, and let u, v : A × I → Z × I be pulled back from f, g : A → Z. A 2-cell of the data is a pair α, β : A ⊗ I → Z from f to g with a comparison Γ : α ⇒ β. A glued cell is a map (A × I) ⊗ I → Z. For an arrow a of A, the mixed cell of a with the index arrow is invertible in A × I, so its tensor with I is an invertible 3-cell, and that 3-cell is Γ(a). With A = I and identities at the vertices, Γ(a) is an arbitrary 3-cell. With A = Dᵏ, all higher levels follow. The spec's DESC_{k+1} asks for cocartesian θ at every k. The prompt now does too, with the all-level form: comparisons invertible, maps preserving the universal cells at every level, and higher cells pseudo along them.
+
+Changes that are not collapses:
+- "Strict" cone and colimit cells are removed. The kernel has lax and pseudo cells only, and a term using a strict cell would not transfer.
+- "n-truncated" is defined as in spec §9.1.
+- The sentence interrupting the definition of the two families is moved.
+- The lead question is now about the S-core for every finite or cofinite S. These are SUB's profiles in spec §6.9. It names the k-cores and p-low cores as the cases that matter most and asks for their answer in any case. The earlier rounds asked about the two families only.
+
+Checked with no change needed:
+- **CF-1, CF-hom, CF-wh** match spec §9.2, read as the bare comma criterion: invertible unit, pseudo counit that need not be invertible, fibred homs over arbitrary T, coop-dual.
+- **DESC-univ and DESC-tr** match, with the restriction to pseudo colimits and the map clause.
+- **Item 4** is weaker than or equal to FULL (§6.8), apart from the relative reading at groupoidal parameters, which the ambient satisfies.
+- **Item 6:** collapse is asserted for groupoidal X only, and the product form at arbitrary X tests pointwise. I found no derivation from it.
+- **Still open:** the round-3 review's table leaves the main question open under the bare reading, and no answered file gives a term or a countermodel. (A1) and (A2) are settled and are listed as known.

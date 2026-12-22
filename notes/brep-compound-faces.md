@@ -2,13 +2,13 @@
 
 *Thread "Encode BREP at general diagrams and its inverse laws", 2026-12-22. Builds on `r222-full-kernel.md` §3.5 and its independent check `reviews/brep-transport-2026-12-22.md` (cited below as "the review"). Orientations follow `specified-cones.md` §2: p_f : p_y ⇒ p_x ; f and f̃ : f⁰ ; ỹ ⇒ x̃ ; f¹.*
 
-**Level.** This note is a sketch. The steps are named and checked for consistency, but not written out. The new coherence input, Lemma J, has a paper proof at n = 0 and a finite test for n ≤ 4. Nothing here is formalized. An independent check is requested.
+**Level.** This note is a sketch. The steps are named and checked for consistency, but not written out. The new coherence input, Lemma J, has a paper proof for every n and a finite test for n ≤ 4. Nothing here is formalized. An independent check is requested.
 
 ## 0. Summary
 
 | Claim | Status |
 |---|---|
-| Lemma J: J_n(Q), the n-transfor cone shape on a pasting context Q glued to the forward cylinder on Q, is strong Steiner for every Q and n | n = 0: proved, as a subcomplex of a join (§2). Every n: tested on all Q with ≤ 7 edges and n ≤ 4 (`tools/researcher-checks/brep-compound-faces-2026-12-22/jq_steiner.py`) |
+| Lemma J: J_n(Q), the n-transfor cone shape on a pasting context Q glued to the forward cylinder on Q, is strong Steiner for every Q and n | proved for every n, as a subcomplex of a collapsed join (§2). Tested on all Q with ≤ 7 edges and n ≤ 4 (`tools/researcher-checks/brep-compound-faces-2026-12-22/jq_steiner.py`) |
 | Lemma N: transport commutes with the cone operations P(coh) up to an `inv` comparison ν_s, at every term s of Θ | sketch (§3), from Lemma J and RC |
 | (Nᴸ_inv), i.e. transport along an `inv` cylinder is essentially bijective, for **every finite context Θ**, compound faces included | sketch (§4): the review's steps 2–4, with ν as extra `inv` whiskers |
 | Proposition 3.5 (c := Λ(T π_θ) is `inv`) for every finite Θ | follows as in the review §4 |
@@ -52,7 +52,11 @@ The cone part has d p_x = x⁰ − p(dx), and d p_x = x⁰ − c at vertices. Th
 
 J_0(Q) is the part spanned by c, D¹ ⊗ Q and the c ⋆ (0 ⊗ x). That span is closed under d, so it is a subcomplex. Strong loop-freeness restricts to any sub-basis. The atoms of an element are computed from d alone, and d stays inside the subcomplex, so unitality also passes to it. ∎
 
-*Every n: finite test.* `jq_steiner.py` builds J_n(Q) for every Batanin tree with at most 7 edges and every n ≤ 4, which is 3130 complexes. It checks dd = 0, strong loop-freeness and unitality. A control complex containing a loop is rejected. Q = D^k is among the trees, so the test also shows that the review's J_n(k) is strong Steiner as a whole, and not only homwise. A paper proof for n ≥ 1 is open. The natural route is to embed J_n(Q) in c ⋆ (D¹ ⊗ Q) tensored with Dⁿ, relative to the collapsed part. Until then, the uses of Lemma J at n ≥ 1 in §4 are at the level of the test.
+*Every n.* The transfor part is a collapsed join: Tr_n(Q; c) = (Dⁿ ⋆ Q)/Dⁿ, the join of Dⁿ with Q, with Dⁿ collapsed onto the point c. Here e ⊗ p_x is e ⋆ x. The join differential d(e ⋆ b) = de ⋆ b + (−1)^{|e|+1} e ⋆ db (with e ⋆ ∅ = e, ∅ ⋆ b = b and d(vertex) = ∅) becomes the formula above once Dⁿ's positive-dimensional cells are sent to 0 and its two vertices to c. So J_n(Q) is the subcomplex of (Dⁿ ⋆ (D¹ ⊗ Q))/Dⁿ spanned by c, D¹ ⊗ Q and the e ⋆ (0 ⊗ x). As at n = 0, that span is closed under d. It remains to show that the collapse of a strong Steiner join K ⋆ L along K is strong Steiner.
+- *Loop-free.* The collapse only deletes terms of differentials and renames K's vertices to c. In every differential c occurs with a negative sign: d(v ⋆ x) = x − c for K-vertices v and L-vertices x, and the positive-dimensional cells of K are gone. So c has no incoming edge in the relation a ≺ b ⇔ a ∈ (db)⁻ or b ∈ (da)⁺, and no loop passes through it. Every other edge is an edge of K ⋆ L, which is strongly loop-free.
+- *Unital.* The collapse map π sends basis elements of degree ≥ 1 to distinct basis elements or to 0, so π(z^±) = π(z)^± in degree ≥ 1. The tables of an element are therefore the images of its tables in K ⋆ L. In degree 0, π is a chain map and the degree-1 rows of a table are chains from one vertex to one vertex, so their boundary images are v − c or w − v′. Each 0-row is a single vertex.
+
+`jq_steiner.py` checks this identification of the transfor part with the collapsed join, and checks Lemma J directly, on every Batanin tree with at most 7 edges and every n ≤ 4, which is 3130 complexes. The direct check covers dd = 0, strong loop-freeness and unitality, and a control complex containing a loop is rejected. Q = D^k is among the trees, so J_n(k) of the review is strong Steiner as a whole, and not only homwise.
 
 **Consequence.** J_n(Q) is a finite strong-Steiner context. So RC (spec §5.1) applies: two parallel terms over J_n(Q) with the same strict image are joined by an invertible coherence K(T, T′) (Benjamin–Markakis–Sarti).
 
@@ -97,7 +101,7 @@ Define T(q)_h for a generator h : s ⇒ t as χ̂_h(T_k), whiskered at its faces
 
 - **Step 2, one component.** The whiskers around p_h ◁ h̃ are those of the review, which are `inv` by (INV-fac), together with the ν's, which are `inv` by Lemma N. So T on the hom of possible q_h is still − ◁ ỹ followed by whiskering with `inv` cells. It is essentially bijective by Lemma G and FHM 3.2.7, 3.2.14.
 - **Step 3, changing faces.** Let e be an `inv` (n+1)-transfor between cones. In its component e_h, the unknown component is whiskered by the values of e at the faces of h. When those faces are compound, these values are the extensions P⁽ⁿ⁺¹⁾_e(s) = Π⁽ⁿ⁺¹⁾(Q, B)[e∘γ]. By the same top-generator argument as in §3(b), they are `inv` whenever the components of e are. So FHM 3.2.14 still solves for the unknown component.
-- **Step 4, induction.** The induction is over the cells of Θ in order of dimension, with T a map of towers of isofibrations, and needs no further change. Injectivity follows from the same argument at level n + 1. That argument uses Lemma J at n + 1, which is covered by the finite test up to n = 4.
+- **Step 4, induction.** The induction is over the cells of Θ in order of dimension, with T a map of towers of isofibrations, and needs no further change. Injectivity follows from the same argument at level n + 1, which uses Lemma J at n + 1.
 
 So (Nᴸ_inv) holds at sketch level for every finite Θ, with no restriction on faces. Proposition 3.5 follows by the review §4. Put c := Λ(T π_θ). Then β gives P_{θ′}(c ∘ −) ~ T ∘ P_θ. T and both P are essentially bijective on every hom, so c is `inv`. With a nonempty bound context Δ, the same argument runs in Γ, Δ.
 
@@ -105,7 +109,6 @@ So (Nᴸ_inv) holds at sketch level for every finite Θ, with no restriction on 
 
 | Item | Owner |
 |---|---|
-| Paper proof of Lemma J for n ≥ 1 (the test covers n ≤ 4, Q with ≤ 7 edges) | this thread |
 | Independent check of §§2–4 | requested via the coordinator |
 | T_C ~ T_{C′} for an `inv` modification of cylinders on diagrams of dimension ≥ 2, and the higher forms | "Settle what the surface may identify" (the review §5) |
 | Changes of the bound context Δ | same thread |

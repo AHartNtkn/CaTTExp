@@ -957,6 +957,8 @@ So stability along D (§35.2) has no open rule input. DESC at a partial μ is op
 
 ### 34.10 INIT with sorts over bases: rule (BASE) (2026-12-22)
 
+> *Restated 2026-12-22.* (BASE) is now built into the formation of signatures (spec §9.3; `reviews/signatures-by-construction-2026-12-22.md`). Bases are fixed objects, so the recursive carriers for dependent bases below are not needed. The argument for fixed bases is unchanged, with t_Δ as the displayed terminal algebra.
+
 *By the thread "Check the strict inner interchange proof". Proofs: `reviews/semistrict-surface-r4-check-2026-12-22.md` §§2, 4.*
 
 - §34.7's addition 2 ("work in the slice over GM ×_{GB} P_B") is right for unmarked signatures only. With marks, the terminal object of that slice must be a displayed algebra, or the marked algebras have no terminal one and are not closed under limits.

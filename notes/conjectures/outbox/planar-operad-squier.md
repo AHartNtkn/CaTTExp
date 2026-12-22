@@ -20,6 +20,7 @@ Known results to cite or adapt:
 - Squier's theorem and its higher-dimensional forms for string rewriting and for (ω,1)-polygraphs: Guiraud–Malbos, *Higher-dimensional normalisation strategies for acyclicity*, Adv. Math. 231 (2012).
 - Cartesian term rewriting: Malbos–Mimram, *Homological computations for term rewriting systems*, FSCD 2016.
 - For monoids, the asphericity of the Squier complex for convergent presentations: Squier, Otto and Kobayashi; Pride; Lafont.
+- **The category case in the ∞-setting.** arXiv:2608.02529 (*Rewriting and presentations of quasicategories*) shows the following. If a category C has a presentation by a convergent rewrite system, then the (∞,1)-category it presents, as a homotopy-coherent presentation, has an Anick–Groves–Squier presentation whose generators are some of the critical branchings. The proof reads K. Brown's simplicial argument in the Joyal model structure. With no critical branchings, it gives that the presented (∞,1)-category is C, which is discrete. The questions below ask for the planar-operad version, where rules apply inside trees and disjoint rewrites commute through operadic composition instead of through composition in a category.
 
 ## Questions
 

@@ -413,7 +413,7 @@ Then:
   - The lax cotensor [K, Z] is no longer the underlying one. It keeps only the lax transformations that send x ⊗ k to a distinguished cell for distinguished k. Its universal property then holds by the generated-class argument, but I have not checked the other formers.
   - Descent is open there too.
 
-*Update (§1.13): M_{≥1} interprets items 1–7 and refutes Q_S, but terms T_p, B_k and Im(D_S ⊔ Q_S) have their rules there, so it does not refute definability.*
+*Update (§1.13): M_{≥1} interprets items 1–7 [withdrawn, §1.17] and refutes Q_S, but terms T_p, B_k and Im(D_S ⊔ Q_S) have their rules there, so it does not refute definability.*
 
 **Where this leaves SUB.** Whether any term has a provable lifting rule is open. In the ambient, Q_S = P_S. M_{≥r} is a candidate structure in which Q_S fails. So the evidence does not make SUB definable with its rule, and S_inv stays (§1.9).
 - If Q_S's rule were provable, the k-cores and p-low cores would be terms, and S_inv could shrink to the core. That would take nesting cost like DENS's (S78(a3)), plus the image's (DES) inverses.
@@ -424,7 +424,7 @@ Then:
 The partial response is filed as `conjectures/answered/invertibility-cores-definability-r2-{prompt,analysis,descent,factorisations,check}-2026-12-22.*`. It was independently checked in `archive/reviews/invertibility-cores-r2-response-2026-12-22.md`: PASS at sketch level, and the script runs. I re-checked the points that bear on the design.
 
 **What is settled.**
-- *Q2, negative.* M_{≥1} interprets items 1–7 (sketch), descent included under the recursive comma reading. In it H(A) ≃ A, so Q_S and its iterates are P_S = C^♭, and they fail at (BʳN)^♯. I checked the test: every cell at a level in S is an identity, and a lift of 1 through C^♭ would have to mark 1 ∈ N.
+- *Q2, negative* [withdrawn 2026-12-22, §1.17: M_{≥1} fails item 7]. M_{≥1} interprets items 1–7 (sketch), descent included under the recursive comma reading. In it H(A) ≃ A, so Q_S and its iterates are P_S = C^♭, and they fail at (BʳN)^♯. I checked the test: every cell at a level in S is an identity, and a lift of 1 through C^♭ would have to mark 1 ∈ N.
 - *But no proposed structure refutes definability.* T_p and B_k have their lifting rules throughout M_{≥1}. Im(D_S ⊔ Q_S) works there and in every single-degree structure. So §1.12's candidate countermodel is closed: it refutes formulas, not definability.
 - *Q3.* Descent holds in M_{≥1}. In a fixed degree r ≥ 2 the strengthened single-degree definition fails, and the fibre-part convention works.
 - *Q4, partly.* (R_S) is not necessary. A sufficient addition is the detection rule (DET_d) of analysis §4, together with (A1) and (A2).
@@ -468,7 +468,7 @@ DESC₀, DESC_{k+1} and DESC-univ quantify over every object of Fib. No clause a
 
 **2. In-house attempt at a general bare-reading derivation [argument level, not checked].**
 
-*Density cannot be the route.* The r2 response sketches M_{≥1} as interpreting items 1–7 under the bare recursive comma criterion. In M_{≥1}, density fails at (BʳN)^♯. A wide sub-object of (BʳN)^♯ with only the invertible cells marked receives every globe. So "a mono receiving all globes is a fibration" is false in general, and the gluing lemma must be fed shapes that are not globes. That is exactly what (DET_d)'s tensor-shaped tests A_d ⊗ D^d and E_j supply.
+*Density cannot be the route* [withdrawn 2026-12-22, §1.17: M_{≥1} fails item 7]. The r2 response sketches M_{≥1} as interpreting items 1–7 under the bare recursive comma criterion. In M_{≥1}, density fails at (BʳN)^♯. A wide sub-object of (BʳN)^♯ with only the invertible cells marked receives every globe. So "a mono receiving all globes is a fibration" is false in general, and the gluing lemma must be fed shapes that are not globes. That is exactly what (DET_d)'s tensor-shaped tests A_d ⊗ D^d and E_j supply.
 
 *Where the general argument stops (low cut d).*
 1. Take a passing h : W → Y and a candidate mono C → Y receiving the low-admissible evaluation. Pull back to P = W ×_Y C. Then P → W receives the globe evaluation of W.
@@ -556,7 +556,7 @@ The follow-up is being checked by "Check the DJ over L derivation".
 |---|---|---|---|
 | (T) transport tests | holds, with Env(a) from the arrow object whose codomain is GH-cocartesian (review §2) | its ingredients are there: DJ_L (spec §9.4) gives the outgoing lax slice as a cocartesian fibration, and FULL gives a replete full restriction; the test implications are not rules | replaced by the hom-at-a-time comma argument (`-comma`), so it is not needed |
 | (B) boundary test | holds | not a rule | the tensor-generation clause is removed (`-boundary`): B_j follows from the lifting rule at the cut below. What it uses is fullness on homs with parameters, and the kernel's FULL has that: (FULL-lift) lifts every cell W ⊗ D^{k+1} for arbitrary W, with no premise. So the follow-up's caveat about "full sub-object" is met by the kernel as stated. |
-| (D) small dense presentations | holds (presentability) | no: the kernel has no size, and density fails in M_{≥1} (§1.14) | removed (`-internal`, `-telescope`): the stages are built inside the language from one finite signature over N × Y |
+| (D) small dense presentations | holds (presentability) | no: the kernel has no size; density is open (M_{≥1} fails item 7, §1.17) | removed (`-internal`, `-telescope`): the stages are built inside the language from one finite signature over N × Y |
 | (F) closure under filtered colimits | holds; it is what fails in a countermodel (review) | no | removed in favour of the two comparisons below |
 
 The finite term uses inputs the kernel has:
@@ -566,7 +566,7 @@ The finite term uses inputs the kernel has:
 
 It also uses decidable equality on N, built by recursion into 2^N, and disjointness of coproducts (spec §9.2, derived from DESC).
 
-**The detection principle replaces nothing that the kernel now assumes.** It is a theorem from items 1–7. It strengthens §1.14's gluing lemma by dropping the monic hypothesis, and `-boundary` §1 uses it. It needs R1 and R2:
+**The detection principle replaces nothing that the kernel now assumes.** It is a theorem from items 1–7. It strengthens §1.14's gluing lemma by dropping the monic hypothesis. (`-boundary` §1 borrows only its technique, the naturality of chosen lifts, not the proposition: `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md` §3.) It needs R1 and R2:
 - R2 (pulling back along a projection gives the family (K, K, 1)) is the spec's reading (R-a) at the projection;
 - R1 (restriction to families is natural along maps of presentations) is not stated explicitly in spec §9.2.
 
@@ -615,11 +615,45 @@ The inputs to check in the lemma are three:
 
 **Dependency on (GLT) (2026-12-22, from "Verify coherence for homwise Steiner diagrams", `truncation-from-homs.md` §2; by hand, under check).** The detection proposition, and through the boundary test the whole low-cut reduction, uses (GLT): a map W ⊗ D¹ → Z factors through the collapse as soon as its restrictions along every U ⊗ Dᵏ → W (U a groupoid) do. The cores prompts assume it, because there a cell has a groupoidal parameter by definition. The kernel's (MIX-intro), spec §8.1, quantifies over every parameter X instead. So carrying the reduction into the kernel needs (GLT) as an input, or a derivation of it. That derivation is owned by "Verify coherence for homwise Steiner diagrams"; its sketch works for grpd_m targets. Round 6 states (GLT) openly in item 3. **Later the same day (not checked):** `truncation-from-homs.md` §2.1 derives detection from the kernel's form of the test when the fibres are bounded. The gluing lemma concerns a mono, so it is covered, and the boundary test uses naturality of transitions and not detection. So the detection steps of the low-cut reduction do not need (GLT) (checked, `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md`). **Correction, same day:** they do need the point test (P) of that note: a map X × D¹ → Z whose arrows at groupoidal points are `inv` factors through X. The check and the note took it for a consequence of FULL, and it is not (FULL-mark is at points only). The pointwise reading of item 6 of the cores prompts assumes it. In the kernel the localisation of spec §9.7 asks for inverse data over the generic X, so (P) is an input there. Whether it is derivable is asked in `conjectures/outbox/truncation-from-homs-at-points.md`.
 
+*Scope, corrected after the check in `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md` §3.* The **detection steps** of the low-cut reduction do not need (GLT). The gluing lemma is the monic case of the detection proposition, which follows from Lemma A and the monic case of Lemma B (`truncation-from-homs.md` §2.1). The boundary steps use FULL at groupoidal points and the lax detection lemma one cell at a time. (GLT) still enters in two places:
+- through the cores' definition of a cell, which has a groupoidal parameter. The lifting rule transfers in the right direction, but (SUB-tail) for a k-core (its cells at levels ≥ k are `inv` at every W) is a (GLT) instance for the core itself. That belongs to the high cuts.
+- possibly through a low core's non-tail clause, if the kernel reads it at a generic W. This is unchecked.
+
 **In-house, after the lemma failed (2026-12-22).**
 - *What was tried.* Reducing c_Z to groupoidal points with item 4 needs base change along G → T, which is again not a fibration. Factoring Z → T through its free cocartesian fibration Z ↓ T needs base change along the unit Z → Z ↓ T, which is the same problem. Both routes are circular.
-- *Decorated structures satisfy (a) and (b)* (sketch). In M_{≥1}-type structures the class on a sequential colimit is the union of the stage classes, and pullbacks and finite cotensors are componentwise. So a countermodel has to make sequential colimits more than unions of their stages. Round 6 records this.
+- *Decorated structures satisfy (a) and (b)* (sketch; moot, §1.17: M_{≥1} fails item 7). In M_{≥1}-type structures the class on a sequential colimit is the union of the stage classes, and pullbacks and finite cotensors are componentwise. So a countermodel has to make sequential colimits more than unions of their stages. Round 6 records this.
 
 Whether the same commutation also bears on DESC-tr is not yet checked. Its first researcher round reduced it to van Kampen sequential colimits (spec §9.2, Status).
+
+### 1.17 Round 6: partial answer, and the request revised in place [2026-12-22, S64(c⁗)(ix)]
+
+**Filing.** The sent prompt is snapshotted as `conjectures/answered/invertibility-cores-exactness-r6-prompt-2026-12-22.md`. The response is filed as `-{analysis,restriction,model,descent,passing,ambient}-2026-12-22.md` and `-check-2026-12-22.py`. The script runs clean with `python3 -I` and reproduces its stated counts: 35 hom isomorphisms, 8 hom-lifting problems, forced endpoint values f ↦ a and g ↦ b, 5,231 markings, and witnesses through n = 32. The response is being checked independently by "Verify the repaired inner interchange proof".
+
+**What it claims, at argument level (unchecked).**
+- *The walking triangle* (`-restriction`). Item 7's restriction clause for lax arrows forces the transition's value at a point k of K to be the endpoint of any preserving section over c_k. A finite strict fibration over the walking 2-cell, with fibres a point and the least-marked interval, then forces a distinguished edge onto an undistinguished one. So the decorated structure with classes in every degree, M_{≥1}, **fails item 7**, and so does the arrow-only version. In the whole freely weighted class of round 3, item 7 forces every weight lattice to be a singleton, so both comparisons hold throughout that class.
+- *The countable closure structure* (`-model`, `-descent`). It interprets items 1–6 and all of pseudo descent (gluing, the map clause at pseudo colimits, pseudo base change for every bare fibration), but not the lax restriction clause. (a) fails there for a sequence of posets. So a derivation of (a) must use the lax part of item 7.
+- *Passing sequences there* (`-passing`). If t passes L₁, then c_Z holds for every Z, and (b) holds for d ≥ 2. So every comparison the specific term needs holds in that structure. In the same structure, every k-core also has an image term.
+- *The ambient* (`-ambient`). Both comparisons hold, by an argument that avoids compactness of coinductively complete globes.
+- *Two corrections to the round-6 reductions* (`-analysis` §5).
+  - e already lifts through m. What is needed is that m be an equivalence, i.e. that e detects m.
+  - L_d(t) uses the lifting rule at the cuts below, so the reduction is an induction on the cut. At d = 1 there is no hypothesis.
+
+**Corrections to these notes.** Every use of M_{≥1} as a model of item 7 is withdrawn:
+- §1.12's and §1.13's "M_{≥1} interprets items 1–7 (sketch)", and with it "Q_S fails in a model of items 1–7";
+- §1.14's "density cannot be the route" and the (D) row of §1.16's table ("density fails in M_{≥1}");
+- §1.16's "decorated structures satisfy (a) and (b)", which is now moot.
+
+**Whether density is provable from items 1–7 is open again.** No witness against it is known. The round-3 class theorem (weights force (DET_d)) is consistent with this, and is now strengthened: that class collapses to the ambient. The judgements of §1.13–§1.14 on (DET_d) and S_inv do not depend on M_{≥1}, so they stand. S_inv stays, because no term has a provable rule.
+
+**The request, revised in place** (`conjectures/outbox/invertibility-cores-exactness-r6.md`, at Anthony's request: the researchers reread a changed request instead of a new one).
+- *Lead.* (a′) and (b′): exactness for graded sequences whose colimit passes L₁. This is exactly what the low cores need: t passes L₁, and [∂Dᵈ, T] → [∂Dᵈ, Y] passes L₁ given L_d(t). It holds in the countable structure, and the obstruction to (a) there does not pass.
+- *General form.* How the lax restriction clause gives (a) and (b) in general, or a countermodel that passes the walking-triangle test.
+- The k-cores and the cut-one fallback are kept.
+- Known, added: the walking triangle and the weight-class collapse; the countable structure; passing there.
+- Removed: the decorated-structures bullet and the density bullet.
+- Both corrections of `-analysis` §5 are applied.
+
+**In-house (passing case).** The proof of `-passing` §1 is a closure argument: "good" arrows, closed under the countable rule. It rests on the underlying comparison being an equivalence by filtered exactness, which is specific to that structure. The failed §1.16 lemma was a first attempt at the general passing case. Its gap was non-invertible squares in the comma, and the lax restriction clause is the one input it did not use. That is where to try next: restriction along K ⊗ I for K = Z ×_Y T, with transitions forced by the walking-triangle argument.
 
 ## 2. The former SUB
 

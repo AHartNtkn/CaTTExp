@@ -1714,7 +1714,7 @@ The rewriting form of (SLOT-coh) is not in the kernel. It is an optional extensi
 - (G-b) Parts I and II of A: E_D presents the marked core in C, and C has the factorisation (L, R). Checked (§38.4, PR 1579).
 - (G-c) The strictification of §34.3 and Lemma C (§38.6), with strictness on end faces only. Checked: PR 1595 is an independent reading of the external answer's steps.
 - (G-d) FULL's ms is a property: Inv, Ps, an object mark, or a user scheme with a property certificate, read by (PROP) (spec §3.9). This is how the spec restricts FULL. The certificate replaces S35's semantic criterion (row 54).
-- (G-e) The cell match for DESC: the kernel's componentwise k-cells of Fib(S) and Desc^μ(Γ; γ) are the cells for which the cited descent theorems hold. Rows 19 and 37 and row 6 at R_μ use it, and it was not listed before 2026-12-22. It is now proved in `desc-cell-match.md` (argument level, unchecked), relative to the vertical cotensor lemma of the lax-straightening answer, whose induction above degree one is followed but not independently proved.
+- (G-e) The cell match for DESC: the kernel's componentwise k-cells of Fib(S) and Desc^μ(Γ; γ) are the cells for which the cited descent theorems hold. Rows 19 and 37 and row 6 at R_μ use it, and it was not listed before 2026-12-22. It is now proved in `desc-cell-match.md` (argument level, checked: `reviews/desc-cell-match-check-2026-12-22.md`), relative to the cited descent theorems. The vertical cotensor lemma that it uses is checked in every degree in the same review.
 
 
 ### 40.2 Arguments for rows whose current form had no cover [in-house, 2026-12-22, argument level; independently checked, correct with fixes, applied: `reviews/kernel-soundness-40-check-2026-12-22.md`]

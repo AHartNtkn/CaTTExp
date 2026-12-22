@@ -184,6 +184,7 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | `Extension.v` | a larger kernel keeps every derivation and every mark |
 | `Examples.v` | nested definitions, inverses, and rejections |
 | `HookExamples.v` | a small test kernel with a hook, a former with a premise, and both theorems for it |
+| `ObjectGrades.v`, `ObjectGradesExamples.v` | the kernel's object hook for `grpd_k` (R7): one recursion over object terms, whose BREP case gives initial algebras the grades of their source parameters (at least 1, as in (O-init-g)/(T-init) in Brep.v's positive fragment); stability under substitution and unfolding, given the same for the extra (FULL) cases; examples (ℕ over A, nested, ℤ-like with an `inv` successor, and an `inv` zero that is refused). No axioms |
 
 To add a former, add its name and its record, and prove two things about it:
 that its rule commutes with unfolding definitions (`natural`), and that its

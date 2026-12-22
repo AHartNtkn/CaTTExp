@@ -388,6 +388,16 @@ So the hypothesis of §5.3 holds at each generator's shape. The whole shape is t
 
 So (MIX) reduces to **(MIX-body)**, given the follow-up's weak equivalence (check in progress) and Theorem HSS for the cone and cylinder shapes, both of which are cited.
 
+**Attempt at (MIX-body) through follow-up §3.3 (2026-12-22) [argued, unchecked; not closed].**
+- Abstract the body b over Γ, Δ as a head. Its argument is the assignment of the output telescope.
+- By follow-up §5.1, the decorated changes between two presentations of that telescope form a contractible record K, and the BREP or FULL action of §7.2 (r6 analysis) runs along each.
+- The evaluation K × hofib → Map(HJ, M) has a contractible source (follow-up §3.3). The computed change p is a path in the K factor, and a word conversion q inside b is a path in the hofib factor.
+- **Where it stops.** p and q have the same two raw ends, but their lifts to the source can have different ends: two decorated presentations of one raw readout. The comparison then needs the loop they form downstairs to be null.
+  - In V_∞, q is constant, because word conversions are equalities there.
+  - p is the action along a change whose V_∞-image is an identity. It is null if the weak reflexivity (C2′) of the action is carried along e, that is, if the binder's action evaluated after e at an identity-valued change is homotopic to the identity, relative to its ends.
+  - (C2′) holds in T. What is missing is that the action is natural in e, which is follow-up §5.2's triangle r_j F(a) ≃ r_i applied to binders, not only to pure shapes. The trouble is that binder outputs do not live in V_∞.
+- So (B) reduces to **(B′): (C2′) of the body actions is compatible with e.** This is exactly r7 Q3 (B), and nothing here makes it easier. The attempt is recorded so that the prompt's question is not answered by this route twice.
+
 **From the check of Q1 and Q3 (PR 1876, §§2–3).**
 - The second counterexample is valid, and the check gives a variant that meets (a) on its strictest reading. The first is doubtful on (b).
 - With the added hypothesis "every rule's premises, hidden witnesses included, form a telescope with each entry at one type", Q1 is open. 𝒦 satisfies that hypothesis (§8), and any r7 must state it.

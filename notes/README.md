@@ -92,6 +92,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [marked-init.md](marked-init.md): INIT with lax model morphisms.
 - [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
+- [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
 - [universe-cost.md](universe-cost.md): what "no universes" costs.
 - [universe-classifiers.md](universe-classifiers.md): small classifiers, maps of fibrations and density without universes.
 - [universe-classifiers-higher.md](universe-classifiers-higher.md): higher classifiers and colimits of fibrations.
@@ -126,6 +127,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [agda-gray-findings.md](agda-gray-findings.md): the two-tier core in Agda.
 - [port-scope.md](port-scope.md): the plan and status of the move to Rocq, and what happens to each part of the Agda.
 - [rocq-kernel-design.md](rocq-kernel-design.md): how the formers enter the Rocq kernel (proposed).
+- [rocq-evidence-substitution.md](rocq-evidence-substitution.md): evidence under substitution in the Rocq kernel.
 
 ## Subfolders
 

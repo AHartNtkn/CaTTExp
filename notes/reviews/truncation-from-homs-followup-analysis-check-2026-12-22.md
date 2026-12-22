@@ -1,6 +1,6 @@
 # Independent check of the researchers' partial answer to the truncation follow-up
 
-2026-12-22, thread "Check the DJ over L derivation". The file checked is `conjectures/outbox/truncation-from-homs-at-points-followup-analysis.md`, at commit 7da8cab5. The check is by hand, at argument level. The kernel is read from spec chapters 6, 8 and 9 as they stand on main.
+2026-12-22, thread "Check the DJ over L derivation". The file checked is `conjectures/answered/truncation-from-homs-at-points-followup-analysis-2026-12-22.md`, at commit 7da8cab5. The check is by hand, at argument level. The kernel is read from spec chapters 6, 8 and 9 as they stand on main.
 
 ## Verdict
 

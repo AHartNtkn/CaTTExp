@@ -37,6 +37,14 @@
 --     ε : ⟪L, κ_{A,W}, R⟫ ; out(g) ⇒ g. Given as types (xoutTy,
 --     xoutEpsTy); their inhabitants need C1′ and the gap mark, which
 --     are not here.
+--   * The pair row at an inner slot (§5): at L = [A], from
+--     b : ⟪A, U, V⟫ → Z, c := ⟪A, π_{(A\Z, Λb)}⟫ ; e^ℓ : ⟪A, U ⊗ V⟫ → Z
+--     and its level-0 cut goal ε : ⟪A, m_{U,V}⟫ ; c ⇒ b, built like the
+--     unit row's; at R = [W], c only. The left evaluation row at apex
+--     [U, V] (residual BREP's Λ and β with n = 2), exact types, and a
+--     negative (a body whose apex is not after A); the other evaluation
+--     rows at a nonempty apex are not checked. Goals at levels ≥ 1
+--     need Λ/β on cells for residual BREP (S40(e4)): not here.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -425,3 +433,131 @@ xout-src : tyA Γx (cmp (lstT (var 0 ∷ var 1 ∷ var 2 ∷ [])) (lstT (var 0 �
                        (var 5))
            ≡ just (arr ⋆ (lstT (var 0 ∷ var 1 ∷ var 2 ∷ [])) (var 3))
 xout-src = refl
+
+------------------------------------------------------------------------
+-- 5. The pair row at an inner slot, and the evaluation row at a
+--    nonempty apex.
+--
+-- U ⊗ V is Brep's ∀ at pt over (X, m : ⟪U, V⟫ → X) (as in BrepGB), and
+-- m_{U,V} : ⟪U, V⟫ → U ⊗ V is its Λ at the generic model. The left
+-- evaluation row at apex Φ = [U, V] is the residual BREP instance
+-- itself: Λb : ⟪U, V⟫ → A\Z for b : ⟪A, U, V⟫ → Z, with
+-- β : ⟪A, Λb⟫ ; e^ℓ ⇒ b. The pair row at slot 1 with L = [A]: from
+-- b : ⟪A, U, V⟫ → Z,
+--   c := ⟪A, π_{(A\Z, Λb)}⟫ ; e^ℓ : ⟪A, U ⊗ V⟫ → Z,
+-- and its level-0 cut goal ε : ⟪A, m_{U,V}⟫ ; c ⇒ b, built as the unit
+-- row's (an associator, `nest`, ⟪A, β_⊗⟫, the residual's β). Goals at
+-- levels ≥ 1 need Λ/β on cells for residual BREP (ledger S40(e4)),
+-- which is not encoded.
+
+resTel₂ : Shape → Tm → Tm → Tm → Tm → Tm → Ctx
+resTel₂ _ a c u v b = TθH a c ▸ tag ⋆ u ▸ tag ⋆ v ▸ tag (arr ⋆ (lstT (a ∷ u ∷ v ∷ [])) c) b
+
+resLam₂ resBeta₂ : Shape → Tm → Tm → Tm → Tm → Tm → Tm
+resLam₂  sh a c u v b = bnd (mm (rsd rLam  sh 2)) 0 (resTel₂ sh a c u v b) ⟨⟩
+resBeta₂ sh a c u v b = bnd (mm (rsd rBeta sh 2)) 0 (resTel₂ sh a c u v b) ⟨⟩
+
+tensT : Tm → Tm → Tm
+tensT U V = allTm pt (TθW (lstT (U ∷ V ∷ [])))
+
+module PairRowL (A U V Z b : Tm) where
+  UV TV AZ AT AAZ AUV : Tm
+  UV  = lstT (U ∷ V ∷ [])
+  TV   = tensT U V
+  AZ  = lhomT A Z
+  AT  = lstT (A ∷ TV ∷ [])
+  AAZ = lstT (A ∷ AZ ∷ [])
+  AUV = lstT (A ∷ U ∷ V ∷ [])
+
+  b̂ r eℓ m actm actr c : Tm
+  b̂    = resLam₂ shL A Z U V b                -- ⟪U, V⟫ → A\Z
+  r    = genLeg UV AZ b̂                       -- U ⊗ V → A\Z
+  eℓ   = eLT A Z
+  m    = genLam UV                            -- m_{U,V} : ⟪U, V⟫ → U ⊗ V
+  actm = actT (A ∷ []) (U ∷ V ∷ []) TV [] m     -- ⟪A, m⟫ : ⟪A, U, V⟫ → ⟪A, U ⊗ V⟫
+  actr = actT (A ∷ []) (TV ∷ []) AZ [] r        -- ⟪A, r⟫ : ⟪A, U ⊗ V⟫ → ⟪A, A\Z⟫
+  c    = cmp AT AAZ Z actr eℓ                  -- the row's c
+
+  mr : Tm
+  mr = cmp UV TV AZ m r
+
+  t₀ t₁ t₂ t₃ : Tm
+  t₀ = cmp AUV AT Z actm c
+  t₁ = cmp AUV AAZ Z (cmp AUV AT AAZ actm actr) eℓ
+  t₂ = cmp AUV AAZ Z (actT (A ∷ []) (U ∷ V ∷ []) AZ [] mr) eℓ
+  t₃ = cmp AUV AAZ Z (actT (A ∷ []) (U ∷ V ∷ []) AZ [] b̂) eℓ
+
+  s₁ s₂ s₃ s₄ ε′ : Tm
+  s₁ = assocI AUV AT AAZ Z actm actr eℓ
+  s₂ = rw AUV AAZ Z (cmp AUV AT AAZ actm actr) (actT (A ∷ []) (U ∷ V ∷ []) AZ [] mr)
+          (nestT false (A ∷ []) [] (U ∷ V ∷ []) TV [] AZ [] m r) eℓ
+  s₃ = rw AUV AAZ Z (actT (A ∷ []) (U ∷ V ∷ []) AZ [] mr) (actT (A ∷ []) (U ∷ V ∷ []) AZ [] b̂)
+          (cellActT (A ∷ []) (U ∷ V ∷ []) AZ [] 1 (⟨⟩ ,ₛ mr ,ₛ b̂ ,ₛ genBeta UV AZ b̂)) eℓ
+  s₄ = resBeta₂ shL A Z U V b
+  ε′ = vc AUV Z t₀ t₁ b s₁ (vc AUV Z t₁ t₂ b s₂ (vc AUV Z t₂ t₃ b s₃ s₄))
+
+-- Γp = (A U V Z : ⋆, b : ⟪A, U, V⟫ → Z).
+Γp : Ctx
+Γp = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (lstT (var 0 ∷ var 1 ∷ var 2 ∷ [])) (var 3)
+
+module PL = PairRowL (var 0) (var 1) (var 2) (var 3) (var 4)
+
+-- The evaluation row at apex [U, V]: Λ and β, exact types.
+evalRow-checks :
+  tyOf Γp PL.b̂ ∷ tyOf Γp PL.s₄ ∷ [] ≡
+  just (arr ⋆ PL.UV PL.AZ) ∷
+  just (arr (arr ⋆ PL.AUV (var 3))
+            (cmp PL.AUV PL.AAZ (var 3) (actT (var 0 ∷ []) (var 1 ∷ var 2 ∷ []) PL.AZ [] PL.b̂) PL.eℓ)
+            (var 4)) ∷ []
+evalRow-checks = refl
+
+pairRow-c : tyOf Γp PL.c ≡ just (arr ⋆ PL.AT (var 3))
+pairRow-c = refl
+
+pairRow-ε : tyOf Γp PL.ε′ ≡ just (arr (arr ⋆ PL.AUV (var 3)) PL.t₀ (var 4))
+pairRow-ε = refl
+
+pairRow-ε-wf : wfTy Γp PL.ε′ ≡ true
+pairRow-ε-wf = refl
+
+-- Negative: the evaluation row's Λ with a body of the wrong source
+-- (⟪U, A, V⟫ → Z, the apex not after A) is rejected. The body tag is
+-- given b's actual type, so the context is well formed (checked) and
+-- only residual BREP's check of the body against the entry rejects it.
+Γpbad : Ctx
+Γpbad = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (lstT (var 1 ∷ var 0 ∷ var 2 ∷ [])) (var 3)
+
+badTel : Ctx
+badTel = TθH (var 0) (var 3) ▸ tag ⋆ (var 1) ▸ tag ⋆ (var 2)
+           ▸ tag (arr ⋆ (lstT (var 1 ∷ var 0 ∷ var 2 ∷ [])) (var 3)) (var 4)
+
+evalRow-bad-ctx : is-just (V.ctx? (Γpbad ⧺ badTel)) ≡ true
+evalRow-bad-ctx = refl
+
+evalRow-bad : tyOf Γpbad (bnd (mm (rsd rLam shL 2)) 0 badTel ⟨⟩) ≡ nothing
+evalRow-bad = refl
+
+-- The pair row at slot 0 with R = [W] (c only): from b : ⟪U, V, W⟫ → Z,
+-- c := ⟪π_{(Z/W, Λb)}, W⟫ ; e^r : ⟪U ⊗ V, W⟫ → Z.
+module PairRowR (W U V Z b : Tm) where
+  UV ZW TW ZWW : Tm
+  UV  = lstT (U ∷ V ∷ [])
+  ZW  = rhomT Z W
+  TW  = lstT (tensT U V ∷ W ∷ [])
+  ZWW = lstT (ZW ∷ W ∷ [])
+
+  b̂ r c : Tm
+  b̂ = bnd (mm (rsd rLam shR 2)) 0
+        (TθH W Z ▸ tag ⋆ U ▸ tag ⋆ V ▸ tag (arr ⋆ (lstT (U ∷ V ∷ W ∷ [])) Z) b) ⟨⟩
+  r = genLeg UV ZW b̂
+  c = cmp TW ZWW Z (actT [] (tensT U V ∷ []) ZW (W ∷ []) r) (eRT W Z)
+
+-- Γq = (W U V Z : ⋆, b : ⟪U, V, W⟫ → Z).
+Γq : Ctx
+Γq = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (lstT (var 1 ∷ var 2 ∷ var 0 ∷ [])) (var 3)
+
+module PR = PairRowR (var 0) (var 1) (var 2) (var 3) (var 4)
+
+pairRowR-c : tyOf Γq PR.b̂ ∷ tyOf Γq PR.c ∷ [] ≡
+  just (arr ⋆ PR.UV PR.ZW) ∷ just (arr ⋆ PR.TW (var 3)) ∷ []
+pairRowR-c = refl

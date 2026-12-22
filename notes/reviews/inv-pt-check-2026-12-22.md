@@ -31,7 +31,7 @@
 
 **Stability under substitution.** Under σ : Δ → Γ, the instance is the same statement for the family α[σ] over Δ, and the argument above uses nothing about Γ. Substituting w := p in a derivation of the premise does not arise, because the rule discharges w.
 
-The groupoidal reading of the premise is the weaker one, and it is the one the rule needs. Under the full reading, the premise already gives the naturality of α along W's arrows, so ps would be redundant semantically. It is not redundant for the decision procedure or for the gluing (§§2, 5), and it is needed under the groupoidal reading. So it stays.
+*Sharpened by the independent check (`reviews/inv-pt-independent-check-2026-12-22.md`, PR 2065):* both readings are sound, but under the full reading the premise is equivalent to the conclusion, so the rule would say nothing. Its content, (P), comes from the points reading. FULL-mark at a point variable already forces that reading, because it fails under the full reading on the Inv(Y) square. The groupoidal (points) reading of the premise is the weaker one, and it is the one the rule needs. Under the full reading, the premise already gives the naturality of α along W's arrows, so ps would be redundant semantically. It is not redundant for the decision procedure or for the gluing (§§2, 5), and it is needed under the groupoidal reading. So it stays.
 
 ## 2. Collapse tests
 
@@ -75,7 +75,7 @@ The groupoidal reading of the premise is the weaker one, and it is the one the r
 - **The one point to settle with that thread.**
   - If any ≈ clause, or any surface strictification, is conditioned on an `inv` mark, for example an identification along `inv` cells or a contractibility of `inv` fillers, then (INV-pt) enlarges it.
   - Q2's case list (§42.4) would then need an (INV-pt) entry. That entry would be the mark-transfer case, since the rule only adds marks.
-  - I found no such clause in §42.4's list, but the r7 clause list is the authority.
+  - I found no such clause in §42.4's list, but the r7 clause list is the authority. *Answered 2026-12-22 by that thread: no ≈ clause reads `inv`, so nothing is enlarged.*
 
 ## 5. Decision procedure
 

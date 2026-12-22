@@ -1,6 +1,6 @@
 # Independent check of the source-variable answer, §§1–5
 
-2026-12-22, thread "Check kernel derivations and research answers". By hand, at argument level, against the paste-ready request `conjectures/outbox/truncation-from-homs-at-points.md` (second revision of the follow-up, items 1–7, (P)). The answer is `conjectures/answered/truncation-from-homs-at-points-source-variable-2026-12-22.md` (commit 73fa6729). Its §6 was not asked for and is not checked here.
+2026-12-22, thread "Check kernel derivations and research answers". By hand, at argument level, against the paste-ready request `conjectures/answered/truncation-from-homs-at-points-request.md` (second revision of the follow-up, items 1–7, (P)). The answer is `conjectures/answered/truncation-from-homs-at-points-source-variable-2026-12-22.md` (commit 73fa6729). Its §6 was not asked for and is not checked here.
 
 ## Verdict
 

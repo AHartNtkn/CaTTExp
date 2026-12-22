@@ -239,7 +239,18 @@ So the elaborator already reports exactly in the scalar case, and it applies Way
 **What has to be proved instead of conservativity: insertion is coherent enough to go unnoticed.**
 - **(I1) Determinism.** The filler is a fixed procedure, so it is a function. This is true by construction.
 - **(I2) Stability under the user's rewrites.** Suppose t is accepted and t′ differs from t by a (P)-instance at a position. Then t′ is accepted, and the two elaborations are joined by a kernel cell. *Route:* each inserted coherence lies over T₁'s generalisation, which is a pasting presentation of the hole's ends. By Lemma CR (brute-forced in PR 1836), the presentations used for t and t′ have a common positional refinement. Over it, the two insertions are parallel coherences, joined by the coherence rule. The positional form keeps ℓ out, because occurrences keep their positions (§5″ item 5, which the brute force confirms for (P)-steps).
-- **(I3) The refusal set.** Claim: a hole is refused exactly when its support has a generator of dimension ≥ 2 with an identity or composite boundary *and* no RC or named head fills it. This says the report is never spurious. It can be measured with `--hole-sweep` on vignettes 01–31.
+- **(I3) The refusal set, measured (2026-12-22).** `kcheck --hole-sweep` over all 36 vignettes 01–32 found 537 sites:
+  - 305 filled with the item still checking: 298 by one head, identity or read off, 6 by a named coherence, and 1 by the inverse of a one-head fill;
+  - 217 with no type at the hole, of which 192 are in a `let` without a declared type and 25 have a type the arguments do not fix;
+  - 15 filled, but the item no longer checks;
+  - **0 refused**.
+
+  So nowhere in the corpus does the filler refuse a typed hole. The scalar refusals of vignette 32 are the only ones known.
+- **(I2) is not automatic: the 15 "filled, item fails" sites (vignettes 18, 28, 29, 31).** In each, the filler inserts a parallel coherence, such as `ins[…]`, where the author wrote `assoc` or `assoc'`. A later step then names the author's cell in its type. The kernel has no conversion, so it reports "argument mismatch" between two parallel coherences, which are joined but not equal. This is (I2) failing at term level: users *do* notice the insertion when a later cell depends on which coherence was chosen. Two repairs, both producer-side:
+  - **(a) canonical choice:** when a named coherence in scope has the hole's type, return it, so these 15 sites would get `assoc` or `assoc'` back;
+  - **(b) insertion at argument mismatches:** two parallel coherences over one pasting presentation are joined by one coherence (the coherence rule, over the common refinement given by Lemma CR), and the elaborator inserts that join where the mismatch occurs. This is the "automatic insertion" of Q0.3 applied at argument positions, as Q8.3 already does for currying.
+
+  (a) is cheap and fixes the corpus. (b) is what (I2) needs in general.
 
 **Surface features of the spec under Way E.** All of them survive, because none needs global conversion:
 - holes and the filler tactics (Q5.1 C, Q9.4 B);
@@ -258,7 +269,7 @@ What does not exist is the T_≈ reading, in which ≈-equal terms are *the same
 | Monads, monoids, adjunctions | cannot be written | written; their unit and associativity holes are filled (vignette 32) |
 | Scalars α : 1_f ⇛ 1_f | excluded from contexts | allowed; holes among them are reported, and the user writes the cell |
 | ≈-equal terms | identical | joined by an inserted cell |
-| Proof obligation | conservativity in restricted contexts (HSS route, unwritten) | (I2) stability, from Lemma CR (verified); (I3) measurement |
+| Proof obligation | conservativity in restricted contexts (HSS route, unwritten) | (I2) stability, from Lemma CR (verified); it needs the producer repairs (a) and (b) above, since 15 corpus sites show it failing at term level; (I3) measured: 0 refusals at typed holes |
 | Status | not built | adopted (Q0.3) and built (`surface-producers.md`) |
 
 **The evidence decides for E.** It keeps everything X keeps and adds every unit. Its one cost, the report at scalar holes, is where the kernel genuinely has more than one answer. The semistrict reading T_≈ stays an open research question through (GC\*) (outbox r6), and no surface feature depends on it.

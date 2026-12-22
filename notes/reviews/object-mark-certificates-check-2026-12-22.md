@@ -47,3 +47,16 @@ The cells of §§2–4 are finite terms in the generic data, and their `inv` mem
 ## 7. Encoding
 
 The Rocq encoding of the format, Kernel/Templates.v, is in progress (owner "Settle the kernel mark judgment"). It will take base-term mark clauses (O2) and Lemma B's template over a generic equivalence or section, which is the common core of §§2–4. The cotensor and limit instances need those formers in the Rocq kernel, which it does not have yet.
+
+## 8. Lemma M for (CYL-ind) at gap-marked entries
+
+Asked by "Check the strict inner interchange proof", for the "Gap marks" paragraph of `cylinder-induction.md` §1.1 (PR 2391). The question: does Lemma M hold in both directions as derivations stable under substitution, when L, P, Q, R and Z are variables, and for marks on k-cells?
+
+**Verdict: yes, with two remarks (O5, O6).**
+- *A term, uniformly.* □_x is built from x by term formers only: the residuals L\(Z/R), A/⟦D¹⟧ and ⟦D¹⟧\W (GB-form, at any objects, variables included), the tensors ⊗P and ⊗Q, the counits ev_A and ev_W, the shape-pair row and σ_□. Each commutes with substitution as a term node. So □_x[σ] is □_{x[σ]} syntactically. The block structure is the length of the input lists, which substitution does not change. Only a multi-input cut does, and that is cut, not substitution.
+- *(⇐).* The steps are the residual's Λ and β (a ≅ ev_A ∘ ⟨ã, 1⟩, `inv`), closure of `inv` under cuts into data inputs, and the one-entry conjugation along that `inv` cell. Then (MIX-intro) concludes, with the evidence intro(e). Every step is a rule applied in the generic context of (MIX-intro)'s premise, so the derivation substitutes.
+- *(⇒).* (×-out) at the curried form (⊗P, ⊗Q ▸ L\(Z/R)), with evidence m. That includes m = !, so the bare judgment of a declared variable is enough. Then come postcomposition with z, (LAM-inv) into A × W, and the degeneracy of the two projections. These are rows and mark clauses, so they substitute too. At m = intro(e) there is a shorter route: instantiate e at X := P, a := ev_A, Y := Q, b := ev_W (O3).
+- *k-cells.* Under the *cells* clause, a k-cell α at a shape input is read as a multimap into the curried target, with its slot inside it. That target is a term (a residual), so Lemma M applies with Z replaced by it, and so does (×-out). Nothing reads α's endpoints, so the warning of the *cells* clause stands.
+- **O5 (no circle).** (⇐) uses conjugation along an `inv` cell at one entry, which is (S-conj) at an `inv` entry. That is an instance of the primitive one-entry rule at a certified entry, not of the telescope form being derived. So the paragraph's argument is not circular. It should say which form it uses.
+- **O6 (what A carries).** In step 1, A must be the type of the last entry together with the `inv` evidence of □_x, as a telescope of terms: (x, e : Inv-evidence of □_x). Its comparisons are supplied by Inv's certificate. The paragraph says "A may be this judgment". It should say "this evidence", since A is a type and not a judgment.
+- With O5 and O6 the paragraph's argument holds, and the one-entry rule covers every telescope. It rests on Lemma M, so on (MIX-intro)'s owed citation and on C1′ (O4).

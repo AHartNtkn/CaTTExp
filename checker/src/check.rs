@@ -2690,10 +2690,10 @@ impl Checker {
                 if n > 1 {
                     return Err("Sub: profiles with more than one level are not in this slice".into());
                 }
-                // closed profile: inv is closed by (COH); other marks need a
-                // closure certificate (§3.9), not in this slice
-                if n == 1 && (ms.ps || !ms.obj_part().is_empty() || !ms.inv) {
-                    return Err("Sub: a level mark other than inv needs a closure certificate (spec §6.9)".into());
+                // S_inv (spec §6.9, PR 1301): level profiles are
+                // invertibility profiles, closed by (COH); no other mark
+                if n == 1 && (ms.ps || ms.linv.is_some() || !ms.obj_part().is_empty() || !ms.inv) {
+                    return Err("Sub: a level profile is an invertibility profile (S_inv, spec §6.9): the only level mark is inv".into());
                 }
                 if n == 1 && tl {
                     return Err("SUB: a tail above level 1 needs whiskering of 3-cells (not in this slice)".into());

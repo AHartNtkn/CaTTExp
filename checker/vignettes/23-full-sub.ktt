@@ -63,7 +63,7 @@ fail "no Sub uni from an unmarked object" (W A : *) (h : W -> A) : W -> Si(A) :=
 check "SUB-mark: level-1 cells are inv after ι" (A : *) (a b : top -> Si(A)) (al : a -> b)
   : comp(b, iota(Si(A))) -> comp(a, iota(Si(A))) := inv_l(whiskR(al, iota(Si(A))))
 fail "SUB-mark is at ι only" (A : *) (a b : top -> A) (al : a -> b) : b -> a := inv_l(al)
-fail "a ps level profile needs a closure certificate" (A : *) : Sub{ A ; ^ps } -> A := iota(Sub{ A ; ^ps })
+fail "a ps level profile is not an invertibility profile (S_inv)" (A : *) : Sub{ A ; ^ps } -> A := iota(Sub{ A ; ^ps })
 fail "uni on cells is FULL's" (W : *) (A : *)^{grpd 1} (h k : W -> A) (m : h -> k)
   : uni(Si(A); h) -> uni(Si(A); k) := uni(Si(A); m)
 

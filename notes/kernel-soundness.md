@@ -1378,3 +1378,21 @@ Item (g) of §38.5 is closed, with one repair.
   - **Proof corrected (2026-12-22, `reviews/marked-gluing-nu-coherence-second-reading-2026-12-22.md` §§1–2).** The faces used there do not satisfy the simplicial identities (d₀d₁ ≠ d₀d₀). The repair puts M in front of every simplex and uses only faces that insert the end 0. It gives a semi-simplicial map 𝓜_{M/} → 𝓔_{c[M]/} into a trivial fibration, and does not need Harpaz's theorem.
 
 So the response is read in full, relative to (R1)–(R3). For BREP, §36 now uses Lemma C and the section argument. **Still open for the whole kernel:** §38.5 items (a)–(f).
+
+### 38.7 Marks in C without F1 (`marks-soundness.md` §12, PR 1611, "Settle the kernel mark judgment")
+
+- **inv-intro holds in C.** The evidence is finite, so the bi-inverse lemma applies directly.
+- **Prop. 11.1 is restated in two cases, neither using F1:**
+  - (a′) R is an equivalence on homs. This covers Λ / (LAM-inv).
+  - (b′) R is an equivalence followed by a replete sub-object closed under the inverses and witnesses of ambient-invertible cells. This covers FULL, SUB, and DESC at every μ.
+- **Lemma T:** the ⇐ direction holds in C, and the ⇒ direction fails there. So, besides (INV-clock), two kinds of `inv` conclusion rest on an infinite tower:
+  - entailment certificates into Inv;
+  - projections onto Inv-marked clause cells of a user scheme with a cyclic certificate (fixE, spec §3.9).
+
+**New item (h) for the gluing, owner this thread.** D, as Part I uses it, must not contain cells whose `inv` comes only from those two sources. Otherwise a cell is in D on the syntactic side, but its displayed image in C need not be an equivalence. There are two readings:
+- (h1) Define D for C5⁺ as the cells marked `inv` by finite evidence, or by clauses that pass (a′)/(b′). Read tower-sourced marks as Inv-tower marks, which the gluing treats like the clock: relative to the syntactic instance, as in Part II.
+- (h2) Keep them off the displayed side.
+
+(h1) is the general one. It needs Part II's relative localisation to cover entailment certificates and fixE projections, and not only the clock. I'll attempt that: both are tower conclusions read by precomposition with a syntactic certificate, which is the shape Part II §2 uses.
+
+Clause-by-clause recheck of `marks-soundness.md` §3 in C: open, owner "Settle the kernel mark judgment".

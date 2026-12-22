@@ -1,0 +1,22 @@
+import "prelude.ktt"
+-- 28. Sorts over a base (spec §9.3, rule (BASE); notes/reviews/semistrict-surface-r4-check-2026-12-22.md).
+-- This checker has no based sorts, so the contexts themselves are rejected for that reason.
+-- The other items take the fields of a generic model as parameters. They show what INIT would
+-- give for an arbitrary B if the contexts were admitted without (BASE).
+let top := Lim{ | }
+-- what this checker does with based sorts and other targets
+fail "a structure map" (B : *) (b : top -> B) : Mu{ (X : *) (q : X -> B) } -> B := id(B)
+fail "a based sort marked inv into an unbased one" (B : *) : Mu{ (Y : *) (X : *) (q : X -> B) (d : X -> Y)^inv (p : top -> Y) } -> B := id(B)
+fail "a cotensor target" (B : *) : Mu{ (X : *) (p : top -> lres(top, X)) } -> B := id(B)
+-- consequences, with the fields of the generic model as parameters
+-- (X^trunc -2 over B, a over 1_B): B gets a point
+check "marked sort over B: a point of B" (B : *) (M : *) (q : M -> B) (a : B -> M) (c : comp(a, q) -> id(B))^inv (m : top -> M) : top -> B := comp(m, q)
+-- (X^grpd over B, a over 1_B): every cell of B is invertible
+check "marked sort over B: cells of B have inverses" (M : *)^{grpd 1} (B W : *) (q : M -> B) (a : B -> M) (c : comp(a, q) -> id(B))^inv (f g : W -> B) (t : f -> g)
+  : g -> f
+  := vcomp3(vcomp(ru'(g), whiskL(g, inv_l(c))), vcomp(vcomp(assoc'(g, a, q), whiskR(inv_l(whiskR(t, a)), q)), assoc(f, a, q)), vcomp(whiskL(f, c), ru(f)))
+-- (X over B, x over b, y over b', r : x => y inv over t): any cell t of B gets a reverse
+check "marked cell over a base: t has a reverse" (B M : *) (b c : top -> B) (t : b -> c) (q : M -> B) (x y : top -> M)
+   (cx : comp(x, q) -> b)^inv (cy : comp(y, q) -> c)^inv (r : x -> y)^inv
+   (cr : whiskR(r, q) -> vcomp3(cx, t, inv_l(cy)))^inv
+  : c -> b := vcomp3(inv_l(cy), whiskR(inv_l(r), q), cx)

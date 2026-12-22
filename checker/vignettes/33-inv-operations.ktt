@@ -30,3 +30,15 @@ check "a tensor source, unmarked" (A : *) (d : tensor(A, A) -> A) (a : top -> A)
 check "a marked cell over a fixed source" (A B : *) (f g : A -> B) (c : f -> g)^inv
   : Mu{ (X : *) (fX : A -> X) (gX : A -> X) (cX : fX -> gX)^inv } -> B
   := rec(Mu{ (X : *) (fX : A -> X) (gX : A -> X) (cX : fX -> gX)^inv }; B, f, g, c)
+
+-- A companion whose right side mentions its own entry (spec §9.3, PR 1585;
+-- Agda freshC in PR 1561): with (X, p : X → B, a : B → X, c : a ; p ⇒ a ; p
+-- inv), the model (B, 1_B, f) makes every f : B → B equivalent to η_a ; p_μ,
+-- so 1_B is joined to any constant map. This checker has no based sorts: an
+-- operation into a fixed object B (p, and the cell c over B) is refused at
+-- formation, before any companion condition. Both forms are kept as controls.
+fail "a self-mentioning companion, formation" (B : *) : *
+  := Mu{ (X : *) (p : X -> B) (a : B -> X) (c : comp(a, p) -> comp(a, p))^inv }
+fail "a self-mentioning companion, rec at (B, 1_B, 1_B)" (B : *)
+  : Mu{ (X : *) (p : X -> B) (a : B -> X) (c : comp(a, p) -> comp(a, p))^inv } -> B
+  := rec(Mu{ (X : *) (p : X -> B) (a : B -> X) (c : comp(a, p) -> comp(a, p))^inv }; B, id(B), id(B), id2(id(B)))

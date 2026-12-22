@@ -63,3 +63,5 @@ StrictPieceUpdate.v
 StrictRowsWeaken.v
 StrictHomIndex.v
 StrictHomAttachment.v
+DesComposition.v
+DesInterfaces.v

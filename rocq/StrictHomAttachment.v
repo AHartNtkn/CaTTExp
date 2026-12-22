@@ -88,11 +88,13 @@ Proof.
   now rewrite (old_dangling_no_hit r old w at_i in_G) in tested.
 Qed.
 
-Theorem attached_hom_valid x z k :
+Theorem attached_hom_rows x z k :
   endpoints (arr A t u) = Some (var x, var z) ->
   position z (objects G) = Some k ->
   valid_hom G x z (hom_at G k) ->
-  valid_hom D x z (hom_at D k).
+  valid_hom D x z (hom_at D k) /\
+  (forall sign n, hom_rows (hom_at D k) sign n =
+    attach_rows (hom_rows (hom_at G k)) r [i] [y] [f] sign n).
 Proof.
   intros ends pos old_hom.
   pose proof (proj1 (pasting_dangling_invariant G i (arr A t u) d)) as inv.
@@ -158,6 +160,7 @@ Proof.
     - exact zero_right.
     - exact zero_new.
     - exact fresh_right. }
+  split; [|intros sign n; now rewrite rows_eq, old_same].
   split.
   - intros sign n. rewrite rows_eq.
     destruct (Nat.eq_dec n (S r)) as [->|not_cell].
@@ -185,6 +188,14 @@ Proof.
         -- intros sign. rewrite rows_eq. apply zero.
         -- intros sign n. unfold row_difference in *. rewrite !rows_eq. apply step.
 Qed.
+
+
+Theorem attached_hom_valid x z k :
+  endpoints (arr A t u) = Some (var x, var z) ->
+  position z (objects G) = Some k ->
+  valid_hom G x z (hom_at G k) ->
+  valid_hom D x z (hom_at D k).
+Proof. intros ends pos valid. exact (proj1 (attached_hom_rows x z k ends pos valid)). Qed.
 
 End HomAttachment.
 

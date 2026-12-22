@@ -114,11 +114,12 @@ export. The direct implementation ran faster on that export.
 definition and expanding its checked body preserves typing and marks.
 `DesHeads.v` defines the inverse and cancellation operations with closed
 disk arities, checks their marked arguments, and proves checker soundness,
-completeness, and scoping of the result interfaces. The Rocq examples
-verify all four result types through dimension four. `DesIdentity.v`
-proves the directed side condition for the identity head in every
-dimension. Well-formedness of the cancellation interfaces in every
-dimension and parity on the integrated kernel remain outstanding.
+completeness, and scoping of the result interfaces. `DesIdentity.v` and
+`DesComposition.v` prove the directed side conditions of the identity and
+composition heads in every dimension. `DesInterfaces.v` proves that the
+result types of all four operations are well formed over their marked
+disk arities. The integrated export involving deferred formers remains
+outside the Rocq checker's parity tests.
 
 `StrictCell.v` defines cells and transport along chain maps.
 `StrictTypedMap.v` proves this transport for cellular substitutions.
@@ -132,7 +133,7 @@ Gray side condition.
 
 `Print Assumptions` reports no global axioms for the core and symbolic
 checkers, mark substitution, the CaTT certificate and typed mark
-checkers, marked sealed expansion, the DES checker and result scoping,
+checkers, marked sealed expansion, DES checking and interface well-formedness,
 closed-support reconstruction, total-cell construction, and
 strict-model soundness. The executable trust is
 described above.

@@ -63,7 +63,7 @@
 
    - *Both variances.* Items 7 and 8 also hold for cartesian fibrations: apply them to the image of every object under the duality coop, which reverses the cells of every dimension and preserves the order of ⊗.
 
-"Provable" means valid in every structure that interprets items 1–8 with their universal properties, not only in the ambient.
+**Structures.** A *structure* is an (∞,1)-category 𝒮 (its objects stand for (∞,ω)-categories, its mapping spaces for the spaces of functors) with the following data: a monoidal product ⊗ and a cartesian product ×; objects Dⁿ with their boundary inclusions and collapses σ_n; and, for each former of items 1–8, an object with maps exhibiting the stated universal property, read through the mapping spaces of 𝒮. Cells, invertibility, groupoidality, fibrations and cores are then defined from these data exactly as above. A statement "over B" is read in the slice 𝒮/B, and the formers that the items use over a base (finite limits, colimits, initial algebras over fixed bases, localisation, fibrations) are required in every slice and are stable under base change where the items say so. The ambient is one structure. "Provable" means valid in every structure, not only in the ambient.
 
 Write H_k(h) for "h : W → Y passes the k-test", that is, h sends every cell of W at a level ≥ k to an invertible cell. The k-core Y_{≥k} is the S-core for S = {k, k+1, …}.
 
@@ -90,16 +90,16 @@ Write H_k(h) for "h : W → Y passes the k-test", that is, h sends every cell of
   - The same argument shows: if *any* term T built from groupoid-parametrised globes by constructors that a mono J ⊂ W inherits (invertible fillers, kernel pairs, arrow constructors over the (k−1)-cores of the homs) has the k-core's lifting rule at W, then (D)_W holds. It does not cover terms that use Y itself, or its cotensors, as a parameter object of an initial-algebra signature.
 - *(D)^2 holds: density for objects whose cells at levels ≥ 2 are invertible (sketch).* Hence T_2 is the 2-core with its lifting rule. Outline:
   1. *To full faithfulness.* By induction through homs, it suffices to prove **(EF)**: if v : J → W is fully faithful and every groupoid point of W lifts to J, then v is an equivalence.
-  2. *A fibration that would split v.* Let E_W := s ↓ ΣW, the free cocartesian fibration on the pole s : ⊤ → ΣW, with fibres ⊤ and W. For an object Z let Z^◁ → I be Z × I with the end at 0 collapsed. Put E := E_W ×_{W^◁} J^◁, fully faithful over E_W, with fibres ⊤ and J. (CF-hom) and (CF-wh) are pulled back from E_W. If (CF-1) holds as well, E is cocartesian; its restriction along the lax cylinder W ⊗ I → ΣW has a transition W → J, and W → J → W is the transition of E_W, the identity. So v has a section.
+  2. *A fibration that would split v.* Let E_W := s ↓ ΣW, the free cocartesian fibration on the pole s : ⊤ → ΣW, with fibres ⊤ and W. For an object Z let Z^◁ → I be Z × I with the end at 0 collapsed; by item 7 (sketch), maps A → Z^◁ are maps A → I together with a map A₁ → Z from the fibre over 1. E_W maps to I through ΣW → I (s ↦ 0, t ↦ 1), with fibre W over 1, so this gives E_W → W^◁. Put E := E_W ×_{W^◁} J^◁, fully faithful over E_W, with fibres ⊤ and J. (CF-hom) and (CF-wh) are pulled back from E_W. If (CF-1) holds as well, E is cocartesian; its restriction along the lax cylinder W ⊗ I → ΣW has a transition W → J, and W → J → W is the transition of E_W, the identity. So v has a section.
   3. *The gap, (SEG):* for A → I and k : A → W, if k lifts to J on the fibres A₀ and A₁, with A₀ groupoidal, then k lifts to J. Given step 2, (SEG) and (EF) are equivalent.
   4. *(SEG) at (∞,1)-objects.* Put X := A₀, C := X ↓ A (a cocartesian fibration over A, by the outgoing-comma item) and P := C₁. Then C ≃ X ⊔_{P × {0}} (P × I): the contraction from the initial objects (x, 1_x) is a map on the product C × I, because A is an (∞,1)-object. So C → A lifts to J, by full faithfulness on the family P × I. A₁ → A lifts by hypothesis. Finally A is the single pushout of A₁ ← P → C: by item 8 the pushout is a cocartesian fibration over A, with contractible fibres at groupoid points, so detection identifies it with A. Hence M := A ×_W J → A has a section, and M ≃ A.
 
   The lax restriction clause of item 7 is used in step 2 (the transition along W ⊗ I → ΣW), in the gluing behind detection, and in the cartesian form of Z^◁.
-- *Equivalent forms of density, level by level (sketch).* With X, C, P as in step 4, let c : P ⊗ I → C be the lax contraction from 1_x to p. Then density at the next level is equivalent to:
+- *Equivalent forms of density, level by level (sketch).* Let v : J → W be fully faithful with every groupoid point lifting, with density known one level down. Let A → I and k : A → W be as in (SEG), with A₀ = X groupoidal and A otherwise arbitrary (not necessarily an (∞,1)-object), C := X ↓ A and P := C₁. Let c : P ⊗ I → C be the lax contraction from 1_x to p. Then density at the next level is equivalent to:
 
   > **(CONE′)** every mono M′ → C through which X → C and c factor is an equivalence;
 
-  and also to **(CYL)**: with S the object of pairs of maps Z → I and Z → W with Z₀ → X and Z₁ → J, the comparison from the mapping cylinder (X × I) ⊔_X J to S is an equivalence. A simpler formulation, that C is the pushout X ⊔_{P ⊗ {0}} (P ⊗ I) localised at the 2-cells g ⊗ I with g cocartesian, is **false** already in the ambient for objects with non-invertible 2-cells: the mixed cells of higher distinguished cells of P also have to be inverted (take x → a′ followed by a non-invertible 2-cell between two arrows a′ → a).
+  and also to **(CYL)**: put X := Core(W) = Core(J), and let S be the object classifying pairs of maps Z → I and Z → W such that Z₀ → W factors through X and Z₁ → W factors through J. Then the comparison from the mapping cylinder (X × I) ⊔_{X × {1}} J, glued along the inclusion X → J, to S is an equivalence. A simpler formulation, that C is the pushout X ⊔_{P ⊗ {0}} (P ⊗ I) localised at the 2-cells g ⊗ I with g cocartesian, is **false** already in the ambient for objects with non-invertible 2-cells: the mixed cells of higher distinguished cells of P also have to be inverted (take x → a′ followed by a non-invertible 2-cell between two arrows a′ → a).
 - *Partial results for non-invertible 2-cells (sketch).* Assume density one level down, and let v : J → W be fully faithful with every groupoid point lifting.
   - (a) If Hom_A(x, a) is groupoidal for all groupoid points x of A₀ and a of A₁, then C → A lifts to J, in every dimension. So non-invertible 2-cells inside one fibre are harmless; only non-invertible 2-cells between arrows crossing from A₀ to A₁ matter.
   - (b) Every map Z → W lifts to J when Z is built by finite colimits from objects Q ⊗ Iⁿ with Q an (∞,1)-object. What does not follow is a lift for an object given by a limit, such as the A of (SEG).
@@ -118,16 +118,16 @@ Write H_k(h) for "h : W → Y passes the k-test", that is, h sends every cell of
 
 **(Main.)** In every structure interpreting items 1–8, does (D)_W hold for **every** object W: is every mono J → W through which every groupoid-parametrised globe of W lifts an equivalence? Give a proof, or a structure interpreting items 1–8, with proofs of each item, and an object W at which (D)_W fails.
 
-By the known list, a proof of (D)^k for every finite k already gives every k-core T_k with its lifting rule. A proof of (D) for every W is the statement we ask for. Any of (EF), (CONE′) or (CYL), for all objects, is an equivalent target.
+A proof of (D)^k for every finite k counts as a solution: by the known list it gives every k-core T_k with its lifting rule. (D) for every W is the stronger statement we ask for first. For (D)^k, the forms (EF), (CONE′) and (CYL) at each level are equivalent targets. For W with non-invertible cells at every level, the induction through homs does not reach, and a coinductive argument would be needed; we have none, and that case is part of the question.
 
-**(If density fails.)** In the countermodel, does some other finite term in one object variable Y, built from the formers above, have the k-core's lifting rule for some k ≥ 2? By the known list it would have to use Y itself, or a cotensor of Y, as a parameter object of an initial-algebra signature. Or prove that no finite term can.
+**(If density fails.)** Is there some other finite term in one object variable Y, built from the formers above, with the k-core's lifting rule for some k ≥ 2 in **every** structure? (A term that works only in the countermodel does not count.) By the known list it would have to use Y itself, or a cotensor of Y, as a parameter object of an initial-algebra signature. Or prove that no finite term can.
 
-**(Fallback.)** Settle the first open level, (D)^3: objects whose cells at levels ≥ 3 are invertible. The smallest case we cannot decide: let A → I have both fibres a point, with Hom_A(x, a) ≃ I for the points x over 0 and a over 1. Is A the 2-globe, i.e. is the evident map ΣI → A an equivalence? (When Hom_A(x, a) is groupoidal the answer is yes, by (a).)
+**(Fallback.)** Settle the first open level, (D)^3: objects whose cells at levels ≥ 3 are invertible. The smallest case we cannot decide: let A → I have both fibres a point, with Hom_A(x, a) ≃ I for the points x over 0 and a over 1. Is A the 2-globe, i.e. is the evident map ΣI → A an equivalence? (For a general crossing hom the evident map is Σ Hom_A(x, a) → A; when Hom_A(x, a) is groupoidal it is an equivalence, by (a).) Settling only this case is a partial answer.
 
 ## What would count as a solution
 
 Any one of the following:
-- a derivation valid in every interpretation of items 1–8;
+- a derivation, valid in every structure, of (D)_W for every W, or of (D)^k for every finite k;
 - a structure interpreting items 1–8, with proofs of each item, in which (D) fails, together with what that says about other finite terms;
 - a reference.
 

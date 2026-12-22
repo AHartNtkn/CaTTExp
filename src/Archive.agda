@@ -137,6 +137,8 @@ import CaTTExp.Naturality.Column
 import CaTTExp.Naturality.Whisker
 import CaTTExp.Naturality.LaxSideExamples
 import CaTTExp.Naturality.GapProbe
+import CaTTExp.RCProc.StrictTop
+import CaTTExp.RCProc.StrictTopExamples
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle

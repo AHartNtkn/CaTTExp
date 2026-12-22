@@ -99,11 +99,17 @@ Definition conj_side (r : nat) : Tm K :=
    where β y : Λ y ▹ π ⇛ body y is the β of Λ (b_op_beta at level 0, where
    body is the operation in the generic model), and G x : body (s x) ⇛ body (t x)
    is x itself at m = 1 (whiskered by the leg at a sort source), and above the
-   conjugation coherence on conj_ctx (ε : ρ ⇛ ρ' inside α ; – ; γ), suspended m - 2 times, at the cells
+   conjugation coherence on conj_ctx
+   (ε : ρ ⇛ ρ' inside α ; – ; γ), suspended m - 2 times, at the cells
    G (s x), G (t x) and a cell between them. That cell, and those needed for it,
    are the functoriality of the coherence in its middle variable (fun_at):
    D m j x is the j-fold functoriality of G at level m, at an entry x of level
-   m + j. Nothing here is trusted: the kernel checks each term. *)
+   m + j. Nothing here is trusted: the kernel checks each term. Given a
+   well-formed E (a tower of entries between entries), the result has the
+   stated shape; on anything else it may be a junk term, which the kernel
+   rejects, rather than None. Fuel: data needs 2m + 2 at level m
+   (F_data(m) = 1 + max(F_data(m-1), F_D(m)), F_D(m) = 1 + max(F_data(m-1), F_D(m-1)),
+   F_D(1) = 1); 4m + 4 is used. *)
 
 (* Functoriality of a coherence (D, A) in its locally maximal variable i:
    insert i' and i ⇛ i' after i; the new type is coh(i) ⇛ coh(i'). *)

@@ -418,11 +418,14 @@ Example kernel_level3_ctor : match any5 [] 7, any5 [] 5, any5 [] 6, any5 [] 3, a
         k5op k5op) d d') e e')
   | _, _, _, _, _ => False end.
 Proof. vm_compute. reflexivity. Qed.
-Example kernel_level4_ctor : match any5 [] 9, any5 [] 7, any5 [] 8 with
-  | Some t, Some z, Some z' => exists B, kchecks kA t (arr B z z')
-  | _, _, _ => False end.
-Proof. vm_compute. eexists. reflexivity. Qed.
-(* Level 3 at a sort source, inv exactly when the entry is marked *)
+Example kernel_level4_ctor : match any5 [] 9, any5 [] 7, any5 [] 8, any5 [] 5, any5 [] 6, any5 [] 3, any5 [] 4 with
+  | Some t, Some z, Some z', Some e, Some e', Some d, Some d' =>
+      kchecks kA t (arr (arr (arr (arr (arr star (var 0) (forall_at brep k5 [] 1 1 (id_sub_n kernel_name 1)))
+        k5op k5op) d d') e e') z z')
+  | _, _, _, _, _, _, _ => False end.
+Proof. vm_compute. reflexivity. Qed.
+(* Level 3 at a sort source, inv exactly when the entry is marked (only the
+   boundary z ⇛ z' of the type is pinned here) *)
 Definition S1 : Ty kernel_name := arr star (var 1) (var 1).
 Definition S2 : Ty kernel_name := arr S1 (var 3) (var 4).
 Definition S3 : Ty kernel_name := arr S2 (var 5) (var 6).

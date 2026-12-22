@@ -208,6 +208,7 @@ import CaTTExp.Surface.Conservativity
 import CaTTExp.Surface.HeadTranslation
 import CaTTExp.Surface.HeadCongruence
 import CaTTExp.Surface.IdWhiskerDist
+import CaTTExp.Surface.ClosedBodySquare
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.Insertion
 import CaTTExp.Surface.InsertionExamples
@@ -529,5 +530,7 @@ import CaTTExp.Binder.LiftBetaCellObs
 import CaTTExp.Binder.LiftB
 import CaTTExp.Binder.LiftBExamples
 import CaTTExp.Binder.LiftBRegress
+import CaTTExp.Binder.LiftBPresup
+import CaTTExp.Binder.LiftBArgs
 import CaTTExp.Binder.LiftLoopCancelPure
 import CaTTExp.Binder.LiftLoopCancel

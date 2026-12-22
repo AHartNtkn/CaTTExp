@@ -68,3 +68,12 @@ Still open:
 3. **Ambiguous dictionary.** Two stored closures of one open term are ambiguous. The lookup takes the first, and reusing whole coh terms first is what resolves this example. A canonical choice, or a proof that it does not matter, is needed.
 4. **Nested references.** `rnTm` does not enter a stored occurrence's own telescope. A hand-written index whose nested telescope mentions the index's entries would keep stale references, and `scTm?` does not check bound variables. Terms produced by `Lift` have closed nested indices, so this is not exercised. It needs a guard or a proof.
 5. **Moving to `LiftB`.** Whether `LiftB` should replace `Lift` throughout: every earlier closed module agrees on the ten terms tested, and the others are not re-run.
+
+## 6. Presupposition for `LiftB`: tests, a counterexample and two fixes (2026-12-22, CCB)
+
+- **Corpus (`Binder/LiftBPresup`).** All 15 closed BrepCoh terms of the earlier modules have well-formed types under both `Lift` and `LiftB`. For each face, the closed checker's type equals the type below, recursively.
+- **Counterexample, and fix 1 (`Binder/LiftBArgs`).** Over (A, X, x, Z), take the β on T′ = ∀(V, v : U → V).V with body g ; v at (U, 1_U), U = ∀(Y, y : A → Y).Y. Store the index with U closed over all four variables (U₄) and g as the Λ with declared target U₄. The erasure is unchanged. When only the output reused stored terms, this β was accepted at an ill-formed type: the output pasted the stored body through U₄ against an argument typed at the minimal closure. So `LiftB` lifts the argument telescope with the same dictionary. That β is now rejected.
+- **Fix 2.** At the model (U₄, 1_{U₄}) the β was still accepted at an ill-formed type: the generated projection was closed over the minimal prefix (A), where U₄ cannot be reused. So `LiftB` closes a generated occurrence over at least the parameters its reused subterms need (`needRU`, from the largest parameter reference in the stored term). Now it is accepted with a well-formed type. `Lift` rejects it.
+- `LiftBExamples` and `LiftBRegress` still pass by refl after both fixes.
+
+Presupposition in general is the [outbox prompt](outbox/closed-binder-stored-outputs.md) (with the translation under R-b). In-house proof attempt: CCB, continuing.

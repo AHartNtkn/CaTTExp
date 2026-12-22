@@ -2,7 +2,7 @@
 >
 > **Claim.** Q1 is false in dimension 1, also for ≈_{AU}, by the right unit law at one arrow. An instance of a universal clause, at a parameter typed only by conversion, has a result that is a T-type. That is because FULL's body has an inferred, undisplayed boundary, and the result's rigid arguments match literally. A raw interpretation reading evidence labels separates the two sides. §4.1 avoids (S-coh′).
 >
-> **Checks run on filing.** `kcheck` on the .ktt: 27 items, 0 failed. The script: 882 clause substitutions and 745 binder tests, controls passed. The independent check of the counterexample is with "Review the Rocq port". The diagnosis and the chosen condition (displayed boundaries) are in `../conservativity-reduction.md` §9, "Erased boundaries".
+> **Checks run on filing.** `kcheck` on the .ktt: 27 items, 0 failed. The script: 882 clause substitutions and 745 binder tests, controls passed. The independent check finds the counterexample correct at argument level, and the universal clause inessential (`../../reviews/semistrict-surface-heads-r7-revised-analysis-check-2026-12-22.md`, PR 2081). The diagnosis and the chosen condition (displayed boundaries) are in `../conservativity-reduction.md` §9, "Erased boundaries".
 
 # Revised R7 | A universal clause on endomorphisms
 

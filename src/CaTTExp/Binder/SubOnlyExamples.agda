@@ -39,9 +39,10 @@
 --     typed and εC inv; ηC, ηC⁻, ηC's right law typed and inv; ⟨θ ▹ ι⟩
 --     typed for θ : u ⇒ v between maps W → Core(L), and at Loc(L) for θ
 --     unmarked (k ≤ n: the premise x ▹ (θ ▹ ι) is read by the hook as
---     (x ▹ θ) ▹ ι; the domain is checked: x : W → W gets no mark). The
---     side condition rejects Sub(L; [inv]; inv) at k = 1 (an inv tail
---     with k ≤ n needs components at every level), even for β inv. At
+--     (x ▹ θ) ▹ ι; the domain is checked: x : W → W gets no mark). At
+--     Sub(L; [inv]; inv), k = 1 (an inv tail with k ≤ n, where the
+--     component form does not apply), ⟨β⟩ is (SUB-cons): typed iff β is
+--     inv; εC typed there, ηC rejected. At
 --     k = 2: Sub(L; [], [inv]; ∅) typed iff β inv, Loc(L) for any β, εC
 --     there typed and inv.
 --   * components at 1-cells (k = 1, level 2), into Sub(L; [], [inv]; ∅):
@@ -374,9 +375,8 @@ _ : SC.subMarksOf (SC.lwh W (var 8) θιL (SC.whTy (arr (arr ⋆ W LocL) (var 5)
   ∷ [] ≡ [] ∷ (minv ∷ []) ∷ [] ∷ []
 _ = refl
 
--- The side condition rejects the cases needing naturality components.
--- Sub(L; [inv]; inv): k = 1 ≤ n = 1 with an inv tail, rejected even for
--- β inv.
+-- Sub(L; [inv]; inv): k = 1 ≤ n = 1 with an inv tail. The component
+-- form does not apply; (SUB-cons) does: ⟨β⟩ iff β inv.
 TbI TbR : Ctx
 TbI = ε ▸ tag ⋆ one ▸ tag ⋆ L ▸[ minv ∷ [] ] tag ⋆ one ▸[ minv ∷ [] ] tag ⋆ L
 -- Sub(L; [], [inv]; ∅): n = 2, level 2 restricted
@@ -392,7 +392,27 @@ _ : tyOf Γ SubI ∷ tyOf Γ SubR ∷ [] ≡ just ⋆ ∷ just ⋆ ∷ []
 _ = refl
 
 _ : is-just (tyOf (cellsCtx SubI ιI (minv ∷ [])) (introCAt sIntroC 1 TbI W (arr ⋆ W SubI) (var 5) (var 6) (var 7)))
-  ≡ false
+  ∷ is-just (tyOf (cellsCtx SubI ιI []) (introCAt sIntroC 1 TbI W (arr ⋆ W SubI) (var 5) (var 6) (var 7)))
+  ∷ is-just (tyOf (cellsCtx SubI ιI (minv ∷ [])) (introCAt sEpsC 1 TbI W (arr ⋆ W SubI) (var 5) (var 6) (var 7)))
+  ∷ [] ≡ true ∷ false ∷ true ∷ []
+_ = refl
+
+-- ⟨β⟩ is inv exactly when its only premise is "β inv": (SUB-cons) at
+-- Sub(L; [inv]; inv) and Core(L) (k > n, tail inv); not with the
+-- component-form premise (Loc(L) at k = 1, Sub(L; [], [inv]; ∅) at
+-- k = 2) nor with no premise (the empty profile)
+_ : mark (cellsCtx SubI ιI (minv ∷ [])) minv (introCAt sIntroC 1 TbI W (arr ⋆ W SubI) (var 5) (var 6) (var 7))
+  ∷ mark (cellsCtx CoreL ιC (minv ∷ [])) minv (introCAt sIntroC 0 TbC W (arr ⋆ W CoreL) (var 5) (var 6) (var 7))
+  ∷ mark (cellsCtx LocL ιL (minv ∷ [])) minv (introCAt sIntroC 1 TbL W (arr ⋆ W LocL) (var 5) (var 6) (var 7))
+  ∷ mark (cellsCtx EmpL ιE []) minv (introCAt sIntroC 0 TbE W (arr ⋆ W EmpL) (var 5) (var 6) (var 7))
+  ∷ [] ≡ true ∷ true ∷ false ∷ false ∷ []
+_ = refl
+
+ΓθI : Ctx
+ΓθI = Γ ▸ arr ⋆ W SubI ▸ arr ⋆ W SubI ▸ arr (arr ⋆ W SubI) (var 5) (var 6)
+
+_ : is-just (tyOf ΓθI (bnd sEtaC 1 (TbI ▸ tag ⋆ W ▸ tag (arr ⋆ W SubI) (var 5) ▸ tag (arr ⋆ W SubI) (var 6)
+                                     ▸ tag (arr (arr ⋆ W SubI) (var 5) (var 6)) (var 7)) ⟨⟩)) ≡ false
 _ = refl
 
 -- 2-cells: Γ, u v : W → S, f g : u ⇒ v, β : f ▹ ι ⇛ g ▹ ι (marked ms)
@@ -410,6 +430,13 @@ _ : is-just (tyOf (cells2Ctx SubR ιR (minv ∷ [])) (intro2 2 TbR SubR))
   ∷ is-just (tyOf (cells2Ctx SubR ιR []) (intro2 2 TbR SubR))
   ∷ is-just (tyOf (cells2Ctx LocL ιL []) (intro2 1 TbL LocL))
   ∷ [] ≡ true ∷ false ∷ true ∷ []
+_ = refl
+
+-- and at k = 2: Core(L) (k > n, tail inv) is inv, Sub(L; [], [inv]; ∅)
+-- (component form) is not
+_ : is-just (tyOf (cells2Ctx CoreL ιC (minv ∷ [])) (intro2 0 TbC CoreL))
+  ∷ mark (cells2Ctx CoreL ιC (minv ∷ [])) minv (intro2 0 TbC CoreL)
+  ∷ mark (cells2Ctx SubR ιR (minv ∷ [])) minv (intro2 2 TbR SubR) ∷ [] ≡ true ∷ true ∷ false ∷ []
 _ = refl
 
 -- εC at k = 2 (Loc(L)) and its inv mark

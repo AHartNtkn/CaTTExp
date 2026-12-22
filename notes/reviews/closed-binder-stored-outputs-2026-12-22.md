@@ -1,6 +1,6 @@
 # Independent check of the closed-binder response
 
-*2026-12-22, thread "Verify coherence for homwise Steiner diagrams", ledger S79. Object: `conjectures/outbox/closed-binder-stored-outputs-{analysis,translation}.md` and the check script, against the prompt of the same name. The reviewer had rewritten that prompt (PR 1281). Argument level, plus one randomized test of the factorization lemma. No Agda.*
+*2026-12-22, thread "Verify coherence for homwise Steiner diagrams", ledger S79. Object: `conjectures/outbox/closed-binder-stored-outputs-{analysis,translation}.md` (filed 2026-12-22 as `conjectures/answered/closed-binder-stored-outputs-{analysis,translation}-2026-12-22.md`) and the check script, against the prompt of the same name. The reviewer had rewritten that prompt (PR 1281). Argument level, plus one randomized test of the factorization lemma. No Agda.*
 
 **Verdict: pass, for the signature in the prompt.** All three claims hold:
 1. (Position) without declarations has presupposition under two closed endpoint tests. With declarations, an exact list of equations characterises the good indices.

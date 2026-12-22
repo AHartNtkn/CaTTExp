@@ -443,7 +443,7 @@ Section Weakening.
 Context (sig : Signature).
 Local Notation K := (constants sig).
 Context (kit : formers K) (grows : kernel_le sig kit kit) (stable : hook_stable (hook kit)).
-Definition evidence_weakens := forall w G B t A, ok_tm sig kit w G t A ->
+Definition evidence_weakens := forall w G B t A, fitting sig w G -> ok_tm sig kit w G t A ->
   verdict_le (evidence kit w G t) (evidence kit w (extend G B) t).
 Hypothesis weakens : evidence_weakens.
 Local Notation observe := (kernel_judge sig kit).
@@ -474,7 +474,7 @@ Proof.
       by (destruct t; try exact here; cbn [candidate] in *; now apply lookup_extend).
     enough (own : verdict_le (own_marks sig kit w G t) (own_marks sig kit w (extend G B) t)).
     { rewrite !judge_unfolds, here, there. apply object_verdict_le; [reflexivity|apply le_same|].
-      apply join_le; [exact own|]. apply join_le; [apply verdict_le_refl|exact (weakens w G B t A d)]. }
+      apply join_le; [exact own|]. apply join_le; [apply verdict_le_refl|exact (weakens w G B t A fits d)]. }
     destruct t as [i|D E s|k|k ix s]; try apply verdict_le_refl.
     + assert (args : { D' : Ctx K & oksub w G s D' [] }) by (inversion d; subst; eauto).
       destruct args as [D' args]. apply (coherence_grows sig kit kit grows w w (fun t => t)).
@@ -550,7 +550,7 @@ Proof. intros rules hooks. split; [exact rules|exact hooks|]. intros w w' G t _.
 Lemma plain_moves larger w w' D G s : evidence_moves sig kit larger w w' D G s.
 Proof. intros t A _. rewrite none. apply verdict_no_marks. Qed.
 Lemma plain_weakens : evidence_weakens sig kit.
-Proof. intros w G B t A _. rewrite none. apply verdict_no_marks. Qed.
+Proof. intros w G B t A _ _. rewrite none. apply verdict_no_marks. Qed.
 Lemma plain_good : evidence_good sig kit.
 Proof. split; [apply plain_grows; [auto|apply hook_le_refl]|apply plain_weakens|intros; apply plain_moves]. Qed.
 End NoEvidence.

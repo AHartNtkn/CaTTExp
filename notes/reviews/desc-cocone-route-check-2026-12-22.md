@@ -221,7 +221,17 @@ It is stated for the sink shapes S of `g-loops-all-shapes-2026-12-22.md` (PR 242
 
 > **Lemma U.** S_h satisfies the hypotheses of Theorem HSS. So over S_h any two parallel pure comparisons whose 𝔉-image is an identity are joined, in every dimension.
 
-*Reason.* S_h is S over the smaller pasting context, with the leg over one cell replaced by two parallel legs and a cell between them. That cell X′ is not a face of any other cell of Q, so this adds no loop and no new face. *Checked by machine*, not proved in general: `tools/hss_unit_arguments.py 7` tests loops, unital atoms, complete tables and declared faces, for the cone over all pasting contexts with at most 7 edges (1,728 cases), Tr₁ with at most 6 (441) and Tr₂ with at most 5 (111).
+*Proof.* By `hss-pasting-inputs-check-2026-12-22.md` Lemma W, three things are needed: an acyclic endpoint graph, strongly loop-free homs, and atomic face tables. I take the cocone form, as in §2 there. The cone follows by the odd dual.
+
+Write Q = ΣΘ₁ ∨ … ∨ ΣΘ_m, with X in Θ_i, and let Θ_i′ be Θ_i with X put to a unit. No cell of Q has X as a face, so Θ_i′ is a pasting context again. Let X′ be the cell that the source and the target of X become.
+1. *Endpoint graph.* It is that of S(Q), hence acyclic, because dim X ≥ 2 and no objects are identified.
+2. *Loops, cocone.* The homs between index objects are tensors of the complexes T of pasting contexts, as before. In the hom H_i to the apex, send θ ⊗ z and q_θ to θ in T_i′, and send all three legs q₋, q_X, q₊ over X′ to X′. Faces that change θ come from dθ with sign +, so along an edge the value goes up or stays the same. A cycle therefore lies over one θ.
+   - Over θ ≠ X′ the argument of §2 there applies unchanged.
+   - Over X′ there are the vectors X′ ⊗ z, the three legs, the edges q₋ – q_X – q₊, all in one direction, and one edge from each of q₋ and q₊ to one and the same X′ ⊗ z₀. These two edges have the same direction, because q₋ and q₊ have the same degree. The vector q_X has no edge to any X′ ⊗ z, since its face X ⊗ z₀ has become a degenerate cell. So nothing leads back from q₊ to q₋, or from q₋ to q₊ against the direction of the first two edges, and there is no cycle.
+3. *Tables, cocone.* For q_X and for the legs over cells that have X′ as a face, one side of the declared type is a single leg, whose lower rows are those of its atom. The two sides are parallel, being images of parallel cells. So Lemma F there gives the atom table. For the other generators nothing has changed.
+4. *Tr_n and coTr_n.* The hom complex is the tensor of the one above with that of Dⁿ (or its dual), and the map that puts X to a unit is the identity on the factor Dⁿ. Tensors of strong Steiner complexes are strong Steiner, and atoms of tensors are tensors of atoms. So the tables are again atomic: the image of a tensor of tables is the tensor of the images. ∎
+
+*Machine check, independent of this proof:* `tools/hss_unit_arguments.py 7` tests loops, unital atoms, complete tables and declared faces, for the cone over all pasting contexts with at most 7 edges (1,728 cases), Tr₁ with at most 6 (441) and Tr₂ with at most 5 (111).
 
 **(Unit), at every cut.** An exchange of X with a leg y is the naturality of the lower exchange along X. One end is X followed by the exchange at its target, the other is the exchange at its source followed by X. At X := 1 both are the same lower exchange with a unit, so they are ≈ by (U). This does not depend on the cut. For a distributor D(z; X, Y) at X := 1, the ends are z whiskering 1 ∗ Y and (z whiskering 1) ∗ (z whiskering Y), which are ≈ by (U) as well.
 
@@ -251,7 +261,7 @@ The same proof applies to higher spheres of such comparisons, since G1, follow-u
 **Inputs:** G1 for the shape at the generic diagram; follow-up §3.1; (LF), still to be shown for the output of RC; (N′); Lemma B; (CYL-ind); Lemma U.
 
 **What a reader should look at first:**
-1. Lemma U beyond the tested range: S(Q) with a doubled leg.
+1. Lemma U, step 2 over X′, and step 4.
 2. R1, at a head whose argument is γ-unit but contains several cells, so that several legs stay between the ends.
 3. R2, that Lemma B gives "the same splittings", for heads at cuts j ≥ 1 and for distributors.
 4. Step 3, when q matches a removed separator of one node with a removed separator of another node, as in the example of §4.3.

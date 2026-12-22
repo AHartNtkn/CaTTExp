@@ -52,6 +52,17 @@ Proof.
     [left; exact (left i tag yes)|right; exact (right i tag yes)].
 Qed.
 
+(* A premise is a closed judgment, but its marks are those of its instance at
+   the occurrence that uses it. A world says which instance is meant: every
+   variable has a value, which is a term with variables below [size]. [given]
+   lists inv and ps marks of the variables, and [ambient] lists marks of the
+   variables in the values. At the top every value is the variable itself. *)
+Record world K := { given : marks; ambient : marks; size : nat; values : Sub K }.
+Arguments given {K} _.
+Arguments ambient {K} _.
+Arguments size {K} _.
+Arguments values {K} _.
+
 (* Marks that a former gives to terms in which it occurs, such as composites
    that end in the inclusion of a full sub-object. They read the instance of a
    term at the occurrence. A cell comes with its type, an object with the marks
@@ -60,13 +71,21 @@ Record hooks K := { cell_hook : Tm K -> Ty K -> verdict; object_hook : marks -> 
 Arguments cell_hook {K} _ _ _.
 Arguments object_hook {K} _ _ _.
 
-(* The formers of a kernel *)
+(* The formers of a kernel. [evidence] gives marks that a derivation supplies
+   for a term of a context, beside those that the kernel finds by itself. *)
 Record formers K := {
   rule_of : K -> Data K -> option (rule K);
-  hook : option (hooks K)
+  hook : option (hooks K);
+  evidence : world K -> Ctx K -> Tm K -> verdict
 }.
 Arguments rule_of {K} _ _ _.
 Arguments hook {K} _.
+Arguments evidence {K} _ _ _ _.
+
+Definition no_evidence {K} (w : world K) (G : Ctx K) (t : Tm K) := no_marks.
+Definition with_evidence {K} (kit : formers K) ex : formers K :=
+  {| rule_of := rule_of kit; hook := hook kit; evidence := ex |}.
+Definition without_evidence {K} (kit : formers K) := with_evidence kit no_evidence.
 
 Section Hooks.
 Context {K : Type}.
@@ -142,17 +161,10 @@ Proof.
 Qed.
 End Hooks.
 
-(* A premise is a closed judgment, but its marks are those of its instance at
-   the occurrence that uses it. A world says which instance is meant: every
-   variable has a value, which is a term with variables below [size]. [given]
-   lists inv and ps marks of the variables, and [ambient] lists marks of the
-   variables in the values. At the top every value is the variable itself. *)
 Section Worlds.
 Context (sig : Signature).
 Local Notation K := (constants sig).
 Context (kit : formers K).
-
-Record world := { given : marks; ambient : marks; size : nat; values : Sub K }.
 
 Definition top ms n := {| given := ms; ambient := ms; size := n; values := id_sub_n K n |}.
 Definition room w := sub_len K (values w).
@@ -226,7 +238,7 @@ Definition view_marks n p (ms ns : marks) : marks :=
   map (fun '(i, tag) => (n + (i - p), tag)) (filter (fun '(i, _) => Nat.leb p i) ns).
 
 (* The instance that w' describes, after s, is a further instance of w's. *)
-Record carried_by (w : world) (s : Sub K) (w' : world) (r : Sub K) : Prop := {
+Record carried_by (w : world K) (s : Sub K) (w' : world K) (r : Sub K) : Prop := {
   move_len : sub_len K r = size w;
   move_scoped : scoped_sub (size w') r;
   move_objects : keeps_objects (hook kit) (ambient w) (ambient w') r;

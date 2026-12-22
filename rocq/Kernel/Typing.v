@@ -15,7 +15,7 @@ Local Notation satisfies := (satisfies_marks sig kit).
 Local Notation has_marks w G t tags := (forallb (satisfies_mark sig kit w G t) tags).
 
 Local Notation candidate := (candidate sig kit).
-Local Notation world := (world sig).
+Local Notation world := (world K).
 Local Notation top := (top sig).
 Local Notation inside := (premise_world sig).
 Local Notation alone D := (top [] (len D)).

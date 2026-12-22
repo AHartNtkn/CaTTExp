@@ -5,7 +5,7 @@ From CaTTExp Require Import TypingWith CheckWith Subst GraySupport GrayMarks Gra
 Import ListNotations.
 
 (* A small kernel that uses every part of the interface: a hook on cells, a hook
-   on objects and a former with a premise. It only tests the interface: nobody
+   on objects, a former with a premise and, in one example, evidence. It only tests the interface: nobody
    claims that its rules are sound.
      core x            an object, grpd (k+1) when x is grpd k
      inc x             core x -> x; every 1-cell that ends in it is ps
@@ -64,7 +64,7 @@ Fixpoint core_grades (ms : marks) (t : Tm toy) : list nat :=
 Definition toy_hooks : hooks toy :=
   {| cell_hook := fun t A => {| jinv := false; jps := ends t && Nat.eqb (dim toy A) 1 |};
      object_hook := core_grades |}.
-Definition toy_kit : formers toy := {| rule_of := toy_rule; hook := Some toy_hooks |}.
+Definition toy_kit : formers toy := {| rule_of := toy_rule; hook := Some toy_hooks; evidence := no_evidence |}.
 
 (* The obligations of the hook *)
 Lemma ends_subst : (forall A : Ty toy, True) /\ (forall t r, ends t = true -> ends (subst_tm toy t r) = true) /\
@@ -127,17 +127,17 @@ Proof.
   now rewrite fresh.
 Qed.
 
-Lemma toy_results larger : (forall k ix r, toy_rule k ix = Some r -> rule_of larger k ix = Some r) ->
-  hook_le (hook toy_kit) (hook larger) -> hook_stable (hook larger) ->
+Lemma toy_results larger : kernel_le toys (without_evidence toy_kit) larger -> hook_stable (hook larger) ->
+  evidence_good toys larger ->
   forall k ix r, toy_rule k ix = Some r -> head (rule_of larger) k ix = Some r -> result_typed toys larger r ix.
 Proof.
-  intros contains _ stable k ix r found _.
+  intros more stable good k ix r found _.
   assert (base : forall w, ok_ctx toys larger w object) by (repeat constructor).
   destruct k; destruct ix as [| | |t []|]; try discriminate; injection found as <-.
-  - apply (result_typed_top toys larger stable). constructor. apply base.
-  - apply (result_typed_top toys larger stable).
+  - apply (result_typed_top toys larger stable good). constructor. apply base.
+  - apply (result_typed_top toys larger stable good).
     assert (at_core : head (rule_of larger) core d_nil = Some (plain_rule object star))
-      by (unfold head; now rewrite (contains core d_nil _ eq_refl)).
+      by (unfold head; pose proof (rules_grow more core d_nil _ eq_refl : rule_of larger core d_nil = _) as same; now rewrite same).
     apply ok_arr; [|apply ok_var; [apply base|reflexivity]].
     refine (ok_former toys larger _ object core d_nil _ (one (var 0)) at_core _ (no_premise _ _ _ _ _)).
     apply (ok_snoc toys larger _ object sub_empty empty (var 0) star []); [|apply ok_var; [apply base|reflexivity]|reflexivity].
@@ -197,6 +197,19 @@ Proof. vm_compute. reflexivity. Qed.
 Example accepted_at_marked_variable :
   toy_infer [(3, ps_mark)] around (agree_of (var 2) (var 0) (var 1) (var 3)) =
     Some (arr (arr star (var 0) (var 1)) (var 3) (var 3)).
+Proof. vm_compute. reflexivity. Qed.
+
+(* Evidence for the mark of a term is used wherever the term occurs, also in a
+   premise. Here it only names the variable 3 of its context. *)
+Definition supplied (w : world toy) (G : Ctx toy) (t : Tm toy) :=
+  match t with var 3 => {| jinv := false; jps := Nat.eqb (len G) 4 |} | _ => no_marks end.
+Example accepted_by_evidence :
+  infer_kernel toys (with_evidence toy_kit supplied) 2 (toy_world [] around) around
+    (agree_of (var 2) (var 0) (var 1) (var 3)) = Some (arr (arr star (var 0) (var 1)) (var 3) (var 3)).
+Proof. vm_compute. reflexivity. Qed.
+Example rejected_without_evidence :
+  toy_refuted [] around (agree_of (var 2) (var 0) (var 1) (var 3))
+    (arr (arr star (var 0) (var 1)) (var 3) (var 3)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* Object marks are computed from the marks of the variables. *)

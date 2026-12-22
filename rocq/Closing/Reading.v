@@ -19,14 +19,16 @@ Import ListNotations.
    declaration whose pattern is read where each parameter carries the marks of
    its ambient subterm sees every mark that the open body has, hooks included:
    a hook reads the instance of the variables, and that instance is the body.
+   In a kernel with evidence, the evidence has to agree across s in both
+   directions (evidence_moves and evidence_returns); without evidence it does.
    This is the marks part of L3. That the pattern is typed there is assumed
    (a hypothesis of body_factors), not proved here. *)
 
 Section Reading.
 Context (sig : Signature).
 Local Abbreviation K := (constants sig).
-Context (kit : formers K) (stable : hook_stable (hook kit)).
-Local Abbreviation world := (world sig).
+Context (kit : formers K) (grows : kernel_le sig kit kit) (stable : hook_stable (hook kit)).
+Local Abbreviation world := (world K).
 Local Abbreviation room := (room sig).
 Local Abbreviation observe := (kernel_judge sig kit).
 Local Abbreviation observes := (kernel_judges sig kit).
@@ -35,7 +37,7 @@ Local Abbreviation oksub := (ok_sub sig kit).
 
 (* The marks that a world gives a variable *)
 Definition var_marks (w : world) i : verdict :=
-  {| jinv := has_mark is_inv (given sig w) i; jps := has_mark is_ps (given sig w) i |}.
+  {| jinv := has_mark is_inv (given w) i; jps := has_mark is_ps (given w) i |}.
 
 Lemma verdict_antisym u v : verdict_le u v -> verdict_le v u -> u = v.
 Proof.
@@ -43,12 +45,12 @@ Proof.
   intros [one two] [three four]. f_equal; [destruct a, c|destruct b, d]; auto; symmetry; auto.
 Qed.
 
-Lemma stays_given (w : world) ms : scoped_sub (size sig w) (values sig w) ->
-  stays sig kit w {| given := ms; Worlds.ambient := Worlds.ambient sig w; size := size sig w; values := values sig w |}.
+Lemma stays_given (w : world) ms : scoped_sub (size w) (values w) ->
+  stays sig kit w {| given := ms; Worlds.ambient := Worlds.ambient w; size := size w; values := values w |}.
 Proof.
   intros scoped.
-  pose proof (stays_marked sig kit (given sig w)
-    {| given := ms; Worlds.ambient := Worlds.ambient sig w; size := size sig w; values := values sig w |} scoped) as h.
+  pose proof (stays_marked sig kit (given w)
+    {| given := ms; Worlds.ambient := Worlds.ambient w; size := size w; values := values w |} scoped) as h.
   now destruct w.
 Qed.
 
@@ -58,23 +60,29 @@ Proof.
   intros [rs ts] a present. apply in_app_iff in present as [here|[<-|[]]]; [now apply IH|exact ts].
 Qed.
 
+(* The converse of evidence_moves: a mark that evidence gives to an instance
+   t[s] holds for t, read in the world w' that sends the variables to s. *)
+Definition evidence_returns (w w' w0 : world) (G P : Ctx K) s := forall t A, oktm w0 P t A ->
+  verdict_le (evidence kit w G (subst_tm K t s)) (observe w' P t).
+
 Section Back.
 Context (w w' : world) (G P : Ctx K) (s : Sub K) (w0 : world).
-Context (same_ambient : Worlds.ambient sig w' = Worlds.ambient sig w) (same_size : size sig w' = size sig w)
-  (same_values : values sig w' = compose K s (values sig w))
-  (good : scoped_sub (size sig w) (values sig w)) (scope : scoped_sub (room w) s)
+Context (same_ambient : Worlds.ambient w' = Worlds.ambient w) (same_size : size w' = size w)
+  (same_values : values w' = compose K s (values w))
+  (good : scoped_sub (size w) (values w)) (scope : scoped_sub (room w) s)
   (fits : len P = sub_len K s)
-  (marked : forall i, i < sub_len K s -> verdict_le (observe w G (sub_lookup K s i)) (var_marks w' i)).
+  (marked : forall i, i < sub_len K s -> verdict_le (observe w G (sub_lookup K s i)) (var_marks w' i))
+  (returns : evidence_returns w w' w0 G P s).
 
 Lemma room_back : room w' = sub_len K s.
 Proof. unfold Worlds.room. now rewrite same_values, compose_length. Qed.
 
 Lemma reads_tm t : scoped_tm (sub_len K s) t ->
-  subst_tm K t (values sig w') = subst_tm K (subst_tm K t s) (values sig w).
+  subst_tm K t (values w') = subst_tm K (subst_tm K t s) (values w).
 Proof. intros sc. rewrite same_values. symmetry. now apply subst_tm_assoc. Qed.
 
 Lemma reads_ty A : scoped_ty (sub_len K s) A ->
-  subst_ty A (values sig w') = subst_ty (subst_ty A s) (values sig w).
+  subst_ty A (values w') = subst_ty (subst_ty A s) (values w).
 Proof. intros sc. rewrite same_values. symmetry. now apply subst_ty_assoc. Qed.
 
 Lemma grades_back t : scoped_tm (sub_len K s) t ->
@@ -165,26 +173,29 @@ Lemma env_back x vs vs' r : scoped_sub (sub_len K s) x -> Forall2 verdict_le vs 
 Proof.
   intros sx related.
   assert (same : argument_world sig w' vs' x r =
-    {| given := parameter_marks sig vs' r; Worlds.ambient := Worlds.ambient sig w; size := size sig w;
-       values := compose K (compose K x s) (values sig w) |}).
+    {| given := parameter_marks sig vs' r; Worlds.ambient := Worlds.ambient w; size := size w;
+       values := compose K (compose K x s) (values w) |}).
   { unfold argument_world. rewrite same_ambient, same_size, same_values, compose_assoc by exact sx.
     reflexivity. }
   rewrite same. split.
   - cbn [given argument_world]. now apply parameter_marks_le.
   - apply (stays_given (argument_world sig w vs (compose K x s) r)). cbn [argument_world size values].
-    apply (proj2 (proj2 (proj2 (subst_scoped (size sig w) (values sig w) good)))).
+    apply (proj2 (proj2 (proj2 (subst_scoped (size w) (values w) good)))).
     exact (proj2 (proj2 (proj2 (subst_scoped (room w) s scope))) x sx).
 Qed.
 
 (* The whole verdict from the part that reads the term's own shape *)
-Lemma whole_back q A : scoped_tm (sub_len K s) q -> scoped_ty (sub_len K s) A ->
+Lemma whole_back q A : oktm w0 P q A -> scoped_tm (sub_len K s) q -> scoped_ty (sub_len K s) A ->
   candidate sig kit P q = Some A -> candidate sig kit G (subst_tm K q s) = Some (subst_ty A s) ->
   verdict_le (own_marks sig kit w G (subst_tm K q s)) (own_marks sig kit w' P q) ->
   verdict_le (observe w G (subst_tm K q s)) (observe w' P q).
 Proof.
-  intros sq sA found typed own. rewrite !(judge_unfolds sig kit), found, typed.
-  apply (object_verdict_le sig kit kit); [apply (subst_dim sig)|now apply object_rule_back|].
-  apply join_le; [exact own|now apply hooked_back].
+  intros dq sq sA found typed own. rewrite (judge_unfolds sig kit w), typed.
+  apply (verdict_trans _ _ _) with (2 := absorb_object sig kit w' P _ _ _ found (verdict_le_refl _)).
+  apply object_verdict_le; [apply (subst_dim sig)|now apply object_rule_back|].
+  apply join_least; [eapply verdict_trans; [exact own|now apply (absorb_own sig kit w' P q A)]|].
+  apply join_least; [eapply verdict_trans; [now apply (hooked_back q A)|now apply absorb_hook]|].
+  exact (returns q A dq).
 Qed.
 
 Fixpoint judge_back q A (d : oktm w0 P q A) {struct q} :
@@ -224,7 +235,7 @@ Proof.
         -- apply (scope_test (room w')). rewrite room_back. exact sq.
         -- rewrite forallb_forall in *. intros h present.
            specialize (all h present). destruct h as [| | | |E' ks' n A' tags []]; try exact all.
-           refine (proj1 (proj2 (proj2 (proj2 (proj2 (judge_mono sig kit stable)))) ix _ _ _ _ _) all).
+           refine (proj1 (proj2 (proj2 (proj2 (proj2 (judge_mono sig kit kit grows stable)))) ix _ _ _ _ _) all).
            apply (premise_world_le sig kit stable).
            ++ unfold argument_world, Worlds.room. cbn [values]. rewrite !compose_length.
               now apply Nat.leb_le.
@@ -241,13 +252,13 @@ End Back.
 (* The world that reads the variables as s, with the marks of s *)
 Definition reading (w : world) G s : world :=
   {| given := flat_map (fun i => map (pair i) (marks_at (observes w G s) i)) (seq 0 (sub_len K s));
-     Worlds.ambient := Worlds.ambient sig w; size := size sig w; values := compose K s (values sig w) |}.
+     Worlds.ambient := Worlds.ambient w; size := size w; values := compose K s (values w) |}.
 
 Lemma reading_marked w G s i : i < sub_len K s ->
   verdict_le (observe w G (sub_lookup K s i)) (var_marks (reading w G s) i).
 Proof.
   intros bound. rewrite <- (judges_nth sig kit w G s i bound).
-  assert (here : forall tag, In tag (marks_at (observes w G s) i) -> In (i, tag) (given sig (reading w G s))).
+  assert (here : forall tag, In tag (marks_at (observes w G s) i) -> In (i, tag) (given (reading w G s))).
   { intros tag present. cbn [reading given]. apply in_flat_map. exists i.
     split; [apply in_seq; lia|now apply in_map]. }
   unfold var_marks, marks_at in *. split; cbn [jinv jps]; intros yes.
@@ -255,18 +266,18 @@ Proof.
   - apply (granted_in _ i ps_mark), here. apply in_app_iff. right. rewrite yes. now left.
 Qed.
 
-Lemma reading_carries w G s : scoped_sub (size sig w) (values sig w) -> scoped_sub (room w) s ->
+Lemma reading_carries w G s : scoped_sub (size w) (values w) -> scoped_sub (room w) s ->
   carries sig kit (reading w G s) s w.
 Proof.
-  intros good sc. exists (id_sub_n K (size sig w)). split; cbn [reading size values Worlds.ambient].
+  intros good sc. exists (id_sub_n K (size w)). split; cbn [reading size values Worlds.ambient].
   - apply id_sub_len.
   - now apply id_sub_scoped.
   - apply keeps_same.
-  - apply (proj2 (proj2 (proj2 (subst_scoped (size sig w) (values sig w) good)))). exact sc.
+  - apply (proj2 (proj2 (proj2 (subst_scoped (size w) (values w) good)))). exact sc.
   - unfold Worlds.room, reading. cbn [values]. rewrite compose_length. lia.
   - exact sc.
   - intros i bound. unfold Worlds.room, reading in bound. cbn [values] in bound. rewrite compose_length in bound.
-    rewrite lookup_compose by exact bound. apply (subst_identity (size sig w)).
+    rewrite lookup_compose by exact bound. apply (subst_identity (size w)).
 Qed.
 
 Lemma ok_sub_remark w G s D ns ns' : oksub w G s D ns -> satisfies_marks sig kit w G s ns' = true ->
@@ -277,7 +288,7 @@ Proof.
   - now apply ok_snoc.
 Qed.
 
-Lemma reading_satisfied w G s : satisfies_marks sig kit w G s (given sig (reading w G s)) = true.
+Lemma reading_satisfied w G s : satisfies_marks sig kit w G s (given (reading w G s)) = true.
 Proof.
   unfold satisfies_marks. apply forallb_forall. intros [i tag] present.
   cbn [reading given] in present. apply in_flat_map in present as (j & range & present).
@@ -294,13 +305,14 @@ Qed.
 
 (* A term read where its variables are s has the marks of its instance. *)
 Theorem judge_factors w G P s q A :
-  scoped_sub (size sig w) (values sig w) -> scoped_sub (room w) s -> len P = sub_len K s ->
+  scoped_sub (size w) (values w) -> scoped_sub (room w) s -> len P = sub_len K s ->
   oksub w G s P [] -> oktm (reading w G s) P q A ->
+  evidence_moves sig kit kit (reading w G s) w P G s -> evidence_returns w (reading w G s) (reading w G s) G P s ->
   observe (reading w G s) P q = observe w G (subst_tm K q s).
 Proof.
-  intros good sc fits ds dq. apply verdict_antisym.
-  - apply (judge_subst sig kit stable (reading w G s) w P G s (reading_carries w G s good sc)
-      (ok_sub_remark w G s P [] _ ds (reading_satisfied w G s)) q A dq).
+  intros good sc fits ds dq moves returns. apply verdict_antisym.
+  - apply (judge_subst sig kit kit grows stable (reading w G s) w P G s (reading_carries w G s good sc)
+      (ok_sub_remark w G s P [] _ ds (reading_satisfied w G s)) moves q A dq).
   - eapply (judge_back w (reading w G s) G P s (reading w G s)); try reflexivity; try exact dq; try assumption.
     intros i bound. now apply reading_marked.
 Qed.
@@ -310,15 +322,21 @@ Qed.
    (abstract_instance). Its marks are those of the pattern, read where each
    parameter has the marks of its ambient subterm. *)
 Corollary body_factors w G P (n c m : nat) (args : nat -> Tm K) t A :
-  scoped_sub (size sig w) (values sig w) -> scoped_sub (room w) (inst n c m args) ->
+  scoped_sub (size w) (values w) -> scoped_sub (room w) (inst n c m args) ->
   len P = c + m -> scoped_tm (n + m) t -> agrees args 0 (ambient n t) -> length (ambient n t) <= c ->
   oksub w G (inst n c m args) P [] ->
   oktm (reading w G (inst n c m args)) P (fst (pat n c t 0)) A ->
+  evidence_moves sig kit kit (reading w G (inst n c m args)) w P G (inst n c m args) ->
+  evidence_returns w (reading w G (inst n c m args)) (reading w G (inst n c m args)) G P (inst n c m args) ->
   observe w G t = observe (reading w G (inst n c m args)) P (fst (pat n c t 0)).
 Proof.
-  intros good sc fits st ag few ds dq.
+  intros good sc fits st ag few ds dq moves returns.
   rewrite (judge_factors w G P (inst n c m args) _ A good sc) by (try assumption; unfold inst; now rewrite table_len).
   now rewrite (proj1 (proj2 (abstract_instance n c m args)) t 0 st ag ltac:(lia)).
 Qed.
+
+(* Without evidence both assumptions about evidence hold: plain_moves and this. *)
+Lemma plain_returns w w' w0 G P s : evidence kit = no_evidence -> evidence_returns w w' w0 G P s.
+Proof. intros none t A _. rewrite none. apply verdict_no_marks. Qed.
 
 End Reading.

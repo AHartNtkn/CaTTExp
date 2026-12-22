@@ -1,0 +1,42 @@
+-- Vignette 46. The evidence layer (spec §3.7, ledger S85; notes/kernel-checker.md
+-- K28). In Γ₁ = (x : a → b)(y : b → a)(l : y ; x ⇛ 1)^inv(r : x ; y ⇛ 1)^inv,
+-- x is invertible in every model but not derivably inv (`inv` is not
+-- saturated, §3.7). Evidence makes it usable: by(x; intro(y; y; l; r; bang;
+-- bang)) is x with checked inv-intro evidence. Its type is x's, it is inv,
+-- and types never mention evidence (a head's type is instantiated at its
+-- arguments with evidence removed). (DES) at inv-intro evidence gives the
+-- components themselves; can(…) upgrades arguments of a coherence by
+-- evidence and feeds them to (OP-inv); dinv/dlam/drho mark the data.
+import "prelude.ktt"
+
+fail "x is not inv by the judgment" (a b : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b))^inv (r : comp(x, y) -> id(a))^inv
+  : b -> a := inv_l(x)
+check "inv-intro evidence: linv(e) is s" (a b : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b))^inv (r : comp(x, y) -> id(a))^inv
+  : b -> a := inv_l(by(x; intro(y; y; l; r; bang; bang)))
+check "λ(e) is l" (a b : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b))^inv (r : comp(x, y) -> id(a))^inv
+  : comp(y, x) -> id(b) := inv_lam(by(x; intro(y; y; l; r; bang; bang)))
+let useinv {a b : *} (f : a -> b)^inv : b -> a := inv_l(f)
+check "substitution into a marked variable" (a b : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b))^inv (r : comp(x, y) -> id(a))^inv
+  : b -> a := useinv(by(x; intro(y; y; l; r; bang; bang)))
+fail "the same substitution without evidence" (a b : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b))^inv (r : comp(x, y) -> id(a))^inv
+  : b -> a := useinv(x)
+coh twice (a b : *) (f : a -> b) (c : *) (g : b -> c) : a -> c
+check "can: an argument upgraded by evidence, fed to (OP-inv)" (a b c : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b))^inv (r : comp(x, y) -> id(a))^inv
+  (z : b -> c)^inv
+  : c -> a := inv_l(by(comp(x, z); can(bang, bang, intro(y; y; l; r; bang; bang), bang, bang)))
+fail "can needs the upgrade" (a b c : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b))^inv (r : comp(x, y) -> id(a))^inv
+  (z : b -> c)^inv
+  : c -> a := inv_l(by(comp(x, z); can(bang, bang, bang, bang, bang)))
+check "a type mentions the plain term" (a b : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b))^inv (r : comp(x, y) -> id(a))^inv
+  : comp(x, y) -> comp(x, y) := id2(comp(by(x; intro(y; y; l; r; bang; bang)), y))
+check "dinv: linv(e) is inv" (a b : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b))^inv (r : comp(x, y) -> id(a))^inv
+  : a -> b := inv_l(by(y; dinv(x; intro(y; y; l; r; bang; bang))))
+fail "dinv names the datum" (a b : *) (x : a -> b) (y y2 : b -> a) (l : comp(y, x) -> id(b))^inv (r : comp(x, y) -> id(a))^inv
+  : a -> b := inv_l(by(y2; dinv(x; intro(y; y; l; r; bang; bang))))
+fail "inv-intro checks l's type" (a b : *) (x : a -> b) (y : b -> a) (l : comp(x, y) -> id(a))^inv (r : comp(x, y) -> id(a))^inv
+  : b -> a := inv_l(by(x; intro(y; y; l; r; bang; bang)))
+fail "inv-intro needs l inv" (a b : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b)) (r : comp(x, y) -> id(a))^inv
+  : b -> a := inv_l(by(x; intro(y; y; l; r; bang; bang)))
+check "nested: l inv by its own evidence" (a b : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b)) (m : id(b) -> comp(y, x))
+  (lm : vcomp(l, m) -> id2(comp(y, x)))^inv (ml : vcomp(m, l) -> id2(id(b)))^inv (r : comp(x, y) -> id(a))^inv
+  : b -> a := inv_l(by(x; intro(y; y; l; r; intro(m; m; ml; lm; bang; bang); bang)))

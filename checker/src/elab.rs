@@ -548,6 +548,53 @@ impl Elab {
         Ok(m)
     }
 
+    /// The evidence node for t from an evidence expression (S85).
+    fn ev_expr(&mut self, t: TmId, e: &Expr) -> R<TmId> {
+        let mk = |me: &mut Self, k: EvK, a: Vec<TmId>| me.ck.st.tm(Tm::Ev(t, k, a));
+        match e {
+            Expr::Id(n, _) if n == "bang" => Ok(mk(self, EvK::Bang, vec![])),
+            Expr::App(n, g, _) if n == "intro" => {
+                if g.len() != 6 || g.iter().any(|x| x.len() != 1) {
+                    return Err("intro(s; s′; l; r; e_l; e_r)".into());
+                }
+                let s = self.expr(&g[0][0])?;
+                let s2 = self.expr(&g[1][0])?;
+                let l = self.expr(&g[2][0])?;
+                let r = self.expr(&g[3][0])?;
+                let el = self.ev_expr(l, &g[4][0])?;
+                let er = self.ev_expr(r, &g[5][0])?;
+                Ok(mk(self, EvK::Intro, vec![s, s2, el, er]))
+            }
+            Expr::App(n, g, _) if n == "can" => {
+                let Tm::Coh(_, args) = self.ck.st.tmd(t).clone() else {
+                    return Err("can(…) is evidence for a coherence application".into());
+                };
+                let es: Vec<&Expr> = g.iter().flatten().collect();
+                if es.len() != args.len() {
+                    return Err(format!("can(…) takes one evidence per argument ({}), bang for none", args.len()));
+                }
+                let mut a = vec![];
+                for (i, x) in es.iter().enumerate() {
+                    a.push(match x {
+                        Expr::Id(n, _) if n == "bang" => args[i],
+                        _ => self.ev_expr(args[i], x)?,
+                    });
+                }
+                Ok(mk(self, EvK::Can, a))
+            }
+            Expr::App(n, g, _) if n == "dinv" || n == "dlam" || n == "drho" => {
+                if g.len() != 2 || g.iter().any(|x| x.len() != 1) {
+                    return Err(format!("{}(x; e)", n));
+                }
+                let x = self.expr(&g[0][0])?;
+                let ex = self.ev_expr(x, &g[1][0])?;
+                let k = match n.as_str() { "dinv" => EvK::DInv, "dlam" => EvK::DLam, _ => EvK::DRho };
+                Ok(mk(self, k, vec![ex]))
+            }
+            _ => Err("evidence: bang, intro(…), can(…), dinv(x; e), dlam(x; e), drho(x; e) (rel and clock are not in this slice)".into()),
+        }
+    }
+
     /// `under` for one expression with an expected type over the generic
     /// variables.
     fn under_want(&mut self, b: BrepId, e: &Expr, want: TyId) -> R<TmId> {
@@ -681,7 +728,28 @@ impl Elab {
                     "inv_lam" => DesKind::Lam,
                     _ => DesKind::Rho,
                 };
+                // (DES) at inv-intro evidence: the data are its components
+                // (spec §3.7: linv(e) := s, rinv(e) := s′, λ(e) := l, ρ(e) := r)
+                if let Tm::Ev(_, EvK::Intro, p) = self.ck.st.tmd(x).clone() {
+                    // the kernel checks the evidence before its data are used
+                    self.ck.infer(x)?;
+                    let sub = |me: &Self, y: TmId| match me.ck.st.tmd(y) { Tm::Ev(z, _, _) => *z, _ => y };
+                    return Ok(match k {
+                        DesKind::L => p[0],
+                        DesKind::R => p[1],
+                        DesKind::Lam => sub(self, p[2]),
+                        DesKind::Rho => sub(self, p[3]),
+                    });
+                }
                 return Ok(self.ck.st.tm(Tm::Des(k, x)));
+            }
+            // evidence (spec §3.7, S85): by(t; e), e ::= bang | intro(s; s′; l; r;
+            // e_l; e_r) | can(e₁, …, e_n) (bang for an argument left as is) |
+            // dinv(x; e) | dlam(x; e) | drho(x; e)
+            "by" => {
+                one(g, 2)?;
+                let t = self.expr(&g[0][0])?;
+                return self.ev_expr(t, &g[1][0]);
             }
             // chapter 8 (multimaps)
             "tensor" | "lres" | "rres" | "mpair" | "evl" | "evr" | "tt" => {

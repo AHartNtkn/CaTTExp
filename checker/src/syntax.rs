@@ -203,6 +203,16 @@ pub enum Cmp {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum EvK {
+    Bang,
+    Intro,
+    Can,
+    DInv,
+    DLam,
+    DRho,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum DesKind {
     L,
     R,
@@ -237,6 +247,15 @@ pub enum Tm {
     Cone(BrepId, bool, Vec<TmId>, Vec<TmId>, TmId, Vec<TmId>),
     /// Λ on 2-cells. Mu: [γ] under the binder. Lim: c ++ c' ++ m.
     LamC(BrepId, TmId, Vec<TmId>),
+    /// Evidence (spec §3.7, ledger S85): Ev(t, k, a) is t, with evidence
+    /// that t is inv. Its type is t's; it is inv. The evidence's parts are
+    /// terms: Bang []; Intro [s, s′, Ev(l, e_l), Ev(r, e_r)] (inv-intro,
+    /// l : s ; t ⇛ 1, r : t ; s′ ⇛ 1); Can [a_i or Ev(a_i, e_i)] for t a
+    /// coherence application with arguments a_i (arguments upgraded by
+    /// evidence, fed to §3.3); DInv/DLam/DRho [Ev(x, e)] for t = linv(e) or
+    /// rinv(e), λ(e), ρ(e) of the evidenced cell x. Types never contain Ev:
+    /// a substitution into a head's type uses its arguments with Ev removed.
+    Ev(TmId, EvK, Vec<TmId>),
     /// Λ on 2-cells with arbitrary ends (S83, spec §9.3): (b, u, u′, m) for
     /// parallel maps u, u′ : W → B. Lim: one component per diagram entry
     /// (m_j : u;π_j ⇒ u′;π_j at an object, the 3-cell
@@ -351,6 +370,10 @@ pub struct Store {
     pub head_names: HashMap<HeadId, String>,
     /// opaque definitions, in order (an entry mentions only earlier ones)
     pub opqs: Vec<OpqDef>,
+    /// map_tm removes Ev nodes (strip_ev)
+    pub strip_ev: bool,
+    /// some evidence node exists (else strip_ev is the identity)
+    pub any_ev: bool,
 }
 
 impl Store {
@@ -370,6 +393,8 @@ impl Store {
             brep_names: HashMap::new(),
             head_names: HashMap::new(),
             opqs: vec![],
+            strip_ev: false,
+            any_ev: false,
         }
     }
     /// Record a naming of a closed context (the first one is for display).
@@ -380,7 +405,22 @@ impl Store {
             al.push(names);
         }
     }
+    /// t with every evidence node replaced by its subject (S85): the form
+    /// of a term that a type may mention.
+    pub fn strip_ev(&mut self, t: TmId) -> TmId {
+        if !self.any_ev {
+            return t;
+        }
+        let mut memo = HashMap::new();
+        self.strip_ev = true;
+        let r = self.map_tm(t, 0, &mut |_, _, _| None, &mut memo);
+        self.strip_ev = false;
+        r
+    }
     pub fn tm(&mut self, t: Tm) -> TmId {
+        if matches!(t, Tm::Ev(..)) {
+            self.any_ev = true;
+        }
         self.tms.intern(t)
     }
     pub fn ty(&mut self, t: Ty) -> TyId {
@@ -472,6 +512,15 @@ impl Store {
             Tm::Des(k, x) => {
                 let x2 = self.map_tm(*x, depth, f, memo);
                 self.tm(Tm::Des(*k, x2))
+            }
+            Tm::Ev(x, k, a) => {
+                let x2 = self.map_tm(*x, depth, f, memo);
+                if self.strip_ev {
+                    x2
+                } else {
+                    let a2 = self.map_vec(a, depth, f, memo);
+                    self.tm(Tm::Ev(x2, *k, a2))
+                }
             }
             Tm::Obj(b) => {
                 let b2 = self.map_brep(*b, depth, f, memo);

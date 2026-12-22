@@ -76,6 +76,11 @@ impl Checker {
             n @ (Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) | Tm::Obj(_) | Tm::Cm(..)) => (n, vec![]),
             Tm::Coh(h, s) => (Tm::Coh(h, z(&s)), s),
             Tm::Des(k, x) => (Tm::Des(k, SK), vec![x]),
+            Tm::Ev(x, k, a) => {
+                let mut ch = vec![x];
+                ch.extend(a.iter().copied());
+                (Tm::Ev(SK, k, z(&a)), ch)
+            }
             Tm::Pi(b, m, g) => (Tm::Pi(b, z(&m), g), m),
             Tm::Lam(b, w, c) => {
                 let mut ch = vec![w];

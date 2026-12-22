@@ -512,6 +512,11 @@ impl Checker {
                     }
                 }
             }
+            Tm::Ev(x, k, _) => {
+                out.push_str("by(");
+                self.pp_into(*x, out, depth + 1);
+                out.push_str(&format!("; {:?})", k).to_lowercase());
+            }
             Tm::Var(v) => out.push_str(&self.st.vars[*v as usize].name),
             Tm::Lvl(i) => out.push_str(&format!("#{}", i)),
             Tm::BVar(d, j) => out.push_str(&format!("^{}.{}", d, j)),
@@ -1504,8 +1509,9 @@ impl Checker {
             return Err(format!("substitution has {} terms, context has {} entries", sig.len(), es.len()));
         }
         let names = self.st.ctx_names.get(&c).cloned().unwrap_or_default();
+        let ssig: Vec<TmId> = sig.iter().map(|&x| self.st.strip_ev(x)).collect();
         for (i, e) in es.iter().enumerate() {
-            let exp = self.st.inst_ty(e.ty, sig);
+            let exp = self.st.inst_ty(e.ty, &ssig);
             let got = self.infer(sig[i])?;
             let nm = names.get(i).cloned().unwrap_or(format!("#{}", i));
             if got != exp {
@@ -1567,8 +1573,10 @@ impl Checker {
                 self.check_head(h)?;
                 let hd = self.st.heads.get(h).clone();
                 self.check_sub(hd.ctx, &sig, true)?;
-                Ok(self.st.inst_ty(hd.ty, &sig))
+                let ss: Vec<TmId> = sig.iter().map(|&x| self.st.strip_ev(x)).collect();
+                Ok(self.st.inst_ty(hd.ty, &ss))
             }
+            Tm::Ev(x, k, a) => self.check_ev(x, k, &a),
             Tm::Beta(_, true, ..) | Tm::BetaC(_, true, ..) | Tm::BetaCL(_, true, ..) | Tm::Cone(_, true, ..) => {
                 Err("the primitive inverses β⁻, cone⁻ are not kernel rules (S83): use (DES)'s inv_l".into())
             }
@@ -1607,7 +1615,8 @@ impl Checker {
             Tm::Opq(o, sig) => {
                 let d = self.st.opqs[o as usize].clone();
                 self.check_sub(d.ctx, &sig, true)?;
-                Ok(self.st.inst_ty(d.ty, &sig))
+                let ss: Vec<TmId> = sig.iter().map(|&x| self.st.strip_ev(x)).collect();
+                Ok(self.st.inst_ty(d.ty, &ss))
             }
             Tm::Pi(b, m, g) => {
                 self.check_brep(b)?;
@@ -2227,6 +2236,106 @@ impl Checker {
     }
 
     /// Open a 2-cell body over a Mu and return its two ends, closed.
+    /// The subject of an evidence node.
+    fn ev_subject(&self, t: TmId) -> Option<TmId> {
+        match self.st.tmd(t) {
+            Tm::Ev(x, _, _) => Some(*x),
+            _ => None,
+        }
+    }
+
+    /// Γ ⊢ t inv by e (spec §3.7), structurally. Returns t's type.
+    fn check_ev(&mut self, t: TmId, k: EvK, a: &[TmId]) -> R<TyId> {
+        let ty = self.infer(t)?;
+        let need = |n: usize, w: &str| -> R<()> {
+            if a.len() != n { Err(format!("evidence {}: {} parts expected", w, n)) } else { Ok(()) }
+        };
+        match k {
+            EvK::Bang => {
+                need(0, "!")?;
+                if !self.has_mark(t, MK::Inv)? {
+                    return Err(format!("evidence !: {} is not inv by the judgment", self.pp(t)));
+                }
+            }
+            EvK::Intro => {
+                need(4, "inv(…)")?;
+                let (b, u, v) = self.arr_parts(ty, "inv-intro's cell")?;
+                let back = self.st.arr(b, v, u);
+                for (x, w) in [(a[0], "s"), (a[1], "s′")] {
+                    if self.infer(x)? != back {
+                        return Err(format!("inv-intro: {} = {} must have type {}", w, self.pp(x), self.pp_ty(back)));
+                    }
+                }
+                let (Some(l), Some(r)) = (self.ev_subject(a[2]), self.ev_subject(a[3])) else {
+                    return Err("inv-intro: l and r come with their evidence".into());
+                };
+                self.infer(a[2])?;
+                self.infer(a[3])?;
+                let st = self.comp(a[0], t)?;
+                let iv = self.id(v)?;
+                let tst = self.infer(st)?;
+                let wl = self.st.arr(tst, st, iv);
+                if self.infer(l)? != wl {
+                    return Err(format!("inv-intro: l must have type {}", self.pp_ty(wl)));
+                }
+                let ts = self.comp(t, a[1])?;
+                let iu = self.id(u)?;
+                let tts = self.infer(ts)?;
+                let wr = self.st.arr(tts, ts, iu);
+                if self.infer(r)? != wr {
+                    return Err(format!("inv-intro: r must have type {}", self.pp_ty(wr)));
+                }
+            }
+            EvK::Can => {
+                let Tm::Coh(h, args) = self.st.tmd(t).clone() else {
+                    return Err("evidence can(…) is for a coherence application".into());
+                };
+                need(args.len(), "can(…)")?;
+                for (i, &x) in a.iter().enumerate() {
+                    if x != args[i] && self.ev_subject(x) != Some(args[i]) {
+                        return Err(format!("can(…): part {} is neither the argument nor evidence for it", i));
+                    }
+                    self.infer(x)?;
+                }
+                let up = self.st.tm(Tm::Coh(h, a.to_vec()));
+                if self.infer(up)? != ty {
+                    return Err("internal: can(…) changed the type".into());
+                }
+                if !self.has_mark(up, MK::Inv)? {
+                    return Err(format!("evidence can(…): {} is not inv with the upgraded arguments", self.pp(t)));
+                }
+            }
+            EvK::DInv | EvK::DLam | EvK::DRho => {
+                need(1, "dinv/dλ/dρ")?;
+                let x = a[0];
+                if self.ev_subject(x).is_none() {
+                    return Err("dinv/dλ/dρ take an evidenced cell".into());
+                }
+                self.infer(x)?;
+                let mut ok: Vec<TmId> = vec![];
+                if let Tm::Ev(_, EvK::Intro, p) = self.st.tmd(x).clone() {
+                    match k {
+                        EvK::DInv => ok.extend([p[0], p[1]]),
+                        EvK::DLam => ok.extend(self.ev_subject(p[2])),
+                        _ => ok.extend(self.ev_subject(p[3])),
+                    }
+                }
+                let ks: &[DesKind] = match k {
+                    EvK::DInv => &[DesKind::L, DesKind::R],
+                    EvK::DLam => &[DesKind::Lam],
+                    _ => &[DesKind::Rho],
+                };
+                for &d in ks {
+                    ok.push(self.st.tm(Tm::Des(d, x)));
+                }
+                if !ok.contains(&t) {
+                    return Err(format!("dinv/dλ/dρ: {} is not the inverse datum of the evidenced cell", self.pp(t)));
+                }
+            }
+        }
+        Ok(ty)
+    }
+
     /// κ_u,g : u;π_b ⇒ (u;π_a);θ_g, u's cone component at an arrow entry g.
     fn cone_at_arrow(&mut self, b: BrepId, u: TmId, g: u32, xi: u32, th: TmId) -> R<TmId> {
         let pg = self.st.tm(Tm::Pi(b, vec![], g));
@@ -3974,6 +4083,8 @@ impl Checker {
                 }
             }
             Tm::Des(_, _) => true, // (DES-inv)
+            // evidence (spec §3.7): checked when the node is typed
+            Tm::Ev(..) => true,
             // (opq-mark): the marks stored when the definition was made opaque
             Tm::Opq(o, _) => self.st.opqs[o as usize].inv,
             Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks

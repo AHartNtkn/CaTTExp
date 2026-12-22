@@ -66,6 +66,10 @@ pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
             }
         }
         Tm::Des(_, x) => out.push(*x),
+        Tm::Ev(x, _, a) => {
+            out.push(*x);
+            out.extend(a.iter().copied());
+        }
         Tm::Obj(b) => brep(*b, out, tys),
         Tm::Pi(b, m, _) => {
             brep(*b, out, tys);

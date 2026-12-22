@@ -713,6 +713,7 @@ impl KExport {
                 let s = self.sub(ck, cx, &args, sh, loc)?;
                 Ok(format!("(coh {n}-Θ {n}-A {s})"))
             }
+            Tm::Ev(..) => Err("evidence (S85: no evidence layer in CaTTExp.Kernel yet)".into()),
             Tm::Des(k, x) => {
                 if ck.st.has_dangling_bvar(x) {
                     return Err("a destructor under a binder (its type is not computed here)".into());

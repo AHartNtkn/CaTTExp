@@ -190,7 +190,7 @@ Core(Y) := lim( Y --η--> (Y ⊗ I)/I <--j-- I\ᵐ(Y ⊗ I) ),     ι := pr₁ :
 ```
 It is the **all-marked** limit over the cospan, the pullback of §6.5. With the unmarked limit, the lax pullback, it is not the core. η is the unit of the cylinder. j is the comparison from the marked residual to the cotensor, built from the marked evaluation e^m by the (×-out) cut, the swap and κ (`notes/groupoid-core.md` §1.6, "Auxiliary terms"). No primitive rule mentions Core.
 
-**Derived rules.** Each is a derivation from limits, chapter 8's rows (×-out) and marked evaluation, the mix evidence (closure, `conj`), the target clause, DESC₀, DESC₁ and (FIB-tr). None uses (EQ-pt), (INV-pt), FULL or an object mark defined from Core.
+**Derived rules.** Each is a derivation from limits, chapter 8's rows (×-out) and marked evaluation, (MIX-intro), the mix evidence (closure, `conj`), the target clause, (S-conj), (LIFT-inv), DESC₀, DESC₁ with DJ-cocart_L, and (FIB-tr) (`notes/collage-rule.md` §8.4). None uses (EQ-pt), (INV-pt), FULL or an object mark defined from Core.
 ```
 (CORE-uni)   h : W → Y,   Γ, X : ⋆, α : a generic 1-cell of 𝒦(X, W) ⊢ (h ∘ α) inv   (bare or by evidence)
              ⟹  ⟨h⟩ : W → Core(Y),   ε_h : ι ∘ ⟨h⟩ ⇒ h,  inv

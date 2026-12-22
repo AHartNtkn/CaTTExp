@@ -524,7 +524,8 @@ Here C_jX := [⟦Dʲ⟧, X], and d_X is the degeneracy (chapter 3, §3.2). `⋆^
 - *Base parts.* They are trivial on an unbased sort, since C_j⊤ = ⊤. Over a base carrying the mark, d♭ := s_B and β♭ := ε_B.
 - *μΔ's datum.* (O-init) is (GRPD-intro) at μΔ. Its premise is that a generic level-k cell α of 𝒦(Y, μΔ) is `inv`. π_{X,Δ} ∘ α is `inv` by the use rule read from the entries. Its horn-form Λ is `inv` by (LAM-inv), its comparison by the head-mark clause, and Lemma C finishes (`notes/grpd-datum.md` §7.1.1 (v) with the level-k use rule).
 - *Proposition B.1.* It runs with these entries. The legs are strong at s by Lemma R and cotensor functoriality, and at ε because κ is natural in the object (`notes/grpd-k-cotensor.md` §5). The models of Δ with the datum are the models with carrier in Cat_{k−1}, because the datum is a property. So μΔ is the initial model among those.
-- *Status:* argued, and independently checked (`notes/reviews/grpd-k-cotensor-check-2026-12-22.md`, fixes applied).
+- *Status:* argued, and independently checked (`notes/reviews/grpd-k-cotensor-check-2026-12-22.md`, fixes applied), except Lemma D item 3 (legs strong at ε), which Proposition B.1 uses and which is a sketch.
+- *The one primitive use left.* With this and the low-cell datum below, the object marks have no primitive use left except `grpd_k` on a sort or a unary operation over a base, read relative to the base under **Marks** above. Its finite datum (`notes/grpd-datum.md` §7.1.4) is not adopted, because its use rule above level k is not derived.
 
 **The low-cell datum (ledger S82, S90).** For a finite p, `linv_p` on a sort X with p_X : X → B is notation for p − 1 pairs of entries, one for each d with 1 ≤ d < p. They are over the full sub-object V_d of invertible d-cells (chapter 3, §3.2):
 ```

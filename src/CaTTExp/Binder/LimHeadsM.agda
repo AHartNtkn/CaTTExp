@@ -7,9 +7,10 @@
 -- a list ms of diagram entries, each a cell (an `arr` entry of Γ),
 -- read as marked inv:
 --
---   * the argument telescope is Γ with [minv] on each entry in ms, so
---     an instance must certify the diagram arrow it substitutes there
---     as inv (the kernel's mark premise on arguments, TypingWith ,-a);
+--   * the argument telescope is Γ itself, unmarked: the marks choose
+--     which cone cells are pseudo (spec §6.1, §6.5), they do not ask
+--     the instance's arrows to be inv, so the comma and the pseudo
+--     pullback of arbitrary arrows are formed;
 --   * the cone has the same shape as the lax one (one leg per diagram
 --     entry, LimConstruction over the given shape), and the leg over a
 --     marked entry is judged inv (`legMarks`, read by the mark judgment
@@ -93,13 +94,8 @@ module LimMConstruction (K : Set) (shape : P.Ctx → Maybe P.Ctx) where
   open Syn K LimMF
   open PureEmb K LimMF
 
-  -- Γ's embedding with [minv] on the entries in ms.
-  markAt : List Nat → Ctx → Ctx
-  markAt ms ε             = ε
-  markAt ms (Γ ▸[ m ] A)  = markAt ms Γ ▸[ (if elem (len Γ) ms then minv ∷ m else m) ] A
-
   hctx : LimMF → Nat → Ctx
-  hctx h _ = markAt (marksM h) (peCtx (baseM h))
+  hctx h _ = peCtx (baseM h)
 
   hty : LimMF → Nat → Ty
   hty (limMF Γ ms) y = LimConstruction.hty K LimMF (injM ms) shape (limF Γ) y

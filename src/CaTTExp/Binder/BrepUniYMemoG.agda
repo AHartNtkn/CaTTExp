@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- Memo fields for CaTTExp.Binder.BrepUniYGenG (any base): values read off inferred
 -- types (boundaries of BrepCoh cells), computed once by
--- BrepUniYGen.memo and passed back in as a module parameter, so the
+-- BrepUniYGenG.memo and passed back in as a module parameter, so the
 -- compiled construction does not re-infer them at every use. They only
 -- supply boundaries for the chain bookkeeping; the cell itself is
 -- checked as a whole (CaTTExp.Binder.BrepUniYExamples).

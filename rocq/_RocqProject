@@ -89,6 +89,7 @@ Naturality/Glue.v
 Naturality/Cylinder.v
 Naturality/DimOne.v
 Naturality/GlueTest.v
+Naturality/Lid.v
 Naturality/DimOneTest.v
 Kernel/BrepExamples.v
 Kernel/HookExamples.v

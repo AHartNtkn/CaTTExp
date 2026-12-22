@@ -69,7 +69,7 @@
 
 ## 5. The follow-up prompts
 
-Changes requested before sending, all made: H0 limited to the bare kernel, with destructors in the signature; the dimension lemma limited to signatures without binders; ρ defined by recursion along the signature; item 7 of the gray-kernel prompt marked as not independently checked (PR 1181). This PR adds two more: item 6 of the heads prompt says that "head" there excludes destructors, and the gray-kernel prompt records round 1, Response 11 (raw-parallel conservativity at iterated suspensions of 2-computads) as known but not independently checked. No question changes.
+Changes requested before sending, all made: H0 limited to the bare kernel, with destructors in the signature; the dimension lemma limited to signatures without binders; ρ defined by recursion along the signature; item 7 of the gray-kernel prompt marked as not independently checked (PR 1181). This PR adds three more: item 5 of the heads prompt says that the literal case needs conservativity with marks and destructors, not only bare H0; item 6 of the heads prompt says that "head" there excludes destructors, and the gray-kernel prompt records round 1, Response 11 (raw-parallel conservativity at iterated suspensions of 2-computads) as known but not independently checked. No question changes.
 
 ## 6. Open items
 

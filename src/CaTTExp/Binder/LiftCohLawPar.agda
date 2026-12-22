@@ -16,7 +16,9 @@
 --
 -- CylInv's lawCyl gives c↓ ; c↑ ⇛ id. This connects CylInv to the
 -- translation's coh clause on one instance, openly; `checks` are
--- evaluated by tools/agda-run/LiftCohLawRun.agda. The closed form (two
+-- evaluated by tools/agda-run/LiftCohLawRun.agda. The other law,
+-- c↑ ; c↓ ⇛ id, is `checksR` below, through Binder/CylInvR with edge
+-- laws LAWθ and β's other law. The closed form (two
 -- closures) waits on step B like the other clauses.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude

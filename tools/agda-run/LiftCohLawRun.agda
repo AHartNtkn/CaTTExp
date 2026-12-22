@@ -9,7 +9,7 @@
 --   agda +RTS -M8G -RTS --compile --compile-dir=/tmp/cattexp-run LiftCohLawRun.agda
 --   LC_ALL=C.UTF-8 /tmp/cattexp-run/LiftCohLawRun
 --
--- Expected output: TTTTTFF TTFFF (the second group: the other law, via CylInvR)
+-- Expected output: TTTTTFFTTFFF (the last five: the other law, via CylInvR)
 ------------------------------------------------------------------------
 module LiftCohLawRun where
 open import CaTTExp.Prelude

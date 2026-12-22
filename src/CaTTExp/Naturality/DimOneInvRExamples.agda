@@ -41,8 +41,8 @@ _ : chkY 2 (◇ ◂ false ◂ false ◂ true ◂ false ◂ false) ∷
   ≡ true ∷ true ∷ true ∷ []
 _ = refl
 
--- A wrong law is rejected: the same 3-cell does not have the type of
--- the law with the two fillers in the other order.
+-- A wrong type is rejected: the same 3-cell does not have the law's type
+-- with its source and target exchanged (a weak check).
 wrongTy : Nat → Bool
 wrongTy k = hasTy invCtxR invKR (swapTy invTyR)
   where

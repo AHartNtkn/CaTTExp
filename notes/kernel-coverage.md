@@ -54,7 +54,7 @@
 | (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS) | `ms` Theorem M | property | row 4, row 48 for (INV⇒PS) at evidence | yes: PRs 1583, 1675, 1712 | none |
 | (OBJ-k) at the last gap, (OBJ-seg) | `ms` §4.3 (the cotensor datum's meaning, no SUB); `grpd-k-cotensor.md` §4 | property | row 5 | yes: PR 1675, `rv/grpd-k-cotensor-check` | none (G7 closed) |
 | Object marks of each former; `linv_p`; entailments | S-row 21; `ks` §50; `ms` §4.3 | property | rows 25–27, 46 | yes: PRs 1669, 1675, 1677, 1738 | none (G7 closed) |
-| `trunc n` as a telescope; (TRUNC-intro) | `ks` §13 | `TR` §4.10 | row 44 | part: row 44 and Lemma Tr yes, `ks` §13 "check pending" | G11 |
+| `trunc n` as a telescope; (TRUNC-intro) | `ks` §13 | `TR` §4.10 | row 44 | yes: row 44, Lemma Tr, `ks` §13 (`rv/kernel-soundness-13-check`) | none |
 | Evidence inv, can, clock, rel, dinv, dλ, dρ | `ms` Theorem M; `ks` §§39.2, 40.2 | `TR` §4.10 ("evidence forms") | rows 8–11 | yes: PRs 1579, 1583, 1677, `rv/kernel-soundness-40-check` | none |
 | Evidence intro, conj, cut for gap marks | `ms` §4.6 | `TR` §4.11, `ks` §52 item 5 | row 13 | yes: `rv/mix-evidence`, `rv/kernel-soundness-51-52-check` (R3, wording) | none |
 | (S-mark), (S-proj), (S-intro), (S-sub) | `mark-schemes.md` Thm 9.5 | `TR` §4.10 | row 14 | yes: PRs 1675, 1725 | none |
@@ -105,7 +105,7 @@ Chapter 5 has no rules of its own. Its algorithms produce derivations.
 
 ## 2. Gaps
 
-*Taken 2026-12-22 by "Prove the whole kernel sound":* G5 → `kernel-soundness.md` §51 (Theorem K for the kernel on main, with assumptions A1–A5); G3 gluing side → §52; G2 → row 54 for (PROP), rows 6, 14, 33 updated; G1 → §46.3 step 2, `mark-schemes.md` item 8, `theorem-r-proof.md` P10a; §3's rows deleted or reduced; §4's withdrawn citation in §40.1 fixed. G8: closed by PR 2409 with S1–S3 applied (spec §3.9 parameter condition, kernel sheet, `mark-schemes.md` §9.5 setting and item 6′, `ks` §§39.4, 45, 51). G11: read in `reviews/g11-small-steps-reading-2026-12-22.md` (items 1, 3–5 hold; §13 rewritten, its reading owed; (T-graph)/(T-loc) already had a reading).
+*Taken 2026-12-22 by "Prove the whole kernel sound":* G5 → `kernel-soundness.md` §51 (Theorem K for the kernel on main, with assumptions A1–A5); G3 gluing side → §52; G2 → row 54 for (PROP), rows 6, 14, 33 updated; G1 → §46.3 step 2, `mark-schemes.md` item 8, `theorem-r-proof.md` P10a; §3's rows deleted or reduced; §4's withdrawn citation in §40.1 fixed. G8: closed by PR 2409 with S1–S3 applied (spec §3.9 parameter condition, kernel sheet, `mark-schemes.md` §9.5 setting and item 6′, `ks` §§39.4, 45, 51). G11: read in `reviews/g11-small-steps-reading-2026-12-22.md` (items 1, 3–5 hold; §13 rewritten and read, `rv/kernel-soundness-13-check`; (T-graph)/(T-loc) already had a reading).
 
 No gap below is a known unsoundness. Ordered by weight.
 

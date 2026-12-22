@@ -640,6 +640,14 @@ So the only places are opaque definitions and neutral eliminations of user schem
 - *Literal comparison* is what the user sees now: strictness stops at opaque arguments and at neutral instances. Four rounds were spent on its edges.
 - *Unfolding plus (S-∀-nat)* gives the user strictness everywhere. The proof then needs only actions (item 6, now including (S-∀-nat)), (FU), (B′) and the remaining cases of (G).
 
+*Independent check* (`reviews/faithfulness-modulo-unfolding-check-2026-12-22.md`, PR 2149): the design is right, under four conditions, which are adopted.
+- **C1.** (S-∀-nat) is stated for invertible cylinders only, with (S-conj)'s scope of soundness. Along a lax change the R-structures need not be related. Add a canonicity list: at (S-coh′), certificates, conjugations, DES forms and Trunc fillers it reduces by a comparison cell. It is a new rule, not derivable now, since (S-∀) instances are syntactic.
+- **C2.** Gap marks and the bare object atom do not move along changes, so (opq-mark) exports of them, and arguments carrying them, need separate handling.
+- **C3.** Lemma names that the checkers read as clauses until they are built (trhom_C, trinit_Δ) are rigid heads. That is harmless where uniqueness is derivable. Otherwise unfold them or give them an action.
+- **C4.** The kernel has no user mark rules; certificates are derivations.
+- **New obligation (E-act):** the formers' actions along changes of evidence.
+- Every filed counterexample, from r1 through the fourth answer, is blocked or out of scope (its §3 table). The only opaque-free variant is a neutral instance inside a BREP body. (S-∀-nat) blocks it, so unfolding alone is not enough, but unfolding plus (S-∀-nat) is. "Accepted for every body" restates conservativity of the unfolded kernel and is not an extra fact.
+
 *Recommendation.* Adopt faithfulness modulo unfolding and (S-∀-nat). Remove rigidity, and with it the literal-comparison parts of (D). Keep (D) itself, since it costs nothing. State Q1 for the fixed kernel. Before any new request, attempt the remaining steps in-house.
 
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")

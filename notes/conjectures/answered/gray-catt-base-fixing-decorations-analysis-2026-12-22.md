@@ -400,5 +400,5 @@ The pairing argument (pair t with its extra lift, attach in increasing lower dim
 
 **Consequences** (carried into the notes on 2026-12-22):
 - In two-tier L, couni's coTr_n premise is derived syntax over INIT for every finite Γ and every n.
-- B23's L reading holds for every finite Γ, via the odd dual.
+- B23's L reading does **not** follow. The cone side, Cone((Dⁿ)° ⊗ Γ; c)[π], is not yet L-data. The thread "Verify coherence for homwise Steiner diagrams" found this (`notes/reviews/base-fixing-cylinder-lifting-2026-12-22.md` §6), and the response says the same in §5.
 - The definition of coTr_n(Γ; c) in L as a decoration is independent of the choice of heads up to base-fixing equivalence, by §3's last paragraph applied to two choices with the same atomic tables.

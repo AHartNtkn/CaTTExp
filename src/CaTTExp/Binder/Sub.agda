@@ -715,8 +715,10 @@ module SubConstruction (K B : Set)
   -- one premise, so y + 8 entries. (The component form has at least two
   -- premise entries; k > n with an empty tail has none.) These are
   -- (SUB-cons) (consCase) and k > n with tail inv; in both, β inv gives
-  -- ⟨β⟩ inv (notes/groupoid-core.md §2.2, Proposition H: (SUB-cons)'s
-  -- lift is invertible). The count reads only the telescope's length,
+  -- ⟨β⟩ inv: for (SUB-cons) by notes/groupoid-core.md §2.2,
+  -- Proposition H ((SUB-cons)'s lift is invertible); for k > n by
+  -- Proposition W (a) and ι mono (β⁻¹ and the inverse-law cells lie in
+  -- Sub, and their lifts are an inverse of ⟨β⟩). The count reads only the telescope's length,
   -- which substitution does not change (FormerStable).
   subFormerMarks : SKind → Nat → Ctx → List Mark
   subFormerMarks sSub   y Tel =

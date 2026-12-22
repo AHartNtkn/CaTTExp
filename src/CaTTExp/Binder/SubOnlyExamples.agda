@@ -432,7 +432,11 @@ _ : is-just (tyOf (cells2Ctx SubR ιR (minv ∷ [])) (intro2 2 TbR SubR))
   ∷ [] ≡ true ∷ false ∷ true ∷ []
 _ = refl
 
-_ : mark (cells2Ctx SubR ιR (minv ∷ [])) minv (intro2 2 TbR SubR) ≡ false
+-- and at k = 2: Core(L) (k > n, tail inv) is inv, Sub(L; [], [inv]; ∅)
+-- (component form) is not
+_ : is-just (tyOf (cells2Ctx CoreL ιC (minv ∷ [])) (intro2 0 TbC CoreL))
+  ∷ mark (cells2Ctx CoreL ιC (minv ∷ [])) minv (intro2 0 TbC CoreL)
+  ∷ mark (cells2Ctx SubR ιR (minv ∷ [])) minv (intro2 2 TbR SubR) ∷ [] ≡ true ∷ true ∷ false ∷ []
 _ = refl
 
 -- εC at k = 2 (Loc(L)) and its inv mark

@@ -1,0 +1,14 @@
+-- The all-identity tuple in C2 at a single arrow.
+coh one (x : *) : x -> x
+coh mul (x y : *) (f : x -> y) (z : *) (g : y -> z) : x -> z
+coh refl (x y : *) (f : x -> y) : f -> f
+coh square (x y : *) (f : x -> y) : mul(f,one(y)) -> mul(one(x),f)
+
+section Arrow (x y : *) (f : x -> y)
+check "identity has its own type" : f -> f := refl(f)
+fail "identity at f does not fill the square"
+  : mul(f,one(y)) -> mul(one(x),f) := refl(f)
+fail "identity on the first composite does not fill it"
+  : mul(f,one(y)) -> mul(one(x),f) := refl(mul(f,one(y)))
+check "comparison at the required boundary" : mul(f,one(y)) -> mul(one(x),f) := square(f)
+end Arrow

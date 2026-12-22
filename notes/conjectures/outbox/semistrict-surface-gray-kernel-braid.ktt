@@ -1,0 +1,76 @@
+-- Raw witness in one hom. Every composite in the term is binary.
+coh e (s t : *) (x : s -> t) : x -> x
+coh mul (s t : *) (x y : s -> t) (p : x -> y) (z : s -> t) (q : y -> z) : x -> z
+coh unit (s t : *) (x y : s -> t) (p : x -> y) : p -> p
+coh left (s t : *) (x y : s -> t) (p : x -> y) : mul(e(x),p) -> p
+coh right (s t : *) (x y : s -> t) (p : x -> y) : mul(p,e(y)) -> p
+coh back (s t : *) (x y : s -> t) (p : x -> y) : p -> mul(p,e(y))
+coh seq (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q) (r : x -> y) (b : q -> r) : p -> r
+coh wl (s t : *) (x y : s -> t) (p : x -> y) (z : s -> t) (q r : y -> z) (b : q -> r)
+  : mul(p,q) -> mul(p,r)
+coh wr (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q) (z : s -> t) (r : y -> z)
+  : mul(p,r) -> mul(q,r)
+coh refl4 (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q) : a -> a
+coh join (s t : *) (x y : s -> t) (p q : x -> y) (a b : p -> q) (m : a -> b) (c : p -> q) (n : b -> c) : a -> c
+coh pre (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q) (r : x -> y) (b c : q -> r) (m : b -> c)
+  : seq(a,b) -> seq(a,c)
+coh post (s t : *) (x y : s -> t) (p q : x -> y) (a b : p -> q) (m : a -> b) (r : x -> y) (c : q -> r)
+  : seq(a,c) -> seq(b,c)
+
+-- Both directions needed in the prefix and the return.
+coh assoc (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q) (r : x -> y) (b : q -> r) (u : x -> y) (c : r -> u)
+  : seq(seq(a,b),c) -> seq(a,seq(b,c))
+coh assoc' (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q) (r : x -> y) (b : q -> r) (u : x -> y) (c : r -> u)
+  : seq(a,seq(b,c)) -> seq(seq(a,b),c)
+coh start (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q)
+  : a -> seq(unit(p),a)
+coh start' (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q)
+  : seq(unit(p),a) -> a
+coh cancel (s t : *) (x : s -> t)
+  : unit(e(x)) -> seq(back(e(x)),right(e(x)))
+coh cancel' (s t : *) (x : s -> t)
+  : seq(back(e(x)),right(e(x))) -> unit(e(x))
+coh rl (s t : *) (x : s -> t)
+  : right(e(x)) -> left(e(x))
+coh rl' (s t : *) (x : s -> t)
+  : left(e(x)) -> right(e(x))
+coh natR (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q)
+  : seq(right(p),a) -> seq(wr(a,e(y)),right(q))
+coh natR' (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q)
+  : seq(wr(a,e(y)),right(q)) -> seq(right(p),a)
+coh natL (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q)
+  : seq(left(p),a) -> seq(wl(e(x),a),left(q))
+coh natL' (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q)
+  : seq(wl(e(x),a),left(q)) -> seq(left(p),a)
+coh exchange (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q) (z : s -> t) (r u : y -> z) (b : r -> u)
+  : seq(wr(a,r),wl(q,b)) -> seq(wl(p,b),wr(a,u))
+
+section Scalar (s t : *) (x : s -> t)
+let X (a : e(x) -> e(x)) := wr(a,e(x))
+let Y (b : e(x) -> e(x)) := wl(e(x),b)
+let move (b : e(x) -> e(x))
+  := join(join(post(rl(x),b),natL(b)),pre(Y(b),rl'(x)))
+let undo (b : e(x) -> e(x))
+  := join(join(pre(Y(b),rl(x)),natL'(b)),post(rl'(x),b))
+
+let braid (a b : e(x) -> e(x)) : seq(a,b) -> seq(b,a)
+  := join(join(join(join(join(join(join(join(join(join(join(join(join(join(join(join(start(seq(a,b)),
+       post(cancel(x),seq(a,b))),
+       assoc(back(e(x)),right(e(x)),seq(a,b))),
+       pre(back(e(x)),assoc'(right(e(x)),a,b))),
+       pre(back(e(x)),post(natR(a),b))),
+       pre(back(e(x)),assoc(X(a),right(e(x)),b))),
+       pre(back(e(x)),pre(X(a),move(b)))),
+       pre(back(e(x)),assoc'(X(a),Y(b),right(e(x))))),
+       pre(back(e(x)),post(exchange(a,b),right(e(x))))),
+       pre(back(e(x)),assoc(Y(b),X(a),right(e(x))))),
+       pre(back(e(x)),pre(Y(b),natR'(a)))),
+       pre(back(e(x)),assoc'(Y(b),right(e(x)),a))),
+       pre(back(e(x)),post(undo(b),a))),
+       pre(back(e(x)),assoc(right(e(x)),b,a))),
+       assoc'(back(e(x)),right(e(x)),seq(b,a))),
+       post(cancel'(x),seq(b,a))),
+       start'(seq(b,a)))
+check "diagonal braid" (a : e(x) -> e(x)) : seq(a,a) -> seq(a,a) := braid(a,a)
+check "diagonal identity" (a : e(x) -> e(x)) : seq(a,a) -> seq(a,a) := refl4(seq(a,a))
+end Scalar

@@ -2386,6 +2386,8 @@ So the data form a package over J with contractible solution spaces, and Lemma S
 
 ## 48. (G-pres) as a theorem: a fibrant presentation of Gl [in-house, 2026-12-22, argument level, unchecked]
 
+> **Checked 2026-12-22 (`reviews/kernel-soundness-48-check-2026-12-22.md`): the construction holds, with repairs to fold in.** (1) Step 3 needs that − × N[1] preserves local equivalences (Lemma A there). (2) The Gl below is §23's unmarked comma. C5⁺ (§40) and (CYL-ind) (§46.3) use the marked gluing: C, E_D, and s right. The same proof works, since the right triples form a fibration over it. (3) Over the cubes one needs a Reedy fibration over the syntax: use the powers Y^{NJ} (Lemma B there). (4) One universe suffices, so H7′ is not needed. (5) The injective replacement of §26.3 item 1 is not open: §27 withdrew it.
+
 §47 recorded the input (G-pres): "Y_Gl is a simplicial model category with Reedy-fibrant pseudo cotensors". That is more than §§26.3 and 47 use. What they use is the following weaker statement, which is provable.
 
 **What is used.** `theorem-r-proof.md` asks two things of its ambient 𝒱:

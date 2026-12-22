@@ -517,6 +517,31 @@ Hence η_Δ ∈ W_O, and by r2's characterization **ELid(Δ) and FULL(Δ) hold i
 
   The example remains a strong piece of evidence that r3's Q1 holds for this context. It is not yet a proof at the status claimed.
 
+**Proposition X_C: r2 Part X for plain CaTT's full unary theory (2026-12-22, thread "Take over orphaned invertibility and colimit items") [argument level, by transcription; independent check requested].** This closes the conditional step, item 4 of Lemma SS above.
+
+Let Q_C = W(ΣX)(−, +) be the full unary monad of CaTT, and α_C : W → Q_C literal suspension. Then the following hold, exactly as in r2 Part X §1:
+- there is a monad map β_C : Q_C → W over the strict monad with β_C α_C = 1;
+- Q_C-Alg carries the left semimodel structure created by α_C*;
+- α_C! ⊣ α_C* and β_C! ⊣ β_C* are Quillen equivalences;
+- for every finite Q_C-computad Γ, the free Q_C-algebra maps weakly to W(β_C Γ), with the translated attaching terms.
+
+*Proof.* Part X transcribed section by section, with L replaced by CaTT. Only one premise changes.
+- **§2, raw heads and β.** Every CaTT pasting arity is a wedge ΣΘ₁ ∨ … ∨ ΣΘ_r. In the two-vertex crossing situation its zero-labels weakly increase, so there is a unique crossing index j, and the inactive inputs are point terms over − or over +. The parse is purely syntactic, so it is unchanged.
+  - β_C comes from the suspension model: a W-algebra A gives a two-vertex CaTT-algebra with hom(−, +) = A and terminal endhoms. A head acts on its crossing block Θ_j by a native coherence over Θ_j, with its boundary interpreted first.
+  - Such a coherence exists because CaTT's side condition restricts to Θ_j. In the coherence case, s and t project to full terms over Θ_j. In the operation case, they project to terms over ∂^∓Θ_j.
+  - This is the argument of r2's suspension-obstruction part with CaTT's side condition in place of L's, and CaTT's condition is the simpler of the two.
+  - As in L, Q_C is not normalized in degree 0: comp(1₋, x) is a degree-0 operation.
+- **§3.1, Q_C-SSC.** For a finite Q_C-computad Γ with strict quotient νK, K strong Steiner with the variables as basis, ΣΓ is a CaTT context with strict quotient ΣνK, which is strong Steiner. This is the one premise that changes: CaTT's SSC (Benjamin–Markakis; r3 item 1) applies to ΣΓ directly, in place of L's one-cut FULL theorem. It gives prescribed-boundary FULL in the crossing hom. By §2's parse, that crossing hom is literally the free Q_C-computad on Γ. So Q_C-SSC holds, with nonnative attaching terms allowed.
+- **§3.2, §4, §5, §6.** These use only three inputs: Q_C-SSC on the finite strong Steiner computads Dᵏ, D¹ and CΘ (whose strict presentation is I ⊗ λΘ); native FHM (arXiv 2406.13240, 2511.09849); and the identity φ_C α_C = α_C. So they transcribe verbatim, including the degree-0 prism (4.2) for the nonnative point operations.
+- **§7.** For a finite Q_C-computad Γ, W(ΣΓ)(−, +) → W(β_C Γ) is weak.
+
+*Use in Lemma SS 4 and the 17-variable argument.*
+- Homs of free CaTT algebras are free Q_C-computads, by the same parse as r2 Part XIII.
+- A declared generator at a source–sink pair is a cell attachment of Q_C-computads, hence a homotopy pushout in Q_C-Alg. Item 3 of Lemma SS then holds in CaTT, with α_C! ⊣ α_C* in place of α! ⊣ α*.
+- Steps (ii) and (iii) need nothing further. Step (ii) passes from the L-hom question to the CaTT context β C through r2 Part X §7. Step (ii)'s hom C(f, g) and step (iii)'s hom C′(S₀, Δ) are both homs of CaTT algebras, so they are Q_C-algebras. No higher unary theory appears.
+
+**So the 17-variable context has ELid and FULL in every dimension** [argument level]. It rests on Proposition X_C (pending its independent check) and on the inputs of the homwise result: E5 r5 §3 and the replaced point 2.
+
 **Lemma U4.5 also settles S23's higher levels.** With Δ = Δ_Γ (B = ⊤), the n-cells of Diag(Γ, C) are Γ ⊗ Dⁿ relative to Γ ⊗ ∂Dⁿ, entry index first, which is chapter 7's description of LIFT_n's premises (spec §7.2, cylinders Γ ⊗ Dᵏ). So LIFT_n is INIT's derived level n for μ(Δ_Γ), for every n, at argument level.
 
 **Finding: chapter 6's lax cotensor is indexed by Θ°.** A cone over the constant diagram at c on Θ with apex W has p_f : p_y ⇒ p_x ∗₀ 1_c ≅ p_x for f : x → y, and p_α : p_g ⇛ p_f for α : f ⇒ g (spec §5.4.1 with the diagram constant). So every direction is reversed: lim_Θ(const c) represents W ↦ Hom(W ⊗ Θ°, c), where ° is the total dual. Hence lim_Θ(const c) ≃ c/⟦Θ°⟧, not c/⟦Θ⟧, and its elements are Θ°-diagrams. For globes, (Dⁿ)° ≅ Dⁿ with source and target swapped at every level, so INIT's levels are unaffected once the ends are named. For a general pasting shape the two differ (D¹ ∨ D² against D² ∨ D¹). Fix (spec §6.5, §6.6): define [⟦Θ⟧, C] := lim_{Θ°}(const C). Θ° is again a pasting context.

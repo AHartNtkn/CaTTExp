@@ -142,6 +142,7 @@ import CaTTExp.Naturality.WhiskerRC
 import CaTTExp.Naturality.WhiskerRCL
 import CaTTExp.Naturality.ColumnRC
 import CaTTExp.Naturality.CohRC
+import CaTTExp.Naturality.ChainCyl
 import CaTTExp.RCProc.StrictTop
 import CaTTExp.RCProc.StrictTopExamples
 import CaTTExp.RCProc.FullE

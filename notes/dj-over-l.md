@@ -696,3 +696,25 @@ That is C1′ applied to (X₀ × ⟦D¹⟧) ⊗ ⟦D¹⟧. It needs the associa
 - **(G3) General k.** Over Dᵏ with k ≥ 2, the total space is the *cone* collage (X₀ × (1 ⋆ D^{k−1})) ⊔_{X₀ × D^{k−1}} X₁ (Loubaton Ex. 4.2.3.12), not (X₀ × Dᵏ) ⊔ X₁. With G2 for an arbitrary K, every k follows at once from K = 1 ⋆ D^{k−1}, with no induction. *Dependency:* the cartesian G-tot over Dᵏ, i.e. the cone collage, in house. §15 does only k = 1, and the higher case should go the same way, with representables glued over the cone.
 
 *Status of C2:* reduced to (i) the cone-collage G-tot over Dᵏ and (ii) Loubaton Prop. 3.1.3.2. (ii) is published, and an in-house derivation from C1′ is the target. Owner: this thread (S59).
+
+### 16.6 Loubaton Prop. 3.1.3.2 from C1′ (in-house sketch, 2026-12-22)
+
+**Claim (P-cart).** For all A, K and W: (A × K) ⊗ W, localised at the A–W mixed cells (α ⊗ k) ⊗ ω, with α and ω of positive dimension and k an object of K, is A × (K ⊗ W).
+
+*Proof.*
+1. (Associativity.) A ⊗ K ⊗ W is associative up to equivalence (Gray).
+2. (⊗ W preserves localisations.) X[S⁻¹] is a pushout of X along S ⊗ (D^n → D^n_inv), and ⊗ W preserves pushouts because it is a left adjoint. So X[S⁻¹] ⊗ W = (X ⊗ W)[(S ⊗ W)⁻¹], where S ⊗ W means the cells s ⊗ ω for s ∈ S and *every* cell ω of W. That these cells are inverted, and not just the s ⊗ w with w an object, is the statement that D^n_inv ⊗ W is a localisation of D^n ⊗ W. This is needed as a lemma (L-inv) and is again of C1′ type.
+3. Apply step 2 with X = A ⊗ K and S = the A–K mixed cells. By C1′, (A × K) ⊗ W = (A ⊗ K ⊗ W)[I₁⁻¹], where I₁ = {(α ⊗ κ) ⊗ ω : α, κ of positive dimension, ω any cell}.
+4. Then localise at I₂ = {(α ⊗ k) ⊗ ω : α, ω of positive dimension, k an object}. The cells I₁ ∪ I₂ are exactly the α ⊗ ζ with α of positive dimension and ζ = κ ⊗ ω a positive-dimensional generator of K ⊗ W. These are the generating mixed cells of A ⊗ (K ⊗ W).
+5. By C1′ once more, (A ⊗ (K ⊗ W))[mixed⁻¹] = A × (K ⊗ W). C1′ states this for the generating mixed cells, which also gives the composites. ∎ (sketch)
+
+*Owed:* (L-inv), the claim that D^n_inv ⊗ W is the localisation of D^n ⊗ W at the cells (the generator) ⊗ ω. It holds in Cat_ω (Loubaton's marked Gray tensor is defined so that it does), and an in-house route is C1′ applied to D^n_inv. The second remaining dependency of C2 is the cone-collage G-tot over Dᵏ (§16.5, G3).
+
+### 16.7 Cone-collage G-tot over Dᵏ (plan)
+
+Over Dᵏ = colim^lax_{D^{k−1}}(point → point) seen as a cone 1 ⋆ D^{k−1}: a cocartesian X → Dᵏ, with ends X₀ over the source and X₁ over the target, should have total space (X₀ × (1 ⋆ D^{k−1})) ⊔_{X₀ × D^{k−1}} X₁. *Route:* §15 with ⟦D¹⟧ replaced by the cone.
+- Representables: for e : X₀, P_e is glued from e ↓ X₀ over the cone and t(e) ↓ X₁.
+- Freeness: by DJ_L and (D-all), (D-cc).
+- Homs: read off. The cone's homs from the apex are D^{k−1}, which gives Hom((e, apex), x₁) = D^{k−1} × X₁(te, x₁) on the cell part.
+
+Lemma L's analogue, descent along the Gray cone to the cartesian cone, uses (P-cart) with K = 1 ⋆ D^{k−1}. *Status:* plan. Owner: this thread (S59).

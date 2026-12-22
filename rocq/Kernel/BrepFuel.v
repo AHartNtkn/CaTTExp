@@ -15,7 +15,7 @@ Definition kind_rank (k : brep_kind) : nat :=
 Section Ranks.
 Context (sig : Signature).
 Local Notation K := (constants sig).
-Context (brep : brep_name -> K) (rank : K -> nat).
+Context (brep : brep_name -> K) (eqk : K -> K -> bool) (rank : K -> nat).
 Hypothesis brep_rank : forall b, rank (brep b) = kind_rank (b_kind b).
 
 Local Notation tb := (tm_bound sig rank).
@@ -93,7 +93,7 @@ Proof. unfold leg_at. simpl tm_bound. rewrite brep_rank. cbn. lia. Qed.
 Lemma op_parts_bound P q v E ms d W c k : op_parts brep P q v E ms d = Some (W, c, k) ->
   tb W <= S (Nat.max (cb E) (sb v)) /\ tb c <= S (S (Nat.max (cb E) (sb v))).
 Proof.
-  unfold op_parts. destruct (negb (Nat.leb q d)); [discriminate|].
+  unfold op_parts. destruct (negb (Nat.leb q d && target_sort q E d)); [discriminate|].
   destruct (lookup E d) as [A|] eqn:found; [|discriminate].
   pose proof (lookup_ctx_bound E d A found) as entry.
   destruct A as [|B src tgt]; [discriminate|]. destruct B; [|discriminate].
@@ -229,6 +229,27 @@ Proof.
   destruct inside as [<-|[<-|[]]]; cbn [premise_bound]; lia.
 Qed.
 
+Lemma base_part_le q E (Sx s : Tm K) : tb (base_part q E Sx s) <= tb s.
+Proof.
+  unfold base_part. destruct Sx as [j| | |]; try lia.
+  destruct s as [|D A [|r t]| |]; try lia. destruct (sort_base q E j); [|lia].
+  simpl tm_bound. lia.
+Qed.
+Lemma base_premises_bound q E ms ix h : In h (base_premises q E ms) -> premise_bound sig rank ix h <= cb E.
+Proof.
+  unfold base_premises. intros [[i m] [_ inside]]%in_flat_map. cbv beta iota in inside.
+  destruct m; try contradiction. destruct (op_base q E i) as [[[[Sx T] B] d]|] eqn:ob; [|contradiction].
+  destruct (at_base q E Sx) as [[BS|]|]; try contradiction. destruct inside as [<-|[]].
+  cbn [premise_bound]. apply Nat.max_lub; [apply take_le; lia|].
+  revert ob. unfold op_base. destruct (_ || _); [discriminate|].
+  destruct (lookup E i) as [[|[|] ? ?]|]; try discriminate.
+  destruct (lookup E (S i)) as [C|] eqn:fc; [|discriminate].
+  pose proof (lookup_ctx_bound E (S i) C fc) as cbd.
+  destruct C as [|[|[|] ? ?] ? sc]; try discriminate.
+  destruct (at_base q E _) as [[|]|]; try discriminate. intros [= _ _ _ <-].
+  match goal with |- tb (base_part _ _ ?X _) <= _ => pose proof (base_part_le q E X sc) end. rewrite !yb_arr in cbd. lia.
+Qed.
+
 Ltac le_solve :=
   repeat match goal with
   | |- Nat.max _ _ <= _ => apply Nat.max_lub
@@ -250,7 +271,7 @@ Ltac le_solve :=
   | |- tb (sub_lookup K _ _) <= _ => apply lookup_le
   end.
 
-Theorem brep_ranked b ix r : brep_rule brep b ix = Some r ->
+Theorem brep_ranked b ix r : brep_rule brep eqk b ix = Some r ->
   forall h, In h (premises r) -> premise_bound sig rank ix h <= rank (brep b) + db ix.
 Proof.
   rewrite brep_rank. destruct b as [kind p q i]. unfold brep_rule. cbn [b_kind b_p b_q b_i kind_rank].
@@ -265,6 +286,7 @@ Proof.
     repeat match type of here with _ \/ _ => destruct here as [here|here] end; try contradiction;
     try subst h.
   all: try (eapply cell_premises_bound; [exact here|..]).
+  all: try (pose proof (base_premises_bound _ _ _ (d_ctx c m d_nil) _ here); rewrite db_ctx; lia).
   all: cbn [premise_bound]; rewrite ?yb_arr, ?yb_star; le_solve;
     repeat rewrite ?db_ctx, ?db_tm, ?db_sub, ?db_nil; cbn [b_kind kind_rank]; lia.
 Qed.

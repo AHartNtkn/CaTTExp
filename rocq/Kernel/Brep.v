@@ -43,7 +43,7 @@ Lemma brep_eqb_refl a : brep_eqb a a = true.
 Proof. unfold brep_eqb. now rewrite !Nat.eqb_refl. Qed.
 
 Section Brep.
-Context {K : Type} (brep : brep_name -> K).
+Context {K : Type} (brep : brep_name -> K) (eqk : K -> K -> bool).
 
 (* Substitutions and instantiation *)
 Fixpoint extend_sub (s : Sub K) n m : Sub K :=
@@ -123,15 +123,32 @@ Definition forall_at E ms q i s : Tm K := former (brep (mk_brep b_all 0 q i)) (d
 Definition leg_at E ms q i s : Tm K := former (brep (mk_brep b_leg 0 q i)) (d_ctx E ms d_nil) s.
 
 (* Positivity, for the fragment of spec 09 §9.3 covered here. Entries after
-   the q parameters are unbased sorts (SORT with B = ⊤), operations (OP)
-   S → T, and cells (CELL) r : u ⇒ v between parallel cells S → T, where the
-   source S is a sort or free of the sorts and the target T is a sort. With T a
-   sort, T at the base model is ⊤, so the base parts d♭, d°, r° are left out.
-   Marks (the §9.3 mark table): inv on a cell (its base part is a cell of ⊤),
-   inv on an operation whose source is a sort (its base part is ⊤ → ⊤). Not
-   covered yet: based sorts, fixed or limit targets with base parts, sources
-   built by the acc clauses, ps and grpd marks, and the generic model's
-   constructor at a cell entry (op and op_beta cover operations only). *)
+   the q parameters are:
+   - sorts (SORT). A sort X : ⋆ at level j is based over B when the next
+     entry is its structure map p : X → B with B a parameter; otherwise it is
+     unbased (B = ⊤). The base model sends X to B and p to 1_B. (Fixed objects
+     in base positions are parameters; any object over Γ is one by
+     instantiating the parameters, so this loses nothing, and it keeps the
+     tests stable under unfolding.)
+   - operations (OP) d : S → T, with S a sort or free of the sorts and T a
+     sort or a parameter. T at the base model, T[t], is ⊤ at an unbased
+     sort, B at a sort over B, and T itself when T is a parameter. Unless T[t] is ⊤
+     the next entry is d's companion d° : d ; T(!) ≅ s, marked inv, where
+     T(!) is p_k at a sort over B and the identity (left out) at a fixed T,
+     and s := S(!) ; d♭ for a base part d♭ : S[t] → T[t] free of the sorts,
+     read off d°'s type (s := d♭ when S is fixed). An unbased source into a
+     target with T[t] ≠ ⊤ is not covered (it needs ⊤).
+   - cells (CELL) r : u ⇒ v between parallel cells S → T, with S as for
+     operations and T an unbased sort (cells into based sorts need r°; not
+     covered).
+   Marks (the §9.3 mark table, "its base part must carry the same mark"):
+   inv on a cell into an unbased sort (its base part is a cell of ⊤) and on a
+   companion (its base part is a unit cell, inv); inv on an operation whose
+   source is a sort, when T[t] = ⊤ and S is unbased (base part ⊤ → ⊤), or when
+   S is based and T[t] ≠ ⊤, with the premise that d♭ is inv (base_premises).
+   Not covered yet: sources built by the acc clauses, ps and grpd marks, cells
+   into based sorts or fixed objects, and the generic model's operation at an
+   entry into a fixed object. *)
 Fixpoint uses_from q (t : Tm K) : bool :=
   match t with
   | var i => Nat.leb q i
@@ -145,6 +162,72 @@ Fixpoint ty_uses q (A : Ty K) : bool :=
 Definition sort_at q (E : Ctx K) i := Nat.leb q i && match lookup E i with Some star => true | _ => false end.
 Definition sort_var q (E : Ctx K) (t : Tm K) := match t with var i => sort_at q E i | _ => false end.
 
+(* The base of the sort at level j, when it is based *)
+Definition sort_base q (E : Ctx K) j : option (Tm K) :=
+  if sort_at q E j then
+    match lookup E (S j) with
+    | Some (arr star (var j') (var b)) => if Nat.eqb j' j && Nat.ltb b q then Some (var b) else None
+    | _ => None
+    end
+  else None.
+(* Entry e is the structure map of the sort before it *)
+Definition is_struct q (E : Ctx K) e :=
+  match e with 0 => false | S j => match sort_base q E j with Some _ => true | None => false end end.
+
+(* An object S or T of an entry at the base model: Some None for ⊤ (an
+   unbased sort), Some (Some B) for B, None when not covered *)
+Definition at_base q (E : Ctx K) (T : Tm K) : option (option (Tm K)) :=
+  match T with
+  | var k => if sort_at q E k then Some (sort_base q E k)
+             else if Nat.ltb k q then Some (Some T) else None
+  | _ => None
+  end.
+(* T(!) at the base, composed after f : S → T *)
+Definition after_base q (E : Ctx K) (Sx T B f : Tm K) : Tm K :=
+  match T with
+  | var k => if sort_at q E k then comp Sx T f B (var (S k)) else f
+  | _ => f
+  end.
+(* s := S(!) ; d♭ *)
+Definition before_base q (E : Ctx K) (Sx B db : Tm K) : Tm K :=
+  match Sx with
+  | var j => match sort_base q E j with Some Bj => comp Sx Bj (var (S j)) B db | None => db end
+  | _ => db
+  end.
+(* The base part d♭ read off a companion's target s *)
+Definition base_part q (E : Ctx K) (Sx s : Tm K) : Tm K :=
+  match Sx, s with
+  | var j, coh _ _ (sub_extend _ db) => match sort_base q E j with Some _ => db | None => s end
+  | _, _ => s
+  end.
+Definition companion_ty q (E : Ctx K) e (Sx T B db : Tm K) : Ty K :=
+  arr (arr star Sx B) (after_base q E Sx T B (var e)) (before_base q E Sx B db).
+
+
+Definition marked_inv (ms : marks) d := existsb (fun '(i, m) => Nat.eqb i d && mark_eqb m inv) ms.
+
+(* The operation at e, its source S, its target T, and T[t] ≠ ⊤, when it
+   needs a companion; and d♭ read off the companion at e + 1 *)
+Definition op_base q (E : Ctx K) e : option (Tm K * Tm K * Tm K * Tm K) :=
+  if negb (Nat.leb q e) || is_struct q E e then None else
+  match lookup E e, lookup E (S e) with
+  | Some (arr star Sx T), Some (arr (arr star _ _) _ s) =>
+      match at_base q E T with
+      | Some (Some B) => Some (Sx, T, B, base_part q E Sx s)
+      | _ => None
+      end
+  | _, _ => None
+  end.
+(* The companion at e + 1 is the one the operation at e needs, marked inv *)
+Definition companion_ok q (E : Ctx K) ms e :=
+  match op_base q E e, lookup E (S e) with
+  | Some (Sx, T, B, db), Some C =>
+      negb (uses_from q db) && eqb_ty K eqk C (companion_ty q E e Sx T B db) && marked_inv ms (S e)
+  | _, _ => false
+  end.
+Definition is_companion q (E : Ctx K) ms e :=
+  match e with 0 => false | S d => companion_ok q E ms d end.
+
 (* The 1-cell under a cell type: its source and target objects *)
 Fixpoint bottom (A : Ty K) : option (Tm K * Tm K) :=
   match A with
@@ -152,32 +235,63 @@ Fixpoint bottom (A : Ty K) : option (Tm K * Tm K) :=
   | arr star s t => Some (s, t)
   | arr B _ _ => bottom B
   end.
-Definition op_ok q (E : Ctx K) src tgt := (sort_var q E src || negb (uses_from q src)) && sort_var q E tgt.
-Definition entry_ok q (E : Ctx K) (A : Ty K) :=
+Definition source_ok q (E : Ctx K) src := sort_var q E src || negb (uses_from q src).
+Definition op_ok q (E : Ctx K) src tgt := source_ok q E src && sort_var q E tgt.
+Definition unbased q (E : Ctx K) (T : Tm K) :=
+  match at_base q E T with Some None => true | _ => false end.
+Definition entry_ok q (E : Ctx K) ms e (A : Ty K) :=
+  if is_struct q E e || is_companion q E ms e then true else
   match A with
   | star => true
-  | arr _ _ _ => match bottom A with Some (src, tgt) => op_ok q E src tgt | None => false end
+  | arr star src tgt =>
+      source_ok q E src &&
+      match at_base q E tgt with
+      | Some None => true
+      | Some (Some _) => match at_base q E src with Some None => false | _ => companion_ok q E ms e end
+      | None => false
+      end
+  | arr _ _ _ => match bottom A with Some (src, tgt) => source_ok q E src && unbased q E tgt | None => false end
   end.
-Fixpoint entries_ok q (E0 : Ctx K) (E : Ctx K) : bool :=
+Fixpoint entries_ok q (E0 : Ctx K) ms (E : Ctx K) : bool :=
   match E with
   | empty => true
-  | extend E' A => if Nat.leb (len E) q then true else entries_ok q E0 E' && entry_ok q E0 A
+  | extend E' A => if Nat.leb (len E) q then true else entries_ok q E0 ms E' && entry_ok q E0 ms (len E') A
   end.
 Definition mark_ok q (E : Ctx K) i m :=
   match m, lookup E i with
-  | inv, Some (arr star src _) => sort_var q E src
+  | inv, Some (arr star src tgt) =>
+      negb (is_struct q E i) && sort_var q E src &&
+      match at_base q E src, at_base q E tgt with
+      | Some None, Some None => true
+      | Some (Some _), Some (Some _) => true
+      | _, _ => false
+      end
   | inv, Some (arr (arr _ _ _) _ _) => true
   | _, _ => false
   end.
 Definition marks_ok q (E : Ctx K) (ms : marks) :=
   forallb (fun '(i, m) => if Nat.ltb i q then true else mark_ok q E i m) ms.
-Definition positive q (E : Ctx K) ms := Nat.leb q (len E) && entries_ok q E E && marks_ok q E ms.
+Definition positive q (E : Ctx K) ms := Nat.leb q (len E) && entries_ok q E ms E && marks_ok q E ms.
 Definition declaration q i (E : Ctx K) ms := positive q E ms && sort_at q E i.
+(* The mark clause's premises: an inv operation with a base part has an inv
+   base part d♭ : S[t] → T[t], over the parameters *)
+Definition base_premises q (E : Ctx K) (ms : marks) : list (premise K) :=
+  flat_map (fun '(i, m) =>
+    match m, op_base q E i with
+    | inv, Some (Sx, T, B, db) =>
+        match at_base q E Sx with
+        | Some (Some BS) => [has_tm (take q E) (below q ms) db (arr star BS B) [inv]]
+        | _ => []
+        end
+    | _, _ => []
+    end) ms.
 
 (* The generic model's operation at entry d : S → X_k: its source and body. *)
+Definition target_sort q (E : Ctx K) d :=
+  match lookup E d with Some (arr star _ (var k)) => sort_at q E k | _ => false end.
 Definition op_parts (P : Ctx K) q (v : Sub K) E ms d : option (Tm K * Tm K * nat) :=
   let p := len P in
-  if negb (Nat.leb q d) then None else
+  if negb (Nat.leb q d && target_sort q E d) then None else
   match lookup E d with
   | Some (arr star (var j) (var k)) =>
       if sort_at q E j then
@@ -191,7 +305,6 @@ Definition op_parts (P : Ctx K) q (v : Sub K) E ms d : option (Tm K * Tm K * nat
 
 Definition no_verdict := {| jinv := false; jps := false |}.
 Definition inv_verdict := {| jinv := true; jps := false |}.
-Definition marked_inv (ms : marks) d := existsb (fun '(i, m) => Nat.eqb i d && mark_eqb m inv) ms.
 
 (* Every rule ends with the premise that its result is well formed. That
    premise follows from the others (not proved here); it makes the result
@@ -209,7 +322,7 @@ Definition brep_rule (b : brep_name) (ix : Data K) : option (rule K) :=
   match b_kind b, ix with
   | b_all, d_ctx E ms d_nil =>
       if declaration q i E ms then
-        Some (plain_rule q (take q E) (below q ms) star [has_ctx E ms] no_verdict false)
+        Some (plain_rule q (take q E) (below q ms) star (has_ctx E ms :: base_premises q E ms) no_verdict false)
       else None
   | b_leg, d_ctx E ms d_nil =>
       if declaration q i E ms then

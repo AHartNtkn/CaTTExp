@@ -172,10 +172,10 @@ Let Δ be positive, possibly empty. Let Φ = (Θ, θ) be a finite diagram whose 
 (BREP-intro)  Γ, Δ ⊢ c : Φ(W),  W over Γ alone             ⟹  Λ_Δ c : W → ∀Δ.Φ
 (BREP-β)      σ : Δ[A/X]                                   ⟹  β_σ : π_σ ∘ Λ_Δ c ≅ c[A/X, σ]
 (higher)      Λ on cells: W ⊗ Dᵏ in place of W, with prescribed boundary maps and cells into ∀Δ.Φ
-(C2)–(C4)     cone cells are cells of model morphisms; cone cells compose and are unital; each of these in every dimension
+(C2)          at Φ = X_i, cone_h is a cell of model morphisms; at any other Φ, cone_{rec_X} at the generic model is Φ of the cell rec ≅ 1
 (BREP-mark)   at Φ = X_i: each operation of the generic model carries its mark in Δ, and ∀Δ.X_i → B_i carries the relative `grpd_k` of a sort X_i over B_i
 ```
-Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W, clause (C1), is derived in the same way.
+Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W is derived in the same way, and the laws of the cone cells for composites and identities are derived from (C2).
 
 The apex may be a list of objects, and Δ and Θ may have multimap entries (§8). In a multimap entry of Θ, the apex is one consecutive block of inputs and the sorts occur only in the output.
 
@@ -221,7 +221,7 @@ The groupoid core is L^≃ := Sub(L; ; inv).
 
 **Cocartesian fibrations.** The marked cotensor [⟦D¹⟧, E]^♮ := ⟦D¹⟧\ᵐE has as maps W → [⟦D¹⟧, E]^♮ the maps W × ⟦D¹⟧ → E, and (p ↓ X)^♮ := E ×_X [⟦D¹⟧, X]^♮. For p : E → X, the context Fib(X) consists of E, p and:
 - **(CF-1)** a left adjoint ℓ^♮ to the restriction r^♮ : [⟦D¹⟧, E]^♮ → (p ↓ X)^♮, with an `inv` unit, a counit ε^♮ whose naturality cells are `inv`, and an `inv` triangle cell τ_ℓ : ε^♮ℓ^♮ ∘ ℓ^♮η ≅ 1. The counit itself is not `inv`.
-- **(CF-hom)** at every level, the dual structure, triangle cell included, on the maps of fibred homs Hom_E(x, y) → Hom_X(px, py).
+- **(CF-hom)** at every level, the dual structure, triangle cell included, on the map of fibred homs Hom_E(x, y) → Hom_X(px, py) at the generic pair x, y : E × E → E. At other pairs it is pulled back.
 - **(CF-wh)** whiskering by cells of E preserves the distinguished cells, which are the cells that the lift structure produces.
 
 **Descent data.** Γ is a finite context with a marking μ of some of its variables of positive dimension, γ is a diagram over Γ, and S := colim^μ_Γ[γ]. Desc^μ(Γ; γ) has:

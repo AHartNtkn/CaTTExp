@@ -1545,7 +1545,7 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 
 | Mark | (a) replete | (b) limits | (c) clauses in C | (d) transport along D | State |
 |---|---|---|---|---|---|
-| `ps` | yes, pseudo-ness | yes, factors through an epi natural in S (PR 1550) | cellwise | **yes**, `ps by conj(θ; e_θ, e′)` (spec §3.7) | covered, relative to the open clause check of `marks-soundness.md` §3 in C |
+| `ps` | yes, pseudo-ness | yes, factors through an epi natural in S (PR 1550) | cellwise | **yes**, `ps by conj(θ; e_θ, e′)` (spec §3.7) | **covered**: `marks-soundness.md` §3 holds in C (§12.4, checked in PR 1712; Campion Cor. 3.5 is about flagged categories and reaches C through Rezk completion, Cor. 3.15, because the shapes are gaunt) |
 | gap `mix(A\|W)` | yes | yes, as `ps` | §12 (owner "Get the groupoid core by comprehension" for the gap clauses) | **yes, by evidence**: `conj(θ; e_θ; m)`, spec §8.1, at any gap and one level up under the cells clause (checked, `reviews/mix-evidence-2026-12-22.md`). θ ∈ D always carries finite evidence e_θ | covered |
 | `grpd_k` | yes, orthogonality class | yes, relative test (PR 1550) | (c′): datum terms; (O-init-g) with ⊗ at k = 1 by the core coreflection; (T-init) §39.7 | **yes**, from the datum (PR 1675). FULL-uni accepts a datum as evidence (spec §6.8) | covered except (T-init) |
 | `trunc n` | yes | yes | (c′) by datum terms for the per-former lemmas; **open for (T-init) and (O-pd)**, §39.7 | yes, from the datum | open at (T-init), (O-pd) |

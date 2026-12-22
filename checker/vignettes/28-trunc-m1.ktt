@@ -1,0 +1,177 @@
+-- Vignette 28. Truncation as data at m = 1 (ledger S74(a′); notes/trunc-definable.md §3,
+-- notes/kernel-checker.md K22). C trunc 0 is (C : *)^{grpd 1} with fill_C : π_f ⇛ π_g
+-- over P₂(C), the limit of the constant diagram over ∂D² (18-trunc-defined, Part 2).
+-- For a cone (u₀, u₁, A, B) of P₂(C) over W and a 3-cell P : B ⇛ B′, the 2-cell
+-- w_P : L(A, B) ⇒ L(A, B′) is Λ on cells with identity object components and the
+-- 3-cell P (padded by units) at the arrow g. The core of §3's J-replacement one
+-- dimension up is the 4-cell `core` below: fill's whiskering at L(A, B), read
+-- through the β-cylinders of w_P at both arrows (betaC at an arrow entry, K21) and
+-- the Gray naturality cell ich2 of fill along w_P, becomes fill's whiskering at
+-- L(A, B′), conjugated by the β-cylinder of w_P at the object y. Steps:
+--   Kf′, Kg′: K21's 4-cell at f and g, re-bracketed (rw);
+--   XS: fill moved through the object part of K21's target, factor by factor
+--     (the naturality coherences N1–N5 of the bracketing heads);
+--   core: XS, Kg′, ich2, Kf′ and inverse pairs; every gap closed by the hole
+--     filler between explicit steps.
+-- `core` needs no mark on C: every cell it inverts is a β, a β-cylinder or a
+-- coherence. The mark enters when it is reversed (ich2 is directed).
+-- Not here (S74(a′), remaining): the decoding of `core` into N̄ and canon, which
+-- needs the y-leg β-cylinder removed from the right-hand side; see K22.
+import "prelude.ktt"
+let P2 (C : *) := Lim{ (x y : *) (f g : x -> y) | C, C, id(C), id(C) }
+let L {W C : *} (u0 u1 : W -> C) (A B : u1 -> comp(u0, id(C))) := Lam(P2(C); W; u0, u1, A, B)
+let ex {W C : *} (u0 u1 : W -> C) (A B : u1 -> comp(u0, id(C))) := beta(P2(C); W; u0, u1, A, B; x)
+let ey {W C : *} (u0 u1 : W -> C) (A B : u1 -> comp(u0, id(C))) := beta(P2(C); W; u0, u1, A, B; y)
+let bf {W C : *} (u0 u1 : W -> C) (A B : u1 -> comp(u0, id(C))) := beta(P2(C); W; u0, u1, A, B; f)
+let bg {W C : *} (u0 u1 : W -> C) (A B : u1 -> comp(u0, id(C))) := beta(P2(C); W; u0, u1, A, B; g)
+coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : vcomp(whiskL(f, b), whiskR(a, g')) -> vcomp(whiskR(a, g), whiskL(f', b))
+coh anat (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g : y -> z) (w : *) (h : z -> w)
+  : vcomp(whiskR(a, comp(g, h)), assoc'(f', g, h)) -> vcomp(assoc'(f, g, h), whiskR(whiskR(a, g), h))
+coh wr3 (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) (z : *) (h : y -> z) : whiskR(a, h) -> whiskR(b, h)
+let arrL {A B : *} (F : A -> B) := Lim{ (x y : *) (f : x -> y) | A, B, F }
+coh va (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp(a, vcomp(b, c)) -> vcomp(vcomp(a, b), c)
+coh va' (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp(vcomp(a, b), c) -> vcomp(a, vcomp(b, c))
+coh brk1 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) (l : x -> y) (d : k -> l)
+  : vcomp(vcomp(a, b), vcomp(c, d)) -> vcomp(a, vcomp3(b, c, d))
+coh brk2 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) (l : x -> y) (d : k -> l)
+  : vcomp(vcomp(a, b), vcomp(c, d)) -> vcomp3(a, vcomp(b, c), d)
+coh brk3 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) (l : x -> y) (d : k -> l)
+  : vcomp3(a, vcomp(b, c), d) -> vcomp3(a, b, vcomp(c, d))
+coh brk4 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) (l : x -> y) (d : k -> l)
+  : vcomp3(a, b, vcomp(c, d)) -> vcomp(vcomp3(a, b, c), d)
+coh mid3 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b b' : g -> h) (m : b -> b') (k : x -> y) (c : h -> k)
+  : vcomp3(a, b, c) -> vcomp3(a, b', c)
+coh lst3 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c c' : h -> k) (m : c -> c')
+  : vcomp3(a, b, c) -> vcomp3(a, b, c')
+coh wrv (x y : *) (f g : x -> y) (a : f -> g) (k : x -> y) (b : g -> k) (z : *) (h : y -> z)
+  : whiskR(vcomp(a, b), h) -> vcomp(whiskR(a, h), whiskR(b, h))
+coh wrv' (x y : *) (f g : x -> y) (a : f -> g) (k : x -> y) (b : g -> k) (z : *) (h : y -> z)
+  : vcomp(whiskR(a, h), whiskR(b, h)) -> whiskR(vcomp(a, b), h)
+coh wid (x y : *) (f : x -> y) (z : *) (h : y -> z) : whiskR(id2(f), h) -> id2(comp(f, h))
+coh r3 (x y : *) (f g : x -> y) (a : f -> g) : vcomp(a, id2(g)) -> a
+coh l3' (x y : *) (f g : x -> y) (a : f -> g) : a -> vcomp(id2(f), a)
+-- the component at an arrow entry for a 3-cell P : B ⇛ B'
+let mc {W C : *} {u0 u1 : W -> C} {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  : vcomp(B, whiskR(id2(u0), id(C))) -> vcomp(id2(u1), B')
+  := vcomp2(whiskL3(B, wid(u0, id(C))), vcomp2(r3(B), vcomp2(P, l3'(B'))))
+let w {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := LamC(P2(C); W; u0, u1, A, B; u0, u1, A, B'; id2(u0), id2(u1), mc(id3(A)), mc(P))
+let Kg {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := betaC(P2(C); W; u0, u1, A, B; u0, u1, A, B'; id2(u0), id2(u1), mc(id3(A)), mc(P); g)
+let Kf {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := betaC(P2(C); W; u0, u1, A, B; u0, u1, A, B'; id2(u0), id2(u1), mc(id3(A)), mc(P); f)
+let Cy {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := betaC(P2(C); W; u0, u1, A, B; u0, u1, A, B'; id2(u0), id2(u1), mc(id3(A)), mc(P); y)
+let Cx {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := betaC(P2(C); W; u0, u1, A, B; u0, u1, A, B'; id2(u0), id2(u1), mc(id3(A)), mc(P); x)
+-- 4-cell composition and whiskering into 3-cell composites
+coh vc4 (x y : *) (f g : x -> y) (a b : f -> g) (X Y : a -> b) (U : X -> Y) (Z : a -> b) (V : Y -> Z) : X -> Z
+coh w4l (x y : *) (f g : x -> y) (a b : f -> g) (X : a -> b) (c : f -> g) (Y Y' : b -> c) (U : Y -> Y') : vcomp2(X, Y) -> vcomp2(X, Y')
+coh w4r (x y : *) (f g : x -> y) (a b : f -> g) (Y Y' : a -> b) (U : Y -> Y') (c : f -> g) (Z : b -> c) : vcomp2(Y, Z) -> vcomp2(Y', Z)
+coh wl4 (x y : *) (f g : x -> y) (e : f -> g) (h : x -> y) (b c : g -> h) (Y Y' : b -> c) (U : Y -> Y') : whiskL3(e, Y) -> whiskL3(e, Y')
+coh wr4 (x y : *) (f g : x -> y) (b c : f -> g) (Y Y' : b -> c) (U : Y -> Y') (h : x -> y) (e : g -> h) : whiskR3(Y, e) -> whiskR3(Y', e)
+coh whL2 (x y : *) (f : x -> y) (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') : whiskL(f, b) -> whiskL(f, b')
+coh ich2 (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b')
+  : vcomp2(whiskR3(whL2(f, m), whiskR(a, g')), ich(a, b')) -> vcomp2(ich(a, b), whiskL3(whiskR(a, g), whL2(f', m)))
+coh fst3 (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a') (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp3(a, b, c) -> vcomp3(a', b, c)
+-- naturality of the factors of S in the first slot of a ternary composite
+coh N1 (x y : *) (f g : x -> y) (a a' : f -> g) (n : a -> a') (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) (l : x -> y) (d : k -> l)
+  : vcomp2(brk2(a, b, c, d), fst3(n, vcomp(b, c), d)) -> vcomp2(whiskR3(whiskR3(n, b), vcomp(c, d)), brk2(a', b, c, d))
+coh N2 (x y : *) (f g : x -> y) (a a' : f -> g) (n : a -> a') (h : x -> y) (b b' : g -> h) (m : b -> b') (k : x -> y) (c : h -> k)
+  : vcomp2(mid3(a, m, c), fst3(n, b', c)) -> vcomp2(fst3(n, b, c), mid3(a', m, c))
+coh N3 (x y : *) (f g : x -> y) (a a' : f -> g) (n : a -> a') (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) (l : x -> y) (d : k -> l)
+  : vcomp2(brk3(a, b, c, d), fst3(n, b, vcomp(c, d))) -> vcomp2(fst3(n, vcomp(b, c), d), brk3(a', b, c, d))
+coh N4 (x y : *) (f g : x -> y) (a a' : f -> g) (n : a -> a') (h : x -> y) (b : g -> h) (k : x -> y) (c c' : h -> k) (m : c -> c')
+  : vcomp2(lst3(a, b, m), fst3(n, b, c')) -> vcomp2(fst3(n, b, c), lst3(a', b, m))
+coh N5 (x y : *) (f g : x -> y) (a a' : f -> g) (n : a -> a') (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) (l : x -> y) (d : k -> l)
+  : vcomp2(brk4(a, b, c, d), whiskR3(fst3(n, b, c), d)) -> vcomp2(fst3(n, b, vcomp(c, d)), brk4(a', b, c, d))
+-- inserting and cancelling an inverse pair of 3-cells, over a groupoid-marked object
+let insR {W : *} {C : *}^{grpd 1} {u v : W -> C} {a b c : u -> v} (U : a -> b) (X : a -> c)
+  : X -> vcomp2(vcomp2(U, inv_r(U)), X)
+  := vc4(?, w4r(inv_l(inv_rho(U)), X))
+coh wr3d (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) (c : f -> g) (n : b -> c) (h : x -> y) (d : g -> h)
+  : whiskR3(vcomp2(m, n), d) -> vcomp2(whiskR3(m, d), whiskR3(n, d))
+coh wr3d' (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) (c : f -> g) (n : b -> c) (h : x -> y) (d : g -> h)
+  : vcomp2(whiskR3(m, d), whiskR3(n, d)) -> whiskR3(vcomp2(m, n), d)
+
+let ww {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') := w(A, P)
+let e1 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') := ey(u0, u1, A, B)
+let e2 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') := ey(u0, u1, A, B')
+let x1 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') := ex(u0, u1, A, B)
+let x2 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') := ex(u0, u1, A, B')
+let io {W C : *} (u0 : W -> C) := whiskR(id2(u0), id(C))
+let tl2 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') := vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(x2(A, P), id(C)))
+let Sx {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := vcomp2(wrv'(whiskR(ww(A, P), pi(P2(C); x)), x2(A, P), id(C)), vcomp2(wr3(Cx(A, P), id(C)), wrv(x1(A, P), id2(u0), id(C))))
+let Sf1 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := brk2(whiskL(L(u0, u1, A, B), pi(P2(C); f)), whiskR(ww(A, P), comp(pi(P2(C); x), id(C))), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(x2(A, P), id(C)))
+let Sf2 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := mid3(whiskL(L(u0, u1, A, B), pi(P2(C); f)), anat(ww(A, P), pi(P2(C); x), id(C)), whiskR(x2(A, P), id(C)))
+let Sf3 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := brk3(whiskL(L(u0, u1, A, B), pi(P2(C); f)), assoc'(L(u0, u1, A, B), pi(P2(C); x), id(C)), whiskR(whiskR(ww(A, P), pi(P2(C); x)), id(C)), whiskR(x2(A, P), id(C)))
+let Sf4 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := lst3(whiskL(L(u0, u1, A, B), pi(P2(C); f)), assoc'(L(u0, u1, A, B), pi(P2(C); x), id(C)), Sx(A, P))
+let Sf5 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := brk4(whiskL(L(u0, u1, A, B), pi(P2(C); f)), assoc'(L(u0, u1, A, B), pi(P2(C); x), id(C)), whiskR(x1(A, P), id(C)), io(u0))
+let Sf {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := vcomp2(Sf1(A, P), vcomp2(Sf2(A, P), vcomp2(Sf3(A, P), vcomp2(Sf4(A, P), Sf5(A, P)))))
+let Sg1 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := brk2(whiskL(L(u0, u1, A, B), pi(P2(C); g)), whiskR(ww(A, P), comp(pi(P2(C); x), id(C))), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(x2(A, P), id(C)))
+let Sg2 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := mid3(whiskL(L(u0, u1, A, B), pi(P2(C); g)), anat(ww(A, P), pi(P2(C); x), id(C)), whiskR(x2(A, P), id(C)))
+let Sg3 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := brk3(whiskL(L(u0, u1, A, B), pi(P2(C); g)), assoc'(L(u0, u1, A, B), pi(P2(C); x), id(C)), whiskR(whiskR(ww(A, P), pi(P2(C); x)), id(C)), whiskR(x2(A, P), id(C)))
+let Sg4 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := lst3(whiskL(L(u0, u1, A, B), pi(P2(C); g)), assoc'(L(u0, u1, A, B), pi(P2(C); x), id(C)), Sx(A, P))
+let Sg5 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := brk4(whiskL(L(u0, u1, A, B), pi(P2(C); g)), assoc'(L(u0, u1, A, B), pi(P2(C); x), id(C)), whiskR(x1(A, P), id(C)), io(u0))
+let Sg {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := vcomp2(Sg1(A, P), vcomp2(Sg2(A, P), vcomp2(Sg3(A, P), vcomp2(Sg4(A, P), Sg5(A, P)))))
+let Tf {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := vcomp2(whiskR3(bf(u0, u1, A, B), io(u0)), vcomp2(va'(e1(A, P), A, io(u0)), whiskL3(e1(A, P), mc(id3(A)))))
+let Tg {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := vcomp2(whiskR3(bg(u0, u1, A, B), io(u0)), vcomp2(va'(e1(A, P), B, io(u0)), whiskL3(e1(A, P), mc(P))))
+let If {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') := whiskR3(ich(ww(A, P), pi(P2(C); f)), tl2(A, P))
+let Ig {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') := whiskR3(ich(ww(A, P), pi(P2(C); g)), tl2(A, P))
+let Uf {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := vcomp2(brk1(whiskR(ww(A, P), pi(P2(C); y)), whiskL(L(u0, u1, A, B'), pi(P2(C); f)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(x2(A, P), id(C))),
+     vcomp2(whiskL3(whiskR(ww(A, P), pi(P2(C); y)), bf(u0, u1, A, B')),
+     vcomp2(va(whiskR(ww(A, P), pi(P2(C); y)), e2(A, P), A),
+     vcomp2(whiskR3(Cy(A, P), A), va'(e1(A, P), id2(u1), A)))))
+let Ug {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B')
+  := vcomp2(brk1(whiskR(ww(A, P), pi(P2(C); y)), whiskL(L(u0, u1, A, B'), pi(P2(C); g)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(x2(A, P), id(C))),
+     vcomp2(whiskL3(whiskR(ww(A, P), pi(P2(C); y)), bg(u0, u1, A, B')),
+     vcomp2(va(whiskR(ww(A, P), pi(P2(C); y)), e2(A, P), B'),
+     vcomp2(whiskR3(Cy(A, P), B'), va'(e1(A, P), id2(u1), B')))))
+let FL1 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') (fl : pi(P2(C); f) -> pi(P2(C); g))
+  := whiskR3(fst3(whL2(L(u0, u1, A, B), fl), assoc'(L(u0, u1, A, B), pi(P2(C); x), id(C)), whiskR(x1(A, P), id(C))), io(u0))
+let FLZ {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') (fl : pi(P2(C); f) -> pi(P2(C); g))
+  := whiskR3(whiskR3(whL2(L(u0, u1, A, B), fl), whiskR(ww(A, P), comp(pi(P2(C); x), id(C)))), tl2(A, P))
+let FL2 {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') (fl : pi(P2(C); f) -> pi(P2(C); g))
+  := whiskR3(whiskL3(whiskR(ww(A, P), pi(P2(C); y)), whL2(L(u0, u1, A, B'), fl)), tl2(A, P))
+let Kg' {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') : vcomp2(Ig(A, P), Ug(A, P)) -> vcomp2(Sg(A, P), Tg(A, P))
+  := rw(Kg(A, P))
+let Kf' {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') : vcomp2(If(A, P), Uf(A, P)) -> vcomp2(Sf(A, P), Tf(A, P))
+  := vc4(Kf(A, P), ?)
+
+let XS {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') (fl : pi(P2(C); f) -> pi(P2(C); g))
+  : vcomp2(Sf(A, P), FL1(A, P, fl)) -> vcomp2(FLZ(A, P, fl), Sg(A, P))
+  := vc4(?, vc4(w4l(Sf1(A, P), w4l(Sf2(A, P), w4l(Sf3(A, P), w4l(Sf4(A, P), N5(whL2(L(u0, u1, A, B), fl), assoc'(L(u0, u1, A, B), pi(P2(C); x), id(C)), whiskR(x1(A, P), id(C)), io(u0)))))), vc4(?, vc4(w4l(Sf1(A, P), w4l(Sf2(A, P), w4l(Sf3(A, P), w4r(N4(whL2(L(u0, u1, A, B), fl), assoc'(L(u0, u1, A, B), pi(P2(C); x), id(C)), Sx(A, P)), Sg5(A, P))))), vc4(?, vc4(w4l(Sf1(A, P), w4l(Sf2(A, P), w4r(N3(whL2(L(u0, u1, A, B), fl), assoc'(L(u0, u1, A, B), pi(P2(C); x), id(C)), whiskR(whiskR(ww(A, P), pi(P2(C); x)), id(C)), whiskR(x2(A, P), id(C))), vcomp2(Sg4(A, P), Sg5(A, P))))), vc4(?, vc4(w4l(Sf1(A, P), w4r(N2(whL2(L(u0, u1, A, B), fl), anat(ww(A, P), pi(P2(C); x), id(C)), whiskR(x2(A, P), id(C))), vcomp2(Sg3(A, P), vcomp2(Sg4(A, P), Sg5(A, P))))), vc4(?, vc4(w4r(N1(whL2(L(u0, u1, A, B), fl), whiskR(ww(A, P), comp(pi(P2(C); x), id(C))), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(x2(A, P), id(C))), vcomp2(Sg2(A, P), vcomp2(Sg3(A, P), vcomp2(Sg4(A, P), Sg5(A, P))))), ?))))))))))
+
+let core {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') (fl : pi(P2(C); f) -> pi(P2(C); g))
+  : vcomp2(inv_l(Tf(A, P)), vcomp2(FL1(A, P, fl), Tg(A, P))) -> vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P)))
+  := vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4r(inv_l(inv_lam(Sf(A, P))), vcomp2(FL1(A, P, fl), Tg(A, P)))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4r(XS(A, P, fl), Tg(A, P)))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4l(FLZ(A, P, fl), inv_l(Kg'(A, P))))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4r(wr3d'(whiskR3(whL2(L(u0, u1, A, B), fl), whiskR(ww(A, P), comp(pi(P2(C); x), id(C)))), ich(ww(A, P), pi(P2(C); g)), tl2(A, P)), Ug(A, P)))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4r(wr4(ich2(ww(A, P), fl), tl2(A, P)), Ug(A, P)))), vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4r(wr3d(ich(ww(A, P), pi(P2(C); f)), whiskL3(whiskR(ww(A, P), pi(P2(C); y)), whL2(L(u0, u1, A, B'), fl)), tl2(A, P)), Ug(A, P)))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4l(If(A, P), insR(Uf(A, P), vcomp2(FL2(A, P, fl), Ug(A, P)))))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4r(Kf'(A, P), vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P)))))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4r(inv_lam(Sf(A, P)), vcomp2(Tf(A, P), vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P)))))), vc4(?, vc4(w4r(inv_lam(Tf(A, P)), vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P)))), ?)))))))))))))))))))
+
+check "core at m = 1, with no mark on C" (W C : *) (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P : B -> B')
+  : vcomp2(inv_l(Tf(A, P)), vcomp2(FL1(A, P, fl), Tg(A, P))) -> vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P)))
+  := core(A, P, fl)
+check "… and its reverse with the grpd mark" (W : *) (C : *)^{grpd 1} (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P : B -> B')
+  : vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P))) -> vcomp2(inv_l(Tf(A, P)), vcomp2(FL1(A, P, fl), Tg(A, P)))
+  := inv_l(core(A, P, fl))
+fail "the reverse needs the mark: ich2 is directed" (W C : *) (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P : B -> B')
+  : vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P))) -> vcomp2(inv_l(Tf(A, P)), vcomp2(FL1(A, P, fl), Tg(A, P)))
+  := inv_l(core(A, P, fl))

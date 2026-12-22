@@ -240,7 +240,7 @@ Checked with no change needed:
 
 ## 7. Final reading against the repaired descent rule (2026-12-22, same thread)
 
-Spec §9.2 as repaired in PR 1605 (ledger S59 (D)) asks two things at every marked index cell: the family's comparison κ_v against the lift is `inv` in every dimension ≥ 2, and every k-cell of descent data (k ≥ 1) has an `inv` component there. Item 7 of the prompt now says both, and says explicitly that dimensions ≥ 3 follow the same lax/pseudo rule.
+Spec §9.2 as repaired in PR 1605 (ledger S59 (D)) asks two things at every marked index cell: the family's comparison κ_v against the lift is `inv` in every dimension ≥ 2, and every k-cell of descent data (k ≥ 1) has an `inv` component there. Item 7 of the prompt now says both, in the wording agreed with "Settle the kernel mark judgment", with "pseudo" for "marked" because the prompt has no contexts.
 
 | Level | Prompt, item 7 | Test at S = pseudo colimit of ⊤ over the walking 2-cell, S ≃ ⊤ |
 |---|---|---|

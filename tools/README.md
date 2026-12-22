@@ -64,6 +64,8 @@ cd ../src && LC_ALL=C.UTF-8 agda +RTS -M12G -RTS CaTTExp/Generated/All.agda
 
 `cone_scalar_births.py` computes the cone values over a scalar α : 1_f → 1_f for `notes/reviews/looped-index-gluing-check-2026-12-22.md` §3. Run `python3 -I tools/cone_scalar_births.py`.
 
+`hss_pasting_inputs.py` checks the hypotheses of Theorem HSS for Cone(Q; c), Tr_n(Q; c) with n ≤ 3 and Q ⊗ D¹, over all small pasting contexts Q, for `notes/reviews/hss-pasting-inputs-check-2026-12-22.md` §6. Run `python3 -I tools/hss_pasting_inputs.py 6`.
+
 `double_cone_top_cells.py` checks the top cells of a cone over a cone, and over a transfor shape Tr_n for n ≤ 3, for `notes/reviews/looped-index-gluing-k-mark-2026-12-22.md` §6. Run `python3 -I tools/double_cone_top_cells.py`.
 
 `tensor_atom_tableau.py` checks the tensor-atom tableau formula (4) of `notes/conjectures/answered/gray-tensor-of-contexts-rule-2026-11-18.md` for p, q ≤ 4 (Steiner sign convention). Run `python3 tools/tensor_atom_tableau.py`; it prints the number of mismatches (0).

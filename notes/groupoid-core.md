@@ -663,6 +663,15 @@ Whether the same commutation also bears on DESC-tr is not yet checked. Its first
 - (C-ker) has the same shape. The kernel-pair constructor contracts every stage-n pair one stage later. To conclude that t is monic, one needs q ×_Y q to be effectively surjective onto T ×_Y T, which is again a pullback-stability property.
 - The request already states the weaker form ("it is enough that e detects m"), so it needs no change for this.
 
+**Gluing lemma from points only (2026-12-22; `reviews/truncation-from-homs-points-only-check-2026-12-22.md` §5, PR 2024, by hand, argument level).** If M → W is monic and a cocartesian fibration, and every groupoid-parametrised point of W factors through M, then M ≃ W. The proof uses descent and the point test (P) of item 6. It does not use item 3's mixed-cell test.
+
+*Consequence, examined the same hour: A_0 cannot be cut down to points.* The positive globes of A_0 do more than feed the gluing lemma.
+- At hom levels below d, the passing cells are invertible. A mono contains every invertible cell whose source lies in it, because maps out of I^inv ≃ ⊤ factor as their source does. So no globes are needed there.
+- At level d, the boundary constructor supplies the cells.
+- At levels above d, P := W ×_Y C → W must still lift non-invertible cells of W of degree > d, in CF-hom. C contains those only because A_0 evaluates *every* passing globe, of every dimension.
+
+So with A_0 := Core(Y), C would miss the high cells, and P → W would fail CF-hom above level d. The points-only gluing lemma simplifies the last step of the reduction, but A_0 and the assumed globe family stay. The request is unchanged.
+
 ## 2. The former SUB
 
 ### 2.1 Rules

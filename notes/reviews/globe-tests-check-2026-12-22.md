@@ -73,7 +73,7 @@ Both can be kept: (GLB) as the rule, and (GLB-Σ) as the instance for which noth
 **(GLT) is not needed: confirmed.** My cut-one review said that the lift g : W ⊗ I → T needs (GLT). That is true of the written proof. With t relatively `grpd_1`, rel(t; e) gives g `inv` directly for every W. No circle arises: `-absorption` proves (1) before it uses reflection.
 
 **The premise can be met, uniformly in n [sketch].** Let α be a 1-cell of 𝒦(X, T) with α ▹ t `inv`.
-1. *X = U.* α is a U-family of arrows of T. t inverts arrows at points, and by `-absorption` §1 the lift (1) of such a family is `inv`.
+1. *X = U.* α is a U-family of arrows of T, and it is `inv` by L₁(1_T) (`-absorption` §1). The equivalence (1) alone would not give this. *[Reworded the same day; see `groupoid-core-higher-cuts-second-reading-2026-12-22.md` §2.]*
 2. *X = U ⊗ ΣA.* By 1, α is `inv` at the two poles. Conjugate the target along these two arrows. α becomes a 1-cell between maps A → Hom_T(z, y) over U.
 3. U is a groupoid, so t z factors through Core(Y), and z ≃ q x for some x : U → X. By (1), Hom_T(q x, y) → Hom_Y(t q x, t y) is mono, with image the arrows invertible at points.
 4. The image of α in Hom_Y is `inv`, so it factors through the collapse A ⊗ D¹ → A. The collapse has a section and the map is mono, so α factors through it too. This holds for every A.

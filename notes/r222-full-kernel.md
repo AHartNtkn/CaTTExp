@@ -411,9 +411,9 @@ So the extension to sorts over bases is not done. Besides BREP's action at chang
 (a)–(c) were asked of the chapter 8 thread. Its answers (2026-12-22):
 - (c) is **settled**. U ⊗ V := μ(X, m : (U, V ▸ X)) and I are initial models, and the residuals are BREP with an empty bound part and a list apex (spec §8.0). Their actions are BREP's.
 - (a) is **open**. The actions need Λ only at `inv` cylinders. The lax Λ on cells, which exists for A\C only, is not needed. Λ's naturality at `inv` cells in each apex slot is not stated anywhere. Chapter 8's owner expects it to follow from BREP's (higher) clause read with (SLOT-coh)'s `inv`-cell action, but has not checked this (ledger S40(e4), S52(b)).
-- (b) is **open**. (MIX-intro) takes an explicit witness, so its premise is evidence-shaped, but nothing written down says that §3.7 covers it. Owner: "Get the groupoid core by comprehension".
+- (b) is **settled** (spec §8.1, PR 1587; `reviews/mix-evidence-2026-12-22.md`). A mix(P|Q) premise may be met by evidence `!`, intro(e), conj(θ; e_θ; m) or cut(m; s), with the same forms one level up. A rule whose mix premise is met by evidence then concludes by evidence. So (E) applies, with conj carrying the mark.
 
-So multimaps extend once (a) and (b) are written.
+So multimaps extend once (a) is written and multimap cylinders are defined (F7).
 
 **Working order while round 5 is out.**
 1. Sorts over bases: (i)–(iii) above.

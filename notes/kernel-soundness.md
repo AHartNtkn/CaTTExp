@@ -1556,7 +1556,7 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 
 **User schemes with (CYL-ind), and its instance (S-∀-nat): (c′) at every evidence form.** For a general invariant A, the displayed part of ind(d) is the transport of d's displayed part along the contraction of the glued E_δ (Theorem 9.5′ item 8, *Gluing*), and the forms below are the case A := the cylinders of inst(e, −) (drafted against R1–R4 of `reviews/s-forall-nat-check-2026-12-22.md`; in house). For each form, how inst(e, −) and nat(e; d) are given in the gluing:
 - *Neutral:* `!`, hyp(x) of (S-mark), (S-sub), and their (S-proj) and (S-∀) instances. nat is primitive. Its displayed part is the action of the displayed natural section on the glued path.
-- *(opq-mark):* neutral in the syntax. The C5⁺ corollary unfolds it first, with the `inv` unfolding cell of O2.
+- *(opq-mark):* neutral in the syntax. The C5⁺ corollary is stated for unfolded terms, and a model interprets o as its body. No cell joins o[σ] to its body.
 - *Computed, each with an `inv` computation cell (R2):*
   - (S-coh′) and coherence cases: nat is a coherence comparison.
   - Closure and entailment certificates: nat is the certificate's recipe applied to d (Theorem 9.5′ item 6′).
@@ -1565,7 +1565,7 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
   - Trunc fillers fill_C and ctr: unique up to contractible choice.
   - (S-intro) witnesses, (GRPD-intro) and (TRUNC-intro) with their (GLB) restrictions, and (GRPD-intro-rel): the witness term's action on d.
 - *Property-valued R:* can, rel(p; e), cut(m; s), intro(e) and the other gap-mark forms. nat is a mark, so nothing is computed.
-- *Tower-sourced:* clock (INV-clock), cyclic fixE, entailments into Inv. These are allowed as the evidence e, read as in item (h) of §38.7. They are not allowed in the cells of a parameter cylinder d. Nor are hypothesis or (opq-mark) leaves: the cells must be `inv` by unconditional evidence (second check, B option 1), so that the condition survives substitution and unfolding.
+- *Tower-sourced:* clock (INV-clock), cyclic fixE, entailments into Inv. These are allowed as the evidence e, read as in item (h) of §38.7. They are allowed in the cells of a parameter cylinder d too (no R1, PR 2195). There the gluing displays them as equivalences (§46.3 step 1). In C's own interpretation they are not paths (§46.1).
 - *Q-comparisons on d (R4)* are by recursion on all of Q's clauses, ∀-clauses included (second check, A). They are checked `inv` cells, so they are glued as `inv` cells (A §1 item 2). R3 is their finite bound.
 
 

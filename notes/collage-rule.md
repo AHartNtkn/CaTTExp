@@ -17,7 +17,8 @@
 ```
    A fully faithful and essentially surjective functor is an equivalence. The kernel cannot prove this now: for objects with non-invertible cells above level 1 it is r6's open question.
 5. **What (EQ-pt) buys** (§5): (D)^k at every finite k, so the k-cores without SUB; (COLL); the equivalence between profunctors and objects over I; and (INV-pt), so the clause "(FULL-mark) at maps" can go. The count of primitive assumptions does not rise.
-6. **The adjoint (EXP)** is sound and independent in purpose. It is not needed for the cores. Its real use is mapping objects over an arbitrary groupoid base, (J1) (§6).
+6. **SUB is not needed for the groupoid core either** (§8). (MIX-refl) and (MIX-iso) follow from rules already in the spec, at evidence, without (EQ-pt).
+7. **The adjoint (EXP)** is sound and independent in purpose. It is not needed for the cores. Its real use is mapping objects over an arbitrary groupoid base, (J1) (§6).
 
 **Recommendation.** Check (EQ-pt) first. If it holds up, take it in place of (FULL-mark) at maps, narrow SUB as planned (`groupoid-core.md` §§1.24–1.27), and then drop SUB's k-cores. r6 then asks whether (EQ-pt) is derivable, which is a question about redundancy and blocks nothing.
 
@@ -199,3 +200,74 @@ This is easier than a row for (COLL), because no lift has to be chosen: `inv` da
 5. §2 Step 2 and the finite premise of §3.
 
 **After the checks.** If (EQ-pt) passes: the rule goes to the spec (chapter 3, beside (INV-pt)) and to Rocq (standard 9). Neither has been started.
+
+## 8. The groupoid core without SUB: (MIX-refl) and (MIX-iso) are derivable
+
+*2026-12-22, answering `groupoid-core.md` §1.28. In-house, argument level, **unchecked**. Notation of §1.6 there: Z/I is the lax cotensor, with maps X ⊗ I → Z; I\ᵐZ is the marked residual; Core(Y) := lim(Y →^{η} (Y ⊗ I)/I ←^{j} I\ᵐ(Y ⊗ I)); t_f := m ∘ (f, 1_I) : (W, I ▸ Y ⊗ I).*
+
+**Result.** Both rules follow from rules already in the spec, **at evidence**, for cells of every level, with lax families of any parameter object. (EQ-pt) is not used and does not have to be widened. So SUB-η and SUB-tail hold for Core(Y), and Core(Y) is `grpd_1` by the cotensor datum. §1.6 there says that SUB-tail does not follow because the gap-mark clauses never eliminate a mark. As clauses of the bare judgment that is right. The row (×-out) does eliminate it.
+
+### 8.1 Three lemmas
+
+**Lemma 1 (a gap mark can be used).** Let t : (W, I ▸ Z) have mix(W|I), and let θ be a j-cell of 𝒦(X, W), j ≥ 1, X arbitrary. Then the top cell of t ∘ (θ, 1_I) : X ⊗ Dʲ ⊗ I → Z, written t(θ ⊗ e), is `inv` as a (j+1)-cell of 𝒦(X, Z).
+
+*Proof.* By (×-out) at n = 0 there are t̂ : W × I → Z and an `inv` cell t̂ ∘ κ ≅ t. By (S-conj) it is enough that κ(θ ⊗ e) is `inv` in W × I. Its two projections are the top cell of X ⊗ Dʲ ⊗ I pushed through a map that forgets I, and through one that forgets X and Dʲ. Both are degenerate, so they are `inv` by (COH-inv). A cell into a product is `inv` when its projections are, by (LIFT-inv). ∎
+
+No step looks at the points of X, so θ may be lax in X. The same proof works for blocks on either side of the gap, for two generic cells a, b in place of θ, e, and with I on the left.
+
+**Lemma 2 (homs of a suspension).** Let ΣY be Y ⊗ I with its ends collapsed to s and t, and let φ : Y ⊗ I → ΣY. The transpose φ̂ : Y → Hom_{ΣY}(s, t) := {s} ×_{ΣY} (ΣY/I) ×_{ΣY} {t} is `inv`.
+
+*Proof.* This is Proposition 1 at X = Y = ⊤ and H = Y. By DESC₀ glue P over ΣY from the fibres ⊤ and Y along the diagonal Y → Y × Y over Y. Steps 3 and 4 there give P ≃ s ↓ ΣY. The two inverted families are degenerate here, and the source s is a closed point, so step 6, which uses (INV-pt), is not needed. ∎
+
+**Lemma 3 (cells of the marked residual).** Let c be a k-cell of 𝒦(V, I\ᵐZ), k ≥ 1. If its evaluations at 0 and at 1 are `inv`, then c is `inv`.
+
+*Proof.* By (LAM-inv) it is enough that the cell of (I, V ▸ Z) that c represents is `inv`. The input I is a shape input, so this is tested at 0, 1 and e. At 0 and 1 it is the hypothesis. At e it is the mixed cell of e with the k-cell c, and that is `inv` by Lemma 1, because the multimap for c, (I, V, ⟦Dᵏ⟧ ▸ Z), has mix(I | V, ⟦Dᵏ⟧). ∎
+
+### 8.2 The two rules
+
+**(MIX-refl)** *If t_f has mix(W|I), then f ∘ θ is `inv` for every cell θ of level j ≥ 1 of 𝒦(X, W).*
+
+*Proof.* Consider the j-cell φ̂ ∘ f ∘ θ of 𝒦(X, ΣY/I). It is `inv` if its restrictions to 0, 1 and e are, by (LIFT-inv) for the cotensor. At 0 and 1 it is constant at s and t. At e it is φ applied to t_f(θ ⊗ e), which is `inv` by Lemma 1. So φ̂ ∘ (f ∘ θ) is `inv`. By Lemma 2 and (S-conj), f ∘ θ is `inv`. ∎
+
+The order of the inputs matters and is right: a j-cell of 𝒦(X, ΣY/I) is a map out of X ⊗ Dʲ ⊗ I, the same order as in t_f ∘ (θ, 1_I).
+
+**(MIX-iso)** *If t, t′ : (U, V ▸ Z) have mix(U|V) and c : t ⇒ t′ is `inv`, then c has mix(U|V).*
+
+*Proof.* Use (MIX-intro) one level up, the evidence form intro(e) of spec §8.1. It asks that the generating square of c at generic a, b be `inv`. Read in the target Z/I, this cell has three parts:
+- the squares of t and of t′ at a, b, `inv` by Lemma 1;
+- the interchanger of the square a ⊗ b with c, `inv` by (INV-fac), since c is `inv`.
+
+(LIFT-inv) for the cotensor gives the claim. For c at a shape input in another gap, read the target as the corresponding residual. ∎
+
+The related statement that t′ is marked when t is needs no proof: it is the evidence form conj(θ; e_θ; m) of spec §8.1.
+
+### 8.3 SUB's rules for Core(Y)
+
+- *(SUB-uni):* `groupoid-core.md` §1.6, no new rule.
+- *(SUB-cons), at every level.* Let e : ι f ⇒ ι g be `inv`, f, g : V → Core(Y).
+  1. Whiskering with η and conjugating by the cone cells gives an `inv` cell c : j pr₂ f ⇒ j pr₂ g into (Y ⊗ I)/I.
+  2. As a map (V ⊗ D¹) ⊗ I → Y ⊗ I it is marked, by (MIX-iso). So it factors through (V ⊗ D¹) × I. After the swap it gives c₂ : pr₂ f ⇒ pr₂ g with j c₂ ≅ c.
+  3. c₂ is `inv` by Lemma 3, since its evaluations at 0 and 1 are those of c.
+  4. (e, c₂) with that comparison is an `inv` cell ē : f ⇒ g over e, by (LIFT-inv) for the pullback.
+
+  For higher cells replace V by V ⊗ Dᵏ and keep the boundary fixed.
+- *(SUB-η)* is (SUB-cons) at ε, as in spec §6.9.
+- *(SUB-tail).* Let θ be a j-cell of 𝒦(X, Core(Y)), j ≥ 1.
+  1. t_ι has mix(Core(Y)|I): the cone cell joins it by an `inv` cell to the uncurrying of j pr₂, which is a cut along κ. Use conj.
+  2. ι θ is `inv`, by (MIX-refl).
+  3. So ι θ is joined by an `inv` cell e to a degenerate cell ι σ*u, with u the source face of θ (step 1 of Proposition 3).
+  4. (SUB-cons) lifts e to an `inv` cell θ ≅ σ*u, over X ⊗ Dʲ. So θ is `inv`, by (S-conj).
+- *(SUB-lift).* At the profile of the core its premise makes β `inv`, so it is (SUB-cons).
+- *At a shape input in another gap,* (X, ⟦Dʲ⟧, X′ ▸ Core(Y)): the same proof with X′ carried along. Lemma 1 is stated for blocks. I have not written this case separately.
+
+**Core(Y) is `grpd_1`, once and for all.** Apply SUB-tail to one cell, the universal arrow λ of 𝒦(Core(Y)/I, Core(Y)). It is `inv`, so by step 3 above 1 ≅ d ∘ s on Core(Y)/I, with s the source and d the identities. That is the cotensor datum at k = 1 (`grpd-datum.md` §7.1.4). So the export problem of a rule about *every* cell disappears. The opaque definition Core carries one object mark, and cells into it are read by (OBJ-1).
+
+### 8.4 What this changes, and what it does not
+
+- *K_A of `groupoid-core.md` §1.28 needs no new mark rule.* Its new primitive is (EQ-pt) alone. All of SUB and the clause "(FULL-mark) at maps" go.
+- *The marks come by evidence,* apart from those read through the object mark of Core(Y). (MIX-refl) and (MIX-iso) themselves do not become clauses of the bare judgment.
+- *No circle.* Used: (×-out), (MIX-intro), the mix evidence forms, (LIFT-inv), (S-conj), (LAM-inv), (INV-fac), (COH-inv), DESC and DJ_L at the closed point s. No `grpd_1`, SUB, FULL, (INV-pt) or (EQ-pt). So Core(Y) can be defined before `grpd_1`.
+- *Scope.* As for Theorem P: models where × is ⊗ with its mixed cells inverted, which is where (×-out) is sound. Strict models are excluded.
+- *Still a cost of K_A:* `grpd_1` on INIT sorts changes to the cotensor datum, and the use rule of that datum above level 1 rests on `grpd-datum.md` §7.1.4 (Lemma F).
+
+**What to check:** Lemma 1 (that forgetting I sends the top cell to a degenerate one at every j and X), Lemma 2, and the use of (MIX-intro) one level up in (MIX-iso).

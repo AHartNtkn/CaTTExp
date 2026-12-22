@@ -1,6 +1,6 @@
 # (T-init) with several `inv` operations: false above sets
 
-*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82. Answers the gap found in `reviews/t-init-several-inputs-check-2026-12-22.md`. By hand, argument level. Independently checked 2026-12-22, CORRECT WITH FIXES (`reviews/t-init-inv-operations-check-2026-12-22.md`); fixes applied.*
+*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82. Answers the gap found in `archive/reviews/t-init-several-inputs-check-2026-12-22.md`. By hand, argument level. Independently checked 2026-12-22, CORRECT WITH FIXES (`archive/reviews/t-init-inv-operations-check-2026-12-22.md`); fixes applied.*
 
 ## 0. Result
 

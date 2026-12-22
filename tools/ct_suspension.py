@@ -1,6 +1,6 @@
 """
 CT for I ⊗ Dⁿ by the suspension construction of
-notes/conjectures/answered/canonical-gray-terms-2026-11-19.md (§§1–4).
+notes/archive/conjectures/answered/canonical-gray-terms-2026-11-19.md (§§1–4).
 
 Builds, for n = 0..N, the family context Fam(I ⊗ Dⁿ) and a term T(c) for
 every cell c of I ⊗ Dⁿ of dimension ≤ n + 1 + EXTRA (identity towers

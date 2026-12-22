@@ -128,7 +128,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 ## Subfolders
 
 - [`conjectures/`](conjectures/README.md): problem statements, researcher answers that we rely on, and the outbox of prompts ready to send.
-- `reviews/`: independent checks of live proofs, answers and prompts, named after what they check.
+- `reviews/`: the checks that contain a proof or a counterexample that a live note cites and does not contain. All other finished checks are in `archive/reviews/`.
 - [`archive/`](archive/README.md): what we don't use, in the same folder layout.
 
 ## When a note is archived
@@ -145,6 +145,8 @@ A counterexample or failed route that explains why a current rule has its form c
 1. `git mv notes/<path> notes/archive/<path>`, keeping the file name. Nothing is deleted. If only part of a note is dead, move that part to `notes/archive/<name>` and leave its heading with a one-line pointer.
 2. Add a line to `archive/README.md` that says what replaced it or why it is not used, and take its line out of this file.
 3. Run `python3 tools/check_note_links.py --fix`, which rewrites the mentions of the moved file, then fix by hand whatever it still reports.
+
+**Reviews and prompts.** A review is a record once its fixes are applied. Copy any proof or counterexample that is found only there into the note it checks, and archive the review in the same PR. The ledger may link to the archive. An answered prompt, and the correction and check files that come with an answer, go to the archive when the answer is filed. The answer stays only while a live note relies on its theorem.
 
 **Agda notes.** The formalization is moving to Rocq (2026-12-22). These notes only describe the Agda encoding, and they stay here until the Agda code they describe is archived. The PR that moves the code to `archive/agda/` moves the note to `notes/archive/`: `agda-sketch-findings.md`, `agda-gray-findings.md`, `integrated-kernel.md`, `operation-heads.md`, `chapter8-brep-agda.md`, `gray-cylinders.md`, `gray-model-formal-plan.md`, `catt-lim-formalization.md`. If such a note also holds a mathematical finding that the spec or a proof cites, that part stays live. `port-scope.md` stays live.
 

@@ -1,6 +1,6 @@
 # Coherence of planar substitution: the former (SLOT-coh)
 
-*2026-12-22, thread "Settle chapter 8's multimap judgment" (ledger S40(e1)). Asked by the C5⁺ gluing check (`reviews/c5plus-gluing-check-2026-12-22.md` §1.2): can the coherence of `nest`, `unit`, `swap` and ⟪L, α, R⟫ be derived from the current rules? If not, give the most general rule that supplies it in CaTT's style, and say which clauses it makes redundant. Agda: `Binder/BrepMMSlot` (module `SlotCoh`), `Binder/BrepMMSlotCohExamples`.*
+*2026-12-22, thread "Settle chapter 8's multimap judgment" (ledger S40(e1)). Asked by the C5⁺ gluing check (`archive/reviews/c5plus-gluing-check-2026-12-22.md` §1.2): can the coherence of `nest`, `unit`, `swap` and ⟪L, α, R⟫ be derived from the current rules? If not, give the most general rule that supplies it in CaTT's style, and say which clauses it makes redundant. Agda: `Binder/BrepMMSlot` (module `SlotCoh`), `Binder/BrepMMSlotCohExamples`.*
 
 ## 0. Result
 
@@ -71,7 +71,7 @@ This is chapter 2's coherence clause (§2.2), with 𝔉(Γ) replaced by F_mm(Π)
 
 ### 2.3 Cells on the spine (the general form)
 
-To cover ⟪L, α⟫ for a lax α, let a node carry a pasting context of L-cells in its hom, as an L pasting context does. Call a node a **spine node** if it lies in the **last tree of the forest** and every slot on its path to that tree's root is the last slot, so no input stands to its right. Π must also be **linear**: each node and each wire is used once. Only spine nodes may carry directed cells. (Corrected after `reviews/slot-coherence-check-2026-12-22.md` §2: with "the root of any tree" in place of "the last tree", ⟪f, z⟫ ⇒ ⟪f′, z⟫ for a lax α : f ⇒ f′ would be admitted, and it does not exist. Both clauses are needed, `reviews/slot-coherence-cells-check-2026-12-22.md` §2.)
+To cover ⟪L, α⟫ for a lax α, let a node carry a pasting context of L-cells in its hom, as an L pasting context does. Call a node a **spine node** if it lies in the **last tree of the forest** and every slot on its path to that tree's root is the last slot, so no input stands to its right. Π must also be **linear**: each node and each wire is used once. Only spine nodes may carry directed cells. (Corrected after `archive/reviews/slot-coherence-check-2026-12-22.md` §2: with "the root of any tree" in place of "the last tree", ⟪f, z⟫ ⇒ ⟪f′, z⟫ for a lax α : f ⇒ f′ would be admitted, and it does not exist. Both clauses are needed, `reviews/slot-coherence-cells-check-2026-12-22.md` §2.)
 
 The device is then the free Gray-enriched planar multicategory 𝔉_mm(Π). The hom at the total composite is the Gray tensor of the spine nodes' Steiner complexes, in execution order (leaf first), as L's 𝔉(Γ) is for a chain. Both clauses of spec §2.2 apply, coherence and operation.
 
@@ -103,7 +103,7 @@ Cells need not occur. On a bare Π this is §2.2's condition. The cell terms of 
   Every head is invertible, so the clause "every head is `inv`" is sound for this form.
 - *What it does not reach.* A cell that is invertible only by an infinite tower carries no derivable mark, so it cannot instantiate a cell entry.
 
-Checked at argument level with the condition above (`reviews/slot-coherence-cells-check-2026-12-22.md` §1.3; the first draft, `reviews/slot-coherence-check-2026-12-22.md` §3, asked for every variable to occur, which refuses ⟪L, α, R⟫ itself). **Agda:** the side condition is encoded (§5). Of the instances above, Agda checks ⟪L, α, R⟫ with R nonempty, its reverse, ⟪L, α ; β, R⟫ and its functoriality. The naturality of the laws in α and the cancellation with α⁻ˡ are not checked.
+Checked at argument level with the condition above (`reviews/slot-coherence-cells-check-2026-12-22.md` §1.3; the first draft, `archive/reviews/slot-coherence-check-2026-12-22.md` §3, asked for every variable to occur, which refuses ⟪L, α, R⟫ itself). **Agda:** the side condition is encoded (§5). Of the instances above, Agda checks ⟪L, α, R⟫ with R nonempty, its reverse, ⟪L, α ; β, R⟫ and its functoriality. The naturality of the laws in α and the cancellation with α⁻ˡ are not checked.
 
 ### 2.5 Cells between composites: the rewriting form, and the cylinder
 
@@ -207,7 +207,7 @@ So spec §8.1 lists one former in place of the four laws and their reverses. The
 - *Interpreting the heads.* A (SLOT-coh) head is interpreted by the composite path s₀ ≃ φ(⟦s₀⟧) = φ(⟦u₀⟧) ≃ u₀, and at higher levels by the unique-up-to-contractible-choice filler in that space. So parallel heads agree up to invertible cells at every level.
 - *Status.* This is L's argument (spec §2.2, oriented (∞,ω)-categories) with F_mm in place of 𝔉. It shares L's open end, the coherent choice needed for strict substitution ((S2′), `semantics-gaps.md` §2). It is consistent with review A5 (`kernel-soundness.md` §19): the heads are not stand-alone contractible fillers, and they are interpreted by the monoidal structure's coherence as one package. **Argument level.** The cell form §2.3 adds L's directed Gray tensor on the spine, as in L's own soundness proof.
 
-**For C5⁺** (`reviews/c5plus-gluing-check-2026-12-22.md` §1.2, §3):
+**For C5⁺** (`archive/reviews/c5plus-gluing-check-2026-12-22.md` §1.2, §3):
 - In M, a (SLOT-coh) head is interpreted as a `coh` head is: the syntactic head together with the 𝒱-filler over it. The solution space is contractible because the 𝒱 side is. So "the syntactic output is a point of the contractible package" holds for the slot laws.
 - With the representing objects ⟪L⟫ and the rows at every slot (spec §8.0, Lemma R), the syntax's underlying ∞-category 𝓕₀ is a representable planar ∞-multicategory, i.e. monoidal. The tensor is ⟪–⟫, and the associator ⟪L, ⟪M⟫, R⟫ ≃ ⟪L, M, R⟫ is the invertible row comparison. Biclosure comes from \ and /.
 - **Naturality in invertible cells.** A monoidal structure on 𝓕₀ needs the structure cells to be natural in the paths of its mapping spaces, i.e. in invertible cells in every slot. §2.4 gives this, coherently, for the class D of *derivably* `inv` cells. It does not give it for cells invertible only by a tower, which carry no mark. So "𝓕₀ is monoidal" along arbitrary paths does not follow from any rule that reads marks. This is `kernel-soundness.md` §35.1's obstruction at a new place: the tensor joins the rows that need gluing along marked paths (consumer's item, §35.3 there).

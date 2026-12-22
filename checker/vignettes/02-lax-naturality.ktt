@@ -31,7 +31,7 @@ coh unpad (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g
   : beta_first2(a, b) -> beta_first(a, b)
 -- pad ; unpad ⇒ id is again a coherence-case cell: pad and unpad are
 -- coherence-case cohs, which the variable form reads as identities (spec §2.2).
--- Regression for review K-R1 (notes/reviews/kernel-checker-2026-12-16.md):
+-- Regression for review K-R1 (notes/archive/reviews/kernel-checker-2026-12-16.md):
 -- graySideV rejects it, SupportG's sideG accepts it.
 coh padunpad (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
   : vcomp2(pad(a, b), unpad(a, b)) -> id3(beta_first(a, b))

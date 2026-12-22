@@ -1,4 +1,4 @@
--- Tests meant to break (SLOT-coh) (notes/reviews/slot-coherence-check-2026-12-22.md).
+-- Tests meant to break (SLOT-coh) (notes/archive/reviews/slot-coherence-check-2026-12-22.md).
 -- Run from the repository root:
 --   agda -i src -i tools/researcher-checks/slot-coh-2026-12-22 \
 --     tools/researcher-checks/slot-coh-2026-12-22/Brk.agda

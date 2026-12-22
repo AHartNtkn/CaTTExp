@@ -1,6 +1,6 @@
 # Check of the reduction of conservativity to (GC), and of R1, R3, R4 on BREP's higher forms
 
-*Thread "Check the strict inner interchange proof", 2026-12-22, at the coordinator's request. Subjects: `conservativity-reduction.md` (PR 1771), and R1, R3, R4 of `brep-higher-forms-recheck-2026-12-22.md` (PR 1761). By hand, argument level. Nothing was run. The author of this check wrote the current cone rule (u, w), which R3 uses.*
+*Thread "Check the strict inner interchange proof", 2026-12-22, at the coordinator's request. Subjects: `conservativity-reduction.md` (PR 1771), and R1, R3, R4 of `archive/reviews/brep-higher-forms-recheck-2026-12-22.md` (PR 1761). By hand, argument level. Nothing was run. The author of this check wrote the current cone rule (u, w), which R3 uses.*
 
 ## 0. Verdict
 
@@ -94,7 +94,7 @@ This covers index and diagram contexts without cells on identities and with an a
 - *Addition.* Λ on cells also takes directed k-transfors. For them, use A(Θ) → A(Tr_k(Θ; c)) in place of the cone. The same argument applies, since only the cylinders on θ are `inv`.
 - *What it does not say.* The base is a space with loops. Transport along two different cylinders with the same ends agrees only when they are joined. On a θ with a scalar cell, ℓ gives a loop whose transport can be non-trivial. That is the open choice of σ in §4.8, and R1 does not touch it.
 
-**R3 holds, with another proof of ν.** R3 takes ν from (N_Δ) of `brep-bound-context-2026-12-22.md` §4. That proof adds to Δ an operation w : Y → S(X) with Y a new object variable.
+**R3 holds, with another proof of ν.** R3 takes ν from (N_Δ) of `archive/reviews/brep-bound-context-2026-12-22.md` §4. That proof adds to Δ an operation w : Y → S(X) with Y a new object variable.
 - Under the current rule for positive contexts, an operation needs a base part w♭ : Y → S[t] over Γ. For S with fixed objects in it there is none, and the r6 prompt's condition (T pure) also excludes it. So the context Δ⁺ is not admissible.
 - R3 needs ν only along rec_X : G → X, and for that no Δ⁺ is needed. Let t : S(X) → S′(X) be a component of C, with S, S′ `lim`. The apex S(G) is over Γ alone. Put L := Λ_Δ(t[X] ∘ S(rec_X)) : S(G) → ∀Δ.S′, and let u, w be the cells of the cone rule at Φ = S′. Then
   - t[X] ∘ S(rec_X) ≅ π_X ∘ L, by β at X;
@@ -117,5 +117,5 @@ So it is w at Φ = S′ that makes the transported w fit. Step 3, the contractib
 ## 7. Owners
 
 - (GC\*), the abstraction step (A), and B–D: "Settle what the surface may identify".
-- The sentence in R4 and the new proof of ν in R3: applied to `brep-higher-forms-recheck-2026-12-22.md` as notes in the same PR. Its author may fold them in.
+- The sentence in R4 and the new proof of ν in R3: applied to `archive/reviews/brep-higher-forms-recheck-2026-12-22.md` as notes in the same PR. Its author may fold them in.
 - The outbox prompt r6 is not affected. It states ℓ (item 5) and does not use (GC).

@@ -1,12 +1,12 @@
 # Every cell that a rule chooses, and the triangle that relates it (ledger S83)
 
-*Thread "Check the strict inner interchange proof", 2026-12-22. By argument; nothing here is formalized. §3 has a second reading, whose fixes F1–F3 are applied (`reviews/r6-chosen-cells-second-reading-2026-12-22.md`).*
+*Thread "Check the strict inner interchange proof", 2026-12-22. By argument; nothing here is formalized. §3 has a second reading, whose fixes F1–F3 are applied (`archive/reviews/r6-chosen-cells-second-reading-2026-12-22.md`).*
 
 **This table is part of adding a rule.** A PR that adds or changes a rule of `spec/kernel-summary.md` adds or changes its row here. `python3 tools/check_chosen_cells.py` lists the rule names of the summary that this note does not mention. It checks names only, not the argument in a row.
 
 ## 1. What is being tested
 
-A rule may introduce cells that a user cannot replace by derived ones. If the rules also give a second cell with the same boundary, and no cell joins the two, then one of them can be twisted by an automorphism. That broke conservativity of the surface twice (`comparison-triangles.md`; `reviews/semistrict-surface-heads-r6-collapse-test-2026-12-22.md` §3).
+A rule may introduce cells that a user cannot replace by derived ones. If the rules also give a second cell with the same boundary, and no cell joins the two, then one of them can be twisted by an automorphism. That broke conservativity of the surface twice (`comparison-triangles.md`; `archive/reviews/semistrict-surface-heads-r6-collapse-test-2026-12-22.md` §3).
 
 The test for a rule has two questions:
 1. Is the whole package of data that the rule introduces determined up to contractible choice by the rule's inputs?

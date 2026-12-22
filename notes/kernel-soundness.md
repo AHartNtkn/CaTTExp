@@ -1410,3 +1410,11 @@ That is exactly what marked-gluing analysis §5.3 uses, with arbitrary object le
 The squares and the head-level 3-cell are Agda-checked (`cyl-kernel`, `cyl-type`, `hr-head`), together with the refusals. Soundness is at argument level: Alg_P ≃ Fun(Δ¹, Alg_{O_Π}), discrete, by an operadic Squier argument.
 
 **Item 4 is closed for bare Π.** Still open (S40): heads over a Π that has inv cells. Their cylinder needs 3-cell fillers for the critical pairs between α₁ and s_g. The gluing needs that case only if a slot head's signature itself carries inv cells, so it stays a listed input of C5⁺ with S40 as owner.
+
+### 38.9 (R4′): DESC at unmarked index cells of dimension ≥ 2 (`reviews/desc-lax-index-cell-check-2026-12-22.md`, PR 1625)
+
+The correction's former-5 wording allowed any lax cell over an unmarked index cell of dimension ≥ 2. That rule is unsound: it proves ∅ ≃ ⊤. Spec §9.2 after PR 1605 has the same defect.
+
+The response's proof survives with one more reading, **(R4′): the family's cell over any index cell of dimension ≥ 2 is pseudo-natural in the fibre**. Part III §2 already works with functors into the cartesian-enriched classifier, and nothing else uses descent at such cells. (R1) is still needed for marked cells. (R4′) is in the answered/ corrections file.
+
+**Kernel:** "Settle the kernel mark judgment" is restating spec §9.2. Once the new statement lands, I reread the DESC row (row 21 of the table, and route (B)'s DESC lines) and §38.3's argument for §32.4 against it. I expect no change to §38.3: its components sit at marked entries, and a pseudo-natural cell at an unmarked index cell gives β a component covered by the same (LAM-inv) argument. That reading is unverified until the rule lands.

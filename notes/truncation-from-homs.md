@@ -14,6 +14,8 @@ This assumes the test (GLT) of §2, and for item 3 its form in both orders of �
 2. **Hom_C(x, y) is `trunc (n − 1)` for x : U → C with U a groupoid and y : W → C arbitrary.** Before, both had to come from groupoids.
 3. **If descent also holds for cartesian fibrations (its op mirror), then C is `trunc n`.** So (T-hom-pt) follows from the op mirror of descent and (GLT).
 
+**Later on 2026-12-22 (§2.2, not checked): (P) alone replaces both (GLT) and (Cyl), for every C.** So (T-hom-pt) follows from the op mirror of descent and (P).
+
 From descent as stated, the case that is left has a generic source x : W → C and a groupoidal target y.
 
 ## 1. The response's reduction
@@ -110,6 +112,42 @@ A rule with that bound as an extra premise would be:
 
 By Theorem 6 it follows from the op mirror of descent, (P) and (Cyl), in both orders of ⊗.
 
+### 2.2 Cocartesian maps are detected at points, given only (P) [argued 2026-12-22, not checked]
+
+Proposition 2 used (GLT), and the bounded version used (P) and (Cyl). Neither (GLT) nor (Cyl) nor a bound is needed. The point is to glue a cocartesian map over W × D¹ and not over W ⊗ D¹. Then only the arrows at points of W have to be inverted, and that is (P).
+
+**Lemma E (extension by ⊤).** Let p : E → W be a cocartesian fibration. There is a cocartesian fibration cof(E) → W × D¹ such that maps X → cof(E) over W × D¹ are maps X₀ → E over W, with X₀ := X ×_{D¹} {0}. It is stable under base change in W. It restricts to E over the end 0 and to W over the end 1. A map E → F over W that preserves cocartesian cells induces a map cof(E) → cof(F) that preserves them.
+
+*Proof.*
+1. *Existence.* {0} → D¹ is the slice D¹ ↓ 0. By the first step of Proposition D (`truncation-of-initial-models.md` §5.3), X ↦ X₀ preserves colimits. So the right adjoint exists. In the notation there, cof(E) = D_E(D¹ ↓ 0) ×_{D_W(D¹ ↓ 0)} (W × D¹). Base change and the two ends are read off from the universal property, since {0} ×_{D¹} {1} = ∅.
+2. *(CF-1).* Let a : X ⊗ D¹ → W × D¹ be a cell with a lift of its source. The part of X ⊗ D¹ over 0 is glued from X₀₀ ⊗ D¹, where both ends lie over 0, and from X₀, where the source does. A lift is a map to E that is given on X₀ and has to be extended over X₀₀ ⊗ D¹. Take the cocartesian lift in E.
+3. *(CF-hom), (CF-wh).* These are relative to the parameter T of the two objects x, y. The fibred hom over T is the extension by ⊤, from the part of T where y lies over 0, of the fibred hom of E → W. For a cell T′ ⊗ D¹ that is vertical over T, the part over 0 is T′₀ ⊗ D¹. So the lifts are those of E → W over T′₀, and there is nothing to lift elsewhere. ∎
+
+**Lemma F (cylinder over the product).** Let a : E → F be a map over W that preserves cocartesian cells. Put
+
+    M(a) := (F × D¹) ×_{cof(F)} cof(E)  →  W × D¹,
+
+where F × D¹ → cof(F) corresponds to 1_F. It is a cocartesian fibration, a pullback of such along maps that preserve the cells. Its ends are E and F. The map E × D¹ → M(a) given by a × D¹ and 1_E is 1_E at the end 0 and a at the end 1, and it preserves cocartesian cells. If a is an equivalence, then M(a) ≃ F × D¹. All of this is stable under base change in W.
+
+For a map a that does not preserve cocartesian cells, cof(E) → cof(F) does not either, and M(a) need not be a fibration. So the argument below does not apply to such maps. It should not: over W = D¹ a map can be an equivalence on both fibres and not be one.
+
+**Proposition 2′.** Assume (P). Let a : E → F be a map of cocartesian fibrations over W that preserves cocartesian cells. If a is an equivalence over every U → W with U a groupoid, then a is an equivalence.
+
+*Proof.*
+1. Let V be the coproduct of the maps U → W with U a groupoid in a small set of κ-compact ones. For κ large, groupoids are closed under κ-filtered colimits, and every groupoid is a κ-filtered colimit of groupoids in that set. So a map W × D¹ → Z that collapses over V collapses over every groupoid U → W. (No groupoid core is needed.)
+2. Put P₁ := (W × D¹) ⊔_{V × D¹} V. By 1 and (P), P₁ → W is an equivalence.
+3. Over V, a is an equivalence, so M(a) restricts to F|_V × D¹ over V × D¹. By descent for pushouts, M(a) and F|_V glue to a cocartesian fibration over P₁ ≃ W. So M(a) ≃ N × D¹ for a cocartesian fibration N → W.
+4. The map E × D¹ → M(a) ≃ N × D¹ preserves cocartesian cells, so its component E × D¹ → N inverts the arrows along D¹, and it is constant along D¹. At the end 0 it is an equivalence E ≃ N, by Lemma F. So it is one at the end 1, where it is a followed by F ≃ N. ∎
+
+**Theorem 7.** Assume (P), and descent for cartesian fibrations as well as for cocartesian ones. Then (T-hom-pt) holds, for every C.
+
+*Proof.* Let x : U → C with U a groupoid.
+1. The comma U ↓ C → U × C is a cocartesian fibration, and so are its fibrewise cotensors. The collapse maps between them, and the restriction r that expresses the filler, preserve cocartesian cells. Over every groupoid mapping to U × C they are equivalences in the degrees that `trunc (n − 1)` asks for, by the corollary to Proposition Q. By Proposition 2′ they are equivalences over U × C. This is Proposition 4 with (P) in place of (GLT), and it includes the groupoid half.
+2. (P) does not mention ⊗, so it is its own mirror image. By 1 in the mirrored structure, the same maps are equivalences over C × U for every groupoid U → C.
+3. The maps [Dʲ, C] → [Dʲ⁺¹, C] for j ≥ n, and r : [∂Dⁿ⁺², C] → [Dⁿ, C], are maps of cocartesian fibrations over C by the target pole that preserve the cells (§5). By 2 they are equivalences over every groupoid U → C. By Proposition 2′ they are equivalences. ∎
+
+So (GLT), (Cyl) and Lemma B are no longer needed for truncation. For the gluing lemma of the cores line, the mono V → W is itself a cocartesian map of fibrations over W, so Proposition 2′ covers it with (P) alone and with no bound. (GLT) is still what Proposition 1 uses, for maps that do not preserve cocartesian cells.
+
 ## 3. The groupoid half, for every C
 
 **Proposition 3.** Under the hypothesis on homs and (GLT), C is `grpd_{n+1}`.
@@ -150,6 +188,8 @@ The response's §5 glues H = E ×_B E to itself along σ over the circle S and a
 The check states the open step as (Canc): does σ e_H ≃ e_H imply σ ≃ 1? That uses the hypothesis only on globes. Item 1 below keeps the stronger information, that σ is trivial over every groupoidal source with a generic target, and it names the axiom that is missing.
 
 ## 7. What is open
+
+*By §2.2, if it checks, only 1 and (P) matter for truncation.*
 
 1. **Is the op mirror of descent derivable, or is descent for the source variable alone (Corollary 5) derivable?** A weaker form is enough: a map of cartesian fibrations over C that preserves cartesian cells, and is an equivalence at points, is an equivalence.
 2. **(GLT) in the kernel**, that is, the test of mixed cells on groupoid-parametrised globes. By §2.1 it matters only for an object C with no known bound on the dimension of its non-invertible cells.

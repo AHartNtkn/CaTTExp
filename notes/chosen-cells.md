@@ -44,9 +44,9 @@ The last two are the ones that are easy to write by accident, since they read as
 | (mark), (COH), (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), (LIFT-inv) | none | | (P) |
 | (LIFT) | the lift and its comparison, at each row of its table (kernel summary §6) | a second lift of the same θ | (F), at every row; the rows are listed below by former |
 | (G-abs) | abs(t), β_t, and the lifts one level up | a second section over G with the same restriction | (F): joined by (LIFT) at the next level |
-| (FULL-mark) at maps, which gives (INV-pt); (GLB), (GRPD-intro-rel) | marks only; (GLB) restricts the parameters of other premises | – | (P) |
+| (EQ-pt), which gives (INV-pt) and invertibility at maps on a full sub-object (the former clause of (FULL-mark) at maps); (GLB), (GRPD-intro-rel) | marks only; (EQ-pt)'s inverse is the (DES) head at its evidence, so it introduces no cell; (GLB) restricts the parameters of other premises | – | (P) |
 | (DES), (DES-inv) | t⁻ˡ, λ_t, t⁻ʳ, ρ_t | t⁻ˡ and t⁻ʳ; the coherence inverse of a coherence; the lift of an inverse | (B). No cell t⁻ˡ ⇒ t⁻ʳ is given, and none may be: it is derived |
-| Evidence `inv`, `can`, `clock`, `rel`, `conj`, `dinv`, `dλ`, `dρ` | none beyond (DES) heads | the components s, s′ of `inv(t; …)` and the heads t⁻ˡ, t⁻ʳ | (B): two pieces of inverse data for one t |
+| Evidence `inv`, `can`, `clock`, `rel`, `conj`, `dinv`, `dλ`, `dρ`, `eqpt` | none beyond (DES) heads | the components s, s′ of `inv(t; …)` and the heads t⁻ˡ, t⁻ʳ | (B): two pieces of inverse data for one t |
 | `grpd_k`, `linv_p` data | s_C with ε_C; s_d with ε_d | two data for one object, for example from two clauses | (F), as maps into Sub |
 | Schemes: (S-mark), (S-intro), (S-proj), (S-∀), (S-coh₁), (S-conj), certificates | clause cells of a declared scheme | projections at two pieces of evidence for one t | property scheme: (P). Proof-relevant scheme: **not related, and not meant to be**, since the evidence is an argument of the projection. See §3.5 |
 | (CYL-ind) | ind(A; d; δ′, c, q⃗), and comp(A; d) at (δ, 1, refl⃗) | another term over E_δ with an `inv` cell to d at (δ, 1, refl⃗), for example ind at another base joined to d | (F): joined by ind at the type of cells between the two, with the comparison at the base as d (`cylinder-induction.md` §2) |

@@ -27,6 +27,26 @@ A is a cell type, a mark judgment, a comparison, or a cylinder of these. When A 
 - **Π is any telescope over Γ, not only a clause context.** Γ may contain earlier cylinders. In particular Π may be the telescope of cylinders between two fixed ends, so that c varies with its ends fixed.
 - **The mark clause is a clause of its own.** The rule gives an inverse of ind(d) and its cancellation cells, but `inv` asks for a tower of such data, which no finite use of the rule supplies.
 
+### 1.1 One entry is enough
+
+It is enough to have the rule for a telescope Π with **one** entry x : B:
+```
+Γ ⊢ a : B,   Γ, b : B, c : a → b inv ⊢ A,   Γ ⊢ d : A[a, 1_a]
+⟹   ind(A; d) : A over Γ, b, c,      κ_d : ind(A; d)[a, 1_a] → d   inv
+```
+Here B is ⋆ or a type of cells. If the entry is marked by a user scheme, b comes with evidence e′ and with q : e ≈_c e′, and the base has e and refl. No cylinder of dimension above 0 occurs in the rule: c is one cell between a and b. This is the form encoded in `rocq/Kernel/Ind.v`.
+
+**Proposition 0 [argued, unchecked].** The rule for one entry, with its mark clause, gives the rule and κ for every Π.
+
+*Proof.* (DES) is derivable from the one-entry rule (§6 uses only one entry), so Lemma F is available. Induct on the number of entries. Let Π = (Π₀, x : B), δ = (δ₀, a), and suppose the rule holds for Π₀, with E₀ its telescope and (δ′₀, c₀) its generic point.
+1. *The entry moved along c₀.* By the rule for Π₀, at the type B[δ′₀] with base a, there is a° : B[δ′₀] over Γ, E₀. By the rule for Π₀ again, there is an `inv` cylinder f° over c₀ from a to a°. Its base is κ⁻, with unitors.
+2. *The last entry.* What remains of E_δ over Γ, E₀ is (x′, c_x), with c_x an `inv` cylinder over c₀ from a to x′. The one-entry telescope at a° is (x′, u : a° → x′ `inv`). Composing with f° sends u to f° ∗ u, and Lemma F gives u = g(c_x) with an `inv` cell f° ∗ g(c_x) ⇛ c_x.
+3. *The base.* At the base of E₀, the point (a°, f°) is joined to (a, 1) by κ and the filler of step 1. So d gives d° : A[δ₀, 1; a°, f°], by the one-entry rule for the cell κ⁻ and then for the filler, with its ends fixed.
+4. *Extension.* The rule for Π₀ at the type A[δ′₀, c₀; a°, f°] extends d° over Γ, E₀. The one-entry rule at a° extends the result to A[…; x′, f° ∗ u], and substituting u := g(c_x) and moving along the cell of step 2 gives a term of A over Γ, E_δ.
+5. *κ.* At (δ, 1) this term is d moved along a loop of the point (a, 1) in the telescope (x′, c_x). Such a loop is an `inv` cell v : a → a with an `inv` cell from 1 ∗ v to 1. So v is joined to 1, and moving along v is joined to moving along 1, by the one-entry rule for that cell with its ends fixed. This joins the term to d. The mark clause passes through each step. ∎
+
+So the kernel needs one entry only, and a checker never has to build a cylinder of a telescope. For the soundness argument this means that E_δ is the based path space at one cell.
+
 ## 2. Iterated telescopes
 
 **Lemma 1.** Let Θ be Γ extended by E₁, …, E_n, each E_i of the form above over the telescopes before it, and let p be the point where all of them are at their base.

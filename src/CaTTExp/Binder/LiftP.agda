@@ -37,8 +37,9 @@
 -- (declare only the middle object of map β's composite); its exact
 -- local equations (§4) are not encoded here. Only the former's own
 -- entries are coded: closed occurrences in P's types are reopened as
--- in `Lift`, so the closed-equality reading of the endpoint tests
--- covers own entries (the tag entries the tests read).
+-- in `Lift`. That suffices for the closed-equality reading of the
+-- endpoint tests: 𝕊's side condition receives only the own telescope,
+-- in which P's entries are variables whose types are not passed.
 --
 -- Formers are still heads, so `liftSigP-laws` is `head-laws` as in
 -- `Lift`. Limits: an opaque occurrence's marks are those of a code

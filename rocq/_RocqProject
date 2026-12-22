@@ -84,6 +84,7 @@ Kernel/BrepResults.v
 Kernel/BrepFuel.v
 Kernel/BrepDerived.v
 Kernel/Names.v
+Kernel/Library.v
 DagOperations.v
 Kernel/Examples.v
 Naturality/Glue.v
@@ -95,6 +96,8 @@ Naturality/Triangle.v
 Naturality/LidTwo.v
 Naturality/TopFiller.v
 Naturality/TopFillerTest.v
+Naturality/Named.v
+Naturality/LidThree.v
 Naturality/DimOneTest.v
 Kernel/BrepExamples.v
 Kernel/HookExamples.v

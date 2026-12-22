@@ -1,6 +1,6 @@
 # Alternatives to the marking system (S17)
 
-*Design note, 2026-11-22. Ledger S17 (closed here), new items S21–S22, E4 extended. Thread "Compare alternatives to the marker system". Builds on `invertibility-markings.md`, `uniform-marks.md`, `ord-recovers-two-tier.md`, `icatt-and-rice-rules.md`, `pseudo-vs-gray.md` R10–R11 and spec chapter 3.*
+*Design note, 2026-11-22. Ledger S17 (closed here), new items S21–S22, E4 extended. Thread "Compare alternatives to the marker system". Builds on `invertibility-markings.md`, `uniform-marks.md`, `archive/ord-recovers-two-tier.md`, `icatt-and-rice-rules.md`, `pseudo-vs-gray.md` R10–R11 and spec chapter 3.*
 
 *Markers: **[proved]** proved here; **[Agda]** machine-checked; **[paper]** checked against the source; **[proposal]**; **[conj]**.*
 
@@ -179,7 +179,7 @@ Each subsection gives the description, then what is derivable, decidability, fit
 - **Separate kernels for lax and pseudo** (spec §0.4): rejected by principle 0.4.
 - **Two kinds of 2-cell** (R10): subsumed, and §4.5 shows it is what "modes for cells" would be.
 - **Full ICaTT with β/η**: excluded by standard 5.
-- **Inverse data as declared hypotheses** (`design-decisions.md` §1.4(c) style: declare y, l, r as variables instead of marking x). No kernel change. It is weaker than (a1): in Γ₂ the naturality cell at x stays non-invertible, because propagation rules read marks and not hypotheses.
+- **Inverse data as declared hypotheses** (`archive/design-decisions.md` §1.4(c) style: declare y, l, r as variables instead of marking x). No kernel change. It is weaker than (a1): in Γ₂ the naturality cell at x stays non-invertible, because propagation rules read marks and not hypotheses.
 
 ## 5. Worked examples across the options
 
@@ -260,7 +260,7 @@ That rule is not in the kernel.
 - The destructors (DES) give one fixed package per cell, and the package of an identity consists of coherences.
 - Being "a witness" is a semantic condition, and the response shows that with it even rules 1–5 are undecidable.
 
-So the result does not settle S22. The question the project needs is the same one with rule 5 restricted to the package recorded by the derivation. It is restated as `conjectures/outbox/invertibility-certificates-r2.md`.
+So the result does not settle S22. The question the project needs is the same one with rule 5 restricted to the package recorded by the derivation. It is restated as `conjectures/answered/invertibility-certificates-r2-2026-11-23.md`.
 
 The response's own examples confirm the restriction matters: in the group-presentation example, rules 1–5 with free choice decide the word problem. The kernel's syntax-directed rules are decidable (Theorem 3.3 only concerns closure under inv-intro).
 

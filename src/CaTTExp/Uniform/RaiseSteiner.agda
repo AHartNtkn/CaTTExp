@@ -3,7 +3,7 @@
 -- Steiner complex of the Gray tensor of two globes: its typing
 -- induction in every bidegree (ledger S50 (b), step 3; the answered
 -- presentation file
--- notes/conjectures/answered/directed-interchange-all-degree-presentation-2026-11-22.md
+-- notes/archive/conjectures/answered/directed-interchange-all-degree-presentation-2026-11-22.md
 -- §1, "Here is the one remaining constructor schema").
 --
 -- Setting. The hom of ΣD_{p+1} ∨ ΣD_q (resp. ΣD_q ∨ ΣD_{p+1}) between

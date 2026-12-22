@@ -1,6 +1,6 @@
 # Check of the round-4 surface-heads prompt
 
-*2026-12-22, thread "Verify coherence for homwise Steiner diagrams", ledger S66(c). Object: `conjectures/outbox/semistrict-surface-heads-r4.md` as of 3c81c3a5, and `r222-full-kernel.md` §4.4. Argument level, plus one small computation. The prompt was corrected in the same PR.*
+*2026-12-22, thread "Verify coherence for homwise Steiner diagrams", ledger S66(c). Object: `conjectures/answered/semistrict-surface-heads-r4-2026-12-22.md` as of 3c81c3a5, and `r222-full-kernel.md` §4.4. Argument level, plus one small computation. The prompt was corrected in the same PR.* (The prompt has since been answered and filed as `conjectures/answered/semistrict-surface-heads-r4-2026-12-22.md`.)
 
 **Verdict.** The draft was not ready. Its central question is the right one, but three statements in it were false or stronger than what is known, and several rules were too loose to exclude an artificial counterexample. The corrected version can be sent once its owner has read §4.
 

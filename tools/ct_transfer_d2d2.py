@@ -1,6 +1,6 @@
 """
 CT(D² ⊗ D²) by transfer from the three-interval cube (route (iv) of
-notes/conjectures/outbox/canonical-gray-terms-r4.md, P = Q = I).
+notes/conjectures/answered/canonical-gray-terms-r4-2026-11-19.md, P = Q = I).
 
 The strict functor Φ : I ⊗ I ⊗ I → (D² ⊗ D²)((0,0),(1,1)) of
 answered/canonical-gray-terms-r3-2026-11-19.md sends p⊗e⊗q to Sp⊗Sq and an

@@ -2,7 +2,7 @@
 -- The (3,3) seed of the all-degree presentation in the Gray tensor
 -- model, checked by computation (ledger S50 (b), step 3; the answered
 -- presentation file
--- notes/conjectures/answered/directed-interchange-all-degree-presentation-2026-11-22.md
+-- notes/archive/conjectures/answered/directed-interchange-all-degree-presentation-2026-11-22.md
 -- §1, the double-variation table with routes P, P′, L, R′, D).
 --
 -- `Uniform/RaiseSteiner.agda` proves the raising step in every

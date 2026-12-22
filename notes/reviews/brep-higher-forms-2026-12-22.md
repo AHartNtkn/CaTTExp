@@ -55,7 +55,7 @@ So for (F2) nothing remains to be checked beyond the existence of φ. This is th
 
 - Changes of the bound context Δ (`r222-full-kernel.md` §3.6): not covered here; see `brep-bound-context-2026-12-22.md`.
 - Diagrams with compound faces: S52(b2′). There φ would need T on composite cones.
-- Whether coherent actions are sufficient (Conjecture 4.1″): the prompt `conjectures/outbox/semistrict-surface-heads-r3.md` (since answered: `../conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md`).
+- Whether coherent actions are sufficient (Conjecture 4.1″): the prompt `conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md` (since answered: `../conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md`).
 
 ## 5. Open items
 

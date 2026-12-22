@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- Setoid strict k-categories as setoid strict ω-categories
--- (open-issues E15; plan `notes/gray-enrichment-agda.md`, step H1).
+-- (open-issues E15; plan `notes/archive/gray-enrichment-agda.md`, step H1).
 --
 -- `CatT≈ k` is the single-set definition of `ωCat≈`
 -- (CaTTExp.Strict.GrayTensor.OmegaS) with every axiom required only

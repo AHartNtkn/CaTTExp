@@ -46,8 +46,21 @@ Step 2 and its coherence are items 2 and 3 of §34.9's own list. So **item 4 wai
 
 ## 4. Changes to the outbox prompt
 
-`conjectures/outbox/homotopy-canonicity-marked-gluing.md`:
+`conjectures/answered/homotopy-canonicity-marked-gluing-prompt-2026-12-22.md`:
 - Former 3 now says that ⟦Θ⟧ ⊗ ⟦Θ′⟧ ≃ ⟦Θ ⊗ Θ′⟧ is coherent, i.e. that ⟦–⟧ is monoidal on shapes.
 - (UP-inv) now says that for descent it is assumed only over pseudo colimits, as in the rules.
 - Known has the span translation, marked as a sketch.
 - 2(d) asks for the two parts of §1: naturality along algebra maps that are not invertible, and agreement by cells of D with the β_σ that T returns.
+
+## 5. Collapse test of the prompt's signature
+
+The prompt was sent on 2026-12-22, by the coordinator's account most likely in the version of commit 523f9714. I looked for a point of ∅, a filler between arbitrary parallel cells, or a mark on an arbitrary cell. By hand; nothing was run in a checker.
+
+- **Former 4, cells: collapse in the sent version.** It allowed cells between any parallel composites. With p : ⊤ → X, a cell between inl ∘ p and inr ∘ p in X ⊔ X is a signature with no algebra, and disjointness then gives a point of ∅. Spec §9.3 excludes this, since a cell's target obeys the target condition. The prompt did not say so.
+- **Former 4, "initial at every cell level": too strong.** The directed clause needs (PW) (spec §9.3). Without it, it fails in 𝒱.
+- **Former 4, inv operations and targets inside cotensors and homs: no collapse found.** Two reasons cover every signature of the corrected single-carrier grammar. (a) X = ⊤ is always an algebra: every target form is ⊤ at X = ⊤, and so is the source of every inv operation. So no signature is empty of algebras. (b) Targets, and sources of inv operations, preserve limits, and all sources are accessible. So algebras are closed under limits and form a presentable category, which has an initial object. Sorts over bases are not in the prompt, so the based-sort collapse does not arise there. They are with "Check the strict inner interchange proof" for the spec.
+- **Former 5:** cells with non-invertible comparisons had to be excluded, as in spec §9.2.
+- **Former 8:** W had to be independent of the bound algebra. Otherwise c = 1_X would give a map X → μΔ from every algebra. With that, no collapse found: ∀Δ.Φ is Φ at the initial algebra, and naturality of c in 𝒱 is Theorem R.
+- **Formers 1, 2, 3, 6, 7 and the evidence rules:** no collapse found.
+
+The correction is `conjectures/answered/homotopy-canonicity-marked-gluing-correction-2026-12-22.md`. The prompt on main has the same changes.

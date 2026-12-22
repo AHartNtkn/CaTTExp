@@ -201,6 +201,7 @@ import CaTTExp.Schemes.Evidence
 import CaTTExp.Schemes.EvidenceProj
 import CaTTExp.Schemes.EvidenceMutual
 import CaTTExp.Schemes.EvidenceCert
+import CaTTExp.Schemes.MarksGTower
 import CaTTExp.Gray.MarksSubst
 import CaTTExp.GrayDuality
 import CaTTExp.Surface.SemistrictCounterexampleA
@@ -279,6 +280,7 @@ import CaTTExp.Descent.TriangleDescent
 import CaTTExp.Descent.TriangleMixed
 import CaTTExp.HIT.LaxRec
 import CaTTExp.HIT.LaxCotensorPW
+import CaTTExp.HIT.LaxCotensorInvPW
 import CaTTExp.Binder.BrepNuSquare
 import CaTTExp.HIT.LimFormInit
 -- F12b: coinductive objects from INIT (notes/coinductive.md)
@@ -291,6 +293,11 @@ import CaTTExp.Descent.Collage
 import CaTTExp.Descent.RelCollage
 import CaTTExp.Descent.TruncGrpdModel
 import CaTTExp.Descent.InitNotDesc
+import CaTTExp.Descent.DescMarkedTwoCell
+import CaTTExp.Descent.DescLaxIndexCell
+import CaTTExp.Descent.DescBoundaryFaces
+import CaTTExp.Descent.HalfAdjointGeneral
+import CaTTExp.Descent.HalfAdjointCF1
 -- Binders and INIT (ledger S26a, spec §1.6, §9.3).
 import CaTTExp.Binder.Mark
 import CaTTExp.Binder.Syntax
@@ -350,6 +357,8 @@ import CaTTExp.Lim.ConeCells
 import CaTTExp.Binder.HeadMark
 import CaTTExp.Binder.LamInvMark
 import CaTTExp.Binder.LamInvMarkExamples
+import CaTTExp.Binder.LiftInvMark
+import CaTTExp.Binder.LiftInvMarkExamples
 import CaTTExp.Binder.LamInvSound
 import CaTTExp.Binder.FreeModelMark
 import CaTTExp.Binder.UniMark
@@ -426,6 +435,7 @@ import CaTTExp.Binder.InitDesG
 import CaTTExp.Binder.InitDesGExamples
 import CaTTExp.Gray.MarksBGExamples
 import CaTTExp.Gray.MarksGSaturation
+import CaTTExp.Gray.MarksGDesEvidence
 import CaTTExp.Gray.MarksGPsEvidence
 import CaTTExp.Gray.MarksGPsEvExamples
 import CaTTExp.Opaque.Conservative

@@ -150,6 +150,70 @@ Proof. vm_compute. reflexivity. Qed.
 Example lifted_inv : jinv (judge [(4, inv)] pc lifted) = true.
 Proof. vm_compute. reflexivity. Qed.
 
+(* Λ on cells at every level (b_lam_hi). Its whiskering is composition at
+   level 1 and the whisker at level 2, so at level 1 it agrees with b_lam_cell. *)
+Example whisk1_comp W U f X h : whisk (K:=name) 1 W U (subs [f; f]) f X h = comp W U f X h.
+Proof. reflexivity. Qed.
+Example whisk2_whisker W U f g a X h : whisk (K:=name) 2 W U (subs [f; g; a; a]) a X h = whisker W U f g a X h.
+Proof. reflexivity. Qed.
+Definition hi_ix P ns E ms v W bnds al : Data name := d_ctx P ns (d_ctx E ms (d_sub v (d_tm W (d_sub bnds (d_tm al d_nil))))).
+Definition lifted_hi := former (n_brep (mk_brep b_lam_hi 5 1 1))
+  (hi_ix pc [] u_sig [] (id_sub_n name 1) (var 1) (subs [var 2; var 3])
+    (whisker (var 1) (U (var 0)) (var 2) (var 3) (var 4) (var 5) (leg u_sig [] 1 1 gen5))) (id_sub_n name 5).
+Example lifted_hi_typed : checks [] pc lifted_hi (arr (arr star (var 1) (U (var 0))) (var 2) (var 3)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example lifted_hi_inv : jinv (judge [(4, inv)] pc lifted_hi) = true /\ jinv (judge [] pc lifted_hi) = false.
+Proof. vm_compute. split; reflexivity. Qed.
+(* Level 2: a 3-cell Γ : β₁ ⇛ β₂ between 2-cells f ⇒ g : W → ∀ *)
+Definition WU := arr star (var 1) (U (var 0)).
+Definition pc2 := ctx [star; star; WU; WU; arr WU (var 2) (var 3); arr WU (var 2) (var 3);
+  arr (arr WU (var 2) (var 3)) (var 4) (var 5)].
+Definition gen7 := model (K:=name) pc2 1 (id_sub_n name 1) u_sig.
+Definition b2 := subs [var 2; var 3; var 4; var 5].
+Definition lifted2 := former (n_brep (mk_brep b_lam_hi 7 1 1))
+  (hi_ix pc2 [] u_sig [] (id_sub_n name 1) (var 1) b2
+    (whisk 3 (var 1) (U (var 0)) b2 (var 6) (var 7) (leg u_sig [] 1 1 gen7))) (id_sub_n name 7).
+Example lifted2_typed : checks [] pc2 lifted2 (arr (arr WU (var 2) (var 3)) (var 4) (var 5)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example lifted2_inv : jinv (judge [(6, inv)] pc2 lifted2) = true /\ jinv (judge [] pc2 lifted2) = false.
+Proof. vm_compute. split; reflexivity. Qed.
+Definition beta_lifted2 := former (n_brep (mk_brep b_beta_hi 7 1 1))
+  (hi_ix pc2 [] u_sig [] (id_sub_n name 1) (var 1) b2
+    (whisk 3 (var 1) (U (var 0)) b2 (var 6) (var 7) (leg u_sig [] 1 1 gen7))) (id_sub_n name 9).
+(* β: Λ(body) ▹ leg ⇛ body, as a 4-cell over the extended context *)
+Example beta2_typed : match infer [] (instantiate pc2 1 (id_sub_n name 1) u_sig) beta_lifted2 with
+  | Some (arr base src tgt) =>
+      base = whisk_ty 3 (var 1) (U (var 0)) b2 lifted2 (var 7) (leg u_sig [] 1 1 gen7) /\
+      src = whisk 3 (var 1) (U (var 0)) b2 lifted2 (var 7) (leg u_sig [] 1 1 gen7) /\
+      tgt = whisk 3 (var 1) (U (var 0)) b2 (var 6) (var 7) (leg u_sig [] 1 1 gen7)
+  | _ => False end.
+Proof. vm_compute. repeat split; reflexivity. Qed.
+Example beta2_inv : jinv (judge [] (instantiate pc2 1 (id_sub_n name 1) u_sig) beta_lifted2) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* A body not whiskered by the leg (β₁ ⇛ β₂ instead of β₁ ▹ π ⇛ β₂ ▹ π) is refused *)
+Example lifted2_wrong_body : rejected [] pc2 (former (n_brep (mk_brep b_lam_hi 7 1 1))
+  (hi_ix pc2 [] u_sig [] (id_sub_n name 1) (var 1) b2 (var 6)) (id_sub_n name 7))
+  (arr (arr WU (var 2) (var 3)) (var 4) (var 5)).
+Proof. vm_compute. reflexivity. Qed.
+(* The same Λ with a boundary of odd length, an empty boundary (level 0), or a
+   boundary whose last entry is not a 1-cell f ⇒ g, is refused *)
+Definition lam2_at bnds := former (n_brep (mk_brep b_lam_hi 7 1 1))
+  (hi_ix pc2 [] u_sig [] (id_sub_n name 1) (var 1) bnds
+    (whisk 3 (var 1) (U (var 0)) b2 (var 6) (var 7) (leg u_sig [] 1 1 gen7))) (id_sub_n name 7).
+Example lam2_at_b2 : lam2_at b2 = lifted2. Proof. reflexivity. Qed.
+Example lifted2_odd_rejected : rejected [] pc2 (lam2_at (subs [var 2; var 3; var 4]))
+  (arr (arr WU (var 2) (var 3)) (var 4) (var 5)).
+Proof. vm_compute. reflexivity. Qed.
+Example lifted2_empty_rejected : rejected [] pc2 (lam2_at sub_empty) (arr (arr WU (var 2) (var 3)) (var 4) (var 5)).
+Proof. vm_compute. reflexivity. Qed.
+Example lifted2_bad_boundary_rejected : rejected [] pc2 (lam2_at (subs [var 2; var 3; var 4; var 2]))
+  (arr (arr WU (var 2) (var 3)) (var 4) (var 2)).
+Proof. vm_compute. reflexivity. Qed.
+(* and that boundary fails its own premise: its last entry, the 1-cell f, is not a 2-cell β₁ ⇒ ? *)
+Example bad_boundary_reason :
+  checks [] pc2 (var 2) (cell_ty (var 1) (U (var 0)) (subs [var 2; var 3; var 4; var 2]) 1) = false.
+Proof. vm_compute. reflexivity. Qed.
+
 (* (BREP-mark): the generic model's operation at an inv entry is inv *)
 Definition e1 := ctx [star; obs 0 0].
 Definition op_d ms := former (n_brep (mk_brep b_op 0 0 1)) (d_ctx empty [] (d_ctx e1 ms (d_sub sub_empty d_nil))) sub_empty.

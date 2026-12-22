@@ -1,5 +1,5 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Syntax Kernel.Rules DesHeads GrayMarks.
+From CaTTExp Require Import Syntax Kernel.Rules DesArity DesHeads GrayMarks.
 Import ListNotations.
 
 (* BREP at Φ = X_i (spec 06 and 09 §9.3, kernel-summary §6), as closed heads
@@ -15,14 +15,17 @@ Inductive brep_kind :=
 | b_op         (* the generic model's operation at entry i, Λ of its own body *)
 | b_op_beta    (* its β *)
 | b_lam_cell   (* Λα : f ⇒ g for α : f ; π ⇒ g ; π *)
-| b_beta_cell. (* the comparison Λα ▹ π ⇛ α, inv *)
+| b_beta_cell  (* the comparison Λα ▹ π ⇛ α, inv *)
+| b_lam_hi     (* Λ on cells at every level L ≥ 1: Λα : s_L ⇒ t_L for a body
+                  α : s_L ▹ π ⇒ t_L ▹ π, with the boundary s_1, t_1, …, s_L, t_L *)
+| b_beta_hi.   (* its comparison Λα ▹ π ⇛ α, inv *)
 
 Record brep_name := mk_brep { b_kind : brep_kind; b_p : nat; b_q : nat; b_i : nat }.
 
 Definition kind_number k :=
   match k with
   | b_all => 0 | b_leg => 1 | b_lam => 2 | b_beta => 3 | b_op => 4 | b_op_beta => 5
-  | b_lam_cell => 6 | b_beta_cell => 7
+  | b_lam_cell => 6 | b_beta_cell => 7 | b_lam_hi => 8 | b_beta_hi => 9
   end.
 
 Definition brep_eqb a b :=
@@ -73,6 +76,48 @@ Definition whisker a b f g al c h : Tm K :=
   coh whisker_ctx (arr (obs 0 5) (comp (var 0) (var 1) (var 2) (var 5) (var 6))
                                  (comp (var 0) (var 1) (var 3) (var 5) (var 6)))
     (subs [a; b; f; g; al; c; h]).
+
+(* Right whiskering of an n-cell by a 1-cell h, for n ≥ 1, as a coherence
+   over wctx n: disk n (objects a, b and the cells s_m, t_m, x), then c and
+   h : b → c. At n = 1 it is comp, at n = 2 it is whisker. *)
+Definition wctx n : Ctx K := extend (extend (disk n) star) (arr star (var 1) (var (S (n + n)))).
+Definition lift_sub m (y : Tm K) : Sub K :=
+  subs (map var (seq 0 (m + m)) ++ [y; var (3 + (m + m)); var (4 + (m + m))]).
+Fixpoint wty n : Ty K :=
+  match n with
+  | 0 | 1 => obs 0 3
+  | S m => arr (subst_ty (wty m) (lift_sub m (var (m + m))))
+               (coh (wctx m) (wty m) (lift_sub m (var (m + m))))
+               (coh (wctx m) (wty m) (lift_sub m (var (S (m + m)))))
+  end.
+
+(* Substitutions as lists of terms *)
+Fixpoint sub_app (s t : Sub K) : Sub K :=
+  match t with sub_empty => s | sub_extend t' u => sub_extend (sub_app s t') u end.
+Fixpoint sub_firstn n (s : Sub K) : Sub K :=
+  match s with
+  | sub_empty => sub_empty
+  | sub_extend s' _ => if Nat.leb (sub_len K s) n then s else sub_firstn n s'
+  end.
+
+(* The type of level-m cells between maps W → U with boundary s_1, t_1, … *)
+Fixpoint cell_ty (W U : Tm K) (bnds : Sub K) m : Ty K :=
+  match m with
+  | 0 => arr star W U
+  | S m' => arr (cell_ty W U bnds m') (sub_lookup K bnds (m' + m')) (sub_lookup K bnds (S (m' + m')))
+  end.
+Fixpoint cell_premises P ns W U bnds m : list (premise K) :=
+  match m with
+  | 0 => []
+  | S m' => cell_premises P ns W U bnds m' ++
+             [has_tm P ns (sub_lookup K bnds (m' + m')) (cell_ty W U bnds m') [];
+              has_tm P ns (sub_lookup K bnds (S (m' + m'))) (cell_ty W U bnds m') []]
+  end.
+(* y ▹ h for an L-cell y with boundary bnds, between maps W → U, h : U → X *)
+Definition whisk L W U bnds y X h : Tm K :=
+  coh (wctx L) (wty L) (sub_app (sub_app (subs [W; U]) (sub_firstn (L + L - 2) bnds)) (subs [y; X; h])).
+Definition whisk_ty L W U bnds y X h : Ty K :=
+  subst_ty (wty L) (sub_app (sub_app (subs [W; U]) (sub_firstn (L + L - 2) bnds)) (subs [y; X; h])).
 
 Definition forall_at E ms q i s : Tm K := former (brep (mk_brep b_all 0 q i)) (d_ctx E ms d_nil) s.
 Definition leg_at E ms q i s : Tm K := former (brep (mk_brep b_leg 0 q i)) (d_ctx E ms d_nil) s.
@@ -240,6 +285,41 @@ Definition brep_rule (b : brep_name) (ix : Data K) : option (rule K) :=
         Some (plain_rule p D ds
                 (arr (arr (arr star W X) (comp W U f X P1) (comp W U g X P1)) (whisker W U f g L X P1) al)
                 [has_ctx P ns; has_tm P ns L (arr (arr star W U) f g) []] inv_verdict false)
+      else None
+  | b_lam_hi, d_ctx P ns (d_ctx E ms (d_sub v (d_tm W (d_sub bnds (d_tm al d_nil))))) =>
+      let L := Nat.div2 (sub_len K bnds) in
+      let D := instantiate P q v E in
+      let ds := ns ++ shift_marks p q ms in
+      let X := var (p + (i - q)) in
+      let U := forall_at E ms q i v in
+      let P1 := leg_at E ms q i (model P q v E) in
+      let sL := sub_lookup K bnds (L + L - 2) in
+      let tL := sub_lookup K bnds (L + L - 1) in
+      if declaration q i E ms && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q &&
+         Nat.eqb (sub_len K bnds) (L + L) && Nat.ltb 0 L then
+        Some (plain_rule p P ns (cell_ty W U bnds L)
+                ([has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false] ++
+                 cell_premises P ns W U bnds L ++
+                 [has_item D ds 1 (arr (whisk_ty L W U bnds sL X P1) (whisk L W U bnds sL X P1)
+                                       (whisk L W U bnds tL X P1)) [] true])
+                no_verdict true)
+      else None
+  | b_beta_hi, d_ctx P ns (d_ctx E ms (d_sub v (d_tm W (d_sub bnds (d_tm al d_nil))))) =>
+      let L := Nat.div2 (sub_len K bnds) in
+      let D := instantiate P q v E in
+      let ds := ns ++ shift_marks p q ms in
+      let X := var (p + (i - q)) in
+      let U := forall_at E ms q i v in
+      let P1 := leg_at E ms q i (model P q v E) in
+      let sL := sub_lookup K bnds (L + L - 2) in
+      let tL := sub_lookup K bnds (L + L - 1) in
+      let Lt := former (brep (mk_brep b_lam_hi p q i)) ix (id_sub_n K p) in
+      if declaration q i E ms && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q &&
+         Nat.eqb (sub_len K bnds) (L + L) && Nat.ltb 0 L then
+        Some (plain_rule p D ds
+                (arr (arr (whisk_ty L W U bnds sL X P1) (whisk L W U bnds sL X P1) (whisk L W U bnds tL X P1))
+                     (whisk (S L) W U bnds Lt X P1) al)
+                [has_ctx P ns; has_tm P ns Lt (cell_ty W U bnds L) []] inv_verdict false)
       else None
   | _, _ => None
   end.

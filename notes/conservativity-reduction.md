@@ -731,6 +731,13 @@ If this case split is complete, **(G) is not a separate step**. It reduces to st
 - *To check:* that shape values unify through P's recursion as words do, and HSS for the Desc^μ shapes over pasting R/π.
 - *Kinds (a) and (b) of the check:* (a), a change of the presentation, goes through a weak identity Θ ⇝ Θ′ (`r222-full-kernel.md` §§4.8–4.9), leaving kind (i). (b), a conversion under a former inside a Desc^μ shape, is step 4.
 
+> **Correction and structure (2026-12-22, `reviews/g-loops-structure-2026-12-22.md`, PR 2373, argued).** In the second attempt's unifier step, Shape(R)[π] is **not** Shape(R/π). Legs over collapsed variables stay free: for example, p_k is an endo-cell of p_z when k ↦ 1_z. So HSS over Shape(R/π) is cited at the wrong context. The structure of the loops:
+> - *Lemma W.* The word part of a (G)-loop is trivial at every diagram, so a (G)-loop is determined by p_κ.
+> - *Lemma O* (this is (N1)–(N3) made precise). If w ≈ w′, then P(w) and P(w′) have the same separators (interchanger heads) in the same order, and the same occurrence sequence in each block. They differ only by shifts of separators past blocks.
+> - *Lemma S, from O.* Only unit collapses identify values. Collisions such as a ∗ a never do, so every γ reduces to its unit collapse π_γ, and the scalar case is a generic instance.
+>
+> The open residue is **(G-U)**, at unit-collapse diagrams. My normalization attempt now aims at Lemma O: a proof for every admissible Π and every dimension, plus an enumeration up to dimension 3.
+
 **Step 7, third attempt: no common diagram, by canonical normalization [in-house, 2026-12-22, argued, unchecked].** This answers the check's chains and the coordinator's suggestion to compare whole conversion classes rather than single steps.
 
 - *Canonical comparisons.* ≈ has to be decidable for the surface to be checkable at all, so every term t of a shape has a normal form nf(t). By induction on t, define a canonical pure normalization cell n(t) : t → nf(t), built from the A, U and D₀ rewrites in a fixed strategy (innermost, leftmost). n is a function of the term alone.

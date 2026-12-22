@@ -133,6 +133,12 @@ impl Checker {
         let b = self.st.lvl(2 * k - 1);
         self.st.arr(lower, a, b)
     }
+    pub fn kcell_ty_pub(&mut self, k: u32) -> TyId {
+        self.kcell_ty(k)
+    }
+    pub fn sphere_pub(&mut self, k: u32) -> Vec<Entry> {
+        self.sphere(k)
+    }
     fn sphere(&mut self, k: u32) -> Vec<Entry> {
         let mut es = vec![];
         for i in 0..k {

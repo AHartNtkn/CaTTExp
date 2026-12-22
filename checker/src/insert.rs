@@ -16,8 +16,10 @@
 //!
 //! `coerce` closes a gap at the top boundary of a term's type by vertical
 //! composition with inserted heads: t : s → u wanted at s′ → u′ becomes
-//! p ; t ; q with p : s′ → s and q : u → u′. Gaps below the top boundary
-//! (Theorem B's whiskering recursion) are not attempted; they are reported.
+//! p ; t ; q with p : s′ → s and q : u → u′. A gap one level below the
+//! top boundary (Theorem B's whiskering recursion, one step) is closed by
+//! whiskering t with inserted heads α : p′ → p and β : q → q′ first
+//! (`whisk_low`); gaps two or more levels down are reported.
 
 use crate::check::Checker;
 use crate::syntax::*;
@@ -317,14 +319,21 @@ impl Checker {
         // occurs several times on both sides (an interchanger of a cell with
         // itself), pairing by order of occurrence can swap the two roles;
         // the other pairings are tried too, at most PERM_CAP per mode.
+        // A fourth axis: the leaves' composite boundaries kept whole as well
+        // (S73, T₁ beside atoms with composite boundaries: a leaf
+        // a : f ; 1 ⇒ g next to ru′(f) generalises to a : F ⇒ g, r : f ⇒ F)
         let common = self.common_maximal(u, u2);
+        let closed = self.boundary_closure(u, u2, &common);
         let mut r = Err(String::new());
         let mut first_err: Option<String> = None;
-        'modes: for (op, all_lm) in [(false, true), (false, false), (true, true), (true, false)] {
-            if op && common.is_empty() {
+        'modes: for (op, all_lm) in [(0u8, true), (0, false), (1, true), (1, false), (2, true), (2, false)] {
+            if op == 1 && common.is_empty() {
                 continue;
             }
-            let o = if op { common.clone() } else { Default::default() };
+            if op == 2 && (closed.len() == common.len()) {
+                continue;
+            }
+            let o = match op { 0 => Default::default(), 1 => common.clone(), _ => closed.clone() };
             let perms = self.lm_pairings(a, u, u2, &o);
             for pm in perms {
                 match self.insert_head_in(a, u, u2, o.clone(), all_lm, None, &pm) {
@@ -367,6 +376,76 @@ impl Checker {
             }
         }
         Err(first_err.unwrap_or_default())
+    }
+
+    /// `common` together with the maximal coherence subterms of the
+    /// boundaries of the leaves (non-coherence subterms and the terms of
+    /// `common`), closed under the same step for the new terms.
+    fn boundary_closure(&mut self, u: TmId, u2: TmId, common: &std::collections::HashSet<TmId>) -> std::collections::HashSet<TmId> {
+        let mut out = common.clone();
+        let mut leaves = vec![];
+        let mut seen = std::collections::HashSet::new();
+        let mut st = vec![u, u2];
+        while let Some(t) = st.pop() {
+            if !seen.insert(t) {
+                continue;
+            }
+            match self.st.tmd(t).clone() {
+                Tm::Coh(_, a) if !common.contains(&t) => st.extend(a),
+                _ => leaves.push(t),
+            }
+        }
+        let mut todo = leaves;
+        let mut rounds = 0;
+        while let Some(t) = todo.pop() {
+            rounds += 1;
+            if rounds > 10_000 {
+                break;
+            }
+            let Ok(ty) = self.infer(t) else { continue };
+            for b in self.bnd(ty) {
+                let mut st = vec![b];
+                while let Some(x) = st.pop() {
+                    match self.st.tmd(x).clone() {
+                        Tm::Coh(..) => {
+                            if out.insert(x) {
+                                todo.push(x);
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+        // a coherence subterm of either side whose boundary is now kept
+        // whole is kept whole too (its own type would rebuild the composite)
+        if out.len() > common.len() {
+            let mut subs = vec![];
+            let mut seen = std::collections::HashSet::new();
+            let mut st = vec![u, u2];
+            while let Some(t) = st.pop() {
+                if !seen.insert(t) {
+                    continue;
+                }
+                if let Tm::Coh(_, a) = self.st.tmd(t).clone() {
+                    if t != u && t != u2 {
+                        subs.push(t);
+                    }
+                    st.extend(a);
+                }
+            }
+            for t in subs {
+                if out.contains(&t) {
+                    continue;
+                }
+                let Ok(ty) = self.infer(t) else { continue };
+                let bs = self.bnd(ty);
+                if bs.iter().any(|b| out.contains(b)) {
+                    out.insert(t);
+                }
+            }
+        }
+        out
     }
 
     /// the maximal coherence subterms of u that also occur in u′ (neither
@@ -648,6 +727,81 @@ impl Checker {
         self.st.tm(Tm::Coh(h, args))
     }
 
+    /// Whisker a (k+2)-cell t : s → u (s, u : p → q of the k-cell type c) by
+    /// a (k+1)-cell w along the k-boundary: on the left (w : p′ → p) to
+    /// w ; s → w ; u, or on the right (w : q → q′) to s ; w → u ; w. The
+    /// head is the whisker over its pasting context (operation case),
+    /// checked by the kernel like any head.
+    fn whisk_low(&mut self, c: TyId, w: TmId, t: TmId, left: bool) -> R<TmId> {
+        let k = self.st.ty_dim(c);
+        let tk = self.kcell_ty_pub(k);
+        let ch = self.comp_head(k);
+        let sph: Vec<TmId> = (0..2 * k).map(|i| self.st.lvl(i)).collect();
+        let l = |me: &mut Checker, i: u32| me.st.lvl(2 * k + i);
+        let e = |ty: TyId| Entry { ty, marks: Marks::default() };
+        let mut es = self.sphere_pub(k);
+        let tt = self.infer(t)?;
+        let (sty, s0, u0) = match self.st.tyv(tt) {
+            Ty::Arr(b, s0, u0) => (b, s0, u0),
+            _ => return Err("internal: whiskering a non-cell".into()),
+        };
+        let (_, p, q) = match self.st.tyv(sty) {
+            Ty::Arr(_, p, q) => ((), p, q),
+            _ => return Err("internal: whiskering below dimension 2".into()),
+        };
+        let tw = self.infer(w)?;
+        let (_, w0, w1) = match self.st.tyv(tw) {
+            Ty::Arr(b, x, y) => (b, x, y),
+            _ => return Err("internal: whiskering by a non-cell".into()),
+        };
+        let args;
+        let ty;
+        if left {
+            // p′ p α q s u t
+            let (pp, p_, a, q_, s_, u_) = (l(self, 0), l(self, 1), l(self, 2), l(self, 3), l(self, 4), l(self, 5));
+            let aty = self.st.arr(tk, pp, p_);
+            let sty2 = self.st.arr(tk, p_, q_);
+            let tty = self.st.arr(sty2, s_, u_);
+            for ty in [tk, tk, aty, tk, sty2, sty2, tty] {
+                es.push(e(ty));
+            }
+            let mut ca = sph.clone();
+            ca.extend([pp, p_, a, q_, s_]);
+            let as_ = self.st.tm(Tm::Coh(ch, ca.clone()));
+            ca.pop();
+            ca.push(u_);
+            let au = self.st.tm(Tm::Coh(ch, ca));
+            let b = self.st.arr(tk, pp, q_);
+            ty = self.st.arr(b, as_, au);
+            let mut a2 = self.bnd(c);
+            a2.extend([w0, p, w, q, s0, u0, t]);
+            args = a2;
+        } else {
+            // p q s u t q′ β
+            let (p_, q_, s_, u_, qq, bb) = (l(self, 0), l(self, 1), l(self, 2), l(self, 3), l(self, 5), l(self, 6));
+            let sty2 = self.st.arr(tk, p_, q_);
+            let tty = self.st.arr(sty2, s_, u_);
+            let bty = self.st.arr(tk, q_, qq);
+            for ty in [tk, tk, sty2, sty2, tty, tk, bty] {
+                es.push(e(ty));
+            }
+            let mut ca = sph.clone();
+            ca.extend([p_, q_, s_, qq, bb]);
+            let sb = self.st.tm(Tm::Coh(ch, ca.clone()));
+            ca[2 * k as usize + 2] = u_;
+            let ub = self.st.tm(Tm::Coh(ch, ca));
+            let b = self.st.arr(tk, p_, qq);
+            ty = self.st.arr(b, sb, ub);
+            let mut a2 = self.bnd(c);
+            a2.extend([p, q, s0, u0, t, w1, w]);
+            args = a2;
+        }
+        let h = self.mk_head(es, ty, if left { "whiskLk" } else { "whiskRk" });
+        let r = self.st.tm(Tm::Coh(h, args));
+        self.infer(r)?;
+        Ok(r)
+    }
+
     /// Close a gap at the top boundary of t's type: t : have, wanted at `want`.
     pub fn coerce(&mut self, t: TmId, have: TyId, want: TyId) -> R<TmId> {
         if have == want {
@@ -666,11 +820,32 @@ impl Checker {
                 }
                 Ok(r)
             }
-            (Ty::Arr(_, _, _), Ty::Arr(_, _, _)) => Err(format!(
-                "the types differ below the top boundary ({} against {}); insertion closes top-boundary gaps only",
-                self.pp_ty(have),
-                self.pp_ty(want)
-            )),
+            (Ty::Arr(b, _, _), Ty::Arr(b2, _, _)) => {
+                // Theorem B's whiskering recursion, one level: t's boundary
+                // cells s, u : p → q and the wanted ones over p′ → q′ (same
+                // type below); whisker t by inserted α : p′ → p and
+                // β : q → q′, then close the remaining top-boundary gap
+                match (self.st.tyv(b), self.st.tyv(b2)) {
+                    (Ty::Arr(c, p, q), Ty::Arr(c2, p2, q2)) if c == c2 => {
+                        let mut r = t;
+                        if p != p2 {
+                            let al = self.insert_head(c, p2, p)?;
+                            r = self.whisk_low(c, al, r, true)?;
+                        }
+                        if q != q2 {
+                            let be = self.insert_head(c, q, q2)?;
+                            r = self.whisk_low(c, be, r, false)?;
+                        }
+                        let have2 = self.infer(r)?;
+                        self.coerce(r, have2, want)
+                    }
+                    _ => Err(format!(
+                        "the types differ two or more levels below the top boundary ({} against {}); insertion whiskers one level down only",
+                        self.pp_ty(have),
+                        self.pp_ty(want)
+                    )),
+                }
+            }
             _ => Err(format!("dimension mismatch: {} against {}", self.pp_ty(have), self.pp_ty(want))),
         }
     }

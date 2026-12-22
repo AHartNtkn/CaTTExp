@@ -1,0 +1,23 @@
+-- kcheck: insert
+-- Vignette 31. T₁ below the top boundary (ledger S73; notes/kernel-checker.md
+-- K25): a term whose boundary cells differ from the wanted ones by
+-- coherences one level down is whiskered by inserted heads (Theorem B's
+-- whiskering recursion, one level), and the remaining top gap is closed as
+-- before. A leaf with a composite boundary next to the coherence that
+-- produces it is generalised with that boundary as a variable.
+import "prelude.ktt"
+coh ru' (x y : *) (f : x -> y) : f -> comp(f, id(y))
+check "top gap" (x y : *) (f g : x -> y) (a : comp(f, id(y)) -> g) : f -> g := a
+check "gap below the top" (x y : *) (f g : x -> y) (a b : comp(f, id(y)) -> g) (m : a -> b)
+  : vcomp(ru'(f), a) -> vcomp(ru'(f), b) := m
+coh r3' (x y : *) (f g : x -> y) (a : f -> g) : a -> vcomp(a, id2(g))
+check "below the top, right" (x y : *) (f g : x -> y) (a b : f -> comp(g, id(y))) (m : a -> b)
+  : vcomp(a, ru(g)) -> vcomp(b, ru(g)) := m
+check "below the top, both sides" (x y : *) (f g : x -> y) (a b : comp(f, id(y)) -> comp(id(x), g)) (m : a -> b)
+  : vcomp(ru'(f), vcomp(a, lu(g))) -> vcomp(ru'(f), vcomp(b, lu(g))) := m
+check "below the top, then a top gap" (x y : *) (f g : x -> y) (a b : comp(f, id(y)) -> g) (m : a -> b)
+  : vcomp(vcomp(ru'(f), a), id2(g)) -> vcomp(ru'(f), b) := m
+check "one level up: a 4-cell" (x y : *) (f g : x -> y) (a b : f -> g) (A B : vcomp(a, id2(g)) -> b) (M : A -> B)
+  : vcomp2(r3'(a), A) -> vcomp2(r3'(a), B) := M
+fail "a non-coherence gap below the top" (x y : *) (f g : x -> y) (e : f -> g) (a b : g -> g) (m : a -> b)
+  : vcomp(e, a) -> vcomp(e, b) := m

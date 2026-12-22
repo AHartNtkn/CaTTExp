@@ -1,4 +1,4 @@
-From Stdlib Require Import Lists.List Sorting.Permutation.
+From Stdlib Require Import Arith.PeanoNat Lists.List Lia Sorting.Permutation.
 From CaTTExp Require Import Syntax GraySupport StrictCell StrictInterpret.
 Import ListNotations.
 
@@ -91,4 +91,24 @@ Proof.
     + exact (transport_chain_equation K c c' (top s) (top s') (top u) (top u')
         counts (tower_eq_top s s' src) (tower_eq_top u u' dst) chain).
     + exact (Permutation_Forall counts basis_c).
+Qed.
+
+(* A table supplies the two iterated boundary rows of each dimension.
+   Once the row equations hold, the corresponding towers are cells. *)
+Theorem tensor_tower_from_rows K hs n :
+  (forall sign, exists w, bag_eq (chain sign 0 hs) [w] /\ basis K 0 w) ->
+  (forall sign k, S k <= n -> Forall (basis K (S k)) (chain sign (S k) hs)) ->
+  (forall sign k, S k <= n ->
+    chain_equation K (chain sign (S k) hs) (chain false k hs) (chain true k hs)) ->
+  forall sign, is_cell K n (tensor_tower hs sign n).
+Proof.
+  intros units. induction n as [|n IH]; intros graded boundary sign; [exact (units sign)|].
+  assert (lower : forall s, is_cell K n (tensor_tower hs s n)).
+  { apply IH.
+    - intros s k bound. apply graded. lia.
+    - intros s k bound. apply boundary. lia. }
+  cbn [tensor_tower is_cell].
+  split; [apply lower|]. split; [apply lower|].
+  split; [apply tensor_tower_boundary_parallel|].
+  rewrite !tensor_tower_top. split; [apply boundary|apply graded]; lia.
 Qed.

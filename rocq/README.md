@@ -130,7 +130,19 @@ and the conditional strict interpretation theorem. The two geometric
 premises appear in the last theorem's type. The executable trust is
 described above.
 
-Horiz3 query 2 can be regenerated from the committed fixture with
-`tools/rc_query2.py`, then emitted with `tools/dag_horiz3_q2.py`. The
-documented cold generation took about 79 minutes. Acceptance of the full
+## Horiz3 query 2
+
+Run from `rocq/` after building the checker:
+
+```sh
+python3 -u regenerate_horiz3.py .verification/horiz3
+python3 dag_query.py --scheduled \
+  --query-table .verification/horiz3/DagHoriz3Q2QTable.agda \
+  .verification/horiz3/DagHoriz3Q2Data.agda > .verification/horiz3.txt
+./cattexp-reference --catt .verification/horiz3.txt
+```
+
+The producer starts from the committed query and saves its descent cache
+locally. It reuses a completed answer on subsequent runs. The documented
+cold generation took about 79 minutes. Acceptance of the regenerated
 certificate remains to be verified.

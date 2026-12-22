@@ -222,7 +222,7 @@ def rocq_list(name, ty, elements):
 def emit_rocq(query, items, actions=None, external=None):
     ctx, term, *ty = query
     print("From Stdlib Require Import PArith.BinPos Lists.List.")
-    print("From CaTTExp Require Import DagTable DagSchedule DagQueryEq Pure CattSide.")
+    print("From CaTTExp Require Import DagTable DagSchedule DagQueryEq DagCatt Pure CattSide.")
     print("Import ListNotations.")
     rocq_list("sample", "item", map(rocq_item, items))
     print(f"Definition root := Build_query {rocq_ref(ctx)} {rocq_ref(term)} {rocq_ty(ty)}.")
@@ -231,7 +231,7 @@ def emit_rocq(query, items, actions=None, external=None):
     else:
         rocq_list("schedule", "action", map(rocq_action, actions))
         if external is None:
-            print("Definition verify := check_scheduled pure catt_side sample schedule.")
+            print("Definition verify := check_scheduled_catt sample schedule.")
         else:
             target, query_items, alignment = external
             rocq_list("query_items", "item", map(rocq_item, query_items))
@@ -239,7 +239,7 @@ def emit_rocq(query, items, actions=None, external=None):
                       (f"({rocq_ref(q)}, {rocq_ref(r)})" for q, r in alignment))
             print(f"Definition expected := Build_external_query query_items "
                   f"{rocq_ref(target[0])} {rocq_ty(target[1:])} alignment.")
-            print("Definition verify q := check_external pure catt_side sample schedule q expected.")
+            print("Definition verify q := check_external_catt sample schedule q expected.")
     print("Example accepted : verify root = true.")
     print("Proof. vm_compute. reflexivity. Qed.")
     print("Example wrong_type :")

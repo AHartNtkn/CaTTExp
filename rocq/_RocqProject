@@ -45,3 +45,5 @@ StrictSupports.v
 StrictTypedMap.v
 StrictSoundness.v
 StrictOrder.v
+StrictFaces.v
+StrictCut.v

@@ -41,6 +41,7 @@ All results below are for the variable form of the coherence case. Items 1–6 a
 5. **Classification of the wide relation**, under the surface reading of (ii) and the immediate reading of exchange: the maximal conservative sets are {A, U}; {A, I_j} for each j ≥ 1; and the inclusion-maximal sets J of positive exchange cuts (without A or U) that contain no triple a < b < c = b + 1. The negative cases without units are {A, I_a, I_c} (0 < a < c) and {I_a, I_b, I_c} (a < b < c = b + 1). They use (ii) at a tuple typed by conversion.
 6. **Image equality.** Full 𝔉-image equality is conservative in every finite context through dimension 3, and in every dimension exactly at the contexts where the strictification unit of the free CaTT_G-algebra is a homwise weak equivalence. It fails in dimension 5 at the suspended scalar context.
 7. **Over plain CaTT (proof not independently checked)**, every *raw-parallel* ≈ʳ_S with S ⊆ {A, U, I} is conservative in every finite context and degree (rank induction with a span of raw globular trivial fibrations at each rank; unpublished).
+8. **Iterated suspensions (proof not independently checked).** For every S ⊆ {A, U, I} the raw-parallel ≈ʳ_S is conservative over CaTT_G in every dimension at every iterated suspension (with two poles) of a finite 2-computad. This includes the context of item 2, so a raw-parallel counterexample must lie elsewhere. The proof was written for the full-support form of the coherence case.
 
 ## 3. Questions
 

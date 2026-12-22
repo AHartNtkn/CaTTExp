@@ -110,6 +110,7 @@ Kernel/GAbsNatural.v
 Kernel/GAbsResults.v
 Kernel/GAbsFuel.v
 Kernel/GAbsExamples.v
+Kernel/Ind.v
 Kernel/Embed.v
 Kernel/GlobeTensor.v
 Kernel/Names.v
@@ -169,5 +170,6 @@ Kernel/SchemeMarkExamples.v
 Kernel/MultimapExamples.v
 Kernel/SlotCohExamples.v
 Kernel/GlobeTensorExamples.v
+Kernel/IndExamples.v
 Kernel/GlobeTensorGeneral.v
 UnifierCollapse.v

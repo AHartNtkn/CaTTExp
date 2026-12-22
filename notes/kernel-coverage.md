@@ -105,6 +105,8 @@ Chapter 5 has no rules of its own. Its algorithms produce derivations.
 
 ## 2. Gaps
 
+*Taken 2026-12-22 by "Prove the whole kernel sound":* G5 → `kernel-soundness.md` §51 (Theorem K for the kernel on main, with assumptions A1–A5); G3 gluing side → §52; G2 → row 54 for (PROP), rows 6, 14, 33 updated; G1 → §46.3 step 2, `mark-schemes.md` item 8, `theorem-r-proof.md` P10a; §3's rows deleted or reduced; §4's withdrawn citation in §40.1 fixed. G11 next.
+
 No gap below is a known unsoundness. Ordered by weight.
 
 - **G6. The cell match is still an assumption.** (DESC_{k+1}), (DESC-cc) and (LIFT-inv) at DESC assume that the kernel's componentwise k-cells of Fib(S) and Desc^μ are the higher cells of the mapping objects in the cited papers. `ms` §11.2 calls the match open at all degrees, and spec §9.2 calls it an assumption. S59 says (DESC_{k+1}) at cocartesian θ holds at every k by the answered round 2. So either the match follows from that answer and nobody has written it for the kernel's cells, or it is open. It is not among the assumptions listed in `ks` §40.1, so the statement of C5⁺ hides it.

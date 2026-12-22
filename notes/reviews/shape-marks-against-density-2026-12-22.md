@@ -2,6 +2,8 @@
 
 *2026-12-22, ledger S64(c⁗)(ix). By "Check the strict inner interchange proof". Follows `pushout-lemma-and-density-2-2026-12-22.md` §5. By hand, argument level, not checked by a second reader. J, W, (EF), (SEG), Lemma D⁺ as in `k-core-by-homs.md`; items 1–8 as in r6.*
 
+> **Checked 2026-12-22 (`density-susp-posets-2026-12-22.md`).** §§2–6 hold; the fullness step of §6 gets a repair there. For Q a finite poset, items 7 and 8 already make the base changes of §6 preserve pseudo colimits, so only the right adjoint is an assumption.
+
 ## Verdict
 
 1. **Marks on D² alone are excluded** (§2).

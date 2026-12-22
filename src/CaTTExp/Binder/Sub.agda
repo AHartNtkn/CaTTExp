@@ -55,7 +55,8 @@
 --   postcomposition by v commute strictly in Fun_lax.
 -- Former marks (`subFormerMarks`): (SUB-grpd), an occurrence of sub
 -- with τ = [inv] carries grpd_{n+1} (read from the tail entry's marks
--- and the selector); ε, ε⁻, η, η⁻ and the four inverse laws carry inv.
+-- and the selector); ε, ε⁻, η, η⁻ and the four inverse laws carry inv;
+-- ⟨β⟩ carries inv when its only premise is "β inv".
 --
 -- The inverse laws are formers whose types are the cells, marked inv
 -- (as FULL's kEpsL … kEtaR): ε and ε⁻ (η and η⁻) are inverse pairs
@@ -84,9 +85,8 @@
 --     above 2), ⟨β⟩ is (SUB-cons) with the single premise "β inv"
 --     (consCase), sound because an invertible β has invertible
 --     components (Lemma L); by Proposition H (notes/groupoid-core.md
---     §2.2) every (higher) case reduces to this one. ⟨β⟩ is not yet
---     marked inv there (its invertibility is (higher) at k = 2; ledger
---     S64(c⁗)(ii⁗)(1d)). The remaining
+--     §2.2) every (higher) case reduces to this one. ⟨β⟩ is marked
+--     inv there (a former mark; (SUB-cons)'s lift is invertible). The remaining
 --     cases at k ≥ 2 outside the component form are rejected by the
 --     side condition (cellOK), so they are not typed rather than typed
 --     unsoundly (ledger S64(c⁗)(ii⁗)).
@@ -709,12 +709,24 @@ module SubConstruction (K B : Set)
   -- change, so it is stable as an equation (MarksBGSubst.FormerStable);
   -- on an occurrence whose side condition holds it is the tail read by
   -- baseOf (CaTTExp.Binder.SubMarkStable.grpd-agrees).
+  --
+  -- ⟨β⟩ (sIntroC) is inv when its premise list is the single entry
+  -- "β inv": the telescope has 3 + y base entries, W, s, t, β and that
+  -- one premise, so y + 8 entries. (The component form has at least two
+  -- premise entries; k > n with an empty tail has none.) These are
+  -- (SUB-cons) (consCase) and k > n with tail inv; in both, β inv gives
+  -- ⟨β⟩ inv: for (SUB-cons) by notes/groupoid-core.md §2.2,
+  -- Proposition H ((SUB-cons)'s lift is invertible); for k > n by
+  -- Proposition W (a) and ι mono (β⁻¹ and the inverse-law cells lie in
+  -- Sub, and their lifts are an inverse of ⟨β⟩). The count reads only the telescope's length,
+  -- which substitution does not change (FormerStable).
   subFormerMarks : SKind → Nat → Ctx → List Mark
   subFormerMarks sSub   y Tel =
     if isInvTail (nthMs (suc (suc y)) (telMarks Tel)) then mgrpd (suc y) ∷ [] else []
   subFormerMarks sIota  _ _ = []
   subFormerMarks sIntro _ _ = []
-  subFormerMarks sIntroC _ _ = []
+  subFormerMarks sIntroC y Tel =
+    if lenE (telMarks Tel) ==ℕ (y + 8) then minv ∷ [] else []
   subFormerMarks sMk    _ _ = []
   subFormerMarks _      _ _ = minv ∷ []
 

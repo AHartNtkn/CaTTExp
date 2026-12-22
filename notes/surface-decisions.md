@@ -94,7 +94,7 @@ This changes the spec's earlier recommendation (D with B). The reason is a measu
 ### Q4.2 How bases are written: **Option A** (contexts) (M, P)
 
 - With named heads (Q1.2), a context already reads like a polygraph presentation. `10-surface`'s "a monoid-shaped context" is `(m : comp(f, f) -> f) (e : id(x) -> f)`, where the head the author names is the bracketing.
-- B's word-to-term step would choose bracketings for the author. Q0.3's insertion already connects the bracketings, so B would add a second syntax for contexts and nothing that A with heads cannot write.
+- B's word-to-term step would choose bracketings for the author. Q0.3's insertion option would connect the bracketings, so B would add a second syntax for contexts and nothing that A with heads cannot write. *(Corrected 2026-12-22: Q0.3 is open, not decided, so this precedent does not hold. The measured evidence stands. With strictness always on, the point would be met by conversion instead of insertion.)*
 - *Measured (2026-12-16, after K8):* in `14-diagrams` the monoid-shaped base is a diagram context `(x : *) (f : x -> x) (m : comp(f, f) -> f) (i : id(x) -> f)`, checked with its cones and legs. The bracketing of a boundary is visible in the kernel: the cone component over a 2-cell goes through P of its boundary paths, and P(comp(comp(f, g), h)) and P(comp(f, comp(g, h))) differ by an associator. So B's word-to-term step would fix the legs' types for the author. A stands.
 
 ## 4. Chapter 5
@@ -102,7 +102,7 @@ This changes the spec's earlier recommendation (D with B). The reason is a measu
 ### Q5.1 Whether derived constructions are visible as names or only as elaborator output: **Option C** (both) (P, M)
 
 - Named operations already exist: they are user abbreviations (Q1.2). The vignettes are written that way (`nat`, `gen_id`, `cone`).
-- Q0.3 already chose automatic insertion for the coherence fragment (T₁), which is option B on that fragment.
+- The filler implements automatic insertion for the coherence fragment (T₁), which is option B on that fragment. *(Corrected 2026-12-22: Q0.3 is open, not decided, so this precedent does not hold. The measured evidence stands. With strictness always on, the point would be met by conversion instead of insertion.)*
 - Under S62 a hole-filler is an untrusted producer whose output the kernel re-checks, so B costs no trust. Its remaining cost is reporting a failed RC call, which the Q2.3 report (supports, folded names) covers.
 - What remains open is building the filler (follow-up F1 below), not choosing.
 
@@ -137,13 +137,13 @@ This changes the spec's earlier recommendation (D with B). The reason is a measu
 ### Q7.2 How lifts are written: **Option B** (pattern-matching notation elaborating to `rec`/`Lam` with β inserted); the explicit forms stay writable (M, P)
 
 - The option text's worry was that inserted β cells matter when lax and pseudo comparisons are mixed. They do not: every β is `inv` by BREP's head marks, including β on a **lax** cell constructor. Over the directed loop S (l unmarked), both `inv_l(beta(…))` and `inv_l(betaC(…; l))` check (`10-surface`, last block).
-- So inserted β cells are invertible coherence-like cells, the same kind Q0.3 inserts, and they never change a statement.
+- So inserted β cells are invertible coherence-like cells, the same kind Q0.3's insertion option inserts, and they never change a statement.
 - In `05-nat`, maps are defined by `rec` 13 times and computed by `beta` 6 times. Pattern matching writes the first group as equations and inserts the second.
 - Building the elaborator is follow-up F1.
 
 ## 7. Chapter 8
 
-These decisions follow from Q0.1/Q0.2's principle (align the surface with the kernel, never pick a convention because it is familiar) and from Q0.3. They were decided before the checker had multimaps. *Re-tested 2026-12-16* with the multimap slice in `checker/` (`checker/vignettes/15-multimaps.ktt`; `kernel-checker.md` K14): all three stand. The measurements are under each question.
+These decisions follow from Q0.1/Q0.2's principle (align the surface with the kernel, never pick a convention because it is familiar) and from Q0.3, which was wrongly recorded as decided (corrected 2026-12-22: Q0.3 is open). They were decided before the checker had multimaps. *Re-tested 2026-12-16* with the multimap slice in `checker/` (`checker/vignettes/15-multimaps.ktt`; `kernel-checker.md` K14): all three stand. The measurements are under each question.
 
 ### Q8.1 How multimaps are written: **Option A** (`t : (X₁, …, Xₙ ▸ Z)`) (P)
 
@@ -188,7 +188,7 @@ These decisions follow from Q0.1/Q0.2's principle (align the surface with the ke
 ### Q9.4 Whether the filler tactics run automatically: **Option B** (at every hole whose two ends have the same normal form) (P, S)
 
 - The globular filler is certified total on parallel pairs with the same normal form (`FillTotal.fill-ok`), so an automatic fill never fails where `fill` would succeed.
-- Running fillers automatically is Q0.3's choice applied to a larger class of fillers.
+- Running fillers automatically applies Q0.3's insertion option to a larger class of fillers. *(Corrected 2026-12-22: Q0.3 is open, not decided, so this precedent does not hold. The measured evidence stands. With strictness always on, the point would be met by conversion instead of insertion.)*
 - The option text's worry, failures reported in normal forms, is handled like Q2.3: print the two normal forms with definitions folded (K6).
 - The marked version of the filler is still open (F4c).
 
@@ -237,6 +237,6 @@ The spec states each decision without its date or author. They are recorded here
 | Q1.2: B, top-dimensional arguments, names as abbreviations | Anthony, 2026-11-23 | |
 | Q1.3: A′, an ordinary context in any order | Anthony, 2026-11-23 | |
 | No mechanism for choosing a class of models (spec §0.1) | Anthony, walkthrough, 2026-11-24 | S32 |
-| Q0.3: automatic insertion, no definitional strictness | Anthony, 2026-12-14 | S19. Offered strictness switches or an inserting elaborator, Anthony chose the elaborator, as an "auto" feature. The kernel was uniform L then, where strict associators and units would have been allowed only where every object is `ord`. Over two-tier L (since 2026-12-16) they would be allowed everywhere (R1.222). The decision stands unless Anthony revisits it in that light. |
+| Q0.3: **open** (corrected 2026-12-22) | not decided | S19. Anthony's words (2026-12-14, replying to a description of an elaborator that inserts associators and unitors as kernel terms): "hmm, if that can be done everywhere, then this is more convenient than switches. It's essentially something like an "auto" proof feature. If the choice is between this and switches, I'd want this." On 2026-12-22 Anthony said that reading this as a decision was wrong ("I never agreed to that"). The remark is conditional on insertion working everywhere. That is not yet the case, since the filler refuses some holes (`notes/conservativity-reduction.md` §7.3). It was also made when the kernel was uniform L. In Anthony's words (2026-12-22): "that question was asked when we were using the old Uniform L design, which was significantly more restrictive in terms of its options. In particular, we disproved the possibility of having proper semi-strictness in that setting, which is why this question even came up." So the remark has no standing over two-tier L, where semistrictness has not been disproved. **Q0.3 is open.** This row previously said Anthony chose the elaborator. |
 | Two-tier L is the kernel (spec §0.4) | Anthony, 2026-12-16, thread "Switch the kernel to two-tier L" | uniform L does not match the intended model |
 | The kernel checker re-checks producer output (spec §0.5) | Anthony, 2026-12-16, judging point 2 of the external review right | S62, `trust-policy.md` |

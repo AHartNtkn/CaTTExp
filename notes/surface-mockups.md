@@ -1,6 +1,6 @@
 # Surface mockups: the same proofs in candidate surface syntaxes
 
-*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-16. Grounds the open walkthrough questions Q2.2–Q9.4 (`spec/walkthrough-progress.md`) in proofs that actually check. Every "kernel" block below is an excerpt of a file in `checker/vignettes/` and is checked by `checker/` (`notes/kernel-checker.md`). The surface blocks are mockups: no elaborator for them exists yet, and each states what it would elaborate to. Decided questions are taken as decided: diagrammatic order, application `x ; F` (Q0.1); objects as terms `x : ⊤ → C` (Q0.2); automatic coherence insertion, now with the T₁ promise (Q0.3, S19); distinct names (Q1.1); heads take top-dimensional arguments (Q1.2).*
+*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-16. Grounds the open walkthrough questions Q2.2–Q9.4 (`notes/walkthrough-progress.md`) in proofs that actually check. Every "kernel" block below is an excerpt of a file in `checker/vignettes/` and is checked by `checker/` (`notes/kernel-checker.md`). The surface blocks are mockups: no elaborator for them exists yet, and each states what it would elaborate to. Decided questions are taken as decided: diagrammatic order, application `x ; F` (Q0.1); objects as terms `x : ⊤ → C` (Q0.2); automatic coherence insertion, now with the T₁ promise (Q0.3, S19); distinct names (Q1.1); heads take top-dimensional arguments (Q1.2).*
 
 The surfaces compared:
 

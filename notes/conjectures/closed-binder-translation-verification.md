@@ -1,0 +1,53 @@
+# Verification of the full closed-binder translation response (S79 (b′), 2026-12-22, CCB)
+
+Response files: [prompt](answered/closed-binder-translation-full-prompt-2026-12-22.md), [analysis](answered/closed-binder-translation-full-analysis-2026-12-22.md), [comparisons](answered/closed-binder-translation-full-comparisons-2026-12-22.md), [scope script](answered/closed-binder-translation-full-check-2026-12-22.py). Agda: `src/CaTTExp/Binder/LiftBetaCellObs.agda` (all statements by `refl`).
+
+## 1. The β obstruction occurs in our kernel
+
+The analysis's §2 example is encoded exactly: over (A), Δ = (X, x : A → X), D_X = (Y, y : X → Y), U_Y = (Z, z : Y → Z), c = x ; (Λ_{U_Y}(y ; z) ; π^{U_Y}_{(Y,1_Y)}), d = β^{D_X}_{c,(X,1_X)} : a ⇒ b with b = c[X, 1_X] written out, and T = β^Δ on the 2-cell body d at (A, 1_A). The control is c₀ = x ; y. Results:
+
+1. **Open.** T and id_T are typed by BREP, for c and for c₀.
+2. **Minimal closure (`closeIn`).** c₀ passes. For c, T is rejected, and so is Λ_Δ(d), the abstraction on the same body. Closing succeeds and reopens to the open term, and the seven non-length conjuncts of Λ's closed side condition hold. The rejection is attributed to the closed checker's check of the stored index (inferred, not isolated from the other guards of `CheckWith`'s binder rule): there the closed inner β's target R is not the closure of b. The same holds over (A, X, x) as a context: same erasure, different closed terms. This is the 1-cell mismatch that J₁ repairs (`LiftParallelJ`), now inside an index.
+3. **Index repaired by hand.** If the stored body's declared target is R, the erasure is unchanged. Λ_Δ(d) and T are then accepted. T's returned type is ill-formed, though: both of its faces are rejected, and id_T is rejected.
+4. **Where it fails.** T's source face (Λ_Δ d ▹ π) ∗ β_b ends at β_b's own target. Its target face β_a ∗ d[σ] ends at d[σ]'s target. These are two closed terms erasing to b[σ], distinct from each other and from b[σ]'s minimal closure. Each is forced by a head's own output rule. Rewriting T's type by hand fixes one face or the other, never both. The rewrite replaces the generated Λ_Δ(d) by the repaired head, which a declaration over P can name, and the copies of b[σ] by d's target, which needs the formal slots.
+
+So the response's Q1 negative holds for `Binder/Lift`'s output rule (`resM` relifts the erased output, nested bodies are reclosed minimally, and declarations are heads over P). One instance is checked. The general claim, for all prefixes and all insertions, rests on the response's scope argument, which I checked and agree with. The script reproduces its 64-prefix calculation.
+
+**New defect (S79, owned by CCB).** `liftSig` breaks presupposition (Γ ⊢ t : A implies Γ ⊢ A): the hand-patched T is accepted at an ill-formed type. The generic binder rule never checks `bres` (for any signature); presupposition is a per-signature law (`HeadOK`, `PresupLaws`), and `bsideᶜ` checks only scope (`scTy?`), so nothing in `liftSig` enforces it. Whether open BREP satisfies presupposition is argued, not checked in Agda. `liftSig-laws` (substitution) is unaffected. Any repair below must restore presupposition.
+
+## 2. Repairs and their costs [argued; none is encoded yet]
+
+The obstruction needs three things together: outputs recomputed from the erasure, reclosure of nested bodies by shortest prefix, and declarations that are heads over P. Three repairs:
+
+**(R-a) Declarations over the formal slots.** A declared target may take parameter arguments from the output scope P ⧺ (argument slots). The index stays closed data, the output is still a function of the index with the arguments as bound variables, so formers stay heads and `head-laws` applies. The change is local to `Lift` (target grammar, `use`, `refsOK`), and `Lift` stays generic in 𝕊.
+
+This alone does not fix §1. The two forced ends come from the inferred types of β_b and d, and declarations in T's own index cannot change them. Their own indices would need declarations too. d's output projection needs parameters (A, Y), which are not a prefix of d's scope (A, X, x, Y, y). So R-a must also allow parameter lists that are arbitrary lists of scope terms, not prefixes (call this R-a⁺). With R-a⁺ every output occurrence is declarable. The translation then has to choose consistent declarations, recursively through every generated head. That is a large target list per head, and the consistency is an inductive problem that is not yet solved.
+
+**(R-b) Outputs from the stored closed data (no reclosure).** A former's output is computed in closed syntax from its stored index. Copies of the body and its faces are the stored closed terms instantiated at the arguments. Generated occurrences (β at the faces, Λ of the body, the projection) get closed indices built from stored sub-data. Then β_b's target and d[σ]'s target are both b_stored[args], because checking the index once made d_stored : a_stored ⇒ b_stored. They agree by construction, and outputs are well-formed by construction, which also fixes the presupposition defect. Formers stay heads, since the output is a function of the closed index.
+
+This is CaTT's own discipline: substitution acts on arguments and nothing is ever reclosed. It is the "kernel alternative" already recorded under step B (audit §3.7). Cost: `resM`'s generic "reopen, then relift" is replaced by closed-syntax outputs per former (BetaCyl, η's cylinder, Λ on cells, cone, laws). The generic route can be kept by lifting with a dictionary from erased stored subterms to their closed forms, instead of positional targets, but that still needs a proof that every generated occurrence finds its entry.
+
+Under R-b, (b′) reduces to translating each stored body by induction, plus comparisons at meetings. The companion's J_k (comparisons §3) supplies those for typed parallel inputs in every dimension. Argued, not checked.
+
+**(R-c) Restrict β on cell bodies.** Keep `Lift` and give up closed β on 2-cell bodies and above. The analysis's positive fragment (β on maps, η up to 2-cells, Λ in all dimensions, laws, DES, cone) then translates. The kernel has β on cell bodies of every dimension and uses them (`BrepLamFun`'s F and FI, the ∀-clause laws), so closed BrepCoh would lose those constructions.
+
+**Comparison.**
+
+| | Fixes §1 | Presupposition | Generic in 𝕊 | Cost |
+|---|---|---|---|---|
+| R-a | no | no | yes | small change to `Lift` |
+| R-a⁺ | yes, if a consistent choice exists | no | yes | large target lists; open consistency problem |
+| R-b | yes, by construction | yes | per former, or via a dictionary | closed outputs for each former |
+| R-c | by exclusion | no | yes | loses β on cells |
+
+On this evidence R-b is the repair to formalize. Next step (CCB): encode R-b's β output on 2-cell bodies, either as a closed BetaCyl over `liftSig` or as dictionary lifting, and check that §1's T and id_T are accepted.
+
+## 3. The comparison companion and Q2
+
+- **J_k in every dimension (§3).** This needs two typed parallel terms with equal erasure, and uses β_k and map η. Our J₂ (`LiftParallelJ2`) is another construction, from η on 2-cells. They agree on hypotheses.
+- **Q2 negative (§4).** It is checked at argument level. In the grading model map η has grade ±1, Λ on a 2-cell takes its body's grade, a DES inverse negates it, and the other rules have grade 0. The companion's κ uses η⁻ once, and the variable recipe j uses none, so |κ| = −1 ≠ 0 = |j|. κ here is our `LiftNestedRepair` κ, and j is our J₁. **No 3-cell connects them, even openly.**
+- **Does it matter for us?** Nothing we use needs uniqueness. (b′) asks for existence of a translation. (c′) constructs comparisons per pair. κ and κᵃ were already recorded as different terms. What the result rules out is reading this translation as canonical up to contractible choice: closed syntax does not present the open theory "up to unique comparison" by this route. Any future claim of that kind (for example, that closed and open BrepCoh are equivalent as ω-categories through the translation) would need a different argument. The grading also suggests (my reading, argued) that BREP derives no triangle law relating β and η. That would be harmless, since invertible β and η already make Λ an equivalence of homs.
+
+## 4. Edits made by the response commit
+
+The response commit 8ede3f17 edited `closed-binder-comparison-verification.md` §4 and §5 and the S79 row. Those edits are kept. Links now point at `answered/`. Its §4 item 1 says J_k for arbitrary k uses β on k-cells. That is right for the companion's construction, but in our kernel β on 2-cell bodies is exactly what fails to close (§1 above). So the companion's J_k is available in closed syntax only after a repair such as R-b. In closed BrepCoh as it stands, J₂ comes from η on 2-cells (`LiftParallelJ2`).

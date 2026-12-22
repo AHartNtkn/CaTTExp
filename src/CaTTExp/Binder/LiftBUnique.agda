@@ -5,8 +5,10 @@
 -- Over Γ₅ = (A, X, x, Z, f : U₄ → A), with U = ∀(Y, y : A → Y).Y, U₀
 -- its closure over A and U₄ its closure over (A, X, x, Z): map β on
 -- the telescope (Y, y : A → Y), weight U₄, body f ; y : U₄ → Y, at the
--- model (A, 1_A). The index is well typed and its only closure of U is
--- U₄, so the dictionary condition (U) holds. LiftB accepts the β, but
+-- model (A, 1_A). The index is well typed, U₄ occurs in it and U₀ does
+-- not; its closures of U are all U₄, so the dictionary condition (U)
+-- holds (by construction: the index is the minimal closure with U₀
+-- replaced by U₄; the check below covers U₀ and U₄). LiftB accepts the β, but
 -- its type is ill-formed: the generated projection's index needs A
 -- alone, so the projection comes out of U₀, while the composite needs
 -- one out of U₄. All by refl.

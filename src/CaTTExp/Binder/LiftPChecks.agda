@@ -6,8 +6,7 @@
 --
 --   * The response's §1 (`Binder/LiftBUnique`): `LiftB` accepts that
 --     β at an ill-formed type; `LiftP` accepts it with a well-formed
---     type (the weight U₄ is copied, the result object is the default
---     U₀, and the generated projection comes out of U₀).
+--     type.
 --   * K5 (`Binder/LiftBAmbig`): the β at (U₄, 1, 1) is rejected; the
 --     control is typed with a well-formed type.
 --   * `Binder/LiftBArgs`: the same verdicts as under `LiftB`.
@@ -65,7 +64,7 @@ unique-ok : unique ≡ true ∷ false ∷ true ∷ true ∷ true ∷ []
 unique-ok = refl
 
 -- K5: the index typed; the β at (U₄, 1, 1) rejected; the control typed
--- and well-formed; the control's index at the model U₄ rejected.
+-- and well-formed; the control β at the model U₄ rejected.
 k5 : List Bool
 k5 = is-just (CEP.tyE Γᶜ (Amb.lam (Amb.rpAt 1 Amb.TelC)))
   ∷ pres (CEP.tyE Γᶜ) (Amb.β (Amb.rpAt 1 Amb.TelC) (Amb.model U₄))

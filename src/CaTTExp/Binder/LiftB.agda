@@ -2,6 +2,10 @@
 -- LiftB: `Binder/Lift` with repair R-b (ledger S79;
 -- notes/conjectures/closed-binder-translation-verification.md §2, §5).
 --
+-- SUPERSEDED by `Binder/LiftP` (positional outputs): LiftB fails
+-- presupposition, with an ambiguous dictionary (`Binder/LiftBAmbig`)
+-- and with a unique one (`Binder/LiftBUnique`). Kept for those checks.
+--
 -- The only change: a former's output type and its argument telescope
 -- are lifted with a dictionary
 -- of the closed occurrences stored in its index (`stored`; every bnd

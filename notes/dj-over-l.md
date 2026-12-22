@@ -726,3 +726,14 @@ Lemma L's analogue, descent along the Gray cone to the cartesian cone, uses (P-c
 - **(H4)** The Lemma L analogue, A ⊗ cone → A × cone, is C1′ with W the cone (C1′ holds for every W) plus §15.2's gluing. P-cart is not needed there. It is used only in C2's pr*X over Dᵏ (§16.5, G3).
 
 *Status of C2:* in house, modulo (L-inv), whose route is now the arrow-test induction, and the cone-collage G-tot (§16.7, with H3's hom formula). Owner: this thread (S59).
+
+### 16.8 (L-inv) in house: the arrow test by induction (sketch, 2026-12-22)
+
+**Claim (arrow test).** An n-cell c : F ⇒ G of the lax functor object [W, Z] is invertible iff (i) each component c_w (w an object of W) is invertible in Z, and (ii) each mixed cell c ⊗ ω (ω a positive-dimensional generator of W) is invertible in Z. Transposed through ⊗ ⊣ [–, –], this is (L-inv) (§16.6, H2).
+
+*Proof, by induction on n.*
+1. (Hom pullback.) Hom_{[W, Z]}(F, G) is a limit of (a) the components Π_w Z(Fw, Gw) and (b) for each positive generator ω, a connecting factor whose objects are the lax naturality cells along ω, glued along boundaries. This is the hom formula for lax functor objects (Gepner–Heine Fib Cor. 2.3.24). In house it is the transpose of Lemma A (§12.1), since cells of [W, Z] are maps out of W ⊗ Dⁿ, and W ⊗ Dⁿ is built from W ⊗ D^{n−1} by the Steiner sign rule.
+2. (Invertibility in a limit.) A cell of a limit of ω-categories is invertible iff its images in the factors are. Invertibility is coinductive, and a limit of coinductive witnesses is a witness.
+3. c is invertible iff it is invertible as an (n−1)-cell of Hom_{[W, Z]}(F, G). By steps 1–2 that holds iff its images in (a) and (b) are invertible. The image in (a) is (c_w)_w. The image in the factor for ω is a cell of a hom of the same form, one dimension down, whose own components are the mixed cells c ⊗ ω. So the induction hypothesis applies. ∎ (sketch)
+
+*Uses:* Lemma A (in house), and limits detecting invertibility (standard). *Owed:* writing out step 1's identification of the connecting factor in kernel terms. With this, (P-cart) and C2 are in house modulo the cone-collage G-tot (§16.7, H3). *Status:* sketch. Owner: this thread (S59).

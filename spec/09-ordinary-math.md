@@ -134,6 +134,9 @@ Introduction and closure rules. They are of three kinds (ledger S49(h), `notes/v
            coproducts, finite products and parameters with trunc n (n ≥ 0); no cell
            variables except inv marks given by bi-invertibility data
            ⟹  μΔ trunc n
+           Nested sources (2026-12-22): a source may also contain μΔ′ under (PAR) of §9.3, when Δ′
+           meets this same side condition with the sorts of Δ counted as parameters with trunc n.
+           The same extension holds for (O-init-g), with grpd_k.
 ```
 Derived:
 ```
@@ -145,7 +148,7 @@ Derived:
 
 **Side condition and decision procedure.** Syntax-directed on the object; the level of a cell is read off its type. T-init reads the context Δ, which is finite syntax. T-hom⁻'s premise is a relative truncation judgment on the boundary map, which covers the homs over every generalised point; it is proved like any other judgment, not searched for. The range of n is read off syntactically. Stable under substitution because declared truncations are certified (T-var).
 
-**Example.** Bool := ⊤ ⊔ ⊤ is a set (T-coprod). ℕ := μ(X, z : ⊤ → X, s : X → X) is a set (T-init, n = 0). ℤ := μ(X, z : ⊤ → X, s : X → X inv) is a set (T-init; the `inv` mark is given by bi-invertibility data, §9.5). The loop L = (x, s : x → x) has ⟦L⟧ trunc 1 (T-graph).
+**Example.** Rose trees over a set A, μ(X, node : A × List(X) → X), are a set (T-init with a nested source: List(X) = μ(L, n : ⊤ → L, c : X × L → L) meets the condition with X as a set parameter). Bool := ⊤ ⊔ ⊤ is a set (T-coprod). ℕ := μ(X, z : ⊤ → X, s : X → X) is a set (T-init, n = 0). ℤ := μ(X, z : ⊤ → X, s : X → X inv) is a set (T-init; the `inv` mark is given by bi-invertibility data, §9.5). The loop L = (x, s : x → x) has ⟦L⟧ trunc 1 (T-graph).
 
 **Why T-hom⁻ excludes n = 0.** The walking arrow [1] has every hom a proposition (Hom(0, 1) = ⊤, Hom(1, 0) = ∅, endo-homs ⊤), but it is not trunc 0, because its arrow is not invertible. Invertibility of the homs' cells says nothing about C's 1-cells, so at n = 0 the rule needs C to be a groupoid. Every use (T-graph, T-loc) is at n = 1.
 

@@ -149,3 +149,216 @@ Each of these is a finding to act on. An open status is not.
 1. *(Answered 2026-11-18: "lax by default" means the most general version until there is a concrete reason otherwise. This note now recommends uniform L, reached through two-tier L.)*
 2. **Marking ergonomics.** Under uniform L, plain CaTT reasoning inside an object needs the "ordinary ω-category" marking. Should objects be unmarked by default (most general), with the marking opt-in, as recommended here? Or should the surface syntax assume the marking unless told otherwise?
 3. **Horizontal composition.** Is it acceptable that composing transformations across objects has no canonical result, with a surface-syntax default layering, or should the surface hide interchangers more aggressively?
+
+**Second group, archived 2026-12-22:** these compare P with L, and that choice is made; the outcome and reasons are in `design-decisions.md` §17.
+
+## Practical gains and losses
+
+This section answers one question: what can a user write, construct and prove under each option, and how much bookkeeping does each force? The technical comparison starts at §0.
+
+The three options, in one line each:
+- **P:** plain CaTT. The ambient's 2-cells are pseudo transformations.
+- **Two-tier L:** the ambient's 2-cells are lax transformations. Inside each object, plain CaTT.
+- **Uniform L:** like two-tier L, but composition is laxly interchanged inside objects too.
+
+A "mark" below means an annotation the user writes, such as "this cell is pseudo" or "this object is an ordinary ω-category". Under it, coh treats the relevant interchange cells as invertible.
+
+### Example 1: a lax transformation and its naturality cell
+
+Take F, G : B → C, an element x of B (a map ⊤ → B), and an arrow f : x ⇒ y of B.
+
+**P.** A lax transformation is not a cell. The user declares
+
+```
+α  : B → [⟦D¹⟧, C]ₗₐₓ
+e₀ : ev₀ ∘ α ≅ F        e₁ : ev₁ ∘ α ≅ G          (invertible 2-cells)
+```
+
+- **Component at x.** First take (α ∘ x)♭ : ⟦D¹⟧ → C. This is an arrow of C from ev₀(αx) to ev₁(αx). It becomes an arrow F x → G x only after composing with (e₀x)⁻¹ and e₁x.
+- **Naturality at f.** First take (α ∘ f)♭ : ⟦D¹ ⊗ D¹⟧ → C, a lax square. Then extract its 2-cell generator and whisker it with e₀ and e₁ at x and y.
+- So every use goes through two transport isomorphisms and the Λ/♭ rule.
+
+**Two-tier L and uniform L.**
+
+```
+α   : F ⇒ G                                   (a context variable)
+α_x := α ∘ x                                  (whiskering coh)
+α_f := the interchange coh of α with f        (one term; the reverse direction is rejected)
+```
+
+**Verdict:** L is one line, P is about five steps with two isomorphisms carried through. If α is a *pseudo* transformation, P is one line (α is a variable and naturality is a coh in both directions). Two-tier L is then one line plus a "pseudo" mark on α.
+
+### Example 2: composing lax transformations
+
+Take α : F ⇒ G and α′ : G ⇒ G′, both from B to C, and β : H ⇒ K from C to D.
+
+**Vertical composite α′·α.**
+- **P.** Four steps:
+  1. Pair α and α′ into B → [D¹, C] ×_C [D¹, C]. This is a pullback map, and it needs an isomorphism ev₁α ≅ ev₀α′ built from e₁ and e₀′.
+  2. Identify the result with [D¹∨D¹, C].
+  3. Restrict along the composite D¹ → D¹∨D¹.
+  4. Build the new endpoint isomorphisms.
+
+  Associativity and unit laws are restrictions along coherences, followed by comparing the endpoint data.
+- **L.** α′·α is a coh. Associativity and units are coh.
+
+**Horizontal composite of α and β.**
+- **P.** Compose [D¹, β] ∘ α : B → [D¹, [D¹, D]]. Curry to [D¹⊗D¹, D], then restrict along one of the two diagonal paths of the square. The interchange between the two choices is restriction along the square's 2-cell. Endpoint isomorphisms for HF and KG are built by whiskering the e's.
+- **L.** Write (βG)·(Hα) or (Kα)·(βF), one coh each. The directed interchanger between them is one more coh.
+  - The user must pick one of the two. Laws such as middle-four interchange then hold in one direction only.
+  - If β or α is marked pseudo, the two choices become interchangeable.
+
+**Verdict:** for lax transformations L turns a multi-step universal-property construction into single coherences, and P never lets coh see these laws. The cost of L is choosing an order for horizontal composites.
+
+### Example 3: comma objects and lax slices
+
+- **All three options.** f ↓ g, the lax slice C//c, and other lax or partially lax limits are the same cone context (Mikhail's rules plus markings). Constructing them, and their 1-dimensional universal property, look the same.
+- **Where they differ: the 2-dimensional universal property.**
+  - Under P, the cells of Hom(X, f ↓ g) are built from pseudo transformations. The question "what does a *lax* transformation into C//c correspond to?" can be asked only through [D¹, –]ₗₐₓ again.
+  - Under L it is a direct statement about native cells.
+
+- **Correction (R11, verified).** Under P, Mikhail's rules as written force the arrows of a comma or hom object built this way to be *invertible*. P must restrict cone morphisms to pseudo ones, and still needs the Gray machinery for genuine hom objects (whose arrows are non-invertible). Under L the unrestricted lax rules are compatible, given the orientation fixed in §3.1 and the printed `ctrf` repair needed in either option.
+
+**Verdict:** not a wash, as an earlier version said. L gets comma and hom objects directly from the limit rules. P needs modified rules plus Gray tensors for them.
+
+### Example 4: adjunctions and monads between ω-categories
+
+The standard notions (adjunction L ⊣ R : A ⇄ B, monad T on C) use pseudo transformations for η, ε, μ.
+
+- **P.** Written exactly as in CaTT, with no annotations. Triangle laws and higher coherences (the swallowtail; associativity of μ at arity 4, which uses μ ⋆ μ) are cohs, and horizontal composites like μ ⋆ μ are canonical.
+- **L, unmarked.** η, ε and μ are lax, so the user gets a weaker notion: a "lax adjunction" or "lax-natural monad". All of its theorems also hold for real adjunctions and monads. But some standard theorems need invertible naturality and fail for it, for example the hom-isomorphism Hom(Lx, y) ≅ Hom(x, Ry) being natural in both variables. The higher coherences involve μ ⋆ μ and η ⋆ ε, which have two non-equivalent layerings, so the user must write them in a specific orientation.
+- **L, with "pseudo" marks on η, ε, μ.** Behaves like P. The cost is one mark per structure cell, plus a marking-propagation rule that makes every interchanger involving them invertible. Higher structure cells (e.g. modifications in the triangle laws) need their own marks, because pseudo-ness does not propagate upward (§2.4).
+- **Gained by L:** monads and adjunctions whose structure cells are genuinely lax become statable directly. These are rare in practice.
+
+**Verdict:** P wins on the standard notions. L matches it only with marks. L's advantage here is narrow.
+
+### Example 5: a group or ring (ordinary math)
+
+- **Group.** Present BG as an object from a computad with invertible marks, e.g. BZ from (x, s : x → x) with s invertible. Reasoning about elements of BG (composing, inverting, proving equations) happens *inside one object*.
+  - P and two-tier L: identical, plain CaTT.
+  - Uniform L: horizontal composites inside BG are directed. Every cell of BG is invertible, so with a propagation rule ("an interchanger with an invertible factor is invertible" **[conj]**) nothing changes. Without that rule the user marks BG ordinary.
+- **Ring.** R with + and · : R × R → R (products are finite limits) and equation witnesses: invertible 2-cells between maps R³ → R.
+  - P: those witnesses must be marked invertible anyway, since ambient 2-cells are directed in P too.
+  - Two-tier L: the same marks suffice, given the propagation rule.
+  - Neither option proves R discrete; that needs an h-level discipline in all three.
+
+**Verdict:** P and two-tier L cost the same. Uniform L costs nothing extra *if* invertibility propagates automatically, and one mark per object otherwise.
+
+### Example 6: structure inside an object (where uniform L differs)
+
+A monoidal category M as a one-object 2-category BM: f ⊗ g is the horizontal composite of two 2-cells.
+
+- **P and two-tier L.** f ⊗ g is a canonical coh, and Eckmann–Hilton and the braiding argument go through as in CaTT.
+- **Uniform L, unmarked.** f ⊗ g has two layerings, (f⊗1)(1⊗g) and (1⊗g)(f⊗1), connected by a directed cell. So BM is a monoidal structure whose ⊗ is only laxly functorial. Ordinary monoidal reasoning needs "BM is ordinary".
+- **Gained by uniform L:** objects whose own composition interchanges only laxly are first class. Examples are monoidal-like structures with a non-invertible interchanger, and ωCat_lax itself (or a lax universe) as an object. P and two-tier L can describe such things only through maps out of Gray tensors.
+
+### What none of the three gives
+
+**Lax functors**, meaning maps preserving composition only up to a directed cell. In all three options functors preserve composition up to invertible cells. Lax functors would need yet another rule (e.g. Gray-shaped "lax functor" contexts) in any of them. *Update 2026-11-18:* `ordinary-math.md` §7 proposes maps out of glued orientals for finite loop-free shapes (no new rule) and a directed refinement-coherence rule for lax-functor variables (`archive/conjectures/lax-functor-refinement.md`).
+
+### Gains and losses, side by side
+
+| | **P** | **Two-tier L** | **Uniform L** |
+|---|---|---|---|
+| Lax transformations | 1-cells into [⟦D¹⟧, C]ₗₐₓ plus two endpoint isomorphisms. Every component and naturality cell is unpacked by hand. | context variables; components and naturality are cohs | same as two-tier |
+| Composing lax transformations | universal-map constructions (pullback pairing, currying, restriction); laws not checked by coh | cohs; pick an order for horizontal composites | same |
+| Standard notions (adjunction, monad, equivalence) | exactly as in CaTT | one "pseudo" mark per structure cell, or you get the weaker lax notion | same |
+| Reasoning inside an object (elements, groups, rings) | plain CaTT | plain CaTT | plain CaTT after an "ordinary" mark or automatic propagation; otherwise directed |
+| Objects with lax internal composition | not expressible as objects | not expressible as objects | expressible |
+| Bookkeeping falls on | lax work (heavy) | pseudo work (one mark each) + layering choices | pseudo work + ordinary objects (one mark each) |
+
+### The practical trade-off
+
+- P is cheapest when most transformations are pseudo, which is the case in standard (∞,n)-category theory and ordinary math. It is clumsy wherever lax transformations are the point: lax naturality, lax colimits and Grothendieck constructions, (op)lax twists, lax slices.
+- L reverses this. It moves the annotation cost from lax work to pseudo work.
+- **Surface defaults are a lever.** The kernel can be uniform L while the surface syntax assumes "objects are ordinary, transformations are pseudo, unless declared lax". The user then writes P-style code for standard work and opts into laxness where it matters. The kernel cost is the marking and propagation machinery, which P also needs for marked limits.
+
+## 5. Decidability, cost, usability
+
+### 5.1 Decidability
+
+- **P.** Plain CaTT is decidable: the pasting-scheme check is linear and the Var checks are set computations. The CaTT_lim side conditions are syntactic too.
+- **L.** Still decidable.
+  - Supports are computed in the strict Gray model through Steiner chains, i.e. integer linear algebra.
+  - Gray unfoldings of pasting schemes are generated, never recognised, so no molecule recognition is needed.
+  - The rule never asks for coh over a molecule (§3.4).
+
+### 5.2 Cost
+
+- U for a row of n horizontally composable 2-cells is the n-cube, with 3ⁿ cells. Computed naively, supports blow up exponentially in the *horizontal width* of a pasting scheme.
+- ~~Computed symbolically … the cost should be polynomial in term size **[conj]**.~~ *Corrected (2026-11-18):* false for explicit supports, since the coh over n side-by-side 2-cells is a term of size O(n) with support of size 3ⁿ. The restated question (polynomial in shared term size) is E9′ in `invertibility-markings.md` §5.
+- In practice horizontal width is small. Plain CaTT has no such cost.
+
+### 5.3 Usability
+
+- **L: no canonical horizontal composite.** A user composing transformations across objects must pick a whiskering order. Laws relating the two orders are directed interchangers, the bookkeeping familiar from Gray categories.
+  - This is intrinsic to lax transformations: P's users meet it too, the moment they use lax transformations, and there coh does not help them.
+  - L's users meet it even for pseudo transformations, unless they mark them.
+  - Mitigation: surface syntax with a default layering, plus automatic invertibility propagation from markings.
+- **L: interchangers in low-dimensional math.** For "ordinary math" objects (1-category-like, groupoid-like), interchangers are *semantically* invertible, but L only knows that from markings. A property like "C has only invertible 2-cells" would need to propagate to interchangers with cells into C. Neither option has such a property-propagation rule yet. Under P the question never arises.
+- **P: two kinds of cell for one concept.** P's users handle lax transformations as 1-cells into [⟦D¹⟧, C]ₗₐₓ, a different kind of thing from the ambient's 2-cells. Laws for them come from universal properties, and coh does not apply to the outer level. This is a large ergonomic cost if lax transformations are common, and "lax by default" says they are.
+
+### 5.4 Metatheory and semantics
+
+| | P | L |
+|---|---|---|
+| Models | GM/BFM weak ω-categories; computads (Dean–Finster–Markakis–Reutter–Vicary); Benjamin–Markakis–Sarti contexts-as-computads | to build: "Gray-coherator" models. Target notion exists (Gepner–Heine). Markakis's generalised signatures ([2303.11978](https://arxiv.org/abs/2303.11978): sorts form a direct category; free algebras on computads are the cofibrant objects) may cover the computads **[conj; see `semantics-gaps.md` §5]**. |
+| Strict test model | strict ω-Cat with the cartesian hom (strictly natural transformations) | strict ω-Cat with the AM Gray tensor. This model is exactly the one used to compute supports, so the side condition and the test model coincide. |
+| Is ωCat itself a model? | strictly, only with strict 2-cells; (∞,ω) open (algebraic weak ω-cats vs (∞,ω)) | strictly yes: AM's ∞-Cat_lax, by Theorem 1 of §3.6; (∞,ω) open, same gap. Details in `semantics-gaps.md` §4 |
+| Invertibility, Σ, opposites, naturality meta-operations | done | to redo. Σ is admissible (§3.4). Some opposites swap lax and oplax instead of being symmetries (see R5). The naturality meta-operation (BMOSV) becomes the interchange coh. |
+| Biggest open lemma | G1 for Gray contexts (PR #3 §4.3). "Pseudo = marked Gray" is now proved (§2.4). | Steiner lemmas (A)–(C) and the (∞,ω) transfer (D)–(F), §3.6 |
+
+## 6. Side-by-side
+
+| | **P: pseudo ambient** | **L: two-tier Gray-CaTT** | **L: uniform** |
+|---|---|---|---|
+| Internal language of | Cat_ω with pseudo transformations | ωCat_lax, an oriented category (Gepner–Heine) | structures with directed interchange at every level; ωCat_lax is one model |
+| Core rule | CaTT, unchanged | CaTT syntax; side conditions on Gray supports | same, with the unfolding applied recursively |
+| Lax transformations | constructed (cotensor + pullback) | native | native |
+| Pseudo transformations | native | lax + marking | lax + marking |
+| Inside one object | plain CaTT | plain CaTT | directed, unless C is marked as an ordinary ω-category |
+| Generality | strongest theory | P + nothing; P = it + marking **[conj]** | weakest; both others = it + marking **[conj]** |
+| Gray tensor of contexts | primitive context former (G1 open) | algorithm inside the side condition. Gray diagrams are derived **[conj]**. | same |
+| Coherence of lax composition | via universal-property rules | via coh | via coh |
+| Horizontal composite | canonical | chosen across objects; laws are directed | chosen everywhere unless marked |
+| Internal hom with cartesian currying | yes (pseudo) | yes for the marked pseudo hom | yes for the marked pseudo hom |
+| Internal hom, lax | needs Gray tensor of objects | native; currying needs Gray tensor of objects | same |
+| Limits | CaTT_lim restricted to pseudo cone transfors (marked declarations); hom objects need Gray tensors (R11) | unrestricted lax CaTT_lim over L's base, with the interchange orientation fixed by the cones (R11) | same, with uniform Gray shapes for higher transfors |
+| Free objects, elements | yes | yes; naturality comes out lax | yes |
+| Future universe | kind-correct (pseudo) | pseudo only (mismatch) | kind-correct (lax) |
+| Established semantics | (∞,ω)-categories | oriented categories | none of its own yet; frontier (bioriented) |
+| Decidable | yes | yes; cost grows with horizontal width | yes; cost grows at every level |
+| Central open problems | G1 | (A)–(C), (D)–(F) | the same, plus constructing the free structure with lax interchange at every level |
+
+## 7. Recommendation
+
+*Replaced 2026-12-16 on one point: the kernel is two-tier L, not uniform L (`kernel-uniform-vs-two-tier.md`). The reasons for L over P below still hold.*
+
+**Revised recommendation: uniform L as the kernel**, with two markings:
+- "C is an ordinary ω-category": interchange inside C is invertible;
+- "this transformation is pseudo".
+
+Two-tier L and P are then fragments obtained by marking. The working rule is "steer toward the most general version until there is a concrete reason otherwise", and §2.5 found no decisive reason against uniform L. The one reason found against going further, dropping interchangers altogether, is concrete: it loses naturality cells that every lax transformation has.
+
+**How the open problems are handled.** Following the project standard, an unproved step is investigated, not used as a reason to stop short or fall back. The three open problems of §3.6 are worked on in parallel:
+- the Steiner lemmas (A)–(C);
+- the (∞,ω) transfer (D)–(F);
+- the construction of the free strict structure with directed interchange at every level.
+
+The implementation work (§7.1) proceeds at the same time. A refutation would change the plan. An open problem does not.
+
+The reasons for L over P (first version, still valid):
+
+1. **It is the internal language of the stated target.** "Internal language for the ω-category of ω-categories" with lax transformations names an oriented category, not an ω-category. Under P the target is a derived structure whose coherences coh never sees. With redoing results set aside as a cost, P's remaining advantage is mostly that it works in a different, easier ambient.
+2. **It removes P's hardest open item rather than adding one.** P needs Gray contexts as a primitive, with G1 open. L gets lax squares, cubes and lax homs from native interchangers, and keeps the Gray tensor as a chain-complex computation in the side condition.
+3. **It is weaker and more general.** Every CaTT model is an L-model, and P is (conjecturally) L plus one marking. So L does not foreclose anything P offers. Choosing P forecloses the lax ambient.
+4. **The target and the test are concrete.**
+   - The semantics is Gray-enriched (∞,ω)-categories (Campion's monoidal structure; Gepner–Heine's oriented categories).
+   - The strict AM model is exactly what the side condition computes in, so every rule can be tested mechanically against it.
+
+*The first version advised against uniform L because "it describes something other than ωCat_lax". Under the generality principle that is not a reason: ωCat_lax remains a model. The dimension-4 literature (Crans; Bourke–Lobbia) is a risk for its semantics (§2.5), not a refutation.*
+
+**Open problems** (none of them is a reason to delay):
+- the lemmas and constructions of §3.6, now posed in `notes/conjectures/`;
+- the usability of directed horizontal composition, which will show up in practice in the §7.1 experiments;
+- the universe question (§4.7), which uniform L addresses once its free structure exists.

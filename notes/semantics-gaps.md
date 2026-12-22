@@ -70,7 +70,7 @@ The table already shows the first gap: **P's intended model (ω-categories with 
 
 - **Attaching cells in the weak model** (`free-objects.md` §3.6). The strict model is the pushout along ∂Dⁿ → Dⁿ (LMW's generating cofibrations). In the (∞,ω) model it is the pushout in Cat_ω, which exists by presentability. For GM weak ω-categories there is no model structure to make "homotopy pushout" precise (§2).
 - **Universes.** Excluded by design (project standard 5). Loubaton's Yoneda lemma uses ω as a universe (`limits-representables.md` §2.2), so the notes use only representability statements.
-- **Gray-coherator models of L** (`pseudo-vs-gray.md` §5.4). Markakis's generalised signatures ([2303.11978](https://arxiv.org/abs/2303.11978)) cover signatures whose sorts form a direct category, including weak ω-categories. Whether L's theory is such a signature, so that its models have a computad description, is open **[conj]**. It needs L's coh rule to be stated as operations over computads, which the Agda work (LCORE) may supply.
+- **Gray-coherator models of L** (`archive/pseudo-vs-gray.md` §5.4). Markakis's generalised signatures ([2303.11978](https://arxiv.org/abs/2303.11978)) cover signatures whose sorts form a direct category, including weak ω-categories. Whether L's theory is such a signature, so that its models have a computad description, is open **[conj]**. It needs L's coh rule to be stated as operations over computads, which the Agda work (LCORE) may supply.
 
 ## 6. Ledger mapping
 

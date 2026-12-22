@@ -215,7 +215,7 @@ This completes the induction. ∎
 
 **Test.** k = 2, Y = D² with 2-cell α : f ⇒ g. C = {s, t}, K_{st} = {f, g} is discrete, and K_{ss}, K_{tt} are points. So A is ∂D² with a free loop e(1_s) at s and one at t. The pair (e(1_s), 1_s) is an arrow of the kernel pair, so κ makes i e(1_s) equal to i 1_s = 1. The homs of T_2 are ⊤, ⊤, ∅ and {f, g}, so T_2 = ∂D², the 2-core. ✓ (The degenerate arrows in K are why A itself is not the answer even here.)
 
-**Inputs that were sketches.** Until 2026-12-22 this list had five entries. They are now proved in `k-core-inputs.md`, which is not yet independently checked:
+**Inputs that were sketches.** Until 2026-12-22 this list had five entries. They are now proved in `k-core-inputs.md`, which is independently checked (correct with fixes, applied):
 1. Commas F ↓ G of two maps are fibrations over their ends (Lemma 1 there; `former-certificates.md` §5 has the case of a family).
 2. C_kS over its two ends, with fibres C_m(Hom) (Lemma 2; the lemma in T1).
 3. ℕ\(–) and a transport-stable FULL keep the whole (CF-hom) tower (Lemmas 3, 5, 6). Used in item 4 of Lemma 2.
@@ -230,6 +230,5 @@ This completes the induction. ∎
 
 ## 7. Owners
 
-- An independent check of `k-core-inputs.md`: the coordinator assigns it.
 - A second look at the repaired items 4 and 6 of Lemma 2, at (Det) and at the lemma in T1: "Build comparison cells for closed binders", who checked the note.
 - Done: the spec cites the theorem with (G-abs) in its list of tools (ch. 6 §6.9), and the inner-gap clause at k ≥ 2 is derived.

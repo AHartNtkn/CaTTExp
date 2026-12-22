@@ -1,6 +1,6 @@
 # The fibration lemmas under the k-core theorem
 
-Status: in-house, argument level, 2026-12-22. **Not yet independently checked** (the coordinator assigns the check). Owner: "Check the strict inner interchange proof". Ledger S90.
+Status: in-house, argument level, 2026-12-22. **Checked by "Review the Rocq port"** (`reviews/k-core-inputs-check-2026-12-22.md`, CORRECT WITH FIXES). F1–F5 are applied below. Owner: "Check the strict inner interchange proof". Ledger S90.
 
 `k-core-theorem.md` §6 listed inputs that existed only as sketches. This note proves them from the rules of the spec. All of them hold in the generality used. One of them, (LOC-fib) at a finite graph, is proved in a different form from the one that was claimed (§5).
 
@@ -26,6 +26,8 @@ Status: in-house, argument level, 2026-12-22. **Not yet independently checked** 
 - *Hom maps.* At the generic pair, over the pair object T′, let H : Hom_D(d, d′) → Hom_B(Fp, Gd′), v ↦ Gv ∘ u, and H′ : Hom_P(p, p′) → Hom_B(Fp, Gd′), a ↦ u′ ∘ Fa. Then Hom_{F↓G} ≅ H ↓ H′ by a limit comparison, since a cell of the comma is a pair (a, v) with a filler Gv ∘ u ⇒ u′ ∘ Fa. Its map to Hom_D(d, d′) is the projection of H ↓ H′ to its first input, an instance of the cart template at T′. So the templates call only each other, and the description of distinguished cells passes to every level.
 - *(CF-wh).* Whiskering acts on the P-part by whiskering, and on the filler by whiskering and an interchange cell. That cell is `inv`, since composition is a map out of a cartesian product. So `inv` P-parts and fillers are kept.
 - *Maps.* The new P-part is the image of the old one. The new filler is composed of the image of the old one and, for θ, the naturality cell of θ at the P-part. That is `inv` when the P-part is. ∎
+
+For the cart statement the maps with a lax cell are read dually, with θ : b G ⇒ G′δ on the second input. That is the form in which θ appears on homs, where the comma is H ↓ H′ and the roles are exchanged.
 
 The case θ covers the two maps used in `k-core-theorem.md`: composition (K° → A) ↓ A → Λ_A, and h : s ↓ S → h*(h s ↓ Z). (The same description of universal cells, at the cores line's commas, was checked in `reviews/invertibility-cores-r6-outgoing-absorption-check-2026-12-22.md` §1.)
 
@@ -90,16 +92,19 @@ Let Γ be a finite graph, and D a diagram over it of fibrations E_x → A and pr
 
 **What is not claimed.** That the total object of L is the pseudo colimit of the total objects E_x. For general A that is the total-space formula, which the spec has by citation. `k-core-theorem.md` does not use it, once its colimits are read in Fib(A). See "Use" below. A second warning: marking only cocartesian *arrows* in the free fibration on colim E_x gives the wrong object, since distinguished 2-cells would not be inverted. So the route through that free fibration (`universe-classifiers-higher.md` §2.3) is not a proof with the rule (LOC-fib) as stated.
 
-*Step 1: A × I is a finite pseudo pushout.* Let P := [I, A], and let n : P ⊗ ⟦D²⟧ → A ⊗ I be the naturality cell of the universal cell A ⊗ I at the generic arrow of A. A map t out of A ⊗ I has mix(A | I) iff it is a pseudo cell, iff t ∘ n is `inv`. A cell P ⊗ ⟦D²⟧ → X is `inv` iff it factors through the collapse P ⊗ σ : P ⊗ ⟦D²⟧ → P ⊗ I, and then it does so uniquely, because σ* is monic. By (×-out), maps A × I → X are the maps A ⊗ I → X with that mark, at every cell level. So
+*Step 1: A × I is a finite pseudo pushout.* Let P := [I, A], and let n : P ⊗ ⟦D²⟧ → A ⊗ I be the naturality cell of the universal cell A ⊗ I at the generic arrow of A. A map t out of A ⊗ I has mix(A | I) iff it is a pseudo cell, iff t ∘ n is `inv`. (The second "iff" is shown at the end of this step.) A cell P ⊗ ⟦D²⟧ → X is `inv` iff it factors through the collapse P ⊗ σ : P ⊗ ⟦D²⟧ → P ⊗ I, and then it does so uniquely, because σ* is monic. By (×-out), maps A × I → X are the maps A ⊗ I → X with that mark, at every cell level. So
 
     A × I ≃ (A ⊗ I) ⊔_{P ⊗ ⟦D²⟧} (P ⊗ I).
 
+*The mark needs only n.* (MIX-intro) asks for its square at a generic arrow of A and a generic arrow b of I, and n is the case b = 1_I. The object of arrows of I is [2], the pushout of two intervals 0 → m → 1 at m, the identity arrow. Over a point of [2] the square is an identity or t ∘ n. Over each of the two intervals b is a connection I ⊗ I → I, and u ⊗ b has a degenerate top cell. So the family of squares there is a pasting of t ∘ n and coherences, and it is `inv`. (LIFT-inv) for the pushout joins the two. This is a finite computation with free shapes.
+
 *Step 2: one edge.* Let f : E₀ → E₁ be preserving over A.
 - DESC₀ at the one-arrow shape, unmarked, with datum (E₀, E₁, f), gives Ê → A ⊗ I. Its transport along the universal cell is f.
-- Let E′ := n*Ê over P ⊗ ⟦D²⟧, which is the lax colimit of the constant P over (x, y, g, g′ : x → y, α : g ⇒ g′). Let u : P ⊗ I → A be the universal arrow of A, with ends u₀, u₁. By (tr-nat) and (tr-comp) the restriction of E′ along g is u₁*f ∘ tr_u(E₀), and along g′ it is tr_u(E₁) ∘ u₀*f.
-- *κ_α is `inv`.* The two composites lift the two sides of the square n. The naturality cell of λ at λ_u is distinguished by (tr-mark). It runs from the lift through u₁*f ∘ tr_u(E₀) to the 2-cell f ▹ λ_u after λ. So κ_α is, up to LIFT₁ cells of (tr-lift), the filler that compares f ▹ λ_u with λ_u for E₁. That is the filler of (tr-map) at f. f preserves distinguished cells at every level, so f ▹ λ_u is distinguished, and the filler is `inv` by (tr-cc). This is the only place where "preserving" is used, and it needs all levels.
+- Let E′ := n*Ê over P ⊗ ⟦D²⟧, which is the lax colimit of the constant P over (x, y, g, g′ : x → y, α : g ⇒ g′). Let u : P ⊗ I → A be the universal arrow of A, with ends u₀, u₁. By (tr-nat) and (tr-comp) the restriction of E′ along g is tr_u(E₁) ∘ u₀*f, and along g′ it is u₁*f ∘ tr_u(E₀). (In A ⊗ I the generating square at u : a → a′ runs from (a ⊗ e ; u ⊗ 1) to (u ⊗ 0 ; a′ ⊗ e).)
+- *κ_α is `inv`.* The two composites lift the two sides of the square n. The naturality cell of λ at λ_u is distinguished by (tr-mark). It runs from f ▹ λ_u after λ, over g, to the lift through u₁*f ∘ tr_u(E₀), over g′. So κ_α is, up to LIFT₁ cells of (tr-lift), the filler that compares f ▹ λ_u with λ_u for E₁. That is the filler of (tr-map) at f. f preserves distinguished cells at every level, so f ▹ λ_u is distinguished, and the filler is `inv` by (tr-cc). This is the only place where "preserving" is used, and it needs all levels.
 - So the restriction of E′ is a descent datum for the marking {α}, whose colimit is P ⊗ I. DESC₀ gives E″ → P ⊗ I. The restrictions of (P ⊗ σ)*E″ and of E′ to the unmarked shape agree by an `inv` cell. By DESC₁, whose filler at an `inv` cell is `inv`, (P ⊗ σ)*E″ ≃ E′.
 - DESC₀ with all marked, over the pushout of step 1, glues Ê and E″ to M_f → A × I. Its restriction to A ⊗ I is Ê. So its ends are E₀ and E₁ and its transport is f.
+- *Preserving maps over A × I and over A ⊗ I are the same,* by restriction. A map over A × I between fibrations is a morphism of descent data for the pushout of step 1. The cells θ for {α} marked and for nothing marked satisfy the same condition, since a cocartesian θ already has an `inv` component at α (`dj-over-l.md` §15.2, item 4). Steps 3 and 6 use this.
 
 *Step 3: the graph.* A × ⟦Γ⟧ is the pseudo colimit of copies of A at the vertices and of A × I at the edges, since products preserve colimits (F8). DESC₀ with all marked glues the E_x and the M_{f_e} to M. This is 1.
 
@@ -112,14 +117,14 @@ Let Γ be a finite graph, and D a diagram over it of fibrations E_x → A and pr
 
 (LOC-fib) gives L := Loc_w(M) → A, `cocart`, with M → L preserving, and commuting with base change. M commutes with base change by (tr-nat) and DESC₁ at `inv` cells. This is 3.
 
-*Step 6: the universal property.* Let F ∈ Fib(A), g_x : E_x → F preserving, and `inv` cells g_y f_e ≅ g_x. These are a cocartesian morphism of descent data from D to the constant diagram F, at each of the gluings above. So DESC₁ gives a preserving map M → F × ⟦Γ⟧ over A × ⟦Γ⟧. It sends w to distinguished arrows over (1_a, e), whose F-part is `inv`. So M → F factors through L. The map L → F is preserving by the functoriality clause of (LOC-fib), with the constant arrows of F as its marking. Two such maps with an `inv` cell between their restrictions to the E_x, compatible along the edges, agree by DESC₂ at `inv` cells and the universal property of the localisation. This is 2.
+*Step 6: the universal property.* Let F ∈ Fib(A), g_x : E_x → F preserving, and `inv` cells g_y f_e ≅ g_x. These are a cocartesian morphism of descent data from D to the constant diagram F, at each of the gluings above. So DESC₁ gives a preserving map M → F × ⟦Γ⟧ over A × ⟦Γ⟧. It sends w to distinguished arrows over (1_a, e), whose F-part is `inv`. So M → F factors through L. The map L → F is preserving by the functoriality clause of (LOC-fib), with the constant arrows of F as its marking. Two such maps with an `inv` cell between their restrictions to the E_x, compatible along the edges, agree by DESC₂ at `inv` cells and the universal property of the localisation. DESC₂ applies because, for h : L → F preserving over A, the map M → F × ⟦Γ⟧ is preserving over A × ⟦Γ⟧: a distinguished cell of M there is, up to an `inv` cell, a distinguished cell of some E_x whiskered with arrows w, h keeps the first, and h w is `inv`. This is 2.
 
 *Step 7: at a point.* By 3 take A = ⊤. Let C := colim_Γ E_x, the pseudo colimit. Over ⊤ every object is a fibration and every map is preserving. So 2 holds with every object F in place of a fibration, and L and C have the same universal property. This is 4. ∎
 
 **Use in `k-core-theorem.md`.** Colimits of preserving maps over a non-trivial base are read in Fib(A), as the L of Theorem 7.
 - *Cyl* (Lemma 2, item 3) is M_g → A × I for the map g : G → Λ_A, with no localisation. Its parts over 0 and 1 are G and Λ_A by 1. The map to Λ_A that is g on G and 1 on Λ_A comes from step 6 before localising. A cell between two points over 0 is a cell of G, since Hom_I(0, 0) ≃ ⊤.
 - *Q(L, τ)* (item 5) and *D̄ = Q(D, σ)* (§4, Step 1) are Theorem 7 at the graph with two arrows. Their fibres at points are pseudo coequalisers of the fibres by 4, and T3 is applied there. T3 also holds in Fib(A), by 2, and that is how i*D̄ ≃ D̄ is obtained over X. The maps to Λ_A and to q x ↓ T are preserving by 2.
-- *The family 𝒲* of item 5 is product-indexed too. Its arrows are the lifts ℓ^♮ of ℕ\Cyl → ℕ\(I × A) at arrows of ℕ\I with the A-part constant, restricted by FULL to the tuples of Č at both ends.
+- *The family 𝒲* of item 5 is product-indexed too. Its arrows are the lifts ℓ^♮ of ℕ\Cyl → ℕ\(I × A) at arrows of ℕ\I with the A-part constant, restricted by FULL to the tuples of Č at both ends. It is vertical over A, since N, λ and the A-part are constant along these arrows. It is stable: in ℕ\Cyl by the cancellation of step 5, and in Č because the marks that define Č are stable.
 - *Everything else* that is glued there (K, D^T) is glued by DESC₀ with all marked.
 
 ## 6. The iterates over T
@@ -139,5 +144,4 @@ Let Γ be a finite graph, and D a diagram over it of fibrations E_x → A and pr
 
 - Lemmas 1–6 rest on the certificate format of `former-certificates.md` §1, which is checked. Its soundness is that of the closure certificates.
 - Theorem 7 rests on the rules it names: DESC₀, DESC₁ and DESC₂ on cocartesian maps, (FIB-tr) with (tr-mark), (tr-lift) and (tr-cc), (×-out), F8 and (LOC-fib). Step 2 also repairs Lemma L of `dj-over-l.md` §15.2 for this use: the presentation that was "still owed" there is step 1.
-- *To look at hardest:* step 2, that κ_α is the filler of (tr-map); Lemma 3's lifts; step 5's cancellation.
-- Open: an independent check, which the coordinator assigns.
+- The check looked hardest at step 2 (κ_α is the filler of (tr-map)), Lemma 3's lifts and step 5's cancellation, and found them right. Nothing in this note is open.

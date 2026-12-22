@@ -19,7 +19,9 @@ import itertools
 from fractions import Fraction
 
 class Shape:
-    def __init__(self, objs, arrows, cells):
+    def __init__(self, objs, arrows, cells, cells3=None):
+        self.cells3 = cells3 or []            # list of (source word, pathA, pathB): paths are
+                                              # lists of (2-cell name, offset, '+'/'-')
         self.objs = objs                      # list of names
         self.arrows = arrows                  # name -> (src, tgt)
         self.cells = cells                    # name -> (p, q), tuples of arrow names (bottom first)
@@ -62,11 +64,15 @@ def vertices(J, T, inlev, outlev):
     lev_in = dict(zip(leaves, inlev))
     # edges: every position except the root, plus the root's output edge (key ('out',))
     edges = [p for p in nodes + leaves if p != ()] + [('out',)]
+    if T[0] == 'L':
+        edges = [('out',)]
     res = []
     for levs in itertools.product(J.objs, repeat=len(nodes)):
-        L = dict(zip(nodes, levs)); L.update(lev_in)
+        L = dict(zip(nodes, levs)); L.update({k: x for k, x in lev_in.items() if k != ()})
         def lo(e):
-            return L[()] if e == ('out',) else L[e]
+            if e == ('out',):
+                return L[()] if () in L else inlev[0]
+            return L[e]
         def hi(e):
             return outlev if e == ('out',) else L[e[:-1]]
         choices = [J.paths(lo(e), hi(e)) for e in edges]
@@ -211,6 +217,31 @@ def analyse(J, T, inlev, outlev, threecells=True):
                 for e, o in pathB:
                     bnd[e] = bnd.get(e, 0) - o
                 faces.append({e: o for e, o in bnd.items() if o})
+    for v in V:
+        levs, ch = v
+        for ei, e in enumerate(edges):
+            c = ch[ei]
+            for (w0, pA, pB) in J.cells3:
+                for i in range(len(c) - len(w0) + 1):
+                    if c[i:i + len(w0)] != w0:
+                        continue
+                    ends = []
+                    bnd = {}
+                    for path, sg in ((pA, 1), (pB, -1)):
+                        cur = v
+                        for (jn, off, d) in path:
+                            for lab, supp, w in moves(J, T, nodes, edges, cur):
+                                if lab[0] == 'cell' and lab[1] == e and lab[2] == jn and lab[3] == d and lab[4] == i + off:
+                                    eid, o = edge_of(cur, lab, w)
+                                    bnd[eid] = bnd.get(eid, 0) + sg * o
+                                    cur = w
+                                    break
+                            else:
+                                raise AssertionError(('3-cell path blocked', jn, off, d, cur))
+                        ends.append(cur)
+                    if ends[0] != ends[1]:
+                        raise AssertionError('3-cell boundary not closed')
+                    faces.append({k: x for k, x in bnd.items() if x})
     nV, nE = len(V), len(elist)
     d1 = [{a: -1, b: 1} if a != b else {} for (a, b) in elist]
     res = {}

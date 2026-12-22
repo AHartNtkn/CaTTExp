@@ -139,16 +139,24 @@ Definition leg_at E ms q i s : Tm K := former (brep (mk_brep b_leg 0 q i)) (d_ct
      read off d°'s type (s := d♭ when S is fixed). An unbased source into a
      target with T[t] ≠ ⊤ is not covered (it needs ⊤).
    - cells (CELL) r : u ⇒ v between parallel cells S → T, with S as for
-     operations and T an unbased sort (cells into based sorts need r°; not
-     covered).
+     operations and T an unbased sort; or 2-cells r : a ⇒ b between two
+     operations a, b : S → T, S free of the sorts and T[t] ≠ ⊤ (a based sort or
+     a parameter). Then the next entry is r's companion r°, marked inv, a
+     3-cell (r ▹ T(!)) ∗ b° ≅ a° ∗ β♭ for a base part β♭ : a♭ ⇒ b♭ free of the
+     sorts, read off r°'s type. That is spec §9.3's r° : r ▹ T(!) ≅ β with
+     β := a° ∗ β♭ ∗ b°⁻¹, written as a square so that no inverse is needed;
+     a° and b° are inv, so the two give equivalent categories of models.
+     β♭ is a term over the parameters only (the spec allows β over earlier
+     entries); its type is checked by the context premise, not here.
    Marks (the §9.3 mark table, "its base part must carry the same mark"):
    inv on a cell into an unbased sort (its base part is a cell of ⊤) and on a
    companion (its base part is a unit cell, inv); inv on an operation whose
    source is a sort, when T[t] = ⊤ and S is unbased (base part ⊤ → ⊤), or when
-   S is based and T[t] ≠ ⊤, with the premise that d♭ is inv (base_premises).
+   S is based and T[t] ≠ ⊤, with the premise that d♭ is inv (base_premises);
+   inv on a 2-cell into T with T[t] ≠ ⊤, with the premise that β♭ is inv.
    Not covered yet: sources built by the acc clauses, ps and grpd marks, cells
-   into based sorts or fixed objects, and the generic model's operation at an
-   entry into a fixed object. *)
+   of higher level or with a based source into based sorts or fixed objects,
+   and the generic model's operation at an entry into a fixed object. *)
 Fixpoint uses_from q (t : Tm K) : bool :=
   match t with
   | var i => Nat.leb q i
@@ -225,8 +233,42 @@ Definition companion_ok q (E : Ctx K) ms e :=
       negb (uses_from q db) && eqb_ty K eqk C (companion_ty q E e Sx T B db) && marked_inv ms (S e)
   | _, _ => false
   end.
+(* A 2-cell r at e between operations a, b : Sx → T, T[t] = B ≠ ⊤, Sx free of
+   the sorts, with a♭ and b♭; and β♭ read off the companion at e + 1 *)
+Definition comp2 a b f g al h be : Tm K := composition 1 (subs [a; b]) f g al h be.
+Definition last_arg (t : Tm K) : Tm K := match t with coh _ _ (sub_extend _ x) => x | _ => t end.
+Definition cell_base q (E : Ctx K) e : option (Tm K * Tm K * Tm K * nat * nat * Tm K * Tm K * Tm K) :=
+  if negb (Nat.leb q e) then None else
+  match lookup E e, lookup E (S e) with
+  | Some (arr (arr star Sx T) (var ia) (var ib)), Some (arr _ _ s) =>
+      if uses_from q Sx then None else
+      match at_base q E T, op_base q E ia, op_base q E ib with
+      | Some (Some B), Some (_, _, _, ab), Some (_, _, _, bb) => Some (Sx, T, B, ia, ib, ab, bb, last_arg s)
+      | _, _, _ => None
+      end
+  | _, _ => None
+  end.
+(* r ▹ T(!) *)
+Definition cell_after q (E : Ctx K) (Sx T B : Tm K) ia ib e : Tm K :=
+  match T with
+  | var k => if sort_at q E k then whisker Sx T (var ia) (var ib) (var e) B (var (S k)) else var e
+  | _ => var e
+  end.
+Definition cell_companion_ty q (E : Ctx K) e (Sx T B : Tm K) ia ib (ab bb beta : Tm K) : Ty K :=
+  let fa := after_base q E Sx T B (var ia) in
+  let fb := after_base q E Sx T B (var ib) in
+  arr (arr (arr star Sx B) fa bb)
+      (comp2 Sx B fa fb (cell_after q E Sx T B ia ib e) bb (var (S ib)))
+      (comp2 Sx B fa ab (var (S ia)) bb beta).
+Definition cell_companion_ok q (E : Ctx K) ms e :=
+  match cell_base q E e, lookup E (S e) with
+  | Some (Sx, T, B, ia, ib, ab, bb, beta), Some C =>
+      negb (uses_from q beta) && eqb_ty K eqk C (cell_companion_ty q E e Sx T B ia ib ab bb beta)
+      && marked_inv ms (S e) && companion_ok q E ms ia && companion_ok q E ms ib
+  | _, _ => false
+  end.
 Definition is_companion q (E : Ctx K) ms e :=
-  match e with 0 => false | S d => companion_ok q E ms d end.
+  match e with 0 => false | S d => companion_ok q E ms d || cell_companion_ok q E ms d end.
 
 (* The 1-cell under a cell type: its source and target objects *)
 Fixpoint bottom (A : Ty K) : option (Tm K * Tm K) :=
@@ -248,6 +290,12 @@ Definition entry_ok q (E : Ctx K) ms e (A : Ty K) :=
       match at_base q E tgt with
       | Some None => true
       | Some (Some _) => match at_base q E src with Some None => false | _ => companion_ok q E ms e end
+      | None => false
+      end
+  | arr (arr star src tgt) _ _ =>
+      match at_base q E tgt with
+      | Some None => source_ok q E src
+      | Some (Some _) => cell_companion_ok q E ms e
       | None => false
       end
   | arr _ _ _ => match bottom A with Some (src, tgt) => source_ok q E src && unbased q E tgt | None => false end
@@ -274,7 +322,8 @@ Definition marks_ok q (E : Ctx K) (ms : marks) :=
 Definition positive q (E : Ctx K) ms := Nat.leb q (len E) && entries_ok q E ms E && marks_ok q E ms.
 Definition declaration q i (E : Ctx K) ms := positive q E ms && sort_at q E i.
 (* The mark clause's premises: an inv operation with a base part has an inv
-   base part d♭ : S[t] → T[t], over the parameters *)
+   base part d♭ : S[t] → T[t], and an inv 2-cell with a base part an inv
+   β♭ : a♭ ⇒ b♭, over the parameters *)
 Definition base_premises q (E : Ctx K) (ms : marks) : list (premise K) :=
   flat_map (fun '(i, m) =>
     match m, op_base q E i with
@@ -283,6 +332,11 @@ Definition base_premises q (E : Ctx K) (ms : marks) : list (premise K) :=
         | Some (Some BS) => [has_tm (take q E) (below q ms) db (arr star BS B) [inv]]
         | _ => []
         end
+    | _, _ => []
+    end) ms ++
+  flat_map (fun '(i, m) =>
+    match m, cell_base q E i with
+    | inv, Some (Sx, T, B, ia, ib, ab, bb, beta) => [has_tm (take q E) (below q ms) beta (arr (arr star Sx B) ab bb) [inv]]
     | _, _ => []
     end) ms.
 

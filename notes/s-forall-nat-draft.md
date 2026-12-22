@@ -111,6 +111,8 @@ At each entry marked by a proof-relevant scheme, a cylinder carries such a compa
 
 *Owed.* The soundness check of (≈-coh), including the ∀-clause argument above.
 
+**(≈-coh) can be derived instead [argued, unchecked; `cylinder-induction.md` §5, 2026-12-22].** As a rule it would also need laws at every level, and a law that ties its clause cells to the coherences between them. Neither is needed if (S-coh′) is stated only at the generic identity 1_u, where its check is made anyway, and the evidence of a coherence κ : p ⇒ q is defined as conj along κ of the evidence of 1_p. Then a₀ and a₁ carry transports of one piece of evidence, and refl and (CYL-ind) compare them, with all higher levels. The judgment ≈ itself is needed at every level (§1 there).
+
 ### 5.2 The rule
 
 **(CYL-ind)**
@@ -155,7 +157,7 @@ ind at o's name gives o's action along every `inv` cylinder without reading b. F
 
 - The gluing case for ind, which is overturn condition (i), building on §1 of the soundness check.
 - (Core) for the two weakest formers: BREP with an open body, and ∀-clauses and certificates.
-- The soundness check of (≈-coh), the second introduction rule for ≈_c (§5.1), which conversion needs.
+- A check of the derivation of (≈-coh) from (S-coh′) at 1_u (`cylinder-induction.md` §5). If it fails, the soundness check of (≈-coh) as a rule, with its laws.
 - Uniqueness of (DES) inverses for user property schemes, which "property schemes need no comparison" rests on.
 - Whether C2 can be dropped from the side condition, since the soundness check's (Core) table lists gap marks as argued natural on cores.
 - *Not taken:* a mark `uinv` for cells that are `inv` without towers. It is not sound in C as proposed, and fails transport along D (`reviews/cyl-ind-uinv-check-2026-12-22.md`).

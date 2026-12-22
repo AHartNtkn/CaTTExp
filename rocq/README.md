@@ -12,6 +12,9 @@ rocq makefile -f _RocqProject -o Makefile.rocq
 make -f Makefile.rocq
 ```
 
+In a container without Rocq, `sh rocq/setup.sh` installs it, and `. rocq/env.sh`
+puts it on `PATH`.
+
 `TypingWith.v` defines syntax-directed judgments relative to a signature and
 a Boolean coherence side condition. `CheckWith.v` proves soundness and
 completeness for the raw checker. `Pure.v` specializes it to the empty

@@ -2,8 +2,8 @@
 -- Vignette 31. T₁ below the top boundary (ledger S73; notes/kernel-checker.md
 -- K25): a term whose boundary cells differ from the wanted ones by
 -- coherences one level down is whiskered by inserted heads (Theorem B's
--- whiskering recursion, one level), and the remaining top gap is closed as
--- before. A leaf with a composite boundary next to the coherence that
+-- whiskering recursion, at the lowest differing level, at any height), and
+-- the remaining gap is closed by the same recursion. A leaf with a composite boundary next to the coherence that
 -- produces it is generalised with that boundary as a variable.
 import "prelude.ktt"
 coh ru' (x y : *) (f : x -> y) : f -> comp(f, id(y))
@@ -21,3 +21,17 @@ check "one level up: a 4-cell" (x y : *) (f g : x -> y) (a b : f -> g) (A B : vc
   : vcomp2(r3'(a), A) -> vcomp2(r3'(a), B) := M
 fail "a non-coherence gap below the top" (x y : *) (f g : x -> y) (e : f -> g) (a b : g -> g) (m : a -> b)
   : vcomp(e, a) -> vcomp(e, b) := m
+-- Two and three levels below the top (K25 at every height): the gap is at
+-- the lowest level where the boundaries differ, and the whisker head of the
+-- cell's height closes it; the recursion then closes what remains above.
+coh whiskL4 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b c : g -> h) (m n : b -> c) (M : m -> n) : whiskL3(a, m) -> whiskL3(a, n)
+check "two below, left" (x y : *) (f g : x -> y) (a b : comp(f, id(y)) -> g) (A B : a -> b) (M : A -> B)
+  : whiskL3(ru'(f), A) -> whiskL3(ru'(f), B) := M
+check "two below, right" (x y : *) (f g : x -> y) (a b : f -> comp(g, id(y))) (A B : a -> b) (M : A -> B)
+  : whiskR3(A, ru(g)) -> whiskR3(B, ru(g)) := M
+check "two below, both sides" (x y : *) (f g : x -> y) (a b : comp(f, id(y)) -> comp(id(x), g)) (A B : a -> b) (M : A -> B)
+  : whiskR3(whiskL3(ru'(f), A), lu(g)) -> whiskR3(whiskL3(ru'(f), B), lu(g)) := M
+check "three below, left" (x y : *) (f g : x -> y) (a b : comp(f, id(y)) -> g) (A B : a -> b) (P Q : A -> B) (M : P -> Q)
+  : whiskL4(ru'(f), P) -> whiskL4(ru'(f), Q) := M
+fail "two below, a non-coherence gap" (x y : *) (f g : x -> y) (e : f -> g) (a b : g -> g) (A B : a -> b) (M : A -> B)
+  : whiskL3(e, A) -> whiskL3(e, B) := M

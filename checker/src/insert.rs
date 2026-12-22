@@ -727,79 +727,148 @@ impl Checker {
         self.st.tm(Tm::Coh(h, args))
     }
 
-    /// Whisker a (k+2)-cell t : s → u (s, u : p → q of the k-cell type c) by
-    /// a (k+1)-cell w along the k-boundary: on the left (w : p′ → p) to
-    /// w ; s → w ; u, or on the right (w : q → q′) to s ; w → u ; w. The
-    /// head is the whisker over its pasting context (operation case),
-    /// checked by the kernel like any head.
+    /// The whisker head of height i ≥ 1 along the k-boundary: by w : p′ → p
+    /// on the left or w : q → q′ on the right, of a cell x at height i over
+    /// p → q (height 1: x : p → q itself, the composite comp_k). Its context
+    /// is the sphere of the k-cell type, p′ p w q (left) or p q (right), the
+    /// tower s₁ u₁ … s_{i−1} u_{i−1}, x, and then q′ w (right).
+    fn whisk_head(&mut self, k: u32, i: u32, left: bool) -> HeadId {
+        if i == 1 {
+            return self.comp_head(k);
+        }
+        let tk = self.kcell_ty_pub(k);
+        let e = |ty: TyId| Entry { ty, marks: Marks::default() };
+        let l = |me: &mut Checker, j: u32| me.st.lvl(j);
+        let mut es = self.sphere_pub(k);
+        let sph: Vec<TmId> = (0..2 * k).map(|j| self.st.lvl(j)).collect();
+        let b0 = 2 * k;
+        // the fixed part and the tower
+        let (pre, tower0, p_, q_) = if left {
+            let (pp, p_, a, q_) = (l(self, b0), l(self, b0 + 1), l(self, b0 + 2), l(self, b0 + 3));
+            let aty = self.st.arr(tk, pp, p_);
+            for ty in [tk, tk, aty, tk] {
+                es.push(e(ty));
+            }
+            (vec![pp, p_, a, q_], b0 + 4, p_, q_)
+        } else {
+            let (p_, q_) = (l(self, b0), l(self, b0 + 1));
+            es.push(e(tk));
+            es.push(e(tk));
+            (vec![p_, q_], b0 + 2, p_, q_)
+        };
+        // s_j, u_j at tower0 + 2(j−1), j < i; x at tower0 + 2(i−1)
+        let mut below = tk;
+        let (mut bs, mut bu) = (p_, q_);
+        let mut tow = vec![];
+        for j in 1..i {
+            let (sj, uj) = (l(self, tower0 + 2 * (j - 1)), l(self, tower0 + 2 * (j - 1) + 1));
+            let ty = self.st.arr(below, bs, bu);
+            es.push(e(ty));
+            es.push(e(ty));
+            tow.push((sj, uj));
+            below = ty;
+            bs = sj;
+            bu = uj;
+        }
+        let xl = tower0 + 2 * (i - 1);
+        let xty = self.st.arr(below, bs, bu);
+        es.push(e(xty));
+        let post = if left {
+            vec![]
+        } else {
+            let (qq, bb) = (l(self, xl + 1), l(self, xl + 2));
+            let bty = self.st.arr(tk, q_, qq);
+            es.push(e(tk));
+            es.push(e(bty));
+            vec![qq, bb]
+        };
+        // W_j(y) for y at height j: the head of height j applied to the
+        // prefix of the tower below y
+        let mut wty = if left { self.st.arr(tk, pre[0], q_) } else { self.st.arr(tk, p_, post[0]) };
+        let mut wpair = (TmId::MAX, TmId::MAX);
+        for j in 1..i {
+            let hj = self.whisk_head(k, j, left);
+            let mut base = sph.clone();
+            base.extend(pre.iter().copied());
+            for (a, b) in &tow[..(j - 1) as usize] {
+                base.push(*a);
+                base.push(*b);
+            }
+            let (sj, uj) = tow[(j - 1) as usize];
+            let mk = |me: &mut Checker, y: TmId| {
+                let mut a = base.clone();
+                a.push(y);
+                a.extend(post.iter().copied());
+                me.st.tm(Tm::Coh(hj, a))
+            };
+            let ws = mk(self, sj);
+            let wu = mk(self, uj);
+            if j > 1 {
+                wty = self.st.arr(wty, wpair.0, wpair.1);
+            }
+            wpair = (ws, wu);
+        }
+        let ty = self.st.arr(wty, wpair.0, wpair.1);
+        self.mk_head(es, ty, if left { "whiskLk" } else { "whiskRk" })
+    }
+
+    /// Whisker a cell t at height ≥ 2 over p → q (p, q of the k-cell type
+    /// c) by a (k+1)-cell w along the k-boundary: on the left (w : p′ → p)
+    /// or on the right (w : q → q′). The head is the whisker over its
+    /// pasting context (operation case), checked by the kernel like any head.
     fn whisk_low(&mut self, c: TyId, w: TmId, t: TmId, left: bool) -> R<TmId> {
         let k = self.st.ty_dim(c);
-        let tk = self.kcell_ty_pub(k);
-        let ch = self.comp_head(k);
-        let sph: Vec<TmId> = (0..2 * k).map(|i| self.st.lvl(i)).collect();
-        let l = |me: &mut Checker, i: u32| me.st.lvl(2 * k + i);
-        let e = |ty: TyId| Entry { ty, marks: Marks::default() };
-        let mut es = self.sphere_pub(k);
-        let tt = self.infer(t)?;
-        let (sty, s0, u0) = match self.st.tyv(tt) {
-            Ty::Arr(b, s0, u0) => (b, s0, u0),
-            _ => return Err("internal: whiskering a non-cell".into()),
+        // t's tower down to p → q
+        let mut tow = vec![];
+        let mut a = self.infer(t)?;
+        let (p, q) = loop {
+            match self.st.tyv(a) {
+                Ty::Arr(b, s0, u0) if b == c => break (s0, u0),
+                Ty::Arr(b, s0, u0) => {
+                    tow.push((s0, u0));
+                    a = b;
+                }
+                _ => return Err("internal: whiskering a cell not over the given type".into()),
+            }
         };
-        let (_, p, q) = match self.st.tyv(sty) {
-            Ty::Arr(_, p, q) => ((), p, q),
-            _ => return Err("internal: whiskering below dimension 2".into()),
-        };
+        tow.reverse();
+        let i = tow.len() as u32 + 1;
         let tw = self.infer(w)?;
-        let (_, w0, w1) = match self.st.tyv(tw) {
-            Ty::Arr(b, x, y) => (b, x, y),
+        let (w0, w1) = match self.st.tyv(tw) {
+            Ty::Arr(_, x, y) => (x, y),
             _ => return Err("internal: whiskering by a non-cell".into()),
         };
-        let args;
-        let ty;
+        let h = self.whisk_head(k, i, left);
+        let mut args = self.bnd(c);
         if left {
-            // p′ p α q s u t
-            let (pp, p_, a, q_, s_, u_) = (l(self, 0), l(self, 1), l(self, 2), l(self, 3), l(self, 4), l(self, 5));
-            let aty = self.st.arr(tk, pp, p_);
-            let sty2 = self.st.arr(tk, p_, q_);
-            let tty = self.st.arr(sty2, s_, u_);
-            for ty in [tk, tk, aty, tk, sty2, sty2, tty] {
-                es.push(e(ty));
-            }
-            let mut ca = sph.clone();
-            ca.extend([pp, p_, a, q_, s_]);
-            let as_ = self.st.tm(Tm::Coh(ch, ca.clone()));
-            ca.pop();
-            ca.push(u_);
-            let au = self.st.tm(Tm::Coh(ch, ca));
-            let b = self.st.arr(tk, pp, q_);
-            ty = self.st.arr(b, as_, au);
-            let mut a2 = self.bnd(c);
-            a2.extend([w0, p, w, q, s0, u0, t]);
-            args = a2;
+            args.extend([w0, p, w, q]);
         } else {
-            // p q s u t q′ β
-            let (p_, q_, s_, u_, qq, bb) = (l(self, 0), l(self, 1), l(self, 2), l(self, 3), l(self, 5), l(self, 6));
-            let sty2 = self.st.arr(tk, p_, q_);
-            let tty = self.st.arr(sty2, s_, u_);
-            let bty = self.st.arr(tk, q_, qq);
-            for ty in [tk, tk, sty2, sty2, tty, tk, bty] {
-                es.push(e(ty));
-            }
-            let mut ca = sph.clone();
-            ca.extend([p_, q_, s_, qq, bb]);
-            let sb = self.st.tm(Tm::Coh(ch, ca.clone()));
-            ca[2 * k as usize + 2] = u_;
-            let ub = self.st.tm(Tm::Coh(ch, ca));
-            let b = self.st.arr(tk, p_, qq);
-            ty = self.st.arr(b, sb, ub);
-            let mut a2 = self.bnd(c);
-            a2.extend([p, q, s0, u0, t, w1, w]);
-            args = a2;
+            args.extend([p, q]);
         }
-        let h = self.mk_head(es, ty, if left { "whiskLk" } else { "whiskRk" });
+        for (s0, u0) in tow {
+            args.push(s0);
+            args.push(u0);
+        }
+        args.push(t);
+        if !left {
+            args.extend([w1, w]);
+        }
         let r = self.st.tm(Tm::Coh(h, args));
         self.infer(r)?;
         Ok(r)
+    }
+
+    /// A cell type's boundary from the bottom: (type, source, target) of
+    /// the 1-cells, then of the 2-cells, …, up to the top.
+    fn tower(&mut self, a: TyId) -> Vec<(TyId, TmId, TmId)> {
+        let mut out = vec![];
+        let mut a = a;
+        while let Ty::Arr(b, s0, u0) = self.st.tyv(a) {
+            out.push((b, s0, u0));
+            a = b;
+        }
+        out.reverse();
+        out
     }
 
     /// Close a gap at the top boundary of t's type: t : have, wanted at `want`.
@@ -820,31 +889,37 @@ impl Checker {
                 }
                 Ok(r)
             }
-            (Ty::Arr(b, _, _), Ty::Arr(b2, _, _)) => {
-                // Theorem B's whiskering recursion, one level: t's boundary
-                // cells s, u : p → q and the wanted ones over p′ → q′ (same
-                // type below); whisker t by inserted α : p′ → p and
-                // β : q → q′, then close the remaining top-boundary gap
-                match (self.st.tyv(b), self.st.tyv(b2)) {
-                    (Ty::Arr(c, p, q), Ty::Arr(c2, p2, q2)) if c == c2 => {
-                        let mut r = t;
-                        if p != p2 {
-                            let al = self.insert_head(c, p2, p)?;
-                            r = self.whisk_low(c, al, r, true)?;
-                        }
-                        if q != q2 {
-                            let be = self.insert_head(c, q, q2)?;
-                            r = self.whisk_low(c, be, r, false)?;
-                        }
-                        let have2 = self.infer(r)?;
-                        self.coerce(r, have2, want)
-                    }
-                    _ => Err(format!(
-                        "the types differ two or more levels below the top boundary ({} against {}); insertion whiskers one level down only",
-                        self.pp_ty(have),
-                        self.pp_ty(want)
-                    )),
+            (Ty::Arr(_, _, _), Ty::Arr(_, _, _)) => {
+                // Theorem B's whiskering recursion: at the lowest level where
+                // the boundaries differ (cells p, q of a type c wanted at p′,
+                // q′), whisker t by inserted α : p′ → p and β : q → q′ along
+                // c's boundary, then recurse on the new type
+                let (ch, cw) = (self.tower(have), self.tower(want));
+                if ch.len() != cw.len() {
+                    return Err(format!("dimension mismatch: {} against {}", self.pp_ty(have), self.pp_ty(want)));
                 }
+                let Some(lv) = (0..ch.len()).find(|&j| ch[j] != cw[j]) else {
+                    return Err("internal: equal towers of different types".into());
+                };
+                let (c, p, q) = ch[lv];
+                let (c2, p2, q2) = cw[lv];
+                if c != c2 {
+                    return Err("internal: a lower difference was missed".into());
+                }
+                let mut r = t;
+                if p != p2 {
+                    let al = self.insert_head(c, p2, p)?;
+                    r = self.whisk_low(c, al, r, true)?;
+                }
+                if q != q2 {
+                    let be = self.insert_head(c, q, q2)?;
+                    r = self.whisk_low(c, be, r, false)?;
+                }
+                let have2 = self.infer(r)?;
+                if have2 == have {
+                    return Err("internal: whiskering did not change the type".into());
+                }
+                self.coerce(r, have2, want)
             }
             _ => Err(format!("dimension mismatch: {} against {}", self.pp_ty(have), self.pp_ty(want))),
         }

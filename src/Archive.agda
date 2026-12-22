@@ -510,3 +510,6 @@ import CaTTExp.Binder.LiftForallLawNat
 import CaTTExp.Binder.LiftForallLawNatTop
 import CaTTExp.Binder.LiftForallLawNatRev
 import CaTTExp.Binder.LiftForallLawClosed
+import CaTTExp.Binder.BrepLamPar
+import CaTTExp.Binder.LiftForallLawPar
+import CaTTExp.Binder.LiftForallLawParExamples

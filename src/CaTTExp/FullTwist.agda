@@ -13,7 +13,7 @@
 --     ε : P⟨h⟩ ≅ h natural (this module's reading of the comparison
 --     in the old (higher) clause; spec §6.8 does not state it as a
 --     separate clause), and η : ⟨P f⟩ ≅ f natural, chosen
---     separately (spec §6.8 FULL-η, `Binder/Full` kEta). Inverses and
+--     separately (spec §6.8 FULL-η, `Binder/Full`'s former kEta, removed by S83). Inverses and
 --     inverse laws hold automatically in a groupoid. `OldFull`.
 --   * The defect. On B(ℤ/2), with P and ⟨–⟩ the identity and ε trivial,
 --     η may be any central automorphism of the identity, here the

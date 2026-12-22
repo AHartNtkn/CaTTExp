@@ -35,6 +35,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [uniform-marks.md](uniform-marks.md): which derived constructions need marks (§6), and the rule (OBJ-seg) (§9.5).
 - [full-subobjects.md](full-subobjects.md): FULL-inv is not a marked limit; what (REC-core) needs.
 - [full-any-mark.md](full-any-mark.md): FULL generalised to any mark.
+- [globe-tests.md](globe-tests.md): testing invertibility on globes, as rules (GLB) and (GRPD-intro-rel).
 - [groupoid-core.md](groupoid-core.md): the groupoid core by comprehension on cells (SUB).
 - [grpd-datum.md](grpd-datum.md): `grpd_k` and `linv_p` as data over SUB's cores.
 - [grpd-locality.md](grpd-locality.md): `grpd_k` as locality, and what that cannot remove.
@@ -92,12 +93,15 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [marked-init.md](marked-init.md): INIT with lax model morphisms.
 - [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
+- [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
+- [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
 - [universe-cost.md](universe-cost.md): what "no universes" costs.
 - [universe-classifiers.md](universe-classifiers.md): small classifiers, maps of fibrations and density without universes.
 - [universe-classifiers-higher.md](universe-classifiers-higher.md): higher classifiers and colimits of fibrations.
 
 ## Soundness and models
 
+- [kernel-duality.md](kernel-duality.md): the total duality D on the whole kernel, extended to chapters 1–9 except descent (S64(b′)).
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
 - [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).
@@ -126,6 +130,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [agda-gray-findings.md](agda-gray-findings.md): the two-tier core in Agda.
 - [port-scope.md](port-scope.md): the plan and status of the move to Rocq, and what happens to each part of the Agda.
 - [rocq-kernel-design.md](rocq-kernel-design.md): how the formers enter the Rocq kernel (proposed).
+- [rocq-evidence-substitution.md](rocq-evidence-substitution.md): evidence under substitution in the Rocq kernel.
 
 ## Subfolders
 

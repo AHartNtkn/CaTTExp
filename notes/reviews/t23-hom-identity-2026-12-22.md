@@ -2,7 +2,7 @@
 
 *2026-12-22, thread "Verify coherence for homwise Steiner diagrams". The reviewer wrote neither the reduction nor the computation. Object: `unified-engine.md` §5.3, "B23 in two-tier L: reduction", "T23 for n = 1", "T23 for every n" (PRs 1243, 1263, 1269), and `tools/t23_hom_identity.py`.*
 
-**Verdict: pass for Q = ΣT, for every T and every n, argument level.** The Gray hom differential is right, signs included, and it is the only one. The check against spec §5.3.2 that the text left open is supplied in §2. One side remark (parameter on the left) is wrong as argued and is corrected in place. Two or more suspensions and the duals were open when this was written; §7 closes them.
+**Verdict: pass for Q = ΣT, for every T and every n, argument level.** The Gray hom differential is right, signs included, and it is the only one. The boundary terms have these tables because the presentations are defined that way (§2; an earlier claim that any templates with the right strict images do is withdrawn). One side remark (parameter on the left) is wrong as argued and is corrected in place. Two or more suspensions and the duals were open when this was written; §7 closes them.
 
 ## 1. The differential, derived
 
@@ -22,15 +22,17 @@ So the stated formula is forced. No normalisation is chosen: "up to the normalis
 
 `tools/t23_gray_differential.py` solves the linear system without assuming the answer. All 1,088 mixed coefficients are determined, over the nine shapes T of the original script and n ≤ 5, and they equal the stated signs.
 
-## 2. The declared boundaries have these tables
+## 2. The declared boundaries have these tables, by definition
 
-The differential fixes only target minus source. A declared boundary could in principle carry an extra common term z on both sides, which d does not see. It cannot:
+*[Rewritten 2026-12-22. The first version claimed more, see the end of this section.]*
 
-- Let m be the canonical atom table and x the table of the declared generator. The strict images agree, since spec §5.3.2 gives F(T_nM) ≅ F(M) ⊗ Dⁿ. Working down from the top degree, x_j^± = m_j^± + z_j with d z_j = 0. As m_j⁺ and m_j⁻ are disjoint, z_j ≥ 0.
-- The strict image of z_j is 0, so z_j is a combination of words with two positive factors, of degree at least 2.
-- Those words lie in two tensor products of strong Steiner complexes, one for L and one for R. A positive combination with d z = 0 in positive degree is 0 there. So z = 0.
+The differential fixes only target minus source. So a declared boundary has the canonical tables only if it is chosen to have them. In two-tier L it is:
+- 𝒞_III is defined by generic heads with prescribed 𝔉-images, and Tr_n is *chosen* with the canonical ones (`unified-engine.md` §5.3). The variables before a given one form a smaller complex of the same kind, so FULL supplies the boundary terms, and the choice is not circular.
+- For n = 1 there are no words with two positive factors. The printed templates of spec §5.3.1 then have the canonical tables, by a direct proof for every pasting Q (`hss-pasting-inputs-check-2026-12-22.md` §3).
 
-So **every** L-presentation of Q ⊗ D over a single suspension whose boundary terms have the strict images of spec §5.3.2 and use only faces of the cell has these 𝔉-tables, whatever templates are chosen. This is the check the text asked for. It does not use the script.
+Nothing else in this check, and nothing in B23, needs more than this.
+
+**Withdrawn claim.** The first version said that *every* L-presentation of Q ⊗ D over a single suspension with the strict images of spec §5.3.2 has the canonical tables. Its argument wrote x_j^± = m_j^± + z_j^± for the rows of a declared boundary x and the canonical one m, and took d z_j = 0. That does not follow. In the top row the differential gives z⁺ = z⁻ = z. One row down it gives z_{j−1}⁺ − z_{j−1}⁻ = d z, and this is only known to have strict image 0. If d z ≠ 0, words with two positive factors can remain in the lower rows. The gap was found in `hss-pasting-inputs-check-2026-12-22.md` §4. No counterexample is known, and the claim is not used. For n ≥ 2 the literal templates of spec §5.3.2 would need their own check.
 
 ## 3. The comparison for every T and every n
 
@@ -65,7 +67,7 @@ Owner: thread "Take over orphaned invertibility and colimit items".
 
 1. Bases with two or more suspensions. §1's argument does not cover the crossing homs, where words can have more than two positive factors.
 2. The odd dual of Cocone(Q ⊗ (λDⁿ)°)[π] against spec's Cone((Dⁿ)° ⊗ Γ; c)[π].
-3. The literal composite of spec §5.3.2 and §5.4.2 against 𝒞_III. §2 settles its tensor part for single suspensions.
+3. The literal composite of spec §5.3.2 and §5.4.2 against 𝒞_III. §7 (c) answers it: in L the cone side is 𝒞_III by definition.
 
 Not formalized. The original script was re-run: 45 cases, 0 failing.
 

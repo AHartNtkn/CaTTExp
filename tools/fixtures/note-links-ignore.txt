@@ -8,3 +8,4 @@ r9_lifts_notes.md                   # a researcher's own file, never received
 inner-split-family-resolution.md    # the same
 q3-marginals-proof.md               # the same
 gray-side-condition-shared-cost-resolution.md  # the same
+naturality.md                       # rocq-handoff/, in the project files

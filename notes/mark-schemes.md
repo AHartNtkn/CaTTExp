@@ -271,6 +271,8 @@ No decidable criterion exists (§8.1), so a user scheme earns a closure rule by 
 
 Checking is decidable: recipes are type-checked, and membership is syntactic. Soundness follows from the greatest postfixed point: the instances of 𝒮 form a postfixed family. A certificate yields the closure rule "every instance of a template in 𝒮 carries P".
 
+*User schemes with a ∀-clause get no certificate, for closure or for entailment (2026-12-22).* A recipe fills ∃-clauses only, and ∀-clauses have no intro (§2). The restriction matters for the surface. If a closure certificate could conclude a user scheme P with a ∀-clause, its instances would compute to fixed evidence that no longer names the cell. In T a cell isomorphic to a template instance has only conjugation evidence, whose instances are conjugations. An opaque definition would separate the two, and conversion along ≈ would not be conservative (`reviews/semistrict-surface-heads-r7-final-reading-2026-12-22.md` §3). The built-in Ps is not affected: its result scheme is `inv`, and its rules are judgments.
+
 **RInv instance (closure under (a)–(d)).** Let 𝒮 be the vertical composites, in one hom, of whiskerings of generic RInv-cells and coherence-case cells, in every dimension. The recipes:
 - *(b) whisker:* for w ◁ x, take s := w ◁ s_x and r := (coh) ; (w ◁ r_x). Here w ◁ r_x is a whisker of an RInv-cell one dimension up, so it lies in 𝒮.
 - *(c) composite:* for x ; y, take s := s_y ; s_x. Take r to be the vertical composite of: the associator, the whiskering x ◁ r_y ▷ s_x, the unitor, and r_x. That is a composite of coherences and whiskered RInv-cells one dimension up, so it lies in 𝒮.
@@ -414,5 +416,21 @@ where e.i is the evidence for the mark of πᵢ(t; e). A ∀-clause (Π, s, Q) a
 - For Inv, the result differs from the (DES) heads at t′, and the two are joined by `inv` cells, since Inv is a property.
 
 **Relies on:** the action of terms on `inv` cylinders in every dimension (spec §5.2, §5.3.1), as (S-conj) itself does.
+
+**A uniform form of steps 2 and 3 [argued 2026-12-22, ROCQ; checked by hand by "Verify the repaired inner interchange proof", correct with fixes, `reviews/mark-schemes-9-6-uniform-recursion-check-2026-12-22.md`; fixes applied].** Steps 2 and 3 say that L = u ; – is full on cells of every dimension, up to `inv` cells. The recursion below gets each dimension from the one before by formal steps. It needs no comparison of N on composites with composites of N. RC on generic cylinder contexts is still used where a cylinder is read in the hom, and the base case is needed suspended.
+
+*Data at level j ≥ 2.* For parallel (j−1)-cells X, Y out of the target of u: a term P sending a j-cell H : L X → L Y to P H : X → Y, with `inv` (j+1)-cells ψ_H : L P H ≅ H and ω_B : P L B ≅ B for B : X → Y. All three are terms in H or B, so they act on (j+1)-cells: 𝒢 : H → H′ gives P𝒢, and naturality cells LP𝒢 · ψ_{H′} ≅ ψ_H · 𝒢 and PL𝒳 · ω_{B′} ≅ ω_B · 𝒳. The naturality cells are `inv`, and so are theirs in turn; the induction carries this, because they are cancelled and inverted. Below, ⁻ is always the left inverse, and a cancellation on the right uses the right inverse, which is a different head. At j = 2 this is λ′ and τ: P is `pulled`, ψ is `psi` in `LidTwo.v`, and ω_B is interchange of λ′ with B followed by a cancellation.
+
+*Correcting ω.* Put ω′_B := ω_{PLB}⁻ · P(ψ_{LB}) · ω_B : P L B → B. Then L ω′_B ≅ ψ_{LB}:
+- ψ is natural at ψ_{LB}, and ψ_{LB} cancels, so LP(ψ_{LB}) ≅ ψ_{LPLB};
+- ω is natural at ω_B, and ω_B cancels, so PL(ω_B) ≅ ω_{PLB};
+- ψ is natural at L ω_B, so LPL(ω_B) · ψ_{LB} ≅ ψ_{LPLB} · L ω_B. With the second line, L ω_{PLB} · ψ_{LB} ≅ ψ_{LPLB} · L ω_B;
+- so L ω′_B ≅ (L ω_{PLB})⁻ · ψ_{LPLB} · L ω_B ≅ ψ_{LB}.
+
+*Level j + 1.* For 𝒢 : L B → L B′ put P′𝒢 := ω′_B⁻ · P𝒢 · ω′_{B′}. Then L P′𝒢 ≅ ψ_{LB}⁻ · LP𝒢 · ψ_{LB′} ≅ 𝒢 by the triangle and naturality of ψ. And P′(L𝒳) = ω′_B⁻ · PL𝒳 · ω′_{B′} ≅ 𝒳 by naturality of ω′. These are the new ψ and ω, again terms. (In the first, use L(ω′_B⁻) and the triangle once, so that two inverses are never compared.) From level 4 on, ω′_B⁻ acts on a cell that moves B. This is the action through a (DES) head, and it is defined by conjugating the naturality cell of ω′.
+
+Lemma F at m + 1 is then: apply Lemma F at m in the hom to F ; e_b, which gives G with a filler, and take F′ := P G and the filler composed with ψ_G⁻. The recursion uses the action of terms on one cell with its boundary fixed, in every dimension, which is a part of what the section already relies on. Inside P(ψ_{LB}) the argument moves together with its boundary, so P must unfold to whiskers and vertical composites. L(P𝒢) must be the action of L P H on 𝒢; if the two coherences differ, one coherence joins them.
+
+**Rocq** (`rocq/Naturality/Lid.v`, `Triangle.v`, `LidTwo.v`, 2026-12-22): Lemma F at m = 1 (both directions) and m = 2 (forward), with the fillers and their `inv` marks, as terms of the kernel with (DES) over generic contexts. There the 3-cells are terms, not equalities, and no bicategory law is assumed. λ′ is built from the right inverse w of u⁻: u⁻ ; u ⇛ (u⁻ ; u) ; (u⁻ ; w) ⇛ u⁻ ; ((u ; u⁻) ; w) ⇛ u⁻ ; w ⇛ 1. τ : u ; λ′ ≅ ρ ; u is then a composite of coherences, interchangers and cancellations.
 
 **Agda** (`Schemes/ConjLid`): the bicategorical shadow, where "an `inv` 3-cell exists" is the equality of 2-cells. In any bicategory, from bare bi-invertibility data: the corrected λ′ and τ̂ (`adjust`); the action of τ̂ on B, with the bicategory axioms in the place of G2's comparisons (`zig`); step 3 by acting with ρ⁻ (`ψ`); Lemma F at m = 1 and 2 with fillers, the lid of an `inv` cell is `inv`, and the converse through the opposite bicategory. The bicategory laws are a hypothesis there. Honesty review PASS WITH FIXES, applied (`archive/reviews/conjlid-agda-honesty-review-2026-12-22.md`). **Not encoded:** m ≥ 3, where step 3's claim about every face of B at once first matters, and the RC cells on generic cylinder contexts. Those need N beyond dimension 1 (ledger C1d) and wait for the Rocq evidence layer (ledger S35).

@@ -272,6 +272,51 @@ Proof.
   destruct src as [j| | |]; [destruct (sort_at q E j)|..]; intros [= _ _ <-]; exact goal.
 Qed.
 
+(* Higher cells *)
+Lemma u_wctx n : uctx (wctx n) = wctx n.
+Proof. unfold wctx. cbn [unfold_ctx unfold_ty unfold_tm]. now rewrite u_disk. Qed.
+Lemma u_fold ts acc : usub (fold_left (@sub_extend K) ts acc) = fold_left (@sub_extend K) (map utm ts) (usub acc).
+Proof. revert acc. induction ts as [|t ts IH]; intros acc; [reflexivity|]. cbn [fold_left map]. now rewrite IH. Qed.
+Lemma u_subs ts : usub (subs ts) = subs (map utm ts).
+Proof. unfold subs. now rewrite u_fold. Qed.
+Lemma u_lift_sub m y : usub (lift_sub m y) = lift_sub m (utm y).
+Proof. unfold lift_sub. rewrite u_subs, map_app, map_map. reflexivity. Qed.
+Lemma u_coh D A s : utm (coh D A s) = coh (uctx D) (uty A) (usub s). Proof. reflexivity. Qed.
+Lemma u_arr0 A t u : uty (arr A t u) = arr (uty A) (utm t) (utm u). Proof. reflexivity. Qed.
+Lemma u_wty n : uty (wty n) = wty n.
+Proof.
+  induction n as [|[|m] IH]; [reflexivity|reflexivity|].
+  change (wty (S (S m))) with (@arr K (subst_ty (wty (S m)) (lift_sub (S m) (var (S m + S m))))
+               (coh (wctx (S m)) (wty (S m)) (lift_sub (S m) (@var K (S m + S m))))
+               (coh (wctx (S m)) (wty (S m)) (lift_sub (S m) (var (S (S m + S m)))))).
+  rewrite u_arr0, !u_coh, u_subst_ty, IH, u_wctx, !u_lift_sub. reflexivity.
+Qed.
+Lemma u_sub_app s t : usub (sub_app s t) = sub_app (usub s) (usub t).
+Proof. induction t as [|t IH u]; [reflexivity|]. cbn [sub_app unfold_sub]. now rewrite IH. Qed.
+Lemma sub_firstn_extend n (s : Sub K) t :
+  sub_firstn n (sub_extend s t) = if Nat.leb (S (sub_len K s)) n then sub_extend s t else sub_firstn n s.
+Proof. reflexivity. Qed.
+Lemma u_sub_ext s t : usub (sub_extend s t) = sub_extend (usub s) (utm t). Proof. reflexivity. Qed.
+Lemma u_sub_firstn n s : usub (sub_firstn n s) = sub_firstn n (usub s).
+Proof.
+  induction s as [|s IH t]; [reflexivity|]. rewrite u_sub_ext, !sub_firstn_extend, u_sub_len.
+  destruct (Nat.leb (S (sub_len K s)) n); [reflexivity|exact IH].
+Qed.
+Lemma u_cell_ty W U bnds m : uty (cell_ty W U bnds m) = cell_ty (utm W) (utm U) (usub bnds) m.
+Proof. induction m as [|m IH]; [reflexivity|]. cbn [cell_ty unfold_ty]. now rewrite IH, !u_sub_lookup. Qed.
+Lemma u_cell_premises P ns W U bnds m :
+  map (unfold_premise sig defs) (cell_premises P ns W U bnds m) = cell_premises (uctx P) ns (utm W) (utm U) (usub bnds) m.
+Proof.
+  induction m as [|m IH]; [reflexivity|]. cbn [cell_premises]. rewrite map_app, IH.
+  cbn [map unfold_premise]. now rewrite !u_cell_ty, !u_sub_lookup.
+Qed.
+Lemma u_whisk L W U bnds y X h :
+  utm (whisk L W U bnds y X h) = whisk L (utm W) (utm U) (usub bnds) (utm y) (utm X) (utm h).
+Proof. unfold whisk. rewrite u_coh. now rewrite u_wctx, u_wty, !u_sub_app, u_sub_firstn, !u_subs. Qed.
+Lemma u_whisk_ty L W U bnds y X h :
+  uty (whisk_ty L W U bnds y X h) = whisk_ty L (utm W) (utm U) (usub bnds) (utm y) (utm X) (utm h).
+Proof. unfold whisk_ty. now rewrite u_subst_ty, u_wty, !u_sub_app, u_sub_firstn, !u_subs. Qed.
+
 Lemma u_data_nil : udata d_nil = d_nil. Proof. reflexivity. Qed.
 Lemma u_data_ctx G ms rest : udata (d_ctx G ms rest) = d_ctx (uctx G) ms (udata rest). Proof. reflexivity. Qed.
 Lemma u_data_tm t rest : udata (d_tm t rest) = d_tm (utm t) (udata rest). Proof. reflexivity. Qed.
@@ -289,6 +334,10 @@ Ltac finish :=
                 | progress rewrite ?u_arr, ?u_star, ?u_var, ?u_comp, ?u_whisker, ?u_model,
                   ?u_instantiate, ?u_take, ?u_id_sub, ?u_data_ctx, ?u_data_tm, ?u_data_sub, ?u_data_nil]);
   reflexivity.
+
+Lemma u_premises_app (hs ks : list (premise K)) :
+  map (unfold_premise sig defs) (hs ++ ks) = map (unfold_premise sig defs) hs ++ map (unfold_premise sig defs) ks.
+Proof. apply map_app. Qed.
 
 Ltac shape :=
   repeat match goal with
@@ -339,6 +388,23 @@ Proof.
     assert (cell_free : defs (brep (mk_brep b_lam_cell p q i)) = None)
       by free_name (d_ctx c m (d_ctx c0 m0 (d_sub s (d_tm t (d_tm t0 (d_tm t1 (d_tm t2 d_nil))))))).
     rewrite (u_declaration _ _ _ _ d1), u_len, u_sub_len, d2, d3. finish.
+  - repeat rewrite ?u_data_ctx, ?u_data_tm, ?u_data_sub, ?u_data_nil. cbv beta iota zeta.
+    match goal with |- (if ?c then _ else _) = Some _ -> _ => destruct c eqn:ok; [|discriminate] end.
+    intros [= <-]. rewrite !andb_true_iff in ok. destruct ok as [[[[d1 d2] d3] d4] d5].
+    rewrite (u_declaration _ _ _ _ d1), !u_len, !u_sub_len, d2, d3, d4, d5. cbn [andb].
+    unfold plain_rule, unfold_rule. cbn [parameters premises arity arity_marks result declared is_lift shape].
+    cbn [map app]. rewrite !u_premises_app, u_cell_premises. cbn [map app unfold_premise].
+    rewrite u_cell_ty, !u_arr, !u_whisk_ty, !u_whisk, !u_sub_lookup, u_instantiate, (u_forall _ _ _ _ _ d1),
+      (u_leg _ _ _ _ _ d1), u_model. reflexivity.
+  - repeat rewrite ?u_data_ctx, ?u_data_tm, ?u_data_sub, ?u_data_nil. cbv beta iota zeta.
+    match goal with |- (if ?c then _ else _) = Some _ -> _ => destruct c eqn:ok; [|discriminate] end.
+    intros [= <-]. rewrite !andb_true_iff in ok. destruct ok as [[[[d1 d2] d3] d4] d5].
+    assert (hi_free : defs (brep (mk_brep b_lam_hi p q i)) = None)
+      by free_name (d_ctx c m (d_ctx c0 m0 (d_sub s (d_tm t (d_sub s0 (d_tm t0 d_nil)))))).
+    rewrite (u_declaration _ _ _ _ d1), !u_len, !u_sub_len, d2, d3, d4, d5. cbn [andb].
+    unfold plain_rule, unfold_rule. cbn [parameters premises arity arity_marks result declared is_lift shape map app unfold_premise].
+    rewrite u_cell_ty, !u_arr, !u_whisk_ty, !u_whisk, !u_sub_lookup, u_instantiate, (u_forall _ _ _ _ _ d1),
+      (u_leg _ _ _ _ _ d1), u_model, (u_brep _ _ _ hi_free), u_id_sub. reflexivity.
 Qed.
 
 End Natural.

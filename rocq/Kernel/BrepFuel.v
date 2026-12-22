@@ -1,6 +1,6 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Syntax TypingWith DesHeads GrayMarks
-  Kernel.Rules Kernel.Worlds Kernel.Fuel Kernel.Brep.
+  Kernel.Rules Kernel.Worlds Kernel.Fuel DesArity Kernel.Brep.
 Import ListNotations.
 
 (* BREP's rules are ranked (Kernel/Fuel.v): each premise is bounded by the
@@ -8,8 +8,8 @@ Import ListNotations.
 Definition kind_rank (k : brep_kind) : nat :=
   match k with
   | b_all => 0
-  | b_leg | b_lam | b_op | b_lam_cell => 1
-  | b_beta | b_op_beta | b_beta_cell => 2
+  | b_leg | b_lam | b_op | b_lam_cell | b_lam_hi => 1
+  | b_beta | b_op_beta | b_beta_cell | b_beta_hi => 2
   end.
 
 Section Ranks.
@@ -146,6 +146,89 @@ Lemma db_ctx G ms rest : db (d_ctx G ms rest) = Nat.max (cb G) (db rest). Proof.
 Lemma db_tm t rest : db (d_tm t rest) = Nat.max (tb t) (db rest). Proof. reflexivity. Qed.
 Lemma db_sub s rest : db (d_sub s rest) = Nat.max (sb s) (db rest). Proof. reflexivity. Qed.
 
+(* Bounds for the higher-cell rules: the whiskering coherences are built from
+   variables, so only the arguments count. *)
+Lemma disk_ty_bound n : yb (disk_ty n) = 0.
+Proof. induction n as [|n IH]; [reflexivity|]. simpl disk_ty. rewrite yb_arr, IH. reflexivity. Qed.
+Lemma disk_bound n : cb (disk n) = 0.
+Proof.
+  induction n as [|n IH]; [reflexivity|]. simpl disk. rewrite !cb_extend, IH. change (disk_ty (S n)) with (arr (disk_ty n) (var (n + n)) (var (S (n + n)))).
+  rewrite yb_arr, !disk_ty_bound. reflexivity.
+Qed.
+Lemma wctx_bound n : cb (wctx n) = 0.
+Proof. unfold wctx. rewrite !cb_extend, disk_bound, yb_arr. reflexivity. Qed.
+Lemma fold_subs_le (ts : list (Tm K)) s n : sb s <= n -> Forall (fun t => tb t <= n) ts ->
+  sb (fold_left (@sub_extend K) ts s) <= n.
+Proof.
+  revert s. induction ts as [|t ts IH]; intros s small all; [exact small|].
+  inversion all as [|? ? first rest]; subst. cbn [fold_left]. apply IH; [|exact rest].
+  simpl sub_bound. lia.
+Qed.
+Lemma subs_le (ts : list (Tm K)) n : Forall (fun t => tb t <= n) ts -> sb (subs ts) <= n.
+Proof. apply fold_subs_le. cbn. lia. Qed.
+Lemma lift_sub_le m y n : tb y <= n -> sb (lift_sub m y) <= n.
+Proof.
+  intros small. unfold lift_sub. apply subs_le. apply Forall_app. split.
+  - apply Forall_forall. intros t inside. apply in_map_iff in inside. destruct inside as [j [<- _]]. cbn. lia.
+  - repeat constructor; [exact small|cbn; lia|cbn; lia].
+Qed.
+Lemma tb_coh (D : Ctx K) A r : tb (coh D A r) = Nat.max (cb D) (Nat.max (yb A) (sb r)). Proof. reflexivity. Qed.
+Lemma wty_bound n : yb (wty n) = 0.
+Proof.
+  induction n as [|[|m] IH]; [reflexivity|reflexivity|].
+  change (wty (S (S m))) with (arr (K:=K) (subst_ty (wty (S m)) (lift_sub (S m) (var (S m + S m))))
+    (coh (wctx (S m)) (wty (S m)) (lift_sub (S m) (var (S m + S m))))
+    (coh (wctx (S m)) (wty (S m)) (lift_sub (S m) (var (S (S m + S m)))))).
+  rewrite yb_arr, !tb_coh, wctx_bound, IH.
+  pose proof (ty_subst_bound (wty (S m)) (lift_sub (S m) (var (S m + S m)))) as e. rewrite IH in e.
+  pose proof (lift_sub_le (S m) (var (S m + S m)) 0 ltac:(cbn; lia)).
+  pose proof (lift_sub_le (S m) (var (S (S m + S m))) 0 ltac:(cbn; lia)). lia.
+Qed.
+Lemma sub_app_le (s t : Sub K) n : sb s <= n -> sb t <= n -> sb (sub_app s t) <= n.
+Proof. induction t as [|t IH u]; intros; [assumption|]. simpl sub_app. simpl sub_bound in *. lia. Qed.
+Lemma sub_firstn_le m (s : Sub K) n : sb s <= n -> sb (sub_firstn m s) <= n.
+Proof.
+  induction s as [|s IH u]; intros small; [assumption|].
+  change (sub_firstn m (sub_extend s u)) with (if Nat.leb (S (sub_len K s)) m then sub_extend s u else sub_firstn m s).
+  destruct (Nat.leb (S (sub_len K s)) m); [assumption|]. apply IH. simpl sub_bound in small. lia.
+Qed.
+Lemma whisk_args_le L (W U : Tm K) bnds y X h n : tb W <= n -> tb U <= n -> sb bnds <= n -> tb y <= n ->
+  tb X <= n -> tb h <= n ->
+  sb (sub_app (sub_app (subs [W; U]) (sub_firstn (L + L - 2) bnds)) (subs [y; X; h])) <= n.
+Proof.
+  intros. apply sub_app_le; [apply sub_app_le; [|apply sub_firstn_le; assumption]|];
+    apply subs_le; repeat constructor; assumption.
+Qed.
+Lemma whisk_le L (W U : Tm K) bnds y X h n : tb W <= n -> tb U <= n -> sb bnds <= n -> tb y <= n ->
+  tb X <= n -> tb h <= n -> tb (whisk L W U bnds y X h) <= n.
+Proof.
+  intros. unfold whisk. rewrite tb_coh, wctx_bound, wty_bound.
+  pose proof (whisk_args_le L W U bnds y X h n). lia.
+Qed.
+Lemma whisk_ty_le L (W U : Tm K) bnds y X h n : tb W <= n -> tb U <= n -> sb bnds <= n -> tb y <= n ->
+  tb X <= n -> tb h <= n -> yb (whisk_ty L W U bnds y X h) <= n.
+Proof.
+  intros. unfold whisk_ty.
+  pose proof (ty_subst_bound (wty L) (sub_app (sub_app (subs [W; U]) (sub_firstn (L + L - 2) bnds)) (subs [y; X; h]))).
+  rewrite wty_bound in *. pose proof (whisk_args_le L W U bnds y X h n). lia.
+Qed.
+Lemma lookup_le (s : Sub K) j n : sb s <= n -> tb (sub_lookup K s j) <= n.
+Proof. pose proof (lookup_sub_bound s j). lia. Qed.
+Lemma cell_ty_le (W U : Tm K) bnds m n : tb W <= n -> tb U <= n -> sb bnds <= n -> yb (cell_ty W U bnds m) <= n.
+Proof.
+  intros. induction m as [|m IH]; simpl cell_ty; rewrite yb_arr; [cbn [ty_bound]; lia|].
+  pose proof (lookup_le bnds (m + m) n). pose proof (lookup_le bnds (S (m + m)) n). lia.
+Qed.
+Lemma cell_premises_bound ix P ns (W U : Tm K) bnds m n h : In h (cell_premises P ns W U bnds m) ->
+  cb P <= n -> tb W <= n -> tb U <= n -> sb bnds <= n -> premise_bound sig rank ix h <= n.
+Proof.
+  intros inside. induction m as [|m IH]; [contradiction|]. simpl cell_premises in inside.
+  apply in_app_or in inside. destruct inside as [inside|inside]; [exact (IH inside)|].
+  intros. pose proof (cell_ty_le W U bnds m n). pose proof (lookup_le bnds (m + m) n).
+  pose proof (lookup_le bnds (S (m + m)) n).
+  destruct inside as [<-|[<-|[]]]; cbn [premise_bound]; lia.
+Qed.
+
 Ltac le_solve :=
   repeat match goal with
   | |- Nat.max _ _ <= _ => apply Nat.max_lub
@@ -161,6 +244,10 @@ Ltac le_solve :=
   | |- sb (id_sub_n K _) <= _ => apply id_le
   | |- yb (arr _ _ _) <= _ => rewrite yb_arr
   | |- yb star <= _ => apply Nat.le_0_l
+  | |- tb (whisk _ _ _ _ _ _ _) <= _ => apply whisk_le
+  | |- yb (whisk_ty _ _ _ _ _ _ _) <= _ => apply whisk_ty_le
+  | |- yb (cell_ty _ _ _ _) <= _ => apply cell_ty_le
+  | |- tb (sub_lookup K _ _) <= _ => apply lookup_le
   end.
 
 Theorem brep_ranked b ix r : brep_rule brep b ix = Some r ->
@@ -174,7 +261,10 @@ Proof.
   all: repeat match goal with H : op_parts _ _ _ _ _ _ _ = Some (_, _, _) |- _ =>
          apply op_parts_bound in H; destruct H end.
   all: intros h here; unfold plain_rule in here; cbn [premises app In] in here;
-    repeat destruct here as [<-|here]; try contradiction.
+    rewrite ?in_app_iff in here; cbn [In] in here;
+    repeat match type of here with _ \/ _ => destruct here as [here|here] end; try contradiction;
+    try subst h.
+  all: try (eapply cell_premises_bound; [exact here|..]).
   all: cbn [premise_bound]; rewrite ?yb_arr, ?yb_star; le_solve;
     repeat rewrite ?db_ctx, ?db_tm, ?db_sub, ?db_nil; cbn [b_kind kind_rank]; lia.
 Qed.

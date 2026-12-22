@@ -31,6 +31,15 @@ constant types, and generic checker completeness takes reflexive constant
 equality and complete constant-validity decisions. These are theorem premises.
 `Print Assumptions` reports no global axioms for the main proofs.
 
+`Duality.v` defines the total duality D = D_{2,3,…} of `notes/kernel-duality.md` on raw syntax: dual_ty, dual_tm, dual_ctx, dual_sub and dual_data. D reverses cells of dimension ≥ 2 and keeps variables and the order of entries. Formers map their kind by a parameter dk; for DESC this is v = + ↔ v = −. A coherence is dualized through a coherence duality (cd, ct, cq): the dual pasting context, the dual type, and the reordering of the arguments. The proved laws are:
+- `dual_subst` (`dual_subst_ty`, `dual_subst_tm`, `dual_compose`): D commutes with substitution;
+- `dual_invol`: D is involutive on terms whose coherences are over pasting contexts and have as many arguments as their contexts have entries, given that (cd, ct, cq) and dk are involutive at pasting contexts, and that cd preserves pasting (`cd_pasting`);
+- `dual_wf_ctx`, `dual_wf_ty`, `dual_wf_tm`, `dual_wf_sub`: D preserves the typing of TypingWith.v for any signature and side condition, given `dk_ty`, `dk_valid` for constants and `coh_dual` for coherences. `coh_dual` is the whole coherence case and asks five things of a valid coherence: cd D is a pasting context, the dual type is well formed in it, the side condition holds of it, the reordered dual arguments are a well-formed substitution, and its type is the dual of the original type.
+
+TypingWith.v has typing rules for variables, coherences and constants only. So `dual_wf_*` says nothing about the formers BREP, FULL, SUB or DESC: for them only the raw map (through dk and dual_data) and its substitution law are proved. Typing for formers under D is open.
+
+Two parts are premises and are not yet instantiated: the instance of (cd, ct, cq) for Finster–Mimram pasting contexts, which reverses the children at depth ≥ 1 of the Batanin tree, and `coh_dual` for the Gray side condition (Theorem D2). `Print Assumptions` reports no axioms.
+
 ## Parity export
 
 `checker/cross-check-rocq.sh` runs everything in this section on the current
@@ -186,10 +195,10 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | `SlotCoh.v`, `SlotCohExamples.v` | chapter 8's (SLOT-coh), bare form: a head over a planar context Π (objects and nodes ⟪L⟫ → Z) at a cell type s ⇒ t between multimaps built from nodes, planar substitution and L's composites of chains. The side condition compares the faces' planar trees (preorder token lists) and asks that every node occur in both faces and every object in a type. Premises check Π and the type, which are pieces of the index, so its rank is 0. Each substituted tree must have as many leaves as its typed list has entries. Examples: interchange of disjoint slots, and planar substitution against L's composite, accepted; distinct nodes, a list object read as several leaves, a type of maps between objects (the X₁ → X₀ reversal), and an unused node refused. Not yet: cells in Π, higher dimensions, other heads inside faces, (SLOT-coh⊗) |
 | `HookExamples.v` | a small test kernel with a hook, a former with a premise, and both theorems for it |
 | `Fuel.v` | fuel computed from the term: if each former has a rank that bounds its premises (`ranked`), `fuel_for G t` bounds the premise nesting of every derivation, so that fuel decides typing (`fuel_decides`) |
-| `Brep.v` | spec 09 §9.3, BREP at Φ = X_i (R2): names and records for ∀, the leg, Λ, β, the generic model's operations and their β, Λ on cells (a lift) and its comparison; instantiation, the generic model, and positivity for unbased sorts, operations and cells into a sort from a sort or a sort-free object, with `inv` on cells and on operations out of a sort. Every rule ends with the premise that its result is well formed, so `result_typed` holds by construction; that this premise follows from the others is not proved, which matters for completeness only. Not yet: the generic model's constructor at a cell entry unless its boundaries are entries out of a sort-free source (then derived in `BrepDerived.v`), based sorts, base parts, `acc` sources, multimap entries, `ps`/`grpd` marks, Λ on cells above level 1 |
+| `Brep.v` | spec 09 §9.3, BREP at Φ = X_i (R2): names and records for ∀, the leg, Λ, β, the generic model's operations and their β, Λ on cells (a lift) and its comparison, at level 1 and at every level (an L-cell between maps W → ∀, with its whiskering coherence `whisk` built from variables; defined at every level, exercised by the kernel examples up to level 4 (Λ) and 3 (β), and that `whisk` is a valid coherence at every level is not proved, which matters for completeness only); instantiation, the generic model, and positivity for unbased sorts, operations and cells into a sort from a sort or a sort-free object, with `inv` on cells and on operations out of a sort. Every rule ends with the premise that its result is well formed, so `result_typed` holds by construction; that this premise follows from the others is not proved, which matters for completeness only. Not yet: the generic model's constructor at a cell entry whose boundaries are not entries (cells between entries, of every level, are derived in `BrepDerived.v`), based sorts, base parts, `acc` sources, multimap entries, `ps`/`grpd` marks |
 | `BrepNatural.v`, `BrepResults.v`, `BrepFuel.v` | BREP's two obligations and its ranks |
-| `BrepDerived.v` | derived, untrusted terms: the generic model's constructor at a 2-cell entry between two operation entries out of a sort-free source, Λ on cells of β_u ; r ; β_v⁻¹ |
-| `BrepExamples.v` | ℕ, S79's composite, derived η, lifts, generic operations, a loop on a point, and refutations, in a kernel of DES and BREP; ℕ, zero, the tensor μ(X, m : ⟪U,V⟫ → X) with its Λ, and the loop and path constructors again in `Names.v`'s kernel |
+| `BrepDerived.v` | derived, untrusted terms: the generic model's constructor at a 2-cell entry between two operation entries (whiskered by the leg at a sort source), Λ on cells of β_u ; r ; β_v⁻¹; and at a cell entry x of any level between entries, by one recursion, Λ on cells of β_{s x} ; G x ; β_{t x}⁻¹, where G is the conjugation coherence, suspended and made functorial in its middle cell (x whiskered by the leg at a sort source). Defined at every level; typed in the kernel at levels 1 to 4 |
+| `BrepExamples.v` | ℕ, S79's composite, derived η, lifts, generic operations, a loop on a point, Λ on cells at levels 1 and 2 with their β, and refutations, in a kernel of DES and BREP; ℕ, zero, the tensor μ(X, m : ⟪U,V⟫ → X) with its Λ, and the loop, path and sort-source cell constructors, and cell constructors at levels 2 to 4 (levels 2 and 3 also at a sort source, with their `inv` marks), again in `Names.v`'s kernel |
 | `ObjectGrades.v`, `ObjectGradesExamples.v` | the kernel's object hook for `grpd_k` (R7): one recursion over object terms, whose BREP case gives initial algebras the grades of their source parameters (at least 1, as in (O-init-g)/(T-init) in Brep.v's positive fragment); stability under substitution and unfolding, given the same for the extra (FULL) cases; examples (ℕ over A, nested, ℤ-like with an `inv` successor, and an `inv` zero that is refused). No axioms |
 
 To add a former, add its name and its record, and prove two things about it:
@@ -245,8 +254,8 @@ are listed by decreasing level, as for coherence rows.
 ### Naturality cylinders (port part R4, in progress)
 
 `Naturality/` computes the naturality cylinders that the cone rule at X_i
-needs, as functions on closed data (Agda: `CaTTExp.Naturality`). Nothing here
-is proved yet: the typing theorems are the next step. The `*Test.v` files are
+needs, as functions on closed data (Agda: `CaTTExp.Naturality`). Nothing about
+them is proved yet: the typing theorems are the next step. The `*Test.v` files are
 evaluated checks (`vm_compute`), which the build reruns.
 
 | File | Content |
@@ -256,6 +265,12 @@ evaluated checks (`vm_compute`), which the build reruns.
 | `DimOne.v` | the filler family `k1` for coherences of dimension 1: the ladder over a chain, with `fill` between 1-cells of equal path. Its typing is checked by evaluation on the lengths below, not proved |
 | `GlueTest.v` | composites under the CaTT and Gray side conditions; Q↑Y well formed on discs |
 | `DimOneTest.v` | by evaluation only: `k1` accepted with type exactly `cyl_ty` on chains of length ≤ 3 (CaTT) and ≤ 2 (Gray) for every up-closed selection, and t↑ typed for composites in a chain |
+| `Lid.v` | in the kernel with (DES): the lid of a 1-cell along an inv cylinder with its filler, in both directions (`mark-schemes.md` §9.6, Lemma F at m = 1; port part R10) |
+| `Triangle.v` | a tool that builds 3-cells by rewriting vertical composites, and with it the triangle cell τ : u ; λ′ ≅ ρ ; u |
+| `LidTwo.v` | Lemma F at m = 2: the lid of a 2-cell and its inv filler, with typing and mark theorems over the generic context. Checking it takes about a minute |
+| `TopFiller.v` | the filler family `top_filler` for the action of a term on one cell, in every dimension: one coherence when Q↑Y is a pasting context, and written out for whiskers and vertical composites. Checked by evaluation, not proved |
+| `TopFillerTest.v` | by evaluation only: its fillers accepted with type exactly `cyl_ty` for composites of discs up to dimension 4, and for an interchanger, which needs a mark |
+| `PsiSteps.v` | not in the build, run by hand: the action of each of the 39 steps of `LidTwo.psi` on a 3-cell is accepted |
 
 
 `StrictCell.v` defines cells and transport along chain maps.

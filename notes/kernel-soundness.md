@@ -1784,7 +1784,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 50 | (GRPD-intro-rel) (spec §3.9) | syntactic part: the rule; displayed part: u ∘ q′ over the glued globe, the glued premise, then Theorem 2.2′ in the glued category as in row 48 | **yes**: `reviews/globe-tests-check-2026-12-22.md` §7 | as row 49 |
 | 51 | (G-abs), abstraction over the points of a `grpd_1` object (spec §6.10; ledger E28) | §44.2: A §1 for a LIFT-stated head; displayed solution the inverse of R̃, an equivalence by Lemma 44.1 (relative descent of sections over a glued groupoid) | **yes**: in house (§44), independently `reviews/g-abs-row-51-check-2026-12-22.md` (PR 2094), with F2 applied | Lemma 44.1 steps 1 and 4; DESC in Cat_ω at a groupoid index |
 | 52 | Variance v = − of every rule of spec §9.2 (DESC^−: the D-images of rows 19, 35–39 and 47) (ledger S64(b′)) | by transport along Φ (read by "Prove the whole kernel sound", 2026-12-22, below the table) | **yes**: the reading below, by "Prove the whole kernel sound" (not the row's author); `reviews/kernel-duality-check-2026-12-22.md` (PR 2100) for soundness of the direct rule | `kernel-duality.md` Lemma R and §3 item 5; N(DX) ≅ (N X)^∘ |
-
+| 53 | (EQ-pt): a fully faithful map through which a generic point lifts is invertible (`collage-rule.md` §5; ledger S90) | mark transfer for `inv`. The total of v is fully faithful, since totals and G preserve the lax cotensor [⟦D¹⟧, –] and pullbacks (§26.1, §27; G need not preserve the pseudo cotensor, so the premise must be the lax one, F2). It hits every point, by the displayed premise at the glued point variable ⊤ = (⊤, ⊤): every point of X_W is joined to a closed term, since localisation at D adds no components. Then soundness in C at genuine equivalences (globes detect equivalences), because in Gl the premises are equivalences, not towers (§39.6; Part II §3 for the clock). Diagrams vertexwise, restricting to k/J. Substitution discharges w | **yes**: `reviews/eq-pt-check-2026-12-22.md` §§1, 3 (PR 2259) | evidence head eqpt(v; e₁; w. (j, e₂)); no member `inst` of a cyclic certificate inside e₁ or e₂ (F4, the condition of §39.6); tower scope as §46.2 row (II) (F1) |
 ### 40.4 What is not yet checked, with owners
 
 Every row marked **no** is a ledger row:
@@ -2218,6 +2218,8 @@ Every former, classified (check §3):
 
 No existing rule violates the constraint. It is recorded beside the rule (spec §6.10) and in ledger E28.
 
+**(EQ-pt) against the criterion** (row 53; `reviews/eq-pt-check-2026-12-22.md` §4). (EQ-pt) concludes a mark. The terms it makes available, v⁻ by (DES) and its cells, are unique up to contractible choice, since v is fully faithful and so the space of lifts (j, e) at each point is empty or contractible. That is clause (b). Its inputs j and e are terms at a generic point w, so they are already families along the paths of Core(W), as (G-abs)'s step 3 reads terms. At the test case BZ the rule produces no path b → w: its first premise fails there (Hom_⊤ = ⊤, Hom_{BZ}(b, b) = ℤ). Like (INV-pt), it moves information from Core(W) to W, and the full-faithfulness premise is what makes that sound. v⁻(w) is joined to the supplied lift j[w] by w ; v⁻ ≅ j[w] ; v ; v⁻ ≅ j[w], an `inv` cell, not a reduction.
+
 ## 45. Fib(X) as a finite context: the cocart scheme, and the rows that read it [in-house, 2026-12-22, argument level, unchecked]
 
 The defect, found while encoding DESC in Rocq: Fib(X) was an infinite context, because (CF-hom) is a tower. So DESC₀'s input Desc^μ(Γ; γ) and the (FIB-tr) row's (E, p, …) were not finite judgments. The repair, now in spec §9.2: `cocart`/`cart` are mutually declared proof-relevant schemes, `dist`, `dist-pres` and `cc` are property schemes, and Fib(X) := (E, p cocart). Ledger E29.
@@ -2287,6 +2289,7 @@ Tower evidence reaches every rule with an `inv` premise. (S-sub), inv-intro and 
 | (FULL-uni) at c(p) := p `inv` | a lift of the point f into Full(Hom_Y(x, x); p inv) | a lift is an invertible loop joined to f |
 | (SUB-uni) at the profile `inv`; (LIFT-inv)/(LAM-inv) at SUB | a lift of Bℕ → Y (given by f) into the core | the core of Y at x is a point |
 | (GB-cut) at (×-out) and marked evaluation, when b's `mix` came from (MIX-intro) or (INV⇒PS) at a tower | the cut | the failure belongs to those two rules |
+| (EQ-pt) (row 53) | v inv | v : {0} → ℰ, with θ : const₀ ⇒ 1 lifted against boundaries: both premises hold by towers, and 0, 1 are distinct points (`reviews/eq-pt-check-2026-12-22.md` §2). Sound in D for all evidence, in C for tower-free evidence, and in the gluing |
 
 Rules that take *grpd_k* as premise, such as (OBJ-k), (OBJ-seg) and (G-abs), are consumers. They are affected only through a grpd_k concluded by a row (II) rule.
 

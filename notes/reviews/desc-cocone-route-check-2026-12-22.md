@@ -198,6 +198,13 @@ Then it can be removed by itself. The scheme after the collapse is Cone(Q′; c)
 - (Unit) at cuts j ≥ 2, written out;
 - the induction on faces. The whiskers of matched factors are pastings of cone values of faces, and not single cone values. So the induction needs (Red) for such pastings. With (LF) the whiskers of matched factors may simply agree, by Proposition C of `g-loops-lemma-o-2026-12-22.md`. This is the first thing to try.
 
+**Plan for the induction on faces [plan only].** Read P(w) as a sequence of rewrites of (n − 1)-dimensional *states*. It starts at w followed by P of its target and ends at P of its source, and each factor rewrites a part of the state. A whisker of a factor is the rest of the state, so whiskers need no separate matching: they are fixed by the starting state and the factors before them.
+1. The starting states of w and w′ are compared by (Red) for their faces, one dimension down.
+2. After each pair of matched surviving factors, the two states are compared by cells of dimension n − 1. These should again be made of decorated comparisons and of removals u.
+3. For each matched pair, a square is needed between the factor in P(w), the factor in P(w′) and the two comparisons of states. Generically the square exists by HSS, or by G1 where Γ has loops. It has to be shown that after γ it is made of decorated comparisons and removals, by taking it over a scheme with one variable per occurrence, as in step 3 of §4.3.
+
+In dimension 2 the states are paths of 1-cells and legs, and point 3 is step 3 of §4.3.
+
 **(OA)** of that note is the matching step for dimension ≥ 3. It follows from §§4.4 and 4.5 where they hold.
 
 ## 5. The two routes

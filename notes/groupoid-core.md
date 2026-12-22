@@ -428,11 +428,61 @@ The partial response is filed as `conjectures/answered/invertibility-cores-defin
 
 So S_inv stays. (DET_d) would be preferable only if it, or some term's lifting rule, were *derivable* from items 1–7. Then SUB would be redundant for the cut profiles and could be dropped, which counts as an improvement on its own (Anthony, 2026-12-22).
 
-**Round 3.** That derivability question is the one answer that would change the kernel. It is general: it covers all cuts and both families, and it is the same main question with the route now fixed by the new results. So it goes out as `conjectures/outbox/invertibility-cores-definability-r3.md`, checked and ready (PR 1465). It leads with the general question: is there a term with a provable lifting rule, or a structure in which none has one? Its second question asks whether (DET_d), with (A1) and (A2), is provable. The check also corrected one claim: density and *suspended* density imply (DET_d), but (R_S) does not, since (R_S) fails in M_{≥1}.
+**Round 3.** That derivability question is the one answer that would change the kernel. It is general: it covers all cuts and both families, and it is the same main question with the route now fixed by the new results. So it went out as `conjectures/outbox/invertibility-cores-definability-r3.md` (checked, PR 1465; answered and filed, §1.14). It leads with the general question: is there a term with a provable lifting rule, or a structure in which none has one? Its second question asks whether (DET_d), with (A1) and (A2), is provable. The check also corrected one claim: density and *suspended* density imply (DET_d), but (R_S) does not, since (R_S) fails in M_{≥1}.
 - A negative answer leaves the kernel unchanged.
 - A positive answer makes SUB derivable for the profiles in use.
 
 (A2) is not a separate open item. It is of the same kind as (MIX-refl), whose soundness is proved (`marks-soundness.md` §4.6), so it would be adopted with the gap-mark clauses if needed.
+
+### 1.14 Round 3: which reading of descent the kernel states, and round 4 [2026-12-22, S64(c⁗)(ix)]
+
+The response is filed as `conjectures/answered/invertibility-cores-definability-r3-{prompt,analysis,detection,gluing,invertibility,weights,check}-2026-12-22.*`. It was independently checked in `reviews/invertibility-cores-r3-response-2026-12-22.md` (PASS WITH FIXES, argument level). The review's table says which claims depend on which reading of item 7. Fixes F1–F4 are carried here and in the round-4 prompt.
+
+**What is settled (argument level).**
+- *(A1) and (A2) are derivable* from items 1–6, so item 7 is not used. Both take absolute collapse as an input: the localisation of X ⊗ Dᵐ at its top cells is X ⊗ σ_m (F1). Both read item 4 at groupoid-parametrised generic points (F2). (A1)'s J_f needs no disjunction for invertible f (F2). In the kernel, collapse is §1.8's derivable collapse up to invertible comparison, and item 4 is FULL, whose premises are generic in context. So §1.13's objection that (DET_d) "also needs (A2), a new mark clause" is withdrawn. (A2) is now a theorem of the language, not a clause to be adopted with the gap marks.
+- *Gluing lemma.* A monic cocartesian fibration through which the internal globe evaluation factors is an equivalence. This holds under either reading, for maps that are fibrations in that reading. It uses item 4 for (−2)-truncation.
+- *Fibre-part reading.* If fibrations must also satisfy the fibre-part condition on decorations, then (DET_d) is neither derivable nor necessary for any d. This is shown by a one-sided-tensor structure, where item 7 is a sketched transfer (F4). Terms for both families still exist there.
+- *Bare reading.* In every lattice-weight model, descent for every map passing the bare comma criterion forces (DET_d) and both lifting rules. This restricts a class of models (F3). The class has free per-cell weights, join-preserving degree maps a_n, the stated residual formula, and an ordinary ambient with globe detection. A bare-reading countermodel has to break one of these four features. M_{≥1}, the fixed-degree structures and the one-sided case all lie in the class.
+- *Low cuts, bare reading.* Suppose a mono receives the low-admissible evaluation and satisfies the boundary lifting condition. Then it receives every passing map. A finite initial-algebra term meets both hypotheses. Its soundness is open.
+- Q1 is open under both readings.
+
+**1. Which reading does our DESC state? The bare one.** Spec §9.2 defines Fib(X) by CF-L alone, with three clauses:
+- (CF-1): ℓ^♮ is left adjoint to [⟦D¹⟧, E]^♮ → (p ↓ X)^♮, with invertible unit and `inv` counit;
+- (CF-hom): fibred homs over arbitrary generalised elements T are cartesian fibrations, recursively;
+- (CF-wh): whiskering preserves the distinguished cells.
+
+DESC₀, DESC_{k+1} and DESC-univ quantify over every object of Fib. No clause asks that a marked cell of a total space have a marked base part and a marked fibre part. Marks enter CF-L only through the ♮ cotensor and comma, and through the counit being `inv`. So the fibre-part convention is a strengthening that the kernel does not state. These consequences follow:
+- The one-sided-tensor examples do not bind our kernel. Under the bare reading they show independence of (DET_d) from items 1–6 only. They are not models of the kernel's DESC, because their item 7 holds only for a designated class.
+- The weights theorem and the gluing lemma apply to our kernel as stated. The low-cut reduction does too, given the indexed-edge reading of item 6. That reading is LOC with its object-indexed product pushout, spec §9.7.
+- No structure yet refutes derivability of the cores under the kernel's own DESC. No structure refutes (DET_d) there either.
+
+**2. In-house attempt at a general bare-reading derivation [argument level, not checked].**
+
+*Density cannot be the route.* The r2 response sketches M_{≥1} as interpreting items 1–7 under the bare recursive comma criterion. In M_{≥1}, density fails at (BʳN)^♯. A wide sub-object of (BʳN)^♯ with only the invertible cells marked receives every globe. So "a mono receiving all globes is a fibration" is false in general, and the gluing lemma must be fed shapes that are not globes. That is exactly what (DET_d)'s tensor-shaped tests A_d ⊗ D^d and E_j supply.
+
+*Where the general argument stops (low cut d).*
+1. Take a passing h : W → Y and a candidate mono C → Y receiving the low-admissible evaluation. Pull back to P = W ×_Y C. Then P → W receives the globe evaluation of W.
+2. By the gluing lemma it is enough to show that P → W satisfies CF-L.
+3. CF-1, and the hom levels j < d, go through for every candidate. A pseudo family of arrows (T × I → W, T arbitrary) has pointwise-invertible image in Y. LOC's product pushout makes the family constant up to equivalence, so it lifts.
+4. Everything therefore rests on level d. There, P_d → W_d must be an equivalence for lax families T ⊗ D^d over arbitrary T.
+5. Take C = P_S(Y) and a groupoidal parameter K. In that case level d holds:
+   - the family is K × D^d;
+   - each globe passes, since the principal cell is invertible and the faces lie in P_S;
+   - the K-family is classified by the groupoidal index of admissible globes;
+   - colimits of globes are stable under K × –, by DESC-univ.
+6. The tensors Dᵐ ⊗ D^d that occur are finite colimits of globes, by the Gray tensor of contexts (ch. 5). So the globes of W_d lift as well.
+7. For non-groupoidal T the level-d comparison is again a mono whose CF-1 involves non-invertible (d+1)-cells. Step 3 does not apply to those, and the argument regresses without a well-founded measure.
+
+The single missing step under the bare reading is therefore *uniform boundary lifting* for lax families. For the finite term of the gluing note §3 this is the soundness question, in another form. The high cuts have no corresponding reduction. The lattice-class theorem is all there is.
+
+**Effect on §1.13.** The judgement stands: S_inv stays, and (DET_d) is not adopted as a primitive. One of the costs listed there, (A2), is gone. The others are unchanged: a density-type extensionality principle, heavy infrastructure, and a new rule shape. What changed is the outlook for derivability. Under the kernel's reading, every known obstruction has gone away, and in the one class where the question has been settled, the answer is positive.
+
+**3. Round 4: yes, one prompt.** The test of standard 11 is whether the line is advancing one example at a time. It is not:
+- round 1 gave model classes;
+- round 2 gave M_{≥1} and the detection route;
+- round 3 gave class-level theorems, a general lemma, and the separation of the two readings.
+
+The one question whose answer changes the kernel is now sharper. Under the bare comma criterion, which is the kernel's DESC, do both families have terms with provable lifting rules? A positive answer makes SUB redundant for the cut profiles. A negative answer needs a countermodel outside the lattice class. Q2 and Q3 of round 3 are folded in: (DET_d) is named as a route, and the relative necessity criterion is listed as known. The fallback is the low-cut soundness step. The prompt states the bare criterion in full (CF-1, CF-hom over arbitrary T, CF-wh), collapse inside item 6, and the groupoid-point reading of item 4 (F1, F2). It is `conjectures/outbox/invertibility-cores-definability-r4.md`. It is ready once a second reader has run the collapse test (README).
 
 ## 2. The former SUB
 

@@ -99,6 +99,7 @@ What each question asked and what the answer showed is in `conjectures/README.md
   - `conjectures/answered/free-model-invertibility-r4-2026-12-14.md`
   - `conjectures/answered/free-model-invertibility-r5-2026-12-14.md`
   - `conjectures/answered/invertibility-in-directed-interchange-r2-2026-11-25.md`
+  - `conjectures/answered/lax-cotensor-pushouts-prompt-2026-12-22.md`
   - `conjectures/answered/lax-interchange-construction-or-impossibility-2026-11-19.md`
   - `conjectures/answered/lax-interchange-every-dimension-r10-2026-11-20.md`
   - `conjectures/answered/lax-interchange-every-dimension-r2-2026-11-19.md`

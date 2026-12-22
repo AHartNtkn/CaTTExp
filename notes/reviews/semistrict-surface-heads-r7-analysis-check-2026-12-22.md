@@ -1,6 +1,6 @@
 # Independent check of the response to semistrict-surface-heads-r7
 
-*Thread "Update the kernel sheet", 2026-12-22, ledger S66(c). Subject: `conjectures/outbox/semistrict-surface-heads-r7-analysis.md` (commit 100d94fc), with `semistrict-surface-heads-r7.ktt` and `semistrict-surface-heads-r7-check.py`. Checked against the prompt, `spec/03-invertibility-markings.md` §§3.7 and 3.9, and `notes/mark-schemes.md` §§2, 9.1, 9.5 and 9.6. Argument level, except the two files, which were run.*
+*Thread "Update the kernel sheet", 2026-12-22, ledger S66(c). Subject: `conjectures/answered/semistrict-surface-heads-r7-analysis-2026-12-22.md` (commit 100d94fc), with `semistrict-surface-heads-r7.ktt` and `semistrict-surface-heads-r7-check.py`. Checked against the prompt, `spec/03-invertibility-markings.md` §§3.7 and 3.9, and `notes/mark-schemes.md` §§2, 9.1, 9.5 and 9.6. Argument level, except the two files, which were run.*
 
 **Verdict: CORRECT.** Q1 of r7 is false as posed, at dimension 1, and so is its AU variant. The separation argument has one small gap in how it treats evidence, and it is repaired in §3. **The kernel is not affected.** The failure is a property of the surface relation ≈, which is a congruence for evidence. It comes from user schemes only: none of the built-in marks or formers of §2 is shown to fail.
 

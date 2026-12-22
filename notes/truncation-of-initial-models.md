@@ -79,7 +79,7 @@ For ℤ this gives k = 1 and S = ⊤, so ℤ ≃ F_1. A mixed signature such as 
 
 **(d) Marks on free sorts.** Let Δ° be Δ without the object marks on free sorts.
 - For ⋆^{≤m} with m > n, and for `grpd_k` with k > n, μΔ° has the mark already, by §3 and (T-cum) or the entailment.
-- For `grpd_k` with k ≤ n, everything the sort depends on carries `grpd_k`, so (O-init-g) gives it to μΔ°_i. For `linv_p` the same retract argument applies with SUB's p-low core Sub X. After distributing, SUB-uni is used on each summand A_j × (Sub X)^{k_j}, not on the coproduct. So only cells ⊤ → A_j × (Sub X)^{k_j} occur, and (SUB-mark) covers them.
+- For `grpd_k` with k ≤ n, everything the sort depends on carries `grpd_k`, so (O-init-g) gives it to μΔ°_i. For `linv_p` the same retract argument applies with SUB's p-low core Sub X. After distributing, SUB-uni is used on each summand A_j × (Sub X)^{k_j}, not on the coproduct. So only cells ⊤ → A_j × (Sub X)^{k_j} occur, and (SUB-mark) covers them. *Without SUB's low cores:* the `linv_p` datum through V_d is computed by Lemma V of `groupoid-core.md` §1.30 (argued, unchecked), by Lemma F's bounded recursion on [⟦Dᵈ⟧, μΔ°].
 
 In each case μΔ° is a model of Δ. The mark's datum is a property, so model maps preserve it, and μΔ° is the initial model of Δ. The condition cannot be omitted: without it μΔ is a localisation (`t-init-inv-operations.md` §5).
 

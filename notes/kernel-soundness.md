@@ -30,7 +30,7 @@ Against `kernel-summary.md`. "Owner" is the ledger thread that owns the row's op
 | 11 | INIT (derived from BREP, B.1) | initial models for limit-preserving accessible targets | **[cited]** Adámek–Rosický; Kerodon 9.4.9, 9.5.1–2; spec §9.3 | this thread (row DESC/INIT) |
 | 12 | DESC₀, DESC_{k+1} (cocartesian θ), DESC-univ, DESC-tr (on all maps); heads glue, gp, DESC_k fillers (§7) | gluing of GH cocartesian fibrations over oriented colimits | see §2 below | this thread |
 | 13 | CF-L's marked clause (ε^♮ inv) | the counit of the marked adjunction is invertible | **[argument]** Theorem M part 4 relative to row 12 | — |
-| 14 | Multimap judgment, planar substitution, GB-cut/dcut (§8) | lax multimaps (Gray tensor of inputs) | **[open]**: C′ does not cover the judgment (S40) | S40: **unowned** |
+| 14 | Multimap judgment, planar substitution, GB-cut/dcut (§8) | lax multimaps (Gray tensor of inputs) | **[argument, S1′ only]**: interpretation clauses in `chapter8-brep.md` §3.6 (⟨S⟩ as the left-bracketed Gray tensor, multimaps as cells of 𝒱(⊗S, T), GB-cut/dcut derived by Lemma R); ccoh's C′ (a)(b) in `residuals-unary.md` §10 except multi-slot (P2) outputs. Under S1, a strict rectification is needed | "Settle chapter 8's multimap judgment" (S40) |
 | 15 | Chapter 8's inv clauses A1, C1′, (a′); gap marks (§8) | I → ⊤, A ⊗ W → A × W localisation, κ_n | A1, (a′): **[argument]** Theorem M §4; C1′: **[paper]** (Campion cube density, spec §8 Semantics); gap marks wait on S40 | S40 |
 | 16 | Sealed definitions (§5) | interpretation of the body | eliminable by unfolding (S76, Agda given mark stability) | S76: "Build one integrated Agda kernel" |
 
@@ -82,14 +82,14 @@ C5⁺: for every pasting context Θ, every cell of ⟦Θ⟧ in the whole kernel 
 
 | Item | Owner |
 |---|---|
-| §3.1: C″, generic-point interpretation for binders (the main gap) | this thread |
-| §2.1 (i)–(ii), §2.2 (i)–(ii): DESC and INIT routine transfers | this thread |
+| §3.1: C″, generic-point interpretation for binders (written out §6; needs check) | this thread |
+| §2.1 (i)–(ii), §2.2 (i)–(ii): DESC and INIT routine transfers (written out §8–§9; need check) | this thread |
 | Row 8: BREP for general Φ and (C1)–(C4), semantically | this thread (semantics); "Encode BREP at general diagrams" (syntax) |
 | Row 6: trunc n as a datum, written out | this thread |
-| Row 14/15: the multimap judgment under C′, gap marks | S40, **unowned**; flagged to the coordinator |
+| Row 14/15: the multimap judgment under C′ (S1′ done at argument level; multi-slot (P2) outputs and S1 rectification open), gap marks | "Settle chapter 8's multimap judgment" (S40) |
 | Row 5: grpd/linv data | "Derive groupoid marks from the core" (S78) |
 | Row 16: sealed definitions | "Build one integrated Agda kernel" (S76) |
-| C5⁺ | this thread, after §3 |
+| C5⁺ (re-run §10; conditional on Theorem K) | this thread |
 
 ## 6. C″ written out (sketch, 2026-12-22)
 
@@ -112,9 +112,11 @@ C5⁺: for every pasting context Θ, every cell of ⟦Θ⟧ in the whole kernel 
 
 **Head-by-head contractibility (step 1), first pass.**
 - coh: S_L's structure, no choice.
-- Inv projections t⁻ˡ, t⁻ʳ, λ, ρ: the space of inverse data of an equivalence is contractible.
+- Inv projections t⁻ˡ, t⁻ʳ, λ, ρ: **contractible only as a package** (correction from the marks thread, 2026-12-22). With the inverse fixed, the λ cells form an Aut(1)-torsor. Only the whole DES tower is contractible (Map(ℰⁿ, B) ≃ Map(Dⁿ⁻¹, B) on the invertible components, `marks-soundness.md` §2 F1). So the section is chosen once for the whole package, and every projection is read off it. Choosing λ or β separately breaks the induction.
 - trinit_Δ, trpd_{Γ′} (T-init, O-pd witnesses): witnesses of truncatedness, i.e. a filler of a parallel pair in a truncated object. The space of such fillers is contractible precisely because of truncatedness.
 - colim, cocone components, couni: universal, so contractible.
+- LIFT with its β (and likewise every head with β/η witnesses): contractible as the pair (lift, β), not β alone. Chosen jointly, as above.
+- **Rule for step 1.** Group the heads into *packages*: a universal datum together with all its witness cells. Choose one section per package. Point-space precision for the core is `marks-soundness.md` §10.5 Lemma R1. There, P(Γ) is built as iterated Kan fibres of Map^r(F Dₙ, Y) → Map^r(F ∂Dₙ, Y), Sol → P(Δ_h) is a trivial fibration, and fillers are vertex values of its sections. Step 5 extends this from the core to Fun(Free_∞(Γ), 𝒱), the non-invertible action that binders need. R1 does not cover that part.
 - glue^μ, gp^μ, CF-L structure, DESC_k fillers: equivalences of fibration categories (§2.1), so contractible.
 - BREP's comparison cells (β, η, cone): universal, so contractible.
 - **Sealed definitions:** no choice, interpreted by their body.
@@ -124,3 +126,46 @@ So every current head has contractible fillers. *Owed:* the same check for chapt
 
 - **No recursion through BREP at a higher rank in (C1)–(C4).** In `Binder/BrepCoh`, (C1)–(C3) are cells whose arguments are already-formed terms (W, c, g, h, σ, τ and their morphisms), and whose types use only Λ, β, η and the cone at the same Δ and Φ, plus coherences. No ⊗ occurs. (C4) is not encoded. It is the same clauses with W ⊗ Dᵏ in place of W (`binder-representability.md` §B.1 step 5), where W lies over Γ alone and Δ and Φ are unchanged. So §3's dependency order holds.
 - **The source forms.** These are sorts X_i, Δ-free types, and (through the SrcO oracle, S77) limits, lists and cotensors or residuals built from sorts. Every one is covariant by construction, and no accessibility rank is fixed. Each of these source forms is accessible in 𝒱: finite limits, cotensors by fixed objects, and lists, which are a countable coproduct of finite products. So §2.2 (ii) holds for the encoded source class, with every source ℵ₁-accessible.
+
+## 8. DESC: the two transfers (§2.1 (i)–(ii), 2026-12-22)
+
+**(i) Points over Desc^μ are the 𝒱-descent data.** Desc^μ(Γ; γ) is a *context*, not an object: the kernel never forms Fib(S) as an object of 𝒱, so no size question arises. Its entries are finitely many per generator of Γ: the cylinder entries of Γ ⊗ D¹ with end γ, the CF-L structure of each p_x (CF-1, the CF-hom tower, CF-wh), and the `inv` marks on the comparisons over marked arrows. By C″ (§6, step 5) and context extension as pullback, a point of Desc^μ(Γ; γ) in X is an iterated pullback in 𝒱, one stage per entry. This is the cell-attachment formula of B17 (`limits-free-soundness.md` §4) with the Gray cylinder Γ ⊗ D¹ in place of the cone shape. B17's inputs 3–4 (Gray templates present Campion's tensor; cylinder lifts are the ∞-cylinders) are exactly what is needed, since the cylinder entries are those templates. So the points are diagrams Γ ⊗ D¹ → 𝒱 with end γ, Gepner–Heine cocartesian structure on each transversal map (CF-L ⇔ GH, row 13), and invertible marked comparisons by Theorem M. That is GH's partially lax descent datum (Def. 3.3.6), and its k-cells are the k-cells of the same pullback at level k, i.e. Gray cylinders, matching spec §9.2's reading. **[argument, from B17 and row 13]**
+
+**(ii) The DESC_{k+1} fillers on the CF-hom data are the mates.** A k-cell of Fib(S) is read componentwise (spec §9.2): a map of total spaces, its CF-1 component and its CF-hom components. For cocartesian θ the components are GH cocartesian functors. GH's cocartesian functors preserve cocartesian lifts up to contractible choice, and the CF-hom tower is determined by the lifts (the fibred hom over a base arrow f is the hom out of the chosen lift of f). So the CF-hom component of the glued map is forced by its total-space component, as the mate of the lift comparison, and it is invertible since θ is cocartesian. The filler chosen in C″ step 1 (the inverse of the R_μ equivalence) therefore has these components automatically. **[argument]**
+
+**Row 12 status:** sound at argument level, from cited and verified sources. Remaining: the independent check.
+
+## 9. INIT: the two transfers (§2.2 (i)–(ii), 2026-12-22)
+
+**(ii) first: positivity implies the semantic hypotheses.** With C″, every open kernel term in a sort variable X is an (∞,ω)-functor 𝒱 → 𝒱 over its parameters.
+- *Targets* are built from X, ⊤, Hom between sorts, cotensors by X-free objects and finite limits. Each preserves limits, since limits commute with limits and Hom, cotensors and finite limits are themselves limits. Each is ℵ₀-accessible on objects, and κ-accessible at every hom level for κ = ℵ₁.
+- *Sources* are the encoded forms of §7: sorts, X-free types, finite limits, lists and cotensors or residuals of sorts. All are covariant by construction and ℵ₁-accessible (lists are a countable coproduct of finite products).
+- 𝒱 = ∞Cat^coind is presentable: it is an accessible localisation of the inductive (∞,ω)-categories, which is presentable (Goldthorpe, arXiv:2307.00442; Loubaton's (∞,ω)-categories, arXiv:2307.11931). **[cited; to confirm the exact statement]**
+Then Mod(Δ) is a limit of accessible ∞-categories along accessible functors (one inserter and one equifier per operation and law, exactly as in the 1-categorical construction), so it is accessible (Lurie HTT 5.4.6.6). The forgetful functor to 𝒱^{sorts} creates limits, because targets preserve them. So Mod(Δ) is presentable and has an initial object (Adámek–Rosický 2.48 in its ∞-form, HTT 5.5.2.4 and 5.5.1.1). **[argument from citations]**
+
+**(i) Initiality in the lax hom at every level.** Let I be initial in the underlying ∞-category of Mod(Δ) and M a model. Show by coinduction that the hom (∞,ω)-category Mod(Δ)(I, M) is contractible.
+- *Objects.* Model maps I → M form a contractible space (initiality at level 0).
+- *Homs.* For h, h' : I → M, the cells h ⇒ h' are model maps I → M_{h,h'}. Here M_{h,h'} is the comma model (h, h')*[D¹, M] with [D¹, M] the lax cotensor (`marked-init.md`, Theorem L, comma argument). [D¹, M] is a model because positive targets commute with the lax cotensor, a weighted limit. Sources only need a comparison S([D¹, M]) → [D¹, S(M)], which every (∞,ω)-functor has by acting on cells. That is why C″ (terms are functors, not functions on points) is needed here. M_{h,h'} is a pullback of models along model maps, hence a model.
+- So Mod(Δ)(I, M)(h, h') ≃ Mod(Δ)(I, M_{h,h'}), which is again a hom out of I. The coinductive hypothesis applies, and contractibility holds at every level, in the coinductive sense of ∞Cat^coind.
+Cells declared *in* Δ may be non-invertible. They live in the models, not in Mod(Δ)'s homs, so they do not affect the argument. **[argument]**
+
+**Row 11 status:** sound at argument level, given C″ and the presentability citation. Remaining: confirm the citation for ∞Cat^coind, and the independent check.
+
+## 10. C5⁺ re-run (2026-12-22)
+
+**Claim.** Assume Theorem K: every rule of the kernel summary is interpreted in X = S_L(∞Cat^coind) with ⟦Θ⟧ := Free_∞(Θ), by C″. Then for every pasting context Θ, every cell of ⟦Θ⟧ derivable in the whole kernel is, up to an invertible cell, the image of an L-term over Θ. In fact it is the image of a CaTT term.
+
+*Proof.* Proposition C5w's proof (§3.4 and §10.2 of `limits-free-soundness.md`) uses only three things. The first is an interpretation of the derivation in X, and Theorem K gives it for the whole kernel, whatever formers the derivation uses (lim, BREP, DESC, multimaps). The second is ⟦t[η_Θ]⟧ = ẽ(t). Under C″ the coherence fragment is interpreted by S_L's own structure at the generic point, so §10.2's identification holds verbatim. The third is ẽ ∈ W, by (U) and two-out-of-three, and it does not depend on the kernel. Essential surjectivity of ẽ, on 0-cells and then on every hom at prescribed endpoints, gives a CaTT term over Θ whose image is equivalent to the given cell. Under L, CaTT terms are L-terms by restriction along t : 𝕋_L → 𝕋 (r5), so the conclusion holds for L-terms. The non-collapse half is Prop. 5L in 𝔖 (unchanged). ∎
+
+**Status.** [argument], conditional on Theorem K, i.e. on the rows still open in §5. No new hypothesis: C5⁺ adds nothing to E11 beyond Theorem K itself. Spec §8.5's "relative to C5⁺" can therefore read "relative to E11".
+
+## 11. Theorem K: what remains (2026-12-22)
+
+Every row now has an argument-level entry or a named owner. The hypotheses of Theorem K, all owned:
+1. C″ (§6), including step 5: S_L(Y) gives X(Γ) as an (∞,ω)-category, not only a set of points (this thread; check requested).
+2. FULL and SUB as sections: `marks-soundness.md` §10 ((M3) in families, admissibility is replete; FULL's set S uses R1). Row 5, grpd/linv data (S78 thread). Row 6, trunc n as a datum (this thread; trunc n is a T-init witness, contractible fillers by §6's head list).
+3. Row 8, BREP for general Φ semantically (this thread). Syntax: "Encode BREP at general diagrams" (confirmed dependency order, §7).
+4. Row 14, multimap judgment: S1′ at argument level; multi-slot (P2) outputs and the S1 rectification are open (S40 thread).
+5. Row 16, sealed definitions (S76 thread).
+6. The presentability citation for ∞Cat^coind (§9).
+7. Independent checks of §§1–3 (in progress), §6, §8–§10.

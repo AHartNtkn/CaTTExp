@@ -245,9 +245,9 @@ evaluated checks (`vm_compute`), which the build reruns.
 |---|---|
 | `Glue.v` | discs, composites of two discs glued along a k-cell (`comp`), the whiskers `rw`, `lw` and their types |
 | `Cylinder.v` | selections, cylinder data, the source actions, `cyl` (t↑), the ends `a_end`, `b_end`, `cyl_ty`, the cylinder context `cyl_ctx Kf Q Y` and the generic datum `gen Y` |
-| `DimOne.v` | the filler family `k1` for coherences of dimension 1: the ladder over a chain, with `fill` between 1-cells of equal path |
+| `DimOne.v` | the filler family `k1` for coherences of dimension 1: the ladder over a chain, with `fill` between 1-cells of equal path. Its typing is checked by evaluation on the lengths below, not proved |
 | `GlueTest.v` | composites under the CaTT and Gray side conditions; Q↑Y well formed on discs |
-| `DimOneTest.v` | `k1` accepted with type exactly `cyl_ty` on chains of length ≤ 3 (CaTT) and ≤ 2 (Gray) for every up-closed selection, and t↑ typed for composites in a chain |
+| `DimOneTest.v` | by evaluation only: `k1` accepted with type exactly `cyl_ty` on chains of length ≤ 3 (CaTT) and ≤ 2 (Gray) for every up-closed selection, and t↑ typed for composites in a chain |
 
 
 `StrictCell.v` defines cells and transport along chain maps.

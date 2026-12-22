@@ -19,7 +19,11 @@ Import ListNotations.
 
    [fill u v] is the coherence between two 1-cells with the same path, over the
    chain of that path; [;] is vertical composition. No search: everything is
-   computed from the shape. *)
+   computed from the shape.
+
+   Typing is NOT proved here. Naturality/DimOneTest.v checks by evaluation that
+   the checker accepts k1 with type exactly cyl_ty on chains of length ≤ 3 (CaTT
+   side) and ≤ 2 (Gray side), for every up-closed nonempty selection. *)
 Section DimOne.
 Context {K : Type}.
 

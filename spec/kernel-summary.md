@@ -104,7 +104,7 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 (GRPD-intro-rel) Γ, X : ⋆, α a generic level-k cell of 𝒦(X, S), β : (fp ⇒ gp)^{inv}, γ : (α ▹ p ⇛ β)^{inv} ⊢ inverse data for α
                  ⟹  p : S → T grpd_k (relatively)
 ```
-- (LIFT-inv) covers four kinds of lift: BREP's Λ on cells (where it is called (LAM-inv)), FULL's ᾱ (where it is called (FULL-inv)), SUB's β̄ and ē, and the fillers of (DESC_{k+1}). If θ is a tuple of components, θ `inv` means that every component is `inv`.
+- (LIFT-inv) covers six kinds of lift: BREP's Λ on cells (where it is called (LAM-inv)), FULL's ᾱ (where it is called (FULL-inv)), SUB's β̄ and ē, the fillers of (DESC_{k+1}), and the lifts of (G-abs) and (tr-lift) at k ≥ 1. If θ is a tuple of components, θ `inv` means that every component is `inv`.
 - Every comparison cell of a former is `inv`.
 
 **Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for an object mark, where the evidence is the mark's datum, and for a declared scheme. It is checked structurally.
@@ -152,7 +152,7 @@ A former's universal property says that a restriction R : X → Y is an equivale
 | tr | R_{s,T} of (tr-lift) (§7) | all | the fillers of (tr-lift) | the same |
 | DESC | R_μ (§7) | all; k ≥ 1 with μ partial: θ cocartesian | glue(e) with gp(e), and its comparison | v, and its comparison |
 
-At BREP, FULL, SUB and DESC, for k ≥ 1, the lift of an `inv` θ is `inv`, by (LIFT-inv) (§4). A lift has the direction of θ, so no reverse of a lax cell arises. Uniqueness and η are derived: two objects of X with the same image are joined by the lift, at k = 1, of the `inv` cell between their images. The formers below give the objects, their legs and the marks, and the exact form of each row.
+At every row, for k ≥ 1, the lift of an `inv` θ is `inv`, by (LIFT-inv) (§4). A lift has the direction of θ, so no reverse of a lax cell arises. Uniqueness and η are derived: two objects of X with the same image are joined by the lift, at k = 1, of the `inv` cell between their images. The formers below give the objects, their legs and the marks, and the exact form of each row.
 
 ### Positive contexts
 

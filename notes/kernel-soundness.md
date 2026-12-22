@@ -1589,6 +1589,8 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 
 **Difference from the clock.** For (INV-clock), Part II §3 had to show that the new cancellation cells built by the clock also project to equivalences, via the strengthening in the base. Here the certificate marks every entry, so that step is immediate.
 
+**Scope (2026-12-22, `reviews/cyl-ind-attack-2026-12-22.md` §2).** The clock is not covered here but in Part II §3. If (CYL-ind) is added, projections πᵢ at ind evidence of a proof-relevant scheme need a line of their own. The review sketches it.
+
 **Inputs.** (i) For entailment certificates, closure of the certificate under the tower's entries, as in step 1. It holds by the certificate grammar, with syntactic membership. (ii) For fixE, the scheme's substitution clause, so that each projection is natural in the scheme's parameters and the unfolded terms live over one context. It holds: (fixE F ok j σ)[τ] = fixE F ok j (σ[τ]). (iii) Projections of a certificate are the recipe's cells (spec §3.9, (S-proj)). As separate heads they would have no displayed value for a proof-relevant scheme.
 
 **Status:** written and checked. Projections at (S-conj) evidence of a proof-relevant scheme are covered by `mark-schemes.md` §9.6 (argued, unchecked). If (i) fails for some certificate form, that form's conclusions get the Inv-tower reading instead, relative to the syntactic certificate as for the clock. The proof above still applies, provided its step 1 is replaced by Part II §3's strengthening.
@@ -2218,15 +2220,18 @@ The defect, found while encoding DESC in Rocq: Fib(X) was an infinite context, b
   - (e) G sends cocart evidence to fibrations, because the projections are interpreted.
   No row changes its argument.
 - *`cc` and `dist`* are properties. They are transported cellwise as `ps` is (§39.4 table), and their recursion runs through the cocart evidence.
-- *FULL-mark and unfolding* are unaffected: cocart evidence is unique up to contractible choice, and unfolding treats it like any scheme evidence.
+- *FULL-mark and unfolding* are unaffected. Unfolding treats cocart evidence like any scheme evidence, and FULL does not take proof-relevant schemes (F4). Mark transfer (d) for cocart rests on (S-conj) for former schemes, which needs the formers' action on `inv` cells, (Core) (F7).
+- *Check:* `reviews/fib-finite-form-check-2026-12-22.md` passes with F1–F9, all applied here and in spec §§3.9, 9.2 and 9.4, except the owed parts of F3 (the certificate theory for former templates, and the closure of grpd_1 under the comma and the cotensor) and F6 (pinning the mate citation).
 
-**Truncated objects.** For E and X `trunc n`, the hom maps above level n + 1 are maps between groupoids. They are covered by the groupoid certificate, so only finitely many levels carry content.
+**Truncated objects.** *Withdrawn* (F5): Hom_E(x, y) is a hom of [⟦D¹⟧, E], which is not a groupoid, so the hom maps above level n + 1 are not maps between groupoids. A fibrewise version is not needed, because the mark is already one finite premise.
 
 **Open.** An independent check, by "Review the Rocq port". Also: whether (S-∀-nat) is needed for `cc` and `dist`, which have ∀-clauses over generic `dist` cells. They are properties, so nat is trivial there.
 
 ## 46. Tower-sourced `inv` in C: a counterexample to (S-conj), the rules it reaches, and the gluing case for (CYL-ind) [in-house, 2026-12-22, argument level, unchecked]
 
 Asked by the recheck of (CYL-ind) (`reviews/cyl-ind-recheck-2026-12-22.md` §3) and by the coordinator. Ledger E30.
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-46-check-2026-12-22.md`); corrections not yet applied.** §46.1 is correct. §46.2: every former that takes an `inv`-marked entry (INIT, BREP, FULL-uni, SUB-uni, marked limits and colimits) belongs in row (II), and (GB-cut) in row (I). What C models is the kernel without the tower sources. §46.3 holds with three repairs: the comparisons read as a primitive path, a comparison at every user scheme, and a row for ind under a binder.
 
 ### 46.1 (S-conj) is unsound in C at tower evidence
 
@@ -2290,3 +2295,18 @@ Gl is the pseudo comma 𝒱 ↓ 𝓛N, with 𝒱 = C (§23), read with the marke
 I found no case where the ind case fails and (S-conj)'s case holds: (S-conj) is the instance A := the evidence of P, by the same four steps. **The decision of `s-forall-nat-draft.md` §5 stands.**
 
 *Status.* Argument level, unchecked. It rests on §39.6 (checked), on Part I's marked realization, and on the criterion of §44.3.
+
+### 46.4 Naturality on invertible changes: BREP with an open body, and ∀-clauses [in-house, 2026-12-22, argument level, unchecked]
+
+This is what step 3 of §46.3 uses, namely (Core) at the two cases the coordinator named and at the residue of the second reading (`reviews/cyl-ind-check-2026-12-22.md` §11 item 2).
+
+- **BREP with an open body.** Let c be the body over Γ, Δ, and let d be an invertible change of Γ's parameters, whose cells may be tower-sourced in the gluing.
+  - By the induction hypothesis of (Core), ⟦c⟧ is natural on cores along d: it is a section of the body family over the glued E_δ.
+  - Λ_Δ c is the solution of the problem "a model map out of μΔ whose cone is ⟦c⟧", and that solution is unique up to contractible choice (§9 (i), BREP-cone).
+  - A family of problems over E_δ, each with a contractible space of solutions, has a section, unique up to contractible choice. So Λ_Δ c moves along d, and its value at the centre is the given one.
+  - The coherence of the moved cone with BREP-β is the same uniqueness one level up. Theorem R supplies it, and Theorem R is a sketch, checked twice (§21). So this case has that status.
+  - Tower-sourced d adds nothing: in Gl, d is an equivalence (§46.3 step 1), and the argument uses only that.
+- **∀-clauses.** A neutral ∀-instance inst(e, δ) in A is interpreted by the natural section φ (`mark-schemes.md` Theorem 9.5′ items 3′ and 8a). So it is natural on cores by the reading itself, and no further argument is needed. A computed instance is natural by its recipe, with can joining the two (item 9). Parameter-free mark clauses, such as cocart's, are single instances, where natural and product readings agree.
+- **Residue of the second reading.** The second reading reduced the gluing step to "A's transport is given by a term over Γ, E_δ". What was left were neutral ∀-instances and formers whose action term is not written. Semantically, neutral ∀-instances are the previous bullet. A former whose action term is not written is covered by (Core) through its interpretation, (a) or (b) of §44.3. That is what soundness needs. The syntactic action term is Lemma 2's output and is not used by the soundness proof.
+
+*Open:* Theorem R's status (sketch) bounds the BREP case. Everything else here rests on checked rows.

@@ -349,6 +349,7 @@ Here cᵢ ranges over the cells of the instantiated clause type, and ⟦Π⟧(x)
    - The final coalgebra gives the unique coalgebra map R ⊔ Tow → Tow that is the identity on Tow. It sends each instance to a tower. This is the greatest-postfixed-point argument (BM 2406.12127 §3.4) in coalgebraic form.
    - An entailment certificate P ⊑ Q is the same construction with R := {(Q, x) : x has a P-tower}.
    - (S-coh′) is the special case where 𝒮 is the coherence-case cohs of passing schemes, and the recipes are step 2 of its proof.
+6a. **Primitive heads and former schemes** (F1, F9). A primitive evidence head (DESC₀, (LOC-fib), DESC^−, DJ-cocart_L) is interpreted by the tower that its rule's row constructs (`kernel-soundness.md` §45), and (S-proj) on it by that tower's components. *Former schemes:* the index is 𝒩 × Map, and a clause's position object is the model's hom between the interpreted former objects. Formers are interpreted functorially, so the clause functor is polynomial, and the final coalgebra, Lambek and reindexing carry over.
 7. **Decidability is not used.** The interpretation needs only that evidence terms are finite and well typed. That is what the checker decides. ∎
 
 **What this does and does not cover.**

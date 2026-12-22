@@ -872,6 +872,9 @@ impl KExport {
                 let s = self.sub(ck, cx, &args, sh, loc)?;
                 Ok(Self::bnd(if inv { "kConeI" } else { "kCone" }, &theta, 0, &tel, &s))
             }
+            // uniby/epsby carry their evidence in the slot; exporting them
+            // without it would drop a premise (review of PR 1772)
+            Tm::Cm(Cmp::Uni | Cmp::Eps(_), _, Some(_)) => Err("evidence (S85: no evidence layer in CaTTExp.Kernel yet)".into()),
             Tm::Cm(k, a, _) => self.cm_tm(ck, cx, t, k, &a),
             Tm::MM(k, a) => match k {
                 Mm::Glue | Mm::Gp | Mm::Gin(_) | Mm::Gsq(_) => {

@@ -101,6 +101,8 @@ Kernel/SubExamples.v
 Kernel/Embed.v
 Kernel/Names.v
 Kernel/Library.v
+Kernel/Transparent.v
+Kernel/TransparentExamples.v
 DagOperations.v
 Kernel/Shared.v
 Kernel/SharedExamples.v

@@ -91,3 +91,18 @@ In the prompt: §3's naturality is derived; the coherence of the legs is stated 
 In the spec: §9.3 and the kernel summary, (C1) derived, and the compatibility of (C2) with (C3) said explicitly. Ledger S83.
 
 The question after these edits is not answered by any of the attempts above. It is the question intended: 𝒦 with no free comparison, and in general signatures with coherent actions.
+
+## 7. Re-test of the reworked lead question (PR 1707)
+
+The author made Q1 the theorem for "lifting-presented" signatures, with 𝒦 as Q2. By argument. **No cheap counterexample found**, and three defects of statement, now edited:
+
+1. *𝒦 did not satisfy (a).* It said that every comparison is the comparison of a lifting rule. The (cone) cells and the half-adjoint data are not. (a) now allows further `inv` cells, and (b) asks that they be unique.
+2. *(b) named "the intended semantics"*, which a general signature does not have. It is now a condition inside T: two families of terms that satisfy the rule on the same inputs are joined by derivable cells. This is also the stronger condition that `../chosen-cells.md` §1 finds necessary: Λ's naturality passed the semantic one.
+3. *"Each property is needed"* was shown only for (e). Item 4 also breaks (a) as it was worded, since its actions are heads, and item 9 also breaks (e). The remark now says what each item breaks.
+
+The (cone) clause now matches the spec as repaired in `../chosen-cells.md` §3.1–3.2.
+
+Attempts on the new Q1:
+- *Lifts without the next dimension.* A lift ᾱ with a comparison and no lift one dimension up could be twisted by an automorphism that R kills. This breaks (b).
+- *A mark rule that matches a pattern which inserted comparisons destroy*, with no FULL in the signature to turn evidence into a mark. The action joins the cell to one that has the mark, and its conjugate by `inv` cells is `inv` by the coherence clause. So a literally marked cell is available.
+- *Introductions of one type at two ≈-related inputs.* The action joins them, coherently.

@@ -1590,7 +1590,7 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 
 **Inputs.** (i) For entailment certificates, closure of the certificate under the tower's entries, as in step 1. It holds by the certificate grammar, with syntactic membership. (ii) For fixE, the scheme's substitution clause, so that each projection is natural in the scheme's parameters and the unfolded terms live over one context. It holds: (fixE F ok j σ)[τ] = fixE F ok j (σ[τ]). (iii) Projections of a certificate are the recipe's cells (spec §3.9, (S-proj)). As separate heads they would have no displayed value for a proof-relevant scheme.
 
-**Status:** written and checked. Not covered: projections at (S-conj) evidence of a proof-relevant scheme (check §2, owner there). If (i) fails for some certificate form, that form's conclusions get the Inv-tower reading instead, relative to the syntactic certificate as for the clock. The proof above still applies, provided its step 1 is replaced by Part II §3's strengthening.
+**Status:** written and checked. Projections at (S-conj) evidence of a proof-relevant scheme are covered by `mark-schemes.md` §9.6 (argued, unchecked). If (i) fails for some certificate form, that form's conclusions get the Inv-tower reading instead, relative to the syntactic certificate as for the clock. The proof above still applies, provided its step 1 is replaced by Part II §3's strengthening.
 
 ### 39.7 (c′) for (O-pd) and (T-init) [in-house attempt, 2026-12-22]
 

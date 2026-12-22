@@ -6,7 +6,8 @@
 - (a) try to derive a point of ∅, a filler between arbitrary parallel cells, and `inv` on an arbitrary cell;
 - (b) compute one object from two presentations and compare the data;
 - (c) run unmarked, marked and mixed cells in dimensions 1, 2 and 3;
-- (d) name the model argument.
+- (d) name the model argument;
+- (e) *(added 2026-12-22)* for each pair of chosen comparison cells, ask whether a triangle relates them. Two that are unrelated are free data. One inverse law is contractible; both laws, or both triangles, without a relation are not. One triangle is contractible only when the map is known to be an adjoint. Results for all rules: `comparison-triangles-check-2026-12-22.md` §2. Failing: η of FULL, SUB and BREP, and the primitive inverses. The Fib data failed and was repaired (PR 1644). *D1 re-read 2026-12-22 (PR 1639): correct; the chapter's Notation paragraph still had the old gloss, fixed with this change.*
 
 ## 1. Result
 

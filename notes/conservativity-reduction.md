@@ -1,5 +1,7 @@
 # Conservativity of the semistrict surface for 𝒦, reduced to one coherence statement
 
+*SUB is no longer a rule (spec PR 2294, kernel K_A). This note's uses of SUB are a record of the kernel of its time; the replacements are in `groupoid-core.md` §1.30 and `kernel-soundness.md` §50.*
+
 *Thread "Settle what the surface may identify" (SID), 2026-12-22. Ledger S66(c). Status: **sketch; first version checked and refuted as stated (box below); rewritten 2026-12-22 after the check, the rewrite is unchecked**. Builds on `r222-full-kernel.md` §§3.5, 4.2, 4.3, 4.8, 4.9 and on the spec after PRs 1650, 1731 and 1763 (η, naturality in W and the (cone) cells for Φ ≠ X_i are derived; the Fib data are half-adjoint; DESC's datum over v is one boundary identification).*
 
 > **Checked 2026-12-22 (`reviews/conservativity-reduction-check-2026-12-22.md`): (GC) and Proposition L are false as stated, so Theorem R says nothing as it stands. Conservativity is not refuted.**

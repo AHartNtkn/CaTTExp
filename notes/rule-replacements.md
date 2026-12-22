@@ -71,7 +71,7 @@ The two forms therefore prove the same marks, up to evidence.
 
 ## Part B. (T-hom-pt) becomes a lemma
 
-**Lemma (T-hom-pt).** Let n ≥ 1 and Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1). Then C trunc n. The witness trhom_C : u₀ → v₀ over P_{n+2}(C) is a term built from (SUB), (FULL), (G-abs), (DES), DESC₀ and DESC₁ at both variances, finite limits and one pushout per detection. The marks use (INV-pt) in its derived form and (S-conj).
+**Lemma (T-hom-pt).** Let n ≥ 1 and Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1). Then C trunc n. The witness trhom_C : u₀ → v₀ over P_{n+2}(C) is a term built from the core (spec §6.9, derived), (GRPD-intro), (FULL), (G-abs), (DES), DESC₀ and DESC₁ at both variances, finite limits and one pushout per detection. The marks use (INV-pt) in its derived form and (S-conj).
 
 ### B.1 Setting
 
@@ -84,7 +84,7 @@ The two forms therefore prove the same marks, up to evidence.
 **Lemma D⁺.** Let a : F → F′ be a map of cocartesian fibrations over W that preserves cocartesian cells, with an inverse over V := Core(W). Then a has an inverse.
 
 *Proof (Proposition 2′ of `truncation-from-homs.md`, with V := Core(W)).*
-1. Let P₁ := (W × D¹) ⊔_{V × D¹} V. The leg W × D¹ → P₁ is a 1-cell α between maps W → P₁. It is ps, since it comes from the product. A point w : ⊤ → W factors through V by (SUB-uni), and over V the leg factors through the projection. So w ; α is `inv`. By (INV-pt), α is `inv`. So the leg factors through W, and P₁ → W is an equivalence.
+1. Let P₁ := (W × D¹) ⊔_{V × D¹} V. The leg W × D¹ → P₁ is a 1-cell α between maps W → P₁. It is ps, since it comes from the product. A point w : ⊤ → W factors through V by (CORE-uni), since every cell of 𝒦(X, ⊤) is `inv`, and over V the leg factors through the projection. So w ; α is `inv`. By (INV-pt), α is `inv`. So the leg factors through W, and P₁ → W is an equivalence.
 2. DESC₀ over D¹ gives cof(F) and cof(F′), and M(a) := (F′ × D¹) ×_{cof(F′)} cof(F) is a cocartesian fibration over W × D¹, with ends F and F′ (Lemma F there).
 3. Over V, M(a) ≃ F′|_V × D¹ by the given inverse. DESC₀ for P₁ glues M(a) and F′|_V to a fibration over P₁ ≃ W. So M(a) ≃ N × D¹.
 4. The map F × D¹ → M(a) ≃ N × D¹ followed by the projection to N is constant along D¹. At the end 0 it is an equivalence F ≃ N. At the end 1 it is a, followed by F′ ≃ N. So a has an inverse. ∎
@@ -99,11 +99,11 @@ The two forms therefore prove the same marks, up to evidence.
 2. **Target pole generic.** Let W := Core(C) × C. The restrictions of E and B to W are cocartesian fibrations, and r preserves cocartesian cells (`truncation-from-homs.md` §§4–5). Core(W) ≃ Core(C) × Core(C) = G, because Core preserves finite products and Core(C) is its own core. By step 1 and Lemma D⁺, r is an equivalence over W.
 3. **Source pole generic.** By the source pole alone, E → C and B → C are cartesian fibrations, and r preserves cartesian cells. This is the image under D of the statement for the target pole (§5 there). D exchanges the source n-cell with the target n-cell, so r is the image of the restriction to the target n-cell, which preserves cocartesian cells for the same reason. Core(C) → C pulls r back to the r of step 2, taken over the total base W. So r has an inverse over Core(C). By Lemma D⁻ with W := C, r is an equivalence.
 4. **The filler.** From r ∘ d ≅ 1 and step 3, d ∘ r ≅ 1_E. At the universal pair this is an `inv` cylinder from (1_f, 1_f) to (u₀, v₀), where f is the source of u₀. Its two halves have the same boundary, because E is a pullback over the boundary. So 1_f ⇒ 1_f, conjugated by the two halves, is a cell u₀ → v₀. This is trhom_C.
-5. **The cell clause.** Let γ be a cell of level n + 1 into C, with any parameter X. The pair (γ, γ) is a map X → E. By 4 there is an `inv` cylinder from an identity to γ, so γ is `inv` by (S-conj). The `grpd_{n+1}` datum is then (SUB-uni) at 1_C with the profile (∅, …, ∅; inv), whose premise is a generic cell of level n + 1 only. (SUB-tail) gives the higher levels. ∎
+5. **The cell clause.** Let γ be a cell of level n + 1 into C, with any parameter X. The pair (γ, γ) is a map X → E. By 4 there is an `inv` cylinder from an identity to γ, so γ is `inv` by (S-conj). The `grpd_{n+1}` datum is then (GRPD-intro) at k = n + 1, whose premise is this clause at a generic level-(n + 1) cell of 𝒦(X, C); the datum covers the higher levels through (OBJ-k). (Before spec PR 2294 this step was SUB-uni at 1_C with a tail; `kernel-soundness.md` §50.) ∎
 
 **Remarks.**
 - *Why n ≥ 1.* At n = 0, r is not a map over C × C, and the statement is false at C = ⟦D¹⟧.
-- *No circle.* (SUB), (FULL), (G-abs), (S-conj) and DESC do not use `trunc`. Lemma E uses that ⟦D¹⟧ is a poset over a generic parameter, which `truncation-of-initial-models.md` §5.2 proves without this lemma. (DESC-tr), (T-init) and (O-pd) are not used. (O-pd) is derived from this lemma, as before.
+- *No circle.* The core, (GRPD-intro), (FULL), (G-abs), (S-conj) and DESC do not use `trunc`. Lemma E uses that ⟦D¹⟧ is a poset over a generic parameter, which `truncation-of-initial-models.md` §5.2 proves without this lemma. (DESC-tr), (T-init) and (O-pd) are not used. (O-pd) is derived from this lemma, as before.
 - *One abstraction, not two.* `truncation-from-homs.md` §8.4 uses (G-abs) twice for a general map over a groupoid. Here the section is d.
 
 ### B.4 The edits [made 2026-12-22, except the checkers in item 7]
@@ -112,7 +112,7 @@ The two forms therefore prove the same marks, up to evidence.
 2. **`trhom_C`.** It has the status of `trinit_Δ`: a name for the term of B.3, which the checkers read as a clause until the elaborator builds it. In spec §1.6 and the kernel sheet §5, say so in the row for §9.1.
 3. **Kernel sheet, h-levels.** "(T-hom-pt) and (T-init) are lemmas, listed because the checkers read them as rules."
 4. **Spec §3.3, §6.10.** Delete "(T-hom-pt) stays primitive …" and "Once S64(b′)(ii) closes, (T-hom-pt) can become a lemma". Cite this lemma as a use.
-5. **C5⁺.** Row 18 is no longer an independent row. trhom_C follows from rows 33 (FULL), 51 (G-abs), 52 (DESC at v = −) and the rows for SUB and DESC. The gluing of row 18 stays valid for checkers that read the clause.
+5. **C5⁺.** Row 18 is no longer an independent row. trhom_C follows from rows 33 (FULL), 51 (G-abs), 52 (DESC at v = −) and the rows for DESC, the core's derivation (lim, residuals, (MIX-intro)) and (GRPD-intro). The gluing of row 18 stays valid for checkers that read the clause.
 6. **Ledger.** S82: the item "(T-hom-pt) is primitive" closes. E28 (4) closes. S84 (a)(4) drops (T-hom-pt) from the primitive h-level clauses.
 7. **Checkers and Rocq.** (T-hom-pt) is in neither checker. The native checker can add it as a clause at once, on the authority of the lemma. A term certificate needs DESC₀ at both variances, which is separate work.
 

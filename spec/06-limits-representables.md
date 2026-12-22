@@ -134,8 +134,11 @@ No limit of this chapter is a full sub-object on a property of points. The full 
 (FULL-form)   Γ, x : ⊤ → L ⊢ c : A
               ⟹  Full(L; x. c : A ms) : ⋆,   ι : Full(L; x. c : A ms) → L
 
-(FULL-mark)   p : ⊤ → L a point that factors through ι (p = u ; v with v = ι, or v itself such a composite, or v an identity and u such a composite)
+(FULL-mark)   at points:  p : ⊤ → L a point that factors through ι (p = u ; v with v = ι, or v itself such a composite, or v an identity and u such a composite)
               ⟹  c(p) ms
+              at maps:    c = (x ; α), α a k-cell between maps L → Z, k ≥ 1, not mentioning x,   inv ∈ ms,   α ps,
+              h : V → L a map that factors through ι (as p above)
+              ⟹  (h ; α) inv
 
 (FULL-uni)    Γ ⊢ h : W → L      Γ, w : ⊤ → W ⊢ c(w ; h) ms
               ⟹  ⟨h⟩ : W → Full(L; x. c ms),   ε_h : ι ∘ ⟨h⟩ ⇒ h,  inv
@@ -160,7 +163,16 @@ FULL-mark makes the premise of ⟨ι ∘ f⟩ derivable, so the derived η is we
 
 **Example.** In the walking 2-cell Y = (f ⇒ g : 0 → 1), the square (f, g, f ⇒ g) from 1₀ to 1₁ is a 1-cell of Inv(Y), and its filler is not invertible. It is not a 1-cell of the marked cotensor [J, Y] (`Descent/FullSubInvArrows`), and ⟨–⟩ lifts it (`Binder/FullExamples`, the 2-cell α).
 
-**Side condition and decision procedure.** FULL-form checks that c mentions only x among the binder's variables. Which marks c can carry is the mark judgment's business, so there is no dimension condition. FULL-uni's premise is a mark judgment in Γ, w, decided by chapter 3's syntax-directed rules for every mark (cell marks §3.3, object atoms §3.2, schemes §3.9), together with FULL-mark, whose pattern (a composite with domain ⊤ ending in ι, in any bracketing) is a syntactic match. The domain check matters once c may be a map: for c(x) = x, a map W → Full ending in ι is not a point, and judging it inv would be unsound. Every coherence the rule builds (the composites w ; h and ι ∘ ⟨h⟩) has a pure, operation-free pasting context and type, and operation symbols occur only in its substitution. That is the operation-free coherence-type restriction (chapter 1, §1.4; ledger S69).
+**Side condition and decision procedure.** FULL-form checks that c mentions only x among the binder's variables. Which marks c can carry is the mark judgment's business, so there is no dimension condition. FULL-uni's premise is a mark judgment in Γ, w, decided by chapter 3's syntax-directed rules for every mark (cell marks §3.3, object atoms §3.2, schemes §3.9), together with FULL-mark, whose pattern (a composite with domain ⊤ ending in ι, in any bracketing) is a syntactic match. The clause at points checks that the domain is ⊤. The clause at maps applies only to a body of the form x ; α with α ps. For any other body it would be unsound: for c(x) = x, a map W → Full ending in ι is not a point, and it need not be `inv`. Every coherence the rule builds (the composites w ; h and ι ∘ ⟨h⟩) has a pure, operation-free pasting context and type, and operation symbols occur only in its substitution. That is the operation-free coherence-type restriction (chapter 1, §1.4; ledger S69).
+
+*(FULL-mark) at maps.* A pseudo cell that is invertible at the points of L with a given property is invertible on the full sub-object of those points.
+- *Soundness.* The objects of F := Full(L; x. (x ; α) inv) are the points x with (x ; α) invertible. So h ; α is pseudo, by whiskering, and it is invertible at the points of V. A cell of Fun^lax(V, Z) is invertible iff its adjunct inverts v ⊗ τ for every cell v of V, objects included (Theorem 2.2′ of `notes/invertibility-markings.md`, full form). Pseudo gives this at cells of dimension ≥ 1, and the points give it at objects.
+- *α ps is needed.* For L = [⟦D¹⟧, Y] and α := λ, which is lax, F is Inv(Y), and ι ; λ is not `inv` in the example above.
+- *Substitution.* F[σ] = Full(L[σ]; x. (x ; α[σ]) ms), and h[σ] still factors through its ι. When α is a variable marked ps and σ gives it ps by evidence, the conclusion holds by `can` with that evidence (chapter 3, §3.7).
+- *Decision.* The body of the F named by h is compared with x ; α, and then α ps is judged. α is a proper part of h ; α, so the search ends.
+- *Use.* It gives pointwise detection, (INV-pt) (chapter 3, §3.3). It is where the kernel assumes that a pseudo cell is determined by its points.
+
+(`notes/rule-replacements.md` Part A; checked in `notes/reviews/inv-pt-full-mark-merge-check-2026-12-22.md`; ledger E26.)
 
 *Closed under units (ledger S66(c); `notes/r222-full-kernel.md` §4.4).* The matcher of FULL-mark's pattern reads only the last factor, so it accepts every bracketing, and it skips an identity last factor: (u ; ι) ; 1_L matches. This makes FULL-mark and SUB's hook invariant under the surface's unit and associativity laws on composites of maps (condition 2′ of the conservativity criterion). It is sound because u ; 1_L and u are equal in the strict model. In (∞,ω) they are only equivalent, and soundness uses that the comprehension is replete: a point equivalent to one that factors through ι also factors through ι. Agda: `Binder/Comprehension` (`endsIn`, `isIdTm`, `lastIn`), stability under substitution in `Binder/ComprehensionLaws` (`EndsIn`), example in `Binder/FullExamples`.
 

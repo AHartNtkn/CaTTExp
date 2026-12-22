@@ -1,12 +1,12 @@
 # Two rules replaced: (INV-pt) and (T-hom-pt)
 
-2026-12-22, thread "Verify coherence for homwise Steiner diagrams". [argued, not checked]
+2026-12-22, thread "Verify coherence for homwise Steiner diagrams". [Part A checked and in the spec; Part B argued, not checked]
 
-This is the draft of two spec edits. Neither is in the spec yet.
-- **Part A** replaces the mark rule (INV-pt) by a second clause of (FULL-mark). It waits for an independent check.
-- **Part B** replaces the primitive rule (T-hom-pt) by a lemma. It waits for the same check. The last rule it needs, DESC at v = −, is in the kernel (spec §9.2).
+This note holds two spec edits.
+- **Part A** replaces the mark rule (INV-pt) by a second clause of (FULL-mark). It is checked (`reviews/inv-pt-full-mark-merge-check-2026-12-22.md`) and in the spec (§§3.3, 3.7, 6.8), with that check's fix F4: `ps by inv(e)`, and ps evidence at the clause's premise.
+- **Part B** replaces the primitive rule (T-hom-pt) by a lemma. It waits for an independent check. The last rule it needs, DESC at v = −, is in the kernel (spec §9.2).
 
-Part B uses pointwise detection, in whichever form Part A leaves it. So the two edits can go in separately.
+Part B uses (INV-pt) in its derived form.
 
 ## Part A. (INV-pt) becomes a clause of (FULL-mark)
 
@@ -57,7 +57,7 @@ The two forms therefore prove the same marks, up to evidence.
 - *Decision.* To judge h ; α: find F from the last factor ι of h, compare the body of F with (x ; α) syntactically, up to the bracketings and identities that (FULL-mark) already skips, and judge α ps.
 - *Duality.* D = D_{2,3,…} sends the clause to itself, as it does (INV-pt).
 
-### A.5 Edits to make when the check passes
+### A.5 The edits [items 1–6 made 2026-12-22; 7 and 8 open]
 
 1. **Spec §6.8.** Write (FULL-mark) as in A.1. Replace "The domain check matters once c may be a map: …" by: "The clause at points checks that the domain is ⊤. The clause at maps applies only to c = (x ; α) with α ps. For c(x) = x, a map W → Full ending in ι is not a point, and judging it `inv` would be unsound." Add A.4's soundness and the Inv(Y) example.
 2. **Spec §3.3, "Pointwise detection".** Replace the rule by: "A pseudo cell α between maps W → Z that is `inv` at a point variable of W is `inv` by evidence: (FULL-uni) at 1_W, the clause of (FULL-mark) at maps, and (S-conj). We write (INV-pt) for this derived form." Keep the sentence on why ps is needed. Delete the paragraph on the decision.
@@ -120,7 +120,7 @@ The two forms therefore prove the same marks, up to evidence.
 
 | Item | Owner |
 |---|---|
-| Independent check of Part A (A.2, A.4) and Part B (B.2 step 1, B.3 steps 1, 3 and 5) | to be assigned by the coordinator; "Check kernel derivations and research answers" is reading `truncation-from-homs.md` §9, which has the argument of A.2 |
-| Making the edits of A.5 and B.4 | this thread |
+| Independent check of Part B (B.2 step 1, B.3 steps 1, 3 and 5) | to be assigned by the coordinator |
+| Making the edits of B.4; A.5 item 8 (native checker) | this thread |
 | The Rocq side of A.5, item 7 | "Settle the kernel mark judgment" |
 | Rows 33 and 18 of C5⁺ | "Prove the whole kernel sound" |

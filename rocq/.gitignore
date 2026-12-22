@@ -18,3 +18,7 @@ DagReferenceCheck.txt
 DagReferenceWrong.txt
 DagMidScheduled.txt
 .verification/
+.coq-native/
+ConeNegatives.v
+DesCross.v
+cross_runner.ml*

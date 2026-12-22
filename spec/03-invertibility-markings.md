@@ -222,7 +222,7 @@ The clause has a marked premise, so non-collapse is unaffected.
 
 **Evidence at premises.** The inv premises of FULL-uni (at ms ∋ inv), of (LAM-inv) and of (LIFT-inv) may be met by evidence (§3.7), as SUB-uni's already are.
 
-**Semantics.** **Proved** in `notes/marks-soundness.md` §11, Proposition 11.1 (independently checked, fixes applied). The rows (G-abs) and (tr-lift) were added on 2026-12-22 and are argued by its case (a), not yet checked. There are two cases.
+**Semantics.** **Proved** in `notes/marks-soundness.md` §11, Proposition 11.1 (independently checked, fixes applied). The rows (G-abs) and (tr-lift) were added on 2026-12-22 and follow by its case (a) (checked). There are two cases.
 - If R lifts invertible cells at every level (BREP, FULL, DESC at full μ), the cells v with R v invertible are a postfixed point of coinductive invertibility: lift an inverse of R v, then lift the witness cells, which are again lifts of invertible cells. So by F1 they are invertible.
 - If R is a monomorphism (SUB, and DESC at every μ), the reflection argument of §10.6 applies.
 

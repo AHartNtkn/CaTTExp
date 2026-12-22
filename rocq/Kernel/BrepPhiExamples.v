@@ -266,3 +266,16 @@ Definition lamswap := lamc_ PW AB two (subs [var 0; var 1]) 2 (subs [var 0; var 
   (subs [idcell (var 2) (var 1) psnd; idcell (var 2) (var 0) pfst]).
 Example lam_cell_swapped : typed PW lamswap = false.
 Proof. vm_compute. reflexivity. Qed.
+
+(* In the kernel itself (Kernel/Names.v): ⊤ and the map to it, with the fuel
+   computed from the term. *)
+From CaTTExp Require Kernel.Names.
+Example kernel_top :
+  Names.infer_term (Names.kernel_fuel empty (top_tm Names.brep_phi)) Names.no_definitions [] empty (top_tm Names.brep_phi)
+  = Some star.
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_to_top :
+  let P := extend empty star in
+  Names.infer_term 40 Names.no_definitions [] P (to_top_tm Names.brep_phi P [] (var 0))
+  = Some (arr star (var 0) (top_tm Names.brep_phi)).
+Proof. vm_compute. reflexivity. Qed.

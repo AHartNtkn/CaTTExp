@@ -10,7 +10,7 @@ Section Natural.
 Context (sig : Signature).
 Local Notation K := (constants sig).
 Context (phi : phi_name -> K) (defs : definitions sig).
-Hypothesis separate : forall b, defs (phi b) = None.
+Hypothesis separate : forall b ix r, phi_rule phi (eqb_const sig) b ix = Some r -> defs (phi b) = None.
 Hypothesis bodies : scoped_bodies sig defs.
 Local Notation eqbK := (eqb_const sig).
 
@@ -110,30 +110,24 @@ Lemma u_phi_ext fs Θ θ' W D : pure_ctx (cone_ctx eqbK fs Θ) = true ->
   uctx (phi_ext eqbK fs Θ θ' W D) = phi_ext eqbK fs Θ (usub θ') (utm W) (uctx D).
 Proof. apply u_phi_ext_from. Qed.
 
-Lemma u_phi b ix s : utm (former (phi b) ix s) = former (phi b) (udata ix) (usub s).
-Proof. cbn [unfold_tm]. now rewrite separate. Qed.
+Lemma u_phi b ix s : (exists r, phi_rule phi eqbK b ix = Some r) ->
+  utm (former (phi b) ix s) = former (phi b) (udata ix) (usub s).
+Proof. intros [r found]. cbn [unfold_tm]. now rewrite (separate _ _ _ found). Qed.
 
-Lemma u_legs E ms Θ θ fsd q n m :
-  map utm (map (fun j' => leg_phi phi E ms Θ θ fsd q j' (id_sub_n K m)) (seq 0 n)) =
-  map (fun j' => leg_phi phi (uctx E) ms (uctx Θ) (usub θ) (udata fsd) q j' (id_sub_n K m)) (seq 0 n).
-Proof.
-  rewrite map_map. apply map_ext. intros j'. unfold leg_phi. rewrite u_phi.
-  now rewrite (u_id_sub sig defs).
-Qed.
-
-Lemma u_upto j (f g : nat -> Tm K) n : (forall t, utm (f t) = g t) ->
+Lemma u_upto j (f g : nat -> Tm K) n : (forall t, t < j -> utm (f t) = g t) ->
   map utm (upto j f n) = upto j g n.
 Proof.
   intros same. unfold upto. rewrite map_map. apply map_ext. intros t.
-  destruct (Nat.ltb t j); [apply same|reflexivity].
+  destruct (Nat.ltb t j) eqn:lt; [apply same, Nat.ltb_lt, lt|reflexivity].
 Qed.
 
 Lemma u_leg_phi E ms Θ θ fsd q j' s :
+  (exists r, phi_rule phi eqbK (mk_phi g_leg 0 q j') (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) = Some r) ->
   utm (leg_phi phi E ms Θ θ fsd q j' s) = leg_phi phi (uctx E) ms (uctx Θ) (usub θ) (udata fsd) q j' (usub s).
-Proof. unfold leg_phi. now rewrite u_phi. Qed.
+Proof. intros ex. unfold leg_phi. now rewrite u_phi. Qed.
 
-Lemma u_former_id b ix m : utm (former (phi b) ix (id_sub_n K m)) = former (phi b) (udata ix) (id_sub_n K m).
-Proof. now rewrite u_phi, (u_id_sub sig defs). Qed.
+Lemma u_former_id b ix m : (exists r, phi_rule phi eqbK b ix = Some r) -> utm (former (phi b) ix (id_sub_n K m)) = former (phi b) (udata ix) (id_sub_n K m).
+Proof. intros ex. now rewrite u_phi, (u_id_sub sig defs). Qed.
 
 Lemma u_compose r s : usub (compose K r s) = compose K (usub r) (usub s).
 Proof. exact (proj2 (proj2 (proj2 (u_subst sig defs bodies))) r s). Qed.
@@ -203,20 +197,18 @@ Proof.
   intros ups. apply u_lam_cell_args.
 Qed.
 
-Lemma u_legs_at E ms Θ θ fsd q n s :
-  map utm (map (fun j' => leg_phi phi E ms Θ θ fsd q j' s) (seq 0 n)) =
-  map (fun j' => leg_phi phi (uctx E) ms (uctx Θ) (usub θ) (udata fsd) q j' (usub s)) (seq 0 n).
-Proof. rewrite map_map. apply map_ext. intros j'. unfold leg_phi. now rewrite u_phi. Qed.
-
-Lemma u_formers_at b ix m n :
-  map utm (map (fun t => former (phi (b t)) ix (id_sub_n K m)) (seq 0 n)) =
-  map (fun t => former (phi (b t)) (udata ix) (id_sub_n K m)) (seq 0 n).
-Proof. rewrite map_map. apply map_ext. intros t. now rewrite u_phi, (u_id_sub sig defs). Qed.
-
 Lemma u_data_nil : udata d_nil = d_nil. Proof. reflexivity. Qed.
 Lemma u_data_ctx G ms rest : udata (d_ctx G ms rest) = d_ctx (uctx G) ms (udata rest). Proof. reflexivity. Qed.
 Lemma u_data_tm t rest : udata (d_tm t rest) = d_tm (utm t) (udata rest). Proof. reflexivity. Qed.
 Lemma u_data_sub s rest : udata (d_sub s rest) = d_sub (usub s) (udata rest). Proof. reflexivity. Qed.
+
+(* A head inside a rule of this file has a rule of its own, at its index *)
+Ltac has_rule :=
+  eexists; unfold phi_rule; cbn [g_kind g_p g_q g_j];
+  repeat match goal with H : read_fillers _ = Some _ |- _ => rewrite H end; cbn [option_map];
+  repeat match goal with H : ?t < ?n |- context [Nat.ltb ?t ?n] => rewrite (proj2 (Nat.ltb_lt t n) H) end;
+  repeat match goal with H : ?b = true |- context [?b] => rewrite H end;
+  cbn [andb]; reflexivity.
 
 Theorem phi_natural b ix r : phi_rule phi eqbK b ix = Some r ->
   phi_rule phi eqbK b (udata ix) = Some (unfold_rule sig defs r).
@@ -247,8 +239,9 @@ Proof.
     cbn [andb].
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite (u_subst_ty sig defs bodies), (pure_ty_fixed _ (cone_entry_pure _ _ _ pc)), u_phi_sub.
-    erewrite u_upto by (intros; rewrite u_leg_phi, (u_id_sub sig defs); reflexivity).
-    rewrite u_phi_ext by exact pc. unfold all_phi. rewrite u_phi, (u_id_sub sig defs), u_len.
+    apply Nat.ltb_lt in lt.
+    erewrite u_upto by (intros t' lt'; assert (t' < len Θ) by lia; rewrite u_leg_phi, (u_id_sub sig defs) by has_rule; reflexivity).
+    rewrite u_phi_ext by exact pc. unfold all_phi. rewrite u_phi by has_rule. rewrite (u_id_sub sig defs), u_len.
     rewrite !u_data_ctx, u_data_sub, (pure_ctx_fixed _ pΘ). reflexivity.
   - (* Λ *)
     destruct ix as [|P ns [|E ms [|Θ ns' [|G7 m7 d7|A7 e7|t7 e7|θ [|G6 m6 d6|A6 e6|t6 e6|v [|G5 m5 d5|A5 e5|W [|G4 m4 d4|A4 e4|t4 e4|c fsd]|s5 e5]]]|A8 e8|t8 e8|s8 e8]|A9 e9|t9 e9|s9 e9]|A10 e10|t10 e10|s10 e10]; try discriminate.
@@ -265,7 +258,8 @@ Proof.
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite u_phi_ext by exact pc. rewrite u_compose, (u_model sig defs), (u_instantiate sig defs bodies).
     rewrite u_sub_of_list, u_sub_terms, (u_id_sub sig defs). rewrite ?u_len.
-    rewrite len_instantiate_u, u_arr, u_star, u_phi, !u_data_ctx, u_data_sub, (pure_ctx_fixed _ pΘ). reflexivity.
+    rewrite len_instantiate_u, u_arr, u_star. rewrite u_phi by has_rule.
+    rewrite !u_data_ctx, u_data_sub, (pure_ctx_fixed _ pΘ). reflexivity.
   - (* Λ on cells *)
     destruct ix as [|P ns [|E ms [|Θ ns' [|G7 m7 d7|A7 e7|t7 e7|θ [|G6 m6 d6|A6 e6|t6 e6|v [|G5 m5 d5|A5 e5|W [|G4 m4 d4|A4 e4|f [|G3 m3 d3|A3 e3|g [|G2 m2 d2|A2 e2|t2 e2|a fsd]|s3 e3]|s4 e4]|s5 e5]]]|A8 e8|t8 e8|s8 e8]|A9 e9|t9 e9|s9 e9]|A10 e10|t10 e10|s10 e10]; try discriminate.
     all: try (intros no; discriminate no).
@@ -281,10 +275,13 @@ Proof.
       u_len, !u_sub_len, lp, lv, la, lj. cbn [andb].
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite (u_cell_ext _ _ _ _ _ _ _ _ _ tp).
-    erewrite u_upto by (intros; rewrite u_leg_phi; reflexivity).
+    apply Nat.eqb_eq in lj. subst j.
+    erewrite u_upto by (intros t' lt'; rewrite u_leg_phi by has_rule; reflexivity).
     rewrite <- !u_sub_terms, u_compose, (u_model sig defs), (u_instantiate sig defs bodies),
       ?len_instantiate_u, u_sub_of_list, u_sub_terms, (u_id_sub sig defs).
-    repeat (rewrite ?u_arr, ?u_star, ?u_phi, ?u_data_ctx, ?u_data_sub, ?u_data_tm, ?(pure_ctx_fixed _ pΘ)). reflexivity.
+    repeat (rewrite ?u_arr, ?u_star, ?u_data_ctx, ?u_data_sub, ?u_data_tm, ?(pure_ctx_fixed _ pΘ));
+    repeat (rewrite u_phi by has_rule); repeat (rewrite ?u_data_ctx, ?u_data_sub, ?u_data_tm, ?(pure_ctx_fixed _ pΘ)).
+    reflexivity.
   - (* β *)
     destruct ix as [|P ns [|E ms [|Θ ns' [|G7 m7 d7|A7 e7|t7 e7|θ [|G6 m6 d6|A6 e6|t6 e6|v [|G5 m5 d5|A5 e5|W [|G4 m4 d4|A4 e4|t4 e4|c fsd]|s5 e5]]]|A8 e8|t8 e8|s8 e8]|A9 e9|t9 e9|s9 e9]|A10 e10|t10 e10|s10 e10]; try discriminate.
     all: try (intros no; discriminate no).
@@ -301,11 +298,14 @@ Proof.
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     apply Nat.ltb_lt in lj.
     rewrite (u_t_cell _ _ _ _ tp lj), u_beta_args, (u_beta_ext _ _ _ _ _ _ _ _ _ _ tp lj).
-    erewrite (u_upto j) by (intros; rewrite u_former_id; reflexivity).
-    erewrite (u_upto (S j)) by (intros; rewrite u_leg_phi; reflexivity).
+    erewrite (u_upto j) by (intros t' lt'; assert (t' < len Θ) by lia; rewrite u_former_id by has_rule; reflexivity).
+    erewrite (u_upto (S j)) by (intros t' lt'; assert (t' < len Θ) by lia; rewrite u_leg_phi by has_rule; reflexivity).
     rewrite <- !u_sub_terms, u_compose, (u_model sig defs),
-      (u_instantiate sig defs bodies), ?len_instantiate_u, !u_phi, (u_id_sub sig defs).
-    repeat (rewrite ?u_arr, ?u_star, ?u_phi, ?u_data_ctx, ?u_data_sub, ?u_data_tm, ?(pure_ctx_fixed _ pΘ)). reflexivity.
+      (u_instantiate sig defs bodies), ?len_instantiate_u.
+    repeat (rewrite u_phi by has_rule). rewrite (u_id_sub sig defs).
+    repeat (rewrite ?u_arr, ?u_star, ?u_data_ctx, ?u_data_sub, ?u_data_tm, ?(pure_ctx_fixed _ pΘ));
+    repeat (rewrite u_phi by has_rule); repeat (rewrite ?u_data_ctx, ?u_data_sub, ?u_data_tm, ?(pure_ctx_fixed _ pΘ)).
+    reflexivity.
 Qed.
 
 End Natural.

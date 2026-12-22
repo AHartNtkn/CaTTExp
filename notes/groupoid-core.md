@@ -334,39 +334,44 @@ So **a decorated cocartesian fibration is an underlying one with (L), (F) and (T
 
 If all of these hold, kernel + SUB cannot derive (DENS), since the model satisfies the first and refutes the second. Then DENS (§1.9) is a genuine strengthening at kernel level, independently of (ix)(d).
 
-### 1.11 Gap marks with unary multimaps only [design plan, 2026-12-22, S64(c⁗)(v) and S40(j)'s gap-mark part]
+### 1.11 Gap marks in the binder kernel [design plan, 2026-12-22, revised the same day; S64(c⁗)(v) and S40(j)'s gap-mark part]
 
-The binder kernel has only unary multimaps (S26j step 1, `Binder/Multimap`). How gap marks read under S2^cl was open (`residuals-unary.md` §9.3), because the definition goes through a two-input currying. The plan below needs no binary multimap judgment.
+*Revision.* A first version of this plan read gap marks on unary maps only. It was dropped because binary multimaps already exist in the binder kernel as maps out of the list former (`Binder/BrepMM`, the thread "Settle chapter 8's multimap judgment"):
+- (A, W ▸ B) is a kernel 1-cell from the list of A and W into B;
+- planar substitution at a slot is the former's act;
+- A\C and C/A are the residual BREP instances, with legs e^ℓ, e^r (`Binder/BrepGB`);
+- cells between multimaps are kernel cells between such maps.
 
-**Reading.** For t : (A, W ▸ Z), write t♭ : W → A\Z for its left currying. With singleton blocks, t mix(A|W) holds iff t♭ factors through j_m : A\ᵐZ → A\Z. Semantically, A\ᵐZ is the cartesian Fun(A, Z) and j_m the inclusion of pseudo into lax transformations. Maps W → Fun(A, Z) are maps A × W → Z, which by C1′ are the maps A ⊗ W → Z inverting the mixed cells. j_m is mono, because being pseudo is a property of a lax transformation. So the mark becomes a factorisation through a mono, and is stated on unary maps.
+That thread is adding the slot-action coherence and Λ/β/η on cells for the residuals.
 
-**The pieces, all unary.**
-- **(G1) Formers.** A head A\ᵐC : ⋆ beside GrayForm's lhom, and a head j_m : A\ᵐC → A\C. The marked evaluation e^m mix(A|A\ᵐC) of (GB-evm) is, curried, j_m itself.
-- **(G2) Lifting (MIX-intro, unary).** From g : W → A\C and inverse data w for the generic square, get ⟨g⟩ : W → A\ᵐC and an invertible ε : j_m ∘ ⟨g⟩ ⇒ g. The generic square of g at generic a : X ⊗ ⟦D¹⟧ → A and b : ⟦D¹⟧ → W is the unary composite
-  ⟦D²⟧ →⟦σ_□⟧ ⟦D¹ ⊗ D¹⟧ ≅ ⟦D¹⟧ ⊗ ⟦D¹⟧ →(a ⊗ (g ∘ b)) A ⊗ (A\C) →ev C,
-  restricted to X. Here ev is the counit (the n = 0 left-evaluation row read as a unary map out of a tensor, already an mm instance), and the middle iso is the probe comparison from (a′). This is the shape of SUB-uni: a comprehension of a mono by a cell premise. It is not an invertibility profile of A\C's own cells: the mixed cells are components, not cells of A\C at a level.
-- **(G3) Uniqueness and higher clauses** from j_m mono: η and the higher clause at W ⊗ Dᵏ, as for SUB.
-- **(G4) (×-out), unary:** maps A × W → Z correspond to maps W → A\ᵐZ, through κ : A ⊗ W → A × W. C1′ is the clause that this correspondence is an equivalence (an inv clause on the comparison, chapter 8 §8.0).
-- **(G5) The marks.** Each clause of spec §8.1 becomes a rule producing a factorisation:
-  - *declared:* an entry of type W → A\ᵐZ;
-  - *target and source:* derived lifting instances whose premise w is discharged by (OBJ-k) or the source's `grpd_1`;
-  - *closure:* precomposition, which is automatic for a factorisation;
-  - *cells:* read on the cell into A\ᵐZ.
-  (MIX-refl) and (MIX-iso) of §1.6 become: (MIX-refl) if (f ⊗ 1_I)♭ factors through j_m, then f inverts every cell of level ≥ 1 into W; (MIX-iso) an inv cell between maps into A\Z lifts to an inv cell between their lifts. With j_m mono, (MIX-iso) is the higher clause (G3) at an inv cell. So **(MIX-iso) is derivable in this reading**, and only (MIX-refl) stays a clause.
+**The encoding.**
+- **(G1) The mark.** A new `Mark` constructor carrying the gap position g (the number of inputs before the gap). It is read on a map from a list into B. With singleton blocks it is spec §8.1's mix(P|Q) at that gap.
+- **(G2) \ᵐ.** The residual BREP instance with its single entry marked at gap |A|. So e^m is rsd's leg with that mark, and maps Φ → A\ᵐC are the multimaps (A, Φ ▸ C) carrying mix(A|Φ), by rsd's universal property at a marked entry.
+- **(G3) The clauses** of spec §8.1, each a rule of the mark judgment on such maps:
+  - *declared:* a marked context entry, which a substitution must certify;
+  - *target:* graded, reading `linv_p`, `linv_q` and `grpd_{p+q}`;
+  - *source:* an input of either block is `grpd_1`;
+  - *closure:* under the act at L, R, P or Q, where a cut into P enlarges the block;
+  - *cells:* read on the cell;
+  - *(MIX-intro):* with the generic square sq(t; a, b) built from the act and the probe comparison.
+- **(G4) (×-out) and C1′.** The row (L, A × W, R ▸ Z) ≃ (L, A, W, R ▸ Z) with mix(A|W) through κ_{A,W}, with C1′ as an inv clause on the comparison.
+- **(G5) (MIX-refl) and (MIX-iso)** of §1.6 as clauses.
+  - The earlier unary reading suggested that (MIX-iso) is the higher clause of a mono at an inv cell.
+  - In the binary reading the same argument applies, through \ᵐ. The marked maps into A\ᵐC are maps into a sub-object of A\C, so an inv cell between marked maps lifts uniquely.
+  - Whether this is derivable from rsd's higher clauses at a marked entry is to be checked, not assumed.
 
-**What it needs from elsewhere.**
-- The free-object heads ⟦D¹⟧, ⟦D²⟧, ⟦σ_□⟧ (S26k).
-- The probe comparison (from (a′)).
-- The counit as an mm instance, which exists.
-
-The binary multimap judgment (S26j's remainder) is not needed.
+**Needs from the binary side,** requested from that thread:
+1. the act former at a marked map, for the closure clause;
+2. the (×-out) row type, together with κ as a map from the list of A and W into A × W.
 
 **Agda steps.**
-1. Heads A\ᵐC and j_m: a HeadSpec family over GrayForm's lhom, in the style of `Binder/LimHeadsM`.
-2. The lifting heads ⟨–⟩, ε and ε⁻ with the generic-square premise, once the S26k shapes are available. Until then, take the premise as a declared cell variable, as SubOnly does for its premises.
-3. (×-out) and C1′ as an inv former mark.
-4. (MIX-refl) as a mark clause.
-5. The derivation of the core's SUB rules from these. That derivation is what decides S_inv⁻.
+1. The `Mark` constructor and its reading on list-sourced maps, with substitution stability.
+2. \ᵐ as rsd with a marked entry.
+3. The declared, source and closure clauses.
+4. (MIX-intro).
+5. (×-out) and C1′ as inv former marks.
+6. (MIX-refl).
+7. The derivation of the core's SUB rules, which decides S_inv⁻.
 
 ## 2. The former SUB
 

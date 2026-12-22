@@ -3249,7 +3249,8 @@ impl Checker {
                 let (_, f, ct) = self.trunc_fill[&v];
                 (f, if n == -2 { ct } else { None })
             }
-            Some(TrK::Cum) if self.cum_built(c, n).is_some() => (self.cum_built(c, n).unwrap(), None),
+            Some(TrK::Lim) if n <= -1 && self.lim_built(c, n).is_some() => self.lim_built(c, n).unwrap(),
+            Some(k) if n >= 0 && k != TrK::Hyp && self.cum_built(c, n).is_some() => (self.cum_built(c, n).unwrap(), None),
             Some(k) => {
                 let _ = k;
                 let f = self.mm(Mm::TrW(n, false), vec![c]);
@@ -3276,11 +3277,22 @@ impl Checker {
     /// (the checked J-replacement, `trunc-definable.md` §3). None when C has
     /// no declared filler or a level has no lemma (the witness atom stays).
     fn cum_built(&mut self, c: TmId, n: i32) -> Option<TmId> {
-        let v = match self.st.tmd(c) {
-            Tm::Var(v) => *v,
-            _ => return None,
+        let declared = match self.st.tmd(c) {
+            Tm::Var(v) => self.trunc_fill.get(v).copied(),
+            _ => None,
         };
-        let (d, f, _) = self.trunc_fill.get(&v).copied()?;
+        let (d, f) = match declared {
+            Some((d, f, _)) => (d, f),
+            None => {
+                // a derived level below n (a clause, a lemma or a mark at
+                // level d): its own witness at d, carried up
+                let d = self.obj_marks(c).ok()?.trunc?;
+                if d >= n || (d == -2 && n == -1) || self.trunc_cum.is_empty() {
+                    return None;
+                }
+                (d, self.trunc_witness(c, d).ok()?.0)
+            }
+        };
         let mut w = f;
         for l in std::cmp::max(d, -1)..n {
             let (cv, fv, body) = self.trunc_cum.get(&l).copied()?;
@@ -3291,6 +3303,70 @@ impl Checker {
             w = self.st.subst_tm(body, &s, &mut memo);
         }
         Some(w)
+    }
+
+    /// (T-lim) built at n = −2, −1 for a limit L of a diagram with object
+    /// entries only (a product, ⊤): fill_L : π_x ⇒ π_y over P₁(L) is
+    /// η⁻¹ ; Λ on cells (m_j) ; η with m_j := β⁻¹ ; (Λ_j ◃ fill_{L_j}) ; β,
+    /// Λ_j := Λ(P₁(L_j); P₁(L); π_x ; π_j, π_y ; π_j), and ctr_L := Λ(ctr_{L_j})
+    /// at n = −2. None (the witness atom stays) for a diagram with arrows,
+    /// whose 3-cell components need fill-uniqueness one level up.
+    fn lim_built(&mut self, c: TmId, n: i32) -> Option<(TmId, Option<TmId>)> {
+        let b = match self.st.tmd(c) {
+            Tm::Obj(b) => *b,
+            _ => return None,
+        };
+        let (ctx, th) = match self.st.breps.get(b).clone() {
+            Brep::Lim(ctx, th) => (ctx, th),
+            _ => return None,
+        };
+        let es = self.st.ctxs.get(ctx).clone();
+        if es.iter().any(|e| e.ty != self.st.star) {
+            return None;
+        }
+        let (p1, u, v) = self.pn(c, 1).ok()?;
+        let mut cu = vec![];
+        let mut cv = vec![];
+        let mut ms = vec![];
+        let mut ctrs = vec![];
+        for j in 0..es.len() {
+            let (fj, ctj) = self.trunc_witness(th[j], n).ok()?;
+            if n == -2 {
+                ctrs.push(ctj?);
+            }
+            let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
+            let uj = self.comp(u, pj).ok()?;
+            let vj = self.comp(v, pj).ok()?;
+            let (pj1, _, _) = self.pn(th[j], 1).ok()?;
+            let bj = match self.st.tmd(pj1) {
+                Tm::Obj(bj) => *bj,
+                _ => return None,
+            };
+            let lamj = self.st.tm(Tm::Lam(bj, p1, vec![uj, vj]));
+            let bx = self.st.tm(Tm::Beta(bj, true, vec![], p1, vec![uj, vj], 0));
+            let by = self.st.tm(Tm::Beta(bj, false, vec![], p1, vec![uj, vj], 1));
+            let wf = self.whisk_l(lamj, fj).ok()?;
+            let m1 = self.comp(wf, by).ok()?;
+            let m = self.comp(bx, m1).ok()?;
+            cu.push(uj);
+            cv.push(vj);
+            ms.push(m);
+        }
+        let mut args = cu.clone();
+        args.extend(cv);
+        args.extend(ms);
+        let lc = self.st.tm(Tm::LamC(b, p1, args));
+        let e0 = self.st.tm(Tm::Eta(b, true, u));
+        let e1 = self.st.tm(Tm::Eta(b, false, v));
+        let t1 = self.comp(lc, e1).ok()?;
+        let f = self.comp(e0, t1).ok()?;
+        let ct = if n == -2 {
+            let t = self.top_obj();
+            Some(self.st.tm(Tm::Lam(b, t, ctrs)))
+        } else {
+            None
+        };
+        Some((f, ct))
     }
 
     /// hd(t) = dim t − 1, and the 0-target of t.

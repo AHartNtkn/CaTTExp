@@ -32,3 +32,19 @@ check "the same filler at its own level" (C : *)^{trunc 0}
   : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
 fail "no step down: a set is not a proposition" (C : *)^{trunc 0}
   : pi(prod(C, C); a) -> pi(prod(C, C); b) := propfill(C)
+-- (T-lim) built at n = −2, −1 for limits of diagrams with object entries only:
+-- η⁻¹ ; Λ on cells of the factors' fillers (each read through β) ; η
+let prod3 (A B D : *) := Lim{ (a b d : *) | A, B, D }
+let ctrfill (C : *)^{trunc -2} : top -> C := ctr_C
+check "a product of propositions is a proposition: T-lim built" (A B : *)^{trunc -1}
+  : pi(prod(prod(A, B), prod(A, B)); a) -> pi(prod(prod(A, B), prod(A, B)); b) := propfill(prod(A, B))
+check "⊤ is a proposition: T-lim built over the empty diagram" : pi(prod(top, top); a) -> pi(prod(top, top); b) := propfill(top)
+check "a ternary product of propositions" (A B D : *)^{trunc -1}
+  : pi(prod(prod3(A, B, D), prod3(A, B, D)); a) -> pi(prod(prod3(A, B, D), prod3(A, B, D)); b) := propfill(prod3(A, B, D))
+check "a product of contractibles has a centre: T-lim built" (A B : *)^{trunc -2} : top -> prod(A, B) := ctrfill(prod(A, B))
+check "a product of propositions is a set: T-lim built, then T-cum" (A B : *)^{trunc -1}
+  : pi(P2(prod(A, B)); f) -> pi(P2(prod(A, B)); g) := setfill(prod(A, B))
+check "a product of sets is a 1-type: T-lim's witness at level 0, then T-cum" (A B : *)^{trunc 0}
+  : pi(P3(prod(A, B)); a) -> pi(P3(prod(A, B)); b) := gpdfill(prod(A, B))
+fail "a product with a set factor is not a proposition" (A : *)^{trunc -1} (B : *)^{trunc 0}
+  : pi(prod(prod(A, B), prod(A, B)); a) -> pi(prod(prod(A, B), prod(A, B)); b) := propfill(prod(A, B))

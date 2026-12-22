@@ -696,3 +696,19 @@ In each case the apex value is a syntactic instance of the former whose universa
 **Status of route (B):** (B0)–(B6) all have sketch-level entries. **C5⁺ is now at sketch level modulo input (i) only**, the slot-law coherence (S40 thread). The next step is an independent check of §§32–32.3.
 
 > **Checked 2026-12-22 (`reviews/c5plus-span-translation-check-2026-12-22.md`): the method holds, but more than input (i) is left.** The kernel has no clause marking ⟨α⟩ `inv` for α `inv` in FULL, and none marking the DESC_{k+1} cell v (cocartesian, or `inv` when θ is). So those transition cells are not shown to be in D. Both clauses are sound and are proposed there. (LOC-fib)'s transition has to be shown to be a map of fibrations above level 1. (B4) should be stated relative to the given syntactic value, because the syntactic Full and marked limits are not points of a package in Y_𝓕. The one-constant extension is still refused.
+
+## 33. Fold-in: check of §§32–32.3 (`reviews/c5plus-span-translation-check-2026-12-22.md`, 2026-12-22)
+
+The method is right and no counterexample was found. The one-constant extension is still refused: the translation accepts it, and M stops at k because its fibre is empty. **But more than input (i) remains.** All of it is paper-level.
+
+1. **(FULL-inv), proposed.** α inv ⟹ ⟨α⟩ inv. FULL's transition cell is a lift ⟨e⟩ with e inv, and no clause marks it. inv-intro seems to give only a tower (underivability is not proved). The rule is sound because ι reflects invertibility. (B3) needs it too.
+2. **(DESC-inv), proposed.** θ cocartesian ⟹ v's mates are inv, and θ inv ⟹ v inv. The DESC_{k+1} rule does not mark v. DESC-univ and DESC-tr still have to be written for t^J.
+3. **(LOC-fib) transitions.** Base change translates. But L_r → L_{r′} must be a map of fibrations. Level 1 is sketched in the review. Higher levels need either an argument or a functoriality clause.
+4. **Evidence premises.** The formers' inv premises (FULL-uni, LAM-inv, and the new clauses) must accept evidence, as SUB-uni's do. Spec §6.9 should state (SUB-cons) and its inv mark, which Agda already has.
+5. **(B4) restated.** The conclusion holds, since no rule reads a cell known only by a tower. But the reason given in §32.3 is wrong for FULL and marked limits, which are not points of a package in Y_𝓕. State (B4) relative to the given syntactic value: M's fibre is over that value, with no package condition for those rows.
+6. **(B2) corrected.** "Same head on translated arguments" fails for residuals (Reynolds' arrow), INIT (over a base at the apex), FULL (iterated over r/J) and colimits. The review gives the right translations for the first three and for BREP. The induction must use those clauses. Gap marks are missing from the list.
+7. **ps.** ps by conj is sound and suffices for FULL, except at hom-dimension 0, which can be excluded. "Every mark list" (§32.2) is too strong for object marks, where the datum must be transported, and for user schemes.
+
+**Owners.** The rule proposals (1, 2, and the evidence premises in 4) are to be agreed with "Settle the kernel mark judgment" (asked). Item 3 is to be agreed with "Extend classifiers and fibration colimits", the owner of (LOC-fib) (asked). Items 5–7 and the write-up of 2 and 6 are owned here.
+
+**Status of C5⁺:** sketch, modulo input (i) (S40), the two mark clauses and the LOC functoriality (with their owners), and the write-up here.

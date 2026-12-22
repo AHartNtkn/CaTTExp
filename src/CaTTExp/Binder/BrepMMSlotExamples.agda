@@ -800,3 +800,14 @@ kappa1-inv = refl
 -- Without (a′₁), (MARK) alone does not accept the inverse.
 kappa1-needed : ok (tyOf ΓT k1Inv) ≡ false
 kappa1-needed = refl
+
+-- Non-permissiveness of (a′₁): an unmarked variable of κ₁'s type gets no
+-- inverse under k1Mark, an inv-marked one does under (MARK) alone.
+linvOf : Tm → Tm
+linvOf f = bnd (mm (dz (Des.linv 1))) 0 ε (⟨⟩ ,ₛ Kappa1.W (var 0) ,ₛ L₁ (var 0) ,ₛ f)
+
+kappa1-negs :
+  ok (K1M.infer (ΓT ▸ arr ⋆ K1.W (L₁ (var 0))) (linvOf (var 1)) >>= λ r → just (fst r)) ∷
+  ok (tyOf (ΓT ▸[ minv ∷ [] ] arr ⋆ K1.W (L₁ (var 0))) (linvOf (var 1))) ∷ [] ≡
+  false ∷ true ∷ []
+kappa1-negs = refl

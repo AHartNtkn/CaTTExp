@@ -13,9 +13,12 @@
 -- Part 4: `cstep-ok`: cstep is a well-typed 3-cell between the two
 --   composites, given the pure coherence certificate of its statement
 --   (a pure Q, A, t, u embedding to Qn n and the 3-cell type over the
---   variable chain, with the pure checker's evidence). That certificate
---   is decidable and closed; at a concrete shape it is refl and tt.
--- Part 5: that is so at the associator of three 2-cells.
+--   variable chain, with the pure checker's evidence). The certificate
+--   does not depend on Γ, x, y or ls; at a concrete shape one writes the
+--   pure Q, A, t, u, and the equations are then refl and the evidence tt.
+--   It exists only when the two trees give a genuine pure coherence.
+-- Part 5: every hypothesis instantiated at the associator of three
+--   2-cells, for any typed chain (the only shape checked here).
 ------------------------------------------------------------------------
 
 open import CaTTExp.Prelude
@@ -263,7 +266,7 @@ module _ {σ n ls x y} (L : Look σ n ls x y) where
 ------------------------------------------------------------------------
 -- Part 4: actSub's lookups along a composable chain, and cstep typed.
 
-open import CaTTExp.Binder.PureEmbed (cohSig b shape) side mark using (SidePure; embCtx; embTy)
+open import CaTTExp.Binder.PureEmbed (cohSig b shape) side mark using (SidePure)
 open import CaTTExp.Binder.BrepInitTPCoh b shape side mark using (cohP; fromJust)
 open import CaTTExp.Binder.BrepInitTPPaste3 b shape side mark using (Tree; EvOK; ev-ok; C3OK)
 open P3 using (C3; c3; ct; cs; cu; h0; h1; ty3; cstep)
@@ -371,6 +374,15 @@ private
     u3 = prw (pv 4) (P.arr pH (pv 2) (pv 3)) (pv 7) (prw (pv 6) (P.arr pH (pv 3) (pv 5)) (pv 7) (pv 8))
     e₁ = vR (vR (lf 0) (lf 1)) (lf 2)
     e₂ = vR (lf 0) (vR (lf 1) (lf 2))
-    ok : ∀ {Γ x y h} (sp : SidePure) (dx : Γ ⊢tm x ∶ ⋆) (dy : Γ ⊢tm y ∶ ⋆) (l₁ l₂ l₃ : Leaf) → _
-    ok {Γ} {x} {y} {h} sp dx dy l₁ l₂ l₃ =
-      cstep-ok sp dx dy {l = l₁} {ls = l₂ ∷ l₃ ∷ []} {h = h} {e₁ = e₁} {e₂ = e₂} Q3 A3 t3 u3 tt tt tt tt refl refl
+    open import CaTTExp.Binder.BrepInitTPPaste3 b shape side mark using (tlf; tR)
+
+    -- Every hypothesis instantiated, at any typed chain g ⇒ m₁ ⇒ m₂ ⇒ h.
+    full : ∀ (sp : SidePure) {Γ x y g m₁ m₂ h a₁ a₂ a₃} (dx : Γ ⊢tm x ∶ ⋆) (dy : Γ ⊢tm y ∶ ⋆)
+           (dg : Γ ⊢tm g ∶ arr ⋆ x y) (d₁ : Γ ⊢tm m₁ ∶ arr ⋆ x y) (d₂ : Γ ⊢tm m₂ ∶ arr ⋆ x y) (dh : Γ ⊢tm h ∶ arr ⋆ x y)
+           (c₁ : Γ ⊢tm a₁ ∶ arr (arr ⋆ x y) g m₁) (c₂ : Γ ⊢tm a₂ ∶ arr (arr ⋆ x y) m₁ m₂) (c₃ : Γ ⊢tm a₃ ∶ arr (arr ⋆ x y) m₂ h) →
+           C3OK Γ x y (cstep x y (leaf a₁ g m₁ ∷ leaf a₂ m₁ m₂ ∷ leaf a₃ m₂ h ∷ []) e₁ e₂)
+    full sp dx dy dg d₁ d₂ dh c₁ c₂ c₃ =
+      fst (cstep-ok sp dx dy Q3 A3 t3 u3 tt tt tt tt refl refl dg
+            (lcons refl d₁ c₁ (lcons refl d₂ c₂ (lcons refl dh c₃ lnil))) tt tt
+            (tR (tR (tlf 0 dg d₁ c₁) (tlf 1 d₁ d₂ c₂)) (tlf 2 d₂ dh c₃))
+            (tR (tlf 0 dg d₁ c₁) (tR (tlf 1 d₁ d₂ c₂) (tlf 2 d₂ dh c₃))))

@@ -109,6 +109,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [surface-decisions.md](surface-decisions.md): every surface question, settled, with its evidence.
 - [surface-conservativity.md](surface-conservativity.md): which strictifications are safe over the kernel.
 - [strict-surface-two-tier.md](strict-surface-two-tier.md): what the surface may identify over two-tier L.
+- [whisker-distribution-resolution.md](whisker-distribution-resolution.md): the operad resolution that makes whisker distribution (D₀) strict, with the proof that it is contractible (S65).
 - [wide-au-surface.md](wide-au-surface.md): the per-cut proof route for wide associators and units.
 - [r222-full-kernel.md](r222-full-kernel.md): conservativity under heads and binders.
 - [raw-homotopy-variable-form.md](raw-homotopy-variable-form.md): the homotopy theory those proofs use, for variable-form L.

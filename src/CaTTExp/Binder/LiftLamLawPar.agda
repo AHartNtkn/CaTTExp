@@ -4,7 +4,9 @@
 -- notes/catt-aesthetic-audit.md §3.7).
 --
 -- Openly the two closures of a Λ unclose to one g := Λ_T(b) : W → T,
--- and the Λ clause's cell (CaTTExp.Binder.LiftForallCmp.LamClause) is
+-- and the open analogue of the Λ clause's cell
+-- (CaTTExp.Binder.LiftForallCmp.LamClause; the conv steps below bridge
+-- the whisker's lw-form boundaries; not checked equal to its unclose) is
 --
 --   θ  := η⁻_{g;φ} ∗ Λ_W(α)  :  g ; φ ⇒ g,
 --   α  := assoc ∗ conv ∗ (g ◃ β_φ) ∗ conv⁻ ∗ β_g  :  (g;φ);π ⇒ b,

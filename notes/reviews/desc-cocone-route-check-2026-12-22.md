@@ -1,0 +1,71 @@
+# Check of the cocone route for (G) at Desc^μ and marked indices
+
+*2026-12-22, ledger S66(c), thread "Verify coherence for homwise Steiner diagrams", at the coordinator's request. Subject: `computed-shape-case-split-second-reading-2026-12-22.md` §§3–4 (PRs 2318, 2329). By hand, argument level. The reader has a competing route (`hss-quotient-cylinders-2026-12-22.md`), compared in §5.*
+
+## Verdict
+
+**The route is right for a generic diagram γ, and one of its three new inputs is not needed and another is already a rule. It does not yet cover an arbitrary γ. The missing piece is G1, which is used at γ although it is proved, and true, only for the generic diagram.** The same gap is in the claim that (G) is settled for Cone and Tr_n.
+
+| Asked | Answer |
+|---|---|
+| (TR-coh) | Holds. It is an instance of (tr-lift) at k ≥ 1, not a new input (§1) |
+| (T-choice) | Can be dropped. (CYL-ind) joins the transported action to the ind action (§2) |
+| (T-ind) | Holds as stated |
+| Lemma M (drop the marks) | Holds (§3) |
+| The mirror image | Holds for the shapes involved (§3) |
+| Chains with no common diagram | Covered, for generic γ, since G1 uses no scheme. For other γ see §4 |
+| Step 3, "q lies over a word conversion of the cocone" | Not true as written, and harmless (§2) |
+| Step 4, G1 at Cocone(Γ; S)[γ] | **Gap** (§4) |
+
+## 1. (TR-coh)
+
+Every structural cell between transports is defined as a filler of (tr-lift): spec §9.2 derives (tr-nat), (tr-comp), (tr-ps), (tr-map) and (tr-cell) that way. So whiskering it with the lift λ gives its base cell, up to an `inv` comparison. This passes to composites, to inverses, and to pastings of transports, whose lift is the pasting of the lifts, distinguished by (CF-wh).
+
+Let θ, θ′ be two parallel invertible cells of this kind whose base cells are joined. Then R_{s,T} sends both to joined cells. (tr-lift) at the next k lifts the join, and (LIFT-inv) makes it `inv`. (tr-lift) is stated for every W and every k. The domains B_v ×_{γ(x)} E_x are allowed as W, and the cocone cell at a variable of any dimension is a lax 2-cell between maps out of B_v, so (FIB-tr) covers every index dimension. So step 6 of the note's list does not have to supply anything here.
+
+## 2. Steps 1–3
+
+- *Step 1* is right. "λ is joined to 1" is a type over the generic datum, and DESC₀'s comparison is an `inv` cylinder of all its entries.
+- *Step 3, the action.* The transport of the cocone's action is defined uniformly over the variable cylinder (b, c : w ⇒ b), like the ind action. Both are trivial at c = 1. So (CYL-ind) joins them, and no choice has to be imposed.
+- *Step 3, the word conversion.* The text says that each ≈-step between the values E_w is the image of the same step between cocone values. This fails. E_{α ▹ k} is the composite E_k ∘ E_α, with no interchanger, while one of the whiskered cocone values contains an interchanger of ι_f or ι_k with a 2-cell. So two values of E can be ≈ over cocone values that are not. *Repair:* let q^co be the invertible cell under q, assembled from the base cells of the steps. It is a pure invertible cell between the cocone values, and need not be a word conversion. (TR-coh) and G1 ask for no more.
+
+## 3. Lemma M and the mirror image
+
+- *Lemma M.* Right. Index words are built from variables and coherences, and clause (ii) of ≈ replaces a coherence by an identity, so it introduces no destructor. The identity on variables is a substitution from the unmarked shape to the marked one.
+- *Mirror image.* Cocone(Γ; c) = O(Cone(OΓ; c)) by definition, where O reverses the odd dimensions. This is `op`, one of L's symmetries (spec §2, the table of dualities), so it carries pasting contexts to pasting contexts and coherences to coherences. (A) and (U) are symmetric, and (D₀) is formulated with whiskers on both sides (`whisker-distribution-wide-2026-12-22.md`). So ≈ is O-symmetric, and G1 with (K-mark) dualizes. It is not the duality D = D_{2,3,…} that exchanges the variances of DESC, and the two should not be confused. No mirror image of DESC is used.
+
+## 4. The gap: G1 at a diagram that is not generic
+
+G1 says: in the raw algebra on Cone(Γ; c), invertible loops at a cone value, with fixed type, form a contractible space. Here Γ itself is the context, and the diagram is its identity. The route applies it to Cocone(Γ; S)[γ], with γ : Γ → Δ arbitrary. There is no reason why this follows by substitution, because q may exist only after γ is put in. With k : z → t in Γ and γ(k) = 1_z, the values at f ◃ (α ▹ k) and (f ◃ α) ▹ k become ≈, and they are not ≈ over Γ.
+
+**The contractibility is false at a general γ.** Take Δ = (x, a) with a a 3-cell on the identity of x, that is, a : 1 → 1 with 1 the iterated identity 2-cell. Let Γ be the 3-globe, with w its top cell, γ(w) := a ∗ a and γ constant at x below.
+- In the cone over (Γ, γ), the cells parallel to p_w include p_w followed by any 4-cell a ∗ a → a ∗ a of Δ. So the invertible loops at p_w with fixed type contain the double loop space of the cells of Δ at a ∗ a.
+- The 3-cells of this kind form the free E₃-algebra on one point. Its component at a ∗ a is the space of two unordered points of ℝ³, which is ≃ ℝP². Its second homotopy group is ℤ.
+- So there are 5-dimensional loops at p_w that are not null. In Cone(Δ; c) such a loop ℓ′ is killed by the cone cell p_{ℓ′}. Here nothing of Δ is coned except the image of Γ.
+
+This does not refute (G). It refutes the argument that every invertible loop is null, which was what removed the need for a list of routes. The loop p_κ ; q⁻¹ is special, since it comes from an index conversion and a word conversion, and I have no example where it is not null.
+
+**Scope.** The same remark applies to Cone and Tr_n at a non-generic γ. §1 of the note under review says that G1 makes the scheme-and-unifier reduction superfluous for them. That holds for generic γ only. For the others the reduction, or the repair below, is still needed.
+
+**A repair to try.** Follow the word conversion factor by factor. A conversion keeps the ordered list of factors that are not ≈ 1 and changes their arguments only by ≈. Each factor of a cone value has a canonical comparison with its strict image over its own pasting scheme. If these comparisons are carried along by each step, the loop is reduced to a loop of conversions of γ(w), null by follow-up §3.1. This is Lemma F of `hss-quotient-cylinders-2026-12-22.md` §4, for cones in place of cylinders. It is not written for cones.
+
+## 5. The two routes
+
+| | Cocone route (PR 2318) | Cylinder route (PR 2326) |
+|---|---|---|
+| Form of the datum | the spec's, throughout | cylinder cells. The spec's form is a localisation of it in the models; the kernel form is open |
+| Generic γ | complete, given G1 dualized | complete in the cylinder form |
+| Arbitrary γ | gap of §4 | covered: with the transversals invertible, the hom from (x, 0) to z is Δ's own hom from γ(x) to z, so the double loops of Δ are seen on both sides, and Lemma F applies |
+| Chains with no common diagram | covered for generic γ | covered |
+| Helps Cone and Tr_n at arbitrary γ | no | no, but Lemma F may transfer |
+
+They fail at different places. The cocone route needs a version of G1 at γ. The cylinder route needs the cylinder h of its §5.2 in the kernel. **The shared core is Lemma F, so it should be read first.** Ordinary HSS for quotients is needed by neither.
+
+## 6. Items
+
+| Item | Owner |
+|---|---|
+| (G) for Cone, Tr_n and Cocone at an arbitrary γ: Lemma F for cones, or another argument for the loop p_κ ; q⁻¹ | "Settle what the surface may identify" (S66(c)); this thread will try Lemma F for cones |
+| Row 7 of §11: the settled part is generic γ; drop (T-choice); (TR-coh) is (tr-lift) | same |
+| Step 3's wording (§2) | "Review the conservativity reduction proof" |
+| A reading of §4 and of Lemma F | the coordinator to assign |

@@ -7,6 +7,8 @@
 - the owner's "second attempt" in `conservativity-reduction.md` §11, step 7 (ind for compatible steps, and the most general unifier for the others);
 - for comparison: §9 there (Proposition G1, (K-mark), Tr_n, and the Desc^∅ sketch), follow-up §§3.1, 3.3 and 5.1–5.3 (`conjectures/answered/semistrict-surface-heads-r6-followup-2026-12-22.md`), spec §5.4 (Cone and Cocone), and spec §9.2 (Desc^μ, R_μ, DESC₀).*
 
+> **Checked 2026-12-22** (`desc-cocone-route-check-2026-12-22.md`): right for generic γ. (TR-coh) is an instance of (tr-lift), and (T-choice) is not needed. Gap in §4 step 4, and in §1: G1 is proved for the generic diagram, and its contractibility is false at a general γ.
+
 ## Verdict
 
 1. **The reduction is right for Cone and Tr_n, but it adds nothing there.** G1 with (K-mark) already settles both, over every finite unmarked index (§1).

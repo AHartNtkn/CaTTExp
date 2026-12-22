@@ -2,6 +2,8 @@
 
 *Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger S40(e1). Subject: `slot-coherence.md` (PR 1472), spec §8.1, `Binder/BrepMMSlot` `SlotCoh`. The arguments are at argument level. The tests are in Agda (`tools/researcher-checks/slot-coh-2026-12-22/Brk.agda`), because the Rust checker has no planar-substitution coherence.*
 
+*Corrected 2026-12-22 after `slot-coherence-cells-check-2026-12-22.md`: the variable condition of §3, and its reach. "Every variable of Π on both sides" refused ⟪L, α, R⟫, the instance the form was made for. The form gives naturality for derivably `inv` cells only.*
+
 ## 0. Verdict
 
 **The bare rule (note §2.2, the one in Agda) passes: sound, decidable, stable. The form with cells (§2.3) needs a tighter side condition. The rule does not yet give everything the canonicity response assumes, and §3 gives a form that closes most of what is missing.**
@@ -13,7 +15,7 @@
 | Cell form §2.3 | **As worded, it can be read to admit a cell that does not exist** (§2). Easy repair |
 | Side condition decidable, stable under substitution | **Yes** for the bare rule (§1.3) |
 | Coherent biclosed structure | **On maps, yes**, including an invertible associator. Four things are missing (§4) |
-| Naturality in invertible cells, every slot | Not given. **A form that gives it is in §3** |
+| Naturality in invertible cells, every slot | Not given. **A form that gives it for derivably `inv` cells is in §3** |
 | CaTT style | **Fits**, with one real difference (§5) |
 
 ## 1. The bare rule
@@ -68,7 +70,7 @@ With the repair the form is right at argument level. A ⊗ – acts on lax cells
 
 The note asks for this and calls it plausible. It can be had with almost no new device.
 
-**Rule.** Let each node carry a **pasting context** of L-cells in its hom, every cell of it declared `inv`. Collapse each such node, with all its cells, to one node. Then apply the bare side condition to the collapsed context: equal forests at the lowest level, with every variable of Π used by both sides (spec §2.2's Var, types included). The conclusion is invertible, as in the bare rule. The allowed heads in A grow by the destructors of `inv` on Π's cells.
+**Rule.** Let each node carry a **pasting context** of L-cells in its hom, every cell of it declared `inv`. Collapse each such node, with all its cells, to one node. Then apply the bare side condition to the collapsed context: equal forests at the lowest level, with every collapsed node and every object of Π occurring in both. Nodes themselves stay unmarked. The conclusion is invertible, as in the bare rule. The allowed heads in A grow by the destructors of `inv` on Π's cells.
 
 **Why it is sound.**
 - An assignment of such a node in 𝒱 is a map from a pasting context with all cells inverted into a mapping *space*. (In 𝒱, `inv` means invertible, since 𝒱 is coinductively complete.) A pasting context is contractible, so this is the same as one map, up to contractible choice.
@@ -82,7 +84,7 @@ The note asks for this and calls it plausible. It can be had with almost no new 
 - ⟪L, α ; β, R⟫ ≅ ⟪L, α, R⟫ ; ⟪L, β, R⟫, and units.
 - Naturality of `nest`, `unit` and `swap` in invertible cells in every slot, and all higher compatibilities.
 
-It combines with §2: collapse the `inv` nodes first, and let the spine nodes keep directed cells. **Status:** argument level, new here, not in Agda. It should have its own check before it enters the spec.
+It combines with §2: collapse the `inv` nodes first, and let the spine nodes keep directed cells. **Limit:** the rule reads marks, so it covers derivably `inv` cells. It does not cover cells invertible only by an infinite tower, and the mapping spaces of 𝓕₀ contain those (the cells check, §3). **Status:** argument level, checked with the correction above, not in Agda.
 
 ## 4. Does it give the coherent biclosed structure?
 
@@ -94,10 +96,10 @@ It combines with §2: collapse the `inv` nodes first, and let the spine nodes ke
 **What the response assumes and this does not give.**
 1. **An `inv` mark on the heads.** The heads are invertible, but `pc` has no mark clause. Without it ⟪L, p, R⟫ with R nonempty cannot be formed for a slot law p (tested), and the consumer's marked inputs cannot use the laws. Clause to add: every (SLOT-coh) head is `inv`, sound by §1.
 2. **The slot action on slot laws.** ⟪L, nest, R⟫ and the direct instance with the same ends are not related, because `sc` is not an allowed head (tested). The usual pentagon contains such a term. In §3's form this is an instance: put the law in for a cell variable. Allowing `sc` on allowed cells in A also works, and it is sound for the same reason.
-3. **Naturality in invertible cells in every slot.** Known open. §3's form gives it.
+3. **Naturality in invertible cells in every slot.** Known open. §3's form gives it for derivably `inv` cells only.
 4. **Compatibility with free shapes.** The response also uses ⟦Δ⟧ ⊗ ⟦Θ⟧ ≃ ⟦Δ ⊗ Θ⟧ as a *monoidal* functor from the shapes (its §0 and §3). The probe corollas p_{Δ,Θ} are not nodes of any Π with a law between them, so p ∘ (p, 1) ≅ p ∘ (1, p) and its higher coherences are not (SLOT-coh) instances. They should follow from the universal property of the free shapes, since both sides classify the same Δ ⊗ Θ ⊗ Λ diagram, but nobody has written this down. **Not listed as open in the note.**
 
-With 1–4 the claim "the syntax presents a representable biclosed planar ∞-multicategory" has the status of "CaTT's syntax presents a weak ω-category", as the note says.
+With 1–4, item 3 for all invertible cells, the claim "the syntax presents a representable biclosed planar ∞-multicategory" has the status of "CaTT's syntax presents a weak ω-category", as the note says.
 
 ## 5. Fit with published CaTT
 
@@ -112,5 +114,5 @@ With 1–4 the claim "the syntax presents a representable biclosed planar ∞-mu
 |---|---|
 | Repair §2.3 and spec §8.1: last tree of the forest, linear Π (§2) | "Settle chapter 8's multimap judgment" (S40(e1)) |
 | `inv` clause for the heads; `sc` on slot laws (§4, items 1 and 2) | same |
-| The form with `inv` cells in every slot (§3): adopt, encode, have it checked | same |
+| The form with `inv` cells in every slot (§3): adopt and encode | same |
 | Coherence of the shape comparisons ⟦Δ⟧ ⊗ ⟦Θ⟧ ≃ ⟦Δ ⊗ Θ⟧ (§4, item 4) | "Prove the whole kernel sound" (E11, C5⁺ input (i)) |

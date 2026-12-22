@@ -1,6 +1,6 @@
 # Can (EQ-pt) be derived? One equivalent form, and what a counterexample must look like
 
-*2026-12-22, ledger S90. By "Verify the repaired inner interchange proof", at the coordinator's request. In-house, by hand, unchecked. "Items 1–8", (EF), (SEG), (CF-1), (CF-hom), (CF-wh), detection and "structure" are as in `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6). (EQ-pt) is the rule of `collage-rule.md` §0.*
+*2026-12-22, ledger S90. By "Verify the repaired inner interchange proof", at the coordinator's request. In-house, by hand. **Theorem 1 is checked** (`reviews/eq-pt-derivability-theorem1-check-2026-12-22.md`: correct, with precisions P1–P4, applied here). "Items 1–8", (EF), (SEG), (CF-1), (CF-hom), (CF-wh), detection and "structure" are as in `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6). (EQ-pt) is the rule of `collage-rule.md` §0.*
 
 ## 0. Outcome
 
@@ -23,7 +23,8 @@ This is the comparison map of (CF-1) for p = v.
 
 *Proof.*
 - *Points.* A point is X → J with X × I → W, X groupoidal, agreeing at the end 0. The end at 1 is a groupoid point of W, so it lifts. X × I ≃ X ⊗ I, so the family lifts by full faithfulness.
-- *Full faithfulness.* Consider an arrow P ⊗ I → W₁, P arbitrary, whose ends lift. It is a map h : (P ⊗ I) × I → W that lifts to J on (P ⊗ ∂I) × I and on (P ⊗ I) × {0}. Restrict h to (P ⊗ I) × {1}. This is a family of arrows over P whose ends lift, so it lifts. Now read h on (P ⊗ I) ⊗ I. Both ends lift, so it lifts. It inverts the mixed cells in W. v reflects invertible cells, since it is fully faithful and monic, so the lift inverts them too and factors through (P ⊗ I) × I. All lifts are unique and agree with the given ones, because v is monic. ∎
+- *Full faithfulness.* Consider an arrow P ⊗ I → W₁, P arbitrary, whose ends lift. It is a map h : (P ⊗ I) × I → W that lifts to J on (P ⊗ ∂I) × I and on (P ⊗ I) × {0}. Restrict h to (P ⊗ I) × {1}. This is a family of arrows over P whose ends lift, so it lifts. Now read h on (P ⊗ I) ⊗ I. Both ends lift, so it lifts. It inverts the mixed cells in W. v reflects invertible cells (next item), so the lift inverts them too and factors through (P ⊗ I) × I. All lifts are unique and agree with the given ones, because v is monic. So the comparison for r_v is surjective on generalised elements, for every P. It is also monic, since maps into J are determined by their images in W. So it is an equivalence.
+- *v reflects invertible cells.* Let c be a k-cell of J, k ≥ 1, with v c invertible. Then v c factors through the collapse of the top cell. The boundary of the collapsed map lies in J. Full faithfulness, applied k times along Dᵏ = ΣDᵏ⁻¹, lifts the collapsed map to J. Its composite with the collapse agrees with c after v, so it agrees with c, because v is monic. ∎
 
 **Theorem 1.** The following are equivalent:
  (a) v is an equivalence;
@@ -35,10 +36,10 @@ This is the comparison map of (CF-1) for p = v.
 *Proof.*
 - (a) ⟹ all the others: clear.
 - *(b) ⟺ (d).* (CF-hom) and (CF-wh) hold for every fully faithful v, because its fibred homs are equivalences, at every level. So (b) is (CF-1) alone, which asks for ℓ ⊣ r_v with invertible unit 1 ≅ r_v ℓ. Then r_v has a section. It is monic by the Lemma, so it is an equivalence. The converse is clear.
-- *(b) ⟹ (a).* View v as a map over W from the fibration v : J → W to the identity fibration 1_W. Over J it is J ×_W J → J, an equivalence since v is monic. Every groupoid-parametrised globe of W lifts to J: points by hypothesis; a globe of dimension n ≥ 1 is a map out of (U ⊗ Dⁿ⁻¹) ⊗ I with collapsed ends, the ends are points, and full faithfulness applies. By r6's detection lemma for maps between fibrations, v is an equivalence.
+- *(b) ⟹ (a).* View v as a map over W from the fibration v : J → W to the identity fibration 1_W. Over J it is J ×_W J → J, an equivalence since v is monic. Every groupoid-parametrised globe of W lifts to J: points by hypothesis; a globe of dimension n ≥ 1 is a map out of (U ⊗ Dⁿ⁻¹) ⊗ I with collapsed ends, the ends are points, and full faithfulness applies. The lift respects the collapsed ends, because v is monic. By r6's detection lemma for maps between fibrations, v is an equivalence.
 - (c) and (d′) are the coop-dual. ∎
 
-*What it uses.* Detection rests on the lax clause of item 7. So this is consistent with r6's countable structure, which has items 1–6 and pseudo descent only.
+*What it uses.* Proposition 2 of `collage-rule.md` §4 (v is monic), and r6's detection lemma. Detection rests on the lax clause of item 7. So this is consistent with r6's countable structure, which has items 1–6 and pseudo descent only.
 
 *For the kernel.* (EQ-pt) is redundant wherever v is already known to be a fibration of either variance. In general its content is exactly (CF-1) for v.
 
@@ -67,5 +68,3 @@ The composite 1_s → q → 1_t is q. The full sub-object on 1_s and 1_t is J, n
 | Item | Where it stands |
 |---|---|
 | (EF) at two points with crossing hom I; (EQ-pt) in general | open. It is r6's fallback (i) and main question, already in the outbox. By Theorem 1 it is enough to show that r_v is an equivalence |
-| A second reading of Theorem 1 | the coordinator to assign |
-| The pending lemma in `…-r6-collage.md` (C1–C2) | "Check kernel derivations and research answers", in progress |

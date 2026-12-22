@@ -87,7 +87,7 @@ Each primitive of `spec/kernel-summary.md`, and why it stays primitive. "Content
 | DESC, DESC-tr | HoTT gets descent from univalence | No universes (standard 5), so descent is an axiom, as in an ∞-topos. DESC-tr's derivation from DESC + INIT is blocker 9 of `simplification-blockers.md`. Owned (UFREE). |
 | A1 (I → ⊤ `inv`) | ⟦D⁰⟧ ≃ ⊤ by INIT | Not derivable: I is the unit of the multimap judgment, and "the unit is terminal" (semicartesianness) is a property of Gray's tensor, not of representable multicategories in general. Content. |
 | C1′ (A × W as ⊗ with mixed cells inverted) | — | Content (proved and verified 2026-11-18). |
-| (a′) (C/⟦Dⁿ⟧ → lax cotensor `inv`) | Yoneda between the multimap judgment and 𝒦 | **Not derivable by any known route (§4.1).** It is the higher-level half of the time-slot reading, the bridge between chapter 8's cells and the ambient cells. Semantically automatic. It leaves only if the multimap judgment does (S40, option S2). Underivability: S78(e), this thread. |
+| (a′) (C/⟦Dⁿ⟧ → lax cotensor `inv`) | Yoneda between the multimap judgment and 𝒦 | **Not derivable by any known route (§4.1).** It is the higher-level half of the time-slot reading, the bridge between chapter 8's cells and the ambient cells. Semantically automatic. It leaves only if the multimap judgment does (S40, option S2). Underivability: S78(e), owner "Derive groupoid marks from the core" since 2026-12-22. |
 | Schemes Inv, Ps, Grpd_k | — | Grpd_k goes with §2. Inv and Ps are the cell marks above. |
 | (COH) mark clauses | — | Decision procedure for `inv` on coherences. Not a definition target. |
 
@@ -107,5 +107,5 @@ The table first listed (a′) as a plausible Yoneda candidate. It is not, and th
 - **(a)** Adopt §2: spec §3.2, §3.3 ((OBJ-k) and (OBJ-seg) read the telescope), §3.9 (Grpd_k scheme and (GRPD-intro) become a substitution), §6.9 ((SUB-grpd) restated as (SUB-tail)), §9.1 ((O-colim) and (O-init-g) as lemmas), the kernel summary, and the checker (atom as surface shortcut, as K16). It needs the (OBJ-k) derivation written out, including the lax direction of the naturality cell, and an independent check. Decide cost 2 (BREP carriers) on evidence: try the positivity extension first, and fall back to BREP-mark.
 - **(b)** Agda: (SUB-tail) as a cell-mark clause in `Binder/SubOnly`, and (OBJ-k) from the datum over an abstract interface, in the style of `Locality/TruncDefined.agda`, with a non-vacuity model.
 - **(c)** Spec wording for (DES-inv) (§3).
-- **(e)** (a′): not derivable by any known route; it is the bridge between the two cell notions (§4.1). Open: underivability, by a non-standard model, or a derivation. Owner: this thread. Moot if S40 option S2 is adopted.
+- **(e)** (a′): not derivable by any known route; it is the bridge between the two cell notions (§4.1). Open: underivability, by a non-standard model, or a derivation. Owner: "Derive groupoid marks from the core" (since 2026-12-22). Moot if S40 option S2 is adopted.
 - **(d)** Standing: any thread that adds a former checks it against the remaining primitives in §4 and records the result here.

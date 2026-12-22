@@ -109,6 +109,26 @@ with faces ∂₀θ, ∂₁θ : (L ▸ Z), the restrictions along the endpoints 
 
 **Status.** Argument level. The first version was checked in `reviews/cen-check-2026-12-22.md`, and the repair above follows that review's §2. The repaired form is not yet rechecked. It is not adopted in the spec: adopting it would retire (a′) as a primitive, so it waits for an independent check. There is no Agda, because of the move to Rocq.
 
+## 3.3 Audit: who reads (a′)'s mark
+
+This follows `reviews/cen-check-2026-12-22.md` §4. Each consumer of (a′) in the adopted kernel (S1), and what it uses:
+
+| Consumer | What it uses |
+|---|---|
+| GB-probe and the probe-pair row at every disk pair (`chapter8-brep.md` §7.9, Lemma C, both gaps) | κ_j "is an equivalence of objects", transported by Lemma EP (§4.1), which takes e, e′ and the invertible θ, θ′, which is inverse data. L_m(κ_n) uses only that a limit preserves equivalences. **No mark.** |
+| (lhom) at higher levels (spec §8.3) | Through §7.9. **No mark.** |
+| (MIX-intro)'s sq(t; a, b) | The derived probe-pair row at D¹ ⊗ D¹, so through §7.9. **No mark.** |
+| `marks-soundness.md` §4.5, `groupoid-core.md`'s model checklist | Soundness of the clause itself, not a use of it |
+| S2^cl's probe templates (`residuals-unary.md` §9.1) | A presentation that is not adopted. It would need the template, not the mark (cen-check §4) |
+| `Binder/BrepGBMark` (Agda) | Encodes (a′) as a mark clause. Retiring it would be a Rocq-side change |
+
+**User terms.** Any term containing κ_n gets its `inv` mark through (OP-inv), (INV-fac) or FULL only if κ_n is marked. With (CEN), κ_n has explicit inverse data, but by spec §3's saturation theorem the mark cannot be recovered from that data.
+
+**Decision.** (a′) stays a mark clause.
+- Removing it would shrink the mark judgment on user terms. Standard 4 says to keep the more general kernel.
+- Its content is now justified by (CEN): κ_n is an equivalence by derivation. So (a′) is the mark on a map already shown to be invertible, like the clauses A1 and C1′.
+- Spec §8.0 item 3 records this. If the project later wants fewer primitives, this table is the list of what to change.
+
 ## 4. What is left
 
 - **(Q):** proved (§3.1). The outbox prompt is withdrawn unsent.

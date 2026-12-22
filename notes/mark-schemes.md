@@ -369,27 +369,36 @@ Not checked:
 - uniqueness of the coalgebra map;
 - the other half of Lambek.
 
-### 9.6 Projections at conjugation evidence [argued 2026-12-22, "Verify the repaired inner interchange proof"; checked 2026-12-22, CORRECT WITH FIXES G1–G4, `reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`]
+### 9.6 Projections at conjugation evidence [argued 2026-12-22, "Verify the repaired inner interchange proof"; checked 2026-12-22, CORRECT WITH FIXES G1–G4, `reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`; fixes applied 2026-12-22]
 
 (S-conj) (spec §3.9) concludes Γ ⊢ t′ P by conj(c; e_c, e) from Γ ⊢ t P by e and a cylinder c : t ⇝ t′ all of whose cells are `inv`. (S-proj) then needs clause cells at t′. They cannot be new unrelated heads: the gluing has no value for those when P is proof-relevant (`reviews/kernel-soundness-39-6-and-trunc-filler-check-2026-12-22.md` §2). This section builds them as terms.
 
-An *inv cylinder* is one all of whose cells are `inv`, bare or by evidence. Terms act on cylinders (spec §5.4.3), the action on an `inv` cylinder is `inv` by (INV-fac), (OP-inv) and (COH-inv), and faces go to faces literally.
+An *inv cylinder* is one all of whose cells are `inv`, bare or by evidence. Terms act on cylinders (N, spec §5.2, on the cylinders of §5.3.1), the action on an `inv` cylinder is `inv` by (INV-fac), (OP-inv) and (COH-inv), and faces go to faces literally.
 
 **Lemma F (lid with filler).** Let m ≥ 1, and let an inv cylinder over ∂Dᵐ go from (A⁻, A⁺) to (B⁻, B⁺). For every m-cell F : A⁻ → A⁺ there are an m-cell F′ : B⁻ → B⁺ and an `inv` (m+1)-cell that together extend the cylinder to one over Dᵐ, with ends F and F′. Conversely F can be built from F′.
 
 *Proof.* Induction on m. We use the lid lemma of `grpd-datum.md` §4.1, which gives a lid without a filler in every dimension, and one addition to it: *if F is `inv`, its lid is `inv`*, because the lid is built from F by whiskering and composing with `inv` cells.
 
-*Inverse data.* Let u := e_a be the component at the first 0-dimensional face, u⁻ := u⁻ʳ and ρ : u ; u⁻ ⇛ 1. The usual correction of the other cancellation gives λ′ : u⁻ ; u ⇛ 1 with an `inv` triangle cell τ : u ; λ′ ≅ ρ ; u. It is a finite pasting of destructors and interchangers.
+*Inverse data.* Let u := e_a be the component at the first 0-dimensional face, u⁻ := u⁻ʳ and ρ : u ; u⁻ ⇛ 1. The usual correction of the other cancellation gives λ′ : u⁻ ; u ⇛ 1 with an `inv` triangle cell τ : u ; λ′ ≅ ρ ; u. It is a finite pasting of destructors and interchangers. Write ρ⁻ := ρ⁻ˡ : 1 ⇛ u ; u⁻ for the inverse that λ_ρ : ρ⁻ · ρ ⇛ 1 cancels. Then τ and λ_ρ give an `inv` 3-cell
+
+  τ̂ : (ρ⁻ ; u) · (u ; λ′) ≅ (ρ⁻ ; u) · (ρ ; u) ≅ 1_u.
+
+*Reading a cylinder in a hom.* A cylinder over Dᵐ with ends A, B is read below as one over Dᵐ⁻¹ in the hom, from A ; e_b to e_a ; B. The two readings have the same cells, up to rebracketing of whiskered composites. The rebracketing is the RC cell (spec §5.1) on the generic cylinder context, substituted, and the fillers below are conjugated by it.
 
 *m = 1.* F′ := u⁻ ; F ; e_b, and the filler F ; e_b ⇛ u ; F′ is ρ⁻ whiskered, with associators and a unitor.
 
 *m > 1.* Put k := m − 1, and write L := u ; – and M := u⁻ ; –, acting on the cells of the homs.
 1. The rest of the cylinder is one over ∂Dᵏ in the hom from the source of A to the target of B, from A^± ; e_b to L B^±. By induction it extends over F ; e_b, with other end G : L B⁻ → L B⁺ and an `inv` filler.
 2. λ′ gives an inv cylinder over ∂Dᵏ from M L B^± to B^±. By induction it extends over M G, with other end F′ : B⁻ → B⁺. Call the extended cylinder Φ.
-3. *Claim: there is an `inv` cell ψ : G ≅ L F′ between these parallel cells.* Two cylinders start at L M G. One is L Φ, which ends at L F′ and lies over L λ′_B. The other is the action of ρ on G, which ends at G and lies over ρ_{L B}. Composing the inverse of the second with the first gives an inv cylinder Ψ from G to L F′. Its boundary cylinder is ρ_{L B}⁻ followed by L λ′_B, and τ joins this to the identity cylinder, at every face of B at once, by the Gray cells of τ with the faces. So the source and target of Ψ's principal cell are joined to G and L F′ by an inv cylinder over ∂Dᵐ, whose cells are the Gray cells of τ and unit coherences. The principal cell of Ψ is an `inv` m-cell of that hom, and its lid along this cylinder is ψ. The lid lemma is used here only for existence, so there is no induction on a higher dimension.
+3. *Claim: there is an `inv` cell ψ : G ≅ L F′ between these parallel cells.* The action of the cell ρ⁻ on G is an inv cylinder from G to L M G, over ρ⁻_{L B}. (No cylinder is inverted: ρ⁻ is itself a cell, and x ↦ (–) ; x acts on it.) Composed with L Φ, which goes from L M G to L F′ over L λ′_B, it gives an inv cylinder Ψ from G to L F′. The boundary cylinder of Ψ is ρ⁻_{L B} followed by L λ′_B. The action of τ̂ on B (N for the term x ↦ x ; B) joins (ρ⁻ ; u) · (u ; λ′) acting on B to the identity cell acting on B, at every face of B at once, with matching boundaries by construction. Three comparisons identify its ends with the boundary of Ψ and the identity cylinder:
+   - N of a whiskered cell against N on a whiskered term, (ρ⁻ ; u) ; B against ρ⁻ ; (u ; B), and likewise for u ; λ′;
+   - N of a vertical composite against the composite of the N's;
+   - N of an identity against the identity cylinder.
+
+   Each is an RC cell on a *generic* cylinder context, with variables in place of u⁻, u and the 1's, and is substituted afterwards. The order matters: a context with a cell u ; u⁻ ⇒ 1 is not pasting, and RC does not apply there. So the source and target of Ψ's principal cell are joined to G and L F′ by an inv cylinder over ∂Dᵐ. The principal cell of Ψ is an `inv` m-cell of that hom, and its lid along this cylinder is ψ. The lid lemma is used here only for existence, so there is no induction on a higher dimension.
 4. The filler of the original cylinder is the filler of step 1 composed with ψ.
 
-The converse is the mirror image, with the inverses of the cylinder's cells and the other triangle. ∎
+*The converse* runs at the other end. Put v := e_b, R := – ; v and N := – ; v⁻, with v⁻ := v⁻ˡ, λ : v⁻ ; v ⇛ 1 and a corrected ρ′ : v ; v⁻ ⇛ 1. The converse at k gives G : A⁻ ; v → A⁺ ; v from e_a ; F′. The forward form at k, along the action of ρ′, gives F from N G. Then G ≅ R F as in step 3, by acting on G with λ⁻ˡ : 1 ⇛ v⁻ ; v, and the triangle (v ; λ⁻ˡ) · (ρ′ ; v) ≅ 1_v. At m = 1, F := e_a ; F′ ; v⁻. ∎
 
 **Definition.** Let P have ∃-clauses c₁ : A₁, …, c_r : A_r. Put C₀ := c. Suppose C_{i−1} is an inv cylinder from (t, π₁(t; e), …, π_{i−1}(t; e)) to (t′, c′₁, …, c′_{i−1}). The two endpoints of the clause type A_i act on it, with the same faces, and give an inv cylinder over the boundary of A_i. Lemma F at F := πᵢ(t; e) gives c′ᵢ and an `inv` filler, and the filler extends C_{i−1} to C_i. Then
 ```
@@ -404,4 +413,6 @@ where e.i is the evidence for the mark of πᵢ(t; e). A ∀-clause (Π, s, Q) a
 - *In the gluing.* The displayed values of c′ᵢ exist, because they are interpretations of terms in displayed cells and destructors at cells that are already equivalences. An Inv-marked clause cell is an equivalence, since it is a conjugate of one. So §39.6 of `kernel-soundness.md` covers projections at conj evidence too.
 - For Inv, the result differs from the (DES) heads at t′, and the two are joined by `inv` cells, since Inv is a property.
 
-**Relies on:** the action of terms on `inv` cylinders in every dimension (spec §5.4.3), as (S-conj) itself does. **Not encoded** in Agda.
+**Relies on:** the action of terms on `inv` cylinders in every dimension (spec §5.2, §5.3.1), as (S-conj) itself does.
+
+**Agda** (`Schemes/ConjLid`, type-checked, merges after its honesty review): the bicategorical shadow, where "an `inv` 3-cell exists" is the equality of 2-cells. In any bicategory, from bare bi-invertibility data: the corrected λ′ and τ̂ (`adjust`); the action of τ̂ on B, comparisons of G2 included (`zig`); step 3 by acting with ρ⁻ (`ψ`); Lemma F at m = 1 and 2 with fillers, the lid of an `inv` cell is `inv`, and the converse through the opposite bicategory. The bicategory laws are a hypothesis there. **Not encoded:** m ≥ 3, and the RC cells on generic cylinder contexts. Those need N beyond dimension 1 in Agda (ledger C1d).

@@ -32,7 +32,7 @@ In (i) the two words need not have literally the same type: for example (f ; g) 
 
 ## 2. What is known
 
-All results below are for the variable form of the coherence case. They are proved (unpublished; the earlier round is available at a permanent link: <https://github.com/AHartNtkn/CaTTExp/blob/83d38b4ff84e80ac4cb45333037aa60e3038f059/notes/conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md>).
+All results below are for the variable form of the coherence case. Items 1–6 are proved (unpublished; item 7 is a proof that has not been independently checked; the earlier round is available at a permanent link: <https://github.com/AHartNtkn/CaTTExp/blob/83d38b4ff84e80ac4cb45333037aa60e3038f059/notes/conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md>).
 
 1. **I₀ is never conservative**: over ΣD¹ ∨ ΣD¹, the directed Gray square converts to its reverse, which CaTT_G leaves empty (dimension 3).
 2. **Wide units with any inner interchange fail.** For every j ≥ 1, the wide relation ≈_{U, I_j} (and so every wide S ⊇ {U, I_j}) is not conservative. The failing context is the j-fold suspension of a globe with one scalar a : 1_x → 1_x. The failing type is E(a, a) → 1_{a;a} in dimension j + 4, where E is a binary writing of the Eckmann–Hilton braid. The conversion uses the wide unit law c ▷ 1 ≈ c, whose two sides are not raw-parallel. Separation is by a model of the raw kernel in which cells of dimension j + 2 are lists of colours and cells of dimension j + 3 are colour-preserving bijections.
@@ -40,7 +40,7 @@ All results below are for the variable form of the coherence case. They are prov
 4. **Rank bound.** If the least exchange present is I_j and I₀ is absent, types through dimension j + 3 need only the A,U equations. So every such surface is conservative through dimension j + 3.
 5. **Classification of the wide relation**, under the surface reading of (ii) and the immediate reading of exchange: the maximal conservative sets are {A, U}; {A, I_j} for each j ≥ 1; and the inclusion-maximal sets J of positive exchange cuts (without A or U) that contain no triple a < b < c = b + 1. The negative cases without units are {A, I_a, I_c} (0 < a < c) and {I_a, I_b, I_c} (a < b < c = b + 1). They use (ii) at a tuple typed by conversion.
 6. **Image equality.** Full 𝔉-image equality is conservative in every finite context through dimension 3, and in every dimension exactly at the contexts where the strictification unit of the free CaTT_G-algebra is a homwise weak equivalence. It fails in dimension 5 at the suspended scalar context.
-7. **Over plain CaTT**, every *raw-parallel* ≈ʳ_S with S ⊆ {A, U, I} is conservative in every finite context and degree (rank induction with a span of raw globular trivial fibrations at each rank; unpublished).
+7. **Over plain CaTT (proof not independently checked)**, every *raw-parallel* ≈ʳ_S with S ⊆ {A, U, I} is conservative in every finite context and degree (rank induction with a span of raw globular trivial fibrations at each rank; unpublished).
 
 ## 3. Questions
 

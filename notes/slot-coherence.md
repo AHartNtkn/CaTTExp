@@ -281,12 +281,14 @@ It extends to terms, and it sends allowed heads to allowed heads. A (SLOT-coh) h
 ```
 
   SC⊗(Π, J, A) :⟺
-  1. **Base:** Π passes one of the tests of §§2.2–2.6. These are bare, directed spine, `inv` cells, and rewriting. The test is applied to Π alone, never to Π ⊗ J.
+  1. **Base:** Π passes one of the tests of §§2.2–2.6: bare, directed spine, `inv` cells, rewriting, or the combined form (`inv` node cells together with directed spine cells, collapsed as in §2.4 with §2.3 on the spine). The test is applied to Π alone, never to Π ⊗ J. Theorem B's directed step uses the combined form's collapse.
   2. **Heads:** A's heads are allowed (§2.2), including (SLOT-coh⊗) heads over sub-tensors Π′ ⊗ J′.
   3. **Coherence:** the two top faces of π_J(A) have equal images in Π's strict device. That device is F_mm(Π/∼) for the `inv` forms, where it is enough that the lowest maps agree, and the strict Gray device 𝔉_mm of §2.3 for directed cells.
   4. **Variables:** Π is the least subcontext of itself that contains the variables of π_J(A), so the telescope is the tensor of the head's own context (item 12). Fullness is read on Π ⊗ J.
 
 At J = pt this is the base rule, so the base rule is the special case. For J ≠ pt, every head is coherence case and `inv`.
+
+Base-rule heads still occur *inside* A, of either case. For example, h₀ and h₁ in HR_h are base-rule heads over Π, substituted along the inclusions Π → Π ⊗ J at the objects of J. What is coherence case is the new head, not its subterms.
 
 **The (HR) cells are instances.**
 - For a head h : s ⇒ t over Π of either case, HR_h : h₁ ; S_t ⇛ S_s ; (h₀ ▹ e) lives over Π ⊗ [1].
@@ -309,15 +311,17 @@ Then (SLOT-coh⊗) is sound, its heads are `inv`, and parallel heads are joined.
   - for the directed form by L's argument on 𝔉_mm. Its hom ω-categories are Steiner complexes, whose only invertible cells are identities, as in `kernel-soundness.md` §41.1, "Uniqueness".
 - So the head is interpreted by a point of a contractible space, and it is `inv`. ∎
 
-**What the closed formula covers.**
-- *J = [1]:* proved, at argument level and checked twice (`kernel-soundness.md` §41 and §41.1, which includes directed spine cells).
-- *Products [1]ⁿ:* by iterating, (P ⊗ [1]) ⊗ [1], with the closed formula for the pair P × [1]^⊔, which is of the same kind.
-- *Λ and [2]:* P ⊗ – preserves colimits. The step left is that P × (–)^⊔ sends these two pushouts of posets to pushouts. **This step is open, and it belongs to "Prove the whole kernel sound".**
+**The closed formula** P_{Π⊗J} ≃ P_Π × |J|^⊔ holds for every shape J (`kernel-soundness.md` §41.3, at argument level and checked in `reviews/slot-tensor-check-2026-12-22.md`).
+- The proof uses Higher Algebra 2.4.3.18 over BM, so it works for any target.
+- It goes by induction on J's cells. Arrows are handled by Lemma Cyl and Cyl′ (§§41–41.1), and `inv` cells by the same extension argument.
+- So Theorem B holds unconditionally, at argument level.
 
-**What this replaces.** Linearity, spine position and dimension are never tested on a cylinder. So items 6–9 of §41.2 are not conditions any more. The open case of §2.5, Π with `inv` cells of dimension ≥ 3, is needed only for the base test. Cylinders get their higher cells by construction.
+**What this replaces.** Linearity, spine position and dimension are never tested on a cylinder. So items 6–9 of §41.2 are not conditions any more. Cylinders get their higher cells by construction.
+
+**Completeness gap (not soundness, and not an input to C5⁺).** For a Π with `inv` cells of dimension ≥ 3 between composites, the base test (§2.5) still refuses, so heads over such Π, and their tensors, are refused. The gluing needs no more than this. **Open, owner this thread.**
 
 **Status.**
-- The rule and Theorem B are at argument level and have not been reviewed yet.
+- The rule and Theorem B are at argument level. They were checked against all 15 items of §41.2, including Theorem B's use of §41.1's uniqueness (`reviews/slot-tensor-check-2026-12-22.md`, PR 1851).
 - There is no Agda: the formalization is moving to Rocq, and no new large Agda work goes into chapter 8. The smallest checks of §41.2 are argued here, and they are the first tests for the Rocq port:
   - items 10 and 11 at Π = (x, y, f, g, α : f ⇒ g directed);
   - Π with one `inv` 3-cell.

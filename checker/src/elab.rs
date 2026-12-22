@@ -743,6 +743,37 @@ impl Elab {
                 }
                 return Ok(self.ck.st.tm(Tm::Des(k, x)));
             }
+            // FULL-uni with its inv premise met by evidence (spec §3.3, S85):
+            // uniby(F; h; e) and epsby(F; h; e), e evidence for c(w ; h) at
+            // the generic point w : ⊤ → W, which e may name as `w`
+            "uniby" | "epsby" => {
+                one(g, 3)?;
+                let f = self.expr(&g[0][0])?;
+                let h = self.expr(&g[1][0])?;
+                let (_, _, body) = self.ck.cm_parts(f)?;
+                let Some(c) = body else { return Err(format!("{}: evidence at a premise is for FULL", n)) };
+                let th = self.ck.infer(h)?;
+                let w = match self.ck.st.tyv(th) {
+                    Ty::Arr(_, w, _) => w,
+                    _ => return Err(format!("{}: h must be a map", n)),
+                };
+                let top = self.ck.top_obj();
+                let wt = self.ck.map_ty(top, w);
+                let wv = self.ck.st.fresh_var("w", wt, Marks::default());
+                let wtm = self.ck.st.var(wv);
+                let p = self.ck.comp(wtm, h)?;
+                let cp = self.ck.st.open_tm(c, &[p]);
+                self.scopes.push(HashMap::new());
+                let r = (|| -> R<TmId> {
+                    self.bind("w", wtm)?;
+                    self.ev_expr(cp, &g[2][0])
+                })();
+                self.scopes.pop();
+                let ev = r?;
+                let evb = self.ck.st.close_tm(ev, &[wv]);
+                let k = if n == "uniby" { Cmp::Uni } else { Cmp::Eps(false) };
+                return Ok(self.ck.st.tm(Tm::Cm(k, vec![f, h], Some(evb))));
+            }
             // evidence (spec §3.7, S85): by(t; e), e ::= bang | intro(s; s′; l; r;
             // e_l; e_r) | can(e₁, …, e_n) (bang for an argument left as is) |
             // dinv(x; e) | dlam(x; e) | drho(x; e)

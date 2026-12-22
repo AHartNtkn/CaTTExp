@@ -3097,7 +3097,7 @@ impl Checker {
     // FULL and SUB (spec §6.8, §6.9; ledger S77(i)).
 
     /// The comprehension object F's data: (L, the former).
-    fn cm_parts(&self, f: TmId) -> R<(TmId, Cmp, Option<TmId>)> {
+    pub(crate) fn cm_parts(&self, f: TmId) -> R<(TmId, Cmp, Option<TmId>)> {
         match self.st.tmd(f).clone() {
             Tm::Cm(k @ (Cmp::Full(_) | Cmp::Sub(..)), a, b) => Ok((a[0], k, b)),
             _ => Err(format!("{} is not a Full or Sub object", self.pp(f))),
@@ -3123,7 +3123,11 @@ impl Checker {
     }
 
     /// FULL-uni's premise at a map h : W → L: Γ, w : ⊤ → W ⊢ c(w ; h) ms.
-    fn full_premise(&mut self, c: TmId, ms: &Marks, h: TmId) -> R<()> {
+    /// FULL-uni's premise c(w ; h) ms at a generic point w. With `ev` (a
+    /// term under the binder w), its inv part is met by evidence (spec
+    /// §3.3 "Evidence at premises", §3.7): ev at w is an evidence node for
+    /// c(w ; h), checked here; the other marks are read as before.
+    fn full_premise(&mut self, c: TmId, ms: &Marks, h: TmId, ev: Option<TmId>) -> R<()> {
         let th = self.infer(h)?;
         let (a, w, _) = self.arr_parts(th, "⟨–⟩'s argument")?;
         if a != self.st.star {
@@ -3136,6 +3140,20 @@ impl Checker {
         let p = self.comp(wtm, h)?;
         let cp = self.st.open_tm(c, &[p]);
         self.infer(cp)?;
+        let mut ms = *ms;
+        if let Some(e) = ev {
+            let eo = self.st.open_tm(e, &[wtm]);
+            match self.st.tmd(eo).clone() {
+                Tm::Ev(x, _, _) if x == cp => {}
+                _ => return Err(format!("FULL-uni by evidence: the evidence must be for {} at the generic point", self.pp(cp))),
+            }
+            self.infer(eo)?;
+            if !ms.inv {
+                return Err("FULL-uni by evidence: the premise has no inv to meet".into());
+            }
+            ms.inv = false;
+        }
+        let ms = &ms;
         if !self.has_marks(cp, ms)? {
             return Err(format!("FULL-uni: {} does not carry [{}] at the generic point w of {}", self.pp(cp), ms.show(), self.pp(w)));
         }
@@ -3184,10 +3202,11 @@ impl Checker {
         Ok(())
     }
 
-    fn cm_premise(&mut self, f: TmId, h: TmId) -> R<()> {
+    fn cm_premise(&mut self, f: TmId, h: TmId, ev: Option<TmId>) -> R<()> {
         let (_, k, b) = self.cm_parts(f)?;
         match k {
-            Cmp::Full(ms) => self.full_premise(b.ok_or("internal: Full without body")?, &ms, h),
+            Cmp::Full(ms) => self.full_premise(b.ok_or("internal: Full without body")?, &ms, h, ev),
+            Cmp::Sub(..) if ev.is_some() => Err("SUB-uni's premises by evidence are not in this slice (S85)".into()),
             Cmp::Sub(n, ms, tl) => self.sub_premise(n, &ms, tl, h),
             _ => unreachable!(),
         }
@@ -3257,7 +3276,7 @@ impl Checker {
                     if t != l {
                         return Err(format!("⟨–⟩: {} is not a map into {}", self.pp(a[1]), self.pp(l)));
                     }
-                    self.cm_premise(a[0], a[1])?;
+                    self.cm_premise(a[0], a[1], b)?;
                     return Ok(self.map_ty(s, a[0]));
                 }
                 // ⟨–⟩ on cells is derived (S83, spec §6.8): the elaborator
@@ -3328,7 +3347,7 @@ impl Checker {
             }
             Cmp::Eps(inv) => {
                 arity(2)?;
-                let u = self.st.tm(Tm::Cm(Cmp::Uni, vec![a[0], a[1]], None));
+                let u = self.st.tm(Tm::Cm(Cmp::Uni, vec![a[0], a[1]], b));
                 let ut = self.infer(u)?;
                 let (base, _, _) = self.arr_parts(ut, "ε")?;
                 if base != self.st.star {

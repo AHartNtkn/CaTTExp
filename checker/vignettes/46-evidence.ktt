@@ -20,7 +20,6 @@ check "substitution into a marked variable" (a b : *) (x : a -> b) (y : b -> a) 
   : b -> a := useinv(by(x; intro(y; y; l; r; bang; bang)))
 fail "the same substitution without evidence" (a b : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b))^inv (r : comp(x, y) -> id(a))^inv
   : b -> a := useinv(x)
-coh twice (a b : *) (f : a -> b) (c : *) (g : b -> c) : a -> c
 check "can: an argument upgraded by evidence, fed to (OP-inv)" (a b c : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b))^inv (r : comp(x, y) -> id(a))^inv
   (z : b -> c)^inv
   : c -> a := inv_l(by(comp(x, z); can(bang, bang, intro(y; y; l; r; bang; bang), bang, bang)))
@@ -40,3 +39,21 @@ fail "inv-intro needs l inv" (a b : *) (x : a -> b) (y : b -> a) (l : comp(y, x)
 check "nested: l inv by its own evidence" (a b : *) (x : a -> b) (y : b -> a) (l : comp(y, x) -> id(b)) (m : id(b) -> comp(y, x))
   (lm : vcomp(l, m) -> id2(comp(y, x)))^inv (ml : vcomp(m, l) -> id2(id(b)))^inv (r : comp(x, y) -> id(a))^inv
   : b -> a := inv_l(by(x; intro(y; y; l; r; intro(m; m; ml; lm; bang; bang); bang)))
+
+-- FULL-uni with its inv premise met by evidence (spec §3.3 "Evidence at
+-- premises"): the premise whiskL(w ; h, th) inv at the generic point w holds
+-- when th has inverse data, by can(…) with inv-intro evidence for th
+let top := Lim{ | }
+let Fu (A : *) (e : A -> A) (th : id(A) -> e) := Full{ A ; x => whiskL(x, th) ; ^inv }
+fail "FULL-uni: th has no mark" (W A : *) (e : A -> A) (th : id(A) -> e) (h : W -> A)
+  : W -> Fu(A, e, th) := uni(Fu(A, e, th); h)
+check "FULL-uni by evidence" (W A : *) (e : A -> A) (th : id(A) -> e) (tt : e -> id(A))
+  (l : vcomp(tt, th) -> id2(e))^inv (r : vcomp(th, tt) -> id2(id(A)))^inv (h : W -> A)
+  : W -> Fu(A, e, th) := uniby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang)))
+check "ε at the evidenced ⟨h⟩" (W A : *) (e : A -> A) (th : id(A) -> e) (tt : e -> id(A))
+  (l : vcomp(tt, th) -> id2(e))^inv (r : vcomp(th, tt) -> id2(id(A)))^inv (h : W -> A)
+  : comp(uniby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang))), iota(Fu(A, e, th))) -> h
+  := epsby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang)))
+fail "FULL-uni by evidence checks the evidence" (W A : *) (e : A -> A) (th : id(A) -> e) (tt : e -> id(A))
+  (l : vcomp(tt, th) -> id2(e)) (r : vcomp(th, tt) -> id2(id(A)))^inv (h : W -> A)
+  : W -> Fu(A, e, th) := uniby(Fu(A, e, th); h; can(bang, bang, bang, bang, bang, bang, intro(tt; tt; l; r; bang; bang)))

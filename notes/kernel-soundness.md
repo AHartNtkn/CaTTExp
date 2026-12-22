@@ -1023,6 +1023,8 @@ The outbox prompt was adjusted to match: 2(d) asks for the span version and the 
 
 ### 36.2 Matching ν_σ(c) with β_σ(c) in D [in-house sketch, 2026-12-22]
 
+> **Second reading 2026-12-22 (`reviews/kernel-soundness-36-2-32-4-35-6-check-2026-12-22.md` §1): the replacement proof holds.** For Φ ≠ X, also name the comparison of Φ^Λ(Gr(π_X)) with the graph of Φ(π_X), in D by (LAM-inv).
+
 > **Checked 2026-12-22 (`reviews/brep-matching-and-nested-gluing-check-2026-12-22.md` §1): the conclusion holds, the proof below does not prove it.** That the two cells differ by a pasting in D is true of any two parallel cells of D and does not join them. Piece 1's κ_W is not the κ of the matching lemma, and B.1 derives INIT from BREP, so it says nothing about β_σ(c). *Correct statement:* there are θ_c : Λc ≅ c[μΔ] in D over Γ and ψ over Γ, Δ in D with ψ[σ] : β_σ(c) ≅ ν_σ(c) ∘ (π_σ · θ_c) for every σ. *Proof:* take κ := ν(c) at the variable model, a term in D by (B2). Then κ[σ] = ν_σ(c) literally, and β on the cell body κ, with the β–η triangle, gives ψ with θ_c = η ∘ (Λκ)⁻¹.
 
 **Setting.** c(m) is a body over a Δ-model variable m, and σ is a model. Two cells compare c(σ) with app(Λm.c, σ):
@@ -1070,6 +1072,8 @@ Spec §9.3's new source former (PAR) allows a nested initial model μΔ′ as a 
 
 ### 35.6 Full with point-dependent bodies: where the G-gluing breaks, and the in-house state of the marked gluing [2026-12-22]
 
+> **Checked 2026-12-22 (`reviews/kernel-soundness-36-2-32-4-35-6-check-2026-12-22.md` §3): corrected in three places.** (i) The failure already occurs at closed points: FULL-uni at ⌜g⌝ conflicts with FULL-mark at ⌜1_p⌝. SUB-uni and (LAM-inv) are not affected by themselves; the tensor along cells outside D is. (ii) "Any repair is the marked gluing" is not shown. (iii) The table's ambient is wrong: without saturation, inv-intro is unsound. The right one is C, the inductive (∞,ω)-categories (saturated, not coinductively complete). There DESC is known (§22.2's sources are stated in C), and (INV-clock) fails.
+
 **Where exactly G-gluing breaks.** §6.1's relative interpretation evaluates terms at tuples of **actual** syntactic inputs. So a dependent object D(y) is only ever interpreted at syntactic points, and invariance of the family y ↦ D(y) along G-paths is never asked for there. The one place it is asked for is **FULL-uni at a variable point**. For h : W → A with c(h(w)) inv at a variable w, the glued lift must exist at every upstairs point u of W. The image of u in GA is a syntactic point only up to a G-path, and the upstairs test at u must agree with the downstairs derivation at that representative. That agreement is the invariance that §35.1 shows no decidable rule can give. So the defect is confined to FULL-uni (and SUB-uni, LAM-inv) at variable points whose body has point-dependent objects. Introduction at closed or substituted points, FULL-mark and ι all glue as in the response.
 
 **Consequence.** No choice of displayed data inside the G-gluing repairs this. Any repair must restrict the upstairs points u that FULL-uni must accept to those whose representative path is in D. That *is* the marked gluing (§35.3).
@@ -1090,6 +1094,8 @@ Spec §9.3's new source former (PAR) allows a nested initial model μΔ′ as a 
 So (b) is plausible for 1–4 and 6, and open for descent, localisation and the clock rule. (a), the presentation theorem for marked CaTT models, has no in-house approach yet. Both are what the outbox prompt asks. In-house work continues on (c) for formers 1–4 and 6, where the response's §§2–4 and 6 should carry over verbatim once paths are restricted to D.
 
 ### 32.4 DESC in route (B): adopting `marks-soundness.md` §11.3 (PRs 1539, 1548) [sketch, 2026-12-22]
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-36-2-32-4-35-6-check-2026-12-22.md` §2): (1) and (2) hold, with two reasons replaced.** *(1)(b):* ε^♮ is not inv. Transport along an inv α is instead the map between pullbacks induced by the cone re-pasted with α⁻¹, and its cancellation cells are inv by (LAM-inv). *(2):* the conjugators that live in Desc are not DESC fillers. They are lifts into pullbacks, inv by (LAM-inv). At each j they come first, then the filler, by (LIFT-inv).
 
 This replaces §32's DESC item and §32.1's κ_v.
 
@@ -1127,6 +1133,8 @@ This replaces §32's DESC item and §32.1's κ_v.
 - *The evidence form rel(p; e)* translates componentwise, like `conj` and `can`. Its components are in D by induction, and D is closed under the conjugation it performs.
 
 ### 35.7 A smaller marked gluing: marks on cores only [in-house proposal, 2026-12-22]
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-36-2-32-4-35-6-check-2026-12-22.md` §4): fails as stated.** The S's are coinductively complete. So the displayed cell of a tower-only g is invertible, and σ on [⟦D¹⟧, Z] would put g in D. The displayed objects have to live in C. The limits row is about P_D only and can be reused there.
 
 §35.6 isolates the defect: glued points carry G-paths, and a dependent object y ↦ D(y) does not transport along G-paths. It does transport along D-paths (§35.2). The marked gluing of §35.3 changes the whole ambient to make D-paths the only paths. That needs (a) and (b), which are large. Here is a smaller variant, inside 𝒱, that changes only the **cores**.
 

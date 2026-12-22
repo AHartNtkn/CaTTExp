@@ -9,8 +9,8 @@
 --    (`IU`): φ := Λ_U(π) : U → U, cmp : φ;φ ⇒ id_U and cmpI, the body
 --    laws, LAW : cmp ∗ cmpI ⇛ id and LAWI : cmpI ∗ cmp ⇛ id have
 --    exactly their types, every step of each chain checks, and two
---    negatives fail (LAW at the swapped type; the chain with Λ on the
---    body law dropped, which the checker rejects).
+--    negatives fail for each law (the swapped type; the chain with Λ on
+--    the body law dropped, which the checker rejects).
 --
 -- Small checks are by refl; `checks` is evaluated by the compiled run
 -- tools/agda-run/LiftForallLawParRun.agda (certified checker with
@@ -96,15 +96,17 @@ checksℕ = (ct Lℕ.Lb ==Tm ct N.Lb) ∷ (ct Lℕ.LbI ==Tm ct NR.LbI)
   ∷ (cs Lℕ.LAW ==Tm cs NT.LAW) ∷ []
 
 -- At U: each chain stepwise (4 entries), the body laws (2), LAW and LAWI
--- with their boundaries (2), then the two negatives (expected false).
+-- with their boundaries (2), then four negatives (expected false): each
+-- law at the swapped type, and each chain with Λ on its body law
+-- dropped, which the checker rejects.
 checksU : List Bool
 checksU =
     allB (mapB (okE U.Γm LU.x LU.y) LU.lawSteps)
   ∷ allB (mapB (okE U.Γm LU.x LU.y) LU.lawStepsI)
   ∷ allB (mapB (okE U.Γ0 U.TA U.TA) LU.topSteps)
   ∷ allB (mapB (okE U.Γ0 U.TA U.TA) LU.topStepsI)
-  ∷ (okE U.Γm LU.x LU.y LU.Lb ∧ (cu LU.Lb ==Tm P3.Leaf.lt (LU.idAt LU.m0)))
-  ∷ (okE U.Γm LU.x LU.y LU.LbI ∧ (cu LU.LbI ==Tm P3.Leaf.lt (LU.idAt LU.m6)))
+  ∷ (okE U.Γm LU.x LU.y LU.Lb ∧ (cs LU.Lb ==Tm trm (ev LU.x LU.y LU.full (vR LU.sh6 (LU.shE 6 LU.sh6)))) ∧ (cu LU.Lb ==Tm P3.Leaf.lt (LU.idAt LU.m0)))
+  ∷ (okE U.Γm LU.x LU.y LU.LbI ∧ (cs LU.LbI ==Tm trm (ev LU.x LU.y LU.fullI (vR LU.sh6 (LU.shE 6 LU.sh6)))) ∧ (cu LU.LbI ==Tm P3.Leaf.lt (LU.idAt LU.m6)))
   ∷ (okE U.Γ0 U.TA U.TA LU.LAW
        ∧ (cs LU.LAW ==Tm trm (ev U.TA U.TA (LU.cmpLeaves ++ LU.cmpILeaves) (vR LU.sh3 (LU.shE 3 LU.sh3))))
        ∧ (cu LU.LAW ==Tm P3.Leaf.lt (LU.idT′ LU.φφ)) ∧ (h0 LU.LAW ==Tm LU.φφ) ∧ (h1 LU.LAW ==Tm LU.φφ))
@@ -113,6 +115,8 @@ checksU =
        ∧ (cu LU.LAWI ==Tm P3.Leaf.lt (LU.idT′ LU.idN)) ∧ (h0 LU.LAWI ==Tm LU.idN) ∧ (h1 LU.LAWI ==Tm LU.idN))
   ∷ eqM (CE.tyE U.Γ0 (ct LU.LAW)) (ty3 U.TA U.TA (c3 (ct LU.LAW) (cu LU.LAW) (cs LU.LAW) (h0 LU.LAW) (h1 LU.LAW)))
   ∷ isJustB (CE.tyE U.Γ0 (ct (comp3 U.TA U.TA LU.dropped)))
+  ∷ eqM (CE.tyE U.Γ0 (ct LU.LAWI)) (ty3 U.TA U.TA (c3 (ct LU.LAWI) (cu LU.LAWI) (cs LU.LAWI) (h0 LU.LAWI) (h1 LU.LAWI)))
+  ∷ isJustB (CE.tyE U.Γ0 (ct (comp3 U.TA U.TA LU.droppedI)))
   ∷ []
 
 checks : List Bool

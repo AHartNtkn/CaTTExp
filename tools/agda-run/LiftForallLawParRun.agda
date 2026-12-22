@@ -9,7 +9,7 @@
 --   agda +RTS -M8G -RTS --compile --compile-dir=/tmp/cattexp-run LiftForallLawParRun.agda
 --   LC_ALL=C.UTF-8 /tmp/cattexp-run/LiftForallLawParRun
 --
--- Expected output: TTTTTTTTTTTTTFF
+-- Expected output: TTTTTTTTTTTTTFFFF
 ------------------------------------------------------------------------
 module LiftForallLawParRun where
 open import CaTTExp.Prelude

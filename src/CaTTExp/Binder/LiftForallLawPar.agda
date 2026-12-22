@@ -51,7 +51,7 @@ module Law (I : Inst) where
   π : Tm
   π = bnd (old (brep kLeg pt)) 0 Tθ σm
 
-  -- At Γm, hom ℕ → X.
+  -- At Γm, hom TA → Xb.
   x y : Tm
   x = TA
   y = Xm
@@ -151,7 +151,7 @@ module Law (I : Inst) where
 
 
   ------------------------------------------------------------------------
-  -- cmp and cmpI (top level, hom ℕ → ℕ).
+  -- cmp and cmpI (top level, hom TA → TA).
 
   aT bT αT αIT : Tm
   aT  = clTmP n0 0 m0
@@ -447,15 +447,6 @@ module Law (I : Inst) where
   okStep k = okC3 Γ0 TA TA (nth k topSteps)
 
 
-
-
-
-
-
-
-
-
-
   ls6 lr6 : Leaf
   ls6 = leaf s6 m5 m6
   lr6 = leaf r6 m6 m5
@@ -553,7 +544,7 @@ module Law (I : Inst) where
 
 
   ------------------------------------------------------------------------
-  -- The law cmpI ∗ cmp ⇛ id_{id_ℕ}, top level, hom ℕ → ℕ.
+  -- The law cmpI ∗ cmp ⇛ id_{id_TA}, top level, hom TA → TA.
 
   module CmR = G.Comp bT aT bT αIT αT
   module IR = G.Id bT
@@ -596,15 +587,6 @@ module Law (I : Inst) where
     go _ [] = c3 junk junk junk junk junk
     go zero (c ∷ _) = c
     go (suc k) (_ ∷ cs′) = go k cs′
-
-
-
-
-
-
-
-
-
 
 
   -- topStepsI without step 7 (Λ on LbI): the chain breaks there.

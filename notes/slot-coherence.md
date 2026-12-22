@@ -294,6 +294,8 @@ The rule below replaces it.
 - (S-fill): hom(a, b) was contractible and nonempty, because it contained p. The new d is joined to p by the invertible ι, so it stays contractible. Composites through d are joined to composites through p by whiskerings of ι. No cycle is added, since a already reached b.
 - (S-⊗): a Leibniz product of computads with the mixed cells inverted realizes to the product. This is the closed formula of `kernel-soundness.md` §41.3, applied with a shape for P. So |J ⊗ J′| ≃ |J| × |J′|, and a product of posets is a poset. ∎
 
+**Agreement with `kernel-soundness.md` §41.3.** That section now takes shapes to be the closure of [1], Λ and [2] under the Leibniz tensor ⊠ and gluing along an object. 𝒮 contains that closure, and adds (S-fill) in general. Lemma S covers (S-fill) directly. Also (Π ⊗ J) ⊗ J′ = Π ⊗ (J ⊠ J′), so iterated cylinders are the same thing as cylinders over products.
+
 **What 𝒮 excludes.**
 - The parallel pair 0 ⇉ 1 is not derivable. (S-glue) identifies only one object, and (S-fill) adds a second arrow only together with an `inv` 2-cell to an existing path.
 - An arrow back from b to a is not derivable either.
@@ -325,6 +327,11 @@ It extends to terms, and it sends allowed heads to allowed heads. A (SLOT-coh) h
   2. **Heads:** A's heads are allowed (§2.2), including (SLOT-coh⊗) heads over sub-tensors Π′ ⊗ J′.
   3. **Coherence:** the two top faces of π_J(A) have equal images in Π's strict device. That device is F_mm(Π/∼) for the `inv` forms, where it is enough that the lowest maps agree, and the strict Gray device 𝔉_mm of §2.3 for directed cells.
   4. **Variables:** Π is the least subcontext of itself that contains the variables of π_J(A), so the telescope is the tensor of the head's own context (item 12). Fullness is read on Π ⊗ J.
+
+Points (a)–(c) of `reviews/slot-tensor-check-2026-12-22.md`:
+- (a) Condition 1 names the combined form (`inv` nodes with directed spine cells) as a base test. Theorem B's directed step uses its collapse.
+- (b) Over a Π with `inv` cells of dimension ≥ 3, the base test does not apply yet (§2.5), so heads over such Π are refused. That is sound. It is a completeness gap and not an input of C5⁺, because the gluing needs (HR) cells only for accepted heads. It stays S40's open item.
+- (c) See the next paragraph but one: base-rule heads over Π still occur inside A, along the inclusions at the objects of J.
 
 At J = pt this is the base rule, so the base rule is the special case. For J ≠ pt, every head is coherence case and `inv`.
 

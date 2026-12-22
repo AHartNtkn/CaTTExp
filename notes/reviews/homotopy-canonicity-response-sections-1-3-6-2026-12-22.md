@@ -1,6 +1,6 @@
 # Check of the homotopy-canonicity response, §§1–3 and §6
 
-2026-12-22, thread "Verify coherence for homwise Steiner diagrams", ledger E11 and C5. The response is `conjectures/outbox/homotopy-canonicity-free-objects-analysis.md` as of dd507c47. §§4, 5, 7 and the companion are checked by other threads. Paper level.
+2026-12-22, thread "Verify coherence for homwise Steiner diagrams", ledger E11 and C5. The response is `conjectures/answered/homotopy-canonicity-free-objects-analysis-2026-12-22.md` as of dd507c47. §§4, 5, 7 and the companion are checked by other threads. Paper level.
 
 ## 0. Verdict
 

@@ -47,11 +47,11 @@ It leads with the general theorem and has the small case only as the fallback. I
 
 ## Final reading against the repaired descent rule (2026-12-22)
 
-By the thread "Verify coherence for homwise Steiner diagrams", by hand, on the text after PRs 1607 and 1609. The (DESC) part of §2 was compared with spec §9.2 as repaired in PR 1605. The rest of the prompt was not re-tested.
+By the thread "Verify coherence for homwise Steiner diagrams", by hand, on the text after PRs 1607, 1609 and 1615. The (DESC) part of §2 was compared with spec §9.2 as repaired in PR 1605. The rest of the prompt was not re-tested.
 
 - **Families.** κ_v is marked `inv` at every marked variable of dimension ≥ 2. With all of Γ = (x, y, f, g, α : f ⇒ g) marked and γ = ⊤, the datum with fibres BN, E_f = E_g = 1 and E_α the generating loop l has κ_α = l, which is not `inv`. Rejected. With fibres ⊤ ⊔ ⊤ and E_g the swap there is no E_α. Rejected.
 - **Maps.** θ has `inv` comparison cells along every marked variable, at every μ. θ_α = z into B²N is rejected, and so is (0, 1, 0 → 1) : ⊤ → D¹ over a marked arrow.
 - **Higher cells.** The same clause, in every dimension. At a partial μ, "cocartesian" is stated at every level, for maps and for higher cells, as in the spec.
-- **One edit.** The mark on κ_v is now a step of the construction of Desc^μ and is stated as the judgment `inv`. The text had said "required to be invertible", which does not say what is marked.
+- **One wording point, applied in PR 1615.** The mark on κ_v is now a step of the construction of Desc^μ and is stated as the judgment `inv`. The text had said "required to be invertible", which does not say what is marked.
 
 **Verdict: READY.**

@@ -1396,3 +1396,17 @@ So the response is read in full, relative to (R1)–(R3). For BREP, §36 now use
 (h1) is the general one. It needs Part II's relative localisation to cover entailment certificates and fixE projections, and not only the clock. I'll attempt that: both are tower conclusions read by precomposition with a syntactic certificate, which is the shape Part II §2 uses.
 
 Clause-by-clause recheck of `marks-soundness.md` §3 in C: open, owner "Settle the kernel mark judgment".
+
+### 38.8 §37.2 item 4: slot-head (HR) clause merged (`slot-coherence.md` §2.5, PR 1599, S40)
+
+The independent review gave PASS WITH FIXES, and the fixes are applied. The clause is the rewriting form of (SLOT-coh): inv 2-cells between composites are read as rules on planar trees, which must be LPO-oriented with no critical pairs. Lowest maps are compared by normal form.
+
+Over the cylinder Cyl(Π) of a bare Π it gives:
+- the squares S_m : m₁ ⇒ e∘m₀;
+- (HR) for each bare head c : s ⇒ t, as the cell c₁ ; S_t ⇛ S_s ; (c₀ ▹ e).
+
+That is exactly what marked-gluing analysis §5.3 uses, with arbitrary object legs and slot functoriality only on invertible squares.
+
+The squares and the head-level 3-cell are Agda-checked (`cyl-kernel`, `cyl-type`, `hr-head`), together with the refusals. Soundness is at argument level: Alg_P ≃ Fun(Δ¹, Alg_{O_Π}), discrete, by an operadic Squier argument.
+
+**Item 4 is closed for bare Π.** Still open (S40): heads over a Π that has inv cells. Their cylinder needs 3-cell fillers for the critical pairs between α₁ and s_g. The gluing needs that case only if a slot head's signature itself carries inv cells, so it stays a listed input of C5⁺ with S40 as owner.

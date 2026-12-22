@@ -37,8 +37,34 @@ Terms          t, u ::= … | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, 
 - Equality of terms stays syntactic identity. Positivity of Δ in its sorts and the target condition on Φ (§9.3) are typing side conditions, not part of the grammar.
 
 **Binders (FULL).** The second binding former, FULL (chapter 6, §6.8), forms the full sub-object of an object on the points where a given term has given marks (FULL-inv: a cell is `inv`). Its premise binds one point variable.
+```
+Terms   t, u ::= … | Full(L; x. c : A ms) | ι | ⟨h : W → L⟩ | ε_h | ᾱ | E_α
+```
 
 **Binders (SUB).** The third binding former, SUB (chapter 6, §6.9), forms the wide sub-object of an object on the cells that carry given marks at each level (the groupoid core: `inv` at every level). Its premises bind a generic cell of each restricted level, and for an `inv` tail a generic object X with a cell of 𝒦(X, W).
+```
+Terms   t, u ::= … | Sub(L; π) | ι | ⟨h : W → L⟩ | ε_h | β̄ | E_β | ē
+```
+
+**Displayed boundaries.** Every term argument of a former is written with its type, and so with its iterated sources and targets. An argument t of type u →_B v is written t : u →_B v. No rule has to infer the type of an argument. An argument whose type is fixed by the arguments written beside it is not annotated again. This is CaTT's own convention: in coh_{Δ, A}[σ], σ passes every face of an argument as a separate entry. For each former:
+
+| Former | Raw arguments | What displays the boundaries |
+|---|---|---|
+| `coh_{Δ, A}[σ]`, `h[σ]`, opaque definitions | σ | the arity context lists every face as an entry. For (DES), t⁻ˡ is t⁻ˡ[u, v, t], with the entries on which the types of u and v depend |
+| ∀(β; Φ), and the entries of a positive context | θ; the sources, targets and base parts of the entries | θ is a substitution into Θ. In an (OP) entry, S, T, d♭ : S[t] → T[t] and s : S → T[t] are written, and in a (CELL) entry S, T, u, v, β♭ : u[t] ⇒ v[t] and the cell β over it. The cells s[t] ≅ d♭ and β[t] ≅ β♭ are written with both ends (§9.3) |
+| π_g(β; Φ; A, σ), β_σ, cone_h | (β; Φ; A, σ); for β_σ also W and c; for cone_h the models σ, τ and h | σ is a substitution into Δ[A/X], and h is a substitution into the arrow context Δ^→, which lists both models |
+| Λ(β; Φ; W, c) | W and c; for Λ on cells also the prescribed boundary maps or cells into ∀Δ.Φ | c is a substitution into the cone context Φ(W), or into its cylinder relative to that boundary |
+| Full(L; x. c : A ms) | L, A, c, ms | the type A of the body, over Γ, x : ⊤ → L |
+| ι, ⟨h : W → L⟩, ε_h of FULL and SUB | the data of the sub-object; W and h | L is part of the data, and W is written |
+| ᾱ, E_α of (FULL-lift); β̄, E_β of (SUB-lift); ē of (SUB-cons) | the data of the sub-object, W, the parallel cells u, u′ with their iterated faces, and the cell lifted | u and u′ fix the type of the cell lifted |
+| f ∘ ⟪L, g, R⟫ | L, R, f : (L, Y, R ▸ Z), g : (P ▸ Y) | the blocks L, P, R and the objects Y, Z are written. For cells, so are their faces (chapter 8, §8.1) |
+| a projection π(t; e) of a scheme, or an instance of one of its ∀-clauses (chapter 3, §3.9) | t with its type, the evidence e, and for an instance the arguments δ of the clause | δ is a substitution into the context that the clause binds |
+| evidence (chapter 3, §§3.7, 3.9), as an argument | the cell or object that it is about, with its type, and the terms in it | every cell named in it is written with its type: s, s′, l, r in `inv(t; s, s′, l, r; …)`, the map p : S → T in `rel(p; e)`, the ends of the cell in `conj` |
+
+- **Notation.** The rules of this spec omit a displayed type when the surrounding text gives it. So `t⁻ˡ`, `⟨h⟩`, `ᾱ` and `Full(L; x. c ms)` abbreviate the forms in the table.
+- **Rules.** The premise for an argument t : A is Γ ⊢ t : A at the type written. Substitution acts on it as (t : A)[σ] = t[σ] : A[σ], under binders and in evidence too. Two terms are identical when their displayed types are too.
+- **This choice concerns the syntax only.** A term has at most one type in a context (§1.5). So the type that is displayed is determined by the term, and erasing the displayed types is a bijection from the derivable judgments with displayed types to those without. The bijection commutes with substitution, by uniqueness and the substitution lemma.
+- **What it is for.** If the surface has conversion along ≈ (Q0.3), an argument may have the type at which it is used only up to ≈, and the arguments of some formers, such as opaque definitions, are compared literally. The displayed type records the type at which an argument is used (`notes/conservativity-reduction.md` §9, (D)). A user does not write these types: the surface fills them in, as it fills in the lower entries of σ (Q1.2).
 
 **Status.** Agda-checked: raw syntax and substitution, `CaTTExp.Syntax` (de Bruijn levels, so extending a context never renames); with binders, `CaTTExp.Binder.Syntax` (locally nameless) and `CaTTExp.Binder.Subst`. BREP's formers are an instance of the generic binder interface, `CaTTExp.Binder.Brep` (∀ and π for every diagram Θ, Λ at dimension 0 for every Θ; for the one-object diagram also Λ on cells, β, η and the cone rule), with comparison cells at general diagrams of dimension ≤ 1, the inverse laws and the coherence clauses (C1)–(C3) at the one-object diagram in `CaTTExp.Binder.BrepCoh`. INIT's formers (`CaTTExp.Binder.Init`, with laws in `InitLaws`) and the limit operation symbols (`CaTTExp.Binder.LimHeads`) translate into BREP terms with their stated types, checked on examples (`Binder/BrepInit`, `BrepInitExamples`, `BrepInitCohExamples`, `Binder/BrepLim`). Open (ledger S52(b1), (b2′), (b3), (b5′)): BinderLaws (substitution stability) for BREP's interfaces, cones over diagrams of dimension ≥ 2, uni_y, and the clauses (C1)–(C4) at a general diagram. The positivity check covers the fragment whose sources are X or X-free and whose targets are X or ⊤ (the other targets of §9.3: ledger S77(q)). **Source:** `notes/agda-sketch-findings.md` "What is formalized"; `notes/binder-representability.md` §1–2.
 
@@ -138,6 +164,7 @@ where Var(t : A) is the set of variables of t and of the terms in A.
 |---|---|---|
 | **Substitution.** Δ ⊢ σ : Γ and Γ ⊢ t : A give Δ ⊢ t[σ] : A[σ]; likewise for types and substitutions. Holds for every side condition. | Agda-checked, operation symbols included: an operation symbol is a binder with empty telescope and closed data, whose binder rule is (op) | `CaTTExp.Subst` (ledger A1); operation symbols `CaTTExp.Binder.Heads` (`head-laws`), `HonestHeads` (`op-intro`, `op-inv`), `HeadSpec` (S27b) |
 | **Decidability.** All five judgments are decidable, by a certified and complete checker, given decidable equality of operation symbols and decidable `Valid`. | Agda-checked, operation symbols included | `CaTTExp.CheckWith`, `CaTTExp.Completeness` (A2); operation symbols through `CaTTExp.Binder.CheckWith`, `Completeness` and `head-laws` (S27b) |
+| **Uniqueness of types.** Γ ⊢ t : A and Γ ⊢ t : B give A = B. | Rocq-checked, for every table of formers whose result type is computed from the former and its arguments | `TypingWith.type_unique`, `Kernel/Typing.ok_unique` |
 | **Weakening.** Γ ⊢ J gives Γ, x : B ⊢ J. | Agda-checked | `CaTTExp.Weakening` |
 | **Suspension.** For constant-free syntax, Σ preserves all judgments, both side conditions and the pasting judgment. With operation symbols: for syntax whose operation symbols all have a provided suspension Σh (below), under plain CaTT's side condition and a mark judgment that Σ preserves (proved for (MARK) alone). | Agda-checked | `CaTTExp.Suspension`; operation symbols `CaTTExp.Binder.Suspension`, `SpecSusp`, `DesSusp` (S27c) |
 | **Constant substitutions.** For constant-free Γ, (c : ⋆) ⊢ !_Γ : Γ. | Agda-checked | `CaTTExp.ConstSub` |
@@ -159,6 +186,7 @@ Later chapters extend the kernel by adding operation symbols, families of them i
 | 3 | `t⁻ˡ`, `t⁻ʳ`, `λ_t`, `ρ_t` (DES: the projections of the Inv scheme, §3.3), for t with `t inv` | (u, v, t : u → v) with t marked `inv` | v → u, v → u, t⁻ˡ ; t → id_v, t ; t⁻ʳ → id_u |
 | 9 | `trinit_Δ`, `trhom_C` (the witnesses of (T-init) and (T-hom-pt), §9.1; `trunc n` is notation and adds no operation symbol) | Δ under T-init's side condition, resp. a context Γ with an object term C whose hom at two generic points is `trunc (n − 1)`, n ≥ 1 | the filler u₀ → v₀ over P_{n+2}(μΔ), resp. P_{n+2}(C) |
 | 9 | `glue^μ_Γ`, `gp^μ_Γ` and its cocartesian structure, and the DESC_{k} fillers, one family per finite context Γ and marking μ (§9.2) | γ (the diagram) followed by Desc^μ(Γ; γ) (for the fillers: two parallel cells of Fib(S) and θ) | ⋆; glue → colim^μ_Γ[γ]; the LIFT cells |
+| 9 | `tr_c`, its lax lift λ_c and the fillers of (tr-lift) (§9.2) | (E, p, …) : Fib(X), an object B and c : c₀ ⇒ c₁ between maps B → X (for the fillers also W, s, T and the cell lifted, with its faces) | c₀*E → c₁*E over B; the lax lift; the LIFT cells |
 | 9 | the Fib(C)-data of (LOC-fib) on the localisation Loc_w(G) → C (§9.2) | (G, q) : Fib(C), the marking w and its cells ν, τ | that data's types |
 
 **Limits, initial models and free objects are BREP terms, not operation symbols.** Chapter 6's `lim_Γ`, the universal cone `λ_{Γ,g}` and the fillers `uni^w_{Γ,n}`, `uni^y_{Γ,n}` (over the generic horn H_n(Γ): Γ, an apex c : ⋆, and the horn variables of Horn_n(Γ, id; c)) are BREP with an empty bound part: ∀, its legs, and Λ, β, η in horn form (chapter 6, §6.1; `Binder/BrepLim`). Chapter 9's μΔ and its formers are BREP at Φ = X (§1.1, derived notation). Chapter 7's ⟦Γ⟧, η_{Γ,x} and ⟨–⟩_Γ with its LIFT fillers are the instance ⟦Γ⟧ := μ(Δ_Γ): η_{Γ,x} is the generic model at x, and ⟨σ⟩ with its LIFT_n cells is rec with level n (chapter 7, §7.2; ledger S23, S49(c)). All of these are notation for BREP terms, not kernel formers. The Agda binder kernel also has them as operation symbols (`Binder/LimHeads`, `UniHeads`, `Init`, `FreeObj`), which translate into BREP terms (`Binder/BrepLim`, `BrepInit`). The colimits of chapter 6 are the instance colim_Γ[γ] := μ(Cocone(Γ; X)[γ]): the cocone components are the generic model, and couni at level n is INIT's level n (chapter 6, §6.3).

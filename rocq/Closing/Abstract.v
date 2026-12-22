@@ -7,14 +7,18 @@ Import ListNotations.
 
    A body is a term over n ambient variables followed by m bound ones (de
    Bruijn levels: the bound ones are n, ..., n + m - 1). Its *maximal ambient
-   subterms* are the subterms that mention no bound variable and whose parent
-   does. [pat] replaces each of them, in order, by a fresh parameter and
+   subterms* are the subterms that mention no bound variable and are the body
+   itself or have a parent that does. Constants, and coherences and formers
+   with no arguments, mention no variable and so become parameters too. The
+   data of a coherence (its context and type) and the index of a former are
+   closed and are not entered. [pat] replaces each of them, in order, by a fresh parameter and
    moves the bound variables after the parameters; [ambient] lists the
    replaced subterms.
 
    Proved here, for every body:
    - [abstract_instance]: the pattern at (the ambient subterms, then the bound
-     variables) is the body again;
+     variables) is the body again, for any total parameter count c at least
+     the number of ambient subterms;
    - [abstract_commutes]: substituting the ambient variables, and leaving the
      bound ones alone, does not change the pattern, and substitutes the list.
 
@@ -52,7 +56,7 @@ Fixpoint pat (n c : nat) (t : Tm K) (k : nat) {struct t} : Tm K * nat :=
   | var i => (var (c + (i - n)), k)
   | coh D A s => let (s', k') := pat_sub n c s k in (coh D A s', k')
   | former f ix s => let (s', k') := pat_sub n c s k in (former f ix s', k')
-  | cst x => (cst x, k)
+  | cst x => (cst x, k)            (* unreachable: a constant is ambient *)
   end
 with pat_sub (n c : nat) (s : Sub K) (k : nat) {struct s} : Sub K * nat :=
   match s with

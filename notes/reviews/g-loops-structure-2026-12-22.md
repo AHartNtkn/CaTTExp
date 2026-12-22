@@ -78,6 +78,8 @@ So **(G) at γ reduces to: P(w)[γ] ≈ P(w′)[γ] implies that some ≈-chain 
 - The loop does live over Shape(R)[π]: its values contain p_k. That context has an endo-cell, hence a loop in its endpoint graph, so Theorem HSS does not apply to it as cited.
 - **This affects the single collapsing step of PR 2315 §2 and the mgu route generally.** It does not affect G1 at the generic diagram.
 
+> **Withdrawn 2026-12-22** (`desc-cocone-route-check-2026-12-22.md` §4.3). Lemma E is false. If Γ has a : 1_x → 1_x and γ(a) is a unit, then p_a is an endo-cell of an identity built from a leg, so legs can braid. What protects (G)-loops there is the order of the legs (§4.3, step 1, of that check). The route to use is that check's Proposition S′ with (Red): G1 applied before γ, plus the existence of a suitable s. That subsumes Step 4′ of the cocone route and (G-U) here.
+
 **Lemma E (no scalars at the legs) [argued].** In Shape(Γ)[π], every free cell that comes from a leg p_t has a source and target that contain a leg as a factor. Legs are cells out of the apex c, which is never an identity. So no leg-cell is an endo-cell of an identity.
 - The Eckmann–Hilton braiding, which is what makes ℓ and the ℝP² loops non-trivial, needs two endo-cells of an identity. So it can involve only the index part Γ/π, which may contain scalars after collapse. It cannot involve leg-cells.
 

@@ -110,6 +110,13 @@ Below, `coh_{Γ,A}[γ]` is an L-coherence and g ranges over the generators of U(
 
 (OP-ps) concludes only at hd ≥ 1, like (INV⇒PS). At hd(t) = 0 the Gray cell y ⊗ t of an earlier y is a whiskering of y, so "t ps" would say that every earlier positive cell is invertible. That is false in general, for example for a composite of two `inv` arrows, and it holds only when every such whiskering is invertible anyway, e.g. when the 0-target of t is `grpd_1`. No rule reads `ps` at hom-dimension 0 ((PS-fac) and (OP-ps) read it on factors with dⱼ ≥ 1), so the premise matters only for which arguments meet a declared `ps` mark on an arrow variable.
 
+**Pointwise detection.** One mark rule binds a point variable, as FULL-uni's premise does:
+```
+(INV-pt)    α : f ⇒ g a k-cell of 𝒦(W, Z), k ≥ 1, as a cell between maps, with W, Z, α not mentioning w;
+            α ps;   Γ, w : ⊤ → W ⊢ (w ; α) inv                               ⇒  α inv
+```
+It adds no term. A pseudo cell between maps is `inv` when it is `inv` at a generic point. With (INV⇒PS) and whiskering, α inv holds exactly when α ps holds and α is `inv` at a generic point. *Soundness:* in ωCat_lax a cell of Fun^lax(W, Z) is invertible iff its adjunct inverts x ⊗ τ for every cell x of W, objects included (Theorem 2.2′ of `notes/invertibility-markings.md`, full form). `ps` gives this at cells of dimension ≥ 1, and the premise gives it at objects. The ps premise is necessary: without it, a lax cell with identity components would be `inv` (`Descent/FibTrPointwiseCC`). *Decision:* the search does not apply (INV-pt) at W = ⊤, where the conclusion follows by transport along ⊤'s unit cells, and it does not meet the ps premise by (INV⇒PS) on the same α. (INV-pt) is admissible when W is presented by points and cells (μΔ, INIT), by (LIFT) and (LIFT-inv). Its content is at abstract W. Checked in house (`notes/reviews/inv-pt-check-2026-12-22.md`; ledger E26). Proposed in `notes/truncation-from-homs.md` §8.2, where it gives (T-hom-pt)'s mark in presentable models. (T-hom-pt) stays primitive, because it also supplies the filler as a term.
+
 Pseudo is **one-sided**: (PS-fac) needs the *later* factor to be pseudo. (INV-fac) and (INV-obj) are symmetric. The premises of (PS-fac) and (OP-ps) are top-only `ps`, not `ps*` (ledger S47): a pseudo modification with lax boundaries already propagates. For example, with m : β ⇛ β′ marked ps and β, β′ unmarked, the whiskering f ◁ m is ps, and the Gray cell α ⊗ m is inv for any earlier α of hom-dimension ≥ 1.
 
 **Example (a): naturality of a pseudo transformation.** α : F ⇒ G : B → C and an element arrow f : x → y of B, f before α. The naturality cell is the Gray cell of f ⊗ α, from α_x ; Gf to Ff ; α_y.

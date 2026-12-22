@@ -95,6 +95,11 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 (OBJ-k)     t has 0-target C,  C grpd_k,  hd(t) ≥ k                          ⟹  t inv
 (OBJ-seg)   some p < m with Σ_{p<h≤m} dₕ ≥ k and the 0-target of xₘ[γ] grpd_k  ⟹  g[γ] inv
 ```
+- One mark rule binds a point variable, as FULL-uni's premise does. It adds no term:
+```
+(INV-pt)    α a k-cell between maps W → Z, k ≥ 1,  α ps,  Γ, w : ⊤ → W ⊢ (w ; α) inv   ⟹  α inv
+```
+  Here W, Z and α do not mention w. The decision procedure does not apply it at W = ⊤, and it does not meet its ps premise by (INV⇒PS) on the same α.
 - (LIFT-inv) covers four kinds of lift: BREP's Λ on cells (where it is called (LAM-inv)), FULL's ᾱ (where it is called (FULL-inv)), SUB's β̄ and ē, and the fillers of (DESC_{k+1}). If θ is a tuple of components, θ `inv` means that every component is `inv`.
 - Every comparison cell of a former is `inv`.
 

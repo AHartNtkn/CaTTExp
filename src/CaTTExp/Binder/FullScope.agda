@@ -2,8 +2,8 @@
 -- FULL's result types are scoped where the telescope is
 -- (BinderLaws.res-sc): every free variable of a result comes from an
 -- entry of the telescope, read off by base4/ext7/extL, and the
--- constructions (composites, intro, the ε/η cylinders, identities and
--- vertical composites of the inverse laws) only combine such terms
+-- constructions (composites, intro, the ε cylinders, the whiskers of
+-- the lift's comparison) only combine such terms
 -- with bound variables and closed coherences.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude

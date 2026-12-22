@@ -19,10 +19,18 @@
 --                                               k-cell ⟨h⟩ between their
 --                                               intros (ι is full on
 --                                               cells: fully faithful)
---   ε, ε⁻    T, L, x, c^ms, W, h, w, π          ι ∘ ⟨h⟩ ⇒ h and back   (FULL-uni)
---   η, η⁻    T, L, x, c^ms, W, f                ⟨ι ∘ f⟩ ⇒ f and back   (uniqueness)
+--   ε        T, L, x, c^ms, W, h, w, π          ι ∘ ⟨h⟩ ⇒ h            (FULL-uni)
+--   lift     T, L, x, c^ms, W, u, u′, α [, π_α] u ⇒ u′, for parallel    (FULL-lift)
+--                                               k-cells u, u′ into full
+--                                               and α : ι·u ⇒ ι·u′; with
+--                                               π_α (α inv) it is inv
+--   E        (as lift)                          ι·ᾱ ⇛ α, inv           (FULL-lift)
 --   mk_n     (⋆)^ms                              the type of its last   (encoding device,
 --                                               argument               see below)
+--
+-- η is not a former: η_f is the lift of ε_{ι∘f}, with triangle E
+-- (etaOf, etaTriOf below; at maps). There are no primitive ε⁻, η⁻ or
+-- inverse-law formers: the inverses are (DES)'s (ledger S83).
 --
 -- c may be any term: a cell term, a map, or an object term (then ms
 -- holds object marks). Which judgments `c(p) m` hold is the mark
@@ -62,7 +70,7 @@
 --   * The premise is decided by whatever mark judgment the kernel
 --     instance uses. The instance `fullMark` below has rule (MARK)
 --     for the variables of Γ and of the telescope, (FULL-mark), and the
---     head marks of ε, ε⁻, η, η⁻ and the laws; it has no coherence
+--     head marks of ε, E and the inv lift; it has no coherence
 --     clauses. CaTTExp.Binder.FullBG runs FULL under the kernel's mark
 --     judgment on binder syntax (CaTTExp.Gray.MarksBG, chapter 3's
 --     clauses), with FULL-mark as MarksBG's term hook; FullBGExamples
@@ -70,12 +78,12 @@
 --     `fullMark`. The encoding accepts a premise exactly when the given
 --     mark judgment derives it at the canonical π entries (not proved
 --     as a theorem; by construction of the telescope check).
---   * ε, ε⁻, η, η⁻ are on maps and on cells of every dimension (on
---     cells: naturality cylinders along ε/η, as Brep's β on cells;
---     FullCellsExamples checks 2- and 3-cells). The inverse laws
---     ε∗ε⁻ ⇛ 1, ε⁻∗ε ⇛ 1, η∗η⁻ ⇛ 1, η⁻∗η ⇛ 1 are formers (kEpsL, kEpsR,
---     kEtaL, kEtaR) whose types are these cells, marked inv; they state
---     the laws as cells, they do not derive them.
+--   * ε is on maps and on cells of every dimension (on cells: the
+--     naturality cylinder along ε, as Brep's β on cells), and the lift
+--     on k-cells for every k; FullCellsExamples checks ε on 2- and
+--     3-cells and the lift on 2-cells. The derived η is at maps only:
+--     η on cells (the lift of a conjugate) is not encoded. Selectors
+--     y ≥ 2 of the lift are the same inv variant as y = 1.
 --   * BinderLaws for this interface: CaTTExp.Binder.FullLaws (side,
 --     args, res commute with locally closed substitutions) and
 --     CaTTExp.Binder.FullScope (res is scoped), generic in the
@@ -275,7 +283,7 @@ module FullConstruction (K B : Set)
       Bh : Ty     -- the type of the body h (or of f for η)
       h  : Tm
 
-  -- T, L, x, c, W, h, w, π…   (intro, ε, ε⁻): the π entries must be
+  -- T, L, x, c, W, h, w, π…   (intro, ε): the π entries must be
   -- the premise entries at the base maps of h.
   ext7U : Base4 → Ctx → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Ty → List (List Mark × Ty) → Maybe Ext
   ext7U b Tb (just (⋆ , W′)) (just (B′ , h′)) wA πs =
@@ -434,7 +442,7 @@ module FullConstruction (K B : Set)
     epsTy : Tm → Ty → Ty
     epsTy h A = arr (TPε (dim A) A) (Pε (dim A) h A) (Lε (dim A) h A)
 
-  -- ε at a body h : B (a map or a cell over W → L), and ε⁻.
+  -- ε at a body h : B (a map or a cell over W → L).
   epsCell : Ctx → Base4 → Tm → Ty → Tm → Ty
   epsCell Tb b W B h =
     if 1 <ℕ dim B then EpsCyl.epsTy Tb b W h B

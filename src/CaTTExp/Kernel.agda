@@ -343,11 +343,13 @@ module FC  = Fu.FullConstruction K KF eqK eqK-sound _==KF_ ==KF-sound kf noTop t
 -- SUB (CaTTExp.Binder.Sub, spec §6.9), with the same ⊤.
 module SC  = Su.SubConstruction K KF eqK eqK-sound _==KF_ ==KF-sound ks noTop topB
 
--- The occurrences of FULL's and SUB's intro, ε, ε⁻ (telescope T, L, π,
--- W, h, and the premise entries the construction prescribes for h) and
--- η, η⁻ (T, L, π, W, f; FULL's η derived, below), built from the base telescope Tb and the parts
--- W, B (h's or f's type), h. Pure syntax: the translation of the native
--- checker's ⟨h⟩, ε_h, η_f (checker/src/kexport.rs). When Tb is not a
+-- The occurrences of FULL's intro, ε and SUB's intro, ε, ε⁻ (telescope
+-- T, L, π, W, h, and the premise entries the construction prescribes
+-- for h), SUB's η, η⁻ (T, L, π, W, f), and FULL's derived η (below),
+-- built from the base telescope Tb and the parts W, B (h's or f's
+-- type), h. Pure syntax: the translation of the native checker's ⟨h⟩,
+-- ε_h, η_f (checker/src/kexport.rs, which skips FULL's ε⁻, η⁻: they
+-- are (DES)'s, ledger S83). When Tb is not a
 -- base telescope the occurrence keeps Tb alone, which no rule types.
 fullIntroK : Fu.FKind → Ctx → Tm → Ty → Tm → Tm
 fullIntroK k Tb W B h with FC.base4 Tb

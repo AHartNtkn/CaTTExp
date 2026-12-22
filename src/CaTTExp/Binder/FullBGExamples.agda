@@ -8,7 +8,7 @@
 --     DesSideWith's sideD), not plain CaTT's;
 --   * the mark parameter MarksBG's `mark`: chapter 3's clauses on
 --     binder syntax, with (FULL-mark) through the term hook and the
---     head marks of ε, ε⁻, η, η⁻ as former marks.
+--     head marks of ε, E and the inv lift as former marks.
 --
 -- Every verdict of FullExamples is the same here except one, which
 -- changes as it should: a ps-premise discharged by an inv-marked

@@ -4,7 +4,7 @@
 
 **§5 does not pass its soundness check as written (2026-12-22, `reviews/cyl-ind-check-2026-12-22.md`); see §5.8.**
 
-**Read §6 first.** §6 is the final statement, to be merged into the spec. §5 is its derivation and record: (CYL-ind) as the rule, with (S-∀-nat) derived from it. §§1–4 keep the earlier form of (S-∀-nat) and the repairs that led to §5.
+**Merged into spec §3.9 on 2026-12-22** (with PR 2167). §6 is the final statement as merged. §5 is its derivation and record: (CYL-ind) as the rule, with (S-∀-nat) derived from it. §§1–4 keep the earlier form of (S-∀-nat) and the repairs that led to §5.
 
 ## 1. The rule
 

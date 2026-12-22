@@ -156,6 +156,18 @@ For a map a that does not preserve cocartesian cells, cof(E) → cof(F) does not
 
 So (GLT), (Cyl) and Lemma B are no longer needed for truncation. For the gluing lemma of the cores line, the mono V → W is itself a cocartesian map of fibrations over W, so Proposition 2′ covers it with (P) alone and with no bound. (GLT) is still what Proposition 1 uses, for maps that do not preserve cocartesian cells.
 
+### 2.3 How far (P) follows from the rules [argued 2026-12-22, not checked]
+
+Let b : W × D¹ → Z have `inv` arrows at the points of W, and let M → W be the pullback of Z → Z^{D¹} along the transpose of b. It is a mono, and (P) says M = W.
+
+1. **An object without points is ∅.** Let W have no map ⊤ → W. If the arrow of D¹ is `inv`, every object is a groupoid, and Lemma M at S = ∅ applies. Otherwise let F := Full(⊤; the arrow of D¹ is `inv`). By (FULL-mark) F has no points. F → ⊤ is a mono, so F is `grpd_1`, and Lemma M at S = ∅ gives F = ∅. By (FULL-uni), whose premise is vacuous, W → ⊤ factors through F. So W = ∅.
+2. **M meets everything.** If X → W has X ×_W M = ∅, then X has no points, since every point of W lies in M. So X = ∅ by 1.
+3. **M is full in W.** Let c : X ⊗ Dᵏ → W, k ≥ 1, send X ⊗ ∂Dᵏ into M. Transposing X, the map (X ⊗ Dᵏ) × D¹ → Z restricted along X ⊗ (Dᵏ × D¹) is a natural transformation in an object of Cat_ω, with `inv` components at the vertices of Dᵏ. So it is `inv`, and c factors through M.
+
+So a counterexample to (P) is a full mono M → W that contains all points, is met by every nonempty X → W, and is not an equivalence. Item 1 rules out a detached phantom part. What is missing is a step from "met by everything" to "everything".
+
+*Attempts that return to (P).* (a) Proposition 2′ for the maps z ↓ f → z ↓ g induced by b: the proof uses (P) again. (b) (LOC-fib) at the arrows indexed by V ↓ W, the closure of the points under transport: the localisation is a fibration over W that is an equivalence at points, and concluding needs Proposition 2′. (c) A classifying map W → D¹ for a cosieve K ⊆ W: with it, FULL gives K = W, but in general it does not exist, as Cat_ω(𝒳) shows.
+
 ## 3. The groupoid half, for every C
 
 **Proposition 3.** Under the hypothesis on homs and (GLT), C is `grpd_{n+1}`.

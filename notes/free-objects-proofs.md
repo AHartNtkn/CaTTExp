@@ -137,7 +137,7 @@ That cylinder needs comparison cells between ψ's lower components and the naive
 
 *Superseded by §2.4 (2026-12-16); kept as the record.*
 
-### 2.4 C3 re-scoped (2026-12-16)
+### 2.4 C3 re-scoped (2026-12-16); row closed 2026-12-22 (no consumer)
 
 *Thread "Re-scope stale limits ledger rows", which took over C3 from LSF. It consolidates what later notes settled, proves the globular case of C3a with all higher coherences (Proposition D), and isolates the one open item.*
 
@@ -154,7 +154,7 @@ That cylinder needs comparison cells between ψ's lower components and the naive
 | C3a, globular Γ (loops allowed) | **proved here, strictly, with all higher coherences** (Proposition D) | below |
 | C3a, every finite CaTT Γ, each operation separately | **argued, reviewed** (Proposition R with Γ ⊗ S): strict on the Γ factor, up to invertible cells on the D factor | `limits-free-soundness.md` §12.5, §12.6 |
 | **C3a-ng**: the higher coherences on the D factor, for non-globular Γ that are not strong Steiner | **closed as not needed (2026-12-22)**: nothing depends on it (C3 has no soundness consumer since decision C2, and the kernel is two-tier L); the prompt was withdrawn unsent, `conjectures/retired/gray-cylinder-naturality.md` | below |
-| C3a for L-contexts | as B4-g for L (owner LFC); Proposition D needs only one-rank lifting in Dᵐ ⊗ Q, see the remark below | `limits-free-soundness.md` §12.8 |
+| C3a for L-contexts | not needed (no consumer); it would follow from B4-g for L (owner LFC), which does not depend on it; Proposition D needs only one-rank lifting in Dᵐ ⊗ Q, see the remark below | `limits-free-soundness.md` §12.8 |
 
 **Diag as a model.** Write Θ_C for the CaTT coherator (Benjamin–Finster–Mimram, arXiv 2106.04475 §3: CaTT models are the presheaves on Θ_C that send globular sums to globular limits). Θ_C is built from Θ₀ (globular sums and their coface maps) by freely adjoining, stage by stage, one map c : Dⁿ → Q for each coherence, with prescribed source and target u, v : D^{n−1} → Q from the earlier stages. Call a functor F : Θ_C → Mod (CaTT models) that sends globular sums to pushouts a **co-model**. For any model C, Hom(F(−), C) is then a CaTT model. So to make Diag(Γ, C) a model, with every operation and every higher coherence at once, it is enough to give a co-model F_Γ with F_Γ(Dᵏ) = Free(Γ ⊗ Dᵏ). Because Θ_C is free over Θ₀, a co-model is exactly: its values on Θ₀, plus, for each adjoined c, a map F(c) : F(Dⁿ) → F(Q) whose restrictions along the two cofaces are F(u) and F(v). No equations between different c have to be checked.
 

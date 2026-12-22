@@ -54,7 +54,7 @@ Every recursive call decreases the measure (checked call by call, `notes/relativ
 - RC(2) in every context: **proved** (`notes/relative-coherence.md` §2), generated terms **Agda-checked** on instances (§9 there).
 - RC in every dimension for every finite **homotopical** context (by search, which terminates since a witness exists): RC_id(∞) ⟺ homotopical (verified, relative-coherence r8 Response 18). Homotopical classes beyond strong Steiner: loop-free Steiner complexes (Campion, arXiv 2311.00200, Rem. 1.5) and directed complexes with frame-acyclic molecules (Chanavat, arXiv 2603.22242, Thm 3.17). Source: `notes/limits-free-soundness.md` §1.
 - RC fails for contexts with loops in dimension 3 (Eckmann–Hilton; the acyclic context (x, a : 1_x → 1_x)): counterexamples.
-- Open: an elementary size bound (ledger C1), and a polynomial recognizer for shared canonical forms (E9′). These are cost questions.
+- Not pursued: an elementary size bound and a polynomial recognizer for shared canonical forms (E9′). These are cost questions only, and producer output is re-checked (ledger C1, E9 closed 2026-12-22).
 
 **Source.** `notes/relative-coherence.md` §0, §2, §7.14–7.15; ledger C1, D2.
 

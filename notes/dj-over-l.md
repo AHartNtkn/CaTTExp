@@ -467,3 +467,29 @@ The response, which answers the rewritten prompt, and its verification are in `c
 - **Straightening with all functors (Q1(a)):** holds with Loubaton's enhanced Gray product, and fails with the plain one (14 versus 10). The kernel has no enhanced product. Nothing in the spec states all-map straightening, so nothing breaks.
 - **DJ lift F1 (§12.3).** Response 2's arrow test and product test (§2) are exactly the detection lemmas that §12.3's coherence step needs: invertibility of cells of L(A, Z) and factorisation through ×, both detected on vertices and mixed cells. The lift itself is again cited to Gepner–Heine Cor. 4.3.15 there, so the in-house F1 remains open. §12.3 can now use the two tests as lemmas (at citation level).
 - **Agda (standard 9):** the triangle defect for cartesian descent comparisons (Q1(b)) is finite and locally posetal. It is encoded in `Descent/TriangleDescent` (pending honesty review).
+
+## 15. F10g in house: the cartesian collage, and lists over a directed base (sketch, 2026-12-22)
+
+The old §3.3 sketch (`universe-free-principles.md`) computes the homs of the collage through left fibrations (step 3). That only works when the homs are groupoids. The argument below replaces left fibrations by cocartesian fibrations and DJ_L. It uses descent only where it is now sourced:
+- (D-all) DESC at μ = all, for all maps (DESC-univ, §9.6);
+- (D-cc) DESC_{k+1} for cocartesian maps at a lax marking, at every k (round 2 of the lax-straightening answer, Q3);
+- DESC₀ (gluing) at any marking.
+
+**Theorem (G₁-tot, cartesian).** For f : A → B, the glued fibration glue(A, B, f) → ⟦D¹⟧ has total space Coll(f) := (A × ⟦D¹⟧) ⊔_{A × {1}} B.
+
+*Step 1 (a candidate for each representable).* Fix a : A. Build a cocartesian fibration P_a → Coll(f) by DESC₀ over the pushout (μ = all). Over B, take fa ↓ B. Over A × ⟦D¹⟧, take the fibration glued from E₀ = a ↓ A over A × {0} and E₁ = f^*(fa ↓ B) over A × {1}, with transport f_* : (a′, φ) ↦ (a′, f φ). f_* preserves the identity-filler lifts, so it is a cocartesian functor. That is what lets the glued fibration over A ⊠ ⟦D¹⟧ descend to A × ⟦D¹⟧, which is the localisation of A ⊠ ⟦D¹⟧ at its mixed cells (C1′, `no-go-reexamined.md` §1): the mixed cells' transports are exactly f_*'s action on cocartesian lifts. The two pieces agree over A × {1} by construction.
+
+*Step 2 (P_a is free on id_a).* For a cocartesian Q → Coll(f), (D-all) says maps P_a → Q over Coll(f) are compatible pairs of maps over the pieces. Over A × ⟦D¹⟧, (D-cc) splits a map into maps over the two ends with an invertible comparison. By DJ_L (Yoneda: maps out of a ↓ A are Q_{(a,0)}), the end over 0 is a point of Q_{(a,0)}. The end over 1 and the B-piece are then forced: the comparison is invertible, and DJ_L over B gives maps out of fa ↓ B as Q_{fa}. So Map(P_a, Q) ≃ Q_{(a,0)}, naturally, and P_a ≃ (a,0) ↓ Coll(f) by DJ_L's uniqueness.
+
+*Step 3 (homs).* The fibres of P_a give Hom((a,0), (a′,0)) = A(a, a′) and Hom((a,0), (a′,1)) = Hom((a,0), fa′) = B(fa, fa′). Similarly Hom((a,0), b) = B(fa, b). For b : B, the same construction gives P_b, glued from b ↓ B and, over A × ⟦D¹⟧, the fibration (∅, f^*(b ↓ B)). So Hom(b, b′) = B(b, b′) and Hom(b, (a,0)) = ∅. These are the collage homs, with no groupoid hypothesis.
+
+*Step 4 (conclusion).* With these homs, Coll(f) → ⟦D¹⟧ satisfies CF-1: the lift at (a,0) is (a,0) → fa, and its universal property is the hom formula. It satisfies CF-hom: the hom maps are the fibre projections of P_a, which are cocartesian fibrations, so their homs alternate by §12's Lemma A. Its fibres are A and B and its transport is f. Uniqueness of gluing (DESC₀ together with invertible DESC₁) gives Coll(f) ≃ glue(A, B, f). ∎ (sketch)
+
+*Dependencies.* DJ_L at full height: DJ-cocart_L is sketched in house (§12). DJ-sec_L and DJ-uni_L are by citation until F1 (§12.3) is closed. The descent of P_a's A × ⟦D¹⟧-piece along the localisation A ⊠ ⟦D¹⟧ → A × ⟦D¹⟧ is a lemma to write out: a glued fibration over A ⊠ ⟦D¹⟧ descends iff its transport is cocartesian. Its "if" direction is the only one used.
+
+**Lists over a directed B.** L_B is the one-vertex object with a B-labelled loop: x together with ΣB glued at both ends, where ΣB is the pushout of two points along B ⊠ ∂⟦D¹⟧ → B ⊠ ⟦D¹⟧. Put M := Hom(x, x).
+- By DESC₀ over these pushouts, a cocartesian fibration over L_B with fibre N at x is the same as a fibration over B ⊠ ⟦D¹⟧ glued, at the lax marking, from B × N and B × N along a transport B × N → B × N over B, i.e. a functor B × N → N. Only objects are involved, so DESC₀ suffices. The product here is cartesian, since a map over B out of B × N is a functor B × N → N.
+- x ↓ L_B is the free cocartesian fibration on a point of its fibre over x (DJ_L). By the step-2 argument with (D-all) and (D-cc), it corresponds to the *initial* (N, n₀ : ⊤ → N, act : B × N → N).
+- So M is the initial algebra of X ↦ ⊤ ⊔ B × X, which is ∐ₙ Bⁿ with cartesian powers (R-A⁺ and INIT). This holds for every B, directed or not. It replaces the G⁺ route, which needed B to be a groupoid.
+
+*Status:* sketch, with the same dependencies as above. Owner: this thread (F10g).

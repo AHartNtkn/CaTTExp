@@ -442,3 +442,15 @@ This is the strict case (kernel ω-categories). In Cat_ω it is Gepner–Heine C
 - *Citations (d).* Thm 1.7.1 (3) and Cor. 2.3.24 are fine. Def. 3.2.3 is in the paper (the coop dual), which closes item 2. §3.3 → Remark 3.2.7 (fixed above).
 
 **Status:** DJ-cocart_L at full height: sketch, independently checked. DJ-sec_L and DJ-uni_L at full height: by citation (Gepner–Heine Cor. 4.3.15, Thm 4.5.6), with the in-house proof open at F1.
+
+### 12.3 Toward F1: lifting lax families into B_d (in-house attempt, 2026-12-22)
+
+*Claim.* If p : E → X satisfies CF-1 and CF-hom, then r restricted to the distinguished arrow object, r_d : B_d → p ↓ X, is an equivalence. This is Gepner–Heine Cor. 4.3.15 in kernel form. With it, §12's h is defined by applying r_d⁻¹ to the radial family (which is lax, so it lies in p ↓ X but not in the marked comma).
+
+*Plan: induction on the dimension of cells of the parameter T.* Let (e, γ) : T → p ↓ X, with e : T → E and γ a lax family of arrows of X out of pe.
+- Objects of T: CF-1 gives the cocartesian lift of γ_t at e_t, unique up to a contractible choice.
+- A 1-cell τ : t → t′ of T: γ's naturality cell is a 2-cell γ_{t′} ∘ pe(τ) ⇒ x(τ) ∘ γ_t of X. It must be lifted to a 2-cell between the corresponding composites in E, with prescribed target. That is a cartesian lift in the hom fibration Hom_E(e_t, ℓ_{t′}) → Hom_X(pe_t, x_{t′}), which CF-hom provides. The lifted cell is distinguished by construction.
+- An n-cell of T: the same at level n, using CF-hom's level-n lifts (alternating variance), with prescribed boundary from the (n−1)-step.
+- Coherence (composition and whiskering of the lifted cells): uniqueness of distinguished lifts at each level, together with CF-wh. This is where review (b)'s addition is used: "distinguished ⟺ invertible filler", and strict interchange inside one object.
+
+*Gaps.* (1) That the lifts at successive levels assemble into a functor T → B_d, and not just a family of cells. This needs the contractibility of the space of lifts at every level, which is the kernel's uniqueness clause for each level's adjunction. (2) Essential surjectivity and full faithfulness of r_d, which follow from the same uniqueness. Both are standard in Gepner–Heine's proof, but not yet written in kernel terms. *Status: plan only; owner this thread.* DJ-sec_L and DJ-uni_L at full height stay by citation (Cor. 4.3.15, Thm 4.5.6) until this is written and checked.

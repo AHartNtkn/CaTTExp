@@ -308,7 +308,7 @@ evaluated checks (`vm_compute`), which the build reruns.
 | `Triangle.v` | a tool that builds 3-cells by rewriting vertical composites, and with it the triangle cell τ : u ; λ′ ≅ ρ ; u |
 | `LidTwo.v` | Lemma F at m = 2: the lid of a 2-cell and its inv filler, with typing and mark theorems over the generic context. Checking it takes about a minute |
 | `TopFiller.v` | the filler family `top_filler` for the action of a term on one cell, in every dimension: one coherence when Q↑Y is a pasting context, and written out for whiskers and vertical composites. Checked by evaluation, not proved |
-| `TopFillerTest.v` | by evaluation only: its fillers accepted with type exactly `cyl_ty` for composites of discs up to dimension 4, and for an interchanger, which needs a mark |
+| `TopFillerTest.v` | by evaluation only: its fillers accepted with type exactly `cyl_ty` for composites of discs up to dimension 4 (also with the boundary selected from a lower dimension up), and for an interchanger, which needs a mark |
 | `Named.v` | cells made with opaque definitions, the action of a long composite of 3-cells on a cell as one term, and suspension of kernel terms |
 | `LidThree.v` | Lemma F for 3-cells: the definitions, as a table in which each entry uses earlier ones. The quick entries are checked here |
 | `LidThreeCheck*.v`, `LidThreeTyped.v` | not in the build; `./slow-checks.sh` runs them after a build and takes some minutes. The other entries, and the theorems: the lid of a 3-cell over an inv cylinder on the boundary of the 3-disc, and its inv filler |

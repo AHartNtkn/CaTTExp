@@ -123,6 +123,8 @@ Under S1′, spec §1.6's chapter 8 rows go: ⊗, \, /, \ᵐ are BREP formers, a
 
 *Thread "Settle chapter 8's multimap judgment", for `kernel-soundness.md` row 14.* The model is the reference model X = S_L(Y) with 𝒱 = ∞Cat^coind, as in `marks-soundness.md` §1.1. It is closed for Campion's Gray tensor (Campion Cor. 3.15). The clauses are for S1′, in which the multimap judgment's types are BREP types with list apices (`Binder/BrepMM`, `Binder/BrepMMSlot`).
 
+*Independent check 2026-12-22 (`reviews/multimap-interpretation-2026-12-22.md`): **pass with amendments** A1–A5 there, for planar substitution read as a term former. The paragraph "Under S1 this would not be enough" is true of judgmental planar substitution, not of S1 as such, and the cuts are sound directly (§2 there). To be folded in by the author thread.*
+
 **Interpretation clauses.**
 
 | Syntax | In X |

@@ -183,3 +183,6 @@ Full run after K-I28/K-I29: 265 checks, 3214 claims and 88 negative controls agr
 13. **Operation sources built from the sorts** (K-I16): **done for finite limits** (`positiveK`, `KernelK8Examples`; 13-trees and 22-trunc:152 agree). Colimits, ⊗ and cotensors in sources are in neither checker (spec §9.3).
 14. **The cone rule at a limit source** (K-I17): **done** (`actTm`, `cylTyK`, `okBelowK`; (T-init) through products, `prodT`; 13-trees:55 and 59 agree).
 15. ~~**The rest of §9.3's sources** (S77(m))~~ **done**: native (PR 1079, K19) and Agda (K-I18). Colimit sources whose operations mention their own sort are done too (K-I19, rose trees). Identity diagram arrows (P₂(X)) are done in both (K-I20). What remains outside both: diagram cells above dimension 1 that mention X (P₃(X); owner: this thread).
+17. **Hom, cotensor and finite-limit targets** of operations and cones (S77(q); spec §9.3). In neither checker.
+18. **Formation of limits over larger diagrams** (S77(r); spec §5.4.2, §6): `coneShape` covers globular Γ only. First step `ConeT.cone`, shared with item 3.
+19. **CF-L and DESC beyond the discrete case** (S77(s); spec §9.2): `Binder/Desc0` is the only part in Agda.

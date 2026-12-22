@@ -213,10 +213,10 @@ Proof. Take h = 1_W. The lift s : W → c_{k−1}W has ι s ≅ 1_W. From ι s �
 
 *Scope.*
 - **Semantic only.** Under S78, `(W : ⋆)^{grpd_k}` is the datum s_W : W → W^{≃k}. If the k-core is the image term, that datum already is the section, so the kernel-level instance at h = 1_W is trivial, and I^♯ carries no such datum. A kernel-level strengthening needs a derivable sequent that fails in the decorated model, for instance the tail premise derived at I^♯ without a datum. Whether one exists is open (S64(c⁗)(ix)(d)). Short of that, the Lemma may only show that the datum and Cat_{k−1} come apart in that model (the adequacy claim of `grpd-datum.md` §5).
-- **Only for profiles that allow non-invertible 1-cells (1 ∉ S).** If 1 ∈ S (the core and every p-low core, the profiles behind `linv_p`), the image is (V Y_S)^♭. All its arrows are invertible, so it carries the full class, which is SUB's reading there, and lifts preserve the class trivially. The decorated model does not obstruct the image definition of the p-low cores. Whether they get SUB's rules without (D) is open: there is no proof and no countermodel (S64(c⁗)(ix)(e)).
-- **Only for the image formula.** Another term might give the k-core with SUB's rule (review §5.2; S64(c⁗)(ix)(b)).
+- **Only for profiles that allow non-invertible 1-cells (1 ∉ S).** If 1 ∈ S (the core and every p-low core, the profiles behind `linv_p`), the image is (V Y_S)^♭. All its arrows are invertible, so it carries the full class, which is SUB's reading there, and lifts preserve the class trivially. The decorated model does not obstruct the image definition of the p-low cores. **Update 2026-12-22:** decorating p-cells instead of arrows does obstruct it. At W = Dᵖ ⊔_{∂Dᵖ} ⊤ with its p-cell distinguished, 1_W does not lift to the image (`reviews/invertibility-cores-prompt-2026-12-22.md` §2, argument level). So the image formula does not give the p-low cores SUB's rules without (D) either (S64(c⁗)(ix)(e)). Other terms are open.
+- **Only for the image formula.** Another term might give the k-core with SUB's rule (review §5.2; S64(c⁗)(ix)(b)). For k = 2 it cannot be built from equalisers, [I, –]^♮ → [I, –] and full sub-objects by base change, composition and limits (`reviews/invertibility-cores-prompt-2026-12-22.md` §3).
 
-**Consequence.** A narrowing that keeps every model of SUB must not define the k-cores (k ≥ 2), or any profile with 1 ∉ S, as image terms. Other terms for them are open. The core can become a defined term (Theorem P). The p-low cores may be able to (open, (ix)(e)).
+**Consequence.** A narrowing that keeps every model of SUB must not define the k-cores (k ≥ 2), or any profile with 1 ∉ S, as image terms. Other terms for them are open. The core can become a defined term (Theorem P). The p-low cores cannot as globe images either (update above); other terms are open ((ix)(e)).
 
 **The candidates.**
 
@@ -262,7 +262,7 @@ Proof. Take h = 1_W. The lift s : W → c_{k−1}W has ι s ≅ 1_W. From ι s �
 4. *`linv_1`, the p-low core at p = 1.*
    - S, S_inv and S_used: one instance.
    - DENS: Y_{{1}} by the point test over σ_1^*, with (IMG-mark) in the relative form.
-   - Not obstructed by the decorated model (1 ∈ S). If (ix)(e) succeeds, this instance can be a defined term with no strengthening, like the core.
+   - Its image term is obstructed once p-cells are decorated (§1.9 scope, update 2026-12-22). A defined term with no strengthening would have to be another term.
 
 **Where the evidence points.**
 - **S → S_inv, or S_used,** is strictly smaller and keeps every model. The only cost is generality that nothing uses; standard 4 has to be weighed against that.
@@ -285,7 +285,7 @@ S_inv was chosen over S_used because it stays general over invertibility profile
 1. Settle (ix)(a), DESC in the decorated model, and (ix)(d), a kernel-level sequent that fails there.
 2. If the decorated model is not a model of the kernel, or no kernel sequent separates it, DENS costs nothing in models. Then try to derive (D) from DESC.
 3. Otherwise choose between S_inv/S_used (plus S_inv⁻) and DENS on whether non-globular arrow structure should be modelled. The comparison above is the record.
-4. Meanwhile, attempt (ix)(e), the p-low cores as image terms without (D), and (ix)(b).
+4. Meanwhile, attempt (ix)(b) and its analogue for the p-low cores: a term other than the globe image, which fails for both families (`reviews/invertibility-cores-prompt-2026-12-22.md`).
 
 ### 1.10 Descent in the decorated model [sketch, 2026-12-22, S64(c⁗)(ix)(a); independently checked, CORRECT WITH FIXES, fixes applied]
 
@@ -333,6 +333,45 @@ So **a decorated cocartesian fibration is an underlying one with (L), (F) and (T
 - (COH) and the evidence layer. These are plausibly fine, since cells and invertibility are computed underneath, but this is unstated.
 
 If all of these hold, kernel + SUB cannot derive (DENS), since the model satisfies the first and refutes the second. Then DENS (§1.9) is a genuine strengthening at kernel level, independently of (ix)(d).
+
+### 1.11 Gap marks in the binder kernel [design plan, 2026-12-22, revised the same day; S64(c⁗)(v) and S40(j)'s gap-mark part]
+
+*Revision.* A first version of this plan read gap marks on unary maps only. It was dropped because binary multimaps already exist in the binder kernel as maps out of the list former (`Binder/BrepMM`, the thread "Settle chapter 8's multimap judgment"):
+- (A, W ▸ B) is a kernel 1-cell from the list of A and W into B;
+- planar substitution at a slot is the former's act;
+- A\C and C/A are the residual BREP instances, with legs e^ℓ, e^r (`Binder/BrepGB`);
+- cells between multimaps are kernel cells between such maps.
+
+That thread is adding the slot-action coherence and Λ/β/η on cells for the residuals.
+
+**The encoding.**
+- **(G1) The mark.** A new `Mark` constructor carrying the gap position g (the number of inputs before the gap). It is read on a map from a list into B. With singleton blocks it is spec §8.1's mix(P|Q) at that gap.
+- **(G2) \ᵐ.** The residual BREP instance with its single entry marked at gap |A|. So e^m is rsd's leg with that mark, and maps Φ → A\ᵐC are the multimaps (A, Φ ▸ C) carrying mix(A|Φ), by rsd's universal property at a marked entry.
+- **(G3) The clauses** of spec §8.1, each a rule of the mark judgment on such maps:
+  - *declared:* a marked context entry, which a substitution must certify;
+  - *target:* graded, reading `linv_p`, `linv_q` and `grpd_{p+q}`;
+  - *source:* an input of either block is `grpd_1`;
+  - *closure:* under the act at L, R, P or Q, where a cut into P enlarges the block;
+  - *cells:* read on the cell;
+  - *(MIX-intro):* with the generic square sq(t; a, b) built from the act and the probe comparison.
+- **(G4) (×-out) and C1′.** The row (L, A × W, R ▸ Z) ≃ (L, A, W, R ▸ Z) with mix(A|W) through κ_{A,W}, with C1′ as an inv clause on the comparison.
+- **(G5) (MIX-refl) and (MIX-iso)** of §1.6 as clauses.
+  - The earlier unary reading suggested that (MIX-iso) is the higher clause of a mono at an inv cell.
+  - In the binary reading the same argument applies, through \ᵐ. The marked maps into A\ᵐC are maps into a sub-object of A\C, so an inv cell between marked maps lifts uniquely.
+  - Whether this is derivable from rsd's higher clauses at a marked entry is to be checked, not assumed.
+
+**Needs from the binary side,** requested from that thread:
+1. the act former at a marked map, for the closure clause;
+2. the (×-out) row type, together with κ as a map from the list of A and W into A × W.
+
+**Agda steps.**
+1. The `Mark` constructor and its reading on list-sourced maps, with substitution stability.
+2. \ᵐ as rsd with a marked entry.
+3. The declared, source and closure clauses.
+4. (MIX-intro).
+5. (×-out) and C1′ as inv former marks.
+6. (MIX-refl).
+7. The derivation of the core's SUB rules, which decides S_inv⁻.
 
 ## 2. The former SUB
 

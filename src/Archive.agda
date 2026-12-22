@@ -211,6 +211,8 @@ import CaTTExp.Surface.HeadCongruence
 import CaTTExp.Surface.IdWhiskerDist
 import CaTTExp.Surface.ClosedBodySquare
 import CaTTExp.Surface.DESComposition
+import CaTTExp.Surface.LemmaGLevel1
+import CaTTExp.Surface.BREPBoundContext
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.Insertion
 import CaTTExp.Surface.InsertionExamples
@@ -325,6 +327,7 @@ import CaTTExp.Descent.TInitInv
 import CaTTExp.Descent.EncodeDecode
 import CaTTExp.Descent.EncodeDecodeDJ
 import CaTTExp.Descent.EffectiveGroupoidQuotient
+import CaTTExp.Descent.FrameUnivalence
 import CaTTExp.Binder.MarkExamples
 import CaTTExp.Binder.DesExamples
 import CaTTExp.Binder.CylExamples

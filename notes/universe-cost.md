@@ -21,7 +21,7 @@ A universe 𝒰 does three jobs (`universe-free-principles.md` §1): families by
 | Yoneda fully faithful | y : C → [C^op, Set] f.f. | **recovered, fibrational form** | maps of fibrations b ↓ C → a ↓ C over C are Hom(a, b), from DJ_L | §3.2 |
 | The Yoneda embedding as a map, presheaf categories as objects | y : C → P(C), P(C) : ⋆ | **lost** | P(C) is large; no object of sets | §3.3 |
 | Small classifiers: the groupoid of finite sets, BAut(F) for a set F | (subobject of 𝒰) | **recovered as objects, and they classify** over every finitely presented groupoid base (sketch; EX-G Agda-checked 1-truncated; `universe-classifiers.md` §1) | ∐ₙ BAut([n]) by INIT with cells under `grpd` | §4 |
-| BAut(F) for an n-type F, n ≥ 1 | Σ(X : 𝒰) ‖X ≅ F‖ | **reduced to building one univalent F-family per F** (Theorem A′, sketch); the finite join construction, modulo (J1), (J2); outbox `universe-free-deloopings.md` | DESC₀, DESC-tr, fibrewise iso-objects | §7 |
+| BAut(F) for an n-type F, n ≥ 1 | Σ(X : 𝒰) ‖X ≅ F‖ | **reduced to building one univalent F-family per F** (Theorem A′, sketch); the finite join construction, modulo (J1), (J2); answered `universe-free-deloopings` (2026-12-22) | DESC₀, DESC-tr, fibrewise iso-objects | §7 |
 | Set, Grpd, Grp, Cat_n as objects | 𝒰 and structured variants | **lost** | by definition of "no universe" | §5 |
 | Colimits in Fib(C) (density, presheaf colimits) | colimits in [C^op, Set] | **recovered over groupoid bases; general C reduced to (H)** (`universe-classifiers-higher.md` §2) | Loc_W(T ↓ C), Hinich's lemma in kernel form | §6 (d) |
 | Quantifying over all sets / groups in a statement | Π over 𝒰 | **recovered as context variables**; inside an object former only through BREP's positive binder | (G : ⋆^{grpd_1}, b : ⊤ → G, conn.) as hypotheses; ∀Δ.Φ | §5 |
@@ -214,4 +214,4 @@ The only gap a single rule could close without a universe is (2) above.
 
 ### 7.7 Open items touched here
 
-No new item. The open pieces named above are all owned: S64(a′), (J1), (J2), (d′)/(H) (thread "Extend classifiers and fibration colimits"; outbox `universe-free-deloopings.md`); S64(c⁗)(ii′) and Conjecture C (thread "Get the groupoid core by comprehension"; outbox `groupoid-core-definability.md`); K5/S52(b3) (thread "Encode BREP β on cells and telescopes"); S73's Q9.3 elaborator (unowned in the ledger at the time of writing, coordinator asked).
+No new item. The open pieces named above are all owned: S64(a′), (J1), (J2), (d′)/(H) (thread "Extend classifiers and fibration colimits"; answered `universe-free-deloopings` (2026-12-22)); S64(c⁗)(ii′) and Conjecture C (thread "Get the groupoid core by comprehension"; outbox `groupoid-core-definability.md`); K5/S52(b3) (thread "Encode BREP β on cells and telescopes"); S73's Q9.3 elaborator (unowned in the ledger at the time of writing, coordinator asked).

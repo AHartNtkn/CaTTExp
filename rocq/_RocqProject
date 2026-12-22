@@ -95,12 +95,14 @@ Kernel/FullResults.v
 Kernel/FullFuel.v
 Kernel/FullExamples.v
 Kernel/Sub.v
+Kernel/Lift.v
 Kernel/SubMark.v
 Kernel/SubNatural.v
 Kernel/SubResults.v
 Kernel/SubFuel.v
 Kernel/SubExamples.v
 Kernel/Embed.v
+Kernel/GlobeTensor.v
 Kernel/Names.v
 Kernel/Library.v
 DagOperations.v
@@ -150,3 +152,4 @@ Kernel/CertificateExamples.v
 Kernel/FibBlock.v
 Kernel/MultimapExamples.v
 Kernel/SlotCohExamples.v
+Kernel/GlobeTensorExamples.v

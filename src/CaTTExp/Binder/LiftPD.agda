@@ -28,9 +28,10 @@
 -- decided by the kernel's checker (`CheckErased`), for formers with
 -- declarations (m > 0). Formers without declarations are `LiftP`'s:
 -- for them the analysis (§2, "Default instances") proves presupposition
--- from the endpoint tests and index typing alone (paper). Caveat: that
--- needs the endpoint tests to compare closed terms, which `LiftP` gives
--- for own entries only, not for binder occurrences in P's types. The recursion
+-- from the endpoint tests and index typing alone (paper). That needs
+-- the tests to compare closed terms; `LiftP` codes own entries, and the
+-- open side condition receives only the own telescope (P's entries are
+-- variables, their types are not passed), so that suffices. The recursion
 -- through the heads of the output is cut by a tower: sigAt n has side
 -- condition sideAt n, whose guard checks with sigAt (n - 1)'s checker,
 -- and sideAt 0's guard rejects. The kernel signature is sigAt N for

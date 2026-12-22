@@ -82,6 +82,7 @@ Kernel/BrepNatural.v
 Kernel/BrepResults.v
 Kernel/BrepFuel.v
 Kernel/BrepDerived.v
+Kernel/Embed.v
 Kernel/Names.v
 DagOperations.v
 Kernel/Examples.v

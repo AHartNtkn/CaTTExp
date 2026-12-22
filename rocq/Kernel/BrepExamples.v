@@ -328,7 +328,7 @@ Example fam_p_beta_typed : checks fms fam_sig fam_p_beta
 Proof. vm_compute. reflexivity. Qed.
 Example fam_p_beta_inv : jinv (judge fms fam_sig fam_p_beta) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* At an entry into a parameter whose source is not a sort, there is no such operation *)
+(* At a parameter (here f, i < q) there is no such operation *)
 Definition fam_c_fix := former (n_brep (mk_brep b_op_fix 3 3 2)) fix_ix (id_sub_n name 3).
 Example fam_fix_at_param : rejected [] fam_pars fam_c_fix (arr star (var 0) (var 1)).
 Proof. vm_compute. reflexivity. Qed.

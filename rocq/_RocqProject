@@ -100,6 +100,7 @@ Kernel/SubFuel.v
 Kernel/SubExamples.v
 Kernel/Embed.v
 Kernel/Names.v
+Kernel/Library.v
 DagOperations.v
 Kernel/Shared.v
 Kernel/SharedExamples.v
@@ -113,6 +114,8 @@ Naturality/Triangle.v
 Naturality/LidTwo.v
 Naturality/TopFiller.v
 Naturality/TopFillerTest.v
+Naturality/Named.v
+Naturality/LidThree.v
 Naturality/DimOneTest.v
 Kernel/BrepExamples.v
 Kernel/Cones.v

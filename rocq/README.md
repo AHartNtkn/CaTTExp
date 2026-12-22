@@ -198,7 +198,8 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | `Substitution.v` | derivations in a larger kernel or a stronger world, substitution, weakening |
 | `Presupposition.v` | a typed term has a well-formed type |
 | `Definitions.v`, `Registry.v` | opaque definitions. Unfolding them keeps types and at least the marks, for every table that `define` builds |
-| `Names.v` | the names the kernel has now, (DES) and opaque definitions, and the theorems above for them; a pure CaTT derivation, and a verdict of CaTT's checker, is one of the kernel along the inclusion of the empty set of names (`pure_kernel_typed`, `pure_kernel_infer`, with `Embed.v`) |
+| `Names.v` | the names the kernel has now, (DES), multimaps, (SLOT-coh), BREP and opaque definitions, and the theorems above for them; a pure CaTT derivation, and a verdict of CaTT's checker, is one of the kernel along the inclusion of the empty set of names (`pure_kernel_typed`, `pure_kernel_infer`, with `Embed.v`) |
+| `Library.v` | a long list of opaque definitions checked without unfolding any body: the checker reads only interfaces, and an accepted list is registered (`library_registered`). `instance_typed` replaces a definition by its body at one occurrence |
 | `Shared.v`, `SharedExamples.v` | the shared checker for kernel certificates: each row is checked once, in an untrusted order, against claims recorded per world (`check_shared_sound`). A former's premises are checked once at its generic world, where only the parameters' declared marks hold, and hold at every use by monotonicity (`premises_from_generic`); premises that need the arguments' marks are checked at the use. The arity marks of a former, the root's verdict and opaque bodies are still read on the unfolded term |
 | `Base.v` | with no formers the kernel is the pure theory of `Pure.v` |
 | `Examples.v` | nested definitions, inverses, and rejections |
@@ -283,7 +284,9 @@ evaluated checks (`vm_compute`), which the build reruns.
 | `LidTwo.v` | Lemma F at m = 2: the lid of a 2-cell and its inv filler, with typing and mark theorems over the generic context. Checking it takes about a minute |
 | `TopFiller.v` | the filler family `top_filler` for the action of a term on one cell, in every dimension: one coherence when Q↑Y is a pasting context, and written out for whiskers and vertical composites. Checked by evaluation, not proved |
 | `TopFillerTest.v` | by evaluation only: its fillers accepted with type exactly `cyl_ty` for composites of discs up to dimension 4, and for an interchanger, which needs a mark |
-| `PsiSteps.v` | not in the build, run by hand: the action of each of the 39 steps of `LidTwo.psi` on a 3-cell is accepted |
+| `Named.v` | cells made with opaque definitions, the action of a long composite of 3-cells on a cell as one term, and suspension of kernel terms |
+| `LidThree.v` | Lemma F for 3-cells: the definitions, as a table in which each entry uses earlier ones. The quick entries are checked here |
+| `LidThreeCheck*.v`, `LidThreeTyped.v` | not in the build; `./slow-checks.sh` runs them after a build and takes some minutes. The other entries, and the theorems: the lid of a 3-cell over an inv cylinder on the boundary of the 3-disc, and its inv filler |
 
 
 `StrictCell.v` defines cells and transport along chain maps.

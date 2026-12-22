@@ -85,6 +85,11 @@ Kernel/BrepDerived.v
 Kernel/Names.v
 DagOperations.v
 Kernel/Examples.v
+Naturality/Glue.v
+Naturality/Cylinder.v
+Naturality/DimOne.v
+Naturality/GlueTest.v
+Naturality/DimOneTest.v
 Kernel/BrepExamples.v
 Kernel/HookExamples.v
 Kernel/ObjectGrades.v

@@ -37,6 +37,7 @@ import CaTTExp.Naturality.DimOne as D1
 import CaTTExp.Binder.Cyl 𝕊 D1.K₁ as Cy
 import CaTTExp.Binder.CylRev 𝕊 as CR
 import CaTTExp.Binder.CylInv 𝕊 as CI
+import CaTTExp.Binder.CylInvR 𝕊 as CIR
 import CaTTExp.Binder.Paste3 𝕊 as P3
 open P3 using (C3; c3; ct; cs; cu; h0; h1; ty3; leaf; vc3)
 open import CaTTExp.Binder.Typing 𝕊 using (cattSide)
@@ -160,3 +161,37 @@ checks =
   la″ : Nat → Tm
   la″ 4 = bnd (law lawL pBeta pt) 0 (TθU ▸ tg ⋆ U ▸ tg NX′ πv) σx
   la″ n = la n
+
+
+------------------------------------------------------------------------
+-- The other law, c↑ ; c↓ ⇛ id_c, through CylInvR, with edge laws
+-- ι′_g := LAWθ : θ ∗ θI ⇛ id and ι′_π := β's other law β⁻_φ ; β_φ ⇛ id.
+
+laR : Nat → Tm
+laR 2 = ct Θ.LAWθ
+laR 4 = bnd (law lawL pBeta pt) 0 (TθU ▸ tg ⋆ U ▸ tg NX′ πv) σx
+laR _ = var 0
+
+lawCR : Tm
+lawCR = CIR.lawCylR D DR laR c₀
+
+-- The law has exactly the type dcomp(c↑, c↓) ⇛ id_c; then, expected
+-- false: the law at the swapped composite dcomp(c↓, c↑), and the law
+-- with each edge law replaced by that edge's other law.
+checksR : List Bool
+checksR =
+    eqM (CE.tyE Γ0 (ct Θ.LAWθ)) (arr (arr (arr ⋆ A U) hc hc) (dcomp 1 (⟨⟩ ,ₛ A ,ₛ U) hc g θ hc θI) (didc 1 (⟨⟩ ,ₛ A ,ₛ U) hc))
+  ∷ eqM (CE.tyE Γ0 lawCR) (arr (arr AX c c) (dcomp 1 (⟨⟩ ,ₛ A ,ₛ X) c c c↑ c c↓) (didc 1 (⟨⟩ ,ₛ A ,ₛ X) c))
+  ∷ eqM (CE.tyE Γ0 lawCR) (arr (arr AX c c) (dcomp 1 (⟨⟩ ,ₛ A ,ₛ X) c c c↓ c c↑) (didc 1 (⟨⟩ ,ₛ A ,ₛ X) c))
+  ∷ isJustB (CE.tyE Γ0 (CIR.lawCylR D DR laR₂ c₀))
+  ∷ isJustB (CE.tyE Γ0 (CIR.lawCylR D DR laR₄ c₀))
+  ∷ []
+  where
+  isJustB : {B : Set} → Maybe B → Bool
+  isJustB (just _) = true
+  isJustB nothing  = false
+  laR₂ laR₄ : Nat → Tm
+  laR₂ 2 = ct LAWθI
+  laR₂ n = laR n
+  laR₄ 4 = lawx
+  laR₄ n = laR n

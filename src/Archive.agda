@@ -128,6 +128,8 @@ import CaTTExp.RCProc.Descent.Piece
 import CaTTExp.RCProc.Descent.RcD
 import CaTTExp.RCProc.Descent.PieceExamples
 import CaTTExp.Naturality.DimOneInvExamples
+import CaTTExp.Naturality.DimOneInvR
+import CaTTExp.Naturality.DimOneInvRExamples
 import CaTTExp.Naturality.Solve
 import CaTTExp.Naturality.General
 import CaTTExp.Naturality.Ladder

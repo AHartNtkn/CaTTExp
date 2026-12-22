@@ -1,6 +1,7 @@
 ------------------------------------------------------------------------
 -- The inverse law of a composite's two cylinders, in the binder
--- syntax (ledger S52 (b3)).
+-- syntax (ledger S52 (b3)). The other law, t↑ ; t↓ ⇛ id, is
+-- CaTTExp.Binder.CylInvR.
 --
 -- For a term t built from the entries by 1-dimensional coherences,
 -- Cyl's cylinder t↑ (DimOne's K₁, the edge cylinders from the datum D)

@@ -65,6 +65,7 @@ DesComposition.v
 DesInterfaces.v
 Kernel/Rules.v
 Closing/Abstract.v
+Closing/Reading.v
 Kernel/Worlds.v
 Kernel/Marks.v
 Kernel/Typing.v
@@ -74,6 +75,8 @@ Kernel/Extension.v
 Kernel/Definitions.v
 Kernel/Registry.v
 Kernel/Base.v
+Kernel/Multimap.v
+Kernel/SlotCoh.v
 Kernel/Names.v
 DagOperations.v
 Kernel/Examples.v
@@ -86,6 +89,8 @@ Kernel/BrepPhiExamples.v
 Kernel/BrepNatural.v
 Kernel/BrepExamples.v
 Kernel/HookExamples.v
+Kernel/ObjectGrades.v
+Kernel/ObjectGradesExamples.v
 DagPacked.v
 DagGray.v
 Design/HeadKernel.v
@@ -98,3 +103,5 @@ Descent/HalfAdjointCF1.v
 Schemes/Tower.v
 Schemes/EvidenceSubstModel.v
 Kernel/Evidence.v
+Kernel/MultimapExamples.v
+Kernel/SlotCohExamples.v

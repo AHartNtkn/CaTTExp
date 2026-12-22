@@ -2,6 +2,8 @@
 
 *This draft moves into spec §3.9 once it passes its soundness check. Context: `conservativity-reduction.md` §9, "Design after the fourth answer", and `design-decisions.md` §19. Reviews: `reviews/faithfulness-modulo-unfolding-check-2026-12-22.md`, `reviews/faithfulness-modulo-unfolding-attack-2026-12-22.md`, and the mark-judgment reading of 2026-12-22, and the soundness check (PR 2166), whose points are taken in below (§2).*
 
+**§5 does not pass its soundness check as written (2026-12-22, `reviews/cyl-ind-check-2026-12-22.md`); see §5.8.**
+
 **Read §5 first.** §5 is the current statement: (CYL-ind) as the rule, with (S-∀-nat) derived from it. §§1–4 keep the earlier form of (S-∀-nat) and the repairs that led to §5.
 
 ## 1. The rule
@@ -130,3 +132,12 @@ That note claims, unchecked, that (CYL-ind), with the added clause "ind(A; d; δ
 - **(b) closes.** With (S-conj) derived from ind, conj(1; x) ≅ x is comp, so §5.6's first item and §9's item (b) close.
 
 All of this is conditional on PR 2179's check, and on the soundness check of (CYL-ind) with the extra clause.
+
+### 5.8 Result of the soundness check (`reviews/cyl-ind-check-2026-12-22.md`)
+
+The principle is sound, and each instance of the rule in §5.2 is sound once comparisons are complete. The section needs these changes:
+- **Drop the ban on hypothesis leaves (R1).** A lives over a variable c, so ind may not occur in A at c. That makes level k ≥ 2 and the canonicity step of §5.3, the agreement cell of §5.7, and the derivation of (C2′)–(C5) ill-formed. Without R1 the rule is sound in the coinductive model, and in C for the kernel without tower sources. The gluing then has to use `kernel-soundness.md` §39.6. The exception for opaque leaves goes too. As stated it is not met by exports, whose cells are `inv` because their arguments are.
+- **Compare evidence by a primitive judgment** e ≈_c e′ with reflexivity as its introduction rule. The recursion of §5.1 gives no reflexive comparison at a ∀-clause, so 1_δ can't be formed there.
+- **Add the mark clause to §5.2:** ind(d) carries the marks of d.
+- **Remove (E-act) from the side condition.** The rule implies it. Soundness rests instead on each former being natural on the core of its parameters, at the status of the former's own row. That is a sketch for BREP with an open body.
+- **State the scan for C2 forms** only for the subterms of A that mention δ′ or c.

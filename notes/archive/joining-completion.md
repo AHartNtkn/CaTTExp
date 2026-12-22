@@ -1,5 +1,7 @@
 # Source-only joining completions: formalisation and a substitution-natural rule
 
+> **Archived 2026-12-22.** Joining completions for interchange inside objects (`src/CaTTExp/Join/`), about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
+
 *2026-11-18, LCORE. Ledger row E6. Source: `conjectures/answered/directed-interchange-every-level-r7-2026-11-18.md` §1–2 (r7). Code: `src/CaTTExp/Join/`. Everything marked "proved" type-checks under `--safe` with no postulates (`src/Everything.agda`). All dimensions are hom dimensions.*
 
 ## 1. r7's completion theorem, formalised

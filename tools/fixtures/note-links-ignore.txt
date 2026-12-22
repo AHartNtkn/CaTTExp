@@ -1,0 +1,10 @@
+# Names that tools/check_note_links.py does not look for, because the file is
+# not in the repository on purpose.
+catt-survey.md                      # literature survey, in the shared project folder
+foo.md                              # example name
+foo-prompt-2026-12-22.md            # example name
+gray-contexts-steiner.md            # former problem file, merged into gray-contexts-in-catt.md
+r9_lifts_notes.md                   # a researcher's own file, never received
+inner-split-family-resolution.md    # the same
+q3-marginals-proof.md               # the same
+gray-side-condition-shared-cost-resolution.md  # the same

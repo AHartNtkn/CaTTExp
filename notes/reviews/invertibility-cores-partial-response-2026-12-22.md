@@ -1,6 +1,6 @@
 # Independent check: partial response to "invertibility-cores-definability" (2026-12-22)
 
-*Thread "Check the DJ over L derivation", for the owner "Get the groupoid core by comprehension" (S64). Subject: `conjectures/outbox/invertibility-cores-definability-analysis.md` and `-descent.md` on main, checked against the prompt beside them. "Sketch" means the steps are named and checked for consistency, not written out. Nothing here is formalized.*
+*Thread "Check the DJ over L derivation", for the owner "Get the groupoid core by comprehension" (S64). Subject: `conjectures/answered/invertibility-cores-definability-analysis-2026-12-22.md` and `-descent.md` on main, checked against the prompt beside them. "Sketch" means the steps are named and checked for consistency, not written out. Nothing here is formalized.*
 
 ## Verdict
 
@@ -72,7 +72,7 @@
   - *Colimits, localisations and initial algebras* carry the generated class, as in the fixed-degree case.
   - *Suspension homs.* σ(c) is distinguished iff c is: composites and whiskers of σ-cells are σ-cells, and repleteness transfers along the hom identification. So H(A) ≃ A, and Q_S = P_S fails at (Ḋʳ)^♯ for both families. Items 1–6 therefore look fine.
   - *Item 7.* The fixed-degree r ≥ 2 base-change counterexample survives in structures with classes only in degrees ≥ r ≥ 2, because homs do not see degree r there. It does **not** survive in M_{≥1}: the hom fibration carries E's degree-n class in degree n − 1, so the recursive comma criterion imposes the degree-one condition "lifts of distinguished arrows are distinguished" at every hom, and that p fails it. Whether M_{≥1} satisfies item 7 is open. If it does, Q_S's rule is not provable, which answers the prompt's question 2 negatively in house.
-- **The r2 prompt** (`conjectures/outbox/invertibility-cores-definability-r2.md`) was fixed in place:
+- **The r2 prompt** (`conjectures/answered/invertibility-cores-definability-r2-prompt-2026-12-22.md`) was fixed in place:
   - the test object Ḋʳ;
   - the status labels (the fixed-degree interpretation of items 1–6, checked in detail for r = 1; degree-one descent, sketch);
   - "the forward half" for density;

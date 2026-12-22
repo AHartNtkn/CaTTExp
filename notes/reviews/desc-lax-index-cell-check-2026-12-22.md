@@ -1,6 +1,6 @@
 # Check of the contradiction from descent at a lax index 2-cell
 
-*Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger S59 and E11. Subject: `conjectures/outbox/invertibility-cores-definability-r4-analysis.md` ("R4"). Questions from the coordinator: is the derivation right, does it apply to spec §9.2 after PR 1605, and does the marked-gluing answer depend on the bad clause? By argument, with one finite count that I recomputed.*
+*Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger S59 and E11. Subject: `conjectures/answered/invertibility-cores-definability-r4-analysis-2026-12-22.md` ("R4"). Questions from the coordinator: is the derivation right, does it apply to spec §9.2 after PR 1605, and does the marked-gluing answer depend on the bad clause? By argument, with one finite count that I recomputed.*
 
 ## 0. Verdict
 

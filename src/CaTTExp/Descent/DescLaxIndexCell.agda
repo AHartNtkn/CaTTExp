@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- DESC₀ over an unmarked (lax) index 2-cell (spec §9.2, ledger S59 (E);
 -- notes/desc-by-construction.md; found in the researchers' r4 answer,
--- notes/conjectures/outbox/invertibility-cores-definability-r4-analysis.md;
+-- notes/conjectures/answered/invertibility-cores-definability-r4-analysis-2026-12-22.md;
 -- checked in notes/reviews/desc-lax-index-cell-check-2026-12-22.md).
 --
 -- The shape before 2026-12-22 (after PR 1605) let the datum E_v over an

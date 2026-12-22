@@ -6,7 +6,7 @@
 
 ## 1. Verdict
 
-**The repairs pass.** Over CaTT_G in the variable form, ≈ʳ_S is conservative in every finite context and every dimension, for every S ⊆ {A, U} ∪ {I_j : j ≥ 1}. This is the whole classification asked for in Q1 of `../conjectures/outbox/semistrict-surface-gray-kernel-r2.md`, so Q1 can be removed from the prompt.
+**The repairs pass.** Over CaTT_G in the variable form, ≈ʳ_S is conservative in every finite context and every dimension, for every S ⊆ {A, U} ∪ {I_j : j ≥ 1}. This is the whole classification asked for in Q1 of `../conjectures/answered/semistrict-surface-gray-kernel-r2-2026-12-22.md`, so Q1 can be removed from the prompt.
 
 | Part | Verdict |
 |---|---|

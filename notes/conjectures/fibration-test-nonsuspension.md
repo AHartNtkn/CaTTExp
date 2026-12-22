@@ -1,6 +1,6 @@
 # Fibration test over non-suspension bases, and whether bubble-freeness suffices
 
-*Working note for ledger item B14 (thread "Prove fibration test over non-suspension bases", started 2026-11-18). It continues `answered/finite-fibration-test-higher-base-r4-2026-11-18.md` and answers Question 1 of the unsent round-5 prompt (`outbox/finite-fibration-test-higher-base-r5.md`) internally. Item numbers "(R5 item n)" refer to §2 of that prompt. Composition is diagrammatic (`notes/conventions.md` §1): `;` for 1-cells, `·` for vertical composition of 2-cells, `∗` for whiskering.*
+*Working note for ledger item B14 (thread "Prove fibration test over non-suspension bases", started 2026-11-18). It continues `answered/finite-fibration-test-higher-base-r4-2026-11-18.md` and answers Question 1 of the unsent round-5 prompt (`conjectures/answered/finite-fibration-test-higher-base-r5-2026-11-18.md`) internally. Item numbers "(R5 item n)" refer to §2 of that prompt. Composition is diagrammatic (`notes/conventions.md` §1): `;` for 1-cells, `·` for vertical composition of 2-cells, `∗` for whiskering.*
 
 Status summary:
 

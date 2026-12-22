@@ -1,6 +1,6 @@
 # Collapse test of the marked-gluing prompt as the researchers have it
 
-*Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger E11. Object: the prompt of commit 523f9714 (the version sent, by the coordinator's account) read with `conjectures/outbox/homotopy-canonicity-marked-gluing-correction.md`. The rule is in `conjectures/README.md`. By hand; nothing was run in a checker.*
+*Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger E11. Object: the prompt of commit 523f9714 (the version sent, by the coordinator's account) read with `conjectures/answered/homotopy-canonicity-marked-gluing-correction-2026-12-22.md`. The rule is in `conjectures/README.md`. By hand; nothing was run in a checker.*
 
 ## 0. Verdict
 

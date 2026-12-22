@@ -1,5 +1,7 @@
 # A mark that recovers two-tier L from uniform L
 
+> **Archived 2026-12-22.** The `ord` mark that recovers two-tier L from uniform L. The kernel is now two-tier directly; the one statement still needed is Proposition 1 of `kernel-uniform-vs-two-tier.md`.
+
 *2026-11-21, thread MKL. Ledger S16(b). Builds on `uniform-marks.md` §8 (the E13 answer), spec §2.2–2.3 (uniform and two-tier side conditions, the projection π), and spec §3.6 (marks over V + S). Agda: `src/CaTTExp/Uniform/OrdCoh.agda`.*
 
 *Markers: **[proved]** proved here; **[Agda]** machine-checked; **[cited]** a verified answer or a requirement of the admissible theories, not re-proved; **[open]**.*

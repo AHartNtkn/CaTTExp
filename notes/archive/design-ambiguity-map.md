@@ -1,5 +1,7 @@
 # What is still needed before the design has no ambiguities
 
+> **Archived 2026-12-22.** Snapshot of open design questions on 2026-12-14. Replaced by `open-issues.md`.
+
 > **Current state (2026-12-16):** this is a snapshot of 2026-12-14. Many items have since closed; the live list is `open-issues.md`. The text below is the research record and may describe superseded designs.
 
 *Compiled 2026-12-14 by the thread "Map remaining design ambiguities", from `spec/` (main @ 0ffd2f9c), `notes/design-decisions.md`, `notes/open-issues.md`, `notes/conjectures/` and the outbox. Ledger IDs refer to `open-issues.md`. This note is a map, not a decision record: each item points to the ledger row that tracks it.*

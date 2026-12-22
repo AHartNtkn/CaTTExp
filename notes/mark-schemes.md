@@ -15,7 +15,7 @@ Anthony (2026-11-24): a cell is invertible when it carries an infinite tower of 
    - (b) *Property, not structure.* Any two inverse towers on a cell are equivalent. This is why one t⁻ˡ per cell (a proof-irrelevant mark) is sound. A general scheme is structure, so its projections have to depend on evidence (§4.3).
    - (c) *Shape-indexed towers cannot be declared this way, whatever they are about.* A law's coherence tower (E12) and `ord` (E13) range over every pasting shape. They go through the side condition. Invertibility's own tower is indexed by dimension only, which is why a finite scheme can carry it (§4.1).
 3. **Verdict (§6).** Adopt mark schemes as the general form of cell marks **[proposal]**. Inv, Ps and Grpd_k become three built-in schemes. Their propagation rules stay as built-in closure rules, until a closure criterion for schemes makes them instances of something general. Users may write further schemes, such as adjoint towers and one-sided inverse towers, which the current marks cannot express. Every current judgment is unchanged. `ord`, `iord`, `lsplit` and `rsplit` stay as object modes acting through the side condition. They are not towers.
-4. **What is open.** The closure criterion: which schemes are closed under which operations, and whether Inv's closure rules over L can be derived rather than assumed. In plain CaTT they can be derived (Benjamin–Markakis, arXiv 2406.12127, Prop. 16 and Thm 33) **[paper]**. That question goes out as `conjectures/outbox/mark-scheme-closure.md`, and in-house work continues on it (§7).
+4. **What is open.** The closure criterion: which schemes are closed under which operations, and whether Inv's closure rules over L can be derived rather than assumed. In plain CaTT they can be derived (Benjamin–Markakis, arXiv 2406.12127, Prop. 16 and Thm 33) **[paper]**. That question goes out as `conjectures/answered/mark-scheme-closure-2026-11-25.md`, and in-house work continues on it (§7).
 
 ## 1. What the `inv` mark already is
 
@@ -165,7 +165,7 @@ Standard 4 (most general first) picks schemes. They strictly extend what can be 
 
 | Item | Ledger | Status |
 |---|---|---|
-| Closure criterion: for which schemes are scheme-structured cells closed under composition, whiskering, Gray cells and coherences, in strict and weak Gray-enriched settings; and whether Inv's closure rules are syntactically admissible over L | S35(a) | out to researcher (`conjectures/outbox/mark-scheme-closure.md`) and in progress here |
+| Closure criterion: for which schemes are scheme-structured cells closed under composition, whiskering, Gray cells and coherences, in strict and weak Gray-enriched settings; and whether Inv's closure rules are syntactically admissible over L | S35(a) | out to researcher (`conjectures/answered/mark-scheme-closure-2026-11-25.md`) and in progress here |
 | Property schemes: a usable criterion for "the space of towers is contractible" (Inv yes; LAdj conjectured; RInv, Idem no) | S35(b) | in the same prompt |
 | (S-coh) written out, with the fullness half | S35(c) | in progress (this thread) |
 | Agda: projections on evidence, ∀-clauses as schemes, suspension | S35(d) | blocked on E4 (destructors in the core syntax) for projections; ∀-clauses and suspension unblocked |
@@ -315,7 +315,7 @@ The family "pastes of Gray cells with an Inv factor and coherence-case cells" is
   - the outer unary subdivisions are in V, so the recipe works for crossings with one factor of hom-dimension 1;
   - the binary subdivision of W at (2, 2) fails in every setting (the outer W-strip, E13), so the uniform recipe is blocked there.
 
-  Whether the factor rule holds at all at (2, 2), in every algebra of V + S, is E14(b), already out as `outbox/invertibility-in-directed-interchange-r2.md` Q1. Per standard 11 this item is merged into that line rather than given its own prompt. If E14(b) is negative, (INV-fac) at (2, 2) leaves the kernel, and the admissibility question disappears. If it is positive, a non-uniform construction is needed, which the researcher's search provides in presheaf syntax.
+  Whether the factor rule holds at all at (2, 2), in every algebra of V + S, is E14(b), already out as `conjectures/answered/invertibility-in-directed-interchange-r2-2026-11-25.md` Q1. Per standard 11 this item is merged into that line rather than given its own prompt. If E14(b) is negative, (INV-fac) at (2, 2) leaves the kernel, and the admissibility question disappears. If it is positive, a non-uniform construction is needed, which the researcher's search provides in presheaf syntax.
 
 ### 9.5 Soundness of the generic scheme rules [proved, relative to the soundness of the unmarked kernel] (T1M, 2026-12-14)
 

@@ -1,6 +1,6 @@
 # Raw-parallel inner interchange over two-tier L: in-house attempt (ledger S65, r2 Q1)
 
-*Thread "Settle what the surface may identify" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbQpdxb1pAjK3B63fgAfH4sN`), 2026-12-22. External route: `conjectures/outbox/semistrict-surface-gray-kernel-r2.md` Q1, ready to send. Method: round 3's rank induction (R3.2–R3.5, independently checked 2026-12-22, `reviews/semistrict-conservativity-older-proofs-2026-12-22.md`), with the steps of item 9 of the prompt redone for CaTT_G. Status (2026-12-22, after the independent check `reviews/raw-inner-interchange-gray-2026-12-22.md`): see §0.*
+*Thread "Settle what the surface may identify" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbQpdxb1pAjK3B63fgAfH4sN`), 2026-12-22. External route: `conjectures/answered/semistrict-surface-gray-kernel-r2-2026-12-22.md` Q1, ready to send. Method: round 3's rank induction (R3.2–R3.5, independently checked 2026-12-22, `reviews/semistrict-conservativity-older-proofs-2026-12-22.md`), with the steps of item 9 of the prompt redone for CaTT_G. Status (2026-12-22, after the independent check `reviews/raw-inner-interchange-gray-2026-12-22.md`): see §0.*
 
 ## 0. Status after the independent checks
 

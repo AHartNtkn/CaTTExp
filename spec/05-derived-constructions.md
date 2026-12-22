@@ -26,7 +26,7 @@ The algorithms build plain CaTT terms: their correctness proofs use the referenc
 | Cones over arbitrary Γ (5.4.2) | hd-0 boundaries: none; higher: as RC across objects |
 | Canonical Gray terms (5.5) | none |
 
-**Status.** The "none" entries are **proved** (H1 and H2 coherences, or contexts only). The others are proved given SSC (Theorem 3.5.2). The corresponding table for the studied uniform core, where (H2) and (H3) also need `ord` and fibre connectivity, is in `notes/uniform-l-alternative.md`. **Source:** `notes/uniform-marks.md` §6.
+**Status.** The "none" entries are **proved** (H1 and H2 coherences, or contexts only). The others are proved given SSC (Theorem 3.5.2). The corresponding table for the studied uniform core, where (H2) and (H3) also need `ord` and fibre connectivity, is in `notes/archive/uniform-l-alternative.md`. **Source:** `notes/uniform-marks.md` §6.
 
 ## 5.1 Relative coherence (RC)
 

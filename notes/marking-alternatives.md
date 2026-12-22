@@ -1,6 +1,6 @@
 # Alternatives to the marking system (S17)
 
-*Design note, 2026-11-22. Ledger S17 (closed here), new items S21–S22, E4 extended. Thread "Compare alternatives to the marker system". Builds on `invertibility-markings.md`, `uniform-marks.md`, `ord-recovers-two-tier.md`, `icatt-and-rice-rules.md`, `pseudo-vs-gray.md` R10–R11 and spec chapter 3.*
+*Design note, 2026-11-22. Ledger S17 (closed here), new items S21–S22, E4 extended. Thread "Compare alternatives to the marker system". Builds on `invertibility-markings.md`, `uniform-marks.md`, `archive/ord-recovers-two-tier.md`, `icatt-and-rice-rules.md`, `pseudo-vs-gray.md` R10–R11 and spec chapter 3.*
 
 *Markers: **[proved]** proved here; **[Agda]** machine-checked; **[paper]** checked against the source; **[proposal]**; **[conj]**.*
 
@@ -260,7 +260,7 @@ That rule is not in the kernel.
 - The destructors (DES) give one fixed package per cell, and the package of an identity consists of coherences.
 - Being "a witness" is a semantic condition, and the response shows that with it even rules 1–5 are undecidable.
 
-So the result does not settle S22. The question the project needs is the same one with rule 5 restricted to the package recorded by the derivation. It is restated as `conjectures/outbox/invertibility-certificates-r2.md`.
+So the result does not settle S22. The question the project needs is the same one with rule 5 restricted to the package recorded by the derivation. It is restated as `conjectures/answered/invertibility-certificates-r2-2026-11-23.md`.
 
 The response's own examples confirm the restriction matters: in the group-presentation example, rules 1–5 with free choice decide the word problem. The kernel's syntax-directed rules are decidable (Theorem 3.3 only concerns closure under inv-intro).
 

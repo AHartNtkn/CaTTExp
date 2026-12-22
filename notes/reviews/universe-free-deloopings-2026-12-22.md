@@ -1,6 +1,6 @@
 # Independent check: finite deloopings by taking frames
 
-*Thread "Check the strict inner interchange proof" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbMFuk4urVUc8BpvVVM7aRoV`), 2026-12-22, ledger S64(a′). Subject: the researcher response `universe-free-deloopings-analysis.md` and `universe-free-deloopings-check.py` (commit 50e2da03), answering `conjectures/outbox/universe-free-deloopings.md`. Section numbers are the response's. Checked by reading every step and redoing the calculations by hand; the script was run. Nothing is formalized.*
+*Thread "Check the strict inner interchange proof" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbMFuk4urVUc8BpvVVM7aRoV`), 2026-12-22, ledger S64(a′). Subject: the researcher response `universe-free-deloopings-analysis.md` and `universe-free-deloopings-check.py` (commit 50e2da03), answering `conjectures/answered/universe-free-deloopings-prompt-2026-12-22.md`. Section numbers are the response's. Checked by reading every step and redoing the calculations by hand; the script was run. Nothing is formalized.*
 
 ## 1. Verdict
 

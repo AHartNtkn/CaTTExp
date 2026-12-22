@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- Exactness of P in degrees 0 and 1 (ledger S3a; notes/uniform-checker.md
+-- Exactness of P in degrees 0 and 1 (ledger S3a; notes/archive/uniform-checker.md
 -- §1.8, Route step 2, base case).
 --
 -- FreeP gives the free algebra of P (through degree four) on a list of

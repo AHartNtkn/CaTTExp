@@ -1,9 +1,9 @@
 ------------------------------------------------------------------------
 -- The law switches keep seed lists
--- (notes/design-decisions.md §1.7, ledger E12; notes/archive/joining-completion.md §8).
+-- (notes/archive/design-decisions.md §1.7, ledger E12; notes/archive/joining-completion.md §8).
 --
 -- The side condition computes in V + S, where the switch set S ranges
--- over the laws visible on pasting diagrams (design-decisions.md §1.7):
+-- over the laws visible on pasting diagrams (archive/design-decisions.md §1.7):
 -- the inner composite-crossing law and the right split R. Each is a
 -- split equation for the inner interchanger ι. The left splits L_p and
 -- the D_{d,p} are invisible on pasting diagrams, so they are not
@@ -56,7 +56,7 @@ record Switches : Set where
     rsp  : Bool          -- right split R
 open Switches
 
--- The settings offered (design-decisions.md §1.7), all four admissible
+-- The settings offered (archive/design-decisions.md §1.7), all four admissible
 -- (lax r9, K73): vS, no switch on, the default, where the side condition
 -- computes in V; iccS, V + the inner composite-crossing law (left split
 -- only); rspS,

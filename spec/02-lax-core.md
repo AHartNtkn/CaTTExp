@@ -136,7 +136,7 @@ Restricted to dimension ≤ 3, reversing 1-cells alone swaps lax and oplax, whil
 **Status.**
 - The sign arithmetic and classification: **Agda-checked** (`symmetry-classification`, `to-oplax-classification`, `J₃-not-symmetry`; `notes/closed-structure.md` §D.2). The reduction from D_J to (K, order reversal) is the argument there.
 
-**Source.** `notes/closed-structure.md` §D.2, §D.4; ledger D8.
+**Source.** `notes/closed-structure.md` §D.2; for uniform L, `notes/archive/closed-structure.md` §D.4; ledger D8.
 
 ## 2.8 Open surface questions
 

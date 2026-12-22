@@ -94,7 +94,7 @@ part-letters : ∀ S h cs → allOrd (asOp h) cs ≡ false →
 part-letters S h cs a rewrite a = refl
 
 ------------------------------------------------------------------------
--- The join h(A, B) : BCA → ABC on ΣD² ∨ ΣD² (uniform-marks.md §4.6):
+-- The join h(A, B) : BCA → ABC on ΣD² ∨ ΣD² (archive/uniform-marks.md §4.6):
 -- one top letter, the join with operand A (component 3); π(h) is the
 -- whiskered Gray generator A ⊗ β₁ (A of hom-dimension 2, β₁ of 1). The
 -- side of the A-cylinder in ῑ₋ is taken to be the left one.

@@ -1,6 +1,6 @@
 # Mark schemes: is invertibility special? (S35)
 
-*Design note, 2026-11-24. Ledger S35 (new). Thread "Decide whether invertibility needs special marks". Builds on `marking-alternatives.md` (S17, S21, S22), `invertibility-markings.md`, spec chapter 3, `design-decisions.md` §1.4(c) and §1.8 (E12, S31), `semantics-gaps.md` (S3).*
+*Design note, 2026-11-24. Ledger S35 (new). Thread "Decide whether invertibility needs special marks". Builds on `marking-alternatives.md` (S17, S21, S22), `invertibility-markings.md`, spec chapter 3, `archive/design-decisions.md` §1.4(c) and §1.8 (E12, S31), `semantics-gaps.md` (S3).*
 
 *Markers: **[proved]** proved here; **[Agda]** machine-checked; **[paper]** checked against the source; **[sketch]** argument given, not written out in full; **[proposal]**; **[conj]**.*
 
@@ -85,7 +85,7 @@ Grpd_k(C : ⋆)   :=  ∀ t with 0-target C and hd(t) ≥ k.  t [Inv].
 
 ### 4.1 Periodic towers versus shape-indexed towers (why E12 and E13 do not apply to `inv`)
 
-E12's argument (`design-decisions.md` §1.4(c)) was against a **law** declared as a cell κ : u ≅ v. Two different splittings of A₁ ∗ A₂ ∗ A₃ past B are composites of κ-instances, and nothing relates them unless a 6-cell is declared, then a 7-cell, and so on. That tower is indexed by the **pasting shapes** κ can be used in: composites of any length, in any position. A finite scheme attached to κ adds finitely many cells per dimension, and its clause types mention only κ and its own cells. So it cannot name a coherence between two arbitrary composites of κ-instances. The only finite device that quantifies over every pasting shape is the side condition. That is why laws are object marks acting through the side condition (§1.8 there), and why `ord` is too (E13: inverting every inner letter does not connect H to 1_w).
+E12's argument (`archive/design-decisions.md` §1.4(c)) was against a **law** declared as a cell κ : u ≅ v. Two different splittings of A₁ ∗ A₂ ∗ A₃ past B are composites of κ-instances, and nothing relates them unless a 6-cell is declared, then a 7-cell, and so on. That tower is indexed by the **pasting shapes** κ can be used in: composites of any length, in any position. A finite scheme attached to κ adds finitely many cells per dimension, and its clause types mention only κ and its own cells. So it cannot name a coherence between two arbitrary composites of κ-instances. The only finite device that quantifies over every pasting shape is the side condition. That is why laws are object marks acting through the side condition (§1.8 there), and why `ord` is too (E13: inverting every inner letter does not connect H to 1_w).
 
 Invertibility's tower is indexed by **dimension only**: four cells per inv cell per level. The interaction of inverses with arbitrary shapes is not a further declared tower. It is closure (§4.2): the inverse of a composite is built from the components' inverses. So the dividing line is:
 

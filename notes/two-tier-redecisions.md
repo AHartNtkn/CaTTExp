@@ -135,7 +135,7 @@ Each item below was a decision about objects whose inner interchange is directed
 
 | Decision | Where | Why moot |
 |---|---|---|
-| Forced lift (D), then (D-gen) with generator support | `design-decisions.md` §5 (S11) | 𝔉 is loop-free and full-support cells are unique (Lemma 2.2.1), so every lift is forced; the 𝔉 row keeps basis support |
+| Forced lift (D), then (D-gen) with generator support | `archive/design-decisions.md` §5 (S11) | 𝔉 is loop-free and full-support cells are unique (Lemma 2.2.1), so every lift is forced; the 𝔉 row keeps basis support |
 | Switch settings, then split marks per object, then one `split`, then `split_F` selections as theorems | `design-decisions.md` §1.6–§1.9, §11, §12, §14 (E12, S31, S48, S55, S63) | `ord` entails every Split law, so `split` is vacuous on ordinary objects |
 | S63(a): independent check of Lemma D, Theorem D and §3.3 of `archive/split-kernel-form.md`; S63(b): finer used-schema selection | `archive/split-kernel-form.md` | both are about the `split` mark, which has no instances. **Closed as moot, no check needed.** Degree compactness is a true statement about uniform L and stays in the note as a record |
 | S54 (one limit-closure argument for every atom), S55 (the mark menu as one family), the locality analysis | `no-go-reexamined.md`, `vestigial-review.md` §8 | about `iord`, `split`, `ord` as distinct atoms; `trunc n` and `grpd_k` keep their (T-lim) by entry-stability (Proposition 8.2), which needs nothing from V |
@@ -146,7 +146,7 @@ Each item below was a decision about objects whose inner interchange is directed
 | S62(a)'s "uniform marks" in the shared input format | `trust-policy.md` | the shared format covers the remaining marks (`inv`, `ps`, `grpd_k`, `trunc n`) and the binder heads; the uniform marks drop out |
 | S60(a′): the exact dcoh_S criterion at non-`ord` B | spec §9.8 | the support criterion holds verbatim for every B (within one hom two-tier is strict) |
 | S59(b): chapter 9 soundness in non-`ord` algebras | spec ch. 9 | those algebras are not models |
-| S49(g): is V least for a reason in the aims; outbox `archive/conjectures/retired/weak-models-directed-interchange-every-level.md` | `vestigial-review.md` §4.3 | the device is 𝔉, the free Gray-enriched category, whose weak models are in the literature. The prompt should move to `retired/` (restatement thread, which owns S49(g)) |
+| S49(g): is V least for a reason in the aims; outbox `archive/conjectures/retired/weak-models-directed-interchange-every-level.md` | `archive/vestigial-review.md` §4.3 | the device is 𝔉, the free Gray-enriched category, whose weak models are in the literature. The prompt should move to `retired/` (restatement thread, which owns S49(g)) |
 | S3a: an F_V checker in every degree; S50: Agda images in F_V | ledger | the certified 𝔉 checker is the kernel checker |
 | Prop. 5.4 and Theorem B over uniform L (insertion) | `surface-conservativity.md` §5.5 | replaced by the two-tier route of §1.1 |
 | Option E of Q3.3 and the five-point lattice | spec §3.8 | §1.6 |

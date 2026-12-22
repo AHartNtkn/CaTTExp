@@ -22,6 +22,18 @@ The text of an archived note is not maintained: it describes the design at the t
 - [gray-tensor-agda.md](gray-tensor-agda.md): Agda plan for the Gray tensor of strict ω-categories (ledger E16, closed). Built in `src/CaTTExp/Strict/GrayTensor/`; its only consumer was the uniform-L item E15.
 - [steiner-nu-freeness.md](steiner-nu-freeness.md): Plan for Steiner's freeness theorem in Agda (ledger A5, closed). The result is in `src/CaTTExp/Strict/`.
 
+## Sections taken out of live notes
+
+Each file here has the same name as a live note, and holds the sections of it that we don't use, with their old numbers. The live note keeps the rest.
+
+- [closed-structure.md](closed-structure.md): coherence for biclosed monoidal categories and units (Parts A, B), Mimram's criteria (C), dualities of uniform L (D.4), and the steps towards a pasting-type criterion (F.1 to F.6). Chapter 8 uses the rules of F.7.4.
+- [design-decisions.md](design-decisions.md): the decisions that only concern uniform L: its side-condition theory (§1), its coherence values (§5), how it decides `inv` (§6), and its split marks (§11, §12).
+- [invertibility-markings.md](invertibility-markings.md): two attempts at uniform L (§1.5, §7).
+- [object-marks.md](object-marks.md): the marks `iord`, `ord` and `split` of uniform L (§8.2 to §8.4, §9, §10).
+- [pseudo-vs-gray.md](pseudo-vs-gray.md): how early disagreements between notes were settled (R1 to R10), the old work plan (§7.1), and answered questions (§8).
+- [uniform-marks.md](uniform-marks.md): the mark system for uniform L (§0 to §5, §7, §8, §9.1 to §9.4).
+- [vestigial-review.md](vestigial-review.md): the inventory of the uniform kernel (§2), candidates that are now closed or in the ledger (§4, §6), and the parts about uniform L (§7.3 to §7.5, §8.3, §8.4).
+
 ## Researcher answers and problem statements
 
 What each question asked and what the answer showed is in `conjectures/README.md`, in the same table format as the live one.

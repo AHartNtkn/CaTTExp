@@ -668,7 +668,7 @@ record Base : Set₁ where
     inner-id   : ∀ C → (∀ j → T (3 ≤? j) → IdAt C j)  → InnId C
     inner-inv  : ∀ C → (∀ j → T (3 ≤? j) → InvAt C j) → InnInv C
     innId⇒inv  : ∀ C → InnId C → InnInv C
-    -- Spl C reads `split` as ParObsSplit(C) (object-marks.md §10): every
+    -- Spl C reads `split` as ParObsSplit(C) (archive/object-marks.md §10): every
     -- pair of Split sides observed by a finite word of postwhiskerings and
     -- cut-0 principals, landing at C, is equal whenever the two observed
     -- values are parallel. innId⇒spl is `ord` ⇒ ParObsSplit (verified).

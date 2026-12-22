@@ -199,6 +199,13 @@ Evidence `!` is the judgment, by definition. Evidence is checked structurally, a
 
 **`ps` is declared, never certified from data.** Freely attaching a generic cell y before t makes y ⊗ t invertible iff t is invertible (Ara–Maltsiniotis B.6.5–6; verified researcher answer, `notes/conjectures/answered/invertibility-certificates-2026-11-23.md`). So in a context without `ps` or `grpd_k` marks, a term that is pseudo in every model is invertible in every model (`notes/marking-alternatives.md` Prop. 8.2). The evidence layer therefore has no Ps-intro rule: pseudo-ness enters only through declared marks and (PS-fac)/(OP-ps). **Proved**, from the verified answer.
 
+**Conjugation evidence for `ps` (adopted 2026-12-22, ledger E11 (B2)).** Pseudo-ness does transfer along an invertible cell, which is not certification from data, since the premise is already `ps`:
+```
+Γ ⊢ t ps by e ::= !                    the judgment itself
+               | conj(θ; e_θ, e′)      θ : t ⇛ t′ or θ : t′ ⇛ t, Γ ⊢ θ inv by e_θ, Γ ⊢ t′ ps by e′
+```
+The check is structural. θ is type-checked with t or t′ as a boundary, e_θ by the inv layer above, and e′ recursively. So the layer stays decidable and adds no term. It is used wherever a `ps` premise is read: the `ps` premises of (PS-fac) and (OP-ps) (through `can`, whose upgraded arguments may now carry ps evidence) and FULL's mark premises at ms ∋ ps. Without it, nothing derives `ps` for an unmarked t that is equivalent to a `ps` cell (for example a variable). With it, FULL at `ps` is invariant under equivalence inside the kernel, which the span translation of C5⁺ needs (`reviews/c5plus-gluing-fourth-reading-2026-12-22.md` §3.2). The alternative, restricting FULL to conjugation-closed marks, was rejected because it loses generality and the evidence form is sound. **Sound** (`marks-soundness.md` §5, by repleteness of the ps reading, `full-any-mark.md` Lemma R item 2). Prop. 8.2 is unaffected: in a context without `ps` marks there is no `ps` evidence for conj to start from.
+
 **Rejected forms.** Marked arrow types need subtyping, or they duplicate every coh by its annotation. Complicial thinness replaces `coh` rather than marking it, and its saturated form is undecidable by the theorem above. Modes on objects or 1-cells cannot carry cell-level marks: two lax transformations between the same functors can differ in being pseudo. A mode on the hom amounts to a marked arrow type or a second kind of 2-cell.
 
 ## 3.8 Open surface questions

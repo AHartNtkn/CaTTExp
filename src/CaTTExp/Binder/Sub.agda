@@ -84,7 +84,9 @@
 --     above 2), ⟨β⟩ is (SUB-cons) with the single premise "β inv"
 --     (consCase), sound because an invertible β has invertible
 --     components (Lemma L); by Proposition H (notes/groupoid-core.md
---     §2.2) every (higher) case reduces to this one. The remaining
+--     §2.2) every (higher) case reduces to this one. ⟨β⟩ is not yet
+--     marked inv there (its invertibility is (higher) at k = 2; ledger
+--     S64(c⁗)(ii⁗)(1d)). The remaining
 --     cases at k ≥ 2 outside the component form are rejected by the
 --     side condition (cellOK), so they are not typed rather than typed
 --     unsoundly (ledger S64(c⁗)(ii⁗)).
@@ -402,9 +404,10 @@ module SubConstruction (K B : Set)
   --     invertible by Lemma L; notes/groupoid-core.md §2.2).
   -- The components at j ≥ 1 cells below the tail (Gray naturality
   -- cells of β, lax) are stated only for j = 1, k = 1 (compEs below);
-  -- otherwise the side condition requires that no level in (k + compN k,
-  -- n] restricts (ms_ℓ = []) and, when k ≤ n, that the tail is empty
-  -- (ledger S64(c⁗)(ii⁗), open).
+  -- otherwise the component form requires that no level in (k + compN
+  -- k, n] restricts (ms_ℓ = []) and, when k ≤ n, that the tail is empty.
+  -- At k = 1 the remaining cases are (SUB-cons) (consCase); at k ≥ 2
+  -- they are rejected (ledger S64(c⁗)(ii⁗)).
 
   -- the left whisker x ▹ c of c : C (a cell over maps W → Z) by
   -- x : D → W, and its type

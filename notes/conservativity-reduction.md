@@ -611,7 +611,14 @@ So the only places are opaque definitions and neutral eliminations of user schem
     - Reason: A never collapses, since bracketing survives substitution. A U- or D₀-difference collapses only where σ sends the variables at the difference to identities 1_t.
     - So κ[σ] is a pure coherence applied to the disks of those t, which is a pasting context. There any two parallel coherence terms are joined, by contractibility of the free ω-category on a pasting context.
   - With that, c′[σ] ⇝ c[σ] is an invertible cell. Every former downstream has an action, since nothing is rigid in the unfolding design. So the transport goes through INIT's and BREP's specialized premises: the cone cell, and β at a model.
-  - To check: the case analysis of the collapse lemma for D₀, and the claim that the support of κ[σ] is a pasting context when the substituted terms are arbitrary (loops included).
+  - **Checked** (`reviews/collapse-lemma-check-2026-12-22.md`, PR 2162): the lemma holds in every dimension for **pure** conversions, by a sharper proof.
+    - Every unifier factors through the most general unifier π. So loops and formers sit in the remainder and cannot cause a collapse.
+    - π sends each disagreement variable to an identity. A and D₀ never collapse, because their sides have distinct coh heads at the disagreement. Pure U fails the occurs check.
+    - P/π is again a pasting context, and there a variable-form coherence joins coh_P[π] to the identity.
+    - Step 2 is argued; an enumeration over words would test it.
+  - **Not covered, added to what is left:**
+    - (a) a conversion under a former, where the elaborated comparison is the former's action along κ, and collapsing it needs (C2′) compatible with the join, which is (B′);
+    - (b) conversions in the subjects of proof-relevant evidence, which need conj(κ[σ]; e) ≅ e when κ[σ] ≅ 1. That is reflexivity of (S-conj)'s transport, which spec §3.9 does not state. Property schemes and `inv` are fine.
 
 *What every counterexample used as a generic head.*
 
@@ -645,7 +652,12 @@ So the only places are opaque definitions and neutral eliminations of user schem
 - **C2.** Gap marks and the bare object atom do not move along changes, so (opq-mark) exports of them, and arguments carrying them, need separate handling.
 - **C3.** Lemma names that the checkers read as clauses until they are built (trhom_C, trinit_Δ) are rigid heads. That is harmless where uniqueness is derivable. Otherwise unfold them or give them an action.
 - **C4.** The kernel has no user mark rules; certificates are derivations.
-- **New obligation (E-act):** the formers' actions along changes of evidence.
+- **Attack on the design** (`reviews/faithfulness-modulo-unfolding-attack-2026-12-22.md`, PRs 2152, 2157). No counterexample was found for the fixed kernel without opaque definitions or neutral proof-relevant instances. That was a search, not a proof, and (B′) is the likeliest place for one. On (S-∀-nat):
+  - (1) The cylinder of parameters must also compare the evidence at proof-relevant marked entries of Π, not only give `inv` cells. The spec draft requires this.
+  - (2) One level is not enough. It needs (C1)–(C5) in every dimension, a block per dimension, and (C4) is the hard case.
+  - (3) mark-schemes Theorem 9.5 reads the ∀-component as a plain product over instances, which does not validate the rule. The tower semantics and the Agda towers need a *natural* ∀-component.
+- **Collapse lemma, attack:** it holds for a single coherence, by unifying w and w′ over Δ first. If the unifier's context is again pasting, κ is trivial there, and loops in the substituted terms do not matter. For 1-cells with A and U, the unifier sends letters only to closed trees of identities (29,023 pairs tested). Open: the unifier claim in dimension ≥ 2 with D₀, and conversions made of several coherences with formers in between, which is (B′).
+- **New obligation (E-act):** the formers' actions along changes of evidence. *Status (in-house, 2026-12-22, argued):* evidence enters a former in one of two ways. (1) As the evidence of a marked argument, where a change of evidence is a conjugation (S-conj) or an (S-∀-nat) comparison. (2) As the premise of a lifting rule, where FULL-uni, SUB-uni and (tr-cc) read a mark judgment, not its evidence. For property schemes the two pieces of evidence are joined by the property's uniqueness, so the former's lifting rules transport along the join, as at a change of a term argument. For a proof-relevant scheme, a change of evidence comes only from (S-conj) or (S-∀-nat), and the action is the lift at the conjugated input. Open: writing this out for BREP at a marked entry of Θ (only `inv` is allowed there, so (1) with a property) and for DESC's κ_v (`inv`, a property). Both cases reduce to property evidence, so (E-act) is expected to follow from (FU) for those formers.
 - Every filed counterexample, from r1 through the fourth answer, is blocked or out of scope (its §3 table). The only opaque-free variant is a neutral instance inside a BREP body. (S-∀-nat) blocks it, so unfolding alone is not enough, but unfolding plus (S-∀-nat) is. "Accepted for every body" restates conservativity of the unfolded kernel and is not an extra fact.
 
 *Recommendation.* Adopt faithfulness modulo unfolding and (S-∀-nat). Remove rigidity, and with it the literal-comparison parts of (D). Keep (D) itself, since it costs nothing. State Q1 for the fixed kernel. Before any new request, attempt the remaining steps in-house.

@@ -1,0 +1,31 @@
+# (S-∀-nat): draft rule (2026-12-22, ledger S66) [proposed, not adopted; soundness check pending with "Prove the whole kernel sound"]
+
+*This draft moves into spec §3.9 once it passes its soundness check. Context: `conservativity-reduction.md` §9, "Design after the fourth answer", and `design-decisions.md` §19. Reviews: `reviews/faithfulness-modulo-unfolding-check-2026-12-22.md`, `reviews/faithfulness-modulo-unfolding-attack-2026-12-22.md`, and the mark-judgment reading of 2026-12-22, and the soundness check (PR 2166), whose points are taken in below (§2).*
+
+## 1. The rule
+
+Let Let P have a ∀-clause "∀ δ : Π, s carries R", and let e be P-evidence for t.
+  - *Parameter cylinders.* An invertible k-cylinder of parameters (k ≥ 1) is an invertible cylinder d of substitutions into Π, in the sense of (S-conj), every cell `inv` by evidence. It also carries, at each marked entry a : A^Q of Π, a comparison of Q-evidence: the evidence at the target end is joined to the conjugate of the evidence at the source end along d.
+    - For a property Q the comparison is automatic.
+    - For a proof-relevant Q it is part of the data: for each ∃-clause of Q, an `inv` cell between the projections, compatibly in every dimension.
+    - Without it the rule is unsound: Q := ∃ Z : ⋆ with Z := ⊤ at one end and Z := μ(X) at the other.
+  - *The rule, in every dimension.* For each k-cylinder d of parameters whose faces already have their comparisons, nat_k(e; d) is an R-comparison cylinder from conj(s(d); inst(e, ∂₀d)) to inst(e, ∂₁d), with the given lower comparisons as its faces. s(d) is s's action on d. The comparisons at identities, composites and inverses of parameter cylinders are the cases (C1)–(C5) of the same block, in each dimension. A single level is not enough.
+  - *Canonicity.* At evidence built by (S-coh′), a certificate, a conjugation, a (DES) form, a Trunc filler, a witness intro, can, rel, cut or a gap form, inst(e, −) is computed (S-∀ above), and an `inv` computation cell can_k(e; d) joins nat_k(e; d) to the comparison that this computation gives (§2, fix 1). Nothing reduces. So nat is primitive only at neutral evidence: that of a marked variable, of (opq-mark), and their instances and projections.
+  - *Meaning of a ∀-clause.* With this rule, a ∀-clause of a user scheme denotes a *natural* section of R over the space of parameters, not a plain product over instances.
+    - In C and in the coinductively complete model, the two models that the kernel's soundness uses, every family over a space is natural, so nothing changes there. This is (S-conj)'s scope.
+    - Theorem 9.5's generic reading (a product over instances) does not validate the rule. Neither do the Agda towers (`Schemes/Tower.agda`), which would need a natural ∀-component.
+  - *Not derivable from the other rules.* (S-∀) instances are syntactic, so nothing else relates the instances at two parameters.
+  - *What it is for.* With nat, inst(e, −) has an action along the comparisons that conversion produces. So the surface may convert inside the parameters of a ∀-instance (Q0.3; `notes/conservativity-reduction.md` §9, design decision §19).
+
+## 2. Repairs from the soundness check and the mark-judgment reading
+
+The soundness check (`reviews/`, PR 2166) admits the rule after repairs R1–R4. R2–R4 are fixes 1, 3 and 4 below. R1 is fix 0.
+
+0. **R1: non-tower evidence only.** Every cell of a parameter cylinder is `inv` by evidence that uses no tower (no clock, no cyclic fixE). Cells invertible only through tower evidence are not equivalences in C, so naturality along them is not sound.
+   - **≈'s own cylinders satisfy R1.** The cylinders that elaboration of A, U, D₀ and clause (ii) produces are coherence cells, `inv` by (S-coh′), and conjugates and (S-conj) transports of them. None uses a tower. So the design in `conservativity-reduction.md` §9 gets everything it needs from the restricted rule.
+   - **Gluing.** In the gluing argument, a user scheme's evidence is read as a natural section, so (S-∀-nat) holds in the model.
+
+1. **nat is a head with an `inv` witness, not a reduction.** nat_k(e; d) is a closed operation head, and its type is the comparison cylinder. So substitution stays syntactic: nat_k(e; d)[a := t] is nat_k(e[a := t]; d[a := t]). Canonicity is not a definitional equality. At evidence built by (S-coh′), a certificate, a conjugation, a (DES) form or a Trunc filler, a second head can_k(e; d) is an `inv` cell between nat_k(e; d) and the comparison that the computation of inst gives, in CaTT style. The canonicity sentence of §1 is to be read this way.
+2. **Unfolding.** A neutral nat at (opq-mark) evidence becomes nat at computed evidence once o is unfolded. That is again a well-formed head application, so the unfolding theorem extends (fix 1 covers it).
+3. **A finite bound.** A parameter cylinder of dimension k carries comparison data and the cases (C1)–(C5) up to dimension k, and the proof-relevant clauses of each Q down to the depth at which only property marks remain. Property marks need nothing. If a Q's proof-relevant marks refer back to Q (a cyclic proof-relevant scheme), the cylinder must carry, at those entries, target evidence of the form conj(d|_a; e_a), which needs no comparison. With this, every premise is a finite judgment.
+4. **Joining Q-evidence is checked cells, not an equality.** At the target end, the join is a checked `inv` cell between the projections, carried by the cylinder. The kernel never compares two pieces of evidence.

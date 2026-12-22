@@ -117,7 +117,7 @@ An operation symbol h has an arity context Γ_h, a type A_h and a decidable vali
 |---|---|
 | ch. 3 | t⁻ˡ, t⁻ʳ, λ_t, ρ_t (DES) |
 | ch. 9 §9.1 | `trinit_Δ`, `trhom_C`, the fillers of (T-init) and (T-hom-pt) |
-| ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib), `tr_c` with the cells of (tr-ps), (tr-nat), (tr-comp) and (tr-map) |
+| ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib), `tr_c` with the cells of (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) |
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is an operation symbol o whose arity Δ_o, type B_o and marks M_o are those of its body. Its rules are (op) and
 ```
@@ -237,9 +237,13 @@ The groupoid core is L^≃ := Sub(L; ; inv).
            ⟹  tr_c ≅ target ∘ ℓ^♮(–, ĉ),  inv         (at B = ⊤: tr_c(e) ≅ the target of the chosen lift of c at e)
 (tr-nat)   h : B′ → B   ⟹  tr_{c ▹ h} ≅ h*tr_c,  inv;        φ : X → X′, E′ : Fib(X′)   ⟹  tr_{φ ∘ c}(E′) ≅ tr_c(φ*E′),  inv
 (tr-comp)  tr_{1_{c₀}} ≅ 1,  and  tr_{c ; c′} ≅ tr_{c′} ∘ tr_c  for composable c, c′,  inv
-(tr-map)   u a k-cell of Fib(X) between (E, p) and (E′, p′), k ≥ 1
-           ⟹  tr_c(u) : tr′_c ∘ c₀*u ⇒ c₁*u ∘ tr_c,  a lax square one level up (for k ≥ 2, its higher form),
-               inv when u is cocartesian
+(tr-map)   u a 1-cell of Fib(X) from (E, p) to (E′, p′)
+           ⟹  tr_c(u) : tr′_c ∘ c₀*u ⇒ c₁*u ∘ tr_c,  inv when u is cocartesian;
+           u a k-cell, k ≥ 2   ⟹  a (k+1)-cylinder tr_c(u) between tr′_c ∘ c₀*u and c₁*u ∘ tr_c,
+               with faces tr_c(∂u), oriented by chapter 5's ε/ε′ parity rule,  inv when u is cocartesian
+(tr-cell)  β a k-cell of B, k ≥ 1,  e a point of c₀*E over β's 0-source
+           ⟹  the naturality cell of tr_c at the lift of β from e  ≅  the transport along the mixed cell c(β)
+               in E's level-k hom fibration (CF-hom), oriented by the same parity rule,  inv
 ```
 A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs: E_x := ι_x*E, E_v := tr_{ι_v}(E) along the cocone cell ι_v : ι_x ∘ π_v ⇒ ι_y ∘ γ(v) between maps B_v → S, the boundary cell by (tr-nat) and (tr-comp), and κ_v `inv` by (tr-ps). On cells it uses (tr-map).
 ```

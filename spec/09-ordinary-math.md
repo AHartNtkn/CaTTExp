@@ -253,17 +253,22 @@ A related datum is excluded without the mark: with fibres ⊤ ⊔ ⊤, E_f = 1 a
            ⟹  tr_c ≅ target ∘ ℓ^♮(–, ĉ),  inv         (at B = ⊤: tr_c(e) ≅ the target of the chosen lift of c at e)
 (tr-nat)   h : B′ → B   ⟹  tr_{c ▹ h} ≅ h*tr_c,  inv;        φ : X → X′, E′ : Fib(X′)   ⟹  tr_{φ ∘ c}(E′) ≅ tr_c(φ*E′),  inv
 (tr-comp)  tr_{1_{c₀}} ≅ 1,  and  tr_{c ; c′} ≅ tr_{c′} ∘ tr_c  for composable c, c′,  inv
-(tr-map)   u a k-cell of Fib(X) between (E, p) and (E′, p′), k ≥ 1
-           ⟹  tr_c(u) : tr′_c ∘ c₀*u ⇒ c₁*u ∘ tr_c,  a lax square one level up (for k ≥ 2, its higher form),
-               inv when u is cocartesian
+(tr-map)   u a 1-cell of Fib(X) from (E, p) to (E′, p′)
+           ⟹  tr_c(u) : tr′_c ∘ c₀*u ⇒ c₁*u ∘ tr_c,  inv when u is cocartesian;
+           u a k-cell, k ≥ 2   ⟹  a (k+1)-cylinder tr_c(u) between tr′_c ∘ c₀*u and c₁*u ∘ tr_c,
+               with faces tr_c(∂u), oriented by chapter 5's ε/ε′ parity rule,  inv when u is cocartesian
+(tr-cell)  β a k-cell of B, k ≥ 1,  e a point of c₀*E over β's 0-source
+           ⟹  the naturality cell of tr_c at the lift of β from e  ≅  the transport along the mixed cell c(β)
+               in E's level-k hom fibration (CF-hom), oriented by the same parity rule,  inv
 ```
-tr_c and the cells of (tr-ps), (tr-nat), (tr-comp) and (tr-map) are operation symbols, so they are stable under substitution. Cocartesian means that the components of u preserve cocartesian cells at every level. At B = ⊤ every cell is pseudo, so (tr-ps) says that tr agrees with the chosen lifts at points.
+tr_c and the cells of (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) are operation symbols, so they are stable under substitution. Cocartesian means that the components of u preserve cocartesian cells at every level. At B = ⊤ every cell is pseudo, so (tr-ps) says that tr agrees with the chosen lifts at points.
 
 *Soundness.* Pull E back along c to a fibration over B ⊗ ⟦D¹⟧. B ⊗ ⟦D¹⟧ is the one-arrow lax colimit of 1_B, so by step 2 such a fibration is a triple (E₀, E₁, any map E₀ → E₁ over B), the mixed collage form (§9.0 row G⁺; Gepner–Heine 2608.02592 Cor. 2.3.24). tr_c is the third component. It is the restriction of the straightened functor along c. The clauses follow from the naturality of that equivalence:
 - (tr-nat) in B and in X, since the equivalence commutes with base change;
 - (tr-comp) from DESC at μ = all for the pseudo pushout gluing two cylinders along an end;
 - (tr-ps) because a pseudo cell gives a triple whose map preserves cocartesian cells, and that map is the ℓ^♮ transport;
 - (tr-map) because a map of fibrations over B ⊗ ⟦D¹⟧ restricts to a lax square of triples, pseudo exactly when the map is cocartesian.
+- (tr-cell) because the mixed cells of B ⊗ ⟦D¹⟧ over β are sent by c to c(β), and the straightened functor's lax naturality there is the hom-fibration transport. This is how κ_v arises at the top cell of B_v (`notes/reviews/fib-tr-check-2026-12-22.md`, G1).
 
 **R_μ, defined.** R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs:
 - E_x := ι_x*E at an object variable x;

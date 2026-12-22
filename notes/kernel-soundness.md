@@ -1759,7 +1759,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 44 | ⋆^{≤n} as a telescope; the derived (T-fill), (T-inv), (T-ctr), (TRUNC-intro), ‖A‖_n and closure (§9) | derived: glued as their derivations; (d) for `trunc` by Lemma Tr | Lemma Tr: yes (checks in PRs 1725, 1738, 1741) | — |
 | 45 | Derived rules: the instances of BREP in §6; ⊗, residuals, pairing, evaluation, (GB-cut), (GB-dcut) (§8); INIT-lax under (PW), Gray tensors of contexts, tactics (§10) | derived, so glued as their derivations | — | (PW) in its repaired form (ledger S82 D2) |
 | 46 | Object marks: the clause of Γ ⊢ D m for each object former, the entailments, the mark on μΔ, and the relative `grpd_k` of a map (§4, §6) | clauses that compute a datum are terms; (O-init-g) with ⊗ by the core coreflection; μΔ: §39.2 F4; maps: §39.2 F2, F3, and k-conservative maps compose | yes: PRs 1669, 1675, 1677; `reviews/kernel-soundness-40-check-2026-12-22.md` §4 | — |
-| 47 | (FIB-tr): transport along lax cells, with (tr-ps), (tr-nat), (tr-comp), (tr-map); R_μ defined from it (§7, ledger E25) | §43 | **no** (E25) | straightening over B ⊗ ⟦D¹⟧ (spec §9.0 row G⁺; GH 2608.02592 Cor. 2.3.24) |
+| 47 | (FIB-tr): transport along lax cells, with (tr-ps), (tr-nat), (tr-comp), (tr-map), (tr-cell); R_μ defined from it (§7, ledger E25) | §43 | **yes, with fix**: `reviews/fib-tr-check-2026-12-22.md` (PR 2019); G1 repaired by (tr-cell), the checker's proposed clause; the induction on k then goes through | straightening over B ⊗ ⟦D¹⟧ (spec §9.0 row G⁺; GH 2608.02592 Cor. 2.3.24) |
 
 ### 40.4 What is not yet checked, with owners
 
@@ -1772,7 +1772,7 @@ Every row marked **no** is a ledger row:
 
 Two assumptions are already on the ledger and are not gaps in C5⁺. (G-d) is S35, the property criterion. (T-hom-pt) is a primitive rule whose soundness in C is proved relative to the pasting theorem (row 18), and (O-pd) is derived from it.
 
-**Status.** *Since 2026-12-22 (E25): row 47, transport along lax cells, which R_μ at a partial marking needs, was added after the theorem was assembled, and it is argued but not checked (§43). Until that check, the statement below holds for every row except row 47.* C5⁺ holds at argument level for the kernel as it stands, without opaque definitions, and with them after unfolding. It is relative to (G-a)–(G-d) and the cited inputs named in the table. With the optional rewriting extension it also holds, since Claim D is proved at argument level (§2.6, both checks passed).
+**Status.** *Since 2026-12-22 (E25): row 47, transport along lax cells, which R_μ at a partial marking needs, was added after the theorem was assembled. It is checked (PR 2019), and its one gap, G1, is repaired by (tr-cell), as the check proposed.* C5⁺ holds at argument level for the kernel as it stands, without opaque definitions, and with them after unfolding. It is relative to (G-a)–(G-d) and the cited inputs named in the table. With the optional rewriting extension it also holds, since Claim D is proved at argument level (§2.6, both checks passed).
 
 **Second reading** (`reviews/kernel-soundness-40-second-reading-2026-12-22.md`, PR 1775): the arguments for rows 41, 42 and 46 are correct, the corrected theorem survived seven attempts to break it, and the four citation fixes are applied above. E19 is closed. E20 is closed since (§40.4).
 
@@ -2054,7 +2054,7 @@ The column (FU) says where fibre uniqueness stands. "Argued here" means this sec
 
 **Assessment.** The semantic route gives Proposition M and the opaque obstruction. It does not reach the step every route has met: (FU) for BREP at changes of Δ, companions and multimaps, and (MIX-glue) on looped Γ, all of which reduce to general-context contractibility. That is not progressing clearly in house. A general prompt should ask for conservativity of T_≈ over a kernel whose formers satisfy (FU), with opaque heads rigid, or for a counterexample.
 
-## 43. R_μ at a partial marking: the transport rule (FIB-tr) [in-house, 2026-12-22, argued, unchecked]
+## 43. R_μ at a partial marking: the transport rule (FIB-tr) [in-house, 2026-12-22, argued; checked, `reviews/fib-tr-check-2026-12-22.md`, PR 2019: semantics sound, no collapse; gap G1 repaired by (tr-cell)]
 
 *At the coordinator's request, after `reviews/invertibility-cores-exactness-r6-response-check-2026-12-22.md`, consequence 2. Ledger E25.*
 
@@ -2066,7 +2066,7 @@ Spec §9.2 called R_μ : Fib(S) → Desc^μ(Γ; γ) a substitution map. At an un
 - §40's rows 36 and 37, §38.10 and §2.1 (row 12) read R_μ as restriction along the legs: as given in syntax, and as the straightening equivalence in C.
 - No row gave a displayed solution for E_f at an unmarked f, because no kernel rule produced E_f.
 - So the "whole kernel" of C5⁺ was a kernel in which R_μ u, and so DESC₀'s and DESC_{k+1}'s conclusions at a partial μ, were not well-formed terms. The semantic soundness of DESC (row 12) is unaffected, since R_μ was always interpreted by restriction.
-- With (FIB-tr) added, C5⁺ needs one more row, row 47. It is argued below and not yet checked, so **C5⁺ for the whole kernel is open again, at that row**, until its check.
+- With (FIB-tr) added, C5⁺ needs one more row, row 47. It was checked in PR 2019, with one gap (G1), repaired by (tr-cell) below. A second reading of row 47 has been requested.
 
 ### 43.2 The rule
 
@@ -2077,6 +2077,8 @@ Spec §9.2 now has (FIB-tr) with four clauses. Its most general form is any base
 - κ_v `inv` at a marked v by (tr-ps).
 
 The higher-dimensional entries need no separate rule, because B_v = γ(x) ⊗ Dᵈ⁻¹ absorbs the dimension. On cells, R_μ uses (tr-map). The comparison of (tr-map) is not `inv` for a map u that does not preserve cocartesian cells (it is the cell tr′ ∘ u ⇒ u ∘ tr that the cocartesian universal property gives), so DESC_{k+1}'s restriction to cocartesian θ is unchanged.
+
+**(tr-cell) is not derivable from the other four clauses.** (tr-nat) along a k-cell β of B only moves the question to tr along c ▹ β over the base ⟦Dᵏ⟧, where c ▹ β is still lax. (tr-comp) composes along the D¹ direction only. (tr-map) is about maps of fibrations, not cells of B. None of the four mentions E's hom fibrations. A derivation from (CF-hom) would have to lift the family of mixed cells c(β) over the lax cell. That is the same obstruction as for E_f one level up: the hom fibrations' lift structures, like ℓ^♮, take only families that factor through a product. So the naturality cells of tr_c at cells of B are constrained by nothing else, and (tr-cell) is added as a fifth clause. It is sound in C (§43.3).
 
 ### 43.3 Soundness in C
 
@@ -2092,7 +2094,7 @@ The status is citation level, with the same citations as row 12.
 
 tr_c is an operation head. Under A §1's criterion C′(a), it needs a displayed filler at each point and at each cell of the displayed tower.
 - *Points.* Take a displayed point (b, e) of c₀*E. b ∘ c is a lax cell from ⊤, and every such cell is pseudo, so (tr-ps) at B = ⊤ identifies tr_c(b, e) with the target of the chosen lift ℓ^♮(e, c(b)). The same holds semantically. ℓ^♮ is already glued (rows 36–37). So the displayed filler is the displayed lift's target, and its identification is the (tr-ps) cell, which is `inv` and in D.
-- *Cells of B.* For a cell β : ⟦Dᵏ⟧ → B, (tr-nat) reduces tr_c on β to tr along c ▹ β, over the base ⟦Dᵏ⟧. Its lax-naturality cell at a point e is, pointwise, a transport in the level-k fibration of the (CF-hom) tower along the corresponding cell of c ▹ β. That transport is the tower's lift structure at points, which is glued (row 36) and identified in D by (tr-ps) at that level. Induct on k.
+- *Cells of B (repaired after G1 of the check).* For a k-cell β of B, c ▹ β is lax, so (tr-ps) does not apply. In syntax the naturality cell of tr_c at β was an unconstrained term, so the pointwise reading of C′(a) gave no displayed filler there. The new clause **(tr-cell)** identifies that cell at e, by an `inv` cell, with the transport along the mixed cell c(β) in E's level-k hom fibration, oriented by parity. That transport is the (CF-hom) tower's lift structure at points, which is glued (row 36), and the identification is in D by the head-mark clause. Induct on k. (tr-cell) is sound in C because this is how κ_v arises (spec §9.2).
 - *Vertical cells of E.* At fixed b, tr_c is the fibre transport, and (tr-ps) at B = ⊤ identifies it with ℓ^♮'s action on fibres.
 - *The clauses.* (tr-nat), (tr-comp) and (tr-ps) are declared `inv` cells between maps with sound marks (§43.3), so they are in D by the head-mark clause, as for BREP's comparison cells. (tr-map) is `inv` only at cocartesian u, and there its pointwise form is again (tr-ps) at the ends.
 - *Span translation (route (B), §32).* (B2) gets one more line: tr at J applies the head to the translated arguments, and its transition cell is the (tr-nat) cell along the transition, which is in D.

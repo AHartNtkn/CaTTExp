@@ -65,26 +65,57 @@ The second check found three gaps, A–C. The rule stays out of the spec until a
 
 This section supersedes §§1–4 as the statement to check and encode. It takes in the second check (A–F) and uses the same form as the soundness draft (PR 2167).
 
-### 5.1 Unconditional cylinders
+### 5.0 Restriction to tower-free cells, or none: the comparison and the decision
 
-An **unconditional** k-cylinder c : δ ⇝ δ′ of parameters of Π is a cylinder of substitutions, every cell of which is `inv` by unconditional evidence. Unconditional evidence has no hypothesis leaf, no tower and no opaque leaf, with one exception: an opaque leaf is allowed when its definition's interface records that its `inv` evidence is unconditional. That is checked once, at admission (§5.5). Substitution and unfolding both preserve unconditional evidence. Substitution leaves the heads unchanged, and unfolding an allowed opaque leaf gives unconditional evidence.
+The recheck (`reviews/cyl-ind-recheck-2026-12-22.md`, PR 2189) found that "unconditional" (no hypothesis leaves) is too strict. A cannot then mention ind at the variable cylinder c, so the higher levels are ill formed. There are two ways to repair it.
 
-At every entry a of Π marked by a proof-relevant scheme Q, c also carries a **Q-comparison** of the evidence at its two ends. It is defined by recursion on all of Q's clauses:
-- at an ∃-clause, a checked `inv` cell between the projections;
-- at a ∀-clause whose carried mark is proof-relevant, the comparison of the two instances at a generic unconditional cylinder of that clause's parameters, one clause deeper;
+**Option 1: a tracked mark `inv°`** ("`inv` by evidence that uses no tower").
+- *Cost.* One new mark across the whole kernel. Variables and interfaces can carry it, substitution must respect it, and every closure rule has to say whether it preserves it.
+- *Models kept.* All models where `inv` without towers is an equivalence, C included in the absolute sense.
+- *Consistency.* (S-conj) already takes cylinders whose cells are `inv` by any evidence, towers included. It would need the same restriction, or the kernel would be sound for (S-conj) but not for its generalization. Restricting (S-conj) is a change to an adopted rule that has been checked.
+
+**Option 2: no restriction** (R1 dropped). Cylinders are `inv` cells by any evidence.
+- *Cost.* No new mark and no new rule.
+- *Models kept.* Soundness has exactly the scope of (S-conj): models where an `inv` cylinder is a path in the space of cells. That means C read through the marked gluing, and the coinductively complete model (spec §3.9, Status).
+- *What fails in C already.* In C taken absolutely, tower-sourced `inv` is not an equivalence (`kernel-soundness.md` §38.7, Lemma T ⇒). The kernel already lives with this: §39.6 (checked, with A1–A4 applied) shows that in the marked gluing the displayed cell over a tower-sourced `inv` cell **is** an equivalence. (S-conj)'s soundness (table row 15) rests on that.
+
+**What canonicity and conservativity need.**
+- Under either option, canonicity is the comp cells and the computed instances. No reduction is needed.
+- Conservativity (Q1) is proved in the marked gluing. Option 2 needs the displayed ind, which is path induction along a displayed equivalence. By §39.6, every displayed `inv` cell is an equivalence, whether or not it is tower-sourced. So this is the (S-conj) gluing case (`mark-schemes.md` §9.6) generalized from transport to induction.
+- Option 1 needs the same gluing case, restricted to tower-free cells, plus a check that the mark is preserved throughout.
+
+**Decision: Option 2.** The kernel rules already unrestricted on tower evidence, (S-conj) above all, make Option 1 inconsistent unless an adopted rule is cut back. Their soundness is already argued in the gluing, which is where conservativity and canonicity are proved. So (CYL-ind) takes the scope of (S-conj), and no mark is added.
+
+**What would overturn it:**
+- (i) The gluing case for ind fails where (S-conj)'s holds. For example, displayed induction might need a contractible space of displayed cylinders, not only that each displayed cell is an equivalence. This is the next thing to check.
+- (ii) §39.6 is withdrawn, which would also break (S-conj).
+- (iii) The project needs a model where `inv` cylinders are not paths, such as C taken absolutely. In that case Option 1 would be needed for (S-conj) and ind together.
+
+### 5.1 Cylinders
+
+**Cylinders.** A k-cylinder c : δ ⇝ δ′ of parameters of Π is a cylinder of substitutions whose cells are all `inv`. It may be a variable.
+
+At every entry a of Π marked by a proof-relevant scheme Q, c also carries a **Q-comparison** of the evidence at its two ends. Every cell of the comparison is `inv`. It is defined by recursion on all of Q's clauses:
+- at an ∃-clause, an `inv` cell between the projections;
+- at a ∀-clause whose carried mark is proof-relevant, the comparison of the two instances at a generic cylinder (a variable) of that clause's parameters, one clause deeper; a bare clause "Z carries R′" counts as a ∀-clause over the empty telescope;
 - at a property clause, nothing.
 
-Whether Q is a property is syntactic. It is a property when it carries a property certificate, and proof-relevant by default. For a Q that is cyclic through a proof-relevant clause, the recursion is not used. At those entries, the target evidence must have the form conj(c|_a; e_a), which needs no comparison. Each premise is therefore a finite syntactic check, bounded by k and the clause depth of Q.
+Whether Q is a property is syntactic: it carries a property certificate, and proof-relevant is the default. If Q is cyclic through a proof-relevant clause, its entries instead admit only target evidence of the form conj(c|_a; e_a). Each premise is a finite syntactic check, bounded by k and the clause depth of Q.
 
 ### 5.2 The rule
 
 **(CYL-ind)**
-- *Premises:* Γ ⊢ c : δ ⇝ δ′ is an unconditional cylinder with its comparisons, Γ, δ′ : Π, c : δ ⇝ δ′ ⊢ A, and Γ ⊢ d : A[δ, 1_δ].
+- *Premises:*
+  - Γ ⊢ c : δ ⇝ δ′, a cylinder with its comparisons;
+  - Γ, δ′ : Π, c : δ ⇝ δ′ ⊢ A, where c is a variable cylinder, so A may mention ind at c;
+  - Γ ⊢ d : A[δ, 1_δ].
 - *Conclusion:* Γ ⊢ ind(A; d; δ′, c) : A[δ′, c].
 - *Computation:* an `inv` head comp(A; d) : ind(A; d; δ, 1_δ) → d. Nothing reduces.
-- *Side condition on A:* A is scanned, with opaque names tracked through their interfaces. It may contain no gap mark and no bare object atom (C2), and every former in it must have an established action ((E-act)). The scan is decidable, and unfolding cannot bring a forbidden form in.
+- *Invertibility:* ind(A; d; δ′, c) is `inv` when d is.
+- *Range of A:* cell types, mark judgments and cylinders of these, over Γ, δ′, c.
+- *Side condition on A:* the forms that depend on δ′ or c must not be C2 forms (gap marks, the bare object atom) or formers without an established action ((E-act)). Opaque names are tracked through their interfaces. Forms that do not depend on δ′ or c are unrestricted, so substitution cannot break the condition. The check is decidable.
 
-No lower comparison is supplied as data, so gap C of the second check cannot arise. Lax cylinders are excluded.
+No lower comparison is supplied as data. Lax cylinders are excluded.
 
 ### 5.3 (S-∀-nat) derived
 
@@ -98,22 +129,16 @@ Let P have a ∀-clause "∀ δ : Π, s carries R", and let e be P-evidence. Ass
 
 ### 5.4 ≈'s cylinders, including clients that use exports by name
 
-The conversion cylinders of A, U, D₀ and clause (ii) are coherence cells. They are `inv` by (S-coh′), which has no leaves whatever is substituted, and the same holds for their composites and (S-conj) transports. So they are unconditional.
+The conversion cylinders of A, U, D₀ and clause (ii) are coherence cells. They are `inv` by (S-coh′), and so are their composites and (S-conj) transports. So they are cylinders in the sense of §5.1.
 
-A client that converts inside an opaque argument by name uses an export o ⊗ P (design-decisions §19). The cell of the cylinder is then an opaque leaf. Excluding all opaque leaves would exclude exactly these clients. That is why §5.1 admits an opaque leaf whose interface records unconditional `inv` evidence.
-- The export's body is the transform b ⊗ P, whose `inv` evidence is built from (S-coh′) and the body's own action, so it is unconditional whenever the evidence inside b is.
-- Admission checks this and records it in the interface, next to "o acts".
-- The tower exclusion survives unfolding, because the recorded flag is a fact about the checked body.
-
-So ≈'s cylinders still qualify, with or without exports.
+A cell that a client uses by name, such as an export o ⊗ P or ind at o's name (§5.7), is `inv` by its interface. Its evidence may use its parameters, for example the parameter e of o ⊗ D¹. That is what made the earlier "unconditional" flag fail, and with no restriction (§5.0) it no longer matters.
 
 ### 5.5 Interface entries, checked at admission
 
 A definition o with body b records:
 - that o acts, meaning b ⊗ P exists for every shape P;
-- whether its `inv` evidence is unconditional.
 
-Both flags are decidable, by scanning b.
+The flag is decidable, by scanning b.
 
 ### 5.6 Owed
 
@@ -125,10 +150,11 @@ Both flags are decidable, by scanning b.
 ### 5.7 If `cylinder-induction.md` (PR 2179) holds: exports become unnecessary for conversion
 
 That note claims, unchecked, that (CYL-ind), with the added clause "ind(A; d; δ′, c) is `inv` when d is", gives (C1)–(C5), (S-conj) and every action along unconditional cylinders. If so:
-- **The action of an opaque o comes from its name.** For a term t over Δ that mentions o, and an unconditional c : δ ⇝ δ′, take A(δ′, c) := (cells t[δ] → t[δ′]) and d := 1. Then t(c) := ind(A; 1; δ′, c). This uses only o's interface, never its body. It agrees with the body's transform b ⊗ P up to a cell, which is itself an instance of ind, since both agree at c = 1.
-- **Conversions need no exports.** Every cylinder that ≈ produces is unconditional (§5.4). So every conversion inside an opaque argument is served by ind at the name. The kcheck prototype should build **no** exports for conversion.
-- **What stays in the interface.** The scan of §5.2 still needs to know that o's body has no C2 form (no gap mark and no bare object atom), since those do not move. That stays as an admission flag, checked once by scanning b. The flag "o acts" becomes this flag. The flag for unconditional evidence (§5.5) is no longer needed, because the cell is now ind, whose evidence is unconditional when c's evidence is.
-- **Where exports remain useful.** Exports are still useful for actions along cylinders that are not unconditional: along hypothesis `inv` variables, along tower-sourced cells, and along non-invertible (lax) cells. ≈ needs none of these. They are a library feature (functoriality of o along arbitrary cells), not part of conversion. If they are wanted, they keep the design of design-decisions §19.
+- **The action of an opaque o comes from its name.** For a term t over Δ that mentions o, and an cylinder c : δ ⇝ δ′, take A(δ′, c) := (cells t[δ] → t[δ′]) and d := 1. Then t(c) := ind(A; 1; δ′, c). This uses only o's interface, never its body. It agrees with the body's transform b ⊗ P up to a cell, which is itself an instance of ind, since both agree at c = 1.
+- **Conversions need no exports.** Every cylinder that ≈ produces qualifies (§5.4). So every conversion inside an opaque argument is served by ind at the name. The kcheck prototype should build **no** exports for conversion.
+- **What stays in the interface.** The scan of §5.2 needs to know that o's body has no C2 form (gap mark or bare object atom), and no former without an established action ((E-act)), at positions that depend on o's arguments. That is one admission flag, checked once by scanning b, and the flag "o acts" becomes this flag.
+- **Checked on the Paths client** (recheck, PR 2189): with `inv`, transport, unit, src, tgt, D² and functoriality all come from ind. The client needs 0 exports, with 4 inductions written in its own term. Only the base points were checked, by name over both bodies, because kcheck has no ind.
+- **Where exports remain useful.** Exports are still useful for actions along non-invertible (lax) cells only. ≈ needs none of these. They are a library feature (functoriality of o along arbitrary cells), not part of conversion. If they are wanted, they keep the design of design-decisions §19.
 - **(b) closes.** With (S-conj) derived from ind, conj(1; x) ≅ x is comp, so §5.6's first item and §9's item (b) close.
 
 All of this is conditional on PR 2179's check, and on the soundness check of (CYL-ind) with the extra clause.

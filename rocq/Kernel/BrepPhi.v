@@ -131,7 +131,8 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
       | Some fs =>
           if phi_decl q E ms Θ θ fs then
             Some (plain_rule q (take q E) (below q ms) star
-                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ (var (len E)) (extend E star)) ms]
+                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ (var (len E)) (extend E star)) ms;
+                     has_ctx (take q E) (below q ms)]
                     no_verdict false)
           else None
       | None => None
@@ -142,8 +143,9 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
           if phi_decl q E ms Θ θ fs && Nat.ltb j (len Θ) then
             let U := all_phi E ms Θ θ fsd q (id_sub_n K q) in
             let legs := map (fun j' => leg_phi E ms Θ θ fsd q j' (id_sub_n K (len E))) (seq 0 (len Θ)) in
-            Some (plain_rule q E ms (subst_ty (cone_entry fs Θ j) (phi_sub Θ θ U legs))
-                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ U E) ms] no_verdict false)
+            let T := subst_ty (cone_entry fs Θ j) (phi_sub Θ θ U legs) in
+            Some (plain_rule q E ms T
+                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ U E) ms; has_ty E ms T] no_verdict false)
           else None
       | None => None
       end

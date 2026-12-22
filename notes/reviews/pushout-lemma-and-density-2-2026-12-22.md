@@ -82,6 +82,8 @@ I did not find one. By the above, a pair J → W in such a structure would have
 
 *Marks on arrows, at every level, are excluded:* they change the homs, so density one level down already rules them out, or they fall in r6's weighted class. *Extra marks on shapes such as D² ∨ I* are not excluded by this. Such a mark is invisible on homs and on (∞,1)-objects. Whether item 7 holds for one is the first thing I would test, starting with fibrations over ΣW where W carries the mark: (CF-1) then fails exactly at the marked families, so the bare criterion is not met, and the lax clause gives no contradiction there. I have not checked the other clauses.
 
+> **Tested 2026-12-22: excluded** (`shape-marks-against-density-2026-12-22.md` §3). Two different fibrations over D² would have the same fibres.
+
 *Attempts at a proof that return to (EF):* extending the diagonal family over J ⊗ I to W ⊗ I (its homs {w → u → w′} have u varying in W); right adjoint sections of a fibration whose fibres have terminal objects at groupoid points; rebuilding C from X ↓^♮ A and P (the pushout lacks the 2-cells between crossing arrows).
 
 ## 6. Open items

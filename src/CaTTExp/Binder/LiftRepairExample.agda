@@ -19,7 +19,11 @@
 --  * the repaired composite β ∗ J(R₁, N) ∗ J(N, R₂) ∗ β⁻″, with the ∀
 --    branch J := η⁻ ∗ η (η⁻ resp. η with its f-occurrences declared to
 --    R₁'s resp. R₂'s heads; Binder/LiftParallelJAll), is typed at
---    exactly src(β) ⇒ tgt(β⁻″).
+--    exactly src(β) ⇒ tgt(β⁻″). (η⁻ here is the kernel's f ⇒ Λ(f ; π),
+--    so the labels are swapped relative to the response's chain.)
+--  * the middle Λ is one closed term throughout (`lift` recloses its
+--    body minimally), so the detour through N is not needed: the
+--    four-cell β ∗ η⁻_{R₁} ∗ η_{R₂} ∗ β⁻″ is typed at the same type.
 --
 -- The certified checker of closed BrepCoh (erased derivations, marks
 -- through unclose) does the typing. One example; the translation that
@@ -245,7 +249,8 @@ chainOf n cells = closeIn (P3.Qn n) (trm (ev (var 0) (var 1) (P3.varLeaves n) (t
   σ : Subᶜ
   σ = go (CS.⟨⟩ CS.,ₛ CS.var 0 CS.,ₛ closeIn Γ S CS.,ₛ first cells) cells
 
-repaired naive : Tmᶜ
+repaired short naive : Tmᶜ
+short    = chainOf 4 (β₁c ∷ ηIR ∷ ηR₂ ∷ βI″c ∷ [])
 repaired = chainOf 6 (β₁c ∷ ηIR ∷ ηN ∷ ηIN ∷ ηR₂ ∷ βI″c ∷ [])
 naive    = chainOf 2 (β₁c ∷ βI″c ∷ [])
 
@@ -254,7 +259,8 @@ AS = CS.arr CS.⋆ (CS.var 0) (closeIn Γ S)
 
 probe4 : List Bool
 probe4 = eqM (tyc repaired) (just (CS.arr AS (srcT (tyc β₁c)) (tgtT (tyc βI″c))))
-  ∷ isJ (tyc naive) ∷ []
+  ∷ isJ (tyc naive)
+  ∷ eqM (tyc short) (just (CS.arr AS (srcT (tyc β₁c)) (tgtT (tyc βI″c)))) ∷ []
 
 ------------------------------------------------------------------------
 -- Checks.
@@ -270,5 +276,5 @@ _ = refl
 _ : probe3 ≡ true ∷ true ∷ false ∷ false ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
 _ = refl
 
-_ : probe4 ≡ true ∷ false ∷ []
+_ : probe4 ≡ true ∷ false ∷ true ∷ []
 _ = refl

@@ -125,9 +125,13 @@ Step 1 also closes the dimension-3 gap named in `reviews/r222-square-law-2026-12
 
 **(a) Apex naturality.** x ; T(q) ~ T(x ; q) for x : X′ → X, coherently, and likewise for cells x. Componentwise it is an equal-image coherence, since whiskering by a 1-cell is a strict functor of homs in 𝔉. It needs coherence on J_n(k) with an apex arrow attached. [sketch]
 
-### 3.6 Changes of the bound context Δ (2026-12-22; rewritten after the independent check) [sketch, checked once; second check requested]
+### 3.6 Changes of the bound context Δ (2026-12-22; rewritten after the independent check) [sketch, checked by two readers]
 
 *Check: `reviews/brep-bound-context-2026-12-22.md`. The first draft used (N_Δ), the action of terms over Δ on strong model morphisms, in its step 2. Steps 3 and 4 never used it. Step 4 also gave the wrong reason: T changes θ, but does not compare p[e⁻e] with p. The argument below is the review's. It uses only BREP's own rules and one explicit strong morphism.*
+
+*Second reading (this thread, 2026-12-22, as an independent reader of the review's §§2–3).* The argument holds at sketch level. I re-derived each step of Lemma 2's chain: β at the identity model, naturality of Q in the apex, β at r with π_s[r] = π_{s∘r}, Q R[r] ~ id, and BREP-cone along m, followed by η and Λ on cells. The left-inverse trick then makes c `inv`. Two points the review leaves implicit, neither of which blocks the argument:
+- In Lemma 1, a declared **cell** of Δ needs a component of m that is a cell one level up, compatible with the components already chosen. It comes from the surjective half of Lemma G one dimension up, as for operations.
+- Q must be stable under substitution, so that the trick can be applied a second time to c_{r,Q}. It is: R[r] is stable, and the action Φ₁(m) is stable because BREP-cone is a rule in every context.
 
 §3.5 changes the cone target along a cylinder on θ, with the bound part Δ fixed. Here a declaration of Δ changes. Δ and Δ′ have the same sorts and the same declarations in the same order. The type A_d of each declaration may differ from A′_d by ≈. ∀Δ′.Φ′ is assumed well formed.
 
@@ -204,7 +208,7 @@ The higher forms compare comparisons. Examples: the two bracketings of T_E T_D T
 Paper steps: that this syntax contains every closed 2-term of the answer's T, and equal weight for the generators that `eqw` admits (for the marked heads (4), the induction over their arguments). Independent honesty review passed 2026-12-22 (PR 1247). `CaTTExp.Surface.DESComposition` (`--safe`, no postulates) checks the first level of Proposition 4.2: (F1) c₁ ; c₂ ~ c₁₂ from the three defining equations (1) and the interchanger of c₂ with e₁, and (F2) in both directions. The 2-cells are a groupoid up to ~, whiskering is functorial and interchange holds up to ~, and Lemma G's injective halves are parameters. Only (tˡ, λ) is treated (not the mirror (tʳ, ρ)), and the comparisons are assumed to exist (existence is the surjective half of Lemma G). Higher levels and changes that move u and v are not encoded. Independent honesty review passed 2026-12-22 (PR 1260).
 
 **In-house next steps (this thread):**
-- (a) the higher cylinder levels: DES done at sketch level by fibre uniqueness (§3.4, checked); BREP's (Nᴸ_inv) at sketch level for every globular diagram with variable faces (§3.5, checked); open: the higher forms of BREP's (F1) and (F2) (§4.2); changes of the bound context Δ at sketch level (§3.6, checked once; second check requested); Agda for Lemma G levels 1–2 and for DES's (F1);
+- (a) the higher cylinder levels: DES done at sketch level by fibre uniqueness (§3.4, checked); BREP's (Nᴸ_inv) at sketch level for every globular diagram with variable faces (§3.5, checked); open: the higher forms of BREP's (F1) and (F2) (§4.2); changes of the bound context Δ at sketch level (§3.6, checked by two readers); Agda for Lemma G levels 1–2 and for DES's (F1);
 - (b) ~~check that the chapter 5 cone contexts are strong-Steiner~~ done for strongly loop-free diagrams (§3.2); open for other diagrams;
 - (c) try the WST-style translation of §2.3, with heterogeneous cylinder witnesses in place of ≈, using R222 only at pasting-context level.
 

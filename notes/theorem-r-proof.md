@@ -213,7 +213,8 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
   - n = 1 is P6. At n = 2 the values of θ, read on the faces by P6′ (the constant face read as the identity, §4.6), give c_{h,k} : T_h T_k ≅ T_{hk}. Gr_3 gives associativity, and Gr_n gives the higher coherences. So h ↦ T_h is a coherent functor.
 - **Identities.** Gr(1_σ) is identified with m₁*(1_σ) = p*σ, by a path of (J × Λ)-models with fixed ends. The values of θ along that path, a (J × Λ × 𝔼)-point, join T_{1_σ} to the reading of the constant model, which is 1 by D′. Call this ι.
   - The earlier text took ι from ω. That is not enough: ω compares the legs only at the sorts, and Φ is not a functor.
-  - With associativity, c_{h,1} and c_{1,h} are T_h ι and ι T_h, by the usual argument for units.
+  - *Compatibility with c_{1,1}.* Gr_2 of the chain (1_σ, 1_σ) is identified with m₂*(1, 1) = p*σ over J × Λ², by a path that extends the paths on its faces. The values of θ along it join c_{1,1} to the comparison at the constant model, which is the identity by D′. So c_{1,1} = T_1 ι.
+  - With associativity, c_{h,1} and c_{1,h} are T_h ι and ι T_h, by the usual argument for units. That argument needs exactly this compatibility.
 - **u** : T_{rec_X} ∘ π_G ≅ π_{X,Δ} at (γ, σ). It is the composite c_{rec_X, rec_G}, then T along a path rec_X ∘ rec_G ⇝ rec_σ in the contractible Map_Mod(μ, σ).
   - *Solutions:* the path, together with the composite. These form a contractible space.
 - **w** : u[G] ≅ Φ(κ)·π_G (second reading §1.2, checked here).
@@ -349,6 +350,5 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
 | H2(b) | sketched (the ⊠J right adjoint, from the check §1) |
 
 **Owners.**
-- A second reading of §4.5, §4.7 and §4.10: the coordinator to assign.
 - H3 and H5 for Gl^J: "Prove the whole kernel sound".
 - Updating `kernel-soundness.md` §§14–21, §46.4 and E11: "Prove the whole kernel sound".

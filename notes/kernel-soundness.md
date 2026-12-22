@@ -294,7 +294,7 @@ The repository has this argument for chapter 8 alone (Theorem S40(a)′ part 3).
 
 ## 17. Theorem K: hypotheses, revised (replaces §11)
 
-1. Theorem R (§14, §18, §20, §21): sketch, checked twice; presentations by Reedy induction over the cube category (§21 item 3). This includes BREP-β over L, also at Φ = X.
+1. Theorem R (§14, §18, §20, §21): sketch, checked twice; written out in full in `theorem-r-proof.md` (argued, check pending, §21); presentations by Reedy induction over the cube category (§21 item 3). This includes BREP-β over L, also at Φ = X.
 2. DESC: marked B17 exists (B17-m, closed); transfer to the coinductive theory sketched (§22), relative to Lemmas Q0 (citation to confirm) and Q1.
 3. INIT's derived lax clause: the side condition (PW), now stated (§19).
 4. Rows 5 (S78), 14, 15, 20 (S40), 22 and gap marks, \ᵐ ("Get the groupoid core by comprehension"), and 16 (S76).
@@ -399,6 +399,8 @@ The second reading passes §§2, 3 and 6 of the first review (Lemma P included) 
 5. **Lemma P without (PW).** Lemma P holds for the full source grammar without (PW). In Lemma P the span only *indexes* a diagram, whereas (PW)'s failure needs a directed interval in a Gray slot. So the two do not conflict.
 
 **Status of Theorem R:** sketch, checked twice. **BREP-β over L: argument level (sketch)**, given the presentations of item 3. Row 8 moves from open to sketch.
+
+**Full proof (2026-12-22): `theorem-r-proof.md` (PR 2270), argued, every cube dimension m and cell dimension k, general Φ, and (Core_J) in §46.3's form; independent check pending.** Structure: □ is EZ Reedy with Y_J := the pseudo cotensor Y^(J), Reedy fibrant; Lemma S (strict sections of a package with contractible solution spaces, with the strictification step written out); packages P1–P9 (fillers, limits, factorisations at W ⊗ Dᵏ, INIT/rec/model cells, ∀Δ.Φ, graphs, u and w at general Φ, FULL/SUB, DESC); (B) as a composite of chosen cells, (C2) by construction; (Core_J) by walking-equivalence factors 𝔼 in the cube category. Inputs beyond the sketches: (a) H2(b), relative lifting of equivalences and Y^(–) right Quillen on poset monos (citation to pin); (b) H6, equivalences extend to 𝔼 with 𝒱^𝔼 ≃ 𝒱, which holds in D and in Gl but not in C at tower-sourced cells, (S-conj)'s scope (§46); (c) inside FULL/SUB bodies, row 10's status ((E_FULL)/(E_SUB) in 𝒱^J).
 
 ## 22. DESC: marked B17 and the coinductive transfer (2026-12-22)
 
@@ -2339,9 +2341,9 @@ This is what step 3 of §46.3 uses, namely (Core) at the two cases the coordinat
   - By (E), the action at the two ends is the action on the cone and on c at x. By (I), the apex over the constant part does not move.
   - So the cone, the recursor and β move together. Higher paths are the same with a higher path in the core. Λ on cells uses the body α in place of c.
   - If Δ depends on Γ, the initial models μΔ_x form a family over the core, since INIT is unique up to contractible choice.
-  - Status: that of Theorem R, a sketch checked twice (§21).
+  - Status: that of Theorem R: a full argued proof, including (Core_J) by 𝔼-factors (`theorem-r-proof.md`, PR 2270), check pending. Its input H6 holds in D and in Gl, which is where §46.3 reads the rule.
   - Tower-sourced d adds nothing: in Gl, d is an equivalence (§46.3 step 1), and the argument uses only that.
 - **∀-clauses.** The interpretation of evidence at a ∀-clause is a natural section. For a variable it is given (`mark-schemes.md` Theorem 9.5′ items 3′ and 8a). For a computed form it is *defined* as the recipe's values with the naturality data that (Core) gives the recipe, and for ind and conj it is the transported section. So inst at a neutral form, after substitution of computed evidence, is the recipe's value by definition, and so is its action: this is the substitution lemma, and `can` is not used (its interpretation would presuppose it). Certificates have no ∀-clauses (`mark-schemes.md` §9.2); Theorem 9.5′ item 6′ covers the clauses below. Parameter-free mark clauses, such as cocart's, are single instances, where natural and product readings agree.
 - **Residue of the second reading.** The second reading reduced the gluing step to "A's transport is given by a term over Γ, E_δ". What was left were neutral ∀-instances and formers whose action term is not written. Semantically, neutral ∀-instances are the previous bullet. A former whose action term is not written is covered by (Core) through its interpretation, (a) or (b) of §44.3. That is what soundness needs. The syntactic action term is Lemma 2's output and is not used by the soundness proof.
 
-*Open:* Theorem R's status (sketch) bounds the BREP case and step 5 of §46.3. Second reading: `reviews/cyl-ind-final-text-check-2026-12-22.md` (PR 2249), repairs of §§1, 3, 4 applied here.
+*Open:* Theorem R's status (full argued proof, unchecked; §21) bounds the BREP case and step 5 of §46.3. Second reading: `reviews/cyl-ind-final-text-check-2026-12-22.md` (PR 2249), repairs of §§1, 3, 4 applied here.

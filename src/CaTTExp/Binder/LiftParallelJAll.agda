@@ -4,7 +4,7 @@
 -- (b′); notes/conjectures/closed-binder-comparison-verification.md §4).
 --
 -- For two closures R, N : D → B of one map into a ∀ B (same type,
--- same erasure), J(R, N) := η⁻_R ∗ η_N : R ⇒ Λ_B(R ; π_gen) ⇒ N (the
+-- same erasure), J(R, N) := η⁻_R ∗ η_N : R ⇒ Λ_B(N ; π_gen) ⇒ N (the
 -- kernel's direction η_f : Λ(f ; π) ⇒ f). The abstraction is shared:
 -- `lift` recloses the body f ; π_gen inside Λ's index minimally, so
 -- both are Λ_B(N ; π_gen); only the occurrence of f in η⁻'s output is
@@ -44,7 +44,9 @@ TelE = TθU ▸ tg ⋆ (var 0) ▸ tg (arr ⋆ (var 0) U) g
 ηIg = bnd (old (brep kEtaI pt)) 0 TelE ⟨⟩
 
 -- Output occurrences in lift's order: η: (∀_U, Λ(f ; π), f);
--- η⁻: (∀_U, f, Λ(f ; π)).
+-- η⁻: (∀_U, f, Λ(f ; π)) (Brep's η⁻ result type is f ⇒ Λ(f ; π)).
+-- The codes cannot tell f (itself a Λ) from Λ(f ; π); that the
+-- declaration lands on f is `probe`'s 5th entry (η⁻'s source is g₄).
 codesE codesEI : List Nat
 codesE  = mapL code (occTy (bres (old (brep kEta pt)) 0 TelE))
   where

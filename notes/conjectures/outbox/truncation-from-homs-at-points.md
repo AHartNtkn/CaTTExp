@@ -68,7 +68,7 @@ A proof from the listed structure, a countermodel with the verification that 1�
 
 Thank you for the partial answer. The reduction to one split map and its swap checks out, and it helped. We can now say more about where the difficulty is. Everything below is at the level of a sketch.
 
-**The reduction.** Put B = [Dⁿ, C] and E = [∂Dⁿ⁺², C]. Let r : E → B be the restriction to one of the two n-faces, with section d given by the fold ∂Dⁿ⁺² → Dⁿ. Let σ be the swap of the two factors of E ×_B E. Then C is n-truncated exactly when r is an equivalence, and exactly when σ is homotopic to the identity. The hypothesis on homs says the same for the fibres of r over all pairs of points of C. The answer then separated two cases, by whether the largest (n + 1)-groupoidal sub-object U = Sub(C; ∅, n + 1) of C is proper. Below, U is always a groupoid, and this sub-object is called the *cap*.
+**The reduction.** Put B = [Dⁿ, C] and E = [∂Dⁿ⁺², C]. Let r : E → B be the restriction to one of the two n-faces, with section d given by the fold ∂Dⁿ⁺² → Dⁿ. Let σ be the swap of the two factors of E ×_B E. Then C is n-truncated exactly when r is an equivalence, and exactly when σ is homotopic to the identity. The hypothesis on homs says the same for the fibres of r over all pairs of points of C. The answer then separated two cases, by whether the *cap* Sub(C; ∅, n + 1), the largest (n + 1)-groupoidal sub-object of C, is proper. (The answer writes U for the cap. Below, U is always a groupoid.)
 
 **An assumption.** Item 6 tests mixed cells u ⊗ v for u : X ⊗ Dⁱ → P with X arbitrary. Suppose it is enough to test groupoidal X. Precisely:
 

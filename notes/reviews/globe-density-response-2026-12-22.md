@@ -1,6 +1,6 @@
 # Independent check of the globe-density response
 
-*2026-12-22, thread "Verify coherence for homwise Steiner diagrams". The reviewer wrote neither the prompt nor the response. Object: `conjectures/outbox/globe-density-derivability-analysis.md` and `-check.py` (commit feaf8d50).*
+*2026-12-22, thread "Verify coherence for homwise Steiner diagrams". The reviewer wrote neither the prompt nor the response. Object: `conjectures/answered/globe-density-derivability-analysis-2026-12-22.md` and `-check.py` (commit feaf8d50).*
 
 **Verdict: pass, argument level.** (D) is independent of the six formers. (C), with an invertible comparison, is derivable. The principle in §6 is equivalent to (D). No step needs repair. The limits on what follows are in §5 below. Nothing here is formalized.
 

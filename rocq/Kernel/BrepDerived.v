@@ -13,10 +13,10 @@ Import ListNotations.
    cells") in the case where the boundaries are entries. At a sort source
    X_j, β_u ends at leg_j ; u, so r is whiskered by leg_j. It is inv when r is
    (the mark is read by the kernel, through (LAM-inv)). The constructor at a
-   cell entry of any level between entries is `cell_ctor_any` below. These
-   are built and tested for unbased targets only; at a 2-cell into a based
-   sort (with its companion r°) and at r° itself, no constructor is derived
-   or tested yet. *)
+   cell entry of any level between entries is `cell_ctor_any` below. At a
+   2-cell into a based sort, `cell_ctor` types too (BrepExamples
+   `c_ctor_typed`, `c_ctor_inv`; it does not use r°); at r° itself and at
+   cells into a fixed object, no constructor is derived yet. *)
 Section Derived.
 Context {K : Type} (des : des_name -> K) (brep : brep_name -> K).
 

@@ -37,12 +37,12 @@ The certificate does not need ζ to be coherent with itself, for example ζ(e, e
 ## 4. Examples and non-examples
 
 - **inv**, as a scheme with clauses s, s′, l, r. The certificate compares the two inverse data (s, s′, l, r) and (s̃, s̃′, l̃, r̃): ζ_s : s ⇒ s̃ comes from l̃ and r, and the same holds for s′. ζ_l and ζ_r need the half-adjoint improvement of the data (as in the triangle cell of spec §9.2). inv is a base property already, but the certificate shows the format works on it.
-- **Ps and Grpd_k**, in ∀-form, pass trivially, and the Grpd_k datum passes through SUB's lift. **Trunc_n** passes only with a clause-by-clause comparison (f ⇒ f′ is inst(e, (f, f′))), which is the case F1 leaves open.
+- **Ps and Grpd_k**, in ∀-form, pass trivially. The cotensor datum of **Grpd_k**, the data of **linv_p** and **Trunc_n**, and **mix** have certificates in `object-mark-certificates.md` (unchecked). Trunc_n fails in ∀-form and passes as the finite datum of spec §9.1.
 - **cocart and cart.** Two choices of ℓ^♮ are joined by the comparison of left adjoints, which is invertible because both units are invertible. Then η, ε^♮ and τ_ℓ are transported. The hom clauses cite the cart certificate, and the cart certificate cites cocart's, mutually. This is the finite form of "half-adjoint data are contractible" (spec §9.2).
 - **A proof-relevant scheme**, such as "∃ Z : ⋆" (the (S-∀-nat) defect (A)), has no certificate. ζ would be a uniform Z ⇒ Z′ between two generic objects, and no such term exists. So FULL and the property branch of (CYL-ind) reject it.
 
 ## 5. Open
 
-- The spec exemption of F1 in §3.9, for whoever owns §3.9, and the clause-by-clause comparison needed for Trunc_n.
+- The spec exemption of F1 in §3.9, for whoever owns §3.9. Trunc_n needs no clause-by-clause comparison (`object-mark-certificates.md` §4).
 - Whether the conjugation in §2 gives exactly the typing of an (S-conj) cylinder, at clauses whose types mention earlier clauses through formers. This is (Core) of `reviews/cyl-ind-check-2026-12-22.md` §5.
 - The Rocq encoding is owned by this thread. It comes after scheme marks (PR 2247) and former-declared scheme marks, with the Desc.v work.

@@ -1,5 +1,7 @@
 # Closure of the k-test under pseudo colimits, from the (k − 1)-core
 
+*SUB is no longer a rule (spec PR 2294, kernel K_A). This note's uses of SUB are a record of the kernel of its time; the replacements are in `groupoid-core.md` §1.30 and `kernel-soundness.md` §50.*
+
 *2026-12-22, S64(c⁗)(ix), thread "Get the groupoid core by comprehension". This is the write-up the tuple-quotient check asked for (`reviews/tuple-quotient-check-2026-12-22.md` §4, item 1). It assembles four pieces into one proof:*
 - *the k = 2 argument of `reviews/k-core-closure-check-2026-12-22.md` §3 (PR 2136), with the fix to its step 4 from `reviews/k-core-closure-k2-check-and-rel-2026-12-22.md` §1 (PR 2141);*
 - *the reduction to the (k − 1)-core from PR 2141 §3, which was checked in `reviews/rel-reduction-check-2026-12-22.md` (PR 2143);*

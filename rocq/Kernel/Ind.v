@@ -17,12 +17,14 @@ Import ListNotations.
    The index, over parameters P with marks ns, is
      d_ctx P ns (d_ctx Pb mb (d_tm a (d_ty A (d_tm d d_nil))))
    with Pb = P ▸ B. The entry b may have marks, which mb lists (its other
-   marks are ignored); then a has to have them too. Levels: b is len P, and c is S (len P). The heads are
+   marks are ignored); then a has to have them too. Marks in ns outside P are
+   ignored ([own_marks]). Levels: b is len P, and c is S (len P). The heads are
    applied to a substitution for P, b, c (ind) or for P (comp).
 
    Marks. ind(A; d) is inv when d is, by the rules' lift clause: this is the
    mark clause of the rule at inv. The variant with [ps] asks that d is ps, and
-   then every instance is ps. A is a type of cells, and never a mark judgment or
+   then every instance is ps; without [ps] a ps mark of d is not passed on. A may
+   be ⋆, and then a grpd mark of d is not passed on either. A is a type of cells, and never a mark judgment or
    a comparison of evidence: the kernel has no evidence terms, so those two
    ranges of the rule, and with them (S-conj), belong to its certificates
    (Kernel/Certificates.v), not to this file. For the same reason b may not
@@ -61,7 +63,10 @@ Definition cell_marks_only p (mb : marks) : bool :=
   forallb (fun m => match m with inv | ps_mark => true | grpd _ | scheme _ => false end) (entry_tags p mb).
 
 Definition cyl_ctx1 (Pb : Ctx K) p (B : Ty K) a : Ctx K := extend Pb (arr B a (var p)).
-Definition cyl_marks1 p (ns mb : marks) : marks := ns ++ entry_marks p mb ++ [(S p, inv)].
+(* ns is cut down to P: a mark that it gives to b or c is ignored, since nothing
+   would ask a for it. *)
+Definition own_marks p (ns : marks) : marks := filter (fun '(i, _) => Nat.ltb i p) ns.
+Definition cyl_marks1 p (ns mb : marks) : marks := own_marks p ns ++ entry_marks p mb ++ [(S p, inv)].
 (* The base point (id, a, 1_a) of the telescope *)
 Definition base_point p (B : Ty K) a : Sub K := sub_extend (sub_extend (id_sub_n K p) a) (refl_at B a).
 

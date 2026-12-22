@@ -104,9 +104,21 @@ Proof. split; vm_compute; reflexivity. Qed.
 (* Without the mark on g in the telescope, g⁻ is not a term, so the type is refused. *)
 Example back_cell_needs_mark : no_type all_inv Eg (back_cell []) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* If g is marked, f has to be. *)
-Example back_cell_needs_f : no_type [(3, inv); (4, inv)] Eg (back_cell [(3, inv)]) = true.
-Proof. vm_compute. reflexivity. Qed.
+(* Nor does it help to give that mark in the marks ns of P: the rule ignores
+   what ns says about b and c. The control has the mark in the right place. *)
+Definition entry_at ns mb A d : Tm K :=
+  ind_at false Pf ns hom mb (var 2) A d [var 0; var 1; var 2] (var 3) (var 4).
+Definition backs_base : Tm K := fst (ident (back (var 1) (var 2), back_ty)).
+Example mark_through_ns : no_type all_inv Eg (entry_at [(2, inv); (3, inv)] [] backs_ty backs_base) = true /\
+  infer all_inv Eg (entry_at [(2, inv)] [(3, inv)] backs_ty backs_base) = Some backs_ty /\
+  infer [(4, inv)] Eg (entry_at [(3, inv)] [] hom (var 2)) = Some hom.
+Proof. repeat split; vm_compute; reflexivity. Qed.
+(* If g is marked, f has to be. P does not mark f here, so the refusal comes from
+   the rule's own premise for a. *)
+Definition marked_entry : Tm K := entry_at [] [(3, inv)] hom (var 2).
+Example marked_entry_needs_f : infer all_inv Eg marked_entry = Some hom /\
+  no_type [(3, inv); (4, inv)] Eg marked_entry = true.
+Proof. split; vm_compute; reflexivity. Qed.
 
 (* 5. Marks. P = (x w : ⋆, f : x → w); transport f along c : x → y inv, to a
    map y → w. It is inv when f is, and with the ps variant ps when f is. *)
@@ -124,6 +136,12 @@ Example moved_ps : infer [(2, ps_mark); (4, inv)] Ey (moved true) = Some (arr st
   verdict [(2, ps_mark); (4, inv)] (moved true) = (false, true) /\
   no_type [(4, inv)] Ey (moved true) = true.
 Proof. repeat split; vm_compute; reflexivity. Qed.
+(* The ps variant asks d to be ps by itself, also when P does not mark f. *)
+Definition moved_unmarked : Tm K :=
+  ind_at true Pw [] star [] (var 0) (arr star (var 3) (var 1)) (var 2) [var 0; var 1; var 2] (var 3) (var 4).
+Example ps_needs_d : infer [(2, ps_mark); (4, inv)] Ey moved_unmarked = Some (arr star (var 3) (var 1)) /\
+  no_type [(4, inv)] Ey moved_unmarked = true.
+Proof. split; vm_compute; reflexivity. Qed.
 (* An entry b marked grpd is refused, whatever the marks of a; without that mark
    the same term is accepted. *)
 Example grpd_entry_refused :

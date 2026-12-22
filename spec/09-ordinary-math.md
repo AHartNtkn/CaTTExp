@@ -243,7 +243,35 @@ A substitution into Desc^μ(Γ; γ) is a Γ-shaped diagram of cocartesian fibrat
 
 A related datum is excluded without the mark: with fibres ⊤ ⊔ ⊤, E_f = 1 and E_g = swap, Desc^μ supplies a cell E_α : 1 ⇒ swap only if one exists, and none does.
 
-*Soundness.* By construction (step 2), relative to the citations of DESC's soundness (Gepner–Heine 2608.02592, Def. 3.3.6, Thms 1.8.1–1.8.2, Cor. 1.8.4; round 2 Q3) and the same cell-match assumption. Fib(colim^μ γ) is the partially lax limit of Fib(γ(−)), lax at the unmarked variables and pseudo at the marked ones. Unstraightened, the component of that limit at a variable v of dimension d ≥ 1 is a lax arrow over B_v from π_v*E_x to γ(v)*E_y, between fibrations over B_v. This is the map E_v. It is pseudo along the top cell of Dᵈ⁻¹, i.e. κ_v is inv, exactly when v is marked. Reading that component in the kernel's directed hom out of E_x would be wrong, because it allows lax naturality at vertical cells. Independently checked: the marked case in `notes/archive/reviews/desc-marked-higher-cells-check-2026-12-22.md`, the construction in `notes/reviews/desc-by-construction-check-2026-12-22.md`. Restriction along the colimit's legs is a substitution map R_μ : Fib(S) → Desc^μ(Γ; γ).
+*Soundness.* By construction (step 2), relative to the citations of DESC's soundness (Gepner–Heine 2608.02592, Def. 3.3.6, Thms 1.8.1–1.8.2, Cor. 1.8.4; round 2 Q3) and the same cell-match assumption. Fib(colim^μ γ) is the partially lax limit of Fib(γ(−)), lax at the unmarked variables and pseudo at the marked ones. Unstraightened, the component of that limit at a variable v of dimension d ≥ 1 is a lax arrow over B_v from π_v*E_x to γ(v)*E_y, between fibrations over B_v. This is the map E_v. It is pseudo along the top cell of Dᵈ⁻¹, i.e. κ_v is inv, exactly when v is marked. Reading that component in the kernel's directed hom out of E_x would be wrong, because it allows lax naturality at vertical cells. Independently checked: the marked case in `notes/archive/reviews/desc-marked-higher-cells-check-2026-12-22.md`, the construction in `notes/reviews/desc-by-construction-check-2026-12-22.md`.
+
+*Transport along lax cells (FIB-tr) (ledger E25; `notes/reviews/invertibility-cores-exactness-r6-response-check-2026-12-22.md`, consequence 2).* R_μ is not a derived term at a partial μ. At an unmarked arrow f, R_μ must give a map E_f : E_x → γ(f)*E_y for every fibration over S. The cocone cell at f is a lax cell γ(x) ⊗ D¹ → S, and (CF-1) lifts only families of arrows that factor through the product γ(x) × ⟦D¹⟧, since maps into the marked cotensor are maps out of W × ⟦D¹⟧. So (CF-1), (CF-hom), (CF-wh) and the other formers give the transport point by point but not as a map over γ(x). The check's decorated structure satisfies all of them and has no such map. The kernel therefore has one primitive operation, transport of a cocartesian fibration along a lax cell of its base, in its most general form: any base X, any parameter object B, any lax cell.
+```
+(FIB-tr)   (E, p, …) : Fib(X),   c : c₀ ⇒ c₁ a 2-cell between maps B → X (a lax cell, any B)
+           ⟹  tr_c : c₀*E → c₁*E,  a map over B
+(tr-ps)    c pseudo: c = ĉ read through B × ⟦D¹⟧ for some ĉ : B → [⟦D¹⟧, X]^♮
+           ⟹  tr_c ≅ target ∘ ℓ^♮(–, ĉ),  inv         (at B = ⊤: tr_c(e) ≅ the target of the chosen lift of c at e)
+(tr-nat)   h : B′ → B   ⟹  tr_{c ▹ h} ≅ h*tr_c,  inv;        φ : X → X′, E′ : Fib(X′)   ⟹  tr_{φ ∘ c}(E′) ≅ tr_c(φ*E′),  inv
+(tr-comp)  tr_{1_{c₀}} ≅ 1,  and  tr_{c ; c′} ≅ tr_{c′} ∘ tr_c  for composable c, c′,  inv
+(tr-map)   u a k-cell of Fib(X) between (E, p) and (E′, p′), k ≥ 1
+           ⟹  tr_c(u) : tr′_c ∘ c₀*u ⇒ c₁*u ∘ tr_c,  a lax square one level up (for k ≥ 2, its higher form),
+               inv when u is cocartesian
+```
+tr_c and the cells of (tr-ps), (tr-nat), (tr-comp) and (tr-map) are operation symbols, so they are stable under substitution. Cocartesian means that the components of u preserve cocartesian cells at every level. At B = ⊤ every cell is pseudo, so (tr-ps) says that tr agrees with the chosen lifts at points.
+
+*Soundness.* Pull E back along c to a fibration over B ⊗ ⟦D¹⟧. B ⊗ ⟦D¹⟧ is the one-arrow lax colimit of 1_B, so by step 2 such a fibration is a triple (E₀, E₁, any map E₀ → E₁ over B), the mixed collage form (§9.0 row G⁺; Gepner–Heine 2608.02592 Cor. 2.3.24). tr_c is the third component. It is the restriction of the straightened functor along c. The clauses follow from the naturality of that equivalence:
+- (tr-nat) in B and in X, since the equivalence commutes with base change;
+- (tr-comp) from DESC at μ = all for the pseudo pushout gluing two cylinders along an end;
+- (tr-ps) because a pseudo cell gives a triple whose map preserves cocartesian cells, and that map is the ℓ^♮ transport;
+- (tr-map) because a map of fibrations over B ⊗ ⟦D¹⟧ restricts to a lax square of triples, pseudo exactly when the map is cocartesian.
+
+**R_μ, defined.** R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs:
+- E_x := ι_x*E at an object variable x;
+- E_v := tr_{ι_v}(E) at a variable v of dimension d ≥ 1, where ι_v : ι_x ∘ π_v ⇒ ι_y ∘ γ(v) is the cocone cell at v, read as a 2-cell between maps B_v → S;
+- E_v's boundary identification is (tr-nat) along γ(x) ⊗ ∂Dᵈ⁻¹ → B_v, followed by (tr-comp) at composite faces;
+- κ_v at a marked v is `inv` by (tr-ps), since ι_v is pseudo there.
+
+On a k-cell u of Fib(S), R_μ u has components ι_x*u and tr_{ι_v}(u). Naturality of R_μ along a change of presentation is (tr-nat) and (tr-comp).
 
 *The schema.* DESC is the LIFT schema of chapter 7, §7.1, for R_μ, with named operations, plus one mark clause and the truncation clause:
 ```

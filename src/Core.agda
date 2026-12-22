@@ -297,6 +297,7 @@ import CaTTExp.Descent.DescMarkedTwoCell
 import CaTTExp.Descent.DescLaxIndexCell
 import CaTTExp.Descent.DescBoundaryFaces
 import CaTTExp.Descent.HalfAdjointGeneral
+import CaTTExp.Descent.HalfAdjointCF1
 -- Binders and INIT (ledger S26a, spec §1.6, §9.3).
 import CaTTExp.Binder.Mark
 import CaTTExp.Binder.Syntax

@@ -1194,6 +1194,21 @@ So the limits row reduces to one mark question: are a limit's induced cells inv 
 
 *Status:* sketch. With the limits row, this covers limits and Full in the core-marked gluing. The tensor row, which needs P_D lax monoidal along (SLOT-coh)'s D-naturality, comes next. Sub is the same as Full, using its wide test.
 
+### 36.3 Coherence of ν along composites (2026-12-22)
+
+§36.2 gives ν_σ(c) for one composite. For composites of any length, the argument is `reviews/marked-gluing-nu-coherence-second-reading-2026-12-22.md` §2 (PR 1600), which repairs the section argument of PR 1595.
+- Put the initial model M in front of every simplex.
+- Use only the faces that insert the end 0.
+- The comparisons then form a semi-simplicial map into the trivial fibration 𝓔_{c[M]/} → 𝓜_{M/}, so each is fixed by c[M].
+
+It needs neither Harpaz's theorem nor a path direction. For the strict interpretation, use Lemma C of the PR 1595 review, which asks for strictness on end faces only. **The repair is checked** by the original proof's author, who withdraws steps 1, 4 and 5 of the earlier §2.4 (PR 1603, review §2.5). Four points are written out more fully there:
+- η lies over ω, so no transport is chosen and faces stay strict.
+- The data for e form the horn at the vertex M, which the left fibration fills directly.
+- Bodies of dimension k use the fibration from cells to their boundary pairs.
+- The result holds over all of 𝓜, because 𝓜_{M/} → 𝓜 is a trivial fibration.
+
+All of this is by argument; nothing is machine-checked.
+
 ## 37. Researcher response to homotopy-canonicity-marked-gluing (2026-12-22): fold-in, before the checks
 
 The response is `conjectures/answered/homotopy-canonicity-marked-gluing-analysis-2026-12-22.md` (filed, §38.5), with three parts: `-presentation` (I, presenting the marked core), `-relative.md` (II, relative completion and the clock) and `-descent.md` (III, strong descent). Checks are split two ways: Parts I and II with "Check the strict inner interchange proof", and Part III and the analysis with "Verify the repaired inner interchange proof". *(At the time of writing nothing below was checked; both checks have since passed, §§38.4–38.5.)*
@@ -1310,7 +1325,11 @@ Spec §9.2 puts no invertibility condition on the family's cell over a marked in
 - **(2)** The new conjugators are of the same two kinds. ϑ_τ is inv, so it meets the new condition.
 - (LIFT-inv) at R_μ also needs the repaired Desc^μ.
 
-If the rule's final form differs from K_α, only the β component needs rewording. This is unchecked (by hand). It goes into the same independent check as §32.4 once the rule is settled.
+**Rule settled 2026-12-22 (PR 1605, spec §9.2).** At d = 2 it is exactly K_α inv, so this reading stands. Two additions:
+- At d ≥ 3, κ_v is built from the boundary comparisons, and the transport alternates by parity. At odd d it sits at the target, because CF-hom's hom maps are cartesian. At d = 3: κ_v : κ_w ⇛ κ_{w′} ∘ (γ(v)_! ▹ Ē_f). β gets one component per marked entry of each dimension, each argued the same way, and (B2) gets the matching marks on κ_v^J.
+- k-cells of Desc^μ have inv components at every marked entry. This closes the same hole for DESC_{k+1}, and it gives θ's comparisons inv along marked variables for free, for (LIFT-inv) at R_μ and route (B).
+
+Maps over unmarked 1-cells are not required to be cocartesian. This settles (R1) of the marked-gluing filing (§38.5 item (f)). This is unchecked (by hand). It goes into the same independent check as §32.4 once the rule is settled.
 
 ### 38.4 Parts I–II of the marked-gluing response: checked, no gap (`reviews/marked-gluing-parts-1-2-check-2026-12-22.md`, PR 1579)
 
@@ -1344,3 +1363,58 @@ Both Full questions from §38.2 are confirmed: displayed objects are transported
 - (g) a second reader for the Reedy rectification at the end of §5.3 and for ν's higher coherence along composites (requested).
 
 Items (a)–(d) are mine.
+
+### 38.6 Second reading: rectification and ν coherence (`reviews/marked-gluing-rectification-and-nu-coherence-2026-12-22.md`, PR 1595)
+
+Item (g) of §38.5 is closed, with one repair.
+
+- **Rectification (analysis §5.3) holds after a repair.** The text uses, at a degenerate input, the chosen lift pulled back along the projection. That lift lies over s(f^J[a]), but the rule must return one over f^{J×Λ}[s(a)]. These differ at a coherence head, where the transition is the (HR) cell.
+  - **Repair:** ask for strictness on end faces only. The semantic diagrams Y and Z keep strict projections. The interpretation gets a chosen path to the constant diagram, compatible with faces (review §1.5, Lemma C).
+  - The span H ← M → S(Y) of Part I §4 also removes the need for a strict unit natural in J.
+- **ν's coherence (analysis §6) holds for composites of any length.**
+  - Values of the body c on Λⁿ-models extend to a section of the left fibration over glued models with fibre Map(W, F(σ)).
+  - M is initial there, so the section is fixed by c[M], with value ν_σ(c) at h_σ.
+  - The cubes reduce to simplices because Λⁿ → [n] is a localization whose simplicial faces are end faces.
+  - **Proof corrected (2026-12-22, `reviews/marked-gluing-nu-coherence-second-reading-2026-12-22.md` §§1–2).** The faces used there do not satisfy the simplicial identities (d₀d₁ ≠ d₀d₀). The repair puts M in front of every simplex and uses only faces that insert the end 0. It gives a semi-simplicial map 𝓜_{M/} → 𝓔_{c[M]/} into a trivial fibration, and does not need Harpaz's theorem.
+
+So the response is read in full, relative to (R1)–(R3). For BREP, §36 now uses Lemma C and the section argument. **Still open for the whole kernel:** §38.5 items (a)–(f).
+
+### 38.7 Marks in C without F1 (`marks-soundness.md` §12, PR 1611, "Settle the kernel mark judgment")
+
+- **inv-intro holds in C.** The evidence is finite, so the bi-inverse lemma applies directly.
+- **Prop. 11.1 is restated in two cases, neither using F1:**
+  - (a′) R is an equivalence on homs. This covers Λ / (LAM-inv).
+  - (b′) R is an equivalence followed by a replete sub-object closed under the inverses and witnesses of ambient-invertible cells. This covers FULL, SUB, and DESC at every μ.
+- **Lemma T:** the ⇐ direction holds in C, and the ⇒ direction fails there. So, besides (INV-clock), two kinds of `inv` conclusion rest on an infinite tower:
+  - entailment certificates into Inv;
+  - projections onto Inv-marked clause cells of a user scheme with a cyclic certificate (fixE, spec §3.9).
+
+**New item (h) for the gluing, owner this thread.** D, as Part I uses it, must not contain cells whose `inv` comes only from those two sources. Otherwise a cell is in D on the syntactic side, but its displayed image in C need not be an equivalence. There are two readings:
+- (h1) Define D for C5⁺ as the cells marked `inv` by finite evidence, or by clauses that pass (a′)/(b′). Read tower-sourced marks as Inv-tower marks, which the gluing treats like the clock: relative to the syntactic instance, as in Part II.
+- (h2) Keep them off the displayed side.
+
+(h1) is the general one. It needs Part II's relative localisation to cover entailment certificates and fixE projections, and not only the clock. I'll attempt that: both are tower conclusions read by precomposition with a syntactic certificate, which is the shape Part II §2 uses.
+
+Clause-by-clause recheck of `marks-soundness.md` §3 in C: open, owner "Settle the kernel mark judgment".
+
+### 38.8 §37.2 item 4: slot-head (HR) clause merged (`slot-coherence.md` §2.5, PR 1599, S40)
+
+The independent review gave PASS WITH FIXES, and the fixes are applied. The clause is the rewriting form of (SLOT-coh): inv 2-cells between composites are read as rules on planar trees, which must be LPO-oriented with no critical pairs. Lowest maps are compared by normal form.
+
+Over the cylinder Cyl(Π) of a bare Π it gives:
+- the squares S_m : m₁ ⇒ e∘m₀;
+- (HR) for each bare head c : s ⇒ t, as the cell c₁ ; S_t ⇛ S_s ; (c₀ ▹ e).
+
+That is exactly what marked-gluing analysis §5.3 uses, with arbitrary object legs and slot functoriality only on invertible squares.
+
+The squares and the head-level 3-cell are Agda-checked (`cyl-kernel`, `cyl-type`, `hr-head`), together with the refusals. Soundness is at argument level: Alg_P ≃ Fun(Δ¹, Alg_{O_Π}), discrete, by an operadic Squier argument.
+
+**Item 4 is closed for bare Π.** Still open (S40): heads over a Π that has inv cells. Their cylinder needs 3-cell fillers for the critical pairs between α₁ and s_g. The gluing needs that case only if a slot head's signature itself carries inv cells, so it stays a listed input of C5⁺ with S40 as owner.
+
+### 38.9 (R4′): DESC at unmarked index cells of dimension ≥ 2 (`reviews/desc-lax-index-cell-check-2026-12-22.md`, PR 1625)
+
+The correction's former-5 wording allowed any lax cell over an unmarked index cell of dimension ≥ 2. That rule is unsound: it proves ∅ ≃ ⊤. Spec §9.2 after PR 1605 has the same defect.
+
+The response's proof survives with one more reading, **(R4′): the family's cell over any index cell of dimension ≥ 2 is pseudo-natural in the fibre**. Part III §2 already works with functors into the cartesian-enriched classifier, and nothing else uses descent at such cells. (R1) is still needed for marked cells. (R4′) is in the answered/ corrections file.
+
+**Kernel:** "Settle the kernel mark judgment" is restating spec §9.2. Once the new statement lands, I reread the DESC row (row 21 of the table, and route (B)'s DESC lines) and §38.3's argument for §32.4 against it. I expect no change to §38.3: its components sit at marked entries, and a pseudo-natural cell at an unmarked index cell gives β a component covered by the same (LAM-inv) argument. That reading is unverified until the rule lands.

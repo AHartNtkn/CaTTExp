@@ -1,5 +1,5 @@
 From Stdlib Require Import Lists.List Bool.Bool Arith.PeanoNat.
-From CaTTExp Require Import Syntax TypingWith GrayMarks Kernel.Names Naturality.Glue Naturality.Cylinder
+From CaTTExp Require Import Syntax TypingWith GrayMarks Kernel.Names Kernel.Marks Naturality.Glue Naturality.Cylinder
   Naturality.Lid Naturality.Triangle Naturality.LidTwo Naturality.TopFiller.
 Import ListNotations.
 
@@ -27,6 +27,18 @@ Proof. vm_compute. reflexivity. Qed.
 Example whisker_right_ok : composite_ok 2 1 0 [2;3;4] && composite_ok 3 1 0 [4;5;6] && composite_ok 3 2 1 [4;5;6] &&
   composite_ok 4 3 2 [6;7;8] = true.
 Proof. vm_compute. reflexivity. Qed.
+(* The filler is inv when the squares of the selected top cells are. *)
+Definition composite_inv p q k chosen tops : bool :=
+  let Q := glue p q k in let B := glue_ty p q k in let Y := sel_of (len Q) chosen in
+  let ms := map (fun i => (base_of Y i + 2, inv)) tops in
+  accepts ms (cyl_ctx Kf Q Y) (Kf Q B Y, cyl_ty Kf (gen Y) (coh_id Q B) B) &&
+  jinv (judge_term no_definitions ms (cyl_ctx Kf Q Y) (Kf Q B Y)).
+Example fillers_inv : composite_inv 3 3 2 [4;5;6;7;8] [6;8] && composite_inv 1 3 0 [6;7;8] [8] &&
+  composite_inv 2 3 1 [6;7;8] [8] && composite_inv 3 1 0 [4;5;6] [6] && composite_inv 3 2 1 [4;5;6] [6] = true.
+Proof. vm_compute. reflexivity. Qed.
+Example filler_not_inv : composite_inv 2 3 1 [6;7;8] [] = false.
+Proof. vm_compute. reflexivity. Qed.
+
 (* A selection that is not covered *)
 Example not_covered : composite_ok 1 1 0 [2;3;4] = false.
 Proof. vm_compute. reflexivity. Qed.
@@ -43,6 +55,9 @@ Definition moved ms (c : cell) : bool :=
   let Y := sel_of 9 [8] in
   accepts ms (cyl_ctx Kf two_columns Y) (cyl Kf (gen Y) (fst c), cyl_ty Kf (gen Y) (fst c) (snd c)).
 Example interchanger_ok : accepts [] two_columns interchanger && moved [(4, inv)] interchanger = true.
+Proof. vm_compute. reflexivity. Qed.
+Example interchanger_inv : let Y := sel_of 9 [8] in
+  jinv (judge_term no_definitions [(4, inv)] (cyl_ctx Kf two_columns Y) (cyl Kf (gen Y) (fst interchanger))) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example interchanger_needs_mark : moved [] interchanger = false.
 Proof. vm_compute. reflexivity. Qed.

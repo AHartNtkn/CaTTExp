@@ -228,6 +228,8 @@ At S = ∅ this says that a groupoid without points is ∅. The model 𝒫′ vi
 
 Like Proposition D, this is an argument in presentable models. It uses Lemma C for X = (S ↓ x_j) ×_S (S ↓ x_j). For a single slice there is nothing to check: D_Z(S ↓ x_j) is the DESC₀ gluing of the Z^{F_{ij}} (review §7). Given Lemma C, Lemma M and the corollary on groupoids hold without a condition, in that reading.
 
+*A meet on the C_l does not exist from dimension 2 on.* For n = 3 one could look for a map m : C × C → C on C = ⟦D²⟧, with projections m ⇒ pr₁ and m ⇒ pr₂, possibly lax, that are `inv` on the diagonal. There is none, already in Cat_ω. The projections force m(0, 1) = m(1, 0) = 0, since there is no arrow 1 → 0, and the diagonal gives m(0, 0) = 0 and m(1, 1) = 1. For arrows u, v : 0 → 1, the arrow (u, v) factors as (u, 1) followed by (1, v), and as (1, v) followed by (u, 1). The first steps go to 1₀, so m(u, v) = m(1₁, v) does not depend on u, and m(u, v) = m(u, 1₁) does not depend on v. Then m(f, f) = m(g, g), although m(u, u) ≅ u and f ≇ g. So the truncation of ⟦D²⟧ has to be glued through its homs.
+
 *What is missing for n ≥ 3.* For n = 3 the C_l are 2-dimensional, and their truncation is witnessed by meets on their homs, not on the C_l. To glue these, the same argument needs D_Z for the objects of k-cells of the homs, that is for [Dᵏ⁺¹, S] over x_j, and not only for fibre products of slices. The proofs extend to every cartesian fibration X → S with X built: X is a retract over S of the free one, S ↓ p, and – ×_S (S ↓ p) = (– ↓ p) preserves colimits by DESC-univ over the pieces of X. So for (O-pd) the open step is concrete:
 
     (BC)   for a pasting object S and k ≥ 1, the object [Dᵏ⁺¹, S] ×_S {x_j} is built

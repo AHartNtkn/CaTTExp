@@ -18,7 +18,10 @@ Inductive brep_kind :=
 | b_beta_cell  (* the comparison Λα ▹ π ⇛ α, inv *)
 | b_lam_hi     (* Λ on cells at every level L ≥ 1: Λα : s_L ⇒ t_L for a body
                   α : s_L ▹ π ⇒ t_L ▹ π, with the boundary s_1, t_1, …, s_L, t_L *)
-| b_beta_hi.   (* its comparison Λα ▹ π ⇛ α, inv *)
+| b_beta_hi    (* its comparison Λα ▹ π ⇛ α, inv *)
+| b_op_fix     (* the generic model's operation at an entry d : X_j → T into a
+                  fixed object T (a parameter), such as a structure map *)
+| b_op_fix_beta. (* its β : d_∀ ≅ π_j ; d, inv *)
 
 Record brep_name := mk_brep { b_kind : brep_kind; b_p : nat; b_q : nat; b_i : nat }.
 
@@ -26,6 +29,7 @@ Definition kind_number k :=
   match k with
   | b_all => 0 | b_leg => 1 | b_lam => 2 | b_beta => 3 | b_op => 4 | b_op_beta => 5
   | b_lam_cell => 6 | b_beta_cell => 7 | b_lam_hi => 8 | b_beta_hi => 9
+  | b_op_fix => 10 | b_op_fix_beta => 11
   end.
 
 Definition brep_eqb a b :=
@@ -357,6 +361,22 @@ Definition op_parts (P : Ctx K) q (v : Sub K) E ms d : option (Tm K * Tm K * nat
   | _ => None
   end.
 
+(* The generic model's operation at entry d : X_j → T, X_j a sort and T a
+   parameter: its source ∀_j, its body π_j ; d over the generic model, and T[v]. *)
+Definition fix_parts (P : Ctx K) q (v : Sub K) E ms d : option (Tm K * Tm K * Tm K) :=
+  let p := len P in
+  if negb (Nat.leb q d) then None else
+  match lookup E d with
+  | Some (arr star (var j) (var t)) =>
+      if sort_at q E j && Nat.ltb t q then
+        Some (forall_at E ms q j v,
+              comp (forall_at E ms q j v) (var (p + (j - q))) (leg_at E ms q j (model P q v E))
+                   (sub_lookup K v t) (var (p + (d - q))),
+              sub_lookup K v t)
+      else None
+  | _ => None
+  end.
+
 Definition no_verdict := {| jinv := false; jps := false |}.
 Definition inv_verdict := {| jinv := true; jps := false |}.
 
@@ -425,6 +445,28 @@ Definition brep_rule (b : brep_name) (ix : Data K) : option (rule K) :=
             Some (plain_rule p D ds
                     (arr (arr star W X) (comp W U L X (leg_at E ms q k (model P q v E))) c)
                     [has_ctx P ns; has_tm P ns L (arr star W U) []] inv_verdict false)
+          else None
+      | None => None
+      end
+  | b_op_fix, d_ctx P ns (d_ctx E ms (d_sub v d_nil)) =>
+      match fix_parts P q v E ms i with
+      | Some (W, c, T) =>
+          if positive q E ms && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q then
+            Some (plain_rule p P ns (arr star W T)
+                    [has_ctx P ns; has_tm P ns W star []; has_tm P ns T star []]
+                    (if marked_inv ms i then inv_verdict else no_verdict) false)
+          else None
+      | None => None
+      end
+  | b_op_fix_beta, d_ctx P ns (d_ctx E ms (d_sub v d_nil)) =>
+      match fix_parts P q v E ms i with
+      | Some (W, c, T) =>
+          let D := instantiate P q v E in
+          let ds := ns ++ shift_marks p q ms in
+          let L := former (brep (mk_brep b_op_fix p q i)) ix (id_sub_n K p) in
+          if positive q E ms && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q then
+            Some (plain_rule p D ds (arr (arr star W T) L c)
+                    [has_ctx P ns; has_tm P ns L (arr star W T) []] inv_verdict false)
           else None
       | None => None
       end

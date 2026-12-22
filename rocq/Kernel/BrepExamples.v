@@ -302,6 +302,36 @@ Definition fam2_comp := arr (obs 0 1) (comp (var 0) (var 4) (var 6) (var 1) (var
 Definition fam2_sig := ctx [star; star; obs 0 1; obs 0 1; star; obs 4 1; obs 0 4; fam2_comp].
 Example fam2_formed : checks [] fam2_pars (all_ fam2_sig [(7, inv)] 4 4 (id_sub_n name 4)) star = true.
 Proof. vm_compute. reflexivity. Qed.
+
+Definition fms := [(6, inv)].
+Definition fam_all := all_ fam_sig fms 3 3 (id_sub_n name 3).
+(* Λ and β at the based sort: the constructor c as a map A → ∀ *)
+Definition fam_lam := lam 3 3 3 (lam_ix fam_pars [] fam_sig fms (id_sub_n name 3) (var 0) (var 5)) (id_sub_n name 3).
+Example fam_lam_typed : checks [] fam_pars fam_lam (arr star (var 0) fam_all) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition fam_beta := beta 3 3 3 (lam_ix fam_pars [] fam_sig fms (id_sub_n name 3) (var 0) (var 5)) (id_sub_n name 7).
+Example fam_beta_typed : checks fms fam_sig fam_beta
+  (arr (arr star (var 0) (var 3))
+     (comp (var 0) fam_all fam_lam (var 3) (leg fam_sig fms 3 3 (id_sub_n name 7))) (var 5)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_beta_inv : jinv (judge fms fam_sig fam_beta) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The generic model's operation at the structure map p : X → B, an entry
+   into a fixed object: p_∀ : ∀ → B, with β : p_∀ ≅ π ; p, inv *)
+Definition fix_ix : Data name := d_ctx fam_pars [] (d_ctx fam_sig fms (d_sub (id_sub_n name 3) d_nil)).
+Definition fam_p := former (n_brep (mk_brep b_op_fix 3 3 4)) fix_ix (id_sub_n name 3).
+Example fam_p_typed : checks [] fam_pars fam_p (arr star fam_all (var 1)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition fam_p_beta := former (n_brep (mk_brep b_op_fix_beta 3 3 4)) fix_ix (id_sub_n name 7).
+Example fam_p_beta_typed : checks fms fam_sig fam_p_beta
+  (arr (arr star fam_all (var 1)) fam_p (comp fam_all (var 3) (leg fam_sig fms 3 3 (id_sub_n name 7)) (var 1) (var 4))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_p_beta_inv : jinv (judge fms fam_sig fam_p_beta) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* At a parameter (here f, i < q) there is no such operation *)
+Definition fam_c_fix := former (n_brep (mk_brep b_op_fix 3 3 2)) fix_ix (id_sub_n name 3).
+Example fam_fix_at_param : rejected [] fam_pars fam_c_fix (arr star (var 0) (var 1)).
+Proof. vm_compute. reflexivity. Qed.
 (* An unbased sort Y and an operation from the based X into it, needing no companion *)
 Definition fam_y := ctx [star; star; obs 0 1; star; obs 3 1; obs 0 3; fam_comp; star; obs 3 7].
 Example fam_into_unbased : declaration name_eqb 3 3 fam_y [(6, inv)] = true.

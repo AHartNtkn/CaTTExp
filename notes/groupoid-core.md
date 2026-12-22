@@ -1148,28 +1148,88 @@ Until all three hold, SUB's rules above stand unchanged.
 **Preconditions for the K_A spec change, each with its owner.**
 1. The repairs of PR 2275 §§2–4 written into `collage-rule.md` §8. Owner: "Verify the repaired inner interchange proof".
 2. `grpd_1` as the cotensor datum, with the short proof of PR 2275 §5 recorded in `grpd-datum.md`; `grpd_k`, k ≥ 2, as the cotensor datum; the gap clause kept, and its derivation attempted. Owner: "Derive groupoid marks from the core".
-3. (O-colim) and (O-init-g) at every k without SUB-uni. At k = 1 they use Core_def's rule. At k ≥ 2 they go through T_k, whose bodies are not yet written as kernel terms, or directly from the cotensor datum if a route is found. T_k's bodies: this thread. A direct route: "Derive groupoid marks from the core", with the clauses of item 2.
+3. (O-colim) and (O-init-g) at every k without SUB-uni. *Update 2026-12-22:* the k = 1 row is in `grpd-k-cotensor.md` §9 (PR 2297): the datum is s_C : [I, C] → C, Option A's Sub entries go, and the gap clause (OBJ-gap) is needed only at k ≥ 3. (O-colim) needs no T_k at any k (§1.31). Item G, the (GLB) form of the premise, now covers every k; its owner is "Derive groupoid marks from the core". At k = 1 they use Core_def's rule. At k ≥ 2 they go through T_k, whose bodies are not yet written as kernel terms, or directly from the cotensor datum if a route is found. T_k's bodies: this thread. A direct route: "Derive groupoid marks from the core", with the clauses of item 2.
 4. `linv_p` through V_d, with G1 closed: Lemma V below, by this thread, then an independent check.
 5. The spec text: Core(Y) as the opaque definition Core_def with its derived rules in ch. 6 §6.9 (replacing SUB), the datum change in ch. 3 §3.2 and ch. 9 §9.3, the gap clause in ch. 3, and the kernel sheet. Owner: this thread, written once items 1, 2 and 4 are in.
 6. Formalization: the Rocq kernel gets no SUB former. Owner: "Move the formalization to Rocq", with "Prove SUB's binder laws", which is told.
 
-**Lemma V (repair of G1)** [in-house, 2026-12-22, argument level, unchecked]. Let Δ be a signature of `truncation-of-initial-models.md` §1, with a free sort marked `linv_p`, so that every parameter and capped sort it depends on carries `linv_p`. Let Δ° drop the marks on free sorts, X := μΔ°, and 1 ≤ d < p. Then ι : V_d(X) → [⟦Dᵈ⟧, X] has a section g with an `inv` cell ι g ≅ 1. This is the `linv_p` datum for X, with s_d := g. It uses no SUB and no (EQ-pt).
+**Lemma V (repair of G1)** [in-house, 2026-12-22, argument level; checked: CORRECT WITH PRECISIONS P1–P4, applied (`reviews/lemma-v-check-2026-12-22.md`, PR 2276)]. Let Δ be a signature of `truncation-of-initial-models.md` §1, with a free sort marked `linv_p`, so that every parameter and capped sort it depends on carries `linv_p`. Let Δ° drop the marks on free sorts, X := μΔ°, and 1 ≤ d < p. Then ι : V_d(X) → [⟦Dᵈ⟧, X] has a section g with an `inv` cell ι g ≅ 1. This is the `linv_p` datum for X, with s_d := g. It uses no SUB and no (EQ-pt).
 
 *Proof.* After the reductions (a)–(c) of §4 there (nested μ, capped sorts as the parameter Q₀, `inv` operations through F_k), X is the initial algebra of a polynomial S(Y) = ∐_j A_j × Y^{k_j}, with parameters carrying `linv_p`. F_k is `trunc 0`, so it carries `linv_p` by the entailment from `grpd_1`, and Q₀ carries it by the condition of §1. The datum transports along the equivalences of the reductions, since V_d is functorial and FULL is invariant. Take one sort first. Write L := [⟦Dᵈ⟧, X] and V := V_d(X).
 1. *L is a fixed point.* [⟦Dᵈ⟧, –] preserves finite products, being a limit. It also preserves finite coproducts: a cell W ⊗ Dᵈ → A ⊔ B splits along a splitting of W, since Dᵈ is connected (spec §9.0, row T-coprod; the same step as §3 step 1 there). With Lambek, a_L : S_L(L) ≃ L, where S_L(Y) := ∐_j [⟦Dᵈ⟧, A_j] × Y^{k_j}.
-2. *A height.* ht : L → ℕ is the 0-source followed by the height of X, and it satisfies Lemma F's recursion, as in §3 step 3 there.
+2. *A height.* ht : L → ℕ is the 0-source src : L → X followed by the height h of X. Two facts give Lemma F's recursion (P1): src is natural in the coefficient, and src commutes with step 1's product and coproduct comparisons (the coproduct one through the copairing of the [⟦Dᵈ⟧, in]). So ht ∘ a_L ≅ h ∘ a_X ∘ S(src), which is max(1 + ht(l_i)). Only restriction along the 0-point enters, so laxness of the d-cells does not matter.
 3. *V is an S_L-algebra over ι.* On each summand [⟦Dᵈ⟧, A_j] × V^{k_j} separately, as in §4(d), apply FULL-uni to a_L ∘ S_L(ι). Its premise is judged at a generic point w. The first component π₀ w is a d-cell of A_j, which is `inv` because A_j carries `linv_p` and d < p (the reader of the V_d datum). The others are ι π_i w, which are `inv` by (FULL-mark) at points. The tuple is `inv` by (LIFT-inv) for the product, and its whisker by the operation a_j is `inv`. Copairing gives b : S_L(V) → V with ε : ι b ≅ a_L S_L(ι).
 4. *Recursion into V.* Put Y := V ⊔ ⊤, and extend b to b_⊥ : S_L(Y) → Y, equal to b on V-arguments and ⊥ otherwise, by (U-⊔). Let Φ_V(f) := b_⊥ ∘ S_L(f) ∘ a_L⁻¹ on L\Y, and let r_V : ℕ → L\Y be given by INIT, with r_V(0) ≅ ⊥ and r_V ∘ s ≅ Φ_V ∘ r_V. Do the same with Y′ := L ⊔ ⊤ and a_L, which gives r_L. By Lemma F steps 3–4 at h = 1, r_L(m) ≅ q_1(–, m), which is l where lt(ht(l), m) and ⊥ elsewhere.
 5. *Comparison.* ι ⊔ 1 : Y → Y′ intertwines b_⊥ with (a_L)_⊥, up to ε. So postcomposition with it intertwines Φ_V with Φ_L, and by INIT-J2 for ℕ, (ι ⊔ 1) ∘ r_V ≅ r_L ≅ q_1.
-6. *Diagonal.* Restrict along (1, s ∘ ht) : L → L × ℕ. This gives g_⊥ : L → Y with (ι ⊔ 1) g_⊥ ≅ in_L, since lt(ht(l), s(ht(l))) is true. Coproducts are disjoint and universal (T-coprod), so the pullback of in_L along ι ⊔ 1 is in_V. So g_⊥ factors as in_V ∘ g, and ι g ≅ 1_L because in_L is full and mono (Prop. U). ∎
+6. *Diagonal.* Restrict along (1, s ∘ ht) : L → L × ℕ. This gives g_⊥ : L → Y with (ι ⊔ 1) g_⊥ ≅ in_L, since lt(ht(l), s(ht(l))) is true. By DESC over ⊤ ⊔ ⊤ (coproducts are disjoint and universal, T-coprod, with ∅ strict), the pullback of in_L along ι ⊔ 1 is in_V (P4). So g_⊥ factors as in_V ∘ g, and ι g ≅ 1_L because in_L is full and mono (Prop. U). ∎
 
-For several sorts, use ∏_i L_i\Y_i as in Lemma F. Then μΔ° carries `linv_p`, so it is a model of Δ, and the rest of §4(d) is unchanged.
+For several sorts, use ∏_i L_i\Y_i as in Lemma F. **The recursion runs jointly over the dependence closure D of the marked sort** (P2): all free sorts it depends on, directly or through other sorts, including unmarked ones, which §1 does not require to carry the mark. Example: X `linv_2` with e : Z → X and b : B → Z, Z unmarked; step 3 for X needs V_1(Z). Every parameter and capped sort below D carries `linv_p` by §1's "through other sorts" clause, so the joint run works and gives the datum on every sort of D. Then μΔ° carries `linv_p`, so it is a model of Δ, and the rest of §4(d) is unchanged.
 
 *Why this avoids the obstacle of PR 2260.* The check said initiality only gives X → V_d(X), which sends points to degenerate cells. Lemma V does not use initiality of X against V. It uses Lemma F's bounded recursion on the fixed point L = [⟦Dᵈ⟧, X] itself. L is not known to be initial, but it has a height, and that is all the recursion needs.
 
 *Uses.* INIT for ℕ and the height, (U-⊔), T-coprod, Prop. U, FULL-uni, (FULL-mark) at points, (LIFT-inv), and Lemma F steps 3–4, which are machine-checked in `Descent/TInitDerived`. It does not use SUB, (EQ-pt), or preservation of coproducts by V_d.
 
-*Open.* An independent check; and whether the lax cotensor's 0-source in step 2 makes ht natural at lax d-cells, as it does for P in §3.
+*Inputs it uses in K_A* (P3). (i) ℕ `grpd_1` and §9.6's source clause (Lemma F step 3), and F_k `trunc 0`: these are precondition 3 at k = 1. (ii) `grpd_1` ⇒ `linv_p` for F_k: the spec states it through SUB-uni; over FULL it is FULL-uni at 1 on [⟦Dᵈ⟧, C], with its premise given by (OBJ-1). (iii) Q₀'s `linv_p`, the generic-model datum of spec §9.3, stated there over Sub(X; π_d): it needs the same premise fed to FULL-uni. (ii) and (iii) are part of the spec text (precondition 5).
+
+*Out of scope.* Sorts over a base. The relative low-cell datum needs a V_d form with source X ×_B V_d(B), written in the §9.3 rewrite (precondition 5).
+
+**So G1 is closed at argument level, given precondition 3 at k = 1.**
+
+### 1.31 The k-cores T_k as kernel terms [2026-12-22; definitions, for the proof by "Check the strict inner interchange proof"]
+
+These are the bodies of the opaque definitions that spec ch. 6 §6.9 ("k-cores from (EQ-pt)") says are to be written. They are the term of `reviews/k-core-monicity-2026-12-22.md` §3 (r6's T), in the entry forms of spec §9.3 (SORT, OP, CELL) and the colimits of §6.3. There is one definition for each numeral k, in the context (Y : ⋆), defined by recursion on k at the meta level. I = ⟦D¹⟧ throughout.
+
+**k = 1.** T_1(Y) := Core(Y), with t_1 := ι : Core(Y) → Y. In K_A this is Core_def (PR 2264 §8, repaired in PR 2280).
+
+**k ≥ 2.** Put:
+1. *Points.* C := T_1(Y) and c := t_1 : C → Y.
+2. *Arrows between points.* H := (C × C) ×_{Y × Y} [I, Y], the pseudo pullback of c × c along (s, t) : [I, Y] → Y × Y. It is `lim`. Its projections are h₀, h₁ : H → C and ℓ : H → [I, Y], with the pullback's `inv` cells β₀ : c h₀ ≅ s ℓ and β₁ : c h₁ ≅ t ℓ.
+3. *Their (k − 1)-core.* K := T_{k−1}(H), with t_K := t_{k−1} : K → H. It is an absolute core: H lies over the groupoid C × C, and the definition at k − 1 is applied to H as an object.
+4. *The graded object.* X := μΔ_k, with Δ_k the following context. It has one sort over B := ℕ × Y and five entries. Write p = (g, y) : X → ℕ × Y.
+
+       (SORT)  X : ⋆ over ℕ × Y
+       (OP)    j : C → X                        over (0 ∘ !, c)                                     grade 0, the points
+       (OP)    e : (K, I ▸ X)                    over (0 ∘ !, ev ∘ (ℓ t_K, 1_I))                     grade 0, the arrows
+       (CELL)  e₀ : e(–, 0) ⇒ j h₀ t_K   inv     over (1, β₀⁻ ▹ t_K)                                 the ends collapsed onto C
+       (CELL)  e₁ : e(–, 1) ⇒ j h₁ t_K   inv     over (1, β₁⁻ ▹ t_K)
+       (OP)    i : X → X                         over s × 1_Y                                        the shift
+       (CELL)  κ : i π₁ ⇒ i π₂   inv,  on X ×_{ℕ×Y} X   over the pullback's cell, whiskered by s × 1   the kernel pair contracted
+
+   - ev : ([I, Y], I ▸ Y) is the evaluation of the lax cotensor. e is a multimap with the shape input I, which an (OP) allows, with S the tensor of its inputs.
+   - The sources C, K ⊗ I, X and X ×_{ℕ×Y} X are `acc`. The target is X over a `lim` base. Each `inv` mark has an `inv` base part: β₀⁻, β₁⁻ and the pullback's cell are invertible.
+   - The sort X is unmarked. The constructors j, e, e₀, e₁ make A, "K ⊗ I with its ends collapsed onto C", at grade 0, without a separate pushout. This is A of the monicity review, built from its cocone entries.
+5. *The core.* T_k(Y) := colim^{ps}(1_X, i), the pseudo coequaliser: one leg q : X → T_k(Y) and an `inv` cell q ⇒ q i, in the cocone form of §6.3. Then t_k : T_k(Y) → Y is couni at the cocone (y, y°), where y = π_Y ∘ p and y° : y ≅ y i comes from i° and π_Y ∘ (s × 1) = π_Y.
+
+**What is claimed, and is to be proved** (by "Check the strict inner interchange proof", in the kernel with (EQ-pt) and without SUB):
+- (i) *t_k is monic* (the monicity review §3, Steps 1–5).
+- (ii) *t_k passes H_k*: its cells at levels ≥ k are `inv`. This is closure, `k-test-closure.md`.
+- (iii) *The lifting rule.* Every h : W → Y whose cells at levels ≥ k are `inv` factors through t_k, essentially uniquely. This is (D)^k from (EQ-pt) (`reviews/eq-pt-check-2026-12-22.md` §6) with Proposition 2 of `k-core-by-homs.md` §2.
+
+*Choices to agree.*
+- The pullback in item 2 is the pseudo one. Its cells are `inv`, so H's points are arrows between core points up to invertible cells at the ends.
+- K enters through the multimap e, and not through an object K ⊗ I, because ⊗ is not an object former.
+- The comparison κ is a (CELL) on the kernel pair over ℕ × Y, with base part the pullback's cell. No cell constructor at higher levels is added: the monicity review says none is needed.
+- Grades: j and e at 0, and i adds 1. T_k's homs are computed by Q(H_n) ≃ K_{xy} (monicity review, Step 1).
+
+- (iv) *T_k(Y) is `grpd_k`* (raised by "Derive groupoid marks from the core", 2026-12-22), for the route of (O-init-g) through T_k. As a property this is (ii) read at T_k's own cells. The datum is then (GRPD-intro) at T_k(Y), whose premise is that property at a generic cell.
+
+*(O-colim) needs no T_k.* The closure theorem of `k-test-closure.md`, applied to h := 1_L, is exactly the premise of (GRPD-intro), so (O-colim) holds at every k without T_k (`grpd-k-cotensor.md` §9). Only (O-init-g) at k ≥ 2 may still use T_k.
+
+If the proof needs a different term, the proof's term replaces this one here, and the change is recorded.
+
+**2026-12-22: proved on paper for this term, unchanged** (`k-core-theorem.md`, all four claims, by induction on k; argument level, not yet independently checked).
+
+### 1.32 What the partial r6 answer changes for the kernel without SUB [2026-12-22; answer in `conjectures/outbox/invertibility-cores-exactness-r6-*.md`, overview `-density.md`; under check by "Check kernel derivations and research answers"]
+
+The answer is partial: density at level 3, a derivation of (COLL) from the eight items, and a countermodel are all still open. So **(EQ-pt) is still needed** and K_A is unchanged. Its three results bear on the plan as follows.
+
+1. **(COLL) in the coinductive ambient, in every dimension** (`-collage.md`). This is a second proof of `collage-rule.md` §2. It goes through free bimodules and a free resolution instead of straightening, and it covers preservation in both variables through the whole hom tower. It also addresses the cell case that §2 leaves "not claimed": that triples for k-cells are the same as preserving maps of the crossing objects. So the soundness of (COLL), and of (EQ-pt) by §4 there, in the coinductive model (F1's first half) now has two independent routes. *Effect:* it strengthens the soundness argument and changes no rule. Once checked, cite it in §2 there. Owner of that edit: "Verify the repaired inner interchange proof", which owns `collage-rule.md`.
+2. **Pushouts of sources** (`-crossings.md`). With fixed endpoints, a pseudo pushout over I gives a pushout of crossing objects in both categories of fibrations, from the existing rules (representation (A) and descent). So (COLL) for a fixed target is stable under such pushouts of sources. *Effect, a sharper target for a derivation.* A derivation of (COLL) from the other rules, and so of (EQ-pt), needs only the generating sources. The answer shows that the smallest one, two points with crossing Q = I and a non-invertible generating comparison, is exactly where its method stops. This is r6's fallback case (i), now isolated as the one obstruction for finite sources. It does not replace (EQ-pt), because a general source is not a finite pushout of generators. Per standard 1 this is worth an attempt: is (EQ-pt) equivalent to (COLL) at that single source together with a colimit-presentation rule? Owner: "Verify the repaired inner interchange proof" (owner of `collage-rule.md`, assigned 2026-12-22).
+3. **Low cores** (`-homs.md`, `-prisms.md`, `-lifting.md`, for the earlier version of the question). These give full proofs of the lifting rule for the low-core term, an alternative to the independent in-house calculation. K_A does not use low cores, since `linv_p` goes through V_d with Lemma V (§1.30). So nothing changes. The proofs give a second route for `linv_p` if Lemma V's inputs ever fail.
+
+*Check* (`reviews/cores-r6-partial-answer-check-2026-12-22.md`, PR 2316). Item 1 is right in outline but **not yet a proof in every dimension**: the induction "the same calculation one hom lower" is never set up. It needs a lemma that the fibred hom of D(K) at two points is again a double comma of hom-level data, with the variance reversed, and that the second free extension restricts to it (C1). The same lemma is needed for H(FK) ≃ D(K) at higher levels (C2). Item 2 is correct, relative to its cited lemmas; (A)'s naturality in K should be stated. Item 3's steps hold. So, for item 1, cite it in `collage-rule.md` §2 only once C1–C2 are done. C1–C2 is an ambient calculation that can be done in house. Owner: this thread, ledger S90. *Written:* `coll-ambient-homs.md` (Lemma H, homs of a general double comma; Proposition P, the induction), unchecked.
+
+**Also settled since §1.31.** (O-colim) and (O-init-g) at every k use the closure route at h := 1_L, so they do not use T_k (`grpd-k-cotensor.md` §9, checked in PR 2302 with fixes in PR 2305). No rule reads T_k. The k-cores T_k are terms with a theorem (`k-core-theorem.md`, PR 2300, under check by "Build comparison cells for closed binders"), and the kernel needs them for nothing. Kept as rules in K_A: (OBJ-gap) at k ≥ 3 and the (GLB) form of (GRPD-intro), which `k-core-closure.md` §3 (K1) uses at every k ≥ 2. Theorem GT of `reviews/grpd-k-cotensor-check-2026-12-22.md` would derive both. It is unchecked, and its check has been requested from the coordinator.
 
 ## 2. The former SUB
 

@@ -25,7 +25,9 @@ Import ListNotations.
    each object of Θ to a sort variable of Δ or to a term free of Δ (the spec
    allows any `lim` object); Θ, the fillers and the cone are former-free
    (phi_decl); of Θ's marks only inv on entries of positive dimension is
-   read (theta_ok, partially lax limits). Every rule is a
+   accepted, and any other mark refuses the head (theta_ok, partially lax
+   limits). Λ and Λ on cells ask the given cone, or cell of cones, to be inv
+   at the marked entries. Every rule is a
    Brep.plain_rule, whose last premise is that the result is well formed.
 
    β (BREP-β) is here for every Θ of dimension at most 1, and for higher Θ
@@ -303,13 +305,16 @@ Definition leg_phi E ms Θ tm θ fsd q j (s : Sub K) : Tm K :=
 
 (* Marks on Θ give partially lax limits: the cone component over an entry of
    Θ marked inv is inv (spec 09 §9.3, `lim` includes lax and partially lax
-   limits). Only inv marks on entries of positive dimension are read. In a
+   limits). Only inv marks on entries of positive dimension are accepted;
+   theta_ok refuses any other. In a
    cone context starting at level o, component t is at o + t. *)
 Definition theta_ok (Θ : Ctx K) (tm : marks) : bool :=
   forallb (fun e => match snd e with
                     | inv => match lookup Θ (fst e) with Some (arr _ _ _) => true | _ => false end
                     | _ => false end) tm.
 Definition cone_marks (o : nat) (tm : marks) : marks := map (fun e => (o + fst e, snd e)) tm.
+(* ds ++ ks, and ds itself when ks is empty *)
+Definition marks_then (ds ks : marks) : marks := match ks with [] => ds | _ => ds ++ ks end.
 Definition leg_verdict (tm : marks) (j : nat) : verdict :=
   if existsb (fun e => Nat.eqb (fst e) j) tm then inv_verdict else no_verdict.
 
@@ -321,7 +326,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
       | Some fs =>
           if phi_decl q E ms Θ θ fs && theta_ok Θ tm then
             Some (plain_rule q (take q E) (below q ms) star
-                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ (var (len E)) (extend E star)) (ms ++ cone_marks (S (len E)) tm)]
+                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ (var (len E)) (extend E star)) (marks_then ms (cone_marks (S (len E)) tm))]
                     no_verdict false)
           else None
       | None => None
@@ -334,7 +339,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
             let legs := upto j (fun j' => leg_phi E ms Θ tm θ fsd q j' (id_sub_n K (len E))) (len Θ) in
             let T := subst_ty (cone_entry fs Θ j) (phi_sub Θ θ U legs) in
             Some (plain_rule q E ms T
-                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ U E) (ms ++ cone_marks (len E) tm)] (leg_verdict tm j) false)
+                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ U E) (marks_then ms (cone_marks (len E) tm))] (leg_verdict tm j) false)
           else None
       | None => None
       end
@@ -350,7 +355,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
              && Nat.eqb (sub_len K c) (len Θ) then
             Some (plain_rule p P ns (arr star W U)
                     [has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;
-                     has_ctx F (ds ++ cone_marks (len D) tm);
+                     has_ctx F (marks_then ds (cone_marks (len D) tm));
                      has_sub D ds (sub_of_list (sub_terms c) (id_sub_n K (len D))) F (cone_marks (len D) tm)]
                     no_verdict false)
           else None
@@ -375,7 +380,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
                     ([has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;
                      has_item P ns 1 (arr star W U) [] false; has_item P ns 2 (arr star W U) [] false]
                      ++ pc_premise fs Θ qs ++
-                     [has_sub D ds (sub_of_list (sub_terms a) (id_sub_n K (len D))) (cell_ext fs Θ qs args D) []])
+                     [has_sub D ds (sub_of_list (sub_terms a) (id_sub_n K (len D))) (cell_ext fs Θ qs args D) (cone_marks (len D) tm)])
                     no_verdict false)
           else None
       | None => None

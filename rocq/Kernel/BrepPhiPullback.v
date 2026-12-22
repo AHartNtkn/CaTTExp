@@ -1,5 +1,5 @@
 From Stdlib Require Import Lists.List Bool.Bool Arith.PeanoNat.
-From CaTTExp Require Import Syntax GrayMarks Kernel.Names Kernel.Marks Kernel.Cones Kernel.BrepPhi.
+From CaTTExp Require Import Syntax GrayMarks Kernel.Names Kernel.Marks Kernel.Brep Kernel.Cones Kernel.BrepPhi.
 Import ListNotations.
 
 (* Partially lax limits through marks on Θ, in the kernel: the pullback of a
@@ -53,3 +53,24 @@ Proof. split; vm_compute; reflexivity. Qed.
 Definition beta ns tm j : Tm K := former (brep_phi (mk_phi g_beta 11 5 j)) (d_sub sub_empty (ixLm ns tm)) (id_sub_n K 11).
 Example beta_pullback : forallb (fun j => typed sq_marks P (beta sq_marks square j)) (seq 0 5) = true.
 Proof. vm_compute. reflexivity. Qed.
+
+(* Λ on cells into the pullback asks the cells over q and g to be inv. Over
+   D0 = (cospan, W, f g : W → pb), the cells of cones are generic: D1 is D0
+   followed by cell_ext's entries (the cells at 8–12), and P = D1, so that
+   the rule's last premise checks a = (8, …, 12) against cell_ext over D1. *)
+Definition D0 := extend (extend (extend cospan star) (arr star (var 5) (pb square))) (arr star (var 5) (pb square)).
+Definition md := model D0 5 idc cospan.
+Definition U := pb square.
+Definition legs_md := upto 5 (fun t => leg_phi brep_phi cospan [] cospan square idc d_nil 5 t md) 5.
+Definition args := lam_cell_args (sub_terms (compose K idc md)) (var 5) U (var 6) (var 7) legs_md.
+Definition D1 := cell_ext kernel_name_eqb [] cospan [] args D0.
+Definition lamcell (ns : marks) : Tm K := former (brep_phi (mk_phi g_lam_cell 13 5 5))
+  (d_sub sub_empty (d_ctx D1 ns (d_ctx cospan [] (d_ctx cospan square (d_sub idc (d_sub idc (d_tm (var 5)
+    (d_tm (var 6) (d_tm (var 7) (d_sub (subs [var 8; var 9; var 10; var 11; var 12]) d_nil))))))))))
+  (id_sub_n K 13).
+(* The cells must be inv where they are used (the marks are read at the
+   arguments, so the ambient marks are what count). *)
+Definition cell_marks : marks := [(11, inv); (12, inv)].
+Example lam_cell_needs_inv :
+  len D1 = 13 /\ typed cell_marks D1 (lamcell cell_marks) = true /\ typed [] D1 (lamcell []) = false.
+Proof. split; [|split]; vm_compute; reflexivity. Qed.

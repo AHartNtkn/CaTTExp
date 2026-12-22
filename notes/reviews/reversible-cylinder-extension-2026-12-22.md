@@ -50,3 +50,18 @@ The transport lemma holds in any hom of a model of the lax core, since that hom 
 
 1. Have §1 read by a second person, then use it in Proposition H.
 2. Marks: check that the kernel's rules mark ũ (and w) `inv`. The proof of 3.2.12 builds the witness from coherences, inverse data of c and closure under operations, so the operation, coherence and (DES) clauses should suffice. This has not been traced rule by rule.
+
+## Second reading of §1 (2026-12-22, thread "Prove SUB's binder laws", independent reader): PASS WITH FIXES
+
+The mathematics of §1 is right. The cylinder type formula matches arXiv:2501.11620 Fig. 11, including the direction A → B and the case k = 2. B₁ = x̃ ∗₀ (−) is FHM's X(x̃, y¹). In the (k−1)-fold iterated hom, c is an invertible 1-cell (FHM Remark 2.4.4) and c ∗_{k−1} (−) is X′(c, B_{k−1}(q¹)) (Corollary 2.3.6(2)), so Theorem 3.2.12 applies as stated and its dual is never needed. Lemma 3.1.5 needs only that c ∗ (−) preserves invertible cells (Remark 3.2.1). Lemma T in `groupoid-core.md` §2.2 is a separately written derivation that reduces to the hom at the 0-ends instead, and it was checked separately. Fixes:
+
+1. Essential 0-surjectivity gives B_k(u¹) ∼ A(u⁰), that is, an invertible cell B_k(u¹) → A(u⁰). ũ is its inverse (FHM Corollary 2.4.9: ∼ is symmetric).
+2. The witness step uses only essential 0-surjectivity of B_k. Essential ω-surjectivity is needed only to carry the induction.
+3. **Comparison, used silently (open).** §1 works in Batanin–Leinster weak ω-categories, which are FHM's setting. Its uses (§4's free models, the lax core in §6, Proposition H, kernel `inv` marks) are in CaTT. These need four things:
+   - CaTT models give Batanin–Leinster weak ω-categories;
+   - CaTT homs are FHM's X(x, y);
+   - the two notions of invertibility agree;
+   - CaTT's composites agree with FHM's chosen ∗ up to ∼. If they agree only up to ∼, ũ has to be corrected by a coherence cell.
+
+   Benjamin–Finster–Mimram identify CaTT models with Grothendieck–Maltsiniotis ω-categories. The link from those to Batanin–Leinster has not been checked here. The alternative is to check that FHM's proofs use only operations that CaTT has. Whether a model of the lax core is a full weak ω-category is a separate question.
+4. §2 should say that B_{k−1} also uses the iterated lower cylinders ▲ʲc, which §2 builds over the cylinder it has already built. §3 needs B_k to *reflect* invertible cells, which §1 does not state. §3 argues this separately through Proposition 3.1.7, and that argument was not re-read here.

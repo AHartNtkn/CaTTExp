@@ -92,3 +92,39 @@ When can aligned index-atom sequences differ although P(w) and P(w′) have the 
 | Tests 1 and 2, and a check of this note | "Build comparison cells for closed binders" (already checking PR 2373) |
 | (NF) stated and proved in one place for all dimensions | "Settle what the surface may identify" (it is their normalization) |
 | If Example X is realised: the convention condition on Π's admissibility (spec §5.4.2) | "Settle what the surface may identify" |
+
+## 5. Addendum: Lemma T on the (NF′) trees, after (LF) (2026-12-22)
+
+*Asked by the coordinator after PR 2386. (NF) fails in dimension 3, because (D₀) distributes only whiskers by 1-cells. PR 2392 put (LF) into spec §5.4.2. Argued, unchecked.*
+
+**(NF′), recalled.** A normal top n-cell is a ∗_{n−1}-sequence of blocks u ∗₀ B ∗₀ v. B is either an atom, or a j-whisker θ ∗ⱼ N (or N ∗ⱼ θ), where 1 ≤ j ≤ n − 2, θ is a normal (j+1)-cell that is not an identity, and N is a normal n-cell. The higher whiskers are inert, and equality is equality of trees with ≈-equal labels.
+
+**Lemma T′ (trees).** Let γ substitute the index and not the legs. Then:
+1. *Leaves persist.* γ sends each leaf (a leg or a coherence atom) to exactly one leaf. Legs are fixed. Coherence atoms keep their heads and are not removed, because clause (ii) is read at the scheme. An interchanger at a unit, such as I(p_f, 1), is only *joined* to 1 (PR 2343 §4.3), not ≈ 1.
+2. *Nodes are deleted only by units.* A j-whisker node θ ∗ⱼ N disappears exactly when θ[γ] is a unit. Then N's sequence flattens into the parent by (A). 1-cell whiskers u, v that become units disappear in the same way.
+3. *No other changes.*
+   - Neighbouring j-whiskers (θ ∗ⱼ N₁) ∗_{n−1} (θ ∗ⱼ N₂) are not merged by any rule, since there is no (D_j) for j ≥ 1.
+   - A 1-cell whisker that appears inside θ[γ] is pulled out to the block's u or v by whisker associativity (A).
+   - So the in-order leaf sequence is preserved. The tree after γ is the tree after π_γ with labels substituted, where π_γ is the unit collapse of γ (§2 of PR 2373). Which nodes are deleted depends only on π_γ.
+
+*Proof.* The cases are: (U) on a whisker label; (A) on whiskers; (D₀) when a 1-cell label becomes a composite, which pushes it inward and leaves the leaves alone; and clause (ii) at the scheme, which does not depend on σ. No rule deletes or merges leaves. ∎
+
+**What follows for Lemma S.** P(w)[γ] ≈ P(w′)[γ] holds exactly when:
+- (a) the trees after deleting the π_γ-unit nodes have the same shape, which is a condition on π_γ alone; and
+- (b) aligned labels, the arguments of leaves and the whisker labels θ, u, v, are ≈ after γ.
+
+So Lemma S, "identified at γ implies identified at π_γ", holds if (b) passes from γ to π_γ.
+
+**Does this settle (G) away from identity-valued diagrams?** Not yet. It reduces it to one statement:
+
+> **(OA), occurrence alignment.** For w ≈ w′ and any diagram γ, the aligned labels of P(w)[π_γ] and P(w′)[π_γ] are equal in 𝔉. In particular this holds when π_γ = id.
+
+- *With (OA) and (LF),* every aligned label is the left-first linearization of an index subterm, and labels that are equal in 𝔉 are then equal (Proposition C). So (b) holds already at π_γ, and Lemma S holds.
+- At a diagram with no unit values, π_γ = id. Lemma S then makes every (G)-loop a generic instance, and G1 nulls it. **So with (OA), (G) is settled everywhere except at identity-valued diagrams.** There, Proposition S′ with (Red) of PR 2343 §4.3 is the route.
+- *Why (OA) is not automatic.* 𝔉(P(w)) = 𝔉(P(w′)) constrains only the leg leaves. Coherence leaves, interchangers among them, are identities in 𝔉, so their labels are not constrained by the total image. (OA) is the dimension-general form of PR 2343 §4.3 step 2 ("equal reduced lists come from the same occurrences"). That step is tested in index dimension 2 by `tools/cone_value_factor_lists.py`, with no mismatch, and is not proved.
+- *Plan for (OA).* An interchanger leaf I(p_f, X) records that leg p_f moved past the block of X. Under (LF) the moves are made in left-first order, so the sequence of interchanger labels is determined by the leg order and the block structure of the index word. Both are ≈-invariant: leg order by PR 2343 §4.3 step 1, and block structure because (A), (U) and (D₀) keep the cut at which two occurrences meet (spec (C) of §9.2, as that check notes). This is argued, not proved. The enumeration extended to index dimension 3 on (NF′) trees would test it.
+
+| Item | Owner |
+|---|---|
+| (OA) in index dimension ≥ 3, by the plan above or by enumeration | "Verify coherence for homwise Steiner diagrams", who is doing (Red) in dimension ≥ 3; (OA) is its step 2 |
+| A check of Lemma T′ against (NF′) | "Settle what the surface may identify" |

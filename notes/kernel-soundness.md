@@ -1125,3 +1125,34 @@ This replaces §32's DESC item and §32.1's κ_v.
 **(B2) additions (after `reviews/brep-matching-and-nested-gluing-check-2026-12-22.md`, PR 1550).** That check's correction notes for §36.2, the §34.10 follow-up and §34.11 are in place at each section, and their conclusions hold. Two more lines for §33.1's (B2) list:
 - *The heads of (C1)–(C4)* are marked inv by spec §9.3. They re-apply at each vertex as head-mark clauses, and their transition cells are comparison cells of the BREP universal property, in D by the same clause.
 - *The evidence form rel(p; e)* translates componentwise, like `conj` and `can`. Its components are in D by induction, and D is closed under the conjugation it performs.
+
+### 35.7 A smaller marked gluing: marks on cores only [in-house proposal, 2026-12-22]
+
+§35.6 isolates the defect: glued points carry G-paths, and a dependent object y ↦ D(y) does not transport along G-paths. It does transport along D-paths (§35.2). The marked gluing of §35.3 changes the whole ambient to make D-paths the only paths. That needs (a) and (b), which are large. Here is a smaller variant, inside 𝒱, that changes only the **cores**.
+
+**The D-core.** For a closed object X, let P_D X be the realisation in 𝒱 of the sub-CaTT-model of closed terms of X whose positive-dimensional cells are in D. D is closed under the CaTT operations, under (DES) inverses, and under evidence. So P_D X is an ∞-groupoid, with a map π_X : P_D X → (GX)^≃ into the core of GX. π_X is not an equivalence in general: a tower-only g is a path in (GX)^≃ but not in P_D X.
+
+**Core-marked glued objects.** An object is (S, X, s, σ):
+- s : S → GX, as before;
+- σ : S^≃ → P_D X, with π_X σ ≃ s^≃.
+
+A map additionally carries a map of σ-data over the core of the base map; base maps act on P_D by functoriality, since they preserve D. Homs are (1) pulled back along the σ-compatibility. This is again an oriented category: σ-data compose and form a pullback of homs.
+
+**Why it removes §35.6's defect.** An upstairs point u of a glued object now comes with σ(u), a syntactic point up to a **D-path**. A dependent object D(y) is glued as a family over S_A by transport along P_D A, which exists by §35.2. In particular, the relative test of FULL-uni at u is the test at any representative of σ(u), and these all agree. In the checker's example, ⌜g⌝ and ⌜1_p⌝ are not joined in P_D A, so no glued point lies over both, and nothing forces FULL-mark at the wrong syntactic point.
+
+**What has to be checked, by former.** For each former, the relative construction must extend to σ. This amounts to P_D commuting with the former as far as the universal property needs:
+- *Limits.* P_D(lim^M X_i) → lim^M P_D X_i must be an equivalence of ∞-groupoids.
+  - It is essentially surjective because the limit's introduction rule accepts cones whose comparisons are marked inputs, and D-cells are.
+  - It is fully faithful because the universal property at the next level uses the same introduction with D-comparisons.
+- *Free shapes.* P_D⟦Θ⟧ receives the core of Θ. The invertible cells of F(Θ) are coherence terms, inv by (COH-inv).
+- *Full, Sub.* P_D(Full) is the full sub-∞-groupoid of P_D A on points passing the test. This holds by §35.2's transport and FULL-mark.
+- *Tensor.* P_D needs a lax monoidal structure. It holds along D by (SLOT-coh)'s naturality for D-cells (S40, PR 1552), which is exactly what the defect of PR 1500 lacked.
+- *INIT, descent, localisation.* Their relative constructions are maps out of, or fibres over, data that already carry σ. σ for the outputs is built by the same universal property at marked inputs.
+- *Binders.* Route (B)'s spans have transition cells in D, so they are spans in P_D. Theorem R for the core-marked Gl^J is then the same statement with D-paths at the apex.
+- *Final step (§1 of the response).* The hom from the terminal object to (P, ⟦P⟧, e_P, σ_P) is still P, provided σ_P is determined by e_P on cores. That holds if P^≃ → P_D⟦P⟧ is an equivalence onto the image of P's core. Expected, by the free-shape item.
+
+**What this avoids.** No new presentation theorem, (a), and no non-saturated ambient, (b). Everything stays in 𝒱. The cost is one coherence statement per former: P_D commutes with it at marked inputs. If that holds, C5⁺ for Full with point-dependent bodies, the tensor along D, and BREP-β (with route (B)) all follow. The clock rule needs nothing, since 𝒱 stays complete.
+
+**Main risk.** Fully faithfulness of P_D at the limit and tensor rows at every level. That is the same tower question one level up: a D-path between cones gives a D-path between limits, but a P_D-path between limits must come from one between cones. That direction uses the limit's universal property **at marked higher inputs**, which the kernel has (marked higher legs, §3 of the response).
+
+*Status:* proposal, unchecked. Next: write the limits row in full, then Full.

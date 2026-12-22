@@ -1594,7 +1594,9 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 
 ### 39.7 (c′) for (O-pd) and (T-init) [in-house attempt, 2026-12-22]
 
-> **Later, 2026-12-22:** (T-init) is now a lemma (`truncation-of-initial-models.md`, check pending), with `inv` operations X → X only and nested sorts counted as sorts of Δ. Its datum is a term, so (c′) for it follows from the gluing of INIT, DESC, SUB and chapter 8. The Proposition below is an independent argument for the earlier rule, which contains the present one. (O-pd) is unchanged.
+> **Later, 2026-12-22:** (T-init) is now a lemma, Theorem T of `truncation-of-initial-models.md` (PR 1718; its §2 step 3 and §3 step 4 are checked in `reviews/truncation-of-initial-models-check-2026-12-22.md`). It allows `inv` operations X → X only, and counts nested sorts as sorts of Δ. Its datum is a term, so (c′) for it follows from the gluing of INIT, DESC, SUB and chapter 8.
+>
+> The Proposition below is a second, independent argument. It needs only that μ_C, the semantic initial model with its marks, is `grpd_m`, so it is not tied to any list of cases. **Capped sorts inside a free signature are covered.** A capped sort carries ⋆^{≤m}, m ≤ n, so its displayed carrier has the mark by the lemma's induction on triples. μ_C's capped part Q₀ is `trunc m` in C by (O-init), so it is `grpd`, hence coinductively complete. Step 3 then applies to every sort, and step 5 works with marked models (G1). (O-pd) is unchanged.
 
 > **Checked 2026-12-22 (`reviews/kernel-soundness-39-7-check-2026-12-22.md`): correct, with three additions to (T-init).** G1: at `inv` operations S′(V) = S(V), because the source is a finite product. G2: G(μΔ) is a marked model for the displayed parameters because parameters in `inv` sources are contractible; over a base use G(μΔ) ×_{GB} S_B. G3: nested sources go by induction on depth. The semantic input of (O-pd), n-truncation of lax mapping objects, is proved there (§1).
 

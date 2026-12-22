@@ -223,3 +223,20 @@ These decisions follow from Q0.1/Q0.2's principle (align the surface with the ke
 - **F1. The surface elaborator for the settled options:** pattern matching (Q7.2), hole filling by RC and the filler tactics (Q5.1, Q9.4), families by recursion (Q9.3), implicit currying (Q8.3, after F3). It is an untrusted producer beside T₁. T₁ (coherence insertion) is owned by the checker thread (`kernel-checker.md` §6). **Built 2026-12-16** (thread "Build the surface producers", `surface-producers.md`): holes `?` (one head, β on paths, a reversed fill under marks, named heads; 66 of the 66 derivable cells of vignettes 01–12 that can have a type are filled as holes), `match` for lifts with β inserted, `fam` for families over discrete colimits elaborating to DESC₀. Implicit currying was built by the checker thread (K14). Open: families over diagrams with arrows, which wait on DESC there (S73).
 - **F2. K8 in the checker** (2-dimensional limit diagrams, product sources), then re-test Q4.1 and Q4.2. Done 2026-12-16 by the checker thread (`kernel-checker.md` K8, K13); β, η and Λ on cells over 2-dimensional diagrams remain (S73(b)).
 - **F3. Multimaps in the checker**, then re-test Q8.1–Q8.3. Done 2026-12-16 by the checker thread for the slice in `kernel-checker.md` K14. Q8.1–Q8.3 stand. The rest of the judgment (inner-gap cells, the probe pair row, gap marks, n ≥ 1 cuts) stays with S73(c).
+
+## 11. Provenance of the decisions taken before this note
+
+The spec states each decision without its date or author. They are recorded here.
+
+| decision | who and when | note |
+|---|---|---|
+| Kernel and surface kept apart (spec §0.5) | Anthony, project chat, 2026-11-21; walkthrough, 2026-11-22 | Anthony called the separation essential, and endorsed strictness only as an opt-in convenience of the user-facing language, never in the core (S6, S19). The "two of three" mentioned then is the theorem that strictifying all three loses information, not a choice. |
+| Q0.1: A, diagrammatic only | Anthony, 2026-11-22 | |
+| Q0.2: A, objects as in the kernel (also settles Q6.1) | Anthony, 2026-11-22 | |
+| Q1.1: A, distinct names | Anthony, 2026-11-23 | |
+| Q1.2: B, top-dimensional arguments, names as abbreviations | Anthony, 2026-11-23 | |
+| Q1.3: A′, an ordinary context in any order | Anthony, 2026-11-23 | |
+| No mechanism for choosing a class of models (spec §0.1) | Anthony, walkthrough, 2026-11-24 | S32 |
+| Q0.3: automatic insertion, no definitional strictness | Anthony, 2026-12-14 | S19. Offered strictness switches or an inserting elaborator, Anthony chose the elaborator, as an "auto" feature. The kernel was uniform L then, where strict associators and units would have been allowed only where every object is `ord`. Over two-tier L (since 2026-12-16) they would be allowed everywhere (R1.222). The decision stands unless Anthony revisits it in that light. |
+| Two-tier L is the kernel (spec §0.4) | Anthony, 2026-12-16, thread "Switch the kernel to two-tier L" | uniform L does not match the intended model |
+| The kernel checker re-checks producer output (spec §0.5) | Anthony, 2026-12-16, judging point 2 of the external review right | S62, `trust-policy.md` |

@@ -248,22 +248,23 @@ A related datum is excluded without the mark: with fibres ⊤ ⊔ ⊤, E_f = 1 a
 *Transport along lax cells (FIB-tr) (ledger E25; `notes/reviews/invertibility-cores-exactness-r6-response-check-2026-12-22.md`, consequence 2).* R_μ is not a derived term at a partial μ. At an unmarked arrow f, R_μ must give a map E_f : E_x → γ(f)*E_y for every fibration over S. The cocone cell at f is a lax cell γ(x) ⊗ D¹ → S, and (CF-1) lifts only families of arrows that factor through the product γ(x) × ⟦D¹⟧, since maps into the marked cotensor are maps out of W × ⟦D¹⟧. So (CF-1), (CF-hom), (CF-wh) and the other formers give the transport point by point but not as a map over γ(x). The check's decorated structure satisfies all of them and has no such map. The kernel therefore has one primitive operation, transport of a cocartesian fibration along a lax cell of its base, in its most general form: any base X, any parameter object B, any lax cell.
 ```
 (FIB-tr)   (E, p, …) : Fib(X),   c : c₀ ⇒ c₁ a 2-cell between maps B → X (a lax cell, any B)
-           ⟹  tr_c : c₀*E → c₁*E,  a map over B
-(tr-ps)    c pseudo: c = ĉ read through B × ⟦D¹⟧ for some ĉ : B → [⟦D¹⟧, X]^♮
-           ⟹  tr_c ≅ target ∘ ℓ^♮(–, ĉ),  inv         (at B = ⊤: tr_c(e) ≅ the target of the chosen lift of c at e)
-(tr-nat)   h : B′ → B   ⟹  tr_{c ▹ h} ≅ h*tr_c,  inv;        φ : X → X′, E′ : Fib(X′)   ⟹  tr_{φ ∘ c}(E′) ≅ tr_c(φ*E′),  inv
-(tr-comp)  tr_{1_{c₀}} ≅ 1,  and  tr_{c ; c′} ≅ tr_{c′} ∘ tr_c  for composable c, c′,  inv
-(tr-map)   u a k-cell of Fib(X) between (E, p) and (E′, p′), k ≥ 1
-           ⟹  tr_c(u) : tr′_c ∘ c₀*u ⇒ c₁*u ∘ tr_c,  a lax square one level up (for k ≥ 2, its higher form),
-               inv when u is cocartesian
+           ⟹  tr_c : c₀*E → c₁*E,  a map over B,  and
+               λ_c : pr₀ ⇒ pr₁ ∘ tr_c,  a 2-cell between maps c₀*E → E over c ▹ π
+(tr-mark)  the components of λ_c at points are cocartesian
+(tr-lift)  for all s : W → c₀*E and T : W → c₁*E over B:  LIFT (ch. 7 §7.1) for
+               R_{s,T} := (pr₁ ▹ –) ∘ (λ_c ▹ s) :  cells tr_c ∘ s ⇒ T over B  →  2-cells pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s)
+(tr-cc)    the LIFT₀ filler of (tr-lift) at a 2-cell whose components at points are cocartesian is inv
 ```
-tr_c and the cells of (tr-ps), (tr-nat), (tr-comp) and (tr-map) are operation symbols, so they are stable under substitution. Cocartesian means that the components of u preserve cocartesian cells at every level. At B = ⊤ every cell is pseudo, so (tr-ps) says that tr agrees with the chosen lifts at points.
+Here pr₀ : c₀*E → E and pr₁ : c₁*E → E are the pullback projections and π : c₀*E → B. λ_c is the lax lift of c: one cell, whose universal property (tr-lift) is the cocartesian property of its components, stated for families. **No comparison cell is chosen separately.** Every comparison below is a LIFT₀ filler at a candidate lift, and any two fillers over one lift are joined by LIFT₁ (`notes/chosen-cells.md`, form (F)):
+- *(tr-ps), derived.* At a pseudo c = ĉ read through B × ⟦D¹⟧, ℓ^♮(–, ĉ) gives T := target ∘ ℓ^♮(–, ĉ) and a pseudo, hence lax, 2-cell pr₀ ⇒ pr₁ ∘ T with cocartesian components. Its filler tr_c ⇒ T is inv by (tr-cc). At B = ⊤ every cell is pseudo, so tr agrees with the chosen lifts at points.
+- *(tr-nat), derived.* For h : B′ → B, λ_{c ▹ h} is a 2-cell over c from the projection of h*c₀*E. Its filler compares h*tr_c with tr_{c ▹ h} and is inv by (tr-cc). The same holds for base change along φ : X → X′.
+- *(tr-comp), derived.* The identity cell pr₀ ⇒ pr₀ over 1_{c₀}, and the pasting (λ_{c′} ▹ tr_c) ∘ λ_c over c ; c′, have cocartesian components. So their fillers 1 ⇒ … and tr_{c ; c′} ⇒ tr_{c′} ∘ tr_c are inv.
+- *(tr-map), derived.* For a k-cell u of Fib(X) from (E, p) to (E′, p′), apply (tr-lift) for E′ with s := c₀*u, T := c₁*u ∘ tr_c and the cell u ▹ λ_c. At k = 1 the filler is tr′_c ∘ c₀*u ⇒ c₁*u ∘ tr_c. At k ≥ 2, LIFT_{k} gives the (k+1)-cylinder between them with faces at ∂u. It is inv when u is cocartesian, by (tr-cc).
+- *(tr-cell), derived.* Let β be a k-cell of B, k ≥ 1, and e a point. The naturality cell of tr_c at β, whiskered by pr₁ and composed with λ_c, is λ_c's own naturality cell at (β, e), which lies over the mixed cell c(β). The transport in E's level-k hom fibration (CF-hom) is a lift of the same mixed cell, and it has the cartesian property. So CF-hom's lift structure at that point gives the inv comparison.
 
-*Soundness.* Pull E back along c to a fibration over B ⊗ ⟦D¹⟧. B ⊗ ⟦D¹⟧ is the one-arrow lax colimit of 1_B, so by step 2 such a fibration is a triple (E₀, E₁, any map E₀ → E₁ over B), the mixed collage form (§9.0 row G⁺; Gepner–Heine 2608.02592 Cor. 2.3.24). tr_c is the third component. It is the restriction of the straightened functor along c. The clauses follow from the naturality of that equivalence:
-- (tr-nat) in B and in X, since the equivalence commutes with base change;
-- (tr-comp) from DESC at μ = all for the pseudo pushout gluing two cylinders along an end;
-- (tr-ps) because a pseudo cell gives a triple whose map preserves cocartesian cells, and that map is the ℓ^♮ transport;
-- (tr-map) because a map of fibrations over B ⊗ ⟦D¹⟧ restricts to a lax square of triples, pseudo exactly when the map is cocartesian.
+Here *cocartesian* for u means that its components preserve cocartesian cells at every level. tr_c, λ_c and the fillers are operation symbols, so they are stable under substitution.
+
+*Soundness.* Pull E back along c to a fibration over B ⊗ ⟦D¹⟧. B ⊗ ⟦D¹⟧ is the one-arrow lax colimit of 1_B, so by step 2 such a fibration is a triple (E₀, E₁, any map E₀ → E₁ over B), the mixed collage form (§9.0 row G⁺; Gepner–Heine 2608.02592 Cor. 2.3.24). tr_c is the third component, and λ_c is the canonical lax cell of the collage from E₀ to E₁ over the cylinder, whose components are cocartesian. (tr-lift) says that 2-cells over c out of W through E are, up to equivalence, cells over B into c₁*E after tr_c. That is the universal property of the collage, given pointwise by the cocartesian property of λ_c's components and at cells of W by the hom fibrations' cartesian property. (tr-cc) holds because a filler between two cocartesian lifts is pointwise invertible. *Status:* citation level for tr_c and λ_c. The statement of (tr-lift) for families over B ⊗ ⟦D¹⟧ is argued, and its independent check is ledger E25.
 
 **R_μ, defined.** R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs:
 - E_x := ι_x*E at an object variable x;

@@ -29,6 +29,7 @@ postulate
 {-# FOREIGN GHC import qualified System.IO #-}
 {-# COMPILE GHC putStrLn = \s -> T.hPutStrLn System.IO.stderr s #-}
 {-# COMPILE GHC _>>_ = (>>) #-}
+infixr 0 _>>_
 
 b2s : List Bool → String
 b2s []          = ""

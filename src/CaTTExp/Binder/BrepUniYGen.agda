@@ -62,6 +62,7 @@ open Signature 𝕊
 open import CaTTExp.Binder.Typing 𝕊 using (cattSide)
 open import CaTTExp.Binder.HeadMark 𝕊 cattSide cohInv? using (headMark)
 import CaTTExp.Binder.CheckWith 𝕊 cattSide headMark as H
+open import CaTTExp.Binder.TyRead 𝕊 cattSide headMark using (tyRead)
 open import CaTTExp.Binder.BrepInit NK (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) (λ _ → true) coneShape
   CF _==CF_ ==CF-sound old
   (λ Tel σ → bnd (cell pTri bwd pt) 0 Tel σ) (λ Tel → bnd (law lawL pEta pt) 0 Tel ⟨⟩)
@@ -74,8 +75,16 @@ open import CaTTExp.Naturality.Raw using (◇; _◂_)
 open CohConstruction NK (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) (λ _ → true) coneShape
   using (comp; c1; aLR; aRL; tag; lamOf) renaming (vc to vcC; rw to rwC; lw to lwC)
 
+-- The checker's type of a term (diagnostics only: `ok3′`).
+tyC : Ctx → Tm → Maybe Ty
+tyC Γ′ t = H.infer Γ′ t >>= λ r → just (fst r)
+
+-- The type a term has *if* it types, read off its head by the typing
+-- rule (CaTTExp.Binder.TyRead; `tyRead-sound`), without checking. The
+-- construction reads boundaries through this, so it does not run the
+-- checker (ledger S52 (b4), uni_y item (iii)).
 tyH : Ctx → Tm → Maybe Ty
-tyH Γ′ t = H.infer Γ′ t >>= λ r → just (fst r)
+tyH = tyRead
 
 v : Nat → Tm
 v = var
@@ -220,7 +229,7 @@ lc : Ctx → Sub → O2 → O2 → C3
 lc Q τ l r = c3 (coh Q (arr (ty2 l) (tm l) (tm r)) τ) (tm l [ τ ]tm) (tm r [ τ ]tm) (s l [ τ ]tm) (t l [ τ ]tm)
 
 ok3′ : Ctx → Tm → Tm → C3 → Bool     -- Φ types, at exactly its recorded type
-ok3′ Γ′ xx yy Φ = maybe′ (λ A → A ==Ty P3.ty3 xx yy Φ) false (tyH Γ′ (P3.ct Φ))
+ok3′ Γ′ xx yy Φ = maybe′ (λ A → A ==Ty P3.ty3 xx yy Φ) false (tyC Γ′ (P3.ct Φ))
 
 ------------------------------------------------------------------------
 -- Atoms at y.

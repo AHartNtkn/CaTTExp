@@ -2958,6 +2958,8 @@ impl Checker {
                         let mut ok = true;
                         // the operations marked inv, and whether each is X -> X
                         let (mut invs, mut unary) = (0, true);
+                        // the marks every parameter has: greatest grpd level, least linv
+                        let (mut pgrpd, mut plinv) = (0u32, u32::MAX);
                         let gens = self.brep_gens[&b].clone();
                         for e in es.iter().skip(1) {
                             match self.st.tyv(e.ty) {
@@ -2979,10 +2981,13 @@ impl Checker {
                                             continue;
                                         }
                                         if !self.st.mentions_var(p, &gens) {
-                                            match self.obj_marks(p)?.trunc {
+                                            let pm = self.obj_marks(p)?.close_obj();
+                                            match pm.trunc {
                                                 Some(k) => n = n.max(k),
                                                 None => ok = false,
                                             }
+                                            pgrpd = pgrpd.max(pm.grpd.unwrap_or(u32::MAX));
+                                            plinv = plinv.min(pm.linv.unwrap_or(0));
                                             continue;
                                         }
                                         match self.st.tmd(p).clone() {
@@ -3005,7 +3010,12 @@ impl Checker {
                         }
                         // (T-init) at n >= 1 is false for two inv operations of which one
                         // has several inputs (notes/t-init-inv-operations.md)
-                        if ok && (n == 0 || invs <= 1 || unary) {
+                        // A mark on X that the parameters lack makes μ a localisation, which
+                        // need not be trunc n (ibid. §5): the classifying space of a category
+                        let xm = es[0].marks.obj_part().close_obj();
+                        let free = xm.grpd.map_or(true, |k| k as i64 > n as i64 || pgrpd <= k)
+                            && xm.linv.map_or(true, |p| n == 0 || plinv >= p);
+                        if ok && (n == 0 || invs <= 1 || unary) && free {
                             let tm = Marks { trunc: Some(n), ..Marks::default() };
                             m = join_obj(m, tm);
                         }

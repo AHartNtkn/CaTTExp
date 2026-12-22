@@ -287,7 +287,8 @@ Two rules about it are primitive. Each gives a filler u₀ → v₀, and makes t
 ```
 (T-init)   n ≥ 0;  every operation of Δ has target X and a source built from coproducts, finite products, parameters with trunc n, and nested μΔ′
            under the same condition;  no cell variables except those of bi-invertibility data and of X's own marks;
-           if n ≥ 1, at most one operation is marked inv, or all those marked inv have source X   ⟹  trinit_Δ,  μΔ trunc n
+           if n ≥ 1, at most one operation is marked inv, or all those marked inv have source X;
+           if X carries grpd_k with k ≤ n, or linv_p, so does every parameter   ⟹  trinit_Δ,  μΔ trunc n
 (O-pd)     Γ a pasting context of dimension n                                                                       ⟹  trpd_Γ,   ⟦Γ⟧ trunc n
 ```
 (T-fill), (T-inv), (T-ctr), (TRUNC-intro), the truncation ‖A‖_n := μ(X : ⋆^{≤n}, A → X), and closure under limits, homs, residuals and coproducts (n ≥ 0) are derived.
@@ -296,7 +297,7 @@ Two rules about it are primitive. Each gives a filler u₀ → v₀, and makes t
 
 - **From BREP:** limits, weighted limits, elements, homs, commas and cotensors (ch. 6); colimits, free objects, inductive and higher inductive objects, localisations and truncations (chs. 6, 7, 9); ⊗ and the closures (ch. 8); function sets A\ᵐB (ch. 9 §9.6).
 - **From DESC:** disjoint and universal coproducts, effective quotients, and families defined by gluing (ch. 9 §9.2–9.5).
-- **The directed universal property of μΔ.** Cells rec_N ⇒ h into a marked-lax morphism h (INIT-lax), and lax k-cells between model morphisms, are derived when Δ satisfies (PW): each operation whose source mentions X has a right-strong source and target (X, X-free, ×, F ⊗ X, pseudo limits, colimits; X, ⊤, pseudo limits), or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects), or has only sorts marked `grpd_1`, or is an entry that an object mark unfolds to (ch. 9 §9.3; repaired 2026-12-22, S82 D2).
+- **The directed universal property of μΔ.** Cells rec_N ⇒ h into a marked-lax morphism h (INIT-lax), and lax k-cells between model morphisms, are derived when Δ satisfies (PW): each operation whose source mentions X has a right-strong source and target (X, X-free, ×, F ⊗ X, pseudo limits, colimits; X, ⊤, pseudo limits), or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects), or has only sorts marked `grpd_1`, or is an entry that `grpd_k` or `trunc n` on a sort unfolds to (ch. 9 §9.3; repaired 2026-12-22, S82 D2).
 - **As algorithms that produce kernel terms:** Gray tensors of contexts, cylinders, cones and transfor shapes (ch. 5), lax functors as substitutions into A^lax (ch. 9 §9.8), and the filler tactics (ch. 9 §9.9).
 
 The kernel checker is the trusted base. It includes the fast test `⊢hpol`, which changes how a base is presented but not what is accepted (ch. 4 §4.4). Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.

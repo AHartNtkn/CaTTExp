@@ -21,7 +21,7 @@
 6. **SUB is not needed for the groupoid core either** (§8). (MIX-refl) and (MIX-iso) follow from rules already in the spec, at evidence, without (EQ-pt).
 7. **The adjoint (EXP)** is sound and independent in purpose. It is not needed for the cores. Its real use is mapping objects over an arbitrary groupoid base, (J1) (§6).
 
-**Recommendation.** (EQ-pt) has passed its check. Take it in place of (FULL-mark) at maps, narrow SUB as planned (`groupoid-core.md` §§1.24–1.27), move `grpd_k` to its cotensor datum, and then drop SUB's k-cores. r6 then asks whether (EQ-pt) is derivable, which is a question about redundancy and blocks nothing.
+**Recommendation.** (EQ-pt) has passed its check. Take it in place of (FULL-mark) at maps, narrow SUB as planned (`groupoid-core.md` §§1.24–1.27), move `grpd_k` to its cotensor datum, and then drop SUB's k-cores. r6 then asks whether (EQ-pt) is derivable, which is a question about redundancy and blocks nothing. It is open; `eq-pt-derivability.md` shows that the missing part is exactly (CF-1) for v (unchecked).
 
 ## 1. Notation
 
@@ -49,6 +49,8 @@ This uses that the two sides are functors and that straightening is an equivalen
 **Cells.** A k-cell between maps Z → A over I is a map Z ⊗ Dᵏ → A over I, so it is the case of maps for the object Z ⊗ Dᵏ → Z → I. Its fibre over ε is Z_ε ⊗ Dᵏ: {ε} → I is a fibration, so base change preserves colimits, and at globes this is a count of basis cells. The crossing arrows H_{Z ⊗ Dᵏ} contain the lax naturality cells. So lax cells need no separate argument. *Not claimed:* that these triples are the same as cells H_Z ⊗ Dᵏ → H_A. An arrow of H_A is a lax square, so this is plausible, but it needs a side condition that I have not worked out. The rule does not need it.
 
 **The coinductive model.** It is a full reflective subcategory of the ambient, closed under limits, and it contains I. So Z₀, Z₁, H_Z and the maps between them are the same in both, and (COLL) restricts. For cells one also needs (L(Z ⊗ Dᵏ))_ε = L(Z_ε ⊗ Dᵏ), with L the completion. X → LX is ∞-surjective, ∞-surjective maps are stable under pullback, (LX)_ε is complete, and L inverts ∞-surjective maps (Ozornova–Rovelli–Walde, arXiv:2603.11005, Lemma 5.28 to Corollary 5.31, as read in the r6 response check §5).
+
+**A second route** (argument level, one lemma pending). `conjectures/outbox/invertibility-cores-exactness-r6-collage.md` reaches (COLL) in the coinductive ambient without two-variable straightening: free bimodules, whose crossing object is a double comma, and then the bar resolution. Its check (`reviews/cores-r6-partial-answer-check-2026-12-22.md`, C1–C2) finds the route right in outline. Still to be proved is that the fibred homs of a double comma are again double commas, which carries preservation to the higher levels. Until then it is not an independent proof in every dimension, and the case of cells marked "not claimed" above stays unclaimed.
 
 ## 3. (COLL) as a kernel rule
 

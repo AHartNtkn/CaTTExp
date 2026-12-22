@@ -8,7 +8,7 @@
 2. **The quotients in the reduction are not of that kind.** A collapse of index cells collapses the whole prism over them, so the shape is the cylinder over R/π. If R/π is pasting, the unmarked cylinder meets the hypotheses of Theorem HSS, by the existing check.
 3. **For the marked transversals there is a stronger statement, over every finite index** (Theorem P, §3): the hom of the marked cylinder from (x, 0) to (y, 1) is the hom from x to y of the index itself. It needs no pasting scheme, no unifier and no acyclicity. Over a pasting index it gives (HSS^μ).
 4. **So the unifier route is not needed for Desc^μ.** Setting every transversal to an identity moves each mixed loop to a loop of word conversions in the index, which follow-up §3.1 makes null (§4). This covers chains of steps, non-pasting quotients and the scalar case, so it replaces (Cut) and items 1–4 of PR 2315 §5.
-5. **It rests on four things that are not yet settled** (§5). The main one is (T): the datum E_v is a map out of a pullback, and the argument is about cells of a cylinder. At index dimension 1 the two agree and (T) is empty.
+5. **It rests on four things that are not yet settled** (§5). The main one is (T): the datum E_v is a map out of a pullback, and the argument is about cells of a cylinder. At index dimension 1 the two agree. In higher dimension (T) holds in the models (§5.1), but the theorem needs a cell in the kernel. §5.2 gives a route to that cell.
 
 ## 1. Arbitrary quotients fail
 
@@ -56,7 +56,7 @@ No step uses acyclic endpoints, loop-freeness, atom tables or variable boundarie
 - Every word outside the A_i has exactly one letter θ ⊗ e, so it is inverted. Inverting those cells turns each C_i into T, and the chain contracts to νT.
 - **νT is a polygraph on a strong Steiner complex, so its invertible cells are identities.** So any two parallel invertible comparisons in this hom are joined, in every dimension.
 
-> **Corollary (HSS^μ).** For pasting R′ and any μ, two parallel pure comparisons between values of Shape(R′) are joined, in every dimension. *Proof.* They live in the shape without the κ-marks, where the hom is νT for the transversal parts and the hom of R′ for the parts at end 0. Then weaken (§2).
+> **Corollary (HSS^μ).** For pasting R′ and any μ, two parallel comparisons between values of Shape(R′) that use no destructor of a κ_v are joined, in every dimension. Inverses of the transversals are allowed. (The restriction on κ_v is needed: with destructors of two parallel marked cells, scalars appear, `shape-unifier-reduction-second-reading-2026-12-22.md` §4.) *Proof.* They live in the shape without the κ-marks, where the hom is νT for the transversal parts and the hom of R′ for the parts at end 0. Then weaken (§2).
 
 ## 4. (G) for the cylinder shape, over every index
 
@@ -80,14 +80,31 @@ Let λ be a mixed loop: out along the shape's actions p_κ for a chain of index 
 
 | | Statement | Status |
 |---|---|---|
-| (T) | *Transposition.* The spec's datum is E_v : B_v ×_{γ(x)} E_x → E_y, and the cylinder's transversal is E_v precomposed with c_v : E_x ⊗ Dᵈ⁻¹ → B_v ×_{γ(x)} E_x. Joins in the cylinder form give joins in the pullback form if c_v is an epimorphism, for example if it is the localisation at the cells e ⊗ t with e vertical | empty at d = 1. At γ(x) = ⊤ it is C1′ (`no-go-reexamined.md` §1). **Open in general** |
+| (T) | *Transposition.* The spec's datum is E_v : B_v ×_{γ(x)} E_x → E_y, and the cylinder's transversal is E_v precomposed with c_v : E_x ⊗ Dᵈ⁻¹ → B_v ×_{γ(x)} E_x. Joins in the cylinder form give joins in the pullback form if c_v is an epimorphism, for example if it is the localisation at the cells e ⊗ t with e vertical | empty at d = 1. **Argued in the models, for every d** (§5.1). In the kernel: open, with a route that avoids it (§5.2) |
 | (E) | Raw L-algebras, as categories enriched by the lifted multitensor E′, have the homotopy theory of enriched ∞-categories, so that cell attachments and the pullback formula for homs in §3 step 2 are the derived ones | expected from (3.1) and D6 of the round-5 answer with Gepner–Haugseng and Haugseng; not written. The direct proof in §3 does not use it, but it covers only pasting indices |
 | (F) | Lemma F, in particular that conversion keeps the list of factors in every dimension, inside whiskers too | argued above |
 | (C) | The chosen terms Π consist of Φ's, interchangers of a p or Φ, and cells ≈ 1. The usual choice does. An arbitrary admissible Π might contain an interchanger of two cells of Γ and its inverse as separate factors | convention to state in spec §9.2 |
 
 Conversions under a former inside the shape (kind (b)) are step 4 of the note, as before. Changes of the presentation of the index (kind (a)) are also as before.
 
-**A general question for outside researchers, if (T) or (E) resists.** *Let E be a category enriched in (∞, ω)-categories with the Gray tensor, presented by finitely many cells. Is the free such category on two copies of E and a transformation between them, invertible on all cells of positive dimension, equivalent to E × [1]? And for a cocartesian fibration E → X of (∞, ω)-categories, is E ⊗ T → (X ⊗ T) ×_X E the localisation at the tensors of vertical cells of E with cells of T, for every T?* I would not send it yet, because (E) and (T) have not had an in-house attempt.
+**A general question for outside researchers, if (E) resists.** *Let E be a category enriched in (∞, ω)-categories with the Gray tensor, presented by finitely many cells. Is the free such category on two copies of E and a transformation between them, invertible on all cells of positive dimension, equivalent to E × [1]?* I would not send it yet: the route of §5.2 has not been tried, and it would make the question unnecessary.
+
+### 5.1 (T) holds in the models [argued]
+
+> **Proposition T.** Let p : E → X be a cocartesian fibration and T := Dᵐ. Then c : E ⊗ T → Q := (X ⊗ T) ×_X E is the localisation at the cells e ⊗ t with e vertical, e and t of positive dimension.
+
+*Proof.* Every such e ⊗ t becomes invertible in Q, since e ⊗ t lies over a degenerate cell of X ⊗ T.
+1. *Products.* Let E = A × Y → Y, any A and Y. By C1′, A × Y is A ⊗ Y with the mixed cells inverted, and – ⊗ T preserves localisations. So (A × Y) ⊗ T is A ⊗ Y ⊗ T with the cells a ⊗ y ⊗ t, t of any dimension, inverted. Inverting the a ⊗ t as well inverts all mixed cells between A and Y ⊗ T. By C1′ again, the result is A × (Y ⊗ T) = Q.
+2. *Reduction to X = Dⁿ.* X is a colimit of globes. Pullback along a cocartesian fibration preserves colimits of the base (DESC-univ), and – ⊗ T preserves colimits. So both sides are colimits of their restrictions to the globes, and localisations are closed under colimits.
+3. *X = Dⁿ, n ≥ 1.* Put B := Dⁿ⁻¹ and G := B ⊗ I, so that Dⁿ is G with its ends collapsed. As in 2, both sides are colimits of the parts over G, over the two ends B, and over the two poles. Over a pole or an end, E is a product, so 1 applies. Over G, E is the collage of an action B × E₀ → B × E₁, that is, the pushout of G × E₀ and B × E₁ along B × E₀. This is the one-arrow clause, on which DESC's soundness already rests. All three pieces are products over G or over its end 1, which is a cosieve, so 1 applies to each. ∎
+
+So c is an epimorphism, and in the models joins pass from the cylinder form to the pullback form. **This is a statement about models.** The theorem of §11 asks for a cell in the kernel, and Proposition T does not give one, because a generic γ(x) is not a colimit of globes there.
+
+### 5.2 A route to the kernel that uses neither (T) nor (E) [plan]
+
+For §4 only one direction of Theorem P is needed: *λ is joined to r(λ) whiskered with p_x*. That is naturality of λ along a cylinder h from the shape's data to the data (γ, 1), with component p_x at E_x and Φ_v at E_v. It can be asked directly in the pullback form, since B_v ×_{γ(x)} – acts on maps over γ(x) by limit functoriality.
+- What has to be built is the component of h at each Φ_v. In the pullback form it compares 2-cells between maps out of B_v ×_{γ(x)} E_x, in every index dimension.
+- When ∂v is a nested composite, the components at its faces are computed and not chosen. This is the problem that `looped-index-gluing-k-mark-2026-12-22.md` §4, Proposition 3 solves for cones, by induction on the index: two parallel candidates differ by a loop at a smaller index, and r sends that loop to a trivial one. I expect the same induction to work here. It is not written out.
 
 ## 6. Machine check
 
@@ -103,6 +120,7 @@ It also produces the table of §1. It does not check localisations, Theorem P fo
 
 | Item | Owner |
 |---|---|
-| (T) at d ≥ 2, and (E) | this thread |
+| The cylinder h of §5.2 in the kernel, or else (E) and a kernel form of (T) | this thread |
+| A reading of Proposition T (§5.1) | the coordinator to assign, with §§3–4 |
 | A reading of §§3–4 by someone else, Lemma F first | the coordinator to assign |
 | (C) in spec §9.2, and the text of §11 step 7 | "Settle what the surface may identify" |

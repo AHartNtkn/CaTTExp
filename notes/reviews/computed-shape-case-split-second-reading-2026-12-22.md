@@ -7,6 +7,8 @@
 - the owner's "second attempt" in `conservativity-reduction.md` §11, step 7 (ind for compatible steps, and the most general unifier for the others);
 - for comparison: §9 there (Proposition G1, (K-mark), Tr_n, and the Desc^∅ sketch), follow-up §§3.1, 3.3 and 5.1–5.3 (`conjectures/answered/semistrict-surface-heads-r6-followup-2026-12-22.md`), spec §5.4 (Cone and Cocone), and spec §9.2 (Desc^μ, R_μ, DESC₀).*
 
+> **Checked 2026-12-22** (`desc-cocone-route-check-2026-12-22.md`): right for generic γ. (TR-coh) is an instance of (tr-lift), and (T-choice) is not needed. Gap in §4 step 4, and in §1: G1 is proved for the generic diagram, and its contractibility is false at a general γ.
+
 ## Verdict
 
 1. **The reduction is right for Cone and Tr_n, but it adds nothing there.** G1 with (K-mark) already settles both, over every finite unmarked index (§1).
@@ -42,6 +44,8 @@ But G1 already joins every invertible loop at a cone value over every finite unm
 **(D1) Desc shapes over pasting R are not pure.** The final step of the reduction uses one of two things: follow-up §3.1 (contractible pure decorated comparisons) or HSS for Shape(R) (Steiner, with V_∞ → 𝔉 an equivalence).
 - Over a pasting R, Desc^μ(R; γ) is not a Gray cylinder of a pure context. Its entries are maps out of the pullbacks B_v ×_{γ(x)} E_x. From dimension 3 on, each boundary datum E_{∂v} uses one boundary cell and **the inverse of another**: E_α and E_β are glued along their common boundary through E_α|∂ ≅ E_{∂α} = E_{∂β} ≅ E_β|∂.
 - So the shape values contain (DES) inverses and formers even at μ = ∅. "Shape over a pasting R is … a Gray cylinder (Desc^μ). Both are Steiner" is not true of this context. The HSS inputs that were checked (`hss-pasting-inputs-check`) are for Cone, Tr_n and Q ⊗ D¹, not for this one. That check says so itself.
+
+> **Amended 2026-12-22** (`shape-unifier-reduction-second-reading-2026-12-22.md` §2): the (D₀) example below never collapses. Interchanger heads persist under substitution, since clause (ii) is read at the coherence's own scheme. So test 2 of §5 is answered: no. The conclusion of (D2), that R/π need not be pasting, still holds, by the example in `shape-unifier-reduction-check-2026-12-22.md` §3.
 
 **(D2) R/π need not be pasting.** The claim "R/π is again pasting when π sends the moved cells to unit words" covers only those unifiers.
 - Take (D₀) in dimension 2: R = (f : x → y; α : g ⇒ g′, β : g′ ⇒ g″ from y to z). The two values differ in the order of p_α and the interchanger of p_f with β.

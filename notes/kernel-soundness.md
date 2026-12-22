@@ -119,3 +119,8 @@ C5⁺: for every pasting context Θ, every cell of ⟦Θ⟧ in the whole kernel 
 - BREP's comparison cells (β, η, cone): universal, so contractible.
 - **Sealed definitions:** no choice, interpreted by their body.
 So every current head has contractible fillers. *Owed:* the same check for chapter 8's corollas (S40).
+
+## 7. Confirmations from the BREP syntax thread (2026-12-22)
+
+- **No recursion through BREP at a higher rank in (C1)–(C4).** In `Binder/BrepCoh`, (C1)–(C3) are cells whose arguments are already-formed terms (W, c, g, h, σ, τ and their morphisms), and whose types use only Λ, β, η and the cone at the same Δ and Φ, plus coherences. No ⊗ occurs. (C4) is not encoded. It is the same clauses with W ⊗ Dᵏ in place of W (`binder-representability.md` §B.1 step 5), where W lies over Γ alone and Δ and Φ are unchanged. So §3's dependency order holds.
+- **The source forms.** These are sorts X_i, Δ-free types, and (through the SrcO oracle, S77) limits, lists and cotensors or residuals built from sorts. Every one is covariant by construction, and no accessibility rank is fixed. Each of these source forms is accessible in 𝒱: finite limits, cotensors by fixed objects, and lists, which are a countable coproduct of finite products. So §2.2 (ii) holds for the encoded source class, with every source ℵ₁-accessible.

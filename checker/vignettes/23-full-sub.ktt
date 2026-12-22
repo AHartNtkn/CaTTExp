@@ -81,8 +81,10 @@ check "core η" (W : *) (A : *)^{grpd 1} (f : W -> Core(A))
   : uni(Core(A); comp(f, iota(Core(A)))) -> f := etaf(Core(A); f)
 check "core η, reversed" (W : *) (A : *)^{grpd 1} (f : W -> Core(A))
   : f -> uni(Core(A); comp(f, iota(Core(A)))) := etafinv(Core(A); f)
-fail "a level profile with a tail is not in this slice" (A : *)
+check "a level profile with a tail is formed (S78(a1′))" (A : *)
   : Sub{ A ; ^inv ; tail } -> A := iota(Sub{ A ; ^inv ; tail })
+fail "⟨–⟩ into a level profile with a tail is not in this slice" (W : *) (A : *)^{grpd 1} (h : W -> A)
+  : W -> Sub{ A ; ^inv ; tail } := uni(Sub{ A ; ^inv ; tail }; h)
 
 -- (FULL-mark) at object marks (review of PR 1056, N1): the fibre of p over a
 -- point through ι is a groupoid, joined with what (T-lim) derives

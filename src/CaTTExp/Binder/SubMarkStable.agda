@@ -197,7 +197,7 @@ module SubMarkStableGen (K B : Set)
     isIotaS-[] (coh _ _ _) ()
     isIotaS-[] (bnd _ _ _ (_ ,ₛ _)) ()
 
-    open CLw.Subterms.EndsIn σ lσ isIotaS baseσ isIotaS-[] (λ _ _ _ → refl) using (stepV)
+    open CLw.Subterms.EndsIn σ lσ isIotaS baseσ isIotaS-[] (λ _ _ _ → refl) (λ _ → refl) using (stepV)
 
     mapT-++ : ∀ xs ys → mapT (xs ++ ys) ≡ mapT xs ++ mapT ys
     mapT-++ []       ys = refl

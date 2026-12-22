@@ -272,7 +272,7 @@ All cells are `inv`. Turning this into an adjoint equivalence is a CaTT/(DES) co
 
 Spec §9.3 (**Marks**) reads `grpd_k` on a sort X over B, and on a unary operation p : S → T, relative to the base: a cell u of X of level ≥ k is `inv` as soon as u ▹ p is (semantically: p is right orthogonal to Dᵐ → Dᵐ⁻¹ for all m ≥ k, `notes/reviews/semistrict-surface-r4-check-2026-12-22.md` §2). Call this reading **(R)**. The absolute datum of §1 is wrong there (it makes B's cells invertible when B is a retract of X, same review §1, case 1). The core-relative candidate below is weaker. A lax cotensor square gives (R) exactly.
 
-**Finite datum for (R).** Write CⱼY = [Dʲ, Y] for the lax cotensor and d_Y : Cₖ₋₁Y → CₖY for precomposition by σ_k. Put P = CₖX ×_{CₖB} Cₖ₋₁B and c = ⟨d_X, Cₖ₋₁p⟩ : Cₖ₋₁X → P. Ask for s : P → Cₖ₋₁X and an invertible ε : c ∘ s ⇒ 1_P. Restricting the first projection to a face already gives a left inverse to c. Thus the space of pairs is contractible when c is an equivalence and empty otherwise. By [the outbox analysis](conjectures/outbox/relative-groupoid-datum-analysis-2026-12-22.md) §2, c is an equivalence iff p is right orthogonal to W ⊗ σ_k for every W, equivalently to σ_j for every j ≥ k.
+**Finite datum for (R).** Write CⱼY = [Dʲ, Y] for the lax cotensor and d_Y : Cₖ₋₁Y → CₖY for precomposition by σ_k. Put P = CₖX ×_{CₖB} Cₖ₋₁B and c = ⟨d_X, Cₖ₋₁p⟩ : Cₖ₋₁X → P. Ask for s : P → Cₖ₋₁X and an invertible ε : c ∘ s ⇒ 1_P. Restricting the first projection to a face already gives a left inverse to c. Thus the space of pairs is contractible when c is an equivalence and empty otherwise. By [the outbox analysis](conjectures/answered/relative-groupoid-datum-analysis-2026-12-22.md) §2, c is an equivalence iff p is right orthogonal to W ⊗ σ_k for every W, equivalently to σ_j for every j ≥ k.
 
 **The core-relative datum.** For p : X → B (or p : S → T with S, T `lim`), let X^{≃k/p} := X ×_B B^{≃k} be the pseudo pullback, with π₁, π₂ and ϖ : p ∘ π₁ ≅ ι_B ∘ π₂ (inv), and
 
@@ -298,9 +298,9 @@ read coinductively, holds iff p is k-conservative: unfolding m times gives L_k o
 
 *Status.* The spec keeps (R) as a primitive read (a BREP-mark on based sorts and on operations). The finite datum awaits independent review. The BREP side over a base remains open with this thread. The Agda kernel reads (R) directly. `linv_p` over a base is not treated.
 
-### 7.1.4 The cotensor datum (researcher answer, 2026-12-22) and what adopting it means [analysis; answer under independent check]
+### 7.1.4 The cotensor datum (researcher answer, 2026-12-22) and what adopting it means [analysis; answer checked and filed]
 
-The outbox question (`conjectures/outbox/relative-groupoid-datum.md`) is answered yes for every k (`conjectures/outbox/relative-groupoid-datum-analysis-2026-12-22.md`; independent check by "Check the DJ over L derivation" in progress). With C_jY := [Dʲ, Y] (lax cotensor) and d_Y := C(σ_k, Y) : C_{k−1}Y → C_kY:
+The outbox question (`conjectures/answered/relative-groupoid-datum-prompt-2026-12-22.md`) is answered yes for every k (`conjectures/answered/relative-groupoid-datum-analysis-2026-12-22.md`; independently checked by "Check the DJ over L derivation", correct with two wording fixes, `reviews/relative-groupoid-datum-response-2026-12-22.md`; filed). With C_jY := [Dʲ, Y] (lax cotensor) and d_Y := C(σ_k, Y) : C_{k−1}Y → C_kY:
 
 ```
 P_p  :=  C_kX ×_{C_kB} C_{k−1}B          c_p := ⟨d_X, C_{k−1}p⟩ : C_{k−1}X → P_p
@@ -321,7 +321,7 @@ The datum exists iff c_p is an equivalence iff W ⊗ σ_k ⊥ p for all W iff σ
 - *Sub:* if (OBJ-k) at levels > k is derived from the cotensor datum (§3 route (i)), SUB is no longer load-bearing for marks (§6's "SUB becomes load-bearing" is withdrawn); otherwise keep §1's Sub datum for the absolute mark and use the cotensor datum only over a base.
 - *Agda kernel:* `okBased` with `mgrpd` reads the relative mark directly; it would become the entries (an (OP) and a `inv` (CELL) into a pseudo pullback of lax cotensors) with the use rule at level k derived. *Native checker:* no based sorts; nothing to remove, the absolute `*^{grpd k}` shortcut is unchanged.
 
-*Status.* Analysis only. Adoption waits for the independent check of the answer. Owner: this thread (ledger S78(a3″)).
+*Status.* The answer is checked. Adoption into the spec waits on item 3, the syntactic use rule above level k: the check names the route, the suspension pushout (Campion Lemma 3.8) as a BREP colimit inside the kernel, i.e. route (i) without the probe collapse. Owner: this thread (ledger S78(a3″)).
 
 ### 7.2 Option B: keep `grpd` as a BREP-mark on carriers
 

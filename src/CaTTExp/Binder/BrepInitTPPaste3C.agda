@@ -268,6 +268,7 @@ module _ {σ n ls x y} (L : Look σ n ls x y) where
 
 open import CaTTExp.Binder.PureEmbed (cohSig b shape) side mark using (SidePure)
 open import CaTTExp.Binder.BrepInitTPCoh b shape side mark using (cohP; fromJust)
+open import CaTTExp.Binder.BrepInitTPAuto b shape side mark using (autoB; coh-auto)
 open import CaTTExp.Binder.BrepInitTPPaste3 b shape side mark using (Tree; EvOK; ev-ok; C3OK)
 open P3 using (C3; c3; ct; cs; cu; h0; h1; ty3; cstep)
 
@@ -313,20 +314,20 @@ private
 -- refl at any concrete n, e₁, e₂), with the pure checker's evidence.
 module _ (sp : SidePure) {Γ : Ctx} {x y : Tm} (dx : Γ ⊢tm x ∶ ⋆) (dy : Γ ⊢tm y ∶ ⋆) where
 
-  cstep-ok : ∀ {l ls h e₁ e₂} (Q : P.Ctx) (A : P.Ty) (t u : P.Tm) →
-             (p : T (is-just (P.checkPs Q))) (w : T (is-just (P.checkCtx Q))) →
-             (a : T (is-just (P.checkTy Q (fromJust (P.checkCtx Q) w) (P.arr A t u)))) →
-             T (P.cattSide Q A t u) →
-             embCtx Q ≡ Qn (lenL (l ∷ ls)) →
-             embTy (P.arr A t u) ≡
-               arr (arr (arr ⋆ (var 0) (var 1)) (var 2) (var (gIx (lenL (l ∷ ls)))))
-                   (trm (ev (var 0) (var 1) (varLeaves (lenL (l ∷ ls))) e₁))
-                   (trm (ev (var 0) (var 1) (varLeaves (lenL (l ∷ ls))) e₂)) →
+  -- The statement of the step over the variable chain of length n.
+  stmt : Nat → E → E → Ty
+  stmt n e₁ e₂ = arr (arr (arr ⋆ (var 0) (var 1)) (var 2) (var (gIx n)))
+                     (trm (ev (var 0) (var 1) (varLeaves n) e₁)) (trm (ev (var 0) (var 1) (varLeaves n) e₂))
+
+  -- The step is typed once its coherence is typed at every σ into Qn n.
+  cstep-okW : ∀ {l ls h e₁ e₂} →
+             (∀ {σ} → Γ ⊢sub σ ∶ Qn (lenL (l ∷ ls)) →
+                Γ ⊢tm coh (Qn (lenL (l ∷ ls))) (stmt (lenL (l ∷ ls)) e₁ e₂) σ ∶ stmt (lenL (l ∷ ls)) e₁ e₂ [ σ ]ty) →
              Γ ⊢tm Leaf.ls l ∶ arr ⋆ x y → LCh dx dy (Leaf.ls l) (l ∷ ls) h →
              T (inR (lenL (l ∷ ls)) e₁) → T (inR (lenL (l ∷ ls)) e₂) →
              Tree Γ x y (l ∷ ls) e₁ (Leaf.ls l) h → Tree Γ x y (l ∷ ls) e₂ (Leaf.ls l) h →
              C3OK Γ x y (cstep x y (l ∷ ls) e₁ e₂) × (h1 (cstep x y (l ∷ ls) e₁ e₂) ≡ h)
-  cstep-ok {l} {ls} {h} {e₁} {e₂} Q A t u p w a s eQ eA dg ch i₁ i₂ T₁ T₂ =
+  cstep-okW {l} {ls} {h} {e₁} {e₂} hc dg ch i₁ i₂ T₁ T₂ =
     record { d0 = dg ; d1 = d1′ ; dcs = dcs′ ; dcu = dcu′ ; dct = dct′ } , tg₁
     where
     n  = lenL (l ∷ ls)
@@ -338,24 +339,48 @@ module _ (sp : SidePure) {Γ : Ctx} {x y : Tm} (dx : Γ ⊢tm x ∶ ⋆) (dy : �
     L  = look-act dx dy ch
     r₁ = ev-sub L e₁ i₁
     r₂ = ev-sub L e₂ i₂
-    An = arr (arr (arr ⋆ (var 0) (var 1)) (var 2) (var (gIx n)))
-             (trm (ev (var 0) (var 1) (varLeaves n) e₁)) (trm (ev (var 0) (var 1) (varLeaves n) e₂))
+    An = stmt n e₁ e₂
     d1′ : Γ ⊢tm h′ ∶ arr ⋆ x y
     d1′ = subst (λ z → Γ ⊢tm z ∶ arr ⋆ x y) (sym tg₁) (EvOK.dt o₁)
     dcs′ : Γ ⊢tm trm (ev x y (l ∷ ls) e₁) ∶ arr (arr ⋆ x y) (Leaf.ls l) h′
     dcs′ = subst (λ z → Γ ⊢tm trm (ev x y (l ∷ ls) e₁) ∶ arr (arr ⋆ x y) (Leaf.ls l) z) (sym tg₁) (EvOK.dc o₁)
     dcu′ : Γ ⊢tm trm (ev x y (l ∷ ls) e₂) ∶ arr (arr ⋆ x y) (Leaf.ls l) h′
     dcu′ = subst (λ z → Γ ⊢tm trm (ev x y (l ∷ ls) e₂) ∶ arr (arr ⋆ x y) (Leaf.ls l) z) (sym tg₁) (EvOK.dc o₂)
-    dσ : Γ ⊢sub σ ∶ embCtx Q
-    dσ = subst (λ C → Γ ⊢sub σ ∶ C) (sym eQ) (actSub-wf dx dy dg ch)
     dc : Γ ⊢tm coh (Qn n) An σ ∶ An [ σ ]ty
-    dc = subst (λ C → Γ ⊢tm coh C An σ ∶ An [ σ ]ty) eQ
-           (subst (λ B → Γ ⊢tm coh (embCtx Q) B σ ∶ B [ σ ]ty) eA (cohP sp Q A t u p w a s dσ))
+    dc = hc (actSub-wf dx dy dg ch)
     eh : lookupₛ σ (gIx n) ≡ h′
     eh = trans (Look.lu′ L (lenL ls) (<-self″ (lenL ls))) (trans (ch-last dx dy ch) (sym tg₁))
     dct′ : Γ ⊢tm coh (Qn n) An σ ∶ ty3 x y (cstep x y (l ∷ ls) e₁ e₂)
     dct′ = subst (λ B → Γ ⊢tm coh (Qn n) An σ ∶ B)
              (ty-≡ (Look.l0 L) (Look.l1 L) (Look.lg L 0 tt) eh (Sub3.st r₁) (Sub3.st r₂)) dc
+
+  -- With a hand-written pure preimage of the statement.
+  cstep-ok : ∀ {l ls h e₁ e₂} (Q : P.Ctx) (A : P.Ty) (t u : P.Tm) →
+             (p : T (is-just (P.checkPs Q))) (w : T (is-just (P.checkCtx Q))) →
+             (a : T (is-just (P.checkTy Q (fromJust (P.checkCtx Q) w) (P.arr A t u)))) →
+             T (P.cattSide Q A t u) →
+             embCtx Q ≡ Qn (lenL (l ∷ ls)) →
+             embTy (P.arr A t u) ≡ stmt (lenL (l ∷ ls)) e₁ e₂ →
+             Γ ⊢tm Leaf.ls l ∶ arr ⋆ x y → LCh dx dy (Leaf.ls l) (l ∷ ls) h →
+             T (inR (lenL (l ∷ ls)) e₁) → T (inR (lenL (l ∷ ls)) e₂) →
+             Tree Γ x y (l ∷ ls) e₁ (Leaf.ls l) h → Tree Γ x y (l ∷ ls) e₂ (Leaf.ls l) h →
+             C3OK Γ x y (cstep x y (l ∷ ls) e₁ e₂) × (h1 (cstep x y (l ∷ ls) e₁ e₂) ≡ h)
+  cstep-ok {l} {ls} {h} {e₁} {e₂} Q A t u p w a s eQ eA = cstep-okW hc
+    where
+    An = stmt (lenL (l ∷ ls)) e₁ e₂
+    hc : ∀ {σ} → Γ ⊢sub σ ∶ Qn (lenL (l ∷ ls)) → Γ ⊢tm coh (Qn (lenL (l ∷ ls))) An σ ∶ An [ σ ]ty
+    hc {σ} dσ = subst (λ C → Γ ⊢tm coh C An σ ∶ An [ σ ]ty) eQ
+                  (subst (λ B → Γ ⊢tm coh (embCtx Q) B σ ∶ B [ σ ]ty) eA
+                    (cohP sp Q A t u p w a s (subst (λ C → Γ ⊢sub σ ∶ C) (sym eQ) dσ)))
+
+  -- With the statement checked by computation (BrepInitTPAuto): at a
+  -- concrete n, e₁, e₂ the certificate is tt.
+  cstep-auto : ∀ {l ls h e₁ e₂} → T (autoB (Qn (lenL (l ∷ ls))) (stmt (lenL (l ∷ ls)) e₁ e₂)) →
+             Γ ⊢tm Leaf.ls l ∶ arr ⋆ x y → LCh dx dy (Leaf.ls l) (l ∷ ls) h →
+             T (inR (lenL (l ∷ ls)) e₁) → T (inR (lenL (l ∷ ls)) e₂) →
+             Tree Γ x y (l ∷ ls) e₁ (Leaf.ls l) h → Tree Γ x y (l ∷ ls) e₂ (Leaf.ls l) h →
+             C3OK Γ x y (cstep x y (l ∷ ls) e₁ e₂) × (h1 (cstep x y (l ∷ ls) e₁ e₂) ≡ h)
+  cstep-auto {l} {ls} {h} {e₁} {e₂} c = cstep-okW (coh-auto sp (Qn (lenL (l ∷ ls))) (stmt (lenL (l ∷ ls)) e₁ e₂) c)
 
 ------------------------------------------------------------------------
 -- Part 5: the certificate hypotheses of cstep-ok are met at a concrete
@@ -383,6 +408,17 @@ private
            C3OK Γ x y (cstep x y (leaf a₁ g m₁ ∷ leaf a₂ m₁ m₂ ∷ leaf a₃ m₂ h ∷ []) e₁ e₂)
     full sp dx dy dg d₁ d₂ dh c₁ c₂ c₃ =
       fst (cstep-ok sp dx dy Q3 A3 t3 u3 tt tt tt tt refl refl dg
+            (lcons refl d₁ c₁ (lcons refl d₂ c₂ (lcons refl dh c₃ lnil))) tt tt
+            (tR (tR (tlf 0 dg d₁ c₁) (tlf 1 d₁ d₂ c₂)) (tlf 2 d₂ dh c₃))
+            (tR (tlf 0 dg d₁ c₁) (tR (tlf 1 d₁ d₂ c₂) (tlf 2 d₂ dh c₃))))
+
+    -- The same with the certificate computed: no pure syntax written.
+    fullA : ∀ (sp : SidePure) {Γ x y g m₁ m₂ h a₁ a₂ a₃} (dx : Γ ⊢tm x ∶ ⋆) (dy : Γ ⊢tm y ∶ ⋆)
+            (dg : Γ ⊢tm g ∶ arr ⋆ x y) (d₁ : Γ ⊢tm m₁ ∶ arr ⋆ x y) (d₂ : Γ ⊢tm m₂ ∶ arr ⋆ x y) (dh : Γ ⊢tm h ∶ arr ⋆ x y)
+            (c₁ : Γ ⊢tm a₁ ∶ arr (arr ⋆ x y) g m₁) (c₂ : Γ ⊢tm a₂ ∶ arr (arr ⋆ x y) m₁ m₂) (c₃ : Γ ⊢tm a₃ ∶ arr (arr ⋆ x y) m₂ h) →
+            C3OK Γ x y (cstep x y (leaf a₁ g m₁ ∷ leaf a₂ m₁ m₂ ∷ leaf a₃ m₂ h ∷ []) e₁ e₂)
+    fullA sp dx dy dg d₁ d₂ dh c₁ c₂ c₃ =
+      fst (cstep-auto sp dx dy tt dg
             (lcons refl d₁ c₁ (lcons refl d₂ c₂ (lcons refl dh c₃ lnil))) tt tt
             (tR (tR (tlf 0 dg d₁ c₁) (tlf 1 d₁ d₂ c₂)) (tlf 2 d₂ dh c₃))
             (tR (tlf 0 dg d₁ c₁) (tR (tlf 1 d₁ d₂ c₂) (tlf 2 d₂ dh c₃))))

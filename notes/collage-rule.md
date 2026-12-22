@@ -107,6 +107,8 @@ Density (D)^k is what (EF) gives by induction through homs at finite k. (EF) is 
 
 ## 5. (EQ-pt) as the rule
 
+> **Checked 2026-12-22 (`reviews/eq-pt-check-2026-12-22.md`): the rule holds, with four additions.** (F1) At tower evidence it is sound in the coinductive model and in the gluing, not in C. (F2) The first premise must use the lax cotensor. With the pseudo one, ∂D² → D² is a counterexample. (F3) The canonicity row is written out in §3 there. (F4) No corecursive instance of a cyclic certificate may occur inside its evidence. (EQ-pt) ⟹ (D)^k holds. Propositions 1–3 are checked in `reviews/collage-rule-check-2026-12-22.md`.
+
 **Sound** in both models. Taking fibres over a pair of points, the first premise says that Hom_J(x, y) → Hom_W(vx, vy) is an equivalence of (∞,ω)-categories. So Map(Dⁿ, J) → Map(Dⁿ, W) is an equivalence for n ≥ 1 once it is one for n = 0. At n = 0 it is an inclusion of components by full faithfulness, and it is surjective on components by the second premise. Globes detect equivalences. In enriched terms this is Rezk completeness (Gepner–Haugseng, arXiv:1312.3178). The second premise is read pointwise, which is allowed because the conclusion is a mark (`kernel-soundness.md` §44.3).
 
 **Substitution, decidability.** Both premises are stable under substitution, since w is discharged. They are derivations that the evidence carries, as for (INV-pt) and FULL-uni.

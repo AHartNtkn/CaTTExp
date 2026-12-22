@@ -454,6 +454,15 @@ So (MIX) reduces to (MIX-glue) at general indices and to (MIX-body). Both are op
 
 *What is left of (FU) for these two formers:* only Step 1's dependence on c's action, which reduces to the action of the formers inside c (item 6), and the opaque case O3.
 
+*Checked 2026-12-22 (`reviews/fu-full-sub-parameters-check-2026-12-22.md`, PR 1977, by hand): correct with fixes, conclusion stands.*
+- **SUB at levels ≥ 2 is repaired.** Proposition H also needs SUB-uni at W ⊗ Dᵏ, and no mark rule derives those premises. Proposition U of the check replaces it: apply (SUB-cons) to the two projections of the pseudo pullback Sub ×_L Sub, then take Gray cells. That gives uniqueness of lifts at every level, without Lemma L.
+- FULL needs only (C1) of c's action, since FULL-lift has no premise.
+- The premises of F and G use Step 1 once more, for an associator inside c′. This also fails for an opaque c′.
+- The lifts called k = 1 above are k = 0 in the spec's indexing.
+- (FU) covers ⟨h⟩, ε, ᾱ, E and the projections from FULL-mark as well. The check writes these out.
+- Conjugation for a gap mark works only at fixed inputs and output.
+- *Left:* planar substitution inside c, gap marks along a moving profile, and O3. r7 Q2 (iii) and §4 item 7 were updated to match.
+
 **(G) over looped indices: a reduction (2026-12-22) [argued, unchecked].** (G) asks whether the generator-by-generator comparison of two ≈-related presentations of an index is well defined up to contractible choice, when the index Γ has loops or identity-boundary cells.
 
 *Make every choice at the pasting level.* The chosen terms of Cone, Tr_n and Desc^μ are indexed by accepted pairs (Q, B), Q a pasting context, and enter the shape over Γ only by the substitution Cone(γ). So the comparisons can be chosen in the same way, once per pair of ≈-related heads (Q, B) ≈ (Q, B′), as a decorated path between Π(Q, B) and Π(Q, B′) in V_∞(Cone(Q; c)). Order the choices by the dimension of c₀, and choose each relative to the already chosen paths on P(∂c₀).

@@ -18,8 +18,8 @@
 --    checks the stored index, and there the closed inner β's target R
 --    is not the closure of b (over (A, X, x) as a context: same
 --    erasure, different closed terms, `Γ3Probe`);
---  * repairing the index by hand (the stored body's declared target is
---    R; erasure unchanged, `Patch`): Λ_Δ(d) and T are then accepted,
+--  * repairing the index by hand (the stored body's declared type ends
+--    at R; erasure unchanged, `Patch`): Λ_Δ(d) and T are then accepted,
 --    but T's returned type is ill-formed (both faces are rejected) and
 --    id_T is rejected. The output is recomputed from the erasure by
 --    `resM`, so the explicit b and d's inferred target are reclosed

@@ -880,6 +880,69 @@ Asked by the coordinator: try the k-core comparisons at k = 2 with closure in ha
 
 **For the final revision (held until the check of `k-core-by-homs.md`).** Lead with density from items 1–8 in general, (EF) as its equivalent form, and the k-cores as the consequence. Their remaining steps are monicity of t, i.e. (EF) at Δ, and closure, which is reduced one level down. Drop the all-n candidate, or state it with the legal homs-based term.
 
+### 1.24 Plan: how close we are to removing SUB [2026-12-22, S64(c⁗)(ix); asked by Anthony through the coordinator]
+
+**Where it stands.** On paper, at sketch level, the groupoid core and every low core are derived terms with their lifting rules (§1.21, `low-cores-higher-cuts.md`). The k-cores (k ≥ 2) are open, and they are now one question with density (`k-core-by-homs.md`, r6). Closure of the k-test is reduced one level down (`k-test-closure.md`). The size of the replacement terms is not counted as a cost: they become opaque definitions (spec §1.1, S76), checked once and used by name. What is checked below is whether everything SUB gives can be *exported* that way.
+
+**1. Dependency check: what uses SUB, and is there a circle?**
+
+| User | How it uses SUB | Needed to build the replacement terms? |
+|---|---|---|
+| `grpd_k` (spec §3.2) | defined as the retract datum s_C : C → C^{≃k} over SUB's **k-core** | yes, at k = 1: (GLB)'s "U grpd_1", (G-abs)'s "G grpd_1", (OBJ-k) in the relative-mark term |
+| (GRPD-intro), (GRPD-intro-rel) | (GRPD-intro) *is* SUB-uni at 1_C | (GRPD-intro-rel) yes, for t grpd_1 relatively (§1.18) |
+| `linv_p` (spec §3.2) | the same datum over the **p-low core** | no |
+| `linv_p` on a carrier (spec §9.3, S82) | one (OP) pair per level d < p over Sub(B; π_d), the profile with **only level d** marked: neither a low core nor a k-core | no |
+| INIT's target condition (spec §9.3) | lists Sub(F; π) of a `lim` F as a target former | only through the carriers above |
+| (G-abs) | premise G grpd_1 | yes: assembling tests over U |
+| (T-hom-pt) | through (G-abs) or grpd marks | not by the cores line |
+| (DESC-tr) | does not mention SUB; reads `grpd_1` only where its parameters are groupoids | no |
+| The low-core proof | Core(Y) by SUB-uni for A₀; relative mark via (GRPD-intro-rel); (G-abs); (INV-pt) | yes, at k = 1 only |
+| Case 2 of the relative-mark term (§1.18) | SUB-uni into Core(Y) | yes, at k = 1 |
+
+*Is there a circle? Only at k = 1, and it breaks with the definable core.* Every use in the construction is of the groupoid core or of `grpd_1`. Core(Y) := Y ×_{[I, Y⊗I]} [I, Y⊗I]^♮ is a limit term whose lifting rule is proved without SUB (`groupoid-core.md` §1, the request's "Known"). So:
+- define `grpd_1` as the retract datum over Core_def (s_C : C → Core_def(C), ε inv);
+- restate (GRPD-intro) at k = 1 as Core_def's lifting rule at 1_C;
+- restate the relative mark through the pullback t*Core_def.
+
+Nothing in the low-core proof uses `grpd_k` for k ≥ 2, `linv_p`, or a low-core profile of SUB. So the derivation of the low cores does not depend on SUB once k = 1 is moved to Core_def. This has to be checked line by line in the write-ups; I found no other use.
+
+**2. The intermediate step: SUB shrunk to the k-cores (and π_d).**
+- *What goes.*
+  - Every profile with a finite list of [inv] levels and tail ∅: the low cores, Sub(L; [inv]; ∅) included.
+  - The profile Sub(L; ; inv), which becomes Core_def.
+  - The empty-level profiles stay only as k-cores.
+- *What stays.*
+  - SUB with tail-inv profiles Sub(L; [], …, []; inv), k ≥ 2. They define `grpd_k`.
+  - **Also the single-level profiles π_d**, unless the `linv_p` carrier datum is restated. That datum needs "a d-cell u with u ▹ p_X inv is inv" level by level. The p-low core states it only for cells whose faces below d are also inverted, so it is weaker. Two ways out: keep π_d in SUB; or replace the carrier datum by a relative mark `p linv_p` with an intro rule of (GRPD-intro-rel)'s form, which is a rule, not a former.
+- *Is the kernel simpler?*
+  - Rules: no fewer. SUB's rules are schematic in π. Its profile side condition gets narrower: "π a k-core or a π_d" in place of "π a closed inv profile".
+  - Marks: `linv_p` becomes a datum over an opaque definition. `grpd_1` becomes a datum over a limit term. `grpd_k` for k ≥ 2 is unchanged.
+  - Canonicity rows: SUB's C5⁺ rows cover fewer profiles. The derived terms need no row of their own, since C5⁺ is stated for the unfolded term (spec §1.5).
+  - So the gain is a narrower former and two marks off SUB. It is not a shorter rule list.
+- *Can the opaque definitions carry everything SUB exports?* Mostly yes, with two real costs.
+  - *The lifting rule's premise* is hypothetical: h ∘ α ms_j for a generic j-cell α. An opaque definition takes first-order parameters. The premise can be made first-order. "h passes the low test of cut d" is equivalent to [Dʲ, h] factoring, for each j ≤ d, through FULL's V_j ⊆ [Dʲ, Y], the points whose principal cell is invertible. That is because FULL tests exactly groupoid-parametrised points, and a j-cell of W at a groupoid parameter is such a point of [Dʲ, W]. So ⟨h⟩ is o[h, f_1, …, f_d] with f_j : [Dʲ, W] → V_j over [Dʲ, h]. The user supplies the f_j by FULL-uni, whose premise is the usual binder premise.
+  - *ε_h, (SUB-lift), (SUB-cons), (SUB-η)* are cells with parameters. Their `inv` marks are scheme marks on o[σ], which M_o allows.
+  - *Cost 1: SUB-mark.* SUB-mark concludes (ι ∘ θ) ms_j for **every** cell θ of 𝒦(⊤, Sub). That is a mark on a composite with a variable θ, not on o[σ]. M_o cannot hold it. It can be exported as an opaque *evidence* family, θ ↦ evidence that ι ∘ θ is inv. But the mark judgment then no longer finds it by syntactic match (§2.3). Every consumer must accept inv evidence in place of the mark. The kernel already admits evidence at gap-mark and mix premises (PR 1587, `reviews/mix-evidence-2026-12-22.md`). Whether every reader of an inv mark does, whisker use rules included, has to be checked rule by rule.
+  - *Cost 2: INIT targets.* The target condition allows Sub(F; π) of a sort F because SUB is a limit-type former with a pointwise model (spec §9.3: covariant, preserves limits, accessible). An opaque low core of a sort is built with INIT and a coequaliser, so it is not in the target list. Admitting it needs those three properties as exported lemmas, with proofs for the colimit-built term. No current signature uses a low-core profile in a target, since the carriers use π_d. So this is a loss of generality, not of a current use.
+  - *Not a cost:* the term's size, by Anthony's point.
+
+**3. If the k-cores are also had, what replaces the definitions of `grpd_k` and `linv_p`?**
+- `grpd_k` := the retract datum over the opaque k-core term, as now, with (GRPD-intro) read as that term's lifting rule at 1_C. Its premise is made first-order by FULL, as above.
+- `linv_p` := the retract datum over the opaque p-low core.
+- The carrier datum needs π_d or a relative `linv_p` mark (item 2). With π_d gone, the relative mark is the way.
+- SUB then disappears as a former. What is added: Core_def as a definition, the opaque low-core and k-core terms, evidence families for SUB-mark, and either relative `linv_p` or a term for π_d.
+
+**Recommendation.** Do the intermediate step now. It needs no open result:
+- move `grpd_1` and (GRPD-intro) at k = 1 to Core_def;
+- derive the low cores as opaque definitions;
+- narrow SUB to the k-cores and π_d.
+
+The k-cores wait on r6. Before the spec changes, two checks are needed:
+- that no reader of an inv mark requires the syntactic SUB-mark (Cost 1);
+- a line-by-line pass of `low-cores-higher-cuts.md` and §1.18 for uses of SUB beyond Core.
+
+Owner: this thread. Spec text after both checks.
+
 ## 2. The former SUB
 
 ### 2.1 Rules

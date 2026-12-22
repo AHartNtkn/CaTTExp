@@ -130,7 +130,7 @@ Step 5 is where FULL does what descent cannot. Hom_S(x, y) is contravariant in x
 
 *Consequences.* The same steps give T-graph and T-loc without homs over generalised points, which was their remaining gap (`universe-free-principles.md` §6a). For these, F_j is the path set, an initial model.
 
-*Is (T-hom-pt) derivable?* It is for groupoids C; in general one step is open (§5.3).
+*Is (T-hom-pt) derivable?* For groupoids C it is, if ⟦D²⟧ is `grpd_3` by an independent argument. In general one more step is open (§5.3).
 
 ### 5.2 Dimension 1 without DJ or FULL [sketch]
 
@@ -143,7 +143,7 @@ Step 5 is where FULL does what descent cannot. Hom_S(x, y) is contravariant in x
 
 ### 5.3 Is (T-hom-pt) derivable? Reduced to one step; that step is open
 
-*Status.* Everything here is argued by hand, with a check requested. "Model" means a presentable model of the kernel, in which contexts are read as spaces of tuples of points.
+*Status.* Argued by hand. Lemma M, Proposition Q and Proposition D were checked in `reviews/truncation-from-homs-prompt-test-2026-12-22.md`, and its corrections are applied here. Proposition Q and Proposition D are arguments in presentable models and give no kernel terms. "Model" means a presentable model of the kernel, in which contexts are read as spaces of tuples of points.
 
 **Two models that do not separate it.**
 - 𝒫, the triples (A, B, A → B) with B a space, was the first attempt at independence. It fails DESC₀ at a partial marking: over D¹, the fibres (∅ → ∅) and (∅ → ⊤) with the unmarked transport cannot be glued, because transport on B is invertible (check by "Prove the whole kernel sound", 2026-12-22).
@@ -153,7 +153,17 @@ So SUB's premises at ⊤, together with the target clause, forbid some hidden da
 
 **Lemma M (points detect monos).** Let T be `grpd_1` and S → T a mono through which every point of T factors. Then S ≃ T.
 
-*Proof.* Let P be T × ⟦D¹⟧ with the arrow inverted over S. Since T is a groupoid, base change along its points is universal (DESC-univ), so over t the fibre of P is ⟦D¹⟧ with its arrow inverted when S_t is inhabited. Its homs are ⊤ and S_t, so P is `grpd_2`. A 1-cell of P at ⊤ lies over a point t of T. As S_t is inhabited there, it is `inv`. So P is `linv_2`, by SUB-uni. The suspension ΣP is `grpd_3`, with Hom(0, 1) ≃ P. The target clause at (p, q) = (2, 1) inverts the mixed cells of P ⊗ ⟦D¹⟧ → ΣP. The one at the generic arrow a : T × ⟦D¹⟧ → P is a itself, read as a 2-cell of ΣP. So a is `inv` over all of T, which gives a map T → S over T. ∎
+*Condition.* The proof uses
+
+    (D2)   ⟦D²⟧ is `grpd_3`.
+
+In the kernel this now comes from (O-pd), that is from (T-hom-pt) at ⟦D²⟧. So the derivation for groupoids is independent of (T-hom-pt) only if (D2) has another proof.
+
+*Proof, given (D2)* (repaired in `reviews/truncation-from-homs-prompt-test-2026-12-22.md` §2; the first version read `grpd_3` for ΣP off homs at points, which is the inference in question).
+1. Let P be T × ⟦D¹⟧ with the arrow inverted over S. A 1-cell of P at ⊤ lies over a point t of the groupoid T. S_t is subterminal and inhabited, so the fibre P_t is ⊤ and the cell is `inv`. So P is `linv_2`, by SUB-uni.
+2. Let L be T × ⟦D²⟧ with its 2-cell inverted over S, and Z := Sub(L; ∅, ∅; inv), which is `grpd_3`. By (D2), T × ⟦D²⟧ → L and S × ⟦D¹⟧ → L factor through Z.
+3. So the collapse T × (⟦D¹⟧ ⊗ ⟦D¹⟧) → T × ⟦D²⟧ → Z extends to P ⊗ ⟦D¹⟧ → Z. The target clause at (p, q) = (2, 1) inverts the mixed cell, so T × ⟦D²⟧ → L factors through T × ⟦D¹⟧.
+4. T × ⟦D²⟧ → L is an epi, so L ≃ T × ⟦D¹⟧ over T. The hom from the target 1-cell to the source 1-cell is S in L and ⊤ in T × ⟦D¹⟧. Hence S ≃ T. ∎
 
 At S = ∅ this says that a groupoid without points is ∅. The model 𝒫′ violates it.
 
@@ -161,7 +171,7 @@ At S = ∅ this says that a groupoid without points is ∅. The model 𝒫′ vi
 
 *Proof.* Pullback along a map into a groupoid preserves colimits (DESC-univ), so mapping objects over B exist. Let M → B be the object of bi-inverse data for g over B, a finite limit of mapping objects over B and their cores. Being an equivalence is a property, so M → B is a mono. Every point of B factors through it. By Lemma M, M ≃ B, and a section of M is an inverse of g. ∎
 
-**Corollary.**
+**Corollary (given (D2)).**
 1. (T-hom-pt) holds for every C that is `grpd_1`. Apply Proposition Q over B = C × C to the unit from C^{⟦D¹⟧} to its fibrewise (n − 1)-truncation. The diagonal of C is then (n − 1)-truncated, so C is `trunc n`.
 2. For every C, the premise of (T-hom-pt) gives the relative statement for all maps x, y : U → C with U a groupoid: Hom_C(x, y) is (n − 1)-truncated over U. Apply Proposition Q over C^≃ × C^≃.
 
@@ -180,13 +190,13 @@ At S = ∅ this says that a groupoid without points is ∅. The model 𝒫′ vi
 1. *Built parameters.* A cell over a colimit is a compatible family of cells over the pieces. So, for a C satisfying the premise, cells of 𝒦(W, C) above dimension n are `inv`, and parallel (n + 1)-cells are joined, for every built W. For the fillers, compatibility on the overlaps holds because the space of fillers over a groupoid parameter is contractible.
 2. *Why this is not (GD).* The datum of `trunc n` needs W := P_{n+2}(C) for the filler, and a generic X for the mark. Neither is built in general. A generic object need not be an image of its globes (`conjectures/answered/globe-density-derivability-analysis-2026-12-22.md`). So this route cannot settle a generic C. It can only settle a C whose cell objects [∂Dᵐ, C] can be shown to be built.
 
-**Pasting objects: the source variable by duality [argued, not checked].** Let S = ⟦Γ′⟧ with vertices x_i, as in Theorem P. The target variable follows from DESC₁. For the source variable, the op-dual of DESC is not a rule, but part of it follows from DESC by mapping into a generic object.
+**Pasting objects: the source variable by duality [argued; checked, with (CF-hom) owed].** Let S = ⟦Γ′⟧ with vertices x_i, as in Theorem P. The target variable follows from DESC₁. For the source variable, the op-dual of DESC is not a rule, but part of it follows from DESC by mapping into a generic object.
 
-*Proposition D.* Let φ : X → Y be a map of cartesian fibrations over S, where X and Y are finite fibre products over S of the slices S ↓ x_j. If φ is an equivalence over every vertex x_i, then φ is an equivalence.
+*Proposition D.* Let φ : X → Y be a map of cartesian fibrations over S that preserves cartesian arrows at every level, where X and Y are finite fibre products over S of the slices S ↓ x_j. If φ is an equivalence over every vertex x_i, then φ is an equivalence.
 
 *Proof.*
 - *Fibre products over S.* For q : Z′ → S, the object Z′ ×_S (S ↓ x_j) = (q ↓ x_j) is the fibre at x_j of the free cocartesian fibration q ↓ S on q. The free fibration preserves colimits in q. The fibre does too, because by DESC colimits in Fib(S) are computed on the pieces of S. So – ×_S (S ↓ x_j) preserves colimits, and so do its iterates.
-- *The dual.* Hence for every Z there is D_Z(X) → S with maps Z′ → D_Z(X) over S equal to maps Z′ ×_S X → Z. X is contravariant over S, so D_Z(X) is covariant: it is a cocartesian fibration, with fibre Z^{X_i} at x_i.
+- *The dual.* Hence for every Z there is D_Z(X) → S with maps Z′ → D_Z(X) over S equal to maps Z′ ×_S X → Z. X is contravariant over S, so D_Z(X) is covariant: it is a cocartesian fibration, with fibre Z^{X_i} at x_i. *Convention:* an arrow f → g of S ↓ x_j over a is a 2-cell f ⇒ g ∘ a, so the fibres are contravariant along arrows and covariant along 2-cells, as CF-hom asks of the dual. (CF-1) is precomposition with ((w, t), f) ↦ (w, f ∘ h(w, 0 → t)), for h : W × ⟦D¹⟧ → S. **Owed:** (CF-hom) and (CF-wh), by the same construction on higher cells.
 - *Conclusion.* The map φ* : D_Z(Y) → D_Z(X) is an equivalence at every vertex, hence an equivalence by DESC₁ and (LIFT-inv). Its sections over S are the maps Y → Z and X → Z. So φ induces an equivalence Map(Y, Z) ≃ Map(X, Z) for every Z, natural in Z, and φ is an equivalence. ∎
 
 *Consequence at n = 1.* For S = ⟦[k]⟧ the fibres of S ↓ x_j are ⊤ or ∅. The diagonal S ↓ x_j → (S ↓ x_j) ×_S (S ↓ x_j) is an equivalence at each vertex, hence an equivalence. So Hom_S(x, x_j) is (−1)-truncated over a generic x. DESC₁ in the target gives the same for Hom_S(x, y) at generic x and y, and (T-hom⁻), whose premise is relative, gives S `trunc 1`. This is a second derivation of §5.2 without (T-hom-pt), provided (T-hom⁻) is taken by its own argument and not as a consequence of (T-hom-pt).
@@ -195,7 +205,7 @@ At S = ∅ this says that a groupoid without points is ∅. The model 𝒫′ vi
 
     (BC)   for a pasting object S and k ≥ 1, the object [Dᵏ⁺¹, S] ×_S {x_j} is built
 
-If (BC) is derivable, (O-pd) needs no assumption. (T-hom-pt) for a generic C stays open either way.
+If (BC) is derivable, (O-pd) needs no assumption. Its first case, k = 1 at ⟦D²⟧, would also give (D2) and so complete Lemma M. (T-hom-pt) for a generic C stays open either way.
 
 The question is written up as `conjectures/outbox/truncation-from-homs-at-points.md`.
 
@@ -210,5 +220,5 @@ The question is written up as `conjectures/outbox/truncation-from-homs-at-points
 ## 7. Open
 
 1. The term `trinit_Δ` built by the native checker for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread; "Build one integrated Agda kernel" for Agda. **Needs Prop. U in the checker.** Lemma F uses ordinary recursion, recursion into residuals (both exist: `05-nat`, K14) and splittings of a generic W over ⊤ ⊔ ⊤. The checker's descent is DESC₀ over groupoid pieces (K15), so even P(ℕ) ≃ ⊤ ⊔ P(ℕ) is out of reach today. *Plan.* One mark clause is enough: for f : W → A ⊔ B, the canonical comparison (W ×_{A⊔B} A) ⊔ (W ×_{A⊔B} B) → W is `inv`, spec §9.2's (U-⊔), recognised as a term in the way K15 recognises `gcmp`. The pieces need not be groupoids, and no cocartesian structure is written, because the clause is a consequence of DESC-univ along a map to ⊤ ⊔ ⊤. Uniqueness of maps out of W then comes from BREP's uniqueness for the coproduct. Disjointness comes from gluing ⊤ and ∅ over ⊤ ⊔ ⊤, whose pieces are groupoids, and the same clause. This thread builds it on main once the checker thread's pending PR (S83 in the native checker) has landed, since both change `check.rs`.
-2. (GD) of §5.3, the one step left to derive (T-hom-pt), or a countermodel; and (BC) of §5.3, which would give (O-pd) in every dimension without (T-hom-pt). Independent checks: Lemma M and Proposition Q (in progress, "Verify the repaired inner interchange proof"), and Proposition D. Owner: this thread.
+2. (GD) of §5.3, the one step left to derive (T-hom-pt), or a countermodel; and (BC) of §5.3, which would give (O-pd) in every dimension without (T-hom-pt). Also owed: (CF-hom) and (CF-wh) for D_Z(X) in Proposition D. Owner: this thread.
 3. (T-hom-pt) in the checkers. Neither has it, nor (O-pd); `Uniform/ObjectMarks.agda` has (O-pd) as a clause of its mark model. Owner: this thread for the native checker, "Build one integrated Agda kernel" for Agda.

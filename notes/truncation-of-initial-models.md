@@ -311,6 +311,18 @@ Write ι : Cat_ω → 𝒦 for the colimit-preserving monoidal functor of the mo
 
 *Two details of the proof that a reader of the prompt asked for.* The step from vertices to maps Dʲ → K is formula (2). Mixed cells with an arbitrary parameter X in 𝒦 are covered in Lemma P: in step 2 because the target clause has no condition on X, and in step 3 because a generic u factors through the evaluation on ι[D¹, ΣC].
 
+*The filler half by (K2′): reduced to one cartesian pullback [argued 2026-12-22, "Derive groupoid marks from the core"; check requested].* Write ∂Dᵐ = ΣA with A = ∂Dᵐ⁻¹ (m ≥ 2; ∂D¹ = ⊤ ⊔ ⊤ = Σ∅). Generator-wise lid transport (`grpd-datum.md` §7.1.4, (K2′), with (INV-fac)) applies to the computad pushout ΣA = (⊤ ⊔ ⊤) ⊔_{∂D¹ ⊗ A} (D¹ ⊗ A), and gives, in 𝒦 and in Cat_ω,
+
+    [ΣA, K]  ≃  [A, [D¹, K]]  ×_{[A, K] × [A, K]}  (K × K),        (3)
+
+along [A, s] × [A, t] and the constant maps Δ × Δ. Induct on m, for all K at once. By the hypothesis for A and Proposition H, ι takes [A, [D¹, K]], [A, K] and K to their 𝒦 counterparts, so the filler half is exactly: *ι preserves the pullback (3).* Take it in two steps.
+1. *The t-leg is a coslice step.* t : [D¹, K] → K is a cocartesian fibration, and so is [A, t] in Cat_ω. Pulling a cocartesian fibration back along any map commutes with ι: a fibration over ιB is a B-module in 𝒦 (Proposition H, step 2), and base change is restriction of the module. So ι preserves the pullback along Δ in the t-coordinate. The result is Q = ∐_k [A, K ↓ k] glued over K, with Q → [A, K] induced by the slice projections.
+2. *The s-leg is a slice step.* What remains is the pullback of Q → [A, K] along Δ, which is [A, K(x, y)] fibrewise. But s is a *cartesian* fibration, and so is Q → [A, K]. The order does not help: taking s first meets the cartesian leg at once. At K = ΣC the same shows up directly. ev₁ : [ΣA, ΣC] → ΣC is cocartesian, with fibre ⊤ over 0 and an F over 1, and the action is c ↦ const_c. But F → ΣC by ev₀ is cartesian, the contravariant collage of Δ : C → [A, C]. Its restriction over one arrow c is [A, C] ⊔_S (S ⋆ ⊤) with S the slice [A, C] ↓ const_c.
+
+So the fibred (K2′) route reduces the filler half to one statement: *ι preserves pullbacks of cartesian fibrations of the form [A, s]*, or equivalently the gluing of contravariant collages in 𝒦. That is the slice half of (BC) above, i.e. (OG), or DESC₀'s op mirror. Coslice steps are free. Slices at points are free too, because K ↓ y is the fibre of the cocartesian t over y, so ι(K ↓ y) ≃ ιK ↓ y. What fails is the pullback along s parametrised by [A, –], where the fibre is taken over a constant diagram and not over a point.
+
+A retract argument through the coslice does not close it either. E_b is a retract of E ×_B (b ↓ B) by pulling back to the initial object 1_b, and the coslice side is preserved. Identifying the 𝒦-fibre with ι(E_b) then needs the unit of that retraction to be `inv` at a generic W over 1_b, which is the mark-reflection question again. **Status:** along this route, the filler half for m ≥ 3 follows from (OG) for the fibrations [A, s], and needs nothing else. The converse is not shown. Two inputs are argued, not checked: that [A, t] is cocartesian in Cat_ω, with pointwise cocartesian lifts, and that base change commutes with ι. (OG) stays the single open step of §5.3, and its outbox prompt is `truncation-from-homs-at-points.md`.
+
 The question is written up as `conjectures/outbox/truncation-from-homs-at-points.md`.
 
 ## 6. What changes

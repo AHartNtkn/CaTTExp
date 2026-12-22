@@ -157,7 +157,7 @@ So SUB's premises at ⊤, together with the target clause, forbid some hidden da
 
     (D2)   ⟦D²⟧ is `grpd_3`.
 
-In the kernel this now comes from (O-pd), that is from (T-hom-pt) at ⟦D²⟧. So the derivation for groupoids is independent of (T-hom-pt) only if (D2) has another proof.
+In the kernel this now comes from (O-pd), that is from (T-hom-pt) at ⟦D²⟧. So the derivation for groupoids is independent of (T-hom-pt) only if (D2) has another proof. Proposition E below is one, not yet checked.
 
 *Proof, given (D2)* (repaired in `reviews/truncation-from-homs-prompt-test-2026-12-22.md` §2; the first version read `grpd_3` for ΣP off homs at points, which is the inference in question).
 1. Let P be T × ⟦D¹⟧ with the arrow inverted over S. A 1-cell of P at ⊤ lies over a point t of the groupoid T. S_t is subterminal and inhabited, so the fibre P_t is ⊤ and the cell is `inv`. So P is `linv_2`, by SUB-uni.
@@ -201,11 +201,27 @@ At S = ∅ this says that a groupoid without points is ∅. The model 𝒫′ vi
 
 *Consequence at n = 1.* For S = ⟦[k]⟧ the fibres of S ↓ x_j are ⊤ or ∅. The diagonal S ↓ x_j → (S ↓ x_j) ×_S (S ↓ x_j) is an equivalence at each vertex, hence an equivalence. So Hom_S(x, x_j) is (−1)-truncated over a generic x. DESC₁ in the target gives the same for Hom_S(x, y) at generic x and y, and (T-hom⁻), whose premise is relative, gives S `trunc 1`. This is a second derivation of §5.2 without (T-hom-pt), provided (T-hom⁻) is taken by its own argument and not as a consequence of (T-hom-pt).
 
-*What is missing for n ≥ 2.* The same argument needs D_Z for the objects of k-cells of the homs, that is for [Dᵏ⁺¹, S] over x_j, and not only for fibre products of slices. The proof extends to every cartesian fibration X → S with X built: X is a retract over S of the free one, S ↓ p, and – ×_S (S ↓ p) = (– ↓ p) preserves colimits by DESC-univ over the pieces of X. So for (O-pd) the open step is concrete:
+**Dimension 2, and (D2), by gluing a meet [argued, not checked].** Proposition D detects equivalences. The same duality also glues *maps*.
+
+*Proposition D′.* Let X and Y be as in Proposition D, or such an X times a fixed object. Suppose maps φ_i : X_i → Y_i at the vertices are compatible, up to `inv` cells, with the actions along the C_l. Then they come from a map X → Y over S that preserves cartesian arrows.
+
+*Proof.* For every Z, the maps φ_i* : Z^{Y_i} → Z^{X_i} are compatible with the covariant actions of D_Z(Y) and D_Z(X). DESC₁ glues them to a cocartesian map D_Z(Y) → D_Z(X), naturally in Z. On sections it is a map Map(Y, Z) → Map(X, Z) natural in Z, so by Yoneda it is given by a map X → Y. Taking Z := S and the structure map of Y shows that this map is over S. ∎
+
+*Proposition E.* Every pasting object S of dimension 2 is `trunc 2`, without (T-hom-pt). In particular (D2) holds.
+
+*Proof.* The C_l are objects ⟦[k]⟧, which have binary meets with pseudo projections π₁, π₂ and an `inv` cell δ : 1 ⇒ ∧ ∘ (1, 1) with δ ; π_i ≅ 1 (§5.2; the general k is a retract of a power of ⟦D¹⟧, or take the minimum directly). So do the finite products F_{ij} = C_{i+1} × … × C_j, and ⊤. ∅ has them trivially.
+1. *A meet on the slice.* Let X := S ↓ x_j, with fibres F_{ij}. The action along C_i sends (c, f) to (c, f) ∈ C_i × F_{ij} = F_{i−1,j}. The meets on the fibres are compatible with it: ((c, f), (c, f′)) goes to (c ∧ c, f ∧ f′), and δ gives c ≅ c ∧ c. By Proposition D′ they glue to ∧ : X ×_S X → X over S. The cells π₁ and π₂ are maps X ×_S X × ⟦D¹⟧ → X, and glue in the same way, since δ ; π_i ≅ 1. So does δ.
+2. *Truncation over a generic source.* Steps 2–4 of §5.2 use only ∧, π₁, π₂ and δ, and apply to cells over S. Two parallel k-cells u, v of maps W → X over S, k ≥ 1, are isomorphic, because the naturality of π₁ and π₂ at (u, v) compares u ∧ v with both along the same `inv` components. So Hom_S(x, x_j) is `trunc 1` over a generic x.
+3. *A generic target.* [⟦D¹⟧, S] → S × S is a cocartesian fibration in the target variable, and so are its objects of cells and of parallel pairs. Being 1-truncated says that a cocartesian map between these is an equivalence. By DESC₁ it is enough to check it at the vertices x_j, which is step 2.
+4. So [⟦D¹⟧, S] → S × S is relatively `trunc 1`, and (T-hom⁻) gives S `trunc 2`. ∎
+
+Like Proposition D, this is an argument in presentable models, and it inherits the owed (CF-hom) for D_Z(X). If it is right, Lemma M and the corollary on groupoids hold without a condition, in that reading.
+
+*What is missing for n ≥ 3.* For n = 3 the C_l are 2-dimensional, and their truncation is witnessed by meets on their homs, not on the C_l. To glue these, the same argument needs D_Z for the objects of k-cells of the homs, that is for [Dᵏ⁺¹, S] over x_j, and not only for fibre products of slices. The proofs extend to every cartesian fibration X → S with X built: X is a retract over S of the free one, S ↓ p, and – ×_S (S ↓ p) = (– ↓ p) preserves colimits by DESC-univ over the pieces of X. So for (O-pd) the open step is concrete:
 
     (BC)   for a pasting object S and k ≥ 1, the object [Dᵏ⁺¹, S] ×_S {x_j} is built
 
-If (BC) is derivable, (O-pd) needs no assumption. Its first case, k = 1 at ⟦D²⟧, would also give (D2) and so complete Lemma M. (T-hom-pt) for a generic C stays open either way.
+If (BC) is derivable, (O-pd) needs no assumption. Dimension 2 is Proposition E, which does not use (BC). (T-hom-pt) for a generic C stays open either way.
 
 The question is written up as `conjectures/outbox/truncation-from-homs-at-points.md`.
 
@@ -220,5 +236,5 @@ The question is written up as `conjectures/outbox/truncation-from-homs-at-points
 ## 7. Open
 
 1. The term `trinit_Δ` built by the native checker for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread; "Build one integrated Agda kernel" for Agda. **Needs Prop. U in the checker.** Lemma F uses ordinary recursion, recursion into residuals (both exist: `05-nat`, K14) and splittings of a generic W over ⊤ ⊔ ⊤. The checker's descent is DESC₀ over groupoid pieces (K15), so even P(ℕ) ≃ ⊤ ⊔ P(ℕ) is out of reach today. *Plan.* One mark clause is enough: for f : W → A ⊔ B, the canonical comparison (W ×_{A⊔B} A) ⊔ (W ×_{A⊔B} B) → W is `inv`, spec §9.2's (U-⊔), recognised as a term in the way K15 recognises `gcmp`. The pieces need not be groupoids, and no cocartesian structure is written, because the clause is a consequence of DESC-univ along a map to ⊤ ⊔ ⊤. Uniqueness of maps out of W then comes from BREP's uniqueness for the coproduct. Disjointness comes from gluing ⊤ and ∅ over ⊤ ⊔ ⊤, whose pieces are groupoids, and the same clause. This thread builds it on main once the checker thread's pending PR (S83 in the native checker) has landed, since both change `check.rs`.
-2. (GD) of §5.3, the one step left to derive (T-hom-pt), or a countermodel; and (BC) of §5.3, which would give (O-pd) in every dimension without (T-hom-pt). Also owed: (CF-hom) and (CF-wh) for D_Z(X) in Proposition D. Owner: this thread.
+2. (GD) of §5.3, the one step left to derive (T-hom-pt), or a countermodel; and (BC) of §5.3, which would give (O-pd) in every dimension without (T-hom-pt). Also: an independent check of Propositions D′ and E (requested from "Verify the repaired inner interchange proof"), and, owed, (CF-hom) and (CF-wh) for D_Z(X) in Proposition D. Owner: this thread.
 3. (T-hom-pt) in the checkers. Neither has it, nor (O-pd); `Uniform/ObjectMarks.agda` has (O-pd) as a clause of its mark model. Owner: this thread for the native checker, "Build one integrated Agda kernel" for Agda.

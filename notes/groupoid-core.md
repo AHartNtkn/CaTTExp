@@ -396,8 +396,10 @@ The partial response is filed as `conjectures/answered/invertibility-cores-defin
 Then:
 - In ΣA, σ(c) = c ⊗ (edge), up to the collapse, is distinguished iff c is. Composites and whiskers of σ-cells are σ of composites in A, and invertible σ-cells are σ of invertible cells.
 - The r-cell c of H(A) is distinguished iff its transpose sends principal ⊗ 0, ⊗ 1 and ⊗ edge to distinguished cells, that is iff σ(c) is. So **H(A) ≃ A as decorated objects**, and Q_S(Y) ≃ P_S(Y).
-- The image of minimally decorated globes carries only invertible cells. So both P_S and Q_S fail at W = (Dʳ)^♯ for r ∉ S.
-- What is unchecked: that M_{≥r} interprets items 1–7.
+- The image of minimally decorated globes carries only invertible cells. So both P_S and Q_S fail at W = (Ḋʳ)^♯ for r ∉ S.
+- *Test object (corrected 2026-12-22 by the prompt check):* Ḋʳ = Dʳ ⊔_∂ ⊤, not Dʳ. Its lower cells are identities and its higher cells invertible. Dʳ's own lower faces are not invertible, so it fails the S-test for the p-low cores.
+- *Checked in house by the prompt's checker (sketch), for classes in every degree ≥ 1 (M_{≥1}):* items 1–6 look fine, and H(A) ≃ A, so Q_S = P_S fails for both families. Item 7 is open there. The r ≥ 2 base-change counterexample does not transfer, because hom fibrations carry degree-n marks in degree n − 1. If descent holds in M_{≥1}, Q_S's rule is unprovable.
+- What is unchecked: that M_{≥1} (or M_{≥r}) interprets items 1–7.
   - The lax cotensor [K, Z] is no longer the underlying one. It keeps only the lax transformations that send x ⊗ k to a distinguished cell for distinguished k. Its universal property then holds by the generated-class argument, but I have not checked the other formers.
   - Descent is open there too.
 

@@ -260,6 +260,13 @@ module _ (closed : Closed) (laws : BinderLaws) (fstab : FormerStable)
     isAt-[] fstab (resp sd (ctx-of (Fg.forget-tm mark d))) false k t p
   markSub {Γ} {Δ} {σ} {t} {A} {mtrunc k} sd d p =
     isAt-[] fstab (resp sd (ctx-of (Fg.forget-tm mark d))) true k t p
+  markSub {Γ} {Δ} {σ} {var x} {A} {mmix g} sd d p =
+    let (B , eq) = marks-lookup Γ x (mmix g) p in
+    all-∈ (λ n → mark Δ n (lookupₛ σ x)) (marksAt Γ x) (mmix g) (sub-marks sd eq) p
+  markSub {t = bvar _ _}    {m = mmix _} _ _ ()
+  markSub {t = coh _ _ _}   {m = mmix _} _ _ ()
+  markSub {t = cst _}       {m = mmix _} _ _ ()
+  markSub {t = bnd _ _ _ _} {m = mmix _} _ _ ()
 
   ----------------------------------------------------------------------
   -- Renaming.
@@ -312,3 +319,11 @@ module _ (closed : Closed) (laws : BinderLaws) (fstab : FormerStable)
     where dF = Fg.forget-tm mark d
   markRen {Γ} {Γ′} {ρ} {t} {A} {mgrpd k}  r d p = isAt-[] fstab (respR r) false k t p
   markRen {Γ} {Γ′} {ρ} {t} {A} {mtrunc k} r d p = isAt-[] fstab (respR r) true k t p
+  markRen {Γ} {Γ′} {ρ} {var x} {A} {mmix g} r d p =
+    let (B , eq)          = marks-lookup Γ x (mmix g) p
+        (j , ej , _ , mj) = RR._⊢ren_∶_.look r x eq in
+    subst (λ X → T (mark Γ′ (mmix g) X)) (sym ej) (subst (λ ms → T (mmix g ∈M ms)) (sym mj) p)
+  markRen {t = bvar _ _}    {m = mmix _} _ _ ()
+  markRen {t = coh _ _ _}   {m = mmix _} _ _ ()
+  markRen {t = cst _}       {m = mmix _} _ _ ()
+  markRen {t = bnd _ _ _ _} {m = mmix _} _ _ ()

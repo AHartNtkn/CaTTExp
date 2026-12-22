@@ -224,5 +224,7 @@ mark Γ minv       t = jinv (judge Γ t)
 mark Γ mps        t = jps (judge Γ t)
 mark Γ (mgrpd k)  t = isGrpd Γ k t
 mark Γ (mtrunc k) t = truncOK Γ k t
+-- The gap mark has rule (MARK) only: this kernel has no multimaps.
+mark Γ (mmix g)   t = varMark Γ (mmix g) t
 
 module Kernel = CaTTExp.Binder.TypingWith (extend 𝕊₀ bi) sideD mark

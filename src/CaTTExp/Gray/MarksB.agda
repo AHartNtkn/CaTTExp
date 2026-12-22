@@ -200,6 +200,8 @@ mark Γ minv      t = jinv (judgeT Γ t)
 mark Γ mps       t = jps (judgeT Γ t)
 mark Γ (mgrpd k) t  = isAt Γ false k t
 mark Γ (mtrunc k) t = isAt Γ true k t
+-- The gap mark has rule (MARK) only: this kernel has no multimaps.
+mark Γ (mmix g)   t = varMark Γ (mmix g) t
 
 ------------------------------------------------------------------------
 -- A numbered mark in a list gives the atLe test at its number.
@@ -257,6 +259,7 @@ private
   self Γ x mps       p = var-ps Γ x p
   self Γ x (mgrpd k)  p = at-self false k (marksAt Γ x) (mgrpd k) refl p
   self Γ x (mtrunc k) p = at-self true k (marksAt Γ x) (mtrunc k) refl p
+  self Γ x (mmix g)   p = p
 
   all-self : ∀ Γ x ms → (∀ m → T (m ∈M ms) → T (m ∈M marksAt Γ x)) →
              T (all (λ m → mark Γ m (var x)) ms)

@@ -125,6 +125,7 @@ private
     pos-up (suc k) (suc h) _ _ = tt
   grpdLe-up k h l minv ()
   grpdLe-up k h l mps  ()
+  grpdLe-up k h l (mmix _) ()
 
   -- trunc j′ with j′ ≤ j, and grpdLe h (mtrunc j), give grpdLe h (mtrunc j′).
   tr→g : ∀ j h → T (grpdLe h (mtrunc j)) → ∀ m → T (truncAt j m) → T (grpdLe h m)
@@ -132,6 +133,7 @@ private
   tr→g j h g (mgrpd _) ()
   tr→g j h g minv ()
   tr→g j h g mps ()
+  tr→g j h g (mmix _) ()
 
   -- An image carrying the asked atom carries grpd at h (through its
   -- variable entry, its former marks, or the term hook).
@@ -158,12 +160,14 @@ private
       (λ q → ∨-r {isGrpd₀ Δ h t} (anyM-mono (truncAt j) (grpdLe h) (tr→g j h l) (termMarks Δ t) q))
   grpd-from Δ h t minv ()
   grpd-from Δ h t mps  ()
+  grpd-from Δ h t (mmix _) ()
 
   truncAt-up : ∀ k h → T (k <ℕ suc h) → ∀ m → T (truncAt k m) → T (truncAt h m)
   truncAt-up k h l (mtrunc j) p = lt-trans j k h p l
   truncAt-up k h l (mgrpd _) ()
   truncAt-up k h l minv ()
   truncAt-up k h l mps ()
+  truncAt-up k h l (mmix _) ()
 
   tt₀ : ∀ Δ j k → T (j <ℕ suc k) → ∀ t → T (truncOK₀ Δ j t) → T (truncOK₀ Δ k t)
   tt₀ Δ j k l (var C)        p = anyM-mono (truncAt j) (truncAt k) (truncAt-up j k l) (marksAt Δ C) p
@@ -179,6 +183,7 @@ private
   trunc-from Δ k t (mgrpd _) ()
   trunc-from Δ k t minv ()
   trunc-from Δ k t mps ()
+  trunc-from Δ k t (mmix _) ()
 
   lt-self : ∀ k → T (k <ℕ suc k)
   lt-self zero    = tt
@@ -193,6 +198,7 @@ private
   self Γ x mps        p = ∨-r {jps (hookIP Γ (var x))} (∨-l p)
   self Γ x (mgrpd k)  p = ∨-l (anyM-∈ (grpdLe k) (marksAt Γ x) (mgrpd k) p (lt-self k))
   self Γ x (mtrunc k) p = ∨-l (anyM-∈ (truncAt k) (marksAt Γ x) (mtrunc k) p (lt-self k))
+  self Γ x (mmix g)   p = p
 
   all-self : ∀ Γ x ms → (∀ m → T (m ∈M ms) → T (m ∈M marksAt Γ x)) →
              T (all (λ m → mark Γ m (var x)) ms)
@@ -266,6 +272,13 @@ module _ (closed : Closed) (laws : BinderLaws) (fstab : FormerStable) (fistab : 
     snd (Th.judge-[] (Fg.forget-tm mark d) (Th.subD (Fg.forget-sub mark sd)) (resp sd)) p
   markSub {Γ} {Δ} {σ} {t} {A} {mgrpd k}  sd d p = isGrpd-[] fstab tstab (Th.subD (Fg.forget-sub mark sd)) (resp sd) k t p
   markSub {Γ} {Δ} {σ} {t} {A} {mtrunc k} sd d p = truncOK-[] fstab tstab (Th.subD (Fg.forget-sub mark sd)) (resp sd) k t p
+  markSub {Γ} {Δ} {σ} {var x} {A} {mmix g} sd d p =
+    let (B , eq) = marks-lookup Γ x (mmix g) p in
+    all-∈ (λ n → mark Δ n (lookupₛ σ x)) (marksAt Γ x) (mmix g) (sub-marks sd eq) p
+  markSub {t = bvar _ _}    {m = mmix _} _ _ ()
+  markSub {t = coh _ _ _}   {m = mmix _} _ _ ()
+  markSub {t = cst _}       {m = mmix _} _ _ ()
+  markSub {t = bnd _ _ _ _} {m = mmix _} _ _ ()
 
   ----------------------------------------------------------------------
   -- Renaming.
@@ -307,3 +320,11 @@ module _ (closed : Closed) (laws : BinderLaws) (fstab : FormerStable) (fistab : 
   markRen {Γ} {Γ′} {ρ} {t} {A} {mps}  r d p = snd (Th.judge-[] (Fg.forget-tm mark d) (ren-D r) (respR r)) p
   markRen {Γ} {Γ′} {ρ} {t} {A} {mgrpd k}  r d p = isGrpd-[] fstab tstab (ren-D r) (respR r) k t p
   markRen {Γ} {Γ′} {ρ} {t} {A} {mtrunc k} r d p = truncOK-[] fstab tstab (ren-D r) (respR r) k t p
+  markRen {Γ} {Γ′} {ρ} {var x} {A} {mmix g} r d p =
+    let (B , eq)          = marks-lookup Γ x (mmix g) p
+        (j , ej , _ , mj) = RR._⊢ren_∶_.look r x eq in
+    subst (λ X → T (mark Γ′ (mmix g) X)) (sym ej) (subst (λ ms → T (mmix g ∈M ms)) (sym mj) p)
+  markRen {t = bvar _ _}    {m = mmix _} _ _ ()
+  markRen {t = coh _ _ _}   {m = mmix _} _ _ ()
+  markRen {t = cst _}       {m = mmix _} _ _ ()
+  markRen {t = bnd _ _ _ _} {m = mmix _} _ _ ()

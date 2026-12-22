@@ -89,6 +89,7 @@ markT-⊆ Γ minv       t p = p
 markT-⊆ Γ mps        t p = p
 markT-⊆ Γ (mgrpd k)  t p = ∧-l {SO.mark Γ (mgrpd k) t} p
 markT-⊆ Γ (mtrunc k) t p = p
+markT-⊆ Γ (mmix g)   t p = p
 
 private
   not-true : ∀ {a} → T a → T (not a) → ⊥
@@ -163,6 +164,7 @@ private
              T (not (isSubOcc u))
   entry-ok Δ k u (minv ∷ ms) o a = entry-ok Δ k u ms (snd (T∧ {markT Δ minv u} o)) a
   entry-ok Δ k u (mps ∷ ms) o a = entry-ok Δ k u ms (snd (T∧ {markT Δ mps u} o)) a
+  entry-ok Δ k u (mmix g ∷ ms) o a = entry-ok Δ k u ms (snd (T∧ {markT Δ (mmix g) u} o)) a
   entry-ok Δ k u (mgrpd j ∷ ms) o a =
     ∧-r {SO.mark Δ (mgrpd j) u} (fst (T∧ {markT Δ (mgrpd j) u} o))
   entry-ok Δ k u (mtrunc j ∷ ms) o a =
@@ -190,12 +192,14 @@ markVarT {Γ} {i} w eq = go (marksAt Γ i) (SO.markVar (Emb.ctx w) eq)
     go (mgrpd k ∷ ms) p = ∧-I (∧-I {SO.mark Γ (mgrpd k) (var i)} (fst (T∧ {SO.mark Γ (mgrpd k) (var i)} p)) tt)
                               (go ms (snd (T∧ {SO.mark Γ (mgrpd k) (var i)} p)))
     go (mtrunc k ∷ ms) p = ∧-I (fst (T∧ {SO.mark Γ (mtrunc k) (var i)} p)) (go ms (snd (T∧ {SO.mark Γ (mtrunc k) (var i)} p)))
+    go (mmix g ∷ ms)   p = ∧-I (fst (T∧ {SO.mark Γ (mmix g) (var i)} p)) (go ms (snd (T∧ {SO.mark Γ (mmix g) (var i)} p)))
 
 module _ (closed : Closed) where
   markSubT : RST.MarkSub
   markSubT {m = minv}     sd d p = SO.markSub closed {m = minv} (Emb.sub sd) (Emb.tm d) p
   markSubT {m = mps}      sd d p = SO.markSub closed {m = mps} (Emb.sub sd) (Emb.tm d) p
   markSubT {m = mtrunc k} sd d p = SO.markSub closed {m = mtrunc k} (Emb.sub sd) (Emb.tm d) p
+  markSubT {m = mmix g}   sd d p = SO.markSub closed {m = mmix g} (Emb.sub sd) (Emb.tm d) p
   markSubT {Γ} {Δ} {σ} {t} {m = mgrpd k} sd d p =
     ∧-I (SO.markSub closed {m = mgrpd k} (Emb.sub sd) (Emb.tm d) (∧-l {SO.mark Γ (mgrpd k) t} p))
         (head t (∧-l {SO.mark Γ (mgrpd k) t} p) (∧-r {SO.mark Γ (mgrpd k) t} p))
@@ -211,6 +215,7 @@ module _ (closed : Closed) where
   markRenT {m = minv}     r d p = SO.markRen closed {m = minv} (Emb.ren r) (Emb.tm d) p
   markRenT {m = mps}      r d p = SO.markRen closed {m = mps} (Emb.ren r) (Emb.tm d) p
   markRenT {m = mtrunc k} r d p = SO.markRen closed {m = mtrunc k} (Emb.ren r) (Emb.tm d) p
+  markRenT {m = mmix g}   r d p = SO.markRen closed {m = mmix g} (Emb.ren r) (Emb.tm d) p
   markRenT {Γ} {Γ′} {ρ} {t} {m = mgrpd k} r d p =
     ∧-I (SO.markRen closed {m = mgrpd k} (Emb.ren r) (Emb.tm d) (∧-l {SO.mark Γ (mgrpd k) t} p))
         (head t (∧-r {SO.mark Γ (mgrpd k) t} p) d)

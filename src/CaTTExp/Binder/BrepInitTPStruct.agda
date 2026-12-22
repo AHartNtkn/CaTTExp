@@ -185,6 +185,7 @@ marksOKAt-eq m j ms with j <ℕ m
   allS (BM.mps ∷ ms)        = refl
   allS (BM.mgrpd _ ∷ ms)    = allS ms
   allS (BM.mtrunc _ ∷ ms)   = allS ms
+  allS (BM.mmix _ ∷ ms)     = refl
 ... | false = allI ms
   where
   allI : ∀ ms → all BC.isInvMark ms ≡ all IC.isInvMark ms
@@ -193,6 +194,7 @@ marksOKAt-eq m j ms with j <ℕ m
   allI (BM.mps ∷ ms)        = refl
   allI (BM.mgrpd _ ∷ ms)    = refl
   allI (BM.mtrunc _ ∷ ms)   = refl
+  allI (BM.mmix _ ∷ ms)     = refl
 
 posFrom-tr : ∀ m Δ → T (bfCtx Δ) → BC.posFrom m (trCtx Δ) ≡ IC.posFrom m Δ
 posFrom-tr m I.ε             _ = refl

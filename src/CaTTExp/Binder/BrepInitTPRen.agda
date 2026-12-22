@@ -394,6 +394,7 @@ module _ (selfm : SelfMark) where
 ∈M-self BM.mps        = tt
 ∈M-self (BM.mgrpd k)  = ==ℕ-refl k
 ∈M-self (BM.mtrunc k) = ==ℕ-refl k
+∈M-self (BM.mmix g)   = BM.==G-refl g
 
 private
   ∈-all : ∀ ns ms → (∀ m → T (m BM.∈M ns) → T (m BM.∈M ms)) → T (all (λ m → m BM.∈M ms) ns)

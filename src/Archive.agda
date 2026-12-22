@@ -448,6 +448,8 @@ import CaTTExp.Binder.BrepGBExamples
 import CaTTExp.Binder.BrepGBMark
 import CaTTExp.Binder.BrepMMSlot
 import CaTTExp.Binder.BrepMMSlotExamples
+import CaTTExp.Binder.GapMark
+import CaTTExp.Binder.GapMarkExamples
 import CaTTExp.Uniform.MarksRepaired
 import CaTTExp.Uniform.Exact1
 import CaTTExp.Uniform.Exact1Gray

@@ -578,6 +578,7 @@ minT (mtrunc k ∷ ms) = minM (just k) (minT ms)
 minT (minv ∷ ms)     = minT ms
 minT (mps ∷ ms)      = minT ms
 minT (mgrpd _ ∷ ms)  = minT ms
+minT (mmix _ ∷ ms)   = minT ms
 
 toM : Maybe Nat → List Mark
 toM (just k) = mtrunc k ∷ []

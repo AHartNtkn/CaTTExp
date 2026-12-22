@@ -364,6 +364,11 @@ That thread is adding the slot-action coherence and Λ/β/η on cells for the re
 1. the act former at a marked map, for the closure clause;
 2. the (×-out) row type, together with κ as a map from the list of A and W into A × W.
 
+**Status (2026-12-22).**
+- *Step 1, done.* `Binder/Mark` has `mmix : Gap → Mark`, where `gap at pl ql` gives the blocks P = inputs at … at+pl−1 and Q the next ql. Spec §8.1's blocks may be longer than one input, so the plan's single gap position was not enough. Every existing kernel reads the new mark by rule (MARK) only. Their MarkSub and MarkRen are extended.
+- *Step 3, declared and closure clauses, done.* `Binder/GapMark`'s `mixMark` is a standalone judgment over BrepMMSlot's signature. It has rule (MARK), and closure under one-slot cuts ⟪L, f, R⟫ ; g, with the block arithmetic of §8.1: a cut into L shifts the blocks, a cut into P or Q enlarges that block, and a nullary cut that empties a block removes the mark. It is stable under substitution and renaming, so MarkSub, MarkRen and MarkVar hold. `Binder/GapMarkExamples` checks the marks, the non-marks, and the certification of a marked entry by refl.
+- *Still open:* the target, source and cells clauses, cuts along κ, \ᵐ, (MIX-intro), (×-out) and C1′, (MIX-refl) and (MIX-iso), and the derivation of the core's rules.
+
 **Agda steps.**
 1. The `Mark` constructor and its reading on list-sourced maps, with substitution stability.
 2. \ᵐ as rsd with a marked entry.

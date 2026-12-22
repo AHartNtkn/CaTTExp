@@ -1,6 +1,6 @@
 # Check of the response to `fibrewise-localisation-without-straightening`
 
-2026-12-22, thread "Check the DJ over L derivation". I checked the response files `-analysis.md`, `-pasting.md` and `-check.py` against the prompt, `conjectures/outbox/fibrewise-localisation-without-straightening.md`.
+2026-12-22, thread "Check the DJ over L derivation". I checked the response files `-analysis.md`, `-pasting.md` and `-check.py` against the prompt, `conjectures/answered/fibrewise-localisation-without-straightening-2026-12-22/prompt.md`.
 
 **Verdict.** The response proves the statement true in unflagged complete Segal Θ-spaces without straightening. As far as I can check at argument level, the mathematics is right. **It does not answer Question 1 as posed.** The proof does not use only the listed tools: it defines objects by their nerves ((5), (8)), and it detects equivalences by evaluating on every test shape. **Question 2 is not addressed.** The response says that Questions 2 and 3 are not needed.
 

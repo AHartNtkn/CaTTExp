@@ -422,7 +422,7 @@ So multimaps extend once (a) is written and multimap cylinders are defined (F7).
 4. Multimaps: (a), (b) and multimap cylinders, with the chapter 8 and groupoid-core threads.
 5. ~~`ps`~~ (evidence form accepted everywhere).
 
-### 4.8 BREP's action at a change of the diagram context Θ (2026-12-22) [sketch, unchecked]
+### 4.8 BREP's action at a change of the diagram context Θ (2026-12-22) [sketch; checked 2026-12-22: plan right, step 1 needs the repair H1, `reviews/brep-change-of-theta-check-2026-12-22.md`]
 
 *Item 6 of the r5/r6 prompts lists this as not established, and the r6 reading names it as the likeliest place for 𝒦 to fail (e). The rules are spec §9.3 as of PR 1731: η, naturality in W and the (cone) cells for Φ ≠ X_i are derived.*
 

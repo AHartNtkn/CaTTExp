@@ -163,6 +163,7 @@ import CaTTExp.Strict.Atoms
 import CaTTExp.Strict.CMonSolver
 import CaTTExp.Strict.Generation
 import CaTTExp.Strict.BasisCheck
+import CaTTExp.Strict.R3Counterexample
 import CaTTExp.Strict.Cylinder
 import CaTTExp.Strict.GlobBasis
 import CaTTExp.Strict.NuMap

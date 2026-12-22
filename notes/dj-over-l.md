@@ -347,7 +347,32 @@ Uses of G with general fibres (object-indexed colimits for a general index, §9.
 ### 11.5 Work items (owner: this thread unless stated)
 
 - (a) Spec §9.2 and §9.4: the CF-L definition per §11.3; DJ-cocart_L's family clause per §11.1; the status rows of §9.0. *Started.*
-- (b) Spec §9.2 and §9.4: DESC_{≥1} at partially lax μ restricted to cocartesian maps (with Cor. 1.8.4 as the source), or with comparisons pseudo in the fibre direction. Theorem G restated, either for groupoid fibres or with the cartesian-cylinder colimit. Each use of G gets checked against the restated version. The Desc^μ cylinder reading is shared with `higher-inductive.md` §6, whose owner is to be told.
+- (b) Spec §9.2 and §9.4: DESC_{≥1} at partially lax μ restricted to cocartesian maps (with Cor. 1.8.4 as the source), or with comparisons pseudo in the fibre direction. Theorem G restated, either for groupoid fibres or with the cartesian-cylinder colimit. Each use of G gets checked against the restated version. *Done 2026-12-22 for (b): restricted to cocartesian maps, G restated for groupoid fibres, uses audited in §11.6; F10g and F11c reopened and owned here.*
 - (c) Agda (standard 9): the Gray-square defect (no functor I × D¹ → I ⊗ I over the pieces restricts to the universal Gray cocone), and the families defect for DJ-cocart_L. The D³ hom computation needs 3-cells, which the 2-categorical Agda does not have, so it stays paper and script.
 - (d) `conjectures/outbox/lax-straightening-all-functors.md`: its descent question (Q1) is refuted as posed when Cocart^lax's cells are Gray (the Gray square is a counterexample on one edge). Its conventions for Fun^lax(S, Cat_ω) mix the cartesian and the Gray enrichment. It is withdrawn from "ready to send" and gets rewritten, around which enrichment makes straightening and descent hold together.
 
+
+### 11.6 Audit of the affected uses (2026-12-22)
+
+Every use, across the spec, the notes, the checker and the Agda, of DESC_{≥1} at a partially lax marking for all maps, or of G / G₁-tot with non-groupoid fibres. "Survives" means the use only needs groupoid (or set) fibres, gluing (DESC₀), invertible DESC₁ (uniqueness), or cocartesian maps.
+
+| Use | Where | Verdict | Action |
+|---|---|---|---|
+| DESC_{k+1} at partially lax μ, all maps | spec/09 §9.2 schema | fails (Gray square) | restricted to cocartesian θ; HHLN-style relaxation is the rewritten outbox question |
+| DESC semantics status ("(∞,1) data for all maps by lax straightening") | spec/09 status | fails as worded (HHLN's comparisons are pseudo, not Gray) | reworded |
+| G-fibre, "lax colimit = total space" | spec/09 Theorem G, status rows | fails for non-groupoid fibres; holds for groupoid fibres | restated |
+| G₁ existence, transport, uniqueness of gluing | spec/09, universe-free-principles §3.3 | survives (DESC₀, invertible DESC₁) | none |
+| G₁-tot (homs of the collage from DESC-or and DJ) | universe-free-principles §3.3 steps 1–4 | fails at step 3 for non-groupoid homs | revision note; F10g reopened |
+| Relative G₁, G⁺ total-space formula | spec/09 G⁺ row; §3.3 | survives for groupoid C_v, fails in general | row revised |
+| Lists via G⁺ | spec/09 | survives (set-valued pieces) | none |
+| §9.7 object-indexed colimits | spec/09 row 9.7 | "lax colimit as total space": groupoid-valued only; localisation of the glued total space survives as a statement about the DESC₀ total space | row revised; check pending (S59) |
+| Prop G_k, Fib(⟦Γ⟧) ≃ lax diagrams | higher-inductive §6 | survives on objects and cocartesian maps; fails on all maps | revision note; F11c reopened |
+| ℕ, ℤ, encode–decode, T-graph, T-loc, EX, coequalisers | notes passim | survive (set/groupoid fibres) | none |
+| Checker vignette 16, `desc_datum` | checker | survives (DESC₀, discrete colimits, groupoid pieces) | none |
+| EffectiveGroupoidQuotient | Agda | survives (groupoid data) | none |
+| Map^{cc} in universe-classifiers | notes | survives (cocartesian maps) | none |
+| Collage.agda | Agda | survives as the cartesian collage; its header's identification with the Gray pushout holds only for groupoid A | header corrected |
+| RelCollage.agda, strict cylinder | Agda | survives | none |
+| RelCollage.agda, "lax form over the Gray cylinder" remarks | Agda comments | the lax form is now suspect (it would make the collage the Gray pushout) | left as remarks; superseded by this table |
+
+**What replaces the lost uses.** No use found needs the general (non-groupoid) total-space formula or DESC₁ for all maps: every concrete construction downstream uses set or groupoid fibres or cocartesian maps. The general statement that would restore them, which cylinder (cartesian, pseudo-in-the-fibre comparisons) makes straightening of all maps and descent hold together for all fibres, is the lead question of the rewritten `conjectures/outbox/lax-straightening-all-functors.md` (§11.5 (d)).

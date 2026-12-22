@@ -202,6 +202,8 @@ This needs no condition on Δ (recursive constructors, marks and cells included)
 
 Turning "up to unit coherences" into an equivalence of contexts is the step B6 makes for A = ⊤ (free object = lax colimit of the point, `specified-cones.md` §6: proved for dim Θ ≤ 1, B20 for dim 2, open above). B6's maps φ, ψ use only that the constant diagram sends positive generators to identities, so they apply verbatim with ⊤ replaced by any A; the relative form is the same item.
 
+*Revision 2026-12-22 (ledger F11c, reopened; `dj-over-l.md` §11.4, §11.6).* DESC_{≥1} at a partially lax μ holds only for cocartesian maps, since for all maps with Gray comparison cells it is false in Cat_ω (the Gray square). So the equivalence below holds on objects (DESC₀, and uniqueness of gluing) and on cocartesian maps with their cells, not on all maps. The same applies to the one-step straightening over free objects below: Fib(⟦Γ_Δ⟧) matches lax Γ_Δ-diagrams on objects and cocartesian maps. Its 2-cells are oplax at citation level (Gepner–Heine Cor. 1.8.4); the lax orientation is S59(a)(B). The examples (ℕ, ℤ, set fibres) are unaffected.
+
 **Prop G_k (cocartesian fibrations over A ⊠ ⟦Dᵏ⟧) [proved here, relative to B6 at Dᵏ].** For every k ≥ 0 and every object A, restriction gives an equivalence, with the LIFT clauses at every level,
 
   Fib(A ⊠ ⟦Dᵏ⟧)  ≃  Desc^∅(Dᵏ; const A).

@@ -397,6 +397,17 @@ _ : is-just (tyOf (cellsCtx SubI ιI (minv ∷ [])) (introCAt sIntroC 1 TbI W (a
   ∷ [] ≡ true ∷ false ∷ true ∷ []
 _ = refl
 
+-- ⟨β⟩ is inv exactly when its only premise is "β inv": (SUB-cons) at
+-- Sub(L; [inv]; inv) and Core(L) (k > n, tail inv); not with the
+-- component-form premise (Loc(L) at k = 1, Sub(L; [], [inv]; ∅) at
+-- k = 2) nor with no premise (the empty profile)
+_ : mark (cellsCtx SubI ιI (minv ∷ [])) minv (introCAt sIntroC 1 TbI W (arr ⋆ W SubI) (var 5) (var 6) (var 7))
+  ∷ mark (cellsCtx CoreL ιC (minv ∷ [])) minv (introCAt sIntroC 0 TbC W (arr ⋆ W CoreL) (var 5) (var 6) (var 7))
+  ∷ mark (cellsCtx LocL ιL (minv ∷ [])) minv (introCAt sIntroC 1 TbL W (arr ⋆ W LocL) (var 5) (var 6) (var 7))
+  ∷ mark (cellsCtx EmpL ιE []) minv (introCAt sIntroC 0 TbE W (arr ⋆ W EmpL) (var 5) (var 6) (var 7))
+  ∷ [] ≡ true ∷ true ∷ false ∷ false ∷ []
+_ = refl
+
 ΓθI : Ctx
 ΓθI = Γ ▸ arr ⋆ W SubI ▸ arr ⋆ W SubI ▸ arr (arr ⋆ W SubI) (var 5) (var 6)
 
@@ -419,6 +430,9 @@ _ : is-just (tyOf (cells2Ctx SubR ιR (minv ∷ [])) (intro2 2 TbR SubR))
   ∷ is-just (tyOf (cells2Ctx SubR ιR []) (intro2 2 TbR SubR))
   ∷ is-just (tyOf (cells2Ctx LocL ιL []) (intro2 1 TbL LocL))
   ∷ [] ≡ true ∷ false ∷ true ∷ []
+_ = refl
+
+_ : mark (cells2Ctx SubR ιR (minv ∷ [])) minv (intro2 2 TbR SubR) ≡ false
 _ = refl
 
 -- εC at k = 2 (Loc(L)) and its inv mark

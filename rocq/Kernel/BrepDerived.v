@@ -12,7 +12,8 @@ Import ListNotations.
    boundary correction of spec 09 §9.3 (INIT, "boundary corrections for
    cells") in the case where the boundaries are entries. At a sort source
    X_j, β_u ends at leg_j ; u, so r is whiskered by leg_j. It is inv when r is
-   (the mark is read by the kernel, through (LAM-inv)). *)
+   (the mark is read by the kernel, through (LAM-inv)). The constructor at a
+   3-cell entry between two such 2-cell entries is `cell_ctor3` below. *)
 Section Derived.
 Context {K : Type} (des : des_name -> K) (brep : brep_name -> K).
 
@@ -106,7 +107,10 @@ Definition lwhisker2 a b h c f g al al' e : Tm K :=
 (* The constructor at a 3-cell entry e : d ⇛ d' between 2-cell entries
    d, d' : a ⇒ b: Λ on cells at level 2 (b_lam_hi), from Λd to Λd', of the body
    β_d ; (β_a ; e ; β_b⁻¹) ; β_d'⁻¹, where β_d : Λd ▹ π ⇛ body_d is the β of
-   Λ on cells. *)
+   Λ on cells. It is inv when e is (through (LAM-inv)). Given a well-formed E,
+   this is a function of the stated shape; it does not check that d and d'
+   have the same source as e or the same W (both follow from e's type), and
+   on an ill-formed E its output is rejected by the kernel. *)
 Definition cell_ctor3 (P : Ctx K) ns q (v : Sub K) (E : Ctx K) ms (e : nat) : option (Tm K) :=
   let p := len P in
   let n := len (instantiate P q v E) in

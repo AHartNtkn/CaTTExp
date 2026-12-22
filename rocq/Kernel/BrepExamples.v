@@ -368,9 +368,10 @@ Example kernel_3cell_ctor :
 Proof. vm_compute. reflexivity. Qed.
 Example kernel_3cell_inv : forall ms, ms = [(5, inv)] \/ ms = [] ->
   match BrepDerived.cell_ctor3 primitive brep kA [] 1 (id_sub_n kernel_name 1) k3 ms 5 with
-  | Some t => jinv (judge_term no_definitions [] kA t) = match ms with [] => false | _ => true end
+  | Some t => (exists A, kchecks kA t A) /\
+              jinv (judge_term no_definitions [] kA t) = match ms with [] => false | _ => true end
   | None => False end.
-Proof. intros ms [-> | ->]; vm_compute; reflexivity. Qed.
+Proof. intros ms [-> | ->]; vm_compute; (split; [eexists; reflexivity|reflexivity]). Qed.
 (* At a sort source: e : r ⇛ r' between cells r, r' : s ⇒ t, s, t : X → X,
    whiskered by the leg *)
 Definition ks3 := kctx [star; star; arr star (var 0) (var 1); arr star (var 1) (var 1);
@@ -388,4 +389,10 @@ Example sort_source_3cell_ctor :
       l5 l6)
   | _, _, _ => False end.
 Proof. vm_compute. reflexivity. Qed.
+Example sort_source_3cell_inv : forall ms, ms = [(7, inv)] \/ ms = [] ->
+  match BrepDerived.cell_ctor3 primitive brep kA [] 1 (id_sub_n kernel_name 1) ks3 ms 7 with
+  | Some t => (exists A, kchecks kA t A) /\
+              jinv (judge_term no_definitions [] kA t) = match ms with [] => false | _ => true end
+  | None => False end.
+Proof. intros ms [-> | ->]; vm_compute; (split; [eexists; reflexivity|reflexivity]). Qed.
 End InKernel.

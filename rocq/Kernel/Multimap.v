@@ -15,8 +15,13 @@ Import ListNotations.
      planar substitution would force a strictly associative model of the Gray
      multicategory (spec ch. 8, §8.1).
 
+<<<<<<< HEAD
    Neither has premises, and neither has declared marks: marks of multimaps are
    not encoded yet, so a composite of two inv maps is not inv (sound, a restriction). The nullary list ⟪⟫ needs the unit ⊤, so Φ is nonempty here. *)
+=======
+   Neither has premises, and neither has declared marks: marks of multimaps wait
+   for R1b. The nullary list ⟪⟫ needs the unit ⊤, so Φ is nonempty here. *)
+>>>>>>> origin/main
 Inductive mm_name := mm_list (n : nat) | mm_psub (a b c : nat).
 
 Definition mm_eqb x y :=

@@ -143,6 +143,26 @@ def steiner(B, D, tag):
             assert sum(lo.values()) == 1 and sum(hi.values()) == 1, ('unital', tag, b)
 
 
+def join_formula(tree, n, D):
+    """The transfor part equals the join D^n * Q^0 with D^n collapsed to c (Ara-Maltsiniotis sign
+    d(e * b) = de * b + (-1)^(|e|+1) e * db, e * () = e, () * b = b, d(vertex) = ()), which is
+    the paper proof of Lemma J for every n."""
+    V = globular(tree)
+    dim = {v[0]: v[1] for v in V}
+    src = {v[0]: v[2] for v in V}
+    tgt = {v[0]: v[3] for v in V}
+    for e in disk_cells(n):
+        for x in dim:
+            out = {('-', x): 1} if e[0] == 0 else {('P', f, x): c for f, c in d_disk(e).items()}
+            s = (-1) ** (e[0] + 1)
+            if dim[x] == 0:
+                if e[0] == 0:
+                    out = add(out, {('c',): s})
+            else:
+                out = add(out, {('P', e, src[x]): -s, ('P', e, tgt[x]): s})
+            assert out == D[('P', e, x)], ('join formula', tree, n, e, x)
+
+
 def control():
     # the checker is not vacuous: a 2-cycle of 1-cells is rejected as a loop
     B = {'a': 0, 'b': 0, 'f': 1, 'g': 1}
@@ -165,6 +185,8 @@ if __name__ == '__main__':
             for n in range(NMAX + 1):
                 B, D = complex_J(t, n)
                 steiner(B, D, (t, n))
+                join_formula(t, n, D)
                 count += 1
     print(f'{count} pairs (pasting Q with <= {N} edges, n <= {NMAX}): J_n(Q) is a chain complex, '
-          f'strongly loop-free and unital')
+          f'strongly loop-free and unital; '
+          f'its transfor part is the collapsed join (D^n * Q)/D^n')

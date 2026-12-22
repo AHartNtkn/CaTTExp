@@ -305,7 +305,7 @@ The trick of item 3 does not extend to other maps either. It reduces a : X → Y
 
 **What would close it.** Two things: S64(b′)(ii) for the second step, and one new principle for the first. Mapping objects over groupoid bases would be enough for the first, but less is needed.
 
-**Candidate (G-abs), abstraction over the points of a groupoid** [checked at argument level: sound, no collapse found]. It is stated in LIFT form, like (FIB-tr).
+**(G-abs), abstraction over the points of a groupoid** [checked at argument level: sound, no collapse found; **in the kernel**, spec §6.10, with C5⁺ row 51 in `kernel-soundness.md` §44]. It is stated in LIFT form, like (FIB-tr).
 
 ```
 (G-abs)   Γ ⊢ G grpd_1,   Γ ⊢ Y → G,   Γ ⊢ P → Y,      G, Y, P not mentioning g

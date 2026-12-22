@@ -1763,6 +1763,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 48 | (INV-pt): a pseudo cell between maps, `inv` at a generic point, is `inv` (spec §3.3; ledger E26) | mark transfer (§39.4) for `inv` with A §1 item 2. (c′): the glued premise at the point variable is read over the glued comprehension as in row 33, and Theorem 2.2′'s criterion applies to the displayed cell in the fibre over the syntactic image | **yes**: in house `reviews/inv-pt-check-2026-12-22.md` §6; independently `reviews/inv-pt-independent-check-2026-12-22.md` (PR 2065) | the criterion's relative form; the decision restriction of spec §3.3 |
 | 49 | (GLB): globe restriction of the generic parameter in (MIX-intro) and (SUB-uni)'s tail premise, with 𝔻 → ℕ by INIT; instance (GLB-Σ) (spec §3.9; ledger E27) | rows 43 and 34 with the glued premise used only at glued globes: a displayed j-cell over a closed syntactic j-cell is a map from the glued 𝔻_j, with U := ⊤; the glued 𝔻 → ℕ is an INIT instance with a fixed base (for (GLB-Σ), the colimit row) | **yes**: `reviews/globe-tests-check-2026-12-22.md` §7 | the reading of generic parameters at points of the glued context; the relative criterion (as rows 43, 48) |
 | 50 | (GRPD-intro-rel) (spec §3.9) | syntactic part: the rule; displayed part: u ∘ q′ over the glued globe, the glued premise, then Theorem 2.2′ in the glued category as in row 48 | **yes**: `reviews/globe-tests-check-2026-12-22.md` §7 | as row 49 |
+| 51 | (G-abs), abstraction over the points of a `grpd_1` object (spec §6.10; ledger E28) | §44.2: A §1 for a LIFT-stated head; displayed solution the inverse of R̃, an equivalence by Lemma 44.1 (relative descent of sections over a glued groupoid) | in house (§44), not independently | Lemma 44.1 steps 1 and 4; DESC in Cat_ω at a groupoid index |
 
 ### 40.4 What is not yet checked, with owners
 
@@ -2128,32 +2129,52 @@ The pair υ and d of the reading are both fillers at the identity lift, so LIFT�
 
 **Gluing (row 47), for the lift form.** (FIB-tr) is now a head with a universal property, stated by LIFT, like DESC and FULL-lift. So A §1 applies as it does there. Choose the semantic tr_c and λ_c as the displayed solution. The (tr-lift) fillers are the inverses of the semantic equivalence R_{s,T}. Their marks hold because those maps are equivalences. (tr-cc) holds at a **distinguished** lift, where the filler is invertible at points and at each cell of W, since its naturality cells compare two cartesian lifts of one base cell. *Corrected 2026-12-22* (`reviews/semistrict-surface-heads-r7-rigid-reading-2026-12-22.md` §7, PR 2036): as first merged, (tr-mark) and (tr-cc) asked only for cocartesian components at points. That made every 2-cell `inv`: at c = 1 over ⊤, any θ with identity components and a non-invertible naturality cell α. The premise is now the whole family, distinguished, and the five derivations meet it (spec §9.2). Checked (`reviews/fib-tr-lift-form-check-2026-12-22.md`, PR 2040): (tr-lift) is sound, the five derivations meet the distinguished premise, and G1 disappears: the naturality cells of tr_c at cells of B are part of the universal solution, not free terms, and (tr-cell) is a derived statement about them.
 
-## 44. (G-abs), abstraction over the points of a groupoid: the C5⁺ row, prepared [in-house, 2026-12-22, argument level, unchecked; the rule is not in the spec]
+## 44. (G-abs), abstraction over the points of a groupoid: row 51 [in-house, 2026-12-22, argument level; the rule is checked (`reviews/g-abs-check-2026-12-22.md`, PR 2078), this row is not independently checked]
 
-The candidate rule is in `truncation-from-homs.md` §8.4. Its check is `reviews/g-abs-check-2026-12-22.md` (PR 2078): sound, with no collapse found, and three repairs R1–R3. This section writes the row that the check asks for, so that the rule can go in with its row if it is adopted. Read with R1 and R2:
+The rule is spec §6.10, in LIFT form, with the side condition (repairs R1–R3 of the check applied):
 
 ```
 (G-abs)   G grpd_1,  q : Y → G,  r : P → Y,  G, Y, P not mentioning g
-          R : sections of r  →  (Γ, g : ⊤ → G ⊢ sections of r_g : P_g → Y_g),   restriction to the fibres
-          LIFT (ch. 7 §7.1) for R
+          R : Sect_Γ(P → Y) → Sect_{Γ, g : ⊤ → G}(P_g → Y_g),  restriction      ⟹  LIFT for R
 ```
 
 ### 44.1 Lemma (relative descent of sections over a glued groupoid)
 
-Let G̃ be a glued object whose mark `grpd_1` holds in the gluing: the syntactic derivation, and the displayed component in P_{grpd_1} relative to G(SG) (§39.4). Let Ỹ → G̃ and P̃ → Ỹ be glued maps. Then restriction R̃, from sections of P̃ → Ỹ to families of sections of the fibres over the glued generic point, is an equivalence in the fibre over the syntactic image.
+Let G̃ be a glued object whose mark `grpd_1` holds in the gluing: the syntactic derivation, and the displayed component in P_{grpd_1} relative to G(SG) (§39.4). Let Ỹ → G̃ and P̃ → Ỹ be glued maps. Then the glued restriction R̃, from sections of P̃ → Ỹ to families of sections of the fibres over the glued generic point, is an equivalence in the fibre over the syntactic image.
 
 *Proof.*
-1. *The total is a groupoid.* The total of a displayed object relative to a groupoid G(SG), with displayed part in P_{grpd_1} relative to it, is a groupoid. Relative `grpd_1` says that its cells are `inv` as soon as their images are, and the images are `inv` in G(SG). Write |G̃| for this total, a space.
-2. *Descent in Cat_ω.* Every map to a space is a cocartesian fibration, because equivalences lift. Its straightening exhibits the total Ỹ as colim_{g ∈ |G̃|} Ỹ_g. Pulling back along P̃ → Ỹ preserves this colimit (DESC's semantic content, for a groupoid index). So sections of P̃ → Ỹ are lim_{g ∈ |G̃|} of the sections of the fibres.
-3. *The point variable.* The glued premise at g : ⊤ → G̃ is read over the glued comprehension, as in rows 33 and 48. So a glued family over g is exactly an element of that limit, indexed by all of |G̃|. This includes the displayed points over each closed syntactic point.
-4. *Relative to the syntactic image.* Limits in the gluing are computed componentwise, the syntactic one by G, which preserves limits. So R̃ is the pullback of the semantic equivalence of step 2 along the syntactic component of R. That component is an equivalence on derivations by the rule itself (LIFT). A pullback of an equivalence is one, and the fibre map over the syntactic image is an equivalence. ∎
+1. *The total is a groupoid.* G(SG) is a groupoid, because G sends the syntactic `grpd_1` derivation into P_{grpd_1} ((e) of §39.4). The displayed component is relatively `grpd_1`: its cells are `inv` as soon as their images are. So the total |G̃| is a space.
+2. *Descent in Cat_ω.* A map to a space is a cocartesian fibration, because equivalences lift. Straightening exhibits the total Ỹ as colim_{g ∈ |G̃|} Ỹ_g. Pullback along P̃ → Ỹ preserves this colimit: this is DESC's semantic content at a groupoid index, which holds in Cat_ω. So sections of P̃ → Ỹ are lim_{g ∈ |G̃|} of the sections of the fibres.
+3. *The point variable.* A glued term in Γ̃, g is interpreted over the glued comprehension, so it is a family over all of |G̃|, functorial along its paths. That includes the displayed points over each closed syntactic point. This is the reading that rows 33 and 48 use for point binders, here for a term premise. So a glued family over g is exactly an element of the limit in step 2.
+4. *Relative to the syntactic image.* Limits in the gluing are computed componentwise, the syntactic one through G, which preserves limits. So R̃ is the pullback of the semantic equivalence of step 2 along the syntactic component of R, and that component is an equivalence on derivations by the rule itself. A pullback of an equivalence is an equivalence, so the fibre map over the syntactic image is one. ∎
 
-### 44.2 The row
+### 44.2 Row 51, in full
+
+The criterion is A §1 for a head with a universal property stated by LIFT, as for DESC, FULL-lift and (FIB-tr) (row 47).
+
+1. *Existence of the displayed operation.* For a glued t in Γ̃, g, the displayed abs(t) is the inverse of R̃ (Lemma 44.1) applied to t's displayed component, over the syntactic abs(t). β_t is the counit of that equivalence, which is `inv`.
+2. *The higher lifts.* LIFT_{k+1} fillers are the inverse of R̃ on k-cells of the section objects. Lemma 44.1 is stated for the whole section ω-categories, so they exist at every k, with `inv` comparison cells.
+3. *Universality (C′(a)).* The chosen displayed solution is the inverse of an equivalence, so any other displayed solution is joined to it by a contractible choice. That is "choose the universal one", as in row 47. No cell is chosen separately, because LIFT₁ joins abs(t) with every section whose restriction is t.
+4. *Marks.* β_t and the LIFT comparisons are `inv`: they are comparison cells of an equivalence, and A §1 item 2 applies.
+5. *(d), transport along D.* The operations are inverses of an equivalence natural in (G, Y, P). So conjugating the inputs by `inv` cells conjugates the outputs, and terms that mention abs transport.
+6. *Substitution.* g is discharged and never substituted. Under σ : Δ → Γ, the glued G̃[σ], Ỹ[σ] and P̃[σ] satisfy the lemma's hypotheses again, since `grpd_1` is stable under substitution.
+7. *Spans (route (B)).* An (G-abs) term at each vertex of a span is given by the rule, and the comparison between vertices is by LIFT₁. This is as for (FIB-tr).
 
 | # | Rule | Gluing | Checked | Depends on |
 |---|---|---|---|---|
-| 51 (if adopted) | (G-abs) in LIFT form (R1), with R2 | A §1 for a LIFT-stated head, as rows 47 (FIB-tr) and DESC. The displayed solution is the inverse of R̃, an equivalence by Lemma 44.1. (d) holds because the fillers are inverses of an equivalence. | no | Lemma 44.1, steps 1 and 4: relative `grpd_1` gives a groupoid total, and limits in the gluing are componentwise |
+| 51 | (G-abs) in LIFT form (spec §6.10; ledger E28) | A §1 for a LIFT-stated head; displayed solution = the inverse of R̃, an equivalence by Lemma 44.1; items 1–7 above | in house, not independently | Lemma 44.1 steps 1 (relative `grpd_1` gives a groupoid total) and 4 (componentwise limits); DESC in Cat_ω at a groupoid index |
 
-### 44.3 Interaction
+### 44.3 The standing constraint, and a check of the existing rules
 
-(G-abs) is incompatible with any rule that gives a path between two points at a generic point. Such a rule would make the families over g transitive, and abstraction would then identify distinct sections. Read with (INV-pt) and (GLB), no current rule does this (check §3). Any future rule that binds two point variables and concludes a cell between them must be checked against (G-abs).
+(G-abs) fixes the reading of a **term** judgment in Γ, g as a family functorial along the paths of G (step 3). That is the reading every term former already has: terms are maps out of the context object, and substitution of a moving point w := p must be sound. The pointwise reading is used only for **mark** premises at point variables: FULL-uni, (INV-pt), and the (GLB) premises. Marks are properties, so there the two readings agree on what they conclude.
+
+So the constraint is: **no rule may produce a term in a context with a point variable g whose soundness rests only on the pointwise reading.** The standard example is a path b → g at a generic point of a connected G. Over BZ, with (G-abs), it would give a section of the universal cover.
+
+The existing term formers that produce cells between points:
+- *(COH)*: coherences only between composites of context cells. With a point variable g and no cell variable at g, no coherence has g at one end and a different point at the other.
+- *(T-fill)* at n = −1 and *(T-ctr)*: these give paths between points, but only in (−1)- or (−2)-truncated C. They are sound under the functorial reading: in a proposition, the space of paths is contractible and so functorial. Applied to C = G, they force G to be a proposition, and then every family over G is constant. Applied to some other C, they produce a path in C, not in G.
+- *(T-hom-pt)*: its premise is a mark at generic points, and its filler is a term in Γ, not in Γ, x, y.
+- *FULL, SUB, BREP lifts, DESC, (FIB-tr), LOC, INIT*: each is stated by LIFT or uni over the whole context, and is interpreted functorially.
+- *Connectedness*: the kernel has no connectedness clause. "Connected" is not a mark, and no rule concludes a term from it.
+
+No existing rule violates the constraint. It is recorded beside the rule (spec §6.10) and in ledger E28.

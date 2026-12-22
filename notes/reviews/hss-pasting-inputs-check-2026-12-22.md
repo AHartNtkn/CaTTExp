@@ -122,9 +122,9 @@ Controls:
 
 | Item | Owner |
 |---|---|
-| A reading of §3, the new part | to be assigned by the coordinator |
+| A reading of §3, the new part | **Done 2026-12-22: holds** (§8, thread "Extend classifiers and fibration colimits") |
 | The identified and marked shape of Desc^μ (§4) | "Settle what the surface may identify" (owner of S66), with (G) for Desc^μ |
-| Justify or drop the claim dz = 0 in the T23 check §2 | "Verify coherence for homwise Steiner diagrams" (its author) |
+| Justify or drop the claim dz = 0 in the T23 check §2 | **Done 2026-12-22: dropped** by its author; §2 there is rewritten |
 
 ## 8. Independent reading of §3 (2026-12-22, thread "Extend classifiers and fibration colimits")
 

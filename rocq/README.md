@@ -121,9 +121,16 @@ the OCaml compiler, and the runtime. Rocq certifies the decoded input.
 The producer's claimed typing, mark values, ordering, and query alignment
 are all checked.
 Packed Rocq proofs also trust Rocq's primitive strings, primitive integers,
-and the selected evaluation backend. The theorem concerns the decoded
+primitive arrays, and the selected evaluation backend. The decoder uses a
+shared array for the binary reference values. The theorem concerns the decoded
 certificate and the independent query, and the decoder's success alone
 proves no typing judgment.
+
+The full Horiz3 theorem audit lists `PrimString`'s `string`, `length` and
+`get`, `PrimArray`'s `array`, `make`, `get`, `set` and `length`, and
+`PrimInt63`'s `int`, `add`, `sub`, `mul`, `lsr`, `land`, `eqb`, `ltb` and
+`leb`. The checker soundness theorem over decoded inputs is closed under
+the global context.
 
 The compiled checker accepted DagSmall and the 18,794-item DagMid against
 their separate query tables and accepted all 66 typed mark exports from
@@ -213,9 +220,13 @@ described above.
 
 ## Horiz3 query 2
 
-The compiled CaTT checker accepts the 779,079-entry certificate against its
-independent query table. The original files are on the
-[`data/horiz3-certificate` branch](https://github.com/AHartNtkn/CaTTExp/tree/data/horiz3-certificate).
+Rocq 9.3.1 built the packed typing theorem for all 779,079 certificate
+entries against the independent query in 3 minutes 49 seconds at 2.7 GiB
+peak resident memory. The extracted CaTT checker accepted the same
+certificate in 90 seconds at 1.7 GiB. The verification used the data
+at commit `20a8f4e564891df897d131c721c165a2c179eb1a`.
+[`data/horiz3-certificate`](https://github.com/AHartNtkn/CaTTExp/tree/data/horiz3-certificate)
+
 From `rocq/`, fetch and check the existing certificate:
 
 ```sh

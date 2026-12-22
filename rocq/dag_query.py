@@ -280,16 +280,20 @@ def emit_rocq(query, items, actions=None, external=None, *, theory="catt", packe
     print("From Stdlib Require Import PArith.BinPos Lists.List.")
     print(f"From CaTTExp Require Import DagTable DagSchedule DagQueryEq DagCatt DagGray Pure {module}.")
     if packed:
-        print("From Stdlib Require Import PrimString.")
+        print("From Stdlib Require Import PrimString Uint63.")
         print("From CaTTExp Require Import DagPacked.")
     if mark_data is not None:
-        print("From CaTTExp Require Import DagMarks GrayMarks.")
+        print("From CaTTExp Require Import Syntax DagMarks GrayMarks.")
     print("Import ListNotations.")
+    if packed:
+        items = list(items) if not isinstance(items, list) else items
+        size = max(len(items), len(external[1]) if external is not None else 0)
+        print(f"Definition shared_references := packed_references {size}%uint63.")
 
     def table(name, rows, ty, term_of, parser):
         if packed:
             packed_rows(f"{name}_data", rows)
-            print(f"Definition {name} := decode_packed {parser} {name}_data.")
+            print(f"Definition {name} refs := decode_packed ({parser} refs) {name}_data.")
         else:
             rocq_list(name, ty, map(term_of, rows))
 
@@ -312,10 +316,11 @@ def emit_rocq(query, items, actions=None, external=None, *, theory="catt", packe
                   f"{rocq_ref(target[0])} {rocq_ty(target[1:])} alignment.")
             check = f"{against} sample schedule q (expected query_items alignment)"
             if packed:
-                print("Definition target_query := match query_items, alignment with")
+                print("Definition target_query refs := match query_items refs, alignment refs with")
                 print("  | Some q, Some pairs => Some (expected q pairs)")
                 print("  | _, _ => None end.")
-                check = f"packed_external_check pure {side} {hint} sample schedule q target_query"
+                check = (f"packed_external_check pure {side} {hint} (sample shared_references) "
+                         "(schedule shared_references) q (target_query shared_references)")
     # Mark exports share the numbered item table with the typing claims.
     if mark_data is not None:
         annotations, claims, verdict = mark_data
@@ -330,13 +335,14 @@ def emit_rocq(query, items, actions=None, external=None, *, theory="catt", packe
         mark_check = f"check_marks_on_query pure sample q annotations mark_claims (Build_verdict {flags})"
         if packed and external is not None:
             print(f"Definition typing_ok q := {check}.")
-            print(f"Definition marks_ok q := match sample with Some sample => {mark_check} | None => false end.")
+            print(f"Definition marks_ok q := match sample shared_references with "
+                  f"Some sample => {mark_check} | None => false end.")
             check, mark_check = "typing_ok q", "marks_ok q"
         check = f"andb ({check}) ({mark_check})"
 
     if packed and external is None:
         print("Definition verify q :=")
-        print(f"  match {', '.join(params)} with")
+        print(f"  match {', '.join(f'{name} shared_references' for name in params)} with")
         print(f"  | {', '.join(f'Some {name}' for name in params)} => {check}")
         print(f"  | {', '.join('_' for _ in params)} => false")
         print("  end.")
@@ -355,9 +361,9 @@ def emit_rocq(query, items, actions=None, external=None, *, theory="catt", packe
         sound = f"{theory}_hint_sound"
         proof = "accepted" if mark_data is None else (
             "(proj1 (proj1 (Bool.andb_true_iff (typing_ok root) (marks_ok root)) accepted))")
-        print("Opaque sample schedule root target_query.")
-        print(f"Definition answer := packed_external_sound pure {side} {hint} sample schedule root "
-              f"target_query {sound} {proof}.")
+        print("Opaque shared_references sample schedule root target_query.")
+        print(f"Definition answer := packed_external_sound pure {side} {hint} (sample shared_references) "
+              f"(schedule shared_references) root (target_query shared_references) {sound} {proof}.")
     if not packed and ty:
         print("Example wrong_type :")
         print("  verify (Build_query (query_ctx root) (query_term root) rstar) = false.")

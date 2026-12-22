@@ -1,4 +1,4 @@
-From Stdlib Require Import Arith.PeanoNat Lists.List Lia FSets.FMapPositive.
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia PArith.BinPos FSets.FMapPositive.
 From CaTTExp Require Import TypingWith Weakening GrayMarks GrayMarksSubst Subst
   CoreOperations CoreOperationScope CoreOperationSubstitution KernelOperations KernelShapeUnfold.
 Import ListNotations.
@@ -128,13 +128,115 @@ Proof.
     (seal_expansion entry) (ut (operation_result head)) body ms (uc G) (us s) args).
 Qed.
 
+Definition sealed_expansions_scoped :=
+  forall key entry, PositiveMap.find key seals = Some entry ->
+    scoped_tm (len (operation_arity (seal_interface entry))) (seal_expansion entry).
+
+Lemma unfoldable_lookup s i :
+  unfoldable_sub s -> unfoldable_tm (sub_lookup K s i).
+Proof.
+  induction s; cbn [sub_lookup unfoldable_sub]; intros ok; [exact I|].
+  destruct ok as [prefix term]. now destruct (Nat.eqb i (sub_len K s)); [exact term|apply IHs].
+Qed.
+
+Fixpoint substitute_unfoldable_tm t s (source : unfoldable_tm t) (args : unfoldable_sub s) {struct t} :
+  unfoldable_tm (subst_tm K t s)
+with compose_unfoldable_sub r s (source : unfoldable_sub r) (args : unfoldable_sub s) {struct r} :
+  unfoldable_sub (compose K r s).
+Proof.
+  - destruct t as [i|D A r|name|[name|name] D ns A r]; cbn [subst_tm unfoldable_tm] in *.
+    + now apply unfoldable_lookup.
+    + exact (compose_unfoldable_sub r s source args).
+    + exact I.
+    + exact (compose_unfoldable_sub r s source args).
+    + destruct source as [source scoped]. rewrite compose_length.
+      exact (conj (compose_unfoldable_sub r s source args) scoped).
+  - destruct r as [|r t]; cbn [compose unfoldable_sub] in *; [exact I|].
+    destruct source as [prefix term].
+    exact (conj (compose_unfoldable_sub r s prefix args) (substitute_unfoldable_tm t s term args)).
+Qed.
+
+Lemma substitute_unfoldable_ty A s :
+  unfoldable_ty A -> unfoldable_sub s -> unfoldable_ty (subst_ty A s).
+Proof.
+  induction A as [|A IH t u]; [now intros|].
+  intros [base [source target]] args. cbn [subst_ty unfoldable_ty].
+  exact (conj (IH base args)
+    (conj (substitute_unfoldable_tm t s source args) (substitute_unfoldable_tm u s target args))).
+Qed.
+
+Definition unfoldable_context (D : Ctx K) :=
+  forall i A, lookup D i = Some A -> unfoldable_ty A.
+
+Lemma unfoldable_context_prefix D A : unfoldable_context (extend D A) -> unfoldable_context D.
+Proof. intros ready i B found. exact (ready i B (lookup_extend D i B A found)). Qed.
+
+Lemma unfoldable_context_entry D A : unfoldable_context (extend D A) -> unfoldable_ty A.
+Proof. intros ready. apply (ready (len D) A). cbn [lookup]. now rewrite Nat.eqb_refl. Qed.
+
+Section Scoped.
+Context (scoped_seals : sealed_expansions_scoped).
+Context (unfoldable_interface_result : forall name head,
+  kernel_heads seals name = Some head -> unfoldable_ty (operation_result head)).
+
+Fixpoint typed_unfoldable_context ms G (typed : src_ctx ms G) {struct typed} :
+  unfoldable_context G
+with typed_unfoldable_type ms G A (typed : src_ty ms G A) {struct typed} :
+  unfoldable_ty A
+with typed_unfoldable_result ms G t A (typed : src_tm ms G t A) {struct typed} :
+  unfoldable_ty A
+with typed_unfoldable_term ms G t A (typed : src_tm ms G t A) {struct typed} :
+  unfoldable_tm t
+with typed_unfoldable_args ms G s D ns (typed : src_sub ms G s D ns) {struct typed} :
+  unfoldable_sub s.
+Proof.
+  - destruct typed as [|G A prefix ty]; intros i B found; [discriminate|].
+    change ((if Nat.eqb i (len G) then Some A else lookup G i) = Some B) in found.
+    destruct (Nat.eqb i (len G)) eqn:at_end; try rewrite at_end in found.
+    + injection found as <-. exact (typed_unfoldable_type ms G A ty).
+    + exact (typed_unfoldable_context ms G prefix i B found).
+  - destruct typed as [G ctx|G A t u dt du]; [exact I|].
+    exact (conj (typed_unfoldable_result ms G t A dt)
+      (conj (typed_unfoldable_term ms G t A dt) (typed_unfoldable_term ms G u A du))).
+  - destruct typed as [G i A ctx found|G k ctx valid|
+      G D A t u s p ctx ty side args|G k head s registered args].
+    + exact (typed_unfoldable_context ms G ctx i A found).
+    + destruct valid.
+    + apply substitute_unfoldable_ty.
+      * exact (typed_unfoldable_type [] D _ ty).
+      * exact (typed_unfoldable_args ms G s D [] args).
+    + apply substitute_unfoldable_ty.
+      * exact (unfoldable_interface_result k head registered).
+      * exact (typed_unfoldable_args ms G s _ _ args).
+  - destruct typed as [G i A ctx found|G k ctx valid|
+      G D A t u s p ctx ty side args|G k head s registered args]; try exact I.
+    + exact (typed_unfoldable_args ms G s D [] args).
+    + pose proof (typed_unfoldable_args ms G s _ _ args) as s_ok.
+      destruct k as [name|key]; [exact s_ok|].
+      cbn [unfoldable_tm]. split; [exact s_ok|].
+      unfold kernel_heads in registered.
+      destruct (PositiveMap.find key seals) as [entry|] eqn:found; [|discriminate].
+      injection registered as <-.
+      pose proof (proj2 (marked_sub_scope kernel_symbols (kernel_heads seals) (kernel_coherence seals)
+        (kernel_operation seals) (fun _ => I) ms G s _ _ args)) as size.
+      exact (eq_rect _ (fun n => scoped_tm n (seal_expansion entry))
+        (scoped_seals key entry found) _ (eq_sym size)).
+  - destruct typed as [G ns ctx marked|G r D t A ns prefix term marked]; [exact I|].
+    exact (conj (typed_unfoldable_args ms G r D [] prefix)
+      (typed_unfoldable_term ms G t (subst_ty A r) term)).
+Qed.
+
+End Scoped.
+
 (* These premises are the interpretation laws for the closed interfaces.
    They concern occurrences in typed derivations, including those under
    coherence heads. The theorem does not assume an ambient context is pure. *)
 Record unfolding_laws := {
-  unfold_under_sub : forall ms G s D ns A,
-    src_sub ms G s D ns -> scoped_ty (len D) A ->
-    ut (subst_ty A s) = subst_ty (ut A) (us s);
+  unfold_expansions_scoped : sealed_expansions_scoped;
+  unfold_interface_context : forall name head,
+    kernel_heads seals name = Some head -> unfoldable_context (operation_arity head);
+  unfold_interface_result : forall name head,
+    kernel_heads seals name = Some head -> unfoldable_ty (operation_result head);
   unfold_shapes_valid : seal_shapes_agree seals;
   unfold_sub_marks : forall ms G s D ns,
     src_sub ms G s D ns ->
@@ -156,7 +258,7 @@ with unfold_kernel_type_typed ms G A (typed : src_ty ms G A) {struct typed} :
 with unfold_kernel_term_typed ms G t A (typed : src_tm ms G t A) {struct typed} :
   dst_tm ms (uc G) (um t) (ut A)
 with unfold_kernel_arguments_typed ms G s D ns (typed : src_sub ms G s D ns) {struct typed} :
-  (forall i A, lookup D i = Some A -> scoped_ty i A) ->
+  unfoldable_context D ->
   dst_sub ms (uc G) (us s) (uc D) ns.
 Proof.
   - destruct typed as [|G A prefix ty]; [constructor|].
@@ -173,28 +275,30 @@ Proof.
       exact (marked_var kernel_symbols (kernel_heads no_seals) (kernel_coherence no_seals)
         (kernel_operation no_seals) ms (uc G) i (ut A) (unfold_kernel_context_typed ms G ctx) looked_up).
     + destruct invalid.
-    + pose proof (marked_ty_scope kernel_symbols (kernel_heads seals) (kernel_coherence seals)
-        (kernel_operation seals) (fun _ => I) [] D _ ty) as scoped.
-      rewrite (unfold_under_sub laws ms G s D [] (arr A t u) args scoped).
+    + pose proof (typed_unfoldable_type (unfold_expansions_scoped laws)
+        (unfold_interface_result laws) [] D _ ty) as allowed.
+      pose proof (unfold_ty_subst (arr A t u) s allowed) as result.
+      refine (eq_rect _ (fun B => dst_tm ms (uc G) (um (coh D (arr A t u) s)) B) _ _ (eq_sym result)).
       exact (marked_coh kernel_symbols (kernel_heads no_seals) (kernel_coherence no_seals) (kernel_operation no_seals) ms (uc G) (uc D) (ut A) (um t) (um u) (us s) (unfold_pasting D p)
         (unfold_kernel_context_typed [] D ctx)
         (unfold_kernel_type_typed [] D _ ty)
         (unfolding_preserves_gray_side seals (unfold_shapes_valid laws) D A t u side)
         (unfold_kernel_arguments_typed ms G s D [] args
-          (marked_context_closed kernel_symbols (kernel_heads seals) (kernel_coherence seals)
-            (kernel_operation seals) (fun _ => I) [] D ctx))).
-    + rewrite (unfold_under_sub laws ms G s _ _ _ args (operation_result_scoped head)).
+          (typed_unfoldable_context (unfold_expansions_scoped laws)
+            (unfold_interface_result laws) [] D ctx))).
+    + pose proof (unfold_ty_subst (operation_result head) s
+        (unfold_interface_result laws k head registered)) as result.
+      refine (eq_rect _ (fun B => dst_tm ms (uc G) (um (apply_kernel k head s)) B) _ _ (eq_sym result)).
       exact (unfold_registered_operation laws ms G k head s registered
-        (unfold_kernel_arguments_typed ms G s _ _ args (operation_arity_scoped head))).
+        (unfold_kernel_arguments_typed ms G s _ _ args (unfold_interface_context laws k head registered))).
   - intros closed. pose proof (unfold_sub_marks laws ms G s D ns typed) as marks_ok.
     destruct typed as [G ns ctx marks|G s D t A ns prefix term marks].
     + exact (marked_nil kernel_symbols (kernel_heads no_seals) (kernel_coherence no_seals) (kernel_operation no_seals) ms (uc G) ns (unfold_kernel_context_typed ms G ctx) marks_ok).
     + refine (marked_cons kernel_symbols (kernel_heads no_seals) (kernel_coherence no_seals)
         (kernel_operation no_seals) ms (uc G) (us s) (uc D) (um t) (ut A) ns _ _ marks_ok).
       * exact (unfold_kernel_arguments_typed ms G s D [] prefix
-          (closed_context_prefix kernel_symbols D A closed)).
-      * pose proof (unfold_under_sub laws ms G s D [] A prefix
-          (closed_context_last kernel_symbols D A closed)) as equal.
+          (unfoldable_context_prefix D A closed)).
+      * pose proof (unfold_ty_subst A s (unfoldable_context_entry D A closed)) as equal.
         exact (eq_rect _ (fun B => dst_tm ms (uc G) (um t) B)
           (unfold_kernel_term_typed ms G t (subst_ty A s) term) _ equal).
 Qed.
@@ -203,3 +307,35 @@ Theorem kernel_unfold_conservative ms G t A :
   src_tm ms G t A -> dst_tm ms (uc G) (um t) (ut A).
 Proof. apply unfold_kernel_term_typed. Qed.
 End Unfold.
+
+Lemma no_sealed_expansions_scoped : sealed_expansions_scoped no_seals.
+Proof.
+  unfold sealed_expansions_scoped, no_seals.
+  intros name entry absent. rewrite PositiveMap.gempty in absent. discriminate.
+Qed.
+
+Theorem registered_expansions_scope seals key head body next :
+  sealed_expansions_scoped seals ->
+  register_seal seals key head body = Some next ->
+  sealed_expansions_scoped next.
+Proof.
+  intros prior accepted.
+  destruct (register_seal_expansion_typed seals key head body next accepted) as [typed _].
+  pose proof (marked_tm_scope kernel_symbols (kernel_heads no_seals) (kernel_coherence no_seals)
+    (kernel_operation no_seals) (fun _ => I) (operation_parameters head)
+    (unfold_kernel_ctx seals (operation_arity head)) _ _ typed) as scoped.
+  rewrite (unfold_ctx_length seals) in scoped.
+  unfold register_seal in accepted.
+  destruct (PositiveMap.find key seals) as [existing|],
+    (kernel_shape_tm seals body) as [shape|],
+    (kernel_shape_tm no_seals (unfold_kernel_tm seals body)) as [expanded|]; try discriminate.
+  destruct (seal_body_ok seals (operation_arity head) (operation_parameters head) body
+    (operation_result head) (operation_verdict head) &&
+    seal_body_ok no_seals (unfold_kernel_ctx seals (operation_arity head)) (operation_parameters head)
+      (unfold_kernel_tm seals body) (unfold_kernel_ty seals (operation_result head)) (operation_verdict head) &&
+    eqb_tm kernel_name kernel_name_eqb shape expanded) eqn:registered; try discriminate.
+  injection accepted as <-. intros name entry found.
+  destruct (Pos.eq_dec key name) as [<-|different].
+  - rewrite PositiveMap.gss in found. now injection found as <-.
+  - rewrite PositiveMap.gso in found by congruence. exact (prior name entry found).
+Qed.

@@ -1,4 +1,4 @@
-From Stdlib Require Import Uint63 PrimString ZArith Lists.List Bool.Bool.
+From Stdlib Require Import Uint63 PrimString PArray ZArith Lists.List Bool.Bool.
 From CaTTExp Require Import DagTable DagSchedule.
 Import ListNotations.
 Open Scope uint63_scope.
@@ -15,53 +15,66 @@ Fixpoint packed_positive (fuel : nat) (n : int) : positive :=
       if (n land 1) =? 0 then xO prefix else xI prefix
   end.
 
-Definition packed_ref n : reference :=
+Definition packed_ref_uncached n : reference :=
   if n =? 0 then xH else Pos.succ (packed_positive 63 n).
 
-Fixpoint packed_type (words : list int) (A : rty) : option rty :=
+Fixpoint fill_packed_references fuel i id (table : PArray.array reference) :=
+  match fuel with
+  | O => table
+  | S rest => fill_packed_references rest (i + 1) (Pos.succ id) (PArray.set table i id)
+  end.
+
+Definition packed_references count :=
+  let table := PArray.make count xH in
+  fill_packed_references (packed_nat (PArray.length table)) 0 xH table.
+
+Definition packed_ref (refs : PArray.array reference) n :=
+  if n <? PArray.length refs then PArray.get refs n else packed_ref_uncached n.
+
+Fixpoint packed_type refs (words : list int) (A : rty) : option rty :=
   match words with
   | [] => Some A
-  | x :: y :: rest => packed_type rest (rarr A (packed_ref x) (packed_ref y))
+  | x :: y :: rest => packed_type refs rest (rarr A (packed_ref refs x) (packed_ref refs y))
   | _ => None
   end.
 
-Definition packed_item (words : list int) : option item :=
+Definition packed_item refs (words : list int) : option item :=
   match words with
   | tag :: fields =>
       if tag =? 0 then match fields with [i] => Some (item_var (packed_nat i)) | _ => None end
       else if tag =? 1 then
-        match fields with h :: args => Some (item_coh (packed_ref h) (map packed_ref args))
+        match fields with h :: args => Some (item_coh (packed_ref refs h) (map (packed_ref refs) args))
         | [] => None end
       else if tag =? 2 then match fields with [] => Some item_empty | _ => None end
       else
         match fields with
         | c :: ty =>
-            if tag =? 3 then option_map (item_extend (packed_ref c)) (packed_type ty rstar)
-            else if tag =? 4 then option_map (item_head (packed_ref c)) (packed_type ty rstar)
+            if tag =? 3 then option_map (item_extend (packed_ref refs c)) (packed_type refs ty rstar)
+            else if tag =? 4 then option_map (item_head (packed_ref refs c)) (packed_type refs ty rstar)
             else None
         | [] => None
         end
   | [] => None
   end.
 
-Definition packed_action (words : list int) : option action :=
+Definition packed_action refs (words : list int) : option action :=
   match words with
   | tag :: c :: fields =>
-      if tag =? 0 then match fields with [] => Some (check_context (packed_ref c)) | _ => None end
+      if tag =? 0 then match fields with [] => Some (check_context (packed_ref refs c)) | _ => None end
       else if tag =? 1 then
-        match fields with [] => Some (check_coherence_head (packed_ref c)) | _ => None end
+        match fields with [] => Some (check_coherence_head (packed_ref refs c)) | _ => None end
       else if tag =? 2 then
         match fields with
-        | t :: ty => option_map (check_term_claim (packed_ref c) (packed_ref t)) (packed_type ty rstar)
+        | t :: ty => option_map (check_term_claim (packed_ref refs c) (packed_ref refs t)) (packed_type refs ty rstar)
         | [] => None
         end
       else None
   | _ => None
   end.
 
-Definition packed_pair (words : list int) : option (reference * reference) :=
+Definition packed_pair refs (words : list int) : option (reference * reference) :=
   match words with
-  | [q; r] => Some (packed_ref q, packed_ref r)
+  | [q; r] => Some (packed_ref refs q, packed_ref refs r)
   | _ => None
   end.
 

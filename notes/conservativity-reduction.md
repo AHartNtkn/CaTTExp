@@ -259,6 +259,20 @@ So the refusal criterion is not "a generator with an identity or composite bound
   - **(b) insertion at argument mismatches:** two parallel coherences over one pasting presentation are joined by one coherence (the coherence rule, over the common refinement given by Lemma CR), and the elaborator inserts that join where the mismatch occurs. This is the "automatic insertion" of Q0.3 applied at argument positions, as Q8.3 already does for currying.
 
   (a) is cheap and fixes the corpus. (b) is what (I2) needs in general.
+- **After repairs (a), (c) and (d) (2026-12-22, "Build a runnable kernel checker and dogfood proofs", local branch, sweep over vignettes 01–47 except 40, 531 → 532 sites).**
+
+  | | before | after |
+  |---|---|---|
+  | filled: one head, identity or read off | 385 | 152 |
+  | filled: named coherence | 1 | 254 |
+  | filled: inverse of a one-head fill | 4 | 1 |
+  | **filled, but the item fails** | 12 | **0** |
+  | not filled | 3 | 2 (43-slot-coh: nests over multimap composites, SLOT-coh's, outside the filler) |
+  | no type known at the hole | 32 | 29 |
+  | `let` without a declared type | 94 | 94 |
+
+  Vignette 33's four refused items and all ten holes of vignette 34 are now filled. So, on the corpus, (I2) at term level and the (I3) refusals next to μ, δ and η are closed by (a), (c) and (d).
+- **Repair (b), the construction (sent to the checker thread).** At an argument mismatch, an argument x whose type has faces c₁, d₁ where the head expects c₂, d₂, with cᵢ parallel and equal in V_∞, replace x by vcomp(?₁, x, ?₂). Here ?₁ : c₂ ⇝ c₁ and ?₂ : d₁ ⇝ d₂ are holes, filled by the ordinary filler, including (a), (c) and (d). Lower faces are handled recursively, by whiskering. The fills are A/U/D₀ cells, so by §8 (follow-up §3.1) any two choices are joined. Interchange-type mismatches are not inserted, because their direction matters. They are reported as now.
 - **(I2) for repair (b), sketch (2026-12-22) [argued, unchecked].**
   - *Setting.* Let c₁ = coh_{Δ₁}[τ₁] and c₂ = coh_{Δ₂}[τ₂] be two inserted cells u ⇝ v, for example the author's `assoc` and the filler's `ins[…]`. Each Δᵢ presents the **pair** (u, v): a prefix of u and a prefix of v that expose the same boundary, with each occurrence its own variable (T₁'s generalisation).
   - *Lemma U for pairs.* Treat (u, v) as one tree under a virtual node whose two children must agree on their whole boundary. Then the locality argument of PR 1836 §1 applies verbatim, since producers of exposed nodes are still unique. So Δ₁ ∪ Δ₂ is typable, and Lemma CR gives Δ₃ with positional ρᵢ.

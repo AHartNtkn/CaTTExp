@@ -105,7 +105,7 @@ So a sound weak interpretation of the kernel in 𝒱 = ∞Cat (Gepner–Heine's 
 | colim, cocone fillers | dual of the above (Theorem A′) | as lim |
 | ⊗, internal homs, GB rows | Campion's Gray tensor is biclosed | **[paper]** (Campion 2311.00205); Theorem S's rows in the strict model **[proved]** |
 | L-× (contraction at grpd₂ targets), if adopted | κ-local targets | verified 2026-11-21 (F8b) |
-| inv, ps marks | the marked cells must be invertible in 𝒱 | soundness of the clause list is proved in the strict model; the weak reading is owned by T1 (U1, S37) |
+| inv, ps marks | the marked cells must be invertible in 𝒱 | soundness of the clause list is proved in the strict model; **weak reading proved at argument level 2026-12-22** (`marks-soundness.md`, Theorem M: L's clauses, DES, evidence layer, schemes; former clauses relative to their rows; gap marks enter once S40 interprets the multimap judgment). This is condition (b) of Proposition C′ (§10.1) |
 | DESC, INIT (chapter 9) | descent and initial algebras in ∞Cat | owned by T4 |
 
 The rows for chapters 6 and 7 that LSF owns are the third to sixth. Their only open entry is B17, reduced in §4.

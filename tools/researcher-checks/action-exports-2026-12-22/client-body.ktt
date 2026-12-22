@@ -1,0 +1,32 @@
+-- The client: interface and exports by name only. Imported unchanged over
+-- both bodies.
+coh pentL (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (k : z -> w) : vcomp(assoc(f, g, k), assoc'(f, g, k)) -> id2(comp(comp(f, g), k))
+coh reidx (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (k : z -> w)
+  : assoc(f, g, k) -> vcomp(assoc(f, g, k), id2(comp(f, comp(g, k))))
+let move {a b c d : *} (f : a -> b) (g : b -> c) (k : c -> d) (p : top -> Paths(comp(comp(f, g), k))) : top -> Paths(comp(f, comp(g, k)))
+  := comp(p, Paths_D1(assoc(f, g, k)))
+check "the source is kept" (a b c d : *) (f : a -> b) (g : b -> c) (k : c -> d) (p : top -> Paths(comp(comp(f, g), k)))
+  : comp(move(f, g, k, p), src(comp(f, comp(g, k)))) -> comp(p, src(comp(comp(f, g), k)))
+  := vcomp(assoc(p, Paths_D1(assoc(f, g, k)), src(comp(f, comp(g, k)))), whiskL(p, src_D1(assoc(f, g, k))))
+check "the target is kept" (a b c d : *) (f : a -> b) (g : b -> c) (k : c -> d) (p : top -> Paths(comp(comp(f, g), k)))
+  : comp(move(f, g, k, p), tgt(comp(f, comp(g, k)))) -> comp(p, tgt(comp(comp(f, g), k)))
+  := vcomp(assoc(p, Paths_D1(assoc(f, g, k)), tgt(comp(f, comp(g, k)))), whiskL(p, tgt_D1(assoc(f, g, k))))
+check "a constructed point moves" (a b c d : *) (f : a -> b) (g : b -> c) (k : c -> d) (s : top -> a) (t : top -> d) (q : t -> comp(s, comp(comp(f, g), k)))
+  : comp(move(f, g, k, mk(comp(comp(f, g), k), top, s, t, q)), src(comp(f, comp(g, k)))) -> s
+  := vcomp3(assoc(mk(comp(comp(f, g), k), top, s, t, q), Paths_D1(assoc(f, g, k)), src(comp(f, comp(g, k)))),
+            whiskL(mk(comp(comp(f, g), k), top, s, t, q), src_D1(assoc(f, g, k))), mk_src(comp(comp(f, g), k), top, s, t, q))
+check "two derivations of one conversion" (a b c d : *) (f : a -> b) (g : b -> c) (k : c -> d)
+  : Paths_D1(assoc(f, g, k)) -> Paths_D1(vcomp(assoc(f, g, k), id2(comp(f, comp(g, k)))))
+  := Paths_D2(reidx(f, g, k))
+check "a conversion that goes round is the identity" (a b c d : *) (f : a -> b) (g : b -> c) (k : c -> d)
+  : Paths_D1(vcomp(assoc(f, g, k), assoc'(f, g, k))) -> id(Paths(comp(comp(f, g), k)))
+  := vcomp(Paths_D2(pentL(f, g, k)), Paths_unit(comp(comp(f, g), k)))
+fail "a point is not accepted at the other bracketing without the export" (a b c d : *) (f : a -> b) (g : b -> c) (k : c -> d) (p : top -> Paths(comp(comp(f, g), k)))
+  : top -> Paths(comp(f, comp(g, k))) := p
+fail "no functoriality export: two moves against one" (x y : *) (f f2 f3 : x -> y) (e : f -> f2)^inv (e2 : f2 -> f3)^inv
+  : comp(Paths_D1(e), Paths_D1(e2)) -> Paths_D1(vcomp(e, e2)) := ?
+fail "the body is not visible" (x y : *) (f : x -> y) : Paths(f) -> x := pi(Paths(f); a)
+fail "the transport carries no inv mark of its own" (x y : *) (f f2 : x -> y) (e : f -> f2)^inv : Paths(f2) -> Paths(f)
+  := inv_l(Paths_D1(e))
+check "the transport back is the export at the reversed cell" (x y : *) (f f2 : x -> y) (e : f -> f2)^inv : Paths(f2) -> Paths(f)
+  := Paths_D1(inv_l(e))

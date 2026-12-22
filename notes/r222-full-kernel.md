@@ -387,16 +387,32 @@ Two facts are used throughout.
 |---|---|---|
 | (DESC-tr): base change along Y → ‖Y‖_{n+1} is an equivalence, for Y a groupoid | **easily** | Its result type is a template. Its premise "Y groupoid" is the object mark `grpd_1`, read at object positions, so by (O) it is invariant. Its action is the action of the truncation and of DESC, both in 𝒦 or BREP instances. |
 | (LOC-fib), the fibrewise localisation mark | **easily** | The localisation is a finite pushout, a BREP instance (spec §9.7). The clause adds a mark. Its premises w, ν, τ are typed data, which the actions transport. The conclusion is an `inv` mark, which transfers by (E) if the clause accepts evidence. **To check:** that it does, as (LIFT-inv) does. |
-| Entry marks `grpd_k` on sorts | **easily** | Object marks, read at object positions (O). The generic model carries them by (mark). |
-| Entry marks `ps` and gap marks | **own argument** | Both are syntactic judgments on cells. `ps` is not closed under conjugation by `inv` cells, so it transfers only in the evidence form `t ps by conj(θ; …)` (spec §3.7). One must check that every premise of 𝒦 that reads `ps` or a gap mark accepts that form. Then (E) applies. |
+| Entry marks `grpd_k` on sorts | **easily** | `grpd_k` is a datum, a retract s_C : C → C^{≃k} with ε_C `inv` (spec §3.10, ledger S78). The actions transport it as typed data. The generic model carries it by (mark). |
+| Entry marks `ps` | **easily** (update below) | `ps` is syntactic and not closed under conjugation, but every premise that reads `ps` accepts the evidence form `t ps by conj(θ; e_θ, e′)`: (PS-fac), (OP-ps), FULL's mark premises at ms ∋ ps (spec §3.7), and (BASE)'s base part (spec §9.3). So (E) applies. |
+| Gap marks mix(P\|Q) | **with multimaps** | They mark multimap entries only (spec §9.3), so they go with the last row. |
 | Nested signatures (PAR): μΔ in the sources of Δ′ | **easily** | The source is a BREP object, so it is a source-type object of 𝒦 with one more former. The side condition `acc` reads object positions (O). |
 | Sorts over bases, with (BASE) | **own argument** | (BASE) asks that t_Δ satisfy the marks of Δ, by the judgment *or with evidence*, so (E) covers the premise. What is new is the companion data. Every operation into a based target carries a companion cell over T♭, and leg and cone types are taken over the base. These are **computed** result types, from T and the p_i, so condition 2 is needed for them, as for Cone. The candidate: T♭ and T(p) are built from object positions (O), so they depend only on the skeleton, and the companion's type is a template in T(p). This looks routine, but it has not been written. |
 | Multimap entries (E2), list apices (E1), ⊗ of objects | **own argument** | A second judgment, with planar substitution as a term former and slot laws as cells. The proof needs actions for the slot action ⟪L, g, R⟫, for ⊗ and for the residuals, and those actions use the slot laws' coherence. That coherence is open (ledger S40). ≈ also has to be extended to multimaps, and the prompt's ≈ does not say how. |
 
+**Update (same day): sorts over bases [argued].** The entries are (SORT) X, p : X → B; (OP) d : S → T with d° : d ; T(!) ≅ s; and (CELL) r with r° : r ▹ T(!) ≅ β (spec §9.3).
+- *The computed part is T(!).* It is the action of the limit-type object T on the map ! from the generic model to t_Δ, computed by recursion on T. By (O), T's skeleton is ≈-invariant. What ≈ can change are the arrow terms of T's limit diagrams, which are parameters θ of BREP instances. So T(!) and T′(!) for T ≈ T′ are joined by BREP's action at a change of θ with Δ and Θ fixed. That action is coherent (§§3.5, 4.2, 4.3), which gives condition 2 for the companion types.
+- *s.* The side condition s[t] = d♭ is literal. Choose s := S(!) ; d♭, which exists for every d♭ and moves with d♭ under ≈.
+- *Marks.* The base-part premises accept evidence, so (E) applies.
+
+So a yes to Q1 extends to sorts over bases, given BREP's coherent action at changes of θ, which is what Q1 itself needs. The collapse-relevant conditions, purity and (BASE), read object positions or accept evidence.
+
+**Multimaps, after (SLOT-coh) (PRs 1472, 1524).** Planar substitution is a term former whose laws are instances of one coherence former. ⟪L, α, R⟫ for an `inv` α in any slot is an instance, together with its functoriality and the naturality of the laws in α, and every higher coherence between them is an instance too. That is exactly the coherent invertible action (C1)–(C5) of the slot action on `inv` cylinders. What remains:
+- (a) BREP's action with a list apex (E1). Λ must be natural in each slot of the apex with `inv` comparisons in all dimensions. The fixed-Δ argument of §4.3 carries over if (higher) holds slotwise.
+- (b) Whether the gap-mark premises mix(P|Q) accept evidence.
+- (c) That ⊗ and the residuals are BREP instances, so that their actions are BREP's.
+- (d) The surface ≈ for multimaps. I would keep ≈ as it is, with slot actions as heads, so no new generator is needed.
+
+(a)–(c) are asked of the chapter 8 thread.
+
 **Working order while round 5 is out.**
-1. Sorts over bases (condition 2 for the companion types).
-2. `ps` and gap marks in evidence form at every premise.
-3. Multimaps once S40's slot-law coherence is settled.
+1. ~~Sorts over bases~~ (argued above).
+2. ~~`ps`~~ (evidence form accepted everywhere).
+3. Multimaps: (a)–(c) above, with the chapter 8 thread.
 
 ## 5. Agda and its review
 

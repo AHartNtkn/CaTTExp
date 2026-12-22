@@ -1,10 +1,11 @@
 ------------------------------------------------------------------------
 -- Top chains of the cylinders of 1-cells over chains (ledger C1d, G3).
 --
--- `fill1-top`: the 1-dimensional filler fill1 (DimOne.Raw1) over the
--- cylinder of a chain has as top chain the cylinders e↑ of the selected
--- edges (`hs`): its gap fillers are 2-cells over chain contexts, which
--- have empty top chain (`fillA-top`).
+-- Proved: chain contexts have dimension ≤ 1 (`dimCtx-chain`), so each
+-- gap filler fillA of the 1-dimensional filler fill1 (DimOne.Raw1) has
+-- empty top chain (`fillA-top`). `hs` is the intended top chain of
+-- fill1, the bag of the cylinders e↑ of the selected edges. That fill1's
+-- top chain is hs (`fill1-top`) is NOT proved here: open (C1d, G3).
 ------------------------------------------------------------------------
 module CaTTExp.Naturality.ChainTop where
 

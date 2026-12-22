@@ -185,7 +185,7 @@ The clause has a marked premise, so non-collapse is unaffected.
 
 In both cases, conjugation by the boundary comparison cells preserves invertibility. The componentwise reading of θ inv is step 2 of (LAM-inv)'s semantics above, together with reflection for the sub-category Desc^μ.
 
-**Not covered** (open, `marks-soundness.md` §11.2 (ii); not on C5⁺'s path): whether the mates of v are inv at a θ that is cocartesian but not invertible. No rule asserts this. The filler of a non-invertible θ is not inv.
+**Not a (LIFT-inv) instance, but adopted separately:** at a θ that is cocartesian but not invertible, the mates of the DESC filler v are inv by (DESC-cc) (chapter 9, §9.2; `marks-soundness.md` §11.2 (ii)). The filler itself of a non-invertible θ is not inv.
 
 **Status.** Sound: proved on paper. Agda:
 - (LAM-inv) is encoded (`Binder/LamInvMark`).

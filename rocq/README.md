@@ -182,6 +182,7 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | `Names.v` | the names the kernel has now, (DES) and opaque definitions, and the theorems above for them |
 | `Base.v` | with no formers the kernel is the pure theory of `Pure.v` |
 | `Examples.v` | nested definitions, inverses, and rejections |
+| `Multimap.v`, `MultimapExamples.v` | chapter 8 (R8): the list former ⟪S₁ … Sₙ⟫ for n ≥ 2, so a singleton is never formed, and planar substitution, as heads with no premises. A multimap (L ▸ Z) is a term of type ⟪L⟫ → Z. The substituted list Φ is nonempty until ⊤ exists. Marks wait for R1b |
 | `HookExamples.v` | a small test kernel with a hook, a former with a premise, and both theorems for it |
 
 To add a former, add its name and its record, and prove two things about it:

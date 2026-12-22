@@ -1,18 +1,20 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List PArith.BinPos Lia.
 From CaTTExp Require Import TypingWith CheckWith Subst GraySupport GrayMarks GrayMarksSubst
   DesArity DesHeads DesInterfaces Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Substitution Kernel.Presupposition
-  Kernel.Definitions Kernel.Registry.
+  Kernel.Definitions Kernel.Registry Kernel.Multimap.
 Import ListNotations.
 
 (* The kernel's formers. A new former is a constructor here, a case of
    [primitive_rule], and a case of the two obligations below. *)
 Inductive kernel_name :=
 | primitive (name : des_name)
+| multimap (name : mm_name)        (* chapter 8, Kernel/Multimap.v *)
 | opaque (name : BinNums.positive).
 
 Definition kernel_name_eqb a b :=
   match a, b with
   | primitive a, primitive b => des_eqb a b
+  | multimap a, multimap b => mm_eqb a b
   | opaque a, opaque b => Pos.eqb a b
   | _, _ => false
   end.
@@ -21,11 +23,12 @@ Lemma kernel_name_eqb_sound a b : kernel_name_eqb a b = true -> a = b.
 Proof.
   destruct a, b; cbn [kernel_name_eqb]; try discriminate; intros equal; f_equal.
   - now apply des_eqb_sound.
+  - now apply mm_eqb_sound.
   - now apply Pos.eqb_eq.
 Qed.
 
 Lemma kernel_name_eqb_refl a : kernel_name_eqb a a = true.
-Proof. destruct a; [apply des_eqb_refl|apply Pos.eqb_refl]. Qed.
+Proof. destruct a; [apply des_eqb_refl|apply mm_eqb_refl|apply Pos.eqb_refl]. Qed.
 
 Definition kernel_names : Signature :=
   {| constants := kernel_name; eqb_const := kernel_name_eqb;
@@ -36,6 +39,7 @@ Local Notation K := kernel_name.
 Definition primitive_rule (k : K) (ix : Data K) : option (rule K) :=
   match k, ix with
   | primitive p, d_nil => Some (des_rule primitive p)
+  | multimap p, d_nil => Some (mm_rule multimap p)
   | _, _ => None
   end.
 (* No former marks the terms that contain it yet. *)
@@ -43,7 +47,7 @@ Definition primitive_kit : formers K := {| rule_of := primitive_rule; hook := No
 Definition reserved_name (k : K) := match k with opaque _ => true | _ => false end.
 
 Lemma primitive_unreserved k ix r : primitive_rule k ix = Some r -> reserved_name k = false.
-Proof. destruct k; [reflexivity|discriminate]. Qed.
+Proof. destruct k; [reflexivity|reflexivity|discriminate]. Qed.
 
 (* Obligation 1: rules commute with unfolding. *)
 Section Natural.
@@ -94,8 +98,11 @@ End Natural.
 
 Lemma primitive_natural : natural kernel_names primitive_kit.
 Proof.
-  intros defs k ix r separate _. destruct k as [p|]; [|discriminate]. destruct ix; try discriminate.
-  intros [= <-]. cbn [unfold_data primitive_kit rule_of primitive_rule]. now rewrite unfold_des_rule.
+  intros defs k ix r separate _. destruct k as [p|p|]; [| |discriminate]; destruct ix; try discriminate;
+    intros [= <-]; cbn [unfold_data primitive_kit rule_of primitive_rule].
+  - now rewrite unfold_des_rule.
+  - rewrite (unfold_mm_rule kernel_names defs multimap); [reflexivity|].
+    intros q. exact (separate (multimap q) d_nil _ eq_refl).
 Qed.
 
 (* Obligation 2: results are well-formed types, in every larger kernel. *)
@@ -143,8 +150,14 @@ Lemma primitive_results_typed (larger : formers K) :
   forall k ix r, primitive_rule k ix = Some r -> head (rule_of larger) k ix = Some r ->
   result_typed kernel_names larger r ix.
 Proof.
-  intros more stable good k ix r found _. destruct k as [p|]; [|discriminate]. destruct ix; try discriminate.
-  injection found as <-.
+  intros more stable good k ix r found _. destruct k as [p|p|]; [| |discriminate];
+    destruct ix; try discriminate; injection found as <-.
+  2:{ assert (present : forall q, head (rule_of larger) (multimap q) d_nil = Some (mm_rule multimap q)).
+      { intros q. unfold head.
+        pose proof (rules_grow more (multimap q) d_nil _ eq_refl : rule_of larger (multimap q) d_nil = _) as same.
+        rewrite same. now rewrite mm_scoped. }
+      apply (result_typed_top kernel_names larger stable good).
+      exact (mm_result_typed kernel_names larger multimap present _ p). }
   assert (present : forall q, head (rule_of larger) (primitive q) d_nil = Some (des_rule primitive q)).
   { intros q. unfold head.
     pose proof (rules_grow more (primitive q) d_nil _ eq_refl : rule_of larger (primitive q) d_nil = _) as same.
@@ -188,7 +201,8 @@ Proof.
   intros k ix r found. apply head_rule in found.
   cbn [kernel_formers with_definitions rule_of] in found. unfold rule_with in found.
   destruct (defs k); [destruct ix; [now injection found as <-|discriminate..]|].
-  destruct k; [|discriminate]. destruct ix; [now injection found as <-|discriminate..].
+  destruct k as [p|p|]; [| |discriminate]; destruct ix; try discriminate; injection found as <-;
+    [reflexivity|now destruct p].
 Qed.
 
 Theorem refuted_term_sound fuel defs ms G t A :

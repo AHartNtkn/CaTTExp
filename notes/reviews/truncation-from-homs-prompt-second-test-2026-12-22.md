@@ -1,4 +1,4 @@
-# Second independent test of `archive/conjectures/answered/truncation-from-homs-at-points-prompt-2026-12-22.md` (as of PR 1808), and of §5.3's "Descent along the cells of the index"
+# Second independent test of `conjectures/outbox/truncation-from-homs-at-points.md` (as of PR 1808), and of §5.3's "Descent along the cells of the index"
 
 *Thread "Check the DJ over L derivation", 2026-12-22, at the coordinator's request. The first test is `reviews/truncation-from-homs-prompt-test-2026-12-22.md`. At the coordinator's request I checked only the parts that will not change with Proposition E (PR 1809): the main question, the corrected rules, the groupoid argument, the collapse and cheap-answer tests, and the §5.3 paragraph. The text was then settled in PR 1819, and §4 reads that version.*
 

@@ -942,7 +942,7 @@ The checker's example breaks the proof, not the statement. A closed counterexamp
 ### 35.5 Status and next steps
 
 - **Route 2** (stability along D): sketch, given (UP-inv). Owned with "Settle the kernel mark judgment".
-- **Route 1** (gluing over non-saturated marked objects): this is the step that closes FULL. It is the same kind of step that BREP needs: naturality of syntax-dependent families along the paths that the gluing allows. As §34.6 notes, strict substitution gives the paths but not naturality. The step is speculative and large, so per standards 2, 11 and 12 it goes to the outbox together with the other open rows: `conjectures/outbox/homotopy-canonicity-marked-gluing.md`. In-house work continues on (b) and (c).
+- **Route 1** (gluing over non-saturated marked objects): this is the step that closes FULL. It is the same kind of step that BREP needs: naturality of syntax-dependent families along the paths that the gluing allows. As §34.6 notes, strict substitution gives the paths but not naturality. The step is speculative and large, so per standards 2, 11 and 12 it goes to the outbox together with the other open rows: `conjectures/answered/homotopy-canonicity-marked-gluing-prompt-2026-12-22.md`. In-house work continues on (b) and (c).
 
 ### 34.8 §4 check passes, with the INIT repair (PR 1483)
 
@@ -1325,3 +1325,22 @@ Both parts are relative to unit-condition r4/r5, which are verified. That closes
   - Spec §3.7 is corrected: the clock is sound only in coinductively complete models.
 
 **Status:** C5⁺ in the marked form now waits on Part III and the analysis file, which "Verify the repaired inner interchange proof" is checking, and on the §37.2 items.
+
+### 38.5 Analysis and Part III checked; response filed (2026-12-22)
+
+The analysis and Part III pass with no gap at argument level for formers 1–8 under the corrected rules (`reviews/marked-gluing-response-analysis-check-2026-12-22.md`, PR 1583). With §38.4, both halves are checked. The response is filed in `conjectures/answered/` with readings (R1)–(R3) in `homotopy-canonicity-marked-gluing-corrections-2026-12-22.md`, and the outbox prompt is retired.
+
+Both Full questions from §38.2 are confirmed: displayed objects are transported along D-paths, and the base test is part of the Full object.
+
+**§37.1's coverage rows close at argument level, under (R1)–(R3).** (R1) is the Desc^μ repair of §38.3.
+
+**Still open before C5⁺ for the whole kernel:**
+- (a) nested sources (PAR);
+- (b) based sorts;
+- (c) Sub as a target;
+- (d) marks other than inv;
+- (e) the slot-head (HR) clause (S40);
+- (f) Desc^μ K_α (mark-judgment thread);
+- (g) a second reader for the Reedy rectification at the end of §5.3 and for ν's higher coherence along composites (requested).
+
+Items (a)–(d) are mine.

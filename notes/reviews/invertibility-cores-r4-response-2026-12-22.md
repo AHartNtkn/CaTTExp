@@ -1,6 +1,6 @@
 # Independent check of the cores r4 response (two presentations of the walking 2-cell)
 
-*2026-12-22. Subject: `conjectures/answered/invertibility-cores-definability-r4-analysis-2026-12-22.md` ("the response") and its `-check.py`, against the prompt `conjectures/answered/invertibility-cores-definability-r4-prompt-2026-12-22.md` ("the prompt"), spec §9.2 and `desc-marked-higher-cells.md` as on origin/main (d5173a0d). Checked by argument. I reran the script: it prints `All lax squares 14, pseudo squares 10`. I also recounted both numbers by hand (§2). This check was written without first reading the earlier check `reviews/desc-lax-index-cell-check-2026-12-22.md`. I compared the two afterwards (§6).*
+*2026-12-22. Subject: `archive/conjectures/answered/invertibility-cores-definability-r4-analysis-2026-12-22.md` ("the response") and its `-check.py`, against the prompt `archive/conjectures/answered/invertibility-cores-definability-r4-prompt-2026-12-22.md` ("the prompt"), spec §9.2 and `desc-marked-higher-cells.md` as on origin/main (d5173a0d). Checked by argument. I reran the script: it prints `All lax squares 14, pseudo squares 10`. I also recounted both numbers by hand (§2). This check was written without first reading the earlier check `reviews/desc-lax-index-cell-check-2026-12-22.md`. I compared the two afterwards (§6).*
 
 ## 0. Verdict: PASS WITH FIXES
 

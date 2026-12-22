@@ -42,7 +42,7 @@ data CmpOp : Set where
 -- n-cells, in every degree n (sqT n; δ is sqT 4), and the other
 -- directed 5-cells of `rules` (W, N_L, N_R, U_r, U_t), and the cut-one
 -- head h₁ of the degree-5 table of
--- answered/directed-interchange-all-degree-presentation-2026-11-22.md
+-- notes/archive/conjectures/answered/directed-interchange-all-degree-presentation-2026-11-22.md
 -- §5 (the shifted join; cf. `shifted_join` in
 -- scripts/e6/response12_degree_five.py), which `rules` (and
 -- scripts/e6/reachability_theory.py) lack.

@@ -336,6 +336,7 @@ import CaTTExp.Descent.EffectiveGroupoidQuotient
 import CaTTExp.Descent.FrameUnivalence
 import CaTTExp.Descent.DescTrInterface
 import CaTTExp.Descent.JoinContractible
+import CaTTExp.Descent.LocFib
 import CaTTExp.Binder.MarkExamples
 import CaTTExp.Binder.DesExamples
 import CaTTExp.Binder.CylExamples

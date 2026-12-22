@@ -122,7 +122,8 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [trust-policy.md](trust-policy.md): trust comes from the kernel checker.
 - [agda-sketch-findings.md](agda-sketch-findings.md): core CaTT in Agda.
 - [agda-gray-findings.md](agda-gray-findings.md): the two-tier core in Agda.
-- [port-scope.md](port-scope.md): what the Rocq port contains, and its status.
+- [port-scope.md](port-scope.md): the plan and status of the move to Rocq, and what happens to each part of the Agda.
+- [rocq-kernel-design.md](rocq-kernel-design.md): how the formers enter the Rocq kernel (proposed).
 
 ## Subfolders
 

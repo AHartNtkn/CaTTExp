@@ -324,6 +324,7 @@ import CaTTExp.Descent.TInitInv
 import CaTTExp.Descent.EncodeDecode
 import CaTTExp.Descent.EncodeDecodeDJ
 import CaTTExp.Descent.EffectiveGroupoidQuotient
+import CaTTExp.Descent.FrameUnivalence
 import CaTTExp.Binder.MarkExamples
 import CaTTExp.Binder.DesExamples
 import CaTTExp.Binder.CylExamples

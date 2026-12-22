@@ -1,0 +1,34 @@
+-- Test against the unrestricted BREP-mark rule of round 4.
+-- A checker that restricts the sources of marked map operations should
+-- reject the type M below. No conversion, holes or rewriting.
+coh id (x : *) : x -> x
+coh comp (x y : *) (f : x -> y) (z : *) (g : y -> z) : x -> z
+coh assoc (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+  : comp(comp(f, g), h) -> comp(f, comp(g, h))
+coh ru (x y : *) (f : x -> y) : comp(f, id(y)) -> f
+coh whiskL (x y : *) (f : x -> y) (z : *) (g h : y -> z) (a : g -> h)
+  : comp(f, g) -> comp(f, h)
+coh whiskR (x y : *) (f g : x -> y) (a : f -> g) (z : *) (h : y -> z)
+  : comp(f, h) -> comp(g, h)
+coh cat (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) : f -> h
+
+let top := Lim{ | }
+let M (A : *) := Mu{ (X : *) (d : A -> X)^inv (p : top -> X) }
+let dM (A : *) : A -> M(A) := Lam(M(A); A; d)
+let pM (A : *) : top -> M(A) := Lam(M(A); top; p)
+check "every object has a point" (A : *) : top -> A := comp(pM(A), inv_r(dM(A)))
+check "even the empty colimit has a point" : top -> Mu{ (X : *) }
+  := comp(pM(Mu{ (X : *) }), inv_r(dM(Mu{ (X : *) })))
+fail "control without a mark on d" (A : *) : Mu{ (X : *) (d : A -> X) (p : top -> X) } -> A
+  := inv_r(Lam(Mu{ (X : *) (d : A -> X) (p : top -> X) }; A; d))
+
+-- Marking both operations gives an inv map to top without FULL.
+let N (A : *) := Mu{ (X : *) (d : A -> X)^inv (p : top -> X)^inv }
+let e (A : *) : A -> top := comp(Lam(N(A); A; d), inv_r(Lam(N(A); top; p)))
+let back (A : *) : top -> A := inv_r(e(A))
+let retract {W A : *} (f : W -> A) : comp(comp(f, e(A)), back(A)) -> f
+  := cat(assoc(f, e(A), back(A)), cat(whiskL(f, inv_rho(e(A))), ru(f)))
+let terminal {W : *} (u v : W -> top) : u -> v := cat(eta'(top; u), eta(top; v))
+check "arbitrary parallel maps" (W A : *) (f g : W -> A) : f -> g
+  := cat(inv_l(retract(f)),
+         cat(whiskR(terminal(comp(f, e(A)), comp(g, e(A))), back(A)), retract(g)))

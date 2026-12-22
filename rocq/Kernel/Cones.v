@@ -2,8 +2,8 @@ From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Syntax DesArity.
 Import ListNotations.
 
-(* Cones over a diagram context Θ (spec 05 §5.4), as trusted algorithms on
-   closed contexts (notes/rocq-kernel-design.md §5).
+(* Cones over a diagram context Θ (spec 05 §5.4), computed on closed contexts
+   and checked where they are used (notes/rocq-kernel-design.md §5).
 
    cone_ctx fs Θ is Cone(Θ; c): Θ, then the apex c : ⋆ at level len Θ, then
    one variable p_t per entry t of Θ, at level len Θ + 1 + t, with Mikhail's
@@ -132,7 +132,7 @@ Fixpoint lift (t : Tm K) : Tm K :=
   | coh Q B γ =>
       match find_filler Q B fs with
       | Some Π => subst_tm K Π (cone_sub (len Q) γ (sub_extend γ (var n)))
-      | None => var n          (* no filler: junk, which the kernel rejects *)
+      | None => var n          (* no filler: junk; the has_ctx premise of the head that uses the cone decides *)
       end
   | _ => var n
   end

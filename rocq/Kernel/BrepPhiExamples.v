@@ -33,7 +33,7 @@ Definition rules (k : name) (ix : Data name) : option (rule name) :=
   | _, _ => None
   end.
 
-Definition kit : formers name := {| rule_of := rules; hook := None |}.
+Definition kit : formers name := {| rule_of := rules; hook := None; evidence := no_evidence |}.
 Definition here ms (G : Ctx name) := top names ms (len G).
 Definition infer ms G t := infer_kernel names kit 40 (here ms G) G t.
 Definition checks ms (G : Ctx name) t A :=
@@ -59,6 +59,8 @@ Example top_formed : checks [] empty top_obj star = true.
 Proof. vm_compute. reflexivity. Qed.
 Definition to_top (P : Ctx name) (W : Tm name) :=
   lam_ P empty empty sub_empty 0 sub_empty W sub_empty (id_sub_n name (len P)).
+Example top_is_generic : top_obj = top_tm n_phi. Proof. reflexivity. Qed.
+Example to_top_is_generic P W : to_top P W = to_top_tm n_phi P [] W. Proof. reflexivity. Qed.
 Example to_top_typed : checks [] (ctx [star]) (to_top (ctx [star]) (var 0)) (arr star (var 0) top_obj) = true.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -124,4 +126,64 @@ Proof. vm_compute. reflexivity. Qed.
 (* control: without the associator the component has the wrong type *)
 Example precomposite_needs_assoc :
   entry_ok PCa (precomp_sub name_eqb [] arrowΘ [fph]) cone_a 6 = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* A composite boundary (spec §5.4.2): Θ = (x, y, z, f, g, h, τ : f ∗₀ g ⇒ h).
+   The coherence f ∗₀ g is coh_{Q,B}[f, g] with Q = (a, b, u, c, v) and
+   B = a → c, so the cone needs the filler Π(Q, B) over Cone(Q; c), of type
+   p_c ⇒ p_a ∗₀ (u ∗₀ v): Π = p_v ∗₁ (p_u ∗₀ v) ∗₁ assoc⁻¹. *)
+Definition Qc := @wh_ctx_of name 0 0.
+Definition Bc := @wh_ty name 0 0.
+Definition CQ := cone_ctx name_eqb [] Qc.
+Definition tyQ t := match infer [] CQ t with Some A => A | None => star end.
+(* in CQ: a 0, b 1, u 2, c 3, v 4, apex 5, p_a 6, p_b 7, p_u 8, p_c 9, p_v 10 *)
+(* right whiskering α ∗₀ v over (a, b, u, u', α : u ⇒ u', c, v) *)
+Definition RW := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3); star; obs 1 5].
+Definition rw_ty : Ty name :=
+  arr (obs 0 5) (wh 0 0 (obs 0 1) (var 2) (obs 1 5) (var 6)) (wh 0 0 (obs 0 1) (var 3) (obs 1 5) (var 6)).
+Definition puv := coh RW rw_ty (subs [var 5; var 1; var 7; wh 0 0 (obs 5 0) (var 6) (obs 0 1) (var 2); var 8; var 3; var 4]).
+(* (g1 ∗ g2) ∗ g3 ⇒ g1 ∗ (g2 ∗ g3) in Q3 *)
+Definition assoc_inv_ty : Ty name :=
+  arr (obs 0 5) (wh 0 0 (obs 0 3) c01 (obs 3 5) (var 6)) (wh 0 0 (obs 0 1) (var 2) (obs 1 5) c12).
+Definition ainv := coh Q3 assoc_inv_ty (subs [var 5; var 0; var 6; var 1; var 2; var 3; var 4]).
+Definition Πc :=
+  let s1 := wh 1 0 (tyQ (var 10)) (var 10) (tyQ puv) puv in
+  wh 1 0 (tyQ s1) s1 (tyQ ainv) ainv.
+Example filler_typed : match infer [] CQ Πc with Some _ => true | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Definition fg := wh 0 0 (obs 0 1) (var 3) (obs 1 2) (var 4).
+Definition τΘ := ctx [star; star; star; obs 0 1; obs 1 2; obs 0 2; arr (obs 0 2) fg (var 5)].
+Definition fτ : Data name := d_ctx Qc [] (d_ty Bc (d_tm Πc d_nil)).
+Definition ixf E Θ θ fsd : Data name := d_ctx E [] (d_ctx Θ [] (d_sub θ fsd)).
+Definition allf fsd := former (n_phi (mk_phi g_all 0 7 0)) (ixf τΘ τΘ (id_sub_n name 7) fsd) (id_sub_n name 7).
+Definition legf fsd j := former (n_phi (mk_phi g_leg 0 7 j)) (ixf τΘ τΘ (id_sub_n name 7) fsd) (id_sub_n name 7).
+Example composite_limit_formed : checks [] τΘ (allf fτ) star = true.
+Proof. vm_compute. reflexivity. Qed.
+(* the τ-leg: p_h ⇒ p_x ∗₀ ... at the composite, through the filler *)
+Example composite_leg_typed : match infer [] τΘ (legf fτ 6) with Some _ => true | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+(* control: the same diagram without the filler *)
+Example composite_needs_filler : rejected [] τΘ (allf d_nil) star.
+Proof. vm_compute. reflexivity. Qed.
+(* control: a filler of the wrong type (p_v : p_c ⇒ p_b ∗₀ v) *)
+Example composite_wrong_filler : rejected [] τΘ (allf (d_ctx Qc [] (d_ty Bc (d_tm (var 10) d_nil)))) star.
+Proof. vm_compute. reflexivity. Qed.
+
+(* A 2-cell diagram Θ = (x, y, f, g, α : f ⇒ g); its last leg is a 3-cell. *)
+Definition cellΘ := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3)].
+Definition allc := all_ cellΘ cellΘ (id_sub_n name 5) 5 (id_sub_n name 5).
+Example cell_limit_formed : checks [] cellΘ allc star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example cell_leg_typed :
+  match infer [] cellΘ (leg_ cellΘ cellΘ (id_sub_n name 5) 5 4 (id_sub_n name 5)) with
+  | Some (arr (arr (arr _ _ _) _ _) _ _) => true | _ => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* A declaration with a sort: E = (A | X, a : A → X), q = 1, so Δ = (X, a).
+   The diagram (x, y, f : x → y) goes to (A, X, a): x to the parameter A,
+   y to the sort X. *)
+Definition AXa := ctx [star; star; obs 0 1].
+Definition allx := all_ AXa arrowΘ (subs [var 0; var 1; var 2]) 1 (subs [var 0]).
+Example sort_limit_formed : checks [] (ctx [star]) allx star = true.
 Proof. vm_compute. reflexivity. Qed.

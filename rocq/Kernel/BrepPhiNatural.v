@@ -148,7 +148,7 @@ Proof.
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
     rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok).
-    unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape map unfold_premise].
+    unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite (u_take sig defs), u_phi_ext by exact pc. cbn [unfold_ctx unfold_tm unfold_ty]. now rewrite u_len.
   - (* the legs *)
     destruct ix as [|E ms [|Θ ns [|G1 m1 d1|A1 e1|t1 e1|θ fsd]|A2 e2|t2 e2|s2 e2]|A3 e3|t3 e3|s3 e3]; try discriminate.
@@ -161,7 +161,7 @@ Proof.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
     rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), lt.
     cbn [andb].
-    unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape map unfold_premise].
+    unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite (u_subst_ty sig defs bodies), (pure_ty_fixed _ (cone_entry_pure _ _ _ pc)), u_phi_sub, u_legs.
     rewrite u_phi_ext by exact pc. unfold all_phi. rewrite u_phi, (u_id_sub sig defs), u_len.
     rewrite !u_data_ctx, u_data_sub, (pure_ctx_fixed _ pΘ). reflexivity.
@@ -177,7 +177,7 @@ Proof.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
     rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok),
       u_len, !u_sub_len, lp, lv, lc. cbn [andb].
-    unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape map unfold_premise].
+    unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite u_phi_ext by exact pc. rewrite u_compose, (u_model sig defs), (u_instantiate sig defs bodies).
     rewrite u_sub_of_list, u_sub_terms, (u_id_sub sig defs). rewrite ?u_len.
     rewrite len_instantiate_u, u_arr, u_star, u_phi, !u_data_ctx, u_data_sub, (pure_ctx_fixed _ pΘ). reflexivity.

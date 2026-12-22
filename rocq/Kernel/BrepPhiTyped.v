@@ -1,48 +1,34 @@
-From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Syntax TypingWith Weakening Subst GrayMarks
+From Stdlib Require Import Lists.List.
+From CaTTExp Require Import Syntax TypingWith GrayMarks
   Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Presupposition
-  Kernel.Brep Kernel.Cones Kernel.BrepPhi.
+  Kernel.Brep Kernel.BrepResults Kernel.Cones Kernel.BrepPhi.
 Import ListNotations.
 
 (* The obligation `result_typed` of Kernel/Presupposition.v for BREP at a
-   general cone target, in any kit. Each rule judges the context or type of its
-   result among its premises (the ∀ rule its parameter context, a leg rule its
-   cone entry), so the result is typed by a premise; Λ's result is an arrow
-   between two typed premises. *)
+   general cone target, in any kit. As in Kernel/BrepResults.v, every rule is a
+   Brep.plain_rule, which ends with the premise that its result is well formed,
+   so the result is read off the premises. That premise is derivable from the
+   others when the cone is well typed; this is the completeness question of
+   S86 and is not proved here. *)
 Section Typed.
 Context (sig : Signature).
 Local Notation K := (constants sig).
 Context (phi : phi_name -> K) (kit : formers K).
 Local Notation eqbK := (eqb_const sig).
 
-Theorem phi_results_typed b ix r :
-  phi_rule phi eqbK b ix = Some r -> result_typed sig kit r ix.
+Lemma phi_plain b ix r : phi_rule phi eqbK b ix = Some r ->
+  { hs | premises r = hs ++ [has_ty (arity r) (arity_marks r) (result r)] }.
 Proof.
-  intros found env _ _ _ premises.
-  destruct b as [kind p q j]. unfold phi_rule in found. cbn [g_kind g_p g_q g_j] in found.
-  destruct kind.
-  - destruct ix as [|E ms [|Θ ns' [| | | |θ fsd]| | |]| | |]; try discriminate.
-    destruct (read_fillers fsd) as [fs|]; [|discriminate].
-    destruct (phi_decl _ _ _ _ _ _ _); [|discriminate]. injection found as <-.
-    inversion premises as [| ? ? ? ? ? _ rest| | | |]; subst.
-    inversion rest as [| ? ? ? ? ? _ rest'| | | |]; subst.
-    inversion rest' as [| ? ? ? ? ? wf _| | | |]; subst.
-    cbn [plain_rule result arity arity_marks parameters]. now apply ok_star.
-  - destruct ix as [|E ms [|Θ ns' [| | | |θ fsd]| | |]| | |]; try discriminate.
-    destruct (read_fillers fsd) as [fs|]; [|discriminate].
-    destruct (_ && _); [|discriminate]. injection found as <-.
-    inversion premises as [| ? ? ? ? ? _ rest| | | |]; subst.
-    inversion rest as [| ? ? ? ? ? _ rest'| | | |]; subst.
-    inversion rest' as [| |? ? ? ? ? ? typed _| | |]; subst.
-    exact typed.
-  - destruct ix as [|P ns [|E ms [|Θ ns' [| | | |θ [| | | |v [| | |W [| | | |c fsd]|]]]| | |]| | |]| | |]; try discriminate.
-    destruct (read_fillers fsd) as [fs|]; [|discriminate].
-    destruct (_ && _ && _ && _); [|discriminate]. injection found as <-.
-    inversion premises as [| ? ? ? ? ? _ rest| | | |]; subst.
-    inversion rest as [| | |? ? ? ? ? ? ? ? U _ rest'| |]; subst.
-    inversion rest' as [| | | | |? ? ? ? ? ? ? ? ? ? item' W' _ _]; subst.
-    cbn [item] in item'. injection item' as <-.
-    cbn [plain_rule result arity arity_marks parameters]. now apply ok_arr.
-  - discriminate.
+  destruct b as [kind p q j]. unfold phi_rule. cbn [g_kind g_p g_q g_j].
+  repeat match goal with
+  | |- (match ?x with _ => _ end = Some _ -> _) => destruct x
+  | |- ((if ?x then _ else _) = Some _ -> _) => destruct x
+  end; try discriminate; intros [= <-]; eexists; reflexivity.
+Qed.
+
+Theorem phi_results_typed b ix r : phi_rule phi eqbK b ix = Some r -> result_typed sig kit r ix.
+Proof.
+  intros found. destruct (phi_plain b ix r found) as [hs shape].
+  intros env _ _ _ premises. rewrite shape in premises. exact (premise_last sig kit _ _ _ _ _ _ _ premises).
 Qed.
 End Typed.

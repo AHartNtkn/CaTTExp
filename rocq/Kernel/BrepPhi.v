@@ -19,9 +19,16 @@ Import ListNotations.
    (Kernel/Cones.v). The legs are sibling heads, one per entry j of Θ
    (rocq-kernel-design.md §4, results with several parts).
 
+   Restrictions against the spec, all of which only remove instances: θ sends
+   each object of Θ to a sort variable of Δ or to a term free of Δ (the spec
+   allows any `lim` object); Θ, the fillers and the cone are former-free
+   (phi_decl); Θ's marks are not read, and the legs and Λ rebuild ∀ with
+   none, so a ∀ whose Θ has marks has no legs. Every rule is a
+   Brep.plain_rule, whose last premise is that the result is well formed.
+
    Not here yet: β at a general Φ (a cell of cones, which needs the cone
    transfor Tr_1 and precomposition of a cone with a map), Λ on cells, the
-   cone rule's cells u and w. ⊤ = ∀ at E = Θ = [] is `top` below. *)
+   cone rule's cells u and w. ⊤ = ∀ at E = Θ = [] is `top_tm` below, with `to_top_tm`. *)
 
 Inductive phi_kind := g_all | g_leg | g_lam | g_lam_cell.
 
@@ -131,8 +138,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
       | Some fs =>
           if phi_decl q E ms Θ θ fs then
             Some (plain_rule q (take q E) (below q ms) star
-                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ (var (len E)) (extend E star)) ms;
-                     has_ctx (take q E) (below q ms)]
+                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ (var (len E)) (extend E star)) ms]
                     no_verdict false)
           else None
       | None => None
@@ -145,7 +151,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
             let legs := map (fun j' => leg_phi E ms Θ θ fsd q j' (id_sub_n K (len E))) (seq 0 (len Θ)) in
             let T := subst_ty (cone_entry fs Θ j) (phi_sub Θ θ U legs) in
             Some (plain_rule q E ms T
-                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ U E) ms; has_ty E ms T] no_verdict false)
+                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ U E) ms] no_verdict false)
           else None
       | None => None
       end
@@ -168,5 +174,13 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
       end
   | _, _ => None
   end.
+
+(* ⊤, the limit of the empty diagram over the empty declaration, and the map
+   to it from an object W of a parameter context P with marks ns. *)
+Definition top_tm : Tm K := all_phi empty [] empty sub_empty d_nil 0 sub_empty.
+Definition to_top_tm (P : Ctx K) ns (W : Tm K) : Tm K :=
+  former (phi (mk_phi g_lam (len P) 0 0))
+    (d_ctx P ns (d_ctx empty [] (d_ctx empty [] (d_sub sub_empty (d_sub sub_empty (d_tm W (d_sub sub_empty d_nil)))))))
+    (id_sub_n K (len P)).
 
 End BrepPhi.

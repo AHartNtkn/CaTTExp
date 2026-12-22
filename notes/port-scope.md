@@ -61,7 +61,7 @@ Items 3, 4 and 5 are independent of the rest and can start now. Do items 1 and 2
 ### What already works well
 
 - The core is parametrised by its signature and side condition, so new side conditions plug in without redoing the metatheory.
-- The compiled checker accepts the 779,079-entry Horiz3 query 2 certificate, which the port's README still lists as unverified. In plain CaTT mode it took 51 s and 5.7 GB. The certificate does not need regenerating.
+- The compiled checker accepts the 779,079-entry Horiz3 query 2 certificate, which the port's README still lists as unverified. In plain CaTT mode it took 51 s and 5.7 GB. The certificate does not need regenerating: it is on the branch [`data/horiz3-certificate`](https://github.com/AHartNtkn/CaTTExp/tree/data/horiz3-certificate), with checksums and unpacking steps.
 - Wide contexts are fast under the two-tier side condition. The 128-ary associator takes 0.1 s compiled and 0.8 s with `vm_compute` inside Rocq. Suspended six times, it takes 0.6 s compiled. Heavily shared terms are the problem case (item 4).
 - The proof that the symbolic side condition equals the direct one at the variable form is something the Agda development still lists as open.
 
@@ -175,7 +175,7 @@ The port is done when it passes these tests:
 
 - [ ] Someone who did not write the port has compared every definition and theorem statement with the specification.
 - [ ] It agrees with Agda on the coherence heads and marks exported by `checker/cross-check.sh`, including the rejected ones.
-- [ ] It accepts the large certificate Horiz3 query 2 (779,079 table entries), which takes Agda 73.5 minutes. The trial’s Rocq version takes under 2 minutes. This must be a theorem inside Rocq, with the independent query comparison. The port’s compiled checker already accepts it.
+- [ ] It accepts the large certificate [Horiz3 query 2](https://github.com/AHartNtkn/CaTTExp/tree/data/horiz3-certificate) (779,079 table entries), which takes Agda 73.5 minutes. The trial’s Rocq version takes under 2 minutes. This must be a theorem inside Rocq, with the independent query comparison. The port’s compiled checker already accepts it.
 - [ ] It rejects the deliberately wrong certificates in the repository.
 - [ ] An opaque definition whose body uses an inverse and an earlier opaque definition checks when nested inside a larger term, and unfolds to a core derivation with the same type and marks.
 - [ ] The 40-level sharing test (item 4) checks in well under a second, with either side condition.

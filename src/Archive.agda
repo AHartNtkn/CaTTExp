@@ -353,6 +353,7 @@ import CaTTExp.Coinductive.CartMachine
 import CaTTExp.Descent.TruncHomInv
 import CaTTExp.Descent.TInit
 import CaTTExp.Descent.TInitInv
+import CaTTExp.Descent.TInitDerived
 import CaTTExp.Descent.EncodeDecode
 import CaTTExp.Descent.EncodeDecodeDJ
 import CaTTExp.Descent.EffectiveGroupoidQuotient

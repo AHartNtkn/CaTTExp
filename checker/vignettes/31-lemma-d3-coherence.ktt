@@ -1,0 +1,151 @@
+-- Vignette 31. Lemma D.3's final coherence as kernel terms (ledger S78(a3);
+-- notes/grpd-datum.md §7.1.2, Lemma D item 3).
+-- Generic objects and maps, in diagrammatic order (comp(f, g) = g ∘ f):
+--   o : R → RS, H : RS → SR (= ⟨h⟩), iR : SR → R (= ι), hh : RS → R (= h),
+--   p : R → A, pS : RS → SA (= p^S), iA : SA → A (= ι), sp : A → SA (= s_p);
+-- generic 2-cells, the four cells of D.3:
+--   eh : ι ∘ ⟨h⟩ ⇒ h,  bh : p ∘ h ⇒ ι ∘ p^S (β^h_p),
+--   bo : p^S ∘ o ⇒ s_p ∘ p (β^o_p),  ep : ι ∘ s_p ⇒ 1_A.
+-- Side (a) is p ▹ ε_R after β on the cell body, side (b) is the strong-morphism
+-- composite after ε^C and SUB's inverse law (D.3 states both). Both run from
+-- S := p ∘ ι ∘ s_R, bracketed ((o H) iR) p, to p, and share the tail from
+-- o (hh p): bh, bo, ep with associators and the unitor. They differ only in the
+-- head, which moves eh past the associators:
+--   (a) head: assoc(o,H,iR) ▹ p ; (o ◃ eh) ▹ p ; assoc(o,hh,p)
+--   (b) head: assoc(oH,iR,p) ; assoc(o,H,iR p) ; o ◃ assoc'(H,iR,p) ; o ◃ (eh ▹ p)
+-- Checked: the head comparison K is a vertical composite of two coherence-case
+-- heads (natA: naturality of the associator in its middle argument, here at
+-- g := ι ∘ ⟨h⟩, e := eh; pent: a pentagon variant) whiskered by operations,
+-- and the full 3-cell (a) ⇛ (b) is K whiskered by the shared tail. All its
+-- parts are coherence-case or operations on inv cells, so the 3-cell is inv
+-- (shown by forming inv_l).
+-- Not checked here: the β-on-cell-body step and ε^C/the inverse law, which are
+-- former cells of BREP and SUB (no former in this slice); they enter D.3 as
+-- the rewriting steps before this coherence.
+import "prelude.ktt"
+
+-- vertical composites of 2-cells: rebracketing (coherence case)
+coh va2 (x y : *) (f1 f2 : x -> y) (a1 : f1 -> f2) (f3 : x -> y) (a2 : f2 -> f3) (f4 : x -> y) (a3 : f3 -> f4)
+  : vcomp3(a1, a2, a3) -> vcomp(a1, vcomp(a2, a3))
+coh va2' (x y : *) (f1 f2 : x -> y) (a1 : f1 -> f2) (f3 : x -> y) (a2 : f2 -> f3) (f4 : x -> y) (a3 : f3 -> f4)
+  : vcomp(a1, vcomp(a2, a3)) -> vcomp(vcomp(a1, a2), a3)
+
+-- naturality of assoc(o, -, p) along a 2-cell e (coherence case)
+coh natA (x y : *) (o : x -> y) (w : *) (g hh : y -> w) (e : g -> hh) (v : *) (p : w -> v)
+  : vcomp(whiskR(whiskL(o, e), p), assoc(o, hh, p)) -> vcomp(assoc(o, g, p), whiskL(o, whiskR(e, p)))
+
+-- a pentagon variant on four maps (coherence case)
+coh pent (x y : *) (o : x -> y) (z : *) (H : y -> z) (w : *) (iR : z -> w) (v : *) (p : w -> v)
+  : vcomp(whiskR(assoc(o, H, iR), p), assoc(o, comp(H, iR), p))
+    -> vcomp3(assoc(comp(o, H), iR, p), assoc(o, H, comp(iR, p)), whiskL(o, assoc'(H, iR, p)))
+
+-- the shared tail, from o (hh p) to p
+let tailD3 {R RS A SA : *} {o : R -> RS} {hh : RS -> R} {p : R -> A} {pS : RS -> SA} {iA : SA -> A} {sp : A -> SA}
+  (bh : comp(hh, p) -> comp(pS, iA)) (bo : comp(o, pS) -> comp(p, sp)) (ep : comp(sp, iA) -> id(A))
+  := vcomp3(vcomp3(whiskL(o, bh), assoc'(o, pS, iA), whiskR(bo, iA)),
+            vcomp(assoc(p, sp, iA), whiskL(p, ep)),
+            ru(p))
+
+let headA {R RS SR A : *} (o : R -> RS) {H : RS -> SR} {iR : SR -> R} {hh : RS -> R} (p : R -> A)
+  (eh : comp(H, iR) -> hh)
+  := vcomp3(whiskR(assoc(o, H, iR), p), whiskR(whiskL(o, eh), p), assoc(o, hh, p))
+
+let headB {R RS SR A : *} (o : R -> RS) {H : RS -> SR} {iR : SR -> R} {hh : RS -> R} (p : R -> A)
+  (eh : comp(H, iR) -> hh)
+  := vcomp(vcomp3(assoc(comp(o, H), iR, p), assoc(o, H, comp(iR, p)), whiskL(o, assoc'(H, iR, p))),
+           whiskL(o, whiskR(eh, p)))
+
+check "D.3 head comparison K : (a) head ⇛ (b) head"
+  (R RS SR A : *) (o : R -> RS) (H : RS -> SR) (iR : SR -> R) (hh : RS -> R) (p : R -> A)
+  (eh : comp(H, iR) -> hh)
+  : headA(o, p, eh) -> headB(o, p, eh)
+  := vcomp2(va2(whiskR(assoc(o, H, iR), p), whiskR(whiskL(o, eh), p), assoc(o, hh, p)),
+     vcomp2(whiskL3(whiskR(assoc(o, H, iR), p), natA(o, eh, p)),
+     vcomp2(va2'(whiskR(assoc(o, H, iR), p), assoc(o, comp(H, iR), p), whiskL(o, whiskR(eh, p))),
+            whiskR3(pent(o, H, iR, p), whiskL(o, whiskR(eh, p))))))
+
+check "D.3 final coherence (a) ⇛ (b), and it is inv"
+  (R RS SR A SA : *) (o : R -> RS) (H : RS -> SR) (iR : SR -> R) (hh : RS -> R) (p : R -> A)
+  (pS : RS -> SA) (iA : SA -> A) (sp : A -> SA)
+  (eh : comp(H, iR) -> hh) (bh : comp(hh, p) -> comp(pS, iA)) (bo : comp(o, pS) -> comp(p, sp)) (ep : comp(sp, iA) -> id(A))
+  : vcomp(headB(o, p, eh), tailD3(bh, bo, ep)) -> vcomp(headA(o, p, eh), tailD3(bh, bo, ep))
+  := inv_l(whiskR3(
+       vcomp2(va2(whiskR(assoc(o, H, iR), p), whiskR(whiskL(o, eh), p), assoc(o, hh, p)),
+       vcomp2(whiskL3(whiskR(assoc(o, H, iR), p), natA(o, eh, p)),
+       vcomp2(va2'(whiskR(assoc(o, H, iR), p), assoc(o, comp(H, iR), p), whiskL(o, whiskR(eh, p))),
+              whiskR3(pent(o, H, iR, p), whiskL(o, whiskR(eh, p)))))),
+       tailD3(bh, bo, ep)))
+
+-- negative control: naturality with a different parallel cell e' on the right is not a coherence
+fail coh natBad (x y : *) (o : x -> y) (w : *) (g hh : y -> w) (e e' : g -> hh) (v : *) (p : w -> v)
+  : vcomp(whiskR(whiskL(o, e), p), assoc(o, hh, p)) -> vcomp(assoc(o, g, p), whiskL(o, whiskR(e', p)))
+-- negative control: the head comparison with eh replaced by another cell eh' in (b) is not derivable
+fail "K with a different cell in (b) is not a coherence"
+  (R RS SR A : *) (o : R -> RS) (H : RS -> SR) (iR : SR -> R) (hh : RS -> R) (p : R -> A)
+  (eh eh' : comp(H, iR) -> hh)
+  : headA(o, p, eh) -> headB(o, p, eh')
+  := vcomp2(va2(whiskR(assoc(o, H, iR), p), whiskR(whiskL(o, eh), p), assoc(o, hh, p)),
+     vcomp2(whiskL3(whiskR(assoc(o, H, iR), p), natA(o, eh, p)),
+     vcomp2(va2'(whiskR(assoc(o, H, iR), p), assoc(o, comp(H, iR), p), whiskL(o, whiskR(eh, p))),
+            whiskR3(pent(o, H, iR, p), whiskL(o, whiskR(eh, p))))))
+
+-- The whole D.3 cell, with the former steps as marked variables.
+-- (a) := (p ▹ ε_R) ; λ_p (λ_p : 1 ∘ p ≅ p closes the end, as the cylinder's boundary), ε_R := (assoc ; o ◃ eh) ; eg, eg : o h ⇒ 1 standing for ε_gen.
+-- bc : (eg ▹ p) ; λ_p ⇛ assoc(o,hh,p) ; tail is β on the cell body (inv, BREP's β),
+-- composed with the body's final unitor p ≅ p ∘ 1 and its cancellation (COH-inv).
+-- (b) := assoc ; ((s_R ◃ epi') ; (s_R ◃ epi)) ; rest, with epi := ε_{p∘ι} and
+-- epi' its inverse, law : epi' ; epi ⇛ 1 SUB's inverse law (inv), and rest the
+-- (b) head after the first associator, then the tail. After ε^C, (b) has this form.
+coh distR (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (z : *) (p : y -> z)
+  : whiskR(vcomp(a, b), p) -> vcomp(whiskR(a, p), whiskR(b, p))
+coh distL' (x y : *) (s : x -> y) (z : *) (f g : y -> z) (a : f -> g) (h : y -> z) (b : g -> h)
+  : vcomp(whiskL(s, a), whiskL(s, b)) -> whiskL(s, vcomp(a, b))
+coh whL2 (x y : *) (s : x -> y) (z : *) (g h : y -> z) (a b : g -> h) (m : a -> b) : whiskL(s, a) -> whiskL(s, b)
+coh whLid (x y : *) (s : x -> y) (z : *) (g : y -> z) : whiskL(s, id2(g)) -> id2(comp(s, g))
+coh distR3 (x y : *) (f1 f2 : x -> y) (a1 : f1 -> f2) (f3 : x -> y) (a2 : f2 -> f3) (f4 : x -> y) (a3 : f3 -> f4) (z : *) (p : y -> z)
+  : whiskR(vcomp(vcomp(a1, a2), a3), p) -> vcomp(vcomp(whiskR(a1, p), whiskR(a2, p)), whiskR(a3, p))
+coh rb31 (x y : *) (f1 f2 : x -> y) (a1 : f1 -> f2) (f3 : x -> y) (a2 : f2 -> f3) (f4 : x -> y) (a3 : f3 -> f4) (f5 : x -> y) (a4 : f4 -> f5)
+  : vcomp(vcomp(vcomp(a1, a2), a3), a4) -> vcomp(vcomp(a1, a2), vcomp(a3, a4))
+coh lun2 (x y : *) (f g : x -> y) (a : f -> g) : vcomp(id2(f), a) -> a
+coh rb22 (x y : *) (f1 f2 : x -> y) (a1 : f1 -> f2) (f3 : x -> y) (a2 : f2 -> f3) (f4 : x -> y) (a3 : f3 -> f4) (f5 : x -> y) (a4 : f4 -> f5)
+  : vcomp(vcomp(a1, a2), vcomp(a3, a4)) -> vcomp(vcomp3(a1, a2, a3), a4)
+coh rbB (x y : *) (f1 f2 : x -> y) (a1 : f1 -> f2) (f3 : x -> y) (a2 : f2 -> f3) (f4 : x -> y) (a3 : f3 -> f4) (f5 : x -> y) (a4 : f4 -> f5) (f6 : x -> y) (a5 : f5 -> f6)
+  : vcomp(a1, vcomp(vcomp(a2, a3), vcomp(a4, a5))) -> vcomp(vcomp(vcomp3(a1, a2, a3), a4), a5)
+
+check "D.3 whole cell (a) ⇛ (b), inv, from β on the body and SUB's inverse law"
+  (R RS SR A SA : *) (o : R -> RS) (H : RS -> SR) (iR : SR -> R) (hh : RS -> R) (p : R -> A)
+  (pS : RS -> SA) (iA : SA -> A) (sp : A -> SA) (Sp : SR -> SA)
+  (eh : comp(H, iR) -> hh) (bh : comp(hh, p) -> comp(pS, iA)) (bo : comp(o, pS) -> comp(p, sp)) (ep : comp(sp, iA) -> id(A))
+  (eg : comp(o, hh) -> id(R))
+  (bc : vcomp(whiskR(eg, p), lu(p)) -> vcomp(assoc(o, hh, p), tailD3(bh, bo, ep)))^inv
+  (epi : comp(Sp, iA) -> comp(iR, p)) (epi' : comp(iR, p) -> comp(Sp, iA))
+  (law : vcomp(epi', epi) -> id2(comp(iR, p)))^inv
+  : vcomp(assoc(comp(o, H), iR, p),
+      vcomp(vcomp(whiskL(comp(o, H), epi'), whiskL(comp(o, H), epi)),
+            vcomp(vcomp(assoc(o, H, comp(iR, p)), whiskL(o, assoc'(H, iR, p))),
+                  vcomp(whiskL(o, whiskR(eh, p)), tailD3(bh, bo, ep)))))
+    -> vcomp(whiskR(vcomp(vcomp(assoc(o, H, iR), whiskL(o, eh)), eg), p), lu(p))
+  := inv_l(vcomp2(whiskR3(distR3(assoc(o, H, iR), whiskL(o, eh), eg, p), lu(p)),
+     vcomp2(rb31(whiskR(assoc(o, H, iR), p), whiskR(whiskL(o, eh), p), whiskR(eg, p), lu(p)),
+     vcomp2(whiskL3(vcomp(whiskR(assoc(o, H, iR), p), whiskR(whiskL(o, eh), p)), bc),
+     vcomp2(rb22(whiskR(assoc(o, H, iR), p), whiskR(whiskL(o, eh), p), assoc(o, hh, p), tailD3(bh, bo, ep)),
+     vcomp2(whiskR3(
+       vcomp2(va2(whiskR(assoc(o, H, iR), p), whiskR(whiskL(o, eh), p), assoc(o, hh, p)),
+       vcomp2(whiskL3(whiskR(assoc(o, H, iR), p), natA(o, eh, p)),
+       vcomp2(va2'(whiskR(assoc(o, H, iR), p), assoc(o, comp(H, iR), p), whiskL(o, whiskR(eh, p))),
+              whiskR3(pent(o, H, iR, p), whiskL(o, whiskR(eh, p)))))),
+       tailD3(bh, bo, ep)),
+     inv_l(vcomp2(
+       whiskL3(assoc(comp(o, H), iR, p),
+         vcomp2(whiskR3(vcomp2(distL'(comp(o, H), epi', epi), vcomp2(whL2(comp(o, H), law), whLid(comp(o, H), comp(iR, p)))),
+                        vcomp(vcomp(assoc(o, H, comp(iR, p)), whiskL(o, assoc'(H, iR, p))), vcomp(whiskL(o, whiskR(eh, p)), tailD3(bh, bo, ep)))),
+                lun2(vcomp(vcomp(assoc(o, H, comp(iR, p)), whiskL(o, assoc'(H, iR, p))), vcomp(whiskL(o, whiskR(eh, p)), tailD3(bh, bo, ep)))))),
+       rbB(assoc(comp(o, H), iR, p), assoc(o, H, comp(iR, p)), whiskL(o, assoc'(H, iR, p)), whiskL(o, whiskR(eh, p)), tailD3(bh, bo, ep))))))))))
+
+fail "the whole cell without the inverse law marked inv is not inv"
+  (R RS SR A SA : *) (o : R -> RS) (H : RS -> SR) (iR : SR -> R) (hh : RS -> R) (p : R -> A)
+  (Sp : SR -> SA) (iA : SA -> A)
+  (epi : comp(Sp, iA) -> comp(iR, p)) (epi' : comp(iR, p) -> comp(Sp, iA))
+  (law : vcomp(epi', epi) -> id2(comp(iR, p)))
+  : whiskL(comp(o, H), id2(comp(iR, p))) -> whiskL(comp(o, H), vcomp(epi', epi))
+  := inv_l(whL2(comp(o, H), law))

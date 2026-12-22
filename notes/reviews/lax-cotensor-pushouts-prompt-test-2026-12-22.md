@@ -57,3 +57,13 @@ A negative answer needs a model that separates derivability from truth, such as 
 - **Q1 for a union of two subcomputads.** The inverse must transport a cone along an invertible cell at Θ₀. One step is an interchanger with an inv cell. Its inverse comes from the interchanger with the destructor and a naturality coherence, which looks derivable but is not trivial. So the lead question is genuinely open.
 - **Q2 at j = 1** is the same transport problem plus the collapse comparison. It is not trivial either.
 - **Q3** is fine as conditioned.
+
+## Re-read after PR 1715
+
+**Verdict: READY TO SEND.** All nine fixes are in the text. Re-running the four README tests found no collapse and no new rule mismatch.
+- F1: Q1 is now stated over an inclusion Θ₀ ⊆ Θ₁ with an arbitrary map Θ₀ → Θ₂, and Q2's (★) is an instance of it. Its inclusion is E ⊗ Dʲ ⊆ I ⊗ Dʲ, and its map is the collapse E ⊗ Dʲ → E.
+- F2 and F3: η = Λ(β), Λ on cells in every dimension with prescribed boundary, and both cases of `coh` are in place.
+- F4 and F5: the marks give the pseudo pullback, and with both legs `inv` its cone is the pseudo one. The cone contexts and restriction-as-Λ make every comparison map a term.
+- F6 to F9: the orientation is fixed, and rule 4 names no free objects. The Eckmann–Hilton caveat explains the pushout assumption. The model-separation remark stays, and no project context remains.
+
+One optional point, not blocking. Rule 2 defines C_K Y as the limit over K° and calls it the lax cotensor, which implicitly claims that cones with apex W over the constant K°-diagram are the maps W ⊗ K → Y in the fixed orientation. A researcher may check it, because reversing every direction also swaps the factors of ⊗ (Ara–Maltsiniotis). A clause saying "with this convention, cones with apex W are the maps W ⊗ K → Y" would make the claim explicit.

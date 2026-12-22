@@ -422,6 +422,50 @@ So multimaps extend once (a) is written and multimap cylinders are defined (F7).
 4. Multimaps: (a), (b) and multimap cylinders, with the chapter 8 and groupoid-core threads.
 5. ~~`ps`~~ (evidence form accepted everywhere).
 
+### 4.8 BREP's action at a change of the diagram context Θ (2026-12-22) [sketch, unchecked]
+
+*Item 6 of the r5/r6 prompts lists this as not established, and the r6 reading names it as the likeliest place for 𝒦 to fail (e). The rules are spec §9.3 as of PR 1731: η, naturality in W and the (cone) cells for Φ ≠ X_i are derived.*
+
+**What a change of Θ is.** BREP's cone target is Φ = (Θ, θ). Congruence of ≈ in context parameters gives ∀Δ.(Θ, θ) ≈ ∀Δ.(Θ′, θ′) when Θ ≈ Θ′ and θ ≈ θ′. Here Θ and Θ′ have the same variables and marks, and their boundary terms are pure and ≈. They are rewritten by instances of A, U and D₀. Since the boundary terms differ, the identity on variables is no substitution between Θ and Θ′.
+
+**Claim.** BREP has a coherent action (C1)–(C5) at changes of Θ, indexed as follows. A *weak identity* σ : Θ ⇝ Θ′ is a substitution Θ′ ⊢ σ : Θ that sends each variable t to K⁺_t ; t′ ; K⁻_t, where t′ is the variable of Θ′, and the K's are `inv` composites of coherences joining σ applied to t's boundary to t′'s boundary. The action is indexed by weak identities and the `inv` cells between them, just as BREP's action at a change of θ is indexed by `inv` cylinders.
+
+**Construction.**
+1. *Weak identities exist.* Each rewrite step u ≈ u′ is an instance, at some subterm, of an axiom whose pattern lives on a pasting context Q: three composable cells for A, a cell and an identity for U, a whiskering for D₀. Its two sides have the same image in 𝔉(Q). So they are joined by an `inv` coherence on Q, substituted. Congruence inside the subterm uses the cylinder action of coherences. Composing along a derivation of u ≈ u′ and working in order of dimension gives the K's. A weak identity σ′ : Θ′ ⇝ Θ is built the same way, and σ ∘ σ′ and σ′ ∘ σ are joined to the identities by `inv` cylinders, by (DES)'s laws on the K's.
+2. *Restriction along a substitution is literal.* P commutes with substitution (item 6), so σ induces a substitution Cone(σ) : Cone(Θ; c) → Cone(Θ′; c) over c. It sends p_t to P(σ(t)), and P(K) for a coherence K with identity image is joined to an identity on Cone(Q; c), which the prompt's fullness on cone shapes over pasting contexts allows. The cone π_X ∘ Cone(σ) is a cone over σ[θ′] with shape Θ, so R_σ := Λ_Δ(π_X ∘ Cone(σ)) : ∀Δ.(Θ′, θ′) → ∀Δ.(Θ, σ[θ′]).
+3. *The change of θ that remains is the checked case.* σ[θ′] and θ are substitutions into the same Θ. They are joined by an `inv` cylinder whose cell at t is the conjugate, by the K's, of a cell θ(t) → θ′(t). That cell is supplied by the induction hypothesis of a conservativity proof (≈-related arguments are joined by `inv` cells), as for every other congruence step. Transport along it is §3.5 (Nᴸ_inv), checked for every finite Θ, compound faces included.
+4. *The action.* J_σ := (transport of step 3) ∘ R_σ, from ∀Δ.(Θ′, θ′) to ∀Δ.(Θ, θ). It is `inv` with evidence: J_{σ′} is a two-sided inverse up to Λ on cells applied to the transfors of step 1, whose components are P of `inv` cylinders. That gives (C1), and (C2′) is the case σ = the identity, where every K is an identity.
+5. *(C3)–(C5).* Composition: Cone(σ₂ ∘ σ₁) = Cone(σ₂) ∘ Cone(σ₁) literally, and the transports compose by §4.2. A cell Ξ : σ ⇒ σ̃ between weak identities is an `inv` cylinder on Θ′ at fixed shape, and it acts by §3.5 again. The higher forms are §4.3's precomposition with φ, run at the shape Θ. No new contractibility is used beyond §4.3's, which rests on FULL and ELid one disk at a time.
+
+**What is not shown: the choice of σ.** Two derivations of Θ ≈ Θ′ give two weak identities σ, σ̃. The action is coherent *given* a cell Ξ between them. Such a Ξ exists when the K's of the two derivations are joined. They are parallel `inv` composites of coherences over Θ′ with the same 𝔉-image. When Θ′ is not a pasting context, that is the general-context contractibility of §4.6, open already for Catt_sua (Rice, thesis §4.5.2, with a scalar α : 1_x → 1_x as the obstruction). Two consequences:
+- (e) as the r6 prompt states it holds for BREP at changes of Θ. The prompt indexes actions by cylinders, and here weak identities with their cells play that role. Coherence across *different* σ for one pair Θ ≈ Θ′ is not part of (e).
+- A conservativity proof that picks one σ per ≈-pair needs the choice to be well defined up to cells. That is condition 3 of §4.5 again, applied to the boundary terms of Θ. So the change of Θ adds **no new obstruction**. It meets the same general-context contractibility that every route has met (§4.6, Decision).
+
+**No counterexample from a free choice here.** The r5 mechanism needs a chosen cell with no relation to a second one (item 9). Every cell in steps 1–5 is a lift with its comparison, a coherence, or (DES). A loop of ≈-rewrites of Θ gives, through J, an automorphism of ∀Δ.Φ. That automorphism is the image under Λ of the corresponding loop of K's, so it is trivial exactly when that loop is joined to the identity. In 𝒦 no rule or result type reads J, since by (c) result types depend on pure terms only through their image. So a non-trivial loop of this kind would not give an inhabited T_≈ type without a T inhabitant: T_≈ identifies the *objects*, and T has J.
+
+*Owner:* this thread (SID). An independent check is wanted.
+
+### 4.9 DESC's action at changes of γ and of Γ (2026-12-22) [sketch, unchecked]
+
+*The other gap of item 6: "any action for changes of … γ", and by the same token of the index context Γ. The rules are spec §9.2 as of PRs 1639, 1644 and 1671.*
+
+**Change of γ (fixed Γ, μ).** Take γ ≈ γ′, with an `inv` cylinder C : γ ⇒ γ′ supplied by the induction hypothesis.
+1. *Bases.* S := colim^μ_Γ[γ] is BREP at the cocone target, so C gives an equivalence s_C : S → S′ by §3.5.
+2. *Fibrations.* Base change along s_C⁻ˡ sends Fib(S) to Fib(S′). The total space is a pullback, and ℓ^♮, η, ε^♮, τ_ℓ and the CF-hom data of the pullback are lifts through pullback's universal property, with their comparisons. *Assumed, to be checked:* this base change is derivable for the half-adjoint data at every CF-hom level. A cocartesian fibration pulled back along any map is cocartesian semantically, and the data are lifts, so I expect it to be.
+3. *Descent data.* Desc^μ(Γ; γ) and Desc^μ(Γ; γ′) differ by substitution at the end Γ × {1} (step 2 of the construction). So C acts on descent data by transport along C at that end, and keeps every mark, since marks are `inv` and transport preserves `inv`. Write e_C for the transport of e.
+4. *The action.* glue(e_C) and the base change of glue(e) are two objects of Fib(S′) whose restrictions R_μ are joined to e_C by `inv` cells. DESC_{k+1} at k = 0, applied to the composite `inv` θ, gives an `inv` cell v between them. This is legitimate at every μ: θ is `inv`, so it is cocartesian. So the action is a lift with its comparison, and (C1) and (C2′) hold.
+5. *(C3)–(C5).* Two lifts of one θ are joined by the lift one dimension up (r6 (b)). So composites, cells between cylinders and all higher forms come from DESC_{k+1} at higher k, with §4.2 and §4.3 for the base part. These are the same arguments as for gp(e) itself.
+
+**Change of Γ.** Take Γ ≈ Γ′, with the marks equal. As in §4.8, choose a weak identity σ : Γ ⇝ Γ′. The Gray cylinder Γ ⊗ D¹ and steps 1–5 of Desc^μ commute literally with substitution (step 1). So σ induces a substitution Desc(σ) from Desc^μ(Γ′; γ′) to Desc^μ(Γ; σ[γ′]). Over a conjugated variable σ(v) = K⁺ ; v′ ; K⁻, the datum is E_{v′} composed with the data over the coherences K, which step 1 chooses on Q ⊗ D¹. Over d ≥ 2, the single boundary identification of PR 1671 is carried along, because Desc(σ) is a substitution. The colimits change by BREP's action at a change of Θ (§4.8), since the cocone context is computed from Γ. What remains is a change of γ, as above. The choice of σ is the same open point as in §4.8.
+
+**Conclusion.** With §4.8, every item that item 6 lists as "not established" reduces to the following:
+- §3.5's transport (checked);
+- lifts with their comparisons, which give the coherence by r6 (b);
+- the base-change assumption of step 2;
+- and, for well-definedness across choices of weak identity, the general-context contractibility of §4.6.
+
+The last of these is the one obstruction every route has met, and r6 asks it as Q1/Q2. No free choice appears, so the r5 mechanism has nothing to act on. *Owner:* SID. An independent check is wanted, together with §4.8.
+
 ## 5. Agda and its review
 
 `src/CaTTExp/Surface/HeadCongruence.agda`, in `Everything.agda`. It type-checks with Agda 2.7.0.1 under the library's `--safe`, about 2 s. An independent reviewer (2026-12-16) found it **honest**: no postulates or pragmas; `no-inhabitant` quantifies over all derivations with the side condition and marks as real parameters; (HF) is the only hypothesis and is satisfied by `hfSide`; the Checks run in the same kernel and certify derivations through the certified checker; the signature is exactly one generic head (`HeadSpec` with `Pure.∅`). Non-blocking points, all fixed: a check that was labelled as B's well-formedness was really the identity's (renamed `id-wf`, B's is `B-ty`); the header now says the conclusion uses the paper step; the instance with fixed `varMark` is no longer described as "every mark judgment"; and the header records that (HF) is a design choice, not forced by soundness.

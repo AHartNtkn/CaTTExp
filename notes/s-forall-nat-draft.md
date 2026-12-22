@@ -40,3 +40,18 @@ The soundness check (`reviews/`, PR 2166) admits the rule after repairs R1–R4.
 4. **Soundness check.** A fresh check is needed of (CYL-ind) with conditions 1–2, in the natural-section semantics. It goes to "Prove the whole kernel sound" with the next reread.
 
 Lax cylinders are excluded, as the proposal notes: there ind would reverse cells.
+
+## 4. Repairs from the second check (`reviews/s-forall-nat-second-check-2026-12-22.md`, PR 2178)
+
+The second check found three gaps, A–C. The rule stays out of the spec until a recheck passes. The repairs apply to (S-∀-nat) and, where noted, to (CYL-ind).
+
+- **A. Comparison through ∀-clauses.** The Q-evidence comparison is defined by recursion on the clauses of Q:
+  - at an ∃-clause, a checked `inv` cell between the projections (as in fix 4);
+  - at a ∀-clause "∀ δ′ : Π′, s′ carries R′" whose R′ is proof-relevant, the comparison of the two instances at a generic parameter cylinder of Π′, which is again this definition one clause deeper;
+  - at property clauses, nothing.
+
+  This recursion ends at the clause depth of Q (fix 3's bound). If Q is cyclic through a proof-relevant clause, the recursion does not end. Those entries admit only target evidence of the form conj(d|_a; e_a), as fix 3 already says. This closes the ⊤ → 0 case. A Q whose only clause is a ∀ over a proof-relevant mark now needs a comparison at the generic cylinder. Applies to (CYL-ind) as well, in the definition of E_δ.
+- **B. Closed evidence.** R1 becomes stable once every cell of the cylinder is `inv` by **closed** evidence: evidence with no hypothesis leaf (no `inv` variable), no opaque leaf (no (opq-mark) cell) and no tower. Substitution and unfolding preserve closed evidence, so a tower-sourced cell can no longer enter later.
+  - ≈'s cylinders are closed. They are coherence cells, `inv` by (S-coh′), which has no leaves whatever is substituted, together with their composites and (S-conj) transports.
+  - For (CYL-ind), the cylinder is an argument rather than variables in the conclusion: from Γ ⊢ c : δ ⇝ δ′, closed, with its comparisons, and Γ ⊢ d : A[δ, 1], it gives Γ ⊢ ind(c; d) : A[δ′, c]. The computation cell is ind(1_δ; d) ≅ d, and it is `inv`.
+- **C. Lower comparisons are generated.** nat_k(e; d) takes no lower comparisons as data. Its boundary is the nat_{k−1} that the rule itself gives on the faces of d, and so on down. A face twisted by an automorphism can no longer be supplied. (CYL-ind) has no such data.

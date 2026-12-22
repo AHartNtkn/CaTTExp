@@ -79,3 +79,19 @@ Nothing that the kernel currently derives through the lax-level clause uses a co
 3. `binder-representability.md` §2 step 5: restrict the last sentence to (PW).
 4. `kernel-soundness.md` §9 (i): restrict to (PW) and fix the "targets commute" sentence.
 5. Agda ("Encode BREP β on cells and telescopes"): if any module encodes the pointwise model on a cotensor for general telescopes, it should carry (PW) as a hypothesis or restrict to map-only telescopes. The 1-truncated encodings of map-only telescopes are unaffected. The §1 counterexample is small enough to machine-check in a strict 2-category, with I ⊗ I as a four-object 2-category with one 2-cell.
+
+## Addendum: the multimap review's counterexample (`reviews/multimap-interpretation-2026-12-22.md` §5, PR 1391)
+
+This is **the same problem**, found independently, and that review's counterexample is **correct**.
+- Its source X ⊗ W (X in a non-last list position) is the X ⊗ F case of §1 above. Its "right residual X/P" targets are the [K, X] and Hom targets above, since Hom_X is a fibre of X/⟦D¹⟧. Its directed cell operations out of X are §1's α case.
+- I checked its argument. The comparison at M = D, restricted to the identity point, gives W ⊗ D → D ⊗ W, which preserves the W-edges and D-edges. By the Steiner rule, the generating cell of W ⊗ D has source path "D first, then W". In D ⊗ W that path is the *target* path. So the map needs a cell in the hom [1] going the wrong way, and there is none. ∎
+- Its positive cases match (PW): X only in the last position, left residuals P\X, X-free sources, and finite limits and products.
+- Its mirror remark agrees with §2 above: the mirror cotensor handles X in first positions, gives the oplax statement, and fails for X ⊗ X.
+- Its remark that "every open kernel term is an (∞,ω)-functor" fails for X ⊗ W is right in the enriched sense used in §9 (i). X ↦ X ⊗ W is a functor on maps but has no strength for the lax cotensor.
+
+**Rules touched (both reviews agree).** None of the stated rules is unsound. INIT-form, INIT-J1, INIT-J2 at invertible levels, and all of BREP's clauses, including Λ on cells at W ⊗ Dᵏ, hold for every positive Δ. The statements to restrict by (PW) are:
+- the derived "(higher)" line of spec §9.3 and INIT-lax (derived, also in §9.3);
+- `marked-init.md` Lemma 2.1 and Theorem L;
+- the last sentence of B.1 step 5;
+- (C2) and (C4) if read at directed levels;
+- `kernel-soundness.md` §9 (i).

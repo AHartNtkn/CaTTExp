@@ -9,7 +9,8 @@ The text of an archived note is not maintained: it describes the design at the t
 - [dcoh-non-ord.md](dcoh-non-ord.md): Lax functors into non-`ord` targets of uniform L. In the two-tier kernel every object is `ord`, and spec §9.8's support criterion is exact.
 - [design-ambiguity-map.md](design-ambiguity-map.md): Snapshot of open design questions on 2026-12-14. Replaced by `open-issues.md`.
 - [design-preference-audit.md](design-preference-audit.md): Audit of the 2026-12-14 spec against Anthony's stated preferences; its rows S38–S45 are done. The preferences themselves are in `stated-preferences.md`.
-- [port-comparison.md](port-comparison.md): Agda, Rocq and Lean compared on one slice. Rocq was chosen; the port's scope is in `port-scope.md`.
+- [port-comparison.md](port-comparison.md): Agda, Rocq and Lean compared on one slice. Rocq was chosen; the plan for the move is in `port-scope.md`.
+- [port-requirements.md](port-requirements.md): What the Rocq port had to contain, written for its original developers. The port meets it; the live plan is `port-scope.md`.
 - [simplification-blockers.md](simplification-blockers.md): Snapshot of 2026-12-15. The blockers were settled or have ledger rows; §3 is corrected by `no-go-reexamined.md`.
 - [kernel-uniform-vs-two-tier.md](kernel-uniform-vs-two-tier.md): the comparison of uniform L and two-tier L as the kernel. The outcome is in `design-decisions.md` §17.
 - [uniform-l-alternative.md](uniform-l-alternative.md): The spec text of uniform L, the studied alternative kernel, as it stood on 2026-12-16. Why it is not the kernel: `kernel-uniform-vs-two-tier.md`.

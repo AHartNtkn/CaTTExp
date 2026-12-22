@@ -1,6 +1,8 @@
 # CaTTExp in Rocq
 
-The port follows [the port scope](../notes/port-scope.md). The project pins
+The plan and status of the formalization are in [port-scope.md](../notes/port-scope.md). `Design/` holds the
+prototype of the kernel with formers ([rocq-kernel-design.md](../notes/rocq-kernel-design.md)); it only computes,
+and nothing may depend on it. The project pins
 Rocq 9.3.1 and its standard library 9.2.0 in `cattexp.opam`:
 
 ```sh

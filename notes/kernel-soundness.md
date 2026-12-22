@@ -1175,3 +1175,19 @@ A map additionally carries a map of σ-data over the core of the base map; base 
 So the limits row reduces to one mark question: are a limit's induced cells inv when their restrictions are? I have asked the mark thread.
 
 **§35.7 limits row closed at sketch level (mark thread, 2026-12-22).** Limits are derived through BREP (spec §6.1, lim_Γ[γ] = ∀().(Γ, γ), and marked limits as lim_{Ψ^μ}[γ∘π]). So the induced cell into a limit from a D-modification is a Λ on cells, and it is inv by (LAM-inv). The same goes for colimits, FREE, INIT and the §9.7 localisation, where the cell out of a colimit is Λ at the generic model. No new clause is needed. Fully faithfulness of P_D(L) ≃ Cone_D(X_•) therefore holds at every level, and the dual statement holds for colimits. **Next row: Full** (P_D(Full) as the full sub-∞-groupoid on test-passing points).
+
+**§35.7, the Full row [sketch].** Let F = Full(A; x. c(x) inv), with ι : F → A.
+
+1. *P_D F is the full sub-∞-groupoid of P_D A on the points a with c(a) inv.*
+   - Objects: every closed point z of F is joined to ⟨ιz⟩ by the η comparison, which is in D. Every a with c(a) inv lifts to ⟨a⟩.
+   - Cells: the cells of F between ⟨a⟩ and ⟨a′⟩ are the cells of A between a and a′, by FULL-uni on cells. A cell of F is in D iff its image under ι is: (FULL-inv) gives one direction, and closure under whiskering by ι gives the other.
+2. *This sub-∞-groupoid is replete in P_D A.* If e : a ≅ a′ is in D and c(a) is inv, then c(a′) is conjugate to c(a) by D-cells (§35.2), so c(a′) is inv. P_D-paths therefore never leave the sub-∞-groupoid, which is the invariance that G-paths lacked.
+3. *Glued Full.* Over a glued A = (S_A, A, s_A, σ_A), put
+   S_F := S′_A ×_{GA} GF,
+   where S′_A ⊂ S_A is the set of upstairs points u at which the upstairs test holds, and σ_F is σ_A restricted to S′_A, landing in P_D F by 1 and 2. The relative test at u is now read at any representative of σ_A(u). By 2 the representatives all agree, so it is well defined.
+4. *Universal property.*
+   - **FULL-uni at a variable point.** For h : W → A whose test holds at a variable w, the derivation is interpreted in Gl on the open term over W. That gives the upstairs test at every upstairs point of W, and σ_W supplies the D-representatives. So the lift lands in S_F.
+   - **FULL-mark and ι** are the restrictions.
+   - **§35.6's counterexample is excluded.** ⌜g⌝ and ⌜1_p⌝ are not joined in P_D A, so no glued point lies over both.
+
+*Status:* sketch. With the limits row, this covers limits and Full in the core-marked gluing. The tensor row, which needs P_D lax monoidal along (SLOT-coh)'s D-naturality, comes next. Sub is the same as Full, using its wide test.

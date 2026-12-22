@@ -1,6 +1,6 @@
 # Signatures by construction: one soundness theorem for INIT and BREP
 
-*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11. Replaces rule (BASE) and its repairs in spec §9.3. Also reads `init-base-rule-check-2026-12-22.md` (PR 1527) and settles its two open items. Argument level; independently checked (`signatures-by-construction-check-2026-12-22.md`, PR 1535), with the corrections folded in below. §7 is new and not yet checked.*
+*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11. Replaces rule (BASE) and its repairs in spec §9.3. Also reads `init-base-rule-check-2026-12-22.md` (PR 1527) and settles its two open items. Argument level; independently checked (`signatures-by-construction-check-2026-12-22.md`, PR 1535), with the corrections folded in below. §7 is checked too (`nested-signatures-check-2026-12-22.md`, PR 1540). §8 is new and not yet checked.*
 
 ## 0. Result
 
@@ -112,3 +112,21 @@ Found by a text search of spec and notes for sorts over a base:
 *Directed clause.* If Δ, Δ′ satisfy (PW), then `rec` into [⟦Dᵏ⟧, μΔ′(M)] with the pointwise model gives the strength μΔ′(M^k) → [⟦Dᵏ⟧, μΔ′(M)], so μΔ′ is a right-strong source.
 
 *Uses.* Rose trees, node : List(X) → X, and other nested types.
+
+## 8. What nested sources need elsewhere
+
+**INIT from BREP.** The nested case of Proposition B.1 is written in `binder-representability.md` §2. It is an induction on the nesting depth, with the action of μΔ′ given by `rec`.
+
+**(T-init) and (O-init-g) with nested sources.** *Claim.* Let Δ be as in (T-init), except that sources of unmarked operations may contain μΔ′ under (PAR), where Δ′ satisfies the same condition with the sorts of Δ counted as parameters. Then μΔ is `trunc n` for n ≥ 0, when the fixed parameters are.
+
+*Proof,* relative to (T-init) for fixed parameters and to the closure facts it already uses: `trunc n` objects are closed under coproducts (n ≥ 0), finite products and filtered colimits, and these formers commute with filtered colimits. By induction on the nesting depth.
+1. *S_nested preserves trunc n and filtered colimits.* If M has `trunc n` carriers, then μΔ′(M) is `trunc n` by the induction hypothesis with M as fixed parameters. By §7, M ↦ (M, μΔ′(M)) is a left adjoint, so it preserves filtered colimits of models. The carriers of Mod(Δ, Δ′) preserve them, since all its sources and targets do.
+2. *Split Δ.* Let I be the part of Δ made of its sorts and its operations marked `inv`. No nested source occurs there, by (PAR) and because μΔ′ is not `lim`. Let F be the free I-model on a family of objects A, one for each sort. Then F(A) is μ of I with entries A_i → X_i, so it is `trunc n` for `trunc n` A, by (T-init) for fixed parameters.
+3. *The tower.* Let S(Y) be the family of coproducts of the sources of the unmarked operations into each sort. A model of Δ is an I-model Y with a map S(Y) → Y of carriers, that is, a map F(S(Y)) → Y of I-models. So μΔ is the colimit of ∅_I → F S(∅_I) → (F S)²(∅_I) → …, taken in Mod(I). Its filtered colimits are computed on carriers, and F S preserves them. Each stage is `trunc n`, by steps 1 and 2, and so is the colimit. ∎
+
+The argument for `grpd_k` is the same, with (O-init-g) for fixed parameters. For the datum of S78, the only new case is that μΔ′ at the core of the generic carrier has the datum, which is (O-init-g) for Δ′ with that core as parameter.
+
+*Uses.* Rose trees over a set are a set. The head `trinit_Δ` covers the wider Δ, with no new head. (T-init)'s own proof for `inv` operations of arity ≥ 2 stays as argued before. This claim does not add to it.
+
+**Evidence for the relative mark.** Adopted in spec §3.7 as `rel(p; e)`: t is `inv` when p is relatively `grpd_k`, t has level ≥ k, and e is evidence for t ▹ p. It is sound by the definition of the mark. The certificate names p, so the check is structural and cannot loop.
+

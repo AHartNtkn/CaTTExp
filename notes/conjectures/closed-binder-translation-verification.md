@@ -40,7 +40,7 @@ Under R-b, (b′) reduces to translating each stored body by induction, plus com
 | R-b | yes, by construction | yes | per former, or via a dictionary | closed outputs for each former |
 | R-c | by exclusion | no | yes | loses β on cells |
 
-On this evidence R-b is the repair to formalize. Next step (CCB): encode R-b's β output on 2-cell bodies, either as a closed BetaCyl over `liftSig` or as dictionary lifting, and check that §1's T and id_T are accepted.
+On this evidence R-b is the repair to formalize. It is now encoded by dictionary lifting and checked on §1's example (§5).
 
 ## 3. The comparison companion and Q2
 
@@ -51,3 +51,19 @@ On this evidence R-b is the repair to formalize. Next step (CCB): encode R-b's �
 ## 4. Edits made by the response commit
 
 The response commit 8ede3f17 edited `closed-binder-comparison-verification.md` §4 and §5 and the S79 row. Those edits are kept. Links now point at `answered/`. Its §4 item 1 says J_k for arbitrary k uses β on k-cells. That is right for the companion's construction, but in our kernel β on 2-cell bodies is exactly what fails to close (§1 above). So the companion's J_k is available in closed syntax only after a repair such as R-b. In closed BrepCoh as it stands, J₂ comes from η on 2-cells (`LiftParallelJ2`).
+
+## 5. R-b encoded (2026-12-22, CCB)
+
+`Binder/LiftB` is `Binder/Lift` with one change. A former's output is lifted with a dictionary of the closed occurrences stored in its index (every bnd and coh at depth 0 of the entries). An output occurrence whose open form is stored is written as the stored closed term, renamed to the current scope, instead of being closed again. This covers copies of the body and its faces, and occurrences inside generated telescopes (β at the faces, Λ of the body). Declared targets keep priority. Formers are still heads, and `liftSigB-laws` is proved by `head-laws` unchanged. It is generic in 𝕊, so it applies to every former whose output recloses a term.
+
+Checked by refl:
+
+- **The §1 example (`Binder/LiftBExamples`).** The closed term is §1's hand-repaired one: the stored body's declared type is its actual closed type R. Under `LiftB`, Λ_Δ(d), the 3-cell T and id_T are all accepted, and T's two faces are typed and meet. η and η⁻ on the 2-cell Λ_Δ(d), with the index repaired the same way, are accepted together with their identities. Under `Lift` both are rejected. The control c₀ = x ; y passes under both. The plain minimal closure of T is still rejected, because its stored index is ill-typed. So the translation's obligation under R-b is to store each body at its actual closed type.
+- **Regression (`Binder/LiftBRegress`).** `LiftB` and `Lift` give the same verdicts and the same types on ten earlier closed BrepCoh terms, accepted and rejected, including ones with declared targets: the LiftMixedLaw chain, mixR, lawL₂, J₁ with its negatives, the ∀-branch J with its negative, and J₂ with its negative. An earlier version gave reuse priority over declarations, and it broke the three terms with declared heads. That is why declarations come first.
+
+Still open:
+
+1. **Presupposition for `liftSigB`.** Every output is well-formed when the index is: argued, not proved. The closed type is built from stored, checked terms, but generated heads still need their own indices to check.
+2. **The translation under R-b in general.** Store each translated body at its closed type, then insert J_k at meetings (comparisons §3 supplies J_k for typed parallel inputs). Argued, not checked beyond this instance.
+3. **Ambiguous dictionary.** Two stored closures of one open term are ambiguous. The lookup takes the first, and reusing whole coh terms first is what resolves this example. A canonical choice, or a proof that it does not matter, is needed.
+4. **Moving to `LiftB`.** Whether `LiftB` should replace `Lift` throughout: every earlier closed module agrees on the ten terms tested, and the others are not re-run.

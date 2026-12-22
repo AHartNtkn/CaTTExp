@@ -354,7 +354,7 @@ A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) 
 ```
 Loc_w(G) is the pushout G ⊔_{W×⟦D¹⟧} (W × ⟦J⟧), with J the walking invertible arrow, and w_X is the pulled-back marking.
 
-One more rule concludes `cocart`, for the comma of a point:
+One more rule concludes `cocart`, for the comma of a point. It is derived, with no evidence head of its own: the instance T := ⊤, G := 1_C, b := a of the comma certificate (`notes/former-certificates.md` §5):
 ```
 (DJ-cocart_L)  a : ⊤ → C                                   ⟹  π_a : a ↓ C → C cocart
 ```

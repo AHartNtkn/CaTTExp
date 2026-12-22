@@ -259,6 +259,8 @@ evaluated checks (`vm_compute`), which the build reruns.
 | `Lid.v` | in the kernel with (DES): the lid of a 1-cell along an inv cylinder with its filler, in both directions (`mark-schemes.md` §9.6, Lemma F at m = 1; port part R10) |
 | `Triangle.v` | a tool that builds 3-cells by rewriting vertical composites, and with it the triangle cell τ : u ; λ′ ≅ ρ ; u |
 | `LidTwo.v` | Lemma F at m = 2: the lid of a 2-cell and its inv filler, with typing and mark theorems over the generic context. Checking it takes about a minute |
+| `TopFiller.v` | the filler family `top_filler` for the action of a term on one cell, in every dimension: one coherence when Q↑Y is a pasting context, and written out for whiskers and vertical composites. Checked by evaluation, not proved |
+| `TopFillerTest.v` | by evaluation only: its fillers accepted with type exactly `cyl_ty` for composites of discs up to dimension 4, and for an interchanger, which needs a mark |
 
 
 `StrictCell.v` defines cells and transport along chain maps.

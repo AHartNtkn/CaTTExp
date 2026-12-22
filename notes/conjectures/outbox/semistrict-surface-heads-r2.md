@@ -29,10 +29,10 @@ For `t : u → v` with `t inv` there are destructor terms t⁻ˡ, t⁻ʳ : v →
 **Words and the relation ≈.**
 - *Words* over a pasting context are terms built from variables, identities, vertical composition and whiskering.
 - Two words are *raw-parallel* if their types are syntactically equal.
-- Let **≈** be the smallest equivalence on raw terms and types that is stable under substitution, is a congruence for **every** term former (arrow types, coh, destructors, and every head: h[σ] ≈ h[σ′] whenever σ ≈ σ′ componentwise), and contains:
+- Let **≈** be the smallest equivalence on raw terms and types that is stable under well-typed substitution (Γ ⊢ σ : Δ), is a congruence for **every** term former (arrow types, coh, destructors, and every head: h[σ] ≈ h[σ′] whenever σ ≈ σ′ componentwise), and contains:
   - (i) w ≈ w′ for raw-parallel words equal in the free algebra satisfying associativity and unit laws (A: (x ∗ₖ y) ∗ₖ z = x ∗ₖ (y ∗ₖ z); U: 1 ∗ₖ x = x = x ∗ₖ 1 and 1_{a ∗ⱼ b} = 1_a ∗ⱼ 1_b);
-  - (ii) coh_{Δ, w → w′}[σ] ≈ 1_{w[σ]} for every such pair whose coherence is accepted.
-- For raw-parallel words, equality under A and U forces equal bracketing below the top cut, so (i) only reassociates top composites.
+  - (ii) coh_{Δ, w → w′}[σ] ≈ 1_{w[σ]} for every such pair whose coherence is accepted and every well-typed σ.
+- Examples. Raw-parallel instances of (i) include rebracketing a top composite, removing a unit factor from a top composite, 1_{f ∗ₖ g} ≈ 1_f ∗ₖ 1_g, and 1ₓ ▷ (a ; b) ≈ (1ₓ ▷ a) ; (1ₓ ▷ b), where 1ₓ ▷ – is whiskering by an identity arrow and both sides equal a ; b by U. The laws (f ; g) ▷ c = f ▷ (g ▷ c) and 1ₓ ▷ c = c for a single whiskering are not raw-parallel, because the two sides have different types.
 
 **Conversion and conservativity.** T_≈ is T plus the rule: from Γ ⊢ t : A and A ≈ B with Γ ⊢ B, conclude Γ ⊢ t : B. T_≈ is *conservative over T* if every T-type over a T-context that is inhabited in T_≈ is inhabited in T.
 

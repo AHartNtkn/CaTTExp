@@ -223,19 +223,21 @@ For FULL and SUB, η_f : ⟨ι ∘ f⟩ ≅ f is derived as the lift of ε_{ι�
 
 These data have one finite block of entries per dimension.
 
-**Transport along lax cells.** One more operation acts on fibrations:
+**Transport along lax cells.** One more operation acts on fibrations. It gives one lax lift of a lax cell, with a lifting rule in the pattern of (FULL-lift):
 ```
 (FIB-tr)   (E, p, …) : Fib(X),   c : c₀ ⇒ c₁ a 2-cell between maps B → X (a lax cell, any B)
-           ⟹  tr_c : c₀*E → c₁*E,  a map over B
-(tr-ps)    c pseudo: c = ĉ read through B × ⟦D¹⟧ for some ĉ : B → [⟦D¹⟧, X]^♮
-           ⟹  tr_c ≅ target ∘ ℓ^♮(–, ĉ),  inv
-(tr-nat)   h : B′ → B   ⟹  tr_{c ▹ h} ≅ h*tr_c,  inv;        φ : X → X′, E′ : Fib(X′)   ⟹  tr_{φ ∘ c}(E′) ≅ tr_c(φ*E′),  inv
-(tr-comp)  tr_{1_{c₀}} ≅ 1,  and  tr_{c ; c′} ≅ tr_{c′} ∘ tr_c  for composable c, c′,  inv
-(tr-map)   u a k-cell of Fib(X) between (E, p) and (E′, p′), k ≥ 1
-           ⟹  tr_c(u) : tr′_c ∘ c₀*u ⇒ c₁*u ∘ tr_c,  a lax square one level up (for k ≥ 2, its higher form),
-               inv when u is cocartesian
+           ⟹  tr_c : c₀*E → c₁*E,  a map over B,  and
+               λ_c : pr₀ ⇒ pr₁ ∘ tr_c,  a 2-cell between maps c₀*E → E over c ▹ π
+(tr-mark)  λ_c is distinguished: its components at points are cocartesian, and its naturality cells at the cells of c₀*E
+           are distinguished in E's CF-hom tower, at the variance of their level
+(tr-lift)  s : W → c₀*E,  T : W → c₁*E over B;  write R_{s,T}(v) := (pr₁ ▹ v) ∘ (λ_c ▹ s), which takes
+           cells v : tr_c ∘ s ⇒ T over B to 2-cells pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s).
+           θ such a 2-cell                         ⟹  θ̄ : tr_c ∘ s ⇒ T over B,   E_θ : R_{s,T}(θ̄) ≅ θ
+           v, v′ parallel k-cells,  ζ : R v → R v′  ⟹  ζ̄ : v → v′,   E_ζ : R ζ̄ ≅ ζ
+(tr-cc)    θ distinguished (in the sense of (tr-mark))  ⟹  θ̄ inv
 ```
-tr_c and the cells of (tr-ps), (tr-nat), (tr-comp) and (tr-map) are operation symbols. Cocartesian means that the components of u preserve cocartesian cells at every level. Semantically, tr_c is the third component of c*E as a fibration over B ⊗ ⟦D¹⟧, which is a triple (E₀, E₁, a map E₀ → E₁ over B).
+pr₀ : c₀*E → E and pr₁ : c₁*E → E are the pullback projections, and π : c₀*E → B. A k-cell of E is *distinguished* if it is in the essential image of the lift structure at its level: (CF-1) for k = 1, and level k − 1 of (CF-hom) for k ≥ 2. That is, its comparison with the lift of its image, given by ε^♮ or its dual, is `inv`. The distinguished 1-cells of E are also called *cocartesian*. A k-cell u of Fib(X) is *cocartesian* if its components preserve distinguished cells at every level. tr_c, λ_c, the lifts and their cells E_θ, E_ζ are operation symbols. No comparison cell is chosen separately. Pseudo cells (via ℓ^♮), base change along B′ → B and along X → X′, and identities and composites of lax cells all give distinguished candidate 2-cells. So does u ▹ λ_c for a cocartesian k-cell u of Fib(X), read as a 2-cell at W := c₀*E ⊗ ⟦D^{k−1}⟧; for another u it is a candidate whose lift need not be invertible. Their lifts are the comparisons, invertible by (tr-cc) at distinguished candidates, and any two lifts of one 2-cell are joined by the higher lifts. Pointwise cocartesian components would not be enough for (tr-cc): at c = 1 over ⊤, a 2-cell with identity components and any naturality cell α would make α invertible. Semantically, tr_c is the third component of c*E as a fibration over B ⊗ ⟦D¹⟧, which is a triple (E₀, E₁, a map E₀ → E₁ over B).
+
 **Descent data.** Γ is a finite context with boundary terms built from variables and coherences, μ is a marking of some of its variables of positive dimension, γ is a diagram over Γ, and S := colim^μ_Γ[γ], lax along the unmarked variables. Desc^μ(Γ; γ) is computed from Γ. It has:
 1. For each object variable x, a fibration p_x : E_x → γ(x) with the data of Fib(γ(x)).
 2. For each variable v of dimension d ≥ 1 with 0-source x and 0-target y, put B_v := γ(x) ⊗ Dᵈ⁻¹ and read the d-cell γ(v) as a map B_v → γ(y). Add a map E_v : B_v ×_{γ(x)} E_x → E_y over γ(v), with one `inv` cell identifying its restriction to γ(x) ⊗ ∂Dᵈ⁻¹ with the boundary datum assembled from the faces of v and the lower cells. A composite face is read as the pasting of its data.
@@ -303,7 +305,7 @@ Congruence includes binder bodies (if c ≈ c′ over Γ, Δ, then Λ_Δ c ≈ �
 
 At evidence that is not neutral, inst and π are not formers: they are computed as in §1.2, and the results are compared.
 
-The type of a rigid application still converts: the type B_o[σ] of o[σ], and the type of a projection, are templates whose ≈-changes are carried by coherences. Every other former is congruent in all its arguments, (FIB-tr) included, whose action is given by (tr-nat), (tr-comp) and (tr-map), and evidence for a property scheme converts with them. ≈ need not preserve types: π_σ ≈ π_σ′ can hold when Φ(∀Δ.Φ)[σ] and Φ(∀Δ.Φ)[σ′] are not ≈, if θ applies an opaque definition to a bound variable. This is harmless, since conversion uses ≈ only between types, and BREP's cone cells relate the two legs in T.
+The type of a rigid application still converts: the type B_o[σ] of o[σ], and the type of a projection, are templates whose ≈-changes are carried by coherences. Every other former is congruent in all its arguments, (FIB-tr) included, whose action along a change of c, E or B comes from (tr-lift) at the candidate 2-cell that the change gives, and evidence for a property scheme converts with them. ≈ need not preserve types: π_σ ≈ π_σ′ can hold when Φ(∀Δ.Φ)[σ] and Φ(∀Δ.Φ)[σ′] are not ≈, if θ applies an opaque definition to a bound variable. This is harmless, since conversion uses ≈ only between types, and BREP's cone cells relate the two legs in T.
 
 **T_≈** is T plus the rule: from Γ ⊢ t : A and A ≈ B with Γ ⊢ B, conclude Γ ⊢ t : B. T_≈ is **conservative** over T if every T-type over a T-context that is inhabited in T_≈ is inhabited in T, in every finite context and degree.
 
@@ -333,7 +335,7 @@ All results here are unpublished unless cited.
 
 6. **Actions of the formers at supplied changes (argued).** Every former of §2 except planar substitution has a coherent invertible cylinder action, (C1)–(C5), along *supplied* changes: changes given with a comparison of each boundary over the preceding changes and the transport of each variable. The actions are built from the lifting rules by relative filling of the pair (lift, comparison). For DES, BREP at a change of θ, FULL, SUB and DESC this is written out. For BREP at a change of Δ, (C1), (C2′) and the comparison for composites are written out, and (C3)–(C5) in all dimensions are not. For planar substitution and its coherences, cylinders of multimaps have not been defined.
 
-7. **Fibre uniqueness (argued).** (FU) holds for DES (contractible inverse data), for BREP at a change of θ (transport of cones is essentially bijective), for BREP's legs and cone cells (from Λ and η), for FULL and SUB, also at changes of L, of the body c and of the profile, provided c has an action along a change of its point variable (lifts one level apart; for SUB at every level, by (SUB-cons) applied to the two projections of the pseudo pullback Sub ×_L Sub), for DESC₀ and DESC_{k+1} (restriction is essentially bijective along cocartesian cells), and for the truncation fillers. For the formers listed in Q2 (iii) it is not known.
+7. **Fibre uniqueness (argued).** (FU) holds for DES (contractible inverse data), for (FIB-tr) (a change of c, E or B moves λ_c to a distinguished 2-cell over the new cell, whose lift by (tr-lift) is the comparison, invertible by (tr-cc) and unique up to the higher lifts), for BREP at a change of θ (transport of cones is essentially bijective), for BREP's legs and cone cells (from Λ and η), for FULL and SUB, also at changes of L, of the body c and of the profile, provided c has an action along a change of its point variable (lifts one level apart; for SUB at every level, by (SUB-cons) applied to the two projections of the pseudo pullback Sub ×_L Sub), for DESC₀ and DESC_{k+1} (restriction is essentially bijective along cocartesian cells), and for the truncation fillers. For the formers listed in Q2 (iii) it is not known.
 
 8. **Bodies, reduced to (FU) and one compatibility (argued).** Let c be a body over Γ, Δ built from variables, pure coherences and applications of formers with (FU). A *decorated* change of presentation of a computed telescope (one that comes with a path in V_∞ to the identity, item 2) and a word conversion inside c give two paths p, q between the values of c at the two presentations. Both lie in the image of one contractible space: the space of choices of the formers' arguments and changes, an iterated fibre product of contractible fibres, times the space of decorations of item 2. That does not yet make p and q homotopic relative to their ends, because their lifts to that space can have different ends over the same values. They are homotopic, with all higher joins, if the lifts of the ends agree or a comparison between them is supplied. That is the case if the reflexivity cells (C2′) of the formers' actions are compatible with e : HD → UV_∞D. Changes must be constant on the arguments of rigid applications, which have no action; such applications inside a body are moved only by the binder's own cells (for BREP, the cone cells along a model morphism).
 
@@ -347,7 +349,7 @@ A proof of conservativity can carry decorated comparisons (item 2) through a T_�
 
 - **(FU) where it is not known** (Q2 (iii)).
 - **(B′) The end compatibility of item 8:** the reflexivity cells of the formers' actions are compatible with e, so that a decorated change and a word conversion with the same values have lifts with the same ends.
-- **(G) Gluing of computed shapes over a general index.** Cone, Tr_n and Desc^μ are defined one generator of the index at a time. At a generator v, the comparison between two presentations is made over the shape on the closure of v's faces, because a compound face is decorated by several lower generators. Item 3 applies when that shape satisfies its hypotheses, which holds for one disk. When the index has loops or cells with identity boundaries, the closure need not satisfy them, and item 4 shows that 𝔉 then has parallel comparisons with equal image that are not joined. The changes that a ≈-derivation produces are only those whose comparisons are A, U and D₀ coherences and their inverses, so ℓ is not one of them. Whether that restriction is enough is the question.
+- **(G) Gluing of computed shapes over a general index.** Cone, Tr_n and Desc^μ are defined one generator of the index at a time. At a generator v, the comparison between two presentations is made over the shape on the closure of v's faces, because a compound face is decorated by several lower generators. Item 3 applies when that shape satisfies its hypotheses, which holds for one disk. When the index has loops or cells with identity boundaries, the closure need not satisfy them, and item 4 shows that 𝔉 then has parallel comparisons with equal image that are not joined. The changes that a ≈-derivation produces are only those whose comparisons are A, U and D₀ coherences and their inverses, so ℓ is not one of them. Whether that restriction is enough is the question. *Known (argued):* (G) holds for Cone and every Tr_n over every finite index without marked variables, for every admissible choice of cone terms, given the conclusion of item 3 for Cone(R; c) and Tr_n(R; c) over every pasting context R, and given that Tr_n's term over (l, t) depends only on the closure of l and on t. The proof cones the shape once more and contracts back by a substitution. Invertible loops at a cone value with fixed type then form a contractible space, by induction on the generators of the index. Over marked variables an invertible cell need not have the same variables as its source, so that step fails. Desc^μ has no apex.
 
 ## 6. Questions
 
@@ -358,8 +360,8 @@ If you prove Q1, identify a natural class of rules for which your proof works. I
 **Q2 (fallbacks, if Q1 is out of reach).**
 - (i) Decide Q1 for ≈_{AU}.
 - (ii) Decide Q1 for the formers (DES), (BREP) at every Δ and (FULL), with arbitrary bodies.
-- (iii) Prove or refute (FU), in the sense of §1.3, for BREP at a change of Δ with (C3)–(C5), for the companion cells d°, r° at a change of base model, for nested μ with parameters, for gap marks in FULL's premise along a change of their inputs or output, for planar substitution with (SLOT-coh) and (SLOT-coh⊗), and for (FIB-tr) at a change of the cell c; and prove or refute (B′) of §5.
-- (iv) Prove or refute (G): for Cone, Tr_n and Desc^μ over every finite pure index, the generator-by-generator comparison of two presentations related by a ≈-derivation (a change of context parameter, §1.3) is well defined up to contractible choice, relative to the faces already compared. If (G) fails, give the index and say what must replace it.
+- (iii) Prove or refute (FU), in the sense of §1.3, for BREP at a change of Δ with (C3)–(C5), for the companion cells d°, r° at a change of base model, for nested μ with parameters, for gap marks in FULL's premise along a change of their inputs or output, for planar substitution with (SLOT-coh) and (SLOT-coh⊗); and prove or refute (B′) of §5.
+- (iv) Prove or refute (G) for Desc^μ over every finite pure index, and for Cone and Tr_n over indices with marked variables: that the generator-by-generator comparison of two presentations related by a ≈-derivation (a change of context parameter, §1.3) is well defined up to contractible choice, relative to the faces already compared. If (G) fails, give the index and say what must replace it.
 
 **Q3.** If Q1 fails, say whether the failure comes only from the written form that a mark rule matches. If so, decide Q1 again with that rule closed under ≈.
 

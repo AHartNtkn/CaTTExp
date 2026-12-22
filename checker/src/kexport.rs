@@ -544,9 +544,19 @@ impl KExport {
                     _ => ("Fu.kEtaI", "Su.sEtaI"),
                 };
                 let eta = matches!(k, Cmp::Eta(_));
+                // FULL has no primitive ε⁻, η, η⁻ in the Agda kernel (ledger
+                // S83): η_f is the derived lift of ε (Kernel.fullEtaK, at
+                // maps), and the inverses are (DES)'s, which this export
+                // does not build.
+                if sub.is_none() && matches!(k, Cmp::Eps(true) | Cmp::Eta(true)) {
+                    return Err("FULL's ε⁻/η⁻ are (DES)'s in the Agda kernel (S83), not exported".into());
+                }
+                if sub.is_none() && eta && !matches!(ck.st.tyv(bty), Ty::Arr(b, _, _) if b == ck.st.star) {
+                    return Err("FULL's η on cells is not encoded in the Agda kernel (S83)".into());
+                }
                 Ok(match (sub, eta) {
                     (None, false) => format!("(fullIntroK {fk} {tel} {ws} {bs} {hs})"),
-                    (None, true) => format!("(fullEtaK {fk} {tel} {ws} {bs} {hs})"),
+                    (None, true) => format!("(fullEtaK {tel} {ws} {hs})"),
                     (Some(n), false) => format!("(subIntroK {sk} {n} {tel} {ws} {hs})"),
                     (Some(n), true) => format!("(subEtaK {sk} {n} {tel} {ws} {bs} {hs})"),
                 })

@@ -21,7 +21,7 @@
 6. **SUB is not needed for the groupoid core either** (§8). (MIX-refl) and (MIX-iso) follow from rules already in the spec, at evidence, without (EQ-pt).
 7. **The adjoint (EXP)** is sound and independent in purpose. It is not needed for the cores. Its real use is mapping objects over an arbitrary groupoid base, (J1) (§6).
 
-**Recommendation.** (EQ-pt) has passed its check. Take it in place of (FULL-mark) at maps, narrow SUB as planned (`groupoid-core.md` §§1.24–1.27), move `grpd_k` to its cotensor datum, and then drop SUB's k-cores. r6 then asks whether (EQ-pt) is derivable, which is a question about redundancy and blocks nothing. It is open; `eq-pt-derivability.md` shows that the missing part is exactly (CF-1) for v (unchecked).
+**Recommendation.** (EQ-pt) has passed its check. Take it in place of (FULL-mark) at maps, narrow SUB as planned (`groupoid-core.md` §§1.24–1.27), move `grpd_k` to its cotensor datum, and then drop SUB's k-cores. r6 then asks whether (EQ-pt) is derivable, which is a question about redundancy and blocks nothing. It is open; `eq-pt-derivability.md` shows that the missing part is exactly (CF-1) for v.
 
 ## 1. Notation
 
@@ -50,7 +50,9 @@ This uses that the two sides are functors and that straightening is an equivalen
 
 **The coinductive model.** It is a full reflective subcategory of the ambient, closed under limits, and it contains I. So Z₀, Z₁, H_Z and the maps between them are the same in both, and (COLL) restricts. For cells one also needs (L(Z ⊗ Dᵏ))_ε = L(Z_ε ⊗ Dᵏ), with L the completion. X → LX is ∞-surjective, ∞-surjective maps are stable under pullback, (LX)_ε is complete, and L inverts ∞-surjective maps (Ozornova–Rovelli–Walde, arXiv:2603.11005, Lemma 5.28 to Corollary 5.31, as read in the r6 response check §5).
 
-**A second route** (argument level, one lemma pending). `conjectures/outbox/invertibility-cores-exactness-r6-collage.md` reaches (COLL) in the coinductive ambient without two-variable straightening: free bimodules, whose crossing object is a double comma, and then the bar resolution. Its check (`reviews/cores-r6-partial-answer-check-2026-12-22.md`, C1–C2) finds the route right in outline. Still to be proved is that the fibred homs of a double comma are again double commas, which carries preservation to the higher levels. Until then it is not an independent proof in every dimension, and the case of cells marked "not claimed" above stays unclaimed.
+**A second proof of soundness.** `conjectures/outbox/invertibility-cores-exactness-r6-collage.md` proves (COLL) in the coinductive ambient without two-variable straightening. It uses free bimodules, whose crossing object is a double comma, and then the bar resolution. Preservation at the higher levels of (CF-hom) is Lemma C of `reviews/cores-r6-partial-answer-check-2026-12-22.md` §1A: a map of lax commas induced by a morphism of cospans preserves the universal cells over a leg, at every level, when its comparison on that leg is invertible. `coll-ambient-homs.md` has a second reading of Lemma C and another proof of the same step. The remaining inputs are the ambient facts (h), (u), (n) listed there, Haugseng's bimodules over Δ^op_{/[1]}, and monadicity. All of it is at argument level.
+
+*Cells in this proof.* It covers k-cells in the form used above, as maps out of Z ⊗ Dᵏ, with the crossing object of the whole cylinder. It does not show the other statement, marked "not claimed" above, about cells H_Z ⊗ Dᵏ → H_A. That one stays unclaimed, and the rule does not need it.
 
 ## 3. (COLL) as a kernel rule
 

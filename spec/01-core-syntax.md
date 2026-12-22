@@ -51,7 +51,7 @@ Terms   t, u ::= … | Sub(L; π) | ι | ⟨h : W → L⟩ | ε_h | β̄ | E_β 
 Terms   t, u ::= … | abs(G, q, r; g. t : A) | β_t        and their (LIFT) analogues at higher levels
 ```
 
-**Displayed boundaries.** Every term argument of a former is written with its type, and so with its iterated sources and targets. An argument t of type u →_B v is written t : u →_B v. No rule has to infer the type of an argument. An argument whose type is fixed by the arguments written beside it is not annotated again. This is CaTT's own convention: in coh_{Δ, A}[σ], σ passes every face of an argument as a separate entry. For each former:
+**Displayed boundaries.** Every term argument of a former is written with its type, and so with its iterated sources and targets. An argument t of type u →_B v is written t : u →_B v. No rule has to infer the type of an argument. The general condition is that an expression names the rule that builds it and records every premise of that rule as a complete judgment. A part is left out only if it is computed from the parts that are written, by an operation on raw syntax that uses no typing and commutes with substitution. This is CaTT's own convention: in coh_{Δ, A}[σ], σ passes every face of an argument as a separate entry. For each former:
 
 | Former | Raw arguments | What displays the boundaries |
 |---|---|---|
@@ -64,8 +64,8 @@ Terms   t, u ::= … | abs(G, q, r; g. t : A) | β_t        and their (LIFT) ana
 | ᾱ, E_α of (FULL-lift); β̄, E_β of (SUB-lift); ē of (SUB-cons) | the data of the sub-object, W, the parallel cells u, u′ with their iterated faces, and the cell lifted | u and u′ fix the type of the cell lifted |
 | abs, β_t of (G-abs), and their (LIFT) analogues | G, q : Y → G, r : P → Y; the section t over Γ, g and, at higher levels, the two sections of P → Y that are joined | the type of t over Γ, g, and the two sections with their types |
 | f ∘ ⟪L, g, R⟫ | L, R, f : (L, Y, R ▸ Z), g : (P ▸ Y) | the blocks L, P, R and the objects Y, Z are written. For cells, so are their faces (chapter 8, §8.1) |
-| a projection π(t; e) of a scheme, or an instance of one of its ∀-clauses (chapter 3, §3.9) | t with its type, the evidence e, and for an instance the arguments δ of the clause | δ is a substitution into the context that the clause binds |
-| evidence (chapter 3, §§3.7, 3.9), as an argument | the cell or object that it is about, with its type, and the terms in it | every cell named in it is written with its type: s, s′, l, r in `inv(t; s, s′, l, r; …)`, the map p : S → T in `rel(p; e)`, the ends of the cell in `conj` |
+| a projection π(t; e) of a scheme, or an instance of one of its ∀-clauses (chapter 3, §3.9) | the scheme and the clause; t with its type, the evidence e, and for an instance the arguments δ of the clause | the scheme and the clause fix the context that δ is a substitution into |
+| evidence (chapter 3, §§3.7, 3.9), as an argument | the cell or object that it is about, with its type; the scheme it is evidence for; the terms in it; for a certificate, its rule and the substitution into that rule's context; for (FULL-mark), the point p | every cell named in it is written with its type: s, s′, l, r in `inv(t; s, s′, l, r; …)`, the map p : S → T in `rel(p; e)`, the ends of the cell in `conj` |
 
 - **Notation.** The rules of this spec omit a displayed type when the surrounding text gives it. So `t⁻ˡ`, `⟨h⟩`, `ᾱ` and `Full(L; x. c ms)` abbreviate the forms in the table.
 - **Rules.** The premise for an argument t : A is Γ ⊢ t : A at the type written. Substitution acts on it as (t : A)[σ] = t[σ] : A[σ], under binders and in evidence too. Two terms are identical when their displayed types are too.

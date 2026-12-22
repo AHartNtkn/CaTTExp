@@ -1,0 +1,254 @@
+-- Vignette 29. Truncation at m = 1 decoded (ledger S74(a′); notes/kernel-checker.md K23).
+-- C trunc 0 is (C : *)^{grpd 1} with fill_C = fl : π_f ⇛ π_g over P₂(C) (vignette 18,
+-- Part 2). This vignette derives from fl that any two parallel 3-cells P, Q : b ⇛ b′
+-- of W → C are joined by a 4-cell (`uniq`): §3's J-replacement one dimension up.
+-- Route: vignette 28's `core` says fill's whiskering at L(A, B), read through the
+-- β-cylinders of w_P, equals fill's whiskering at L(A, B′) conjugated by the y-leg
+-- β-cylinder Cy of w_P. The y-leg is removed in three generic steps:
+--   ZZ: the zig-zag identity for the corrected counit epsc of an invertible 2-cell
+--     (the half-adjoint correction, HoTT 4.2.3 in a hom 2-category);
+--   K: fibre contractibility of pairs (T, Cy), using ZZ once;
+--   R: transport of the right-hand side along K's 3-cell to a P-free form (RS).
+-- Then core(P), RS(P), RS(Q)⁻¹, core(Q)⁻¹ join the left-hand sides (LQ), and
+-- cancellation of invertible cells (canL, canR) and of whiskering (WLinj, WRinj)
+-- leaves P ⇛ Q (uniq1 at cone legs, uniq in general). Every gap between explicit
+-- steps is closed by the hole filler; pure-coherence segments that the filler
+-- cannot reach as a top-level hole are typed lemma lets with a hole body.
+-- Controls: the decoding needs the grpd mark (FL1 must be inverted), and core alone
+-- does not join P and Q (its right-hand side still depends on P).
+import "28-trunc-m1.ktt"
+coh l3 (x y : *) (f g : x -> y) (a : f -> g) : vcomp(id2(f), a) -> a
+coh r3' (x y : *) (f g : x -> y) (a : f -> g) : a -> vcomp(a, id2(g))
+coh rnat (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) : vcomp2(whiskR3(m, id2(g)), r3(b)) -> vcomp2(r3(a), m)
+coh lnat (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) : vcomp2(whiskL3(id2(f), m), l3(b)) -> vcomp2(l3(a), m)
+coh lr (x y : *) (f : x -> y) : l3(id2(f)) -> r3(id2(f))
+-- interchange of two 3-cells along a 2-cell composite (two slots)
+coh ichv (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a') (h : x -> y) (b b' : g -> h) (n : b -> b')
+  : vcomp2(whiskR3(m, b), whiskL3(a', n)) -> vcomp2(whiskL3(a, n), whiskR3(m, b'))
+-- cancel an invertible 3-cell on the right of a 4-cell
+let canR {W : *} {C : *}^{grpd 1} {u v : W -> C} {a b c : u -> v} {X Y : a -> b} (al : b -> c) (U : vcomp2(X, al) -> vcomp2(Y, al))
+  : X -> Y
+  := vc4(?, vc4(w4l(X, inv_l(inv_rho(al))), vc4(?, vc4(w4r(U, inv_r(al)), vc4(?, vc4(w4l(Y, inv_rho(al)), ?))))))
+-- self-naturality of an invertible 3-cell al : h ⇛ 1 on a loop h
+let SN0 {W : *} {C : *}^{grpd 1} {u : W -> C} {h : u -> u} (al : h -> id2(u))
+  : vcomp2(vcomp2(whiskR3(al, h), l3(h)), al) -> vcomp2(vcomp2(whiskL3(h, al), r3(h)), al)
+  := vc4(?, vc4(w4l(whiskR3(al, h), inv_l(lnat(al))), vc4(?, vc4(w4r(ichv(al, al), l3(id2(u))), vc4(?, vc4(w4l(whiskL3(h, al), w4l(whiskR3(al, id2(u)), lr(u))), vc4(w4l(whiskL3(h, al), rnat(al)), ?)))))))
+let SN {W : *} {C : *}^{grpd 1} {u : W -> C} {h : u -> u} (al : h -> id2(u))
+  : vcomp2(whiskR3(al, h), l3(h)) -> vcomp2(whiskL3(h, al), r3(h))
+  := canR(al, SN0(al))
+coh a3 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp(vcomp(a, b), c) -> vcomp(a, vcomp(b, c))
+coh a3' (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp(a, vcomp(b, c)) -> vcomp(vcomp(a, b), c)
+coh wl3d (x y : *) (f g : x -> y) (e : f -> g) (h : x -> y) (a b : g -> h) (m : a -> b) (c : g -> h) (n : b -> c)
+  : whiskL3(e, vcomp2(m, n)) -> vcomp2(whiskL3(e, m), whiskL3(e, n))
+coh wl3d' (x y : *) (f g : x -> y) (e : f -> g) (h : x -> y) (a b : g -> h) (m : a -> b) (c : g -> h) (n : b -> c)
+  : vcomp2(whiskL3(e, m), whiskL3(e, n)) -> whiskL3(e, vcomp2(m, n))
+-- the inverse data of an invertible 2-cell e : f ⇒ g, and its half-adjoint correction
+let zeta {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g) : inv_l(e) -> inv_r(e)
+  := vcomp2(r3'(inv_l(e)), vcomp2(whiskL3(inv_l(e), inv_l(inv_rho(e))), vcomp2(a3'(inv_l(e), e, inv_r(e)), vcomp2(whiskR3(inv_lam(e), inv_r(e)), l3(inv_r(e))))))
+let etah {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g) : vcomp(e, inv_l(e)) -> id2(f)
+  := vcomp2(whiskL3(e, zeta(e)), inv_rho(e))
+let rho1 {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp(vcomp(inv_l(e), e), vcomp(inv_l(e), e)) -> vcomp(inv_l(e), vcomp(vcomp(e, inv_l(e)), e)) := ?
+let REST {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  := vcomp2(rho1(e), vcomp2(whiskL3(inv_l(e), whiskR3(etah(e), e)), vcomp2(whiskL3(inv_l(e), l3(e)), inv_lam(e))))
+let epsc {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g) : vcomp(inv_l(e), e) -> id2(g)
+  := vcomp2(l3'(vcomp(inv_l(e), e)), vcomp2(whiskR3(inv_r(inv_lam(e)), vcomp(inv_l(e), e)), REST(e)))
+-- generic interchange of two 3-cells acting on the two ends of e·b·e·b·e
+section G (W : *) (C : *)^{grpd 1} (f g : W -> C) (e : f -> g)
+end G
+let Dp {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  := whiskL3(e, vcomp2(whiskR3(inv_lam(e), vcomp(inv_l(e), e)), l3(vcomp(inv_l(e), e))))
+let Dpp {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  := whiskL3(e, vcomp2(whiskL3(vcomp(inv_l(e), e), inv_lam(e)), r3(vcomp(inv_l(e), e))))
+let kap' {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  := vcomp2(a3'(e, inv_l(e), e), vcomp2(whiskR3(etah(e), e), l3(e)))
+let the' {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  := vcomp2(whiskL3(e, epsc(e)), r3(e))
+-- step A: ε moved from the first b·e to the second (SN for ε, under e)
+let stA {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp2(Dp(e), kap'(e)) -> vcomp2(Dpp(e), kap'(e))
+  := w4r(wl4(e, SN(inv_lam(e))), kap'(e))
+let nn {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g) := vcomp2(whiskL3(e, inv_lam(e)), r3(e))
+let al5 {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp(e, vcomp(vcomp(inv_l(e), e), vcomp(inv_l(e), e))) -> vcomp(vcomp(e, inv_l(e)), vcomp(e, vcomp(inv_l(e), e))) := ?
+let Nfin {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g) := vcomp2(whiskL3(e, REST(e)), r3(e))
+coh ll' (x y : *) (f g : x -> y) (a : f -> g) : vcomp2(l3(a), l3'(a)) -> id3(vcomp(id2(f), a))
+coh wrid (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) : whiskR3(id3(a), b) -> id3(vcomp(a, b))
+coh w4idl (x y : *) (f g : x -> y) (a b : f -> g) (X : a -> b) : vcomp2(id3(a), X) -> X
+let stD {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp2(Dp(e), the'(e)) -> Nfin(e)
+  := vc4(?, vc4(w4r(wl3d'(e, vcomp2(whiskR3(inv_lam(e), vcomp(inv_l(e), e)), l3(vcomp(inv_l(e), e))), epsc(e)), r3(e)), vc4(w4r(wl4(e, ?), r3(e)), w4r(wl4(e, vc4(w4l(whiskR3(inv_lam(e), vcomp(inv_l(e), e)), w4r(ll'(vcomp(inv_l(e), e)), vcomp2(whiskR3(inv_r(inv_lam(e)), vcomp(inv_l(e), e)), REST(e)))), vc4(w4l(whiskR3(inv_lam(e), vcomp(inv_l(e), e)), w4idl(vcomp2(whiskR3(inv_r(inv_lam(e)), vcomp(inv_l(e), e)), REST(e)))), vc4(?, vc4(w4r(wr3d'(inv_lam(e), inv_r(inv_lam(e)), vcomp(inv_l(e), e)), REST(e)), vc4(w4r(wr4(inv_rho(inv_lam(e)), vcomp(inv_l(e), e)), REST(e)), vc4(w4r(wrid(vcomp(inv_l(e), e), vcomp(inv_l(e), e)), REST(e)), w4idl(REST(e))))))))), r3(e)))))
+coh G1 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (c : g -> h) (k : x -> y) (d : h -> k) (l : x -> y) (s r : k -> l) (m : s -> r)
+  : whiskL3(a, whiskL3(vcomp(c, d), m)) -> vcomp2(vcomp2(whiskL3(a, a3(c, d, s)), a3'(a, c, vcomp(d, s))), vcomp2(whiskL3(vcomp(a, c), whiskL3(d, m)), vcomp2(a3(a, c, vcomp(d, r)), whiskL3(a, a3'(c, d, r)))))
+let L1 {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp2(a3(e, inv_l(e), vcomp(e, id2(g))), vcomp2(whiskL3(e, a3'(inv_l(e), e, id2(g))), vcomp2(whiskL3(e, r3(vcomp(inv_l(e), e))), a3'(e, inv_l(e), e)))) -> whiskL3(vcomp(e, inv_l(e)), r3(e))
+  := ?
+let stB1 {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp2(Dpp(e), kap'(e)) -> vcomp2(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), vcomp2(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), vcomp2(whiskR3(etah(e), vcomp(e, vcomp(inv_l(e), e))), vcomp2(l3(vcomp(e, vcomp(inv_l(e), e))), nn(e)))))
+  := vc4(?, vc4(w4r(wl3d(e, whiskL3(vcomp(inv_l(e), e), inv_lam(e)), r3(vcomp(inv_l(e), e))), vcomp2(a3'(e, inv_l(e), e), vcomp2(whiskR3(etah(e), e), l3(e)))), vc4(?, vc4(w4r(G1(e, inv_l(e), e, inv_lam(e)), vcomp2(whiskL3(e, r3(vcomp(inv_l(e), e))), vcomp2(a3'(e, inv_l(e), e), vcomp2(whiskR3(etah(e), e), l3(e))))), vc4(?, vc4(w4l(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), w4l(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), w4l(whiskL3(vcomp(e, inv_l(e)), whiskL3(e, inv_lam(e))), w4r(L1(e), vcomp2(whiskR3(etah(e), e), l3(e)))))), vc4(?, vc4(w4l(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), w4l(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), w4r(wl3d'(vcomp(e, inv_l(e)), whiskL3(e, inv_lam(e)), r3(e)), vcomp2(whiskR3(etah(e), e), l3(e))))), vc4(?, vc4(w4l(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), w4l(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), w4r(inv_l(ichv(etah(e), nn(e))), l3(e)))), vc4(?, vc4(w4l(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), w4l(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), w4l(whiskR3(etah(e), vcomp(e, vcomp(inv_l(e), e))), lnat(nn(e))))), ?))))))))))))
+coh G3 (x y : *) (f g : x -> y) (s r : f -> g) (m : s -> r) (h : x -> y) (c : g -> h) (k : x -> y) (d : h -> k) (l : x -> y) (q : k -> l)
+  : whiskR3(m, vcomp(c, vcomp(d, q))) -> vcomp2(whiskL3(s, a3'(c, d, q)), vcomp2(whiskR3(m, vcomp(vcomp(c, d), q)), whiskL3(r, a3(c, d, q))))
+coh G2 (x y : *) (f g : x -> y) (s r : f -> g) (m : s -> r) (h : x -> y) (c : g -> h) (k : x -> y) (d : h -> k)
+  : whiskR3(m, vcomp(c, d)) -> vcomp2(a3'(s, c, d), vcomp2(whiskR3(whiskR3(m, c), d), a3(r, c, d)))
+coh G4 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (c : g -> h) (k : x -> y) (s r : h -> k) (m : s -> r) (l : x -> y) (d : k -> l)
+  : whiskR3(whiskL3(vcomp(a, c), m), d) -> vcomp2(vcomp2(a3(vcomp(a, c), s, d), a3(a, c, vcomp(s, d))), vcomp2(whiskL3(a, whiskL3(c, whiskR3(m, d))), vcomp2(a3'(a, c, vcomp(r, d)), a3'(vcomp(a, c), r, d))))
+let M1 {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp2(a3(id2(f), vcomp(e, inv_l(e)), e), vcomp2(whiskL3(id2(f), a3(e, inv_l(e), e)), l3(vcomp(e, vcomp(inv_l(e), e))))) -> vcomp2(whiskR3(l3(vcomp(e, inv_l(e))), e), a3(e, inv_l(e), e))
+  := ?
+let M2 {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp2(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), vcomp2(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), vcomp2(whiskL3(vcomp(e, inv_l(e)), a3'(e, inv_l(e), e)), vcomp2(a3'(vcomp(e, inv_l(e)), vcomp(e, inv_l(e)), e), vcomp2(a3(vcomp(e, inv_l(e)), vcomp(e, inv_l(e)), e), a3(e, inv_l(e), vcomp(vcomp(e, inv_l(e)), e))))))) -> whiskL3(e, rho1(e))
+  := ?
+let M3 {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp2(vcomp2(a3'(e, inv_l(e), vcomp(id2(f), e)), a3'(vcomp(e, inv_l(e)), id2(f), e)), vcomp2(whiskR3(r3(vcomp(e, inv_l(e))), e), a3(e, inv_l(e), e))) -> whiskL3(e, whiskL3(inv_l(e), l3(e)))
+  := ?
+let stB2 {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp2(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), vcomp2(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), vcomp2(whiskR3(etah(e), vcomp(e, vcomp(inv_l(e), e))), vcomp2(l3(vcomp(e, vcomp(inv_l(e), e))), nn(e))))) -> Nfin(e)
+  := vc4(?, vc4(w4l(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), w4l(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), w4r(G3(etah(e), e, inv_l(e), e), vcomp2(l3(vcomp(e, vcomp(inv_l(e), e))), nn(e))))), vc4(?, vc4(w4l(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), w4l(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), w4l(whiskL3(vcomp(e, inv_l(e)), a3'(e, inv_l(e), e)), w4r(G2(etah(e), vcomp(e, inv_l(e)), e), vcomp2(whiskL3(id2(f), a3(e, inv_l(e), e)), vcomp2(l3(vcomp(e, vcomp(inv_l(e), e))), nn(e))))))), vc4(?, vc4(w4l(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), w4l(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), w4l(whiskL3(vcomp(e, inv_l(e)), a3'(e, inv_l(e), e)), w4l(a3'(vcomp(e, inv_l(e)), vcomp(e, inv_l(e)), e), w4l(whiskR3(whiskR3(etah(e), vcomp(e, inv_l(e))), e), w4r(M1(e), nn(e))))))), vc4(?, vc4(w4l(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), w4l(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), w4l(whiskL3(vcomp(e, inv_l(e)), a3'(e, inv_l(e), e)), w4l(a3'(vcomp(e, inv_l(e)), vcomp(e, inv_l(e)), e), w4r(wr3d'(whiskR3(etah(e), vcomp(e, inv_l(e))), l3(vcomp(e, inv_l(e))), e), vcomp2(a3(e, inv_l(e), e), nn(e))))))), vc4(?, vc4(w4l(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), w4l(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), w4l(whiskL3(vcomp(e, inv_l(e)), a3'(e, inv_l(e), e)), w4l(a3'(vcomp(e, inv_l(e)), vcomp(e, inv_l(e)), e), w4r(wr4(SN(etah(e)), e), vcomp2(a3(e, inv_l(e), e), nn(e))))))), vc4(?, vc4(w4l(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), w4l(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), w4l(whiskL3(vcomp(e, inv_l(e)), a3'(e, inv_l(e), e)), w4l(a3'(vcomp(e, inv_l(e)), vcomp(e, inv_l(e)), e), w4r(wr3d(whiskL3(vcomp(e, inv_l(e)), etah(e)), r3(vcomp(e, inv_l(e))), e), vcomp2(a3(e, inv_l(e), e), nn(e))))))), vc4(?, vc4(w4l(whiskL3(e, a3(inv_l(e), e, vcomp(inv_l(e), e))), w4l(a3'(e, inv_l(e), vcomp(e, vcomp(inv_l(e), e))), w4l(whiskL3(vcomp(e, inv_l(e)), a3'(e, inv_l(e), e)), w4l(a3'(vcomp(e, inv_l(e)), vcomp(e, inv_l(e)), e), w4r(G4(e, inv_l(e), etah(e), e), vcomp2(whiskR3(r3(vcomp(e, inv_l(e))), e), vcomp2(a3(e, inv_l(e), e), nn(e)))))))), vc4(?, vc4(w4r(M2(e), vcomp2(whiskL3(e, whiskL3(inv_l(e), whiskR3(etah(e), e))), vcomp2(vcomp2(a3'(e, inv_l(e), vcomp(id2(f), e)), a3'(vcomp(e, inv_l(e)), id2(f), e)), vcomp2(whiskR3(r3(vcomp(e, inv_l(e))), e), vcomp2(a3(e, inv_l(e), e), nn(e)))))), vc4(?, vc4(w4l(whiskL3(e, rho1(e)), w4l(whiskL3(e, whiskL3(inv_l(e), whiskR3(etah(e), e))), w4r(M3(e), nn(e)))), vc4(?, vc4(w4l(whiskL3(e, rho1(e)), w4l(whiskL3(e, whiskL3(inv_l(e), whiskR3(etah(e), e))), w4r(wl3d'(e, whiskL3(inv_l(e), l3(e)), inv_lam(e)), r3(e)))), vc4(?, vc4(w4l(whiskL3(e, rho1(e)), w4r(wl3d'(e, whiskL3(inv_l(e), whiskR3(etah(e), e)), vcomp2(whiskL3(inv_l(e), l3(e)), inv_lam(e))), r3(e))), vc4(?, vc4(w4r(wl3d'(e, rho1(e), vcomp2(whiskL3(inv_l(e), whiskR3(etah(e), e)), vcomp2(whiskL3(inv_l(e), l3(e)), inv_lam(e)))), r3(e)), ?))))))))))))))))))))))))
+let stBC {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp2(Dpp(e), kap'(e)) -> Nfin(e)
+  := vc4(stB1(e), stB2(e))
+let canL {W : *} {C : *}^{grpd 1} {u v : W -> C} {a b c : u -> v} (X : a -> b) {Y Y' : b -> c} (U : vcomp2(X, Y) -> vcomp2(X, Y'))
+  : Y -> Y'
+  := vc4(?, vc4(w4r(inv_l(inv_lam(X)), Y), vc4(?, vc4(w4l(inv_l(X), U), vc4(?, vc4(w4r(inv_lam(X), Y'), ?))))))
+-- the zig-zag identity for the corrected counit epsc (HoTT 4.2.3 in a hom 2-category)
+let ZZ {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g) : kap'(e) -> the'(e)
+  := canL(Dp(e), vc4(stA(e), vc4(stBC(e), inv_l(stD(e)))))
+-- ZZins: the zig-zag read as a loop on e that is the identity (inserted by ZZ)
+let Z1 {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp2(a3(e, inv_l(e), e), a3'(e, inv_l(e), e)) -> id3(vcomp(vcomp(e, inv_l(e)), e))
+  := ?
+let Z2 {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp2(l3'(e), vcomp2(id3(vcomp(id2(f), e)), l3(e))) -> id3(e)
+  := ?
+let ZZins {W : *} {C : *}^{grpd 1} {f g : W -> C} (e : f -> g)
+  : vcomp2(l3'(e), vcomp2(whiskR3(inv_l(etah(e)), e), vcomp2(a3(e, inv_l(e), e), the'(e)))) -> id3(e)
+  := vc4(?, vc4(w4l(l3'(e), w4l(whiskR3(inv_l(etah(e)), e), w4l(a3(e, inv_l(e), e), inv_l(ZZ(e))))), vc4(?, vc4(w4l(l3'(e), w4l(whiskR3(inv_l(etah(e)), e), w4r(Z1(e), vcomp2(whiskR3(etah(e), e), l3(e))))), vc4(?, vc4(w4l(l3'(e), w4l(whiskR3(inv_l(etah(e)), e), w4r(w4idl(whiskR3(etah(e), e)), l3(e)))), vc4(?, vc4(w4l(l3'(e), w4r(wr3d'(inv_l(etah(e)), etah(e), e), l3(e))), vc4(?, vc4(w4l(l3'(e), w4r(wr4(inv_lam(etah(e)), e), l3(e))), vc4(?, vc4(w4l(l3'(e), w4r(wrid(id2(f), e), l3(e))), vc4(?, Z2(e))))))))))))))
+-- K (fibre contractibility): a pair (T, Cy : T·e₂ ⇛ e₁·1) is joined to the canonical pair
+-- (e₁·e₂⁻¹, Cyc) by delta : T ⇛ e₁·e₂⁻¹, and (delta ▹ e₂) ; Cyc ⇛ Cy (Kfib); ZZins once
+coh G7 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (s r : g -> h) (m : s -> r) (k : x -> y) (d : h -> k)
+  : whiskR3(whiskL3(a, m), d) -> vcomp2(a3(a, s, d), vcomp2(whiskL3(a, whiskR3(m, d)), a3'(a, r, d)))
+coh G8 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (c : g -> h) (k : x -> y) (s r : h -> k) (m : s -> r)
+  : whiskL3(vcomp(a, c), m) -> vcomp2(a3(a, c, s), vcomp2(whiskL3(a, whiskL3(c, m)), a3'(a, c, r)))
+coh wlid (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) : whiskL3(a, id3(b)) -> id3(vcomp(a, b))
+coh rnat' (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) : vcomp2(r3'(a), whiskR3(m, id2(g))) -> vcomp2(m, r3'(b))
+coh w4idr (x y : *) (f g : x -> y) (a b : f -> g) (X : a -> b) : vcomp2(X, id3(b)) -> X
+let delta {W : *} {C : *}^{grpd 1} {a a' u : W -> C} {T : a -> a'} {e1 : a -> u} (e2 : a' -> u) (Cy : vcomp(T, e2) -> vcomp(e1, id2(u))) : T -> vcomp(e1, inv_l(e2)) := vcomp2(r3'(T), vcomp2(whiskL3(T, inv_l(etah(e2))), vcomp2(a3'(T, e2, inv_l(e2)), vcomp2(whiskR3(Cy, inv_l(e2)), whiskR3(r3(e1), inv_l(e2))))))
+let Cyc {W : *} {C : *}^{grpd 1} {a a' u : W -> C} (e1 : a -> u) (e2 : a' -> u) : vcomp(vcomp(e1, inv_l(e2)), e2) -> vcomp(e1, id2(u))
+  := vcomp2(a3(e1, inv_l(e2), e2), whiskL3(e1, epsc(e2)))
+let K1 {W : *} {C : *}^{grpd 1} {a a' u : W -> C} {T : a -> a'} {e1 : a -> u} (e2 : a' -> u) (Cy : vcomp(T, e2) -> vcomp(e1, id2(u)))
+  : vcomp2(whiskR3(whiskR3(r3(e1), inv_l(e2)), e2), a3(e1, inv_l(e2), e2)) -> vcomp2(a3(vcomp(e1, id2(u)), inv_l(e2), e2), whiskR3(r3(e1), vcomp(inv_l(e2), e2)))
+  := ?
+let K2 {W : *} {C : *}^{grpd 1} {a a' u : W -> C} {T : a -> a'} {e1 : a -> u} (e2 : a' -> u) (Cy : vcomp(T, e2) -> vcomp(e1, id2(u)))
+  : id3(vcomp(vcomp(vcomp(T, e2), inv_l(e2)), e2)) -> vcomp2(a3(vcomp(T, e2), inv_l(e2), e2), a3'(vcomp(T, e2), inv_l(e2), e2))
+  := ?
+let K3 {W : *} {C : *}^{grpd 1} {a a' u : W -> C} {T : a -> a'} {e1 : a -> u} (e2 : a' -> u) (Cy : vcomp(T, e2) -> vcomp(e1, id2(u)))
+  : vcomp2(whiskR3(r3'(T), e2), a3(T, id2(a'), e2)) -> vcomp2(r3'(vcomp(T, e2)), vcomp2(a3(T, e2, id2(u)), vcomp2(whiskL3(T, r3(e2)), whiskL3(T, l3'(e2)))))
+  := ?
+let K4 {W : *} {C : *}^{grpd 1} {a a' u : W -> C} {T : a -> a'} {e1 : a -> u} (e2 : a' -> u) (Cy : vcomp(T, e2) -> vcomp(e1, id2(u)))
+  : vcomp2(a3'(T, vcomp(e2, inv_l(e2)), e2), vcomp2(whiskR3(a3'(T, e2, inv_l(e2)), e2), vcomp2(a3(vcomp(T, e2), inv_l(e2), e2), a3(T, e2, vcomp(inv_l(e2), e2))))) -> whiskL3(T, a3(e2, inv_l(e2), e2))
+  := ?
+let K5 {W : *} {C : *}^{grpd 1} {a a' u : W -> C} {T : a -> a'} {e1 : a -> u} (e2 : a' -> u) (Cy : vcomp(T, e2) -> vcomp(e1, id2(u)))
+  : a3'(T, e2, id2(u)) -> vcomp2(whiskL3(T, r3(e2)), r3'(vcomp(T, e2)))
+  := ?
+let K6 {W : *} {C : *}^{grpd 1} {a a' u : W -> C} {T : a -> a'} {e1 : a -> u} (e2 : a' -> u) (Cy : vcomp(T, e2) -> vcomp(e1, id2(u)))
+  : vcomp2(r3'(vcomp(T, e2)), vcomp2(a3(T, e2, id2(u)), vcomp2(whiskL3(T, r3(e2)), vcomp2(id3(vcomp(T, e2)), r3'(vcomp(T, e2)))))) -> r3'(vcomp(T, e2))
+  := ?
+let K7 {W : *} {C : *}^{grpd 1} {a a' u : W -> C} {T : a -> a'} {e1 : a -> u} (e2 : a' -> u) (Cy : vcomp(T, e2) -> vcomp(e1, id2(u)))
+  : vcomp2(r3'(vcomp(e1, id2(u))), whiskR3(r3(e1), id2(u))) -> id3(vcomp(e1, id2(u)))
+  := ?
+let Kfib {W : *} {C : *}^{grpd 1} {a a' u : W -> C} {T : a -> a'} {e1 : a -> u} (e2 : a' -> u) (Cy : vcomp(T, e2) -> vcomp(e1, id2(u)))
+  : vcomp2(whiskR3(delta(e2, Cy), e2), Cyc(e1, e2)) -> Cy
+  := vc4(?, vc4(w4r(wr3d(r3'(T), vcomp2(whiskL3(T, inv_l(etah(e2))), vcomp2(a3'(T, e2, inv_l(e2)), vcomp2(whiskR3(Cy, inv_l(e2)), whiskR3(r3(e1), inv_l(e2))))), e2), vcomp2(a3(e1, inv_l(e2), e2), whiskL3(e1, epsc(e2)))), vc4(?, vc4(w4l(whiskR3(r3'(T), e2), w4r(wr3d(whiskL3(T, inv_l(etah(e2))), vcomp2(a3'(T, e2, inv_l(e2)), vcomp2(whiskR3(Cy, inv_l(e2)), whiskR3(r3(e1), inv_l(e2)))), e2), vcomp2(a3(e1, inv_l(e2), e2), whiskL3(e1, epsc(e2))))), vc4(?, vc4(w4l(whiskR3(r3'(T), e2), w4l(whiskR3(whiskL3(T, inv_l(etah(e2))), e2), w4r(wr3d(a3'(T, e2, inv_l(e2)), vcomp2(whiskR3(Cy, inv_l(e2)), whiskR3(r3(e1), inv_l(e2))), e2), vcomp2(a3(e1, inv_l(e2), e2), whiskL3(e1, epsc(e2)))))), vc4(?, vc4(w4l(whiskR3(r3'(T), e2), w4l(whiskR3(whiskL3(T, inv_l(etah(e2))), e2), w4l(whiskR3(a3'(T, e2, inv_l(e2)), e2), w4r(wr3d(whiskR3(Cy, inv_l(e2)), whiskR3(r3(e1), inv_l(e2)), e2), vcomp2(a3(e1, inv_l(e2), e2), whiskL3(e1, epsc(e2))))))), vc4(?, vc4(w4l(whiskR3(r3'(T), e2), w4l(whiskR3(whiskL3(T, inv_l(etah(e2))), e2), w4l(whiskR3(a3'(T, e2, inv_l(e2)), e2), w4l(whiskR3(whiskR3(Cy, inv_l(e2)), e2), w4r(K1(e2, Cy), whiskL3(e1, epsc(e2))))))), vc4(?, vc4(w4l(whiskR3(r3'(T), e2), w4l(whiskR3(whiskL3(T, inv_l(etah(e2))), e2), w4l(whiskR3(a3'(T, e2, inv_l(e2)), e2), w4l(whiskR3(whiskR3(Cy, inv_l(e2)), e2), w4l(a3(vcomp(e1, id2(u)), inv_l(e2), e2), ichv(r3(e1), epsc(e2))))))), vc4(?, vc4(w4l(whiskR3(r3'(T), e2), w4l(whiskR3(whiskL3(T, inv_l(etah(e2))), e2), w4l(whiskR3(a3'(T, e2, inv_l(e2)), e2), w4r(inv_l(w4idl(whiskR3(whiskR3(Cy, inv_l(e2)), e2))), vcomp2(a3(vcomp(e1, id2(u)), inv_l(e2), e2), vcomp2(whiskL3(vcomp(e1, id2(u)), epsc(e2)), whiskR3(r3(e1), id2(u)))))))), vc4(?, vc4(w4l(whiskR3(r3'(T), e2), w4l(whiskR3(whiskL3(T, inv_l(etah(e2))), e2), w4l(whiskR3(a3'(T, e2, inv_l(e2)), e2), w4r(K2(e2, Cy), vcomp2(whiskR3(whiskR3(Cy, inv_l(e2)), e2), vcomp2(a3(vcomp(e1, id2(u)), inv_l(e2), e2), vcomp2(whiskL3(vcomp(e1, id2(u)), epsc(e2)), whiskR3(r3(e1), id2(u))))))))), vc4(?, vc4(w4l(whiskR3(r3'(T), e2), w4l(whiskR3(whiskL3(T, inv_l(etah(e2))), e2), w4l(whiskR3(a3'(T, e2, inv_l(e2)), e2), w4l(a3(vcomp(T, e2), inv_l(e2), e2), w4r(inv_l(G2(Cy, inv_l(e2), e2)), vcomp2(whiskL3(vcomp(e1, id2(u)), epsc(e2)), whiskR3(r3(e1), id2(u)))))))), vc4(?, vc4(w4l(whiskR3(r3'(T), e2), w4l(whiskR3(whiskL3(T, inv_l(etah(e2))), e2), w4l(whiskR3(a3'(T, e2, inv_l(e2)), e2), w4l(a3(vcomp(T, e2), inv_l(e2), e2), w4r(ichv(Cy, epsc(e2)), whiskR3(r3(e1), id2(u))))))), vc4(?, vc4(w4l(whiskR3(r3'(T), e2), w4r(G7(T, inv_l(etah(e2)), e2), vcomp2(whiskR3(a3'(T, e2, inv_l(e2)), e2), vcomp2(a3(vcomp(T, e2), inv_l(e2), e2), vcomp2(whiskL3(vcomp(T, e2), epsc(e2)), vcomp2(whiskR3(Cy, id2(u)), whiskR3(r3(e1), id2(u)))))))), vc4(?, vc4(w4l(whiskR3(r3'(T), e2), w4l(a3(T, id2(a'), e2), w4l(whiskL3(T, whiskR3(inv_l(etah(e2)), e2)), w4l(a3'(T, vcomp(e2, inv_l(e2)), e2), w4l(whiskR3(a3'(T, e2, inv_l(e2)), e2), w4l(a3(vcomp(T, e2), inv_l(e2), e2), w4r(G8(T, e2, epsc(e2)), vcomp2(whiskR3(Cy, id2(u)), whiskR3(r3(e1), id2(u)))))))))), vc4(?, vc4(w4r(K3(e2, Cy), vcomp2(whiskL3(T, whiskR3(inv_l(etah(e2)), e2)), vcomp2(a3'(T, vcomp(e2, inv_l(e2)), e2), vcomp2(whiskR3(a3'(T, e2, inv_l(e2)), e2), vcomp2(a3(vcomp(T, e2), inv_l(e2), e2), vcomp2(a3(T, e2, vcomp(inv_l(e2), e2)), vcomp2(whiskL3(T, whiskL3(e2, epsc(e2))), vcomp2(a3'(T, e2, id2(u)), vcomp2(whiskR3(Cy, id2(u)), whiskR3(r3(e1), id2(u))))))))))), vc4(?, vc4(w4l(r3'(vcomp(T, e2)), w4l(a3(T, e2, id2(u)), w4l(whiskL3(T, r3(e2)), w4l(whiskL3(T, l3'(e2)), w4l(whiskL3(T, whiskR3(inv_l(etah(e2)), e2)), w4r(K4(e2, Cy), vcomp2(whiskL3(T, whiskL3(e2, epsc(e2))), vcomp2(a3'(T, e2, id2(u)), vcomp2(whiskR3(Cy, id2(u)), whiskR3(r3(e1), id2(u))))))))))), vc4(?, vc4(w4l(r3'(vcomp(T, e2)), w4l(a3(T, e2, id2(u)), w4l(whiskL3(T, r3(e2)), w4l(whiskL3(T, l3'(e2)), w4l(whiskL3(T, whiskR3(inv_l(etah(e2)), e2)), w4l(whiskL3(T, a3(e2, inv_l(e2), e2)), w4l(whiskL3(T, whiskL3(e2, epsc(e2))), w4r(K5(e2, Cy), vcomp2(whiskR3(Cy, id2(u)), whiskR3(r3(e1), id2(u))))))))))), vc4(?, vc4(w4l(r3'(vcomp(T, e2)), w4l(a3(T, e2, id2(u)), w4l(whiskL3(T, r3(e2)), w4l(whiskL3(T, l3'(e2)), w4l(whiskL3(T, whiskR3(inv_l(etah(e2)), e2)), w4l(whiskL3(T, a3(e2, inv_l(e2), e2)), w4r(wl3d'(T, whiskL3(e2, epsc(e2)), r3(e2)), vcomp2(r3'(vcomp(T, e2)), vcomp2(whiskR3(Cy, id2(u)), whiskR3(r3(e1), id2(u))))))))))), vc4(?, vc4(w4l(r3'(vcomp(T, e2)), w4l(a3(T, e2, id2(u)), w4l(whiskL3(T, r3(e2)), w4l(whiskL3(T, l3'(e2)), w4l(whiskL3(T, whiskR3(inv_l(etah(e2)), e2)), w4r(wl3d'(T, a3(e2, inv_l(e2), e2), vcomp2(whiskL3(e2, epsc(e2)), r3(e2))), vcomp2(r3'(vcomp(T, e2)), vcomp2(whiskR3(Cy, id2(u)), whiskR3(r3(e1), id2(u)))))))))), vc4(?, vc4(w4l(r3'(vcomp(T, e2)), w4l(a3(T, e2, id2(u)), w4l(whiskL3(T, r3(e2)), w4l(whiskL3(T, l3'(e2)), w4r(wl3d'(T, whiskR3(inv_l(etah(e2)), e2), vcomp2(a3(e2, inv_l(e2), e2), vcomp2(whiskL3(e2, epsc(e2)), r3(e2)))), vcomp2(r3'(vcomp(T, e2)), vcomp2(whiskR3(Cy, id2(u)), whiskR3(r3(e1), id2(u))))))))), vc4(?, vc4(w4l(r3'(vcomp(T, e2)), w4l(a3(T, e2, id2(u)), w4l(whiskL3(T, r3(e2)), w4r(wl3d'(T, l3'(e2), vcomp2(whiskR3(inv_l(etah(e2)), e2), vcomp2(a3(e2, inv_l(e2), e2), vcomp2(whiskL3(e2, epsc(e2)), r3(e2))))), vcomp2(r3'(vcomp(T, e2)), vcomp2(whiskR3(Cy, id2(u)), whiskR3(r3(e1), id2(u)))))))), vc4(?, vc4(w4l(r3'(vcomp(T, e2)), w4l(a3(T, e2, id2(u)), w4l(whiskL3(T, r3(e2)), w4r(wl4(T, ZZins(e2)), vcomp2(r3'(vcomp(T, e2)), vcomp2(whiskR3(Cy, id2(u)), whiskR3(r3(e1), id2(u)))))))), vc4(?, vc4(w4l(r3'(vcomp(T, e2)), w4l(a3(T, e2, id2(u)), w4l(whiskL3(T, r3(e2)), w4r(wlid(T, e2), vcomp2(r3'(vcomp(T, e2)), vcomp2(whiskR3(Cy, id2(u)), whiskR3(r3(e1), id2(u)))))))), vc4(?, vc4(w4r(K6(e2, Cy), vcomp2(whiskR3(Cy, id2(u)), whiskR3(r3(e1), id2(u)))), vc4(?, vc4(w4r(rnat'(Cy), whiskR3(r3(e1), id2(u))), vc4(?, vc4(w4l(Cy, K7(e2, Cy)), vc4(?, w4idr(Cy))))))))))))))))))))))))))))))))))))))))))))))))))
+-- R (transport): the right-hand side of core, inv(Uf) ; FL2 ; Ug, depends on P only through
+-- T = w_P ▹ π_y and the y-cylinder Cy; with T and Cy generic (UGf, UGg, FLG) it is carried
+-- along any (sg : T ⇛ T′, Th : (sg ▹ e₂) ; Cy′ ⇛ Cy) by naturality (UNf, UNg, FLN) and one
+-- cancellation of the invertible Uf (RT)
+coh vaN (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a') (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp2(va(a, b, c), whiskR3(whiskR3(m, b), c)) -> vcomp2(whiskR3(m, vcomp(b, c)), va(a', b, c))
+coh brkN (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a') (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) (l : x -> y) (d : k -> l)
+  : vcomp2(brk1(a, b, c, d), whiskR3(m, vcomp3(b, c, d))) -> vcomp2(whiskR3(whiskR3(m, b), vcomp(c, d)), brk1(a', b, c, d))
+
+let UGf {W : *} {C : *}^{grpd 1} (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (T : comp(L(u0, u1, A, B), pi(P2(C); y)) -> comp(L(u0, u1, A, B'), pi(P2(C); y))) (Cy : vcomp(T, ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1)))
+  := vcomp2(brk1(T, whiskL(L(u0, u1, A, B'), pi(P2(C); f)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))), vcomp2(whiskL3(T, bf(u0, u1, A, B')), vcomp2(va(T, ey(u0, u1, A, B'), A), vcomp2(whiskR3(Cy, A), va'(ey(u0, u1, A, B), id2(u1), A)))))
+let UGg {W : *} {C : *}^{grpd 1} (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (T : comp(L(u0, u1, A, B), pi(P2(C); y)) -> comp(L(u0, u1, A, B'), pi(P2(C); y))) (Cy : vcomp(T, ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1)))
+  := vcomp2(brk1(T, whiskL(L(u0, u1, A, B'), pi(P2(C); g)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))), vcomp2(whiskL3(T, bg(u0, u1, A, B')), vcomp2(va(T, ey(u0, u1, A, B'), B'), vcomp2(whiskR3(Cy, B'), va'(ey(u0, u1, A, B), id2(u1), B')))))
+let FLG {W : *} {C : *}^{grpd 1} (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (fl : pi(P2(C); f) -> pi(P2(C); g)) (T : comp(L(u0, u1, A, B), pi(P2(C); y)) -> comp(L(u0, u1, A, B'), pi(P2(C); y)))
+  := whiskR3(whiskL3(T, whL2(L(u0, u1, A, B'), fl)), vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))))
+let UNf {W : *} {C : *}^{grpd 1} (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) {T T' : comp(L(u0, u1, A, B), pi(P2(C); y)) -> comp(L(u0, u1, A, B'), pi(P2(C); y))} (sg : T -> T') {Cy : vcomp(T, ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} {Cy' : vcomp(T', ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} (Th : vcomp2(whiskR3(sg, ey(u0, u1, A, B')), Cy') -> Cy)
+  : UGf(u0, u1, A, B, B', T, Cy) -> vcomp2(whiskR3(whiskR3(sg, whiskL(L(u0, u1, A, B'), pi(P2(C); f))), vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C)))), UGf(u0, u1, A, B, B', T', Cy'))
+  := vc4(?, vc4(w4l(brk1(T, whiskL(L(u0, u1, A, B'), pi(P2(C); f)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))), w4l(whiskL3(T, bf(u0, u1, A, B')), w4l(va(T, ey(u0, u1, A, B'), A), w4r(wr4(inv_l(Th), A), va'(ey(u0, u1, A, B), id2(u1), A))))), vc4(?, vc4(w4l(brk1(T, whiskL(L(u0, u1, A, B'), pi(P2(C); f)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))), w4l(whiskL3(T, bf(u0, u1, A, B')), w4l(va(T, ey(u0, u1, A, B'), A), w4r(wr3d(whiskR3(sg, ey(u0, u1, A, B')), Cy', A), va'(ey(u0, u1, A, B), id2(u1), A))))), vc4(?, vc4(w4l(brk1(T, whiskL(L(u0, u1, A, B'), pi(P2(C); f)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))), w4l(whiskL3(T, bf(u0, u1, A, B')), w4r(vaN(sg, ey(u0, u1, A, B'), A), vcomp2(whiskR3(Cy', A), va'(ey(u0, u1, A, B), id2(u1), A))))), vc4(?, vc4(w4l(brk1(T, whiskL(L(u0, u1, A, B'), pi(P2(C); f)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))), w4r(inv_l(ichv(sg, bf(u0, u1, A, B'))), vcomp2(va(T', ey(u0, u1, A, B'), A), vcomp2(whiskR3(Cy', A), va'(ey(u0, u1, A, B), id2(u1), A))))), vc4(?, vc4(w4r(brkN(sg, whiskL(L(u0, u1, A, B'), pi(P2(C); f)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))), vcomp2(whiskL3(T', bf(u0, u1, A, B')), vcomp2(va(T', ey(u0, u1, A, B'), A), vcomp2(whiskR3(Cy', A), va'(ey(u0, u1, A, B), id2(u1), A))))), ?))))))))))
+let UNg {W : *} {C : *}^{grpd 1} (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) {T T' : comp(L(u0, u1, A, B), pi(P2(C); y)) -> comp(L(u0, u1, A, B'), pi(P2(C); y))} (sg : T -> T') {Cy : vcomp(T, ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} {Cy' : vcomp(T', ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} (Th : vcomp2(whiskR3(sg, ey(u0, u1, A, B')), Cy') -> Cy)
+  : UGg(u0, u1, A, B, B', T, Cy) -> vcomp2(whiskR3(whiskR3(sg, whiskL(L(u0, u1, A, B'), pi(P2(C); g))), vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C)))), UGg(u0, u1, A, B, B', T', Cy'))
+  := vc4(?, vc4(w4l(brk1(T, whiskL(L(u0, u1, A, B'), pi(P2(C); g)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))), w4l(whiskL3(T, bg(u0, u1, A, B')), w4l(va(T, ey(u0, u1, A, B'), B'), w4r(wr4(inv_l(Th), B'), va'(ey(u0, u1, A, B), id2(u1), B'))))), vc4(?, vc4(w4l(brk1(T, whiskL(L(u0, u1, A, B'), pi(P2(C); g)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))), w4l(whiskL3(T, bg(u0, u1, A, B')), w4l(va(T, ey(u0, u1, A, B'), B'), w4r(wr3d(whiskR3(sg, ey(u0, u1, A, B')), Cy', B'), va'(ey(u0, u1, A, B), id2(u1), B'))))), vc4(?, vc4(w4l(brk1(T, whiskL(L(u0, u1, A, B'), pi(P2(C); g)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))), w4l(whiskL3(T, bg(u0, u1, A, B')), w4r(vaN(sg, ey(u0, u1, A, B'), B'), vcomp2(whiskR3(Cy', B'), va'(ey(u0, u1, A, B), id2(u1), B'))))), vc4(?, vc4(w4l(brk1(T, whiskL(L(u0, u1, A, B'), pi(P2(C); g)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))), w4r(inv_l(ichv(sg, bg(u0, u1, A, B'))), vcomp2(va(T', ey(u0, u1, A, B'), B'), vcomp2(whiskR3(Cy', B'), va'(ey(u0, u1, A, B), id2(u1), B'))))), vc4(?, vc4(w4r(brkN(sg, whiskL(L(u0, u1, A, B'), pi(P2(C); g)), assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))), vcomp2(whiskL3(T', bg(u0, u1, A, B')), vcomp2(va(T', ey(u0, u1, A, B'), B'), vcomp2(whiskR3(Cy', B'), va'(ey(u0, u1, A, B), id2(u1), B'))))), ?))))))))))
+let FLN {W : *} {C : *}^{grpd 1} (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) {T T' : comp(L(u0, u1, A, B), pi(P2(C); y)) -> comp(L(u0, u1, A, B'), pi(P2(C); y))} (sg : T -> T') {Cy : vcomp(T, ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} {Cy' : vcomp(T', ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} (Th : vcomp2(whiskR3(sg, ey(u0, u1, A, B')), Cy') -> Cy) (fl : pi(P2(C); f) -> pi(P2(C); g))
+  : vcomp2(FLG(u0, u1, A, B, B', fl, T), whiskR3(whiskR3(sg, whiskL(L(u0, u1, A, B'), pi(P2(C); g))), vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))))) -> vcomp2(whiskR3(whiskR3(sg, whiskL(L(u0, u1, A, B'), pi(P2(C); f))), vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C)))), FLG(u0, u1, A, B, B', fl, T'))
+  := vc4(?, vc4(wr3d'(whiskL3(T, whL2(L(u0, u1, A, B'), fl)), whiskR3(sg, whiskL(L(u0, u1, A, B'), pi(P2(C); g))), vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C)))), vc4(?, vc4(wr4(inv_l(ichv(sg, whL2(L(u0, u1, A, B'), fl))), vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C)))), vc4(?, wr3d(whiskR3(sg, whiskL(L(u0, u1, A, B'), pi(P2(C); f))), whiskL3(T', whL2(L(u0, u1, A, B'), fl)), vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C)))))))))
+let RT1 {W : *} {C : *}^{grpd 1} (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) {T T' : comp(L(u0, u1, A, B), pi(P2(C); y)) -> comp(L(u0, u1, A, B'), pi(P2(C); y))} (sg : T -> T') {Cy : vcomp(T, ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} {Cy' : vcomp(T', ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} (Th : vcomp2(whiskR3(sg, ey(u0, u1, A, B')), Cy') -> Cy) (fl : pi(P2(C); f) -> pi(P2(C); g))
+  : vcomp2(id3(vcomp(vcomp(T, whiskL(L(u0, u1, A, B'), pi(P2(C); f))), vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))))), FLG(u0, u1, A, B, B', fl, T)) -> FLG(u0, u1, A, B, B', fl, T)
+  := ?
+let RT2 {W : *} {C : *}^{grpd 1} (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) {T T' : comp(L(u0, u1, A, B), pi(P2(C); y)) -> comp(L(u0, u1, A, B'), pi(P2(C); y))} (sg : T -> T') {Cy : vcomp(T, ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} {Cy' : vcomp(T', ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} (Th : vcomp2(whiskR3(sg, ey(u0, u1, A, B')), Cy') -> Cy) (fl : pi(P2(C); f) -> pi(P2(C); g))
+  : whiskR3(whiskR3(sg, whiskL(L(u0, u1, A, B'), pi(P2(C); f))), vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C)))) -> vcomp2(whiskR3(whiskR3(sg, whiskL(L(u0, u1, A, B'), pi(P2(C); f))), vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C)))), id3(vcomp(vcomp(T', whiskL(L(u0, u1, A, B'), pi(P2(C); f))), vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C))))))
+  := ?
+let RTW {W : *} {C : *}^{grpd 1} (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) {T T' : comp(L(u0, u1, A, B), pi(P2(C); y)) -> comp(L(u0, u1, A, B'), pi(P2(C); y))} (sg : T -> T') {Cy : vcomp(T, ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} {Cy' : vcomp(T', ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} (Th : vcomp2(whiskR3(sg, ey(u0, u1, A, B')), Cy') -> Cy) (fl : pi(P2(C); f) -> pi(P2(C); g))
+  : vcomp2(UGf(u0, u1, A, B, B', T, Cy), vcomp2(inv_r(UGf(u0, u1, A, B, B', T, Cy)), vcomp2(FLG(u0, u1, A, B, B', fl, T), UGg(u0, u1, A, B, B', T, Cy)))) -> vcomp2(UGf(u0, u1, A, B, B', T, Cy), vcomp2(inv_r(UGf(u0, u1, A, B, B', T', Cy')), vcomp2(FLG(u0, u1, A, B, B', fl, T'), UGg(u0, u1, A, B, B', T', Cy'))))
+  := vc4(?, vc4(w4r(inv_rho(UGf(u0, u1, A, B, B', T, Cy)), vcomp2(FLG(u0, u1, A, B, B', fl, T), UGg(u0, u1, A, B, B', T, Cy))), vc4(?, vc4(w4r(RT1(u0, u1, A, B, B', sg, Th, fl), UGg(u0, u1, A, B, B', T, Cy)), vc4(?, vc4(w4l(FLG(u0, u1, A, B, B', fl, T), UNg(u0, u1, A, B, B', sg, Th)), vc4(?, vc4(w4r(FLN(u0, u1, A, B, B', sg, Th, fl), UGg(u0, u1, A, B, B', T', Cy')), vc4(?, vc4(w4r(RT2(u0, u1, A, B, B', sg, Th, fl), vcomp2(FLG(u0, u1, A, B, B', fl, T'), UGg(u0, u1, A, B, B', T', Cy'))), vc4(?, vc4(w4l(whiskR3(whiskR3(sg, whiskL(L(u0, u1, A, B'), pi(P2(C); f))), vcomp(assoc'(L(u0, u1, A, B'), pi(P2(C); x), id(C)), whiskR(ex(u0, u1, A, B'), id(C)))), w4r(inv_l(inv_rho(UGf(u0, u1, A, B, B', T', Cy'))), vcomp2(FLG(u0, u1, A, B, B', fl, T'), UGg(u0, u1, A, B, B', T', Cy')))), vc4(?, vc4(w4r(inv_l(UNf(u0, u1, A, B, B', sg, Th)), vcomp2(inv_r(UGf(u0, u1, A, B, B', T', Cy')), vcomp2(FLG(u0, u1, A, B, B', fl, T'), UGg(u0, u1, A, B, B', T', Cy')))), ?))))))))))))))
+let RT {W : *} {C : *}^{grpd 1} (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) {T T' : comp(L(u0, u1, A, B), pi(P2(C); y)) -> comp(L(u0, u1, A, B'), pi(P2(C); y))} (sg : T -> T') {Cy : vcomp(T, ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} {Cy' : vcomp(T', ey(u0, u1, A, B')) -> vcomp(ey(u0, u1, A, B), id2(u1))} (Th : vcomp2(whiskR3(sg, ey(u0, u1, A, B')), Cy') -> Cy) (fl : pi(P2(C); f) -> pi(P2(C); g))
+  : vcomp2(inv_r(UGf(u0, u1, A, B, B', T, Cy)), vcomp2(FLG(u0, u1, A, B, B', fl, T), UGg(u0, u1, A, B, B', T, Cy))) -> vcomp2(inv_r(UGf(u0, u1, A, B, B', T', Cy')), vcomp2(FLG(u0, u1, A, B, B', fl, T'), UGg(u0, u1, A, B, B', T', Cy')))
+  := canL(UGf(u0, u1, A, B, B', T, Cy), RTW(u0, u1, A, B, B', sg, Th, fl))
+-- injectivity of whiskering by an invertible 2-cell, on the left (WLinj) and the right (WRinj)
+let WJ1 {W : *} {C : *}^{grpd 1} {f g h : W -> C} (e : f -> g) {X Y : g -> h} (m : X -> Y)
+  : m -> vcomp2(l3'(X), vcomp2(l3(X), m))
+  := ?
+let WJ2 {W : *} {C : *}^{grpd 1} {f g h : W -> C} (e : f -> g) {X Y : g -> h} (m : X -> Y)
+  : whiskL3(id2(g), m) -> vcomp2(id3(vcomp(id2(g), X)), whiskL3(id2(g), m))
+  := ?
+let WLx {W : *} {C : *}^{grpd 1} {f g h : W -> C} (e : f -> g) {X Y : g -> h} (m : X -> Y)
+  : m -> vcomp2(l3'(X), vcomp2(whiskR3(inv_l(inv_lam(e)), X), vcomp2(a3(inv_l(e), e, X), vcomp2(whiskL3(inv_l(e), whiskL3(e, m)), vcomp2(a3'(inv_l(e), e, Y), vcomp2(whiskR3(inv_lam(e), Y), l3(Y)))))))
+  := vc4(?, vc4(WJ1(e, m), vc4(?, vc4(w4l(l3'(X), inv_l(lnat(m))), vc4(?, vc4(w4l(l3'(X), w4r(WJ2(e, m), l3(Y))), vc4(?, vc4(w4l(l3'(X), w4r(inv_l(wrid(id2(g), X)), vcomp2(whiskL3(id2(g), m), l3(Y)))), vc4(?, vc4(w4l(l3'(X), w4r(wr4(inv_l(inv_lam(inv_lam(e))), X), vcomp2(whiskL3(id2(g), m), l3(Y)))), vc4(?, vc4(w4l(l3'(X), w4r(wr3d(inv_l(inv_lam(e)), inv_lam(e), X), vcomp2(whiskL3(id2(g), m), l3(Y)))), vc4(?, vc4(w4l(l3'(X), w4l(whiskR3(inv_l(inv_lam(e)), X), w4r(ichv(inv_lam(e), m), l3(Y)))), vc4(?, vc4(w4l(l3'(X), w4l(whiskR3(inv_l(inv_lam(e)), X), w4r(G8(inv_l(e), e, m), vcomp2(whiskR3(inv_lam(e), Y), l3(Y))))), ?))))))))))))))))
+let WLinj {W : *} {C : *}^{grpd 1} {f g h : W -> C} (e : f -> g) {X Y : g -> h} {m m' : X -> Y} (U : whiskL3(e, m) -> whiskL3(e, m'))
+  : m -> m'
+  := vc4(WLx(e, m), vc4(w4l(l3'(X), w4l(whiskR3(inv_l(inv_lam(e)), X), w4l(a3(inv_l(e), e, X), w4r(wl4(inv_l(e), U), vcomp2(a3'(inv_l(e), e, Y), vcomp2(whiskR3(inv_lam(e), Y), l3(Y))))))), inv_l(WLx(e, m'))))
+coh G9 (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a') (h : x -> y) (c : g -> h) (k : x -> y) (d : h -> k)
+  : whiskR3(m, vcomp(c, d)) -> vcomp2(a3'(a, c, d), vcomp2(whiskR3(whiskR3(m, c), d), a3(a', c, d)))
+coh ru' (x y : *) (f : x -> y) : f -> comp(f, id(y))
+let WK1 {W : *} {C : *}^{grpd 1} {f g h : W -> C} (e : g -> h) {X Y : f -> g} (m : X -> Y)
+  : m -> vcomp2(r3'(X), vcomp2(r3(X), m))
+  := ?
+let WK2 {W : *} {C : *}^{grpd 1} {f g h : W -> C} (e : g -> h) {X Y : f -> g} (m : X -> Y)
+  : whiskR3(m, id2(g)) -> vcomp2(id3(vcomp(X, id2(g))), whiskR3(m, id2(g)))
+  := ?
+let WRx {W : *} {C : *}^{grpd 1} {f g h : W -> C} (e : g -> h) {X Y : f -> g} (m : X -> Y)
+  : m -> vcomp2(r3'(X), vcomp2(whiskL3(X, inv_l(inv_rho(e))), vcomp2(a3'(X, e, inv_r(e)), vcomp2(whiskR3(whiskR3(m, e), inv_r(e)), vcomp2(a3(Y, e, inv_r(e)), vcomp2(whiskL3(Y, inv_rho(e)), r3(Y)))))))
+  := vc4(?, vc4(WK1(e, m), vc4(?, vc4(w4l(r3'(X), inv_l(rnat(m))), vc4(?, vc4(w4l(r3'(X), w4r(WK2(e, m), r3(Y))), vc4(?, vc4(w4l(r3'(X), w4r(inv_l(wlid(X, id2(g))), vcomp2(whiskR3(m, id2(g)), r3(Y)))), vc4(?, vc4(w4l(r3'(X), w4r(wl4(X, inv_l(inv_lam(inv_rho(e)))), vcomp2(whiskR3(m, id2(g)), r3(Y)))), vc4(?, vc4(w4l(r3'(X), w4r(wl3d(X, inv_l(inv_rho(e)), inv_rho(e)), vcomp2(whiskR3(m, id2(g)), r3(Y)))), vc4(?, vc4(w4l(r3'(X), w4l(whiskL3(X, inv_l(inv_rho(e))), w4r(inv_l(ichv(m, inv_rho(e))), r3(Y)))), vc4(?, vc4(w4l(r3'(X), w4l(whiskL3(X, inv_l(inv_rho(e))), w4r(G9(m, e, inv_r(e)), vcomp2(whiskL3(Y, inv_rho(e)), r3(Y))))), ?))))))))))))))))
+let WRinj {W : *} {C : *}^{grpd 1} {f g h : W -> C} (e : g -> h) {X Y : f -> g} {m m' : X -> Y} (U : whiskR3(m, e) -> whiskR3(m', e))
+  : m -> m'
+  := vc4(WRx(e, m), vc4(w4l(r3'(X), w4l(whiskL3(X, inv_l(inv_rho(e))), w4l(a3'(X, e, inv_r(e)), w4r(wr4(U, inv_r(e)), vcomp2(a3(Y, e, inv_r(e)), vcomp2(whiskL3(Y, inv_rho(e)), r3(Y))))))), inv_l(WRx(e, m'))))
+-- the y-leg β-cylinder transported away: the right-hand side of core is P-free
+let RS {W : *} {C : *}^{grpd 1} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P : B -> B') (fl : pi(P2(C); f) -> pi(P2(C); g))
+  : vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P))) -> vcomp2(inv_r(UGf(u0, u1, A, B, B', vcomp(ey(u0, u1, A, B), inv_l(ey(u0, u1, A, B'))), Cyc(ey(u0, u1, A, B), ey(u0, u1, A, B')))), vcomp2(FLG(u0, u1, A, B, B', fl, vcomp(ey(u0, u1, A, B), inv_l(ey(u0, u1, A, B')))), UGg(u0, u1, A, B, B', vcomp(ey(u0, u1, A, B), inv_l(ey(u0, u1, A, B'))), Cyc(ey(u0, u1, A, B), ey(u0, u1, A, B')))))
+  := RT(u0, u1, A, B, B', delta(ey(u0, u1, A, B'), Cy(A, P)), Kfib(ey(u0, u1, A, B'), Cy(A, P)), fl)
+let LQ {W : *} {C : *}^{grpd 1} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P Q : B -> B') (fl : pi(P2(C); f) -> pi(P2(C); g))
+  : vcomp2(inv_l(Tf(A, P)), vcomp2(FL1(A, P, fl), Tg(A, P))) -> vcomp2(inv_l(Tf(A, Q)), vcomp2(FL1(A, Q, fl), Tg(A, Q)))
+  := vc4(core(A, P, fl), vc4(RS(A, P, fl), vc4(inv_l(RS(A, Q, fl)), inv_l(core(A, Q, fl)))))
+let TgQ {W : *} {C : *}^{grpd 1} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P Q : B -> B') (fl : pi(P2(C); f) -> pi(P2(C); g)) : Tg(A, P) -> Tg(A, Q)
+  := canL(FL1(A, P, fl), canL(inv_l(Tf(A, P)), LQ(A, P, Q, fl)))
+let MQ {W : *} {C : *}^{grpd 1} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P Q : B -> B') (fl : pi(P2(C); f) -> pi(P2(C); g)) : mc(P) -> mc(Q)
+  := WLinj(ey(u0, u1, A, B), canL(va'(ey(u0, u1, A, B), B, io(u0)), canL(whiskR3(bg(u0, u1, A, B), io(u0)), TgQ(A, P, Q, fl))))
+let uniq1 {W : *} {C : *}^{grpd 1} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> comp(u0, id(C))} (P Q : B -> B') (fl : pi(P2(C); f) -> pi(P2(C); g)) : P -> Q
+  := canR(l3'(B'), canL(r3(B), canL(whiskL3(B, wid(u0, id(C))), MQ(A, P, Q, fl))))
+check "fill-unique at m = 1: any two 3-cells between cone legs are joined" (W : *) (C : *)^{grpd 1} (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P Q : B -> B')
+  : P -> Q
+  := uniq1(A, P, Q, fl)
+let uniq {W : *} {C : *}^{grpd 1} {u v : W -> C} {b b' : u -> v} (P Q : b -> b') (fl : pi(P2(C); f) -> pi(P2(C); g)) : P -> Q
+  := WRinj(ru'(v), uniq1(vcomp(b, ru'(v)), whiskR3(P, ru'(v)), whiskR3(Q, ru'(v)), fl))
+check "C trunc 0 at m = 1: any two parallel 3-cells of W → C are joined by a 4-cell" (W : *) (C : *)^{grpd 1} (fl : pi(P2(C); f) -> pi(P2(C); g)) (u v : W -> C) (b b' : u -> v) (P Q : b -> b')
+  : P -> Q
+  := uniq(P, Q, fl)
+fail "the decoding needs the grpd mark on C" (W C : *) (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P Q : B -> B')
+  : P -> Q
+  := uniq1(A, P, Q, fl)
+fail "core alone does not join P and Q: its right-hand side still depends on P" (W : *) (C : *)^{grpd 1} (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P Q : B -> B')
+  : vcomp2(inv_l(Tf(A, P)), vcomp2(FL1(A, P, fl), Tg(A, P))) -> vcomp2(inv_l(Tf(A, Q)), vcomp2(FL1(A, Q, fl), Tg(A, Q)))
+  := vc4(core(A, P, fl), inv_l(core(A, Q, fl)))

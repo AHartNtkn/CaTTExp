@@ -133,7 +133,7 @@ module CaTTExp.Binder.Brep where
 -- Formers.
 
 data Kind : Set where
-  kAll kLeg kLam kBeta kBetaI kEta kEtaI kCone kConeI kLamC kBetaC kBetaCI : Kind
+  kAll kLeg kLam kBeta kBetaI kEta kEtaI kCone kConeI kLamC kBetaC kBetaCI kLamU kBetaU : Kind
 
 kcode : Kind → Nat
 kcode kAll   = 0
@@ -148,6 +148,8 @@ kcode kConeI = 8
 kcode kLamC  = 9
 kcode kBetaC  = 10
 kcode kBetaCI = 11
+kcode kLamU   = 12
+kcode kBetaU  = 13
 
 private
   kdecode : Nat → Kind
@@ -162,7 +164,9 @@ private
   kdecode 8 = kConeI
   kdecode 9 = kLamC
   kdecode 10 = kBetaC
-  kdecode _ = kBetaCI
+  kdecode 11 = kBetaCI
+  kdecode 12 = kLamU
+  kdecode _ = kBetaU
 
   kdecode-code : ∀ k → kdecode (kcode k) ≡ k
   kdecode-code kAll   = refl
@@ -177,6 +181,8 @@ private
   kdecode-code kLamC  = refl
   kdecode-code kBetaC  = refl
   kdecode-code kBetaCI = refl
+  kdecode-code kLamU   = refl
+  kdecode-code kBetaU  = refl
 
 -- A former: its kind and the diagram Θ.
 data BF : Set where
@@ -384,6 +390,8 @@ module BrepConstruction (K B : Set)
   ntags kLamC  Θ = P.len Θ + suc (ncells Θ + (ncells Θ + ncells Θ))
   ntags kBetaC  Θ = P.len Θ + suc (ncells Θ + (ncells Θ + ncells Θ))
   ntags kBetaCI Θ = P.len Θ + suc (ncells Θ + (ncells Θ + ncells Θ))
+  ntags kLamU   Θ = P.len Θ + 4
+  ntags kBetaU  Θ = P.len Θ + 4
 
   record Parts : Set where
     field
@@ -1230,6 +1238,44 @@ module BrepConstruction (K B : Set)
   kBetaCOK : P.Ctx → Nat → Parts → Bool
   kBetaCOK Θ y p = (y <ℕ ncells Θ) ∧ isObjAt (P.lookup Θ y) ∧ kLamCOK Θ 0 p (Parts.rest p)
 
+  -- Λ on cells at pt for arbitrary parallel maps (the derived-η repair,
+  -- notes/comparison-triangles.md): tags W, u, u′ (maps W → ∀Δ.Φ over Γ
+  -- alone) and a body α : u ; π ⇒ u′ ; π over Γ, Δ (π at the generic
+  -- model). Λα : u ⇒ u′ (kLamU); its comparison Λα ▹ π ⇛ α (kBetaU) at
+  -- the generic model, inv (Kernel marks it); its reverse is (DES)'s
+  -- inverse, not a primitive. η_f is Λ of β_{f;π}, and the β–η triangle
+  -- is that comparison (`etaD`, `triD` below). Only at pt (any Δ) and
+  -- for map ends; limits (Θ ≠ pt) and cell ends are not covered here.
+  lamUBody : Tm → Tm → Tm → Tm → Tm → Tm → Ty
+  lamUBody W all′ T′ πσ u u′ = arr (arr ⋆ W T′) (comp u (arr ⋆ W all′) T′ πσ) (comp u′ (arr ⋆ W all′) T′ πσ)
+
+  -- The derived η at f : W → ∀Δ.Φ (Tθ = Δ ⧺ θ-tag, m = len Δ, T′ = θ):
+  -- Λ on cells of β_{f;π} : Λ(f;π) ; π ⇒ f ; π, from u := Λ(f;π) to
+  -- f; its type is η's (kEta's result at a map). The β–η triangle is
+  -- its comparison at the generic model, `triD` (its reverse is (DES)'s).
+  etaDTel : Ctx → Nat → Tm → Tm → Tm → Ctx
+  etaDTel Tθ m T′ W f =
+    Tθ ▸ tag ⋆ W ▸ tag (arr ⋆ W all′) u ▸ tag (arr ⋆ W all′) f ▸ tag (lamUBody W all′ T′ πσ u f) βb
+    where
+    all′ = allTm pt Tθ
+    πσ   = legTm pt Tθ 0 (bvPre m)
+    body = comp f (arr ⋆ W all′) T′ πσ
+    u    = lamOf Tθ W (arr ⋆ W T′) body
+    βb   = bnd (inj (brep kBeta pt)) 0 (Tθ ▸ tag ⋆ W ▸ tag (arr ⋆ W T′) body) (bvPre m)
+
+  etaD : Ctx → Nat → Tm → Tm → Tm → Tm
+  etaD Tθ m T′ W f = bnd (inj (brep kLamU pt)) 0 (etaDTel Tθ m T′ W f) ⟨⟩
+
+  triD : Ctx → Nat → Tm → Tm → Tm → Sub → Tm
+  triD Tθ m T′ W f σ = bnd (inj (brep kBetaU pt)) 0 (etaDTel Tθ m T′ W f) σ
+
+  kLamUOK : P.Ctx → Nat → Nat → Ctx → List (Ty × Tm) → List Tm → Bool
+  kLamUOK Θ y m Tθ (w ∷ (Au , u) ∷ (Au′ , u′) ∷ (Aα , α) ∷ []) (T′ ∷ []) =
+    (y ==ℕ 0) ∧ wOK m w ∧ (Au ≈Ty arr ⋆ (snd w) (allTm Θ Tθ)) ∧ (Au′ ≈Ty arr ⋆ (snd w) (allTm Θ Tθ)) ∧
+    not (mTm 0 u) ∧ not (mTm 0 u′) ∧
+    (Aα ≈Ty lamUBody (snd w) (allTm Θ Tθ) T′ (legTm Θ Tθ 0 (bvPre m)) u u′)
+  kLamUOK Θ y m Tθ _ _ = false
+
   kindOK : Kind → P.Ctx → Nat → Parts → Bool
   kindOK kAll   Θ y p = y ==ℕ 0
   kindOK kLeg   Θ y p = y <ℕ ncells Θ
@@ -1244,6 +1290,8 @@ module BrepConstruction (K B : Set)
   kindOK kLamC  Θ y p = kLamCOK Θ y p (Parts.rest p)
   kindOK kBetaC  Θ y p = kBetaCOK Θ y p
   kindOK kBetaCI Θ y p = kBetaCOK Θ y p
+  kindOK kLamU   Θ y p = isPt Θ ∧ kLamUOK Θ y (Parts.m p) (Parts.Tθ p) (Parts.rest p) (Parts.θs p)
+  kindOK kBetaU  Θ y p = kindOK kLamU Θ y p
 
   side : BF → Nat → Ctx → Bool
   side (brep k Θ) y Tel with parts k Θ Tel
@@ -1277,6 +1325,7 @@ module BrepConstruction (K B : Set)
   argsGo p kLeg   = Parts.Δ p
   argsGo p kBeta  = Parts.Δ p
   argsGo p kBetaI = Parts.Δ p
+  argsGo p kBetaU  = Parts.Δ p
   argsGo p kCone  = Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2 (Parts.Δ p) (Parts.m p)
   argsGo p kConeI = Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2 (Parts.Δ p) (Parts.m p)
   argsGo p _      = ε
@@ -1566,6 +1615,11 @@ module BrepConstruction (K B : Set)
     lamOfTags cs = bnd (inj (brep kLam Θ)) 0 (tagsAll (Parts.Tθ p ▸ tag ⋆ W) cs) ⟨⟩
   resGo Θ y Tel p kBetaC  ((_ , W) ∷ bs) θs = BetaCellLim.ty Θ y Tel (Parts.Tθ p) θs W bs false
   resGo Θ y Tel p kBetaCI ((_ , W) ∷ bs) θs = BetaCellLim.ty Θ y Tel (Parts.Tθ p) θs W bs true
+  resGo Θ y Tel p kLamU ((_ , W) ∷ (_ , u) ∷ (_ , u′) ∷ _ ∷ []) (T′ ∷ []) = arr (arr ⋆ W (allTm Θ (Parts.Tθ p))) u u′
+  resGo Θ y Tel p kBetaU ((_ , W) ∷ (_ , u) ∷ (_ , u′) ∷ (_ , α) ∷ []) (T′ ∷ []) =
+    arr (lamUBody W (allTm Θ (Parts.Tθ p)) T′ (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p))) u u′)
+        (Cy.rwT 0 1 (bnd (inj (brep kLamU Θ)) 0 Tel ⟨⟩) (arr (arr ⋆ W (allTm Θ (Parts.Tθ p))) u u′) T′
+                (legTm Θ (Parts.Tθ p) 0 (bvPre (Parts.m p)))) α
   resGo Θ y Tel p kCone  _ (T′ ∷ []) = resCone Θ p T′
   resGo Θ y Tel p kConeI _ (T′ ∷ []) with resCone Θ p T′
   ... | arr A s t = arr A t s

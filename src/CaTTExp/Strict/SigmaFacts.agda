@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- Facts about a single-hom context Γ = ΣΘ, for the ⇐ half of
--- notes/conjectures/single-hom-conservativity.md (Strict.SuppFV).
+-- notes/archive/conjectures/single-hom-conservativity.md (Strict.SuppFV).
 --
 --  * every variable of positive dimension of ΣΘ is S u, of type Σty A
 --    for u : A in Θ (`lookupΣ⁻`), so its endpoints are the objects 0

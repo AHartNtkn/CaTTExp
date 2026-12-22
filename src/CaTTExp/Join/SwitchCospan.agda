@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- The cospan completion is parametric in the law switches
--- (notes/design-decisions.md §1.7, ledger E12). The side condition
+-- (notes/archive/design-decisions.md §1.7, ledger E12). The side condition
 -- computes in V + S, where S ranges over the laws visible on pasting
 -- diagrams (the inner composite-crossing law and R); the default is
 -- V, no switch on. The settings offered, vS and allS, are in
@@ -37,7 +37,7 @@
 -- paper. When the vertices are 4-cells, the
 -- laws enter through the quotient on cells; that the switch map is
 -- then a Switch (5-letters keep their kind) is not mechanized, since
--- there is no raw 5-dimensional syntax yet (joining-completion.md §8).
+-- there is no raw 5-dimensional syntax yet (notes/archive/joining-completion.md §8).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Join.Quiver

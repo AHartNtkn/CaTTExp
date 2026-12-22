@@ -2,7 +2,7 @@
 -- LiftP: closed binders with positional outputs (ledger S79; the
 -- stored-outputs response, notes/conjectures/answered/
 -- closed-binder-stored-outputs-analysis-2026-12-22.md §2, and its
--- check in notes/reviews/closed-binder-stored-outputs-2026-12-22.md).
+-- check in notes/archive/reviews/closed-binder-stored-outputs-2026-12-22.md).
 --
 -- `Binder/Lift` reads a former's interface on its reopened index, in
 -- which every stored closed occurrence is unclosed, and closes the
@@ -29,15 +29,17 @@
 -- occurrence (∀, π, Λ of a face, a lower β) is closed over the shortest
 -- prefix of its scope its telescope, codes included, refers to.
 --
--- Scope of the encoding: Position WITHOUT declarations. A declared
+-- Scope of the encoding: Position WITHOUT declarations (with them:
+-- `Binder/LiftPD`). A declared
 -- head (targets, as in `Lift`) is accepted when its erasure equals the
 -- erasure of the occurrence, codes erased to their heads. The analysis
 -- (§3) shows that an erasure test alone is unsound for presupposition
 -- (declare only the middle object of map β's composite); its exact
 -- local equations (§4) are not encoded here. Only the former's own
 -- entries are coded: closed occurrences in P's types are reopened as
--- in `Lift`, so the closed-equality reading of the endpoint tests
--- covers own entries (the tag entries the tests read).
+-- in `Lift`. That suffices for the closed-equality reading of the
+-- endpoint tests: 𝕊's side condition receives only the own telescope,
+-- in which P's entries are variables whose types are not passed.
 --
 -- Formers are still heads, so `liftSigP-laws` is `head-laws` as in
 -- `Lift`. Limits: an opaque occurrence's marks are those of a code

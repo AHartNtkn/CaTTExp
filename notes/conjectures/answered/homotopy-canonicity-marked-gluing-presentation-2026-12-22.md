@@ -1,0 +1,84 @@
+# Marked gluing I. Presenting the marked core
+
+Use $C$ for **inductive**, univalent higher categories, $Q$ for coinductive completion, and $\mathcal O(C)$ for univalent categories enriched using lax Gray. The word *equivalence* without a qualifier refers to the actual univalent structure. An infinite reversal tree is called a tower.
+
+## 1. The statement and marking convention
+
+The following version of the presentation suffices. For a marked algebra $H$ write $F_DH$ for its presentation. A weak equivalence is essentially surjective up to marks and has the same property at each pair of literal ends, recursively, with **reflection of marks**. In the directed case use the object test and then the ordinary test on each hom. The localization gives $C$, respectively $\mathcal O(C)$. In particular there is a strict core comparison on computad-cofibrants
+
+$$
+                H \longrightarrow S(F_D H)
+$$
+
+into an algebraically fibrant presentation, inducing the specified charts of cells up to paths including their faces. It is a marked weak equivalence. A strict map with this property suffices as unit. We give the construction as well as the localization argument below.
+
+Use the following marking, including in a context with free parameters. Marks have two inverse candidates with marked laws, are closed under finite bi-inverse introduction, and contain the structural coherences. They propagate through operations when all top atoms are marked. For a positive-dimensional tensor atom one marked positive factor suffices. At object level use ordinary composition of marked arrows. These are the core clauses meant here by closure and the coherence test. See §3, propagation and evidence, for their precise directed form.
+<https://github.com/AHartNtkn/CaTTExp/blob/7e1e5b6b91e22cbb0ec0182c3bd9721f772a3a6a/spec/03-invertibility-markings.md>
+
+I use the project's destructor convention (DES-inv in the same §3), under which the chosen opposite cells are themselves marked. This convention matters if “inverse” is read as just a raw term with a law. For arbitrary *witnesses* $l a\simeq 1$ and $a r\simeq 1$, the paste $l\simeq l a r\simeq r$ is then marked, so $a$ supplies both inverse tests for each of $l,r$. This works with separate candidates and both cancellations directed to identities. Where a comparison must be reversed use its marked destructor. Replacing a cell by one joined to it by a mark preserves the test by pasting onto the two cancellations. In each ordinary homotopy category formed modulo marked next cells the isomorphisms are exactly the marks, by finite introduction. This gives two-out-of-six. No closure by infinite proof trees enters the definition.
+
+Only marks on **cells** are needed. In particular a mark does not contain a distinguished choice of tower that a strict map would have to preserve. We use the presentation assumption of the problem, in the following concrete form. Ordinary fixed-end cells have charts in the coinductive realization $\Phi$, with relative essential surjectivity and the FHM invertibility test. The enriched realization has those homs and is natural on strict maps. The right frames for the strict core theories work in the inductive presentation before $Q$. For the constructions of these ingredients see *Unit condition*, round 4, Responses 14–16, especially the natural chart comparison and the joint boundary construction, and round 5, Known (X).
+<https://github.com/AHartNtkn/CaTTExp/blob/7e1e5b6b91e22cbb0ec0182c3bd9721f772a3a6a/notes/conjectures/answered/catt-models-unit-condition-r4-2026-11-20.md>
+<https://github.com/AHartNtkn/CaTTExp/blob/7e1e5b6b91e22cbb0ec0182c3bd9721f772a3a6a/notes/conjectures/answered/catt-models-unit-condition-r5-2026-11-20.md>
+
+## 2. Ordinary cells
+
+Retain all cells through dimension $n$ and thereafter retain only marked cells on retained faces. Call this algebra $H[n]$. Above the cut an operation has only marked top inputs or is structural. All the inverse data for a retained mark are retained. Thus the coinductive equivalences of $H[n]$ are precisely its marks. Above the cut this is immediate, and downward induction uses finite introduction. In particular $\Phi H[n]$ has height at most $n$.
+
+For $m\ge n$ the inclusion identifies $\Phi H[n]$ with the $n$-core of $\Phi H[m]$. To check the comparison take literal faces, use relative surjectivity of the ordinary charts, and above $n$ use reflection of equivalences just proved. This gives the FHM test in the core in every dimension. Equivalently compare successively on homs down to spaces of equivalences, where the test says surjection on components and on components of all path spaces at given ends, iterated. This last test is an equivalence of spaces. The use of the core is essential here. The inclusion of the cut need not be fully faithful on the unrestricted homs.
+
+Put
+
+$$
+                  F_D H=\mathop{\rm colim}_{n}\Phi H[n]\quad\text{in } C.
+$$
+
+These cores recover the object, as in the description of inductive categories by the tower of cores in Ozornova–Rovelli–Walde (ORW), §§4–5.
+<https://arxiv.org/abs/2603.11005>
+
+Equivalently use the complete Segal nerve. The value on a fixed finite pasting shape has stabilized once the bound reaches its dimension. Segal and completeness therefore hold in this pointwise colimit (at each fixed level the completeness test only needs the finite inverse diagram and its paths). This also explains why the choice of colimit category matters. In particular every cell at literal faces has a representative at those faces, and two such representatives are in the same relative component precisely when joined by a mark. For the latter assertion use the chart one dimension higher and reflection there. The equivalence test for a map follows by applying this argument to each core.
+
+## 3. Directed composition
+
+A uniform cutoff need not be closed under directed heads. Use a string $x_0,\ldots,x_k$ of objects with separate colours even for repeated objects, and nonnegative integers $b_1,\ldots,b_k$. Make a directed algebra with hom from $i$ to $j$ equal to
+
+$$
+         H(x_i,x_j)[b_{i+1}+\cdots+b_j] \quad(i\le j),
+$$
+
+and empty backwards. The diagonal bound is zero. The identity and all structural heads exist. In an operation with output hom degree greater than the bound, each top tensor generator has a positive factor exceeding its interval bound, since the degrees add, including at a repeated colour. That factor is marked. Absorption and the top criterion give the result. This proves closure for whole heads, including heads substituted into non-generic diagrams.
+
+Use the assumed enriched realization on this algebra, retaining the labelled objects before object completion. A monotone map of strings respecting labels gives a comparison whenever each source gap is at most the sum of the target gaps it traverses. These are strict maps of algebras, so all the comparisons compose coherently. The hom between a given pair is the ordinary bounded hom of §2, by restriction to that pair. There is no identification of a diagonal hom of bound zero with the final endomorphism object.
+
+Here are details of the assembly. Use the associative operad description with colours the ordered pairs of objects. For any composable list, apply bounded composition at the successive gaps. Its target has bound the sum. For a planar substitution tree give the leaves these bounds and each internal edge the sum below it, with zero for an empty input. All its operations are restrictions of the one bounded string on the leaves by monotone maps selecting the vertices of blocks. Collapsed blocks use the diagonal. Consequently every contraction, insertion of a unit and chain of contractions has its coherence from that string. This construction is a diagram in the bounds by their comparison maps. Taking colimits on the input edges gives composition on the homs of §2, since the inductive tensor preserves colimits separately. For a composite, using the sums on internal edges agrees with first mapping into the colimit there by naturality in each bound. This proves all the operad identities including their higher homotopies, by the mapping-space property of the input colimits. Complete the resulting labelled enriched category on objects. This leaves the labelled homs unchanged.
+
+A global arrow is an equivalence precisely when it has inverse data with marked cancellations by §2 and the composition calculation at point inputs. Hence the equivalence test stated in §1 follows by the enriched fully faithful and essentially surjective criterion. The construction is natural on strict mark-preserving maps. The same construction identifies a raw head on a labelling with its semantic operation whenever both are tested in a bounded string. One uses the bounded chart comparison there. The gaps can be enlarged to contain any finite labelling, and its output already fits by closure.
+
+## 4. Strictness
+
+We spell out a point about rectification. A choice of a point in each disk component separately would be inadequate for strict substitution.
+
+On the category of marked algebras the functor of labellings of a raw arity $\Gamma$ is representable. Give $h_\Gamma$ the marks of the cells with strict value an identity. The strict shape is gaunt. For ordinary shapes these marks are forced under every labelling by induction on terms. The same induction for directed shapes uses the positive top chains of the strict tensor of pasting shapes. A positive top generator of a composite with zero top chain must have zero image chain, since all coefficients are nonnegative. A principal tensor has zero top chain only if one positive factor has zero chain. A zero chain at the dimension in question means an identity by the Steiner description. At hom degree zero use the path of object arrows, which has length zero only for the empty path. Apply the propagation rules in §1. Conversely a marked cell must have identity image by the tower test in the strict finite shape. To check the inverse-package condition, a term with identity value is coinductively invertible by induction on the term, using ordinary closure and invertible-input absorption in the assumed coinductive presentation (round 4, Responses 15–16). Hence it has raw inverse candidates and tower cancellations. Those candidates and cancellations themselves have identity strict value by gauntness, so the syntactic induction above marks them. This verifies the package condition without requiring extra inverse constants in a representable. It also shows that the two realizations, marked and coinductive, agree on the fixed homs of a generic arity. Indeed in this case the bounded inclusions into the whole algebra give the core comparisons of §2 directly. For global arrows in a free arity the only possible equivalences are on a single colour.
+
+Write $A$ for the discrete labelling functor and $B$ for the simplicial right frame of $F_D$, evaluated on the cofibrant realized arities. Rectify the diagram in a larger universe. Globe matching maps of $B$ are injective fibrations of diagrams by the copower lifting test of round 4, Response 16. It uses only the inductive globe cofibrations. The face-compatible chart maps $\rho:A\to B$ on globes from §§2–3 can be represented strictly, by inverse Reedy replacement with representable sources. Form on globes
+
+$$
+ M=A\times_{\rho,B,\mathrm{ev}_0}B^{\Delta^1}
+$$
+
+and on arities take the matching limits. The constant-path inclusion $A(\Gamma)\to M(\Gamma)$ is an objectwise trivial monomorphism. Extend the two projections $M\to A,B$ over the freely adjoined heads in their cellular order. For a head the initial endpoint is the chart of the raw result, the final endpoint is the frame operation, and the entire boundary path is already specified. The endpoint and boundary matching map is an injective fibration. On the constant-path inclusion Yoneda asks for just one path at the identity labelling. Project to the strict arity. Both ends have the same strict value and the boundary path there is constant. The fibre of the disk over that value at a specified boundary is contractible by the generic total-rectangle calculation of Response 16 (ordinary pasting fullness in the ordinary case), applicable by the preceding paragraph. Thus transport along the prescribed boundary path and join in the fibre. Extend by the injective fibration. Freeness imposes no further equations on the heads.
+
+The first projection on vertices lifts against every globe boundary, by the path lifting test with initial endpoint and boundary given. Give $M_0$ the inverse-image marks. Its two strict projections are marked weak equivalences, the second by the chart paths and relative representability of disks in a fibrant frame. In the latter test a marked comparison can be represented at the literal ends by the boundary cofibration, and a path of ends is handled by transport first. A computad-cofibrant source splits the first projection strictly. The resulting comparison with $S(F_DH)$ is the promised strict unit. Functoriality before splitting is supplied by the span.
+
+
+## 5. The reverse comparison
+
+Mark the singular model of an inductive fibrant object $Y$ by actual equivalences. Relative frame lifting gives the inverse packages at literal faces. The assignment preserves equivalences of fibrant objects by the same lifting argument. Here is a way of verifying $F_D S Y\simeq Y$ which avoids applying coinductive completion to $Y$.
+
+In the ordinary case take $Y_{\le n}$, its $n$-core. The map of singular models into $S Y$ lands in $(S Y)[n]$ and gives a coinductive weak equivalence onto this cut. Indeed at any literal faces, a disk of the cut lies in the indicated core with its boundary identification. A representative in $S(Y_{\le n})$ exists at the exact faces by the matching fibration. The comparison in $Y$ can likewise be represented by a marked next cell, which is in the cut. This is precisely relative essential surjectivity. Both markings here are coinductive. Now use coinductive evaluation on the bounded object and pass to the colimit.
+
+For the directed case take the same coloured strings as in §3, using vertices of $S Y$. On the semantic side restrict the corresponding homs of $Y$ to the interval cores. Composition restricts. On tensor generators above the sum bound a positive factor is an equivalence, and the mixed image is an equivalence by Gray absorption. For arbitrary homs write them as colimits of labelled shapes and apply this assertion on their products. More explicitly the factorization test into an $n$-core is a property of a map, tested by sending the cells above $n$ to equivalences. On each product of shapes this holds on the generating cells and therefore on their composites. The inclusions of cores are monomorphisms on mapping spaces, so the factorizations assemble with all their coherences. Use the inductive tensor here. The resulting bounded target is locally coinductively complete so composition also factors through the completed tensor.
+
+Compare the singular model of this bounded category with the bounded string in $S Y$. To make the colour convention precise, take only the named vertices in the source singular model, retaining the entire homs there. Each colour is represented. The forward map is given by evaluation in $Y$ and the colour indices, and factors through the raw bounds. It is a coinductive equivalence on homs by exactly the relative disk argument just given. One can make these comparisons simultaneously by presenting the diagram of bounded targets over $Y$ with its named points. Use the category of strings with the gap inequalities of §3. The discrete family of colours is a diagram of coproducts of points. The selected vertex maps to $Y$ are the given literal ones. Rectify in the under-over diagram category with this family as source and constant $Y$ as target, using the injective structure (the family of realized points is objectwise cofibrant). Restriction to the named points means pullback on the set of objects, so repetitions introduce no equality requirements. This works also in diagrams of $Y$'s, indexing by the category of elements of their vertex strings.
+
+Coinductive evaluation on the bounded targets now gives a zigzag of equivalences on their **labelled** enriched categories by full faithfulness, compatibly with every block restriction. Apply the tree assembly of §3. On the semantic side this recovers the homs of $Y$ with their original composition, and the vertices cover its objects. Completing objects proves the asserted equivalence naturally. Together with the natural span of §4 this gives inverse functors after localization. It proves the marked presentation in the sense used here, without claiming an underived left adjoint given by an unmarked coend.

@@ -1,6 +1,6 @@
 # Lax model morphisms for INIT (marked INIT, ledger S44)
 
-*Design notes, 2026-12-14. Owner: thread "Finish the universe-free ordinary-math rules" (UFREE). Question from the design-preference audit (`design-preference-audit.md` §2.7): spec §9.3 makes INIT's model morphisms strong, and the recorded reason (pointed objects have no initial model under fully lax morphisms) covers only the all-lax case. What happens when morphisms are lax on unmarked variables and strong on marked ones, as for partially lax limits in chapter 6?*
+*Design notes, 2026-12-14. Owner: thread "Finish the universe-free ordinary-math rules" (UFREE). Question from the design-preference audit (`archive/design-preference-audit.md` §2.7): spec §9.3 makes INIT's model morphisms strong, and the recorded reason (pointed objects have no initial model under fully lax morphisms) covers only the all-lax case. What happens when morphisms are lax on unmarked variables and strong on marked ones, as for partially lax limits in chapter 6?*
 
 *Markers as in the other notes: **[proved here]** a proof written out here; **[sketch]** the steps are given but not every coherence is written; **[agda]** machine-checked; **[conj]** unproved.*
 
@@ -44,7 +44,7 @@ Fix a model N on B and a marked-lax morphism (h, c) : μΔ ⇝ N, with η the ge
 
 with projections src : Q → B and π : Q → μΔ. An object of Q is (b, m, γ : b → h m).
 
-**Lemma 2.1 (the comma is a model) [proved here, sketch; needs (PW) of Theorem L, 2026-12-22].** Q carries a model of Δ for which src and π are strong (indeed strict) model morphisms.
+**Lemma 2.1 (the comma is a model) [proved here, sketch; needs (PW) of Theorem L, 2026-12-22, repaired the same day (S82 D2)].** Q carries a model of Δ for which src and π are strong (indeed strict) model morphisms.
 
 *Construction.* For w : S_w(X) → T_w(X), define w_Q on S_w(Q) by its three components in
 
@@ -64,7 +64,7 @@ Composition of T_w-shaped arrows is T_w applied to the composition map of the la
 
 ## 3. Theorem L (lax recursion)
 
-**Theorem L [proved here, sketch; side condition (PW) added 2026-12-22].** Let Δ be positive with any marking, all comparisons lax, and satisfying (PW): every operation whose source mentions X is `inv`, or has a `grpd` carrier, or has a right-strong source (X, X-free, ×, F ⊗ X, limits, colimits) and a right-strong target (X, ⊤, limits). Lemma 2.1's pointwise model on the lax cotensor does not exist without (PW) (`reviews/init-lax-level-second-reading-2026-12-22.md`). For every model N, rec_N : μΔ → N (INIT-J1) is an initial object of Hom_lax(μΔ, N): for each marked-lax (h, c) the ω-category Hom_lax(rec_N, (h, c)) is contractible. Dually, with all comparisons oplax, rec_N is terminal.
+**Theorem L [proved here, sketch; side condition (PW) added 2026-12-22].** Let Δ be positive with any marking, all comparisons lax, and satisfying (PW): every operation whose source mentions X has a right-strong source (X, X-free, ×, F ⊗ X, pseudo limits, colimits) and a right-strong target (X, ⊤, pseudo limits), or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects), or has only `grpd_1` sorts, or is an entry that `grpd_k` or `trunc n` on a sort unfolds to (spec §9.3; repaired 2026-12-22, `reviews/spec-collapse-audit-2026-12-22.md` §2). The earlier escape "is `inv`" without the right-strong condition is false: an `inv` cell out of X/K (maps W ⊗ K → X) need not be natural along the squares a pointwise model needs (counterexample with K = BN in the audit, D2). Lemma 2.1's pointwise model on the lax cotensor does not exist without (PW) (`reviews/init-lax-level-second-reading-2026-12-22.md`). For every model N, rec_N : μΔ → N (INIT-J1) is an initial object of Hom_lax(μΔ, N): for each marked-lax (h, c) the ω-category Hom_lax(rec_N, (h, c)) is contractible. Dually, with all comparisons oplax, rec_N is terminal.
 
 *Proof.* A cell rec_N ⇒ h in Hom_lax is a cell θ : rec_N ⇒ h with the modification condition. Cells between maps into B are maps into the lax cotensor, so θ is a map μΔ → [⟦D¹⟧, B] with source rec_N and target h, i.e. a map s : μΔ → Q with π ∘ s = 1 and src ∘ s = rec_N. Unwinding the model structure of Lemma 2.1, the modification condition for θ says exactly that s commutes with every w up to an invertible cell, i.e. that **s is a strong model morphism** μΔ → Q. So
 

@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- Shapes: finite ordered unital Steiner bases with their degree
 -- conditions, closed under the Gray tensor (ledger E16, increment 1;
--- notes/gray-tensor-agda.md).
+-- notes/archive/gray-tensor-agda.md).
 --
 -- A shape is a finite basis B (CaTTExp.Strict.FreeADC) with
 --   * `Hyp B` (CaTTExp.Strict.Generation: ∂∂ = 0, degrees, the order

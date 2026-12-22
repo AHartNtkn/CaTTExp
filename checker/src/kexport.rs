@@ -455,9 +455,20 @@ impl KExport {
             Brep::Lim(c, th) => {
                 let es = ck.st.ctxs.get(c).clone();
                 let mut theta = String::from("P.ε");
+                // a pseudo limit (S77(d)): inv on arrows only, over a
+                // diagram of dimension ≤ 1 (CaTTExp.Binder.BrepPseudo)
+                let marked = es.iter().any(|e| !e.marks.is_empty());
                 for e in &es {
                     if !e.marks.is_empty() {
-                        return Err("a pseudo limit (marked diagram entry; Agda's BREP diagrams are unmarked)".into());
+                        let m = &e.marks;
+                        let only_inv = m.inv && !m.ps && m.grpd.is_none() && m.trunc.is_none() && m.linv.is_none();
+                        let arrow = matches!(ck.st.tyv(e.ty), Ty::Arr(a, _, _) if a == ck.st.star);
+                        if !only_inv || !arrow {
+                            return Err("a pseudo limit marked other than inv on an arrow".into());
+                        }
+                    }
+                    if marked && !matches!(ck.st.tyv(e.ty), Ty::Star) && !matches!(ck.st.tyv(e.ty), Ty::Arr(a, _, _) if a == ck.st.star) {
+                        return Err("a pseudo limit over a diagram of dimension ≥ 2 (BrepPseudo is at dimension ≤ 1)".into());
                     }
                     // Agda's limit cones (LimHeadsExamples.coneShape) cover
                     // globular bases only; a cell with a composite boundary
@@ -613,6 +624,45 @@ impl KExport {
         format!("(bnd (kb (brep {kind} {theta})) {y} {tel} {args})")
     }
 
+    /// The marked entries of a limit's diagram (a pseudo limit, S77(d)),
+    /// or None for a lax limit or an initial model.
+    fn pseudo_ms(ck: &Checker, b: BrepId) -> Option<Vec<usize>> {
+        match ck.st.breps.get(b) {
+            Brep::Lim(c, _) => {
+                let ms: Vec<usize> = ck.st.ctxs.get(*c).iter().enumerate().filter(|(_, e)| e.marks.inv).map(|(j, _)| j).collect();
+                if ms.is_empty() { None } else { Some(ms) }
+            }
+            _ => None,
+        }
+    }
+
+    /// A BREP occurrence over b's diagram: CaTTExp.Kernel's kb, or kp
+    /// at a pseudo limit.
+    fn bndb(ck: &Checker, b: BrepId, kind: &str, theta: &str, y: u32, tel: &str, args: &str) -> String {
+        match Self::pseudo_ms(ck, b) {
+            None => Self::bnd(kind, theta, y, tel, args),
+            Some(ms) => {
+                let l: Vec<String> = ms.iter().map(|j| j.to_string()).chain(std::iter::once("[]".to_string())).collect();
+                format!("(bnd (kp ({}) (brep {kind} {theta})) {y} {tel} {args})", l.join(" ∷ "))
+            }
+        }
+    }
+
+    /// Λ's components at a pseudo limit: the unmarked ones (telescope
+    /// tags) and the marked ones (arguments, BrepPseudo).
+    fn split_comps(ck: &Checker, b: BrepId, c: &[TmId]) -> (Vec<TmId>, Vec<TmId>) {
+        match Self::pseudo_ms(ck, b) {
+            None => (c.to_vec(), vec![]),
+            Some(ms) => {
+                let (mut u, mut m) = (vec![], vec![]);
+                for (j, &x) in c.iter().enumerate() {
+                    if ms.contains(&j) { m.push(x) } else { u.push(x) }
+                }
+                (u, m)
+            }
+        }
+    }
+
     /// A term, as a shared top-level node when it is not a variable.
     pub fn tm(&mut self, ck: &mut Checker, cx: &Cx, t: TmId, sh: u32, loc: u32) -> R<String> {
         if matches!(ck.st.tmd(t), Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(..)) {
@@ -678,17 +728,27 @@ impl KExport {
             }
             Tm::Obj(b) => {
                 let (theta, tel, _) = self.brep_tel(ck, cx, b, sh, loc)?;
-                Ok(Self::bnd("kAll", &theta, 0, &tel, "⟨⟩"))
+                Ok(Self::bndb(ck, b, "kAll", &theta, 0, &tel, "⟨⟩"))
             }
             Tm::Pi(b, m, g) => {
                 let (theta, tel, _) = self.brep_tel(ck, cx, b, sh, loc)?;
                 let s = self.sub(ck, cx, &m, sh, loc)?;
-                Ok(Self::bnd("kLeg", &theta, g, &tel, &s))
+                Ok(Self::bndb(ck, b, "kLeg", &theta, g, &tel, &s))
             }
             Tm::Lam(b, w, c) => {
-                let tel = self.body_tel(ck, cx, b, w, &c, false, sh, loc)?;
+                // DESC₀'s comparison E_j → glue ×_S A_j into the pseudo
+                // pullback is inv by DESC₀; the Agda kernel has no clause
+                // for it (ledger S77(d))
+                if let Some(Tm::MM(Mm::Gin(j), args)) = c.first().map(|x| ck.st.tmd(*x).clone()) {
+                    if ck.desc_comparison(&args, j as usize).ok() == Some(t) {
+                        return Err("DESC₀'s comparison into the pseudo pullback (inv by DESC₀: no Agda mark clause, S77(d))".into());
+                    }
+                }
+                let (u, m) = Self::split_comps(ck, b, &c);
+                let tel = self.body_tel(ck, cx, b, w, &u, false, sh, loc)?;
                 let theta = self.brep_tel(ck, cx, b, sh, loc)?.0;
-                Ok(Self::bnd("kLam", &theta, 0, &tel, "⟨⟩"))
+                let s = self.sub(ck, cx, &m, sh, loc)?;
+                Ok(Self::bndb(ck, b, "kLam", &theta, 0, &tel, &s))
             }
             Tm::LamC(b, w, c) => {
                 if !matches!(ck.st.breps.get(b), Brep::Mu(_)) {
@@ -697,6 +757,9 @@ impl KExport {
                     let (theta, _, _) = self.brep_tel(ck, cx, b, sh, loc)?;
                     if theta == "pt" {
                         return Err("Λ on cells over a one-object limit".into());
+                    }
+                    if Self::pseudo_ms(ck, b).is_some() {
+                        return Err("Λ on cells over a pseudo limit (BrepPseudo gives maps only)".into());
                     }
                     let tel = self.body_tel(ck, cx, b, w, &c, false, sh, loc)?;
                     return Ok(Self::bnd("kLamC", &theta, 0, &tel, "⟨⟩"));
@@ -712,8 +775,10 @@ impl KExport {
                     if !m.is_empty() {
                         return Err("β over a limit with a model argument".into());
                     }
-                    let tel = self.body_tel(ck, cx, b, w, &c, false, sh, loc)?;
-                    return Ok(Self::bnd(if inv { "kBetaI" } else { "kBeta" }, &theta, g, &tel, "⟨⟩"));
+                    let (u, mk) = Self::split_comps(ck, b, &c);
+                    let tel = self.body_tel(ck, cx, b, w, &u, false, sh, loc)?;
+                    let s = self.sub(ck, cx, &mk, sh, loc)?;
+                    return Ok(Self::bndb(ck, b, if inv { "kBetaI" } else { "kBeta" }, &theta, g, &tel, &s));
                 }
                 let body: Vec<TmId> = if matches!(ck.st.breps.get(b), Brep::Mu(_)) { c.clone() } else { vec![c[g as usize]] };
                 let tel = self.body_tel(ck, cx, b, w, &body, false, sh, loc)?;
@@ -727,6 +792,20 @@ impl KExport {
                 let (theta, _, _) = self.brep_tel(ck, cx, b, sh, loc)?;
                 if theta == "pt" {
                     return Err("β on cells over a one-object limit".into());
+                }
+                // S74(a′): at an arrow entry the native rule is K21's
+                // 4-cell; its Agda half (BetaCellLim at arrows) is owned by
+                // the integrated-kernel thread and not yet there
+                if let Brep::Lim(ctx, _) = ck.st.breps.get(b).clone() {
+                    let es = ck.st.ctxs.get(ctx).clone();
+                    if let Some(e) = es.get(g as usize) {
+                        if matches!(ck.st.tyd(e.ty), Ty::Arr(..)) {
+                            return Err("β on cells at an arrow entry (S74(a′), K21: Agda half pending)".into());
+                        }
+                    }
+                }
+                if Self::pseudo_ms(ck, b).is_some() {
+                    return Err("β on cells over a pseudo limit (BrepPseudo gives maps only)".into());
                 }
                 let tel = self.body_tel(ck, cx, b, w, &c, false, sh, loc)?;
                 Ok(Self::bnd(if inv { "kBetaCI" } else { "kBetaC" }, &theta, g, &tel, "⟨⟩"))
@@ -756,12 +835,15 @@ impl KExport {
                 let wt = self.tag(ck, cx, star, w, Self::deeper(sh, loc)?, 0)?;
                 let ft = self.tag(ck, cx, fty, f, Self::deeper(sh, loc)?, 0)?;
                 let tel = format!("({tθ} ▸ {wt} ▸ {ft})");
-                Ok(Self::bnd(if inv { "kEtaI" } else { "kEta" }, &theta, 0, &tel, "⟨⟩"))
+                Ok(Self::bndb(ck, b, if inv { "kEtaI" } else { "kEta" }, &theta, 0, &tel, "⟨⟩"))
             }
             Tm::Cone(b, inv, sg, ta, h, cells) => {
                 // the cone rule at a limit source: Agda builds the source
                 // action (Brep `actTm`, seam K-I17)
                 let (theta, tel, _) = self.brep_tel(ck, cx, b, sh, loc)?;
+                if Self::pseudo_ms(ck, b).is_some() {
+                    return Err("the cone rule at a pseudo limit".into());
+                }
                 let mut args = sg.clone();
                 args.extend(ta.iter().copied());
                 args.push(h);

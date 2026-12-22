@@ -1,0 +1,67 @@
+-- R5. Independent raw template checks, including one expected type mismatch.
+-- These are ordinary coherence declarations. No surface conversion or axioms.
+coh id   (x : *) : x -> x
+coh comp (x y : *) (f : x -> y) (z : *) (g : y -> z) : x -> z
+coh comp3 (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w) : x -> w
+
+-- associators and unitors (coherence case: invertible)
+coh assoc  (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+  : comp(comp(f, g), h) -> comp(f, comp(g, h))
+coh assoc' (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+  : comp(f, comp(g, h)) -> comp(comp(f, g), h)
+coh lu  (x y : *) (f : x -> y) : comp(id(x), f) -> f
+coh lu' (x y : *) (f : x -> y) : f -> comp(id(x), f)
+coh ru  (x y : *) (f : x -> y) : comp(f, id(y)) -> f
+coh ru' (x y : *) (f : x -> y) : f -> comp(f, id(y))
+
+-- 2-cells: identity, vertical composites, whiskerings
+coh id2   (x y : *) (f : x -> y) : f -> f
+coh vcomp (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) : f -> h
+coh vcomp3 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) : f -> k
+coh whiskL (x y : *) (f : x -> y) (z : *) (g h : y -> z) (a : g -> h) : comp(f, g) -> comp(f, h)
+coh whiskR (x y : *) (f g : x -> y) (a : f -> g) (z : *) (h : y -> z) : comp(f, h) -> comp(g, h)
+
+let top := Lim{ | }
+let M := Mu{ (X : *) (a : top -> X) (s : X -> X)^inv (r : s -> s)^inv }
+let z : top -> M := Lam(M; top; a)
+let T (x : top -> M) := comp(x, rec(M; M, x, id(M), id2(id(M))))
+let F0 := Full{ M ; x => id2(T(x)) ; ^inv }
+let F1 := Full{ M ; x => vcomp(id2(T(x)), id2(T(x))) ; ^inv }
+check "tag" : F0 -> M := iota(F0)
+
+let f0 := uni(F0; z)
+let m0 := comp(f0, iota(F0))
+let delta0 : z -> z
+  := vcomp(vcomp(inv_l(eps(F0; z)), inv_l(eps(F0; m0))),
+           vcomp(whiskR(etaf(F0; f0), iota(F0)), eps(F0; z)))
+
+let f1 := uni(F1; z)
+let m1 := comp(f1, iota(F1))
+let delta1 : z -> z
+  := vcomp(vcomp(inv_l(eps(F1; z)), inv_l(eps(F1; m1))),
+           vcomp(whiskR(etaf(F1; f1), iota(F1)), eps(F1; z)))
+
+-- The replacement for the selected generator, uniformly in W and f.
+let A {S : M -> M}^inv (R : S -> S)^inv : id(M) -> id(M)
+  := vcomp(inv_l(inv_rho(S)), vcomp(whiskR(R, inv_r(S)), inv_rho(S)))
+let turn {W : *} {S : M -> M}^inv (R : S -> S)^inv (h : W -> M) : h -> h
+  := vcomp(inv_l(ru(h)), vcomp(whiskL(h, A(R)), ru(h)))
+let twist {W : *} {S : M -> M}^inv (R : S -> S)^inv (f : W -> F0)
+  : uni(F0; comp(f, iota(F0))) -> f
+  := vcomp(uni(F0; turn(R, comp(f, iota(F0)))), etaf(F0; f))
+-- kcheck marks eps and etaf but lacks R5’s lift-of-inv clause for uni.
+check "input to the lift is marked" (W : *) (S : M -> M)^inv (R : S -> S)^inv (f : W -> F0)
+  : comp(f, iota(F0)) -> comp(f, iota(F0)) := inv_l(turn(R, comp(f, iota(F0))))
+
+let U {L : *} (p q : top -> L) := Lim{ (a b : *) (u v : a -> b) | top, L, p, q }
+let pair {L : *} {z : top -> L} (d : z -> z) : top -> U(z, z)
+  := Lam(U(z, z); top; id(top), comp(id(top), z), id2(comp(id(top), z)), whiskL(id(top), d))
+let p0 := pair(delta0)
+let p1 := pair(delta1)
+let V := U(p0, p1)
+check "the target is raw"
+  : V -> U(z, z) := pi(V; b)
+check "diagonal before conversion"
+  : top -> U(p0, p0) := pair(id2(p0))
+fail "diagonal needs conversion"
+  : top -> V := pair(id2(p0))

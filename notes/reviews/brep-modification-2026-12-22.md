@@ -73,7 +73,7 @@ Each factor in the nest has exactly one cell of its own top degree, and this cel
 - the table formulas and the nest for k ≤ 10 in the lax case; the search finds this nest and no other;
 - in both lax directions and k ≤ 8: one orientation below the top; both faces of M_h decompose completely into pastings; every whisker around C_h and around C′_h, in every decomposition, has a cell of M on top.
 
-The earlier finding that the whole hom is not loop-free from k = 2 (`brep-transport-2026-12-22.md` §5) stands. Each face is a pasting, but cells from different faces form loops.
+The earlier finding that the whole hom is not loop-free from k = 2 (`archive/reviews/brep-transport-2026-12-22.md` §5) stands. Each face is a pasting, but cells from different faces form loops.
 
 ## 3. The contraction
 

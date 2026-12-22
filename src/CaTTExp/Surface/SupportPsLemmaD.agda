@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- Step 4 of Prop. 5.2, second piece (S19, notes/conjectures/
--- support-pasting.md): Lemma D. Plain CaTT over ∅.
+-- notes/archive/conjectures/support-pasting.md): Lemma D. Plain CaTT over ∅.
 --
 -- Let Γ ⊢ps x ∶ A, n = len Γ and Γ′ = Γ, y : A, f : x → y (the pse
 -- step, y = n, f = n + 1). Then no typed term of Γ′ has both x and y

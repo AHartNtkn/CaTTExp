@@ -43,7 +43,7 @@
 --    nontrivial Γ (step 4 of Prop. 5.2, on paper). In general
 --    contexts completeness fails for this ≈ (f;g vs g;f on two loops);
 --    the broader question is asked in
---    (outbox prompt notes/conjectures/outbox/coherence-insertion-algorithm.md).
+--    (outbox prompt notes/conjectures/answered/coherence-insertion-algorithm-2026-12-14.md).
 --  * Operation-case heads: unit-head does not apply to them. Their top
 --    chain is the sum of the images of the top variables, in general
 --    nonzero; the filter `cohCase` drops such candidates.

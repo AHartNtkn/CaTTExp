@@ -139,12 +139,13 @@ module _ {Γ a w s t x} (da : Γ ⊢tm var a ∶ ⋆)
   NF : Tm
   NF = vcomp A s Bs t κs (vcomp A Bs Bt t (eg Γ a [] w s t x [] w Ps Pt) κt)
 
-  private
-    dκs : Γ ⊢tm κs ∶ arr A s Bs
-    dκs = total ds dBs psB
-    dκt : Γ ⊢tm κt ∶ arr A Bt t
-    dκt = total dBt dt ptB
+  -- The two outer fillers, typed.
+  dκs : Γ ⊢tm κs ∶ arr A s Bs
+  dκs = total ds dBs psB
+  dκt : Γ ⊢tm κt ∶ arr A Bt t
+  dκt = total dBt dt ptB
 
+  private
     K₁ K₂ : Tm
     K₁ = K₁D [ θ ]tm
     K₂ = K₂D [ θ ]tm

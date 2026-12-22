@@ -31,18 +31,27 @@ def tdim(A):
 def id_memo(f):
     """Memoize f on the identities of its arguments (checked on a hit):
     hashing a term walks its shared subterms as a tree, which is exponential
-    for the deeply shared terms the oracle builds. Bounded by clearing."""
+    for the deeply shared terms the oracle builds. Clear the cache only
+    between outer calls so a large DAG is traversed with sharing intact."""
     memo = {}
+    depth = 0
+
     def g(*args):
+        nonlocal depth
         key = tuple(map(id, args))
         hit = memo.get(key)
         if hit is not None and all(a is b for a, b in zip(hit[0], args)):
             return hit[1]
-        r = f(*args)
-        if len(memo) > 100000:
+        if depth == 0 and len(memo) > 100000:
             memo.clear()
-        memo[key] = (args, r)
-        return r
+        depth += 1
+        try:
+            r = f(*args)
+            memo[key] = (args, r)
+            return r
+        finally:
+            depth -= 1
+
     g.cache_clear = memo.clear
     g.__wrapped__ = f
     return g

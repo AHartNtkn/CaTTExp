@@ -30,6 +30,10 @@ equality and complete constant-validity decisions. These are theorem premises.
 
 ## Parity export
 
+`checker/cross-check-rocq.sh` runs everything in this section on the current
+vignettes: it exports the claims, translates them and checks them in Rocq. The
+single steps follow.
+
 Produce `checker/agda/KcheckCross.agda` with the `kcheck --agda` command in
 `checker/cross-check.sh`. From the repository root, translate the exported
 claims and check them in Rocq:

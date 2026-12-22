@@ -37,7 +37,7 @@ The design of the kernel with formers is [rocq-kernel-design.md](rocq-kernel-des
 | R6 | Evidence, schemes; the DESC symbols | "Settle the kernel mark judgment" | R1 | semantic towers and descent checks can start now |
 | R7 | Object marks as data; truncation by its witness | "Derive groupoid marks from the core" | R5 | |
 | R8 | Chapter 8: multimap types, planar substitution, (SLOT-coh), gap marks | "Settle chapter 8's multimap judgment" | R1 | |
-| R9 | Shared-term checker on the new syntax; certificates from `kcheck`; the cross-check | "Build one integrated Agda kernel", with "Build a runnable kernel checker and dogfood proofs" for the export | R1, then each part | |
+| R9 | Shared-term checker on the new syntax; certificates from `kcheck`; the cross-check (`checker/cross-check-rocq.sh` already replays coherences, marks and (DES)) | "Build one integrated Agda kernel", with "Build a runnable kernel checker and dogfood proofs" for the export | R1, then each part | |
 | R10 | Lemma F in dimension 3 and above (`mark-schemes.md` §9.6) | ROCQ | R4, R6 | |
 | R11 | Choice of declarations in the elaborator, and whether closing commutes with substitution | "Build comparison cells for closed binders" | R0 | |
 

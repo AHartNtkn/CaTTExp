@@ -43,7 +43,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | (op), (coh) | coh[σ], operation case | another term with image τ_Δ | (K): equal image, so joined by a coherence |
 | (mark), (COH), (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), (LIFT-inv) | none | | (P) |
 | (G-abs) | abs(t), β_t, and the lifts one level up | a second section over G with the same restriction | (F): joined by (LIFT) at the next level |
-| (INV-pt); (GLB), (GRPD-intro-rel) | marks only; (GLB) restricts the parameters of other premises | – | (P) |
+| (FULL-mark) at maps, which gives (INV-pt); (GLB), (GRPD-intro-rel) | marks only; (GLB) restricts the parameters of other premises | – | (P) |
 | (DES), (DES-inv) | t⁻ˡ, λ_t, t⁻ʳ, ρ_t | t⁻ˡ and t⁻ʳ; the coherence inverse of a coherence; the lift of an inverse | (B). No cell t⁻ˡ ⇒ t⁻ʳ is given, and none may be: it is derived |
 | Evidence `inv`, `can`, `clock`, `rel`, `conj`, `dinv`, `dλ`, `dρ` | none beyond (DES) heads | the components s, s′ of `inv(t; …)` and the heads t⁻ˡ, t⁻ʳ | (B): two pieces of inverse data for one t |
 | `grpd_k`, `linv_p` data | s_C with ε_C; s_d with ε_d | two data for one object, for example from two clauses | (F), as maps into Sub |

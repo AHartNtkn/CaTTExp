@@ -216,7 +216,7 @@ So the scalar case cannot be excluded by restricting the relation while the surf
 
 ### 7.3 Way E: elaboration, with no global conversion
 
-This is the surface Anthony chose on 2026-12-14 (Q0.3, "automatic insertion, no definitional strictness", `surface-decisions.md` §11; `surface-conservativity.md` §0), and its producers are built (`surface-producers.md`). A term is accepted when, at each type mismatch, the fixed filler inserts a kernel cell:
+*Corrected 2026-12-22.* The first version of this section said that Anthony chose this surface on 2026-12-14 (Q0.3). That was wrong: Q0.3 is open, the remark was conditional and was made over uniform L (quotes in `spec/00-principles.md` Q0.3), and the comparison is redone on evidence in §9. What follows describes Way E as built (`surface-producers.md`). A term is accepted when, at each type mismatch, the fixed filler inserts a kernel cell:
 1. the identity;
 2. one coherence head over T₁'s generalisation, which gives each occurrence its own variable;
 3. RC;
@@ -284,9 +284,9 @@ What does not exist is the T_≈ reading, in which ≈-equal terms are *the same
 | Scalars α : 1_f ⇛ 1_f | excluded from contexts | allowed; holes among them are reported, and the user writes the cell |
 | ≈-equal terms | identical | joined by an inserted cell |
 | Proof obligation | conservativity in restricted contexts (HSS route, unwritten) | (I2) stability, from Lemma CR (verified); it needs the producer repairs (a) and (b) above, since 15 corpus sites show it failing at term level; (I3) measured: 0 refusals at typed holes |
-| Status | not built | adopted (Q0.3) and built (`surface-producers.md`) |
+| Status | not built | built (`surface-producers.md`); not adopted (Q0.3 is open) |
 
-**The evidence decides for E.** It keeps everything X keeps and adds every unit. Its one cost, the report at scalar holes, is where the kernel genuinely has more than one answer. The semistrict reading T_≈ stays an open research question through (GC\*) (outbox r6), and no surface feature depends on it.
+**Between X and E (corrected 2026-12-22).** E beats X: it keeps everything X keeps and adds every unit. The earlier sentence here also leaned on E being "adopted", and that is withdrawn. X is not the alternative that matters, either. Over two-tier L the live alternative to E is strictness that is **always on** (§9), and Way X was a restriction of it that nobody needs.
 
 ## 8. The r6 response, and what survives §7 (2026-12-22)
 
@@ -305,7 +305,7 @@ So the counterexamples bound the general Q1 and do not touch 𝒦. §4B's class,
 - *§6.1 and follow-up §4.3* agree with what this note already records: (GC) is false, and ≈ᵣ does not exclude the scalar case (Proposition 7.1, with the same simultaneous substitution).
 - *Follow-up §4.1–4.2* (the union proof, and stabilisation around loops) agree with Lemmas U and CR, which PR 1836 brute-forced.
 - *The ≈ᵣ route* is superseded by §7, so these parts are confirmation, not new obligations.
-- *Q2 (T_≈ for 𝒦)* stays open, and it is now a research question only. No surface feature depends on it (§7.4).
+- *Q2 (T_≈ for 𝒦)* stays open, and it is **the main question of this line** (corrected 2026-12-22). It decides whether strictness that is always on is sound in the elaboration sense, and that is a live option (§9). The earlier "research question only" is withdrawn.
 
 **Does the pure result help Way E? Yes, for (I2).** Follow-up §1 claims that e : HD → UV_∞D is a weak equivalence for **every** finite pure computad D. It is conditional on the AU inputs, and on WD for D₀.
 - §3.1 then makes decorated comparisons contractible and stable under substitution.
@@ -320,6 +320,66 @@ So the plan for (I2) is:
 2. elsewhere, use follow-up §§1, 3.1 and 5.3 at the generic computad of the hole. This is conditional on the weak-equivalence claim, which has had no independent check yet.
 
 §5.2, the target W for transported shape comparisons, is not needed for Way E, since the elaborator inserts no index changes. It matters only for Q2.
+
+## 9. Q0.3 over two-tier L: strictness always on, or insertion (2026-12-22)
+
+**The record.** Q0.3 is open. Quotes and context are in `spec/00-principles.md` Q0.3.
+- Anthony's 2026-12-14 remark on insertion was conditional ("if that can be done everywhere"). It was made over uniform L, where proper semistrictness had been disproved, "which is why this question even came up".
+- On opt-in (2026-12-22): "Yes, if it is opt-in, that is bad. That completely undermines the point." Opt-in existed only because of uniform L.
+
+So the two live options are these.
+- **(S) Strictness always on.** The surface types terms up to the full ≈: A, U, D₀ and clause (ii). By §7.1, any conversion surface is conversion along the full ≈, in every context, with no restriction on contexts. Strict interchange is excluded, since it is refuted over two-tier L (`surface-conservativity.md` Prop. 4.6).
+- **(E) Insertion.** No conversion. The elaborator inserts kernel cells at mismatches.
+
+**One theorem decides both.** Under S62 both options hand the kernel kernel terms.
+- Under (S), every conversion used must be elaborated to a kernel cell.
+- Under (E), "insertion works everywhere", which is Anthony's condition, means that every ≈-gap has a kernel cell that the inserter finds.
+- In both cases the existence half is exactly **conservativity of T_≈ over the two-tier kernel 𝒦, in every finite context and degree**. That is r6 Q2, in the elaboration sense.
+- The finding half is computable once existence is known, by complete proof enumeration (the coherence-insertion answer, Q1). The fast local filler (§7.3) is a heuristic in front of it.
+
+So the options differ only in what the user writes and sees:
+- (S) lets α ; β stand where (α ▹ 1_f) ; (1_f ◃ β) is expected.
+- (E) makes the user write a hole there, or the cell.
+
+If Q2 holds, both always succeed. If Q2 fails at some context, (S) accepts a surface derivation that cannot be elaborated, and (E) reports the hole.
+
+**Worked examples, over two-tier L.**
+
+| | (S) always on | (E) insertion, current filler | (E) with complete search |
+|---|---|---|---|
+| Monad unit law: (η ▹ t) ; μ against 1_t | sources t and 1_x ; t are the same type | filled (vignette 32) | filled |
+| Rewrite next to μ: whiskR(a ; b, t) ; μ | the same term as its distributed form | refused until repair (c) (vignettes 33, 34) | filled: the cell exists by the pure result |
+| Scalars over (X, C, f, α, β : 1_f ⇛ 1_f): A ; B against α ; β | the same type, A ; B ≈ α ; β | refused (vignette 32) | filled: the cell exists (unitor naturality), and either choice will do |
+| The braiding α ; β against β ; α | not ≈-related (no interchange), so a cell must be written | refused | the interchanger composite ℓ, one of several non-joined choices |
+| Kernel heads and binders (BREP's β, FULL, DESC) | needs Q2 | holes filled where the generalisation is pasting | needs Q2 for completeness |
+
+**Where Q2 stands, and its exact remaining step.**
+- *The pure part is known.* Inhabitation conservativity holds in every finite context:
+  - wide A,U by the AU answer (`wide-au-surface.md`, verified at construction level);
+  - D₀ by WD (construction level);
+  - clause (ii) included in V_∞.
+- *The r6 follow-up* (§8; conditional, check in progress) upgrades the pure part to a weak equivalence HD → UV_∞D. That gives decorated comparisons, stable under substitution, and step (A) for head actions (follow-up §3.3).
+- *What is left (follow-up §5.3), call it (MIX):* where a computed change of a binder's shape (P, Tr_n, Desc^μ, a body at a model) and a word conversion both compare the same readouts, their two paths must be homotopic relative to the ends. §5.3 closes this when both paths come from one generic pure computad G such that HG → U𝔉(G) is a weak equivalence and 𝔉(G) has discrete cores at the tested boundaries.
+
+**Attempt at (MIX), generator by generator [argued, unchecked].** Every computed shape of 𝒦 is defined one generator of the index at a time, over a disk:
+- P's recursion over Θ commutes with substitution (analysis §7.2), and its value at a generator of dimension k is a term over the cone shape J_n(k). J_n(k) is homwise strong Steiner (`r222-full-kernel.md` §3.5, step 1, every finite Θ with compound faces included).
+- Tr_n iterates the cone's cylinder, so its shapes are again of the form J_n(k).
+- Desc^μ's datum at a generator v of dimension d lives over D^d ⊗ D¹, with one boundary identification over ∂D^d ⊗ D¹ (PR 1671). These are Gray tensors of strong Steiner complexes, hence strong Steiner.
+
+For such G:
+- HG → U𝔉(G) is a weak equivalence. This is ELid on homwise strong Steiner contexts, Theorem HSS (§4).
+- 𝔉(G) has discrete cores, since the only invertible cells of a free strict ω-category on a loop-free Steiner complex are identities.
+
+So the hypothesis of §5.3 holds at each generator's shape. The whole shape is then a gluing by substitution, and §3.1 pushes decorations along substitutions. *Two gaps remain:*
+- **(MIX-glue).** The pushes at two generators sharing a face must agree on that face. They do if the decorations on faces are chosen first and the higher ones relative to them, by the relative version (4) of follow-up §3.1. This is to be written out.
+- **(MIX-body).** A body of Λ (BREP) or of FULL, evaluated at two presentations of the computed output telescope. The telescope is again glued from the J_n(k), but the body is an arbitrary term over Γ, Δ, so its generic computad is Γ, Δ itself, which need not be homotopical. Here the route must be step (A) (follow-up §3.3): abstract the body as a head with an action, not as a pure term.
+
+**Plan.** Q2 has priority over the insertion proofs.
+1. Write (MIX-glue).
+2. Attempt (MIX-body) through follow-up §3.3.
+3. If (MIX-body) does not clearly progress, write r7: one general prompt for conservativity of T_≈ over the whole two-tier kernel, reduced to (MIX-body) and stated generally for binders with template result types.
+
+(I2) and repairs (c)/(d) continue in parallel, since they bear on (E)'s "everywhere".
 
 ## 6. What is left
 

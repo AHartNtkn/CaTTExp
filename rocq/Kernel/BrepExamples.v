@@ -1,6 +1,7 @@
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Syntax TypingWith GrayMarks DesHeads DesInterfaces
   Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Brep.
+From CaTTExp Require Kernel.Multimap Kernel.Names Kernel.BrepDerived.
 Import ListNotations.
 
 (* BREP at a sort beside (DES), in a kernel of their names alone. These are
@@ -32,7 +33,7 @@ Definition rules (k : name) (ix : Data name) : option (rule name) :=
   | _, _ => None
   end.
 
-Definition kit : formers name := {| rule_of := rules; hook := None |}.
+Definition kit : formers name := {| rule_of := rules; hook := None; evidence := no_evidence |}.
 Definition here ms (G : Ctx name) := top names ms (len G).
 
 Definition infer ms G t := infer_kernel names kit 40 (here ms G) G t.
@@ -172,3 +173,117 @@ Example op_beta_typed :
        (comp (all1 [(1, inv)]) (all1 [(1, inv)]) (op_d [(1, inv)]) (var 0) (leg e1 [(1, inv)] 0 0 (subs [var 0; var 1])))
        (comp (all1 [(1, inv)]) (var 0) (leg e1 [(1, inv)] 0 0 (subs [var 0; var 1])) (var 0) (var 1))) = true.
 Proof. vm_compute. reflexivity. Qed.
+
+(* (CELL) entries: a point b out of a parameter A and a loop on it *)
+Definition loop_sig := ctx [star; star; obs 0 1; arr (obs 0 1) (var 2) (var 2)].
+Example loop_formed : checks [] ga (all_ loop_sig [] 1 1 (subs [var 0])) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example loop_inv_formed : checks [] ga (all_ loop_sig [(3, inv)] 1 1 (subs [var 0])) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example loop_lam :
+  checks [] ga (lam 1 1 1 (lam_ix ga [] loop_sig [] (id_sub_n name 1) (var 0) (var 2)) (subs [var 0]))
+    (arr star (var 0) (all_ loop_sig [] 1 1 (subs [var 0]))) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* inv on an operation out of a fixed object is refused: its base part A → ⊤
+   is not inv (spec 09 §9.3, "What is excluded") *)
+Definition pt_sig := ctx [star; star; obs 0 1].
+Example inv_from_fixed_rejected : rejected [] ga (all_ pt_sig [(2, inv)] 1 1 (subs [var 0])) star.
+Proof. vm_compute. reflexivity. Qed.
+Example inv_from_fixed_reason : marks_ok 1 pt_sig [(2, inv)] = false /\ declaration 1 1 pt_sig [] = true.
+Proof. vm_compute. split; reflexivity. Qed.
+
+(* A cell into a fixed object needs a base part, which is not covered yet.
+   Parameters A, f, g : A → A, a sort X, and the cell f ⇒ g into A. *)
+Definition fixed_cell_sig := ctx [star; obs 0 0; obs 0 0; star; arr (obs 0 0) (var 1) (var 2)].
+Example cell_into_fixed_refused : declaration 3 3 fixed_cell_sig [] = false.
+Proof. vm_compute. reflexivity. Qed.
+Example cell_into_fixed_reason : declaration 3 3 (ctx [star; obs 0 0; obs 0 0; star]) [] = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* The same declarations in the kernel itself (Kernel/Names.v), decided with
+   the fuel computed from the term. *)
+Module InKernel.
+Import Kernel.Multimap Kernel.Names.
+Definition kctx (As : list (Ty kernel_name)) := fold_left (@extend kernel_name) As empty.
+Definition kobs x y : Ty kernel_name := arr star (var x) (var y).
+Definition knat := kctx [star; star; kobs 0 1; kobs 1 1].
+Definition kN a := forall_at brep knat [] 1 1 (Brep.subs (K:=kernel_name) [a]).
+Definition kzero a := former (brep (mk_brep b_lam 1 1 1))
+  (d_ctx (kctx [star]) [] (d_ctx knat [] (d_sub (id_sub_n kernel_name 1) (d_tm (var 0) (d_tm (var 2) d_nil)))))
+  (Brep.subs (K:=kernel_name) [a]).
+Definition kchecks G t A := infer_term (kernel_fuel G t) no_definitions [] G t = Some A.
+Example kernel_nat : kchecks (kctx [star]) (kN (var 0)) star.
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_zero : kchecks (kctx [star]) (kzero (var 0)) (arr star (var 0) (kN (var 0))).
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_zero_fuel : kernel_fuel (kctx [star]) (kzero (var 0)) = 2.
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_zero_typed : kernel_typed no_definitions [] (kctx [star]) (kzero (var 0)) (arr star (var 0) (kN (var 0))).
+Proof. apply (snd (kernel_typed_decided _ _ _ _ _)). vm_compute. reflexivity. Qed.
+
+(* μ(X, m : ⟪U, V⟫ → X): an operation out of the list former, a sort-free
+   source, so the declaration is in the present fragment *)
+Definition pair (u v : Tm kernel_name) := former (multimap (mm_list 0)) d_nil (Brep.subs (K:=kernel_name) [u; v]).
+Definition tensor_sig := kctx [star; star; star; arr star (pair (var 0) (var 1)) (var 2)].
+Definition kT u v := forall_at brep tensor_sig [] 2 2 (Brep.subs (K:=kernel_name) [u; v]).
+Definition kuv := kctx [star; star].
+Example kernel_tensor : kchecks kuv (kT (var 0) (var 1)) star.
+Proof. vm_compute. reflexivity. Qed.
+Definition kin := former (brep (mk_brep b_lam 2 2 2))
+  (d_ctx kuv [] (d_ctx tensor_sig [] (d_sub (id_sub_n kernel_name 2) (d_tm (pair (var 0) (var 1)) (d_tm (var 3) d_nil)))))
+  (id_sub_n kernel_name 2).
+Example kernel_tensor_in : kchecks kuv kin (arr star (pair (var 0) (var 1)) (kT (var 0) (var 1))).
+Proof. vm_compute. reflexivity. Qed.
+
+(* The generic model's constructor at a cell entry, as a derived term: the
+   loop l : b ⇒ b of μ(X, b : A → X, l : b ⇒ b) at the generic model is Λ on
+   cells of β_b ; l ; β_b⁻¹ between the generic b and itself. *)
+Definition ksubs := Brep.subs (K:=kernel_name).
+Definition kloop := kctx [star; star; arr star (var 0) (var 1); arr (arr star (var 0) (var 1)) (var 2) (var 2)].
+Definition kA := kctx [star].
+Definition op_ix ms := d_ctx kA [] (d_ctx kloop ms (d_sub (id_sub_n kernel_name 1) d_nil)).
+Definition kU ms := forall_at brep kloop ms 1 1 (id_sub_n kernel_name 1).
+Definition kb ms := former (brep (mk_brep b_op 1 1 2)) (op_ix ms) (id_sub_n kernel_name 1).
+Definition kleg ms := leg_at brep kloop ms 1 1 (model kA 1 (id_sub_n kernel_name 1) kloop).
+Definition kf0 ms := Brep.comp (var 0) (kU ms) (kb ms) (var 1) (kleg ms).
+Definition kbeta ms := former (brep (mk_brep b_op_beta 1 1 2)) (op_ix ms) (id_sub_n kernel_name 4).
+Definition kbeta_inv ms := apply_des primitive {| des_operation := left_inverse; des_dimension := 1 |}
+  (ksubs [var 0; var 1; kf0 ms; var 2; kbeta ms]).
+Definition kbody ms := composition 1 (ksubs [var 0; var 1]) (kf0 ms) (var 2)
+  (composition 1 (ksubs [var 0; var 1]) (kf0 ms) (var 2) (kbeta ms) (var 2) (var 3)) (kf0 ms) (kbeta_inv ms).
+Definition kloop_ctor ms := former (brep (mk_brep b_lam_cell 1 1 1))
+  (d_ctx kA [] (d_ctx kloop ms (d_sub (id_sub_n kernel_name 1)
+     (d_tm (var 0) (d_tm (kb ms) (d_tm (kb ms) (d_tm (kbody ms) d_nil)))))))
+  (id_sub_n kernel_name 1).
+Example kernel_loop_body : kchecks (instantiate kA 1 (id_sub_n kernel_name 1) kloop) (kbody [])
+  (arr (arr star (var 0) (var 1)) (kf0 []) (kf0 [])).
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_loop_ctor : kchecks kA (kloop_ctor []) (arr (arr star (var 0) (kU [])) (kb []) (kb [])).
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_loop_ctor_not_inv : jinv (judge_term no_definitions [] kA (kloop_ctor [])) = false.
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_loop_ctor_inv_typed : kchecks kA (kloop_ctor [(3, inv)])
+  (arr (arr star (var 0) (kU [(3, inv)])) (kb [(3, inv)]) (kb [(3, inv)])).
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_loop_ctor_inv : jinv (judge_term no_definitions [] kA (kloop_ctor [(3, inv)])) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_loop_ctor_derived ms :
+  BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) kloop ms 3 = Some (kloop_ctor ms).
+Proof. reflexivity. Qed.
+(* A loop between two different points a, b : A → X *)
+Definition kpath := kctx [star; star; arr star (var 0) (var 1); arr star (var 0) (var 1);
+  arr (arr star (var 0) (var 1)) (var 2) (var 3)].
+Example kernel_path_ctor : match BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) kpath [] 4 with
+  | Some t => kchecks kA t (arr (arr star (var 0) (forall_at brep kpath [] 1 1 (id_sub_n kernel_name 1)))
+      (former (brep (mk_brep b_op 1 1 2)) (BrepDerived.op_ix kA [] kpath [] (id_sub_n kernel_name 1)) (id_sub_n kernel_name 1))
+      (former (brep (mk_brep b_op 1 1 3)) (BrepDerived.op_ix kA [] kpath [] (id_sub_n kernel_name 1)) (id_sub_n kernel_name 1)))
+  | None => False end.
+Proof. vm_compute. reflexivity. Qed.
+(* A cell between operations out of a sort is not covered: None *)
+Definition ksort_cell := kctx [star; star; arr star (var 0) (var 1); arr star (var 1) (var 1);
+  arr star (var 1) (var 1); arr (arr star (var 1) (var 1)) (var 3) (var 4)].
+Example sort_source_cell_not_derived :
+  BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) ksort_cell [] 5 = None.
+Proof. vm_compute. reflexivity. Qed.
+End InKernel.

@@ -108,6 +108,8 @@ Here T is the homs-based term: points Core(Y), one arrow constructor over K, the
 
 > **Density is not needed here (2026-12-22, `reviews/k-core-monicity-2026-12-22.md` §3, sketch, unchecked).** Step 3 below can be replaced by a map into the bifibration [D¹, T] → T × T, tested at groupoid points. So t is monic given only the rule at k − 1 and closure at k, and the lifting rules of these terms up to k are equivalent to density for objects whose cells at levels ≥ k are invertible (§4 there).
 
+> **Independent check of the monicity proof (2026-12-22, `reviews/k-core-monicity-independent-check-2026-12-22.md`): correct at sketch level for every k ≥ 2, given ABS(k − 1), without density.** Precisions: (P1) Q(H_n) ≃ K is the interleaving lemma of `low-cores-higher-cuts.md` §1, whose condition "composites agree over T" holds because K → Hom_Y is monic. (P2) Step 2 of the monicity proof is R1; alternatively pull back to X_s × X_t by DESC first (R2) and skip it. (P3) γ's naturality cells are invertible because γ is invertible in [P, Y], also in the lax hom. (P4) In the converse direction, (D)^{k−1} is applied to the total hom family over Core(W)², whose high cells are invertible because the base is a groupoid; globes lift with fixed ends because v is monic. With this, Prop. 3 below holds without its density hypothesis.
+
 **Proposition 3 (monicity).** Assume the lifting rule for the (k − 1)-core, closure at k, and density for objects whose cells at levels ≥ k are invertible. Then t : T → Y is monic.
 
 *Proof.*

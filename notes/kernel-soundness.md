@@ -33,7 +33,7 @@ Against `kernel-summary.md`. "Owner" is the ledger thread that owns the row's op
 | 8 | BREP: form, leg, cone, intro, β, η, higher (C1)–(C4), mark (§6) | ∀Δ.Φ := Φ evaluated at the initial model μΔ, i.e. the limit over Mod(Δ) of Φ; for Φ = X it is μΔ | Φ = X: **[cited]** Adámek–Rosický, spec §9.3 Semantics. *(Corrected by the check: this covers existence of μΔ only.)* **β for an open body: [sketch, checked twice]** by Theorem R (§21); was open over L (review §§1, 3). General Φ and the higher clauses (C1)–(C4): **[open, to check]** | semantics: this thread. Syntax (S52(b…)): "Encode BREP at general diagrams" |
 | 9 | Instances of BREP: lim, colim, ⟦Γ⟧, ⊗, residuals (§6, §8) | lax limits, oriented colimits, free objects, Campion's Gray tensor and its closures | lim: Loubaton's lax completeness + B17 **[paper]**; colim: Theorem A′ **[paper]**; ⟦Γ⟧: free-objects-proofs §4.2; ⊗/\: Campion 2311.00205 **[paper]**. That BREP's reading of each *is* that object is spec §§6–8 at argument level | relative to row 14 for ⊗, I and the residuals (review §4); `couni` and the colimit heads: `limits-free-soundness.md` §12.2 |
 | 10 | FULL, SUB (§6, §6.9) | full sub-object on a property of points; wide sub-object by invertibility profile | **[argument]** Theorem M §10, in ∞Cat^coind; in any oriented category with enriched disk tensors, relative to (E_FULL)/(E_SUB) (existence of the representing objects), `marks-soundness.md` §10.6 | existence of (E_FULL)/(E_SUB) in models other than ∞Cat^coind: this thread |
-| 11 | INIT (derived from BREP, B.1) | initial models for limit-preserving accessible targets | **[cited]** Adámek–Rosický; Kerodon 9.4.9, 9.5.1–2; spec §9.3. **Correction (2026-12-22, §34.5):** this needs the source of every `inv`-marked operation to satisfy the target condition. Without that, Δ = (X, d : A → X inv, p : ⊤ → X) has no initial model, and the rule is unsound. The repair is going into the spec and checker (§4 check thread) | this thread (row DESC/INIT) |
+| 11 | INIT (derived from BREP, B.1) | initial models for limit-preserving accessible targets | **[cited]** Adámek–Rosický; Kerodon 9.4.9, 9.5.1–2; spec §9.3. **Correction (2026-12-22, §34.5):** this needs the source of every `inv`-marked operation to satisfy the target condition. Without that, Δ = (X, d : A → X inv, p : ⊤ → X) has no initial model, and the rule is unsound. Repaired in spec §9.3 and the native checker (PR 1483): the source of an `inv` operation satisfies the whole target condition, read over the target's base, and multimap entries are not marked `inv`. Row 11 is stated under this hypothesis | this thread (row DESC/INIT) |
 | 12 | DESC₀, DESC_{k+1} (cocartesian θ), DESC-univ, DESC-tr (on all maps); heads glue, gp, DESC_k fillers (§7) | gluing of GH cocartesian fibrations over oriented colimits | see §2 below | this thread |
 | 13 | CF-L's marked clause (ε^♮ inv) | the counit of the marked adjunction is invertible | **[argument]** Theorem M part 4 relative to row 12 | — |
 | 14 | Multimap judgment, planar substitution, GB-cut/dcut (§8) | lax multimaps (Gray tensor of inputs) | **[argument, checked 2026-12-22, `reviews/multimap-interpretation-2026-12-22.md`]**, relative to rows 9 and 11, for the kernel where planar substitution is a term former: interpretation clauses in `chapter8-brep.md` §3.6 (⟨S⟩ as the left-bracketed Gray tensor, multimaps as cells of 𝒱(⊗S, T), GB-cut/dcut derived by Lemma R); ccoh's C′ (a)(b) in `residuals-unary.md` §10 except multi-slot (P2) outputs. A strict rectification would be needed only if planar substitution were judgmental. Gap marks and \ᵐ hold semantically, with their encoding still open | "Settle chapter 8's multimap judgment" (S40) |
@@ -821,7 +821,7 @@ One point to watch is "Choose once at each tuple … a body over a point variabl
 
 1. **Input (i):** coherent biclosed structure from the slot laws, and gap marks. Owner: S40 ("Settle chapter 8's multimap judgment").
 2. **INIT sources with cotensors and marked limits.** Either show a_M exists for them, or restrict C5⁺'s INIT to the response's grammar and check whether any kernel use needs the larger one. Owner: this thread.
-3. **INIT's lax-level clause** in Gl: a lax analogue of (8) under (PW). Owner: this thread.
+3. ~~**INIT's lax-level clause** in Gl.~~ **Closed (2026-12-22):** it is derived from strong INIT under (PW) (spec §9.3), so it adds no terms.
 4. **(LOC-fib)** in Gl by (4) and the companion's (1). Owner: this thread.
 5. **BREP / closed binders** in Gl: span translation (§§30–33.1) or the direct transpose. Owner: this thread.
 6. **FULL with finite marks:** invariance (INV) of the displayed test, or a gluing over non-saturated marked objects (`reviews/homotopy-canonicity-response-sections-1-3-6-2026-12-22.md` §3). The defect is in §33.1's formula too. Owner: this thread.
@@ -833,6 +833,8 @@ INIT as spec §9.3 states it is **unsound** when an operation is marked `inv` an
 - **Theorem K's row 11 missed it.** "Each target preserves limits" does not make models closed under limits, because an `inv` mark on an operation is a condition on its source too. Corrected in the table.
 - **Repair** (the §4 check thread is putting it into the spec and checker): the source of an `inv`-marked operation must itself satisfy the target condition. That condition is X, ⊤, finite limits of these, and cotensors by fixed objects. Marks on cell constructors are unaffected, and so is ℤ.
 - **The response's (8)** needs a repair for marked operations, since K M is not a marked algebra when the comparisons a_M and b_M are not invertible. The checker has a replacement proof, and its review will follow.
+- **Exact condition** (relayed by the §4 check thread): the source of an `inv` operation satisfies the whole target condition. That is X_i, ⊤, Hom_{X_i}(x, y), cotensors and lax cotensors by fixed objects, and finite limits of these. Multimap entries may not be marked `inv`, and cell marks are unrestricted. For sorts over bases the condition is read in the slice over the target's base. A sort over a different base is not a legal source, since q : A → X₁ (inv) followed by d : X₁ → X (inv) would bring back the counterexample.
+- §34.7 and the check thread's replacement for (8) are the same argument, with S′ defined by recursion on S (PR 1478).
 - The prompt also allowed such signatures. So the response's "yes" fails for the unrestricted grammar of 4, and C5⁺'s INIT row is to be read with the repaired grammar.
 
 ### 34.6 Descent check passes (`reviews/homotopy-canonicity-descent-check-2026-12-22.md`, PR 1467)
@@ -852,6 +854,8 @@ Consequences here:
 
 §34.4 item 2. The response's (6) needs a_M : S_P(GM) → G(S_A M). For a cotensor source [A, X] that map runs the wrong way: [P_A, GM] → G[A, M] does not exist in general. For a marked-limit source it needs marks that G does not supply. The fix is to drop K M and use the **glued source itself**.
 
+**[Corrected by the prompt check, 2026-12-22: S′ is defined by recursion on S with Gl's formers, not by the single formula below. For limits and cotensors the comparison is G(S_A M) → S_P GM and the pullback formula is right. For ⊗ and finite colimits it is S_P GM → G(S_A M), so no pullback can be formed there, and S′ is the ⊗ or colimit of the earlier S′ with its map to G(S_A M). The rest of the argument uses only S′ → G(S_A M), accessibility, and the pullback property of T′, and it goes through.]**
+
 **Displayed signature over M.** For a downstairs Δ_A-algebra M and a displayed carrier j : U → GM, set:
 - S′(U) := S_P U ×_{S_P GM} G(S_A M), formed entry by entry. ⊗ uses the ordered pairing m. Colimits use (4). Limits and cotensors use (3) and (2).
 - T′(U) := T_P U ×_{T_P GM} G(T_A M), which is (7).
@@ -869,7 +873,11 @@ This is exactly what Gl's own formers give for the displayed source and target, 
 - The response's source grammar (⊗, ×, finite colimits) is no longer a restriction. Spec §9.3's full source grammar is covered: finite limits, colimits, ⊗ and × with fixed objects, and cotensors.
 - It also covers marked operations, where the §4 check found that K M is not a marked algebra.
 
-**Status:** in-house sketch, unchecked. It does not cover INIT's lax-level clause (§34.4 item 3).
+**Two additions from the check (`reviews/homotopy-canonicity-init-check-2026-12-22.md`, PR 1483):**
+1. *Marks pass to f*U.* For a marked d, the source is also of target type. So S′ over M₀ is the pullback of S′ over M along G(S_A M₀) → G(S_A M), and d for f*U is a pullback of equivalences.
+2. *Sorts over bases.* Work in the slice over GM ×_{GB} P_B, with P_B the displayed base.
+
+**Status: checked (PR 1483).** With S′ defined by recursion on S (PR 1478) and these two additions, INIT-form, J1, J2 and uniqueness hold in Gl for the whole repaired source grammar of spec §9.3. The lax-level clause needs nothing separate (§34.4 item 3, closed). The response's own (8) fails for marked operations (for example d : X → [A, X]), and this section replaces it.
 
 ## 35. FULL with finite marks (§34.4 item 6): two routes [in-house, 2026-12-22]
 
@@ -920,6 +928,13 @@ Replace G by the *marked* global sections G_m X: the closed syntax of X as a **n
 
 Of these, (a) and (b) are the big steps. Neither is in the literature for the full list of formers.
 
+**Corrections to 35.3 from the prompt check (2026-12-22, thread "Verify coherence for homwise Steiner diagrams").**
+- *Non-saturated is more than is needed.* D is closed under finite inverse data (inv-intro evidence), which is what saturation of complicial sets asks (2-out-of-6). What has to be avoided is *coinductive* completeness, which is a further condition: Ozornova–Rovelli–Walde, arXiv:2603.11005, Def. 5.25 and Cor. 5.40. The lax Gray tensor exists without it (Campion, arXiv:2311.00205, Defs. 1.27 and 1.33, Cor. 3.15). **Read in the paper (v3, 2026-12-22):** Loubaton, arXiv:2207.08504, Theorem 3.3.1.7, for every n ∈ ℕ ∪ {ω} and with no further hypothesis: the n-complicial model structure (Def. 2.2.1.7, Thm 2.2.1.8, after Verity) is a model of non-complete (∞,n)-categories, and the saturated one (Thm 2.2.1.9, after Ozornova–Rovelli) is a model of (∞,n)-categories. There "(∞,n)-category" means complete Segal space on Θ_n and "non-complete" means Segal space on Θ_n (§3 introduction, Def. 3.1.3.4). The theorem says nothing about coinductive completeness.
+- *(INV-clock) is a new condition on the ambient.* It concludes invertibility from an infinite tower, so it need not hold without coinductive completeness. The ambient must be localised to validate it, or the clock must leave D.
+- *Citations.* arXiv:2307.11931 is Loubaton's *Theory and models of (∞,ω)-categories*, not a survey by Ozornova and Rovelli. arXiv:2007.01235 is about the Gray tensor on *saturated* N-complicial sets; the Gray tensor for the non-saturated ones is in Verity (arXiv:math/0604414).
+- *35.1 is right*, with the hypothesis made explicit: the rule set is sound and its derivations are checkable. Decidability of `inv` is not needed.
+- *INIT's lax-level clause* is derived from strong INIT under (PW) (spec §9.3), so it adds no terms and C5⁺ needs no separate argument for it. §34.4 item 3 can be closed.
+
 ### 35.4 Route 0: is C5⁺ for FULL false?
 
 The checker's example breaks the proof, not the statement. A closed counterexample would need a closed term ⊤ → ⟦Θ⟧ that uses the non-invariance. It would have to use D(⌜g⌝) or similar to select a point of ⟦Θ⟧ not joined to a generator. But FULL is eliminated only by ι, so the points of D(x) map out to A's points, and A here is [D¹, Z], not ⟦Θ⟧. To reach ⟦Θ⟧ one needs a map out of D(⌜g⌝) or D(⌜1_p⌝) into ⟦Θ⟧ that differs on the two. D(⌜g⌝) has no closed point, so no global section is created. **No counterexample is known, and I expect none.** A proof by route 1 would settle it.
@@ -928,3 +943,26 @@ The checker's example breaks the proof, not the statement. A closed counterexamp
 
 - **Route 2** (stability along D): sketch, given (UP-inv). Owned with "Settle the kernel mark judgment".
 - **Route 1** (gluing over non-saturated marked objects): this is the step that closes FULL. It is the same kind of step that BREP needs: naturality of syntax-dependent families along the paths that the gluing allows. As §34.6 notes, strict substitution gives the paths but not naturality. The step is speculative and large, so per standards 2, 11 and 12 it goes to the outbox together with the other open rows: `conjectures/outbox/homotopy-canonicity-marked-gluing.md`. In-house work continues on (b) and (c).
+
+### 34.8 §4 check passes, with the INIT repair (PR 1483)
+
+The response's §4 passes for signatures without marked operations: the directions in (6), the induction on composites, (7) and (8). For the grammar as posed, its "yes" is false, because that grammar is unsound (§34.5). For marked operations, §34.7 replaces (8). It is checked. **The INIT row of C5⁺ is closed at paper level for the repaired grammar.** BREP's Λ on open bodies is not covered (§35.5).
+
+**§35.2 input closed (2026-12-22).** (LIFT-inv) is in spec §3.3 (PR 1488; `marks-soundness.md` §11, Prop. 11.1, checked). Its statement: if v is a lifting head of θ and θ is inv (bare or by evidence), then v is inv.
+- The lifting heads are Λ on cells ((LAM-inv)), FULL's ⟨α⟩, SUB's ⟨β⟩ and ē, and DESC_{k+1} at the full marking. FREE, INIT, colimits and localisation are covered through Λ.
+- FULL is case (a): R lifts invertible cells at every level, which is the instance §35.2 uses.
+- Evidence is now accepted at the inv premises of FULL-uni, LAM-inv and LIFT-inv (§33 item 4, closed).
+
+So stability along D (§35.2) has no open rule input. DESC at a partial μ is open with the mark thread (its §11.2), and it is used only inside binder bodies (§34.6).
+
+### 34.9 Input (i), slot-law coherence: progress from S40 (`slot-coherence.md`, PR 1472)
+
+- **No derivation from the current rules is known.** Non-derivability is not proved either.
+- **New former (SLOT-coh):** coh for planar substitution. It is the input of the response's former 3, the coherent biclosed structure.
+  - Its contexts are planar pasting contexts: objects plus single-output multimap entries.
+  - Its side condition is decided in the free strict monoidal category on the nodes.
+  - nest, unit and swap, their inverse laws and all higher fillers are instances. The bare form is Agda-checked on grids, and its honesty review passed.
+  - Its heads are interpreted as one package, like coh heads. So the gluing gets a package point for the slot laws on maps. This is argument level, and it shares L's (S2′) open end.
+- **Remaining gap (owner S40, in progress):** the slot laws must also be natural in invertible cells in every slot. The bare form and the right-spine cell form do not give that.
+
+Status of input (i): **open** until the naturality form lands. Gap marks (§33.1) are still with S40.

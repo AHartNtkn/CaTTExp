@@ -152,6 +152,47 @@ So Λc is invertible. Functoriality of Λ is not used.
 - *A 1-categorical shadow of steps 1–2* (`Binder/LamInvSound.agda`). A functor that is full and faithful onto Λ's image, with Λ as the chosen preimage, sends isos to isos through Λ. A map of lax cones over a graph of functors with iso components is an iso. Step 1's equivalence is assumed there rather than derived from Brep.agda's syntactic η on cells. Step 2 at higher naturality components, and step 3, are on paper only.
 - *The checker* implements the clause behind `--lam-inv` (`notes/kernel-checker.md` K4).
 
+
+### Lifts of invertible cells (LIFT-inv)
+
+*Adopted 2026-12-22 (ledger E11). Agreed with "Prove the whole kernel sound", which needs the FULL instance for C5⁺ (`notes/kernel-soundness.md` §35.2).*
+
+Four primitive formers state their universal property as lifts against a comparison R : X → Y, in the shape of chapter 7's LIFT schema (§7.1). A lifting head v : u → u′ comes with invertible cells that exhibit R v as a given θ, up to conjugation by the former's invertible comparison cells on the boundary. One clause covers all of them:
+```
+(LIFT-inv)   v a lifting head of θ,   θ inv   ⟹   v inv
+```
+
+The lifting heads form a fixed syntactic list, so `inv` stays decidable:
+- BREP's Λ on cells, for E : 𝒦(W, ∀Δ.Φ) → Cone(W). This instance is (LAM-inv), which is kept as the named instance.
+- FULL's ⟨α⟩, for α inv (**(FULL-inv)**, chapter 6, §6.8).
+- SUB's ⟨β⟩ and the cell ē of (SUB-cons), for β, e inv (§6.9).
+- The filler v of DESC_{k+1}, when μ marks every positive-dimensional variable (chapter 9, §9.2).
+
+FREE, INIT, colimits and the localisation of §9.7 are derived through BREP. Their lifting cells are Λ-terms, so (LAM-inv) covers them.
+
+The premise θ inv is read in Y:
+- If Y is a hom, it is the judgment, or evidence for it (§3.7).
+- If Y is Cone(W), a category of diagrams or Desc^μ, then θ is a tuple of components, and θ inv means that every component is inv, comparison and naturality components included.
+
+The clause has a marked premise, so non-collapse is unaffected.
+
+**Evidence at premises.** The inv premises of FULL-uni (at ms ∋ inv), of (LAM-inv) and of (LIFT-inv) may be met by evidence (§3.7), as SUB-uni's already are.
+
+**Semantics.** **Proved** in `notes/marks-soundness.md` §11, Proposition 11.1 (independently checked, fixes applied). There are two cases.
+- If R lifts invertible cells at every level (BREP, FULL, DESC at full μ), the cells v with R v invertible are a postfixed point of coinductive invertibility: lift an inverse of R v, then lift the witness cells, which are again lifts of invertible cells. So by F1 they are invertible.
+- If R is a monomorphism (SUB), the reflection argument of §10.6 applies.
+
+In both cases, conjugation by the boundary comparison cells preserves invertibility. The componentwise reading of θ inv is step 2 of (LAM-inv)'s semantics above, together with reflection for the sub-category Desc^μ.
+
+**Not covered** (open, `marks-soundness.md` §11.2; not on C5⁺'s path):
+- DESC with an unmarked variable.
+- The mates of v at a θ that is cocartesian but not invertible.
+
+**Status.** Sound: proved on paper. Agda:
+- (LAM-inv) is encoded (`Binder/LamInvMark`).
+- SUB's ⟨β⟩ is marked inv only in `Binder/Sub`'s `consCase`, the cases where the component form does not apply, with the single premise β inv.
+- (FULL-inv) and the remaining SUB cases are being encoded (owner T1M).
+
 ## 3.4 Recursive pseudo
 
 The defined predicate ps* (§3.2) is the right notion of "pseudo" in the sense of P. An r-cell of Fun^lax(B, C) is strong iff its adjunct Dʳ ⊗ B → C inverts **all** mixed cells, including those on boundary faces (C1″, verified). A pseudo mark on a 2-cell (hd 1) is already ps*. For modifications and higher, the mark is needed on every cell: there is a modification between two strong transformations that is not strong (B = D¹, C = D³), so ps* on the boundary does not give ps on the cell.
@@ -204,7 +245,7 @@ Evidence `!` is the judgment, by definition. Evidence is checked structurally, a
 Γ ⊢ t ps by e ::= !                    the judgment itself
                | conj(θ; e_θ, e′)      θ : t ⇛ t′ or θ : t′ ⇛ t, Γ ⊢ θ inv by e_θ, Γ ⊢ t′ ps by e′
 ```
-The check is structural. θ is type-checked with t or t′ as a boundary, e_θ by the inv layer above, and e′ recursively. So the layer stays decidable and adds no term. It is used wherever a `ps` premise is read: the `ps` premises of (PS-fac) and (OP-ps) (through `can`, whose upgraded arguments may now carry ps evidence) and FULL's mark premises at ms ∋ ps. Without it, nothing derives `ps` for an unmarked t that is equivalent to a `ps` cell (for example a variable). With it, FULL at `ps` is invariant under equivalence inside the kernel, which the span translation of C5⁺ needs (`reviews/c5plus-gluing-fourth-reading-2026-12-22.md` §3.2). The alternative, restricting FULL to conjugation-closed marks, was rejected because it loses generality and the evidence form is sound. **Sound** (`marks-soundness.md` §5, by repleteness of the ps reading, `full-any-mark.md` Lemma R item 2). Prop. 8.2 is unaffected: in a context without `ps` marks there is no `ps` evidence for conj to start from.
+The check is structural. θ is type-checked with t or t′ as a boundary, e_θ by the inv layer above, and e′ recursively. So the layer stays decidable and adds no term. It is used wherever a `ps` premise is read: the `ps` premises of (PS-fac) and (OP-ps) (through `can`, whose upgraded arguments may now carry ps evidence) and FULL's mark premises at ms ∋ ps. Without it, nothing derives `ps` for an unmarked t that is equivalent to a `ps` cell (for example a variable). With it, FULL at `ps` is invariant under equivalence inside the kernel, which the span translation of C5⁺ needs (`reviews/c5plus-gluing-fourth-reading-2026-12-22.md` §3.2). The alternative, restricting FULL to conjugation-closed marks, was rejected because it loses generality and the evidence form is sound. **Sound** (`marks-soundness.md` §5, by repleteness of the ps reading, `full-any-mark.md` Lemma R item 2). Prop. 8.2 is unaffected: in a context without `ps` marks there is no `ps` evidence for conj to start from. **Agda-checked** on the kernel's judgment `Gray.MarksG` (`Gray/MarksGPsEvidence.agda`, examples `Gray/MarksGPsEvExamples.agda`, honesty review passed with fixes): conj, ps evidence fed to (PS-fac)/(OP-ps) through `can`, conservativity over the judgment; an unmarked β with θ : β ⇛ β′ inv and β′ ps is ps by conj, and the interchanger α ⊗ β becomes inv. FULL's premises with ps evidence are not encoded (the kernel fragment has no FULL).
 
 **Rejected forms.** Marked arrow types need subtyping, or they duplicate every coh by its annotation. Complicial thinness replaces `coh` rather than marking it, and its saturated form is undecidable by the theorem above. Modes on objects or 1-cells cannot carry cell-level marks: two lax transformations between the same functors can differ in being pseudo. A mode on the hom amounts to a marked arrow type or a second kind of 2-cell.
 

@@ -147,7 +147,7 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 
 (FULL-η)      f : W → Full(L; x. c ms)   ⟹   η_f : ⟨ι ∘ f⟩ ⇒ f  and  η⁻_f,  both inv
 ```
-FULL-mark makes the premise of ⟨ι ∘ f⟩ in FULL-η derivable, so FULL-η is well formed. The premise of FULL-uni is a judgment in a context extended by one point variable w, the same kind of binder as BREP's Λ_Δ. Its conclusion is witnessed by invertible cells, with no definitional equality. The marks of ε, η and their inverses are `inv` whatever ms is: they are comparison cells, not property cells.
+FULL-mark makes the premise of ⟨ι ∘ f⟩ in FULL-η derivable, so FULL-η is well formed. The premise of FULL-uni is a judgment in a context extended by one point variable w, the same kind of binder as BREP's Λ_Δ. Its conclusion is witnessed by invertible cells, with no definitional equality. The marks of ε, η and their inverses are `inv` whatever ms is: they are comparison cells, not property cells. The lift ⟨α⟩ of an `inv` cell α is `inv` by (LIFT-inv) (chapter 3, §3.3; **(FULL-inv)**). FULL-uni's premises at ms ∋ inv may be met by evidence (chapter 3, §3.7), as SUB-uni's may.
 
 **Instances.** (LIM-pt) is the case L = lim_Γ[γ] with c the cone cell at a `pt`-marked variable and ms = [inv]: lim^{pt}_Γ[γ] := Full(lim_Γ[γ]; x. (λ_v ∘ x) inv). In particular Inv(Y) := Full([⟦D¹⟧, Y]; x. (λ ∘ x) inv) is the full sub-object of invertible arrows. The object of cocartesian maps with all lax cells (Gepner–Heine's Fun^{oplax,cocart}) is Map^{cc}_C(E, E′) := Full(Map_C(E, E′); i. κ_i inv), with κ the mate comparison of chapter 9 (`notes/universe-classifiers.md` §3.1). The marked limit gives only its pseudo-cell version, Map^{cc,ps}. Other marks: Ps(Y) := Full([⟦D¹⟧, Y]; x. (λ ∘ x) ps), the pseudo arrows; Full(B; b. E_b trunc n), for p : E → B with fibre E_b at b, the part of B over which p has n-truncated fibres (`notes/full-any-mark.md` §1).
 
@@ -184,7 +184,10 @@ Gaps in the encoding: the inverse laws are stated as cells (formers), not derive
             ⟹  ⟨h⟩ : W → Sub(L; π),  ε_h : ι ∘ ⟨h⟩ ⇒ h  and  ε⁻_h,  both inv
 (higher)    k-cells into Sub are ⟨–⟩ of k-cells of 𝒦(W, L) satisfying SUB-uni's premises at W ⊗ Dᵏ (horn form)
 (SUB-η)     f : W → Sub(L; π)   ⟹   η_f : ⟨ι ∘ f⟩ ⇒ f  and  η⁻_f,  both inv
+(SUB-cons)  f, g : V → Sub(L; π),  e : ι ∘ f ⇒ ι ∘ g,  e inv (bare or by evidence)
+            ⟹  ē : f ⇒ g, marked inv,  with an inv cell ι ▹ ē ≅ e
 ```
+(SUB-cons) is the invertible k = 1 case of (higher), at every profile. It is stated because (higher) reduces to it (`notes/groupoid-core.md` §2.2, Proposition H), and SUB has no uniqueness rule from which it would follow. Its mark is the SUB instance of (LIFT-inv) (chapter 3, §3.3). **Agda, partly:** `Binder/Sub` has the case as `consCase` (⟨β⟩ with the single premise β inv, marked inv, at every k) only where the component form of the premises does not apply. Where the component form applies, ⟨β⟩ of an inv β is formed but not marked inv. At some profiles (for example Sub(L; [], [inv]; ∅) at k = 1, which needs the CylTop component premise) β inv does not form ⟨β⟩. Closing this is owned by T1M (ledger E11).
 The tail premise has the pattern of (GRPD-intro): one level, with genericity in X reaching the higher ones through Lemma L. ι is not full on cells, so the higher clause is SUB-uni at W ⊗ Dᵏ.
 
 (SUB-tail) replaces the former (SUB-grpd), "τ = inv ⟹ Sub(L; π) grpd_{n+1}" (ledger S78, `notes/grpd-datum.md` §2): since `grpd_k` is defined from SUB (chapter 3, §3.2), SUB's own rule may not conclude the atom. It is (OBJ-k) at the object Sub(L; π) only, a cell clause read off the 0-target, and is sound by the same argument (Sub(L; π) ∈ Cat_n, and Cat_n is an exponential ideal for the lax hom). The atom `Sub(L; π) grpd_{n+1}` is a derived shortcut with datum ⟨1_{Sub}⟩, ε_{1}. SUB-uni's premises may be met by evidence because (GRPD-intro) is SUB-uni at 1_C (chapter 3, §3.9).

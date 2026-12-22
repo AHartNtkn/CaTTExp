@@ -100,6 +100,7 @@ Cone and Tr_n are **computed** shapes: the cones over (f ; g) ; k and over f ; (
   - In the source of each operation, X_i occurs only inside finite limits, colimits, and cotensors by fixed objects.
   - Nothing is contravariant in X_i.
   - Δ may also contain cell variables between composites of earlier operations, and `inv` marks.
+  - An operation of Δ may be marked `inv` only if its **source** also satisfies the target condition of the first bullet. For a sort over a base, the condition is read in the slice over the base of the operation's target, so a marked operation may not go from a sort over one base to a sort over another. (Without this the rule is unsound. With Δ = (X, d : A → X `inv`, p : ⊤ → X), the recursor at (A, id, a) inverts d for every point a, which joins any two points of any object by an `inv` cell.) `inv` marks on cell variables are not restricted.
   - Homs, cotensors and colimits here are the instances of (BREP) itself listed below.
 - A **cone target** Φ = (Θ, θ): a finite diagram context Θ with a substitution θ into Θ over Γ, Δ, whose objects satisfy the target condition.
 

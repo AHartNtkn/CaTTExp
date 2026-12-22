@@ -147,6 +147,13 @@ import CaTTExp.RCProc.NestSub
 import CaTTExp.RCProc.NestCoh
 import CaTTExp.RCProc.Nest
 import CaTTExp.RCProc.WhiskerOps
+import CaTTExp.RCProc.WSpine
+import CaTTExp.RCProc.WTerm
+import CaTTExp.RCProc.SeqPs
+import CaTTExp.RCProc.PsChain
+import CaTTExp.RCProc.PsChainSt
+import CaTTExp.RCProc.OpSeq
+import CaTTExp.RCProc.Seq
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle
@@ -429,6 +436,7 @@ import CaTTExp.Binder.BrepInitTPAtomsU
 import CaTTExp.Binder.BrepInitTPUniYRes
 import CaTTExp.Binder.SubstOpen
 import CaTTExp.Binder.BrepUniYOp
+import CaTTExp.Binder.TyRead
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM

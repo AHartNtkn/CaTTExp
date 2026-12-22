@@ -8,7 +8,8 @@
 -- p = 4 head.  They have the same type and are distinct terms.
 --
 -- J2 : γR ⇛ γN is the 3-cell
---   γR ⇛ η⁻∗η∗γR ⇛ η⁻∗Λ(γ▹π)∗η ⇛ η⁻∗η∗γN ⇛ γN
+--   γR ⇛ η⁻_g∗η_g∗γR ⇛ η⁻_g∗Λc∗η₁ ⇛ η⁻_g∗η_g∗γN ⇛ γN
+-- where Λc and η₁ are the middle and right 1-cells of ηγN's source.
 -- built from η on the 2-cell γ in the kernel direction: the declared
 -- instance ηγR (target entry γR at the γ occurrence, minimal elsewhere,
 -- used through its (DES) inverse) and the minimal instance ηγN share
@@ -128,6 +129,7 @@ isγ = mapL (λ t → t ==Tm γ) (occTy (bres (old (brep kEta pt)) 0 (TelE2 Bγ)
   mapL f [] = []
   mapL f (x ∷ xs) = f x ∷ mapL f xs
 
+-- γ is the 15th (last) output occurrence of η on γ (computed above, isγ).
 ηγR : Tmᶜ
 ηγR = CS.bnd (old (brep kEta pt) , 4 , 15) 0 (Pᶜ CS.⧺ (stars 14 CS.ε CS.▸ entry γR) CS.⧺ upTel 15 (LC.fromMaybe CS.ε (LC.liftTel₀ 4 Pᶜ (TelE2 Bγ)))) (vars 4)
 

@@ -129,4 +129,6 @@ That note claims, unchecked, that (CYL-ind), with the added clause "ind(A; d; δ
 - **Where exports remain useful.** Exports are still useful for actions along cylinders that are not unconditional: along hypothesis `inv` variables, along tower-sourced cells, and along non-invertible (lax) cells. ≈ needs none of these. They are a library feature (functoriality of o along arbitrary cells), not part of conversion. If they are wanted, they keep the design of design-decisions §19.
 - **(b) closes.** With (S-conj) derived from ind, conj(1; x) ≅ x is comp, so §5.6's first item and §9's item (b) close.
 
+- **Proved form.** `cylinder-induction.md` §4, Theorem 7, with proof-relevant parameters (argued, unchecked). Three corrections to the points above. For an o of dimension > 0, the base is a lid over the actions of its faces, not 1. The types that mention ind at the generic c, here and in §5.3 at levels k ≥ 2, need the cells of the bound c to be marked `uinv` (`cylinder-induction.md` §1), since an ordinary `inv` variable is a hypothesis leaf that §5.1 excludes. Parameters marked by a scheme that is cyclic through a proof-relevant clause are not covered (S89(e)).
+
 All of this is conditional on PR 2179's check, and on the soundness check of (CYL-ind) with the extra clause.

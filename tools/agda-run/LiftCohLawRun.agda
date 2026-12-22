@@ -9,11 +9,11 @@
 --   agda +RTS -M8G -RTS --compile --compile-dir=/tmp/cattexp-run LiftCohLawRun.agda
 --   LC_ALL=C.UTF-8 /tmp/cattexp-run/LiftCohLawRun
 --
--- Expected output: TTTTTFF
+-- Expected output: TTTTTFFTTFFF (the last five: the other law, via CylInvR)
 ------------------------------------------------------------------------
 module LiftCohLawRun where
 open import CaTTExp.Prelude
-open import CaTTExp.Binder.LiftCohLawPar using (checks)
+open import CaTTExp.Binder.LiftCohLawPar using (checks; checksR)
 open import Agda.Builtin.String
 open import Agda.Builtin.IO
 
@@ -31,4 +31,4 @@ go (true ∷ bs)  = putStr "T" >> go bs
 go (false ∷ bs) = putStr "F" >> go bs
 
 main : IO ⊤
-main = go checks
+main = go (checks ++ checksR)

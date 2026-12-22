@@ -26,3 +26,7 @@ The low-core item is needed only for N, graded sequences and Q(X, i). It could b
 - Added that (D) holds in the ambient, so that nobody answers with that.
 - Removed the p-low core and "the low test of cut d", which are not used, and the remarks "checked by a second reader".
 - No file paths, ledger ids, links into the repo or history remain.
+
+## Second pass (after PR 2210)
+
+All seven findings are settled in the text. One wording fix: the first form of solution now says what is to be derived. Nothing substantive is left.

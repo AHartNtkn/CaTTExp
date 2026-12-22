@@ -127,7 +127,7 @@ A proof of (D)^k for every finite k counts as a solution: by the known list it g
 ## What would count as a solution
 
 Any one of the following:
-- a derivation valid in every interpretation of items 1–8;
+- a derivation, valid in every structure, of (D)_W for every W, or of (D)^k for every finite k;
 - a structure interpreting items 1–8, with proofs of each item, in which (D) fails, together with what that says about other finite terms;
 - a reference.
 

@@ -140,7 +140,7 @@ The response ([analysis](answered/closed-binder-stored-outputs-analysis-2026-12-
 
 1. Variables declared `inv`. The response assumes unmarked variables, and its demanded-mark cut stops commuting with substitution otherwise. The review sketches a repair.
 2. FULL, SUB and BREP at general diagrams are outside the response's signature.
-3. Declarations: done in `Binder/LiftPD` (below).
+3. Declarations: done in `Binder/LiftPD` (below). Still open there: code the closed occurrences in P's types too, or show that the endpoint tests never read them.
 4. The general translation. Encode the factorization lemma and the operations of the translation's §3 over `LiftP`. Its parameter contexts are general (P, ρ), which closed syntax already allows. Only generated heads use prefixes.
 5. Whether closed binders replace the open formers. See the S79 row.
 
@@ -153,6 +153,6 @@ The response ([analysis](answered/closed-binder-stored-outputs-analysis-2026-12-
   - A first version used a level that grew with each index. Its review showed that this checked nested heads at a level other than their own, so it was replaced.
   - Formers are still heads, by `head-laws`. That is the substitution laws only; the guard's soundness rests on the argument above and the tests.
 - **Checks.** Under `LiftPD` the middle-object β is rejected, also at levels 17 and 24, so the rejection is not a cut-off. Its declaration U₄ is typed and has the default head's erasure. The same index with the declaration on an unused later target is accepted with a well-formed type. Every `LiftPChecks` list holds unchanged: the response's §1, K5, `LiftBArgs`, the regression against `Lift`, and the 15-term corpus.
-- **Open: the 2-cell β/η example under the guard.** With the first, per-index level it gave the same 35 verdicts. With the fixed level, checking even its first three verdicts exhausts a 13 GB heap, at level 8 as well. The guard re-checks the heads generated inside heads, and that blows up on β over a 2-cell. Next (CCB): make the guard check each nested head once, with the kernel's own side condition, by a well-founded measure (the analysis's rank, §4 "Finiteness"), or share the checks.
-- **Cost.** `LiftPDChecks` takes about 8 minutes to type-check, against about 3 for `LiftPChecks`.
+- **Guard only with declarations.** The guard now runs only on formers with declarations (m > 0). Without declarations, the analysis's §2 ("Default instances") proves presupposition from the endpoint tests and index typing, on paper. One caveat: §2 needs the endpoint tests to compare closed terms, and `LiftP` codes only own entries, so this covers only formers whose tests do not read binder occurrences in P's types. Evidence for the m = 0 case: the previous `LiftPDChecks`, which guarded every former, kept every verdict, so the guards of the m = 0 formers met there passed. `LiftPChecks` itself checks only that the top-level types of the 15-term corpus are well-formed. The 2-cell β/η example (`Binder/LiftPDExamples`) has no declarations, so its 35 verdicts are `LiftP`'s; the guard does not fire on it. Guarding every former made that example exhaust a 13 GB heap, through re-checking the heads generated inside heads.
+- **Cost.** One run each: about 11 minutes for `LiftPDChecks` (8 in an earlier run, under a different machine load) and 3 for `LiftPDExamples`.
 

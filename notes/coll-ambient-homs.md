@@ -1,6 +1,10 @@
 # The fibred homs of a double comma, for the ambient (COLL)
 
-*2026-12-22, ledger S90. Owner "Get the groupoid core by comprehension". In-house, argument level, **unchecked**. This closes C1–C2 of `reviews/cores-r6-partial-answer-check-2026-12-22.md` (the higher-level preservation in §2 of `conjectures/outbox/invertibility-cores-exactness-r6-collage.md`). Ambient: the coinductive ω-categories with the Gray tensor, lax cotensor [I, –], I = ⟦D¹⟧.*
+*2026-12-22, ledger S90. Owner "Get the groupoid core by comprehension". In-house, argument level.
+
+> **Checked 2026-12-22 (`reviews/cores-r6-partial-answer-check-2026-12-22.md` §1A, PR 2342): correct with one fix, applied below.** The legs **alternate**, they do not recur unchanged. With the response's orientation (comparison b p ⇒ p′ a), the hom of a double comma D is the *mirror* double comma D^∨, and the hom of D^∨ is D, so the period is 2. The orientation first written here (θ : a′∘σ ⇒ τ∘a) gave the wrong variance: D → L is cartesian, so by item 7's (CF-hom) its fibred homs over Hom_L must be cocartesian. So Lemma H is stated for D and D^∨, and Proposition P runs over both, with the level-1 check for D^∨ the same whiskering with the cells reversed. Precisions: (i) ν′ is ν on homs whiskered by a and b′, so that it lies over p′; (ii) E restricted to homs is E′ by a bimodule coherence, stated and not argued here. The review also gives a second, orientation-free proof (Lemma C there: a map of lax commas induced by a cospan morphism preserves the universal cells over a leg at every level when its comparison on that leg is invertible), which is the one to cite; this note is the computation specific to D.
+
+*Original text, with the corrections marked:* This closes C1–C2 of `reviews/cores-r6-partial-answer-check-2026-12-22.md` (the higher-level preservation in §2 of `conjectures/outbox/invertibility-cores-exactness-r6-collage.md`). Ambient: the coinductive ω-categories with the Gray tensor, lax cotensor [I, –], I = ⟦D¹⟧.*
 
 ## 0. Result
 
@@ -23,7 +27,7 @@ The pullbacks are pseudo, along φ, the source and target of [I, A], p₀, p₁,
 ```
 Hom_A(s, s′) ×_{Hom_A(s, t′)} [I, Hom_A(s, t′)] ×_{Hom_A(s, t′)} Hom_A(t, t′)
 ```
-along a′ ∘ – and – ∘ a. The orientation of θ is fixed by the lax cotensor. The other convention reverses every θ below uniformly, and nothing else changes.
+along a′ ∘ – and – ∘ a. The orientation of θ is fixed by the lax cotensor. **[Corrected: the response's orientation is the opposite, θ : τ ∘ a ⇒ a′ ∘ σ, and under it the hom is the mirror double comma D^∨, below. Reversing θ does change the variance.]**
 
 ## 2. Lemma H (homs of a double comma)
 
@@ -36,7 +40,7 @@ where
 - K′ := Hom_K(k, k′), p′₀(κ) := p₀κ ∘ a ∈ A′, and p′₁(κ) := b′ ∘ p₁κ ∈ B′ := Hom_B(p₁k, ψr′);
 - R′ := Hom_R(r, r′), ψ′(w) := ψw ∘ b.
 
-The first comma of D′ consists of cells φ′u ⇒ p′₀κ, that is a′ ∘ φu ⇒ p₀κ ∘ a. The second consists of cells p′₁κ ⇒ ψ′w, that is b′ ∘ p₁κ ⇒ ψw ∘ b. So the pattern is the same: an arrow from the left side into K, and an arrow from K out to the right side.
+The first comma of D′ consists of cells φ′u ⇒ p′₀κ, that is a′ ∘ φu ⇒ p₀κ ∘ a. The second consists of cells p′₁κ ⇒ ψ′w, that is b′ ∘ p₁κ ⇒ ψw ∘ b. **[Corrected: with the response's orientation the cells are p′₀κ ⇒ φ′u and ψ′w ⇒ p′₁κ, so Hom_D(d, d′) is the mirror double comma D^∨(φ′, p′, ψ′), whose cells go the other way. The hom of D^∨ is again D, so the pattern alternates with period 2.]**
 
 *Proof.* Homs of a pseudo pullback are the pseudo pullback of the homs, since Hom(–, –) is a limit and preserves limits in each variable. The homs of L, K, R are as given. The homs of the two cotensors are §1's lax squares. Pull them back:
 - In the first factor, σ = φu and τ = p₀κ, and θ₁ : a′ ∘ φu ⇒ p₀κ ∘ a, which is a point of [I, A′] from φ′u to p′₀κ.
@@ -62,9 +66,9 @@ that is, ν(k) acted on by a and b.
 
 **Proposition P.** E preserves source lifts at every level j ≥ 1. Dually, it preserves target lifts at every level.
 
-*Proof,* by induction on j, for all data (φ, p, ψ, N, ν) at once.
-- *j = 1.* This is the response's check (§2 there). Its argument whiskers comparisons by the actions and uses the interchange of the two actions. It uses no property of φ and ψ, so it holds for the general form. If a source lift has invertible components on K and R and invertible θ₂, its image has an invertible change on the right action and an invertible principal filler.
-- *j → j + 1.* By Lemma H, the fibred hom of D between d and d′ is D′ = D(φ′, p′, ψ′). The fibred hom of H(N) between E d and E d′ is again a crossing object H(N′), for the hom-level bimodule N′. These are the homs of the bimodule N between the actions, which is the response's "relative hom calculation for commas". On these homs, E restricts to the extension map E′ for (φ′, p′, ψ′, N′, ν′), where ν′ is ν on homs. By definition, a source lift at level j + 1 is a level-j source lift of D′. E′ preserves it, by the hypothesis at j for the data (φ′, …). ∎
+*Proof,* by induction on j, for all data (φ, p, ψ, N, ν) at once and **for both D and D^∨** (corrected).
+- *j = 1.* This is the response's check (§2 there); for D^∨ it is the same whiskering with the cells reversed. Its argument whiskers comparisons by the actions and uses the interchange of the two actions. It uses no property of φ and ψ, so it holds for the general form. If a source lift has invertible components on K and R and invertible θ₂, its image has an invertible change on the right action and an invertible principal filler.
+- *j → j + 1.* By Lemma H, the fibred hom of D between d and d′ is D′ = D^∨(φ′, p′, ψ′), and that of D^∨ is a D. The fibred hom of H(N) between E d and E d′ is again a crossing object H(N′), for the hom-level bimodule N′. These are the homs of the bimodule N between the actions, which is the response's "relative hom calculation for commas". On these homs, E restricts to the extension map E′ for (φ′, p′, ψ′, N′, ν′), where ν′ is ν on homs whiskered by a and b′, so that it lies over p′. By definition, a source lift at level j + 1 is a level-j source lift of D′. E′ preserves it, by the hypothesis at j for the data (φ′, …). ∎
 
 **What has to be checked in the step.** The restriction of E to homs is E′. Both send (u, κ, w, θ₁, θ₂) to the action of θ₁ and θ₂ on ν(κ). The left action of N′ is by whiskering with a′ ∘ φ(–), and the right action by whiskering with ψ(–) ∘ b, which are φ′ and ψ′. This is functoriality of the two actions on homs, which is a coherence of the bimodule.
 
@@ -77,4 +81,4 @@ The comparison D(K) → H(FK) is E at N := FK and ν the unit. So Proposition P 
 - *Argued here:* Lemma H, and the induction of Proposition P.
 - *Taken from the response, checked in outline:* the level-1 check, the free mapping property (3) at the top level, and the resolution of §3 there.
 - *Taken from the ambient:* homs of pseudo pullbacks, the lax square as the hom of [I, A], and the homs of a bimodule's crossing object as crossing objects of hom-level bimodules. The last is Haugseng's Δ^op_{/[1]} bimodules, applied to the enriched homs, as the review suggests.
-- *Open:* an independent check. With it, §2 of the collage answer is a proof in every dimension, and it can be cited in `collage-rule.md` §2 as a second soundness route.
+- *Checked* (PR 2342), with the fix above. §2 of the collage answer is then a proof in every dimension, and can be cited in `collage-rule.md` §2 as a second soundness route, preferably through the review's Lemma C.

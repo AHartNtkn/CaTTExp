@@ -451,7 +451,7 @@ Limits:
   - *Scope:* the extension covers finite strong Steiner K_i whose basis computads exist, which is all that the S37(e′) induction and the Q3/coTr_n consequences need.
 - **Consequence.** With (c) replaced as above, point 2 holds at argument level, resting only on SSC, Q-SSC and the reviewed r5 §3 appendices. The dependence on Campion and Chanavat, and on any comparison between Q-Alg and Cat^f_ω, should be removed from point 2 and from the "Scope" line of the odd-dual check, which calls point 2 "not independently reviewed". The replacement in (c) should itself be written out once in house before this status is upgraded from argument level. *(Done 2026-12-22: 'Theorem HSS' below, which also corrects (c)3–4 for non-globe atoms.)*
 
-**Theorem HSS (homwise strong Steiner contexts are coherent): consolidated statement and proof (2026-12-22, thread "Take over orphaned invertibility and colimit items") [argument level; written out in house as the point 2 check asked; independent check of this write-up requested].** This section collects the 2026-12-15 sketch, its independent check (amendments 1–3), and the check of point 2 with its replacement step (c). Where these differ, this section supersedes them. It cites no result about flagged (∞, ω)-categories.
+**Theorem HSS (homwise strong Steiner contexts are coherent): consolidated statement and proof (2026-12-22, thread "Take over orphaned invertibility and colimit items") [argument level; independent check 2026-12-22 passed with amendments, Step 1 replaced by the checker (`reviews/theorem-hss-2026-12-22.md`); the replacement passed a second reading by this thread, same file §7].** This section collects the 2026-12-15 sketch, its independent check (amendments 1–3), and the check of point 2 with its replacement step (c). Where these differ, this section supersedes them. It cites no result about flagged (∞, ω)-categories.
 
 *Statement.* Let Δ be a finite two-tier L-context that passes r2 Part V's homwise strong Steiner test. That is, its endpoint graph is acyclic, and every hom 𝔉(Δ)(a, b) has a word basis K(a, b) that is a finite strong Steiner complex, in which every declared generator's actual face table equals its Steiner atom table. Then the unit η_Δ : A_Δ → R𝔉(Δ) is a homwise FHM weak equivalence. Hence, by r2 Parts II–III, **ELid(Δ) and FULL(Δ) hold in every dimension.**
 
@@ -459,7 +459,7 @@ Limits:
 - **(3.1):** E′_r preserves weak equivalences and homotopy colimits separately in each slot, for arbitrary Q-algebra inputs. Source: E5 r5 §3 and App. D6 §0, reviewed, including the empty diagram and coproducts.
 - **(5.2):** E′ sends cofibrations between cofibrant objects in one slot to cofibrations.
 - **D6:** m_r : T_r → E′_r is weak on all inputs, where T_r is the left-associated iterated E′₂.
-- **D3 and D4:** E′₂(α!C_L, α!F_W D^m) → ν(L ⊗ D^m) is weak, for every finite strong Steiner L with a native basis computad C_L.
+- **D3 and D4:** E′₂(α!C_L, α!F_W D^m) → ν(L ⊗ D^m) is weak, for every finite strong Steiner L with a native basis computad C_L. (D4 states this for tensors of pastings only. Its proof, steps (5)–(6), uses nothing else about L, and D3 is stated for every finite strong Steiner L.)
 - **Strict-image naturality** of E′ in every slot (r5, review point 4).
 - **Q-SSC** in trivial-fibration form (r5 Part C §3.1). If a finite Q-computad has one generator per basis element of a finite strong Steiner K, in a face-closed order, and each attaching term has the atom boundary as strict image, then it maps to νK by a globular trivial fibration. Such a computad is a *basis computad* for K.
 - **Steiner and AM.** νK is the polygraph on the atoms of K. The strict Gray tensor preserves colimits in each variable. ν(K ⊗ M) ≅ νK ⊗ νM. Atoms of K ⊗ M are the tensors ⟨k⟩ ⊗ ⟨m⟩ of atoms. Strong Steiner is closed under ⊗ (AM Prop. A.3).
@@ -481,7 +481,7 @@ Limits:
   - **Case 1: M is an atom, M = ⟨x⟩ with dim x = m.** Here ∂⟨x⟩ := ⟨x⟩ − {x} is face-closed and strictly smaller. νM is ν∂⟨x⟩ with the polygraph generator x attached along its boundary (Steiner), so νM is the strict pushout of ν∂⟨x⟩ ← ν∂D^m → D^m. Since ⊗ preserves colimits, ν(L ⊗ M) is the strict pushout of the span
     𝒫 : ν(L ⊗ ∂⟨x⟩) ← ν(L ⊗ ∂D^m) → ν(L ⊗ D^m).
     - *E′ side.* Take B_M = B_{∂⟨x⟩} ⊔_{α!F_W∂D^m} α!F_W D^m, a pushout along a generating cofibration. By (3.1) in slot 2, E′₂(α!C_L, B_M) is the derived pushout of the E′₂(α!C_L, −) span. That span maps objectwise to 𝒫 by maps that are weak: at ∂⟨x⟩ by induction (smaller size), at ∂D^m by induction (dimension m − 1), and at D^m by D4.
-    - *Strict side: 𝒫's derived pushout is ν(L ⊗ M).* Take basis computads B′ for L ⊗ ∂⟨x⟩ and B_∂ for L ⊗ ∂D^m. Form B_D ⊇ B_∂ for L ⊗ D^m by adjoining the generators l ⊗ e_m, as in D3 §2. Lift ν(L ⊗ ∂x) through B′ → ν(L ⊗ ∂⟨x⟩) to g : B_∂ → B′, and set B″ = B′ ⊔_{B_∂} B_D.
+    - *Strict side: 𝒫's derived pushout is ν(L ⊗ M).* Take basis computads B′ for L ⊗ ∂⟨x⟩ and B_∂ for L ⊗ ∂D^m. Form B_D ⊇ B_∂ for L ⊗ D^m by adjoining the generators l ⊗ e_m, each along a lift of its atom boundary, as in Lemma B (D3 §2 does this with the globe in the other slot). Lift ν(L ⊗ ∂x) through B′ → ν(L ⊗ ∂⟨x⟩) to g : B_∂ → B′, and set B″ = B′ ⊔_{B_∂} B_D.
     - The span B′ ← B_∂ → B_D is cofibrant and maps objectwise to 𝒫 by trivial fibrations (Q-SSC), so B″ is 𝒫's derived pushout.
     - B″ has one generator per basis element of L ⊗ M. The attaching term of a new generator l ⊗ x has strict image (νL ⊗ ⟨x⟩)(∂(⟨l⟩ ⊗ e_m)) = ∂(⟨l⟩ ⊗ ⟨x⟩) = ∂⟨l ⊗ x⟩. This is AM's description of the atoms of a tensor, and it is computed with ω-functors, so no chains can cancel. So Q-SSC makes B″ → ν(L ⊗ M) a trivial fibration.
     - Hence the map E′₂(α!C_L, B_M) → ν(L ⊗ M) is weak.
@@ -490,19 +490,24 @@ Limits:
     - With B_M as in Lemma B, B_M = B_{M′} ⊔_{B_{∂⟨x⟩}} B_{⟨x⟩} is a pushout along a sub-computad inclusion. So by (3.1), E′₂(α!C_L, B_M) is the derived pushout of the E′ span.
     - The three corner maps are weak by induction, since M′, ∂⟨x⟩ and ⟨x⟩ ≠ M are all smaller. ∎
 
-*Proof of the theorem.* The fibration half of η is automatic (r2 Part II), and the endpoint graph is acyclic (r2 Part V §1). Induct on the endpoint order. Endohoms are point homs.
+*Proof of the theorem.* The fibration half of η is automatic (r2 Part II), and the endpoint graph is acyclic (r2 Part V §1). Induct on the endpoint order. Endohoms are point homs: their terms use no declared positive variable (r2 Part XIII §2), and FULL over the pasting context D⁰ makes them weakly equivalent to the point.
 
 Fix a < b, and assume that A_Δ(u, v) → ν K(u, v) is weak for every shorter pair.
 1. **Crossing part.** Let 𝒮 be the poset of nonempty chains V = {v₁ < … < v_k} of intermediate vertices, and S_V ⊆ K(a, b) the words through every vertex of V. S_V is the image of K(a, v₁) ⊗ … ⊗ K(v_k, b), and it is face-closed. S_V ∩ S_W is S_{V ∪ W} if V ∪ W is a chain, and empty otherwise. The S_{{v}} cover the crossing part K_×(a, b).
-   - The raw crossing part A_×(a, b) is the colimit over 𝒮 of V ↦ E′_{k+1}(A_Δ(a, v₁), …, A_Δ(v_k, b)), glued by exact computadic pushouts. This diagram is Reedy cofibrant (r5 §3 third step, r2 Part XVI §§2–4, (5.2)).
-   - Termwise, E′(A_Δ(…)) → E′(νK(…)) is weak, by (3.1) and the induction hypothesis. E′(νK(…)) → νS_V is weak by Lemma T. Both maps are natural in V.
-   - By Lemma G, **A_×(a, b) → νK_×(a, b) is weak.**
+   - *[Replaced 2026-12-22 by the independent check, `reviews/theorem-hss-2026-12-22.md` §2. The earlier text took A_×(a, b) to be the colimit over 𝒮 of V ↦ E′_{k+1}(A_Δ(a, v₁), …, A_Δ(v_k, b)). There is no such diagram of raw homs. The multitensor maps go E′(E′, …, E′) → E′, so for V′ ⊂ V nothing sends E′_V to E′_{V′}: the ternary composite of 0 → 1 → 2 → 3 is a generator of E′_{{1,2}} and is not in E′_{{1}}. r5 App. D6 §3 says the same, (3.5) being a coproduct.]*
+   - *The flag diagram.* Let 𝓕 be the poset of flags φ = (U₀ ⊊ … ⊊ U_n), n ≥ 0, in 𝒮. For homs H of an E′-category (raw or strict) put G_H(φ) := E′_{U₀}(E′_{U₁}(… E′_{U_n}(H))), where each E′_{U_i} is applied inside the blocks cut out by U_{i−1}, and the innermost inputs are the full shorter homs of H between consecutive vertices of U_n. Dropping U_i with i < n is multitensor substitution. Dropping U_n is composition in H. So G_H is a functor on 𝓕^op.
+   - *Raw side.* Each G_A(φ) → A_×(a, b) is a sub-computad inclusion (r2 Part XIII, (5.2), r5 App. D6 §§1–3). Let x be a generator of A_× with outer zero-image T and arguments y_i. Then x ∈ G_A(φ) iff T ⊆ U₀ and each y_i lies in the restriction of φ to its interval. This condition on the y_i is the same for φ and φ ∪ {T}. So P_x = {φ : x ∈ G_A(φ)} is closed under subflags and under adding T, and contains {T}. It is contractible, by φ ⊆ φ ∪ {T} ⊇ {T}. By Lemma C, hocolim_{𝓕^op} G_A → A_×(a, b) is weak.
+   - *Comparison.* G_A(φ) → G_ν(φ) is weak by the induction hypothesis and (3.1), applied level by level. G_ν(φ) → νS_{U_n} is weak by (3.1) and Lemma T, applied level by level. Both are natural in φ. So hocolim G_A ≃ hocolim_{𝓕^op} νS_{max φ}.
+   - *Strict side.* max : 𝓕^op → 𝒮^op is homotopy cofinal: for W ∈ 𝒮 the relevant category is the poset of flags in 𝒮_{⊆W}, the subdivision of a poset with top W. So this is hocolim_{𝒮^op} νS_V, which is νK_×(a, b) by Lemma G in its indexed form (below).
+   - All maps lie over νK_×(a, b). By 2-out-of-3, **A_×(a, b) → νK_×(a, b) is weak.**
+   - *Lemma C (cells of a diagram).* Let 𝒬 be a finite poset and G a diagram on 𝒬 of sub-computads of a Q-computad A, with inclusions as maps. If P_x = {q : x ∈ G(q)} is contractible for every generator x of A, then hocolim G → A is weak. *Proof.* Filter by the skeleta of A. The k-th stage attaches, for each k-generator x, the diagram that is α!F_W D^k on P_x and ∅ elsewhere, along the same with ∂D^k. P_x is closed under the maps of 𝒬, so this diagram is a left Kan extension from P_x, and its homotopy colimit is P_x ⊗ D^k ≃ D^k. These are pushouts along cofibrations between cofibrant objects, and the skeleta form a sequence of cofibrations. ∎
+   - *Indexed form of Lemma G.* Different V can give the same S_V, so 𝒮 is not literally the poset of intersections in Lemma G. Lemma C applied to V ↦ B_{S_V} gives the same conclusion: {V : x ∈ S_V} is the set of nonempty subsets of the vertices of x, which has a top.
 2. **Declared generators.** By Lemma B, take a basis computad B for K(a, b) that restricts to a basis computad B_× for K_×(a, b). The raw A_×(a, b) is cofibrant and B_× → νK_× is a trivial fibration, so there is a weak map r : A_×(a, b) → B_× over ν.
    - A_Δ(a, b) is A_× with the declared a → b generators attached in context order along their actual attaching terms, which are cofibrant cell attachments (r2 Part XIII). Push these terms along r, and attach the same generators to B_× along the images. This gives a Q-computad B̃ and a weak map A_Δ(a, b) → B̃, by the gluing lemma for pushouts along cofibrations between cofibrant objects.
    - B̃ has one generator per element of the word basis K(a, b). The strict image of each declared generator's attaching term is its actual face table. By the homwise test (r2 Part V), that table is its atom table. So Q-SSC makes B̃ → νK(a, b) = 𝔉(Δ)(a, b) a trivial fibration. This is r2 Part XV's mechanism.
    - Hence **A_Δ(a, b) → 𝔉(Δ)(a, b) is weak**, which closes the induction. ∎
 
-*Consequences, unchanged in content.* Q3 holds for every pasting base and every n (R1 Parts III and VI give homwise strong Steiner presentations; R1 Part III §7's proviso is the θ check). couni's coTr_n is derived in two-tier L for every pasting Γ, and so is B23's L reading via the odd dual. The status of all of these is that of this theorem.
+*Consequences, unchanged in content.* Q3 holds for every pasting base and every n (R1 Parts III and VI give homwise strong Steiner presentations; R1 Part III §7's proviso is the θ check). couni's coTr_n is derived in two-tier L for every pasting Γ, and Tr_n(Γ; c) has ELid and FULL via the odd dual. The status of all of these is that of this theorem. *(Amended 2026-12-22 by the check.)* For B23 this is coherence of one side only. The equivalence Tr_n(Γ; c) ≃ Cone((Dⁿ)° ⊗ Γ; c)[π] in L also needs the right-hand side and π to exist in L, and S23 to hold for 𝔉-images rather than strict quotients. Neither is written down, even for pasting Γ.
 
 *What changed relative to the earlier text.*
 - **(i) The atom step in Lemma T.** The point 2 check's (c)3–4 attached x along ∂D^m → M′ and used ν(L ⊗ D^m) as the new corner. That is correct only when x's atom is a globe, which holds for example in globular and one-cut homs. Case 1 above (attach inside the atom) and Case 2 (glue atoms by Lemma G) replace it. This was found while writing the proof out. It is a gap in the check's replacement argument, not in its conclusion.
@@ -678,7 +683,7 @@ The Chapter 8 instances that once fell back to U4.6-L were settled by the one-cu
 
 *A caution on the form of the general statement.* "Two sink extensions of Γ with the same strict image relative to 𝔉(Γ) are equivalent under A_Γ" is probably **false** for this Γ. Its (x, z)-hom contains two parallel 6-cells with the same strict image and no 7-cell between them. Two sink extensions that attach a variable along one or the other would have equal strict images, but would plausibly not be equivalent under A_Γ. (Not proved; the obstruction would need the attachment to detect the missing 7-cell.) So the base-fixing statement must use the fact that both contexts are built by **the same syntactic decoration of Γ's actual terms**, not merely that their strict images agree.
 
-**Proposition U4.6-rel (base-fixing equivalence by generic decoration) [sketch; independent check 2026-12-22: **fails at steps 3–4 as written**; open, reduced to the marked input (G⁺) or the horn route, see the check below; posed in general form as `conjectures/outbox/gray-catt-base-fixing-decorations.md`].** For every finite L-context Γ and every n, there are σ, τ and κ as above between coTr_n(Γ; c)[γ] and the transposed cocone context, so colim's couni is derived at level n. *(Amended.)* B23 would follow from the repaired statement together with L-existence of (Dⁿ)° ⊗ Γ and of π, and the contravariant (REP) Morita lemma.
+**Proposition U4.6-rel (base-fixing equivalence by generic decoration) [sketch; independent check 2026-12-22: **fails at steps 3–4 as written**; open, reduced to the marked input (G⁺) or the horn route, see the check below; posed in general form as `conjectures/answered/gray-catt-base-fixing-decorations-prompt-2026-12-22.md`].** For every finite L-context Γ and every n, there are σ, τ and κ as above between coTr_n(Γ; c)[γ] and the transposed cocone context, so colim's couni is derived at level n. *(Amended.)* B23 would follow from the repaired statement together with L-existence of (Dⁿ)° ⊗ Γ and of π, and the contravariant (REP) Morita lemma.
 
 *Construction.* Both contexts are **decorations** of Γ: Γ followed by new variables N_i(v, l), one for each variable v of Γ and each basis cell l of the parameter. Their types are instances of templates over the universal disk D^{dim v}, with v's actual boundary terms w and their decorations decor_i(w) substituted in.
 - Decorations of composite terms come from generic decorated heads. For each head h over its pasting arity Q, there is a fixed term over the decorated cylinder Cyl_i(Q). This is spec §5.4.2's P(coh) := Π(Q, B)[Cone(γ)] for the cone side, and the r3 answer §7 "Decorating the heads" for the cocone cylinders.
@@ -705,7 +710,7 @@ If the check fails, the general form to pose is: generic decorations that agree 
 
 - **(a) "Both contexts are decorations of Γ": true in P, by definition in L, with three amendments.**
   - *coTr_n in P.* It is a decoration. Cones over arbitrary Γ use P(coh_{Q,B}[γ]) = Π(Q, B)[Cone(γ)] (spec §5.4.2). The cylinder recursion lifts by (coh_P[δ])↑ = (coh_{P↑Y})[δ↑] (`specified-cones.md` §9). So by induction on terms, L^k(t[δ]) = L^k(t)[δ↑…↑], and the level-n decoration of h[γ] is one generic term over Tr_n(Q; c) (O(Tr_n(OQ; c)) for cocones), substituted. O is a syntactic duality and OQ is pasting, so this passes to coTr_n. The variables over v are indexed by the basis of λDⁿ, as the proposition says.
-  - *coTr_n in L: not yet defined for n ≥ 1.* `specified-cones.md` §9 says "under L the shapes are the same contexts", but its fillers are CaTT RC and N fillers across objects. Spec §5.0 accepts those in L only with `ps`/`inv` marks and E5 ("cones over arbitrary Γ, higher: as RC across objects"; "N with objects in Y: `ps` on the squares + E5"). For pasting Γ the earlier checks avoid this: they presuppose an L-presentation of coTr_n with the right Gray images, which FULL on homwise strong Steiner contexts provides. **Amendment 1:** define coTr_n(Γ; c) in L as the decoration whose generic heads are chosen in L over the pasting-arity contexts coTr_n(Q; c), by FULL there (item 9 via the odd dual, R1 Parts III, V and VI), with the Gray images fixed by θ. Then it is a decoration by definition. Its identity with spec §5.4.3's O(Tr_n(OΓ; c)) then holds in P only.
+  - *coTr_n in L: not yet defined for n ≥ 1 (defined 2026-12-22: 'Definition of coTr_n(Γ; c) in two-tier L for every finite Γ' below).* `specified-cones.md` §9 says "under L the shapes are the same contexts", but its fillers are CaTT RC and N fillers across objects. Spec §5.0 accepts those in L only with `ps`/`inv` marks and E5 ("cones over arbitrary Γ, higher: as RC across objects"; "N with objects in Y: `ps` on the squares + E5"). For pasting Γ the earlier checks avoid this: they presuppose an L-presentation of coTr_n with the right Gray images, which FULL on homwise strong Steiner contexts provides. **Amendment 1:** define coTr_n(Γ; c) in L as the decoration whose generic heads are chosen in L over the pasting-arity contexts coTr_n(Q; c), by FULL there (item 9 via the odd dual, R1 Parts III, V and VI), with the Gray images fixed by θ. Then it is a decoration by definition. Its identity with spec §5.4.3's O(Tr_n(OΓ; c)) then holds in P only.
   - *The transposed context.* Lemma U4.5 is a statement about strict models. It does not show that any syntactic context "has this form". The syntactic transposed context for arbitrary Γ is **defined** by r3 §7's recipe: disk templates, then decorated heads, then substitution. **Amendment 2:** say so. Also, r3 §7 builds decorated heads only for the heads its Γ uses: one-hom binary heads, path composition, whiskerings and I, on one- and two-factor arities. "For every finite L-context" needs the m-factor version of Φ in (5). Iterating the right-to-left gluing H_i = C(T_{i+1}) ⊔ (T_{i+1} ⊗ H_{i+1}) gives the candidate, and r3 §7 item 1's naturality argument should go through. It has not been written.
   - *Faces of decorated heads.* Both decorations satisfy "the face of decor_i(h) is literally decor_i of the face expression". For decor₂ this is r3 §7 items 2 and 4. For decor₁ it holds because the types of lifts are built from the lifts of their boundaries (`specified-cones.md` §4.1, Lemma 1). That part passes.
 
@@ -753,7 +758,7 @@ Either is a good candidate for the standard-11 question. The current wording, "g
 5. Add the composition of comparisons (or route (ii)) needed for Lemma U4.3.
 6. Weaken the B23 sentence to "B23 would follow from the repaired statement together with L-existence of (Dⁿ)° ⊗ Γ and of π, and the contravariant Morita lemma".
 
-**In house, the horn route (2026-12-22, thread "Take over orphaned invertibility and colimit items") [sketch].** This concerns Q2(b) of the sent prompt `conjectures/outbox/gray-catt-base-fixing-decorations.md`. Let G(Γ)^inv be the context formed from the second decoration Cyl₂(Γ) by adding the first decoration's variables N₁(v, l) together with the comparison cells κ(v, l), marked invertible. These are added in context order. Each κ(v, l) has Leibniz-cylinder type, and N₁(v, l) is a free face of it.
+**In house, the horn route (2026-12-22, thread "Take over orphaned invertibility and colimit items") [sketch].** This concerns Q2(b) of `conjectures/answered/gray-catt-base-fixing-decorations-prompt-2026-12-22.md` (answered and verified 2026-12-22: Q2(b) holds; see the answer's §4). Let G(Γ)^inv be the context formed from the second decoration Cyl₂(Γ) by adding the first decoration's variables N₁(v, l) together with the comparison cells κ(v, l), marked invertible. These are added in context order. Each κ(v, l) has Leibniz-cylinder type, and N₁(v, l) is a free face of it.
 
 *Semantically the route works for every Γ.* Each step attaches a free end and an invertible cylinder cell along a boundary that already exists. That is a cell attachment along a generating equifibration map, of the kind used in r2 Part X §5 and the raw cylinder functor R_L of E5 r5 App. E1. So it is a trivial cofibration of raw L-algebras.
 - Hence A_{Cyl₂(Γ)} → A_{G(Γ)^inv} is a weak equivalence under A_Γ, and so, symmetrically, is A_{Cyl₁(Γ)} → A_{G(Γ)^inv}.
@@ -762,7 +767,55 @@ Either is a good candidate for the standard-11 question. The current wording, "g
 
 *What this does not give.* The zigzag gives the semantic Morita statement, Mod_{Δ₁}(A) ≃ Mod_{Δ₂}(A) under γ. But couni's soundness is already known from INIT's own levels (spec §6.3). What is open is the **syntactic** derivation of couni's premise: σ, τ and κ as substitutions. For that the zigzag has to be realised by syntactic transport. Concretely, N₁(v, l) := the transport of N₂(v, l) along κ⁻¹, with its cancellation fillers, as terms of L⁺ with (DES). This is Q2(b)'s Morita lemma for invertible-horn extensions, now with researchers. The in-house attempt continues with the transport terms over disks, where L⁺ relative coherence over pasting contexts (E5 r5, Conjecture 3.2) is available.
 
-**Base-fixing equivalence by cylinder lifting (2026-12-22, thread "Take over orphaned invertibility and colimit items") [sketch; independent check requested].** This is a candidate in-house answer to Q1 of the sent prompt `conjectures/outbox/gray-catt-base-fixing-decorations.md`, for every finite Γ. It goes through Q2(a) at pasting arities only. It never uses coherence of Γ or of 𝒞ᵢ(Γ). The idea is that σ is not chosen generically. It is built by lifting cylinders in the target syntax, which works in any L-algebra. Generic choices are needed only for the comparison cylinders of heads and types, and those live over pasting arities, where everything is coherent.
+**Definition of coTr_n(Γ; c) in two-tier L for every finite Γ (2026-12-22, thread "Take over orphaned invertibility and colimit items") [definition; well-formedness proved below at argument level].** This carries out amendment 1 above. The pattern is spec §5.4.2's (cones over arbitrary contexts, P(coh_{Q,B}[γ]) := Π(Q, B)[Cone(γ)]), with prescribed-boundary FULL over pasting arities in place of RC. It is instance (I) of `conjectures/answered/gray-catt-base-fixing-decorations-prompt-2026-12-22.md`.
+
+*Data.* Fix n and a fresh object variable c. Let 𝓛 be the basis of the parameter (λDⁿ)°, in a face-closed order. For a pasting context Q, coTr_n(Q; c) is the L-context with the following variables:
+- Q, then c : ⋆;
+- for each variable q of Q and each l ∈ 𝓛, in face order, a variable N(q, l).
+
+The type of N(q, l) is a type whose 𝔉-image is the boundary of the generator of the canonical strong Steiner complex K_n(Q) (the odd dual of Dⁿ ⊗ (c ⋆ Q) relative to {c} ⊔ Q, R1 Part III). Its source and target are terms in the earlier variables.
+
+These types exist and are fixed once:
+- K_n(Q) is homwise strong Steiner with the canonical basis (R1 Parts III and VI).
+- So, by induction along the face order, the earlier part of coTr_n(Q; c) is coherent (Theorem HSS).
+- Hence the prescribed-boundary FULL step provides boundary terms with the canonical 𝔉-images. For globular Q these can be read off from spec §5.3.1 and §5.4.1.
+
+Only the types for disks are used in what follows:
+- **Types.** T_{m,l} := the type of N(top, l) in coTr_n(D^m; c), a type over coTr_n(D^m; c) minus N(top, l).
+- **Heads.** For each L-head coh_{Q,B} (Q pasting) and each l ∈ 𝓛, H_{Q,B,l} is a term of coTr_n(Q; c), chosen by recursion on l and on the size of terms:
+  - its type is T_{m,l} instantiated at the decorations already defined, where m = dim B + 1, for the classifying substitution of the cell coh_{Q,B}[id] and its boundary terms, and for H_{Q,B,∂l};
+  - its 𝔉-image is the canonical cell l ⊗ coh_{Q,B}[id] of 𝔉(coTr_n(Q; c)).
+
+  The term exists by prescribed-boundary FULL in coTr_n(Q; c), once the boundary already has the canonical image. That holds by induction, since the canonical faces are the θ check's, which is hom-local. The term is fixed once per (Q, B, l).
+
+*Recursion on Γ.* For any finite L-context Γ, define the decoration 𝒟(t, l) of every term t of Γ and the context coTr_n(Γ; c) together, along Γ's context order:
+- 𝒟(x, l) := N(x, l) for a variable x;
+- 𝒟(coh_{Q,B}[δ], l) := H_{Q,B,l}[δ̂], where δ̂ : coTr_n(Q; c) → coTr_n(Γ; c) sends q ↦ δ(q), c ↦ c, and N(q, l′) ↦ 𝒟(δ(q), l′);
+- for each variable v of Γ of dimension m, add N(v, l) : T_{m,l}[χ̂_v] for each l ∈ 𝓛 in face order. Here χ_v : D^m → Γ classifies v (top ↦ v, boundary ↦ the boundary terms of v), and χ̂_v is its decoration as above.
+
+coTr_n(Γ; c) is Γ, c, and these N(v, l). **For pasting Γ it is literally the context coTr_n(Q; c) above,** because each variable's boundary is a variable there, so 𝒟 never calls a head.
+
+*Well-formedness.* Every δ̂ and χ̂_v is a well-typed substitution, by simultaneous induction on Γ's order and on terms. The one identity needed is that decoration commutes with substitution:
+
+𝒟(t[ρ], l) = 𝒟(t, l)[ρ̂] for every substitution ρ.
+
+- For variables, this is the definition of ρ̂.
+- For t = coh_{Q,B}[δ], both sides are H_{Q,B,l}[(δ ∘ ρ)^], because (δ ∘ ρ)^ = ρ̂ ∘ δ̂ by the inductive case on the δ(q).
+- So N(q, l′)'s type in coTr_n(Q; c), which is T[χ̂_q], is carried by δ̂ to T[(δ ∘ χ_q)^] = T[χ̂_{δ(q)}]. That is the type of 𝒟(δ(q), l′):
+  - when δ(q) is a variable, by the definition of N;
+  - when δ(q) is a coherence, by the choice of H's type.
+- The marks needed are those of two-tier L for heads over pasting arities: H is a term of coTr_n(Q; c) found by FULL there, so its heads are accepted in Q. Substitution preserves acceptance.
+
+*Strict image.* η(coTr_n(Γ; c)) is the cotensor model: by structural induction, every N(v, l) and every 𝒟(t, l) has the canonical image, because every H does. So F(coTr_n(Γ; c)) presents the strict cocone transfor shape for every Γ. This is what couni's semantics reads.
+
+*Relation to the other forms.*
+- In P (plain CaTT), the same recursion with RC fillers gives spec §5.4.3's O(Tr_n(OΓ; c)). The two agree there up to RC, and literally on globular Γ when the same fillers are chosen.
+- In L, different choices of the H with the same atomic tables give base-fixing equivalent contexts for every Γ. So do instance (I) and instance (II). Both follow from `conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md` §§2–4 (verified): its generic heads are chosen as here, with identity collapsed image, by FULL.
+- Instance (II) (the transposed cocone context) is a decoration in the same sense, with heads from R3 §7.
+
+*What is not claimed.* There is no coherence of coTr_n(Γ; c) for non-pasting Γ; R3's context refutes it. Only well-formedness, the strict image, and independence of the choices up to the base-fixing question are claimed.
+
+**Base-fixing equivalence by cylinder lifting (2026-12-22, thread "Take over orphaned invertibility and colimit items") [sketch; independent check 2026-12-22: holds for instances (I) and (II) with Steps 1 and 3 amended, `reviews/base-fixing-cylinder-lifting-2026-12-22.md`; **superseded the same day by the researchers' answer**, `conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md`, verified].** *Status note: the sketch's hypothesis, one fixed generic comparison cylinder per head and per disk type, is a strictly natural comparison system, not the prompt's pointwise quantifier, which the answer's companion refutes. Step 2 is the answer's §4. Step 1 is replaced by the answer's §2 (two copies of the last atom).* This is a candidate in-house answer to Q1 of `conjectures/answered/gray-catt-base-fixing-decorations-prompt-2026-12-22.md`, for every finite Γ. It goes through Q2(a) at pasting arities only. It never uses coherence of Γ or of 𝒞ᵢ(Γ). The idea is that σ is not chosen generically. It is built by lifting cylinders in the target syntax, which works in any L-algebra. Generic choices are needed only for the comparison cylinders of heads and types, and those live over pasting arities, where everything is coherent.
 
 *Notation.*
 - Yᵢ := P(𝒞ᵢ(Γ)) is the L⁺ syntax (with DES) of the i-th decoration. It is a raw L-model.
@@ -775,6 +828,8 @@ Either is a good candidate for the standard-11 question. The current wording, "g
 
 K^T is itself a term over G(D^m)^inv, chosen in Step 1. The recursion is well-founded in m. G(Q)^inv marks every κ `inv`. For pasting Q, G(Q) is homwise strong Steiner (prompt item 2, the (G) check). In the strict model, padded and Gray-cylinder forms agree, so this is the same G(Q) up to the generic comparison of padding formulas, which is a hom-internal native coherence over the cylinder classifier V_i of r5 (4.1).
 
+*[Check, Step 1: r5 (5.1) is proved for Cartesian targets (App. E3) and S_c is a Gray target, so "verbatim" fails. Replacement, review §2: start from P(𝒞₂(Q)), which is trivial over S_c by HSS, and add each pair (N₁, κ) as a trivial cofibration by r5 App. B4 Theorem 2.1. No localization, and no Leibniz form of κ, is needed.]*
+
 *Step 1 ((G⁺) at pasting Q): P(G(Q)^inv) → S_c is a homwise globular trivial fibration*, where S_c is the strict model with κ collapsed. (S_c is 𝔉(Cyl₂(Q)), with N₁ sent to N₂ through θ.) The proof is r5 §§6–8 verbatim, with X = A_{G(Q)} and S = S_c, once X → S_c is an L-local equivalence (r5 (5.1)). That replaces r5's (2.5). The local equivalence holds for three reasons:
 - A_{Cyl₂(Q)} → X is an L-local equivalence. For a local Y, maps X → Y that send κ to invertible cells are maps from A_{Cyl₂(Q)} together with fillers of invertible horns. The space of such fillers is a fibre of d₁ : R_L(Y) → Y restricted to prescribed lower faces, which is contractible because d₁ is a globular trivial fibration.
 - A_{Cyl₂(Q)} → S_c is weak by Theorem HSS (Cyl₂(Q) is homwise strong Steiner, R1 Part III).
@@ -782,8 +837,10 @@ K^T is itself a term over G(D^m)^inv, chosen in Step 1. The recursion is well-fo
 
 In §8, the marked ambient one-cells are loops at Γ's objects, as in r5: no κ is an ambient one-cell, because X and Γ's objects are shared. Consequences:
 - **ELid and FULL relative to S_c in every dimension, with prescribed boundaries.**
-- Over each disk and each head arity, choose K^T_{m,l} and K^H_{Q,B,l}. These are cylinders, from T¹/H₁ applied to the N₁ data to T²/H₂ applied to the N₂ data, with prescribed lower faces. Each top cell has identity S_c-image, so it is marked and invertible. The two sides have equal S_c-image by θ for instances (I) and (II); for general decorations, this equality is the pasting-equivalence hypothesis.
+- Over each disk and each head arity, choose K^T_{m,l} and K^H_{Q,B,l}. These are cylinders, from T¹/H₁ applied to the N₁ data to T²/H₂ applied to the N₂ data, with prescribed lower faces. Each top cell has identity S_c-image, so it is marked and invertible. The two sides have equal S_c-image by θ for instances (I) and (II); ~~for general decorations, this equality is the pasting-equivalence hypothesis.~~ *[Corrected 2026-12-22: for general decorations equal images do not give the cylinders. The researcher response has pasting-equivalent systems without them, and general Q1 as worded is false; `reviews/base-fixing-response-2026-12-22.md` §3.]*
 - The prompt's Q2(a) asks for this in general; here it is at argument level, on the inputs listed below.
+
+*[Check, Step 2: passes. Every pad that is inverted has identity image in 𝔉(𝒞₂(Γ)), interchangers of base cells with κ included, so it is `inv`. The transport maps are literal substitutions, DES(t) ↦ DES(t[…]); no package lifting is chosen. K^H must be chosen with K^T as its lower faces.]*
 
 *Step 2 (σ for every Γ, by lifting in Y₂).* By induction along Γ's context order and the face order on l, define:
 - a substitution σ on the N₁(v, l), with values in Y₂;
@@ -802,11 +859,15 @@ The cases:
 
 τ is built the same way, lifting through d₀ in Y₁.
 
+*[Check, Step 3: the composite cylinder does not have the lower faces a comparison τσ ⇒ id needs. Review §4 adds generic pairs (e, Φ) that supply them. Build τ with the decorations exchanged, lifting through d₁.]*
+
 *Step 3 (comparisons).* In Y₁, τ(c₂(v, l)) is a cylinder from τσN₁(v, l) to τN₂(v, l), and c₁(v, l) is a cylinder from τN₂(v, l) to N₁(v, l). Their composite is an invertible cylinder from τσ to id, relative to Γ and X. σ applied to τ is handled symmetrically. Composites of reversible cylinders exist by lifting against the joint endpoint equifibration (d₀, d₁), applied to a cylinder between cylinders, as in r5 App. B1–B2. So σ, τ form a **base-fixing equivalence**, with cylinder-shaped comparisons.
+
+*[Check: for the sent prompt this gives Q1 and Q3 for instances (I) and (II), and Q2(a) for padded κ. Q1 for general pasting-equivalent systems is refuted by the researcher response, which also proves (I) and (II) independently and in more detail; `reviews/base-fixing-response-2026-12-22.md`.]*
 
 *Conclusion, if the check passes.* Q1 holds for every finite Γ and every pair of decoration systems whose comparison cylinders K^T, K^H exist over pasting arities. Instances (I) and (II) have them for every n, by Step 1. The consequences:
 - couni's coTr_n premise is derived syntax in two-tier L for **every** Γ, given the definition of coTr_n as a decoration (the earlier amendment 1);
-- B23's L reading holds for every Γ, via the odd dual.
+- ~~B23's L reading holds for every Γ, via the odd dual.~~ *[Check: does not follow. Cone((Dⁿ)° ⊗ Γ; c)[π] is not shown to be a decoration in L with the matching 𝔉-image, even for pasting Γ.]*
 
 *Inputs.* Theorem HSS; r5 §§4–8 (R_L on every raw L-model, the L-local package resolution, the destructor tower) and App. B1–B2; FHM exact package lifting; r2 Part II rigidity (used only to see that lifted tops have identity strict image); θ for instances (I) and (II).
 

@@ -628,3 +628,43 @@ Fix an unmarked edge h : x → y, with B := γ(x), t : E_x → γ(h)*E_y the tra
 - *Step 1 as written is inconsistent.* The 1-end of the B ⊗ ⟦D¹⟧ piece must be γ(h)*(t e ↓ E_y), not e ↓ E_x. The correct piece is glued by DESC₀ at the lax marking from e ↓ E_x and γ(h)*(t e ↓ E_y) along t_*. That is valid, but then P_e's homs are not "read off" in closed form, so step 3 does not follow.
 - *Reduction.* DESC-univ at μ = all over C_h = (B ⊗ ⟦D¹⟧) ⊔_{B × {1}} γ(y) gives E|_{C_h} ≃ E|_{B⊗D¹} ⊔_{γ(h)*E_y} E_y. So (a′) is equivalent to the **relative G₁-tot over the Gray cylinder:** for t : E₀ → E₁ a cocartesian functor between cocartesian fibrations over B, the fibration glued over B ⊗ ⟦D¹⟧ has total space ((B ⊗ ⟦D¹⟧) ×_B E₀) ⊔_{E₀ × {1}} E₁. This is the corrected form of the relative G₁-tot that round 2 refuted with the *cartesian* base B × ⟦D¹⟧. Checks: point fibres (E₀ = E₁ = B) give B ⊗ ⟦D¹⟧; B a point gives §15's collage.
 - *What remains.* An in-house proof of the relative Gray G₁-tot. The difficulty is the homs of a pushout along t, which need not be fully faithful. Two routes: (i) §15's representables with the lax-glued piece, plus a hom computation for the pushout; (ii) base change along E₁ → B, reducing to t = id with E₀ replaced by the graph of t. The published route is straightening (Gepner–Heine Col Thm 3.4.6, relative form; round-2 R2), so this is a redo of a published result (standard 7). *Status:* reduced; in-house proof open. Owner: this thread (S59).
+
+**After the check (`reviews/dj-relative-gray-collage-2026-12-22.md`).**
+- *Direction.* The relative Gray G₁-tot implies (a′), by DESC-univ over C_h and pasting pushouts. The converse is not automatic, because B ⊗ ⟦D¹⟧ → C_h is not mono. Only this direction is used, so read "equivalent" above as "(a′) follows from".
+- *Truth (S1).* The relative Gray G₁-tot holds at citation level for *any* functor t over B, so the cocartesian hypothesis is dropped. The reviewer's Yoneda proof: by R2, maps E → Z are triples (κ₀, κ₁, an arrow κ₀ → κ₁ t in L(B, U)); by Response 1 (2), these are exactly the maps out of Z_cyl := (B ⊗ ⟦D¹⟧) ×_B E₀. It passes all the tests: point fibres, B = 1, t = id on I × X (the L3 setting) and the 0-section I → I × ⟦D¹⟧.
+- *Gap in (b) (S2).* (a′) gives maps Z_cyl → E′|_{B⊗D¹} over B ⊗ ⟦D¹⟧, but R2's comparison is a map Z_cyl → h*E′_y over B. Identifying the two needs:
+  - **Lemma (c).** Maps pr*E_x → F over B ⊗ ⟦D¹⟧ with 0-end r correspond to maps pr*E_x → pr*F₁ over B with 0-end v r.
+
+  (c) is true by R2, and for B = 1 it is §15's collage property. It does not follow from (a′), which is about maps out, not maps in. *Proposed in-house route:* the D¹-direction family of a map pr*E_x → F is a lax family of arrows of F out of the 0-end. §12.4's equivalence r_d lifts it into B_d, and B_d's arrows factor through the cocartesian lifts to the 1-end, which gives the map into pr*F₁. Until (c) is written, DESC-mix is stated in cylinder-piece form, as in §16.1.
+- *Routes (S3).*
+  - (i) is viable. E₀ × {1} ↪ Z_cyl is a full cosieve, since nothing leaves the fibre over 1. So the pushout's homs are Hom_T(z, e₁) ≃ ∫^{e} Z_cyl(z, (e, 1)) × E₁(t e, e₁), a cartesian coend, which reduces to step 3's formula. **Owed: the cosieve-pushout hom lemma.** For a pushout T = Z ⊔_X Y along a full cosieve X ↪ Z: T(z, z′) = Z(z, z′), T(y, y′) = Y(y, y′), T(y, z) = ∅ and T(z, y) = ∫^{x} Z(z, x) × Y(fx, y). In house this needs Z → ⟦D¹⟧ read as a correspondence, i.e. gluing over ⟦D¹⟧ for *arbitrary* (not only cocartesian) maps to ⟦D¹⟧. That is beyond the current rules, so it is the crux of route (i).
+  - (ii) is withdrawn: E₁ ⊗ ⟦D¹⟧ → B ⊗ ⟦D¹⟧ is not known to be a fibration.
+  - A third route, via Lemma L, the cartesian collage over B × ⟦D¹⟧ and π*, would need π to be exponentiable, which is unlikely for a localisation.
+
+*Status:* in-house open items for S59 are the cosieve-pushout hom lemma (route (i)) and Lemma (c), via §12.4. Both are published via straightening (round 2). Owner: this thread.
+
+### 16.3 Lemma (c) in house (sketch, 2026-12-22)
+
+Setting: F → B ⊗ ⟦D¹⟧ is cocartesian, with ends F₀ and F₁ over B and transport v : F₀ → F₁. Write pr*X := (B ⊗ ⟦D¹⟧) ×_B X.
+
+**Step 1 (the transport functor τ : F → pr*F₁ over B ⊗ ⟦D¹⟧).**
+- *On objects:* f over (b, s) goes to (b, s, τf), where τf is the cocartesian transport of f along u_b : (b, s) → (b, 1).
+- *On arrows:* take k : f → f′ over β : (b, s) → (b′, s′). Compose it with f′ → τf′ to get an arrow over γ := u_{b′} ∘ β : (b, s) → (b′, 1). By Lemma P, an arrow τf → τf′ over δ : b → b′ is the same as an arrow f → τf′ over δ ∘ u_b. So γ must be moved to a path of the form δ ∘ u_b.
+  - When γ is the upper path (u first), this is immediate.
+  - When γ is the lower path (fibre direction first), the Gray square's cell c relates the two paths. If c points from the upper to the lower path, CF-hom's *cartesian* hom fibration Hom_F(f, τf′) → Hom((b, s), (b′, 1)) pulls k back along c, to an arrow over the upper path. That arrow then factors through f → τf by Lemma P.
+  - If c points the other way, no such lift exists. So τ is defined exactly when the orientation of B ⊗ ⟦D¹⟧'s cell matches CF-hom's variance. That is the same matching that §12.4 (i) checked for the lax comma. *Owed:* confirm this for the Gray cylinder's cell.
+- *Functoriality:* by uniqueness of cartesian lifts and of Lemma P factorisations, the same pattern as §12.4. CF-wh gives compatibility with whiskering.
+
+**Step 2 (the correspondence).** φ ↦ τ ∘ φ sends maps pr*E_x → F over B ⊗ ⟦D¹⟧ with 0-end r to maps pr*E_x → pr*F₁ with 0-end v r. Inverse: by §12.4, a map into F over B ⊗ ⟦D¹⟧ is determined, up to a contractible choice, by its value at the 0-end together with the lax family of arrows to the 1-end. r_d : B_d → p ↓ X is an equivalence, so such a family is the same as its image under r, which is the data of τ ∘ φ.
+
+*Checks owed:* (i) the orientation in step 1; (ii) that step 2's inverse lands over B ⊗ ⟦D¹⟧, not only over its 1-skeleton (the all-degree mixed test of §9.2 should give this). With (c), DESC-mix's pullback-cylinder form follows from (a′), and (a′) still needs the cosieve-pushout hom lemma (§16.2, route (i)). *Status:* sketch, checked (`reviews/dj-lemma-c-2026-12-22.md`). Owner: this thread (S59).
+
+**After the check.**
+- **(i) Orientation is confirmed.** By the Leibniz rule (conventions §3), ∂⁻(β ⊗ i) = u_b ; (β ⊗ 1), the upper path, and ∂⁺ = (β ⊗ 0) ; u_{b′}. So c runs from the upper path to the lower one. The composite (f′ → τf′) ∘ k sits at c's target, and the cartesian hom fibration lifts with the target fixed, so the lift exists. **(C1)** At higher levels, ∂^±(α ⊗ i) contains α ⊗ ∂^{(−1)^n ±} i, so the side carrying the 0-end data flips with n, as CF-hom's variance does. This is the parity of Lemma A (§12.1: every e-boundary flips). So τ is defined on mixed cells of every dimension. Under the oplax cylinder it would not exist.
+- **(ii) The inverse covers all of B ⊗ ⟦D¹⟧, given C2.** §12.4's lift gives a map out of E_x ⊗ ⟦D¹⟧, not out of pr*E_x. **Lemma (C2):** E_x ⊗ ⟦D¹⟧ → pr*E_x is the localisation at the mixed cells w ⊗ i with w vertical (over an identity of B). This is the product test (round 2, Response 2 §2) applied fibrewise. The lifted map sends those cells to distinguished cells over degenerate base cells, which are invertible, so it factors uniquely, since a localisation is an epimorphism. The localisation is surjective on objects, so the 1-end objects are covered too. The round trips follow from r_d's uniqueness. *Owed:* an in-house proof of C2, which reduces to C1′ (ch. 8) applied in each fibre, together with DESC-univ.
+
+With (c), DESC-mix's pullback-cylinder form follows from (a′). The one remaining in-house item for S59 is the hom lemma for pushouts along a cosieve (§16.2 route (i)), plus C2.
+
+### 16.4 Outbox (2026-12-22)
+
+The two remaining lemmas stalled in house. The cosieve-pushout hom lemma seems to need gluing over ⟦D¹⟧ for arbitrary maps, which no current rule gives. Under standards 11–12 the whole question went out as one general prompt: `conjectures/outbox/oriented-descent-without-straightening.md`. It asks whether all-map oriented descent is derivable from DESC, DJ and C1′ without straightening, or whether some model shows it is not. Its sub-steps are the cosieve-pushout lemma and C2. If an extra axiom is needed, a candidate is "every functor to ⟦D¹⟧ is exponentiable" (Ayala–Francis prove this for (∞,1)). The in-house attempt continues (owner: this thread).

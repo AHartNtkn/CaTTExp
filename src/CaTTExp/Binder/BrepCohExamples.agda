@@ -27,7 +27,7 @@
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
-open import CaTTExp.Binder.Brep using (BF; brep; kAll; kLeg; kLam; kBeta; kBetaI; kEta; kEtaI; kCone; kConeI; pt)
+open import CaTTExp.Binder.Brep using (BF; brep; kAll; kLeg; kLam; kBeta; kBetaI; kEta; kEtaI; kCone; kConeI; kLamU; kBetaU; pt)
 open import CaTTExp.Binder.BrepCoh
 open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
 
@@ -672,4 +672,67 @@ _ : ok (tyOf ε (bnd (cell pNatWG fwd pt) 1 n4Tel ⟨⟩)) ∷
     ok (tyOf ε (bnd (cell pNatWI fwd pt) 0 (Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ one X) (bvar 0 1)) ⟨⟩)) ∷
     fullSide (cell pNatWI fwd pt) 0 (Tθ ▸ tag ⋆ X ▸ tag (arr ⋆ X X) (idT X)) ∷ []
     ≡ false ∷ false ∷ false ∷ false ∷ false ∷ []
+_ = refl
+
+------------------------------------------------------------------------
+-- The derived η (notes/comparison-triangles.md; spec §9.3): Λ on cells
+-- for arbitrary parallel maps (kLamU) applied to β_{f;π}, at f := suc
+-- over ℕ's nonempty Δ = (X, z, s). Its type is exactly the primitive
+-- η's, and its comparison (kBetaU) has exactly the type of the
+-- β–η triangle pTri with η_f replaced by the derived η.
+open CohConstruction NK (λ _ _ → true) (λ { ⊤c ⊤c _ → refl }) (λ _ → true) coneShape
+  using (etaD; etaDTel; triD; lamUBody)
+
+ηD : Tm
+ηD = etaD Tθ 3 X ℕ suc′
+
+ηP : Tm
+ηP = bnd (old (brep kEta pt)) 0 eTel ⟨⟩
+
+_ : tyOf ε ηD ≡ tyOf ε ηP
+_ = refl
+
+_ : ok (tyOf ε ηD) ∷ wfTy ε ηD ∷ [] ≡ true ∷ true ∷ []
+_ = refl
+
+-- the comparison at the model σm, against pTri
+private
+  πm : Tm
+  πm = legTm pt Tθ 0 σm
+  bodyS : Tm
+  bodyS = comp suc′ (arr ⋆ ℕ ℕ) X (legTm pt Tθ 0 (⟨⟩ ,ₛ bvar 0 0 ,ₛ bvar 0 1 ,ₛ bvar 0 2))
+  uS : Tm
+  uS = lamOf Tθ ℕ (arr ⋆ ℕ X) bodyS
+  βm : Tm
+  βm = bnd (old (brep kBeta pt)) 0 (Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ X) bodyS) σm
+  A₂m : Ty
+  A₂m = lamUBody ℕ ℕ (var 0) πm uS suc′
+  triTy : Tm → Ty
+  triTy e = arr A₂m (Cy.rwT 0 1 e (arr (arr ⋆ ℕ ℕ) uS suc′) (var 0) πm) βm
+
+_ : tyOf Γm (triT fwd) ≡ just (triTy ηP)
+_ = refl
+
+_ : tyOf Γm (triD Tθ 3 X ℕ suc′ σm) ≡ just (triTy ηD)
+_ = refl
+
+_ : wfTy Γm (triD Tθ 3 X ℕ suc′ σm) ≡ true
+_ = refl
+
+-- kLamU rejects a body of the wrong type (u′ := Λ(f;π) while α's target
+-- is f ; π), and a u′ mentioning Δ.
+private
+  πg : Tm
+  πg = legTm pt Tθ 0 (⟨⟩ ,ₛ bvar 0 0 ,ₛ bvar 0 1 ,ₛ bvar 0 2)
+  βg : Tm
+  βg = bnd (old (brep kBeta pt)) 0 (Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ X) bodyS) (⟨⟩ ,ₛ bvar 0 0 ,ₛ bvar 0 1 ,ₛ bvar 0 2)
+  badTel badTelΔ : Ctx
+  badTel  = Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ ℕ) uS ▸ tag (arr ⋆ ℕ ℕ) uS ▸ tag (lamUBody ℕ ℕ X πg uS suc′) βg
+  badTelΔ = Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ ℕ) uS ▸ tag (arr ⋆ ℕ ℕ) (bvar 0 2) ▸ tag (lamUBody ℕ ℕ X πg uS (bvar 0 2)) βg
+
+_ : etaDTel Tθ 3 X ℕ suc′ ≡ Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ ℕ) uS ▸ tag (arr ⋆ ℕ ℕ) suc′ ▸ tag (lamUBody ℕ ℕ X πg uS suc′) βg
+_ = refl
+
+_ : ok (tyOf ε (bnd (old (brep kLamU pt)) 0 badTel ⟨⟩)) ∷ ok (tyOf ε (bnd (old (brep kLamU pt)) 0 badTelΔ ⟨⟩)) ∷ []
+    ≡ false ∷ false ∷ []
 _ = refl

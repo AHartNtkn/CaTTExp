@@ -367,7 +367,7 @@ Every use, across the spec, the notes, the checker and the Agda, of DESC_{≥1} 
 | G₁-tot (homs of the collage from DESC-or and DJ) | universe-free-principles §3.3 steps 1–4 | fails at step 3 for non-groupoid homs | revision note; F10g reopened |
 | Relative G₁, G⁺ total-space formula | spec/09 G⁺ row; §3.3 | survives for groupoid C_v, fails in general | row revised |
 | Lists via G⁺ | spec/09 | survives (set-valued pieces) | none |
-| §9.7 object-indexed colimits | spec/09 row 9.7 | "lax colimit as total space": groupoid-valued only; localisation of the glued total space survives as a statement about the DESC₀ total space | row revised; check pending (S59) |
+| §9.7 object-indexed colimits | spec/09 row 9.7 and §9.7 | "lax colimit as total space": groupoid fibres only. Pseudo colimit as localisation of the DESC₀ total space at cocartesian cells: survives for every index (checked 2026-12-22: maps out of E[cocart⁻¹] are cocartesian functors to Z × I, hence by straightening of cocartesian functors maps out of the pseudo colimit). Sequential colimits: survive. Left Kan extensions: survive for indices with groupoid homs; in general they depend on the Gray vs cartesian weighting (outbox Q2) | §9.7 revised |
 | Prop G_k, Fib(⟦Γ⟧) ≃ lax diagrams | higher-inductive §6 | survives on objects and cocartesian maps; fails on all maps | revision note; F11c reopened |
 | ℕ, ℤ, encode–decode, T-graph, T-loc, EX, coequalisers | notes passim | survive (set/groupoid fibres) | none |
 | Checker vignette 16, `desc_datum` | checker | survives (DESC₀, discrete colimits, groupoid pieces) | none |
@@ -378,3 +378,33 @@ Every use, across the spec, the notes, the checker and the Agda, of DESC_{≥1} 
 | RelCollage.agda, "lax form over the Gray cylinder" remarks | Agda comments | the lax form is now suspect (it would make the collage the Gray pushout) | left as remarks; superseded by this table |
 
 **What replaces the lost uses.** No use found needs the general (non-groupoid) total-space formula or DESC₁ for all maps: every concrete construction downstream uses set or groupoid fibres or cocartesian maps. The general statement that would restore them, which cylinder (cartesian, pseudo-in-the-fibre comparisons) makes straightening of all maps and descent hold together for all fibres, is the lead question of the rewritten `conjectures/outbox/lax-straightening-all-functors.md` (§11.5 (d)).
+
+## 12. DJ_L above the strict height, under the new CF-L (in-house sketch, 2026-12-22)
+
+Goal (ledger S58): prove DJ-cocart_L, DJ-sec_L and DJ-uni_L for every C and a : C with CF-L read as §11.3 (CF-1, CF-hom, CF-wh), without citing Gepner–Heine Thm 4.5.6. The strict-height proofs (§3.2, §5, §11.1) are the base case. The argument is an induction on the dimension of the cells involved. It uses one structural fact: **the hom objects of a lax slice are slices or coslices of hom objects, alternating with dimension.**
+
+**Variance of CF-hom.** By Gepner–Heine 2607.18418 Thm 1.7.1 (3), stated for cartesian fibrations, a cartesian fibration has cartesian 1-lifts, and its hom maps are *cocartesian* fibrations, functorially in pre- and post-composition. Dually, a cocartesian fibration has cocartesian 1-lifts and cartesian hom maps, and those have cocartesian hom maps, and so on. So the variance alternates with each level: cocartesian at odd levels, cartesian at even levels. (This fixes the reading of §11.3's "variance Def. 3.2.3 assigns at each level".)
+
+**Lemma A (homs of a lax slice).** For (c, φ), (c′, φ′) in a ↓ C, the comma's universal property (chapter 6) gives
+  Hom_{a↓C}((c, φ), (c′, φ′)) ≃ Hom_C(c, c′) ×_{Hom_C(a, c′)} (Hom_C(a, c′) / φ′),
+the pullback along φ^* = (– ∘ φ) of the projection from the *slice* over φ′ (cells θ : kφ ⇒ φ′ point *into* φ′). One level up, the hom of the slice X / b (X = Hom_C(a, c′), b = φ′) between (x, t) and (x′, t′) is the pullback of a *coslice* t ↓ Hom(x, b) → Hom(x, b) along (t′ ∘ –). The direction flips at each level by Steiner's sign rule for the Gray cylinder through which the lax comma is computed: ∂^α(x ⊗ e) = ∂^α x ⊗ e + x ⊗ ∂^{(−1)^{|x|} α} e. For an n-cell x of the base, the comparison cell x ⊗ e runs from the 0-end to the 1-end when n is even, and from the 1-end to the 0-end when n is odd. So at level n the hom of a ↓ C is (a pullback of) a slice for odd n and a coslice for even n.
+
+**Lemma B (pullback).** (Co)cartesian fibrations in the CF-L sense are stable under pullback, at every level. Lifts pull back, and the hom maps of a pullback are pullbacks of hom maps, so this follows by induction on the level, from the 1-level statement (the marked comma and cotensor are limits and commute with pullback).
+
+**Claim(n).** For every C and a : C, the projection a ↓ C → C satisfies the cocartesian conditions through level n, and the projection C / a → C satisfies the cartesian conditions through level n.
+
+*Induction.* At level 1, the cocartesian lifts are the identity-filler cells (k, refl). Their universal property against pseudo squares is the strict-height computation of §3.2, which is representable and uses only the comma's universal property, so it holds at every height. Dually for C / a. For level n + 1: by Lemma A, the hom maps of a ↓ C are pullbacks of the projections X / b → X, with X a hom object. By Claim(n) applied to X, and Lemma B, they are cartesian through level n. That is exactly what CF-hom asks of a cocartesian fibration at level n + 1 (the variance alternates the same way: odd levels are cocartesian, even levels cartesian, as in Lemma A). Dually for C / a, whose hom maps are pullbacks of coslice projections b ↓ X → X. CF-wh: pre- and post-composition act on these hom maps by maps of slices over maps of bases. They preserve the identity-filler lifts, which by Claim(n) are the distinguished cells, so they are maps of (co)cartesian fibrations.
+
+Since CF-L is a tower with one clause per level, Claim(n) for all n gives **DJ-cocart_L: π_a is a CF-L fibration** at every height. The characterisation of the distinguished cells, those whose filler at each level is invertible, comes out of the induction. It is DJ-cocart_L^d. DJ-cocart_L^♮ adds pseudo-ness, by the definition of the marked image.
+
+**DJ-sec_L and DJ-uni_L.** Let p : E → C be CF-L and e : E over a.
+- *Existence (DJ-sec_L).* As in §5, h : a ↓ C → E is defined by applying ℓ^♮ to the radial family (the contraction of a ↓ C onto (a, 1), which is pseudo, with identity fillers, hence in the marked image), and evaluating at the end. This construction does not depend on the height.
+- *h is strongly cocartesian.* h must send distinguished cells of every level to distinguished cells. Level 1 is Theorem 5.1 in its general form (§11.1, "local ⟺ cartesian filler"). For level n + 1, the map h induces on homs is, by Lemma A, a map of fibrations from a pullback of a slice projection to p's hom map. It sends the identity-filler lifts to lifts, because h is built from ℓ^♮ and CF-wh makes whiskering preserve distinguished cells. So by Claim(n) it preserves the distinguished cells at level n + 1.
+- *Uniqueness (DJ-uni_L).* Two strongly cocartesian h, h′ that agree at ι are compared along the radial cocartesian arrows by the (FF) lemma (§11.1, which survives above the strict height by review P1). At level n + 1 the comparison is unique because the hom-level fibrations are (co)cartesian with distinguished lifts preserved by both h and h′ (induction).
+
+**What is not yet checked (owner: this thread).**
+1. Lemma A at level ≥ 3: the identification of hom objects of the lax comma, computed through the Gray cylinder, with iterated slices. Steiner's sign rule gives the alternation of directions. That the hom object of the comma is *exactly* the pullback of the slice, rather than a Gray-twisted variant, needs the kernel's hom objects of commas (`limits-metatheory.md` §5.4) written out at level 3. This is the step most likely to hide a Gray-versus-cartesian issue like §11.4's.
+2. That Gepner–Heine's level-n variance and Steiner's level-n sign agree at every n. Both alternate, and they agree at levels 1 and 2, so they agree everywhere *if* each alternates strictly. Gepner–Heine's alternation is from their Thm 1.7.1 (3), read from the paper's introduction; their Def. 3.2.3 itself was not available to check.
+3. Lemma B in the kernel's terms (it is standard semantically).
+
+Items 1 and 3 can be advanced with the checker's Steiner-complex tooling: compute the hom of 0 ↓ D³ and 0 ↓ D⁴ directly and compare with the iterated slice. Item 2 needs the text of 2607.18418 §3.2.

@@ -1,6 +1,6 @@
 # How the formers enter the Rocq kernel
 
-*Thread "Move the formalization to Rocq", 2026-12-22. Ledger S86. Status: proposed; the main mechanism is tested by a prototype; an independent reading has been requested and nothing should be built on this before it. The rules are those of `spec/`; this note says only how Rocq represents them.*
+*Thread "Move the formalization to Rocq", 2026-12-22. Ledger S86. Status: read twice independently (adopt, with changes, all listed below); the generic part is built in `rocq/Kernel/`. The rules are those of `spec/`; this note says only how Rocq represents them.*
 
 **Summary.** Every former is a closed head applied to a substitution, exactly as `coh` is. A former is described by one record (closed premises, arity, result type, marks), and there is one term syntax, one typing judgment and one checker, all generic in that record. Universal properties refer to a *declaration*, a closed piece of data with parameters, in the way an inductive type with parameters is declared once and then used at many arguments.
 
@@ -9,15 +9,14 @@ The prototype is `rocq/Design/HeadKernel.v` with `rocq/Design/HeadExamples.v`. I
 ## 1. Syntax
 
 ```
-A ::= ⋆ | t →_A u | (L ▸ Z)                L a list of objects; unary maps are ⋆-arrows
-t ::= x | coh_{Δ,A}[σ] | k⟨I⟩{e}[σ]        k a kind, I its index, e evidence, σ its arguments
-I ::= a finite list of contexts with marks, types, terms, substitutions, and evidence for I's own premises
+A ::= ⋆ | t →_A u
+t ::= x | coh_{Δ,A}[σ] | k⟨I⟩[σ]           k a kind, I its index, σ its arguments
+I ::= a finite list of contexts with marks, types, terms and substitutions
 ```
 
 - **k** is a finite tag with numbers in it: `all`, `leg`, `lam`, `beta`, the (DES) destructors, `full`, `sub`, an opaque definition's name, and so on. Every count a rule needs (a number of parameters, a position, a level) is stored in k and never recovered by matching. Recovering one by matching gave a real defect in Agda (`CaTTExp.Binder.SubSideUnstable`).
-- **I is closed data**: a first context P of parameters, and pieces over P. Substitution does not enter I: k⟨I⟩{e}[σ][τ] = k⟨I⟩{e[τ]}[σ[τ]].
-- **e** gives evidence for marks that the arguments must have and that the mark judgment does not find by itself (§4).
-- (L ▸ Z) and evidence are not in the prototype. The form (L ▸ Z) waits for the reading of chapter 8 described in §6.
+- **I is closed data**: a first context P of parameters, and pieces over P. Substitution does not enter I: k⟨I⟩[σ][τ] = k⟨I⟩[σ[τ]].
+- Evidence, where a head consumes it, is one more argument of that head (§4). It is not in R1.
 
 The port's `operation` constructor stores the arity and the result type in each occurrence. Here they are computed from (k, I), and the occurrence stores the index instead.
 
@@ -31,7 +30,9 @@ A partial function `rule_of k I` gives a record:
 | premises | a list of judgments over P, or over P followed by bound variables: Δ ⊢, Δ ⊢ t : A, Δ ⊢ σ : E, Δ ⊢ t m |
 | arity, with marks | a closed context that starts with P |
 | result | a type over the arity |
-| lifts | the cells whose invertibility makes the occurrence `inv` (none for an object, the empty list for a comparison cell, θ for a lift of θ) |
+| declared | the marks that every occurrence has. They are computed from the index, so the generic operation of an `inv` entry, which is a `lam` whose body is π ; d, is declared `inv` (BREP-mark), and so are opaque definitions and the DESC symbols |
+| lifted | whether the occurrence is also `inv` when all its lifted premises are |
+| shape | what a coherence reads when the former occurs in its type: only the (DES) destructors have one, and every other former is rejected there |
 
 The typing judgment has the structural rules, (coh), and
 
@@ -41,7 +42,7 @@ rule_of k I = r      Γ ⊢ σ : r.arity, with its marks      r.premises hold
                     Γ ⊢ k⟨I⟩[σ] : r.result[σ]
 ```
 
-(op), (DES), opaque definitions, BREP, FULL, SUB and the DESC symbols are values of `rule_of`. So these theorems are proved once, for any `rule_of` whose arity and result are well scoped: weakening, substitution, uniqueness of types, stability of marks, checker soundness and completeness. Adding a former means adding its record, with two obligations of its own: scoping, and that the result is a well-formed type when the premises hold.
+(op), (DES), opaque definitions, BREP, FULL, SUB and the DESC symbols are values of `rule_of`. So these theorems are proved once, for any `rule_of` whose arity and result are well scoped: weakening, substitution, uniqueness of types, stability of marks, checker soundness and completeness. Adding a former means adding its record, with two obligations of its own: the rule commutes with unfolding opaque definitions, and the result is a well-formed type when the premises hold. Scoping is a Boolean test on the record, so it needs no proof.
 
 **The checker** runs on fuel, because a premise can mention a context that is not a subterm of the occurrence. Running out of fuel is a separate answer from rejection. Soundness does not mention fuel. Completeness says that enough fuel exists for every derivable judgment, and a further theorem is owed: every raw term has enough fuel. That theorem is what makes the judgment decidable.
 
@@ -70,9 +71,21 @@ This answers the objection that decided S79 against closed heads as first encode
 
 Substitution stability needs one fact beyond the port's: the judgment is monotone in the marks of the context.
 
-**Evidence is stored, never searched for.** Two places need it: marks required of arguments (stored in e) and mark premises on cells over the index (stored in I beside the cell). Checking evidence is a Boolean function with a soundness theorem against spec §3.7's judgment. (DES) at evidence is the ordinary (DES) head whose application carries that evidence, so there are no separate inverse formers. Terms with different evidence are different terms.
+**Evidence** is designed in [rocq-evidence-substitution.md](rocq-evidence-substitution.md) (R6). Equality of terms stays syntactic. Evidence sits inside a term only where a head consumes it, as (DES) does. Elsewhere it is part of the derivation, and the checker takes it as a separate certificate. A substitution then comes with the evidence that its terms have the marks of its variables. In the kernel (`Kernel/Worlds.v`), evidence is a function that gives inv and ps marks for a term of a context in a world. The judgment joins them at every node, so a composite of cells that are inv by evidence is inv by the ordinary clause, and premises see the evidence through the arguments' marks. The general theorems take one kernel to another whose evidence may differ. Each asks that a mark given by the first evidence holds for the resulting term by the second. The bodies of opaque definitions are checked without evidence.
 
-**Hooks.** (FULL-mark), (SUB-mark) and (SUB-tail) are clauses of the mark judgment on composites that end in ι. ι's index is closed, so the test is syntactic equality and survives substitution.
+**Marks of composites and objects (R1b, done).** (FULL-mark), (SUB-mark) and (SUB-tail) are clauses on terms other than the former itself, and object marks are computed from the marks of subterms. The readings found that such a clause also has to work inside a premise, where a cell that ends in a parameter counts as ending in ι when the argument does, and that it needs types. The solution is one change to the judgment (`Kernel/Worlds.v`):
+
+- A mark is read in a *world*. This is the instance that the variables have at the occurrence, together with the marks of the variables in that instance. At the top the instance is the identity. In a premise the parameters have the arguments of the application as values, and the premise's own variables are fresh. So a clause that inspects a term sees ι itself where a parameter has it as argument, and nothing has to be induced on parameters separately.
+- A kernel has one optional *hook* with two functions. `cell_hook t A` gives the marks inv and ps of a cell t of type A, both at the instance. `object_hook ms t` gives the grades h for which t is grpd_h, from the marks ms of its variables. Every term gets the marks of its former joined with those of the hook. (OBJ-k) reads the object grades.
+- A hook owes two proofs: its marks survive substitution (`hook_stable`; for objects, when each marked variable goes to an object with at least its mark, so monotonicity in the marks is included), and they survive unfolding of definitions (`hook_natural`).
+
+`Kernel/HookExamples.v` proves both for a small kernel with a hook on last cells, a compositional hook on objects and a former with a premise, and shows a premise accepted at ι and rejected at a plain variable. The relative `grpd` of (BREP-mark) needs no hook: it is used only through evidence (R6).
+
+**A limit of hooks.** A hook sees a definition as a name, so before unfolding it may find less than after it. It must not find more. A clause that looks for a subterm p of u breaks this if p is an argument of a definition whose body does not use that argument, because p disappears when the definition is unfolded. (FULL-mark) searches in this way, so its search must not go into the arguments of definitions.
+
+**Declared marks in (PAR).** Its condition "not marked inv or grpd_k" reads the marks that the context declares, never derived ones, because derived marks can grow under substitution.
+
+**Results with several parts** (the cells of a cone, κ, the DESC data) are sibling heads with the same index and a number in the name.
 
 ## 5. Trusted algorithms
 
@@ -82,18 +95,32 @@ Substitution stability needs one fact beyond the port's: the judgment is monoton
 - **Positivity** (spec §9.3's `acc` and `lim`, the entry forms with base parts, and the table of marks).
 - **Cones** over a diagram with composite boundaries, and precomposition of a cone with a map.
 - **Actions of sources and cylinders** for the cone rule at X_i, with the filler K₁ up to dimension 1. Above that, the filler is part of the index and is checked, so no search enters the kernel.
+- **Whiskering by π** in every dimension.
+- **Φ's action on cells** of model morphisms, with its fillers in the index.
+- **The generators of W ⊗ Dᵏ⁺¹**.
+- **Descent pasting** along composite faces.
+
+The last four were missing from the first version and come from the second reading. DESC's records use BREP's declarations, so R6's DESC symbols come after R2 and R3.
 
 Because indices are closed, none of these has to commute with substitution, which was the bulk of the Agda binder proofs. They still have to be proved well typed. Typing of the cone rule's cylinders was only ever checked on examples in Agda.
 
 ## 6. Order
 
-1. The generic kernel of §1–2 with (DES) and opaque definitions as its first heads, replacing `CoreOperations.v` and `KernelOperations.v`, with everything those files prove.
+1. The generic kernel of §1–2 with (DES) and opaque definitions as its first heads. **Done**, `rocq/Kernel/`. Each premise context that starts with P needs a `has_ctx P` premise in the records of `lam`, `beta`, `lam_cell` and `beta_cell`, which the prototype omits.
 2. BREP at Φ = X_i without the cone rule, FULL and SUB; positivity; evidence.
 3. The cone rule at X_i; BREP at a general Φ with its cells u and w.
 4. DESC's operation symbols; chapter 8.
 5. The shared-term checker on the new syntax, and the cross-check with the native checker.
 
-**Chapter 8.** The intended reading is that multimaps are ordinary terms whose type is (L ▸ Z), so no second judgment is needed, with planar substitution and (SLOT-coh) as heads. This is a direction and not yet a design. It is settled together with "Settle chapter 8's multimap judgment", and the type former goes into the syntax in step 1 so that later steps do not change the mutual inductions.
+**Chapter 8.** Multimaps are ordinary terms, maps ⟪L⟫ → Z, where ⟪S₁ … S_k⟫ is a head on objects and a singleton list is never formed. So neither a second judgment nor a new type former is needed. Planar substitution and (SLOT-coh) are heads. The gap marks mix(P|Q) are a new kind of mark that carries positions. How the right residual is encoded waits for "Settle chapter 8's multimap judgment", which is choosing between two forms.
+
+**Bracketed lists (R8, decided 2026-12-22 by "Settle chapter 8's multimap judgment", after `reviews/rocq-multimap-heads-honesty-2026-12-22.md` point 1).** ⟪P, Q⟫ is an object, so ⟪A, ⟪P, Q⟫⟫ can be formed. Substituting the identity of ⟪P, Q⟫ flattens it to ⟪A, P, Q⟫, and nothing yet gives the converse.
+
+*Decision:* ⟪U, V⟫ **is** the kernel's tensor. Spec §8's derived U ⊗ V := μ(X, m : (U, V ▸ X)) is ⟪U, V⟫ itself, with m its identity. It is one object, not a second notion. Its row, the converse ⟪A, P, Q⟫ → Z ⇒ ⟪A, ⟪P, Q⟫⟫ → Z, is BREP's λ at that declaration, and it arrives with part R2.
+
+*Why not forbid bracketing?* A head cannot inspect its arguments, so forbidding would need a new sort, and the design rules out new type formers. Bracketing is also sound now: the model reads ⟪L⟫ as the Gray tensor ⊗L, and then ⟪A, ⟪P, Q⟫⟫ ≃ ⟪A, P, Q⟫. Until R2, the only cost is a missing converse.
+
+*Spec reading:* §8.1's "lists are never bracketed" is about the input lists of the multimap judgment. In the encoding, ⟪A, ⟪P, Q⟫⟫ → Z is a multimap with two inputs, A and the object P ⊗ Q, so §8.1 still holds.
 
 ## 7. What the reader is asked to attack
 

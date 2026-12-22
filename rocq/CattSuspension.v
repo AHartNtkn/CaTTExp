@@ -24,7 +24,7 @@ Proof.
   - intros v i. unfold shift. simpl. intuition lia.
   - intros D _ A _ s sh i. exact (sh i).
   - intros k i. reflexivity.
-  - intros k D _ annotations A _ s sh i. exact (sh i).
+  - intros k ix s sh i. exact (sh i).
   - exact I.
   - intros. exact I.
   - intros i. unfold pole_sub, shift. simpl. intuition lia.

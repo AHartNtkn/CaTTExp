@@ -15,6 +15,8 @@ Local Infix "++ty" := extend (at level 50, left associativity).
 Local Infix "++tm" := sub_extend (at level 50, left associativity).
 Definition is_some {A : Type} (x : option A) :=
   match x with Some _ => true | None => false end.
+(* kcheck writes trunc n as n + 2. On an object it says what this mark says. *)
+Definition truncated offset := grpd (Nat.max 1 (offset - 1)).
 """
 
 DECLARATION = re.compile(r"(f[0-9]+[hc][0-9]+-[ΘAΓ]|f[0-9]+c[0-9]+-ms) : (Ctx|Ty|MG\.Marks)")
@@ -23,7 +25,7 @@ RENAMES = {
     "ε": "E", "⋆": "Oty", "⟨⟩": "ES", "▸": "++ty", ",ₛ": "++tm", "∷": "::",
     "SV.sideG": "gray_side", "is-just": "is_some", "V.infer": "infer_pure",
     "MG.judge": "judge pure", "MG.ip": "Build_verdict",
-    "MG.minv": "inv", "MG.mps": "ps_mark", "MG.mgrpd": "grpd", "MG.mtrunc": "trunc",
+    "MG.minv": "inv", "MG.mps": "ps_mark", "MG.mgrpd": "grpd", "MG.mtrunc": "truncated",
     "≡": "=",
 }
 TOKENS = re.compile("|".join(map(re.escape, RENAMES)))

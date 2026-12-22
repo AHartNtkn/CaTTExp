@@ -18,7 +18,7 @@ with suspend_tm (t : Tm K) : Tm K :=
   | var i => var (S (S i))
   | coh D A s => coh (suspend_ctx D) (suspend_ty A) (suspend_sub s)
   | cst k => cst k
-  | operation k D ms A s => operation k D ms A (suspend_sub s)
+  | former k ix s => former k ix (suspend_sub s)
   end
 with suspend_ctx (G : Ctx K) : Ctx K :=
   match G with
@@ -35,7 +35,7 @@ Fixpoint const_free_tm (t : Tm K) : Prop :=
   match t with
   | var _ => True
   | coh D A s => const_free_ctx D /\ const_free_ty A /\ const_free_sub s
-  | cst _ | operation _ _ _ _ _ => False
+  | cst _ | former _ _ _ => False
   end
 with const_free_ty (A : Ty K) : Prop :=
   match A with

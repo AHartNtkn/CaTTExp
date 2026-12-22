@@ -1,7 +1,7 @@
 From Corelib Require Import Extraction.
 From Stdlib Require Import extraction.ExtrOcamlBasic.
 From CaTTExp Require Import DagTable DagSchedule DagQueryEq DagMarks DagCatt DagGray Pure GraySupport GraySymbolicRule CattSide.
-From CaTTExp Require Import DagOperations.
+From CaTTExp Require Import DagOperations Kernel.Shared.
 
 (* Keep naturals and positive identifiers in their inductive
    representations. The file reader constructs them without wrapping. *)
@@ -24,4 +24,4 @@ Extraction Language OCaml.
 Set Extraction Output Directory ".".
 Extraction "reference_checker.ml" check_reference check_reference_catt check_claims_gray check_claims_catt
   check_against_gray check_against_catt check_marks
-  check_reference_symbolic check_claims_symbolic check_against_symbolic check_kernel_table.
+  check_reference_symbolic check_claims_symbolic check_against_symbolic check_kernel_table check_shared shared_progress.

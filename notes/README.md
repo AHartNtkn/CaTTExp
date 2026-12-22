@@ -6,7 +6,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 
 - [open-issues.md](open-issues.md): the ledger of open items, each with its owner. Closed rows move to [closed-issues.md](closed-issues.md).
 - [conventions.md](conventions.md): composition order, Gray tensor, lax and oplax. This file wins over any other note.
-- [stated-preferences.md](stated-preferences.md): Anthony's preferences P1–P14, which design choices are tested against.
+- [stated-preferences.md](stated-preferences.md): Anthony's exact words on the design, with dates, conditions and the design in place; which decisions stand, which lapsed, and what rests on them (P1–P14 are in its §3).
 - [design-decisions.md](design-decisions.md): the main design choices and the evidence for each.
 - [walkthrough-progress.md](walkthrough-progress.md): how far the spec walkthrough has got, with the questions raised.
 
@@ -15,6 +15,11 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [two-tier-redecisions.md](two-tier-redecisions.md): the decisions that changed when two-tier L became the kernel.
 - [pseudo-vs-gray.md](pseudo-vs-gray.md): the Gray-style coherence rule, its soundness theorems, and how it handles the main constructions.
 - [lax-sc-completeness.md](lax-sc-completeness.md): the lax side condition accepts everything the weak model has.
+- [one-lifting-rule.md](one-lifting-rule.md): one lifting schema with a row per former, in place of about twelve universal-property rules; why Mimram's contractible types do not transfer.
+- [parametricity-axiom.md](parametricity-axiom.md): Lord's parametricity axiom compared with the kernel, and a candidate induction rule for scheme instances.
+- [s-forall-nat-draft.md](s-forall-nat-draft.md): draft of the naturality rule for scheme instances, and the decision to state it as (CYL-ind).
+- [cylinder-induction.md](cylinder-induction.md): (CYL-ind), its coherences (C1)–(C5) in every dimension, opaque definitions, the comparison of evidence, and the rules it makes derivable.
+- [closed-binder-changes-under-binder.md](closed-binder-changes-under-binder.md): comparison cells for changes under a binder: body changes are (CYL-ind) over Γ, Δ followed by LIFT; changes of the bound telescope need a re-indexing rule.
 - [chosen-cells.md](chosen-cells.md): every cell a rule chooses, and what relates it to other cells with the same boundary. Adding a rule adds a row.
 - [comparison-triangles.md](comparison-triangles.md): why two chosen comparisons need a triangle, and the repair.
 - [conservativity-reduction.md](conservativity-reduction.md): surface conservativity for the kernel reduced to one coherence statement (GC). The check found (GC) and the word case false as stated; the repaired form (GC\*) is open. Restricting the relation to ≈ᵣ does not avoid it (check of 2026-12-22).
@@ -35,6 +40,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [uniform-marks.md](uniform-marks.md): which derived constructions need marks (§6), and the rule (OBJ-seg) (§9.5).
 - [full-subobjects.md](full-subobjects.md): FULL-inv is not a marked limit; what (REC-core) needs.
 - [full-any-mark.md](full-any-mark.md): FULL generalised to any mark.
+- [globe-tests.md](globe-tests.md): testing invertibility on globes, as rules (GLB) and (GRPD-intro-rel).
 - [groupoid-core.md](groupoid-core.md): the groupoid core by comprehension on cells (SUB).
 - [grpd-datum.md](grpd-datum.md): `grpd_k` and `linv_p` as data over SUB's cores.
 - [grpd-locality.md](grpd-locality.md): `grpd_k` as locality, and what that cannot remove.
@@ -76,6 +82,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [chapter8-brep-agda.md](chapter8-brep-agda.md): the Agda encoding of that reading.
 - [residuals-unary.md](residuals-unary.md): the residuals as single-input rules.
 - [slot-coherence.md](slot-coherence.md): (SLOT-coh), the coherence of planar substitution.
+- [residual-beta-gap.md](residual-beta-gap.md): the two gaps of the right residual's β, and the proposed primitive (CEN) that derives both.
 
 ## Ordinary mathematics (chapter 9)
 
@@ -91,12 +98,19 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [marked-init.md](marked-init.md): INIT with lax model morphisms.
 - [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
+- [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
+- [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
+- [truncation-descent-derivation.md](truncation-descent-derivation.md): descent along truncations (DESC-tr) from finite descent and INIT (checked).
+- `k-core-closure.md`: closure of the k-test under pseudo pushouts without SUB's tail (S64(c⁗)(ix)); proved for k = 1 only, its word quotient fails (`reviews/k-core-closure-check-2026-12-22.md`); k = 2 is proved by gluing marked commas, and closure at k is reduced to the (k − 1)-core (`reviews/k-core-closure-k2-check-and-rel-2026-12-22.md`)
+- `k-core-by-homs.md`: the k-core term's lifting rule and density of globes, one question given closure and monicity (S64(c⁗)(ix); checked, with corrections, in `reviews/k-core-density-check-2026-12-22.md` and `reviews/density-infinity-one-check-2026-12-22.md`)
+- `low-cores-higher-cuts.md`: every p-low core has a finite term with its lifting rule (sketch, S64(c⁗)(ix))
 - [universe-cost.md](universe-cost.md): what "no universes" costs.
 - [universe-classifiers.md](universe-classifiers.md): small classifiers, maps of fibrations and density without universes.
 - [universe-classifiers-higher.md](universe-classifiers-higher.md): higher classifiers and colimits of fibrations.
 
 ## Soundness and models
 
+- [kernel-duality.md](kernel-duality.md): the total duality D on the whole kernel, extended to chapters 1–9 except descent (S64(b′)).
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
 - [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).
@@ -108,6 +122,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [surface-decisions.md](surface-decisions.md): every surface question, settled, with its evidence.
 - [surface-conservativity.md](surface-conservativity.md): which strictifications are safe over the kernel.
 - [strict-surface-two-tier.md](strict-surface-two-tier.md): what the surface may identify over two-tier L.
+- [whisker-distribution-resolution.md](whisker-distribution-resolution.md): the operad resolution that makes whisker distribution (D₀) strict, with the proof that it is contractible (S65).
 - [wide-au-surface.md](wide-au-surface.md): the per-cut proof route for wide associators and units.
 - [r222-full-kernel.md](r222-full-kernel.md): conservativity under heads and binders.
 - [raw-homotopy-variable-form.md](raw-homotopy-variable-form.md): the homotopy theory those proofs use, for variable-form L.
@@ -124,12 +139,24 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [agda-gray-findings.md](agda-gray-findings.md): the two-tier core in Agda.
 - [port-scope.md](port-scope.md): the plan and status of the move to Rocq, and what happens to each part of the Agda.
 - [rocq-kernel-design.md](rocq-kernel-design.md): how the formers enter the Rocq kernel (proposed).
+- [rocq-evidence-substitution.md](rocq-evidence-substitution.md): evidence under substitution in the Rocq kernel.
 
 ## Subfolders
 
 - [`conjectures/`](conjectures/README.md): problem statements, researcher answers that we rely on, and the outbox of prompts ready to send.
 - `reviews/`: the checks that contain a proof or a counterexample that a live note cites and does not contain. All other finished checks are in `archive/reviews/`.
 - [`archive/`](archive/README.md): what we don't use, in the same folder layout.
+
+## Recording a decision
+
+Anthony, 2026-12-22: "The actual context of what systems were in place when acclaimed past decisions were made needs to be noted, because when those context changes, the decision is meaningless."
+
+1. A recorded decision carries its source: the exact quote or the evidence, the date, any condition, and the design in place (the kernel, and the results that shaped the options). Attribute a decision to a person only with a quote. A question, a remark or agreement to a proposal is recorded as what it was.
+2. A decision **lapses** when the design in place changes in a way that shaped its options, or when its condition is not met. The thread that makes the change looks for such decisions in the same PR, marks them open in `open-issues.md` with an owner, and lists what rests on them.
+3. Evidence settles a lapsed decision. The person is not asked to choose again.
+4. A decision that cites another decision as its ground lapses with it, unless it has grounds of its own.
+
+The record is [stated-preferences.md](stated-preferences.md).
 
 ## When a note is archived
 

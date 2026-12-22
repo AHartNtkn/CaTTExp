@@ -1,67 +1,137 @@
 # Evidence under substitution in the Rocq kernel
 
-Owner: "Settle the kernel mark judgment" (T1M), agreed with "Move the formalization to Rocq". Checked on a model syntax in `rocq/Schemes/EvidenceSubstModel.v`.
+**Owner:** "Settle the kernel mark judgment" (T1M). Being agreed with "Move the formalization to Rocq".
+
+**Machine check:** the design is checked on a model syntax in `rocq/Schemes/EvidenceSubstModel.v`.
+
+**History:**
+1. The first version put an `ev u m e` node at any position. It then needed either a comparison cell ev u m e ≅ u, or a term comparison that ignores ev nodes.
+2. The comparison cell turned out to be avoidable.
+3. A comparison that ignores nodes is a definitional equality beyond syntactic identity, which standard 5 rules out.
+4. The design below replaces both.
 
 ## The question
 
-A head application stores no evidence slot of its own. When a substitution entry meets a mark only by evidence, two things go wrong:
+When a substitution entry meets a mark only by evidence, two things can go wrong:
 
-- **DES heads.** In λ_t's result type, the inverse head t⁻ˡ is applied to the marked variable t. After t ↦ u, where u is `inv` only by evidence, plain substitution gives the head applied at u with no evidence.
-- **The `!` judgment.** A composite that is `!` because x is marked is no longer `!` once x ↦ u.
+- a (DES) head in a result type, such as t⁻ˡ in λ_t's type, loses the evidence it reads;
+- a composite that was `!` because a variable is marked is no longer `!` by the judgment.
 
-Whatever substitution does to evidence has to meet two conditions:
+Whatever substitution does has to commute with composition of substitutions, and has to need no typing information.
 
-- it commutes with composition of substitutions;
-- it needs no typing information.
+## Design: evidence in the term only where it is consumed
 
-## The design
+1. **Consuming positions.** A consuming position is an argument whose head's value reads the evidence:
+   - the cell argument of a (DES) head (t⁻ˡ, t⁻ʳ, λ_t, ρ_t), because at intro evidence linv is the given s;
+   - the argument of a projection πᵢ of a proof-relevant scheme;
+   - an argument slot that a head declares as consuming a proof-relevant mark.
 
-1. **One new term node, `ev u m e`.** It means "u, with evidence e that u carries mark m". A list of marks is written as nested nodes.
-   - A substitution entry is just a term, and `Sub` is unchanged. An argument that meets a mark only by evidence is written as `ev u m e`.
-   - On terms, substitution is plain: `x[σ] = σ_x` and `(ev u m e)[σ] = ev u[σ] m e[σ]`.
-   - When every mark is met by the judgment, no evidence appears anywhere.
-2. **Evidence leaves.** The only leaf is `!` (the judgment). There is no leaf that names a variable's mark, because `!` reads it at the occurrence. So substitution on evidence is purely structural (`![σ] = !`).
-3. **The mark judgment reads `ev` nodes.** marks(ev u m e) = marks(u) ∪ {m}, when e checks for m at u.
-   - A composite that was `!` because x is marked stays `!` after x ↦ ev u m e, because the judgment reads e at that occurrence.
-   - Nothing turns into `can`. The lemma this needs is monotonicity of the judgment in the marks at occurrences.
-4. **DES at evidence is the ordinary DES head.** Substituting t ↦ ev u m e into λ_t's type gives t⁻ˡ applied to ev u m e.
-5. **Projections of a proof-relevant scheme are the one computing step.** `πₘ(u)` is formed by `piS`:
-   - if u's evidence for m, read through its ev nodes, is `intro s _`, then `piS` returns the recipe's cell s;
-   - otherwise it returns the head.
+   At these positions, and only at them, the head carries its evidence as an argument: `des{e}(t)` and `πᵢ{e}(t)`. Terms are compared by plain syntactic equality, and no erase or normal form is needed.
+2. **Everywhere else, evidence belongs to the derivation.** The mark premise of a composite argument, of a (head) premise, or of a FULL, SUB or BREP lift is justified in the derivation, as `t m by e` (spec §3.7), and not in the term. Marks are proof-irrelevant judgments (§3.7, "What is a choice"). So a lift whose premise is met by evidence and the lift met by the judgment are literally the same term. No comparison and no chosen cell are needed.
+3. **Certified substitutions.** A substitution is a pair (σ, κ):
+   - σ gives a term for each variable, as now;
+   - κ gives, for each variable x and each mark m, evidence that σ_x meets m. When the judgment gives the mark, κ holds `!`.
 
-   Substitution calls `piS`, so a π head at intro evidence is never formed. This is spec §3.9's definition of πᵢ on evidence forms. No definitional equality between two well-formed terms is added. For property schemes (Inv), nothing computes. Certificates (named closed data, with membership by syntactic equality after substitution) behave in the same way.
+   κ is derivation data. It changes a term only at consuming positions.
+4. **Evidence syntax.** Evidence is open. It has two kinds of leaf:
+   - `vmark x m`, which is (S-mark): the mark of a variable;
+   - closed facts that are stable under substitution, such as (COH-inv).
 
-## Machine-checked (model syntax)
+   The other forms (dinv, dλ, dρ, conj, `can`, intro, cert, …) are structural. At a consuming position, evidence for a composite is written with `vmark` leaves, for example `can(coh; {i ↦ vmark xᵢ inv})`, and not with a bare `!` that depends on variable marks.
+5. **Substitution.** On terms, `x[σ,κ] = σ_x`, and every other clause is structural. On evidence, `(vmark x m)[σ,κ] = κ x m`, and every other clause is structural.
+6. **The one computing step is a proof-relevant πᵢ.** `πᵢ{e}(u)` is formed by `piS`: it gives the recipe's cell s when e is `intro s _` (and likewise at certificate evidence), and keeps the head otherwise. So a π head at intro evidence is never formed. This is spec §3.9's definition of πᵢ on evidence forms, and no equation between two well-formed terms is added. For property schemes (Inv), nothing computes.
+7. **Derivations after substitution.** A derivation of `t m by e` over Δ, together with (σ, κ), gives a derivation of `t[σ] m by e[σ,κ]`. A `!` that depended on Δ's variable marks becomes (S-sub) evidence at derivation level, read from κ. Derivations are not compared for equality, so nothing here needs a composition law beyond the terms'.
 
-`rocq/Schemes/EvidenceSubstModel.v` checks the model with no axioms:
+## The two test cases raised by the kernel thread
 
-- `sub_comp`: t[σ][ρ] = t[σ;ρ] and e[σ][ρ] = e[σ;ρ];
-- `sub_id`: t[id] = t on normal terms;
-- `no_redex`: substitution preserves the invariant that no π head stands at intro evidence.
+- **A variable that is both a consuming and an ordinary argument.** λ_t's type is des{vmark t inv}(t) ; t → 1. Under t ↦ u, with κ t inv = e, it becomes des{e}(u) ; u → 1. Only the (DES) argument carries evidence. The second occurrence is the bare u, which is ICaTT's λ(e) : t⁻ˡ(e) ; t → 1. In the model this is `lambda_type`, which holds by reflexivity.
+- **A former whose index holds a term.** Index terms carry evidence only at consuming positions.
+  - Two indexes that differ only in derivation evidence are the same index, so the head is the same.
+  - Two indexes that differ in consuming evidence are different heads, which is intended: their values differ. DES at different evidence is then joined by the inv cell that §3.7 already derives (s ⇒ s ; t ; s′ ⇒ s′).
 
-The model is untyped and leaves out the mark judgment and `check_ev`.
+## Machine-checked (model syntax, no axioms)
 
-## (EV-cmp): the comparison cell `ev u m e ≅ u`
+These are in `rocq/Schemes/EvidenceSubstModel.v`:
 
-`ev u m e` and u are different terms. So λ at evidence has type (ev u m e)⁻ˡ ; (ev u m e) → 1, which mentions ev u m e and not u. A user holding cells out of u cannot compose with it.
+- `sub_comp`: t[σ,κ][ρ,λ] = t[(σ,κ);(ρ,λ)], and the same for evidence;
+- `sub_id`: the identity (var, vmark) acts trivially on normal terms;
+- `no_redex`: substitution preserves the invariant that no π head stands at intro evidence;
+- `kappa_irrelevant`: on terms without consuming positions, the result does not depend on κ;
+- `lambda_type`, `lambda_type_var`: the first test case above.
 
-**Nothing in the current evidence rules gives a cell between them.**
+The model's `piS` computes at intro evidence only; certificate evidence is folded into the generic structural form. κ-irrelevance holds by construction in the model, which has no lift construct.
 
-- (COH) relates terms built from one substitution σ, so `id[x ↦ ev u m e]` is an endo-cell of ev u m e.
-- §3.7's "two evidences give terms joined by an `inv` cell" compares two inverse heads, not a term with its wrapped form.
+The model is untyped and leaves out the mark judgment, derivation-level evidence and `check_ev`.
 
-So a rule is needed. It follows chapter 0's principle 0.4: a comparison is a cell, not a conversion.
+## What changes in the kernel syntax (agreed with "Move the formalization to Rocq")
 
-**(EV-cmp).** If Γ ⊢ u : A and e checks for m at u, then
+R1 lands first, with no evidence in it. This design is added afterwards.
 
-    Γ ⊢ evc(u; m, e) : ev u m e →_A u,   and evc(u; m, e) is inv.
+- **κ sits beside the substitution, not inside its entries.** Substitution takes (σ, κ). The arguments stored in coh and in a former stay plain terms.
+- **Only consuming parameters get an evidence argument.** A former gets one only when its head declares a consuming parameter: (DES), πᵢ, or a proof-relevant slot.
+- **No new nodes.** There is no `ev` node and no `evc` node.
 
-- **Ends.** Both ends are syntactic, and ev u m e has the same type A as u.
-- **Inverse.** The inverse comes from (DES) at the judgment. The mark is `!`, by a clause of the mark judgment that makes evc `inv`.
-- **Substitution.** It is structural: evc(u; m, e)[σ] = evc(u[σ]; m, e[σ]). The model checks this along with `sub_comp`.
+## Rocq status
 
-**Meaning in the model.** ⟦ev u m e⟧ = ⟦u⟧, because evidence does not change the cell. Then ⟦evc(u; m, e)⟧ is the identity of ⟦u⟧, which is invertible in every model. So the rule is sound wherever the evidence layer is.
+`rocq/Kernel/Evidence.v` defines the derivation-level evidence syntax `Ev`:
 
-**Coherence side conditions.** evc and ev are binder-like formers. As spec §1's operation-free condition requires, they do not occur in the type of a coherence.
+- the leaves `e_vmark` and `e_bang`;
+- the forms intro, can, rel, the four (DES) at evidence, conj, clock and cert;
+- substitution by a pair (σ, κ), with the only non-structural clause `e_vmark i m ↦ κ i m`;
+- certificates `Cert`, aligned with a term's tree, where `c_none` means "everything by the judgment".
 
-**Ledger:** S35, items (ev) and (EV-cmp). Rocq encoding is owned by T1M, after R1.
+Inv-intro keeps both inverses s and s′. The spec's dinv(e) is split into its linv and rinv parts. Clock keeps all of its data. The tree-shaped `Cert` there is superseded by the row certificates below.
+
+It proves `ev_sub_assoc` (composition) and `ev_sub_scoped`. Everything else waits for R1b, which turns the judgment's mark list into a world. The statements below are written against R1's names and will be restated on the world.
+
+## Certificates in the kernel (R6, 2026-12-22)
+
+The kernel (PR 1965) takes evidence as a parameter: a function from a world, a context and a term to inv and ps marks, consulted at every node of the mark judgment. `rocq/Kernel/Certificates.v` builds that function from a certificate. Examples are in `rocq/Kernel/CertificateExamples.v`. Everything there is axiom-free.
+
+**Form.** A certificate is an ordered list of rows. A row says that its subject has a mark by one step of §3.7, and the step's premises are judged by the kernel with the rows after it. So the list grows at its head, and the definition is a structural recursion. The forms that only feed evidence into the kernel's own rules need no row, because the kernel reads the evidence at every node:
+- `can(coh[γ]; {i ↦ e_i})`: rows for the arguments;
+- dinv(e), dλ(e), dρ(e): the (DES) heads t⁻ˡ, t⁻ʳ, λ_t, ρ_t, whose inv premise is judged with the evidence. At inv-intro evidence the spec also takes linv(e) := s, inv by dinv(e); that is not covered: s gets no mark without a row of its own;
+- `!` and the leaf `e_vmark`.
+
+The rows are the forms that conclude a mark from new data:
+- **inv-intro**, `g_intro A s s′ l r`, with A the displayed type of the subject (spec §1.1, displayed boundaries; it fixes the types of s, s′, l and r, and the subject is checked against it). The cells l : s ; t ⇒ 1 and r : t ; s′ ⇒ 1 are type-checked with the composite and identity of the (DES) heads, and must be inv in the earlier kernel.
+- **ps by conjugation**, `g_conj X d θ t′`, with X the displayed type of t and t′ and d the direction. θ is checked against t ⇛ t′ (d = true) or t′ ⇛ t, and is inv; t and t′ are typed, and t′ is ps.
+
+A row carries the fuel with which its new terms are type-checked.
+
+**Proved.**
+- Soundness of the row check and of the evidence (`check_row_sound`, `cert_evidence_sound`). This is the step of the §3.7 judgment, as a Type.
+- Monotonicity of the checker in the world at a fixed fuel (`infer_mono`).
+- Growth: `certificate_le` gives the kernel's `evidence_grows` between a certificate and any extension of it at the head.
+- Weakening: `cert_weakens` gives the kernel's `evidence_weakens`.
+- Substitution: `cert_evidence_moves` gives the kernel's `evidence_moves`, with a certificate c′ = new ++ c0, where new is c's rows that are accepted in the source, substituted (the statement shows only the shape). Here c0 ends with c, so the original rows are kept for closed premises, and s is a substitution in c0's kernel. The fuel of the substituted rows is the depth of the substituted derivations. `cert_ok_tm_subst` is the resulting typing substitution theorem.
+
+**Examples.** In (a b : ⋆)(x : a → b)(y : b → a)(l : y ; x ⇒ 1)^inv(r : x ; y ⇒ 1)^inv, x is inv with the row and not without it, which is spec §3.7's saturation example. x⁻ˡ is typed with the certificate and refused without it. f is ps by conjugation along an inv θ : f ⇒ g with g ps. ps by inv(e) (spec §3.7, the evidence form of (INV⇒PS)) needs no row: in (a b : ⋆)(f g : a → b)(x : f ⇒ g)(y : g ⇒ f)(l)^inv(r)^inv, the 2-cell x is ps with its inv-intro row and not without it, while the 1-cell x of the first example is inv by its row and not ps (hd = 0). The negative controls are swapped cancellation cells, a wrong displayed type of x, a wrong mark, θ without its mark, θ displayed in the wrong direction, and a wrong displayed type of f and g.
+
+**Limits (owner T1M).**
+- *Contexts that need evidence.* A row is checked in the ambient context, so its soundness needs that context to be well-formed in the kernel of the earlier rows. The substitution theorem assumes that the source context is well-formed without evidence.
+- *Unfolding.* The kernel's `evidence_unfolds` quantifies over every context, so it cannot be met this way.
+- *The repair.* Make a row a closed judgment in its own world, the way the kernel treats premises, and fire it where its world is below the ambient one. Its soundness then needs nothing from the ambient context.
+- *Not yet rows.* rel, clock, closed templates, and object marks from a datum (asked for by "Derive groupoid marks from the core"; the kernel field comes with the first datum term).
+- *Types.* The well-formed type of a certified term is not stated yet.
+- *Bodies.* Bodies of opaque definitions are still checked without evidence.
+
+## Encoding obligations (owner T1M)
+
+In Rocq form, the targets are:
+- `ok_tm_c w G t A c`: R1's `ok_tm`, where every `satisfies` premise is met at entry i and mark m either by the judgment or by `check_ev w G (σ_i) m (κ i m)`, with κ read from the certificate node;
+- `infer_c fuel w G t c` with
+  - `infer_c_sound : infer_c fuel w G t c = Some A -> ok_tm_c w G t A c`,
+  - `infer_c_complete : ok_tm_c w G t A c -> exists fuel, infer_c fuel w G t c = Some A`,
+  - `infer_c_none : infer_c fuel w G t c_none = infer_kernel fuel w G t`;
+- `ok_tm_c_subst : ok_tm_c w D t A c -> ok_sub_c w′ G (σ, κ) D w -> ok_tm_c w′ G t[σ] A[σ] (c[σ,κ])`;
+- `unfold_c`: for a term over opaque definitions, a certificate for the term gives one for its unfolding, by the same induction as `Definitions.v`.
+
+1. **A checker with certificates.** R1's `infer_kernel` decides typing from the term alone. A term that is well typed only because of an evidence step (a former whose inv premise is met by evidence, or a composite whose inv lift uses it) no longer contains the reason. So the checker takes a separate certificate: the derivation-level evidence for the mark premises.
+   - Soundness: whatever it accepts is derivable.
+   - Completeness: every derivation has a certificate that the checker accepts.
+   - The term-only checker is the special case with the empty certificate.
+2. **The substitution theorem for derivations with certificates.** From Δ ⊢ t : A with certificate c, and (σ, κ) : Γ → Δ with its certificates, conclude Γ ⊢ t[σ,κ] : A[σ,κ] with certificate c[σ,κ]. The mark premises that held by `!` over Δ become (S-sub) evidence read from κ.
+3. **Opaque definitions.** `Kernel/Definitions.v` proves that unfolding keeps types and marks. It must also keep certificates usable: a certificate for a term that mentions a definition gives a certificate for its unfolding.
+
+**Ledger:** S35. The Rocq encoding is owned by T1M, after R1.

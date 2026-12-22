@@ -1,0 +1,32 @@
+-- Cone values that become equal when a base variable is sent to an identity
+-- (notes/reviews/looped-index-gluing-check-2026-12-22.md §3).
+-- Over f : x -> y, g : y -> z the chosen value at the composite is
+--   P(comp(f, g)) = vcomp(vcomp(pg, whiskR(pf, g)), assoc(px, f, g)).
+-- At g := id(y), with P(id(y)) = ru'(py), units turn it into pf. The comparison
+-- given by the cone's action on ru(f) exists over the cone on f alone.
+import "prelude.ktt"
+coh coneNat (c y : *) (a b : c -> y) (m : a -> b)
+  : vcomp(vcomp(ru'(a), whiskR(m, id(y))), ru(b)) -> m
+coh coneTri (c x : *) (p : c -> x) (y : *) (f : x -> y)
+  : vcomp(assoc(p, f, id(y)), whiskL(p, ru(f))) -> ru(comp(p, f))
+coh coneReb (c y : *) (a b : c -> y) (m : a -> b) (d : c -> y) (n : b -> d) (e : c -> y) (k : d -> e)
+  : vcomp(vcomp(m, n), k) -> vcomp(m, vcomp(n, k))
+check "P(comp(f, g)) is a cone value" (c x y z : *) (f : x -> y) (g : y -> z)
+  (px : c -> x) (py : c -> y) (pz : c -> z) (pf : py -> comp(px, f)) (pg : pz -> comp(py, g))
+  : pz -> comp(px, comp(f, g)) := vcomp(vcomp(pg, whiskR(pf, g)), assoc(px, f, g))
+check "at g = id(y), the action of ru(f) compares it with pf" (c x y : *) (f : x -> y)
+  (px : c -> x) (py : c -> y) (pf : py -> comp(px, f))
+  : vcomp(vcomp(vcomp(ru'(py), whiskR(pf, id(y))), assoc(px, f, id(y))), whiskL(px, ru(f))) -> pf
+  := vcomp2(coneReb(vcomp(ru'(py), whiskR(pf, id(y))), assoc(px, f, id(y)), whiskL(px, ru(f))),
+       vcomp2(whiskL3(vcomp(ru'(py), whiskR(pf, id(y))), coneTri(px, f)), coneNat(pf)))
+check "the same over a loop f : x -> x" (c x : *) (f : x -> x)
+  (px : c -> x) (pf : px -> comp(px, f))
+  : vcomp(vcomp(vcomp(ru'(px), whiskR(pf, id(x))), assoc(px, f, id(x))), whiskL(px, ru(f))) -> pf
+  := vcomp2(coneReb(vcomp(ru'(px), whiskR(pf, id(x))), assoc(px, f, id(x)), whiskL(px, ru(f))),
+       vcomp2(whiskL3(vcomp(ru'(px), whiskR(pf, id(x))), coneTri(px, f)), coneNat(pf)))
+-- Control: with another cell in place of pf the comparison is refused.
+fail "wrong value refused" (c x y : *) (f : x -> y)
+  (px : c -> x) (py : c -> y) (pf pf2 : py -> comp(px, f))
+  : vcomp(vcomp(vcomp(ru'(py), whiskR(pf2, id(y))), assoc(px, f, id(y))), whiskL(px, ru(f))) -> pf
+  := vcomp2(coneReb(vcomp(ru'(py), whiskR(pf2, id(y))), assoc(px, f, id(y)), whiskL(px, ru(f))),
+       vcomp2(whiskL3(vcomp(ru'(py), whiskR(pf2, id(y))), coneTri(px, f)), coneNat(pf)))

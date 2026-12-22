@@ -4,7 +4,8 @@ From CaTTExp Require Import Syntax Pasting GraySupport GraySupportFacts DesArity
   StrictIntervals StrictCut StrictPieceUpdate.
 Import ListNotations.
 
-Local Notation K := des_name.
+Section Composition.
+Context {K : Type}.
 
 Definition disk_levels n (sign : bool) k :=
   if Nat.ltb k n then [[2 + (k+k) + if sign then 1 else 0]]
@@ -75,7 +76,7 @@ Definition composition_levels n (sign : bool) k :=
   else [].
 
 Lemma composition_as_pair n :
-  composition_context (S n) =
+  composition_context (K:=K) (S n) =
   add_pair (disk (K:=K) (S (S n))) (3+(n+n)) (disk_ty (S n)).
 Proof.
   unfold composition_context, add_pair. rewrite disk_len.
@@ -85,7 +86,7 @@ Proof.
 Qed.
 
 Lemma composition_row_formula n sign k :
-  hom_rows (hom_at (composition_context (S n)) 1) sign k = composition_levels n sign k.
+  hom_rows (hom_at (composition_context (K:=K) (S n)) 1) sign k = composition_levels n sign k.
 Proof.
   rewrite composition_as_pair.
   pose proof (psd _ _ (disk_ty (S n)) (S n + S n) (S (S n + S n))
@@ -144,7 +145,7 @@ Proof.
 Qed.
 
 Lemma composition_homs n :
-  homs (composition_context (S n)) = [hom_at (composition_context (S n)) 1].
+  homs (composition_context (K:=K) (S n)) = [hom_at (composition_context (K:=K) (S n)) 1].
 Proof.
   rewrite homs_by_index, composition_as_pair, add_pair_objects, disk_objects.
   reflexivity.
@@ -164,10 +165,10 @@ Proof.
     + exists c. split; [now left|]. symmetry. now apply Nat.max_l.
 Qed.
 
-Lemma composition_height n : tensor_dim (homs (composition_context (S n))) = S n.
+Lemma composition_height n : tensor_dim (homs (composition_context (K:=K) (S n))) = S n.
 Proof.
   rewrite composition_homs. cbn [tensor_dim fold_right]. rewrite Nat.add_0_r.
-  set (h := hom_at (composition_context (S n)) 1).
+  set (h := hom_at (composition_context (K:=K) (S n)) 1).
   assert (greatest : hom_rows h true (S n) <> []).
   { unfold h. rewrite composition_row_formula. unfold composition_levels.
     assert (a : (S n <? n) = false) by (apply Nat.ltb_ge; lia).
@@ -197,7 +198,7 @@ Qed.
 
 Lemma composition_lower n :
   forall k, k <= n ->
-  lower_chains k (homs (composition_context (S n))) = type_support (disk_ty (K:=K) (S k)).
+  lower_chains k (homs (composition_context (K:=K) (S n))) = type_support (disk_ty (K:=K) (S k)).
 Proof.
   induction k as [|k IH]; intros bound; [reflexivity|].
   cbn [lower_chains disk_ty type_support]. rewrite IH by lia.
@@ -211,20 +212,20 @@ Proof.
 Qed.
 
 Theorem composition_gray_side n :
-  gray_side (composition_context n) (disk_ty n) (var (n+n)) (var (3+(n+n))) = true.
+  gray_side (composition_context (K:=K) n) (disk_ty n) (var (n+n)) (var (3+(n+n))) = true.
 Proof.
   destruct n as [|n]; [reflexivity|].
   apply orb_true_iff. right. cbn [gray_operation disk_ty].
   repeat rewrite andb_true_iff.
   pose proof (composition_height n) as height.
   split.
-  - change (ends_ok (composition_context (S n)) (disk_ty (S n)) = true).
+  - change (ends_ok (composition_context (K:=K) (S n)) (disk_ty (S n)) = true).
     unfold ends_ok. rewrite disk_endpoints.
     rewrite composition_as_pair, add_pair_objects, disk_objects. reflexivity.
   - split.
     + apply Nat.eqb_eq. rewrite height. exact (disk_dim (K:=K) (S n)).
     + assert (boundary_formula : forall sign,
-        GraySupport.boundary sign (homs (composition_context (S n))) =
+        GraySupport.boundary sign (homs (composition_context (K:=K) (S n))) =
         type_support (disk_ty (K:=K) (S n)) ++ [[(if sign then 5 else 2)+(n+n)]]).
       { intros sign. unfold GraySupport.boundary. rewrite height, Nat.sub_1_r.
         cbn [Nat.pred]. rewrite composition_lower by lia.
@@ -237,26 +238,4 @@ Proof.
         intros a; unfold term_support; cbn [top_support]; rewrite !in_app_iff; tauto.
 Qed.
 
-Lemma erase_disk_ty n : erase_des_ty (disk_ty (K:=K) n) = Some (disk_ty n).
-Proof. induction n; [reflexivity|]. cbn [disk_ty erase_des_ty erase_des_tm]. now rewrite IHn. Qed.
-
-Lemma erase_disk n : erase_des_ctx (disk (K:=K) n) = Some (disk n).
-Proof.
-  induction n; [reflexivity|]. cbn [disk erase_des_ctx].
-  now rewrite IHn, !erase_disk_ty.
-Qed.
-
-Lemma erase_composition_context n :
-  erase_des_ctx (composition_context n) = Some (composition_context n).
-Proof.
-  unfold composition_context. cbn [erase_des_ctx erase_des_ty erase_des_tm].
-  now rewrite erase_disk, erase_disk_ty.
-Qed.
-
-Theorem des_side_identity n :
-  des_side (disk n) (disk_ty n) (var (n+n)) (var (n+n)) = true.
-Proof. unfold des_side. rewrite erase_disk, erase_disk_ty. apply disk_identity_side. Qed.
-
-Theorem des_side_composition n :
-  des_side (composition_context n) (disk_ty n) (var (n+n)) (var (3+(n+n))) = true.
-Proof. unfold des_side. rewrite erase_composition_context, erase_disk_ty. apply composition_gray_side. Qed.
+End Composition.

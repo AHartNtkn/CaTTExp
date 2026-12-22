@@ -1,0 +1,22 @@
+-- g-abs-rocq.md §2: the section form of (G-abs) from the map form, at the
+-- first level. The outputs of the map form are taken as hypotheses:
+--   A, be : abs u and its β, at Z := P. LIFT₁ then applies to alpha.
+-- I : F -> Y is the fibre inclusion over g, u with si a section over it.
+import "../../../checker/vignettes/prelude.ktt"
+let alpha {F Y P : *} (I : F -> Y) (r : P -> Y) (u : F -> P) (si : comp(u, r) -> I)^inv
+  (A : Y -> P) (be : comp(I, A) -> u)^inv : comp(I, comp(A, r)) -> comp(I, id(Y))
+  := vcomp(vcomp(assoc'(I, A, r), whiskR(be, r)), vcomp(si, ru'(I)))
+check "the cell that is lifted is inv" (F Y P : *) (I : F -> Y) (r : P -> Y) (u : F -> P) (si : comp(u, r) -> I)^inv
+  (A : Y -> P) (be : comp(I, A) -> u)^inv : comp(I, id(Y)) -> comp(I, comp(A, r))
+  := inv_l(alpha(I, r, u, si, A, be))
+-- the reverse direction at the first level: a map F -> Z is the second
+-- component of a section of the projection Y × Z -> Y
+let pr (A B : *) := Lim{ (a b : *) | A, B }
+check "a map is a section of the projection over the fibre" (F Y Z : *) (I : F -> Y) (u : F -> Z)
+  : comp(Lam(pr(Y, Z); F; I, u), pi(pr(Y, Z); a)) -> I := beta(pr(Y, Z); F; I, u; a)
+check "and is recovered from it" (F Y Z : *) (I : F -> Y) (u : F -> Z)
+  : comp(Lam(pr(Y, Z); F; I, u), pi(pr(Y, Z); b)) -> u := beta(pr(Y, Z); F; I, u; b)
+check "the restriction of a lifted section gives β of the map form" (F Y Z : *) (I : F -> Y) (u : F -> Z)
+  (A : Y -> pr(Y, Z)) (be : comp(I, A) -> Lam(pr(Y, Z); F; I, u))^inv
+  : comp(I, comp(A, pi(pr(Y, Z); b))) -> u
+  := vcomp(vcomp(assoc'(I, A, pi(pr(Y, Z); b)), whiskR(be, pi(pr(Y, Z); b))), beta(pr(Y, Z); F; I, u; b))

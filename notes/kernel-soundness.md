@@ -421,3 +421,19 @@ which is the partially lax limit of the Fib_D(γ(x)). The last step is the orien
 **DESC-tr and groupoid bases.** If Y is a groupoid and E → Y has complete fibres, E is complete by Lemma Q1. So the statement restricts from C to D verbatim.
 
 **Status of row 12:** argument level (sketch), relative to the verified sources and to Q0 and Q1. Owned here. Q0's citation is to confirm.
+
+## 23. C5⁺ by gluing: in-house attempt (2026-12-22)
+
+**Set-up.** 𝓣 := the initial model of the whole kernel (syntax, strict substitution). 𝓕 := its closed part, an oriented category with derivable cells. N X := 𝓕(⊤, X), the CaTT model of closed derivable cells of X. X_sem := S_L(Y), the model of Theorem K.
+
+**Step 1: what the glued model must be.** The conclusion needs a *derivable* invertible cell e ≅ w[η]. A model of the form "S ∈ 𝒱 with s : S → G X" only gives an equivalence in 𝒱 between s-images. So there are two choices.
+- (G1) **Predicates in CaTT models.** S is a CaTT model, and s : S → N X is a strict CaTT map. An invertible cell of N⟦Θ⟧ *is* a derivable cell, with derivable inverse and witnesses, so the conclusion is immediate. But the S-side must then interpret every former (limits, colimits, initial algebras, descent, FULL and SUB) inside weak ω-categories, homotopy-invariantly. The repository has no homotopy theory of CaTT models in which this is done (ledger E11 (S1): no model structure on weak ω-categories is known).
+- (G2) **Predicates in 𝒱.** S ∈ 𝒱 and s : S → 𝓛N X, with 𝓛 the realization of CaTT models in 𝒱 (left adjoint to S₀). Then every former is interpreted in 𝒱, as for Theorem K. Glue ⟦Θ⟧ as (Free_∞(Θ), ⟦Θ⟧, s), with s given by the generic cells (Free_∞ is free on Θ). A closed e : ⊤ → ⟦Θ⟧ gives x ∈ Free_∞(Θ) with s(x) ≃ η(e), where η : N → S₀𝓛N is the unit. And x ≃ ẽ(w) for a CaTT term w (C5-full's essential surjectivity). So η(e) ≃ η(w[η]) in S₀𝓛N⟦Θ⟧. To conclude e ≅ w[η] derivably, **η must reflect equivalences between closed cells of N⟦Θ⟧.** That follows if η_{N⟦Θ⟧} is an ω-weak equivalence, i.e. (U) at the syntactic model N⟦Θ⟧.
+
+**Step 2: (G2)'s formers.** Gl := the comma 𝒱 ↓ 𝓛N. Because N preserves limits (it is representable), limits in Gl are componentwise. Colimits are componentwise with the comparison colim 𝓛N X_i → 𝓛N(colim X_i). FULL and SUB are componentwise sub-objects. **Initial models:** μ_Gl := (initial Δ-model over 𝓛N(μ_𝓕), μ_𝓕), by INIT over a base in 𝒱 (`parametricity.md` §6.4's move). **DESC:** a fibration over (S → 𝓛N X) is a fibration E_𝓕 over X, a fibration E_𝒱 over S, and a map E_𝒱 → s*𝓛N(E_𝓕). Descent holds componentwise if 𝓛N preserves pullbacks of fibrations and colimits are universal in 𝒱 (DESC-univ). Whether 𝓛N is lex on these is part of the question below. **BREP-β:** Theorem R run in Gl^J. All of this is [sketch].
+
+**Where it stalls.** (U) at N⟦Θ⟧. (U) is verified only for computad-cofibrant models (unit-condition r4), and N⟦Θ⟧ is a quotient of a free model by derivable cells, which is not cofibrant. The derived unit would do, but the derived adjunction between CaTT models and (∞,ω)-categories is not known to be an equivalence (ledger E11 (S1)). So in both routes the attempt reduces to the homotopy theory of CaTT models. Under standard 12 the general question goes to the outbox: **`notes/conjectures/outbox/homotopy-canonicity-free-objects.md`**. In-house next steps, while it is out:
+- (a) check whether N⟦Θ⟧ is computad-cofibrant after all, as a CaTT model, when the closed kernel is presented by generators with no relations in the CaTT sense. Its cells are derivations modulo α-equivalence only, since the kernel has no definitional equalities (standard 5). That would make (U) apply.
+- (b) write out step 2's DESC and INIT clauses.
+
+Item (a) is promising. Since the kernel has no β/η, N⟦Θ⟧ may be the free CaTT model on the computad of closed *neutral* derivations (heads applied to arguments), in which case (U) applies directly.

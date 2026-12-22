@@ -265,7 +265,7 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
 | (LOC-fib), (FIB-tr), the Trunc fillers, (GRPD-intro-rel) | unique up to contractible choice (`kernel-soundness.md` §44.3 (b)), so P2-type |
 | opaque definitions | their bodies |
 
-### 4.11 Chapter 8, (EQ-pt), (MIX-intro) and FULL at certified schemes (kernel-coverage G3) [draft; packages being agreed with "Prove the whole kernel sound"]
+### 4.11 Chapter 8, (EQ-pt), (MIX-intro) and FULL at certified schemes (kernel-coverage G3) [packages agreed with "Prove the whole kernel sound", `kernel-soundness.md` §52]
 
 Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫ is a term former, and its laws (nest, unit, swap) are cells, given by (SLOT-coh) (spec §8.1; `slot-coherence.md` §0). So no case below needs a strictly associative model.
 
@@ -275,7 +275,7 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 - *Solutions:* a map ⊗L ⊗ (⊗ of s's inputs) ⊗ ⊗R → Z, together with an identification with t ∘ (1_L ⊗ s ⊗ 1_R).
 - *(S-contr):* composites with their identification form a contractible space, by Segal completeness of 𝒱^{(J)}.
 - *Strictness.* (E), (I) and (S) hold for P11 because its data are values. The laws of the slot action are *not* made strict here. They are cells, and their interpretation is the next item.
-- *⊗, I, \ and /* are P2 instances (universal objects) at every shape. By Lemmas 1.2 and 1.3, restriction and the constant-diagram functor preserve them.
+- *⊗ and I* are P2 instances (universal objects) at every shape, computed vertexwise. *\ and /* are P2 instances whose solution at shape j is the finite end over j/J (Lemma 1.2), not a vertexwise residual. By Lemmas 1.2 and 1.3, restriction and the constant-diagram functor preserve all four.
 - *Shape inputs and the multimap judgment's universal multimaps (the rows of §8.1):* also P2. Each row is the representing object of a contractible space of universal multimaps.
 
 **(SLOT-coh), (SLOT-coh⊗): P1 at the free planar multicategory.**
@@ -292,7 +292,7 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 **P12: rules with a premise at a generic point: (EQ-pt) and (MIX-intro).**
 - Both have a premise judged in an extended context: generic points for (EQ-pt), and Γ, X, Y, a, b generic for (MIX-intro).
 - *Data:* the premise as a binder body, that is, its values over all shapes. This is the same as for any binder (§5, "Definition").
-- *Solutions:* the conclusion's evidence.
+- *Solutions:* the conclusion's evidence. This hands the eqpt head a chosen value.
 - *(S-contr):* the conclusion is a mark, and marks are properties, so the evidence space is contractible when it is non-empty. The premise makes it non-empty, by the rule's soundness (`reviews/eq-pt-check-2026-12-22.md` §1, with F1–F4; for (MIX-intro), spec §8.1, relative to its owed citation).
 - *(GLB)* inside (MIX-intro) is a property, as in row 49.
 - *Why the premise must be at every shape.* (E) and (I) need the evidence at J to restrict to the evidence at the faces. That holds because the premise's values form a presheaf over all shapes.

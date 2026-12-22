@@ -30,5 +30,7 @@ import CaTTExp.Locality.TruncDefined
 import CaTTExp.ConeRC
 -- FULL and SUB inside the integrated kernel (ledger S77(f)).
 import CaTTExp.KernelFullSubExamples
+-- (LIFT-inv) for FULL ⟨α⟩ and SUB ⟨β⟩ in the integrated kernel.
+import CaTTExp.KernelLiftExamples
 import CaTTExp.KernelK8Examples
 import CaTTExp.Binder.BrepPosNothing

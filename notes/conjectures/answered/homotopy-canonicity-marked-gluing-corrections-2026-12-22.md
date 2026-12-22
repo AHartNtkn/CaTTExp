@@ -8,6 +8,7 @@ These are project notes on the response files `homotopy-canonicity-marked-gluing
 
 **Readings under which the response holds** (from the second check):
 - (R1) Part III holds only if the family's cell over a marked index cell of dimension ≥ 2 is the distinguished one. The response never says this for families of fibrations. In the kernel this is the Desc^μ repair (K_α inv at d = 2, and inv comparisons at every marked entry in higher dimensions), **settled 2026-12-22 in spec §9.2 (PR 1605)**.
+- (R4′) In former 5, the family's cell over **any** index cell of dimension ≥ 2, marked or not, is pseudo-natural in the fibre (its naturality cells at vertical cells of E_x are inv). The correction file allows any cell there, and that rule is unsound: it proves ∅ ≃ ⊤ (`../../reviews/desc-lax-index-cell-check-2026-12-22.md`). Part III's proof uses the right data, by straightening to a cartesian-enriched classifier, so the response holds for the theory with (R4′) and not for the prompt as worded. Kernel rule: owner "Settle the kernel mark judgment".
 - (R2) The structure maps in former 4 include precomposition with maps of fixed objects.
 - (R3) Compatibility with lifts is meant in every dimension. This is recorded in the correction file.
 

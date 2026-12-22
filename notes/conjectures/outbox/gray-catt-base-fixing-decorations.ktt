@@ -1,0 +1,47 @@
+-- Generic heads M, h and k. The two target terms in the last declaration
+-- become parallel by substituting a loop for the moving 2-cell.
+coh pair (x y : *) (f : x -> y) (z : *) (g : y -> z) : x -> z
+coh act (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g : y -> z)
+  : pair(f,g) -> pair(f',g)
+coh stay (x y : *) (f : x -> y) (z : *) (g : y -> z)
+  : pair(f,g) -> pair(f,g)
+
+-- Native operations on the scalar, its dots, and the final loop.
+coh e (x X : *) (q : x -> X) : q -> q
+coh times (x X : *) (q r : x -> X) (u v : q -> r) (a : u -> v)
+  (w : q -> r) (b : v -> w) : u -> w
+coh first (x X : *) (q r : x -> X) (u v : q -> r) (a b : u -> v)
+  (p : a -> b) (w : q -> r) (c : v -> w) : times(a,c) -> times(b,c)
+coh second (x X : *) (q r : x -> X) (u v : q -> r) (a : u -> v)
+  (w : q -> r) (b c : v -> w) (p : b -> c) : times(a,b) -> times(a,c)
+coh then4 (x X : *) (q r : x -> X) (u v : q -> r) (a b : u -> v)
+  (p : a -> b) (c : u -> v) (d : b -> c) : a -> c
+coh idle (x X : *) (q r : x -> X) (u v : q -> r) (a b : u -> v)
+  (p : a -> b) : p -> p
+
+let same {x X : *} {q : x -> X} {A : e(q) -> e(q)} (B P : A -> A) : times(A,A) -> times(A,A) := then4(first(P,A),first(B,A))
+let split {x X : *} {q : x -> X} {A : e(q) -> e(q)} (B P : A -> A) : times(A,A) -> times(A,A) := then4(second(A,P),first(B,A))
+
+section Two (x y z : *) (f : x -> y) (g : y -> z) (a : f -> f)
+    (b : act(a,g) -> stay(f,g)) (X : *) (q : x -> X)
+    (A : e(q) -> e(q)) (B P : A -> A)
+check "same attaching loop" (t : same(B,P) -> same(B,P)) : same(B,P) -> same(B,P) := t
+check "split attaching loop" (t : split(B,P) -> split(B,P)) : split(B,P) -> split(B,P) := t
+check "generic identity on the same boundary" : same(B,P) -> same(B,P) := idle(same(B,P))
+check "generic identity on the split boundary" : split(B,P) -> split(B,P) := idle(split(B,P))
+fail "same witness at split type" (t : same(B,P) -> same(B,P)) : split(B,P) -> split(B,P) := t
+end Two
+
+-- Q2. The first disk with a nontrivial lower prism (m = 1, n = 0).
+coh whisk (x y : *) (f : x -> y) (X : *) (r s : y -> X) (v : r -> s)
+  : pair(f,r) -> pair(f,s)
+coh along (x X : *) (p q : x -> X) (u : p -> q) (r : x -> X)
+  (v : q -> r) (s : x -> X) (w : r -> s) : p -> s
+check "top via reverse transport" (x y X : *) (f : x -> y)
+  (p q : x -> X) (r s : y -> X) (u : p -> q)^inv (v : r -> s)^inv
+  (N : q -> pair(f,s)) : p -> pair(f,r)
+  := along(u,N,whisk(f,inv_l(v)))
+fail "a directed right leg does not supply the inverse" (x y X : *) (f : x -> y)
+  (p q : x -> X) (r s : y -> X) (u : p -> q)^inv (v : r -> s)
+  (N : q -> pair(f,s)) : p -> pair(f,r)
+  := along(u,N,whisk(f,inv_l(v)))

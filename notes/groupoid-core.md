@@ -334,6 +334,40 @@ So **a decorated cocartesian fibration is an underlying one with (L), (F) and (T
 
 If all of these hold, kernel + SUB cannot derive (DENS), since the model satisfies the first and refutes the second. Then DENS (§1.9) is a genuine strengthening at kernel level, independently of (ix)(d).
 
+### 1.11 Gap marks with unary multimaps only [design plan, 2026-12-22, S64(c⁗)(v) and S40(j)'s gap-mark part]
+
+The binder kernel has only unary multimaps (S26j step 1, `Binder/Multimap`). How gap marks read under S2^cl was open (`residuals-unary.md` §9.3), because the definition goes through a two-input currying. The plan below needs no binary multimap judgment.
+
+**Reading.** For t : (A, W ▸ Z), write t♭ : W → A\Z for its left currying. With singleton blocks, t mix(A|W) holds iff t♭ factors through j_m : A\ᵐZ → A\Z. Semantically, A\ᵐZ is the cartesian Fun(A, Z) and j_m the inclusion of pseudo into lax transformations. Maps W → Fun(A, Z) are maps A × W → Z, which by C1′ are the maps A ⊗ W → Z inverting the mixed cells. j_m is mono, because being pseudo is a property of a lax transformation. So the mark becomes a factorisation through a mono, and is stated on unary maps.
+
+**The pieces, all unary.**
+- **(G1) Formers.** A head A\ᵐC : ⋆ beside GrayForm's lhom, and a head j_m : A\ᵐC → A\C. The marked evaluation e^m mix(A|A\ᵐC) of (GB-evm) is, curried, j_m itself.
+- **(G2) Lifting (MIX-intro, unary).** From g : W → A\C and inverse data w for the generic square, get ⟨g⟩ : W → A\ᵐC and an invertible ε : j_m ∘ ⟨g⟩ ⇒ g. The generic square of g at generic a : X ⊗ ⟦D¹⟧ → A and b : ⟦D¹⟧ → W is the unary composite
+  ⟦D²⟧ →⟦σ_□⟧ ⟦D¹ ⊗ D¹⟧ ≅ ⟦D¹⟧ ⊗ ⟦D¹⟧ →(a ⊗ (g ∘ b)) A ⊗ (A\C) →ev C,
+  restricted to X. Here ev is the counit (the n = 0 left-evaluation row read as a unary map out of a tensor, already an mm instance), and the middle iso is the probe comparison from (a′). This is the shape of SUB-uni: a comprehension of a mono by a cell premise. It is not an invertibility profile of A\C's own cells: the mixed cells are components, not cells of A\C at a level.
+- **(G3) Uniqueness and higher clauses** from j_m mono: η and the higher clause at W ⊗ Dᵏ, as for SUB.
+- **(G4) (×-out), unary:** maps A × W → Z correspond to maps W → A\ᵐZ, through κ : A ⊗ W → A × W. C1′ is the clause that this correspondence is an equivalence (an inv clause on the comparison, chapter 8 §8.0).
+- **(G5) The marks.** Each clause of spec §8.1 becomes a rule producing a factorisation:
+  - *declared:* an entry of type W → A\ᵐZ;
+  - *target and source:* derived lifting instances whose premise w is discharged by (OBJ-k) or the source's `grpd_1`;
+  - *closure:* precomposition, which is automatic for a factorisation;
+  - *cells:* read on the cell into A\ᵐZ.
+  (MIX-refl) and (MIX-iso) of §1.6 become: (MIX-refl) if (f ⊗ 1_I)♭ factors through j_m, then f inverts every cell of level ≥ 1 into W; (MIX-iso) an inv cell between maps into A\Z lifts to an inv cell between their lifts. With j_m mono, (MIX-iso) is the higher clause (G3) at an inv cell. So **(MIX-iso) is derivable in this reading**, and only (MIX-refl) stays a clause.
+
+**What it needs from elsewhere.**
+- The free-object heads ⟦D¹⟧, ⟦D²⟧, ⟦σ_□⟧ (S26k).
+- The probe comparison (from (a′)).
+- The counit as an mm instance, which exists.
+
+The binary multimap judgment (S26j's remainder) is not needed.
+
+**Agda steps.**
+1. Heads A\ᵐC and j_m: a HeadSpec family over GrayForm's lhom, in the style of `Binder/LimHeadsM`.
+2. The lifting heads ⟨–⟩, ε and ε⁻ with the generic-square premise, once the S26k shapes are available. Until then, take the premise as a declared cell variable, as SubOnly does for its premises.
+3. (×-out) and C1′ as an inv former mark.
+4. (MIX-refl) as a mark clause.
+5. The derivation of the core's SUB rules from these. That derivation is what decides S_inv⁻.
+
 ## 2. The former SUB
 
 ### 2.1 Rules

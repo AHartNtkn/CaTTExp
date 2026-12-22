@@ -166,6 +166,30 @@ If a node whiskers by a composite, its factor has several consecutive partners, 
 - step 3 of §4.3 for the moves with E(A, p_β): the scheme of each move must become pasting when its units are put in;
 - the lower-dimensional whiskers of the factors, which also change from w to w′. I expect an induction on n, since they are faces of values of smaller dimension.
 
+### 4.5 A weaker form of (N) is enough, and it follows from the recursion [argued, unread]
+
+> **(N′)** For each word head h with one moving argument X and a whisker b, the list of Π(h) has the leg p_X once, as a factor whiskered by a word. Before it and after it stand finitely many other factors, which depend only on h.
+
+*Lemma B needs only (N′).*
+- P(h[b, X]) is Π(h) with P(X) put in for p_X. So the list is: the prefix of h, the list of P(X), whiskered by (D₀), and the suffix of h.
+- After a surviving cell a, steps 2–4 of Lemma B apply to the suffixes. Before a they apply to the prefixes, read outwards in the same way. Prefix and suffix factors are told apart by their place in Π(h), if no factor of Π(h) is ≈ to another at any arguments. For the usual choices this is clear, since they have different heads.
+
+*Why (N′) holds.*
+1. By `looped-index-gluing-k-mark` §1, the top words of Π(h) are C of the top chain of h. For a left whisker by a 1-cell f this gives p_X and p_f ⊗ X. For a right whisker, and for a whisker at a cut j ≥ 1, it gives p_X alone. The coefficients are 1.
+2. By step 2 of Proposition 1 there, HSS gives a representative made of one whiskered layer for each top word, with coherences where faces have to be matched. It is parallel to any other choice of Π(h) and joined to it. So the choice of Π(h) as such a word is always possible.
+3. For a composite along an (n − 1)-cell, the faces of the two arguments are variables, and the two legs are pasted up to rebracketing only. So no coherence other than ones ≈ 1 is needed.
+4. For A ∗ⱼ B with both moving and j ≥ 1, take Π to be the composite of the two whiskered cells.
+
+So (N′) is a **convention that can always be met**. Like (LF), it is a rule for the algorithm and not a condition on the user. It should be compatible with (LF), but that has not been checked.
+
+**One condition remains for step 3 of §4.3.**
+
+> **(Unit).** When X is put to a unit, each prefix and suffix factor of Π(h) other than p_X has ends that are ≈.
+
+Then it can be removed by itself. The scheme after the collapse is Cone(Q′; c), with Q′ the wedge Q without the top cell of X. It contains no leg over X, because p_X is not an argument of these factors. So HSS applies, and the removal u is unique. For I(p_f, X) and for E(X, p_β) at cut 1, (Unit) is clear: the exchanges are past an identity. At cuts j ≥ 2 the exchanges are nested, and it has not been checked.
+
+**So what is left of (Red) in dimension ≥ 3 is:** (Unit) at cuts j ≥ 2, and the induction on faces. (N) is replaced by (N′).
+
 ## 5. The two routes
 
 | | Cocone route (PR 2318) | Cylinder route (PR 2326) |
@@ -182,7 +206,7 @@ They fail at different places. The cocone route needs a version of G1 at γ. The
 
 | Item | Owner |
 |---|---|
-| (G) for Cone, Tr_n and Cocone at an arbitrary γ: (Red) of §4.3. In index dimension ≥ 3: (N), step 3 and the induction on faces of §4.4. In dimension 2: a reading; it replaces (G1_γ) and (Track) of §4.1 | this thread, with "Settle what the surface may identify" (S66(c)) |
+| (G) for Cone, Tr_n and Cocone at an arbitrary γ: (Red) of §4.3. In index dimension ≥ 3: (Unit) at cuts j ≥ 2 and the induction on faces (§4.5). In dimension 2: a reading; it replaces (G1_γ) and (Track) of §4.1 | this thread, with "Settle what the surface may identify" (S66(c)) |
 | Row 7 of §11: the settled part is generic γ; drop (T-choice); (TR-coh) is (tr-lift) | same |
 | Step 3's wording (§2) | "Review the conservativity reduction proof" |
 | A reading of §4 and of Lemma F | the coordinator to assign |

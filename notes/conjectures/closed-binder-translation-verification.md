@@ -76,7 +76,7 @@ Still open:
 - **Fix 2.** At the model (U₄, 1_{U₄}) the β was still accepted at an ill-formed type: the generated projection was closed over the minimal prefix (A), where U₄ cannot be reused. So `LiftB` closes a generated occurrence over at least the parameters its reused subterms need (`needRU`, from the largest parameter reference in the stored term). Now it is accepted with a well-formed type. `Lift` rejects it.
 - `LiftBExamples` and `LiftBRegress` still pass by refl after both fixes.
 
-Presupposition in general is the [outbox prompt](outbox/closed-binder-stored-outputs.md) (with the translation under R-b). In-house proof attempt: CCB, continuing.
+Presupposition in general was the stored-outputs prompt, now answered (§9; [prompt](answered/closed-binder-stored-outputs-prompt-2026-12-22.md)). In-house proof attempt: CCB, continuing.
 
 ## 7. Presupposition for (Stored): reduction to one commutation property (proof attempt, 2026-12-22, CCB)
 
@@ -119,3 +119,27 @@ At a coherence node coh_{Γ,A}[o₁…o_n], the open check gives type(o_i) = Γ_
 - **Counterexample [Agda, `Binder/LiftBAmbig`, by refl].** Over (A, X, x, Z), store Δ = (V, v : U₄ → V, w : U₀ → V), weight U₀ and body 1_{U₀} ; w. The index is well typed, and `LiftB` accepts the β at (U₄, 1, 1) at an ill-formed type. The lookup writes w's source as U₄ in the argument telescope, while the body is reused whole. So `liftSigB` breaks presupposition in its present form, and §7's (U), or something like it, is needed. The index violates (U). The control, with one closure of U, behaves.
 - **A direct guard.** Adding to `bsideᶜ` that the generic output type-checks over the generic argument telescope (`HeadOK` of `Binder/Heads`) gives presupposition by construction, if the recursion through generated heads terminates. It does not say which indices pass, so the translation still needs (U) or a positional rule. Not tried.
 - **Prompt repaired.** Its question 1 was refuted by this example, so it now asks for a rule and side condition, with (U) and a positional rule as candidates. Tags, the cone rule, marks, traversal order, scopes and declarations are now defined. The prefix rule is stated as `needRU` computes it. The old item (c), nested telescopes mentioning the index's entries, was impossible as worded: opening the index puts a free variable in the nested index, whose side condition requires it closed. This settles §5 item 4 on paper.
+
+## 9. The stored-outputs response: Stored is dropped, Position is encoded (2026-12-22, CCB)
+
+The response ([analysis](answered/closed-binder-stored-outputs-analysis-2026-12-22.md), [translation](answered/closed-binder-stored-outputs-translation-2026-12-22.md), [checks](answered/closed-binder-stored-outputs-check-2026-12-22.py)) passed an independent check at argument level (`../reviews/closed-binder-stored-outputs-2026-12-22.md`). Its finite checks pass here too.
+
+- **Stored with (U) fails [Agda, `Binder/LiftBUnique`, by refl].** This is the response's §1, over (A, X, x, Z, f : U₄ → A). Map β on (Y, y : A → Y) has weight U₄ and body f ; y, and is taken at (A, 1_A). The index is typed, and its only closure of U is U₄, so every lookup is unique. `LiftB` accepts the β at an ill-formed type, because the generated projection comes out of U₀. So no dictionary condition repairs `LiftB`: §7's (I) fails at a unique lookup. The clash rule tried before the response (reject on two closures of one open form) also rejected §1's motivating 2-cell example, whose index holds two closures each of ∀ and of a leg. That rule was dropped.
+- **Position [Agda, `Binder/LiftP`].** This is `Lift` with one change. When the index is reopened, a stored closed occurrence that is not the default closure of its open form becomes a *code*, coh (⋆, …, ⋆) ⋆ args, which stands for its head. Default means that lifting it again in its own scope gives it back. Equal heads share one code. A code is never typable, and substitution acts on its arguments only. So BREP's open template copies each index position literally. Its syntactic tests, the body's type against W → X_j and the η input's against W → ∀Δ, compare closed terms. These are the response's two endpoint tests. Closing again decodes codes, and generated heads are closed over the shortest prefix their data, codes included, refer to. Declared heads are compared by erasure. Formers are still heads, so `liftSigP-laws` is `head-laws`.
+- **Checks under `LiftP` (by refl).**
+  - §1's β is accepted with a well-formed type, as the response says Position does.
+  - K5 (`LiftBAmbig`'s β at (U₄, 1, 1)) is rejected. The control behaves.
+  - Both earlier presupposition counterexamples (`LiftBArgs`) give `LiftB`'s verdicts.
+  - The ten-term regression gives the same verdicts and types as `Lift`, and the five typed terms are typed.
+  - The 15-term corpus is well-formed.
+  - The 2-cell example (`Binder/LiftPExamples`) gives `LiftBExamples`' 35 verdicts: Λ_Δ(d), T, id_T and η/η⁻ on the 2-cell are accepted, and the plain minimal closure of T is rejected.
+  - The first five checks are `Binder/LiftPChecks`.
+- **Limits of the encoding.** A code carries no marks, so an opaque marked occurrence at a position whose mark the side condition tests reads as unmarked. Inside a default occurrence, any non-default occurrence in its telescope makes it opaque as a whole, which is the intended reading.
+
+**Open, owned by CCB** (the reviewer's gaps, §6 of the review):
+
+1. Variables declared `inv`. The response assumes unmarked variables, and its demanded-mark cut stops commuting with substitution otherwise. The review sketches a repair.
+2. FULL, SUB and BREP at general diagrams are outside the response's signature.
+3. The general translation. Encode the factorization lemma and the operations of the translation's §3 over `LiftP`. Its parameter contexts are general (P, ρ), which closed syntax already allows. Only generated heads use prefixes.
+4. Whether closed binders replace the open formers. See the S79 row.
+

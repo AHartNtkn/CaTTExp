@@ -1,6 +1,6 @@
 # Every cell that a rule chooses, and the triangle that relates it (ledger S83)
 
-*Thread "Check the strict inner interchange proof", 2026-12-22. By argument; nothing here is formalized. A second reader is wanted for §3.*
+*Thread "Check the strict inner interchange proof", 2026-12-22. By argument; nothing here is formalized. §3 has a second reading, whose fixes F1–F3 are applied (`reviews/r6-chosen-cells-second-reading-2026-12-22.md`).*
 
 **This table is part of adding a rule.** A PR that adds or changes a rule of `spec/kernel-summary.md` adds or changes its row here. `python3 tools/check_chosen_cells.py` lists the rule names of the summary that this note does not mention. It checks names only, not the argument in a row.
 
@@ -57,7 +57,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | (BREP-β) | β_σ for each σ | β_X substituted at σ | the same term, since the variable model substitutes |
 | (higher) | Λ on cells, with its comparison | η; naturality of Λ | (F). η and (C1) are derived, not given |
 | (BREP-cone) at Φ = X_i | cone_h, with one cell for each entry of Δ (C2) | β at the operations of Δ | (D), by initiality: §3.1 |
-| (BREP-cone) at other Φ | cone_h | the cell built from β and the cones at the X_i | **gap in (C2) as written.** Repaired: §3.2 |
+| (BREP-cone) at other Φ | u and w only | β at G; two choices of w | (D), for the pair: §3.2. The earlier (C2) had a gap here |
 | old (C3), (C4) | composition and unit cells for cones, and the same in every dimension | the cells derived from initiality | **given and derived.** Repaired: §3.1, §3.2 |
 | (BREP-mark) | none | | (P); for object marks on unbased sorts, the generic model's data, as above |
 | Ch. 6 (J1), (J2) | uni^w with the comparison transfor E | | (F): BREP at empty Δ |
@@ -112,9 +112,9 @@ The last two are the ones that are easy to write by accident, since they read as
 (C2) says that cone_h : h ∘ rec_σ ≅ rec_τ is a cell of model morphisms, with one component for each entry of Δ. That fixes it.
 
 **Lemma.** *Let a, b be `inv` cells of model morphisms between the same two model morphisms μΔ → τ. Then a and b are joined by an `inv` cell of model morphisms.*
-Proof. It is enough to take a loop l := a⁻ˡ b on rec_τ. It is a model morphism from the generic model to τ^{S¹} = τ ×_{τ×τ} τ, the pseudo limit, with the pointwise model (`binder-representability.md` §2, step 5). So is the constant loop. (INIT-J2) at τ^{S¹} joins the two, so l is conjugate to the identity loop, and so it is joined to it. (INIT-J2) uses (BREP-cone), (C2) and η only. The same with Sᵏ gives every higher level. ∎
+Proof. It is enough to take a loop l := a⁻ˡ b on rec_τ. It is a model morphism from the generic model to τ^{S¹} = τ ×_{τ×τ} τ, the pseudo limit, with the pointwise model (`binder-representability.md` §2, step 5). So is the constant loop. (INIT-J2) at τ^{S¹} joins the two, so l is conjugate to the identity loop, and so it is joined to it. (INIT-J2) uses (BREP-cone), (C2), η and the derived (C1) only, so there is no circle. The same with Sᵏ gives every higher level. ∎
 
-So both sides of (C3), cone_{h;h′} and the paste of cone_h and cone_{h′}, are joined by a **derived** cell, and also cone at the identity and the identity. The spec gave a cell there as well. The clause (C4) then had to relate the two, and as worded it did not say so. The PR of the r6 test added a sentence for that. It is simpler to have only the derived one: (C3) is a consequence, and so is (C4). The apex part of (C4), W ⊗ Dᵏ in place of W, is whiskering, because the cone cells are cells between maps out of ∀Δ.Φ.
+So both sides of (C3), cone_{h;h′} and the paste of cone_h and cone_{h′}, are joined by a **derived** cell, and also cone at the identity and the identity. The spec gave a cell there as well. The clause (C4) then had to relate the two, and as worded it did not say so. The PR of the r6 test added a sentence for that. It is simpler to have only the derived one: (C3) is a consequence, and so is (C4). Compatibility of cone_h with an `inv` cell φ : h ⇒ h′ of model morphisms is also a consequence, since cone_h and the paste of φ with cone_{h′} have the same ends. The apex part of (C4), W ⊗ Dᵏ in place of W, is whiskering, because the cone cells are cells between maps out of ∀Δ.Φ.
 
 ### 3.2 The cone cells at a general Φ
 
@@ -124,11 +124,13 @@ One cell with one triangle is enough. Write G for the generic model on the carri
 
   u := cone_{rec_X} : Φ(rec_X)·π_G ≅ π_X   over Γ, Δ.
 
-- **(C2_Φ)** *Substituted at G, u is joined to Φ(κ)·π_G, where κ : rec_G ≅ 1 is the cell derived from the case X_i.*
+- **(C2_Φ)** *a cell w : u[G] ≅ Φ(κ)·π_G, where u[G] is u with G substituted for the variable model, and κ : rec_G ≅ 1 is the cell derived from the case X_i.*
 
-*It fixes u.* Two choices of u differ by an automorphism ζ of the cone π_X. By Λ on cells, ζ is z ▹ π_X for an automorphism z of the identity of ∀Δ.Φ. At G the condition gives z ▹ π_G ≅ 1. Now π_G has the left inverse Λ_Δ(Φ(rec_X)·−): by u, the composite of π_G with it is Λ_Δ(π_X) ≅ 1. So z ≅ 1.
+*It fixes u.* Two choices of u differ by an automorphism ζ of the cone π_X. By Λ on cells, ζ is z ▹ π_X for an automorphism z of the identity of ∀Δ.Φ. At G the condition gives z ▹ π_G ≅ 1. Now π_G has the two-sided inverse L := Λ_Δ(Φ(rec_X)·−). By u, L(π_G) ≅ Λ_Δ(π_X) ≅ 1. By β at G and then Φ(κ), π_G ∘ L(c′) ≅ Φ(rec_G)·c′ ≅ c′. So z ≅ 1.
 
-*It gives the rest.* For h : σ → τ, cone_h is joined to the composite of Φ(h)(u_σ⁻ˡ), Φ at the cell cone_h of the case X_i, and u_τ. So for Φ ≠ X_i the cells cone_h are **defined** by that composite. Their laws for composites follow from §3.1, and their compatibility with β from (F).
+*The pair (u, w) is unique* (added after the second reading, F2). The kernel has no equations, so w is itself a chosen cell. Two choices w, w′ over one u differ by an automorphism α of the cell u[G]. Whiskering with π_G is an equivalence on cells of every dimension, by L. So α is joined to ζ[G] for an automorphism ζ : u ⇒ u over Γ, Δ, unique in the same sense. Then ζ joins (u, w) to (u, w′). The same argument one dimension up gives the uniqueness of the join.
+
+*It gives the rest.* For h : σ → τ, cone_h is joined to the composite of Φ(h)(u_σ⁻ˡ), Φ at the cell cone_h of the case X_i, and u_τ. So for Φ ≠ X_i the rule gives only u and w, and cone_h for a general h is **notation** for that composite. If the rule also gave a cell cone_h for each h, it would be a derived cell that is also given, since at a variable h it is not an instance of u. Their laws for composites follow from §3.1, and their compatibility with β from (F).
 
 This also shows what BREP adds to limits and initial models: ∀Δ.Φ is the limit of Φ at G, and u is the comparison of its legs.
 

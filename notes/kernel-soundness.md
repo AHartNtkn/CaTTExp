@@ -2347,3 +2347,39 @@ This is what step 3 of §46.3 uses, namely (Core) at the two cases the coordinat
 - **Residue of the second reading.** The second reading reduced the gluing step to "A's transport is given by a term over Γ, E_δ". What was left were neutral ∀-instances and formers whose action term is not written. Semantically, neutral ∀-instances are the previous bullet. A former whose action term is not written is covered by (Core) through its interpretation, (a) or (b) of §44.3. That is what soundness needs. The syntactic action term is Lemma 2's output and is not used by the soundness proof.
 
 *Open:* Theorem R's status (full argued proof, unchecked; §21) bounds the BREP case and step 5 of §46.3. Second reading: `reviews/cyl-ind-final-text-check-2026-12-22.md` (PR 2249), repairs of §§1, 3, 4 applied here.
+
+## 47. H3 and H5 for Gl^J: Theorem R in the gluing (T5 of `reviews/theorem-r-proof-check-2026-12-22.md`) [in-house, 2026-12-22, argument level, unchecked]
+
+`theorem-r-proof.md` states H3 (formers in 𝒱^J) and H5 (initial models in Mod_J(Δ)) for a presentable 𝒱. Gl is the pseudo comma 𝒱 ↓ G, G = 𝓕̂(⊤, –), and its syntactic component ranges over closed syntactic objects, so Gl is not presentable. Presentability is used only for *existence* (Adámek–Rosický). This section gets existence vertexwise from the Gl rows instead, and assembles J-diagrams by the proof's Lemma S, which needs only Reedy fibrancy.
+
+**0. Set-up.**
+- *Diagrams of a comma.* Fun(J, –) preserves pseudo commas, so Gl^J ≃ 𝒱^J ↓ G^J. An object is (S, X, s), with S : J → 𝒱, X : J → 𝓕̂ (strong transitions), and s : S ⇒ G X, pseudo-natural. G^J is G applied vertexwise.
+- *Presentation.* Y_Gl is the comma of Y_𝒱 and Y_𝓕 along a strict model of G, with π : Y_Gl → Y_𝓕 a fibration (§26.3 item 3). The proof needs (a) mapping spaces with lifting of equivalences along fibrations (its Lemma 2.3, standard in any model category) and (b) J ↦ Gl^{(J)}, the pseudo cotensor, Reedy fibrant over □. *Input (G-pres):* Y_Gl carries the gluing model structure along a right Quillen strict G, simplicial, with fibrant objects the triples with s a fibration. This is what §26.3 already assumes. It is the one hypothesis here that is not a rule row, and it is recorded below as open.
+- *Lemmas 1.2 and 1.3* (end faces, projections) hold in Gl^J. The cubes are finite, so Ran and constant diagrams need only finite limits and colimits, which Gl has componentwise (limits) or with the canonical comparison (colimits).
+
+**1. The principle: vertexwise existence plus contractible packages.** Let F be a former whose solution space at a single object of Gl is contractible (every former is, by §44.3's (a)/(b) and the proof's packages P1–P9). Then F exists in Gl^J:
+- At each vertex j, the Gl row gives a solution F(j).
+- Over each transition λ : j → j′ (a strong map), the comparison of λ_*F(j) with F(j′) is a solution of the problem at j′ restricted along λ, so it lies in a contractible space.
+- The cells between composites are again in contractible spaces.
+
+So the data form a package over J with contractible solution spaces, and Lemma S gives a strict section of Gl^{(J)}, with prescribed end faces by the Reedy lifting of its inductive step. This replaces "𝒱^J is presentable". The output is *pointwise* the Gl former, which is what Lemmas 1.2 and 1.3 need.
+
+**2. H3 for Gl^J, former by former.** The syntactic component of each is the kernel's own former applied at each vertex of X, with transitions by the former's action on strong maps. Like INIT and limits at the apexes, this is as in §26.2 and `parametricity.md` §6.4.
+- *Limits, cotensors, homs, residuals.* G preserves them (it is representable, §§26.1, 27, lax cotensors by disks). So they are componentwise in Gl, and in Gl^J they are computed vertexwise, which is the limit in a diagram category. No package is needed.
+- *Colimits and ⊗.* Displayed part colim S (resp. S ⊗ S′) with the composite comparison to G(colim X) (resp. G(X ⊗ X′)). At a vertex this is Gl's row (§23 step 2, §24). Its transitions are induced, so this is a package of type (a).
+- *INIT.* See H5 below.
+- *FULL and SUB.* Componentwise sub-objects, at each vertex by Gl's rows. In Gl^J this needs (E_FULL) and (E_SUB) in 𝒱^J *and* in 𝓕̂^J. The syntactic side is the kernel's own FULL and SUB, which are natural along strong maps by FULL-uni and SUB-uni. The displayed side is row 10. Status: row 10's.
+- *DESC at every k.* At a vertex, rows 19 and 35–39 in Gl. Naturality in base change, which H3 asks for: the glued DESC-univ (row 37) gives that glue commutes with base change along any map of Gl. Along a strong transition λ, base change of the glued descent data is the glued descent data of the base change, by the same row. So the vertexwise equivalences Fib(colim^μ γ(j)) ≃ lim Fib(γ(j)) assemble, and the solution space of §4's DESC package is a fibre of an equivalence at each vertex, hence contractible.
+- *The LIFT-stated heads and (G-abs), (EQ-pt), (FIB-tr).* Each is chosen in Gl by lifting along the comma projection with A §1's criterion (§32.3). The criterion is a universal property at each vertex, so it gives a contractible package, and principle 1 applies.
+
+**3. H5 for Gl^J.**
+- *At a point* (§§34.7–34.10). μ_Gl := (μ′, μ_𝓕, s): μ_𝓕 is the syntactic initial model, and μ′ is the initial Δ′_{μ_𝓕}-algebra in the slice 𝒱/G μ_𝓕, built with the displayed signature S′, T′ (§34.7, corrected) and the displayed terminal t_Δ for based sorts (§34.10). For a glued model σ = (σ′, σ_𝓕, s), Map_{Mod_Gl}(μ_Gl, σ) is the space of pairs: a syntactic recursion μ_𝓕 → σ_𝓕, and a displayed recursion over it. The first is contractible by the kernel's own INIT, with η and the higher (C1)–(C4) as cells (§9 (i)). The second is contractible by §34.7's displayed recursion, Map_{Δ′}(U₀′, f*U). The fibration of the first over the second has contractible fibres over a contractible base, so the total is contractible.
+- *At J.* Mod_J(Δ) has strong morphisms. Let μ_J be a J-diagram whose vertices are μ_Gl at the parameters of each vertex, with transitions given by rec along the strong transitions of the parameters. These exist and are assembled by principle 1, because rec has a contractible solution space at each vertex.
+- *μ_J is initial in Mod_J.* For σ in Mod_J, Map(μ_J, σ) is the homotopy limit over J (a finite Reedy limit, by (b) of §0) of the spaces Map(μ(j), σ(j)) and of the spaces of naturality cells over the transitions. Each Map(μ(j), σ(j)) is contractible by the point case. A naturality cell over λ : j → j′ is a cell between two model maps μ(j) → σ(j′) (σ_λ ∘ f_j and f_{j′} ∘ μ_λ), and the space of such cells is a path space of the contractible Map(μ(j), λ*σ(j′)), so it is contractible. A finite homotopy limit of contractible spaces is contractible. ∎
+- *Marked and nested signatures.* §34.11 ((PAR) sources, `grpd_k` on operations) is vertexwise as well. Its graph construction (§34.11 item 2) is the proof's §4.6 graph lemma at a point, so it is unchanged at J.
+
+**4. What this gives.** With §§1–3, Theorem R holds in Gl^J at the status of `theorem-r-proof.md` with T1–T4, T6 and T7 applied, relative to (G-pres) and row 10 (FULL, SUB). So (CYL-ind) with tower evidence (§46.3), C5⁺ and conservativity inherit the same status, and not a sketch. (Core_J) holds in C without restriction (T6, H6a). H6b, the extension of `inv` cells to 𝔼, is needed only where an `inv` cylinder is read as a path (ind, conj), and it holds in Gl by §46.3 step 1.
+
+**Open.**
+- (G-pres): that Y_Gl is a simplicial model category with Reedy-fibrant pseudo cotensors. §26.3 assumes it, and its step 1 (an injective replacement) is the point §26.3 marks to check.
+- An independent check of this section.

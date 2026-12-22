@@ -164,7 +164,7 @@ Then, if e₁ ; e₂ ~ e₃ ; e₄, the two composite comparisons are joined. Th
 - the weights of U and W, which differ;
 - the surface chain.
 
-Paper steps: that this syntax contains every closed 2-term of the answer's T, and equal weight for the generators that `eqw` admits (for the marked heads (4), the induction over their arguments). Independent honesty review passed 2026-12-22 (PR 1247). The first DES instance of (F1), c₁ ; c₂ ~ c₁₂, is to be encoded next to the Lemma G kernel checks (this thread).
+Paper steps: that this syntax contains every closed 2-term of the answer's T, and equal weight for the generators that `eqw` admits (for the marked heads (4), the induction over their arguments). Independent honesty review passed 2026-12-22 (PR 1247). `CaTTExp.Surface.DESComposition` (`--safe`, no postulates) checks the first level of Proposition 4.2: (F1) c₁ ; c₂ ~ c₁₂ from the three defining equations (1) and the interchanger of c₂ with e₁, and (F2) in both directions. The 2-cells are a groupoid up to ~, whiskering is functorial and interchange holds up to ~, and Lemma G's injective halves are parameters. Higher levels and changes that move u and v are not encoded. Honesty review requested.
 
 **In-house next steps (this thread):**
 - (a) the higher cylinder levels: DES done at sketch level by fibre uniqueness (§3.4, checked); BREP's (Nᴸ_inv) at sketch level for every globular diagram with variable faces (§3.5, checked); open: (F2) for BREP from diagram dimension 2 (§4.2), changes of the bound context Δ, apex naturality (a) written out; Agda for Lemma G levels 1–2 and for DES's (F1);

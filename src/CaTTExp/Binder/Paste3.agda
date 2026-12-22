@@ -15,7 +15,8 @@
 -- explicitly (`C3`), so no type inference is run while building; the
 -- certified checker checks the result. Nothing here is proved well
 -- typed: it is a term builder, used in CaTTExp.Binder.BrepInit and
--- checked on examples.
+-- checked on examples. Its typing in general (all but `cstep`) is in
+-- CaTTExp.Binder.BrepInitTPPaste3.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Binder.Signature

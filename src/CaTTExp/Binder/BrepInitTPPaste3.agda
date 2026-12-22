@@ -146,6 +146,8 @@ record C3OK (Γ : Ctx) (x y : Tm) (c : C3) : Set where
     dcu : Γ ⊢tm cu c ∶ arr (arr ⋆ x y) (h0 c) (h1 c)
     dct : Γ ⊢tm ct c ∶ ty3 x y c
 
+-- (It covers whisk's fall-through clause only at the empty path; the
+-- other fall-through cases are misuse.)
 -- Where a 3-cell is whiskered in: the path through the tree, the
 -- hole's endpoints a, b and the whole's s, t.
 data WP (Γ : Ctx) (x y : Tm) (ls : List Leaf) : E → List Dir′ → Tm → Tm → Tm → Tm → Set where

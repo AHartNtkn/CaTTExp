@@ -6,10 +6,12 @@ Import ListNotations.
    term where it is used.
 
    The generic model's constructor at a 2-cell entry r : u ⇒ v between two
-   operation entries u, v : S → X_k is Λ on cells, from the generic u to the
+   operation entries u, v : S → X_k, with S free of the sorts, is Λ on cells, from the generic u to the
    generic v, of the body β_u ; r ; β_v⁻¹ over the generic model. This is the
    boundary correction of spec 09 §9.3 (INIT, "boundary corrections for
-   cells") in the case where the boundaries are entries. It is inv when r is
+   cells") in the case where the boundaries are entries and the source is
+   sort-free. For a sort source, β_u ends at leg ; u and r would need
+   whiskering by the leg; that case returns None. It is inv when r is
    (the mark is read by the kernel, through (LAM-inv)). *)
 Section Derived.
 Context {K : Type} (des : des_name -> K) (brep : brep_name -> K).
@@ -20,10 +22,10 @@ Definition cell_ctor (P : Ctx K) ns q (v : Sub K) (E : Ctx K) ms (d : nat) : opt
   let p := len P in
   let ix := op_ix P ns E ms v in
   match lookup E d with
-  | Some (arr (arr star _ (var k)) (var a) (var b)) =>
+  | Some (arr (arr star src (var k)) (var a) (var b)) =>
       match op_parts brep P q v E ms a, op_parts brep P q v E ms b with
       | Some (W, _, ka), Some (_, _, kb) =>
-          if Nat.eqb ka k && Nat.eqb kb k && Nat.leb q a && Nat.leb q b then
+          if negb (sort_var q E src) && Nat.eqb ka k && Nat.eqb kb k && Nat.leb q a && Nat.leb q b then
             let n := len (instantiate P q v E) in
             let X := var (p + (k - q)) in
             let U := forall_at brep E ms q k v in

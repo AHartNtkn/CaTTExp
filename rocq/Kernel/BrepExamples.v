@@ -263,6 +263,9 @@ Example kernel_loop_ctor : kchecks kA (kloop_ctor []) (arr (arr star (var 0) (kU
 Proof. vm_compute. reflexivity. Qed.
 Example kernel_loop_ctor_not_inv : jinv (judge_term no_definitions [] kA (kloop_ctor [])) = false.
 Proof. vm_compute. reflexivity. Qed.
+Example kernel_loop_ctor_inv_typed : kchecks kA (kloop_ctor [(3, inv)])
+  (arr (arr star (var 0) (kU [(3, inv)])) (kb [(3, inv)]) (kb [(3, inv)])).
+Proof. vm_compute. reflexivity. Qed.
 Example kernel_loop_ctor_inv : jinv (judge_term no_definitions [] kA (kloop_ctor [(3, inv)])) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example kernel_loop_ctor_derived ms :
@@ -276,5 +279,11 @@ Example kernel_path_ctor : match BrepDerived.cell_ctor primitive brep kA [] 1 (i
       (former (brep (mk_brep b_op 1 1 2)) (BrepDerived.op_ix kA [] kpath [] (id_sub_n kernel_name 1)) (id_sub_n kernel_name 1))
       (former (brep (mk_brep b_op 1 1 3)) (BrepDerived.op_ix kA [] kpath [] (id_sub_n kernel_name 1)) (id_sub_n kernel_name 1)))
   | None => False end.
+Proof. vm_compute. reflexivity. Qed.
+(* A cell between operations out of a sort is not covered: None *)
+Definition ksort_cell := kctx [star; star; arr star (var 0) (var 1); arr star (var 1) (var 1);
+  arr star (var 1) (var 1); arr (arr star (var 1) (var 1)) (var 3) (var 4)].
+Example sort_source_cell_not_derived :
+  BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) ksort_cell [] 5 = None.
 Proof. vm_compute. reflexivity. Qed.
 End InKernel.

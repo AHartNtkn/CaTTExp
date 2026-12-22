@@ -111,8 +111,45 @@ Density (D)^k is what (EF) gives by induction through homs at finite k. (EF) is 
 
 **Substitution, decidability.** Both premises are stable under substitution, since w is discharged. They are derivations that the evidence carries, as for (INV-pt) and FULL-uni.
 
-**It gives (INV-pt).** Let α : f ⇒ g be a pseudo cell between maps W → Z, invertible at a generic point. Let P be the marked cotensor of Z by I, i.e. the pseudo arrows, and d : Z → P the identities. d is fully faithful: an arrow of P between identities is a pseudo square with two identity sides, that is, an invertible cell between two arrows of Z. So J := W ×_P Z → W, the pullback of d along α, is fully faithful. A generic point lifts, since its component is `inv`. By (EQ-pt), α factors through d, so it is `inv`. For a k-cell with k ≥ 2 use the object of k-cells with pseudo top in place of P. I expect the same proof, but I have only written k = 1. For (FULL-mark) at maps, apply this to ι ; α, which is `inv` at points by the clause at points.
-- *No circle:* this uses only limits. Proposition 1 uses (INV-pt) and Lemmas D^±, which come after it.
+**It gives (INV-pt), and with it (FULL-mark) at maps, for cells of every dimension.** Conventions: 𝒦(V, Z) has as k-cells the maps V ⊗ Dᵏ → Z, σ : Dᵏ → Dᵏ⁻¹ is the collapse, and [Dᵏ, Z] is the lax cotensor.
+
+> **Proposition 3.** Let k ≥ 1 and let α be a k-cell of 𝒦(W, Z) with α ps and Γ, w : ⊤ → W ⊢ (w ; α) inv. Then α is `inv`, from (EQ-pt) and rules other than FULL. The faces of α may be lax.
+
+*Proof.* Write α̂ : W → [Dᵏ, Z] for the transpose, and σ* : [Dᵏ⁻¹, Z] → [Dᵏ, Z] for the degenerate cells. Put J := W ×_{[Dᵏ, Z]} [Dᵏ⁻¹, Z], the pullback of σ* along α̂, and v : J → W.
+1. *Maps into J.* h : V → W lifts to J iff (h ; α) inv.
+   - If h lifts, h ; α is joined by an invertible cylinder to an identity cell σ*c, so it is `inv` by (S-conj).
+   - If β := h ; α is `inv`, with source face c, there is an invertible 1-cell β → σ*c in 𝒦(V, [Dᵏ, Z]). It is the identity on the faces of β below the target, β⁻ on the target face, and the cancellation cell on top. Its components are `inv`, so it is `inv` by (LIFT-inv).
+2. *σ\* is monic, so v is.* Over a point σ*c the fibre of σ* consists of c′ with an invertible θ : σ*c → σ*c′. The source face of θ is an invertible c → c′, so contract it. What remains is a target face τ with an invertible filler between τ and the identity. That is contractible. V is arbitrary, so this holds at every level.
+3. *v is fully faithful.* Let Q := (J × J) ×_{W × W} [I, W], and let a : a₀ ⇒ a₁ be its generic 1-cell, in 𝒦(Q, W). Read it as a map ã : Q ⊗ I → W. The k-cell ã ; α of 𝒦(Q ⊗ I, Z) is determined by its restrictions along the generators of I (chapter 7's rule for ⟦D¹⟧, with parameters in Q). At the top cell of Dᵏ these are:
+   - a₀ ; α and a₁ ; α, which are `inv` by step 1, because the ends of a lie in J;
+   - the interchanger a ⊗ α, which is `inv` by (PS-fac), because α is the later factor and is ps.
+
+   So ã ; α is `inv` by (LIFT-inv), and ã lifts to J by step 1. This gives a section of the comparison [I, J] → Q. The comparison is monic: [I, J] → [I, W] is monic, because v is, and it factors through Q. A mono with a section is an equivalence.
+4. *A generic point lifts*, by step 1 and the hypothesis at w.
+5. (EQ-pt) makes v `inv`. So 1_W lifts to J, and α is `inv` by step 1. ∎
+
+> **Corollary.** (FULL-mark) at maps. Let F := Full(L; x. (x ; α) ms) with inv ∈ ms and α ps, and let h = (u ; ι) : V → L. Then (h ; α) is `inv` by evidence.
+
+*Proof.* ι ; α is ps by whiskering. For a generic w : ⊤ → F the point w ; ι ends in ι, so ((w ; ι) ; α) is `inv` by the clause at points. Proposition 3 at W := F gives (ι ; α) inv. Whisker with u, and use (S-conj) along the associativity cells. ∎
+
+- *Where ps is used.* Only in step 3, at the interchanger a ⊗ α. For L = [I, Y] and α the universal lax arrow, that cell is not `inv`, v is not fully faithful, and the conclusion fails, as spec §6.8 says it must.
+- *No circle.* The proof uses limits, cotensors, (LIFT-inv), (S-conj), (PS-fac) and (EQ-pt). It uses neither FULL, (INV-pt) nor Lemmas D^±. Proposition 1 above uses them, and nothing here uses Proposition 1.
+- *Correction.* An earlier version did k = 1 with the marked cotensor P of pseudo arrows in place of [I, Z]. That works at k = 1. At k ≥ 2 no marked version is needed: σ* itself is not fully faithful, but its pullback along a ps cell is.
+
+**What changes if the clause is dropped.**
+
+| | With the clause at maps | With (EQ-pt) only |
+|---|---|---|
+| (h ; α) inv, h ending in ι | found by the judgment, by a syntactic match | by evidence, a fixed term in the evidence for α ps |
+| (INV-pt) | derived, through FULL | derived, without FULL |
+| Where the kernel assumes that points detect | the clause at maps | (EQ-pt), for maps, and cells follow |
+| FULL | two clauses in (FULL-mark) | the clause at points only |
+| Evidence layer | `can` feeds `ps` evidence to the clause | `can` feeds it to (PS-fac); one new evidence head, for (EQ-pt) |
+| Gluing | row 48 | the row for (EQ-pt) below |
+
+- *The loss* is the automatic mark. Every use of the clause that I found, in the spec and the notes, goes through (INV-pt), which is stated at evidence already (spec §3.3). So no derivation there has to change. In Rocq, a search for (INV-pt) finds only `rocq/Descent/FibTrPointwiseCC.v`, the example that shows ps is needed.
+- *Decidability is not affected.* (EQ-pt) is applied only where the evidence names it, so the mark judgment gets no new search.
+- *The other direction fails as far as I know:* the clause at maps does not give (EQ-pt), which is about 1-cells between objects and yields density.
 
 **Canonicity row** [sketch]. The conclusion is a mark, as in row 48. In the gluing, ṽ : J̃ → W̃ is an equivalence iff v is one in the syntax and |ṽ| is one on totals.
 - *Syntax:* the rule.
@@ -156,7 +193,7 @@ This is easier than a row for (COLL), because no lift has to be chosen: `inv` da
 1. (EQ-pt): soundness and the canonicity row (§5). Short.
 2. Proposition 1, steps 2–4: that DESC₁ at the lax marking applies to θ, and that inverting the two families is enough at every level. This is where a mistake is most likely. It bears on (COLL) and on profunctors, and not on the k-cores.
 3. `k-core-by-homs.md` §3, Steps 1–2, read with (EQ-pt) as a rule: (EQ-pt) ⟹ (D)^k needs only Step 1.
-4. (EQ-pt) ⟹ (INV-pt) at k ≥ 2, and with it that (FULL-mark) at maps can be dropped.
+4. Proposition 3 (§5), steps 2 and 3 first, and its corollary, that (FULL-mark) at maps can be dropped.
 5. §2 Step 2 and the finite premise of §3.
 
 **After the checks.** If (EQ-pt) passes: the rule goes to the spec (chapter 3, beside (INV-pt)) and to Rocq (standard 9). Neither has been started.

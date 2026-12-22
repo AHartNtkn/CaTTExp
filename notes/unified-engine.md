@@ -705,7 +705,7 @@ If the check fails, the general form to pose is: generic decorations that agree 
 
 - **(a) "Both contexts are decorations of Γ": true in P, by definition in L, with three amendments.**
   - *coTr_n in P.* It is a decoration. Cones over arbitrary Γ use P(coh_{Q,B}[γ]) = Π(Q, B)[Cone(γ)] (spec §5.4.2). The cylinder recursion lifts by (coh_P[δ])↑ = (coh_{P↑Y})[δ↑] (`specified-cones.md` §9). So by induction on terms, L^k(t[δ]) = L^k(t)[δ↑…↑], and the level-n decoration of h[γ] is one generic term over Tr_n(Q; c) (O(Tr_n(OQ; c)) for cocones), substituted. O is a syntactic duality and OQ is pasting, so this passes to coTr_n. The variables over v are indexed by the basis of λDⁿ, as the proposition says.
-  - *coTr_n in L: not yet defined for n ≥ 1.* `specified-cones.md` §9 says "under L the shapes are the same contexts", but its fillers are CaTT RC and N fillers across objects. Spec §5.0 accepts those in L only with `ps`/`inv` marks and E5 ("cones over arbitrary Γ, higher: as RC across objects"; "N with objects in Y: `ps` on the squares + E5"). For pasting Γ the earlier checks avoid this: they presuppose an L-presentation of coTr_n with the right Gray images, which FULL on homwise strong Steiner contexts provides. **Amendment 1:** define coTr_n(Γ; c) in L as the decoration whose generic heads are chosen in L over the pasting-arity contexts coTr_n(Q; c), by FULL there (item 9 via the odd dual, R1 Parts III, V and VI), with the Gray images fixed by θ. Then it is a decoration by definition. Its identity with spec §5.4.3's O(Tr_n(OΓ; c)) then holds in P only.
+  - *coTr_n in L: not yet defined for n ≥ 1 (defined 2026-12-22: 'Definition of coTr_n(Γ; c) in two-tier L for every finite Γ' below).* `specified-cones.md` §9 says "under L the shapes are the same contexts", but its fillers are CaTT RC and N fillers across objects. Spec §5.0 accepts those in L only with `ps`/`inv` marks and E5 ("cones over arbitrary Γ, higher: as RC across objects"; "N with objects in Y: `ps` on the squares + E5"). For pasting Γ the earlier checks avoid this: they presuppose an L-presentation of coTr_n with the right Gray images, which FULL on homwise strong Steiner contexts provides. **Amendment 1:** define coTr_n(Γ; c) in L as the decoration whose generic heads are chosen in L over the pasting-arity contexts coTr_n(Q; c), by FULL there (item 9 via the odd dual, R1 Parts III, V and VI), with the Gray images fixed by θ. Then it is a decoration by definition. Its identity with spec §5.4.3's O(Tr_n(OΓ; c)) then holds in P only.
   - *The transposed context.* Lemma U4.5 is a statement about strict models. It does not show that any syntactic context "has this form". The syntactic transposed context for arbitrary Γ is **defined** by r3 §7's recipe: disk templates, then decorated heads, then substitution. **Amendment 2:** say so. Also, r3 §7 builds decorated heads only for the heads its Γ uses: one-hom binary heads, path composition, whiskerings and I, on one- and two-factor arities. "For every finite L-context" needs the m-factor version of Φ in (5). Iterating the right-to-left gluing H_i = C(T_{i+1}) ⊔ (T_{i+1} ⊗ H_{i+1}) gives the candidate, and r3 §7 item 1's naturality argument should go through. It has not been written.
   - *Faces of decorated heads.* Both decorations satisfy "the face of decor_i(h) is literally decor_i of the face expression". For decor₂ this is r3 §7 items 2 and 4. For decor₁ it holds because the types of lifts are built from the lifts of their boundaries (`specified-cones.md` §4.1, Lemma 1). That part passes.
 
@@ -761,6 +761,54 @@ Either is a good candidate for the standard-11 question. The current wording, "g
 - One step still needs a check: the marked syntax A_{G(Γ)^inv} must present the algebra with these invertible cells, meaning the `inv` marks with their (DES) inverse data must give FHM coinductive invertibility. E5 r5 gives this for its contexts; here it is not yet checked.
 
 *What this does not give.* The zigzag gives the semantic Morita statement, Mod_{Δ₁}(A) ≃ Mod_{Δ₂}(A) under γ. But couni's soundness is already known from INIT's own levels (spec §6.3). What is open is the **syntactic** derivation of couni's premise: σ, τ and κ as substitutions. For that the zigzag has to be realised by syntactic transport. Concretely, N₁(v, l) := the transport of N₂(v, l) along κ⁻¹, with its cancellation fillers, as terms of L⁺ with (DES). This is Q2(b)'s Morita lemma for invertible-horn extensions, now with researchers. The in-house attempt continues with the transport terms over disks, where L⁺ relative coherence over pasting contexts (E5 r5, Conjecture 3.2) is available.
+
+**Definition of coTr_n(Γ; c) in two-tier L for every finite Γ (2026-12-22, thread "Take over orphaned invertibility and colimit items") [definition; well-formedness proved below at argument level].** This carries out amendment 1 above. The pattern is spec §5.4.2's (cones over arbitrary contexts, P(coh_{Q,B}[γ]) := Π(Q, B)[Cone(γ)]), with prescribed-boundary FULL over pasting arities in place of RC. It is instance (I) of the sent prompt `conjectures/outbox/gray-catt-base-fixing-decorations.md`.
+
+*Data.* Fix n and a fresh object variable c. Let 𝓛 be the basis of the parameter (λDⁿ)°, in a face-closed order. For a pasting context Q, coTr_n(Q; c) is the L-context with the following variables:
+- Q, then c : ⋆;
+- for each variable q of Q and each l ∈ 𝓛, in face order, a variable N(q, l).
+
+The type of N(q, l) is a type whose 𝔉-image is the boundary of the generator of the canonical strong Steiner complex K_n(Q) (the odd dual of Dⁿ ⊗ (c ⋆ Q) relative to {c} ⊔ Q, R1 Part III). Its source and target are terms in the earlier variables.
+
+These types exist and are fixed once:
+- K_n(Q) is homwise strong Steiner with the canonical basis (R1 Parts III and VI).
+- So, by induction along the face order, the earlier part of coTr_n(Q; c) is coherent (Theorem HSS).
+- Hence the prescribed-boundary FULL step provides boundary terms with the canonical 𝔉-images. For globular Q these can be read off from spec §5.3.1 and §5.4.1.
+
+Only the types for disks are used in what follows:
+- **Types.** T_{m,l} := the type of N(top, l) in coTr_n(D^m; c), a type over coTr_n(D^m; c) minus N(top, l).
+- **Heads.** For each L-head coh_{Q,B} (Q pasting) and each l ∈ 𝓛, H_{Q,B,l} is a term of coTr_n(Q; c), chosen by recursion on l and on the size of terms:
+  - its type is T_{m,l} instantiated at the decorations already defined, where m = dim B + 1, for the classifying substitution of the cell coh_{Q,B}[id] and its boundary terms, and for H_{Q,B,∂l};
+  - its 𝔉-image is the canonical cell l ⊗ coh_{Q,B}[id] of 𝔉(coTr_n(Q; c)).
+
+  The term exists by prescribed-boundary FULL in coTr_n(Q; c), once the boundary already has the canonical image. That holds by induction, since the canonical faces are the θ check's, which is hom-local. The term is fixed once per (Q, B, l).
+
+*Recursion on Γ.* For any finite L-context Γ, define the decoration 𝒟(t, l) of every term t of Γ and the context coTr_n(Γ; c) together, along Γ's context order:
+- 𝒟(x, l) := N(x, l) for a variable x;
+- 𝒟(coh_{Q,B}[δ], l) := H_{Q,B,l}[δ̂], where δ̂ : coTr_n(Q; c) → coTr_n(Γ; c) sends q ↦ δ(q), c ↦ c, and N(q, l′) ↦ 𝒟(δ(q), l′);
+- for each variable v of Γ of dimension m, add N(v, l) : T_{m,l}[χ̂_v] for each l ∈ 𝓛 in face order. Here χ_v : D^m → Γ classifies v (top ↦ v, boundary ↦ the boundary terms of v), and χ̂_v is its decoration as above.
+
+coTr_n(Γ; c) is Γ, c, and these N(v, l). **For pasting Γ it is literally the context coTr_n(Q; c) above,** because each variable's boundary is a variable there, so 𝒟 never calls a head.
+
+*Well-formedness.* Every δ̂ and χ̂_v is a well-typed substitution, by simultaneous induction on Γ's order and on terms. The one identity needed is that decoration commutes with substitution:
+
+𝒟(t[ρ], l) = 𝒟(t, l)[ρ̂] for every substitution ρ.
+
+- For variables, this is the definition of ρ̂.
+- For t = coh_{Q,B}[δ], both sides are H_{Q,B,l}[(δ ∘ ρ)^], because (δ ∘ ρ)^ = ρ̂ ∘ δ̂ by the inductive case on the δ(q).
+- So N(q, l′)'s type in coTr_n(Q; c), which is T[χ̂_q], is carried by δ̂ to T[(δ ∘ χ_q)^] = T[χ̂_{δ(q)}]. That is the type of 𝒟(δ(q), l′):
+  - when δ(q) is a variable, by the definition of N;
+  - when δ(q) is a coherence, by the choice of H's type.
+- The marks needed are those of two-tier L for heads over pasting arities: H is a term of coTr_n(Q; c) found by FULL there, so its heads are accepted in Q. Substitution preserves acceptance.
+
+*Strict image.* η(coTr_n(Γ; c)) is the cotensor model: by structural induction, every N(v, l) and every 𝒟(t, l) has the canonical image, because every H does. So F(coTr_n(Γ; c)) presents the strict cocone transfor shape for every Γ. This is what couni's semantics reads.
+
+*Relation to the other forms.*
+- In P (plain CaTT), the same recursion with RC fillers gives spec §5.4.3's O(Tr_n(OΓ; c)). The two agree there up to RC, and literally on globular Γ when the same fillers are chosen.
+- In L, different choices of the H differ by ELid comparisons in coTr_n(Q; c). This is the pasting-equivalence of the sent prompt. A base-fixing comparison of the resulting contexts over a non-pasting Γ is the open Q1 there, with the in-house sketch 'Base-fixing equivalence by cylinder lifting' above under check.
+- Instance (II) (the transposed cocone context) is a decoration in the same sense, with heads from R3 §7.
+
+*What is not claimed.* There is no coherence of coTr_n(Γ; c) for non-pasting Γ; R3's context refutes it. Only well-formedness, the strict image, and independence of the choices up to the base-fixing question are claimed.
 
 **Base-fixing equivalence by cylinder lifting (2026-12-22, thread "Take over orphaned invertibility and colimit items") [sketch; independent check requested].** This is a candidate in-house answer to Q1 of the sent prompt `conjectures/outbox/gray-catt-base-fixing-decorations.md`, for every finite Γ. It goes through Q2(a) at pasting arities only. It never uses coherence of Γ or of 𝒞ᵢ(Γ). The idea is that σ is not chosen generically. It is built by lifting cylinders in the target syntax, which works in any L-algebra. Generic choices are needed only for the comparison cylinders of heads and types, and those live over pasting arities, where everything is coherent.
 

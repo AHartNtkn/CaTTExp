@@ -5,7 +5,7 @@ For cocartesian fibrations with \((\infty,1)\)-categorical fibres, the
 relative collage over \(S\) is \(P_X\amalg_X Y\), with the attachment at
 the \(1\)-end given by the transport \(t:X\to Y\) over \(B\).
 Maps into such a fibration also have the comparison description in
-the question. The proof uses the [enriched cosieve formula](oriented-descent-without-straightening-cosieves.md),
+the question. The proof uses the [enriched cosieve formula](response-cosieves.md),
 the Gray square, and the hom cancellation properties of cocartesian
 and cartesian lifts. It uses no straightening. Section 5 proves C2
 over \(I\), without a dimension bound on the fibres, using a Gray

@@ -122,12 +122,42 @@ The two values are ≈ after γ. But q matches I(p_{f₂}, 1) with I(p_{f₁}, f
 
 Step 2 is **tested**, not proved: `tools/cone_value_factor_lists.py` runs over words on the line f₁ ; f₂ ; (α ∗ β) ; k₁ ; k₂, five ways of repeating variables, and every choice of units. At nesting depth 6 with at most one interchanger of an identity there are 2,478 values, and diagrams create 234,359 coincidences. Equal reduced lists always come from the same occurrences. Without the reduction this fails in 3,476 classes, of which the example is one. Step 3 is argued, and is the part to read most carefully.
 
-**Open:** (Red) in index dimension ≥ 3; the transfer to Tr_n and Cocone; other choices of Π. On the last point, (C) of spec §9.2 does not fix the order of two legs at a positive cut. That is harmless while words have only binary composites, because (A), (U) and (D₀) keep the cut at which two occurrences meet. If a second head for the same composite were added to the words, with a Π that orders the legs differently, λ could be a braid at a scalar.
+**Open** (for index dimension ≥ 3, step 2 is now argued in §4.4): (Red) in index dimension ≥ 3; the transfer to Tr_n and Cocone; other choices of Π. On the last point, (C) of spec §9.2 does not fix the order of two legs at a positive cut. That is harmless while words have only binary composites, because (A), (U) and (D₀) keep the cut at which two occurrences meet. If a second head for the same composite were added to the words, with a Π that orders the legs differently, λ could be a braid at a scalar.
 
 **Relation to `g-loops-structure-2026-12-22.md`** (PR 2373, unchecked, written at the same time).
 - Its Lemma W is used here in the same way.
 - Its gap (Shape(R)[π] is not Shape(R/π)) is right. Step 3 above avoids it, because each move is taken over its own scheme, where the free legs p_k do not occur. For its smallest instance, f ◃ (α ▹ k) → (f ◃ α) ▹ k at k ↦ 1, the scheme is (p_f, α, k), and it becomes (p_f, α).
 - Its Lemma E is too strong. If Γ has a : 1_x → 1_x and γ(a) is a unit, p_a is an endo-cell of 1_{p_x}, a scalar made of a leg. So legs can braid in W. What excludes it for (G)-loops is the order of the legs, step 1.
+
+### 4.4 The matching step in every index dimension [argued, unread]
+
+**What a value looks like.** Let n be the dimension of the index word w. I assume the following about the usual choices of Π, and have not derived it from the recursion.
+
+> **(N)** Up to ≈, the list of P(w) is built node by node. A top cell a gives its leg p_a. A vertical composite gives the two lists in the reverse order. A whiskering of X by a lower cell b gives the list of X, whiskered, followed by **at most one** extra factor, which is an exchange of a leg of b with X.
+
+- For b a 1-cell f on the left, the extra factor is I(p_f, X). For k on the right there is none.
+- From n = 3 on there is a new kind. In A ∗₁ β, with A a 3-cell and β a 2-cell, A has to be moved past p_β. This is an exchange E(A, p_β) inside a hom. It is an invertible coherence with identity 𝔉-image, but it is not ≈ 1. So it stays in the list, and it is only joined to 1 when A is a unit.
+- When both factors move, A ∗ⱼ B with j ≥ 1, I take the usual choice, which first whiskers A and then B.
+
+Call b the *partner* of the extra factor, and the interval of top cells in X its *block*. In the reduced list, factors whose block has only units are dropped.
+
+> **Lemma B (blocks).** Assume (N). The reduced list of P(w)[γ], without occurrence names, together with the word w up to ≈, determines the partner and the surviving block of each extra factor.
+
+*Proof.*
+1. The legs p_a are never dropped, and their order is that of w. So the position of every factor relative to the legs is known.
+2. Let a be the last surviving cell before a given position. Every extra factor standing between p_a and the next surviving leg has a block that contains a and has a as its last surviving cell. This holds because its block is not empty and the factor stands directly after it.
+3. The partners of a at one cut and on one side are linearly ordered from the inside out, and this order depends only on w up to ≈, since (A), (U), (D₀) keep it. If b is inside b′, the node of b containing a lies inside the node of b′ containing a. So the block of b at a is contained in the block of b′ at a. If the block of b′ ends at a, so does that of b.
+4. So the extra factors of one cut and side after a belong to the first m partners of a, in order, where m is their number. Factors of different cuts or sides have different heads. This fixes the partner of each, even when several partners are the same variable.
+5. A cell lies in exactly one block of each of its partners. So the blocks of one partner divide the cells it whiskers into intervals, and their ends determine them. ∎
+
+If a node whiskers by a composite, its factor has several consecutive partners, and the count in step 4 is a count of their legs.
+
+**Consequence.** If the values of w ≈ w′ agree under γ, then factors matched by q have the same partner and the same surviving block. No two surviving factors are exchanged. This is step 2 of §4.3 for every n, given (N), and in dimension 2 it agrees with the script.
+
+**What is left for (Red) in dimension ≥ 3:**
+- (N), from the recursion for P;
+- step 3 of §4.3 for the moves with E(A, p_β): the scheme of each move must become pasting when its units are put in;
+- the lower-dimensional whiskers of the factors, which also change from w to w′. I expect an induction on n, since they are faces of values of smaller dimension.
 
 ## 5. The two routes
 
@@ -145,7 +175,7 @@ They fail at different places. The cocone route needs a version of G1 at γ. The
 
 | Item | Owner |
 |---|---|
-| (G) for Cone, Tr_n and Cocone at an arbitrary γ: (Red) of §4.3, in index dimension ≥ 3 and with a reading of dimension 2; it replaces (G1_γ) and (Track) of §4.1 | this thread, with "Settle what the surface may identify" (S66(c)) |
+| (G) for Cone, Tr_n and Cocone at an arbitrary γ: (Red) of §4.3. In index dimension ≥ 3: (N), step 3 and the induction on faces of §4.4. In dimension 2: a reading; it replaces (G1_γ) and (Track) of §4.1 | this thread, with "Settle what the surface may identify" (S66(c)) |
 | Row 7 of §11: the settled part is generic γ; drop (T-choice); (TR-coh) is (tr-lift) | same |
 | Step 3's wording (§2) | "Review the conservativity reduction proof" |
 | A reading of §4 and of Lemma F | the coordinator to assign |

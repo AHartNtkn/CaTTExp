@@ -1,4 +1,4 @@
-# Which strict laws a Gray-enriched CaTT can absorb when whiskering across an object distributes over composition
+# Does strict distribution of whiskering stay conservative over a Gray-enriched CaTT with strict associativity and units?
 
 ## 1. Setting
 
@@ -13,12 +13,9 @@ Inside a hom, composition is strictly associative and unital and interchange is 
 **Words and laws.** Words over a pasting context are terms built from variables, identities and binary composites a ∗ₖ b along a common k-cell. For k ≥ 1 the cells a and b may have any dimensions > k; for k = 0 one of them is a 1-cell. (So CaTT_G has no composite across an object of two cells of dimension ≥ 2.) Laws:
 - A: (x ∗ₖ y) ∗ₖ z = x ∗ₖ (y ∗ₖ z);
 - U: 1 ∗ₖ x = x = x ∗ₖ 1 and 1_{a ∗ⱼ b} = 1_a ∗ⱼ 1_b;
-- I_j (j ≥ 1): interchange of two cells glued along a j-cell, in whiskering form. Let a, b have dimensions p, q > j and be composable at j, and let k = min(p, q) − 1:
-  (a ∗ⱼ s_k b) ∗ₖ (t_k a ∗ⱼ b) = (s_k a ∗ⱼ b) ∗ₖ (a ∗ⱼ t_k b),
-  where s_k, t_k are the iterated k-dimensional source and target;
 - **D₀** (distribution of whiskering across an object): for a 1-cell f and cells x, y of dimension > k ≥ 1 composable at k, with f ∗₀ x defined,
   f ∗₀ (x ∗ₖ y) = (f ∗₀ x) ∗ₖ (f ∗₀ y),
-  and the mirror law (x ∗ₖ y) ∗₀ f = (x ∗₀ f) ∗ₖ (y ∗₀ f). All of these laws hold in 𝔉, because whiskering by a fixed 1-cell is a strict ω-functor between homs. D₀ is the instance of interchange across an object in which one of the two cells is an identity; full interchange across an object (I₀) is not a law of 𝔉.
+  and the mirror law (x ∗ₖ y) ∗₀ f = (x ∗₀ f) ∗ₖ (y ∗₀ f). All of these laws hold in 𝔉, because whiskering by a fixed 1-cell is a strict ω-functor between homs. D₀ is the instance of interchange across an object in which one of the two cells is an identity; full interchange across an object, (a ∗₀ s b) ∗₁ (t a ∗₀ b) = (s a ∗₀ b) ∗₁ (a ∗₀ t b) for 2-cells a, b, is not a law of 𝔉.
 
 For a set S of laws, **≈_S** is the smallest equivalence on terms and types that is a congruence for every constructor (arrow types, the type and the tuple of a coh) and contains
 - (i) w ≈ w′ for words over a pasting context, each well typed in CaTT_G, that are equal in the free algebra satisfying exactly the laws in S;
@@ -30,21 +27,18 @@ The words in (i) must be well typed in CaTT_G, but their sources and targets nee
 
 ## 2. What is known
 
-All of the following is about the wide relation, in every finite context and dimension, for the variable form of the coherence case.
+All of the following holds in every finite context and dimension, for the variable form of the coherence case.
 
-1. **I₀** is never conservative: the directed Gray square converts to its reverse, which is empty (dimension 3).
-2. **Units with exchange.** For every j ≥ 1, ≈ with U and I_j fails. The failure is at the j-fold suspension of a globe with one scalar a : 1ₓ → 1ₓ, in dimension j + 4 (an Eckmann–Hilton braid, separated by a model with lists of colours and colour-preserving bijections).
-3. **{A, U}** is conservative. The proof is by induction on cuts: each subdivision is kept functorially, and no exchange is imposed.
-4. **No units.** With A and without U, at most one exchange cut is conservative, and two cuts fail. Without A and U, a set J of positive cuts is conservative iff J contains no triple a < b < c = b + 1.
-5. So the maximal conservative sets among A, U and the I_j (j ≥ 1) are {A, U}, {A, I_j} for each j, and the triple-avoiding sets of cuts.
-6. **Raw-parallel relation (unpublished; checked independently).** Identify all pairs of words over a pasting context that are well typed in CaTT_G, have syntactically equal types, and have equal image in 𝔉. This relation, with (ii), is conservative. It contains D₀ and every I_j with j ≥ 1. The proof is a rank induction in an auxiliary theory in which each whiskering by a fixed 1-cell is a functor, together with a return algorithm. So D₀ causes no failure in its raw-parallel form.
-7. Nothing is known about the wide relation with D₀.
+1. Adding interchange across an object is never conservative: the directed Gray square converts to its reverse, which is empty (dimension 3).
+2. The wide relation ≈_{A,U} is conservative. The proof is by induction on the dimension of the equations. In each dimension the operations at different cuts form separate operads that share only the identities, each subdivision of a lower-dimensional coefficient is kept functorially, and the resulting homotopy action is rectified. D₀ relates the operations at cut 0 to those at the other cuts, so the proof does not cover it as written.
+3. **Raw-parallel relation (unpublished; checked independently).** Identify all pairs of words over a pasting context that are well typed in CaTT_G, have syntactically equal types, and have equal image in 𝔉. This relation, with (ii), is conservative. It contains the raw-parallel instances of D₀. The proof is a rank induction in an auxiliary theory in which each whiskering by a fixed 1-cell is a functor, together with a return algorithm.
+4. Nothing is known about the wide relation with D₀.
 
-Proof references for items 1–5: <https://github.com/AHartNtkn/CaTTExp/blob/83d38b4ff84e80ac4cb45333037aa60e3038f059/notes/conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md>. For item 6: <https://github.com/AHartNtkn/CaTTExp/blob/0123b8a107c89d4d92f4092e7a87c831e0511b6d/notes/conjectures/answered/semistrict-surface-gray-kernel-r2-2026-12-22.md>, part 1.
+Proof references for items 1 and 2: <https://github.com/AHartNtkn/CaTTExp/blob/83d38b4ff84e80ac4cb45333037aa60e3038f059/notes/conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md>. For item 3: <https://github.com/AHartNtkn/CaTTExp/blob/0123b8a107c89d4d92f4092e7a87c831e0511b6d/notes/conjectures/answered/semistrict-surface-gray-kernel-r2-2026-12-22.md>, part 1.
 
 ## 3. Question
 
-**Q (main).** For every set S ⊆ {A, U, D₀} ∪ {I_j : j ≥ 1}, decide whether the wide relation ≈_S is conservative over CaTT_G in every finite context and dimension. In particular, does adding D₀ to each maximal set of item 5 keep it conservative? If some S ∪ {D₀} fails, give the counterexample with its least failing dimension, and the maximal conservative sets that contain D₀.
+**Q.** Is the wide relation ≈_{A,U,D₀} conservative over CaTT_G in every finite context and dimension? If it is not, give a counterexample and the least dimension in which it fails.
 
 ## 4. What counts as an answer
 

@@ -1,0 +1,80 @@
+-- The contraction cell at a nested composite is invertible
+-- (notes/reviews/looped-index-gluing-k-mark-2026-12-22.md, section 2).
+-- P is the cone value at comp(f, g). K is the component there of the second
+-- cone, built from the components kx, ky, kz at the legs and kf, kg at the
+-- cone cells. K is inv because kf and kg are. Its type is again the type of a
+-- component at a cone cell, so it can be fed back in: comp(comp(f, g), h).
+import "prelude.ktt"
+coh wassoc (c x : *) (p r : c -> x) (k : p -> r) (y : *) (f : x -> y) (z : *) (g : y -> z)
+  : vcomp(assoc(p, f, g), whiskR(k, comp(f, g))) -> vcomp(whiskR(whiskR(k, f), g), assoc(r, f, g))
+coh wv (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (z : *) (w : y -> z)
+  : vcomp(whiskR(a, w), whiskR(b, w)) -> whiskR(vcomp(a, b), w)
+coh wvInv (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (z : *) (w : y -> z)
+  : whiskR(vcomp(a, b), w) -> vcomp(whiskR(a, w), whiskR(b, w))
+coh whiskRR (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) (z : *) (h : y -> z)
+  : whiskR(a, h) -> whiskR(b, h)
+coh va (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (d : h -> k)
+  : vcomp(vcomp(a, b), d) -> vcomp(a, vcomp(b, d))
+coh rebOne (x y : *) (f0 f1 : x -> y) (a : f0 -> f1) (f2 : x -> y) (b : f1 -> f2) (f3 : x -> y) (d : f2 -> f3) (f4 : x -> y) (e : f3 -> f4)
+  : vcomp(vcomp(a, b), vcomp(d, e)) -> vcomp(vcomp(a, vcomp(b, d)), e)
+coh rebTwo (x y : *) (f0 f1 : x -> y) (a : f0 -> f1) (f2 : x -> y) (b : f1 -> f2) (f3 : x -> y) (d : f2 -> f3) (f4 : x -> y) (e : f3 -> f4)
+  : vcomp(vcomp(a, vcomp(b, d)), e) -> vcomp(vcomp(a, b), vcomp(d, e))
+coh rebThree (x y : *) (f0 f1 : x -> y) (a : f0 -> f1) (f2 : x -> y) (b : f1 -> f2) (f3 : x -> y) (d : f2 -> f3) (f4 : x -> y) (e : f3 -> f4)
+  : vcomp(vcomp(a, b), vcomp(d, e)) -> vcomp(a, vcomp(vcomp(b, d), e))
+let P (c x y z : *) (f : x -> y) (g : y -> z)
+  (px : c -> x) (py : c -> y) (pz : c -> z) (pf : py -> comp(px, f)) (pg : pz -> comp(py, g))
+  := vcomp(vcomp(pg, whiskR(pf, g)), assoc(px, f, g))
+let K (c x y z : *) (f : x -> y) (g : y -> z)
+  (px : c -> x) (py : c -> y) (pz : c -> z) (pf : py -> comp(px, f)) (pg : pz -> comp(py, g))
+  (kx : px -> px)^inv (ky : py -> py)^inv (kz : pz -> pz)^inv
+  (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf))^inv
+  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg))^inv
+  := vcomp2(va(vcomp(pg, whiskR(pf, g)), assoc(px, f, g), whiskR(kx, comp(f, g))),
+    vcomp2(whiskL3(vcomp(pg, whiskR(pf, g)), wassoc(kx, f, g)),
+    vcomp2(rebOne(pg, whiskR(pf, g), whiskR(whiskR(kx, f), g), assoc(px, f, g)),
+    vcomp2(whiskR3(whiskL3(pg, wv(pf, whiskR(kx, f), g)), assoc(px, f, g)),
+    vcomp2(whiskR3(whiskL3(pg, whiskRR(kf, g)), assoc(px, f, g)),
+    vcomp2(whiskR3(whiskL3(pg, wvInv(ky, pf, g)), assoc(px, f, g)),
+    vcomp2(rebTwo(pg, whiskR(ky, g), whiskR(pf, g), assoc(px, f, g)),
+    vcomp2(whiskR3(kg, vcomp(whiskR(pf, g), assoc(px, f, g))),
+    rebThree(kz, pg, whiskR(pf, g), assoc(px, f, g))))))))))
+check "K has the type of a component at P" (c x y z : *) (f : x -> y) (g : y -> z)
+  (px : c -> x) (py : c -> y) (pz : c -> z) (pf : py -> comp(px, f)) (pg : pz -> comp(py, g))
+  (kx : px -> px)^inv (ky : py -> py)^inv (kz : pz -> pz)^inv
+  (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf))^inv
+  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg))^inv
+  : vcomp(P(c, x, y, z, f, g, px, py, pz, pf, pg), whiskR(kx, comp(f, g))) -> vcomp(kz, P(c, x, y, z, f, g, px, py, pz, pf, pg))
+  := K(c, x, y, z, f, g, px, py, pz, pf, pg, kx, ky, kz, kf, kg)
+check "K is inv" (c x y z : *) (f : x -> y) (g : y -> z)
+  (px : c -> x) (py : c -> y) (pz : c -> z) (pf : py -> comp(px, f)) (pg : pz -> comp(py, g))
+  (kx : px -> px)^inv (ky : py -> py)^inv (kz : pz -> pz)^inv
+  (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf))^inv
+  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg))^inv
+  : vcomp(kz, P(c, x, y, z, f, g, px, py, pz, pf, pg)) -> vcomp(P(c, x, y, z, f, g, px, py, pz, pf, pg), whiskR(kx, comp(f, g)))
+  := inv_l(K(c, x, y, z, f, g, px, py, pz, pf, pg, kx, ky, kz, kf, kg))
+check "the component at comp(comp(f, g), h) is inv" (c x y z w : *) (f : x -> y) (g : y -> z) (h : z -> w)
+  (px : c -> x) (py : c -> y) (pz : c -> z) (pw : c -> w)
+  (pf : py -> comp(px, f)) (pg : pz -> comp(py, g)) (ph : pw -> comp(pz, h))
+  (kx : px -> px)^inv (ky : py -> py)^inv (kz : pz -> pz)^inv (kw : pw -> pw)^inv
+  (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf))^inv
+  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg))^inv
+  (kh : vcomp(ph, whiskR(kz, h)) -> vcomp(kw, ph))^inv
+  : vcomp(kw, P(c, x, z, w, comp(f, g), h, px, pz, pw, P(c, x, y, z, f, g, px, py, pz, pf, pg), ph)) -> vcomp(P(c, x, z, w, comp(f, g), h, px, pz, pw, P(c, x, y, z, f, g, px, py, pz, pf, pg), ph), whiskR(kx, comp(comp(f, g), h)))
+  := inv_l(K(c, x, z, w, comp(f, g), h, px, pz, pw, P(c, x, y, z, f, g, px, py, pz, pf, pg), ph, kx, kz, kw,
+       K(c, x, y, z, f, g, px, py, pz, pf, pg, kx, ky, kz, kf, kg), kh))
+-- Control: with kf unmarked the inverse is refused.
+fail "kf unmarked: refused" (c x y z : *) (f : x -> y) (g : y -> z)
+  (px : c -> x) (py : c -> y) (pz : c -> z) (pf : py -> comp(px, f)) (pg : pz -> comp(py, g))
+  (kx : px -> px)^inv (ky : py -> py)^inv (kz : pz -> pz)^inv
+  (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf))
+  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg))^inv
+  : vcomp(kz, P(c, x, y, z, f, g, px, py, pz, pf, pg)) -> vcomp(P(c, x, y, z, f, g, px, py, pz, pf, pg), whiskR(kx, comp(f, g)))
+  := inv_l(vcomp2(va(vcomp(pg, whiskR(pf, g)), assoc(px, f, g), whiskR(kx, comp(f, g))),
+    vcomp2(whiskL3(vcomp(pg, whiskR(pf, g)), wassoc(kx, f, g)),
+    vcomp2(rebOne(pg, whiskR(pf, g), whiskR(whiskR(kx, f), g), assoc(px, f, g)),
+    vcomp2(whiskR3(whiskL3(pg, wv(pf, whiskR(kx, f), g)), assoc(px, f, g)),
+    vcomp2(whiskR3(whiskL3(pg, whiskRR(kf, g)), assoc(px, f, g)),
+    vcomp2(whiskR3(whiskL3(pg, wvInv(ky, pf, g)), assoc(px, f, g)),
+    vcomp2(rebTwo(pg, whiskR(ky, g), whiskR(pf, g), assoc(px, f, g)),
+    vcomp2(whiskR3(kg, vcomp(whiskR(pf, g), assoc(px, f, g))),
+    rebThree(kz, pg, whiskR(pf, g), assoc(px, f, g)))))))))))

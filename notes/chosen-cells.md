@@ -42,6 +42,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | (op), (coh) | coh[σ], coherence case | any other coherence with the same ends | (K) |
 | (op), (coh) | coh[σ], operation case | another term with image τ_Δ | (K): equal image, so joined by a coherence |
 | (mark), (COH), (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), (LIFT-inv) | none | | (P) |
+| (LIFT) | the lift and its comparison, at each row of its table (kernel summary §6) | a second lift of the same θ | (F), at every row; the rows are listed below by former |
 | (G-abs) | abs(t), β_t, and the lifts one level up | a second section over G with the same restriction | (F): joined by (LIFT) at the next level |
 | (FULL-mark) at maps, which gives (INV-pt); (GLB), (GRPD-intro-rel) | marks only; (GLB) restricts the parameters of other premises | – | (P) |
 | (DES), (DES-inv) | t⁻ˡ, λ_t, t⁻ʳ, ρ_t | t⁻ˡ and t⁻ʳ; the coherence inverse of a coherence; the lift of an inverse | (B). No cell t⁻ˡ ⇒ t⁻ʳ is given, and none may be: it is derived |

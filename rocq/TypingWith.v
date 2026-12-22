@@ -49,7 +49,7 @@ Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 
 (* The candidate type is determined by the raw term. This function only
    witnesses uniqueness. It does not check the premises of any rule. *)
-Local Definition candidate_type (G : Ctx K) (t : Tm K) : option (Ty K) :=
+Definition candidate_type (G : Ctx K) (t : Tm K) : option (Ty K) :=
   match t with
   | var i => lookup G i
   | coh _ A s => Some (subst_ty A s)

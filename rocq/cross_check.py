@@ -39,9 +39,12 @@ def translate(expression):
     return TOKENS.sub(lambda match: RENAMES[match[0]], expression)
 
 
-def generate(lines, out):
+def generate(lines, out, symbolic=False):
     """Consume only the definition and refl forms written by the exporter."""
     print(PREAMBLE, file=out)
+    if symbolic:
+        print("From CaTTExp Require Import GraySymbolicRule.", file=out)
+        print("Definition infer_symbolic := infer pure symbolic_side.", file=out)
     indexed = iter(enumerate(lines, 1))
     counts = {"side": 0, "infer": 0, "mark": 0}
     for n, source in indexed:
@@ -67,7 +70,10 @@ def generate(lines, out):
         if proof != "_ = refl":
             raise ValueError(f"line {n}: expected an Agda refl proof")
         counts[kind] += 1
-        print(f"Example {kind}_{n} : {translate(claim)}.\nProof. vm_compute. reflexivity. Qed.", file=out)
+        expression = translate(claim)
+        if symbolic:
+            expression = expression.replace("gray_side ", "symbolic_side ").replace("infer_pure ", "infer_symbolic ")
+        print(f"Example {kind}_{n} : {expression}.\nProof. vm_compute. reflexivity. Qed.", file=out)
     if not all(counts.values()):
         raise ValueError(f"missing expected exporter claims: {counts}")
     return counts
@@ -76,8 +82,9 @@ def generate(lines, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="KcheckCross.agda emitted by kcheck --agda")
+    parser.add_argument("--symbolic", action="store_true", help="check the symbolic Gray side condition")
     args = parser.parse_args()
-    counts = generate(args.source.read_text(encoding="utf-8").splitlines(), sys.stdout)
+    counts = generate(args.source.read_text(encoding="utf-8").splitlines(), sys.stdout, args.symbolic)
     print(", ".join(f"{n} {kind} checks" for kind, n in counts.items()), file=sys.stderr)
 
 

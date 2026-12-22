@@ -16,3 +16,5 @@ cattexp-reference
 DagReferenceCheck.v
 DagReferenceCheck.txt
 DagReferenceWrong.txt
+DagMidScheduled.txt
+.verification/

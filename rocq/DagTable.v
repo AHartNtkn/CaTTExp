@@ -1,4 +1,4 @@
-From Stdlib Require Import PArith.BinPos Lists.List FSets.FMapPositive.
+From Stdlib Require Import PArith.BinPos Bool.Bool Lists.List FSets.FMapPositive.
 From CaTTExp Require Import Syntax TypingWith CheckWith.
 Import ListNotations.
 
@@ -9,6 +9,22 @@ Definition reference := positive.
 Inductive rty :=
 | rstar : rty
 | rarr : rty -> reference -> reference -> rty.
+
+Fixpoint rty_eqb (A B : rty) : bool :=
+  match A, B with
+  | rstar, rstar => true
+  | rarr A' x y, rarr B' x' y' =>
+      rty_eqb A' B' && (Pos.eqb x x' && Pos.eqb y y')
+  | _, _ => false
+  end.
+
+Lemma rty_eqb_sound A B : rty_eqb A B = true -> A = B.
+Proof.
+  revert B. induction A as [|A IH x y]; intros [|B x' y']; cbn [rty_eqb];
+    try discriminate; [reflexivity|].
+  rewrite !andb_true_iff, !Pos.eqb_eq.
+  intros [base [src tgt]]. now rewrite (IH B base), src, tgt.
+Qed.
 
 Inductive item :=
 | item_var : nat -> item

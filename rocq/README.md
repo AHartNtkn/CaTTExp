@@ -13,7 +13,8 @@ make -f Makefile.rocq
 a Boolean coherence side condition. `CheckWith.v` proves soundness and
 completeness for the raw checker. `Pure.v` specializes it to the empty
 signature and the variable form of the Gray rule. `GrayMarks.v` computes the
-cell mark verdicts for terms without formers.
+cell mark verdicts for terms without formers. `GrayMarksSubst.v` proves
+that both verdicts are preserved by substitutions respecting annotations.
 
 The metatheory includes weakening, substitution, type uniqueness,
 presupposition, identity substitutions, and suspension. Suspension takes
@@ -35,55 +36,70 @@ python3 rocq/cross_check.py checker/agda/KcheckCross.agda > rocq/KcheckCross.v
 ```
 
 The verification run checked 834 side conditions, 834 typing verdicts, and
-554 cell mark verdicts. This is the pure export, with both accepted and
-rejected heads. The integrated export also includes deferred formers.
+554 cell mark verdicts. Both Agda and Rocq accepted the pure export,
+which includes accepted and rejected heads. The integrated export also includes deferred formers.
 
-## Reference table runner
+## Compiled certificate checker
 
-`DagTable.v` reads a table in increasing ID order, resolves each reference
-against the earlier entries, and checks the root query with the certified raw
-checker. It shares the decoded entries in memory. Typing still recurses over
-their denotations. The tool checks the root query and item references. The
-Agda claim tables for typing, free variables, and marks are outside this
-reference checker's input.
+`DagSchedule.v` validates typing claims in dependency order. Coherence
+applications can compare their instantiated types directly on table
+references. `DagMarks.v` validates cell mark claims against the same table.
+`DagQueryEq.v` compares independently numbered root queries using a
+checked alignment. Each procedure has a Rocq soundness theorem.
 
-Build the extracted reference program with OCaml:
+Build and run with OCaml from the `rocq/` directory:
 
 ```sh
-cd rocq
 rocq compile -Q . CaTTExp ExtractReference.v
 ocamlopt -o cattexp-reference reference_checker.mli reference_checker.ml reference_main.ml
-python3 dag_query.py ../src/CaTTExp/Generated/DagSmallData.agda > DagReferenceCheck.txt
+python3 dag_query.py --scheduled \
+  --query-table ../src/CaTTExp/Generated/DagSmallQTable.agda \
+  ../src/CaTTExp/Generated/DagSmallData.agda > DagReferenceCheck.txt
 ./cattexp-reference --catt DagReferenceCheck.txt
 ```
 
-The text file starts with the zero-based context and term IDs, followed by
-the root type's source/target pairs from the bottom up. Each subsequent line
-is one item using the tags documented in Agda's `Dag.Run.parseI`. The
-program exits with 0 for acceptance, 1 for a rejected query, or 2 for malformed
-input. The default is the directed Gray rule. Use `--catt` for certificates
-generated for Finster–Mimram CaTT, including DagSmall and Horiz3 query 2.
-The Python adapter and OCaml file reader are trusted to transport the
-intended query and table. Executable verdicts also rely on Rocq extraction,
-the OCaml compiler, and its runtime. The Rocq theorem is about the decoded
-table and query.
+Use `--catt` for Finster–Mimram CaTT certificates, including DagSmall, DagMid
+and Horiz3 query 2. This mode uses a verified memo of free-variable sets
+for head checks. The default uses the directed Gray rule. Exported native
+mark claims can be converted with `dag_query.py --marks` and passed with
+`cattexp-reference --marks MARKS FILE`.
 
-The `--rocq` adapter mode emits corresponding in-Rocq checks for a
-positive-dimensional root and a wrong-type query. Run it from `rocq/`:
+The same DagSmall scheduled and external query check can run inside Rocq:
 
 ```sh
-python3 dag_query.py --rocq ../src/CaTTExp/Generated/DagSmallData.agda > DagReferenceCheck.v
+python3 dag_query.py --rocq --scheduled \
+  --query-table ../src/CaTTExp/Generated/DagSmallQTable.agda \
+  ../src/CaTTExp/Generated/DagSmallData.agda > DagReferenceCheck.v
 rocq compile -Q . CaTTExp DagReferenceCheck.v
 ```
 
+The program exits with 0 for acceptance, 1 for a rejected certificate, or 2
+for malformed input. The Python adapter and OCaml reader are trusted to
+transport the intended data. The executable also relies on Rocq extraction,
+the OCaml compiler, and the runtime. Rocq certifies the decoded input.
+The producer's claimed typing, mark values, ordering, and query alignment
+are all checked.
+
+The compiled checker accepted DagSmall and the 18,794-item DagMid against
+their separate query tables, and accepted the 13 typed mark exports from
+`08-marks.ktt`. It rejected mutations to the root type, a typing claim,
+the query alignment, and a mark verdict.
+
 ## Remaining scope
 
-The direct closure computation in `GraySupport.v` is the reference for a
-fast variable-rule algorithm. Its equivalence proof and mark stability are
-still open in this port. The shared checker needs claim validation and
-comparison on table references. Named operation heads, sealed definitions,
-strict-model soundness, independent review, and the full certificate
-acceptance suite are also pending. Regenerate Horiz3 query 2 with
-`tools/rc_query2.py` from the committed fixture, then emit the certificate
-with `tools/dag_horiz3_q2.py`. The documented cold generation took
-about 79 minutes.
+`GraySupport.v` defines the direct variable-form Gray rule.
+`GraySymbolicRule.v` proves that the symbolic rule gives the same verdict.
+Its factored supports avoid enumerating the tensor product before comparing
+the supports. Use `cross_check.py --symbolic` to evaluate that implementation
+on the parity export.
+`SealedHead.v` checks applications against sealed interfaces and proves
+that expansion preserves typing and marks. A language of named primitive
+heads and inverse operations remains to be integrated. `StrictCell.v`
+ports the cell construction and its transport along a chain map.
+`StrictComplex.v` gives the tensor boundary and proves its Leibniz law.
+The interpretation of derivable terms in the strict model still needs proof.
+
+Horiz3 query 2 can be regenerated from the committed fixture with
+`tools/rc_query2.py`, then emitted with `tools/dag_horiz3_q2.py`. The
+documented cold generation took about 79 minutes. Acceptance of the full
+certificate remains to be verified.

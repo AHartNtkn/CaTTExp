@@ -1,6 +1,6 @@
 # Evidence under substitution in the Rocq kernel
 
-Owner: "Settle the kernel mark judgment" (T1M), agreed with "Move the formalization to Rocq". Checked on a model syntax in `rocq/Schemes/EvidenceSubstModel.v`.
+Owner: "Settle the kernel mark judgment" (T1M). Steps 1–5 agreed with "Move the formalization to Rocq"; the comparison section below is a revision sent to it for agreement. Checked on a model syntax in `rocq/Schemes/EvidenceSubstModel.v`.
 
 ## The question
 

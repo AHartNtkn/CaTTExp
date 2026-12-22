@@ -2,6 +2,8 @@
 
 Status: 2026-12-22, S64(c⁗)(ix). In-house, **not yet checked by a second reader**. §1 is a short proof. §2 is a proof from stated hypotheses. §3 is a sketch with one named gap. Items 1–8, the candidate term T and the k-test H_k are those of `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6).
 
+> **Checked 2026-12-22 (`reviews/k-core-density-check-2026-12-22.md`).** Props. 1 and 2 are correct. To match them, collapse the high cells of W first (§2 there). **Wrong:** "The same for the low cores" in §1. Their constructor is lax, so the argument does not apply. The Remark's last term is covered only at k = 2, or when the (k − 1)-core is itself globe-generated. The pullback formula in §3 Step 2 is wrong, and a repair is given. The reduction to (SEG) holds.
+
 **Density at W**, (D)_W: a mono v : J → W through which every groupoid-parametrised globe of W lifts, points included, is an equivalence. This is the detection form of (D) in `groupoid-core.md` §1.8. r6 lists it as open from items 1–8.
 
 ## 0. Outcome

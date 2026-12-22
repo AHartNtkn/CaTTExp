@@ -1,6 +1,6 @@
-# Review: whole-kernel soundness note, §§1–3 and §6 (ledger E11)
+# Review: whole-kernel soundness note (ledger E11)
 
-*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Reviewed: `notes/kernel-soundness.md` §§1–3 (PR 1371) and §§6–7, added while this check ran (PRs 1374, 1376). Compared with `spec/kernel-summary.md` rule by rule, `limits-free-soundness.md` §§3, 10.1, 12.3, `marks-soundness.md` §§1–10, `binder-representability.md`, `parametricity.md` §6, spec §§9.0–9.3, `marked-init.md`, and the two verified descent answers. Everything below is argued by hand. Loubaton's and Gepner–Heine's papers were not reread; their use is checked against the repository's earlier verifications.*
+*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Reviewed: `notes/kernel-soundness.md` §§1–3 (PR 1371), and §§6–11, added while this check ran (PRs 1374, 1376, 1379). Compared with `spec/kernel-summary.md` rule by rule, `limits-free-soundness.md` §§3, 10.1, 12.3, `marks-soundness.md` §§1–10, `binder-representability.md`, `parametricity.md` §6, spec §§9.0–9.3, `marked-init.md`, and the two verified descent answers. Everything below is argued by hand. Loubaton's and Gepner–Heine's papers were not reread; their use is checked against the repository's earlier verifications.*
 
 ## Verdict
 
@@ -9,6 +9,8 @@
 | (1) C′ does not cover the binding formers | **Conclusion right, reason wrong.** Pointwise choice is not the obstacle. FULL and SUB are already interpreted that way in Theorem M §10. What C′ lacks is a clause for bodies (easy), and for BREP the *naturality of bodies* along model morphisms (the real gap). |
 | (2) C″ | **Does not close the gap as written.** Interpreting at generic points gives no action on arrows, open binders are not covered by its substitution step, and BREP-β needs an input it does not have. A repair is in §3 below. |
 | (3) The table | **Not complete, and row 8 overstates its status.** BREP-β has no soundness proof over L. Rows 9, 11, 12 and 14 need corrections, and some rules have no row (§4). The DESC and INIT sources are right except for one wrong citation, one transfer that is not written, and a wrong reading of the lax clause (§5). |
+| C5⁺ (§10) | **Does not follow from Theorem K.** Soundness gives the statement about cells between terms. The statement about every derivable cell needs gluing (§7). |
+| The list of hypotheses (§11) | **Incomplete** (§8). |
 | Closed binders | They make strict substitution and the choice order immediate. They do not help with naturality of bodies (§6). |
 
 ## 1. Claim (1): why C′ does not cover the binders
@@ -39,7 +41,7 @@ i.e. naturality of the body along rec_σ. It fails for an arbitrary family of po
 5. **The rank is not stable under substitution.** The rank of ∀Δ.Φ by the formers occurring in Δ and Φ goes up when a variable of Γ is replaced by a term with binders. With choices keyed to semantic data no rank on instances is needed: structural recursion on the term is enough.
 6. **"The generic point".** S_L(Y)(X : ⋆) is the set of objects of Y. It contains no generic object, so the wording of §3 has to go. §6's caveat replaces it by the tautological family, and that is point 2.
 
-**What survives.** Contractible fillers give sections (§6 step 1), marks hold pointwise (step 3), and FULL and SUB. Marks in bodies cause no new problem: points of a marked Δ satisfy its marks, so a mark derived over Γ, Δ holds at every point, and (LAM-inv) and (BREP-mark) read it at μΔ. Two additions to the head-by-head list: ⟨h⟩ with ε_h for FULL and SUB is contractible because ι is a mono. For DES, only t⁻ˡ *together with* λ_t (and t⁻ʳ with ρ_t) is contractible, not t⁻ˡ by itself.
+**What survives.** Contractible fillers give sections (§6 step 1), marks hold pointwise (step 3), and FULL and SUB. Marks in bodies cause no new problem: points of a marked Δ satisfy its marks, so a mark derived over Γ, Δ holds at every point, and (LAM-inv) and (BREP-mark) read it at μΔ. Two additions to the head-by-head list: ⟨h⟩ with ε_h for FULL and SUB is contractible because ι is a mono. §6's later rule, one section per package, is right.
 
 ## 3. Proposed repair
 
@@ -61,7 +63,7 @@ i.e. naturality of the body along rec_σ. It fails for an arbitrary family of po
 - **Row 8 (BREP).** "Φ = X: [cited] Adámek–Rosický" covers the existence of μΔ, i.e. INIT-form, J1 and J2. It does not cover BREP-β for an open body. Over L that is **open**, by §1 and the end of §3. This is the weakest entry of the table.
 - **Row 9.** ⊗, I and the residuals are BREP instances read in the multimap judgment, so their status is relative to row 14, not [paper] alone.
 - **Row 14, and §§3 and 5.** S40 is **owned**: "Settle chapter 8's multimap judgment" (judgment, corollas, cut goals), and "Get the groupoid core by comprehension" (gap marks, \ᵐ). The interpretation now exists at argument level (`chapter8-brep.md` §3.6).
-- **Row 7.** "Inv projections" are DES and belong to row 4. Their contractibility is for the pair with its witness (§2).
+- **Row 7.** "Inv projections" are DES and belong to row 4. They form one package (§6 of the note).
 
 **Rules with no row**
 
@@ -88,9 +90,11 @@ i.e. naturality of the body along rec_σ. It fails for an arbitrary family of po
   - *DESC₀.* The classifier of fibrations with complete fibres is itself coinductively complete, since its homs Fun(A, B) are. So it cannot distinguish a colimit in C from its completion.
   - *DESC-univ.* Base change along a cocartesian fibration must preserve the completion maps. That reduces to ℰⁿ → Dⁿ⁻¹. For n = 1 it is that completion preserves products, and higher n follow by induction on homs.
 - **DESC_k fillers and marks:** agree with the spec's clauses.
+- **§8 (i), points of Desc^μ: passes, with three precisions.** It does not need C″: points of a context are iterated fibres (`marks-soundness.md` §10.5). The entries are not finitely many per generator, since CF-hom is a tower, so the pullback is an inverse limit of stages. And B17 was reviewed for *unmarked* diagram generators only (`limits-free-soundness.md` §10.3), while Desc^μ marks its transversal cells, so the marked version has to be cited or argued.
+- **§8 (ii), mates: passes** at argument level.
 
 **INIT**
-- **Existence and uniqueness:** the verified answer covers any presentable category of carriers, and D is one (a localisation at a set of maps). So the transfer in "remaining (i)" is immediate at the level of mapping spaces.
+- **Existence and uniqueness:** the verified answer covers any presentable category of carriers, and D is one (a localisation at a set of maps). So the transfer in "remaining (i)" is immediate at the level of mapping spaces. This also settles §9's owed presentability citation: complete Θ-spaces with coinductive completeness are the presheaves on Θ local for a set of maps (Campion Def. 1.33, ORW Def. 5.25, both already cited in `marks-soundness.md` §1.1).
 - **"INIT-J2 is … initiality in the lax hom (Theorem L)" is wrong.** INIT-J2 is uniqueness among *strong* morphisms. Theorem L is a derived rule, and it says that rec is an initial object of the lax hom, which is not a contractible hom (`marked-init.md` §4).
 - **New: the pointwise model on [⟦Dᵏ⟧, A] does not exist for every positive Δ.** The derived (higher) clause of spec §9.3, and Lemma 2.1 behind Theorem L, use a model on the lax cotensor A/⟦Dᵏ⟧ (maps W ⊗ Dᵏ → A). An operation with source S needs a map S(A/⟦Dᵏ⟧) ⊗ Dᵏ → S(A).
   - It exists for F ⊗ X, X × F, X × X and X-free sources.
@@ -98,6 +102,8 @@ i.e. naturality of the body along rec_σ. It fails for an arbitrary family of po
   - *Smallest case.* Δ = (X, f, g : X → X, α : f ⇒ g) with α unmarked, k = 1. At an arrow κ : a → b of A, α's naturality square is a cell α_a ; gκ ⇒ fκ ; α_b (first factor κ, second factor α). An arrow fκ → gκ of A/⟦D¹⟧ needs a cell fκ ; α_b ⇒ α_a ; gκ. The two directions are opposite.
   - It is no problem for contexts that are hom-shaped in X (cocones, Δ_Γ; `unified-engine.md` Lemma U4.5), for map operations out of products, or where the mixed cells are invertible.
   - The rules INIT-J1 and J2 and BREP's own (higher) clause (apex W ⊗ Dᵏ) do not use this model, so they are unaffected. The *derived* lax-level clause, B.1 step 5's last sentence on the directed levels, and Theorem L need a side condition on Δ (sources of the forms in the first bullet, or invertible mixed cells). This should be checked by someone else before the spec is changed.
+- **§9 (i) rests on this point.** It says that S([D¹, M]) → [D¹, S(M)] exists for every (∞,ω)-functor S "by acting on cells". That needs S to be enriched for the Gray tensor on the side of the cotensor, which X ⊗ F, X ⊗ X and X ⊗ Dʲ are not. For Δ with the good sources the coinduction in §9 (i) is right.
+- **§9 (ii).** "Every open kernel term is an (∞,ω)-functor" is false (§2 item 2), but the proof only uses the source and target grammars. Two small fixes: cotensors by an X-free A are κ-accessible for κ depending on A, not ℵ₁ uniformly; and the spec's grammar has sources beyond the encoded ones (colimits, ⊗ with X), which are accessible as well.
 
 ## 6. Closed binders
 
@@ -108,7 +114,43 @@ In closed form a binder is a head h with closed data (P, Δ, body) applied to ρ
 
 So the soundness proof should be written with choices keyed to semantic data (§1). It then covers the open formers in the kernel today, and it specialises to closed binders without change.
 
-## 7. Open items
+## 7. C5⁺: what §10 proves and what it does not
+
+**What the proof uses.** (a) An interpretation of the derivation in X (Theorem K). (b) ⟦t[η_Θ]⟧ = ẽ(t). (c) ẽ ∈ W, from (U). These are correct, and (U) is an extra verified input besides Theorem K.
+
+**What they give (C5-full).** If a closed cell c : t[η] → u[η] is derivable for CaTT terms t, u over Θ, then ⟦c⟧ runs between ẽ(t) and ẽ(u), and essential surjectivity on homs gives a CaTT term w : t → u. Both ends are terms, and only the existence of w is claimed. This also gives the non-collapse half for the whole kernel. §10 cites Prop. 5L in 𝔖 for that, but 𝔖 has been shown to interpret the biclosed fragment and ⟦Γ⟧, not DESC, FULL or SUB.
+
+**What they do not give (C5-ess, which C5⁺ asserts).** For a derivable closed cell e of ⟦Θ⟧ the argument finds a term w with ẽ(w) equivalent to ⟦e⟧ *in X*. C5⁺ says that e is connected to w[η] by an invertible cell *of the kernel*. An equivalence in one model does not produce a derivation.
+
+*Counterexample to the inference.* Add to the kernel one constant k : ⊤ → ⟦D¹⟧ with no other rule. Interpreting k as the endpoint 0 is a sound interpretation in X with ⟦Θ⟧ = Free_∞(Θ), and (a), (b), (c) all hold. If the argument of §10 were valid, k would be derivably connected to an endpoint of D¹. But interpreting k as 1 is equally sound, and 0 and 1 are not equivalent in D¹. So no invertible cell from k to either endpoint is derivable. The argument therefore cannot prove C5⁺ for the kernel either: it never uses that the kernel has no such constant.
+
+The same step was already too quick in `free-objects-proofs.md` §5.2 ("C5-ess similarly") and `limits-free-soundness.md` §3.4 ("C5-ess follows the same way"). Proposition C5w itself is stated only for cells between terms, and it stands.
+
+**What would prove it.** This is homotopy canonicity for ⟦Θ⟧, and the standard method is gluing. Let 𝓕 be the oriented category presented by the closed kernel, with derivable cells, and N := 𝓕(⊤, –). Interpret the whole kernel in the gluing category of triples (S, X, s : S → N X), with ⟦Θ⟧ over ⟦Θ⟧ as (Free_∞(Θ), ⟦Θ⟧, η). Then every closed cell of ⟦Θ⟧ factors through η up to an equivalence of N⟦Θ⟧, and those *are* derivable invertible cells. The repository has this argument for chapter 8 alone (Theorem S40(a)′ part 3), and `one-sort-closed-structure.md` §7.3 records that extending it to limits and INIT was not checked. The new inputs are:
+- 𝓕 has the formers with their full universal property. For BREP this uses the coherence clauses (C1)–(C4).
+- The gluing category interprets every former over 𝓕. Limits, FULL and SUB should be direct, since N preserves limits. Initial models need an initial model over the base N(μΔ). DESC needs descent for the glued category at the cocartesian class. BREP-β needs the relational interpretation of §3 again, now over 𝓕.
+
+No counterexample to C5⁺ is known. It is a real open statement, not a corollary. If the gluing argument stalls, it is a good question for the external researchers in the general form (canonicity for free objects in a type theory with these formers).
+
+**Wording: "L-term over Θ".** §10 ends with "CaTT terms are L-terms by restriction along 𝕋_L → 𝕋". The restriction goes the other way: every L-term is a CaTT term, and not conversely. For Θ = D² ∨₀ D², the reverse interchanger is a cell of ⟦Θ⟧, because interchange inside an object is an equation, and it is a CaTT term over Θ. It is not an L-term over Θ, because across the objects of Θ L has the interchanger in one direction only. So C5⁺, and Proposition S40.1 and spec §8.5 with it, should say "CaTT terms over Θ" (equivalently, L-terms in the single hom 𝒦(⊤, ⟦Θ⟧)). Read literally, C5⁺ is false at that Θ.
+
+**Consequences.** Spec §8.5's "relative to C5⁺" must not be replaced by "relative to E11". Its semantic form, proved without C5⁺ for chapter 8's fragment, is unaffected.
+
+## 8. §11's list of hypotheses
+
+Missing from it:
+1. naturality of bodies, i.e. BREP-β over L, also at Φ = X (item 3 lists only general Φ);
+2. the positivity lemma in the form of §3 (iv), and identity extension;
+3. the transfer of DESC to the coinductive theory, and the marked version of B17 (§5);
+4. the side condition for INIT's lax-level clause (§5);
+5. gap marks and \ᵐ ("Get the groupoid core by comprehension"), which item 4 leaves out;
+6. the rows missing from the table (§4): BREP's carrier mark, sorts over bases, the h-level clauses, `couni`;
+7. (T-init)'s soundness reference, listed in row 7 as to be checked;
+8. for C5⁺ only: (U), which is verified, and the gluing argument of §7.
+
+C″'s step 5 (X(Γ) as an (∞,ω)-category) can be dropped from the list. The repair in §3 uses only the point spaces of `marks-soundness.md` §10.5, taken in each 𝒱^J.
+
+## 9. Open items
 
 | Item | Owner |
 |---|---|
@@ -116,4 +158,5 @@ So the soundness proof should be written with choices keyed to semantic data (§
 | Table corrections and missing rows (§4) | same |
 | DESC's transfer to the coinductive theory; the citation fixes (§5) | same |
 | The pointwise model on lax cotensors: side condition for INIT's derived higher clause and Theorem L (§5) | same, with "Encode BREP β on cells and telescopes" for the syntax |
+| C5⁺ by gluing, and its wording in S40.1 and spec §8.5 (§7) | same, with "Settle chapter 8's multimap judgment" as consumer |
 | Chapter 8's rows and gap marks | "Settle chapter 8's multimap judgment"; "Get the groupoid core by comprehension" |

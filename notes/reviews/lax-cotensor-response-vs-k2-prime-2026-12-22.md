@@ -38,7 +38,7 @@ Steps 2 and 3 of (K2′) after that (assembly, Λ of the fillers, the compatibil
 
 ## Follow-up response (2026-12-22, second round)
 
-Filed as `conjectures/answered/lax-cotensor-pushouts-followup-2026-12-22.md`, with `-gluing`, `-suspension`, `-change` and `-2026-12-22-relative-check.py` (re-run: 504 cylinder atoms for j ≤ 12, and 46656 conjugations, all pass). "Check the strict inner interchange proof" is checking `-gluing`.
+Filed as `conjectures/answered/lax-cotensor-pushouts-followup-2026-12-22.md`, with `-gluing`, `-suspension`, `-change` and `-2026-12-22-relative-check.py` (re-run: 504 cylinder atoms for j ≤ 12, and 46656 conjugations, all pass). "Check the strict inner interchange proof" checked `-gluing`: it holds, with one step replaced (`reviews/lax-cotensor-pushouts-gluing-check-2026-12-22.md`).
 
 **1. The interchange convention.** The kernel is two-tier L (spec §2, 02-lax-core.md): inside one hom 𝒦(W, Y), composition is ordinary CaTT, and interchange there is an equation of the strict test. Only a crossing over an intermediate object is directed. (K2′) uses exactly this convention, which is also the one the follow-up adopts. Read the four (INV-fac) uses above under it:
 - Uses 1 and 2 (Lemma F step 3, and the boundary cylinders of step 1) act on cells of one hom 𝒦(W, Y). Their mixed cells are ordinary coherences in that hom, `inv` by (COH-inv) and (OP-inv). They need (INV-fac) only if rule 1 is read as Gray inside a hom, which was the prompt's reading.
@@ -51,7 +51,7 @@ So in the kernel's convention, (K2′) needs (INV-fac) only at crossings. That f
 | | `-gluing` | (K2′) |
 |---|---|---|
 | Leg Θ₀ → Θ₁ | inclusion of a face-closed part of the basis | inclusion of computads, generators added in dimension order |
-| Leg Θ₀ → Θ₂ | b sending generators to positive images; no claim for a generator sent to a nontrivial composite by a mono | any map of computads (variables to identities lift as coherences, K-2) |
+| Leg Θ₀ → Θ₂ | any strict map b, including generators sent to composites or identities (corrected by the check of `-gluing`: the note's disclaimer about a mono sending a generator to a composite is about the leg Θ₀ → Θ₁) | any map of computads (variables to identities lift as coherences, K-2) |
 | Shapes | finite loop-free Steiner bases (needs Campion's coherence) | any finite indexing computad of the kernel |
 | Rules | T + (F) = (INV-fac); free-context coherence (HSS, Lemma T) | T + (INV-fac); Lemma F, the action N, Λ on cells |
 | Collapse (Q2) | covered directly, without the probe | (ISO′) and one Λ of unitors (K-5) |

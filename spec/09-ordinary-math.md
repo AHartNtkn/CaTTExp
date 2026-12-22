@@ -202,7 +202,12 @@ A k-cell of E is *distinguished* if it is in the image of the lift structure at 
              with n-truncated fibres, with all maps between them over the base
              (gluing of families, and of maps, with uniqueness at every level)
 ```
-At every marking μ, the filler v of DESC_{k+1} at an invertible θ is `inv` by (LIFT-inv) (chapter 3, §3.3), the R_μ instance. At a partial μ this uses that R_μ is mono. R_μ is the equivalence Fib(S) ≃ Desc^μ_cc of DESC's own soundness, followed by the inclusion of the cocartesian cells. This holds relative to the same citations and the same cell-match assumption (`notes/marks-soundness.md` §11.2 (i), independently checked). The components (mates) of such a v are then `inv` by (INV-fac). Whether the mates of v are `inv` at a θ that is cocartesian but not invertible is open and not asserted (§11.2 (ii)).
+At every marking μ, the filler v of DESC_{k+1} at an invertible θ is `inv` by (LIFT-inv) (chapter 3, §3.3), the R_μ instance. At a partial μ this uses that R_μ is mono. R_μ is the equivalence Fib(S) ≃ Desc^μ_cc of DESC's own soundness, followed by the inclusion of the cocartesian cells. This holds relative to the same citations and the same cell-match assumption (`notes/marks-soundness.md` §11.2 (i), independently checked). The components (mates) of such a v are then `inv` by (INV-fac). One further mark clause holds at a θ that is not invertible:
+```
+(DESC-cc)    θ cocartesian (at a partial μ this is DESC_{k+1}'s side condition; at the full μ it is an extra premise)
+             ⟹  the components (mates) of the filler v on ℓ^♮, its unit, ε^♮ and the CF-hom data are inv
+```
+It is sound because v is interpreted as E⁻¹(θ), a cell of Fib(S) under the equivalence E : Fib(S) ≃ Desc^μ_cc, and a cell of Fib(S) is read componentwise with its ℓ^♮-component typed into the marked cotensor: its squares there are pseudo, so its naturality cells are invertible (`notes/marks-soundness.md` §11.2 (ii), same citations and cell match; independently checked, `notes/reviews/desc-partial-marking-check-2026-12-22.md` §3). At the full μ without the premise it is false: θ and v may then be any maps over S. The filler v itself is not `inv` when θ is not invertible.
 *Fibrewise localisation (LOC-fib), adopted 2026-12-22 (ledger S64(d′)).* One further mark clause, on the localisation head of §9.7:
 ```
 (LOC-fib)   (G, q, …) : Fib(C)        w : W → [⟦D¹⟧, G]^♮

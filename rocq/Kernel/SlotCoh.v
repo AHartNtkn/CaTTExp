@@ -9,7 +9,11 @@ Import ListNotations.
    ⋆ and node entries ⟪L⟫ → Z, with Z an earlier object variable and L a list of
    earlier object terms (an entry may itself be a list object, one input). A is a
    cell type s ⇒ t between two multimaps, so dimension 2 exactly. The faces are
-   built from nodes and planar substitution only.
+   built from nodes, planar substitution and L's composites of chains.
+
+   Invariant (keep it if faces or Π are extended): a face's leaves are the
+   entries of its typed source, or one leaf for the whole source. denote's leaf
+   checks enforce it; without them distinct maps can share tokens and type.
 
    The side condition decides equality in the free planar multicategory on Π.
    A face denotes a planar tree, written as its preorder list of tokens: a node

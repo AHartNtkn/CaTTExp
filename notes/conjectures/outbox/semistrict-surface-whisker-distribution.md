@@ -20,6 +20,11 @@ Inside a hom, composition is strictly associative and unital and interchange is 
   f ∗₀ (x ∗ₖ y) = (f ∗₀ x) ∗ₖ (f ∗₀ y),
   and the mirror law (x ∗ₖ y) ∗₀ f = (x ∗₀ f) ∗ₖ (y ∗₀ f). All of these laws hold in 𝔉, because whiskering by a fixed 1-cell is a strict ω-functor between homs. D₀ is the instance of interchange across an object in which one of the two cells is an identity; full interchange across an object (I₀) is not a law of 𝔉.
 
+For a set S of laws, **≈_S** is the smallest equivalence on terms and types that is a congruence for every constructor (arrow types, the type and the tuple of a coh) and contains
+- (i) w ≈ w′ for words over a pasting context, each well typed in CaTT_G, that are equal in the free algebra satisfying exactly the laws in S;
+- (ii) coh_{Δ, w → w′}[σ] ≈ 1_{w[σ]} for every such pair whose coherence is accepted and every well-typed σ;
+
+and closed under substitutions that are typed in CaTT_G + ≈_S (*surface* substitutions, so the closure includes tuples typed only by conversion; ≈_S and the typing judgment are generated together). The typing condition in (i) concerns the generic words only, before substitution. CaTT_G + ≈_S adds the conversion rule "from Γ ⊢ t : A and A ≈_S B infer Γ ⊢ t : B". It is *conservative* if every CaTT_G-type over a finite context that is inhabited in CaTT_G + ≈_S is inhabited in CaTT_G.
 
 The words in (i) must be well typed in CaTT_G, but their sources and targets need not be syntactically equal, only equal in the free algebra. This is the **wide** relation. If (i) and (ii) are restricted to pairs with syntactically equal types, the relation is the **raw-parallel** one.
 

@@ -16,6 +16,8 @@ This chapter states the empty-bound instance in the form a checker uses. Chapter
 
 **Side condition and decision procedure.** Γ ⊢ and the substitution's well-typedness (chapter 1). The cone shape is computed, not checked: it is a function of Γ.
 
+*Closed under units (2026-12-22, ledger S66(c); `notes/r222-full-kernel.md` §4.4).* The matcher reads only the last factor, so it accepts every bracketing, and it skips an identity last factor: (u ; ι) ; 1_L matches. This makes FULL-mark and SUB's hook invariant under the surface's unit and associativity laws on composites of maps (condition 2′ of the conservativity criterion). It is sound because u ; 1_L and u are equal in the strict model. In (∞,ω) they are only equivalent, and soundness uses that the comprehension is replete: a point equivalent to one that factors through ι also factors through ι. Agda: `Binder/Comprehension` (`endsIn`, `isIdTm`, `lastIn`), stability under substitution in `Binder/ComprehensionLaws` (`EndsIn`), example in `Binder/FullExamples`.
+
 **Example.** Γ = (x, y : ⋆, f : x → y) with γ = (A, B, F). lim_Γ[γ] is the lax limit of the arrow F, Fun^oplax([1], B) ×_B A in ∞Cat. With f marked, it is the pseudo limit, A itself up to equivalence.
 
 **Semantics.** In strict ω-Cat with the Gray tensor, every diagram over a finite computad has a lax limit whose universal property is an isomorphism between 𝒦(c, lim) and the ω-category of lax cones with unrestricted Gray-shaped transfors (Theorem A of `notes/limits-metatheory.md` §1). In ∞Cat as an oriented category, the arrow case holds with non-invertible comparison cells in every dimension (verified researcher answer, `notes/conjectures/oriented-lax-limits.md`). Partially lax limits must respect their marked legs coherently: m_b invertible in every dimension.
@@ -133,7 +135,7 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 ```
 (FULL-form)   Γ ⊢ Full(L; x. c ms) : ⋆            Γ ⊢ ι : Full(L; x. c ms) → L
 
-(FULL-mark)   p : ⊤ → L a point that factors through ι (p = u ; v with v = ι, or v itself such a composite)
+(FULL-mark)   p : ⊤ → L a point that factors through ι (p = u ; v with v = ι, or v itself such a composite, or v an identity and u such a composite)
               ⟹  c(p) ms
 
 (FULL-uni)    Γ ⊢ h : W → L      Γ, w : ⊤ → W ⊢ c(w ; h) ms
@@ -187,7 +189,7 @@ The tail premise has the pattern of (GRPD-intro): one level, with genericity in 
 
 (SUB-tail) replaces the former (SUB-grpd), "τ = inv ⟹ Sub(L; π) grpd_{n+1}" (ledger S78, `notes/grpd-datum.md` §2): since `grpd_k` is defined from SUB (chapter 3, §3.2), SUB's own rule may not conclude the atom. It is (OBJ-k) at the object Sub(L; π) only, a cell clause read off the 0-target, and is sound by the same argument (Sub(L; π) ∈ Cat_n, and Cat_n is an exponential ideal for the lax hom). The atom `Sub(L; π) grpd_{n+1}` is a derived shortcut with datum ⟨1_{Sub}⟩, ε_{1}. SUB-uni's premises may be met by evidence because (GRPD-intro) is SUB-uni at 1_C (chapter 3, §3.9).
 
-*Use rule (term hook).* SUB-mark and the tail are read on whiskers: a whisker α ▹ v of a level-j cell α (j ≥ 1), where v is ι or a composite u ; v′ with v′ such a map (right-nested, as FULL-mark's pattern), gets ms_j when j ≤ n and α's domain is ⊤, and `inv` when j > n and τ = inv. A left whisker x ▹ (α ▹ v) gets the marks of (x ▹ α) ▹ v. This is sound because α ▹ (u ; ι) is conjugate to (α ▹ u) ▹ ι by coherence-case associators, and α ▹ u is a cell into Sub(L; π). It is what the Agda integrated kernel decides (`Binder/Sub.subMarksOf`). The native checker read only a bare ι until the ledger S78 cross-check found the gap at θ ▹ (s ; ι) (vignette 24); it now reads composites at level 1.
+*Use rule (term hook).* SUB-mark and the tail are read on whiskers: a whisker α ▹ v of a level-j cell α (j ≥ 1), where v is ι or a composite u ; v′ with v′ such a map, or with v′ an identity and u such a map (FULL-mark's pattern, the same matcher), gets ms_j when j ≤ n and α's domain is ⊤, and `inv` when j > n and τ = inv. A left whisker x ▹ (α ▹ v) gets the marks of (x ▹ α) ▹ v. This is sound because α ▹ (u ; ι) is conjugate to (α ▹ u) ▹ ι by coherence-case associators, and α ▹ u is a cell into Sub(L; π). It is what the Agda integrated kernel decides (`Binder/Sub.subMarksOf`). The native checker read only a bare ι until the ledger S78 cross-check found the gap at θ ▹ (s ; ι) (vignette 24); it now reads composites at level 1.
 
 **Instances.** The *core* L^≃ := Sub(L; ; inv). Every map from a `grpd_1` object factors through it, by (OBJ-1) and whiskering, and SUB-tail makes its cells above level 0 invertible. So it is the coreflection of L into `grpd_1` objects. The *k-core* Sub(L; [], …, []; inv), with k − 1 empty levels, is the coreflection into `grpd_k`. Sub(L; [inv]; ∅) is the locally full sub-object on the equivalences. Full(Sub(L; π); x. c ms) ≅ Sub(Full(L; x. c ms); π), so FULL and SUB together give comprehension at every level.
 

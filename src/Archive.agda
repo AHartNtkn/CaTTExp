@@ -142,6 +142,11 @@ import CaTTExp.RCProc.StrictTopExamples
 import CaTTExp.RCProc.FullE
 import CaTTExp.RCProc.SeqVar
 import CaTTExp.RCProc.Spine
+import CaTTExp.RCProc.Seg
+import CaTTExp.RCProc.NestSub
+import CaTTExp.RCProc.NestCoh
+import CaTTExp.RCProc.Nest
+import CaTTExp.RCProc.WhiskerOps
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle
@@ -561,5 +566,7 @@ import CaTTExp.Binder.LiftBUnique
 import CaTTExp.Binder.LiftP
 import CaTTExp.Binder.LiftPChecks
 import CaTTExp.Binder.LiftPExamples
+import CaTTExp.Binder.LiftPD
+import CaTTExp.Binder.LiftPDChecks
 import CaTTExp.Binder.LiftLoopCancelPure
 import CaTTExp.Binder.LiftLoopCancel

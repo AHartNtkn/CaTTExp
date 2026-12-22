@@ -454,13 +454,14 @@ module ComprehensionLawsGen (K B : Set)
     -- A composite ending in a head ends in the head's image.
     module EndsIn {X : Set} (head : Tm → Maybe X) (f : X → X)
       (head-[] : ∀ v {x} → head v ≡ just x → head (v [ σ ]tm) ≡ just (f x))
-      (head-coh : ∀ Δ A τ → head (coh Δ A τ) ≡ nothing) where
+      (head-coh : ∀ Δ A τ → head (coh Δ A τ) ≡ nothing)
+      (head-var : ∀ i → head (var i) ≡ nothing) where
 
       mutual
         endsIn-[] : ∀ s {x} → endsIn head s ≡ just x → endsIn head (s [ σ ]tm) ≡ just (f x)
         endsIn-[] (coh Δ A (τ ,ₛ z ,ₛ v)) e
           with (Δ ==Ctx peCtx (Dv.BK 0 0)) ∧ (A ==Ty peTy (Dv.wK 0 0))
-        endsIn-[] (coh Δ A (τ ,ₛ z ,ₛ v)) e  | true  = stepV v e
+        endsIn-[] (coh Δ A (τ ,ₛ z ,ₛ v)) e  | true  = stepI τ v e
         endsIn-[] (coh Δ A (τ ,ₛ z ,ₛ v)) () | false
         endsIn-[] (var _) ()
         endsIn-[] (bvar _ _) ()
@@ -468,6 +469,29 @@ module ComprehensionLawsGen (K B : Set)
         endsIn-[] (bnd _ _ _ _) ()
         endsIn-[] (coh _ _ ⟨⟩) ()
         endsIn-[] (coh _ _ (⟨⟩ ,ₛ _)) ()
+
+        -- the branch on an identity last factor
+        stepI : ∀ τ v {x} →
+                (if isIdTm v then lastIn head τ else orElse (head v) (endsIn head v)) ≡ just x →
+                (if isIdTm (v [ σ ]tm) then lastIn head (τ ∘ σ)
+                 else orElse (head (v [ σ ]tm)) (endsIn head (v [ σ ]tm))) ≡ just (f x)
+        stepI τ v@(coh _ _ _) e = stepIc τ v (isIdTm v) e
+        stepI τ (var i) e rewrite head-var i with e
+        ... | ()
+        stepI τ v@(bvar _ _)    e = stepIc τ v (isIdTm v) e
+        stepI τ v@(cst _)       e = stepIc τ v (isIdTm v) e
+        stepI τ v@(bnd _ _ _ _) e = stepIc τ v (isIdTm v) e
+
+        stepIc : ∀ τ v (b : Bool) {x} →
+                 (if b then lastIn head τ else orElse (head v) (endsIn head v)) ≡ just x →
+                 (if b then lastIn head (τ ∘ σ)
+                  else orElse (head (v [ σ ]tm)) (endsIn head (v [ σ ]tm))) ≡ just (f x)
+        stepIc τ v true  e = lastIn-[] τ e
+        stepIc τ v false e = stepV v e
+
+        lastIn-[] : ∀ τ {x} → lastIn head τ ≡ just x → lastIn head (τ ∘ σ) ≡ just (f x)
+        lastIn-[] ⟨⟩       ()
+        lastIn-[] (τ ,ₛ u) e = stepV u e
 
         stepV : ∀ v {x} → orElse (head v) (endsIn head v) ≡ just x →
                 orElse (head (v [ σ ]tm)) (endsIn head (v [ σ ]tm)) ≡ just (f x)

@@ -76,7 +76,7 @@ module FullMarkStableGen (K B : Set)
     isIota-[] (bnd _ (suc _) _ _) ()
     isIota-[] (bnd _ zero _ (_ ,ₛ _)) ()
 
-    open CLw.Subterms.EndsIn σ lσ isIota (_[ σ ]tel) isIota-[] (λ _ _ _ → refl) using (endsIn-[])
+    open CLw.Subterms.EndsIn σ lσ isIota (_[ σ ]tel) isIota-[] (λ _ _ _ → refl) (λ _ → refl) using (endsIn-[])
 
     isPoint-[] : ∀ b s → T (isPoint b s) → T (isPoint (b4σ b) (s [ σ ]tm))
     isPoint-[] b@(b4 T₀ L A c ms) (coh Γ C (⟨⟩ ,ₛ a ,ₛ _ ,ₛ _ ,ₛ _ ,ₛ _)) p = ==Tm-[] a T₀ σ p

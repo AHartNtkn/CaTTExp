@@ -5,8 +5,8 @@
 -- a context Γ when Γ has no 3-variables (`noDim3?`), satisfies Key2
 -- with the computed key (`Key2Dec.key2?`), and t, u have equal strict
 -- top chains (`perm?`); the answer is RCProc.ThmA.thmA's 3-cell.
--- `rcA` runs it on the support of the query (Support.viaSupport), and
--- `rcST` is rcS followed by rcA. All checks are boolean with soundness
+-- `rcA` runs it on the support of the query (Support.viaSupport).
+-- `rcST` is rcS, then rcA, then thmP on the whole context. All checks are boolean with soundness
 -- proofs, so every answer is a typed 3-cell.
 ------------------------------------------------------------------------
 module CaTTExp.RCProc.RcThmA where
@@ -109,9 +109,9 @@ thmP {Γ} {A} {t} {u} dt du with shape2 A
 rcA : SupP.Proc closed
 rcA = SupP.viaSupport closed thmP
 
--- rcS, then Theorem A.
+-- rcS, then Theorem A on the support, then Theorem A on Γ itself.
 rcST : ∀ {Γ A t u} → Γ ⊢tm t ∶ A → Γ ⊢tm u ∶ A → Maybe (Ans Γ A t u)
-rcST dt du = orElse (rcS dt du) (rcA dt du)
+rcST dt du = orElse (rcS dt du) (orElse (rcA dt du) (thmP dt du))
 
 ------------------------------------------------------------------------
 -- When rcST answers, decided from the query alone (no derivations):
@@ -135,8 +135,12 @@ chkA Γ A t u = chkP Γ′ (A [ ρ ]ty) (t [ ρ ]tm) (u [ ρ ]tm)
 
 rcST-2 : ∀ {Γ A t u} (dt : Γ ⊢tm t ∶ A) (du : Γ ⊢tm u ∶ A) → T (chkA Γ A t u) → T (is-just (rcST dt du))
 rcST-2 dt du h =
-  orElse-r (rcS dt du) (rcA dt du)
-    (SupP.viaSupport-just closed thmP dt du (thmP-just (SupP.Support.dt′ closed dt du) (SupP.Support.du′ closed dt du) h))
+  orElse-r (rcS dt du) _ (orElse-l (rcA dt du) (thmP dt du)
+    (SupP.viaSupport-just closed thmP dt du (thmP-just (SupP.Support.dt′ closed dt du) (SupP.Support.du′ closed dt du) h)))
+
+-- Theorem A's checks on Γ itself.
+rcST-D : ∀ {Γ A t u} (dt : Γ ⊢tm t ∶ A) (du : Γ ⊢tm u ∶ A) → T (chkP Γ A t u) → T (is-just (rcST dt du))
+rcST-D dt du h = orElse-r (rcS dt du) _ (orElse-r (rcA dt du) (thmP dt du) (thmP-just dt du h))
 
 -- 1-dimensional queries between variables with equal paths (rcS's own
 -- branch, `RCProc.rcP-1`).

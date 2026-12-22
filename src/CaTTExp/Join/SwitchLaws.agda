@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- The law switches keep seed lists
--- (notes/design-decisions.md §1.7, ledger E12; joining-completion.md §8).
+-- (notes/design-decisions.md §1.7, ledger E12; notes/archive/joining-completion.md §8).
 --
 -- The side condition computes in V + S, where the switch set S ranges
 -- over the laws visible on pasting diagrams (design-decisions.md §1.7):

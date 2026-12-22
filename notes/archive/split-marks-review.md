@@ -1,5 +1,7 @@
 # Do the split marks belong in the kernel? (2026-12-14, ledger S48)
 
+> **Archived 2026-12-22.** Whether `lsplit` and `rsplit` belong in the kernel. Split marks are marks of uniform L and are not in the two-tier kernel.
+
 > **Current state (2026-12-16):** `lsplit` and `rsplit` are gone; the kernel has one split mark for the whole family V + Split, selected per object (option C of §7 here). Current statement: `spec/02-lax-core.md` §2.3, `spec/03-invertibility-markings.md`; decisions in `design-decisions.md` §11–12. The text below is the research record and may describe superseded designs.
 
 *Thread "Decide whether split marks belong in the kernel". Anthony asked (2026-12-14): if we took the high-level, big-picture description of the project as it stands, would it be obvious that `lsplit` and `rsplit` are included? This note answers by the standards (3: options with practical comparison, the evidence decides; 4: the most general version).*

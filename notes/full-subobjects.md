@@ -62,7 +62,7 @@ So suspension commutes with marked cotensors but not with full sub-objects. A pr
 ### 1.4 What this settles
 
 - The object of cocartesian maps with all lax cells, Map^{cc}_C(E, E′) (Gepner–Heine's Fun^{oplax,cocart}), specialises to Inv(Y) (C = D¹, E = id_{D¹}, E′ = Y × D¹ → D¹), so no kernel limit of a diagram built naturally from E′ alone, with C and E fixed, gives it. (Diagrams that also contain constant vertices are not covered by Theorem 1 as stated.) `universe-classifiers.md` §3.2 showed only that it is not *the* marked limit, Map^{cc,ps}.
-- The outbox prompt `outbox/full-subobjects-as-lax-limits.md` asked exactly Theorem 1 as its main conjecture. It was never sent, and it is withdrawn (moved to `retired/`). Its fallback questions are moot, and §2 answers its question 2 well enough for the design.
+- The outbox prompt `conjectures/retired/full-subobjects-as-lax-limits.md` asked exactly Theorem 1 as its main conjecture. It was never sent, and it is withdrawn (moved to `retired/`). Its fallback questions are moot, and §2 answers its question 2 well enough for the design.
 
 ## 2. The former FULL-inv (the write-up of (LIM-pt))
 

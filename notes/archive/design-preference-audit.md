@@ -1,5 +1,7 @@
 # Design audit against Anthony's stated preferences (2026-12-14)
 
+> **Archived 2026-12-22.** Audit of the 2026-12-14 spec against Anthony's stated preferences; its rows S38–S45 are done. The preferences themselves are in `stated-preferences.md`.
+
 *Thread "Audit design against Anthony's stated preferences" `cmsg_018pe2CvdFGDdsWgn8Tjn5gb1pw8GFnvjGUu1aN4oxWJkx`. Spec at main @ 64137c3. Ledger rows S38–S45.*
 
 The question: given every piece of feedback and aesthetic judgment Anthony has given, which parts of the current design would he likely object to? This note lists his stated preferences with their sources (§1), then each place the current spec or formalization conflicts with one of them, with evidence and a fix (§2), then the places that look like conflicts but are consistent (§3). The open-design map of the same day (`design-ambiguity-map.md`, thread "Map remaining design ambiguities") is not repeated here; where an item below overlaps one of its proposed threads T1–T7, the row says so.

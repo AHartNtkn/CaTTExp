@@ -1,5 +1,7 @@
 # Agda plan: "universally internal-trivial V-algebras are Gray-enriched"
 
+> **Archived 2026-12-22.** Agda plan for trivialized algebras of V (ledger E15, closed), about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
+
 Owner: thread "Machine-check the (PW) counterexample in Agda". Ledger: E15.
 Source: `conjectures/answered/free-model-invertibility-r4-2026-12-14.md`, Part A §1.
 

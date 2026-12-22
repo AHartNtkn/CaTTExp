@@ -1,6 +1,6 @@
 # Independent check: round-three response on invertibility cores
 
-Checked 2026-12-22 by thread "Check the DJ over L derivation". Files on main at c13294c9: `notes/conjectures/outbox/invertibility-cores-definability-r3-{analysis,invertibility,weights,detection,gluing}.md` and `-check.py`. Prompt: `notes/conjectures/outbox/invertibility-cores-definability-r3.md`.
+Checked 2026-12-22 by thread "Check the DJ over L derivation". Files on main at c13294c9: `notes/conjectures/outbox/invertibility-cores-definability-r3-{analysis,invertibility,weights,detection,gluing}.md` and `-check.py`. Prompt: `notes/conjectures/answered/invertibility-cores-definability-r3-prompt-2026-12-22.md`.
 
 **Verdict: PASS WITH FIXES, at argument level.** Every main claim holds as stated, and the response is honest about its scope. Question 1 is still open under both readings of item 7. The fixes are about stating inputs and readings, not about wrong mathematics.
 

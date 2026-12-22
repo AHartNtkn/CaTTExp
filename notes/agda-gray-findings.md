@@ -110,7 +110,7 @@ The list version grows by about 3.7× per step, i.e. exponentially. The symbolic
 
 ## Source-only joining completions (`src/CaTTExp/Join/`, E6)
 
-See `joining-completion.md`.
+See `archive/joining-completion.md`.
 - `Quiver`: in any acyclic quiver, paths with the same vertex and arrow memberships are equal.
 - `Completion`: r7's completion. It has the diamond property, so it is confluent with unique normal forms for any quiver. It also proves normalisation, the embedding of Path(Q), seed invariance, acyclicity from a rank, injective supports, and (5) as a universal property.
 - `Finite`: finiteness and the count (2), via a pigeonhole bound.

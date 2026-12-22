@@ -1,6 +1,6 @@
 # R222 beyond pure two-tier L: congruence under heads (ledger S66(c))
 
-*Thread "Extend R222 conservativity to the full kernel", 2026-12-16. Starting point: `reviews/r222-two-tier-2026-12-16.md` §3.3 (Lemma 3.3, opaque heads). Agda: `CaTTExp.Surface.HeadCongruence` (Agda 2.7.0.1, `--safe`, no postulates; independent honesty review in §5). Outbox prompt: `conjectures/outbox/semistrict-surface-heads.md`.*
+*Thread "Extend R222 conservativity to the full kernel", 2026-12-16. Starting point: `reviews/r222-two-tier-2026-12-16.md` §3.3 (Lemma 3.3, opaque heads). Agda: `CaTTExp.Surface.HeadCongruence` (Agda 2.7.0.1, `--safe`, no postulates; independent honesty review in §5). Outbox prompt: `conjectures/answered/semistrict-surface-heads-2026-12-22.md`.*
 
 ## 0. Summary
 
@@ -185,7 +185,7 @@ Both readings rest on the model structure on marked algebras used in `reviews/br
 
 **Conjecture 4.1 (sufficiency).** Let T be CaTT_G (variable form, with `inv` marks and DES) extended by heads, each of which has an invertible cylinder action: a term h̃ over Cyl(Γ_h) whose type is the cylinder from h[ι⁰] to h[ι¹], marked `inv`, and which is the identity cylinder up to invertible cells on degenerate cylinders. Then ≈_{A,U} (raw-parallel), closed under all formers, is conservative over T in every finite context and degree, given R222 for the head-free part.
 
-By Theorem 2.1 some hypothesis on heads is needed, and by Proposition 3.1 the level-wise version at ≈-related arguments is necessary. So Conjecture 4.1 is the natural sufficiency statement. It would give S66(c) once each former's cylinder action is constructed at all levels (§3.2 does level 1). The prompt `conjectures/outbox/semistrict-surface-heads.md` asks for Conjecture 4.1 in this generality, or for a counterexample with cylinder-functorial heads. Its fallback is the same statement with the identity condition strengthened to a full coherent functor structure on cylinders.
+By Theorem 2.1 some hypothesis on heads is needed, and by Proposition 3.1 the level-wise version at ≈-related arguments is necessary. So Conjecture 4.1 is the natural sufficiency statement. It would give S66(c) once each former's cylinder action is constructed at all levels (§3.2 does level 1). The prompt `conjectures/answered/semistrict-surface-heads-2026-12-22.md` asks for Conjecture 4.1 in this generality, or for a counterexample with cylinder-functorial heads. Its fallback is the same statement with the identity condition strengthened to a full coherent functor structure on cylinders.
 
 **Conjecture 4.1′ (restated 2026-12-22 after `conjectures/answered/semistrict-surface-heads-2026-12-22.md`).** As 4.1, with three changes. (C2′): h̃ composed with the reflexivity cylinder ρ_{Γ_h} (built from coherences: unitor comparisons f ; 1 → 1 ; f, and so on upwards) is joined to the reflexivity cylinder at h by an invertible cell. The literal all-identity tuple does not type. Binders: an action on changes of the **body**, not only on free parameters. Signature: closed under actions, so that the heads used in actions also have actions, which by the dimension-raising lemma forces unbounded dimensions. The kernel's formers are of this kind: BREP's Λ on transported cones is a body action (§3.2), and its comparisons exist at every level. Owner: thread "Settle what the surface may identify".
 

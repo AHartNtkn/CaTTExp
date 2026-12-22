@@ -1,5 +1,7 @@
 # `ord` closure under object formers in uniform L (S61, as mathematics about uniform L)
 
+> **Archived 2026-12-22.** `ord` under object formers, about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
+
 *Thread "Prove ord closure for Gray tensor and DESC", 2026-12-16. S61 was closed as moot for the kernel once the kernel switched to two-tier L (`two-tier-redecisions.md` §2). This note records what the thread found, as facts about uniform L (`uniform-l-alternative.md`). Nothing in the kernel waits on it. The work stopped at that point. Statuses are given per claim.*
 
 The setting: uniform L with chapters 7–9 and the contextual reading of `ord` (`object-marks.md` §9.2), in strict algebras of an admissible theory. Here Θ is the pasting context D² ∨₀ D², with α : f ⇒ f′ : x → y and β : g ⇒ g′ : y → z, and ι(α, β) is its elementary inner interchanger. [2] is ⟦D¹ ∨ D¹⟧.

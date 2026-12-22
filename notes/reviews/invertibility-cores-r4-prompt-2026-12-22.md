@@ -1,6 +1,6 @@
 # Second reading: round-four prompt on invertibility cores
 
-Checked 2026-12-22 by an independent reader, who is not the author. The file checked is `notes/conjectures/outbox/invertibility-cores-definability-r4.md` as it stands in the worktree. The sources are:
+Checked 2026-12-22 by an independent reader, who is not the author. The file checked is `notes/conjectures/answered/invertibility-cores-definability-r4-prompt-2026-12-22.md` as it stands in the worktree. The sources are:
 - `spec/09-ordinary-math.md` §9.2 (CF-L, DESC₀, DESC_{k+1}, DESC-univ, DESC-tr, LOC-fib) and §9.7;
 - `spec/kernel-summary.md` §7;
 - the answered round-three files `notes/conjectures/answered/invertibility-cores-definability-r3-*-2026-12-22.*`;

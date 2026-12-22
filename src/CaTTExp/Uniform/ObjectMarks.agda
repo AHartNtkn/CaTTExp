@@ -4,7 +4,7 @@
 --
 -- Before S36 an object mark (`grpd_k`, `iord`, `ord`, `split`; the two
 -- marks `lsplit`, `rsplit` were replaced by the one mark `split` on
--- 2026-12-14, notes/split-marks-review.md §7) could only be sent by a
+-- 2026-12-14, notes/archive/split-marks-review.md §7) could only be sent by a
 -- substitution to an object *variable* with the same mark, and constants carried none. Lemmas
 -- over `C : ⋆ ord` therefore did not apply to ℕ, ℤ, limits, ⟦Γ⟧ or
 -- ‖A‖_n. This module merges the h-levels of chapter 9 (`trunc n`, the

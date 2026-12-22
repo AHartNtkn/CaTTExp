@@ -1,5 +1,7 @@
 # Agda plan: the lax Gray tensor of strict ω-categories
 
+> **Archived 2026-12-22.** Agda plan for the Gray tensor of strict ω-categories (ledger E16, closed). Built in `src/CaTTExp/Strict/GrayTensor/`; its only consumer was the uniform-L item E15.
+
 Owner: thread "Formalize the Gray tensor of strict ω-categories" (GTEN). Ledger: E16.
 Consumer: thread "Machine-check the (PW) counterexample in Agda", E15 / `gray-enrichment-agda.md`: a
 V-free definition of "Gray-enriched" in every degree, to state that a V-algebra with its internal

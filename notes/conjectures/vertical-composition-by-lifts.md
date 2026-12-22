@@ -68,7 +68,7 @@ Hence vertical composition of lax (and oplax) transformations is well typed for 
   - in vertical chains (case 2).
 
   Every other coherence (associators, regroupings, naturality and functoriality coherences) takes only arguments with derivative lifts. A square produced at stage n is again a whiskering or a chain at stage n + 1, so the case analysis repeats.
-- **Contrast with the general naturality problem.** The general problem asks for naturality cells of every coherence along a cylinder: RC(n) in `naturality-arbitrary-depth.md` and `outbox/relative-coherence-all-dimensions.md`. The construction here avoids it. The cylinder direction is a disk extension, and P with a raised variable is again a pasting scheme, so case 1 is an ordinary coherence.
+- **Contrast with the general naturality problem.** The general problem asks for naturality cells of every coherence along a cylinder: RC(n) in `naturality-arbitrary-depth.md` and `conjectures/answered/relative-coherence-all-dimensions-2026-11-19.md`. The construction here avoids it. The cylinder direction is a disk extension, and P with a raised variable is again a pasting scheme, so case 1 is an ordinary coherence.
 
 ## Why it matters
 

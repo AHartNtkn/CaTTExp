@@ -1,6 +1,6 @@
 # The wide relation ≈ʷ_{A,U} over two-tier L: in-house attempt (ledger S66(b))
 
-*Thread "Verify R222's input responses", owner of S66(b) since 2026-12-16. External route: Q1 and the fallback of `conjectures/outbox/semistrict-surface-gray-kernel.md` (S65), which already ask for the wide form. Status: **answered 2026-12-22** (`conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`, A,U part: wide A,U conservative in every finite context and dimension for the variable rule, by separate per-cut operads with functorial gap subdivisions; verified at construction level, independent check requested). Owner since 2026-12-16: thread "Settle what the surface may identify". This note records where R222's method breaks and the precise statement a proof needs.*
+*Thread "Verify R222's input responses", owner of S66(b) since 2026-12-16. External route: Q1 and the fallback of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md` (S65), which already ask for the wide form. Status: **answered 2026-12-22** (`conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`, A,U part: wide A,U conservative in every finite context and dimension for the variable rule, by separate per-cut operads with functorial gap subdivisions; verified at construction level, independent check requested). Owner since 2026-12-16: thread "Settle what the surface may identify". This note records where R222's method breaks and the precise statement a proof needs.*
 
 ## 1. The question
 

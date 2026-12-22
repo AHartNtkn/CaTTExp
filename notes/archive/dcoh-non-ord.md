@@ -1,5 +1,7 @@
 # dcoh_S at non-`ord` targets: the exact criterion (ledger S60(a′))
 
+> **Archived 2026-12-22.** Lax functors into non-`ord` targets of uniform L. In the two-tier kernel every object is `ord`, and spec §9.8's support criterion is exact.
+
 **Moot under the two-tier kernel (2026-12-16).** The kernel is now two-tier L, where every object is `ord`, so every target is in the `ord` case and the support criterion of spec §9.8 is exact. This note is kept as a record of the uniform-L analysis; its prompt is retired (`conjectures/retired/uniform-inhabitation-loop-free-contexts.md`) and RC₂ is not pursued.
 
 *Thread "Close Lemma 9.0 and non-ord lax functor gaps", 2026-12-16. Continues `notes/reviews/ch9-uniform-L-2026-12-16.md` §3 (Propositions A–C, the necessary and the sufficient condition). Status per item below.*

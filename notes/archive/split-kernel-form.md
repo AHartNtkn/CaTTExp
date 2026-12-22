@@ -1,5 +1,7 @@
 # The kernel-facing form of the split marks (2026-12-16, ledger S63)
 
+> **Archived 2026-12-22.** The kernel form of the `split` mark. Split marks are marks of uniform L and are not in the two-tier kernel.
+
 *Thread "Revisit trust policy, split_F and the universe cost". Prompted by point 4 of the external review Anthony forwarded on 2026-12-16 ("generalizing `lsplit`/`rsplit` into a parametric kernel mark `split_F` … feels like formal generalization mistaken for conceptual simplicity"). Revisits ledger S55 (`no-go-reexamined.md` §3, §4.4), which put the parametric mark `split_F` into spec §2.3 on 2026-12-15. Background: S48 (`split-marks-review.md`, `design-decisions.md` §11–12).*
 
 ## 0. Result

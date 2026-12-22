@@ -1,8 +1,8 @@
 ------------------------------------------------------------------------
 -- `ord` closure under the Gray tensor fails in every model with one
--- directed inner interchanger (notes/uniform-l-ord-closure.md §2;
+-- directed inner interchanger (notes/archive/uniform-l-ord-closure.md §2;
 -- ledger S61, closed as moot for the two-tier kernel; this is
--- mathematics about uniform L, notes/uniform-l-alternative.md).
+-- mathematics about uniform L, notes/archive/uniform-l-alternative.md).
 --
 -- Statement checked here, in two parts.
 --

@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- The unary family (SigP.varOp) in the Gray reading, in every degree,
--- at every cut, including cut 0 (S50 (b); notes/uniform-checker.md
+-- at every cut, including cut 0 (S50 (b); notes/archive/uniform-checker.md
 -- §1.10). This file: the shared lemmas and the left family; the right
 -- family is GrayUnaryAllR. Supersedes GrayUnary (positive cuts only).
 --

@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- One split mark: `(C : ⋆)^split` (2026-12-14; ledger S48(a);
--- notes/split-marks-review.md §7; spec §2.3, §3.6).
+-- notes/archive/split-marks-review.md §7; spec §2.3, §3.6).
 --
 -- The two marks `lsplit`, `rsplit` were removed (S48). The verified
 -- answer inner-split-family (2026-12-14) shows that V + Split, Split

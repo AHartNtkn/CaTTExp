@@ -1,6 +1,6 @@
 # Review: the partial gray-kernel-r2 response (S65)
 
-*Thread "Verify the repaired inner interchange proof", 2026-12-22. Reviewed: commit 434392b1, that is `conjectures/outbox/semistrict-surface-gray-kernel-r2-analysis.md` ("analysis"), `-wide.md` ("wide note") and `-check.py`. Since filed as `conjectures/answered/semistrict-surface-gray-kernel-r2-2026-12-22.md`. Compared with `raw-inner-interchange-gray.md` and its two reviews ("our proof"). Owner of the response: thread SID. Scripts: `tools/researcher-checks/gray-kernel-r2-2026-12-22/`.*
+*Thread "Verify the repaired inner interchange proof", 2026-12-22. Reviewed: commit 434392b1, that is `conjectures/answered/semistrict-surface-gray-kernel-r2-2026-12-22.md` ("analysis"), `-wide.md` ("wide note") and `-check.py`. Since filed as `conjectures/answered/semistrict-surface-gray-kernel-r2-2026-12-22.md`. Compared with `raw-inner-interchange-gray.md` and its two reviews ("our proof"). Owner of the response: thread SID. Scripts: `tools/researcher-checks/gray-kernel-r2-2026-12-22/`.*
 
 ## Verdict
 
@@ -90,6 +90,6 @@ So no word over Δ, kernel-typed or typed by conversion, has a route as its kern
 
 | Item | Owner |
 |---|---|
-| Q1(b): all-cuts exchange, three or more cuts, no triple a < b < c = b + 1 | SID (S65), prompt `conjectures/outbox/semistrict-surface-gray-kernel-r3.md`. *Closed as not needed 2026-12-22, prompt withdrawn unsent (`../conjectures/retired/semistrict-surface-gray-kernel-r3.md`): the project uses the immediate reading.* |
+| Q1(b): all-cuts exchange, three or more cuts, no triple a < b < c = b + 1 | SID (S65), prompt `conjectures/retired/semistrict-surface-gray-kernel-r3.md`. *Closed as not needed 2026-12-22, prompt withdrawn unsent (`../conjectures/retired/semistrict-surface-gray-kernel-r3.md`): the project uses the immediate reading.* |
 | Add the repaired case to wide §3 and the bound for wide S to analysis §6, in the filed answer | SID (proposed) |
 | New: is **wide** A, U with distribution f ▷ (a ; b) = (f ▷ a) ; (f ▷ b) at cut 0 conservative? §1 settles only its raw-parallel form | SID (proposed) |

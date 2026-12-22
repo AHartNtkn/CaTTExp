@@ -1,6 +1,6 @@
 # Independent check of `closed-structure.md` F.5, Prop. F1 (2026-11-18)
 
-*The proposition reviewed is Prop. F1 in `closed-structure.md` F.5, which is on branch `claude/project-thread-h659a3` (PR #61) and owned by the CLOSED thread. It claims that in the free strict Gray monoid with lax interchangers, there is a 2-cell t ⇒ u iff inv(u) ⊆ inv(t), and that it is unique. This is the monoidal core of Question 1 of `conjectures/outbox/gray-pasting-types.md`, which has been sent to a researcher. Compare any researcher answer to that question against this review.*
+*The proposition reviewed is Prop. F1 in `closed-structure.md` F.5, which is on branch `claude/project-thread-h659a3` (PR #61) and owned by the CLOSED thread. It claims that in the free strict Gray monoid with lax interchangers, there is a 2-cell t ⇒ u iff inv(u) ⊆ inv(t), and that it is unique. This is the monoidal core of Question 1 of `conjectures/answered/gray-pasting-types-2026-11-18.md`, which has been sent to a researcher. Compare any researcher answer to that question against this review.*
 
 ## Verdict
 
@@ -15,7 +15,7 @@ Take generators `f, g : A → A`, and these 1-cells:
 
 **Fix.** Require t and u to have the same image in the free *strict* monoidal category, that is, the same planar progressive string diagram (Joyal–Street). Then the events are the nodes of that diagram, and repeated generators cause no trouble. The interchangers preserve the diagram, so "same diagram" is also necessary for any 2-cell to exist.
 
-The same flaw is in the sent prompt `outbox/gray-pasting-types.md`, Question 1 ("same source, target and generators"). A researcher will probably answer it with this counterexample. The intended statement is the one with the same diagram.
+The same flaw is in the sent prompt `conjectures/answered/gray-pasting-types-2026-11-18.md`, Question 1 ("same source, target and generators"). A researcher will probably answer it with this counterexample. The intended statement is the one with the same diagram.
 
 ## C2. Restatement of the conclusion
 

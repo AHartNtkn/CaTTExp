@@ -474,3 +474,31 @@ Only invertible cells need lifting, so directedness does not obstruct this. **[s
 Each needs checking against its universal property *in the glued model*. In Shulman's homotopy canonicity this step is routine for Π, Σ and Id, and the new cases here are INIT over a base and DESC.
 
 **Summary of C5⁺'s status.** It reduces to §23.1's proviso (L's single-hom heads are t's image), lexness of 𝓛N up to equivalence (sketched above), and the former-by-former glued clauses. All are [sketch]. The outbox prompt stays as drafted, pending its check, as a backstop under standard 12.
+
+## 24. Fold-in: check of §§22–23 (`reviews/kernel-soundness-desc-gluing-2026-12-22.md`, 2026-12-22)
+
+**§22 (DESC transfer): results hold, and the proofs are replaced by the review's §1.** Its key facts are from ORW. Completion units A → QA are ∞-surjective (Prop. 5.29). An ∞-surjective map between complete objects is an equivalence (Lemma 5.28). ∞-surjective maps are stable under every base change and under passing to homs. This gives **principle (P)**: an ∞-surjective f : A → B with B complete is the unit, B ≃ QA.
+- *Q0:* A × B → QA × QB is a composite of base changes of units, so (P) applies.
+- *Q1:* the object step of §22's sketch had a gap, because the inverse data live only in E. Replaced by the following: E → QE is fibrewise a base change of the unit, so it is an equivalence on fibres, and on homs it is a unit again by (P). Induction on n finishes.
+- *DESC-univ:* E ×_S S′ → E is a base change of the unit S′ → S = QS′, so E ≃ Q(E ×_S S′) ≃ colim_D(E ×_S γ(x)) by universality in C. Exponentiability is not used.
+- *DESC₀:* passes. The lax form also needs ⊗ to descend to D, which is Campion's Gray tensor on the coinductive version, already assumed by Theorem K.
+- Q inverts the maps that are ∞-surjective *up to coinductive isomorphism* (Cor. 5.31, Rem. 5.32).
+**Row 12: argument level (sketch), checked.**
+
+**§23.1: N X is free, with corrections.** The CaTT structure on a hom comes from *suspension*, not from t (`Gray/SingleHom`, `single-hom-conservativity.md`). Hom-coherences are the heads **in the image of Σ**. "Context a suspension" is too wide: the unary composite and the unitor over D¹ are not suspensions. The bijection proviso is false and not needed, since freeness needs only that Σ is injective on heads. In the gluing route below §23.1 is in fact not needed, but its L-model form is kept for strictness: **𝓕 is free as an L-model** on its cells whose head is not an L-coherence, so it is computad-cofibrant.
+
+**§23: the stall was not real.** Unit-condition r5 (verified) gives Mod(CaTT)[W⁻¹] ≃ ∞Cat^coind and Mod(𝕋_L)[W_L⁻¹] ≃ 𝒪, with model structures in which every object is fibrant. So the derived unit is an equivalence at every model. (E11's (S1) text was stale and is corrected in this PR.) **The real gap is that 𝓛N is not defined on maps**, because post-composition is not a strict CaTT map. **Repair, adopted:** let 𝓕̂ be the oriented category that the L-model 𝓕 presents, and glue along **G := 𝓕̂(⊤, –)**. It is representable, so it preserves limits, and no lexness of 𝓛 is needed. Equivalences between closed cells in 𝓕̂ are derivable invertible cells, by the derived unit. §23.2's context-gluing is withdrawn: the cells of NΓ and the action of context maps on them are not strictly defined.
+
+**Glued formers (review §3 table):**
+- ⟦Θ⟧, limits, colimits, FULL, SUB and INIT hold. INIT holds given the ⊗ row.
+- DESC is componentwise and needs only that G preserves pullbacks (sketch, to write out).
+- BREP-β is Theorem R over Gl (sketch).
+- **⊗, \, / and multimaps are open:** 𝓕̂ as a monoidal oriented category and G as lax monoidal. Theorem S40(a)′ part 3 does this for chapter 8 alone.
+
+**Strictness (open).** The syntax must be interpreted in Gl with strict substitution, over the tautological interpretation of 𝓕. Route: 𝓕 is computad-cofibrant as an L-model, so the actual unit 𝓕 → S_L(Y) is a strict map in W_L, with Y presenting 𝓕̂. Present Gl → 𝓕̂ by a fibration over Y and choose Theorem K's fillers over those already chosen for the base, as §21 item 3 does for faces of cubes. The formers' structure on S_L(Y) must be chosen as the image of the syntactic one.
+
+**C5⁺ restated** (spec §8.5, this PR): **F(Θ) → N⟦Θ⟧ is an ω-weak equivalence.** The old wording is ill-typed for higher cells whose ends are not of the form t[η].
+
+**Status of C5⁺: open, reduced to three things:** the ⊗ row, strictness of the glued interpretation, and writing out DESC and BREP-β over Gl. **Owned here.** The outbox prompt was rewritten by the checker and is **ready to send**: `notes/conjectures/outbox/homotopy-canonicity-free-objects.md`. It calls Theorem K a sketch, which is still accurate.
+
+§§23 and 23.2 above are superseded where they conflict with this section.

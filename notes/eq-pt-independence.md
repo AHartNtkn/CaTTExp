@@ -2,6 +2,8 @@
 
 *2026-12-22, ledger S90. "Prove the whole kernel sound", at the coordinator's request. In-house, by hand, argument level, unchecked. It complements `eq-pt-derivability.md` (Theorem 1: (EQ-pt) adds exactly (CF-1) for v) and the r6 density line (`conjectures/outbox/invertibility-cores-exactness-r6*.md`, where (D)_W is defined).*
 
+> **Checked 2026-12-22** (`reviews/eq-pt-independence-check-2026-12-22.md`): correct with fixes N1–N3, not yet applied here. §1 is about closed terms. In §4 only one direction holds in general: a failure of (EQ-pt) is a failure of (D). The list of remaining cases in §2 shrinks, and it has one common reason.
+
 Write K⁻ for the target kernel K_A without (EQ-pt). (EQ-pt) reads: v : J → W, with (i) the first premise, [I, J] → (J × J) ×_{W × W} [I, W] invertible (lax cotensor), and (ii) Γ, w : ⊤ → W ⊢ (j, e), j : ⊤ → J, e : v j ≅ w invertible; conclude v `inv`.
 
 ## 0. Outcome

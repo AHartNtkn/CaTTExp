@@ -10,9 +10,10 @@ Import ListNotations.
      P ⊢ a : B,   P, b : B, c : a → b inv ⊢ A,   P ⊢ d : A[a, 1_a]
      ⟹  ind(A; d) : A over P, b, c,      comp(A; d) : ind(A; d)[a, 1_a] → d, inv.
 
-   The rule for a telescope of several entries follows from this one
-   (notes/cylinder-induction.md §1.1, an argument on paper that is not checked
-   here). B may be ⋆ or a type of cells of any dimension.
+   For telescopes without entries marked by a user scheme, the rule for several
+   entries follows from this one (notes/cylinder-induction.md §1.1, an argument
+   on paper that is not checked here). At entries marked by a user scheme it does
+   not: they need a comparison of evidence, and c as a cylinder over 1. B may be ⋆ or a type of cells of any dimension.
 
    The index, over parameters P with marks ns, is
      d_ctx P ns (d_ctx Pb mb (d_tm a (d_ty A (d_tm d d_nil))))

@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- Split marks: the two crossing laws as object marks in the context
--- (ledger S31; notes/design-decisions.md §1.8; spec §2.3, §3.6).
+-- (ledger S31; notes/archive/design-decisions.md §1.8; spec §2.3, §3.6).
 --
 -- SUPERSEDED 2026-12-14 (notes/archive/split-marks-review.md, ledger S48): the
 -- two marks lsplit, rsplit were replaced by one mark `split` (both laws,

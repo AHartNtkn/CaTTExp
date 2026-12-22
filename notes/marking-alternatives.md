@@ -179,7 +179,7 @@ Each subsection gives the description, then what is derivable, decidability, fit
 - **Separate kernels for lax and pseudo** (spec §0.4): rejected by principle 0.4.
 - **Two kinds of 2-cell** (R10): subsumed, and §4.5 shows it is what "modes for cells" would be.
 - **Full ICaTT with β/η**: excluded by standard 5.
-- **Inverse data as declared hypotheses** (`design-decisions.md` §1.4(c) style: declare y, l, r as variables instead of marking x). No kernel change. It is weaker than (a1): in Γ₂ the naturality cell at x stays non-invertible, because propagation rules read marks and not hypotheses.
+- **Inverse data as declared hypotheses** (`archive/design-decisions.md` §1.4(c) style: declare y, l, r as variables instead of marking x). No kernel change. It is weaker than (a1): in Γ₂ the naturality cell at x stays non-invertible, because propagation rules read marks and not hypotheses.
 
 ## 5. Worked examples across the options
 

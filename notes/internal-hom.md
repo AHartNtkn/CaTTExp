@@ -351,7 +351,7 @@ The same classification is proved independently, together with the consequences 
 
 ### 5.7 Alternative: closed structure by contractible types (Mimram's CCCaTT)
 
-Source: Mimram, *An unbiased simply typed combinatory logic* (CSL 2026; [PDF](http://www.lix.polytechnique.fr/Labo/Samuel.Mimram/docs/mimram_cccatt.pdf), [Agda](https://github.com/smimram/agda-ccatt/)). **Re-checked against the PDF and the tool source on 2026-11-18** (`closed-structure.md` Part C). The summary below is confirmed. Corrections:
+Source: Mimram, *An unbiased simply typed combinatory logic* (CSL 2026; [PDF](http://www.lix.polytechnique.fr/Labo/Samuel.Mimram/docs/mimram_cccatt.pdf), [Agda](https://github.com/smimram/agda-ccatt/)). **Re-checked against the PDF and the tool source on 2026-11-18** (`archive/closed-structure.md` Part C). The summary below is confirmed. Corrections:
 - the implicational system is CCaTT₁;
 - terms carry both type and term substitutions;
 - transitivity of equality is an explicit rule;

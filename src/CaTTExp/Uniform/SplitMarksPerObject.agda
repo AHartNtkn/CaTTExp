@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- Split marks imposed per object (ledger E15(d); notes/design-decisions.md
+-- Split marks imposed per object (ledger E15(d); notes/archive/design-decisions.md
 -- §1.9; spec §2.3).
 --
 -- CaTTExp.Uniform.SplitMarks computes a head's law set as the meet S(Γ)

@@ -88,7 +88,12 @@ End Unfold.
 (* The one obligation of the other formers: a rule computed from unfolded data is
    the unfolded rule. It says that no rule looks for a definition in its index. *)
 Definition plain (defs : definitions) := forall k ix r, base k ix = Some r -> defs k = None.
-Definition natural := forall defs k ix r, plain defs -> base k ix = Some r ->
+(* Bodies mention only their arity's variables; every registered table has
+   this (body_scope below). Rules that test which variables their index uses
+   need it. *)
+Definition scoped_bodies (defs : definitions) :=
+  forall k d, defs k = Some d -> scoped_tm (len (def_arity d)) (def_body d).
+Definition natural := forall defs k ix r, plain defs -> scoped_bodies defs -> base k ix = Some r ->
   base k (unfold_data defs ix) = Some (unfold_rule defs r).
 
 Record entry_ok (defs : definitions) (d : definition) : Type := {
@@ -174,7 +179,7 @@ Lemma unfold_head k ix r : defs k = None -> head full k ix = Some r ->
 Proof.
   intros other found. pose proof (head_scope full k ix r found) as [bound [closed scope]].
   apply head_rule in found. unfold rule_with in found. rewrite other in found.
-  unfold head. rewrite (naturality defs k ix r separate found).
+  unfold head. rewrite (naturality defs k ix r separate body_scope found).
   assert (ok : rule_scoped (unfold_rule defs r) = true).
   { unfold rule_scoped, unfold_rule. cbn [parameters arity result].
     rewrite !andb_true_iff, Nat.leb_le, ctx_scope_test, (proj1 (scope_test _)), unfold_len.

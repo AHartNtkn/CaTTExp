@@ -2,6 +2,8 @@
 
 *Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11. Subject: `conjectures/answered/semistrict-surface-heads-r4-2026-12-22.md`; spec §9.3. Argument level. An independent check of §2 is requested.*
 
+> **Correction (2026-12-22).** Theorem 2.2 is false as stated: it asks too little of bases that depend on earlier sorts, and tests only `inv` marks (`init-base-rule-check-2026-12-22.md`). §4's claim that (PW) is unchanged is right for fixed bases only. The rule and the theorem are replaced by `signatures-by-construction-2026-12-22.md`.
+
 ## 0. Verdict
 
 | Question | Result |

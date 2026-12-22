@@ -293,7 +293,7 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 - Both have a premise judged in an extended context: generic points for (EQ-pt), and Γ, X, Y, a, b generic for (MIX-intro).
 - *Data:* the premise as a binder body, that is, its values over all shapes. This is the same as for any binder (§5, "Definition").
 - *Solutions:* the conclusion's evidence. This hands the eqpt head a chosen value.
-- *(S-contr):* the conclusion is a mark, and marks are properties, so the evidence space is contractible when it is non-empty. The premise makes it non-empty, by the rule's soundness (`reviews/eq-pt-check-2026-12-22.md` §1, with F1–F4; for (MIX-intro), spec §8.1, relative to its owed citation).
+- *(S-contr):* the conclusion is a mark, and marks are properties, so the evidence space is contractible when it is non-empty. The premise makes it non-empty, by the rule's soundness (`reviews/eq-pt-check-2026-12-22.md` §1, with F1–F4; for (MIX-intro), spec §8.1).
 - *(GLB)* inside (MIX-intro) is a property, as in row 49.
 - *Why the premise must be at every shape.* (E) and (I) need the evidence at J to restrict to the evidence at the faces. That holds because the premise's values form a presheaf over all shapes.
 

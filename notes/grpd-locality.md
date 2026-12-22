@@ -219,7 +219,7 @@ This is the argument of ordinary-math.md Proposition 6.6(ii) (maximality of L-×
 *Fixes from the independent check (2026-12-15):*
 - The factoring is exact: α : Dᵏ → 𝒦(Y, C) factors through σ_k, and transposition gives α′ ∘ (Y ⊗ σ_k).
 - The general q_{j,k} is avoided. 𝒦(Y ⊗ D¹, C) ≃ 𝒦(D¹, 𝒦(Y, C)), so the j = 1 case (q_{1,k}, Proposition 6.6) applied to the target 𝒦(Y, C) lifts the premise from level k to level k + 1, and induction on j finishes.
-- Citations still owed: completeness of both Campion models (invertible ⟺ factors through σ_k), and that Campion's Dʲ ⊗ Dᵏ is the strict Steiner Gray tensor of globes.
+- Citations: completeness of both Campion models (invertible ⟺ factors through σ_k) is supplied (`marks-soundness.md` §2, F1 and F1⁻), and so is the fact that Campion's Dʲ ⊗ Dᵏ is the strict Steiner Gray tensor of globes.
 
 **Q2 (soundness of (TRUNC-intro)).** Let C ∈ Cat_n, from the first premise. For Y and a fixed boundary ∂, let P(Y; ∂) be the space of level-(n+1) cells of 𝒦(Y, C) with boundary ∂. It is a space because every cell above level n is invertible. C is `trunc n` iff every P(Y; ∂) is (−1)-truncated, because higher parallel pairs are homotopies in these spaces. The second premise says exactly that any two points of P(Y; ∂) are joined, so π₀ has at most one element.
 - *(i) Reduction.* 𝒦(Y, C) ∈ Cat_{n+1} whenever C is, because Y ⊗ σ_m is a τ_{n+1}-equivalence for m ≥ n + 2 (Campion Thm 3.14). By completeness, an invertible (n+2)-cell u → v relative to ∂ is a path in the fibre P(Y; ∂). So higher parallel pairs are iterated paths in P, and `trunc n` (given C ∈ Cat_n) holds iff every P(Y; ∂) is (−1)-truncated.

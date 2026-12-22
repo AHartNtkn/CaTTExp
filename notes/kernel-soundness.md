@@ -46,7 +46,7 @@ Against `kernel-summary.md`. "Owner" is the ledger thread that owns the row's op
 | 19 | Several sorts, sorts over bases (row 8/11 extension) | initial models in a presentable category of carriers | verified INIT answer (any presentable carriers) | this thread |
 | 20 | List apices and multimap entries (E1, E2) | ⊗ of a list | `chapter8-brep.md` §§3.4, 3.6 | S40 |
 | 21 | h-level clauses T-unit, T-lim, T-hom, T-hom⁻, O-colim, O-init-g | closure of Cat_{k−1} | spec §9.1 Semantics; `marks-soundness.md` §4.3 **[cited/paper]** | — |
-| 22 | (MIX-intro) | the mixed comparison | `marks-soundness.md` §4.6; coinductive half cited | "Get the groupoid core by comprehension" |
+| 22 | (MIX-intro) | the mixed comparison | `marks-soundness.md` §4.6; both halves of the citation supplied (§2 there, F1 and F1⁻) | "Get the groupoid core by comprehension" |
 | 23 | (LOC-fib), spec §9.2 (added 2026-12-22, PR 1446) | fibrewise localisation of a cocartesian fibration at a vertical transport-stable 1-cell marking: q_L : Loc_w(G) → C in Fib(C), with the unit a map of Fib(C), and base change along **every** a : X → C commuting with localisation (comparison inv) | **[argument, two checked proofs]**: Theorem LOC (`universe-classifiers-higher.md` §13, via straightening) and the answered Θ-space proof (without straightening). The base-change line along all maps is the strongest clause: in Theorem K it is the cited statement; the coinductive transfer (§22, (P)) applies because localisation is a colimit and base change along any map in 𝒱 preserves the units' ∞-surjectivity | "Extend classifiers and fibration colimits" (rule); this thread (Theorem K, C5⁺) |
 
 **Differences from the old table (`limits-free-soundness.md` §3.3):**
@@ -1575,7 +1575,7 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 - *(opq-mark):* neutral in the syntax. The C5⁺ corollary is stated for unfolded terms, and a model interprets o as its body. No cell joins o[σ] to its body.
 - *Computed* (evidence at a ∀-clause is defined as the recipe's natural section, `mark-schemes.md` Theorem 9.5′ item 9):
   - (S-coh′) and coherence cases: nat is a coherence comparison.
-  - Closure and entailment certificates: nat is the certificate's recipe applied to d (Theorem 9.5′ item 6′).
+  - Closure and entailment certificates: these conclude only schemes without ∀-parameters (`mark-schemes.md` §9.2), so they have no ∀-instance of their own. Where a recipe uses a ∀-instance, its nat is the natural section of Theorem 9.5′ item 6′ (by finality over the core of the template's generic context, S2 of PR 2409), as in §46.4.
   - conj(c; e_c, e): the pasting described in the table row.
   - (DES) forms inv(…), dinv, dλ and dρ: inverse data, unique up to contractible choice.
   - Trunc fillers fill_C and ctr: unique up to contractible choice.
@@ -1714,7 +1714,7 @@ The rewriting form of (SLOT-coh) is not in the kernel. It is an optional extensi
 - (G-b) Parts I and II of A: E_D presents the marked core in C, and C has the factorisation (L, R). Checked (§38.4, PR 1579).
 - (G-c) The strictification of §34.3 and Lemma C (§38.6), with strictness on end faces only. Checked: PR 1595 is an independent reading of the external answer's steps.
 - (G-d) FULL's ms is a property: Inv, Ps, an object mark, or a user scheme with a property certificate, read by (PROP) (spec §3.9). This is how the spec restricts FULL. The certificate replaces S35's semantic criterion (row 54).
-- (G-e) The cell match for DESC: the kernel's componentwise k-cells of Fib(S) and Desc^μ(Γ; γ) are the cells for which the cited descent theorems hold. Rows 19 and 37 and row 6 at R_μ use it, and it was not listed before 2026-12-22. It is now proved in `desc-cell-match.md` (argument level, unchecked), relative to the vertical cotensor lemma of the lax-straightening answer, whose induction above degree one is followed but not independently proved.
+- (G-e) The cell match for DESC: the kernel's componentwise k-cells of Fib(S) and Desc^μ(Γ; γ) are the cells for which the cited descent theorems hold. Rows 19 and 37 and row 6 at R_μ use it, and it was not listed before 2026-12-22. It is now proved in `desc-cell-match.md` (argument level, checked: `reviews/desc-cell-match-check-2026-12-22.md`), relative to the cited descent theorems. The vertical cotensor lemma that it uses is checked in every degree in the same review.
 
 
 ### 40.2 Arguments for rows whose current form had no cover [in-house, 2026-12-22, argument level; independently checked, correct with fixes, applied: `reviews/kernel-soundness-40-check-2026-12-22.md`]
@@ -2262,6 +2262,9 @@ The defect, found while encoding DESC in Rocq: Fib(X) was an infinite context, b
 
 **Open.** An independent check, by "Review the Rocq port". Also: whether (S-∀-nat) is needed for `cc` and `dist`, which have ∀-clauses over generic `dist` cells. They are properties, so nat is trivial there.
 
+
+**The parameter condition S1 at `cocart`** (PR 2409). (CF-wh) is dist-pres, a ∀-clause whose parameter is marked dist, and dist is read from the same declaration's evidence. That is a name of the declaration in a parameter context, which S1 forbids in general. It is fine here because dist uses only ε^♮, which comes from the ∃-clauses: form the towers without (CF-wh), define dist from ε^♮, and then impose (CF-wh) as a property of those towers. So `cocart` and `cart` are a two-stage declaration, each stage satisfying S1.
+
 ## 46. Tower-sourced `inv` in C: a counterexample to (S-conj), the rules it reaches, and the gluing case for (CYL-ind) [in-house, 2026-12-22, argument level, unchecked]
 
 Asked by the recheck of (CYL-ind) (`reviews/cyl-ind-recheck-2026-12-22.md` §3) and by the coordinator. Ledger E30.
@@ -2586,7 +2589,7 @@ This replaces §1's table and §17's hypotheses as the statement of record. The 
 **Assumptions** (each is a ledger item with an owner; none is a known unsoundness):
 - **A1, the cell match** (G6): DESC_{k+1}, (DESC-cc) and (LIFT-inv) at DESC use that the kernel's componentwise k-cells of Fib(S) and Desc^μ are the higher cells of the cited mapping objects. *Now argued* in `desc-cell-match.md` (PR 2389; §40.1 (G-e)), unread. It rests on the vertical cotensor lemma of the lax-straightening answer (round 1, Response 2), whose induction above degree one is followed but not checked. At a partial μ the kernel's cells of Fib(S) are cc cells by definition, so Part 1 there needs no match.
 - **A2, (E_FULL) in C and in 𝒱^J** (G4): `kernel-coverage.md` §5 proves it, unread.
-- **A3, Theorem 9.5′ items 3′ and 6′** (G8): (S-∀) at computed evidence and certificates in the natural reading. Unread.
+- **A3, the parameter condition S1** (G8): Theorem 9.5′ items 3′ and 6′ are read and right (`reviews/mark-schemes-9-5-prime-items-3-6-check-2026-12-22.md`, PR 2409) once no scheme marks its own ∀-parameters, which spec §3.9 now requires (with `cocart` as a two-stage declaration, §45). So A3 is that syntactic condition, checked by the kernel, not an unread proof.
 - **A4, the k-core inputs** (G10): `k-core-inputs.md` and the K1–K3 repairs of `k-core-theorem.md`, on which T_k, (O-colim) over an object, and (O-init-g) rest.
 - **A5, Theorem R in its relative form in Gl** (§47.1), resting on Gr_n and P10a/P10b (rev. 4, second-read in PR 2355) and on A2 for FULL.
 

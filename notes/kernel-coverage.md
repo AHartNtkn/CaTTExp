@@ -87,7 +87,7 @@
 |---|---|---|---|---|---|
 | (CF-1), (CF-hom), (CF-wh) | S-row 13; `dj-over-l.md` | P1, as evidence towers | row 35 | yes: PR 1646, `rv/kernel-soundness-40-check` §3 | none |
 | (DESC₀) | `ks` §2, S-row 12; `desc-by-construction.md` | P9 | rows 19, 36, 37 | yes: PRs 1583, 1646, `desc-by-construction` check | none |
-| (DESC_{k+1}), (DESC-cc), and (LIFT-inv) at DESC | as above, with `desc-cell-match.md` | P9 | row 37 | part: `desc-cell-match.md` no | G6 |
+| (DESC_{k+1}), (DESC-cc), and (LIFT-inv) at DESC | as above, with `desc-cell-match.md` | P9 | row 37 | part: `desc-cell-match.md` yes (`rv/desc-cell-match-check`: correct with precisions D1–D4; vertical cotensor lemma above degree one checked, V1–V4) | G6 (closed) |
 | (DESC-univ) | S-row 12 | P9 | row 37 | yes | none |
 | (DESC-tr) | derived: `truncation-descent-derivation.md` | derived | row 38, not independent | yes: `rv/truncation-descent-derivation-check` | G7 |
 | (LOC-fib) | S-row 23, two proofs | `TR` §4.10 | row 39 | yes: PR 1583, `theorem-loc` review | none |
@@ -105,11 +105,11 @@ Chapter 5 has no rules of its own. Its algorithms produce derivations.
 
 ## 2. Gaps
 
-*Taken 2026-12-22 by "Prove the whole kernel sound":* G5 → `kernel-soundness.md` §51 (Theorem K for the kernel on main, with assumptions A1–A5); G3 gluing side → §52; G2 → row 54 for (PROP), rows 6, 14, 33 updated; G1 → §46.3 step 2, `mark-schemes.md` item 8, `theorem-r-proof.md` P10a; §3's rows deleted or reduced; §4's withdrawn citation in §40.1 fixed. G11: read in `reviews/g11-small-steps-reading-2026-12-22.md` (items 1, 3–5 hold; §13 rewritten, its reading owed; (T-graph)/(T-loc) already had a reading).
+*Taken 2026-12-22 by "Prove the whole kernel sound":* G5 → `kernel-soundness.md` §51 (Theorem K for the kernel on main, with assumptions A1–A5); G3 gluing side → §52; G2 → row 54 for (PROP), rows 6, 14, 33 updated; G1 → §46.3 step 2, `mark-schemes.md` item 8, `theorem-r-proof.md` P10a; §3's rows deleted or reduced; §4's withdrawn citation in §40.1 fixed. G8: closed by PR 2409 with S1–S3 applied (spec §3.9 parameter condition, kernel sheet, `mark-schemes.md` §9.5 setting and item 6′, `ks` §§39.4, 45, 51). G11: read in `reviews/g11-small-steps-reading-2026-12-22.md` (items 1, 3–5 hold; §13 rewritten, its reading owed; (T-graph)/(T-loc) already had a reading).
 
 No gap below is a known unsoundness. Ordered by weight.
 
-- **G6. The cell match was an unlisted assumption: now proved, unread.** (DESC_{k+1}), (DESC-cc) and (LIFT-inv) at DESC assumed that the kernel's componentwise k-cells of Fib(S) and Desc^μ are the cells of the cited theorems, and `ks` §40.1 did not list this. It is listed there now as (G-e). `desc-cell-match.md` proves what the rules need. It rests on the vertical cotensor lemma of the lax-straightening answer, whose induction above degree one nobody has checked independently. *Owner: this thread; needs a reader.*
+- **G6. [Closed 2026-12-22: `desc-cell-match.md`, read in `rv/desc-cell-match-check`, precisions applied.]** The cell match was an unlisted assumption. (DESC_{k+1}), (DESC-cc) and (LIFT-inv) at DESC assumed that the kernel's componentwise k-cells of Fib(S) and Desc^μ are the cells of the cited theorems, and `ks` §40.1 did not list this. It is listed there now as (G-e). `desc-cell-match.md` proves what the rules need. It rests on the vertical cotensor lemma of the lax-straightening answer, whose induction above degree one nobody has checked independently. **Checked 2026-12-22** (`reviews/desc-cell-match-check-2026-12-22.md`): correct with precisions D1–D4. The vertical cotensor lemma's induction above degree one was checked in full: correct with precisions V1–V4, and the handedness of the connecting factor does not matter.
 - **G4. (E_FULL) is proved only for D.** FULL's soundness in C, and Theorem R's P8 in diagrams, assume that the full sub-object exists. §5 below proves both. **Checked 2026-12-22** (`reviews/e-full-c-diagrams-check-2026-12-22.md`): correct with precisions P1–P6. In C it holds relative to the citation that the Segal-and-completeness Θ-spaces present C (P1, the same citation as S53).
 - **G3. [Both sides read 2026-12-22, `rv/kernel-soundness-51-52-check`. To apply: R1, FULL at a certified user scheme must test for evidence over j/J and not at the vertices; R2, the package for (SLOT-coh).]** **[Written on the syntactic side, 2026-12-22: `theorem-r-proof.md` §4.11, P11 (multimaps, slot action, ⊗/I and \, / as ends over j/J), (SLOT-coh)/(SLOT-coh⊗) as P1, marks and gap marks as properties, P12 for (EQ-pt) and (MIX-intro), P8 at certified schemes; packages agreed with `kernel-soundness.md` §52.]** Theorem R had no case for chapter 8 and some new forms. `TR` says every head has a package or a stated reduction. There is none for planar substitution and the slot action, (SLOT-coh) and (SLOT-coh⊗), (A1), (C1′), (a′), the gap marks with their evidence, or (EQ-pt). ⊗ and the residuals have one sentence. P8 does not say what happens at a certified user scheme. Expected cases: the slot formers are functors of the diagram, (SLOT-coh) is of P1's type (a contractible space of fillers), and the marks are properties. (MIX-intro) needs its generic premise at every shape, as (EQ-pt) does. *Owner: "Prove the whole kernel sound", and "Review the conservativity reduction proof" for the syntactic side.*
 - **G5. [Written as `ks` §51 and read 2026-12-22, `rv/kernel-soundness-51-52-check`: no rule is missing. To apply: K1, the C5⁺ wording; K2, the unnamed assumptions; K3.]** There was no soundness theorem for the kernel as it is now. The table of `ks` §1 stops at S-row 23. It has no row for (FIB-tr), (G-abs), (EQ-pt), (CYL-ind), (PROP), the certificates, (GRPD-intro-rel), (SLOT-coh⊗), V_d or v = −, and S-rows 5, 10 and 18 describe SUB. `ks` §17 is a list of hypotheses for an older kernel. The proofs exist where the table above says. One statement of Theorem K for the current kernel, in D and in C without the tower sources, is missing. *Owner: "Prove the whole kernel sound".*
@@ -134,26 +134,28 @@ No gap below is a known unsoundness. Ordered by weight.
 ## 4. Proofs that rest on unchecked, withdrawn or superseded sections
 
 - **Withdrawn.** The corollary of `ks` §40.1 cites §10, which §15 withdrew. It should cite §15 and §40.
-- **Unchecked, and load-bearing.** `desc-cell-match.md` (G6).
+- **Unchecked, and load-bearing.** None at present.
 - **Labelled unchecked although a check exists.** `ks` §§39, 43.5, 44, 45, 46 and 48; row 41's entry "no, sketch" for Π with `inv` 2-cells, closed by E20; `TR` §9's "sketched" for H2(b), which `ks` §48.1 supplies; `truncation-of-initial-models.md`'s remark that Lemma V is unchecked, although `rv/lemma-v-check` exists.
 
 ## 5. (E_FULL) in C and in diagrams [checked; corrected at user schemes, that correction unread]
 
-*Checked: `reviews/e-full-c-diagrams-check-2026-12-22.md`, correct with precisions P1–P6. The test at a user scheme was corrected afterwards (`reviews/kernel-soundness-51-52-check-2026-12-22.md` R1).*
+*Checked: `reviews/e-full-c-diagrams-check-2026-12-22.md`, correct with precisions P1–P6, applied below. The test at a user scheme was corrected afterwards (`reviews/kernel-soundness-51-52-check-2026-12-22.md` R1).*
 
 **Claim.** (E_FULL) of `ms` §10.6 holds in C, and in 𝒱^J for 𝒱 = C or D and every shape J of `TR` §1.
 
 **In C.** The proof of `ms` §10.2 applies, with C presented as the complete Segal Θ-spaces, i.e. local for the suspensions of (walking isomorphism) → D⁰ in place of the coinductive collapses.
+- *Citation owed (P1).* That this localisation presents C is standard for finite n. For ω it is the citation that S53 owes, and this half is relative to it.
+- *Repleteness of S (P2).* This is Lemma R1 of `ms` §10.5. In C it is used only for inductive equivalences, which are the paths of the object space, and repleteness needs no more.
 - (M0) and (M1) use only the Segal condition and density of Θ.
 - In (M3), take 𝔄 := the θ-cells of L with all vertices in S. Conditions 1–3 do not mention completeness.
 - *Condition 4.* Let K → Dⁿ⁻¹ be a completeness map, and extend a map K → L with vertices in S to Dⁿ⁻¹. Every vertex of Dⁿ⁻¹ is the image of a vertex of K, so its value is in S.
 - So L_S is an object of C, and the enriched form follows as in §10.2, because the vertices of θ ⊗ Dᵏ are pairs of vertices.
 
 **In 𝒱^J.** Let L be a J-diagram.
-- *Points.* The subdiagram on j/J has j as initial vertex. So a point of L over j/J is a point x of L(j), with its images L(f)x at f : j → j′.
-- *The test.* Let S_j be the set of x such that c, at the extension of x to j/J, carries its mark over j/J. For the built-in marks this means at every vertex of j/J. For a certified user scheme P it means that there is P-evidence in 𝒱^{j/J}. That is stronger than evidence at each vertex: a map can be cocartesian at every vertex while the transitions do not preserve the lifts. S_j is replete, because marks and evidence move along `inv` cylinders over j/J. If f : j → j′, then j′/J is an end face of j/J and the mark restricts to it, so L(f) sends S_j into S_{j′}.
-- *The object.* So L_S(j) := L(j)_{S_j} is a J-diagram, with a levelwise fully faithful map ι to L. It exists by the case of 𝒱.
-- *The universal property.* A cell of 𝒱^J(W, L) is a compatible family of cells of 𝒱(W(j), L(j′)) over the arrows of J, so 𝒱^J(W, –) is a limit of the 𝒱(W(j), –). A limit of fully faithful maps is fully faithful. A strong map h : W → L is in the image iff each h(j) sends the points of W(j) into S_j. By the description of points, this is FULL-uni's premise at the generic point, read over every end face j/J.
+- *Points.* The subdiagram on j/J has j as initial vertex, up to H6a at the 𝔼 factors (P6). So a point of L over j/J is, up to contractible choice, a point x of L(j), with its images L(f)x at f : j → j′.
+- *The test.* Let S_j be the set of x such that c, at the extension of x to j/J, carries its mark over j/J. For the built-in marks this means at every vertex of j/J. For a certified user scheme P it means that there is P-evidence in 𝒱^{j/J}. That is stronger than evidence at each vertex: a map can be cocartesian at every vertex while the transitions do not preserve the lifts. S_j is replete, because marks and evidence move along `inv` cylinders over j/J. If f : j → j′, then j′/J is an end face of j/J and the mark restricts to it, by Lemma 1.2 and (E) of `TR` (P5). So L(f) sends S_j into S_{j′}.
+- *The object.* A fully faithful functor is a monomorphism on cores of functor categories, so each L(f) restricts uniquely to the sub-objects (P4). So L_S(j) := L(j)_{S_j} is a J-diagram, with a levelwise fully faithful map ι to L. It exists by the case of 𝒱.
+- *The universal property.* 𝒱^J(W, L) is the end ∫_j 𝒱(W(j), L(j)), a limit over the twisted arrow category of J, by the adjunction (– ⊠ J) ⊣ (–)^{(J)} of H2(b) (P3; Gepner–Haugseng, *Enriched ∞-categories via non-symmetric ∞-operads*, §5, for the (∞,1) case). A limit of fully faithful maps is fully faithful. By the monomorphism on cores, a point of the end lifts iff each component does (P4). So a strong map h : W → L is in the image iff each h(j) sends the points of W(j) into S_j. By the description of points, this is FULL-uni's premise at the generic point, read over every end face j/J.
 - *Restriction to an end face U.* For j ∈ U, j/U = j/J, so S_j does not change and L_S restricts to L_S. ∎
 
 For the displayed objects of Gl^J, row 33 and `ks` §47.1 already give the construction.

@@ -1,5 +1,8 @@
 # One lax cotensor square detects relative conservativity
 
+> **Filed 2026-12-22 after an independent check** (`../../reviews/relative-groupoid-datum-response-2026-12-22.md`: correct). Two wording fixes: (F1) the lemmas use the interval on the left (Campion's 1 ⊗ C), while the kernel writes ΣA as A ⊗ I collapsed; the result holds on both sides, by Campion's dual lemmas or by the odd duality, which fixes the σ_j and k-conservativity. (F2) Lemma 3.13 is cited for the form of the decomposition only; the bound {σ_j, σ_{j+1}} is this response's sharpening, and it is correct.
+
+
 **Answer to Q1.** Yes, for every $k\ge 1$. One map and one invertible
 cell suffice. The objects use only a pseudo pullback and lax cotensors
 by two finite globes. **Q2 needs no additional former.** Even Sub can

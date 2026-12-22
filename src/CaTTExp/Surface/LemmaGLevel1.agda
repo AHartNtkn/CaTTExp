@@ -1,147 +1,146 @@
 ------------------------------------------------------------------------
 -- Lemma G at the first level (ledger S66(c); notes/r222-full-kernel.md
 -- §3.4, the Gray form of FHM's whiskering theorem, arXiv 2406.13240 v3,
--- Lemma 3.2.7 / Theorem 3.2.14).
+-- Lemma 3.2.7 / Theorem 3.2.14). The general form was written by the
+-- honesty reviewer of the first version (PR 1284), which assumed every
+-- 2-cell invertible.
 --
--- Statement checked. Let t : u → v be a 1-cell with tˡ : v → u and two
--- 2-cells  η : 1 ⇒ t ; tˡ  and  λ : tˡ ; t ⇒ 1  (in the kernel both are
--- `inv`; here every 2-cell has an inverse up to ~). Then right
--- whiskering − ▷ t, from 2-cells f ⇒ g to 2-cells f;t ⇒ g;t, is
--- * injective up to ~ (`inj`): c ▷ t ~ c′ ▷ t gives c ~ c′;
--- * surjective up to ~ (`surj`): every d : f;t ⇒ g;t is ~ to some c ▷ t.
+-- Statement checked. The 2-cells of each hom form a category up to ~,
+-- and NOT every 2-cell needs to be invertible. Let t : u → v be a 1-cell
+-- with tˡ : v → u and invertible 2-cells η : 1 ⇒ t ; tˡ and
+-- λ : tˡ ; t ⇒ 1. Then, on arbitrary 2-cells, right whiskering − ▷ t is
+-- * injective up to ~ (`inj`, which uses only η): c ▷ t ~ c′ ▷ t gives c ~ c′;
+-- * surjective up to ~ (`surj`): every d : f;t ⇒ g;t is ~ to `pre d` ▷ t.
 -- No triangle identity relating η and λ is used.
 --
 -- Scope (what is assumed, not derived):
--- * Everything in `Hom2` (DESComposition): 2-cells form a groupoid up to
---   ~, whiskering is functorial, interchange holds, all up to ~.
--- * 1-cell composition is weak: an associator α and a unitor ρ, as
---   2-cells, with two whiskering laws up to ~:
---     (c ▷ g) ▷ h ~ α ∙ c ▷ (g ⊙ h) ∙ α⁻¹   and   c ▷ one ~ ρ ∙ c ∙ ρ⁻¹.
---   In the Gray kernel these are equal-image coherences (FULL/ELid);
---   that they exist is not proved here.
--- * Levels. This is the first level: 2-cells, with ~ standing for the
---   next level. Read ~ as the `inv` 3-cells: then `inj` is also the
---   surjective half one level up, because its proof turns a 3-cell
---   c ▷ t ~ c′ ▷ t into a 3-cell c ~ c′. Coherence of those 3-cells, and
---   the levels above, are not modelled: ~ is used proof-irrelevantly.
+-- * The 2-cells over each hom form a category up to ~. Whiskering on
+--   either side is functorial up to ~, and left whiskering preserves
+--   identities (`◁-id`).
+-- * The interchange law holds up to ~ when the second factor is
+--   invertible (`Interchange`). In the Gray kernel that factor is an `inv`
+--   cell, so the interchanger is `inv`.
+-- * 1-cell composition is weak. The associator α and the unitor ρ are
+--   invertible 2-cells, natural in the whiskered cell up to ~ (`nα`, `nρ`).
+--   In the kernel these are equal-image coherences, and that they exist
+--   is FULL/ELid, not proved here.
+-- * Only the first level is checked: 2-cells up to ~, with ~ used
+--   proof-irrelevantly. The levels above are not encoded. In particular
+--   this does not show that the 3-cell produced by `inj` whiskers back
+--   to the given one.
 -- * The mirror statement (left whiskering t ◁ −) is not encoded.
 ------------------------------------------------------------------------
 {-# OPTIONS --safe #-}
 module CaTTExp.Surface.LemmaGLevel1 where
+record Cat2 : Set₁ where
+  infixl 6 _∙_
+  infix  4 _~_
+  infix  7 _▷_ _◁_
+  field
+    Ob   : Set
+    F    : Ob → Ob → Set
+    _⊙_  : ∀ {a b c} → F a b → F b c → F a c
+    C    : ∀ {a b} → F a b → F a b → Set
+    _~_  : ∀ {a b} {f g : F a b} → C f g → C f g → Set
+    ~refl  : ∀ {a b} {f g : F a b} {x : C f g} → x ~ x
+    ~sym   : ∀ {a b} {f g : F a b} {x y : C f g} → x ~ y → y ~ x
+    ~trans : ∀ {a b} {f g : F a b} {x y z : C f g} → x ~ y → y ~ z → x ~ z
+    idc  : ∀ {a b} {f : F a b} → C f f
+    _∙_  : ∀ {a b} {f g h : F a b} → C f g → C g h → C f h
+    ∙-cong : ∀ {a b} {f g h : F a b} {x x′ : C f g} {y y′ : C g h}
+           → x ~ x′ → y ~ y′ → x ∙ y ~ x′ ∙ y′
+    assoc : ∀ {a b} {f g h k : F a b} {x : C f g} {y : C g h} {z : C h k}
+          → (x ∙ y) ∙ z ~ x ∙ (y ∙ z)
+    idl  : ∀ {a b} {f g : F a b} {x : C f g} → idc ∙ x ~ x
+    idr  : ∀ {a b} {f g : F a b} {x : C f g} → x ∙ idc ~ x
+    -- right whiskering by a 1-cell, left whiskering by a 1-cell
+    _▷_ : ∀ {a b c} {f g : F a b} → C f g → (t : F b c) → C (f ⊙ t) (g ⊙ t)
+    _◁_ : ∀ {a b c} (f : F a b) {t t′ : F b c} → C t t′ → C (f ⊙ t) (f ⊙ t′)
+    ▷-cong : ∀ {a b c} {f g : F a b} {x y : C f g} {t : F b c}
+           → x ~ y → x ▷ t ~ y ▷ t
+    ◁-cong : ∀ {a b c} {f : F a b} {t t′ : F b c} {x y : C t t′}
+           → x ~ y → f ◁ x ~ f ◁ y
+    ▷-∙ : ∀ {a b c} {f g h : F a b} {x : C f g} {y : C g h} {t : F b c}
+        → (x ∙ y) ▷ t ~ x ▷ t ∙ y ▷ t
+    ◁-∙ : ∀ {a b c} {f : F a b} {t t′ t″ : F b c} {x : C t t′} {y : C t′ t″}
+        → f ◁ (x ∙ y) ~ f ◁ x ∙ f ◁ y
+    ◁-id : ∀ {a b c} {f : F a b} {t : F b c} → f ◁ (idc {f = t}) ~ idc
 
-open import CaTTExp.Surface.DESComposition using (Hom2; module Groupoid)
+module Def (H : Cat2) where
+  open Cat2 H
+  record Inv {a b} {f g : F a b} (x : C f g) : Set where
+    field
+      bar : C g f
+      invr : x ∙ bar ~ idc
+      invl : bar ∙ x ~ idc
+  -- the interchanger, only when the second factor is invertible
+  Interchange : Set
+  Interchange = ∀ {a b c} {f g : F a b} {t t′ : F b c} {x : C f g} {e : C t t′}
+              → Inv e → x ▷ t ∙ g ◁ e ~ f ◁ e ∙ x ▷ t′
 
-module LemmaG (H : Hom2) where
-  open Hom2 H
-  open Groupoid H
+module G (H : Cat2) (interchange : Def.Interchange H) where
+  open Cat2 H
+  open Def H
+  open Inv
+  infixr 2 _~⟨_⟩_
+  infix 3 _∎
+  _~⟨_⟩_ : ∀ {a b} {f g : F a b} (x : C f g) {y z : C f g} → x ~ y → y ~ z → x ~ z
+  _ ~⟨ p ⟩ q = ~trans p q
+  _∎ : ∀ {a b} {f g : F a b} (x : C f g) → x ~ x
+  _ ∎ = ~refl
 
-  module Weak
-    -- identity 1-cells, associator and right unitor
-    (one : ∀ {a} → F a a)
-    (α : ∀ {a b c d} {f : F a b} {g : F b c} {h : F c d}
-       → C ((f ⊙ g) ⊙ h) (f ⊙ (g ⊙ h)))
+  cancelL : ∀ {a b} {f g h : F a b} {x : C f g} (i : Inv x) {y z : C g h} → x ∙ y ~ x ∙ z → y ~ z
+  cancelL {x = x} i {y} {z} p =
+    y ~⟨ ~sym idl ⟩ idc ∙ y ~⟨ ∙-cong (~sym (invl i)) ~refl ⟩ bar i ∙ x ∙ y ~⟨ assoc ⟩
+    bar i ∙ (x ∙ y) ~⟨ ∙-cong ~refl p ⟩ bar i ∙ (x ∙ z) ~⟨ ~sym assoc ⟩
+    bar i ∙ x ∙ z ~⟨ ∙-cong (invl i) ~refl ⟩ idc ∙ z ~⟨ idl ⟩ z ∎
+  cancelR : ∀ {a b} {f g h : F a b} {x : C g h} (i : Inv x) {y z : C f g} → y ∙ x ~ z ∙ x → y ~ z
+  cancelR {x = x} i {y} {z} p =
+    y ~⟨ ~sym idr ⟩ y ∙ idc ~⟨ ∙-cong ~refl (~sym (invr i)) ⟩ y ∙ (x ∙ bar i) ~⟨ ~sym assoc ⟩
+    y ∙ x ∙ bar i ~⟨ ∙-cong p ~refl ⟩ z ∙ x ∙ bar i ~⟨ assoc ⟩
+    z ∙ (x ∙ bar i) ~⟨ ∙-cong ~refl (invr i) ⟩ z ∙ idc ~⟨ idr ⟩ z ∎
+  push : ∀ {a b} {f g h : F a b} {x : C f g} (i : Inv x) {y : C f h} → x ∙ (bar i ∙ y) ~ y
+  push i = ~trans (~sym assoc) (~trans (∙-cong (invr i) ~refl) idl)
+  whInv : ∀ {a b c} {f : F a b} {t t′ : F b c} {e : C t t′} → Inv e → Inv (f ◁ e)
+  whInv {f = f} i = record
+    { bar = f ◁ bar i
+    ; invr = ~trans (~sym ◁-∙) (~trans (◁-cong (invr i)) ◁-id)
+    ; invl = ~trans (~sym ◁-∙) (~trans (◁-cong (invl i)) ◁-id) }
+  opInv : ∀ {a b} {f g : F a b} {x : C f g} (i : Inv x) → Inv (bar i)
+  opInv {x = x} i = record { bar = x ; invr = invl i ; invl = invr i }
+
+  module W (one : ∀ {a} → F a a)
+    (α : ∀ {a b c d} {f : F a b} {g : F b c} {h : F c d} → C ((f ⊙ g) ⊙ h) (f ⊙ (g ⊙ h)))
+    (iα : ∀ {a b c d} {f : F a b} {g : F b c} {h : F c d} → Inv (α {f = f} {g} {h}))
     (ρ : ∀ {a b} {f : F a b} → C (f ⊙ one) f)
-    (▷-assoc : ∀ {a b c d} {f f′ : F a b} {g : F b c} {h : F c d} {x : C f f′}
-             → (x ▷ g) ▷ h ~ α ∙ x ▷ (g ⊙ h) ∙ α ⁻¹)
-    (▷-one : ∀ {a b} {f f′ : F a b} {x : C f f′}
-           → x ▷ one ~ ρ ∙ x ∙ ρ ⁻¹)
-    where
+    (iρ : ∀ {a b} {f : F a b} → Inv (ρ {f = f}))
+    (nα : ∀ {a b c d} {f f′ : F a b} {g : F b c} {h : F c d} {x : C f f′}
+        → (x ▷ g) ▷ h ∙ α ~ α ∙ x ▷ (g ⊙ h))
+    (nρ : ∀ {a b} {f f′ : F a b} {x : C f f′} → x ▷ one ∙ ρ ~ ρ ∙ x) where
 
-    -- the core computation: whiskering by t ; tˡ is conjugation, given η
-    module _ {u v : Ob} (t : F u v) (tl : F v u) (η : C one (t ⊙ tl)) where
+    inj : ∀ {u v} (t : F u v) (tl : F v u) {η : C one (t ⊙ tl)} → Inv η
+        → ∀ {a} {f g : F a u} {x y : C f g} → x ▷ t ~ y ▷ t → x ~ y
+    inj t tl {η} i {f = f} {g} {x} {y} p =
+      cancelL iρ (~trans (~sym nρ) (~trans (∙-cong ones ~refl) nρ))
+      where
+        two : x ▷ (t ⊙ tl) ~ y ▷ (t ⊙ tl)
+        two = cancelL iα (~trans (~sym nα) (~trans (∙-cong (▷-cong p) ~refl) nα))
+        ones : x ▷ one ~ y ▷ one
+        ones = cancelR (whInv i) (~trans (interchange i)
+                 (~trans (∙-cong ~refl two) (~sym (interchange i))))
 
-      conj : ∀ {a} {f g : F a u} {x : C f g}
-           → x ▷ (t ⊙ tl) ~ (f ◁ η) ⁻¹ ∙ (ρ ∙ x ∙ ρ ⁻¹) ∙ (g ◁ η)
-      conj {f = f} {g} {x} =
-        x ▷ (t ⊙ tl)                                  ~⟨ ~sym cancelˡ ⟩
-        (f ◁ η) ⁻¹ ∙ ((f ◁ η) ∙ x ▷ (t ⊙ tl))         ~⟨ ∙-cong ~refl (~sym interchange) ⟩
-        (f ◁ η) ⁻¹ ∙ (x ▷ one ∙ g ◁ η)                ~⟨ ~sym assoc ⟩
-        (f ◁ η) ⁻¹ ∙ x ▷ one ∙ g ◁ η                  ~⟨ ∙-cong (∙-cong ~refl ▷-one) ~refl ⟩
-        (f ◁ η) ⁻¹ ∙ (ρ ∙ x ∙ ρ ⁻¹) ∙ (g ◁ η) ∎
-
-      -- injectivity of − ▷ t needs only η
-      inj : ∀ {a} {f g : F a u} {x y : C f g} → x ▷ t ~ y ▷ t → x ~ y
-      inj {f = f} {g} {x} {y} p = unconj (
-        (f ◁ η) ⁻¹ ∙ (ρ ∙ x ∙ ρ ⁻¹) ∙ (g ◁ η) ~⟨ ~sym conj ⟩
-        x ▷ (t ⊙ tl)                          ~⟨ ~sym (unα x) ⟩
-        α ⁻¹ ∙ (x ▷ t) ▷ tl ∙ α               ~⟨ ∙-cong (∙-cong ~refl (▷-cong p)) ~refl ⟩
-        α ⁻¹ ∙ (y ▷ t) ▷ tl ∙ α               ~⟨ unα y ⟩
-        y ▷ (t ⊙ tl)                          ~⟨ conj ⟩
-        (f ◁ η) ⁻¹ ∙ (ρ ∙ y ∙ ρ ⁻¹) ∙ (g ◁ η) ∎)
+    module _ {u v} (t : F u v) (tl : F v u) {η : C one (t ⊙ tl)} (iη : Inv η)
+             {l : C (tl ⊙ t) one} (il : Inv l) {a} {f g : F a u} (d : C (f ⊙ t) (g ⊙ t)) where
+      Q = whInv {f = g} iη
+      Z = bar iα ∙ (d ▷ tl ∙ α)
+      pre : C f g
+      pre = bar iρ ∙ ((f ◁ η ∙ (Z ∙ bar Q)) ∙ ρ)
+      surj : pre ▷ t ~ d
+      surj = inj tl t (opInv il) (cancelR iα (
+          ~trans nα (~trans (∙-cong ~refl big) (push iα))))
         where
-          unα : ∀ (z : C f g) → α ⁻¹ ∙ (z ▷ t) ▷ tl ∙ α ~ z ▷ (t ⊙ tl)
-          unα z =
-            α ⁻¹ ∙ (z ▷ t) ▷ tl ∙ α                  ~⟨ ∙-cong (∙-cong ~refl ▷-assoc) ~refl ⟩
-            α ⁻¹ ∙ (α ∙ z ▷ (t ⊙ tl) ∙ α ⁻¹) ∙ α     ~⟨ ∙-cong (∙-cong ~refl assoc) ~refl ⟩
-            α ⁻¹ ∙ (α ∙ (z ▷ (t ⊙ tl) ∙ α ⁻¹)) ∙ α   ~⟨ ∙-cong cancelˡ ~refl ⟩
-            z ▷ (t ⊙ tl) ∙ α ⁻¹ ∙ α                  ~⟨ assoc ⟩
-            z ▷ (t ⊙ tl) ∙ (α ⁻¹ ∙ α)                ~⟨ ∙-cong ~refl invl ⟩
-            z ▷ (t ⊙ tl) ∙ idc                       ~⟨ idr ⟩
-            z ▷ (t ⊙ tl) ∎
-          unconj : ∀ {z w : C f g}
-                 → (f ◁ η) ⁻¹ ∙ (ρ ∙ z ∙ ρ ⁻¹) ∙ (g ◁ η)
-                   ~ (f ◁ η) ⁻¹ ∙ (ρ ∙ w ∙ ρ ⁻¹) ∙ (g ◁ η) → z ~ w
-          unconj q = ∙-injˡ (∙-injʳ (∙-injˡ (∙-injʳ q)))
-
-    -- surjectivity of − ▷ t: the preimage is built with η, and checked by
-    -- injectivity of − ▷ tˡ, which uses λ⁻¹ : 1 ⇒ tˡ ; t
-    module _ {u v : Ob} (t : F u v) (tl : F v u)
-             (η : C one (t ⊙ tl)) (λc : C (tl ⊙ t) one) where
-
-      pre : ∀ {a} {f g : F a u} → C (f ⊙ t) (g ⊙ t) → C f g
-      pre {f = f} {g} d = ρ ⁻¹ ∙ (f ◁ η) ∙ α ⁻¹ ∙ d ▷ tl ∙ α ∙ (g ◁ η) ⁻¹ ∙ ρ
-
-      surj : ∀ {a} {f g : F a u} (d : C (f ⊙ t) (g ⊙ t)) → pre d ▷ t ~ d
-      surj {f = f} {g} d = inj tl t (λc ⁻¹) (
-        (pre d ▷ t) ▷ tl                         ~⟨ ▷-assoc ⟩
-        α ∙ pre d ▷ (t ⊙ tl) ∙ α ⁻¹              ~⟨ ∙-cong (∙-cong ~refl (conj t tl η)) ~refl ⟩
-        α ∙ (P ⁻¹ ∙ (ρ ∙ pre d ∙ ρ ⁻¹) ∙ Q) ∙ α ⁻¹ ~⟨ ∙-cong (∙-cong ~refl (∙-cong (∙-cong ~refl inner) ~refl)) ~refl ⟩
-        α ∙ (P ⁻¹ ∙ (P ∙ α ⁻¹ ∙ d ▷ tl ∙ α ∙ Q ⁻¹) ∙ Q) ∙ α ⁻¹
-                                                 ~⟨ ∙-cong (∙-cong ~refl outer) ~refl ⟩
-        α ∙ (α ⁻¹ ∙ d ▷ tl ∙ α) ∙ α ⁻¹           ~⟨ strip ⟩
-        d ▷ tl ∎)
-        where
-          P = f ◁ η
-          Q = g ◁ η
-          -- ρ ∙ (ρ⁻¹ ∙ X ∙ ρ) ∙ ρ⁻¹ ~ X, with pre d = ρ⁻¹ ∙ X ∙ ρ up to association
-          X = P ∙ α ⁻¹ ∙ d ▷ tl ∙ α ∙ Q ⁻¹
-          pre≈ : pre d ~ ρ ⁻¹ ∙ X ∙ ρ
-          pre≈ = ∙-cong (lemma6) ~refl
-            where
-              lemma6 : ρ ⁻¹ ∙ P ∙ α ⁻¹ ∙ d ▷ tl ∙ α ∙ Q ⁻¹ ~ ρ ⁻¹ ∙ X
-              lemma6 =
-                ρ ⁻¹ ∙ P ∙ α ⁻¹ ∙ d ▷ tl ∙ α ∙ Q ⁻¹       ~⟨ ∙-cong (∙-cong (∙-cong assoc ~refl) ~refl) ~refl ⟩
-                ρ ⁻¹ ∙ (P ∙ α ⁻¹) ∙ d ▷ tl ∙ α ∙ Q ⁻¹     ~⟨ ∙-cong (∙-cong assoc ~refl) ~refl ⟩
-                ρ ⁻¹ ∙ (P ∙ α ⁻¹ ∙ d ▷ tl) ∙ α ∙ Q ⁻¹     ~⟨ ∙-cong assoc ~refl ⟩
-                ρ ⁻¹ ∙ (P ∙ α ⁻¹ ∙ d ▷ tl ∙ α) ∙ Q ⁻¹     ~⟨ assoc ⟩
-                ρ ⁻¹ ∙ X ∎
-          inner : ρ ∙ pre d ∙ ρ ⁻¹ ~ X
-          inner =
-            ρ ∙ pre d ∙ ρ ⁻¹              ~⟨ ∙-cong (∙-cong ~refl pre≈) ~refl ⟩
-            ρ ∙ (ρ ⁻¹ ∙ X ∙ ρ) ∙ ρ ⁻¹     ~⟨ ∙-cong (∙-cong ~refl assoc) ~refl ⟩
-            ρ ∙ (ρ ⁻¹ ∙ (X ∙ ρ)) ∙ ρ ⁻¹   ~⟨ ∙-cong cancelˡ′ ~refl ⟩
-            X ∙ ρ ∙ ρ ⁻¹                  ~⟨ assoc ⟩
-            X ∙ (ρ ∙ ρ ⁻¹)                ~⟨ ∙-cong ~refl invr ⟩
-            X ∙ idc                       ~⟨ idr ⟩
-            X ∎
-          outer : P ⁻¹ ∙ (P ∙ α ⁻¹ ∙ d ▷ tl ∙ α ∙ Q ⁻¹) ∙ Q ~ α ⁻¹ ∙ d ▷ tl ∙ α
-          outer =
-            P ⁻¹ ∙ (P ∙ α ⁻¹ ∙ d ▷ tl ∙ α ∙ Q ⁻¹) ∙ Q
-              ~⟨ ∙-cong (∙-cong ~refl (~trans (∙-cong (~trans (∙-cong assoc ~refl) assoc) ~refl) assoc)) ~refl ⟩
-            P ⁻¹ ∙ (P ∙ ((α ⁻¹ ∙ d ▷ tl ∙ α) ∙ Q ⁻¹)) ∙ Q
-              ~⟨ ∙-cong cancelˡ ~refl ⟩
-            (α ⁻¹ ∙ d ▷ tl ∙ α) ∙ Q ⁻¹ ∙ Q
-              ~⟨ assoc ⟩
-            (α ⁻¹ ∙ d ▷ tl ∙ α) ∙ (Q ⁻¹ ∙ Q)
-              ~⟨ ∙-cong ~refl invl ⟩
-            (α ⁻¹ ∙ d ▷ tl ∙ α) ∙ idc
-              ~⟨ idr ⟩
-            α ⁻¹ ∙ d ▷ tl ∙ α ∎
-          strip : α ∙ (α ⁻¹ ∙ d ▷ tl ∙ α) ∙ α ⁻¹ ~ d ▷ tl
-          strip =
-            α ∙ (α ⁻¹ ∙ d ▷ tl ∙ α) ∙ α ⁻¹     ~⟨ ∙-cong (∙-cong ~refl assoc) ~refl ⟩
-            α ∙ (α ⁻¹ ∙ (d ▷ tl ∙ α)) ∙ α ⁻¹   ~⟨ ∙-cong cancelˡ′ ~refl ⟩
-            d ▷ tl ∙ α ∙ α ⁻¹                  ~⟨ assoc ⟩
-            d ▷ tl ∙ (α ∙ α ⁻¹)                ~⟨ ∙-cong ~refl invr ⟩
-            d ▷ tl ∙ idc                       ~⟨ idr ⟩
-            d ▷ tl ∎
+          at1 : pre ▷ one ~ f ◁ η ∙ (Z ∙ bar Q)
+          at1 = cancelR iρ (~trans nρ (push iρ))
+          big : pre ▷ (t ⊙ tl) ~ Z
+          big = cancelL (whInv iη) (~trans (~sym (interchange iη)) (~trans (∙-cong at1 ~refl)
+                 (~trans assoc (∙-cong ~refl (~trans assoc (~trans (∙-cong ~refl (invl Q)) idr))))))

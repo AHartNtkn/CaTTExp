@@ -211,6 +211,7 @@ import CaTTExp.Surface.IdWhiskerDist
 import CaTTExp.Surface.ClosedBodySquare
 import CaTTExp.Surface.DESComposition
 import CaTTExp.Surface.LemmaGLevel1
+import CaTTExp.Surface.BREPBoundContext
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.Insertion
 import CaTTExp.Surface.InsertionExamples

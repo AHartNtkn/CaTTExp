@@ -353,7 +353,7 @@ Here "g|W₀ constant at 0" is the homotopy fibre of restriction to W₀ over th
 
 So what is missing is left Kan extension along the inclusion of a cosieve, where the value outside the cosieve is an initial object. The obvious construction is circular. The module Hom(f, –) extends from W₁ to W by Π along W₁ → W, but a representing section of the extension is the map W → P that is wanted. The form (EXT) mentions no collage and no cartesian fibration, so it may be the easier one to look for a countermodel to.
 
-(T-hom-pt) for a generic C is written up as `archive/conjectures/answered/truncation-from-homs-at-points-prompt-2026-12-22.md`.
+(T-hom-pt) for a generic C is written up as `conjectures/outbox/truncation-from-homs-at-points.md`.
 
 ## 6. What changes
 

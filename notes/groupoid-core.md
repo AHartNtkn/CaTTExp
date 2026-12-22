@@ -656,6 +656,13 @@ Whether the same commutation also bears on DESC-tr is not yet checked. Its first
 
 **In-house (passing case).** The proof of `-passing` §1 is a closure argument: "good" arrows, closed under the countable rule. It rests on the underlying comparison being an equivalence by filtered exactness, which is specific to that structure. The failed §1.16 lemma was a first attempt at the general passing case. Its gap was non-invertible squares in the comma, and the lax restriction clause is the one input it did not use. That is where to try next: restriction along K ⊗ I for K = Z ×_Y T, with transitions forced by the walking-triangle argument.
 
+**In-house: one-step absorption (2026-12-22, sketch, unchecked).** This is the route the check's §4 suggests.
+- *What absorption gives.* e : Q(B_N(X), b) → B(t) lifts through the mono m, because the stage-(n+1) constructor fills every stage-n boundary. So m is an equivalence as soon as e is *mono-detecting*: every mono into B(t) through which e factors is an equivalence. That is strictly weaker than e being an equivalence.
+- *The same for the cocone.* q : X → T is mono-detecting, because a mono M ↪ T through which q factors receives the coequaliser path by uniqueness of lifts into a mono. So it gets a section from T, and a mono with a section is an equivalence.
+- *What is still missing.* Mono-detection for e is mono-detection for [∂Dᵈ, q] pulled back to V. It would follow if mono-detecting maps were stable under the finite limits that build [∂Dᵈ, –] and B(–). Stability of covers under pullback is itself an exactness property, the same kind as (a′). So absorption replaces "equivalence" by "cover" in (b′), but it does not remove the need for exactness.
+- (C-ker) has the same shape. The kernel-pair constructor contracts every stage-n pair one stage later. To conclude that t is monic, one needs q ×_Y q to be effectively surjective onto T ×_Y T, which is again a pullback-stability property.
+- The request already states the weaker form ("it is enough that e detects m"), so it needs no change for this.
+
 ## 2. The former SUB
 
 ### 2.1 Rules

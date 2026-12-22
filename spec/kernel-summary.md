@@ -100,6 +100,13 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 (INV-pt)    α a k-cell between maps W → Z, k ≥ 1,  α ps,  Γ, w : ⊤ → W ⊢ (w ; α) inv   ⟹  α inv
 ```
   Here W, Z and α do not mention w. The decision procedure does not apply it at W = ⊤, and it does not meet its ps premise by (INV⇒PS) on the same α.
+- Generic parameters may be restricted to globes, and the relative groupoid mark has an intro:
+```
+(GLB)            in (MIX-intro) and in (SUB-uni)'s tail premise (so in (GRPD-intro)), a generic X : ⋆ may be
+                 U ⊗ 𝔻_n with U grpd_1, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes); instance (GLB-Σ): X := U, U ⊗ ΣA
+(GRPD-intro-rel) Γ, X : ⋆, α a generic level-k cell of 𝒦(X, S), β : (fp ⇒ gp)^{inv}, γ : (α ▹ p ⇛ β)^{inv} ⊢ inverse data for α
+                 ⟹  p : S → T grpd_k (relatively)
+```
 - (LIFT-inv) covers four kinds of lift: BREP's Λ on cells (where it is called (LAM-inv)), FULL's ᾱ (where it is called (FULL-inv)), SUB's β̄ and ē, and the fillers of (DESC_{k+1}). If θ is a tuple of components, θ `inv` means that every component is `inv`.
 - Every comparison cell of a former is `inv`.
 

@@ -137,6 +137,7 @@ import CaTTExp.Naturality.Column
 import CaTTExp.Naturality.Whisker
 import CaTTExp.Naturality.LaxSideExamples
 import CaTTExp.Naturality.GapProbe
+import CaTTExp.Naturality.GapProbeA
 import CaTTExp.RCProc.StrictTop
 import CaTTExp.RCProc.StrictTopExamples
 import CaTTExp.RCProc.FullE
@@ -156,6 +157,9 @@ import CaTTExp.RCProc.OpSeq
 import CaTTExp.RCProc.Seq
 import CaTTExp.RCProc.StrictFree
 import CaTTExp.RCProc.StrictGen
+import CaTTExp.RCProc.ThmA
+import CaTTExp.RCProc.Key2Dec
+import CaTTExp.RCProc.RcThmA
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle

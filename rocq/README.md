@@ -39,8 +39,23 @@ python3 rocq/cross_check.py checker/agda/KcheckCross.agda > rocq/KcheckCross.v
 The verification run checked 834 side conditions, 834 typing verdicts, and
 554 cell mark verdicts. Both Agda and Rocq accepted the pure export,
 which includes 815 accepted and 19 rejected heads. The direct and symbolic
-implementations both agree with that export. The integrated export also
-contains deferred formers.
+implementations both agree with that export. The compiled direct checker also agreed with all 2,222 comparisons.
+
+\`cross_des.py\` reads the integrated \`KernelCross.agda\` export and replays
+claims whose complete dependencies are in CaTT and DES. The verification
+run checked 64 accepted terms, 614 invertibility verdicts, and 17
+rejections.
+
+\`\`\`sh
+python3 rocq/cross_des.py checker/agda/KernelCross.agda > rocq/DesCross.v
+(cd rocq && rocq compile -Q . CaTTExp DesCross.v)
+\`\`\`
+
+For compiled parity, pass \`--extract\` to \`cross_check.py\` and compile the
+resulting Rocq module. Extraction emits \`cross_runner.ml\` and its interface.
+A driver can use \`List.for_all Fun.id Cross_runner.parity_verdicts\` to check
+the exported verdicts. The native OCaml build of the full export used
+\`ulimit -s unlimited\` and \`OCAMLRUNPARAM=l=134217728\`.
 
 ## Compiled certificate checker
 
@@ -118,8 +133,7 @@ completeness, and scoping of the result interfaces. `DesIdentity.v` and
 `DesComposition.v` prove the directed side conditions of the identity and
 composition heads in every dimension. `DesInterfaces.v` proves that the
 result types of all four operations are well formed over their marked
-disk arities. The integrated export involving deferred formers remains
-outside the Rocq checker's parity tests.
+disk arities. The integrated parity replay covers the stable fragment.
 
 `StrictCell.v` defines cells and transport along chain maps.
 `StrictTypedMap.v` proves this transport for cellular substitutions.

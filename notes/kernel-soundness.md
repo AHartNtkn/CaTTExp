@@ -273,7 +273,7 @@ Three facts, each a short computation **[proved here, sketch]**:
 
 §10 is withdrawn (review §7). What Theorem K gives is **C5-full**: a derivable closed cell between CaTT terms t[η], u[η] yields a CaTT term t → u. This holds for the whole kernel, including its non-collapse half, since soundness in X with ⟦Θ⟧ = Free_∞(Θ) is enough. The review's counterexample to the inference rules out anything more from soundness alone. Adding a bare constant k : ⊤ → ⟦D¹⟧ keeps every input but makes "k is derivably connected to an endpoint" false.
 
-**Wording.** C5⁺ says *CaTT terms over Θ*, equivalently L-terms in the single hom 𝒦(⊤, ⟦Θ⟧). "L-terms over Θ" is false at Θ = D² ∨₀ D², because the reverse interchanger is a cell of ⟦Θ⟧. Spec §8.5 and S40.1 are corrected in this PR. Whether S40.1's conclusion ("an L substitution Θ ⊢ σ") still follows from the corrected C5⁺ is for the S40 thread to confirm.
+**Wording.** C5⁺ says *CaTT terms over Θ*, equivalently L-terms in the single hom 𝒦(⊤, ⟦Θ⟧). "L-terms over Θ" is false at Θ = D² ∨₀ D², because the reverse interchanger is a cell of ⟦Θ⟧. Spec §8.5 and S40.1 are corrected in this PR. Whether S40.1's conclusion ("an L substitution Θ ⊢ σ") still follows from the corrected C5⁺ is for the S40 thread to confirm. **Answered 2026-12-22 (S40 thread, PR 1397):** it does not, and it is false as stated, since for k = 1 and Δ₁ = D² the reverse interchanger is a pure judgment. The corrected conclusion, Σ_oΘ ⊢ σ : Σ_o(Δ₁ ⊗ … ⊗ Δₖ) in the single hom, follows from the corrected C5⁺ by the same argument (`one-sort-closed-structure.md` §2).
 
 **Gluing plan (homotopy canonicity for ⟦Θ⟧).**
 1. 𝓕 := the oriented category presented by the closed kernel, with derivable cells. N := 𝓕(⊤, –), valued in CaTT models.
@@ -294,7 +294,7 @@ The repository has this argument for chapter 8 alone (Theorem S40(a)′ part 3).
 ## 17. Theorem K: hypotheses, revised (replaces §11)
 
 1. Theorem R (§14, §18, §20, §21): sketch, checked twice; presentations by Reedy induction over the cube category (§21 item 3). This includes BREP-β over L, also at Φ = X.
-2. DESC: transfer to the coinductive theory, and a marked B17 (§16).
+2. DESC: marked B17 exists (B17-m, closed); transfer to the coinductive theory sketched (§22), relative to Lemmas Q0 (citation to confirm) and Q1.
 3. INIT's derived lax clause: the side condition (PW), now stated (§19).
 4. Rows 5 (S78), 14, 15, 20 (S40), 22 and gap marks, \ᵐ ("Get the groupoid core by comprehension"), and 16 (S76).
 5. Rows 17–19 and 21 (this thread; sources exist).
@@ -398,3 +398,42 @@ The second reading passes §§2, 3 and 6 of the first review (Lemma P included) 
 5. **Lemma P without (PW).** Lemma P holds for the full source grammar without (PW). In Lemma P the span only *indexes* a diagram, whereas (PW)'s failure needs a directed interval in a Gray slot. So the two do not conflict.
 
 **Status of Theorem R:** sketch, checked twice. **BREP-β over L: argument level (sketch)**, given the presentations of item 3. Row 8 moves from open to sketch.
+
+## 22. DESC: marked B17 and the coinductive transfer (2026-12-22)
+
+### 22.1 Marked B17 already exists
+
+The review asked for a marked version of B17 (§16). It already exists: **B17-m, closed 2026-12-14** (`limits-free-soundness.md` §10.8, application checked by a non-author in §12.1). Under coherent marking, the generators over a marked k-generator are the atoms e ⊗ τ_k. Inverting them is the localization Dⁿ ⊗ (Dᵏ → ℰᵏ), by the verified criterion (`conjectures/answered/lax-functor-invertibility-2026-12-14.md`). So the marked stage is the pullback with ⟦ℰᵏ, H⟧ʳ. Desc^μ's `inv` marks are exactly marked diagram generators of this kind: transversal cells over positive-dimensional variables, and comparisons over marked arrows. So §8 (i) holds with B17-m in place of B17. **Closed** (with the review's precision that the pullback is an inverse limit over CF-hom's tower).
+
+### 22.2 Transfer from the inductive to the coinductive theory [argument, sketch]
+
+Write C for Loubaton's (inductive, univalent) (∞,ω)-categories, where the verified DESC sources live, and D ⊂ C for the coinductively complete ones, with reflection Q : C → D (`reviews/kernel-soundness-2026-12-22.md` §5; Cores and localizations of (∞,∞)-categories, arXiv:2603.11005, Cor. 5.31: D is the localization of C at the ∞-surjective maps). Theorem K lives in D, and colim in D is Q(colim in C).
+
+**Lemma Q0 (completion preserves finite products).** The ∞-surjective maps are stable under products with an object, and they are the maps Q inverts. So Q(A × B) ≃ QA × QB. *[cited: arXiv:2603.11005, to confirm the product statement there; otherwise it follows from stability of ∞-surjections under base change, which is their characterisation as a right class]*
+
+**Lemma Q1 (complete fibres over a complete base).** Let p : E → S be a GH cocartesian fibration with S and every fibre complete. Then E is complete.
+*Sketch.* By coinduction on homs. Hom_E(e, e′) fibres over Hom_S(pe, pe′), and its fibre over f is Hom_{E_{pe′}}(f_!e, e′) (CF-hom). It is complete, since fibres are complete and homs of complete objects are complete. The base Hom_S is complete. Cocartesian fibrations of homs are again of this shape one level down, so the coinductive hypothesis applies. An ∞-category is complete iff it is (∞,0)-complete on objects and all its homs are complete, which closes the coinduction. The object level holds because an equivalence in E maps to one in S, and it is then a cocartesian lift of an equivalence followed by an equivalence in a complete fibre. **[sketch]**
+
+**DESC₀ in D.** Fibrations in D over S are fibrations in C over S with complete fibres (Lemma Q1). They are classified by functors S → Cat_D, and Cat_D is complete, because its homs Fun(A, B) with B complete are complete. Since Cat_D is complete, Fun(S, Cat_D) ≃ Fun(QS, Cat_D). So, with S = colim_C γ:
+  Fib_D(colim_D γ) = Fib_D(Q colim_C γ) ≃ Fun(colim_C γ, Cat_D) ≃ Desc^μ_C(γ; complete fibres),
+which is the partially lax limit of the Fib_D(γ(x)). The last step is the oriented straightening of the verified sources (GH Def. 3.3.6, Thms 1.8.1–1.8.2, Cor. 1.8.4; round 2 Q3). The same chain at level k gives DESC_{k+1} at cocartesian θ.
+**DESC-univ in D.** Base change along a cocartesian fibration p : E → S commutes with Q. A completion map S′ → QS′ pulls back to E ×_S S′ → E ×_S QS′, and this is again a completion map, because Q preserves products (Q0) and cocartesian fibrations are exponentiable (GH Col Thm 4.7.3). Locally, p is a "twisted product" over each cell of S, and at the level of homs the statement reduces to Q0, by induction on homs. Then universality in C (Loubaton Thm 3.2.3.15, Cor. 3.2.3.16) transfers.
+**DESC-tr and groupoid bases.** If Y is a groupoid and E → Y has complete fibres, E is complete by Lemma Q1. So the statement restricts from C to D verbatim.
+
+**Status of row 12:** argument level (sketch), relative to the verified sources and to Q0 and Q1. Owned here. Q0's citation is to confirm.
+
+## 23. C5⁺ by gluing: in-house attempt (2026-12-22)
+
+**Set-up.** 𝓣 := the initial model of the whole kernel (syntax, strict substitution). 𝓕 := its closed part, an oriented category with derivable cells. N X := 𝓕(⊤, X), the CaTT model of closed derivable cells of X. X_sem := S_L(Y), the model of Theorem K.
+
+**Step 1: what the glued model must be.** The conclusion needs a *derivable* invertible cell e ≅ w[η]. A model of the form "S ∈ 𝒱 with s : S → G X" only gives an equivalence in 𝒱 between s-images. So there are two choices.
+- (G1) **Predicates in CaTT models.** S is a CaTT model, and s : S → N X is a strict CaTT map. An invertible cell of N⟦Θ⟧ *is* a derivable cell, with derivable inverse and witnesses, so the conclusion is immediate. But the S-side must then interpret every former (limits, colimits, initial algebras, descent, FULL and SUB) inside weak ω-categories, homotopy-invariantly. The repository has no homotopy theory of CaTT models in which this is done (ledger E11 (S1): no model structure on weak ω-categories is known).
+- (G2) **Predicates in 𝒱.** S ∈ 𝒱 and s : S → 𝓛N X, with 𝓛 the realization of CaTT models in 𝒱 (left adjoint to S₀). Then every former is interpreted in 𝒱, as for Theorem K. Glue ⟦Θ⟧ as (Free_∞(Θ), ⟦Θ⟧, s), with s given by the generic cells (Free_∞ is free on Θ). A closed e : ⊤ → ⟦Θ⟧ gives x ∈ Free_∞(Θ) with s(x) ≃ η(e), where η : N → S₀𝓛N is the unit. And x ≃ ẽ(w) for a CaTT term w (C5-full's essential surjectivity). So η(e) ≃ η(w[η]) in S₀𝓛N⟦Θ⟧. To conclude e ≅ w[η] derivably, **η must reflect equivalences between closed cells of N⟦Θ⟧.** That follows if η_{N⟦Θ⟧} is an ω-weak equivalence, i.e. (U) at the syntactic model N⟦Θ⟧.
+
+**Step 2: (G2)'s formers.** Gl := the comma 𝒱 ↓ 𝓛N. Because N preserves limits (it is representable), limits in Gl are componentwise. Colimits are componentwise with the comparison colim 𝓛N X_i → 𝓛N(colim X_i). FULL and SUB are componentwise sub-objects. **Initial models:** μ_Gl := (initial Δ-model over 𝓛N(μ_𝓕), μ_𝓕), by INIT over a base in 𝒱 (`parametricity.md` §6.4's move). **DESC:** a fibration over (S → 𝓛N X) is a fibration E_𝓕 over X, a fibration E_𝒱 over S, and a map E_𝒱 → s*𝓛N(E_𝓕). Descent holds componentwise if 𝓛N preserves pullbacks of fibrations and colimits are universal in 𝒱 (DESC-univ). Whether 𝓛N is lex on these is part of the question below. **BREP-β:** Theorem R run in Gl^J. All of this is [sketch].
+
+**Where it stalls.** (U) at N⟦Θ⟧. (U) is verified only for computad-cofibrant models (unit-condition r4), and N⟦Θ⟧ is a quotient of a free model by derivable cells, which is not cofibrant. The derived unit would do, but the derived adjunction between CaTT models and (∞,ω)-categories is not known to be an equivalence (ledger E11 (S1)). So in both routes the attempt reduces to the homotopy theory of CaTT models. Under standard 12 the general question goes to the outbox: **`notes/conjectures/outbox/homotopy-canonicity-free-objects.md`**. In-house next steps, while it is out:
+- (a) check whether N⟦Θ⟧ is computad-cofibrant after all, as a CaTT model, when the closed kernel is presented by generators with no relations in the CaTT sense. Its cells are derivations modulo α-equivalence only, since the kernel has no definitional equalities (standard 5). That would make (U) apply.
+- (b) write out step 2's DESC and INIT clauses.
+
+Item (a) is promising. Since the kernel has no β/η, N⟦Θ⟧ may be the free CaTT model on the computad of closed *neutral* derivations (heads applied to arguments), in which case (U) applies directly.

@@ -80,6 +80,7 @@ Kernel/Examples.v
 Kernel/Brep.v
 Kernel/Cones.v
 Kernel/BrepPhi.v
+Kernel/BrepPhiNatural.v
 Kernel/BrepPhiExamples.v
 Kernel/BrepNatural.v
 Kernel/BrepExamples.v

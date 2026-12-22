@@ -81,10 +81,10 @@ Fixpoint phi_ext_from (fs : fillers) (Θ : Ctx K) (θ' : Sub K) (W : Tm K) (D : 
 
 Definition phi_ext fs Θ θ' W D := phi_ext_from fs Θ θ' W D 0 (len Θ).
 
-(* Θ and the keys of its fillers contain no former, so that unfolding
-   opaque definitions leaves them as they are (the obligation `natural`).
-   This is a restriction: a diagram whose boundaries use (DES) inverses is
-   not accepted yet. *)
+(* Θ, its fillers and so its cone context contain no former, so that
+   unfolding opaque definitions leaves them as they are (the obligation
+   `natural`). This is a restriction: a diagram or filler that uses (DES)
+   inverses is not accepted yet. *)
 Fixpoint pure_tm (t : Tm K) : bool :=
   match t with
   | var _ => true
@@ -98,7 +98,8 @@ with pure_ctx (G : Ctx K) : bool :=
 with pure_sub (s : Sub K) : bool :=
   match s with sub_empty => true | sub_extend s t => pure_sub s && pure_tm t end.
 
-Definition pure_keys (fs : fillers (K:=K)) := forallb (fun '(Q, B, _) => pure_ctx Q && pure_ty B) fs.
+Definition pure_fillers (fs : fillers (K:=K)) :=
+  forallb (fun '(Q, B, Π) => pure_ctx Q && pure_ty B && pure_tm Π) fs.
 
 (* θ sends objects of Θ to sorts or to objects free of Δ (spec: lim over Δ). *)
 Fixpoint target_ok q (E : Ctx K) (Θ : Ctx K) (θ : Sub K) : bool :=
@@ -114,7 +115,8 @@ Fixpoint target_ok q (E : Ctx K) (Θ : Ctx K) (θ : Sub K) : bool :=
   end.
 
 Definition phi_decl q (E : Ctx K) ms (Θ : Ctx K) (θ : Sub K) (fs : fillers) :=
-  positive q E ms && Nat.eqb (sub_len K θ) (len Θ) && target_ok q E Θ θ && pure_ctx Θ && pure_keys fs.
+  positive q E ms && Nat.eqb (sub_len K θ) (len Θ) && target_ok q E Θ θ && pure_ctx Θ && pure_fillers fs
+  && pure_ctx (cone_ctx eqbK fs Θ).
 
 Definition all_phi E ms Θ θ fsd q (s : Sub K) : Tm K :=
   former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) s.

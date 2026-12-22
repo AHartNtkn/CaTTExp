@@ -135,6 +135,25 @@ A user cannot add an assumption to the signature. Assumptions are context variab
 
 ## 6. Binding formers (ch. 9 §9.3, ch. 6 §6.8–6.10)
 
+### Lifting: one rule for the universal properties (ch. 7 §7.1)
+
+A former's universal property says that a restriction R : X → Y is an equivalence. It is one schema, with a row for each former:
+```
+(LIFT)       θ an object of Y that the row admits (k = 0),  or
+             u, u′ parallel (k−1)-cells of X,  θ : R u → R u′ admitted (k ≥ 1)
+             ⟹  lift θ in X  (for k ≥ 1, lift θ : u → u′),    cmp θ : R(lift θ) ≅ θ
+```
+| Row | R | Admits | lift, cmp at k = 0 | lift, cmp at k ≥ 1 |
+|---|---|---|---|---|
+| BREP | 𝒦(W, ∀Δ.Φ) → Φ(W) over Γ, Δ, by the legs | all | Λ_Δ c, β | Λ on cells, β |
+| FULL | ι ∘ – : 𝒦(W, Full) → 𝒦(W, L) | k = 0: (FULL-uni)'s premise; k ≥ 1: all | ⟨h⟩, ε_h | ᾱ, E_α |
+| SUB | ι ∘ – : 𝒦(W, Sub) → 𝒦(W, L) | (SUB-uni)'s premises, or, for k ≥ 1, θ `inv` | ⟨h⟩, ε_h | β̄, E_β (ē if θ is `inv`) |
+| G-abs | Sect(P → Y) → Sect_g(P_g → Y_g) | all | abs(t), β_t | the lifts of (G-abs) |
+| tr | R_{s,T} of (tr-lift) (§7) | all | the fillers of (tr-lift) | the same |
+| DESC | R_μ (§7) | all; k ≥ 1 with μ partial: θ cocartesian | glue(e) with gp(e), and its comparison | v, and its comparison |
+
+At BREP, FULL, SUB and DESC, a lift of an `inv` θ is `inv`, by (LIFT-inv) (§4). A lift has the direction of θ, so no reverse of a lax cell arises. Uniqueness and η are derived: two objects of X with the same image are joined by the lift, at k = 1, of the `inv` cell between their images. The formers below give the objects, their legs and the marks, and the exact form of each row.
+
 ### Positive contexts
 
 A positive context Δ over Γ has sorts X₁, …, X_m, each over a fixed base, and comes with a **base model** t_Δ, a model of Δ over Γ. F[t] is F with t_Δ substituted, and ! is the map from the generic model to t_Δ. Two classes of object expressions over Δ are used:
@@ -173,6 +192,8 @@ A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morph
 
 ### BREP: representability with a bound context
 
+(BREP-intro), (BREP-β) and (higher) are the row BREP of (LIFT).
+
 Let Δ be positive, possibly empty. Let Φ = (Θ, θ) be a finite diagram whose objects are `lim` over Δ, and let Φ(W) be the context of cones over it with apex W.
 ```
 (BREP-form)   ∀Δ.Φ : ⋆
@@ -197,6 +218,8 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 
 ### FULL: the full sub-object on points with given marks
 
+(FULL-uni) and (FULL-lift) are the row FULL of (LIFT).
+
 Γ ⊢ L : ⋆, c(x) is a term of type A over Γ, x : ⊤ → L, and ms is a list of marks, each a cell mark, an object mark or a property scheme (§4).
 ```
 (FULL-form)   Full(L; x. c : A ms) : ⋆,   ι : Full(L; x. c : A ms) → L
@@ -211,6 +234,8 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 The second clause of (FULL-mark) gives pointwise detection, (INV-pt): if α is a k-cell between maps W → Z, α is ps, and Γ, w : ⊤ → W ⊢ (w ; α) inv, then α is `inv` by evidence, through (FULL-uni) at 1_W and conjugation by ε.
 
 ### SUB: the wide sub-object on invertible cells
+
+(SUB-uni), (SUB-lift) and (SUB-cons) are the row SUB of (LIFT).
 
 An invertibility profile π = (ms₁, …, msₙ; τ) has each entry in {∅, inv}. It says at which levels 1, …, n, and whether at all levels above n, cells must be invertible.
 ```
@@ -234,19 +259,21 @@ The groupoid core is L^≃ := Sub(L; ; inv).
 
 ```
 (G-abs)   G grpd_1,  q : Y → G,  r : P → Y  (none mentioning g);
-          R : Sect(P → Y) → Sect_{g : ⊤ → G}(P_g → Y_g), restriction     ⟹  LIFT for R
+          R : Sect(P → Y) → Sect_{g : ⊤ → G}(P_g → Y_g), restriction     ⟹  (LIFT) for R
 ```
-LIFT₀ gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t. Standing constraint: no rule may give a term in a context with a point variable g whose soundness rests on reading g pointwise, such as a path b → g at a generic point of a connected G.
+At k = 0 it gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t. Standing constraint: no rule may give a term in a context with a point variable g whose soundness rests on reading g pointwise, such as a path b → g at a generic point of a connected G.
 
 ## 7. Descent (DESC) (ch. 9 §9.2)
 
-**Cocartesian fibrations.** The marked cotensor [⟦D¹⟧, E]^♮ := ⟦D¹⟧\ᵐE has as maps W → [⟦D¹⟧, E]^♮ the maps W × ⟦D¹⟧ → E, and (p ↓ X)^♮ := E ×_X [⟦D¹⟧, X]^♮. For p : E → X, the context Fib(X) consists of E, p and:
+**Cocartesian fibrations.** The marked cotensor [⟦D¹⟧, E]^♮ := ⟦D¹⟧\ᵐE has as maps W → [⟦D¹⟧, E]^♮ the maps W × ⟦D¹⟧ → E, and (p ↓ X)^♮ := E ×_X [⟦D¹⟧, X]^♮. For p : E → X, the context Fib(X) := (E : ⋆, p : E → X cocart) is finite. `cocart` (and its dual `cart`) is a mutually declared proof-relevant scheme, whose clauses are the following. Its data are the projections of p's evidence:
 - **(CF-1)** a left adjoint ℓ^♮ to the restriction r^♮ : [⟦D¹⟧, E]^♮ → (p ↓ X)^♮, with an `inv` unit, a counit ε^♮ whose naturality cells are `inv`, and an `inv` triangle cell τ_ℓ : ε^♮ℓ^♮ ∘ ℓ^♮η ≅ 1. The counit itself is not `inv`.
 - **(CF-hom)** at every level, the dual structure, triangle cell included, on the map of fibred homs Hom_E(x, y) → Hom_X(px, py) at the generic pair x, y : E × E → E. At other pairs it is pulled back.
 - **(CF-wh)** whiskering by cells of E preserves the distinguished cells, which are the cells that the lift structure produces.
 
+The hom maps carry `cart`, and theirs `cocart`, so the tower is the scheme's recursion. `dist` (distinguished families) and `cc` (the k-cells of Fib(X): mixed cells at `dist` cells inv at every level) are property schemes, recursive through the hom maps. DESC₀, (LOC-fib) and DESC^− conclude the mark, with evidence heads whose projections are their outputs at each level. Base change, and maps between groupoids, have certificates.
+
 **Descent data.** Γ is a finite context with a marking μ of some of its variables of positive dimension, γ is a diagram over Γ, and S := colim^μ_Γ[γ]. Desc^μ(Γ; γ) has:
-- for each object variable x, a fibration p_x : E_x → γ(x) with the data of Fib(γ(x));
+- for each object variable x, a fibration (E_x, p_x cocart) : Fib(γ(x));
 - for each variable v of dimension d ≥ 1 with 0-source x and 0-target y, a map E_v : B_v ×_{γ(x)} E_x → E_y over γ(v), where B_v := γ(x) ⊗ Dᵈ⁻¹, with one `inv` cell identifying its restriction to γ(x) ⊗ ∂Dᵈ⁻¹ with the boundary datum assembled from the faces of v and the lower cells (a composite face is read as the pasting of its data);
 - for each marked v, the mark `inv` on κ_v. For d = 1, κ_v is the comparison of E_x with the pullback γ(v)*E_y. For d ≥ 2 it is the comparison of E_v with the transport along the top cell of Dᵈ⁻¹.
 
@@ -257,11 +284,11 @@ LIFT₀ gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t. Standing constraint: no rul
                λ_c : pr₀ ⇒ pr₁ ∘ tr_c,  a 2-cell between maps c₀*E → E over c ▹ π
 (tr-mark)  λ_c is distinguished: its components at points are cocartesian, and its naturality cells at the cells of c₀*E
            are distinguished in E's CF-hom tower, at the variance of their level
-(tr-lift)  for all s : W → c₀*E and T : W → c₁*E over B:  LIFT (ch. 7 §7.1) for
+(tr-lift)  for all s : W → c₀*E and T : W → c₁*E over B:  (LIFT) for
                R_{s,T} := (pr₁ ▹ –) ∘ (λ_c ▹ s) :  cells tr_c ∘ s ⇒ T over B  →  2-cells pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s)
-(tr-cc)    the LIFT₀ filler of (tr-lift) at a distinguished 2-cell (in the sense of (tr-mark)) is inv
+(tr-cc)    the filler of (tr-lift) at k = 0 at a distinguished 2-cell (in the sense of (tr-mark)) is inv
 ```
-No comparison cell is chosen separately: (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) are LIFT₀ fillers at candidate lifts, inv by (tr-cc), and joined by LIFT₁ (spec §9.2).
+No comparison cell is chosen separately: (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) are fillers of (tr-lift) at k = 0, at candidate lifts, inv by (tr-cc), and joined by its fillers at k = 1 (spec §9.2).
 
 A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs: E_x := ι_x*E, E_v := tr_{ι_v}(E) along the cocone cell ι_v : ι_x ∘ π_v ⇒ ι_y ∘ γ(v) between maps B_v → S, the boundary cell by the derived (tr-nat) and (tr-comp), and κ_v `inv` by the derived (tr-ps). On cells it uses the derived (tr-map).
 ```

@@ -613,6 +613,10 @@ The inputs to check in the lemma are three:
 - If both pass, the lead question is commutation of internal sequential colimits with globe cotensors, Q([Dʲ, X], [Dʲ, i]) ≃ [Dʲ, Q(X, i)], in every interpretation of items 1–7 (with R1 and R2). The alternative is an interpretation where it fails. The high cuts follow it as the second question.
 - If the lemma fails, the coordinator's form applies instead: the two comparisons at every cut.
 
+**In-house, after the lemma failed (2026-12-22).**
+- *What was tried.* Reducing c_Z to groupoidal points with item 4 needs base change along G → T, which is again not a fibration. Factoring Z → T through its free cocartesian fibration Z ↓ T needs base change along the unit Z → Z ↓ T, which is the same problem. Both routes are circular.
+- *Decorated structures satisfy (a) and (b)* (sketch). In M_{≥1}-type structures the class on a sequential colimit is the union of the stage classes, and pullbacks and finite cotensors are componentwise. So a countermodel has to make sequential colimits more than unions of their stages. Round 6 records this.
+
 Whether the same commutation also bears on DESC-tr is not yet checked. Its first researcher round reduced it to van Kampen sequential colimits (spec §9.2, Status).
 
 ## 2. The former SUB

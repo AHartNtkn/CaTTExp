@@ -36,6 +36,10 @@ Definition infer ms G t := infer_kernel names rules 40 ms G t.
 Definition checks ms (G : Ctx name) t A :=
   match infer ms G t with Some B => eqb_ty name name_eqb A B | None => false end.
 Definition judge ms G t := kernel_judge names rules ms G t.
+(* A rejection is stated with the sound refutation: a proof that no derivation exists. *)
+Definition rejected ms (G : Ctx name) t A := refuted names rules 40 ms G t A = true.
+Lemma rejected_sound ms G t A : rejected ms G t A -> ok_tm names rules ms G t A -> False.
+Proof. apply refuted_sound. intros [p|b]; [apply des_eqb_refl|apply brep_eqb_refl]. Qed.
 
 Definition ctx (As : list (Ty name)) := fold_left (@extend name) As empty.
 Abbreviation obs := (@obs name).
@@ -64,21 +68,17 @@ Definition succ_body := comp (N (var 0)) (var 1) (leg nat_sig [] 1 1 (id_sub_n n
 Definition succ a := lam 1 1 1 (lam_ix ga [] nat_sig [] (id_sub_n name 1) (N (var 0)) succ_body) (subs [a]).
 Example succ_typed : checks [] ga (succ (var 0)) (arr star (N (var 0)) (N (var 0))) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example zero_is_not_succ : checks [] ga (zero (var 0)) (arr star (N (var 0)) (N (var 0))) = false.
+Example zero_is_not_succ : rejected [] ga (zero (var 0)) (arr star (N (var 0)) (N (var 0))).
 Proof. vm_compute. reflexivity. Qed.
 Example reversed_target_rejected :     (* an operation out of the sort into A *)
-  checks [] ga (all_ (ctx [star; star; obs 1 0]) [] 1 1 (id_sub_n name 1)) star = false.
+  rejected [] ga (all_ (ctx [star; star; obs 1 0]) [] 1 1 (id_sub_n name 1)) star.
 Proof. vm_compute. reflexivity. Qed.
-Example parameter_on_sort_rejected :   (* a parameter that mentions the sort *)
-  checks [] ga (all_ (ctx [star; obs 1 1; star]) [] 2 2 (subs [var 0; var 0])) star = false.
+Example reversed_target_reason : declaration 1 1 (ctx [star; star; obs 1 0]) [] = false.
 Proof. vm_compute. reflexivity. Qed.
-
-(* The has_ctx P premise: a Λ whose parameter context is ill formed *)
-Definition bad_P := ctx [obs 0 0].
-Example bad_parameters_rejected :
-  checks [] ga (lam 1 1 1 (lam_ix bad_P [] nat_sig [] (subs [var 0]) (var 0) (var 2)) (subs [var 0]))
-    (arr star (var 0) (N (var 0))) = false.
-Proof. vm_compute. reflexivity. Qed.
+(* No example tests that the parameters avoid the sorts: parameters are the entries
+   before q, so a well-scoped E cannot mention a sort in them, and every rule checks E.
+   The has_ctx P premise of Λ, β and their cell forms cannot be isolated either: the
+   premise after it checks P again. It stays because the design asks for it. *)
 
 (* The composite that S79's first closed encoding rejected: β and an inverse β
    whose bodies mention the same nested ∀, one over (A, X), one over (A, W, X). *)
@@ -115,7 +115,7 @@ Example composite_accepted : checks [] ga composite (arr (arr star a0 (S0 a0)) f
 Proof. vm_compute. reflexivity. Qed.
 Example composite_inv : jinv (judge [] ga composite) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example wrong_end_rejected : checks [] ga composite (arr (arr star a0 (S0 a0)) from2 from1) = false.
+Example wrong_end_rejected : rejected [] ga composite (arr (arr star a0 (S0 a0)) from2 from1).
 Proof. vm_compute. reflexivity. Qed.
 
 (* η is Λ on cells at β, and it is inv because β is *)
@@ -157,8 +157,10 @@ Proof. vm_compute. reflexivity. Qed.
 Example op_unmarked_not_inv : jinv (judge [] empty (op_d [])) = false.
 Proof. vm_compute. reflexivity. Qed.
 Example mark_on_sort_rejected :        (* inv is allowed only on an operation here *)
-  checks [] empty (all_ e1 [(0, inv)] 0 0 sub_empty) star = false.
+  rejected [] empty (all_ e1 [(0, inv)] 0 0 sub_empty) star.
 Proof. vm_compute. reflexivity. Qed.
+Example mark_on_sort_reason : marks_ok 0 e1 [(0, inv)] = false /\ marks_ok 0 e1 [] = true.
+Proof. vm_compute. split; reflexivity. Qed.
 Definition op_beta ms := former (n_brep (mk_brep b_op_beta 0 0 1))
   (d_ctx empty [] (d_ctx e1 ms (d_sub sub_empty d_nil))) (subs [var 0; var 1]).
 Example op_beta_typed :

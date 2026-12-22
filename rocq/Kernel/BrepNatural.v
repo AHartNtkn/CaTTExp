@@ -166,17 +166,10 @@ Proof.
   destruct (Nat.leb (S (len E)) q); [reflexivity|].
   rewrite !andb_true_iff. intros [rest last]. split; [now apply IH|now apply u_entry_ok].
 Qed.
-Lemma u_params_free q E : params_free q E = true -> params_free q (uctx E) = true.
-Proof.
-  induction E as [|E IH A]; [reflexivity|]. cbn [params_free unfold_ctx len]. rewrite ?u_len.
-  rewrite !andb_true_iff. intros [rest last]. split; [now apply IH|].
-  destruct (Nat.leb (S (len E)) q); [|reflexivity].
-  apply negb_true_iff in last. apply negb_true_iff. now apply ty_free_unfold.
-Qed.
 Lemma u_positive q E ms : positive q E ms = true -> positive q (uctx E) ms = true.
 Proof.
-  unfold positive. rewrite !andb_true_iff, u_len, u_marks_ok. intros [[[a b] c] d].
-  repeat split; auto using u_entries_ok, u_params_free.
+  unfold positive. rewrite !andb_true_iff, u_len, u_marks_ok. intros [[a b] d].
+  repeat split; auto using u_entries_ok.
 Qed.
 Lemma u_declaration q i E ms : declaration q i E ms = true -> declaration q i (uctx E) ms = true.
 Proof.
@@ -208,7 +201,7 @@ Proof.
   destruct tgt as [n| | |]; try (destruct src; discriminate).
   change (unfold_ty sig defs (arr star src (var n))) with (arr star (utm src) (@var K n)).
   assert (entry : entry_ok q E (arr star src (var n)) = true).
-  { unfold positive in pos. rewrite !andb_true_iff in pos. destruct pos as [[[_ ok] _] _].
+  { unfold positive in pos. rewrite !andb_true_iff in pos. destruct pos as [[_ ok] _].
     apply negb_false_iff, Nat.leb_le in guard. exact (entries_lookup q E E d _ ok guard found). }
   destruct src as [j|D0 A0 r0|k0|k0 ix0 r0].
   - cbn [unfold_tm]. rewrite u_sort_at. destruct (sort_at q E j); intros [= <- <- <-].
@@ -230,9 +223,6 @@ Proof.
     destruct (utm (former k0 ix0 r0)) as [j'| | |] eqn:us; try reflexivity.
     cbn [uses_from] in free'. unfold sort_at. rewrite free'. reflexivity.
 Qed.
-
-Lemma u_shift p q ms : shift_marks p q ms = shift_marks p q ms.
-Proof. reflexivity. Qed.
 
 Lemma u_data_nil : udata d_nil = d_nil. Proof. reflexivity. Qed.
 Lemma u_data_ctx G ms rest : udata (d_ctx G ms rest) = d_ctx (uctx G) ms (udata rest). Proof. reflexivity. Qed.

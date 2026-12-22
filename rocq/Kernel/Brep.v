@@ -105,16 +105,11 @@ Fixpoint entries_ok q (E0 : Ctx K) (E : Ctx K) : bool :=
   | empty => true
   | extend E' A => if Nat.leb (len E) q then true else entries_ok q E0 E' && entry_ok q E0 A
   end.
-Fixpoint params_free q (E : Ctx K) : bool :=        (* the parameters do not mention the sorts *)
-  match E with
-  | empty => true
-  | extend E' A => params_free q E' && (if Nat.leb (len E) q then negb (ty_uses q A) else true)
-  end.
 Definition is_op q (E : Ctx K) i := Nat.leb q i && match lookup E i with Some (arr star _ _) => true | _ => false end.
 Definition marks_ok q (E : Ctx K) (ms : marks) :=
   forallb (fun '(i, m) => if Nat.ltb i q then true
                           else match m with inv => is_op q E i | _ => false end) ms.
-Definition positive q (E : Ctx K) ms := Nat.leb q (len E) && entries_ok q E E && params_free q E && marks_ok q E ms.
+Definition positive q (E : Ctx K) ms := Nat.leb q (len E) && entries_ok q E E && marks_ok q E ms.
 Definition declaration q i (E : Ctx K) ms := positive q E ms && sort_at q E i.
 
 (* The generic model's operation at entry d : S → X_k: its source and body. *)

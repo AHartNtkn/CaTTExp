@@ -601,3 +601,25 @@ Together these are the one-edge problem itself. Round 2 obtained it from straigh
 **(M4)** "Recovers DESC_{k+1} for cocartesian θ" uses (D-cc), so it is circular until (a) and (b) are proved. Withdrawn as a derivation. It remains true as a consistency check, since both are sourced.
 
 *Status:* DESC-mix in the cylinder-piece form is a sketch. The pullback-cylinder form is cited. (a) and (b) are open (owner: this thread, S59). Agda: the triangle instance is `Descent/TriangleMixed` (PR 1215, honesty review passed, merged).
+
+### 16.2 Toward (a) and (b): G₁-tot over the Gray cylinder (in-house sketch, 2026-12-22)
+
+Fix an unmarked edge h : x → y, with B := γ(x), t : E_x → γ(h)*E_y the transport over B, and C_h = (B ⊗ ⟦D¹⟧) ⊔_{B × {1}} γ(y).
+
+**Claim (a′).** E|_{C_h} ≃ T := ((B ⊗ ⟦D¹⟧) ×_B E_x) ⊔_{E_x × {1}} E_y, glued along t, with E_y over γ(y).
+
+**(b) follows from (a′).** A map T → E′ over S is, by the pushout's universal property, a map (B ⊗ ⟦D¹⟧) ×_B E_x → E′ together with a map E_y → E′ that agree along t on E_x × {1}. That is exactly the pullback-cylinder comparison θ_h with the given ends. The same holds for higher cells, at every level of the representing property. So the in-house content is (a′) alone.
+
+**Proof plan for (a′), following §15.**
+- *Step 1 (representables).* For e : E_x over b, glue P_e → C_h by DESC₀ at μ = all over C_h's pushout. Over B ⊗ ⟦D¹⟧ use the pullback (B ⊗ ⟦D¹⟧) ×_B (e ↓ E_x), whose 0-end and 1-end are both e ↓ E_x. Over γ(y) use t(e) ↓ E_y, glued along t. Unlike §15, nothing has to descend along A ⊠ ⟦D¹⟧ → A × ⟦D¹⟧: the piece is already the Gray cylinder, so Lemma L is not used.
+- *Step 2 (freeness).* As in §15 step 2, with (B1)–(B2): maps P_e → Q into a cocartesian Q are a point of Q over (b, 0). This uses (D-all) over C_h and (D-cc) over B ⊗ ⟦D¹⟧, applied to the free map only (L3).
+- *Step 3 (homs).* Read off from the fibres of P_e:
+  - Hom_T((e, 0), (e′, s)) = Hom_{B⊗D¹}((b, 0), (b′, s)) ×_{B(b, b′)} E_x(e, e′) for s = 0, 1, the hom of the pullback cylinder;
+  - Hom_T((e, 0), z) = E_y(t e, z) ×_{γ(y)(γ(h)b, pz)} Hom_{C_h}((b, 0), pz) for z : E_y.
+
+  These are the homs of T, computed by the pushout along E_x × {1}. This is the step where the Gray base enters. *It is owed:* the second formula needs the hom of a pushout of total spaces over the base pushout C_h, i.e. DESC-univ applied to C_h together with a fibrewise computation.
+- *Step 4.* As in §15 step 4, with B3: T → C_h is cocartesian with fibres E_x and E_y and transport t. Uniqueness of gluing (DESC₀ and invertible DESC₁ at the lax marking, which is sourced, since an equivalence is cocartesian) gives E|_{C_h} ≃ T.
+
+*Consistency:* with E_x = B (point fibres), T = B ⊗ ⟦D¹⟧ ⊔ γ(y) = C_h, which is right. With B a point, T = (E_x × ⟦D¹⟧) ⊔ E_y, the cartesian collage of §15, which is right too (M3: the Gray square is excluded).
+
+*Status:* plan with steps 1, 2 and 4 at sketch level and step 3's pushout hom owed. Owner: this thread (S59).

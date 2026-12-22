@@ -996,3 +996,14 @@ Status of input (i): **open** until the naturality form lands. Gap marks (§33.1
 **Consolidated open step for C5⁺** (besides input (i)): the marked gluing of §35.3, i.e. (a) a marked presentation theorem, (b) soundness in the non-saturated ambient, and (c) the relative constructions with D-paths. It closes Full with point-dependent bodies, and together with route (B) it closes BREP-β. These are the outbox prompt's questions. Both use the same step, invariance along D-paths. That step is in hand: §35.2 for formers, route (B) for spans.
 
 **§35.3 addendum: the tensor also needs marked paths** (`reviews/slot-coherence-cells-check-2026-12-22.md` §3, PR 1500). With one repair, (SLOT-coh) with cells gives naturality of the planar structure in every slot for cells in D. For α invertible only by a tower and R nonempty, no rule forms ⟪L, α, R⟫. So "𝓕₀ is monoidal" along G-paths does not follow from any rule that reads marks. This is §35.1's obstruction at a new place. Former 3 joins Full and BREP among the rows that need gluing along marked paths. The outbox prompt now says so (former 3, question 2(c)). For R a free shape, cells out of ⟦Θ⟧ are given by data, so a direct argument may exist. Owned here.
+
+### 36.1 Check of §36 and §34.9 item 4 (`reviews/c5plus-brep-reduction-check-2026-12-22.md`, PR 1503, argument level)
+
+**§36's reduction is right.** BREP-β is Theorem R in the marked gluing. **Its last paragraph is withdrawn.** Full and BREP do not share one step that is already in hand:
+- *Spans are still needed.* Invariance along D moves a term along an equivalence, but rec_σ : μΔ → σ is not invertible. So BREP needs the marked gluing over the span shapes J too.
+- *Matching in D (owned here).* The relational cell ν_σ(c) must equal β_σ(c) by a cell in D. The matching lemma should give this: κ ∈ D by (B3), Λκ by LAM-inv, and the rest are comparison cells. It has to be written.
+- *Route (B)'s rule inputs are not complete.* LIFT-inv covers DESC only at the full marking, and a partial μ occurs exactly inside binder bodies (owner: the mark thread, §11.2). The (SLOT-coh) heads need span and inv clauses (owner: S40).
+
+**§34.9 item 4: the contractibility argument is right, but it waits on items 2 and 3.** "Both composites restrict to the same diagram" uses nest, and the slot action on the invertible cell p ∘ (η ⊗ η) ≅ η. Once those land, it needs no new rule.
+
+The outbox prompt was adjusted to match: 2(d) asks for the span version and the match in D, the span translation is listed as a sketch, former 3 says ⟦–⟧ is monoidal, and (UP-inv) for descent is limited to pseudo colimits.

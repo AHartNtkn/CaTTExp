@@ -1,6 +1,7 @@
 -Q . CaTTExp
 Syntax.v
 Pasting.v
+PasteTree.v
 TypingWith.v
 Duality.v
 PastingCheck.v
@@ -8,6 +9,7 @@ CheckWith.v
 Weakening.v
 Subst.v
 DerivedWithBase.v
+PasteDual.v
 Suspension.v
 GraySupport.v
 GrayMarks.v

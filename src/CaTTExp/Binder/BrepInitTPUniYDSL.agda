@@ -14,8 +14,8 @@
 --
 -- `lc-ok` types a local coherence (`lc`) whose statement the pure
 -- checker accepts (BrepInitTPAuto.autoB, tt at a concrete statement).
--- Every fixed-shape local coherence of BrepUniYGenG is typed through it
--- here, each with its certificate tt; `lcB-ok` types the forward and
+-- Every `lc`/`lcB`-built local coherence of BrepUniYGenG is typed through
+-- it here (the end conversions cb/ca are not lc-built and are not here), each with its certificate tt; `lcB-ok` types the forward and
 -- reverse pair (`BiOK`). The n-ary distributivity cell `rwDistNB` has a
 -- statement depending on the list length, so it is typed at the lengths
 -- BrepUniYGenG uses (2, 3, 4, 6; `rwDistN2-ok` .. `rwDistN6-ok`), not

@@ -58,10 +58,7 @@ A declared variable may carry marks, and a substitution must preserve them: x[σ
 (INV⇒PS)    t inv,  hd(t) ≥ 1                                                ⟹  t ps
 (OBJ-k)     t has 0-target C,  C grpd_k,  hd(t) ≥ k                          ⟹  t inv
 (OBJ-seg)   some p < m with Σ_{p<h≤m} dₕ ≥ k and the 0-target of xₘ[γ] grpd_k  ⟹  g[γ] inv
-(INV-pt)    α : f ⇒ g a k-cell between maps W → Z, k ≥ 1, with W, Z, α not mentioning w;
-            α ps;   Γ, w : ⊤ → W ⊢ (w ; α) inv                             ⟹  α inv
 ```
-- (INV-pt) adds no term: a pseudo cell between maps is `inv` when it is `inv` at a generic point.
 - Every comparison cell of a former in §2 is `inv`.
 
 **Evidence.** `t inv` is not closed under giving explicit inverse data, since then it would not be decidable. *Evidence* covers that case. It is a finite tree, checked structurally:

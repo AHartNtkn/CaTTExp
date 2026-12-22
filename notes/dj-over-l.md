@@ -453,7 +453,40 @@ This is the strict case (kernel ω-categories). In Cat_ω it is Gepner–Heine C
 - An n-cell of T: the same at level n, using CF-hom's level-n lifts (alternating variance), with prescribed boundary from the (n−1)-step.
 - Coherence (composition and whiskering of the lifted cells): uniqueness of distinguished lifts at each level, together with CF-wh. This is where review (b)'s addition is used: "distinguished ⟺ invertible filler", and strict interchange inside one object.
 
-*Gaps.* (1) That the lifts at successive levels assemble into a functor T → B_d, and not just a family of cells. This needs the contractibility of the space of lifts at every level, which is the kernel's uniqueness clause for each level's adjunction. (2) Essential surjectivity and full faithfulness of r_d, which follow from the same uniqueness. Both are standard in Gepner–Heine's proof, but not yet written in kernel terms. *Status: plan only; owner this thread.* DJ-sec_L and DJ-uni_L at full height stay by citation (Cor. 4.3.15, Thm 4.5.6) until this is written and checked.
+*Gaps.* (1) That the lifts at successive levels assemble into a functor T → B_d, and not just a family of cells. This needs the contractibility of the space of lifts at every level, which is the kernel's uniqueness clause for each level's adjunction. (2) Essential surjectivity and full faithfulness of r_d, which follow from the same uniqueness. Both are standard in Gepner–Heine's proof, but not yet written in kernel terms. *Status: superseded by §12.4.* DJ-sec_L and DJ-uni_L at full height stay by citation (Cor. 4.3.15, Thm 4.5.6) until this is written and checked.
+
+### 12.4 F1 in house: r_d is an equivalence, by coinduction on homs (sketch, 2026-12-22)
+
+§12.3's plan lifts cells one dimension at a time and then has to assemble them (its gap (1)). The argument below avoids the assembly. It shows r_d is an equivalence using the coinductive definition of equivalence (chapter 7, the `uni` pattern): r_d is essentially surjective on objects, and on every hom object it is again an r_d, of a hom fibration, one level down.
+
+**Setting.** p : E → X satisfies CF-1, CF-hom and CF-wh. B_d ⊂ [⟦D¹⟧, E] is the sub-object whose objects are the cocartesian arrows and whose (n+1)-cells are those with distinguished filler at every level. CF-wh makes B_d closed under composition and whiskering. r_d : B_d → p ↓ X sends γ̃ : e → ℓ to (e, pγ̃). p ↓ X is the lax comma: a morphism (e, γ) → (e′, γ′) is (u : e → e′, v : x → x′, σ : v γ ⇒ γ′ · pu), with σ in Hom_X(pe, x′).
+
+**Lemma P (pointwise CF-1).** For a cocartesian γ̃ : e → ℓ over γ : pe → x, and any ℓ′ over x′, precomposition gives an equivalence of hom objects Hom_E(ℓ, ℓ′) ≃ Hom_E(e, ℓ′) ×_{Hom_X(pe, x′)} Hom_X(x, x′).
+*Proof.* Apply the hom equivalence of ℓ^♮ ⊣ r^♮ at generalised elements T, with source (e, γ) and target r(1_{ℓ′}) = (ℓ′, 1_{x′}). A map (e, γ) → (ℓ′, 1) in (p ↓ X)^♮ is (k, v) together with an invertible cell pk ≅ vγ, i.e. a T-point of the right side. A map γ̃ → 1_{ℓ′} in [⟦D¹⟧, E]^♮ is (k, w) together with an invertible cell k ≅ wγ̃, i.e. a T-point of Hom_E(ℓ, ℓ′) (k is determined up to a contractible choice). Since T is arbitrary, Yoneda gives the equivalence of hom objects. ∎
+
+**Lemma H (homs of B_d).** For γ̃ : e → ℓ and γ̃′ : e′ → ℓ′ in B_d, write q := p_{e, ℓ′} : Hom_E(e, ℓ′) → Hom_X(pe, x′). By CF-hom, q is a cartesian fibration satisfying CF-hom and CF-wh one level down, with the next variance. Then:
+- Hom_{B_d}(γ̃, γ̃′) ≃ Σ_{u : e → e′, v : x → x′} {distinguished τ in Hom_E(e, ℓ′) with target γ̃′ u and source over v γ}.
+- Hom_{p↓X}(rγ̃, rγ̃′) ≃ Σ_{u, v} {σ : v γ ⇒ γ′ · pu}.
+- On homs, r_d is Σ_{u, v} of the fibre of r_d(q) : B_d(q) → X ↓ q over the fixed endpoint γ̃′ u.
+
+*Proof.* A morphism of [⟦D¹⟧, E] is (u, w : ℓ → ℓ′, τ : w γ̃ ⇒ γ̃′ u). By Lemma P, w is the same as a pair (w γ̃, v) with p(w γ̃) = v γ. So the data is (u, v, an object of Hom_E(e, ℓ′) over v γ, and τ from it to γ̃′ u). B_d asks τ to be distinguished in q, which by CF-hom's definition of distinguished at the next level is the recursive clause. Its image under p is σ := pτ. ∎
+
+**Theorem (F1).** r_d is an equivalence.
+*Proof, coinductively.*
+- *Objects.* Given (e, γ), CF-1 gives the cocartesian lift γ̃ = ℓ^♮(e, γ) with r γ̃ ≅ (e, γ) (invertible unit). So r_d is essentially surjective.
+- *Homs.* By Lemma H, r_d on Hom(γ̃, γ̃′) is a Σ of fibres of r_d(q) over fixed endpoints. q satisfies the same hypotheses, with the variance flipped, and r_d(q) is an equivalence by the coinductive hypothesis. Fibres of an equivalence over a fixed endpoint, and Σ over a common base, are equivalences.
+- By the coinductive definition of equivalence (chapter 7), r_d is an equivalence. ∎ (sketch)
+
+*Where laxness goes.* A lax family's naturality cell σ is an *object* of the hom-level comma X ↓ q. So it is lifted by CF-1 of q, not by anything at the top level. This is why CF-1 for the marked comma alone suffices once CF-hom is imposed at every level. It also explains why the earlier rule (CF-1 at the top level only, with a lax ℓ) forced fibres of dimension ≤ 2 (§11.2).
+
+*Role of the round-2 tests.* They are not needed for this argument. Response 2's arrow test identifies the cocartesian, as opposed to distinguished, families inside B_d: those whose filler is invertible on vertices and mixed cells. That is the step that turns DJ-cocart_L^d into DJ-cocart_L^♮ (§12).
+
+*Checks still owed.*
+- (i) Orientation: the lax comma's σ : vγ ⇒ γ′ · pu has its fixed end at the target. This matches q being cartesian. The opposite orientation (the oplax comma) has no lifts, consistent with R1's calibration. This should be checked against the spec's convention for p ↓ X.
+- (ii) Lemma P uses the hom equivalence of ℓ^♮ ⊣ r^♮ at all generalised elements T. That is what an adjunction of ω-categories provides, but it is worth writing out once in kernel terms.
+- (iii) Lemma H's last step identifies the recursive "distinguished" clause with B_d(q). That is CF-hom's definition, provided q's distinguished cells are taken in q's fibred homs (review F2b).
+
+**Consequences.** DJ-sec_L and DJ-uni_L at full height now have in-house sketches. The section h of §12 is r_d⁻¹ applied to the radial family. Strongness and uniqueness follow from r_d being an equivalence over p ↓ X: maps into B_d over p ↓ X are unique up to contractible choice. The citations to Cor. 4.3.15 and Thm 4.5.6 become cross-checks. *Status: sketch, independent check pending. Owner: this thread (S58).*
 
 ## 14. After round 2 of the lax-straightening answer (2026-12-22)
 
@@ -485,7 +518,7 @@ The old §3.3 sketch (`universe-free-principles.md`) computes the homs of the co
 
 *Step 4 (conclusion).* With these homs, Coll(f) → ⟦D¹⟧ satisfies CF-1: the lift at (a,0) is (a,0) → fa, and its universal property is the hom formula. It satisfies CF-hom: the hom maps are the fibre projections of P_a, which are cocartesian fibrations, so their homs alternate by §12's Lemma A. Its fibres are A and B and its transport is f. Uniqueness of gluing (DESC₀ together with invertible DESC₁) gives Coll(f) ≃ glue(A, B, f). ∎ (sketch)
 
-*Dependencies.* DJ_L at full height: DJ-cocart_L is sketched in house (§12). DJ-sec_L and DJ-uni_L are by citation until F1 (§12.3) is closed. The descent of P_a's A × ⟦D¹⟧-piece along the localisation A ⊠ ⟦D¹⟧ → A × ⟦D¹⟧ is a lemma to write out: a glued fibration over A ⊠ ⟦D¹⟧ descends iff its transport is cocartesian. Its "if" direction is the only one used.
+*Dependencies.* DJ_L at full height: DJ-cocart_L is sketched in house (§12). DJ-sec_L and DJ-uni_L have an in-house sketch via F1 (§12.4). The descent of P_a's A × ⟦D¹⟧-piece along the localisation A ⊠ ⟦D¹⟧ → A × ⟦D¹⟧ is a lemma to write out: a glued fibration over A ⊠ ⟦D¹⟧ descends iff its transport is cocartesian. Its "if" direction is the only one used.
 
 **Lists over a directed B.** L_B is the one-vertex object with a B-labelled loop: x together with ΣB glued at both ends, where ΣB is the pushout of two points along B ⊠ ∂⟦D¹⟧ → B ⊠ ⟦D¹⟧. Put M := Hom(x, x).
 - By DESC₀ over these pushouts, a cocartesian fibration over L_B with fibre N at x is the same as a fibration over B ⊠ ⟦D¹⟧ glued, at the lax marking, from B × N and B × N along a transport B × N → B × N over B, i.e. a functor B × N → N. Only objects are involved, so DESC₀ suffices. The product here is cartesian, since a map over B out of B × N is a functor B × N → N.

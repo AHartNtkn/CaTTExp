@@ -131,3 +131,29 @@ Qed.
 
 Corollary top_chain_correct hs : top_chain hs = chain true (tensor_dim hs) hs.
 Proof. symmetry. apply chain_at_top. Qed.
+
+Lemma dedup_in w X : In w (dedup X) <-> In w X.
+Proof.
+  induction X as [|x X IH]; [reflexivity|]. cbn [dedup].
+  destruct (tuple_member x X) eqn:occurs.
+  - apply tuple_member_spec in occurs. rewrite IH. cbn [In].
+    split; [now right|]. intros [->|found]; assumption.
+  - simpl. now rewrite IH.
+Qed.
+
+Lemma close_faces_congr fuel cs X Y :
+  (forall w, In w X <-> In w Y) ->
+  forall w, In w (close_faces fuel cs X) <-> In w (close_faces fuel cs Y).
+Proof.
+  revert X Y. induction fuel as [|fuel IH]; intros X Y equal w; [apply equal|].
+  cbn [close_faces]. apply IH. intros u.
+  rewrite !dedup_in, !in_app_iff, !in_flat_map.
+  setoid_rewrite equal. tauto.
+Qed.
+
+Lemma down_congr {K} (D : Ctx K) X Y :
+  (forall w, In w X <-> In w Y) ->
+  forall w, In w (down D X) <-> In w (down D Y).
+Proof.
+  intros equal. unfold down. apply close_faces_congr. intros w. now rewrite !dedup_in.
+Qed.

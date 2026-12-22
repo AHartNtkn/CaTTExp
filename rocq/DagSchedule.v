@@ -94,6 +94,7 @@ Definition infer_from_cache cache c n : option (Ty K) :=
 
 Definition fast_claim cache c n A : bool :=
   match PositiveMap.find n raw with
+  | Some (item_var i) => fast_variable sig index c i A
   | Some (item_coh h args) =>
       known (heads cache) h && fast_coherence sig index fuel (raw_types cache) c h args A
   | _ => false
@@ -228,16 +229,21 @@ Proof.
   destruct (fast_claim cache c n A) eqn:fast; cbn [orb]; intros checked.
   - unfold fast_claim in fast.
     destruct (PositiveMap.find n raw) as [[]|] eqn:stored; try discriminate.
-    apply andb_true_iff in fast as [head_checked inst].
-    destruct (consistent n (item_coh r l) stored) as (value & entry & eval).
-    cbn [eval_item] in eval.
-    destruct (PositiveMap.find r values) as [[]|] eqn:head; try discriminate.
-    destruct (eval_args values l) as [s|] eqn:args; [|discriminate].
-    injection eval as <-.
-    unfold term_at in term. rewrite entry in term. injection term as <-.
-    eapply fast_coherence_sound; [exact consistent|exact (raw_types_sound _ sound)|
-      exact ctx|exact (contexts_sound _ sound c G ctx_ok ctx)|exact head|
-      exact (heads_sound _ sound _ _ _ head_checked head)|exact args|exact ty|exact inst].
+    + destruct (consistent n (item_var n0) stored) as (value & entry & eval).
+      cbn [eval_item] in eval. injection eval as <-.
+      unfold term_at in term. rewrite entry in term. injection term as <-.
+      exact (wf_var sig side G n0 B (contexts_sound _ sound c G ctx_ok ctx)
+        (fast_variable_sound sig index consistent c n0 A G B ctx ty fast)).
+    + apply andb_true_iff in fast as [head_checked inst].
+      destruct (consistent n (item_coh r l) stored) as (value & entry & eval).
+      cbn [eval_item] in eval.
+      destruct (PositiveMap.find r values) as [[]|] eqn:head; try discriminate.
+      destruct (eval_args values l) as [s|] eqn:args; [|discriminate].
+      injection eval as <-.
+      unfold term_at in term. rewrite entry in term. injection term as <-.
+      eapply fast_coherence_sound; [exact consistent|exact (raw_types_sound _ sound)|
+        exact ctx|exact (contexts_sound _ sound c G ctx_ok ctx)|exact head|
+        exact (heads_sound _ sound _ _ _ head_checked head)|exact args|exact ty|exact inst].
   - exact (infer_from_cache_sound cache c n G t B sound ctx_ok ctx term
       (type_matches_sound sig _ _ checked)).
 Qed.

@@ -142,6 +142,8 @@ let () =
   let args, reference_checker, scheduled_checker, query_checker =
     match args with
     | "--catt" :: rest -> rest, check_reference_catt, check_claims_catt, check_against_catt
+    | "--symbolic" :: rest ->
+        rest, check_reference_symbolic, check_claims_symbolic, check_against_symbolic
     | _ -> args, check_reference, check_claims_gray, check_against_gray
   in
   let path, marks_path =
@@ -149,7 +151,7 @@ let () =
     | [path] -> path, None
     | ["--marks"; marks; path] -> path, Some marks
     | _ ->
-        prerr_endline "usage: cattexp-reference [--catt] [--marks MARKS] FILE";
+        prerr_endline "usage: cattexp-reference [--catt | --symbolic] [--marks MARKS] FILE";
         exit 2
   in
   try

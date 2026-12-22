@@ -24,6 +24,10 @@ Proof.
     f_equal; assumption.
 Qed.
 
+Lemma last_lookup (G : Ctx K) (A : Ty K) :
+  lookup (extend G A) (len G) = Some A.
+Proof. cbn [lookup]. now rewrite Nat.eqb_refl. Qed.
+
 End Identity.
 
 Section Derived.
@@ -57,10 +61,6 @@ Proof.
   - exact (substitute_ty sig side closed D (arr A t u) a G s ds).
   - exact (closed_ty_weaken G (const_ty sig k) w (const_ty_wf k v)).
 Qed.
-
-Lemma last_lookup (G : Ctx K) (A : Ty K) :
-  lookup (extend G A) (len G) = Some A.
-Proof. cbn [lookup]. now rewrite Nat.eqb_refl. Qed.
 
 Theorem dangling_wf G i A :
   dangling G i A -> wf_ctx sig side G * wf_tm sig side G (var i) A.

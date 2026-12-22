@@ -11,6 +11,23 @@ Inductive expression :=
 | union : expression -> expression -> expression
 | product : expression -> expression -> expression.
 
+Fixpoint expr_eqb e f :=
+  match e, f with
+  | zero, zero | epsilon, epsilon => true
+  | literal a, literal b => Nat.eqb a b
+  | union a b, union c d | product a b, product c d =>
+      expr_eqb a c && expr_eqb b d
+  | _, _ => false
+  end.
+
+Lemma expr_eqb_sound e f : expr_eqb e f = true -> e = f.
+Proof.
+  revert f. induction e; destruct f; simpl; try discriminate; try reflexivity.
+  - now rewrite Nat.eqb_eq; intros ->.
+  - rewrite andb_true_iff. intros [left right]. now rewrite (IHe1 f1 left), (IHe2 f2 right).
+  - rewrite andb_true_iff. intros [left right]. now rewrite (IHe1 f1 left), (IHe2 f2 right).
+Qed.
+
 Fixpoint denotes (e : expression) (xs : tuple) : Prop :=
   match e with
   | zero => False
@@ -168,11 +185,12 @@ Proof.
 Qed.
 
 Fixpoint equal_up_to n e f : bool :=
+  if expr_eqb e f then true else
   Bool.eqb (nullable e) (nullable f) &&
   match n with
   | 0 => true
   | S k => forallb (fun a => equal_up_to k (derivative e a) (derivative f a))
-                   (next_letters e ++ next_letters f)
+                   (nodup Nat.eq_dec (next_letters e ++ next_letters f))
   end.
 
 Lemma equal_up_to_spec n e f :
@@ -180,21 +198,27 @@ Lemma equal_up_to_spec n e f :
   forall xs, length xs <= n -> (denotes e xs <-> denotes f xs).
 Proof.
   revert e f. induction n as [|n IH]; intros e f; cbn [equal_up_to].
-  - rewrite andb_true_r, Bool.eqb_true_iff. split.
+  - destruct (expr_eqb e f) eqn:identical.
+    { apply expr_eqb_sound in identical. subst f. tauto. }
+    rewrite andb_true_r, Bool.eqb_true_iff. split.
     + intros equal [|a xs] bound; [|simpl in bound; lia].
       now rewrite <- !nullable_spec, equal.
     + intros same. specialize (same [] ltac:(simpl; lia)).
       rewrite <- !nullable_spec in same. destruct (nullable e), (nullable f); intuition discriminate.
-  - rewrite andb_true_iff, Bool.eqb_true_iff, forallb_forall. split.
+  - destruct (expr_eqb e f) eqn:identical.
+    { apply expr_eqb_sound in identical. subst f. tauto. }
+    rewrite andb_true_iff, Bool.eqb_true_iff, forallb_forall. split.
     + intros [nullable_eq compare] [|a xs] bound.
       * now rewrite <- !nullable_spec, nullable_eq.
       * split; intros accepts.
         -- assert (occurs : In a (next_letters e ++ next_letters f)).
            { apply in_or_app. left. exact (next_letters_complete e a xs accepts). }
+           apply nodup_In with (decA := Nat.eq_dec) in occurs.
            apply derivative_spec in accepts. apply derivative_spec.
            apply (proj1 (IH _ _) (compare a occurs) xs); [simpl in bound; lia|exact accepts].
         -- assert (occurs : In a (next_letters e ++ next_letters f)).
            { apply in_or_app. right. exact (next_letters_complete f a xs accepts). }
+           apply nodup_In with (decA := Nat.eq_dec) in occurs.
            apply derivative_spec in accepts. apply derivative_spec.
            apply (proj1 (IH _ _) (compare a occurs) xs); [simpl in bound; lia|exact accepts].
     + intros compare. split.

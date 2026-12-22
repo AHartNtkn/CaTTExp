@@ -21,7 +21,8 @@ def stream_chunks(path, text, stream):
         yield from re.findall(r'^  "([^"]*)" ∷$', block, re.MULTILINE)
         return
 
-    imports = re.findall(r"^open import (\w+)$", text, re.MULTILINE)
+    imports = {module.rsplit(".", 1)[-1]
+               for module in re.findall(r"^open import ([\w.]+)$", text, re.MULTILINE)}
     for name in body.split(" ++ "):
         if not re.fullmatch(re.escape(stream) + r"[0-9]+", name):
             raise ValueError(f"unexpected stream component: {name}")

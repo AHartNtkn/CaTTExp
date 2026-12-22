@@ -1,4 +1,4 @@
-From Stdlib Require Import Bool.Bool Lists.List PArith.BinPos FSets.FMapPositive.
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List PArith.BinPos FSets.FMapPositive.
 From CaTTExp Require Import Syntax TypingWith CheckWith DagTable DagIndexed DagInstantiate DagClaims.
 Import ListNotations.
 
@@ -100,6 +100,54 @@ Proof.
     rewrite (inst_type_sound index consistent fuel args s' r0 B A B'
       found_args found_type evaluated_B matches).
     exact (derivation G t ctx found_term).
+Qed.
+
+Fixpoint raw_slot length ctx i :=
+  match length with
+  | 0 => None
+  | S n =>
+      match PositiveMap.find ctx raw with
+      | Some (item_extend prev A) => if Nat.eqb i n then Some A else raw_slot n prev i
+      | _ => None
+      end
+  end.
+
+Lemma raw_slot_sound length ctx G i A B :
+  len G = length -> ctx_at entries ctx = Some G ->
+  raw_slot length ctx i = Some A -> eval_rty entries A = Some B ->
+  lookup G i = Some B.
+Proof.
+  revert ctx G. induction length as [|n IH]; intros ctx G size found result typed;
+    [discriminate|].
+  cbn [raw_slot] in result.
+  destruct (PositiveMap.find ctx raw) as [[]|] eqn:raw_ctx; try discriminate.
+  destruct (consistent ctx (item_extend r r0) raw_ctx) as (value & entry & evaluated).
+  cbn [eval_item] in evaluated.
+  destruct (ctx_at entries r) as [G'|] eqn:prefix; try discriminate.
+  destruct (eval_rty entries r0) as [C|] eqn:ty; try discriminate.
+  injection evaluated as <-. unfold ctx_at in found.
+  rewrite entry in found. injection found as <-.
+  cbn [lookup len] in *. injection size as size. rewrite size.
+  destruct (Nat.eqb i n).
+  - injection result as <-. congruence.
+  - exact (IH r G' size prefix result typed).
+Qed.
+
+Definition fast_variable c i A :=
+  match ctx_at entries c with
+  | Some G =>
+      match raw_slot (len G) c i with Some B => rty_eqb B A | None => false end
+  | None => false
+  end.
+
+Lemma fast_variable_sound c i A G B :
+  ctx_at entries c = Some G -> eval_rty entries A = Some B ->
+  fast_variable c i A = true -> lookup G i = Some B.
+Proof.
+  intros ctx ty. unfold fast_variable. rewrite ctx.
+  destruct (raw_slot (len G) c i) as [A'|] eqn:slot; [|discriminate].
+  intros matched. apply rty_eqb_sound in matched. subst A'.
+  exact (raw_slot_sound (len G) c G i A B eq_refl ctx slot ty).
 Qed.
 
 Definition fast_coherence claims c h args A :=

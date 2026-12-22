@@ -17,8 +17,9 @@ cell mark verdicts for terms without formers. `GrayMarksSubst.v` proves
 that both verdicts are preserved by substitutions respecting annotations.
 
 The metatheory includes weakening, substitution, type uniqueness,
-presupposition, identity substitutions, and suspension. Suspension takes
-preservation of the side condition as a premise. The generic substitution
+presupposition, identity substitutions, and suspension. Generic suspension takes
+preservation of the side condition as a premise. `CattSuspension.v`
+discharges that premise for Finster–Mimram CaTT. The generic substitution
 theorem takes closed constant types, presupposition also takes well-formed
 constant types, and generic checker completeness takes reflexive constant
 equality and complete constant-validity decisions. These are theorem premises.
@@ -37,7 +38,9 @@ python3 rocq/cross_check.py checker/agda/KcheckCross.agda > rocq/KcheckCross.v
 
 The verification run checked 834 side conditions, 834 typing verdicts, and
 554 cell mark verdicts. Both Agda and Rocq accepted the pure export,
-which includes accepted and rejected heads. The integrated export also includes deferred formers.
+which includes 815 accepted and 19 rejected heads. The direct and symbolic
+implementations both agree with that export. The integrated export also
+contains deferred formers.
 
 ## Compiled certificate checker
 
@@ -60,7 +63,8 @@ python3 dag_query.py --scheduled \
 
 Use `--catt` for Finster–Mimram CaTT certificates, including DagSmall, DagMid
 and Horiz3 query 2. This mode uses a verified memo of free-variable sets
-for head checks. The default uses the directed Gray rule. Exported native
+for head checks. The default uses the direct directed Gray rule. Use `--symbolic` for the
+factored Gray implementation. Exported native
 mark claims can be converted with `dag_query.py --marks` and passed with
 `cattexp-reference --marks MARKS FILE`.
 
@@ -81,23 +85,50 @@ The producer's claimed typing, mark values, ordering, and query alignment
 are all checked.
 
 The compiled checker accepted DagSmall and the 18,794-item DagMid against
-their separate query tables, and accepted the 13 typed mark exports from
-`08-marks.ktt`. It rejected mutations to the root type, a typing claim,
-the query alignment, and a mark verdict.
+their separate query tables, and accepted all 66 typed mark exports from the numbered vignettes.
+It rejected mutations to the root type, a typing claim, the query alignment,
+and a mark verdict.
 
-## Remaining scope
+The repository's two deliberately bad cone claims can also be replayed.
+The adapter reads the wrong node-type claim and the wrong oracle-answer
+claim from the committed data and supplies their correctly typed controls:
+
+```sh
+python3 verify_negatives.py --exe ./cattexp-reference
+python3 verify_negatives.py --rocq > ConeNegatives.v
+rocq compile -Q . CaTTExp ConeNegatives.v
+```
+
+## Theorems and remaining scope
 
 `GraySupport.v` defines the direct variable-form Gray rule.
-`GraySymbolicRule.v` proves that the symbolic rule gives the same verdict.
-Its factored supports avoid enumerating the tensor product before comparing
-the supports. Use `cross_check.py --symbolic` to evaluate that implementation
-on the parity export.
-`SealedHead.v` checks applications against sealed interfaces and proves
-that expansion preserves typing and marks. A language of named primitive
-heads and inverse operations remains to be integrated. `StrictCell.v`
-ports the cell construction and its transport along a chain map.
-`StrictComplex.v` gives the tensor boundary and proves its Leibniz law.
-The interpretation of derivable terms in the strict model still needs proof.
+`GraySymbolicRule.v` proves that the symbolic rule gives the same verdict,
+and `GrayFast.v` proves soundness and completeness of the symbolic typing
+checker. Factored supports avoid materializing products of tuple sets.
+Use `cross_check.py --symbolic` to evaluate this checker on the parity
+export. The direct implementation ran faster on that export.
+
+`SealedHead.v` checks named interfaces and proves that applying a sealed
+definition and expanding its checked body preserves typing and marks.
+`DesHeads.v` defines the inverse and cancellation operations with closed
+disk arities, checks their marked arguments, and proves checker soundness,
+completeness, and scoping of the result interfaces. The Rocq examples
+verify all four result types through dimension four. A proof of their
+well-formedness in every dimension and parity on the integrated kernel
+remain outstanding.
+
+`StrictCell.v` defines cells and transport along chain maps.
+`StrictTypedMap.v` proves this transport for cellular substitutions.
+`StrictSoundness.v` proves the derivation induction with two explicit
+geometric premises, construction of the total cell and reconstruction
+from closed support. The port still needs proofs of those premises.
+
+`Print Assumptions` reports no global axioms for the core and symbolic
+checkers, mark substitution, the CaTT certificate and typed mark
+checkers, marked sealed expansion, the DES checker and result scoping,
+and the conditional strict interpretation theorem. The two geometric
+premises appear in the last theorem's type. The executable trust is
+described above.
 
 Horiz3 query 2 can be regenerated from the committed fixture with
 `tools/rc_query2.py`, then emitted with `tools/dag_horiz3_q2.py`. The

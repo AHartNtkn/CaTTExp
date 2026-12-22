@@ -133,7 +133,7 @@ Question 2 and "What is known" state Proposition E correctly, as a sketch, and d
 - *Step 3, variance: correct.* In x ↓ S the homs over b are {b f ⇒ g}, contravariant in b. In the slice M ↓ φ′ they are {θ ⇒ θ′ ∘ c}, covariant in c. So M ↓ φ′ → M has cartesian 1-cells and cocartesian 2-cells, which is the coop-dual that (CF-hom) asks for, and not the op-dual. The relevant slice is that of the fibrewise exponential M over W, which is what the mixed cylinder gives.
 - *Step 4: correct.*
 
-What it rests on: G⁺'s mixed collage over a general base W, which the spec has by proof for W = ⟦D¹⟧ and by citation in general, and the coop-dual of DJ-cocart_L. The repair is mine, so the author should read it.
+What it rests on: G⁺'s mixed collage over a general base W, which the spec has by proof for W = ⟦D¹⟧ and by citation in general, and the coop-dual of DJ-cocart_L. The repair is mine; the author has read it and agrees.
 
 **Built parameters: the claim holds, for a better reason, and more generally.** The reason given (contractible fillers over a groupoid) covers pieces U, and not by itself pieces U ⊗ Dᵏ. Use the right adjoint R_U of K ↦ U ⊗ K : 𝒞 → 𝒦. The premise makes R_U(C) an ω-category with (n − 1)-truncated homs, so it is n-truncated in 𝒞, where the statement is known. This gives all cells with parameter U ⊗ K at once, as equivalences of mapping spaces, and those pass to arbitrary small colimits in W. So "finite" is not needed. Like the corollary, this rests on (D2). Point 2 (why it is not (GD)) is correct.
 

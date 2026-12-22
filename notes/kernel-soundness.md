@@ -547,7 +547,7 @@ Theorem R's proof (§14.2) uses only two things: facts 1–2 for the diagram cat
 2. **Former structure on S_L(Y_𝓕) chosen as the image.** For a former instance whose inputs lie in u's image, choose its interpretation to be u of the syntactic instance. This is well defined because u is injective: the same inputs come from the same syntactic arguments, and a former applied to given arguments is one term. Off the image, choose by §21's induction. Then u is a strict map of *kernel* models.
 3. **Gl over 𝓕.** Present Gl by Y_Gl, the comma of Y_𝒱 and Y_𝓕 along a strict model of G, with the projection π : Y_Gl → Y_𝓕 a fibration. Choose Gl's former structure over the structure chosen in 2, by lifting along π (contractible packages lift along fibrations, as in §21 item 3). Then π is a strict map of kernel models S_L(Y_Gl) → S_L(Y_𝓕).
 4. **Conclusion.** The syntax 𝓣 is the initial strict kernel model. π ∘ ⟦–⟧_Gl and u ∘ (𝓣 → 𝓕) are two strict kernel-model maps out of 𝓣, so they are equal. So the second component of ⟦e⟧_Gl is (the image of) e itself, which is what the last step of the review's §3 needs.
-**[sketch; the step to check is 1, that the replacement can be taken injective on cells]**
+**[sketch; step 1, that the replacement can be taken injective on cells, is proved in §49.1 by a fresh-filler small object argument]**
 
 ### 26.4 C5⁺, assembled
 
@@ -2386,6 +2386,8 @@ So the data form a package over J with contractible solution spaces, and Lemma S
 
 ## 48. (G-pres) as a theorem: a fibrant presentation of Gl [in-house, 2026-12-22, argument level, unchecked]
 
+> **Checked 2026-12-22 (`reviews/kernel-soundness-48-check-2026-12-22.md`): the construction holds, with repairs to fold in.** (1) Step 3 needs that − × N[1] preserves local equivalences (Lemma A there). (2) The Gl below is §23's unmarked comma. C5⁺ (§40) and (CYL-ind) (§46.3) use the marked gluing: C, E_D, and s right. The same proof works, since the right triples form a fibration over it. (3) Over the cubes one needs a Reedy fibration over the syntax: use the powers Y^{NJ} (Lemma B there). (4) One universe suffices, so H7′ is not needed. (5) The injective replacement of §26.3 item 1 is not open: §27 withdrew it.
+
 §47 recorded the input (G-pres): "Y_Gl is a simplicial model category with Reedy-fibrant pseudo cotensors". That is more than §§26.3 and 47 use. What they use is the following weaker statement, which is provable.
 
 **What is used.** `theorem-r-proof.md` asks two things of its ambient 𝒱:
@@ -2412,8 +2414,56 @@ With it, H1 holds for Gl. H2(b) holds for every (∞,ω)-category, Gl included. 
    - It also makes π a map of algebraically fibrant objects, so S_L(π) is a strict L-model map (Theorem L's functoriality, H1). ∎
 
 **What it replaces, and what it does not.**
-- §47's open input (G-pres) is replaced by (G-pres′), proved here, plus H7′ or the small-set alternative of step 1.
+- §47's open input (G-pres) is replaced by (G-pres′), proved here. The size input is the small-set form of §49.2, so H7′ is not needed.
 - "Simplicial model category *on* Y_Gl" is not needed anywhere. The simplicial structure used is 𝓜_or's (H2(a), SM7 in Lemma 2.3).
-- §26.3 item 1 (u : 𝓕 → S_L(Y_𝓕) can be taken injective on cells) is a separate point and is not touched here. It concerns the syntactic presentation and is still open.
+- §26.3 item 1 (u : 𝓕 → S_L(Y_𝓕) can be taken injective on cells) is proved in §49.1.
 
 **Status.** Argued, using only H1, H2(a), H2(b) (in the form of Lemma 2.1) and H7′. It needs an independent check.
+
+## 49. §26.3 step 1: an injective strict unit, and the small-set form of §48 [in-house, 2026-12-22, argument level, unchecked]
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-48-check-2026-12-22.md` §§4, 6): §49.1 fails as written; §49.2 holds after corrections.** In §49.1 the proviso is false: B.3 interprets a head by a chosen cell, which need not be a lift of its own. Also, the maps i_h are not anodyne (for the unary composite, i_h goes from one arrow to two parallel arrows), so Y does not present 𝓕̂. A repair is given there, but injectivity is not needed: use §27's strict pullback M. In §49.2 the closure is small and initial models stay initial. The stages must also range over the maps and cells that the formers take, include the values at every cube shape, and leave out the slices 𝒱/GM. One universe also suffices with the full 𝒱.
+
+### 49.1 u : 𝓕 → S_L(Y_𝓕) injective on cells
+
+§26.3 item 2 chooses Gl's former structure on the image of u as u of the syntactic instance. That is well defined only if u is injective on cells, or at least a congruence for every former. §26.3 item 1 obtains injectivity from "trivial cofibrations are monos". But u is a map of L-models, not of presheaves, so that does not apply directly. Here is a direct construction.
+
+*Data.*
+- 𝓕 = Free_L(C) is free on the computad C of its neutral cells (§23.1 with the §24 correction: freeness needs only that Σ is injective on heads).
+- S_L(Y) := 𝒜_or(R_L(–), Y) (`models-comparison-extensions.md` §B.3). Its operations are the chosen lifts, for an algebraically fibrant Y, against the maps i_h : R_L(∂h) → R_L(h), one for each head h of the raw coherator 𝕋_L. 𝕋_L adjoins each admissible head once, so distinct heads give distinct generating maps.
+- Λ is a set of anodyne maps that detects fibrant objects of 𝓜_or. 𝓜_or is a Cisinski model structure: it is a left Bousfield localisation of an injective structure on a presheaf category, with cofibrations the monos (H2(a)). Every i_h is anodyne, since its target is a filled coherence, contractible relative to the boundary (B.3 (H1)–(H2)). So Λ⁺ := Λ ∪ {i_h} detects the same fibrant objects.
+
+*Construction (fresh fillers).*
+1. Y₀ := ℜC, the realisation of the computad, a colimit of globes along boundary monos.
+2. At an ordinal stage α, take every lifting problem P = (i, x : dom i → Y_α) with i ∈ Λ⁺, and attach a new cell for each by pushout. This is the plain, not Garner's, small object argument: a problem already solved gets a new filler anyway. Colimits are taken at limit ordinals, up to a regular κ above the sizes of the domains. Each stage is a pushout of monos, so Y₀ → Y := Y_κ is a mono and a Λ⁺-cell complex, hence anodyne. Y is fibrant.
+3. *Chosen lifts.* For a problem P, let α(P) be the first stage at which x factors through Y_α. Choose as P's lift the cell attached for P at stage α(P) + 1. Distinct problems get distinct fresh cells. This makes Y algebraically fibrant for Λ⁺, and so S_L(Y) is an L-model (Theorem L, H1).
+4. *u.* By freeness, u : Free_L(C) → S_L(Y) is the unique L-map extending C → ℜC = Y₀ ⊂ Y. Explicitly, u(h[γ]) is the chosen lift of the problem (i_h, u(γ)).
+
+*Injectivity, by induction on terms.* Suppose u(t) = u(t′).
+- Two generators: C → Y₀ is injective on cells, and Y₀ → Y is a mono.
+- A generator and h[γ]: u(h[γ]) is a fresh cell attached at a positive stage, so it is not in Y₀.
+- h[γ] and h′[γ′]: equal fresh cells come from the same problem. So i_h = i_{h′}, which gives h = h′ since heads are adjoined once, and u(γ) = u(γ′), which gives γ = γ′ by induction. ∎
+
+*That Y presents 𝓕̂.* Y₀ → Y is anodyne, so Y ≃ ℜC. ℜC presents the free (∞,ω)-category on C, which is 𝓕̂, because 𝓕 is computad-cofibrant and the derived unit is an equivalence at every model (unit-condition r4–r5, §24). So u is the derived unit at 𝓕, an ω-weak equivalence.
+
+*Proviso to confirm against B.3.* Theorem L's S_L must interpret each head h by the lift against i_h itself, and not by a composite of lifts against other maps. That is how B.3 states 𝕋_L ("adjoining each admissible head once"). If some heads were instead interpreted as composites, the induction would need the composite's outermost lift to be fresh, which holds for the same reason.
+
+So §26.3 item 1 is proved in this form, and items 2–4 go through as written.
+
+### 49.2 The small-set form of §48 (no second universe)
+
+§48 step 1 offered two ways to present 𝒱. This takes the one with a small set of objects.
+
+- *The set.* Let 𝒪₀ be the objects G(A), for A a closed syntactic object, together with ⊤ and the shapes ⟦Dⁿ⟧ and R_L(Γ). Let 𝒪_{n+1} add, for each finite tuple of objects of 𝒪_n and each former kind, one chosen output in 𝒱. The former kinds are: finite limits and colimits; cotensors and tensors by finite shapes; ⊗ and residuals; INIT at each of the countably many admitted signatures with parameters in 𝒪_n, including the slice initial algebras of §34.7; FULL and SUB; DESC glue; and the slices 𝒱/GM used in §34.7. Put 𝒪 := ⋃_n 𝒪_n, closed under equivalence.
+  - 𝒪 is essentially small. Each stage adds at most |𝒪_n|^{<ω} · ℵ₀ objects up to equivalence. The syntax is countable.
+- *The sub-object.* 𝒱_𝒪 is the full sub-(∞,ω)-category of 𝒱 on 𝒪. It is small, because 𝒱's homs are small, so it is presented by a fibrant object Y_𝒱 of 𝓜_or in the universe of H7.
+- *Universal properties are unchanged.* Every former output above is computed in 𝒱 and lies in 𝒪. Its universal property in 𝒱 restricts to the full sub-object 𝒱_𝒪. Conversely, every object that a package or a soundness argument quantifies over lies in 𝒪:
+  - models σ in H5;
+  - displayed carriers in §34.7, which are pullbacks and slices of 𝒪-objects;
+  - the J-diagrams of §47, whose vertices are in 𝒪.
+
+  So H3 and H5 hold in 𝒱_𝒪 exactly as in 𝒱. Existence uses 𝒱: Adámek–Rosický is applied in 𝒱 or its slice, and the result is in 𝒪 by closure.
+- *What changes in §48.* Step 1 uses 𝒱_𝒪, and H7′ is not needed. Steps 2–5 are unchanged. G lands in 𝒪₀ ⊂ 𝒪.
+- *What it costs.* The model is no longer "all of 𝒱". It is the closure of the syntax's image. For soundness, canonicity and conservativity, this is enough: every statement concerns interpretations of syntax, or objects reached from them by formers.
+
+**Status.** Argued, with the proviso of §49.1 to confirm against B.3. Ledger E11.

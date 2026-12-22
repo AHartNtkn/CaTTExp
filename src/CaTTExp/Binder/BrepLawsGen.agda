@@ -2,7 +2,9 @@
 -- The stability laws of BREP's binder interface (CaTTExp.Binder.Brep),
 -- former by former, over any set B of formers into which BREP's inject
 -- (`inj`); they are the fields of CaTTExp.Binder.Laws.BinderLaws for
--- BREP's formers (ledger S52 (b1′)).
+-- BREP's formers (ledger S52 (b1′)): side and result stability for any
+-- source oracle, argument stability given `ActComm` (outright for a
+-- source oracle that proposes nothing, `NoSrc`).
 --
 -- Under a substitution σ of the parameters by locally closed terms,
 -- when the side condition holds:
@@ -15,13 +17,23 @@
 --    mention no bound variable, and the comparisons with pure types
 --    instantiated at the θ-tags because those pure types are scoped
 --    (the cone shape is a well-formed context, `shapeOK`);
---  * the operation sources and the cone's check of their actions are
---    INIT's: the module assumes that the source oracle `src` proposes
---    no lim, colimit, list or cotensor (`nlim`, `nlst`, `nres`), as in
---    CaTTExp.Binder.BrepCoh (`noSrcO`); then every source check is
---    INIT's and the cone's cylinders are INIT's. Stability with source
---    extensions (S77(k), S77(m)) is open, ledger S52 (b1′);
---  * the argument telescopes and the result types commute with σ:
+--  * the operation sources and the cone's check of their actions, for
+--    any source oracle `src` (lims, colimits, lists, cotensors; S77(k),
+--    S77(m)): every check only gets easier under σ (`srcK-st`,
+--    `actEntry-st`), since at a parameter, where σ may put a source,
+--    the check already passes (a parameter mentions no variable of Δ);
+--  * the cone's argument telescope: at an entry with INIT's cylinder
+--    (goodTy) the cylinder commutes with σ for any `src`; the cone's
+--    side condition says every entry has INIT's cylinder or a source
+--    action, and goodTy excludes a source action before and after σ
+--    (`good-noAct`). At an entry with a source action the cylinder
+--    carries S(h); that it commutes with σ is the hypothesis `ActComm`
+--    of `args-stableH`, open, ledger S52 (b1′). With a source oracle
+--    that proposes nothing (`NoSrc`, CaTTExp.Binder.BrepCoh's
+--    `noSrcO`) no entry has a source action, and `NoSrc.args-stable`
+--    needs no hypothesis;
+--  * the argument telescopes (for the cone kinds, given ActComm) and
+--    the result types commute with σ:
 --    each is built from the parts by constructors, opening, the
 --    naturality cylinders and whiskers of CaTTExp.Binder.Cyl
 --    (CaTTExp.Binder.CylLaws) and pure types at the θ-tags.
@@ -33,6 +45,7 @@ open import CaTTExp.Binder.Brep
 open import CaTTExp.Binder.Init using (module ConstructionT)
 open import CaTTExp.Binder.LimHeads using (module PureEmb)
 open import CaTTExp.Naturality.DimOne using (K₁)
+open import CaTTExp.Naturality.Raw using (anyL)
 import CaTTExp.Binder.InitLawsGen as ILG
 import CaTTExp.Binder.ComprehensionLaws as CLs
 import CaTTExp.Subst P.∅ P.cattSide as Sb
@@ -40,9 +53,7 @@ import CaTTExp.Subst P.∅ P.cattSide as Sb
 module CaTTExp.Binder.BrepLawsGen (K B : Set)
   (_==K_ : K → K → Bool) (==K-sound : ∀ k l → T (k ==K l) → k ≡ l) (==K-refl : ∀ k → T (k ==K k))
   (_==B_ : B → B → Bool) (==B-sound : ∀ b c → T (b ==B c) → b ≡ c) (==B-refl : ∀ b → T (b ==B b))
-  (inj : BF → B) (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx) (src : SrcO B)
-  (nlim : ∀ b → SrcO.lim? src b ≡ nothing) (nlst : ∀ b → SrcO.lst? src b ≡ nothing)
-  (nres : ∀ b → SrcO.res? src b ≡ nothing) where
+  (inj : BF → B) (top? : K → Bool) (shape : P.Ctx → Maybe P.Ctx) (src : SrcO B) where
 
 open Syntax K B
 open import CaTTExp.Binder.SyntaxLemmas K B
@@ -50,7 +61,7 @@ open PureEmb K B
 open SrcO src
 open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top? shape src
 open ConstructionT K B (λ _ → inj (brep kAll badΘ)) top? (λ _ → false)
-  using (𝕊c; positive; sorts; base; marksOKAt; basedOK; goodTy; srt; mTm; tgtOK; okBelow; entryTy; bvPre; bvFrom; ⟪go⟫; ⟪_⟫; allSel; Datum; datum; cylTy)
+  using (𝕊c; positive; sorts; base; marksOKAt; basedOK; goodTy; srt; mTm; mTy; mTel; mSub; tgtOK; okBelow; entryTy; bvPre; bvFrom; ⟪go⟫; ⟪_⟫; allSel; Datum; datum; cylTy)
 module IL = ILG K B (λ _ → inj (brep kAll badΘ)) top? (λ _ → false)
 open CLs.ComprehensionLawsGen K B _==K_ ==K-sound ==K-refl _==B_ ==B-sound ==B-refl (inj (brep kAll badΘ))
   using (==Ty-[]; ==Tm-[]; ==Ty-refl; ==Tm-refl)
@@ -58,7 +69,7 @@ open Equality _==K_ ==K-sound _==B_ ==B-sound
 import CaTTExp.Binder.Cyl 𝕊c K₁ as Cy
 import CaTTExp.Binder.CylLaws 𝕊c K₁ as CL
 open import CaTTExp.Binder.CylOne 𝕊c using (K₁-scB)
-open import CaTTExp.Binder.CylOK 𝕊c using (goodTy-[])
+open import CaTTExp.Binder.CylOK 𝕊c using (goodTy-[]; goodTm)
 
 ------------------------------------------------------------------------
 -- Booleans.
@@ -331,50 +342,190 @@ module Stab (σ : Sub) (l : LC σ) where
   isSortAt-[] d m (cst _)       = refl
   isSortAt-[] d m (bnd _ _ _ _) = refl
 
-  -- Without operation sources beyond the sorts (src proposes nothing)
-  -- every source check is INIT's.
-  limSrc-no : ∀ d m S → limSrc d m S ≡ false
-  limSrc-no d m (bnd b zero Tel ⟨⟩) rewrite nlim b = refl
-  limSrc-no d m (bnd b zero Tel (_ ,ₛ _)) = refl
-  limSrc-no d m (bnd b (suc _) Tel _) = refl
-  limSrc-no d m (var _) = refl
-  limSrc-no d m (bvar _ _) = refl
-  limSrc-no d m (coh _ _ _) = refl
-  limSrc-no d m (cst _) = refl
+  -- Every source check survives σ, for any source oracle `src`: the
+  -- checks only read the parts of S, which σ maps part by part; at a
+  -- parameter (var i), where σ may put a source, the check passes
+  -- because a parameter mentions no variable of Δ, and σ's term does
+  -- not either. The proofs only use that a check implies its image.
+  orL : ∀ a {b} → T a → T (a ∨ b)
+  orL true _ = tt
 
-  muSrc-no : ∀ d m S → muSrc d m S ≡ false
-  muSrc-no d m (bnd b zero Tel ⟨⟩) rewrite nlim b = refl
-  muSrc-no d m (bnd b zero Tel (_ ,ₛ _)) = refl
-  muSrc-no d m (bnd b (suc _) Tel _) = refl
-  muSrc-no d m (var _) = refl
-  muSrc-no d m (bvar _ _) = refl
-  muSrc-no d m (coh _ _ _) = refl
-  muSrc-no d m (cst _) = refl
+  orR : ∀ a {b} → T b → T (a ∨ b)
+  orR true  _ = tt
+  orR false q = q
 
-  lstSrc-no : ∀ d m S → lstSrc d m S ≡ false
-  lstSrc-no d m (bnd b zero Tel ts) rewrite nlst b = refl
-  lstSrc-no d m (bnd b (suc _) Tel _) = refl
-  lstSrc-no d m (var _) = refl
-  lstSrc-no d m (bvar _ _) = refl
-  lstSrc-no d m (coh _ _ _) = refl
-  lstSrc-no d m (cst _) = refl
+  ∨-map : ∀ a b {a′ b′} → (T a → T a′) → (T b → T b′) → T (a ∨ b) → T (a′ ∨ b′)
+  ∨-map true  b {a′} f g p = orL a′ (f tt)
+  ∨-map false b {a′} f g p = orR a′ (g p)
 
-  resSrc-no : ∀ d m S → resSrc d m S ≡ false
-  resSrc-no d m (bnd b zero Tel ts) rewrite nres b = refl
-  resSrc-no d m (bnd b (suc _) Tel _) = refl
-  resSrc-no d m (var _) = refl
-  resSrc-no d m (bvar _ _) = refl
-  resSrc-no d m (coh _ _ _) = refl
-  resSrc-no d m (cst _) = refl
+  ise : ∀ d m t → T (isSortAt d m t) → T (isSortAt d m (t [ σ ]tm))
+  ise d m t = T-≡ (sym (isSortAt-[] d m t))
 
-  srcK-no : ∀ d m S → srcK d m S ≡ ((isSortAt d m S ∨ not (mTm d S)) ∨ false)
-  srcK-no d m S rewrite limSrc-no d m S | muSrc-no d m S | lstSrc-no d m S | resSrc-no d m S = refl
+  nme : ∀ d t → T (not (mTm d t)) → T (not (mTm d (t [ σ ]tm)))
+  nme d t = not-≡ (sym (IL.mTm-[] σ l d t))
 
-  srcK-st : ∀ d m S → T (srcK d m S) → T (srcK d m (S [ σ ]tm))
-  srcK-st d m S p =
-    T-≡ (sym (srcK-no d m (S [ σ ]tm)))
-      (T-≡ (cong (λ x → x ∨ false) (cong₂ _∨_ (sym (isSortAt-[] d m S)) (cong not (sym (IL.mTm-[] σ l d S)))))
-        (T-≡ (srcK-no d m S) p))
+  nmy : ∀ d A → T (not (mTy d A)) → T (not (mTy d (A [ σ ]ty)))
+  nmy d A = not-≡ (sym (IL.mTy-[] σ l d A))
+
+  not∨-l : ∀ a b → T (not (a ∨ b)) → T (not a)
+  not∨-l false b p = tt
+
+  -- An operation into Y after a free source (muEnts' last clause).
+  muEnts-free : ∀ d m Δ′ ms w u → T (muEnts d m Δ′) → T (not (mTy (suc d) (arr ⋆ w u))) →
+                T (muEnts d m (Δ′ ▸[ ms ] arr ⋆ w u))
+  muEnts-free d m ε ms w u () q
+  muEnts-free d m (Δ ▸[ ms′ ] B) ms w (bvar zero zero) p q =
+    i∧ (muEnts d m (Δ ▸[ ms′ ] B)) p
+       (orL (isSortAt (suc d) m w ∨ not (mTm (suc d) w)) (orR (isSortAt (suc d) m w) (not∨-l (mTm (suc d) w) false q)))
+  muEnts-free d m (Δ ▸[ ms′ ] B) ms w (var _) p q = i∧ (muEnts d m (Δ ▸[ ms′ ] B)) p q
+  muEnts-free d m (Δ ▸[ ms′ ] B) ms w (bvar zero (suc _)) p q = i∧ (muEnts d m (Δ ▸[ ms′ ] B)) p q
+  muEnts-free d m (Δ ▸[ ms′ ] B) ms w (bvar (suc _) _) p q = i∧ (muEnts d m (Δ ▸[ ms′ ] B)) p q
+  muEnts-free d m (Δ ▸[ ms′ ] B) ms w (coh _ _ _) p q = i∧ (muEnts d m (Δ ▸[ ms′ ] B)) p q
+  muEnts-free d m (Δ ▸[ ms′ ] B) ms w (cst _) p q = i∧ (muEnts d m (Δ ▸[ ms′ ] B)) p q
+  muEnts-free d m (Δ ▸[ ms′ ] B) ms w (bnd _ _ _ _) p q = i∧ (muEnts d m (Δ ▸[ ms′ ] B)) p q
+
+  mutual
+    srcK-st : ∀ d m S → T (srcK d m S) → T (srcK d m (S [ σ ]tm))
+    srcK-st d m S =
+      ∨-map (isSortAt d m S ∨ not (mTm d S)) _
+        (∨-map (isSortAt d m S) _ (ise d m S) (nme d S))
+        (∨-map (limSrc d m S) _ (limSrc-st d m S)
+          (∨-map (muSrc d m S) _ (muSrc-st d m S)
+            (∨-map (lstSrc d m S) _ (lstSrc-st d m S) (resSrc-st d m S))))
+
+    limSrc-st : ∀ d m S → T (limSrc d m S) → T (limSrc d m (S [ σ ]tm))
+    limSrc-st d m (bnd b zero Tel ⟨⟩) p with lim? b
+    ... | just Θ′ rewrite len-tel[] Tel σ =
+      ∧-map ((b ==B inj (brep kAll Θ′)) ∧ (len Tel ==ℕ P.len Θ′)) (limTel d m Tel) (λ x → x) (limTel-st d m Tel) p
+    ... | nothing = p
+    limSrc-st d m (bnd b zero Tel (_ ,ₛ _)) ()
+    limSrc-st d m (bnd b (suc _) Tel _) ()
+    limSrc-st d m (var _) ()
+    limSrc-st d m (bvar _ _) ()
+    limSrc-st d m (coh _ _ _) ()
+    limSrc-st d m (cst _) ()
+
+    limTel-st : ∀ d m Tel → T (limTel d m Tel) → T (limTel d m (Tel [ σ ]tel))
+    limTel-st d m ε _ = tt
+    limTel-st d m (Tel ▸[ _ ] arr ⋆ t _) = ∧-map (limTel d m Tel) _ (limTel-st d m Tel) (srcK-st (suc d) m t)
+    limTel-st d m (Tel ▸[ _ ] arr (arr A a b) t _) = ∧-map (limTel d m Tel) _ (limTel-st d m Tel) (natK-st (suc d) m t)
+    limTel-st d m (Tel ▸[ _ ] ⋆) ()
+
+    natK-st : ∀ d m t → T (natK d m t) → T (natK d m (t [ σ ]tm))
+    natK-st d m t = ∨-map (not (mTm d t)) _ (nme d t) (cohK-st d m t)
+
+    cohK-st : ∀ d m t → T (cohK d m t) → T (cohK d m (t [ σ ]tm))
+    cohK-st d m (coh _ _ γ) = cohSub-st d m γ
+    cohK-st d m (var _) ()
+    cohK-st d m (bvar _ _) ()
+    cohK-st d m (cst _) ()
+    cohK-st d m (bnd _ _ _ _) ()
+
+    cohSub-st : ∀ d m γ → T (cohSub d m γ) → T (cohSub d m (γ ∘ σ))
+    cohSub-st d m ⟨⟩ _ = tt
+    cohSub-st d m (γ ,ₛ t) =
+      ∧-map (cohSub d m γ) _ (cohSub-st d m γ) (∨-map (isSortAt d m t) _ (ise d m t) (natK-st d m t))
+
+    muSrc-st : ∀ d m S → T (muSrc d m S) → T (muSrc d m (S [ σ ]tm))
+    muSrc-st d m (bnd b zero Tel ⟨⟩) p with lim? b
+    ... | just Θ′ = ∧-map ((b ==B inj (brep kAll Θ′)) ∧ isPt Θ′) (muTel d m Tel) (λ x → x) (muTel-st d m Tel) p
+    ... | nothing = p
+    muSrc-st d m (bnd b zero Tel (_ ,ₛ _)) ()
+    muSrc-st d m (bnd b (suc _) Tel _) ()
+    muSrc-st d m (var _) ()
+    muSrc-st d m (bvar _ _) ()
+    muSrc-st d m (coh _ _ _) ()
+    muSrc-st d m (cst _) ()
+
+    muTel-st : ∀ d m Tel → T (muTel d m Tel) → T (muTel d m (Tel [ σ ]tel))
+    muTel-st d m (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (bvar zero zero)) = muEnts-st d m Δ′
+    muTel-st d m ε ()
+    muTel-st d m (Δ′ ▸[ _ ∷ _ ] _) ()
+    muTel-st d m (Δ′ ▸[ [] ] ⋆) ()
+    muTel-st d m (Δ′ ▸[ [] ] arr (arr _ _ _) _ _) ()
+    muTel-st d m (Δ′ ▸[ [] ] arr ⋆ (var _) _) ()
+    muTel-st d m (Δ′ ▸[ [] ] arr ⋆ (bvar zero (suc _)) _) ()
+    muTel-st d m (Δ′ ▸[ [] ] arr ⋆ (bvar (suc _) _) _) ()
+    muTel-st d m (Δ′ ▸[ [] ] arr ⋆ (coh _ _ _) _) ()
+    muTel-st d m (Δ′ ▸[ [] ] arr ⋆ (cst _) _) ()
+    muTel-st d m (Δ′ ▸[ [] ] arr ⋆ (bnd _ _ _ _) _) ()
+    muTel-st d m (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (var _)) ()
+    muTel-st d m (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (bvar zero (suc _))) ()
+    muTel-st d m (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (bvar (suc _) _)) ()
+    muTel-st d m (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (coh _ _ _)) ()
+    muTel-st d m (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (cst _)) ()
+    muTel-st d m (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (bnd _ _ _ _)) ()
+
+    muEnts-st : ∀ d m Δ′ → T (muEnts d m Δ′) → T (muEnts d m (Δ′ [ σ ]tel))
+    muEnts-st d m ε ()
+    muEnts-st d m (ε ▸[ _ ] ⋆) _ = tt
+    muEnts-st d m ((_ ▸[ _ ] _) ▸[ _ ] ⋆) ()
+    muEnts-st d m (ε ▸[ _ ] arr ⋆ w (bvar zero zero)) ()
+    muEnts-st d m ((Δ ▸[ ms′ ] B) ▸[ _ ] arr ⋆ w (bvar zero zero)) =
+      ∧-map (muEnts d m (Δ ▸[ ms′ ] B)) _ (muEnts-st d m (Δ ▸[ ms′ ] B)) (srcK-st (suc d) m w)
+    muEnts-st d m (ε ▸[ _ ] arr (arr _ _ _) _ _) ()
+    muEnts-st d m (ε ▸[ _ ] arr ⋆ _ (var _)) ()
+    muEnts-st d m (ε ▸[ _ ] arr ⋆ _ (bvar zero (suc _))) ()
+    muEnts-st d m (ε ▸[ _ ] arr ⋆ _ (bvar (suc _) _)) ()
+    muEnts-st d m (ε ▸[ _ ] arr ⋆ _ (coh _ _ _)) ()
+    muEnts-st d m (ε ▸[ _ ] arr ⋆ _ (cst _)) ()
+    muEnts-st d m (ε ▸[ _ ] arr ⋆ _ (bnd _ _ _ _)) ()
+    muEnts-st d m ((Δ ▸[ ms′ ] B) ▸[ ms ] arr (arr C a b) t u) =
+      ∧-map (muEnts d m (Δ ▸[ ms′ ] B)) _ (muEnts-st d m (Δ ▸[ ms′ ] B)) (nmy (suc d) (arr (arr C a b) t u))
+    muEnts-st d m ((Δ ▸[ ms′ ] B) ▸[ ms ] arr ⋆ w (var i)) p =
+      muEnts-free d m ((Δ ▸[ ms′ ] B) [ σ ]tel) ms (w [ σ ]tm) (lookupₛ σ i)
+        (muEnts-st d m (Δ ▸[ ms′ ] B) (l∧ (muEnts d m (Δ ▸[ ms′ ] B)) p))
+        (nmy (suc d) (arr ⋆ w (var i)) (r∧ (muEnts d m (Δ ▸[ ms′ ] B)) p))
+    muEnts-st d m ((Δ ▸[ ms′ ] B) ▸[ ms ] arr ⋆ w (bvar zero (suc j))) =
+      ∧-map (muEnts d m (Δ ▸[ ms′ ] B)) _ (muEnts-st d m (Δ ▸[ ms′ ] B)) (nmy (suc d) (arr ⋆ w (bvar zero (suc j))))
+    muEnts-st d m ((Δ ▸[ ms′ ] B) ▸[ ms ] arr ⋆ w (bvar (suc e) j)) =
+      ∧-map (muEnts d m (Δ ▸[ ms′ ] B)) _ (muEnts-st d m (Δ ▸[ ms′ ] B)) (nmy (suc d) (arr ⋆ w (bvar (suc e) j)))
+    muEnts-st d m ((Δ ▸[ ms′ ] B) ▸[ ms ] arr ⋆ w (coh Γ A τ)) =
+      ∧-map (muEnts d m (Δ ▸[ ms′ ] B)) _ (muEnts-st d m (Δ ▸[ ms′ ] B)) (nmy (suc d) (arr ⋆ w (coh Γ A τ)))
+    muEnts-st d m ((Δ ▸[ ms′ ] B) ▸[ ms ] arr ⋆ w (cst k)) =
+      ∧-map (muEnts d m (Δ ▸[ ms′ ] B)) _ (muEnts-st d m (Δ ▸[ ms′ ] B)) (nmy (suc d) (arr ⋆ w (cst k)))
+    muEnts-st d m ((Δ ▸[ ms′ ] B) ▸[ ms ] arr ⋆ w (bnd b y Ξ τ)) =
+      ∧-map (muEnts d m (Δ ▸[ ms′ ] B)) _ (muEnts-st d m (Δ ▸[ ms′ ] B)) (nmy (suc d) (arr ⋆ w (bnd b y Ξ τ)))
+
+    lstSrc-st : ∀ d m S → T (lstSrc d m S) → T (lstSrc d m (S [ σ ]tm))
+    lstSrc-st d m (bnd b zero Tel ts) p with lst? b
+    ... | just k = ∧-map (b ==B lstB k) (lstBody d m Tel ts) (λ x → x) (lstBody-st d m Tel ts) p
+    ... | nothing = p
+    lstSrc-st d m (bnd b (suc _) Tel _) ()
+    lstSrc-st d m (var _) ()
+    lstSrc-st d m (bvar _ _) ()
+    lstSrc-st d m (coh _ _ _) ()
+    lstSrc-st d m (cst _) ()
+
+    lstBody-st : ∀ d m Tel ts → T (lstBody d m Tel ts) → T (lstBody d m (Tel [ σ ]tel) (ts ∘ σ))
+    lstBody-st d m ε ts = srcSub-st d m ts
+    lstBody-st d m (_ ▸[ _ ] _) ts ()
+
+    srcSub-st : ∀ d m ts → T (srcSub d m ts) → T (srcSub d m (ts ∘ σ))
+    srcSub-st d m ⟨⟩ _ = tt
+    srcSub-st d m (ts ,ₛ t) = ∧-map (srcSub d m ts) _ (srcSub-st d m ts) (srcK-st d m t)
+
+    resSrc-st : ∀ d m S → T (resSrc d m S) → T (resSrc d m (S [ σ ]tm))
+    resSrc-st d m (bnd b zero Tel ts) p with res? b
+    ... | just l′ = ∧-map (b ==B resAllB l′) (resBody d m Tel ts) (λ x → x) (resBody-st d m Tel ts) p
+    ... | nothing = p
+    resSrc-st d m (bnd b (suc _) Tel _) ()
+    resSrc-st d m (var _) ()
+    resSrc-st d m (bvar _ _) ()
+    resSrc-st d m (coh _ _ _) ()
+    resSrc-st d m (cst _) ()
+
+    resBody-st : ∀ d m Tel ts → T (resBody d m Tel ts) → T (resBody d m (Tel [ σ ]tel) (ts ∘ σ))
+    resBody-st d m ((ε ▸[ _ ] arr ⋆ p _) ▸[ _ ] arr ⋆ c _) ⟨⟩ =
+      ∧-map (not (mTm (suc d) p)) _ (nme (suc d) p) (srcK-st (suc d) m c)
+    resBody-st d m ε _ ()
+    resBody-st d m (ε ▸[ _ ] _) _ ()
+    resBody-st d m (((_ ▸[ _ ] _) ▸[ _ ] _) ▸[ _ ] _) _ ()
+    resBody-st d m ((ε ▸[ _ ] ⋆) ▸[ _ ] _) _ ()
+    resBody-st d m ((ε ▸[ _ ] arr (arr _ _ _) _ _) ▸[ _ ] _) _ ()
+    resBody-st d m ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] ⋆) _ ()
+    resBody-st d m ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] arr (arr _ _ _) _ _) _ ()
+    resBody-st d m ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] arr ⋆ _ _) (_ ,ₛ _) ()
 
   okBaseK-st : ∀ m mb → T (okBaseK m mb) → T (okBaseK m (IL.mapP σ l mb))
   okBaseK-st m nothing ()
@@ -400,50 +551,162 @@ module Stab (σ : Sub) (l : LC σ) where
   boundOK-stable ε            p = tt
   boundOK-stable (Δ ▸[ ms ] A) p = positiveK-st (Δ ▸[ ms ] A) p
 
-  resActOK-no : ∀ d m S → resActOK d m S ≡ false
-  resActOK-no d m (var _) = refl
-  resActOK-no d m (bvar _ _) = refl
-  resActOK-no d m (coh _ _ _) = refl
-  resActOK-no d m (cst _) = refl
-  resActOK-no d m (bnd b (suc _) _ _) = refl
-  resActOK-no d m (bnd b zero ε _) = refl
-  resActOK-no d m (bnd b zero (ε ▸[ _ ] _) _) = refl
-  resActOK-no d m (bnd b zero (((_ ▸[ _ ] _) ▸[ _ ] _) ▸[ _ ] _) _) = refl
-  resActOK-no d m (bnd b zero ((ε ▸[ _ ] ⋆) ▸[ _ ] _) _) = refl
-  resActOK-no d m (bnd b zero ((ε ▸[ _ ] arr (arr _ _ _) _ _) ▸[ _ ] _) _) = refl
-  resActOK-no d m (bnd b zero ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] ⋆) _) = refl
-  resActOK-no d m (bnd b zero ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] arr (arr _ _ _) _ _) _) = refl
-  resActOK-no d m (bnd b zero ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] arr ⋆ _ _) (_ ,ₛ _)) = refl
-  resActOK-no d m (bnd b zero ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] arr ⋆ _ _) ⟨⟩) rewrite nres b = refl
 
-  actOK-no : ∀ d m S → actOK d m S ≡ false
-  actOK-no d m (bnd b zero Tel ⟨⟩) rewrite nlim b | resActOK-no d m (bnd b zero Tel ⟨⟩) = refl
-  actOK-no d m (bnd b zero Tel (_ ,ₛ _)) = refl
-  actOK-no d m (bnd b (suc _) Tel _) = refl
-  actOK-no d m (var _) = refl
-  actOK-no d m (bvar _ _) = refl
-  actOK-no d m (coh _ _ _) = refl
-  actOK-no d m (cst _) = refl
+  -- The cone's check of source actions (actEntry) survives σ, for any
+  -- source oracle, by the same argument as srcK-st.
+  limOcc-st : ∀ b Tel → T (is-just (limOcc (bnd b zero Tel ⟨⟩))) → T (is-just (limOcc (bnd b zero (Tel [ σ ]tel) ⟨⟩)))
+  limOcc-st b Tel p with lim? b
+  ... | nothing = p
+  ... | just Θ′ rewrite len-tel[] Tel σ with (b ==B inj (brep kAll Θ′)) ∧ (len Tel ==ℕ P.len Θ′)
+  ...   | true  = tt
+  ...   | false = p
 
-  lstOK-no : ∀ d m S → lstOK d m S ≡ false
-  lstOK-no d m (bnd b zero ε ts) rewrite nlst b = refl
-  lstOK-no d m (bnd b zero (_ ▸[ _ ] _) ts) = refl
-  lstOK-no d m (bnd b (suc _) Tel _) = refl
-  lstOK-no d m (var _) = refl
-  lstOK-no d m (bvar _ _) = refl
-  lstOK-no d m (coh _ _ _) = refl
-  lstOK-no d m (cst _) = refl
+  muOcc-st : ∀ b Tel → T (is-just (muOcc (bnd b zero Tel ⟨⟩))) → T (is-just (muOcc (bnd b zero (Tel [ σ ]tel) ⟨⟩)))
+  muOcc-st b Tel p with lim? b
+  ... | nothing = p
+  ... | just Θ′ with (b ==B inj (brep kAll Θ′)) ∧ isPt Θ′
+  ...   | false = p
+  muOcc-st b (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (bvar zero zero)) p | just Θ′ | true rewrite len-tel[] Δ′ σ with 1 <ℕ suc (len Δ′)
+  ... | true  = tt
+  ... | false = p
+  muOcc-st b ε () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ _ ∷ _ ] _) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] ⋆) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] arr (arr _ _ _) _ _) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] arr ⋆ (var _) _) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] arr ⋆ (bvar zero (suc _)) _) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] arr ⋆ (bvar (suc _) _) _) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] arr ⋆ (coh _ _ _) _) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] arr ⋆ (cst _) _) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] arr ⋆ (bnd _ _ _ _) _) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (var _)) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (bvar zero (suc _))) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (bvar (suc _) _)) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (coh _ _ _)) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (cst _)) () | just Θ′ | true
+  muOcc-st b (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (bnd _ _ _ _)) () | just Θ′ | true
 
-  actEntry-no : ∀ ns A → actEntry ns A ≡ false
-  actEntry-no ns ⋆ = refl
-  actEntry-no ns (arr ⋆ S T₀) rewrite actOK-no 0 ns S | lstOK-no 0 ns S = ∧-false (isSortAt 0 ns T₀ ∧ mTm 0 S)
-    where ∧-false : ∀ a → (a ∧ false) ≡ false
-          ∧-false true  = refl
-          ∧-false false = refl
-  actEntry-no ns (arr (arr _ _ _) _ _) = refl
+  lstOcc-st : ∀ b ts → T (is-just (lstOcc (bnd b zero ε ts))) → T (is-just (lstOcc (bnd b zero ε (ts ∘ σ))))
+  lstOcc-st b ts p with lst? b
+  ... | nothing = p
+  ... | just k with b ==B lstB k
+  ...   | true  = tt
+  ...   | false = p
+
+  resOcc-st : ∀ b ms ms′ p′ u c u′ → T (is-just (resOcc (bnd b zero ((ε ▸[ ms ] arr ⋆ p′ u) ▸[ ms′ ] arr ⋆ c u′) ⟨⟩))) →
+              T (is-just (resOcc (bnd b zero ((ε ▸[ ms ] arr ⋆ (p′ [ σ ]tm) (u [ σ ]tm)) ▸[ ms′ ] arr ⋆ (c [ σ ]tm) (u′ [ σ ]tm)) ⟨⟩)))
+  resOcc-st b ms ms′ p′ u c u′ q with res? b
+  ... | nothing = q
+  ... | just l′ with b ==B resAllB l′
+  ...   | true  = tt
+  ...   | false = q
+
+  srcIdOfSort-st : ∀ d m t → T (srcIdOfSort d m t) → T (srcIdOfSort d m (t [ σ ]tm))
+  srcIdOfSort-st d m (coh Γ A (⟨⟩ ,ₛ x)) p with coh Γ A ⟨⟩ ==Tm coh (ε ▸ ⋆) (arr ⋆ (var 0) (var 0)) ⟨⟩
+  ... | true  = ise d m x p
+  ... | false = p
+  srcIdOfSort-st d m (coh Γ A ⟨⟩) ()
+  srcIdOfSort-st d m (coh Γ A ((_ ,ₛ _) ,ₛ _)) ()
+  srcIdOfSort-st d m (var _) ()
+  srcIdOfSort-st d m (bvar _ _) ()
+  srcIdOfSort-st d m (cst _) ()
+  srcIdOfSort-st d m (bnd _ _ _ _) ()
+
+  mutual
+    actOK-st : ∀ d m S → T (actOK d m S) → T (actOK d m (S [ σ ]tm))
+    actOK-st d m (bnd b zero Tel ⟨⟩) =
+      ∨-map ((is-just (limOcc (bnd b zero Tel ⟨⟩)) ∧ actTel d m Tel) ∨ (is-just (muOcc (bnd b zero Tel ⟨⟩)) ∧ muActOK d m Tel)) _
+        (∨-map (is-just (limOcc (bnd b zero Tel ⟨⟩)) ∧ actTel d m Tel) _
+          (∧-map (is-just (limOcc (bnd b zero Tel ⟨⟩))) _ (limOcc-st b Tel) (actTel-st d m Tel))
+          (∧-map (is-just (muOcc (bnd b zero Tel ⟨⟩))) _ (muOcc-st b Tel) (muActOK-st d m Tel)))
+        (resActOK-st d m (bnd b zero Tel ⟨⟩))
+    actOK-st d m (bnd b zero Tel (_ ,ₛ _)) ()
+    actOK-st d m (bnd b (suc _) Tel _) ()
+    actOK-st d m (var _) ()
+    actOK-st d m (bvar _ _) ()
+    actOK-st d m (coh _ _ _) ()
+    actOK-st d m (cst _) ()
+
+    actTel-st : ∀ d m Tel → T (actTel d m Tel) → T (actTel d m (Tel [ σ ]tel))
+    actTel-st d m ε _ = tt
+    actTel-st d m (Tel ▸[ _ ] arr ⋆ t _) = ∧-map (actTel d m Tel) _ (actTel-st d m Tel) (itemOK-st (suc d) m t)
+    actTel-st d m (Tel ▸[ _ ] arr (arr _ _ _) t _) =
+      ∧-map (actTel d m Tel) _ (actTel-st d m Tel) (∨-map (not (mTm (suc d) t)) _ (nme (suc d) t) (srcIdOfSort-st (suc d) m t))
+    actTel-st d m (Tel ▸[ _ ] ⋆) ()
+
+    itemOK-st : ∀ d m t → T (itemOK d m t) → T (itemOK d m (t [ σ ]tm))
+    itemOK-st d m t =
+      ∨-map (isSortAt d m t ∨ not (mTm d t)) _ (∨-map (isSortAt d m t) _ (ise d m t) (nme d t)) (actOK-st d m t)
+
+    muActOK-st : ∀ d m Tel → T (muActOK d m Tel) → T (muActOK d m (Tel [ σ ]tel))
+    muActOK-st d m (Δ′ ▸[ _ ] _) = muEntsOK-st d m Δ′
+    muActOK-st d m ε ()
+
+    muEntsOK-st : ∀ d m Δ′ → T (muEntsOK d m Δ′) → T (muEntsOK d m (Δ′ [ σ ]tel))
+    muEntsOK-st d m ε ()
+    muEntsOK-st d m (ε ▸[ _ ] ⋆) _ = tt
+    muEntsOK-st d m ((_ ▸[ _ ] _) ▸[ _ ] ⋆) ()
+    muEntsOK-st d m (ε ▸[ _ ] arr ⋆ w (bvar zero zero)) ()
+    muEntsOK-st d m ((Δ ▸[ ms′ ] B) ▸[ _ ] arr ⋆ w (bvar zero zero)) =
+      ∧-map (muEntsOK d m (Δ ▸[ ms′ ] B)) _ (muEntsOK-st d m (Δ ▸[ ms′ ] B))
+        (∧-map (itemOK (suc d) m w ∨ lstOK (suc d) m w) _
+          (∨-map (itemOK (suc d) m w) _ (itemOK-st (suc d) m w) (lstOK-st (suc d) m w))
+          (∨-map (not (mTm 0 w)) _ (nme 0 w) (itemOK-st 0 1 w)))
+    muEntsOK-st d m (ε ▸[ _ ] arr (arr _ _ _) _ _) ()
+    muEntsOK-st d m ((_ ▸[ _ ] _) ▸[ _ ] arr (arr _ _ _) _ _) ()
+    muEntsOK-st d m (ε ▸[ _ ] arr ⋆ _ (var _)) ()
+    muEntsOK-st d m ((_ ▸[ _ ] _) ▸[ _ ] arr ⋆ _ (var _)) ()
+    muEntsOK-st d m (ε ▸[ _ ] arr ⋆ _ (bvar zero (suc _))) ()
+    muEntsOK-st d m ((_ ▸[ _ ] _) ▸[ _ ] arr ⋆ _ (bvar zero (suc _))) ()
+    muEntsOK-st d m (ε ▸[ _ ] arr ⋆ _ (bvar (suc _) _)) ()
+    muEntsOK-st d m ((_ ▸[ _ ] _) ▸[ _ ] arr ⋆ _ (bvar (suc _) _)) ()
+    muEntsOK-st d m (ε ▸[ _ ] arr ⋆ _ (coh _ _ _)) ()
+    muEntsOK-st d m ((_ ▸[ _ ] _) ▸[ _ ] arr ⋆ _ (coh _ _ _)) ()
+    muEntsOK-st d m (ε ▸[ _ ] arr ⋆ _ (cst _)) ()
+    muEntsOK-st d m ((_ ▸[ _ ] _) ▸[ _ ] arr ⋆ _ (cst _)) ()
+    muEntsOK-st d m (ε ▸[ _ ] arr ⋆ _ (bnd _ _ _ _)) ()
+    muEntsOK-st d m ((_ ▸[ _ ] _) ▸[ _ ] arr ⋆ _ (bnd _ _ _ _)) ()
+
+    lstOK-st : ∀ d m t → T (lstOK d m t) → T (lstOK d m (t [ σ ]tm))
+    lstOK-st d m (bnd b zero ε ts) = ∧-map (is-just (lstOcc (bnd b zero ε ts))) _ (lstOcc-st b ts) (itemsOK-st d m ts)
+    lstOK-st d m (bnd b zero (_ ▸[ _ ] _) ts) ()
+    lstOK-st d m (bnd b (suc _) Tel _) ()
+    lstOK-st d m (var _) ()
+    lstOK-st d m (bvar _ _) ()
+    lstOK-st d m (coh _ _ _) ()
+    lstOK-st d m (cst _) ()
+
+    itemsOK-st : ∀ d m ts → T (itemsOK d m ts) → T (itemsOK d m (ts ∘ σ))
+    itemsOK-st d m ⟨⟩ _ = tt
+    itemsOK-st d m (ts ,ₛ t) = ∧-map (itemsOK d m ts) _ (itemsOK-st d m ts) (itemOK-st d m t)
+
+    resActOK-st : ∀ d m S → T (resActOK d m S) → T (resActOK d m (S [ σ ]tm))
+    resActOK-st d m (bnd b zero ((ε ▸[ ms ] arr ⋆ p′ u) ▸[ ms′ ] arr ⋆ c u′) ⟨⟩) =
+      ∧-map (is-just (resOcc (bnd b zero ((ε ▸[ ms ] arr ⋆ p′ u) ▸[ ms′ ] arr ⋆ c u′) ⟨⟩))) _
+        (resOcc-st b ms ms′ p′ u c u′)
+        (∧-map (not (mTm (suc d) p′)) _ (nme (suc d) p′)
+          (∨-map (isSortAt (suc d) m c) _ (ise (suc d) m c) (actOK-st (suc d) m c)))
+    resActOK-st d m (var _) ()
+    resActOK-st d m (bvar _ _) ()
+    resActOK-st d m (coh _ _ _) ()
+    resActOK-st d m (cst _) ()
+    resActOK-st d m (bnd b (suc _) _ _) ()
+    resActOK-st d m (bnd b zero ε _) ()
+    resActOK-st d m (bnd b zero (ε ▸[ _ ] _) _) ()
+    resActOK-st d m (bnd b zero (((_ ▸[ _ ] _) ▸[ _ ] _) ▸[ _ ] _) _) ()
+    resActOK-st d m (bnd b zero ((ε ▸[ _ ] ⋆) ▸[ _ ] _) _) ()
+    resActOK-st d m (bnd b zero ((ε ▸[ _ ] arr (arr _ _ _) _ _) ▸[ _ ] _) _) ()
+    resActOK-st d m (bnd b zero ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] ⋆) _) ()
+    resActOK-st d m (bnd b zero ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] arr (arr _ _ _) _ _) _) ()
+    resActOK-st d m (bnd b zero ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] arr ⋆ _ _) (_ ,ₛ _)) ()
 
   actEntry-st : ∀ ns A → T (actEntry ns A) → T (actEntry ns (A [ σ ]ty))
-  actEntry-st ns A p = ⊥-elim (T-≡ (actEntry-no ns A) p)
+  actEntry-st ns (arr ⋆ S T₀) =
+    ∧-map (isSortAt 0 ns T₀ ∧ mTm 0 S) _
+      (∧-map (isSortAt 0 ns T₀) _ (ise 0 ns T₀) (T-≡ (sym (IL.mTm-[] σ l 0 S))))
+      (∨-map (actOK 0 ns S) _ (actOK-st 0 ns S) (lstOK-st 0 ns S))
+  actEntry-st ns ⋆ ()
+  actEntry-st ns (arr (arr _ _ _) _ _) ()
 
   okBelowK-st : ∀ ns m Δ → T (okBelowK ns m Δ) → T (okBelowK ns m (Δ [ σ ]tel))
   okBelowK-st ns m ε _ = tt
@@ -743,6 +1006,39 @@ module Stab (σ : Sub) (l : LC σ) where
   betaCOK-stable Θ y p ok eθ =
     ∧-map (y <ℕ ncells Θ) _ (λ x → x) (∧-map (isObjAt (P.lookup Θ y)) _ (λ x → x) (kLamCOK-stable Θ 0 p ok eθ))
 
+  kLamUOK-stable : ∀ Θ y m Tθ rest θs → T (kLamUOK Θ y m Tθ rest θs) →
+                   T (kLamUOK Θ y m (Tθ [ σ ]tel) (mapP rest) (mapT θs))
+  kLamUOK-stable Θ y m Tθ [] θs q = q
+  kLamUOK-stable Θ y m Tθ (_ ∷ []) θs q = q
+  kLamUOK-stable Θ y m Tθ (_ ∷ _ ∷ []) θs q = q
+  kLamUOK-stable Θ y m Tθ (_ ∷ _ ∷ _ ∷ []) θs q = q
+  kLamUOK-stable Θ y m Tθ (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) θs q = q
+  kLamUOK-stable Θ y m Tθ (_ ∷ _ ∷ _ ∷ _ ∷ []) [] q = q
+  kLamUOK-stable Θ y m Tθ (_ ∷ _ ∷ _ ∷ _ ∷ []) (_ ∷ _ ∷ _) q = q
+  kLamUOK-stable Θ y m Tθ (w ∷ (Au , u) ∷ (Au′ , u′) ∷ (Aα , α) ∷ []) (T′ ∷ []) q =
+    i∧ (y ==ℕ 0) (l∧ (y ==ℕ 0) q)
+      (i∧ (wOK m (sP w)) (wOK-stable m w (l∧ (wOK m w) q₁))
+        (i∧ ((Au [ σ ]ty) ==Ty _) (≈-[] {Au} {arr ⋆ (snd w) all′} (l∧ (Au ==Ty _) q₂))
+          (i∧ ((Au′ [ σ ]ty) ==Ty _) (≈-[] {Au′} {arr ⋆ (snd w) all′} (l∧ (Au′ ==Ty _) q₃))
+            (i∧ (not (mTm 0 (u [ σ ]tm))) (not-≡ (sym (IL.mTm-[] σ l 0 u)) (l∧ (not (mTm 0 u)) q₄))
+              (i∧ (not (mTm 0 (u′ [ σ ]tm))) (not-≡ (sym (IL.mTm-[] σ l 0 u′)) (l∧ (not (mTm 0 u′)) q₅))
+                (≈-[]′ {Aα} {lamUBody (snd w) all′ T′ πσ u u′} q₆
+                  (cong (λ z → lamUBody (snd w [ σ ]tm) (allTm Θ (Tθ [ σ ]tel)) (T′ [ σ ]tm) z (u [ σ ]tm) (u′ [ σ ]tm))
+                        (cong (bnd (inj (brep kLeg Θ)) 0 (Tθ [ σ ]tel)) (IL.bvPre-∘ σ l m)))))))))
+    where
+    all′ = allTm Θ Tθ
+    πσ = legTm Θ Tθ 0 (bvPre m)
+    q₁ = r∧ (y ==ℕ 0) q
+    q₂ = r∧ (wOK m w) q₁
+    q₃ = r∧ (Au ==Ty _) q₂
+    q₄ = r∧ (Au′ ==Ty _) q₃
+    q₅ = r∧ (not (mTm 0 u)) q₄
+    q₆ = r∧ (not (mTm 0 u′)) q₅
+
+  lamUOK-stable : ∀ Θ y p → T (kindOK kLamU Θ y p) → T (kindOK kLamU Θ y (mapParts p))
+  lamUOK-stable Θ y p q =
+    i∧ (isPt Θ) (l∧ (isPt Θ) q) (kLamUOK-stable Θ y (Parts.m p) (Parts.Tθ p) (Parts.rest p) (Parts.θs p) (r∧ (isPt Θ) q))
+
   kindOK-stable : ∀ k Θ y p → T (shapeOK Θ) → (∀ x xs → Parts.rest p ≡ x ∷ xs → lengthL (Parts.θs p) ≡ P.len Θ) →
                   T (kindOK k Θ y p) → T (kindOK k Θ y (mapParts p))
   kindOK-stable kAll   Θ y p ok eθ q = q
@@ -757,6 +1053,8 @@ module Stab (σ : Sub) (l : LC σ) where
   kindOK-stable kLamC  Θ y p ok eθ q = kLamCOK-stable Θ y p ok eθ q
   kindOK-stable kBetaC  Θ y p ok eθ q = betaCOK-stable Θ y p ok eθ q
   kindOK-stable kBetaCI Θ y p ok eθ q = betaCOK-stable Θ y p ok eθ q
+  kindOK-stable kLamU   Θ y p ok eθ q = lamUOK-stable Θ y p q
+  kindOK-stable kBetaU  Θ y p ok eθ q = lamUOK-stable Θ y p q
 
   ----------------------------------------------------------------------
   -- θ has one term per entry of Θ when there are further tags.
@@ -826,6 +1124,8 @@ module Stab (σ : Sub) (l : LC σ) where
   ntags-≥ kLamC  Θ = le-+ (P.len Θ) _
   ntags-≥ kBetaC  Θ = le-+ (P.len Θ) _
   ntags-≥ kBetaCI Θ = le-+ (P.len Θ) _
+  ntags-≥ kLamU   Θ = le-+ (P.len Θ) _
+  ntags-≥ kBetaU  Θ = le-+ (P.len Θ) _
 
   parts-θlen′ : ∀ k Θ Tel {p} → parts k Θ Tel ≡ just p → lengthL (Parts.θs p) ≡ P.len Θ
   parts-θlen′ k Θ Tel e with ntags k Θ <ℕ suc (len Tel) in q
@@ -1063,84 +1363,278 @@ module Stab (σ : Sub) (l : LC σ) where
   morD2-R m = record { mmR = IL.bvPre-∘ σ l m ; mpR = IL.bvFrom-∘ σ l m m
                      ; selR = λ _ → refl ; thR = λ _ → refl }
 
-  -- Without sources the cone's cylinders are INIT's.
-  module _ where
-    cylTyK-no : ∀ ns D t A → cylTyK ns D t A ≡ cylTy D t A
-    cylTyK-no ns D t A rewrite actEntry-no ns A = refl
+  -- The cone's cylinder at an entry commutes with σ (`CommAt`). At an
+  -- entry with INIT's cylinder (goodTy) it does for every source oracle
+  -- (CaTTExp.Binder.CylLaws). At an operation whose source has an
+  -- action (actEntry, the S(h) cylinder) this module takes it as the
+  -- hypothesis `ActComm` (the action S(h) commutes with σ), which is
+  -- open for lim, colimit, list and cotensor sources, ledger S52 (b1′).
+  -- With a source oracle that proposes nothing there is no such entry
+  -- (module NoSrc below).
+  CommAt : Ctx → Nat → Set
+  CommAt Δ j = cylTyK (sorts Δ) (morD2 (len Δ)) (bvar 0 j) (entryTy Δ j [ σ ]ty)
+             ≡ cylTyK (sorts Δ) (morD2 (len Δ)) (bvar 0 j) (entryTy Δ j) [ σ ]ty
 
-    morPre2-[] : ∀ Δ k → morPre2 (Δ [ σ ]tel) k ≡ morPre2 Δ k [ σ ]tel
-    morPre2-[] Δ zero    = refl
-    morPre2-[] Δ (suc k)
-      rewrite cylTyK-no (sorts (Δ [ σ ]tel)) (morD2 (len (Δ [ σ ]tel))) (bvar 0 k) (entryTy (Δ [ σ ]tel) k)
-            | cylTyK-no (sorts Δ) (morD2 (len Δ)) (bvar 0 k) (entryTy Δ k)
-            | len-tel[] Δ σ | IL.entryTy-[] σ l Δ k =
-      cong₂ _▸_ (morPre2-[] Δ k) (sym (CL.Subst.cylTy-[] σ l K₁-scB (morD2-R (len Δ)) (bvar 0 k) (entryTy Δ k)))
+  AllComm : Ctx → Nat → Set
+  AllComm Δ k = ∀ j → T (j <ℕ k) → CommAt Δ j
 
-    -- the strong cone rule's telescope (K-I22): the marks are read off
-    -- the entry's dimension, which σ preserves
-    morMk-[] : ∀ A → morMk (A [ σ ]ty) ≡ morMk A
-    morMk-[] ⋆           = refl
-    morMk-[] (arr _ _ _) = refl
+  ActComm : Set
+  ActComm = ∀ ns m k A → T (actEntry ns A) →
+            cylTyK ns (morD2 m) (bvar 0 k) (A [ σ ]ty) ≡ cylTyK ns (morD2 m) (bvar 0 k) A [ σ ]ty
 
-    morPre2S-[] : ∀ Δ k → morPre2S (Δ [ σ ]tel) k ≡ morPre2S Δ k [ σ ]tel
-    morPre2S-[] Δ zero    = refl
-    morPre2S-[] Δ (suc k)
-      rewrite cylTyK-no (sorts (Δ [ σ ]tel)) (morD2 (len (Δ [ σ ]tel))) (bvar 0 k) (entryTy (Δ [ σ ]tel) k)
-            | cylTyK-no (sorts Δ) (morD2 (len Δ)) (bvar 0 k) (entryTy Δ k)
-            | len-tel[] Δ σ | IL.entryTy-[] σ l Δ k | morMk-[] (entryTy Δ k) =
-      cong₂ (λ X Y → X ▸[ morMk (entryTy Δ k) ] Y) (morPre2S-[] Δ k)
-            (sym (CL.Subst.cylTy-[] σ l K₁-scB (morD2-R (len Δ)) (bvar 0 k) (entryTy Δ k)))
+  private
+    lt-suc : ∀ j k → T (j <ℕ k) → T (j <ℕ suc k)
+    lt-suc zero    k       _ = tt
+    lt-suc (suc j) (suc k) p = lt-suc j k p
+
+    lt-self : ∀ k → T (k <ℕ suc k)
+    lt-self zero    = tt
+    lt-self (suc k) = lt-self k
+
+    lt-eq : ∀ j k m → (j ==ℕ k) ≡ true → T (j <ℕ m) → (k <ℕ m) ≡ true
+    lt-eq j k m e p rewrite ==ℕ-sound j k (subst T (sym e) tt) = T-≡′ p
+      where T-≡′ : ∀ {b} → T b → b ≡ true
+            T-≡′ {true} _ = refl
+
+  -- mTm is "occTm is not empty".
+  mutual
+    mTm-occ : ∀ d t → mTm d t ≡ anyL allSel (Cy.occTm d t)
+    mTm-occ d (var _) = refl
+    mTm-occ d (bvar e j) with e ==ℕ d
+    ... | true  = refl
+    ... | false = refl
+    mTm-occ d (coh _ _ τ) = mSub-occ d τ
+    mTm-occ d (cst _) = refl
+    mTm-occ d (bnd _ _ Δ τ) rewrite CL.anyL-++ allSel (Cy.occTel (suc d) Δ) (Cy.occSub d τ) =
+      cong₂ _∨_ (mTel-occ (suc d) Δ) (mSub-occ d τ)
+
+    mTy-occ : ∀ d A → mTy d A ≡ anyL allSel (Cy.occTy d A)
+    mTy-occ d ⋆ = refl
+    mTy-occ d (arr A t u)
+      rewrite CL.anyL-++ allSel (Cy.occTy d A) (Cy.occTm d t ++ Cy.occTm d u)
+            | CL.anyL-++ allSel (Cy.occTm d t) (Cy.occTm d u) =
+      cong₂ _∨_ (mTy-occ d A) (cong₂ _∨_ (mTm-occ d t) (mTm-occ d u))
+
+    mTel-occ : ∀ d Δ → mTel d Δ ≡ anyL allSel (Cy.occTel d Δ)
+    mTel-occ d ε = refl
+    mTel-occ d (Δ ▸[ _ ] A) rewrite CL.anyL-++ allSel (Cy.occTel d Δ) (Cy.occTy d A) =
+      cong₂ _∨_ (mTel-occ d Δ) (mTy-occ d A)
+
+    mSub-occ : ∀ d τ → mSub d τ ≡ anyL allSel (Cy.occSub d τ)
+    mSub-occ d ⟨⟩ = refl
+    mSub-occ d (τ ,ₛ t) rewrite CL.anyL-++ allSel (Cy.occSub d τ) (Cy.occTm d t) =
+      cong₂ _∨_ (mSub-occ d τ) (mTm-occ d t)
+
+  -- An entry with INIT's cylinder has no source action: the action
+  -- needs a binder source mentioning Δ, which goodTy refuses.
+  good-noAct : ∀ ns A → goodTy allSel A ≡ true → actEntry ns A ≡ false
+  good-noAct ns ⋆ _ = refl
+  good-noAct ns (arr (arr _ _ _) _ _) _ = refl
+  good-noAct ns (arr ⋆ S T₀) g with mTm 0 S in em
+  ... | false = ∧-f (isSortAt 0 ns T₀)
+    where ∧-f : ∀ a → ((a ∧ false) ∧ (actOK 0 ns S ∨ lstOK 0 ns S)) ≡ false
+          ∧-f true  = refl
+          ∧-f false = refl
+  ... | true = noBnd S em g
+    where
+    ∧-f′ : ∀ a b → (a ∧ b) ∧ false ≡ false
+    ∧-f′ true  true  = refl
+    ∧-f′ true  false = refl
+    ∧-f′ false _     = refl
+    noBnd : ∀ S → mTm 0 S ≡ true → (goodTm allSel S ∧ goodTm allSel T₀) ≡ true →
+            ((isSortAt 0 ns T₀ ∧ true) ∧ (actOK 0 ns S ∨ lstOK 0 ns S)) ≡ false
+    noBnd (bnd b y Δ τ) e g′ rewrite sym (mTm-occ 0 (bnd b y Δ τ)) | e with g′
+    ... | ()
+    noBnd (var _) e g′ = ∧-f′ (isSortAt 0 ns T₀) true
+    noBnd (bvar _ _) e g′ = ∧-f′ (isSortAt 0 ns T₀) true
+    noBnd (coh _ _ _) e g′ = ∧-f′ (isSortAt 0 ns T₀) true
+    noBnd (cst _) e g′ = ∧-f′ (isSortAt 0 ns T₀) true
+
+  -- The cone's check, entry by entry.
+  okBelowK-at : ∀ ns m Δ j → T (okBelowK ns m Δ) → T (j <ℕ m) →
+                T (goodTy allSel (entryTy Δ j) ∨ actEntry ns (entryTy Δ j))
+  okBelowK-at ns m ε j _ _ = tt
+  okBelowK-at ns m (Δ ▸[ ms ] A) j p h with j ==ℕ len Δ in e
+  ... | true rewrite lt-eq j (len Δ) m e h = r∧ (okBelowK ns m Δ) p
+  ... | false = okBelowK-at ns m Δ j (l∧ (okBelowK ns m Δ) p) h
+
+  commAt : ActComm → ∀ ns m k A → T (goodTy allSel A ∨ actEntry ns A) →
+           cylTyK ns (morD2 m) (bvar 0 k) (A [ σ ]ty) ≡ cylTyK ns (morD2 m) (bvar 0 k) A [ σ ]ty
+  commAt H ns m k A p with goodTy allSel A in eg
+  ... | true rewrite good-noAct ns A eg | good-noAct ns (A [ σ ]ty) (trans (goodTy-[] σ l allSel A) eg) =
+    sym (CL.Subst.cylTy-[] σ l K₁-scB (morD2-R m) (bvar 0 k) A)
+  ... | false = H ns m k A p
+
+  allComm : ActComm → ∀ Δ m → T (okBelowK (sorts Δ) m Δ) → AllComm Δ m
+  allComm H Δ m ok j h = commAt H (sorts Δ) (len Δ) j (entryTy Δ j) (okBelowK-at (sorts Δ) m Δ j ok h)
+
+  morPre2-[] : ∀ Δ k → AllComm Δ k → morPre2 (Δ [ σ ]tel) k ≡ morPre2 Δ k [ σ ]tel
+  morPre2-[] Δ zero    h = refl
+  morPre2-[] Δ (suc k) h rewrite len-tel[] Δ σ | IL.sorts-[] σ l Δ | IL.entryTy-[] σ l Δ k =
+    cong₂ _▸_ (morPre2-[] Δ k (λ j p → h j (lt-suc j k p))) (h k (lt-self k))
+
+  -- the strong cone rule's telescope (K-I22): the marks are read off
+  -- the entry's dimension, which σ preserves
+  morMk-[] : ∀ A → morMk (A [ σ ]ty) ≡ morMk A
+  morMk-[] ⋆           = refl
+  morMk-[] (arr _ _ _) = refl
+
+  morPre2S-[] : ∀ Δ k → AllComm Δ k → morPre2S (Δ [ σ ]tel) k ≡ morPre2S Δ k [ σ ]tel
+  morPre2S-[] Δ zero    h = refl
+  morPre2S-[] Δ (suc k) h rewrite len-tel[] Δ σ | IL.sorts-[] σ l Δ | IL.entryTy-[] σ l Δ k | morMk-[] (entryTy Δ k) =
+    cong₂ (λ X Y → X ▸[ morMk (entryTy Δ k) ] Y) (morPre2S-[] Δ k (λ j p → h j (lt-suc j k p))) (h k (lt-self k))
 
   ----------------------------------------------------------------------
   -- Arguments.
 
-  argsGo-[] : ∀ p k → argsGo (mapParts p) k ≡ argsGo p k [ σ ]tel
-  argsGo-[] p kAll = refl
-  argsGo-[] p kLeg = refl
-  argsGo-[] p kLam = refl
-  argsGo-[] p kBeta = refl
-  argsGo-[] p kBetaI = refl
-  argsGo-[] p kEta = refl
-  argsGo-[] p kEtaI = refl
-  argsGo-[] p kCone = cone p
+  -- What the cone kinds need of their entries.
+  ConeHyp : Kind → Parts → Set
+  ConeHyp kCone  p = AllComm (Parts.Δ p) (Parts.m p)
+  ConeHyp kConeI p = AllComm (Parts.Δ p) (Parts.m p)
+  ConeHyp _      p = ⊤
+
+  coneHyp : ActComm → ∀ k Θ y p → T (kindOK k Θ y p) → ConeHyp k p
+  coneHyp H kCone  Θ y p q = allComm H (Parts.Δ p) (Parts.m p) (r∧ (y ==ℕ 0) (r∧ (isPt Θ) q))
+  coneHyp H kConeI Θ y p q = allComm H (Parts.Δ p) (Parts.m p) (r∧ (y ==ℕ 0) (r∧ (isPt Θ) q))
+  coneHyp H kAll   Θ y p q = tt
+  coneHyp H kLeg   Θ y p q = tt
+  coneHyp H kLam   Θ y p q = tt
+  coneHyp H kBeta  Θ y p q = tt
+  coneHyp H kBetaI Θ y p q = tt
+  coneHyp H kEta   Θ y p q = tt
+  coneHyp H kEtaI  Θ y p q = tt
+  coneHyp H kLamC  Θ y p q = tt
+  coneHyp H kBetaC Θ y p q = tt
+  coneHyp H kBetaCI Θ y p q = tt
+  coneHyp H kLamU  Θ y p q = tt
+  coneHyp H kBetaU Θ y p q = tt
+
+  argsGo-[] : ∀ p k → ConeHyp k p → argsGo (mapParts p) k ≡ argsGo p k [ σ ]tel
+  argsGo-[] p kAll _ = refl
+  argsGo-[] p kLeg _ = refl
+  argsGo-[] p kLam _ = refl
+  argsGo-[] p kBeta _ = refl
+  argsGo-[] p kBetaI _ = refl
+  argsGo-[] p kEta _ = refl
+  argsGo-[] p kEtaI _ = refl
+  argsGo-[] p kCone h = cone p h
     where
-    cone : ∀ p → Parts.Δ p [ σ ]tel ⧺ shiftTel (Parts.m p) (Parts.Δ p [ σ ]tel) ⧺ morPre2 (Parts.Δ p [ σ ]tel) (Parts.m p)
-                 ≡ (Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2 (Parts.Δ p) (Parts.m p)) [ σ ]tel
-    cone p rewrite IL.⧺-[] (Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p)) (morPre2 (Parts.Δ p) (Parts.m p)) σ
+    cone : ∀ p → AllComm (Parts.Δ p) (Parts.m p) →
+           Parts.Δ p [ σ ]tel ⧺ shiftTel (Parts.m p) (Parts.Δ p [ σ ]tel) ⧺ morPre2 (Parts.Δ p [ σ ]tel) (Parts.m p)
+           ≡ (Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2 (Parts.Δ p) (Parts.m p)) [ σ ]tel
+    cone p h rewrite IL.⧺-[] (Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p)) (morPre2 (Parts.Δ p) (Parts.m p)) σ
                  | IL.⧺-[] (Parts.Δ p) (shiftTel (Parts.m p) (Parts.Δ p)) σ
-                 | shiftTel-[] (Parts.m p) (Parts.Δ p) | morPre2-[] (Parts.Δ p) (Parts.m p) = refl
-  argsGo-[] p kConeI = argsGo-[] p kCone
-  argsGo-[] p kLamC = refl
-  argsGo-[] p kBetaC = refl
-  argsGo-[] p kBetaCI = refl
+                 | shiftTel-[] (Parts.m p) (Parts.Δ p) | morPre2-[] (Parts.Δ p) (Parts.m p) h = refl
+  argsGo-[] p kConeI h = argsGo-[] p kCone h
+  argsGo-[] p kLamC _ = refl
+  argsGo-[] p kBetaC _ = refl
+  argsGo-[] p kBetaCI _ = refl
+  argsGo-[] p kLamU _ = refl
+  argsGo-[] p kBetaU _ = refl
 
-  argsGoS-[] : ∀ p k → argsGoS (mapParts p) k ≡ argsGoS p k [ σ ]tel
-  argsGoS-[] p kAll = refl
-  argsGoS-[] p kLeg = refl
-  argsGoS-[] p kLam = refl
-  argsGoS-[] p kBeta = refl
-  argsGoS-[] p kBetaI = refl
-  argsGoS-[] p kEta = refl
-  argsGoS-[] p kEtaI = refl
-  argsGoS-[] p kCone = cone p
+  argsGoS-[] : ∀ p k → ConeHyp k p → argsGoS (mapParts p) k ≡ argsGoS p k [ σ ]tel
+  argsGoS-[] p kAll _ = refl
+  argsGoS-[] p kLeg _ = refl
+  argsGoS-[] p kLam _ = refl
+  argsGoS-[] p kBeta _ = refl
+  argsGoS-[] p kBetaI _ = refl
+  argsGoS-[] p kEta _ = refl
+  argsGoS-[] p kEtaI _ = refl
+  argsGoS-[] p kCone h = cone p h
     where
-    cone : ∀ p → Parts.Δ p [ σ ]tel ⧺ shiftTel (Parts.m p) (Parts.Δ p [ σ ]tel) ⧺ morPre2S (Parts.Δ p [ σ ]tel) (Parts.m p)
-                 ≡ (Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2S (Parts.Δ p) (Parts.m p)) [ σ ]tel
-    cone p rewrite IL.⧺-[] (Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p)) (morPre2S (Parts.Δ p) (Parts.m p)) σ
+    cone : ∀ p → AllComm (Parts.Δ p) (Parts.m p) →
+           Parts.Δ p [ σ ]tel ⧺ shiftTel (Parts.m p) (Parts.Δ p [ σ ]tel) ⧺ morPre2S (Parts.Δ p [ σ ]tel) (Parts.m p)
+           ≡ (Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p) ⧺ morPre2S (Parts.Δ p) (Parts.m p)) [ σ ]tel
+    cone p h rewrite IL.⧺-[] (Parts.Δ p ⧺ shiftTel (Parts.m p) (Parts.Δ p)) (morPre2S (Parts.Δ p) (Parts.m p)) σ
                  | IL.⧺-[] (Parts.Δ p) (shiftTel (Parts.m p) (Parts.Δ p)) σ
-                 | shiftTel-[] (Parts.m p) (Parts.Δ p) | morPre2S-[] (Parts.Δ p) (Parts.m p) = refl
-  argsGoS-[] p kConeI = argsGoS-[] p kCone
-  argsGoS-[] p kLamC = refl
-  argsGoS-[] p kBetaC = refl
-  argsGoS-[] p kBetaCI = refl
+                 | shiftTel-[] (Parts.m p) (Parts.Δ p) | morPre2S-[] (Parts.Δ p) (Parts.m p) h = refl
+  argsGoS-[] p kConeI h = argsGoS-[] p kCone h
+  argsGoS-[] p kLamC _ = refl
+  argsGoS-[] p kBetaC _ = refl
+  argsGoS-[] p kBetaCI _ = refl
+  argsGoS-[] p kLamU _ = refl
+  argsGoS-[] p kBetaU _ = refl
 
-  argsS-stable : ∀ b y Tel → T (side b y Tel) → argsS b y (Tel [ σ ]tel) ≡ argsS b y Tel [ σ ]tel
-  argsS-stable (brep k Θ) y Tel q with parts k Θ Tel in e
-  ... | just p rewrite parts-[] k Θ Tel e = argsGoS-[] p k
+  kindOf : ∀ k Θ y p → T (shapeOK Θ ∧ boundOK (Parts.Δ p) ∧ allL (bbTag (Parts.m p)) (Parts.tags p) ∧
+                          θOK Θ (sorts (Parts.Δ p)) (Parts.θs p) (Parts.θA p) ∧ kindOK k Θ y p) → T (kindOK k Θ y p)
+  kindOf k Θ y p q =
+    r∧ (θOK Θ (sorts (Parts.Δ p)) (Parts.θs p) (Parts.θA p))
+      (r∧ (allL (bbTag (Parts.m p)) (Parts.tags p)) (r∧ (boundOK (Parts.Δ p)) (r∧ (shapeOK Θ) q)))
 
-  args-stable : ∀ b y Tel → T (side b y Tel) → args b y (Tel [ σ ]tel) ≡ args b y Tel [ σ ]tel
-  args-stable (brep k Θ) y Tel q with parts k Θ Tel in e
-  ... | just p rewrite parts-[] k Θ Tel e = argsGo-[] p k
+  -- Argument stability, for any source oracle, given ActComm.
+  argsS-stableH : ActComm → ∀ b y Tel → T (side b y Tel) → argsS b y (Tel [ σ ]tel) ≡ argsS b y Tel [ σ ]tel
+  argsS-stableH H (brep k Θ) y Tel q with parts k Θ Tel in e
+  ... | just p rewrite parts-[] k Θ Tel e = argsGoS-[] p k (coneHyp H k Θ y p (kindOf k Θ y p q))
+
+  args-stableH : ActComm → ∀ b y Tel → T (side b y Tel) → args b y (Tel [ σ ]tel) ≡ args b y Tel [ σ ]tel
+  args-stableH H (brep k Θ) y Tel q with parts k Θ Tel in e
+  ... | just p rewrite parts-[] k Θ Tel e = argsGo-[] p k (coneHyp H k Θ y p (kindOf k Θ y p q))
+
+  ----------------------------------------------------------------------
+  -- A source oracle that proposes no lim, colimit, list or cotensor
+  -- (as CaTTExp.Binder.BrepCoh's `noSrcO`): no entry has a source
+  -- action, so ActComm holds and the cone's cylinders are INIT's.
+
+  module NoSrc (nlim : ∀ b → SrcO.lim? src b ≡ nothing) (nlst : ∀ b → SrcO.lst? src b ≡ nothing)
+               (nres : ∀ b → SrcO.res? src b ≡ nothing) where
+    resActOK-no : ∀ d m S → resActOK d m S ≡ false
+    resActOK-no d m (var _) = refl
+    resActOK-no d m (bvar _ _) = refl
+    resActOK-no d m (coh _ _ _) = refl
+    resActOK-no d m (cst _) = refl
+    resActOK-no d m (bnd b (suc _) _ _) = refl
+    resActOK-no d m (bnd b zero ε _) = refl
+    resActOK-no d m (bnd b zero (ε ▸[ _ ] _) _) = refl
+    resActOK-no d m (bnd b zero (((_ ▸[ _ ] _) ▸[ _ ] _) ▸[ _ ] _) _) = refl
+    resActOK-no d m (bnd b zero ((ε ▸[ _ ] ⋆) ▸[ _ ] _) _) = refl
+    resActOK-no d m (bnd b zero ((ε ▸[ _ ] arr (arr _ _ _) _ _) ▸[ _ ] _) _) = refl
+    resActOK-no d m (bnd b zero ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] ⋆) _) = refl
+    resActOK-no d m (bnd b zero ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] arr (arr _ _ _) _ _) _) = refl
+    resActOK-no d m (bnd b zero ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] arr ⋆ _ _) (_ ,ₛ _)) = refl
+    resActOK-no d m (bnd b zero ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] arr ⋆ _ _) ⟨⟩) rewrite nres b = refl
+
+    actOK-no : ∀ d m S → actOK d m S ≡ false
+    actOK-no d m (bnd b zero Tel ⟨⟩) rewrite nlim b | resActOK-no d m (bnd b zero Tel ⟨⟩) = refl
+    actOK-no d m (bnd b zero Tel (_ ,ₛ _)) = refl
+    actOK-no d m (bnd b (suc _) Tel _) = refl
+    actOK-no d m (var _) = refl
+    actOK-no d m (bvar _ _) = refl
+    actOK-no d m (coh _ _ _) = refl
+    actOK-no d m (cst _) = refl
+
+    lstOK-no : ∀ d m S → lstOK d m S ≡ false
+    lstOK-no d m (bnd b zero ε ts) rewrite nlst b = refl
+    lstOK-no d m (bnd b zero (_ ▸[ _ ] _) ts) = refl
+    lstOK-no d m (bnd b (suc _) Tel _) = refl
+    lstOK-no d m (var _) = refl
+    lstOK-no d m (bvar _ _) = refl
+    lstOK-no d m (coh _ _ _) = refl
+    lstOK-no d m (cst _) = refl
+
+    actEntry-no : ∀ ns A → actEntry ns A ≡ false
+    actEntry-no ns ⋆ = refl
+    actEntry-no ns (arr ⋆ S T₀) rewrite actOK-no 0 ns S | lstOK-no 0 ns S = ∧-false (isSortAt 0 ns T₀ ∧ mTm 0 S)
+      where ∧-false : ∀ a → (a ∧ false) ≡ false
+            ∧-false true  = refl
+            ∧-false false = refl
+    actEntry-no ns (arr (arr _ _ _) _ _) = refl
+
+    actComm : ActComm
+    actComm ns m k A p = ⊥-elim (T-≡ (actEntry-no ns A) p)
+
+    cylTyK-no : ∀ ns D t A → cylTyK ns D t A ≡ cylTy D t A
+    cylTyK-no ns D t A rewrite actEntry-no ns A = refl
+
+    allComm-no : ∀ Δ k → AllComm Δ k
+    allComm-no Δ k j _ rewrite cylTyK-no (sorts Δ) (morD2 (len Δ)) (bvar 0 j) (entryTy Δ j [ σ ]ty)
+                             | cylTyK-no (sorts Δ) (morD2 (len Δ)) (bvar 0 j) (entryTy Δ j) =
+      sym (CL.Subst.cylTy-[] σ l K₁-scB (morD2-R (len Δ)) (bvar 0 j) (entryTy Δ j))
+
+    argsS-stable : ∀ b y Tel → T (side b y Tel) → argsS b y (Tel [ σ ]tel) ≡ argsS b y Tel [ σ ]tel
+    argsS-stable = argsS-stableH actComm
+
+    args-stable : ∀ b y Tel → T (side b y Tel) → args b y (Tel [ σ ]tel) ≡ args b y Tel [ σ ]tel
+    args-stable = args-stableH actComm
 
   ----------------------------------------------------------------------
   -- Results.
@@ -1266,6 +1760,22 @@ module Stab (σ : Sub) (l : LC σ) where
     resGo-[] kBetaC ((_ , W) ∷ bs) ts ok eθ = BCLσ.ty-[] Θ y Tel Tθ ts W bs false
     resGo-[] kBetaCI [] ts ok eθ = refl
     resGo-[] kBetaCI ((_ , W) ∷ bs) ts ok eθ = BCLσ.ty-[] Θ y Tel Tθ ts W bs true
+    resGo-[] kLamU ((_ , W) ∷ (_ , u) ∷ (_ , u′) ∷ _ ∷ []) (T′ ∷ []) ok eθ = refl
+    resGo-[] kLamU (_ ∷ _ ∷ _ ∷ _ ∷ []) [] ok eθ = refl
+    resGo-[] kLamU (_ ∷ _ ∷ _ ∷ _ ∷ []) (_ ∷ _ ∷ _) ok eθ = refl
+    resGo-[] kLamU [] ts ok eθ = refl
+    resGo-[] kLamU (_ ∷ []) ts ok eθ = refl
+    resGo-[] kLamU (_ ∷ _ ∷ []) ts ok eθ = refl
+    resGo-[] kLamU (_ ∷ _ ∷ _ ∷ []) ts ok eθ = refl
+    resGo-[] kLamU (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) ts ok eθ = refl
+    resGo-[] kBetaU ((_ , W) ∷ (_ , u) ∷ (_ , u′) ∷ (_ , α) ∷ []) (T′ ∷ []) ok eθ rewrite IL.bvPre-∘ σ l m = refl
+    resGo-[] kBetaU (_ ∷ _ ∷ _ ∷ _ ∷ []) [] ok eθ = refl
+    resGo-[] kBetaU (_ ∷ _ ∷ _ ∷ _ ∷ []) (_ ∷ _ ∷ _) ok eθ = refl
+    resGo-[] kBetaU [] ts ok eθ = refl
+    resGo-[] kBetaU (_ ∷ []) ts ok eθ = refl
+    resGo-[] kBetaU (_ ∷ _ ∷ []) ts ok eθ = refl
+    resGo-[] kBetaU (_ ∷ _ ∷ _ ∷ []) ts ok eθ = refl
+    resGo-[] kBetaU (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) ts ok eθ = refl
     resGo-[] kLamC ((_ , W) ∷ bs) ts ok eθ
       rewrite blk1-map (ncells Θ) bs | blk2-map (ncells Θ) bs
             | tagsAll-[] (Tθ ▸ tag ⋆ W) (blk1 (ncells Θ) bs) | tagsAll-[] (Tθ ▸ tag ⋆ W) (blk2 (ncells Θ) bs) = refl

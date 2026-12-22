@@ -46,6 +46,7 @@ module CaTTExp.Gray.MarksBGLKernel
                List (CaTTExp.Gray.MarksG.IP 𝕊₀ cc) → Bool)
   (termMarks : NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → NSyn.Tm (Old.Signature.K 𝕊₀) (Binders.B bi) → List NSyn.Mark)
   (lamBodies : Binders.B bi → Nat → NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → Nat)
+  (lamSkip : Binders.B bi → Nat → NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → Nat)
   where
 
 private
@@ -54,10 +55,10 @@ private
 
 open Signature 𝕊
 open CaTTExp.Gray.MarksG 𝕊₀ cc using (IP; ip; jinv; jps)
-open import CaTTExp.Gray.MarksBGL 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies
-open import CaTTExp.Gray.MarksBGLFuel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies
+open import CaTTExp.Gray.MarksBGL 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies lamSkip
+open import CaTTExp.Gray.MarksBGLFuel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies lamSkip
   using (_≤_; _<_; z≤; s≤; ≤-refl)
-open import CaTTExp.Gray.MarksBGLSubst 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies
+open import CaTTExp.Gray.MarksBGLSubst 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies lamSkip
 open import CaTTExp.Gray.DesSideWith 𝕊₀ (CaTTExp.Gray.SupportG.sideG 𝕊₀ cc) bi cellArg using (sideD)
 open CaTTExp.Binder.Laws 𝕊 using (Closed; BinderLaws)
 open CaTTExp.Binder.SyntaxLemmas K B using (LC; lc-++; lc-fresh; len-⧺; len-openTel; len-tel[]; lenₛ-++; lenₛ-fresh)

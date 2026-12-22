@@ -61,7 +61,7 @@ Let e_𝔠 : 𝓛_R A_𝔠 → N F(𝔠) be the adjunct of π_𝔠 (N F(𝔠) ca
 S₀(e_𝔠) ∘ η_{A_𝔠} = π_𝔠.                                                (∗)
 ```
 
-Call 𝔠 **Q-homotopical** when Q U(e_𝔠) is an equivalence. Since 𝓛_R turns generator attachments into homotopy pushouts (Known (VI), filtration), 𝓛_R A_𝔠 presents the free (∞,ω)-category on 𝔠 and e_𝔠 is the canonical comparison c_𝔠 : Free(𝔠) → F(𝔠) of `conjectures/outbox/homotopy-polygraphs.md`. So every homotopy polygraph in the sense of that file is Q-homotopical.
+Call 𝔠 **Q-homotopical** when Q U(e_𝔠) is an equivalence. Since 𝓛_R turns generator attachments into homotopy pushouts (Known (VI), filtration), 𝓛_R A_𝔠 presents the free (∞,ω)-category on 𝔠 and e_𝔠 is the canonical comparison c_𝔠 : Free(𝔠) → F(𝔠) of `homotopy-polygraphs.md`. So every homotopy polygraph in the sense of that file is Q-homotopical.
 
 **Lemma A.4.** S₀(e_𝔠) ∈ W ⟺ 𝔠 is Q-homotopical.
 
@@ -79,7 +79,7 @@ So, for each finite computad, (11)_𝔠 is equivalent to an RC-type statement ex
 
 ### A.5 The classes now covered, beyond torsion-free
 
-By Theorem B, (11)_𝔠 ⟺ RC_id(𝔠) for every finite computad in the known homotopical classes (all listed with sources in `conjectures/outbox/homotopy-polygraphs.md` §3):
+By Theorem B, (11)_𝔠 ⟺ RC_id(𝔠) for every finite computad in the known homotopical classes (all listed with sources in `homotopy-polygraphs.md` §3):
 
 - strongly loop-free Steiner complexes (Campion), the torsion-free case of the response;
 - **positive 2-polygraphs, loops and cycles allowed** (Chanavat, arXiv 2603.22242, Cor. 3.39), e.g. (x; f : x → x; α : f ⇒ f ∗₀ f);
@@ -180,7 +180,7 @@ is an L-model with strict substitution for every algebraically fibrant Y, with S
 ### B.4 What is left on the L side
 
 1. **The residual convention check in (G)**: Gepner–Heine's ∞Cat versus Campion's Cat_ω, and the orientation of their cubes. Also to re-read: the localising set for Thm 2.4.8's image (only its existence is used).
-2. **The comparison program for L** (posed as Q2 of `conjectures/answered/catt-models-unit-condition-r3-2026-11-19.md`, which now states Theorem L as known, 2026-11-19). With S_L in hand, the CaTT program (𝓛_{R_L} ⊣ S_L, coinductive completion, the derived adjunction, the unit condition) can be repeated for L. Its first missing ingredient is a class of weak equivalences on L-models (an FHM theory for L's directed cells: essential surjectivity with directed comparison cells, and invertibility only where L declares it). The L-analogue of Theorem A then reads: for a Gray loop-free context, π^L : A^L_Γ → ν_Gray(Γ) is a trivial fibration ⟺ L-relative coherence with identity image, and ν_Gray(Γ) is gaunt (Lemma A.2 applies to its hom complexes, which are Steiner).
+2. **The comparison program for L** (posed as Q2 of `archive/conjectures/answered/catt-models-unit-condition-r3-2026-11-19.md`, which now states Theorem L as known, 2026-11-19). With S_L in hand, the CaTT program (𝓛_{R_L} ⊣ S_L, coinductive completion, the derived adjunction, the unit condition) can be repeated for L. Its first missing ingredient is a class of weak equivalences on L-models (an FHM theory for L's directed cells: essential surjectivity with directed comparison cells, and invertibility only where L declares it). The L-analogue of Theorem A then reads: for a Gray loop-free context, π^L : A^L_Γ → ν_Gray(Γ) is a trivial fibration ⟺ L-relative coherence with identity image, and ν_Gray(Γ) is gaunt (Lemma A.2 applies to its hom complexes, which are Steiner).
 
 ### B.5 Agda
 

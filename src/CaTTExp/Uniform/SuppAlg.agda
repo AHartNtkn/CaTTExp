@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- Sets of words and their interpretations (ledger S3a, the Gray model
--- of P, notes/uniform-checker.md §1.8 Route step 1).
+-- of P, notes/archive/uniform-checker.md §1.8 Route step 1).
 --
 -- A support in the Gray model is a set of tuples (Gray/Support.agda):
 -- union is the sum of top chains, and the concatenation product is

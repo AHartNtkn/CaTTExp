@@ -48,6 +48,15 @@
 -- `unit` and `swap` are laws on 1-cells and hold on the nose in this
 -- model, since ⊗ is a functor; their cells are identities there.
 --
+-- (SLOT-coh) (module SlotCoh, former `pc`; notes/slot-coherence.md):
+-- `coh` for planar substitution on bare planar pasting contexts, its
+-- side condition decided in the free strict monoidal category on the
+-- context's nodes. `nest`, `unit` and `swap`, both directions, are its
+-- instances with the same telescope and type
+-- (CaTTExp.Binder.BrepMMSlotCohExamples), and so are their inverse
+-- laws and higher coherences; `sn`, `su` and `si` are kept only for
+-- that comparison. The first two scope notes below are about them.
+--
 -- Scope and honesty notes.
 --   * Each law is a former with a type, given in both directions, like
 --     β and β⁻. The laws making each pair inverse are not encoded. Nor
@@ -82,6 +91,7 @@ open import CaTTExp.Binder.Signature
 open import CaTTExp.Binder.Brep
 open import CaTTExp.Binder.BrepMM
 import CaTTExp.Binder.Des as Des
+import CaTTExp.Binder.SlotCohSide as SlotCohSide
 open import CaTTExp.Binder.Init using (module ConstructionT)
 open import CaTTExp.Naturality.DimOne using (K₁)
 
@@ -98,6 +108,7 @@ data SF : Set where
   si : Nat → Nat → Nat → Nat → Nat → Bool → SF    -- swap: |L| |Φ| |M| |Ψ| |R|, direction
   rl : Nat → SF                                   -- Λ on cell bodies for A\C: |Φ|
   rb : Nat → Bool → SF                            -- β on 2-cell bodies for A\C: |Φ|, direction
+  pc : SF                                         -- (SLOT-coh): coherence of planar substitution
 
 private
   T∧ : ∀ {a b} → T (a ∧ b) → T a × T b
@@ -132,6 +143,7 @@ code (su a b x)          = 3 , (a ∷ b ∷ (if x then 1 else 0) ∷ [])
 code (si a n m p b x)    = 4 , (a ∷ n ∷ m ∷ p ∷ b ∷ (if x then 1 else 0) ∷ [])
 code (rl n)              = 5 , (n ∷ [])
 code (rb n x)            = 6 , (n ∷ (if x then 1 else 0) ∷ [])
+code pc                  = 7 , []
 
 _==SF_ : SF → SF → Bool
 mm x             ==SF mm y             = x ==MF y
@@ -143,6 +155,7 @@ si a n m p b x   ==SF si a′ n′ m′ p′ b′ x′ =
   ((a ∷ n ∷ m ∷ p ∷ b ∷ []) ==ns (a′ ∷ n′ ∷ m′ ∷ p′ ∷ b′ ∷ [])) ∧ (x ==b x′)
 rl n             ==SF rl n′            = n ==ℕ n′
 rb n x           ==SF rb n′ x′         = (n ==ℕ n′) ∧ (x ==b x′)
+pc               ==SF pc               = true
 _                ==SF _                = false
 
 ==SF-sound : ∀ x y → T (x ==SF y) → x ≡ y
@@ -163,6 +176,7 @@ _                ==SF _                = false
 ==SF-sound (rl n) (rl n′) h = cong rl (==ℕ-sound n n′ h)
 ==SF-sound (rb n x) (rb n′ x′) h with T∧ {n ==ℕ n′} h
 ... | h₁ , h₂ = cong₂ rb (==ℕ-sound n n′ h₁) (==b-sound x x′ h₂)
+==SF-sound pc pc _ = refl
 
 limSF : SF → Maybe P.Ctx
 limSF (mm x) = limMF x
@@ -462,6 +476,53 @@ module SlotConstruction (K : Set)
     ...   | e ∷ [] | (A , α) ∷ [] = WithParts.betaCellTy p d e A α
     ...   | _      | _            = ⋆
 
+
+  ----------------------------------------------------------------------
+  -- (SLOT-coh), the coherence former of planar substitution, on bare
+  -- planar pasting contexts (notes/slot-coherence.md §2).
+  --
+  -- The telescope is Π ▸ A. Π is a bare planar pasting context: object
+  -- entries ⋆ and node entries ⟪x₁ … xₙ⟫ → y (n ≥ 0) between object
+  -- entries. A = arr B s u is the coherence's type over Π. The former is
+  -- `coh` for planar substitution: its arguments instantiate Π and its
+  -- type is A. The side condition sees only Π and A:
+  --   * Π ▸ A is closed (no variable of the surrounding context);
+  --   * s, u and B are built from Π's variables, list objects, slot
+  --     actions ⟪L, –, R⟫, CaTT/L coherences and (SLOT-coh) itself;
+  --   * at the lowest level of A, the two maps s₀, u₀ : X → Y have the
+  --     same image in the free strict monoidal category on Π's nodes
+  --     (a planar forest: every map there is a tensor of planar trees,
+  --     since each node has one output), and each uses every variable
+  --     of Π (Finster–Mimram's fullness, read on the image).
+  -- Over a bare Π every cell term is built from invertible coherences,
+  -- so the condition at higher levels is the one at the lowest level;
+  -- this is the coherence case of chapter 2's side condition, with
+  -- 𝔉(Γ) replaced by the free planar multicategory on Π. No operation
+  -- case is admitted (a bare Π has no cells), and no cell entries.
+  lstSF? : SF → Maybe Nat
+  lstSF? (mm (lst k)) = just k
+  lstSF? _            = nothing
+
+  actSF? : SF → Maybe (Nat × (Nat × Nat))
+  actSF? (mm (act a n b)) = just (a , (n , b))
+  actSF? _                = nothing
+
+  pcSF? : SF → Bool
+  pcSF? pc = true
+  pcSF? _  = false
+
+  -- (SLOT-coh)'s side condition (CaTTExp.Binder.SlotCohSide; its
+  -- comment there).
+  desSF? : SF → Bool
+  desSF? (mm (dz _)) = true
+  desSF? _           = false
+
+  module SlotCoh = SlotCohSide K SF lstSF? actSF? pcSF? desSF?
+
+  -- (SLOT-coh) at a telescope Π ▸ A and arguments.
+  slotCohT : Ctx → Ty → Sub → Tm
+  slotCohT Π A σ = bnd pc 0 (Π ▸ A) σ
+
   ----------------------------------------------------------------------
   -- The interface.
 
@@ -477,6 +538,7 @@ module SlotConstruction (K : Set)
   slotSide (si _ _ _ _ _ _)  y Tel = (y ==ℕ 0) ∧ isε Tel
   slotSide (rl n)            y Tel = (y ==ℕ 0) ∧ ResCell.rcSide n Tel false
   slotSide (rb n _)          y Tel = (y ==ℕ 0) ∧ ResCell.rcSide n Tel true
+  slotSide pc                y Tel = (y ==ℕ 0) ∧ SlotCoh.shSide Tel
 
   slotArgs : SF → Nat → Ctx → Ctx
   slotArgs (mm (old b))      y Tel = args b y Tel
@@ -490,6 +552,7 @@ module SlotConstruction (K : Set)
   slotArgs (si a n m p b _)  y Tel = Swap.arity a n m p b
   slotArgs (rl _)            y Tel = ε
   slotArgs (rb _ _)          y Tel = ε
+  slotArgs pc                y Tel = SlotCoh.shArgs Tel
 
   slotRes : SF → Nat → Ctx → Ty
   slotRes (mm (old b))      y Tel = res b y Tel
@@ -503,6 +566,7 @@ module SlotConstruction (K : Set)
   slotRes (si a n m p b d)  y Tel = Swap.resTy a n m p b d
   slotRes (rl n)            y Tel = ResCell.resL n Tel
   slotRes (rb n d)          y Tel = ResCell.resB n Tel d
+  slotRes pc                y Tel = SlotCoh.shRes Tel
 
   ----------------------------------------------------------------------
   -- The laws as terms at given arguments.

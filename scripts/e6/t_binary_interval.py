@@ -1,4 +1,4 @@
-"""The theory T of answered/lax-interchange-construction-or-impossibility-2026-11-19.md on Gamma = SigmaD2 v SigmaD2.
+"""The theory T of notes/archive/conjectures/answered/lax-interchange-construction-or-impossibility-2026-11-19.md on Gamma = SigmaD2 v SigmaD2.
 
 Global 2-cells alpha, alpha' (left) and beta, beta' (right); 3-cells A : alpha => alpha', B : beta => beta';
 the outer crossing C = chi : (beta alpha) => (alpha beta). The 3-paths from beta alpha to alpha' beta' are the

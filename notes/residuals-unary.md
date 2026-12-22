@@ -26,7 +26,7 @@ S1 (spec ch. 8 as adopted) has the multimap judgment (X₁, …, Xₙ ▸ Z) wit
 - \ and / as formers whose maps and cells are those of the unary judgment;
 - an evaluation structure for each, with all its compatibility cells at every level;
 - the same derivable content as S1, up to invertible cells;
-- decidability, soundness in Cat_ω, and conservativity over L, all unchanged.
+- decidability, soundness in Cat_ω, and conservativity over L, all unchanged. Conservativity is in the corrected form of Prop. S40.1 (2026-12-22): pure judgments are CaTT substitutions in the single hom 𝒦(⊤, ⟦Θ⟧), not L substitutions over Θ.
 
 Theorem N (`chapter8-brep.md` §7.1) excludes cone-shaped unary representability. So the rule for A\C cannot be "maps W → A\C ≃ W-data of a finite cone context over A, C".
 
@@ -165,7 +165,7 @@ The step that was missing in S1 is step 3 with x := π: a cell entry that is an 
 
 - **S40(i)** Independent check of §2 (Props 2.1, 2.2), §3 (ccoh and readback), §4 (Prop. T) and §6 ((a′) from ccoh). Requested through the coordinator.
 - **S40(j)** Agda (rule 9): extend `Binder/Multimap` and `Binder/MultimapCells` to ccoh. That means entries of every level (kernel k-cells as time-slot entries), arbitrary arity via currying (this closes S26j's remaining part: "n ≥ 2 multimaps are reachable only inside biclosed terms"), and readback in the side condition. Then check examples 3, 4 and the §6 derivation as instances with a probe template in the checker (§9.1). Owner: this thread. Coordinate with KERN, which owns S26j. *Progress 2026-12-16:* step 0, `Binder/ClosedExamples` (L and A\g as mm instances); step 1, `Binder/MultimapReadback` with `MultimapReadbackExamples` (readback of entry and result boundaries through heads and kernel composites of 1-cells; a 2-cell with source curry(q ∘ p), q ∘ p the kernel composite). Open: composites of higher cells inside one hom, mmr's presupposition law, §6 as instances.
-- **S78(e)** (a′) underivability stays open in S1 and, in the form "does ccoh without probe templates derive them?", in S2^cl (§9.1). Not moot. Owner unchanged (the audit thread).
+- **S78(e)** (a′) underivability stays open in S1 and, in the form "does ccoh without probe templates derive them?", in S2^cl (§9.1). Not moot. Owner: "Derive groupoid marks from the core" (since 2026-12-22).
 - **S43(b)** is not a dependency of S2′ (§0 item 1, agreed with UFREE 2026-12-16). It stays a side question owned by UFREE.
 - **No outbox prompt.** S2^cl does not hinge on an open conjecture: Prop. T is a syntactic translation, and soundness is S1's. The ω-version of Manzyuk's theorem (closed ω-categories without tensor ≃ closed ω-multicategories with unit) would be a general statement of the same fact, but S2^cl does not need it. If Prop. T's check fails at step 3, that statement is the general question to pose (rules 2, 11).
 

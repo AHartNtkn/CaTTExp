@@ -1,6 +1,6 @@
 # Working notes: supports over a pasting context are pasting (Prop. 5.2 step 4)
 
-Owner: thread "Redesign surface equality after conservativity failure" (S19). The outbox prompt was withdrawn after the in-house proof closed (kept as `support-pasting-prompt-withdrawn.md`).
+Owner: thread "Redesign surface equality after conservativity failure" (S19). The outbox prompt was withdrawn after the in-house proof closed (kept as `archive/conjectures/support-pasting-prompt-withdrawn.md`).
 
 ## Status
 
@@ -30,7 +30,7 @@ Owner: thread "Redesign surface equality after conservativity failure" (S19). Th
 
   The process ends at a disc (exactly one peak), which contradicts the disc lemma: over Dⁿ⁺¹, x, y ∈ cl(z) forces z = f.
 
-So the whole of step 4 reduces to the disc lemma plus pruning facts, all elementary. The outbox prompt was withdrawn (moved to `support-pasting-prompt-withdrawn.md` in this folder) since this proof closes the question. Restore it if mechanisation finds a flaw.
+So the whole of step 4 reduces to the disc lemma plus pruning facts, all elementary. The outbox prompt was withdrawn (moved to `archive/conjectures/support-pasting-prompt-withdrawn.md` in this folder) since this proof closes the question. Restore it if mechanisation finds a flaw.
 
 **Mechanisation cost.** This needs:
 - pruning substitutions on Finster–Mimram contexts, with typing and the renaming of supports (`PastingTrees` may help: pruning is leaf removal);

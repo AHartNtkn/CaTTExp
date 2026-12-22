@@ -23,7 +23,7 @@ What stays open is in §8: the former rows (owned elsewhere), §10 for a general
 ### 1.1 The model
 
 - **𝒱.** An oriented category in the sense of Gepner–Heine (arXiv 2510.10504): a category enriched in (∞,ω)-categories for Campion's Gray tensor, with every hom 𝒱(a, b) coinductively complete. The reference instance is ∞Cat^coind, the coinductively complete theory (Campion arXiv 2311.00205 Def. 1.33; Ozornova–Rovelli–Walde arXiv 2603.11005 Def. 5.25, which agrees with Gepner–Heine's "hypercomplete", ORW Rem. 2.2), enriched over itself by Fun^lax. It is closed for the Gray tensor because coinductive completion is a strong monoidal reflector (Campion Cor. 3.15), and its internal homs into complete objects are complete.
-- **X = S_L(Y).** For an algebraically fibrant Y presenting 𝒱, S_L(Y) := 𝒜_or(R_L(−), Y) is an L-model with strict substitution, with S_L(Y)_n the n-cells of Y (Theorem L, `models-comparison-extensions.md` B.3, given its hypotheses (H1)–(H3); (H3) is Agda-checked, (H1)–(H2) discharged, `limits-free-soundness.md` §3.1). The convention check (G) of B.4.1 is settled by the verified unit-condition r5 answer (`conjectures/answered/catt-models-unit-condition-r5-2026-11-20.md`, Q1(b)): 𝒪 = Mod(𝕋_L)[W_L⁻¹] is Gepner–Heine's oriented categories after univalent and hyper-completion of the homs, with the same tensor orientation. The hypercompletion step is Gepner–Heine arXiv 2603.09903 (r5's verification, Inaccuracy 1). So 𝒱 may be taken to be 𝒪 itself. Y is taken to present the univalent 𝒱 (complete object space; r5 lists the completion of the object space as a step), which §10.5 uses.
+- **X = S_L(Y).** For an algebraically fibrant Y presenting 𝒱, S_L(Y) := 𝒜_or(R_L(−), Y) is an L-model with strict substitution, with S_L(Y)_n the n-cells of Y (Theorem L, `models-comparison-extensions.md` B.3, given its hypotheses (H1)–(H3); (H3) is Agda-checked, (H1)–(H2) discharged, `limits-free-soundness.md` §3.1). The convention check (G) of B.4.1 is settled by the verified unit-condition r5 answer (`conjectures/answered/catt-models-unit-condition-r5-2026-11-20.md`, Q1(b)): 𝒪 = Mod(𝕋_L)[W_L⁻¹] is Gepner–Heine's oriented categories after univalent and hyper-completion of the homs, with the same tensor orientation. The hypercompletion step is Gepner–Heine arXiv 2603.09903 (r5's verification, Inaccuracy 1). So X presents an object of 𝒪: an oriented category in Gepner–Heine's sense after univalent completion and hypercompletion of the homs and completion of the object space (r5 Q1(b)). Every oriented category with hypercomplete homs and complete object space arises this way, and the last completion is a Dwyer–Kan equivalence that leaves the homs unchanged. Y is taken to present the univalent 𝒱 (complete object space; r5 lists the completion of the object space as a step), which §10.5 uses.
 - **Points as functors.** By (H1)–(H2), the free oriented category on a pasting context Δ is 𝔉(Δ) = ν_Gray(Δ), and a point γ ∈ X(Δ) is a functor of oriented categories γ : 𝔉(Δ) → 𝒱. The interpretation of a head h over Δ at γ is γ applied to a cell of F(Sp Δ) lying over h's strict filler ⟦h⟧, through the trivial fibration ε_Δ : F(Sp Δ) → N(ν_Gray Δ). Write ⟦coh_{Δ,A}[γ]⟧ ≃ γ(⟦h⟧): equal up to an invertible cell, because the fibres of ε_Δ are contractible.
 - **The rest of the kernel.** Proposition C′ chooses fillers for every other head in X, in a well-founded head order (§12.3 there), with the heads' declared marks carried by the choices (condition (a)). The formers are interpreted by the universal objects of 𝒱 (the existence table, `limits-free-soundness.md` §3.3).
 
@@ -40,7 +40,7 @@ What stays open is in §8: the former rows (owned elsewhere), §10 for a general
 
 - **F1 (invertibility is the collapse) [cited, verified].** In the coinductively complete theory, the walking coinductive n-equivalence ℰⁿ is equivalent, under Dⁿ, to Dⁿ⁻¹ through the collapse q_n : Dⁿ → Dⁿ⁻¹ (ORW Lemma 5.23 with Def. 5.25; `conjectures/answered/lax-functor-invertibility-2026-12-14.md` eq. (5), its verification item 1). So restriction along q_n identifies Map(Dⁿ⁻¹, B) with the union of the components of Map(Dⁿ, B) consisting of the invertible n-cells, and an n-cell is invertible iff it factors through q_n. This **closes the [conj, G1 check] of `invertibility-markings.md` §2**: the "Eᵏ" there is ℰᵏ, and Eᵏ ≃ Dᵏ⁻¹ holds in the intended theory. It is also the "completeness of the Campion models" that spec §8.1 lists as a citation owed for (MIX-intro) and (GRPD-intro): in the complete theory a cell is invertible iff it extends along the collapse σ_k = q_k.
 - **F2 (closure of invertible cells) [standard, via F1].** Invertible cells of an (∞,ω)-category are closed under identities, composites along lower cells and whiskering, and any functor preserves them. Preservation is F1: an invertible cell factors through a collapse, and a functor composed with it still does. Closure under composites and whiskering: a composite of cells each factoring through a collapse is the image of a composite in a pasting of collapsed disks, whose top cell is degenerate (F3 applied to that pasting). An equivalence of (∞,ω)-categories reflects invertible cells because its inverse preserves them. The analogue for coinductive invertibility in weak ω-categories is Benjamin–Markakis (arXiv 2406.12127).
-- **F3 (Gray products of shapes are strict) [cited].** For strongly loop-free Steiner complexes, the Gray tensor in the inductive Cat_ω is computed strictly (Campion Cor. 3.5, Example 2.2). It transfers to the coinductive theory because coinductive completion is a strong monoidal reflector that fixes the strict Steiner shapes (Campion Thm 3.14, Cor. 3.15; `semantics-gaps.md` (S4), unit-condition r5). Campion's tensor is Gepner–Heine's (Campion's uniqueness theorem, `models-comparison-extensions.md` B.3 (G)). In particular D^{d₁} ⊗ … ⊗ D^{dₙ} is the strict Steiner product, of dimension Σdᵢ, with a unique top atom, and so is Dᵐ ⊗ P for any Steiner pasting shape P.
+- **F3 (Gray products of shapes are strict) [cited].** For strongly loop-free Steiner complexes, the Gray tensor in the inductive Cat_ω is computed strictly (Campion Cor. 3.5, Example 2.2, for flagged categories; the shapes are gaunt, so the strong monoidal Rezk completion of Cor. 3.15 fixes them). It transfers to the coinductive theory because coinductive completion is a strong monoidal reflector that fixes the strict Steiner shapes (Campion Thm 3.14, Cor. 3.15; `semantics-gaps.md` (S4), unit-condition r5). Campion's tensor is Gepner–Heine's (Campion's uniqueness theorem, `models-comparison-extensions.md` B.3 (G)). In particular D^{d₁} ⊗ … ⊗ D^{dₙ} is the strict Steiner product, of dimension Σdᵢ, with a unique top atom, and so is Dᵐ ⊗ P for any Steiner pasting shape P.
 - **F4 (atom criterion) [cited, verified].** For every (∞,ω)-category W and n ≥ 1, W ⊗ (Dⁿ → ℰⁿ) is the localisation of W ⊗ Dⁿ at the atoms {w ⊗ τ_n}, and dually in the other variable. Equivalently, an n-cell of Fun^lax(W, Z) is invertible iff its adjunct inverts every w ⊗ τ_n (`lax-functor-invertibility-2026-12-14.md`, Q1–Q3). Lemma L of `grpd-locality.md` §9.3′ (an invertible cell of a lax hom has invertible components, naturality cells included) is the "only if" half.
 
 ## 3. The cell clauses of L
@@ -60,7 +60,7 @@ The kernel decides (COH) by the syntax-directed clause list of spec §3.3 (§3.2
 - **(COH-inv) [proved here].** In the coherence case the strict filler ⟦h⟧ is an identity (supports determine cells; (H3), Agda-checked in `Strict/Recon`). Its lift R_L(h) lies over an identity in the contractible fibre of ε_Δ, so it is equivalent to an identity, hence invertible. γ preserves that (F2). This replaces the appeal to Theorem 2 of `pseudo-vs-gray.md` §3.6 by Theorem L's construction, which has the same inputs ((D)–(F) are what make (H1)–(H2) hold).
 - **(OBJ-k) [proved here, for the Cat_{k−1} reading].** The 0-target of t is C, C grpd_k, hd(t) ≥ k. The cell ⟦t⟧ is a cell of hom-dimension ≥ k of some 𝒱(W, C), invertible by the reading. For the datum reading, add §4.3. Read at a time slot in any gap of a multimap, it is the same statement after currying, and Cat_{k−1} is an exponential ideal for both Gray homs (Campion Thm 3.14; spec §8.1).
 - **(OBJ-seg) [proved here].** g = x₁ ⊗ … ⊗ xₙ, p < m with Σ_{p<h≤m} dₕ ≥ k, and the 0-target of xₘ[γ] grpd_k. The block x_{p+1} ⊗ … ⊗ xₘ is a cell of 𝒱(a_p, a_m) of hom-dimension ≥ k with 0-target a_m, so it is invertible by (OBJ-k). Then g[γ] is (front) ⊗ (block) ⊗ (rest), invertible by Lemma 2.1 with the invertible block as a factor.
-- **(mark), (CST), (HEAD), (opq-mark).** (mark) is the definition of a point of a marked context. A head's or a constant's declared marks are carried by its chosen filler (condition (a) of C′). The existence of such fillers is the former's row in the existence table, for instance invertible β, η, cone cells for BREP. A sealed definition's marks are those derived for its body, so (opq-mark) is sound by unfolding and the soundness of the body's derivation.
+- **(mark), (CST), (HEAD), (opq-mark).** (mark) is the definition of a point of a marked context. A head's or a constant's declared marks are carried by its chosen filler (condition (a) of C′). The existence of such fillers is the former's row in the existence table, for instance invertible β, η, cone cells for BREP. An opaque definition's marks are those derived for its body, so (opq-mark) is sound by unfolding and the soundness of the body's derivation.
 - **(DES), (DES-inv) [proved here].** If t inv, ⟦t⟧ is invertible in 𝒱. Inverse data exists in X: X has every cell of Y, and the composite and identity cells of X are L-coherences, equivalent to 𝒱's by §1.1. So choose t⁻ˡ, t⁻ʳ and λ_t, ρ_t (invertible by F1 and F2: the comparison between X's composite and 𝒱's is invertible, so λ_t can be taken invertible). This is condition (a) for the destructor heads, with their declared marks. (DES-inv): an inverse of an invertible cell is invertible.
 
 **Non-collapse** is unaffected. In the free model it is a syntactic property of derivations (spec §3.3), and in X nothing above inverts an unmarked interchanger.
@@ -123,6 +123,7 @@ Let ⊢ t inv by e. By induction on e, ⟦t⟧ is invertible in 𝒱 at every po
 - **inv-intro (`inv₁`, `inv₂`, `invN`) [proved here].** The evidence terms s, s′, l, r are type-checked by the kernel checker (`wt`), so they denote cells of X: s, s′ : v → u, l : s ; t → 1_v and r : t ; s′ → 1_u, where ; and 1 are the L-coherences `rwT` and the disk identity, equivalent to 𝒱's composite and identity (§1.1). By induction, l and r are invertible. In the hom where t lives, t then has a left inverse s and a right inverse s′ up to invertible cells. So s ≅ s ; t ; s′ ≅ s′ by functoriality of composition, and s is a two-sided inverse up to invertible cells. In the homotopy category at that level t is therefore an isomorphism. In a coinductively complete (∞,ω)-category, a cell with a two-sided inverse up to invertible witnesses is invertible: the witnesses are invertible, so the family of such cells is a postfixed point of the coinductive definition, and by completeness coinductive invertibility is invertibility (F1). So ⟦t⟧ is invertible.
 - **`can` [proved here].** The upgraded arguments are invertible by induction. Every clause of §3 is proved from the invertibility of argument cells only, not from how it was derived. So the clause's conclusion holds.
 - **(INV-clock) [cited, verified].** The clock criterion of the verified r3 answer (`conjectures/answered/invertibility-certificates-r3-2026-11-23.md`; spec §3.7): proved for strict Gray ω-categories, and in the weak case by coinductive completion of the ordinary homs, citations checked against the sources. The four hypotheses are invertible by induction, and the checker has checked the shapes and the word comparisons.
+- **ps by conj(θ; e_θ, e′) [proved here].** By induction, ⟦θ⟧ is invertible and ⟦t′⟧ is pseudo, i.e. its Gray cells y ⊗ t′ against the earlier positive cells y are invertible (reading (A), §1.2). θ exhibits ⟦t⟧ and ⟦t′⟧ as equivalent objects of the relevant hom, and the pseudo reading is replete (`full-any-mark.md` Lemma R item 2): y ⊗ t is conjugate to y ⊗ t′ by the Gray cells y ⊗ θ and y ⊗ θ⁻¹, which are invertible by F2 and Gray functoriality. So y ⊗ t is invertible (F2), and ⟦t⟧ is pseudo. Uses of ps evidence in the premises of (PS-fac), (OP-ps) and FULL are sound because those clauses are proved from the readings of their premises only (§3, §10.2).
 - **(S-sub) [proved here].** A substitution whose marked images carry checked evidence sends points of the target's marked context to points of the source's, by the induction above. So every judgment of the source transfers. This is the semantic counterpart of `Gray/MarksGEvSubst.admissible` and `Gray/MarksGTermClosure.closure-judge` (ledger S72), which give the syntactic counterpart.
 
 ## 6. Schemes
@@ -155,7 +156,7 @@ Proposition C′ needs (b): each clause of (VAR), (CST), (HEAD), (COH) is sound 
 |---|---|---|
 | Former rows | BREP (S52) with its carrier `grpd` (S78(a3)), INIT/⟦Γ⟧/DESC (UFREE), lim (B17), S41(b), S43: the rows that §4 is relative to | as in the ledger |
 | FULL and SUB in (∞,ω) | **proved in ∞Cat^coind 2026-12-22 (§10)**, SUB for every invertibility profile (via (M3), no borrowed existence), FULL with Lemma R item 1 proved for X (§10.5) | closed: Lemma R1 (§10.5) |
-| §10 for a general 𝒱 | FULL and SUB as representable sub-objects in an oriented category whose objects are not (∞,ω)-categories (e.g. 𝒪) | T1M |
+| §10 for a general 𝒱 | **done 2026-12-22 (§10.6)**: in any oriented category with terminal unit and enriched tensors by disks, FULL's and SUB's rules are sound once their represented sub-presheaves are representable by monos. That existence is the formers' row in 𝒱; it holds in ∞Cat^coind (§10.2–10.3) | existence in other 𝒱: recorded in kernel-soundness row 10 ("Prove the whole kernel sound") |
 | Gap marks under C′ | §4.6 holds for the semantic reading of multimaps; it enters C′(b) when the multimap judgment is interpreted (S40, `residuals-unary.md` §9) | thread "Settle chapter 8's multimap judgment" (S40 row: Prop. C′(b) for ccoh, cites §2, Lemma 2.1 and §4.6) |
 | (MIX-intro), inductive half | the owed citation "completeness of the two Campion models" for the inductive Cat_ω (§2, F1 covers the coinductive one) | groupoid-core thread (holds S53) |
 | (MIX-refl), (MIX-iso) | adoption, and their encoding with the gap marks | groupoid-core thread (S64(c⁗)(v)) |
@@ -227,7 +228,7 @@ Interpret Sub(L; π) as L_J := L_{𝔄_J}. This is the semantic wide sub-object 
 
 - **Lemma R item 1** (`full-any-mark.md` §3, sketch there): the interpretation of a term c over Γ, x : ⊤ → L is invariant under invertible cells x ≅ x′. FULL needs it. SUB does not, because its admissibility uses only invertibility of cells. Proved for X in §10.5.
 - **The Θ-space presentation** of ∞Cat^coind used in (M0) and (M3): standard (Rezk; Campion Def. 1.33; ORW Def. 5.25). The Steiner atom generation (Steiner 2004) and F3.
-- **Scope.** §10 is proved for 𝒱 = ∞Cat^coind, the spec's reference model 𝒦. For a general 𝒱 of Theorem M, such as 𝒪 with objects that are not (∞,ω)-categories, FULL and SUB need a representable definition, as sub-objects of 𝒱(W, L) natural in W, and an existence argument. Owner: T1M, recorded in §8.
+- **Scope.** §10.2–10.5 are proved for 𝒱 = ∞Cat^coind, the spec's reference model 𝒦. §10.6 gives the rules in any oriented category 𝒱 of Theorem M, relative to the existence of the representing objects.
 
 ### 10.5 Lemma R item 1 in X [proved here, argument level; independently checked, fixes applied]
 
@@ -253,3 +254,214 @@ So Sol → P(Δ_h) has a section, and C′(a) takes its vertex values. Then, by 
 **For §10.2.** R1 shows that the X-points x satisfying the readings form a union of components of P(Γ, x)_γ. That Kan complex is equivalent to the object space ⟦L⟧_pt of the Θ-space presentation. So S, defined as the corresponding union of components of ⟦L⟧_pt, is replete, and FULL-uni's "h sends every object into S" reads through the same equivalence. Only the direction "path ⇒ reading transfers" is used.
 
 This replaces item 1's "a term is a functor out of the free model", which would need the naturality filler for the whole kernel, by homotopy invariance in X. For syntax, the naturality filler is the stronger statement, a kernel term c(e) that exhibits the path. That belongs to the naturality-filler work, and nothing here depends on it.
+
+### 10.6 FULL and SUB in a general oriented category [proved here, argument level, relative to existence; independently checked, fixes applied]
+
+Let 𝒱 be an oriented category as in Theorem M: homs 𝒱(W, L) in ∞Cat^coind, Gray-functorial composition, a terminal unit ⊤ (A1), and **enriched** tensors by disks, 𝒱(W ⊗ Dᵏ, L) ≃ Fun^lax(Dᵏ, 𝒱(W, L)) in the spec's orientation (the kernel's ⊗ and the clauses (higher) presuppose them). In particular a level-k cell of 𝒱(W, L) is a map W ⊗ Dᵏ → L. A general 𝒱 need not have full or wide sub-objects. Interpreting FULL and SUB in 𝒱 means asking for objects that represent the following presheaves of spaces. That is the formers' existence row in 𝒱, exactly as for lim or BREP.
+
+- **FULL.** With S ⊆ π₀ Map(⊤, L) the replete set of points satisfying the readings (Lemma R1), let Full_S(W) ⊆ Map(W, L) be the union of components of the maps h with h ∘ w ∈ S for every point w : ⊤ → W. It is natural in W. **(E_FULL):** an object L_S with ι : L_S → L such that ι ∘ − : 𝒱(W, L_S) → 𝒱(W, L) is fully faithful (an equivalence on all homs of these (∞,ω)-categories) with essential image Full_S(W), naturally in W. Since FULL is a full sub-object, the enriched form is part of what the former means.
+- **SUB.** Let Adm_J(W) ⊆ Map(W, L) be the union of components of the **admissible** maps h. These are the maps with (h ∘ α) invertible for every cell α of 𝒱(⊤, W) at a level j ∈ J with j ≤ n, and, if τ = inv, for every level-(n+1) cell α of every 𝒱(X, W). These are SUB-uni's premises read semantically. Admissibility is replete, and it is natural in W because precomposition preserves it. **(E_SUB):** an object L_J with ι : L_J → L such that ι ∘ − is an equivalence Map(W, L_J) ≃ Adm_J(W), naturally in W.
+
+Under (E_SUB), the k-cells of 𝒱(W, L_J) are the maps W ⊗ Dᵏ → L_J, i.e. Adm_J(W ⊗ Dᵏ), by enriched tensoring. ι ∘ − is a mono on homs: it is a mono on every Map(W ⊗ Dᵏ, −), and globes detect diagonals (M0). So the image of 𝒱(W, L_J) in 𝒱(W, L) is a sub-(∞,ω)-category whose k-cells are the admissible maps out of W ⊗ Dᵏ. That this is a sub-category is a consequence of (E_SUB), not a premise. For FULL, the enriched statement is (E_FULL) itself.
+
+**Proposition 10.6.** Given (E_FULL) and (E_SUB), every FULL and SUB rule is sound in 𝒱 for the readings of §1.2.
+
+*Proof.* Every rule is a statement about the represented presheaf, and the representing equivalence replaces (M1).
+- *FULL-uni and SUB-uni.* By the induction of §7, the premises say that h ∈ Full_S(W) (resp. Adm_J(W)). So h factors through ι, uniquely up to contractible choice, and ε_h is invertible.
+- *Higher and η.* For SUB, a k-cell of 𝒱(W, L) lies in the image iff it is admissible as a map W ⊗ Dᵏ → L. That is SUB-uni at W ⊗ Dᵏ, the spec's (higher). Monicity handles the fixed boundary. For FULL, (E_FULL) is stated enriched: ι ∘ − is fully faithful, so a cell of 𝒱(W, L) lies in the image iff its ends do. η is the uniqueness of the factorisation.
+- *FULL-mark.* ι ∘ p ∈ Full_S(⊤), so ⟦p⟧ ∈ S (take w = 1_⊤).
+- *SUB-mark, domain ⊤.* 1_{L_J} corresponds to ι ∈ Adm_J(L_J), so ι is admissible. This gives the cases j ≤ n with domain ⊤.
+- *ι reflects invertibility.* Let β be a level-ℓ cell of 𝒱(W, L_J) with ι ∘ β invertible. By F1 in the (∞,ω)-category 𝒱(W, L), ι ∘ β ≃ (ι ∘ β s) q_ℓ, where s is a section of q_ℓ. Now β s q_ℓ is a cell of 𝒱(W, L_J), and ι ∘ − is a mono on cells, so β ≃ β s q_ℓ, and β is invertible. Only F1 and monicity are used.
+- *SUB-tail.* By induction on ℓ − n, for cells θ of 𝒱(W, L_J) of level ℓ > n, over every domain W.
+  - Base ℓ = n + 1: ι ∘ θ is a level-(n+1) cell of 𝒱(W, L), and it is invertible by admissibility of ι at X := W. Then reflect.
+  - Step ℓ > n + 1: put θ′ := θ ∘ (W ⊗ q_{1,ℓ−1}), an (ℓ−1)-cell of 𝒱(W ⊗ D¹, L_J) ≃ Fun^lax(D¹, 𝒱(W, L_J)). It is invertible by the induction hypothesis at domain W ⊗ D¹. F4's "only if" half (Lemma L) holds in the (∞,ω)-category 𝒱(W, L_J), and it makes the top component, θ, invertible.
+- *SUB's tail hooks.* These come from SUB-tail and F2, as in §10.3.
+- *Substitution.* As in §10.2. ∎
+
+In ∞Cat^coind, (E_FULL) and (E_SUB) hold, with L_S and L_J from §10.2–10.3. At level 0 the tail condition at n + 1 is equivalent to "every level > n": one direction is §10.3's SUB-uni induction, the other is its SUB-tail. Whether another oriented category has these objects is a property of that model, not of the rules. It is the existence part of FULL's and SUB's row in `kernel-soundness.md` (row 10).
+
+*Check (2026-12-22, fourth independent reviewer agent): CORRECT WITH FIXES, applied: presheaves of spaces with representability in place of an asserted sub-category, enriched disk tensors, SUB-tail by induction via q_{1,ℓ−1} and Lemma L in the hom, reflection by F1 and monicity only, §1.1's description of 𝒪 completed, kernel-soundness row 10 updated.*
+
+## 11. Lifts of invertible cells (LIFT-inv) [proved here, argument level; independently checked, fixes applied]
+
+*Added 2026-12-22 for spec §3.3 (LIFT-inv). The C5⁺ span-translation check asked for (FULL-inv) and (DESC-inv) (`kernel-soundness.md` §§33–35). They are stated here once, for every primitive lifting head.*
+
+Some primitive formers state their universal property as lifts against a comparison functor R : X → Y between (∞,ω)-categories. This is the shape of the LIFT schema of spec §7.1. A *lift* of θ : R u → R u′ is a head v : u → u′ together with invertible cells that exhibit R v as θ, up to conjugation by invertible comparison cells on the boundary. Those cells are β for BREP and ε for FULL and SUB. The primitive lifting heads are fixed and syntactic:
+
+| Former | R | head v |
+|---|---|---|
+| BREP, Λ on cells (spec §9.3) | E : 𝒦(W, ∀Δ.Φ) → Cone(W) | Λc |
+| FULL (higher) (§6.8) | ι ∘ − onto Full_S(W), fully faithful | ⟨α⟩ |
+| SUB (higher) and (SUB-cons) (§6.9) | ι ∘ − onto Adm_J(W), mono | ⟨β⟩, ē |
+| DESC_{k+1} (§9.2), every marking μ | R_μ, mono (§11.2) | v |
+
+Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits (initial models, §6.3), and the localisation of §9.7, which is a pushout. Their lifting cells are Λ-terms, so (LAM-inv) covers them, with body-cell premises. They need no clause of their own. The clause is:
+
+    (LIFT-inv)   v a lifting head of θ,   θ inv   ⟹   v inv.
+
+**Proposition 11.1.** Let R : X → Y be a functor of (∞,ω)-categories. Let v be a cell of X such that R v is θ up to conjugation by invertible cells, with θ invertible. Then v is invertible in either of two cases:
+- (a) R satisfies LIFT_{k+1} at invertible θ at every level k;
+- (b) R is a monomorphism, that is, (−1)-truncated on every Map(D^ℓ, −).
+
+*Proof.* R v is invertible. Conjugation by invertible cells preserves invertibility (F2), and invertibility transfers along an invertible higher cell R v ≅ θ′, because the invertible cells form a union of components (F1).
+- **(a)** Let P be the class of cells w of X with R w invertible. Take v ∈ P, with v : u → u′. Let ψ be an inverse of R v in Y, with invertible witnesses λ : R v ; ψ ⇒ 1 and ρ : ψ ; R v ⇒ 1.
+  - ψ is invertible, so LIFT gives w : u′ → u with R w ≅ ψ.
+  - R preserves composites and identities up to invertible cells. Composing with λ therefore gives an invertible cell R(v ; w) ⇒ R(1_u) between images of the parallel cells v ; w, 1_u : u → u.
+  - LIFT at the next level, at this invertible cell, gives l : v ; w ⇒ 1_u with R l isomorphic to it. So R l is invertible, and l ∈ P.
+  - Symmetrically, r ∈ P, using a second lift w′ of ψ.
+  - So every v ∈ P has a left and a right inverse up to witnesses in P. That is, P ⊆ Φ(P) for ORW's coinductive-invertibility functor Φ (ORW §5). By the coinduction principle every cell of P is coinductively invertible, hence invertible by F1.
+  - Only lifts of invertible cells are used. This is the coinductive form of "an equivalence reflects invertible cells" (F2's line).
+- **(b)** This is the reflection argument of §10.6. By F1, R v ≃ (R v) s q_ℓ = R(v s q_ℓ). R is mono, so v ≃ v s q_ℓ, which is degenerate and hence invertible. ∎
+
+**Which case applies.**
+- BREP and FULL satisfy (a): their rules give lifts at every cell, so in particular at invertible ones.
+- SUB satisfies (b) by (E_SUB) (§10.6).
+- DESC_{k+1} satisfies (a) when μ marks every positive-dimensional variable, because then there is no side condition on θ.
+- For partial μ, DESC lifts only cocartesian θ, so case (a) would need ψ and the later witness cells to be cocartesian. Case (b) needs no such thing: R_μ is mono at every μ (§11.2).
+
+**Reading the premise θ inv.**
+- **Y a hom of the kernel.** θ inv is the mark judgment, or evidence for it (§3.7).
+- **Y = Cone(W), or Diag(Γ, C).** θ is a tuple of components, and θ inv means every component is inv, comparison and naturality components included. This is step 2 of (LAM-inv)'s semantics (spec §3.3): Y is a lax limit of homs (for Diag, also Diag(Γ, C) ≃ 𝒦(⟦Γ⟧, C)), so a cell is invertible iff each of its images is, and in each lax cotensor iff its adjunct inverts every atom (Lemma L).
+- **Y = Desc^μ(Γ; γ), at any μ.** Y is a sub-(∞,ω)-category of such a lax limit, cut out by inv marks and the cocartesian structure. Its inclusion is mono, so it reflects invertibility by (b). The inverse of an invertible cell stays in it, because equivalences preserve cocartesian structure and inverses of inv cells are inv. So the componentwise reading holds there too.
+
+**Evidence at premises.** The inv premises of FULL-uni (at ms ∋ inv), of (LAM-inv) and of (LIFT-inv) may be met by evidence, as SUB-uni's already are. So may DESC_{k+1}'s cocartesian side condition at a partial μ: "θ inv", by mark or evidence, meets it (an inv cell read componentwise with its comparisons is cocartesian, §11.2 (ii); §11.3). This is sound because evidence is sound (§5), and these clauses are proved from the semantic reading of their premises only.
+
+*Check (2026-12-22, independent reviewer agent): CORRECT WITH FIXES, applied.*
+- (a) is weakened to lifts at invertible θ, with the F1 transfer step and the coinduction principle named.
+- Mono is made precise in (b), and (a)'s remark about SUB is dropped.
+- A sentence on boundary conjugation is added for BREP and FULL.
+- The derived formers (FREE, INIT, colimits, localisation) are moved under (LAM-inv).
+- DESC is restricted to full μ, with partial μ left open.
+- The componentwise reading is justified for Desc.
+- The Agda claims for (SUB-cons) are qualified.
+
+### 11.2 DESC at partial markings [(i) proved here relative to the oriented-straightening citations of DESC's soundness and the cell-match assumption; independently checked, fixes applied. (ii) settled, positive, same assumptions; adopted as (DESC-cc); not needed on C5⁺'s path]
+
+*Revised 2026-12-22. BREP-β in the gluing needs DESC's marks at a partial marking inside a binder body (`kernel-soundness.md` §36.1; `reviews/c5plus-brep-reduction-check-2026-12-22.md` item 1). An earlier prompt overclaimed an invertibility rule for descent over partially lax colimits. This section separates what holds from what does not follow.*
+
+**(i) The filler of an invertible θ is inv, at every μ.** Let θ be invertible, and cocartesian as DESC_{k+1} requires, and let v be its filler, with R_μ v ≅ θ. By case (b) of Proposition 11.1, v is invertible once R_μ : Fib(S) → Desc^μ(Γ; γ) is a monomorphism. R_μ is one, by the semantics on which DESC's soundness already rests (`kernel-soundness.md` §2.1 and §22.2; the verified lax-straightening answer, round 2, Q3; Gepner–Heine 2608.02592, Def. 3.3.6, Thms 1.8.1–1.8.2, Cor. 1.8.4):
+- **The equivalence.** Restriction to the pieces is an equivalence of (∞,ω)-categories Fib(S) ≃ Desc^μ_cc. Here Desc^μ_cc is the sub-(∞,ω)-category of descent data whose cells at every level are cocartesian: their components are cocartesian functors, and their comparison cells along the unmarked variables are invertible.
+- **The inclusion.** R_μ is this equivalence followed by the inclusion Desc^μ_cc ⊂ Desc^μ. The inclusion is cut out by replete conditions on cells, so it is (−1)-truncated on every Map(D^ℓ, −), i.e. mono.
+
+*Assumed, as for DESC's own soundness row:* the kernel's componentwise k-cells of Fib(S) and of Desc^μ are the higher cells of the cited mapping objects, oriented as μ prescribes. Spec §9.2 lists that match as open at all degrees; the all-degree test is a sketch. *(An earlier draft argued monicity by "the first factor of a mono is mono", which is false for ∞-categories; the route above avoids it.)*
+
+Case (b) needs neither θ⁻¹ nor any witness cell to be cocartesian. So the clause holds at every μ: **θ inv ⟹ v inv**. The componentwise reading of θ inv in Desc^μ is as above: the inclusion reflects invertibility, and Desc^μ is closed under inverses (§11.1).
+
+**Its components.** Once v is inv, each of its components is inv. That includes its components on ℓ^♮, the unit, ε^♮ and the CF-hom data, which are the rule's "mates". This is the componentwise reading again. Syntactically it is (INV-fac) wherever a component is formed as a Gray cell with the inv factor v. If the kernel names a component by a separate head, that head needs the clause "v inv ⟹ component inv", which is sound by the same reading. That is to be checked against how the DESC heads are encoded.
+
+**Route (B) needs only (i).** The induction of `reviews/c5plus-gluing-fourth-reading-2026-12-22.md` §3.1 proves two things:
+- the vertex components of an inv t are in D;
+- the transition cells of every t^J are in D, including fillers v of a θ that is cocartesian but not invertible.
+
+For the second, the transition cell of v^J at an arrow of J is a DESC lift, by pointwise DESC (`kernel-soundness.md` §18.3), of the transition cell of θ^J. That cell is in D by the induction hypothesis, so (i) applies to it. (ii) is not used. *Assumed earlier:* the translation of the DESC filler heads realises their transitions as such lifts. §11.3 shows that t^J can be defined so: v^J's transition lifts the conjugate ϑ_τ of θ^J's transition, given the base-change comparison β in D (sketch, checked with fixes).
+
+**(ii) Mates at a θ that is cocartesian but not invertible [settled 2026-12-22, positive, relative to the same citations and cell match; independently checked, `reviews/desc-partial-marking-check-2026-12-22.md` §3; adopted as (DESC-cc), spec §9.2].** Is v then cocartesian, meaning its naturality cells at ℓ^♮ are inv? Yes, with the filler interpreted as follows.
+- **The interpretation.** DESC_{k+1}'s side condition (at a partial μ) puts θ in Desc^μ_cc. Interpret the filler as v := E⁻¹(θ), with E : Fib(S) ≃ Desc^μ_cc the equivalence of (i). Then R_μ v ≅ θ, as the rule requires. The filler is a named head, so this choice is ours.
+- **The mates.** v is a cell of Fib(S), read componentwise. Its component on ℓ^♮ is typed into the marked cotensor (spec §9.2), so its 1-cell components there are pseudo squares and its naturality cells at ℓ^♮ are inv. The same holds at every level of the CF-hom tower, by the all-degree reading of spec §9.2. Equivalently: a map of cocartesian fibrations over S preserves cocartesian lifts.
+- **Scope.** At the full μ, DESC_{k+1} has no cocartesian side condition, and θ, v may be any maps over S. There the clause needs "θ cocartesian" as an extra premise, and without it the clause is false. v itself is not inv unless θ is (the reflection argument above).
+- **Why the earlier worry did not apply.** The review checks the unmarked-arrow case directly. Conjugating θ's comparison c gives the inverse's comparison in the wrong direction, so c itself must be inv. It is, both as a component of θ and by the side condition. So "θ inv" in (i) must be read as including its comparison cells, as above.
+
+Uses: not on C5⁺'s path. It does serve the surface conservativity argument (`reviews/r222-further-steps-check-2026-12-22.md` §4), which needs DESC's action on an inv cylinder of descent data. That case is (i), not (ii).
+
+### 11.3 The DESC fillers' transitions in route (B) [sketch, 2026-12-22, T1M; independently checked, PASS WITH FIXES, fixes applied]
+
+Route (B) assumed that, in the span translation t^J (`kernel-soundness.md` §32, DESC item), the transition cells of a filler v^J are DESC lifts (§11.2, "Assumed"). The assumption is not about an existing encoding. t^J is defined in `kernel-soundness.md`, and no Agda encodes it. So the question is whether t^J *can* be defined so that it holds. It can. This needs one comparison cell β, which glue's transitions also need, and one explicit premise clause.
+
+**Setting.** S_r := colim^μ γ_r at each vertex r, with transition σ : S_r → S_{r′}, the translated colimit transition. σ* is the pullback used in Fib(S)^J. u^J and u′^J are k-cells of Fib(S^J), translated already. For k ≥ 1 their transitions are cylinders. For example, at k = 1 with u : E ⇒ F, ψ_u : u_r ; ψ_F ⇒ ψ_E ; σ*u_{r′}, where ψ_E, ψ_F are the transitions of the boundary. ψ_u need not be a DESC lift, since u may be a variable or any term. θ^J is an evidenced J-point of the cell type R_μ u → R_μ u′ in Desc^μ. Its transition cylinder θ_τ is in D.
+
+**The base-change comparison β : σ*R_μ ≅ R_μ σ*.** Its ingredients:
+- the colimit former's cocone cells σ ι^r ≅ ι^{r′} γ_τ;
+- γ's transition cylinders, which are inv at the unmarked lax cocone cells by (B2);
+- pullback pasting and transport along inv 2-cells, on every component of Desc (ℓ^♮, unit, ε^♮, the CF-hom tower, the comparisons).
+
+β is inv semantically. For route (B) it must also be in D, i.e. derivably inv. The pulled-back fibration structure comes from the derived DESC-pb, so these marks must be derived. **This is a (B2) obligation shared with glue's transitions.** §32's glue item uses β without naming it; its phrase "DESC's restriction cells" means R_μ glue(e) ≅ e, which is a different cell.
+
+**Definition.** At r, v_r := the DESC_{k+1} filler of θ_r. Its premise needs θ_r cocartesian at each vertex, so the translation carries θ's cocartesian witnesses vertexwise. These follow from (B2) when the witnesses are marks, which is the case under the premise clause below. The transition cylinder v_τ is the DESC_{k+2} filler, over S_r, of the cell ϑ_τ between the whiskered Gray-cylinder composites
+
+  ϑ_τ : R_μ((v_r ⋆ ψ_{u_t}) ; ψ_{u′}) → R_μ(ψ_u ; (ψ_{u_s} ⋆ σ*v_{r′}))  (k = 1; ψ_{u_s}, ψ_{u_t} the boundary transitions; in general the corresponding whiskered composites),
+
+oriented as θ_τ is. ϑ_τ is θ_τ conjugated by:
+- the restriction cells ρ_r : R_μ v_r ≅ θ_r and ρ_{r′} of DESC_{k+1};
+- the cells R_μ ψ_u ; β ≅ T(R_μ u^J), the transition of R_μ u^J. These hold by unwinding the translation of R_μ, not by induction;
+- β, and its naturality cell at v_{r′}, inv by (INV-fac);
+- the composition comparisons of R_μ and of σ*.
+
+The two sides are parallel (k+1)-cells of Fib(S_r), so DESC_{k+2} applies.
+
+**The second output.** ρ : R_μ v ≅ θ is translated too. Its transition ρ_τ is DESC_{k+2}'s restriction cell R_μ v_τ ≅ ϑ_τ, unwound, and it is inv.
+
+**Side condition at a partial μ.** ϑ_τ must be cocartesian. θ_τ is in D. An inv cell is cocartesian when inv is read componentwise with its comparison cells (§11.2 (ii), review §1). Conjugation preserves cocartesian cells, because Desc^μ_cc is a sub-(∞,ω)-category that contains the invertible cells and is closed under composition and whiskering, and the whiskering cells are R_μ-images or inv. Syntactically, the kernel must accept "θ inv" (mark or evidence) as meeting the side condition. That is now stated in spec §9.2, DESC_{k+1}, and in §11.1's list of premises that accept evidence.
+
+**In D.** Every conjugator is in D, given β ∈ D, and D is closed under conjugation (`reviews/c5plus-gluing-third-reading-2026-12-22.md` §2). So ϑ_τ ∈ D. By (LIFT-inv) at R_μ, §11.2 (i), applied at the evidenced premise ϑ_τ, v_τ is inv and v_τ ∈ D. Note that v^J's transition lifts the conjugate ϑ_τ, not θ_τ itself.
+
+**Higher faces.** At a j-face of J (j ≥ 1, edges j = 1), the datum is the DESC_{k+1+j} filler (the vertex filler being DESC_{k+1}) of the corresponding cell of θ^J conjugated as above. For j ≥ 2 the conjugators also include coherence cells:
+- β against composition of transitions, pasted with S^J's square cells;
+- the coherence of the ρ's;
+- the coherence of R_μ's composition comparisons.
+
+These must be named uniformly and shown to be in D. This is unwritten, as is the same "one level up" step for glue and gp in §32.
+
+**Strict stability.** t^J commutes strictly with substitution (`kernel-soundness.md` §32.1). This holds provided σ and σ* are exactly the translated colimit transition and the pullback of Fib(S)^J, and β and the composite comparisons are fixed uniformly as composites of named heads. Then the clause uses only named filler heads at translated arguments. §32.1's κ_v for DESC fillers follows the same scheme, and is inv by (LIFT-inv).
+
+**What is left.**
+- β ∈ D, and the coherence conjugators in D at j ≥ 2: (B2), shared with glue, owner "Prove the whole kernel sound".
+- Adopting this clause in §32's DESC item, and correcting the "restriction cells" citation there: same owner.
+
+## 12. Soundness in C, the inductive (∞,ω)-categories, without F1 [proved here, argument level, 2026-12-22, T1M; requested by "Prove the whole kernel sound", `kernel-soundness.md` §38]
+
+The marked gluing presents the marked core in C (§38, Part I of the marked-gluing response). C is not coinductively complete, so F1 is not available. Marks are read as syntactic derivations, and the displayed side reads `inv` as plain invertibility in C. Three steps above used F1.
+
+**(1) inv-intro (§5), without F1.** By induction, l : s ; t → 1_v and r : t ; s′ → 1_u are invertible. In any (∞,ω)-category, inductive or not, a cell with a left inverse and a right inverse whose cancellation cells are invertible is invertible. The two inverses agree up to invertible cells, s ≅ s ; t ; s′ ≅ s′, so t has a two-sided inverse with invertible witnesses. That is the definition of invertibility in C. No completeness is used: the evidence is finite, so the witnesses are already known to be invertible. Not only coinductively.
+
+**(2) Prop. 11.1, without F1.** Replace its cases by the following.
+- **(a′)** R induces an equivalence on the homs in question. An equivalence reflects invertible cells, because its inverse preserves them, and functors preserve invertible cells in C by definition. This covers BREP's Λ, i.e. (LAM-inv), where E is an equivalence on cells.
+- **(b′)** R is an equivalence followed by the inclusion of a sub-(∞,ω)-category that is replete and closed under the inverses and cancellation witnesses of its cells that are invertible in the ambient. Then R v invertible gives an inverse and witnesses, which lie in the sub-object, so v is invertible there, and the equivalence reflects it. This covers:
+  - FULL: the sub-object is selected by replete readings, and is full above the object level;
+  - SUB: invertibility profiles contain the invertible cells and their witnesses;
+  - DESC at every μ: Desc^μ_cc is closed under inverses (`reviews/desc-partial-marking-check-2026-12-22.md` §1), and so is the repaired Desc^μ at marked entries (spec §9.2).
+
+  The old (b) used F1 to factor R v through a collapse. (b′) does not.
+- Case (a)'s coinduction step, a postfixed point of ORW's Φ, is not used in C.
+
+**(3) Lemma T in C.** Lemma T ⇐ (invertible ⇒ a tower) holds in C: choose inverse data and repeat. Lemma T ⇒ (a tower ⇒ invertible) needs coinductive completeness, and it fails in C. So a clause is unsound in C exactly when it concludes `inv` from an infinite tower or a cyclic family. In the kernel these are:
+- **(INV-clock).** Handled by the response's relative localisation.
+- **Entailment certificates into Inv, and projections onto Inv-marked clause cells of a user scheme whose evidence is a cyclic certificate** (spec §3.9; `Schemes/EvidenceCert`'s fixE families). A cyclic family is a coinductive tower. Concluding `inv` from it is Lemma T ⇒. For example, a certificate of entailment ps ⊑ Inv, or a closure certificate whose recursion passes through an Inv-marked clause, yields only a tower in C. In C, read such conclusions as Inv-*tower* marks, i.e. as the scheme mark and not as the kernel judgment `inv`, or exclude them from the displayed side.
+
+The following do not depend on Lemma T in C:
+- the clause list of §3 (COH-inv, OP-inv, INV-fac, INV-obj, DES, DES-inv, PS-fac, OBJ-k);
+- inv-intro with finite evidence, by (1), and `can`;
+- (S-sub);
+- the former clauses, via (a′) and (b′);
+- Theorem 9.5 for user schemes. Their marks are towers by definition in any model, so they need no comparison with `inv`;
+- B4-g and B4-inv, which use (DES) towers over generators only, i.e. Lemma T ⇐.
+
+*Caveat (superseded by §12.4).* The proofs in §3 cite F1 and F2. §12.4 checks them clause by clause in C.
+
+### 12.4 The clauses of §3 in C, one by one [argument level, 2026-12-22, T1M; independently checked, holds, corrections applied: `reviews/marks-soundness-12-4-check-2026-12-22.md`]
+
+**What §3 uses, and its form in C.** C is Loubaton's inductive, univalent (∞,ω)-categories with Campion's Gray tensor. In C, `t inv` reads: ⟦t⟧ is an invertible cell, inductively.
+- **F1_C (invertible ⟹ factors through the collapse) [cited, confirmed: ORW §5 "Coinductive isomorphisms", an isomorphism of dimension n + 1 factors uniquely through ΣⁿD¹ → Σⁿ∗].** In C an n-cell is invertible iff it factors through σ_n = q_n : Dⁿ → Dⁿ⁻¹. This is univalence (completeness at every level) of Loubaton's model, for the walking *inductive* equivalence (ORW arXiv:2603.11005 §5 contrasts it with the coinductive ℰⁿ). What fails in C is only the step from a coinductive tower to invertibility (§12 (3)). §3 never takes that step: **every use of F1 in §3 is the direction "invertible ⟹ factors through q_k"**, which holds in C.
+- **F2_C (closure, preservation, reflection by equivalences).** This follows from F1_C by the same proof as F2. Composites of collapsed cells are images of pastings of collapsed disks, which are degenerate by F3_C.
+- **F3_C (Gray products of strict shapes are strict).** Campion's Cor. 3.5 is a statement about flagged (Rezk-incomplete) categories. The Rezk completion onto C is strong monoidal (Cor. 3.15, R = 0) and fixes strongly loop-free Steiner complexes, which are gaunt. So the statement holds in C.
+- **F4_C (the exponential ideal; not the atom criterion F4, which §3 does not use in C).** Cat_{k−1} is an exponential ideal for the Gray homs of C, on both sides. It is used for (OBJ-k), at a gap and also to pass from C ∈ Cat_{k−1} to every 𝒱(W, C). *Cited, confirmed*: Campion Cor. 3.15 with the constant multi-level ω on [k−1] and R = 0. An argument: W ⊗ σ_m is the localisation at the atoms w ⊗ τ_m (F4), each of dimension ≥ m ≥ k, and an object of Cat_{k−1} inverts them. Only the "only if" half, Lemma L, is unconditional.
+- **The model in C.** For the C-side model and its head fillers, §38 (marked gluing, Part I) stands in for §1.1's X. That gives (H1)–(H2), the contractible fibres of ε_Δ, and condition (a).
+
+**The clauses.**
+
+| Clause | Uses | In C |
+|---|---|---|
+| Lemma 2.1, weak form | F1 (inv ⟹ factors through q_k), F3, F2 | **holds** with F1_C and F3_C |
+| (INV-fac) | Lemma 2.1, F2 | holds |
+| (INV-obj) | F2 at hom-dimension 0 | holds: a composite of equivalence 1-cells is one |
+| (INV⇒PS) | Lemma 2.1 | holds. `ps` reading (A) is read with C's invertibility |
+| (PS-fac) | reading (A), Lemma 2.1, F2 | holds |
+| (OP-inv) | γ a functor; Steiner decomposition of T; F2 | holds. The decomposition is strict (F3_C) |
+| (OP-ps) | F3, Lemma 2.1, (PS-fac), F2 | holds |
+| (COH-inv) | the contractible fibre of ε_Δ, F2 | holds, given §38's model (the fibre is contractible in the model, independently of completeness) |
+| (OBJ-k), no gap | the Cat_{k−1} reading | holds with F4_C, which gives the reading at every W. The datum reading: §4.3, whose proofs use (SUB) and F2 only |
+| (OBJ-k), at a gap | the exponential ideal | holds with F4_C (cited, confirmed) |
+| (OBJ-seg) | (OBJ-k), Lemma 2.1 | holds, as (OBJ-k) does |
+| (mark), (CST), (HEAD), (opq-mark) | condition (a) of C′ | hold, given §38's fillers |
+| (DES), (DES-inv) | inverse data from F1 and F2 | **hold**. F1_C factors ⟦t⟧ through q_n, which gives an inverse and invertible witnesses. The inverse of an invertible cell is invertible |
+
+**Result.** Every clause of §3 is sound in C, at argument level, relative to §38's construction of the C-side model. None of them uses Lemma T ⇒. The citations F1_C and F4_C are confirmed in the sources. So §12's caveat is discharged, and the `ps` row of C5⁺ (`reviews/kernel-soundness-39-1-39-4-check-2026-12-22.md` §4) may use §3 in C.

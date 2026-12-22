@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- The Γ₂,₄ commutator obstruction (open-issues S37; researcher answer
--- free-model-invertibility-r4-2026-12-14.md, Part G §1 and Part N §2).
+-- notes/archive/conjectures/answered/free-model-invertibility-r4-2026-12-14.md, Part G §1 and Part N §2).
 --
 -- Γ₂,₄ = Σ[2] ∨ Σ[4], M = ∅, O_inv = {2}, O_triv = ∅. Part N §2 of the
 -- answer describes the localized degree-four groupoid between the two

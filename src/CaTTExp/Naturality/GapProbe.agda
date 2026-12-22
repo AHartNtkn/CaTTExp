@@ -4,8 +4,12 @@
 --
 -- The whisker c = α ∗₀ h over Q = BK 0 1 = (x, y, f, g, α, z, h), with
 -- the layered filler of CaTTExp.Naturality.Whisker (Wh), its gaps
--- filled by Naturality.Solve.solve (the certified checker, then
--- RCProc.rcS). For four up-closed selections Y, `gaps Y` lists
+-- filled by Naturality.Solve.solve. The probes below ask rcS alone
+-- (`solve` here: the certified checker, then RCProc.rcS); since
+-- Solve.solve became rcST (rcS, then Theorem A), the 1-dimensional gap
+-- answers inside the filler's terms are unchanged (rcS answers them
+-- first), and Naturality.GapProbeA and Naturality.WhiskerRC show that
+-- rcST answers the gaps rcS declines here. For four up-closed selections Y, `gaps Y` lists
 --
 --   as, hs                       (α, h touched)
 --   g-12, g-34, g-14, g-56       (1-dimensional queries in x⁻ → z⁺)
@@ -39,8 +43,20 @@ open import CaTTExp.Naturality.Raw
 open import CaTTExp.Naturality.General using (Kb; sizeTy)
 open import CaTTExp.Naturality.Whisker using (WQ; Bw)
 import CaTTExp.Naturality.Whisker as Wk
-open import CaTTExp.Naturality.Solve using (solve)
 import CaTTExp.Completeness ∅ cattSide (λ ()) (λ ()) as Ch
+open import CaTTExp.RCProc using (rcS)
+
+-- The solver as it was, with rcS alone.
+solve : Ctx → Ty → Tm → Tm → Tm
+solve Γ X a b = goW (Ch.dec-ctx Γ)
+  where
+  goW : Ch.Dec (Γ ⊢ctx) → Tm
+  goW (Ch.no _)  = junk
+  goW (Ch.yes w) with Ch.dec-tm Γ w a X | Ch.dec-tm Γ w b X
+  ... | Ch.yes da | Ch.yes db with rcS da db
+  ...   | just (t , _) = t
+  ...   | nothing      = junk
+  goW (Ch.yes w) | _ | _ = junk
 
 isJunk : Tm → Bool
 isJunk (coh ε ⋆ ⟨⟩) = true

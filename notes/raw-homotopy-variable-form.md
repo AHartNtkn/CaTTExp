@@ -15,7 +15,7 @@ The sources prove this for ordinary CaTT and for two-tier L with the full-suppor
 - unit-condition r4 Responses 6–16 (fixed-hom criterion, directed unit, transport and two-out-of-six, realization);
 - relative-coherence r9 (arity lifting).
 
-Two-tier L as specified uses the variable form L^V (spec §2.2). The gap is recorded in `reviews/r222-inputs-2026-12-16.md` §8.
+Two-tier L as specified uses the variable form L^V (spec §2.2). The gap is recorded in `archive/reviews/r222-inputs-2026-12-16.md` §8.
 
 **Claim.** The same statements hold for raw L^V-algebras:
 - (i) the intrinsic class W_{L^V}: essential surjectivity on objects up to global equivalence, and FHM weak equivalences on fixed homs;
@@ -80,5 +80,5 @@ One point needs care. The return step of R50/R222 lands in Y₀ = H^V_Γ for a c
 
 ## 4. Consequence and what remains
 
-- **S66(d) closed at argument level, given Theorem 1.** R222 applies to two-tier L in the variable form, within R222's scope (pure two-tier L, raw-parallel ≈ʳ_{A,U}; see S66(b), (c)). Independent check: `reviews/raw-homotopy-variable-form-2026-12-16.md` (PR 980, no gap). Theorem 1 is now load-bearing and unchecked (S66(e)). The T₁ promise for two-tier L then rests on R222 (verified, with inputs verified, `reviews/r222-*.md`), this note (argued), and Theorem 1 (on paper; Lemma 1.3 argued).
+- **S66(d) closed at argument level, given Theorem 1.** R222 applies to two-tier L in the variable form, within R222's scope (pure two-tier L, raw-parallel ≈ʳ_{A,U}; see S66(b), (c)). Independent check: `archive/reviews/raw-homotopy-variable-form-2026-12-16.md` (PR 980, no gap). Theorem 1 is now load-bearing and unchecked (S66(e)). The T₁ promise for two-tier L then rests on R222 (verified, with inputs verified, `reviews/r222-*.md`), this note (argued), and Theorem 1 (on paper; Lemma 1.3 argued).
 - Independent check of this note: done (PR 980). The S65 outbox fallback (independent proof of {A, U} over the variable form) remains an external route to the same conclusion.

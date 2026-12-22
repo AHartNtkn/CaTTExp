@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- The forced-lift rule for the interpretation of a coherence head in
 -- V + S (spec/02-lax-core.md §2.2–2.3; ledger S11;
--- notes/design-decisions.md §5).
+-- notes/archive/design-decisions.md §5).
 --
 -- Over a free-object layer (CaTTExp.Uniform.Rule.Layer), a witness of
 -- SC(x, z) is a path of letters x → z with full support.  A cell one
@@ -44,7 +44,7 @@
 --               distinct (the loop H of (K34)/(K45) against 1_w,
 --               ledger E13): every Hⁿ is a witness of w → w, and the
 --               head is forced at the identity.
---   LetterHeads option (E) of design-decisions §5.8: forced heads plus
+--   LetterHeads option (E) of archive/design-decisions §5.8: forced heads plus
 --               native one-letter heads (Native is an abstract parameter).
 --   Bridge      the raising bridge B on ΣD⁴ ∨ ΣD⁴: not forced, shortest,
 --               accepted by (E) (values: count of B, toy supports).
@@ -524,7 +524,7 @@ module Loop where
   identity-forced = coh-forced tt
 
 ------------------------------------------------------------------------
--- Option (E) of notes/design-decisions.md §5.8: forced heads, plus
+-- Option (E) of notes/archive/design-decisions.md §5.8: forced heads, plus
 -- native letter heads.  `Native` marks the letters that are generic
 -- letters of V on their own arity (generator operands, no whiskers).
 -- A letter head is a one-letter witness by a native letter between

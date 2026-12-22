@@ -182,7 +182,7 @@ U ∈ 𝓜    U ⊢ t →_A u    Δ ⊢ σ : U
 - **G(1)** is proved.
 - **Existence in G(2)** is proved, using Chanavat's result that all molecules of dimension ≤ 3 are frame-acyclic. So **every Gray generator of dimension ≤ 3 has a plain-CaTT type**, including the Gray cube.
 - **Uniqueness in G(2)** is proved (Theorem A of `relative-coherence.md`: parallel 2-terms with equal strict image are connected, in any context). **Existence in G(3)** follows, so every Gray generator of dimension 4 has a plain-CaTT type.
-- **G(n) for n ≥ 3** reduces to the relative coherence property RC(n) for loop-free contexts, which is open. It was posed to researchers; the first response (verified, `conjectures/answered/gray-contexts-2026-11-18.md`) settles special cases of RC(3) only.
+- **G(n) for n ≥ 3** reduces to the relative coherence property RC(n) for loop-free contexts, which is open. It was posed to researchers; the first response (verified, `archive/conjectures/answered/gray-contexts-2026-11-18.md`) settles special cases of RC(3) only.
 
 ---
 
@@ -351,7 +351,7 @@ The same classification is proved independently, together with the consequences 
 
 ### 5.7 Alternative: closed structure by contractible types (Mimram's CCCaTT)
 
-Source: Mimram, *An unbiased simply typed combinatory logic* (CSL 2026; [PDF](http://www.lix.polytechnique.fr/Labo/Samuel.Mimram/docs/mimram_cccatt.pdf), [Agda](https://github.com/smimram/agda-ccatt/)). **Re-checked against the PDF and the tool source on 2026-11-18** (`closed-structure.md` Part C). The summary below is confirmed. Corrections:
+Source: Mimram, *An unbiased simply typed combinatory logic* (CSL 2026; [PDF](http://www.lix.polytechnique.fr/Labo/Samuel.Mimram/docs/mimram_cccatt.pdf), [Agda](https://github.com/smimram/agda-ccatt/)). **Re-checked against the PDF and the tool source on 2026-11-18** (`archive/closed-structure.md` Part C). The summary below is confirmed. Corrections:
 - the implicational system is CCaTT₁;
 - terms carry both type and term substitutions;
 - transitivity of equality is an explicit rule;

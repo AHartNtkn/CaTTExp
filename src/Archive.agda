@@ -597,5 +597,12 @@ import CaTTExp.Binder.LiftPExamples
 import CaTTExp.Binder.LiftPD
 import CaTTExp.Binder.LiftPDChecks
 import CaTTExp.Binder.LiftPDExamples
+import CaTTExp.Binder.LiftPRExamples
+import CaTTExp.Binder.LiftPRNestedExamples
+import CaTTExp.Binder.LiftPRFullExamples
+import CaTTExp.Binder.LiftPRSubExamples
+import CaTTExp.Binder.LiftPRCompositeExamples
+import CaTTExp.Binder.LiftPRForallCmpExamples
+import CaTTExp.Binder.LiftPRCmpTmExamples
 import CaTTExp.Binder.LiftLoopCancelPure
 import CaTTExp.Binder.LiftLoopCancel

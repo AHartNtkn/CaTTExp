@@ -12,12 +12,12 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 
 ## The kernel and its core rules
 
-- [kernel-uniform-vs-two-tier.md](kernel-uniform-vs-two-tier.md): why the kernel is two-tier L and not uniform L.
 - [two-tier-redecisions.md](two-tier-redecisions.md): the decisions that changed when two-tier L became the kernel.
-- [pseudo-vs-gray.md](pseudo-vs-gray.md): the Gray-style coherence rule, its soundness theorems, and what it gains over a pseudo ambient.
+- [pseudo-vs-gray.md](pseudo-vs-gray.md): the Gray-style coherence rule, its soundness theorems, and how it handles the main constructions.
 - [lax-sc-completeness.md](lax-sc-completeness.md): the lax side condition accepts everything the weak model has.
 - [chosen-cells.md](chosen-cells.md): every cell a rule chooses, and what relates it to other cells with the same boundary. Adding a rule adds a row.
 - [comparison-triangles.md](comparison-triangles.md): why two chosen comparisons need a triangle, and the repair.
+- [conservativity-reduction.md](conservativity-reduction.md): surface conservativity for the kernel reduced to one coherence statement (GC). The check found (GC) and the word case false as stated; the repaired form (GC\*) is open.
 - [primitive-audit.md](primitive-audit.md): which primitives a standard definition could replace; new formers are checked against its §4.
 - [vestigial-review.md](vestigial-review.md): which design elements follow from the aims.
 - [no-go-reexamined.md](no-go-reexamined.md): what the "cannot be removed" results really show, and × as ⊗ plus marks.
@@ -30,9 +30,9 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [invertibility-markings.md](invertibility-markings.md): the mark rules, their soundness, and pseudo as L plus marks.
 - [marks-soundness.md](marks-soundness.md): soundness of the mark judgment in the weak model.
 - [mark-schemes.md](mark-schemes.md): marks as coinductive schemes, and what is special about invertibility.
-- [marking-alternatives.md](marking-alternatives.md): the other marking systems considered, and why invertibility has no finite certificates.
+- [marking-alternatives.md](marking-alternatives.md): why invertibility is a judgment plus evidence, and why it has no finite certificates.
 - [object-marks.md](object-marks.md): marks on objects (`grpd_k`, `trunc n`) and their closure rules.
-- [uniform-marks.md](uniform-marks.md): which derived constructions need marks (§6), and marks on Gray cells (§9).
+- [uniform-marks.md](uniform-marks.md): which derived constructions need marks (§6), and the rule (OBJ-seg) (§9.5).
 - [full-subobjects.md](full-subobjects.md): FULL-inv is not a marked limit; what (REC-core) needs.
 - [full-any-mark.md](full-any-mark.md): FULL generalised to any mark.
 - [groupoid-core.md](groupoid-core.md): the groupoid core by comprehension on cells (SUB).
@@ -122,13 +122,13 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [trust-policy.md](trust-policy.md): trust comes from the kernel checker.
 - [agda-sketch-findings.md](agda-sketch-findings.md): core CaTT in Agda.
 - [agda-gray-findings.md](agda-gray-findings.md): the two-tier core in Agda.
-- [port-scope.md](port-scope.md): what the Rocq port contains, and its status.
-- [port-comparison.md](port-comparison.md): Agda, Rocq and Lean compared on one slice.
+- [port-scope.md](port-scope.md): the plan and status of the move to Rocq, and what happens to each part of the Agda.
+- [rocq-kernel-design.md](rocq-kernel-design.md): how the formers enter the Rocq kernel (proposed).
 
 ## Subfolders
 
 - [`conjectures/`](conjectures/README.md): problem statements, researcher answers that we rely on, and the outbox of prompts ready to send.
-- `reviews/`: independent checks of live proofs, answers and prompts, named after what they check.
+- `reviews/`: the checks that contain a proof or a counterexample that a live note cites and does not contain. All other finished checks are in `archive/reviews/`.
 - [`archive/`](archive/README.md): what we don't use, in the same folder layout.
 
 ## When a note is archived
@@ -145,5 +145,11 @@ A counterexample or failed route that explains why a current rule has its form c
 1. `git mv notes/<path> notes/archive/<path>`, keeping the file name. Nothing is deleted. If only part of a note is dead, move that part to `notes/archive/<name>` and leave its heading with a one-line pointer.
 2. Add a line to `archive/README.md` that says what replaced it or why it is not used, and take its line out of this file.
 3. Run `python3 tools/check_note_links.py --fix`, which rewrites the mentions of the moved file, then fix by hand whatever it still reports.
+
+**Reviews and prompts.** A review is a record once its fixes are applied. Copy any proof or counterexample that is found only there into the note it checks, and archive the review in the same PR. The ledger may link to the archive. An answered prompt, and the correction and check files that come with an answer, go to the archive when the answer is filed. The answer stays only while a live note relies on its theorem.
+
+**Agda notes.** The formalization is moving to Rocq (2026-12-22). These notes only describe the Agda encoding, and they stay here until the Agda code they describe is archived. The PR that moves the code to `archive/agda/` moves the note to `notes/archive/`: `agda-sketch-findings.md`, `agda-gray-findings.md`, `integrated-kernel.md`, `operation-heads.md`, `chapter8-brep-agda.md`, `gray-cylinders.md`, `gray-model-formal-plan.md`, `catt-lim-formalization.md`. If such a note also holds a mathematical finding that the spec or a proof cites, that part stays live. `port-scope.md` stays live.
+
+The Agda stays in `src/` until Rocq covers the integrated kernel, and then moves as a whole. Until then, new text cites Agda by module name (such as `CaTTExp.Binder.Brep`) and not by path.
 
 If an archived note is needed again, move it back the same way. A new note gets a line in this file in the PR that adds it. `python3 tools/check_note_links.py` checks the links, the mentions of notes by name, and both indexes.

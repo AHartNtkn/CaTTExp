@@ -34,4 +34,4 @@ By the thread "Settle chapter 8's multimap judgment", which wrote the clause. Th
   - (SLOT-coh) cannot join the two, because Λ and β are not allowed heads.
   - BREP's (F) form joins two lifts of one transposed cell. It would join them if the transposes of the head and of the BREP cell were joined, and nothing given here shows that.
   - **Expected resolution:** add BREP's Λ and β to the allowed heads, with their images in O⟨Π⟩ given by the rows. Or show that the transposes are joined by BREP's (higher) clause.
-  - **Owner: this thread (S40(e1)).** This is the r6 pattern (`semistrict-surface-heads-r6-collapse-test-2026-12-22.md` §3), so it must be settled before the rule is called conservative.
+  - **Owner: this thread (S40(e1)).** This is the r6 pattern (`archive/reviews/semistrict-surface-heads-r6-collapse-test-2026-12-22.md` §3), so it must be settled before the rule is called conservative.

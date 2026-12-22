@@ -1,4 +1,4 @@
-# Ledger S58 review (notes/reviews/dj-over-l-2026-12-16.md, §3): exhaustive check that
+# Ledger S58 review (notes/archive/reviews/dj-over-l-2026-12-16.md, §3): exhaustive check that
 # E -> D2 below satisfies CF-L (unique lax left adjoint, marked clause), that h0, h1 : 0|D2 -> E
 # both preserve cocartesian cells in the sense of spec 9.2 (pointwise and along pseudo squares),
 # and that no lax transformation h0 => h1 over D2 extends 1_s.  Run: python3 -I this-file.

@@ -53,7 +53,7 @@ The table already shows the first gap: **P's intended model (ω-categories with 
 
 **What is open.**
 - (S3) Which notion is the intended semantics of CaTT over ωCat, and of L. Partly answered (§2): CaTT's weak equivalences rule out the raw inductive nerve, so the target is coinductive, or inductive with coinductive markings. The limit and Yoneda results we cite (Loubaton) are for the inductive one, so using them needs the marked version or a transfer.
-- (S4) Whether the results the notes rely on hold in the chosen notion. For finite free shapes and their Gray products, yes in both (§2). `free-infinity-gray-of-pasting-diagrams.md` is solved in Cat^f_ω and transferred to Cat_n (its "Literature status"). The oriented-limits question (`conjectures/oriented-lax-limits.md`, B8) should state which notion it uses.
+- (S4) Whether the results the notes rely on hold in the chosen notion. For finite free shapes and their Gray products, yes in both (§2). `archive/conjectures/free-infinity-gray-of-pasting-diagrams.md` is solved in Cat^f_ω and transferred to Cat_n (its "Literature status"). The oriented-limits question (`conjectures/oriented-lax-limits.md`, B8) should state which notion it uses.
 
 ## 4. Is ωCat itself a model?
 
@@ -70,7 +70,7 @@ The table already shows the first gap: **P's intended model (ω-categories with 
 
 - **Attaching cells in the weak model** (`free-objects.md` §3.6). The strict model is the pushout along ∂Dⁿ → Dⁿ (LMW's generating cofibrations). In the (∞,ω) model it is the pushout in Cat_ω, which exists by presentability. For GM weak ω-categories there is no model structure to make "homotopy pushout" precise (§2).
 - **Universes.** Excluded by design (project standard 5). Loubaton's Yoneda lemma uses ω as a universe (`limits-representables.md` §2.2), so the notes use only representability statements.
-- **Gray-coherator models of L** (`pseudo-vs-gray.md` §5.4). Markakis's generalised signatures ([2303.11978](https://arxiv.org/abs/2303.11978)) cover signatures whose sorts form a direct category, including weak ω-categories. Whether L's theory is such a signature, so that its models have a computad description, is open **[conj]**. It needs L's coh rule to be stated as operations over computads, which the Agda work (LCORE) may supply.
+- **Gray-coherator models of L** (`archive/pseudo-vs-gray.md` §5.4). Markakis's generalised signatures ([2303.11978](https://arxiv.org/abs/2303.11978)) cover signatures whose sorts form a direct category, including weak ω-categories. Whether L's theory is such a signature, so that its models have a computad description, is open **[conj]**. It needs L's coh rule to be stated as operations over computads, which the Agda work (LCORE) may supply.
 
 ## 6. Ledger mapping
 

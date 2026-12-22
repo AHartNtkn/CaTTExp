@@ -32,7 +32,7 @@ Against `kernel-summary.md`. "Owner" is the ledger thread that owns the row's op
 | 7 | Heads: Inv projections, trinit_Δ, trpd_{Γ′} (§5) | as DES; T-init and O-pd witnesses | DES under row 4. (T-init) and (O-pd) are **[paper]** spec §9.1 (F10d) | this thread (check T-init's soundness reference) |
 | 8 | BREP: form, leg, cone, intro, β, η, higher (C1)–(C4), mark (§6) | ∀Δ.Φ := Φ evaluated at the initial model μΔ, i.e. the limit over Mod(Δ) of Φ; for Φ = X it is μΔ | Φ = X: **[cited]** Adámek–Rosický, spec §9.3 Semantics. *(Corrected by the check: this covers existence of μΔ only.)* **β for an open body: [sketch, checked twice]** by Theorem R (§21); was open over L (review §§1, 3). General Φ and the higher clauses (C1)–(C4): **[open, to check]** | semantics: this thread. Syntax (S52(b…)): "Encode BREP at general diagrams" |
 | 9 | Instances of BREP: lim, colim, ⟦Γ⟧, ⊗, residuals (§6, §8) | lax limits, oriented colimits, free objects, Campion's Gray tensor and its closures | lim: Loubaton's lax completeness + B17 **[paper]**; colim: Theorem A′ **[paper]**; ⟦Γ⟧: free-objects-proofs §4.2; ⊗/\: Campion 2311.00205 **[paper]**. That BREP's reading of each *is* that object is spec §§6–8 at argument level | relative to row 14 for ⊗, I and the residuals (review §4); `couni` and the colimit heads: `limits-free-soundness.md` §12.2 |
-| 10 | FULL, SUB (§6, §6.9) | full sub-object on a property of points; wide sub-object by invertibility profile | **[argument]** Theorem M §10, in ∞Cat^coind | — |
+| 10 | FULL, SUB (§6, §6.9) | full sub-object on a property of points; wide sub-object by invertibility profile | **[argument]** Theorem M §10, in ∞Cat^coind; in any oriented category with enriched disk tensors, relative to (E_FULL)/(E_SUB) (existence of the representing objects), `marks-soundness.md` §10.6 | existence of (E_FULL)/(E_SUB) in models other than ∞Cat^coind: this thread |
 | 11 | INIT (derived from BREP, B.1) | initial models for limit-preserving accessible targets | **[cited]** Adámek–Rosický; Kerodon 9.4.9, 9.5.1–2; spec §9.3 | this thread (row DESC/INIT) |
 | 12 | DESC₀, DESC_{k+1} (cocartesian θ), DESC-univ, DESC-tr (on all maps); heads glue, gp, DESC_k fillers (§7) | gluing of GH cocartesian fibrations over oriented colimits | see §2 below | this thread |
 | 13 | CF-L's marked clause (ε^♮ inv) | the counit of the marked adjunction is invertible | **[argument]** Theorem M part 4 relative to row 12 | — |
@@ -407,6 +407,8 @@ The review asked for a marked version of B17 (§16). It already exists: **B17-m,
 
 ### 22.2 Transfer from the inductive to the coinductive theory [argument, sketch]
 
+> **Checked 2026-12-22 (`reviews/kernel-soundness-desc-gluing-2026-12-22.md` §1): the results hold.** Q1's object step and the DESC-univ argument below have gaps. The review gives short complete proofs, from ORW's ∞-surjective units and their stability under base change; use those.
+
 Write C for Loubaton's (inductive, univalent) (∞,ω)-categories, where the verified DESC sources live, and D ⊂ C for the coinductively complete ones, with reflection Q : C → D (`reviews/kernel-soundness-2026-12-22.md` §5; Cores and localizations of (∞,∞)-categories, arXiv:2603.11005, Cor. 5.31: D is the localization of C at the ∞-surjective maps). Theorem K lives in D, and colim in D is Q(colim in C).
 
 **Lemma Q0 (completion preserves finite products).** The ∞-surjective maps are stable under products with an object, and they are the maps Q inverts. So Q(A × B) ≃ QA × QB. *[cited: arXiv:2603.11005, to confirm the product statement there; otherwise it follows from stability of ∞-surjections under base change, which is their characterisation as a right class]*
@@ -421,3 +423,131 @@ which is the partially lax limit of the Fib_D(γ(x)). The last step is the orien
 **DESC-tr and groupoid bases.** If Y is a groupoid and E → Y has complete fibres, E is complete by Lemma Q1. So the statement restricts from C to D verbatim.
 
 **Status of row 12:** argument level (sketch), relative to the verified sources and to Q0 and Q1. Owned here. Q0's citation is to confirm.
+
+## 23. C5⁺ by gluing: in-house attempt (2026-12-22)
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-desc-gluing-2026-12-22.md` §§2–3).** "Where it stalls" is out of date: the derived comparison *is* an equivalence (unit-condition r5). 𝓛N below is not defined on maps, because post-composition is not a strict CaTT map. Replace it by G = 𝓕̂(⊤, –), with 𝓕̂ the oriented category presented by 𝓕. §23.1 is true after a correction; only its L-model form is needed, for strictness. In §23.2 the cells of NΓ, and the action of context maps on them, are not defined; see the review for a route through the strict unit 𝓕 → S_L(Y). Still open: ⊗, \, / and multimaps in Gl; strictness of the glued interpretation; DESC and BREP-β over Gl.
+
+**Set-up.** 𝓣 := the initial model of the whole kernel (syntax, strict substitution). 𝓕 := its closed part, an oriented category with derivable cells. N X := 𝓕(⊤, X), the CaTT model of closed derivable cells of X. X_sem := S_L(Y), the model of Theorem K.
+
+**Step 1: what the glued model must be.** The conclusion needs a *derivable* invertible cell e ≅ w[η]. A model of the form "S ∈ 𝒱 with s : S → G X" only gives an equivalence in 𝒱 between s-images. So there are two choices.
+- (G1) **Predicates in CaTT models.** S is a CaTT model, and s : S → N X is a strict CaTT map. An invertible cell of N⟦Θ⟧ *is* a derivable cell, with derivable inverse and witnesses, so the conclusion is immediate. But the S-side must then interpret every former (limits, colimits, initial algebras, descent, FULL and SUB) inside weak ω-categories, homotopy-invariantly. The repository has no homotopy theory of CaTT models in which this is done (ledger E11 (S1): no model structure on weak ω-categories is known).
+- (G2) **Predicates in 𝒱.** S ∈ 𝒱 and s : S → 𝓛N X, with 𝓛 the realization of CaTT models in 𝒱 (left adjoint to S₀). Then every former is interpreted in 𝒱, as for Theorem K. Glue ⟦Θ⟧ as (Free_∞(Θ), ⟦Θ⟧, s), with s given by the generic cells (Free_∞ is free on Θ). A closed e : ⊤ → ⟦Θ⟧ gives x ∈ Free_∞(Θ) with s(x) ≃ η(e), where η : N → S₀𝓛N is the unit. And x ≃ ẽ(w) for a CaTT term w (C5-full's essential surjectivity). So η(e) ≃ η(w[η]) in S₀𝓛N⟦Θ⟧. To conclude e ≅ w[η] derivably, **η must reflect equivalences between closed cells of N⟦Θ⟧.** That follows if η_{N⟦Θ⟧} is an ω-weak equivalence, i.e. (U) at the syntactic model N⟦Θ⟧.
+
+**Step 2: (G2)'s formers.** Gl := the comma 𝒱 ↓ 𝓛N. Because N preserves limits (it is representable), limits in Gl are componentwise. Colimits are componentwise with the comparison colim 𝓛N X_i → 𝓛N(colim X_i). FULL and SUB are componentwise sub-objects. **Initial models:** μ_Gl := (initial Δ-model over 𝓛N(μ_𝓕), μ_𝓕), by INIT over a base in 𝒱 (`parametricity.md` §6.4's move). **DESC:** a fibration over (S → 𝓛N X) is a fibration E_𝓕 over X, a fibration E_𝒱 over S, and a map E_𝒱 → s*𝓛N(E_𝓕). Descent holds componentwise if 𝓛N preserves pullbacks of fibrations and colimits are universal in 𝒱 (DESC-univ). Whether 𝓛N is lex on these is part of the question below. **BREP-β:** Theorem R run in Gl^J. All of this is [sketch].
+
+**Where it stalls.** (U) at N⟦Θ⟧. (U) is verified only for computad-cofibrant models (unit-condition r4), and N⟦Θ⟧ is a quotient of a free model by derivable cells, which is not cofibrant. The derived unit would do, but the derived adjunction between CaTT models and (∞,ω)-categories is not known to be an equivalence (ledger E11 (S1)). So in both routes the attempt reduces to the homotopy theory of CaTT models. Under standard 12 the general question goes to the outbox: **`notes/conjectures/outbox/homotopy-canonicity-free-objects.md`**. In-house next steps, while it is out:
+- (a) check whether N⟦Θ⟧ is computad-cofibrant after all, as a CaTT model, when the closed kernel is presented by generators with no relations in the CaTT sense. Its cells are derivations modulo α-equivalence only, since the kernel has no definitional equalities (standard 5). That would make (U) apply.
+- (b) write out step 2's DESC and INIT clauses.
+
+Item (a) is promising. Since the kernel has no β/η, N⟦Θ⟧ may be the free CaTT model on the computad of closed *neutral* derivations (heads applied to arguments), in which case (U) applies directly.
+
+### 23.1 Item (a): N⟦Θ⟧ is computad-cofibrant [sketch]
+
+**Claim.** For every closed object X of the kernel, N X = 𝓕(⊤, X), with the CaTT structure of the single hom, is the free CaTT model on the computad of its **neutral** cells. A cell is neutral when its head is not a hom-coherence. So (U) applies to it (unit-condition r4: every computad-cofibrant CaTT model, finite or not).
+
+*Sketch.*
+1. **Cells are syntax.** The kernel has no definitional equalities (standard 5). Sealed definitions are opaque, and marks and the evidence layer do not identify terms. So the cells of N X are closed terms up to α-equivalence, with strict substitution.
+2. **The CaTT structure of the hom.** By the restriction t : 𝕋_L → 𝕋 (unit-condition r5, the single-hom fragment), a CaTT operation on 𝒦(⊤, X) is an ambient coherence coh_{ΣΘ′, ΣA} whose context is a suspension, with its poles substituted by ⊤ and X. Write these as **hom-coherences**.
+3. **Unique decomposition.** Every closed cell of 𝒦(⊤, X) is either a hom-coherence applied to cells of the hom, or has another head. Other heads include formers other than coh, and coherences over contexts with object variables besides the poles, such as g ∘ f through an intermediate object Y. These are the neutral cells. Heads are syntactic, so the decomposition is unique. Its arguments are cells of the hom of lower or equal dimension, and its boundary is in the hom.
+4. **No relations.** Two hom-coherence terms are equal iff their heads and arguments are, by 1. So N X is freely generated over its neutral cells by the CaTT operations, i.e. free on the computad whose k-generators are the neutral k-cells, with their boundaries. That is computad-cofibrant.
+
+*Proviso (to check).* Step 2 needs the single-hom heads of L to be *exactly* t's image, bijectively. If L had two distinct heads in a hom over the same CaTT coherence, or a single-hom head not in t's image, freeness would fail. The project's statement that "L-terms in the single hom are CaTT terms" (review §7) suggests the bijection, but it has to be checked against the two-tier side condition. That is the one point to verify.
+
+**Consequence.** Route (G2) no longer stalls on (U). C5⁺ reduces to two things: the proviso, and step 2, interpreting every former in the glued category Gl = 𝒱 ↓ 𝓛N. Step 2 is [sketch] above. The outbox prompt is updated to match: its cofibrancy subquestion is now marked as believed known, and it asks only about the glued interpretation.
+
+### 23.2 Step 2 made precise: what the glued model needs [sketch]
+
+**Strictness.** Postcomposition on 𝓕(⊤, X) is not strictly functorial, because (f ∘ g) ∘ h and f ∘ (g ∘ h) are different terms. So glue along **contexts**, not objects: NΓ := the closed substitutions ⊤ ⊢ σ : Γ. Context maps act by substitution, which is strict. NΓ is a CaTT model in the evident way, and §23.1 applies to it componentwise: NΓ is free on the neutral closed substitutions. The glued model's contexts are triples (Γ, S ∈ 𝒱, s : S → 𝓛NΓ), and a type over one is a syntactic type A over Γ with a family P → S ×_{𝓛NΓ} 𝓛N(Γ.A). This is the Kapulkin–Sattler / Shulman shape.
+
+**Lexness of 𝓛N, up to equivalence.** Context extension in the glued model needs 𝓛N(Γ.A) → 𝓛NΓ to be a fibration in 𝒱 (in the presentation), and substitution needs 𝓛N to preserve the pullbacks N(Γ′.A[τ]) = NΓ′ ×_{NΓ} N(Γ.A) up to equivalence. N preserves them strictly, since they hold by definition. For 𝓛, use (U) at cofibrant models (§23.1) and the fact that S₀ preserves limits and reflects equivalences between fibrant objects. Then 𝓛 preserves such a pullback up to equivalence, provided the strict pullback of CaTT models is a *homotopy* pullback. That holds if N(Γ.A) → NΓ is an FHM fibration, i.e. lifts invertible cells.
+- For A = ⋆, it lifts trivially.
+- For a cell type A = (u →_X v), it lifts by transport: given an invertible σ ≅ σ′ and a : u[σ] → v[σ], conjugate a by the induced equivalences u[σ] ≃ u[σ′] and v[σ] ≃ v[σ′].
+Only invertible cells need lifting, so directedness does not obstruct this. **[sketch]**
+
+**Formers in the glued model**, given the above. Each former is interpreted on the syntactic side by itself and on the 𝒱 side as in Theorem K, *over* the image of the syntactic one.
+- Limits, FULL and SUB: componentwise, since 𝓛N is lex up to equivalence.
+- Colimits: componentwise, with the comparison map.
+- INIT: the initial Δ-model in 𝒱 over 𝓛N(μΔ), i.e. INIT over a base.
+- DESC: componentwise, using DESC-univ in 𝒱 and lexness of 𝓛N on fibrations.
+- BREP-β: Theorem R run in the glued model's cube diagrams.
+Each needs checking against its universal property *in the glued model*. In Shulman's homotopy canonicity this step is routine for Π, Σ and Id, and the new cases here are INIT over a base and DESC.
+
+**Summary of C5⁺'s status.** It reduces to §23.1's proviso (L's single-hom heads are t's image), lexness of 𝓛N up to equivalence (sketched above), and the former-by-former glued clauses. All are [sketch]. The outbox prompt stays as drafted, pending its check, as a backstop under standard 12.
+
+## 24. Fold-in: check of §§22–23 (`reviews/kernel-soundness-desc-gluing-2026-12-22.md`, 2026-12-22)
+
+**§22 (DESC transfer): results hold, and the proofs are replaced by the review's §1.** Its key facts are from ORW. Completion units A → QA are ∞-surjective (Prop. 5.29). An ∞-surjective map between complete objects is an equivalence (Lemma 5.28). ∞-surjective maps are stable under every base change and under passing to homs. This gives **principle (P)**: an ∞-surjective f : A → B with B complete is the unit, B ≃ QA.
+- *Q0:* A × B → QA × QB is a composite of base changes of units, so (P) applies.
+- *Q1:* the object step of §22's sketch had a gap, because the inverse data live only in E. Replaced by the following: E → QE is fibrewise a base change of the unit, so it is an equivalence on fibres, and on homs it is a unit again by (P). Induction on n finishes.
+- *DESC-univ:* E ×_S S′ → E is a base change of the unit S′ → S = QS′, so E ≃ Q(E ×_S S′) ≃ colim_D(E ×_S γ(x)) by universality in C. Exponentiability is not used.
+- *DESC₀:* passes. The lax form also needs ⊗ to descend to D, which is Campion's Gray tensor on the coinductive version, already assumed by Theorem K.
+- Q inverts the maps that are ∞-surjective *up to coinductive isomorphism* (Cor. 5.31, Rem. 5.32).
+**Row 12: argument level (sketch), checked.**
+
+**§23.1: N X is free, with corrections.** The CaTT structure on a hom comes from *suspension*, not from t (`Gray/SingleHom`, `single-hom-conservativity.md`). Hom-coherences are the heads **in the image of Σ**. "Context a suspension" is too wide: the unary composite and the unitor over D¹ are not suspensions. The bijection proviso is false and not needed, since freeness needs only that Σ is injective on heads. In the gluing route below §23.1 is in fact not needed, but its L-model form is kept for strictness: **𝓕 is free as an L-model** on its cells whose head is not an L-coherence, so it is computad-cofibrant.
+
+**§23: the stall was not real.** Unit-condition r5 (verified) gives Mod(CaTT)[W⁻¹] ≃ ∞Cat^coind and Mod(𝕋_L)[W_L⁻¹] ≃ 𝒪, with model structures in which every object is fibrant. So the derived unit is an equivalence at every model. (E11's (S1) text was stale and is corrected in this PR.) **The real gap is that 𝓛N is not defined on maps**, because post-composition is not a strict CaTT map. **Repair, adopted:** let 𝓕̂ be the oriented category that the L-model 𝓕 presents, and glue along **G := 𝓕̂(⊤, –)**. It is representable, so it preserves limits, and no lexness of 𝓛 is needed. Equivalences between closed cells in 𝓕̂ are derivable invertible cells, by the derived unit. §23.2's context-gluing is withdrawn: the cells of NΓ and the action of context maps on them are not strictly defined.
+
+**Glued formers (review §3 table):**
+- ⟦Θ⟧, limits, colimits, FULL, SUB and INIT hold. INIT holds given the ⊗ row.
+- DESC is componentwise and needs only that G preserves pullbacks (sketch, to write out).
+- BREP-β is Theorem R over Gl (sketch).
+- **⊗, \, / and multimaps are open:** 𝓕̂ as a monoidal oriented category and G as lax monoidal. Theorem S40(a)′ part 3 does this for chapter 8 alone.
+
+**Strictness (open).** The syntax must be interpreted in Gl with strict substitution, over the tautological interpretation of 𝓕. Route: 𝓕 is computad-cofibrant as an L-model, so the actual unit 𝓕 → S_L(Y) is a strict map in W_L, with Y presenting 𝓕̂. Present Gl → 𝓕̂ by a fibration over Y and choose Theorem K's fillers over those already chosen for the base, as §21 item 3 does for faces of cubes. The formers' structure on S_L(Y) must be chosen as the image of the syntactic one.
+
+**C5⁺ restated** (spec §8.5, this PR): **F(Θ) → N⟦Θ⟧ is an ω-weak equivalence.** The old wording is ill-typed for higher cells whose ends are not of the form t[η].
+
+**Status of C5⁺: open, reduced to three things:** the ⊗ row, strictness of the glued interpretation, and writing out DESC and BREP-β over Gl. **Owned here.** The outbox prompt was rewritten by the checker and is **ready to send**: `notes/conjectures/outbox/homotopy-canonicity-free-objects.md`. It calls Theorem K a sketch, which is still accurate.
+
+§§23 and 23.2 above are superseded where they conflict with this section.
+
+## 25. C5⁺: the monoidal row in Gl (sketch, 2026-12-22)
+
+**Input 1: 𝓕̂ is a Gray-monoidal biclosed oriented category.** The kernel's ⊗ on maps is a functor of the Gray kind. Its action on cells has the mixed interchange cells of chapter 8's multimap judgment, interpreted as cells of 𝒱(⊗S, T) with the left-bracketed Gray tensor of inputs (`chapter8-brep.md` §3.6, checked, `reviews/multimap-interpretation-2026-12-22.md`). Planar substitution is a term former whose laws are cells (spec §8.0, §8.1). So 𝓕̂, the oriented category presented by the L-model 𝓕, carries ⊗ as an oriented functor 𝓕̂ ⊠ 𝓕̂ → 𝓕̂, with associativity and unit equivalences, and with residuals \ and / as its right adjoints. On homs this gives
+  𝓕̂(A, X) ⊗ 𝓕̂(B, Y) → 𝓕̂(A ⊗ B, X ⊗ Y).
+**[argument, from the chapter 8 interpretation; the step "a strict L-model with these formers presents a monoidal oriented category" is Theorem K's ⊗ row applied to the syntactic model]**
+
+**Input 2: G is lax monoidal.** The unit is terminal (S40 amendment A1), so ⊤ ⊗ ⊤ ≃ ⊤. G(X) ⊗ G(Y) = 𝓕̂(⊤, X) ⊗ 𝓕̂(⊤, Y) → 𝓕̂(⊤ ⊗ ⊤, X ⊗ Y) ≃ G(X ⊗ Y) by input 1, and 1 → G(I) = G(⊤) is an equivalence. The coherence of these maps is inherited from input 1.
+
+**Glued tensor and residuals (sconing).** This is the classical gluing of a closed monoidal category along a lax monoidal functor, used for logical relations of linear and ordered type theories (Hasegawa, *Logical predicates for intuitionistic linear type theories*, TLCA 1999; Mitchell–Scedrov sconing). Put
+- (S, X, s) ⊗ (T, Y, t) := (S ⊗ T, X ⊗ Y, μ ∘ (s ⊗ t));
+- (S, X, s) \ (T, Y, t) := ((S\T) ×_{S\GY} G(X\Y), X\Y), where G(X\Y) → GX\GY → S\GY is the mate of μ followed by precomposition with s.
+The universal properties hold in Gl componentwise. A multimap ((S, X), (T, Y)) → (R, Z) is a syntactic multimap m together with S ⊗ T → R over G(m) ∘ μ, and ⊗ in 𝒱 represents these. The residual is the pullback of the two internal homs, as for Reynolds' arrow (§14.1 fact 3). Multimap entries with longer input lists use the left-bracketed tensor and the same pullback. **[sketch]** This was done for chapter 8 alone over the nerve on grids (Theorem S40(a)′ part 3). Here the base is 𝓕̂ itself, so no probe base is needed.
+
+**INIT's dependency (review §3).** Sources built with ⊗ now give the comparison S(GX) → G(SX) from μ, and targets give G(TX) ≃ T(GX) from limit preservation. So the INIT row of the glued model holds as the review stated it.
+
+**C5⁺ status:** reduced to strictness of the glued interpretation, plus DESC and BREP-β over Gl written out. All sketch-level. Owned here.
+
+## 26. C5⁺: DESC, BREP-β and strictness in Gl (sketch, 2026-12-22)
+
+### 26.1 DESC over Gl
+
+- **G preserves fibrations.** CF-L is stated by kernel rules at every apex W, in particular at W = ⊤. So for a cocartesian p : E → X in 𝓕̂, G(p) : 𝓕̂(⊤, E) → 𝓕̂(⊤, X) has cocartesian lifts (CF-1 at ⊤), and its fibred homs are the global points of CF-hom's tower. So G(p) is a GH cocartesian fibration in 𝒱, and G sends cocartesian maps to cocartesian maps.
+- **Fibrations in Gl.** A fibration over (S, X, s) is a triple. It has a cocartesian E_𝓕 → X in 𝓕̂, a cocartesian E_𝒱 → S in 𝒱, and a cocartesian map e : E_𝒱 → S ×_{GX} G E_𝓕 over S. The target is a fibration by base change.
+- **DESC₀.** The colimit in Gl of (S_i, X_i, s_i) is (colim S_i, colim X_i), with the comparison colim G X_i → G colim X_i. A fibration over it splits into three parts.
+  - E_𝓕 is a descent datum in 𝓕̂, by DESC₀ in the syntax, since 𝓕̂ presents 𝓕.
+  - E_𝒱 is a descent datum in 𝒱, by DESC₀ in 𝒱.
+  - e restricts over S_i to S_i ×_{G X_i} G(E_𝓕|X_i). This uses that G preserves pullbacks and that base changes compose.
+  Since e is cocartesian, DESC₁ at cocartesian θ in 𝒱 identifies it with a compatible family of the e_i. So fibrations over the glued colimit are glued descent data. DESC_{k+1} at cocartesian θ follows one level up in the same way.
+- **DESC-univ, DESC-tr.** Base change in Gl is componentwise, because G preserves pullbacks. Universality holds on each side, in 𝒱 and in the syntax. Groupoid bases are componentwise groupoids.
+**[sketch]**
+
+### 26.2 BREP-β over Gl
+
+Theorem R's proof (§14.2) uses only two things: facts 1–2 for the diagram categories, and the rows of the table at J. Gl^J is the gluing of 𝒱^J along G^J. Evaluation at ends and constant diagrams act componentwise, and they commute with G^J, because G^J is G applied pointwise. So facts 1–2 hold for Gl^J. The rows in Gl^J are the Gl rows (§§24–26.1) in their diagram form. So (B) holds in Gl. **[sketch]**
+
+### 26.3 Strictness of the glued interpretation
+
+1. **The tautological interpretation is strict.** 𝓕 is computad-cofibrant as an L-model (§24). Take its algebraically fibrant replacement u : 𝓕 → S_L(Y_𝓕) to be a trivial cofibration, which for these model structures is a monomorphism. So u is strict and injective on cells, and Y_𝓕 presents 𝓕̂.
+2. **Former structure on S_L(Y_𝓕) chosen as the image.** For a former instance whose inputs lie in u's image, choose its interpretation to be u of the syntactic instance. This is well defined because u is injective: the same inputs come from the same syntactic arguments, and a former applied to given arguments is one term. Off the image, choose by §21's induction. Then u is a strict map of *kernel* models.
+3. **Gl over 𝓕.** Present Gl by Y_Gl, the comma of Y_𝒱 and Y_𝓕 along a strict model of G, with the projection π : Y_Gl → Y_𝓕 a fibration. Choose Gl's former structure over the structure chosen in 2, by lifting along π (contractible packages lift along fibrations, as in §21 item 3). Then π is a strict map of kernel models S_L(Y_Gl) → S_L(Y_𝓕).
+4. **Conclusion.** The syntax 𝓣 is the initial strict kernel model. π ∘ ⟦–⟧_Gl and u ∘ (𝓣 → 𝓕) are two strict kernel-model maps out of 𝓣, so they are equal. So the second component of ⟦e⟧_Gl is (the image of) e itself, which is what the last step of the review's §3 needs.
+**[sketch; the step to check is 1, that the replacement can be taken injective on cells]**
+
+### 26.4 C5⁺, assembled
+
+Glue ⟦Θ⟧ as (Free_∞(Θ), ⟦Θ⟧, e_Θ). A closed derivable cell e of ⟦Θ⟧ is interpreted in Gl, so it has a 𝒱-component x ∈ Free_∞(Θ) with s(x) ≃ e in G⟦Θ⟧ = 𝓕̂(⊤, ⟦Θ⟧). Here e appears on the nose, by 26.3. Free_∞(Θ) ≃ 𝓛F(Θ) by (U), so x ≃ w for a CaTT term w, and e ≃ w[η] in 𝓕̂. That is a derivable invertible cell, by the derived unit (r5). Doing this at every level with fixed ends gives that **F(Θ) → N⟦Θ⟧ is an ω-weak equivalence**: it is essentially surjective on cells at prescribed ends, and it is injective up to equivalence by C5-full.
+
+**Status: C5⁺ [sketch], with every piece written.** The rows are §§24–26, and the open point to check is 26.3 step 1. An independent check is next. The outbox prompt stays ready as a backstop.

@@ -36,3 +36,7 @@ The prompt is `prompt.md` and the response is in three files: `response-analysis
 - S59's mixed-descent part is closed: it is true in Cat_ω, not a kernel rule, and nothing depends on it. The in-house chain stays in `dj-over-l.md` §16 as partial work.
 - `dj-over-l.md` §15 / §16.2: "maps" → "cocartesian maps" in the freeness steps.
 - The prompt is retired as answered.
+
+## Independent check (`notes/reviews/oriented-descent-response-2026-12-22.md`)
+
+V1–V3 are confirmed. V4 is refined. (a) "True in Cat_ω" rests on the round-2 R2 sketch, and is proved only over D¹. (b) A missed consequence: relative G₁-tot and G⁺ widen to all B_e in the mixed form. Both are carried into the spec and `dj-over-l.md` §16.10.

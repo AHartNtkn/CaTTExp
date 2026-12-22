@@ -428,7 +428,7 @@ The partial response is filed as `conjectures/answered/invertibility-cores-defin
 
 So S_inv stays. (DET_d) would be preferable only if it, or some term's lifting rule, were *derivable* from items 1–7. Then SUB would be redundant for the cut profiles and could be dropped, which counts as an improvement on its own (Anthony, 2026-12-22).
 
-**Round 3.** That derivability question is the one answer that would change the kernel. It is general: it covers all cuts and both families, and it is the same main question with the route now fixed by the new results. So it goes out as `conjectures/outbox/invertibility-cores-definability-r3.md`, pending an independent check. It leads with "is (DET_d), with (A1) and (A2), provable from items 1–7, or is there a structure in which no term has the rule?"
+**Round 3.** That derivability question is the one answer that would change the kernel. It is general: it covers all cuts and both families, and it is the same main question with the route now fixed by the new results. So it goes out as `conjectures/outbox/invertibility-cores-definability-r3.md`, checked and ready (PR 1465). It leads with the general question: is there a term with a provable lifting rule, or a structure in which none has one? Its second question asks whether (DET_d), with (A1) and (A2), is provable. The check also corrected one claim: density and *suspended* density imply (DET_d), but (R_S) does not, since (R_S) fails in M_{≥1}.
 - A negative answer leaves the kernel unchanged.
 - A positive answer makes SUB derivable for the profiles in use.
 

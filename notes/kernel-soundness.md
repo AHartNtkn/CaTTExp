@@ -557,7 +557,7 @@ Theorem R's proof (§14.2) uses only two things: facts 1–2 for the diagram cat
 2. **Former structure on S_L(Y_𝓕) chosen as the image.** For a former instance whose inputs lie in u's image, choose its interpretation to be u of the syntactic instance. This is well defined because u is injective: the same inputs come from the same syntactic arguments, and a former applied to given arguments is one term. Off the image, choose by §21's induction. Then u is a strict map of *kernel* models.
 3. **Gl over 𝓕.** Present Gl by Y_Gl, the comma of Y_𝒱 and Y_𝓕 along a strict model of G, with the projection π : Y_Gl → Y_𝓕 a fibration. Choose Gl's former structure over the structure chosen in 2, by lifting along π (contractible packages lift along fibrations, as in §21 item 3). Then π is a strict map of kernel models S_L(Y_Gl) → S_L(Y_𝓕).
 4. **Conclusion.** The syntax 𝓣 is the initial strict kernel model. π ∘ ⟦–⟧_Gl and u ∘ (𝓣 → 𝓕) are two strict kernel-model maps out of 𝓣, so they are equal. So the second component of ⟦e⟧_Gl is (the image of) e itself, which is what the last step of the review's §3 needs.
-**[sketch; step 1 (injectivity) is not needed: §27's strict pullback M is used instead (§49.1)]**
+**[sketch; step 1 (injectivity) is not needed: §27's strict pullback M is used instead (§49.1). (G-pres) in step 3 is not an assumption any more: (G-pres′) is proved in §48 with §48.1, and it is the form used (check, PR 2344)]**
 
 ### 26.4 C5⁺, assembled
 
@@ -2358,7 +2358,7 @@ This is what step 3 of §46.3 uses, namely (Core) at the two cases the coordinat
 
 *Open:* Theorem R's status (full argued proof, unchecked; §21) bounds the BREP case and step 5 of §46.3. Second reading: `reviews/cyl-ind-final-text-check-2026-12-22.md` (PR 2249), repairs of §§1, 3, 4 applied here.
 
-## 47. H3 and H5 for Gl^J: Theorem R in the gluing (T5 of `reviews/theorem-r-proof-check-2026-12-22.md`) [in-house, 2026-12-22, argument level, unchecked]
+## 47. H3 and H5 for Gl^J: Theorem R in the gluing (T5 of `reviews/theorem-r-proof-check-2026-12-22.md`) [in-house, 2026-12-22, argument level; checked with repairs, §47.1]
 
 `theorem-r-proof.md` states H3 (formers in 𝒱^J) and H5 (initial models in Mod_J(Δ)) for a presentable 𝒱. Gl is the pseudo comma 𝒱 ↓ G, G = 𝓕̂(⊤, –), and its syntactic component ranges over closed syntactic objects, so Gl is not presentable. Presentability is used only for *existence* (Adámek–Rosický). This section gets existence vertexwise from the Gl rows instead, and assembles J-diagrams by the proof's Lemma S, which needs only Reedy fibrancy.
 
@@ -2393,6 +2393,17 @@ So the data form a package over J with contractible solution spaces, and Lemma S
 **Open.**
 - (G-pres): *replaced by (G-pres′), proved in §48*: Y_Gl is an algebraically fibrant object of 𝓜_or presenting Gl, with π a fibration, which is all that Lemmas 2.1 and 2.3 and §26.3 item 3 use. §26.3's step 1 (an injective replacement) is a separate open point.
 - An independent check of this section.
+
+### 47.1 Repairs after the check [applied 2026-12-22]
+
+Checked in `reviews/theorem-r-rev3-and-gluing-47-check-2026-12-22.md` (PR 2344), §2. The conclusion of item 4 stands, at argument level, with these four repairs.
+
+1. **Principle 1 only for vertexwise formers.** The vertexwise construction of item 1 applies to formers computed vertexwise in J-diagrams: limits, colimits, ⊗, INIT, glue and localisation. Homs, residuals and FULL are not computed vertexwise, because a strong map gives no map between the homs at the two ends. At j they are finite ends over j/J (filed answer, `conjectures/answered/` A §5.2; `theorem-r-proof.md` Lemma 1.2). Right maps are closed under these ends, so the Gl rows still apply to them.
+2. **G does not preserve homs or residuals.** Their glued interpretation uses the displayed forms of A §2, not G applied to the hom. For colimits and ⊗, the displayed part is the right factor of the triple.
+3. **INIT in Mod_J.** The initial model is right when models restrict along the parameter transitions. Its homotopy limit is taken over all chains of J, not only over vertices and arrows. For signatures without that restriction, A §5.2 is cited.
+4. **The syntactic side is the span translation.** The syntactic component of a glued J-diagram is the span translation of the term, not a solution chosen at closed points. FULL, (EQ-pt), (MIX-intro), (GRPD-intro), (G-abs) and ind have premises at a generic point, which closed points do not detect. So (I) holds only up to the path of Lemma C (§32.1, κ_t), and Theorem R in Gl is the relative form. Its match with the kernel's β is A §6.
+
+**Status.** Theorem R in Gl^J holds at argument level, checked, in the relative form of item 4. (G-pres) is no longer an assumption: §26.3 only assumed it, and §48 with §48.1 proves the weaker form (G-pres′) that is used.
 
 ## 48. (G-pres) as a theorem: a fibrant presentation of Gl [in-house, 2026-12-22, argument level, unchecked]
 
@@ -2509,6 +2520,7 @@ Conservativity uses canonicity in Gl and the unfolding of opaque definitions (`c
 | **Core(Y) := Core_def**, an opaque limit term, with the derived (CORE-uni), (CORE-cons), (CORE-η), (CORE-tail), (CORE-grpd) | derivations, sound with the rules they use: limits, (×-out), marked evaluation, `conj`, the target clause, DESC₀, DESC₁, (FIB-tr). In C for tower-free evidence (spec §6.9), because `conj` and (MIX-intro) are in row (II) | derivations, so they are glued by the rows of the rules they use. Core_def is opaque, interpreted as its body, and C5⁺ is stated for unfolded terms | Core is not lax-functorial, but Theorem R needs only strong maps and cores. Its body is a limit term, so its package is P2 (limits) | an opaque definition, unfolded (C3) |
 | **T_k, k ≥ 2** (when exported) | from (EQ-pt) once each lifting rule is proved for its body (spec §6.9) | as for its body | INIT and coequalisers, packages P2 and P4 | opaque definitions |
 | **INIT sorts marked `grpd_1`**, the signature using the cotensor datum with target `lim` | INIT row 11 with the corrected hypotheses: the datum is a limit-target operation | §34.7 slice formulation, with the limit target relatively good (§34.10) | P4 | none new |
+| **(CYL-ind)**, ind(A; d; δ′, c), a term head of K_A | §46.3: in C and D by cylinder induction, with comparisons by the primitive ≈_c and (Core_J) at every J; tower evidence in its arguments is row (II) of §46.2 | §46.3 in Gl, on Theorem R in Gl^J in the relative form of §47.1 item 4 (ind has premises at a generic point, so the syntactic side is the span translation, and (I) holds up to κ_t, matched with β by A §6) | a binder: (Core_J) by §46.3 step 4, end faces by Reedy lifting (step 5) | a term head: canonicity in Gl gives conservativity as for BREP; the §39.6 grammar condition keeps `inst` out of its evidence |
 | **(GRPD-intro-rel)**, relative `grpd_k` of a map p : S → T (spec §3.9, E27) | a substitution into the relative reading of `grpd-locality.md` §9.3, through the collapse q′ : Dʲ ⊗ Dᵏ → Dʲ⁺ᵏ and Theorem 2.2′ of `invertibility-markings.md`. In C for tower-free evidence of its premise | derived from that reading, so it is glued as the substitution. The marked telescope β, γ is premise data. Its (GLB) restriction still needs step (S1) of `reviews/globe-test-gt-check-2026-12-22.md`, as the spec says | a mark clause | none |
 | **Entailments** grpd_k ⇒ grpd_{k′}, grpd_1 ⇒ linv_p, linv_p ⇒ linv_{p′} | (GRPD-intro) with (OBJ-k); FULL-uni at 1 into V_d with (OBJ-1); forgetting entries: all derived | derived | — | none |
 | **(O-colim), (O-init-g)** at every k, lemmas without SUB-uni | as on main (spec §9.1): the closure theorem of `k-test-closure.md` at h := 1 gives (GRPD-intro)'s premise (`grpd-k-cotensor.md` §§6, 9, sketch); at k = 1 they factor through Core. The correction in progress derives them at k ≥ 2 from T_k's lifting rule. Either way they are derivations, so sound, glued and conservative by the rules they use | derived | — | none |

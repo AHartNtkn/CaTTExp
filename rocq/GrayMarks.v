@@ -1,4 +1,4 @@
-From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List PArith.BinPos.
 From CaTTExp Require Import TypingWith GraySupport.
 Import ListNotations.
 
@@ -6,6 +6,7 @@ Import ListNotations.
    This judgment has no object formers or object-mark introduction rules. *)
 Definition is_inv m := match m with inv => true | _ => false end.
 Definition is_ps m := match m with ps_mark => true | _ => false end.
+Definition is_scheme n m := match m with scheme k => Pos.eqb n k | _ => false end.
 
 Definition grpd_le (h : nat) (m : mark) : bool :=
   match m with

@@ -89,3 +89,42 @@ On round 4's mechanism in the fixed kernel: I looked for a rule that uses a gene
 - state C4.
 
 C3 also concerns the threads that own trhom_C and trinit_Δ: "Verify coherence for homwise Steiner diagrams" and the checkers.
+
+## 5. The BREP/INIT counterexample (`reviews/semistrict-surface-heads-r7-display-analysis-check-2026-12-22.md` §5)
+
+### 5.1 Second reading of "in T it is not inhabited": holds
+
+The separating interpretation reads one thing, the constructor of K's evidence argument. It is the right unitor when that argument is (opq-mark) of R, and k otherwise. Everything else is read through bodies. Three points needed checking.
+- **Stability under substitution.** An interpretation that reads raw syntax is compositional as long as no rule substitutes *into* a variable carrying H-evidence and then compares the result with an earlier reading.
+  - The rules that substitute are head application h[σ], which is read through the body, so raw substitution is used and is consistent, and the binders (BREP's τ, FULL's point, positive contexts).
+  - **No binder can bind a user-scheme-marked variable.** Spec §9.3's mark clauses for entries are inv, ps, mix, grpd_k, ⋆^{≤n} and linv_p, and FULL and Λ bind unmarked points and positive contexts. So the constructor of an evidence term inside a binder body never changes under the binder's substitution.
+  - The check states this as "no binder of §2 binds an H-marked variable". It is right, and the reason above should be said.
+- **Evidence by (S-conj).** At generic s, H-evidence for a cell of type (1_X ; s) ⇒ s *is* T-typable: conj along an `inv` cylinder from R[X, X, s]. So a T-typed c′ = K[X, x, s, k, t′; conj(…)] exists over Δ, and BREP gives c′[τ] ⇛ λ in T.
+  - But c′[τ] is not the K-application in the target type: its arguments differ from R[B, B, 1_B] with ρ(1_B).
+  - K is opaque and has no action, so nothing joins the two.
+  - The interpretation reads conj as "other", so it gives k, consistently.
+- **The rules are preserved.** K's type is (x ; s) ⇒ x on both branches. In T, the opq-mark branch arises only at s = 1_X literally, where the unitor has that type. K exports no marks. H has no clauses, so its evidence has trivial semantics. The circle with its generator separates.
+
+So the counterexample holds against the kernel with rigid opaque applications, (O-i).
+
+### 5.2 Does judging modulo unfolding remove it? Yes
+
+Unfolding K to its body k turns the target type into k[τ] ⇛ λ, that is λ ⇛ λ, which the identity inhabits. R unfolds to the unitor and plays no further part. The example's only rigid reader was K.
+
+### 5.3 A variant with no opaque definition? None found
+
+The mechanism needs two things:
+- BREP (or INIT) specialising a body typed by conversion at τ, where the conversion becomes literal;
+- a **rigid head whose output the kernel's rules do not determine up to contractible choice**, reading the specialised argument.
+
+Once opaque definitions are unfolded, the candidates for the second ingredient are these.
+- **Neutral instances and projections of proof-relevant user schemes.**
+  - The P-marked variable lives in Γ only, because no binder binds one (§5.1). So inside a body, the instance is inst(hyp_f, δ) with δ typed by conversion.
+  - At τ, δ[τ] is a T-telescope that is ≈ to the T-typed δ′. Pure conservativity for telescopes gives an `inv` cylinder δ[τ] ⇝ δ′, and (S-∀-nat) at invertible cylinders (C1) moves the instance along it.
+  - **Blocked by (S-∀-nat).** Without it, this *is* an opaque-free variant: round 1's mechanism inside a BREP body.
+- **(DES) destructors** t⁻ˡ at a converted argument: two inverses are joined by `inv` cells derivable in T from λ and ρ. So no separating type exists. Not a variant.
+- **Lemma names read as clauses** (trhom_C, trinit_Δ; C3). Their outputs are fillers or initial-algebra data, unique up to contractible choice by derivable rules ((T-ctr), INIT's uniqueness). So any two are joined in T. **Not a variant, provided each such name has its uniqueness derivable.** This narrows C3: it bites only for a name without derivable uniqueness.
+- **Context variables typed by conversion.** A Δ entry y : p ⇛ q with p : (s ; 1) ⇒ s and q : (1 ; s) ⇒ s is ≈-typable, and it becomes a T-type at s := 1. But y is generic: no interpretation can read it, and rec_τ's value at y is fixed by τ. With no reading head, there is no separation. Not a variant.
+- **Gap-mark evidence** (mix intro(e)) is displayed under (D) and read by no rigid head. Not a variant.
+
+**Conclusion.** Unfolding together with (S-∀-nat) at invertible cylinders removes every known instance of the mechanism. Unfolding alone is **not** enough: neutral instances inside BREP bodies are an opaque-free variant unless (S-∀-nat) is adopted. The display-analysis check's recommended repair, recorded conversion, is an alternative to unfolding for opaque heads. It is not needed for these examples once opaque definitions are unfolded.

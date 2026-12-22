@@ -38,6 +38,8 @@ Notation: m := k − 1. Λ := h_A*L_Z(h s), M := core_m(Λ_a), G := L_A(K° → 
 
 ## 3. A quotient without recursion [sketch]
 
+> **Checked 2026-12-22 (`tuple-quotient-check-2026-12-22.md`): right**, with three points to write out (Cyl by descent, the tower for the cotensor by ℕ, W as a term).
+
 The idea is to use tuples of points of G with the same image, all lengths at once, in place of repeated kernel pairs. Tuples form an explicit limit, so their fibration structure needs no induction.
 
 1. *The cylinder.* Let Cyl be the mapping cylinder of G → Λ in Fib(A), over Λ × ⟦D¹⟧. Over 0 it is G and over 1 it is Λ. It is the pushout of G × ⟦D¹⟧ and Λ along G, a finite colimit of preserving maps.

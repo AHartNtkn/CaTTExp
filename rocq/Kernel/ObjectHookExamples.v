@@ -22,7 +22,7 @@ Definition top_obj : Tm name := former n_top d_nil sub_empty.
 Definition is_top (t : Tm name) := match t with former n_top d_nil sub_empty => true | _ => false end.
 Definition rules (k : name) (ix : Data name) : option (rule name) := match k, ix with
   | n_top, d_nil => Some (plain_rule 0 empty [] star [] no_verdict false)
-  | n_brep b, ix => brep_rule n_brep b ix
+  | n_brep b, ix => brep_rule n_brep name_eqb b ix
   | n_full n, ix => full_rule n_full is_top n ix
   | n_sub n, ix => sub_rule n_sub is_top n ix | _, _ => None end.
 Definition known k ix := match rules k ix with Some _ => true | None => false end.
@@ -41,7 +41,7 @@ Lemma kit_natural : natural names kit.
 Proof.
   intros defs k ix r separate bodies. destruct k as [|b|n|n].
   - destruct ix; try discriminate. intros [= <-]. reflexivity.
-  - apply (brep_natural names n_brep defs); [|exact bodies]. intros m i r' f. exact (separate (n_brep m) i r' f).
+  - apply (brep_natural names n_brep name_eqb defs name_eqb_sound name_eqb_refl); [|exact bodies]. intros m i r' f. exact (separate (n_brep m) i r' f).
   - apply (full_natural names n_full is_top defs); [|exact bodies|exact (top_kept defs separate)].
     intros m i r' f. exact (separate (n_full m) i r' f).
   - apply (sub_natural names n_sub is_top defs); [|exact bodies|exact (top_kept defs separate)].

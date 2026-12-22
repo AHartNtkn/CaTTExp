@@ -4,7 +4,7 @@
 
 *This replaces the sketches of `kernel-soundness.md` §14, §18 and §§20–21, which were checked by `reviews/theorem-r-2026-12-22.md` and `archive/reviews/theorem-r-second-reading-2026-12-22.md`. All their corrections are included: 𝒥 is the cube category □; FULL tests marks on j/J; Lemma P goes along the telescope; DESC is used at every level; (F) is dropped.*
 
-*Status: argued in full, by hand. Nothing is machine-checked. Every step is written out relative to the hypotheses H1–H7 of §0. Two of these are facts about the model category I cite from memory and have not pinned: H2(b), and the pushout-product property in H2(a). Where a step needs more than the existing sketches assumed, §8 says so.*
+*Status: argued in full, by hand. Nothing is machine-checked. Every step is written out relative to the hypotheses H1–H7 of §0. H2(a) and the EZ property are pinned to the literature. H2(b) is still cited from memory. Where a step needs more than the existing sketches assumed, §8 says so.*
 
 ## 0. Statement, scope, hypotheses
 
@@ -23,7 +23,8 @@
 - **H2** (strict diagram objects).
   - (a) For a finite poset J there is a *pseudo cotensor* Y^{(J)} in 𝓜_or, which presents Fun(J, 𝒱) with strong naturality. It is strictly functorial in J for all poset maps, and Y^{(–)} sends a monomorphism J′ ↪ J to a fibration Y^{(J)} → Y^{(J′)}. This is the pushout-product property for the Gray tensor with posets whose arrows are all marked thin.
   - (b) Fibrations between fibrant objects lift equivalences: given a fibration q : A → B, a cell complex R relative to R₀, a map x : R → A, and an equivalence e from q x to y in B relative to R₀, there is x′ : R → A with q x′ = y strictly and an equivalence x ≃ x′ over e.
-  - Source: Ozornova–Rovelli on the Gray tensor of saturated complicial sets (left Quillen), and the standard isofibration property; cited from memory, to pin.
+  - *Source for (a), pinned:* Ozornova–Rovelli–Verity, "Gray tensor product and saturated N-complicial sets", Higher Structures 7(1) (2023), 1–21, arXiv:2007.01235. The *pretensor* of marked simplicial sets is a left Quillen bifunctor for saturated complicial sets, and the tensor is homotopical. So Y^{(J)} is taken as the right adjoint of the pretensor with J's nerve, every 1-simplex marked. Then Y^{(–)} sends monomorphisms to fibrations (Quillen bifunctor), and it presents the pseudo cotensor (the tensor and the pretensor agree homotopically).
+  - *Source for (b), still from memory:* in Verity's complicial model structure, fibrations between fibrant objects have the right lifting property against the anodyne extensions that adjoin an equivalence ("Weak complicial sets I", Adv. Math. 219 (2008)). The exact statement is to be pinned.
 - **H3** (formers in 𝒱^J). 𝒱^J is presentable, and the formers of the kernel exist in it: limits, colimits, ⊗ and the residuals, INIT under the corrected hypotheses of row 11, FULL and SUB under (E_FULL) and (E_SUB) of row 10, and DESC at cocartesian θ at every k as an equivalence natural in base change (row 12; first review §5).
 - **H4** (Lemma P, as corrected by the first review §4 and the second reading §4). For an admitted positive Δ and an admitted Φ, sources, targets and Φ are functors of the model built so far, on strong morphisms. Along a factor Λ with constant parameters they are pointwise. Targets preserve limits and are accessible. I re-derive the one consequence that is used, the graph lemma, in §4.6.
 - **H5** (INIT). Initial models exist in Mod_J(Δ) (strong morphisms) for every J and every admitted Δ. Map_Mod(μΔ, σ) is contractible.
@@ -43,7 +44,7 @@ There are no diagonals, symmetries or connections.
 *Proof.*
 - Every map of □ factors uniquely as a projection followed by a face. The face–projection relations are the cubical identities without connections.
 - Projections have sections (the end faces), so they are split epimorphisms. Two split epimorphisms with the same sections are equal, because a projection is determined by the set of deleted coordinates.
-- This is the definition of an EZ category (Berger–Moerdijk, "On an extension of the notion of Reedy category", Def. 6.7, numbering from memory; the cube category without connections is one of their examples). Their EZ lemma gives the unique root. ∎
+- So □ is EZ. Pinned: Campion, "Cubical sites as Eilenberg–Zilber categories", arXiv:2303.06206, Thm 7.9 and Cor. 7.10: every cubical site without diagonals is a strongly skeletal generalized Reedy category, hence EZ. With no symmetries or reversals, it is regular skeletal Reedy. The unique root is the Eilenberg–Zilber lemma for EZ categories. ∎
 
 **Lemma 1.2 (end faces).** For j ∈ J = Λᵐ, the slice j/J is the end face ∏ᵢ jᵢ/Λ, with r/Λ = Λ and e/Λ = {e}. For an end face U ⊂ J, restriction 𝒱^J → 𝒱^U preserves every former of H3, strictly up to the chosen packages of §4.
 
@@ -254,7 +255,7 @@ over all J′ → J. Since c is a proper subterm, ⟦c⟧ is defined at every sh
 **Theorem 7.1.** Under H6, Theorem R holds verbatim with □_𝔼 in place of □. Hence (Core_J) holds for BREP with an open body, and for every former of §4.
 
 *Proof.*
-1. *□_𝔼 is EZ Reedy*, being a product of the EZ categories generated by Λ and by 𝔼, each with faces and projections (products of EZ categories are EZ; Berger–Moerdijk, same paper, numbering not pinned). So Lemma 1.1 holds.
+1. *□_𝔼 is EZ Reedy*, being a product of the EZ categories generated by Λ and by 𝔼, each with faces and projections (the proof of Lemma 1.1 uses only the coordinatewise face/projection combinatorics, so it applies verbatim with two kinds of coordinate). So Lemma 1.1 holds.
 2. *Lemmas 1.2 and 1.3 for 𝔼 factors.* By H6, evaluation at an end of 𝔼 and the constant functor are inverse equivalences 𝒱^{(𝔼)} ≃ 𝒱. So they preserve every former and every universal property.
 3. *Lemma 2.1:* Y^{(J × 𝔼ⁿ)} with H2(a) for the inclusion of the boundary. 𝔼 is a contractible (∞,ω)-category, presented by a finite marked object, so the pseudo cotensor applies.
 4. *Packages.* P1–P9 have (S-contr) at J × 𝔼ⁿ, because 𝒱^{J×𝔼ⁿ} ≃ 𝒱^J preserves every universal property used in §4. Lemma 4.6 is unchanged, since Λ and 𝔼 factors are independent.
@@ -288,7 +289,8 @@ over all J′ → J. Since c is a proper subterm, ⟦c⟧ is defined at every sh
 | BREP rules at every J, including (C2) by construction | argued (Cor. 5.1) |
 | (Core_J) for BREP with an open body | argued (Thm 7.1), relative to H6 as well |
 | FULL/SUB bodies | relative to row 10's (E_FULL)/(E_SUB) |
-| H2(b), and the pushout-product property in H2(a) | cited from memory, **to pin** |
+| H2(a) | **pinned** (Ozornova–Rovelli–Verity 2023, via the pretensor) |
+| H2(b) | cited from memory (Verity 2008), to pin |
 
 **Owner of the remaining items:**
 - pinning H2 (Ozornova–Rovelli, or the model of §16): this thread, next;

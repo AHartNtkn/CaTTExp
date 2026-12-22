@@ -12,6 +12,13 @@ rocq makefile -f _RocqProject -o Makefile.rocq
 make -f Makefile.rocq
 ```
 
+**Before merging a pull request that touches `rocq/`**, run `./premerge.sh` right before the merge, with the
+branch checked out and committed. Two pull requests that each build alone can break `main` together. The script
+merges current `main` into the branch, rebuilds the files that depend on a change on either side, starts again if
+`main` moved in the meantime, and pushes the branch. `./premerge.sh 1234` also merges pull request 1234 when the
+build passes, so that `main` has no time to move. Whoever merges runs it, an author or a reviewer. If the merge
+changes `Kernel/`, `./slow-checks.sh` has to pass too. A build with `make vos` is not enough, because it skips proofs.
+
 In a container without Rocq, `sh rocq/setup.sh` installs it, and `. rocq/env.sh`
 puts it on `PATH`.
 

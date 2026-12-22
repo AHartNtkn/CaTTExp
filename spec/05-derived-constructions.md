@@ -158,6 +158,16 @@ where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a c
 
 **Example.** τ : f ∗₀ g ⇒ h: the cone needs P(f ∗₀ g), which is Π(composite) applied to p_f, p_g. Machine-checked.
 
+**Whiskering convention (LF)** (ledger S66; `notes/reviews/g-loops-lemma-o-2026-12-22.md` Proposition C and Example X; `notes/conservativity-reduction.md` §11).
+- *What it says.* Every chosen cell of every shape (Π(Q, B) here; the Tr_n and coTr_n decorations H_{Q,B,l} of §5.4.3; Desc^μ's chosen pastings, chapter 9 §9.2 convention (C)) writes each whisker by a pasting of side-by-side cells in one canonical form: the **left-first linearization**. The top cells of the pasting are listed in the order of the leftmost-first traversal of the pasting tree. For example, for α : f ⇒ f′ and β : g ⇒ g′ side by side, the form is (α ▹ g) ∗₁ (f′ ◃ β), never (f ◃ β) ∗₁ (α ▹ g′).
+- *Why it costs the user nothing.*
+  - Π is computed by the kernel's own algorithm (RC on Cone(Q; c), once per pair (Q, B)), and so are the H's and Desc^μ's pastings. A user never supplies one, so nothing a user writes changes.
+  - The convention is a deterministic rule on the pasting tree of Q, which is finite, so the algorithm can always follow it.
+  - Under substitution, chosen cells are substituted literally, so the convention is preserved.
+  - In the images of ≈, related heads (Q, B) ≈ (Q, B′) have the same Q and the same class in 𝔉. The linearization depends only on that class, so related heads get the same whiskers.
+- *What it gives.* With (LF), each whisker in a P-value is a function of the 𝔉-class of the index subterm it whiskers by. That is Proposition C's determinism, so aligned whiskers of P(w) and P(w′) agree for w ≈ w′, and Example X cannot arise.
+- *If a chosen cell were ever supplied from outside* (no current rule allows this), the kernel would check (LF) syntactically, comparing each whisker with the left-first linearization of its pasting, and refuse a cell that fails. The check is decidable, because pasting trees are finite.
+
 **Status.** Existence for every finite context follows from RC on join contexts, which holds and is constructed in every dimension (ledger B19, settled S9; `notes/specified-cones.md` §9). Agda: `ConeT.cone` and `coconeT` build cones and cocones whenever boundary terms are variables, object identities, or composites of 1-cells (checked on the bubble, μ : a ∗₀ a ⇒ a, τ, and a mixed case), or are built by ∗₀, ∗₁ and identities from cells of dimension ≤ 2. `ConeRC` covers some 3-dimensional shapes with a re-checked RC oracle. What the two checkers accept as limit diagrams is narrower (ledger S77(r)).
 
 ### 5.4.3 Cocones and transfor shapes

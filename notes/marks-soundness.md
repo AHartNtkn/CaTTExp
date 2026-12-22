@@ -406,3 +406,33 @@ These must be named uniformly and shown to be in D. This is unwritten, as is the
 **What is left.**
 - β ∈ D, and the coherence conjugators in D at j ≥ 2: (B2), shared with glue, owner "Prove the whole kernel sound".
 - Adopting this clause in §32's DESC item, and correcting the "restriction cells" citation there: same owner.
+
+## 12. Soundness in C, the inductive (∞,ω)-categories, without F1 [proved here, argument level, 2026-12-22, T1M; requested by "Prove the whole kernel sound", `kernel-soundness.md` §38]
+
+The marked gluing presents the marked core in C (§38, Part I of the marked-gluing response). C is not coinductively complete, so F1 is not available. Marks are read as syntactic derivations, and the displayed side reads `inv` as plain invertibility in C. Three steps above used F1.
+
+**(1) inv-intro (§5), without F1.** By induction, l : s ; t → 1_v and r : t ; s′ → 1_u are invertible. In any (∞,ω)-category, inductive or not, a cell with a left inverse and a right inverse whose cancellation cells are invertible is invertible. The two inverses agree up to invertible cells, s ≅ s ; t ; s′ ≅ s′, so t has a two-sided inverse with invertible witnesses. That is the definition of invertibility in C. No completeness is used: the evidence is finite, so the witnesses are already known to be invertible. Not only coinductively.
+
+**(2) Prop. 11.1, without F1.** Replace its cases by the following.
+- **(a′)** R induces an equivalence on the homs in question. An equivalence reflects invertible cells, because its inverse preserves them, and functors preserve invertible cells in C by definition. This covers BREP's Λ, i.e. (LAM-inv), where E is an equivalence on cells.
+- **(b′)** R is an equivalence followed by the inclusion of a sub-(∞,ω)-category that is replete and closed under the inverses and cancellation witnesses of its cells that are invertible in the ambient. Then R v invertible gives an inverse and witnesses, which lie in the sub-object, so v is invertible there, and the equivalence reflects it. This covers:
+  - FULL: the sub-object is selected by replete readings, and is full above the object level;
+  - SUB: invertibility profiles contain the invertible cells and their witnesses;
+  - DESC at every μ: Desc^μ_cc is closed under inverses (`reviews/desc-partial-marking-check-2026-12-22.md` §1), and so is the repaired Desc^μ at marked entries (spec §9.2).
+
+  The old (b) used F1 to factor R v through a collapse. (b′) does not.
+- Case (a)'s coinduction step, a postfixed point of ORW's Φ, is not used in C.
+
+**(3) Lemma T in C.** Lemma T ⇐ (invertible ⇒ a tower) holds in C: choose inverse data and repeat. Lemma T ⇒ (a tower ⇒ invertible) needs coinductive completeness, and it fails in C. So a clause is unsound in C exactly when it concludes `inv` from an infinite tower or a cyclic family. In the kernel these are:
+- **(INV-clock).** Handled by the response's relative localisation.
+- **Entailment certificates into Inv, and projections onto Inv-marked clause cells of a user scheme whose evidence is a cyclic certificate** (spec §3.9; `Schemes/EvidenceCert`'s fixE families). A cyclic family is a coinductive tower. Concluding `inv` from it is Lemma T ⇒. For example, a certificate of entailment ps ⊑ Inv, or a closure certificate whose recursion passes through an Inv-marked clause, yields only a tower in C. In C, read such conclusions as Inv-*tower* marks, i.e. as the scheme mark and not as the kernel judgment `inv`, or exclude them from the displayed side.
+
+The following do not depend on Lemma T in C:
+- the clause list of §3 (COH-inv, OP-inv, INV-fac, INV-obj, DES, DES-inv, PS-fac, OBJ-k);
+- inv-intro with finite evidence, by (1), and `can`;
+- (S-sub);
+- the former clauses, via (a′) and (b′);
+- Theorem 9.5 for user schemes. Their marks are towers by definition in any model, so they need no comparison with `inv`;
+- B4-g and B4-inv, which use (DES) towers over generators only, i.e. Lemma T ⇐.
+
+*Caveat.* The proofs in §3 cite F1 and F2 in places, for example Lemma 2.1's weak form, which uses F1 to factor an invertible e through q_k. In C that factorisation holds with the walking inductive equivalence in place of ℰᵏ. I have not re-derived each §3 proof in C. The claim above is only that none of them uses Lemma T. A clause-by-clause check of §3 in C is open (owner T1M).

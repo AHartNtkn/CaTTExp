@@ -12,7 +12,7 @@
 -- What is checked here.
 -- 1. The weight of every arrow term (§2 of the answer), in 𝔽₂², with the
 --    comparison weights p fixed by the row and column rules (2).
--- 2. Every action square (for ALL pairs of bodies, rows and columns), and
+-- 2. Every action square (for all pairs of bodies, rows and columns), and
 --    the three d's, have equiweight faces: `sqL-eq`, `sqR-eq`, `d-eq`.
 -- 3. Separation, `separation`: in the syntax Tm2 of closed 2-terms below,
 --    every term has equiweight faces, so the query L₀(a₀) ⇒ R₀(a₀), of
@@ -29,12 +29,22 @@
 --    a₀ ↔ a₁ inside one L or R, or one of the d's, from L₀(a₀) to R₀(a₀):
 --    `surface-chain`.
 --
--- Scope (paper steps, not encoded): that Tm2 contains every closed 2-term
--- of the answer's theory T (the case list of the answer's §4, re-checked
--- in the review §3); that the generators admitted by equal weight are
--- exactly as stated; that the surface steps type in T_≈. Arrow terms are
--- untyped here, so the invariant is proved for a superset of the
--- well-typed terms.
+-- Scope (paper steps, not encoded):
+-- * that Tm2 contains every closed 2-term of the answer's theory T (the
+--   case list of the answer's §4, re-checked in the review §3);
+-- * `eqw` ASSUMES equal weights for the generators it admits (equal-image
+--   coherences, λ and ρ of arrows, the marked heads (4)); for heads (4)
+--   that is the induction step over their marked arguments (answer §4),
+--   which is a paper step here;
+-- * the surface chain's conversion steps are constructors: a₀ ≈ a₁
+--   (1ₓ ≈ 1ₓ ; 1ₓ by U, congruence in bodies) and the typing of each step
+--   in T_≈ are not derived;
+-- * heads of dimension ≥ 3 and the action obligations (C1), (C2′) beyond
+--   the L and R squares are not encoded: the module shows the query is
+--   empty, not that the signature meets the hypotheses of the question;
+-- * that a cell U ⇒ W repairs the example is not encoded (only U≢W).
+-- Arrow terms are untyped and marks are ignored, so the invariant is
+-- proved for a superset of the well-typed terms.
 ------------------------------------------------------------------------
 module CaTTExp.Surface.ClosedBodySquare where
 
@@ -68,6 +78,8 @@ q  = w true false
 data Bd : Set where
   idx : Bd
   cmp : Bd → Bd → Bd
+  oth : Nat → Bd           -- every other raw loop (inverses of marked loops,
+                           -- other line coherences), by name
 
 data Bit : Set where
   i0 i1 : Bit
@@ -152,16 +164,21 @@ data Ar : Set where
   idA  : Ob → Ar
   _⨾_  : Ar → Ar → Ar
   inv  : Ar → Ar              -- either inverse of a marked arrow
+  lin  : List Ar → Ar         -- any other arrow coherence over a line
 
 infixl 7 _⨾_
 
 wt : Ar → W2
+wts : List Ar → W2
 wt (L j s) = l j s
 wt (R i s) = r i s
 wt (P s t) = p s t
 wt (idA o) = 0w
 wt (f ⨾ g) = wt f +w wt g
 wt (inv f) = wt f            -- negation is the identity in 𝔽₂²
+wt (lin fs) = wts fs
+wts [] = 0w
+wts (f ∷ fs) = wt f +w wts fs
 
 ------------------------------------------------------------------------
 -- Algebra of 𝔽₂².

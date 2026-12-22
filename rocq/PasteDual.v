@@ -534,9 +534,11 @@ Hypothesis dk_ty : forall k, const_ty sig (dk k) = dty (const_ty sig k).
 Hypothesis dk_valid : forall k, valid sig k -> valid sig (dk k).
 
 (* Theorem D2 at the level of the side condition: a valid coherence goes to
-   a valid coherence of the dual pasting context. *)
+   a valid coherence of the dual pasting context. It is asked at well-formed
+   types only. On raw types it is false for the Gray side condition: when a
+   coherence inside t has too few arguments, reordering loses entries. *)
 Hypothesis side_dual : forall D A t u A' t' u',
-  pasting D -> side D A t u = true ->
+  pasting D -> wf_ctx sig side D -> wf_ty sig side D (arr A t u) -> side D A t u = true ->
   pct D (dty (arr A t u)) = arr A' t' u' -> side (pcd D) A' t' u' = true.
 
 Lemma dual_vo (T : Ty K) : vo T -> dty T = flip T.
@@ -671,7 +673,7 @@ Proof.
   destruct (subst_ty (dty (arr A t u)) rho) as [|A' t' u'] eqn:eX.
   { exfalso. simpl in eX. destruct (Nat.eqb (dim K A) 0); discriminate. }
   apply wf_coh; [exact (pcd_pasting D)|exact wcd|exact wX| |exact wr].
-  apply (side_dual D A t u A' t' u' p test). unfold pct. exact eX.
+  apply (side_dual D A t u A' t' u' p wD wA test). unfold pct. exact eX.
 Qed.
 
 (* So D preserves typing for pasting contexts. *)

@@ -820,6 +820,22 @@ Proof.
   destruct src as [j| | |]; [destruct (sort_at q E j)|..]; intros [= _ _ <-]; exact goal.
 Qed.
 
+Lemma u_fix_parts P q v E ms d W c T : positive eqk q E ms = true ->
+  fix_parts brep P q v E ms d = Some (W, c, T) ->
+  fix_parts brep (uctx P) q (usub v) (uctx E) ms d = Some (utm W, utm c, utm T).
+Proof.
+  intros pos. unfold fix_parts. rewrite u_len.
+  destruct (negb (Nat.leb q d)); [discriminate|].
+  rewrite u_lookup. destruct (lookup E d) as [[|[|] [j| | |] [t| | |]]|]; try discriminate.
+  cbn [option_map]. rewrite u_arr_ty. change (utm (var j)) with (@var K j). change (utm (var t)) with (@var K t).
+  cbn [unfold_ty]. rewrite u_sort_at.
+  destruct (sort_at q E j && Nat.ltb t q) eqn:g; [|discriminate]. intros [= <- <- <-].
+  apply andb_true_iff in g as [sj _].
+  assert (dj : declaration eqk q j E ms = true) by (unfold declaration; now rewrite pos, sj).
+  rewrite (u_forall _ _ _ _ _ dj), u_comp, (u_forall _ _ _ _ _ dj), (u_leg _ _ _ _ _ dj), u_model, !u_sub_lookup.
+  reflexivity.
+Qed.
+
 (* Higher cells *)
 Lemma u_wctx n : uctx (wctx n) = wctx n.
 Proof. unfold wctx. cbn [unfold_ctx unfold_ty unfold_tm]. now rewrite u_disk. Qed.
@@ -956,6 +972,18 @@ Proof.
     unfold plain_rule, unfold_rule. cbn [parameters premises arity arity_marks result declared is_lift shape map app unfold_premise].
     rewrite u_cell_ty, !u_arr, !u_whisk_ty, !u_whisk, !u_sub_lookup, u_instantiate, (u_forall _ _ _ _ _ d1),
       (u_leg _ _ _ _ _ d1), u_model, (u_brep _ _ _ hi_free), u_id_sub. reflexivity.
+  - destruct (fix_parts brep c q s c0 m0 i) as [[[W c'] T]|] eqn:parts; [|discriminate].
+    destruct (positive eqk q c0 m0 && Nat.eqb p (len c) && Nat.eqb (sub_len K s) q) eqn:ok; [|discriminate].
+    intros [= <-]. rewrite !andb_true_iff in ok. destruct ok as [[d1 d2] d3].
+    rewrite (u_fix_parts _ _ _ _ _ _ _ _ _ d1 parts).
+    rewrite (u_positive _ _ _ d1), u_len, u_sub_len, d2, d3. finish.
+  - destruct (fix_parts brep c q s c0 m0 i) as [[[W c'] T]|] eqn:parts; [|discriminate].
+    destruct (positive eqk q c0 m0 && Nat.eqb p (len c) && Nat.eqb (sub_len K s) q) eqn:ok; [|discriminate].
+    intros [= <-]. rewrite !andb_true_iff in ok. destruct ok as [[d1 d2] d3].
+    assert (fix_free : defs (brep (mk_brep b_op_fix p q i)) = None)
+      by free_name (d_ctx c m (d_ctx c0 m0 (d_sub s d_nil))).
+    rewrite (u_fix_parts _ _ _ _ _ _ _ _ _ d1 parts).
+    rewrite (u_positive _ _ _ d1), u_len, u_sub_len, d2, d3. finish.
 Qed.
 
 End Natural.

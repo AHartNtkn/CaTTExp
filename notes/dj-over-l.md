@@ -555,6 +555,15 @@ The sketch holds, with four corrections:
 
 *Uses:* DESC₀ and DESC₁ at μ = all and at the marking μ′ of the 2-cell (both sourced), and C1′ (proved for the inductive Cat_ω, ch. 8). This closes the descent lemma owed in §15's dependencies. *Status: sketch; independent check pending.*
 
+### 15.3 After the check of Lemma L (`reviews/dj-lemma-L-2026-12-22.md`)
+
+Lemma L holds at sketch level for cocartesian maps, which is all §15 uses. Corrections:
+- **(L1)** A mixed cell is the 2-cell of a Gray square, so the family to localise is W ⊠ (I ⊠ I) at the square's cell (or W ⊠ D², with D² as the collapse). C1′ inverts mixed cells of every dimension. The W-family covers them: an n-cell α of A gives an (n−1)-cell of W by the collapse D^{n−1} ⊠ D¹ → Dⁿ, and its mixed cell with the D¹ coordinate maps to α ⊗ e. Inverting only at arrows would not be enough. Writing out "the two sides represent the same functor" is still owed.
+- **(L2)** The transport along the W-family is invertible iff t preserves distinguished cells at *every* level, not only cocartesian 1-arrows. DESC₀ at μ′ needs the whole comparison invertible, including its mixed cells with the directed piece W. So the hypothesis is "t is a cocartesian functor with the all-degree test" (§9.2), which holds in §15 (f_* preserves everything strictly).
+- **(L3)** Step 4 uses DESC₁ at μ′ with unmarked edges, so it covers only cocartesian maps. The lemma now reads: **π\* is fully faithful on cocartesian maps.** For all maps it is false. Take A = I, F = F′ = (I × D¹) × D², and the map (s, x) ↦ (s, φ(s)), where φ : I ⊠ I → D² sends the two paths to f and g and the cell to α. It is a map over I ⊠ D¹ that is not pulled back from I × D¹. This is the Gray square again. §15 step 2 maps only into a cocartesian Q, but along arbitrary maps, so (B2) must apply (D-cc) to the cocartesian *free* map only. The free map is cocartesian by (B1).
+
+*Status:* sketch, checked, with L1's Yoneda step owed. Agda (standard 9): the L3 counterexample is a finite instance of `Descent/GraySquare`'s shape, and checking it there is a next step.
+
 ## 16. S59 in house: all-map descent in mixed form, derived from DESC-univ (sketch, 2026-12-22)
 
 **Theorem (DESC-mix).** Let μ be any marking of a finite Γ, γ a diagram, S = colim^μ_Γ γ, and E, E′ → S cocartesian fibrations. Maps E → E′ over S, at every level of cells, correspond to the following data:
@@ -591,4 +600,4 @@ Together these are the one-edge problem itself. Round 2 obtained it from straigh
 
 **(M4)** "Recovers DESC_{k+1} for cocartesian θ" uses (D-cc), so it is circular until (a) and (b) are proved. Withdrawn as a derivation. It remains true as a consistency check, since both are sourced.
 
-*Status:* DESC-mix in the cylinder-piece form is a sketch. The pullback-cylinder form is cited. (a) and (b) are open (owner: this thread, S59). Agda: the triangle instance is `Descent/TriangleMixed` (PR 1215, pending honesty review).
+*Status:* DESC-mix in the cylinder-piece form is a sketch. The pullback-cylinder form is cited. (a) and (b) are open (owner: this thread, S59). Agda: the triangle instance is `Descent/TriangleMixed` (PR 1215, honesty review passed, merged).

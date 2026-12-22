@@ -712,3 +712,52 @@ The method is right and no counterexample was found. The one-constant extension 
 **Owners.** The rule proposals (1, 2, and the evidence premises in 4) are to be agreed with "Settle the kernel mark judgment" (asked). Item 3 is to be agreed with "Extend classifiers and fibration colimits", the owner of (LOC-fib) (asked). Items 5–7 and the write-up of 2 and 6 are owned here.
 
 **Status of C5⁺:** sketch, modulo input (i) (S40), the two mark clauses and the LOC functoriality (with their owners), and the write-up here.
+
+### 33.1 Route (B) write-up, corrected [sketch, 2026-12-22]
+
+This replaces §32.3's (B2) and (B4) paragraphs. (B5) stands.
+
+**(B2), restated.** The translation t^J is given former by former. The vertex component is the same head on translated arguments only for coherences, (DES) and limits. For the other formers the marks survive for these reasons:
+- *Residuals.* The apex is Reynolds' arrow, a pullback. `grpd_k`, `linv_p` and `trunc n` pass through T-lim and T-hom.
+- *INIT.* The apex is INIT over a base built from the ends. Marks come from BREP-mark and (O-init), with the ends' marks for the base.
+- *FULL.* The apex is the iterated Full over r/J. (FULL-mark) at c_r is its first test. The transition cells are lifts ⟨e⟩, with e in D, and are marked by **(FULL-inv)** (§33 item 1).
+- *SUB.* The transitions are lifts along ι, i.e. (SUB-cons), the k = 1 case of (higher). They are marked by the mark `Binder/Sub` gives ⟨β⟩ for β inv. Translate along one span at a time, so k = 1 throughout and Proposition H is not used.
+- *Colimits.* The apex is the colimit over the apex diagram, compared with INIT over the ends by INIT-J1 and J2, with cells in D.
+- *(LAM-inv).* The body's vertex component over the apex context is inv by induction.
+- *DESC.* DESC₁ applies at cocartesian θ, over the base change of glue_{r′} along S_r → S_{r′}, which is a fibration by DESC-pb. The fillers' marks are given by **(DESC-inv)** (§33 item 2).
+- *DESC-univ* is a mark clause and re-applies at each vertex.
+- *DESC-tr.* The apex of ‖Y‖_{n+1} is INIT over ‖Y₀‖ × ‖Y₁‖, not ‖Y_r‖. The two agree by INIT-J1 and J2, with cells in D, because the base is already truncated. The same remark applies to S itself.
+- *(LOC-fib).* Base change at a_r needs no condition on a_r, and the pulled-back marking is a limit, hence pointwise. Transitions between maps out of the localisation are in D by BREP's marks, since L is a pushout. That L_r → L_{r′} is a map of fibrations is §33 item 3.
+- *Unchanged:* declared marks, (COH) and its clauses (their premises may hold by evidence, through `can`), (DES), (DES-inv), inv-intro and (INV-clock).
+- *Transition cells of coherences* are in D by (HR).
+
+Two further items:
+- *Gap marks* mix(A|W), with (MIX-intro) and the source, target and closure clauses, belong with the chapter 8 rows, i.e. with input (i). The apex of A\ᵐC is a pullback of three such residuals.
+- *Fib(X) as a context* contains the CF-hom tower. So Γ^J is given uniformly by level, not as a finite context. Nothing else depends on finiteness.
+
+**Evidence at premises** (§33 item 4). Translation turns bare marks into marks by evidence. So the inv premises of FULL-uni, (LAM-inv), (FULL-inv) and (DESC-inv) must read "bare, or by evidence", as SUB-uni's do. This is sound for the reason `can` is: each clause is proved from invertibility of its premise, not from how the mark was derived.
+
+**(B4), restated.** No rule is ever asked to read a cell known only by a tower. The syntactic component at each vertex is a term, and every mark on it is derived. Equivalences of 𝓕̂ that need a tower occur only as homotopies in the 𝒱-component. M's criterion is relative to the given syntactic value:
+
+> Over the given syntactic value at each vertex, the space of 𝒱-components with the former's universal property against glued objects is contractible.
+
+This holds by the pullback formulas, whose last factor is G of the syntactic object itself:
+- marked limits: lim Sᵢ ×_{lim GXᵢ} G(lim Xᵢ);
+- FULL: Full(S_L) ×_{GL} G(Full_𝓕), with c tested on r/J. A point of G(Full_𝓕) is a closed term, so FULL-mark gives a derivable mark;
+- SUB: likewise;
+- INIT: the initial displayed algebra over G(μ).
+
+The syntactic component of a factorisation is the term the rule returns, so its universal property in 𝓕̂ is never used. §32.3's claim that the apex value is a point of a package in Y_𝓕 is withdrawn. It fails for marked limits and FULL even at J = pt.
+
+"G preserves pullbacks" (§31) is used only for X ×_C L and for DESC's base changes. It holds there because q_L is a cocartesian fibration, not for pullbacks in general.
+
+**Marks under FULL** (refines §32.2):
+- *`inv`:* translates, given evidence at premises.
+- *`ps`:* translates by conj. If c's boundary depends on x, first compare t with b ; t′ ; b⁻¹ for boundary cells b in D. That composite is `ps` by (OP-ps). This needs hom-dimension ≥ 1. FULL's mark lists exclude `ps` at hom-dimension 0, which loses nothing, since no rule reads `ps` there.
+- *`grpd_k`, `linv_p`, `trunc n`:* these are data. Transport the datum along an equivalence in D, and accept it at FULL-uni's premise by evidence.
+- *User schemes* (spec §6.8): C5⁺ is claimed for the built-in marks. A scheme whose reading is replete can be given a conj form. Without one, the claim excludes it.
+
+**Status.** Route (B) is at sketch level, modulo:
+- (FULL-inv), (DESC-inv) and evidence at premises: with "Settle the kernel mark judgment";
+- Loc functoriality at higher levels: with "Extend classifiers and fibration colimits";
+- input (i) and gap marks: with chapter 8 (S40).

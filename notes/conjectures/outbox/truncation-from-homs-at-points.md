@@ -29,7 +29,7 @@ A **model** is a presentable (∞,1)-category 𝒦 with the structure below. �
 
 A proof should be finitary if possible: it should use the universal properties for finitely many diagrams, and not a colimit indexed by the points of C.
 
-**2 (fallback).** The same question for C = the free object on a finite pasting diagram of dimension n (a finite globular sum of globes of dimension ≤ n). Here descent, with the free fibration x ↓ C, already computes Hom_C(x, y), for a fixed vertex x and y varying over C. By the first known result below, C is (n + 1)-groupoidal. So the question is only about fillers: is the map [Dⁿ, C] → [∂Dⁿ⁺¹, C] a mono? We have an argument, at the level of a sketch, for dimensions 1 and 2. The first open case is dimension 3, for example C = D³.
+**2 (fallback).** The same question for C = the free object on a finite pasting diagram of dimension n (a finite globular sum of globes of dimension ≤ n). Here descent, with the free fibration x ↓ C, already computes Hom_C(x, y), for a fixed vertex x and y varying over C. By the item "Cells of generated objects" below, C is (n + 1)-groupoidal. So the question is only about fillers: is the map [Dⁿ, C] → [∂Dⁿ⁺¹, C], which sends an n-cell to the boundary of its identity, a mono? We have an argument, at the level of a sketch, for dimensions 1 and 2. The first open case is dimension 3, for example C = D³.
 
 ## What is known
 
@@ -37,9 +37,9 @@ A proof should be finitary if possible: it should use the universal properties f
 - For n = 0 the analogous statement is false: D¹ has (−1)-truncated homs.
 - **Cells of generated objects are the expected ones (sketch).** Write ι : 𝒞 → 𝒦 for the functor of item 1. Then ι[Dᵐ, K] ≃ [Dᵐ, ιK] for every K in 𝒞 and every m. So if K is an (∞, n)-category, ιK is (n + 1)-groupoidal. In particular the free object on a pasting diagram of dimension n is (n + 1)-groupoidal in every model.
   - ι preserves finite products. One shows this first for posets, then for D¹ × D¹ by item 6, then for suspensions and colimits.
-  - By descent, ι sends the free fibration x ↓ K → K at a vertex to the free fibration x ↓ ιK. The free fibration q ↓ K on a map q : Q → K preserves colimits in q, so the same holds for every q in 𝒞. For q = 1_K this gives ι[D¹, K] ≃ [D¹, ιK].
+  - By descent, ι sends the free fibration x ↓ K → K at a vertex to the free fibration x ↓ ιK. The free fibration q ↓ K on a map q : Q → K preserves colimits in q, so the same holds for every q in 𝒞. (Objects of 𝒞 are colimits of globes, not of points, so this step also needs the statement for maps Dᵏ → K. We expect the same descent argument to give it, but have not written it.) For q = 1_K this gives ι[D¹, K] ≃ [D¹, ιK].
   - Iterating gives cubes, and Dᵐ is a retract of a cube.
-  - The argument does not apply to ∂Dᵐ, which is not a retract of a cube. The object [∂Dᵐ, ιK] is a pullback, and we do not know that ι preserves it for m ≥ 3. If it does, Question 2 has a positive answer.
+  - The argument does not apply to ∂Dᵐ, which is not a retract of a cube. The object [∂Dᵐ, ιK] is a pullback. For m = 1 it is a product, and ι preserves it. For m ≥ 2 we do not know. If ι preserves it for every m, Question 2 has a positive answer, since the mono condition is then the image of the same condition in 𝒞.
 - **It holds for the free object C on a pasting diagram of dimension 1 or 2 (sketch).** Let x₀, …, x_k be the vertices of C, and let the generating homs between consecutive vertices be linear orders [m].
   - *Slices.* The lax slice C ↓ x_j → C is contravariant over C, with fibres F_i that are finite products of the generating homs, or ∅.
   - *Contravariant families glue maps.* Let X be a finite fibre product over C of such slices. For an object Z let D_Z(X) → C be the object whose maps from W → C are the maps W ×_C X → Z. It is a cocartesian fibration, with fibre Z^{X_i} at x_i. By item 3, maps between the fibres of X and Y that are compatible with the actions of the generating homs, up to invertible cells, give maps D_Z(Y) → D_Z(X), naturally in Z, and hence a map X → Y over C.

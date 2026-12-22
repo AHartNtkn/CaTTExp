@@ -4,7 +4,7 @@
 
 **Status.** Proof written here; independent check recorded in §7. Not machine-checked: the catt artefact of arXiv 2602.16602 could not be run in this environment (§5 gives the term in its syntax).
 
-**Setting.** As in the outbox prompt: ICaTT (Benjamin–Champin–Markakis, arXiv 2602.16602) **without its β/η equations**, which is also the only version the project may use (standard 5). Type equality is syntactic. ICaTT⁻ is ICaTT without rec-intro (the paper calls the former `corec`). Pasting contexts and full types Θ ⊢full A are CaTT data: the paper defines Var and fullness on CaTT syntax only, so coh_{Θ,A} has Θ a pasting context and A a CaTT type over it. Inv-terms enter a coherence only through its substitution γ. All cell dimensions k, m below are ≥ 1.
+**Setting.** As in the outbox prompt: ICaTT (Benjamin–Champin–Markakis, arXiv 2602.16602) **without its β/η equations**, which is also the only version the kernel may use (standard 5). Type equality is syntactic. ICaTT⁻ is ICaTT without rec-intro (the paper calls the former `corec`). Pasting contexts and full types Θ ⊢full A are CaTT data: the paper defines Var and fullness on CaTT syntax only, so coh_{Θ,A} has Θ a pasting context and A a CaTT type over it. Inv-terms enter a coherence only through its substitution γ. All cell dimensions k, m below are ≥ 1.
 
 ## 0. Results
 

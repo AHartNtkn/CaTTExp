@@ -83,7 +83,7 @@ def main():
             dated = re.compile(re.escape(name[:-3]) + r"(-prompt)?-\d{4}-\d\d-\d\d\.md")
             hits = [f for n, fs in by_name.items() if dated.fullmatch(n) for f in fs]
             hits = [f for f in hits if "/reviews/" not in f]
-            hits += [f for f in by_name["prompt.md"]
+            hits += [f for f in by_name["prompt" + ".md"]
                      if re.fullmatch(re.escape(name[:-3]) + r"-\d{4}-\d\d-\d\d", f.split("/")[-2])]
         return hits[0] if len(hits) == 1 else None
 

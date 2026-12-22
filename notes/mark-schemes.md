@@ -29,7 +29,7 @@ At each dimension this adds finitely many generators, and the pattern at dimensi
 - **(DES-inv) is not part of this unfolding.** It makes x⁻ˡ inv, which would add cells in x's own dimension. It is a closure fact: x⁻ˡ is invertible with x as an inverse, using λ and ρ (§3.2 of `marking-alternatives.md`).
 - **Semantics.** A model interprets the mark by a chosen tower (spec §3.3, Semantics). That is a map out of the walking tower. The intended semantics are the coinductive ones, or inductive ones with exactly these cells marked (`semantics-gaps.md` (S3), citing Hadzihasanovic–Loubaton–Ozornova–Rovelli 2404.14509 and Henry–Loubaton 2301.11424). In those semantics, mapping out of the walking tower is the same as being invertible **[paper, via S3]**.
 
-**So the current design already does what Anthony proposes, for one tower.** The question is whether to fix that one tower in the kernel or let a context declare any tower of the same kind. The rest of this note answers that.
+**So the current design already does what Anthony's question describes, for one tower.** The question is whether to fix that one tower in the kernel or let a context declare any tower of the same kind. The rest of this note answers that.
 
 ## 2. The general mechanism: mark schemes [proposal]
 
@@ -369,7 +369,7 @@ Not checked:
 - uniqueness of the coalgebra map;
 - the other half of Lambek.
 
-### 9.6 Projections at conjugation evidence [argued 2026-12-22, "Verify the repaired inner interchange proof"; checked 2026-12-22, CORRECT WITH FIXES G1–G4, `reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`; fixes applied 2026-12-22]
+### 9.6 Projections at conjugation evidence [argued 2026-12-22, "Verify the repaired inner interchange proof"; checked 2026-12-22, CORRECT WITH FIXES G1–G4, `archive/reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`; fixes applied 2026-12-22]
 
 (S-conj) (spec §3.9) concludes Γ ⊢ t′ P by conj(c; e_c, e) from Γ ⊢ t P by e and a cylinder c : t ⇝ t′ all of whose cells are `inv`. (S-proj) then needs clause cells at t′. They cannot be new unrelated heads: the gluing has no value for those when P is proof-relevant (`reviews/kernel-soundness-39-6-and-trunc-filler-check-2026-12-22.md` §2). This section builds them as terms.
 
@@ -415,4 +415,4 @@ where e.i is the evidence for the mark of πᵢ(t; e). A ∀-clause (Π, s, Q) a
 
 **Relies on:** the action of terms on `inv` cylinders in every dimension (spec §5.2, §5.3.1), as (S-conj) itself does.
 
-**Agda** (`Schemes/ConjLid`): the bicategorical shadow, where "an `inv` 3-cell exists" is the equality of 2-cells. In any bicategory, from bare bi-invertibility data: the corrected λ′ and τ̂ (`adjust`); the action of τ̂ on B, with the bicategory axioms in the place of G2's comparisons (`zig`); step 3 by acting with ρ⁻ (`ψ`); Lemma F at m = 1 and 2 with fillers, the lid of an `inv` cell is `inv`, and the converse through the opposite bicategory. The bicategory laws are a hypothesis there. Honesty review PASS WITH FIXES, applied (`reviews/conjlid-agda-honesty-review-2026-12-22.md`). **Not encoded:** m ≥ 3, where step 3's claim about every face of B at once first matters, and the RC cells on generic cylinder contexts. Those need N beyond dimension 1 (ledger C1d) and wait for the Rocq evidence layer (ledger S35).
+**Agda** (`Schemes/ConjLid`): the bicategorical shadow, where "an `inv` 3-cell exists" is the equality of 2-cells. In any bicategory, from bare bi-invertibility data: the corrected λ′ and τ̂ (`adjust`); the action of τ̂ on B, with the bicategory axioms in the place of G2's comparisons (`zig`); step 3 by acting with ρ⁻ (`ψ`); Lemma F at m = 1 and 2 with fillers, the lid of an `inv` cell is `inv`, and the converse through the opposite bicategory. The bicategory laws are a hypothesis there. Honesty review PASS WITH FIXES, applied (`archive/reviews/conjlid-agda-honesty-review-2026-12-22.md`). **Not encoded:** m ≥ 3, where step 3's claim about every face of B at once first matters, and the RC cells on generic cylinder contexts. Those need N beyond dimension 1 (ledger C1d) and wait for the Rocq evidence layer (ledger S35).

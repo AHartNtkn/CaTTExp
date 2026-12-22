@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- The smallest generic instance of the base-fixing question
 -- (ledger S37(e′); notes/conjectures/answered/
--- gray-catt-base-fixing-decorations-prompt-2026-12-22.md, item 5;
+-- notes/archive/conjectures/answered/gray-catt-base-fixing-decorations-prompt-2026-12-22.md, item 5;
 -- answer: ...-analysis-2026-12-22.md §§1–2).
 --
 -- Base m = 1, parameter n = 0: f : x → y, apex X. Before the top entry

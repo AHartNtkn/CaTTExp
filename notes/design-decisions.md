@@ -2,7 +2,7 @@
 
 *Owner: thread "Choose lax core and context-check designs" (DSGN). Written 2026-11-20. Ledger rows E12, B25 and (§3) D7.*
 
-> **Current state (2026-12-22):** the kernel is two-tier L (`kernel-uniform-vs-two-tier.md`; what that changed: `two-tier-redecisions.md`). The decisions that only concern uniform L (§§1, 5, 6 except Proposition 6.1, 11, 12) are in [archive/design-decisions.md](archive/design-decisions.md).
+> **Current state (2026-12-22):** the kernel is two-tier L (§17; what that changed: `two-tier-redecisions.md`). The decisions that only concern uniform L (§§1, 5, 6 except Proposition 6.1, 11, 12) are in [archive/design-decisions.md](archive/design-decisions.md).
 
 ## 0. How these choices are made
 
@@ -345,7 +345,7 @@ So readings 1 and 3 of the ambiguity map (§1.2 there) coincide at 𝔉. The onl
 
 **C2.** colim and ⟦Γ⟧ are read as INIT instances. The spec states colim's and FREE's rules as derived forms of INIT. lim stays the one contravariant primitive.
 
-Reasons: C2 removes two head families (P6, P5 of `stated-preferences.md`), it is the most general form (one schema), and it gives soundness at every level from a verified theorem where C1 has open items. The only thing it does not yet give is the derivation of couni's coTr_n *syntax*, which is a convenience form of the same universal property (S37(e′)).
+Reasons: C2 removes two head families (compare P5 and P6 of `stated-preferences.md`), it is the most general form (one schema), and it gives soundness at every level from a verified theorem where C1 has open items. The only thing it does not yet give is the derivation of couni's coTr_n *syntax*, which is a convenience form of the same universal property (S37(e′)).
 
 **What would overturn this.** A failure of Lemma U4.5 for some Γ (a cocone datum in coTr_n that is not a model in the cotensor, or the reverse), found while writing out S37(e′). The colimit would then keep its own head at the failing levels.
 
@@ -493,7 +493,7 @@ The kernel states one representability schema with a binder, BREP (`binder-repre
 
 ## 15. Trust comes from the kernel checker (2026-12-16, ledger S62)
 
-*Same thread; full comparison in `trust-policy.md`.* Options: A, trust producers by formalized proofs and do not re-check (the S19 (2) policy); B, the kernel checker re-checks all producer output, on shared input, with formal proofs of producers as a confidence tool; C, B with producers promoted into the trusted base once proved. **Decision: B** (Anthony judged the external review's point 2 right, 2026-12-16). Evidence: the large results of the project were certified by re-checking shared output (Horiz3, `dag-certificates.md`), while the proof of the RC generator is still incomplete after weeks of producer changes; producers had real bugs (`catt.py`, 2026-11-25); the memory failures came from tree walks, which sharing removes. Sharing is the kernel's input format (hash-consed tables, named definitions as named nodes) and adds no definitional equality. Spec §0.5, §0.6, §4.4 restated.
+*Same thread; full comparison in `trust-policy.md`.* Options: A, trust producers by formalized proofs and do not re-check (the S19 (2) policy); B, the kernel checker re-checks all producer output, on shared input, with formal proofs of producers as a confidence tool; C, B with producers promoted into the trusted base once proved. **Decision: B.** (It was prompted by an external review that Anthony forwarded as a whole, saying "which I think are right"; `stated-preferences.md` §1.) *Open since 2026-12-22 for an always-strict surface (S87):* under uniform L strictness was not conservative, so option A had no strict surface to be compared on. Evidence: the large results of the project were certified by re-checking shared output (Horiz3, `dag-certificates.md`), while the proof of the RC generator is still incomplete after weeks of producer changes; producers had real bugs (`catt.py`, 2026-11-25); the memory failures came from tree walks, which sharing removes. Sharing is the kernel's input format (hash-consed tables, named definitions as named nodes) and adds no definitional equality. Spec §0.5, §0.6, §4.4 restated.
 
 ## 16. Opacity by opaque definitions (2026-12-16, ledger S76)
 
@@ -516,3 +516,27 @@ The kernel states one representability schema with a binder, BREP (`binder-repre
 **Justification:** An opaque head is an operation head (spec §1.1). It is eliminable by unfolding (conservativity, `CaTTExp.Opaque.Conservative`), so it is not a postulate and adds no definitional equality.
 
 **Spec:** §1.5 and §1.6 restated, kernel summary §5.
+
+## 17. The kernel is two-tier L (2026-12-16)
+
+*Full comparisons: `archive/kernel-uniform-vs-two-tier.md` (uniform L) and `archive/pseudo-vs-gray.md` §§5–7 (P).* Options: P, a pseudo ambient (CaTT unchanged, lax transformations constructed); two-tier L, directed interchange between cells composed across objects, ordinary interchange inside an object; uniform L, directed interchange inside objects too.
+
+**Decision: two-tier L** (Anthony, 2026-12-16).
+- *Over uniform L.* The intended model does not ask for uniform L: 𝒦's homs Fun^lax(B, C) are ordinary ω-categories, so 𝒦's theory is two-tier. Uniform L only adds models outside 𝒦, and it proves nothing that two-tier L does not. Two-tier L is uniform L with every object marked `ord` (Proposition 1 of the comparison). In it, `inv` on heads is decided exactly (Proposition 6.1 above), and a certified checker exists. Uniform L would need the theory V, certificates for `inv`, and the marks `iord`, `split` and `ord`, all in the trusted base.
+- *Over P.* The target, the ω-category of ω-categories with lax transformations, is an oriented category, and two-tier L is its internal language. Under P that target is a derived structure whose coherences coh never sees, and Gray contexts become a primitive with their own open problem (G1). Every P-model is an L-model (`pseudo-vs-gray.md` §2.4), so L forecloses nothing, and `ps` marks recover pseudo behaviour where it is wanted.
+- *What it costs.* Statements about objects whose own composition interchanges directedly cannot be made, because every object is ordinary. Horizontal composites across objects have to choose a whiskering order.
+
+**What would overturn this:** a construction the project needs whose objects are not ordinary ω-categories.
+
+## 18. Invertibility is a judgment, with evidence where data is needed (2026-11-24)
+
+*Full comparison: `archive/marking-alternatives.md` §§4–5. The proofs are in the live note `marking-alternatives.md`.* Options: (d) proof-irrelevant judgments; (a1) an invertibility type with evidence terms; (a2) marked arrow types; (b) complicial thin cells; (c) modes, one per strictness level.
+
+**Decision: (d) as the decidable core, plus an equation-free evidence layer** (inv-intro and can, without β or η).
+- (d) alone gives unique inverses and no evidence to write, but it cannot see an equivalence given by data. No decidable judgment on raw terms can (Theorem 3.3 of the live note), so that evidence has to be syntax.
+- (a1) alone makes every use of an invertible cell carry evidence, and gives several inverses to one cell.
+- (a2) needs subtyping, or two raw terms for one composite.
+- (b) replaces CaTT's core with a simplicial one.
+- (c) cannot express `ps`, since pseudo-ness is not determined by objects and 1-cells. Modes do describe the object marks.
+
+§9 later made schemes the general form of these marks. **What would overturn this:** a decidable form of evidence with unique inverses.

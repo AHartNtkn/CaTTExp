@@ -32,7 +32,7 @@ C is the inductive theory, D ⊂ C the coinductively complete objects, Q the ref
 
 True, with three corrections.
 
-1. **Wrong map cited.** t : 𝕋_L → 𝕋 is the change of coherator. It sends L-heads to CaTT terms, and t* turns CaTT models into L-models. The CaTT structure on a hom comes from *suspension*, (Θ, A) ↦ (ΣΘ, ΣA). That every suspended CaTT head is an L-head is `Gray/SingleHom` and `single-hom-conservativity.md`.
+1. **Wrong map cited.** t : 𝕋_L → 𝕋 is the change of coherator. It sends L-heads to CaTT terms, and t* turns CaTT models into L-models. The CaTT structure on a hom comes from *suspension*, (Θ, A) ↦ (ΣΘ, ΣA). That every suspended CaTT head is an L-head is `Gray/SingleHom` and `archive/conjectures/single-hom-conservativity.md`.
 2. **Hom-coherences must be defined as heads in the image of Σ.** "Context a suspension" is too wide. The unary composite coh_{D¹, x→y}[f] and the unitor coh_{D¹, 1_x∗f → f}[f] are over D¹ = ΣD⁰ and are not suspensions of CaTT heads: the first would come from "coh_{D⁰, ⋆}", and the type of the second uses an identity at the pole. Under the note's wording these cells are neither neutral nor CaTT operations of the hom.
 3. **The proviso is not needed.** Bijectivity with the single-hom heads fails, by the two examples, and freeness does not require it. It needs only that Σ is injective on heads, which is syntactic, and that its values are admitted, which is 1. Every other head is neutral, i.e. one more generator.
 

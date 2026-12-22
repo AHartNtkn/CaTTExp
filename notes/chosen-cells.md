@@ -1,12 +1,12 @@
 # Every cell that a rule chooses, and the triangle that relates it (ledger S83)
 
-*Thread "Check the strict inner interchange proof", 2026-12-22. By argument; nothing here is formalized. §3 has a second reading, whose fixes F1–F3 are applied (`reviews/r6-chosen-cells-second-reading-2026-12-22.md`).*
+*Thread "Check the strict inner interchange proof", 2026-12-22. By argument; nothing here is formalized. §3 has a second reading, whose fixes F1–F3 are applied (`archive/reviews/r6-chosen-cells-second-reading-2026-12-22.md`).*
 
 **This table is part of adding a rule.** A PR that adds or changes a rule of `spec/kernel-summary.md` adds or changes its row here. `python3 tools/check_chosen_cells.py` lists the rule names of the summary that this note does not mention. It checks names only, not the argument in a row.
 
 ## 1. What is being tested
 
-A rule may introduce cells that a user cannot replace by derived ones. If the rules also give a second cell with the same boundary, and no cell joins the two, then one of them can be twisted by an automorphism. That broke conservativity of the surface twice (`comparison-triangles.md`; `reviews/semistrict-surface-heads-r6-collapse-test-2026-12-22.md` §3).
+A rule may introduce cells that a user cannot replace by derived ones. If the rules also give a second cell with the same boundary, and no cell joins the two, then one of them can be twisted by an automorphism. That broke conservativity of the surface twice (`comparison-triangles.md`; `archive/reviews/semistrict-surface-heads-r6-collapse-test-2026-12-22.md` §3).
 
 The test for a rule has two questions:
 1. Is the whole package of data that the rule introduces determined up to contractible choice by the rule's inputs?
@@ -93,7 +93,7 @@ The last two are the ones that are easy to write by accident, since they read as
 
 | Rule | Cells it introduces | A second cell with the same boundary | Verdict |
 |---|---|---|---|
-| (SLOT-coh) | coherences for planar substitution | | (K) |
+| (SLOT-coh), all forms (bare, `inv` cells, rewriting and cylinder; `slot-coherence.md` §2.6; tensored form over Π ⊗ J, §2.7, whose (HR) cells are also identities semantically, `kernel-soundness.md` §41.1, joined to any other by (K)) | coherences for planar substitution; over a cylinder, the (HR) comparisons | another (SLOT-coh) head with the same boundary; **a slot-law cell built through BREP's rows (Lemma R) with the same boundary** | (K) against other heads. Against BREP-built cells: **open**. They are not joined by any given rule (`reviews/slot-coh-rewriting-collapse-test-2026-12-22.md` §3; owner "Settle chapter 8's multimap judgment") |
 | (A1), (C1′), (a′) | marks on canonical comparisons | | (P) |
 | Gap marks: (declared), (target), (source), (closure), (cells), (MIX-intro) | marks | | (P) |
 | Universal multimaps, rows, (GB-cut), (GB-dcut) | c with ε; d with its comparison | two goals over one b | (F). They are derived from BREP with the marks above. The shape-pair multimap is derived too, and must not also be given |
@@ -130,7 +130,7 @@ One cell with one triangle is enough. Write G for the generic model on the carri
 
 *The pair (u, w) is unique* (added after the second reading, F2). The kernel has no equations, so w is itself a chosen cell. Two choices w, w′ over one u differ by an automorphism α of the cell u[G]. Whiskering with π_G is an equivalence on cells of every dimension, by L. So α is joined to ζ[G] for an automorphism ζ : u ⇒ u over Γ, Δ, unique in the same sense. Then ζ joins (u, w) to (u, w′). The same argument one dimension up gives the uniqueness of the join.
 
-*It gives the rest.* For h : σ → τ, cone_h is joined to the composite of Φ(h)(u_σ⁻ˡ), Φ at the cell cone_h of the case X_i, and u_τ. So for Φ ≠ X_i the rule gives only u and w, and cone_h for a general h is **notation** for that composite. If the rule also gave a cell cone_h for each h, it would be a derived cell that is also given, since at a variable h it is not an instance of u. Their laws for composites follow from §3.1, and their compatibility with β from (F).
+*It gives the rest.* For h : σ → τ, cone_h is joined to the composite of Φ(h)(u_σ⁻ˡ), Φ at the cell cone_h of the case X_i, and u_τ. So for Φ ≠ X_i the rule gives only u and w, and cone_h for a general h is **notation** for that composite. Φ(h) acts here on a cone that factors through a leg, where the naturality of θ's arrows along h is derived (`reviews/lemma-cyl-check-2026-12-22.md` §6). If the rule also gave a cell cone_h for each h, it would be a derived cell that is also given, since at a variable h it is not an instance of u. Their laws for composites follow from §3.1, and their compatibility with β from (F).
 
 This also shows what BREP adds to limits and initial models: ∀Δ.Φ is the limit of Φ at G, and u is the comparison of its legs.
 

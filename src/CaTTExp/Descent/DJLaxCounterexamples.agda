@@ -595,7 +595,7 @@ module Part3 where
   pseudo-unique record { m = x } ()
 
 ------------------------------------------------------------------------
--- Part 4 (notes/reviews/dj-over-l-2026-12-16.md §3; ledger S58).  The
+-- Part 4 (notes/archive/reviews/dj-over-l-2026-12-16.md §3; ledger S58).  The
 -- uniqueness clause of DJ-uni_L as first stated (for maps that preserve
 -- cocartesian cells pointwise and along pseudo squares) fails: there
 -- are h₀, h₁ : 0 ↓ D² → E over D² agreeing at ι with NO vertical lax

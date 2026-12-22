@@ -1,5 +1,7 @@
 # Homotopy canonicity for free objects
 
+> **Read with its corrections:** [homotopy-canonicity-free-objects-corrections-2026-12-22.md](../../archive/conjectures/answered/homotopy-canonicity-free-objects-corrections-2026-12-22.md).
+
 ## Answer
 
 **Yes for 1–6, including finite marks, and yes for 1–3.** The finite-to-saturated comparison on global cells of each free pasting object is an $\omega$-weak equivalence. This is conservativity up to invertible cells. It gives neither a decision procedure for invertibility nor reflection of the judgment `inv`.

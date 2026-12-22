@@ -158,7 +158,7 @@ The form of (SLOT-coh) that mixes `inv` cells and directed cells is described in
 
 ## 7. (T-init) with `inv` operations of several inputs [argument, not yet checked by anyone else]
 
-**Withdrawn 2026-12-22.** The claim below is false for n ≥ 1 with two `inv` operations, one of them with several inputs. The second reading (`t-init-several-inputs-check-2026-12-22.md`) found the gap in Step 2, and `../t-init-inv-operations.md` has a counterexample and proofs of the cases that hold. The audit's verdict on (T-init) was therefore wrong: it is a fifth defect. Step 1 (sets) stands.
+**Withdrawn 2026-12-22.** The claim below is false for n ≥ 1 with two `inv` operations, one of them with several inputs. The second reading (`archive/reviews/t-init-several-inputs-check-2026-12-22.md`) found the gap in Step 2, and `../t-init-inv-operations.md` has a counterexample and proofs of the cases that hold. The audit's verdict on (T-init) was therefore wrong: it is a fifth defect. Step 1 (sets) stands.
 
 *Why it needs a proof.* The spec says that an `inv` mark is a reflective condition closed under n-types. That shows that n-truncated models are closed under what is needed, not that the initial model among all models is n-truncated. A stage of the localisation can leave the n-types: with X² ≃ X and X³ ≃ X over a parameter A, one stage contains A² ⊔_A A³ along the diagonals. For A = K(ℤ, 2) its fourth homology has rank 3 + 6 − 1 = 8, while a 2-type with the same second homology ℤ⁴ would have rank 10. So that stage is not 2-truncated.
 

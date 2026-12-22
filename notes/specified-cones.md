@@ -230,7 +230,7 @@ Inside the coherences of RC, the same three kinds occur, together with the base 
 
 **Machine-checked.** `ctrf 1` and `coctrf 1` on D², the loop with a 2-cell, and two parallel 2-cells (refl, in `ConesExamples`). The cocone case uses the O_odd duals: the dual of `xc(u, w)` is `xc(w′, u′)`, and the dual of asL is asR. Since B18, `ctrf 2` and `coctrf 2` on the same three shapes are well typed under the certified checker. This is checked by `refl` for the loop in `CaTTExp.ConesTr2Slow`, about 25 minutes per check and not imported by `Everything`, and for all six by the compiled run `tools/agda-run/ConesTr2Run.agda`, the same checker compiled by Agda's GHC backend. `ConesExamples` records by refl that the six are defined, and that `ctrf 1` over D³ is not (depth 2, C1). `ctrf 3` over D² is built but not checked. The top type sizes are 47, 841 and 31 263 expression nodes at k = 1, 2, 3, because every level re-pastes the previous chains through associators. So the explicit check stops at k = 2, and every k is covered by Theorem 4.4.
 
-**Dimension ≥ 3** needs Conjecture N at depth `dim Γ − 1`, for **nested whiskerings only** (composition constructors). This is a much narrower instance than general N. It is recorded under C1 (`conjectures/answered/naturality-arbitrary-depth-r6-2026-11-18.md`).
+**Dimension ≥ 3** needs Conjecture N at depth `dim Γ − 1`, for **nested whiskerings only** (composition constructors). This is a much narrower instance than general N. It is recorded under C1 (`archive/conjectures/answered/naturality-arbitrary-depth-r6-2026-11-18.md`).
 
 ### 4.4 "Horns are cones" (`limits-metatheory.md` §5.3): an orientation finding
 

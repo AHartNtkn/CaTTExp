@@ -45,7 +45,7 @@ Generated modules (`src/CaTTExp/Generated/`, entry point `All.agda`). They are n
 | `GridRC3` | 2 × 2 grid: 20 normal forms, 50 multiplications (8 block merges), exchange and its compatibility 4-term, raw law (12), Z₃, ζ, an interchange 4-cell, 61 frames (`rc3_grid.py`) | ~3 min |
 | `TwoDiscCylinderRC3` | D² ∗₀ D² cylinder 2-skeleton: 67 normal forms, 203 multiplications (4 through χ_M), χ_M, transfers, 64 frames; (36) on the full cylinder (`rc3_d2d2.py`) | ~10 min |
 | `ExchangeLaws` | block-form hexagon and square 4-coherences; `rc3_exch.py` also checks event posets and the square/hexagon homotopy basis on grids up to 3 × 3 (§7.11) | ~4 s |
-| `GrayIntervalDisc` | CT for I ⊗ Dⁿ, n ≤ 4, by the suspension construction of `notes/conjectures/answered/canonical-gray-terms-2026-11-19.md`: Fam(I ⊗ Dⁿ) is a well-formed context and all 536 cells of dimension ≤ n + 2 (identity towers included) have T(c) : T(∂⁻c) → T(∂⁺c) literally (`ct_suspension.py`; `neg` writes a control that swaps one boundary and is rejected) | ~15 min on first run (including the core library) |
+| `GrayIntervalDisc` | CT for I ⊗ Dⁿ, n ≤ 4, by the suspension construction of `notes/archive/conjectures/answered/canonical-gray-terms-2026-11-19.md`: Fam(I ⊗ Dⁿ) is a well-formed context and all 536 cells of dimension ≤ n + 2 (identity towers included) have T(c) : T(∂⁻c) → T(∂⁺c) literally (`ct_suspension.py`; `neg` writes a control that swaps one boundary and is rejected) | ~15 min on first run (including the core library) |
 | `GrayDiscDiscTransfer` | CT(D² ⊗ D²) by transfer from the Gray cube: the substitution σ realising Φ : I⊗I⊗I → (D²⊗D²)((0,0),(1,1)), with the two endpoint panels sent to the D² ∨₀ D² exchange coherence; Γ′ (25 variables) well formed and all 49 non-identity cube cells transferred (`ct_transfer_d2d2.py`; `neg` writes a rejected control) | ~2.5 min |
 | `RoundSixChecks` | cone r4 (2), (14); gray-contexts r6 (3), (6), (11), (24); naturality r6 (11), (14), (18), (20), routes of (19) (`rc3_r6.py`) | ~21 s |
 
@@ -58,11 +58,19 @@ cd tools && python3 -c "import rc3_square; rc3_square.emit_module()" && python3 
 cd ../src && LC_ALL=C.UTF-8 agda +RTS -M12G -RTS CaTTExp/Generated/All.agda
 ```
 
+`lax_gluing_two_tops.py` checks the chain-level claims of `notes/reviews/lax-cotensor-pushouts-gluing-check-2026-12-22.md` §1 (doubled last atom, projected comparison faces, loop-freeness of Dʳ ⊗ M) on 12 shapes. Run `python3 -I tools/lax_gluing_two_tops.py`.
+
+`planar_branching_resolution.py` checks the critical-branching resolution of `notes/conjectures/answered/planar-operad-squier-branchings-2026-12-22.md` on small planar rewriting systems (homology and π₁ below a tree, with negative controls). Run `python3 -I tools/planar_branching_resolution.py`.
+
+`cone_scalar_births.py` computes the cone values over a scalar α : 1_f → 1_f for `notes/reviews/looped-index-gluing-check-2026-12-22.md` §3. Run `python3 -I tools/cone_scalar_births.py`.
+
+`double_cone_top_cells.py` checks the top cells of a cone over a cone, and over a transfor shape Tr_n for n ≤ 3, for `notes/reviews/looped-index-gluing-k-mark-2026-12-22.md` §6. Run `python3 -I tools/double_cone_top_cells.py`.
+
 `tensor_atom_tableau.py` checks the tensor-atom tableau formula (4) of `notes/conjectures/answered/gray-tensor-of-contexts-rule-2026-11-18.md` for p, q ≤ 4 (Steiner sign convention). Run `python3 tools/tensor_atom_tableau.py`; it prints the number of mismatches (0).
 
 `fibration_pentagon_counterexample.py` re-checks the base-dimension-4 counterexample to the relative Gray-generator presentation (`notes/conjectures/answered/fibration-presentations-all-dimensions-2026-11-19.md`, Followup §1): it enumerates the 2-cells gt⁴ ⇒ t (18 paths, 8 cells modulo interchange), every contextual 3-generator instance (8 edges), and shows that no positive 3-cell starting at R lies over the short side of the pentagon. Run `python3 tools/fibration/fibration_pentagon_counterexample.py`.
 
-`partial_cylinder_steiner.py` re-checks `notes/conjectures/answered/relative-coherence-all-dimensions-2026-11-19.md`, Followup 3 §1: for every globular pasting diagram with at most N edges (default 5) and every up-closed Y, the partial-cylinder complex K_Y satisfies ∂∂ = 0, is strongly loop-free and unital, and its atoms ⟨Ix⟩ have the iterated boundaries (3)–(5). Run `python3 tools/partial_cylinder_steiner.py 6` (197 diagrams, 25,378 pairs, about 7 s).
+`partial_cylinder_steiner.py` re-checks `notes/archive/conjectures/answered/relative-coherence-all-dimensions-2026-11-19.md`, Followup 3 §1: for every globular pasting diagram with at most N edges (default 5) and every up-closed Y, the partial-cylinder complex K_Y satisfies ∂∂ = 0, is strongly loop-free and unital, and its atoms ⟨Ix⟩ have the iterated boundaries (3)–(5). Run `python3 tools/partial_cylinder_steiner.py 6` (197 diagrams, 25,378 pairs, about 7 s).
 
 `tier_complex_check.py` re-checks the combinatorial core of `notes/conjectures/answered/homotopy-polygraphs-2026-11-19.md`, Followup 2 §2: for random progressive one-colour string diagrams whose components all meet the boundary, every connected component of the complex of tier encodings (products of permutohedra) has the Z/2 homology of a point; two floating scalars give a circle. Run `python3 tools/homotopy_polygraphs/tier_complex_check.py <seed>` (about 2,000 boundary-connected diagrams per run, 0 failures).
 

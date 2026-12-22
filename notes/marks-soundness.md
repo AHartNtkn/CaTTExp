@@ -337,7 +337,7 @@ Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits
 
 ### 11.2 DESC at partial markings [(i) proved here relative to the oriented-straightening citations of DESC's soundness and the cell-match assumption; independently checked, fixes applied. (ii) settled, positive, same assumptions; adopted as (DESC-cc); not needed on C5⁺'s path]
 
-*Revised 2026-12-22. BREP-β in the gluing needs DESC's marks at a partial marking inside a binder body (`kernel-soundness.md` §36.1; `reviews/c5plus-brep-reduction-check-2026-12-22.md` item 1). An earlier prompt overclaimed an invertibility rule for descent over partially lax colimits. This section separates what holds from what does not follow.*
+*Revised 2026-12-22. BREP-β in the gluing needs DESC's marks at a partial marking inside a binder body (`kernel-soundness.md` §36.1; `archive/reviews/c5plus-brep-reduction-check-2026-12-22.md` item 1). An earlier prompt overclaimed an invertibility rule for descent over partially lax colimits. This section separates what holds from what does not follow.*
 
 **(i) The filler of an invertible θ is inv, at every μ.** Let θ be invertible, and cocartesian as DESC_{k+1} requires, and let v be its filler, with R_μ v ≅ θ. By case (b) of Proposition 11.1, v is invertible once R_μ : Fib(S) → Desc^μ(Γ; γ) is a monomorphism. R_μ is one, by the semantics on which DESC's soundness already rests (`kernel-soundness.md` §2.1 and §22.2; the verified lax-straightening answer, round 2, Q3; Gepner–Heine 2608.02592, Def. 3.3.6, Thms 1.8.1–1.8.2, Cor. 1.8.4):
 - **The equivalence.** Restriction to the pieces is an equivalence of (∞,ω)-categories Fib(S) ≃ Desc^μ_cc. Here Desc^μ_cc is the sub-(∞,ω)-category of descent data whose cells at every level are cocartesian: their components are cocartesian functors, and their comparison cells along the unmarked variables are invertible.
@@ -355,7 +355,7 @@ Case (b) needs neither θ⁻¹ nor any witness cell to be cocartesian. So the cl
 
 For the second, the transition cell of v^J at an arrow of J is a DESC lift, by pointwise DESC (`kernel-soundness.md` §18.3), of the transition cell of θ^J. That cell is in D by the induction hypothesis, so (i) applies to it. (ii) is not used. *Assumed earlier:* the translation of the DESC filler heads realises their transitions as such lifts. §11.3 shows that t^J can be defined so: v^J's transition lifts the conjugate ϑ_τ of θ^J's transition, given the base-change comparison β in D (sketch, checked with fixes).
 
-**(ii) Mates at a θ that is cocartesian but not invertible [settled 2026-12-22, positive, relative to the same citations and cell match; independently checked, `reviews/desc-partial-marking-check-2026-12-22.md` §3; adopted as (DESC-cc), spec §9.2].** Is v then cocartesian, meaning its naturality cells at ℓ^♮ are inv? Yes, with the filler interpreted as follows.
+**(ii) Mates at a θ that is cocartesian but not invertible [settled 2026-12-22, positive, relative to the same citations and cell match; independently checked, `archive/reviews/desc-partial-marking-check-2026-12-22.md` §3; adopted as (DESC-cc), spec §9.2].** Is v then cocartesian, meaning its naturality cells at ℓ^♮ are inv? Yes, with the filler interpreted as follows.
 - **The interpretation.** DESC_{k+1}'s side condition (at a partial μ) puts θ in Desc^μ_cc. Interpret the filler as v := E⁻¹(θ), with E : Fib(S) ≃ Desc^μ_cc the equivalence of (i). Then R_μ v ≅ θ, as the rule requires. The filler is a named head, so this choice is ours.
 - **The mates.** v is a cell of Fib(S), read componentwise. Its component on ℓ^♮ is typed into the marked cotensor (spec §9.2), so its 1-cell components there are pseudo squares and its naturality cells at ℓ^♮ are inv. The same holds at every level of the CF-hom tower, by the all-degree reading of spec §9.2. Equivalently: a map of cocartesian fibrations over S preserves cocartesian lifts.
 - **Scope.** At the full μ, DESC_{k+1} has no cocartesian side condition, and θ, v may be any maps over S. There the clause needs "θ cocartesian" as an extra premise, and without it the clause is false. v itself is not inv unless θ is (the reflection argument above).
@@ -418,7 +418,7 @@ The marked gluing presents the marked core in C (§38, Part I of the marked-glui
 - **(b′)** R is an equivalence followed by the inclusion of a sub-(∞,ω)-category that is replete and closed under the inverses and cancellation witnesses of its cells that are invertible in the ambient. Then R v invertible gives an inverse and witnesses, which lie in the sub-object, so v is invertible there, and the equivalence reflects it. This covers:
   - FULL: the sub-object is selected by replete readings, and is full above the object level;
   - SUB: invertibility profiles contain the invertible cells and their witnesses;
-  - DESC at every μ: Desc^μ_cc is closed under inverses (`reviews/desc-partial-marking-check-2026-12-22.md` §1), and so is the repaired Desc^μ at marked entries (spec §9.2).
+  - DESC at every μ: Desc^μ_cc is closed under inverses (`archive/reviews/desc-partial-marking-check-2026-12-22.md` §1), and so is the repaired Desc^μ at marked entries (spec §9.2).
 
   The old (b) used F1 to factor R v through a collapse. (b′) does not.
 - Case (a)'s coinduction step, a postfixed point of ORW's Φ, is not used in C.
@@ -437,7 +437,7 @@ The following do not depend on Lemma T in C:
 
 *Caveat (superseded by §12.4).* The proofs in §3 cite F1 and F2. §12.4 checks them clause by clause in C.
 
-### 12.4 The clauses of §3 in C, one by one [argument level, 2026-12-22, T1M; independently checked, holds, corrections applied: `reviews/marks-soundness-12-4-check-2026-12-22.md`]
+### 12.4 The clauses of §3 in C, one by one [argument level, 2026-12-22, T1M; independently checked, holds, corrections applied: `archive/reviews/marks-soundness-12-4-check-2026-12-22.md`]
 
 **What §3 uses, and its form in C.** C is Loubaton's inductive, univalent (∞,ω)-categories with Campion's Gray tensor. In C, `t inv` reads: ⟦t⟧ is an invertible cell, inductively.
 - **F1_C (invertible ⟹ factors through the collapse) [cited, confirmed: ORW §5 "Coinductive isomorphisms", an isomorphism of dimension n + 1 factors uniquely through ΣⁿD¹ → Σⁿ∗].** In C an n-cell is invertible iff it factors through σ_n = q_n : Dⁿ → Dⁿ⁻¹. This is univalence (completeness at every level) of Loubaton's model, for the walking *inductive* equivalence (ORW arXiv:2603.11005 §5 contrasts it with the coinductive ℰⁿ). What fails in C is only the step from a coinductive tower to invertibility (§12 (3)). §3 never takes that step: **every use of F1 in §3 is the direction "invertible ⟹ factors through q_k"**, which holds in C.

@@ -28,7 +28,7 @@ We use the Ara–Maltsiniotis / Steiner orientation throughout.
   This is the Leibniz formula read off on positive and negative parts. It is the form used in `internal-hom.md` §4.1.
 - **Strict ω-categories.** The Gray tensor ⊗ on strict ω-Cat is the unique monoidal structure that extends the tensor of strong Steiner complexes along ν and is cocontinuous in each variable. It is **biclosed and not symmetric**, with unit D⁰ **[paper]** (Ara–Maltsiniotis, *Joint et tranches pour les ∞-catégories strictes*, [1607.00668](https://arxiv.org/abs/1607.00668), Thm A.15, §A.16). It agrees with the tensor of Al-Agl–Steiner and Crans (Remark A.17 there).
 - **ν is compatible with ⊗.** ν(K) ⊗ ν(L) ≅ ν(K ⊗ L) for strong Steiner complexes K, L **[paper]** (AM §A.16). λ(S) is a strong Steiner complex for every pasting diagram S ∈ Θ **[paper]** (AM Prop. 4.13). Tensors of strongly loop-free unital bases are strongly loop-free **[paper]** (Steiner, Example 3.10).
-- **(∞,ω).** Campion's Gray tensor on Cat_n (n ∈ ℕ ∪ {ω}) is the unique monoidal biclosed structure for which the functor from Gray cubes is strong monoidal ([2311.00205](https://arxiv.org/abs/2311.00205), Thm A), and it agrees with the strict one on Gray tensors of pasting diagrams (see `conjectures/free-infinity-gray-of-pasting-diagrams.md`, "Literature status").
+- **(∞,ω).** Campion's Gray tensor on Cat_n (n ∈ ℕ ∪ {ω}) is the unique monoidal biclosed structure for which the functor from Gray cubes is strong monoidal ([2311.00205](https://arxiv.org/abs/2311.00205), Thm A), and it agrees with the strict one on Gray tensors of pasting diagrams (see `archive/conjectures/free-infinity-gray-of-pasting-diagrams.md`, "Literature status").
 
 ## 3. Lax and oplax transformations
 

@@ -138,4 +138,4 @@ and for each (Γ, s, t) ∈ R the (deliberately asymmetric) rule `Γ ⊢ s : A �
 | rec | its β-rules | the intro rule alone is sound; whether it is needed once invertibility of every derived cell is given by can-style rules is open (it is used for images under arbitrary constructions; see `invertibility-markings.md` §1.4) |
 | Walking equivalence Eⁿ | no | yes |
 | Marked generators (2606.30254) | no | yes; matches "marked declarations" in `limits-representables.md` §4.1 |
-| CaTT_su / CaTT_sua | yes (conversion) | no (standard 5); useful only as a semantic comparison point |
+| CaTT_su / CaTT_sua | yes (conversion) | not in the kernel (standard 5), where it is only a semantic comparison point; strictness in the surface is a separate question (Q0.3) |

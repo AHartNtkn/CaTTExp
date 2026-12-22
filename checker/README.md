@@ -25,6 +25,7 @@ cargo build --release
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
 ./target/release/kcheck --serve                          # goal queries on stdin: FILE:LINE -> the item's goals, then --END--
 ./cross-check.sh                                      # run the Agda cross-check (≈ 2.5 min)
+./cross-check-rocq.sh                                 # replay the coherence, mark and (DES) verdicts in Rocq (≈ 2 min)
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```
 
@@ -38,7 +39,7 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   supports' closures are the boundaries of the total cell). This is the side
   condition `sideG` of `Gray/SupportG ∅ ccV` (`Gray/CohCaseVarSound.agda`),
   not `graySideV`, whose support function reads nested cohs with the
-  full-support clause (review `notes/reviews/kernel-checker-2026-12-16.md`,
+  full-support clause (review `notes/archive/reviews/kernel-checker-2026-12-16.md`,
   K-R1). `src/gray.rs` follows `Gray/Support.agda` otherwise.
 - **Marks** (spec §3.2–3.3). Cell marks `inv`, `ps`; object marks
   `grpd k`, `trunc n`, `linv p` with their entailments. `trunc n` is

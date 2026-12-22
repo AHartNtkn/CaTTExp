@@ -643,6 +643,20 @@ module CylA (v : Nat → Tm) where
   noσ  = pre
   twoσ = pre ▸[ minv ∷ [] ] σTy ▸[ minv ∷ [] ] σTy
 
+  -- A filler on whiskered squares, k ∘ (s_g ; …) ⇛ k ∘ (… ; s_h), with
+  -- k : y₁ → z (entries 14, 15): it does not join s_g and s_h, so the
+  -- group stays two squares with no edge.
+  z k : Tm
+  z = v 14 ; k = v 15
+  σW : Ty
+  σW = arr (arr (arr ⋆ x₀ z) (cmp x₀ y₁ z ge k) (cmp x₀ y₁ z eh k))
+           (wh x₀ y₁ z ge eh (vc x₀ y₁ ge eg eh s_g (wh x₀ y₀ y₁ g₀ h₀ α₀ e_y)) k)
+           (wh x₀ y₁ z ge eh (vc x₀ y₁ ge he eh (wl x₀ x₁ y₁ eₓ g₁ h₁ α₁) s_h) k)
+  whσ : Ctx
+  whσ = pre ▸ ⋆ ▸ arr ⋆ y₁ z ▸[ minv ∷ [] ] σW
+  kH : Ty                         -- k ∘ g₁ ∘ eₓ ⇒ k ∘ e_y ∘ h₀, full here
+  kH = arr (arr ⋆ x₀ z) (cmp x₀ y₁ z ge k) (cmp x₀ y₁ z eh k)
+
 module AB = CylA (bvar 0)
 module AV = CylA var
 
@@ -673,5 +687,6 @@ cyl-cells :
   pside (AB.noσ ▸ AB.H₀₁) ∷                                -- no σ_α: two squares, one rule
   pside (AB.twoσ ▸ AB.H₀₁) ∷                               -- two parallel fillers
   pside (AB.revσ ▸ AB.H₀₁) ∷                               -- the filler reversed
-  [] ≡ true ∷ true ∷ true ∷ true ∷ false ∷ false ∷ true ∷ []
+  pside (AB.whσ ▸ AB.kH) ∷                                 -- a filler on whiskered squares
+  [] ≡ true ∷ true ∷ true ∷ true ∷ false ∷ false ∷ true ∷ false ∷ []
 cyl-cells = refl

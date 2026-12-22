@@ -18,7 +18,7 @@
 -- are not stated), its two decorations, that the identity I^♭ → I^♯
 -- preserves classes, and `noSection`. Not checked here:
 --   * that the decorated categories model the formers (argument level,
---     review notes/reviews/globe-density-response-2026-12-22.md);
+--     review notes/archive/reviews/globe-density-response-2026-12-22.md);
 --   * the reduction "a section of the image map Im_W(ev_W) → W gives a
 --     section of I^♭ → I^♯ over I^♯" (answer §5; it needs only that
 --     the image's evaluation lifts through I^♭, not formula (3)), and

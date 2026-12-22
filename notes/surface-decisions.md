@@ -1,6 +1,6 @@
 # Surface decisions Q2.2–Q9.4, settled by evidence
 
-*Thread "Finish the surface walkthrough", 2026-12-16. Settles every open surface question of `spec/` (Q2.2–Q9.4; Q2.1 was removed and Q6.1 was decided with Q0.2), under project standard 3: the evidence decides, and each decision says what it rests on. Inputs: the option texts in each chapter's "Open surface questions" section, the mockups in `surface-mockups.md`, and new measurements made with `checker/` (below). Earlier decisions are taken as fixed: diagrammatic order and `x ; F` (Q0.1), objects as terms (Q0.2), automatic coherence insertion (Q0.3), distinct names (Q1.1), top-dimensional arguments with names as user abbreviations (Q1.2), contexts in any order (Q1.3), files carry no meaning (§0.1), and trust by kernel re-checking (`trust-policy.md`, S62). Any decision here can be reopened by new evidence or by Anthony.*
+*Thread "Finish the surface walkthrough", 2026-12-16. Settles every open surface question of `spec/` (Q2.2–Q9.4; Q2.1 was removed and Q6.1 was decided with Q0.2), under project standard 3: the evidence decides, and each decision says what it rests on. Inputs: the option texts in each chapter's "Open surface questions" section, the mockups in `archive/surface-mockups.md`, and new measurements made with `checker/` (below). Earlier decisions are taken as fixed: diagrammatic order and `x ; F` (Q0.1), objects as terms (Q0.2), automatic coherence insertion (Q0.3), distinct names (Q1.1), top-dimensional arguments with names as user abbreviations (Q1.2), contexts in any order (Q1.3), files carry no meaning (§0.1), and trust by kernel re-checking (`trust-policy.md`, S62). Any decision here can be reopened by new evidence or by Anthony.*
 
 Each decision says what kind of evidence it rests on:
 
@@ -30,7 +30,7 @@ Also fixed: the parser accepted `grpd 0`, which spec §3.2 does not have (k ≥ 
 
 - From the ∂⁻-layering `hc(a, b)`, the other layering and a padded layering are reached by derivable cells with no marks (`10-surface`, the two "B:" checks).
 - Under C, getting from the composite to the ∂⁻-layering needs the interchanger's inverse. It is rejected unmarked and accepted only with `b^ps` (the two "C:" items).
-- Across the vignettes, no proof needs an inverse under B that it did not already need. Under C, `02-lax-naturality` fails at its first use of ⋆ unless a `ps` is added (`surface-mockups.md` §1).
+- Across the vignettes, no proof needs an inverse under B that it did not already need. Under C, `02-lax-naturality` fails at its first use of ⋆ unless a `ps` is added (`archive/surface-mockups.md` §1).
 - A writes the same term at about three times the length. B elaborates to A, so the explicit layering stays writable.
 
 ### Q2.3 How a failed side condition is reported: **B and C together, with definitions folded** (M)

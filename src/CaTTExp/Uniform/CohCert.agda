@@ -24,7 +24,7 @@
 --
 -- Not checked here: that the relation table of chapter 2 with its
 -- guards, over Δ ∪ M⁻, is an instance (its `step?` is the decidable
--- guard check of the uniform checker, notes/uniform-checker.md; the
+-- guard check of the uniform checker, notes/archive/uniform-checker.md; the
 -- localised words are the free object's words with formal inverse
 -- letters and the two cancellation steps per marked letter), and that
 -- the quotient is F(Δ, μ_γ) (unified-engine.md §2.1). The step from

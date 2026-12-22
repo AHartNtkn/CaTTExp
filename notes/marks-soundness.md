@@ -40,7 +40,7 @@ What stays open is in §8: the former rows (owned elsewhere), §10 for a general
 
 - **F1 (invertibility is the collapse) [cited, verified].** In the coinductively complete theory, the walking coinductive n-equivalence ℰⁿ is equivalent, under Dⁿ, to Dⁿ⁻¹ through the collapse q_n : Dⁿ → Dⁿ⁻¹ (ORW Lemma 5.23 with Def. 5.25; `conjectures/answered/lax-functor-invertibility-2026-12-14.md` eq. (5), its verification item 1). So restriction along q_n identifies Map(Dⁿ⁻¹, B) with the union of the components of Map(Dⁿ, B) consisting of the invertible n-cells, and an n-cell is invertible iff it factors through q_n. This **closes the [conj, G1 check] of `invertibility-markings.md` §2**: the "Eᵏ" there is ℰᵏ, and Eᵏ ≃ Dᵏ⁻¹ holds in the intended theory. It is also the "completeness of the Campion models" that spec §8.1 lists as a citation owed for (MIX-intro) and (GRPD-intro): in the complete theory a cell is invertible iff it extends along the collapse σ_k = q_k.
 - **F2 (closure of invertible cells) [standard, via F1].** Invertible cells of an (∞,ω)-category are closed under identities, composites along lower cells and whiskering, and any functor preserves them. Preservation is F1: an invertible cell factors through a collapse, and a functor composed with it still does. Closure under composites and whiskering: a composite of cells each factoring through a collapse is the image of a composite in a pasting of collapsed disks, whose top cell is degenerate (F3 applied to that pasting). An equivalence of (∞,ω)-categories reflects invertible cells because its inverse preserves them. The analogue for coinductive invertibility in weak ω-categories is Benjamin–Markakis (arXiv 2406.12127).
-- **F3 (Gray products of shapes are strict) [cited].** For strongly loop-free Steiner complexes, the Gray tensor in the inductive Cat_ω is computed strictly (Campion Cor. 3.5, Example 2.2). It transfers to the coinductive theory because coinductive completion is a strong monoidal reflector that fixes the strict Steiner shapes (Campion Thm 3.14, Cor. 3.15; `semantics-gaps.md` (S4), unit-condition r5). Campion's tensor is Gepner–Heine's (Campion's uniqueness theorem, `models-comparison-extensions.md` B.3 (G)). In particular D^{d₁} ⊗ … ⊗ D^{dₙ} is the strict Steiner product, of dimension Σdᵢ, with a unique top atom, and so is Dᵐ ⊗ P for any Steiner pasting shape P.
+- **F3 (Gray products of shapes are strict) [cited].** For strongly loop-free Steiner complexes, the Gray tensor in the inductive Cat_ω is computed strictly (Campion Cor. 3.5, Example 2.2, for flagged categories; the shapes are gaunt, so the strong monoidal Rezk completion of Cor. 3.15 fixes them). It transfers to the coinductive theory because coinductive completion is a strong monoidal reflector that fixes the strict Steiner shapes (Campion Thm 3.14, Cor. 3.15; `semantics-gaps.md` (S4), unit-condition r5). Campion's tensor is Gepner–Heine's (Campion's uniqueness theorem, `models-comparison-extensions.md` B.3 (G)). In particular D^{d₁} ⊗ … ⊗ D^{dₙ} is the strict Steiner product, of dimension Σdᵢ, with a unique top atom, and so is Dᵐ ⊗ P for any Steiner pasting shape P.
 - **F4 (atom criterion) [cited, verified].** For every (∞,ω)-category W and n ≥ 1, W ⊗ (Dⁿ → ℰⁿ) is the localisation of W ⊗ Dⁿ at the atoms {w ⊗ τ_n}, and dually in the other variable. Equivalently, an n-cell of Fun^lax(W, Z) is invertible iff its adjunct inverts every w ⊗ τ_n (`lax-functor-invertibility-2026-12-14.md`, Q1–Q3). Lemma L of `grpd-locality.md` §9.3′ (an invertible cell of a lax hom has invertible components, naturality cells included) is the "only if" half.
 
 ## 3. The cell clauses of L
@@ -435,4 +435,33 @@ The following do not depend on Lemma T in C:
 - Theorem 9.5 for user schemes. Their marks are towers by definition in any model, so they need no comparison with `inv`;
 - B4-g and B4-inv, which use (DES) towers over generators only, i.e. Lemma T ⇐.
 
-*Caveat.* The proofs in §3 cite F1 and F2 in places, for example Lemma 2.1's weak form, which uses F1 to factor an invertible e through q_k. In C that factorisation holds with the walking inductive equivalence in place of ℰᵏ. I have not re-derived each §3 proof in C. The claim above is only that none of them uses Lemma T. A clause-by-clause check of §3 in C is open (owner T1M).
+*Caveat (superseded by §12.4).* The proofs in §3 cite F1 and F2. §12.4 checks them clause by clause in C.
+
+### 12.4 The clauses of §3 in C, one by one [argument level, 2026-12-22, T1M; independently checked, holds, corrections applied: `reviews/marks-soundness-12-4-check-2026-12-22.md`]
+
+**What §3 uses, and its form in C.** C is Loubaton's inductive, univalent (∞,ω)-categories with Campion's Gray tensor. In C, `t inv` reads: ⟦t⟧ is an invertible cell, inductively.
+- **F1_C (invertible ⟹ factors through the collapse) [cited, confirmed: ORW §5 "Coinductive isomorphisms", an isomorphism of dimension n + 1 factors uniquely through ΣⁿD¹ → Σⁿ∗].** In C an n-cell is invertible iff it factors through σ_n = q_n : Dⁿ → Dⁿ⁻¹. This is univalence (completeness at every level) of Loubaton's model, for the walking *inductive* equivalence (ORW arXiv:2603.11005 §5 contrasts it with the coinductive ℰⁿ). What fails in C is only the step from a coinductive tower to invertibility (§12 (3)). §3 never takes that step: **every use of F1 in §3 is the direction "invertible ⟹ factors through q_k"**, which holds in C.
+- **F2_C (closure, preservation, reflection by equivalences).** This follows from F1_C by the same proof as F2. Composites of collapsed cells are images of pastings of collapsed disks, which are degenerate by F3_C.
+- **F3_C (Gray products of strict shapes are strict).** Campion's Cor. 3.5 is a statement about flagged (Rezk-incomplete) categories. The Rezk completion onto C is strong monoidal (Cor. 3.15, R = 0) and fixes strongly loop-free Steiner complexes, which are gaunt. So the statement holds in C.
+- **F4_C (the exponential ideal; not the atom criterion F4, which §3 does not use in C).** Cat_{k−1} is an exponential ideal for the Gray homs of C, on both sides. It is used for (OBJ-k), at a gap and also to pass from C ∈ Cat_{k−1} to every 𝒱(W, C). *Cited, confirmed*: Campion Cor. 3.15 with the constant multi-level ω on [k−1] and R = 0. An argument: W ⊗ σ_m is the localisation at the atoms w ⊗ τ_m (F4), each of dimension ≥ m ≥ k, and an object of Cat_{k−1} inverts them. Only the "only if" half, Lemma L, is unconditional.
+- **The model in C.** For the C-side model and its head fillers, §38 (marked gluing, Part I) stands in for §1.1's X. That gives (H1)–(H2), the contractible fibres of ε_Δ, and condition (a).
+
+**The clauses.**
+
+| Clause | Uses | In C |
+|---|---|---|
+| Lemma 2.1, weak form | F1 (inv ⟹ factors through q_k), F3, F2 | **holds** with F1_C and F3_C |
+| (INV-fac) | Lemma 2.1, F2 | holds |
+| (INV-obj) | F2 at hom-dimension 0 | holds: a composite of equivalence 1-cells is one |
+| (INV⇒PS) | Lemma 2.1 | holds. `ps` reading (A) is read with C's invertibility |
+| (PS-fac) | reading (A), Lemma 2.1, F2 | holds |
+| (OP-inv) | γ a functor; Steiner decomposition of T; F2 | holds. The decomposition is strict (F3_C) |
+| (OP-ps) | F3, Lemma 2.1, (PS-fac), F2 | holds |
+| (COH-inv) | the contractible fibre of ε_Δ, F2 | holds, given §38's model (the fibre is contractible in the model, independently of completeness) |
+| (OBJ-k), no gap | the Cat_{k−1} reading | holds with F4_C, which gives the reading at every W. The datum reading: §4.3, whose proofs use (SUB) and F2 only |
+| (OBJ-k), at a gap | the exponential ideal | holds with F4_C (cited, confirmed) |
+| (OBJ-seg) | (OBJ-k), Lemma 2.1 | holds, as (OBJ-k) does |
+| (mark), (CST), (HEAD), (opq-mark) | condition (a) of C′ | hold, given §38's fillers |
+| (DES), (DES-inv) | inverse data from F1 and F2 | **hold**. F1_C factors ⟦t⟧ through q_n, which gives an inverse and invertible witnesses. The inverse of an invertible cell is invertible |
+
+**Result.** Every clause of §3 is sound in C, at argument level, relative to §38's construction of the C-side model. None of them uses Lemma T ⇒. The citations F1_C and F4_C are confirmed in the sources. So §12's caveat is discharged, and the `ps` row of C5⁺ (`reviews/kernel-soundness-39-1-39-4-check-2026-12-22.md` §4) may use §3 in C.

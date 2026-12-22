@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- The top-cut squares in every degree in the Gray reading (S50 (b);
--- notes/uniform-checker.md §1.10).
+-- notes/archive/uniform-checker.md §1.10).
 --
 -- FreeGray checks the squares squareOp m only for m = 2..6, by
 -- computation (FreeGray.ops5-ok). Here, for every m = n + 3:

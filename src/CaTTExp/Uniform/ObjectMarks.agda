@@ -4,7 +4,7 @@
 --
 -- Before S36 an object mark (`grpd_k`, `iord`, `ord`, `split`; the two
 -- marks `lsplit`, `rsplit` were replaced by the one mark `split` on
--- 2026-12-14, notes/split-marks-review.md §7) could only be sent by a
+-- 2026-12-14, notes/archive/split-marks-review.md §7) could only be sent by a
 -- substitution to an object *variable* with the same mark, and constants carried none. Lemmas
 -- over `C : ⋆ ord` therefore did not apply to ℕ, ℤ, limits, ⟦Γ⟧ or
 -- ‖A‖_n. This module merges the h-levels of chapter 9 (`trunc n`, the
@@ -254,7 +254,9 @@ data Ob : Set where
                     -- μΔ: the marks of X in Δ, the parameters, and whether
                     -- Δ has T-init's shape (no cell variables except inv marks
                     -- on operations given by bi-invertibility data; sources from
-                    -- coproducts, finite products and parameters)
+                    -- coproducts, finite products and parameters; above
+                    -- sets, at most one inv operation or only inv
+                    -- operations X -> X, notes/t-init-inv-operations.md)
 
 -- The largest h-level n ≥ 0 whose `trunc n` entails m (t = n + 2), used by
 -- T-init and T-coprod, which conclude `trunc n` only for n ≥ 0.
@@ -666,7 +668,7 @@ record Base : Set₁ where
     inner-id   : ∀ C → (∀ j → T (3 ≤? j) → IdAt C j)  → InnId C
     inner-inv  : ∀ C → (∀ j → T (3 ≤? j) → InvAt C j) → InnInv C
     innId⇒inv  : ∀ C → InnId C → InnInv C
-    -- Spl C reads `split` as ParObsSplit(C) (object-marks.md §10): every
+    -- Spl C reads `split` as ParObsSplit(C) (archive/object-marks.md §10): every
     -- pair of Split sides observed by a finite word of postwhiskerings and
     -- cut-0 principals, landing at C, is equal whenever the two observed
     -- values are parallel. innId⇒spl is `ord` ⇒ ParObsSplit (verified).

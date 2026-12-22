@@ -1,14 +1,14 @@
 ------------------------------------------------------------------------
 -- Selections of Split schemas, as metatheory (ledger S55, S63; spec §2.3;
 -- notes/no-go-reexamined.md §3, independent check §4.4;
--- notes/split-kernel-form.md).
+-- notes/archive/split-kernel-form.md).
 --
 -- Since 2026-12-16 (S63) the kernel has the single mark `split`
 -- (= split_top); the selections F are not kernel marks.  This module is
 -- the metatheory of the selection family: the lattice, the mirror, and
 -- the monotonicity of the mark rules in the selection (invF-mono), which
 -- is the step behind the conservativity of the parametric extension
--- (notes/split-kernel-form.md §3.3).
+-- (notes/archive/split-kernel-form.md §3.3).
 --
 -- A selection F is a decidable set of Split schemas, each schema a
 -- triple (side, inner cut k ≥ 1, degree d) with all its substitution

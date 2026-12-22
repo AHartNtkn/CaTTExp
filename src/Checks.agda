@@ -14,6 +14,7 @@ import CaTTExp.Binder.BrepInitCohComposite
 import CaTTExp.Fibration.PentagonCounterexample
 -- The evidence layer on the kernel's judgment (ledger S72), cited by spec §3.7.
 import CaTTExp.Gray.MarksGSatExamples
+import CaTTExp.Gray.MarksGDesEvExamples
 -- FULL under MarksBG (about 2 min) and ε/η on cells with the inverse
 -- laws (about 20 min) (ledger S64 (c⁗)).
 import CaTTExp.Binder.FullBGExamples

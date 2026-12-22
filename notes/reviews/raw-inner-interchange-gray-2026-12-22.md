@@ -1,6 +1,6 @@
 # Independent check: raw-parallel inner interchange over two-tier L
 
-*Thread "Check the strict inner interchange proof" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbMFuk4urVUc8BpvVVM7aRoV`), ledger S65. Subject: `raw-inner-interchange-gray.md` §§2–3.4 as of PR 1207, and item 9 of `conjectures/outbox/semistrict-surface-gray-kernel-r2.md`. Cited: R2.n and R3.n are Response n of `conjectures/answered/semistrict-surface-conservativity-r2-2026-11-25.md` and `-r3-2026-11-27.md`; AU is the A,U part of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`.*
+*Thread "Check the strict inner interchange proof" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbMFuk4urVUc8BpvVVM7aRoV`), ledger S65. Subject: `raw-inner-interchange-gray.md` §§2–3.4 as of PR 1207, and item 9 of `conjectures/answered/semistrict-surface-gray-kernel-r2-2026-12-22.md`. Cited: R2.n and R3.n are Response n of `conjectures/answered/semistrict-surface-conservativity-r2-2026-11-25.md` and `-r3-2026-11-27.md`; AU is the A,U part of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`.*
 
 "Argument level" means each step was re-derived or followed on paper. "Construction level" means a construction was read or written with its compatibilities listed, but not every one was written out. Nothing here is formalized.
 

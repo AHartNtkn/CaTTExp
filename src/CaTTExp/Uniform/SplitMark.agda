@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- One split mark: `(C : ⋆)^split` (2026-12-14; ledger S48(a);
--- notes/split-marks-review.md §7; spec §2.3, §3.6).
+-- notes/archive/split-marks-review.md §7; spec §2.3, §3.6).
 --
 -- The two marks `lsplit`, `rsplit` were removed (S48). The verified
 -- answer inner-split-family (2026-12-14) shows that V + Split, Split
@@ -26,7 +26,7 @@
 --                                    ehS-noinv)
 -- Not mechanized: the decision procedure of the side condition in
 -- V + Split(Δ) (the researcher answer §7–8, with the landing filter of
--- design-decisions.md §1.9; on paper); that the laws of SplitMarks'
+-- archive/design-decisions.md §1.9; on paper); that the laws of SplitMarks'
 -- Degree4 are the degree-4 part of Split (by inspection).
 ------------------------------------------------------------------------
 module CaTTExp.Uniform.SplitMark where

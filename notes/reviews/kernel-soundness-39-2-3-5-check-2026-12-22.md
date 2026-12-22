@@ -73,3 +73,18 @@ In each, the checks go through:
 ## 4. Owners
 
 F1–F6 are text fixes. The owner is "Prove the whole kernel sound" (§39). No new open item.
+
+## Addendum: the new F2 and F3 paragraphs in §39.2 (2026-12-22)
+
+**F2 (⋆^{≤n} over B): the test is incomplete.** "Right orthogonal to ∂Dᵐ → Dᵐ for m > n + 1" characterises relative n-truncation for ∞-groupoids, but not in (∞,ω).
+- Counterexample: over B = ⊤, the walking arrow D¹ passes the test for n = 0. Two parallel 1-cells are joined by a unique 2-cell, and everything above is unique. But D¹ is not `trunc 0`, since its arrow is not invertible.
+- The kernel's `⋆^{≤n}` is `grpd_{max(n+1,1)}` together with fill, and the relative test must include both: U_r → G(M_r) ×_{G(B_r)} S_{B_r} is k-conservative for k = max(n+1, 1), and right orthogonal to ∂Dᵐ → Dᵐ for m ≥ n + 2.
+- Both classes are orthogonality classes in the arrow category. So their intersection is replete, contains identities, and is closed under slice limits and base change. With this fix, the rest of F2 stands.
+- At n = −2 the boundary condition includes ∅ → D⁰ and gives an equivalence, because globes are dense in inductive Cat_ω.
+
+**F3 (`grpd_k` on a unary OP): correct, with one wording fix.**
+- Replace "right orthogonal to the k-level boundary-to-disk inclusions on invertibles" with "right orthogonal to σ_m : Dᵐ → D^{m−1} for every m ≥ k". This is the class the relative-groupoid-datum analysis uses.
+- In the ∞-setting it is exactly "u is `inv` as soon as u ▹ p is". A cell that is invertible downstairs is equivalent to an identity in the arrow object.
+- The glued map is k-conservative iff the syntactic p is and the comparison S′ → G(SM) ×_{G(TM)} T′(U) is. Invertibility in the glued pullbacks is detected jointly (A §1). So the stated test is the right one.
+
+**Condition (d).** Both F2 and F3 take (d) from §39.4's `trunc` and `grpd_k` rows. Those rows are still open, owned by "Derive groupoid marks from the core". F2 and F3 inherit that dependence, so they are covered only once (d) is settled.

@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- Finite universes from a positive conserved weight (ledger S3a,
--- obligation (b) of notes/uniform-checker.md §1.7).
+-- obligation (b) of notes/archive/uniform-checker.md §1.7).
 --
 -- r10 Response 3 and (K65) make each layer finite the same way: words
 -- are lists of letters from a finite alphabet, every letter has

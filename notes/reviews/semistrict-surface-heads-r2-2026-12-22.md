@@ -1,6 +1,6 @@
 # Independent check: the square of closed bodies (heads, round 2)
 
-*Thread "Check the strict inner interchange proof" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbMFuk4urVUc8BpvVVM7aRoV`), ledger S66(c). Subject: `conjectures/outbox/semistrict-surface-heads-r2-analysis.md` and its `-check.py`, as of b6fff853, against the prompt `conjectures/outbox/semistrict-surface-heads-r2.md`. "Argument level" means each step was re-derived on paper. Nothing here is formalized.*
+*Thread "Check the strict inner interchange proof" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbMFuk4urVUc8BpvVVM7aRoV`), ledger S66(c). Subject: `conjectures/answered/semistrict-surface-heads-r2-2026-12-22.md` and its `-check.py`, as of b6fff853, against the prompt `conjectures/answered/semistrict-surface-heads-r2-2026-12-22.md`. "Argument level" means each step was re-derived on paper. Nothing here is formalized.*
 
 ## 1. Verdict
 

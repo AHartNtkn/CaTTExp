@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- Dualities and the uniform lax core V + S (ledger D8, uniform part).
 --
--- Companion to notes/closed-structure.md, Part D, §D.4.  GrayDuality
+-- Companion to notes/archive/closed-structure.md, §D.4.  GrayDuality
 -- treats two-tier L, where interchange is directed only along 0-cells.
 -- In the uniform core (spec chapter 2, §2.3) interchange is directed at
 -- every level.  At level n the Gray-type configuration is two

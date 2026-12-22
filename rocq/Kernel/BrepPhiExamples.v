@@ -246,3 +246,23 @@ Definition DΔ := instantiate PΔ 1 (subs [var 0]) AXa.
 Definition Δβ j := beta_ PΔ AXa arrowΘ (subs [var 0; var 1; var 2]) 1 (subs [var 0]) (var 1) cΔ j.
 Example delta_beta_typed : (typed DΔ (Δβ 0), typed DΔ (Δβ 1), typed DΔ (Δβ 2)) = (true, true, true).
 Proof. vm_compute. reflexivity. Qed.
+
+(* Λ on cells at a general Φ: a cell of cones α : f ; π ⇛ g ; π gives
+   Λα : f ⇒ g. At the product, with f = g = ⟨f, g⟩ and α the identities. *)
+Definition lamc_ P E Θ θ q v W f g a :=
+  former (n_phi (mk_phi g_lam_cell (len P) q 0))
+    (d_ctx P [] (d_ctx E [] (d_ctx Θ [] (d_sub θ (d_sub v (d_tm W (d_tm f (d_tm g (d_sub a d_nil)))))))))
+    (id_sub_n name (len P)).
+Definition sndl := leg_ AB two (subs [var 0; var 1]) 2 1 (model PW 2 (subs [var 0; var 1]) AB).
+Definition idcell (X Y u : Tm name) := coh (ctx [star; star; obs 0 1]) (arr (obs 0 1) (var 2) (var 2)) (subs [X; Y; u]).
+Definition pfst := wh 0 0 (arr star (var 2) prodU) pairing (arr star prodU (var 0)) fstl.
+Definition psnd := wh 0 0 (arr star (var 2) prodU) pairing (arr star prodU (var 1)) sndl.
+Definition ids := subs [idcell (var 2) (var 0) pfst; idcell (var 2) (var 1) psnd].
+Definition lamid := lamc_ PW AB two (subs [var 0; var 1]) 2 (subs [var 0; var 1]) (var 2) pairing pairing ids.
+Example lam_cell_typed : checks [] PW lamid (arr (arr star (var 2) prodU) pairing pairing) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* control: the components in the wrong order are not a cell of cones *)
+Definition lamswap := lamc_ PW AB two (subs [var 0; var 1]) 2 (subs [var 0; var 1]) (var 2) pairing pairing
+  (subs [idcell (var 2) (var 1) psnd; idcell (var 2) (var 0) pfst]).
+Example lam_cell_swapped : typed PW lamswap = false.
+Proof. vm_compute. reflexivity. Qed.

@@ -27,8 +27,9 @@ Import ListNotations.
    none, so a ∀ whose Θ has marks has no legs. Every rule is a
    Brep.plain_rule, whose last premise is that the result is well formed.
 
-   β (BREP-β) is here for Θ of dimension at most 1, as the cylinder of the
-   cone context (below). Not here yet: β for higher Θ, Λ on cells, Φ(h), the
+   β (BREP-β) and Λ on cells are here for Θ of dimension at most 1, as
+   cylinders of the cone context (below). Not here yet: both for higher Θ,
+   Λ on cells' comparison Λα ▹ π ⇛ α (a cylinder of a cylinder), Φ(h), the
    cells u and w. ⊤ = ∀ at E = Θ = [] is `top_tm` below, with `to_top_tm`. *)
 
 Inductive phi_kind := g_all | g_leg | g_lam | g_lam_cell | g_beta.
@@ -170,9 +171,9 @@ Definition t_legty (t : nat) : Ty K :=
     (sub_of_list (map (fun t' => var (n + 3 + t')) (seq 0 n)) (sub_extend (id_sub_n K n) (var (n + 1)))).
 
 (* component t of π ∘ L: L ∗₀ π_t at an object, (L ∗₀ π_t) ∗₁ assoc at an arrow *)
-Definition t_minus (t : nat) : Tm K :=
+Definition t_minus_at (l t : nat) : Tm K :=
   let TL := arr star (var n) (var (n + 1)) in
-  let L := var (n + 2) in
+  let L := var l in
   let leg t' := var (n + 3 + t') in
   match lookup Θ t with
   | Some (arr star (var x) (var y)) =>
@@ -182,31 +183,42 @@ Definition t_minus (t : nat) : Tm K :=
   | _ => whisker 0 0 TL L (t_legty t) (leg t)
   end.
 
+Definition t_minus := t_minus_at (n + 2).
+
 (* the arguments of the cylinder: θ', W, then per component its minus end,
    its plus end and its cell *)
-Definition t_cyl_sub : Sub K :=
+Definition t_cyl_sub_with (plus : nat -> Tm K) : Sub K :=
   subs_of (map var (seq 0 (S n)) ++
-    flat_map (fun t => [t_minus t; var (2 * n + 3 + t); var (3 * n + 3 + t)]) (seq 0 n)).
+    flat_map (fun t => [t_minus t; plus t; var (3 * n + 3 + t)]) (seq 0 n)).
 
-(* the type of the cell of component t *)
-Definition t_cell (t : nat) : Ty K := subst_ty (cyl_entry fs Θ (n + 3 + 3 * t)) t_cyl_sub.
+(* the type of the cell of component t: for β the plus end is the given cone
+   (levels 2n+3+t); for Λ on cells it is π ∘ L′, with L′ at level 4n+3 *)
+Definition t_cell_with plus (t : nat) : Ty K := subst_ty (cyl_entry fs Θ (n + 3 + 3 * t)) (t_cyl_sub_with plus).
+Definition t_cell := t_cell_with (fun t => var (2 * n + 3 + t)).
+Definition t_cell2 := t_cell_with (t_minus_at (4 * n + 3)).
 
 Definition t_pure : bool := forallb (fun t => pure_ty (t_cell t)) (seq 0 n).
+Definition t_pure2 : bool := forallb (fun t => pure_ty (t_cell2 t)) (seq 0 n).
 End Template.
 
 (* The actual arguments: θs, W, U, L, the legs, the cone, the cells. *)
 Definition beta_args (θs : list (Tm K)) (W U L : Tm K) (legs cs ups : list (Tm K)) : Sub K :=
   subs_of (θs ++ [W; U; L] ++ legs ++ cs ++ ups).
 
-(* D followed by the cells, the ends fixed *)
-Fixpoint beta_ext_from fs Θ (args : list (Tm K) -> Sub K) (D : Ctx K) (t fuel : nat) : Ctx K :=
+(* D followed by the n cells, the ends fixed *)
+Fixpoint beta_ext_from (cell : nat -> Ty K) n (args : list (Tm K) -> Sub K) (D : Ctx K) (t fuel : nat) : Ctx K :=
   match fuel with
   | 0 => D
   | S fuel' =>
-      let ups := map (fun t' => var (len D - t + t')) (seq 0 (len Θ)) in
-      beta_ext_from fs Θ args (extend D (subst_ty (t_cell fs Θ t) (args ups))) (S t) fuel'
+      let ups := map (fun t' => var (len D - t + t')) (seq 0 n) in
+      beta_ext_from cell n args (extend D (subst_ty (cell t) (args ups))) (S t) fuel'
   end.
-Definition beta_ext fs Θ args D := beta_ext_from fs Θ args D 0 (len Θ).
+Definition beta_ext fs Θ args D := beta_ext_from (t_cell fs Θ) (len Θ) args D 0 (len Θ).
+Definition cell_ext fs Θ args D := beta_ext_from (t_cell2 fs Θ) (len Θ) args D 0 (len Θ).
+
+(* Λ on cells: θs, W, U, f, the legs, n unused slots, the cells, g *)
+Definition lam_cell_args (θs : list (Tm K)) (W U f g : Tm K) (legs ups : list (Tm K)) : Sub K :=
+  subs_of (θs ++ [W; U; f] ++ legs ++ repeat W (length legs) ++ ups ++ [g]).
 
 Definition all_phi E ms Θ θ fsd q (s : Sub K) : Tm K :=
   former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) s.
@@ -252,6 +264,26 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
                     [has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;
                      has_ctx F ds; has_sub D ds (sub_of_list (sub_terms c) (id_sub_n K (len D))) F []]
                     no_verdict false)
+          else None
+      | None => None
+      end
+  | g_lam_cell, d_ctx P ns (d_ctx E ms (d_ctx Θ _ (d_sub θ (d_sub v (d_tm W (d_tm f (d_tm g (d_sub a fsd)))))))) =>
+      match read_fillers fsd with
+      | Some fs =>
+          let n := len Θ in
+          let D := instantiate P q v E in
+          let ds := ns ++ shift_marks p q ms in
+          let md := model P q v E in
+          let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) v in
+          let legs := map (fun t => leg_phi E ms Θ θ fsd q t md) (seq 0 n) in
+          let args := lam_cell_args (sub_terms (compose K θ md)) W U f g legs in
+          if phi_decl q E ms Θ θ fs && low_dim Θ && t_pure2 fs Θ && Nat.eqb p (len P)
+             && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K a) n then
+            Some (plain_rule p P ns (arr (arr star W U) f g)
+                    [has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;
+                     has_item P ns 1 (arr star W U) [] false; has_item P ns 2 (arr star W U) [] false;
+                     has_sub D ds (sub_of_list (sub_terms a) (id_sub_n K (len D))) (cell_ext fs Θ args D) []]
+                    no_verdict true)
           else None
       | None => None
       end

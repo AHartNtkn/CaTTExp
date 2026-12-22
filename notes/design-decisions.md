@@ -18,9 +18,16 @@
 
 **Why.** Every counterexample used a rigid head, and unfolding plus (S-∀-nat) removes all of them (check, §3 table). The user sees strictness everywhere, opaque arguments included, which is the point of the surface. A client is accepted for every body, and only its elaborated term depends on the body.
 
+**Metatheory and checker are separate.** Faithfulness *modulo unfolding* is a statement about the metatheory. Opaque definitions add no power (kernel_conservative in `rocq/Kernel/Names.v`; `opaque-definitions.md` §4.3 for the rules not ported), so proofs and requests are stated for the kernel without them and cite unfolding once. The **checker** never unfolds:
+- **Derived action exports.** When o is admitted with body b over Δ, its action along a change of arguments is the Gray-tensor transform b ⊗ P of the body over Δ ⊗ P, for a pasting shape P (Dᵏ for a k-cylinder, unions of disks for composites). It is computed from b, checked once, and exported as a further opaque definition o ⊗ P, whose interface (Δ ⊗ P, B_o ⊗ P) is computed from o's interface alone.
+- **On demand and cached.** A client that converts inside an opaque argument uses o ⊗ P by name, at the shapes that its conversions need, which are finitely many for one client. No finite set suffices for all clients, because there is one export per shape, and the higher coherence of the action is again an export at a larger shape. But each export is made on demand and cached per definition and shape.
+- **Each export has a checked body,** so the unfolding theorem covers it, and it adds no power.
+- **Clients are checked against interfaces only,** so the kernel checks a client once, by name, and a change of body re-checks only the exports.
+- **Restriction maps between shapes.** For a face map f : P → P′, (o ⊗ P′)[Δ ⊗ f] and o ⊗ P have bodies that agree when the transform is functorial on face maps. Their join is then an export with an identity body. Otherwise it is a comparison export, built like (B′).
+- **What forces unfolding:** a body whose transform b ⊗ P does not exist. Those are bodies with gap marks or the bare object atom, which do not move (condition C2, so excluded from M_o and from bodies that clients convert through), and bodies containing a former whose action along evidence changes is not yet established ((E-act)). Nothing else does.
+
 **What it costs.**
-- Kernel-level opacity is lost: the kernel checks a client against the unfolded bodies. Surface-level opacity (§16's refactoring guarantee) is kept.
-- One new kernel rule, (S-∀-nat).
+- One new kernel rule, (S-∀-nat), and the export mechanism in the checker, which adds no rule, only opaque definitions with checked bodies.
 - The new proof obligation (E-act): the formers' actions along changes of evidence.
 
 **What would overturn this:** a counterexample with no opaque definition and no neutral instance, or a failure of (S-∀-nat)'s soundness.

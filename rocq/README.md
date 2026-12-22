@@ -1,6 +1,8 @@
 # CaTTExp in Rocq
 
-The port follows [the port scope](../notes/port-scope.md). The project pins
+The plan and status of the formalization are in [port-scope.md](../notes/port-scope.md). `Design/` holds the
+prototype of the kernel with formers ([rocq-kernel-design.md](../notes/rocq-kernel-design.md)); it only computes,
+and nothing may depend on it. The project pins
 Rocq 9.3.1 and its standard library 9.2.0 in `cattexp.opam`:
 
 ```sh
@@ -9,6 +11,9 @@ opam install --deps-only .
 rocq makefile -f _RocqProject -o Makefile.rocq
 make -f Makefile.rocq
 ```
+
+In a container without Rocq, `sh rocq/setup.sh` installs it, and `. rocq/env.sh`
+puts it on `PATH`.
 
 `TypingWith.v` defines syntax-directed judgments relative to a signature and
 a Boolean coherence side condition. `CheckWith.v` proves soundness and
@@ -28,6 +33,10 @@ equality and complete constant-validity decisions. These are theorem premises.
 
 ## Parity export
 
+`checker/cross-check-rocq.sh` runs everything in this section on the current
+vignettes: it exports the claims, translates them and checks them in Rocq. The
+single steps follow.
+
 Produce `checker/agda/KcheckCross.agda` with the `kcheck --agda` command in
 `checker/cross-check.sh`. From the repository root, translate the exported
 claims and check them in Rocq:
@@ -37,16 +46,12 @@ python3 rocq/cross_check.py checker/agda/KcheckCross.agda > rocq/KcheckCross.v
 (cd rocq && rocq compile -Q . CaTTExp KcheckCross.v)
 ```
 
-The verification run checked 834 side conditions, 834 typing verdicts, and
-554 cell mark verdicts. Both Agda and Rocq accepted the pure export,
-which includes 815 accepted and 19 rejected heads. The direct and symbolic
-implementations both agree with that export. Their compiled OCaml versions
-also agreed with all 2,222 comparisons.
+The run of 2026-12-22 checked 1,303 side conditions, 1,303 typing verdicts and
+996 cell mark verdicts.
 
 `cross_des.py` reads the integrated `KernelCross.agda` export and replays
-claims whose complete dependencies are in CaTT and DES. Rocq and the
-compiled OCaml checker both agreed on 64 accepted terms, 614
-invertibility verdicts, and 17 rejections.
+claims whose complete dependencies are in CaTT and DES. The same run agreed on
+82 accepted terms, 1,080 invertibility verdicts and 20 rejections.
 
 ```sh
 python3 rocq/cross_des.py checker/agda/KernelCross.agda > rocq/DesCross.v
@@ -158,33 +163,69 @@ checker. Factored supports avoid materializing products of tuple sets.
 Use `cross_check.py --symbolic` to evaluate this checker on the parity
 export. The direct implementation ran faster on that export.
 
-`Syntax.v` has a named operation constructor with a closed arity, its
-annotations, a result type, and a substitution. `CoreOperations.v` checks
-coherences, DES and sealed heads in one marked typing judgment. The
-substitution judgment checks the required marks on the arguments.
-`CoreOperationBase.v` identifies the empty-signature, unmarked case with
-the original core. `CoreOperationMarks.v` and `CoreOperationSubstitution.v`
-prove weakening, substitution, and preservation of marks under typed
-substitution.
+### The kernel with formers
 
-`KernelOperations.v` supplies the DES and sealed interfaces. Registration
-checks the body with the earlier signatures and checks its expanded body
-over the unfolded interface. It records the Gray support view at admission.
-Applications use the closed interface.
-`KernelOperationExamples.v` checks and unfolds a nested seal whose body
-inverts the application of another seal. Rocq verifies the unfolded type
-and the same mark verdict. `KernelConservative.v` proves whole-derivation
-conservativity given the substitution, mark and registered-operation
-interpretation laws. `KernelShapeUnfold.v` proves that the shapes verified
-at registration preserve the Gray side condition under unfolding.
+Every former is a closed head `former k I σ`: a name, a closed index, and a
+substitution for its arity. `Kernel/` has one typing judgment and one checker
+for all of them. A former is a value of `rule_of k I`, a record with its
+premises, arity, required marks, result type and declared marks (`Rules.v`).
 
-`DesInterfaces.v` verifies the result types of all four DES operations
-over marked disk arities using the all-dimensional identity and composition
-proofs. The integrated parity replay uses the unified checker for the
-stable fragment.
+| File | Content |
+|---|---|
+| `Rules.v` | the record, scoping, and what a coherence may mention |
+| `Worlds.v` | the instance at which marks are read, moving between instances, and the record of a kernel: rules, hook and evidence |
+| `Marks.v` | the mark judgment, read in a world, and its growth with the world and the kernel |
+| `Typing.v` | the judgment `ok_tm`, and the checker with soundness, completeness and refutation |
+| `Substitution.v` | derivations in a larger kernel or a stronger world, substitution, weakening |
+| `Presupposition.v` | a typed term has a well-formed type |
+| `Definitions.v`, `Registry.v` | opaque definitions. Unfolding them keeps types and at least the marks, for every table that `define` builds |
+| `Names.v` | the names the kernel has now, (DES), multimaps, (SLOT-coh), BREP and opaque definitions, and the theorems above for them |
+| `Base.v` | with no formers the kernel is the pure theory of `Pure.v` |
+| `Examples.v` | nested definitions, inverses, and rejections |
+| `Multimap.v`, `MultimapExamples.v` | chapter 8 (R8): the list former ⟪S₁ … Sₙ⟫ for n ≥ 2, so a singleton is never formed, and planar substitution, as heads with no premises. A multimap (L ▸ Z) is a term of type ⟪L⟫ → Z. The substituted list Φ is nonempty until ⊤ exists. Marks of multimaps are not encoded yet |
+| `SlotCoh.v`, `SlotCohExamples.v` | chapter 8's (SLOT-coh), bare form: a head over a planar context Π (objects and nodes ⟪L⟫ → Z) at a cell type s ⇒ t between multimaps built from nodes, planar substitution and L's composites of chains. The side condition compares the faces' planar trees (preorder token lists) and asks that every node occur in both faces and every object in a type. Premises check Π and the type, which are pieces of the index, so its rank is 0. Each substituted tree must have as many leaves as its typed list has entries. Examples: interchange of disjoint slots, and planar substitution against L's composite, accepted; distinct nodes, a list object read as several leaves, a type of maps between objects (the X₁ → X₀ reversal), and an unused node refused. Not yet: cells in Π, higher dimensions, other heads inside faces, (SLOT-coh⊗) |
+| `HookExamples.v` | a small test kernel with a hook, a former with a premise, and both theorems for it |
+| `Fuel.v` | fuel computed from the term: if each former has a rank that bounds its premises (`ranked`), `fuel_for G t` bounds the premise nesting of every derivation, so that fuel decides typing (`fuel_decides`) |
+| `Brep.v` | spec 09 §9.3, BREP at Φ = X_i (R2): names and records for ∀, the leg, Λ, β, the generic model's operations and their β, Λ on cells (a lift) and its comparison, at level 1 and at every level (an L-cell between maps W → ∀, with its whiskering coherence `whisk` built from variables; defined at every level, checked at levels 1 and 2, and that `whisk` is a valid coherence at every level is not proved, which matters for completeness only); instantiation, the generic model, and positivity for unbased sorts, operations and cells into a sort from a sort or a sort-free object, with `inv` on cells and on operations out of a sort. Every rule ends with the premise that its result is well formed, so `result_typed` holds by construction; that this premise follows from the others is not proved, which matters for completeness only. Not yet: the generic model's constructor at a cell entry of level ≥ 4, or one whose boundaries are not entries (2- and 3-cells between entries are derived in `BrepDerived.v`), based sorts, base parts, `acc` sources, multimap entries, `ps`/`grpd` marks |
+| `BrepNatural.v`, `BrepResults.v`, `BrepFuel.v` | BREP's two obligations and its ranks |
+| `BrepDerived.v` | derived, untrusted terms: the generic model's constructor at a 2-cell entry between two operation entries (whiskered by the leg at a sort source), Λ on cells of β_u ; r ; β_v⁻¹; and at a 3-cell entry e : d ⇛ d′ between such 2-cell entries, Λ on cells at level 2 of β_d ; (β_u ; e ; β_v⁻¹) ; β_d′⁻¹ (e whiskered by the leg at a sort source) |
+| `BrepExamples.v` | ℕ, S79's composite, derived η, lifts, generic operations, a loop on a point, Λ on cells at levels 1 and 2 with their β, and refutations, in a kernel of DES and BREP; ℕ, zero, the tensor μ(X, m : ⟪U,V⟫ → X) with its Λ, and the loop, path and sort-source cell constructors, and 3-cell constructors at a sort-free and a sort source with their `inv` marks, again in `Names.v`'s kernel |
+| `ObjectGrades.v`, `ObjectGradesExamples.v` | the kernel's object hook for `grpd_k` (R7): one recursion over object terms, whose BREP case gives initial algebras the grades of their source parameters (at least 1, as in (O-init-g)/(T-init) in Brep.v's positive fragment); stability under substitution and unfolding, given the same for the extra (FULL) cases; examples (ℕ over A, nested, ℤ-like with an `inv` successor, and an `inv` zero that is refused). No axioms |
 
-The extracted checker accepts operation applications and checked seal
-declarations in its operation certificate mode:
+To add a former, add its name and its record, and prove two things about it:
+that its rule commutes with unfolding definitions (`natural`), and that its
+result is a well-formed type when its premises hold, in every kernel that
+contains it (`result_typed`). `Names.v` does both for (DES), using
+`DesInterfaces.v`. Nothing else has to be proved again. If the result is well
+formed under the arity's own marks, `result_typed_top` gives the second proof.
+
+A kernel is a value of `formers`: the rules, an optional hook that gives marks
+to terms because of a former inside them, and evidence, a function that gives
+inv and ps marks which a derivation supplies for terms of a context. With
+`no_evidence` the kernel uses only the marks it finds itself. The hook reads
+the instance of a term at the occurrence, so in a premise it sees the arguments
+in place of the parameters. It owes `hook_stable` and `hook_natural`: its marks
+survive substitution and unfolding. Evidence may change under these operations:
+the theorems go from one kernel to a larger one, and ask that a mark given by
+the first one's evidence holds for the resulting term in the second.
+`HookExamples.v` proves the obligations of the hook for a small kernel, which
+has no evidence. Its example with evidence only runs the checker. The
+obligations about evidence are proved only for kernels without evidence
+(`plain_good`); no kernel with evidence has been shown to satisfy
+`evidence_good` yet. The present kernel has no hook and no evidence.
+
+The general theorems are about a world w. `top ms (len G)` is the world of a
+context G whose variables have the marks ms, and the definitions in `Names.v`
+use it.
+
+The checker takes fuel, which bounds how deeply premises are nested.
+`kernel_typed_decided` proves that `kernel_fuel G t`, computed from the
+context and the term by `Fuel.v`, decides typing. A new former with premises
+gives its name a rank and proves that its premises are bounded by the rank plus
+the bound of its index.
+
+The extracted checker accepts formers and opaque definitions in its operation
+certificate mode:
 
 ```sh
 ./cattexp-reference --operations fixtures/nested-operations.txt
@@ -196,10 +237,27 @@ by their rows. An empty line in place of the mark flags asks for typing
 alone. Item rows start at ID zero. `5 KIND NAME ARGS...` applies a head.
 Kinds 0 through 3 are left inverse, right inverse, left cancellation, and
 right cancellation. `NAME` is one less than the dimension of their input cell.
-Kind 4 names a sealed definition by ID. A row `6 NAME HEAD BODY INV PS
-ANNOTATIONS...` registers a seal from an earlier interface and body. Each
+Kind 4 names an opaque definition by ID. A row `6 NAME HEAD BODY INV PS
+ANNOTATIONS...` makes a definition from an earlier interface and body. Each
 annotation is a triple of level, mark kind and grade. Application arguments
 are listed by decreasing level, as for coherence rows.
+
+### Naturality cylinders (port part R4, in progress)
+
+`Naturality/` computes the naturality cylinders that the cone rule at X_i
+needs, as functions on closed data (Agda: `CaTTExp.Naturality`). Nothing about
+them is proved yet: the typing theorems are the next step. The `*Test.v` files are
+evaluated checks (`vm_compute`), which the build reruns.
+
+| File | Content |
+|---|---|
+| `Glue.v` | discs, composites of two discs glued along a k-cell (`comp`), the whiskers `rw`, `lw` and their types |
+| `Cylinder.v` | selections, cylinder data, the source actions, `cyl` (t↑), the ends `a_end`, `b_end`, `cyl_ty`, the cylinder context `cyl_ctx Kf Q Y` and the generic datum `gen Y` |
+| `DimOne.v` | the filler family `k1` for coherences of dimension 1: the ladder over a chain, with `fill` between 1-cells of equal path. Its typing is checked by evaluation on the lengths below, not proved |
+| `GlueTest.v` | composites under the CaTT and Gray side conditions; Q↑Y well formed on discs |
+| `DimOneTest.v` | by evaluation only: `k1` accepted with type exactly `cyl_ty` on chains of length ≤ 3 (CaTT) and ≤ 2 (Gray) for every up-closed selection, and t↑ typed for composites in a chain |
+| `Lid.v` | in the kernel with (DES): the lid of a cell along an inv cylinder (`mark-schemes.md` §9.6, Lemma F), with typing and mark theorems over generic contexts. 1-cells with their fillers in both directions, and 2-cells without the filler (port part R10) |
+
 
 `StrictCell.v` defines cells and transport along chain maps.
 `StrictTypedMap.v` proves this transport for cellular substitutions.
@@ -211,9 +269,23 @@ combining them with the tensor boundary law.
 a pasting context denotes a cell of the strict model for the variable-form
 Gray side condition.
 
+What these theorems do not say:
+
+- `strict_soundness` covers the pure theory only, in a context that is itself a
+  pasting context. It says nothing about formers.
+- That the side condition is the one of the Agda development is checked by
+  replaying verdicts, not proved.
+- `trunc n` is not a mark of the kernel, because the spec defines it by its
+  filler. In the replays an ambient `trunc n` is written as the groupoid mark it
+  entails. The mark `linv_p` of the spec has no clause.
+- `Base.v` identifies the pure theory with the kernel without formers. That a
+  pure derivation is also one of the kernel in `Names.v` is not stated, because
+  the two use different types of names.
+
 `Print Assumptions` reports no global axioms for the core and symbolic
 checkers, mark substitution, the CaTT certificate and typed mark
-checkers, marked sealed expansion, DES checking and interface well-formedness,
+checkers, the kernel with formers (soundness, completeness, substitution,
+presupposition, unfolding of definitions),
 closed-support reconstruction, total-cell construction, and
 strict-model soundness. The executable trust is
 described above.

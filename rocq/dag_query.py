@@ -324,7 +324,7 @@ def emit_rocq(query, items, actions=None, external=None, *, theory="catt", packe
     # Mark exports share the numbered item table with the typing claims.
     if mark_data is not None:
         annotations, claims, verdict = mark_data
-        atoms = {0: "inv", 1: "ps_mark", 2: "grpd", 3: "trunc"}
+        atoms = {0: "inv", 1: "ps_mark", 2: "grpd"}
         rocq_list("annotations", "(nat * mark)%type",
                   (f"({i}, {atoms[kind]}{f' {value}' if kind >= 2 else ''})"
                    for i, kind, value in annotations))
@@ -370,6 +370,17 @@ def emit_rocq(query, items, actions=None, external=None, *, theory="catt", packe
         print(f"Proof. {compute}. reflexivity. Qed.")
 
 
+MARK_NAMES = {"minv": "inv", "mps": "ps", "mgrpd": "grpd", "mtrunc": "trunc"}
+
+
+def mark_code(kind, grade):
+    # The kernel has no trunc mark. kcheck writes trunc n as n + 2, and on an
+    # object it entails the same groupoid marks as grpd (max 1 (n + 1)).
+    if kind == "trunc":
+        return 2, max(1, grade - 1)
+    return {"inv": 0, "ps": 1, "grpd": 2}[kind], grade
+
+
 def read_marks(path, text):
     stem = path.stem.removesuffix("Data")
     query = path.with_name(stem + "Query.agda").read_text(encoding="utf-8")
@@ -384,7 +395,7 @@ def read_marks(path, text):
         if not parsed:
             raise ValueError(f"invalid mark annotation: {part}")
         level, atom, graded, grade = parsed.groups()
-        marks.append([level, {"minv": 0, "mps": 1, "mgrpd": 2, "mtrunc": 3}[graded or atom], grade or 0])
+        marks.append([level, *mark_code(MARK_NAMES.get(graded or atom, graded or atom), int(grade or 0))])
     check = path.with_name(stem + "Check.agda").read_text(encoding="utf-8")
     expected = re.search(r"^markedOK : .* \(ip (true|false) (true|false)\) ≡ true$", check, re.MULTILINE)
     if not expected:
@@ -422,9 +433,8 @@ def native_problem(path, index):
     marks = None
     if marked is not None:
         annotations, native_claims, root_mark = marked
-        codes = {"inv": 0, "ps": 1, "grpd": 2, "trunc": 3}
         claims = {table.tm_memo[id(t)][1]: code - 1 for t, code in native_claims}
-        marks = ([(i, codes[kind], grade) for i, kind, grade in annotations],
+        marks = ([(i, *mark_code(kind, grade)) for i, kind, grade in annotations],
                  [(i, code >> 1, code & 1) for i, code in sorted(claims.items())],
                  [(root_mark - 1) >> 1, (root_mark - 1) & 1])
     return query, items, actions, external, marks

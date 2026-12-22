@@ -38,7 +38,7 @@ with infer_tm (G : Ctx K) (t : Tm K) {struct t} : option (Ty K) :=
         end
       else None
   | cst k => match valid_dec sig k with Some _ => Some (const_ty sig k) | None => None end
-  | operation _ _ _ _ _ => None
+  | former _ _ _ => None
   end
 with check_sub (G : Ctx K) (s : Sub K) (D : Ctx K) {struct s} : bool :=
   match s, D with
@@ -133,9 +133,10 @@ Lemma syntax_eqb_refl :
   (forall A, eqb_ty K (eqb_const sig) A A = true) /\
   (forall t, eqb_tm K (eqb_const sig) t t = true) /\
   (forall G, eqb_ctx K (eqb_const sig) G G = true) /\
-  (forall s, eqb_sub K (eqb_const sig) s s = true).
+  (forall s, eqb_sub K (eqb_const sig) s s = true) /\
+  (forall d, eqb_data K (eqb_const sig) d d = true).
 Proof.
-  apply syntax_ind; intros; simpl; rewrite ?PeanoNat.Nat.eqb_refl;
+  apply syntax_data_ind; intros; simpl; rewrite ?PeanoNat.Nat.eqb_refl;
     rewrite ?eqb_const_refl, ?marks_eqb_refl;
     repeat match goal with H : _ = true |- _ => progress rewrite H end;
     reflexivity.

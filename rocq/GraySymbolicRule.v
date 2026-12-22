@@ -148,7 +148,7 @@ Context {K : Type}.
 Fixpoint expr_top (t : Tm K) : expression :=
   match t with
   | var v => literal v
-  | cst _ | operation _ _ _ _ _ | coh _ star _ => zero
+  | cst _ | former _ _ _ | coh _ star _ => zero
   | coh D (arr A u v) s =>
       let hs := homs D in
       let top := match A with

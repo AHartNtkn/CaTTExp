@@ -1,186 +1,75 @@
-# What a port of the CaTT formalization should include
-
-*Thread "Compare Agda, Rocq and Lean ports" (PORT), 2026-12-22. Ledger row S80. There is also a [Claude Doc](https://claude.ai/artifact/3ExCd5ASz9KGLphAfHvGoD). The trial in [archive/port-comparison.md](archive/port-comparison.md) recommends Rocq; this note covers the contents of a port, and the [state of the Rocq port and the work it still needs](#status-of-the-rocq-port-and-work-still-needed).*
-
-Port the stable part of the kernel and its verified checker: about 28,000 of the roughly 380,000 lines of Agda. Another 21,000 lines, the binding formers and the closed structure, should wait because their rules are still changing. The rest stays in Agda as the research record.
-
-|  | What | Agda lines today |
-| --- | --- | --- |
-| Port now (under way in Rocq) | Core theory, side condition, marks, certified checkers, operation symbols, soundness in the strict model | about 28,000 |
-| Port when the rules settle | Limits and initial models (BREP), full and wide sub-objects (FULL, SUB), descent, chapter 8 | about 21,000 in the integrated kernel, plus separate developments |
-| Leave in Agda | Superseded designs, counterexamples, generators and their output, semantic studies | about 330,000 |
-
-The recommended target is Rocq, after a trial in Rocq and Lean ([comparison](archive/port-comparison.md)). The contents would be the same for any assistant. Line counts come from following the imports of the modules named below. In the trial, the ported text was less than half as long.
-
-## Background
-
-The system is a small type theory whose types are the cells of weak ω-categories. It extends CaTT ([Finster and Mimram, 2017](https://arxiv.org/abs/1706.02866)). It has contexts, types, terms and substitutions, and one main rule: a *coherence* fills any type over a *pasting context* that passes a decidable *side condition*. Terms are equal only when they are syntactically identical, so there is no conversion checking.
-
-Our version changes three things:
-
-- **Side condition.** Interchange of cells across objects is directed, so the test is computed with integer chains instead of sets of variables.
-- **Marks.** A variable can be declared invertible, and a judgment works out which terms inherit that.
-- **Formers.** Limits, initial models, sub-objects, descent and a tensor product are added on top.
-
-The formalization proves facts about these rules, and it contains a checker that is proved correct. The [specification](../spec) says what the rules are, starting with the [one-page kernel summary](../spec/kernel-summary.md). Port from the specification, and use the Agda to see how each proof goes.
-
-## Port now
-
-The parts are in dependency order. The trial has plain-CaTT versions of most of parts 1, 3 and 4 in [tools/port-trial](../tools/port-trial), to use or rewrite. Parts 1 to 4 give a usable verified checker for terms without formers. Parts 5 and 6 can proceed alongside part 4. Module names are relative to [src/CaTTExp](../src/CaTTExp), and each line count excludes modules already counted above it.
-
-| Part | What must be defined and proved | Start from | Lines |
-| --- | --- | --- | --- |
-| 1. Core theory | Syntax, pasting contexts and typing, with the side condition as a parameter. Substitution, weakening, suspension, uniqueness of types and presupposition. A checker proved sound and complete. | `Syntax`, `TypingWith`, `Subst`, `Weakening`, `Suspension`, `DerivedWithBase`, `CheckWith`, `Completeness` | 2,400 |
-| 2. Side condition and marks | The directed side condition in its *variable form*, a fast algorithm proved equal to it, the mark judgment on terms without formers, and its stability under substitution. | `Gray/SupportG`, `Gray/CcV`, `Gray/Fast`, `Gray/MarksG`, `Gray/MarksGSubst` | 2,700 |
-| 3. Shared-term checker | A checker that reads terms as tables with sharing, for any side condition and with marks. Proof that everything it accepts is derivable. The time must depend on the size of the table, not of the expanded terms. | `Dag/SoundWith`, `Dag/MarksCert`, `Dag/QEq` | 3,200 |
-| 4. Runnable program | The checker from part 3 compiled to an executable that reads certificates from files. | `checker/dag_export.py` for the file contents | new |
-| 5. Operation symbols | Named operations with closed arity and type, including inverses of invertible cells. Opaque definitions (constants whose type and marks are checked once and whose body no rule can see), with the proof that unfolding them is conservative. They belong to the same syntax and judgments as part 1, so they nest and combine. | `Binder/Heads`, `Binder/Des`, `Opaque/Conservative` | 4,500 |
-| 6. Strict-model soundness | Every derivable term denotes a cell of the strict model, for the variable form of the side condition. This is the main evidence that the rule is right. | `Gray/CohCaseVarSound`, `Strict/G/Soundness` | 15,800 |
-
-Part 6 is the largest and the least urgent. The checker’s correctness does not depend on it, and the Agda proof stays valid as long as the ported rule is the same rule.
-
-Two things need care:
-
-- **Use the variable form of the side condition.** Agda has two versions. `graySide` in `Gray/Support` is an older, stricter one, and the specification’s rule is the one in `Gray/SupportG` with `Gray/CcV`.
-- **The fast algorithm must handle shared terms.** In Agda, `Gray/Fast` is proved only for the older version (ledger S77(t)). The Rocq port has a symbolic algorithm proved equal to the variable form, but its running time doubles with each level of sharing (item 4 under the status of the Rocq port).
-
-Operation symbols are a special case of the general binder layer in Agda. In a port they can be defined directly, as one term constructor over a signature of operations, which avoids committing to a binder design now.
-
-## Status of the Rocq port and work still needed
-
-*Review of the branch `port/rocq` on 2026-12-22 (read at `5da50441`, plus the four commits up to `c5f804be`), covering coverage, design and speed. It takes the proofs as given.*
-
-The port already has code for all six parts above. Its core and its shared-term checker are a good base. Three things need work before it can carry future use:
-
-- Operation symbols and marks need to be part of the one term syntax and typing judgment (items 1 and 2).
-- Large certificates need a compact way into Rocq (item 3).
-- The side condition needs to be checked on shared terms without expanding them (item 4).
-
-Items 3, 4 and 5 are independent of the rest and can start now. Do items 1 and 2 together, before adding more operations, and then item 6.
-
-### What already works well
-
-- The core is parametrised by its signature and side condition, so new side conditions plug in without redoing the metatheory.
-- The compiled checker accepts the 779,079-entry Horiz3 query 2 certificate, which the port's README still lists as unverified. In plain CaTT mode it took 51 s and 5.7 GB. The certificate does not need regenerating: it is on the branch [`data/horiz3-certificate`](https://github.com/AHartNtkn/CaTTExp/tree/data/horiz3-certificate), with checksums and unpacking steps.
-- Wide contexts are fast under the two-tier side condition. The 128-ary associator takes 0.1 s compiled and 0.8 s with `vm_compute` inside Rocq. Suspended six times, it takes 0.6 s compiled. Heavily shared terms are the problem case (item 4).
-- The proof that the symbolic side condition equals the direct one at the variable form is something the Agda development still lists as open.
-
-### 1. Put operation symbols into the core syntax and typing judgment
-
-**Now.** `Tm` has variables, coherences and closed constants. DES operations are encoded as a coherence over the empty context (`apply_des`), with their own typing (`des_tm`) and mark judgment (`judge_des`). Opaque definitions are a third checker, `SealedHead`, which types one opaque definition applied to operation-free arguments.
-
-**Why it matters.** The three do not combine. An opaque definition cannot appear inside another term, cannot use an earlier opaque definition, and cannot be mixed with an inverse, although spec §1.6 allows opaque bodies to use DES and earlier opaque definitions. Every later former (BREP, FULL, SUB) would need yet another copy of the checker.
-
-**Asked for.** Add one term constructor for an operation: a name, a closed arity context (with marks), a result type, and a substitution. Use one typing judgment and one mark judgment, parametrised by a signature of operations. DES and opaque definitions become two instances. `Opaque/Conservative` in the Agda development shows the target for opaque definitions, including unfolding a whole derivation rather than only its root.
-
-**Done when:** an opaque definition whose body uses an inverse and an earlier opaque definition checks when nested inside a larger term, and unfolds to a core derivation with the same type and marks.
-
-### 2. Carry marks in the typing judgment
-
-**Now.** Core typing has no marks. They are a separate list, consulted afterwards. Only the DES typing passes marks through.
-
-**Why it matters.** Operations with marked arguments, and all the binding formers, have mark conditions as premises of typing. Adding those later would change every core theorem.
-
-**Asked for.** Make mark premises on substitutions part of the single judgment from item 1, with the unmarked theory as the case with no marks. Prove weakening, substitution, and stability of marks under substitution for the combined judgment. These theorems exist for the core, but there are no general versions for DES typing that the review could find.
-
-### 3. Give large certificates a compact way into Rocq
-
-**Now.** Certificates reach Rocq as `.v` files of list literals. On the 18,794-entry DagMid certificate, compiling takes 48 to 57 s and 1.4 GB, but `vm_compute` accounts for only 2.9 s and `Qed` for another 2.9 s. Nearly all the rest is Rocq reading the literals. That cost grew linearly in tests, so Horiz3 query 2 would need roughly half an hour and tens of GB. (That is an extrapolation, not a run.)
-
-**Why it matters.** Large certificates as theorems inside Rocq are the main reason for the port. The earlier trial (`tools/port-trial/`) checked this same certificate inside Rocq in 106 s, or 31 s with native compilation, using 1.6 GB.
-
-**Asked for.** Encode the certificate as packed primitive strings or primitive arrays with a decoder that runs inside the checker, as the trial did. `PrimString`, `PArray` and `Uint63` keep the source small. The decoder needs no correctness proof if the theorem is about the decoded table and the query is stated separately. Please state in the README that primitive types then join the trusted base. Replacing `PositiveMap` with arrays should also reduce the compiled checker's 5.7 GB.
-
-**Done when:** Horiz3 query 2 is a Rocq theorem, built in a few minutes with a few GB, with the independent query comparison included.
-
-### 4. Check the side condition on shared terms without expanding them
-
-**Now.** The checking time doubles with each level of sharing. The test is a coherence whose source is `d_k`, where `d_0 = id2(f)` and `d_(k+1) = vcomp(d_k, d_k)`, and whose target is `id2(f)`. The certificate has about 40 typing claims at every size below:
-
-| Levels `k` | Two-tier, direct | Two-tier, `--symbolic` | `--catt` |
-|---|---|---|---|
-| 16 | 0.3 s | 0.3 s | under 0.1 s |
-| 20 | 5.0 s | 6.6 s | 0.3 s |
-| 22 | 20 s | not run | 1.2 s |
-| 26 | not run | not run | 15.6 s |
-
-The native `kcheck` takes 0.2 ms at 20 levels.
-
-**Why it matters.** Sharing is the reason for the certificate format, and iterated constructions produce this shape.
-
-**Asked for.** `check_scheduled_with` already accepts a verified hint, and the plain CaTT mode supplies one (`catt_hint`) from cached free variables. Please add the same for `gray_side`: compute its supports once per table entry, with a soundness proof. The port's symbolic form is a natural starting point, but its comparison must also avoid expanding shared parts. The plain mode still doubles despite its hint, so some other step walks the expanded term. The review did not find which one.
-
-**Done when:** the test above at 40 levels checks in well under a second in both theories.
-
-### 5. Generate in-Rocq checks for the two-tier theory
-
-`dag_query.py --rocq` always emits `check_scheduled_catt`, the plain CaTT checker. The two-tier theory uses `gray_side`. The checker itself is generic: with that call replaced by hand with `check_scheduled pure gray_side`, the 128-ary associator passed inside Rocq. Please add a mode for it, including marks and the independent query.
-
-### 6. Let the shared-term table hold operations
-
-The table has entries for variables, coherences, and empty, extended and head substitutions, and none for operations. So no certificate can contain an inverse or an opaque definition. Once item 1 is settled, add one operation entry and extend the extracted checker to match. It is cheaper to do this before the format gains more users.
-
-### 7. Smaller points
-
-- **Rocq version.** The README targets 9.0. The branch also builds on 9.3.1 with deprecation warnings only. Please pin one version. The trial used 9.3 with native compilation, so that is the suggested version.
-- **Which side-condition checker to use.** For now, keep the direct one as the default. On the largest suspended associator the symbolic one took 2.4 s against 0.6 s, and the gap widened with dimension.
-- **Input from `kcheck`.** Certificates currently pass through generated Agda source text. Reading the `kcheck --dagjson` export directly would remove the dependence on Agda.
-- **`trunc` mark.** The spec (chapter 3) now treats `trunc` as a shortcut rather than a basic mark. The port follows the Agda, which still has it as basic. Avoid building more on it.
-
-## Port when the rules settle
-
-Each of these is in the specification, but an open question could change its rules or its syntax. The S-numbers are rows in the [open issues list](open-issues.md).
-
-| Part | What it is | Waiting on | Start from |
-| --- | --- | --- | --- |
-| BREP | The one rule behind limits, colimits, initial models and free objects | S79: whether binders carry closed data, as coherences do, or stay open to substitution. This decides the syntax and whether most of the binder lemmas are needed at all. S52: stability of source extensions. | `Binder/Brep`, `Binder/BrepInit` |
-| FULL and SUB | Sub-objects cut out by a property of points or cells | S79, and S64: the remaining binder laws and whether SUB can be defined instead | `Binder/Full`, `Binder/Sub` |
-| Object marks | Truncation levels and groupoid conditions on objects | S78: replacing them by ordinary data, which is adopted but not finished | `Locality/GrpdDatum`, `Binder/SubTail` |
-| Descent (DESC) | Gluing families over a colimit | S79. Agda has only the discrete case in the integrated kernel. **Do not start yet:** the rule in spec §9.2 has a gap over marked index cells of dimension 2 and above, and it is being restated (2026-12-22). | `Binder/Desc0` |
-| Closed structure (chapter 8) | Tensor, internal homs, and terms with several inputs | S40: how much of a separate judgment for several-input terms is needed | `Binder/BrepMM`, `Gray/Biclosed/` |
-| Evidence for invertibility | Explicit proofs that a cell is invertible, including coinductive ones | S35: the general form of mark schemes | `Schemes/`, `Gray/MarkSchemes` |
-| Integrated kernel | All of the above in one signature with one checker | The rows above, and S77 | `Kernel` |
-
-Some of these rules changed on 2026-12-22, so take them from the current specification. None of the changes affects what the Rocq port already contains.
-
-- **BREP/INIT signatures (§9.3):** the earlier rules were unsound and have been replaced.
-- **Invertibility of lifts (chapter 3):** one rule, (LIFT-inv), replaces the separate clause for each former.
-- **`ps` marks (chapter 3):** there are new forms of evidence.
-- **Slots (chapter 8):** the (SLOT-coh) rules are new and still being refined.
-
-S79 matters most. If closed binders are adopted, every former becomes an operation symbol, and part 5 already supplies its substitution laws. If they are not, the port also needs the general binder layer and a set of laws for each former.
-
-The cone rule of BREP uses the algorithm that builds cylinders in its result type. That algorithm, in `Naturality/` and `GrayCtx/`, is therefore part of the trusted rules and comes with BREP.
-
-## Leave in Agda
-
-These remain in the repository, and the notes and specification keep citing them.
-
-- **Everything only `Archive.agda` imports.** This is 554 modules and 155,000 lines of superseded prototypes, probes and examples.
-- **Generated files.** About 95,000 lines are certificates and generated terms. Regenerate the ones worth keeping in the new format instead of translating them.
-- **Superseded versions of the kernel.** This covers uniform L (`Uniform/`), the stricter side condition `graySide` and the mark judgments built on it, and the first limit rules in `Lim/`.
-- **Counterexamples and semantic studies**, such as most of `Descent/`, `Locality/`, `HIT/` and `Coinductive/`. They explain why a rule has its form. No rule or checker depends on them.
-- **Proofs about producers.** Generators and tactics write terms that the checker then checks, so a bug in one cannot cause an unsound result. This covers `RCProc/`, `GlobularTotal/`, `Surface/` and the Python tools.
-
-## Requirements and acceptance
-
-The design rules carry over unchanged:
-
-- Equality of terms is syntactic identity. Do not add β, η or any other definitional equality to the object theory.
-- The object theory has no universes. The proof assistant’s own universes are fine.
-- Unproved assumptions are not allowed. List any axioms or compiler trust the assistant brings in, for each main theorem.
-- Give the checker as a function with a soundness theorem, so it can run inside the proof assistant and as a compiled program.
-
-The port is done when it passes these tests:
-
-- [ ] Someone who did not write the port has compared every definition and theorem statement with the specification.
-- [ ] It agrees with Agda on the coherences and marks exported by `checker/cross-check.sh`, including the rejected ones.
-- [ ] It accepts the large certificate [Horiz3 query 2](https://github.com/AHartNtkn/CaTTExp/tree/data/horiz3-certificate) (779,079 table entries), which takes Agda 73.5 minutes. The trial’s Rocq version takes under 2 minutes. This must be a theorem inside Rocq, with the independent query comparison. The port’s compiled checker already accepts it.
-- [ ] It rejects the deliberately wrong certificates in the repository.
-- [ ] An opaque definition whose body uses an inverse and an earlier opaque definition checks when nested inside a larger term, and unfolds to a core derivation with the same type and marks.
-- [ ] The 40-level sharing test (item 4) checks in well under a second, with either side condition.
-- [ ] The compiled checker gives the same verdicts as the version run inside the proof assistant.
-
-The binder checks join these tests later. The integrated kernel currently agrees with the Rust checker on 294 accepted terms, 3,288 invertibility verdicts and 98 rejected terms, and a finished port should reproduce all of them.
-
-Until the port passes, Agda remains the reference, and rule changes are tried there first. After that, each part has one reference version only, so that two formalizations of the same rule cannot drift apart.
+# Moving the formalization to Rocq: plan and status
+
+*Thread "Move the formalization to Rocq" (ROCQ), 2026-12-22. Ledger S80 and S86. This is the live page for the move. The requirements that the original port was written against, with the review that preceded its last changes, are in [archive/port-requirements.md](archive/port-requirements.md).*
+
+New formalization is in Rocq, in `rocq/`. The Agda in `src/` is finished where a piece was nearly done and is otherwise frozen. It stays buildable until Rocq covers the integrated kernel, and is then archived as a whole.
+
+## Status of the port
+
+`port/rocq` was merged on 2026-12-22 (PR 1790). Its original developers do not maintain it; this project owns it. It contains the core theory, the side condition and marks, the shared-term checker and its compiled form, (DES) and opaque definitions in one marked judgment, and soundness in the strict model.
+
+| Acceptance test | Result on 2026-12-22, Rocq 9.3.1 |
+|---|---|
+| Someone who did not write it compares every definition and statement with the spec | **Open.** Requested from "Audit the Agda formalization's honesty" |
+| Agrees with the `kcheck --agda` export | Yes: 1,011 side conditions, 1,011 typing verdicts, 879 mark verdicts |
+| CaTT and (DES) part of the integrated export | Yes: 69 checks, 691 `inv` verdicts, 18 rejections, out of 327 checks, 3,869 verdicts and 105 rejections in the whole export |
+| Horiz3 query 2 as a theorem, with the independent query | Yes: 508 s in the bytecode machine beside other jobs, 2.7 GB |
+| Rejects the deliberately wrong certificates | Yes, compiled and inside Rocq |
+| Nested opaque definitions with inverses | Yes, compiled and as a theorem |
+| 40 levels of sharing | Yes: 5 ms compiled in each mode, under 0.5 s as a Rocq module |
+| The compiled checker agrees with the one inside Rocq | Yes: all 2,901 verdicts of the `kcheck --agda` export |
+| No axioms | `Print Assumptions` is empty for 37 main theorems. The packed certificates also use Rocq's primitive integers, strings and arrays |
+
+A full build takes 28 seconds on four cores. `rocq/README.md` has the commands, and `rocq/setup.sh` installs Rocq in a container that lacks it. A reviewer of Rocq work installs it and builds, and does not rely on the author's build.
+
+## Plan
+
+The design of the kernel with formers is [rocq-kernel-design.md](rocq-kernel-design.md): every former is a closed head described by one record, with one term syntax, one typing judgment and one checker. The steps depend on each other as listed.
+
+| | Part | Owner | Needs | Status |
+|---|---|---|---|---|
+| R0 | Independent reading of the design | "Build comparison cells for closed binders" | | done 2026-12-22, and a second reading ([first](reviews/rocq-kernel-design-closed-binders-2026-12-22.md), [second](reviews/rocq-kernel-design-reading-2026-12-22.md)): adopt, with one kernel change (hook tests read through parameters, §4) and `has_ctx P` premises |
+| R1 | Generic kernel: syntax, judgment, checker, metatheory; (DES) and opaque definitions as heads | ROCQ | R0 | done 2026-12-22: `rocq/Kernel/`, described in `rocq/README.md`. It has typing, marks, a sound and complete checker, substitution, well-formed types, and conservativity of opaque definitions with their marks. No axioms, and every native verdict that uses only coherences, marks and (DES) agrees |
+| R1b | Marks that depend on more than the former itself: composites that end in a former, object marks computed from subterms, with types available (`rocq-kernel-design.md` §4) | ROCQ | R1 | done 2026-12-22: `Kernel/Worlds.v`, the `hook` of a kernel, and an example with every part of the interface in `Kernel/HookExamples.v` |
+| R2 | BREP at Φ = X_i: form, leg, Λ, β, Λ on cells, derived η; positivity (§9.3) | "Encode BREP β on cells and telescopes" | R1 | in progress 2026-12-22: in the kernel (`Names.v` name `brep`), with both obligations and ranks, no axioms. `Kernel/Brep.v` has the records and positivity for unbased sorts, operations and (CELL) entries into a sort, with `inv` on cells and on operations out of a sort. `Kernel/Fuel.v` gives fuel computed from the term, which now decides typing for the whole kernel. Next: the generic model's constructor at a cell entry of level ≥ 4 (levels 2 and 3 between entries are derived in `Kernel/BrepDerived.v`); based sorts and base parts; `acc` sources; multimap entries (⊗ as the list former); `ps`/`grpd` marks. Λ on cells and its β are defined at every level (`b_lam_hi`, `b_beta_hi`), checked at levels 1 and 2. ⊤ = lim_ε is R3's |
+| R3 | BREP at a general Φ: cones with composite boundaries, u and w | "Encode BREP at general diagrams and its inverse laws" | R2 | |
+| R4 | Cylinders, source actions and the filler K₁, with typing theorems; the cone rule at X_i | "Review the conservativity reduction proof" (NATF) | R2 | |
+| R5 | FULL and SUB with their mark hooks | "Prove SUB's binder laws" | R1b | started |
+| R6 | Evidence, schemes; the DESC symbols | "Settle the kernel mark judgment" | R1b; the DESC symbols need R2 and R3 | syntax and substitution of derivation-level evidence done (`Kernel/Evidence.v`); the kernel takes evidence for inv and ps marks as a parameter, with substitution and unfolding (`Kernel/Worlds.v`, ROCQ, 2026-12-22); certificates over the judgment done for inv-intro and ps-conjugation rows, with growth, weakening and substitution (`Kernel/Certificates.v`, T1M, 2026-12-22); next, rows as closed judgments for unfolding and for contexts that need evidence, then rel, clock, templates and grpd rows; DESC symbols include (FIB-tr) and its clauses (E25) |
+| R7 | Object marks as data; truncation by its witness | "Derive groupoid marks from the core" | R5; the hook exists (R1b) | started 2026-12-22: `Kernel/ObjectGrades.v`, the combined object hook (one recursion; BREP's initial algebras get grpd grades from their source parameters, in the positive fragment), with `grades_subst` and `grades_unfold` (objects_stable and objects_natural for the hook, given the same for the FULL cases that "Prove SUB's binder laws" adds as `extra` and `extra_node`, the latter seeing argument grades). Honesty review passed (`reviews/rocq-object-grades-honesty-2026-12-22.md`), its two fixes applied. No axioms. Next: the FULL cases plugged in, the assembled hook_stable/hook_natural, then the datum terms behind each grade, and `trunc` by its witness. Planned kernel change (ROCQ, when R7's first datum term exists; that waits for R5's SUB): evidence for object marks. A substitution into a `grpd_k` entry must accept an image that has only a datum, a pair of s : C → Sub(C; …; inv) and ε : ι ∘ s ⇒ 1 with ε inv (`grpd-datum.md` §6). The kernel's evidence now gives only inv and ps |
+| R8 | Chapter 8: multimap types, planar substitution, (SLOT-coh), gap marks | "Settle chapter 8's multimap judgment" | R1 | started: list heads and planar substitution; (SLOT-coh), bare form, is PR 1964 ([honesty review](reviews/rocq-slotcoh-honesty-2026-12-22.md): the first version accepted a wrong coherence; the repaired one passes). The side condition of (SLOT-coh) in every form must require that the type is of cells between two parallel maps (dimension at least 2), never of maps between objects, because without that every map can be reversed ([review](reviews/semistrict-surface-heads-r7-prompt-attack-test-2026-12-22.md)). The reversal of a map must be a rejected example in the file that adds the rule. The first step passed its [honesty review](reviews/rocq-multimap-heads-honesty-2026-12-22.md). Still to decide: how the list object ⟪P, Q⟫ relates to the derived ⊗, since it can be bracketed and has no row; and (SLOT-coh) must relate `mm_psub 0 0 0` to the composite of L. Marks of multimaps are not encoded, and no longer wait for anything (R1b is done) |
+| R9 | Shared-term checker on the new syntax, with the theorem that a pure derivation is one of the kernel (so the large CaTT certificates count for it); certificates from `kcheck`; the cross-check (`checker/cross-check-rocq.sh` already replays coherences, marks and (DES)) | "Build one integrated Agda kernel", with "Build a runnable kernel checker and dogfood proofs" for the export | R1, then each part | |
+| R10 | Lemma F in dimension 3 and above (`mark-schemes.md` §9.6) | ROCQ | R4, R6 | started 2026-12-22: `Naturality/Lid.v` has, as kernel terms over generic contexts, the lid with its filler for 1-cells in both directions, the corrected cancellation λ′, and the lid of a 2-cell without its filler. Next: the triangle cell τ (step 0 of the lemma), then the filler for 2-cells. From dimension 3 on it needs the naturality cylinders of R4 beyond dimension 1 |
+| R11 | Choice of declarations in the elaborator, and whether closing commutes with substitution | "Build comparison cells for closed binders" | R0 | the conjecture as stated is false at FULL/SUB mark hooks with alternative premises (review §4, argued); restated with the hook fix; proof attempt in [conjectures/closed-binder-declaration-choice.md](conjectures/closed-binder-declaration-choice.md): canonical closing commutes with substitution (L1, L2 argued; L1 without sharing proved in Rocq, `rocq/Closing/Abstract.v`, honesty review passed); the marks part of L3 (marks factor through the parameters) proved in Rocq, `rocq/Closing/Reading.v`, for every table of formers with a stable hook: a term read in the world that sends its variables to s, with the marks of s, has exactly the marks of its instance (`judge_factors`, the converse of `judge_subst`), so a body has the marks of its pattern with the parameters marked as their ambient subterms (`body_factors`); (SUB-tail), once it is a hook proved stable, is covered (R7); left: the typing part of L3 (the pattern is typed at the instance, assumed in `body_factors`), sharing by unification and the parameters' generic types (rest of L1), and the records beyond BREP at Φ = X_i (L4) |
+
+Notes from each thread on what it learned in Agda are in the project folder `rocq-handoff/`.
+
+**Rule changes** go to the spec first and then to the Rocq part that owns the rule. A part that Rocq has does not get a second version in Agda.
+
+## What happens to each part of the Agda
+
+"Ported" means the Rocq version exists. "From the spec" means it will be written from the current chapters, with the Agda consulted only for how a proof goes. "Archived" means the Agda stands as the record and is not redone.
+
+| Agda (under `CaTTExp`) | Lines | Decision |
+|---|---|---|
+| Top-level core modules (`Syntax`, `TypingWith`, `Subst`, `Weakening`, `Suspension`, `CheckWith`, `Completeness`, …) | part of 16,466 | Ported |
+| `Gray` side condition and marks for coherences | part of 48,326 | Ported |
+| `Dag` | 5,852 | Ported |
+| `Opaque` | 1,090 | Ported, on the new syntax |
+| `Strict`: soundness of the variable-form side condition | part of 42,651 | Ported |
+| `Binder` (BREP, FULL, SUB, DES, DESC₀, multimap reading), `Kernel` | 73,937 and 1,300 | From the spec, R1 to R8. The per-former substitution laws are not redone, because closed heads do not need them |
+| `Naturality`, `Free/Cylinder` | 8,383 | From the spec for what the cone rule runs (R4); the rest archived |
+| `Schemes`, `Coinductive`, evidence in `Gray` | 3,301 and 2,983 | From the spec, R6; the semantic towers are worth restating because Rocq has coinductive records |
+| `Gray/Biclosed` | part of 48,326 | The judgment from the spec (R8); its models archived |
+| `Descent` | 13,441 | The four small combinatorial checks restated (R6); the rest archived |
+| `Locality`, `Trunc`, `HIT`, `Fibration`, `Density`, `Parametricity` | 4,702 | Archived; the rules they concern come from the spec (R5, R7) |
+| `Lim`, `Ops`, `Sketch`, `Join`, `GrayCtx`, `Uniform` | 45,562 | Archived: earlier designs and their analysis |
+| `RCProc`, `GlobularTotal`, `GraphFillerTotal`, `Surface` | 37,958 | Archived: they concern producers of terms, which the kernel does not trust |
+| The rest of `Gray`, `Strict` and the top-level modules | the remainder | Archived: models, counterexamples, fillers and examples |
+| `Generated` | 94,930 | Archived. Certificates still wanted are exported again in the Rocq format |
+
+A machine-checked defect or counterexample is restated in Rocq only when it is a short computation on the new syntax. The first one is done: the composite that decided S79 (`rocq/Design/HeadExamples.v`).
+
+## Archiving
+
+When R9 covers the integrated kernel, `src/` moves as a whole to `archive/agda/`, keeping its subfolders and library file, with a README naming the last commit that built. The notes that only describe the Agda encoding move to `notes/archive/` in the same pull request (the list is in [README.md](README.md)). Until then new text cites Agda by module name.

@@ -2,6 +2,8 @@
 
 *Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger S65. Subject: `whisker-distribution-wide-2026-12-22.md` §§3–4 (PR 1283), "WD" below. "AU" is the part "Wide associativity and units by separate composition cuts" of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`. D₀ is f ∗₀ (a ∗ₖ b) = (f ∗₀ a) ∗ₖ (f ∗₀ b) for k ≥ 1, with its mirror image. "Construction level" means the steps are named and their interfaces checked, not every diagram written out. Nothing here is formalized.*
 
+> **Corrected 2026-12-22.** The second reading (`../../reviews/whisker-distribution-second-reading-2026-12-22.md`, W2–W4) found that §3's "Equivalence" paragraph does not prove contractibility, and that §3's cells are not a complex. The reductions, their termination and the normal forms stand. `../../whisker-distribution-resolution.md` gives another resolution, with a proof, in place of §3's equivalence and §4's cell model.
+
 ## 1. Verdict
 
 **The argument passes at construction level, the level at which AU itself was read.** Wide ≈_{A,U,D₀} is conservative over CaTT_G in every finite context and dimension, variable form, relative to AU's inputs. So the surface may identify D₀ together with A and U, and the prompt on hold does not need to go out.

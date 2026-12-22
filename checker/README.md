@@ -25,6 +25,7 @@ cargo build --release
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
 ./target/release/kcheck --serve                          # goal queries on stdin: FILE:LINE -> the item's goals, then --END--
 ./cross-check.sh                                      # run the Agda cross-check (≈ 2.5 min)
+./cross-check-rocq.sh                                 # replay the coherence, mark and (DES) verdicts in Rocq (≈ 2 min)
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```
 

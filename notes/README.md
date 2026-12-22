@@ -6,7 +6,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 
 - [open-issues.md](open-issues.md): the ledger of open items, each with its owner. Closed rows move to [closed-issues.md](closed-issues.md).
 - [conventions.md](conventions.md): composition order, Gray tensor, lax and oplax. This file wins over any other note.
-- [stated-preferences.md](stated-preferences.md): Anthony's preferences P1–P14, which design choices are tested against.
+- [stated-preferences.md](stated-preferences.md): Anthony's exact words on the design, with dates, conditions and the design in place; which decisions stand, which lapsed, and what rests on them (P1–P14 are in its §3).
 - [design-decisions.md](design-decisions.md): the main design choices and the evidence for each.
 - [walkthrough-progress.md](walkthrough-progress.md): how far the spec walkthrough has got, with the questions raised.
 
@@ -17,7 +17,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [lax-sc-completeness.md](lax-sc-completeness.md): the lax side condition accepts everything the weak model has.
 - [chosen-cells.md](chosen-cells.md): every cell a rule chooses, and what relates it to other cells with the same boundary. Adding a rule adds a row.
 - [comparison-triangles.md](comparison-triangles.md): why two chosen comparisons need a triangle, and the repair.
-- [conservativity-reduction.md](conservativity-reduction.md): surface conservativity for the kernel reduced to one coherence statement (GC). The check found (GC) and the word case false as stated; the repaired form (GC\*) is open.
+- [conservativity-reduction.md](conservativity-reduction.md): surface conservativity for the kernel reduced to one coherence statement (GC). The check found (GC) and the word case false as stated; the repaired form (GC\*) is open. Restricting the relation to ≈ᵣ does not avoid it (check of 2026-12-22).
 - [primitive-audit.md](primitive-audit.md): which primitives a standard definition could replace; new formers are checked against its §4.
 - [vestigial-review.md](vestigial-review.md): which design elements follow from the aims.
 - [no-go-reexamined.md](no-go-reexamined.md): what the "cannot be removed" results really show, and × as ⊗ plus marks.
@@ -76,6 +76,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [chapter8-brep-agda.md](chapter8-brep-agda.md): the Agda encoding of that reading.
 - [residuals-unary.md](residuals-unary.md): the residuals as single-input rules.
 - [slot-coherence.md](slot-coherence.md): (SLOT-coh), the coherence of planar substitution.
+- [residual-beta-gap.md](residual-beta-gap.md): the two gaps of the right residual's β, and the proposed primitive (CEN) that derives both.
 
 ## Ordinary mathematics (chapter 9)
 
@@ -91,6 +92,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [marked-init.md](marked-init.md): INIT with lax model morphisms.
 - [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
+- [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
 - [universe-cost.md](universe-cost.md): what "no universes" costs.
 - [universe-classifiers.md](universe-classifiers.md): small classifiers, maps of fibrations and density without universes.
 - [universe-classifiers-higher.md](universe-classifiers-higher.md): higher classifiers and colimits of fibrations.
@@ -108,6 +110,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [surface-decisions.md](surface-decisions.md): every surface question, settled, with its evidence.
 - [surface-conservativity.md](surface-conservativity.md): which strictifications are safe over the kernel.
 - [strict-surface-two-tier.md](strict-surface-two-tier.md): what the surface may identify over two-tier L.
+- [whisker-distribution-resolution.md](whisker-distribution-resolution.md): the operad resolution that makes whisker distribution (D₀) strict, with the proof that it is contractible (S65).
 - [wide-au-surface.md](wide-au-surface.md): the per-cut proof route for wide associators and units.
 - [r222-full-kernel.md](r222-full-kernel.md): conservativity under heads and binders.
 - [raw-homotopy-variable-form.md](raw-homotopy-variable-form.md): the homotopy theory those proofs use, for variable-form L.
@@ -122,13 +125,26 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [trust-policy.md](trust-policy.md): trust comes from the kernel checker.
 - [agda-sketch-findings.md](agda-sketch-findings.md): core CaTT in Agda.
 - [agda-gray-findings.md](agda-gray-findings.md): the two-tier core in Agda.
-- [port-scope.md](port-scope.md): what the Rocq port contains, and its status.
+- [port-scope.md](port-scope.md): the plan and status of the move to Rocq, and what happens to each part of the Agda.
+- [rocq-kernel-design.md](rocq-kernel-design.md): how the formers enter the Rocq kernel (proposed).
+- [rocq-evidence-substitution.md](rocq-evidence-substitution.md): evidence under substitution in the Rocq kernel.
 
 ## Subfolders
 
 - [`conjectures/`](conjectures/README.md): problem statements, researcher answers that we rely on, and the outbox of prompts ready to send.
 - `reviews/`: the checks that contain a proof or a counterexample that a live note cites and does not contain. All other finished checks are in `archive/reviews/`.
 - [`archive/`](archive/README.md): what we don't use, in the same folder layout.
+
+## Recording a decision
+
+Anthony, 2026-12-22: "The actual context of what systems were in place when acclaimed past decisions were made needs to be noted, because when those context changes, the decision is meaningless."
+
+1. A recorded decision carries its source: the exact quote or the evidence, the date, any condition, and the design in place (the kernel, and the results that shaped the options). Attribute a decision to a person only with a quote. A question, a remark or agreement to a proposal is recorded as what it was.
+2. A decision **lapses** when the design in place changes in a way that shaped its options, or when its condition is not met. The thread that makes the change looks for such decisions in the same PR, marks them open in `open-issues.md` with an owner, and lists what rests on them.
+3. Evidence settles a lapsed decision. The person is not asked to choose again.
+4. A decision that cites another decision as its ground lapses with it, unless it has grounds of its own.
+
+The record is [stated-preferences.md](stated-preferences.md).
 
 ## When a note is archived
 

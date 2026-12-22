@@ -21,7 +21,8 @@
 --    whisker f, which would be an instance of I₀: `DGt-no-dist-f`.
 --
 -- Scope: this checks the defect and the repair on the one row used by the
--- review's counterexample. It does not formalize Proposition 2.2′ (that
+-- review's counterexample, for left whiskers; the mirror (right whisker)
+-- case is not encoded. It does not formalize Proposition 2.2′ (that
 -- D̃^G suffices in general); that is the review's paper proof and its
 -- finite word test (tools/researcher-checks/raw-inner-interchange-2026-12-22).
 ------------------------------------------------------------------------
@@ -157,8 +158,7 @@ AU-eq : lhs ≈AU rhs
 AU-eq = TAU.tr (TAU.gen (wunit (va ⨾ vb)))
                (TAU.sy (TAU.cong⨾ (TAU.gen (wunit va)) (TAU.gen (wunit vb))))
 
--- The model is sound for {A, U}, so it is a faithful-enough witness that
--- the AU interpretation respects the theory (and AU-eq is consistent with it).
+-- The model is sound for {A, U}: every derivable equation holds in it.
 soundAU : ∀ {w v} → w ≈AU v → ⟦ w ⟧AU ≡ ⟦ v ⟧AU
 soundAU = Sound.sound ⟦_⟧AU (λ w v → refl) whc GenAU soundAU-gen
   where

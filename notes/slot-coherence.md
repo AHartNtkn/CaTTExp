@@ -105,6 +105,55 @@ Cells need not occur. On a bare Π this is §2.2's condition. The cell terms of 
 
 Checked at argument level with the condition above (`reviews/slot-coherence-cells-check-2026-12-22.md` §1.3; the first draft, `reviews/slot-coherence-check-2026-12-22.md` §3, asked for every variable to occur, which refuses ⟪L, α, R⟫ itself). **Agda:** the side condition is encoded (§5). Of the instances above, Agda checks ⟪L, α, R⟫ with R nonempty, its reverse, ⟪L, α ; β, R⟫ and its functoriality. The naturality of the laws in α and the cancellation with α⁻ˡ are not checked.
 
+### 2.5 Cells between composites: the rewriting form, and the cylinder
+
+This is the form that the span translation's clause (HR) for the heads needs (§4).
+
+**The contexts.** Π has objects, unmarked nodes, and cell entries γ : s ⇒ t marked `inv`. Here s and t are arbitrary maps ⟪X⃗⟫ → y into one object, so they may be composites. Read each γ as a rule between the planar trees ⟦s⟧ and ⟦t⟧. Leaves are matched by position, since both sides have the domain X⃗. The side condition asks three things of the cells:
+
+- **(R1) Trees.** Both images are single trees, and one of them is headed by a node.
+- **(R2) Orientation.** Order nodes by their position in Π. One of ⟦s⟧ > ⟦t⟧ or ⟦t⟧ > ⟦s⟧ must hold in the lexicographic path order for that precedence, and the rule is oriented that way. This makes the system terminating. Since the cells are invertible, the direction of an entry carries no information.
+- **(R3) No critical pairs.** No left side unifies with a node-headed proper subtree of a left side. No two different left sides unify at the root. The system is left-linear, because leaves are positional. So it is orthogonal, and hence confluent.
+
+Then:
+
+  SC_rw(Π, A) :⟺ (R1)–(R3) hold, the two lowest maps of A have equal normal forms, and every object and every class occurs in A.
+
+A *class* is a set of nodes joined by the rules. Occurring in A means occurring as a variable of A, or as an object of a node that A mentions.
+
+Fullness is read on the whole type, not on each lowest map. The comparisons below use the copy-1 objects on one side and the copy-0 objects on the other. Their inverse laws have the same map on both sides. In a discrete device, fullness plays no part in soundness. It only keeps the head from being vacuous in a variable.
+
+When every cell is between two nodes, §2.4 applies unchanged. The rewriting form is used as soon as some inv 2-cell has a composite boundary. In this form, cells of dimension ≥ 3 are refused for now (see below).
+
+**The instance (HR) needs: the cylinder.** For a bare Π, let Cyl(Π) be:
+- two copies x₀, x₁ of each object and f₀, f₁ of each node;
+- a node e_x : x₀ → x₁ for each object, unmarked and arbitrary;
+- for each node f : (x₁ … xₙ ▸ y), an inv square s_f : f₁ ∘ ⟪e_{x₁}, …, e_{xₙ}⟫ ⇒ e_y ∘ f₀;
+- in the order objects, e's, copy 0, copy 1, squares.
+
+Cyl(Π) satisfies (R1)–(R3):
+- Each rule rewrites f₁ with e's at all its inputs to e above f₀, and f₁ is the largest node in the rule.
+- A left side's only proper node subtrees are e's, and no left side is headed by an e.
+
+For each head c : A over Π, the comparison of c at the two ends, whiskered by the e's, is an instance over Cyl(Π). So are its reverse, its inverse laws, and every higher filler between such composites. The lowest-level case is c₁ ∘ ⟪e⟫ ⇒ e ∘ c₀. This is (HR) for every bare head. It is what the marked-gluing translation uses (`conjectures/outbox/homotopy-canonicity-marked-gluing-analysis.md` §5.3, second bullet): "The changing object legs themselves are arbitrary maps. The transformations to which slot functoriality is applied are the invertible squares."
+
+**Soundness. Argument level, for review.**
+- *The cylinder.* A map Cyl(Π) → 𝒱 is two node assignments φ₀ and φ₁, maps e_x, and invertible squares. That is, it is an arrow φ₀ → φ₁ of algebras over the free planar ∞-operad O_Π: in ∞-categories every transformation of algebras is strong. So Cyl(Π) with its squares inverted presents the Boardman–Vogt tensor O_Π ⊗ Δ¹, whose algebras are Fun(Δ¹, Alg_{O_Π}).
+  - Its colours are pairs (x, i). Its operations (x⃗, i⃗) → (y, j) are those of O_Π, the discrete set of planar trees, when every iᵢ ≤ j, and there are none otherwise.
+  - So the device is discrete, and its operations are the normal forms the side condition compares. Each rule pushes e's toward the root, and a tree is normal exactly when no f₁ has e's at all its inputs. There is one operation per tree of O_Π and level pattern, so distinct normal forms are distinct operations.
+  - The tensor is with a 1-category, which has only unary operations, so no E₂-type phenomenon arises (Lurie, *Higher Algebra*, §2.2.5).
+- *The general rewriting form.* The presented operad is F_mm(Π) with the oriented cells adjoined as invertible 2-cells. The system is convergent with no critical branchings. Squier's theorem gives a homotopy basis by critical branchings, here for term rewriting (Malbos–Mimram, *Homological computations for term rewriting systems*, FSCD 2016). The higher Kobayashi–Guiraud–Malbos resolution (Guiraud–Malbos, *Higher-dimensional normalisation strategies for acyclicity*, Adv. Math. 2012) is generated by critical n-branchings, and there are none for any n. So the (ω,1)-presentation is acyclic, and each hom is a disjoint union of contractible components indexed by normal forms.
+  - The step from polygraphic acyclicity to discreteness of the ∞-operad's operation spaces is the same step §2.4 takes for inverted pasting contexts. It is the part to check.
+- *The orthogonality condition is essential.* Two squares with one source (ΠC-2 in Agda) give a critical pair with no filler. The two composites to e ∘ f₀ are then distinct points of one component, joined by a loop, and the rule would identify them.
+
+**What it does not reach yet.**
+- *Cylinders of Π with cells.* For α : g ⇒ h inv in Π, Cyl(Π) has α₀ and α₁ and the squares s_g and s_h. The rules α₁ and s_g overlap at g₁. The critical pair (e ∘ α₀) ∘ s_g ⇛ s_h ∘ ⟪α₁, e⟫ needs a 3-cell entry σ_α, the cylinder's component on α. Without σ_α the device has a loop. The general statement is:
+  - a convergent system;
+  - the (k+1)-cell entries are exactly one filler for each critical k-branching (Squier completion).
+
+  That is the next step for (HR) at heads over a Π with cells. **Open, owner this thread (S40(e1)).**
+- *Lax squares* (directed cylinders) belong to §2.3's form. §5.3 does not ask for them.
+
 ## 3. What becomes redundant
 
 | Clause | Under (SLOT-coh) | Check |
@@ -133,7 +182,7 @@ So spec §8.1 lists one former in place of the four laws and their reverses. The
 - In M, a (SLOT-coh) head is interpreted as a `coh` head is: the syntactic head together with the 𝒱-filler over it. The solution space is contractible because the 𝒱 side is. So "the syntactic output is a point of the contractible package" holds for the slot laws.
 - With the representing objects ⟪L⟫ and the rows at every slot (spec §8.0, Lemma R), the syntax's underlying ∞-category 𝓕₀ is a representable planar ∞-multicategory, i.e. monoidal. The tensor is ⟪–⟫, and the associator ⟪L, ⟪M⟫, R⟫ ≃ ⟪L, M, R⟫ is the invertible row comparison. Biclosure comes from \ and /.
 - **Naturality in invertible cells.** A monoidal structure on 𝓕₀ needs the structure cells to be natural in the paths of its mapping spaces, i.e. in invertible cells in every slot. §2.4 gives this, coherently, for the class D of *derivably* `inv` cells. It does not give it for cells invertible only by a tower, which carry no mark. So "𝓕₀ is monoidal" along arbitrary paths does not follow from any rule that reads marks. This is `kernel-soundness.md` §35.1's obstruction at a new place: the tensor joins the rows that need gluing along marked paths (consumer's item, §35.3 there).
-- **Still owed here for route (B)** (`kernel-soundness.md` §§30–36): the span translation needs, for each (SLOT-coh) head, one marked cell relating the head at the two ends of an `inv` transition cylinder ((HR) for these heads). The cylinder moves objects by `inv` maps and nodes by `inv` cells between composites, so Π^J has cells whose boundaries are composites, which §2.4 does not admit. **Open (owner this thread, with "Prove the whole kernel sound"):** extend §2.4 to cells between composites, where collapsing must stay discrete, or derive (HR) for the heads from §2.4 by conjugation.
+- **(HR) for the heads, for route (B)** (`kernel-soundness.md` §§30–36): the span translation needs, for each (SLOT-coh) head, one marked cell relating the head at the two ends of an `inv` transition cylinder. §2.5 gives this for every head over a bare Π: it is an instance over Cyl(Π), with arbitrary object legs e_x and invertible squares. This matches the use in the marked-gluing translation (§5.3 there). **Still open (owner this thread, with "Prove the whole kernel sound"):** heads over a Π with inv cells, whose cylinder needs the 3-cell fillers σ_α of §2.5's critical pairs.
 - **What stays with the consumer:** the gluing argument itself (`kernel-soundness.md` §§24–27, "Prove the whole kernel sound").
 
 ## 5. Agda
@@ -170,8 +219,25 @@ The side condition is `Binder/SlotCohSide`, generic in the former set. `CaTTExp.
 
    At a context, the instance has the type of the old `sc` clause. An argument for α without the mark is refused.
 
+7. **The rewriting form (§2.5).** At the cylinder of (x y : ⋆, f : ⟪x, x⟫ → y, c : ⟪⟫ → x), these are accepted:
+   - the square;
+   - the (HR) comparison f₁ ∘ (c₁, c₁) ⇒ e_y ∘ f₀ ∘ (c₀, c₀), and its reverse;
+   - its inverse law one level up;
+   - s_c written the other way round.
+
+   These are refused:
+   - the context without s_c (different normal forms);
+   - an unmarked square;
+   - a lax (`mps`) square;
+   - two squares with one source (overlap);
+   - a loop (no orientation);
+   - a cell into a list object;
+   - an unused object (not full).
+
+   `KernelSlotCohExamples.cyl-kernel` and `cyl-type` check the (HR) comparison g₁ ∘ c₁ ⇒ e_y ∘ g₀ ∘ c₀ in the integrated kernel (former `kh`), with its type read at a context.
+
 **Not in Agda (open, owner this thread, ledger S40(e1)):**
-- (HR) for the heads, for route (B) (§4);
+- (HR) at heads over a Π with cells: the 3-cell fillers of critical pairs (§2.5);
 - the cell form §2.3 and its device 𝔉_mm;
 - the stability laws (`BinderLaws`) for `pc`. They are immediate in substance, since the side condition sees only a closed telescope, but they are not proved;
 - removing `sn`, `su` and `si` from the kernel's list. They are kept in `BrepMMSlot` only for the comparison in item 1.

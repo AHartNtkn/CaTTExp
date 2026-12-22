@@ -374,3 +374,103 @@ cell-refusals :
   pside (Π₆m ▸ arr H (sl C6.h₀) (sl C6.h₁)) ∷
   pside (Π₆l ▸ arr (arr H (sl C6.h₀) (sl C6.h₀)) (bvar 0 5) (idv (sl C6.h₀))) ∷ [] ≡ false ∷ false ∷ []
 cell-refusals = refl
+
+------------------------------------------------------------------------
+-- 6. The rewriting form (notes/slot-coherence.md §2.5): the cylinder
+-- of Π = (x y : ⋆, f : ⟪x, x⟫ → y, c : ⟪⟫ → x). Cyl =
+--   0 x₀  1 x₁  2 y₀  3 y₁  4 eₓ : x₀ → x₁  5 e_y : y₀ → y₁
+--   6 f₀ : ⟪x₀, x₀⟫ → y₀  7 c₀ : ⟪⟫ → x₀  8 f₁ : ⟪x₁, x₁⟫ → y₁  9 c₁ : ⟪⟫ → x₁
+--  10 s_f : f₁ ∘ ⟪eₓ, eₓ⟫ ⇒ e_y ∘ f₀ (inv)   11 s_c : c₁ ⇒ eₓ ∘ c₀ (inv)
+
+module Cyl where
+  x₀ x₁ y₀ y₁ eₓ e_y f₀ c₀ f₁ c₁ : Tm
+  x₀ = bvar 0 0 ; x₁ = bvar 0 1 ; y₀ = bvar 0 2 ; y₁ = bvar 0 3
+  eₓ = bvar 0 4 ; e_y = bvar 0 5 ; f₀ = bvar 0 6 ; c₀ = bvar 0 7
+  f₁ = bvar 0 8 ; c₁ = bvar 0 9
+
+  X00 X10 X11 : Tm
+  X00 = lstT (x₀ ∷ x₀ ∷ []) ; X10 = lstT (x₁ ∷ x₀ ∷ []) ; X11 = lstT (x₁ ∷ x₁ ∷ [])
+
+  -- ⟪eₓ, eₓ⟫ : ⟪x₀, x₀⟫ → ⟪x₁, x₁⟫, one slot at a time.
+  ee : Tm
+  ee = cmp X00 X10 X11 (actT [] (x₀ ∷ []) x₁ (x₀ ∷ []) eₓ) (actT (x₁ ∷ []) (x₀ ∷ []) x₁ [] eₓ)
+
+  sqF-src sqF-tgt sqC-tgt : Tm
+  sqF-src = cmp X00 X11 y₁ ee f₁
+  sqF-tgt = cmp X00 y₀ y₁ f₀ e_y
+  sqC-tgt = cmp e₀ x₀ x₁ c₀ eₓ
+
+  base₁₀ : Ctx
+  base₁₀ = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ x₀ x₁ ▸ arr ⋆ y₀ y₁
+             ▸ arr ⋆ X00 y₀ ▸ arr ⋆ e₀ x₀ ▸ arr ⋆ X11 y₁ ▸ arr ⋆ e₀ x₁
+
+  sqF sqC : Ty
+  sqF = arr (arr ⋆ X00 y₁) sqF-src sqF-tgt
+  sqC = arr (arr ⋆ e₀ x₁) c₁ sqC-tgt
+
+  ΠC : Ctx
+  ΠC = base₁₀ ▸[ minv ∷ [] ] sqF ▸[ minv ∷ [] ] sqC
+
+  -- c ⊗ c, then f, in each copy: ⟪⟫ → ⟪x, x⟫ → y.
+  fcc₀ fcc₁ : Tm
+  fcc₀ = cmp e₀ (lstT (x₀ ∷ x₀ ∷ [])) y₀ (cmp e₀ x₀ (lstT (x₀ ∷ x₀ ∷ [])) c₀ (actT [] [] x₀ (x₀ ∷ []) c₀)) f₀
+  fcc₁ = cmp e₀ (lstT (x₁ ∷ x₁ ∷ [])) y₁ (cmp e₀ x₁ (lstT (x₁ ∷ x₁ ∷ [])) c₁ (actT [] [] x₁ (x₁ ∷ []) c₁)) f₁
+
+  -- The span-translation comparison of the head f ∘ (c, c):
+  -- f₁ ∘ (c₁, c₁) ⇒ e_y ∘ f₀ ∘ (c₀, c₀).
+  hr : Ty
+  hr = arr (arr ⋆ e₀ y₁) fcc₁ (cmp e₀ y₀ y₁ fcc₀ e_y)
+
+  -- Its reverse, and a higher coherence: hr ; hr⁻ ⇛ 1.
+  hrR : Ty
+  hrR = arr (arr ⋆ e₀ y₁) (cmp e₀ y₀ y₁ fcc₀ e_y) fcc₁
+
+  ΠC-noC : Ctx                     -- without s_c: c₁ and eₓ ∘ c₀ differ
+  ΠC-noC = base₁₀ ▸[ minv ∷ [] ] sqF
+
+  -- s_f unmarked, s_f lax (mps), and a second square parallel to s_f.
+  ΠC-u ΠC-m ΠC-2 ΠC-loop : Ctx
+  ΠC-u = base₁₀ ▸ sqF ▸[ minv ∷ [] ] sqC
+  ΠC-m = base₁₀ ▸[ mps ∷ [] ] sqF ▸[ minv ∷ [] ] sqC
+  ΠC-2 = base₁₀ ▸[ minv ∷ [] ] sqF ▸[ minv ∷ [] ] sqC ▸[ minv ∷ [] ] sqF
+  ΠC-loop = base₁₀ ▸[ minv ∷ [] ] arr (arr ⋆ X00 y₁) sqF-src sqF-src
+
+  -- s_c written the other way round (oriented by the order), and ΠC
+  -- with an extra object z that no side uses (not full).
+  ΠC-rev ΠC-z : Ctx
+  ΠC-rev = base₁₀ ▸[ minv ∷ [] ] sqF ▸[ minv ∷ [] ] arr (arr ⋆ e₀ x₁) sqC-tgt c₁
+  ΠC-z = base₁₀ ▸[ minv ∷ [] ] sqF ▸[ minv ∷ [] ] sqC ▸ ⋆
+
+  -- A cell into a list object (a whiskered square) is not a rule.
+  ΠC-list : Ctx
+  ΠC-list = base₁₀ ▸[ minv ∷ [] ] arr (arr ⋆ X00 X11) ee ee
+
+open Cyl using (ΠC; hr; hrR; sqF; sqC)
+
+-- The two comparisons as heads over ΠC, and the inverse law
+-- hr ; hr⁻ ⇛ 1 at the next level.
+module CylHi where
+  open Cyl
+  tgtE : Tm
+  tgtE = cmp e₀ y₀ y₁ fcc₀ e_y
+  h hR : Tm
+  h  = slotCohT ΠC hr  (bvS 12)
+  hR = slotCohT ΠC hrR (bvS 12)
+  law : Ty
+  law = arr (arr (arr ⋆ e₀ y₁) fcc₁ fcc₁) (vc e₀ y₁ fcc₁ tgtE fcc₁ h hR) (id2 e₀ y₁ fcc₁)
+
+cyl :
+  pside (ΠC ▸ sqF) ∷                    -- the square itself
+  pside (ΠC ▸ hr) ∷                     -- the (HR) comparison of f ∘ (c, c)
+  pside (ΠC ▸ hrR) ∷                    -- and its reverse
+  pside (Cyl.ΠC-noC ▸ hr) ∷             -- without s_c: different normal forms
+  pside (Cyl.ΠC-u ▸ hr) ∷               -- an unmarked square
+  pside (Cyl.ΠC-m ▸ hr) ∷               -- a lax square
+  pside (Cyl.ΠC-2 ▸ hr) ∷               -- two squares with one source: overlap
+  pside (Cyl.ΠC-loop ▸ arr (arr ⋆ Cyl.X00 Cyl.y₁) Cyl.sqF-src Cyl.sqF-src) ∷  -- a loop: not oriented
+  pside (Cyl.ΠC-list ▸ arr (arr ⋆ Cyl.X00 Cyl.X11) Cyl.ee Cyl.ee) ∷             -- a cell into a list
+  pside (Cyl.ΠC-rev ▸ hr) ∷             -- s_c reversed: the same rule
+  pside (Cyl.ΠC-z ▸ hr) ∷               -- z unused: not full
+  pside (ΠC ▸ CylHi.law) ∷              -- the inverse law, one level up
+  [] ≡ true ∷ true ∷ true ∷ false ∷ false ∷ false ∷ false ∷ false ∷ false ∷ true ∷ false ∷ true ∷ []
+cyl = refl

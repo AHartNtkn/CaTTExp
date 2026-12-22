@@ -92,7 +92,7 @@ Closure rules, each a proved closure theorem:
 - The decision procedure for the first base rule (positive path 2-polygraphs) is **Agda-checked** (`src/CaTTExp/Lim/Hpol.agda`).
 - That the test selects exactly that class is **proved** in the module (`hpol-sound`, `hpol-complete`).
 - The obligation for that rule is **open**. Its homotopicality is cited from Chanavat (Cor. 3.39), not formalized. Plan: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
-- The remaining base rules and the closure rules are **open**: neither their tests nor their obligations are formalized (ledger B25, B26; both closed 2026-12-22: nothing in the kernel uses the fast path).
+- The remaining base rules and the closure rules are not formalized, neither tests nor obligations. This is not pursued, because nothing in the kernel uses the fast path (ledger B25, B26).
 
 **Source.** `notes/design-decisions.md` §2.2, §2.7.
 
@@ -108,9 +108,9 @@ The encoded cone-recognition rules accept the lax cone over the bubble σ : 1_x 
 - *Option A: never.* The elaborator tries the base rules, and if they fail it builds a resolution silently. Nothing to learn; presentation sizes can jump without explanation.
 - *Option B: as an optional annotation* the user can write to assert the fast path, with an error if it does not derive. Lets an author pin presentation size; one more concept.
 - *Option C: as a report only.* The elaborator states which path it took for each limit. Explains sizes without adding syntax.
-- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option C (report only). By §4.4, ⊢hpol changes presentation sizes and never what is derivable, so an annotation (B) would assert a performance property in the source. Re-tested 2026-12-16 with 2-dimensional diagrams in the checker: each such base gets a report line naming the ⊢hpol rule or why none applies, with no verdict change (`checker/vignettes/14-diagrams.ktt`; `notes/kernel-checker.md` K13).
+- **Decision (evidence: `notes/surface-decisions.md`):** Option C (report only). By §4.4, ⊢hpol changes presentation sizes and never what is derivable, so an annotation (B) would assert a performance property in the source. Tested with 2-dimensional diagrams in the checker: each such base gets a report line naming the ⊢hpol rule or why none applies, with no verdict change (`checker/vignettes/14-diagrams.ktt`; `notes/kernel-checker.md` K13).
 
 **Q4.2. How bases are written.** The kernel takes any well-formed context.
 - *Option A: as contexts.* Uniform with the rest of the kernel; a base such as μ : a · a ⇒ a needs the composite a · a written as a coherence term.
 - *Option B: as polygraph presentations* (generators with source and target words), elaborated to contexts. Closer to how ordinary diagrams are drawn; needs a word-to-term elaborator that chooses bracketings, and different bracketings give different (equivalent) contexts.
-- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option A (contexts). With named heads (Q1.2) a context reads as a presentation, the head naming the bracketing (`10-surface`, the monoid-shaped context), and Q0.3's insertion connects bracketings. Re-tested with 2-dimensional limit diagrams (`checker/vignettes/14-diagrams.ktt`): the bracketing written in a diagram 2-cell's boundary determines its legs' types, through the cone's extension to paths (chapter 5, §5.4.2).
+- **Decision (evidence: `notes/surface-decisions.md`):** Option A (contexts). With named coherences (Q1.2) a context reads as a presentation, the name fixing the bracketing (`10-surface`, the monoid-shaped context), and Q0.3's insertion connects bracketings. Tested with 2-dimensional limit diagrams (`checker/vignettes/14-diagrams.ktt`): the bracketing written in a diagram 2-cell's boundary determines its legs' types, through the cone's extension to paths (chapter 5, §5.4.2).

@@ -98,6 +98,8 @@ A one-cell datum works for `trunc n` because the higher levels follow from one l
 
 ## 7. Deriving (T-init) and (O-pd) (S74(b), 2026-12-16) [sketch, with gaps]
 
+> **Superseded for (T-init), 2026-12-22:** `truncation-of-initial-models.md` derives it without Lemma W, with `inv` operations X → X and directed parameters included. §7.1 on (O-pd) stands.
+
 Both clauses now conclude a witness (a `grpd` mark plus a filler head). The question is whether that witness is computed from other rules. Answer so far: **(O-pd) reduces to inherited gaps of T-graph's encode–decode; (T-init) without `inv` marks reduces to one missing lemma (the witness-family lemma W below), which the already-"derived" groupoid case also needs.** Independent check 2026-12-16 (subagent review of this section): the first draft claimed both as derived; the repairs below are the review's.
 
 ### 7.1 (O-pd) by induction on dimension

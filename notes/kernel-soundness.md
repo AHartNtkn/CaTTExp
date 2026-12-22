@@ -1424,16 +1424,13 @@ The response's proof survives with one more reading, **(R4′): the family's cel
 New form. E_v over a variable v : x → y of dimension d ≥ 2 is a map (γ(x) ⊗ Dᵈ⁻¹) ×_{γ(x)} E_x → E_y over γ(v). It is pseudo-natural at vertical cells and free at cocartesian lifts, with κ_v inv at marked v. The marked cotensor is defined by maps W × ⟦D¹⟧ → E, and Fib(X) includes the triangle cells of ℓ^♮ ⊣ r^♮. DESC₀, DESC_{k+1}, DESC-cc and the R_μ equivalence are unchanged in form.
 
 - **DESC row (row 21, and the DESC lines of route (B)).** Unchanged. The row's argument goes through the R_μ equivalence, which is step 2 of the new text with the corrected target. Pseudo-naturality at unmarked index cells is a constraint on the family, so the semantic family classified by DESC still exists (Part III §2: functors into the cartesian-enriched classifier), and the restriction only removes the unsound families.
-- **§38.3, K_α components of β.** K_α is now the component of E_v restricted along the vertical inclusion (γ(x) ⊗ ∂) at the marked entry, which is κ_v.
+- **§38.3, K_α components of β.** κ_v sits at the top cell of Dᵈ⁻¹, not on a restriction to its boundary.
   - Pullback part: unchanged, covered by (LAM-inv) for the pullback lift.
-  - Transport part: it compares ℓ^♮ at two points of (p ↓ X)^♮ joined by an inv cell. In the new form, that inv cell is a vertical cell of the pullback, and pseudo-naturality at vertical cells makes E_v's action on it inv. So the component is inv by (OP-inv) as before, and it no longer needs κ_v's mark for this step.
-  - At d ≥ 3 the parity transport of PR 1605 is the same cell, read in the pullback coordinates.
-- **(B2).** The mark on κ_v^J at marked v stays. There is no new line at unmarked v: pseudo-naturality is part of the family's type, not a mark.
-- **Triangle cells in Fib(X).** These are inv in the fibrewise adjunction ℓ^♮ ⊣ r^♮ of an equivalence, which is the case at the cones route (B) uses, so §32.4's transport along an inv α is unaffected.
+  - Transport part: inv by (OP-inv) alone. ℓ^♮ is a map, and the two points it compares are joined by an inv cell. Pseudo-naturality at vertical cells plays no role here, and an inv cell of the pullback need not be vertical.
+- **(B2).** The mark on κ_v^J at marked v stays, and no mark is needed at an unmarked v. Two new lines are needed, both for declared marks: E_v's one boundary identification, and the triangle τ_ℓ, the only triangle kept since PR 1644.
+- **Triangle τ_ℓ in Fib(X).** It is inv because Fib(X) declares it. ℓ^♮ ⊣ r^♮ is not an equivalence at the cones, since ε^♮ is not inv.
 
-**Checked 2026-12-22 (`reviews/desc-by-construction-check-2026-12-22.md` §6): the conclusions hold; two reasons above are wrong.** κ_v is at the top cell, not on ∂. The transport part is inv by (OP-inv) alone, without pseudo-naturality. The triangle cell τ_ℓ (the only one kept since PR 1644) is inv because Fib(X) declares it, not because ℓ^♮ ⊣ r^♮ is an equivalence. (B2) gets the declared marks of E_v's boundary identification and of τ_ℓ.
-
-**Verdict, unchecked:** no change to the conclusions of §32.4 or §38.3. Only the coordinates of the K_α component change. I've asked the checker of the restatement to include this reread.
+**Verdict, checked 2026-12-22** (`reviews/desc-by-construction-check-2026-12-22.md` §6, PR 1646): there is no change to the conclusions of §32.4 or §38.3. The reasons above are the checker's replacements.
 
 ## 39. The four kernel items left by the marked gluing [in-house, 2026-12-22, argument level, unchecked]
 

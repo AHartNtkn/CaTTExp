@@ -154,6 +154,8 @@ import CaTTExp.RCProc.PsChain
 import CaTTExp.RCProc.PsChainSt
 import CaTTExp.RCProc.OpSeq
 import CaTTExp.RCProc.Seq
+import CaTTExp.RCProc.StrictFree
+import CaTTExp.RCProc.StrictGen
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle

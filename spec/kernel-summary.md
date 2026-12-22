@@ -111,20 +111,20 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 
 **Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for an object mark, where the evidence is the mark's datum, and for a declared scheme. It is checked structurally.
 ```
-inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}) | clock(…) | rel(p; e) | eqpt(v; e₁; w. (j, e₂))
+inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}) | clock(…) | rel(p; e) | eqpt(v; e₁; w. (j, e, e₂))
        | dinv(e) | dλ(e) | dρ(e)
 ps:    ! | conj(θ; e_θ, e′) | inv(e)
 mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 ```
-`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above, and evidence for α ps to (INV-pt) (below). `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv`, `dλ` and `dρ` are (DES-inv) and (DES) at evidence: if t is `inv` by e, then its inverses and the cells λ and ρ, as e supplies them, are `inv` too. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` transports a mark along an invertible cell. For `ps` and declared schemes it is derived ((S-conj), below), and for gap marks it is a rule. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8). `eqpt` is (EQ-pt), below; no corecursive instance of a cyclic certificate may occur inside e₁ or e₂.
+`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above, and evidence for α ps to (PS-fac) (§4). `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv`, `dλ` and `dρ` are (DES-inv) and (DES) at evidence: if t is `inv` by e, then its inverses and the cells λ and ρ, as e supplies them, are `inv` too. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` transports a mark along an invertible cell. For `ps` and declared schemes it is derived ((S-conj), below), and for gap marks it is a rule of its own, at fixed inputs and output. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8). `eqpt` is (EQ-pt), below; no corecursive instance of a cyclic certificate may occur inside e₁ or e₂.
 
 (EQ-pt), ch. 3 §3.3 (ledger S90):
 ```
 (EQ-pt)   v : J → W,   J, W, v not mentioning w,
           the comparison [⟦D¹⟧, J] → (J × J) ×_{W × W} [⟦D¹⟧, W]  inv   (LAX cotensor; false with the pseudo one, at ∂D² → D²)
-          Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ⇒ w  inv                ⟹  v inv  by eqpt(v; e₁; w. (j, e₂))
+          Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ⇒ w  inv                ⟹  v inv  by eqpt(v; e₁; w. (j, e, e₂))
 ```
-Sound in the coinductive model for all evidence, and in C for tower-free evidence: row (II) of the soundness table, with the formers that have an `inv` entry. Its canonicity row is mark transfer for `inv`. It is not known to follow from SUB's k-cores, so it may make the kernel stronger.
+Sound in the coinductive model for all evidence, and in C for tower-free evidence: row (II) of the soundness table, with the formers that have an `inv` entry. Its canonicity row is mark transfer for `inv`. It is not known to follow from SUB's k-cores, which are not known to give density even at finite k ≥ 2, so it may make the kernel stronger.
 
 (INV-pt), derived from (EQ-pt) without FULL: if α is a k-cell between maps W → Z, k ≥ 1, α is ps, and Γ, w : ⊤ → W ⊢ (w ; α) inv, then α is `inv` by evidence. Apply (EQ-pt) to the pullback J → W of the degenerate cells [Dᵏ⁻¹, Z] → [Dᵏ, Z] along the transpose of α; ps is used only at the interchanger a ⊗ α.
 
@@ -154,11 +154,12 @@ Sound in the coinductive model for all evidence, and in C for tower-free evidenc
 (CYL-ind)   Γ, E_δ ⊢ A,   Γ ⊢ d : A[δ, 1, refl⃗],   Γ ⊢ (δ′, c, q⃗) : E_δ
             ⟹  ind(A; d; δ′, c, q⃗) : A[δ′, c, q⃗],   comp(A; d) : ind(A; d; δ, 1, refl⃗) → d,  inv
 ```
-- *What A may be:* a cell type, a mark judgment, a comparison, or a cylinder of these. A gap mark, or an object mark given only by its judgment and not by its datum, may occur in A only where it does not depend on δ′, c or q⃗. An opaque definition (§5) records whether its body meets this condition.
+- *What A may be:* a cell type, a mark judgment, a comparison, or a cylinder of these. No part of A that depends on δ′, c or q⃗ may be a gap mark, or an object mark without its datum (`grpd_k`, `linv_p` or `trunc n` given only by its judgment). An object mark moves along c through its datum, and a gap mark moves only by its own `conj`. An opaque definition (§5) records whether its body meets this condition.
 - comp is a comparison over 1 when A is a judgment of evidence, and it is absent when A is a mark that needs no comparison. ind carries every mark that d has. Nothing reduces.
+- ind binds E_δ in A. Like every binding former, it may occur in the substitution of a coherence, but not in its context or type (§2).
 
 *Derived from it:*
-- **(S-conj)** If t P by e and c : t ⇝ t′ is a cylinder, then t′ P by conj(c; e), which is ind at A := "the target carries P" with base e. The top cell of c must be `inv` too.
+- **(S-conj)** If t P by e and c : t ⇝ t′ is a cylinder, then t′ P by conj(c; e), which is ind at A := "the target carries P" with base e. The top cell of c must be `inv` too. This covers `ps`, with no comp, but not the gap marks.
 - Every coherence κ : p ⇒ q of the coherence case carries P if P passes the generic check, by conj along the cylinder from 1_p to κ.
 - Instances of a ∀-clause are natural along cylinders of its parameters, at every level.
 - πᵢ and inst at ind evidence are ind at the clause, with base πᵢ(d) or an instance of d.
@@ -296,7 +297,7 @@ A 0-cell of 𝒦(W, L) is a map, so k = 0 lifts cells between maps. For both FUL
 
 The groupoid core is L^≃ := Sub(L; ; inv).
 
-**Derived k-cores (ch. 6 §6.9).** With (EQ-pt), T_k(Y) for k ≥ 2 is a derived term, exported as an opaque definition with the lifting rule for maps sending cells of level ≥ k to `inv` cells. This rests on the closure and monicity sketches and on (D)^k from (EQ-pt), none written as kernel terms.
+**k-cores from (EQ-pt) (ch. 6 §6.9).** With (EQ-pt), T_k(Y) for k ≥ 2, with the lifting rule for maps sending cells of level ≥ k to `inv` cells, is expected to be derivable, and is to be exported as an opaque definition once its body is written. No rule may use it until then. It rests on the closure, monicity and lifting sketches and on (D)^k from (EQ-pt).
 
 (FULL-mark), (SUB-mark) and (SUB-tail) recognise a composite ending in ι in any bracketing, and with identities after it.
 
@@ -310,7 +311,7 @@ At k = 0 it gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t. Standing constraint: no
 
 ## 7. Descent (DESC) (ch. 9 §9.2)
 
-**Cocartesian fibrations.** The marked cotensor [⟦D¹⟧, E]^♮ := ⟦D¹⟧\ᵐE has as maps W → [⟦D¹⟧, E]^♮ the maps W × ⟦D¹⟧ → E, and (p ↓ X)^♮ := E ×_X [⟦D¹⟧, X]^♮. For p : E → X, a cocartesian fibration over X is a substitution into the finite context
+**Cocartesian fibrations.** The marked cotensor [⟦D¹⟧, E]^♮ := ⟦D¹⟧\ᵐE has as maps W → [⟦D¹⟧, E]^♮ the maps W × ⟦D¹⟧ → E, and (p ↓ X)^♮ := E ×_X [⟦D¹⟧, X]^♮. A cocartesian fibration over X is given by the finite context
 ```
 Fib(X) := (E : ⋆, p : E → X cocart)
 ```
@@ -322,7 +323,7 @@ Fib(X) := (E : ⋆, p : E → X cocart)
 The data of the fibration at every level (ℓ^♮, the unit, ε^♮, τ_ℓ and those of the hom maps) are the projections of p's evidence.
 - *Distinguished.* A k-cell of E is distinguished if its comparison with the lift of its image, given by ε^♮ or its dual at that level, is `inv`. A family of cells indexed by W is distinguished if its components are, and its naturality cells at the cells of W are distinguished in the hom fibration. This is the property scheme `dist`.
 - *Cells.* A k-cell of Fib(X) is a k-cell over X between maps of total spaces whose mixed cell at every distinguished cell, of every level, is `inv`. This is the property scheme `cc`.
-- *Which maps are `cocart`:* gp(e) of (DESC₀), L → C of (LOC-fib), and the projection π_a : a ↓ C → C of a lax comma (ch. 9 §9.4), each by its own rule; every base change of a `cocart` map, and every map between `grpd_1` objects, by a certificate. The rules at v = − conclude `cart`.
+- *Which maps are `cocart`:* gp(e) of (DESC₀), L → C of (LOC-fib), and the projection π_a : a ↓ C → C of a lax comma (ch. 9 §9.4), for a point a : ⊤ → C, each by its own rule; every base change of a `cocart` map, and every map between `grpd_1` objects, by a certificate. The rules at v = − conclude `cart`.
 
 **Descent data.** Γ is a finite context with a marking μ of some of its variables of positive dimension, γ is a diagram over Γ, and S := colim^μ_Γ[γ]. Desc^μ(Γ; γ) has:
 - for each object variable x, a fibration (E_x, p_x) : Fib(γ(x));
@@ -359,6 +360,11 @@ A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) 
                   a map of Fib(C) that preserves the markings induces a map of Fib(C) between the localisations
 ```
 Loc_w(G) is the pushout G ⊔_{W×⟦D¹⟧} (W × ⟦J⟧), with J the walking invertible arrow, and w_X is the pulled-back marking.
+
+One more rule concludes `cocart`, for the comma of a point:
+```
+(DJ-cocart_L)  a : ⊤ → C                                   ⟹  π_a : a ↓ C → C cocart
+```
 
 **Both variances.** Every rule of this section, (FIB-tr) and (LOC-fib) included, holds at a variance v ∈ {+, −}. v = + is as written. v = − is its image under D = D_{2,3,…}: Fib^−(X) has cartesian fibrations ((CF-1) with a right adjoint to r′ : [⟦D¹⟧, E]^♮ → (X ↓ p)^♮ and an `inv` counit, the variances of (CF-hom) exchanged), over colim^{μ,−}_Γ[γ] := μ(D Cocone(Γ; X)[γ]), which is colim^μ_Γ[γ] at μ = all, with Desc^{μ,−} the D-image of Desc^μ, and tr^−_c : c₁*E → c₀*E. It is checked by dualizing, checking at v = + and dualizing back. D is a symmetry of every other rule, so every derivation dualizes (ch. 9 §9.2).
 

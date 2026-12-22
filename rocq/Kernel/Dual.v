@@ -227,7 +227,9 @@ Lemma dual_mark w G t A tag : good w -> ok_tm sig kit w G t A ->
   satisfies_mark sig kit' (dworld w) (dctx G) (dtm t) tag = satisfies_mark sig kit w G t tag.
 Proof.
   intros gw typed. destruct tag; cbn [satisfies_mark];
-    [now rewrite (judge_dual w G t A gw typed)..|exact (object_dual w G t A grade gw typed)].
+    [now rewrite (judge_dual w G t A gw typed)..|exact (object_dual w G t A grade gw typed)|].
+  (* A scheme mark is a context mark of a variable: D keeps variables and marks. *)
+  destruct t; reflexivity.
 Qed.
 
 Lemma dual_marks_list w G t A tags : good w -> ok_tm sig kit w G t A ->

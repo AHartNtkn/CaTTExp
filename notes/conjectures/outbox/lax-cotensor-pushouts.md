@@ -33,7 +33,7 @@ naturally in Y and in the globe (Σσ_j = σ_{j+1} for the collapses σ_j : Dʲ 
 
    *Marks.* A generator of Θ may be marked; a cone must then have an inv component there (partially lax limits). The pseudo pullback is the limit of a cospan with both arrows marked.
 
-   *Cotensors and restriction.* The lax cotensor of Y by a finite computad K is C_K Y := lim over K° of the constant diagram at Y (K° reverses every direction). Restriction along a map of computads K → K′, sending generators to composites, is Λ of the restricted cone C_{K′}Y → C_K Y, so that every comparison map below is a term of T.
+   *Cotensors and restriction.* The lax cotensor of Y by a finite computad K is C_K Y := lim over K° of the constant diagram at Y (K° reverses every direction); with this convention, cones with apex W over that diagram are the maps W ⊗ K → Y in the fixed orientation. Restriction along a map of computads K → K′, sending generators to composites, is Λ of the restricted cone C_{K′}Y → C_K Y, so that every comparison map below is a term of T.
 3. *Invertibility marks.* A judgment `t inv` on cells, closed under: coherences of the coherence case are inv; whiskerings and composites of inv cells are inv; every inv cell has destructors (a left and a right inverse with inv counits), and the inverses are inv; the comparison cells β of rule 2 and the comparisons of Λ on cells are inv; Λ of a modification whose components are inv is inv.
 4. *The probe comparison.* For finite pasting shapes Δ, Θ there is a derivable equivalence C_Δ C_Θ Y ≃ C_{Δ⊗Θ} Y, natural in Y, in the orientation fixed above. For Δ, Θ globes, C_{Dⁿ}Y is the lax cotensor of rule 2.
 

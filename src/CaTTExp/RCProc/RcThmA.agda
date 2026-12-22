@@ -5,8 +5,8 @@
 -- a context Γ when Γ has no 3-variables (`noDim3?`), satisfies Key2
 -- with the computed key (`Key2Dec.key2?`), and t, u have equal strict
 -- top chains (`perm?`); the answer is RCProc.ThmA.thmA's 3-cell.
--- `rcA` runs it on the support of the query (Support.viaSupport), and
--- `rcST` is rcS followed by rcA. All checks are boolean with soundness
+-- `rcA` runs it on the support of the query (Support.viaSupport).
+-- `rcST` is rcS, then rcA, then thmP on the whole context. All checks are boolean with soundness
 -- proofs, so every answer is a typed 3-cell.
 ------------------------------------------------------------------------
 module CaTTExp.RCProc.RcThmA where
@@ -56,6 +56,43 @@ perm-sound []      []      _ = ≈-refl
 perm-sound (x ∷ X) Y       p =
   ≈-trans (++-cong (≈-refl {x ∷ []}) (perm-sound X (rmB x Y) (∧-snd {memB x Y} p)))
           (≈-sym (rm-≈ x Y (∧-fst p)))
+
+-- perm? is complete for bag equality.
+private
+  count-mem : ∀ a Y {n} → count a Y ≡ suc n → T (memB a Y)
+  count-mem a (y ∷ Y) e with eqT a y
+  ... | true  = tt
+  ... | false = count-mem a Y e
+
+  count-rm : ∀ x Y a → T (memB x Y) →
+             count a Y ≡ (if eqT a x then suc (count a (rmB x Y)) else count a (rmB x Y))
+  count-rm x (y ∷ Y) a m with eqT x y in exy
+  ... | true rewrite eqT-sound x y (subst T (sym exy) tt) = refl
+  ... | false with eqT a y in eay | eqT a x in eax
+  ...   | true  | true  = ⊥-elim (subst T exy (subst (λ z → T (eqT z y)) (eqT-sound a x (subst T (sym eax) tt)) (subst T (sym eay) tt)))
+  ...   | false | false = trans (count-rm x Y a m) (cong (λ b → if b then suc (count a (rmB x Y)) else count a (rmB x Y)) eax)
+  ...   | false | true  = trans (count-rm x Y a m) (cong (λ b → if b then suc (count a (rmB x Y)) else count a (rmB x Y)) eax)
+  ...   | true  | false = cong suc (trans (count-rm x Y a m) (cong (λ b → if b then suc (count a (rmB x Y)) else count a (rmB x Y)) eax))
+
+  suc-inj′ : ∀ {m n} → suc m ≡ suc n → m ≡ n
+  suc-inj′ refl = refl
+
+perm?-complete : ∀ X Y → X ≈ Y → T (perm? X Y)
+perm?-complete []      []      _ = tt
+perm?-complete []      (y ∷ Y) p = ⊥-elim (z≢s (trans (at p y) (cong (λ b → if b then suc (count y Y) else count y Y) (eqT-refl y))))
+  where
+  z≢s : ∀ {n} → 0 ≡ suc n → ⊥
+  z≢s ()
+perm?-complete (x ∷ X) Y p = ∧-in mem (perm?-complete X (rmB x Y) (mk≈ λ a → go a))
+  where
+  ∧-in : ∀ {a b} → T a → T b → T (a ∧ b)
+  ∧-in {true} _ q = q
+  mem : T (memB x Y)
+  mem = count-mem x Y (trans (sym (at p x)) (cong (λ b → if b then suc (count x X) else count x X) (eqT-refl x)))
+  go : ∀ a → count a X ≡ count a (rmB x Y)
+  go a with eqT a x in e | at p a
+  ... | true  | q = suc-inj′ (trans q (trans (count-rm x Y a mem) (cong (λ b → if b then suc (count a (rmB x Y)) else count a (rmB x Y)) e)))
+  ... | false | q = trans q (trans (count-rm x Y a mem) (cong (λ b → if b then suc (count a (rmB x Y)) else count a (rmB x Y)) e))
 
 ------------------------------------------------------------------------
 -- No 3-variables, decided.
@@ -109,9 +146,9 @@ thmP {Γ} {A} {t} {u} dt du with shape2 A
 rcA : SupP.Proc closed
 rcA = SupP.viaSupport closed thmP
 
--- rcS, then Theorem A.
+-- rcS, then Theorem A on the support, then Theorem A on Γ itself.
 rcST : ∀ {Γ A t u} → Γ ⊢tm t ∶ A → Γ ⊢tm u ∶ A → Maybe (Ans Γ A t u)
-rcST dt du = orElse (rcS dt du) (rcA dt du)
+rcST dt du = orElse (rcS dt du) (orElse (rcA dt du) (thmP dt du))
 
 ------------------------------------------------------------------------
 -- When rcST answers, decided from the query alone (no derivations):
@@ -135,8 +172,12 @@ chkA Γ A t u = chkP Γ′ (A [ ρ ]ty) (t [ ρ ]tm) (u [ ρ ]tm)
 
 rcST-2 : ∀ {Γ A t u} (dt : Γ ⊢tm t ∶ A) (du : Γ ⊢tm u ∶ A) → T (chkA Γ A t u) → T (is-just (rcST dt du))
 rcST-2 dt du h =
-  orElse-r (rcS dt du) (rcA dt du)
-    (SupP.viaSupport-just closed thmP dt du (thmP-just (SupP.Support.dt′ closed dt du) (SupP.Support.du′ closed dt du) h))
+  orElse-r (rcS dt du) _ (orElse-l (rcA dt du) (thmP dt du)
+    (SupP.viaSupport-just closed thmP dt du (thmP-just (SupP.Support.dt′ closed dt du) (SupP.Support.du′ closed dt du) h)))
+
+-- Theorem A's checks on Γ itself.
+rcST-D : ∀ {Γ A t u} (dt : Γ ⊢tm t ∶ A) (du : Γ ⊢tm u ∶ A) → T (chkP Γ A t u) → T (is-just (rcST dt du))
+rcST-D dt du h = orElse-r (rcS dt du) _ (orElse-r (rcA dt du) (thmP dt du) (thmP-just dt du h))
 
 -- 1-dimensional queries between variables with equal paths (rcS's own
 -- branch, `RCProc.rcP-1`).

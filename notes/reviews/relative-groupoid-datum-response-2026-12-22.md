@@ -1,6 +1,6 @@
 # Independent check: response to `relative-groupoid-datum`
 
-*2026-12-22, thread "Check the DJ over L derivation". The object is `notes/conjectures/outbox/relative-groupoid-datum-analysis-2026-12-22.md` on main. I checked it against Campion, "The Gray tensor product of (∞,n)-categories", arXiv:2311.00205v1: Lemmas 3.6, 3.8, 3.11–3.13, Theorem 3.14, Corollary 3.15, Example 1.29 and Example 4.3, all read in the source. The check is by hand, at argument level.*
+*2026-12-22, thread "Check the DJ over L derivation". The object is `notes/conjectures/answered/relative-groupoid-datum-analysis-2026-12-22.md` on main. I checked it against Campion, "The Gray tensor product of (∞,n)-categories", arXiv:2311.00205v1: Lemmas 3.6, 3.8, 3.11–3.13, Theorem 3.14, Corollary 3.15, Example 1.29 and Example 4.3, all read in the source. The check is by hand, at argument level.*
 
 **Verdict: CORRECT, with two wording fixes.** Q1 is answered **yes** for every k ≥ 1. The datum is a section s, with an invertible cell ε, of the comparison c : C_{k−1}X → P := C_kX ×_{C_kB} C_{k−1}B, where C_j = [Dʲ, –]. It uses no Sub. Its space of solutions is contractible exactly when p is k-conservative.
 

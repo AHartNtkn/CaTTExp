@@ -1589,6 +1589,8 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 
 **Difference from the clock.** For (INV-clock), Part II §3 had to show that the new cancellation cells built by the clock also project to equivalences, via the strengthening in the base. Here the certificate marks every entry, so that step is immediate.
 
+**Scope (2026-12-22, `reviews/cyl-ind-attack-2026-12-22.md` §2).** The clock is not covered here but in Part II §3. If (CYL-ind) is added, projections πᵢ at ind evidence of a proof-relevant scheme need a line of their own. The review sketches it.
+
 **Inputs.** (i) For entailment certificates, closure of the certificate under the tower's entries, as in step 1. It holds by the certificate grammar, with syntactic membership. (ii) For fixE, the scheme's substitution clause, so that each projection is natural in the scheme's parameters and the unfolded terms live over one context. It holds: (fixE F ok j σ)[τ] = fixE F ok j (σ[τ]). (iii) Projections of a certificate are the recipe's cells (spec §3.9, (S-proj)). As separate heads they would have no displayed value for a proof-relevant scheme.
 
 **Status:** written and checked. Projections at (S-conj) evidence of a proof-relevant scheme are covered by `mark-schemes.md` §9.6 (argued, unchecked). If (i) fails for some certificate form, that form's conclusions get the Inv-tower reading instead, relative to the syntactic certificate as for the clock. The proof above still applies, provided its step 1 is replaced by Part II §3's strengthening.

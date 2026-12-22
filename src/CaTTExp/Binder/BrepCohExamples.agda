@@ -634,3 +634,42 @@ _ : ok (tyOf ε (bnd (cell pNatWC fwd pt) 0
     ok (tyOf Γm (bnd (cell pNatWB fwd pt) 0 n1Tel σm)) ∷ []
     ≡ false ∷ false ∷ false ∷ []
 _ = refl
+
+------------------------------------------------------------------------
+-- (C1) at pt: natW coherent with composition (N4, natWG) and identities
+-- (N5, natWI) in g, at ℕ with c := π_X ; s : ℕ → X, g := suc : ℕ → ℕ,
+-- h := zero : ⊤ → ℕ.
+
+n4Tel : Ctx
+n4Tel = Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ X) sBody ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ ℕ) suc′
+           ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) zero′
+
+n5Tel : Ctx
+n5Tel = Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ X) sBody
+
+_ : (tyOf ε (bnd (cell pNatWG fwd pt) 0 n4Tel ⟨⟩) >>= λ A → just (dim A)) ∷
+    (tyOf ε (bnd (cell pNatWI fwd pt) 0 n5Tel ⟨⟩) >>= λ A → just (dim A)) ∷ []
+    ≡ just 3 ∷ just 3 ∷ []
+_ = refl
+
+_ : wfTy ε (bnd (cell pNatWG fwd pt) 0 n4Tel ⟨⟩) ∷ wfTy ε (bnd (cell pNatWG bwd pt) 0 n4Tel ⟨⟩) ∷
+    wfTy ε (bnd (law lawL pNatWG pt) 0 n4Tel ⟨⟩) ∷ wfTy ε (bnd (law lawR pNatWG pt) 0 n4Tel ⟨⟩) ∷
+    wfTy ε (bnd (cell pNatWI fwd pt) 0 n5Tel ⟨⟩) ∷ wfTy ε (bnd (cell pNatWI bwd pt) 0 n5Tel ⟨⟩) ∷
+    wfTy ε (bnd (law lawL pNatWI pt) 0 n5Tel ⟨⟩) ∷ wfTy ε (bnd (law lawR pNatWI pt) 0 n5Tel ⟨⟩) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- Negatives: selector ≠ 0; h's codomain is not g's domain (h : ⊤ → X);
+-- h mentioning Δ; N5 at a body over ⊤ while W's tag is ℕ; N5 with W
+-- mentioning Δ (W := X).
+_ : ok (tyOf ε (bnd (cell pNatWG fwd pt) 1 n4Tel ⟨⟩)) ∷
+    fullSide (cell pNatWG fwd pt) 0
+      (Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ X) sBody ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ ℕ) suc′
+          ▸ tag ⋆ one ▸ tag (arr ⋆ one X) (bvar 0 1)) ∷
+    fullSide (cell pNatWG fwd pt) 0
+      (Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ X) sBody ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ ℕ) suc′
+          ▸ tag ⋆ one ▸ tag (arr ⋆ one ℕ) (bvar 0 1)) ∷
+    ok (tyOf ε (bnd (cell pNatWI fwd pt) 0 (Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ one X) (bvar 0 1)) ⟨⟩)) ∷
+    fullSide (cell pNatWI fwd pt) 0 (Tθ ▸ tag ⋆ X ▸ tag (arr ⋆ X X) (idT X)) ∷ []
+    ≡ false ∷ false ∷ false ∷ false ∷ false ∷ []
+_ = refl

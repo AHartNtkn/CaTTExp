@@ -943,6 +943,46 @@ The k-cores wait on r6. Before the spec changes, two checks are needed:
 
 Owner: this thread. Spec text after both checks.
 
+### 1.25 Two refinements of the SUB plan [2026-12-22, follow-up to §1.24, suggested by the coordinator]
+
+**(A) Exporting SUB-mark as a mark, not as evidence.** The fact to export is: for a low core S := LowCore_p(C) with inclusion ι, every j-cell θ of 𝒦(⊤, S) with 1 ≤ j < p has ι ∘ θ `inv`. Two ways to do it.
+
+*Way 1: a scheme mark on ι (the coordinator's idea).* Declare Pres_J(t : S → L) := ∀ θ a j-cell of 𝒦(⊤, S), j ∈ J. (θ ▹ t) [Inv], and put Pres_{[1,p)} in M_ι. (opq-mark) allows scheme marks, and (S-∀) is a generic rule of the judgment. So each ι ∘ θ gets the mark itself, and no reader has to accept evidence. This works as an interface. It fails in two places:
+1. *Admission.* The body must satisfy |Δ| ⊢ b_ι Pres_J. ∀-clauses have no intro in general (§3.9, (S-∀)). Only Grpd_k and Trunc_n have a one-level generic intro. So Pres_J needs its own (PRES-intro): from a derivation of (θ ▹ t) inv for generic θ, conclude t Pres_J. Its premise at t := ι is the low test at ι, which `low-cores-higher-cuts.md` proves. Its soundness is substitution of the generic θ. Prop. 8.2's collapse argument for Ps uses y composed before t in a Gray tensor. θ ▹ t is a whisker, so that argument does not apply as it stands, but this is not yet checked. The rule replaces SUB-mark, so the rule count does not change.
+2. *Suspension stability.* A scheme must be suspension-stable (§3.9). The clause names the fixed object ⊤, and a suspended copy, whose base is a 2-cell in a hom, has no terminal object to name. The ⊤ cannot be dropped: over a general source W, a j-cell of 𝒦(W, S) has naturality cells one level up, which a low core does not invert.
+
+*Way 2 (recommended): an object mark on S, and a cell reader.* Put `linv_p` in M_S, since (opq-mark) allows object marks. Add the cell reader (OBJ-low): θ a j-cell of 𝒦(⊤, C), C linv_p, 1 ≤ j < p ⟹ θ inv. It is (OBJ-k)'s counterpart and reads the atom as a shortcut. Then ι ∘ θ is a whisker of an inv cell, so it is inv by the closure rules, as a judgment. Object marks are not schemes, so suspension stability does not arise. `linv_p` is already read on C's own cells. Two points remain:
+- *The circle in admission, broken by staging.* `linv_p` is the datum over the low core, so o_S cannot carry it directly: M_o may not mention o. So:
+  1. o₁ := LowCore_p, with no mark;
+  2. `linv_p` := the retract datum over o₁;
+  3. o₂ := o₁ with M = {linv_p}. Its body mark is the datum s : o₁(C) → o₁(o₁(C)), from o₁'s lifting rule at the identity. The premise is that the cells of o₁(C) below level p are inv. That follows from the low test at ι, together with the relative mark "ι grpd_1 relatively" from cut one (§1.18), which reflects inv along ι.
+- *(OBJ-low) is not admissible from the datum.* The admissibility argument for (OBJ-k) (§3.3) uses (SUB-tail) on θ ▹ s_C. For `linv_p` the same step needs exactly the fact being exported, so (OBJ-low) has to be a primitive reader. It is sound by the reading of `linv_p`: in Cat_ω, C's cells below p are invertible. It adds one reader rule. It does not need SUB-mark.
+
+*For the k-cores, nothing is needed.* SUB's k-core profile marks no low level, so SUB-mark says nothing there. (SUB-tail) is the statement "S grpd_k": an object mark, exported by the same staging, and read by (OBJ-k). So Cost 1 of §1.24 shrinks to one reader rule, and only at the low cores.
+
+**(B) Relative `linv_p` in place of the single-level profiles π_d.** This works. It leaves SUB with only the k-cores.
+- *The mark.* "p linv_p (relatively)" on p : S → T reads: a d-cell u of 𝒦(⊤, S) with 1 ≤ d < p is inv as soon as u ▹ p is. That is exactly what the d-th π_d pair of the low-cell datum says (spec §9.3). On an unbased sort it is the absolute mark.
+- *Intro.* (LINV-intro-rel) has (GRPD-intro-rel)'s form, at a fixed source ⊤ and with no (GLB), because lax homs raise dimensions:
+  Γ, α a generic d-cell of 𝒦(⊤, S), β : (α ▹ p)^{inv} ⊢ inverse data for α, for each 1 ≤ d < p ⟹ p linv_p relatively.
+- *Use.* The evidence former rel(p; e) of §3.7, extended to the levels d < p at source ⊤.
+- *Generic model.* The premise is the one the spec already proves for μΔ → B ("Generic model": π_{X,Δ} ∘ u is inv by the use rule, so its Λ is inv by (LAM-inv), and u is joined to Λ by an inv cell). It is now met as (LINV-intro-rel)'s premise, not as SUB-uni's at ⟨π₁⟩.
+- *Semantics.* Conservativity at level d is right orthogonality to the single map Dᵈ → J_d, which inverts the top cell. That map is an epimorphism, so lifts are unique. The models with relative `linv_p` therefore form a small-orthogonality class, and μΔ exists by the same reflectivity argument as for relative `grpd_k`.
+- *A possible gain.* The spec's scope note says that "Sub(X; π) is not a right-strong target, so INIT's directed clause and (INIT-lax) do not cover a `linv_p` carrier with p ≥ 2". With no Sub(X; π_d) entries, that reason is gone. Whether the directed clause then covers these carriers is to be checked.
+- *Cost.* One intro rule and one evidence case. This mirrors relative `grpd_k`.
+
+**Outcome.** With (A) Way 2 and (B), SUB keeps only its k-core profiles. The kernel gains:
+- the staged opaque low cores;
+- (OBJ-low);
+- (LINV-intro-rel) and rel at levels below p;
+- Core_def in place of the groupoid core.
+
+What still needs checking:
+- (OBJ-low)'s soundness reading;
+- the staging step's premise, the cells of o₁(C) below p, at proof level;
+- whether the directed INIT clause covers relative-`linv_p` carriers.
+
+The checks of §1.24 shrink to the line-by-line pass of the low-core write-ups. With Way 2, no reader needs evidence.
+
 ## 2. The former SUB
 
 ### 2.1 Rules

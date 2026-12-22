@@ -6,7 +6,7 @@ Import ListNotations.
 (* The grpd grades of initial algebras, computed by the hook of
    Kernel/ObjectGrades.v over the names of Kernel/BrepExamples.v. *)
 Definition as_brep (k : name) := match k with n_brep b => Some b | n_des _ => None end.
-Definition grades ms t := all_grades names as_brep (fun _ _ => []) ms t.
+Definition grades ms t := all_grades names as_brep (fun _ _ => []) (fun _ _ _ => []) ms t.
 
 (* ℕ with its zero out of A: grpd_g when A is, and at least grpd_1. *)
 Example nat_grpd3 : grades [(0, grpd 3)] (N (var 0)) = [3]. Proof. reflexivity. Qed.

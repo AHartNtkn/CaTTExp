@@ -10,15 +10,20 @@ Import ListNotations.
    operations), when every operation's source is a sort or a parameter
    variable and every inv mark of an operation is on some X → X. Sources
    that are compound object terms give no grade.
+   The rule is (O-init-g); (T-init) concludes trunc and is cited only for the
+   condition on Δ (only X → X may be inv).
    The other cases of the kernel's hook (FULL with object marks, from "Prove
-   SUB's binder laws") enter as [extra], with their own obligations below. *)
+   SUB's binder laws") enter as [extra], which sees the marks and the term, and
+   [extra_node], which sees a former's head, index and the computed grades of
+   its arguments. Their obligations are hypotheses below. *)
 
 Section Grades.
 Context (sig : Signature).
 Local Abbreviation K := (constants sig).
 Context (brep : brep_name -> K) (as_brep : K -> option brep_name).
 Hypothesis as_brep_sound : forall k b, as_brep k = Some b -> k = brep b.
-Context (extra : marks -> Tm K -> list nat) (cells : Tm K -> Ty K -> verdict).
+Context (extra : marks -> Tm K -> list nat) (extra_node : K -> Data K -> list (list nat) -> list nat)
+  (cells : Tm K -> Ty K -> verdict).
 
 Definition is_all (b : brep_name) := match b_kind b with b_all => true | _ => false end.
 
@@ -70,17 +75,21 @@ Definition mu_rule (b : brep_name) (ix : Data K) (args : list (list nat)) : list
 Fixpoint all_grades (ms : marks) (t : Tm K) {struct t} : list nat :=
   declared_grades ms t ++ extra ms t ++
   match t with
-  | former k ix s => match as_brep k with Some b => mu_rule b ix (all_args ms s) | None => [] end
+  | former k ix s => extra_node k ix (all_args ms s) ++
+      match as_brep k with Some b => mu_rule b ix (all_args ms s) | None => [] end
   | _ => []
   end
 with all_args (ms : marks) (s : Sub K) {struct s} : list (list nat) :=
   match s with sub_empty => [] | sub_extend s' u => all_args ms s' ++ [all_grades ms u] end.
 
-Definition node ms (t : Tm K) : list nat :=
+Definition mu_node ms (t : Tm K) : list nat :=
   match t with
   | former k ix s => match as_brep k with Some b => mu_rule b ix (all_args ms s) | None => [] end
   | _ => []
   end.
+Definition xnode ms (t : Tm K) : list nat :=
+  match t with former k ix s => extra_node k ix (all_args ms s) | _ => [] end.
+Definition node ms (t : Tm K) : list nat := xnode ms t ++ mu_node ms t.
 
 Definition grade_hooks : hooks K := {| cell_hook := cells; object_hook := fun ms t => extra ms t ++ node ms t |}.
 Local Abbreviation h := (Some grade_hooks).
@@ -160,12 +169,17 @@ Qed.
 
 Lemma node_into ms t : forall g, In g (node ms t) -> In g (object_grades h ms t).
 Proof. intros g here. unfold object_grades. cbn [object_hook grade_hooks]. rewrite !in_app_iff. auto. Qed.
+Lemma mu_into ms t : forall g, In g (mu_node ms t) -> In g (object_grades h ms t).
+Proof. intros g here. apply node_into. unfold node. apply in_app_iff. now right. Qed.
+Lemma xnode_into ms t : forall g, In g (xnode ms t) -> In g (object_grades h ms t).
+Proof. intros g here. apply node_into. unfold node. apply in_app_iff. now left. Qed.
 Lemma extra_into ms t : forall g, In g (extra ms t) -> In g (object_grades h ms t).
 Proof. intros g here. unfold object_grades. cbn [object_hook grade_hooks]. rewrite !in_app_iff. auto. Qed.
 
 (* Stability under substitution, given that the extra cases are stable *)
 Hypothesis extra_stable : forall ms ns r t, scoped_tm (sub_len K r) t -> keeps_objects h ms ns r ->
   grades_le (extra ms t) (object_grades h ns (subst_tm K t r)).
+Hypothesis extra_node_mono : forall k ix A B, Forall2 grades_le A B -> grades_le (extra_node k ix A) (extra_node k ix B).
 
 Fixpoint grades_subst ms ns r t (scope : scoped_tm (sub_len K r) t) (kept : keeps_objects h ms ns r) {struct t} :
   grades_le (object_grades h ms t) (object_grades h ns (subst_tm K t r))
@@ -176,22 +190,27 @@ Proof.
     apply grades_app_l; [|apply grades_app_l; [now apply extra_stable|]].
     + destruct t as [x| | |]; try apply grades_nil.
       intros g here. apply declared_at in here as (y & [= <-] & here). exact (kept x g scope here).
-    + destruct t as [x|D A s|k|k ix s]; try apply grades_nil. cbn [node].
-      destruct (as_brep k) as [b|] eqn:dec; [|apply grades_nil].
-      apply (grades_into _ (node ns (subst_tm K (former k ix s) r))); [|apply node_into].
-      cbn [subst_tm node]. rewrite dec. apply mu_rule_le; [|exact (args_subst ms ns r s scope kept)].
-      intros E es ->. exists E. repeat split; auto.
+    + destruct t as [x|D A s|k|k ix s]; try apply grades_nil. unfold node. apply grades_app_l.
+      * apply (grades_into _ (xnode ns (subst_tm K (former k ix s) r))); [|apply xnode_into].
+        cbn [xnode subst_tm]. apply extra_node_mono. exact (args_subst ms ns r s scope kept).
+      * cbn [mu_node]. destruct (as_brep k) as [b|] eqn:dec; [|apply grades_nil].
+        apply (grades_into _ (mu_node ns (subst_tm K (former k ix s) r))); [|apply mu_into].
+        cbn [subst_tm mu_node]. rewrite dec. apply mu_rule_le; [|exact (args_subst ms ns r s scope kept)].
+        intros E es ->. exists E. repeat split; auto.
   - destruct s as [|s u]; cbn [all_args compose]; [constructor|].
     destruct scope as [scope_s scope_u]. apply Forall2_app; [exact (args_subst ms ns r s scope_s kept)|].
     constructor; [|constructor]. rewrite !all_grades_eq. exact (grades_subst ms ns r u scope_u kept).
 Qed.
 
-(* Unfolding opaque definitions, for a table that defines no BREP name *)
+(* Unfolding opaque definitions, for a table that defines no BREP name that has a rule *)
 Section Unfold.
 Context (defs : definitions sig).
-Hypothesis separate : forall b, defs (brep b) = None.
+Hypothesis separate : forall b ix r, brep_rule brep b ix = Some r -> defs (brep b) = None.
 Hypothesis bodies : scoped_bodies sig defs.
 Hypothesis extra_natural : forall ms t, grades_le (extra ms t) (object_grades h ms (unfold_tm sig defs t)).
+Hypothesis extra_node_natural : forall ms k ix s,
+  grades_le (extra_node k ix (all_args ms s)) (object_grades h ms (unfold_tm sig defs (former k ix s))).
+(* the argument grades only grow under unfolding: args_unfold below *)
 
 Lemma u_srcs q E js : srcs q E = Some js -> srcs q (unfold_ctx sig defs E) = Some js.
 Proof.
@@ -225,11 +244,17 @@ Proof.
     apply grades_app_l; [|apply grades_app_l; [apply extra_natural|]].
     + destruct t as [x| | |]; try apply grades_nil. intros g here. exists g. split; [lia|].
       unfold object_grades. apply in_app_iff. left. exact here.
-    + destruct t as [x|D A s|k|k ix s]; try apply grades_nil. cbn [node].
-      destruct (as_brep k) as [b|] eqn:dec; [|apply grades_nil].
-      apply (grades_into _ (node ms (unfold_tm sig defs (former k ix s)))); [|apply node_into].
+    + destruct t as [x|D A s|k|k ix s]; try apply grades_nil. unfold node. apply grades_app_l.
+      { cbn [xnode]. apply extra_node_natural. }
+      cbn [mu_node]. destruct (as_brep k) as [b|] eqn:dec; [|apply grades_nil].
+      apply (grades_into _ (mu_node ms (unfold_tm sig defs (former k ix s)))); [|apply mu_into].
       pose proof (as_brep_sound k b dec) as ->.
-      rewrite (u_brep sig brep defs separate b ix s). cbn [node]. rewrite dec.
+      intros g here. assert (free : defs (brep b) = None).
+      { unfold mu_rule in here. destruct ix as [|E es [| | | |]| | |]; try destruct here.
+        destruct b as [[] p q i]; cbn [is_all b_kind b_q b_i andb] in here; try destruct here.
+        destruct (declaration q i E es) eqn:d; [|destruct here].
+        eapply (separate _ (d_ctx E es d_nil)). cbn [brep_rule b_kind b_p b_q b_i]. rewrite d. reflexivity. }
+      revert g here. cbn [unfold_tm]. rewrite free. cbn [mu_node]. rewrite dec.
       apply mu_rule_le; [|exact (args_unfold ms s)].
       intros E es ->. exists (unfold_ctx sig defs E). split; [reflexivity|].
       split; [apply (u_declaration sig defs bodies)|]. split; [apply u_inv_ok|apply u_srcs].

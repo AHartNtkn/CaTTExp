@@ -165,6 +165,7 @@ ind at o's name gives o's action along every `inv` cylinder without reading b. F
 - The gluing case for ind, which is overturn condition (i), building on §1 of the soundness check.
 - (Core) for the two weakest formers: BREP with an open body, and ∀-clauses and certificates.
 - A check of the derivation of (≈-coh) from (S-coh′) at 1_u (`cylinder-induction.md` §5). If it fails, the soundness check of (≈-coh) as a rule, with its laws.
-- Uniqueness of (DES) inverses for user property schemes, which "property schemes need no comparison" rests on.
+- Uniqueness of (DES) inverses for user property schemes, which "property schemes need no comparison" rests on. *Proposed repair (`reviews/cyl-ind-attack-2026-12-22.md` §1, not yet applied):* ask for the comparison at every user scheme, and exempt only the built-in marks.
+- What πᵢ is at ind evidence, and that no corecursive instance occurs in the evidence of an ind's cylinder (same review, §2).
 - Whether C2 can be dropped from the side condition, since the soundness check's (Core) table lists gap marks as argued natural on cores.
 - *Not taken:* a mark `uinv` for cells that are `inv` without towers. It is not sound in C as proposed, and fails transport along D (`reviews/cyl-ind-uinv-check-2026-12-22.md`).

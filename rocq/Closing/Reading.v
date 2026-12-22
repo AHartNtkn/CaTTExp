@@ -15,10 +15,12 @@ Import ListNotations.
    For closing a binder: the body t is pat[inst], where pat is the pattern of
    Closing/Abstract.v and inst sends the parameters to the ambient subterms. So
    the marks of the body are the marks of the pattern, read where its
-   parameters have the marks of the ambient subterms (body_factors). A
-   declaration that is checked on the pattern sees every mark that the open
-   body has, hooks included: a hook reads the instance of the variables, and
-   that instance is the body. *)
+   parameters have the marks of the ambient subterms (body_factors). So a
+   declaration whose pattern is read where each parameter carries the marks of
+   its ambient subterm sees every mark that the open body has, hooks included:
+   a hook reads the instance of the variables, and that instance is the body.
+   This is the marks part of L3. That the pattern is typed there is assumed
+   (a hypothesis of body_factors), not proved here. *)
 
 Section Reading.
 Context (sig : Signature).

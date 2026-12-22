@@ -129,7 +129,7 @@ The form of (SLOT-coh) that mixes `inv` cells and directed cells is described in
 | Rule | Tests | Verdict | Model argument |
 |---|---|---|---|
 | (T-lim), (T-hom), (T-hom⁻), (T-exp), (T-unit) | n = −2 to 1; lax limits of sets | pass; T-hom⁻'s exclusion of n = 0 is needed | locality; exponential ideal |
-| (T-init) | operations X × X → X marked `inv` | pass; for `inv` operations other than X → X the tower argument should be written out, since localising can create higher cells. I checked X × X → X alone, where the operation is injective at each stage | Adámek tower in n-types |
+| (T-init) | operations X × X → X marked `inv`, alone and with X³ → X | pass; proof for `inv` operations of several inputs in §7 | Adámek tower in n-types; §7 |
 | (O-init) | sorts over D¹ | **D3** | the mark's locality class |
 | (O-colim), (O-init-g) | unmarked index cells excluded | pass | Cat_{k−1} is reflective and coreflective |
 | (O-pd) | generalised cells | pass | ⟦Γ′⟧ is gaunt |
@@ -152,5 +152,31 @@ The form of (SLOT-coh) that mixes `inv` cells and directed cells is described in
 | D1: new text for (–)^♮ in §9.2, Notation, kernel summary §7, `dj-over-l.md` | "Settle the kernel mark judgment" |
 | D2: (PW)'s `inv` case, "pseudo limits", exempt mark data; same change in `marked-init.md` | "Encode BREP at general diagrams" |
 | D3, D4: spec §9.1, §3.2, §9.3 | "Check the strict inner interchange proof" |
-| (T-init) with `inv` operations of several inputs: write out the tower | this thread |
+| (T-init) with `inv` operations of several inputs: second reading of §7 | not yet assigned; asked of the coordinator |
 | Re-read of D1–D4's repairs once merged | this thread |
+
+## 7. (T-init) with `inv` operations of several inputs [argument, not yet checked by anyone else]
+
+*Why it needs a proof.* The spec says that an `inv` mark is a reflective condition closed under n-types. That shows that n-truncated models are closed under what is needed, not that the initial model among all models is n-truncated. A stage of the localisation can leave the n-types: with X² ≃ X and X³ ≃ X over a parameter A, one stage contains A² ⊔_A A³ along the diagonals. For A = K(ℤ, 2) its fourth homology has rank 3 + 6 − 1 = 8, while a 2-type with the same second homology ℤ⁴ would have rank 10. So that stage is not 2-truncated.
+
+**Claim.** Under (T-init)'s side condition with n ≥ 0, μΔ is `trunc n`.
+
+*Reductions.* By (O-init-g), μΔ is an ∞-groupoid, so work in spaces. The base part of an `inv` operation S → X is S[⊤] ≃ ⊤, so S is X^r up to a contractible parameter. If some r = 0, then X ≃ ⊤ in every model, and μΔ = ⊤. Otherwise let T be the theory of the `inv` operations alone: d_j : X^{r_j} ≃ X, with inverse components c_{j,i}. Let L(A) be the free T-model on a space A, and let S′(X) be the sum of the sources of the other operations. Then μΔ is the colimit of X₀ = L(∅), X_{k+1} = L(S′(X_k)). S′ preserves n-types, also for nested sources, by induction on nesting. n-types are closed under filtered colimits. So it is enough that **L preserves n-types**.
+
+*Step 1: L of a set is a set.* Let M be a set with operations d_j, all injective, and x ∈ M outside the image of d_j. Adjoin y₁, …, y_r with d_j(y) = x. This is the free completion of a partial algebra. It is built by pushouts of sets along injections, so the pushout in spaces is a set. M embeds in it, and every d_k stays injective. Start from the free algebra, where the d_j are injective, and iterate until every element is split. The result is a set where every d_j is a bijection, so it is the localisation.
+
+*Step 2: normal forms and a faithful family of models.* Terms of T have the rules c_{j,i} d_j(p) → p_i and d_j(c_{j,1} p, …, c_{j,r} p) → p. They terminate and are confluent. Let K be a set with bijections K ≅ r_j × K. For a set Z, Z^K is a T-model in which each output coordinate of a term t copies one coordinate of one variable. Such models separate normal forms.
+- If t = d_j(p) and t′ agree in all of them, then so do p_i and c_{j,i} t′. By induction on the number of d's in the two terms, p_i = c_{j,i} t′, so t reduces to t′.
+- If neither term contains a d, they are words in the c's applied to variables. A K built from the free monoid on the c's, completed as in Step 1, separates them.
+
+So every t ∈ T(n) has a well-defined support, the set of variables it copies. If identifying some variables makes t independent of them, t did not depend on them before.
+
+*Step 3: filtered colimits.* L(A) is the colimit of Aⁿ over pairs (n, t ∈ T(n)), with a map (n, t) → (m, s) for f : n → m with f_* t = s, acting by A^m → Aⁿ. Fix a component s of A and take the part of L(A) over the generator x_s. By Step 2, the variables in the support of such a t all have label s, and t(a, …, a) = a. This index category is cofiltered:
+- *Two objects t, t′.* Restrict to supports and take t(t′(a₁₁, a₁₂, …), t′(a₂₁, …), …). Identifying along rows gives t, and along columns gives t′.
+- *Two parallel maps f, g out of t.* If f_* t = g_* t, then f = g on the support, and the restriction of t to its support equalises them.
+
+So the part over x_s is a filtered colimit of powers of A_s, which is an n-type.
+
+*Step 4: the other parts.* For u ∈ T(π₀A), the part over d_j(u₁, …, u_r) is the product of the parts over the u_i. The part over u is likewise the product of the parts over c_{j,1} u, …, c_{j,r} u, which are non-empty, so each of those is a retract of the part over u. Every u is reached from generators this way, and n-types are closed under products and retracts. ∎
+
+*Check against the example.* A² ⊔_A A³ is a stage only. The refinement d(e(…), e(…)) of Step 3 is adjoined later and fills it.

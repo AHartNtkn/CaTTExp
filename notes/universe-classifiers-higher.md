@@ -640,3 +640,12 @@ Not covered: anything above the thin level (CF-hom, CF-wh), the §6 counterexamp
 2. The header now names `fibre-⇒`/`fibre-⇐`.
 3. The header records that `W-stable` is on the nose, which is slightly stronger than τ up to invertible cells, and that lifts are chosen.
 4. The header records that the negative module states its pullback by hand.
+
+### 14.8 Functoriality of Loc in Fib(C) (2026-12-22, asked by "Prove the whole kernel sound" for C5⁺)
+
+C5⁺'s span translation of Loc (`reviews/c5plus-span-translation-check-2026-12-22.md` §3) needs the following. Let f : G → G′ be a map of Fib(C) that preserves the marking, f ∘ w ≅ w′ ∘ g. Then the induced map Loc(f) : L → L′ must be a map of Fib(C) at every level.
+
+- *Level 1 is derivable.* The localising pushout adds no objects, so every object of L is u(x) for some x in G. The unit u preserves cocartesian lifts, which is in (LOC-fib)'s conclusion, and lifts are unique up to an invertible cell. So the lifts of L are the images u(ℓ) of lifts ℓ of G. Then Loc(f)(u ℓ) ≅ u′(f ℓ), which is a lift because f and u′ preserve lifts.
+- *Levels ≥ 2 are not derivable by this argument.* The objects of the hom fibrations L(ux, uy) → C(qx, qy) include zigzags, which are not images of arrows of G. So their distinguished lifts are not images of distinguished cells of G, and the level-1 argument has nothing to push forward. No other derivation is known.
+- *Decision.* (LOC-fib)'s conclusion gains a **functoriality line** (spec §9.2): Loc(f) is a map of Fib(C). *Soundness:* Theorem LOC is natural in F along natural transformations, by its (Lax) input and Step 3. A marking-preserving cocartesian f straightens to F ⇒ F′ and lifts to F^♮ ⇒ F′^♮ in Mrk. Then ℒ gives F_L ⇒ F′_L, and (S) unstraightens it to a cocartesian functor L′ → L′′ that agrees with Loc(f) under κ, κ′. Under CF-L (Gepner–Heine 2607.18418, Prop. 3.2.12) a cocartesian functor preserves distinguished cells at every level, the same step Theorem LOC uses for the unit. The thin Agda shadow (§14.7) has no higher levels, so it does not test this line.
+

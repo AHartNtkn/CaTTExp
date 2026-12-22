@@ -191,8 +191,15 @@ pub enum Cmp {
     Uni,
     /// ε_h : ι ∘ ⟨h⟩ ⇒ h (true: ε⁻_h), args [F, h]
     Eps(bool),
-    /// η_f : ⟨ι ∘ f⟩ ⇒ f (true: η⁻_f), args [F, f]
+    /// η_f : ⟨ι ∘ f⟩ ⇒ f (true: η⁻_f), args [F, f]. Not a kernel rule
+    /// since S83 (spec §6.8): η is the lift of ε_{ι∘f}, η⁻ is (DES)'s; the
+    /// kernel refuses this node, the elaborator builds the derived term
     Eta(bool),
+    /// (FULL-lift), (SUB-lift): ᾱ : u ⇒ u′ for parallel maps u, u′ : W → F
+    /// and α : ι·u ⇒ ι·u′; args [F, u, u′, α]
+    Lift,
+    /// its comparison E_α : ι·ᾱ ⇛ α, inv; args [F, u, u′, α]
+    LiftE,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -230,6 +237,15 @@ pub enum Tm {
     Cone(BrepId, bool, Vec<TmId>, Vec<TmId>, TmId, Vec<TmId>),
     /// Λ on 2-cells. Mu: [γ] under the binder. Lim: c ++ c' ++ m.
     LamC(BrepId, TmId, Vec<TmId>),
+    /// Λ on 2-cells with arbitrary ends (S83, spec §9.3): (b, u, u′, m) for
+    /// parallel maps u, u′ : W → B. Lim: one component per diagram entry
+    /// (m_j : u;π_j ⇒ u′;π_j at an object, the 3-cell
+    /// κ_u,g ; (m_a ▹ θ_g) ⇛ m_b ; κ_u′,g at an arrow g : a → b). Mu: [γ]
+    /// under the binder, γ : u;π_gen ⇒ u′;π_gen. Type u ⇒ u′.
+    LamCU(BrepId, TmId, TmId, Vec<TmId>),
+    /// its comparison, inv: (b, u, u′, m, σ, j). Lim (σ empty), at an object
+    /// entry j: LamCU ▹ π_j ⇛ m_j. Mu, at a model σ: LamCU ▹ π_σ ⇛ γ[σ].
+    BetaCU(BrepId, TmId, TmId, Vec<TmId>, Vec<TmId>, u32),
     /// chapter 8 (multimaps)
     MM(Mm, Vec<TmId>),
     /// FULL and SUB: (former, arguments, body under one binder)
@@ -514,6 +530,23 @@ impl Store {
                 let w2 = self.map_tm(*w, depth, f, memo);
                 let c2 = self.map_vec(c, bd, f, memo);
                 self.tm(Tm::LamC(b2, w2, c2))
+            }
+            Tm::LamCU(b, u, u2, m) => {
+                let bd = self.body_depth(*b, depth);
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let x = self.map_tm(*u, depth, f, memo);
+                let y = self.map_tm(*u2, depth, f, memo);
+                let m2 = self.map_vec(m, bd, f, memo);
+                self.tm(Tm::LamCU(b2, x, y, m2))
+            }
+            Tm::BetaCU(b, u, u2, m, sg, g) => {
+                let bd = self.body_depth(*b, depth);
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let x = self.map_tm(*u, depth, f, memo);
+                let y = self.map_tm(*u2, depth, f, memo);
+                let m2 = self.map_vec(m, bd, f, memo);
+                let s2 = self.map_vec(sg, depth, f, memo);
+                self.tm(Tm::BetaCU(b2, x, y, m2, s2, *g))
             }
             Tm::Cm(k, a, b) => {
                 let a2 = self.map_vec(a, depth, f, memo);

@@ -71,6 +71,19 @@ pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
             brep(*b, out, tys);
             out.extend(m.iter().copied());
         }
+        Tm::LamCU(b, u, u2, m) => {
+            brep(*b, out, tys);
+            out.push(*u);
+            out.push(*u2);
+            out.extend(m.iter().copied());
+        }
+        Tm::BetaCU(b, u, u2, m, sg, _) => {
+            brep(*b, out, tys);
+            out.push(*u);
+            out.push(*u2);
+            out.extend(m.iter().copied());
+            out.extend(sg.iter().copied());
+        }
         Tm::Lam(b, w, c) | Tm::LamC(b, w, c) => {
             brep(*b, out, tys);
             out.push(*w);

@@ -64,6 +64,12 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   premises, (SUB-mark) at θ ▹ ι, and (SUB-grpd); `Sub{ L ; tail }` is the
   core (grpd 1). Not in this slice: ⟨–⟩ on cells above dimension 2, SUB's
   higher clause, ε on cells, a tail above level 1.
+  **Derived η (S83, K27):** the kernel terms are `lift(F; u; u′; α) : u ⇒ u′`
+  for any parallel maps u, u′ into F and α : ι·u ⇒ ι·u′ (FULL-lift; SUB-lift
+  as SUB-cons), and its comparison `liftE(F; u; u′; α) : ι·lift ⇛ α` (inv).
+  `etaf(F; f)` elaborates to lift(⟨f;ι⟩, f, ε_{f;ι}), `uni(F; α)` on a cell to
+  lift(⟨h⟩, ⟨h′⟩, ε_h ; α ; inv_l(ε_{h′})), and `epsinv`, `etafinv` to (DES)'s
+  `inv_l`. There is no primitive η or inverse.
 - **DES.** `inv_l`, `inv_r` (the two inverses of an `inv` cell) and the
   cancellation cells `inv_lam`, `inv_rho`. No equations.
 - **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
@@ -85,6 +91,13 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   `eta`/`eta'`, `cone`/`cone'` (strong model morphisms: one structure cell
   per entry of Δ, a 3-cell at a cell variable), `LamC`. Object marks: (T-lim) for limits (every atom but `linv p`),
   (O-init) and (T-init) for initial models.
+- **BREP: derived η (S83, K27).** `LamCU(B; u; u′; m…) : u ⇒ u′`, Λ on cells
+  between any parallel maps into B (limits: one component per entry, the
+  arrow components κ_u,g ; (m_a ▹ θ_g) ⇛ m_b ; κ_u′,g; initial models: one
+  body under the binder), with its comparison `betaCU(B; u; u′; m…; g | σ)`
+  (inv). `eta(B; f)` elaborates to LamCU(Λ(π∘f), f; β…), and `etaTri(B; f; g | σ)`
+  is its triangle. `beta'`, `betaC'`, `eta'`, `cone'` elaborate to (DES)'s
+  `inv_l` of the forward cell: the kernel has no primitive inverse.
 - **Sharing.** Terms, types, contexts, heads and diagrams are hash-consed;
   syntactic equality is node identity. Definitions (`let`) are kernel-level
   shared nodes: a definition applied to its own parameters is the stored node,

@@ -782,14 +782,11 @@ impl Elab {
                 let ms = dec_marks(&g[2])?;
                 return Ok(self.ck.st.tm(Tm::Cm(Cmp::Sub(n, ms, !g[3].is_empty()), vec![l], None)));
             }
-            "iota" | "uni" | "eps" | "epsinv" | "etaf" | "etafinv" => {
-                let (k, ar) = match n {
-                    "iota" => (Cmp::Iota, 1),
-                    "uni" => (Cmp::Uni, 2),
-                    "eps" => (Cmp::Eps(false), 2),
-                    "epsinv" => (Cmp::Eps(true), 2),
-                    "etaf" => (Cmp::Eta(false), 2),
-                    _ => (Cmp::Eta(true), 2),
+            "iota" | "uni" | "eps" | "epsinv" | "etaf" | "etafinv" | "lift" | "liftE" => {
+                let ar = match n {
+                    "iota" => 1,
+                    "lift" | "liftE" => 4,
+                    _ => 2,
                 };
                 one(g, ar)?;
                 let mut a = vec![];
@@ -799,7 +796,7 @@ impl Elab {
                     }
                     a.push(self.expr(&gr[0])?);
                 }
-                return Ok(self.ck.st.tm(Tm::Cm(k, a, None)));
+                return self.ck.cm_surface(n, a);
             }
             "pi" => {
                 one(g, 2)?;
@@ -839,13 +836,13 @@ impl Elab {
                     let m = self.model_exprs(b, &g[1])?;
                     let w = self.expr(&g[2][0])?;
                     let c = self.under(b, &g[3])?;
-                    return Ok(self.ck.st.tm(Tm::Beta(b, inv, m, w, c, 0)));
+                    return Ok(self.ck.des_if(inv, Tm::Beta(b, false, m, w, c, 0)));
                 } else {
                     one(g, 4)?;
                     let w = self.expr(&g[1][0])?;
                     let c = self.lim_cone(b, w, &g[2])?;
                     let gi = self.entry_index(b, &g[3][0])?;
-                    return Ok(self.ck.st.tm(Tm::Beta(b, inv, vec![], w, c, gi)));
+                    return Ok(self.ck.des_if(inv, Tm::Beta(b, false, vec![], w, c, gi)));
                 }
             }
             "betaC" | "betaC'" => {
@@ -859,19 +856,53 @@ impl Elab {
                     c.extend(self.lim_cone(b, w, &g[3])?);
                     c.extend(self.exprs(&g[4])?);
                     let gi = self.entry_index(b, &g[5][0])?;
-                    return Ok(self.ck.st.tm(Tm::BetaCL(b, inv, w, c, gi)));
+                    return Ok(self.ck.des_if(inv, Tm::BetaCL(b, false, w, c, gi)));
                 }
                 one(g, 4)?;
                 let m = self.model_exprs(b, &g[1])?;
                 let w = self.expr(&g[2][0])?;
                 let c = self.under(b, &g[3])?;
-                return Ok(self.ck.st.tm(Tm::BetaC(b, inv, m, w, c[0])));
+                return Ok(self.ck.des_if(inv, Tm::BetaC(b, false, m, w, c[0])));
+            }
+            "LamCU" | "betaCU" | "etaTri" => {
+                // S83: Λ on cells with given ends, LamCU(B; u; u′; m…), its
+                // comparison betaCU(B; u; u′; m…; σ… | g), and η's triangle
+                // etaTri(B; f; σ… | g), the comparison of η_f's Λ on cells
+                let b = self.brep_of(&g[0][0])?;
+                let mu = self.is_mu(b);
+                let (u, u2, m, rest) = if n == "etaTri" {
+                    if g.len() != 3 || g[1].len() != 1 {
+                        return Err("etaTri(B; f; σ | g)".into());
+                    }
+                    let f = self.expr(&g[1][0])?;
+                    let e = self.ck.brep_eta(b, f)?;
+                    let Tm::LamCU(_, u, u2, m) = self.ck.st.tmd(e).clone() else { unreachable!() };
+                    (u, u2, m, &g[2])
+                } else {
+                    let want = if n == "LamCU" { 4 } else { 5 };
+                    if g.len() != want || g[1].len() != 1 || g[2].len() != 1 {
+                        return Err(format!("{}: B; u; u′; components{}", n, if n == "LamCU" { "" } else { "; σ or entry" }));
+                    }
+                    let u = self.expr(&g[1][0])?;
+                    let u2 = self.expr(&g[2][0])?;
+                    let m = if mu { self.under(b, &g[3])? } else { self.exprs(&g[3])? };
+                    if n == "LamCU" {
+                        return Ok(self.ck.st.tm(Tm::LamCU(b, u, u2, m)));
+                    }
+                    (u, u2, m, &g[4])
+                };
+                let (sg, gi) = if mu {
+                    (self.model_exprs(b, rest)?, 0)
+                } else {
+                    (vec![], self.entry_index(b, &rest[0])?)
+                };
+                return Ok(self.ck.st.tm(Tm::BetaCU(b, u, u2, m, sg, gi)));
             }
             "eta" | "eta'" => {
                 one(g, 2)?;
                 let b = self.brep_of(&g[0][0])?;
                 let f = self.expr(&g[1][0])?;
-                return Ok(self.ck.st.tm(Tm::Eta(b, n == "eta'", f)));
+                return self.ck.eta_s(b, n == "eta'", f);
             }
             "cone" | "cone'" => {
                 one(g, 5)?;
@@ -880,7 +911,7 @@ impl Elab {
                 let t = self.exprs(&g[2])?;
                 let h = self.expr(&g[3][0])?;
                 let cs = self.exprs(&g[4])?;
-                return Ok(self.ck.st.tm(Tm::Cone(b, n == "cone'", s, t, h, cs)));
+                return Ok(self.ck.des_if(n == "cone'", Tm::Cone(b, false, s, t, h, cs)));
             }
             "LamC" => {
                 let b = self.brep_of(&g[0][0])?;
@@ -1068,7 +1099,7 @@ impl Elab {
         let end = sig.get(i as usize).copied().flatten()?;
         let b = self.brep_of(&g[0][0]).ok()?;
         self.ck.cnt.holes += 1;
-        Some(self.ck.st.tm(Tm::Eta(b, n == "eta'", end)))
+        self.ck.eta_s(b, n == "eta'", end).ok()
     }
 
     /// A let definition applied to arguments some of which need their type:
@@ -1287,7 +1318,7 @@ impl Elab {
                     let ft = self.ck.infer(end)?;
                     self.expr_want(&g[1][0], Some(ft))?
                 };
-                Ok(self.ck.st.tm(Tm::Eta(b, n == "eta'", f)))
+                self.ck.eta_s(b, n == "eta'", f)
             }
             (Expr::App(n, g, _), Some(w)) if n == "LamC" && g.len() == 3 && g[2].len() == 1 && needs_want(&g[2][0]) => {
                 // over an initial model: LamC(B; W; c) : Λ(c₁) -> Λ(c₂) for

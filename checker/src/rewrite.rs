@@ -101,6 +101,17 @@ impl Checker {
                 ch.extend(cs.iter().copied());
                 (Tm::Cone(b, i, z(&s), z(&tt), SK, z(&cs)), ch)
             }
+            Tm::LamCU(b, u, u2, m) => {
+                let mut ch = vec![u, u2];
+                ch.extend(m.iter().copied());
+                (Tm::LamCU(b, SK, SK, z(&m)), ch)
+            }
+            Tm::BetaCU(b, u, u2, m, sg, g) => {
+                let mut ch = vec![u, u2];
+                ch.extend(m.iter().copied());
+                ch.extend(sg.iter().copied());
+                (Tm::BetaCU(b, SK, SK, z(&m), z(&sg), g), ch)
+            }
             Tm::LamC(b, w, c) => {
                 let mut ch = vec![w];
                 ch.extend(c.iter().copied());

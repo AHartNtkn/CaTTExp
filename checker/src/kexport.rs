@@ -503,6 +503,7 @@ impl KExport {
                     Some(n) => format!("(bnd (ks Su.sIota) {n} {tel} ⟨⟩)"),
                 })
             }
+            Cmp::Lift | Cmp::LiftE => Err("a FULL/SUB lift (S83; the Agda Binder/Full lift is not in CaTTExp.Kernel's signature yet)".into()),
             Cmp::Uni | Cmp::Eps(_) | Cmp::Eta(_) => {
                 let (tel, sub) = self.cm_tel(ck, cx, a[0])?;
                 let h = a[1];
@@ -693,6 +694,7 @@ impl KExport {
                 let theta = self.brep_tel(ck, cx, b, sh, loc)?.0;
                 Ok(Self::bnd("kLam", &theta, 0, &tel, "⟨⟩"))
             }
+            Tm::LamCU(..) | Tm::BetaCU(..) => Err("Λ on cells with arbitrary ends or its comparison (S83: derived η; Agda's Brep Λ on cells has cone ends only)".into()),
             Tm::LamC(b, w, c) => {
                 if !matches!(ck.st.breps.get(b), Brep::Mu(_)) {
                     // Λ on cells over a limit (S77(e)): the two cones and

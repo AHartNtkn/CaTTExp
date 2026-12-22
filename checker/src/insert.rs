@@ -918,7 +918,7 @@ impl Checker {
                 let r = self.st.tm(Tm::LamC(b, w, args));
                 Ok(Some(r))
             }
-            _ => Ok(None),
+
         }
     }
 

@@ -344,8 +344,8 @@ of §3, as the companion counterexample shows.
 Run the accompanying files with Python 3.10+ and the native L checker.
 
 ~~~sh
-python3 -I gray-catt-base-fixing-decorations-check.py
-kcheck gray-catt-base-fixing-decorations.ktt
+python3 -I gray-catt-base-fixing-decorations-check-2026-12-22.py
+kcheck gray-catt-base-fixing-decorations-2026-12-22.ktt
 ~~~
 
 The Python calculation compares the differential on both sides of
@@ -357,3 +357,48 @@ controls for both. All 20 items passed. These finite checks complement
 the all-dimensional arguments. [R1]–[R3] refer to the reports pinned in
 the question. The additional L semimodel reference is
 <https://github.com/AHartNtkn/CaTTExp/blob/5e2182671e64c89881b485a6437933e5b7fd9238/notes/conjectures/answered/gray-catt-invertible-mixed-cells-r5-2026-12-15.md>.
+
+# Verification (2026-12-22, thread "Take over orphaned invertibility and colimit items") [pass at argument level; finite checks reproduce]
+
+The verifier did not write the response. The verifier did write the prompt, and an in-house sketch with an overlapping route (`notes/unified-engine.md` §5.3, "Base-fixing equivalence by cylinder lifting"). That sketch is under an independent check in the thread "Verify coherence for homwise Steiner diagrams", which has been told about this response. A further independent check of the response by that thread is welcome.
+
+**Finite checks.**
+- `python3 -I gray-catt-base-fixing-decorations-check-2026-12-22.py` exits 0. It reports 5,461 cone differentials, 36,409 cuts, 81 interval projections and 26,578 strand contexts, as claimed.
+- `checker/target/release/kcheck gray-catt-base-fixing-decorations-2026-12-22.ktt` reports 20 items, 0 failed. Both `fail` items are rejected for the stated reasons: the same/split type mismatch, and "(DES) needs v inv".
+
+**Instances (I) and (II), every finite Γ and every n (analysis §§2–4): pass.**
+- *§1 (elementary horn).* D_r → E_{r+1} is a trivial cofibration by FHM 2511.09849, Props. 4.1.2 and 4.4.2, in a native hom. These are the propositions r5 Appendix E5 uses for the L transfer. The vertex pull-back for coinciding vertices is correct, because restriction to selected homs preserves equifibrations.
+- *§2 (two tops).* This is the key new idea. The prism is compared with a context S that has **two independent copies** of the top atom, before the prism is made invertible. Two inputs make it work:
+  - Duplicating the last basis element keeps strong Steiner. The two copies have identical incidences and none with each other.
+  - In the disk, the missing atom sits at the first vertex and the sink, so no other words contain it. Hence the homwise strong Steiner theorem applies, as `unified-engine.md` §5.3 "Theorem HSS" does.
+
+  The collapse computation for the faces of k (one endpoint term of coefficient one on each side, the rest killed by projection) is checked by the script for m, d ≤ 8. The containment and equality argument via unitality and strong loop-freeness proves it in general. The gluing-of-spans step is correct, and it uses only cofibrant pushouts and the cube lemma. This avoids any transport against a directed cell, which is exactly where Proposition U4.6-rel failed.
+- *§3 (generic heads).* The cone extension (1) is a positive augmented chain map, associative under subdivision and natural in blocks. The script checks this exhaustively up to length 6 and degree 3, and the two-block computation proves it in general. The heads are chosen by FULL in the marked comparison context, with identity collapsed image, one field at a time. **Q2(a) follows for every pasting Q and n.**
+- *§4 (descent and Morita).* M(Γ) is built by pushouts of the disk inclusion along the combined data, with no relations on earlier entries. So i₁ and i₂ are trivial cofibrations under B, for **every** Γ: coherence of Γ is never used, and the R3 hom (x, z) stays fixed. Then:
+  - the retractions r_i come from lifting against terminal fibrations, and σ = r₂i₁, τ = r₁i₂;
+  - the relative homotopies come from a path object under A₂.
+
+  This is correct. The Morita form for initial models and representing objects follows by transport along natural equivalences of mapping spaces. **Q2(b) holds.**
+
+**General Q1 with the prompt's quantifier: false (comparisons §§1–4). Pass.**
+- The two systems differ only in where P_a sits in A_f ⊗ A_f, as P ⊗ 1 ("same") or 1 ⊗ P ("split"), with k(f, g) decorated by B_f ⊗ 1 in both.
+- Over any pasting substitution the comparison may use the Eckmann–Hilton swap at M(f, g), or the identity. The swap is needed for h and fails for k, but over a pasting both cannot apply at once with a free P_a, because a 2-term a : f ⇒ f over a pasting is never a variable. This step was checked.
+- On the 3-vertex base with a : f ⇒ f and b : h(a, g) → k(f, g), both apply.
+- The count target forces any base-fixing equivalence to preserve the all-ones assignment, since mutually inverse ℕ-matrices are permutations.
+- The strand model then distinguishes profile (2, 0) from (1, 1). The 4-endomorphism counts are positive only with a two-dot strand. This was checked: juxtaposition and composition never split a strand, so the condition is stable. The model is a valid target through r2 Part VI's single-active-slice construction.
+- **So the pasting-pointwise hypothesis of the prompt's §1 does not suffice.**
+
+**Coherent version (comparisons §5): pass at argument level.** A homotopy coherent natural equivalence of the decoration functors on free pastings, under the undecorated one, gives Q1 for every finite computad. The two ingredients are:
+- finality of globular labellings, proved by initial factorizations through the generic strict arity;
+- the bar resolution (3) with the explicit horn pairing.
+
+The pairing argument (pair t with its extra lift, attach in increasing lower dimension, with d₀ landing in earlier blocks) was read and found correct. It is more machinery than the instances need. The instances do not depend on it.
+
+**Relation to the in-house sketch.** The sketch's hypothesis is that there is one fixed generic comparison cylinder per head and per disk type, substituted along every term. That is a strictly natural comparison system, a special case of §5's coherent hypothesis, not the prompt's pointwise one. So the sketch is consistent with the counterexample. Indeed the "same/split" systems admit no such fixed system: the cylinder at M(f, g) is shared by h and k, and it would have to be the swap for one and the identity for the other.
+- The sketch's Step 2 (σ by lifting, cylinders on terms by substituting the generic heads) is the response's §4.
+- Its Step 1, an L-local equivalence through invertible-horn fillers in padded cylinder form (its check points 1–2), is replaced by the response's §2, which needs neither the padded forms nor a localized structure.
+
+**Consequences** (carried into the notes on 2026-12-22):
+- In two-tier L, couni's coTr_n premise is derived syntax over INIT for every finite Γ and every n.
+- B23's L reading holds for every finite Γ, via the odd dual.
+- The definition of coTr_n(Γ; c) in L as a decoration is independent of the choice of heads up to base-fixing equivalence, by §3's last paragraph applied to two choices with the same atomic tables.

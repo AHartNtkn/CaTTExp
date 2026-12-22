@@ -293,6 +293,30 @@ Where readback inserts an uncurry, the instance carries the row's ε as an expli
   - the reference model 𝒱 = ∞Cat^coind.
 
 **6. What this does not cover.**
-- **Multi-slot ccoh outputs in (P2).** Under the canonical κ (§9.2: the rightmost representable input is the slot), consider a ball at a fresh slot to the left of an existing slot Dᵏ. After currying it becomes a cell in the Dᵏ direction. Its `inv` mark then asserts invertibility in the other direction from the one the checker's goal gives. Either the two directions agree for invertible cells, or step 4 stays restricted. The likely route is the two-sided form of F4, which says a cell of a two-variable Gray hom is invertible iff its atoms are, in either variable. This is not written out here. Owner: this thread.
+- **Multi-slot ccoh outputs in (P2).** Settled in §10.7: the two directions do not agree. With the output clause repaired as stated there, step 4 covers every output.
 - **Gap marks and \ᵐ** [conditional on the encoding]. Under S2^cl they need the multi-slot fragment, so they need (P2) (§9.3), and they inherit the direction question above. Once they are encoded as marks on ccoh entries and instances, read through full currying, their clauses are those of `marks-soundness.md` §4.6, since the model reading of an instance (step 1) is a map out of a Gray tensor. The encoding belongs to thread "Get the groupoid core by comprehension". The soundness transfer belongs to this thread.
 - **Cross-hom readback** (§6, §9.1). Composites of maps, and whiskering of a cell by a map, read back as planar substitution. The comparison with the kernel composite is an invertible cell (§1.1), not an identity. Horizontal composites of two positive-dimensional cells across objects are multi-slot (§9.2), so they fall under the first item. This is listed with S40(j)'s readback item.
+
+### 10.7 Multi-slot outputs: the directions differ, and the repaired output clause (2026-12-22) [argument level]
+
+**The question (§10.6).** Take a checker goal whose invertible ball or ε sits at a fresh slot ⟦Dʲ⟧, to the left of an existing slot ⟦Dᵏ⟧. Under the canonical κ (§9.2), ⟦Dᵏ⟧ is the kernel time slot, and ⟦Dʲ⟧ is curried into the target as data. So the instance is a kernel k-cell, and an `inv` mark on it asserts invertibility in the Dᵏ direction. The checker, though, certified invertibility in the Dʲ direction.
+
+**The directions differ.** Take the map pr₂ := q₁ ⊗ 1 : D¹ ⊗ D¹ → D⁰ ⊗ D¹ = D¹ in 𝒱, where q₁ is the collapse. Read as a multimap (⟦D¹⟧, ⟦D¹⟧ ▸ D¹) with two slots:
+- in the first direction its cells are identities, so it is invertible there (F1: it factors through the collapse);
+- in the second direction its cell is the generating arrow of D¹, which is not invertible.
+
+So invertibility in one slot direction does not give it in the other. Reading the checker's `inv` at the canonical slot would be **unsound**. The output clause of §9.3, "an instance is `inv` iff its checker goal is invertible", is sound only when the goal's slot is the canonical one.
+
+**Repaired output clause.**
+- **At the canonical slot.** If an invertible goal sits at the canonical slot, the instance is `inv`, as in §9.3.
+- **At another slot ⟦Dʲ⟧.** If the invertible goal sits at a fresh slot ⟦Dʲ⟧, ccoh produces the instance at the curried form κ_g that takes ⟦Dʲ⟧ as the kernel time slot. Every other input, ⟦Dᵏ⟧ included, is then data, curried as in §3.1. That instance is `inv`, and step 4 applies verbatim, since its kernel direction is the goal's direction.
+- **No mark at the canonical form.** The instance at the canonical κ gets no `inv` mark from this goal.
+- **Comparing the two forms.** The two curried forms are compared through INIT, Λ and the probe-pair templates (§9.2). These are available in (P2), which is the only presentation with multi-slot outputs.
+
+**What is lost.** Nothing. Invertibility in the Dʲ direction is still recorded, on the κ_g form, as a kernel `inv` mark. Every S1 consumer of an invertible goal at a slot uses that slot's direction, for example the `glue` collars at that gap. So it reads the κ_g form.
+
+**Consequence for §10.**
+- Step 4 now covers every ccoh output, in both presentations. So **C′ (a) and (b) hold for ccoh in (P1) and (P2)** [argument level].
+- The gap marks inherit the same rule. A mark mix(P|Q) is read by full currying at the gap's own pair of blocks (spec §8.1), which is already direction-specific. So their transfer (§10.6) does not involve this question.
+- The spec's ccoh output clause (§9.3 here) should be read with this repair.
+

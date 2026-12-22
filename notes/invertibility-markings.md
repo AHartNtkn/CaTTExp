@@ -327,7 +327,7 @@ So L moves G1 but does not remove it. Two things improve:
 
 ## 6. Surface defaults (E10), settled by counts
 
-*Reopened 2026-11-21 (ledger S6):* Anthony asked that surface and ergonomic choices be left open for him. The counts and arguments below stand as the comparison; the "Decision" paragraphs are proposals, and the options are presented without a choice in `spec/03-invertibility-markings.md` Q3.1 and `spec/02-lax-core.md` Q2.2.
+*Settled 2026-12-16 by measurements over two-tier L, as M1 and the ∂⁻-layering (`surface-decisions.md` Q3.1, Q2.2).* The counts below are the first comparison, from 2026-11-18.
 
 The questions were `archive/pseudo-vs-gray.md` §8 Q2–Q3: marking defaults for objects and transformations, and the default layering of horizontal composites. Per project standard 3, these are settled by a worked comparison.
 
@@ -353,7 +353,7 @@ Counts on the worked examples (number of annotations the user writes):
 Reading:
 - M0 is dominated by M1 everywhere; M1's derivation is what §1's rules exist for.
 - M1 vs M2: M2 saves one mark per pseudo structure cell and costs one per lax cell. Standard 4 (most general by default) picks the default that does not silently strengthen hypotheses: under M2, forgetting `lax` silently proves a weaker theorem (one about pseudo transformations only); under M1, forgetting `pseudo` makes the proof fail to check, which is visible.
-- **Decision: M1.** The kernel has no defaults (it is the most general system); the surface writes marks only at declarations, and a missing mark shows up as a type error, not as a silently weaker statement. M2 can be offered as a per-file pragma later, since it is purely an elaboration of M1.
+- **Decision: M1.** The kernel has no defaults (it is the most general system); the surface writes marks only at declarations, and a missing mark shows up as a type error, not as a silently weaker statement. M2 is not offered as a per-file setting, because files carry no meaning (spec §0.1).
 
 ### 6.2 Default layering
 

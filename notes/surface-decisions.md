@@ -1,6 +1,8 @@
 # Surface decisions Q2.2–Q9.4, settled by evidence
 
-*Thread "Finish the surface walkthrough", 2026-12-16. Settles every open surface question of `spec/` (Q2.2–Q9.4; Q2.1 was removed and Q6.1 was decided with Q0.2), under project standard 3: the evidence decides, and each decision says what it rests on. Inputs: the option texts in each chapter's "Open surface questions" section, the mockups in `archive/surface-mockups.md`, and new measurements made with `checker/` (below). Earlier decisions are taken as fixed: diagrammatic order and `x ; F` (Q0.1), objects as terms (Q0.2), automatic coherence insertion (Q0.3), distinct names (Q1.1), top-dimensional arguments with names as user abbreviations (Q1.2), contexts in any order (Q1.3), files carry no meaning (§0.1), and trust by kernel re-checking (`trust-policy.md`, S62). Any decision here can be reopened by new evidence or by Anthony.*
+*Thread "Finish the surface walkthrough", 2026-12-16. Settles every open surface question of `spec/` (Q2.2–Q9.4; Q2.1 was removed and Q6.1 was decided with Q0.2), under project standard 3: the evidence decides, and each decision says what it rests on. Inputs: the option texts in each chapter's "Open surface questions" section, the mockups in `archive/surface-mockups.md`, and new measurements made with `checker/` (below). Earlier decisions are taken as fixed: diagrammatic order and `x ; F` (Q0.1), objects as terms (Q0.2), automatic coherence insertion (Q0.3; *not in fact decided, see §11*), distinct names (Q1.1), top-dimensional arguments with names as user abbreviations (Q1.2), contexts in any order (Q1.3), files carry no meaning (§0.1), and trust by kernel re-checking (`trust-policy.md`, S62). Any decision here can be reopened by new evidence or by Anthony.*
+
+> **Provisional (2026-12-22).** Anthony asked to have the ergonomic choices explained slowly, and these were settled without that. They stay provisional until the walkthrough has covered them (ledger T7). `stated-preferences.md` §4.1 lists which ones depend on strict or inserted coherences, to start with those.
 
 Each decision says what kind of evidence it rests on:
 
@@ -104,7 +106,7 @@ This changes the spec's earlier recommendation (D with B). The reason is a measu
 - Named operations already exist: they are user abbreviations (Q1.2). The vignettes are written that way (`nat`, `gen_id`, `cone`).
 - The filler implements automatic insertion for the coherence fragment (T₁), which is option B on that fragment. *(Corrected 2026-12-22: Q0.3 is open, not decided, so this precedent does not hold. The measured evidence stands. With strictness always on, the point would be met by conversion instead of insertion.)*
 - Under S62 a hole-filler is an untrusted producer whose output the kernel re-checks, so B costs no trust. Its remaining cost is reporting a failed RC call, which the Q2.3 report (supports, folded names) covers.
-- What remains open is building the filler (follow-up F1 below), not choosing.
+- *Status (2026-12-22):* the named half of C stands. Whether the surface also inserts automatically is **open** with Q0.3 (S87). The filler is built (F1).
 
 ### Q5.2 How much of the generated term the user sees: **Option B** (type shown, term stored by reference) (M)
 
@@ -137,7 +139,7 @@ This changes the spec's earlier recommendation (D with B). The reason is a measu
 ### Q7.2 How lifts are written: **Option B** (pattern-matching notation elaborating to `rec`/`Lam` with β inserted); the explicit forms stay writable (M, P)
 
 - The option text's worry was that inserted β cells matter when lax and pseudo comparisons are mixed. They do not: every β is `inv` by BREP's head marks, including β on a **lax** cell constructor. Over the directed loop S (l unmarked), both `inv_l(beta(…))` and `inv_l(betaC(…; l))` check (`10-surface`, last block).
-- So inserted β cells are invertible coherence-like cells, the same kind Q0.3's insertion option inserts, and they never change a statement.
+- So inserted β cells are invertible coherence-like cells, and they never change a statement. β is not one of the coherences that strictness would identify, so it is inserted whichever way Q0.3 is settled.
 - In `05-nat`, maps are defined by `rec` 13 times and computed by `beta` 6 times. Pattern matching writes the first group as equations and inserts the second.
 - Building the elaborator is follow-up F1.
 
@@ -160,7 +162,7 @@ These decisions follow from Q0.1/Q0.2's principle (align the surface with the ke
 
 ### Q8.3 Whether currying is explicit: **Option B** (implicit, inserted at type mismatches), with `curry`/`uncurry` still writable (P, M)
 
-- The inserted ε are invertible. Since (LAM-inv) (S67(a), on in the checker), the corresponding η/Λ pattern of `04-limits`'s swap is derivably `inv` (`09-lam-inv`), so implicit currying inserts only invertible cells, the same kind as Q0.3 and Q7.2.
+- The inserted ε are invertible. Since (LAM-inv) (S67(a), on in the checker), the corresponding η/Λ pattern of `04-limits`'s swap is derivably `inv` (`09-lam-inv`), so implicit currying inserts only invertible cells, as Q7.2 does. This does not depend on Q0.3.
 - The insertion point is fixed by the types: (Φ ▸ A\C) against (A, Φ ▸ C) curries on the left, (Φ ▸ C/A) against (Φ, A ▸ C) on the right.
 - *Measured:* implicit currying is an untrusted producer in the checker (with the insertion pragma). At a mismatch it peels residuals off the expected and the actual output and inserts the row's c (currying) or r(x) = e ∘ (1, x) (uncurrying), as many steps as needed. The kernel re-checks every inserted term. `15-multimaps` inserts one step on the left, one on the right, one uncurrying, and two steps for (A, B ▸ C) against ( ▸ B\(A\C)). It never moves a time slot past an input: the lax cell at `D1 -> C/B` and the input swap stay type errors (negative controls). The search is deterministic, because the expected type fixes which residual is peeled at each step. ε is not inserted (c and r are), and ε is `inv` by the head mark wherever it is written.
 
@@ -191,6 +193,7 @@ These decisions follow from Q0.1/Q0.2's principle (align the surface with the ke
 - Running fillers automatically applies Q0.3's insertion option to a larger class of fillers. *(Corrected 2026-12-22: Q0.3 is open, not decided, so this precedent does not hold. The measured evidence stands. With strictness always on, the point would be met by conversion instead of insertion.)*
 - The option text's worry, failures reported in normal forms, is handled like Q2.3: print the two normal forms with definitions folded (K6).
 - The marked version of the filler is still open (F4c).
+- *Status (2026-12-22):* the first point stands. Whether fills happen without the user asking is **open** with Q0.3 (S87).
 
 ## 9. Summary
 
@@ -202,21 +205,21 @@ These decisions follow from Q0.1/Q0.2's principle (align the surface with the ke
 | Q3.2 | B: no `pseudo` abbreviation | M |
 | Q3.3 | A + D (used-only), B as lint/report only | M |
 | Q4.1 | C: report only | S |
-| Q4.2 | A: contexts | M, P |
-| Q5.1 | C: both | P, M |
+| Q4.2 | A: contexts | M |
+| Q5.1 | C: both (the automatic half is open with Q0.3, S87) | M |
 | Q5.2 | B: stored by reference | M |
 | Q6.1 | kernel form (with Q0.2) | decided 2026-11-22 |
 | Q6.2 | A, shapes as user abbreviations | M, P |
 | Q6.3 | A: lax unless marked | M |
 | Q7.1 | A, named by `let` (same object) | M |
-| Q7.2 | B: pattern matching, β inserted | M, P |
+| Q7.2 | B: pattern matching, β inserted | M |
 | Q8.1 | A: `(X₁, …, Xₙ ▸ Z)` | P |
 | Q8.2 | A: `A\C`, `C/A` | P |
-| Q8.3 | B: implicit currying | P, M |
+| Q8.3 | B: implicit currying | M |
 | Q9.1 | B: formers inferred | M |
 | Q9.2 | A: positive context with `let` | M |
 | Q9.3 | B: recursion syntax over DESC₀ | P |
-| Q9.4 | B: automatic fill | P, S |
+| Q9.4 | B: automatic fill (open with Q0.3, S87) | S |
 
 ## 10. Follow-ups
 
@@ -226,17 +229,8 @@ These decisions follow from Q0.1/Q0.2's principle (align the surface with the ke
 
 ## 11. Provenance of the decisions taken before this note
 
-The spec states each decision without its date or author. They are recorded here.
+The spec states each decision without its date or author. Anthony's exact words, with the date, the conditions and the design in place, are in `stated-preferences.md` §§1–2, along with what lapsed and what rests on it. Q0.3 is kept here because this note leaned on it:
 
-| decision | who and when | note |
+| question | status | record |
 |---|---|---|
-| Kernel and surface kept apart (spec §0.5) | Anthony, project chat, 2026-11-21; walkthrough, 2026-11-22 | Anthony called the separation essential, and endorsed strictness only as an opt-in convenience of the user-facing language, never in the core (S6, S19). The "two of three" mentioned then is the theorem that strictifying all three loses information, not a choice. |
-| Q0.1: A, diagrammatic only | Anthony, 2026-11-22 | |
-| Q0.2: A, objects as in the kernel (also settles Q6.1) | Anthony, 2026-11-22 | |
-| Q1.1: A, distinct names | Anthony, 2026-11-23 | |
-| Q1.2: B, top-dimensional arguments, names as abbreviations | Anthony, 2026-11-23 | |
-| Q1.3: A′, an ordinary context in any order | Anthony, 2026-11-23 | |
-| No mechanism for choosing a class of models (spec §0.1) | Anthony, walkthrough, 2026-11-24 | S32 |
 | Q0.3: **open** (corrected 2026-12-22) | not decided | S19. Anthony's words (2026-12-14, replying to a description of an elaborator that inserts associators and unitors as kernel terms): "hmm, if that can be done everywhere, then this is more convenient than switches. It's essentially something like an "auto" proof feature. If the choice is between this and switches, I'd want this." On 2026-12-22 Anthony said that reading this as a decision was wrong ("I never agreed to that"). The remark is conditional on insertion working everywhere. That is not yet the case, since the filler refuses some holes (`notes/conservativity-reduction.md` §7.3). It was also made when the kernel was uniform L. In Anthony's words (2026-12-22): "that question was asked when we were using the old Uniform L design, which was significantly more restrictive in terms of its options. In particular, we disproved the possibility of having proper semi-strictness in that setting, which is why this question even came up." So the remark has no standing over two-tier L, where semistrictness has not been disproved. **Q0.3 is open.** This row previously said Anthony chose the elaborator. |
-| Two-tier L is the kernel (spec §0.4) | Anthony, 2026-12-16, thread "Switch the kernel to two-tier L" | uniform L does not match the intended model |
-| The kernel checker re-checks producer output (spec §0.5) | Anthony, 2026-12-16, judging point 2 of the external review right | S62, `trust-policy.md` |

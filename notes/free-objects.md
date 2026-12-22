@@ -10,7 +10,7 @@ This note started as "universes and size". After review, the universe question i
 
 ## 0. Decisions already made
 
-These come from Anthony's review of the first pass.
+These come from Anthony's review of the first pass (2026-11-18). The words behind items 2 and 3 are in `stated-preferences.md` §3 (P1, P2). Item 4 is not a decision of Anthony's: asked about inductive or coinductive invertibility, the reply was "this isn't a quesiton", and the reading here rests on CaTT's models and ICaTT.
 
 1. **The ambient stays external.** ωCat is never an object of the theory. Quantifying over all categories happens at the meta-level, through context variables `C : ⋆`, as in core CaTT.
    - Particular objects that support it may still have **Lawvere-style internal quantifiers**, given as adjoints to reindexing. Those are universal properties of those objects, not the mechanism for meta-level quantification.

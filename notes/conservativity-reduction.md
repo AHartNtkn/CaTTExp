@@ -411,6 +411,25 @@ So (MIX) reduces to **(MIX-body)**, given the follow-up's weak equivalence (chec
 
 (I2) and repairs (c)/(d) continue in parallel, since they bear on (E)'s "everywhere".
 
+## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
+
+**10.1 S62 under strictness that is always on: re-check the elaborated term, or trust a proved theorem?**
+
+S62 was decided on 2026-12-16 while the kernel was uniform L, where strict A,U was non-conservative, so there was no strict case to weigh. Anthony's objection to re-checking (2026-11-22) was its cost.
+
+| | Elaborate, then re-check (S62) | Trust a proved conservativity theorem |
+|---|---|---|
+| What the kernel checks | kernel terms only; its trusted base is unchanged | T_≈ derivations. The kernel must decide ≈, so the A, U, D₀ normal forms (confluence checked only to size 7, PR 1836 D1) join the trusted base |
+| What has to be proved | nothing, for soundness | conservativity in the elaboration sense (r6 Q2, open) and decidability of ≈ |
+| Size of what is checked | the inserted cells. Measured: one coherence head per filled hole in every fill of the corpus (305 fills, §7.3), shared as DAG nodes. The DAG grows linearly in the number of conversion steps; for example a monad-law hole adds 33–35 DAG nodes against 281–431 tree nodes (vignettes 32 and 34). Complete search, needed where the local filler refuses, has a non-elementary worst-case bound | no inserted cells, so the derivation is smaller by those nodes, but each conversion is checked by normalising both sides |
+| When Q2 is unknown or false at a context | the term that fails to elaborate is reported; nothing unsound is accepted | the kernel would accept a judgment with no kernel proof |
+
+**Assessment.** With sharing, re-checking costs one node per inserted coherence, which answers the cost objection for local insertion. It does not answer it for complete search. A proved theorem saves those nodes, but it moves ≈'s decision procedure and a theorem that is still open into the trusted base. *To measure next:* DAG sizes on a proof with many conversions, such as the D.3 coherence of vignette 31, elaborated both ways once repair (c) exists.
+
+**10.2 Q1.2 (the user writes only the top-dimensional arguments) under (S).** The lower arguments are recovered by matching the given types against the head's arity. Today that matching is syntactic and has one answer. Under (S) it is matching up to ≈. Up to A and U alone this is word unification with units: decidable, but infinitary, so it can have several incomparable answers. For example, matching comp(x, y) against comp(f, comp(g, h)) has the two answers x = f, y = g ; h and x = f ; g, y = h, plus answers that use units. So under (S) Q1.2 needs a rule for ambiguous matches: either report them, or have the user give the lower arguments there. Under (E) Q1.2 is unchanged.
+
+**10.3 The insertion halves of Q5.1 and Q9.4.** Their precedent was Q0.3 "decided", and that is withdrawn (`surface-decisions.md`, corrected). Under (E) they stand as the filler's behaviour, with its certificates. Under (S) holes still need fillers, since a hole is not a conversion, so the filler stays useful. "Running automatically" then matters only for holes, and conversion takes care of the rest. The named-operation half of Q5.1 is independent of Q0.3 and stands.
+
 ## 6. What is left
 
 - An independent check of §5″ and §5‴. Open point (R₂) in §5‴: chains of `inv` cylinders where neither end is free. (R₁), a cylinder with a free end, holds. It is now closed in §5‴, by pushing cylinders to atoms and using one context J that contracts onto both ends (unchecked).

@@ -261,6 +261,9 @@ Definition ids := subs [idcell (var 2) (var 0) pfst; idcell (var 2) (var 1) psnd
 Definition lamid := lamc_ PW AB two (subs [var 0; var 1]) 2 (subs [var 0; var 1]) (var 2) pairing pairing ids.
 Example lam_cell_typed : checks [] PW lamid (arr (arr star (var 2) prodU) pairing pairing) = true.
 Proof. vm_compute. reflexivity. Qed.
+(* Λ on cells is not marked inv ((LAM-inv) at a general Φ is not encoded) *)
+Example lam_cell_not_inv : jinv (kernel_judge names kit (here [] PW) PW lamid) = false.
+Proof. vm_compute. reflexivity. Qed.
 (* control: the components in the wrong order are not a cell of cones *)
 Definition lamswap := lamc_ PW AB two (subs [var 0; var 1]) 2 (subs [var 0; var 1]) (var 2) pairing pairing
   (subs [idcell (var 2) (var 1) psnd; idcell (var 2) (var 0) pfst]).
@@ -276,6 +279,7 @@ Example kernel_top :
 Proof. vm_compute. reflexivity. Qed.
 Example kernel_to_top :
   let P := extend empty star in
-  Names.infer_term 40 Names.no_definitions [] P (to_top_tm Names.brep_phi P [] (var 0))
+  Names.infer_term (Names.kernel_fuel P (to_top_tm Names.brep_phi P [] (var 0))) Names.no_definitions [] P
+    (to_top_tm Names.brep_phi P [] (var 0))
   = Some (arr star (var 0) (top_tm Names.brep_phi)).
 Proof. vm_compute. reflexivity. Qed.

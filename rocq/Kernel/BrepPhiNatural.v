@@ -5,7 +5,8 @@ Import ListNotations.
 
 (* BREP at a general cone target commutes with unfolding opaque definitions
    (the obligation `natural` of Kernel/Definitions.v), for any table that
-   defines no name of BrepPhi.v and whose bodies mention only their arity. *)
+   defines no BrepPhi name that has a rule (the kernel's `plain`) and whose
+   bodies mention only their arity. *)
 Section Natural.
 Context (sig : Signature).
 Local Notation K := (constants sig).

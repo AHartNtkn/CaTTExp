@@ -16,7 +16,8 @@ Import ListNotations.
 
    Φ(W) over a context D is phi_ext: D followed by the cone's components,
    Θ's variables sent to θ and the apex to W. Every head carries the cone
-   context it uses as a has_ctx premise, so the kernel checks each cone
+   context it uses as a premise (β and Λ on cells through the typing
+   premise of Λ or ∀, which carries it), so the kernel checks each cone
    (Kernel/Cones.v). The legs are sibling heads, one per entry j of Θ
    (rocq-kernel-design.md §4, results with several parts).
 
@@ -29,8 +30,10 @@ Import ListNotations.
 
    β (BREP-β) and Λ on cells are here for Θ of dimension at most 1, as
    cylinders of the cone context (below). Not here yet: both for higher Θ,
-   Λ on cells' comparison Λα ▹ π ⇛ α (a cylinder of a cylinder), Φ(h), the
-   cells u and w. ⊤ = ∀ at E = Θ = [] is `top_tm` below, with `to_top_tm`. *)
+   Λ on cells' comparison Λα ▹ π ⇛ α (a cylinder of a cylinder), Λ on cells
+   at higher levels (W ⊗ Dᵏ), Φ(h), the cells u and w. (LAM-inv) at a general
+   Φ is not here: Λ on cells is never `inv` (it is not a lift, since α is a
+   has_sub and lifts read only has_item premises). ⊤ = ∀ at E = Θ = [] is `top_tm` below, with `to_top_tm`. *)
 
 Inductive phi_kind := g_all | g_leg | g_lam | g_lam_cell | g_beta.
 
@@ -273,6 +276,8 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
           else None
       | None => None
       end
+  (* Λ on cells. The name's g_j must be len Θ (checked), so that its rank, a
+     function of the name, exceeds every leg's (Kernel/BrepPhiFuel.v). *)
   | g_lam_cell, d_ctx P ns (d_ctx E ms (d_ctx Θ _ (d_sub θ (d_sub v (d_tm W (d_tm f (d_tm g (d_sub a fsd)))))))) =>
       match read_fillers fsd with
       | Some fs =>
@@ -289,7 +294,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
                     [has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;
                      has_item P ns 1 (arr star W U) [] false; has_item P ns 2 (arr star W U) [] false;
                      has_sub D ds (sub_of_list (sub_terms a) (id_sub_n K (len D))) (cell_ext fs Θ args D) []]
-                    no_verdict true)
+                    no_verdict false)
           else None
       | None => None
       end

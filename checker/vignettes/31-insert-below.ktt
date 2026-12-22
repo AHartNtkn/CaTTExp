@@ -3,8 +3,9 @@
 -- K25): a term whose boundary cells differ from the wanted ones by
 -- coherences one level down is whiskered by inserted heads (Theorem B's
 -- whiskering recursion, at the lowest differing level, at any height), and
--- the remaining gap is closed by the same recursion. A leaf with a composite boundary next to the coherence that
--- produces it is generalised with that boundary as a variable.
+-- the remaining gap is closed by the same recursion. A leaf with a
+-- composite boundary next to the coherence that produces it is generalised
+-- with that boundary as a variable.
 import "prelude.ktt"
 coh ru' (x y : *) (f : x -> y) : f -> comp(f, id(y))
 check "top gap" (x y : *) (f g : x -> y) (a : comp(f, id(y)) -> g) : f -> g := a

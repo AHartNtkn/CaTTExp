@@ -2,7 +2,9 @@
 -- The stability laws of BREP's binder interface (CaTTExp.Binder.Brep),
 -- former by former, over any set B of formers into which BREP's inject
 -- (`inj`); they are the fields of CaTTExp.Binder.Laws.BinderLaws for
--- BREP's formers (ledger S52 (b1′)).
+-- BREP's formers (ledger S52 (b1′)): side and result stability for any
+-- source oracle, argument stability given `ActComm` (outright for a
+-- source oracle that proposes nothing, `NoSrc`).
 --
 -- Under a substitution σ of the parameters by locally closed terms,
 -- when the side condition holds:
@@ -30,7 +32,8 @@
 --    that proposes nothing (`NoSrc`, CaTTExp.Binder.BrepCoh's
 --    `noSrcO`) no entry has a source action, and `NoSrc.args-stable`
 --    needs no hypothesis;
---  * the argument telescopes and the result types commute with σ:
+--  * the argument telescopes (for the cone kinds, given ActComm) and
+--    the result types commute with σ:
 --    each is built from the parts by constructors, opening, the
 --    naturality cylinders and whiskers of CaTTExp.Binder.Cyl
 --    (CaTTExp.Binder.CylLaws) and pure types at the θ-tags.

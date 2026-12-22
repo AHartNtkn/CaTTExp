@@ -268,6 +268,8 @@ This is easier than a row for (COLL), because no lift has to be chosen: `inv` da
 
 *2026-12-22, answering `groupoid-core.md` §1.28. In-house, argument level. Notation of §1.6 there: Z/I is the lax cotensor, with maps X ⊗ I → Z; I\ᵐZ is the marked residual; Core(Y) := lim(Y →^{η} (Y ⊗ I)/I ←^{j} I\ᵐ(Y ⊗ I)); t_f := m ∘ (f, 1_I) : (W, I ▸ Y ⊗ I).*
 
+*Names.* This section was written when SUB was a rule. Its (SUB-uni), (SUB-cons), (SUB-η) and (SUB-tail) for Core(Y) are the spec's derived (CORE-uni), (CORE-cons), (CORE-η) and (CORE-tail) (§6.9), and (SUB-lift) is (CORE-cons).
+
 **Result.** Both rules follow from rules already in the spec, **at evidence**, for cells of every level, with lax families of any parameter object. (EQ-pt) is not used and does not have to be widened. So SUB-η and SUB-tail hold for Core(Y), and Core(Y) is `grpd_1` by the cotensor datum. §1.6 there says that SUB-tail does not follow because the gap-mark clauses never eliminate a mark. As clauses of the bare judgment that is right. The row (×-out) does eliminate it.
 
 ### 8.1 Three lemmas
@@ -346,7 +348,7 @@ The related statement that t′ is marked when t is needs no proof: it is the ev
 - *K_A of `groupoid-core.md` §1.28 needs no new mark rule.* Its new primitive is (EQ-pt) alone. All of SUB and the clause "(FULL-mark) at maps" go.
 - *The marks come by evidence,* apart from those read through the object mark of Core(Y). (MIX-refl) and (MIX-iso) themselves do not become clauses of the bare judgment.
 - *No circle.* Used: (×-out), marked evaluation, the mix evidence forms conj and cut, (MIX-intro) in (SUB-uni) only, (LIFT-inv), (S-conj), (LAM-inv), (COH-inv), DESC₀ and DESC₁, (FIB-tr) and DJ-cocart_L at the closed point s. No SUB, FULL, (INV-pt) or (EQ-pt). The order is: rows and marks, Core(Y) with SUB-tail at the last gap, the datum of `grpd_1`, then the inner gaps, which use it through the target clause.
-- *At k ≥ 2 one reading loses its derivation.* (OBJ-k) at a shape input in an inner gap rested on (SUB-tail) at every gap (`grpd-datum.md` §3.3). Without SUB's k-cores it stays a clause of the mark judgment, which is sound as it stands, until it is derived. The proof above does not extend, because the target clause then needs p + q ≥ k. Owner: "Derive groupoid marks from the core" (S78).
+- *At k ≥ 2 one reading loses its derivation.* (OBJ-k) at a shape input in an inner gap rested on (SUB-tail) at every gap (`grpd-datum.md` §3.3). Without SUB's k-cores it was kept as the clause (OBJ-gap) until derived. **Since derived** at every k by GT′ (`reviews/globe-test-gt-check-2026-12-22.md` §§2–3, second reading PR 2345), and (OBJ-gap) is deleted from the spec (PR 2364). The proof above does not extend, because the target clause then needs p + q ≥ k. Owner: "Derive groupoid marks from the core" (S78).
 - *Scope.* In C, evidence without towers only: (S-conj), conj and (MIX-intro) are in row (II) of `kernel-soundness.md` §46.2. Otherwise as for Theorem P: models where × is ⊗ with its mixed cells inverted, which is where (×-out) is sound. Strict models are excluded.
 - *Still a cost of K_A:* `grpd_1` on INIT sorts changes to the cotensor datum, and the use rule of that datum above level 1 rests on `grpd-datum.md` §7.1.4 (Lemma F).
 

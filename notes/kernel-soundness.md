@@ -1750,7 +1750,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 38 | (DESC-tr) as a lift schema (§7) | §40.2 (b) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §3 | DESC-tr in C (cited, verified); §39.7 |
 | 39 | (LOC-fib) with its functoriality line (§7) | §31 (componentwise, with the comparison into G(Loc) `inv` by the rule's own clause); A §5.3 for the transitions | yes: PR 1583 | — |
 | 40 | Multimaps, shape inputs, planar substitution (§8) | A §2, along D | yes: PR 1583 | row 41 |
-| 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (the independent review of the clause, §38.8, PASS WITH FIXES; soundness of the cylinder in `reviews/kernel-soundness-40-check-2026-12-22.md` §4, reread in `reviews/kernel-soundness-40-second-reading-2026-12-22.md` §1); Π with `inv` 2-cells: **no, sketch** (PR 1719) | Lemma Cyl (§41) holds in every dimension for `inv` cells (`reviews/lemma-cyl-check-2026-12-22.md`); the rule's acceptance of the (HR) cell over Cyl(Π): **open**; directed cells on the spine: semantic half argued in §41.1 (Lemma Cyl′ and the directed closed formula), unchecked; syntactic form **open** (S40) |
+| 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (the independent review of the clause, §38.8, PASS WITH FIXES; soundness of the cylinder in `reviews/kernel-soundness-40-check-2026-12-22.md` §4, reread in `reviews/kernel-soundness-40-second-reading-2026-12-22.md` §1); Π with `inv` 2-cells: **no, sketch** (PR 1719) | Lemma Cyl (§41) holds in every dimension for `inv` cells (`reviews/lemma-cyl-check-2026-12-22.md`); the rule's acceptance of the (HR) cell over Cyl(Π): **open**; directed cells on the spine: semantic half argued in §41.1 (Lemma Cyl′ and the directed closed formula), checked with a new proof of the formula that needs one reader (`reviews/lemma-cyl-directed-check-2026-12-22.md` §2); syntactic form **open** (S40) |
 | 42 | (A1), (C1′), (a′) (§8) | A §2; C1′ in C (`gray-cartesian-locality-classes` Thm 1.1), with §39.4's factorisation of displayed `mix` maps; (A1) and (a′): the check, §4 | yes: PRs 1583, 1675; `reviews/kernel-soundness-40-check-2026-12-22.md` §4 | Campion's cube density (cited) |
 | 43 | Gap marks: (declared), (target), (source), (closure), (cells), (MIX-intro) (§8) | §39.4 `mix` row; `marks-soundness.md` §§4.6, 12 | yes: PR 1675 and the mix-evidence review | — |
 | 44 | ⋆^{≤n} as a telescope; the derived (T-fill), (T-inv), (T-ctr), (TRUNC-intro), ‖A‖_n and closure (§9) | derived: glued as their derivations; (d) for `trunc` by Lemma Tr | Lemma Tr: yes (checks in PRs 1725, 1738, 1741) | — |
@@ -1822,7 +1822,12 @@ At d = 2 this is §2.5's σ_α : s_g ; (α₀ ▹ e) ⇛ (e ◃ α₁) ; s_h.
 
 **Status:** argued here, checked (see the note at the top of this section), under E20. Agreement on the formulation is pending with S40.
 
-### 41.1 Lemma Cyl with directed cells on the spine [in-house, 2026-12-22, argument level, unchecked]
+### 41.1 Lemma Cyl with directed cells on the spine [in-house, 2026-12-22, argument level]
+
+> **Checked 2026-12-22 (`reviews/lemma-cyl-directed-check-2026-12-22.md`): Lemma Cyl′ and the closed formula hold, with two arguments replaced.**
+> - *Step 4:* C1′ is not needed. J is a point up to equivalence, so K × J relative to its boundary is one `inv` cell directly (§1.2 of the check). "K ⊗ J relative to that boundary is one cell" holds for D¹, not for J.
+> - *The Proposition's proof does not hold:* the regular bimodule is not free on the identities, and Higher Algebra 2.4.3.18 is about space-valued operads. §2 of the check proves the formula by reading directed cells as cube inputs, which puts it inside that theorem. That proof still needs a reader.
+> - *Fillers:* they are unique for operation-case heads too (§3 of the check).
 
 This section proves the sketch of `reviews/lemma-cyl-check-2026-12-22.md` §4 (C1), together with the analogue of its closed formula (§2 there). The syntactic form, with `inv` squares and directed spine cells (`slot-coherence.md` §2.3 combined with §2.4), is S40's part.
 
@@ -1862,4 +1867,4 @@ In both cases the gluing (marked-gluing analysis §5.3) gets its (HR) cell, `inv
 - C1′ in step 4 (cited, Campion).
 - The end formula in the Proposition (cited). For the Gray-enriched setting it is used only for transformations with invertible naturality, so the Gray tensor enters only through the composition of pseudo squares in step 1.
 
-**Status:** argued here, unchecked, under E20.
+**Status:** argued here, checked with replacements (note at the top), under E20.

@@ -176,7 +176,26 @@ At S = ∅ this says that a groupoid without points is ∅. The model 𝒫′ vi
 
 **Defining `trunc n` through homs.** Suppose "n-truncated" were defined by recursion as "the homs at generic points are (n − 1)-truncated". Every introduction rule becomes easy. The use rule (T-fill), for cells of 𝒦(W, C) with any W, is then exactly (T-hom-pt), so the question moves and does not disappear. Such a definition is also not a context entry, since it quantifies over points. The present definition is kept: its use rules are derived, and what is assumed sits in one introduction rule.
 
-**Other ways to (O-pd).** Theorem P needs (T-hom-pt) only for the source variable. The target variable follows from DESC₁ and (LIFT-inv). Descent for cartesian fibrations, the op-dual of DESC, would do the source as well. Whether the present DESC implies it is not known.
+**Descent along the cells of the index [argued, not checked].** Call W *built* if it is a finite iterated colimit, plain or lax over a graph, of objects U ⊗ Dᵏ with U a groupoid.
+1. *Built parameters.* A cell over a colimit is a compatible family of cells over the pieces. So, for a C satisfying the premise, cells of 𝒦(W, C) above dimension n are `inv`, and parallel (n + 1)-cells are joined, for every built W. For the fillers, compatibility on the overlaps holds because the space of fillers over a groupoid parameter is contractible.
+2. *Why this is not (GD).* The datum of `trunc n` needs W := P_{n+2}(C) for the filler, and a generic X for the mark. Neither is built in general. A generic object need not be an image of its globes (`conjectures/answered/globe-density-derivability-analysis-2026-12-22.md`). So this route cannot settle a generic C. It can only settle a C whose cell objects [∂Dᵐ, C] can be shown to be built.
+
+**Pasting objects: the source variable by duality [argued, not checked].** Let S = ⟦Γ′⟧ with vertices x_i, as in Theorem P. The target variable follows from DESC₁. For the source variable, the op-dual of DESC is not a rule, but part of it follows from DESC by mapping into a generic object.
+
+*Proposition D.* Let φ : X → Y be a map of cartesian fibrations over S, where X and Y are finite fibre products over S of the slices S ↓ x_j. If φ is an equivalence over every vertex x_i, then φ is an equivalence.
+
+*Proof.*
+- *Fibre products over S.* For q : Z′ → S, the object Z′ ×_S (S ↓ x_j) = (q ↓ x_j) is the fibre at x_j of the free cocartesian fibration q ↓ S on q. The free fibration preserves colimits in q. The fibre does too, because by DESC colimits in Fib(S) are computed on the pieces of S. So – ×_S (S ↓ x_j) preserves colimits, and so do its iterates.
+- *The dual.* Hence for every Z there is D_Z(X) → S with maps Z′ → D_Z(X) over S equal to maps Z′ ×_S X → Z. X is contravariant over S, so D_Z(X) is covariant: it is a cocartesian fibration, with fibre Z^{X_i} at x_i.
+- *Conclusion.* The map φ* : D_Z(Y) → D_Z(X) is an equivalence at every vertex, hence an equivalence by DESC₁ and (LIFT-inv). Its sections over S are the maps Y → Z and X → Z. So φ induces an equivalence Map(Y, Z) ≃ Map(X, Z) for every Z, natural in Z, and φ is an equivalence. ∎
+
+*Consequence at n = 1.* For S = ⟦[k]⟧ the fibres of S ↓ x_j are ⊤ or ∅. The diagonal S ↓ x_j → (S ↓ x_j) ×_S (S ↓ x_j) is an equivalence at each vertex, hence an equivalence. So Hom_S(x, x_j) is (−1)-truncated over a generic x. DESC₁ in the target gives the same for Hom_S(x, y) at generic x and y, and (T-hom⁻), whose premise is relative, gives S `trunc 1`. This is a second derivation of §5.2 without (T-hom-pt), provided (T-hom⁻) is taken by its own argument and not as a consequence of (T-hom-pt).
+
+*What is missing for n ≥ 2.* The same argument needs D_Z for the objects of k-cells of the homs, that is for [Dᵏ⁺¹, S] over x_j, and not only for fibre products of slices. The proof extends to every cartesian fibration X → S with X built: X is a retract over S of the free one, S ↓ p, and – ×_S (S ↓ p) = (– ↓ p) preserves colimits by DESC-univ over the pieces of X. So for (O-pd) the open step is concrete:
+
+    (BC)   for a pasting object S and k ≥ 1, the object [Dᵏ⁺¹, S] ×_S {x_j} is built
+
+If (BC) is derivable, (O-pd) needs no assumption. (T-hom-pt) for a generic C stays open either way.
 
 The question is written up as `conjectures/outbox/truncation-from-homs-at-points.md`.
 
@@ -191,5 +210,5 @@ The question is written up as `conjectures/outbox/truncation-from-homs-at-points
 ## 7. Open
 
 1. The term `trinit_Δ` built by the native checker for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread; "Build one integrated Agda kernel" for Agda. **Needs Prop. U in the checker.** Lemma F uses ordinary recursion, recursion into residuals (both exist: `05-nat`, K14) and splittings of a generic W over ⊤ ⊔ ⊤. The checker's descent is DESC₀ over groupoid pieces (K15), so even P(ℕ) ≃ ⊤ ⊔ P(ℕ) is out of reach today. *Plan.* One mark clause is enough: for f : W → A ⊔ B, the canonical comparison (W ×_{A⊔B} A) ⊔ (W ×_{A⊔B} B) → W is `inv`, spec §9.2's (U-⊔), recognised as a term in the way K15 recognises `gcmp`. The pieces need not be groupoids, and no cocartesian structure is written, because the clause is a consequence of DESC-univ along a map to ⊤ ⊔ ⊤. Uniqueness of maps out of W then comes from BREP's uniqueness for the coproduct. Disjointness comes from gluing ⊤ and ∅ over ⊤ ⊔ ⊤, whose pieces are groupoids, and the same clause. This thread builds it on main once the checker thread's pending PR (S83 in the native checker) has landed, since both change `check.rs`.
-2. (GD) of §5.3, the one step left to derive (T-hom-pt), or a countermodel. Also: does descent for cocartesian fibrations give it for cartesian ones? And an independent check of Lemma M and Proposition Q (requested from "Prove the whole kernel sound"). Owner: this thread.
+2. (GD) of §5.3, the one step left to derive (T-hom-pt), or a countermodel; and (BC) of §5.3, which would give (O-pd) in every dimension without (T-hom-pt). Independent checks: Lemma M and Proposition Q (in progress, "Verify the repaired inner interchange proof"), and Proposition D. Owner: this thread.
 3. (T-hom-pt) in the checkers. Neither has it, nor (O-pd); `Uniform/ObjectMarks.agda` has (O-pd) as a clause of its mark model. Owner: this thread for the native checker, "Build one integrated Agda kernel" for Agda.

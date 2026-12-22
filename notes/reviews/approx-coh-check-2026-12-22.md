@@ -59,6 +59,15 @@ So adopting (≈-coh) means a family of rules plus a law. (S-coh₁) adds nothin
 
 I found no new separation. The only evidence forms that conversion relates are listed in §5.2's table of `cylinder-induction.md`, and each row reduces to refl plus (CYL-ind). I checked that the table is complete against `conservativity-reduction.md` §9's table of neutral sources. ≈ is a congruence on evidence, and the only generators that change evidence are on cells: A, U, D₀ and clause (ii).
 
+## 4a. The conditions of draft §5.8
+
+The draft (merged while I wrote this) states (S-coh₁) as its plan in §5.8, with two conditions.
+- **Item 2: Inv stays primitive.** Agreed. c_κ is `inv` by (COH-inv) and can, so if Inv's own coherence evidence were a transport, the definition would be circular. Ps is outside (S-coh′)'s scope anyway, because it has a ∀-clause and uses its own rules. So the change is to user schemes without ∀-clauses only.
+- **Item 3: narrower scope.** It is real, but only nominal for the models the kernel uses.
+  - Every conj introduced by (S-coh₁) is along a cylinder `inv` by (COH-inv) and can, with no tower, which is (S-conj)'s scope "C without tower sources".
+  - What is lost is soundness in models where an equivalence of coherence cells is not a path, such as non-complete models. No soundness argument of the kernel uses such a model: C, the coinductively complete model and the marked gluing are all complete for these cells.
+  - State it as "(S-coh₁) has (S-conj)'s scope, and its conj steps are tower-free".
+
 ## 5. Does the conservativity argument need (S-coh′) as it is now?
 
 **No.** Every place that cites it:

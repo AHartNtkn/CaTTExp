@@ -99,7 +99,15 @@ Three reviews found the same defect. The first restriction, R1 (cells `inv` by e
 
 The clause-by-clause comparisons are not data. They are derived from refl by (CYL-ind): the `inv` cells between ∃-projections, and at ∀-clauses the comparison of instances, which is (S-∀-nat). So there is no recursion on Q's clauses, no depth bound and no special case for cyclic Q. A bare clause "Z carries R′" is a ∀-clause over the empty telescope.
 
-At each entry marked by a proof-relevant scheme, a cylinder carries such a comparison. Property schemes need none, and being a property is syntactic: a property certificate, with proof-relevant as the default.
+**Which entries need a comparison** (attack on (CYL-ind), PR 2221). At each entry marked by a **user-defined** scheme, a cylinder carries such a comparison. This includes schemes certified as properties. A property certificate may rest only on the intended semantics, and then the gluing has no argument that the evidence at the free end is determined. Without the comparison, ind could give an `inv` that the gluing cannot justify.
+
+Only the built-in schemes need no comparison: Inv, Ps, and the defined Grpd_k and Trunc_n. Their uniqueness is proved, not certified. For a user property scheme the comparison is cheap, because refl and (CYL-ind) supply it whenever the certificate's uniqueness is argued in the gluing.
+
+**Projections at ind evidence.** When A is a judgment of evidence, so that ind(A; d; δ′, c, q⃗) is Q-evidence, its projections and instances are defined to be ind of the projected or instantiated families. This follows (S-proj) at conj evidence (`mark-schemes.md` §9.6).
+- At an ∃-clause i, πᵢ(t; ind(A; d; …)) := ind(Aᵢ; πᵢ(d); …), where Aᵢ is the type of the i-th clause cell over E_δ.
+- At a ∀-clause, inst(ind(A; d; …), δ″) := ind(A_∀; inst(d, δ″); …).
+
+These are definitions of terms, as at (S-coh′) evidence, not equalities. comp gives the cell between them and the base at (δ, 1, refl⃗). Projections are heads only at neutral evidence.
 
 **Second introduction rule, (≈-coh)** [proposed; `reviews/cyl-ind-check-2026-12-22.md` §11, PR 2202]. My earlier guess that conversion needs no such rule was wrong. In the r7 counterexample, a₀ (a composite) and a₁ (an identity) are related by clause (ii), and each carries its own (S-coh′) evidence at an entry marked by a proof-relevant Q. refl and ind give conj(c; cohS(a₀)) as evidence for a₁, but nothing compares that with cohS(a₁), so the r7 case would come back.
 
@@ -111,7 +119,7 @@ At each entry marked by a proof-relevant scheme, a cylinder carries such a compa
 
 *Owed.* The soundness check of (≈-coh), including the ∀-clause argument above.
 
-**(≈-coh) can be derived instead [argued, unchecked; `cylinder-induction.md` §5, 2026-12-22].** As a rule it would also need laws at every level, and a law that ties its clause cells to the coherences between them. Neither is needed if (S-coh′) is stated only at the generic identity 1_u, where its check is made anyway, and the evidence of a coherence κ : p ⇒ q is defined as conj along κ of the evidence of 1_p. Then a₀ and a₁ carry transports of one piece of evidence, and refl and (CYL-ind) compare them, with all higher levels. The judgment ≈ itself is needed at every level (§1 there).
+**(≈-coh) can be derived instead [argued, checked 2026-12-22; `cylinder-induction.md` §5].** As a rule it would also need laws at every level, and a law that ties its clause cells to the coherences between them. Neither is needed if (S-coh′) is stated only at the generic identity 1_u, where its check is made anyway, and the evidence of a coherence κ : p ⇒ q is defined as conj along κ of the evidence of 1_p. Then a₀ and a₁ carry transports of one piece of evidence, and refl and (CYL-ind) compare them, with all higher levels. The judgment ≈ itself is needed at every level (§1 there).
 
 ### 5.2 The rule
 
@@ -186,8 +194,8 @@ ind at o's name gives o's action along every `inv` cylinder without reading b. F
 
 - The gluing case for ind, which is overturn condition (i), building on §1 of the soundness check.
 - (Core) for the two weakest formers: BREP with an open body, and ∀-clauses and certificates.
-- A check of the derivation of (≈-coh) from (S-coh′) at 1_u (`cylinder-induction.md` §5). If it fails, the soundness check of (≈-coh) as a rule, with its laws.
-- Uniqueness of (DES) inverses for user property schemes, which "property schemes need no comparison" rests on. *Proposed repair (`reviews/cyl-ind-attack-2026-12-22.md` §1, not yet applied):* ask for the comparison at every user scheme, and exempt only the built-in marks.
+- ~~A check of the derivation of (≈-coh) from (S-coh′) at 1_u~~ Done: `reviews/cylinder-induction-s89f-check-2026-12-22.md`. The derivation holds, given that Inv is exempt from comparisons (§5.1). "Review the conservativity reduction proof" still compares the two versions.
+- Uniqueness of (DES) inverses for user property schemes, which "property schemes need no comparison" rests on. *Repair (`reviews/cyl-ind-attack-2026-12-22.md` §1, applied in §5.1):* ask for the comparison at every user scheme, and exempt only the built-in marks.
 - What πᵢ is at ind evidence, and that no corecursive instance occurs in the evidence of an ind's cylinder (same review, §2).
 - Whether C2 can be dropped from the side condition, since the soundness check's (Core) table lists gap marks as argued natural on cores.
 - *Not taken:* a mark `uinv` for cells that are `inv` without towers. It is not sound in C as proposed, and fails transport along D (`reviews/cyl-ind-uinv-check-2026-12-22.md`).

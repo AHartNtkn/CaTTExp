@@ -1513,6 +1513,7 @@ impl Elab {
                 sig = trial;
             }
         }
+        let mut last_err: Option<String> = None;
         loop {
             let mut progress = false;
             for (k, &v) in explicit.iter().enumerate() {
@@ -1540,9 +1541,15 @@ impl Elab {
                         Some(t) => Ok(t),
                         None => match self.rw_end_hole(&g[k], es[v as usize].ty, &sig) {
                             Some(t) => Ok(t),
-                            None => self.expr_want(&g[k], None),
+                            None => match self.partial_want(&g[k], es[v as usize].ty, &sig) {
+                                Some(pw) => self.expr_want(&g[k], Some(pw)),
+                                None => self.expr_want(&g[k], None),
+                            },
                         },
                     };
+                    if let Err(x) = &got {
+                        last_err = Some(x.clone());
+                    }
                     if let Ok(t) = got {
                         let ta = self.ck.infer(t).map_err(at)?;
                         sig[v as usize] = Some(t);
@@ -1558,6 +1565,11 @@ impl Elab {
             }
         }
         if let Some(k) = done.iter().position(|d| !d) {
+            // an argument tried with a partial expected type that failed
+            // inside (e.g. a hole the filler cannot close) says why
+            if let Some(x) = last_err.filter(|x| x.contains("cannot fill")) {
+                return Err(at(x));
+            }
             return Err(at(format!(
                 "cannot determine the type of argument {} of {} (a hole or match): the other arguments{} do not fix it",
                 k + 1,
@@ -1571,6 +1583,33 @@ impl Elab {
             .map(|(i, x)| x.ok_or(at(format!("cannot infer argument {} of {}", i, n))))
             .collect::<R<_>>()?;
         Ok(self.ck.st.tm(Tm::Coh(head, sig)))
+    }
+
+    /// The placeholder for a level not yet fixed in a partial expected
+    /// type: `match_pat_tm` matches it against anything without binding.
+    fn placeholder(&mut self) -> TmId {
+        self.ck.st.tm(Tm::Lvl(u32::MAX))
+    }
+
+    /// A partial expected type for a named head's application at an
+    /// argument position whose type has some but not all of its levels
+    /// fixed (S73(a)): the fixed levels put in, the others placeholders.
+    /// Only a named head reads it, and only through `match_pat_ty`, so a
+    /// hole inside, e.g. vc4(?, vc4(s, ?)), gets the end its neighbour
+    /// fixes.
+    fn partial_want(&mut self, e: &Expr, p: TyId, sig: &[Option<TmId>]) -> Option<TyId> {
+        let Expr::App(n, g, _) = e else { return None };
+        if !(g.len() == 1 && matches!(self.defs.get(n), Some(Def::Head { .. }))) {
+            return None;
+        }
+        let mut ls = vec![];
+        lvls_ty(&self.ck.st, p, &mut ls);
+        if !ls.iter().any(|&i| sig.get(i as usize).copied().flatten().is_some()) {
+            return None;
+        }
+        let ph = self.placeholder();
+        let full: Vec<TmId> = (0..sig.len()).map(|i| sig[i].unwrap_or(ph)).collect();
+        Some(self.ck.st.inst_ty(p, &full))
     }
 
     /// A head type (levels and coherences) with the fixed levels put in, if
@@ -1596,6 +1635,9 @@ impl Elab {
         }
     }
     fn match_pat_tm(&mut self, p: TmId, a: TmId, sig: &mut Vec<Option<TmId>>) -> bool {
+        if matches!(self.ck.st.tmd(a), Tm::Lvl(u32::MAX)) {
+            return true;
+        }
         match (self.ck.st.tmd(p).clone(), self.ck.st.tmd(a).clone()) {
             (Tm::Lvl(i), _) => match sig[i as usize] {
                 None => {

@@ -435,6 +435,25 @@ So (MIX) reduces to (MIX-glue) at general indices and to (MIX-body). Both are op
 
 (I2) and repairs (c)/(d) continue in parallel, since they bear on (E)'s "everywhere".
 
+**(FU) for FULL and SUB at changes of their parameters (2026-12-22) [argued, unchecked; asked of r7 Q2 (iii)].** This follows the check of `kernel-soundness.md` §42 (PR 1917 §3), which found FULL's (FU) correct only at fixed L and c, and SUB's only at levels 0–1.
+
+*Step 1: the premise transfers along `inv` cells.* Let e : h ⇒ h′ be an `inv` cell between maps W → L, and suppose c(w ; h) ms over Γ, w : ⊤ → W.
+- w ▹ e : w ; h ⇒ w ; h′ is `inv` by (INV-fac). It is a cylinder on the one variable x of c's context Γ, x : ⊤ → L, with the identity on Γ.
+- c is built from formers. By its action along that cylinder (item 6 of r7's §4, argued at supplied changes, and this change is supplied), there is an `inv` cylinder c̃[w ▹ e] : c(w ; h) ⇝ c(w ; h′).
+- Every m ∈ ms moves along it. For `inv` and `ps`, by conjugation evidence. For a property scheme, by (S-conj). For an object mark, the datum is carried by the action on the object c(−) and the cylinder's `inv` comparison. For a gap mark, by its conj form.
+- So c(w ; h′) ms holds by evidence. This is the "premise invariance along `inv` paths" that the check asked for, in place of invariance under ≈. *It needs c's action.* If c applies an opaque definition to x, there is none. Then the premise transfers only along changes that are constant on o's arguments, as in r7 §4 item 8. The question is then whether FULL at such a c is still conservative, which is O3 of `kernel-soundness.md` §42 (owned there).
+
+*Step 2: Full at a change of L and c.* Let a : L ≃ L′ be an equivalence (`inv` maps both ways with `inv` comparisons), and c ⇝ c′ a body cylinder over the change of x along a, that is, an `inv` cylinder between c(x) and c′(x ; a) over Γ, x : ⊤ → L.
+- *Forward map.* F := ⟨ι ; a⟩ : Full(L; c) → Full(L′; c′). Its premise is c′(w ; ι ; a) ms. It comes from c(w ; ι) ms (FULL-mark) moved along the body cylinder at x := w ; ι, by Step 1's mark transport.
+- *Backward map.* G := ⟨ι′ ; a⁻⟩, in the same way with the inverse cylinder.
+- *Composites.* ι ∘ (G ∘ F) ≅ ι ; a ; a⁻ ≅ ι, by the two ε cells and a's comparison. The composite is `inv`, so (FULL-lift) at k = 1 lifts it to G ∘ F ⇒ 1, and (LIFT-inv) makes the lift `inv`. The same holds for F ∘ G.
+- *Coherence (C3)–(C5).* Each cell is a lift through ι of a cell that the action of the change on L provides. Two lifts with the same projection are joined by (FULL-lift) one level up, with its `inv` comparison. So the relative filling argument of the r6 analysis §7.1 applies to the pair (lift, comparison), and all higher cells follow.
+- *(FU).* An output over the change consists of F, the triangle ι′ ∘ F ≅ ι ; a, and their higher data. Any two are joined by lifting the composite of their triangles. That is (FULL-lift) at k = 1, and at k + 1 for their joins. This gives (FU) at changes of L and c, given Step 1.
+
+*SUB, levels ≥ 2.* By Proposition H (`groupoid-core.md` §2.2, checked with fixes), every higher lift of SUB whose premise is β `inv` reduces to (SUB-cons). An output comparison over an `inv` change is always `inv`, so injectivity at levels ≥ 2 is (SUB-cons) at the comparison cell, with its `inv` mark, and one level up. Changes of L and π: π is a finite profile, compared literally, since ≈ does not act on it. L changes as for FULL. The premises "h ∘ α ms_j" transfer along a ⊗ the generic cells by conjugation. For ms_j = inv this is evidence. *For a profile entry other than `inv` this needs the mark to be replete under conjugation, which the check flagged.* Every SUB profile in the kernel has entries in {∅, inv} (spec §6.9), so the condition holds.
+
+*What is left of (FU) for these two formers:* only Step 1's dependence on c's action, which reduces to the action of the formers inside c (item 6), and the opaque case O3.
+
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
 
 **10.1 S62 under strictness that is always on: re-check the elaborated term, or trust a proved theorem?**

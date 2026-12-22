@@ -488,6 +488,14 @@ This is the strict case (kernel ω-categories). In Cat_ω it is Gepner–Heine C
 
 **Consequences.** DJ-sec_L and DJ-uni_L at full height now have in-house sketches. The section h of §12 is r_d⁻¹ applied to the radial family. Strongness and uniqueness follow from r_d being an equivalence over p ↓ X: maps into B_d over p ↓ X are unique up to contractible choice. The citations to Cor. 4.3.15 and Thm 4.5.6 become cross-checks. *Status: sketch, independent check pending. Owner: this thread (S58).*
 
+### 12.5 After the independent check (`reviews/dj-coinduction-collage-2026-12-22.md`)
+
+All three owed checks pass. (i) τ has its target fixed, which matches q being cartesian, and the dual step fixes the source. (ii) Lemma P: the unit is invertible and ε^♮ is `inv`, so the hom-wise adjunction is an equivalence, which is what the proof uses. [⟦D¹⟧, E]^♮ is the cartesian Fun(⟦D¹⟧, E). (iii) holds with the fibred reading. Two corrections apply to the text above:
+- **(A2)** Replace "a Σ of fibres over fixed endpoints" by a base change: Hom_{B_d}(γ̃, γ̃′) ≃ (Hom_X(x, x′) × Hom_E(e, e′)) ×_{Hom_X(pe, x′) × Hom_E(e, ℓ′)} B_d(q), and r_d on homs is the base change of r_d(q) along that map. A base change of an equivalence is an equivalence.
+- **(A3)** The coinduction therefore runs over the class of *base changes of r_d's* of fibrations satisfying CF-1, CF-hom and CF-wh. That class is closed under taking homs, by Lemma H in base-change form. The coinductive definition of equivalence applies to the class.
+
+Lemma P's converse (B4), that the hom formula implies CF-1, also belongs here. §15 step 4 uses it: an arrow γ̃ whose precomposition gives the equivalence of Lemma P is a value of ℓ^♮ (Yoneda on the hom equivalence). *Status: sketch, checked.*
+
 ## 14. After round 2 of the lax-straightening answer (2026-12-22)
 
 The response, which answers the rewritten prompt, and its verification are in `conjectures/answered/lax-straightening-all-functors-2026-12-22.md` (round 2). Consequences:
@@ -527,6 +535,26 @@ The old §3.3 sketch (`universe-free-principles.md`) computes the homs of the co
 
 *Status:* sketch, with the same dependencies as above. Owner: this thread (F10g).
 
+### 15.1 After the independent check (`reviews/dj-coinduction-collage-2026-12-22.md`)
+
+The sketch holds, with four corrections:
+- **(B1)** (D-all) gives maps of the total spaces over Coll(f). That such a map is cocartesian iff its restrictions to the pieces are is a separate lemma. It follows from the description of cocartesian arrows of a pushout fibration: every arrow of Coll(f) factors through a piece. Step 2 needs only maps into a cocartesian Q, so the lemma is used only to identify the free object among cocartesian fibrations.
+- **(B2)** Apply (D-cc) after pulling back along π : A ⊠ ⟦D¹⟧ → A × ⟦D¹⟧. π* is fully faithful on fibrations by Lemma L below.
+- **(B3)** Step 4: over ⟦D¹⟧, CF-hom is trivial, since the base homs are discrete. Lemma A is not needed.
+- **(B4)** "Hom formula ⇒ CF-1" is the converse of Lemma P (§12.5).
+
+### 15.2 Lemma L: descent along A ⊠ ⟦D¹⟧ → A × ⟦D¹⟧ (sketch, 2026-12-22)
+
+**Lemma L.** Let E → A ⊠ ⟦D¹⟧ be glued (DESC₀ at the lax marking) from E₀, E₁ over A with transport t : E₀ → E₁ over A. If t is a cocartesian functor, then E ≃ π*F for some F → A × ⟦D¹⟧. Moreover π* is fully faithful on cocartesian fibrations.
+
+*Proof.*
+1. (Presentation.) Write W := [⟦D¹⟧, A] for the arrows of A, and m : W ⊠ D² → A ⊠ ⟦D¹⟧ for the family of mixed cells (u ⊗ 0→1). By C1′ (`no-go-reexamined.md` §1), maps A × ⟦D¹⟧ → X are the maps A ⊠ ⟦D¹⟧ → X that invert m. So A × ⟦D¹⟧ is the pseudo pushout (μ = all) of A ⊠ ⟦D¹⟧ ← W ⊠ D² → W ⊠ D²_inv, where D²_inv := colim^{μ′} of the point over D², with μ′ marking the 2-cell. The two sides represent the same functor, so this is Yoneda.
+2. (The cell piece.) E|_{W ⊠ D²} has transport along the 2-cell equal to the mixed cell's transport. That is the comparison t ∘ E₀(u) ⇒ E₁(u) ∘ t, and it is invertible exactly because t preserves cocartesian lifts. So DESC₀ at μ′ glues a fibration G over W ⊠ D²_inv whose restriction to W ⊠ D² is E|_{W ⊠ D²} (R_{μ′}(glue) ≅ e).
+3. (Gluing.) DESC₀ at μ = all, over the pushout of step 1, glues E and G to F → A × ⟦D¹⟧. Its restriction to A ⊠ ⟦D¹⟧ is π*F ≃ E.
+4. (Fully faithful.) Maps π*F → π*F′ over A ⊠ ⟦D¹⟧ are, by DESC₁ at μ = all over the same pushout, compatible maps over the pieces. On the cell piece W ⊠ D²_inv, such a map is determined by its restriction to W ⊠ D², by DESC₁ at μ′. That case is cocartesian when the map is, and invertible comparisons are automatic along a marked cell. So maps over A × ⟦D¹⟧ and maps over A ⊠ ⟦D¹⟧ agree. ∎ (sketch)
+
+*Uses:* DESC₀ and DESC₁ at μ = all and at the marking μ′ of the 2-cell (both sourced), and C1′ (proved for the inductive Cat_ω, ch. 8). This closes the descent lemma owed in §15's dependencies. *Status: sketch; independent check pending.*
+
 ## 16. S59 in house: all-map descent in mixed form, derived from DESC-univ (sketch, 2026-12-22)
 
 **Theorem (DESC-mix).** Let μ be any marking of a finite Γ, γ a diagram, S = colim^μ_Γ γ, and E, E′ → S cocartesian fibrations. Maps E → E′ over S, at every level of cells, correspond to the following data:
@@ -546,3 +574,21 @@ For an edge, E|_{C_h} → C_h is the cocartesian fibration glued from E_x and E_
 - When θ is cocartesian, θ_h is determined by θ_x and θ_y together with an invertible comparison (DJ_L over the cylinder, as in §15 step 2). That recovers DESC_{k+1} for cocartesian θ, so this is the general form (standard 4) and the restriction clause is a special case.
 
 *Owed.* (i) Step 1 for Γ with cells of dimension ≥ 2: the cylinders are γ(x) ⊗ ⟦Dᵏ⟧ glued along γ(x) ⊗ ∂⟦Dᵏ⟧, by induction on the skeleton. (ii) A finite check that the kernel's representing property of colim^μ γ is the pseudo pushout of step 1, rather than only equivalent to it in models. (iii) Agda (standard 9): the triangle with mixed comparisons (8 = 8) is a finite, locally posetal instance that could be encoded next to `Descent/TriangleDescent`. *Status: sketch; owner this thread (S59).*
+
+### 16.1 After the independent check (`reviews/dj-mixed-descent-2026-12-22.md`): restated
+
+**(M1)** Steps 2–3 prove less than the theorem claims. They show that maps over S are compatible families of maps over the cylinder pieces, i.e. θ_h : E|_{C_h} → E′ over S. Identifying θ_h with a map (γ(x) ⊗ D¹) ×_{γ(x)} E_x → h*E′_y needs two more things:
+- (a) a mixed relative G₁-tot, E|_{C_h} ≃ ((γ(x) ⊗ D¹) ×_{γ(x)} E_x) ⊔_{E_x} h*E_y;
+- (b) a freeness step.
+
+Together these are the one-edge problem itself. Round 2 obtained it from straightening (Response 1 (1)–(2)). So the theorem is restated:
+- **DESC-mix (derived, sketch):** maps over S correspond to the vertex maps θ_x together with, for each unmarked h, a map θ_h over S out of the restriction E|_{C_h}, compatible on boundaries.
+- **Pullback-cylinder form (cited):** θ_h is the same as a map (γ(x) ⊗ D¹) ×_{γ(x)} E_x → h*E′_y with the given ends (round-2 check R2, at citation level). An in-house proof of (a) and (b) is open. It is the "mixed" analogue of §15 with Gray A ⊠ ⟦D¹⟧ in place of A × ⟦D¹⟧, and §15's argument is the template.
+
+**(M2)** For k ≥ 2 the pieces are not γ(x) ⊗ ⟦Dᵏ⟧. They are γ(x) ⊗ (1 ⋆ D^{k−1}), glued along γ(x) ⊗ D^{k−1} via γ(h) (Loubaton Ex. 4.2.3.12). γ(x) ⊗ ⟦Dᵏ⟧ is right only when γ(h) is an identity. Step 1 is corrected accordingly.
+
+**(M3)** The Gray square is excluded by the fibre direction. With a point piece, the pullback cylinder is D¹ × E_x, the cartesian cylinder, and not the Gray E_x ⊠ D¹.
+
+**(M4)** "Recovers DESC_{k+1} for cocartesian θ" uses (D-cc), so it is circular until (a) and (b) are proved. Withdrawn as a derivation. It remains true as a consistency check, since both are sourced.
+
+*Status:* DESC-mix in the cylinder-piece form is a sketch. The pullback-cylinder form is cited. (a) and (b) are open (owner: this thread, S59). Agda: the triangle instance is `Descent/TriangleMixed` (PR 1215, pending honesty review).

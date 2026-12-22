@@ -147,9 +147,29 @@ Linearity holds by construction, since distinct positions give distinct variable
 
 **Status.** If Lemmas T and U hold as sketched, ≈ᵣ has a contractible family of step-generated comparisons in every context. With step (A) and C (§5′), Theorem R then gives **conservativity of ≈ᵣ over T for 𝒦**, without the general (GC\*). Lemma T's converse is now proved (by grafting trees), and the multi-cylinder case of (A) reduces to the §3.5 contraction. The weakest points are Lemma U's locality claim, the order-preservation argument in item 5, and the reliance of (A) on the model structure on marked algebras.
 
+## 5‴. Item C for ≈ᵣ: computed shapes (2026-12-22) [argued, unchecked]
+
+Row C of §2 needs the comparisons at a change Θ ≈ᵣ Θ′ to be available, and joined, inside the computed shapes: the leg types P(u), Tr_n, and the terms of Desc^μ. For ≈ᵣ this does not need ELid over cone contexts, which are not pasting.
+
+**Lemma N (every node is a pasting node).** Let a ∗ₖ b be a composite (whiskering included) of an m-cell and an n-cell sharing a k-boundary c. Then a ∗ₖ b = (x₁ ∗ₖ x₂)[τ] over the context D(m, n; k), two disks glued along a k-disk, with τ(x₁) = a, τ(x₂) = b, and τ sending the glued k-disk to c. D(m, n; k) is a Batanin tree, so it is a pasting context, and the presentation always type-checks.
+*Proof.* The glued disk is a common height-k truncation, so grafting applies as in Lemma T's converse. ∎
+
+**Corollary (congruence at any position).** If u ≈ᵣ u′ by a comparison Ξ, and u occurs at any position of a term t built by composition, whiskering and identities, then t ≈ᵣ t[u′/u]. The comparison is the composite, along the path from the root to that position, of the (S)-comparisons at each node, over D(m, n; k). When Ξ moves u's boundary, the node's other argument must move too. The k-disk variable then carries a cylinder, and the other argument's cylinder is its own comparison. In leg types that argument is a leg, so this is the transport cylinder of §3.5, an `inv` variable after step (A).
+
+This is the point E1 raised, settled at full generality: with (S), ≈ᵣ is congruent through every composition node. The excluded (α ▹ 1_f) ; (1_f ◃ β) ≈ α ; β stays excluded, because it is a *step* whose pattern does not type over a pasting context, not a congruence.
+
+**Application to C.**
+- *P(u).* A leg type is built from legs and faces by composition and whiskering. Its outer boundary may contain written composites, such as (p_x ▹ α) ; p_g ⇛ p_f, so it is not a word over a pasting context. The Corollary does not need it to be. A change of a face inside it is a composite of (S)-comparisons, one at each node above that face.
+- *Tr_n* iterates the cone's cylinder (`r222-full-kernel.md`, "Tr_n and Desc^μ"), so it is built from P's shapes and cylinders. Same argument.
+- *Desc^μ* starts from Γ ⊗ D¹, which is literally functorial in substitutions (spec §5.3), then substitutes γ and adds marks. Substitution carries (S)-comparisons to (S)-comparisons. Marks do not change terms.
+
+So every comparison that C needs is step-generated, made of (P)- and (S)-comparisons. Its joins are those of §5″, the Corollary there together with step (A).
+
+**Open point (R): (S) under refinement.** §5″ item 3 refines presentations along a path. An (S) step carries a cylinder c_v : τ(v) ⇝ τ′(v) at a leaf v. If a later step refines v into a word over Δ_v, item 3 needs c_v expressed as cylinders on Δ_v's variables. That holds when c_v is itself node-wise, as above, by the Corollary. It may fail when c_v is an action cylinder h̃[C] at a head atom. A head atom is a leaf of every presentation, since the prefix never enters a head, so a head atom is never refined. The remaining case is a non-head word leaf whose cylinder came from a deeper (S) step. Proposal, unproved: normalise every (S)-comparison to node-wise form, pushing cylinders down to atoms by the Corollary, before refining. Then the refinement only ever meets cylinders at atoms.
+
 ## 6. What is left
 
-- Lemmas T and U and the multi-cylinder contraction of step (A) (§5″); with them, ≈ᵣ is conservative.
+- An independent check of §5″ and §5‴. Open point (R) in §5‴: (S) comparisons under refinement, with the proposed reduction to node-wise form.
 - (GC\*) in general: condition 3 for L* on pure terms. This is Rice's open question for a Gray kernel with D₀, and r6 asks it.
 - Step (A) with `inv` action variables (§3).
 - C: closure of 𝒮 under P, Tr_n and the Desc^μ terms.

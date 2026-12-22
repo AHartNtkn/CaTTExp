@@ -1,5 +1,7 @@
 # `grpd_k` and `linv_p` as data: the retract datum over SUB's cores (ledger S78(a)–(c))
 
+*SUB is no longer a rule (spec PR 2294, kernel K_A). This note's uses of SUB are a record of the kernel of its time; the current datum is the cotensor datum of `grpd-k-cotensor.md`, and the replacements are in `groupoid-core.md` §1.30 and `kernel-soundness.md` §50.*
+
 *Thread "Derive groupoid marks from the core", 2026-12-16. Follows `primitive-audit.md` §2, which found that the object marks `grpd_k` and `linv_p` are definable from SUB. This note writes the derivations out, settles the BREP carrier question, and records what the kernel and checker adopt.*
 
 Markers: **[proved here]**, **[sketch]**, **[cited]** as in `universe-free-principles.md`. "inv" without qualification is the bare mark judgment of spec §3.3; "inv by e" is the evidence layer of spec §3.7, whose destructors (the t⁻ˡ, λ_t of an evidenced cell) follow ICaTT without equations.

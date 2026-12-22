@@ -1,5 +1,7 @@
 # Audit: kernel primitives that standard definitions could replace (ledger S78)
 
+*SUB is no longer a rule (spec PR 2294, kernel K_A). This note's uses of SUB are a record of the kernel of its time; the replacements are in `groupoid-core.md` §1.30 and `kernel-soundness.md` §50.*
+
 *Thread "Audit kernel primitives for missed definitions", 2026-12-16. Anthony, after S74: "I am surprised the truncation definition was missed. How was that possible, and was there anything else that obvious?"*
 
 Markers: **[proved here]**, **[sketch]**, **[cited]**, **[conj]** as in `universe-free-principles.md`.

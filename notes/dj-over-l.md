@@ -642,3 +642,19 @@ Fix an unmarked edge h : x → y, with B := γ(x), t : E_x → γ(h)*E_y the tra
   - A third route, via Lemma L, the cartesian collage over B × ⟦D¹⟧ and π*, would need π to be exponentiable, which is unlikely for a localisation.
 
 *Status:* in-house open items for S59 are the cosieve-pushout hom lemma (route (i)) and Lemma (c), via §12.4. Both are published via straightening (round 2). Owner: this thread.
+
+### 16.3 Lemma (c) in house (sketch, 2026-12-22)
+
+Setting: F → B ⊗ ⟦D¹⟧ is cocartesian, with ends F₀ and F₁ over B and transport v : F₀ → F₁. Write pr*X := (B ⊗ ⟦D¹⟧) ×_B X.
+
+**Step 1 (the transport functor τ : F → pr*F₁ over B ⊗ ⟦D¹⟧).**
+- *On objects:* f over (b, s) goes to (b, s, τf), where τf is the cocartesian transport of f along u_b : (b, s) → (b, 1).
+- *On arrows:* take k : f → f′ over β : (b, s) → (b′, s′). Compose it with f′ → τf′ to get an arrow over γ := u_{b′} ∘ β : (b, s) → (b′, 1). By Lemma P, an arrow τf → τf′ over δ : b → b′ is the same as an arrow f → τf′ over δ ∘ u_b. So γ must be moved to a path of the form δ ∘ u_b.
+  - When γ is the upper path (u first), this is immediate.
+  - When γ is the lower path (fibre direction first), the Gray square's cell c relates the two paths. If c points from the upper to the lower path, CF-hom's *cartesian* hom fibration Hom_F(f, τf′) → Hom((b, s), (b′, 1)) pulls k back along c, to an arrow over the upper path. That arrow then factors through f → τf by Lemma P.
+  - If c points the other way, no such lift exists. So τ is defined exactly when the orientation of B ⊗ ⟦D¹⟧'s cell matches CF-hom's variance. That is the same matching that §12.4 (i) checked for the lax comma. *Owed:* confirm this for the Gray cylinder's cell.
+- *Functoriality:* by uniqueness of cartesian lifts and of Lemma P factorisations, the same pattern as §12.4. CF-wh gives compatibility with whiskering.
+
+**Step 2 (the correspondence).** φ ↦ τ ∘ φ sends maps pr*E_x → F over B ⊗ ⟦D¹⟧ with 0-end r to maps pr*E_x → pr*F₁ with 0-end v r. Inverse: by §12.4, a map into F over B ⊗ ⟦D¹⟧ is determined, up to a contractible choice, by its value at the 0-end together with the lax family of arrows to the 1-end. r_d : B_d → p ↓ X is an equivalence, so such a family is the same as its image under r, which is the data of τ ∘ φ.
+
+*Checks owed:* (i) the orientation in step 1; (ii) that step 2's inverse lands over B ⊗ ⟦D¹⟧, not only over its 1-skeleton (the all-degree mixed test of §9.2 should give this). With (c), DESC-mix's pullback-cylinder form follows from (a′), and (a′) still needs the cosieve-pushout hom lemma (§16.2, route (i)). *Status:* sketch. Owner: this thread (S59).

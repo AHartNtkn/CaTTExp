@@ -597,3 +597,27 @@ Answers from "Settle the kernel mark judgment" (relayed 2026-12-22):
 **Restricting to graph points.** Theorem R uses only J-points built from graphs of *strong* model morphisms, and for rec_σ the structure cells are inv (INIT's conclusions). So route 2 needs only the span translation at **graph points**, not at arbitrary spans. The S37(e′) obstruction concerns general cylinders across objects. Whether it survives at tight graph cylinders (one leg an identity, the other a strong map) is the in-house question. **Next step here:** test the S37(e′) counterexample against a graph cylinder. If it does not apply, route 2 closes (ii) at graph points, with FULL's R-translation taking the conjunction of the marks at r and both ends (§21 item 1).
 
 **Status of input (ii): open, owned here.** In-house route 2 is restricted to graph points; route 3 is with the researchers via (1b).
+
+## 30. Fold-in: third reading (`reviews/c5plus-gluing-third-reading-2026-12-22.md`, 2026-12-22)
+
+**The gap is real, already at J = pt.** From the non-r.e. result (invertibility-certificates r3) there is a closed object Z = μΔ with closed points p, q. They are joined by an invertible cell with an infinite tower, and by no derivably inv cell. So the syntactic pullback of p and q, and FULL at that cell, are not those of 𝓕̂. This holds for every checkable evidence language, and it assumes soundness. It does not refute C5⁺. §26.1 (base change along cocartesian fibrations) stands.
+
+**Route (A) is closed.** The saturated kernel is not conservative for closed objects, and at ⟦Θ⟧ its conservativity amounts to C5⁺ itself. Outbox question (1b) still asks it, but the in-house plan no longer depends on it.
+
+**Route (B), adopted: evidence as data via the span translation on cubes.**
+- For a cube J = Λᵐ, Γ^J is the finite context of J-diagrams of Γ-models with `inv` transition cylinders.
+- An *evidenced J-point* is a substitution into Γ^J.
+- Each term t is translated to t^J over Γ^J, restricting strictly to faces, so that every vertex, the apex included, carries a **term with a derivable mark**. No universal property of 𝓕̂^J at arbitrary points is used.
+- D, the class of derivably inv cells, is closed under pasting, whiskering, Gray tiles with a factor in D, recorded inverses and conjugation. Translation preserves D, and every rule reads and returns D.
+- FULL at r is the iterated Full of L_r at the three cells c_r, c₀, c₁. FULL-uni's premise at the ends follows by conjugation. SUB is analogous.
+**The corrected β lemma and the two-stage pullback pass.**
+
+**Route (B) obligations, owned here** (review §2):
+- (B0) **Reconcile with spec §9.0.** Spec §9.0's table (row 9.3) says the span translation is *P-only as proved*, because it assumes SSC and relative coherence across objects fails in L (S37(e′)). The review cites (HR) from diagram-parametricity r6 for coherence heads. So check that r6's (HR), together with the cube form, gives t^J for L's coherence heads *without* SSC. Possibly this works because the cylinders here are the strong transition cylinders of Γ^J, which are marked inv, and not general cross-object cylinders. If it does not, (B) stalls at coherence heads over L.
+- (B1) t^J on cubes for every former, chosen relative to faces. DESC, FULL and SUB are missing from `parametricity.md` §6.2's table.
+- (B2) Translation preserves D: a complete induction over the mark rules, object marks included.
+- (B3) Constant data. (B) uses that W and Γ's point are strictly constant along Λ, but t^J gives this only up to a cell in D. Either translate relative to the bound variables, or carry the comparison through (B).
+- (B4) The value over t^J[γ] is a point of the contractible package in Y_𝓕 at the apex, checked row by row.
+- (B5) (P) carried as data (review §3).
+
+**Status of C5⁺: sketch, open on (B0)–(B5) and on input (i), the slot-law coherence (S40 thread).** The review's §§1–2 have been sent to a further reader by its author.

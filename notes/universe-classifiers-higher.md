@@ -293,7 +293,7 @@ The geometric inputs are not stated in the module: truncation preserving product
 | (K1) | **closed** (review §4) |
 | (J1)-general | **closed for locally trivial families (§7)**: a family trivial over a (−1)-connected cover has a frame object, so "locally F" in the cover sense and in the frame sense agree. Left over: Π along arbitrary groupoid fibrations; no consumer, so closed as a ledger item (§7) |
 | Agda-join | **join estimate done (1-truncated, (m, m′) = (0, −1)):** `Descent/JoinContractible`: for X connected and G inhabited, any cocone J of X ← X × G → G satisfying descent for maps (`DescMap`) is contractible; DescMap is satisfiable (the cone on G, X = ⊤). Honesty review passed (nits fixed). Not checked: the groupoid pushout for general X, the step T_{k+1} ≃ T_k * G, other (m, m′), higher h-levels; these are covered by the researcher answer and need no rule, so they are not listed as open |
-| S64(b′), (d′) | reopened by the ledger audit check (PR 1315) and listed under this thread: (H1), (Inv-ff) (reduced to (Ps×), §8), and (b′)'s items (i) and (ii) in `two-tier-redecisions.md` §1.5. Low priority: no rule or soundness claim depends on them |
+| S64(b′), (d′) | reopened by the ledger audit check (PR 1315) and listed under this thread: (H1), (Inv-ff) (reduced to (Ps×), §8), DESC^∘ (only consumer the cocartesian half of (d′), §9), and (b′)'s items (i) and (ii) in `two-tier-redecisions.md` §1.5. Low priority: no rule or soundness claim depends on them |
 
 ## 7. (J1) for locally trivial families (2026-12-22)
 
@@ -339,3 +339,17 @@ Universal properties are against groupoid test objects W, as everywhere in these
 **(Inv-ff) ⇐ (Ps×)**: for every W, maps W × ⟦D¹⟧ → Z are the maps W ⊗ ⟦D¹⟧ → Z whose naturality cells are `inv`, through κ_{W,D¹} : W ⊗ ⟦D¹⟧ → W × ⟦D¹⟧, at every level.
 
 (Ps×) is a statement about κ, of the same kind as `vestigial-review.md` Proposition 9.3, which proves κ_{A,W} invertible when A or W is an ∞-groupoid. D¹ is not, so Proposition 9.3 does not cover it. Over a groupoid W it does, so (Inv-ff) holds there, which is the case (d′) already closed by §2.2. For general W, (Ps×) says that W × ⟦D¹⟧ is the localisation of W ⊗ ⟦D¹⟧ at its interchange cells over D¹; that is how the pseudo Gray tensor is usually compared with the cartesian product, and it is not checked here. Status of (Inv-ff): **reduced to (Ps×)**; owner this thread; low priority (only (H) for non-groupoid C uses it).
+
+## 9. DESC^∘: who uses it, and which half of (d′) avoids it (2026-12-22, analysis)
+
+DESC^∘ is DESC with cartesian fibrations in place of cocartesian ones: gluing of cartesian fibrations along pseudo colimits, and DESC^∘-univ, "base change along a cartesian fibration preserves pseudo colimits". It is sound (`two-tier-redecisions.md` §1.5 (ii)), and over groupoid bases it is DESC.
+
+**Consumers.** A search of spec and notes finds one use: (H3) of §3.2, where the localising pushout L = Loc_W(G) is pulled back along dom : [⟦D¹⟧, C] → C to identify Loc_{W′}(G ↓ C) with L ↓ C. dom is a cartesian fibration and is not cocartesian unless C has pushouts, so DESC-univ does not apply there. Nothing glues cartesian fibrations: the S64(b) remark that cartesian descent "comes with no new rule" has no consumer.
+
+**The cartesian half of (d′) does not need it.** Dualise §3.2 by D_{2,3,…}. For a *cartesian* fibration q : G → C, the Chevalley form uses i : G → (C ↓ q)^♮, and C ↓ q = [⟦D¹⟧, C] ×_C G is a pullback along cod. cod : [⟦D¹⟧, C] → C is CF-L in the kernel: it is DJ-cocart_L for the identity of C, the case π = 1_C of §2.3 step 2. So (H3)^∘ is DESC-univ applied to the product-presented localising pushout (§3.1), and (H)^∘ rests on (H1)^∘, (Inv-ff) (D¹, J and the pseudo cotensor are fixed by the duality) and DESC-univ. (H1)^∘ is (H1) run on the cartesian definition, which is CF-L's D_{2,3,…}-image. Its proof uses only limit rules, whose duals are kernel limits at level 0 (`two-tier-redecisions.md` §1.5, item 2) and, at higher levels, by the horn check (b′)(i). So colimits of cartesian fibrations in Fib^∘(C), which include colimits of presheaves as right fibrations (the density case of `universe-cost.md` (d)), rest on (H1)^∘, (Inv-ff) and (b′)(i), and not on DESC^∘.
+
+**The cocartesian half needs it, or a substitute.** For colimits in Fib(C) itself, DESC^∘-univ is used only along dom : [⟦D¹⟧, C] → C. Two observations bound the question.
+- DESC-univ and DESC^∘-univ are both cases of "pullback along an exponentiable map preserves colimits" (cocartesian and cartesian fibrations are Conduché in Cat_ω). The kernel has neither exponentiability as a rule, so neither univ clause is a consequence of the other through it.
+- The free-fibration adjunction (DJ_L: maps π ↓ C → F in Fib(C) are maps π → F over C) shows that L ↓ C and Loc_{W′}(G ↓ C) corepresent the same functor on Fib(C), *once* Loc_{W′}(G ↓ C) is known to lie in Fib(C), which is (H). So this route is circular, and no other route was found.
+
+Status: **DESC^∘ derivability open; its only consumer is the cocartesian half of (d′).** No model separating DESC from DESC^∘ is known. Both are sound, so the fallback for that half is to add DESC^∘-univ (only along dom, or in general) as a clause with no soundness obligation of its own. Owner: this thread, low priority.

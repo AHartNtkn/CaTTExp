@@ -183,6 +183,7 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | `Base.v` | with no formers the kernel is the pure theory of `Pure.v` |
 | `Extension.v` | a larger kernel keeps every derivation and every mark |
 | `Examples.v` | nested definitions, inverses, and rejections |
+| `Multimap.v`, `MultimapExamples.v` | chapter 8 (R8): the list former ⟪S₁ … Sₙ⟫ for n ≥ 2, so a singleton is never formed, and planar substitution, as heads with no premises. A multimap (L ▸ Z) is a term of type ⟪L⟫ → Z. The substituted list Φ is nonempty until ⊤ exists. Marks wait for R1b |
 | `HookExamples.v` | a small test kernel with a hook, a former with a premise, and both theorems for it |
 | `ObjectGrades.v`, `ObjectGradesExamples.v` | the kernel's object hook for `grpd_k` (R7): one recursion over object terms, whose BREP case gives initial algebras the grades of their source parameters (at least 1, as in (O-init-g)/(T-init) in Brep.v's positive fragment); stability under substitution and unfolding, given the same for the extra (FULL) cases; examples (ℕ over A, nested, ℤ-like with an `inv` successor, and an `inv` zero that is refused). No axioms |
 

@@ -262,7 +262,7 @@ A planar pasting context has objects, single-output multimaps, and cells of one 
 ```
 𝒮 is generated from pt and [1] by gluing along one object, filling a path with a new arrow and an `inv` 2-cell, and Leibniz (Gray) products, which have a generator for every pair of generators. Every J in 𝒮 realizes to a poset. Π ⊗ J is built entry by entry. Its generators (c, j) are `inv` once j is not an object and c is not one, directed when c is directed and j is an object, and the legs are unmarked. The side condition: J's derivation in 𝒮 is checked; Π alone passes a base test (bare, directed spine, `inv` cells, or `inv` node cells with directed spine cells); the type's heads are allowed, (SLOT-coh⊗) heads over sub-tensors included; the two top faces of the type's projection to Π have equal images in Π's strict device; and Π is the least subcontext containing the variables of that projection.
 
-*Optional extension, not in the kernel:* a third kind of cell, `inv` 2-cells between composites that form an oriented rewriting system without critical pairs (the rewriting form), also accepted as a base test of (SLOT-coh⊗). It is sound given Claim D, which is open (spec §8.1; `notes/slot-coherence.md` §2.8).
+*Optional extension, not in the kernel:* a third kind of cell, `inv` 2-cells between composites that form an oriented rewriting system without critical pairs (the rewriting form), also accepted as a base test of (SLOT-coh⊗). It is sound at argument level by Claim D, the planar-operad Squier theorem, which is proved and checked (spec §8.1; `notes/slot-coherence.md` §§2.6, 2.8).
 
 **Marks on canonical comparisons.**
 ```

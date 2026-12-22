@@ -333,6 +333,8 @@ Here cᵢ ranges over the cells of the instantiated clause type, and ⟦Π⟧(x)
 
 **Theorem 9.5.** If `Γ ⊢ t : P by e` is derivable with the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), and with closure certificates (§9.2), entailment certificates (`design-decisions.md` §9.2) and (S-coh′) (§9.1) as the scheme-specific sources of evidence, then ⟦e⟧ is well defined and lands in Tow_P(⟦t⟧γ) for every interpretation (γ, τ).
 
+*Scope (2026-12-22).* The list of rules does not include (S-conj) (spec §3.9). (S-conj) is sound only in models where a cylinder all of whose cells are `inv` is a path in the space of cells: C and the coinductively complete model (`reviews/kernel-soundness-39-7-check-2026-12-22.md` §3). With (S-conj), the theorem holds in those models, and the extra induction case transports the tower along that path.
+
 *Proof.* Induction on the derivation.
 1. **(S-mark).** e = hyp(x), and ⟦e⟧(γ, τ) := τ_x.
 2. **(S-proj).** Let out(⟦e⟧) = (c⃗, ε⃗, φ⃗). Put ⟦πᵢ(t; e)⟧ := cᵢ. It has the clause type, because F says so. Its evidence is the component εᵢ ∈ Tow_{Qᵢ}(cᵢ). The projection depends on e, as stated in §2. For a property scheme it does not, up to the uniqueness of towers.

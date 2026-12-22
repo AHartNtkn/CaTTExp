@@ -75,7 +75,7 @@ The groupoidal reading of the premise is the weaker one, and it is the one the r
 - **The one point to settle with that thread.**
   - If any ≈ clause, or any surface strictification, is conditioned on an `inv` mark, for example an identification along `inv` cells or a contractibility of `inv` fillers, then (INV-pt) enlarges it.
   - Q2's case list (§42.4) would then need an (INV-pt) entry. That entry would be the mark-transfer case, since the rule only adds marks.
-  - I found no such clause in §42.4's list, but the r7 clause list is the authority.
+  - I found no such clause in §42.4's list, but the r7 clause list is the authority. *Answered 2026-12-22 by that thread: no ≈ clause reads `inv`, so nothing is enlarged.*
 
 ## 5. Decision procedure
 

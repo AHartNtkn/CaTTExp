@@ -1,5 +1,6 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Syntax PastingCheck GraySupport Kernel.Names Naturality.Glue Naturality.Cylinder Naturality.Lid.
+From CaTTExp Require Import Syntax PastingCheck GraySupport Kernel.Names
+  Naturality.Glue Naturality.Cylinder Naturality.Lid.
 Import ListNotations.
 
 (* A filler family for moving one cell (port parts R4 and R10).
@@ -10,8 +11,8 @@ Import ListNotations.
    t↑ is the action of t on a cell: its type is t⁻ ⇛ t⁺ up to the actions of
    the boundary of t.
 
-   - Q↑Y is then a pasting context, and the filler is one coherence, or the
-     (DES) inverse of one (see [coherent]).
+   - Q↑Y is then a pasting context, and the filler is one coherence, or an
+     opposite of one (see [coherent]).
    - Inside t, a composite can have an argument that is selected together with
      its source and target. For composites of two discs the filler is written
      out: the whiskers p ∗ θ and θ ∗ q along every cut, and the vertical
@@ -19,7 +20,11 @@ Import ListNotations.
    Any other coherence and selection gives junk, which the kernel rejects at
    the type asked for. Nothing is proved about the family; the checker is run on
    what it gives (TopFillerTest.v). *)
-Local Notation K := kernel_name.
+Section TopFiller.
+Context {K : Type} (eqk : K -> K -> bool).
+(* A cell a ⇛ b from a coherence b ⇛ a, where only the latter exists *)
+Context (opposite : cell_over K -> Tm K).
+Local Notation cell := (cell_over K).
 
 (* Vertical composites along dimension k, as lists of (k+1)-cells, and
    rewriting in them. Triangle.v is the case k = 1. *)
@@ -120,7 +125,7 @@ Definition whisker_right j k : cell :=
 (* The coherence is a composite of two discs. *)
 Definition same_sel (Z : Sel) := (length Y =? length Z) && forallb (fun p => Bool.eqb (fst p) (snd p)) (combine Y Z).
 Definition only (chosen : list nat) : Sel := map (fun i => existsb (Nat.eqb i) chosen) (seq 0 (len Q)).
-Definition composite (B : Ty K) p q k := eqb_ctx K kernel_name_eqb Q (glue p q k) && eqb_ty K kernel_name_eqb B (glue_ty p q k).
+Definition composite (B : Ty K) p q k := eqb_ctx K eqk Q (glue p q k) && eqb_ty K eqk B (glue_ty p q k).
 Definition by_shape (B : Ty K) : Tm K :=
   let k := dim K B - 1 in
   let l := len Q in
@@ -137,13 +142,14 @@ End Family.
 (* If Q↑Y is itself a pasting context, for instance when only top cells are
    selected, the filler is one coherence. The Gray side condition can allow
    only its reverse: the interchanger of ρ and G is natural in G in one
-   direction. Then the filler is the (DES) inverse of the reverse, which is
-   typed when the kernel finds the reverse inv, for instance when ρ is inv. *)
+   direction. Then the filler is [opposite] of the reverse. In the kernel this is the
+   (DES) inverse, which is typed when the kernel finds the reverse inv, for
+   instance when ρ is inv. *)
 Definition coherent (D : Ctx K) (T : Ty K) : Tm K :=
   match T with
   | arr A a b =>
       if gray_side D A a b then coh D T (id_sub_n K (len D))
-      else fst (linv (coh D (arr A b a) (id_sub_n K (len D)), arr A b a))
+      else opposite (coh D (arr A b a) (id_sub_n K (len D)), arr A b a)
   | star => junk
   end.
 Fixpoint top_filler (n : nat) : filler (K:=K) := fun Q B Y =>
@@ -152,7 +158,12 @@ Fixpoint top_filler (n : nat) : filler (K:=K) := fun Q B Y =>
   | S m =>
       let Kf := top_filler m in
       let D := cyl_ctx Kf Q Y in
-      if check_pasting kernel_name_eqb D
+      if check_pasting eqk D
       then coherent D (cyl_ty Kf (gen Y) (coh_id Q B) B)
       else by_shape Kf Q Y B
   end.
+End TopFiller.
+
+(* In the kernel, opposites are (DES) inverses. *)
+Definition kernel_filler : nat -> filler (K:=kernel_name) :=
+  top_filler kernel_name_eqb (fun c => fst (linv c)).

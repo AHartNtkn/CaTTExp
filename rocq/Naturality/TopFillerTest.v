@@ -5,7 +5,7 @@ Import ListNotations.
 
 (* Evaluated checks, not theorems: the build fails if any of them changes. *)
 Local Notation K := kernel_name.
-Definition Kf := top_filler 6.
+Definition Kf := kernel_filler 6.
 Definition accepts ms (G : Ctx K) (c : cell) : bool :=
   match infer_term 1 no_definitions ms G (fst c) with Some A => eqb_ty K kernel_name_eqb A (snd c) | None => false end.
 Definition sel_of n (chosen : list nat) : Sel := map (fun i => existsb (Nat.eqb i) chosen) (seq 0 n).
@@ -39,6 +39,13 @@ Proof. vm_compute. reflexivity. Qed.
 Example filler_not_inv : composite_inv 2 3 1 [6;7;8] [] = false.
 Proof. vm_compute. reflexivity. Qed.
 
+(* The cylinders of the cone over (x, y, f, g, α : f ⇒ g), with the legs selected
+   and no marks: p_x ∗ f, p_x ∗ α, and p_f · (p_x ∗ α). *)
+Example cone_ok : composite_ok 1 1 0 [2] && composite_ok 1 2 0 [2] && composite_ok 2 2 1 [2;3;4;5;6] = true.
+Proof. vm_compute. reflexivity. Qed.
+(* α ∗ h with only h selected goes the other way: with no marks there is none. *)
+Example right_leg_needs_mark : composite_ok 2 1 0 [6] = false.
+Proof. vm_compute. reflexivity. Qed.
 (* A selection that is not covered *)
 Example not_covered : composite_ok 1 1 0 [2;3;4] = false.
 Proof. vm_compute. reflexivity. Qed.

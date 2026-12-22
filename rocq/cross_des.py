@@ -4,6 +4,8 @@ from pathlib import Path
 import re
 import sys
 
+from cross_check import emit_extraction
+
 DECLARATION = re.compile(r"(f[0-9]+[a-z][0-9]+(?:-[\wΘΓ]+)?) : (Tm|Ty|Ctx|Bool)")
 NAME = re.compile(r"\bf[0-9]+[a-z][0-9]+(?:-[\wΘΓ]+)?\b")
 DES = re.compile(r"bnd \(kd \(des (linvK|rinvK|unitLK|unitRK) ([1-9][0-9]*)\)\) 0 ε ")
@@ -74,9 +76,10 @@ def bool_claim(body):
     raise ValueError(f"unsupported claim: {body[:100]}")
 
 
-def replay(lines):
+def replay(lines, extract=False):
     print(PREAMBLE)
     counts = {}
+    checks = []
     available = set()
     indexed = iter(enumerate(lines, 1))
     for number, line in indexed:
@@ -101,17 +104,25 @@ def replay(lines):
             category, claim = bool_claim(body)
             verdict = category if not body.startswith("not (") else "rejection"
             counts[verdict] = counts.get(verdict, 0) + 1
-            print(f"Example {identifier} : {claim}.\nProof. vm_compute. reflexivity. Qed.")
+            if extract:
+                actual, expected = claim.rsplit(" = ", 1)
+                print(f"Definition {identifier} := Bool.eqb ({actual}) ({expected}).")
+                checks.append(identifier)
+            else:
+                print(f"Example {identifier} : {claim}.\nProof. vm_compute. reflexivity. Qed.")
         else:
             print(f"Definition {identifier} : {kind} des_name := {text}.")
             if kind == "Ctx":
                 print(f"Definition {identifier}_ms : marks := [{'; '.join(marks)}].")
+    if extract:
+        emit_extraction(checks, sys.stdout)
     return counts
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
+    parser.add_argument("--extract", action="store_true", help="extract the checker verdict comparisons")
     args = parser.parse_args()
-    counts = replay(args.source.read_text(encoding="utf-8").splitlines())
+    counts = replay(args.source.read_text(encoding="utf-8").splitlines(), args.extract)
     print(", ".join(f"{value} {key} checks" for key, value in counts.items()), file=sys.stderr)

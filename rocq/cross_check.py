@@ -39,6 +39,15 @@ def translate(expression):
     return TOKENS.sub(lambda match: RENAMES[match[0]], expression)
 
 
+def emit_extraction(names, out):
+    print("From Corelib Require Import Extraction.", file=out)
+    print("From Stdlib Require Import extraction.ExtrOcamlBasic.", file=out)
+    print("Definition parity_verdicts := [" + "; ".join(names) + "].", file=out)
+    print("Extraction Language OCaml.", file=out)
+    print('Set Extraction Output Directory ".".', file=out)
+    print('Extraction "cross_runner.ml" parity_verdicts.', file=out)
+
+
 def generate(lines, out, symbolic=False, extract=False):
     """Consume only the definition and refl forms written by the exporter."""
     print(PREAMBLE, file=out)
@@ -46,8 +55,7 @@ def generate(lines, out, symbolic=False, extract=False):
         print("From CaTTExp Require Import GraySymbolicRule.", file=out)
         print("Definition infer_symbolic := infer pure symbolic_side.", file=out)
     if extract:
-        print("""From Corelib Require Import Extraction.
-From Stdlib Require Import extraction.ExtrOcamlBasic Bool.Bool.
+        print("""From Stdlib Require Import Bool.Bool.
 Definition same_verdict a b := Bool.eqb (jinv a) (jinv b) && Bool.eqb (jps a) (jps b).
 """, file=out)
     indexed = iter(enumerate(lines, 1))
@@ -90,9 +98,7 @@ Definition same_verdict a b := Bool.eqb (jinv a) (jinv b) && Bool.eqb (jps a) (j
     if not all(counts.values()):
         raise ValueError(f"missing expected exporter claims: {counts}")
     if extract:
-        print("Definition parity_verdicts := [" + "; ".join(names) + "].", file=out)
-        print('Extraction Language OCaml.', file=out)
-        print('Extraction "cross_runner.ml" parity_verdicts.', file=out)
+        emit_extraction(names, out)
     return counts
 
 

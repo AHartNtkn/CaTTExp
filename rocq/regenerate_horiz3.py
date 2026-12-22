@@ -20,13 +20,15 @@ def generate(directory, limit):
         witness = rc_query2.full(limit, str(directory / "descent-cache.pkl"))
         if witness is None:
             raise SystemExit("the Horiz3 query 2 producer returned no answer")
-        with tempfile.NamedTemporaryFile(mode="wb", dir=directory, delete=False) as output:
-            try:
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="wb", dir=directory, delete=False) as output:
+                temporary = Path(output.name)
                 pickle.dump(witness, output, protocol=pickle.HIGHEST_PROTOCOL)
-                Path(output.name).replace(answer)
-            except Exception:
-                Path(output.name).unlink(missing_ok=True)
-                raise
+            temporary.replace(answer)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
 
     subprocess.run([sys.executable, str(TOOLS / "dag_horiz3_q2.py"), str(answer), str(directory)],
                    check=True)

@@ -2,7 +2,7 @@
 
 *Thread "Verify the repaired inner interchange proof", at the coordinator's request, taken over from "Prove the whole kernel sound". By hand, argument level. Scope: `conjectures/outbox/truncation-from-homs-at-points.md` as of PR 1782, and `truncation-of-initial-models.md` §5.3 as of PR 1795.*
 
-**Verdict on the prompt: NOT READY.** Four of the stated rules differ from the spec. With one of them the intended model 𝒞 is not a model, and another is vacuous (F1–F4). The groupoid case that the prompt states as known has a gap (F5). The main question itself survives: I found no cheap answer in either direction.
+**Verdict on the prompt: READY TO SEND after the re-read (§6).** The first test found it not ready. Four of the stated rules differ from the spec. With one of them the intended model 𝒞 is not a model, and another is vacuous (F1–F4). The groupoid case that the prompt states as known has a gap (F5). The main question itself survives: I found no cheap answer in either direction.
 
 **Verdict on §5.3.** Lemma M's proof infers `grpd_3` for ΣP from homs at points, which is the inference under question. With another target the proof needs only that ⟦D²⟧ is `grpd_3` (§2). Proposition Q is correct relative to Lemma M. Proposition D is correct with one hypothesis added, and CF-hom for D_Z(X) is still owed (§4).
 
@@ -87,3 +87,12 @@ Statement: a map φ : X → Y over a pasting object S, with X and Y finite fibre
 - **F7.** Add why the question matters and the literature status.
 - Question 2 becomes more useful: its case D² gives the groupoid case. Say so there.
 - Leave Proposition D out until CF-hom is written.
+
+## 6. Re-read after PR 1806: READY TO SEND
+
+- F1–F7 are applied, and items 1–6 now agree with the spec's rules. The third clause of item 6 is the spec's source clause of the gap mark.
+- *"Inverts" in item 6.* Correct: the top cell of Dⁱ ⊗ Dʲ is an (i + j)-cell, and its image in X\(Z/Y) is invertible exactly when the mixed cell is, by adjunction. The notation X\(Z/Y) was not defined. I added its universal property.
+- *Question 2 at D².* The case n = 2 includes more than D² being 3-groupoidal (it also asks for fillers). Reworded.
+- *The groupoid case.* It is the argument of §2, with its condition stated.
+- *Literature.* I confirmed the arXiv numbers, the authors and the subjects from the abstract pages, and not from the papers. (For 1112.0040, arXiv has the title "On the Unicity of the Homotopy Theory of Higher Categories".) One more search found no statement of the question.
+- *§5.3 of the note.* Lemma M and Proposition D have the corrections. One sentence there still said that the class-of-arrows model leaves out SUB's rules and the target clause; corrected as in F6. The new paragraph "Descent along the cells of the index" is outside this check.

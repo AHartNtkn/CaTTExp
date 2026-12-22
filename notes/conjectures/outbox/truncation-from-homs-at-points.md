@@ -14,7 +14,7 @@ A **model** is a presentable (∞,1)-category 𝒦 with the structure below. �
    - A map h : W → C factors through Sub(C; S) as soon as h sends every j-cell **of W**, j ∈ S, to an invertible cell.
    - It factors through Sub(C; S, k) if, in addition, h sends every cell of 𝒦(X, W) of dimension ≥ k to an invertible one, for every X.
    - The inclusions themselves have these properties.
-6. **Mixed cells.** For u : X ⊗ Dⁱ → P and v : Dʲ ⊗ Y → Q with i, j ≥ 1, the *mixed cell* u ⊗ v is X ⊗ Dⁱ ⊗ Dʲ ⊗ Y → P ⊗ Q. A map P ⊗ Q → Z *inverts* it if, for the induced map Dⁱ ⊗ Dʲ → X\(Z/Y) into the internal hom, the top cell of Dⁱ ⊗ Dʲ goes to an invertible cell.
+6. **Mixed cells.** For u : X ⊗ Dⁱ → P and v : Dʲ ⊗ Y → Q with i, j ≥ 1, the *mixed cell* u ⊗ v is X ⊗ Dⁱ ⊗ Dʲ ⊗ Y → P ⊗ Q. A map P ⊗ Q → Z *inverts* it if, for the induced map Dⁱ ⊗ Dʲ → X\(Z/Y), the top cell of Dⁱ ⊗ Dʲ goes to an invertible (i + j)-cell. Here X\(Z/Y) is the two-sided internal hom: maps V → X\(Z/Y) are maps X ⊗ V ⊗ Y → Z.
    - The comparison P ⊗ Q → P × Q is the localisation at the mixed cells: maps P × Q → Z are the maps P ⊗ Q → Z that invert all of them.
    - Let p, q ≥ 1. Suppose every cell of P of dimension j with 1 ≤ j < p is invertible, every cell of Q of dimension j with 1 ≤ j < q is invertible, and Z is (p + q)-groupoidal. Then every map P ⊗ Q → Z inverts all mixed cells.
    - If P or Q is a groupoid, every map P ⊗ Q → Z inverts all mixed cells, for every Z.
@@ -27,7 +27,7 @@ A **model** is a presentable (∞,1)-category 𝒦 with the structure below. �
 
 A proof should be finitary if possible: it should use the universal properties for finitely many diagrams, and not a colimit indexed by the points of C.
 
-**2 (fallback).** The same question for C = the free object on a finite pasting diagram of dimension n (a finite globular sum of globes of dimension ≤ n). Here descent already computes Hom_C(x, y), for a fixed vertex x and y varying over C. Already the case C = D², n = 2 is useful: it asks whether D² is 3-groupoidal, and with it the statement of Question 1 holds for all groupoids C (below).
+**2 (fallback).** The same question for C = the free object on a finite pasting diagram of dimension n (a finite globular sum of globes of dimension ≤ n). Here descent already computes Hom_C(x, y), for a fixed vertex x and y varying over C. Already the case C = D², n = 2 is useful: it includes the question whether D² is 3-groupoidal, and if that is so, the statement of Question 1 holds for all groupoids C (below).
 
 ## What is known
 

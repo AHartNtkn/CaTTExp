@@ -98,15 +98,16 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 - (LIFT-inv) covers four kinds of lift: BREP's Λ on cells (where it is called (LAM-inv)), FULL's ᾱ (where it is called (FULL-inv)), SUB's β̄ and ē, and the fillers of (DESC_{k+1}). If θ is a tuple of components, θ `inv` means that every component is `inv`.
 - Every comparison cell of a former is `inv`.
 
-**Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for an object mark, where the evidence is the mark's datum. It is checked structurally.
+**Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for an object mark, where the evidence is the mark's datum, and for a declared scheme. It is checked structurally.
 ```
 inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}) | clock(…) | rel(p; e)
+       | dinv(e) | dλ(e) | dρ(e)
 ps:    ! | conj(θ; e_θ, e′)
 mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 ```
-`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above. `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `conj` transports a mark along an invertible cell. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
+`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above. `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv`, `dλ` and `dρ` are (DES-inv) and (DES) at evidence: if t is `inv` by e, then its inverses and the cells λ and ρ, as e supplies them, are `inv` too. `conj` transports a mark along an invertible cell. The same form exists for every declared scheme: (S-conj), below. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
 
-**Schemes.** Inv and Ps are the two built-in instances of a general form: a finite marked extension of a context with a generic cell, read coinductively. A user may declare others. They have the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub) and (S-coh′), and a closure or entailment rule only with a checked certificate.
+**Schemes.** Inv and Ps are the two built-in instances of a general form: a finite marked extension of a context with a generic cell, read coinductively. A user may declare others. They have the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′) and (S-conj), and a closure or entailment rule only with a checked certificate. (S-conj) says that if t has a scheme P by evidence, and c : t ⇝ t′ is a cylinder, i.e. a cell of the lax cotensor [⟦Dⁿ⟧, C], all of whose cells (the sides and the top cell) are `inv` by evidence, then t′ has P.
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
@@ -171,10 +172,10 @@ Let Δ be positive, possibly empty. Let Φ = (Θ, θ) be a finite diagram whose 
 (BREP-intro)  Γ, Δ ⊢ c : Φ(W),  W over Γ alone             ⟹  Λ_Δ c : W → ∀Δ.Φ
 (BREP-β)      σ : Δ[A/X]                                   ⟹  β_σ : π_σ ∘ Λ_Δ c ≅ c[A/X, σ]
 (higher)      Λ on cells: W ⊗ Dᵏ in place of W, with prescribed boundary maps and cells into ∀Δ.Φ
-(C1)–(C4)     Λ is natural in W; cone cells are cells of model morphisms; cone cells compose and are unital; each of these in every dimension
+(C2)–(C4)     cone cells are cells of model morphisms; cone cells compose and are unital; each of these in every dimension
 (BREP-mark)   at Φ = X_i: each operation of the generic model carries its mark in Δ, and ∀Δ.X_i → B_i carries the relative `grpd_k` of a sort X_i over B_i
 ```
-Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle.
+Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W, clause (C1), is derived in the same way.
 
 The apex may be a list of objects, and Δ and Θ may have multimap entries (§8). In a multimap entry of Θ, the apex is one consecutive block of inputs and the sorts occur only in the output.
 
@@ -288,7 +289,8 @@ Two rules about it are primitive. Each gives a filler u₀ → v₀, and makes t
 (T-init)   n ≥ 0;  every operation of Δ has target X and a source built from coproducts, finite products, parameters with trunc n, and nested μΔ′
            under the same condition;  no cell variables except those of bi-invertibility data and of X's own marks;
            if n ≥ 1, at most one operation is marked inv, or all those marked inv have source X;
-           if X carries grpd_k with k ≤ n, or linv_p, so does every parameter   ⟹  trinit_Δ,  μΔ trunc n
+           the source of an operation marked inv is a finite product of copies of X;
+           if X carries grpd_k with k ≤ n, or linv_p, so does every parameter, nested ones included   ⟹  trinit_Δ,  μΔ trunc n
 (O-pd)     Γ a pasting context of dimension n                                                                       ⟹  trpd_Γ,   ⟦Γ⟧ trunc n
 ```
 (T-fill), (T-inv), (T-ctr), (TRUNC-intro), the truncation ‖A‖_n := μ(X : ⋆^{≤n}, A → X), and closure under limits, homs, residuals and coproducts (n ≥ 0) are derived.

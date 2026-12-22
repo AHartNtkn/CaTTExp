@@ -720,7 +720,8 @@ _ : wfTy Γm (triD Tθ 3 X ℕ suc′ σm) ≡ true
 _ = refl
 
 -- kLamU rejects a body of the wrong type (u′ := Λ(f;π) while α's target
--- is f ; π), and a u′ mentioning Δ.
+-- is f ; π), and an occurrence whose u′ mentions Δ (ill typed besides; the
+-- side condition alone is tested below).
 private
   πg : Tm
   πg = legTm pt Tθ 0 (⟨⟩ ,ₛ bvar 0 0 ,ₛ bvar 0 1 ,ₛ bvar 0 2)
@@ -735,4 +736,14 @@ _ = refl
 
 _ : ok (tyOf ε (bnd (old (brep kLamU pt)) 0 badTel ⟨⟩)) ∷ ok (tyOf ε (bnd (old (brep kLamU pt)) 0 badTelΔ ⟨⟩)) ∷ []
     ≡ false ∷ false ∷ []
+_ = refl
+
+-- The side condition alone: the well-typed telescope passes, and the
+-- same telescope with only u′ changed to a term mentioning Δ (its tag
+-- and α's tag types adjusted to match) fails, by the mTm check.
+private
+  sideTelΔ : Ctx
+  sideTelΔ = Tθ ▸ tag ⋆ ℕ ▸ tag (arr ⋆ ℕ ℕ) uS ▸ tag (arr ⋆ ℕ ℕ) (bvar 0 0) ▸ tag (lamUBody ℕ ℕ X πg uS (bvar 0 0)) βg
+
+_ : fullSide (old (brep kLamU pt)) 0 (etaDTel Tθ 3 X ℕ suc′) ∷ fullSide (old (brep kLamU pt)) 0 sideTelΔ ∷ [] ≡ true ∷ false ∷ []
 _ = refl

@@ -13,7 +13,8 @@
 -- chain fillers (GraphFillerTotal.total), which apply because both
 -- sides have the same path (RCProc.EgPath). `eg` is the term, computed
 -- from the data alone; `eg-wf` types it, and `eg-κ₁-wf`, `eg-H-wf`,
--- `eg-κ₂-wf` type its three factors.
+-- `eg-κ₂-wf` type its three factors, and `eg-pc⁻`, `eg-pc⁺` give the
+-- paths of its two boundaries.
 ------------------------------------------------------------------------
 module CaTTExp.RCProc.Eg where
 
@@ -143,3 +144,10 @@ module _ {Γ a λ′ v w s t x ρ b}
 
   eg-κ₂-wf : Γ ⊢tm κ₂ ∶ arr A c⁺θ Bt
   eg-κ₂-wf = snd k₂
+
+  -- The paths of the generator's boundaries.
+  eg-pc⁻ : path c⁻θ ≡ λ′ ++ (Ps ++ ρ)
+  eg-pc⁻ = trans (sym pe₁) (path-B Γ a _)
+
+  eg-pc⁺ : path c⁺θ ≡ λ′ ++ (Pt ++ ρ)
+  eg-pc⁺ = trans pe₂ (path-B Γ a _)

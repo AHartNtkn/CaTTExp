@@ -1581,6 +1581,8 @@ A II §§2–3 makes the clock hold in the glued category over its syntactic ins
 
 ### 39.7 (c′) for (O-pd) and (T-init) [in-house attempt, 2026-12-22]
 
+> **Checked 2026-12-22 (`reviews/kernel-soundness-39-7-check-2026-12-22.md`): correct, with three additions to (T-init).** G1: at `inv` operations S′(V) = S(V), because the source is a finite product. G2: G(μΔ) is a marked model for the displayed parameters because parameters in `inv` sources are contractible; over a base use G(μΔ) ×_{GB} S_B. G3: nested sources go by induction on depth. The semantic input of (O-pd), n-truncation of lax mapping objects, is proved there (§1).
+
 **(O-pd): reduces to soundness in C.** The glued ⟦Γ′⟧ is the free-shape triple (P, ⟦P⟧, e_P) of A §1 item 1, so its displayed part is the pasting shape itself. A cell of level ≥ n + 1 of H((S, X), (P, ⟦Γ′⟧)) = [S, P] ×_{[S, G⟦Γ′⟧]} E(X, ⟦Γ′⟧) is an equivalence when its components are (joint detection, A §1).
 - The E-component is in D by the syntactic (O-pd), so it is an equivalence by Part I.
 - The [S, P]-component is a cell of a lax mapping object into the n-dimensional shape in C, which is (O-pd)'s soundness in C.
@@ -1609,10 +1611,22 @@ So U₀ ≃ μ_C, and it is `trunc n` by step 2. ∎
 
 **Where the restriction enters.** Only in step 2, the soundness in C. For the excluded signatures μ_C need not be `trunc n` (§1's π_{n+1} ≠ 0), and then step 3 also fails, since μ_C need not be `grpd_m`.
 
-**Status:** written. It rests on `t-init-inv-operations.md` §2 being sound in C (argued there for spaces, directed parameters in case 2, unchecked). Reader wanted.
+**Additions from the check** (`reviews/kernel-soundness-39-7-check-2026-12-22.md`, PR 1698):
+- *G1, step 5.* V must be a plain model *with its marks*. At an `inv` operation this holds because its source is a finite product, where S′(V) = S(V).
+- *G2, parameters of G(μΔ).* G(μΔ) has parameters GA, not S_A. For `inv` sources this is harmless, because their parameters are contractible (unbased X). Over a base, use G(μΔ) ×_{GB} S_B.
+- *G3, nested sources.* A nested source μΔ′(X) is a displayed initial algebra, not a right factor. So step 3 goes by induction on nesting depth, with X as a parameter valued at μ_C. The Proposition at depth d − 1 gives S′(μ_C) = S(μ_C) for that source.
+
+**(O-pd)'s semantic input is proved** (review §1). Dʲ ⊗ (∂Dᵐ → Dᵐ) is built from attachments of cells of dimension ≥ m, so [X, C] is `trunc n` when C is, relative to the pasting theorem for Dʲ ⊗ Dᵐ. Case 1 of `t-init-inv-operations.md` §2 has also been read and holds.
+
+**Status: checked 2026-12-22, correct with additions G1–G3, which are applied.** The §39.4 gap at (T-init) and (O-pd) is closed, relative to (T-init)'s soundness in C for the rule as finally fixed. Status of that input:
+- Cases 2 and 3 of `t-init-inv-operations.md` §2 are checked, in Cat_ω too (`reviews/t-init-inv-operations-check-2026-12-22.md`).
+- Case 1 rests on Step 1 (L of a set is a set). The PR 1698 reader read the new proof and found it holds, but the t-init review records Step 1 as unproved, so §39.7 stays relative to it.
+- That review found a further leak through nested sources (List(A × X) → X), and "Verify coherence for homwise Steiner diagrams" is fixing it, possibly as one compositional judgment.
+
+§39.7 does not use the leaky form. Its only use of (T-init)'s semantics is step 2, "μ_C is `trunc n`", which is the rule's soundness in C. G3's induction on depth carries nested sources through the same step, so a repaired rule enters only there. The final form is to be agreed with that thread.
 
 
 **§39.4 (d) for `grpd_k`, `linv_p` and `trunc`: Lemma Tr** (`grpd-datum.md` §4.1, PR 1683, checked, fixes applied). It covers objects (`grpd_k` and unbased `linv_p`), `trunc`, and maps for every relative datum. The transported object gets the datum and enters entries through (S-sub), not as an atom. Three caveats:
-- **Evidenced joining cells.** D contains cells that are `inv` only by evidence, so the gluing does not get repair (i) for free. It needs (iii), Lemma C for evidenced P, P′, which is the general form, or failing that (ii), an evidence form conj(θ; e_θ, e′) for `inv`. Asked of "Derive groupoid marks from the core".
-- **`trunc n` for n ≥ 0:** the filler's existence step is argued but not written out.
+- **Evidenced joining cells.** D contains cells that are `inv` only by evidence, so the gluing does not get repair (i) for free. It needs (iii), Lemma C for evidenced P, P′, which is the general form, or failing that (ii), an evidence form conj(θ; e_θ, e′) for `inv`. **Settled by (iii)** (`grpd-datum.md` §3.1, PR 1697, checked, fixes applied). It needs one evidence form, dinv(e): from t inv by e, linv(e) and rinv(e) are inv. This is (DES-inv) at the evidence layer, and it also makes conj for `inv` admissible. Adoption in spec §3.7, Theorem M and the Agda MarksG checker is pending with "Derive groupoid marks from the core" and "Settle the kernel mark judgment". With it, Lemma Tr (a) holds along any D-cell.
+- **`trunc n` for n ≥ 0:** the filler's existence step is argued but not written out. **Owner: "Prove the whole kernel sound"**, after §39.6.
 - **Maps above level k:** the relative use rule waits on (K2).

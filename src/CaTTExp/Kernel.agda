@@ -749,7 +749,7 @@ termMarks _ t = FC.fullMarksOf t ++ SC.subMarksOf t
 -- (LAM-inv) (S77(a), seam K-I4): Λ at pt with a cell body (its last
 -- tag t →_A t with A a cell type) has one body cell, and is inv when
 -- that cell is (CaTTExp.Gray.MarksBGL judges it in the body's context).
--- That is every Λ on cells BREP has (on cells at pt only, K-I11).
+-- (Λ on cells: kLamC over limits and kLamU at pt are listed below.)
 
 -- The entry s from the end has dimension ≥ 3 (on a well-typed
 -- occurrence that entry is a tag, so this says it tags a cell).

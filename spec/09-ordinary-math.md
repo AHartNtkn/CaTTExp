@@ -136,11 +136,12 @@ Introduction and closure rules. They are of three kinds (ledger S49(h), `notes/v
 (T-init)   Δ positive in X (§9.3); every operation has target X and a source built from
            coproducts, finite products and parameters with trunc n (n ≥ 0); no cell
            variables except inv marks given by bi-invertibility data;
+           an operation marked inv has as source a finite product of copies of X;
            if n ≥ 1, then at most one operation is marked inv, or every operation marked
            inv has source X (false otherwise, notes/t-init-inv-operations.md)
            (the constructors an object mark on X unfolds to (s_X, ε_X, and fill_X for `⋆^{≤n}`) are exempt from the condition on operations: the datum is a property, so μΔ is the initial model of the marked context, §9.3 "The carrier datum", S78(a3).
-           But if X carries grpd_k with k ≤ n, or linv_p, then every parameter must carry the same
-           mark: otherwise μΔ is a localisation, e.g. the classifying space of a category,
+           But if X carries grpd_k with k ≤ n, or linv_p, then every parameter, those of nested
+           sources included, must carry the same mark: otherwise μΔ is a localisation, e.g. the classifying space of a category,
            notes/t-init-inv-operations.md §5)
            ⟹  μΔ trunc n
            Nested sources: a source may also contain μΔ′ under (PAR) of §9.3, when Δ′
@@ -204,7 +205,7 @@ A k-cell of E is *distinguished* if it is in the image of the lift structure at 
 The domain B_v ×_{γ(x)} E_x is a pullback of a Gray tensor with a fixed globe (chapter 5, §5.3.2). So Desc^μ is still a context generated from Γ, and checking a gluing datum is type checking. The Gray cylinder over v is related to it by precomposition: E_v precomposed with the comparison E_x ⊗ Dᵈ⁻¹ → B_v ×_{γ(x)} E_x is the cylinder's transversal. At d = 1 the two carry the same data. At d ≥ 2 a cylinder may have any cell E_x ⊗ Dᵈ⁻¹ → E_y over γ(v), and taking those as descent data is unsound (below).
 
 The comparison κ_v is the naturality cell of E_v at the top cell of Dᵈ⁻¹. It compares E_v with the transport along that cell, and it is the transport of the glued fibration along the transversal cell of S over v (step 2 below):
-- κ_v is the vertical part of E_v on the top cell: at each e of E_x, E_v(top, e) factors through the distinguished lift of γ(v) at E_w(e), followed (even d) or preceded (odd d) by a cell κ_v over an identity.
+- κ_v is the vertical part of E_v on the top cell: at each e of E_x, E_v(top, e) factors through a distinguished lift of γ(v). At even d this is the lift with source E_w(e), followed by a cell κ_v over an identity. At odd d it is the lift with target E_{w′}(e), preceded by κ_v. The mark `inv` on κ_v is read on it as a cell between maps out of E_x, so it includes the components at the cells of E_x of every dimension.
 - At d = 2, with v = α : f ⇒ g, write Ē_f : E_x → γ(f)*E_y for E_f read over γ(x), and γ(α)_! : γ(f)*E_y → γ(g)*E_y for the transport along γ(α) by ℓ^♮. Then κ_α : γ(α)_! ∘ Ē_f ⇒ Ē_g is a vertical 2-cell over γ(x).
 - At d ≥ 3 the comparisons κ_w, κ_{w′} of the boundary take the place of Ē_f, Ē_g, and the transport is the lift structure of the CF-hom tower at that level. That structure alternates by parity, as chapter 5's ε/ε′ rule does: CF-hom's hom maps are cartesian, so at odd d the transport sits at the target. At d = 3 this gives κ_v : κ_w ⇛ κ_{w′} ∘ (γ(v)_! ▹ Ē_f), over the identity of γ(w). At even d the transport sits at the source, as at d = 2. Invertibility does not depend on the orientation, but the checker builds the term κ_v, so the orientation is part of the rule.
 - At d = 1 the comparison is the pullback comparison above.
@@ -396,7 +397,9 @@ A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morph
 ```
 *BREP-η is derived (ledger S66(c), S83; `notes/comparison-triangles.md` §4, checked).* Λ on cells with prescribed boundary Λ_Δ(π_{X,Δ} ∘ f) and f, applied to the `inv` transfor β_{X}(π_{X,Δ} ∘ f), gives η_f, `inv` by (LAM-inv). Its triangle π_{X,Δ} · η_f ≅ β is Λ's comparison over Γ, Δ, and at a model σ it is the substitution instance. With Δ empty this is chapter 6's horn form, where (J2) is the triangle. A primitive η with no triangle would break surface conservativity by the twist of `notes/conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md`. The inverses η⁻, β⁻ and cone⁻ are (DES)'s, with (DES)'s laws. (C2) is needed: it is what makes cone_h a point of a contractible space.
 
-π_σ ∘ Λ c is the cone π_σ precomposed with Λ c. Φ(h) is the action of h on cones, which exists because θ is covariant in X. π_{X,Δ} is the leg at the variable model. W has no variable of Δ. The coherence clauses that "(higher)" stands for are: (C1) Λ is natural in W, (C2) cone cells are cells of model morphisms, (C3) cone cells compose and are unital, (C4) each of these in every dimension, with W ⊗ Dᵏ for W (`notes/binder-representability.md` §2, B.1 step 5). They are the standard coherence of a limit's universal cone, which chapter 6 states through the transfor shapes Tr_n.
+*(C1) is derived in the same way.* For g : W′ → W, the comparison Λc ∘ g ≅ Λ(c ∘ g) is Λ on cells applied to the `inv` transfor (β_X(c) ∘ g) ; β_X(c ∘ g)⁻ˡ. Its triangle with β is Λ's comparison, and its coherence in g is Λ on cells one dimension up. It is not a separate choice of cells: without the triangle such a choice can be twisted, as η could (`notes/reviews/semistrict-surface-heads-r6-collapse-test-2026-12-22.md` §3). (C2) and (C3) together say that the legs, the cone cells and β form one coherent natural comparison of cones over the models of Δ. So the cells of (C2) at a composite of model morphisms are the pastes of those at the factors, along the cells of (C3), and likewise in every dimension.
+
+π_σ ∘ Λ c is the cone π_σ precomposed with Λ c. Φ(h) is the action of h on cones, which exists because θ is covariant in X. π_{X,Δ} is the leg at the variable model. W has no variable of Δ. The coherence clauses that "(higher)" stands for are: (C1) Λ is natural in W (derived, below), (C2) cone cells are cells of model morphisms, (C3) cone cells compose and are unital, (C4) each of these in every dimension, with W ⊗ Dᵏ for W (`notes/binder-representability.md` §2, B.1 step 5). They are the standard coherence of a limit's universal cone, which chapter 6 states through the transfor shapes Tr_n.
 
 **Instances.**
 - *Δ empty.* No model varies, the cone rule is vacuous, and BREP is chapter 6's limit rule: ∀().Φ = lim_Θ[θ], with the universal cone as its leg and `uni` in horn form as Λ, β, η and the higher clauses. This covers ⊤, ×, pullbacks, commas, homs, cotensors, and lax and weighted limits.

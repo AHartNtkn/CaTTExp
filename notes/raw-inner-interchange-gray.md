@@ -1,6 +1,6 @@
 # Raw-parallel inner interchange over two-tier L: in-house attempt (ledger S65, r2 Q1)
 
-*Thread "Settle what the surface may identify" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbQpdxb1pAjK3B63fgAfH4sN`), 2026-12-22. External route: `conjectures/outbox/semistrict-surface-gray-kernel-r2.md` Q1, ready to send. Method: round 3's rank induction (R3.2–R3.5, independently checked 2026-12-22, `reviews/semistrict-conservativity-older-proofs-2026-12-22.md`), with the steps of item 9 of the prompt redone for CaTT_G. Status: step (a) argued (§2); steps (b), (c) open.*
+*Thread "Settle what the surface may identify" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbQpdxb1pAjK3B63fgAfH4sN`), 2026-12-22. External route: `conjectures/outbox/semistrict-surface-gray-kernel-r2.md` Q1, ready to send. Method: round 3's rank induction (R3.2–R3.5, independently checked 2026-12-22, `reviews/semistrict-conservativity-older-proofs-2026-12-22.md`), with the steps of item 9 of the prompt redone for CaTT_G. Status: step (a) argued (§2); (c) sketched (§3.1); (b) sketched with one located gap (§3.2).*
 
 ## 1. The question
 
@@ -61,11 +61,42 @@ There is no grid equation at cut 0, since CaTT_G has no cut-0 product of two pos
 
 That is R3.4's setting with fewer functors, plus free unary operations of the kind R3.4 already treats as opaque heads. So R3.4 and R3.5 should carry over once step (b) supplies the face realizations.
 
-## 3. Remaining steps
+## 3. Steps (c) and (b) [sketch]
+
+### 3.1 Step (c): tree lifting at converted faces
+
+The wide A,U answer (`conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`, A,U part §2) proves that H(P) → W(P) → F(P) are weak equivalences on finite globular arities P, and that W(P) → F(P) lifts globes at prescribed W-boundaries. It uses three facts about W:
+- (i) the cartesian arity map from 𝔉 to the free strict ω-category monad;
+- (ii) each generic head has ordinary shape its entire tree;
+- (iii) each generating equality has identical labelled ordinary positions on its two sides.
+
+(i) and (ii) do not depend on W. For W = D^G_{r−1}, (iii) holds for every generating equation:
+- temporal laws: both sides list the same discs;
+- grid law at cut j ≥ 1: both sides use a, b, c, d once, at the same positions;
+- product identity law and whisker identity law: both sides have the positions of x, y (resp. f, u) with identities above.
+
+So the argument applies verbatim and gives step (c). [sketch: the A,U proof was read at construction level and independently checked; its transfer to D^G was not checked]
+
+### 3.2 Step (b): face realizations
+
+R3.3 needs prescribed-boundary lifting in three kinds of target:
+- *Temporal rows:* the suspended orientals glued at vertex globes of dimension d ≥ 1.
+- *Boxes:* U_p ∨ⱼ U_q, at cuts j ≥ 1.
+- *Opaque heads with diagrams in their slots:* the computad G, which is a head arity with its top discs replaced by suspended orientals (R3.3, second half).
+
+Rows and boxes at j ≥ 1 lie in one hom, so they are suspensions. Prompt item 8's inputs give lifting there, by the comparison of L on suspended contexts with CaTT (Gray relative-coherence r2 Part X) and plain CaTT's prescribed-boundary theorem on strong Steiner contexts.
+
+For a cut-0 whisker, the head arity is a Gray tree with a 1-cell f across an object. G is then a graph together with orientals in one hom, attached across one cut. This is a one-cut strong Steiner computad, so FULL and ELid hold there in every dimension (r1 Theorem 6.6, verified). Free Gray homs are rigid (r2 Part II), so the strict-target lifting criterion that R3.3 uses (H_G → F_G a trivial fibration) holds. Opaque heads on general Gray trees with several cross-object columns need G to be one-cut. **Not checked:** whether every head arity, with its top discs replaced, is a one-cut extension. A head with active cells in two adjacent homs gives a G with generators in hom(a₀, a₁) and hom(a₁, a₂), which is not one-cut. Then lifting on G needs ELid for G, which r2 leaves open in general (its Q1). This may be where the Gray case is genuinely harder than CaTT.
+
+### 3.3 Where this leaves Q1
+
+If steps (b) and (c) hold, R3.4 and R3.5 carry over with the whiskers as opaque heads. The result would be: ≈ʳ_{A,U,I⁺} is conservative over two-tier L in every finite context and degree. The gap located in §3.2 is lifting on substituted head arities with active cells in several homs. That is the same missing step as the strong-Steiner Q1 of the Gray relative-coherence line (r3 prompt `conjectures/outbox/gray-catt-relative-coherence-steiner-r3.md`). It should be checked whether R3.3 really needs lifting on all of G, or only on the panels of one slot at a time, which are one-cut.
+
+## 4. Remaining steps
 
 | Step | Status | Note |
 |---|---|---|
 | (a) equal-rank reduction | argued (§2), modulo (c) | wants an independent check, and a checker run in the style of `tools/surface/semistrict_surface_equal_rank.py` with whiskers as opaque nodes |
-| (b) face realizations of temporal flags (R3.3) in targets with a cut-0 whisker | open | box targets at cuts j ≥ 1 lie in one hom (suspensions, covered by prompt item 8's inputs); the new targets wedge a suspended oriental with a 1-cell across an object. These are one-cut strong Steiner computads, where FULL holds (Gray relative-coherence r1 Thm 6.6), so prescribed-boundary lifting should be available there |
-| (c) tree lifting at converted faces | open | expected from the wide A,U answer §2, as above |
+| (b) face realizations of temporal flags (R3.3) in targets with a cut-0 whisker | sketch (§3.2); gap: head arities with active cells in two adjacent homs (not one-cut) | box targets at cuts j ≥ 1 lie in one hom (suspensions, covered by prompt item 8's inputs); the new targets wedge a suspended oriental with a 1-cell across an object. These are one-cut strong Steiner computads, where FULL holds (Gray relative-coherence r1 Thm 6.6), so prescribed-boundary lifting should be available there |
+| (c) tree lifting at converted faces | sketch (§3.1) | transfer of the A,U answer's §2 |
 | R3.4–R3.5 with whiskers as opaque heads | open | expected verbatim once (b) holds |

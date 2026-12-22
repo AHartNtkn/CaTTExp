@@ -239,6 +239,16 @@ Like Proposition D, this is an argument in presentable models. It uses Lemma C f
 
 If (BC) is derivable, (O-pd) needs no assumption. Dimension 2 is Proposition E, which does not use (BC). (T-hom-pt) for a generic C stays open either way.
 
+*A contravariant collage as a limit [argued, not checked].* This is a partial step towards dimension 3. Let u : M₁ → M₀ be a map, read as a contravariant family over ⟦D¹⟧. The point 1 : ⊤ → ⟦D¹⟧ is a cocartesian fibration, since no arrow leaves 1. So pullback along it preserves colimits and has a right adjoint Π₁: maps V → Π₁(M) over ⟦D¹⟧ are the maps V ×_{⟦D¹⟧} {1} → M. Put
+
+    M^lim := Π₁(M₁) ×_{Π₁(M₀)} (M₀ × ⟦D¹⟧).
+
+Its fibres over 0 and 1 are M₀ and M₁. It is built from limits and right adjoints, so it commutes with fibrewise cotensors, and it is relatively `trunc m` when M₀ and M₁ are. The collage M^col := M₀ ⊔_{M₁} (M₁ × ⟦D¹⟧) maps to it. In Cat_ω this map is an equivalence. If it is one in every model,
+
+    (OG)   M^col ≃ M^lim,
+
+then the collage formula (1) of Lemma C passes from a slice X to its objects of cells and of parallel pairs. Two things are then still missing for n = 3. First, a derivation of (OG): descent gives the covariant case only. Second, exponentiability over S of those objects, for parameters that are not built.
+
 The question is written up as `conjectures/outbox/truncation-from-homs-at-points.md`.
 
 ## 6. What changes
@@ -252,5 +262,5 @@ The question is written up as `conjectures/outbox/truncation-from-homs-at-points
 ## 7. Open
 
 1. The term `trinit_Δ` built by the native checker for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread; "Build one integrated Agda kernel" for Agda. **Needs Prop. U in the checker.** Lemma F uses ordinary recursion, recursion into residuals (both exist: `05-nat`, K14) and splittings of a generic W over ⊤ ⊔ ⊤. The checker's descent is DESC₀ over groupoid pieces (K15), so even P(ℕ) ≃ ⊤ ⊔ P(ℕ) is out of reach today. *Plan.* One mark clause is enough: for f : W → A ⊔ B, the canonical comparison (W ×_{A⊔B} A) ⊔ (W ×_{A⊔B} B) → W is `inv`, spec §9.2's (U-⊔), recognised as a term in the way K15 recognises `gcmp`. The pieces need not be groupoids, and no cocartesian structure is written, because the clause is a consequence of DESC-univ along a map to ⊤ ⊔ ⊤. Uniqueness of maps out of W then comes from BREP's uniqueness for the coproduct. Disjointness comes from gluing ⊤ and ∅ over ⊤ ⊔ ⊤, whose pieces are groupoids, and the same clause. This thread builds it on main once the checker thread's pending PR (S83 in the native checker) has landed, since both change `check.rs`.
-2. (GD) of §5.3, the one step left to derive (T-hom-pt), or a countermodel; and (BC) of §5.3, which would give (O-pd) in every dimension without (T-hom-pt). Also: Lemma C, on which Propositions D, D′ and E rest, was checked and repaired by "Verify the repaired inner interchange proof", and the repair was read by this thread. Owner: this thread.
+2. (GD) of §5.3, (OG) there, the one step left to derive (T-hom-pt), or a countermodel; and (BC) of §5.3, which would give (O-pd) in every dimension without (T-hom-pt). Also: Lemma C, on which Propositions D, D′ and E rest, was checked and repaired by "Verify the repaired inner interchange proof", and the repair was read by this thread. Owner: this thread.
 3. (T-hom-pt) in the checkers. Neither has it, nor (O-pd); `Uniform/ObjectMarks.agda` has (O-pd) as a clause of its mark model. Owner: this thread for the native checker, "Build one integrated Agda kernel" for Agda.

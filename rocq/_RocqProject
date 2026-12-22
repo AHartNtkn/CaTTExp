@@ -67,3 +67,12 @@ DesComposition.v
 DesInterfaces.v
 DagPacked.v
 DagGray.v
+CoreOperations.v
+CoreOperationScope.v
+CoreOperationMarks.v
+CoreOperationSubstitution.v
+KernelOperations.v
+KernelOperationExamples.v
+DagOperations.v
+KernelConservative.v
+CoreOperationBase.v

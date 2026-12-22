@@ -193,7 +193,7 @@ Definition coherence_case (G : Ctx K) (A : Ty K) (st su : support) : bool :=
 Fixpoint top_support (t : Tm K) : support :=
   match t with
   | var v => [[v]]
-  | cst _ | coh _ star _ => []
+  | cst _ | operation _ _ _ _ _ | coh _ star _ => []
   | coh D (arr A u v) s =>
       let top := match A with
         | star => top_chain (homs D)

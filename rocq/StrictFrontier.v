@@ -45,7 +45,7 @@ Lemma target_scoped n A i : scoped_ty n A -> In i (targets A) -> i < n.
 Proof.
   induction A as [|A IH s u]; [contradiction|].
   intros [scope_A [_ scope_u]] found.
-  destruct u as [j|D B r|c]; cbn [targets] in found; try (now apply IH).
+  destruct u as [j|D B r|c|c D ms B r]; cbn [targets] in found; try (now apply IH).
   destruct found as [->|found]; [exact scope_u|now apply IH].
 Qed.
 

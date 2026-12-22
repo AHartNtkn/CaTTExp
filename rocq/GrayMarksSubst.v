@@ -126,8 +126,9 @@ Lemma closed_object_rule ms (A : Ty K) : scoped_ty 0 A -> obj_rule sig ms (Some 
 Proof.
   intros scoped. cbn [obj_rule]. destruct (endpoints A) as [[t u]|] eqn:ends;
     [|reflexivity].
-  destruct u as [i|D B s|k].
+  destruct u as [i|D B s|k|k D annotations B s].
   - exact (False_rect _ (closed_endpoints A t i scoped ends)).
+  - reflexivity.
   - reflexivity.
   - reflexivity.
 Qed.
@@ -135,7 +136,8 @@ Qed.
 Lemma obj_grpd_subst ms ms' D s (r : respects ms ms' D s) h t :
   bool_implies (obj_grpd sig ms h t) (obj_grpd sig ms' h (subst_tm K t s)).
 Proof.
-  destruct t as [i|G A sub|k]; [apply (respects_obj _ _ _ _ r i h)|discriminate|discriminate].
+  destruct t as [i|G A sub|k|k G annotations A sub]; try discriminate.
+  apply (respects_obj _ _ _ _ r i h).
 Qed.
 
 Lemma obj_rule_subst ms ms' D s (r : respects ms ms' D s) A :
@@ -149,11 +151,12 @@ Qed.
 Lemma judge_inv_obj ms G t :
   bool_implies (obj_rule sig ms (candidate_type sig G t)) (jinv (judge sig ms G t)).
 Proof.
-  destruct t as [i|D A s|k].
+  destruct t as [i|D A s|k|k D annotations A s].
   - cbn [candidate_type judge jinv]. unfold bool_implies. rewrite orb_true_iff. tauto.
   - destruct A; cbn [candidate_type subst_ty judge coherence_verdict jinv obj_rule endpoints];
       try discriminate.
     unfold bool_implies. rewrite !orb_true_iff. tauto.
+  - apply bool_imp_refl.
   - apply bool_imp_refl.
 Qed.
 
@@ -161,11 +164,12 @@ Lemma judge_ps_inv ms G t :
   bool_implies (jinv (judge sig ms G t) && dim_at_least_two sig (candidate_type sig G t))
     (jps (judge sig ms G t)).
 Proof.
-  destruct t as [i|D A s|k].
+  destruct t as [i|D A s|k|k D annotations A s].
   - cbn [candidate_type judge jinv jps]. unfold bool_implies. rewrite orb_true_iff. tauto.
   - destruct A; cbn [judge coherence_verdict candidate_type subst_ty jinv jps
       dim_at_least_two dim Nat.ltb]; try discriminate.
     unfold bool_implies. rewrite !andb_true_iff, !orb_true_iff. tauto.
+  - apply bool_imp_refl.
   - apply bool_imp_refl.
 Qed.
 

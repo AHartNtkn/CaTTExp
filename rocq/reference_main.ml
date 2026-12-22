@@ -53,13 +53,14 @@ let parse_action = function
   | 2 :: c :: t :: ty -> Check_term_claim (reference c, reference t, rty ty)
   | _ -> raise (Input_error "invalid verification action")
 
+let read_query input =
+  match numbers (input_line input) with
+  | ctx :: term :: ty ->
+      { query_ctx = reference ctx; query_term = reference term; query_ty = rty ty }
+  | _ -> raise (Input_error "missing query")
+
 let read input =
-  let query =
-    match numbers (input_line input) with
-    | ctx :: term :: ty ->
-        { query_ctx = reference ctx; query_term = reference term; query_ty = rty ty }
-    | _ -> raise (Input_error "missing query")
-  in
+  let query = read_query input in
   let rec alignment acc =
     match input_line input with
     | line ->
@@ -97,36 +98,43 @@ let read input =
   let entries, schedule = items [] in
   (entries, schedule, query)
 
-let read_marks input =
-  let flag = function
-    | 0 -> false
-    | 1 -> true
-    | _ -> raise (Input_error "mark verdict must contain Boolean flags")
+let flag = function
+  | 0 -> false
+  | 1 -> true
+  | _ -> raise (Input_error "mark verdict must contain Boolean flags")
+
+let verdict i p = { jinv = flag i; jps = flag p }
+
+let annotation level kind grade =
+  let atom =
+    match kind, grade with
+    | 0, 0 -> Inv
+    | 1, 0 -> Ps_mark
+    | 2, n -> Grpd (natural n)
+    | 3, n -> Trunc (natural n)
+    | _ -> raise (Input_error "invalid mark annotation")
   in
-  let verdict i p = { jinv = flag i; jps = flag p } in
+  (natural level, atom)
+
+let read_annotations input =
+  let rec loop n acc =
+    if n = 0 then List.rev acc
+    else
+      match numbers (input_line input) with
+      | [i; kind; grade] -> loop (n - 1) (annotation i kind grade :: acc)
+      | _ -> raise (Input_error "invalid mark annotation")
+  in
+  match numbers (input_line input) with
+  | [count] -> loop count []
+  | _ -> raise (Input_error "missing mark annotation count")
+
+let read_marks input =
   let expected =
     match numbers (input_line input) with
     | [i; p] -> verdict i p
     | _ -> raise (Input_error "invalid root mark verdict")
   in
-  let rec annotations n acc =
-    if n = 0 then List.rev acc
-    else
-      let level, atom =
-        match numbers (input_line input) with
-        | [i; 0; 0] -> i, Inv
-        | [i; 1; 0] -> i, Ps_mark
-        | [i; 2; k] -> i, Grpd (natural k)
-        | [i; 3; k] -> i, Trunc (natural k)
-        | _ -> raise (Input_error "invalid mark annotation")
-      in
-      annotations (n - 1) ((natural level, atom) :: acc)
-  in
-  let marks =
-    match numbers (input_line input) with
-    | [count] -> annotations count []
-    | _ -> raise (Input_error "missing mark annotation count")
-  in
+  let marks = read_annotations input in
   let rec claims acc =
     match input_line input with
     | line ->
@@ -137,8 +145,50 @@ let read_marks input =
   in
   (marks, claims [], expected)
 
-let () =
-  let args = List.tl (Array.to_list Sys.argv) in
+let parse_kernel_name kind value =
+  let primitive name = Primitive { des_operation = name; des_dimension = natural value } in
+  match kind with
+  | 0 -> primitive Left_inverse
+  | 1 -> primitive Right_inverse
+  | 2 -> primitive Left_cancel
+  | 3 -> primitive Right_cancel
+  | 4 -> Sealed_name (reference value)
+  | _ -> raise (Input_error "invalid operation name")
+
+let parse_kernel_row = function
+  | 5 :: kind :: value :: arguments ->
+      Application_row (parse_kernel_name kind value, List.map reference arguments)
+  | 6 :: key :: head :: body :: inv :: ps :: params ->
+      let rec read_params = function
+        | [] -> []
+        | i :: kind :: grade :: rest -> annotation i kind grade :: read_params rest
+        | _ -> raise (Input_error "invalid sealed parameter annotations")
+      in
+      Seal_row (reference key, reference head, reference body, read_params params, verdict inv ps)
+  | words -> Ordinary_row (parse_item words)
+
+let read_kernel input =
+  let query = read_query input in
+  let expected =
+    match numbers (input_line input) with
+    | [] -> None
+    | [i; p] -> Some (verdict i p)
+    | _ -> raise (Input_error "invalid kernel root mark verdict")
+  in
+  let marks = read_annotations input in
+  let rec read_rows acc =
+    match input_line input with
+    | line -> read_rows (parse_kernel_row (numbers line) :: acc)
+    | exception End_of_file -> List.rev acc
+  in
+  let rows = read_rows [] in
+  check_kernel_table rows query marks expected
+
+let report accepted =
+  print_endline (if accepted then "accepted" else "rejected");
+  exit (if accepted then 0 else 1)
+
+let run_regular args =
   let args, reference_checker, scheduled_checker, query_checker =
     match args with
     | "--catt" :: rest -> rest, check_reference_catt, check_claims_catt, check_against_catt
@@ -151,7 +201,7 @@ let () =
     | [path] -> path, None
     | ["--marks"; marks; path] -> path, Some marks
     | _ ->
-        prerr_endline "usage: cattexp-reference [--catt | --symbolic] [--marks MARKS] FILE";
+        prerr_endline "usage: cattexp-reference [--catt | --symbolic | --operations] [--marks MARKS] FILE";
         exit 2
   in
   try
@@ -170,8 +220,15 @@ let () =
           let ms, claims, expected = In_channel.with_open_text marks_file read_marks in
           check_marks items query ms claims expected
     in
-    print_endline (if accepted then "accepted" else "rejected");
-    exit (if accepted then 0 else 1)
+    report accepted
   with
   | Input_error message | Sys_error message -> prerr_endline message; exit 2
   | End_of_file -> prerr_endline "certificate file is empty"; exit 2
+
+let () =
+  match List.tl (Array.to_list Sys.argv) with
+  | ["--operations"; path] ->
+      (try report (In_channel.with_open_text path read_kernel) with
+       | Input_error message | Sys_error message -> prerr_endline message; exit 2
+       | End_of_file -> prerr_endline "incomplete operation certificate header"; exit 2)
+  | args -> run_regular args

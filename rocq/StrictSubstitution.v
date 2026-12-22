@@ -157,7 +157,7 @@ Fixpoint top_substitution t (s : Sub K) (scope : scoped_tm (sub_len K s) t) {str
 with tops_substitution r (s : Sub K) (scope : scoped_sub (sub_len K s) r) {struct r} :
   Forall2 bag_eq (sub_tops (compose K r s)) (map (image_support (sub_tops s)) (sub_tops r)).
 Proof.
-  - destruct t as [v|D A r|k].
+  - destruct t as [v|D A r|k|k D ms A r]; try reflexivity.
     + cbn [subst_tm top_support image_support image_tuple flat_map].
       now rewrite product_right_unit, app_nil_r, (sub_tops_lookup s v scope).
     + cbn [subst_tm]. destruct A as [|A t u]; [reflexivity|].
@@ -171,7 +171,6 @@ Proof.
       transitivity (image_support (map (image_support (sub_tops s)) (sub_tops r)) C).
       * now apply image_support_congr, tops_substitution.
       * symmetry. apply image_support_fuse.
-    + reflexivity.
   - destruct r as [|r t]; cbn [compose sub_tops]; [constructor|].
     destruct scope as [r_ok t_ok]. rewrite map_app. apply Forall2_app.
     + now apply tops_substitution.

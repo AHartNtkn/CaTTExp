@@ -105,7 +105,7 @@ From Stdlib Require Import Arith.PeanoNat Lists.List Lia.
 Lemma object_mark_monotone sig ms h k t :
   h <= k -> obj_grpd sig ms h t = true -> obj_grpd sig ms k t = true.
 Proof.
-  destruct t as [v|D A s|c]; try discriminate.
+  destruct t as [v|D A s|c|c D annotations A s]; try discriminate.
   unfold obj_grpd, has_mark. intros degree.
   rewrite !existsb_exists. intros ([x m] & present & check).
   exists (x, m). split; [exact present|].

@@ -149,15 +149,46 @@ checker. Factored supports avoid materializing products of tuple sets.
 Use `cross_check.py --symbolic` to evaluate this checker on the parity
 export. The direct implementation ran faster on that export.
 
-`SealedHead.v` checks named interfaces and proves that applying a sealed
-definition and expanding its checked body preserves typing and marks.
-`DesHeads.v` defines the inverse and cancellation operations with closed
-disk arities, checks their marked arguments, and proves checker soundness,
-completeness, and scoping of the result interfaces. `DesIdentity.v` and
-`DesComposition.v` prove the directed side conditions of the identity and
-composition heads in every dimension. `DesInterfaces.v` proves that the
-result types of all four operations are well formed over their marked
-disk arities. The integrated parity replay covers the stable fragment.
+`Syntax.v` has a named operation constructor with a closed arity, its
+annotations, a result type, and a substitution. `CoreOperations.v` checks
+coherences, DES and sealed heads in one marked typing judgment. The
+substitution judgment checks the required marks on the arguments.
+`CoreOperationBase.v` identifies the empty-signature, unmarked case with
+the original core. `CoreOperationMarks.v` and `CoreOperationSubstitution.v`
+prove weakening, substitution, and preservation of marks under typed
+substitution.
+
+`KernelOperations.v` supplies the DES and sealed interfaces. Registration
+checks the body with the earlier signatures and computes its unfolded body
+and its Gray support view. Applications use the closed interface.
+`KernelOperationExamples.v` checks and unfolds a nested seal whose body
+inverts the application of another seal. Rocq verifies the unfolded type
+and the same mark verdict. `KernelConservative.v` states whole-derivation
+conservativity under the substitution, side-condition, mark and registered
+operation interpretation laws.
+
+`DesInterfaces.v` verifies the result types of all four DES operations
+over marked disk arities using the all-dimensional identity and composition
+proofs. The integrated parity replay uses the unified checker for the
+stable fragment.
+
+The extracted checker accepts operation applications and checked seal
+declarations in its operation certificate mode:
+
+```sh
+./cattexp-reference --operations fixtures/nested-operations.txt
+```
+
+The file starts with the ordinary query line, an optional pair of expected
+mark flags on the next line, and the number of ambient annotations followed
+by their rows. An empty line in place of the mark flags asks for typing
+alone. Item rows start at ID zero. `5 KIND NAME ARGS...` applies a head.
+Kinds 0 through 3 are left inverse, right inverse, left cancellation, and
+right cancellation. `NAME` is one less than the dimension of their input cell.
+Kind 4 names a sealed definition by ID. A row `6 NAME HEAD BODY INV PS
+ANNOTATIONS...` registers a seal from an earlier interface and body. Each
+annotation is a triple of level, mark kind and grade. Application arguments
+are listed by decreasing level, as for coherence rows.
 
 `StrictCell.v` defines cells and transport along chain maps.
 `StrictTypedMap.v` proves this transport for cellular substitutions.

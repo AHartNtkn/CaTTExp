@@ -44,7 +44,7 @@ Lemma cell_entry c : In c (cells G) ->
 Proof.
   unfold cells. intros present. apply in_flat_map in present as ([v A] & entry & found).
   unfold entry_cell in found.
-  destruct (endpoints A) as [[s [b| |]]|]; try contradiction.
+  destruct (endpoints A) as [[s [b| | |]]|]; try contradiction.
   destruct (position b (objects G)) as [k|]; try contradiction.
   destruct (cell_boundary A) as [l u] eqn:bounds.
   destruct found as [<-|none]; [|contradiction].

@@ -71,7 +71,7 @@ Lemma endpoints_lookup i x y : variable_endpoints D i = Some (x, y) ->
 Proof.
   unfold variable_endpoints.
   destruct (lookup D i) as [[|B t u]|]; try discriminate.
-  destruct (endpoints (arr B t u)) as [[[a| |] [b| |]]|] eqn:ends; try discriminate.
+  destruct (endpoints (arr B t u)) as [[[a| | |] [b| | |]]|] eqn:ends; try discriminate.
   intros found. injection found as <- <-. eauto.
 Qed.
 

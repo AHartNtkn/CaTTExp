@@ -1,6 +1,39 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 Import ListNotations.
 
+Inductive mark := inv | ps_mark | grpd (grade : nat) | trunc (offset : nat).
+Definition marks := list (nat * mark).
+
+Definition mark_eqb a b :=
+  match a, b with
+  | inv, inv | ps_mark, ps_mark => true
+  | grpd i, grpd j | trunc i, trunc j => Nat.eqb i j
+  | _, _ => false
+  end.
+
+Fixpoint marks_eqb (xs ys : marks) : bool :=
+  match xs, ys with
+  | [], [] => true
+  | (i, a) :: rest, (j, b) :: others =>
+      Nat.eqb i j && (mark_eqb a b && marks_eqb rest others)
+  | _, _ => false
+  end.
+
+Lemma marks_eqb_refl ms : marks_eqb ms ms = true.
+Proof.
+  induction ms as [|[i tag] rest IH]; cbn [marks_eqb]; [reflexivity|].
+  now destruct tag; cbn [mark_eqb]; rewrite ?Nat.eqb_refl, IH.
+Qed.
+
+Lemma marks_eqb_sound xs ys : marks_eqb xs ys = true -> xs = ys.
+Proof.
+  revert ys. induction xs as [|[i a] rest IH]; intros [|[j b] others]; cbn [marks_eqb];
+    try discriminate; [reflexivity|].
+  rewrite !andb_true_iff, Nat.eqb_eq. intros [-> [tag tail]]. rewrite (IH _ tail).
+  destruct a, b; cbn [mark_eqb] in tag; try discriminate; try reflexivity;
+    now apply Nat.eqb_eq in tag; subst.
+Qed.
+
 (* CaTTExp.Syntax. Indices are de Bruijn levels, counted from the left. *)
 Section Syntax.
 Context (K : Type).
@@ -12,6 +45,7 @@ with Tm : Type :=
 | var : nat -> Tm
 | coh : Ctx -> Ty -> Sub -> Tm
 | cst : K -> Tm
+| operation : K -> Ctx -> marks -> Ty -> Sub -> Tm
 with Ctx : Type :=
 | empty : Ctx
 | extend : Ctx -> Ty -> Ctx
@@ -49,6 +83,7 @@ Fixpoint subst_tm (t : Tm) (s : Sub) : Tm :=
   | var i => sub_lookup s i
   | coh G A r => coh G A (compose r s)
   | cst k => cst k
+  | operation k G ms A r => operation k G ms A (compose r s)
   end
 with compose (r s : Sub) {struct r} : Sub :=
   match r with
@@ -78,6 +113,7 @@ Fixpoint fv_tm (t : Tm) : list nat :=
   | var i => [i]
   | coh _ _ s => fv_sub s
   | cst _ => []
+  | operation _ _ _ _ s => fv_sub s
   end
 with fv_sub (s : Sub) : list nat :=
   match s with sub_empty => [] | sub_extend s' t => fv_sub s' ++ fv_tm t end.
@@ -137,6 +173,8 @@ with eqb_tm (t u : Tm) {struct t} : bool :=
   | var i, var j => Nat.eqb i j
   | coh G A s, coh D B r => eqb_ctx G D && (eqb_ty A B && eqb_sub s r)
   | cst k, cst l => eqb_const k l
+  | operation k G ms A s, operation l D ns B r =>
+      eqb_const k l && (eqb_ctx G D && (marks_eqb ms ns && (eqb_ty A B && eqb_sub s r)))
   | _, _ => false
   end
 with eqb_ctx (G D : Ctx) {struct G} : bool :=
@@ -175,7 +213,7 @@ Proof.
     | H : (_ && _) = true |- _ => apply andb_true_iff in H as [? ?]
     end;
     try apply Nat.eqb_eq in test_eq;
-    f_equal; eauto.
+    f_equal; eauto using marks_eqb_sound.
 Qed.
 
 End Syntax.
@@ -185,6 +223,7 @@ Arguments arr {K} _ _ _.
 Arguments var {K} _.
 Arguments coh {K} _ _ _.
 Arguments cst {K} _.
+Arguments operation {K} _ _ _ _ _.
 Arguments empty {K}.
 Arguments extend {K} _ _.
 Arguments sub_empty {K}.

@@ -4,9 +4,6 @@ Import ListNotations.
 
 (* The object annotations consulted by the cell rules are inputs.
    This judgment has no object formers or object-mark introduction rules. *)
-Inductive mark := inv | ps_mark | grpd (grade : nat) | trunc (offset : nat).
-Definition marks := list (nat * mark).
-
 Definition is_inv m := match m with inv => true | _ => false end.
 Definition is_ps m := match m with ps_mark => true | _ => false end.
 
@@ -127,6 +124,10 @@ Fixpoint judge (ms : marks) (G : Ctx K) (t : Tm K) : verdict :=
       let i := obj_rule ms ty in
       {| jinv := i; jps := i && dim_at_least_two ty |}
   | coh D B s => coherence_verdict ms D B (judge_sub ms G s) s
+  | operation _ _ _ A s =>
+      let ty := Some (subst_ty A s) in
+      let i := obj_rule ms ty in
+      {| jinv := i; jps := i && dim_at_least_two ty |}
   end
 with judge_sub (ms : marks) (G : Ctx K) (s : Sub K) : list verdict :=
   match s with

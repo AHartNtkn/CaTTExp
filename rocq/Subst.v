@@ -7,7 +7,7 @@ Context {K : Type}.
 Fixpoint scoped_tm (n : nat) (t : Tm K) : Prop :=
   match t with
   | var i => i < n
-  | coh _ _ s => scoped_sub n s
+  | coh _ _ s | operation _ _ _ _ s => scoped_sub n s
   | cst _ => True
   end
 with scoped_sub (n : nat) (s : Sub K) : Prop :=
@@ -40,10 +40,11 @@ Proof.
   - destruct r as [|r t]; [reflexivity|].
     destruct ok as [r_ok t_ok]. cbn [compose].
     f_equal; [apply compose_assoc | apply subst_tm_assoc]; assumption.
-  - destruct t as [i|D A r|k]; cbn [subst_tm].
+  - destruct t as [i|D A r|k|k D ms A r]; cbn [subst_tm].
     + symmetry. now apply lookup_compose.
     + f_equal. now apply compose_assoc.
     + reflexivity.
+    + f_equal. now apply compose_assoc.
 Qed.
 
 Lemma subst_ty_assoc A (s u : Sub K) :
@@ -61,12 +62,13 @@ Fixpoint subst_tm_extend t (s : Sub K) u (ok : scoped_tm (sub_len K s) t) {struc
 with compose_extend r (s : Sub K) u (ok : scoped_sub (sub_len K s) r) {struct r} :
   compose K r (sub_extend s u) = compose K r s.
 Proof.
-  - destruct t as [i|D A r|k]; cbn [subst_tm sub_lookup].
+  - destruct t as [i|D A r|k|k D ms A r]; cbn [subst_tm sub_lookup].
     + cbn [scoped_tm] in ok.
       destruct (Nat.eqb i (sub_len K s)) eqn:test; [|reflexivity].
       apply Nat.eqb_eq in test. lia.
     + f_equal. now apply compose_extend.
     + reflexivity.
+    + f_equal. now apply compose_extend.
   - destruct r as [|r t]; [reflexivity|].
     destruct ok as [r_ok t_ok]. cbn [compose].
     f_equal; [apply compose_extend | apply subst_tm_extend]; assumption.

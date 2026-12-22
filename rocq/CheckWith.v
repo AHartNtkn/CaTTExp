@@ -38,6 +38,7 @@ with infer_tm (G : Ctx K) (t : Tm K) {struct t} : option (Ty K) :=
         end
       else None
   | cst k => match valid_dec sig k with Some _ => Some (const_ty sig k) | None => None end
+  | operation _ _ _ _ _ => None
   end
 with check_sub (G : Ctx K) (s : Sub K) (D : Ctx K) {struct s} : bool :=
   match s, D with
@@ -78,7 +79,7 @@ Proof.
       apply type_matches_sound in t_ok, u_ok.
       exact (wf_arr sig side G A t u
         (infer_tm_sound G t A w t_ok) (infer_tm_sound G u A w u_ok)).
-  - destruct t as [i|D B s|k].
+  - destruct t as [i|D B s|k|k D ms B s].
     + now apply wf_var.
     + cbn [infer_tm] in ok.
       destruct (check_ctx D && check_ty D B && check_sub G s D)
@@ -101,6 +102,7 @@ Proof.
     + cbn [infer_tm] in ok.
       destruct (valid_dec sig k) as [v|]; [|discriminate].
       inversion ok; subst. now apply wf_cst.
+    + discriminate.
   - destruct s as [|r t], D as [|D A]; try discriminate.
     + now constructor.
     + cbn [check_sub] in ok. apply andb_true_iff in ok as [sub_ok t_ok].
@@ -127,19 +129,19 @@ Hypothesis eqb_const_refl : forall k, eqb_const sig k k = true.
 Hypothesis valid_dec_complete : forall k, valid sig k ->
   exists witness, valid_dec sig k = Some witness.
 
-Local Lemma syntax_eqb_refl :
+Lemma syntax_eqb_refl :
   (forall A, eqb_ty K (eqb_const sig) A A = true) /\
   (forall t, eqb_tm K (eqb_const sig) t t = true) /\
   (forall G, eqb_ctx K (eqb_const sig) G G = true) /\
   (forall s, eqb_sub K (eqb_const sig) s s = true).
 Proof.
   apply syntax_ind; intros; simpl; rewrite ?PeanoNat.Nat.eqb_refl;
-    rewrite ?eqb_const_refl;
+    rewrite ?eqb_const_refl, ?marks_eqb_refl;
     repeat match goal with H : _ = true |- _ => progress rewrite H end;
     reflexivity.
 Qed.
 
-Local Lemma type_matches_refl A : type_matches sig (Some A) A = true.
+Lemma type_matches_refl A : type_matches sig (Some A) A = true.
 Proof. exact (proj1 syntax_eqb_refl A). Qed.
 
 Fixpoint check_ctx_complete G (d : wf_ctx sig side G) {struct d} :

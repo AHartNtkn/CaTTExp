@@ -24,23 +24,9 @@ Qed.
 Definition des_eqb_refl p : des_eqb p p = true.
 Proof. unfold des_eqb. now rewrite !Nat.eqb_refl. Qed.
 
-(* Bare tags cannot be typed. Reserve a closed head with an empty context
-   for a named application, so the core's raw equality and action on the
-   argument substitution also apply to these terms. *)
 Definition des_tags : Signature :=
   {| constants := des_name; eqb_const := des_eqb; eqb_const_sound := des_eqb_sound;
      const_ty := fun _ => star; valid := fun _ => Empty_set; valid_dec := fun _ => None |}.
-
-Definition apply_des (name : des_name) (args : Sub des_name) : Tm des_name :=
-  coh empty (arr star (cst name) (var 0)) args.
-
-Lemma apply_des_injective name args name' args' :
-  apply_des name args = apply_des name' args' -> name = name' /\ args = args'.
-Proof. unfold apply_des. intros equal. now injection equal. Qed.
-
-Lemma apply_des_substitution name args s :
-  subst_tm des_name (apply_des name args) s = apply_des name (compose des_name args s).
-Proof. reflexivity. Qed.
 
 Definition composition_context n : Ctx des_name :=
   extend (extend (disk (S n)) (disk_ty n))
@@ -55,6 +41,12 @@ Definition identity n bd f : Tm des_name :=
 
 Definition des_arity (p : des_name) : Ctx des_name := disk (S (des_dimension p)).
 Definition des_top p := 2 + (des_dimension p + des_dimension p).
+Definition des_parameters p : marks := [(des_top p, inv)].
+
+Definition des_inverse_application (kind : des_kind) n args :=
+  let name := Build_des_name kind n in
+  operation name (des_arity name) (des_parameters name) (inverse_result n) args.
+
 Definition des_result (p : des_name) : Ty des_name :=
   let n := des_dimension p in
   let bd := id_sub_n des_name (n + n) in
@@ -65,12 +57,23 @@ Definition des_result (p : des_name) : Ty des_name :=
   match des_operation p with
   | left_inverse | right_inverse => inverse_result n
   | left_cancel =>
-      let inverse := apply_des (Build_des_name left_inverse n) all_args in
+      let inverse := des_inverse_application left_inverse n all_args in
       arr (arr (disk_ty n) g g) (composition n bd g f inverse g alpha) (identity n bd g)
   | right_cancel =>
-      let inverse := apply_des (Build_des_name right_inverse n) all_args in
+      let inverse := des_inverse_application right_inverse n all_args in
       arr (arr (disk_ty n) f f) (composition n bd f g alpha f inverse) (identity n bd f)
   end.
+
+Definition apply_des (name : des_name) (args : Sub des_name) : Tm des_name :=
+  operation name (des_arity name) (des_parameters name) (des_result name) args.
+
+Lemma apply_des_injective name args name' args' :
+  apply_des name args = apply_des name' args' -> name = name' /\ args = args'.
+Proof. unfold apply_des. intros equal. now injection equal. Qed.
+
+Lemma apply_des_substitution name args s :
+  subst_tm des_name (apply_des name args) s = apply_des name (compose des_name args s).
+Proof. reflexivity. Qed.
 
 Definition des_verdict p :=
   {| jinv := true;
@@ -98,24 +101,6 @@ Proof.
   exact (finish (composition_context n) n _ descend).
 Qed.
 
-Definition read_des (D : Ctx des_name) (A : Ty des_name) : option des_name :=
-  match D, A with
-  | empty, arr star (cst name) (var 0) => Some name
-  | _, _ => None
-  end.
-
-Lemma read_des_sound D A p :
-  read_des D A = Some p -> D = empty /\ A = arr star (cst p) (var 0).
-Proof.
-  destruct D as [|D C]; [|discriminate].
-  destruct A as [|B t u]; [discriminate|].
-  destruct B as [|B a b]; [|discriminate].
-  destruct t as [j|E C args|p']; [discriminate|discriminate|].
-  destruct u as [i|E C args|q]; [|discriminate|discriminate].
-  destruct i; [|discriminate].
-  intros found. inversion found. now split.
-Qed.
-
 Fixpoint erase_des_ty (A : Ty des_name) : option (Ty des_name) :=
   match A with
   | star => Some star
@@ -129,14 +114,11 @@ with erase_des_tm (t : Tm des_name) : option (Tm des_name) :=
   match t with
   | var i => Some (var i)
   | cst _ => None
+  | operation p _ _ _ s => erase_des_arg (des_top p) s
   | coh D B s =>
-      match read_des D B with
-      | Some p => erase_des_arg (des_top p) s
-      | None =>
-          match erase_des_ctx D, erase_des_ty B, erase_des_sub s with
-          | Some D', Some B', Some s' => Some (coh D' B' s')
-          | _, _, _ => None
-          end
+      match erase_des_ctx D, erase_des_ty B, erase_des_sub s with
+      | Some D', Some B', Some s' => Some (coh D' B' s')
+      | _, _, _ => None
       end
   end
 with erase_des_ctx (D : Ctx des_name) : option (Ctx des_name) :=
@@ -193,11 +175,8 @@ Fixpoint judge_des ms (G : Ctx des_name) (t : Tm des_name) : verdict :=
   match t with
   | var i => judge des_tags ms G (var i)
   | cst _ => no_marks
-  | coh D A s =>
-    match read_des D A with
-    | Some p => des_verdict p
-    | None => des_coherence_verdict ms D A (judge_des_sub ms G s) s
-    end
+  | operation p _ _ _ _ => des_verdict p
+  | coh D A s => des_coherence_verdict ms D A (judge_des_sub ms G s) s
   end
 with judge_des_sub ms (G : Ctx des_name) (s : Sub des_name) : list verdict :=
   match s with
@@ -228,6 +207,28 @@ with des_sub (ms : marks) : Ctx des_name -> Sub des_name -> Ctx des_name -> Type
 | des_cons : forall G s D t A, des_sub ms G s D -> des_tm ms G t (subst_ty A s) ->
     des_sub ms G (sub_extend s t) (extend D A).
 
+Definition des_interface_matches p D ns A :=
+  eqb_ctx des_name des_eqb D (des_arity p) &&
+  (marks_eqb ns (des_parameters p) && eqb_ty des_name des_eqb A (des_result p)).
+
+Lemma des_interface_matches_sound p D ns A :
+  des_interface_matches p D ns A = true ->
+  D = des_arity p /\ ns = des_parameters p /\ A = des_result p.
+Proof.
+  unfold des_interface_matches. rewrite !andb_true_iff.
+  intros [arity [marks_ok type_ok]].
+  destruct (syntax_eqb_sound des_name des_eqb des_eqb_sound) as [tys [_ [ctxs _]]].
+  split; [now apply ctxs|]. split; [now apply marks_eqb_sound|now apply tys].
+Qed.
+
+Lemma des_interface_matches_refl p :
+  des_interface_matches p (des_arity p) (des_parameters p) (des_result p) = true.
+Proof.
+  unfold des_interface_matches.
+  destruct (syntax_eqb_refl des_tags des_eqb_refl) as [tys [_ [ctxs _]]].
+  now rewrite ctxs, marks_eqb_refl, tys.
+Qed.
+
 Fixpoint check_des_ctx ms (G : Ctx des_name) : bool :=
   match G with
   | empty => true
@@ -243,21 +244,17 @@ with infer_des_tm ms (G : Ctx des_name) (t : Tm des_name) {struct t} : option (T
   match t with
   | var i => lookup G i
   | cst _ => None
+  | operation p D ns A s =>
+      if des_interface_matches p D ns A && check_des_sub ms G s D && mark_premise ms G p s
+      then Some (subst_ty A s) else None
   | coh D A s =>
-      match read_des D A with
-      | Some p =>
-          if check_des_sub ms G s (des_arity p) && mark_premise ms G p s
-          then Some (subst_ty (des_result p) s)
-          else None
-      | None =>
-          if check_des_ctx [] D && check_des_ty [] D A && check_des_sub ms G s D &&
-             check_pasting des_eqb D
-          then match A with
-               | star => None
-               | arr B u v => if des_side D B u v then Some (subst_ty A s) else None
-               end
-          else None
-      end
+      if check_des_ctx [] D && check_des_ty [] D A && check_des_sub ms G s D &&
+         check_pasting des_eqb D
+      then match A with
+           | star => None
+           | arr B u v => if des_side D B u v then Some (subst_ty A s) else None
+           end
+      else None
   end
 with check_des_sub ms (G : Ctx des_name) (s : Sub des_name) (D : Ctx des_name) {struct s} : bool :=
   match s, D with
@@ -287,15 +284,9 @@ Proof.
     apply type_matches_sound in left, right.
     exact (des_arr ms G A t u (infer_des_tm_sound ms G t A ctx left)
                             (infer_des_tm_sound ms G u A ctx right)).
-  - destruct t as [i|D B s|k]; [now constructor| |discriminate].
-    cbn [infer_des_tm] in ok.
-    destruct (read_des D B) as [p|] eqn:head.
-    + destruct (check_des_sub ms G s (des_arity p) && mark_premise ms G p s)
-        eqn:accepted; [|discriminate].
-      apply andb_true_iff in accepted as [args marked].
-      injection ok as <-. destruct (read_des_sound D B p head) as [-> ->].
-      exact (des_apply ms G p s (check_des_sub_sound ms G s (des_arity p) ctx args) marked).
-    + destruct (check_des_ctx [] D && check_des_ty [] D B &&
+  - destruct t as [i|D B s|k|p D ns B s]; try discriminate; [now constructor| |].
+    + cbn [infer_des_tm] in ok.
+      destruct (check_des_ctx [] D && check_des_ty [] D B &&
                 check_des_sub ms G s D && check_pasting des_eqb D)
         eqn:accepted; [|discriminate].
       repeat rewrite andb_true_iff in accepted.
@@ -307,6 +298,13 @@ Proof.
       injection ok as <-.
       exact (des_coh ms G D B t u s (check_pasting_sound des_eqb des_eqb_sound D pasting_ok)
         ctx_D type_B side_ok (check_des_sub_sound ms G s D ctx sub_ok)).
+    + cbn [infer_des_tm] in ok.
+      destruct (des_interface_matches p D ns B && check_des_sub ms G s D && mark_premise ms G p s)
+        eqn:tested; [|discriminate].
+      rewrite !andb_true_iff in tested. destruct tested as [[interface_ok args] marked].
+      pose proof (check_des_sub_sound ms G s D ctx args) as typed_args.
+      apply des_interface_matches_sound in interface_ok as [-> [-> ->]]. injection ok as <-.
+      exact (des_apply ms G p s typed_args marked).
   - destruct s as [|s t], D as [|D A]; try discriminate; [now constructor|].
     cbn [check_des_sub] in ok. apply andb_true_iff in ok as [prefix tp].
     apply type_matches_sound in tp.
@@ -327,14 +325,9 @@ Proof.
     (forall t, eqb_tm des_name des_eqb t t = true) /\
     (forall G, eqb_ctx des_name des_eqb G G = true) /\
     (forall s, eqb_sub des_name des_eqb s s = true)).
-  { apply syntax_ind; intros; simpl; rewrite ?Nat.eqb_refl, ?des_eqb_refl;
+  { apply syntax_ind; intros; simpl; rewrite ?Nat.eqb_refl, ?des_eqb_refl, ?marks_eqb_refl;
       repeat match goal with H : _ = true |- _ => progress rewrite H end; reflexivity. }
   exact (proj1 refl_all A).
-Qed.
-
-Lemma ordinary_head D A : pasting D -> read_des D A = None.
-Proof.
-  intros [P i d]. induction d; [reflexivity|reflexivity|exact IHd].
 Qed.
 
 Fixpoint check_des_ctx_complete ms G (d : des_ctx ms G) {struct d} :
@@ -355,12 +348,12 @@ Proof.
     now rewrite !des_type_matches_refl.
   - destruct d as [G i A w found|G D A t u s p w a side args|G p s args marked].
     + exact found.
-    + cbn [infer_des_tm]. rewrite (ordinary_head D _ p).
+    + cbn [infer_des_tm].
       rewrite (check_des_ctx_complete [] D w), (check_des_ty_complete [] D _ a),
         (check_des_sub_complete ms G s D args).
       now rewrite (check_pasting_complete des_eqb D p), side.
-    + cbn [apply_des infer_des_tm read_des].
-      now rewrite (check_des_sub_complete ms G s (des_arity p) args), marked.
+    + cbn [apply_des infer_des_tm].
+      now rewrite des_interface_matches_refl, (check_des_sub_complete ms G s (des_arity p) args), marked.
   - destruct d as [G w|G s D t A prefix term]; [reflexivity|].
     cbn [check_des_sub].
     rewrite (check_des_sub_complete ms G s D prefix), (infer_des_tm_complete ms G t _ term).
@@ -405,7 +398,7 @@ Proof.
       (identity_sub_scope (n + n)) bound). }
   assert (all : scoped_sub (S (S n + S n)) (id_sub_n des_name (3 + (n + n)))).
   { replace (S (S n + S n)) with (3 + (n + n)) by lia. apply identity_sub_scope. }
-  destruct kind; cbn [inverse_result composition identity apply_des scoped_ty scoped_sub scoped_tm];
+  destruct kind; cbn [inverse_result composition identity des_inverse_application scoped_ty scoped_sub scoped_tm];
     repeat split; try assumption; try (apply disk_type_scope; lia); try lia.
   all: cbn [scoped_tm]; lia.
 Qed.

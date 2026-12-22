@@ -15,11 +15,11 @@ KIND = dict(linvK="left_inverse", rinvK="right_inverse",
 TOKENS = {"ε": "E", "⋆": "Oty", "⟨⟩": "ES", "▸": "++ty", ",ₛ": "++tm"}
 
 PREAMBLE = """From Stdlib Require Import Lists.List.
-From CaTTExp Require Import Syntax CheckWith GrayMarks DesHeads.
+From CaTTExp Require Import Syntax CheckWith GrayMarks DesHeads KernelOperations.
 Import ListNotations.
-Local Notation "'E'" := (@empty des_name).
-Local Notation "'Oty'" := (@star des_name).
-Local Notation "'ES'" := (@sub_empty des_name).
+Local Notation "'E'" := (@empty kernel_name).
+Local Notation "'Oty'" := (@star kernel_name).
+Local Notation "'ES'" := (@sub_empty kernel_name).
 Local Infix "++ty" := extend (at level 50, left associativity).
 Local Infix "++tm" := sub_extend (at level 50, left associativity).
 """
@@ -32,7 +32,7 @@ def name_in_rocq(name):
 def translated(body):
     def application(match):
         kind, dimension = match.groups()
-        return f"apply_des (Build_des_name {KIND[kind]} {int(dimension) - 1}) "
+        return f"apply_kernel_des (Build_des_name {KIND[kind]} {int(dimension) - 1}) "
 
     body = DES.sub(application, body)
     if re.search(r"\b(?:bnd|bvar|cst)\b", body):
@@ -66,13 +66,13 @@ def bool_claim(body):
         _, ctx, term, ty = body.split()
         ctx, term, ty = map(name_in_rocq, (ctx, term, ty))
         expect = str(not negative).lower()
-        return "typing", f"type_matches des_tags (infer_des {ctx}_ms {ctx} {term}) {ty} = {expect}"
+        return "typing", f"type_matches kernel_symbols (infer_kernel no_seals {ctx}_ms {ctx} {term}) {ty} = {expect}"
     match = re.fullmatch(r"mark (\S+) minv (.+) ==B (true|false)", body)
     if match and not negative:
         ctx, term, expect = match.groups()
         ctx = name_in_rocq(ctx)
         term, _ = translated(term)
-        return "invertibility", f"jinv (judge_des {ctx}_ms {ctx} {term}) = {expect}"
+        return "invertibility", f"jinv (judge_kernel no_seals {ctx}_ms {ctx} {term}) = {expect}"
     raise ValueError(f"unsupported claim: {body[:100]}")
 
 
@@ -111,7 +111,7 @@ def replay(lines, extract=False):
             else:
                 print(f"Example {identifier} : {claim}.\nProof. vm_compute. reflexivity. Qed.")
         else:
-            print(f"Definition {identifier} : {kind} des_name := {text}.")
+            print(f"Definition {identifier} : {kind} kernel_name := {text}.")
             if kind == "Ctx":
                 print(f"Definition {identifier}_ms : marks := [{'; '.join(marks)}].")
     if extract:

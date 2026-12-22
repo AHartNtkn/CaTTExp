@@ -88,12 +88,12 @@ Proof.
   intros os. induction G as [|G IH A]; [constructor|].
   cbn [entries]. rewrite flat_map_app, map_app. cbn [flat_map].
   rewrite app_nil_r. unfold entry_cell.
-  destruct (endpoints A) as [[s [t| |]]|]; try now rewrite app_nil_r.
+  destruct (endpoints A) as [[s [t| | |]]|]; try now rewrite app_nil_r.
   destruct (position t os) as [k|]; [|now rewrite app_nil_r].
   destruct (cell_boundary A) as [l u]. cbn [map level]. apply nodup_snoc; [exact IH|].
   intros found. apply in_map_iff in found as (c & eq_level & in_c).
   apply in_flat_map in in_c as ([v B] & present & constructed).
-  destruct (endpoints B) as [[a [b| |]]|]; try contradiction.
+  destruct (endpoints B) as [[a [b| | |]]|]; try contradiction.
   destruct (position b os) as [m|]; [|contradiction].
   destruct (cell_boundary B). destruct constructed as [<-|none]; [|contradiction].
   cbn [level] in eq_level. subst v.
@@ -115,7 +115,7 @@ Proof.
   intros found. unfold cells in found.
   apply in_flat_map in found as ([v A] & _ & in_entry).
   unfold entry_cell in in_entry.
-  destruct (endpoints A) as [[s [t| |]]|]; try contradiction.
+  destruct (endpoints A) as [[s [t| | |]]|]; try contradiction.
   destruct (position t (objects G)) as [k|] eqn:pos; try contradiction.
   destruct (cell_boundary A). destruct in_entry as [<-|none]; [|contradiction].
   exact (position_bound t (objects G) k pos).
@@ -176,7 +176,7 @@ Proof.
   unfold cells. intros found lookup_A ends pos.
   apply in_flat_map in found as ([v B] & present & built).
   unfold entry_cell in built.
-  destruct (endpoints B) as [[u [w| |]]|] eqn:ends_B; try contradiction.
+  destruct (endpoints B) as [[u [w| | |]]|] eqn:ends_B; try contradiction.
   destruct (position w (objects G)) as [j|] eqn:pos_B; try contradiction.
   destruct (cell_boundary B). destruct built as [<-|none]; [|contradiction].
   cbn [level hom_index] in *.

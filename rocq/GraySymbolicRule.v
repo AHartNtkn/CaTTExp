@@ -148,7 +148,7 @@ Context {K : Type}.
 Fixpoint expr_top (t : Tm K) : expression :=
   match t with
   | var v => literal v
-  | cst _ | coh _ star _ => zero
+  | cst _ | operation _ _ _ _ _ | coh _ star _ => zero
   | coh D (arr A u v) s =>
       let hs := homs D in
       let top := match A with
@@ -182,7 +182,7 @@ Proof.
                         (type_support (arr A x y) ++ top_support t ++ top_support u)).
     apply represents_combine; [exact a|].
     exact (represents_combine _ _ _ _ (expr_top_spec t) (expr_top_spec u)).
-  - destruct t as [n|G B s|k].
+  - destruct t as [n|G B s|k|k G ms B s].
     + intros w. cbn [expr_top top_support denotes In]. intuition congruence.
     + destruct B as [|A t u]; [intros w; reflexivity|].
       pose proof (expr_ty_spec A) as a.
@@ -205,6 +205,7 @@ Proof.
         destruct (coherence_case G (arr A x y) _ _);
           apply replace_image; [exact sub|intros w; reflexivity|exact sub|].
         rewrite top_chain_correct. apply expr_chain_spec.
+    + intros w. reflexivity.
     + intros w. reflexivity.
   - destruct s as [|s t]; [constructor|].
     cbn [expr_tops sub_tops]. apply Forall2_app.

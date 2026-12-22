@@ -21,9 +21,9 @@
 --       residual BREP with list apices (A\C, C/A and their legs).
 --       U ⊗ V and I are kb's own ∀ at pt.
 --   kp  (SLOT-coh), coh for planar substitution (CaTTExp.Binder.
---       SlotCohSide, notes/slot-coherence.md): bare planar pasting
---       contexts; nest, unit, swap and their higher coherences are its
---       instances. Its heads are inv (all are coherence-case).
+--       SlotCohSide, notes/slot-coherence.md): planar pasting
+--       contexts with inv cells in every slot; nest, unit, swap, their
+--       higher coherences and ⟪L, α, R⟫ for inv α are its instances. Its heads are inv (all are coherence-case).
 --   kd  DES (CaTTExp.Binder.Des): t⁻ˡ, t⁻ʳ, λ_t, ρ_t of an inv cell.
 --   kg  DESC₀ over a discrete colimit with grpd₁ pieces
 --       (CaTTExp.Binder.Desc0): glue, gp, gin_j, gsq_j, and the grpd₁

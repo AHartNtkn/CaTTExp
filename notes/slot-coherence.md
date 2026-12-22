@@ -103,7 +103,7 @@ Cells need not occur. On a bare Π this is §2.2's condition. The cell terms of 
   Every head is invertible, so the clause "every head is `inv`" is sound for this form.
 - *What it does not reach.* A cell that is invertible only by an infinite tower carries no derivable mark, so it cannot instantiate a cell entry.
 
-Checked at argument level with the condition above (`reviews/slot-coherence-cells-check-2026-12-22.md` §1.3; the first draft, `reviews/slot-coherence-check-2026-12-22.md` §3, asked for every variable to occur, which refuses ⟪L, α, R⟫ itself). **Agda:** encoded (§5).
+Checked at argument level with the condition above (`reviews/slot-coherence-cells-check-2026-12-22.md` §1.3; the first draft, `reviews/slot-coherence-check-2026-12-22.md` §3, asked for every variable to occur, which refuses ⟪L, α, R⟫ itself). **Agda:** the side condition is encoded (§5). Of the instances above, Agda checks ⟪L, α, R⟫ with R nonempty, its reverse, ⟪L, α ; β, R⟫ and its functoriality. The naturality of the laws in α and the cancellation with α⁻ˡ are not checked.
 
 ## 3. What becomes redundant
 
@@ -164,7 +164,9 @@ The side condition is `Binder/SlotCohSide`, generic in the former set. `CaTTExp.
 
    These are refused:
    - an unmarked cell;
-   - parallel cells (not a pasting context).
+   - a cell marked `mps`;
+   - parallel cells (not a pasting context);
+   - an `inv` loop on a composite (a cell with no class).
 
    At a context, the instance has the type of the old `sc` clause. An argument for α without the mark is refused.
 
@@ -172,5 +174,4 @@ The side condition is `Binder/SlotCohSide`, generic in the former set. `CaTTExp.
 - (HR) for the heads, for route (B) (§4);
 - the cell form §2.3 and its device 𝔉_mm;
 - the stability laws (`BinderLaws`) for `pc`. They are immediate in substance, since the side condition sees only a closed telescope, but they are not proved;
-- `pc` in `CaTTExp.Kernel`'s signature, with an `inv` mark clause for its heads (the (COH) analogue);
 - removing `sn`, `su` and `si` from the kernel's list. They are kept in `BrepMMSlot` only for the comparison in item 1.

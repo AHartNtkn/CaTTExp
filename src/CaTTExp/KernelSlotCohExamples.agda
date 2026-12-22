@@ -88,3 +88,26 @@ hca = cmp e₀ xx (b 1) (cmp e₀ (b 0) xx (b 2) (actT [] [] (b 0) (b 0 ∷ []) 
 reorder : kside kp 0 (Π₂ ▸ arr (arr ⋆ e₀ (b 1)) hac hac) ∷ kside kp 0 (Π₂ ▸ arr (arr ⋆ e₀ (b 1)) hac hca) ∷ []
         ≡ true ∷ false ∷ []
 reorder = refl
+
+-- With an inv cell: Πc = (B C : ⋆, f g : B → C, α : f ⇒ g inv, A : ⋆);
+-- ⟪A, f⟫ ⇒ ⟪A, g⟫ is an instance. Its argument for α must be inv.
+Πc : Ctx
+Πc = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (b 0) (b 1) ▸ arr ⋆ (b 0) (b 1)
+       ▸[ minv ∷ [] ] arr (arr ⋆ (b 0) (b 1)) (b 2) (b 3) ▸ ⋆
+
+cellA : Ty
+cellA = arr (arr ⋆ (lstT (b 5 ∷ b 0 ∷ [])) (lstT (b 5 ∷ b 1 ∷ [])))
+            (actT (b 5 ∷ []) (b 0 ∷ []) (b 1) [] (b 2)) (actT (b 5 ∷ []) (b 0 ∷ []) (b 1) [] (b 3))
+
+Γc Γcu : Ctx
+Γc  = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ arr ⋆ (var 0) (var 1)
+        ▸[ minv ∷ [] ] arr (arr ⋆ (var 0) (var 1)) (var 2) (var 3) ▸ ⋆
+Γcu = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ arr ⋆ (var 0) (var 1)
+        ▸ arr (arr ⋆ (var 0) (var 1)) (var 2) (var 3) ▸ ⋆
+
+σc : Sub
+σc = ⟨⟩ ,ₛ var 0 ,ₛ var 1 ,ₛ var 2 ,ₛ var 3 ,ₛ var 4 ,ₛ var 5
+
+cell-kernel : is-just (tyOf Γc (bnd kp 0 (Πc ▸ cellA) σc)) ∷ is-just (tyOf Γcu (bnd kp 0 (Πc ▸ cellA) σc)) ∷ []
+            ≡ true ∷ false ∷ []
+cell-kernel = refl

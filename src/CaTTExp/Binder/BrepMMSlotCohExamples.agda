@@ -361,3 +361,16 @@ sc-ok = refl
 
 needs-mark : ok (tyOf Γ₆u (slotCohT Π₆ (arr H (sl C6.h₀) (sl C6.h₁)) σ₆)) ≡ false
 needs-mark = refl
+
+-- Refusals the cell checks alone catch: a cell marked `mps` instead of
+-- inv, and an inv loop on a composite (a cell with no class).
+Π₆m Π₆l : Ctx
+Π₆m = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (bvar 0 1) (bvar 0 2) ▸ arr ⋆ (bvar 0 1) (bvar 0 2)
+        ▸[ mps ∷ [] ] arr (arr ⋆ (bvar 0 1) (bvar 0 2)) (bvar 0 4) (bvar 0 5)
+Π₆l = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (bvar 0 1) (bvar 0 2)
+        ▸[ minv ∷ [] ] arr H (sl C6.h₀) (sl C6.h₀)
+
+cell-refusals :
+  pside (Π₆m ▸ arr H (sl C6.h₀) (sl C6.h₁)) ∷
+  pside (Π₆l ▸ arr (arr H (sl C6.h₀) (sl C6.h₀)) (bvar 0 5) (idv (sl C6.h₀))) ∷ [] ≡ false ∷ false ∷ []
+cell-refusals = refl

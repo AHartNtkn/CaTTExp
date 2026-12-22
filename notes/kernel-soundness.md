@@ -847,3 +847,26 @@ Consequences here:
 - §26.1's base-change step cites the companion, §§1–5.
 - The glued DESC row needs no t^J of DESC, except inside binder bodies that contain a DESC former. That case belongs to the BREP row.
 - DESC-tr is not among the checked items. The table in §34.1 routes it through §4 and §5. Its §4 part waits on the §4 check and the INIT repair (§34.5).
+
+### 34.7 INIT sources with cotensors and marked limits: the slice formulation [in-house sketch, 2026-12-22]
+
+§34.4 item 2. The response's (6) needs a_M : S_P(GM) → G(S_A M). For a cotensor source [A, X] that map runs the wrong way: [P_A, GM] → G[A, M] does not exist in general. For a marked-limit source it needs marks that G does not supply. The fix is to drop K M and use the **glued source itself**.
+
+**Displayed signature over M.** For a downstairs Δ_A-algebra M and a displayed carrier j : U → GM, set:
+- S′(U) := S_P U ×_{S_P GM} G(S_A M), formed entry by entry. ⊗ uses the ordered pairing m. Colimits use (4). Limits and cotensors use (3) and (2).
+- T′(U) := T_P U ×_{T_P GM} G(T_A M), which is (7).
+
+This is exactly what Gl's own formers give for the displayed source and target, so no comparison in either direction is needed. A glued algebra over M is then a Δ′_M-algebra in 𝒱/GM: an operation d_U : S′(U) → T′(U) over G(d) for each operation d, and the cell entries relative to their boundaries, as in §4.2.
+
+**Initiality.**
+- **Existence.** S′ is accessible: a pullback of accessible functors on 𝒱/GM. T′ preserves limits in 𝒱/GM: T_P preserves limits, and pulling back along a fixed map does too. So 𝒱/GM has an initial Δ′_M-algebra, for the same reason spec §9.3 cites (Adámek–Rosický, Kerodon 9.4.9), applied in the slice.
+- **Change of base.** For f : M₀ → M, pullback along Gf carries Δ′_M-algebras to Δ′_{M₀}-algebras. T_P preserves the pullback, and the source map is the comparison S′_{M₀}(f*U) → S′_M(U) ×_{GM} GM₀ followed by the operation. Call this f*.
+- **Displayed recursion.** The displayed recursions over f to (U, M, j) are Map_{Δ′_{M₀}}(U₀′, f*U), with U₀′ the initial Δ′_{M₀}-algebra. That space is contractible. Families of f's pull back as in (8).
+
+**Marks.** A marked operation needs d_U to be invertible in the slice. Under the repaired grammar (§34.5: the source of an `inv` operation satisfies the target condition), S′ preserves limits on marked operations. So the inverters stay accessible and the marked algebras are closed under limits. The initial marked algebra then exists, by the same argument with the marked inverters as additional limit conditions.
+
+**What this changes.**
+- The response's source grammar (⊗, ×, finite colimits) is no longer a restriction. Spec §9.3's full source grammar is covered: finite limits, colimits, ⊗ and × with fixed objects, and cotensors.
+- It also covers marked operations, where the §4 check found that K M is not a marked algebra.
+
+**Status:** in-house sketch, unchecked. It does not cover INIT's lax-level clause (§34.4 item 3).

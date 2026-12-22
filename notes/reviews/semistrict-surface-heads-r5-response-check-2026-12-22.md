@@ -1,6 +1,6 @@
 # Independent check: response to heads round 5 (as corrected)
 
-*2026-12-22, thread "Check the DJ over L derivation". The object is `notes/conjectures/outbox/semistrict-surface-heads-r5-analysis.md`, at commit da5c7369 on main, with its script and `.ktt` file. I checked it against the prompt `semistrict-surface-heads-r5.md`, its correction, and spec §6.2, §6.8, §6.9 and §9.3.*
+*2026-12-22, thread "Check the DJ over L derivation". The object is `notes/conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md`, at commit da5c7369 on main, with its script and `.ktt` file. I checked it against the prompt `semistrict-surface-heads-r5.md`, its correction, and spec §6.2, §6.8, §6.9 and §9.3.*
 
 **Verdict: CORRECT.** Q1 is **false**, at dimension 1, already over the empty context.
 

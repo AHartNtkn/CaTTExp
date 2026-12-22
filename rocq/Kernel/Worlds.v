@@ -45,9 +45,6 @@ Qed.
 Lemma marks_le_refl ms : marks_le ms ms.
 Proof. intros i tag. apply granted_in. Qed.
 
-Lemma marks_le_nil ms : marks_le [] ms.
-Proof. intros i tag []. Qed.
-
 Lemma marks_le_app_both a b c d : marks_le a c -> marks_le b d -> marks_le (a ++ b) (c ++ d).
 Proof.
   intros left right i tag present. unfold granted, has_mark. rewrite existsb_app.

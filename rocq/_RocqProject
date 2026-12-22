@@ -76,6 +76,7 @@ Kernel/Base.v
 Kernel/Names.v
 DagOperations.v
 Kernel/Examples.v
+Kernel/HookExamples.v
 DagPacked.v
 DagGray.v
 Design/HeadKernel.v

@@ -220,8 +220,9 @@ Theorem kernel_conservative defs : kernel_registered defs -> forall ms G t A,
 Proof.
   intros made ms G t A typed. unfold kernel_typed, judge_term, kernel_world in *.
   assert (size : len (K:=K) (unfold_ctx kernel_names defs G) = len G) by exact (unfold_len kernel_names defs G).
-  rewrite size, <- (unfold_top kernel_names defs).
-  exact (registered_conservative kernel_names primitive_kit reserved_name primitive_natural
+  rewrite size.
+  pose proof (registered_conservative kernel_names primitive_kit reserved_name primitive_natural
     primitive_stable primitive_hooks_natural primitive_results_typed primitive_unreserved _ made _ G t A
-    (fitting_top kernel_names ms G) typed).
+    (fitting_top kernel_names ms G) typed) as result.
+  rewrite unfold_top in result. exact result.
 Qed.

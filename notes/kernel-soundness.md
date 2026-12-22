@@ -1565,8 +1565,8 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
   - Trunc fillers fill_C and ctr: unique up to contractible choice.
   - (S-intro) witnesses, (GRPD-intro) and (TRUNC-intro) with their (GLB) restrictions, and (GRPD-intro-rel): the witness term's action on d.
 - *Property-valued R:* can, rel(p; e), cut(m; s), intro(e) and the other gap-mark forms. nat is a mark, so nothing is computed.
-- *Tower-sourced:* clock (INV-clock), cyclic fixE, entailments into Inv. These are allowed as the evidence e, read as in item (h) of §38.7. They are not allowed in the cells of a parameter cylinder d in C (R1).
-- *Q-comparisons on d (R4)* are checked `inv` cells, so they are glued as `inv` cells (A §1 item 2). R3 is their finite bound.
+- *Tower-sourced:* clock (INV-clock), cyclic fixE, entailments into Inv. These are allowed as the evidence e, read as in item (h) of §38.7. They are not allowed in the cells of a parameter cylinder d. Nor are hypothesis or (opq-mark) leaves: the cells must be `inv` by unconditional evidence (second check, B option 1), so that the condition survives substitution and unfolding.
+- *Q-comparisons on d (R4)* are by recursion on all of Q's clauses, ∀-clauses included (second check, A). They are checked `inv` cells, so they are glued as `inv` cells (A §1 item 2). R3 is their finite bound.
 
 
 **Status:** the lemma and table are written. Two inputs are asked of owners: the lemma for transport of `grpd_k` / `trunc` data along D (requested in grpd-datum §4), and (K2) for the map-level use rule. `mix` is covered by spec §8.1's conj evidence. `linv_p` waits on S82 D4. Item (h) is attempted in §39.6.

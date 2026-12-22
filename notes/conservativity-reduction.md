@@ -677,7 +677,7 @@ So the only places are opaque definitions and neutral eliminations of user schem
 | 5 | Reflexivity of (S-conj) transport; the collapse lemma's case (b) | **closed**: conj(1; e) ≈₁ e is comp | done |
 | 6 | **(FU) at changes of parameters** (BREP at changes of Δ, companions, nested μ, FULL and SUB at changes of L, c, π) | **reduced** to (FU) at fixed parameters (argued here, below). Fixed-parameter (FU) is each former's universal property: initiality for BREP and μ, (FULL-lift), (SUB-cons) with Proposition U, contractible (DES) data | within reach: check the reduction; list fixed-parameter (FU) per former with citations |
 | 6′ | (FU) for **planar substitution and gap marks along a moving profile** | not covered by ind, since (CYL-ind)'s side condition excludes gap marks at moving positions | **open**; next in-house attempt: through `mix` being replete (spec §3.9, ind carries `mix`) |
-| 7 | **(G)**: comparisons of computed shapes over looped indices | Cone and Tr_n over unmarked indices: hold, given (K-mark) and (T1), (T2). Desc^∅: reduction to Cone, unchecked. Desc^μ and marked indices: **open**. The case split does not remove it (PR 2293). By ind for compatible steps and the most general unifier for incompatible ones, it reduces to HSS for Shape(R/π) (below, argued) | within reach for Cone and Tr_n. For Desc^μ, HSS for Gray cylinders with a boundary identification and marks over pasting R/π is the real question |
+| 7 | **(G)**: comparisons of computed shapes over looped indices | Cone and Tr_n over unmarked indices: hold, given (K-mark) and (T1), (T2). Desc^∅: reduction to Cone, unchecked. Desc^μ and marked indices: **reduced by Theorem P** (PR 2326, argued) to (T), transposition to pullback maps for index cells of dimension ≥ 2, (E), the enriched homotopy theory, and Lemma F (attacked here, no counterexample). Convention (C) is in spec §9.2 | (T) and (E) are owned by "Find unbiased rules for the kernel". A reading of Theorem P by someone else is needed |
 | 8 | Neutral proof-relevant ∀-instances (round 1) | blocked by (S-coh₁) plus Theorem 9 (PR 2233) | Theorem 9's full check, S89(f), owned by "Find unbiased rules for the kernel" |
 | 9 | Rounds 2–4 (erased boundaries, unnamed schemes, BREP/INIT shape) | no counterexample in the fixed kernel (attack, PRs 2152, 2157). They are instances of the theorem, not separate steps | covered once 2, 4, 6 and 7 are done |
 | 10 | **Assembly**: elaboration plus coherence gives the theorem | not written | within reach once 2, 4, 6 and 7 are done |
@@ -741,6 +741,26 @@ If this case split is complete, **(G) is not a separate step**. It reduces to st
   - **(N3) Substitution.** n(t[σ]) ≅ n(t)[σ] ; n(nf(t)[σ]) over R_t/π_u, where π_u collapses the generators that σ sends to unit words. Only U creates new redexes under substitution: A and D₀ redexes are stable, up to flattening, which is again pasting. So this is a per-term statement over R_t/π_u. R_t/π_u is pasting by the collapse lemma's remaining dimension ≥ 2 claim (§11 row 2).
 - *The check's item 3 (factoring through π modulo ≈).* With normal forms, unification is of normal forms, which is **syntactic** first-order unification, so a most general unifier exists in every dimension. The "modulo ≈" part is moved into (N3). So item 3 reduces to (N3) and (N1).
 - *Where this leaves (G) for Desc^μ and marked indices:* (N1), which the surface needs anyway; HSS for Shape(R/π), restated with marks, for Desc^μ; and R_t/π_u pasting in dimension ≥ 2 (collapse lemma). Each is a statement about one term or one step.
+
+**Step 7 for Desc^μ: Theorem P replaces the unifier route** (`reviews/hss-quotient-cylinders-2026-12-22.md`, PR 2326, argued, one reader so far).
+- HSS for arbitrary quotients of Gray cylinders is **false**: collapse the four edges of a square and a scalar results. But Desc^μ needs no quotient.
+- *Theorem P.* In the cylinder over any finite index Γ, loops and scalars allowed, with every transversal invertible, the hom from (x, 0) to (y, 1) is the hom from x to y in Γ itself. So setting the transversals to identities loses nothing.
+- A mixed loop is then sent, up to conjugation by trivialisations u_w, to a loop of word conversions of γ(w). That loop is null by follow-up §3.1. Lemma F (the trivialisations are natural along word conversions) gives the comparison.
+- This uses no unifier, no pasting quotient and no common scheme. So for Desc^μ, (Cut), factoring through π in dimension ≥ 3 and the scalar chains are not needed, and neither are (N1)–(N3) of the third attempt. The third attempt stays as the route for Cone and Tr_n if G1 is ever withdrawn.
+- *What it rests on:*
+  - (T), transposition to maps out of B_v ×_{γ(x)} E_x for index cells of dimension ≥ 2, is open.
+  - (E), the enriched homotopy theory behind Theorem P beyond pasting indices, is open.
+  - Both are owned by "Find unbiased rules for the kernel" (the author of PR 2326).
+  - (F), Lemma F, is argued.
+  - (C), the convention on chosen terms, is now in spec §9.2.
+- *My attack on Lemma F (2026-12-22) found no counterexample.* Its key claim is that every conversion keeps the ordered list of top-dimensional factors that are not ≈ 1. I checked each kind of conversion:
+  - (U) removes only factors that are ≈ 1.
+  - (A) rebrackets without reordering.
+  - (D₀) distributes lower-dimensional whiskers only, for example f ∗₀ (α ∗₁ β) against (f ∗₀ α) ∗₁ (f ∗₀ β), where α and β keep their order. This holds inside whiskers at every dimension.
+  - Clause (ii) relates composites of coherences, which are ≈ 1, to identities.
+  - Being ≈ 1 is invariant under ≈, so no conversion turns a factor that is not ≈ 1 into one that is.
+  - Horizontal composites are given by one whiskering order only, since ≈ has no interchange, so no reordering enters there.
+  - The one dependency is follow-up §3.1 over looped pure contexts, which Lemma F uses for the factors' arguments. Its conditions should be cited exactly.
 
 **Request for researchers.** Not yet: the third attempt is progress, and it has not been checked. If (N1)–(N3) stall, the request will be one general question. It would ask for coherence of elaboration for the surface over the two-tier kernel, stated through canonical normalizations as above, for all three shape formers over every finite index, marked or not. Drafting starts if the check of this attempt finds a gap that does not close in-house. Each open step is either progressing here (2, 4, 6) or has a first in-house attempt not yet made (6′, 7). If step 7 is not bypassed and the in-house attempt at Desc^μ and marked indices stalls, the request will be one general question, after an in-house attack: coherence of elaboration for computed shapes over every finite index, marked or not. It will not be a Desc^μ case.
 

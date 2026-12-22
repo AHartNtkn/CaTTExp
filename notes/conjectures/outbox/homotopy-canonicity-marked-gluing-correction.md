@@ -3,7 +3,7 @@
 Some rules in the prompt were stated too broadly, and two of them were wrong as written. Please read the prompt with the changes below. The main question is unchanged. A counterexample that uses only a rule corrected here does not answer it.
 
 **The judgment**
-- *(UP-inv)* For descent (former 5) over a partially lax colimit, the clause holds for inv families: the glued cell is then inv. It is not known whether the glued cell's mates are inv when the family is cocartesian but not inv. If your argument needs that, please say so.
+- *(UP-inv)* For descent (former 5) over a partially lax colimit, the clause holds for inv families, including their comparison cells along the unmarked arrows: the glued cell is then inv. If the family is only cocartesian, the glued cell's naturality cells at the cocartesian lifts are inv.
 
 **The formers**
 - *Former 3 (tensor).* ⟦–⟧ is monoidal on shapes, coherently. The biclosed structure is coherent, and natural in every slot, only **along cells in D**. For a cell α that is invertible only by an infinite tower, and an object R, no rule of T gives a cell α ⊗ R. So it is not known that the oriented category 𝓔 presented by T is monoidal along all its equivalences.

@@ -368,3 +368,40 @@ Not checked:
 - (S-coh′) as a certificate source;
 - uniqueness of the coalgebra map;
 - the other half of Lambek.
+
+### 9.6 Projections at conjugation evidence [argued 2026-12-22, "Verify the repaired inner interchange proof"; checked 2026-12-22, CORRECT WITH FIXES G1–G4, `reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`]
+
+(S-conj) (spec §3.9) concludes Γ ⊢ t′ P by conj(c; e_c, e) from Γ ⊢ t P by e and a cylinder c : t ⇝ t′ all of whose cells are `inv`. (S-proj) then needs clause cells at t′. They cannot be new unrelated heads: the gluing has no value for those when P is proof-relevant (`reviews/kernel-soundness-39-6-and-trunc-filler-check-2026-12-22.md` §2). This section builds them as terms.
+
+An *inv cylinder* is one all of whose cells are `inv`, bare or by evidence. Terms act on cylinders (spec §5.4.3), the action on an `inv` cylinder is `inv` by (INV-fac), (OP-inv) and (COH-inv), and faces go to faces literally.
+
+**Lemma F (lid with filler).** Let m ≥ 1, and let an inv cylinder over ∂Dᵐ go from (A⁻, A⁺) to (B⁻, B⁺). For every m-cell F : A⁻ → A⁺ there are an m-cell F′ : B⁻ → B⁺ and an `inv` (m+1)-cell that together extend the cylinder to one over Dᵐ, with ends F and F′. Conversely F can be built from F′.
+
+*Proof.* Induction on m. We use the lid lemma of `grpd-datum.md` §4.1, which gives a lid without a filler in every dimension, and one addition to it: *if F is `inv`, its lid is `inv`*, because the lid is built from F by whiskering and composing with `inv` cells.
+
+*Inverse data.* Let u := e_a be the component at the first 0-dimensional face, u⁻ := u⁻ʳ and ρ : u ; u⁻ ⇛ 1. The usual correction of the other cancellation gives λ′ : u⁻ ; u ⇛ 1 with an `inv` triangle cell τ : u ; λ′ ≅ ρ ; u. It is a finite pasting of destructors and interchangers.
+
+*m = 1.* F′ := u⁻ ; F ; e_b, and the filler F ; e_b ⇛ u ; F′ is ρ⁻ whiskered, with associators and a unitor.
+
+*m > 1.* Put k := m − 1, and write L := u ; – and M := u⁻ ; –, acting on the cells of the homs.
+1. The rest of the cylinder is one over ∂Dᵏ in the hom from the source of A to the target of B, from A^± ; e_b to L B^±. By induction it extends over F ; e_b, with other end G : L B⁻ → L B⁺ and an `inv` filler.
+2. λ′ gives an inv cylinder over ∂Dᵏ from M L B^± to B^±. By induction it extends over M G, with other end F′ : B⁻ → B⁺. Call the extended cylinder Φ.
+3. *Claim: there is an `inv` cell ψ : G ≅ L F′ between these parallel cells.* Two cylinders start at L M G. One is L Φ, which ends at L F′ and lies over L λ′_B. The other is the action of ρ on G, which ends at G and lies over ρ_{L B}. Composing the inverse of the second with the first gives an inv cylinder Ψ from G to L F′. Its boundary cylinder is ρ_{L B}⁻ followed by L λ′_B, and τ joins this to the identity cylinder, at every face of B at once, by the Gray cells of τ with the faces. So the source and target of Ψ's principal cell are joined to G and L F′ by an inv cylinder over ∂Dᵐ, whose cells are the Gray cells of τ and unit coherences. The principal cell of Ψ is an `inv` m-cell of that hom, and its lid along this cylinder is ψ. The lid lemma is used here only for existence, so there is no induction on a higher dimension.
+4. The filler of the original cylinder is the filler of step 1 composed with ψ.
+
+The converse is the mirror image, with the inverses of the cylinder's cells and the other triangle. ∎
+
+**Definition.** Let P have ∃-clauses c₁ : A₁, …, c_r : A_r. Put C₀ := c. Suppose C_{i−1} is an inv cylinder from (t, π₁(t; e), …, π_{i−1}(t; e)) to (t′, c′₁, …, c′_{i−1}). The two endpoints of the clause type A_i act on it, with the same faces, and give an inv cylinder over the boundary of A_i. Lemma F at F := πᵢ(t; e) gives c′ᵢ and an `inv` filler, and the filler extends C_{i−1} to C_i. Then
+```
+πᵢ(t′; conj(c; e_c, e))  :=  c′ᵢ
+its mark Qᵢ, if the clause is marked:  conj(C_i restricted to cᵢ; –, e.i)
+```
+where e.i is the evidence for the mark of πᵢ(t; e). A ∀-clause (Π, s, Q) at parameters π′ over t′ is met by transporting π′ back to parameters π over t (the converse half of Lemma F, one entry at a time), taking the Q-evidence of s[t, π], and applying conj along the cylinder that s makes of (t, π) ⇝ (t′, π′).
+
+**What follows.**
+- (S-conj) still adds no primitive term: the projections are built from (DES) heads and coherences.
+- Theorem 9.5's extra case for (S-conj) transports a tower along the path given by c. The definition computes that transport level by level.
+- *In the gluing.* The displayed values of c′ᵢ exist, because they are interpretations of terms in displayed cells and destructors at cells that are already equivalences. An Inv-marked clause cell is an equivalence, since it is a conjugate of one. So §39.6 of `kernel-soundness.md` covers projections at conj evidence too.
+- For Inv, the result differs from the (DES) heads at t′, and the two are joined by `inv` cells, since Inv is a property.
+
+**Relies on:** the action of terms on `inv` cylinders in every dimension (spec §5.4.3), as (S-conj) itself does. **Not encoded** in Agda.

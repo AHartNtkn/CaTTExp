@@ -10,7 +10,9 @@
 --   * Old rules. FULL at a source W gives P : Map(W, Full) → Map(W, L)
 --     (precomposition with ι), ⟨–⟩ : Map(W, L) → Map(W, Full) with its
 --     action on cells (the old (higher): cells lift between maps ⟨h⟩),
---     ε : P⟨h⟩ ≅ h natural, and η : ⟨P f⟩ ≅ f natural, chosen
+--     ε : P⟨h⟩ ≅ h natural (this module's reading of the comparison
+--     in the old (higher) clause; spec §6.8 does not state it as a
+--     separate clause), and η : ⟨P f⟩ ≅ f natural, chosen
 --     separately (spec §6.8 FULL-η, `Binder/Full` kEta). Inverses and
 --     inverse laws hold automatically in a groupoid. `OldFull`.
 --   * The defect. On B(ℤ/2), with P and ⟨–⟩ the identity and ε trivial,
@@ -187,10 +189,17 @@ twist-no-triangle tri with tri tt
 untwisted-triangle : Triangle (twisted false)
 untwisted-triangle _ = refl
 
--- the response's loop δ = (ε_z⁻¹ ; E⁻¹) ; (H ; ε_z), E = ε_m, H = η_f ▹ ι
+-- the response's loop δ = (ε_z⁻¹ ; E⁻¹) ; (H ; ε_z) on a point z of L,
+-- with f = ⟨z⟩, m = f ; ι, E = ε_m and H = η_f ▹ ι (boundaries checked)
+loopG : ∀ {X Y} {B : Base X Y} → OldFull B → ∀ z → Grpd.Hom Y z z
+loopG {X} {Y} {B} O z = (inv (e z) ⨾ inv (e m)) ⨾ (P₁ (d f) ⨾ e z)
+  where
+  open Base B ; open OldFull O ; open Grpd Y using (inv; _⨾_)
+  f = J₀ z
+  m = P₀ f
+
 loop : OldFull base → Bool
-loop O = xor (xor (inv (e tt)) (inv (e (P₀ tt)))) (xor (P₁ (d tt)) (e tt))
-  where open Base base ; open OldFull O ; open Grpd BZ2 using (inv)
+loop O = loopG O tt
 
 loop-value : ∀ t → loop (twisted t) ≡ t
 loop-value false = refl

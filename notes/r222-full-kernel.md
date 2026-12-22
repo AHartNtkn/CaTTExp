@@ -407,7 +407,12 @@ So a yes to Q1 extends to sorts over bases, given BREP's coherent action at chan
 - (c) That ⊗ and the residuals are BREP instances, so that their actions are BREP's.
 - (d) The surface ≈ for multimaps. I would keep ≈ as it is, with slot actions as heads, so no new generator is needed.
 
-(a)–(c) are asked of the chapter 8 thread.
+(a)–(c) were asked of the chapter 8 thread. Its answers (2026-12-22):
+- (c) is **settled**. U ⊗ V := μ(X, m : (U, V ▸ X)) and I are initial models, and the residuals are BREP with an empty bound part and a list apex (spec §8.0). Their actions are BREP's.
+- (a) is **open**. The actions need Λ only at `inv` cylinders. The lax Λ on cells, which exists for A\C only, is not needed. Λ's naturality at `inv` cells in each apex slot is not stated anywhere. Chapter 8's owner expects it to follow from BREP's (higher) clause read with (SLOT-coh)'s `inv`-cell action, but has not checked this (ledger S40(e4), S52(b)).
+- (b) is **open**. (MIX-intro) takes an explicit witness, so its premise is evidence-shaped, but nothing written down says that §3.7 covers it. Owner: "Get the groupoid core by comprehension".
+
+So multimaps extend once (a) and (b) are written.
 
 **Working order while round 5 is out.**
 1. ~~Sorts over bases~~ (argued above).

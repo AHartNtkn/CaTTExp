@@ -109,7 +109,7 @@ I looked at these users:
 - **Prop. B.1** (INIT from BREP): step 3 uses η at π_{η_L} and at 1; the model-morphism cells of step 5 use η's compatibility with Λ's naturality. Both translate.
 - **`brep-uni-y.md`**: uses η on 2-cells, its law and `tri`. All translate, and `tri` stops being an extra rule.
 - **`grpd-datum.md`** §7.1, (v) and Lemma D: (v) already uses the horn form with prescribed boundary; the rest uses η up to an `inv` cell.
-- **`r222-full-kernel.md`** §4 steps 4–5, **`brep-bound-context`**, **`uniform-l-ord-closure.md`**, **`universe-classifiers-higher.md`**: η up to an `inv` cell only.
+- **`r222-full-kernel.md`** §4 steps 4–5, **`brep-bound-context`**, **`archive/uniform-l-ord-closure.md`**, **`universe-classifiers-higher.md`**: η up to an `inv` cell only.
 - **`groupoid-core.md`** Prop. H: ē := η_g⟨e⟩η_f⁻¹ has ι·ē ≅ e only with the triangles. As written, with the primitive η, that step has the gap. With the derived η it is right, and (SUB-cons) being a rule of its own, nothing depended on it.
 - **Semantics** (`full-any-mark.md`, `marks-soundness.md`, `groupoid-core.md`): η is interpreted as an identity, and so are the lifts of identities.
 - **The surface**: a user's `etaf` or `eta` elaborates to the derived term.

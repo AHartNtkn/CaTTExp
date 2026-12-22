@@ -180,7 +180,7 @@ The object duality (–)^K and the ambient duality D_J act differently on the bi
   The mirror maps the row table of §8.3 to itself, the vertex types H and B to their mirrors, and the restriction r to its mirror. Directed cuts go to directed cuts. Boundary comparisons go to boundary comparisons after inverting the reversed ones.
 - **What breaks the symmetry is L.** A shape restriction along ⟦σ⟧ mirrors to the restriction along ⟦D_K σ⟧. That is a kernel restriction for every σ iff D_K is a symmetry of the core.
   - op is a core symmetry of L (chapter 2, §2.7), so the op mirror is a symmetry of L + biclosed rules.
-  - (Under the studied uniform core only K = ∅ would be a symmetry; `notes/uniform-l-alternative.md`.)
+  - (Under the studied uniform core only K = ∅ would be a symmetry; `notes/archive/uniform-l-alternative.md`.)
 - **Other K** turn ⊗ into the twisted tensor ⊗_ε, which is not a formula. They have no action on the biclosed rules.
 
 **Example.** Over L, the right curry of a lax transformation α : (B, ⟦D¹⟧ ▸ C) mirrors to the left curry of an oplax transformation of opposites, with the same derivation.

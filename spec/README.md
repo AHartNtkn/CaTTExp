@@ -12,7 +12,7 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 |---|---|---|---|
 | 0 | [`00-principles.md`](00-principles.md) | No universes; universal properties witnessed by cells; lax by default; the kernel/surface split | both |
 | 1 | [`01-core-syntax.md`](01-core-syntax.md) | Pasting shapes, contexts, types, terms, substitution, the coherence rule, BREP's binder syntax, the table of operation symbols | kernel |
-| 2 | [`02-lax-core.md`](02-lax-core.md) | The lax core L (two-tier: directed interchange across objects, decided in the free Gray-enriched category 𝔉); uniform L is a studied alternative, `notes/uniform-l-alternative.md` | kernel |
+| 2 | [`02-lax-core.md`](02-lax-core.md) | The lax core L (two-tier: directed interchange across objects, decided in the free Gray-enriched category 𝔉); uniform L is a studied alternative, `notes/archive/uniform-l-alternative.md` | kernel |
 | 3 | [`03-invertibility-markings.md`](03-invertibility-markings.md) | One mark judgment for `inv`, `ps`, `grpd_k`, `linv_p`, `trunc n`; DES; pseudo = L + marks (Theorems 3.5.1, 3.5.2); marks as schemes | kernel |
 | 4 | [`04-context-checking.md`](04-context-checking.md) | Pasting contexts for `coh`; arbitrary bases read weakly. §4.4 (the `⊢hpol` fast path) is a checker optimisation, not a rule | kernel (§4.4: trusted checker optimisation) |
 | 5 | [`05-derived-constructions.md`](05-derived-constructions.md) | Gray tensor of contexts, cylinders, naturality, cones, as algorithms | derived |

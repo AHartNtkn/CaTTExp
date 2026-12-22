@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- A setoid sesquicategory with a strict interchange law is a strict
--- 2-category (open-issues E15; `notes/gray-enrichment-agda.md`, H2).
+-- 2-category (open-issues E15; `notes/archive/gray-enrichment-agda.md`, H2).
 --
 -- `Sesq2≈` is single-set, like `CatT≈ 2` (CaTTExp.Strict.TruncCat):
 -- cells of every dimension in one setoid, with faces src n, tgt n

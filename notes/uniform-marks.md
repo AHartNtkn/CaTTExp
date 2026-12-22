@@ -2,7 +2,7 @@
 
 > **Current state (2026-12-16):** marks are decided by one judgment U1 with (COH-cert), cell marks are schemes, and the split marks became one `split` mark. Current statement: `spec/03-invertibility-markings.md`; decisions in `design-decisions.md` §6, §9, §12. The text below is the research record and may describe superseded designs.
 
-*2026-11-21, thread MKL. Ledger items S4, E7, S8. Builds on `invertibility-markings.md` §1–3 (two-tier marks), `spec/02-lax-core.md` §2.2–2.3 (the side condition read through the Gray projection π), `design-decisions.md` §1.7 (V and the switches), and the verified r8 answer on the forced base B (`conjectures/answered/lax-interchange-every-dimension-r8-2026-11-20.md`, Response 1). Agda: `src/CaTTExp/Uniform/InnerInv.agda`, `src/CaTTExp/Uniform/Marks.agda`.*
+*2026-11-21, thread MKL. Ledger items S4, E7, S8. Builds on `invertibility-markings.md` §1–3 (two-tier marks), `spec/02-lax-core.md` §2.2–2.3 (the side condition read through the Gray projection π), `design-decisions.md` §1.7 (V and the switches), and the verified r8 answer on the forced base B (`archive/conjectures/answered/lax-interchange-every-dimension-r8-2026-11-20.md`, Response 1). Agda: `src/CaTTExp/Uniform/InnerInv.agda`, `src/CaTTExp/Uniform/Marks.agda`.*
 
 *Markers: **[proved]** proved here; **[Agda]** machine-checked; **[cited]** a verified answer, not re-proved; **[finding]**; **[conj]**; **[hyp]** a hypothesis on models, stated so that it can be checked or refuted.*
 
@@ -34,7 +34,7 @@
 - **(F3) The Gray projection is generator-preserving.** π : F → 𝔉(Γ) sends each letter to a whiskered Gray generator (the letter is **outer**) or to an identity (the letter is **inner**). [cited: spec §2.3 *Semantics*; r8 Response 1, "generator-preserving maps".] Consequence used below: if π(p) is an identity for a path p, every letter of p is inner, because in 𝔉(Γ) a nonempty composite of whiskered generators is not an identity (positive Steiner chains, strong loop-freeness).
 - **(F4) Unit laws.** An interchanger with an identity input is an identity: ι(1, G) = 1, ι(F, 1) = 1, at every cut. [cited: B's "fixed face and unit declarations"; spec §2.3 requirement 5 with degenerate substitutions.]
 - **(F5) Outer unary subdivisions.** At cut 0, a cylinder of a composite moving globe against an edge is the paste of the cylinders, and likewise for a composite edge (stationary subdivision). [cited: B contains "the outer unary subdivisions in both variables", r8 Response 1, proved forced in every admissible theory.]
-- **(F6) The switches.** The inner composite-crossing law is the left split of the inner interchanger ι, R the right split; each is an unguarded law of V + S exactly when it is in S. [cited: `joining-completion.md` §8; spec §2.3.] In V itself the binary splits at inner cuts are absent, and the outer binary subdivisions of round 5 are present only in guarded form.
+- **(F6) The switches.** The inner composite-crossing law is the left split of the inner interchanger ι, R the right split; each is an unguarded law of V + S exactly when it is in S. [cited: `archive/joining-completion.md` §8; spec §2.3.] In V itself the binary splits at inner cuts are absent, and the outer binary subdivisions of round 5 are present only in guarded form.
 - **(F7) No non-identity invertible cells on pasting diagrams.** Every non-identity cell of F has positive conserved weight, so a cell with a two-sided inverse is an identity. [proved from (K50)'s positive gradings: weights add under composition, so p ∗ q = 1 forces weight(p) = 0.]
 - **(F8) The designated lift.** A coherence head (Γ, t →_A u) has a designated lift c with π(c) of full support: π(c) = τ_Γ (**Gray operation case**) or π(c) = an identity on a full-support cell (**Gray coherence case**); in the latter, either ⟦t⟧ = ⟦u⟧ in F (**coherence case**, c an identity) or not (**inner coherence**). [spec §2.2.] *(2026-11-24: the designated lift is replaced by the forced lift, the common value of all simple witnesses, and heads without one are rejected; `design-decisions.md` §5. Every rule below holds for any lift, so it holds for the forced one.)*
 
@@ -268,7 +268,7 @@ Lemma 4.1 then concludes. ∎
   - For two-tier L, the (H3) reduction "plus E5's relative coherence" now has its lemma proved (§8.1). What remains is realizing the strict cell v by an L⁺ term; see E5.
   - The "no marks" entries are unchanged.
 
-**Resolved (2026-11-21, S16(b)).** The failure above is a failure of the *invertible* reading of `ord`. With `ord` read as "inner letters trivial" and the rule (COH-ord), which computes the side condition of an all-`ord` head in 𝔉, `ord` everywhere gives exactly two-tier L (`ord-recovers-two-tier.md`).
+**Resolved (2026-11-21, S16(b)).** The failure above is a failure of the *invertible* reading of `ord`. With `ord` read as "inner letters trivial" and the rule (COH-ord), which computes the side condition of an all-`ord` head in 𝔉, `ord` everywhere gives exactly two-tier L (`archive/ord-recovers-two-tier.md`).
 
 ### 8.4 Corrections to the sections above
 
@@ -292,13 +292,13 @@ This settles the rules for unmarked terms in the term model of a pasting diagram
 - take 5-labels in (ℕ, +) instead of ℤ;
 - label W(A, B) by 1 and every other disk pair by 0, including (A⁻¹, B) and (1, B).
 
-Then A is invertible and W(A, B) has no inverse. What is unchecked is whether this table still satisfies V + S. Round 1's check used two facts that change here: the short homs were chains, and advance counts were positive. That check, together with the general line (which operand configurations and which outer letters propagate invertibility in every algebra, absorbing E14(c)), is posed in `conjectures/outbox/invertibility-in-directed-interchange-r2.md`.
+Then A is invertible and W(A, B) has no inverse. What is unchecked is whether this table still satisfies V + S. Round 1's check used two facts that change here: the short homs were chains, and advance counts were positive. That check, together with the general line (which operand configurations and which outer letters propagate invertibility in every algebra, absorbing E14(c)), is posed in `archive/conjectures/answered/invertibility-in-directed-interchange-r2-2026-11-25.md`.
 
 **Consequence if the conjecture holds.** Two rules are then sound only in restricted settings or in strict-enough models (strict Gray-enriched categories, strict ω-categories): (INV-fac)/(PS-fac) for two or more positive factors, and the ps\* branch. The uniform rule set would keep them only for operand-pure letters of kinds (i)–(iii), with the premise read on the letter itself, i.e. a premise `G(x)[γ] inv` that is declared rather than derived.
 
 ### 8.6 E14(b), (c) answered in every algebra (2026-11-25)
 
-`conjectures/answered/invertibility-in-directed-interchange-r2-2026-11-25.md`, Response 1, verified there. The conjecture of §8.5 holds, and the exact dividing line is known for principal disk trees.
+`archive/conjectures/answered/invertibility-in-directed-interchange-r2-2026-11-25.md`, Response 1, verified there. The conjecture of §8.5 holds, and the exact dividing line is known for principal disk trees.
 
 **The factor rule [proved by the researcher, checked].** Let a Gray cell be lifted by a planar binary bracketing of its consecutive factors (pure action at vertex factors, principal disk at two positive factors), with each node labelled by the sum of the hom-dimensions below it. Invertibility of factor i propagates to the cell in **every** algebra of V + S, in all four settings, iff
 
@@ -332,7 +332,7 @@ Spec §3.6 now states the repaired rule set.
 - **(PS-fac_V)** keeps (PS-fac) only for exactly two factors, both positive, with the later one ps\*. This is the definition of ps\* (spec §3.4), so it is sound by definition. (PS-fac) with three or more factors is removed. *Update 2026-12-14 (ledger S47):* the premise is now top-only ps. The rule's conclusion G(x₁[γ], x₂[γ]) inv is the definition of ps (§2.2) at y = x₁[γ], so the boundary part of ps\* was never used (`invertibility-markings.md` Proposition 2.4(3); Agda `psBin` reads `jps`, `new-accepts-ps-bin`). The (2, 2, 2) refutation applies a fortiori, since ps is weaker than ps\*.
 - **(OP-ps_S′)** now has the premises of (OP-inv_S′). It concludes ps for hd ≥ 1, so it is (OP-inv_S′) followed by (INV⇒PS). The ps\* branch is removed.
 - The letter kinds (i)–(iii) and operand purity stay as in §8.2. §8.6 shows that they cannot be widened by a decidable test: K, J, W on composites and shifted joins fail, the join never propagates from B, and propagation on composite operands is undecidable.
-- Heads accepted by (COH-ord) keep the two-tier rules, including two-tier (INV-fac) and (PS-fac). Their models factor through 𝔉 (`ord-recovers-two-tier.md` Theorem 2.3), where Lemma 2.1 holds.
+- Heads accepted by (COH-ord) keep the two-tier rules, including two-tier (INV-fac) and (PS-fac). Their models factor through 𝔉 (`archive/ord-recovers-two-tier.md` Theorem 2.3), where Lemma 2.1 holds.
 
 **Agda** (`Uniform/MarksRepaired.agda`).
 - `BTree` is a bracketing tree with leaves (dᵢ, component).
@@ -375,7 +375,7 @@ Read the partial case as the operation case, with TopGray(Γ) replaced by the Gr
 - **(OP-inv_S′), partial.** The proof of Theorem 8.1 never uses π(c) = τ_Γ.
   - Each top letter of c has an invertible image, by cases (i)–(iii) and (b), each of which is a statement about the letter itself.
   - Lemma 4.1 concludes, for any path of top letters.
-- **(PART-ord).** Every object a₁, …, aₙ is sent to an `ord` object, so the model kills every inner letter of the head's hom. By the argument of `ord-recovers-two-tier.md` Theorem 2.2, the map F_{V+S}(Γ) → 𝒦 then factors through 𝔉(Γ), so σ(c) = σ̄(π(c)).
+- **(PART-ord).** Every object a₁, …, aₙ is sent to an `ord` object, so the model kills every inner letter of the head's hom. By the argument of `archive/ord-recovers-two-tier.md` Theorem 2.2, the map F_{V+S}(Γ) → 𝒦 then factors through 𝔉(Γ), so σ(c) = σ̄(π(c)).
   - π(c) is a ∗-path of whiskered Gray generators g.
   - Each σ̄(g) is the model's g[γ], which is invertible by the two-tier factor rules. This is sound for such models by Theorem 2.3 there.
   - A composite of invertible cells is invertible.

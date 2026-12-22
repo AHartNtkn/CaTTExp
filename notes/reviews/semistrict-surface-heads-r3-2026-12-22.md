@@ -1,6 +1,6 @@
 # Independent check of the heads-r3 response
 
-*2026-12-22, thread "Verify coherence for homwise Steiner diagrams", ledger S66(c). Object: `conjectures/outbox/semistrict-surface-heads-r3-analysis.md`, since filed as `conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md` and its script, against the prompt `semistrict-surface-heads-r3.md` on main. Argument level. The script was re-run and exits 0. I wrote no script and no Agda.*
+*2026-12-22, thread "Verify coherence for homwise Steiner diagrams", ledger S66(c). Object: `conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md`, since filed as `conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md` and its script, against the prompt `semistrict-surface-heads-r3.md` on main. Argument level. The script was re-run and exits 0. I wrote no script and no Agda.*
 
 **Verdict.**
 - **The counterexample is correct for Q1 as worded.** It depends on a gap in the prompt: the prompt never says what the result type of a binder may be. For binders whose result type is a fixed type expression in the parameters and the body, Q1 stays open.

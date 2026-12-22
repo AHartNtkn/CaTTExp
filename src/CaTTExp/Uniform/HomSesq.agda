@@ -2,7 +2,7 @@
 -- The cells of dimension 1–3 of a free algebra with the sesquicategory
 -- structure in which ι has equal faces (e.g. Gray3.P4) form a strict
 -- 2-category along 1-cells: the disjoint union of its homs (open-issues
--- E15; `notes/gray-enrichment-agda.md`, H2b).
+-- E15; `notes/archive/gray-enrichment-agda.md`, H2b).
 --
 -- `Laws P hs GS`: the following sesquicategory equations of SigP: in
 -- degree 3 with k = 2, units, associativity, whiskering by 2-cells

@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- Setoid strict ω-categories (ledger E16, increment 1;
--- notes/gray-tensor-agda.md).
+-- notes/archive/gray-tensor-agda.md).
 --
 -- The same single-set definition as CaTTExp.Strict.Omega (Street 1987
 -- §1; Steiner 2004 Def. 2.1), with the cells a plain type C carrying an

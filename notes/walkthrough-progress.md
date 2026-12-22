@@ -58,7 +58,7 @@ Spec version at start: main @ 2d75c32 (2026-11-21).
 - [ ] 3.3 Rules
 - [ ] 3.4 Recursive pseudo
 - [ ] 3.5 Pseudo = L + marks
-- [x] 3.6 (Removed 2026-12-16 with the switch to two-tier L; archived in `notes/uniform-l-alternative.md`)
+- [x] 3.6 (Removed 2026-12-16 with the switch to two-tier L; archived in `notes/archive/uniform-l-alternative.md`)
 - [ ] 3.7 The form of the marks, and saturation (added 2026-11-22, S17)
 - [x] Q3.1 (surface question): Where marks are written. **Settled by evidence (2026-12-16):** M1. `notes/surface-decisions.md`.
 - [x] Q3.2 (surface question): Whether `ps` and `ps*` are both visible. **Settled by evidence (2026-12-16):** B, no `pseudo` abbreviation. `notes/surface-decisions.md`.

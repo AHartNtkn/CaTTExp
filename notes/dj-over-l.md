@@ -174,7 +174,7 @@ CF-L⁻ is CF-L without the clause "ε restricts to ε^♮" (spec §9.2), with �
 6. **A retract.** With z₂ := ε̄χ, the lax squares S := (1, 1, Σ_ε) : z₂ → z and S′ := (1, 1, s) : z → z₂ satisfy S S′ = 1 and S′ S = (1, 1, δ). Terminality of ε_z and ε_{z₂} among squares over 1_y gives unique m : S ε_{z₂} → ε_z and n : S′ ε_z → ε_{z₂}, with m n = 1 by terminality of ε_z, and δ = Σ₂ ∘ nχ, where ε_{z₂} = (1, ε̄₂, Σ₂). So δ = 1 iff n is an isomorphism onto ε_{z₂}, i.e. iff CF-L holds at z₂. This is the case w = ε̄χ of item 5.
 7. **Monoid search (negative so far).** Small one-fibre candidates, where E(x, T) = {χ}, the endo-cells of χ form a monoid M and those of 1_T a monoid N, reduce CF-L⁻-without-CF-L at χ to a non-invertible σ ∈ M for which n ↦ σ·(nχ) is a bijection N → M and nχ = 1 only for n = 1. In a finite monoid, left multiplication by σ is bijective only if σ is invertible. For the bicyclic monoid ⟨σ, a | σa = 1⟩, the image of N would have to contain a and avoid aσ, and no submonoid does both. Larger shapes (several objects in the fibre) are not yet searched.
 
-**Answered 2026-12-22 (§11): CF-L⁻ ⇒ CF-L in strict 2-Cat_lax.** Item 3's claim that the marked clause gives (FF) only on invertible cells was wrong: ℓ^♮ acts on all 2-cells of the marked comma, which lifts every m (§11.1). Earlier status: open. CF-L (with the clause) is the definition in use. The question is Question 1 of `conjectures/outbox/fibrations-with-lax-interchange.md`.
+**Answered 2026-12-22 (§11): CF-L⁻ ⇒ CF-L in strict 2-Cat_lax.** Item 3's claim that the marked clause gives (FF) only on invertible cells was wrong: ℓ^♮ acts on all 2-cells of the marked comma, which lifts every m (§11.1). Earlier status: open. CF-L (with the clause) is the definition in use. The question is Question 1 of `conjectures/answered/fibrations-with-lax-interchange-2026-12-22.md`.
 
 **What is not derived.** Riehl–Verity's statement that Fun^cc_C(a ↓ C, E) → E_a is an equivalence on the full lax hom is false (§4.1); the right statement is DJ-uni_L's, with pseudo squares. Whether the lax hom has the pseudo extension as a terminal object in general (as in §4.1) is not claimed.
 
@@ -303,7 +303,7 @@ So DESC_{k+1} over all maps of fibrations, at μ = all, is a consequence of DESC
 
 ## 10. Restated over two-tier L (2026-12-16)
 
-The kernel is now two-tier L (spec chapter 2; uniform L is archived in `notes/uniform-l-alternative.md`). Uniform and two-tier L differ only in interchange of the cells *inside* an object, which two-tier L makes an equation (for every object, as uniform L did for `ord` objects). This note never uses that kind of interchange:
+The kernel is now two-tier L (spec chapter 2; uniform L is archived in `notes/archive/uniform-l-alternative.md`). Uniform and two-tier L differ only in interchange of the cells *inside* an object, which two-tier L makes an equation (for every object, as uniform L did for `ord` objects). This note never uses that kind of interchange:
 - the model 𝒢 of §1 (strict 2-categories, lax transformations, lax Gray tensor) is the strict 2-truncated shape of the two-tier ambient as well: composition inside each object is strict, and the only directed interchange is that of cells between maps;
 - CF-L (§2.3), DJ_L (§3–§5), Theorem 5.1 and the downstream derivations (§6) concern cells between maps and the marked/lax limits of chapter 6, which are the same in both cores;
 - nothing here mentions `ord`, `iord` or a non-`ord` object.
@@ -669,7 +669,7 @@ With (c), DESC-mix's pullback-cylinder form follows from (a′). The one remaini
 
 ### 16.4 Outbox (2026-12-22)
 
-The two remaining lemmas stalled in house. The cosieve-pushout hom lemma seems to need gluing over ⟦D¹⟧ for arbitrary maps, which no current rule gives. Under standards 11–12 the whole question went out as one general prompt: `conjectures/outbox/oriented-descent-without-straightening.md`. It asks whether all-map oriented descent is derivable from DESC, DJ and C1′ without straightening, or whether some model shows it is not. Its sub-steps are the cosieve-pushout lemma and C2. If an extra axiom is needed, a candidate is "every functor to ⟦D¹⟧ is exponentiable" (Ayala–Francis prove this for (∞,1)). The in-house attempt continues (owner: this thread).
+The two remaining lemmas stalled in house. The cosieve-pushout hom lemma seems to need gluing over ⟦D¹⟧ for arbitrary maps, which no current rule gives. Under standards 11–12 the whole question went out as one general prompt: `conjectures/answered/oriented-descent-without-straightening-2026-12-22/prompt.md`. It asks whether all-map oriented descent is derivable from DESC, DJ and C1′ without straightening, or whether some model shows it is not. Its sub-steps are the cosieve-pushout lemma and C2. If an extra axiom is needed, a candidate is "every functor to ⟦D¹⟧ is exponentiable" (Ayala–Francis prove this for (∞,1)). The in-house attempt continues (owner: this thread).
 
 ### 16.5 C2 in house: reduction to globes (2026-12-22, while the prompt is out)
 

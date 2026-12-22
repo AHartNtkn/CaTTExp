@@ -1,6 +1,6 @@
 # R222 beyond pure two-tier L: congruence under heads (ledger S66(c))
 
-*Thread "Extend R222 conservativity to the full kernel", 2026-12-16. Starting point: `reviews/r222-two-tier-2026-12-16.md` §3.3 (Lemma 3.3, opaque heads). Agda: `CaTTExp.Surface.HeadCongruence` (Agda 2.7.0.1, `--safe`, no postulates; independent honesty review in §5). Outbox prompt: `conjectures/outbox/semistrict-surface-heads.md`.*
+*Thread "Extend R222 conservativity to the full kernel", 2026-12-16. Starting point: `reviews/r222-two-tier-2026-12-16.md` §3.3 (Lemma 3.3, opaque heads). Agda: `CaTTExp.Surface.HeadCongruence` (Agda 2.7.0.1, `--safe`, no postulates; independent honesty review in §5). Outbox prompt: `conjectures/answered/semistrict-surface-heads-2026-12-22.md`.*
 
 ## 0. Summary
 
@@ -185,7 +185,7 @@ Both readings rest on the model structure on marked algebras used in `reviews/br
 
 **Conjecture 4.1 (sufficiency).** Let T be CaTT_G (variable form, with `inv` marks and DES) extended by heads, each of which has an invertible cylinder action: a term h̃ over Cyl(Γ_h) whose type is the cylinder from h[ι⁰] to h[ι¹], marked `inv`, and which is the identity cylinder up to invertible cells on degenerate cylinders. Then ≈_{A,U} (raw-parallel), closed under all formers, is conservative over T in every finite context and degree, given R222 for the head-free part.
 
-By Theorem 2.1 some hypothesis on heads is needed, and by Proposition 3.1 the level-wise version at ≈-related arguments is necessary. So Conjecture 4.1 is the natural sufficiency statement. It would give S66(c) once each former's cylinder action is constructed at all levels (§3.2 does level 1). The prompt `conjectures/outbox/semistrict-surface-heads.md` asks for Conjecture 4.1 in this generality, or for a counterexample with cylinder-functorial heads. Its fallback is the same statement with the identity condition strengthened to a full coherent functor structure on cylinders.
+By Theorem 2.1 some hypothesis on heads is needed, and by Proposition 3.1 the level-wise version at ≈-related arguments is necessary. So Conjecture 4.1 is the natural sufficiency statement. It would give S66(c) once each former's cylinder action is constructed at all levels (§3.2 does level 1). The prompt `conjectures/answered/semistrict-surface-heads-2026-12-22.md` asks for Conjecture 4.1 in this generality, or for a counterexample with cylinder-functorial heads. Its fallback is the same statement with the identity condition strengthened to a full coherent functor structure on cylinders.
 
 **Conjecture 4.1′ (restated 2026-12-22 after `conjectures/answered/semistrict-surface-heads-2026-12-22.md`).** As 4.1, with three changes. (C2′): h̃ composed with the reflexivity cylinder ρ_{Γ_h} (built from coherences: unitor comparisons f ; 1 → 1 ; f, and so on upwards) is joined to the reflexivity cylinder at h by an invertible cell. The literal all-identity tuple does not type. Binders: an action on changes of the **body**, not only on free parameters. Signature: closed under actions, so that the heads used in actions also have actions, which by the dimension-raising lemma forces unbounded dimensions. The kernel's formers are of this kind: BREP's Λ on transported cones is a body action (§3.2), and its comparisons exist at every level. Owner: thread "Settle what the surface may identify".
 
@@ -421,6 +421,50 @@ So multimaps extend once (a) is written and multimap cylinders are defined (F7).
 3. (PAR) and sorts over bases both need BREP's coherent action at changes of Δ (§3.6's missing (C3)–(C5)).
 4. Multimaps: (a), (b) and multimap cylinders, with the chapter 8 and groupoid-core threads.
 5. ~~`ps`~~ (evidence form accepted everywhere).
+
+### 4.8 BREP's action at a change of the diagram context Θ (2026-12-22) [sketch; checked with fixes H1–H7, `reviews/brep-change-of-theta-check-2026-12-22.md`, all applied]
+
+*Item 6 of the r5/r6 prompts lists this as not established, and the r6 reading names it as the likeliest place for 𝒦 to fail (e). The rules are spec §9.3 as of PR 1731: η, naturality in W and the (cone) cells for Φ ≠ X_i are derived.*
+
+**What a change of Θ is.** BREP's cone target is Φ = (Θ, θ). Congruence of ≈ in context parameters gives ∀Δ.(Θ, θ) ≈ ∀Δ.(Θ′, θ′) when Θ ≈ Θ′ and θ ≈ θ′. Here Θ and Θ′ have the same variables and marks, and their boundary terms are pure and ≈. They are rewritten by instances of A, U and D₀, and by clause (ii), coh ≈ 1 (H3). Since the boundary terms differ, the identity on variables is no substitution between Θ and Θ′.
+
+**Claim.** BREP has a coherent action (C1), (C2′), (C3) at changes of Θ, and (C4), (C5) by §4.3, indexed as follows. A *weak identity* σ : Θ ⇝ Θ′ is a substitution Θ′ ⊢ σ : Θ with, for each variable t of Θ, an `inv` cylinder from t′ (the variable of Θ′) to σ(t), lying over the cylinders already given at the faces of t. Here σ(t) is the *lid* of t′ along that boundary cylinder, and the cylinder at t is the lid's *filler*. Both come from Lemma F (`mark-schemes.md` §9.6, checked). The action is indexed by weak identities and `inv` cells between them, as BREP's action at a change of θ is indexed by `inv` cylinders. *(H1: the first draft put σ(t) := K⁺ ; t′ ; K⁻. That is mistyped from dimension 3 on, because σ(∂u) and ∂u′ differ, so σ(u) and u′ are not parallel. Example: a 3-cell with source (f ; g) ; h, rebracketed.)*
+
+**Construction.**
+1. *Weak identities exist.* Work in order of dimension. At t, the boundary cylinder is given: its components at the faces of t are the fillers already built, and the comparison between σ applied to t's boundary terms and t′'s boundary terms is an `inv` cylinder between ≈-related pure terms. That comparison exists by the head-free case (item 1 of the prompt, R222), not by composing along an arbitrary ≈-derivation, which may pass through raw terms typed in neither context. Clause (ii) steps, coh ≈ 1, are non-parallel and are also met by a lid (H3). Lemma F then gives the lid σ(t) and its filler. **The lids are built with coherence inverses, not with (DES) destructors (H7):** K⁻ˡ is not ≈ 1, but a coherence inverse is, so σ ≈ id holds termwise. A weak identity σ′ : Θ′ ⇝ Θ is built the same way. σ ∘ σ′ and σ′ ∘ σ are joined to the identities by Lemma F's fillers. (DES)'s laws suffice only in dimension ≤ 2 (H2). Composites of weak identities are weak identities, since composites of cylinders with fillers are again such cylinders.
+2. *Restriction along a substitution is literal.* P(x)[Cone(σ)] = P(x[σ]), by induction on x (confirmed by the check). So σ induces a substitution Cone(σ) : Cone(Θ; c) → Cone(Θ′; c) over c, sending p_t to P(σ(t)). The cone π_X ∘ Cone(σ) is a cone over σ[θ′] with shape Θ, so R_σ := Λ_Δ(π_X ∘ Cone(σ)) : ∀Δ.(Θ′, θ′) → ∀Δ.(Θ, σ[θ′]).
+3. *The change of θ that remains is the checked case.* σ[θ′] and θ are substitutions into the same Θ. The induction hypothesis of a conservativity proof must supply an `inv` **cylinder** from θ(t) to θ′(t), not a cell, since the two are not parallel (H5). Composed with σ's fillers, it is an `inv` cylinder between θ and σ[θ′]. Transport along it is §3.5 (Nᴸ_inv), checked for every finite Θ, compound faces included.
+4. *The action.* J_σ := (transport of step 3) ∘ R_σ, from ∀Δ.(Θ′, θ′) to ∀Δ.(Θ, θ). It is `inv` with evidence: J_{σ′} is a two-sided inverse up to Λ on cells applied to the transfors of step 1, whose components are P of `inv` cylinders. That gives (C1). (C2′) is the action at the reflexivity cylinder, not at σ = id (H6). At the reflexivity cylinder the fillers are the reflexivity cylinders of the boundary, and the comparison is Λ on cells of P of them.
+5. *(C3)–(C5).* Composition: Cone(σ₂ ∘ σ₁) = Cone(σ₂) ∘ Cone(σ₁) literally, and the transports compose by §4.2. A cell Ξ : σ ⇒ σ̃ between weak identities is an `inv` cylinder on Θ′ at fixed shape, and it acts by §3.5 again. The higher forms are §4.3's precomposition with φ, run at the shape Θ. *(C4) and (C5) rest on §4.3, which the check did not re-check.*
+
+**What is not shown: the choice of σ.** Two derivations of Θ ≈ Θ′ give two weak identities σ, σ̃. The action is coherent *given* a cell Ξ between them. Such a Ξ exists when the two families of fillers are joined. They are parallel `inv` cylinders built from coherences over Θ′ with the same 𝔉-image. When Θ′ is not a pasting context, that is the general-context contractibility of §4.6, open already for Catt_sua (Rice, thesis §4.5.2, with a scalar α : 1_x → 1_x as the obstruction). Two consequences:
+- (e) as the r6 prompt states it holds for BREP at changes of Θ. The prompt indexes actions by cylinders, and here weak identities with their cells play that role. Coherence across *different* σ for one pair Θ ≈ Θ′ is not part of (e).
+- A conservativity proof that picks one σ per ≈-pair needs the choice to be well defined up to cells. That is condition 3 of §4.5 again, applied to the boundary terms of Θ. So the change of Θ adds **no new obstruction**. It meets the same general-context contractibility that every route has met (§4.6, Decision).
+
+**No counterexample from a free choice here.** The r5 mechanism needs a chosen cell with no relation to a second one (item 9). Every cell in steps 1–5 is a lift with its comparison, a coherence, a Lemma F lid or filler, or (DES). *Cheap test (H7):* a T-type comparing J_{σ₁} with J_{σ₂} reduces, by Λ on cells, to a head-free type over Θ′ that compares the two families of fillers. Since σ₁ ≈ id ≈ σ₂ (step 1), item 1 inhabits it. So joining two σ's is §4.6's open contractibility only as a matter of *proof method*: it yields no T_≈-inhabited type without a T inhabitant. In 𝒦 no rule or result type reads J, since by (c) result types depend on pure terms only through their image.
+
+*Owner:* this thread (SID). An independent check is wanted.
+
+### 4.9 DESC's action at changes of γ and of Γ (2026-12-22) [argued; independently checked 2026-12-22, CORRECT WITH FIXES, applied: `reviews/r222-4-9-desc-change-of-diagram-check-2026-12-22.md`]
+
+*The other gap of item 6: "any action for changes of … γ", and by the same token of the index context Γ. The rules are spec §9.2 as of PRs 1639, 1644 and 1671.*
+
+**Change of γ (fixed Γ, μ).** Take γ ≈ γ′, with an `inv` cylinder C : γ ⇒ γ′ supplied by the induction hypothesis.
+1. *Bases.* S := colim^μ_Γ[γ] is BREP at the cocone target, so C gives an equivalence s_C : S → S′ by §3.5.
+2. *Fibrations.* Base change along s_C⁻ˡ sends Fib(S) to Fib(S′). The total space is a pullback, and ℓ^♮, η, ε^♮, τ_ℓ and the CF-hom data of the pullback are lifts through pullback's universal property, with their comparisons. This base change is derivable for the half-adjoint data at every CF-hom level (Proposition BC of the review). ε^♮ lifts by the derived triangle τ_r. τ_ℓ lifts after correcting the identification of ε^♮'s image in the base.
+3. *Descent data.* The transport e_C of e has the same total spaces, with p′_x := c_x ∘ p_x. Its maps are E′_v := E_v ∘ k_v⁻, where k_v is induced by c_x ⊗ Dᵈ⁻¹, and they lie over γ′(v) by the one cell C_v. Its boundary cells are b′_v := b_v ▹ k_{∂v}⁻, one cell on all of ∂B′_v as spec §9.2 asks (checked at d = 2, 3 and in general, §2 of the review). Marks are kept, because κ′_v is a conjugate of κ_v.
+4. *The action.* glue(e_C) and the base change of glue(e) are two objects of Fib(S′) whose restrictions R_μ are joined to e_C by `inv` cells of Desc^μ (for the second, by the β heads of s_C, one for each generator, and the cells C_v). DESC_{k+1} at k = 0, applied to the composite `inv` θ, gives an `inv` cell v between them. This is legitimate at every μ: θ is `inv`, so it is cocartesian. So the action is a lift with its comparison, and (C1) and (C2′) hold.
+5. *(C3)–(C5).* Two lifts of one θ are joined by the lift one dimension up (r6 (b)). So composites, cells between cylinders and all higher forms come from DESC_{k+1} at higher k, with §4.2 and §4.3 for the base part. These are the same arguments as for gp(e) itself.
+
+**Change of Γ.** Take Γ ≈ Γ′, with the marks equal. As in §4.8, choose a weak identity σ : Γ ⇝ Γ′ (lids and fillers by Lemma F, with coherence inverses). The Gray cylinder Γ ⊗ D¹ and steps 1–5 of Desc^μ commute literally with substitution (step 1). So σ induces a substitution Desc(σ) from Desc^μ(Γ′; γ′) to Desc^μ(Γ; σ[γ′]). Over a lid σ(v), the datum is read from E_{v′} along the filler, whose cells are coherences with data chosen on Q ⊗ D¹ by step 1. The induction hypothesis for γ ≈ γ′ must supply a cylinder, not a cell (as in §4.8, H5). Over d ≥ 2, the single boundary identification of PR 1671 is carried along, because the one-cell clause is closed under composition (§2 of the review). The colimits change by BREP's action at a change of Θ (§4.8), since the cocone context is computed from Γ. What remains is a change of γ, as above. The choice of σ is the same open point as in §4.8.
+
+**Conclusion.** With §4.8, every item that item 6 lists as "not established" reduces to the following:
+- §3.5's transport (checked);
+- lifts with their comparisons, which give the coherence by r6 (b);
+- base change of Fib data (Proposition BC of the review, argument level);
+- and, for well-definedness across choices of weak identity, the general-context contractibility of §4.6.
+
+The last of these is the one obstruction every route has met, and r6 asks it as Q1/Q2. No free choice appears, so the r5 mechanism has nothing to act on. *Owner:* SID.
 
 ## 5. Agda and its review
 

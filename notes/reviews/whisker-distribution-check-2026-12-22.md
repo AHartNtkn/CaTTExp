@@ -74,6 +74,6 @@ These maps compose correctly by A at cut 0 and by D₀. All readouts agree with 
 
 | Item | Owner |
 |---|---|
-| Retire the prompt `semistrict-surface-whisker-distribution.md`, and carry {A, U, D₀} into T₁ | "Settle what the surface may identify" (S65) |
+| Retire the prompt `archive/conjectures/retired/semistrict-surface-whisker-distribution.md`, and carry {A, U, D₀} into T₁ | "Settle what the surface may identify" (S65) |
 | Add §3's convention and §4's model to the write-up in WD §4 | same thread, proposed |
 | Agda (standard 9): the reductions of §3 and their seven overlaps | same thread, as proposed in WD |

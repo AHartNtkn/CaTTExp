@@ -2,18 +2,18 @@
 
 > **Current state (2026-12-16):** chapter 8 has one sort (shapes are chapter 7's free objects, GB-shape retired), gap marks and the row (×-out). Current statement: `spec/08-closed-structure.md`; decisions in `design-decisions.md` §3, §10. The text below is the research record and may describe superseded designs.
 
-*2026-11-18. Ledger items D7–D12 (`open-issues.md`). Builds on `conjectures/planar-pasting-types.md` (PL1, PL-ω), `internal-hom.md` §5–§6, `pseudo-vs-gray.md` R5 and §3. Machine checks: `scripts/pl1_check.py`, `scripts/duality_check.py`, `src/CaTTExp/GrayDuality.agda`.*
+*2026-11-18. Ledger items D7–D12 (`open-issues.md`). Builds on `archive/conjectures/planar-pasting-types.md` (PL1, PL-ω), `internal-hom.md` §5–§6, `pseudo-vs-gray.md` R5 and §3. Machine checks: `scripts/pl1_check.py`, `scripts/duality_check.py`, `src/CaTTExp/GrayDuality.agda`.*
 
 ## Summary
 
 | Item | Result | Status |
 |---|---|---|
-| **D9** PL1 | **Proved.** In the free unit-free biclosed monoidal category, a balanced sequent has at most one morphism (Part A, Theorem A). The proof is a direct sequent-calculus argument: two factorization lemmas plus connectivity. The "faithfulness lemma" the literature route needed is no longer an input; it becomes a corollary (Corollary A3), as does the non-symmetric Kelly–Mac Lane theorem (equal linking ⇒ equal morphism). Steps 2–3 of `planar-pasting-types.md` §2 are written out in full, for the theory with ⊗ (Theorem A4, with the generalization Lemma A5 proved by a sign invariant on unification). | closed |
+| **D9** PL1 | **Proved.** In the free unit-free biclosed monoidal category, a balanced sequent has at most one morphism (Part A, Theorem A). The proof is a direct sequent-calculus argument: two factorization lemmas plus connectivity. The "faithfulness lemma" the literature route needed is no longer an input; it becomes a corollary (Corollary A3), as does the non-symmetric Kelly–Mac Lane theorem (equal linking ⇒ equal morphism). Steps 2–3 of `archive/conjectures/planar-pasting-types.md` §2 are written out in full, for the theory with ⊗ (Theorem A4, with the generalization Lemma A5 proved by a sign invariant on unification). | closed |
 | **D10** Units | **Balanced is not enough** once a unit is present: the triple-dual endomorphism is a second morphism of a balanced, provable sequent (Part B.1). **A contractible class that does work**: sequents that normalize, under the canonical unit isomorphisms and invertible rules, to a unit-free pasting sequent or to ⊢ I (Theorem B). Completeness of the resulting theory UL_I is proved in outline (B.3). **B.4:** Theorem A extends to empty antecedents, which enlarges the contractible class, and fullness reduces to one lemma about closed terms. | contractibility proved; fullness proved (Theorem B6); faithfulness proved (Theorem B8, D10b closed): the term model of UL_I\* is the free biclosed monoidal multicategory with unit |
 | **D8** Dualities under L | **Classified.** A duality D_K on Steiner complexes commutes with ⊗ (canonically) iff K ∈ {∅, all}, and reverses it iff K ∈ {odd, even}. Every other duality turns ⊗ into a *twisted* tensor. For two-tier L: the ambient dualities D_J that are symmetries are exactly J ∈ {∅, {2,3,…}, odd, {1,2,4,6,…}}. Those that swap lax and oplax are J ∈ {{1}, all, even, {3,5,7,…}}. Every other J sends L to a mixed-orientation theory L_ε. The orientation-parameterised kernel is the family L_ε, on which the whole duality group acts transitively, and freely up to the global sign (Part D). Agda: the sign lemma and the classification. | closed (kernel family designed; implementing it is part of E1's checker) |
-| **D12** Mimram's higher criterion | The tool (commit `69bb11a`) has **two** higher criteria, read off the source: a *reversible* one, for (∞,1), which contracts higher hypotheses that have a free endpoint; and a *directed*, globular one (Part C). Re-check of `internal-hom.md` §5.7 against the PDF: four corrections. Soundness of the directed criterion in dimension 2 over graphs follows from Fiore–Saville. **New (C.4, sketch):** the free cartesian closed (∞,1)-category on a set or graph has discrete mapping spaces (normalization by gluing, as in Uemura's ∞-type-theory coherence), hence the reversible criterion is sound. The directed (∞,ω) case is posed as a conjecture (`conjectures/cartesian-closed-higher-coherence.md` Q3). | Rev sound (sketch); Dir beyond dim 2 out to researcher |
+| **D12** Mimram's higher criterion | The tool (commit `69bb11a`) has **two** higher criteria, read off the source: a *reversible* one, for (∞,1), which contracts higher hypotheses that have a free endpoint; and a *directed*, globular one (Part C). Re-check of `internal-hom.md` §5.7 against the PDF: four corrections. Soundness of the directed criterion in dimension 2 over graphs follows from Fiore–Saville. **New (C.4, sketch):** the free cartesian closed (∞,1)-category on a set or graph has discrete mapping spaces (normalization by gluing, as in Uemura's ∞-type-theory coherence), hence the reversible criterion is sound. The directed (∞,ω) case is posed as a conjecture (`archive/conjectures/cartesian-closed-higher-coherence.md` Q3). | Rev sound (sketch); Dir beyond dim 2 out to researcher |
 | **D7** Gray tensor of arbitrary objects | **Partly unblocked.** B ⊗ ⟦Θ⟧ for *arbitrary* B and representable Θ (and ⟦Θ⟧ ⊗ C) can be given by a colimit-free representability rule over the existing lax hom (lhom), sound by Campion's biclosedness. Lax cylinders B ⊗ D¹ of arbitrary objects follow. The universal property is stated precisely, including higher cells (through the pseudo cotensor). A naive rule asserting the bijection on *all* cells is unsound, with an explicit counterexample at B = C = D¹. Both factors arbitrary still needs [C, –]_lax for arbitrary C, which needs either object-indexed limits (F5) or PL-ω. | **done 2026-11-20**: both factors arbitrary via the biclosed rules of F.7.4 (from the verified r3 answer); E.2 is derived from them. Open: Lemma GB-ext check (D7c), Agda (D7d) |
-| **D11** PL-ω | **First test passed by a candidate.** Mimram's directed criterion produces the interchanger in *both* directions, so it fails the test. The candidate "Gray criterion" adds an inversion-set condition on the event order. It produces the lax naturality cell of evaluation and never its inverse (Part F). The ω-version is conjectured to be the higher Bruhat orders, recorded in `planar-pasting-types.md` §4. | candidate passes test; general definition and ω-version open |
+| **D11** PL-ω | **First test passed by a candidate.** Mimram's directed criterion produces the interchanger in *both* directions, so it fails the test. The candidate "Gray criterion" adds an inversion-set condition on the event order. It produces the lax naturality cell of evaluation and never its inverse (Part F). The ω-version is conjectured to be the higher Bruhat orders, recorded in `archive/conjectures/planar-pasting-types.md` §4. | candidate passes test; general definition and ω-version open |
 
 ---
 
@@ -124,14 +124,14 @@ The mirror statement holds for H = A/B with Δ on the right.
 - *Proof.* Rename the atoms of each link apart. Both derivations become derivations of the same balanced S′, and the two morphisms are τ_*(f′) and τ_*(g′) for f′, g′ ∈ F(S′). Theorem A gives f′ = g′.
 - The linking is an invariant of the morphism. Let G be the Brauer category with loop value 1 on atom-labelled signed points: a morphism is a fixed-point-free involution on leaf occurrences pairing equal atoms of opposite polarity, and composition follows paths and deletes closed loops (Kelly–Mac Lane's category of graphs, *Coherence in closed categories*, 1971). G is compact closed, hence biclosed monoidal, so there is a unique structure-preserving functor F → G that fixes atoms. Rule by rule, it sends a cut-free derivation to its axiom linking: R⊗, L⊗ and R\ juxtapose or regroup leaves, and L\(h, k) = k ∘_A ev(h, H) composes with the straight-through linking of ev, so no loop forms. Two cut-free derivations of the same morphism therefore have the same linking. ∎
 
-**Corollary A2 (the PL1 statement of `planar-pasting-types.md` §3).** Balanced provable sequents of the Lambek calculus with product have exactly one proof modulo βη and the commuting conversions for ⊗.
+**Corollary A2 (the PL1 statement of `archive/conjectures/planar-pasting-types.md` §3).** Balanced provable sequents of the Lambek calculus with product have exactly one proof modulo βη and the commuting conversions for ⊗.
 - Those conversions are exactly the equations of the free biclosed monoidal category.
 
 **Corollary A3 (the faithfulness lemma, now a consequence).** The canonical functor from the free unit-free biclosed monoidal category to the free unit-free non-symmetric linearly distributive (or bilinear) category is faithful.
 - *Proof.* That functor preserves axiom linkings, because proof nets record them (Cockett–Seely, TAC 3 (1997), Thm 3.3). Equal images therefore have equal linkings, hence are equal by A1. ∎
 - So the literature route of §7 of the conjecture file is no longer needed. Its missing lemma follows from the direct proof.
 
-**Theorem A4 (UL⊗, steps 2–3 of §2 with ⊗).** Let UL⊗ be UL of `planar-pasting-types.md` §2 with formulas extended by ⊗:
+**Theorem A4 (UL⊗, steps 2–3 of §2 with ⊗).** Let UL⊗ be UL of `archive/conjectures/planar-pasting-types.md` §2 with formulas extended by ⊗:
 - terms are coh_S[τ] for balanced provable S and type substitutions τ, closed under term substitution into ordered contexts;
 - equality is the coh-equality rule closed under substitution, congruence and transitivity.
 
@@ -525,7 +525,7 @@ The PDF is Mimram, *An unbiased simply typed combinatory logic*. The rules in §
    - Pasting ⊊ deterministic (Remark 16).
 3. **Terms carry type *and* term substitutions,** coh_{Θ|Γ⊢A}[τ | σ]. Term substitution is needed: it is what repairs Komori's conjecture in the cartesian case.
    - Equality has reflexivity on variables, (ps=) with equal substitutions, and an explicit transitivity rule. Mimram notes transitivity is not derivable.
-   - The planar UL of Part A needs only type substitution for each single coh, while composition is term substitution. This contrast is correct as stated in `planar-pasting-types.md` §2.
+   - The planar UL of Part A needs only type substitution for each single coh, while composition is term substitution. This contrast is correct as stated in `archive/conjectures/planar-pasting-types.md` §2.
 4. **"Cartesian closed ∞-categories" means (∞,1):** "weak higher categories in which all cells of dimension strictly above 1 are weakly invertible". The higher criterion is described as implemented in the tool and "left for future work".
    - The main theorem is formalized in Agda *postulating* Theorem 15 (pasting ⇒ contractible).
 
@@ -558,7 +558,7 @@ There is **no fullness condition**. With no n-dimensional hypotheses, *every* pa
 
 **Dir in dimension 2, over a graph (no 2-dimensional hypotheses).** Sound for the cartesian closed mode. Fiore–Saville ([MSCS 2021](https://www.cambridge.org/core/journals/mathematical-structures-in-computer-science/article/coherence-for-bicategorical-cartesian-closed-structure/9AF32A2CDBDD01A5FB01D9D6DDCD80F0)) prove that in the free cartesian closed bicategory on a graph there is at most one 2-cell between parallel 1-cells. Every bicategory with cc structure is biequivalent to a 2-category with 2-categorical cc structure. And all inhabitants of a pasting type are βη-equal (Mimram, Thm 15), so the 2-cell exists and is invertible.
 
-**Everything beyond.** This covers Dir with 2-dimensional hypotheses, Dir in dimension ≥ 3, and Rev in all dimensions. Soundness needs a coherence theorem for free cartesian closed (∞,1)- or (∞,ω)-categories (with pseudo exponentials) on computads. For (∞,1), and hence Rev, see C.4 (proof sketch). For (∞,ω), none is known. It is posed, self-contained, in [`conjectures/cartesian-closed-higher-coherence.md`](conjectures/cartesian-closed-higher-coherence.md).
+**Everything beyond.** This covers Dir with 2-dimensional hypotheses, Dir in dimension ≥ 3, and Rev in all dimensions. Soundness needs a coherence theorem for free cartesian closed (∞,1)- or (∞,ω)-categories (with pseudo exponentials) on computads. For (∞,1), and hence Rev, see C.4 (proof sketch). For (∞,ω), none is known. It is posed, self-contained, in [`archive/conjectures/cartesian-closed-higher-coherence.md`](archive/conjectures/cartesian-closed-higher-coherence.md).
 
 **Consequences for the project.**
 - *Under P* (pseudo ambient), Dir with the CCC base is a candidate replacement for the λ/⌜⌝ rules of `internal-hom.md` §5.4, as §5.7 suggested. It is now an explicit criterion, not a guess. Its β/η cells are invertible coherences, which is what the pseudo hom needs.
@@ -603,7 +603,7 @@ There is **no fullness condition**. With no n-dimensional hypotheses, *every* pa
 3. **A goal of dimension 1** is a type whose inhabitants form a single βη-class, by Mimram's Theorem 15 (with the context's constants as free variables). By Theorem C1, its space of fillers is that one-point set.
 4. **A goal of dimension n ≥ 2** asks for a path, or a higher path, between points of a discrete space whose endpoints are equal, by step 3. That space is contractible, in both directions. ∎
 
-**Researcher response (verified, `conjectures/answered/cartesian-closed-higher-coherence-2026-11-18.md`).**
+**Researcher response (verified, `archive/conjectures/answered/cartesian-closed-higher-coherence-2026-11-18.md`).**
 - Q1 and Q2 are proved by a different route: a strict simplicial model plus a retract. It agrees with C1 and C2, and the verifier found no error in C.4 as a sketch.
 - **Q3 is proved over graphs in every dimension.** The 1-core R₁ is right adjoint to the inclusion of (∞,1) into higher categories (Ozornova–Rovelli–Walde, arXiv 2603.11005, Thm 2.20), and it inherits cartesian closed structure. So the free higher cartesian closed category on a graph is the free (∞,1) one, hence the 1-category. In particular this proves coherence for cartesian closed tricategories over a graph.
 - **cccatt@69bb11af has one implementation bug.**
@@ -611,9 +611,9 @@ There is **no fullness condition**. With no n-dimensional hypotheses, *every* pa
   - It is filed upstream as [smimram/cccatt#15](https://github.com/smimram/cccatt/issues/15), reproduced at master 69bb11a. The fix `var x = var x'` passes cccatt's test suites.
   - *Correction (2026-11-18):* the Rev side condition at l. 474, which tests the hypothesis name, is **not** a bug. `add_rule` rejects every cycle, and any higher hypotheses left over fail `check1`, so no wrong acceptance is possible. It differs only from our paraphrase of Rev in C.2 ("x has not been rewritten before"), which describes the intended behaviour, not that line.
 
-**What remains of D12 (updated).** Abstract Dir with *non-invertible* higher hypotheses. That needs a relative coherence theorem; prompt: `conjectures/answered/dir-relative-coherence-2026-11-18.md`.
+**What remains of D12 (updated).** Abstract Dir with *non-invertible* higher hypotheses. That needs a relative coherence theorem; prompt: `archive/conjectures/answered/dir-relative-coherence-2026-11-18.md`.
 
-**Answer to the follow-up prompt (verified, `conjectures/answered/dir-relative-coherence-2026-11-18.md`): Dir is sound whenever the non-invertible generators have dimension ≤ 2.** Take the free pseudo cartesian closed (∞,2)-category on a graph together with 2-generators forming chains. Every space of 2-cells is empty or contractible. The proof has four steps:
+**Answer to the follow-up prompt (verified, `archive/conjectures/answered/dir-relative-coherence-2026-11-18.md`): Dir is sound whenever the non-invertible generators have dimension ≤ 2.** Take the free pseudo cartesian closed (∞,2)-category on a graph together with 2-generators forming chains. Every space of 2-cells is empty or contractible. The proof has four steps:
 1. Long βη-normal forms, natural in relabelling, with no permutation quotient needed.
 2. A degreewise simplicial cartesian closed category 𝒦 whose homs are nerves of posets ∐∏[r].
 3. Haugseng rectification to a strict enriched cartesian closed category.
@@ -621,7 +621,7 @@ There is **no fullness condition**. With no n-dimensional hypotheses, *every* pa
 
 *Correction to our expectation:* a generator α need not occur only once in a term. Duplicated uses give cubes [1]^m.
 
-**Still open (D12):** non-invertible generators of dimension ≥ 3. Round-2 prompt, written by the verifying thread: `conjectures/answered/dir-relative-coherence-r2-2026-11-18.md`, answered and verified 2026-11-18: Dir is sound in every dimension, so this is now closed.
+**Still open (D12):** non-invertible generators of dimension ≥ 3. Round-2 prompt, written by the verifying thread: `archive/conjectures/answered/dir-relative-coherence-r2-2026-11-18.md`, answered and verified 2026-11-18: Dir is sound in every dimension, so this is now closed.
 
 *Superseded:* Question 3: Dir in (∞,ω), with directed hypotheses. Its smallest case is dimension 3 over a graph, i.e. coherence for free cartesian closed tricategories. The natural attack is Theorem C1's argument in (∞,ω): glue along a nerve into presheaves of (∞,ω)-categories.
 - Fiore–Saville did the bicategorical version.
@@ -883,7 +883,7 @@ So in the uniform core the biclosed layer is mirror-symmetric on its own (Propos
 
 ## E.1 Target universal property, including higher cells
 
-Campion: (Cat_ω, ⊗) is biclosed, Map(B ⊗ C, D) ≃ Map(B, Fun^lax(C, D)) as **mapping spaces**. On mapping ω-categories it fails (GHL Rem. 2.20; `planar-pasting-types.md` §4).
+Campion: (Cat_ω, ⊗) is biclosed, Map(B ⊗ C, D) ≃ Map(B, Fun^lax(C, D)) as **mapping spaces**. On mapping ω-categories it fails (GHL Rem. 2.20; `archive/conjectures/planar-pasting-types.md` §4).
 
 The correct all-levels statement routes higher cells through the **pseudo cotensor** [⟦Dᵏ⟧, D] of `internal-hom.md` §5.4:
 
@@ -977,7 +977,7 @@ B ⊗ C with C arbitrary needs [C, –]_lax for arbitrary C as an object. Two ro
 
 The colimit route of `internal-hom.md` §6 (B12) remains a third option. **Status:** partly done. The remainder is blocked on F5, or on D11's general criterion. The adjacent derived structure is done (E.4).
 
-**Checked 2026-11-20.** Neither non-PL-ω route is proved for arbitrary objects. F5 supplies object-indexed colimits, not the limit the end formula needs, and the density step it would rest on (F5b) still lacks a realisation rule, with the universal shape family (F5c) only drafted. The colimit route has no proof that the colimit over cells of B and C has the Gray tensor's universal property. So the step that currently needs PL-ω is forming [C, –]_lax for arbitrary C as an object, with evaluation and currying as coherences; the researcher prompt `conjectures/outbox/gray-biclosed-coherence-r3.md` stays in the outbox for it.
+**Checked 2026-11-20.** Neither non-PL-ω route is proved for arbitrary objects. F5 supplies object-indexed colimits, not the limit the end formula needs, and the density step it would rest on (F5b) still lacks a realisation rule, with the universal shape family (F5c) only drafted. The colimit route has no proof that the colimit over cells of B and C has the Gray tensor's universal property. So the step that currently needs PL-ω is forming [C, –]_lax for arbitrary C as an object, with evaluation and currying as coherences; the researcher prompt `conjectures/answered/gray-biclosed-coherence-r3-2026-11-20.md` stays in the outbox for it.
 
 **Update 2026-11-20 (later).** The prompt is answered (`conjectures/answered/gray-biclosed-coherence-r3-2026-11-20.md`, verified). Response 2 gives the PL-ω route in reading (II). The type formers are ⊗, \ and /. The distinguished coherences are pairing, the left and right evaluations, and, at decidable generic sequents, currying c with its comparison ε. The free data model is initial over the lax-grid model. So [C, –]_lax = C\– (and –/C for the oplax side) exists for arbitrary C, and B ⊗ C for two arbitrary factors follows. **Status: done (2026-11-20).** The templates are written into the kernel in **F.7.4**, and E.2/E.4 and (lhom) are derived from them (F.7.4 item 5). What remains is the in-house Lemma GB-ext (D7c, independent check requested) and the Agda module (D7d).
 
@@ -1031,7 +1031,7 @@ For a 1-term t, let inv(t) be the set of independent pairs (e, e′) with e left
 2. **The ω-version.** The conjecture is that k-cells between event orders are the cells of the hom ω-category of ν(D¹ ⊗ … ⊗ D¹) between its bottom and top vertices. In the fully independent case these are the higher Bruhat orders (Manin–Schechtman; Kapranov–Voevodsky) **[recall]**.
 3. **Full soundness and completeness** against the free Gray-monoidal biclosed (∞,ω)-category.
 
-These are recorded in `conjectures/planar-pasting-types.md` §4, which is ready for a researcher.
+These are recorded in `archive/conjectures/planar-pasting-types.md` §4, which is ready for a researcher.
 
 ## F.5 Internal progress on D11 (outbox Question 1, monoidal fragment)
 
@@ -1043,7 +1043,7 @@ These are recorded in `conjectures/planar-pasting-types.md` §4, which is ready 
 
 So each hom-category is a poset: a disjoint union of weak-Bruhat-order intervals, one per string diagram.
 
-*Correction (independent review, `reviews/closed-structure-F5-2026-11-18.md`).* The first version assumed only "the same events", which is too weak. For f, g : A → A, the 1-cells f;g and g;f have the same events and inv = ∅, but no 2-cell relates them. In planar form, compare f on the left then g on the right with g on the left then f on the right, on A⊗A. Interchangers preserve the string diagram, so the diagram must be fixed.
+*Correction (independent review, `archive/reviews/closed-structure-F5-2026-11-18.md`).* The first version assumed only "the same events", which is too weak. For f, g : A → A, the 1-cells f;g and g;f have the same events and inv = ∅, but no 2-cell relates them. In planar form, compare f on the left then g on the right with g on the left then f on the right, on A⊗A. Interchangers preserve the string diagram, so the diagram must be fixed.
 
 *Proof.*
 1. **Generators.** 2-cells of 𝒢₀ are composites of whiskered interchangers X_{f,g} for *generating* f, g. An interchanger at composite 1-cells decomposes by the Gray-monoid axioms X_{f, g′∘g} = (X_{f,g′} ∗ g)·(g′ ∗ X_{f,g}) and X_{f, B⊗g} = X_{f⊗B, g} for an object B between f and g, and symmetrically in f. Compare Forest–Mimram's presentation of free Gray categories (FSCD 2018), here without inverses. **[recall: the directed presentation is the same generators and relations, minus the inverse generators]**
@@ -1056,7 +1056,7 @@ So each hom-category is a poset: a disjoint union of weak-Bruhat-order intervals
    - Braid moves involve three pairwise independent events. Their two hexagon composites are equal in a Gray monoid, by naturality of X_{f,–} with respect to X_{g,h} together with the decomposition axioms; equivalently, D¹ ⊗ D¹ ⊗ D¹ is a commuting cube in Gray's 2-categorical tensor. In the ω-version this equality becomes the 3-cell of Question 3.
    - Hence any two 2-paths are equal. ∎
 
-**Researcher response (verified, `conjectures/answered/gray-pasting-types-2026-11-18.md`).**
+**Researcher response (verified, `archive/conjectures/answered/gray-pasting-types-2026-11-18.md`).**
 - It proves the corrected Prop. F1 for *any* labeling, using only squares and hexagons and no interval lemma.
 - The hom ω-category of ν(I^⊗n) is **not thin**. Two hexagon 2-cells are joined by the 3-cell ***.
 - Gray's 2-tensor is its intelligent 2-truncation (Ara–Maltsiniotis A.25, A.31), which is why F1's uniqueness holds.
@@ -1072,9 +1072,9 @@ The researcher findings on the closed part are listed after the next two bullets
 **Corrections from the response (V3, V5), which restate the two bullets above.**
 1. **Pushing events inward is not invariant.** We have h = Λ(ev) ∘ h = Λ(ev ∘ (1 ⊗ h)), and β also changes nesting. So the second bullet needs a *βη-canonical* nesting first, i.e. a specified normal form for closures.
 2. **The closed signature must be strictly natural only in the context variable.** Strict naturality of Φ : 𝒢(A⊗B, C) ≅ 𝒢(B, A\C) in the bound variable A forces (f⊗B′)(A⊗g) = (A′⊗g)(f⊗B). Then the two schedules are equal 1-cells. In the bound variable, naturality holds only up to the interchanger.
-3. **What remains** is a comparison theorem: for the biclosed Gray structure with signature 2, and 1-cells in βη-canonical nested form, the hom-categories should be products (over nesting levels) of the S(P)'s. Prompt: `conjectures/answered/gray-closed-scheduling-2026-11-18.md`.
+3. **What remains** is a comparison theorem: for the biclosed Gray structure with signature 2, and 1-cells in βη-canonical nested form, the hom-categories should be products (over nesting levels) of the S(P)'s. Prompt: `archive/conjectures/answered/gray-closed-scheduling-2026-11-18.md`.
 
-**Answer to the follow-up prompt (verified, `conjectures/answered/gray-closed-scheduling-2026-11-18.md`): the comparison theorem cannot be indexed by βη-canonical closure trees.**
+**Answer to the follow-up prompt (verified, `archive/conjectures/answered/gray-closed-scheduling-2026-11-18.md`): the comparison theorem cannot be indexed by βη-canonical closure trees.**
 - Closure trees are **not** invariants of connected components of hom-categories.
 - *Counterexample.* Take a : X → A, f : A⊗B → C and c = Λ_A f. The interchanger gives
 
@@ -1092,7 +1092,7 @@ The researcher findings on the closed part are listed after the next two bullets
 - the correct component invariant (W is a candidate);
 - the ω-version. Mapping-space biclosedness is too weak there (GHL Rem. 2.20).
 
-Round-2 prompt answered: `conjectures/answered/gray-closed-scheduling-r2-2026-11-18.md` (verified); round 3 was answered too (`conjectures/answered/gray-closed-scheduling-r3-2026-11-18.md`); round 4 was answered too (`conjectures/answered/gray-closed-scheduling-r4-2026-11-18.md`); round 5 is `conjectures/outbox/gray-closed-scheduling-r5.md` (unsent).
+Round-2 prompt answered: `archive/conjectures/answered/gray-closed-scheduling-r2-2026-11-18.md` (verified); round 3 was answered too (`archive/conjectures/answered/gray-closed-scheduling-r3-2026-11-18.md`); round 4 was answered too (`archive/conjectures/answered/gray-closed-scheduling-r4-2026-11-18.md`); round 5 is `archive/conjectures/answered/gray-closed-scheduling-r5-2026-11-18.md` (unsent).
 
 **Round-2 results (verified).**
 1. **A weight model.** The integer-weight model 𝓜 is a Gray-monoidal biclosed 2-category.
@@ -1110,7 +1110,7 @@ Round-2 prompt answered: `conjectures/answered/gray-closed-scheduling-r2-2026-11
 - the 1-cells within a component;
 - thinness of the hom-categories.
 
-Round 3 (answered): `conjectures/answered/gray-closed-scheduling-r3-2026-11-18.md`; round 4 (answered): `conjectures/answered/gray-closed-scheduling-r4-2026-11-18.md`; round 5 (unsent): `conjectures/outbox/gray-closed-scheduling-r5.md`.
+Round 3 (answered): `archive/conjectures/answered/gray-closed-scheduling-r3-2026-11-18.md`; round 4 (answered): `archive/conjectures/answered/gray-closed-scheduling-r4-2026-11-18.md`; round 5 (unsent): `archive/conjectures/answered/gray-closed-scheduling-r5-2026-11-18.md`.
 
 ## F.6 Internal notes toward round 3 (D11, closed part)
 
@@ -1159,7 +1159,7 @@ So:
 - **Q2:** confirmed. A complete invariant must schedule structural events too.
 - **Item 3's design choice:** it is now a real choice between two different theories. The (∞,ω) half of Q5 still decides which theory matches the Gray tensor.
 
-**5. The r4 obstruction.** *(Added 2026-11-18, after the verified r4 answer, `conjectures/answered/gray-closed-scheduling-r4-2026-11-18.md`.)*
+**5. The r4 obstruction.** *(Added 2026-11-18, after the verified r4 answer, `archive/conjectures/answered/gray-closed-scheduling-r4-2026-11-18.md`.)*
 - Take strict ω-categories with the Gray tensor and one orientation of transformations, and let S = J ⊗ J.
 - S/J has an arrow v₀ → v₁, but J\S has none, since that arrow would need the reverse of the square γ.
 - So in ωCat itself, left closure matches lax transformations and right closure matches oplax ones. The two Φ's are not both isomorphisms of hom-categories of one 2-category with one orientation.
@@ -1200,8 +1200,8 @@ What this means for 𝒢, and the corrected rule set, are in **F.7**. A first ve
 | D10 (Theorems B, B6, B8, UL_I\*) | same, with unit | **No**, for the same reason. |
 | D12 (cartesian closed, Rev/Dir) | symmetric cartesian product, pseudo cells | **No.** No Gray tensor is involved. |
 | `conventions.md`, `internal-hom.md` §5, E.2/E.4 (B ⊗ Θ rule, mirror via the oplax hom) | reading (II), one orientation per side | **No.** Already one-sided and correct; these are the reference for the fix. |
-| `planar-pasting-types.md` §4 obstruction | mapping spaces | **No**, at mapping-space level. |
-| `planar-pasting-types.md` §4 Question PL-ω, §4.1, F.1–F.4 (Gray criterion, first test) | "free monoidal biclosed (∞,ω)-category"; t₁ ⇒ t₂ as a 1-cell interchanger | **Wording.** The test's cell is a 1-cell interchanger, so it is reading (I). In (II) the analogous t₁ and t₂ are equal functors, and the cell appears one level up, in Fun^lax. PL-ω must name its reading. |
+| `archive/conjectures/planar-pasting-types.md` §4 obstruction | mapping spaces | **No**, at mapping-space level. |
+| `archive/conjectures/planar-pasting-types.md` §4 Question PL-ω, §4.1, F.1–F.4 (Gray criterion, first test) | "free monoidal biclosed (∞,ω)-category"; t₁ ⇒ t₂ as a 1-cell interchanger | **Wording.** The test's cell is a 1-cell interchanger, so it is reading (I). In (II) the analogous t₁ and t₂ are equal functors, and the cell appears one level up, in Fun^lax. PL-ω must name its reading. |
 | F.5–F.6, the r1–r4 prompts and answers (𝒢) | reading (I) | **No** for (I). These results are about (I). They do **not** transfer to (II) without the rules below. |
 | E.3 (D7, both factors arbitrary via PL-ω) | wants (II)'s type formers | **Yes.** It needs the reading-(II) rule set below, not 𝒢. |
 
@@ -1223,7 +1223,7 @@ This is a draft. The data:
 - **Naturality:** both are strictly natural in every variable at the level of 1-cells. There are no interchangers to be lax about.
 - **Higher cells:** the lax and oplax cells at dimension k are maps X ⊗ Dᵏ → Y and Dᵏ ⊗ X → Y. Higher cells of mixed shape are the hom-objects of `internal-hom.md` §5, with the lax/oplax duality §5.6 relating the two sides.
 
-**Refinement from the verified round-5 answer** (`conjectures/answered/gray-closed-scheduling-r5-2026-11-18.md`, 2026-11-18). That answer confirms reading (II) and states it more sharply.
+**Refinement from the verified round-5 answer** (`archive/conjectures/answered/gray-closed-scheduling-r5-2026-11-18.md`, 2026-11-18). That answer confirms reading (II) and states it more sharply.
 - **The full structure is two-sided.** For each pair of objects there is the family ℍ(A, C)(P, Q) = Hom(P ⊗ A ⊗ Q, C), with probes P and Q. This is Gepner–Heine's bienrichment (§1.5, Ex. 3.2.6).
 - **The two cell families are its one-sided restrictions.**
   - ℍ_r(A, C) has Q = Dᵏ and P = I, i.e. cells A ⊗ Dᵏ → C. These are the "lax cells" 𝒢^λ above.
@@ -1256,11 +1256,11 @@ So E.2 and E.4 are instances of the corrected rule set with one representable fa
 
 **Consequences.**
 - **Pasting types for (II).** A pasting type for reading (II) must record, for each cell, which side its time direction sits on: X ⊗ Dᵏ versus Dᵏ ⊗ X. This is the "time as a tensor position" of PL-ω, now with a side.
-- **Interchange moves into the homs, but not as schedule posets.** *(Corrected 2026-11-18 after the verified round-6 answer, `conjectures/answered/gray-closed-scheduling-r6-2026-11-18.md`.)*
+- **Interchange moves into the homs, but not as schedule posets.** *(Corrected 2026-11-18 after the verified round-6 answer, `archive/conjectures/answered/gray-closed-scheduling-r6-2026-11-18.md`.)*
   - For fixed Gray contexts Δ, the cells of Fun^lax(Δ, –) between the extreme vertices of ν(I^⊗n) are still F.5's schedule categories. That part of F.5 transfers.
   - The claim that *transformation-level* homs of 𝒢′ are schedule categories S(P) is **refuted**. Round 6 gives two endo-transformations α and β of 1_A with forward crossings in both directions, and their composite q embeds (ℕ, +) into End(α·β). So these homs are not posets.
   - Round 6 also shows that a non-invertible crossing can be built from structural maps alone.
-  - **Round 7** (verified, `conjectures/answered/gray-closed-scheduling-r7-2026-11-18.md`) shows what replaces schedules: crossings of generating endo-transformations of 1_A satisfy exactly the **positive braid relations**.
+  - **Round 7** (verified, `archive/conjectures/answered/gray-closed-scheduling-r7-2026-11-18.md`) shows what replaces schedules: crossings of generating endo-transformations of 1_A satisfy exactly the **positive braid relations**.
     - A model with hom Br⁺_S retracts the map F : Br⁺_S → modifications. So End(τⁿ) contains the positive braid monoid B⁺ₙ.
     - No modification changes a word's multiset of letters.
     - Open (r8): whether F is full, i.e. whether End(α·β) ≅ ℕ, and how the choice of probe stock affects this.
@@ -1269,7 +1269,7 @@ So E.2 and E.4 are instances of the corrected rule set with one representable fa
     - **1-cells of 𝒢 (reading I) have a decidable normal form**: N (context naturality), β, η form a terminating, confluent rewriting system. π ∘ ι = 1 is an instance of the cancellation T_a κ_a(h) ; e_a = h; ι ∘ π and forward uniqueness (2-cells of 𝒢) stay open.
     - The position-rigidity test (distinct endpoints, no endo-transformation generators) does **not** give a product of schedule categories.
     - **Constraint on any PL-ω rule (Q4 no-go):** an endpoint-symmetric coherence rule produces a reverse of the Gray square, and a boundary-lifting rule cannot be exact on Gray cubes if its arities identify the two boundary pastings of some cube (e.g. braid-relation quotients). So the rule must be asymmetric and keep those pastings distinct, as L's two-case rule and the support-based `dcoh_S` rule do.
-    - Open: 𝒢′ for arbitrary residual arities, 2-cells of 𝒢, the directed rule in every dimension (`conjectures/answered/gray-biclosed-coherence-r2-2026-11-19.md`).
+    - Open: 𝒢′ for arbitrary residual arities, 2-cells of 𝒢, the directed rule in every dimension (`archive/conjectures/answered/gray-biclosed-coherence-r2-2026-11-19.md`).
     - **Internal attempt on ι ∘ π = 1_H (2026-11-19, D11, r2 Q2).** No decision yet. Three facts about the question, all proved:
       1. *Reduction through left currying.* In item 11, u = A ⊗ η with η = Λ_A(1_{A⊗B}) : B → U, and e = ev ⊗ 1. The Gray axiom χ_{A⊗f,g} = A ⊗ χ_{f,g} gives ι = (ev ⊗ Y) ∗ (A ⊗ θ_ι) and π = (ev ⊗ Y) ∗ (A ⊗ θ_π). Here θ_ι = χ_{η,d} ∗ (B ⊗ v) and θ_π = (U ⊗ d) ∗ χ_{η,v} are 2-cells between K′ = (U ⊗ d)(η ⊗ Y′)(B ⊗ v) and η ⊗ Y. Φ_A is a bijection on 2-cells and strictly natural in the context variable. So **E = ι ∘ π is 1_H iff m ∗ (θ_ι ∘ θ_π) = 1, where m = Φ_A(ev ⊗ Y) : U ⊗ Y → A\(A ⊗ B ⊗ Y)**. The left retraction (e, u) disappears: what remains is one structural event η crossing the right retraction (v, d) twice, whiskered by the strength map m. The mirror reduction through right currying is blocked, because χ_{η, ev^R} is not of the form θ ⊗ D.
       2. *Eckmann–Hilton constraint.* In any model where H is sent to the identity 1-cell of T, ι and π become endo-2-cells of an identity 1-cell. Those commute, so E ↦ ι ∘ π = π ∘ ι = 1. Every existing model sends H to 1 or has thin or codiscrete homs: 𝓜, 𝓟, the free-group model, 𝒟, and every strict-monoidal model with identity interchangers. **So none of them can decide the question.** A countermodel needs three things together: H ≠ 1_T as a 1-cell (as in the free-group model), hom-categories with a proper split idempotent (π ∘ ι = 1 ≠ ι ∘ π), and non-invertible structural retractions (item 15).
@@ -1286,7 +1286,7 @@ So E.2 and E.4 are instances of the corrected rule set with one representable fa
 - **What to keep from F.5–F.6.** Those results are about (I) and keep their value there. The project's own type theory (two-tier L, D7/E.3) needs (II).
 
 **Open (D17).**
-- (a) ~~Fix PL-ω's reading in `planar-pasting-types.md` §4~~ done: §4 now names both readings. F.1–F.4 are reading (I). The project's use of PL-ω is the type formers of (II).
+- (a) ~~Fix PL-ω's reading in `archive/conjectures/planar-pasting-types.md` §4~~ done: §4 now names both readings. F.1–F.4 are reading (I). The project's use of PL-ω is the type formers of (II).
 - (b) ~~Check E.2~~ done (above): E.2 is probe absorption with Q = Dᵏ.
 - (c) Decided: the project's type theory needs only reading (II), and round 5 confirms this. D11's remaining reading-(I) questions (the original 𝒢, ι∘π, forward uniqueness) are research side questions. They stay under D11 and do not block D7 or E.3.
 
@@ -1473,7 +1473,7 @@ Everything in this list is now **derived**. None of it is a primitive any more.
 | D10 completeness of UL_I (B.3 generation statement) | CLOSED thread (D10a), in progress |
 | ~~A4 generalization lemma written out in full~~ | done (Lemma A5, D9a closed) |
 | ~~D7 remainder: both factors arbitrary~~ | done (F.7.4). D7c (independent check of Lemma GB-ext) and D7d (Agda, `src/CaTTExp/Gray/Biclosed/`): GBIC thread |
-| D11: event order across residuals; ω-version; soundness/completeness | out to researcher (`conjectures/outbox/gray-pasting-types.md`); internal attempt: CLOSED thread |
-| D12: higher coherence for free cartesian closed (∞,1)/(∞,ω)-categories | `conjectures/outbox/cartesian-closed-higher-coherence.md`, ready to send; internal attempt: CLOSED thread |
+| D11: event order across residuals; ω-version; soundness/completeness | out to researcher (`archive/conjectures/answered/gray-pasting-types-2026-11-18.md`); internal attempt: CLOSED thread |
+| D12: higher coherence for free cartesian closed (∞,1)/(∞,ω)-categories | `archive/conjectures/cartesian-closed-higher-coherence.md`, ready to send; internal attempt: CLOSED thread |
 | ~~D8 for uniform L~~ | done (§D.4–D.5, `GrayDualityUniform.agda`, `Gray/Biclosed/Mirror.agda`) |
 | Implement L_ε in the support checker | L-core thread (E1) |

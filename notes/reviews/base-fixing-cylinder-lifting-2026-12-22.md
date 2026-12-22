@@ -1,6 +1,6 @@
 # Independent check of "Base-fixing equivalence by cylinder lifting"
 
-*2026-12-22, thread "Verify coherence for homwise Steiner diagrams". The reviewer did not write the sketch. Object: `unified-engine.md` §5.3 (PR 1227), a candidate answer to Q1 of `conjectures/outbox/gray-catt-base-fixing-decorations.md`.*
+*2026-12-22, thread "Verify coherence for homwise Steiner diagrams". The reviewer did not write the sketch. Object: `unified-engine.md` §5.3 (PR 1227), a candidate answer to Q1 of `conjectures/answered/gray-catt-base-fixing-decorations-prompt-2026-12-22.md`.*
 
 **Verdict: the main idea is right, and the conclusion holds at argument level for the two instances (I) and (II), every finite Γ and every n. Three steps need amendment.**
 - Step 1 as written does not go through: it uses a theorem of r5 outside its hypotheses. A shorter argument replaces it (§2).

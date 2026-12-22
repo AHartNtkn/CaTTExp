@@ -225,7 +225,7 @@ There are two ways to generate these cells:
   - Native higher cells of the ambient are cartesian. A 2-cell between φ, φ′ : ⟦Δ⟧ → [Θ, C] is a map (⟦Δ⟧ × D¹) ⊗ Θ → C, *not* a 2-cell between the transposes in Fun(⟦Δ⊗Θ⟧, C). Gagna–Harpaz–Lanari (2006.14495), Rem. 2.20, show these differ in general.
   - So (lhom-Λ/♭) must be read as a correspondence of *maps* Δ ⊳ –. Higher cells are reached by letting Δ range over marked cylinders: ⟦Δ⟧ × D¹ ≃ ⟦(Δ ⊗ D¹)^μ⟧, which is Theorem (P) below (formerly Conjecture C1, now proved).
   - The β-, η- and naturality cells are invertible ambient cells, consistent with this reading.
-  - See [`conjectures/planar-pasting-types.md`](conjectures/planar-pasting-types.md) §4 for the precise form of the obstruction.
+  - See [`archive/conjectures/planar-pasting-types.md`](archive/conjectures/planar-pasting-types.md) §4 for the precise form of the obstruction.
 - **Cotensors turn colimits of shapes into limits** (handed over from limits-representables.md §10.6). This is formal from the rule: a map into [Θ, C] is a map out of Δ ⊗ Θ, and ⊗ preserves colimits of contexts in each variable (G3 is the case of a wedge). So [colim Θᵢ, C] ≃ lim [Θᵢ, C], provided the limit exists.
 - **Role under P** (limits-representables.md §10.1). Cone-style limits cannot produce lax cotensors or hom objects Hom_C(a, b) under a pseudo ambient. Under P, these come from this rule. In particular, Hom_C(a, b) is the fibre of [D¹, C] → C × C over (a, b).
 
@@ -375,7 +375,7 @@ Source: Mimram, *An unbiased simply typed combinatory logic* (CSL 2026; [PDF](ht
 - **Neutral between P and L** (see `pseudo-vs-gray.md`, R9): each option needs both a cartesian version and a planar/linear version.
 - It suggests a route to the **lax** hom too. The Gray tensor is biclosed and *non-symmetric*. An unbiased CCCaTT-style theory for it would need pasting types without duplication or exchange, i.e. a Lambek-calculus-like, planar, linear criterion. Mimram lists closed, linear and planar variants as future work.
   - This lines up with the recurring linearity theme (survey §13; Mikhail's x ∝ t).
-  - **1-dimensional case proved** ([`conjectures/planar-pasting-types.md`](conjectures/planar-pasting-types.md) §2). Take pasting types to be the balanced, Lambek-provable sequents. They are contractible: erase the residuals to → and apply the Babaev–Solov'ev coherence theorem. They are also complete: rename the atoms of each axiom link. So an unbiased theory built on them is equivalent to the Lambek calculus modulo βη. Only type substitution is needed, not term substitution.
+  - **1-dimensional case proved** ([`archive/conjectures/planar-pasting-types.md`](archive/conjectures/planar-pasting-types.md) §2). Take pasting types to be the balanced, Lambek-provable sequents. They are contractible: erase the residuals to → and apply the Babaev–Solov'ev coherence theorem. They are also complete: rename the atoms of each axiom link. So an unbiased theory built on them is equivalent to the Lambek calculus modulo βη. Only type substitution is needed, not term substitution.
   - **Open:** the tensor and unit (PL1), and the ω-version (PL-ω). The ω-version has a precise obstruction: Gray closure is an equivalence on mapping spaces but not on mapping (∞,ω)-categories. So a pasting-type theory must track where each higher cell's time direction sits among the tensor factors.
 
 **Caveats.**

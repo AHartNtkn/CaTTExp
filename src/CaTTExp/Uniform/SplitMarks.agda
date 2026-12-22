@@ -2,7 +2,7 @@
 -- Split marks: the two crossing laws as object marks in the context
 -- (ledger S31; notes/design-decisions.md §1.8; spec §2.3, §3.6).
 --
--- SUPERSEDED 2026-12-14 (notes/split-marks-review.md, ledger S48): the
+-- SUPERSEDED 2026-12-14 (notes/archive/split-marks-review.md, ledger S48): the
 -- two marks lsplit, rsplit were replaced by one mark `split` (both laws,
 -- every degree). The kernel uses only the diagonal of this module's
 -- marks, smark b b, through CaTTExp.Uniform.SplitMark; the separate bits

@@ -437,7 +437,7 @@ which is the partially lax limit of the Fib_D(γ(x)). The last step is the orien
 
 **Step 2: (G2)'s formers.** Gl := the comma 𝒱 ↓ 𝓛N. Because N preserves limits (it is representable), limits in Gl are componentwise. Colimits are componentwise with the comparison colim 𝓛N X_i → 𝓛N(colim X_i). FULL and SUB are componentwise sub-objects. **Initial models:** μ_Gl := (initial Δ-model over 𝓛N(μ_𝓕), μ_𝓕), by INIT over a base in 𝒱 (`parametricity.md` §6.4's move). **DESC:** a fibration over (S → 𝓛N X) is a fibration E_𝓕 over X, a fibration E_𝒱 over S, and a map E_𝒱 → s*𝓛N(E_𝓕). Descent holds componentwise if 𝓛N preserves pullbacks of fibrations and colimits are universal in 𝒱 (DESC-univ). Whether 𝓛N is lex on these is part of the question below. **BREP-β:** Theorem R run in Gl^J. All of this is [sketch].
 
-**Where it stalls.** (U) at N⟦Θ⟧. (U) is verified only for computad-cofibrant models (unit-condition r4), and N⟦Θ⟧ is a quotient of a free model by derivable cells, which is not cofibrant. The derived unit would do, but the derived adjunction between CaTT models and (∞,ω)-categories is not known to be an equivalence (ledger E11 (S1)). So in both routes the attempt reduces to the homotopy theory of CaTT models. Under standard 12 the general question goes to the outbox: **`notes/conjectures/outbox/homotopy-canonicity-free-objects.md`**. In-house next steps, while it is out:
+**Where it stalls.** (U) at N⟦Θ⟧. (U) is verified only for computad-cofibrant models (unit-condition r4), and N⟦Θ⟧ is a quotient of a free model by derivable cells, which is not cofibrant. The derived unit would do, but the derived adjunction between CaTT models and (∞,ω)-categories is not known to be an equivalence (ledger E11 (S1)). So in both routes the attempt reduces to the homotopy theory of CaTT models. Under standard 12 the general question goes to the outbox: **`notes/conjectures/answered/homotopy-canonicity-free-objects-prompt-2026-12-22.md`**. In-house next steps, while it is out:
 - (a) check whether N⟦Θ⟧ is computad-cofibrant after all, as a CaTT model, when the closed kernel is presented by generators with no relations in the CaTT sense. Its cells are derivations modulo α-equivalence only, since the kernel has no definitional equalities (standard 5). That would make (U) apply.
 - (b) write out step 2's DESC and INIT clauses.
 
@@ -500,7 +500,7 @@ Each needs checking against its universal property *in the glued model*. In Shul
 
 **C5⁺ restated** (spec §8.5, this PR): **F(Θ) → N⟦Θ⟧ is an ω-weak equivalence.** The old wording is ill-typed for higher cells whose ends are not of the form t[η].
 
-**Status of C5⁺: open, reduced to three things:** the ⊗ row, strictness of the glued interpretation, and writing out DESC and BREP-β over Gl. **Owned here.** The outbox prompt was rewritten by the checker and is **ready to send**: `notes/conjectures/outbox/homotopy-canonicity-free-objects.md`. It calls Theorem K a sketch, which is still accurate.
+**Status of C5⁺: open, reduced to three things:** the ⊗ row, strictness of the glued interpretation, and writing out DESC and BREP-β over Gl. **Owned here.** The outbox prompt was rewritten by the checker and is **ready to send**: `notes/conjectures/answered/homotopy-canonicity-free-objects-prompt-2026-12-22.md`. It calls Theorem K a sketch, which is still accurate.
 
 §§23 and 23.2 above are superseded where they conflict with this section.
 
@@ -766,7 +766,7 @@ The syntactic component of a factorisation is the term the rule returns, so its 
 
 ## 34. Researcher response to homotopy-canonicity-free-objects (2026-12-22): fold-in, before the checks
 
-The response is `conjectures/outbox/homotopy-canonicity-free-objects-analysis.md`, with its companion `-fibrations.md`. The independent checks are split three ways: §§1–3 and 6, §4, and §5 with §7 and the companion. **Nothing below is checked yet.** E11 stays open and the prompt stays in the outbox until the verdicts are in.
+The response is `conjectures/answered/homotopy-canonicity-free-objects-analysis-2026-12-22.md`, with its companion `-fibrations.md`. The independent checks are split three ways: §§1–3 and 6, §4, and §5 with §7 and the companion. **All three checks are in** (PRs 1467, 1470, 1483). The response is filed in `conjectures/answered/` with `homotopy-canonicity-free-objects-corrections-2026-12-22.md`.
 
 **Claim.** e_Θ is an ω-weak equivalence for formers 1–6 with the finite, unsaturated marks, and also for 1–3. The method is gluing along G = 𝓔(⊤, –) **over specified syntactic data**:
 - each downstairs input carries its actual derivation, and each downstairs output is the term the rule returns;
@@ -784,8 +784,8 @@ This is the same comma Gl as §24 and the same strict pullback as §§26–27, w
 | Gap marks mix(A\|W), A\ᵐC (chapter 8) | — | **no**; with input (i) |
 | Marked limits and colimits, every marking (chapter 6) | §3, (3)–(4) | yes |
 | FULL, SUB (chapter 3, §6.9) | §3, (5) | **SUB yes. FULL no in general, corrected by the check (`reviews/homotopy-canonicity-response-sections-1-3-6-2026-12-22.md` §2):** the displayed test is not invariant under tower equivalences when an object in the body depends on the point. FULL passes for bodies in which the point occurs only under core operations. *Before the check:* yes for `inv`. Any replete reading works the same way, since the test in 𝒱 is a union of components. So `ps`, `grpd_k`, `linv_p` and `trunc n` are covered. Non-replete user schemes are not |
-| INIT, strong level (§9.3) | §4, (6)–(8) | **partly.** The response's sources are X, parameters, ⊗, × and finite colimits. Spec §9.3 also allows finite limits and cotensors by fixed objects in sources. A cotensor source needs a_M : [P_A, GM] → G[A, M], which is the wrong direction (as the response notes for A\X). A marked-limit source has the same problem. Products and unmarked limits pass, since G preserves them |
-| INIT's lax-level clause ((higher), INIT-lax under (PW)) | — | **no.** The response uses strong maps only and declines to infer directed transformations from (8) |
+| INIT, strong level (§9.3) | §4, (6)–(8); §34.7 | **yes, for the repaired grammar (checked, PR 1483; §34.8).** The posed grammar is unsound (§34.5), and §34.7 replaces (8) for marked operations and the full source grammar. *Original assessment:* **partly.** The response's sources are X, parameters, ⊗, × and finite colimits. Spec §9.3 also allows finite limits and cotensors by fixed objects in sources. A cotensor source needs a_M : [P_A, GM] → G[A, M], which is the wrong direction (as the response notes for A\X). A marked-limit source has the same problem. Products and unmarked limits pass, since G preserves them |
+| INIT's lax-level clause ((higher), INIT-lax under (PW)) | — | **not needed:** it is derived from strong INIT under (PW). *Original assessment:* **no.** The response uses strong maps only and declines to infer directed transformations from (8) |
 | DESC₀, DESC_{k+1} at cocartesian θ, DESC-univ (pseudo) | §5 and the companion | yes. Its reading of 5 matches spec §9.2: universality only for pseudo colimits, and maps strong at partial μ. §7's lax counterexample matches the spec's |
 | DESC-tr, ‖–‖_n | through §4 and §5 | yes, for the parts §4 covers |
 | (LOC-fib) with its functoriality line | — | **not stated.** L is a pushout, so it is a colimit, covered by (4). Base change of the marking is a pullback along a fibration, covered by the companion's (1). So I expect it to pass. Written below as an in-house item |
@@ -966,3 +966,15 @@ So stability along D (§35.2) has no open rule input. DESC at a partial μ is op
 - **Remaining gap (owner S40, in progress):** the slot laws must also be natural in invertible cells in every slot. The bare form and the right-spine cell form do not give that.
 
 Status of input (i): **open** until the naturality form lands. Gap marks (§33.1) are still with S40.
+
+**§34.9, check of (SLOT-coh)** (`reviews/slot-coherence-check-2026-12-22.md`, PR 1493, argument level). The bare rule is sound in ∞Cat, never inverts the Gray interchanger, and gives the coherent planar structure on maps. Input (i) stays open for four reasons:
+1. The heads have no `inv` clause yet. Owner: S40.
+2. The slot action on slot laws (⟨L, nest, R⟩) is not related to the direct instances. Owner: S40.
+3. Naturality in invertible cells is missing. The review's §3 proposes a form, new and unchecked. Owner: S40.
+4. **Monoidality of the free-shape comparison, owned here.** The response assumes that p : ⟦Δ⟧ ⊗ ⟦Θ⟧ ≃ ⟦Δ ⊗ Θ⟧ is monoidal from the shapes. The laws between probe corollas, such as p ∘ (p ⊗ 1) ≅ p ∘ (1 ⊗ p) up to the associator, are not (SLOT-coh) instances.
+
+   *Sketch [new].* Maps out of a tensor of free objects are determined by their restriction along the tensor of the generic diagrams. By the residual's universal property and the free objects' universal property, applied one slot at a time, restriction
+   E(⟦Δ⟧ ⊗ ⟦Θ⟧ ⊗ ⟦Λ⟧, C) → Diag_{Δ⊗Θ⊗Λ}(C)
+   is an equivalence of hom-objects at every level. Both composites restrict to the same diagram, the generators' labels. So they are joined by a cell, unique up to a contractible choice. The higher coherences (pentagon and the rest) are cells between maps out of tensors of free objects with equal restrictions, so they come from the same contractible spaces. In the finite theory these cells are the lifts of the free objects' universal property. They are inv by the free-object comparison marks, and their composites by (LIFT-inv) through Λ.
+
+   This uses input (i)'s residuals only through their universal property, not the slot laws. So item 4 does not wait on items 1–3. Status: sketch, unchecked.

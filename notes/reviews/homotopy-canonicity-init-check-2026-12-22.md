@@ -1,6 +1,6 @@
 # Homotopy canonicity response, §4 (initial algebras): check
 
-*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11 and S52. Subject: §4 of `conjectures/outbox/homotopy-canonicity-free-objects-analysis.md` (commit dd507c47), with §§1–2 for the setup, against the prompt's former 4 and spec §9.3. Also `kernel-soundness.md` §34.7. The derivation in §1 is machine-checked by the native checker. The rest is at argument level.*
+*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11 and S52. Subject: §4 of `conjectures/answered/homotopy-canonicity-free-objects-analysis-2026-12-22.md` (commit dd507c47), with §§1–2 for the setup, against the prompt's former 4 and spec §9.3. Also `kernel-soundness.md` §34.7. The derivation in §1 is machine-checked by the native checker. The rest is at argument level.*
 
 ## 0. Verdict
 

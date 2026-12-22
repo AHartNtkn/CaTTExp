@@ -1,6 +1,6 @@
 # Truncation of initial models, derived
 
-*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82, S74(b). By hand, argument level, except Lemma F and its use for groupoids, which are machine-checked (`src/CaTTExp/Descent/TInitDerived.agda`, `--safe --without-K`). Independently checked twice: CORRECT WITH ONE FIX (marked operations into capped sorts, §1), applied (`reviews/truncation-of-initial-models-check-2026-12-22.md`, `reviews/kernel-soundness-39-6-and-trunc-filler-check-2026-12-22.md`).*
+*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82, S74(b). By hand, argument level, except Lemma F and its use for groupoids, which are machine-checked (`src/CaTTExp/Descent/TInitDerived.agda`, `--safe --without-K`). Independently checked twice: CORRECT WITH ONE FIX (marked operations into capped sorts, §1), applied (`reviews/truncation-of-initial-models-check-2026-12-22.md`, `reviews/truncation-of-initial-models-steps-2-3-and-3-4-check-2026-12-22.md`).*
 
 ## 0. Result
 
@@ -120,5 +120,5 @@ This proves Theorem T.
 
 ## 7. Open
 
-1. The term `trinit_Δ` built by the native checker for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread; "Build one integrated Agda kernel" for Agda. **Waits on descent in the checker.** Lemma F uses ordinary recursion, recursion into residuals and splittings of a generic W over ⊤ ⊔ ⊤. The first two exist in the checker (K14, `05-nat`). The splittings are Prop. U, that is, DESC-univ and the uniqueness half of descent, for pieces that are not groupoids. The checker has only DESC₀ over groupoid pieces (K15), so even ℕ is out of reach today: P(ℕ) ≃ ⊤ ⊔ P(ℕ) already needs a splitting.
+1. The term `trinit_Δ` built by the native checker for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread; "Build one integrated Agda kernel" for Agda. **Needs Prop. U in the checker.** Lemma F uses ordinary recursion, recursion into residuals (both exist: `05-nat`, K14) and splittings of a generic W over ⊤ ⊔ ⊤. The checker's descent is DESC₀ over groupoid pieces (K15), so even P(ℕ) ≃ ⊤ ⊔ P(ℕ) is out of reach today. *Plan.* One mark clause is enough: for f : W → A ⊔ B, the canonical comparison (W ×_{A⊔B} A) ⊔ (W ×_{A⊔B} B) → W is `inv`, spec §9.2's (U-⊔), recognised as a term in the way K15 recognises `gcmp`. The pieces need not be groupoids, and no cocartesian structure is written, because the clause is a consequence of DESC-univ along a map to ⊤ ⊔ ⊤. Uniqueness of maps out of W then comes from BREP's uniqueness for the coproduct. Disjointness comes from gluing ⊤ and ∅ over ⊤ ⊔ ⊤, whose pieces are groupoids, and the same clause. This thread builds it on main once the checker thread's pending PR (S83 in the native checker) has landed, since both change `check.rs`.
 2. (O-pd), §5. Owner: this thread.

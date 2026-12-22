@@ -9,7 +9,7 @@
 - *Full T.* It is left open, and the response says so.
 - *The conditional positive result* in `-marked.md` is right under its added hypotheses.
 
-**(K2′) uses exactly one rule outside the prompt's T: (INV-fac).** That rule says a Gray cell with an `inv` factor of positive dimension is `inv` (spec §3.3; kernel summary line 91). (K2′) uses it at one step, the one it calls "joint detection through the legs". There an `inv` 1-cell into a cotensor (the e of a point of the pseudo pullback) is turned into an `inv` cylinder of components. (K2′) uses no higher index marks, and no mark introduced from inverse data.
+**(K2′) uses exactly one rule outside the prompt's T: (INV-fac).** That rule says a Gray cell with an `inv` factor of positive dimension is `inv` (spec §3.3; kernel summary line 91). The step where the response's model breaks (K2′) is the one (K2′) calls "joint detection through the legs". There an `inv` 1-cell into a cotensor (the e of a point of the pseudo pullback) is turned into an `inv` cylinder of components. *Corrected after comparing with the owner's `reviews/lax-cotensor-response-vs-k2-prime-2026-12-22.md`:* syntactically (INV-fac) is used in four places (§3). (K2′) uses no higher index marks, and no mark introduced from inverse data.
 
 So:
 - *Question 1 as stated* (rule 3 without (INV-fac)): (K2′) does not answer it. In the fragment the answer is no, by the response's model. In full T it is open.
@@ -46,12 +46,7 @@ It also adds a presentation theorem. Under these the chart argument gives a bije
 ## 3. (K2′) read in the prompt's T
 
 I went through (K2′)'s steps and Lemma F's proof, rule by rule.
-- *Lemma F* works inside one hom 𝒦(W, Y). It uses only:
-  - composites and destructors there;
-  - coherence-case cells, including the interchange inside a hom, which is a CaTT coherence;
-  - the action N, which builds coherence-case fillers.
-
-  All of these are in rule 3, and no Gray interchanger across objects occurs.
+- *Lemma F.* In the prompt's rule 1, composites inside a hom are taken in the free Gray ω-category too. So the ∗₀-interchangers of u ; – with G (step 3, from m = 2) are operations, and rule 3 does not mark them. Their marks use (INV-fac). The same holds for the boundary cylinders of (ISO) step 1, and for K-4's β cylinder. So my first reading here ("all in rule 3") was wrong. The owner's count of four uses of (INV-fac) is right. All four uses are of the same rule. In the response's model the homs are strict, so these interchangers are identities there, and only the componentwise step below fails in the model.
 - *N on composite boundaries.* The constant diagram's labels are identities of Y, so whiskering is by maps. In rule 3.
 - *(ISO)'s conclusion.* "c is an `inv` cell into C_Θ Y" is Λ of a modification with `inv` components. Rule 3's last clause.
 - *(ISO)'s input, and step 2.* A point of the pseudo pullback gives e, an `inv` 1-cell of 𝒦(W, C_{Θ₀}Y). Lemma F needs an `inv` cylinder of components over Θ₀.

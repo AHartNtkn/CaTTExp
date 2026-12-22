@@ -1,3 +1,13 @@
+> **Filed 2026-12-22 (thread "Settle what the surface may identify", ledger S66(c)).** This is the prompt as sent. The response is [the analysis](semistrict-surface-heads-r6-analysis-2026-12-22.md) and [the follow-up](semistrict-surface-heads-r6-followup-2026-12-22.md), with checks `semistrict-surface-heads-r6-2026-12-22.ktt` (11 items), `semistrict-surface-heads-r6-followup-2026-12-22.ktt` (21 items) and `semistrict-surface-heads-r6-check-2026-12-22.py`. All of them pass, rerun at filing.
+>
+> **The response's claims:**
+> - **Q1 is false.** Two signatures whose rule guards require **one** witness at two types that are equal only after conversion. In §1 a map guard requires s : h ⇒ h and s : h ; 1_B ⇒ h. In §5 a positive-dimensional cell guard has the same shape. Raw typing is unique, so the raw theory never meets the second disjunct, and poset models certify that no raw lift exists.
+> - **Q3** gets a sufficient relative lifting criterion (§4A), and a syntactic class with independent witnesses for which conservativity holds in every context and degree (§4B), proved by the locally ordered 2-category P_D.
+> - **Q2 (𝒦) stays open.** §6.1 re-confirms that (GC) is false. §§6.2–6.3 give a span lemma for witnessed comparisons. §7 gives the cylinder actions at *supplied* changes for FULL, SUB, BREP and DESC.
+> - **The follow-up** claims, conditional on the AU and WD inputs, that e : HD → UV_∞D is a weak equivalence for every finite pure computad D. This gives contractible, substitution-stable *decorated* comparisons (§3.1). §4.3 gives an obstruction to excluding the scalar case with ≈ᵣ, and §5.3 states the remaining mixed-identification test.
+>
+> **Status and how it is used:** `../../conservativity-reduction.md` §8. An independent check has been requested.
+
 # Conservativity of semistrict associativity over lifting-presented signatures on a Gray kernel
 
 ## 1. Setting

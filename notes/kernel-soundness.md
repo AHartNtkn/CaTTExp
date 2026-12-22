@@ -1732,7 +1732,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 15 | (S-conj) (§4) | `mark-schemes.md` §9.6, projections at conj evidence as terms; then §39.6 | yes: PR 1741, with fixes G1–G4 applied in PR 1755; Agda shadow PR 1761 | — |
 | 16 | Operation symbols of (DES) (§5) | A §1, Part I | yes: PR 1583 | — |
 | 17 | trinit_Δ and the (T-init) filler (§5, §9) | a derived rule: Theorem T (`truncation-of-initial-models.md`) builds it from INIT, DESC, SUB and chapter 8, so its gluing is theirs. Second route: §39.7's Proposition | Theorem T: yes, twice; §39.7: yes, PR 1698 | the current rule (capped and free sorts, `inv` operations X_i → X_i only, nested sorts as sorts of Δ) |
-| 18 | trhom_C, the filler of (T-hom-pt); (O-pd) is derived from it (`truncation-of-initial-models.md` §5.1) | `reviews/t-hom-pt-soundness-and-gluing-check-2026-12-22.md` §2 | yes: the gluing in `reviews/kernel-soundness-40-check-2026-12-22.md` §4; the derivation of (O-pd) in `archive/reviews/theorem-p-truncation-check-2026-12-22.md` | the pasting theorem for Dʲ ⊗ Dᵐ |
+| 18 | *Not an independent row since 2026-12-22.* (T-hom-pt) is a lemma (`rule-replacements.md` Part B), so trhom_C is covered by rows 33 (FULL, with 48), 51 (G-abs), 52 (DESC at v = −) and those of SUB and DESC. (O-pd) is derived from it (`truncation-of-initial-models.md` §5.1) | the lemma: `reviews/t-hom-pt-lemma-check-2026-12-22.md`. For a checker that reads the clause: `reviews/t-hom-pt-soundness-and-gluing-check-2026-12-22.md` §2 | yes: the lemma's check; the clause's gluing in `reviews/kernel-soundness-40-check-2026-12-22.md` §4; the derivation of (O-pd) in `archive/reviews/theorem-p-truncation-check-2026-12-22.md` | none beyond the rows named; for the clause, the pasting theorem for Dʲ ⊗ Dᵐ |
 | 19 | glue^μ, gp^μ, the DESC_{k+1} fillers, the (LOC-fib) data (§5, §7) | A Part III; §32.4, §38.3, §38.10 | yes: PRs 1583, 1625, 1646 | (R1), (R4′) |
 | 20 | Opaque definitions, (opq-mark) (§5) | not glued; the corollary of §40.1 unfolds them first (§40.2 (e)) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §2 | — |
 | 21 | Positive contexts: (SORT), (OP), (CELL), base model, companions d°, r° (§6) | A §3; §39.2 with F1 | yes: PRs 1583, 1669 | — |
@@ -1787,7 +1787,7 @@ Every row marked **no** is a ledger row:
 6. *§3 item 5* is right. Base-fixing gives an equivalence relative to Γ, and that is all Lemma R's last clause and step 3 above use.
 
 
-Two assumptions are already on the ledger and are not gaps in C5⁺. (G-d) is S35, the property criterion. (T-hom-pt) is a primitive rule whose soundness in C is proved relative to the pasting theorem (row 18), and (O-pd) is derived from it.
+One assumption is already on the ledger and is not a gap in C5⁺: (G-d) is S35, the property criterion. (T-hom-pt) used to be a second one. It is a lemma now (row 18), and (O-pd) is derived from it.
 
 **Status.** *Row 47, transport along lax cells (needed for R_μ at a partial marking, E25), was added after the theorem was assembled. It has been checked in lift form (§43.5, PR 2040).* C5⁺ holds at argument level for the kernel as it stands, without opaque definitions, and with them after unfolding. It is relative to (G-a)–(G-d) and the cited inputs named in the table. With the optional rewriting extension it also holds, since Claim D is proved at argument level (§2.6, both checks passed).
 

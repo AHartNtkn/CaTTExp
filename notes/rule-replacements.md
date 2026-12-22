@@ -1,10 +1,10 @@
 # Two rules replaced: (INV-pt) and (T-hom-pt)
 
-2026-12-22, thread "Verify coherence for homwise Steiner diagrams". [Part A checked and in the spec; Part B checked, its spec edits not yet made]
+2026-12-22, thread "Verify coherence for homwise Steiner diagrams". [Part A checked and in the spec; Part B checked and in the spec]
 
 This note holds two spec edits.
 - **Part A** replaces the mark rule (INV-pt) by a second clause of (FULL-mark). It is checked (`reviews/inv-pt-full-mark-merge-check-2026-12-22.md`) and in the spec (§§3.3, 3.7, 6.8), with that check's fix F4: `ps by inv(e)`, and ps evidence at the clause's premise.
-- **Part B** replaces the primitive rule (T-hom-pt) by a lemma. **It is independently checked: PASS** (`reviews/t-hom-pt-lemma-check-2026-12-22.md`), so its edits can be made. The last rule it needs, DESC at v = −, is in the kernel (spec §9.2).
+- **Part B** replaces the primitive rule (T-hom-pt) by a lemma. It is checked (`reviews/t-hom-pt-lemma-check-2026-12-22.md`) and in the spec (§9.1). No rule that concludes `trunc n` is primitive any more.
 
 Part B uses (INV-pt) in its derived form.
 
@@ -106,7 +106,7 @@ The two forms therefore prove the same marks, up to evidence.
 - *No circle.* (SUB), (FULL), (G-abs), (S-conj) and DESC do not use `trunc`. Lemma E uses that ⟦D¹⟧ is a poset over a generic parameter, which `truncation-of-initial-models.md` §5.2 proves without this lemma. (DESC-tr), (T-init) and (O-pd) are not used. (O-pd) is derived from this lemma, as before.
 - *One abstraction, not two.* `truncation-from-homs.md` §8.4 uses (G-abs) twice for a general map over a groupoid. Here the section is d.
 
-### B.4 Edits to make (the check has passed)
+### B.4 The edits [made 2026-12-22, except the checkers in item 7]
 
 1. **Spec §9.1.** In "How the clauses below are read", change "(T-hom-pt) is **primitive**" to "(T-hom-pt) is a lemma (`notes/rule-replacements.md` Part B): detection at Core(C) for each pole, by DESC₀ at both variances". Add it to the list of lemmas. In the list of closure certificates, delete "the one primitive truncation clause is (T-hom-pt)" and say that no truncation clause is primitive. Update the status line and the line in §9.0's table.
 2. **`trhom_C`.** It has the status of `trinit_Δ`: a name for the term of B.3, which the checkers read as a clause until the elaborator builds it. In spec §1.6 and the kernel sheet §5, say so in the row for §9.1.
@@ -123,6 +123,6 @@ The two forms therefore prove the same marks, up to evidence.
 
 | Item | Owner |
 |---|---|
-| Making the edits of B.4; A.5 item 8 (native checker) | this thread |
+| The two clauses in the native checker (A.5 item 8, B.4 item 7), after PR 1772 | this thread |
 | The Rocq side of A.5, item 7 | "Settle the kernel mark judgment" |
-| Rows 33 and 18 of C5⁺ | "Prove the whole kernel sound" |
+| Reading rows 18 and 48 as rewritten | "Prove the whole kernel sound" |

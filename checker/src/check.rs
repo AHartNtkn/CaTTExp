@@ -214,7 +214,7 @@ impl Checker {
             self.canon.insert(["comp3_0", "comp3_1", "comp3_2", "comp3_3"][k as usize], h);
         }
         let s = self.st.star;
-        let l: Vec<TmId> = (0..7).map(|i| self.st.lvl(i)).collect();
+        let l: Vec<TmId> = (0..9).map(|i| self.st.lvl(i)).collect();
         let c0 = self.canon["comp0"];
         // whiskL: (x, y, f : x→y, z, g h : y→z, α : g→h) : f;g → f;h
         {
@@ -241,6 +241,26 @@ impl Checker {
             let ty = self.st.arr(xz, fh, gh);
             let h = self.mk_head(es, ty, "whiskR");
             self.canon.insert("whiskR", h);
+        }
+        // whiskR2: (x, y, f g : x→y, a b : f→g, m : a→b, z, h : y→z) :
+        // whiskR(a, h) → whiskR(b, h), the whisker of a level-2 cell by a map
+        // (Agda's Cy.rwT 0 2; read by the tail's use rule, S78(a1′))
+        {
+            let wr = self.canon["whiskR"];
+            let fty = self.st.arr(s, l[0], l[1]);
+            let aty = self.st.arr(fty, l[2], l[3]);
+            let mty = self.st.arr(aty, l[4], l[5]);
+            let hty = self.st.arr(s, l[1], l[7]);
+            let es = vec![s, s, fty, fty, aty, aty, mty, s, hty].into_iter().map(|ty| Entry { ty, marks: Marks::default() }).collect();
+            let ah = self.st.tm(Tm::Coh(wr, vec![l[0], l[1], l[2], l[3], l[4], l[7], l[8]]));
+            let bh = self.st.tm(Tm::Coh(wr, vec![l[0], l[1], l[2], l[3], l[5], l[7], l[8]]));
+            let fh = self.st.tm(Tm::Coh(c0, vec![l[0], l[1], l[2], l[7], l[8]]));
+            let gh = self.st.tm(Tm::Coh(c0, vec![l[0], l[1], l[3], l[7], l[8]]));
+            let xz = self.st.arr(s, l[0], l[7]);
+            let fhgh = self.st.arr(xz, fh, gh);
+            let ty = self.st.arr(fhgh, ah, bh);
+            let h = self.mk_head(es, ty, "whiskR2");
+            self.canon.insert("whiskR2", h);
         }
         // assoc': (x,y,f,z,g,w,h) : f;(g;h) → (f;g);h
         {
@@ -3100,14 +3120,15 @@ impl Checker {
                 if n > 1 {
                     return Err("Sub: profiles with more than one level are not in this slice".into());
                 }
-                // S_inv (spec §6.9, PR 1301): level profiles are
-                // invertibility profiles, closed by (COH); no other mark
-                if n == 1 && (ms.ps || ms.linv.is_some() || !ms.obj_part().is_empty() || !ms.inv) {
-                    return Err("Sub: a level profile is an invertibility profile (S_inv, spec §6.9): the only level mark is inv".into());
+                // closed profile (S_inv): ms₁ ⊆ [inv]; [] is the unconstrained level
+                // (Sub{ L ; ^{} ; tail } is the 2-core). inv is closed by (COH); other
+                // marks need a closure certificate (§3.9), not in this slice
+                if n == 1 && (ms.ps || !ms.obj_part().is_empty()) {
+                    return Err("Sub: a level mark other than inv needs a closure certificate (spec §6.9)".into());
                 }
-                if n == 1 && tl {
-                    return Err("SUB: a tail above level 1 needs whiskering of 3-cells (not in this slice)".into());
-                }
+                // n = 1 with a tail is formed (S78(a1′)): ι and (SUB-tail), read as
+                // the grpd_2 atom, need nothing more; ⟨–⟩ into it is still rejected
+                // in sub_premise (its tail premise whiskers 3-cells).
                 Ok(self.st.star)
             }
             Cmp::Iota => {
@@ -3364,6 +3385,15 @@ impl Checker {
                 // [x, y, f, g, a, z, h]
                 if let Some(s) = self.ends_in_sub_iota(g[6]) {
                     return Ok(self.sub_level1(g[0], s));
+                }
+            } else if h == self.canon["whiskR2"] {
+                // [x, y, f, g, a, b, m, z, h]: a level-2 cell m ▹ v, inv when
+                // 2 ≥ n + 1 and τ = inv, over any domain (Agda's subAt at j = 2)
+                if let Some((n, _, tail)) = self.ends_in_sub_iota(g[8]) {
+                    if tail && n <= 1 {
+                        return Ok(Some(Marks { inv: true, ..Marks::default() }));
+                    }
+                    return Ok(None);
                 }
             } else if h == self.canon["whiskL"] {
                 // [x, y, f, z, g, h, a] with a = θ ▹ v

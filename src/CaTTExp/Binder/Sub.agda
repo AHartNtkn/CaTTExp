@@ -461,7 +461,10 @@ module SubConstruction (K B : Set)
   -- premise "β inv" (notes/groupoid-core.md §2.2, Proposition H: an
   -- invertible β has invertible components at every cell, Lemma L, so
   -- under S_inv it lies in Sub at every level, and ι is mono). Used
-  -- where the component form does not apply.
+  -- where the component form does not apply. (Outside consCase, ⟨β⟩
+  -- is not marked by subFormerMarks; in the integrated kernel it is inv
+  -- when β is, by (LIFT-inv) through MarksBGL's lamBodies/lamSkip,
+  -- CaTTExp.Kernel and CaTTExp.KernelLiftExamples.)
   consCase : Base → Nat → Bool
   consCase b k = not (cellOKc b k)
 

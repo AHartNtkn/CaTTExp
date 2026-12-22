@@ -285,6 +285,12 @@ impl Parser {
         let mut out = vec![];
         if self.is_sym("{") {
             self.pos += 1;
+            // `^{}`: the empty mark list, wherever marks are parsed (no marks); used for an
+            // unconstrained Sub level, e.g. the 2-core Sub{ L ; ^{} ; tail }.
+            if self.is_sym("}") {
+                self.pos += 1;
+                return Ok(out);
+            }
             loop {
                 out.push(self.atom_mark()?);
                 if self.is_sym(",") {

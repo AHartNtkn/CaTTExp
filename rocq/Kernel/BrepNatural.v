@@ -4,13 +4,14 @@ From CaTTExp Require Import Syntax TypingWith Weakening Subst DesArity DesHeads 
 Import ListNotations.
 
 (* BREP's rules commute with unfolding opaque definitions (the obligation
-   `natural` of Kernel/Definitions.v), for any table that defines no BREP
-   name and whose bodies mention only their arity. *)
+   `natural` of Kernel/Definitions.v), for any table whose bodies mention only
+   their arity and that defines no BREP name which has a rule at some index
+   (what `plain` gives). Every BREP name a result mentions has a rule. *)
 Section Natural.
 Context (sig : Signature).
 Local Notation K := (constants sig).
 Context (brep : brep_name -> K) (defs : definitions sig).
-Hypothesis separate : forall b, defs (brep b) = None.
+Hypothesis separate : forall b ix r, brep_rule brep b ix = Some r -> defs (brep b) = None.
 Hypothesis bodies : scoped_bodies sig defs.
 
 Local Notation uty := (unfold_ty sig defs).
@@ -85,12 +86,23 @@ Qed.
 Lemma u_whisker a b f g al c h :
   utm (whisker a b f g al c h) = whisker (utm a) (utm b) (utm f) (utm g) (utm al) (utm c) (utm h).
 Proof. reflexivity. Qed.
-Lemma u_forall E ms q i s : utm (forall_at brep E ms q i s) = forall_at brep (uctx E) ms q i (usub s).
-Proof. cbn [forall_at unfold_tm unfold_data]. now rewrite separate. Qed.
-Lemma u_leg E ms q i s : utm (leg_at brep E ms q i s) = leg_at brep (uctx E) ms q i (usub s).
-Proof. cbn [leg_at unfold_tm unfold_data]. now rewrite separate. Qed.
-Lemma u_brep b ix s : utm (former (brep b) ix s) = former (brep b) (udata ix) (usub s).
-Proof. cbn [unfold_tm]. now rewrite separate. Qed.
+Lemma u_brep b ix s : defs (brep b) = None -> utm (former (brep b) ix s) = former (brep b) (udata ix) (usub s).
+Proof. intros free. cbn [unfold_tm]. now rewrite free. Qed.
+Lemma u_forall E ms q i s : declaration q i E ms = true ->
+  utm (forall_at brep E ms q i s) = forall_at brep (uctx E) ms q i (usub s).
+Proof.
+  intros ok. apply u_brep.
+  apply (separate _ (d_ctx E ms d_nil) (plain_rule q (take q E) (below q ms) star [has_ctx E ms] no_verdict false)).
+  unfold brep_rule. cbn [b_kind b_q b_i]. now rewrite ok.
+Qed.
+Lemma u_leg E ms q i s : declaration q i E ms = true ->
+  utm (leg_at brep E ms q i s) = leg_at brep (uctx E) ms q i (usub s).
+Proof.
+  intros ok. apply u_brep.
+  apply (separate _ (d_ctx E ms d_nil) (plain_rule q E ms
+    (arr star (forall_at brep E ms q i (id_sub_n K q)) (var i)) [has_ctx E ms] no_verdict false)).
+  unfold brep_rule. cbn [b_kind b_q b_i]. now rewrite ok.
+Qed.
 
 (* Unfolding never adds a variable *)
 Lemma uses_lookup q s i : i < sub_len K s -> uses_from q (sub_lookup K s i) = true -> sub_uses q s = true.
@@ -146,16 +158,31 @@ Lemma u_sort_at q E i : sort_at q (uctx E) i = sort_at q E i.
 Proof. unfold sort_at. rewrite u_lookup. now destruct (lookup E i) as [[|]|]. Qed.
 Lemma u_sort_var q E t : sort_var q E t = true -> sort_var q (uctx E) (utm t) = true.
 Proof. destruct t; try discriminate. cbn [sort_var unfold_tm]. now rewrite u_sort_at. Qed.
-Lemma u_is_op q E i : is_op q (uctx E) i = is_op q E i.
-Proof. unfold is_op. rewrite u_lookup. now destruct (lookup E i) as [[|[|] t u]|]. Qed.
-Lemma u_marks_ok q E ms : marks_ok q (uctx E) ms = marks_ok q E ms.
+Lemma u_mark_ok q E i m : mark_ok q E i m = true -> mark_ok q (uctx E) i m = true.
+Proof.
+  unfold mark_ok. rewrite u_lookup. destruct m; try discriminate.
+  destruct (lookup E i) as [[|[|B t0 u0] src tgt]|]; try discriminate; [|reflexivity].
+  cbn [unfold_ty]. apply u_sort_var.
+Qed.
+Lemma u_marks_ok q E ms : marks_ok q E ms = true -> marks_ok q (uctx E) ms = true.
 Proof.
   unfold marks_ok. induction ms as [|[i m] ms IH]; [reflexivity|]. cbn [forallb].
-  rewrite IH. destruct (Nat.ltb i q); [reflexivity|]. destruct m; try reflexivity. now rewrite u_is_op.
+  rewrite !andb_true_iff. intros [here rest]. split; [|now apply IH].
+  destruct (Nat.ltb i q); [reflexivity|]. now apply u_mark_ok.
+Qed.
+Lemma u_bottom A : bottom (uty A) = option_map (fun '(s, t) => (utm s, utm t)) (bottom A).
+Proof.
+  induction A as [|B IH t u]; [reflexivity|]. destruct B as [|B' t' u']; [reflexivity|].
+  change (bottom (uty (arr (arr B' t' u') t u))) with (bottom (uty (arr B' t' u'))).
+  now rewrite IH.
 Qed.
 Lemma u_entry_ok q E A : entry_ok q E A = true -> entry_ok q (uctx E) (uty A) = true.
 Proof.
-  destruct A as [|B src tgt]; [reflexivity|]. destruct B; [|discriminate]. cbn [entry_ok unfold_ty].
+  destruct A as [|B src tgt]; [reflexivity|].
+  change (entry_ok q (uctx E) (uty (arr B src tgt))) with
+    (match bottom (uty (arr B src tgt)) with Some (s, t) => op_ok q (uctx E) s t | None => false end).
+  unfold entry_ok. rewrite u_bottom. destruct (bottom (arr B src tgt)) as [[s t]|]; [|discriminate].
+  cbn [option_map]. unfold op_ok.
   rewrite !andb_true_iff, !orb_true_iff. intros [[sort|free] target]; split; try now apply u_sort_var.
   - left. now apply u_sort_var.
   - right. apply negb_true_iff in free. apply negb_true_iff. now apply free_unfold.
@@ -168,8 +195,8 @@ Proof.
 Qed.
 Lemma u_positive q E ms : positive q E ms = true -> positive q (uctx E) ms = true.
 Proof.
-  unfold positive. rewrite !andb_true_iff, u_len, u_marks_ok. intros [[a b] d].
-  repeat split; auto using u_entries_ok.
+  unfold positive. rewrite !andb_true_iff, u_len. intros [[a b] d].
+  repeat split; auto using u_entries_ok, u_marks_ok.
 Qed.
 Lemma u_declaration q i E ms : declaration q i E ms = true -> declaration q i (uctx E) ms = true.
 Proof.
@@ -204,11 +231,16 @@ Proof.
   { unfold positive in pos. rewrite !andb_true_iff in pos. destruct pos as [[_ ok] _].
     apply negb_false_iff, Nat.leb_le in guard. exact (entries_lookup q E E d _ ok guard found). }
   destruct src as [j|D0 A0 r0|k0|k0 ix0 r0].
-  - cbn [unfold_tm]. rewrite u_sort_at. destruct (sort_at q E j); intros [= <- <- <-].
-    + now rewrite u_forall, u_comp, u_forall, u_leg, u_model.
+  - cbn [unfold_tm]. rewrite u_sort_at. destruct (sort_at q E j) eqn:sj; intros [= <- <- <-].
+    + assert (dj : declaration q j E ms = true) by (unfold declaration; now rewrite pos, sj).
+      assert (dn : declaration q n E ms = true).
+      { unfold declaration. rewrite pos. cbn [entry_ok bottom op_ok sort_var] in entry.
+        now apply andb_true_iff in entry as [_ e]. }
+      rewrite (u_forall _ _ _ _ _ dj), u_comp, (u_forall _ _ _ _ _ dj), (u_leg _ _ _ _ _ dj), u_model.
+      reflexivity.
     + cbn [subst_tm]. now rewrite u_sub_lookup.
   - intros [= <- <- <-].
-    cbn [entry_ok sort_var] in entry. apply andb_true_iff in entry as [free _].
+    cbn [entry_ok bottom op_ok sort_var] in entry. apply andb_true_iff in entry as [free _].
     cbn [orb] in free. apply negb_true_iff in free.
     pose proof (free_unfold q _ free) as free'.
     pose proof (u_subst_tm (coh D0 A0 r0) v) as e. cbn [subst_tm] in e. rewrite e.
@@ -216,12 +248,28 @@ Proof.
     cbn [uses_from] in free'. unfold sort_at. rewrite free'. reflexivity.
   - intros [= <- <- <-]. reflexivity.
   - intros [= <- <- <-].
-    cbn [entry_ok sort_var] in entry. apply andb_true_iff in entry as [free _].
+    cbn [entry_ok bottom op_ok sort_var] in entry. apply andb_true_iff in entry as [free _].
     cbn [orb] in free. apply negb_true_iff in free.
     pose proof (free_unfold q _ free) as free'.
     pose proof (u_subst_tm (former k0 ix0 r0) v) as e. cbn [subst_tm] in e. rewrite e.
     destruct (utm (former k0 ix0 r0)) as [j'| | |] eqn:us; try reflexivity.
     cbn [uses_from] in free'. unfold sort_at. rewrite free'. reflexivity.
+Qed.
+
+Lemma op_parts_target P q v E ms d W c k : positive q E ms = true ->
+  op_parts brep P q v E ms d = Some (W, c, k) -> declaration q k E ms = true.
+Proof.
+  intros pos. unfold op_parts.
+  destruct (negb (Nat.leb q d)) eqn:guard; [discriminate|].
+  destruct (lookup E d) as [A|] eqn:found; [|discriminate].
+  destruct A as [|B src tgt]; [discriminate|]. destruct B as [|]; [|discriminate].
+  destruct tgt as [n| | |]; try (destruct src; discriminate).
+  assert (entry : entry_ok q E (arr star src (var n)) = true).
+  { unfold positive in pos. rewrite !andb_true_iff in pos. destruct pos as [[_ ok] _].
+    apply negb_false_iff, Nat.leb_le in guard. exact (entries_lookup q E E d _ ok guard found). }
+  cbn [entry_ok bottom op_ok] in entry. apply andb_true_iff in entry as [_ sn].
+  assert (goal : declaration q n E ms = true) by (unfold declaration; cbn [sort_var] in sn; now rewrite pos, sn).
+  destruct src as [j| | |]; [destruct (sort_at q E j)|..]; intros [= _ _ <-]; exact goal.
 Qed.
 
 Lemma u_data_nil : udata d_nil = d_nil. Proof. reflexivity. Qed.
@@ -236,9 +284,10 @@ Lemma u_extend G A : uctx (extend G A) = extend (uctx G) (uty A). Proof. reflexi
 
 Ltac finish :=
   unfold plain_rule, unfold_rule;
-  cbn [parameters premises arity arity_marks result declared is_lift shape map unfold_premise];
-  repeat (rewrite ?u_arr, ?u_star, ?u_var, ?u_forall, ?u_leg, ?u_comp, ?u_whisker, ?u_brep, ?u_model,
-                  ?u_instantiate, ?u_take, ?u_id_sub, ?u_data_ctx, ?u_data_tm, ?u_data_sub, ?u_data_nil);
+  cbn [parameters premises arity arity_marks result declared is_lift shape map app unfold_premise];
+  repeat (first [rewrite u_forall by assumption | rewrite u_leg by assumption | rewrite u_brep by assumption
+                | progress rewrite ?u_arr, ?u_star, ?u_var, ?u_comp, ?u_whisker, ?u_model,
+                  ?u_instantiate, ?u_take, ?u_id_sub, ?u_data_ctx, ?u_data_tm, ?u_data_sub, ?u_data_nil]);
   reflexivity.
 
 Ltac shape :=
@@ -246,6 +295,10 @@ Ltac shape :=
   | |- (match ?d with d_nil => _ | d_ctx _ _ _ => _ | d_ty _ _ => _ | d_tm _ _ => _ | d_sub _ _ => _ end
         = Some _ -> _) => destruct d; try (intros no; discriminate no)
   end.
+
+Ltac free_name ix :=
+  eapply (separate _ ix); unfold brep_rule; cbn [b_kind b_p b_q b_i];
+  repeat match goal with H : _ = _ |- _ => rewrite H end; reflexivity.
 
 Theorem brep_natural b ix r : brep_rule brep b ix = Some r ->
   brep_rule brep b (udata ix) = Some (unfold_rule sig defs r).
@@ -261,15 +314,21 @@ Proof.
     rewrite (u_declaration _ _ _ _ d1), u_len, u_sub_len, d2, d3. finish.
   - destruct (declaration q i c0 m0 && Nat.eqb p (len c) && Nat.eqb (sub_len K s) q) eqn:ok; [|discriminate].
     intros [= <-]. rewrite !andb_true_iff in ok. destruct ok as [[d1 d2] d3].
+    assert (lam_free : defs (brep (mk_brep b_lam p q i)) = None)
+      by free_name (d_ctx c m (d_ctx c0 m0 (d_sub s (d_tm t (d_tm t0 d_nil))))).
     rewrite (u_declaration _ _ _ _ d1), u_len, u_sub_len, d2, d3. finish.
   - destruct (op_parts brep c q s c0 m0 i) as [[[W c'] k]|] eqn:parts; [|discriminate].
     destruct (positive q c0 m0 && Nat.eqb p (len c) && Nat.eqb (sub_len K s) q) eqn:ok; [|discriminate].
     intros [= <-]. rewrite !andb_true_iff in ok. destruct ok as [[d1 d2] d3].
+    pose proof (op_parts_target _ _ _ _ _ _ _ _ _ d1 parts) as dk.
     rewrite (u_op_parts _ _ _ _ _ _ _ _ _ d1 parts).
     rewrite (u_positive _ _ _ d1), u_len, u_sub_len, d2, d3. finish.
   - destruct (op_parts brep c q s c0 m0 i) as [[[W c'] k]|] eqn:parts; [|discriminate].
     destruct (positive q c0 m0 && Nat.eqb p (len c) && Nat.eqb (sub_len K s) q) eqn:ok; [|discriminate].
     intros [= <-]. rewrite !andb_true_iff in ok. destruct ok as [[d1 d2] d3].
+    pose proof (op_parts_target _ _ _ _ _ _ _ _ _ d1 parts) as dk.
+    assert (op_free : defs (brep (mk_brep b_op p q i)) = None)
+      by free_name (d_ctx c m (d_ctx c0 m0 (d_sub s d_nil))).
     rewrite (u_op_parts _ _ _ _ _ _ _ _ _ d1 parts).
     rewrite (u_positive _ _ _ d1), u_len, u_sub_len, d2, d3. finish.
   - destruct (declaration q i c0 m0 && Nat.eqb p (len c) && Nat.eqb (sub_len K s) q) eqn:ok; [|discriminate].
@@ -277,6 +336,8 @@ Proof.
     rewrite (u_declaration _ _ _ _ d1), u_len, u_sub_len, d2, d3. finish.
   - destruct (declaration q i c0 m0 && Nat.eqb p (len c) && Nat.eqb (sub_len K s) q) eqn:ok; [|discriminate].
     intros [= <-]. rewrite !andb_true_iff in ok. destruct ok as [[d1 d2] d3].
+    assert (cell_free : defs (brep (mk_brep b_lam_cell p q i)) = None)
+      by free_name (d_ctx c m (d_ctx c0 m0 (d_sub s (d_tm t (d_tm t0 (d_tm t1 (d_tm t2 d_nil))))))).
     rewrite (u_declaration _ _ _ _ d1), u_len, u_sub_len, d2, d3. finish.
 Qed.
 

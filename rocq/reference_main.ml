@@ -209,12 +209,79 @@ let read_kernel input =
   let rows = read_rows [] in
   check_kernel_table rows query marks expected
 
-(* The same certificate with a schedule after the rows (Kernel/Shared.v) *)
+(* The same certificate with a schedule after the rows (Kernel/Shared.v).
+   Besides the rows above, row 7 is a former with an index:
+     7 NAME PARTS ARGS
+   NAME is one of  0..3 n (DES)  4 h (opaque)  5 k p q i (BREP, k the kind
+   number of Kernel/Brep.v)  6 n (mm_list n)  7 a b c (mm_psub a b c)  8 (SLOT-coh).
+   PARTS is a count and then each part, outermost first:
+     0 c m (i kind grade)^m   a context row c with m marks
+     1 l w_1 .. w_l           a type, as l words of a row type
+     2 t                      a term row
+     3 l a_1 .. a_l           a substitution, last first like ARGS. *)
+let brep_kind = function
+  | 0 -> B_all | 1 -> B_leg | 2 -> B_lam | 3 -> B_beta | 4 -> B_op | 5 -> B_op_beta
+  | 6 -> B_lam_cell | 7 -> B_beta_cell | 8 -> B_lam_hi | 9 -> B_beta_hi
+  | _ -> raise (Input_error "invalid BREP kind")
+
+let parse_name = function
+  | kind :: value :: rest when kind <= 4 -> (parse_kernel_name kind value, rest)
+  | 5 :: k :: p :: q :: i :: rest ->
+      (Brep { b_kind = brep_kind k; b_p = natural p; b_q = natural q; b_i = natural i }, rest)
+  | 6 :: n :: rest -> (Multimap (Mm_list (natural n)), rest)
+  | 7 :: a :: b :: c :: rest -> (Multimap (Mm_psub (natural a, natural b, natural c)), rest)
+  | 8 :: rest -> (Slot_coh, rest)
+  | _ -> raise (Input_error "invalid former name")
+
+let rec split_at n words =
+  if n = 0 then ([], words)
+  else match words with
+    | w :: rest -> let taken, left = split_at (n - 1) rest in (w :: taken, left)
+    | [] -> raise (Input_error "truncated row")
+
+let parse_parts words =
+  let rec part = function
+    | 0 :: c :: m :: rest ->
+        let rec marks k acc rest =
+          if k = 0 then (List.rev acc, rest)
+          else match rest with
+            | i :: kind :: grade :: rest -> marks (k - 1) (annotation i kind grade :: acc) rest
+            | _ -> raise (Input_error "invalid index marks")
+        in
+        let ms, rest = marks m [] rest in
+        (Dp_ctx (reference c, ms), rest)
+    | 1 :: l :: rest -> let ws, rest = split_at l rest in (Dp_ty (rty ws), rest)
+    | 2 :: t :: rest -> (Dp_tm (reference t), rest)
+    | 3 :: l :: rest -> let ws, rest = split_at l rest in (Dp_sub (List.map reference ws), rest)
+    | _ -> raise (Input_error "invalid index part")
+  in
+  match words with
+  | count :: rest ->
+      let rec loop k acc rest =
+        if k = 0 then (List.rev acc, rest) else let p, rest = part rest in loop (k - 1) (p :: acc) rest
+      in
+      loop count [] rest
+  | [] -> raise (Input_error "missing index")
+
+let parse_shared_row = function
+  | 7 :: rest ->
+      let name, rest = parse_name rest in
+      let parts, args = parse_parts rest in
+      Indexed_row (name, parts, List.map reference args)
+  | words -> Plain_row (parse_kernel_row words)
+
+(* Actions: 0 b n c, 1 h, 2 kind value (a former without index), 3 b n c t ty,
+   4 NAME PARTS (a former's premises at an index). *)
 let parse_shared_action = function
   | [0; b; n; c] -> Kcheck_context (flag b, natural n, reference c)
   | [1; h] -> Kcheck_head (reference h)
-  | [2; kind; value] -> Kcheck_premises (parse_kernel_name kind value)
+  | [2; kind; value] -> Kcheck_premises (parse_kernel_name kind value, [])
   | 3 :: b :: n :: c :: t :: ty -> Kcheck_claim (flag b, natural n, reference c, reference t, rty ty)
+  | 4 :: rest ->
+      let name, rest = parse_name rest in
+      (match parse_parts rest with
+       | parts, [] -> Kcheck_premises (name, parts)
+       | _ -> raise (Input_error "trailing words in premises action"))
   | _ -> raise (Input_error "invalid shared schedule action")
 
 let read_shared input =
@@ -234,7 +301,7 @@ let read_shared input =
   let rec read_rows acc =
     match input_line input with
     | "schedule" -> (List.rev acc, read_actions [])
-    | line -> read_rows (parse_kernel_row (numbers line) :: acc)
+    | line -> read_rows (parse_shared_row (numbers line) :: acc)
     | exception End_of_file -> raise (Input_error "missing schedule")
   in
   let rows, actions = read_rows [] in

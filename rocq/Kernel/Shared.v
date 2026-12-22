@@ -20,24 +20,114 @@ Import ListNotations.
 
 Local Notation K := kernel_name.
 
+(* A former's index (spec: the data a head is indexed by, e.g. a BREP
+   declaration and its marks): a list of parts, each a context with marks, a
+   type, a term or a substitution, given by references to earlier rows. *)
+Inductive dpart :=
+| dp_ctx : reference -> marks -> dpart
+| dp_ty : rty -> dpart
+| dp_tm : reference -> dpart
+| dp_sub : list reference -> dpart.
+
+Fixpoint refs_eqb (xs ys : list reference) : bool :=
+  match xs, ys with
+  | [], [] => true
+  | x :: xs, y :: ys => Pos.eqb x y && refs_eqb xs ys
+  | _, _ => false
+  end.
+
+Lemma refs_eqb_sound xs ys : refs_eqb xs ys = true -> xs = ys.
+Proof.
+  revert ys. induction xs as [|x xs IH]; intros [|y ys]; cbn [refs_eqb]; try discriminate; [reflexivity|].
+  intros same. apply andb_true_iff in same as [here rest]. apply Pos.eqb_eq in here as ->. now rewrite (IH ys rest).
+Qed.
+
+Definition dpart_eqb (a b : dpart) : bool :=
+  match a, b with
+  | dp_ctx c ns, dp_ctx c' ns' => Pos.eqb c c' && marks_eqb ns ns'
+  | dp_ty A, dp_ty A' => rty_eqb A A'
+  | dp_tm t, dp_tm t' => Pos.eqb t t'
+  | dp_sub xs, dp_sub ys => refs_eqb xs ys
+  | _, _ => false
+  end.
+
+Fixpoint dparts_eqb (xs ys : list dpart) : bool :=
+  match xs, ys with
+  | [], [] => true
+  | x :: xs, y :: ys => dpart_eqb x y && dparts_eqb xs ys
+  | _, _ => false
+  end.
+
+Lemma dparts_eqb_sound xs ys : dparts_eqb xs ys = true -> xs = ys.
+Proof.
+  revert ys. induction xs as [|x xs IH]; intros [|y ys]; cbn [dparts_eqb]; try discriminate; [reflexivity|].
+  intros same. apply andb_true_iff in same as [here rest]. rewrite (IH ys rest). f_equal.
+  destruct x, y; cbn [dpart_eqb] in here; try discriminate.
+  - apply andb_true_iff in here as [c ns]. apply Pos.eqb_eq in c as ->. now apply marks_eqb_sound in ns as ->.
+  - now apply rty_eqb_sound in here as ->.
+  - now apply Pos.eqb_eq in here as ->.
+  - now apply refs_eqb_sound in here as ->.
+Qed.
+
+Fixpoint eval_data (prefix : @table K) (parts : list dpart) : option (Data K) :=
+  match parts with
+  | [] => Some d_nil
+  | part :: rest =>
+      match eval_data prefix rest with
+      | None => None
+      | Some d =>
+          match part with
+          | dp_ctx c ns => option_map (fun G => d_ctx G ns d) (ctx_at prefix c)
+          | dp_ty A => option_map (fun B => d_ty B d) (eval_rty prefix A)
+          | dp_tm t => option_map (fun u => d_tm u d) (term_at prefix t)
+          | dp_sub args => option_map (fun s => d_sub s d) (eval_args prefix args)
+          end
+      end
+  end.
+
+Lemma eval_data_stable old new (more : extends old new) parts d :
+  eval_data old parts = Some d -> eval_data new parts = Some d.
+Proof.
+  revert d. induction parts as [|part rest IH]; intros d; cbn [eval_data]; [exact id|].
+  destruct (eval_data old rest) as [d'|] eqn:tail; [|discriminate]. rewrite (IH d' eq_refl).
+  destruct part as [c ns|A|t|args].
+  - destruct (ctx_at old c) as [G|] eqn:found; [|discriminate]. now rewrite (ctx_at_stable _ _ more c G found).
+  - destruct (eval_rty old A) as [B|] eqn:found; [|discriminate]. now rewrite (eval_rty_stable _ _ more A B found).
+  - destruct (term_at old t) as [u|] eqn:found; [|discriminate]. now rewrite (term_at_stable _ _ more t u found).
+  - destruct (eval_args old args) as [s|] eqn:found; [|discriminate]. now rewrite (eval_args_stable _ _ more args s found).
+Qed.
+
 (* Rows as read: the raw form kept beside each decoded entry. *)
 Inductive kraw :=
 | kitem : DagTable.item -> kraw
-| kformer : kernel_name -> list reference -> kraw.
+| kformer : kernel_name -> list dpart -> list reference -> kraw.
 
 Definition eval_kraw (prefix : @table K) (raw : kraw) : option (@entry K) :=
   match raw with
   | kitem it => eval_item prefix it
-  | kformer k args => option_map (fun s => term_entry (former k d_nil s)) (eval_args prefix args)
+  | kformer k parts args =>
+      match eval_data prefix parts with
+      | Some d => option_map (fun s => term_entry (former k d s)) (eval_args prefix args)
+      | None => None
+      end
   end.
 
 Lemma eval_kraw_stable old new (more : extends old new) raw value :
   eval_kraw old raw = Some value -> eval_kraw new raw = Some value.
 Proof.
-  destruct raw as [it|k args]; cbn [eval_kraw]; [apply eval_item_stable, more|].
+  destruct raw as [it|k parts args]; cbn [eval_kraw]; [apply eval_item_stable, more|].
+  destruct (eval_data old parts) as [d|] eqn:index; [|discriminate].
+  rewrite (eval_data_stable old new more parts d index).
   destruct (eval_args old args) as [s|] eqn:found; [|discriminate].
   now rewrite (eval_args_stable old new more args s found).
 Qed.
+
+(* Certificate rows: those of DagOperations, and formers with an index. *)
+Inductive srow :=
+| plain_row : kernel_row -> srow
+| indexed_row : kernel_name -> list dpart -> list reference -> srow.
+
+Definition shared_fuel (rows : list srow) := S (length rows).
 
 Record shared_table := {
   shared_raw : PositiveMap.t kraw;
@@ -64,16 +154,21 @@ Definition fresh id st :=
 
 Definition read_shared_row fuel id st row : option shared_table :=
   match row with
-  | ordinary_row it =>
+  | indexed_row k parts args =>
+      if fresh id st then
+        option_map (fun value => add_row id (kformer k parts args) value st)
+          (eval_kraw (shared_entries st) (kformer k parts args))
+      else None
+  | plain_row (ordinary_row it) =>
       if fresh id st then
         option_map (fun value => add_row id (kitem it) value st) (eval_item (shared_entries st) it)
       else None
-  | former_row k args =>
+  | plain_row (former_row k args) =>
       if fresh id st then
-        option_map (fun value => add_row id (kformer k args) value st)
-          (eval_kraw (shared_entries st) (kformer k args))
+        option_map (fun value => add_row id (kformer k [] args) value st)
+          (eval_kraw (shared_entries st) (kformer k [] args))
       else None
-  | definition_row name interface body params declared =>
+  | plain_row (definition_row name interface body params declared) =>
       match PositiveMap.find interface (shared_entries st), term_at (shared_entries st) body with
       | Some (head_entry D A), Some witness =>
           option_map (fun defs => {| shared_raw := shared_raw st; shared_entries := shared_entries st;
@@ -98,7 +193,7 @@ Definition shared_empty :=
   {| shared_raw := PositiveMap.empty _; shared_entries := PositiveMap.empty _;
      shared_definitions := no_definitions |}.
 
-Definition read_shared rows := read_shared_from (table_fuel rows) 1%positive shared_empty rows.
+Definition read_shared rows := read_shared_from (shared_fuel rows) 1%positive shared_empty rows.
 
 Lemma add_row_sound id raw value st :
   shared_sound st -> fresh id st = true -> eval_kraw (shared_entries st) raw = Some value ->
@@ -124,20 +219,24 @@ Lemma read_shared_row_sound fuel id st row next :
   shared_sound st -> kernel_registered (shared_definitions st) ->
   shared_sound next * kernel_registered (shared_definitions next).
 Proof.
-  destruct row as [it|k args|name interface body params declared]; cbn [read_shared_row].
+  destruct row as [[it|k args|name interface body params declared]|k parts args]; cbn [read_shared_row].
   - destruct (fresh id st) eqn:new; [|discriminate].
     destruct (eval_item (shared_entries st) it) as [value|] eqn:computed; [|discriminate].
     intros [= <-] sound made. split; [|exact made].
     exact (add_row_sound id (kitem it) value st sound new computed).
   - destruct (fresh id st) eqn:new; [|discriminate].
-    destruct (eval_kraw (shared_entries st) (kformer k args)) as [value|] eqn:computed; [|discriminate].
+    destruct (eval_kraw (shared_entries st) (kformer k [] args)) as [value|] eqn:computed; [|discriminate].
     intros [= <-] sound made. split; [|exact made].
-    exact (add_row_sound id (kformer k args) value st sound new computed).
+    exact (add_row_sound id (kformer k [] args) value st sound new computed).
   - destruct (PositiveMap.find interface (shared_entries st)) as [[| |D A]|]; try discriminate.
     destruct (term_at (shared_entries st) body) as [witness|]; [|discriminate].
     destruct (define_opaque _ _ _ _) as [defs|] eqn:added; [|discriminate].
     intros [= <-] sound made. split; [exact sound|].
     exact (define_one _ _ _ _ _ _ _ _ made added).
+  - destruct (fresh id st) eqn:new; [|discriminate].
+    destruct (eval_kraw (shared_entries st) (kformer k parts args)) as [value|] eqn:computed; [|discriminate].
+    intros [= <-] sound made. split; [|exact made].
+    exact (add_row_sound id (kformer k parts args) value st sound new computed).
 Qed.
 
 Lemma read_shared_from_sound fuel rows : forall id st next,
@@ -184,17 +283,19 @@ Qed.
 Inductive kaction :=
 | kcheck_context : bool -> nat -> reference -> kaction
 | kcheck_head : reference -> kaction
-| kcheck_premises : kernel_name -> kaction
+| kcheck_premises : kernel_name -> list dpart -> kaction
 | kcheck_claim : bool -> nat -> reference -> reference -> rty -> kaction.
 
 Record kchecked := {
   checked_contexts : PositiveMap.t (PositiveMap.t unit);
   checked_heads : PositiveMap.t unit;
-  checked_premises : list kernel_name;
+  checked_premises : list (kernel_name * list dpart);
   checked_claims : PositiveMap.t (term_claims kernel_names)
 }.
 
-Definition premises_known cache k := existsb (kernel_name_eqb k) (checked_premises cache).
+Definition same_former k parts (entry : kernel_name * list dpart) :=
+  kernel_name_eqb k (fst entry) && dparts_eqb parts (snd entry).
+Definition premises_known cache k parts := existsb (same_former k parts) (checked_premises cache).
 
 Definition kinitial : kchecked :=
   {| checked_contexts := PositiveMap.empty _; checked_heads := PositiveMap.empty unit;
@@ -224,9 +325,9 @@ Definition add_head cache h :=
      checked_heads := PositiveMap.add h tt (checked_heads cache);
      checked_premises := checked_premises cache; checked_claims := checked_claims cache |}.
 
-Definition add_premises cache k :=
+Definition add_premises cache k parts :=
   {| checked_contexts := checked_contexts cache; checked_heads := checked_heads cache;
-     checked_premises := k :: checked_premises cache; checked_claims := checked_claims cache |}.
+     checked_premises := (k, parts) :: checked_premises cache; checked_claims := checked_claims cache |}.
 
 Definition add_claim cache b n c id B :=
   let cl := match PositiveMap.find (wcode b n) (checked_claims cache) with
@@ -306,12 +407,12 @@ Definition khead_wf (D : Ctx K) (B : Ty K) : Type :=
 Definition generic_world (r : rule K) : world K :=
   top kernel_names (parameter_marks kernel_names [] r) (parameters r).
 
-Lemma generic_le w G s k r : fitting kernel_names w G -> head (rule_of R) k d_nil = Some r ->
+Lemma generic_le w G s k d r : fitting kernel_names w G -> head (rule_of R) k d = Some r ->
   oksub w G s (arity r) (arity_marks r) ->
   world_le kernel_names R (generic_world r) (premises_at w G s r).
 Proof.
   intros [fits good] found ds.
-  pose proof (parameters_bound kernel_names R w G s k d_nil r found ds) as bound.
+  pose proof (parameters_bound kernel_names R w G s k d r found ds) as bound.
   destruct (ok_sub_scope kernel_names R w G s _ _ ds) as [scope sized].
   pose proof (scoped_room kernel_names w G s fits scope) as scope'.
   split.
@@ -337,15 +438,15 @@ Proof.
       now rewrite (proj2 (proj1 (proj2 (scope_test (Worlds.room kernel_names w))) _) (scoped_lookup _ s i ibound scope')) in marked.
 Qed.
 
-Lemma premises_from_generic w G s k r : fitting kernel_names w G -> head (rule_of R) k d_nil = Some r ->
+Lemma premises_from_generic w G s k d r : fitting kernel_names w G -> head (rule_of R) k d = Some r ->
   oksub w G s (arity r) (arity_marks r) ->
-  ok_premises kernel_names R (generic_world r) (parameters r) d_nil (premises r) ->
-  ok_premises kernel_names R (premises_at w G s r) (parameters r) d_nil (premises r).
+  ok_premises kernel_names R (generic_world r) (parameters r) d (premises r) ->
+  ok_premises kernel_names R (premises_at w G s r) (parameters r) d (premises r).
 Proof.
   intros fit found ds generic.
   apply (ok_premises_mono kernel_names R R (good_grows _ _ (kernel_good defs)) primitive_stable _ _ _ _ generic).
   - unfold generic_world, Worlds.room. cbn [top values]. now rewrite id_sub_len.
-  - exact (generic_le w G s k r fit found ds).
+  - exact (generic_le w G s k d r fit found ds).
 Qed.
 
 Record ksound (cache : kchecked) : Type := {
@@ -353,8 +454,9 @@ Record ksound (cache : kchecked) : Type := {
     ctx_at E c = Some G -> okctx (wd b n) G;
   heads_sound : forall h D B, present (checked_heads cache) h = true ->
     PositiveMap.find h E = Some (head_entry D B) -> khead_wf D B;
-  premises_sound : forall k r, premises_known cache k = true -> head (rule_of R) k d_nil = Some r ->
-    ok_premises kernel_names R (generic_world r) (parameters r) d_nil (premises r);
+  premises_sound : forall k parts d r, premises_known cache k parts = true -> eval_data E parts = Some d ->
+    head (rule_of R) k d = Some r ->
+    ok_premises kernel_names R (generic_world r) (parameters r) d (premises r);
   claims_sound : forall b n c id G t A, claim_at cache b n c id = Some A ->
     ctx_at E c = Some G -> term_at E id = Some t -> oktm (wd b n) G t A
 }.
@@ -456,23 +558,24 @@ Proof. unfold no_premises. destruct (premises r); [reflexivity|discriminate]. Qe
 
 (* A former's premises: none, or checked once at the generic world, or
    checked here at the occurrence's world. *)
-Definition premise_ok cache b n k (r : rule K) (G : Ctx K) s : bool :=
-  no_premises r || (premises_known cache k && Nat.leb (len G) n) ||
-  premises_ok kernel_names R false fuel (premises_at (wd b n) G s r) d_nil r.
+Definition premise_ok cache b n k parts d (r : rule K) (G : Ctx K) s : bool :=
+  no_premises r || (premises_known cache k parts && Nat.leb (len G) n) ||
+  premises_ok kernel_names R false fuel (premises_at (wd b n) G s r) d r.
 
-Lemma premise_ok_sound cache b n k (r : rule K) (G : Ctx K) (s : Sub K) : ksound cache -> head (rule_of R) k d_nil = Some r ->
-  oksub (wd b n) G s (arity r) (arity_marks r) -> premise_ok cache b n k r G s = true ->
-  ok_premises kernel_names R (premises_at (wd b n) G s r) (parameters r) d_nil (premises r).
+Lemma premise_ok_sound cache b n k parts d (r : rule K) (G : Ctx K) (s : Sub K) : ksound cache ->
+  eval_data E parts = Some d -> head (rule_of R) k d = Some r ->
+  oksub (wd b n) G s (arity r) (arity_marks r) -> premise_ok cache b n k parts d r G s = true ->
+  ok_premises kernel_names R (premises_at (wd b n) G s r) (parameters r) d (premises r).
 Proof.
-  intros sound found ds. unfold premise_ok.
+  intros sound index found ds. unfold premise_ok.
   destruct (no_premises r) eqn:bare; cbn [orb].
-  - intros _. exact (eq_rect_r (fun ps => ok_premises kernel_names R _ (parameters r) d_nil ps)
+  - intros _. exact (eq_rect_r (fun ps => ok_premises kernel_names R _ (parameters r) d ps)
       (no_premise kernel_names R _ _ _) (no_premises_nil r bare)).
-  - destruct (premises_known cache k && Nat.leb (len G) n) eqn:cached; cbn [orb].
+  - destruct (premises_known cache k parts && Nat.leb (len G) n) eqn:cached; cbn [orb].
     + intros _. apply andb_true_iff in cached as [known' short]. apply Nat.leb_le in short.
-      apply (premises_from_generic (wd b n) G s k r); [|exact found|exact ds|].
+      apply (premises_from_generic (wd b n) G s k d r); [|exact found|exact ds|].
       * unfold wd. split; unfold Worlds.room; cbn [top values Worlds.size]; [now rewrite id_sub_len|apply id_sub_scoped; lia].
-      * exact (premises_sound _ sound k r known' found).
+      * exact (premises_sound _ sound k parts d r known' index found).
     + apply premises_ok_sound.
 Qed.
 
@@ -489,13 +592,17 @@ Definition claim_ok cache b n c id B : bool :=
           end
       | _ => false
       end
-  | Some (kformer k args), Some G =>
-      match head (rule_of R) k d_nil with
-      | Some r =>
-          match check_kargs cache b n c args (arity r) with
-          | Some s =>
-              satisfies (wd b n) G s (arity_marks r) && matches (Some (subst_ty (result r) s)) B &&
-              premise_ok cache b n k r G s
+  | Some (kformer k parts args), Some G =>
+      match eval_data E parts with
+      | Some d =>
+          match head (rule_of R) k d with
+          | Some r =>
+              match check_kargs cache b n c args (arity r) with
+              | Some s =>
+                  satisfies (wd b n) G s (arity_marks r) && matches (Some (subst_ty (result r) s)) B &&
+                  premise_ok cache b n k parts d r G s
+              | None => false
+              end
           | None => false
           end
       | None => false
@@ -507,10 +614,14 @@ Definition kstep cache a : option kchecked :=
   match a with
   | kcheck_context b n c => if context_ok cache b n c then Some (add_context cache b n c) else None
   | kcheck_head h => if head_ok cache h then Some (add_head cache h) else None
-  | kcheck_premises k =>
-      match head (rule_of R) k d_nil with
-      | Some r => if premises_ok kernel_names R false fuel (generic_world r) d_nil r
-                  then Some (add_premises cache k) else None
+  | kcheck_premises k parts =>
+      match eval_data E parts with
+      | Some d =>
+          match head (rule_of R) k d with
+          | Some r => if premises_ok kernel_names R false fuel (generic_world r) d r
+                      then Some (add_premises cache k parts) else None
+          | None => None
+          end
       | None => None
       end
   | kcheck_claim b n c id A =>
@@ -574,7 +685,7 @@ Lemma claim_ok_sound cache b n c id G t B : ksound cache ->
   ctx_at E c = Some G -> term_at E id = Some t -> oktm (wd b n) G t B.
 Proof.
   intros sound ambient. unfold claim_ok.
-  destruct (PositiveMap.find id raw) as [[it|k args]|] eqn:stored; [| |discriminate].
+  destruct (PositiveMap.find id raw) as [[it|k parts args]|] eqn:stored; [| |discriminate].
   - destruct it as [i|h args| | |]; try (destruct (ctx_at E c); discriminate).
     + intros ok ctx term. rewrite ctx in ok.
       destruct (consistent id _ stored) as (value & entry & eval). cbn [eval_kraw eval_item] in eval.
@@ -592,22 +703,23 @@ Proof.
       apply ok_coh; try assumption.
       exact (check_kargs_sound cache b n c args G D s sound ctx ambient checked).
   - intros ok ctx term. rewrite ctx in ok.
-    destruct (head (rule_of R) k d_nil) as [r|] eqn:found; [|discriminate].
+    destruct (eval_data E parts) as [d|] eqn:index; [|discriminate].
+    destruct (head (rule_of R) k d) as [r|] eqn:found; [|discriminate].
     destruct (check_kargs cache b n c args (arity r)) as [s|] eqn:checked; [|discriminate].
     apply andb_true_iff in ok as [ok premised]. apply andb_true_iff in ok as [marked ok].
     apply type_matches_sound in ok. injection ok as <-.
     destruct (consistent id _ stored) as (value & entry & eval). cbn [eval_kraw] in eval.
-    rewrite (check_kargs_denotation cache b n c args _ s checked) in eval. injection eval as <-.
+    rewrite index, (check_kargs_denotation cache b n c args _ s checked) in eval. injection eval as <-.
     unfold term_at in term. rewrite entry in term. injection term as <-.
     assert (ds : oksub (wd b n) G s (arity r) (arity_marks r)).
     { apply ok_sub_marked; [exact (check_kargs_sound cache b n c args G _ s sound ctx ambient checked)|exact marked]. }
     apply ok_former; [exact found|exact ds|].
-    exact (premise_ok_sound cache b n k r G s sound found ds premised).
+    exact (premise_ok_sound cache b n k parts d r G s sound index found ds premised).
 Qed.
 
 Lemma kstep_sound cache a next : ksound cache -> kstep cache a = Some next -> ksound next.
 Proof.
-  intros sound. destruct a as [b n c|h|k|b n c id A]; cbn [kstep].
+  intros sound. destruct a as [b n c|h|k parts|b n c id A]; cbn [kstep].
   - destruct (context_ok cache b n c) eqn:ok; [|discriminate]. intros [= <-].
     destruct sound as [cs hs ps cl]. constructor; cbn [add_context checked_heads checked_premises checked_claims]; try assumption.
     + intros b' n' c' G known' ctx. destruct (known_context_add _ _ _ _ _ _ _ known') as [[[<- <-] <-]|old].
@@ -617,14 +729,18 @@ Proof.
     destruct sound as [cs hs ps cl]. constructor; cbn [add_head]; try assumption.
     intros h' D B known' found. destruct (present_add _ _ _ known') as [<-|old]; [|exact (hs h' D B old found)].
     exact (head_ok_sound cache h D B (Build_ksound _ cs hs ps cl) ok found).
-  - destruct (head (rule_of R) k d_nil) as [r|] eqn:found; [|discriminate].
-    destruct (premises_ok kernel_names R false fuel (generic_world r) d_nil r) eqn:ok; [|discriminate].
+  - destruct (eval_data E parts) as [d|] eqn:index; [|discriminate].
+    destruct (head (rule_of R) k d) as [r|] eqn:found; [|discriminate].
+    destruct (premises_ok kernel_names R false fuel (generic_world r) d r) eqn:ok; [|discriminate].
     intros [= <-]. destruct sound as [cs hs ps cl]. constructor; cbn [add_premises]; try assumption.
-    intros k' r' known' found'. unfold premises_known in known'. cbn [add_premises checked_premises existsb] in known'.
-    destruct (kernel_name_eqb k' k) eqn:same.
-    + apply kernel_name_eqb_sound in same as ->. rewrite found in found'. injection found' as <-.
-      exact (premises_ok_sound kernel_names R fuel _ d_nil r ok).
-    + exact (ps k' r' known' found').
+    intros k' parts' d' r' known' index' found'. unfold premises_known in known'.
+    cbn [add_premises checked_premises existsb] in known'.
+    destruct (same_former k' parts' (k, parts)) eqn:same; cbn [orb] in known'.
+    + unfold same_former in same. cbn [fst snd] in same. apply andb_true_iff in same as [same_k same_parts].
+      apply kernel_name_eqb_sound in same_k as ->. apply dparts_eqb_sound in same_parts as ->.
+      rewrite index in index'. injection index' as <-. rewrite found in found'. injection found' as <-.
+      exact (premises_ok_sound kernel_names R fuel _ d r ok).
+    + exact (ps k' parts' d' r' known' index' found').
   - destruct (known_context cache b n c) eqn:ctx_known; [|discriminate].
     destruct (eval_rty E A) as [B|] eqn:ty; [|discriminate].
     destruct (claim_ok cache b n c id B) eqn:ok; [|discriminate]. intros [= <-].
@@ -659,7 +775,7 @@ End Shared.
 Definition check_shared rows actions root annotations expected_mark : bool :=
   match read_shared rows with
   | Some st =>
-      match krun st annotations (table_fuel rows) kinitial actions with
+      match krun st annotations (shared_fuel rows) kinitial actions with
       | Some cache =>
           let defs := shared_definitions st in
           match ctx_at (shared_entries st) (query_ctx root), term_at (shared_entries st) (query_term root),
@@ -693,14 +809,14 @@ Theorem check_shared_sound rows actions root annotations expected_mark :
 Proof.
   unfold check_shared.
   destruct (read_shared rows) as [st|] eqn:parsed; [|discriminate].
-  destruct (krun st annotations (table_fuel rows) kinitial actions) as [cache|] eqn:ran; [|discriminate].
+  destruct (krun st annotations (shared_fuel rows) kinitial actions) as [cache|] eqn:ran; [|discriminate].
   destruct (ctx_at (shared_entries st) (query_ctx root)) as [G|] eqn:ctx; [|discriminate].
   destruct (term_at (shared_entries st) (query_term root)) as [t|] eqn:term; [|discriminate].
   destruct (eval_rty (shared_entries st) (query_ty root)) as [A|] eqn:ty; [|discriminate].
   intros accepted. apply andb_true_iff in accepted as [typed marks_checked].
   apply type_matches_sound in typed.
   destruct (read_shared_sound rows st parsed) as [consistent made].
-  pose proof (krun_sound st annotations (table_fuel rows) consistent actions kinitial cache (kinitial_sound st annotations) ran) as sound.
+  pose proof (krun_sound st annotations (shared_fuel rows) consistent actions kinitial cache (kinitial_sound st annotations) ran) as sound.
   exists st, G, t, A. repeat split; try assumption.
   - exact (claims_sound st annotations cache sound true (len G) _ _ G t A typed ctx term).
   - destruct expected_mark; [now apply includes_verdict_sound|exact I].
@@ -718,6 +834,6 @@ Fixpoint krun_count st ms fuel cache actions n :=
 
 Definition shared_progress rows actions annotations :=
   match read_shared rows with
-  | Some st => Some (krun_count st annotations (table_fuel rows) kinitial actions 0)
+  | Some st => Some (krun_count st annotations (shared_fuel rows) kinitial actions 0)
   | None => None
   end.

@@ -224,7 +224,7 @@ This completes the induction. ∎
 
 (EQ-pt) itself is a rule, sound, with its gluing row argued (`reviews/eq-pt-check-2026-12-22.md`).
 
-**Not covered.** (tail) is for a shape input in the last gap. For k ≥ 2 the inner-gap reading of (OBJ-k) stays a clause (`reviews/core-without-sub-check-2026-12-22.md` §5).
+**Not covered.** (tail) is for a shape input in the last gap. For k ≥ 2 the inner-gap reading of (OBJ-k) is derived separately, by GT′ (`reviews/globe-test-gt-check-2026-12-22.md` §2, second reading `reviews/gt-prime-second-reading-2026-12-22.md`).
 
 **Scope.** The coinductive model and the marked gluing; C for evidence without towers, as for (EQ-pt).
 
@@ -232,5 +232,4 @@ This completes the induction. ∎
 
 - An independent check of `k-core-inputs.md`: the coordinator assigns it.
 - A second look at the repaired items 4 and 6 of Lemma 2, at (Det) and at the lemma in T1: "Build comparison cells for closed binders", who checked the note.
-- Citing the theorem in the spec, with (G-abs) in its list of tools: "Get the groupoid core by comprehension".
-- The inner-gap clause at k ≥ 2: "Derive groupoid marks from the core".
+- Done: the spec cites the theorem with (G-abs) in its list of tools (ch. 6 §6.9), and the inner-gap clause at k ≥ 2 is derived.

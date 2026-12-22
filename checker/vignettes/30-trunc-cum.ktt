@@ -1,0 +1,34 @@
+-- Vignette 30. (T-cum) built from the checked J-replacement (ledger S74(c′);
+-- notes/kernel-checker.md K24). A declared (C : *)^{trunc d} used where
+-- trunc n (d < n) is needed got the witness atom "lemma T-cum" (K16). With
+-- the J-replacement now a kernel derivation at m = 0 (vignette 18) and m = 1
+-- (vignette 29), the two steps are registered as lemmas and the producer
+-- builds the witness: the declared filler carried up level by level, a real
+-- kernel term the checker re-checks. The directive `-- kcheck: trunc-cum NAME`
+-- registers a checked let whose only parameters are C (marked at most
+-- grpd_{max(d+1,1)}) and its filler at level d, and whose type is the filler
+-- at level d + 1.
+import "18-trunc-defined.ktt"
+import "29-trunc-m1-unique.ktt"
+let P3 (C : *) := Lim{ (x y : *) (f g : x -> y) (a b : f -> g) | C, C, id(C), id(C), id2(id(C)), id2(id(C)) }
+-- kcheck: trunc-cum cumA
+-- kcheck: trunc-cum cumB
+-- level −1 → 0: fill-unique of vignette 18 at W = P₂(C) and the universal pair
+let cumA (C : *)^{grpd 1} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) : pi(P2(C); f) -> pi(P2(C); g)
+  := vcomp2(canon(P2(C), C, fl, pi(P2(C); f)), inv_l(canon(P2(C), C, fl, pi(P2(C); g))))
+-- level 0 → 1: uniq of vignette 29 at W = P₃(C) and the universal pair
+let cumB (C : *)^{grpd 1} (fl : pi(P2(C); f) -> pi(P2(C); g)) : pi(P3(C); a) -> pi(P3(C); b)
+  := uniq(pi(P3(C); a), pi(P3(C); b), fl)
+let propfill (C : *)^{trunc -1} : pi(prod(C, C); a) -> pi(prod(C, C); b) := fill_C
+let setfill (C : *)^{trunc 0} : pi(P2(C); f) -> pi(P2(C); g) := fill_C
+let gpdfill (C : *)^{trunc 1} : pi(P3(C); a) -> pi(P3(C); b) := fill_C
+check "a proposition is a set: T-cum built from vignette 18" (C : *)^{trunc -1}
+  : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
+check "a set is a 1-type: T-cum built from vignette 29" (C : *)^{trunc 0}
+  : pi(P3(C); a) -> pi(P3(C); b) := gpdfill(C)
+check "a proposition is a 1-type: two steps" (C : *)^{trunc -1}
+  : pi(P3(C); a) -> pi(P3(C); b) := gpdfill(C)
+check "the same filler at its own level" (C : *)^{trunc 0}
+  : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
+fail "no step down: a set is not a proposition" (C : *)^{trunc 0}
+  : pi(prod(C, C); a) -> pi(prod(C, C); b) := propfill(C)

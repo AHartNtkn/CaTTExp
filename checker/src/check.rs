@@ -75,6 +75,10 @@ pub struct Checker {
     /// C with grpd_{max(n+1,1)} and the filler variable fill_C (plus ctr_C at
     /// n = −2): C ↦ (n, fill_C, ctr_C)
     pub trunc_fill: HashMap<VarId, (i32, TmId, Option<TmId>)>,
+    /// S74(c′): registered cumulativity lemmas (`-- kcheck: trunc-cum NAME`):
+    /// level d ↦ (C, fill at d, body : fill at d + 1), a checked let whose
+    /// only parameters are C (marked at most grpd_{max(d+1,1)}) and fill_C
+    pub trunc_cum: HashMap<i32, (VarId, VarId, TmId)>,
     /// the converse: fill_C or ctr_C ↦ (C, n, is ctr)
     pub fill_of: HashMap<VarId, (VarId, i32, bool)>,
     /// the truncation witnesses in the last checked item's term, by
@@ -109,6 +113,7 @@ impl Checker {
             nf_memo: HashMap::new(),
             fill_stats: Default::default(),
             trunc_fill: HashMap::new(),
+            trunc_cum: HashMap::new(),
             fill_of: HashMap::new(),
             last_trw: [0; 6],
         };
@@ -3244,6 +3249,7 @@ impl Checker {
                 let (_, f, ct) = self.trunc_fill[&v];
                 (f, if n == -2 { ct } else { None })
             }
+            Some(TrK::Cum) if self.cum_built(c, n).is_some() => (self.cum_built(c, n).unwrap(), None),
             Some(k) => {
                 let _ = k;
                 let f = self.mm(Mm::TrW(n, false), vec![c]);
@@ -3263,6 +3269,28 @@ impl Checker {
             }
         }
         Ok(r)
+    }
+
+    /// (T-cum) built: the declared filler of a variable C at level d < n,
+    /// carried up level by level by the registered cumulativity lemmas
+    /// (the checked J-replacement, `trunc-definable.md` §3). None when C has
+    /// no declared filler or a level has no lemma (the witness atom stays).
+    fn cum_built(&mut self, c: TmId, n: i32) -> Option<TmId> {
+        let v = match self.st.tmd(c) {
+            Tm::Var(v) => *v,
+            _ => return None,
+        };
+        let (d, f, _) = self.trunc_fill.get(&v).copied()?;
+        let mut w = f;
+        for l in std::cmp::max(d, -1)..n {
+            let (cv, fv, body) = self.trunc_cum.get(&l).copied()?;
+            let mut s = HashMap::new();
+            s.insert(cv, c);
+            s.insert(fv, w);
+            let mut memo = HashMap::new();
+            w = self.st.subst_tm(body, &s, &mut memo);
+        }
+        Some(w)
     }
 
     /// hd(t) = dim t − 1, and the 0-target of t.

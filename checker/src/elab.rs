@@ -1807,6 +1807,7 @@ impl Elab {
         // S75(b): backwards only when written rev(c), unless the file or the
         // command line asks for automatic inversion
         self.ck.rw_explicit = !(self.rw_auto_inverse || src.lines().any(|l| l.trim() == "-- kcheck: rw-auto-inverse"));
+        let cum_names: Vec<String> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-cum ").map(|x| x.trim().to_string())).collect();
         for it in items {
             if let Item::Import(f) = &it {
                 let p = dir.join(f);
@@ -1847,6 +1848,11 @@ impl Elab {
             let it = self.in_sections(&it);
             self.item(&it);
             let ok = self.results.last().map_or(false, |r| r.ok);
+            if let Item::Let { name, line, .. } = &it {
+                if ok && cum_names.contains(name) {
+                    self.register_cum(name).map_err(|e| format!("line {}: trunc-cum {}: {}", line, name, e))?;
+                }
+            }
             if let (Item::Let { name, .. }, Some(seal)) = (&it, self.seals.last_mut()) {
                 if ok {
                     seal.2.push((name.clone(), it.clone()));
@@ -1865,6 +1871,43 @@ impl Elab {
         if let Some((n, _)) = self.sections.last() {
             return Err(format!("section {} is not closed", n));
         }
+        Ok(())
+    }
+
+    /// S74(c′): register a checked let `NAME (C : *)^{grpd k} (fl : fill at d)
+    /// : fill at d + 1` as the (T-cum) step from d to d + 1; the producer
+    /// then builds T-cum witnesses from it instead of a witness atom.
+    fn register_cum(&mut self, name: &str) -> R<()> {
+        let (params, body) = match self.defs.get(name) {
+            Some(Def::Let { params, body, .. }) => (params.clone(), *body),
+            _ => return Err("not a let".into()),
+        };
+        if params.len() != 2 {
+            return Err("needs exactly the parameters C and its filler".into());
+        }
+        let (cv, fv) = (params[0], params[1]);
+        if self.ck.st.vars[cv as usize].ty != self.ck.st.star {
+            return Err("the first parameter is not an object".into());
+        }
+        let cm = self.ck.st.vars[cv as usize].marks.clone();
+        let c = self.ck.st.var(cv);
+        let fty = self.ck.st.vars[fv as usize].ty;
+        let mut found = None;
+        for d in -1..=0 {
+            if self.ck.fill_ty(c, d)? == fty {
+                found = Some(d);
+            }
+        }
+        let Some(d) = found else { return Err("the second parameter is not a filler over P_{d+2}(C) (d = −1, 0)".into()) };
+        let g = std::cmp::max(d + 1, 1) as u32;
+        if cm.trunc.is_some() || cm.inv || cm.ps || cm.linv.is_some() || cm.grpd.map_or(false, |k| k < g) {
+            return Err(format!("C may carry at most the mark grpd {} (what trunc {} gives)", g, d));
+        }
+        let bt = self.ck.infer(body)?;
+        if bt != self.ck.fill_ty(c, d + 1)? {
+            return Err(format!("its type is not the filler at level {}", d + 1));
+        }
+        self.ck.trunc_cum.insert(d, (cv, fv, body));
         Ok(())
     }
 

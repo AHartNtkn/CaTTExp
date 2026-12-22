@@ -160,7 +160,9 @@ pub enum TrK {
     /// the telescope parameter of a coherence head's own context variable
     Hyp,
     /// (T-cum) from a lower declared level: the J-replacement of
-    /// `trunc-definable.md` §3 (sketch; kernel term open, S74(a))
+    /// `trunc-definable.md` §3. The atom stays only when no cumulativity
+    /// lemma is registered for a level (`-- kcheck: trunc-cum`, K24); with
+    /// one, the producer builds the witness from the declared filler
     Cum,
     /// (T-lim): a lemma whose witness `grpd-locality.md` §9.2 constructs
     /// (sketch; not built by this checker)

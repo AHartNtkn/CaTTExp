@@ -202,6 +202,7 @@ A k-cell of E is *distinguished* if it is in the image of the lift structure at 
              with n-truncated fibres, with all maps between them over the base
              (gluing of families, and of maps, with uniqueness at every level)
 ```
+When μ marks every positive-dimensional variable, the filler v of DESC_{k+1} at an invertible θ is `inv` by (LIFT-inv) (chapter 3, §3.3), the R_μ instance. For partial μ, both that and the question whether the mates of v are `inv` at a θ that is only cocartesian are open (`notes/marks-soundness.md` §11.2).
 *Fibrewise localisation (LOC-fib), adopted 2026-12-22 (ledger S64(d′)).* One further mark clause, on the localisation head of §9.7:
 ```
 (LOC-fib)   (G, q, …) : Fib(C)        w : W → [⟦D¹⟧, G]^♮

@@ -2,6 +2,8 @@
 
 *2026-12-22, ledger S64(c⁗)(ix). By "Check the strict inner interchange proof". Subjects: `k-core-density-check-2026-12-22.md` §§2 and 6 (PR 2155), and the open point "t is monic" of `k-core-by-homs.md` §2. By hand, argument level. (D)_W, H_k, items 1–8 and Q(X, i) as in those notes and r6. ABS(k) means "the k-core exists with its lifting rule".*
 
+> **2026-12-22: `k-core-theorem.md` is the one complete proof** (closure, monicity, lifting rule and `grpd_k` for every k ≥ 2, with (EQ-pt), without SUB; not yet independently checked). Its §4 repairs one point here: κ must be used at the ends of the arrow itself, since shifts of κ agree with it only one stage later.
+
 > **Parallel work.** While this was written, `k-core-by-homs.md` gained §4 (density for (∞,1)-objects, sketch) and §5 (Prop. 3: t is monic, *given density*). Steps 1 and 2 of §3 below agree with that proof. Step 4 below removes the density hypothesis. I have not checked §4 or (CONE) there.
 
 ## Verdict

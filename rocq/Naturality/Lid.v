@@ -1,6 +1,7 @@
 From Stdlib Require Import Arith.PeanoNat Lists.List.
 From CaTTExp Require Import Syntax TypingWith Subst GrayMarks DesArity DesHeads Kernel.Names
   Kernel.Marks Kernel.Typing Naturality.Glue Naturality.DimOne.
+From CaTTExp Require Export Naturality.Cells.
 Import ListNotations.
 
 (* Lids of invertible cylinders (notes/mark-schemes.md §9.6, Lemma F), as terms
@@ -16,22 +17,6 @@ Import ListNotations.
    gives the typing and judge_subst the marks. Also the generic boundary for
    2-cells, whose lid and filler are in LidTwo.v. Triangle.v has the triangle
    cell they need. *)
-(* A cell with its type *)
-Section Cells.
-Context {K : Type}.
-Definition cell_over := (Tm K * Ty K)%type.
-
-(* Composites along dimension k, with their types *)
-Definition cc k (a b : cell_over) : cell_over :=
-  (comp k (fst a) (snd a) (fst b) (snd b), comp_type k (fst a) (snd a) (fst b) (snd b)).
-Definition ident (x : cell_over) : cell_over :=
-  let n := dim K (snd x) in
-  (identity n (of_list sub_empty (bd (snd x))) (fst x), arr (snd x) (fst x) (fst x)).
-Definition from (c : cell_over) : Tm K := match snd c with arr _ a _ => a | star => var 0 end.
-Definition to (c : cell_over) : Tm K := match snd c with arr _ _ b => b | star => var 0 end.
-Definition base (c : cell_over) : Ty K := match snd c with arr B _ _ => B | star => star end.
-End Cells.
-Arguments cell_over : clear implicits.
 Local Notation K := kernel_name.
 Definition cell := cell_over K.
 

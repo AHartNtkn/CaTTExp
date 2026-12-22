@@ -223,6 +223,8 @@ The fourth binding former. A construction at a generic point of a groupoid exten
           R : Sect_Γ(P → Y) → Sect_{Γ, g : ⊤ → G}(P_g → Y_g),   s ↦ s|_{Y_g}
           ⟹  LIFT (chapter 7, §7.1) for R, its codomain judged in Γ, g
 ```
+The raw terms display the type of the section, abs(G, q, r; g. t : A) (chapter 1, §1.1).
+
 LIFT₀ gives, for a section t of P_g → Y_g in Γ, g, a section abs(t) of P → Y in Γ and an `inv` cell β_t : abs(t)|_{Y_g} ⇒ t. LIFT_{k+1} joins any two sections with a common restriction, one level up. A form with only abs and β would have no η-law, which breaks surface conservativity (§6.8, "Why η is not a primitive").
 
 - *Sound in Cat_ω.* G is a space, so it is the colimit of its points. Y = colim_g Y_g, because pullback along Y → G preserves colimits over a groupoid. So the sections of P → Y are the limit over g ∈ G of the sections of the fibres. A term in Γ, g is a family over G, functorial along its paths, and so it is an element of that limit.

@@ -1115,3 +1115,9 @@ This replaces §32's DESC item and §32.1's κ_v.
 **Item 4 (mine) is unblocked.** Its two inputs are now available along D. Nest is a (SLOT-coh) instance. The slot action on the inv cell p ∘ (η ⊗ η) ≅ η is an instance of the inv-cell form, because that cell is a comparison of the free-object and tensor universal properties, hence inv. So "both composites restrict to the same diagram" holds by cells in D, and §34.9 item 4's contractibility argument (already checked, PR 1503) completes it. *Status:* sketch, at the level of its inputs.
 
 **Still open for route (B):** the (HR) span-translation clause for the (SLOT-coh) heads (S40, in progress).
+
+**§32.4 (1), corrected after the mark thread's reading (2026-12-22).** (2) and (3) passed. In (1), β on a piece x compares (ι^r_x)*σ*E with (γ_τ x)*(ι^{r′}_x)*E. These are pullbacks along the different maps σ ∘ ι^r_x and ι^{r′}_x ∘ γ_τ(x), which agree only up to the cocone cell σι^r ≅ ι^{r′}γ_τ. So β is the iterated-pullback comparisons pasted with the cocartesian transport along that cell. At the unmarked lax cocone cells it is also matched with γ's transition cylinders. Two ingredients are added:
+- (a) *The cocone cell is inv,* by the colimit former's head-mark clause for the induced σ.
+- (b) *Transport along an inv base 2-cell α : f ≅ g, f*E → g*E, is in D by evidence.* Its inverse is the transport along α⁻¹. Its cancellation cells are composites of ℓ^♮'s functoriality cells, the unit and ε^♮, which are all derivably inv.
+
+β's naturality cells use the same two ingredients. With them, (1) is a sketch read by the mark thread.

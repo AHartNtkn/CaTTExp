@@ -1525,14 +1525,14 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 |---|---|---|---|---|---|
 | `ps` | yes, pseudo-ness | yes, factors through an epi natural in S (PR 1550) | §12 | **yes**, `ps by conj(θ; e_θ, e′)` (spec §3.7) | covered |
 | gap `mix(A\|W)` | yes | yes, as `ps` | §12 (owner "Get the groupoid core by comprehension" for the gap clauses) | **yes, by evidence**: `conj(θ; e_θ; m)`, spec §8.1, at any gap and one level up under the cells clause (checked, `reviews/mix-evidence-2026-12-22.md`). θ ∈ D always carries finite evidence e_θ | covered |
-| `grpd_k` | yes, orthogonality class | yes, relative test (PR 1550) | §12 | needed for objects and operations: an object or map joined to a `grpd_k` one by D is `grpd_k`. Expected from the core derivation of the groupoid marks | open, asked of "Derive groupoid marks from the core" |
-| `trunc n` | yes | yes | §12 | expected as for `grpd_k` | open, same owner |
+| `grpd_k` | yes, orthogonality class | yes, relative test (PR 1550) | §12 | **yes, in datum form** (argued by "Derive groupoid marks from the core"; lemma requested in grpd-datum §4). Objects: s′ := Sub(f) ∘ s ∘ g, ε′ inv by (INV-fac), atom via (S-sub). Maps: the k-core datum transports the same way. Evidenced cells give evidenced ε′, so the use rule must accept the evidenced forms | covered, modulo the lemma; the map-level use rule above level k waits on grpd-datum §7.1.4 3′ (K2) |
+| `trunc n` | yes | yes | §12 | **yes, in datum form**: the `grpd_k` datum plus fill_X, transported by whiskering and conjugation (Lemma C) | covered, modulo the same lemma |
 | `linv_p` | yes | carriers have no mark clause in §9.3 (S82 D4) | — | — | waits on D4 |
 | user schemes with replete readings | yes | per scheme: closure under limits is part of Theorem 9.5's hypotheses | Theorem 9.5 (§12 says it is unaffected) | the scheme's clauses must be closed under conjugation; Theorem 9.5's derived transport | covered when the scheme's semantic class is replete |
 | user schemes without a replete reading | no | — | — | — | **excluded**: A §4 needs invariance, and §35.1 shows no such test is invariant |
 | `inv` from towers (entailment certificates into Inv, cyclic fixE projections, (INV-clock)) | — | — | fail in C (§12, Lemma T ⇒) | — | item (h), §38.7: read as Inv-tower marks relative to the syntactic certificate, as A II does for the clock |
 
-**Status:** the lemma and table are written. Two inputs are asked of owners: (d) for `grpd_k` / `trunc` (`mix` is answered: covered by the conj evidence of spec §8.1). `linv_p` waits on S82 D4. Item (h) is attempted in §39.6.
+**Status:** the lemma and table are written. Two inputs are asked of owners: the lemma for transport of `grpd_k` / `trunc` data along D (requested in grpd-datum §4), and (K2) for the map-level use rule. `mix` is covered by spec §8.1's conj evidence. `linv_p` waits on S82 D4. Item (h) is attempted in §39.6.
 
 ### 39.5 Effect of the pending rule changes
 

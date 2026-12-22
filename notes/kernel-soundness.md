@@ -1766,7 +1766,7 @@ Every row marked **no** is a ledger row:
 - **E17** (rows 30, 35, 36, 38) and **E18** (rows 11, 20). **Closed:** checked, correct with fixes, applied (`reviews/kernel-soundness-40-check-2026-12-22.md`).
 - **E19**: row 15, projections at (S-conj) evidence (`mark-schemes.md` §9.6). **Closed:** checked (PR 1741), fixes G1–G4 applied (PR 1755), Agda shadow merged (PR 1761).
 - **E20**: row 41, (HR) over Π with cells. **Closed:** (SLOT-coh⊗) over (T0) and (T1) contexts gives every (HR) cell the gluing needs (§§41–41.3, checked), with shapes restricted to 𝒮 (PRs 1881, 1887, 1895). The gluing uses no rewriting-form head.
-- **The optional rewriting extension** (`slot-coherence.md` §2.8, PR 1930): not part of the kernel. With it, C5⁺ holds given Claim D (§2.6; outbox `planar-operad-squier.md`). Owner of Claim D: S40.
+- **The optional rewriting extension** (`slot-coherence.md` §2.8, PR 1930): not part of the kernel. With it, C5⁺ holds given Claim D (§2.6). Claim D has a researchers' answer (`conjectures/answered/planar-operad-squier-{comparison,branchings}-2026-12-22.md`). Q1 is checked; Q3, the case used, is under check. Owner of Claim D: S40.
 - **E21**: rows 25 and 44, the lid lemma over B. **Closed:** the version over B is the lid lemma in the fibre object H_{B′}, and both the lid lemma (PR 1741) and the reduction (PR 1738) are checked.
 
 Two assumptions are already on the ledger and are not gaps in C5⁺. (G-d) is S35, the property criterion. (T-hom-pt) is a primitive rule whose soundness in C is proved relative to the pasting theorem (row 18), and (O-pd) is derived from it.

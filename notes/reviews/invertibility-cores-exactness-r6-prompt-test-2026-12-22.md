@@ -73,3 +73,14 @@ I did not check the claim that the walking adjunction has an epimorphic 2-core b
 - Path grep clean. The papers arXiv:2607.18418 and arXiv:2608.02592 exist with fitting titles. I did not check the theorem numbers.
 
 After X1–X6 are applied, a read of the changed passages is enough.
+
+## 7. Reread of the changed passages (PR 1940), 2026-12-22
+
+**Verdict: PASS, with three wording fixes, which I made directly.** X1–X6 are applied correctly. The new counterexample (Z = ⊤, T = Y = B²ℕ) is right: the hom map ⊤ → Bℕ has no cartesian lift of n ≠ 0. The ambient argument for (a), and for (b) at d ≥ 2, through the core functors is right as a sketch.
+
+Fixes made:
+1. *A₀.* The text made A₀ the object of maps, which has no evaluation to Y without a point of the globe. It is now P_d ×_N 𝔻, with P_d the groupoidal object of the passing maps. The name G for the family of globes clashed with G for a groupoid, so it is 𝔻.
+2. *The B²ℕ example* used a letter x that is not defined. It now says that Z → Y is the identity.
+3. *Item 3* now says that the mixed cells in the localisation come from cells with groupoidal parameters. That was already the meaning of "cell" in the Background, and the detection argument needs it.
+
+**For the owner.** Point 3 is stronger than the kernel's rule. In spec §8.1, (MIX-intro) asks for the premise at every X, not only at groupoidal X. Detection, and with it the reduction for the low cores, needs the groupoidal test. For the kernel this is an extra input, called (GLT) in `../truncation-from-homs.md` §2, which holds in Cat_ω. The prompt is fine, since it states the stronger rule. The transfer to the kernel is owed.

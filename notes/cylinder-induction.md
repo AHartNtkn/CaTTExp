@@ -31,55 +31,56 @@ A is a cell type, a mark judgment, a comparison, or a cylinder of these. When A 
 
 It is enough to have the rule for a telescope Π with **one** entry x : B:
 ```
-Γ ⊢ a : B,   Γ, b : B, c : a → b inv ⊢ A,   Γ ⊢ d : A[a, 1_a]
-⟹   ind(A; d) : A over Γ, b, c,      κ_d : ind(A; d)[a, 1_a] → d   inv
+Γ ⊢ a : B,   Γ, b : B, c : a ⇝ b inv, q⃗ ⊢ A,   Γ ⊢ d : A[a, 1, refl⃗]
+⟹   ind(A; d) : A over Γ, b, c, q⃗,      κ_d : ind(A; d)[a, 1, refl⃗] ≅ d   inv
 ```
-Here B is ⋆ or a type of cells. No cylinder of dimension above 0 occurs in the rule: c is one cell between a and b. This is the form encoded in `rocq/Kernel/Ind.v`.
+- c is a cylinder over the identity of the boundary of B: one cell, whose type is that of a cell a → b up to unitors.
+- q⃗ is one comparison if the entry carries a user scheme or is itself a comparison, and nothing otherwise.
 
-*Scope.* The argument below is for telescopes without entries marked by a user scheme, and for A a cell type or a built-in mark judgment. The case of user schemes is open (end of this section). Until it is settled, the rule for telescopes with such entries has to be kept as a rule.
+*The form with a cell c : a → b* (`rocq/Kernel/Ind.v`, entries without q⃗) gives this one. Write ν(c) for the cylinder made from c by unitors, with inverse ν̄. Move d along 1 ⇛ ν(1_a), use the rule at the type A[b, ν(c)], put c := ν̄(c_x), and move along ν(ν̄(c_x)) ⇛ c_x. The computation cell is then obtained as in step 5 below. With a comparison q this does not work directly, because q would have to be carried through ν. So for entries with a user scheme the rule should be stated with the cylinder over 1, which is also where refl lives.
 
-An earlier version was checked in `reviews/cylinder-induction-prop0-check-2026-12-22.md` (CORRECT WITH FIXES). H1 and H2, the missing moves in steps 3 and 4, are applied. H3, the circular step 5, is replaced by an argument different from the one proposed there: d is corrected in advance, so no loop has to be compared with 1. This version is [argued, unchecked].
+*Status.* An earlier proof, by Lemma F and for entries without comparisons in effect, was checked in `reviews/cylinder-induction-prop0-check-2026-12-22.md` (CORRECT WITH FIXES H1–H3). The proof below replaces it. It covers user schemes, and does not use Lemma F or compare loops. [argued, unchecked]
 
-**Moves.** Write T_c(d) := ind(A; d)[b, c], and call T_c : A[a, 1] → A[b, c] a *move*. For cells w, w′ : a → b and an `inv` θ : w ⇛ w′, the rule for the entry w, with a and b fixed, gives the *fixed-end move* M_θ : A[b, w] → A[b, w′]. It is a move too. Write x ~ y if there is an `inv` cell between them. Only the one-entry rule is used in the next lemma.
+**Moves.** Let Φ be a telescope for which the rule holds, with base point δ and generic point (y, c) of E_δ; c includes the comparisons. Write T_c(d) := ind(A; d)[y, c], and call T_c : A[δ, 1] → A[y, c] a *move along Φ*. The cylinders between two fixed ends form a telescope with as many entries as Φ, whose entries over marked ones carry comparisons. For θ : w ⇛ w′ between two such cylinders, the rule there gives the *fixed-end move* M_θ : A[y, w] → A[y, w′]. Write x ~ y if there is an `inv` cell between them, or, for evidence and comparisons, a comparison over 1.
 
-**Lemma 0.**
-1. *(congruence)* d ~ d′ implies T_c(d) ~ T_c(d′).
-2. *((C4) at one entry)* M_θ(T_c d) ~ T_{c₂}(d) for θ : c ⇛ c₂.
-3. *(fixed-end moves compose)* M_{θ′}(M_θ d) ~ M_{θ ∗ θ′}(d).
-4. *(left inverse)* Every move T has a composite of moves S with S(T d) ~ d.
-5. *(right inverse)* The same S satisfies T(S y) ~ y.
+All composites below are *defined by the rule*: c ∗ u by the rule on u, with base c, so that c ∗ 1 ~ c by κ. Comparisons are composed along with the cylinders in this way, so nothing but refl is needed to introduce them.
+
+**Lemma 0.** Let n ≥ 1, and suppose the rule holds for every telescope with n entries. Then for moves along telescopes with n entries:
+1. d ~ d′ implies T_c(d) ~ T_c(d′).
+2. θ ~ θ′ implies M_θ(d) ~ M_{θ′}(d), and M_θ(d) ~ d if θ ~ 1.
+3. M_{θ′}(M_θ d) ~ M_{θ ∗ θ′}(d).
+4. Every move T has a composite of moves S with S(T d) ~ d.
+5. The same S satisfies T(S y) ~ y.
 
 *Proof.*
-1. The rule on c, at the type T_c(d) → T_c(d′). At c = 1 the base is κ, the given cell, and κ⁻.
-2. The rule on (c₂, θ). At θ = 1 the base is κ of M₁.
-3. The rule on θ′. At θ′ = 1 both sides are joined to M_θ d, the left by κ and the right by (2) at the unitor θ ⇛ θ ∗ 1.
-4. *Construction.* By the rule on (b, c) there are c̄ : b → a, with base 1_a, and ε : c ∗ c̄ ⇛ 1_a, with base ε° := (1 ∗ κ) followed by the unitor. Let ρ : c ⇛ c ∗ 1_b. For y : A[b, c] put S(y) := M_ε(T″_{c̄}(M_ρ y)), where T″ is the move from b for the family A″(x, u) := A[x, c ∗ u], u : b → x.
+1. The rule on c. At c = 1 the base is κ, the given cell, and κ⁻.
+2. The rule on the cell θ ⇛ θ′, one level up. At the identity both sides are the same term. If θ ~ 1, add κ.
+3. The rule on θ′. At θ′ = 1 the left side is joined to M_θ d by κ, and the right side by (2), since θ ∗ 1 ~ θ.
+4. *Construction.* By the rule on (y, c) there is c̄ : y ⇝ δ with base 1, so κ : c̄₁ ⇛ 1. Let ρ : c ⇛ c ∗ 1 be the reverse of the computation cell of c ∗ –. Let σ : 1 ⇛ 1 ∗ 1 ⇛ 1 ∗ c̄₁ be ρ at c = 1, followed by 1 ∗ κ⁻. By the rule on (y, c) there is ε : c ∗ c̄ ⇛ 1, with base σ⁻ at c = 1. For z : A[y, c] put S(z) := M_ε(T″_{c̄}(M_ρ z)), where T″ is the move based at y for the family A″(x, u) := A[x, c ∗ u].
 
-   *S(T_c d) ~ d.* The rule on (b, c). At c = 1, by κ and (1), the goal is M_{ε₁}(T″_{c̄₁}(M_ρ d)) ~ d, where κ : c̄₁ ⇛ 1 and ε₁ ~ ε°.
-   - By (2) at κ⁻ and by κ, T″_{c̄₁}(z) is joined to z moved along κ⁻ in the family u ↦ A[a, 1 ∗ u]. That is joined to M_{1 ∗ κ⁻}(z), by the rule on the cell moved along.
-   - By (3), the left side is joined to M_ℓ(d), with ℓ := ρ ∗ (1 ∗ κ⁻) ∗ ε₁. Replacing ε₁ by ε° and cancelling κ⁻ against κ leaves two unitors at 1, which a coherence joins to 1. So ℓ ~ 1, and M_ℓ(d) ~ M₁(d) ~ d by (2) and κ.
+   *S(T_c d) ~ d.* The rule on (y, c). At c = 1, by κ and (1), the goal is M_{ε₁}(T″_{c̄₁}(M_ρ d)) ~ d.
+   - T″_{c̄₁}(z) ~ M_{1 ∗ κ⁻}(z), by the rule on the cell 1 ⇛ u that is moved along. At the identity both sides are joined to z.
+   - By (3) and (2), the left side is joined to M_ℓ(d) with ℓ := σ ∗ ε₁ ~ σ ∗ σ⁻ ~ 1. The base of ε was chosen for this, so no coherence has to be compared with 1.
+   - By (2), M_ℓ(d) ~ d.
 5. S is a composite of moves, so by (4) and (1) it has a left inverse R. Then T(S y) ~ R(S(T(S y))) ~ R(S y) ~ y. The second step is (4) at d := S y. ∎
 
-**Proposition 0 [argued, unchecked].** Within the scope above, the rule for one entry, with its mark clause, gives the rule and κ for every Π.
+The inverses σ⁻, κ⁻ with their cancellations are (DES), which the rule gives by itself (§6), with comparisons reversed and cancelled in the same way.
 
-*Proof.* (DES) is derivable from the one-entry rule (§6 uses only one entry), and Lemma F (`mark-schemes.md` §9.6) needs nothing beyond (DES) and the action of coherence terms on cylinders. Induct on the number of entries. Let Π = (Π₀, x : B), δ = (δ₀, a), and suppose the rule holds for Π₀, with E₀ its telescope and (δ′₀, c₀) its generic point.
-1. *The entry moved along c₀.* By the rule for Π₀, at the type B[δ′₀] with base a, there is a° : B[δ′₀] over Γ, E₀. By the rule for Π₀ again, there is an `inv` cylinder f° over c₀ from a to a°. Its base is κ⁻, with unitors.
-2. *The last entry.* What remains of E_δ over Γ, E₀ is (x′, c_x), with c_x an `inv` cylinder over c₀ from a to x′. The one-entry telescope at a° is (x′, u : a° → x′ `inv`). Composing with f° sends u to f° ∗ u, and Lemma F gives u = g(c_x) with an `inv` cell f° ∗ g(c_x) ⇛ c_x.
-3. *The base.* Write a°_b, f°_b for a°, f° at the base of E₀. A cell c : a → b, corrected by unitors, gives a cylinder ν(c) over 1. Three moves take d : A[δ₀, 1; a, 1] to d° : A[δ₀, 1; a°_b, f°_b]:
-   - the fixed-end move along the coherence 1 ⇛ ν(1_a);
-   - the move along κ⁻ : a → a°_b, for the family A[δ₀, 1; b, ν(c)];
-   - the fixed-end move along ν(κ⁻) ⇛ f°_b, the filler from step 1.
-4. *Extension.* The rule for Π₀ at the type A[δ′₀, c₀; a°, f°] extends d° over Γ, E₀. The fixed-end move along f° ⇛ f° ∗ 1 brings it to A[…; a°, f° ∗ 1]. The one-entry rule at a° extends the result to A[…; x′, f° ∗ u]. Substituting u := g(c_x) and moving along the cell of step 2 gives a term t(d) of A over Γ, E_δ.
-5. *κ.* At (δ, 1), the rule for Π₀ is removed by its κ and by Lemma 0(1). So t(d)[δ, 1] ~ P(d), where P is a composite of moves from A[δ, 1] to itself. By Lemma 0(5) and (1) there is a composite of moves S with P(S d) ~ d. **Define ind(A; d) := t(S d).** Then ind(A; d)[δ, 1] ~ P(S d) ~ d, and this is κ_d.
-6. *Marks.* Each move preserves marks by the one-entry mark clause, so S d and t(S d) have the marks of d. All the joining cells are `inv` by the mark clause and (OP-inv). ∎
+**Proposition 0 [argued, unchecked].** The rule for one entry, with its mark clause, gives the rule and κ for every Π.
 
-Lemma 0 and Proposition 0 use neither Theorem 5 nor Lemmas 3 and 4, so there is no circle. So a checker never has to build a cylinder of a telescope, as long as no entry carries a user scheme. For the soundness argument this means that E_δ is the based path space at one cell.
+*Proof.* Induct on the number n of entries, for all telescopes at once. Let Π = (Π₀, x : B), δ = (δ₀, a), and work over Γ′ := Γ, E_δ, with generic point z = (δ′₀, c₀; X), where X = (x′, c_x), with e′ and q if x is marked. The rule holds for Π₀ and for one entry, so Lemma 0 holds for both. The idea is to carry X back to the fibre over δ₀, instead of a forward. There X is a base value, so q never has to be taken apart.
+1. *Carrying X.* Let (δ″, p) be the generic point of the telescope of Π₀ based at **δ′₀**, over Γ′. By the rule for Π₀ over Γ′ there is X^p, a value of the last entry over c₀ ∗ p, with its comparison to a. Its base value, over c₀ ∗ 1, is X moved along c₀ ⇛ c₀ ∗ 1. Put Z(p) := (δ″, c₀ ∗ p; X^p), a point of E_δ over Γ′.
+2. *From Z(1) to z.* A[Z(1)] → A[z] is a composite of moves: one along the cell c₀ ∗ 1 ⇛ c₀, carrying the last entry with it, and then moves of the last entry alone. These are a move of x (with its evidence) along the computation cell, and a fixed-end move of (c_x, q), one level up. The cells and comparisons they need are computation cells and the cells of Lemma 0(1)–(3).
+3. *From d to Z(c̄₀).* Let ε₀ : c₀ ∗ c̄₀ ⇛ 1 be as in Lemma 0(4) for Π₀. Carrying X^{c̄₀} along ε₀ gives a value X° of the last entry over (δ₀, 1).
+   - The rule for one entry, at a, takes d : A[δ₀, 1; a, 1] to A[δ₀, 1; X°].
+   - The move along ε₀, followed by its last entry's correction, goes from A[Z(c̄₀)] to A[δ₀, 1; X°]. Its inverse from Lemma 0(5) goes the way that is needed.
+4. *From Z(c̄₀) to z.* The rule for Π₀ gives a move A[Z(1)] → A[Z(p)]. At p := c̄₀, its inverse from Lemma 0(5) gives A[Z(c̄₀)] → A[Z(1)], and step 2 leads to A[z]. Together with step 3 this is a term t(d) of A over Γ, E_δ.
+5. *κ.* At (δ, 1), t(d) is literally P(d), for a composite P of moves from A[δ, 1] to itself. By Lemma 0(5) and (1) there is a composite of moves S with P(S d) ~ d. **Define ind(A; d) := t(S d).** Then ind(A; d)[δ, 1] = P(S d) ~ d, and this is κ_d.
+6. *Marks.* Each move preserves marks by the one-entry mark clause, so S d and t(S d) have the marks of d. The joining cells are `inv` by the mark clause and (OP-inv). ∎
 
-**Open: entries marked by a user scheme.** At one such entry the rule has b with evidence e′ and q : e ≈_c e′, and the base has e and refl. The step from one entry to many fails at two places as written, and the check did not consider this case.
-- Step 2 needs a comparison between the evidence of a° and that of x′ over g(c_x), from q over c_x and the comparison over f°. The only introduction rule is refl, and q is a variable over the generic c₀. So the comparison has to be made by the rule, and an induction that also moves q is one on E_δ itself.
-- Step 4 then needs the comparison put together from the two pieces to be joined, one level up, to the given q.
+Lemma 0 and Proposition 0 use neither Theorem 5 nor Lemmas 3 and 4, so there is no circle. A checker never has to build a cylinder of a telescope. For the soundness argument this means that E_δ is the based path space at one cell.
 
-*A possible route.* Carry (x′, c_x, e′, q) back along c₀⁻ to the fibre over δ₀, by the rule for Π₀ with E_δ in the context and base δ′₀. There q is the base value, so it never has to be composed with anything. Use the one-entry rule in that fibre, and return by the inverses of Lemma 0. What is missing is the correction ν for comparisons: that every comparison over a cylinder over 1 comes from one over a cell a → b, up to a comparison one level up. Ledger S89(i).
+*What the check should look at.* Steps 1 and 2 at a marked entry, where the comparison q^p over c₀ ∗ p and its comparison with q one level up are used, and the claim that the rule for one entry is needed at entries that are comparisons, at every finite level.
 
 ## 2. Iterated telescopes
 

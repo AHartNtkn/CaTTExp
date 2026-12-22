@@ -1171,6 +1171,44 @@ For several sorts, use ∏_i L_i\Y_i as in Lemma F. Then μΔ° carries `linv_p`
 
 *Open.* An independent check; and whether the lax cotensor's 0-source in step 2 makes ht natural at lax d-cells, as it does for P in §3.
 
+### 1.31 The k-cores T_k as kernel terms [2026-12-22; definitions, for the proof by "Check the strict inner interchange proof"]
+
+These are the bodies of the opaque definitions that spec ch. 6 §6.9 ("k-cores from (EQ-pt)") says are to be written. They are the term of `reviews/k-core-monicity-2026-12-22.md` §3 (r6's T), in the entry forms of spec §9.3 (SORT, OP, CELL) and the colimits of §6.3. There is one definition for each numeral k, in the context (Y : ⋆), defined by recursion on k at the meta level. I = ⟦D¹⟧ throughout.
+
+**k = 1.** T_1(Y) := Core(Y), with t_1 := ι : Core(Y) → Y. In K_A this is Core_def (PR 2264 §8, repaired in PR 2280).
+
+**k ≥ 2.** Put:
+1. *Points.* C := T_1(Y) and c := t_1 : C → Y.
+2. *Arrows between points.* H := (C × C) ×_{Y × Y} [I, Y], the pseudo pullback of c × c along (s, t) : [I, Y] → Y × Y. It is `lim`. Its projections are h₀, h₁ : H → C and ℓ : H → [I, Y], with the pullback's `inv` cells β₀ : c h₀ ≅ s ℓ and β₁ : c h₁ ≅ t ℓ.
+3. *Their (k − 1)-core.* K := T_{k−1}(H), with t_K := t_{k−1} : K → H. It is an absolute core: H lies over the groupoid C × C, and the definition at k − 1 is applied to H as an object.
+4. *The graded object.* X := μΔ_k, with Δ_k the following context. It has one sort over B := ℕ × Y and five entries. Write p = (g, y) : X → ℕ × Y.
+
+       (SORT)  X : ⋆ over ℕ × Y
+       (OP)    j : C → X                        over (0 ∘ !, c)                                     grade 0, the points
+       (OP)    e : (K, I ▸ X)                    over (0 ∘ !, ev ∘ (ℓ t_K, 1_I))                     grade 0, the arrows
+       (CELL)  e₀ : e(–, 0) ⇒ j h₀ t_K   inv     over (1, β₀⁻ ▹ t_K)                                 the ends collapsed onto C
+       (CELL)  e₁ : e(–, 1) ⇒ j h₁ t_K   inv     over (1, β₁⁻ ▹ t_K)
+       (OP)    i : X → X                         over s × 1_Y                                        the shift
+       (CELL)  κ : i π₁ ⇒ i π₂   inv,  on X ×_{ℕ×Y} X   over the pullback's cell, whiskered by s × 1   the kernel pair contracted
+
+   - ev : ([I, Y], I ▸ Y) is the evaluation of the lax cotensor. e is a multimap with the shape input I, which an (OP) allows, with S the tensor of its inputs.
+   - The sources C, K ⊗ I, X and X ×_{ℕ×Y} X are `acc`. The target is X over a `lim` base. Each `inv` mark has an `inv` base part: β₀⁻, β₁⁻ and the pullback's cell are invertible.
+   - The sort X is unmarked. The constructors j, e, e₀, e₁ make A, "K ⊗ I with its ends collapsed onto C", at grade 0, without a separate pushout. This is A of the monicity review, built from its cocone entries.
+5. *The core.* T_k(Y) := colim^{ps}(1_X, i), the pseudo coequaliser: one leg q : X → T_k(Y) and an `inv` cell q ⇒ q i, in the cocone form of §6.3. Then t_k : T_k(Y) → Y is couni at the cocone (y, y°), where y = π_Y ∘ p and y° : y ≅ y i comes from i° and π_Y ∘ (s × 1) = π_Y.
+
+**What is claimed, and is to be proved** (by "Check the strict inner interchange proof", in the kernel with (EQ-pt) and without SUB):
+- (i) *t_k is monic* (the monicity review §3, Steps 1–5).
+- (ii) *t_k passes H_k*: its cells at levels ≥ k are `inv`. This is closure, `k-test-closure.md`.
+- (iii) *The lifting rule.* Every h : W → Y whose cells at levels ≥ k are `inv` factors through t_k, essentially uniquely. This is (D)^k from (EQ-pt) (`reviews/eq-pt-check-2026-12-22.md` §6) with Proposition 2 of `k-core-by-homs.md` §2.
+
+*Choices to agree.*
+- The pullback in item 2 is the pseudo one. Its cells are `inv`, so H's points are arrows between core points up to invertible cells at the ends.
+- K enters through the multimap e, and not through an object K ⊗ I, because ⊗ is not an object former.
+- The comparison κ is a (CELL) on the kernel pair over ℕ × Y, with base part the pullback's cell. No cell constructor at higher levels is added: the monicity review says none is needed.
+- Grades: j and e at 0, and i adds 1. T_k's homs are computed by Q(H_n) ≃ K_{xy} (monicity review, Step 1).
+
+If the proof needs a different term, the proof's term replaces this one here, and the change is recorded.
+
 ## 2. The former SUB
 
 ### 2.1 Rules

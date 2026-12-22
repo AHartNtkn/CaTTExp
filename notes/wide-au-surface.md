@@ -8,7 +8,7 @@ The wide relation ≈ʷ_{A,U} has clause (i) for every pair of words equal in th
 
 Known:
 - Over pasting contexts: yes. Wide-equal words have equal 𝔉-images, and Theorem 1 (FULL) joins parallel terms with equal images.
-- Over CaTT: ≈ʷ_{A,U} ⊆ ≡_sua, and conservativity of Catt_sua is R3.6–R3.11 (unverified).
+- Over CaTT: ≈ʷ_{A,U} ⊆ ≡_sua, and conservativity of Catt_sua is R3.6–R3.11 (R3.10–R3.11 read at construction level only, 2026-12-22).
 - *2026-12-16 (`strict-surface-two-tier.md`):* yes for cells of dimension ≤ 3 in every finite context, and in every dimension at every context homotopical for L, since ≈ʷ_{A,U} ⊆ ≡_𝔉 and ≡_𝔉 is conservative there. Ownership of S66(b) moved to thread "Settle what the surface may identify".
 - Not ≈ʷ-gaps, and settled: every raw-parallel instance (R222, with S66(a) and (d)).
 
@@ -47,7 +47,7 @@ Words are linear (each variable occurs once), so O_r has no symmetries. The raw 
 
 In a strict O_r-algebra every wide clause-(i) instance of rank r holds strictly. Its two words are parallel in the strict lower data by induction, so they are one O_r-operation at one colour. Interchange is never imposed: neither I₀ nor I⁺ is in O_r. So the weak and directed interchange survives, and the global rigidification (SR) of §2 is replaced by one coloured-operad rectification per rank.
 
-**What remains for route 4.1.** The per-rank comparison and return: a span of raw globular trivial fibrations from a rank-(r − 1) model to a rank-r model, natural for substitutions that identify lower poles. Over ordinary CaTT this is R3.2–R3.5 for ≈ʳ_{A,U,I} (unverified). Its "product rigidification over finite lists of fixed lower data" (R3.5) is exactly where O_r would be used. Adapting R3.2–R3.5 to two-tier L and O_r is the next step, together with checking that the clause-(ii) coherence heads and the non-word heads of rank r enter as free generators.
+**What remains for route 4.1.** The per-rank comparison and return: a span of raw globular trivial fibrations from a rank-(r − 1) model to a rank-r model, natural for substitutions that identify lower poles. Over ordinary CaTT this is R3.2–R3.5 for ≈ʳ_{A,U,I} (checked 2026-12-22). Its "product rigidification over finite lists of fixed lower data" (R3.5) is exactly where O_r would be used. Adapting R3.2–R3.5 to two-tier L and O_r is the next step, together with checking that the clause-(ii) coherence heads and the non-word heads of rank r enter as free generators.
 
 ## 5. Open items
 

@@ -77,11 +77,14 @@ Kernel/Registry.v
 Kernel/Base.v
 Kernel/Multimap.v
 Kernel/SlotCoh.v
+Kernel/Fuel.v
+Kernel/Brep.v
+Kernel/BrepNatural.v
+Kernel/BrepResults.v
+Kernel/BrepFuel.v
 Kernel/Names.v
 DagOperations.v
 Kernel/Examples.v
-Kernel/Brep.v
-Kernel/BrepNatural.v
 Kernel/BrepExamples.v
 Kernel/HookExamples.v
 Kernel/ObjectGrades.v

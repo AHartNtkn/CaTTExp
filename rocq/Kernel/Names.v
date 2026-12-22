@@ -1,7 +1,8 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List PArith.BinPos Lia.
 From CaTTExp Require Import TypingWith CheckWith Subst GraySupport GrayMarks GrayMarksSubst
   DesArity DesHeads DesInterfaces Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Substitution Kernel.Presupposition
-  Kernel.Definitions Kernel.Registry Kernel.Multimap Kernel.SlotCoh.
+  Kernel.Definitions Kernel.Registry Kernel.Multimap Kernel.SlotCoh
+  Kernel.Fuel Kernel.Brep Kernel.BrepNatural Kernel.BrepResults Kernel.BrepFuel.
 Import ListNotations.
 
 (* The kernel's formers. A new former is a constructor here, a case of
@@ -10,6 +11,7 @@ Inductive kernel_name :=
 | primitive (name : des_name)
 | multimap (name : mm_name)        (* chapter 8, Kernel/Multimap.v *)
 | slot_coh                         (* chapter 8's (SLOT-coh), bare form, Kernel/SlotCoh.v *)
+| brep (name : brep_name)          (* spec 09 §9.3, BREP at a sort, Kernel/Brep.v *)
 | opaque (name : BinNums.positive).
 
 Definition kernel_name_eqb a b :=
@@ -17,6 +19,7 @@ Definition kernel_name_eqb a b :=
   | primitive a, primitive b => des_eqb a b
   | multimap a, multimap b => mm_eqb a b
   | slot_coh, slot_coh => true
+  | brep a, brep b => brep_eqb a b
   | opaque a, opaque b => Pos.eqb a b
   | _, _ => false
   end.
@@ -27,11 +30,12 @@ Proof.
   - now apply des_eqb_sound.
   - now apply mm_eqb_sound.
   - reflexivity.
+  - now apply brep_eqb_sound.
   - now apply Pos.eqb_eq.
 Qed.
 
 Lemma kernel_name_eqb_refl a : kernel_name_eqb a a = true.
-Proof. destruct a; [apply des_eqb_refl|apply mm_eqb_refl|reflexivity|apply Pos.eqb_refl]. Qed.
+Proof. destruct a; [apply des_eqb_refl|apply mm_eqb_refl|reflexivity|apply brep_eqb_refl|apply Pos.eqb_refl]. Qed.
 
 Definition kernel_names : Signature :=
   {| constants := kernel_name; eqb_const := kernel_name_eqb;
@@ -46,6 +50,7 @@ Definition primitive_rule (k : K) (ix : Data K) : option (rule K) :=
   | primitive p, d_nil => Some (des_rule primitive p)
   | multimap p, d_nil => Some (mm_rule multimap p)
   | slot_coh, ix => slot_rule mm_view ix
+  | brep b, ix => brep_rule brep b ix
   | _, _ => None
   end.
 (* No former marks the terms that contain it yet. *)
@@ -53,7 +58,7 @@ Definition primitive_kit : formers K := {| rule_of := primitive_rule; hook := No
 Definition reserved_name (k : K) := match k with opaque _ => true | _ => false end.
 
 Lemma primitive_unreserved k ix r : primitive_rule k ix = Some r -> reserved_name k = false.
-Proof. destruct k; [reflexivity|reflexivity|reflexivity|discriminate]. Qed.
+Proof. destruct k; [reflexivity|reflexivity|reflexivity|reflexivity|discriminate]. Qed.
 
 (* Obligation 1: rules commute with unfolding. *)
 Section Natural.
@@ -104,7 +109,9 @@ End Natural.
 
 Lemma primitive_natural : natural kernel_names primitive_kit.
 Proof.
-  intros defs k ix r separate _. destruct k as [p|p| |]; [| | |discriminate].
+  intros defs k ix r separate bodies. destruct k as [p|p| |b|]; [| | | |discriminate].
+  4:{ exact (brep_natural kernel_names brep defs (fun b' ix' r' found => separate (brep b') ix' r' found)
+        bodies b ix r). }
   3:{ cbn [primitive_kit rule_of primitive_rule]. apply slot_natural.
       intros k q seen. destruct k; try discriminate. injection seen as ->.
       exact (separate (multimap q) d_nil _ eq_refl). }
@@ -160,7 +167,8 @@ Lemma primitive_results_typed (larger : formers K) :
   forall k ix r, primitive_rule k ix = Some r -> head (rule_of larger) k ix = Some r ->
   result_typed kernel_names larger r ix.
 Proof.
-  intros contains _ stable k ix r found _. destruct k as [p|p| |]; [| | |discriminate].
+  intros contains _ stable k ix r found _. destruct k as [p|p| |b|]; [| | | |discriminate].
+  4:{ exact (brep_results_typed kernel_names larger brep b ix r found). }
   3:{ exact (slot_result_typed kernel_names larger mm_view ix r found). }
   all: destruct ix; try discriminate; injection found as <-.
   2:{ assert (present : forall q, head (rule_of larger) (multimap q) d_nil = Some (mm_rule multimap q)).
@@ -197,39 +205,36 @@ Proof.
   apply infer_kernel_complete, kernel_name_eqb_refl.
 Qed.
 
-(* Only (SLOT-coh) has premises, and they mention only lists and planar
-   substitutions, which have none. So premises nest at most once, and two units
-   of fuel decide typing. *)
-Lemma kernel_heads defs k ix r : head (rule_of (kernel_formers defs)) k ix = Some r ->
-  premises r = [] \/ exists G A, premises r = [has_ctx G []; has_ty G [] A] /\
-    mm_ctx mm_view G = true /\ mm_ty mm_view A = true.
+(* Fuel computed from the term decides typing (Kernel/Fuel.v). Ranks: BREP's
+   kinds as in Kernel/BrepFuel.v; every other former has rank 0, since its
+   premises (only (SLOT-coh) has any) judge pieces of its index. *)
+Definition kernel_rank (k : K) : nat := match k with brep b => kind_rank (b_kind b) | _ => 0 end.
+
+Lemma kernel_ranked defs : ranked kernel_names (kernel_formers defs) kernel_rank.
 Proof.
-  intros found. apply head_rule in found.
+  intros k ix r found h here.
   cbn [kernel_formers with_definitions rule_of] in found. unfold rule_with in found.
-  destruct (defs k); [destruct ix; [left; now injection found as <-|discriminate..]|].
-  destruct k as [p|p| |]; [| | |discriminate].
-  - destruct ix; try discriminate. injection found as <-. now left.
-  - destruct ix; try discriminate. injection found as <-. left. now destruct p.
-  - right. exact (slot_rule_shape mm_view ix r found).
+  destruct (defs k); [destruct ix; [injection found as <-; destruct here|discriminate..]|].
+  destruct k as [p|p| |b|]; [| | | |discriminate].
+  - destruct ix; try discriminate. injection found as <-. destruct here.
+  - destruct ix; try discriminate. injection found as <-. destruct p; destruct here.
+  - cbn [primitive_kit rule_of primitive_rule] in found. unfold slot_rule in found.
+    destruct ix as [|G ms rest| | |]; try discriminate. destruct ms; [|discriminate].
+    destruct rest as [| |A rest| |]; try discriminate. destruct rest; try discriminate.
+    destruct (slot_side mm_view G A); [|discriminate]. injection found as <-.
+    cbn [premises In] in here.
+    change (kernel_rank slot_coh + data_bound kernel_names kernel_rank (d_ctx G [] (d_ty A d_nil))) with
+      (0 + Nat.max (ctx_bound kernel_names kernel_rank G) (Nat.max (ty_bound kernel_names kernel_rank A) 0)).
+    destruct here as [<-|[<-|[]]]; cbn [premise_bound]; lia.
+  - exact (brep_ranked kernel_names brep kernel_rank (fun _ => eq_refl) b ix r found h here).
 Qed.
 
-Lemma kernel_mm_flat defs k ix r p : mm_view k = Some p ->
-  head (rule_of (kernel_formers defs)) k ix = Some r -> premises r = [].
-Proof.
-  intros seen found. destruct k; try discriminate. injection seen as ->.
-  apply head_rule in found. cbn [kernel_formers with_definitions rule_of] in found. unfold rule_with in found.
-  destruct (defs (multimap p)); [destruct ix; [now injection found as <-|discriminate..]|].
-  destruct ix; try discriminate. injection found as <-. now destruct p.
-Qed.
+Definition kernel_fuel (G : Ctx K) (t : Tm K) := fuel_for kernel_names kernel_rank G t.
 
 Theorem kernel_typed_decided defs ms G t A :
-  (kernel_typed defs ms G t A -> infer_term 2 defs ms G t = Some A) *
-  (infer_term 2 defs ms G t = Some A -> kernel_typed defs ms G t A).
-Proof.
-  split; [|apply infer_term_sound]. intros d. apply (infer_kernel_complete kernel_names (kernel_formers defs)
-    kernel_name_eqb_refl (kernel_world ms G) G t A d 2).
-  apply (tm_two kernel_names (kernel_formers defs) mm_view (kernel_mm_flat defs) (kernel_heads defs)).
-Qed.
+  (kernel_typed defs ms G t A -> infer_term (kernel_fuel G t) defs ms G t = Some A) *
+  (infer_term (kernel_fuel G t) defs ms G t = Some A -> kernel_typed defs ms G t A).
+Proof. exact (fuel_decides kernel_names (kernel_formers defs) kernel_rank (kernel_ranked defs) kernel_name_eqb_refl _ G t A). Qed.
 
 Theorem refuted_term_sound fuel defs ms G t A :
   refuted_term fuel defs ms G t A = true -> kernel_typed defs ms G t A -> False.

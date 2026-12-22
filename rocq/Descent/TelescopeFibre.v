@@ -20,7 +20,10 @@
 
     Scope: this is synthetic, in Rocq's type theory. It is not a derivation in
     the kernel. The point rules of [T], [Tind] and [fam] hold by computation,
-    by means of a private inductive type. Not formalized here: step 3 of
+    by means of a private inductive type. [fam] passes its gluing [e], [ee]
+    through the match although the branch ignores them: without this, two
+    families with different gluings would be convertible, and [fam_gl] would
+    prove [False]. The [Fail] after the module [Coeq] tests this. Not formalized here: step 3 of
     Lemma T (pullbacks, by base change), the tower as an initial model, its
     universal property, and Lemmas E and F of the note. *)
 
@@ -212,10 +215,14 @@ Module Export Coeq.
     apd (Tind P h k) (gl f a) == k a.
   Definition fam {A} {f : A -> A} (P : A -> Type) (e : forall a, P (f a) -> P a)
     (ee : forall a, iseq (e a)) (x : T f) : Type :=
-    match x with inn _ a => P a end.
+    match x with inn _ a => fun _ _ => P a end e ee.
   Axiom fam_gl : forall {A} {f : A -> A} (P : A -> Type) e ee a (q : P (f a)),
     tr (@fam A f P e ee) (inv (gl f a)) q == e a q.
 End Coeq.
+
+(** Regression test: families with different gluings are not convertible. *)
+Fail Definition fam_forgets {A} {f : A -> A} (P : A -> Type) e ee e' ee' :
+  @fam A f P e ee == @fam A f P e' ee' := refl.
 
 Lemma tr_const {A B : Type} {a b : A} (p : a == b) (x : B) : tr (fun _ => B) p x == x.
 Proof. destruct p; exact refl. Defined.

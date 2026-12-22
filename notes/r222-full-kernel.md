@@ -280,6 +280,34 @@ Round 3's §6 (`conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md`)
 - the fit of squares by (F1), (F2) and their higher forms (§§4.2–4.3).
 The steps not yet available are (F1) and (F2) for changes of Δ (§3.6), the higher forms over Desc^μ, and the induction itself. The round-4 prompt asks for this lemma, or for conservativity directly, over exactly the kernel's signature or the largest class of formers that contains it.
 
+### 4.5 Toward condition 3: induction on label normal forms (2026-12-22) [plan with sketched steps, unchecked]
+
+Condition 3 asks for a marked raw comparison of identity label between any two literally parallel raw terms p, q with p ~ q in L_G.
+
+**Why the naive induction fails.** An induction on the generation of p ~ q passes through intermediate terms that need not be raw-typed, or parallel to p. That is the typing-by-conversion problem the criterion was meant to remove. So the induction has to run on a normal form of the label, not on a chain.
+
+**The cylinder lemma is equivalent, not a reduction.** Let σ, σ′ be raw substitutions with componentwise equal labels. Build the cylinder between them variable by variable, in declaration order. At a variable x, the two sides of the cylinder type are σ(x) and σ′(x) whiskered by the cylinder cells already built. Those cells have identity label, so the two sides have equal labels, and condition 3 one dimension up gives C_x. Conversely, condition 3 is the cylinder lemma on a disk. So the two are proved together, by induction on dimension and on the size of terms.
+
+**The plan.** Assume condition 3 below dimension n, and take n-terms p, q.
+1. *(N1) Normal forms.* Orient the generators of L_G:
+   - A, U and D₀ on words: confluent and terminating up to size 7, `tools/researcher-checks/whisker-distribution-2026-12-22/confluence.py`;
+   - pure expressions on strong-Steiner contexts to a canonical representative of their Gray image;
+   - action cells at label-trivial cylinders to identities;
+   - FULL-chosen coTr heads to one representative.
+
+   The normal form of a term is then a word over **atoms** h[σ] (heads, binders, destructors) whose arguments are in normal form. Needed: confluence and termination of the union. Not done. The four parts interact only where an atom's argument contains a word, which is where congruence acts.
+2. *(N2) Same atoms.* If p and q are words over the same atoms with equal normal form, abstract the atoms as variables. Clause (ii) of ≈ gives an `inv` coherence of identity label when the abstracted context is a pasting context. For other contexts it needs (H0) in a strong form: label-equal raw-parallel pure terms over any finite context are joined by a **marked comparison of identity label**, not only by some inhabitant. Whether the (H0) construction gives this is to be checked against its proof (rank induction along raw globular trivial fibrations).
+3. *(N3) Atoms with equal labels.* For atoms h[σ], h[σ′] with σ ~ σ′, use h's action on the cylinder σ ⇒ σ′. That cylinder comes from the cylinder lemma, by induction on size, since σ is smaller. Its cells have identity label, so the action has identity label by the definition of L_G. Binders use their body action, and condition 2 makes the bound telescopes match.
+4. *(N4) Words with changed atoms.* Given comparisons a_i → a′_i of the atoms, a word w gives w[a] → w[a′] by the naturality of coherences (spec §5.2, N), which is a coherent action of a pure term. Its label is the identity by the second generator of L_G.
+5. *(N5) Boundaries.* Each step's comparison has the right boundary only up to label. Correct it with condition 3 below dimension n, by whiskering, as in the proof of the criterion.
+
+**Status.**
+- Steps 3–5 use only what §§4.2–4.4 give: coherent actions of DES and BREP for every finite diagram, and naturality N.
+- Still open there: (F1) and (F2) for changes of Δ (§3.6), DESC's actions, and FULL's and SUB's actions, which follow from their universal properties.
+- The open ingredients are (N1), the union being confluent, and the strong form of (H0) in (N2).
+
+These are what the round-4 prompt asks for in a different form. If they hold, condition 3 follows for the kernel.
+
 ## 5. Agda and its review
 
 `src/CaTTExp/Surface/HeadCongruence.agda`, in `Everything.agda`. It type-checks with Agda 2.7.0.1 under the library's `--safe`, about 2 s. An independent reviewer (2026-12-16) found it **honest**: no postulates or pragmas; `no-inhabitant` quantifies over all derivations with the side condition and marks as real parameters; (HF) is the only hypothesis and is satisfied by `hfSide`; the Checks run in the same kernel and certify derivations through the certified checker; the signature is exactly one generic head (`HeadSpec` with `Pure.∅`). Non-blocking points, all fixed: a check that was labelled as B's well-formedness was really the identity's (renamed `id-wf`, B's is `B-ty`); the header now says the conclusion uses the paper step; the instance with fixed `varMark` is no longer described as "every mark judgment"; and the header records that (HF) is a design choice, not forced by soundness.

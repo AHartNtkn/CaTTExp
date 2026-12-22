@@ -155,7 +155,7 @@ Define *f : A → X n-connected* (X a groupoid) as: the fibrewise n-truncation �
 | S64(a-agda) | done (`Descent/EffectiveGroupoidQuotient`, review passed) | closed |
 | S64(a′) | Theorem A′ and the join construction: sketch. (J1) derived over finitely presented bases and for constant-domain homs; open for iso-objects over general groupoid bases (Π along groupoid fibrations). (J2) reduced to encode–decode for pushouts of groupoids | this thread (in-house); general question in the outbox (`conjectures/answered/universe-free-deloopings-prompt-2026-12-22.md` (answered 2026-12-22)) |
 | S64(a)/(a′) correction | Theorem A over a non-finitely-presented test base I needs (J1)'s open case (§3.3) | this thread |
-| S64(d′) | closed over groupoid bases; general C: (H) derived (sketch) from (H1) the Chevalley criterion over L, (Inv-ff), DESC^∘-univ (§3.2) | this thread for (H1) and (Inv-ff); DESC^∘-univ with S64(b′) |
+| S64(d′) | closed over groupoid bases; general C: (H) derived (sketch) from (H1) the Chevalley criterion over L, (Inv-ff), DESC^∘-univ (§3.2), but only for CF-1; CF-hom and CF-wh for the localisation open since the 2026-12-22 definition (§11) | this thread for (H1) and (Inv-ff); DESC^∘-univ with S64(b′) |
 
 
 ## 5. The researcher answer to `universe-free-deloopings` and its transfer to the kernel (2026-12-22)
@@ -382,3 +382,13 @@ So (b′)(i) is **done** for the shapes the fibration half uses. The general cla
 - *It is a kernel rule.* Chapter 8's product rows (spec §8, "The product rows"; §9.6; ledger S53) make it explicit: (×-out) says maps out of A × W are the multimaps (A, W ▸ Z) with the gap marked, and C1′ says those are the maps A ⊗ W → Z that invert the mixed cells. At A = ⟦D¹⟧ that is (Ps×), at every level through the marked evaluation (A\ᵐC is the cartesian Fun(A, C), with strong r-cells).
 
 Status: **(Inv-ff) is derived (sketch)** from FULL (§6.8), the property reading of `inv` (§3.9) and (×-out) with C1′. With it, (H) rests only on (H1) and, for the cocartesian half, DESC^∘-univ (§9).
+
+## 11. (H) against the 2026-12-22 definition of cocartesian fibration
+
+Spec §9.2 now defines CF-L as Gepner–Heine's notion: (CF-1), the marked adjunction ℓ^♮ ⊣ r^♮; (CF-hom), every fibred hom map is a GH-cartesian fibration, recursively; and (CF-wh), whiskering preserves distinguished cells (`dj-over-l.md` §11.3). §3.2 was written for the earlier rule (a lax ℓ ⊣ r). What survives:
+
+- *(H1) and CF-1.* The sketch already ran on the marked cotensor: λ := cod ∘ ℓ^♮ ⊣ r^♮ ∘ k = i. So (H1) is the equivalence of **CF-1** with the Chevalley form λ ⊣ i : G → (q ↓ C)^♮, unchanged. The Assembly then gives CF-1 for L = Loc_W(G).
+- *CF-hom and CF-wh for L: not covered.* The Assembly says nothing about the fibred homs of L, and they are not computed from those of G by any step of §3.2. So **(H) is derived (sketch) only for its CF-1 clause.** The full statement needs CF-hom and CF-wh for the localisation: the fibred hom maps of L must again be GH-cartesian fibrations, with whiskering preserving distinguished cells.
+- *Where it is automatic.* Over a groupoid C, every fibred hom map lands in a groupoid, so it is cartesian by Lemma G0's dual, and the distinguished cells over a groupoid are all cells. So the groupoid-base result (§2.2) is unaffected. At the strict height (2-categories with lax transformations) CF-1 implies the rest (`dj-over-l.md` §11.1), so (H) holds there as stated.
+
+Status: (d′) for general C, and with it the colimit Theorem D′ (§2.3), is **reopened at the CF-hom clause**. Owner: this thread. The candidate route is to run §3.2's localisation argument one level down, on the fibred homs, using that a localisation's homs are computed from the pushout presentation of §3.1 by (×-out) and DESC-univ. That is not written.

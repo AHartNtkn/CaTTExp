@@ -1,5 +1,10 @@
 # Homotopical Squier theorem for planar ∞-operads
 
+**Resolution.** Q1 holds in both directions, including the component
+identification. See *Discreteness and strict acyclicity for planar
+presentations*. *Critical branchings in planar trees* gives the full
+higher filler construction for Q2 and a direct cubical proof of Q3.
+
 ## Setting and notation
 
 All operads below are **planar**: non-symmetric, coloured and single-output. An operation has a list of input colours x₁ … xₙ, with n ≥ 0, and one output colour y.

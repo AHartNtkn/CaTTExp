@@ -62,3 +62,27 @@ The main question decides whether every p-low core has a term with a lifting rul
 ## 6. Owner
 
 G1–G6: "Get the groupoid core by comprehension" (author). After G1 the prompt needs a re-read of the changed lines only.
+
+## 7. Re-read of the revision (PR 1940)
+
+Only the changed passages were read.
+
+**G1–G6 are fixed.**
+- (b) is restricted to d ≥ 2. The example Q(N, s) ≃ ⊤ against Q(N × N, s × s) ≃ ℤ is right, and the cut-one note is right.
+- Monicity of C now comes from the kernel-pair constructor of Im_Y.
+- Both B²ℕ examples are now given, and both are right.
+- The decorated-structures bullet is defined and restricted to d ≥ 2.
+- The density bullet is restated without names. The wide sub-object with only invertible cells distinguished receives every globe, because globes have no non-invertible distinguished cells, and it is proper.
+- "Five readings" is fixed.
+- The coinductive-ambient line is added: cores are right adjoints to inclusions that preserve compact objects, so filtered colimits are levelwise.
+
+**The other changes:**
+- G groupoidal on lax commas: correct.
+- Fullness on cells in item 4: correct.
+- The projection reading: correct. The pullback along K ⊗ I → K is (E, E, 1) over the lax arrow 1 : K → K.
+- The groupoid remark: correct, with the citation Sojakova–van Doorn–Rijke, LICS 2020.
+- ∂D: consistent throughout.
+
+**One remaining point (G7, not blocking).** The new definition of A_0 says that the globe family G → N is "defined by recursion over N". It also uses "the internal object of maps from that family into Y". Items 1–7 have no recursion into objects. The family can be an initial algebra over N by item 5, as a sort over the base N, and the sentence should say so. The fibrewise object of maps is an exponential along G → N, and item 3 gives only absolute exponentials. Either add exponentials along cocartesian fibrations over groupoidal bases, which G → N is, or say how this object is built from items 1–7. Rounds 2–5 used the same object unstated, so this is a gap in wording, not a new defect.
+
+**Verdict on the revision: PASS**, with G7 as a one-sentence fix that needs no further reading.

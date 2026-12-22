@@ -1,0 +1,24 @@
+-- §2 of the R7 response.  No primitive universal schemes in kcheck.
+coh unit (y : *) : y -> y
+coh comp (x y : *) (f : x -> y) (z : *) (g : y -> z) : x -> z
+coh refl (x y : *) (f : x -> y) : f -> f
+coh loop (x y : *) (h : x -> y) : comp(h,unit(y)) -> comp(h,unit(y))
+coh refl3 (x y : *) (p q : x -> y) (a : p -> q) : a -> a
+coh compare (x y : *) (h : x -> y)
+  : loop(h) -> refl(comp(h,unit(y)))
+
+section Test (x y : *) (f : x -> y)
+check "generic composite face" : comp(f,unit(y)) -> comp(f,unit(y)) := loop(f)
+check "generic variable face" : comp(f,unit(y)) -> comp(f,unit(y)) := refl(comp(f,unit(y)))
+check "both first slots" : loop(f) -> loop(f) := refl3(loop(f))
+check "raw comparison exists" : loop(f) -> refl(comp(f,unit(y))) := compare(f)
+fail "identity needs conversion" : loop(f) -> refl(comp(f,unit(y))) := refl3(loop(f))
+end Test
+
+-- The two distinct pairs still specialize at a composite f.
+section Substitution (x y : *) (f : x -> y)
+check "specialized comparison"
+  : loop(comp(f,unit(y))) -> refl(comp(comp(f,unit(y)),unit(y))) := compare(comp(f,unit(y)))
+fail "specialization preserves different heads"
+  : loop(comp(f,unit(y))) -> refl(comp(comp(f,unit(y)),unit(y))) := refl3(loop(comp(f,unit(y))))
+end Substitution

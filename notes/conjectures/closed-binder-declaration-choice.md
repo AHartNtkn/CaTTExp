@@ -1,6 +1,6 @@
 # Choosing declarations: canonical closing commutes with substitution (R11, proof attempt)
 
-*Thread "Build comparison cells for closed binders" (CCB), 2026-12-22. Port part R11; ledger S86. Kernel: `notes/rocq-kernel-design.md`, with the change to the hooks from `reviews/rocq-kernel-design-closed-binders-2026-12-22.md` §4. Status: an argument with four lemmas. L1 and L2 are argued in full. L3 is reduced to a per-rule check over chapter 3, which is not yet done. L4 is checked for BREP at Φ = X_i only.*
+*Thread "Build comparison cells for closed binders" (CCB), 2026-12-22. Port part R11; ledger S86. Kernel: `notes/rocq-kernel-design.md`, with the change to the hooks from `reviews/rocq-kernel-design-closed-binders-2026-12-22.md` §4. Status: an argument with four lemmas. L1 and L2 are argued in full. L3's marks part is proved in Rocq for every table of formers with a stable hook (`rocq/Closing/Reading.v`, `judge_factors`, `body_factors`), so the per-rule check is not needed for marks; its typing part (the pattern is typed at the instance) is open. L4 is checked for BREP at Φ = X_i only.*
 
 ## Statement
 
@@ -37,7 +37,9 @@ Ambient substitution covers more than the ambient context. The variables of an e
 
 Let I be an index produced by cl, and form its occurrence at the identity substitution over P. The maximal ambient subterms of that occurrence are P's variables themselves. Their typing equations are those of I, which already hold syntactically, so μ is the identity. Hence cl gives back I. This matters because `rule_of` writes heads into result types: for example, `beta`'s result contains `lam`'s own index at the identity, and E's `leg` at the model. Those heads are cl of the corresponding open terms over the generic arity.
 
-## L3. Mark derivations factor through parameters (reduced, not finished)
+## L3. Mark derivations factor through parameters (marks part proved in Rocq; typing part open)
+
+*Update.* In the Rocq kernel, hooks and premises are read in a world that carries the instance of the variables. There `judge_factors` (`rocq/Closing/Reading.v`) proves that a term read in the world sending its variables to s, with the marks of s, has exactly the marks of its instance. If the kernel takes evidence for marks, the evidence has to agree across s in both directions (`evidence_moves`, `evidence_returns`). `body_factors` applies this to a body and its pattern. The rule-by-rule pass below is therefore not needed for marks. What remains is that the pattern is typed over P at the instance, which needs the parameters' generic types.
 
 **What (b) needs.** Each premise of a former must hold over P under the induced marks if and only if it holds of the instantiated data over Γ. The "if" direction is the substitution lemma. The "only if" direction is the factorization. Take a derivation of a mark on p[ρ] over Γ and cut it at the positions of the s_k. Above a cut, the derivation is replaced by the induced mark of the parameter. Below the cuts, every rule applied mentions a bound variable, and its premises must still be available over P.
 
@@ -73,7 +75,7 @@ The rest (FULL, SUB, cones, the DESC symbols) is the same check for each record 
 
 ## Open
 
-- **L3:** the rule-by-rule pass, and the (SUB-tail) object mark, together with R7.
+- **L3:** the typing part (the pattern is typed at the instance). The marks part is proved in Rocq. (SUB-tail) is covered once its hook is written and proved stable, with R7.
 - **L4:** the records other than BREP at Φ = X_i.
 - **Checks in Rocq.** The β ∗ β⁻″ instance of (c) is the prototype's `composite_accepted`, which is cl's output on this example. The hook counterexample needs FULL or SUB, which belong to R5.
 - **Unification.** The claim that first-order unification suffices assumes that no pattern contains a binder. Nested binder occurrences are closed first, so they enter a pattern as heads with closed indices. This seems right, but it has not been checked against cones, whose index contains a model morphism.

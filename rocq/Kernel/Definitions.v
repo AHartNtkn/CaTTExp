@@ -364,8 +364,11 @@ Lemma unfold_requirement w G t tag :
   verdict_le (kernel_judge sig full w G t) (kernel_judge sig base (uworld w) (uctx G) (utm t)) ->
   satisfies_mark sig full w G t tag = true -> satisfies_mark sig base (uworld w) (uctx G) (utm t) tag = true.
 Proof.
-  intros [invertible pseudo]. destruct tag; [exact invertible|exact pseudo|].
-  exact (object_ok_le sig full base w (uworld w) utm grade t (unfold_objects w)).
+  intros [invertible pseudo]. destruct tag; [exact invertible|exact pseudo| |].
+  - exact (object_ok_le sig full base w (uworld w) utm grade t (unfold_objects w)).
+  - (* A scheme mark is a context mark of a variable, which unfolding keeps. *)
+    cbn [satisfies_mark]. destruct t; cbn [scheme_ok]; try discriminate. cbn [unfold_tm scheme_ok given unfold_world].
+    exact (fun held => held).
 Qed.
 
 Lemma unfold_satisfies w G s ns :

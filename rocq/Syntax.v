@@ -1,13 +1,18 @@
-From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia PArith.BinPos.
 Import ListNotations.
 
-Inductive mark := inv | ps_mark | grpd (grade : nat).
+(* [scheme n]: the mark of a declared scheme (spec ch. 3 §3.9), such as
+   cocart and cart (spec 09 §9.2, E29). It comes only from the context's
+   marks (here) and, later, from a former's declared marks or a certificate
+   row; no composition or dimension rule produces it. *)
+Inductive mark := inv | ps_mark | grpd (grade : nat) | scheme (name : positive).
 Definition marks := list (nat * mark).
 
 Definition mark_eqb a b :=
   match a, b with
   | inv, inv | ps_mark, ps_mark => true
   | grpd i, grpd j => Nat.eqb i j
+  | scheme a, scheme b => Pos.eqb a b
   | _, _ => false
   end.
 
@@ -22,7 +27,7 @@ Fixpoint marks_eqb (xs ys : marks) : bool :=
 Lemma marks_eqb_refl ms : marks_eqb ms ms = true.
 Proof.
   induction ms as [|[i tag] rest IH]; cbn [marks_eqb]; [reflexivity|].
-  now destruct tag; cbn [mark_eqb]; rewrite ?Nat.eqb_refl, IH.
+  now destruct tag; cbn [mark_eqb]; rewrite ?Nat.eqb_refl, ?Pos.eqb_refl, IH.
 Qed.
 
 Lemma marks_eqb_sound xs ys : marks_eqb xs ys = true -> xs = ys.
@@ -31,7 +36,7 @@ Proof.
     try discriminate; [reflexivity|].
   rewrite !andb_true_iff, Nat.eqb_eq. intros [-> [tag tail]]. rewrite (IH _ tail).
   destruct a, b; cbn [mark_eqb] in tag; try discriminate; try reflexivity;
-    now apply Nat.eqb_eq in tag; subst.
+    first [apply Nat.eqb_eq in tag | apply Pos.eqb_eq in tag]; now subst.
 Qed.
 
 (* Indices are de Bruijn levels, counted from the left. A former k⟨I⟩[σ] is a

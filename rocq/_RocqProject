@@ -75,6 +75,8 @@ Kernel/Worlds.v
 Kernel/Marks.v
 Kernel/Typing.v
 Kernel/Substitution.v
+Kernel/Dual.v
+Kernel/DualCoh.v
 Kernel/Presupposition.v
 Kernel/Definitions.v
 Kernel/Registry.v
@@ -119,9 +121,11 @@ Naturality/Glue.v
 Naturality/Cylinder.v
 Naturality/DimOne.v
 Naturality/GlueTest.v
+Naturality/Cells.v
 Naturality/Lid.v
 Naturality/Triangle.v
 Naturality/LidTwo.v
+Naturality/TopFillerCore.v
 Naturality/TopFiller.v
 Naturality/TopFillerTest.v
 Naturality/Named.v
@@ -134,6 +138,7 @@ Kernel/BrepPhiNatural.v
 Kernel/BrepPhiTyped.v
 Kernel/BrepPhiFuel.v
 Kernel/BrepPhiExamples.v
+Kernel/BrepPhiHigher.v
 Kernel/HookExamples.v
 Kernel/ObjectGrades.v
 Kernel/ObjectGradesExamples.v
@@ -156,6 +161,7 @@ Kernel/Evidence.v
 Kernel/Certificates.v
 Kernel/CertificateExamples.v
 Kernel/FibBlock.v
+Kernel/SchemeMarkExamples.v
 Kernel/MultimapExamples.v
 Kernel/SlotCohExamples.v
 Kernel/GlobeTensorExamples.v

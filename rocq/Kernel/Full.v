@@ -1,4 +1,4 @@
-From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia PArith.BinPos.
 From CaTTExp Require Import TypingWith GrayMarks DesArity DesHeads Kernel.Rules Kernel.Brep.
 Import ListNotations.
 
@@ -45,9 +45,9 @@ Definition full_eqb a b :=
   Nat.eqb (full_kind_number (f_kind a)) (full_kind_number (f_kind b)) && mark_list_eqb (f_marks a) (f_marks b).
 
 Lemma mark_eqb_true a b : mark_eqb a b = true -> a = b.
-Proof. destruct a, b; cbn [mark_eqb]; try discriminate; try reflexivity. intros e. apply Nat.eqb_eq in e. now subst. Qed.
+Proof. destruct a, b; cbn [mark_eqb]; try discriminate; try reflexivity; intros e; first [apply Nat.eqb_eq in e | apply Pos.eqb_eq in e]; now subst. Qed.
 Lemma mark_eqb_same a : mark_eqb a a = true.
-Proof. destruct a; cbn [mark_eqb]; [reflexivity|reflexivity|apply Nat.eqb_refl]. Qed.
+Proof. destruct a; cbn [mark_eqb]; [reflexivity|reflexivity|apply Nat.eqb_refl|apply Pos.eqb_refl]. Qed.
 Lemma mark_list_eqb_sound xs ys : mark_list_eqb xs ys = true -> xs = ys.
 Proof.
   revert ys. induction xs as [|x xs IH]; intros [|y ys]; cbn [mark_list_eqb]; try discriminate; [reflexivity|].

@@ -6,7 +6,8 @@ Import ListNotations.
    term where it is used.
 
    The generic model's constructor at a 2-cell entry r : u ⇒ v between two
-   operation entries u, v : S → X_k is Λ on cells, from the generic u to the
+   operation entries u, v : S → X_k, with S a sort or free of the sorts (as
+   positivity requires), is Λ on cells, from the generic u to the
    generic v, of the body β_u ; r ; β_v⁻¹ over the generic model. This is the
    boundary correction of spec 09 §9.3 (INIT, "boundary corrections for
    cells") in the case where the boundaries are entries. At a sort source

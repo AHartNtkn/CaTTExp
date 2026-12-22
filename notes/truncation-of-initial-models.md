@@ -1,6 +1,6 @@
 # Truncation of initial models, derived
 
-*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82, S74(b). By hand, argument level, except Lemma F and its use for groupoids, which are machine-checked (`src/CaTTExp/Descent/TInitDerived.agda`, `--safe --without-K`). Independently checked twice: CORRECT WITH ONE FIX (marked operations into capped sorts, §1), applied (`reviews/truncation-of-initial-models-check-2026-12-22.md`, `reviews/kernel-soundness-39-6-and-trunc-filler-check-2026-12-22.md`).*
+*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82, S74(b). By hand, argument level, except Lemma F and its use for groupoids, which are machine-checked (`src/CaTTExp/Descent/TInitDerived.agda`, `--safe --without-K`). Independently checked twice: CORRECT WITH ONE FIX (marked operations into capped sorts, §1), applied (`reviews/truncation-of-initial-models-check-2026-12-22.md`, `reviews/truncation-of-initial-models-steps-2-3-and-3-4-check-2026-12-22.md`).*
 
 ## 0. Result
 

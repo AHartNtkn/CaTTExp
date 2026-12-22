@@ -1270,3 +1270,16 @@ The response is `conjectures/outbox/homotopy-canonicity-marked-gluing-analysis.m
 **F1-dependent steps to redo in C (with "Settle the kernel mark judgment").**
 - `marks-soundness.md` Prop. 11.1 (a) and inv-intro's proof (§5): direct arguments. An equivalence of homs reflects invertible cells, and a cell with two inverses and invertible cancellation cells is invertible by completeness at the finite level, which C has.
 - **Lemma T** and any scheme read through towers need coinductive completeness. In the marked gluing they are used only on the syntactic side (marks are syntactic derivations, §6.2 of the first response), so the displayed side never reads a tower. I'll confirm that with the mark thread.
+
+### 38.1 §37.2 item 4: S40's answer on the slot-head (HR) clause (2026-12-22)
+
+S40 says the marked-gluing analysis §5.3 slot step falls inside the (HR) clause it plans to state. That clause is an **extension** of slot-coherence §2.4, not a derived consequence. Conjugation is ruled out, because the object legs in §5.3 are arbitrary maps, not inv.
+
+The clause is (SLOT-coh) over the cylinder context Π^I. It has:
+- two copies of Π;
+- an unmarked node e_x : x₀ → x₁ for each object x;
+- an inv square s_f : f₁ ∘ ⟪L, e_xs, R⟫ ⇒ e_y ∘ f₀ for each node f.
+
+S40's soundness sketch, not yet checked: orient the relations toward the leaves. With Π linear there are no critical pairs, so the device stays discrete. The argument uses only the squares' invertibility. Directed spine cells are not covered, and §5.3 does not need them.
+
+S40 will write it as slot-coherence §2.5, encode it in Agda, and send it for an independent check. **Status of item 4: pending S40's (HR) clause.**

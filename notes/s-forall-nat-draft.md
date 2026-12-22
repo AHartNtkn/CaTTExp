@@ -101,7 +101,15 @@ The clause-by-clause comparisons are not data. They are derived from refl by (CY
 
 At each entry marked by a proof-relevant scheme, a cylinder carries such a comparison. Property schemes need none, and being a property is syntactic: a property certificate, with proof-relevant as the default.
 
-**Owed.** Whether conversion needs a second way to build q from clause-by-clause data, for example to compare two (S-coh′) choices. As far as I can see it does not, because ≈'s cylinders are (S-coh′) coherences at fixed evidence. This still has to be checked.
+**Second introduction rule, (≈-coh)** [proposed; `reviews/cyl-ind-check-2026-12-22.md` §11, PR 2202]. My earlier guess that conversion needs no such rule was wrong. In the r7 counterexample, a₀ (a composite) and a₁ (an identity) are related by clause (ii), and each carries its own (S-coh′) evidence at an entry marked by a proof-relevant Q. refl and ind give conj(c; cohS(a₀)) as evidence for a₁, but nothing compares that with cohS(a₁), so the r7 case would come back.
+
+*Rule.* Let c : a₀ ⇝ a₁ be a coherence between cells that both pass the generic check for Q. Then (≈-coh) gives cohS(a₀) ≈_c cohS(a₁).
+
+*Why it should be sound.* On both sides, every clause cell is a coherence chosen from a contractible space. The comparison is a path between two points of a contractible space of towers over the path c.
+
+*∀-clauses.* For (S-coh′) evidence, inst(cohS(a), δ) is again a coherence, over the scheme's context extended by δ. Q's parameters Π are the same on both sides. So the ∀-instances on both sides lie in the same contractible family over c × δ, and as far as I can see no extra condition is needed. This holds only if the generic check builds every clause cell, ∀-instances included, as a coherence of a pasting context. That is how (S-coh′) is stated, and it is the point to check.
+
+*Owed.* The soundness check of (≈-coh), including the ∀-clause argument above.
 
 ### 5.2 The rule
 
@@ -147,7 +155,7 @@ ind at o's name gives o's action along every `inv` cylinder without reading b. F
 
 - The gluing case for ind, which is overturn condition (i), building on §1 of the soundness check.
 - (Core) for the two weakest formers: BREP with an open body, and ∀-clauses and certificates.
-- Whether conversion needs a second introduction rule for ≈_c (§5.1).
+- The soundness check of (≈-coh), the second introduction rule for ≈_c (§5.1), which conversion needs.
 - Uniqueness of (DES) inverses for user property schemes, which "property schemes need no comparison" rests on.
 - Whether C2 can be dropped from the side condition, since the soundness check's (Core) table lists gap marks as argued natural on cores.
 - *Not taken:* a mark `uinv` for cells that are `inv` without towers. It is not sound in C as proposed, and fails transport along D (`reviews/cyl-ind-uinv-check-2026-12-22.md`).

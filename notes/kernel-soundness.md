@@ -2489,6 +2489,8 @@ With it, H1 holds for Gl. H2(b) holds for every (∞,ω)-category, Gl included. 
 
 ## 50. The target kernel K_A (no SUB): soundness, canonicity and conservativity, addition by addition [in-house, 2026-12-22, argument level, unchecked]
 
+> **Checked 2026-12-22 (`reviews/kernel-soundness-50-check-2026-12-22.md`): the additions are sound and glue, (EQ-pt) included, with repairs F1–F5 to apply.** F1: row 48 must stay for `ps` by inv(e) and for the criterion that rows 49 and 50 cite. F2: V_d as a *target* needs its own row in place of row 23; the check supplies it. F3: "no new term head" does not give conservativity; over CaTT it follows from canonicity (§40.1), and over the kernel without (EQ-pt) it is not claimed. F4: (EQ-pt) does bind a variable. F5: some lines are behind the spec on main.
+
 K_A is `groupoid-core.md` §1.30, with its spec text in draft PR 2294. Relative to the kernel of §40.3 it removes SUB and (FULL-mark) at maps, and it adds or changes the items below. For each, the table says what interprets it:
 - *Sound:* in C (the kernel without tower sources, §46.2) and in the coinductive model D;
 - *Canonicity:* in the marked gluing over C, restricted to right triples (§§40, 46.3, 48.1);

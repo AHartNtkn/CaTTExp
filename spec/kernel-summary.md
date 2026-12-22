@@ -136,7 +136,7 @@ A user cannot add an assumption to the signature. Assumptions are context variab
 (opq-mark)   Γ ⊢ σ : Δ_o   ⟹   o[σ] m     (m ∈ M_o)
 ```
 
-## 6. Binding formers (ch. 9 §9.3, ch. 6 §6.8–6.9)
+## 6. Binding formers (ch. 9 §9.3, ch. 6 §6.8–6.10)
 
 ### Positive contexts
 
@@ -228,6 +228,14 @@ A 0-cell of 𝒦(W, L) is a map, so k = 0 lifts cells between maps. For both FUL
 The groupoid core is L^≃ := Sub(L; ; inv).
 
 (FULL-mark), (SUB-mark) and (SUB-tail) recognise a composite ending in ι in any bracketing, and with identities after it.
+
+### G-abs: abstraction over the points of a groupoid (ch. 6 §6.10)
+
+```
+(G-abs)   G grpd_1,  q : Y → G,  r : P → Y  (none mentioning g);
+          R : Sect(P → Y) → Sect_{g : ⊤ → G}(P_g → Y_g), restriction     ⟹  LIFT for R
+```
+LIFT₀ gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t. Standing constraint: no rule may give a term in a context with a point variable g whose soundness rests on reading g pointwise, such as a path b → g at a generic point of a connected G.
 
 ## 7. Descent (DESC) (ch. 9 §9.2)
 

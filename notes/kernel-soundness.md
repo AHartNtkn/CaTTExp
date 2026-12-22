@@ -563,4 +563,21 @@ The method is right, and the argument refuses the one-constant extension, as it 
 - **INIT (§24 table).** (μ_𝒱 → G μ_𝓕) is wrong for sources such as A\X. Use the **initial displayed algebra over G μ_𝓕** (review §5). ⟦Θ⟧ is unaffected.
 - **Coverage (review §6).** Every other former is covered, A1 and (a′) included. C1′, \ᵐ and the gap marks depend on the open input.
 
-**Status of C5⁺:** sketch, modulo the monoidal coherence input (S40 thread). A second reader of the review's §§3–5 has been requested by the checker. The outbox prompt stays ready.
+**Status of C5⁺:** sketch, modulo the monoidal coherence input (S40 thread) *and*, after the second reading, invertibility at the apex (§28). A second reader of the review's §§3–5 has been requested by the checker. The outbox prompt stays ready.
+
+## 28. Fold-in: second reading of the gluing check (`reviews/c5plus-gluing-second-reading-2026-12-22.md`, 2026-12-22)
+
+**New gap, owned here: invertibility at the apex.** Theorem R over the syntax needs FULL, marked limits, SUB and marked models to have their universal properties in 𝓕̂^J, also at the apex of a span. At the apex, "invertible in 𝓕̂" means an infinite tower of derivable cells, while the kernel's rules read the finite `inv` judgment. `inv` is deliberately not saturated (spec §3.2: not closed under inv-intro, which keeps it decidable). Two routes:
+- (A) **Saturated kernel as a proof device.** Add the infinitary rule that saturates `inv`. It is sound in 𝒱, and with it everything goes through. But that proves C5⁺ only up to cells of the larger kernel. Getting back needs conservativity of the saturated kernel for closed cells of ⟦Θ⟧.
+- (B) **Carry evidence.** Run the relational interpretation with invertibility as *data*, i.e. the evidence layer of spec §3.7 (inverse and witness terms, with DES and DES-inv giving the tower from a finite mark). Then the apex universal properties quantify over cells *with evidence*, which the kernel's rules can read.
+Route (B) matches the kernel's design, so it is the one to try first. **[open; owned here]** BREP-β over 𝒱, Theorem K and C5-full are unaffected.
+
+**Precisions, adopted.**
+1. The strict pullback M (§27) passes, done in two stages: first the syntax in cubes with prescribed ends, then the glued values over it.
+2. The BREP-β matching lemma holds with transport along **η ∘ (Λκ)⁻¹**, not Λκ. For Φ ≠ X there is an additional transport along Φ(μΔ) ≃ ∀Δ.Φ. η, natW and the cone cells need the same matching, which follows from (C1)–(C4).
+3. The INIT row (initial displayed algebra) passes for the full source grammar, without (PW).
+
+**Status of C5⁺: sketch, with two open inputs:**
+- (i) the monoidal coherence of nest, unit and swap (S40 thread);
+- (ii) invertibility at the apex, i.e. evidence through the relational interpretation, route (B) (this thread).
+The outbox prompt stays ready to send.

@@ -27,6 +27,8 @@ Notation is AU's: output rank r, d = r − 1, L the lower data, C the common uni
 
 ## 4. The changed resolution
 
+> **Superseded 2026-12-22** by `../whisker-distribution-resolution.md`, after the second reading (W2–W4). The reductions and the charts h·J below are kept there. The chain resolution is not.
+
 The problem to avoid is a composite such as (f ∗₀ x) ∗ᵢ (f′ ∗₀ y) with f ≠ f′ and f ∗₀ tᵢx = f′ ∗₀ sᵢy in L. Its generic context has a compound face, so it is not one of AU's charts. A Boardman–Vogt resolution of P ⋊ Act as one operad would need a chart for it.
 
 **Resolution by reducible chains.** Present the word part by generators h (actions) and p (lists at a cut), with the reductions

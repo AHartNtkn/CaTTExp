@@ -161,6 +161,7 @@ Four primitive formers state their universal property as lifts against a compari
 ```
 (LIFT-inv)   v a lifting head of θ,   θ inv   ⟹   v inv
 ```
+Here θ and v are cells of the homs X and Y: for FULL, α is a cell between maps W → L and not a map. A lift of a map is not covered.
 
 The lifting heads form a fixed syntactic list, so `inv` stays decidable:
 - BREP's Λ on cells, for E : 𝒦(W, ∀Δ.Φ) → Cone(W). This instance is (LAM-inv), which is kept as the named instance.
@@ -191,7 +192,8 @@ In both cases, conjugation by the boundary comparison cells preserves invertibil
 **Status.** Sound: proved on paper. Agda:
 - (LAM-inv) is encoded (`Binder/LamInvMark`).
 - SUB's ⟨β⟩ is marked inv only in `Binder/Sub`'s `consCase`, the cases where the component form does not apply, with the single premise β inv.
-- (FULL-inv) and the remaining SUB cases are being encoded (owner T1M).
+- (FULL-inv) is **Agda-checked** with (LAM-inv) in one judgment (`Binder/LiftInvMark`, a generalisation of `LamInvMark` with MarkVar, MarkRen and MarkSub; instance and examples over BREP + FULL in `Binder/LiftInvMarkExamples`). The honesty review passed with fixes. Like `LamInvMark`, it is a HeadMark-level judgment, without (FULL-mark) or the Gray coh rules.
+- The remaining SUB cases and DESC are open (owner T1M).
 
 ## 3.4 Recursive pseudo
 

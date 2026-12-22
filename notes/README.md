@@ -16,7 +16,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [pseudo-vs-gray.md](pseudo-vs-gray.md): the Gray-style coherence rule, its soundness theorems, and how it handles the main constructions.
 - [lax-sc-completeness.md](lax-sc-completeness.md): the lax side condition accepts everything the weak model has.
 - [one-lifting-rule.md](one-lifting-rule.md): one lifting schema with a row per former, in place of about twelve universal-property rules; why Mimram's contractible types do not transfer.
-- [collage-rule.md](collage-rule.md): proposal, unchecked: a fully faithful and essentially surjective map is invertible (EQ-pt); it is equivalent to the collage rule (COLL), gives the k-cores without SUB, and gives (INV-pt). Also dependent products along fibrations (EXP).
+- [collage-rule.md](collage-rule.md): proposal, main parts checked: a fully faithful and essentially surjective map is invertible (EQ-pt); it is equivalent to the collage rule (COLL), gives the k-cores without SUB, and gives (INV-pt). Also the groupoid core's rules without SUB (§8, unchecked). Also dependent products along fibrations (EXP).
 - [parametricity-axiom.md](parametricity-axiom.md): Lord's parametricity axiom compared with the kernel, and a candidate induction rule for scheme instances.
 - [s-forall-nat-draft.md](s-forall-nat-draft.md): draft of the naturality rule for scheme instances, and the decision to state it as (CYL-ind).
 - [cylinder-induction.md](cylinder-induction.md): (CYL-ind), its coherences (C1)–(C5) in every dimension, opaque definitions, the comparison of evidence, and the rules it makes derivable.

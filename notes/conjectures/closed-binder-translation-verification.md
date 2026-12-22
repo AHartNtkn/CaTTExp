@@ -113,3 +113,9 @@ At a coherence node coh_{Γ,A}[o₁…o_n], the open check gives type(o_i) = Γ_
 - encode (U) as a conjunct of `bsideᶜ` in `LiftB`, and re-run the corpus;
 - test (I) on a generated occurrence whose telescope reuses a term with a large parameter need;
 - open presupposition (P_open) for BREP is not proved in Agda either, so a full proof needs it first.
+
+## 8. Check of the outbox prompt; (U) is necessary (2026-12-22, thread "Verify coherence for homwise Steiner diagrams")
+
+- **Counterexample [Agda, `Binder/LiftBAmbig`, by refl].** Over (A, X, x, Z), store Δ = (V, v : U₄ → V, w : U₀ → V), weight U₀ and body 1_{U₀} ; w. The index is well typed, and `LiftB` accepts the β at (U₄, 1, 1) at an ill-formed type. The lookup writes w's source as U₄ in the argument telescope, while the body is reused whole. So `liftSigB` breaks presupposition in its present form, and §7's (U), or something like it, is needed. The index violates (U). The control, with one closure of U, behaves.
+- **A direct guard.** Adding to `bsideᶜ` that the generic output type-checks over the generic argument telescope (`HeadOK` of `Binder/Heads`) gives presupposition by construction, if the recursion through generated heads terminates. It does not say which indices pass, so the translation still needs (U) or a positional rule. Not tried.
+- **Prompt repaired.** Its question 1 was refuted by this example, so it now asks for a rule and side condition, with (U) and a positional rule as candidates. Tags, the cone rule, marks, traversal order, scopes and declarations are now defined. The prefix rule is stated as `needRU` computes it. The old item (c), nested telescopes mentioning the index's entries, was impossible as worded: opening the index puts a free variable in the nested index, whose side condition requires it closed. This settles §5 item 4 on paper.

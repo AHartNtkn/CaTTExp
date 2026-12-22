@@ -431,6 +431,7 @@ import CaTTExp.Binder.BrepInitTPEta
 import CaTTExp.Binder.BrepInitTPLamCell
 import CaTTExp.Binder.BrepInitTPGen
 import CaTTExp.Binder.BrepInitTPEtaGen
+import CaTTExp.Binder.BrepInitTPEtaD
 import CaTTExp.Binder.BrepInitTPConeAt
 import CaTTExp.Binder.BrepInitTPConeArgs
 import CaTTExp.Binder.BrepInitTPLamCone

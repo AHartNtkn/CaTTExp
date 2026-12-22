@@ -28,7 +28,7 @@ Closure at k uses ABS(k − 1). So the statement belongs inside the induction on
 ## 2. The cartesian X^◁ (§6 there)
 
 - *The maps into X^◁.* The free cartesian fibration on A → I has fibre A₁ over 1 and A over 0, with the inclusion as transition. Preserving maps from it to (X → ⊤) are maps A₁ → X. Right.
-- *The counterexample to the old formula* is right: at A = I the pullback is a chain of two arrows.
+- *The old formula* A ⊔_{A₁} (A₁ × I) is right when glued along A₁ × {0}: at A = I it is a chain of two arrows, as it should be. (Corrected 2026-12-22. An earlier version of this line agreed with the check that the formula fails.)
 - *To add: J^◁ → W^◁ is fully faithful.* This is needed for "E is fully faithful over E_W", and it cannot be read off from the description of maps into X^◁: there it would be a case of (SEG). It follows as in Step 1. Compare [I, J^◁] with the pullback of [I, W^◁] over J^◁ × J^◁. Both are cocartesian over the target and cartesian over the source, so (Det) and (Det°) reduce to groupoid points. Such a point lies over 0 or over 1, and there the homs are ⊤, empty, or homs of J and W.
 - *The map E_W → W^◁* uses that the fibre of ΣW → I over 1 is the point t.
 - The rest of Step 2, Step 3 and (EF) ⟺ (SEG) are right.

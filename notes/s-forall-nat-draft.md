@@ -2,9 +2,13 @@
 
 *This draft moves into spec §3.9 once it passes its soundness check. Context: `conservativity-reduction.md` §9, "Design after the fourth answer", and `design-decisions.md` §19. Reviews: `reviews/faithfulness-modulo-unfolding-check-2026-12-22.md`, `reviews/faithfulness-modulo-unfolding-attack-2026-12-22.md`, and the mark-judgment reading of 2026-12-22, and the soundness check (PR 2166), whose points are taken in below (§2).*
 
+**§5 does not pass its soundness check as written (2026-12-22, `reviews/cyl-ind-check-2026-12-22.md`); see §5.8.**
+
+**Read §5 first.** §5 is the current statement: (CYL-ind) as the rule, with (S-∀-nat) derived from it. §§1–4 keep the earlier form of (S-∀-nat) and the repairs that led to §5.
+
 ## 1. The rule
 
-Let Let P have a ∀-clause "∀ δ : Π, s carries R", and let e be P-evidence for t.
+Let P have a ∀-clause "∀ δ : Π, s carries R", and let e be P-evidence for t.
   - *Parameter cylinders.* An invertible k-cylinder of parameters (k ≥ 1) is an invertible cylinder d of substitutions into Π, in the sense of (S-conj), every cell `inv` by evidence. It also carries, at each marked entry a : A^Q of Π, a comparison of Q-evidence: the evidence at the target end is joined to the conjugate of the evidence at the source end along d.
     - For a property Q the comparison is automatic.
     - For a proof-relevant Q it is part of the data: for each ∃-clause of Q, an `inv` cell between the projections, compatibly in every dimension.
@@ -56,3 +60,102 @@ The second check found three gaps, A–C. The rule stays out of the spec until a
   - ≈'s cylinders are closed. They are coherence cells, `inv` by (S-coh′), which has no leaves whatever is substituted, together with their composites and (S-conj) transports.
   - For (CYL-ind), the cylinder is an argument rather than variables in the conclusion: from Γ ⊢ c : δ ⇝ δ′, closed, with its comparisons, and Γ ⊢ d : A[δ, 1], it gives Γ ⊢ ind(c; d) : A[δ′, c]. The computation cell is ind(1_δ; d) ≅ d, and it is `inv`.
 - **C. Lower comparisons are generated.** nat_k(e; d) takes no lower comparisons as data. Its boundary is the nat_{k−1} that the rule itself gives on the faces of d, and so on down. A face twisted by an automorphism can no longer be supplied. (CYL-ind) has no such data.
+
+## 5. Current statement: (CYL-ind), with (S-∀-nat) derived
+
+This section supersedes §§1–4. It is the one statement to check and encode. It takes in the second check (A–F), the recheck (`reviews/cyl-ind-recheck-2026-12-22.md`, PR 2189) and the soundness check (`reviews/cyl-ind-check-2026-12-22.md`, PRs 2190 and 2194).
+
+### 5.0 No tower restriction: the comparison and the decision
+
+Three reviews found the same defect. The first restriction, R1 (cells `inv` by evidence with no hypothesis leaf, no opaque leaf and no tower), forbids variables. So A cannot mention ind at the variable cylinder c. Then the higher levels are ill formed: nat_k for k ≥ 2, (C1)–(C5), the comparisons at ∀-clauses, and the laws in `cylinder-induction.md`. Only level 1 survives. The opaque exception fails for exports too, because their cells are `inv` through their marked arguments. There are two repairs.
+
+**Option 1: a second mark `uinv`** ("`inv` by evidence with no tower"). This is proposed by "Find unbiased rules for the kernel" and "Review the Rocq port", and the recheck calls it `inv°`.
+- *Cost.* One new mark in the whole kernel. Variables and interfaces carry it, substitution must respect it, and every closure rule must say whether it preserves it.
+- *Models kept.* C taken absolutely, for every rule that uses the mark.
+- *Consistency.* (S-conj) is adopted and checked, and it already takes cylinders `inv` by any evidence, towers included. It would have to be cut back to `uinv`, or the kernel would be sound for (S-conj) but not for its generalization. The same holds for the other rules that already accept tower-sourced `inv` (`kernel-soundness.md` §38.7, item (h)).
+
+**Option 2: no restriction.** Cylinders are `inv` by any evidence. The soundness check recommends this.
+- *Cost.* No new mark and no new rule.
+- *Models kept.* The coinductively complete model, and C read through the marked gluing. That is exactly the scope that (S-conj) already has (spec §3.9, Status). The soundness check finds (CYL-ind) sound in the coinductive model, and in C for the kernel without tower-sourced cells.
+- *What already fails in C.* Tower-sourced `inv` is not an equivalence in C taken absolutely (Lemma T ⇒, §38.7). This already affects (S-conj), entailment certificates into Inv, cyclic fixE projections and (INV-clock). The kernel handles them in the marked gluing: by §39.6 (checked, with A1–A4 applied), the displayed cell over a tower-sourced `inv` cell is an equivalence.
+
+**What canonicity and conservativity need.** For canonicity, either option needs only the comp cells and computed instances, and nothing reduces. Conservativity (Q1) is proved in the marked gluing. There, every displayed `inv` cell is an equivalence (§39.6), so the displayed E_δ is a based path space and is contractible, under either option. Option 1 would also have to check that the mark is preserved everywhere.
+
+**Decision: Option 2.** Existing adopted rules are already unrestricted on tower evidence and are sound only in the gluing. Option 1 would therefore mean cutting back (S-conj) and the item (h) rules. Option 2 gives (CYL-ind) the same scope as (S-conj).
+
+**What would overturn it:**
+- (i) The displayed version of ind fails in the gluing where (S-conj)'s holds. This is the next check, and §1 of the soundness check is the argument for it.
+- (ii) §39.6 is withdrawn, which would break (S-conj) too.
+- (iii) The project needs a model where `inv` cylinders are not paths, such as C taken absolutely. Then Option 1 is needed, for (S-conj) and ind together.
+
+### 5.1 Cylinders and the comparison judgment
+
+**Cylinders.** A k-cylinder c : δ ⇝ δ′ of parameters of Π is a cylinder of substitutions, all of whose cells are `inv` by any evidence. It may be a variable.
+
+**Comparison of evidence** (the soundness check's repair (iii)). For a proof-relevant scheme Q, a cylinder c : a ⇝ a′, and Q-evidence e for a and e′ for a′, there is a judgment q : e ≈_c e′.
+- It can be declared in a telescope.
+- It has one introduction rule, refl_e : e ≈_1 e.
+- Its reading is a path over c in the space of Q-towers, with ∀-clauses read as natural sections.
+
+The clause-by-clause comparisons are not data. They are derived from refl by (CYL-ind): the `inv` cells between ∃-projections, and at ∀-clauses the comparison of instances, which is (S-∀-nat). So there is no recursion on Q's clauses, no depth bound and no special case for cyclic Q. A bare clause "Z carries R′" is a ∀-clause over the empty telescope.
+
+At each entry marked by a proof-relevant scheme, a cylinder carries such a comparison. Property schemes need none, and being a property is syntactic: a property certificate, with proof-relevant as the default.
+
+**Second introduction rule, (≈-coh)** [proposed; `reviews/cyl-ind-check-2026-12-22.md` §11, PR 2202]. My earlier guess that conversion needs no such rule was wrong. In the r7 counterexample, a₀ (a composite) and a₁ (an identity) are related by clause (ii), and each carries its own (S-coh′) evidence at an entry marked by a proof-relevant Q. refl and ind give conj(c; cohS(a₀)) as evidence for a₁, but nothing compares that with cohS(a₁), so the r7 case would come back.
+
+*Rule.* Let c : a₀ ⇝ a₁ be a coherence between cells that both pass the generic check for Q. Then (≈-coh) gives cohS(a₀) ≈_c cohS(a₁).
+
+*Why it should be sound.* On both sides, every clause cell is a coherence chosen from a contractible space. The comparison is a path between two points of a contractible space of towers over the path c.
+
+*∀-clauses.* For (S-coh′) evidence, inst(cohS(a), δ) is again a coherence, over the scheme's context extended by δ. Q's parameters Π are the same on both sides. So the ∀-instances on both sides lie in the same contractible family over c × δ, and as far as I can see no extra condition is needed. This holds only if the generic check builds every clause cell, ∀-instances included, as a coherence of a pasting context. That is how (S-coh′) is stated, and it is the point to check.
+
+*Owed.* The soundness check of (≈-coh), including the ∀-clause argument above.
+
+### 5.2 The rule
+
+**(CYL-ind)**
+- *Telescope.* E_δ := (δ′ : Π, c : δ ⇝ δ′, q⃗), where q⃗ is the comparisons of §5.1 at the proof-relevant entries.
+- *Premises.* Γ ⊢ (δ′, c, q⃗) : E_δ. Γ, E_δ ⊢ A, so A may mention ind at the variables. Γ ⊢ d : A[δ, 1_δ, refl⃗].
+- *Conclusion.* Γ ⊢ ind(A; d; δ′, c, q⃗) : A[δ′, c, q⃗].
+- *Computation.* comp(A; d) : ind(A; d; δ, 1, refl⃗) → d is an `inv` cell. When A is a judgment of evidence, comp is instead a comparison ≈_1. Nothing reduces.
+- *Marks.* ind(…) carries every mark that d carries, `inv` and user schemes included.
+- *Range of A.* Cell types, mark judgments, comparison judgments, and cylinders of these.
+- *Side condition, stated relative to the entries of E_δ.* The forms of A that depend on δ′, c or q⃗ must not be gap marks or the bare object atom (C2). Opaque names are tracked through their interface. Forms that do not depend on these variables are unrestricted, so substitution cannot break the condition. It is decidable.
+
+(E-act) is **not** a premise. The rule implies it: take A := (t[δ] → t[δ′]) and d := 1. Soundness instead needs (Core) of the soundness check §5: each former's interpretation is natural on the core of its parameters. The two weakest rows there are BREP with an open body and the ∀-clauses. (E-act) thereby turns into the soundness of this rule, former by former.
+
+No lower comparison is supplied as data. Lax cylinders are excluded.
+
+### 5.3 (S-∀-nat) and (S-conj) derived
+
+Let P have a ∀-clause "∀ δ : Π, s carries R", with P-evidence e.
+- **Level 1.** A₁(δ′, c, q⃗) := the R-comparisons from conj(s(c); inst(e, δ)) to inst(e, δ′). Its base point d₁ comes from comp for conj, below. Then nat₁ := ind(A₁; d₁; …).
+- **Level k.** A_k has as faces the derived nat_{k−1} at the faces of c, which are ind at variables. This is now allowed. Its base point is the identity conjugated along comp at level k−1.
+- **(C1)–(C5)** are instances of ind, not further heads. Their types are the A_k at the composite, identity and inverse cylinders.
+- **Canonicity.** At computed evidence, the computed comparison and nat are joined by ind at the type of comparisons between them, with base point comp. The can_k need not be rules, since both sides restrict to the reflexive comparison at (δ, 1).
+- **(S-conj)** is ind at A := Q-evidence for the target, so conj(1; e) ≈_1 e is comp. That closes §9's item (b), reflexivity of the (S-conj) transport.
+
+### 5.4 ≈'s cylinders, and clients that use names
+
+The conversion cylinders of A, U, D₀ and clause (ii) are coherences. They are `inv` by (S-coh′), and so are their composites and transports. They are at fixed evidence, so the comparisons at their entries are refl. They qualify.
+
+Cells used by name also qualify, whatever their evidence. That covers exports o ⊗ P and ind at o's name.
+
+### 5.5 Interface entry, checked at admission
+
+A definition o with body b records that b has no C2 form at positions that depend on its arguments. That is the one flag "o acts", decidable by scanning b. No flag for unconditional evidence is needed.
+
+### 5.6 Consequence for action exports
+
+ind at o's name gives o's action along every `inv` cylinder without reading b. For a term t that mentions o, t(c) := ind((t[δ] → t[δ′]); 1; δ′, c, q⃗).
+- So conversion needs **no** exports. This was checked on the Paths client by the recheck: transport, unit, src, tgt, D² and functoriality come from 4 inductions in the client's own term, and 0 exports are needed. Only the base points were checked by name, because kcheck has no ind.
+- Exports remain only as a library feature, for actions along lax cells. design-decisions §19 keeps their design for that use.
+
+### 5.7 Owed
+
+- The gluing case for ind, which is overturn condition (i), building on §1 of the soundness check.
+- (Core) for the two weakest formers: BREP with an open body, and ∀-clauses and certificates.
+- The soundness check of (≈-coh), the second introduction rule for ≈_c (§5.1), which conversion needs.
+- Uniqueness of (DES) inverses for user property schemes, which "property schemes need no comparison" rests on.
+- Whether C2 can be dropped from the side condition, since the soundness check's (Core) table lists gap marks as argued natural on cores.
+- *Not taken:* a mark `uinv` for cells that are `inv` without towers. It is not sound in C as proposed, and fails transport along D (`reviews/cyl-ind-uinv-check-2026-12-22.md`).

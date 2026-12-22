@@ -833,3 +833,16 @@ INIT as spec §9.3 states it is **unsound** when an operation is marked `inv` an
 - **Repair** (the §4 check thread is putting it into the spec and checker): the source of an `inv`-marked operation must itself satisfy the target condition. That condition is X, ⊤, finite limits of these, and cotensors by fixed objects. Marks on cell constructors are unaffected, and so is ℤ.
 - **The response's (8)** needs a repair for marked operations, since K M is not a marked algebra when the comparisons a_M and b_M are not invertible. The checker has a replacement proof, and its review will follow.
 - The prompt also allowed such signatures. So the response's "yes" fails for the unrestricted grammar of 4, and C5⁺'s INIT row is to be read with the repaired grammar.
+
+### 34.6 Descent check passes (`reviews/homotopy-canonicity-descent-check-2026-12-22.md`, PR 1467)
+
+Analysis §§5 and 7 and the whole companion pass, checked by re-derivation at argument level.
+- The companion's two coinductions hold and are not circular. No step turns an inverse tower into a mark.
+- In §5, "d strong at every depth" is the right condition, and gluing provides it. (11) is a full descent datum. Stated once: G is a transformation from syntactic fibrations over X to fibrations over GX, natural for base change and transport. Maps and higher cells work in both cases of DESC_{k+1}.
+- §7: base change fails for lax colimits. No kernel rule assumes it, since DESC-univ is stated only at the full marking.
+
+Consequences here:
+- The prompt's former 5 now says *pseudo* colimits are stable under base change.
+- §26.1's base-change step cites the companion, §§1–5.
+- The glued DESC row needs no t^J of DESC, except inside binder bodies that contain a DESC former. That case belongs to the BREP row.
+- DESC-tr is not among the checked items. The table in §34.1 routes it through §4 and §5. Its §4 part waits on the §4 check and the INIT repair (§34.5).

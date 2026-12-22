@@ -96,3 +96,57 @@ This is an argument, not the finite search the author asked for. Test 2, an enum
 1. **The scope of (D₀) on higher whiskers.** Does (D₀) rewrite f ∗₀ (θ ∗ⱼ N) to (f ∗₀ θ) ∗ⱼ (f ∗₀ N)? The answer decides between two block forms. Read "whiskering is a separate operation from ∗ₖ", it does not, and blocks u ∗₀ (θ ∗ⱼ N) ∗₀ v are normal, as (NF′) says. But conservativity-reduction §11 describes (D₀) as "lower-dimensional whiskers only … inside whiskers at every dimension", which could be read to include it. If it does, the critical pair (D₀) against a higher whisker is missing from the list, and the normal form pushes u and v inside. Either is confluent. The statement of (D₀) has to fix which one holds.
 2. **Two critical pairs to add:** (ii) against (D₀), at f ∗₀ (coh ∗ₖ b); and (U) for whiskers of identities, f ∗₀ 1 = 1, against (D₀), at f ∗₀ (1 ∗ₖ b). Both join in two steps. The first joins because triviality by (ii) depends only on (Q, B), not on σ.
 3. **Lemma T on (NF′) trees.** Substitution changes more than a unit collapse does. A whisker argument θ ↦ θ₁ ∗ⱼ θ₂ splits one node into two same-side nodes. A θ ↦ 1 deletes a node. Neither touches top leaves, because γ does not substitute top atoms. So Lemma T should align **top leaves together with the composite of the whiskers on their path from the root**, compared modulo (A), not node by node. With that reading it holds.
+
+## 7. Addendum: (Red), `desc-cocone-route-check` §§4.3–4.4 (PR 2395), first reading
+
+**Proposition S and S′.** Both hold.
+- S: G1 is applied to s and p_κ *before* γ, and follow-up §3.1 is applied after.
+- S′: in the script's example, q matches two different unit-interchangers, I(p_{f₂}, 1) and I(p_{f₁}, f₂ ◃ β). Their γ-images are the same instance I(p, 1) up to (U). So the scheme-level trivialisation of (p, θ) at θ = 1, instanced there, serves both, and u_w and u_{w′} agree on them. This is Lemma F's "depends only on head and arguments", read after γ.
+
+**(Red), step 3, at index dimension 2.** It holds.
+- Each move — (a) a whisker in or out of an interchanger, (b) a split of I(p_f, X ∗ Y), (c) a unit interchanger past another factor — is a coherence over its own scheme. That scheme has one variable per occurrence, and the legs are disk variables with variable boundary.
+- Putting units in only for the emptied occurrence keeps the scheme pasting:
+  - a 2-cell θ ↦ 1 removes a top disk;
+  - a whiskering 1-cell k ↦ 1 sits at a free end.
+- So the move is joined there to the comparison made of u's. Everything else (the legs, the other occurrences of a looped variable, the remaining γ) is substituted afterwards, and joins survive substitution.
+- The disk-variable device for passing a collapsed leg p_a is sound for the same reason.
+
+**Consequences for §§2–3 above.**
+- The identity-valued instance of §2 is an instance of (Red) step 3. Its scheme (p_f, α, k) becomes (p_f, α). The device agrees with the direct computation.
+- **The cyclic-index residue of §3 item 5 is closed by the same device.** Separate the occurrences in the move's scheme, collapse only the block occurrence, and substitute the separator's variable afterwards. I had compared at Σ_i[π], where the free leg is present. The right comparison is at the scheme before identification. So (G-U) holds for every finite index in index dimension 2, and the "acyclic" restriction of §4 can be dropped there.
+- **Correction to §1 (Lemma E).** The author is right that Lemma E is too strong. Take a : 1_x → 1_x in a looped index with γ(a) a unit. Then p_a becomes an endo-cell of 1_{p_x}, a scalar made of a leg. What keeps legs from braiding in a (G)-loop is the order of the legs (§4.3 step 1), not Lemma E.
+
+**§4.4, Lemma B.** Given (N), it holds.
+- Steps 3–4 work because (A), (U) and (D₀) keep the inside-out order of a cell's partners at a cut.
+- (N) itself (at most one extra factor per whiskering, directly after its block) is assumed, not derived. With (LF) it is the remaining input in dimension ≥ 3. So is step 3 for the moves with E(A, p_β), whose schemes must stay pasting when units are put in. A 3-cell A ↦ 1 removes a top disk, as above, so I expect it to hold. It is not checked.
+
+**Status.**
+- (G) for cones holds over every diagram and every finite index in index dimension 2, given (LF), HSS on pasting schemes, follow-up §3.1 and G1 at the generic diagram.
+- In dimension ≥ 3 it rests on (N) and on step 3 for E-moves.
+- Tr_n and Cocone transfer as stated there.
+- No pair of terms the surface identifies is known to differ.
+
+## 8. Addendum: revised §§4.4–4.5 of `desc-cocone-route-check` (dimension ≥ 3), first reading
+
+**Verdict.** Correct, with three points to write in. (N′) can always be met, and it is enough for Lemma B once condition B-3 below is part of it. What remains is the author's list: (Unit) at cuts j ≥ 2 and the induction on faces.
+
+**What holds.**
+- *P(h[b, X]) is Π(h) with P(X) put in for p_X.* This is the recursion on (NF), so the list is the prefix of h, then the whiskered list of P(X), then the suffix of h.
+- *Nodes at cuts j ≥ 1.* (D₀) distributes only 1-cell whiskers, so a whisker at a cut j ≥ 1 stays a node b ∗ⱼ –. The matching then runs inside each node, and Lemma B's count is needed only for 1-cell whiskers.
+- *Units at b.* When b is a collapsed variable, p_b is a free leg of the cone and not ≈ 1 (§7, the correction to Lemma E). So the prefix and suffix of the node stay, and they are placed by the order of the legs. This is right.
+- *Why (N′) holds, steps 1–4.* They are right.
+  - Step 1: the top words come from `looped-index-gluing-k-mark` §1, with coefficient 1.
+  - Step 2: the HSS representative has one layer per top word and is joined to any other choice of Π(h).
+  - Step 3: composites along an (n − 1)-cell need only rebracketing.
+- *(Unit) at cut 1, n = 3.* Written out: E(1_α, p_β) has both ends equal to the whiskered p_β up to (U). This agrees with the author.
+- *(N′) and (LF) are compatible.* (LF) fixes a linear extension of the pasting order of the layers. The HSS representative of step 2 exists for every linear extension, since any linear extension of a Steiner pasting scheme composes. So the left-first one can be taken.
+
+**Points to write in.**
+- **B-1. (A) regroups nodes.** "No rule splits or merges such nodes" is false as written. (A) takes b ∗ⱼ (b′ ∗ⱼ X) to (b ∗ⱼ b′) ∗ⱼ X, and (D₀) takes f ∗₀ (b ∗ⱼ X) to (f ∗₀ b) ∗ⱼ (f ∗₀ X). Both keep the node, but they change its whisker to a composite or whiskered cell. The proof already covers this through the remark on consecutive partners after Lemma B. The sentence should say "nodes correspond up to the whisker, which may become a composite".
+- **B-2. The prefix and suffix of Π(h) can hold several factors for one partner.** The count in step 4 of Lemma B assumes one factor per partner. Under (N′) it is replaced by the heads, as the author notes: each factor of Π(h) is told apart by its place. This is fine, but it is what makes (N′) enough, so it belongs in the statement of (N′) and not in a remark.
+- **B-3. The factors of Π(h) other than p_X may become ≈ 1 under γ while X survives.** Take a face-matching coherence of step 2 whose arguments all become units. It disappears from the reduced list, and the place-based matching of B-2 can then pair the wrong factors. For the usual choices this does not happen: the non-leg factors are exchanges of a leg of b with X, and they survive as long as the block of X does. So (N′) should require this: each factor of Π(h) other than p_X has the leg of its partner among its arguments. With that, a factor is ≈ 1 only when its whole node goes away.
+
+**Status.**
+- (Red) in dimension ≥ 3 holds given (N′) with B-3, (LF), (Unit) at cuts j ≥ 2, and the induction on faces.
+- Proposition C of `g-loops-lemma-o-2026-12-22.md` is the right first try for the induction on faces, as the author says. With (LF), matched factors whisker by the same left-first pasting of face values. So their whiskers agree as terms, not just up to (Red) on faces.
+- No pair of terms the surface identifies is known to differ.

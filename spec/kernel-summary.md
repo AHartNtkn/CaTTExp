@@ -142,6 +142,7 @@ It is (EQ-pt) at the pullback J → W of the degenerate cells [⟦Dᵏ⁻¹⟧, 
 **Schemes.** A scheme P is a finite list of clauses about one generic cell t and its faces. It is written inline in the mark and read coinductively. A clause has one of two forms:
 - an *∃-clause* asks for a cell, whose type may mention t and the earlier clause cells, and which may itself carry a scheme;
 - a *∀-clause* "∀ δ : Π, s carries R" says that the term s, built from t and the parameters δ, always carries the scheme R.
+- *No scheme marks its own ∀-parameters:* names of one declaration, mutual ones included, occur only as ∃-clause marks and as the R of a ∀-clause, never in Π (ch. 3 §3.9; `cocart` is read in two stages there).
 
 `inv` and `ps` are the two built-in schemes, and a user may declare others. For example, Inv(t : u → v) has the ∃-clauses s, s′ : v → u, l : s ; t → 1_v and r : t ; s′ → 1_u, with l and r again Inv. A *former scheme* is about a generic map p : E → X, and its clauses may apply the formers of §6 to E and X. Its instances are `cocart` and `cart` (§7).
 ```
@@ -160,25 +161,24 @@ It is (EQ-pt) at the pullback J → W of the degenerate cells [⟦Dᵏ⁻¹⟧, 
 (PROP)      a certificate with one template:  Θ a generic cell with two generic pieces e, e′ of P-evidence,
             conclusion "(e, e′) carries ≈_P",  recipe the ζᵢ, with inv members      ⟹  P is a property
 ```
-  It adds no term. `inv`, `ps` and `grpd_k` are properties by their own rules. FULL (§6) admits a scheme only if it is a property, and cylinder induction uses the certificate to compare evidence.
+  It adds no term. Every built-in mark is a property: `inv` and `ps` by their own rules, and `grpd_k`, `linv_p`, `trunc n` and the gap marks by certificates. FULL (§6) admits a scheme only if it is a property, and cylinder induction uses the certificate to compare evidence.
 
 **Cylinder induction.** A term or a mark that is given at a can be moved along any invertible cell a → b.
 - *Comparison of evidence.* For evidence e at a and e′ at b for one scheme Q, and c : a → b `inv`, e ≈_c e′ is a judgment that they correspond along c. A telescope may declare it. Its only introduction rule is refl_e : e ≈_1 e. Two comparisons are compared in the same way, one level up.
-  - If Q is a property by (PROP), or is `inv`, `ps` or `grpd_k`, the comparison is not free data. It is supplied as the certificate's instance at the pair (conj(c; e), e′), with conj as in (S-conj) below.
-  - At every other scheme, `cocart` and `cart` included unless certified, and at `trunc n`, `linv_p` and the gap marks, the comparison is free data. These are the *compared* marks.
-- For Γ ⊢ a : B, E_a is the telescope (b : B, c : a ⇝ b, q : e ≈_c e′). Here c is an `inv` cylinder over the identity of the boundary of B, that is, a cell a → b up to unitors. q is present only if a and b carry evidence e and e′ for a scheme, or are themselves comparisons, and it is free data only at a compared mark.
+  - If Q is a property, as every built-in mark is, the comparison is not free data. It is supplied as the certificate's instance at the pair (conj(c; e), e′), with conj as in (S-conj) below.
+  - At every other scheme, `cocart` and `cart` included unless certified, the comparison is free data. These are the *compared* schemes.
+- For Γ ⊢ a : B, E_a is the telescope (b : B, c : a ⇝ b, q : e ≈_c e′). Here c is an `inv` cylinder over the identity of the boundary of B, that is, a cell a → b up to unitors. q is present only if a and b carry evidence e and e′ for a scheme, or are themselves comparisons, and it is free data only at a compared scheme.
 ```
 (CYL-ind)   Γ, E_a ⊢ A,   Γ ⊢ d : A[a, 1, refl],   Γ ⊢ (b, c, q) : E_a
             ⟹  ind(A; d; b, c, q) : A[b, c, q],   comp(A; d) : ind(A; d; a, 1, refl) → d,  inv
 ```
-- *Telescopes.* Let Π be a telescope and δ a substitution into Π. A *cylinder* c : δ ⇝ δ′ is a cell of the lax cotensor from δ to δ′, given entry by entry, all of whose cells are `inv` by evidence. 1 is the identity cylinder. E_δ is the telescope (δ′ : Π, c : δ ⇝ δ′, q⃗), where q⃗ has one comparison over c for each entry of Π marked by a scheme. (CYL-ind) holds with E_δ in place of E_a:
+- *Telescopes.* Let Π be a telescope and δ a substitution into Π. A *cylinder* c : δ ⇝ δ′ is a cell of the lax cotensor from δ to δ′, given entry by entry, all of whose cells are `inv` by evidence. 1 is the identity cylinder. E_δ is the telescope (δ′ : Π, c : δ ⇝ δ′, q⃗), where q⃗ has one comparison over c for each entry of Π marked by a scheme. The rule with E_δ in place of E_a is derived from (CYL-ind), by induction on the entries:
 ```
             Γ, E_δ ⊢ A,   Γ ⊢ d : A[δ, 1, refl⃗],   Γ ⊢ (δ′, c, q⃗) : E_δ
             ⟹  ind(A; d; δ′, c, q⃗) : A[δ′, c, q⃗],   comp(A; d) : ind(A; d; δ, 1, refl⃗) → d,  inv
 ```
-  This form is derived from the rule at one entry, by induction on the entries, unless some entry of Π carries a gap mark; then it is part of the rule. An object mark in Π is read as the entries of its datum.
 - *What A may be:* a cell type, a mark judgment, a comparison, or a cylinder of these. No part of A that depends on δ′, c or q⃗ may be a gap mark, or an object mark without its datum (`grpd_k`, `linv_p` or `trunc n` given only by its judgment). An object mark moves along c through its datum, and a gap mark moves only by its own `conj`. An opaque definition (§5) records whether its body meets this condition.
-- comp is a comparison over 1 when A is a judgment of evidence, and it is absent when A is a mark that is not compared. ind carries every mark that d has. Nothing reduces.
+- comp is a comparison over 1 when A is a judgment of evidence, and it is absent when A is a mark whose scheme is not compared. ind carries every mark that d has. Nothing reduces.
 - ind binds E_δ in A. Like every binding former, it may occur in the substitution of a coherence, but not in its context or type (§2).
 
 *Derived from it:*
@@ -351,7 +351,7 @@ The data of the fibration at every level (ℓ^♮, the unit, ε^♮, τ_ℓ and 
 
 **Descent data.** Γ is a finite context with a marking μ of some of its variables of positive dimension, γ is a diagram over Γ, and S := colim^μ_Γ[γ]. Desc^μ(Γ; γ) has:
 - for each object variable x, a fibration (E_x, p_x) : Fib(γ(x));
-- for each variable v of dimension d ≥ 1 with 0-source x and 0-target y, a map E_v : B_v ×_{γ(x)} E_x → E_y over γ(v), where B_v := γ(x) ⊗ Dᵈ⁻¹, with one `inv` cell identifying its restriction to γ(x) ⊗ ∂Dᵈ⁻¹ with the boundary datum assembled from the faces of v and the lower cells (a composite face is read as the pasting of its data, built only from the data at its variables, interchangers in which one of the two cells is such a datum or a projection p, and cells ≈ 1);
+- for each variable v of dimension d ≥ 1 with 0-source x and 0-target y, a map E_v : B_v ×_{γ(x)} E_x → E_y over γ(v), where B_v := γ(x) ⊗ Dᵈ⁻¹, with one `inv` cell identifying its restriction to γ(x) ⊗ ∂Dᵈ⁻¹ with the boundary datum assembled from the faces of v and the lower cells (a composite face is read as the pasting of its data, in the left-first form of §10, built only from the data at its variables, interchangers in which one of the two cells is such a datum or a projection p, and cells ≈ 1);
 - for each marked v, the mark `inv` on κ_v. For d = 1, κ_v is the comparison of E_x with the pullback γ(v)*E_y. For d ≥ 2 it is the comparison of E_v with the transport along the top cell of Dᵈ⁻¹.
 
 **Transport along lax cells.** One primitive operation with one lax lift and its universal property. It is not derivable from (CF-1), (CF-hom) and (CF-wh), which lift only families that factor through B × ⟦D¹⟧.
@@ -451,6 +451,8 @@ No rule that concludes `trunc n` is primitive. (T-init) and (T-hom-pt) are lemma
 - **From BREP:** limits, weighted limits, elements, homs, commas and cotensors (ch. 6); colimits, free objects, inductive and higher inductive objects, localisations and truncations (chs. 6, 7, 9); ⊗ and the closures (ch. 8); function sets A\ᵐB (ch. 9 §9.6).
 - **From DESC:** disjoint and universal coproducts, effective quotients, and families defined by gluing (ch. 9 §9.2–9.5).
 - **The directed universal property of μΔ.** Cells rec_N ⇒ h into a marked-lax morphism h (INIT-lax), and lax k-cells between model morphisms, are derived when Δ satisfies (PW): each operation whose source mentions X has a right-strong source and target (X, X-free, ×, F ⊗ X, pseudo limits, colimits; X, ⊤, pseudo limits), or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects), or has only sorts marked `grpd_1`, or is an entry that `grpd_k` or `trunc n` on a sort unfolds to (ch. 9 §9.3).
-- **As algorithms that produce kernel terms:** Gray tensors of contexts, cylinders, cones and transfor shapes (ch. 5), lax functors as substitutions into A^lax (ch. 9 §9.8), and the filler tactics (ch. 9 §9.9).
+- **As algorithms that produce kernel terms:** Gray tensors of contexts, cylinders, cones and transfor shapes (ch. 5), with every cell they choose in the left-first form (below), lax functors as substitutions into A^lax (ch. 9 §9.8), and the filler tactics (ch. 9 §9.9).
+
+**Left-first form** (LF, ch. 5 §5.4.2). The cells that the kernel chooses are the fillers of cones, cylinders and transfor shapes and the pastings of descent data. Each writes a pasting of cells that lie side by side inside one hom in one order: the top cells are listed by the leftmost-first traversal of the pasting tree. For α : f ⇒ f′ and β : g ⇒ g′ side by side, it is (α ▹ g) followed by (f′ ◃ β), never (f ◃ β) followed by (α ▹ g′). A user never supplies such a cell. Across an object there is nothing to choose, because interchange there is directed (§2).
 
 The kernel checker is the trusted base. It includes the fast test `⊢hpol`, which changes how a base is presented but not what is accepted (ch. 4 §4.4). Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.

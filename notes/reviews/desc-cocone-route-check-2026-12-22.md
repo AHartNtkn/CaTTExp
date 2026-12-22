@@ -111,7 +111,7 @@ The two values are ≈ after γ. But q matches I(p_{f₂}, 1) with I(p_{f₁}, f
 
 > **Proposition S′.** Suppose some invertible s over Cone(Γ; c), parallel to p_κ, has s[γ] joined to u_w ; d ; u_{w′}⁻¹ with d decorated. Then λ is null.
 
-*Proof.* As for S, p_κ[γ] is joined to s[γ]. By Lemma F's argument (each removal is taken at its own scheme and carried along conversions), q is joined to u_w ; d′ ; u_{w′}⁻¹ with d′ decorated. d and d′ have the same ends, so follow-up §3.1 joins them. ∎
+*Proof.* As for S, p_κ[γ] is joined to s[γ]. By Lemma F's argument (each removal is taken at its own scheme and carried along conversions by (CYL-ind), `lemma-f-scalars-check-2026-12-22.md` F1), q is joined to u_w ; d′ ; u_{w′}⁻¹ with d′ decorated. d and d′ have the same ends, so follow-up §3.1 joins them. ∎
 
 > **(Red).** If w ≈ w′ in Γ and P(w)[γ] ≈ P(w′)[γ], such an s exists.
 
@@ -166,6 +166,60 @@ If a node whiskers by a composite, its factor has several consecutive partners, 
 - step 3 of §4.3 for the moves with E(A, p_β): the scheme of each move must become pasting when its units are put in;
 - the lower-dimensional whiskers of the factors, which also change from w to w′. I expect an induction on n, since they are faces of values of smaller dimension.
 
+### 4.5 A weaker form of (N) is enough, and it follows from the recursion [argued, unread]
+
+> **(N′)** For each word head h with one moving argument X and a whisker b, the list of Π(h) has the leg p_X once, as a factor whiskered by a word. Before it and after it stand finitely many other factors, which depend only on h.
+
+*Lemma B needs only (N′).*
+- P(h[b, X]) is Π(h) with P(X) put in for p_X. So the list is: the prefix of h, the list of P(X), whiskered by (D₀), and the suffix of h.
+- *Whiskers at cuts j ≥ 1.* (D₀) distributes only whiskers by 1-cells (`g-loops-lemma-o-2026-12-22.md` §5). So for j ≥ 1 the list of P(X) stays inside a node b ∗ⱼ –, and P(w) is a tree and not a list. This makes the matching easier. No rule splits or merges such nodes, so w and w′ have the same ones, and the prefix and suffix of a node are matched with those of the same node. Only 1-cell whiskers need the count of Lemma B, applied inside each node. In §4.4, "list" should be read in this way.
+- *When b becomes a unit* the node itself disappears and its content joins the list around it. Its prefix and suffix stay, since they contain a leg of b. Their place is then found by the order of the legs of the X's, as in step 2 of Lemma B. If several nested nodes disappear, they are matched from the inside out, as in steps 3 and 4.
+- After a surviving cell a, steps 2–4 of Lemma B apply to the suffixes. Before a they apply to the prefixes, read outwards in the same way. Prefix and suffix factors are told apart by their place in Π(h), if no factor of Π(h) is ≈ to another at any arguments. For the usual choices this is clear, since they have different heads.
+
+*Why (N′) holds.*
+1. By `looped-index-gluing-k-mark` §1, the top words of Π(h) are C of the top chain of h. For a left whisker by a 1-cell f this gives p_X and p_f ⊗ X. For a right whisker, and for a whisker at a cut j ≥ 1, it gives p_X alone. The coefficients are 1.
+2. By step 2 of Proposition 1 there, HSS gives a representative made of one whiskered layer for each top word, with coherences where faces have to be matched. It is parallel to any other choice of Π(h) and joined to it. So the choice of Π(h) as such a word is always possible.
+3. For a composite along an (n − 1)-cell, the faces of the two arguments are variables, and the two legs are pasted up to rebracketing only. So no coherence other than ones ≈ 1 is needed.
+4. For A ∗ⱼ B with both moving and j ≥ 1, take Π to be the composite of the two whiskered cells.
+
+So (N′) is a **convention that can always be met**. Like (LF), it is a rule for the algorithm and not a condition on the user. It should be compatible with (LF), but that has not been checked.
+
+**One condition remains for step 3 of §4.3.**
+
+> **(Unit).** When X is put to a unit, each prefix and suffix factor of Π(h) other than p_X has ends that are ≈.
+
+Then it can be removed by itself. The scheme after the collapse is Cone(Q′; c), with Q′ the wedge Q without the top cell of X. It contains no leg over X, because p_X is not an argument of these factors. So HSS applies, and the removal u is unique. For I(p_f, X) and for E(X, p_β) at cut 1, (Unit) is clear: the exchanges are past an identity. At other cuts, a sketch:
+- X and b share their faces below dimension j. So the types of P(X) and P(b) have the same lower legs, and the only thing X must be moved past is p_b.
+- For dim X = n and j = 1 with n = 4, the move is the naturality of E(A, p_β) along X : A → A′. One end is X followed by E(A′, p_β), the other is E(A, p_β) followed by X.
+- With X a unit, each end is E(A, p_β) with a unit, so the ends are ≈ by (U). The same holds one dimension up each time, since each move is the naturality of the previous one along X.
+- I checked this on n = 3 and n = 4 at j = 1 by writing out the types. For j ≥ 2 it is expected, by the first point.
+
+**So what is left of (Red) in dimension ≥ 3 is:**
+- (Unit) at cuts j ≥ 2, written out;
+- the induction on faces. The whiskers of matched factors are pastings of cone values of faces, and not single cone values. So the induction needs (Red) for such pastings. With (LF) the whiskers of matched factors may simply agree, by Proposition C of `g-loops-lemma-o-2026-12-22.md`. This is the first thing to try.
+
+**Plan for the induction on faces [plan only].** Read P(w) as a sequence of rewrites of (n − 1)-dimensional *states*. It starts at w followed by P of its target and ends at P of its source, and each factor rewrites a part of the state. A whisker of a factor is the rest of the state, so whiskers need no separate matching: they are fixed by the starting state and the factors before them.
+1. The starting states of w and w′ are compared by (Red) for their faces, one dimension down.
+2. After each pair of matched surviving factors, the two states are compared by cells of dimension n − 1. These should again be made of decorated comparisons and of removals u.
+3. For each matched pair, a square is needed between the factor in P(w), the factor in P(w′) and the two comparisons of states. Generically the square exists by HSS, or by G1 where Γ has loops. It has to be shown that after γ it is made of decorated comparisons and removals, by taking it over a scheme with one variable per occurrence, as in step 3 of §4.3.
+
+In dimension 2 the states are paths of 1-cells and legs, and point 3 is step 3 of §4.3.
+
+**(OA)** of that note is the matching step for dimension ≥ 3. It follows from §§4.4 and 4.5 where they hold.
+
+### 4.6 Replacing the induction on faces by recursion on terms [plan, unread]
+
+`cylinder-contraction.md` (PR 2426) §2 compares each computed value with a standard one by recursion on the *term*, using coherence over one head's pasting context at a time. The boundary of the comparison is then the comparison of the boundary, literally. The same device fits here, and it removes the need to build s and its squares over faces.
+
+**Set-up.** For a term w of Γ let N(w) : P(w) → P(nf w) be the comparison that splits every interchanger I(p_f, X) along the (D₀)-normal form of X. Define it by recursion: at a head h it is a coherence N_h over Cone(Q; c), Q the pasting context of h, evaluated at the N's of the arguments. For w ≈ w′, nf w and nf w′ agree up to rebracketing and units.
+1. *Generic side.* p_κ and N(w) ; N(w′)⁻¹ are parallel invertible cells over Cone(Γ; c), up to a decorated comparison and removals of interchangers at literal units of the words. So G1 joins them. No path s has to be found.
+2. *After γ.* Show that N(w)[γ], followed by the removals u, depends only on the reduced list of P(w)[γ], and is natural along decorated comparisons of that list by (CYL-ind). By §4.4 the reduced list determines the blocks, so the splitting to be done can be read off it. Splittings at units are joined to removals over their own schemes, as in step 3 of §4.3.
+3. *Conclusion.* q is a decorated comparison between P(w)[γ] and P(w′)[γ]. By 2 it is joined to N(w)[γ] ; d ; N(w′)[γ]⁻¹ with d decorated, up to removals. By 1 the same holds for p_κ[γ], with some d′. Then d and d′ are joined by follow-up §3.1, and λ is null.
+
+**What has to be proved** is point 2: one statement for each head h, over Cone(Q; c), with units put into some arguments. This also covers (Unit) of §4.5. The faces need no separate induction, because N is defined on them by the same recursion. This is close to the normalization argument (N1)–(N3) of `conservativity-reduction.md` §11, with N as the normalizing comparison.
+
+**Generality.** The statement should be proved once for the sink shapes of `g-loops-all-shapes-2026-12-22.md` (PR 2425): Cone, Tr_n, Cocone and coTr_n, and Desc^μ through the cocone. For Tr_n, N then also splits the distributors D(z; X, Y) described there. I have not checked that note.
+
 ## 5. The two routes
 
 | | Cocone route (PR 2318) | Cylinder route (PR 2326) |
@@ -182,7 +236,7 @@ They fail at different places. The cocone route needs a version of G1 at γ. The
 
 | Item | Owner |
 |---|---|
-| (G) for Cone, Tr_n and Cocone at an arbitrary γ: (Red) of §4.3. In index dimension ≥ 3: (N), step 3 and the induction on faces of §4.4. In dimension 2: a reading; it replaces (G1_γ) and (Track) of §4.1 | this thread, with "Settle what the surface may identify" (S66(c)) |
+| (G) for Cone, Tr_n and Cocone at an arbitrary γ: (Red) of §4.3. In index dimension ≥ 3: (Unit) at cuts j ≥ 2 and the induction on faces (§4.5). In dimension 2: a reading; it replaces (G1_γ) and (Track) of §4.1 | this thread, with "Settle what the surface may identify" (S66(c)) |
 | Row 7 of §11: the settled part is generic γ; drop (T-choice); (TR-coh) is (tr-lift) | same |
 | Step 3's wording (§2) | "Review the conservativity reduction proof" |
 | A reading of §4 and of Lemma F | the coordinator to assign |

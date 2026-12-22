@@ -1418,3 +1418,17 @@ The correction's former-5 wording allowed any lax cell over an unmarked index ce
 The response's proof survives with one more reading, **(R4′): the family's cell over any index cell of dimension ≥ 2 is pseudo-natural in the fibre**. Part III §2 already works with functors into the cartesian-enriched classifier, and nothing else uses descent at such cells. (R1) is still needed for marked cells. (R4′) is in the answered/ corrections file.
 
 **Kernel:** "Settle the kernel mark judgment" is restating spec §9.2. Once the new statement lands, I reread the DESC row (row 21 of the table, and route (B)'s DESC lines) and §38.3's argument for §32.4 against it. I expect no change to §38.3: its components sit at marked entries, and a pseudo-natural cell at an unmarked index cell gives β a component covered by the same (LAM-inv) argument. That reading is unverified until the rule lands.
+
+### 38.10 Reread of the DESC row and §38.3 against restated spec §9.2 (PR 1639) [in-house, by hand, 2026-12-22]
+
+New form. E_v over a variable v : x → y of dimension d ≥ 2 is a map (γ(x) ⊗ Dᵈ⁻¹) ×_{γ(x)} E_x → E_y over γ(v). It is pseudo-natural at vertical cells and free at cocartesian lifts, with κ_v inv at marked v. The marked cotensor is defined by maps W × ⟦D¹⟧ → E, and Fib(X) includes the triangle cells of ℓ^♮ ⊣ r^♮. DESC₀, DESC_{k+1}, DESC-cc and the R_μ equivalence are unchanged in form.
+
+- **DESC row (row 21, and the DESC lines of route (B)).** Unchanged. The row's argument goes through the R_μ equivalence, which is step 2 of the new text with the corrected target. Pseudo-naturality at unmarked index cells is a constraint on the family, so the semantic family classified by DESC still exists (Part III §2: functors into the cartesian-enriched classifier), and the restriction only removes the unsound families.
+- **§38.3, K_α components of β.** K_α is now the component of E_v restricted along the vertical inclusion (γ(x) ⊗ ∂) at the marked entry, which is κ_v.
+  - Pullback part: unchanged, covered by (LAM-inv) for the pullback lift.
+  - Transport part: it compares ℓ^♮ at two points of (p ↓ X)^♮ joined by an inv cell. In the new form, that inv cell is a vertical cell of the pullback, and pseudo-naturality at vertical cells makes E_v's action on it inv. So the component is inv by (OP-inv) as before, and it no longer needs κ_v's mark for this step.
+  - At d ≥ 3 the parity transport of PR 1605 is the same cell, read in the pullback coordinates.
+- **(B2).** The mark on κ_v^J at marked v stays. There is no new line at unmarked v: pseudo-naturality is part of the family's type, not a mark.
+- **Triangle cells in Fib(X).** These are inv in the fibrewise adjunction ℓ^♮ ⊣ r^♮ of an equivalence, which is the case at the cones route (B) uses, so §32.4's transport along an inv α is unaffected.
+
+**Verdict, unchecked:** no change to the conclusions of §32.4 or §38.3. Only the coordinates of the K_α component change. I've asked the checker of the restatement to include this reread.

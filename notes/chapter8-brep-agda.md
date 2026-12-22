@@ -88,7 +88,12 @@ Thread "Settle chapter 8's multimap judgment" (S40 owner again), with S26j's bin
     - its legs are the time-slot readings ⟪W, e_s⟫ ; e^r and ⟪W, e_t⟫ ; e^r;
     - its cell is ⟪W, e_g⟫ ▹ e^r (the slot action on a 1-cell), followed by a right unitor.
 
-    The specified cone has p_f : p_y ⇒ p_x ; F, so the legs are swapped. This is the ° of (a′): the version with the arrow not reversed is checked to be rejected. (a′₁) is a standalone mark clause, as (a′₀) is in `BrepGBMark`. With it, (DES) gives κ₁ an inverse; without it, (DES) does not. **Open in (e6):** n ≥ 2, which needs the cone over (Dⁿ)° and cellAct at level n; the clause's renaming and substitution laws; and the clause in the kernel's main mark judgment;
+    The specified cone has p_f : p_y ⇒ p_x ; F, so the legs are swapped. This is the ° of (a′): the version with the arrow not reversed is checked to be rejected. (a′₁) is a standalone mark clause, as (a′₀) is in `BrepGBMark`. With it, (DES) gives κ₁ an inverse; without it, (DES) does not. **n = 2 is also done** (§8 of the examples). κ₂'s cone uses the time-slot readings of e^r at all five generators of ⟦D²⟧. For the generating 2-cell this reading is the slot action on a 2-cell, `sc` at k = 2. Unitors and one coherence 3-cell correct the boundaries. The examples check:
+    - the exact types of the pieces and of κ₂;
+    - that the cone with the 2-cell not reversed is rejected, so (D²)° reverses both the 1-cell and the 2-cell (the total dual; every dual of a disk is again a disk);
+    - (a′₂) as a standalone clause.
+
+    The construction is uniform in n. The legs are `sc` at every level of the generator tower of ⟦Dⁿ⟧, whiskered by e^r, with the arrows of Dⁿ reversed, plus unitor and whisker coherences of the specified cone. **Open in (e6):** the general n as one Agda definition (n = 0, 1, 2 are separate examples), the clause's renaming and substitution laws, and the clause in the kernel's main mark judgment;
   - the (×-out) row types (types only; inhabitants need C1′ and the gap mark, which belong to thread "Get the groupoid core by comprehension").
 - **Open:**
   - the inverse laws of each pair and the higher coherences between the laws;

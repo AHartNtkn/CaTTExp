@@ -209,16 +209,81 @@ The check states the open step as (Canc): does σ e_H ≃ e_H imply σ ≃ 1? Th
 
 ## 7. What is open
 
-*By §2.2 (checked), only 1 and (P) matter for truncation.*
+*By §2.2 (checked), only 1 and (P) matter for truncation. By the third response (§8, checked), only (P) does.*
 
 1. **Is the coop mirror of descent derivable, or is descent for the source variable alone (Corollary 5) derivable?** A weaker form is enough: a map of cartesian fibrations over C that preserves cartesian cells, and is an equivalence at points, is an equivalence.
 2. **(GLT) in the kernel**, that is, the test of mixed cells on groupoid-parametrised globes. By §2.1 it matters only for an object C with no known bound on the dimension of its non-invertible cells.
    For a bounded C, **(P)** and **(Cyl)** of §2.1 are open instead.
 3. *Design.* The coop mirror is sound in Cat_ω. If it is adopted as a rule (descent for cartesian fibrations), and (P) is available, (T-hom-pt) becomes a lemma at the level of models. It would exchange one truncation clause for a rule family that restores the coop symmetry of chapter 9. The proof uses an infinite family of globes, so it gives no kernel term as it stands.
-4. *The second response* ([file](conjectures/answered/truncation-from-homs-at-points-followup-analysis-2026-12-22.md), under check by "Check the DJ over L derivation") does not close 1 or (Cyl).
+4. *The second response* ([file](conjectures/answered/truncation-from-homs-at-points-followup-analysis-2026-12-22.md), checked) does not close 1 or (Cyl).
    - Its §5 reduces the source variable to representing L ↦ Map(L ×_S A, A) for one cartesian fibration A → S. That is base change along a cartesian fibration again.
    - Its suspension argument (§3) computes one hom of ΣY with the arbitrary-map clause of descent. (Cyl) concerns cells A ⊗ D¹ over a generic base, and I found no form of it as a suspension.
    - Its §3 gives a case of cell detection that needs neither (P) nor (GLT): a 2-cell over W is `inv` if it is at every point, when the ordinary cells of W are invertible and the target is bounded.
 5. *Design.* (P) says that a pseudo transformation is `inv` if its components at points are. As a rule its premise would have the same form as FULL-uni's, one point variable. It is sound in Cat_ω. With it, item 2 is needed only for unbounded C.
 
 Owner of 1–5: this thread. The revised request (`conjectures/outbox/truncation-from-homs-at-points.md`) asks about 1, given (P), and about (P).
+
+## 8. The third response: only (P) is left [2026-12-22; the response is checked, §§8.1–8.2 are not]
+
+Source: [the response](conjectures/answered/truncation-from-homs-at-points-source-variable-2026-12-22.md). Both parts are checked independently and hold at sketch level: §§1–5 in `reviews/truncation-source-variable-check-2026-12-22.md`, and §6 in `reviews/truncation-source-variable-section6-check-2026-12-22.md`.
+
+**What it says.**
+1. *Source variable.* Pullback along any map Q → S, followed by the total space, preserves colimits of cocartesian fibrations and preserving maps. This uses (LOC-fib) with base change along every map. Hence a cartesian fibration X → S has a dual D_Z(X) → S for every Z, which is cocartesian and functorial for preserving maps. With Proposition 2′, cartesian-preserving maps are then detected at points too, given (P). So descent for cartesian fibrations is not needed as an assumption.
+2. *Consequence.* **In presentable models, (P) ⟹ (T-hom-pt), for every C and with no bound.**
+3. *Smallest case of (P).* If a 2-groupoidal object with all ordinary arrows `inv` is not a groupoid, then there is such an object T with an initial point 0, a contractible space of points, and T ≠ ⊤.
+
+### 8.1 The reduced case [attempts, not settled]
+
+- *What T looks like.* Every map U ⊗ Dᵏ → T with U a groupoid is constant at 0. So T is invisible to the groupoid-parametrised cells, but not trivial. The point 0 : ⊤ → T is a full mono that contains all points.
+- *The new test does not iterate.* For A = 0 ↓ T the test of the response's §6 is T itself, since 0 is initial.
+- *The dual test.* A version of §6 for cartesian fibrations would allow A = T ↓ 0 as well, and would replace T by an object with a zero object. There the maps x → 0 → x are natural idempotents ε_x, invertible at points, and the question is whether ε = 1. That is (P) again.
+- *(Cyl) settles it.* The check of §6 shows, in its §4, that (Cyl) of §2.1 implies that T = ⊤. Second reading, 2026-12-22, by this thread: **correct**. The steps are:
+  - The free fibration s ↓ ΣY has fibres ⊤ and Y and transition 1_Y, and it is relatively `grpd_2`.
+  - Lemma B at k = 2, m = 3 descends it to the localisation Z of ΣY at `grpd_3`. This is the only use of (Cyl).
+  - The target clause at (2, 1) inverts the mixed cells of Y ⊗ D¹ → Z at every parameter X. So the transition along the 2-cell given by an arrow X ⊗ D¹ → Y is `inv`, and this transition is the arrow itself.
+
+  Only the pullbacks of s ↓ ΣY along maps A → ΣY are used. This does not give (P) for general W and Z.
+- *What §3 of the response adds to (Cyl).* For free fibrations q ↓ A both sides of (Cyl) preserve colimits in q : Q → A, by its formula (2). Both sides also turn colimits in A into colimits. So (Cyl) is local in A and in Q. For the pullbacks of s ↓ ΣY, the map of (Cyl) is an epimorphism over each end of A → ΣY → D¹, by the cases A = ⊤ and E = A × B of §2.1. What is missing is the part between the ends.
+- *Models.* T can exist only in a model that is not generated by the U ⊗ Dᵏ, so not in Cat_ω(𝒳), 𝒳 an ∞-topos. ω-categories enriched over Cat_ω(𝒳), with spaces of objects, contain a candidate: BM, for a monoid M in 𝒳 whose only global element is 1. They are not a model, because descent fails. An arrow of the base that is not global has no required lift. For U, V without global elements, Σ(U × V) → ΣU ∨ ΣV is a fibration there, and base change along it does not preserve the pushout. BM is also excluded by §6, as its slice under the point is ⊤.
+
+### 8.2 What this gives the kernel
+
+**(P) as a rule.** In the kernel's language (P) says when a pseudo cell between maps is `inv`:
+
+    (INV-pt)   α : f ⇒ g a k-cell of 𝒦(W, Z), k ≥ 1, as a cell between maps,   α ps,
+               Γ, w : ⊤ → W ⊢ (w ; α) inv
+               ⟹   α inv
+
+- *Form.* The premise binds one point variable, as FULL-uni's does. The conclusion is a mark. It adds no term, no definitional equality and no universe, and the mark judgment decides it.
+- *Soundness* [argument level, not checked]. In Cat_ω, α ps says that the adjunct W ⊗ Dᵏ → Z inverts c ⊗ τ_k for every cell c of W of dimension ≥ 1 (Theorem 2.2′ of `invertibility-markings.md`). The premise says the same for the objects c. Together they say that it factors through W ⊗ σ_k.
+- *Strength.* The case k = 1 is (P). Whether the higher cases follow from it is not shown here.
+- *The converse* is already available: (INV⇒PS), and stability of `inv` under composition with w. So a cell between maps would be `inv` exactly when it is `ps` and `inv` at a generic point.
+
+**Which one should be primitive?**
+
+| | (T-hom-pt) | (INV-pt) |
+|---|---|---|
+| Says | homs at points truncated ⟹ C truncated | pseudo and `inv` at points ⟹ `inv` |
+| Adds a term former | yes, trhom_C | no |
+| Gives the other in presentable models | not known | yes, by item 2 above |
+| Gives the other as a finite kernel derivation | not known | **not known** |
+| Used by the cores line (gluing lemma, restriction of testing fibrations) | no | yes |
+| Used by (Inv-ff), `universe-classifiers-higher.md` §8 | no | yes, with (Ps×) |
+
+So (INV-pt) is the better primitive in content. It is smaller, it serves both lines, and it explains (T-hom-pt). But it cannot replace (T-hom-pt) in the kernel yet. `trunc n` is a structure, so the kernel needs the filler as a term, and the proof in presentable models gives none. **Recommendation:** add (INV-pt) for the cores line once its soundness is checked, and keep (T-hom-pt) until there is a finite derivation. If (P) turns out to be derivable, only the finite derivation is missing.
+
+**What a finite derivation needs.** The filler is the inverse of r. These are the steps of the proof that are infinite or give no term, or look so:
+1. *Generators.* Proposition 2′ takes a coproduct of small groupoids as V. With (INV-pt), Core(W) from SUB can be used instead, since every point factors through it.
+2. *cof(E), M(a) and the gluing over P₁.* These are finite terms from DESC₀ and pullbacks (check of §2.2, §2).
+3. *The dual D_Z(X), for X = C ↓ y and its cotensors.* This is the real gap. The response gets it from the adjoint functor theorem. In the kernel it is a dependent product along the cartesian fibration X → S, and no current rule is known to form it over a generic base.
+4. *The resolution of X by free cartesian fibrations.* It is used because the cotensor of C ↓ y by ∂Dⁿ⁺¹ is not free. A former for item 3 that applies to every cartesian fibration would make it unnecessary.
+
+So the question for the kernel is whether D_Z(X) can be built by finitely many rules for one cartesian fibration X, with Z = X. A new rule for exponentials along cartesian fibrations would do, but it is a larger addition than (T-hom-pt).
+
+### 8.3 What is open
+
+1. (P), in general, and for T, where (Cyl) for the pullbacks of s ↓ ΣT is enough. It goes to the researchers in the next revision of the request.
+2. The finite form of the source-variable step (8.2, items 3 and 4). The same.
+3. An independent reading of the soundness of (INV-pt), before it is proposed for the spec.
+
+Owner of all three: this thread.

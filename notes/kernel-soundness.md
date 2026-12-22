@@ -1061,3 +1061,24 @@ Spec §9.3's new source former (PAR) allows a nested initial model μΔ′ as a 
 **3. `grpd_k` on an operation between `lim` objects** (§34.10 addition). In Gl, the displayed test is the same condition on the 𝒱-component. That condition is right orthogonality to Dᵐ → Dᵐ⁻¹ for m ≥ k, relative to the base. The class is closed under limits in the slice, contains the identities, and is detected componentwise on the pullbacks (2) and (3). The syntactic member keeps its derivation. So §34.7's existence step goes through with these operations among the marked conditions.
 
 *Status:* sketches, unchecked.
+
+### 35.6 Full with point-dependent bodies: where the G-gluing breaks, and the in-house state of the marked gluing [2026-12-22]
+
+**Where exactly G-gluing breaks.** §6.1's relative interpretation evaluates terms at tuples of **actual** syntactic inputs. So a dependent object D(y) is only ever interpreted at syntactic points, and invariance of the family y ↦ D(y) along G-paths is never asked for there. The one place it is asked for is **FULL-uni at a variable point**. For h : W → A with c(h(w)) inv at a variable w, the glued lift must exist at every upstairs point u of W. The image of u in GA is a syntactic point only up to a G-path, and the upstairs test at u must agree with the downstairs derivation at that representative. That agreement is the invariance that §35.1 shows no decidable rule can give. So the defect is confined to FULL-uni (and SUB-uni, LAM-inv) at variable points whose body has point-dependent objects. Introduction at closed or substituted points, FULL-mark and ι all glue as in the response.
+
+**Consequence.** No choice of displayed data inside the G-gluing repairs this. Any repair must restrict the upstairs points u that FULL-uni must accept to those whose representative path is in D. That *is* the marked gluing (§35.3).
+
+**State of (b), soundness in a non-saturated ambient.** Take Verity's model structure on stratified simplicial sets (weak complicial sets, not necessarily saturated; Verity, *Weak complicial sets I*, Adv. Math. 2008), with inv read as "thin".
+
+| Former | Status in the non-saturated ambient |
+|---|---|
+| Free shapes, CaTT core | Street–Verity nerves of pasting shapes, with thin = identities. Expected |
+| Limits and colimits | the model structure is combinatorial, so homotopy limits and colimits exist. Marked legs read thin. Expected |
+| Gray tensor and residuals | Verity defines a Gray tensor on stratified sets and proves it compatible with the model structure (same reference). Expected; check the closedness at the ∞-level |
+| INIT | initial algebras of accessible signatures in a locally presentable ∞-category. Expected, under the repaired grammar |
+| Full, Sub | sub-objects on thin cells, closed under the operations by the complicial horn conditions. Expected |
+| DESC | needs straightening for cocartesian fibrations of non-saturated complicial sets. **Not known** |
+| (LOC-fib) | needs DESC's straightening. **Not known** |
+| (INV-clock) | concludes from an infinite tower, so it fails without saturation. Needs a localisation (prompt 2(b)). **Open** |
+
+So (b) is plausible for 1–4 and 6, and open for descent, localisation and the clock rule. (a), the presentation theorem for marked CaTT models, has no in-house approach yet. Both are what the outbox prompt asks. In-house work continues on (c) for formers 1–4 and 6, where the response's §§2–4 and 6 should carry over verbatim once paths are restricted to D.

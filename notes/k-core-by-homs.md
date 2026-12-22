@@ -111,6 +111,8 @@ Here T is the homs-based term: points Core(Y), one arrow constructor over K, the
 - It uses only the fixed cotensor [D¹, –], so it is a legal target.
 - It may be lax. The piece it attaches is K ⊗ I. Its mixed cell at a j-cell κ of K has level j + 1. If j + 1 ≥ k, then κ is invertible, and so is the mixed cell.
 
+> **Density is not needed here (2026-12-22, `reviews/k-core-monicity-2026-12-22.md` §3, sketch, unchecked).** Step 3 below can be replaced by a map into the bifibration [D¹, T] → T × T, tested at groupoid points. So t is monic given only the rule at k − 1 and closure at k, and the lifting rules of these terms up to k are equivalent to density for objects whose cells at levels ≥ k are invertible (§4 there).
+
 **Proposition 3 (monicity).** Assume the lifting rule for the (k − 1)-core, closure at k, and density for objects whose cells at levels ≥ k are invertible. Then t : T → Y is monic.
 
 *Proof.*

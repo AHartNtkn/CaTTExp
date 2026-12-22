@@ -26,7 +26,7 @@ The algorithms build plain CaTT terms: their correctness proofs use the referenc
 | Cones over arbitrary Γ (5.4.2) | hd-0 boundaries: none; higher: as RC across objects |
 | Canonical Gray terms (5.5) | none |
 
-**Status.** The "none" entries are **proved** (H1 and H2 heads, or contexts only). The others are proved given SSC (Theorem 3.5.2). The corresponding table for the studied uniform core, where (H2) and (H3) also need `ord` and fibre connectivity, is in `notes/uniform-l-alternative.md` (chapter 5 of the spec cited it from `notes/uniform-marks.md` §6). Source: `notes/uniform-marks.md` §6.
+**Status.** The "none" entries are **proved** (H1 and H2 heads, or contexts only). The others are proved given SSC (Theorem 3.5.2). The corresponding table for the studied uniform core, where (H2) and (H3) also need `ord` and fibre connectivity, is in `notes/uniform-l-alternative.md`. **Source:** `notes/uniform-marks.md` §6.
 
 ## 5.1 Relative coherence (RC)
 
@@ -54,7 +54,7 @@ Every recursive call decreases the measure (checked call by call, `notes/relativ
 - RC(2) in every context: **proved** (`notes/relative-coherence.md` §2), generated terms **Agda-checked** on instances (§9 there).
 - RC in every dimension for every finite **homotopical** context (by search, which terminates since a witness exists): RC_id(∞) ⟺ homotopical (verified, relative-coherence r8 Response 18). Homotopical classes beyond strong Steiner: loop-free Steiner complexes (Campion, arXiv 2311.00200, Rem. 1.5) and directed complexes with frame-acyclic molecules (Chanavat, arXiv 2603.22242, Thm 3.17). Source: `notes/limits-free-soundness.md` §1.
 - RC fails for contexts with loops in dimension 3 (Eckmann–Hilton; the acyclic context (x, a : 1_x → 1_x)): counterexamples.
-- Not pursued: an elementary size bound and a polynomial recognizer for shared canonical forms (E9′). These are cost questions only, and producer output is re-checked (ledger C1, E9 closed 2026-12-22).
+- Not pursued: an elementary size bound and a polynomial recognizer for shared canonical forms (E9′). These are cost questions only, and producer output is re-checked (ledger C1, E9).
 
 **Source.** `notes/relative-coherence.md` §0, §2, §7.14–7.15; ledger C1, D2.
 
@@ -143,7 +143,7 @@ f : x → y      p_f : p_y ⇒ p_x ∗₀ f
 
 **Semantics.** For Steiner Γ, the free strict ω-category of Cone(Γ; c) is the Ara–Maltsiniotis join c ⋆ Γ (Prop. 2.5 there; the join's sign convention is cited, not re-checked). The cone is lax at the vertices, in Mikhail's orientation.
 
-**Status.** Well-typedness: **proved** (Lemma 2.2), **Agda-checked** on 12 shapes up to dimension 4 (`CaTTExp.Cones`, `ConesExamples`); a general Agda typing proof is not pursued (B22 closed 2026-12-22: every cone is re-checked by the certified checker). It is one of the cones Mikhail's (KE) admits: **proved** and machine-checked. **Source:** `notes/specified-cones.md` §2.
+**Status.** Well-typedness: **proved** (Lemma 2.2), **Agda-checked** on 12 shapes up to dimension 4 (`CaTTExp.Cones`, `ConesExamples`); a general Agda typing proof is not pursued (ledger B22), because every cone is re-checked by the certified checker. It is one of the cones Mikhail's (KE) admits: **proved** and machine-checked. **Source:** `notes/specified-cones.md` §2.
 
 ### 5.4.2 Cones over arbitrary contexts
 
@@ -158,7 +158,7 @@ where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a c
 
 **Example.** τ : f ∗₀ g ⇒ h: the cone needs P(f ∗₀ g), which is Π(composite) applied to p_f, p_g. Machine-checked.
 
-**Status.** Existence for every finite context follows from RC on join contexts, which holds and is constructed in every dimension (ledger B19, settled S9; `notes/specified-cones.md` §9). Agda: `ConeT.cone` and `coconeT` build cones and cocones whenever boundary terms are variables, object identities, or composites of 1-cells (checked on the bubble, μ : a ∗₀ a ⇒ a, τ, and a mixed case). Since 2026-11-21 they also cover boundaries built by ∗₀, ∗₁ and identities from cells of dimension ≤ 2, and `ConeRC` covers some 3-dimensional shapes with a re-checked RC oracle. What the two checkers accept as limit diagrams is narrower (ledger S77(r)).
+**Status.** Existence for every finite context follows from RC on join contexts, which holds and is constructed in every dimension (ledger B19, settled S9; `notes/specified-cones.md` §9). Agda: `ConeT.cone` and `coconeT` build cones and cocones whenever boundary terms are variables, object identities, or composites of 1-cells (checked on the bubble, μ : a ∗₀ a ⇒ a, τ, and a mixed case), or are built by ∗₀, ∗₁ and identities from cells of dimension ≤ 2. `ConeRC` covers some 3-dimensional shapes with a re-checked RC oracle. What the two checkers accept as limit diagrams is narrower (ledger S77(r)).
 
 ### 5.4.3 Cocones and transfor shapes
 
@@ -188,9 +188,9 @@ Under L, reading Gray-shaped components off a native lax cell needs no construct
 - *Option A: named operations* (`nat c Y`, `cone Γ`, `cyl Γ`), elaborated to the algorithms' output. Readable; the user must know which construction exists for which context class.
 - *Option B: invisible.* The elaborator fills a missing naturality cell or comparison whenever the user writes a hole whose type it can solve with RC. Least writing; error messages must explain a failed RC call (for example, a context with a loop).
 - *Option C: both.*
-- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option C (both). Names already exist as user abbreviations (Q1.2), and Q0.3 already chose automatic insertion for the coherence fragment. Under S62 a hole-filler is an untrusted producer whose output is re-checked. Built in `checker/` (2026-12-16, `notes/surface-producers.md`): a hole `?` is filled by one coherence head, by a named one, or by β on paths, and every derivable cell of the checker's vignettes that can have a type fills as a hole.
+- **Decision (evidence: `notes/surface-decisions.md`):** Option C (both). Names already exist as user abbreviations (Q1.2), and Q0.3 already chose automatic insertion for the coherence fragment. Under S62 a hole-filler is an untrusted producer whose output is re-checked. Built in `checker/` (`notes/surface-producers.md`): a hole `?` is filled by one coherence head, by a named one, or by β on paths, and every derivable cell of the checker's vignettes that can have a type fills as a hole.
 
 **Q5.2. How much of the generated term the user sees.** RC terms have no elementary size bound and raw canonical Gray terms are superpolynomial.
 - *Option A: show the term.* Honest, but unreadable beyond dimension 3.
 - *Option B: show only its type, and store the term* behind a name, as a proof assistant stores a tactic's proof term. Readable; requires the checker to accept stored terms by reference, which is a surface feature (sharing), not a kernel one.
-- **Settled by evidence (2026-12-16, `notes/surface-decisions.md`):** Option B. Measured by K1 (`notes/kernel-checker.md`): the checker takes definitions by reference at no trust cost.
+- **Decision (evidence: `notes/surface-decisions.md`):** Option B. Measured by K1 (`notes/kernel-checker.md`): the checker takes definitions by reference at no trust cost.

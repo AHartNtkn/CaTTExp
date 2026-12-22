@@ -8,15 +8,15 @@ The whole kernel on one page: its syntax, its judgments and its rules, with the 
 Γ, Δ ::= ε | Γ, x : A^ms                     ms a finite list of marks (§4)
 A, B ::= ⋆ | t →_A u
 t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), head (§5)
-       | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ | η_f | cone_h        BREP (§6)
-       | Full(L; x. c ms) | ι | ⟨h⟩ | ε_h | η_f                                FULL (§6)
-       | Sub(L; π) | ι | ⟨h⟩ | ē | ε_h | η_f                                   SUB (§6)
+       | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ | cone_h              BREP (§6)
+       | Full(L; x. c ms) | ι | ⟨h⟩ | ε_h | ᾱ | E_α                            FULL (§6)
+       | Sub(L; π) | ι | ⟨h⟩ | ε_h | β̄ | E_β | ē                               SUB (§6)
        | f ∘ ⟪L, g, R⟫ | coh_{Π,A}[σ]                                          planar composite and its coherences (§8)
 σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
 β    ::= X₁ … X_m. Δ                         binder: a positive context with its sorts
 Φ    ::= (Θ, θ)                              cone target: a finite diagram
 ```
-The comparison cells β_σ, η_f, cone_h and ε_h each have an inverse as a further former. A constant is a head of empty arity.
+The comparison cells β_σ, cone_h, ε_h, E_α and E_β are `inv`, and their inverses are the ones (DES) gives (§4). A constant is a head of empty arity.
 
 | Judgment | Reading |
 |---|---|
@@ -95,8 +95,8 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 (OBJ-k)     t has 0-target C,  C grpd_k,  hd(t) ≥ k                          ⟹  t inv
 (OBJ-seg)   some p < m with Σ_{p<h≤m} dₕ ≥ k and the 0-target of xₘ[γ] grpd_k  ⟹  g[γ] inv
 ```
-- (LIFT-inv) covers four kinds of lift: BREP's Λ on cells (where it is called (LAM-inv)), FULL's ⟨α⟩ (where it is called (FULL-inv)), SUB's ⟨β⟩ and ē, and the fillers of (DESC_{k+1}). If θ is a tuple of components, θ `inv` means that every component is `inv`.
-- Every comparison cell of a former is `inv`, and so is its inverse.
+- (LIFT-inv) covers four kinds of lift: BREP's Λ on cells (where it is called (LAM-inv)), FULL's ᾱ (where it is called (FULL-inv)), SUB's β̄ and ē, and the fillers of (DESC_{k+1}). If θ is a tuple of components, θ `inv` means that every component is `inv`.
+- Every comparison cell of a former is `inv`.
 
 **Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. It is checked structurally.
 ```
@@ -108,7 +108,7 @@ mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 
 **Schemes.** Inv and Ps are the two built-in instances of a general form: a finite marked extension of a context with a generic cell, read coinductively. A user may declare others. They have the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub) and (S-coh′), and a closure or entailment rule only with a checked certificate.
 
-## 5. Heads and sealed definitions (ch. 1 §1.6)
+## 5. Heads and opaque definitions (ch. 1 §1.6)
 
 A head h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them:
 
@@ -118,11 +118,10 @@ A head h has an arity context Γ_h, a type A_h and a decidable validity test. It
 | ch. 9 §9.1 | `trinit_Δ`, `trpd_Γ`, the fillers of (T-init) and (O-pd) |
 | ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib) |
 
-A user cannot add an assumption to the signature. Assumptions are context variables. A user can add a **sealed definition**: a head o whose arity Δ_o, type B_o and marks M_o are those of a body checked once. Its rules are (op) and
+A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is a head o whose arity Δ_o, type B_o and marks M_o are those of its body. Its rules are (op) and
 ```
 (opq-mark)   Γ ⊢ σ : Δ_o   ⟹   o[σ] m     (m ∈ M_o)
 ```
-No rule reads the body.
 
 ## 6. Binding formers (ch. 9 §9.3, ch. 6 §6.8–6.9)
 
@@ -166,11 +165,12 @@ Let Δ be positive, possibly empty. Let Φ = (Θ, θ) be a finite diagram whose 
 (BREP-cone)   h : σ → τ a model morphism                   ⟹  cone_h : Φ(h)·π_σ ≅ π_τ
 (BREP-intro)  Γ, Δ ⊢ c : Φ(W),  W over Γ alone             ⟹  Λ_Δ c : W → ∀Δ.Φ
 (BREP-β)      σ : Δ[A/X]                                   ⟹  β_σ : π_σ ∘ Λ_Δ c ≅ c[A/X, σ]
-(BREP-η)      f : W → ∀Δ.Φ                                 ⟹  η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f
-(higher)      Λ on cells: W ⊗ Dᵏ in place of W, with a fixed boundary
+(higher)      Λ on cells: W ⊗ Dᵏ in place of W, with prescribed boundary maps and cells into ∀Δ.Φ
 (C1)–(C4)     Λ is natural in W; cone cells are cells of model morphisms; cone cells compose and are unital; each of these in every dimension
 (BREP-mark)   at Φ = X_i: each operation of the generic model carries its mark in Δ, and ∀Δ.X_i carries `linv_p` and the relative marks of X_i
 ```
+Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle.
+
 The apex may be a list of objects, and Δ and Θ may have multimap entries (§8). In a multimap entry of Θ, the apex is one consecutive block of inputs and the sorts occur only in the output.
 
 **Instances.** With Δ empty, ∀().Φ is the limit lim_Θ[θ] (ch. 6). With Φ = X, μΔ := ∀Δ.X is the initial model, with its generic model η, its recursor rec_σ := π_σ and its uniqueness (INIT). The other universal objects are instances of these two:
@@ -187,8 +187,8 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 (FULL-form)   Full(L; x. c ms) : ⋆,   ι : Full(L; x. c ms) → L
 (FULL-mark)   p : ⊤ → L a composite ending in ι            ⟹  c(p) ms
 (FULL-uni)    h : W → L,   Γ, w : ⊤ → W ⊢ c(w ; h) ms      ⟹  ⟨h⟩ : W → Full(L; x. c ms),   ε_h : ι ∘ ⟨h⟩ ≅ h
-(higher)      α a k-cell between such maps h               ⟹  ⟨α⟩ a k-cell between the maps ⟨h⟩, in horn form
-(FULL-η)      f : W → Full(L; x. c ms)                     ⟹  η_f : ⟨ι ∘ f⟩ ≅ f
+(FULL-lift)   u, u′ parallel k-cells of 𝒦(W, Full(L; x. c ms)),  k ≥ 0,
+              α : ι·u ⇒ ι·u′                               ⟹  ᾱ : u ⇒ u′,   E_α : ι·ᾱ ≅ α
 ```
 
 ### SUB: the wide sub-object on invertible cells
@@ -201,10 +201,12 @@ An invertibility profile π = (ms₁, …, msₙ; τ) has each entry in {∅, in
 (SUB-uni)     h : W → L,   h ∘ α ms_j for a generic j-cell α of W (1 ≤ j ≤ n),
               and if τ = inv, h ∘ α inv for a generic level-(n+1) cell α of 𝒦(X, W)
                                                                               ⟹  ⟨h⟩ : W → Sub(L; π),   ε_h : ι ∘ ⟨h⟩ ≅ h
-(higher)      k-cells into Sub(L; π) are ⟨–⟩ of k-cells into L that satisfy (SUB-uni)'s premises at W ⊗ Dᵏ
-(SUB-η)       f : W → Sub(L; π)                                               ⟹  η_f : ⟨ι ∘ f⟩ ≅ f
+(SUB-lift)    u, u′ parallel k-cells of 𝒦(W, Sub(L; π)),  k ≥ 0,  β : ι·u ⇒ ι·u′
+              that satisfies (SUB-uni)'s premises at W ⊗ D^{k+1}              ⟹  β̄ : u ⇒ u′,   E_β : ι·β̄ ≅ β
 (SUB-cons)    f, g : V → Sub(L; π),   e : ι ∘ f ⇒ ι ∘ g,   e inv              ⟹  ē : f ⇒ g,   ē inv,   ι ▹ ē ≅ e
 ```
+A 0-cell of 𝒦(W, L) is a map, so k = 0 lifts cells between maps. For both FULL and SUB, η_f : ⟨ι ∘ f⟩ ≅ f is derived as the lift of ε_{ι∘f}, by (FULL-lift) and by (SUB-cons), and a cell α : h ⇒ h′ between maps into L (for SUB, one that satisfies the premises) gives ⟨α⟩ : ⟨h⟩ ⇒ ⟨h′⟩, the lift of its conjugate by ε.
+
 The groupoid core is L^≃ := Sub(L; ; inv).
 
 (FULL-mark), (SUB-mark) and (SUB-tail) recognise a composite ending in ι in any bracketing, and with identities after it.
@@ -289,7 +291,7 @@ Two rules about it are primitive. Each gives a filler u₀ → v₀, and makes t
 
 - **From BREP:** limits, weighted limits, elements, homs, commas and cotensors (ch. 6); colimits, free objects, inductive and higher inductive objects, localisations and truncations (chs. 6, 7, 9); ⊗ and the closures (ch. 8); function sets A\ᵐB (ch. 9 §9.6).
 - **From DESC:** disjoint and universal coproducts, effective quotients, and families defined by gluing (ch. 9 §9.2–9.5).
-- **The directed universal property of μΔ.** Cells rec_N ⇒ h into a marked-lax morphism h (INIT-lax), and lax k-cells between model morphisms, are derived when Δ satisfies (PW): each operation whose source mentions X is an `inv` cell, or has only sorts marked `grpd`, or has a right-strong source and target (ch. 9 §9.3).
+- **The directed universal property of μΔ.** Cells rec_N ⇒ h into a marked-lax morphism h (INIT-lax), and lax k-cells between model morphisms, are derived when Δ satisfies (PW): each operation whose source mentions X has a right-strong source and target (X, X-free, ×, F ⊗ X, pseudo limits, colimits; X, ⊤, pseudo limits), or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects), or has only sorts marked `grpd_1`, or is an entry that an object mark unfolds to (ch. 9 §9.3; repaired 2026-12-22, S82 D2).
 - **As algorithms that produce kernel terms:** Gray tensors of contexts, cylinders, cones and transfor shapes (ch. 5), lax functors as substitutions into A^lax (ch. 9 §9.8), and the filler tactics (ch. 9 §9.9).
 
 The kernel checker is the trusted base. It includes the fast test `⊢hpol`, which changes how a base is presented but not what is accepted (ch. 4 §4.4). Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.

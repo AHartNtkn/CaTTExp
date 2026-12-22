@@ -15,7 +15,7 @@
 | (O-init) for `grpd_k` carriers | Correct (§5) |
 | Retract lemma | Correct (§5) |
 | (O-colim) at k ≥ 2 | Correct given T_k, with one more assumption to state. **There is a shorter route that needs neither T_k nor the retract** (§5) |
-| Text | Written for K_B. The target is now K_A, so k = 1 has to be included (§6) |
+| §9, k = 1 for K_A (added while this check ran) | Correct, with a remark on item G and one on T_k (§6) |
 
 ## 1. The datum
 
@@ -91,16 +91,21 @@ So (GLB) stays primitive for (MIX-intro) only. As in §3, keep the present rule 
 - *Retract lemma.* Correct.
 - *Lemma D, item 2:* correct. *Item 3:* a sketch, as the note says.
 - *(O-colim) through T_k.* Correct, with one more assumption. The lifts of the vertices must agree along the arrows, and coherently at higher index cells. "Uniqueness up to an `inv` cell" gives the first only. Assume instead that t_k is monic, which is claim (i) of `groupoid-core.md` §1.31. The rule marks every index cell, so no lax cocone cell has to be lifted. That matters: at a lax arrow, W ⊗ I is not `grpd_k` when W is.
-- **(O-colim) directly.** Let L be the colimit. The map 1_L passes the k-test on each vertex, because the vertices are `grpd_k`. By the closure theorem (`k-test-closure.md` §0) 1_L passes the k-test, and that is the premise of (GRPD-intro). ∎ This uses the (k − 1)-core only, no T_k, no monicity and no retract. At k = 2 it needs the groupoid core only. Its status is that of the closure theorem, a checked sketch, for finite graphs.
+- **(O-colim) directly.** (The note's §9 found the same route independently.) Let L be the colimit. The map 1_L passes the k-test on each vertex, because the vertices are `grpd_k`. By the closure theorem (`k-test-closure.md` §0) 1_L passes the k-test, and that is the premise of (GRPD-intro). ∎ This uses the (k − 1)-core only, no T_k, no monicity and no retract. At k = 2 it needs the groupoid core only. Its status is that of the closure theorem, a checked sketch, for finite graphs.
 - *(O-init-g)* through T_k: correct with the same assumption. I did not look for a direct route.
 - *Upward step.* Step 3 of §2 suggests a shorter proof than (K2′) for levels above k: for θ of level j + 1 in 𝒦(W, C), θ ∘ q is a level-j cell of 𝒦(W ⊗ I, C), so it is `inv`, and its interchanger with the generic arrow of W ⊗ I is θ. It rests on (S2) alone. The author may prefer it.
 
-## 6. Corrections to the note
+## 6. §9 of the note, and corrections
 
-1. Restate §0, §1, §5 and §6 for K_A: k ≥ 1, no SUB core. The note keeps "`grpd_1` stays the SUB datum" in several places.
-2. §4 item H and §9: derivable by §2 above, pending its check.
-3. Item G: record the use at k ≥ 2, and the derivation.
-4. §6: monicity in T_k's interface, and the direct proof of (O-colim).
+*§9 (k = 1 in K_A).* Correct: the datum, the entries on INIT sorts, and the removal of Option A.
+- *Item G.* §9 suspects that the uses of the (GLB) form have gone with SUB. They have not: see §4 for the k-test. The relative form, used for t : Q(X) → Y in the low cores, is also covered there.
+- *T_k(L) `grpd_k`.* §9 says that this is not among the claims (i)–(iii) of `groupoid-core.md` §1.31. It follows from (i) and (ii). Let θ be a level-k cell of T_k(L). By (ii) t_k θ is `inv`, so it is joined to the degenerate cell on its source face. As t_k is monic, the same holds for θ. The closure route is still simpler.
+
+*Corrections:*
+1. §4 item H and the list of open items: (OBJ-gap) is derivable by §2 above, pending its check.
+2. Item G: record the use at k ≥ 2, and the derivation.
+3. §6: use the closure route for (O-colim). If the route through T_k is kept, add monicity to the interface.
+4. §0 items 1 and 5 still say that `grpd_1` stays the SUB datum. Point to §9 there.
 
 ## 7. Items and owners
 

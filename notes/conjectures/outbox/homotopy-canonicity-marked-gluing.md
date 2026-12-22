@@ -30,7 +30,7 @@ Write **D** for the class of closed cells that are inv, by the clauses or by evi
 **The formers.**
 1. *Free objects* ⟦Θ⟧ on pasting contexts Θ, with the universal diagram η_Θ.
 2. *Limits and colimits* over finite computads: lax, partially lax and pseudo. The marked arrows of the diagram must go to inv cells.
-3. *A biclosed monoidal structure* (⊗, ⊤, \, /), coherent, compatible with the enrichment, with ⊤ terminal and ⟦Θ⟧ ⊗ ⟦Θ′⟧ ≃ ⟦Θ ⊗ Θ′⟧.
+3. *A biclosed monoidal structure* (⊗, ⊤, \, /), coherent, compatible with the enrichment, with ⊤ terminal and ⟦Θ⟧ ⊗ ⟦Θ′⟧ ≃ ⟦Θ ⊗ Θ′⟧. In T the coherence is given by rules. One coherence former, decided in the free strict monoidal category on the nodes, gives the planar structure on maps and its naturality in every slot **for cells in D**. For a cell α invertible only by an infinite tower, with a nonempty context on its right, no rule forms the whiskering of a slot law by α. So T(⊤, –) is not known to be monoidal along such cells, and this former is not settled for the gluing along all equivalences either.
 4. *Initial algebras* μΔ of finite signatures Δ with a carrier X. A signature has operations S(X) → T(X), and cells between composites of earlier operations.
    - Targets T are built from X and ⊤ by finite limits, cotensors by fixed objects, and homs X(x, y) at points given by earlier operations.
    - Sources S are built from X and fixed objects by ⊗, finite limits, finite colimits, and cotensors by fixed objects.
@@ -76,6 +76,6 @@ The first three items may be assumed. The others are proofs or sketches that you
 2. **(Method.)** A natural approach is to glue along *marked* global sections. Let G_D X be the closed syntax of X with the cells in D as its equivalences, and glue over an ambient ∞-category of (∞,ω)-categories in which a tower of inverses need not give an equivalence.
    - (a) Is there a presentation theorem of the kind assumed above for CaTT models with a marking such as D? It should have a strict unit on cofibrant models, and in the object presented by (T, D) a closed cell should be an equivalence only if it is in D.
    - (b) Does such an ambient interpret 1–8, with inv read as "equivalence"? The clock rule concludes from an infinite tower, so it need not hold without coinductive completeness. Is there a localisation that validates it and still supports 1–8?
-   - (c) Do the gluing constructions for 1–7 go through there, with stability along D in place of invariance along all equivalences?
+   - (c) Do the gluing constructions for 1–7 go through there, with stability along D in place of invariance along all equivalences? This includes 3, whose coherence and naturality T supplies only along D.
    - (d) For 8, does gluing give the naturality of terms in the bound algebra that β_σ needs? Or must the syntax also be interpreted in spans, with evidence carried at the apex?
 3. **(Fallback.)** Answer Question 1 for formers 1–6 with arbitrary bodies in 6, and separately for 1–5 with 8.

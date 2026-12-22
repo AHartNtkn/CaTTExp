@@ -1023,6 +1023,10 @@ The outbox prompt was adjusted to match: 2(d) asks for the span version and the 
 
 ### 36.2 Matching ν_σ(c) with β_σ(c) in D [in-house sketch, 2026-12-22]
 
+> **Second reading 2026-12-22 (`reviews/kernel-soundness-36-2-32-4-35-6-check-2026-12-22.md` §1): the replacement proof holds.** For Φ ≠ X, also name the comparison of Φ^Λ(Gr(π_X)) with the graph of Φ(π_X), in D by (LAM-inv).
+
+> **Checked 2026-12-22 (`reviews/brep-matching-and-nested-gluing-check-2026-12-22.md` §1): the conclusion holds, the proof below does not prove it.** That the two cells differ by a pasting in D is true of any two parallel cells of D and does not join them. Piece 1's κ_W is not the κ of the matching lemma, and B.1 derives INIT from BREP, so it says nothing about β_σ(c). *Correct statement:* there are θ_c : Λc ≅ c[μΔ] in D over Γ and ψ over Γ, Δ in D with ψ[σ] : β_σ(c) ≅ ν_σ(c) ∘ (π_σ · θ_c) for every σ. *Proof:* take κ := ν(c) at the variable model, a term in D by (B2). Then κ[σ] = ν_σ(c) literally, and β on the cell body κ, with the β–η triangle, gives ψ with θ_c = η ∘ (Λκ)⁻¹.
+
 **Setting.** c(m) is a body over a Δ-model variable m, and σ is a model. Two cells compare c(σ) with app(Λm.c, σ):
 - T's computation cell β_σ(c) : app(Λm.c, σ) ≅ c(σ), returned by the BREP rule;
 - the relational cell ν_σ(c), built by Theorem R in the marked Gl^J. It is the apex component at the graph point Gr(rec_σ), J = Λ, read through the representing object.
@@ -1045,7 +1049,7 @@ The outbox prompt was adjusted to match: 2(d) asks for the span version and the 
 
 *Addendum (`reviews/desc-partial-marking-check-2026-12-22.md`, PR 1525).* A second check confirms PR 1519. "Inv family" includes the comparison cells along unmarked arrows. For cocartesian θ that is not invertible, the filler's naturality cells at the cocartesian lifts are also inv, under the same assumptions (review §3). So the non-invertible case above is settled as well. Still assumed and not checked: the DESC heads' transition cells are realised as lifts of θ's transition cells. The prompt states both cases.
 
-**§34.10 follow-up (owned here): the displayed gap-mark and `ps` clauses for based sorts.** Under PR 1532 a based sort's marks come with one clause per mark, and the base part is a derivation. In Gl the base part is a syntactic derivation together with its displayed interpretation, exactly as for every marked input (response §6.2). A gap mark mix(A|W) is a condition on maps out of a tensor: its displayed test is the same condition on the 𝒱-component, which the pullback (2) detects componentwise. A `ps` mark is checked by conj (§32.2) on the syntactic member and as pseudo-ness on the displayed member. Both conditions are replete in 𝒱, so they are closed under the limits in §34.7's existence step and contain the identities. *Sketch, unchecked.*
+**§34.10 follow-up (owned here): the displayed gap-mark and `ps` clauses for based sorts.** Under PR 1532 a based sort's marks come with one clause per mark, and the base part is a derivation. In Gl the base part is a syntactic derivation together with its displayed interpretation, exactly as for every marked input (response §6.2). A gap mark mix(A|W) is a condition on maps out of a tensor: its displayed test is the same condition on the 𝒱-component, which the pullback (2) detects componentwise. A `ps` mark is checked by conj (§32.2) on the syntactic member and as pseudo-ness on the displayed member. Both conditions are replete in 𝒱, so they are closed under the limits in §34.7's existence step and contain the identities. *Checked 2026-12-22 (`reviews/brep-matching-and-nested-gluing-check-2026-12-22.md` §2): the conclusion holds, but not for this reason. Repleteness does not give closure under limits. Both marks say that the entry factors through an epimorphism natural in S, and this passes to limits. The terminal displayed algebra carries the mark because the displayed base part and G(d_M) do.*
 
 ### 34.11 Nested sources (PAR) and `grpd_k` on operations [in-house sketch, 2026-12-22]
 
@@ -1060,4 +1064,130 @@ Spec §9.3's new source former (PAR) allows a nested initial model μΔ′ as a 
 
 **3. `grpd_k` on an operation between `lim` objects** (§34.10 addition). In Gl, the displayed test is the same condition on the 𝒱-component. That condition is right orthogonality to Dᵐ → Dᵐ⁻¹ for m ≥ k, relative to the base. The class is closed under limits in the slice, contains the identities, and is detected componentwise on the pullbacks (2) and (3). The syntactic member keeps its derivation. So §34.7's existence step goes through with these operations among the marked conditions.
 
-*Status:* sketches, unchecked.
+*Status:* **checked 2026-12-22 (`reviews/brep-matching-and-nested-gluing-check-2026-12-22.md` §§3–5).**
+- *Item 1 holds.* Accessibility is (PAR)'s left-adjoint argument in the slice; filtered colimits commute with initial algebras only for finitary signatures. The change of base along f : M₀ → M is displayed recursion over μΔ′(f). Cells with a nested source can still carry `inv` or `ps`, and multimaps `mix`; these are covered as in the §34.10 follow-up.
+- *Item 2 holds.* (h, μΔ′(h)) is a strong morphism of the joint signature, so its graph is a span model by induction on the nesting depth, and `rec` into it is the comparison.
+- *Item 3 needs a relative test* in the unmarked gluing: S′(U) → G(S M) ×_{G(T M)} T′(U) is right orthogonal. The terminal algebra need not satisfy the test on the 𝒱-component alone, since G(p_M) reflects derivable marks only. The same holds for `grpd_k` on a based sort in §34.10: test X′ → GX ×_{GB} P_B. In the marked gluing the original test is right.
+- *(B2) needs two more lines:* the heads of (C1)–(C4), and the evidence form `rel(p; e)`, which goes to rel(p_r; e_r) at each vertex.
+
+### 35.6 Full with point-dependent bodies: where the G-gluing breaks, and the in-house state of the marked gluing [2026-12-22]
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-36-2-32-4-35-6-check-2026-12-22.md` §3): corrected in three places.** (i) The failure already occurs at closed points: FULL-uni at ⌜g⌝ conflicts with FULL-mark at ⌜1_p⌝. SUB-uni and (LAM-inv) are not affected by themselves; the tensor along cells outside D is. (ii) "Any repair is the marked gluing" is not shown. (iii) The table's ambient is wrong: without saturation, inv-intro is unsound. The right one is C, the inductive (∞,ω)-categories (saturated, not coinductively complete). There DESC is known (§22.2's sources are stated in C), and (INV-clock) fails.
+
+**Where exactly G-gluing breaks.** §6.1's relative interpretation evaluates terms at tuples of **actual** syntactic inputs. So a dependent object D(y) is only ever interpreted at syntactic points, and invariance of the family y ↦ D(y) along G-paths is never asked for there. The one place it is asked for is **FULL-uni at a variable point**. For h : W → A with c(h(w)) inv at a variable w, the glued lift must exist at every upstairs point u of W. The image of u in GA is a syntactic point only up to a G-path, and the upstairs test at u must agree with the downstairs derivation at that representative. That agreement is the invariance that §35.1 shows no decidable rule can give. So the defect is confined to FULL-uni (and SUB-uni, LAM-inv) at variable points whose body has point-dependent objects. Introduction at closed or substituted points, FULL-mark and ι all glue as in the response.
+
+**Consequence.** No choice of displayed data inside the G-gluing repairs this. Any repair must restrict the upstairs points u that FULL-uni must accept to those whose representative path is in D. That *is* the marked gluing (§35.3).
+
+**State of (b), soundness in a non-saturated ambient.** Take Verity's model structure on stratified simplicial sets (weak complicial sets, not necessarily saturated; Verity, *Weak complicial sets I*, Adv. Math. 2008), with inv read as "thin".
+
+| Former | Status in the non-saturated ambient |
+|---|---|
+| Free shapes, CaTT core | Street–Verity nerves of pasting shapes, with thin = identities. Expected |
+| Limits and colimits | the model structure is combinatorial, so homotopy limits and colimits exist. Marked legs read thin. Expected |
+| Gray tensor and residuals | Verity defines a Gray tensor on stratified sets and proves it compatible with the model structure (same reference). Expected; check the closedness at the ∞-level |
+| INIT | initial algebras of accessible signatures in a locally presentable ∞-category. Expected, under the repaired grammar |
+| Full, Sub | sub-objects on thin cells, closed under the operations by the complicial horn conditions. Expected |
+| DESC | needs straightening for cocartesian fibrations of non-saturated complicial sets. **Not known** |
+| (LOC-fib) | needs DESC's straightening. **Not known** |
+| (INV-clock) | concludes from an infinite tower, so it fails without saturation. Needs a localisation (prompt 2(b)). **Open** |
+
+So (b) is plausible for 1–4 and 6, and open for descent, localisation and the clock rule. (a), the presentation theorem for marked CaTT models, has no in-house approach yet. Both are what the outbox prompt asks. In-house work continues on (c) for formers 1–4 and 6, where the response's §§2–4 and 6 should carry over verbatim once paths are restricted to D.
+
+### 32.4 DESC in route (B): adopting `marks-soundness.md` §11.3 (PRs 1539, 1548) [sketch, 2026-12-22]
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-36-2-32-4-35-6-check-2026-12-22.md` §2): (1) and (2) hold, with two reasons replaced.** *(1)(b):* ε^♮ is not inv. Transport along an inv α is instead the map between pullbacks induced by the cone re-pasted with α⁻¹, and its cancellation cells are inv by (LAM-inv). *(2):* the conjugators that live in Desc are not DESC fillers. They are lifts into pullbacks, inv by (LAM-inv). At each j they come first, then the filler, by (LIFT-inv).
+
+This replaces §32's DESC item and §32.1's κ_v.
+
+**Definition.** v^J's transition cylinder is the DESC_{k+2} filler of θ^J's transition, conjugated by inv cells:
+- the restriction cells ρ;
+- R_μψ ; β ≅ T(R_μ u^J);
+- the base-change comparison β : σ*R_μ ≅ R_μσ*, with its naturality;
+- the composition comparisons of R_μ and σ*.
+
+ρ's transition is DESC_{k+2}'s restriction cell. Then v_τ ∈ D by (LIFT-inv) at R_μ. θ inv, as a mark or by evidence, meets DESC's cocartesian side condition (spec §9.2). κ_v (§32.1) is this cylinder at the constant point.
+
+**(1) β ∈ D.** §32's glue item cited "DESC's restriction cells", R_μ glue(e) ≅ e. That is a different cell; β is the one needed. β : σ*R_μ ≅ R_μσ* compares base change before and after restriction. On each piece it is the canonical comparison between two iterated pullbacks along the same square (DESC-pb), so it is a pasting of the pullback former's comparison cells, which are inv by the head-mark clause of the limit former. Its naturality cells are pastings of the same cells and their whiskerings. So β and its naturality are in D by closure. The glue item's transitions use the same β, so they are covered too.
+
+**(2) Coherence conjugators at higher faces (j ≥ 2).** At a j-face of the cube, the conjugators are cells between two pastings of the level-(j−1) conjugators. Each is the DESC_{k+1+j} filler of an identity relative to those boundaries: the comparison between two lifts of the same cell. So it is inv by (LIFT-inv) at R_μ, because its image under R_μ is a coherence over inv cells, inv by (COH-inv). By induction on j, every conjugator is in D. This is also the "one level up" step for glue and gp.
+
+**(3) Adopted.** §32's DESC item and §32.1's κ_v now read as above. *Status:* sketch. Items (1) and (2) are new and unchecked.
+
+**§34.9 update (S40, PRs 1524 and 1552; `slot-coherence.md` §§2.3–2.4, 4).**
+- *Item 1 done.* The heads are inv (Agda: `kh`, KernelSlotCohExamples).
+- *Item 2 done.* Slot laws inside a slot come from the inv-cell form, and ⟪L, α, R⟫ for inv α is an instance.
+- *Item 3 done for D.* Naturality holds in every slot for derivably inv cells. Tower-only cells are §35.3's item, the marked gluing.
+
+**Item 4 (mine) is unblocked.** Its two inputs are now available along D. Nest is a (SLOT-coh) instance. The slot action on the inv cell p ∘ (η ⊗ η) ≅ η is an instance of the inv-cell form, because that cell is a comparison of the free-object and tensor universal properties, hence inv. So "both composites restrict to the same diagram" holds by cells in D, and §34.9 item 4's contractibility argument (already checked, PR 1503) completes it. *Status:* sketch, at the level of its inputs.
+
+**Still open for route (B):** the (HR) span-translation clause for the (SLOT-coh) heads (S40, in progress).
+
+**§32.4 (1), corrected after the mark thread's reading (2026-12-22).** (2) and (3) passed. In (1), β on a piece x compares (ι^r_x)*σ*E with (γ_τ x)*(ι^{r′}_x)*E. These are pullbacks along the different maps σ ∘ ι^r_x and ι^{r′}_x ∘ γ_τ(x), which agree only up to the cocone cell σι^r ≅ ι^{r′}γ_τ. So β is the iterated-pullback comparisons pasted with the cocartesian transport along that cell. At the unmarked lax cocone cells it is also matched with γ's transition cylinders. Two ingredients are added:
+- (a) *The cocone cell is inv,* by the colimit former's head-mark clause for the induced σ.
+- (b) *Transport along an inv base 2-cell α : f ≅ g, f*E → g*E, is in D by evidence.* Its inverse is the transport along α⁻¹. Its cancellation cells are composites of ℓ^♮'s functoriality cells, the unit and ε^♮, which are all derivably inv.
+
+β's naturality cells use the same two ingredients. With them, (1) is a sketch read by the mark thread.
+
+**(B2) additions (after `reviews/brep-matching-and-nested-gluing-check-2026-12-22.md`, PR 1550).** That check's correction notes for §36.2, the §34.10 follow-up and §34.11 are in place at each section, and their conclusions hold. Two more lines for §33.1's (B2) list:
+- *The heads of (C1)–(C4)* are marked inv by spec §9.3. They re-apply at each vertex as head-mark clauses, and their transition cells are comparison cells of the BREP universal property, in D by the same clause.
+- *The evidence form rel(p; e)* translates componentwise, like `conj` and `can`. Its components are in D by induction, and D is closed under the conjugation it performs.
+
+### 35.7 A smaller marked gluing: marks on cores only [in-house proposal, 2026-12-22]
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-36-2-32-4-35-6-check-2026-12-22.md` §4): fails as stated.** The S's are coinductively complete. So the displayed cell of a tower-only g is invertible, and σ on [⟦D¹⟧, Z] would put g in D. The displayed objects have to live in C. The limits row is about P_D only and can be reused there.
+
+§35.6 isolates the defect: glued points carry G-paths, and a dependent object y ↦ D(y) does not transport along G-paths. It does transport along D-paths (§35.2). The marked gluing of §35.3 changes the whole ambient to make D-paths the only paths. That needs (a) and (b), which are large. Here is a smaller variant, inside 𝒱, that changes only the **cores**.
+
+**The D-core.** For a closed object X, let P_D X be the realisation in 𝒱 of the sub-CaTT-model of closed terms of X whose positive-dimensional cells are in D. D is closed under the CaTT operations, under (DES) inverses, and under evidence. So P_D X is an ∞-groupoid, with a map π_X : P_D X → (GX)^≃ into the core of GX. π_X is not an equivalence in general: a tower-only g is a path in (GX)^≃ but not in P_D X.
+
+**Core-marked glued objects.** An object is (S, X, s, σ):
+- s : S → GX, as before;
+- σ : S^≃ → P_D X, with π_X σ ≃ s^≃.
+
+A map additionally carries a map of σ-data over the core of the base map; base maps act on P_D by functoriality, since they preserve D. Homs are (1) pulled back along the σ-compatibility. This is again an oriented category: σ-data compose and form a pullback of homs.
+
+**Why it removes §35.6's defect.** An upstairs point u of a glued object now comes with σ(u), a syntactic point up to a **D-path**. A dependent object D(y) is glued as a family over S_A by transport along P_D A, which exists by §35.2. In particular, the relative test of FULL-uni at u is the test at any representative of σ(u), and these all agree. In the checker's example, ⌜g⌝ and ⌜1_p⌝ are not joined in P_D A, so no glued point lies over both, and nothing forces FULL-mark at the wrong syntactic point.
+
+**What has to be checked, by former.** For each former, the relative construction must extend to σ. This amounts to P_D commuting with the former as far as the universal property needs:
+- *Limits.* P_D(lim^M X_i) → lim^M P_D X_i must be an equivalence of ∞-groupoids.
+  - It is essentially surjective because the limit's introduction rule accepts cones whose comparisons are marked inputs, and D-cells are.
+  - It is fully faithful because the universal property at the next level uses the same introduction with D-comparisons.
+- *Free shapes.* P_D⟦Θ⟧ receives the core of Θ. The invertible cells of F(Θ) are coherence terms, inv by (COH-inv).
+- *Full, Sub.* P_D(Full) is the full sub-∞-groupoid of P_D A on points passing the test. This holds by §35.2's transport and FULL-mark.
+- *Tensor.* P_D needs a lax monoidal structure. It holds along D by (SLOT-coh)'s naturality for D-cells (S40, PR 1552), which is exactly what the defect of PR 1500 lacked.
+- *INIT, descent, localisation.* Their relative constructions are maps out of, or fibres over, data that already carry σ. σ for the outputs is built by the same universal property at marked inputs.
+- *Binders.* Route (B)'s spans have transition cells in D, so they are spans in P_D. Theorem R for the core-marked Gl^J is then the same statement with D-paths at the apex.
+- *Final step (§1 of the response).* The hom from the terminal object to (P, ⟦P⟧, e_P, σ_P) is still P, provided σ_P is determined by e_P on cores. That holds if P^≃ → P_D⟦P⟧ is an equivalence onto the image of P's core. Expected, by the free-shape item.
+
+**What this avoids.** No new presentation theorem, (a), and no non-saturated ambient, (b). Everything stays in 𝒱. The cost is one coherence statement per former: P_D commutes with it at marked inputs. If that holds, C5⁺ for Full with point-dependent bodies, the tensor along D, and BREP-β (with route (B)) all follow. The clock rule needs nothing, since 𝒱 stays complete.
+
+**Main risk.** Fully faithfulness of P_D at the limit and tensor rows at every level. That is the same tower question one level up: a D-path between cones gives a D-path between limits, but a P_D-path between limits must come from one between cones. That direction uses the limit's universal property **at marked higher inputs**, which the kernel has (marked higher legs, §3 of the response).
+
+*Status:* proposal, unchecked. Next: write the limits row in full, then Full.
+
+**§35.7, the limits row written out [sketch].**
+- *Correction to the statement above.* P_D X has **all** closed points as objects; only its positive-dimensional cells are restricted to D. So P_D(lim^M X_i) is not lim^M P_D X_i. The objects of a marked lax limit are cones whose unmarked comparisons need not be invertible.
+- *The right statement.* P_D(L) ≃ Cone_D(X_•): the ∞-groupoid whose objects are closed syntactic cones (components, comparisons, marked comparisons inv) and whose cells are modifications with every component in D, at every level.
+- *The map.* A point of L restricts to its cone along the legs. A D-path restricts to a D-modification: its components are whiskerings of a D-cell by legs, which stay in D.
+- *Essentially surjective.* The introduction rule turns a cone into a point, and the β cells are comparison cells, hence in D.
+- *Fully faithful at every level.* A D-modification between the cones of two points gives, by the universal property at the next level, a cell between the points whose restriction is that modification. That cell must be **in D**. Its restriction is in D, and restriction along all the legs is jointly fully faithful on homs, by the universal property. So this is an instance of the (LIFT-inv) pattern with Φ = restriction along the cone. **Limits are not on (LIFT-inv)'s current list** (Λ, FULL, SUB, DESC at full μ), unless limits are derived through BREP. That has to be checked (`marks-soundness.md` §11). If they are not derived that way, the list needs the limit former's induced cells, which is sound by Prop. 11.1 case (b), since restriction along a limit cone is mono on homs.
+
+So the limits row reduces to one mark question: are a limit's induced cells inv when their restrictions are? I have asked the mark thread.
+
+**§35.7 limits row closed at sketch level (mark thread, 2026-12-22).** Limits are derived through BREP (spec §6.1, lim_Γ[γ] = ∀().(Γ, γ), and marked limits as lim_{Ψ^μ}[γ∘π]). So the induced cell into a limit from a D-modification is a Λ on cells, and it is inv by (LAM-inv). The same goes for colimits, FREE, INIT and the §9.7 localisation, where the cell out of a colimit is Λ at the generic model. No new clause is needed. Fully faithfulness of P_D(L) ≃ Cone_D(X_•) therefore holds at every level, and the dual statement holds for colimits. **Next row: Full** (P_D(Full) as the full sub-∞-groupoid on test-passing points).
+
+**§35.7, the Full row [sketch].** Let F = Full(A; x. c(x) inv), with ι : F → A.
+
+1. *P_D F is the full sub-∞-groupoid of P_D A on the points a with c(a) inv.*
+   - Objects: every closed point z of F is joined to ⟨ιz⟩ by the η comparison, which is in D. Every a with c(a) inv lifts to ⟨a⟩.
+   - Cells: the cells of F between ⟨a⟩ and ⟨a′⟩ are the cells of A between a and a′, by FULL-uni on cells. A cell of F is in D iff its image under ι is: (FULL-inv) gives one direction, and closure under whiskering by ι gives the other.
+2. *This sub-∞-groupoid is replete in P_D A.* If e : a ≅ a′ is in D and c(a) is inv, then c(a′) is conjugate to c(a) by D-cells (§35.2), so c(a′) is inv. P_D-paths therefore never leave the sub-∞-groupoid, which is the invariance that G-paths lacked.
+3. *Glued Full.* Over a glued A = (S_A, A, s_A, σ_A), put
+   S_F := S′_A ×_{GA} GF,
+   where S′_A ⊂ S_A is the set of upstairs points u at which the upstairs test holds, and σ_F is σ_A restricted to S′_A, landing in P_D F by 1 and 2. The relative test at u is now read at any representative of σ_A(u). By 2 the representatives all agree, so it is well defined.
+4. *Universal property.*
+   - **FULL-uni at a variable point.** For h : W → A whose test holds at a variable w, the derivation is interpreted in Gl on the open term over W. That gives the upstairs test at every upstairs point of W, and σ_W supplies the D-representatives. So the lift lands in S_F.
+   - **FULL-mark and ι** are the restrictions.
+   - **§35.6's counterexample is excluded.** ⌜g⌝ and ⌜1_p⌝ are not joined in P_D A, so no glued point lies over both.
+
+*Status:* sketch. With the limits row, this covers limits and Full in the core-marked gluing. The tensor row, which needs P_D lax monoidal along (SLOT-coh)'s D-naturality, comes next. Sub is the same as Full, using its wide test.

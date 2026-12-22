@@ -44,7 +44,14 @@ TypingWith.v has typing rules for variables, coherences and constants only. So `
 - `PasteTree.v`: Batanin trees as binary forests; `ctx_of_pasting` (the context of a forest is a pasting context); `pasting_tree` (every pasting context is the context of a forest: the pasting rules run as a balanced word of pse/psd moves); `parse` and `parse_ctx_of`, `pasting_parse` (the forest is computed back from the dimensions of the context).
 - `PasteDual.v`: forests labelled by the variables; `ldual_root`, the dual, which reverses each chain of cells of dimension ≥ 2 (on unlabelled forests it is the reversal of the children of every node of depth ≥ 1, `erase_ldual_root`); `ldual_root_invol`; `dual_perm`: the dual context is the original context with D applied to each entry, up to the order of entries and with the same variables. The instance is `pcd` (the dual pasting context), `pcq` (entry j of `pcd G` comes from entry `pcq G j` of G) and `pct` (substitution along the inverse correspondence). All the premises of `dual_invol` are proved (`pasting_dual_invol`). `pasting_coh_dual` proves `coh_dual` from one premise, `side_dual`: at well-formed coherences (pasting D, `wf_ctx D`, `wf_ty D (arr A t u)`), the side condition holds of the dual coherence. So `pasting_dual_wf_tm` and `pasting_dual_wf_ty` say that D preserves typing for any side condition that is symmetric at well-formed coherences. The premises are needed: for raw types `side_dual` fails for the Gray side condition, because reordering a coherence with too few arguments loses entries (`Checks.v`). They assume that constant types are closed and well formed (as in `DerivedWithBase.v`).
 
-Still a premise: `side_dual` for the Gray side condition (Theorem D2). `Print Assumptions` reports no axioms.
+`GrayDual.v` proves `side_dual` for the Gray side condition (Theorem D2): `gray_side_dual`. D keeps the objects and the order of the hom factors and reverses the cells of hom dimension ≥ 1. So:
+- the cells of the dual context are the renamed cells of the original, with source and target exchanged (`cells_pcd`, `homs_pcd`);
+- pieces and chains below the top swap sign (`piece_dual`, `chain_dual`);
+- maximal chains, lower chains and face closure do not depend on the sign (`maximal_chain_dual`, `lower_chains_dual`, `close_faces_dual`);
+- the supports of dual terms are the renamed supports (`supports_dual`);
+- `coherence_case`, `variable_full` and `ends_ok` are invariant, with the two ends exchanged.
+
+Hence `gray_dual_wf_tm` and `gray_dual_wf_ty`: D preserves Gray typing, for any signature whose constants have closed, well-formed types with well-formed coherences and a dual constant (`dk_ty`, `dk_valid`). `pure_gray_dual` is the case with no constants, where no premises are left. `Print Assumptions` reports no axioms.
 
 ## Parity export
 

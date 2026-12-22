@@ -16,6 +16,7 @@ GrayMarks.v
 Pure.v
 DagTable.v
 GraySupportFacts.v
+GrayDual.v
 CattSide.v
 DagClaims.v
 DagIndexed.v

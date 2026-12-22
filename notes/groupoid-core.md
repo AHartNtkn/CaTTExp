@@ -463,7 +463,7 @@ The response is filed as `conjectures/answered/invertibility-cores-definability-
 
 DESC₀, DESC_{k+1} and DESC-univ quantify over every object of Fib. No clause asks that a marked cell of a total space have a marked base part and a marked fibre part. Marks enter CF-L only through the ♮ cotensor and comma, and through the counit being `inv`. So the fibre-part convention is a strengthening that the kernel does not state. These consequences follow:
 - The one-sided-tensor examples do not bind our kernel. Under the bare reading they show independence of (DET_d) from items 1–6 only. They are not models of the kernel's DESC, because their item 7 holds only for a designated class.
-- The weights theorem and the gluing lemma apply to our kernel as stated. The low-cut reduction does too, given the indexed-edge reading of item 6. That reading is LOC with its object-indexed product pushout, spec §9.7.
+- The weights theorem and the gluing lemma apply to our kernel as stated. The low-cut reduction does too, given the indexed-edge reading of item 6. That reading is LOC with its object-indexed product pushout, spec §9.7. [**Corrected 2026-12-22** (PRs 2000, 2007): LOC gives the pushout but not the pointwise clause. The pointwise clause is the point test (P), which the kernel does not supply (see §1.16, dependency on (GLT) and (P)).]
 - No structure yet refutes derivability of the cores under the kernel's own DESC. No structure refutes (DET_d) there either.
 
 **2. In-house attempt at a general bare-reading derivation [argument level, not checked].**
@@ -473,7 +473,7 @@ DESC₀, DESC_{k+1} and DESC-univ quantify over every object of Fib. No clause a
 *Where the general argument stops (low cut d).*
 1. Take a passing h : W → Y and a candidate mono C → Y receiving the low-admissible evaluation. Pull back to P = W ×_Y C. Then P → W receives the globe evaluation of W.
 2. By the gluing lemma it is enough to show that P → W satisfies CF-L.
-3. CF-1, and the hom levels j < d, go through for every candidate. A pseudo family of arrows (T × I → W, T arbitrary) has pointwise-invertible image in Y. LOC's product pushout makes the family constant up to equivalence, so it lifts.
+3. CF-1, and the hom levels j < d, go through for every candidate. A pseudo family of arrows (T × I → W, T arbitrary) has pointwise-invertible image in Y. LOC's product pushout makes the family constant up to equivalence, so it lifts. [Corrected 2026-12-22: this uses the point test (P), since the family is invertible only pointwise. The kernel does not supply (P); see §1.16.]
 4. Everything therefore rests on level d. There, P_d → W_d must be an equivalence for lax families T ⊗ D^d over arbitrary T.
 5. Take C = P_S(Y) and a groupoidal parameter K. In that case level d holds:
    - the family is K × D^d;

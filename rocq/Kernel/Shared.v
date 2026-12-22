@@ -290,7 +290,7 @@ Local Notation matches := (type_matches kernel_names).
 Local Notation premises_at := (premises_at kernel_names R).
 
 Definition ann (b : bool) : marks := if b then ms else [].
-Definition wd b n : world kernel_names := top kernel_names (ann b) n.
+Definition wd b n : world K := top kernel_names (ann b) n.
 
 Definition khead_wf (D : Ctx K) (B : Ty K) : Type :=
   match B with
@@ -303,7 +303,7 @@ Definition khead_wf (D : Ctx K) (B : Ty K) : Type :=
 (* The world of a former's parameters at no particular occurrence: their
    declared marks, and no others. Premises that hold there hold at every
    occurrence (premises_from_generic), so they are checked once per former. *)
-Definition generic_world (r : rule K) : world kernel_names :=
+Definition generic_world (r : rule K) : world K :=
   top kernel_names (parameter_marks kernel_names [] r) (parameters r).
 
 Lemma generic_le w G s k r : fitting kernel_names w G -> head (rule_of R) k d_nil = Some r ->
@@ -324,7 +324,7 @@ Proof.
     + apply id_sub_scoped. unfold Worlds.room, Typing.premises_at, argument_world. cbn [values].
       rewrite compose_length. exact bound.
     + unfold Typing.premises_at, argument_world. cbn [size values].
-      apply (proj2 (proj2 (proj2 (subst_scoped _ (values kernel_names w) good)))). exact scope'.
+      apply (proj2 (proj2 (proj2 (subst_scoped _ (values w) good)))). exact scope'.
     + intros i g below here. rewrite lookup_id_sub. cbn [subst_tm].
       unfold parameter_marks in here. apply in_app_iff in here as [here|here].
       2: { apply in_flat_map in here as (j & _ & here). destruct j; cbn in here; contradiction. }
@@ -343,7 +343,7 @@ Lemma premises_from_generic w G s k r : fitting kernel_names w G -> head (rule_o
   ok_premises kernel_names R (premises_at w G s r) (parameters r) d_nil (premises r).
 Proof.
   intros fit found ds generic.
-  apply (ok_premises_mono kernel_names R primitive_stable _ _ _ _ generic).
+  apply (ok_premises_mono kernel_names R R (good_grows _ _ (kernel_good defs)) primitive_stable _ _ _ _ generic).
   - unfold generic_world, Worlds.room. cbn [top values]. now rewrite id_sub_len.
   - exact (generic_le w G s k r fit found ds).
 Qed.

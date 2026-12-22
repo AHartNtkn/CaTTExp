@@ -23,7 +23,7 @@
 -- Squares whose own boundary lifts are squares, and squares as
 -- arguments of any other coherence, are not handled (`err`). They do
 -- not arise when lifting the vertical composites of VCompLift (checked
--- up to dimension 4); see notes/conjectures/vertical-composition-by-lifts.md.
+-- up to dimension 4); see notes/archive/conjectures/vertical-composition-by-lifts.md.
 --
 -- Uncertified, like Elab: the certified checker re-checks the output.
 ------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 # The "cannot be removed" items, re-examined (2026-12-15)
 
-*Thread "Map what blocks simplifying the design". **Adopted into the spec 2026-12-15 after the independent check of §4, with its fixes:** S53 in ch. 8 and §9.6, S54 in §9.1, S55 in §2.3 and ch. 3. Anthony (2026-12-15), on `simplification-blockers.md` §3: "'because each has a proof that it can't be removed' you prove that L-× can be generalized, so it must not be a very good proof." He is right. Each of those proofs shows something narrower: that the element is not derivable from the **other current rules**, or not from one **particular method**. None of them excludes a more general rule that has the element as a special case. This note says exactly what each proof shows, and gives the more general principle where one is visible. Standards 1, 3, 4.*
+*Thread "Map what blocks simplifying the design". **Adopted into the spec 2026-12-15 after the independent check of §4, with its fixes:** S53 in ch. 8 and §9.6, S54 in §9.1, S55 in §2.3 and ch. 3. Anthony (2026-12-15), on `archive/simplification-blockers.md` §3: "'because each has a proof that it can't be removed' you prove that L-× can be generalized, so it must not be a very good proof." He is right. Each of those proofs shows something narrower: that the element is not derivable from the **other current rules**, or not from one **particular method**. None of them excludes a more general rule that has the element as a special case. This note says exactly what each proof shows, and gives the more general principle where one is visible. Standards 1, 3, 4.*
 
 ## 0. Result
 
@@ -10,7 +10,7 @@
 | `split`'s separate limit argument | No **unconditional** entry-stable family reads `split` while `ord` ⇒ `split` (Proposition 8.3) | One limit-closure argument for every atom, with the relation it preserves as a parameter: identity, invertible, or equal-when-parallel (§2) | argument level; **independent check 2026-12-15: holds, R_par is ParObsSplit's Part C (§4.3)** |
 | The finite `iord`/`split`/`ord` menu | Arbitrary law sets: admissibility is undecidable and not r.e. (r8), and not closed under unions (r9). This excludes both kernel-decided and certificate-checked arbitrary laws | Inside Split both obstructions vanish: every selection F ⊆ Split is admissible by one invariant (inner-split-family answer §10), and the selections are closed under ∪ and ∩. So `split` becomes a parametric mark `split_F`, with today's `split` as its top (§3) | proposal; **independent check 2026-12-15: holds for schema selections; limit closure for every F, no restriction (§4.4)** |
 
-`simplification-blockers.md` §3 is corrected to match.
+`archive/simplification-blockers.md` §3 is corrected to match.
 
 ## 1. L-×: × is ⊗ plus marks
 
@@ -140,7 +140,7 @@ The inner-split-family answer (verified 2026-12-14, S48(a)), §10: *"The proof w
 **Proposal (S55).** Replace the single mark `split` by a parametric mark `split_F`, where F ranges over a decidable language of split-schema selections (for example: sides ⊆ {left, right}, a set of inner cuts, a degree range). `split` is the top element F = Split. The entailments are `split_F ⇒ split_G` for G ⊆ F, and `ord` ⇒ `split_F` for every F. A head whose objects carry different marks uses the meet, which is again a selection.
 - *Why this does not reverse S48.* S48 removed `lsplit`/`rsplit` because the two degree-4 splits came from T₁₂ and were not canonical. It removed option D because admissibility of arbitrary laws is undecidable. The parametric family is option C (one mark for the whole composite-crossing family), taken in its most general version (standard 4). That is the version S48's own overturn condition points to. It does not bring back T₁₂'s two named laws as special atoms.
 - *Limit closure (link with S54).* ~~Only for F closed under the entry observations.~~ **Corrected by the independent check (§4.4):** ParObsSplit_F is closed under genuine lax limits for **every** selection F. Its observed family is closed under the entry operations whatever F is, because the closure step only appends an observation; the observed pairs need not be F-instances.
-- **Moved to metatheory (2026-12-16, S63, `split-kernel-form.md`).** The parametric mark was adopted in the spec on 2026-12-15 and replaced the next day by one kernel mark `split`, with the family theorem (this section and §4.4) and a new degree-compactness theorem carrying the generality. Reasons: entailment between selections needs a description language with decidable inclusion, the mark lattice per object became infinite (spec Q3.3), and no development or model class needs a proper sub-selection as a hypothesis.
+- **Moved to metatheory (2026-12-16, S63, `archive/split-kernel-form.md`).** The parametric mark was adopted in the spec on 2026-12-15 and replaced the next day by one kernel mark `split`, with the family theorem (this section and §4.4) and a new degree-compactness theorem carrying the generality. Reasons: entailment between selections needs a description language with decidable inclusion, the mark lattice per object became infinite (spec Q3.3), and no development or model class needs a proper sub-selection as a hypothesis.
 - *Open:* (i) ~~independent check of the §10 reading~~ done 2026-12-15 (§4.4: holds for selections of whole substitution schemas; decidable for every decidable F); (ii) ~~which selections are observation-closed~~ moot, since limit closure holds for every F (§4.4); (iii) the spec and Agda change. Owner: this thread.
 
 ### 3.3 What remains of the menu
@@ -150,7 +150,7 @@ The inner-split-family answer (verified 2026-12-14, S48(a)), §10: *"The proof w
 
 ## 4. Independent check (2026-12-15, thread "Check the (×-out) replacement for L-×")
 
-*Checked against the sources, not against this note's summary of them: `conjectures/gray-vs-cartesian.md` (C1′ and the corrected C1″, researcher response and verification), `answered/gray-cartesian-locality-classes-2026-12-15.md` (Theorems 1.1–1.5), `vestigial-review.md` Proposition 9.3 and §10, spec §8.1, §8.3, §9.6, `answered/local-marks-lax-limits-2026-12-14.md` Part C, `answered/inner-split-family-2026-12-14.md` §§5–10.*
+*Checked against the sources, not against this note's summary of them: `conjectures/gray-vs-cartesian.md` (C1′ and the corrected C1″, researcher response and verification), `answered/gray-cartesian-locality-classes-2026-12-15.md` (Theorems 1.1–1.5), `vestigial-review.md` Proposition 9.3 and §10, spec §8.1, §8.3, §9.6, `archive/conjectures/answered/local-marks-lax-limits-2026-12-14.md` Part C, `archive/conjectures/answered/inner-split-family-2026-12-14.md` §§5–10.*
 
 ### 4.1 S53: (×-out) and the gap mark. Verdict: holds, with four fixes
 

@@ -1,0 +1,13 @@
+import "../../../checker/vignettes/prelude.ktt"
+seal O
+let o (x y : *) (f : x -> y) : * := y
+end O
+-- the type B of Theorem 2.1 is well formed: a raw-parallel pair of words
+check "w0 to w1 is a coherence" (a b : *) (f : a -> b) (c : *) (g : b -> c) (d : *) (k : c -> d)
+  : comp(comp(f, g), k) -> comp(f, comp(g, k)) := assoc(f, g, k)
+check "o at w0 is an object" (a b : *) (f : a -> b) (c : *) (g : b -> c) (d : *) (k : c -> d)
+  : o(a, d, comp(comp(f, g), k)) -> o(a, d, comp(comp(f, g), k)) := id(o(a, d, comp(comp(f, g), k)))
+fail "no conversion: the identity does not inhabit o(w0) -> o(w1)" (a b : *) (f : a -> b) (c : *) (g : b -> c) (d : *) (k : c -> d)
+  : o(a, d, comp(comp(f, g), k)) -> o(a, d, comp(f, comp(g, k))) := id(o(a, d, comp(comp(f, g), k)))
+fail "the body is not visible: o(w0) is not d" (a b : *) (f : a -> b) (c : *) (g : b -> c) (d : *) (k : c -> d)
+  : o(a, d, comp(comp(f, g), k)) -> d := id(d)

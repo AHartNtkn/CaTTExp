@@ -45,7 +45,7 @@
 *Right.* A J-point of Desc^μ has cocartesian transition maps with inv comparisons, because Γ^J declares the transition cylinders of the variables ℓ^♮ and of the CF-hom tower `inv`. So DESC₁ applies at cocartesian θ, over the base change of glue_{r′} along S_r → S_{r′}, which is a fibration by DESC-pb.
 
 *What fails.* Two marks are needed on the cell v that DESC_{k+1} returns, and the rule states neither (it marks only R_μ v ≅ θ).
-1. *v is again cocartesian.* The transition glue_r → glue_{r′} must have `inv` mates on ℓ^♮ and on every level of the tower. Otherwise the translated glue is not a J-point of Fib(S). `reviews/dj-coinduction-collage-2026-12-22.md` B1 already noted that "cocartesian iff the restrictions are" is available only by citation. It is not local on the pieces in the kernel: [⟦D¹⟧, S] is not glued from the [⟦D¹⟧, γ(x)].
+1. *v is again cocartesian.* The transition glue_r → glue_{r′} must have `inv` mates on ℓ^♮ and on every level of the tower. Otherwise the translated glue is not a J-point of Fib(S). `archive/reviews/dj-coinduction-collage-2026-12-22.md` B1 already noted that "cocartesian iff the restrictions are" is available only by citation. It is not local on the pieces in the kernel: [⟦D¹⟧, S] is not glued from the [⟦D¹⟧, γ(x)].
 2. *v is inv when θ is.* The transition cells of the DESC_k fillers are glued from cells of D, one level up. Without a mark there is the same regress as in F1.
 
 *Repair.* One clause on DESC_{k+1}:
@@ -96,7 +96,7 @@ The other cases pass: declared marks, (COH) and its clauses (their premises may 
 
 It holds by the pullback formulas, whose last factor is G of the syntactic object itself:
 - marked limits: lim Sᵢ ×_{lim GXᵢ} G(lim Xᵢ);
-- **[Corrected 2026-12-22: the FULL line is wrong in general, see `homotopy-canonicity-response-sections-1-3-6-2026-12-22.md` §2. The displayed test is not invariant under tower equivalences when an object inside c depends on x.]** FULL: Full(S_L) ×_{GL} G(Full_𝓕), with c tested on r/J. A point of G(Full_𝓕) is a closed term, so FULL-mark gives a derivable mark;
+- **[Corrected 2026-12-22: the FULL line is wrong in general, see `archive/reviews/homotopy-canonicity-response-sections-1-3-6-2026-12-22.md` §2. The displayed test is not invariant under tower equivalences when an object inside c depends on x.]** FULL: Full(S_L) ×_{GL} G(Full_𝓕), with c tested on r/J. A point of G(Full_𝓕) is a closed term, so FULL-mark gives a derivable mark;
 - SUB: likewise;
 - INIT: the initial displayed algebra over G(μ).
 

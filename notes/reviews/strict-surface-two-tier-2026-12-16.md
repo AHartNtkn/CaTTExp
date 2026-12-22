@@ -1,6 +1,6 @@
 # Independent check of `strict-surface-two-tier.md` and of Lemma 1.3 of `surface-conservativity.md` (two-tier L)
 
-*Thread "Check strict surface conservativity", 2026-12-16. I did not write either note. Sources read: `strict-surface-two-tier.md` (PR 1016); `surface-conservativity.md` §1.2, Lemma 1.3, §2, §3 (Theorems A, B, C, Corollary 3.4); `lax-sc-completeness.md` Lemma 4.2 and Theorem 1 with `reviews/lax-sc-theorem1-2026-12-16.md`; the Gray relative-coherence answers r1 (Parts IV, VII §6) and r2 (Parts II, III, IV, VI, XV) with their verification notes; `conjectures/outbox/semistrict-surface-gray-kernel.md`; `src/CaTTExp/Surface/{Conservativity,Generated,ImageCatt}.agda`.*
+*Thread "Check strict surface conservativity", 2026-12-16. I did not write either note. Sources read: `strict-surface-two-tier.md` (PR 1016); `surface-conservativity.md` §1.2, Lemma 1.3, §2, §3 (Theorems A, B, C, Corollary 3.4); `lax-sc-completeness.md` Lemma 4.2 and Theorem 1 with `archive/reviews/lax-sc-theorem1-2026-12-16.md`; the Gray relative-coherence answers r1 (Parts IV, VII §6) and r2 (Parts II, III, IV, VI, XV) with their verification notes; `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`; `src/CaTTExp/Surface/{Conservativity,Generated,ImageCatt}.agda`.*
 
 ## 0. Verdict
 
@@ -57,7 +57,7 @@ With R2 and R4, all parts hold on paper: equivalence and congruence (R2.2), stab
 
 - `strict-surface-two-tier.md`: Lemma 1's closure step now cites R2 and states well-typed substitution; Theorem 2 says "elaboration sense", Corollary 3 "inhabitation sense"; the cocone case of Theorem 2 (c) carries the Part XV qualifier; status table updated.
 - `surface-conservativity.md`: ≈_S defined with well-typed substitution; Lemma 1.3 for two-tier L marked proved on paper with a pointer here; Corollary 3.4 states the sense.
-- `conjectures/outbox/semistrict-surface-gray-kernel.md`: "stable under well-typed substitution". Still ready to send.
+- `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`: "stable under well-typed substitution". Still ready to send.
 - `open-issues.md`: S65, S66(b) record this check.
 
 ## 4. Open items

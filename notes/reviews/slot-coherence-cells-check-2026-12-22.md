@@ -1,6 +1,6 @@
 # (SLOT-coh) with cells: check of the two proposed forms
 
-*Thread "Check the strict inner interchange proof", 2026-12-22, ledger S40(e1). Subject: `slot-coherence-check-2026-12-22.md` §2 (repaired side condition for directed cells) and §3 (invertible cells in every slot). Argument level throughout. Nothing here was run in Agda, which has only the bare form.*
+*Thread "Check the strict inner interchange proof", 2026-12-22, ledger S40(e1). Subject: `archive/reviews/slot-coherence-check-2026-12-22.md` §2 (repaired side condition for directed cells) and §3 (invertible cells in every slot). Argument level throughout. Nothing here was run in Agda, which has only the bare form.*
 
 ## 0. Verdict
 

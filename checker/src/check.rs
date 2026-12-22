@@ -1490,8 +1490,22 @@ impl Checker {
                 let es = self.st.ctxs.get(ctx).clone();
                 let n = es.len();
                 let e = es.get(g as usize).ok_or("β component out of range")?;
-                if !matches!(self.st.tyd(e.ty), Ty::Star) {
-                    return Err("β on cells over a limit is at object entries only in this slice".into());
+                if c.len() != 3 * n {
+                    return Err("betaC over a limit takes the cones c, c' and one cell per diagram entry".into());
+                }
+                if let Ty::Arr(a0, x, y) = self.st.tyd(e.ty).clone() {
+                    // S74(a′): at an arrow entry, the 4-cell of betacl.rs
+                    if a0 != self.st.star {
+                        return Err("β on cells over a limit at a cell entry of the diagram is not in this slice".into());
+                    }
+                    let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
+                    let th = match self.st.breps.get(b).clone() {
+                        Brep::Lim(_, th) => th,
+                        _ => unreachable!(),
+                    };
+                    let (pb, pa) = self.betacl_arrow(b, w, &c, g, xi, yi, th[g as usize])?;
+                    let t = self.infer(pb)?;
+                    return Ok(if inv { self.st.arr(t, pa, pb) } else { self.st.arr(t, pb, pa) });
                 }
                 let (c1, c2) = (c[..n].to_vec(), c[n..2 * n].to_vec());
                 let pg = self.st.tm(Tm::Pi(b, vec![], g));
@@ -2956,14 +2970,15 @@ impl Checker {
                         }
                         let mut n: i32 = 0;
                         let mut ok = true;
-                        // the operations marked inv, and whether each is X -> X
-                        let (mut invs, mut unary) = (0, true);
+                        // whether every operation marked inv is X -> X
+                        let mut unary = true;
+                        // the marks every parameter has: greatest grpd level, least linv
+                        let (mut pgrpd, mut plinv) = (0u32, u32::MAX);
                         let gens = self.brep_gens[&b].clone();
                         for e in es.iter().skip(1) {
                             match self.st.tyv(e.ty) {
                                 Ty::Arr(a, s, _) if a == self.st.star => {
                                     if e.marks.inv {
-                                        invs += 1;
                                         unary &= matches!(self.st.tmd(s), Tm::BVar(0, 0));
                                     }
                                     if let Tm::BVar(0, 0) = self.st.tmd(s) {
@@ -2979,10 +2994,13 @@ impl Checker {
                                             continue;
                                         }
                                         if !self.st.mentions_var(p, &gens) {
-                                            match self.obj_marks(p)?.trunc {
+                                            let pm = self.obj_marks(p)?.close_obj();
+                                            match pm.trunc {
                                                 Some(k) => n = n.max(k),
                                                 None => ok = false,
                                             }
+                                            pgrpd = pgrpd.max(pm.grpd.unwrap_or(u32::MAX));
+                                            plinv = plinv.min(pm.linv.unwrap_or(0));
                                             continue;
                                         }
                                         match self.st.tmd(p).clone() {
@@ -3003,9 +3021,15 @@ impl Checker {
                                 _ => ok = false,
                             }
                         }
-                        // (T-init) at n >= 1 is false for two inv operations of which one
-                        // has several inputs (notes/t-init-inv-operations.md)
-                        if ok && (n == 0 || invs <= 1 || unary) {
+                        // (T-init) is derived when the inv operations are X -> X
+                        // (notes/truncation-of-initial-models.md); with several inputs it is
+                        // false in general (notes/t-init-inv-operations.md)
+                        // A mark on X that the parameters lack makes μ a localisation, which
+                        // need not be trunc n (ibid. §5): the classifying space of a category
+                        let xm = es[0].marks.obj_part().close_obj();
+                        let free = xm.grpd.map_or(true, |k| k as i64 > n as i64 || pgrpd <= k)
+                            && xm.linv.map_or(true, |p| n == 0 || plinv >= p);
+                        if ok && unary && free {
                             let tm = Marks { trunc: Some(n), ..Marks::default() };
                             m = join_obj(m, tm);
                         }

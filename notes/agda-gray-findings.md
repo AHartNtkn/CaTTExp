@@ -1,6 +1,6 @@
 # Agda milestone: the two-tier L core
 
-*2026-11-18. Code: `src/CaTTExp/TypingWith.agda`, `Subst.agda`, `Gray/`. Everything called "checked" or "proved" below is verified when `src/Everything.agda` type-checks (Agda 2.6.3, `--safe`, no postulates). Companion to `pseudo-vs-gray.md` §3 and §7.1 steps 2–3; ledger rows A1, E1–E3.*
+*2026-11-18. Code: `src/CaTTExp/TypingWith.agda`, `Subst.agda`, `Gray/`. Everything called "checked" or "proved" below is verified when `src/Everything.agda` type-checks (Agda 2.6.3, `--safe`, no postulates). Companion to `pseudo-vs-gray.md` §3 and `archive/pseudo-vs-gray.md` §7.1 steps 2–3; ledger rows A1, E1–E3.*
 
 ## What is formalized
 
@@ -110,7 +110,7 @@ The list version grows by about 3.7× per step, i.e. exponentially. The symbolic
 
 ## Source-only joining completions (`src/CaTTExp/Join/`, E6)
 
-See `joining-completion.md`.
+See `archive/joining-completion.md`.
 - `Quiver`: in any acyclic quiver, paths with the same vertex and arrow memberships are equal.
 - `Completion`: r7's completion. It has the diamond property, so it is confluent with unique normal forms for any quiver. It also proves normalisation, the embedding of Path(Q), seed invariance, acyclicity from a rank, injective supports, and (5) as a universal property.
 - `Finite`: finiteness and the count (2), via a pigeonhole bound.

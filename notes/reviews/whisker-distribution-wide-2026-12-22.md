@@ -1,6 +1,6 @@
 # Whisker distribution in the wide surface: check of the prompt, and an argument for {A, U, D₀}
 
-*Thread "Check the strict inner interchange proof" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbMFuk4urVUc8BpvVVM7aRoV`), 2026-12-22, ledger S65. Subject: `conjectures/outbox/semistrict-surface-whisker-distribution.md` (PR 1277). "AU" is the part "Wide associativity and units by separate composition cuts" of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`. Everything in §§2–4 is a sketch on paper: the changes to AU are named and checked for consistency, not written out. Nothing is formalized or run by machine.*
+*Thread "Check the strict inner interchange proof" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbMFuk4urVUc8BpvVVM7aRoV`), 2026-12-22, ledger S65. Subject: `archive/conjectures/retired/semistrict-surface-whisker-distribution.md` (PR 1277). "AU" is the part "Wide associativity and units by separate composition cuts" of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`. Everything in §§2–4 is a sketch on paper: the changes to AU are named and checked for consistency, not written out. Nothing is formalized or run by machine.*
 
 ## 1. Verdict
 
@@ -26,6 +26,8 @@ Notation is AU's: output rank r, d = r − 1, L the lower data, C the common uni
 **AU §3 (the operad).** Act acts on P: h sends a list at cut i with gaps a to the list with gaps h·a, and 1_a to 1_{h·a}. This respects splicing, because D₀ holds in L at lower rank. The word part of the operad is now the semidirect product P ⋊ Act in place of the coproduct of P with O₀. The remaining heads are still added freely over C. An operation of P ⋊ Act has a unique normal form: a reduced tree of lists with one action at each leaf.
 
 ## 4. The changed resolution
+
+> **Superseded 2026-12-22** by `../whisker-distribution-resolution.md`, after the second reading (W2–W4). The reductions and the charts h·J below are kept there. The chain resolution is not.
 
 The problem to avoid is a composite such as (f ∗₀ x) ∗ᵢ (f′ ∗₀ y) with f ≠ f′ and f ∗₀ tᵢx = f′ ∗₀ sᵢy in L. Its generic context has a compound face, so it is not one of AU's charts. A Boardman–Vogt resolution of P ⋊ Act as one operad would need a chart for it.
 

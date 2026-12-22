@@ -202,6 +202,8 @@ import CaTTExp.Schemes.EvidenceProj
 import CaTTExp.Schemes.EvidenceMutual
 import CaTTExp.Schemes.EvidenceCert
 import CaTTExp.Schemes.MarksGTower
+-- Lemma F of notes/mark-schemes.md §9.6 in the bicategorical shadow (S35).
+import CaTTExp.Schemes.ConjLid
 import CaTTExp.Gray.MarksSubst
 import CaTTExp.GrayDuality
 import CaTTExp.Surface.SemistrictCounterexampleA
@@ -297,6 +299,7 @@ import CaTTExp.Descent.DescMarkedTwoCell
 import CaTTExp.Descent.DescLaxIndexCell
 import CaTTExp.Descent.DescBoundaryFaces
 import CaTTExp.Descent.HalfAdjointGeneral
+import CaTTExp.Descent.HalfAdjointCF1
 -- Binders and INIT (ledger S26a, spec §1.6, §9.3).
 import CaTTExp.Binder.Mark
 import CaTTExp.Binder.Syntax
@@ -434,6 +437,7 @@ import CaTTExp.Binder.InitDesG
 import CaTTExp.Binder.InitDesGExamples
 import CaTTExp.Gray.MarksBGExamples
 import CaTTExp.Gray.MarksGSaturation
+import CaTTExp.Gray.MarksGDesEvidence
 import CaTTExp.Gray.MarksGPsEvidence
 import CaTTExp.Gray.MarksGPsEvExamples
 import CaTTExp.Opaque.Conservative

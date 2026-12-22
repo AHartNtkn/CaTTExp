@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- Step 4 of Prop. 5.2 (S19, notes/conjectures/support-pasting.md):
+-- Step 4 of Prop. 5.2 (S19, notes/archive/conjectures/support-pasting.md):
 -- in a pasting context, the support of every typed term is a pasting
 -- context, so Prop. 5.2 holds at every pasting context. Plain CaTT
 -- over ∅.

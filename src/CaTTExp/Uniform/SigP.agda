@@ -21,7 +21,7 @@
 --   rules         the directed 5-cell schemas W, δ, N_L, N_R, U_r, U_t.
 --
 -- Names follow the Python, so that the transcription can be compared
--- term by term with its output (notes/uniform-checker.md §1.8). Nothing
+-- term by term with its output (notes/archive/uniform-checker.md §1.8). Nothing
 -- here is proved yet: this module only fixes the raw syntax. The free
 -- algebra on a pasting tree, its normal forms and their agreement with
 -- (K45) are the next steps of S3a.
@@ -38,11 +38,11 @@ data CmpOp : Set where
   chiO rO tO iotaO hO : CmpOp
 
 -- Operation tags beyond the five binary comparisons (S50 (b);
--- notes/uniform-checker.md §1.10): the elementary top-cut square on two
+-- notes/archive/uniform-checker.md §1.10): the elementary top-cut square on two
 -- n-cells, in every degree n (sqT n; δ is sqT 4), and the other
 -- directed 5-cells of `rules` (W, N_L, N_R, U_r, U_t), and the cut-one
 -- head h₁ of the degree-5 table of
--- answered/directed-interchange-all-degree-presentation-2026-11-22.md
+-- notes/archive/conjectures/answered/directed-interchange-all-degree-presentation-2026-11-22.md
 -- §5 (the shifted join; cf. `shifted_join` in
 -- scripts/e6/response12_degree_five.py), which `rules` (and
 -- scripts/e6/reachability_theory.py) lack.

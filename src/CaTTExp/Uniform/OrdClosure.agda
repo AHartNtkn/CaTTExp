@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- (COH-ord⁺): `ord` closed along inv-marked 1-generators
--- (notes/ord-recovers-two-tier.md §7; ledger E15(a); free-model r4
+-- (notes/archive/ord-recovers-two-tier.md §7; ledger E15(a); free-model r4
 -- answer, Part B).
 --
 -- The rule.  For a head over the pasting context Γ with object variables

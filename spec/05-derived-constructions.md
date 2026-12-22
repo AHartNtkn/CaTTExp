@@ -8,10 +8,10 @@ Each section gives the algorithm's input, its output, the steps, a worked exampl
 
 The algorithms build plain CaTT terms: their correctness proofs use the reference side condition of chapter 1 (equality in the free strict ω-category). How they transfer to the kernel:
 - **Inside a single hom.** L restricted to one hom is plain CaTT (chapter 2, §2.2: the 𝔉 instance on a single hom is Finster–Mimram's rule). So every construction whose context lives inside one hom 𝒦(X, C) is valid verbatim. That covers the cases the notes use: elements and their cells live in 𝒦(⊤, C) by suspension.
-- **Across objects.** A construction is valid verbatim exactly when every coherence head it emits is accepted. Classify the emitted heads by their pasting context Q (`notes/uniform-marks.md` §6):
+- **Across objects.** A construction is valid verbatim exactly when every coherence it emits is accepted. Classify the emitted coherences by their pasting context Q (`notes/uniform-marks.md` §6):
   - **(H1) interchange-free.** At most one hom of Q has cells of hd ≥ 1, and that hom's diagram is a globe or a vertical chain of globes. Examples are chain contexts of 1-cells, whiskerings, vertical composites, and unitors and associators of 1-cells. **No marks.**
   - **(H2) interchange inside one hom.** No marks (E1).
-  - **(H3) across objects.** `ps` on the later factor, or `inv` on a factor, of every mixed Gray cell the head inverts (top-only `ps`, ledger S47), plus E5's relative coherence lemma and the realization of its strict comparison cells as L⁺ terms, which hold given SSC (chapter 3, Theorem 3.5.2; ledger E5).
+  - **(H3) across objects.** `ps` on the later factor, or `inv` on a factor, of every mixed Gray cell the coherence inverts (top-only `ps`, ledger S47), plus E5's relative coherence lemma and the realization of its strict comparison cells as L⁺ terms, which hold given SSC (chapter 3, Theorem 3.5.2; ledger E5).
 - **Native naturality needs no construction.** For a native lax transformation α in 𝒦(B, C) and any cell c of 𝒦(X, B), the naturality cell is the Gray cell G(c, α): one operation-case coherence, with no marks. §5.2 is needed only for transformations given as cylinder data.
 
 | Construction | Marks needed |
@@ -26,7 +26,7 @@ The algorithms build plain CaTT terms: their correctness proofs use the referenc
 | Cones over arbitrary Γ (5.4.2) | hd-0 boundaries: none; higher: as RC across objects |
 | Canonical Gray terms (5.5) | none |
 
-**Status.** The "none" entries are **proved** (H1 and H2 heads, or contexts only). The others are proved given SSC (Theorem 3.5.2). The corresponding table for the studied uniform core, where (H2) and (H3) also need `ord` and fibre connectivity, is in `notes/uniform-l-alternative.md`. **Source:** `notes/uniform-marks.md` §6.
+**Status.** The "none" entries are **proved** (H1 and H2 coherences, or contexts only). The others are proved given SSC (Theorem 3.5.2). The corresponding table for the studied uniform core, where (H2) and (H3) also need `ord` and fibre connectivity, is in `notes/archive/uniform-l-alternative.md`. **Source:** `notes/uniform-marks.md` §6.
 
 ## 5.1 Relative coherence (RC)
 
@@ -167,7 +167,7 @@ where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a c
   - dim Γ ≤ 1, all k: **proved** with plain coherences only, checked k ≤ 3.
   - dim Γ = 2, all k: **proved** using only coherences over pasting contexts (`notes/specified-cones.md` Theorem 4.4), checked for k ≤ 2 (ledger B18).
   - dim Γ ≥ 3, and non-globular Γ: **proved at argument level**. The lifts are N fillers, which §5.2 supplies at every depth (`notes/specified-cones.md` §9; ledger B5, closed).
-- **Cocone transfors in two-tier L, every Γ.** Across objects the fillers above are CaTT fillers, which L accepts only over pasting arities. So in L, coTr_n(Γ; c) is defined as a decoration: Γ, c, and N(v, l) for each variable v and each cell l of Dⁿ, typed by the disk types T_{m,l}. Coherence terms are decorated by heads H_{Q,B,l} that are chosen once, by prescribed-boundary FULL in coTr_n(Q; c) for pasting Q (homwise strong Steiner, hence coherent). Decoration commutes with substitution, which gives well-formedness, and the strict image is the cotensor model for every Γ. For pasting Γ this is the context itself. Different choices of heads, and the transposed cocone context, give contexts that are equivalent relative to Γ for every finite Γ (`notes/unified-engine.md` §5.3, 'Definition of coTr_n(Γ; c) in two-tier L'; `notes/conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md`; ledger S37(e′)).
+- **Cocone transfors in two-tier L, every Γ.** Across objects the fillers above are CaTT fillers, which L accepts only over pasting arities. So in L, coTr_n(Γ; c) is defined as a decoration: Γ, c, and N(v, l) for each variable v and each cell l of Dⁿ, typed by the disk types T_{m,l}. Coherence terms are decorated by coherences H_{Q,B,l} that are chosen once, by prescribed-boundary FULL in coTr_n(Q; c) for pasting Q (homwise strong Steiner, hence coherent). Decoration commutes with substitution, which gives well-formedness, and the strict image is the cotensor model for every Γ. For pasting Γ this is the context itself. Different choices of these coherences, and the transposed cocone context, give contexts that are equivalent relative to Γ for every finite Γ (`notes/unified-engine.md` §5.3, 'Definition of coTr_n(Γ; c) in two-tier L'; `notes/conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md`; ledger S37(e′)).
 - **Horns are cones, reoriented:** Tr₁(Γ) ≃ Cone((D¹)^op ⊗ Γ)[π], worked out for the arrow up to unitors (B23, open in general).
 
 **Source.** `notes/specified-cones.md` §3–5; ledger B5, B18, B19, B22, B23.
@@ -188,7 +188,7 @@ Under L, reading Gray-shaped components off a native lax cell needs no construct
 - *Option A: named operations* (`nat c Y`, `cone Γ`, `cyl Γ`), elaborated to the algorithms' output. Readable; the user must know which construction exists for which context class.
 - *Option B: invisible.* The elaborator fills a missing naturality cell or comparison whenever the user writes a hole whose type it can solve with RC. Least writing; error messages must explain a failed RC call (for example, a context with a loop).
 - *Option C: both.*
-- **Decision (evidence: `notes/surface-decisions.md`):** Option C (both). Names already exist as user abbreviations (Q1.2), and Q0.3 already chose automatic insertion for the coherence fragment. Under S62 a hole-filler is an untrusted producer whose output is re-checked. Built in `checker/` (`notes/surface-producers.md`): a hole `?` is filled by one coherence head, by a named one, or by β on paths, and every derivable cell of the checker's vignettes that can have a type fills as a hole.
+- **Decision (evidence: `notes/surface-decisions.md`):** Option C (both). Names already exist as user abbreviations (Q1.2), and the filler implements automatic insertion for the coherence fragment, one of Q0.3's two open options. Under S62 a hole-filler is an untrusted producer whose output is re-checked. Built in `checker/` (`notes/surface-producers.md`): a hole `?` is filled by one coherence, by a named one, or by β on paths, and every derivable cell of the checker's vignettes that can have a type fills as a hole.
 
 **Q5.2. How much of the generated term the user sees.** RC terms have no elementary size bound and raw canonical Gray terms are superpolynomial.
 - *Option A: show the term.* Honest, but unreadable beyond dimension 3.

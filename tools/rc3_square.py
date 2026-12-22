@@ -1,6 +1,6 @@
 """
 Machine checks for RC(3) on the lax square S
-(notes/conjectures/answered/naturality-arbitrary-depth-r2-2026-11-18.md).
+(notes/archive/conjectures/answered/naturality-arbitrary-depth-r2-2026-11-18.md).
 
 Level 1. The active-column factorisation (13): for a term T = coh_{P,A}[g] of
 S whose strict image involves F, exactly one 0-column of P has distinct

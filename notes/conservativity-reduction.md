@@ -418,12 +418,95 @@ So (MIX) reduces to (MIX-glue) at general indices and to (MIX-body). Both are op
 - Criterion A is correct, but its hypotheses hold the difficulty. Class B is correct for inhabitation and contains no former of 𝒦.
 - New in the check: pure conservativity holds for whole telescopes, not only for single types (its §3, corollary).
 
+**Opaque arguments (2026-12-22; from `kernel-soundness.md` §42.1, ledger E22) [decided on the evidence below; §42 checked in PR 1917, with corrections taken in].**
+- *The problem.* An opaque definition o (spec §1.6) has only (op) and (opq-mark). So it is the generic head of `r222-full-kernel.md` Theorem 2.1. Under full congruence, o[a, d, (f;g);k] ≈ o[a, d, f;(g;k)], and the identity inhabits B := o[a, d, (f;g);k] → o[a, d, f;(g;k)] in T_≈. The binder kernel has no inhabitant (Theorem 2.1, and kcheck at `tools/researcher-checks/opaque-congruence-2026-12-22/opq.ktt`). This hits both options of Q0.3: (S) would accept B, and (E) finds no cell to insert at B.
+- *Rule adopted, for (S) and (E) alike: (O-i).* ≈ does not relate o[σ] and o[σ′] unless σ and σ′ are identical. Conversion in the **type** B_o[σ] of o[σ] stays, because that type is a template and its ≈-changes are carried by coherences. It adds no identification (check, PR 1917 §1). It is not sound outright: Lemma 3.3 does not apply as cited, because BREP, FULL, SUB and DESC stay congruent, and an opaque application on bound variables of a body moves under β's σ. So (O-i) reduces conservativity to Q2 for the kernel with rigid heads allowed inside bodies, and r7 asks exactly that. The reason to prefer it over (O-ii) stands: it needs nothing beyond Q2 itself, while (O-ii) adds a trusted rule whose soundness is a further case of Q2.
+- *What a user sees.*
+  - **Proofs are unaffected.** An opaque lemma `assoc-lemma : P(f ; (g ; k))` is used at `P((f ; g) ; k)` without a written cell, since only its type is compared.
+  - **Constructions are affected.** Take an opaque object `Paths(x, y, f)`, defined in a block as some limit built from f. A term p : Paths[a, d, (f;g);k], used where Paths[a, d, f;(g;k)] is expected, is refused: "the arguments of the opaque `Paths` differ, (f;g);k against f;(g;k); opaque arguments are compared literally". The fixes are to use one bracketing throughout, to make `Paths` transparent, or to export with it, from inside its block, a transport `Paths-tr : (e : f ⇒ f′)^inv → Paths[x, y, f] → Paths[x, y, f′]`. The transport is the definition's own action, written by hand.
+- *The other repair, (O-ii), stays open.* It is a rule (opq-act) that exports the body's action, so that opaque arguments convert as transparent ones do. With (O-ii), the `Paths` example is accepted with no transport written. Its soundness is part of Q2: an opaque definition with (opq-act) is a head with a coherent action (property (e)). r7 asks for this. If Q2 holds, (O-ii) can be added as an extension, and no development written under (O-i) changes.
+
 **Plan.** Q2 has priority over the insertion proofs.
 1. Write (MIX-glue).
 2. Attempt (MIX-body) through follow-up §3.3.
 3. If (MIX-body) does not clearly progress, write r7: one general prompt for conservativity of T_≈ over the whole two-tier kernel, reduced to (MIX-body) and stated generally for binders with template result types.
 
+*Done (2026-12-22).* r7 (`conjectures/outbox/semistrict-surface-heads-r7.md`) is now that prompt, revised once after both tests. It states the whole kernel inline, with opaque arguments rigid. Following `kernel-soundness.md` §42.3 (Proposition M), (MIX-body) reduces to (FU) for each former, plus one compatibility: the check (PR 1917 §2) found that p and q need lifts with the same ends, which is (B′) above. So the remaining steps r7 names are (FU) where unknown (BREP at changes of Δ, companions, nested μ, FULL and SUB at changes of parameters, planar substitution), (B′), and (G) over looped indices.
+
 (I2) and repairs (c)/(d) continue in parallel, since they bear on (E)'s "everywhere".
+
+**(FU) for FULL and SUB at changes of their parameters (2026-12-22) [argued, unchecked; asked of r7 Q2 (iii)].** This follows the check of `kernel-soundness.md` §42 (PR 1917 §3), which found FULL's (FU) correct only at fixed L and c, and SUB's only at levels 0–1.
+
+*Step 1: the premise transfers along `inv` cells.* Let e : h ⇒ h′ be an `inv` cell between maps W → L, and suppose c(w ; h) ms over Γ, w : ⊤ → W.
+- w ▹ e : w ; h ⇒ w ; h′ is `inv` by (INV-fac). It is a cylinder on the one variable x of c's context Γ, x : ⊤ → L, with the identity on Γ.
+- c is built from formers. By its action along that cylinder (item 6 of r7's §4, argued at supplied changes, and this change is supplied), there is an `inv` cylinder c̃[w ▹ e] : c(w ; h) ⇝ c(w ; h′).
+- Every m ∈ ms moves along it. For `inv` and `ps`, by conjugation evidence. For a property scheme, by (S-conj). For an object mark, the datum is carried by the action on the object c(−) and the cylinder's `inv` comparison. For a gap mark, by its conj form.
+- So c(w ; h′) ms holds by evidence. This is the "premise invariance along `inv` paths" that the check asked for, in place of invariance under ≈. *It needs c's action.* If c applies an opaque definition to x, there is none. Then the premise transfers only along changes that are constant on o's arguments, as in r7 §4 item 8. The question is then whether FULL at such a c is still conservative, which is O3 of `kernel-soundness.md` §42 (owned there).
+
+*Step 2: Full at a change of L and c.* Let a : L ≃ L′ be an equivalence (`inv` maps both ways with `inv` comparisons), and c ⇝ c′ a body cylinder over the change of x along a, that is, an `inv` cylinder between c(x) and c′(x ; a) over Γ, x : ⊤ → L.
+- *Forward map.* F := ⟨ι ; a⟩ : Full(L; c) → Full(L′; c′). Its premise is c′(w ; ι ; a) ms. It comes from c(w ; ι) ms (FULL-mark) moved along the body cylinder at x := w ; ι, by Step 1's mark transport.
+- *Backward map.* G := ⟨ι′ ; a⁻⟩, in the same way with the inverse cylinder.
+- *Composites.* ι ∘ (G ∘ F) ≅ ι ; a ; a⁻ ≅ ι, by the two ε cells and a's comparison. The composite is `inv`, so (FULL-lift) at k = 1 lifts it to G ∘ F ⇒ 1, and (LIFT-inv) makes the lift `inv`. The same holds for F ∘ G.
+- *Coherence (C3)–(C5).* Each cell is a lift through ι of a cell that the action of the change on L provides. Two lifts with the same projection are joined by (FULL-lift) one level up, with its `inv` comparison. So the relative filling argument of the r6 analysis §7.1 applies to the pair (lift, comparison), and all higher cells follow.
+- *(FU).* An output over the change consists of F, the triangle ι′ ∘ F ≅ ι ; a, and their higher data. Any two are joined by lifting the composite of their triangles. That is (FULL-lift) at k = 1, and at k + 1 for their joins. This gives (FU) at changes of L and c, given Step 1.
+
+*SUB, levels ≥ 2.* By Proposition H (`groupoid-core.md` §2.2, checked with fixes), every higher lift of SUB whose premise is β `inv` reduces to (SUB-cons). An output comparison over an `inv` change is always `inv`, so injectivity at levels ≥ 2 is (SUB-cons) at the comparison cell, with its `inv` mark, and one level up. Changes of L and π: π is a finite profile, compared literally, since ≈ does not act on it. L changes as for FULL. The premises "h ∘ α ms_j" transfer along a ⊗ the generic cells by conjugation. For ms_j = inv this is evidence. *For a profile entry other than `inv` this needs the mark to be replete under conjugation, which the check flagged.* Every SUB profile in the kernel has entries in {∅, inv} (spec §6.9), so the condition holds.
+
+*What is left of (FU) for these two formers:* only Step 1's dependence on c's action, which reduces to the action of the formers inside c (item 6), and the opaque case O3.
+
+*Checked 2026-12-22 (`reviews/fu-full-sub-parameters-check-2026-12-22.md`, PR 1977, by hand): correct with fixes, conclusion stands.*
+- **SUB at levels ≥ 2 is repaired.** Proposition H also needs SUB-uni at W ⊗ Dᵏ, and no mark rule derives those premises. Proposition U of the check replaces it: apply (SUB-cons) to the two projections of the pseudo pullback Sub ×_L Sub, then take Gray cells. That gives uniqueness of lifts at every level, without Lemma L.
+- FULL needs only (C1) of c's action, since FULL-lift has no premise.
+- The premises of F and G use Step 1 once more, for an associator inside c′. This also fails for an opaque c′.
+- The lifts called k = 1 above are k = 0 in the spec's indexing.
+- (FU) covers ⟨h⟩, ε, ᾱ, E and the projections from FULL-mark as well. The check writes these out.
+- Conjugation for a gap mark works only at fixed inputs and output.
+- *Left:* planar substitution inside c, gap marks along a moving profile, and O3. r7 Q2 (iii) and §4 item 7 were updated to match.
+
+> **Checked 2026-12-22 (`reviews/looped-index-gluing-check-2026-12-22.md`).** The pasting-level choices and their gluing hold, with the choices indexed by elementary steps. The "second route" narrowing below is not exhaustive. Both test cases are computed and harmless. The review's §4 argues that (G) holds for Cone and Tr₁ over every finite unmarked index, whatever the Π's (needs a second reading). Left: Tr_n for n ≥ 2, Desc^μ, marked indices.
+
+**(G) over looped indices: a reduction (2026-12-22) [argued; checked, see the box].** (G) asks whether the generator-by-generator comparison of two ≈-related presentations of an index is well defined up to contractible choice, when the index Γ has loops or identity-boundary cells.
+
+*Make every choice at the pasting level.* The chosen terms of Cone, Tr_n and Desc^μ are indexed by accepted pairs (Q, B), Q a pasting context, and enter the shape over Γ only by the substitution Cone(γ). So the comparisons can be chosen in the same way, once per pair of ≈-related heads (Q, B) ≈ (Q, B′), as a decorated path between Π(Q, B) and Π(Q, B′) in V_∞(Cone(Q; c)). Order the choices by the dimension of c₀, and choose each relative to the already chosen paths on P(∂c₀).
+- *The choice is contractible.* Cone(Q; c) is homwise strong Steiner, with an acyclic endpoint graph and face tables equal to atom tables (Theorem HSS, §4). So H → U𝔉 is a weak equivalence there, and so is H → UV_∞ (follow-up §1, conditional on the D₀ input). Hence V_∞ → 𝔉 is a weak equivalence on Cone(Q; c), and 𝔉 has discrete cores. The two Π's have the same 𝔉-image, so the space of paths between them, relative to the chosen face paths, is contractible (follow-up §3.1, relative version (4)).
+- *Gluing is then automatic.* Substitution carries decorations on the nose (follow-up §3.1). A generator of the shape over Γ is either a variable p_v, whose change is the transport of a free generator with one free end (contractible), or a substitution instance of a pasting-level choice. Two generators that share a face get, on that face, the substitution image of one pasting-level choice. The closure of a compound face in Γ is never used. This removes the gap of the 2026-12-22 correction above, which compared at the closure.
+
+*What this proves, and what it does not.* Let p be the change produced by the shape's action and q a word conversion between the same two values.
+- **Upstairs case.** Suppose the ≈-steps that relate the two values are substitution instances of ≈-steps between terms over Cone(Q; c). Then p and q form a loop already over Cone(Q; c). Its image in 𝔉 is constant, 𝔉 has discrete cores there, and V_∞ → 𝔉 is an equivalence, so the loop is null upstairs. The null-homotopy is carried by substitution. **So (G) holds in this case, for every index Γ, looped or not.**
+- **Downstairs case (open). The first version of this paragraph claimed that it never arises. That claim is withdrawn, for the reason below.**
+  - Every elementary ≈-step is a substitution instance of the same step over a pasting context R, its word's pasting scheme. A (U) step on f ; 1_y over a loop f : x → x, for instance, is the instance at y ↦ x of the step over (x, y, f : x → y).
+  - The shape's action along that step compares P(w) with P(w′) over Cone(R; c), and pushes the comparison down by Cone(ρ). Upstairs, P(w) and P(w′) have the same 𝔉-image, but they can be **V_∞-distinct**, because they are built from different chosen Π's. So the upstairs comparison is a path between two different points, not a loop, and contractibility upstairs says nothing about the loop it forms downstairs with a word conversion.
+  - That loop exists only if P(w)[Cone ρ] ≈ P(w′)[Cone ρ] downstairs, that is, if the substitution makes two V_∞-distinct cone terms V_∞-equal. This does happen in V_∞ for words. A ; B and B ; A of the braid example are V_∞-distinct over the pasting context where α, β are separate cells with distinct boundaries, and V_∞-equal over (X, C, f, α : 1_f → 1_f), since there A ≈ α ≈ B by (U). The interchange path between them pushes down to ℓ, which is not null.
+  - So the question is whether cone values P(w), P(w′) can be identified downstairs in the same way, with the upstairs comparison pushing down to an ℓ-like loop. If yes, (G) fails for some admissible choice of the Π's unless the choices are constrained. If no, (G) holds.
+- *Input for the upstairs half.* Cone(Q; c), Tr_n(Q; c) and Q ⊗ D¹ must satisfy Theorem HSS for **every pasting** Q, not only for one disk. `unified-engine.md` §5.3 ('Consequences', after Theorem HSS) gives that for pasting bases, at argument level.
+
+*Checked 2026-12-22 (`reviews/looped-index-gluing-check-2026-12-22.md`), with these corrections taken in.*
+- **Choices are indexed by elementary steps,** not only by pairs of heads. An A, U or D₀ step w → w′ over its pasting scheme R needs its own choice between P(w) and P(w′) over Cone(R; c), contractible by the same proof. Two chains of steps from u to u′ are compared at the index by the decorated join of follow-up §5.1, which P carries to the shapes, since P is defined on all raw terms.
+- **The "narrowing to a second route" is withdrawn.** Composite values (γ(q) = a ; b, rebracketed with its surroundings), zigzags through terms that are not cone values, and D₀ on P(γ(q)) are further routes, so the downstairs class is larger than the two routes first listed.
+- **Test cases.** Test 1 (P(A ; B) against P(B ; A) over α : 1_f → 1_f) cannot be decided in the S² model, where the cone kills α. The directed computation shows that the space of values is a line on which ℓ acts by one step. So the interchange route and the unit route differ by ℓ only because the two *index* changes differ by ℓ, and over one index change there is one comparison (`tools/cone_scalar_births.py`). Test 2 (Π(D¹ ∨ D¹, comp) at g := 1_y against p_f) is a real downstairs equality, but its pasting scheme is D¹, so it is the upstairs case and its loop is null (`checker/vignettes/35-cone-value-at-identity.ktt`, 25 items).
+- **New: Proposition G1 (check §4) [argued; second reading with "Extend classifiers and fibration colimits"].** Over a finite unmarked pure Γ, invertible loops at a cone value P(u), with its type fixed, form a contractible space. The proof cones Cone(Γ; c) once more and contracts back by a substitution m. So the shape's comparison along a ≈-produced index change and any word conversion with the same values are joined. **(G) then holds for Cone and Tr₁ over every finite unmarked index, for every admissible choice of the Π's,** with no list of routes. Tr₁ uses a support lemma: an invertible cell in a free raw algebra without marks uses the same variables as its source.
+- **Open in (G):** the second reading of G1; Tr_n for n ≥ 2; Desc^μ, whose shape has no apex, so the contraction does not apply; indices with marked generators.
+
+**(G) for Tr_n, n ≥ 2 (2026-12-22) [argued, unchecked; extends G1 of the check].** It uses the same plan as the check's Tr₁ case: contract onto the minus cone, use G1 where the contraction cell is invertible, and use the support lemma elsewhere.
+
+*The strict cone of Dⁿ from its first pole.* Write the cells of Dⁿ as k⁻, k⁺ for k < n and the top n. The lax cone with vertex 0⁻ (orientation p_t : p_{τt} → p_{σt} ∗ … ∗ t) has the components
+- p_{0⁻} = 1;
+- p_{k⁻} = 1 for 0 < k < n, since its type is k⁻ → k⁻;
+- p_{k⁺} = (k+1)⁻ : k⁻ → k⁺ for k < n − 1, and p_{(n−1)⁺} = n;
+- p_n = 1, since its type is n → n.
+
+The types check by induction on k. p_{k⁺} goes from p_{(k−1)⁺} = k⁻ to p_{(k−1)⁻} ∗ k⁺ = k⁺. So Dⁿ contracts onto 0⁻ by a strict lax cone whose components are identities or generators.
+
+*The contraction m for Tr_n(Γ; c).* Cone Tr_n(Γ; c) once more, with apex c′. Send c′ ↦ c, p′_c ↦ 1_c, and p′ at the variable over (l, t) to the variable over (p_l, t) when p_l is a generator, or to a cell with identity image when p_l = 1. The cell is chosen over pasting contexts and transported at composite boundaries, as in G1, step 1. Then the contraction cell K at the value over (l, u) is invertible whenever p_l = 1, that is, at the minus cells k⁻ and at the top n. **G1's cancellation applies there.**
+
+*The other cells, k⁺.* The value over (k⁺, u) uses only the variables over cells in the closure of k⁺, a copy of Dᵏ with k⁺ as its top. The type of the variable over (l, t) depends only on l's closure, so that subcontext is Tr_k(Γ; c) up to renaming. By the support lemma (check §4, Tr₁), an invertible loop at that value lies in this subcontext. There k⁺ is the top, where the contraction cell is invertible. **So G1 applies, by induction on n.**
+
+*What must be verified.*
+- (a) In Gray, not only strictly, m is type-correct at every generator: the cells p′_{(l,t)} ↦ (variable over (p_l, t)) need the Gray orientation of Dⁿ ⊗ (c ⋆ Θ) to agree with the lax cone's. For n = 1 the check verified it (it is Tr₁'s m_f).
+- (b) The subcontext over the closure of k⁺ is Tr_k literally, not only up to equivalence.
+- (c) Marked indices are still excluded, as in G1.
+
+If (a)–(c) hold, **(G) holds for Tr_n at every n**, over every finite unmarked index. That leaves Desc^μ and marked indices.
 
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
 

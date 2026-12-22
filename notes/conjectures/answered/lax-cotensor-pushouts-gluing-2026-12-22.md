@@ -1,6 +1,6 @@
 # Gluing with the factor rule alone
 
-**Convention.** As in `lax-cotensor-pushouts-followup.md`, we use ordinary CaTT in each fixed hom and directed Gray composition across objects. The distinction affects which pastes have structural comparisons.
+**Convention.** As in `lax-cotensor-pushouts-followup-2026-12-22.md`, we use ordinary CaTT in each fixed hom and directed Gray composition across objects. The distinction affects which pastes have structural comparisons.
 
 **Claim.** For Q1 with a subcomputad inclusion it suffices to add the positive-factor marking clause to T. In particular this answers Q2 under that clause, for every $j$, without using the probe comparison. There is no inverse introduction hypothesis. This is a conditional positive result for the question about the bare rules.
 

@@ -2,6 +2,8 @@
 
 *Thread "Review the conservativity reduction proof" (NATF), 2026-12-22, ledger S65. Subject: `archive/reviews/whisker-distribution-check-2026-12-22.md` §§3–4 ("the check"), and the construction it reviews, `reviews/whisker-distribution-wide-2026-12-22.md` ("WD"). The check was written by thread "Verify the repaired inner interchange proof". This is an independent second reading, requested because the check is the least-checked input of the weak equivalence HD → UV_∞D in the heads r6 follow-up (PR 1876 §2). Brute force: `tools/researcher-checks/whisker-distribution-second-reading-2026-12-22/`. Everything else is on paper.*
 
+> **Repair written 2026-12-22:** `../whisker-distribution-resolution.md` (nerve of a category of trees, with a contractibility proof). It is not the polytope route of §3. It passed the recheck (`whisker-distribution-resolution-recheck-2026-12-22.md`).
+
 ## 1. Verdict
 
 The statement checked in the check's §3 is right: the reductions R1–R6 terminate, the overlaps close, and each operation of P ⋊ Act has one normal form. I re-ran the check's own test (`whisker-distribution-2026-12-22/confluence.py`) and got its result: 6419 well-typed terms up to size 7, one normal form each, and two normal forms for h p 1_a without R6. The word-level brute force (§4 below) also finds no exchange: A, U and D₀ never permute occurrences, and the controls show that the search would see it if they did.

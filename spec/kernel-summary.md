@@ -107,7 +107,7 @@ mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 ```
 `!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above. `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv`, `dλ` and `dρ` are (DES-inv) and (DES) at evidence: if t is `inv` by e, then its inverses and the cells λ and ρ, as e supplies them, are `inv` too. `conj` transports a mark along an invertible cell. The same form exists for every declared scheme: (S-conj), below. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
 
-**Schemes.** Inv and Ps are the two built-in instances of a general form: a finite marked extension of a context with a generic cell, read coinductively. A user may declare others. They have the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′) and (S-conj), and a closure or entailment rule only with a checked certificate. (S-conj) says that if t has a scheme P by evidence, and c : t ⇝ t′ is a cylinder, i.e. a cell of the lax cotensor [⟦Dⁿ⟧, C], all of whose cells (the sides and the top cell) are `inv` by evidence, then t′ has P.
+**Schemes.** Inv and Ps are the two built-in instances of a general form: a finite marked extension of a context with a generic cell, read coinductively. A user may declare others. They have the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′) and (S-conj), and a closure or entailment rule only with a checked certificate. The projection π(t; e) of (S-proj) takes the evidence e: if e is built by (S-intro), (S-coh′) or a certificate, it is the cell that e supplies, if e is a conjugation, it is the transport along the cylinder, and it is an operation symbol only at neutral evidence such as a marked variable. A *property scheme* is one whose evidence is unique up to contractible choice, as for Inv. (S-conj) says that if t has a scheme P by evidence, and c : t ⇝ t′ is a cylinder, i.e. a cell of the lax cotensor [⟦Dⁿ⟧, C], all of whose cells (the sides and the top cell) are `inv` by evidence, then t′ has P.
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
@@ -188,7 +188,7 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 
 ### FULL: the full sub-object on points with given marks
 
-Γ ⊢ L : ⋆, c(x) is a term over Γ, x : ⊤ → L, and ms is a list of marks.
+Γ ⊢ L : ⋆, c(x) is a term over Γ, x : ⊤ → L, and ms is a list of marks, each a cell mark, an object mark or a property scheme (§4).
 ```
 (FULL-form)   Full(L; x. c ms) : ⋆,   ι : Full(L; x. c ms) → L
 (FULL-mark)   p : ⊤ → L a composite ending in ι            ⟹  c(p) ms
@@ -254,9 +254,15 @@ A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read a
 
 **Planar substitution.** f ∘ ⟪L, g, R⟫ is a term former, and its laws are cells:
 ```
-(SLOT-coh)   coh over a planar pasting context, with the side condition of §2 decided in the free planar multicategory on the context
+(SLOT-coh)   coh over a planar pasting context, at a cell type s ⇒ t of dimension ≥ 2, with the side condition of §2 decided in the free planar multicategory on the context
 ```
-A planar pasting context has objects, single-output multimaps, and cells of one of three kinds: `inv` cells in any slot; directed cells in last slots of the last tree, in a linear context; or `inv` 2-cells between composites that form an oriented rewriting system without critical pairs. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
+A planar pasting context has objects, single-output multimaps, and cells of one of two kinds: `inv` cells in any slot; directed cells in last slots of the last tree, in a linear context. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
+```
+(SLOT-coh⊗)   coh over Π ⊗ J at a cell type s ⇒ t of dimension ≥ 2, for Π a planar pasting context and J a shape with a derivation in 𝒮, which the rule checks
+```
+𝒮 is generated from pt and [1] by gluing along one object, filling a path with a new arrow and an `inv` 2-cell, and Leibniz (Gray) products, which have a generator for every pair of generators. Every J in 𝒮 realizes to a poset. Π ⊗ J is built entry by entry. Its generators (c, j) are `inv` once j is not an object and c is not one, directed when c is directed and j is an object, and the legs are unmarked. The side condition: J's derivation in 𝒮 is checked; Π alone passes a base test (bare, directed spine, `inv` cells, or `inv` node cells with directed spine cells); the type's heads are allowed, (SLOT-coh⊗) heads over sub-tensors included; the two top faces of the type's projection to Π have equal images in Π's strict device; and Π is the least subcontext containing the variables of that projection.
+
+*Optional extension, not in the kernel:* a third kind of cell, `inv` 2-cells between composites that form an oriented rewriting system without critical pairs (the rewriting form), also accepted as a base test of (SLOT-coh⊗). It is sound at argument level by Claim D, the planar-operad Squier theorem, which is proved and checked (spec §8.1; `notes/slot-coherence.md` §§2.6, 2.8).
 
 **Marks on canonical comparisons.**
 ```

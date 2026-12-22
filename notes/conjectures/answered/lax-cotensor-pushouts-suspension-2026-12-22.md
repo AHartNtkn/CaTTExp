@@ -1,8 +1,8 @@
 # The suspension square reduced to naturality in dimensions one and two
 
-**Convention.** As in `lax-cotensor-pushouts-followup.md`, we use ordinary CaTT in each fixed hom and directed Gray composition across objects. The distinction affects which pastes have structural comparisons.
+**Convention.** As in `lax-cotensor-pushouts-followup-2026-12-22.md`, we use ordinary CaTT in each fixed hom and directed Gray composition across objects. The distinction affects which pastes have structural comparisons.
 
-This note uses the groupoid $G_W$ of **marked** paths modulo marked 2-cells from `lax-cotensor-pushouts-change.md`. In particular, an isomorphism of two maps in this groupoid is an actual term with the judgment required by the question.
+This note uses the groupoid $G_W$ of **marked** paths modulo marked 2-cells from `lax-cotensor-pushouts-change-2026-12-22.md`. In particular, an isomorphism of two maps in this groupoid is an actual term with the judgment required by the question.
 
 ## Result and conventions
 
@@ -10,7 +10,7 @@ Write $K=D^j$, $T=I\otimes K$, $B=C_KY$, $S=C_{j+1}Y$, $Q=C_TY$, $D=C_EY$ and $V
 
 1. **Without extra marks** the comparison has a left inverse up to a marked cell, for all $j$. It therefore remains only to solve the existence half of the cone rule in §6 of the first analysis.
 2. For the **canonical** probe comparison of rule 4, the existence half at $W$ follows from two local comparisons, (1) of the companion note at $W$ and (D) in §5. The former uses **both inputs marked 1-cells**. The latter tests the action on the comparison for a constant diagram. At $W=P$ it gives the other inverse law.
-3. A restricted use of the marked-positive-factor clause suffices for these two tests, by §6. The general proof in `lax-cotensor-pushouts-gluing.md` uses the full clause and dispenses with the probe assumption.
+3. A restricted use of the marked-positive-factor clause suffices for these two tests, by §6. The general proof in `lax-cotensor-pushouts-gluing-2026-12-22.md` uses the full clause and dispenses with the probe assumption.
 
 We specify the canonical probe map below. If rule 4 is read as an abstract equivalence between two objects with no requirement on the comparison that exhibits it, the assertion used in part 2 is an additional hypothesis. No inference from an arbitrary object equivalence to invertibility of a given map is valid. All the comparisons of restrictions here use the square witness obtained by restricting the universal cone and pasting the map comparisons, without an extra automorphism.
 

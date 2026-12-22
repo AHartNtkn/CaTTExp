@@ -73,11 +73,15 @@ Substitution stability needs one fact beyond the port's: the judgment is monoton
 
 **Evidence** is designed in [rocq-evidence-substitution.md](rocq-evidence-substitution.md) (R6). Equality of terms stays syntactic. Evidence sits inside a term only where a head consumes it, as (DES) does. Elsewhere it is part of the derivation, and the checker takes it as a separate certificate. A substitution then comes with the evidence that its terms have the marks of its variables.
 
-**Marks of composites and objects (R1b).** (FULL-mark), (SUB-mark), (SUB-tail) and the relative `grpd` of (BREP-mark) are clauses on terms other than the former itself. Three things are needed, and the readings show that none can be left out:
+**Marks of composites and objects (R1b, done).** (FULL-mark), (SUB-mark) and (SUB-tail) are clauses on terms other than the former itself, and object marks are computed from the marks of subterms. The readings found that such a clause also has to work inside a premise, where a cell that ends in a parameter counts as ending in ι when the argument does, and that it needs types. The solution is one change to the judgment (`Kernel/Worlds.v`):
 
-- a field for a mark that a composite gets from its last cell ι;
-- in a premise, a composite that ends in a parameter counts as ending in ι when the argument for that parameter does. Otherwise an open derivation has no counterpart. So "ends in ι⟨I⟩" is induced on parameters like the other marks;
-- types in the mark judgment, because (SUB-tail), the domain test of (SUB-mark) and (OBJ-k) read the 0-target or the level. (FULL-mark) at an object mark also needs heads that produce its datum.
+- A mark is read in a *world*. This is the instance that the variables have at the occurrence, together with the marks of the variables in that instance. At the top the instance is the identity. In a premise the parameters have the arguments of the application as values, and the premise's own variables are fresh. So a clause that inspects a term sees ι itself where a parameter has it as argument, and nothing has to be induced on parameters separately.
+- A kernel has one optional *hook* with two functions. `cell_hook t A` gives the marks inv and ps of a cell t of type A, both at the instance. `object_hook ms t` gives the grades h for which t is grpd_h, from the marks ms of its variables. Every term gets the marks of its former joined with those of the hook. (OBJ-k) reads the object grades.
+- A hook owes two proofs: its marks survive substitution (`hook_stable`; for objects, when each marked variable goes to an object with at least its mark, so monotonicity in the marks is included), and they survive unfolding of definitions (`hook_natural`).
+
+`Kernel/HookExamples.v` proves both for a small kernel with a hook on last cells, a compositional hook on objects and a former with a premise, and shows a premise accepted at ι and rejected at a plain variable. The relative `grpd` of (BREP-mark) needs no hook: it is used only through evidence (R6).
+
+**A limit of hooks.** A hook sees a definition as a name, so before unfolding it may find less than after it. It must not find more. A clause that looks for a subterm p of u breaks this if p is an argument of a definition whose body does not use that argument, because p disappears when the definition is unfolded. (FULL-mark) searches in this way, so its search must not go into the arguments of definitions.
 
 **Declared marks in (PAR).** Its condition "not marked inv or grpd_k" reads the marks that the context declares, never derived ones, because derived marks can grow under substitution.
 
@@ -109,6 +113,14 @@ Because indices are closed, none of these has to commute with substitution, whic
 5. The shared-term checker on the new syntax, and the cross-check with the native checker.
 
 **Chapter 8.** Multimaps are ordinary terms, maps ⟪L⟫ → Z, where ⟪S₁ … S_k⟫ is a head on objects and a singleton list is never formed. So neither a second judgment nor a new type former is needed. Planar substitution and (SLOT-coh) are heads. The gap marks mix(P|Q) are a new kind of mark that carries positions. How the right residual is encoded waits for "Settle chapter 8's multimap judgment", which is choosing between two forms.
+
+**Bracketed lists (R8, decided 2026-12-22 by "Settle chapter 8's multimap judgment", after `reviews/rocq-multimap-heads-honesty-2026-12-22.md` point 1).** ⟪P, Q⟫ is an object, so ⟪A, ⟪P, Q⟫⟫ can be formed. Substituting the identity of ⟪P, Q⟫ flattens it to ⟪A, P, Q⟫, and nothing yet gives the converse.
+
+*Decision:* ⟪U, V⟫ **is** the kernel's tensor. Spec §8's derived U ⊗ V := μ(X, m : (U, V ▸ X)) is ⟪U, V⟫ itself, with m its identity. It is one object, not a second notion. Its row, the converse ⟪A, P, Q⟫ → Z ⇒ ⟪A, ⟪P, Q⟫⟫ → Z, is BREP's λ at that declaration, and it arrives with part R2.
+
+*Why not forbid bracketing?* A head cannot inspect its arguments, so forbidding would need a new sort, and the design rules out new type formers. Bracketing is also sound now: the model reads ⟪L⟫ as the Gray tensor ⊗L, and then ⟪A, ⟪P, Q⟫⟫ ≃ ⟪A, P, Q⟫. Until R2, the only cost is a missing converse.
+
+*Spec reading:* §8.1's "lists are never bracketed" is about the input lists of the multimap judgment. In the encoding, ⟪A, ⟪P, Q⟫⟫ → Z is a multimap with two inputs, A and the object P ⊗ Q, so §8.1 still holds.
 
 ## 7. What the reader is asked to attack
 

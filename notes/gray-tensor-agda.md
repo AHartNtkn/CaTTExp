@@ -172,7 +172,7 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    to a composite, and non-globular shapes (S ⊗ T itself, needed because bimorphisms quantify
    over all shapes), where an atom map is not generator-to-generator and composite compatibility
    (b) is needed; the general statement is the researcher prompt
-   `conjectures/outbox/crans-presentation-gray.md`.
+   `conjectures/outbox/crans-presentation-gray.md` (answered 2026-12-22, `conjectures/answered/crans-presentation-gray-analysis-2026-12-22.md`; E16 closed, no consumer).
 
    **5d, composite compatibility: reduction (2026-12-15, in house).** For the binary composite
    c : λD¹ → P = (• →f • →g •) (top generator ↦ f + g), naturality of `cell` along c ⊗ id says
@@ -184,7 +184,7 @@ is carried by naturality, via the cited density of Θ and Steiner's full faithfu
    globular shapes factors through generator-to-generator maps (done, `GlobNat`), composition maps
    and identities (maps sending a generator to 0 are not covered by `SendsGens` either), so that
    these equations give naturality for all maps of globular shapes; (ii) the step from globular to
-   all shapes (S ⊗ T). Both are the content of the outbox prompt `crans-presentation-gray.md`
+   all shapes (S ⊗ T). Both are the content of the prompt `crans-presentation-gray.md` (answered 2026-12-22, see above)
    (Q1–Q3); (i) is the classical generation of Θ₀-style maps between pasting diagrams by faces,
    degeneracies and composition maps, which would need a factorization theorem for `ShapeMap`
    between `globS` shapes in Agda. Next in house (GTEN): 4b, then (i).

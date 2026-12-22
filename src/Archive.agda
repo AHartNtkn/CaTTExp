@@ -164,6 +164,7 @@ import CaTTExp.Strict.CMonSolver
 import CaTTExp.Strict.Generation
 import CaTTExp.Strict.BasisCheck
 import CaTTExp.Strict.R3Counterexample
+import CaTTExp.Strict.BaseFixingSmallest
 import CaTTExp.Strict.Cylinder
 import CaTTExp.Strict.GlobBasis
 import CaTTExp.Strict.NuMap
@@ -210,6 +211,8 @@ import CaTTExp.Surface.HeadCongruence
 import CaTTExp.Surface.IdWhiskerDist
 import CaTTExp.Surface.ClosedBodySquare
 import CaTTExp.Surface.DESComposition
+import CaTTExp.Surface.LemmaGLevel1
+import CaTTExp.Surface.BREPBoundContext
 import CaTTExp.Surface.StrictInterchange
 import CaTTExp.Surface.Insertion
 import CaTTExp.Surface.InsertionExamples

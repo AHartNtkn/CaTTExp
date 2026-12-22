@@ -125,30 +125,30 @@ Step 1 also closes the dimension-3 gap named in `reviews/r222-square-law-2026-12
 
 **(a) Apex naturality.** x ; T(q) ~ T(x ; q) for x : X′ → X, coherently, and likewise for cells x. Componentwise it is an equal-image coherence, since whiskering by a 1-cell is a strict functor of homs in 𝔉. It needs coherence on J_n(k) with an apex arrow attached. [sketch]
 
-### 3.6 Changes of the bound context Δ (2026-12-22) [sketch, not yet checked]
+### 3.6 Changes of the bound context Δ (2026-12-22; rewritten after the independent check) [sketch, checked by two readers]
 
-§3.5 changes the cone target along a cylinder on θ, with the bound part Δ fixed. Here a declaration of Δ changes. Δ and Δ′ have the same sorts and the same declarations in the same order. The type A_d of each declaration d may differ from A′_d by ≈, where A′_d is read over the earlier declarations of Δ′. Both are positive (positivity is a syntactic condition on variance, and ≈ does not change it). The cone target Φ is read over Γ, Δ and Φ′ over Γ, Δ′. Write ∀Δ.Φ and ∀Δ′.Φ′.
+*Check: `reviews/brep-bound-context-2026-12-22.md`. The first draft used (N_Δ), the action of terms over Δ on strong model morphisms, in its step 2. Steps 3 and 4 never used it. Step 4 also gave the wrong reason: T changes θ, but does not compare p[e⁻e] with p. The argument below is the review's. It uses only BREP's own rules and one explicit strong morphism.*
 
-**Claim.** If every head occurring in the types of Δ and in θ has an invertible cylinder action (the induction hypothesis of Conjecture 4.1″, at lower rank), then there is an `inv` comparison c : ∀Δ.Φ → ∀Δ′.Φ′.
+*Second reading (this thread, 2026-12-22, as an independent reader of the review's §§2–3).* The argument holds at sketch level. I re-derived each step of Lemma 2's chain: β at the identity model, naturality of Q in the apex, β at r with π_s[r] = π_{s∘r}, Q R[r] ~ id, and BREP-cone along m, followed by η and Λ on cells. The left-inverse trick then makes c `inv`. Two points the review leaves implicit, neither of which blocks the argument:
+- In Lemma 1, a declared **cell** of Δ needs a component of m that is a cell one level up, compatible with the components already chosen. It comes from the surjective half of Lemma G one dimension up, as for operations.
+- Q must be stable under substitution, so that the trick can be applied a second time to c_{r,Q}. It is: R[r] is stable, and the action Φ₁(m) is stable because BREP-cone is a rule in every context.
 
-*Sketch.*
-1. *Transport of declarations.* Induct along Δ. By the hypothesis, A_d ≈ A′_d gives an `inv` comparison κ_d : A_d → A′_d over Γ, X and the earlier declarations, with an inverse κ_d⁻. The comparisons for the earlier declarations are substituted into the later types. This is substitution of terms, so it needs no new structure. The result is a pair of substitutions e : (Γ, X, Δ) → (Γ, X, Δ′) and e⁻ back. Each composite is joined to the identity by `inv` cells, componentwise, and those cells are built from the unit and counit cells of the κ_d.
-2. *Models and strong morphisms.* For a model σ of Δ, put e(σ) := σ followed by κ, a model of Δ′. Over the same objects A, B, a strong morphism h : σ → τ gives e(h): it keeps h and conjugates each operation cell of h by κ[σ] and κ[τ].
-   - This needs κ to be natural along h, coherently. Call that (N_Δ): every term over Γ, X, Δ acts on strong model morphisms. κ is a term over the generic model, so (N_Δ) is the span translation of `binder-representability.md` Proposition B.4 (sketch there), applied to κ.
-   - Conjugation by `inv` cells is essentially bijective on cells by Lemma G. So e is an equivalence between the categories of models with strong morphisms, compatible with the forgetful functors.
-3. *The comparison.* Put c := Λ_{Δ′}(q), where q is a cone over θ′ with apex ∀Δ.Φ, in context Γ, X, Δ′. q is the leg π_{e⁻(X,Δ′)} at the model e⁻ of the generic Δ′-model, transported to θ′ along the cylinder θ[e⁻] ⇒ θ′ by T of §3.5. When Φ = Φ′ up to the renaming, the cylinder comes only from the units of the κ_d.
-4. *Invertibility.* By BREP-β, P_{Δ′}(c ∘ f) ~ T(P_Δ(f)[e⁻]) for every f : W → ∀Δ.Φ, using apex naturality (a) of §3.5.
-   - P_Δ and P_{Δ′} are essentially bijective on every hom, by BREP-intro, β and η.
-   - T is essentially bijective by §3.5.
-   - Substitution along e⁻ is essentially bijective on cones over Γ, X, Δ, because e e⁻ and e⁻ e are joined to the identity by `inv` cells, and cones transport along those cells by T.
-   - So c ∘ − is essentially bijective on homs, and c is `inv`, as in Proposition 3.5. Higher levels are the same with W ⊗ Dᵏ in place of W.
+§3.5 changes the cone target along a cylinder on θ, with the bound part Δ fixed. Here a declaration of Δ changes. Δ and Δ′ have the same sorts and the same declarations in the same order. The type A_d of each declaration may differ from A′_d by ≈. ∀Δ′.Φ′ is assumed well formed.
 
-**What it depends on.**
-- (N_Δ): the action of terms over Δ on strong model morphisms, for the particular terms κ_d. That is Proposition B.4's span translation, at sketch level, with its boundary corrections not written out.
-- §3.5 and apex naturality (a), as checked.
-- The marks of BREP-mark: when an operation of Δ carries a mark, κ must preserve it. This holds when the mark is invertibility, because `inv` is closed under conjugation by `inv` cells (INV-fac). For other marks (truncation of a sort), the sort is not changed by κ, so the mark is unaffected.
+**Claim.** If every head in the types of Δ and in θ has an invertible cylinder action ((C1), the induction hypothesis), then there is an `inv` comparison c : ∀Δ.Φ → ∀Δ′.Φ′.
 
-**Not covered.** Changes that add or remove declarations, or change the sorts, are not conversions and do not arise. (F1) and (F2) for changes of Δ (§4.2) are not treated here.
+1. *Transport of declarations.* Induct along Δ. Replacing an earlier declaration d₀ by e(d₀) in A′_d does not give a type ≈ A_d. Use instead the `inv` cylinder with ends d₀ and e(d₀), which exists because e(d₀) is d₀ conjugated by `inv` cells. The heads' actions on that cylinder and on the ≈-steps give κ_d : A_d → A′_d[e]. This is a substitution e of **conjugation type**: it fixes Γ and the sorts, and sends each declaration to a conjugate of the corresponding one by `inv` cells.
+2. *Sections (review Lemma 1).* Every s of conjugation type has a section s⁻ of conjugation type, with an `inv` strong model morphism m : s ∘ s⁻ ≅ id over identity carriers. s⁻ and m are built together along the declarations, by the surjective half of Lemma G and FHM 3.2.14. This avoids building e⁻ from the inverses κ_d⁻, which would need (C3) and (C4).
+3. *The comparison.* For s : Δ₂ → Δ₁ of conjugation type, and an essentially bijective R : Cone(W; θ₁[s]) → Cone(W; θ₂) that is natural in W and stable under substitution (T of §3.5 is one), put c_{s,R} := Λ_{Δ₂}(R π_s).
+4. *Invertibility (review Lemma 2).* c_{s,R} has a left inverse of the same form, c_{r,Q}, with r := s⁻ and Q := Φ₁(m) ∘ R[r]⁻¹. The proof is π ∘ c_{r,Q} ∘ c_{s,R} ~ Q(π_r ∘ c_{s,R}) ~ Q(R[r](π_{s∘r})) ~ Φ₁(m)(π_{s∘r}) ~ π. The steps use BREP-β, naturality of Q, BREP-β at r, and **BREP-cone along m**, and then BREP-η. Applying this twice makes the left inverse `inv`, so c is `inv`. Higher levels are the same, with W ⊗ Dᵏ in place of W.
+
+**What it depends on.** Lemma G, §3.5 with apex naturality, (C1) for the heads in the types of Δ and in θ, and BREP's own rules. It does not depend on (N_Δ) or on (F2).
+
+**(N_Δ), for the record (review §4).** It is proved from BREP-β and BREP-cone for cones out of an object over Γ. It is also proved for κ : S → S′ when S and S′ satisfy the target condition, via the bound context Δ, w : Y → S(X). For other sources (coproducts, X ⊗ X), it would need a span translation of every head. Nothing in S66 needs it.
+
+**Agda.** `CaTTExp.Surface.BREPBoundContext` (`--safe`, no postulates) checks Lemma 2's chain from BREP's rules taken as an interface, 1-truncated: c′ ∘ c ~ 1. It also checks the conclusion, that two left inverses in a row give an inverse. Lemma 1, the essential bijectivity of R, and the fact that c′ is again of the form c_{s,R} are hypotheses. Independent honesty review passed (PR 1284).
+
+**Open.** (F1) and (F2) for changes of Δ (this thread).
 
 ## 4. The open statement
 
@@ -198,7 +198,7 @@ The higher forms compare comparisons. Examples: the two bracketings of T_E T_D T
 
 **What it depends on.** Lemma G, FHM 3.2.14, Theorem HSS on stacks, and review §3. **Not checked:** step 1's claim that the only whiskers around M′_h are components of N, at every depth of the tower. This is the analogue of the whisker statement proved in `reviews/brep-modification-2026-12-22.md` §2, and it is the step most in need of a check. If it holds, BREP has a coherent action on cylinders for every finite globular diagram, and so does DES (§4.2, Proposition 4.2), which is the hypothesis of Conjecture 4.1″ for these two formers.
 
-**Conjecture 4.1″ (coherent actions).** As 4.1′, with every action a coherent functor on cylinders, body changes included. That means (F1), (F2) and their higher forms, together with (C2′) for degenerate cylinders. Round 2's §7 shows this is not necessary for conservativity. Whether it is sufficient is the prompt `conjectures/outbox/semistrict-surface-heads-r3.md`, whose condition (C4) is (F2). Proposition 4.2 says DES has such an action. BREP has (F1), (F2) and apex naturality at sketch level for every finite globular diagram. Its higher forms are open.
+**Conjecture 4.1″ (coherent actions).** As 4.1′, with every action a coherent functor on cylinders, body changes included. That means (F1), (F2) and their higher forms, together with (C2′) for degenerate cylinders. Round 2's §7 shows this is not necessary for conservativity. The [round 3 prompt](conjectures/outbox/semistrict-surface-heads-r3.md) includes strict substitution for all witnesses and (C4) is (F2). The [answer](conjectures/outbox/semistrict-surface-heads-r3-analysis.md) (pending independent review) refutes sufficiency for binders with computed result types. A path in the bound scope permutes two parameters. Every raw loop fixes them, while a loop typed by conversion exchanges them. This works even with contractible action choices. Sufficiency for result types built solely by instantiating a fixed expression in the body, and for the particular kernel, remains open. Proposition 4.2 says DES has such an action. BREP has (F1), (F2) and apex naturality at sketch level for every finite globular diagram. Its higher forms are open.
 
 **Agda (standard 9).** `CaTTExp.Surface.ClosedBodySquare` (`--safe`, no postulates, Agda 2.6.3) encodes the round-2 counterexample:
 - the weights;
@@ -207,10 +207,10 @@ The higher forms compare comparisons. Examples: the two bracketings of T_E T_D T
 - the weights of U and W, which differ;
 - the surface chain.
 
-Paper steps: that this syntax contains every closed 2-term of the answer's T, and equal weight for the generators that `eqw` admits (for the marked heads (4), the induction over their arguments). Independent honesty review passed 2026-12-22 (PR 1247). `CaTTExp.Surface.DESComposition` (`--safe`, no postulates) checks the first level of Proposition 4.2: (F1) c₁ ; c₂ ~ c₁₂ from the three defining equations (1) and the interchanger of c₂ with e₁, and (F2) in both directions. The 2-cells are a groupoid up to ~, whiskering is functorial and interchange holds up to ~, and Lemma G's injective halves are parameters. Only (tˡ, λ) is treated (not the mirror (tʳ, ρ)), and the comparisons are assumed to exist (existence is the surjective half of Lemma G). Higher levels and changes that move u and v are not encoded. Independent honesty review passed 2026-12-22 (PR 1260).
+Paper steps: that this syntax contains every closed 2-term of the answer's T, and equal weight for the generators that `eqw` admits (for the marked heads (4), the induction over their arguments). Independent honesty review passed 2026-12-22 (PR 1247). `CaTTExp.Surface.LemmaGLevel1` (`--safe`, no postulates) checks Lemma G at the first level, for arbitrary 2-cells. The setting is a category of 2-cells up to ~ in which only α, ρ, η and λ need to be invertible, and interchange is assumed only with an invertible factor. For t with tˡ, η : 1 ⇒ t ; tˡ and λ : tˡ ; t ⇒ 1, right whiskering − ▷ t is then injective and surjective on 2-cells up to ~. No triangle identity is used. The levels above the first and the mirror case are not encoded. The general form was written by the reviewer of the first version, and it passed an independent honesty review (PR 1284). `CaTTExp.Surface.DESComposition` (`--safe`, no postulates) checks the first level of Proposition 4.2: (F1) c₁ ; c₂ ~ c₁₂ from the three defining equations (1) and the interchanger of c₂ with e₁, and (F2) in both directions. The 2-cells are a groupoid up to ~, whiskering is functorial and interchange holds up to ~, and Lemma G's injective halves are parameters. Only (tˡ, λ) is treated (not the mirror (tʳ, ρ)), and the comparisons are assumed to exist (existence is the surjective half of Lemma G). Higher levels and changes that move u and v are not encoded. Independent honesty review passed 2026-12-22 (PR 1260).
 
 **In-house next steps (this thread):**
-- (a) the higher cylinder levels: DES done at sketch level by fibre uniqueness (§3.4, checked); BREP's (Nᴸ_inv) at sketch level for every globular diagram with variable faces (§3.5, checked); open: the higher forms of BREP's (F1) and (F2) (§4.2); changes of the bound context Δ sketched (§3.6, not checked; depends on (N_Δ)); Agda for Lemma G levels 1–2 and for DES's (F1);
+- (a) the higher cylinder levels: DES done at sketch level by fibre uniqueness (§3.4, checked); BREP's (Nᴸ_inv) at sketch level for every globular diagram with variable faces (§3.5, checked); open: the higher forms of BREP's (F1) and (F2) (§4.2); changes of the bound context Δ at sketch level (§3.6, checked by two readers); Agda for Lemma G levels 1–2 and for DES's (F1);
 - (b) ~~check that the chapter 5 cone contexts are strong-Steiner~~ done for strongly loop-free diagrams (§3.2); open for other diagrams;
 - (c) try the WST-style translation of §2.3, with heterogeneous cylinder witnesses in place of ≈, using R222 only at pasting-context level.
 

@@ -100,7 +100,10 @@ mutual
 level : Nat
 level = 16
 
-module Tower (mark : L.Ctx → BM.Mark → L.Tm → Bool) where
+-- The checker's coherence side condition and mark function are
+-- parameters, as in `CheckErased` (`Tower` below takes the default
+-- coherence side condition, `cattSide`).
+module TowerWith (cside : L.Ctx → L.Ty → L.Tm → L.Tm → Bool) (mark : L.Ctx → BM.Mark → L.Tm → Bool) where
 
   -- The generic argument telescope A (opened: its entry j becomes the
   -- variable j) is a well-formed context, and the generic output R
@@ -111,8 +114,7 @@ module Tower (mark : L.Ctx → BM.Mark → L.Tm → Bool) where
     is-just (CE.checkCtx f Γ >>= λ { (CE.[_] w) → CE.checkTy f Γ w R′ >>= λ _ → just tt })
     where
     𝕋 = sigWith side
-    module CT = CaTTExp.Binder.Typing 𝕋
-    module CE = CaTTExp.Binder.CheckErased 𝕋 CT.cattSide mark
+    module CE = CaTTExp.Binder.CheckErased 𝕋 cside mark
     Γ = L.openTel 0 A
     R′ = L.opTy 0 (L.fresh 0 (L.len A)) R
     f = suc (szTel A + szTy R)
@@ -121,9 +123,12 @@ module Tower (mark : L.Ctx → BM.Mark → L.Tm → Bool) where
     -- level n's side condition
     -- Without declarations (m = 0) the analysis's §2 proves that
     -- `LiftP`'s endpoint tests and index typing suffice (paper), so the
-    -- guard is run only on formers with declarations.
+    -- guard is run only on formers with declarations. With declarations
+    -- the endpoint tests against the default heads do not apply; 𝕊's
+    -- test is read on the erasure (`bsideᴱ`, "check erasure before
+    -- instantiating", analysis §2 item 3) and the guard decides the rest.
     sideAt : Nat → BL → Nat → L.Ctx → Bool
-    sideAt n x@(b , p , m) y Δᶜ = LP.bsideᶜ x y Δᶜ ∧ (if m ==ℕ 0 then true else guardAt n x y Δᶜ)
+    sideAt n x@(b , p , m) y Δᶜ = if m ==ℕ 0 then LP.bsideᶜ x y Δᶜ else (LP.bsideᴱ x y Δᶜ ∧ guardAt n x y Δᶜ)
 
     -- the generic interface type-checks with level n - 1's checker
     guardAt : Nat → BL → Nat → L.Ctx → Bool
@@ -143,7 +148,12 @@ module Tower (mark : L.Ctx → BM.Mark → L.Tm → Bool) where
   open import CaTTExp.Binder.Laws liftSigD using (BinderLaws)
 
   closed-headD : ∀ x → HeadAt x
-  closed-headD x y Δᶜ h = LP.closed-head x y Δᶜ (∧-fst h)
+  closed-headD (b , p , zero)  y Δᶜ h = LP.closed-head (b , p , zero) y Δᶜ h
+  closed-headD (b , p , suc m) y Δᶜ h = LP.closed-headᴱ b p (suc m) y Δᶜ (∧-fst h)
 
   liftSigD-laws : BinderLaws
   liftSigD-laws = head-laws closed-headD
+
+module Tower (mark : L.Ctx → BM.Mark → L.Tm → Bool) =
+  TowerWith (CaTTExp.Binder.Typing.cattSide LP.liftSigP) mark
+

@@ -500,6 +500,11 @@ mutual
   erSub tb S.⟨⟩       = S.⟨⟩
   erSub tb (σ S.,ₛ t) = erSub tb σ S.,ₛ erTm tb t
 
+-- All but the first q entries of a closed substitution.
+dropLₛ : Nat → L.Sub → L.Sub
+dropLₛ q L.⟨⟩ = L.⟨⟩
+dropLₛ q (σ L.,ₛ t) = if L.lenₛ σ <ℕ q then L.⟨⟩ else (dropLₛ q σ L.,ₛ t)
+
 ------------------------------------------------------------------------
 -- lift, as in `Lift`, with codes decoded (`tb`) and declared heads
 -- compared by erasure.
@@ -519,9 +524,30 @@ mutual
           else (nthN (e ∸ suc d) os >>= λ b → just (L.bvar d (b + k) , tg)))
   liftTm tb p Oᶜ os d tg (S.coh Γ A σ)     = dec (isCode Γ A >>= λ i → nthT i tb)
     where
-    -- a code: its opaque head, applied to its lifted arguments
+    -- a code: its opaque head, applied to its lifted arguments. A copy
+    -- is a binder occurrence of the output like any other, so at depth
+    -- 0 it consumes the next target: a placeholder leaves it alone, a
+    -- declared head replaces its head and parameters if the erasures
+    -- agree (as for an occurrence that is closed again).
     dec : Maybe (BL × Nat × L.Ctx) → Maybe (L.Tm × TG)
-    dec (just (f , y , Δ)) = liftSub tb p Oᶜ os d tg σ >>= λ { (σ′ , tg′) → just (L.bnd f y Δ σ′ , tg′) }
+    dec (just (f , y , Δ)) = useC (if d ==ℕ 0 then tg else [])
+      where
+      -- the inherited parameter arguments (the first q) are part of the
+      -- head and are not traversed for targets
+      q₀ : Nat
+      q₀ = fst (snd f)
+      plain : TG → Maybe (L.Tm × TG)
+      plain tg′ = liftSubFrom tb p Oᶜ os d tg′ q₀ σ >>= λ { (σ′ , tg″) → just (L.bnd f y Δ σ′ , tg″) }
+      useC : TG → Maybe (L.Tm × TG)
+      useC []              = plain tg
+      useC (nothing ∷ tg′) = plain tg′
+      useC (just t ∷ tg′)  = decl f
+        where
+        decl : BL → Maybe (L.Tm × TG)
+        decl (b , q , _) =
+          liftSubFrom tb p Oᶜ os d tg′ q σ >>= λ { (σ′ , tg″) →
+          if erTm tb (S.coh Γ A σ) S.==Tm reopenTm p (retarget t b y (dropLₛ q σ′))
+          then just (retarget t b y (dropLₛ q σ′) , tg″) else nothing }
     dec nothing =
       embTel Γ >>= λ Γ′ → embTy A >>= λ A′ → liftSub tb p Oᶜ os d tg σ >>= λ { (σ′ , tg′) → just (L.coh Γ′ A′ σ′ , tg′) }
   liftTm tb p Oᶜ os d tg (S.cst k)         = just (L.cst k , tg)
@@ -548,6 +574,14 @@ mutual
   liftTel tb p Pᶜ os d tg S.ε             = just (L.ε , tg)
   liftTel tb p Pᶜ os d tg (Δ S.▸[ ms ] A) =
     liftTel tb p Pᶜ os d tg Δ >>= λ { (Δ′ , tg₁) → liftTy tb p (Pᶜ L.⧺ Δ′) os d tg₁ A >>= λ { (A′ , tg₂) → just (Δ′ L.▸[ ms ] A′ , tg₂) } }
+
+  -- liftSub, with the first q entries lifted with no targets
+  liftSubFrom : Tab → Nat → L.Ctx → List Nat → Nat → TG → Nat → S.Sub → Maybe (L.Sub × TG)
+  liftSubFrom tb p Oᶜ os d tg q S.⟨⟩       = just (L.⟨⟩ , tg)
+  liftSubFrom tb p Oᶜ os d tg q (σ S.,ₛ t) =
+    liftSubFrom tb p Oᶜ os d tg q σ >>= λ { (σ′ , tg₁) →
+    (if S.lenₛ σ <ℕ q then liftTm tb p Oᶜ os d [] t >>= (λ { (t′ , _) → just (t′ , tg₁) }) else liftTm tb p Oᶜ os d tg₁ t)
+      >>= λ { (t′ , tg₂) → just (σ′ L.,ₛ t′ , tg₂) } }
 
   liftSub : Tab → Nat → L.Ctx → List Nat → Nat → TG → S.Sub → Maybe (L.Sub × TG)
   liftSub tb p Oᶜ os d tg S.⟨⟩       = just (L.⟨⟩ , tg)
@@ -666,6 +700,17 @@ bsideᶜ (b , p , m) y Δᶜ =
   is-just (argsM b y p m Δᶜ) ∧ is-just (resM b y p m Δᶜ) ∧
   L.scTel? 0 (bargsᶜ (b , p , m) y Δᶜ) ∧ L.scTy? 0 (bresᶜ (b , p , m) y Δᶜ)
 
+-- The side condition with 𝕊's test read on the erasure of the index
+-- (as in `Lift`), the interface still computed positionally. With
+-- declarations the endpoint tests against the *default* heads do not
+-- apply (a declaration replaces the default); `Binder/LiftPD` uses this
+-- for formers with declarations, together with the exact check.
+bsideᴱ : BL → Nat → L.Ctx → Bool
+bsideᴱ (b , p , m) y Δᶜ =
+  ((p + m) ≤ℕ L.len Δᶜ) ∧ L.scTel? 0 Δᶜ ∧ (refsOK p m Δᶜ ∧ S.bside b y (reopen p m Δᶜ)) ∧
+  is-just (argsM b y p m Δᶜ) ∧ is-just (resM b y p m Δᶜ) ∧
+  L.scTel? 0 (bargsᶜ (b , p , m) y Δᶜ) ∧ L.scTy? 0 (bresᶜ (b , p , m) y Δᶜ)
+
 ------------------------------------------------------------------------
 -- The signature.
 
@@ -707,6 +752,17 @@ closed-head (b , p , m) y Δᶜ h =
       sc = ∧-fst {L.scTel? 0 Δᶜ} h₁
       h₂ = ∧-snd {L.scTel? 0 Δᶜ} h₁
       h₃ = ∧-snd {refsOK p m Δᶜ ∧ S.bside b y (reopenP p m Δᶜ)} h₂
+      h₄ = ∧-snd {is-just (argsM b y p m Δᶜ)} h₃
+      h₅ = ∧-snd {is-just (resM b y p m Δᶜ)} h₄
+  in sc , ∧-fst {L.scTel? 0 (bargsᶜ (b , p , m) y Δᶜ)} h₅ , ∧-snd {L.scTel? 0 (bargsᶜ (b , p , m) y Δᶜ)} h₅
+
+closed-headᴱ : ∀ b p m y Δᶜ → T (bsideᴱ (b , p , m) y Δᶜ) →
+  T (L.scTel? 0 Δᶜ) × T (L.scTel? 0 (bargsᶜ (b , p , m) y Δᶜ)) × T (L.scTy? 0 (bresᶜ (b , p , m) y Δᶜ))
+closed-headᴱ b p m y Δᶜ h =
+  let h₁ = ∧-snd {(p + m) ≤ℕ L.len Δᶜ} h
+      sc = ∧-fst {L.scTel? 0 Δᶜ} h₁
+      h₂ = ∧-snd {L.scTel? 0 Δᶜ} h₁
+      h₃ = ∧-snd {refsOK p m Δᶜ ∧ S.bside b y (reopen p m Δᶜ)} h₂
       h₄ = ∧-snd {is-just (argsM b y p m Δᶜ)} h₃
       h₅ = ∧-snd {is-just (resM b y p m Δᶜ)} h₄
   in sc , ∧-fst {L.scTel? 0 (bargsᶜ (b , p , m) y Δᶜ)} h₅ , ∧-snd {L.scTel? 0 (bargsᶜ (b , p , m) y Δᶜ)} h₅

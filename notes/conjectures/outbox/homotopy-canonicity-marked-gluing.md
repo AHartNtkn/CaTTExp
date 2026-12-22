@@ -16,7 +16,7 @@ A type theory for (∞,ω)-categories decides invertibility of cells by a finite
 - variables declared invertible are inv;
 - a coherence is inv when a decidable condition on its arguments' marks holds, and inv is closed under the CaTT operations;
 - the comparison cells of every former's universal property are inv;
-- (UP-inv) suppose a former's lift ⟨–⟩ on cells is inverse, up to an inv comparison cell, to a fully faithful map Φ of homs (for example, composition with the inclusion of a full sub-object). If α is inv, then ⟨α⟩ is inv. For descent (5 below) over a partially lax colimit, this clause gives: if the family of cells being glued is inv, the glued cell is inv. It does not say whether the glued cell's comparison cells (mates) are inv when the family is cocartesian but not inv; if your argument needs that, say so.
+- (UP-inv) suppose a former's lift ⟨–⟩ on cells is inverse, up to an inv comparison cell, to a fully faithful map Φ of homs (for example, composition with the inclusion of a full sub-object). If α is inv, then ⟨α⟩ is inv. For descent (5 below) over a partially lax colimit, this clause gives: if the family of cells being glued is inv, including its comparison cells along the unmarked arrows, then the glued cell is inv. If the family is only cocartesian, the glued cell's naturality cells at the cocartesian lifts are inv.
 
 A destructor gives every inv cell a left and a right inverse, with inv cancellation cells, as terms.
 

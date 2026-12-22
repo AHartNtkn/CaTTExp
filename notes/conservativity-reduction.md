@@ -364,7 +364,7 @@ If Q2 holds, both always succeed. If Q2 fails at some context, (S) accepts a sur
 - *What is left (follow-up §5.3), call it (MIX):* where a computed change of a binder's shape (P, Tr_n, Desc^μ, a body at a model) and a word conversion both compare the same readouts, their two paths must be homotopic relative to the ends. §5.3 closes this when both paths come from one generic pure computad G such that HG → U𝔉(G) is a weak equivalence and 𝔉(G) has discrete cores at the tested boundaries.
 
 **Attempt at (MIX), generator by generator [argued, unchecked].** Every computed shape of 𝒦 is defined one generator of the index at a time, over a disk:
-- P's recursion over Θ commutes with substitution (analysis §7.2), and its value at a generator of dimension k is a term over the cone shape J_n(k). J_n(k) is homwise strong Steiner (`r222-full-kernel.md` §3.5, step 1, every finite Θ with compound faces included).
+- P's recursion over Θ commutes with substitution (analysis §7.2), and its value at a generator of dimension k is a term over the cone shape J_n(k) over **one disk**, which is homwise strong Steiner (`r222-full-kernel.md` §3.5, step 1). *(Corrected after the r7 test, PR 1901 §2: this does not extend to cones over every finite Θ. A loop f : x → x makes the endpoint graph cyclic, and α : f → f gives a hom that is not loop-free. §3.5's extension to every finite Θ goes through a retraction and proves an equivalence on cones, not that H → 𝔉 is an equivalence on the shape.)*
 - Tr_n iterates the cone's cylinder, so its shapes are again of the form J_n(k).
 - Desc^μ's datum at a generator v of dimension d lives over D^d ⊗ D¹, with one boundary identification over ∂D^d ⊗ D¹ (PR 1671). These are Gray tensors of strong Steiner complexes, hence strong Steiner.
 
@@ -376,7 +376,7 @@ So the hypothesis of §5.3 holds at each generator's shape. The whole shape is t
 - **(MIX-glue).** The pushes at two generators sharing a face must agree on that face. They do if the decorations on faces are chosen first and the higher ones relative to them, by the relative version (4) of follow-up §3.1. This is to be written out.
 - **(MIX-body).** A body of Λ (BREP) or of FULL, evaluated at two presentations of the computed output telescope. The telescope is again glued from the J_n(k), but the body is an arbitrary term over Γ, Δ, so its generic computad is Γ, Δ itself, which need not be homotopical. Here the route must be step (A) (follow-up §3.3): abstract the body as a head with an action, not as a pure term.
 
-**Lifting, added after the check (PR 1876, §5).** Joins come from ELid. Essential surjectivity also needs every cell of 𝔉(G) to lift. Take a raw composite of generators with the right image, then fit its faces by ELid joins, one dimension at a time. So HG → U𝔉(G) is a weak equivalence for G homwise strong Steiner.
+**Lifting, added after the check (PR 1876, §5).** Joins come from ELid. Essential surjectivity also needs every cell of 𝔉(G) to lift. Take a raw composite of generators with the right image, then fit its faces by ELid joins, one dimension at a time. So HG → U𝔉(G) is a weak equivalence for G satisfying **all** of Theorem HSS's hypotheses: homs strong Steiner, an acyclic endpoint graph, and face tables equal to atom tables. The 25-variable context shows that the first alone is not enough (PR 1901 §2).
 
 **(MIX-glue), written (2026-12-22) [argued, unchecked].**
 - Order the generators of the index by dimension. At a generator v, the faces' shapes form a subcomputad I_v ⊆ G_v: the cone over ∂D^k inside J_n(k), and ∂D^d ⊗ D¹ inside D^d ⊗ D¹. Their decorations are already fixed by the earlier generators.
@@ -384,9 +384,9 @@ So the hypothesis of §5.3 holds at each generator's shape. The whole shape is t
 - Choose v's decoration in that fibre. Two choices are joined relative to the faces, and so on in every dimension.
 - Generators that share a face then agree on it by construction, and the glued shape carries one decoration, pushed along the gluing substitutions by §3.1.
 
-- *Corrected after the check (PR 1876, §5).* A **compound** face of v is decorated by several lower generators. So the comparison must be made in a computad containing the whole face, the cone or cylinder over the closure of that face in Θ, and not in the disk's shape. That computad must satisfy HG ≃ U𝔉(G). It does when the closure is a finite Θ whose cone is homwise strong Steiner, which `r222-full-kernel.md` §3.5 gives for every finite Θ with compound faces. For Desc^μ the closure is Γ's sub-computad on v's faces, and its Gray cylinder need not be strong Steiner when Γ has loops or identity boundaries. **(MIX-glue) is open for such Γ.**
+- *Corrected after the check (PR 1876, §5).* A **compound** face of v is decorated by several lower generators. So the comparison must be made in a computad containing the whole face, the shape over the closure of that face, and not in the disk's shape. That computad must satisfy HG ≃ U𝔉(G). The closure is a computad with composite boundaries, possibly with loops, so HSS does not apply in general. **(MIX-glue) is open for Cone, Tr_n and Desc^μ alike over a general index** (PR 1901 §3.1). It holds where every closure satisfies HSS's hypotheses. In (MIX), the change must also be one that a ≈-derivation produces, that is, one whose comparisons are identities in V_∞. Otherwise ℓ refutes it (PR 1901 §3.2).
 
-So (MIX) reduces to **(MIX-body)**, given the follow-up's weak equivalence (check in progress) and Theorem HSS for the cone and cylinder shapes, both of which are cited.
+So (MIX) reduces to (MIX-glue) at general indices and to (MIX-body). Both are open.
 
 **Attempt at (MIX-body) through follow-up §3.3 (2026-12-22) [argued, unchecked; not closed].**
 - Abstract the body b over Γ, Δ as a head. Its argument is the assignment of the output telescope.

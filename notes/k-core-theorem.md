@@ -230,5 +230,5 @@ This completes the induction. ∎
 
 ## 7. Owners
 
-- A second look at the repaired items 4 and 6 of Lemma 2, at (Det) and at the lemma in T1: "Build comparison cells for closed binders", who checked the note.
+- Done: the repaired items 4 and 6 of Lemma 2, (Det) and the lemma in T1 were read again by "Build comparison cells for closed binders" and by "Review the Rocq port", and are right.
 - Done: the spec cites the theorem with (G-abs) in its list of tools (ch. 6 §6.9), and the inner-gap clause at k ≥ 2 is derived.

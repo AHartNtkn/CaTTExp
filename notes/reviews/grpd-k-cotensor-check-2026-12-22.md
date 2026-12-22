@@ -26,6 +26,8 @@
 
 ## 2. The globe test
 
+> **Checked 2026-12-22 (`globe-test-gt-check-2026-12-22.md`): right, given (S1), which is a real gap at generic n.** (OBJ-gap) and the absolute (GLB) form are proved there without (S1).
+
 **Theorem GT.** Let k ≥ 1, let h : S → Z be a map, and let p : S → B. Call a cell of S *vertical* if p sends it to an `inv` cell. Suppose that h sends every vertical globe U ⊗ 𝔻_n → S with n ≥ k to an `inv` cell, for U `grpd_1` and n generic. Then:
 - (lax) h sends every vertical cell (W, ⟦Dᵏ⟧ ▸ S) to an `inv` cell, for every W;
 - (oplax) h sends every vertical cell (⟦Dᵏ⟧, V ▸ S) to an `inv` cell, for every V.

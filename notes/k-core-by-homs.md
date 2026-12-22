@@ -2,9 +2,9 @@
 
 Status: 2026-12-22, S64(c⁗)(ix). In-house, **not yet checked by a second reader**. §1 is a short proof. §2 is a proof from stated hypotheses. §3 is a sketch with one named gap. Items 1–8, the candidate term T and the k-test H_k are those of `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6).
 
-> **§4 is new (after the check): a proof of density for (∞,1)-objects, not yet checked.** The corrections the check asked for are applied below.
+> **§4 checked 2026-12-22 (`reviews/density-infinity-one-check-2026-12-22.md`): correct, with Step 4 replaced.** The union over N of the joins is a recursion into fibrations, which items 1–8 do not give. One pushout does the work: A ≃ C ⊔_P A₁ (§2 there), and this holds for every k. A is an (∞,1)-object by its homs, not as a limit of (∞,1)-objects. The chain to the 2-core holds at sketch level, for the term with points Core(Y) and one pseudo arrow constructor. **(CONE) in §5 is false for m ≥ 2, already in the ambient** (§6 there): the mixed cells of higher distinguished cells of P have to be inverted too. (CONE′) there replaces it and is equivalent to density. Prop. 3 and "the k-cores need only density" hold. The corrections the first check asked for are applied below.
 >
-> **Checked 2026-12-22 (`reviews/k-core-density-check-2026-12-22.md`).** Props. 1 and 2 are correct. To match them, collapse the high cells of W first (§2 there). **Wrong:** "The same for the low cores" in §1. Their constructor is lax, so the argument does not apply. The Remark's last term is covered only at k = 2, or when the (k − 1)-core is itself globe-generated. The pullback formula in §3 Step 2 is wrong, and a repair is given. The reduction to (SEG) holds.
+> **Checked 2026-12-22 (`reviews/k-core-density-check-2026-12-22.md`).** Props. 1 and 2 are correct. To match them, collapse the high cells of W first (§2 there). **Wrong:** "The same for the low cores" in §1. Their constructor is lax, so the argument does not apply. The Remark's last term is covered only at k = 2, or when the (k − 1)-core is itself globe-generated. (Its objection to the pullback formula in §3 Step 2 was mistaken and is withdrawn.) The reduction to (SEG) holds.
 
 **Density at W**, (D)_W: a mono v : J → W through which every groupoid-parametrised globe of W lifts, points included, is an equivalence. This is the detection form of (D) in `groupoid-core.md` §1.8. r6 lists it as open from items 1–8.
 
@@ -14,7 +14,7 @@ Status: 2026-12-22, S64(c⁗)(ix). In-house, **not yet checked by a second reade
 2. Conversely, if t : T → Y is monic and passes H_k, density gives the lifting rule in one step (§2). The boundary comparisons and the gluing step are not needed.
 3. No new term escapes 1 by being generated from globes. This includes the term I set out to try: points Core(Y), arrows from the (k−1)-core of the homs, and kernel pairs contracted (§1, Remark).
 4. Density for (∞,n)-categories reduces to one statement about a single arrow, (SEG) (§3, sketch).
-5. For k ≥ 3, the k-core follows by induction from density alone (§5, sketch), and density from one statement, (CONE), which is open.
+5. For k ≥ 3, the k-core follows by induction from density alone (§5, sketch), and density is equivalent to one statement, (CONE′) (`reviews/density-infinity-one-check-2026-12-22.md` §6), which is open. (CONE) in §5 is false as written.
 6. **(SEG) holds when W is an (∞,1)-category, so density holds there (§4, sketch, unchecked).** With closure this makes T the 2-core.
 
 So r6 should lead with density, or name it as the obstruction. It is not a side remark there.
@@ -129,7 +129,7 @@ In step 1 the map K → Hom_{X_{n+1}} comes from the constructor and not from A�
 
 **So the k-cores need only density.** Suppose density holds for (∞, m)-objects, for every m ≤ k − 1. Then closure at k (given the (k − 1)-core), Proposition 3 and Proposition 2 give the k-core with its lifting rule, by induction from Core(Y) at k = 1. By §§3–4, density for (∞, m)-objects needs one statement:
 
-> **(CONE)** Let A → I with A₀ = X groupoidal, C := X ↓ A, and P := C₁ → A₁, a cocartesian fibration. Let N be the pushout X ⊔_{P ⊗ {0}} (P ⊗ I), localised at the 2-cells g ⊗ I for g cocartesian in P over A₁. Then N → C is an equivalence.
+> **[False for m ≥ 2, `reviews/density-infinity-one-check-2026-12-22.md` §6; use (CONE′) there.]** **(CONE)** Let A → I with A₀ = X groupoidal, C := X ↓ A, and P := C₁ → A₁, a cocartesian fibration. Let N be the pushout X ⊔_{P ⊗ {0}} (P ⊗ I), localised at the 2-cells g ⊗ I for g cocartesian in P over A₁. Then N → C is an equivalence.
 
 *(CONE) suffices.* It replaces step 1 of §4. The family P ⊗ I → W has its ends in J, so it lifts by full faithfulness, and the cells that are inverted in W are inverted in J. So C → W lifts to J. Steps 3 and 4 do not use the dimension.
 

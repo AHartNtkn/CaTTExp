@@ -859,7 +859,9 @@ The higher cuts are proved at sketch level by "Check the strict inner interchang
 
 **Status.** Rewritten, attacked once, **not ready to send**. A cold read by a thread that has not seen r6 is requested through the coordinator. After it, the file stays unchanged until the researchers answer.
 
-### 1.23 Where the comparisons stop at k = 2, and density [2026-12-22, S64(c⁗)(ix); in-house, unchecked]
+### 1.23 Where the comparisons stop at k = 2, and density [2026-12-22, S64(c⁗)(ix); in-house]
+
+> **Checked 2026-12-22 (`reviews/density-infinity-one-check-2026-12-22.md` §3): the reduction to (EF) at Δ holds, and (EF) holds for (∞,1)-objects.** So at k = 2 the term with points Core(Y) and one pseudo arrow constructor is the 2-core with its lifting rule, at sketch level.
 
 Asked by the coordinator: try the k-core comparisons at k = 2 with closure in hand (closure: `reviews/tuple-quotient-check-2026-12-22.md`, PR 2145, sketch, given the (k − 1)-core). Compare with `k-core-by-homs.md` (PR 2146), which argues that the k-cores and density are one question.
 
@@ -870,7 +872,7 @@ Asked by the coordinator: try the k-core comparisons at k = 2 with closure in ha
 - *§5.2, (CF-1) for Δ.* **This is where it stops.** A pseudo family K × D¹ → T ×_Y T that starts in T must end in T. At cut one, t k was invertible at points by L₁(t), so by (INV-pt) it was an invertible cell, and its end was equivalent to its start. At k = 2, t k is an arbitrary arrow family, so nothing moves its end into T.
 - So at k = 2 the comparisons reduce exactly to: **Δ, a fully faithful mono through which every groupoid point lifts, is an equivalence.** That is (EF) of `k-core-by-homs.md` §3 at the mono Δ. (C-bd) is not needed: given (C-ker), Proposition 2 of `k-core-by-homs.md` uses density in place of the boundary comparison.
 
-**Agreement with `k-core-by-homs.md`.** Its §1 shows that a yes for the k-core term at objects with invertible cells at levels ≥ k gives density there. Its §2 shows that density, with t monic and passing, gives the lifting rule. The stop point above is (EF) at Δ, so the comparisons are density in another form, as it says. Its test for the low cores is consistent with §1.21: the low-core proof gives density for every W with invertible cells at levels 1 to d. There, the stop point is passed by L₁(t).
+**Agreement with `k-core-by-homs.md`.** Its §1 shows that a yes for the k-core term at objects with invertible cells at levels ≥ k gives density there. Its §2 shows that density, with t monic and passing, gives the lifting rule. The stop point above is (EF) at Δ, so the comparisons are density in another form, as it says. The low-core proof does not give density: its constructor is lax (`reviews/k-core-density-check-2026-12-22.md` §4). There, the stop point is passed by L₁(t).
 
 **(EF) and the decorated interval.** I → I⁺, the interval with its edge undistinguished and then distinguished, is fully faithful at groupoid points (both homs between its points are points), bijective on points, and monic. It is not an equivalence. So it refutes (EF) and density in decorated structures. Those fail item 7 (the walking triangle), so it is no countermodel to items 1–8. It is the same example as for density, which fits (EF) and density being one question. A proof of (EF) must use item 7's lax clause: the min family I⁺ × D¹ → I⁺ is the (CF-1) failure.
 

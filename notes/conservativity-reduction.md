@@ -376,6 +376,14 @@ So the hypothesis of §5.3 holds at each generator's shape. The whole shape is t
 - **(MIX-glue).** The pushes at two generators sharing a face must agree on that face. They do if the decorations on faces are chosen first and the higher ones relative to them, by the relative version (4) of follow-up §3.1. This is to be written out.
 - **(MIX-body).** A body of Λ (BREP) or of FULL, evaluated at two presentations of the computed output telescope. The telescope is again glued from the J_n(k), but the body is an arbitrary term over Γ, Δ, so its generic computad is Γ, Δ itself, which need not be homotopical. Here the route must be step (A) (follow-up §3.3): abstract the body as a head with an action, not as a pure term.
 
+**(MIX-glue), written (2026-12-22) [argued, unchecked].**
+- Order the generators of the index by dimension. At a generator v, the faces' shapes form a subcomputad I_v ⊆ G_v: the cone over ∂D^k inside J_n(k), and ∂D^d ⊗ D¹ inside D^d ⊗ D¹. Their decorations are already fixed by the earlier generators.
+- I_v is again a cone over, or a Gray cylinder on, a finite Θ, so it is homwise strong Steiner by the same citations. So the relative map (4) of follow-up §3.1, A(G_v) → A(I_v) ×_{Q(I_v)} Q(G_v), is a weak equivalence. Its fibre over the fixed face decorations is contractible.
+- Choose v's decoration in that fibre. Two choices are joined relative to the faces, and so on in every dimension.
+- Generators that share a face then agree on it by construction, and the glued shape carries one decoration, pushed along the gluing substitutions by §3.1.
+
+So (MIX) reduces to **(MIX-body)**, given the follow-up's weak equivalence (check in progress) and Theorem HSS for the cone and cylinder shapes, both of which are cited.
+
 **Plan.** Q2 has priority over the insertion proofs.
 1. Write (MIX-glue).
 2. Attempt (MIX-body) through follow-up §3.3.

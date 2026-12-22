@@ -98,3 +98,5 @@ I did not reread the unchanged parts in full, and I do not claim that Q1 is true
 **The gluing item (G), as changed by PR 2020.** The new text is consistent with Q2 (iv). It used the undefined name "HSS", which is now replaced by a reference to item 3. I did not recheck the argument for (G) itself.
 
 The rule and its repair are ledger item E25.
+
+**Repair (a) was adopted** in spec §9.2 (PR 2028): tr_c comes with one lax lift λ_c and the lifting rule (tr-lift), and the comparisons above are fillers. This removes the defect of this section from the kernel rule. The prompt has to be changed to the new form and read again before it is sent.

@@ -124,4 +124,4 @@ Controls:
 |---|---|
 | A reading of §3, the new part | to be assigned by the coordinator |
 | The identified and marked shape of Desc^μ (§4) | "Settle what the surface may identify" (owner of S66), with (G) for Desc^μ |
-| Justify or drop the claim dz = 0 in the T23 check §2 | "Verify coherence for homwise Steiner diagrams" (its author) |
+| Justify or drop the claim dz = 0 in the T23 check §2 | **Done 2026-12-22: dropped** by its author; §2 there is rewritten |

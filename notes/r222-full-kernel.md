@@ -179,6 +179,14 @@ Both readings rest on the model structure on marked algebras used in `reviews/br
 
 **Agda.** `CaTTExp.Surface.BREPBoundContext` (`--safe`, no postulates) checks Lemma 2's chain from BREP's rules taken as an interface, 1-truncated: c′ ∘ c ~ 1. It also checks the conclusion, that two left inverses in a row give an inverse. Lemma 1, the essential bijectivity of R, and the fact that c′ is again of the form c_{s,R} are hypotheses. Independent honesty review passed (PR 1284).
 
+**Reread at a general Φ under the current cone rule (2026-12-22, after `reviews/brep-higher-forms-recheck-2026-12-22.md`) [argued, unchecked].** Since PR 1731, (cone) is a rule only for Φ = X_i. For other Φ, (cone_Φ) gives the pair (u, w), and cone_m is notation for a composite: Φ(m) applied to u⁻ at σ, then Φ of the X_i case at m, then u at τ. The η used in Lemma 2 is derived (Λ on cells of β). The argument above survives as follows.
+- *Lemma 2's chain.* The step Φ₁(m)(π_{s∘r}) ~ π uses only an `inv` cell of the type of BREP-cone along m. The composite has that type, and it is `inv` because u, w and the X_i case are. BREP-η is now Λ on cells of β, which has the same type and is `inv` by (LAM-inv). So the chain and the two-left-inverses trick are unchanged.
+- *(F2).* It needs (cone) along an `inv` cell between model morphisms. Since PR 1731 that is a consequence: Φ applied to the X_i case on cells, conjugated by u and w. It is not a given cell, so no new choice enters.
+- *u and w at a change of Δ.* They are heads over Γ, Δ, so a change of Δ must act on them too, as R3 of the recheck does for a change of θ. The pair (u, w) is unique up to `inv` cells, because π_G has the two-sided inverse Λ_Δ(Φ(rec_X)·−). So the pair transported along (s, R) is joined to the pair of Δ₂, and the action on (u, w) is that join. Its coherence comes from the same uniqueness one dimension up.
+- *Coherence.* The contractibility argument above is unaffected. Every comparison is still chosen in a mapping space of maps into ∀Δ.Φ, between maps whose cones are joined, and the cone cells are composites of cells that are each unique.
+
+So §3.6, with (F1) and (F2), holds at a general Φ under the current rule. The Agda module `CaTTExp.Surface.BREPBoundContext` takes BREP-cone as an interface rule and is unaffected at its 1-truncated level.
+
 **Open.** (F1) and (F2) for changes of Δ (this thread).
 
 ## 4. The open statement

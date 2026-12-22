@@ -502,3 +502,20 @@ Each needs checking against its universal property *in the glued model*. In Shul
 **Status of C5⁺: open, reduced to three things:** the ⊗ row, strictness of the glued interpretation, and writing out DESC and BREP-β over Gl. **Owned here.** The outbox prompt was rewritten by the checker and is **ready to send**: `notes/conjectures/outbox/homotopy-canonicity-free-objects.md`. It calls Theorem K a sketch, which is still accurate.
 
 §§23 and 23.2 above are superseded where they conflict with this section.
+
+## 25. C5⁺: the monoidal row in Gl (sketch, 2026-12-22)
+
+**Input 1: 𝓕̂ is a Gray-monoidal biclosed oriented category.** The kernel's ⊗ on maps is a functor of the Gray kind. Its action on cells has the mixed interchange cells of chapter 8's multimap judgment, interpreted as cells of 𝒱(⊗S, T) with the left-bracketed Gray tensor of inputs (`chapter8-brep.md` §3.6, checked, `reviews/multimap-interpretation-2026-12-22.md`). Planar substitution is a term former whose laws are cells (spec §8.0, §8.1). So 𝓕̂, the oriented category presented by the L-model 𝓕, carries ⊗ as an oriented functor 𝓕̂ ⊠ 𝓕̂ → 𝓕̂, with associativity and unit equivalences, and with residuals \ and / as its right adjoints. On homs this gives
+  𝓕̂(A, X) ⊗ 𝓕̂(B, Y) → 𝓕̂(A ⊗ B, X ⊗ Y).
+**[argument, from the chapter 8 interpretation; the step "a strict L-model with these formers presents a monoidal oriented category" is Theorem K's ⊗ row applied to the syntactic model]**
+
+**Input 2: G is lax monoidal.** The unit is terminal (S40 amendment A1), so ⊤ ⊗ ⊤ ≃ ⊤. G(X) ⊗ G(Y) = 𝓕̂(⊤, X) ⊗ 𝓕̂(⊤, Y) → 𝓕̂(⊤ ⊗ ⊤, X ⊗ Y) ≃ G(X ⊗ Y) by input 1, and 1 → G(I) = G(⊤) is an equivalence. The coherence of these maps is inherited from input 1.
+
+**Glued tensor and residuals (sconing).** This is the classical gluing of a closed monoidal category along a lax monoidal functor, used for logical relations of linear and ordered type theories (Hasegawa, *Logical predicates for intuitionistic linear type theories*, TLCA 1999; Mitchell–Scedrov sconing). Put
+- (S, X, s) ⊗ (T, Y, t) := (S ⊗ T, X ⊗ Y, μ ∘ (s ⊗ t));
+- (S, X, s) \ (T, Y, t) := ((S\T) ×_{S\GY} G(X\Y), X\Y), where G(X\Y) → GX\GY → S\GY is the mate of μ followed by precomposition with s.
+The universal properties hold in Gl componentwise. A multimap ((S, X), (T, Y)) → (R, Z) is a syntactic multimap m together with S ⊗ T → R over G(m) ∘ μ, and ⊗ in 𝒱 represents these. The residual is the pullback of the two internal homs, as for Reynolds' arrow (§14.1 fact 3). Multimap entries with longer input lists use the left-bracketed tensor and the same pullback. **[sketch]** This was done for chapter 8 alone over the nerve on grids (Theorem S40(a)′ part 3). Here the base is 𝓕̂ itself, so no probe base is needed.
+
+**INIT's dependency (review §3).** Sources built with ⊗ now give the comparison S(GX) → G(SX) from μ, and targets give G(TX) ≃ T(GX) from limit preservation. So the INIT row of the glued model holds as the review stated it.
+
+**C5⁺ status:** reduced to strictness of the glued interpretation, plus DESC and BREP-β over Gl written out. All sketch-level. Owned here.

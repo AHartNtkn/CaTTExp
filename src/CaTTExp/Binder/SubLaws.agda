@@ -387,9 +387,9 @@ module SubLawsGen (K B : Set)
     ifE-[] true  xs ys e = e
     ifE-[] false xs ys e = refl
 
-    cellPremAt-[] : ∀ k b W Bβ β o → mapE (cellPremAt k b W Bβ β o)
-                    ≡ cellPremAt k (baseσ b) (W [ σ ]tm) (Bβ [ σ ]ty) (β [ σ ]tm) o
-    cellPremAt-[] k b W Bβ β o with k <ℕ suc (nOf b)
+    cellPremAt₀-[] : ∀ k b W Bβ β o → mapE (cellPremAt₀ k b W Bβ β o)
+                    ≡ cellPremAt₀ k (baseσ b) (W [ σ ]tm) (Bβ [ σ ]ty) (β [ σ ]tm) o
+    cellPremAt₀-[] k b W Bβ β o with k <ℕ suc (nOf b)
     ... | true
       rewrite mkOf-[] (nthMs (k ∸ 1) (Base.prof b)) (lwhTy (Base.Tob b) (bvar 0 o) Bβ)
                       (lwh (Base.Tob b) (bvar 0 o) β Bβ)
@@ -398,6 +398,12 @@ module SubLawsGen (K B : Set)
     ... | false with isInvTail (Base.tail b)
     ...   | true  rewrite mkOf-[] (minv ∷ []) Bβ β = refl
     ...   | false = refl
+
+    cellPremAt-[] : ∀ k b W Bβ β o → mapE (cellPremAt k b W Bβ β o)
+                    ≡ cellPremAt k (baseσ b) (W [ σ ]tm) (Bβ [ σ ]ty) (β [ σ ]tm) o
+    cellPremAt-[] k b W Bβ β o with consCase b k
+    ... | true  rewrite mkOf-[] (minv ∷ []) Bβ β = refl
+    ... | false = cellPremAt₀-[] k b W Bβ β o
 
     cellPremEs-[] : ∀ b W Bβ β o → mapE (cellPremEs b W Bβ β o)
                     ≡ cellPremEs (baseσ b) (W [ σ ]tm) (Bβ [ σ ]ty) (β [ σ ]tm) o
@@ -474,7 +480,7 @@ module SubLawsGen (K B : Set)
                ≡ just (extcσ e)
     extDU-[] b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bθ , θ′)) tW ts tt′ tθ eW es et eθ e
       with if-just (overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ θ′ ∧ (B₁ ==Ty B₀) ∧
-                    (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ==Ty arr B₀ s′ t′) ∧ cellOK b (dimT B₀) ∧ not (compOn b (dimT B₀))) e
+                    (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ==Ty arr B₀ s′ t′) ∧ cellOKc b (dimT B₀) ∧ not (compOn b (dimT B₀))) e
     ... | p , refl rewrite untag-[] tW eW | untag-[] ts es | untag-[] tt′ et | untag-[] tθ eθ =
       if-true _ _
         (∧-i (bv-[]tm 0 none W′ (∧-l p))
@@ -486,7 +492,7 @@ module SubLawsGen (K B : Set)
         (∧-i (subst (λ X → T (X ==Ty arr ⋆ (W′ [ σ ]tm) (subOf (nOf b) (Tb [ σ ]tel)))) (baseT-[] B₀)
                     (==Ty-[] (baseT B₀) (arr ⋆ W′ (subOf (nOf b) Tb)) σ (∧-l p₆)))
              (∧-i (==Ty-[] Bθ (arr B₀ s′ t′) σ (∧-l p₇))
-                  (subst (λ k → T (cellOK b k ∧ not (compOn b k))) (sym (dimT-[] B₀ σ)) (∧-r {Bθ ==Ty arr B₀ s′ t′} p₇))))))))))
+                  (subst (λ k → T (cellOKc b k ∧ not (compOn b k))) (sym (dimT-[] B₀ σ)) (∧-r {Bθ ==Ty arr B₀ s′ t′} p₇))))))))))
       where
       p₁ = ∧-r {overΓ W′} p
       p₂ = ∧-r {overΓTy B₀} p₁

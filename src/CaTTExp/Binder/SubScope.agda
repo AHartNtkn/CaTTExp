@@ -362,9 +362,9 @@ module SubScopeGen (K B : Set)
     ifE-sc true  xs p = p
     ifE-sc false xs p = tt
 
-    cellPremAt-sc : ∀ k b W Bβ β o → T (scB? b) → T (scTm? n W) → T (scTy? n Bβ) → T (scTm? n β) →
-                    T (scEs (cellPremAt k b W Bβ β o))
-    cellPremAt-sc k b W Bβ β o pb pW pB pβ with k <ℕ suc (nOf b)
+    cellPremAt₀-sc : ∀ k b W Bβ β o → T (scB? b) → T (scTm? n W) → T (scTy? n Bβ) → T (scTm? n β) →
+                    T (scEs (cellPremAt₀ k b W Bβ β o))
+    cellPremAt₀-sc k b W Bβ β o pb pW pB pβ with k <ℕ suc (nOf b)
     ... | true =
       ∧-i {scTy? n (arr ⋆ (Base.Tob b) W)} (mkArr tt (bT-sc b pb) pW)
         (∧-i {scTy? n (let A = lwhTy (Base.Tob b) (bvar 0 o) Bβ
@@ -378,6 +378,13 @@ module SubScopeGen (K B : Set)
     ...   | true  = ∧-i {scTy? n (tag Bβ (mkOf (minv ∷ []) Bβ β))}
                         (mkArr pB (mkOf-sc (minv ∷ []) Bβ β pB pβ) (mkOf-sc (minv ∷ []) Bβ β pB pβ)) tt
     ...   | false = tt
+
+    cellPremAt-sc : ∀ k b W Bβ β o → T (scB? b) → T (scTm? n W) → T (scTy? n Bβ) → T (scTm? n β) →
+                    T (scEs (cellPremAt k b W Bβ β o))
+    cellPremAt-sc k b W Bβ β o pb pW pB pβ with consCase b k
+    ... | true  = ∧-i {scTy? n (tag Bβ (mkOf (minv ∷ []) Bβ β))}
+                      (mkArr pB (mkOf-sc (minv ∷ []) Bβ β pB pβ) (mkOf-sc (minv ∷ []) Bβ β pB pβ)) tt
+    ... | false = cellPremAt₀-sc k b W Bβ β o pb pW pB pβ
 
     cβTy-sc : ∀ b Tb B₀ s t → T (scB? b) → T (scTel? n Tb) → T (scTy? n B₀) → T (scTm? n s) → T (scTm? n t) →
               T (scTy? n (cβTy b Tb B₀ s t))
@@ -459,7 +466,7 @@ module SubScopeGen (K B : Set)
                extDU b Tb mW ms′ mt mθ ≡ just e → T (scC? e)
     extDU-sc b Tb (just (⋆ , W′)) (just (B₀ , s′)) (just (B₁ , t′)) (just (Bθ , θ′)) tW ts tt′ tθ eW es et eθ pb pTb pW ps pt pθ e
       with ifj (overΓ W′ ∧ overΓTy B₀ ∧ overΓ s′ ∧ overΓ t′ ∧ overΓ θ′ ∧ (B₁ ==Ty B₀) ∧
-                (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ==Ty arr B₀ s′ t′) ∧ cellOK b (dimT B₀) ∧ not (compOn b (dimT B₀))) e
+                (baseT B₀ ==Ty arr ⋆ W′ (subOf (nOf b) Tb)) ∧ (Bθ ==Ty arr B₀ s′ t′) ∧ cellOKc b (dimT B₀) ∧ not (compOn b (dimT B₀))) e
     ... | _ , refl =
       mkC pb pTb (snd (untag-sc tW pW eW)) (fst (untag-sc ts ps es)) (snd (untag-sc ts ps es))
           (snd (untag-sc tt′ pt et)) (snd (untag-sc tθ pθ eθ))

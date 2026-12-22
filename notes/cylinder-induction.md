@@ -2,13 +2,15 @@
 
 (CYL-ind) is the target rule for scheme instances (`s-forall-nat-draft.md` §5; ledger S66, S89). It was proposed in `parametricity-axiom.md` §3, and its soundness was checked in `reviews/cyl-ind-check-2026-12-22.md`. This note derives (C1)–(C5) from it in every dimension (§3), treats opaque definitions (§4), shows that the comparison of evidence needs no second introduction rule if (S-coh′) is stated at the generic identity (§5), and lists the kernel rules it makes derivable (§6). All of it is a hand argument [argued], under independent check. The rule is not in the spec yet.
 
-*This is the final version for checking (2026-12-22, third version).* The independent check of §§2–4 (`reviews/cylinder-induction-derivations-check-2026-12-22.md`) read the second version, and its fixes F1–F4 are applied here. New since then: the unrestricted form, the new Lemma 3, Lemma 6, and §5. It follows the decision of `s-forall-nat-draft.md` §5.0: the cells of the cylinder are `inv` by any evidence, and there is no mark `uinv`. Evidence is compared by a judgment. The earlier versions restricted the cells, and claimed less about (DES) and (S-conj).
+*This is the final version for checking (2026-12-22, third version).* The independent check of §§2–4 (`reviews/cylinder-induction-derivations-check-2026-12-22.md`) read the second version, and its fixes F1–F4 are applied here. The unrestricted form, the new Lemma 3, Lemma 6 and §5 were checked after that (`reviews/cylinder-induction-s89f-check-2026-12-22.md`), and its fixes are applied too. It follows the decision of `s-forall-nat-draft.md` §5.0: the cells of the cylinder are `inv` by any evidence, and there is no mark `uinv`. Evidence is compared by a judgment. The earlier versions restricted the cells, and claimed less about (DES) and (S-conj).
 
 ## 1. The rule, stated precisely
 
 Let Π be a finite marked telescope over Γ, and δ a point of Π over Γ.
 
-**Comparison of evidence.** For a proof-relevant scheme Q, an `inv` cylinder c : a ⇝ a′ and Q-evidence e for a and e′ for a′, there is a judgment q : e ≈_c e′. It can be declared in a telescope. Its only introduction rule is refl_e : e ≈₁ e (see §5). It is read as a path over c in the space of Q-towers.
+**Comparison of evidence.** For a user scheme Q, an `inv` cylinder c : a ⇝ a′ and Q-evidence e for a and e′ for a′, there is a judgment q : e ≈_c e′. It can be declared in a telescope. Its only introduction rule is refl_e : e ≈₁ e (see §5). It is read as a path over c in the space of Q-towers.
+
+*Which schemes.* Every user scheme is compared, also one certified as a property. The built-in marks (Inv, Ps, `grpd_k`, `trunc n`, `linv_p`) are exempt: a cylinder carries no comparison at an entry marked by one of them, because their evidence is unique in the models by proof (`s-forall-nat-draft.md` §5.1; `reviews/cyl-ind-attack-2026-12-22.md` §1). Theorem 9 depends on the exemption of Inv. Below, "proof-relevant" means "marked by a user scheme".
 
 *It is needed at every level.* For a cell Θ : c ⇒ c′ of cylinders, and comparisons q over c and q′ over c′, there is a judgment q ≈_Θ q′ with refl, and so on upwards. Each use has a finite level. (C4) relates N[c, q] and N[c′, q′], and is false if q and q′ are not compared: with Q := ∃ Z : ⋆ and Θ := 1, q and q′ can be the identity and the swap of ⊤ ⊔ ⊤. Taking q′ to be the transport of q does not avoid this. From the 3-simplex on, q₀₃ is a composite in two ways, and the two have to be compared.
 
@@ -52,7 +54,7 @@ In both cases t[c] := ind(A; d; δ′, c), and it is `inv` by (CYL-ind-mark). κ
 *Proof.*
 1. Build γ entry by entry with Lemma 1(1). The faces of each entry are the entries already built, and the value at p is the reflexivity cylinder.
 2. Let q be the point of Ψ over Θ, and γ_Ψ : q ⇝ ψ. By Lemma 2, q acts along γ, which gives (p, q[p]) ⇝ (θ, q). Compose it with (1_θ, γ_Ψ).
-3. Let s : Θ′ → Θ and r : Θ → Θ′ with ε : s ; r ⇝ id over Θ′. By Lemma 2, r acts along γ[s], which gives p ; r ⇝ s ; r. Compose it with ε.
+3. Let s : Θ′ → Θ and r : Θ → Θ′ with ε : s ; r ⇝ id over Θ′. By Lemma 2, applied to the entries of r in turn, r acts along γ[s], which gives p ; r ⇝ s ; r. Compose it with ε.
 4. Put γ″ := γ[p′]⁻ ∗ γ, a cylinder p′ ⇝ θ over Θ, and a := ind(A; d; θ, γ″), with E_{p′} taken over the telescope Θ. Then a[p′] is literally ind(A; d; p′, γ[p′]⁻ ∗ γ[p′]). (CYL-ind) along the cancellation cell γ[p′]⁻ ∗ γ[p′] ⇛ 1, with fixed ends, joins it to ind(A; d; p′, 1), and κ_d joins that to d. The second conclusion is the first at the type a ⇒ b, with (CYL-ind-mark). ∎
 
 *Correction.* The earlier proof of part 4 joined a loop at p′ to the identity by Lemma 1(2), which does not apply to a loop. The repair is from the independent check (`reviews/cylinder-induction-derivations-check-2026-12-22.md`, F1). Parts 2 and 3 make explicit how the retracts of Lemma 4 are stacked (F2).
@@ -142,17 +144,17 @@ definition  κ : p ⇒ q a coherence-case coh, so κ is inv,
             c_κ : 1_p ⇝ κ the cylinder with sides 1_p and κ
             and a unitor as top cell                          cohS(κ) := conj(c_κ; coh₁(p))
 ```
-The clause cells of coh₁(u) are the coherences of the recipe. A clause cell marked by a scheme Q′ carries cohS for Q′, one dimension up, as now. The cylinder c_κ is a point (q, κ) of the telescope based at (p, 1_p), so conj is ind at "κ carries Q", with (S-conj)'s scope.
+This is for user schemes. Evidence of Inv for a coherence stays (COH-inv), which c_κ uses, so the definition is not circular. The clause cells of coh₁(u) are the coherences of the recipe. A clause cell marked by a scheme Q′ carries cohS for Q′, one dimension up, as now. The cylinder c_κ is a point (q, κ) of the telescope based at (p, 1_p), so conj is ind at "κ carries Q", with (S-conj)'s scope.
 
-**Theorem 9 [argued].** With (S-coh₁) in place of (S-coh′):
+**Theorem 9 [argued; (1) and (2) checked, `reviews/cylinder-induction-s89f-check-2026-12-22.md`; (3) corrected after that check].** With (S-coh₁) in place of (S-coh′):
 1. Every coherence-case coh carries every scheme that passes the check.
 2. For every cylinder of coherences from κ : p ⇒ q to κ′ : p′ ⇒ q′ there is a comparison cohS(κ) ≈ cohS(κ′) over it, derived from refl by (CYL-ind). These comparisons satisfy (C1)–(C5) in every dimension.
-3. The clause cells of cohS(κ) are joined by coherences to the ones that (S-coh′) chooses now, at every level.
+3. The clause cells of cohS(κ) are joined by derived `inv` cells to the ones that (S-coh′) chooses now, at every level.
 
 *Proof.*
 1. By the definition, since a coherence-case coh is `inv` by (COH-inv).
-2. Let Π := (u, v, x : u ⇒ v), x marked `inv`, with u, v parallel (n−1)-cells, and let F(u, v, x) := conj(c_x; coh₁(u)). This is evidence for a generic x, and cohS(κ) = F(p, q, κ) literally. By (CYL-ind) over Π, with the comparison as A and refl at the base, F acts along every `inv` cylinder of Π. A cylinder of coherences is one, by (COH-inv). Theorem 5 at F gives (C1)–(C5).
-3. The projection of conj(c_κ; –) is the lid of the recipe's cell along c_κ (`mark-schemes.md` §9.6). It is built from coherences, κ and an inverse of κ, and the inverse of a coherence is joined to a coherence. So over the context of κ it is a composite of coherence-case cells, and it is parallel to the cell that (S-coh′) chooses. Two such cells are joined by a coherence. The marks of the clause cells are treated in the same way, one level down. ∎
+2. Let Π := (∂, u, v, x : u ⇒ v), x marked `inv`, with ∂ the boundary of Dⁿ⁻¹ and u, v parallel (n−1)-cells over it, and let F(u, v, x) := conj(c_x; coh₁(u)). This is evidence for a generic x, and cohS(κ) = F(∂p, p, q, κ) literally. So cohS is stable under substitution literally: cohS(κ)[σ] = cohS(κ[σ]). By (CYL-ind) over Π, with the comparison as A and refl at the base, F acts along every `inv` cylinder of Π. A cylinder of coherences is one, by (COH-inv). It needs no comparison at x, because Inv is exempt (§1). If Inv were compared, (COH-inv) at two heads would raise the same question again. Theorem 5 at F gives (C1)–(C5).
+3. The projection of conj(c_κ; –) is ind at the type of the clause cell. By comp and the uniqueness of §3 it is joined to the lid of the recipe's cell along c_κ (`mark-schemes.md` §9.6). The lid is built from coherences, κ and an inverse κ⁻. The coherence κ* : q ⇒ p is also an inverse of κ, so κ⁻ is joined to κ*. Replacing κ⁻ by κ* gives a composite of coherence-case cells over the context of κ, and it is parallel to the cell that (S-coh′) chooses, so a coherence joins these two. The whole joining cell also contains comp and the cancellation cells of κ⁻, so it is `inv` but not a coherence. The marks of the clause cells are treated in the same way, one level down. ∎
 
 *Models.* (S-coh′) is sound in every model of the unmarked kernel, and conj only where an `inv` cylinder is a path. Here conj is used along a cylinder of coherences, whose evidence uses no tower, so C itself is kept.
 
@@ -180,7 +182,7 @@ A clause-by-clause introduction would build e ≈_c e′ from `inv` cells betwee
 | Rules added | the rule at every level, and a law for its clause cells | none; (S-coh′) gets weaker | the rule, its law, certificates |
 | Enough for conversion | yes, with the laws | yes | yes |
 | User can compare their own evidence | no | no | yes |
-| Clause cells of cohS(κ) | coherences | lids along κ, joined to coherences | coherences |
+| Clause cells of cohS(κ) | coherences | terms derived along κ, joined to coherences by `inv` cells | coherences |
 
 **Recommendation.** Take (S-coh₁).
 

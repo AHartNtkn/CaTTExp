@@ -74,6 +74,7 @@ Kernel/Extension.v
 Kernel/Definitions.v
 Kernel/Registry.v
 Kernel/Base.v
+Kernel/Multimap.v
 Kernel/Names.v
 DagOperations.v
 Kernel/Examples.v
@@ -93,3 +94,4 @@ Descent/HalfAdjointCF1.v
 Schemes/Tower.v
 Schemes/EvidenceSubstModel.v
 Kernel/Evidence.v
+Kernel/MultimapExamples.v

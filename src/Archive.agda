@@ -163,6 +163,7 @@ import CaTTExp.RCProc.StrictFree
 import CaTTExp.RCProc.StrictGen
 import CaTTExp.RCProc.ThmA
 import CaTTExp.RCProc.Key2Dec
+import CaTTExp.RCProc.Key2Complete
 import CaTTExp.RCProc.RcThmA
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity

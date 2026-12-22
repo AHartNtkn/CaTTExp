@@ -51,44 +51,43 @@ key2? Γ k = allL (λ i → chkV k i (lookup Γ i)) (downFrom (len Γ))
 ------------------------------------------------------------------------
 -- The candidate key.
 
-private
-  edgesV : Nat → Maybe Ty → List (Nat × Nat)
-  edgesV i (just (arr ⋆ (var x) (var y)))           = (x , i) ∷ (i , y) ∷ []
-  edgesV i (just (arr (arr ⋆ (var a) (var b)) s t)) =
-    (a , b) ∷ (mapL (λ e → e , i) (path s) ++ mapL (λ e → i , e) (path t))
-    where
-    mapL : (Nat → Nat × Nat) → List Nat → List (Nat × Nat)
-    mapL f []       = []
-    mapL f (x ∷ xs) = f x ∷ mapL f xs
-  edgesV i _                                        = []
+mapE : (Nat → Nat × Nat) → List Nat → List (Nat × Nat)
+mapE f []       = []
+mapE f (x ∷ xs) = f x ∷ mapE f xs
 
-  edgesC : Ctx → List Nat → List (Nat × Nat)
-  edgesC Γ []       = []
-  edgesC Γ (i ∷ is) = edgesV i (lookup Γ i) ++ edgesC Γ is
+edgesV : Nat → Maybe Ty → List (Nat × Nat)
+edgesV i (just (arr ⋆ (var x) (var y)))           = (x , i) ∷ (i , y) ∷ []
+edgesV i (just (arr (arr ⋆ (var a) (var b)) s t)) =
+  (a , b) ∷ (mapE (λ e → e , i) (path s) ++ mapE (λ e → i , e) (path t))
+edgesV i _                                        = []
 
-  at : List Nat → Nat → Nat
-  at []       _       = 0
-  at (x ∷ xs) zero    = x
-  at (x ∷ xs) (suc i) = at xs i
+edgesC : Ctx → List Nat → List (Nat × Nat)
+edgesC Γ []       = []
+edgesC Γ (i ∷ is) = edgesV i (lookup Γ i) ++ edgesC Γ is
 
-  relax1 : List Nat → List (Nat × Nat) → Nat → Nat
-  relax1 L []             v = at L v
-  relax1 L ((u , w) ∷ es) v = if w ==ℕ v then max (suc (at L u)) (relax1 L es v) else relax1 L es v
+at : List Nat → Nat → Nat
+at []       _       = 0
+at (x ∷ xs) zero    = x
+at (x ∷ xs) (suc i) = at xs i
 
-  tab : Nat → (Nat → Nat) → List Nat
-  tab n f = go 0 n
-    where
-    go : Nat → Nat → List Nat
-    go i zero    = []
-    go i (suc m) = f i ∷ go (suc i) m
+relax1 : List Nat → List (Nat × Nat) → Nat → Nat
+relax1 L []             v = at L v
+relax1 L ((u , w) ∷ es) v = if w ==ℕ v then max (suc (at L u)) (relax1 L es v) else relax1 L es v
 
-  zeros : Nat → List Nat
-  zeros zero    = []
-  zeros (suc n) = 0 ∷ zeros n
+tabFrom : (Nat → Nat) → Nat → Nat → List Nat
+tabFrom f i zero    = []
+tabFrom f i (suc m) = f i ∷ tabFrom f (suc i) m
 
-  rounds : Nat → Nat → List (Nat × Nat) → List Nat → List Nat
-  rounds N zero    es L = L
-  rounds N (suc r) es L = rounds N r es (tab N (relax1 L es))
+tab : Nat → (Nat → Nat) → List Nat
+tab n f = tabFrom f 0 n
+
+zeros : Nat → List Nat
+zeros zero    = []
+zeros (suc n) = 0 ∷ zeros n
+
+rounds : Nat → Nat → List (Nat × Nat) → List Nat → List Nat
+rounds N zero    es L = L
+rounds N (suc r) es L = rounds N r es (tab N (relax1 L es))
 
 keyOf : Ctx → Nat → Nat
 keyOf Γ = at (rounds (len Γ) (suc (len Γ)) (edgesC Γ (downFrom (len Γ))) (zeros (len Γ)))

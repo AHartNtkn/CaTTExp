@@ -26,8 +26,14 @@
 --   the cone rule along the one morphism m (`cone-m`), and Λ being
 --   congruent. Cells above the level of ~ are not modelled
 --   (1-truncated); "Higher levels are the same" is not checked.
--- * R is given with an inverse up to ~ at r (`Rinv`). That R is
---   essentially bijective is §3.5's transport T, not proved here.
+-- * At r, R is given with a retraction up to ~ (`Rinv`, with
+--   Rinv ∘ R[r] ~ id; only this direction is used). The retraction is
+--   assumed natural in the apex (`Rinv-nat`); the review derives that
+--   from R's injective half. That R is essentially bijective is §3.5's
+--   transport T, not proved here.
+-- * The action Φm of m on cones is assumed congruent and natural in the
+--   apex (`Φm-cong`, `Φm-nat`). This is automatic, because the action is
+--   postcomposition.
 -- * Lemma 1 of the review (existence of r and m) is assumed: r and m
 --   enter only through `_[r]`, `π-sr`, `Φm` and `cone-m`.
 -- * That c₁ is again of the form c_{s,R} is the paper step that lets

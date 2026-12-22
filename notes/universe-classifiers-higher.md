@@ -291,6 +291,37 @@ The geometric inputs are not stated in the module: truncation preserving product
 |---|---|
 | S64(a′) | **derived (sketch, two readers):** a univalent F-family for every n-type F, univalent over B × B; Theorem A′ over every groupoid base, for families with a (−1)-connected frame object. Rests on DESC-tr with maps (now the rule text) |
 | (K1) | **closed** (review §4) |
-| (J1)-general | whether every "locally F" family has a frame object; nothing depends on it |
+| (J1)-general | **closed for locally trivial families (§7)**: a family trivial over a (−1)-connected cover has a frame object, so "locally F" in the cover sense and in the frame sense agree. Left over: Π along arbitrary groupoid fibrations; no consumer, so closed as a ledger item (§7) |
 | Agda-join | **join estimate done (1-truncated, (m, m′) = (0, −1)):** `Descent/JoinContractible`: for X connected and G inhabited, any cocone J of X ← X × G → G satisfying descent for maps (`DescMap`) is contractible; DescMap is satisfiable (the cone on G, X = ⊤). Honesty review passed (nits fixed). Not checked: the groupoid pushout for general X, the step T_{k+1} ≃ T_k * G, other (m, m′), higher h-levels; these are covered by the researcher answer and need no rule, so they are not listed as open |
 | S64(b′), (d′) | reopened by the ledger audit check (PR 1315) and listed under this thread: (H1), (Inv-ff), and (b′)'s items (i) and (ii) in `two-tier-redecisions.md` §1.5. Low priority: no rule or soundness claim depends on them |
+
+## 7. (J1) for locally trivial families (2026-12-22)
+
+The remaining question of §6.2 was whether a family that is "locally F" in some sense other than "Fr(H) exists and is (−1)-connected" has a frame object. Internally (without points or universes) the standard meaning of "locally F" is local triviality over a cover. This section shows that local triviality gives the frame object, so the two notions agree. What is left is (J1) for families with no local triviality, which is Π along groupoid fibrations in general, and nothing uses it.
+
+**Inputs.** All of them are already derived or are rules.
+- (I1) Constant-domain homs: M := Hom_I(I × F, H) exists and is stable under base change in I (§3.3).
+- (I2) Aut(F) := Iso(F, F) over ⊤, the bi-invertible part of F\F, a finite limit of residuals (`universe-classifiers.md` §1.2). Write G for it.
+- (I3) Pullback-stable (left class, mono) factorisations in every slice, from finite van Kampen descent (`conjectures/answered/truncation-descent-2026-12-14.md`, Part II). "Cover" means a map in the left class (a (−1)-connected map). Covers are stable under pullback and composition, and if a composite v ∘ u is a cover then so is v.
+- (I4) *Covers detect invertibility.* A mono through which a cover factors is invertible (orthogonality). A map between n-families over W that becomes invertible after pullback along a cover W′ → W is invertible (induction on truncation level through the diagonal, as in `reviews/universe-classifiers-transfer-2026-12-22.md` §5 step 3).
+
+**Proposition J1-loc [sketch].** Let I be a groupoid, F an n-type, H → I an n-family, and p : Q → I a cover with an isomorphism τ : Q × F ≅ p^*H over Q. Then H has a frame object Fr(H) = Iso_I(I × F, H), it is a sub-object of M, it commutes with base change in I, and Fr(H) → I is a cover.
+
+*Proof.*
+1. *Over Q.* By (I1), p^*M ≅ Hom_Q(Q × F, Q × F) ≅ Q × (F\F), through τ. Let V := Q × G ⊆ p^*M, the bi-invertible part.
+2. *Definition.* Let Fr(H) ⊆ M be the image (I3) of the composite V → p^*M → M.
+3. *Fr(H) restricts to V.* By pullback-stability, p^*Fr(H) is the image of V ×_M p^*M → p^*M. The source is Q ×_I Q × G, mapping to (q′, τ_{q′}⁻¹ ∘ τ_q ∘ g). That is again bi-invertible, so the image lies in V. It contains V, via the diagonal of Q ×_I Q. So p^*Fr(H) = V.
+4. *Universal property.* Let w : W → M over I, and w̄ : W × F → W ×_I H the map it names. Put W′ := W ×_I Q, a cover of W.
+   - If w̄ is invertible, then over W′ the map w′ lands in V, since bi-invertibility is the iso-object property over ⊤ (I2). So w′ factors through Fr(H). Then w^*Fr(H) ⊆ W is a mono through which the cover W′ → W factors, hence invertible (I4), and w factors through Fr(H).
+   - If w factors through Fr(H), then over W′ it factors through p^*Fr(H) = V (step 3), so w̄ is invertible over W′. Both sides are n-families over W, so w̄ is invertible (I4).
+   So maps W → Fr(H) over I are exactly the isomorphisms W × F ≅ W ×_I H. Since Fr(H) ⊆ M is a mono, the factorisation is unique, and higher cells are those of M.
+5. *Base change.* Steps 1–4 commute with pullback along any J → I, since (I1) and (I3) do.
+6. *Cover.* V → Q is split by the identity of F, so it is a cover; Q → I is a cover; V → Fr(H) → I is their composite, so Fr(H) → I is a cover (I3). ∎
+
+**Consequences.**
+- The two readings of "locally F" agree. If Fr(H) exists and is a cover, then Q := Fr(H) trivialises H tautologically. Conversely, Proposition J1-loc.
+- Theorem A′ (§6.2) holds for every locally trivial n-family over every groupoid, with no frame object assumed.
+- For two locally trivial F-families E, E′ over I, the iso-object Iso_I(E, E′) exists: with f, f′ : I → B their classifying maps (Theorem A′), it is the pullback along (f, f′) of Iso_{B×B}(El, El) ≅ [J, B] (§6.2, univalence over B × B).
+- Theorem A of `universe-classifiers.md` (n = 0) is covered the same way.
+
+**What is left.** Iso_I(E, E′) and Hom_I(E, E′) for families E, E′ that are not locally trivial with a common fibre. In general this is a dependent product along E → I, so it asks whether maps into groupoids are exponentiable. No result in the notes uses it: every family the classifiers handle is locally trivial. Semantically it holds (slices of ∞-groupoids over a groupoid are presheaf categories); whether it follows from the rules is open. Truncation-descent's Part III result 4 uses the same input (slice exponentials make TD(n) fully faithful), but DESC-tr is a rule and that result would not give essential surjectivity, so nothing there depends on it either. Under the outbox rule "only questions the project needs" (`conjectures/README.md`) no prompt is written, and the item is closed with no consumer. It reopens if a construction needs Iso_I or Hom_I between families that are not locally trivial.

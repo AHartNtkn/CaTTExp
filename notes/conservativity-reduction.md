@@ -73,6 +73,8 @@ Then a loop in Γ that mixes coherences and action cells becomes a loop of pure 
 
 **Assessment.** S♭ is safe, and it can plausibly be proved with known tools. But item 1 rules out the algebraic structures that motivate semistrictness in the first place: monads, monoids and rewriting with endomorphisms. A user would notice at once, because ≈ would fail exactly when they write μ ∘ (μ × 1). So S♭ is worth proving as a floor, not as the surface. A larger provable surface needs (GC\*) on contexts with 1-cell loops but no scalars. The check notes that dimension-1 loops are harmless ("homs discrete up to equivalence"). The natural next class is contexts whose cells of dimension ≥ 2 have no identity in their boundaries, with loops allowed. HSS's acyclicity is a convenience of its proof there, not an obstruction. Whether Theorem HSS's proof extends to that class is the next question.
 
+> **Superseded as a route to a conversion surface (2026-12-22, §7).** Two independent readings (`reviews/conservativity-reduction-5second-5third-fresh-reading-2026-12-22.md`, PR 1836; `reviews/conservativity-restricted-relation-check-2026-12-22.md`, PRs 1837, 1839) found F1–F5, and the second showed that once the surface has conversion, ≈ᵣ on words is the full ≈ (Proposition 7.1). So no repair of (S) alone excludes the scalar case. Lemmas T, U and CR stay true (brute-forced over 8490 prefixes, PR 1836) and are reused in §7.3. The sections below are kept as the record.
+
 ## 5′. Restricting the relation instead of the contexts (2026-12-22) [argued, unchecked]
 
 > **Checked 2026-12-22 (`reviews/conservativity-restricted-relation-check-2026-12-22.md`): the route of §§5′–5‴ does not avoid (GC\*). Conservativity of ≈ᵣ is open, not refuted.**
@@ -191,6 +193,88 @@ So every comparison that C needs is step-generated, made of (P)- and (S)-compari
 *Weakest points:*
 - Step 1's claim that the naturality cell along a lifted step is joined to the lifted step. It is a coherence over Δ with one step context attached at v, which needs Lemma U for the step's prefix inside τ(v).
 - Upward closure of S, when a moving boundary is shared by a head atom and a word leaf.
+
+## 7. Conversion collapses ≈ᵣ; two ways out (2026-12-22)
+
+### 7.1 The collapse [argued; agrees with both readings]
+
+**Proposition 7.1.** In T with conversion along ≈ᵣ, any (S) that is a congruence through composition at pasting presentations, the one-map Cyl(Δ) → Γ⁺ form of PR 1836 §6 included, makes ≈ᵣ on words equal to ≈.
+*Sketch.*
+- ≈ is the congruence closure of the substitution instances of the generic A, U and D₀ instances. Each generic instance lies over its own linear pattern, which is a pasting context. So every substitution instance is a (P)-instance.
+- What ≈ᵣ was meant to lose is congruence through intermediate terms that are ill-typed without conversion. Example: from A ; B to α ; B, where t(α) = 1_f but s(B) = 1_f ∗₁ 1_f.
+- With conversion those terms type, because the boundaries agree up to ≈ᵣ in lower dimension, which is the induction hypothesis on dimension. A ; B then types at z ↦ 1_f, with A converted along ρ and B along λ. The node ;₂ then carries a reflexive cylinder at z, so one map Cyl(D³ ∨₂ D³) exists, and A ; B ≈ᵣ α ; β follows.
+- The alternative, a relation that sees which conversion was used, is not a congruence (`conservativity-restricted-relation-check` §2). ∎
+
+So the scalar case cannot be excluded by restricting the relation while the surface keeps global conversion. That leaves two ways out.
+
+### 7.2 Way X: restrict contexts
+
+**Rule.** Global conversion along the full ≈, but only in contexts where no variable or head type of dimension ≥ 2 has an identity in its boundary. Loops of dimension 1, such as t : x → x, are allowed.
+- **Keeps:** associativity data and non-unital structure: semigroups, non-unital monads (t, μ), and associativity of composites in any context; the naturals' successor and recursion; loops t : x → x, through the route of one variable per occurrence with composite boundaries (`conservativity-restricted-relation-check` §4, Theorem HSS in place of the coherence rule; HSS alone needs an acyclic endpoint graph, so the loops go through the unfolding).
+- **Loses:** every unit cell. The monad unit η : 1_x ⇒ t, the monoid unit u : 1 ⇒ m (in the one-object presentation of a monoidal category), adjunction units and counits η : 1 ⇒ g ∘ f, and every scalar α : 1_f ⇛ 1_f. A context with a monad cannot be written at all.
+- **Still to prove:** conservativity in the restricted contexts. This is the HSS route, which is unwritten.
+
+### 7.3 Way E: elaboration, with no global conversion
+
+This is the surface Anthony chose on 2026-12-14 (Q0.3, "automatic insertion, no definitional strictness", `surface-decisions.md` §11; `surface-conservativity.md` §0), and its producers are built (`surface-producers.md`). A term is accepted when, at each type mismatch, the fixed filler inserts a kernel cell:
+1. the identity;
+2. one coherence head over T₁'s generalisation, which gives each occurrence its own variable;
+3. RC;
+4. a named head.
+
+Otherwise the hole is reported. Every accepted term is a kernel term, re-checked by the kernel (S62), so conservativity holds trivially.
+
+**Tested (`checker/vignettes/32-elab-scalars.ktt`, 23 items, all as expected):**
+
+| Hole | Result |
+|---|---|
+| Monad unit law: t ⇒ 1_x ; t before (η ▹ t) ; μ | filled, inverse unitor |
+| Monad associativity: t ; (t ; t) ⇒ (t ; t) ; t before (μ ▹ t) ; μ | filled, associator |
+| Scalar: (α ▹ 1) ; (1 ◃ β) ⇛ (α ; β) ▹ 1 over (X, C, f, α, β : 1_f ⇛ 1_f) | **reported**: "a boundary in its support is a composite, so the support is not a pasting context. No strict normal form: al : id2(f) -> id2(f) has a composite or identity boundary" |
+| Scalar braiding: (α ▹ 1) ; (1 ◃ β) ⇛ (1 ◃ β) ; (α ▹ 1) | **reported**, same message |
+| Control: the braiding shape with distinct 2-cells p : f ⇒ g and q : g ⇒ h in place of 1_f | filled |
+
+So the elaborator already reports exactly in the scalar case, and it applies Way X's restriction **one hole at a time**, not to the whole context. A monad's η may sit in the context. Only a hole whose own support has an identity-bounded generator of dimension ≥ 2 is refused. The user then writes the cell explicitly. Those holes are genuine choices, as the Eckmann–Hilton braiding shows.
+
+> **Checked 2026-12-22 (`reviews/conservativity-ways-out-check-2026-12-22.md`, `checker/vignettes/33-elab-congruence.ktt`):** Proposition 7.1 holds, and Way E stands, but the elaborator does not refuse exactly the scalar case. It also refuses a whisker distribution next to μ, δ or η, with no scalar in the context, although the cell is the distribution coherence whiskered. So (I3) is false as claimed, and (I2) fails for the current filler. Repair: a congruence step in the filler, for one differing argument with parallel values. (I2) should be stated for steps between parallel words.
+
+**What has to be proved instead of conservativity: insertion is coherent enough to go unnoticed.**
+- **(I1) Determinism.** The filler is a fixed procedure, so it is a function. This is true by construction.
+- **(I2) Stability under the user's rewrites.** Suppose t is accepted and t′ differs from t by a (P)-instance at a position. Then t′ is accepted, and the two elaborations are joined by a kernel cell. *Route:* each inserted coherence lies over T₁'s generalisation, which is a pasting presentation of the hole's ends. By Lemma CR (brute-forced in PR 1836), the presentations used for t and t′ have a common positional refinement. Over it, the two insertions are parallel coherences, joined by the coherence rule. The positional form keeps ℓ out, because occurrences keep their positions (§5″ item 5, which the brute force confirms for (P)-steps).
+- **(I3) The refusal set, measured (2026-12-22).** `kcheck --hole-sweep` over all 36 vignettes 01–32 found 537 sites:
+  - 305 filled with the item still checking: 298 by one head, identity or read off, 6 by a named coherence, and 1 by the inverse of a one-head fill;
+  - 217 with no type at the hole, of which 192 are in a `let` without a declared type and 25 have a type the arguments do not fix;
+  - 15 filled, but the item no longer checks;
+  - **0 refused**.
+
+  So nowhere in the corpus does the filler refuse a typed hole. The scalar refusals of vignette 32 are the only ones known.
+- **(I2) is not automatic: the 15 "filled, item fails" sites (vignettes 18, 28, 29, 31).** In each, the filler inserts a parallel coherence, such as `ins[…]`, where the author wrote `assoc` or `assoc'`. A later step then names the author's cell in its type. The kernel has no conversion, so it reports "argument mismatch" between two parallel coherences, which are joined but not equal. This is (I2) failing at term level: users *do* notice the insertion when a later cell depends on which coherence was chosen. Two repairs, both producer-side:
+  - **(a) canonical choice:** when a named coherence in scope has the hole's type, return it, so these 15 sites would get `assoc` or `assoc'` back;
+  - **(b) insertion at argument mismatches:** two parallel coherences over one pasting presentation are joined by one coherence (the coherence rule, over the common refinement given by Lemma CR), and the elaborator inserts that join where the mismatch occurs. This is the "automatic insertion" of Q0.3 applied at argument positions, as Q8.3 already does for currying.
+
+  (a) is cheap and fixes the corpus. (b) is what (I2) needs in general.
+
+**Surface features of the spec under Way E.** All of them survive, because none needs global conversion:
+- holes and the filler tactics (Q5.1 C, Q9.4 B);
+- lifts by pattern matching with β inserted (Q7.2 B);
+- families by recursion (Q9.3 B);
+- implicit currying (Q8.3 B);
+- marks on declarations (Q3.1);
+- the BREP formers.
+
+What does not exist is the T_≈ reading, in which ≈-equal terms are *the same* term. Under Way E they are joined by inserted cells.
+
+### 7.4 Comparison
+
+| | Way X | Way E |
+|---|---|---|
+| Monads, monoids, adjunctions | cannot be written | written; their unit and associativity holes are filled (vignette 32) |
+| Scalars α : 1_f ⇛ 1_f | excluded from contexts | allowed; holes among them are reported, and the user writes the cell |
+| ≈-equal terms | identical | joined by an inserted cell |
+| Proof obligation | conservativity in restricted contexts (HSS route, unwritten) | (I2) stability, from Lemma CR (verified); it needs the producer repairs (a) and (b) above, since 15 corpus sites show it failing at term level; (I3) measured: 0 refusals at typed holes |
+| Status | not built | adopted (Q0.3) and built (`surface-producers.md`) |
+
+**The evidence decides for E.** It keeps everything X keeps and adds every unit. Its one cost, the report at scalar holes, is where the kernel genuinely has more than one answer. The semistrict reading T_≈ stays an open research question through (GC\*) (outbox r6), and no surface feature depends on it.
 
 ## 6. What is left
 

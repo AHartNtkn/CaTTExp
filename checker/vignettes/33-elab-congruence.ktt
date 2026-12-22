@@ -1,0 +1,34 @@
+-- Elaboration without global conversion: holes next to a generator with a
+-- composite or identity boundary (notes/reviews/conservativity-ways-out-check-2026-12-22.md).
+-- The whisker distribution d : whiskR(vcomp(a, b), t) -> vcomp(whiskR(a, t), whiskR(b, t))
+-- is filled on its own. Whiskered by mu, delta or eta it is refused, although
+-- the cell is d whiskered, and is filled when the user writes the whiskering.
+-- None of these contexts has a scalar.
+import "prelude.ktt"
+check "distribution alone" (x : *) (t : x -> x) (a b : t -> t)
+  : whiskR(vcomp(a, b), t) -> vcomp(whiskR(a, t), whiskR(b, t)) := ?
+fail "before mu: refused" (x : *) (t : x -> x) (mu : comp(t, t) -> t) (a b : t -> t)
+  : vcomp(whiskR(vcomp(a, b), t), mu) -> vcomp(vcomp(whiskR(a, t), whiskR(b, t)), mu) := ?
+check "before mu: filled under a written whiskering" (x : *) (t : x -> x) (mu : comp(t, t) -> t) (a b : t -> t)
+  : vcomp(whiskR(vcomp(a, b), t), mu) -> vcomp(vcomp(whiskR(a, t), whiskR(b, t)), mu) := whiskR3(?, mu)
+fail "after delta: refused" (x : *) (s t : x -> x) (d : s -> comp(t, t)) (a b : t -> t)
+  : vcomp(d, whiskR(vcomp(a, b), t)) -> vcomp(d, vcomp(whiskR(a, t), whiskR(b, t))) := ?
+check "after delta: filled under a written whiskering" (x : *) (s t : x -> x) (d : s -> comp(t, t)) (a b : t -> t)
+  : vcomp(d, whiskR(vcomp(a, b), t)) -> vcomp(d, vcomp(whiskR(a, t), whiskR(b, t))) := whiskL3(d, ?)
+fail "after eta: refused" (x : *) (t : x -> x) (eta : id(x) -> t) (a b : t -> t)
+  : vcomp(whiskR(eta, t), whiskR(vcomp(a, b), t)) -> vcomp(whiskR(eta, t), vcomp(whiskR(a, t), whiskR(b, t))) := ?
+check "after eta: filled under a written whiskering" (x : *) (t : x -> x) (eta : id(x) -> t) (a b : t -> t)
+  : vcomp(whiskR(eta, t), whiskR(vcomp(a, b), t)) -> vcomp(whiskR(eta, t), vcomp(whiskR(a, t), whiskR(b, t))) := whiskL3(whiskR(eta, t), ?)
+-- Stability: the second item is the first with whiskR(vcomp(a, b), t)
+-- rewritten inside the identity cell. The first is accepted, the second not.
+check "stability: before the rewrite" (x : *) (t : x -> x) (mu : comp(t, t) -> t) (a b : t -> t) (m : vcomp(whiskR(vcomp(a, b), t), mu) -> vcomp(whiskR(vcomp(a, b), t), mu))
+  : vcomp(whiskR(vcomp(a, b), t), mu) -> vcomp(whiskR(vcomp(a, b), t), mu)
+  := vcomp2(id3(vcomp(whiskR(vcomp(a, b), t), mu)), vcomp2(?, m))
+fail "stability: after the rewrite" (x : *) (t : x -> x) (mu : comp(t, t) -> t) (a b : t -> t) (m : vcomp(whiskR(vcomp(a, b), t), mu) -> vcomp(whiskR(vcomp(a, b), t), mu))
+  : vcomp(vcomp(whiskR(a, t), whiskR(b, t)), mu) -> vcomp(whiskR(vcomp(a, b), t), mu)
+  := vcomp2(id3(vcomp(vcomp(whiskR(a, t), whiskR(b, t)), mu)), vcomp2(?, m))
+-- Scalars: associativity and distribution are pasting instances, and are filled.
+check "scalars: associativity" (X C : *) (f : X -> C) (al be ga : id2(f) -> id2(f))
+  : vcomp2(al, vcomp2(be, ga)) -> vcomp2(vcomp2(al, be), ga) := ?
+check "scalars: distribution" (X C : *) (f : X -> C) (al be : id2(f) -> id2(f))
+  : whiskR3(vcomp2(al, be), id2(f)) -> vcomp2(whiskR3(al, id2(f)), whiskR3(be, id2(f))) := ?

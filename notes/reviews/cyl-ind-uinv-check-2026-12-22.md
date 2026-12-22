@@ -11,6 +11,8 @@
 - **Iteration is repaired.** With c marked `uinv` in A, ind can be used at the generic cylinder. That settles points 1 and 3 of §0 of the first check.
 - **Recommendation: don't add the mark.** Repaired for C, the rule loses telescopes with `inv` entries, which clause contexts and opaque arities have. The plain-`inv` rule is sound in the coinductive model.
 
+*Outcome:* while this was being written, the restriction was dropped and no mark was added (`s-forall-nat-draft.md` §5.0, PR 2195). The review is kept as the reason not to bring the mark back.
+
 ## 1. The rules the mark needs
 
 Neither text lists them. Reading `uinv` as "equivalence in the model" and plain `inv` as "has an Inv-tower", which is how C has to read it (`marks-soundness.md` §12 (3)), each clause that concludes `inv` falls into one of three groups.
@@ -103,8 +105,6 @@ The two rows on C differ less than they seem to. The kernel's tower sources alre
 
 | Item | Owner |
 |---|---|
-| Choose between the mark and plain `inv`, with §§2, 3 and 5 as input | the comparison under way; then "Settle what the surface may identify" (S66) |
-| If the mark is kept: the table of §1, §3's restriction on Π, and `uinv` cells in Cmp_Q | "Find unbiased rules for the kernel" |
-| Introduction for Cmp_Q at ∀-clauses, or the primitive comparison | "Find unbiased rules for the kernel" |
+| Restate `cylinder-induction.md` with plain `inv` and the primitive comparison of draft §5.1 | "Find unbiased rules for the kernel" |
 | Gluing of ind at plain `inv` | "Prove the whole kernel sound" |
 | A second reading of §§2–3 | the coordinator to assign |

@@ -370,11 +370,11 @@ These are what the round-4 prompt asks for in a different form. If they hold, co
 
 **DESC at a partial μ: settled.** The action on an `inv` cylinder θ is derivably `inv` at every μ. This is the R_μ instance of (LIFT-inv) (spec §9.2, `marks-soundness.md` §11.2 (i)), which uses that R_μ is mono, so no tower arises. (DESC-cc) gives the mates at a cocartesian θ that is not invertible.
 
-**Decision.** This is not clearly progressing in house. The step left on both routes is the general-context contractibility, which is open in the literature already for plain Catt_sua. Under rule 12 it goes to the outbox as round 5 (`conjectures/outbox/semistrict-surface-heads-r5.md`, checked and corrected in PR 1537). In house the items of the PR 1526 check's §6 continue: removing action cells with (C3) and (C4); DES's composite action; the three additions to §3.6 and the change of Θ; the FULL and SUB reasons; DESC for changes of γ.
+**Decision.** This is not clearly progressing in house. The step left on both routes is the general-context contractibility, which is open in the literature already for plain Catt_sua. Under rule 12 it goes to the outbox as round 5 (`conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md`, checked and corrected in PR 1537). In house the items of the PR 1526 check's §6 continue: removing action cells with (C3) and (C4); DES's composite action; the three additions to §3.6 and the change of Θ; the FULL and SUB reasons; DESC for changes of γ.
 
 ### 4.7 What round 5's 𝒦 leaves out, and whether a yes to Q1 extends (2026-12-22) [argued; checked with fixes, `reviews/r222-omitted-rules-check-2026-12-22.md`]
 
-*Thread "Settle what the surface may identify", at the coordinator's request after the second collapse test (PR 1555).* `conjectures/outbox/semistrict-surface-heads-r5.md` asks Q1 for a signature 𝒦 smaller than the kernel. Below is what it leaves out, and whether a proof of Q1 would carry over. The tests are the ones a proof of Q1 has to pass anyway:
+*Thread "Settle what the surface may identify", at the coordinator's request after the second collapse test (PR 1555).* `conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md` asks Q1 for a signature 𝒦 smaller than the kernel. Below is what it leaves out, and whether a proof of Q1 would carry over. The tests are the ones a proof of Q1 has to pass anyway:
 - the former needs an action (C1)–(C5) on its arguments;
 - its side conditions must be invariant under ≈, or met by evidence along the comparison cells that the proof produces (condition 2′ in the prompt's item 5);
 - any computed result type needs condition 2.

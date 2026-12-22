@@ -1,6 +1,6 @@
 # Second collapse test: round-5 heads prompt
 
-*2026-12-22, thread "Check the DJ over L derivation". The object is `conjectures/outbox/semistrict-surface-heads-r5.md` on main at aec9bcca, after the first check's corrections (PR 1537, `semistrict-surface-heads-r5-prompt-2026-12-22.md`). I followed the rule in `conjectures/README.md`: break the stated rules, then compare them with the spec. I compared against spec §9.3 in signature form (PRs 1532–1542), §6.8, §6.9 and §9.2. This is a check by hand.*
+*2026-12-22, thread "Check the DJ over L derivation". The object is `conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md` on main at aec9bcca, after the first check's corrections (PR 1537, `semistrict-surface-heads-r5-prompt-2026-12-22.md`). I followed the rule in `conjectures/README.md`: break the stated rules, then compare them with the spec. I compared against spec §9.3 in signature form (PRs 1532–1542), §6.8, §6.9 and §9.2. This is a check by hand.*
 
 **Verdict: ready to send.** I found no collapse from the text as written. I made four small fixes in the prompt.
 

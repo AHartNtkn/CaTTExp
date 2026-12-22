@@ -1,6 +1,6 @@
 # Two chosen comparisons and the missing triangle (ledger S66(c))
 
-*Thread "Settle what the surface may identify", 2026-12-22. Source: the heads r5 response, `conjectures/outbox/semistrict-surface-heads-r5-analysis.md` (to be filed after its independent check, owner "Check the DJ over L derivation"). Status: argued; the survey and the repair are unchecked.*
+*Thread "Settle what the surface may identify", 2026-12-22. Source: the heads r5 response, `conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md` (filed; independently checked CORRECT, `reviews/semistrict-surface-heads-r5-response-check-2026-12-22.md`). Status: argued; the survey and the repair are unchecked.*
 
 ## 1. The defect
 
@@ -27,7 +27,7 @@ The heuristic is that a former can be twisted in the response's way exactly when
 |---|---|---|---|
 | FULL | ⟨–⟩, ε, η; cells lift only between maps of the form ⟨h⟩ ((higher)) | quasi-inverse | **yes**, by the response |
 | SUB | ⟨–⟩, ε, η (SUB-η); cells lift between ⟨h⟩'s | quasi-inverse | **yes**, expected by the same construction (not written out) |
-| BREP | Λ, β, primitive η (BREP-η); Λ on cells for arbitrary parallel u, u′ with an `inv` comparison to the transfor | quasi-inverse, but the fully faithful clause is already there | **yes as stated**, since η is an independent generator. The remedy is at hand: η := Λ on cells of β_{π∘f} |
+| BREP | Λ, β, primitive η (BREP-η); Λ on cells for arbitrary parallel u, u′ with an `inv` comparison to the transfor | quasi-inverse at nonempty Δ, but the fully faithful clause is already there | **At empty Δ (limits): no.** BREP-η is uni^w at n = 1 in horn form, and (J2) is the triangle (spec §6.2), per the check. **At nonempty Δ: yes as stated.** (C1)–(C4) state no π ∘ η ≅ β. The remedy is at hand: η := Λ on cells of β_{π∘f}, which is the limits pattern extended |
 | INIT, colimits, μΔ, residuals, ⊗ | BREP instances: rec = π_σ, uniqueness = BREP-η | as BREP | as BREP, fixed with it |
 | DES | t⁻ˡ, λ_t and t⁻ʳ, ρ_t, chosen separately | bi-invertible | **no** expected. Each half is a point of a contractible fibre, since t is invertible |
 | DESC | glue(e) with R_μ gp(e) ≅ e; lifts v of cells θ with R_μ v ≅ θ | fully faithful plus one comparison; there is no primitive η | **no** for these rules. **To check:** whether the Fib(S)-data of gp(e) (ℓ^♮, unit, ε^♮) include the triangle identities. An adjunction without them is again free data |
@@ -43,6 +43,11 @@ The heuristic is that a former can be twisted in the response's way exactly when
 - *Alternative.* Keep η and add a marked triangle (η_f ▹ ι) ⇒ ε_{f;ι}, with all its higher compatibilities. Deriving η gives that tower for free, so I recommend deriving.
 
 **Effect on the counterexample.** With η derived, the second reading of §3 of the response is no longer a valid reading. The lift of ε_{m} is determined up to the raw cells that the fully faithful clause provides. The response's §5 shows that the triangle joins δ_b to 1_z and inhabits the type. The response leaves open whether the triangle alone suffices for Q1.
+
+**From the independent check (F1–F3).**
+- *F1.* The kernel has the defect: spec §6.8 FULL-η, `Binder/Full` kEta and kcheck's etaf are all independent of ε. The kernel's FULL also has η on cells of every dimension and inverse-law formers, which 𝒦 lacks. The response's syntactic reading does not cover those, but a semantic twist (η composed with j⟦T⟧) satisfies them. So the kernel counterexample transfers semantically and rests on kernel soundness (a sketch). The fragment proof of the response's §7 does not.
+- *F2.* The same shape is expected in SUB-η, in BREP-η at nonempty Δ, and possibly in DESC, with a ≈-variation of a parameter in place of FULL's body. This agrees with §3. The survey still needs its own independent check.
+- *F3.* The §6 rule's clause 2 is false in the twisted model, since δ₀ ≈ δ₁ have different interpretations there. So the strong rule is sound only where ≈ already holds semantically. It is not a design option, which settles item (d) below against it.
 
 ## 5. What is left
 

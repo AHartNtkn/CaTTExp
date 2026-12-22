@@ -1,6 +1,6 @@
 # Check of the round-5 heads correction (descent at lax index 2-cells)
 
-*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Subject: `conjectures/outbox/semistrict-surface-heads-r5-correction.md` as in PR 1624, with the unchanged r5 prompt and the cores r4 response. By hand, argument level. The script of the response was not run.*
+*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Subject: `conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md` as in PR 1624, with the unchanged r5 prompt and the cores r4 response. By hand, argument level. The script of the response was not run.*
 
 | Question | Verdict |
 |---|---|

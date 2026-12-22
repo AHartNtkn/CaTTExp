@@ -1325,7 +1325,11 @@ Spec §9.2 puts no invertibility condition on the family's cell over a marked in
 - **(2)** The new conjugators are of the same two kinds. ϑ_τ is inv, so it meets the new condition.
 - (LIFT-inv) at R_μ also needs the repaired Desc^μ.
 
-If the rule's final form differs from K_α, only the β component needs rewording. This is unchecked (by hand). It goes into the same independent check as §32.4 once the rule is settled.
+**Rule settled 2026-12-22 (PR 1605, spec §9.2).** At d = 2 it is exactly K_α inv, so this reading stands. Two additions:
+- At d ≥ 3, κ_v is built from the boundary comparisons, and the transport alternates by parity. At odd d it sits at the target, because CF-hom's hom maps are cartesian. At d = 3: κ_v : κ_w ⇛ κ_{w′} ∘ (γ(v)_! ▹ Ē_f). β gets one component per marked entry of each dimension, each argued the same way, and (B2) gets the matching marks on κ_v^J.
+- k-cells of Desc^μ have inv components at every marked entry. This closes the same hole for DESC_{k+1}, and it gives θ's comparisons inv along marked variables for free, for (LIFT-inv) at R_μ and route (B).
+
+Maps over unmarked 1-cells are not required to be cocartesian. This settles (R1) of the marked-gluing filing (§38.5 item (f)). This is unchecked (by hand). It goes into the same independent check as §32.4 once the rule is settled.
 
 ### 38.4 Parts I–II of the marked-gluing response: checked, no gap (`reviews/marked-gluing-parts-1-2-check-2026-12-22.md`, PR 1579)
 

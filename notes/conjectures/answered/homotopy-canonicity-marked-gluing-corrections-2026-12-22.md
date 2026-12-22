@@ -7,7 +7,7 @@ These are project notes on the response files `homotopy-canonicity-marked-gluing
 - The analysis and Part III passed with no gap at argument level for formers 1–8 under the corrected rules (`../../reviews/marked-gluing-response-analysis-check-2026-12-22.md`, PR 1583).
 
 **Readings under which the response holds** (from the second check):
-- (R1) Part III holds only if the family's cell over a marked index cell of dimension ≥ 2 is the distinguished one. The response never says this for families of fibrations. In the kernel this is the Desc^μ repair (K_α inv, spec §9.2, owner "Settle the kernel mark judgment").
+- (R1) Part III holds only if the family's cell over a marked index cell of dimension ≥ 2 is the distinguished one. The response never says this for families of fibrations. In the kernel this is the Desc^μ repair (K_α inv at d = 2, and inv comparisons at every marked entry in higher dimensions), **settled 2026-12-22 in spec §9.2 (PR 1605)**.
 - (R2) The structure maps in former 4 include precomposition with maps of fixed objects.
 - (R3) Compatibility with lifts is meant in every dimension. This is recorded in the correction file.
 

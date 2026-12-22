@@ -1,6 +1,6 @@
 # The globe test (GLT) as a kernel rule
 
-2026-12-22, "Prove the whole kernel sound", at the coordinator's request, after `reviews/invertibility-cores-r6-cut-one-check-2026-12-22.md` §4. Argument level. **Independently checked 2026-12-22: PASS, no substantive repair** (`reviews/globe-tests-check-2026-12-22.md`; its four wording points W1–W4 go in with the rules, and its correction about (P) is applied in §§4–5). Not yet in the spec. Ledger E27.
+2026-12-22, "Prove the whole kernel sound", at the coordinator's request, after `reviews/invertibility-cores-r6-cut-one-check-2026-12-22.md` §4. Argument level. **Independently checked 2026-12-22: PASS, no substantive repair** (`reviews/globe-tests-check-2026-12-22.md`; its four wording points W1–W4 go in with the rules, and its correction about (P) is applied in §§4–5). **In spec §3.9** (PR 2069), with the simple instance (GLB-Σ) and C5⁺ rows 49–50. Ledger E27.
 
 (GLT) (`truncation-from-homs.md` §2): a map W ⊗ D¹ → Z collapses if it collapses along every U ⊗ Dᵏ → W, with U a groupoid. Read as a 1-cell α between maps W → Z, "collapses" means "invertible". So (GLT) is (INV-pt) (spec §3.3, which handles the points) plus a **mixed-cell half**: α is pseudo if it is pseudo along every groupoid-parametrised globe.
 

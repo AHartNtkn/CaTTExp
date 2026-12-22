@@ -293,7 +293,7 @@ The geometric inputs are not stated in the module: truncation preserving product
 | (K1) | **closed** (review §4) |
 | (J1)-general | **closed for locally trivial families (§7)**: a family trivial over a (−1)-connected cover has a frame object, so "locally F" in the cover sense and in the frame sense agree. Left over: Π along arbitrary groupoid fibrations; no consumer, so closed as a ledger item (§7) |
 | Agda-join | **join estimate done (1-truncated, (m, m′) = (0, −1)):** `Descent/JoinContractible`: for X connected and G inhabited, any cocone J of X ← X × G → G satisfying descent for maps (`DescMap`) is contractible; DescMap is satisfiable (the cone on G, X = ⊤). Honesty review passed (nits fixed). Not checked: the groupoid pushout for general X, the step T_{k+1} ≃ T_k * G, other (m, m′), higher h-levels; these are covered by the researcher answer and need no rule, so they are not listed as open |
-| S64(b′), (d′) | reopened by the ledger audit check (PR 1315) and listed under this thread: (H1), (Inv-ff) (reduced to (Ps×), §8), DESC^∘ (only consumer the cocartesian half of (d′), §9), and (b′)'s items (i) and (ii) in `two-tier-redecisions.md` §1.5. Low priority: no rule or soundness claim depends on them |
+| S64(b′), (d′) | reopened by the ledger audit check (PR 1315) and listed under this thread: (H1), (Inv-ff) (rests on (Ps×), the localisation's own tensor condition, §8, §10.2), DESC^∘ (only consumer the cocartesian half of (d′), §9), (b′)(i) done (§10.1), and (b′)'s items (i) and (ii) in `two-tier-redecisions.md` §1.5. Low priority: no rule or soundness claim depends on them |
 
 ## 7. (J1) for locally trivial families (2026-12-22)
 
@@ -353,3 +353,30 @@ DESC^∘ is DESC with cartesian fibrations in place of cocartesian ones: gluing 
 - The free-fibration adjunction (DJ_L: maps π ↓ C → F in Fib(C) are maps π → F over C) shows that L ↓ C and Loc_{W′}(G ↓ C) corepresent the same functor on Fib(C), *once* Loc_{W′}(G ↓ C) is known to lie in Fib(C), which is (H). So this route is circular, and no other route was found.
 
 Status: **DESC^∘ derivability open; its only consumer is the cocartesian half of (d′).** No model separating DESC from DESC^∘ is known. Both are sound, so the fallback for that half is to add DESC^∘-univ (only along dom, or in general) as a clause with no soundness obligation of its own. Owner: this thread, low priority.
+
+## 10. The level-n horns under D_{2,3,…}, and where (Ps×) stands (2026-12-22)
+
+### 10.1 (b′)(i): written check of item 3 of `two-tier-redecisions.md` §1.5
+
+Write D := D_{2,3,…}. It reverses every cell of 𝒦 of dimension ≥ 2, so on a hom 𝒦(W, X) it is the total dual (–)° (K = all), and it fixes objects and 1-cells of 𝒦.
+
+**Level 1, the comma (the shape CF-L uses).** Let f : a → c, g : b → c, and f ↓ g the lax limit of the cospan with one leg marked. A point of 𝒦(W, f ↓ g) is a cone T = (s, t, φ : f s ⇒ g t). A 1-cell T → T′ (a 1-transfor, the level-1 horn filler's boundary) is σ : s ⇒ s′, τ : t ⇒ t′ and a comparison Σ : φ ; gτ ⇛ fσ ; φ′, read as paths f s → g t′ in the hom, with Σ `inv` over the marked leg.
+Apply D:
+- φ^D : g t ⇒ f s, so T^D = (t, s, φ^D) is a cone of g ↓ f;
+- σ^D : s′ ⇒ s and τ^D : t′ ⇒ t, so the 1-cell runs T′^D → T^D, as K = all requires;
+- composites of hom 1-cells reverse their order and Σ's source and target swap, so Σ^D : φ′^D ; fσ^D ⇛ gτ^D ; φ^D, as paths g t′ → f s.
+A 1-cell T′^D → T^D of g ↓ f has components (τ^D, σ^D) and comparison "source cone cell, then the whisker of the target-side leg ⇛ the whisker of the source-side leg, then the target cone cell", which is φ′^D ; fσ^D ⇛ gτ^D ; φ^D. That is Σ^D, in the same lax direction, not the oplax one. Inverses of reversed cells are the reversed inverses, so `inv` comparisons stay `inv`. The marked leg moves with the swap, which matches item 2 there (the dual of p ↓ X is X ↓ p).
+
+**Lax cotensor [⟦D¹⟧, E].** The same computation with f = g = 1_E gives (s, t, φ) ↦ (t, s, φ^D) and the same comparison pattern, i.e. [⟦D¹⟧, E] composed with the swap.
+
+**Every level.** A level-n horn of chapter 6 is built from transfors Dⁿ ⊗ Cone(Γ), with comparison cells the cells of the Gray cylinder that lie over diagram generators. On homs, D is (–)°. Ara–Maltsiniotis give (A ⊗ B)° ≅ A° ⊗ B° in the same factor order (op and co each swap the factors; ° = op ∘ co swaps twice), which is Proposition D1 (`closed-structure.md`, sign arithmetic Agda-checked). (Dⁿ)° ≅ Dⁿ, by the automorphism that reverses every cell of the globe. So D sends the level-n horn over Cone(Γ) to the level-n horn over Cone(Γ)°. The level-1 computation above shows that Cone(Γ)° is the cone context of the dual shape for the comma and the cotensor, and those are the only lax shapes CF-L and DJ_L use (item 1 there). Marks: a comparison over a marked generator is an `inv` cell, and D preserves `inv`. ∎ [written check, level 1 explicit, higher levels by the tensor identity]
+
+So (b′)(i) is **done** for the shapes the fibration half uses. The general claim for arbitrary lax limits is (b′)(iii), which nothing needs.
+
+### 10.2 (Ps×) is the localisation's own input
+
+§8 reduced (Inv-ff) to (Ps×): maps W × ⟦D¹⟧ → Z are the maps W ⊗ ⟦D¹⟧ → Z with `inv` naturality cells, at every level.
+- *Semantics.* (Ps×) holds in Cat_ω: the Gray tensor localised at its mixed generators is the cartesian product (Loubaton, Prop. 3.1.3.1, as cited and checked in `conjectures/answered/finite-fibration-test-higher-base-2026-11-18.md` §3). For (∞,2) this is the classical biequivalence between the pseudo Gray tensor and the product.
+- *Kernel.* The spec presents [⟦D¹⟧, C]^♮ as the cotensor whose cells between maps are pseudo squares (chapter 9, Notation), i.e. the lax cotensor with `inv` naturality cells. The localisation of §9.7 uses W × ⟦D¹⟧, and its universal property (`ordinary-math.md` Proposition 6.1) needs maps out of W × ⟦D¹⟧ to be maps W → [⟦D¹⟧, Z]^♮. That is (Ps×). So (Ps×) is not a new input. It is the tensor condition under which §9.7's localisation has its stated universal property, and every use of localisation in the notes already depends on it. Over a groupoid W it is `vestigial-review.md` Proposition 9.3.
+
+Status: (Inv-ff) holds **at the same level as §9.7's localisation**. Whether the kernel states the tensor condition explicitly, as a clause beside L-×, is a question about §9.7, not about (d′), and is recorded there.

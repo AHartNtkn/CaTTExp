@@ -1,6 +1,6 @@
 # (DESC-tr) from finite descent and initial models
 
-*2026-12-22, "Verify coherence for homwise Steiner diagrams". Argued by hand, **not yet checked independently**; no term was run in a checker. The spec is unchanged until the check.*
+*2026-12-22, "Verify coherence for homwise Steiner diagrams". Argued by hand. **Independently checked: correct with three fixes** (`reviews/truncation-descent-derivation-check-2026-12-22.md`), F1 in §2, F2 in (U) and F3 in Lemma E, all applied here. No term was run in a checker.*
 
 **Claim.** (DESC-tr) (spec §9.2) follows from finite descent (DESC at μ = all) and INIT, for every n ≥ −2, over every groupoid Y in every context. The two researcher rounds (`conjectures/answered/truncation-descent-2026-12-14.md`, `-r2-`) left essential surjectivity open. They allowed at most initial algebras of *polynomial* functors. The kernel's INIT is stronger: the source of an entry may contain finite limits and colimits of the sorts, and a sort may lie over ℕ. That is what the proof uses.
 
@@ -33,7 +33,7 @@ i : X → X                 over succ
 h : X^S_ℕ → X             over succ        X^S_ℕ := X^S ×_{ℕ^S} ℕ   (spheres in one stage)
 r : i(f(s)) ≅ h(f)        inv,  over X^S_ℕ × S
 ```
-Sources are `acc` (finite limits, cotensors by a fixed object, ×), targets are X, which is `lim`, and the base parts are 0, succ, succ and an identity cell of ℕ, which is `inv`. So INIT gives **T(Y) → ℕ**. When Y is a groupoid the sort may carry `grpd_1`, and then T(Y) is a groupoid. (Without the mark (O-init-g) gives the same.)
+Sources are `acc` (finite limits, cotensors by a fixed object, ×), targets are X, which is `lim`, and the base parts are 0, succ, succ and an identity cell of ℕ, which is `inv`. So INIT gives **T(Y) → ℕ**. The sort is unmarked, since (U) below needs models that are not groupoids. When Y is a groupoid, so is T := T(Y): Core(T) is again a model, by (SUB-uni) for y, i and h and (SUB-cons) for r. So INIT gives s : T → Core(T) with ι ∘ s ≅ 1, which is the `grpd_1` datum. ((O-init-g) does not apply, because r is a cell variable.) Tel(Y) is then a groupoid by (O-colim).
 
 Models of Δ_Y are algebras over ℕ for Φ(X) = Y ⊔ G(X), with Y over 0 and G(X) := X ⊔_{X^S_ℕ × S} X^S_ℕ placed over succ. By Lambek's lemma T ≃ Y ⊔ G(T). By VK over ℕ this is, on fibres,
 ```
@@ -42,7 +42,8 @@ T₀ ≃ Y,      T_{k+1} ≃ T_k ⊔_{T_k^S × S} T_k^S      (k a variable of �
 (T, i) is a sequence. Put **Tel(Y) := tel(T(Y))**, with η : Y → Tel(Y) from stage 0. T and Tel are functorial in Y, by rec.
 
 **Universal property (U).** Let F → B be S-local, meaning F^S ≃ B^S ×_B F, and let b : Tel(Y) → B. Restriction along η is an equivalence from maps Tel(Y) → F over B to maps Y → F over B, at every level of cells.
-*Proof.* A map Tel(Y) → F over B is a : T → F over B with a ∘ i ≅ a over B. Give F_T := F ×_B T the operation i_F over i that keeps the F-component. By S-locality, maps h_F, r_F over h, r extending i_F exist and are unique up to a contractible choice: over f ∈ F^S and its sphere in T, the value h_F(f) is the transport of i_F(f(s₀)) along r at s₀, and r_F is then determined on all of S. So maps Tel(Y) → F over B restricting to a given g : Y → F are the sections of F_T → T that are model maps for the structure (g, i_F, h_F, r_F), and INIT-J1, J2 give exactly one, with all higher cells (apply this with W ⊗ Dᵏ for the parameter). ∎
+*Proof.* A map Tel(Y) → F over B is a : T → F over B with a ∘ i ≅ a over B. Give F_T := F ×_B T the operation i_F over i that keeps the F-component. By S-locality, maps h_F, r_F over h, r extending i_F exist and are unique up to a contractible choice: over f ∈ F^S and its sphere in T, the value h_F(f) is the transport of i_F(f(s₀)) along r at s₀, and r_F is then determined on all of S. So maps Tel(Y) → F over B restricting to a given g : Y → F are the sections of F_T → T that are model maps for the structure (g, i_F, h_F, r_F), and INIT-J1, J2 give exactly one. Neither B nor Y has to be a groupoid.
+*Higher cells.* A k-cell over B between maps into F is a map into [Dᵏ, F]_B := [Dᵏ, F] ×_{[Dᵏ, B]} B. The map [Dᵏ, F]_B → [∂Dᵏ, F]_B is S-local, because cotensors by the groupoid S commute with cotensors by Dᵏ. So the case just proved, with the base [∂Dᵏ, F]_B, extends k-cells with prescribed boundary, uniquely. INIT's lax-level clause is not used. ∎
 
 (For F → B n-truncated, S-locality is (S2). For B = ⊤ and F m-truncated it is (S1).)
 
@@ -76,7 +77,7 @@ Let p : E → Y have n-truncated fibres. T(p) : T(E) → T(Y) is a map of sequen
 
 *Step.* Suppose E_k → X_k has n-truncated fibres, where E_k, X_k are the stages. Consider the map of pushout diagrams from (E_k ← E_k^S × S → E_k^S) to (X_k ← X_k^S × S → X_k^S). Its right square is cartesian, trivially. Its left square, by evaluation, is cartesian by (S2). So by VK, E_{k+1} pulls back to E_k over X_k and to E_k^S over X_k^S. That is (b) at k. Both of these have n-truncated fibres (for the second, (S2) says it is a pullback of E_k → X_k), so E_{k+1} → X_{k+1} has n-truncated fibres, by VK again.
 
-*Induction on k.* The hypothesis must be an object over ℕ. "Relatively n-truncated" says that a map δ between finite limits of E and X, over ℕ, is an equivalence (the restriction from relative (n+2)-disks to their boundaries). Let P → ℕ be the core of the object of inverse data for δ: two maps backwards and two `inv` cells. It is a finite limit of fibrewise homs over the set ℕ, which exist by R-cot⁺ over a set base (spec §9.7). A map W → P is a map W → ℕ with inverse data for the pullback of δ. Stage 0 is E → Y, which gives a point of P over 0. The step, done over the parameter object P, gives P → P over succ. So P is a model of (X → ℕ, z, s) over ℕ, and initiality of ℕ gives a section, i.e. an inverse of δ over all of ℕ. (P need not be shown to be a proposition.) Then (b) follows from the step at the variable k. ∎
+*Induction on k.* The hypothesis must be an object over ℕ. "Relatively n-truncated" says that a map δ between finite limits of E and X, over ℕ, is an equivalence. Take δ : [Dⁿ, E]_X → P_{n+2}(E/X), f ↦ (1_f, 1_f), for n ≥ 0, and the diagonal E → E ×_X E for n = −1. (The restriction from relative (n+2)-disks to their boundaries is not enough: at n = 0 it is an equivalence for the fibre ⟦D¹⟧. An inverse of δ gives both halves of the relative datum, as in `rule-replacements.md` B.3, steps 4 and 5, with (GRPD-intro-rel).) Let P → ℕ be the core of the object of inverse data for δ: two maps backwards and two `inv` cells. It is a finite limit of fibrewise homs over the set ℕ, which exist by R-cot⁺ over a set base (spec §9.7). A map W → P is a map W → ℕ with inverse data for the pullback of δ. Stage 0 is E → Y, which gives a point of P over 0. The step, done over the parameter object P, gives P → P over succ. So P is a model of (X → ℕ, z, s) over ℕ, and initiality of ℕ gives a section, i.e. an inverse of δ over all of ℕ. (P need not be shown to be a proposition.) Then (b) follows from the step at the variable k. ∎
 
 By (C4), **Tel(E) → Tel(Y) has n-truncated fibres, and its pullback along Y → Tel(Y) is T(E)₀ = E.** This is DESC-tr on objects: essential surjectivity, with the glued family ‖E‖-like and explicit.
 
@@ -89,11 +90,11 @@ By (C4), **Tel(E) → Tel(Y) has n-truncated fibres, and its pullback along Y �
 
 ## 7. Rules used, and circularity
 
-DESC at μ = all over groupoid bases (with Lemma G0, Prop. U); INIT with one sort over ℕ, and ℕ itself; finite limits; the relative filler of `trunc n`; the core; fibrewise homs over ℕ (R-cot⁺ over a set base: chapter 8's hom, Prop. U and decidable equality on ℕ, from INIT). None of these is derived with (DESC-tr) in the spec. EX, which is, does not occur.
+DESC at μ = all over groupoid bases (with Lemma G0, Prop. U); INIT with one sort over ℕ, and ℕ itself; finite limits; the relative filler of `trunc n`; the core, with (SUB-uni) and (SUB-cons); (GRPD-intro-rel); (O-colim); fibrewise homs over ℕ (R-cot⁺ over a set base: chapter 8's hom, Prop. U and decidable equality on ℕ, from INIT). None of these is derived with (DESC-tr) in the spec. EX, which is, does not occur.
 
 In the researchers' setting this proves: *an ∞-category with finite limits, finite descent and local cartesian closure, in which the functors X ↦ Y ⊔ succ_!(X ⊔_{X^S × S} X^S) on 𝒞/ℕ have initial algebras, has all n-truncations and satisfies TD(n) for all n.* Their round-2 obstruction does not apply. The telescope here is the internal one, and the internal family of stages, which they named as the missing input, comes from the initial algebra. Whether polynomial initial algebras alone suffice is not settled, and nothing in the project needs it.
 
-## 8. What a check should look at first
+## 8. What the check looked at first
 
 1. The signature of §2 against spec §9.3: `acc` for X^S_ℕ × S, and the base parts.
 2. Lemma T step 2: the homotopies ρα ≅ τ and αρ ≅ τ on M_{≥1}, and that quotienting by α then τ agrees with τ then α.

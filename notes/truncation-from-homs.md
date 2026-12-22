@@ -288,7 +288,7 @@ So the question for the kernel is whether D_Z(X) can be built by finitely many r
 
 Owner of all three: this thread.
 
-### 8.4 Towards a finite derivation of (T-hom-pt) [argued 2026-12-22; read in `reviews/truncation-request-fourth-revision-read-2026-12-22.md`, except (G-abs), which is not checked]
+### 8.4 Towards a finite derivation of (T-hom-pt) [argued 2026-12-22; read in `reviews/truncation-request-fourth-revision-read-2026-12-22.md` and, for (G-abs), in `reviews/g-abs-check-2026-12-22.md`; its repairs R1–R3 are applied here]
 
 The kernel now has (P) as (INV-pt). The question is whether the filler, that is an inverse of r, can be built by finitely many rules.
 
@@ -305,10 +305,19 @@ The trick of item 3 does not extend to other maps either. It reduces a : X → Y
 
 **What would close it.** Two things: S64(b′)(ii) for the second step, and one new principle for the first. Mapping objects over groupoid bases would be enough for the first, but less is needed.
 
-**Candidate (G-abs), abstraction over the points of a groupoid** [argued, not checked]. Let G be `grpd_1`, Y → G, and P → Y. From a section of P_g → Y_g in context Γ, g : ⊤ → G, conclude a section of P → Y in Γ, with an `inv` cell that compares its restriction to Y_g with the given one.
-- *Sound in Cat_ω.* G is a space, so it is the colimit of its points, and Y = colim_g Y_g since pullback along Y → G preserves colimits over a groupoid. So sections of P → Y are the limit over g ∈ G of the sections of P_g → Y_g. A term in context Γ, g is interpreted as a family over the space of points of G, which is an element of this limit.
-- *It closes the first gap in two uses.* Let a : X → Y be a map over G, with an inverse of a_g at the variable g. Take P := the object of (x, y, a(x) ≃ y) over Y. The abstraction gives s with a ∘ s ≃ 1. Then take the object of invertible cells s(a(x)) ≃ x over X, and abstract again. With G = Core(C) × Core(C), this gives Proposition Q from the premise of (T-hom-pt).
-- *The hypothesis on G is needed.* For G = D¹ the points give no transition, so the conclusion fails for P → Y = G with fibres ⊤, ⊤ and no arrow between them.
-- *Cost.* It is a term former, as (T-hom-pt) is, but it does not mention truncation or homs. It gives no map on its own over a base that is not a groupoid.
+**Candidate (G-abs), abstraction over the points of a groupoid** [checked at argument level: sound, no collapse found]. It is stated in LIFT form, like (FIB-tr).
 
-So with S64(b′)(ii), (T-hom-pt) could be traded for (G-abs). Until both are settled, (T-hom-pt) is the smallest rule known to give the filler. This is not a proof that no finite derivation exists from the present rules.
+```
+(G-abs)   Γ ⊢ G grpd_1,   Γ ⊢ Y → G,   Γ ⊢ P → Y,      G, Y, P not mentioning g
+          R : Sect_Γ(P → Y) → Sect_{Γ, g : ⊤ → G}(P_g → Y_g),   s ↦ s|_{Y_g}
+          ⟹  LIFT for R
+```
+
+LIFT₀ gives, for a section t over Y_g in context Γ, g, a section abs(t) of P → Y in Γ and an `inv` cell β_t : abs(t)|_{Y_g} ⇒ t. LIFT₁ says that two sections of P → Y with the same restriction are joined, and so on for higher cells. A form with abs(t) and β_t only would have no η-law, which breaks conservativity (spec §6.8).
+- *Sound in Cat_ω.* G is a space, so it is the colimit of its points, and Y = colim_g Y_g since pullback along Y → G preserves colimits over a groupoid. So sections of P → Y are the limit over g ∈ G of the sections of P_g → Y_g. A term in context Γ, g is interpreted as a family over the space of points of G, which is an element of this limit.
+- *It closes the first gap in two uses.* Let a : X → Y be a map over G, with an inverse of a_g at the variable g. Take P := the object of (x, y, a(x) ≃ y) over Y. The abstraction gives s with a ∘ s ≃ 1. For the other side, take P′ → X to be the pullback along (s ∘ a, 1) of Full([D¹, X]^♮; inv), with the *marked* cotensor. The second abstraction gives a pseudo cell s ∘ a ⇒ 1 that is `inv` at the points, and (INV-pt) makes it `inv`. The lax cotensor would not do: a section of it is a lax cell with invertible components, which need not be `inv`. With G = Core(C) × Core(C), this gives Proposition Q from the premise of (T-hom-pt).
+- *The hypothesis on G is needed.* For G = D¹ the points give no transition, so the conclusion fails for P → Y = G with fibres ⊤, ⊤ and no arrow between them.
+- *Cost.* It is a term former, as (T-hom-pt) is, but it does not mention truncation or homs. It gives no map on its own over a base that is not a groupoid. For G finitely presented it is admissible, so its content is at abstract G such as Core(C).
+- *Constraint on later rules.* A rule that gives a path b → g at a generic point g of G, for example from connectedness, would collapse together with (G-abs): over BZ it would give a section of the universal cover.
+
+So once S64(b′)(ii) closes, (T-hom-pt) can be replaced by (G-abs): Proposition Q by two abstractions, then item 1 for the target pole, then item 1 under D_{2,3,…} for the source pole. Until then, (T-hom-pt) is the smallest rule known to give the filler. This is not a proof that no finite derivation exists from the present rules.

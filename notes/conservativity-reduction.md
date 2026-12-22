@@ -600,6 +600,41 @@ So the only places are opaque definitions and neutral eliminations of user schem
 
 *Should the kernel write the boundaries?* Yes. It is CaTT's own style, where coh_{Δ,A}[σ] passes every face through σ, and T loses nothing by it. The spec should state (D) as the raw syntax of FULL's body and of the destructors and lifts. That is a spec edit for the thread that owns the kernel's syntax. r7 is revised in place to state (D), to give this failure as a known fact, and to ask Q1 with (D).
 
+**Design after the fourth answer: faithfulness modulo unfolding (2026-12-22) [design proposal, from the coordinator's suggestion; the (S-∀-nat) rule is unchecked].**
+
+*The fourth answer* (`conjectures/outbox/semistrict-surface-heads-r7-display-analysis.md`, under check by "Review the Rocq port") refutes Q1 as quantified, using a further pure mark rule of its own design. The rule has a generic premise over f : W → W, and uses its specialization f := 1_W in a second premise, where i ; f and f ; i become literally equal. The case of the fixed kernel stays open.
+- No kernel rule has that shape: a generic premise, its specialization at an identity in another premise, and a conclusion that records neither. (FULL-uni) and (FULL-mark) specialize FULL's body, but their evidence displays the body (D). The derived comparisons of (FIB-tr), (G-abs)'s β_t, (GLB), (GRPD-intro-rel) and (INV-pt) either display the generic premise or have no specialization.
+- So the problem lies in the request's quantification over further rules, which is dropped.
+
+*What every counterexample used as a generic head.*
+
+| Round | Head that reads convertible data | Removed by unfolding? |
+|---|---|---|
+| (O-i) motivation, o[(f;g);k] vs o[f;(g;k)] | opaque o | yes: the body's action transports |
+| 1 (neutral instances) | inst(hyp_f, δ) at a P-marked **variable** f, proof-relevant R | **no**: no opaque definition is involved |
+| 2 (erased boundaries) and its opaque-map variant | opaque O (body ⊤), reading evidence labels | yes: O unfolds to ⊤ |
+| 3 (unnamed schemes) | opaque O reading an instance | yes |
+| 4 (specialization) | opaque O (body ⊤) reading evidence constructors | yes, and its further rule is dropped anyway |
+
+*The statement.* If the surface derives Γ ⊢ t : A, the kernel derives |Γ| ⊢ t′ : |A| for some t′, where |−| unfolds opaque definitions. Then opaque applications need not be rigid: ≈ is a congruence in their arguments, and elaboration transports along the body's action. That action exists because every actual body is a kernel term.
+
+*What opacity keeps and loses.*
+- The surface typing of a client does not read bodies, since ≈ is syntactic. So a client is accepted for every body, and only its elaborated kernel term depends on the body. Changing a body cannot make a client fail, provided every former that a body can contain has an action. Neutral instances (round 1) are the one exception, which the next rule removes.
+- What is lost is kernel-level opacity. The kernel term of a client is checked against the unfolded body, so the kernel cannot check a client once and reuse it for all bodies. The surface-level refactoring guarantee of `opaque-definitions.md` (vignette 20) is kept.
+
+*The remaining generic head: neutral instances of user schemes.* A marked variable has no body to unfold. Quantifying over its actual instances would be a statement about closed substitutions only, which is far weaker than conservativity. Instead, give the instance an action:
+- **(S-∀-nat)** For a universal clause ∀ δ : Π, s carries R, and a cylinder δ ⇝ δ′ in Π (with evidence for its marked entries), there is a cylinder inst(e, δ) ⇝ inst(e, δ′) of R-evidence over s's action, given as a lift in (FULL-lift)'s pattern.
+- *Soundness (argued):* a universal clause is interpreted as a section of R over the ∞-category of substitutions into Π, so it is functorial in δ.
+- Round 1 then fails. δ₀ ⇝ δ₁ is a cylinder in T, because both evidences are (S-coh′) at coherences related by coherence cells. So Z₀ → Z₁ is inhabited in T.
+- With (S-∀-nat), no rigid former is left.
+
+*Compared with the alternatives.*
+- *Property evidence compared only by subject and scheme* removes the separations of rounds 2–4. But it keeps opaque applications rigid, so the surface would still not be strict inside them, and (O-i)'s motivation stays. It is a partial fix.
+- *Literal comparison* is what the user sees now: strictness stops at opaque arguments and at neutral instances. Four rounds were spent on its edges.
+- *Unfolding plus (S-∀-nat)* gives the user strictness everywhere. The proof then needs only actions (item 6, now including (S-∀-nat)), (FU), (B′) and the remaining cases of (G).
+
+*Recommendation.* Adopt faithfulness modulo unfolding and (S-∀-nat). Remove rigidity, and with it the literal-comparison parts of (D). Keep (D) itself, since it costs nothing. State Q1 for the fixed kernel. Before any new request, attempt the remaining steps in-house.
+
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
 
 **10.1 S62 under strictness that is always on: re-check the elaborated term, or trust a proved theorem?**

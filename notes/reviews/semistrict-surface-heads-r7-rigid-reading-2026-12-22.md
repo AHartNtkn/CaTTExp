@@ -98,3 +98,37 @@ I did not reread the unchanged parts in full, and I do not claim that Q1 is true
 **The gluing item (G), as changed by PR 2020.** The new text is consistent with Q2 (iv). It used the undefined name "HSS", which is now replaced by a reference to item 3. I did not recheck the argument for (G) itself.
 
 The rule and its repair are ledger item E25.
+
+**Repair (a) was adopted** in spec §9.2 (PR 2028): tr_c comes with one lax lift λ_c and the lifting rule (tr-lift), and the comparisons above are fillers. This removes the defect of this section from the kernel rule. The prompt has to be changed to the new form and read again before it is sent.
+
+## 7. Fourth reading, with (FIB-tr) in lift form (PR 2033)
+
+*Thread "Rewrite the kernel summary sheet", 2026-12-22. By hand.*
+
+**Verdict: not ready to send. (tr-cc) as stated is unsound: it makes every 2-cell of every object invertible.** The rest of the lift form resolves §6. The prompt agrees with the spec, so the spec and the kernel sheet have the same error.
+
+**The collapse.** (tr-cc) asks only that the components of θ *at points* are cocartesian. A 2-cell between maps is lax, so invertible components do not make it invertible. Its naturality cells must be invertible too.
+1. Let α : f ⇒ g be a 2-cell of any object E, with f, g : x → y. Take X = B = ⊤, so E is a fibration over ⊤ and its cocartesian 1-cells are the invertible ones. Take c = 1.
+2. Let s, T : ⟦D¹⟧ → E be the maps that classify f and g, in the order that the orientation of naturality cells asks for. Let θ : s ⇒ T be the lax 2-cell with components 1_x and 1_y and naturality cell α, up to unit coherences.
+3. The components of θ at points are cocartesian, so (tr-cc) makes θ̄ : tr_1 ∘ s ⇒ T `inv`.
+4. The identity cell of pr₀ is also a candidate. Its lift v is `inv`, and v ∘ λ_1 ≅ 1, so λ_1 is `inv`.
+5. So θ ≅ θ̄ ∘ (λ_1 ▹ s) is `inv`. Its naturality cell at the generating arrow is then `inv`, and so is α.
+
+**Repair.** The premise of (tr-cc) must also cover the cells of W. The components of θ at points are cocartesian, and its naturality cells at the cells of W are distinguished: they are in the image of the lift structure of E's hom fibrations, at the variance of their level. (tr-mark) must say the same about λ_c. In the collage λ_c has this property, and (tr-lift) needs it: a naturality cell of θ factors through that of λ_c only because the latter is cartesian. At c = 1 the premise says that θ is `inv`, so the collapse is gone.
+
+The derived comparisons then need the stronger premise at their candidates (argued):
+
+| Comparison | Why the candidate meets it |
+|---|---|
+| (tr-ps) | the lift by ℓ^♮ is pseudo, over a pseudo c |
+| (tr-nat) | λ_c restricted along h or φ |
+| (tr-comp) | the identity; and the pasting of two such cells, using (CF-wh) |
+| (tr-map) | u ▹ λ_c, only if u is cocartesian, that is, preserves distinguished cells at every level. For other u there is a lift, which is not `inv` |
+| (tr-cell) | the strengthened (tr-mark) states it |
+
+**In the prompt.**
+- (tr-mark) and (tr-cc) need the change above.
+- The paragraph after the rules says that every k-cell of Fib(X) gives a candidate with cocartesian components. That is true only for cocartesian ones.
+- "Cocartesian" for a 1-cell of E and for a k-cell of Fib(X) lost its definition when the old clauses were removed.
+- "their cells E" uses the name of the fibration. It should be E_θ, E_ζ.
+- Item 7 uses "a 2-cell with cocartesian components" in the same weak sense.

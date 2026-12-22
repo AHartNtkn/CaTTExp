@@ -30,3 +30,14 @@ The low-core item is needed only for N, graded sequences and Q(X, i). It could b
 ## Second pass (after PR 2210)
 
 All seven findings are settled in the text. One wording fix: the first form of solution now says what is to be derived. Nothing substantive is left.
+
+## Third pass (the parts added in PR 2235)
+
+The new parts are relevant, contain no project context, and can be used by an outsider after these edits, made in place:
+- (COLL) said "and likewise for cells between maps", but cells between triples were not defined, and with ⊗ they would be lax. The implication to (D)^k uses only spaces of maps, so the clause is removed.
+- (COLL) now says which cells φ preserves: cocartesian over Z₁, cartesian over Z₀, at every level.
+- The implication (COLL) ⟹ (SEG) needs the composite A → M → A to be the identity. The argument is now given: both have the triple (1, 1, 1).
+- The exponentiability assumption names the functor and says that it is not part of items 1–8.
+- The Collage question says which answers are partial. Otherwise a check in the ambient alone would answer half of it.
+
+The mathematics of the exponentiability item is being checked separately and was not checked here.

@@ -136,7 +136,7 @@ Fixpoint target_ok q (E : Ctx K) (Θ : Ctx K) (θ : Sub K) : bool :=
   end.
 
 Definition phi_decl q (E : Ctx K) ms (Θ : Ctx K) (θ : Sub K) (fs : fillers) :=
-  positive q E ms && Nat.eqb (sub_len K θ) (len Θ) && target_ok q E Θ θ && pure_ctx Θ && pure_fillers fs
+  positive eqbK q E ms && Nat.eqb (sub_len K θ) (len Θ) && target_ok q E Θ θ && pure_ctx Θ && pure_fillers fs
   && pure_ctx (cone_ctx eqbK fs Θ).
 
 (* β at a general Φ (BREP-β): the cell of cones π ∘ Λc ⇛ c, one component

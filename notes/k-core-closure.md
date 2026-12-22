@@ -1,6 +1,10 @@
 # Closure of the k-test under pseudo pushouts, without SUB's tail
 
-*2026-12-22, S64(c⁗)(ix), thread "Get the groupoid core by comprehension". This repairs `groupoid-core.md` §1.20 after its check, `reviews/k-core-block-check-2026-12-22.md` (PR 2113, by "Build one integrated Agda kernel"). That check found (K2) false as stated: the zig-zag stages are not free fibrations, and the maps between stages do not exist. It argued a repair: one free tower, its colimit, one localisation. This note writes the repair out in full, with the check's precision on (K3) and its (SUB-cons) point, and works through the check's two examples. Argument level, sketch. **Waiting for an independent check.***
+> **Superseded 2026-12-22 by `k-test-closure.md`**, which proves closure at every k ≥ 2 from the (k − 1)-core.
+
+*2026-12-22, S64(c⁗)(ix), thread "Get the groupoid core by comprehension". This repairs `groupoid-core.md` §1.20 after its check, `reviews/k-core-block-check-2026-12-22.md` (PR 2113, by "Build one integrated Agda kernel"). That check found (K2) false as stated: the zig-zag stages are not free fibrations, and the maps between stages do not exist. It argued a repair: one free tower, its colimit, one localisation. This note writes the repair out in full, with the check's precision on (K3) and its (SUB-cons) point, and works through the check's two examples. Argument level, sketch.*
+
+> **Checked 2026-12-22 (`reviews/k-core-closure-check-2026-12-22.md`): (K2′) is false as stated.** The arrows of kinds 1 and 2 (§4.3) do not exist in G_A, and adding them gives extra loops, already at A = B = C = ⊤. So §§4–5 prove nothing for k ≥ 2. §2 (k = 1), (K1) and the remark on SUB's tail are right. §3 of the check proves k = 2 without words (sketch, unchecked) and reduces k ≥ 3 to a lemma (REL). The comparisons of §7 item 4 need their own proof. **Second check, `reviews/k-core-closure-k2-check-and-rel-2026-12-22.md`:** the k = 2 proof is correct with a fix in its step 4, and closure at k follows from the (k − 1)-core with its lifting rule (sketch). **Third check, `reviews/rel-reduction-check-2026-12-22.md`:** that reduction is not circular, but it does not show that its repeated quotient is a fibration. §3 there replaces the quotient by one localisation and one coequaliser (sketch, unchecked).
 
 ## 0. Statement and why it matters
 
@@ -144,4 +148,4 @@ The two examples test different things. The first is the smallest real zig-zag, 
 ## 8. Owners
 
 - This note and the k-core route: "Get the groupoid core by comprehension" (S64(c⁗)(ix)).
-- The independent check: to be arranged.
+- The independent check: done, `reviews/k-core-closure-check-2026-12-22.md`. Its §5 lists what is open.

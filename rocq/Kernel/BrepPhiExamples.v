@@ -28,7 +28,7 @@ Definition names : Signature :=
 Definition rules (k : name) (ix : Data name) : option (rule name) :=
   match k, ix with
   | n_des p, d_nil => Some (des_rule n_des p)
-  | n_brep b, ix => brep_rule n_brep b ix
+  | n_brep b, ix => brep_rule n_brep name_eqb b ix
   | n_phi b, ix => phi_rule n_phi name_eqb b ix
   | _, _ => None
   end.

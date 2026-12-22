@@ -25,7 +25,7 @@ At D² ⊔_{∂D²} D² (§3), the same double counting gives the wrong hom. So 
 
 **Can the kernel form the family? Not as one INIT object over ℕ × A ⊔ ℕ × B with these stages.**
 - The *free-only* graded tower is presentable. It has a sort T over the grade, a point at grade 0, and step operations whose sources are finite limits T ×_A C ×_B [⟦D¹⟧, B] (finite-limit sources, K-I16), so its initial model has T_{j+1} = Φ(T_j).
-- The *correct* tower needs the identifications at each stage. In a signature these are `inv` cells into a based sort, or fibration laws as `inv` cells. Since the S77(u) repair (PR 1561, `Binder/Init` `invOK`), INIT refuses an `inv` cell into a based sort. The alternative, a recursion that calls (LOC-fib) or DESC at each stage, is a recursion into Fib over ℕ, a large elimination, which the kernel has no former for.
+- The *correct* tower needs the identifications at each stage. In a signature these are `inv` cells into a based sort, or fibration laws as `inv` cells. Since the S77(u) repair (PR 1561, `Binder/Init` `invOK`), INIT refuses an `inv` cell into a based sort. **[Corrected 2026-12-22, `reviews/init-inv-cell-based-sort-check-2026-12-22.md`: this is true of the Agda checker only. `invOK` is stricter than the spec, as PR 1561 records. Spec §9.3 admits an `inv` cell whose base part is `inv`, and the identifications here lie over one point, so their base parts are `inv`. The per-stage localisation below is what still blocks the stagewise tower.]** The alternative, a recursion that calls (LOC-fib) or DESC at each stage, is a recursion into Fib over ℕ, a large elimination, which the kernel has no former for.
 - So the family as described cannot be formed.
 
 **Repair [argued, not checked].** Do not localise stage by stage:
@@ -80,4 +80,4 @@ So the induction on k closes. The base case H_1 is Core's lifting, below. The on
 ## Owners
 
 - The repair of (K2), the precision in (K3), the (SUB-cons) dependency of the base, and the remark: "Get the groupoid core by comprehension", the author.
-- The interaction with S77(u) (no `inv` cell into a based sort, which blocks the stagewise presentation): recorded here for the author. INIT's rule is not changed.
+- The interaction with S77(u): withdrawn (see the correction above). The spec admits these cells, and only the Agda `invOK` refuses them.

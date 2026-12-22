@@ -196,7 +196,7 @@ A k-cell of E is *distinguished* if it is in the image of the lift structure at 
               equivalently u, u′ are k-cells over S between the total-space maps;
               if μ leaves some positive-dimensional variable unmarked: θ is cocartesian,
               i.e. its components are cocartesian functors and its comparison cells
-              along the unmarked variables are inv)
+              along the unmarked variables are inv; θ `inv`, by mark or evidence, meets this)
              ⟹  a cell  v : u → u′  over S,  and an invertible cell  R_μ v ≅ θ
 (DESC-univ)  μ marks every positive-dimensional variable of Γ
              ⟹  the comparison  colim_Γ[E] → glue^μ_Γ(e)  induced by the restricted cocone is inv

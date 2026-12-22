@@ -1067,3 +1067,42 @@ Spec §9.3's new source former (PAR) allows a nested initial model μΔ′ as a 
 - *Item 2 holds.* (h, μΔ′(h)) is a strong morphism of the joint signature, so its graph is a span model by induction on the nesting depth, and `rec` into it is the comparison.
 - *Item 3 needs a relative test* in the unmarked gluing: S′(U) → G(S M) ×_{G(T M)} T′(U) is right orthogonal. The terminal algebra need not satisfy the test on the 𝒱-component alone, since G(p_M) reflects derivable marks only. The same holds for `grpd_k` on a based sort in §34.10: test X′ → GX ×_{GB} P_B. In the marked gluing the original test is right.
 - *(B2) needs two more lines:* the heads of (C1)–(C4), and the evidence form `rel(p; e)`, which goes to rel(p_r; e_r) at each vertex.
+
+### 35.6 Full with point-dependent bodies: where the G-gluing breaks, and the in-house state of the marked gluing [2026-12-22]
+
+**Where exactly G-gluing breaks.** §6.1's relative interpretation evaluates terms at tuples of **actual** syntactic inputs. So a dependent object D(y) is only ever interpreted at syntactic points, and invariance of the family y ↦ D(y) along G-paths is never asked for there. The one place it is asked for is **FULL-uni at a variable point**. For h : W → A with c(h(w)) inv at a variable w, the glued lift must exist at every upstairs point u of W. The image of u in GA is a syntactic point only up to a G-path, and the upstairs test at u must agree with the downstairs derivation at that representative. That agreement is the invariance that §35.1 shows no decidable rule can give. So the defect is confined to FULL-uni (and SUB-uni, LAM-inv) at variable points whose body has point-dependent objects. Introduction at closed or substituted points, FULL-mark and ι all glue as in the response.
+
+**Consequence.** No choice of displayed data inside the G-gluing repairs this. Any repair must restrict the upstairs points u that FULL-uni must accept to those whose representative path is in D. That *is* the marked gluing (§35.3).
+
+**State of (b), soundness in a non-saturated ambient.** Take Verity's model structure on stratified simplicial sets (weak complicial sets, not necessarily saturated; Verity, *Weak complicial sets I*, Adv. Math. 2008), with inv read as "thin".
+
+| Former | Status in the non-saturated ambient |
+|---|---|
+| Free shapes, CaTT core | Street–Verity nerves of pasting shapes, with thin = identities. Expected |
+| Limits and colimits | the model structure is combinatorial, so homotopy limits and colimits exist. Marked legs read thin. Expected |
+| Gray tensor and residuals | Verity defines a Gray tensor on stratified sets and proves it compatible with the model structure (same reference). Expected; check the closedness at the ∞-level |
+| INIT | initial algebras of accessible signatures in a locally presentable ∞-category. Expected, under the repaired grammar |
+| Full, Sub | sub-objects on thin cells, closed under the operations by the complicial horn conditions. Expected |
+| DESC | needs straightening for cocartesian fibrations of non-saturated complicial sets. **Not known** |
+| (LOC-fib) | needs DESC's straightening. **Not known** |
+| (INV-clock) | concludes from an infinite tower, so it fails without saturation. Needs a localisation (prompt 2(b)). **Open** |
+
+So (b) is plausible for 1–4 and 6, and open for descent, localisation and the clock rule. (a), the presentation theorem for marked CaTT models, has no in-house approach yet. Both are what the outbox prompt asks. In-house work continues on (c) for formers 1–4 and 6, where the response's §§2–4 and 6 should carry over verbatim once paths are restricted to D.
+
+### 32.4 DESC in route (B): adopting `marks-soundness.md` §11.3 (PRs 1539, 1548) [sketch, 2026-12-22]
+
+This replaces §32's DESC item and §32.1's κ_v.
+
+**Definition.** v^J's transition cylinder is the DESC_{k+2} filler of θ^J's transition, conjugated by inv cells:
+- the restriction cells ρ;
+- R_μψ ; β ≅ T(R_μ u^J);
+- the base-change comparison β : σ*R_μ ≅ R_μσ*, with its naturality;
+- the composition comparisons of R_μ and σ*.
+
+ρ's transition is DESC_{k+2}'s restriction cell. Then v_τ ∈ D by (LIFT-inv) at R_μ. θ inv, as a mark or by evidence, meets DESC's cocartesian side condition (spec §9.2). κ_v (§32.1) is this cylinder at the constant point.
+
+**(1) β ∈ D.** §32's glue item cited "DESC's restriction cells", R_μ glue(e) ≅ e. That is a different cell; β is the one needed. β : σ*R_μ ≅ R_μσ* compares base change before and after restriction. On each piece it is the canonical comparison between two iterated pullbacks along the same square (DESC-pb), so it is a pasting of the pullback former's comparison cells, which are inv by the head-mark clause of the limit former. Its naturality cells are pastings of the same cells and their whiskerings. So β and its naturality are in D by closure. The glue item's transitions use the same β, so they are covered too.
+
+**(2) Coherence conjugators at higher faces (j ≥ 2).** At a j-face of the cube, the conjugators are cells between two pastings of the level-(j−1) conjugators. Each is the DESC_{k+1+j} filler of an identity relative to those boundaries: the comparison between two lifts of the same cell. So it is inv by (LIFT-inv) at R_μ, because its image under R_μ is a coherence over inv cells, inv by (COH-inv). By induction on j, every conjugator is in D. This is also the "one level up" step for glue and gp.
+
+**(3) Adopted.** §32's DESC item and §32.1's κ_v now read as above. *Status:* sketch. Items (1) and (2) are new and unchecked.

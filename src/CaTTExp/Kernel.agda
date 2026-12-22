@@ -22,6 +22,10 @@
 --       (CaTTExp.Binder.BrepMM): input lists ⟪–⟫, the slot action, and
 --       residual BREP with list apices (A\C, C/A and their legs).
 --       U ⊗ V and I are kb's own ∀ at pt.
+--   kh  (SLOT-coh), coh for planar substitution (CaTTExp.Binder.
+--       SlotCohSide, notes/slot-coherence.md): planar pasting
+--       contexts with inv cells in every slot; nest, unit, swap, their
+--       higher coherences and ⟪L, α, R⟫ for inv α are its instances. Its heads are inv (all are coherence-case).
 --   kd  DES (CaTTExp.Binder.Des): t⁻ˡ, t⁻ʳ, λ_t, ρ_t of an inv cell.
 --   kg  DESC₀ over a discrete colimit with grpd₁ pieces
 --       (CaTTExp.Binder.Desc0): glue, gp, gin_j, gsq_j, and the grpd₁
@@ -41,6 +45,7 @@
 -- with these former clauses:
 --
 --   formerMarks  kd _                  inv   (DES), (DES-inv)
+--                kh                    inv   (SLOT-coh) heads (coherence case)
 --                kb β, β⁻, η, η⁻,     inv   BREP's comparison cells
 --                   cone, cone⁻              (head marks, spec §4)
 --                kr β, β⁻, η, η⁻       inv   residual BREP's (K-I5)
@@ -109,6 +114,7 @@ open import CaTTExp.Binder.Embed using (Binders; extend)
 open import CaTTExp.Binder.Brep
 open import CaTTExp.Binder.BrepMM using (RKind; Shape; _==Sh_; ==Sh-sound; rcode; module MMConstructionG)
 import CaTTExp.Binder.Des as Des
+import CaTTExp.Binder.SlotCohSide as SlotCohSide
 open import CaTTExp.Binder.Desc0 using (GF; gGlue; gGp; gAsc; gGin; gGsq; _==GF_; ==GF-sound; module Desc0Construction)
 open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
 open import CaTTExp.Binder.LimHeadsM using (eqNs; eqNs-sound)
@@ -162,6 +168,7 @@ data KF : Set where
   kf : Fu.FKind → KF                    -- FULL
   ks : Su.SKind → KF                    -- SUB
   kc : CutK → Nat → Nat → KF            -- cut rows: kind, |L|, |R|
+  kh : KF                               -- (SLOT-coh)          (S40(e1))
 
 private
   T∧ : ∀ {a b} → T (a ∧ b) → T a × T b
@@ -214,6 +221,7 @@ kg a      ==KF kg b      = a ==GF b
 kf a      ==KF kf b      = a Fu.==F b
 ks a      ==KF ks b      = a Su.==S b
 kc k a b  ==KF kc l c d  = (ccode k ==ℕ ccode l) ∧ ((a ==ℕ c) ∧ (b ==ℕ d))
+kh        ==KF kh        = true
 _         ==KF _         = false
 
 ==KF-sound : ∀ x y → T (x ==KF y) → x ≡ y
@@ -221,6 +229,7 @@ _         ==KF _         = false
 ==KF-sound (kp ms a) (kp ns b) h =
   let (h₁ , h₂) = T∧ {eqNs ms ns} h in cong₂ kp (eqNs-sound ms ns h₁) (==BF-sound a b h₂)
 ==KF-sound (kl k) (kl l) h = cong kl (==ℕ-sound k l h)
+==KF-sound kh kh _ = refl
 ==KF-sound (ka a n b) (ka c m d) h =
   let (h₁ , h₂) = T∧ {a ==ℕ c} h
       (h₃ , h₄) = T∧ {n ==ℕ m} h₂ in
@@ -279,6 +288,20 @@ resKF : KF → Maybe Bool
 resKF (kr RKind.rAll ((1 , 0) ∷ []) 0) = just true
 resKF (kr RKind.rAll ((0 , 1) ∷ []) 0) = just false
 resKF _                                = nothing
+
+actKF? : KF → Maybe (Nat × (Nat × Nat))
+actKF? (ka a n b) = just (a , (n , b))
+actKF? _          = nothing
+
+pcKF? : KF → Bool
+pcKF? kh = true
+pcKF? _  = false
+
+desKF? : KF → Bool
+desKF? (kd _) = true
+desKF? _      = false
+
+module SCoh = SlotCohSide K KF lstKF actKF? pcKF? desKF?
 
 module MMC = MMConstructionG K KF eqK eqK-sound _==KF_ ==KF-sound kb kl ka kr noTop shape limKF lstKF resKF
 module DC  = Des.DesConstruction K KF kd
@@ -418,6 +441,7 @@ kside : KF → Nat → Ctx → Bool
 kside (kb b)      = MMC.side b
 kside (kp ms b)   = PS.side ms b
 kside (kl k)      = MMC.lstSide k
+kside kh          = λ y Tel → (y ==ℕ 0) ∧ SCoh.shSide Tel
 kside (ka a n b)  = MMC.actSide a n b
 kside (kr k s n)  = MMC.rside k s n
 kside (kd b)      = DC.side b
@@ -430,6 +454,7 @@ kargs : KF → Nat → Ctx → Ctx
 kargs (kb b)      = MMC.argsS b   -- the cone rule along strong morphisms (K-I22)
 kargs (kp ms b)   = PS.args ms b
 kargs (kl k)      = λ _ _ → MMC.objs k
+kargs kh          = λ _ Tel → SCoh.shArgs Tel
 kargs (ka a n b)  = λ _ _ → MMC.actArgs a n b
 kargs (kr k s n)  = MMC.rargs k s n
 kargs (kd b)      = DC.args b
@@ -442,6 +467,7 @@ kres : KF → Nat → Ctx → Ty
 kres (kb b)      = MMC.res b
 kres (kp ms b)   = PS.res ms b
 kres (kl k)      = λ _ _ → ⋆
+kres kh          = λ _ Tel → SCoh.shRes Tel
 kres (ka a n b)  = λ _ _ → MMC.actRes a n b
 kres (kr k s n)  = MMC.rres k s n
 kres (kd b)      = DC.res b
@@ -532,6 +558,7 @@ baseMarks (kr RKind.rEtaI  _ _)   y Δ = minv ∷ []
 baseMarks (kf k)                 y Δ = if invF k y then minv ∷ [] else []
 baseMarks (kc cPairE _ _)         y Δ = minv ∷ []
 baseMarks (kc cUnitE _ _)         y Δ = minv ∷ []
+baseMarks kh                     y Δ = minv ∷ []
 baseMarks _                      y Δ = []
 
 -- Truncation levels (the index k of mtrunc k, n = k − 2): nothing
@@ -846,6 +873,7 @@ fstabEq (kc cPairE _ _) y Δ σ l = refl
 fstabEq (kc cUnit  _ _) y Δ σ l = refl
 fstabEq (kc cUnitE _ _) y Δ σ l = refl
 fstabEq (kl _)        y Δ σ l = refl
+fstabEq kh            y Δ σ l = refl
 fstabEq (ka _ _ _)    y Δ σ l = refl
 fstabEq (kr RKind.rAll   _ _) y Δ σ l = refl
 fstabEq (kr RKind.rLeg   _ _) y Δ σ l = refl
@@ -881,6 +909,7 @@ private
   ==KF-refl (kb (brep k Θ)) = ∧T′ (==ℕ-refl (kcode k)) (PC.==Ctx-refl Θ)
   ==KF-refl (kp ms (brep k Θ)) = ∧T′ (eqNs-refl ms) (∧T′ (==ℕ-refl (kcode k)) (PC.==Ctx-refl Θ))
   ==KF-refl (kl k)          = ==ℕ-refl k
+  ==KF-refl kh              = tt
   ==KF-refl (ka a n b)      = ∧T′ (==ℕ-refl a) (∧T′ (==ℕ-refl n) (==ℕ-refl b))
   ==KF-refl (kr k s n)      = ∧T′ (==ℕ-refl (rcode k)) (∧T′ (==Sh-refl s) (==ℕ-refl n))
   ==KF-refl (kd a)          = Des.==D-refl a
@@ -1042,6 +1071,7 @@ private
   tMarks-[] (kp _ (brep kBetaC  _)) y Δ σ l = same
   tMarks-[] (kp _ (brep kBetaCI _)) y Δ σ l = same
   tMarks-[] (kl _)       y Δ σ l = same
+  tMarks-[] kh           y Δ σ l = same
   tMarks-[] (ka _ _ _)   y Δ σ l = same
   tMarks-[] (kr _ _ _)   y Δ σ l = same
   tMarks-[] (kd _)       y Δ σ l = same
@@ -1101,6 +1131,7 @@ private
   sMarks-[] h (kb _)       y Δ σ l p ()
   sMarks-[] h (kp _ _)     y Δ σ l p ()
   sMarks-[] h (kl _)       y Δ σ l p ()
+  sMarks-[] h kh           y Δ σ l p ()
   sMarks-[] h (ka _ _ _)   y Δ σ l p ()
   sMarks-[] h (kr _ _ _)   y Δ σ l p ()
   sMarks-[] h (kd _)       y Δ σ l p ()
@@ -1153,6 +1184,7 @@ fistab {b = kb (brep kCone  _)} _ ()
 fistab {b = kb (brep kConeI _)} _ ()
 fistab {b = kp _ _}     _ ()
 fistab {b = kl _}       _ ()
+fistab {b = kh}         _ ()
 fistab {b = ka _ _ _}   _ ()
 fistab {b = kr _ _ _}   _ ()
 fistab {b = kd _}       _ ()
@@ -1194,6 +1226,7 @@ lamStable (kb (brep kBetaC  _)) y Θ σ l = refl
 lamStable (kb (brep kBetaCI _)) y Θ σ l = refl
 lamStable (kp _ _)     y Θ σ l = refl
 lamStable (kl _)       y Θ σ l = refl
+lamStable kh           y Θ σ l = refl
 lamStable (ka _ _ _)   y Θ σ l = refl
 lamStable (kr _ _ _)   y Θ σ l = refl
 lamStable (kd _)       y Θ σ l = refl

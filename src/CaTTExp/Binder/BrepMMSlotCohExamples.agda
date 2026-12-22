@@ -276,3 +276,101 @@ refusals-hi :
   pside (Π₄′ ▸[ minv ∷ [] ] hom fab₁ fab₂) ∷ [] ≡ true ∷ false ∷ true ∷ false ∷ []
 refusals-hi = refl
 images = refl
+
+------------------------------------------------------------------------
+-- 5. The form with inv cells (notes/slot-coherence.md §2.4). Π₆ =
+-- (A B C D : ⋆, h₀ h₁ : B → C, α : h₀ ⇒ h₁ inv, h₂ : B → C, β : h₁ ⇒ h₂ inv),
+-- in pasting order.
+
+Π₆ : Ctx
+Π₆ = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (bvar 0 1) (bvar 0 2) ▸ arr ⋆ (bvar 0 1) (bvar 0 2)
+       ▸[ minv ∷ [] ] arr (arr ⋆ (bvar 0 1) (bvar 0 2)) (bvar 0 4) (bvar 0 5)
+       ▸ arr ⋆ (bvar 0 1) (bvar 0 2)
+       ▸[ minv ∷ [] ] arr (arr ⋆ (bvar 0 1) (bvar 0 2)) (bvar 0 5) (bvar 0 7)
+
+module C6 where
+  Ao Bo Co Do h₀ h₁ h₂ : Tm
+  Ao = bvar 0 0 ; Bo = bvar 0 1 ; Co = bvar 0 2 ; Do = bvar 0 3
+  h₀ = bvar 0 4 ; h₁ = bvar 0 5 ; h₂ = bvar 0 7
+
+  -- ⟪A, –, D⟫: R is nonempty.
+  sl : Tm → Tm
+  sl h = actT (Ao ∷ []) (Bo ∷ []) Co (Do ∷ []) h
+
+  s₆ t₆ : Tm
+  s₆ = lstT (Ao ∷ Bo ∷ Do ∷ [])
+  t₆ = lstT (Ao ∷ Co ∷ Do ∷ [])
+
+  H : Ty
+  H = arr ⋆ s₆ t₆
+
+  -- ⟪A, α ; β, D⟫, ⟪A, α, D⟫ and ⟪A, β, D⟫ as instances over Π₆.
+  cαβ cα cβ : Tm
+  cαβ = slotCohT Π₆ (arr H (sl h₀) (sl h₂)) (bvS 9)
+  cα  = slotCohT Π₆ (arr H (sl h₀) (sl h₁)) (bvS 9)
+  cβ  = slotCohT Π₆ (arr H (sl h₁) (sl h₂)) (bvS 9)
+
+open C6 using (sl; H; cαβ; cα; cβ)
+
+-- Π₆ with α unmarked, and with a second cell parallel to α.
+Π₆u Π₆p : Ctx
+Π₆u = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (bvar 0 1) (bvar 0 2) ▸ arr ⋆ (bvar 0 1) (bvar 0 2)
+       ▸ arr (arr ⋆ (bvar 0 1) (bvar 0 2)) (bvar 0 4) (bvar 0 5)
+       ▸ arr ⋆ (bvar 0 1) (bvar 0 2)
+       ▸[ minv ∷ [] ] arr (arr ⋆ (bvar 0 1) (bvar 0 2)) (bvar 0 5) (bvar 0 7)
+Π₆p = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (bvar 0 1) (bvar 0 2) ▸ arr ⋆ (bvar 0 1) (bvar 0 2)
+        ▸[ minv ∷ [] ] arr (arr ⋆ (bvar 0 1) (bvar 0 2)) (bvar 0 4) (bvar 0 5)
+        ▸[ minv ∷ [] ] arr (arr ⋆ (bvar 0 1) (bvar 0 2)) (bvar 0 4) (bvar 0 5)
+
+cells :
+  pside (Π₆ ▸ arr H (sl C6.h₀) (sl C6.h₁)) ∷               -- ⟪A, α, D⟫, R nonempty
+  pside (Π₆ ▸ arr H (sl C6.h₁) (sl C6.h₀)) ∷               -- and its reverse
+  pside (Π₆ ▸ arr H (sl C6.h₀) (sl C6.h₂)) ∷               -- ⟪A, α ; β, D⟫
+  pside (Π₆ ▸ arr (arr H (sl C6.h₀) (sl C6.h₂)) cαβ (vc C6.s₆ C6.t₆ (sl C6.h₀) (sl C6.h₁) (sl C6.h₂) cα cβ)) ∷
+                                                           -- functoriality
+  pside (Π₆u ▸ arr H (sl C6.h₁) (sl C6.h₂)) ∷              -- an unmarked cell
+  pside (Π₆p ▸ arr H (sl C6.h₀) (sl C6.h₁)) ∷               -- parallel cells: not a pasting context
+  [] ≡ true ∷ true ∷ true ∷ true ∷ false ∷ false ∷ []
+cells = refl
+
+-- At a context with α inv, the instance has the type of the old ⟪L, α, R⟫
+-- clause (`sc`, R nonempty), so that clause is redundant.
+Γ₆ : Ctx
+Γ₆ = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 1) (var 2) ▸ arr ⋆ (var 1) (var 2)
+       ▸[ minv ∷ [] ] arr (arr ⋆ (var 1) (var 2)) (var 4) (var 5)
+       ▸ arr ⋆ (var 1) (var 2)
+       ▸[ minv ∷ [] ] arr (arr ⋆ (var 1) (var 2)) (var 5) (var 7)
+
+σ₆ : Sub
+σ₆ = ⟨⟩ ,ₛ var 0 ,ₛ var 1 ,ₛ var 2 ,ₛ var 3 ,ₛ var 4 ,ₛ var 5 ,ₛ var 6 ,ₛ var 7 ,ₛ var 8
+
+sc-redundant :
+  tyOf Γ₆ (slotCohT Π₆ (arr H (sl C6.h₀) (sl C6.h₁)) σ₆) ≡
+  tyOf Γ₆ (cellActT (var 0 ∷ []) (var 1 ∷ []) (var 2) (var 3 ∷ []) 1 (⟨⟩ ,ₛ var 4 ,ₛ var 5 ,ₛ var 6))
+sc-redundant = refl
+
+sc-ok : ok (tyOf Γ₆ (slotCohT Π₆ (arr H (sl C6.h₀) (sl C6.h₁)) σ₆)) ≡ true
+sc-ok = refl
+
+-- An argument for α must carry the mark: in Γ₆u, α is unmarked.
+Γ₆u : Ctx
+Γ₆u = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 1) (var 2) ▸ arr ⋆ (var 1) (var 2)
+       ▸ arr (arr ⋆ (var 1) (var 2)) (var 4) (var 5)
+       ▸ arr ⋆ (var 1) (var 2)
+       ▸[ minv ∷ [] ] arr (arr ⋆ (var 1) (var 2)) (var 5) (var 7)
+
+needs-mark : ok (tyOf Γ₆u (slotCohT Π₆ (arr H (sl C6.h₀) (sl C6.h₁)) σ₆)) ≡ false
+needs-mark = refl
+
+-- Refusals the cell checks alone catch: a cell marked `mps` instead of
+-- inv, and an inv loop on a composite (a cell with no class).
+Π₆m Π₆l : Ctx
+Π₆m = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (bvar 0 1) (bvar 0 2) ▸ arr ⋆ (bvar 0 1) (bvar 0 2)
+        ▸[ mps ∷ [] ] arr (arr ⋆ (bvar 0 1) (bvar 0 2)) (bvar 0 4) (bvar 0 5)
+Π₆l = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (bvar 0 1) (bvar 0 2)
+        ▸[ minv ∷ [] ] arr H (sl C6.h₀) (sl C6.h₀)
+
+cell-refusals :
+  pside (Π₆m ▸ arr H (sl C6.h₀) (sl C6.h₁)) ∷
+  pside (Π₆l ▸ arr (arr H (sl C6.h₀) (sl C6.h₀)) (bvar 0 5) (idv (sl C6.h₀))) ∷ [] ≡ false ∷ false ∷ []
+cell-refusals = refl

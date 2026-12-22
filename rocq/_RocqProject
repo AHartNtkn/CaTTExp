@@ -96,6 +96,11 @@ Kernel/SubNatural.v
 Kernel/SubResults.v
 Kernel/SubFuel.v
 Kernel/SubExamples.v
+Kernel/GAbs.v
+Kernel/GAbsNatural.v
+Kernel/GAbsResults.v
+Kernel/GAbsFuel.v
+Kernel/GAbsExamples.v
 Kernel/Names.v
 DagOperations.v
 Kernel/Examples.v

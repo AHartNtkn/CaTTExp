@@ -1,4 +1,4 @@
-"""Finite checks for semistrict-surface-heads-r7-analysis.md, sections 2-4.
+"""Finite checks for semistrict-surface-heads-r7-analysis-2026-12-22.md, sections 2-4.
 
 This is a projection of the syntax onto the two parameter heads and the
 evidence constructors used in the proof. All 1-arrows here are endomorphisms

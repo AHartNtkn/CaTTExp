@@ -508,6 +508,45 @@ The types check by induction on k. p_{k⁺} goes from p_{(k−1)⁺} = k⁻ to p
 
 If (a)–(c) hold, **(G) holds for Tr_n at every n**, over every finite unmarked index. That leaves Desc^μ and marked indices.
 
+**Neutral proof-relevant eliminations (2026-12-22, from the r7 response) [the counterexample is checked correct, `reviews/semistrict-surface-heads-r7-analysis-check-2026-12-22.md` (PR 1994), which recommends the same rule: congruent where the conclusion is a property, rigid otherwise; its repair of the conjugated-evidence step (translate R-evidence to the intro of its projected field) is taken in].**
+
+*The fact.* The researchers' answer to r7 (`conjectures/answered/semistrict-surface-heads-r7-analysis-2026-12-22.md`) refutes Q1 in dimension 1, for ≈ and for ≈_{AU}.
+- A user scheme P(f) has a universal clause "∀δ : Π, f carries R", whose parameter telescope Π has an entry marked by a scheme Q, and whose result R is proof-relevant.
+- Take a P-marked variable f. Consider the two instances inst(e, δᵢ), where δᵢ carries (S-coh′) evidence at a₀ = coh_{D, w→w}[…] (generic face a binary composite) and at a₁ = 1_d (generic face a variable).
+- a₀ ≈ a₁ by clause (ii), and ≈ is a congruence in the evidence and in (S-∀) and (S-proj). So the projections Z₀, Z₁ of the two instances are ≈, and 1_{Z₀} inhabits Z₀ → Z₁ in T_≈.
+- In T the instances are separated: an interpretation reads which kind of (S-coh′) evidence each δᵢ carries.
+
+*Mechanism.* It is the opaque-head mechanism of `kernel-soundness.md` §42.1 again. A term former is congruent for ≈ in an argument where it has no action: inst(e, −) at a neutral e is a family of witnesses with nothing that relates its values at two parameters.
+
+*Search for the same failure elsewhere.* The question is where a neutral output that is proof-relevant (not unique up to derivable `inv` cells) depends on an argument or evidence that ≈ can change. The kernel's sources of neutral evidence and opaque outputs are:
+
+| Source | Proof-relevant? | Depends on a convertible argument? | Verdict |
+|---|---|---|---|
+| opaque definition o[σ] | yes | σ | the same failure; rigid under (O-i) |
+| (S-∀) instance inst(e, δ) at neutral e | yes, if the result scheme is not a property | δ, evidence included | **the r7 counterexample** |
+| (S-proj) π(t; e) at neutral e | yes, for a proof-relevant scheme | t, e | e neutral: t is a variable, or e is an instance (row above) |
+| (DES) t⁻ˡ, t⁻ʳ, λ_t, ρ_t | no: `inv` is a property scheme with contractible inverse data | t, e | safe: (FU) holds for DES |
+| diagram marks in Cone/Tr_n, and leg marks of BREP | no: diagram variables may be marked `inv` only (spec §6.1) | θ, σ | safe. r7's "marked variables of Θ give marked p_t" is corrected to say `inv` |
+| entries of positive contexts | no: the mark table allows inv, ps, mix, grpd_k, ⋆^{≤n}, linv_p only | the model | safe |
+| FULL premise marks | no: property schemes only (spec §6.8, derivably unique) | h, c | safe |
+| SUB profiles, gap marks, object marks | no: properties | — | safe |
+| DESC, LOC-fib, truncation fillers (operation symbols) | outputs with (FU) | their premises | safe given (FU) (r7 Q2 (iii)) |
+
+So the only places are opaque definitions and neutral eliminations of user schemes with proof-relevant results.
+
+*The three restrictions, compared.*
+- **(N1) Universal clauses only with property-scheme results.**
+  - *Cost:* a user cannot declare a structure such as "every cell of this shape has a chosen adjoint" as a ∀-clause. It must be a property, or be stated as data in a context.
+  - *Coverage:* it blocks this example. But it leaves the opaque case to a separate rule, and existential projections at neutral evidence still need to depend on a variable only.
+- **(N2) Arguments of a former without an action are rigid for ≈, evidence included.** This means opaque definitions, and neutral eliminations of proof-relevant schemes (inst(e, δ) and π(t; e) with e neutral and the scheme not a property).
+  - *Cost:* the surface refuses a conversion inside such an argument. The user writes the transport, which for a declared scheme is (S-conj) along the comparison, followed by the scheme's own universal clause at the new parameter. Proofs that only use the *types* of these terms are unaffected, as for opaque definitions.
+  - *Coverage:* one rule covers both known failures. It is the most general of the three, since it keeps all user schemes. Like (O-i), it reduces conservativity to Q1 with rigid formers allowed inside bodies, which is what r7 asks.
+- **(N3) A coherent action on neutral eliminations,** supplied with the scheme declaration as naturality data, as (O-ii) supplies one for opaque definitions.
+  - *Cost:* a new trusted rule per scheme, and its soundness is itself a case of the open Q1.
+  - *Coverage:* it would lift the restriction where it holds.
+
+*Decision: (N2),* stated as one rule with (O-i): **≈ is a congruence only in arguments where the former has a coherent action, and the arguments of a former without one are compared literally, evidence included.** The reasons: it covers both failures; it is the most general restriction (standard 4); and it needs nothing beyond the question already asked. (N1) is a special case of the effect of (N2) on schemes. (N3), like (O-ii), stays an open extension. r7 is revised in place to state the fact, this rule, and the general question for the restricted relation.
+
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
 
 **10.1 S62 under strictness that is always on: re-check the elaborated term, or trust a proved theorem?**

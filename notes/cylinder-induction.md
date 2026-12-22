@@ -10,6 +10,8 @@ Let Π be a finite marked telescope over Γ, and δ a point of Π over Γ.
 
 - `uinv`: a cell variable that may be instantiated only by cells with unconditional `inv` evidence. It gives `inv`. Unconditional evidence may have `uinv` variables as leaves.
 
+*Checked 2026-12-22 (`reviews/cyl-ind-uinv-check-2026-12-22.md`): as defined here, `uinv` is neither stable nor sound in C. Marks other than `inv` can also rest on a tower, and Π may not have plain `inv` entries. In the coinductive model it is sound and equals `inv`.*
+
 This is stable under substitution, since a `uinv` leaf is replaced by unconditional evidence, and a tower can never enter through it. In C it denotes an equivalence, which is what the soundness argument uses.
 
 **The telescope.** E_δ is (δ′ : Π, c : δ ⇝ δ′), with every cell of c marked `uinv`. At an entry marked by a proof-relevant scheme Q, c also carries the comparison Cmp_Q of the evidence at its two ends. Cmp_Q is itself a scheme on the cell of c at that entry, with one clause for each clause of Q: an `inv` cell between the two projections for an ∃-clause, and Cmp_R of the two instances at a generic `uinv` cylinder of parameters for a ∀-clause that carries R. So E_δ is a finite marked telescope. Its base point is (δ, 1), with the reflexivity comparisons (Lemma 6).

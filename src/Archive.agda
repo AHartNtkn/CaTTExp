@@ -566,5 +566,7 @@ import CaTTExp.Binder.LiftBUnique
 import CaTTExp.Binder.LiftP
 import CaTTExp.Binder.LiftPChecks
 import CaTTExp.Binder.LiftPExamples
+import CaTTExp.Binder.LiftPD
+import CaTTExp.Binder.LiftPDChecks
 import CaTTExp.Binder.LiftLoopCancelPure
 import CaTTExp.Binder.LiftLoopCancel

@@ -1023,6 +1023,8 @@ The outbox prompt was adjusted to match: 2(d) asks for the span version and the 
 
 ### 36.2 Matching ν_σ(c) with β_σ(c) in D [in-house sketch, 2026-12-22]
 
+> **Checked 2026-12-22 (`reviews/brep-matching-and-nested-gluing-check-2026-12-22.md` §1): the conclusion holds, the proof below does not prove it.** That the two cells differ by a pasting in D is true of any two parallel cells of D and does not join them. Piece 1's κ_W is not the κ of the matching lemma, and B.1 derives INIT from BREP, so it says nothing about β_σ(c). *Correct statement:* there are θ_c : Λc ≅ c[μΔ] in D over Γ and ψ over Γ, Δ in D with ψ[σ] : β_σ(c) ≅ ν_σ(c) ∘ (π_σ · θ_c) for every σ. *Proof:* take κ := ν(c) at the variable model, a term in D by (B2). Then κ[σ] = ν_σ(c) literally, and β on the cell body κ, with the β–η triangle, gives ψ with θ_c = η ∘ (Λκ)⁻¹.
+
 **Setting.** c(m) is a body over a Δ-model variable m, and σ is a model. Two cells compare c(σ) with app(Λm.c, σ):
 - T's computation cell β_σ(c) : app(Λm.c, σ) ≅ c(σ), returned by the BREP rule;
 - the relational cell ν_σ(c), built by Theorem R in the marked Gl^J. It is the apex component at the graph point Gr(rec_σ), J = Λ, read through the representing object.
@@ -1045,7 +1047,7 @@ The outbox prompt was adjusted to match: 2(d) asks for the span version and the 
 
 *Addendum (`reviews/desc-partial-marking-check-2026-12-22.md`, PR 1525).* A second check confirms PR 1519. "Inv family" includes the comparison cells along unmarked arrows. For cocartesian θ that is not invertible, the filler's naturality cells at the cocartesian lifts are also inv, under the same assumptions (review §3). So the non-invertible case above is settled as well. Still assumed and not checked: the DESC heads' transition cells are realised as lifts of θ's transition cells. The prompt states both cases.
 
-**§34.10 follow-up (owned here): the displayed gap-mark and `ps` clauses for based sorts.** Under PR 1532 a based sort's marks come with one clause per mark, and the base part is a derivation. In Gl the base part is a syntactic derivation together with its displayed interpretation, exactly as for every marked input (response §6.2). A gap mark mix(A|W) is a condition on maps out of a tensor: its displayed test is the same condition on the 𝒱-component, which the pullback (2) detects componentwise. A `ps` mark is checked by conj (§32.2) on the syntactic member and as pseudo-ness on the displayed member. Both conditions are replete in 𝒱, so they are closed under the limits in §34.7's existence step and contain the identities. *Sketch, unchecked.*
+**§34.10 follow-up (owned here): the displayed gap-mark and `ps` clauses for based sorts.** Under PR 1532 a based sort's marks come with one clause per mark, and the base part is a derivation. In Gl the base part is a syntactic derivation together with its displayed interpretation, exactly as for every marked input (response §6.2). A gap mark mix(A|W) is a condition on maps out of a tensor: its displayed test is the same condition on the 𝒱-component, which the pullback (2) detects componentwise. A `ps` mark is checked by conj (§32.2) on the syntactic member and as pseudo-ness on the displayed member. Both conditions are replete in 𝒱, so they are closed under the limits in §34.7's existence step and contain the identities. *Checked 2026-12-22 (`reviews/brep-matching-and-nested-gluing-check-2026-12-22.md` §2): the conclusion holds, but not for this reason. Repleteness does not give closure under limits. Both marks say that the entry factors through an epimorphism natural in S, and this passes to limits. The terminal displayed algebra carries the mark because the displayed base part and G(d_M) do.*
 
 ### 34.11 Nested sources (PAR) and `grpd_k` on operations [in-house sketch, 2026-12-22]
 
@@ -1060,4 +1062,8 @@ Spec §9.3's new source former (PAR) allows a nested initial model μΔ′ as a 
 
 **3. `grpd_k` on an operation between `lim` objects** (§34.10 addition). In Gl, the displayed test is the same condition on the 𝒱-component. That condition is right orthogonality to Dᵐ → Dᵐ⁻¹ for m ≥ k, relative to the base. The class is closed under limits in the slice, contains the identities, and is detected componentwise on the pullbacks (2) and (3). The syntactic member keeps its derivation. So §34.7's existence step goes through with these operations among the marked conditions.
 
-*Status:* sketches, unchecked.
+*Status:* **checked 2026-12-22 (`reviews/brep-matching-and-nested-gluing-check-2026-12-22.md` §§3–5).**
+- *Item 1 holds.* Accessibility is (PAR)'s left-adjoint argument in the slice; filtered colimits commute with initial algebras only for finitary signatures. The change of base along f : M₀ → M is displayed recursion over μΔ′(f). Cells with a nested source can still carry `inv` or `ps`, and multimaps `mix`; these are covered as in the §34.10 follow-up.
+- *Item 2 holds.* (h, μΔ′(h)) is a strong morphism of the joint signature, so its graph is a span model by induction on the nesting depth, and `rec` into it is the comparison.
+- *Item 3 needs a relative test* in the unmarked gluing: S′(U) → G(S M) ×_{G(T M)} T′(U) is right orthogonal. The terminal algebra need not satisfy the test on the 𝒱-component alone, since G(p_M) reflects derivable marks only. The same holds for `grpd_k` on a based sort in §34.10: test X′ → GX ×_{GB} P_B. In the marked gluing the original test is right.
+- *(B2) needs two more lines:* the heads of (C1)–(C4), and the evidence form `rel(p; e)`, which goes to rel(p_r; e_r) at each vertex.

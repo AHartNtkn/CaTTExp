@@ -209,7 +209,7 @@ ind at o's name gives o's action along every `inv` cylinder without reading b. F
 
 ## 6. Final statement of (CYL-ind), for the spec
 
-*Settled 2026-12-22. It consolidates §5 with the decisions of PRs 2221 (attack), 2233 ((≈-coh) check) and `kernel-soundness.md` §39.6. **Merge into spec §3.9 only after "Review the Rocq port" has passed the last two soundness steps, and then together with PR 2167.** After the merge, "Rewrite the kernel summary sheet" updates `spec/kernel-summary.md`.*
+*Settled 2026-12-22, with the gate check's corrections (a)–(g) applied literally (`reviews/cyl-ind-final-text-check-2026-12-22.md` §2, PR 2249). It consolidates §5 with the decisions of PRs 2221 (attack), 2233 ((≈-coh) check) and `kernel-soundness.md` §39.6. **Merge into spec §3.9 only after "Review the Rocq port" has passed the last two soundness steps, and then together with PR 2167.** After the merge, "Rewrite the kernel summary sheet" updates `spec/kernel-summary.md`.*
 
 ### 6.1 Cylinders
 
@@ -221,7 +221,8 @@ At every entry of Π marked by a **user-defined** scheme Q, certified properties
 - ≈_c is a judgment that can be declared in a telescope.
 - Its **only** introduction rule is reflexivity: refl_e : e ≈_1 e.
 - Its reading is a path over c in the space of Q-towers, with ∀-clauses read as natural sections.
-- The built-in schemes (Inv, Ps, Grpd_k, Trunc_n) need no comparison.
+- *Levels* (`cylinder-induction.md` §1). For Θ : c ⇒ c′, q over c and q′ over c′, there is a judgment q ≈_Θ q′, with refl at every level. An entry of Π that is itself a comparison is compared one level up.
+- *Exempt marks.* Inv, Ps, Grpd_k, Trunc_n, `linv_p` and the gap mark `mix` need no comparison. The former schemes `cocart` and `cart` are **not** exempt and are compared.
 
 ### 6.3 The rule
 
@@ -232,25 +233,32 @@ At every entry of Π marked by a **user-defined** scheme Q, certified properties
   - Γ, E_δ ⊢ A, so A may mention ind at the variables;
   - Γ ⊢ d : A[δ, 1, refl⃗].
 - Conclusion: Γ ⊢ ind(A; d; δ′, c, q⃗) : A[δ′, c, q⃗].
-- Computation: comp(A; d) : ind(A; d; δ, 1, refl⃗) → d is an `inv` cell. If A is a judgment of evidence, it is a comparison ≈_1. Nothing reduces.
-- Marks: ind carries every mark of d.
+- Computation: comp(A; d) : ind(A; d; δ, 1, refl⃗) → d is an `inv` cell. If A is a judgment of evidence, it is a comparison ≈_1. At an exempt mark there is no comp, and none is needed. Nothing reduces.
+- Marks: ind carries every mark of d. For a mark that A may mention, this is derivable: take ind at "ind(A; d; δ′, c, q⃗) carries m", with base d's evidence moved along comp. For `mix`, which A may not mention, it is not derivable. There it rests on the mark being replete, with the transport of `kernel-soundness.md` §39.4's table, and PR 2167 item 8c has to say so.
 - Range of A: cell types, mark judgments, comparison judgments, and cylinders of these.
 - Side condition, relative to E_δ: the forms of A that depend on δ′, c or q⃗ are not gap marks and not the bare object atom. Opaque names are tracked through their interface flag (§5.5). The condition is decidable and stable under substitution.
-- Grammar condition (`kernel-soundness.md` §39.6, A1): no corecursive instance (fixE) may occur inside the evidence of an ind cylinder. Certificate members stay `plain e` or `inst j σ`.
+- Certificates: a member is `plain e` or `inst j σ`, with e and the evidence in σ complete. ind is a form of complete evidence, so `inst` never occurs under it. Finished certificate evidence fixE may occur anywhere, also in the cells of c.
 - Lax cylinders are excluded. (E-act) is not a premise but a consequence. Soundness needs (Core), that each former's interpretation is natural on the core of its parameters.
 
 ### 6.4 Projections and instances at ind evidence
 
 When ind(A; d; …) is Q-evidence:
-- πᵢ(ind(A; d; …)) := ind(Aᵢ; πᵢ(d); …);
-- inst(ind(A; d; …), δ″) := ind(A_∀; inst(d, δ″); …).
+- **Projections.** πᵢ(ind(A; d; …)) := ind(Aᵢ; dᵢ; …).
+  - Aᵢ is the i-th clause type, with the earlier clause cells replaced by these projections.
+  - d₁ := π₁(d). For i > 1, dᵢ is the lid of πᵢ(d) along the `inv` cylinder made of the comp cells of the earlier clauses (Lemma F, `mark-schemes.md` §9.6). The filler of that lid, composed with comp(Aᵢ; dᵢ), extends the cylinder to clause i.
+  - If clause i is marked Q′, its evidence is ind at "clause i carries Q′", with base the evidence of πᵢ(d) moved along the same cylinder by conj.
+- **Instances.** inst(ind(A; d; δ′, c, q⃗), δ″) := ind(A_∀; inst(d, δ₀); (δ′, δ″), (c, ĉ), (q⃗, q̂)).
+  - δ₀ is δ″ moved back along c, one entry at a time, by the converse half of Lemma F, and by conj along the reversed cylinder at marked entries.
+  - ĉ : δ₀ ⇝ δ″ is the cylinder over c that this gives, and q̂ is the comparisons at its user-scheme entries, from refl by (CYL-ind).
+  - The telescope is Π extended by the clause's parameters. If they do not depend on Π's entries, δ₀ = δ″ and ĉ = 1. This is what §9.6 already does for conj.
 
-These are definitions of terms, joined to the base by comp. This agrees with §39.6's reading, which joins the projection to πᵢ(d) by ind at the cylinders of projections. Projections are heads only at neutral evidence.
+These are definitions of terms. Projections are heads only at neutral evidence. The line in `kernel-soundness.md` §39.6 needs the matching change: its base "the identity cylinder" is right for the first clause only, and for later clauses the base is the identity cylinder of πᵢ(e) moved along comp. That is for "Prove the whole kernel sound" to edit, with §46.
 
 ### 6.5 Coherence evidence: (S-coh₁)
 
 (S-coh′) is replaced by **(S-coh₁)**. When P passes the generic check, the generic identity 1_u carries P by coh₁(u). For a coherence-case κ : p ⇒ q of a user scheme P, its P-evidence is conj along the cylinder from 1_p to κ (sides 1_p and κ, the unitor as filler) of coh₁(p). Theorem 9 (`cylinder-induction.md` §5) then compares the evidence of any two coherences by refl and ind. The lid is joined to κ by an `inv` cell through (DES) heads.
 - Inv's evidence at coherences stays primitive, through (COH-inv) and (OP-inv), so the definition is not circular.
+- At coh₁(u) itself, the projection is still the recipe's coherence.
 
 ### 6.6 What the spec change replaces
 
@@ -259,7 +267,7 @@ These are definitions of terms, joined to the base by comp. This agrees with §3
 | (S-conj) | derived: ind at A := Q-evidence for the target. conj(1; e) ≈_1 e is comp. |
 | (S-coh′) | replaced by (S-coh₁) (§6.5). |
 | (S-∀-nat), planned and never adopted | derived (§5.3), so it is not added. |
-| (S-proj) at (S-coh′) evidence | becomes projection at conj evidence, i.e. at ind evidence (§6.4). |
+| (S-proj) at (S-coh′) evidence | at coh₁(u): the recipe's coherence, as now. At every other κ: projection at ind evidence (§6.4). |
 | (DES) | stays for now, as Inv's primitive. |
 | (≈-coh), proposed | withdrawn. |
 

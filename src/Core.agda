@@ -278,6 +278,7 @@ import CaTTExp.Descent.TriangleDescent
 import CaTTExp.Descent.TriangleMixed
 import CaTTExp.HIT.LaxRec
 import CaTTExp.HIT.LaxCotensorPW
+import CaTTExp.Binder.BrepNuSquare
 import CaTTExp.HIT.LimFormInit
 -- F12b: coinductive objects from INIT (notes/coinductive.md)
 import CaTTExp.Coinductive.Streams

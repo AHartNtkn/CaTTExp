@@ -26,7 +26,7 @@ S1 (spec ch. 8 as adopted) has the multimap judgment (X₁, …, Xₙ ▸ Z) wit
 - \ and / as formers whose maps and cells are those of the unary judgment;
 - an evaluation structure for each, with all its compatibility cells at every level;
 - the same derivable content as S1, up to invertible cells;
-- decidability, soundness in Cat_ω, and conservativity over L, all unchanged.
+- decidability, soundness in Cat_ω, and conservativity over L, all unchanged. Conservativity is in the corrected form of Prop. S40.1 (2026-12-22): pure judgments are CaTT substitutions in the single hom 𝒦(⊤, ⟦Θ⟧), not L substitutions over Θ.
 
 Theorem N (`chapter8-brep.md` §7.1) excludes cone-shaped unary representability. So the rule for A\C cannot be "maps W → A\C ≃ W-data of a finite cone context over A, C".
 

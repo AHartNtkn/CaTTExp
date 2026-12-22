@@ -449,7 +449,65 @@ Limits:
     2. Strict-image naturality of E′ in Q-maps of every slot. This is reviewed in r5 point 4.
     3. The use of D6's T_r → E′_r on all inputs, and not only D4's free-pasting statement. Point 2 does not mention it, but it is needed for r > 2.
   - *Scope:* the extension covers finite strong Steiner K_i whose basis computads exist, which is all that the S37(e′) induction and the Q3/coTr_n consequences need.
-- **Consequence.** With (c) replaced as above, point 2 holds at argument level, resting only on SSC, Q-SSC and the reviewed r5 §3 appendices. The dependence on Campion and Chanavat, and on any comparison between Q-Alg and Cat^f_ω, should be removed from point 2 and from the "Scope" line of the odd-dual check, which calls point 2 "not independently reviewed". The replacement in (c) should itself be written out once in house before this status is upgraded from argument level.
+- **Consequence.** With (c) replaced as above, point 2 holds at argument level, resting only on SSC, Q-SSC and the reviewed r5 §3 appendices. The dependence on Campion and Chanavat, and on any comparison between Q-Alg and Cat^f_ω, should be removed from point 2 and from the "Scope" line of the odd-dual check, which calls point 2 "not independently reviewed". The replacement in (c) should itself be written out once in house before this status is upgraded from argument level. *(Done 2026-12-22: 'Theorem HSS' below, which also corrects (c)3–4 for non-globe atoms.)*
+
+**Theorem HSS (homwise strong Steiner contexts are coherent): consolidated statement and proof (2026-12-22, thread "Take over orphaned invertibility and colimit items") [argument level; written out in house as the point 2 check asked; independent check of this write-up requested].** This section collects the 2026-12-15 sketch, its independent check (amendments 1–3), and the check of point 2 with its replacement step (c). Where these differ, this section supersedes them. It cites no result about flagged (∞, ω)-categories.
+
+*Statement.* Let Δ be a finite two-tier L-context that passes r2 Part V's homwise strong Steiner test. That is, its endpoint graph is acyclic, and every hom 𝔉(Δ)(a, b) has a word basis K(a, b) that is a finite strong Steiner complex, in which every declared generator's actual face table equals its Steiner atom table. Then the unit η_Δ : A_Δ → R𝔉(Δ) is a homwise FHM weak equivalence. Hence, by r2 Parts II–III, **ELid(Δ) and FULL(Δ) hold in every dimension.**
+
+*Inputs.* All are proved or reviewed, and are cited in the form used:
+- **(3.1):** E′_r preserves weak equivalences and homotopy colimits separately in each slot, for arbitrary Q-algebra inputs. Source: E5 r5 §3 and App. D6 §0, reviewed, including the empty diagram and coproducts.
+- **(5.2):** E′ sends cofibrations between cofibrant objects in one slot to cofibrations.
+- **D6:** m_r : T_r → E′_r is weak on all inputs, where T_r is the left-associated iterated E′₂.
+- **D3 and D4:** E′₂(α!C_L, α!F_W D^m) → ν(L ⊗ D^m) is weak, for every finite strong Steiner L with a native basis computad C_L.
+- **Strict-image naturality** of E′ in every slot (r5, review point 4).
+- **Q-SSC** in trivial-fibration form (r5 Part C §3.1). If a finite Q-computad has one generator per basis element of a finite strong Steiner K, in a face-closed order, and each attaching term has the atom boundary as strict image, then it maps to νK by a globular trivial fibration. Such a computad is a *basis computad* for K.
+- **Steiner and AM.** νK is the polygraph on the atoms of K. The strict Gray tensor preserves colimits in each variable. ν(K ⊗ M) ≅ νK ⊗ νM. Atoms of K ⊗ M are the tensors ⟨k⟩ ⊗ ⟨m⟩ of atoms. Strong Steiner is closed under ⊗ (AM Prop. A.3).
+- **r2 Parts II, III, V, XIII and XV.**
+
+*Lemma B (basis computads restrict).* Every finite strong Steiner K has a basis computad B_K in which the attaching term of each generator y lies in the sub-computad on the basis of ⟨y⟩ − {y}. For such a B_K and any face-closed subcomplex S ⊆ K, the generators in S form a sub-computad B_S, which is a basis computad for S.
+- *Proof.* Build B_K along a face-closed order. At y, the generators of ⟨y⟩ − {y} already form a basis computad for that face-closed subcomplex. So by Q-SSC they map to its ν by a trivial fibration. The attaching term of y is a lift of the atom boundary ∂⟨y⟩ through that map, which exists because the source globe boundary is cofibrant. The restriction claim holds because face-closed subcomplexes contain ⟨y⟩ with each y.
+
+*Lemma G (strict covers are homotopy colimits).* Let K be finite strong Steiner, covered by face-closed subcomplexes S_i, and let 𝒮 be the poset, under inclusion, of the nonempty intersections of the S_i. Then the derived colimit in Q-Alg of the diagram S ↦ νS over 𝒮 is νK. That is, for any Reedy-cofibrant diagram X with an objectwise weak map X → ν(−), the induced map colim X → νK is weak.
+- *Proof.* Take B_K as in Lemma B. Then S ↦ B_S is Reedy cofibrant: each latching object is the sub-computad on the union of the smaller S, and its inclusion into B_S is a sub-computad inclusion. Its colimit is B_K, because sub-computads of one computad form a distributive lattice, as face-closed subcomplexes do. The map B_S → νS is a trivial fibration for every S (Lemma B), and B_K → νK is one too.
+- So colim B is the derived colimit of ν(−), and it maps by a weak map to νK. Homotopy invariance of colimits of Reedy-cofibrant diagrams in the left semimodel structure (Ken Brown) gives the same conclusion for any X.
+
+*Lemma T (strong Steiner tensor comparison).* For finite strong Steiner K₁, …, K_r with r ≥ 1, the map E′_r(νK₁, …, νK_r) → ν(K₁ ⊗ … ⊗ K_r) is weak.
+- *Reduction to basis computads.* Choose native basis computads, C_i = α!C_i^W → νK_i, which are weak by unary rectification (D4 (3)). By (3.1) on arbitrary inputs, E′(C) → E′(νK) is weak. By naturality and 2-out-of-3, it suffices to treat E′(C₁, …, C_r).
+- *r = 1* is Q-SSC, since E′₁ = id.
+- *Reduction to binary.* Suppose T_{r−1}(C₁, …, C_{r−1}) → ν(K_{1…r−1}) is weak. Its source is cofibrant by (5.2), and the basis computad α!C_{1…r−1} → ν(K_{1…r−1}) is a trivial fibration. So the source lifts to a map into α!C_{1…r−1} over ν, and that lift is weak. Apply (3.1) in slot 1, then the binary case. By D6, T_r ≃ E′_r. So it suffices to show:
+- *Binary claim.* For finite strong Steiner L and M, E′₂(α!C_L, B_M) → ν(L ⊗ M) is weak, for some basis computad B_M of M. Any two choices are joined over νM by a weak map (cofibrancy and lifting), so by (3.1) the choice does not matter.
+- *Proof of the binary claim,* by induction on (dim M, size of the basis of M), lexicographically. If M = ∅, both sides are empty. If M = D^m, this is D4. Otherwise there are two cases.
+  - **Case 1: M is an atom, M = ⟨x⟩ with dim x = m.** Here ∂⟨x⟩ := ⟨x⟩ − {x} is face-closed and strictly smaller. νM is ν∂⟨x⟩ with the polygraph generator x attached along its boundary (Steiner), so νM is the strict pushout of ν∂⟨x⟩ ← ν∂D^m → D^m. Since ⊗ preserves colimits, ν(L ⊗ M) is the strict pushout of the span
+    𝒫 : ν(L ⊗ ∂⟨x⟩) ← ν(L ⊗ ∂D^m) → ν(L ⊗ D^m).
+    - *E′ side.* Take B_M = B_{∂⟨x⟩} ⊔_{α!F_W∂D^m} α!F_W D^m, a pushout along a generating cofibration. By (3.1) in slot 2, E′₂(α!C_L, B_M) is the derived pushout of the E′₂(α!C_L, −) span. That span maps objectwise to 𝒫 by maps that are weak: at ∂⟨x⟩ by induction (smaller size), at ∂D^m by induction (dimension m − 1), and at D^m by D4.
+    - *Strict side: 𝒫's derived pushout is ν(L ⊗ M).* Take basis computads B′ for L ⊗ ∂⟨x⟩ and B_∂ for L ⊗ ∂D^m. Form B_D ⊇ B_∂ for L ⊗ D^m by adjoining the generators l ⊗ e_m, as in D3 §2. Lift ν(L ⊗ ∂x) through B′ → ν(L ⊗ ∂⟨x⟩) to g : B_∂ → B′, and set B″ = B′ ⊔_{B_∂} B_D.
+    - The span B′ ← B_∂ → B_D is cofibrant and maps objectwise to 𝒫 by trivial fibrations (Q-SSC), so B″ is 𝒫's derived pushout.
+    - B″ has one generator per basis element of L ⊗ M. The attaching term of a new generator l ⊗ x has strict image (νL ⊗ ⟨x⟩)(∂(⟨l⟩ ⊗ e_m)) = ∂(⟨l⟩ ⊗ ⟨x⟩) = ∂⟨l ⊗ x⟩. This is AM's description of the atoms of a tensor, and it is computed with ω-functors, so no chains can cancel. So Q-SSC makes B″ → ν(L ⊗ M) a trivial fibration.
+    - Hence the map E′₂(α!C_L, B_M) → ν(L ⊗ M) is weak.
+  - **Case 2: M is not an atom.** Let x be last in a face-closed order, and M′ = M − {x}. Then M = M′ ∪ ⟨x⟩ with M′ ∩ ⟨x⟩ = ∂⟨x⟩, and all three are face-closed, so L ⊗ M is covered by L ⊗ M′ and L ⊗ ⟨x⟩, which meet in L ⊗ ∂⟨x⟩.
+    - By Lemma G, the strict span ν(L ⊗ M′) ← ν(L ⊗ ∂⟨x⟩) → ν(L ⊗ ⟨x⟩) has derived pushout ν(L ⊗ M).
+    - With B_M as in Lemma B, B_M = B_{M′} ⊔_{B_{∂⟨x⟩}} B_{⟨x⟩} is a pushout along a sub-computad inclusion. So by (3.1), E′₂(α!C_L, B_M) is the derived pushout of the E′ span.
+    - The three corner maps are weak by induction, since M′, ∂⟨x⟩ and ⟨x⟩ ≠ M are all smaller. ∎
+
+*Proof of the theorem.* The fibration half of η is automatic (r2 Part II), and the endpoint graph is acyclic (r2 Part V §1). Induct on the endpoint order. Endohoms are point homs.
+
+Fix a < b, and assume that A_Δ(u, v) → ν K(u, v) is weak for every shorter pair.
+1. **Crossing part.** Let 𝒮 be the poset of nonempty chains V = {v₁ < … < v_k} of intermediate vertices, and S_V ⊆ K(a, b) the words through every vertex of V. S_V is the image of K(a, v₁) ⊗ … ⊗ K(v_k, b), and it is face-closed. S_V ∩ S_W is S_{V ∪ W} if V ∪ W is a chain, and empty otherwise. The S_{{v}} cover the crossing part K_×(a, b).
+   - The raw crossing part A_×(a, b) is the colimit over 𝒮 of V ↦ E′_{k+1}(A_Δ(a, v₁), …, A_Δ(v_k, b)), glued by exact computadic pushouts. This diagram is Reedy cofibrant (r5 §3 third step, r2 Part XVI §§2–4, (5.2)).
+   - Termwise, E′(A_Δ(…)) → E′(νK(…)) is weak, by (3.1) and the induction hypothesis. E′(νK(…)) → νS_V is weak by Lemma T. Both maps are natural in V.
+   - By Lemma G, **A_×(a, b) → νK_×(a, b) is weak.**
+2. **Declared generators.** By Lemma B, take a basis computad B for K(a, b) that restricts to a basis computad B_× for K_×(a, b). The raw A_×(a, b) is cofibrant and B_× → νK_× is a trivial fibration, so there is a weak map r : A_×(a, b) → B_× over ν.
+   - A_Δ(a, b) is A_× with the declared a → b generators attached in context order along their actual attaching terms, which are cofibrant cell attachments (r2 Part XIII). Push these terms along r, and attach the same generators to B_× along the images. This gives a Q-computad B̃ and a weak map A_Δ(a, b) → B̃, by the gluing lemma for pushouts along cofibrations between cofibrant objects.
+   - B̃ has one generator per element of the word basis K(a, b). The strict image of each declared generator's attaching term is its actual face table. By the homwise test (r2 Part V), that table is its atom table. So Q-SSC makes B̃ → νK(a, b) = 𝔉(Δ)(a, b) a trivial fibration. This is r2 Part XV's mechanism.
+   - Hence **A_Δ(a, b) → 𝔉(Δ)(a, b) is weak**, which closes the induction. ∎
+
+*Consequences, unchanged in content.* Q3 holds for every pasting base and every n (R1 Parts III and VI give homwise strong Steiner presentations; R1 Part III §7's proviso is the θ check). couni's coTr_n is derived in two-tier L for every pasting Γ, and so is B23's L reading via the odd dual. The status of all of these is that of this theorem.
+
+*What changed relative to the earlier text.*
+- **(i) The atom step in Lemma T.** The point 2 check's (c)3–4 attached x along ∂D^m → M′ and used ν(L ⊗ D^m) as the new corner. That is correct only when x's atom is a globe, which holds for example in globular and one-cut homs. Case 1 above (attach inside the atom) and Case 2 (glue atoms by Lemma G) replace it. This was found while writing the proof out. It is a gap in the check's replacement argument, not in its conclusion.
+- **(ii)** The crossing-part step goes through Lemma G, instead of "compare term by term with the same diagram on weakly equivalent inputs". That form needed the strict chain colimit to be a homotopy colimit in Q-Alg, which is now proved, and not assumed.
+- **(iii)** The Campion/Chanavat citations are no longer used.
 
 **The 17-variable context has ELid and FULL in every dimension (2026-12-22, thread "Take over orphaned invertibility and colimit items") [sketch; checked below; its one conditional step, r2 Part X for CaTT's full unary theory Q_C, is now Proposition X_C, also checked].** This is r3's test case: R1 Part II's context Δ, whose strict quotient is strong Steiner but whose Gray hom 𝔉(Δ)(x, z) is not Steiner, because c : J ; a ⇛ J ; b keeps the common whisker J.
 

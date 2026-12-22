@@ -738,6 +738,20 @@ If this case split is complete, **(G) is not a separate step**. It reduces to st
 >
 > The open residue is **(G-U)**, at unit-collapse diagrams. My normalization attempt now aims at Lemma O: a proof for every admissible Π and every dimension, plus an enumeration up to dimension 3.
 
+**Convention (LF) adopted (2026-12-22, SID; spec §5.4.2).** Every chosen cell of every shape whiskers by the left-first linearization of its pasting tree. It costs the user nothing, since chosen cells are the kernel's own and are never supplied by a user. It is deterministic, stable under substitution, and gives equal whiskers for ≈-related heads. So Proposition C of `reviews/g-loops-lemma-o-2026-12-22.md` holds, and Example X cannot arise, whatever test 1 finds for arbitrary Π. (G) at non-generic γ then needs no argument about arbitrary Π, only Lemma T, read on (NF′) trees, and Lemma S. A chosen cell supplied from outside, which no current rule allows, would be checked syntactically against (LF).
+**(LF) can always be met: argument [in-house, 2026-12-22, argued, unchecked].** In two-tier L there are two tiers of side-by-side cells (spec §2, "L (two-tier)"), and they behave differently.
+- **Across an object** (α in 𝒦(x, y), β in 𝒦(y, z)), interchange is **directed**: χ_{α,β} : (f ◁ β) ; (α ▷ g′) → (α ▷ g) ; (f′ ◁ β) is accepted and its reverse is not. In 𝔉, a free Gray-enriched category, the two forms are **different cells**. So in a chosen cell whose type is fixed, the form at each crossing is forced by the type, which is the lax orientation. No convention is involved, and none can be imposed.
+  - *Consequence for Example X:* as stated, with α : f ⇒ f′ and β : g ⇒ g′ composed across y, its h and h′ are not equal in L's 𝔉. Let w ≈ w′. ≈ is sound in 𝔉 ((A), (U) and (D₀) hold in Gray-enriched categories), so P(w) and P(w′) have the same image. If Lemma T aligns their whiskers, then two aligned whiskers h and h′ at the same position would give different images, since Gray normal forms distinguish them. So **Example X cannot occur across an object, for any admissible Π.**
+- **Inside one hom**, interchange is an equation in 𝔉, and the side condition is plain CaTT's. There both forms are the same cell of 𝔉, and **coherences between them are accepted in both directions**, at every dimension. This is the tier where a Π could pick either form, and where (LF) chooses.
+  - *Construction.* Take RC's filler F : S → T over the join context, which exists in every dimension (ledger B19). Let S_LF and T_LF be S and T with every intra-hom side-by-side pasting rewritten to left-first form. The intra-hom interchange coherences ι_S : S_LF → S and ι_T : T → T_LF are accepted. Then ι_S ; F ; ι_T : S_LF → T_LF. The internal pieces of a cut-translation composite are treated the same way, one at a time, from lower dimension up.
+  - This adds only coherence atoms, inside chosen cells the user never writes.
+- *So (LF) is restated as:* **at every intra-hom side-by-side pasting, a chosen cell uses the left-first form.** Crossings across objects keep the form that the lax type forces. Spec §5.4.2 is to be corrected to say this.
+- *To check:*
+  - the Gray normal-form claim, that aligned whiskers with the same image in 𝔉 differ only by intra-hom interchange;
+  - that Lemma T's alignment is the one used here.
+
+  Test 1 of PR 2384 (realise Example X) should then find nothing across objects. It should be rerun with α and β side by side inside one hom, where (LF) is what excludes the example.
+
 **(NF), the normal form of V_∞'s cells (2026-12-22) [in-house; asked by `reviews/g-loops-lemma-o-2026-12-22.md`; argued, unchecked].**
 
 *Setting.* Words are built from variables, identities, vertical composition and whiskering (r7 §3). Vertical composition ∗ₖ joins two (k+1)-cells. Whiskering u ∗ⱼ a or a ∗ⱼ u has one argument u of dimension j + 1, below the other's. V_∞ is the free algebra modulo (A), (U), (D₀) and clause (ii) at schemes. (D₀) distributes whiskering by a **1-cell** over ∗ₖ for k ≥ 1, on both sides.

@@ -213,9 +213,9 @@ the limit of Φ evaluated at the initial model. It exists by row 9 (B17), since 
 ## 13. trunc n as a datum (row 6, 2026-12-22)
 
 Since S74 and S78, `⋆^{≤n}` is notation for the telescope (C, s_C, ε_C, fill_C), with the `grpd_{max(n+1,1)}` datum and a filler head (`grpd-datum.md`; `trunc-definable.md` §5). Its soundness splits into three parts.
-- *The datum (C, s_C, ε_C^{inv}).* A SUB instance over the k-core plus an `inv` mark, so it is row 10 (Theorem M §10) and row 4.
-- *fill_C.* A filler of a parallel pair u₀, v₀ over P_{n+2}(C). For an n-truncated C the space of such fillers is contractible, so it is a contractible package (§6).
-- *(T-init) and (O-pd)*, now cell clauses. They are sound when μΔ and ⟦Γ′⟧ are the initial algebra and the free object, by chapter 9 §9.1's per-former facts (`marks-soundness.md`, relative to INIT's and ⟦Γ⟧'s rows). INIT's row is now at argument level (§9), and ⟦Γ⟧'s is [paper] (row 3).
+- *The datum (C, s_C, ε_C^{inv}).* The `grpd_{max(n+1,1)}` cotensor datum: data terms over the lax cotensor, with ε_C marked `inv` (§50, `grpd_k` row; rows 4 and 23). *(Updated 2026-12-22: it was a SUB instance over the k-core in the old kernel.)*
+- *fill_C.* A filler of a parallel pair u₀, v₀ over P_{n+2}(C). For an n-truncated C the space of such fillers is contractible, so it is a contractible package (P1 of `theorem-r-proof.md`). Its higher levels are (T-fill), read in `reviews/g11-small-steps-reading-2026-12-22.md` §3.
+- *(T-init) and (O-pd)* are lemmas (rows 17 and 18 of §40.3: `truncation-of-initial-models.md`, `rule-replacements.md` Part B, with the SUB steps replaced as in §50).
 The derivability of those two clauses from other rules (S74(b), lemma W) is a separate question, about redundancy rather than soundness, and is not needed here.
 
 **Row 6 status:** sound at argument level, relative to rows 4, 9, 10 and 11.
@@ -2584,7 +2584,7 @@ This replaces §1's table and §17's hypotheses as the statement of record. The 
 | Ordinary mathematics (ch. 9): positive contexts, BREP, INIT, DESC at both variances, (LOC-fib), (FIB-tr), truncation lemmas | S-rows 8, 11–13, 19–23; rows 17–19, 21–31, 35–39, 44–47, 52; P4–P7, P9 |
 
 **Assumptions** (each is a ledger item with an owner; none is a known unsoundness):
-- **A1, the cell match** (G6): DESC_{k+1}, (DESC-cc) and (LIFT-inv) at DESC assume that the kernel's componentwise k-cells of Fib(S) and Desc^μ are the higher cells of the cited mapping objects. Owner: "Finish the universe-free ordinary-math rules" line (S59); this thread for writing it into the kernel's cells if S59's answered round 2 gives it.
+- **A1, the cell match** (G6): DESC_{k+1}, (DESC-cc) and (LIFT-inv) at DESC use that the kernel's componentwise k-cells of Fib(S) and Desc^μ are the higher cells of the cited mapping objects. *Now argued* in `desc-cell-match.md` (PR 2389; §40.1 (G-e)), unread. It rests on the vertical cotensor lemma of the lax-straightening answer (round 1, Response 2), whose induction above degree one is followed but not checked. At a partial μ the kernel's cells of Fib(S) are cc cells by definition, so Part 1 there needs no match.
 - **A2, (E_FULL) in C and in 𝒱^J** (G4): `kernel-coverage.md` §5 proves it, unread.
 - **A3, Theorem 9.5′ items 3′ and 6′** (G8): (S-∀) at computed evidence and certificates in the natural reading. Unread.
 - **A4, the k-core inputs** (G10): `k-core-inputs.md` and the K1–K3 repairs of `k-core-theorem.md`, on which T_k, (O-colim) over an object, and (O-init-g) rest.

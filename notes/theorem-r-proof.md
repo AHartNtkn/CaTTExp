@@ -265,6 +265,43 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
 | (LOC-fib), (FIB-tr), the Trunc fillers, (GRPD-intro-rel) | unique up to contractible choice (`kernel-soundness.md` §44.3 (b)), so P2-type |
 | opaque definitions | their bodies |
 
+### 4.11 Chapter 8, (EQ-pt), (MIX-intro) and FULL at certified schemes (kernel-coverage G3) [packages agreed with "Prove the whole kernel sound", `kernel-soundness.md` §52]
+
+Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫ is a term former, and its laws (nest, unit, swap) are cells, given by (SLOT-coh) (spec §8.1; `slot-coherence.md` §0). So no case below needs a strictly associative model.
+
+**P11: multimaps and the slot action.**
+- *Reading.* A multimap t : (X₁, …, Xₙ ▸ Z) at shape J is a map ⊗ᵢ Xᵢ → Z in 𝒱^{(J)}, where ⊗ is the Gray tensor chosen by P2 at each shape. The empty list reads as I.
+- *Data:* the values of t, of s, and of the list (L, R) around the slot.
+- *Solutions:* a map ⊗L ⊗ (⊗ of s's inputs) ⊗ ⊗R → Z, together with an identification with t ∘ (1_L ⊗ s ⊗ 1_R).
+- *(S-contr):* composites with their identification form a contractible space, by Segal completeness of 𝒱^{(J)}.
+- *Strictness.* (E), (I) and (S) hold for P11 because its data are values. The laws of the slot action are *not* made strict here. They are cells, and their interpretation is the next item.
+- *⊗ and I* are P2 instances (universal objects) at every shape, computed vertexwise. *\ and /* are P2 instances whose solution at shape j is the finite end over j/J (Lemma 1.2), not a vertexwise residual. By Lemmas 1.2 and 1.3, restriction and the constant-diagram functor preserve all four.
+- *Shape inputs and the multimap judgment's universal multimaps (the rows of §8.1):* also P2. Each row is the representing object of a contractible space of universal multimaps.
+
+**(SLOT-coh), (SLOT-coh⊗): P1 at the free planar multicategory.**
+- The heads of (SLOT-coh) are interpreted like coh heads (`slot-coherence.md` §4). Data: a planar pasting context Π, and a map from its free planar multicategory into the interpretation. Solutions: a filler of the given type.
+- *(S-contr):* the side condition says that the operad presented by Π, with its cells inverted, has discrete operation spaces, and that the lowest maps lie in one component (spec §8.1). So the fillers form a contractible space. This is the role R_L's generators play in P1.
+- *(SLOT-coh⊗)* is the same over Π ⊗ J, J ∈ 𝒮. Its shapes are posets (Lemma S of spec §8.1), and the closed formula P ⊗ J ≃ P × |J|^⊔ (`kernel-soundness.md` §41.3) makes the space of fillers contractible in the same way.
+
+**(A1), (C1′), (a′) and the gap marks (declared, target, source, closure, cells).**
+- *Marks are properties.* Each is a mark on a value. It is equivalence-invariant and tested pointwise, so faces and projections preserve it, and so does the 𝔼 direction.
+- *Evidence* is a presheaf value, and its towers are chosen level by level as P1.
+- *Evidence intro* is P1. *conj* is P10. *cut* is a composite (P11, or composition in the hom).
+- *(a′)* gives the shape-pair multimap and the inclusions p of Δ ⊗ Θ (spec §8.0 item 3). These are P2 values of the Gray tensor of contexts (chapter 5, §5.3).
+
+**P12: rules with a premise at a generic point: (EQ-pt) and (MIX-intro).**
+- Both have a premise judged in an extended context: generic points for (EQ-pt), and Γ, X, Y, a, b generic for (MIX-intro).
+- *Data:* the premise as a binder body, that is, its values over all shapes. This is the same as for any binder (§5, "Definition").
+- *Solutions:* the conclusion's evidence. This hands the eqpt head a chosen value.
+- *(S-contr):* the conclusion is a mark, and marks are properties, so the evidence space is contractible when it is non-empty. The premise makes it non-empty, by the rule's soundness (`reviews/eq-pt-check-2026-12-22.md` §1, with F1–F4; for (MIX-intro), spec §8.1, relative to its owed citation).
+- *(GLB)* inside (MIX-intro) is a property, as in row 49.
+- *Why the premise must be at every shape.* (E) and (I) need the evidence at J to restrict to the evidence at the faces. That holds because the premise's values form a presheaf over all shapes.
+
+**P8 at a certified user scheme.** Here ms is a user scheme with a certificate (`former-certificates.md`; `reviews/property-certificates-check`).
+- *The test at j/J.* The certificate's recipe is a term, so it has values at every shape. The test at j/J evaluates that recipe on ⟦c⟧ at the extension of x to j/J.
+- *What it needs.* (E) and (S-contr) need the test to be equivalence-invariant. The certificate's property clause gives exactly this: the scheme is a property (S-row on (PROP)).
+- *Without the property clause* (an uncertified, proof-relevant scheme), FULL is not covered here. The kernel does not allow it (S35).
+
 ## 5. Theorem R
 
 **Theorem R.** Fix the sections s_h of Lemma S for the packages of §4, in that order. By structural recursion on terms, every term t over Γ has an interpretation ⟦t⟧, a map of presheaves on □ from points of Γ to values in Y_•. In particular:

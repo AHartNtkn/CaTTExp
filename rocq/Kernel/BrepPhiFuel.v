@@ -117,11 +117,19 @@ Lemma sb_extend (s : Sub K) t : sb (sub_extend s t) = Nat.max (sb s) (tb t). Pro
 Lemma phi_le b ix s n : sb s <= n -> S (phi_rank b + db ix) <= n -> tb (former (phi b) ix s) <= n.
 Proof. intros. simpl tm_bound. rewrite phi_ranks. lia. Qed.
 
-Lemma t_cell_bound fs Θ t : t_pure eqbK fs Θ = true -> t < len Θ -> yb (t_cell eqbK fs Θ t) = 0.
+Lemma pc_premise_bound fs Θ qs h n : hi_ok eqbK fs Θ qs = true -> In h (pc_premise eqbK fs Θ qs) ->
+  premise_bound sig rank n h = 0.
+Proof.
+  unfold hi_ok, pc_premise. destruct (low_dim Θ); [intros _ H; exact (match H with end)|].
+  cbv iota. rewrite !andb_true_iff. intros ok inside. destruct ok as [[[[_ _] C] s] _]. destruct inside as [<-|[]]. unfold premise_bound.
+  rewrite (proj1 (proj2 (proj2 pure_bound)) _ C), (proj2 (proj2 (proj2 pure_bound)) _ s). reflexivity.
+Qed.
+
+Lemma t_cell_bound fs Θ qs t : t_pure eqbK fs Θ qs = true -> t < len Θ -> yb (t_cell eqbK fs Θ qs t) = 0.
 Proof.
   unfold t_pure. rewrite forallb_forall. intros all below. apply pure_ty_bound, all, in_seq. lia.
 Qed.
-Lemma t_cell2_bound fs Θ t : t_pure2 eqbK fs Θ = true -> t < len Θ -> yb (t_cell2 eqbK fs Θ t) = 0.
+Lemma t_cell2_bound fs Θ qs t : t_pure2 eqbK fs Θ qs = true -> t < len Θ -> yb (t_cell2 eqbK fs Θ qs t) = 0.
 Proof.
   unfold t_pure2. rewrite forallb_forall. intros all below. apply pure_ty_bound, all, in_seq. lia.
 Qed.
@@ -130,7 +138,7 @@ Ltac bound :=
   repeat first
   [ assumption
   | match goal with |- Nat.max _ _ <= _ => apply Nat.max_lub end
-  | match goal with |- yb (t_cell _ _ _ _) <= _ => rewrite t_cell_bound by (assumption || lia) end
+  | match goal with |- yb (t_cell _ _ _ _ _) <= _ => rewrite t_cell_bound by (assumption || lia) end
   | match goal with |- yb (subst_ty _ _) <= _ => apply subst_ty_le end
   | apply subs_of_le
   | apply sub_of_list_le
@@ -160,6 +168,16 @@ Ltac bound :=
   | match goal with |- sb (sub_extend _ _) <= _ => rewrite sb_extend end
   | lia ].
 
+(* Splitting a premise list made of literal lists and pc_premise. *)
+Ltac cases inside :=
+  repeat match type of inside with
+  | In _ (_ ++ _) => apply in_app_iff in inside; destruct inside as [inside|inside]
+  | In _ (pc_premise _ _ _ _) =>
+      rewrite (pc_premise_bound _ _ _ _ _ ltac:(eassumption) inside); apply Nat.le_0_l
+  | In _ (_ :: _) => destruct inside as [<-|inside]
+  | In _ [] => destruct inside
+  end.
+
 Theorem phi_ranked b ix r : phi_rule phi eqbK b ix = Some r ->
   forall h, In h (premises r) -> premise_bound sig rank ix h <= rank (phi b) + db ix.
 Proof.
@@ -168,7 +186,8 @@ Proof.
   - (* ∀ *)
     destruct ix as [|E ms [|Θ ns' [| | | |θ fsd]| | | ]| | | ]; try discriminate.
     destruct (read_fillers fsd) as [fs|]; [|discriminate].
-    destruct (phi_decl _ _ _ _ _ _ _) eqn:ok; [|discriminate]. intros [= <-] h inside.
+    destruct (_ && _) eqn:ok; [|discriminate]. intros [= <-] h inside.
+    apply andb_true_iff in ok as [ok _].
     unfold phi_decl in ok. rewrite !andb_true_iff in ok. destruct ok as [[[[[_ _] _] _] _] pc].
     cbn [plain_rule premises app In] in inside. rewrite ?db_ctx, ?db_sub, ?db_tm.
     destruct inside as [<-|[<-|[<-|[]]]]; unfold premise_bound; try lia.
@@ -178,7 +197,7 @@ Proof.
     destruct ix as [|E ms [|Θ ns' [| | | |θ fsd]| | | ]| | | ]; try discriminate.
     destruct (read_fillers fsd) as [fs|]; [|discriminate].
     destruct (_ && _) eqn:ok; [|discriminate]. intros [= <-] h inside.
-    apply andb_true_iff in ok as [ok _].
+    apply andb_true_iff in ok as [ok _]. apply andb_true_iff in ok as [ok _].
     unfold phi_decl in ok. rewrite !andb_true_iff in ok. destruct ok as [[[[[_ _] _] _] _] pc].
     cbn [plain_rule premises app In] in inside. rewrite ?db_ctx, ?db_sub, ?db_tm.
     destruct inside as [<-|[<-|[<-|[]]]]; unfold premise_bound; try lia.
@@ -195,27 +214,25 @@ Proof.
     destruct inside as [<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]; unfold premise_bound; try lia.
     all: try (apply phi_ext_from_le; [exact pc| | |]); bound.
   - (* Λ on cells *)
-    destruct ix as [|P ns [|E ms [|Θ ns' [| | | |θ [| | | |v [| | |W [| | |f [| | |g [| | | |a fsd]|]|]|]]]| | |]| | |]| | |]; try discriminate.
+    destruct ix as [| | | |qsd [|P ns [|E ms [|Θ ns' [| | | |θ [| | | |v [| | |W [| | |f [| | |g [| | | |a fsd]|]|]|]]]| | |]| | |]| | |]]; try discriminate.
     destruct (read_fillers fsd) as [fs|]; [|discriminate].
     destruct (_ && _) eqn:ok; [|discriminate]. intros [= <-] h inside.
     rewrite !andb_true_iff in ok.
     repeat match type of ok with _ /\ _ => let o := fresh "o" in destruct ok as [ok o] end.
     unfold phi_decl in ok. rewrite !andb_true_iff in ok. destruct ok as [[[[[_ _] _] _] _] pc].
-    cbn [plain_rule premises app In] in inside. rewrite ?db_ctx, ?db_sub, ?db_tm.
+    cbn [plain_rule premises] in inside. rewrite ?db_ctx, ?db_sub, ?db_tm.
     apply Nat.eqb_eq in o. subst j.
-    destruct inside as [<-|[<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]]; unfold premise_bound; try lia.
-    all: bound.
+    cases inside; unfold premise_bound; try lia; bound.
   - (* β *)
-    destruct ix as [|P ns [|E ms [|Θ ns' [| | | |θ [| | | |v [| | |W [| | | |c fsd]|]]]| | |]| | |]| | |]; try discriminate.
+    destruct ix as [| | | |qsd [|P ns [|E ms [|Θ ns' [| | | |θ [| | | |v [| | |W [| | | |c fsd]|]]]| | |]| | |]| | |]]; try discriminate.
     destruct (read_fillers fsd) as [fs|]; [|discriminate].
     destruct (_ && _) eqn:ok; [|discriminate]. intros [= <-] h inside.
     rewrite !andb_true_iff in ok.
     repeat match type of ok with _ /\ _ => let o := fresh "o" in destruct ok as [ok o] end.
     unfold phi_decl in ok. rewrite !andb_true_iff in ok. destruct ok as [[[[[_ _] _] _] _] pc].
-    cbn [plain_rule premises app In] in inside. rewrite ?db_ctx, ?db_sub, ?db_tm.
+    cbn [plain_rule premises] in inside. rewrite ?db_ctx, ?db_sub, ?db_tm.
     repeat match goal with H : Nat.ltb _ _ = true |- _ => apply Nat.ltb_lt in H end.
-    destruct inside as [<-|[<-|[<-|[<-|[]]]]]; unfold premise_bound; try lia.
-    all: bound.
+    cases inside; unfold premise_bound; try lia; bound.
     unfold beta_ext. apply beta_ext_from_le; [intros; rewrite t_cell_bound by (assumption || lia); lia| |bound].
     intros ups small. unfold beta_args. bound.
 Qed.

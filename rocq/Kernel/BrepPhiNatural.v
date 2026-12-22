@@ -123,9 +123,9 @@ Proof.
   destruct (Nat.ltb t j) eqn:lt; [apply same, Nat.ltb_lt, lt|reflexivity].
 Qed.
 
-Lemma u_leg_phi E ms Θ θ fsd q j' s :
-  (exists r, phi_rule phi eqbK (mk_phi g_leg 0 q j') (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) = Some r) ->
-  utm (leg_phi phi E ms Θ θ fsd q j' s) = leg_phi phi (uctx E) ms (uctx Θ) (usub θ) (udata fsd) q j' (usub s).
+Lemma u_leg_phi E ms Θ tm θ fsd q j' s :
+  (exists r, phi_rule phi eqbK (mk_phi g_leg 0 q j') (d_ctx E ms (d_ctx Θ tm (d_sub θ fsd))) = Some r) ->
+  utm (leg_phi phi E ms Θ tm θ fsd q j' s) = leg_phi phi (uctx E) ms (uctx Θ) tm (usub θ) (udata fsd) q j' (usub s).
 Proof. intros ex. unfold leg_phi. now rewrite u_phi. Qed.
 
 Lemma u_former_id b ix m : (exists r, phi_rule phi eqbK b ix = Some r) -> utm (former (phi b) ix (id_sub_n K m)) = former (phi b) (udata ix) (id_sub_n K m).
@@ -140,15 +140,15 @@ Lemma len_instantiate_u P q v E : len (instantiate (uctx P) q (usub v) (uctx E))
 Proof. rewrite <- (u_instantiate sig defs bodies). apply u_len. Qed.
 
 (* β's template is pure, so unfolding acts on its arguments only *)
-Lemma t_cell_pure fs Θ t : t_pure eqbK fs Θ = true -> t < len Θ -> pure_ty (t_cell eqbK fs Θ t) = true.
+Lemma t_cell_pure fs Θ qs t : t_pure eqbK fs Θ qs = true -> t < len Θ -> pure_ty (t_cell eqbK fs Θ qs t) = true.
 Proof.
   unfold t_pure. rewrite forallb_forall. intros all below. apply all. apply in_seq. lia.
 Qed.
 
-Lemma u_t_cell fs Θ t σ : t_pure eqbK fs Θ = true -> t < len Θ ->
-  uty (subst_ty (t_cell eqbK fs Θ t) σ) = subst_ty (t_cell eqbK fs Θ t) (usub σ).
+Lemma u_t_cell fs Θ qs t σ : t_pure eqbK fs Θ qs = true -> t < len Θ ->
+  uty (subst_ty (t_cell eqbK fs Θ qs t) σ) = subst_ty (t_cell eqbK fs Θ qs t) (usub σ).
 Proof.
-  intros pure below. rewrite (u_subst_ty sig defs bodies). now rewrite (pure_ty_fixed _ (t_cell_pure _ _ _ pure below)).
+  intros pure below. rewrite (u_subst_ty sig defs bodies). now rewrite (pure_ty_fixed _ (t_cell_pure _ _ _ _ pure below)).
 Qed.
 
 Lemma u_beta_args θs W U L legs cs ups :
@@ -168,15 +168,15 @@ Proof.
   rewrite same, map_vars. reflexivity.
 Qed.
 
-Lemma u_beta_ext fs Θ θs W U L legs cs D m : t_pure eqbK fs Θ = true -> m <= len Θ ->
-  uctx (beta_ext eqbK fs Θ (beta_args θs W U L legs cs) D m) =
-  beta_ext eqbK fs Θ (beta_args (map utm θs) (utm W) (utm U) (utm L) (map utm legs) (map utm cs)) (uctx D) m.
+Lemma u_beta_ext fs Θ qs θs W U L legs cs D m : t_pure eqbK fs Θ qs = true -> m <= len Θ ->
+  uctx (beta_ext eqbK fs Θ qs (beta_args θs W U L legs cs) D m) =
+  beta_ext eqbK fs Θ qs (beta_args (map utm θs) (utm W) (utm U) (utm L) (map utm legs) (map utm cs)) (uctx D) m.
 Proof.
-  intros pure le. apply u_ext_from; [intros t' _ lt; apply (t_cell_pure _ _ _ pure); lia|].
+  intros pure le. apply u_ext_from; [intros t' _ lt; apply (t_cell_pure _ _ _ _ pure); lia|].
   intros ups. apply u_beta_args.
 Qed.
 
-Lemma t_cell2_pure fs Θ t : t_pure2 eqbK fs Θ = true -> t < len Θ -> pure_ty (t_cell2 eqbK fs Θ t) = true.
+Lemma t_cell2_pure fs Θ qs t : t_pure2 eqbK fs Θ qs = true -> t < len Θ -> pure_ty (t_cell2 eqbK fs Θ qs t) = true.
 Proof.
   unfold t_pure2. rewrite forallb_forall. intros all below. apply all. apply in_seq. lia.
 Qed.
@@ -191,11 +191,11 @@ Proof.
   unfold lam_cell_args, subs_of. rewrite u_sub_of_list, !map_app, map_repeat_u, length_map. reflexivity.
 Qed.
 
-Lemma u_cell_ext fs Θ θs W U f g legs D : t_pure2 eqbK fs Θ = true ->
-  uctx (cell_ext eqbK fs Θ (lam_cell_args θs W U f g legs) D) =
-  cell_ext eqbK fs Θ (lam_cell_args (map utm θs) (utm W) (utm U) (utm f) (utm g) (map utm legs)) (uctx D).
+Lemma u_cell_ext fs Θ qs θs W U f g legs D : t_pure2 eqbK fs Θ qs = true ->
+  uctx (cell_ext eqbK fs Θ qs (lam_cell_args θs W U f g legs) D) =
+  cell_ext eqbK fs Θ qs (lam_cell_args (map utm θs) (utm W) (utm U) (utm f) (utm g) (map utm legs)) (uctx D).
 Proof.
-  intros pure. apply u_ext_from; [intros t' _ lt; apply (t_cell2_pure _ _ _ pure); lia|].
+  intros pure. apply u_ext_from; [intros t' _ lt; apply (t_cell2_pure _ _ _ _ pure); lia|].
   intros ups. apply u_lam_cell_args.
 Qed.
 
@@ -203,6 +203,15 @@ Lemma u_data_nil : udata d_nil = d_nil. Proof. reflexivity. Qed.
 Lemma u_data_ctx G ms rest : udata (d_ctx G ms rest) = d_ctx (uctx G) ms (udata rest). Proof. reflexivity. Qed.
 Lemma u_data_tm t rest : udata (d_tm t rest) = d_tm (utm t) (udata rest). Proof. reflexivity. Qed.
 Lemma u_data_sub s rest : udata (d_sub s rest) = d_sub (usub s) (udata rest). Proof. reflexivity. Qed.
+
+Lemma u_pc_premise fs Θ qs : hi_ok eqbK fs Θ qs = true -> pure_ctx (cone_ctx eqbK fs Θ) = true ->
+  map (unfold_premise sig defs) (pc_premise eqbK fs Θ qs) = pc_premise eqbK fs Θ qs.
+Proof.
+  unfold hi_ok, pc_premise. destruct (low_dim Θ); [reflexivity|]. cbv iota. rewrite !andb_true_iff.
+  intros [[[[_ _] C] s] _] pc. cbn [map unfold_premise].
+  rewrite (pure_ctx_fixed _ C), (proj2 (proj2 (proj2 pure_fixed)) _ s), (pure_ctx_fixed _ pc). reflexivity.
+Qed.
+Lemma pure_sub_fixed s : pure_sub s = true -> usub s = s. Proof. apply pure_fixed. Qed.
 
 (* A head inside a rule of this file has a rule of its own, at its index *)
 Ltac has_rule :=
@@ -222,10 +231,11 @@ Proof.
     all: try (intros no; discriminate no).
     rewrite !u_data_ctx, u_data_sub, read_fillers_u.
     destruct (read_fillers fsd) as [fs|] eqn:read; [|discriminate]. cbn [option_map].
-    destruct (phi_decl eqbK q E ms Θ θ fs) eqn:ok; [|discriminate]. intros [= <-].
+    destruct (phi_decl eqbK q E ms Θ θ fs && theta_ok Θ ns) eqn:ok; [|discriminate]. intros [= <-].
+    apply andb_true_iff in ok as [ok th].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok).
+    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th.
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite (u_take sig defs), u_phi_ext by exact pc. cbn [unfold_ctx unfold_tm unfold_ty]. now rewrite u_len.
   - (* the legs *)
@@ -233,11 +243,11 @@ Proof.
     all: try (intros no; discriminate no).
     rewrite !u_data_ctx, u_data_sub, read_fillers_u.
     destruct (read_fillers fsd) as [fs|] eqn:read; [|discriminate]. cbn [option_map].
-    destruct (phi_decl eqbK q E ms Θ θ fs && Nat.ltb j (len Θ)) eqn:ok; [|discriminate]. intros [= <-].
-    apply andb_true_iff in ok as [ok lt].
+    destruct (phi_decl eqbK q E ms Θ θ fs && theta_ok Θ ns && Nat.ltb j (len Θ)) eqn:ok; [|discriminate]. intros [= <-].
+    apply andb_true_iff in ok as [ok lt]. apply andb_true_iff in ok as [ok th].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), lt.
+    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th, lt.
     cbn [andb].
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite (u_subst_ty sig defs bodies), (pure_ty_fixed _ (cone_entry_pure _ _ _ pc)), u_phi_sub.
@@ -250,12 +260,12 @@ Proof.
     all: try (intros no; discriminate no).
     rewrite !u_data_ctx, !u_data_sub, u_data_tm, u_data_sub, read_fillers_u.
     destruct (read_fillers fsd) as [fs|] eqn:read; [|discriminate]. cbn [option_map].
-    destruct (phi_decl eqbK q E ms Θ θ fs && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q
+    destruct (phi_decl eqbK q E ms Θ θ fs && theta_ok Θ ns' && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q
               && Nat.eqb (sub_len K c) (len Θ)) eqn:ok; [|discriminate]. intros [= <-].
-    rewrite !andb_true_iff in ok. destruct ok as [[[ok lp] lv] lc].
+    rewrite !andb_true_iff in ok. destruct ok as [[[[ok th] lp] lv] lc].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok),
+    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th,
       u_len, !u_sub_len, lp, lv, lc. cbn [andb].
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite u_phi_ext by exact pc. rewrite u_compose, (u_model sig defs), (u_instantiate sig defs bodies).
@@ -263,20 +273,22 @@ Proof.
     rewrite len_instantiate_u, u_arr, u_star. rewrite u_phi by has_rule.
     rewrite !u_data_ctx, u_data_sub, (pure_ctx_fixed _ pΘ). reflexivity.
   - (* Λ on cells *)
-    destruct ix as [|P ns [|E ms [|Θ ns' [|G7 m7 d7|A7 e7|t7 e7|θ [|G6 m6 d6|A6 e6|t6 e6|v [|G5 m5 d5|A5 e5|W [|G4 m4 d4|A4 e4|f [|G3 m3 d3|A3 e3|g [|G2 m2 d2|A2 e2|t2 e2|a fsd]|s3 e3]|s4 e4]|s5 e5]]]|A8 e8|t8 e8|s8 e8]|A9 e9|t9 e9|s9 e9]|A10 e10|t10 e10|s10 e10]; try discriminate.
+    destruct ix as [|G0 m0 d0|A0 e0|t0 e0|qsd [|P ns [|E ms [|Θ ns' [|G7 m7 d7|A7 e7|t7 e7|θ [|G6 m6 d6|A6 e6|t6 e6|v [|G5 m5 d5|A5 e5|W [|G4 m4 d4|A4 e4|f [|G3 m3 d3|A3 e3|g [|G2 m2 d2|A2 e2|t2 e2|a fsd]|s3 e3]|s4 e4]|s5 e5]]]|A8 e8|t8 e8|s8 e8]|A9 e9|t9 e9|s9 e9]|A10 e10|t10 e10|s10 e10]]; try discriminate.
     all: try (intros no; discriminate no).
-    rewrite !u_data_ctx, !u_data_sub, !u_data_tm, u_data_sub, read_fillers_u.
+    rewrite !u_data_sub, !u_data_ctx, !u_data_sub, !u_data_tm, u_data_sub, read_fillers_u.
     destruct (read_fillers fsd) as [fs|] eqn:read; [|discriminate]. cbn [option_map].
-    destruct (phi_decl eqbK q E ms Θ θ fs && low_dim Θ && t_pure2 eqbK fs Θ && Nat.eqb p (len P)
+    destruct (phi_decl eqbK q E ms Θ θ fs && theta_ok Θ ns' && low_dim Θ && hi_ok eqbK fs Θ (sub_terms qsd) && pure_sub qsd
+              && t_pure2 eqbK fs Θ (sub_terms qsd) && Nat.eqb p (len P)
               && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K a) (len Θ) && Nat.eqb j (len Θ)) eqn:ok;
       [|discriminate]. intros [= <-].
-    rewrite !andb_true_iff in ok. destruct ok as [[[[[[ok low] tp] lp] lv] la] lj].
+    rewrite !andb_true_iff in ok. destruct ok as [[[[[[[[[ok th] low] hi] pq] tp] lp] lv] la] lj].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), low, tp,
+    rewrite (pure_sub_fixed _ pq), (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th, low, hi, pq, tp,
       u_len, !u_sub_len, lp, lv, la, lj. cbn [andb].
-    unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
-    rewrite (u_cell_ext _ _ _ _ _ _ _ _ _ tp).
+    unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape].
+    cbn [app map unfold_premise]. rewrite !map_app, (u_pc_premise _ _ _ hi pc). cbn [app map unfold_premise].
+    rewrite (u_cell_ext _ _ _ _ _ _ _ _ _ _ tp).
     apply Nat.eqb_eq in lj. subst j.
     erewrite u_upto by (intros t' lt'; rewrite u_leg_phi by has_rule; reflexivity).
     rewrite <- !u_sub_terms, u_compose, (u_model sig defs), (u_instantiate sig defs bodies),
@@ -285,28 +297,30 @@ Proof.
     repeat (rewrite u_phi by has_rule); repeat (rewrite ?u_data_ctx, ?u_data_sub, ?u_data_tm, ?(pure_ctx_fixed _ pΘ)).
     reflexivity.
   - (* β *)
-    destruct ix as [|P ns [|E ms [|Θ ns' [|G7 m7 d7|A7 e7|t7 e7|θ [|G6 m6 d6|A6 e6|t6 e6|v [|G5 m5 d5|A5 e5|W [|G4 m4 d4|A4 e4|t4 e4|c fsd]|s5 e5]]]|A8 e8|t8 e8|s8 e8]|A9 e9|t9 e9|s9 e9]|A10 e10|t10 e10|s10 e10]; try discriminate.
+    destruct ix as [|G0 m0 d0|A0 e0|t0 e0|qsd [|P ns [|E ms [|Θ ns' [|G7 m7 d7|A7 e7|t7 e7|θ [|G6 m6 d6|A6 e6|t6 e6|v [|G5 m5 d5|A5 e5|W [|G4 m4 d4|A4 e4|t4 e4|c fsd]|s5 e5]]]|A8 e8|t8 e8|s8 e8]|A9 e9|t9 e9|s9 e9]|A10 e10|t10 e10|s10 e10]]; try discriminate.
     all: try (intros no; discriminate no).
-    rewrite !u_data_ctx, !u_data_sub, u_data_tm, u_data_sub, read_fillers_u.
+    rewrite !u_data_sub, !u_data_ctx, !u_data_sub, u_data_tm, u_data_sub, read_fillers_u.
     destruct (read_fillers fsd) as [fs|] eqn:read; [|discriminate]. cbn [option_map].
-    destruct (phi_decl eqbK q E ms Θ θ fs && low_dim Θ && t_pure eqbK fs Θ && Nat.ltb j (len Θ)
+    destruct (phi_decl eqbK q E ms Θ θ fs && theta_ok Θ ns' && hi_ok eqbK fs Θ (sub_terms qsd) && pure_sub qsd
+              && t_pure eqbK fs Θ (sub_terms qsd) && Nat.ltb j (len Θ)
               && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K c) (len Θ)) eqn:ok;
       [|discriminate]. intros [= <-].
-    rewrite !andb_true_iff in ok. destruct ok as [[[[[[ok low] tp] lj] lp] lv] lc].
+    rewrite !andb_true_iff in ok. destruct ok as [[[[[[[[ok th] hi] pq] tp] lj] lp] lv] lc].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), low, tp, lj,
+    rewrite (pure_sub_fixed _ pq), (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th, hi, pq, tp, lj,
       u_len, !u_sub_len, lp, lv, lc. cbn [andb].
-    unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
+    unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape].
+    cbn [app map unfold_premise]. rewrite !map_app, (u_pc_premise _ _ _ hi pc). cbn [app map unfold_premise].
     apply Nat.ltb_lt in lj.
-    rewrite (u_t_cell _ _ _ _ tp lj), u_beta_args, (u_beta_ext _ _ _ _ _ _ _ _ _ _ tp lj).
+    rewrite (u_t_cell _ _ _ _ _ tp lj), u_beta_args, (u_beta_ext _ _ _ _ _ _ _ _ _ _ _ tp lj).
     erewrite (u_upto j) by (intros t' lt'; assert (t' < len Θ) by lia; rewrite u_former_id by has_rule; reflexivity).
     erewrite (u_upto (S j)) by (intros t' lt'; assert (t' < len Θ) by lia; rewrite u_leg_phi by has_rule; reflexivity).
     rewrite <- !u_sub_terms, u_compose, (u_model sig defs),
       (u_instantiate sig defs bodies), ?len_instantiate_u.
     repeat (rewrite u_phi by has_rule). rewrite (u_id_sub sig defs).
-    repeat (rewrite ?u_arr, ?u_star, ?u_data_ctx, ?u_data_sub, ?u_data_tm, ?(pure_ctx_fixed _ pΘ));
-    repeat (rewrite u_phi by has_rule); repeat (rewrite ?u_data_ctx, ?u_data_sub, ?u_data_tm, ?(pure_ctx_fixed _ pΘ)).
+    repeat (rewrite ?u_arr, ?u_star, ?u_data_ctx, ?u_data_sub, ?u_data_tm, ?(pure_ctx_fixed _ pΘ), ?(pure_sub_fixed _ pq));
+    repeat (rewrite u_phi by has_rule); repeat (rewrite ?u_data_ctx, ?u_data_sub, ?u_data_tm, ?(pure_ctx_fixed _ pΘ), ?(pure_sub_fixed _ pq)).
     reflexivity.
 Qed.
 

@@ -1,5 +1,7 @@
 # Two chosen comparisons and the missing triangle (ledger S66(c))
 
+*SUB is no longer a rule (spec PR 2294, kernel K_A). This note's uses of SUB are a record of the kernel of its time; the replacements are in `groupoid-core.md` §1.30 and `kernel-soundness.md` §50.*
+
 *The survey of §3 missed three cases. The complete table, rule by rule, is `chosen-cells.md`.*
 
 *Thread "Settle what the surface may identify", 2026-12-22. Source: the heads r5 response, `conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md` (filed; independently checked CORRECT, `archive/reviews/semistrict-surface-heads-r5-response-check-2026-12-22.md`). Status: argued; the survey and the repair are unchecked.*

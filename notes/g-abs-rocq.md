@@ -37,7 +37,7 @@ with Z not mentioning g. A map Y → Z is a section of the projection Y × Z →
 - The comparison of β_u with σ_u, which makes β_u a cell of sections, is the E of that LIFT₁ lift θ : abs u ; r ⇒ 1_Y (`a_lift_cmp` at k = 1), with coherences. LIFT₂ and higher enter only for the higher cells, below.
 - Higher cells of the section ω-category are handled the same way, at Z := P and Z := Y. Restriction commutes with – ; r, and Sect is the fibre of 𝒦(Y, P) → 𝒦(Y, Y) over 1_Y. An equivalence of two cospans gives an equivalence of their fibres.
 
-So the section form is derivable from the map form at every level, in the sense that the restriction on sections is an equivalence; no kernel terms abs(G, q, r; g. t : A) of the section form are built. Passing from a section t of P_g → Y_g to the pair (u, σ_u) uses the pullback property of P_g = Y_g ×_Y P, which the kernel does not have yet. This derivation is at argument level, in house. It is listed in E28 for the independent check.
+So the section form is derivable from the map form at every level, in the sense that the restriction on sections is an equivalence; no kernel terms abs(G, q, r; g. t : A) of the section form are built. Passing from a section t of P_g → Y_g to the pair (u, σ_u) uses the pullback property of P_g = Y_g ×_Y P, which the kernel does not have yet. This derivation is at argument level, in house.
 
 **Independent check** (`reviews/g-abs-map-form-check-2026-12-22.md`, PR 2222): §2 is right, and the converse holds (P := Y × Z), so the two forms are equivalent at every level, relative to the kernel's pullbacks and binary products. Its three refinements:
 - in a pair (cell, comparison), the comparison is inv at every level;

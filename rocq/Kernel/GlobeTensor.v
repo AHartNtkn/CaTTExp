@@ -1,5 +1,5 @@
 From Stdlib Require Import Arith.PeanoNat Lists.List.
-From CaTTExp Require Import Syntax DesHeads Kernel.Rules Kernel.Brep Kernel.BrepDerived.
+From CaTTExp Require Import Syntax DesHeads DesArity Kernel.Rules Kernel.Brep Kernel.BrepDerived.
 Import ListNotations.
 
 (* The Gray tensor with a globe, W ⊗ Dᵏ (spec 09 §9.0 item 1: a k-cell between maps W → C is a lax transfor
@@ -19,21 +19,10 @@ Import ListNotations.
 Section Globe.
 Context {K : Type} (des : des_name -> K) (brep : brep_name -> K).
 
-(* The type of a level-j entry: ct 0 = W → X, ct (S j) = ct j between the
-   level-j pair. *)
-Fixpoint ct (j : nat) : Ty K :=
-  match j with
-  | 0 => arr star (var 0) (var 1)
-  | S i => arr (ct i) (var (2 + 2 * i)) (var (3 + 2 * i))
-  end.
+(* It is the disk context Dᵏ⁺¹ of DesArity, read with its first object as the
+   parameter W and its second as the sort X. *)
+Definition globe_decl (k : nat) : Ctx K := DesArity.disk (S k).
 
-Fixpoint globe_entries (k : nat) : list (Ty K) :=
-  match k with
-  | 0 => [ct 0]
-  | S i => removelast (globe_entries i) ++ [ct i; ct i; ct (S i)]
-  end.
-
-Definition globe_decl (k : nat) : Ctx K := fold_left (@extend K) ([star; star] ++ globe_entries k) empty.
 
 (* W ⊗ Dᵏ, for any object W *)
 Definition tensor (k : nat) (W : Tm K) : Tm K := forall_at brep (globe_decl k) [] 1 1 (subs [W]).
@@ -43,34 +32,22 @@ Definition tensor (k : nat) (W : Tm K) : Tm K := forall_at brep (globe_decl k) [
 Definition read (k : nat) (W C : Tm K) (cells : list (Tm K)) : Tm K :=
   leg_at brep (globe_decl k) [] 1 1 (subs ([W; C] ++ cells)).
 
-(* Iterated identities on 1_W: idn 0 = 1_W, idn (S j) the identity on idn j. *)
-Fixpoint disk_ty (n : nat) : Ty K :=
-  match n with
-  | 0 => star
-  | S i => arr (disk_ty i) (var (2 * i)) (var (1 + 2 * i))
-  end.
-Fixpoint disk_ctx_list (n : nat) : list (Ty K) :=
-  match n with
-  | 0 => [star]
-  | S i => removelast (disk_ctx_list i) ++ [disk_ty i; disk_ty i; disk_ty (S i)]
-  end.
-Definition disk_ctx n : Ctx K := fold_left (@extend K) (disk_ctx_list n) empty.
-Definition ident_on n (bd : list (Tm K)) : Tm K :=
-  coh (disk_ctx n) (arr (disk_ty n) (var (2 * n)) (var (2 * n))) (subs bd).
-(* ids W j = [idn 0; …; idn j], with idn 0 = 1_W and idn (S i) the identity on
-   idn i, whose disk boundary is W, W, idn 0, idn 0, …, idn (i-1), idn (i-1), idn i. *)
-Definition pairs (ts : list (Tm K)) := flat_map (fun t => [t; t]) ts.
-Fixpoint ids (W : Tm K) (j : nat) : list (Tm K) :=
-  match j with
-  | 0 => [ident_on 0 [W]]
-  | S i => let l := ids W i in
-           l ++ [ident_on (S i) ([W; W] ++ pairs (removelast l) ++ [last l W])]
+(* The disk of iterated identities on W: idsub W m is a substitution into the
+   disk context Dᵐ with every variable at level 0 sent to W and every cell an
+   identity, paired with its top. Its step adds the top again and the
+   identity on it (DesHeads.identity). *)
+Definition id_on (m : nat) (s : Sub K) : Tm K :=
+  coh (DesArity.disk m) (arr (DesArity.disk_ty m) (var (m + m)) (var (m + m))) s.
+Fixpoint idsub (W : Tm K) (m : nat) : Sub K * Tm K :=
+  match m with
+  | 0 => (sub_extend sub_empty W, W)
+  | S m => let (s, t) := idsub W m in let i := id_on m s in (sub_extend (sub_extend s t) i, i)
   end.
 
 (* The projection W ⊗ Dᵏ → W: the leg at the constant model (X := W, every
-   cell an identity). *)
+   cell an identity), which is idsub W (k + 1). *)
 Definition proj (k : nat) (W : Tm K) : Tm K :=
-  let l := ids W k in read k W W (pairs (removelast l) ++ [last l W]).
+  leg_at brep (globe_decl k) [] 1 1 (fst (idsub W (S k))).
 
 (* The generic model of G_k, over the context (W : ⋆): the constructor at
    entry e, as a map or cell between maps W → W ⊗ Dᵏ. Points are BREP's
@@ -93,8 +70,7 @@ Definition face (k : nat) (b : bool) (W : Tm K) : Tm K :=
 
 (* The boundary W ⊗ ∂Dᵏ (k ≥ 1): the same declaration without its top cell,
    so a model is a parallel pair of (k-1)-cells between maps W → C. *)
-Definition sphere_decl (k : nat) : Ctx K :=
-  fold_left (@extend K) ([star; star] ++ removelast (globe_entries k)) empty.
+Definition sphere_decl (k : nat) : Ctx K := extend (DesArity.disk k) (DesArity.disk_ty k).
 Definition boundary (k : nat) (W : Tm K) : Tm K := forall_at brep (sphere_decl k) [] 1 1 (subs [W]).
 
 (* Its inclusion W ⊗ ∂Dᵏ → W ⊗ Dᵏ: the leg at the generic model of G_k

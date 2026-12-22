@@ -6,7 +6,7 @@
 
 (T-init) asserted that μΔ is `trunc n` when Δ meets a list of syntactic conditions. The list was wrong three times in one day (`t-init-inv-operations.md`). It is not needed as a rule.
 
-- **(T-init) is a lemma** for the signatures of §1. They include ℕ, ℤ, lists, trees, nested types such as rose trees, coproducts, and free groups. The filler and the `grpd` datum are computed from INIT, DESC over ⊤ ⊔ ⊤, chapter 8's closure, SUB and the data of the parameters (§§2–4). Parameters may be directed.
+- **(T-init) is a lemma** for the signatures of §1. They include ℕ, ℤ, lists, trees, nested types such as rose trees, coproducts, and free groups. The filler and the `grpd` datum are computed from INIT, DESC over ⊤ ⊔ ⊤, chapter 8's closure, the core (spec §6.9, derived), (GRPD-intro), Lemma V of `groupoid-core.md` §1.30 and the data of the parameters (§§2–4). *SUB is no longer a rule (spec PR 2294); the uses it had here are replaced as marked in §4(d) and §5, and nothing else in §§1–4 used it.* Parameters may be directed.
 - The proof needs neither Lemma W of `trunc-definable.md` §7.2 nor any encode–decode, and it does not use that ℕ is a set. ℕ is an instance.
 - The conditions of §1 are hypotheses of a lemma. An error in them can make the lemma fail to produce a term. It can no longer make the kernel accept a false mark, once the kernel checks the computed term instead of reading the conditions (§6).
 - **Dropped from the rule:** `inv` operations with several inputs. The surviving cases (n = 0, or a single such operation) are true in the semantics (`t-init-inv-operations.md` §2), but I have no derivation and found no use. ℤ and free groups only need `inv` operations X → X. To get a truncated initial model for a dropped signature, declare X : ⋆^{≤n}.
@@ -79,7 +79,7 @@ For ℤ this gives k = 1 and S = ⊤, so ℤ ≃ F_1. A mixed signature such as 
 
 **(d) Marks on free sorts.** Let Δ° be Δ without the object marks on free sorts.
 - For ⋆^{≤m} with m > n, and for `grpd_k` with k > n, μΔ° has the mark already, by §3 and (T-cum) or the entailment.
-- For `grpd_k` with k ≤ n, everything the sort depends on carries `grpd_k`, so (O-init-g) gives it to μΔ°_i. For `linv_p` the same retract argument applies with SUB's p-low core Sub X. After distributing, SUB-uni is used on each summand A_j × (Sub X)^{k_j}, not on the coproduct. So only cells ⊤ → A_j × (Sub X)^{k_j} occur, and (SUB-mark) covers them.
+- For `grpd_k` with k ≤ n, everything the sort depends on carries `grpd_k`, so (O-init-g) gives it to μΔ°_i. For `linv_p` the datum through V_d is computed by Lemma V of `groupoid-core.md` §1.30 (argued, unchecked), by Lemma F's bounded recursion on [⟦Dᵈ⟧, μΔ°].
 
 In each case μΔ° is a model of Δ. The mark's datum is a property, so model maps preserve it, and μΔ° is the initial model of Δ. The condition cannot be omitted: without it μΔ is a localisation (`t-init-inv-operations.md` §5).
 
@@ -92,8 +92,7 @@ This proves Theorem T.
 | (T-unit), (T-lim), (T-hom), (T-hom⁻), (T-exp) | Lemmas, through (GRPD-intro) and (TRUNC-intro) (`grpd-locality.md` §9.2). |
 | (T-coprod), (T-trunc), (T-graph), (T-loc) | Lemmas. (T-graph) and (T-loc) used (T-init) for their path sets, which are free-sorted, so they now use Theorem T. |
 | (O-init) | The datum of the generic model. For based sorts only the relative mark. |
-| (O-init-g), (O-colim) | Lemmas, by SUB-uni and INIT-J2 (`grpd-datum.md` §4). ⊗ sources at k = 1 have no computed datum there. |
-| (SUB-tail) | Part of SUB's universal property. It is how the datum is defined. |
+| (O-init-g), (O-colim) | Lemmas (spec §9.1): over an object I through the lifting rule of the k-core T_k (`groupoid-core.md` §1.31; `k-core-theorem.md`, checked), over a finite Γ by the closure theorem of `k-test-closure.md` at h := 1. They used SUB-uni before spec PR 2294. |
 | **(T-init)** | **Lemma** (this note). |
 | **(O-pd)** | **Lemma**, in every dimension, from (T-hom-pt) (§5.1). |
 | **(T-hom-pt)** | **Lemma** since 2026-12-22, for every C (`rule-replacements.md` Part B). It replaces (O-pd), and (T-hom⁻) is its consequence for n ≥ 1. |
@@ -143,7 +142,7 @@ Step 5 is where FULL does what descent cannot. Hom_S(x, y) is contravariant in x
 
 ### 5.3 Is (T-hom-pt) derivable? Partial results from before the lemma
 
-**Superseded for the main question 2026-12-22:** yes, `rule-replacements.md` Part B. What follows is about the rules without (G-abs), (INV-pt) and descent at v = −, and statements below that the general case is open refer to them.
+**Superseded for the main question 2026-12-22:** yes, `rule-replacements.md` Part B. *This section was written when SUB was a rule. Sub(L; ∅, ∅; inv) below is the 3-core, now the term T_3 (`groupoid-core.md` §1.31) with the lifting rule of `k-core-theorem.md`; the model 𝒫′ and the remark "satisfies SUB, DESC and the target clause" are about the rules of that time, and nothing on main depends on them.* What follows is about the rules without (G-abs), (INV-pt) and descent at v = −, and statements below that the general case is open refer to them.
 
 *Status.* Argued by hand. Lemma M, Proposition Q and Proposition D were checked in `reviews/truncation-from-homs-prompt-test-2026-12-22.md`, and its corrections are applied here. Proposition Q and Proposition D are arguments in presentable models and give no kernel terms. "Model" means a presentable model of the kernel, in which contexts are read as spaces of tuples of points.
 

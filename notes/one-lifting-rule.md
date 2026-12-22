@@ -34,13 +34,13 @@ A row is a restriction R : X → Y with a condition saying which θ it admits. F
 (LIFT-inv)    θ inv                                     ⟹  lift θ inv
 ```
 
-(LIFT-inv) is stated in the kernel for BREP, FULL, SUB and DESC. For G-abs and tr it would be new. It is sound there for the same reason, since an equivalence reflects invertibility [argued], but nothing has needed it yet (S88(d)).
+(LIFT-inv) holds at every row for k ≥ 1. It was stated for BREP, FULL, SUB and DESC first, and was extended to G-abs and tr on 2026-12-22 (S88(d); `marks-soundness.md` §11, "The rows G-abs and tr"). It is needed there: η and the comparison of two lifts are lifts of `inv` cells, and they must be `inv`.
 
 | Row | R | Which θ are admitted | Rules it replaces |
 |---|---|---|---|
 | BREP | (W → ∀Δ.Φ) → cones to Φ over Γ, Δ, by the legs | all | BREP-intro, BREP-β, (higher), LAM-inv |
 | FULL | (W → Full) → (W → X), by ι | at level 0, the generic-point premise; above, all | FULL-uni, FULL-lift, FULL-inv |
-| SUB | (W → Sub) → (W → X), by ι | the profile's premises, or θ inv | SUB-uni, SUB-lift, SUB-cons |
+| SUB *(removed from the kernel, PR 2294; the core is a limit term, spec 06 §6.9)* | (W → Sub) → (W → X), by ι | the profile's premises, or θ inv | SUB-uni, SUB-lift, SUB-cons |
 | G-abs | Sect(P → Y) → Sect_g(P_g → Y_g) | all | the conclusion of (G-abs) |
 | tr | the restriction along λ_c in (tr-lift) | all | the conclusion of (tr-lift) |
 | DESC | R_μ on fibrations over glue | all; at partial μ, cocartesian θ | DESC₀, DESC_{k+1} |

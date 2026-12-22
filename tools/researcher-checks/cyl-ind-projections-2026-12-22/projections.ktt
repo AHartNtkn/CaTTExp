@@ -1,0 +1,22 @@
+-- s-forall-nat-draft.md §6.4: projections at ind evidence, at the first scheme
+-- whose second clause mentions the first,
+--   R(t : x -> y) := ∃ s : y -> x. ∃ r : comp(t, s) -> id(x).
+-- ind has no rule in kcheck. Its values at the centre (δ, 1, refl) are
+-- hypotheses, with their comp cells:
+--   s1 = ind(A1; s; δ, 1, refl),   k : s1 -> s   inv.
+-- §6.4 gives ind(A2; r; ...) with A2 the type of the second clause over E_δ.
+-- At the centre A2 is comp(t, s1) -> id(x), and r is not of that type.
+import "../../../checker/vignettes/prelude.ktt"
+section Centre (X Y : *) (t : X -> Y) (s : Y -> X) (r : comp(t, s) -> id(X))
+  (s1 : Y -> X) (k : s1 -> s)^inv
+check "r has the clause type at s" : comp(t, s) -> id(X) := r
+fail "r is not a base point for ind at the second clause" : comp(t, s1) -> id(X) := r
+check "r moved along comp is one" : comp(t, s1) -> id(X) := vcomp(whiskL(t, k), r)
+end Centre
+-- A ∀-clause whose parameter depends on the carrier: at t' the parameter is
+-- m : comp(W, t') -> v. The instance of the evidence at t needs one at t.
+section Instance (X Y Z : *) (t t' : X -> Y) (c : t -> t')^inv (w : Z -> X) (v : Z -> Y)
+  (m : comp(w, t') -> v)
+fail "the parameter at the far end is not one at the start" : comp(w, t) -> v := m
+check "moved back along c it is" : comp(w, t) -> v := vcomp(whiskL(w, c), m)
+end Instance

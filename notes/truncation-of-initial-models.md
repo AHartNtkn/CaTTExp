@@ -1,6 +1,6 @@
 # Truncation of initial models, derived
 
-*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82, S74(b). By hand, argument level, except Lemma F and its use for groupoids, which are machine-checked (`src/CaTTExp/Descent/TInitDerived.agda`, `--safe --without-K`). Independent check requested.*
+*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82, S74(b). By hand, argument level, except Lemma F and its use for groupoids, which are machine-checked (`src/CaTTExp/Descent/TInitDerived.agda`, `--safe --without-K`). Independently checked twice: CORRECT WITH ONE FIX (marked operations into capped sorts, §1), applied (`reviews/truncation-of-initial-models-check-2026-12-22.md`, `reviews/kernel-soundness-39-6-and-trunc-filler-check-2026-12-22.md`).*
 
 ## 0. Result
 
@@ -18,11 +18,13 @@ Fix n ≥ 0. Count every sort of a nested μΔ′ as a sort of Δ, so Δ has a f
 
     S ::= X_i  |  A  (A a parameter with trunc n)  |  ∅  |  S ⊔ S  |  ⊤  |  S × S  |  μΔ′
 
-Each sort X_i has one of two forms.
-- **Capped:** X_i carries ⋆^{≤m} with m ≤ n. There is no further condition on its operations.
-- **Free:** every operation into X_i is either S → X_i with S from the grammar, or X_i → X_i marked `inv` (by bi-invertibility data). There are no other cell variables. X_i may carry an object mark. If the mark is `grpd_k` with k ≤ n, or `linv_p`, then every parameter and every capped sort that X_i depends on, directly or through other sorts, carries the same mark.
+All sorts are unbased. Each sort X_i has one of two forms.
+- **Capped:** X_i carries ⋆^{≤m} with m ≤ n. Its operations and cells are arbitrary, except that an operation marked `inv` or `grpd_k` may not mention a free sort in its source.
+- **Free:** every operation into X_i is either S → X_i with S from the grammar, or X_i → X_i marked `inv` (by bi-invertibility data). These are its only marked operations, and there are no other cell variables into it. X_i may carry an object mark. If the mark is `grpd_k` with k ≤ n, or `linv_p`, then every parameter and every capped sort that X_i depends on, directly or through other sorts, carries the same mark.
 
 Since dependence is followed through all sorts, a nested source needs no clause of its own: in Δ = (X : ⋆^{grpd_1}, x, e : List(A × X) → X) the parameter A is one that X depends on.
+
+*Why marked operations into capped sorts are limited* (the independent check's counterexample, n = 1). Take Δ = (Q : ⋆^{≤0}, P : ⋆, i : A → P, p : P → Q marked `grpd_1`), with A a finite category whose classifying space is S². The mark on p forces P to be `grpd_1`, although P carries no mark, so P = S².
 
 **Theorem T.** For such Δ every μΔ_i is `trunc n`, by a term computed from Δ.
 
@@ -30,14 +32,14 @@ Since dependence is followed through all sorts, a nested source needs no clause 
 
 Take first one free sort, no marks and no `inv` operations. Distributing × over ⊔ (U-⊔), write S(Y) = ∐_j A_j × Y^{k_j}, a finite coproduct of finite products.
 
-**Lemma F.** Let a : S(L) → L be `inv`. Let ht : L → ℕ satisfy ht ∘ a ≅ max_i (1 + ht(l_i)) at each operation. Let h : L → L satisfy h ∘ a ≅ a ∘ S(h) and ht ∘ h ≅ ht. Then h ≅ 1_L.
+**Lemma F.** Let a : S(L) → L be `inv`. Let ht : L → ℕ satisfy ht ∘ a ≅ max_i (1 + ht(l_i)) at each operation, where the maximum of the empty family is 0, so that a constant has height 0. Let h : L → L satisfy h ∘ a ≅ a ∘ S(h). Then h ≅ 1_L.
 
 *Proof.* Let Y := L ⊔ ⊤ and write ⊥ for the second summand. Extend a to a_⊥ : S(Y) → Y, equal to a when all arguments lie in L and to ⊥ otherwise. This uses only (U-⊔).
 1. *The step.* Φ : L\Y → L\Y is the transpose of
    L ⊗ (L\Y) ≃ ∐_j (A_j × L^{k_j}) ⊗ (L\Y) → ∐_j A_j × (L ⊗ (L\Y))^{k_j} → ∐_j A_j × Y^{k_j} → Y.
    The first map is a⁻¹ and ⊗ preserving coproducts. The second is made of projections, with (L\Y) → ⊤ at A_j. The third is evaluation. So Φ(f) = a_⊥ ∘ S(f) ∘ a⁻¹.
 2. *Recursion.* INIT for ℕ gives r : ℕ → L\Y with r(0) ≅ ⊥ and r ∘ s ≅ Φ ∘ r.
-3. *A second solution.* Let lt : ℕ × ℕ → ⊤ ⊔ ⊤ be the strict order, by recursion. ℕ is `grpd_1` by (O-init-g), so L ⊗ ℕ ≃ L × ℕ (§9.6, source clause). Split L × ℕ along lt(ht(l), m). Let q_h(l, m) be h(l) in L where the value is true, and ⊥ where it is false. Then q_h(–, 0) ≅ ⊥, since lt(–, 0) is false. And q_h(–, s m) ≅ Φ(q_h(–, m)): at l = a(x, l₁, …, l_k), lt(ht(l), s m) is the conjunction of the lt(ht(l_i), m). When it holds, both sides are a(x, h(l₁), …, h(l_k)), by the hypothesis on h. When it fails, both are ⊥. The facts about lt and max are cells between maps into ⊤ ⊔ ⊤, by uniqueness in INIT.
+3. *A second solution.* Let lt : ℕ × ℕ → ⊤ ⊔ ⊤ be the strict order, by recursion. ℕ is `grpd_1` by (O-init-g), so the canonical comparison L ⊗ ℕ → L × ℕ is an equivalence (§9.6, source clause). It is natural in L and is also an equivalence at each A_j × L^{k_j}, so the transpose of the q_h below satisfies the recursion of Φ as soon as q_h does. Split L × ℕ along lt(ht(l), m). Let q_h(l, m) be h(l) in L where the value is true, and ⊥ where it is false. Then q_h(–, 0) ≅ ⊥, since lt(–, 0) is false. And q_h(–, s m) ≅ Φ(q_h(–, m)): at l = a(x, l₁, …, l_k), lt(ht(l), s m) is the conjunction of the lt(ht(l_i), m). When it holds, both sides are a(x, h(l₁), …, h(l_k)), by the hypothesis on h. When it fails, both are ⊥. The facts about lt and max are cells between maps into ⊤ ⊔ ⊤, by uniqueness in INIT.
 4. *Uniqueness.* INIT-J2 for ℕ gives r ≅ q_h. The definition of r does not mention h. The identity satisfies the same hypotheses, so q_h ≅ r ≅ q_1.
 5. *Diagonal.* Restrict along (1, s ∘ ht) : L → L × ℕ. There lt(ht(l), s(ht(l))) is true, so in_L ∘ h ≅ in_L. Coproduct inclusions are full and mono (Prop. U), so h ≅ 1. ∎
 
@@ -52,8 +54,8 @@ Let X := μΔ, and let P(C) := P_{n+2}(C) be the limit of parallel pairs (u, v) 
 1. *P(X) is a fixed point.* P preserves finite products. It preserves coproducts: a cell W ⊗ Dᵏ → A ⊔ B splits along a splitting of W (spec §9.0, row T-coprod), and u and v share their endpoints because n + 1 ≥ 1. With X ≃ S(X) (Lambek),
    P(X) ≃ S_P(P(X)),   S_P(Y) := ∐_j P(A_j) × Y^{k_j}.
 2. *h_X commutes with it.* By naturality h_X acts on S_P(P(X)) as h_{A_j} on P(A_j) and h_X on the other factors. Here h_{A_j} ≅ 1, by the cell (1, fill_{A_j}) : (u, u) → (u, v). So h_X satisfies the hypothesis of Lemma F for S_P.
-3. *Height.* Let ht : P(X) → X → ℕ be the 0-source of u, followed by the height of X, which is defined by INIT. It satisfies the recursion because the 0-source is natural. Since h_X does not change u, ht ∘ h_X = ht.
-4. *Conclusion.* Lemma F gives an `inv` cell h_X ≅ 1 on P(X), that is, a family of invertible cells (u, u) ≅ (u, v). Let φ be its component on the common boundary. The components at u and at v are invertible cells α : φ⁻·u ⇒ u·φ⁺ and β : φ⁻·u ⇒ v·φ⁺, where φ^± are the paddings by φ. Then α⁻¹ ; β : u·φ⁺ ⇒ v·φ⁺. Cancelling the invertible padding φ⁺ gives fill_X : u₀ → v₀, `inv`.
+3. *Height.* Let ht : P(X) → X → ℕ be the 0-source of u, followed by the height of X, which is defined by INIT. It satisfies the recursion because the 0-source is natural.
+4. *Conclusion.* Lemma F gives an `inv` cell h_X ≅ 1 on P(X), that is, a family of invertible cells (u, u) ≅ (u, v). Let φ be its component on the common boundary. Write φ_a and φ_b for its source and target paddings. The components at u and at v are invertible cells α : u;φ_b ⇛ φ_a;u and β : u;φ_b ⇛ φ_a;v, so α⁻¹;β : φ_a;u ⇛ φ_a;v is invertible. Conjugation by the invertible boundary family φ is fully faithful (the construction of Lemma Tr (b), step n ≥ 0, `grpd-datum.md` §4.1). So α⁻¹;β comes from an `inv` cell fill_X : u₀ → v₀.
 
 The `grpd_{n+1}` datum is (O-init-g) at k = n + 1, with coproduct sources by S78(a4). The parameters carry `grpd_{n+1}` by their telescopes. Together these are the datum `trunc n`. ∎
 
@@ -67,17 +69,17 @@ The `grpd_{n+1}` datum is (O-init-g) at k = n + 1, with coproduct sources by S78
 - Put M := μΔ′(X), with rec : M → Y. Then (X, M) with e ∘ S(1, rec) is a model, and (1, rec) is a model map to (X, Y). Initiality gives (f, g) : (X, Y) → (X, M) with (1, rec) ∘ (f, g) ≅ 1. So f ≅ 1 and rec ∘ g ≅ 1. After f ≅ 1, g is a map of Δ′-models over X, so g ∘ rec ≅ 1_M.
 - A Δ-model Z gives the model (Z, μΔ′(Z)), so there is a Δ-map X → Z. A Δ-map X → Z induces a map on μΔ′(–), so uniqueness holds.
 
-**(b) Capped sorts.** Let Q be the capped sorts and P the free ones. For fixed Q let G(Q) be the initial model of the free part, with Q as parameters. As in (a), the capped part is the initial model Q₀ of its own operations with G(Q) for the free sorts, and the free part is G(Q₀). Q₀ carries its mark by (O-init), hence `trunc n` by (T-cum). So G(Q₀) has only free sorts, with Q₀ an extra parameter.
+**(b) Capped sorts.** Let Q be the capped sorts and P the free ones. For fixed Q let G(Q) be the initial model of the free part, with Q as parameters. As in (a), using rec : G(Q) → P in the sources of the capped operations, the capped part is the initial model Q₀ of its own operations with G(Q) for the free sorts, and the free part is G(Q₀). Composing with rec keeps the marks on cells. It need not keep a mark on an operation, which is why §1 excludes marked operations with a free sort in the source. Q₀ carries its mark by (O-init), hence `trunc n` by (T-cum). So G(Q₀) has only free sorts, with Q₀ an extra parameter.
 
 **(c) `inv` operations X → X.** Let a free sort have k operations s_1, …, s_k marked `inv`, and let S collect its other sources. Let F_k be the set of reduced words in s_i^{±1}. It is polynomial, with a sort W and, for each letter ℓ, a sort W_ℓ of words that do not begin with ℓ: the empty word goes to each sort, and for a letter m the map w ↦ m·w goes from W_{m̄} to W and to every W_ℓ with ℓ ≠ m. So F_k is `trunc 0` by §3.
 - *F_k × A is the free model of the s_i on A.* The s_i act on reduced words, and s_i⁻¹ gives the inverse data on both sides. For f : A → M into a model, recursion on words into A\M extends f, letting s_i act by s_i and s_i⁻¹ by the left inverse l_i, which is also a right inverse. The extension commutes with every s_i, and is unique by INIT for F_k. Preserving the rest of the bi-invertibility data is no condition, since that data is a property.
-- *So X ≃ μ(Y; F_k × S(Y) → Y).* A Δ-model structure on Y with these s_i restricts to S(Y) → Y. Conversely a map S(M) → M into a model extends to F_k × S(M) → M, and the two notions of model map agree by the first item.
+- *So X ≃ μ(Y; F_k × S(Y) → Y).* Let R be the right-hand side. By Lambek R ≃ F_k × S(R), so R has the s_i, and it has S(R) → R at the empty word. For a Δ-model M the map S(M) → M extends to F_k × S(M) → M by the first item. Maps R → M that commute with the s_i and with S are, by the same item, the maps of models for F_k × S(–). So R is the initial Δ-model.
 
 For ℤ this gives k = 1 and S = ⊤, so ℤ ≃ F_1. A mixed signature such as μ(X, A → X, s : X → X inv) becomes F_1 × A.
 
 **(d) Marks on free sorts.** Let Δ° be Δ without the object marks on free sorts.
 - For ⋆^{≤m} with m > n, and for `grpd_k` with k > n, μΔ° has the mark already, by §3 and (T-cum) or the entailment.
-- For `grpd_k` with k ≤ n, everything the sort depends on carries `grpd_k`, so (O-init-g) gives it to μΔ°_i. For `linv_p` the same retract argument applies with SUB's p-low core.
+- For `grpd_k` with k ≤ n, everything the sort depends on carries `grpd_k`, so (O-init-g) gives it to μΔ°_i. For `linv_p` the same retract argument applies with SUB's p-low core Sub X. After distributing, SUB-uni is used on each summand A_j × (Sub X)^{k_j}, not on the coproduct. So only cells ⊤ → A_j × (Sub X)^{k_j} occur, and (SUB-mark) covers them.
 
 In each case μΔ° is a model of Δ. The mark's datum is a property, so model maps preserve it, and μΔ° is the initial model of Δ. The condition cannot be omitted: without it μΔ is a localisation (`t-init-inv-operations.md` §5).
 
@@ -93,14 +95,21 @@ This proves Theorem T.
 | (O-init-g), (O-colim) | Lemmas, by SUB-uni and INIT-J2 (`grpd-datum.md` §4). ⊗ sources at k = 1 have no computed datum there. |
 | (SUB-tail) | Part of SUB's universal property. It is how the datum is defined. |
 | **(T-init)** | **Lemma** (this note). |
-| **(O-pd)** | **Primitive.** |
+| **(O-pd)** | **Primitive** for n ≥ 2; at n = 1 a derivation is sketched below. |
 
 **(O-pd).** The method of §3 does not apply: ⟦Γ′⟧ is generated by cells, so it is not a fixed point of a polynomial. What remains is the route of `trunc-definable.md` §7.1, with gaps in G⁺ and at generalised points. Three facts limit the risk.
 - Its condition is one inductive judgment, "Γ′ is a pasting context". Nothing is excluded by hand, and there are no parameters, marks or user signatures in it. All three faults of (T-init) came from those.
 - It speaks of one closed object per pasting context.
 - Its semantic input, n-truncation of [X, ⟦Γ′⟧], is proved relative to the pasting theorem for Dʲ ⊗ Dᵐ (`reviews/kernel-soundness-39-7-check-2026-12-22.md` §1).
 
-*A route for ⟦D¹⟧ [sketch].* Let ∧ : ⟦D¹⟧ × ⟦D¹⟧ → ⟦D¹⟧ be the meet, with projections π₁ : ∧ ⇒ pr₁ and π₂ : ∧ ⇒ pr₂ that are pseudo, and δ : 1 ≅ ∧ ∘ (1, 1) with δ ; π_i ≅ 1. On the diagonal both π_i are inverse to δ, so they agree. For parallel cells u, v : x → y, naturality of π₁ at (u, v) relates u ∧ v to u, and that of π₂ relates it to v, with the same boundary cells. So u ≅ v. This gives the filler of ⟦D¹⟧ `trunc 1` without encode–decode, and then for ⟦[k]⟧ as a retract of a power of ⟦D¹⟧. In dimension n the same idea needs a meet on the top cells of ⟦Dⁿ⟧, relative to its boundary, that is, a map out of ⟦Dⁿ⟧ ×_{⟦Dⁿ⁻¹⟧} ⟦Dⁿ⟧, whose universal property is not available yet. Open; owner: this thread.
+*Dimension 1 [sketch].* (O-pd) at n = 1 has a derivation without encode–decode, DJ or (T-hom⁻).
+1. *A meet.* ∧ : ⟦D¹⟧ × ⟦D¹⟧ → ⟦D¹⟧ is the arrow const₀ → 1 of the marked residual ⟦D¹⟧\ᵐ⟦D¹⟧, given by recursion on ⟦D¹⟧: 1₀ at 0, e at 1, and the unitor square. In the same way there are pseudo transformations π₁ : ∧ ⇒ pr₁ and π₂ : ∧ ⇒ pr₂, and δ : 1 ⇒ ∧ ∘ (1, 1), `inv`, with δ ; π_i ≅ 1. Their higher cells are coherences.
+2. *The projections agree on the diagonal.* Both π₁ and π₂, restricted along (1, 1), are inverse to δ. So they are isomorphic there.
+3. *Parallel cells are equal.* Let u, v be parallel k-cells of 𝒦(W, ⟦D¹⟧), k ≥ 1. Their boundary lies on the diagonal of ⟦D¹⟧ × ⟦D¹⟧. The naturality of π₁ and π₂ at (u, v), which is `inv` because they are pseudo, relates u ∧ v to u and to v along the same boundary components. The components are invertible on the diagonal, so u ≅ v.
+4. So ⟦D¹⟧ has fillers from level 1 on. Every 2-cell is then `inv` by evidence: fill its reverse, and fill the two composites against the identities. Hence ⟦D¹⟧ `trunc 1`.
+5. ⟦[k]⟧ is a retract of ⟦D¹⟧ᵏ (send (s₁, …, s_k) to the number of leading 1s), and `trunc 1` passes to powers and retracts.
+
+*Dimension n ≥ 2 [open].* Step 3 would need a meet on the top cells relative to their boundary, a map out of ⟦Dⁿ⟧ ×_B ⟦Dⁿ⟧ with B the object of parallel boundaries. No rule gives maps out of that pullback. The other route is one step, "C `trunc (n − 1)` ⟹ ΣC `trunc n`", and its wedge version. It needs [⟦D¹⟧, ΣC] over ΣC × ΣC, not only the homs between the two points. Encode–decode gives those for a fixed source. The missing part is to glue the slices x_i ↓ ΣC over the source variable, a two-sided family. Limits and residuals of `trunc (n − 1)` objects do not help, since they are `trunc (n − 1)`. Owner: this thread.
 
 ## 6. What changes
 
@@ -111,6 +120,5 @@ This proves Theorem T.
 
 ## 7. Open
 
-1. Independent check of §§2–4. Requested from "Check the strict inner interchange proof" and "Prove the whole kernel sound".
-2. The term `trinit_Δ` built by the checkers for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread for the native checker; "Build one integrated Agda kernel" for Agda.
-3. (O-pd), §5. Owner: this thread.
+1. The term `trinit_Δ` built by the checkers for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread for the native checker; "Build one integrated Agda kernel" for Agda.
+2. (O-pd), §5. Owner: this thread.

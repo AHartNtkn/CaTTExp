@@ -57,16 +57,7 @@ Only `coh` requires Δ ⊢ps. A diagram over any other well-formed Γ is a subst
 
 ## 4. Marks (ch. 3)
 
-<<<<<<< Updated upstream
 **Cell marks.** `t inv` says that t is invertible. `t ps` says that t is pseudo: the Gray cell y ⊗ t is invertible for every y of positive hom-dimension composed before t. hd(t) := dim t − 1 is the hom-dimension of t.
-=======
-- **Cell marks** `inv`, `ps`, declared on variables, read by (mark). `ps*` is a definition over `ps`.
-- **Object atoms** `grpd_k`, `linv_p` (and `trunc n`): since S74 and S78 all three are notation for telescopes. `(C : ⋆)^{grpd_k}` is `C, s_C : C → C^{≃k}, (ε_C : ι ∘ s_C ⇒ 1_C)^{inv}` over SUB's k-core (`linv_p` over the p-low core), and the atom is a decidable shortcut whose rules compute the datum (`notes/grpd-datum.md`). BREP's `grpd_k` carriers unfold to the datum too (S78(a3), adopted 2026-12-22); so do `linv_p` carriers, over a base too (S82). The only primitive use left is `grpd_k` on a sort or unary operation over a base, read relative to the base. (O-init), μΔ carries the marks of X, holds for an unbased sort or one whose base carries the mark. The shortcut is one syntax-directed judgment on object terms, one clause per object former, closed under `trunc n ⇒ trunc n′ (n ≤ n′), grpd_{n+1}`; `grpd_k ⇒ grpd_{k′} (k ≤ k′)`; `grpd_1 ⇒ linv_p`; `linv_p ⇒ linv_{p′} (p′ ≤ p)`. Objects are ordinary ω-categories already (two-tier), so there are no equational object marks, and no mark enters SC.
-- **(DES)** for `t inv`: t⁻ˡ, t⁻ʳ, λ_t, ρ_t with λ_t, ρ_t `inv`; **(DES-inv)**: t⁻ˡ, t⁻ʳ `inv`.
-- **(COH)**, one rule: a coherence has mark m iff its value has m in F(Δ, μ_γ), which is 𝔉(Δ) with inverses adjoined for `inv` arguments and cells into `grpd_k` objects inverted. Its decidable clauses: (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), exact for L by the top-row test. Clauses for formers: (LAM-inv) for Λ on cells, (FULL-mark) for FULL, the head marks of BREP's comparison cells, and chapter 8's comparisons A1, C1′, (a′) (§8).
-- **Evidence layer (§3.7).** `Γ ⊢ t inv by e`, with e built from `!`, inv-intro, `can` and (INV-clock); checked structurally. It exists because `inv` is not saturated.
-- **Schemes (§3.9).** Inv and Ps are built-in schemes (finite marked extensions over a generic cell, read coinductively), with generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′). Grpd_k is defined from SUB (S78): (GRPD-intro) is SUB-uni at 1_C and (OBJ-k) is admissible from the datum. Trunc_n is defined (§9 below), and (TRUNC-intro) is a substitution into its definition. A user scheme gets closure or entailment only from a checked certificate.
->>>>>>> Stashed changes
 
 **Object marks** are notation for data over the sub-objects of §6:
 
@@ -129,14 +120,7 @@ A head h has an arity context Γ_h, a type A_h and a decidable validity test. It
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is a head o whose arity Δ_o, type B_o and marks M_o are those of its body. Its rules are (op) and
 ```
-<<<<<<< Updated upstream
 (opq-mark)   Γ ⊢ σ : Δ_o   ⟹   o[σ] m     (m ∈ M_o)
-=======
-(BREP-form)  ∀Δ.Φ : ⋆         (BREP-leg)  σ : Δ[A/X] ⟹ π_σ : Φ(∀Δ.Φ)[A/X, σ]
-(BREP-cone)  h : σ → τ strong ⟹ Φ(h)·π_σ ≅ π_τ        (BREP-intro)  Γ, Δ ⊢ c : Φ(W), W over Γ ⟹ Λ_Δ c : W → ∀Δ.Φ
-(BREP-β)     π_σ ∘ Λ_Δ c ≅ c[A/X, σ]                   (BREP-η)      Λ_Δ(π_{X,Δ} ∘ f) ≅ f
-(higher)     Λ on cells via W ⊗ Dᵏ; clauses (C1)–(C4)   (BREP-mark)   at Φ = X_i, the generic model carries Δ's operation marks, and ∀Δ.X_i → B_i the relative `grpd_k` of a sort over B_i
->>>>>>> Stashed changes
 ```
 
 ## 6. Binding formers (ch. 9 §9.3, ch. 6 §6.8–6.9)
@@ -166,9 +150,14 @@ An entry may carry a mark only if its base part does, and only in these cases:
 | `mix(P\|Q)` on a multimap (OP) | none |
 | `inv` on a unary (OP) | S `lim` |
 | `grpd_k` or `⋆^{≤n}` on a sort over B | none; read relative to B |
+| `linv_p` on a sort over B | none; read relative to B; stands for entries |
 | `grpd_k` on a unary (OP) p : S → T | S `lim`; read relative to T |
 
 `grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is `inv` as soon as u ▹ p is. A map has this relative mark if it is declared with it, is the structure map of a sort that carries it, is `inv`, has a `grpd_k` source, or is a composite of such maps. On a sort whose base is `grpd_k`, and so on every unbased sort, the mark is the `grpd_k` of §4 and stands for two entries, s_X : X → X^{≃k} and (ε_X : ι ∘ s_X ⇒ 1_X)^{inv}. Otherwise it is primitive.
+
+`linv_p` on a sort X over B says that a d-cell u of X, 1 ≤ d < p, is `inv` as soon as u ▹ p_X is. It stands for two entries for each such d, with π_d the profile that marks only level d: s_d : X ×_B Sub(B; π_d) → Sub(X; π_d) and (ε_d : ι ∘ s_d ⇒ π₁)^{inv}.
+
+X itself, and μΔ, carry an object mark m only when X is unbased or its base carries m.
 
 A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morphism** is a map of carriers with an invertible cell for each entry.
 
@@ -183,7 +172,7 @@ Let Δ be positive, possibly empty. Let Φ = (Θ, θ) be a finite diagram whose 
 (BREP-β)      σ : Δ[A/X]                                   ⟹  β_σ : π_σ ∘ Λ_Δ c ≅ c[A/X, σ]
 (higher)      Λ on cells: W ⊗ Dᵏ in place of W, with prescribed boundary maps and cells into ∀Δ.Φ
 (C1)–(C4)     Λ is natural in W; cone cells are cells of model morphisms; cone cells compose and are unital; each of these in every dimension
-(BREP-mark)   at Φ = X_i: each operation of the generic model carries its mark in Δ, and ∀Δ.X_i carries `linv_p` and the relative marks of X_i
+(BREP-mark)   at Φ = X_i: each operation of the generic model carries its mark in Δ, and ∀Δ.X_i → B_i carries the relative `grpd_k` of a sort X_i over B_i
 ```
 Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle.
 

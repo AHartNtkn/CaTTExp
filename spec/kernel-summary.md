@@ -70,7 +70,7 @@ Read in the multimap judgment, the apex may be a list (E1) and Δ may have multi
 
 ## 7. DESC (ch. 9 §9.2)
 
-A cocartesian fibration (CF-L, Gepner–Heine's notion) is a map whose restriction to the marked cotensor and comma, `[⟦D¹⟧, E]^♮ → (p ↓ X)^♮`, has a left adjoint ℓ^♮ with invertible unit and `inv` counit (CF-1), whose hom maps are cartesian fibrations recursively (CF-hom, a tower), and whose whiskerings preserve distinguished cells (CF-wh). For a finite Γ with marking μ, diagram γ and S = colim^μ_Γ[γ], the context Desc^μ(Γ; γ) is computed from the Gray cylinder Γ ⊗ D¹. Rules: (DESC₀) gluing, glue and gp with R_μ(glue, gp) ≅ e; (DESC_{k+1}) maps over S glued from compatible maps, at every level; (DESC-univ) at μ = all, base change preserves the colimit; (DESC-tr) n-truncated families over a groupoid descend along Y → ‖Y‖_{n+1}.
+A cocartesian fibration (CF-L, Gepner–Heine's notion) is a map whose restriction to the marked cotensor and comma, `[⟦D¹⟧, E]^♮ → (p ↓ X)^♮`, has a left adjoint ℓ^♮ with invertible unit and `inv` counit (CF-1), whose hom maps are cartesian fibrations recursively (CF-hom, a tower), and whose whiskerings preserve distinguished cells (CF-wh). For a finite Γ with marking μ, diagram γ and S = colim^μ_Γ[γ], the context Desc^μ(Γ; γ) is computed from the Gray cylinder Γ ⊗ D¹. Rules: (DESC₀) gluing, glue and gp with R_μ(glue, gp) ≅ e; (DESC_{k+1}) maps over S glued from compatible maps, at every level; (DESC-univ) at μ = all, base change preserves the colimit; (DESC-tr) base change along Y → ‖Y‖_{n+1} is an equivalence between n-truncated families over a groupoid and over its truncation, with all maps between them.
 
 ## 8. Closed structure (ch. 8)
 

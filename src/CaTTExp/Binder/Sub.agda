@@ -13,9 +13,10 @@
 -- the reader takes exactly n level entries, so the reading does not
 -- depend on whether L and T are distinct terms (with n found by
 -- matching L, substituting L := T broke the side condition,
--- CaTTExp.Binder.SubSideUnstable). Closed profiles here: every ms_j
--- and τ a sublist of [inv] (`inv` is closed by (COH); other marks
--- would need a closure certificate, not encoded).
+-- CaTTExp.Binder.SubSideUnstable). Profiles here: every ms_j and τ a
+-- sublist of [inv], which is exactly spec §6.9's invertibility profiles
+-- since the 2026-12-22 narrowing (S64(c⁗)(ix); `inv` is closed by
+-- (COH), so no closure certificate is involved).
 --
 --   former   telescope                         type
 --   sub      T, L, π                           ⋆                      (SUB-form)

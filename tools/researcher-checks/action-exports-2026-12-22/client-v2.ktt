@@ -1,0 +1,4 @@
+-- the client over body 2
+import "paths-v2.ktt"
+let top := Lim{ | }
+import "client-body.ktt"

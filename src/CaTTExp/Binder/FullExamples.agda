@@ -40,7 +40,7 @@ open import CaTTExp.Naturality.DimOne using (K₁)
 module Cy = Cyl K₁
 
 open BC using (allTm; legTm)
-open FC using (tag; comp; idCell; fullOf; iotaOf; fullInst; introTelOf; base4; mkOf)
+open FC using (tag; comp; idCell; fullOf; iotaOf; fullInst; introTelOf; base4; mkOf; etaOf; etaTriOf; cmpTy)
 
 ok : ∀ {a} {A : Set a} → Maybe A → Bool
 ok = is-just
@@ -136,22 +136,21 @@ baseI = baseOf TbI
 introTel : Tm → Ty → Tm → Ctx
 introTel W B h = introTelOf TbI baseI W B h
 
-intro eps epsI : Tm → Ty → Tm → Tm
+intro eps : Tm → Ty → Tm → Tm
 intro W B h = bnd (fB kIntro) 0 (introTel W B h) ⟨⟩
 eps   W B h = bnd (fB kEps)   0 (introTel W B h) ⟨⟩
-epsI  W B h = bnd (fB kEpsI)  0 (introTel W B h) ⟨⟩
 
 -- ⟨ι⟩ : Inv(Y) → Inv(Y). Its premise c(w ; ι) inv holds by (FULL-mark).
 _ : tyOf ΓY (intro InvY (arr ⋆ InvY LY) ιI) ≡ just (arr ⋆ InvY InvY)
 _ = refl
 
--- ε : ι ∘ ⟨ι⟩ ⇒ ι, and ε⁻; both with well-formed types.
+-- ε : ι ∘ ⟨ι⟩ ⇒ ι, with a well-formed type. (No primitive ε⁻: the
+-- inverse is (DES)'s.)
 _ : tyOf ΓY (eps InvY (arr ⋆ InvY LY) ιI)
     ≡ just (arr (arr ⋆ InvY LY) (comp (intro InvY (arr ⋆ InvY LY) ιI) (arr ⋆ InvY InvY) LY ιI) ιI)
 _ = refl
 
-_ : wfTy ΓY (eps InvY (arr ⋆ InvY LY) ιI) ∷ wfTy ΓY (epsI InvY (arr ⋆ InvY LY) ιI) ∷ []
-    ≡ true ∷ true ∷ []
+_ : wfTy ΓY (eps InvY (arr ⋆ InvY LY) ιI) ≡ true
 _ = refl
 
 -- Through a further map: W := ⊤ with a point p : ⊤ → Inv(Y) in Γ, and
@@ -165,16 +164,24 @@ hp = comp (var 1) (arr ⋆ one InvY) LY ιI
 _ : tyOf Γp (intro one (arr ⋆ one LY) hp) ≡ just (arr ⋆ one InvY)
 _ = refl
 
--- η : ⟨ι ∘ f⟩ ⇒ f for f := p : ⊤ → Inv(Y), and η⁻.
-etaTel : Ctx
-etaTel = TbI ▸ tag ⋆ one ▸ tag (arr ⋆ one InvY) (var 1)
+-- η, derived (spec §6.8; ledger S83): for f := p : ⊤ → Inv(Y),
+-- η_f := the lift of ε_{ι∘f} (FC.etaOf, the premise variant y = 1),
+-- a cell ⟨ι ∘ f⟩ ⇒ f, with its triangle E : ι·η_f ⇛ ε_{ι∘f}
+-- (FC.etaTriOf). The type of η_f is the type the primitive η had.
+ηp Eηp : Tm
+ηp  = etaOf    TbI baseI one (var 1)
+Eηp = etaTriOf TbI baseI one (var 1)
 
-_ : tyOf Γp (bnd (fB kEta) 0 etaTel ⟨⟩)
-    ≡ just (arr (arr ⋆ one InvY) (intro one (arr ⋆ one LY) hp) (var 1))
+_ : tyOf Γp ηp ≡ just (arr (arr ⋆ one InvY) (intro one (arr ⋆ one LY) hp) (var 1))
 _ = refl
 
-_ : wfTy Γp (bnd (fB kEta) 0 etaTel ⟨⟩) ∷ wfTy Γp (bnd (fB kEtaI) 0 etaTel ⟨⟩) ∷ []
-    ≡ true ∷ true ∷ []
+-- the triangle: its target is ε at ι ∘ f
+_ : tyOf Γp Eηp
+    ≡ just (cmpTy ηp TbI baseI one (arr (arr ⋆ one InvY) (intro one (arr ⋆ one LY) hp) (var 1))
+                  (eps one (arr ⋆ one LY) hp))
+_ = refl
+
+_ : wfTy Γp ηp ∷ wfTy Γp Eηp ∷ [] ≡ true ∷ true ∷ []
 _ = refl
 
 -- ι is full on cells: a 2-cell α : hp ⇒ hp′ between two maps through ι
@@ -196,6 +203,51 @@ _ : tyOf Γc (intro one αTy (var 3))
 _ = refl
 
 _ : wfTy Γc (intro one αTy (var 3)) ≡ true
+_ = refl
+
+------------------------------------------------------------------------
+-- (FULL-lift) between arbitrary maps u, u′ : ⊤ → Inv(Y): in Γc, the
+-- 2-cell β : p ; ι ⇒ p′ ; ι (var 3) lifts to β̄ : p ⇒ p′, with
+-- E_β : ι·β̄ ⇛ β. The premise-free variant (y = 0) accepts any β; the
+-- variant y = 1 asks β inv and is then inv itself (LIFT-inv).
+
+Bu : Ty
+Bu = arr ⋆ one InvY
+
+liftTel : Nat → Tm → Ctx
+liftTel zero    α = TbI ▸ tag ⋆ one ▸ tag Bu (var 1) ▸ tag Bu (var 2) ▸ tag αTy α
+liftTel (suc y) α = liftTel zero α ▸ tag αTy (mkOf (minv ∷ []) αTy α)
+
+lift E : Nat → Tm → Tm
+lift y α = bnd (fB kLift)  y (liftTel y α) ⟨⟩
+E    y α = bnd (fB kLiftE) y (liftTel y α) ⟨⟩
+
+_ : tyOf Γc (lift 0 (var 3)) ≡ just (arr Bu (var 1) (var 2))
+_ = refl
+
+_ : tyOf Γc (E 0 (var 3)) ≡ just (cmpTy (lift 0 (var 3)) TbI baseI one (arr Bu (var 1) (var 2)) (var 3))
+_ = refl
+
+_ : wfTy Γc (lift 0 (var 3)) ∷ wfTy Γc (E 0 (var 3)) ∷ [] ≡ true ∷ true ∷ []
+_ = refl
+
+-- β is not inv in Γc, so the variant y = 1 is rejected …
+_ : ok (tyOf Γc (lift 1 (var 3))) ≡ false
+_ = refl
+
+-- … and accepted when β is marked inv, and then inv.
+Γci : Ctx
+Γci = Γp ▸ arr ⋆ one InvY ▸[ minv ∷ [] ] αTy
+
+_ : ok (tyOf Γci (lift 1 (var 3))) ∷ fullMark Γci minv (lift 1 (var 3))
+    ∷ fullMark Γc minv (lift 0 (var 3)) ∷ fullMark Γc minv (E 0 (var 3)) ∷ []
+    ≡ true ∷ true ∷ false ∷ true ∷ []
+_ = refl
+
+-- The boundary is checked: α must have type ι·u ⇒ ι·u′. With u, u′
+-- swapped, β is rejected.
+_ : ok (tyOf Γc (bnd (fB kLift) 0 (TbI ▸ tag ⋆ one ▸ tag Bu (var 2) ▸ tag Bu (var 1) ▸ tag αTy (var 3)) ⟨⟩))
+    ≡ false
 _ = refl
 
 ------------------------------------------------------------------------
@@ -255,8 +307,8 @@ _ = refl
 _ : ok (tyOf ΓY (fullOf (ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸[ minv ∷ [] ] tag (arr ⋆ one LY) (bvar 0 2)))) ≡ true
 _ = refl
 
--- ε, ε⁻, η, η⁻ are inv (head-mark clause of fullMark).
-_ : fullMark ΓY minv (eps InvY (arr ⋆ InvY LY) ιI) ∷ fullMark Γp minv (bnd (fB kEta) 0 etaTel ⟨⟩)
+-- ε and the derived η are inv (head-mark clause of fullMark).
+_ : fullMark ΓY minv (eps InvY (arr ⋆ InvY LY) ιI) ∷ fullMark Γp minv ηp
     ∷ fullMark ΓY minv (intro InvY (arr ⋆ InvY LY) ιI) ∷ []
     ≡ true ∷ true ∷ false ∷ []
 _ = refl

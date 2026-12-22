@@ -762,6 +762,63 @@ Either is a good candidate for the standard-11 question. The current wording, "g
 
 *What this does not give.* The zigzag gives the semantic Morita statement, Mod_{Δ₁}(A) ≃ Mod_{Δ₂}(A) under γ. But couni's soundness is already known from INIT's own levels (spec §6.3). What is open is the **syntactic** derivation of couni's premise: σ, τ and κ as substitutions. For that the zigzag has to be realised by syntactic transport. Concretely, N₁(v, l) := the transport of N₂(v, l) along κ⁻¹, with its cancellation fillers, as terms of L⁺ with (DES). This is Q2(b)'s Morita lemma for invertible-horn extensions, now with researchers. The in-house attempt continues with the transport terms over disks, where L⁺ relative coherence over pasting contexts (E5 r5, Conjecture 3.2) is available.
 
+**Base-fixing equivalence by cylinder lifting (2026-12-22, thread "Take over orphaned invertibility and colimit items") [sketch; independent check requested].** This is a candidate in-house answer to Q1 of the sent prompt `conjectures/outbox/gray-catt-base-fixing-decorations.md`, for every finite Γ. It goes through Q2(a) at pasting arities only. It never uses coherence of Γ or of 𝒞ᵢ(Γ). The idea is that σ is not chosen generically. It is built by lifting cylinders in the target syntax, which works in any L-algebra. Generic choices are needed only for the comparison cylinders of heads and types, and those live over pasting arities, where everything is coherent.
+
+*Notation.*
+- Yᵢ := P(𝒞ᵢ(Γ)) is the L⁺ syntax (with DES) of the i-th decoration. It is a raw L-model.
+- R_L is E5 r5 §4's reversible-cylinder functor on raw L-models, with R_L(C)(a, b) = R_W(C(a, b)). Its endpoints d₀, d₁ are homwise globular trivial fibrations, and (d₀, d₁) is a homwise equifibration, **on every raw L-model**. Cylinders are taken in the R_W padding form (r5 App. B2 (1.1)): endpoints x, y, lower cylinder faces, and an invertible top γ : Pₙ(x) → Qₙ(y).
+- All new cells of a sink extension lie in homs (a, X), so every cylinder below is a cylinder in a hom Yᵢ(a, X).
+
+*Step 0 (the comparison context, with the comparisons as cylinders).* For a pasting Q, let G(Q) be Q, X, both decorations of Q, and, for each variable q and basis cell l, a variable κ(q, l). Its type is the R_W cylinder type from N₁(q, l) to N₂(q, l), whose lower faces are:
+- κ(q, ∂l);
+- the type comparison K^T_{m,l}, a cylinder from the face terms T¹_{m,l}[…] of N₁ to the face terms T²_{m,l}[…] of N₂.
+
+K^T is itself a term over G(D^m)^inv, chosen in Step 1. The recursion is well-founded in m. G(Q)^inv marks every κ `inv`. For pasting Q, G(Q) is homwise strong Steiner (prompt item 2, the (G) check). In the strict model, padded and Gray-cylinder forms agree, so this is the same G(Q) up to the generic comparison of padding formulas, which is a hom-internal native coherence over the cylinder classifier V_i of r5 (4.1).
+
+*Step 1 ((G⁺) at pasting Q): P(G(Q)^inv) → S_c is a homwise globular trivial fibration*, where S_c is the strict model with κ collapsed. (S_c is 𝔉(Cyl₂(Q)), with N₁ sent to N₂ through θ.) The proof is r5 §§6–8 verbatim, with X = A_{G(Q)} and S = S_c, once X → S_c is an L-local equivalence (r5 (5.1)). That replaces r5's (2.5). The local equivalence holds for three reasons:
+- A_{Cyl₂(Q)} → X is an L-local equivalence. For a local Y, maps X → Y that send κ to invertible cells are maps from A_{Cyl₂(Q)} together with fillers of invertible horns. The space of such fillers is a fibre of d₁ : R_L(Y) → Y restricted to prescribed lower faces, which is contractible because d₁ is a globular trivial fibration.
+- A_{Cyl₂(Q)} → S_c is weak by Theorem HSS (Cyl₂(Q) is homwise strong Steiner, R1 Part III).
+- 2-out-of-3 for L-local equivalences.
+
+In §8, the marked ambient one-cells are loops at Γ's objects, as in r5: no κ is an ambient one-cell, because X and Γ's objects are shared. Consequences:
+- **ELid and FULL relative to S_c in every dimension, with prescribed boundaries.**
+- Over each disk and each head arity, choose K^T_{m,l} and K^H_{Q,B,l}. These are cylinders, from T¹/H₁ applied to the N₁ data to T²/H₂ applied to the N₂ data, with prescribed lower faces. Each top cell has identity S_c-image, so it is marked and invertible. The two sides have equal S_c-image by θ for instances (I) and (II); for general decorations, this equality is the pasting-equivalence hypothesis.
+- The prompt's Q2(a) asks for this in general; here it is at argument level, on the inputs listed below.
+
+*Step 2 (σ for every Γ, by lifting in Y₂).* By induction along Γ's context order and the face order on l, define:
+- a substitution σ on the N₁(v, l), with values in Y₂;
+- for every variable or term t of Γ, a cylinder c(t, l) in Y₂ from σ(𝒟₁(t, l)) to 𝒟₂(t, l).
+
+The cases:
+- *Terms.* c(coh_{Q,B}[δ], l) := K^H_{Q,B,l} transported along the map P(G(Q)^inv) → Y₂ that sends
+  - Q to δ,
+  - N₁ to σ𝒟₁δ,
+  - N₂ to 𝒟₂δ,
+  - κ to the tops of c(δ).
+
+  On the raw part this map is a substitution. It extends to the DES fields by exact package lifting in Y₂, because the images of marked terms are invertible. This is because P_pos(G(Q)^inv) is the L-localization of A_{G(Q)} at κ (r5 §6), and the raw map sends κ to invertible cells. The endpoints are d₀ = H₁[δ, σ𝒟₁δ] = σ𝒟₁(coh[δ]) and d₁ = 𝒟₂(coh[δ]), literally.
+- *Variables.* For v of dimension m, the lower faces are c(v, ∂l) together with K^T_{m,l} transported along (v, ∂v, σ𝒟₁∂v, 𝒟₂∂v, c(∂v)). By induction these are cylinders of R_L(Y₂)(a, X) whose d₁ is the boundary of N₂(v, l). Lift through d₁ : R_L(Y₂)(a, X) → Y₂(a, X), a globular trivial fibration, at the cell N₂(v, l) with these prescribed lower faces. Set σ(N₁(v, l)) := d₀ of the lift, and c(v, l) := the lift.
+- The boundary of d₀ is the d₀ of the lower faces, which is T¹[v, ∂v, σ𝒟₁∂v]. So σ(N₁(v, l)) has the type σ(T¹[…]), and **σ is a well-typed substitution 𝒞₁(Γ) → Y₂ that is literally the identity on Γ and X.**
+
+τ is built the same way, lifting through d₀ in Y₁.
+
+*Step 3 (comparisons).* In Y₁, τ(c₂(v, l)) is a cylinder from τσN₁(v, l) to τN₂(v, l), and c₁(v, l) is a cylinder from τN₂(v, l) to N₁(v, l). Their composite is an invertible cylinder from τσ to id, relative to Γ and X. σ applied to τ is handled symmetrically. Composites of reversible cylinders exist by lifting against the joint endpoint equifibration (d₀, d₁), applied to a cylinder between cylinders, as in r5 App. B1–B2. So σ, τ form a **base-fixing equivalence**, with cylinder-shaped comparisons.
+
+*Conclusion, if the check passes.* Q1 holds for every finite Γ and every pair of decoration systems whose comparison cylinders K^T, K^H exist over pasting arities. Instances (I) and (II) have them for every n, by Step 1. The consequences:
+- couni's coTr_n premise is derived syntax in two-tier L for **every** Γ, given the definition of coTr_n as a decoration (the earlier amendment 1);
+- B23's L reading holds for every Γ, via the odd dual.
+
+*Inputs.* Theorem HSS; r5 §§4–8 (R_L on every raw L-model, the L-local package resolution, the destructor tower) and App. B1–B2; FHM exact package lifting; r2 Part II rigidity (used only to see that lifted tops have identity strict image); θ for instances (I) and (II).
+
+*Points the check should test.*
+1. The L-local equivalence in Step 1, which is the contractibility of invertible-horn fillers stated through d₁.
+2. That R_W padding cylinders can serve as the κ types, which needs the comparison with the Leibniz/Gray cylinder form, generically over V_i.
+3. That the images of marked terms are invertible under the Step 2 maps (localization argument), and that algebra maps out of P(G(Q)^inv) may be used in place of kernel substitutions.
+4. Composition of reversible cylinders in Step 3.
+5. That §8's tower applies to G(Q)^inv with S = S_c.
+
+*Why this does not contradict the round-3 counterexample.* Strict images play no role in Step 2: σ(N₁(v, l)) is lifted against N₂(v, l) itself, through cylinders whose lower faces come from the same terms of Γ. This is prompt item 4's requirement, that both decorations decorate the same terms. The earlier failure of Proposition U4.6-rel at steps 3–4 came from building σ on top entries generically in G(Q), where κ is directed. Here the top entries are never chosen generically.
+
 **Lemma U4.5 also settles S23's higher levels.** With Δ = Δ_Γ (B = ⊤), the n-cells of Diag(Γ, C) are Γ ⊗ Dⁿ relative to Γ ⊗ ∂Dⁿ, entry index first, which is chapter 7's description of LIFT_n's premises (spec §7.2, cylinders Γ ⊗ Dᵏ). So LIFT_n is INIT's derived level n for μ(Δ_Γ), for every n, at argument level.
 
 **Finding: chapter 6's lax cotensor is indexed by Θ°.** A cone over the constant diagram at c on Θ with apex W has p_f : p_y ⇒ p_x ∗₀ 1_c ≅ p_x for f : x → y, and p_α : p_g ⇛ p_f for α : f ⇒ g (spec §5.4.1 with the diagram constant). So every direction is reversed: lim_Θ(const c) represents W ↦ Hom(W ⊗ Θ°, c), where ° is the total dual. Hence lim_Θ(const c) ≃ c/⟦Θ°⟧, not c/⟦Θ⟧, and its elements are Θ°-diagrams. For globes, (Dⁿ)° ≅ Dⁿ with source and target swapped at every level, so INIT's levels are unaffected once the ends are named. For a general pasting shape the two differ (D¹ ∨ D² against D² ∨ D¹). Fix (spec §6.5, §6.6): define [⟦Θ⟧, C] := lim_{Θ°}(const C). Θ° is again a pasting context.

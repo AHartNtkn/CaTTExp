@@ -996,3 +996,34 @@ Status of input (i): **open** until the naturality form lands. Gap marks (§33.1
 **Consolidated open step for C5⁺** (besides input (i)): the marked gluing of §35.3, i.e. (a) a marked presentation theorem, (b) soundness in the non-saturated ambient, and (c) the relative constructions with D-paths. It closes Full with point-dependent bodies, and together with route (B) it closes BREP-β. These are the outbox prompt's questions. Both use the same step, invariance along D-paths. That step is in hand: §35.2 for formers, route (B) for spans.
 
 **§35.3 addendum: the tensor also needs marked paths** (`reviews/slot-coherence-cells-check-2026-12-22.md` §3, PR 1500). With one repair, (SLOT-coh) with cells gives naturality of the planar structure in every slot for cells in D. For α invertible only by a tower and R nonempty, no rule forms ⟪L, α, R⟫. So "𝓕₀ is monoidal" along G-paths does not follow from any rule that reads marks. This is §35.1's obstruction at a new place. Former 3 joins Full and BREP among the rows that need gluing along marked paths. The outbox prompt now says so (former 3, question 2(c)). For R a free shape, cells out of ⟦Θ⟧ are given by data, so a direct argument may exist. Owned here.
+
+### 36.1 Check of §36 and §34.9 item 4 (`reviews/c5plus-brep-reduction-check-2026-12-22.md`, PR 1503, argument level)
+
+**§36's reduction is right.** BREP-β is Theorem R in the marked gluing. **Its last paragraph is withdrawn.** Full and BREP do not share one step that is already in hand:
+- *Spans are still needed.* Invariance along D moves a term along an equivalence, but rec_σ : μΔ → σ is not invertible. So BREP needs the marked gluing over the span shapes J too.
+- *Matching in D (owned here).* The relational cell ν_σ(c) must equal β_σ(c) by a cell in D. The matching lemma should give this: κ ∈ D by (B3), Λκ by LAM-inv, and the rest are comparison cells. It has to be written.
+- *Route (B)'s rule inputs are not complete.* LIFT-inv covers DESC only at the full marking, and a partial μ occurs exactly inside binder bodies (owner: the mark thread, §11.2). The (SLOT-coh) heads need span and inv clauses (owner: S40).
+
+**§34.9 item 4: the contractibility argument is right, but it waits on items 2 and 3.** "Both composites restrict to the same diagram" uses nest, and the slot action on the invertible cell p ∘ (η ⊗ η) ≅ η. Once those land, it needs no new rule.
+
+The outbox prompt was adjusted to match: 2(d) asks for the span version and the match in D, the span translation is listed as a sketch, former 3 says ⟦–⟧ is monoidal, and (UP-inv) for descent is limited to pseudo colimits.
+
+### 36.2 Matching ν_σ(c) with β_σ(c) in D [in-house sketch, 2026-12-22]
+
+**Setting.** c(m) is a body over a Δ-model variable m, and σ is a model. Two cells compare c(σ) with app(Λm.c, σ):
+- T's computation cell β_σ(c) : app(Λm.c, σ) ≅ c(σ), returned by the BREP rule;
+- the relational cell ν_σ(c), built by Theorem R in the marked Gl^J. It is the apex component at the graph point Gr(rec_σ), J = Λ, read through the representing object.
+
+**Claim.** ν_σ(c) ≅ β_σ(c) by a cell in D.
+
+**Proof sketch.** Write the apex value of Theorem R at Gr(rec_σ) as a composite of four pieces.
+1. *The transport κ_W.* This compares the interpretation of the body's context at J × Λ with the constant one, through route (B)'s constant data (§32.1, (B3)). κ_W ∈ D by (B3).
+2. *Λκ*, the binder applied to κ. It is inv by (LAM-inv), with evidence accepted at the premise (PR 1488).
+3. *η*, the unit of BREP's representing object at σ, a comparison cell of INIT. It is inv by INIT's derived marks.
+4. *The graph legs.* These are rec_σ's structure cells, inv by INIT's conclusions ((B5)).
+
+ν_σ(c) is the pasting of η ∘ (Λκ)⁻¹ with the graph legs, followed by β of the representing object. That is exactly the matching lemma's transport (§28 item 2), plus Φ(μΔ) ≃ ∀Δ.Φ for Φ ≠ X, which is again a comparison cell. By the BREP rule's own derivation (B.1), β_σ(c) is the same pasting with κ = 1. The two therefore differ by a pasting of pieces 1–4 and their inverses, which is in D by closure under composition and conjugation. ∎
+
+**What this uses.** (B3), (LAM-inv), INIT's marks and (B5), all in hand. Route (B) at partial μ inside bodies (DESC, mark thread §11.2) and the (SLOT-coh) span and inv clauses (S40) are still needed, because the body c may contain those formers. The claim is uniform in c given route (B) for c's formers.
+
+**Status:** sketch, unchecked.

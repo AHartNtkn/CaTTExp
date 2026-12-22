@@ -249,6 +249,29 @@ Here X and Y may be list objects, read in the monoidal envelope. A class is a co
 
 **Not covered.** The directed form §2.3 is lax: its cells are not inverted, so O⟨Π⟩ is a planar (∞,2)-operad and asphericity is the wrong notion. Its condition is L's (contractibility in 𝔉 in the directed sense). A single formulation that also covers §2.3 would replace "discrete" by "the hom (∞,1)-categories are posets with contractible intervals". Not attempted. **Owner: this thread (S40(e1)).**
 
+### 2.8 Is the rewriting form needed? (2026-12-22, decision: optional extension)
+
+C5⁺ is proved at argument level for the kernel without the rewriting form (`reviews/c5plus-consolidated-reading-2026-12-22.md`). With the form, C5⁺ is conditional on Claim D. So the question is what the form gives that nothing else does.
+
+**What it was for.** It was added for (HR), the comparison of a coherence across a transition cylinder. Since §2.7 every (HR) cell, every span (Λ), the composition law over [2] and every iterate [1]ⁿ are instances of the tensored form over Π ⊗ J, which tests Π with the bare, spine, `inv`-cell or combined tests only. A search of the spec, the notes and the Agda finds no other use. The only Agda instances are the cylinder (`BrepMMSlotCohExamples` §6) and its whiskered variants, and the tensored form covers all of them.
+
+**What it gives beyond the other forms.** Coherences over a context with `inv` 2-cells between composites that are not the squares of a cylinder.
+
+*Worked example: an invertible distributive law.*
+- Π has objects x, y, z, nodes m : (x, x ▸ x) and n : (y ▸ x), and one `inv` cell d : m ∘ (n, n) ⇒ n ∘ m′, with m′ : (y, y ▸ y). The rule l → r is oriented by LPO. Alone it has no critical pair.
+- The rewriting form gives every comparison between pastings of d with associators and units, for example the two ways of moving n ∘ n ∘ … through a bracketed product. These are the coherences of a strict-looking "invertible distributive law" between two binary operations.
+- Someone would want them when working with an invertible interchange or distributive cell they have chosen themselves, as in a lax or pseudo bialgebra presented by generators.
+
+**Derivable another way?**
+- *Rules whose right side is a single node, like a chosen composite α : g ∘ f ≅ h, are not a loss.* Take the `inv`-cell form over Π₁ = (…, n, h, β : n ≅ h), between nodes, and substitute n := g ∘ f, β := α. Any comparison over Π is a paste of that instance with bare coherences over (f, g, …), and parallel pastes are joined by the same two forms.
+- *Rules with composites on both sides that are not cylinder squares, like d above, are a loss.* No other rule makes a cell that joins two pastes using d at different places in the tree. They can be written by hand as composites of d with base coherences, but the 3-cells comparing two such composites have no derivation. This is not proved impossible. It is the expected situation, since no other rule reads a cell between composites as a rule.
+
+**Decision.** No kernel derivation, no chapter 9 construction and no step of C5⁺ needs the rewriting form. The only loss is coherence for user-chosen `inv` cells between composites of non-cylinder shape, which is a convenience for such users and not a kernel need.
+- The rewriting form moves out of the kernel to a **listed optional extension**, conditional on Claim D (spec §8.1, kernel summary).
+- Condition 1 of SC⊗ (§2.7) drops the rewriting test, so the tensored form does not depend on Claim D.
+- With the extension, C5⁺ holds for the kernel plus the extension, given Claim D.
+- The Squier prompt drops to lowest priority: it decides only the optional extension.
+
 ### 2.7 The tensored form: one rule for every context and every cylinder (E20)
 
 §§2.2–2.6 test a context Π directly. The span translation also needs heads over the cylinders of Π: over Λ-spans, over iterated cylinders, and over the cylinder over [2] (`kernel-soundness.md` §41.2). Testing those cylinders directly fails in three ways:
@@ -323,7 +346,7 @@ It extends to terms, and it sends allowed heads to allowed heads. A (SLOT-coh) h
 
   SC⊗(Π, J, A) :⟺
   0. **Shape:** J is given with a derivation in 𝒮, which is checked structurally.
-  1. **Base:** Π passes one of the tests of §§2.2–2.6: bare, directed spine, `inv` cells, rewriting, or the combined form (`inv` node cells together with directed spine cells, collapsed as in §2.4 with §2.3 on the spine). The test is applied to Π alone, never to Π ⊗ J. Theorem B's directed step uses the combined form's collapse.
+  1. **Base:** Π passes one of the tests of §§2.2–2.4 and §2.6: bare, directed spine, `inv` cells, or the combined form (`inv` node cells together with directed spine cells, collapsed as in §2.4 with §2.3 on the spine). The test is applied to Π alone, never to Π ⊗ J. The rewriting test of §2.5 is not a base test of the kernel form (§2.8). With the optional extension it is, and then the tensored form inherits the dependence on Claim D. Theorem B's directed step uses the combined form's collapse.
   2. **Heads:** A's heads are allowed (§2.2), including (SLOT-coh⊗) heads over sub-tensors Π′ ⊗ J′.
   3. **Coherence:** the two top faces of π_J(A) have equal images in Π's strict device. That device is F_mm(Π/∼) for the `inv` forms, where it is enough that the lowest maps agree, and the strict Gray device 𝔉_mm of §2.3 for directed cells.
   4. **Variables:** Π is the least subcontext of itself that contains the variables of π_J(A), so the telescope is the tensor of the head's own context (item 12). Fullness is read on Π ⊗ J.

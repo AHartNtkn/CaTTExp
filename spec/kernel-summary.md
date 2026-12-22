@@ -257,10 +257,12 @@ A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read a
 (SLOT-coh)   coh over a planar pasting context, with the side condition of §2 decided in the free planar multicategory on the context
 ```
 A planar pasting context has objects, single-output multimaps, and cells of one of two kinds: `inv` cells in any slot; directed cells in last slots of the last tree, in a linear context. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
+```
+(SLOT-coh⊗)   coh over Π ⊗ J, for Π a planar pasting context and J a shape with a derivation in 𝒮, which the rule checks
+```
+𝒮 is generated from pt and [1] by gluing along one object, filling a path with a new arrow and an `inv` 2-cell, and Leibniz (Gray) products, which have a generator for every pair of generators. Every J in 𝒮 realizes to a poset. Π ⊗ J is built entry by entry. Its generators (c, j) are `inv` once j is not an object and c is not one, directed when c is directed and j is an object, and the legs are unmarked. The side condition: J's derivation in 𝒮 is checked; Π alone passes a base test (bare, directed spine, `inv` cells, or `inv` node cells with directed spine cells); the type's heads are allowed, (SLOT-coh⊗) heads over sub-tensors included; the two top faces of the type's projection to Π have equal images in Π's strict device; and Π is the least subcontext containing the variables of that projection.
 
-(SLOT-coh⊗)  the same rule over Π ⊗ J, the Gray tensor of a planar pasting context with a shape J given by a derivation in the class 𝒮 (pt, [1], gluing along one object, path filling with an `inv` 2-cell, Leibniz products). The side condition tests Π with a base test and asks that the projection of the type to Π have top faces of one image. Every head with J ≠ pt is `inv`. Cylinders, (HR) cells and spans are instances (spec §8.1).
-
-*Optional extension, not in the kernel:* `inv` 2-cells between composites that form an oriented rewriting system without critical pairs (the rewriting form). It is sound given Claim D, which is open (spec §8.1).
+*Optional extension, not in the kernel:* a third kind of cell, `inv` 2-cells between composites that form an oriented rewriting system without critical pairs (the rewriting form), also accepted as a base test of (SLOT-coh⊗). It is sound given Claim D, which is open (spec §8.1; `notes/slot-coherence.md` §2.8).
 
 **Marks on canonical comparisons.**
 ```

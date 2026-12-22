@@ -284,7 +284,7 @@ Write **≈_{AU}** for the relation generated in the same way by (A) and (U) alo
 
 All results here are unpublished unless cited.
 
-1. **Head-free case.** For CaTT_G without marks or formers, T_≈ is conservative over T in every finite context and degree. For ≈_{AU} this holds by a construction-level proof. For (D₀) it is relative to the contractibility of a resolution of the operad for (D₀): that resolution's rewriting system is terminating and confluent, with one normal form per operation, and the step from confluence to contractibility is not yet proved. Pure conservativity holds for whole telescopes, not only for single types.
+1. **Head-free case.** For CaTT_G without marks or formers, T_≈ is conservative over T in every finite context and degree. For ≈_{AU} this holds by a construction-level proof. For (D₀) it is relative to the contractibility of a resolution of the operad for (D₀): that resolution's rewriting system is terminating and confluent, with one normal form per operation, and contractibility has an argument (by contracting a polytope model over each normal form) that has not been checked. Pure conservativity holds for whole telescopes, not only for single types.
 
 2. **The pure part as a weak equivalence (conditional on item 1's (D₀) input).** Let D be a finite context whose boundary terms are built from variables and coherences (a *pure computad*), with its marks forgotten.
    - A *raw algebra* is a globular set with an operation for every accepted coherence (Δ, A), of arity Δ, satisfying only the equations of substitution. HD is the raw algebra of terms over D.

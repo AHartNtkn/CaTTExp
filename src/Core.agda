@@ -200,6 +200,7 @@ import CaTTExp.Schemes.CertSyntax
 import CaTTExp.Schemes.Evidence
 import CaTTExp.Schemes.EvidenceProj
 import CaTTExp.Schemes.EvidenceMutual
+import CaTTExp.Schemes.EvidenceCert
 import CaTTExp.Gray.MarksSubst
 import CaTTExp.GrayDuality
 import CaTTExp.Surface.SemistrictCounterexampleA

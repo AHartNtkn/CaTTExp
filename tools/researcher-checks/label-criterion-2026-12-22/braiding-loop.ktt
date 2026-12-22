@@ -1,0 +1,47 @@
+import "../../../checker/vignettes/03-gray-cube-eh.ktt"
+-- Review notes/reviews/r222-further-steps-check-2026-12-22.md.
+-- 1. A raw loop on A(al) ; B(al) made of coherence-case heads only, for an
+--    endo 3-cell al on the identity of f. Its strict image is an identity. It
+--    is the self-braiding of al, so no cell joins it to the identity.
+coh lunit (X C : *) (u v : X -> C) (p : u -> v) : vcomp(id2(u), p) -> p
+coh lunit' (X C : *) (u v : X -> C) (p : u -> v) : p -> vcomp(id2(u), p)
+coh runit (X C : *) (u v : X -> C) (p : u -> v) : vcomp(p, id2(v)) -> p
+coh runit' (X C : *) (u v : X -> C) (p : u -> v) : p -> vcomp(p, id2(v))
+-- units as coherence-case 4-cells on a generic 3-cell
+coh lL (X C : *) (u v : X -> C) (p p' : u -> v) (a : p -> p')
+  : whiskL3(id2(u), a) -> vcomp2(vcomp2(lunit(p), a), lunit'(p'))
+coh rR (X C : *) (u v : X -> C) (p p' : u -> v) (a : p -> p')
+  : vcomp2(vcomp2(runit(p), a), runit'(p')) -> whiskR3(a, id2(v))
+coh lL' (X C : *) (u v : X -> C) (p p' : u -> v) (a : p -> p')
+  : vcomp2(vcomp2(lunit(p), a), lunit'(p')) -> whiskL3(id2(u), a)
+coh rR' (X C : *) (u v : X -> C) (p p' : u -> v) (a : p -> p')
+  : whiskR3(a, id2(v)) -> vcomp2(vcomp2(runit(p), a), runit'(p'))
+coh k (X C : *) (f : X -> C) : runit(id2(f)) -> lunit(id2(f))
+coh k' (X C : *) (f : X -> C) : runit'(id2(f)) -> lunit'(id2(f))
+coh j (X C : *) (f : X -> C) : lunit(id2(f)) -> runit(id2(f))
+coh j' (X C : *) (f : X -> C) : lunit'(id2(f)) -> runit'(id2(f))
+coh c4 (X C : *) (u v : X -> C) (a b : u -> v) (m m' : a -> b) (M : m -> m') (c : u -> v) (n : b -> c) (d : u -> v) (k k' : c -> d) (K : k -> k')
+  : vcomp2(vcomp2(m, n), k) -> vcomp2(vcomp2(m', n), k')
+coh h4 (X C : *) (u v : X -> C) (a b : u -> v) (m m' : a -> b) (M : m -> m') (c : u -> v) (n n' : b -> c) (N : n -> n')
+  : vcomp2(m, n) -> vcomp2(m', n')
+coh v4 (X C : *) (u v : X -> C) (a b : u -> v) (m n : a -> b) (M : m -> n) (k : a -> b) (N : n -> k) : m -> k
+let A {X C : *} {f : X -> C} (al : id2(f) -> id2(f)) := whiskR3(al, id2(f))
+let B {X C : *} {f : X -> C} (al : id2(f) -> id2(f)) := whiskL3(id2(f), al)
+-- B => A and its reverse, coherences only
+let BA {X C : *} {f : X -> C} (al : id2(f) -> id2(f)) := v4(v4(lL(al), c4(j(f), al, j'(f))), rR(al))
+let AB {X C : *} {f : X -> C} (al : id2(f) -> id2(f)) := v4(v4(rR'(al), c4(k(f), al, k'(f))), lL'(al))
+check "BA" (X C : *) (f : X -> C) (al : id2(f) -> id2(f)) : B(al) -> A(al) := BA(al)
+-- the self-braiding loop: A;B -> B;A -> A;B
+check "loop" (X C : *) (f : X -> C) (al : id2(f) -> id2(f))
+  : vcomp2(A(al), B(al)) -> vcomp2(A(al), B(al))
+  := v4(eh(al, al), h4(BA(al), AB(al)))
+
+-- 2. Family Q on the left at cut 0 (q : u0 => u1 before z), m = 2, 3. The
+--    adjusted boundaries do not alternate: source F_0(z) adjusted by K(t z).
+coh wL03 (x y : *) (u : x -> y) (c : *) (g g' : y -> c) (a b : g -> g') (z : a -> b) : whiskL(u, a) -> whiskL(u, b)
+coh Q2 (x y : *) (u0 u1 : x -> y) (q : u0 -> u1) (c : *) (g g' : y -> c) (z : g -> g')
+  : vcomp(whiskL(u0, z), whiskR(q, g')) -> vcomp(whiskR(q, g), whiskL(u1, z))
+coh Q3 (x y : *) (u0 u1 : x -> y) (q : u0 -> u1) (c : *) (g g' : y -> c) (a b : g -> g') (z : a -> b)
+  : vcomp2(whiskR3(wL03(u0, z), whiskR(q, g')), Q2(q, b)) -> vcomp2(Q2(q, a), whiskL3(whiskR(q, g), wL03(u1, z)))
+fail coh Q3rev (x y : *) (u0 u1 : x -> y) (q : u0 -> u1) (c : *) (g g' : y -> c) (a b : g -> g') (z : a -> b)
+  : vcomp2(Q2(q, a), whiskL3(whiskR(q, g), wL03(u1, z))) -> vcomp2(whiskR3(wL03(u0, z), whiskR(q, g')), Q2(q, b))

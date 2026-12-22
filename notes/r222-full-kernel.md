@@ -165,7 +165,7 @@ Both readings rest on the model structure on marked algebras used in `reviews/br
 
 **What it depends on.** Lemma G, §3.5 with apex naturality, (C1) for the heads in the types of Δ and in θ, and BREP's own rules. It does not depend on (N_Δ) or on (F2).
 
-**(F1) and (F2) for changes of Δ (2026-12-22) [sketch, unchecked].**
+**(F1) and (F2) for changes of Δ (2026-12-22) [sketch, checked: the chains are right; add the link from cylinders to (s, R), (C2′), and the corrected coherence reason, `reviews/r222-further-steps-check-2026-12-22.md` §3].**
 - *(F1).* Take changes (s, R) : Δ₂ → Δ₁ and (s′, R′) : Δ₃ → Δ₂. Their composite is (s ∘ s′, R′ ∘ R[s′]). It is again of conjugation type, and R′ ∘ R[s′] is natural in W, stable under substitution and essentially bijective. For a model t of Δ₃, this chain joins π_t ∘ c_{s′,R′} ∘ c_{s,R} to π_t ∘ c_{s∘s′, R′∘R[s′]}:
 
   π_t ∘ c_{s′,R′} ∘ c_{s,R} ~ R′[t](π_{s′∘t}) ∘ c_{s,R} ~ R′[t](π_{s′∘t} ∘ c_{s,R}) ~ R′[t](R[s′∘t](π_{s∘s′∘t})) ~ π_t ∘ c_{s∘s′, R′∘R[s′]}.
@@ -290,7 +290,9 @@ Round 3's §6 (`conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md`)
 - the fit of squares by (F1), (F2) and their higher forms (§§4.2–4.3).
 The steps not yet available are (F1) and (F2) for changes of Δ (§3.6), the higher forms over Desc^μ, and the induction itself. The round-4 prompt asks for this lemma, or for conservativity directly, over exactly the kernel's signature or the largest class of formers that contains it.
 
-### 4.5 Toward condition 3: induction on label normal forms (2026-12-22) [plan with sketched steps, unchecked]
+### 4.5 Toward condition 3: induction on label normal forms (2026-12-22) [checked: fails for these labels]
+
+> **Check (2026-12-22, `reviews/r222-further-steps-check-2026-12-22.md`).** Condition 3 is false for the semantic labels, and for any labels satisfying condition 1. With α : 1_f ⇒ 1_f, the self-braiding of α is a raw loop with identity label, and no cell joins it to the identity (Hopf element of π₃(S²)). R222 needs p ≈ q, not equal image. The labels have to be finer. Also: removing collapsed action cells needs (C3) and (C4), and DESC's action is not derivably `inv` at a partial μ. Conservativity itself is not refuted.
 
 Condition 3 asks for a marked raw comparison of identity label between any two literally parallel raw terms p, q with p ~ q in L_G.
 

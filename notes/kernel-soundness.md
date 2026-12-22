@@ -407,6 +407,8 @@ The review asked for a marked version of B17 (§16). It already exists: **B17-m,
 
 ### 22.2 Transfer from the inductive to the coinductive theory [argument, sketch]
 
+> **Checked 2026-12-22 (`reviews/kernel-soundness-desc-gluing-2026-12-22.md` §1): the results hold.** Q1's object step and the DESC-univ argument below have gaps. The review gives short complete proofs, from ORW's ∞-surjective units and their stability under base change; use those.
+
 Write C for Loubaton's (inductive, univalent) (∞,ω)-categories, where the verified DESC sources live, and D ⊂ C for the coinductively complete ones, with reflection Q : C → D (`reviews/kernel-soundness-2026-12-22.md` §5; Cores and localizations of (∞,∞)-categories, arXiv:2603.11005, Cor. 5.31: D is the localization of C at the ∞-surjective maps). Theorem K lives in D, and colim in D is Q(colim in C).
 
 **Lemma Q0 (completion preserves finite products).** The ∞-surjective maps are stable under products with an object, and they are the maps Q inverts. So Q(A × B) ≃ QA × QB. *[cited: arXiv:2603.11005, to confirm the product statement there; otherwise it follows from stability of ∞-surjections under base change, which is their characterisation as a right class]*
@@ -423,6 +425,8 @@ which is the partially lax limit of the Fib_D(γ(x)). The last step is the orien
 **Status of row 12:** argument level (sketch), relative to the verified sources and to Q0 and Q1. Owned here. Q0's citation is to confirm.
 
 ## 23. C5⁺ by gluing: in-house attempt (2026-12-22)
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-desc-gluing-2026-12-22.md` §§2–3).** "Where it stalls" is out of date: the derived comparison *is* an equivalence (unit-condition r5). 𝓛N below is not defined on maps, because post-composition is not a strict CaTT map. Replace it by G = 𝓕̂(⊤, –), with 𝓕̂ the oriented category presented by 𝓕. §23.1 is true after a correction; only its L-model form is needed, for strictness. In §23.2 the cells of NΓ, and the action of context maps on them, are not defined; see the review for a route through the strict unit 𝓕 → S_L(Y). Still open: ⊗, \, / and multimaps in Gl; strictness of the glued interpretation; DESC and BREP-β over Gl.
 
 **Set-up.** 𝓣 := the initial model of the whole kernel (syntax, strict substitution). 𝓕 := its closed part, an oriented category with derivable cells. N X := 𝓕(⊤, X), the CaTT model of closed derivable cells of X. X_sem := S_L(Y), the model of Theorem K.
 

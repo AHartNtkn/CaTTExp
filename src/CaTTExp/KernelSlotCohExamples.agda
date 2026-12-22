@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- (SLOT-coh) in the integrated kernel (former kp; notes/slot-coherence.md):
+-- (SLOT-coh) in the integrated kernel (former kh; notes/slot-coherence.md):
 -- a nest instance type-checks, its head is inv under the kernel's mark
 -- judgment (DES gives its inverse), and the planar reordering is
 -- refused. All by refl.
@@ -45,7 +45,7 @@ nestA = arr (arr ⋆ src tgt) lhs rhs
 σ = ⟨⟩ ,ₛ var 0 ,ₛ var 1 ,ₛ var 2 ,ₛ var 3 ,ₛ var 4 ,ₛ var 5
 
 nestK : Tm
-nestK = bnd kp 0 (Π ▸ nestA) σ
+nestK = bnd kh 0 (Π ▸ nestA) σ
 
 -- The same type read in Γ.
 src′ tgt′ lhs′ rhs′ : Tm
@@ -85,7 +85,7 @@ hac hca : Tm
 hac = cmp e₀ xx (b 1) (cmp e₀ (b 0) xx (b 3) (actT [] [] (b 0) (b 0 ∷ []) (b 2))) (b 4)
 hca = cmp e₀ xx (b 1) (cmp e₀ (b 0) xx (b 2) (actT [] [] (b 0) (b 0 ∷ []) (b 3))) (b 4)
 
-reorder : kside kp 0 (Π₂ ▸ arr (arr ⋆ e₀ (b 1)) hac hac) ∷ kside kp 0 (Π₂ ▸ arr (arr ⋆ e₀ (b 1)) hac hca) ∷ []
+reorder : kside kh 0 (Π₂ ▸ arr (arr ⋆ e₀ (b 1)) hac hac) ∷ kside kh 0 (Π₂ ▸ arr (arr ⋆ e₀ (b 1)) hac hca) ∷ []
         ≡ true ∷ false ∷ []
 reorder = refl
 
@@ -108,6 +108,6 @@ cellA = arr (arr ⋆ (lstT (b 5 ∷ b 0 ∷ [])) (lstT (b 5 ∷ b 1 ∷ [])))
 σc : Sub
 σc = ⟨⟩ ,ₛ var 0 ,ₛ var 1 ,ₛ var 2 ,ₛ var 3 ,ₛ var 4 ,ₛ var 5
 
-cell-kernel : is-just (tyOf Γc (bnd kp 0 (Πc ▸ cellA) σc)) ∷ is-just (tyOf Γcu (bnd kp 0 (Πc ▸ cellA) σc)) ∷ []
+cell-kernel : is-just (tyOf Γc (bnd kh 0 (Πc ▸ cellA) σc)) ∷ is-just (tyOf Γcu (bnd kh 0 (Πc ▸ cellA) σc)) ∷ []
             ≡ true ∷ false ∷ []
 cell-kernel = refl

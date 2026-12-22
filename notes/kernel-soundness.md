@@ -1023,6 +1023,8 @@ The outbox prompt was adjusted to match: 2(d) asks for the span version and the 
 
 ### 36.2 Matching ν_σ(c) with β_σ(c) in D [in-house sketch, 2026-12-22]
 
+> **Checked 2026-12-22 (`reviews/brep-matching-and-nested-gluing-check-2026-12-22.md` §1): the conclusion holds, the proof below does not prove it.** That the two cells differ by a pasting in D is true of any two parallel cells of D and does not join them. Piece 1's κ_W is not the κ of the matching lemma, and B.1 derives INIT from BREP, so it says nothing about β_σ(c). *Correct statement:* there are θ_c : Λc ≅ c[μΔ] in D over Γ and ψ over Γ, Δ in D with ψ[σ] : β_σ(c) ≅ ν_σ(c) ∘ (π_σ · θ_c) for every σ. *Proof:* take κ := ν(c) at the variable model, a term in D by (B2). Then κ[σ] = ν_σ(c) literally, and β on the cell body κ, with the β–η triangle, gives ψ with θ_c = η ∘ (Λκ)⁻¹.
+
 **Setting.** c(m) is a body over a Δ-model variable m, and σ is a model. Two cells compare c(σ) with app(Λm.c, σ):
 - T's computation cell β_σ(c) : app(Λm.c, σ) ≅ c(σ), returned by the BREP rule;
 - the relational cell ν_σ(c), built by Theorem R in the marked Gl^J. It is the apex component at the graph point Gr(rec_σ), J = Λ, read through the representing object.
@@ -1045,7 +1047,7 @@ The outbox prompt was adjusted to match: 2(d) asks for the span version and the 
 
 *Addendum (`reviews/desc-partial-marking-check-2026-12-22.md`, PR 1525).* A second check confirms PR 1519. "Inv family" includes the comparison cells along unmarked arrows. For cocartesian θ that is not invertible, the filler's naturality cells at the cocartesian lifts are also inv, under the same assumptions (review §3). So the non-invertible case above is settled as well. Still assumed and not checked: the DESC heads' transition cells are realised as lifts of θ's transition cells. The prompt states both cases.
 
-**§34.10 follow-up (owned here): the displayed gap-mark and `ps` clauses for based sorts.** Under PR 1532 a based sort's marks come with one clause per mark, and the base part is a derivation. In Gl the base part is a syntactic derivation together with its displayed interpretation, exactly as for every marked input (response §6.2). A gap mark mix(A|W) is a condition on maps out of a tensor: its displayed test is the same condition on the 𝒱-component, which the pullback (2) detects componentwise. A `ps` mark is checked by conj (§32.2) on the syntactic member and as pseudo-ness on the displayed member. Both conditions are replete in 𝒱, so they are closed under the limits in §34.7's existence step and contain the identities. *Sketch, unchecked.*
+**§34.10 follow-up (owned here): the displayed gap-mark and `ps` clauses for based sorts.** Under PR 1532 a based sort's marks come with one clause per mark, and the base part is a derivation. In Gl the base part is a syntactic derivation together with its displayed interpretation, exactly as for every marked input (response §6.2). A gap mark mix(A|W) is a condition on maps out of a tensor: its displayed test is the same condition on the 𝒱-component, which the pullback (2) detects componentwise. A `ps` mark is checked by conj (§32.2) on the syntactic member and as pseudo-ness on the displayed member. Both conditions are replete in 𝒱, so they are closed under the limits in §34.7's existence step and contain the identities. *Checked 2026-12-22 (`reviews/brep-matching-and-nested-gluing-check-2026-12-22.md` §2): the conclusion holds, but not for this reason. Repleteness does not give closure under limits. Both marks say that the entry factors through an epimorphism natural in S, and this passes to limits. The terminal displayed algebra carries the mark because the displayed base part and G(d_M) do.*
 
 ### 34.11 Nested sources (PAR) and `grpd_k` on operations [in-house sketch, 2026-12-22]
 
@@ -1060,7 +1062,11 @@ Spec §9.3's new source former (PAR) allows a nested initial model μΔ′ as a 
 
 **3. `grpd_k` on an operation between `lim` objects** (§34.10 addition). In Gl, the displayed test is the same condition on the 𝒱-component. That condition is right orthogonality to Dᵐ → Dᵐ⁻¹ for m ≥ k, relative to the base. The class is closed under limits in the slice, contains the identities, and is detected componentwise on the pullbacks (2) and (3). The syntactic member keeps its derivation. So §34.7's existence step goes through with these operations among the marked conditions.
 
-*Status:* sketches, unchecked.
+*Status:* **checked 2026-12-22 (`reviews/brep-matching-and-nested-gluing-check-2026-12-22.md` §§3–5).**
+- *Item 1 holds.* Accessibility is (PAR)'s left-adjoint argument in the slice; filtered colimits commute with initial algebras only for finitary signatures. The change of base along f : M₀ → M is displayed recursion over μΔ′(f). Cells with a nested source can still carry `inv` or `ps`, and multimaps `mix`; these are covered as in the §34.10 follow-up.
+- *Item 2 holds.* (h, μΔ′(h)) is a strong morphism of the joint signature, so its graph is a span model by induction on the nesting depth, and `rec` into it is the comparison.
+- *Item 3 needs a relative test* in the unmarked gluing: S′(U) → G(S M) ×_{G(T M)} T′(U) is right orthogonal. The terminal algebra need not satisfy the test on the 𝒱-component alone, since G(p_M) reflects derivable marks only. The same holds for `grpd_k` on a based sort in §34.10: test X′ → GX ×_{GB} P_B. In the marked gluing the original test is right.
+- *(B2) needs two more lines:* the heads of (C1)–(C4), and the evidence form `rel(p; e)`, which goes to rel(p_r; e_r) at each vertex.
 
 ### 35.6 Full with point-dependent bodies: where the G-gluing breaks, and the in-house state of the marked gluing [2026-12-22]
 
@@ -1082,3 +1088,40 @@ Spec §9.3's new source former (PAR) allows a nested initial model μΔ′ as a 
 | (INV-clock) | concludes from an infinite tower, so it fails without saturation. Needs a localisation (prompt 2(b)). **Open** |
 
 So (b) is plausible for 1–4 and 6, and open for descent, localisation and the clock rule. (a), the presentation theorem for marked CaTT models, has no in-house approach yet. Both are what the outbox prompt asks. In-house work continues on (c) for formers 1–4 and 6, where the response's §§2–4 and 6 should carry over verbatim once paths are restricted to D.
+
+### 32.4 DESC in route (B): adopting `marks-soundness.md` §11.3 (PRs 1539, 1548) [sketch, 2026-12-22]
+
+This replaces §32's DESC item and §32.1's κ_v.
+
+**Definition.** v^J's transition cylinder is the DESC_{k+2} filler of θ^J's transition, conjugated by inv cells:
+- the restriction cells ρ;
+- R_μψ ; β ≅ T(R_μ u^J);
+- the base-change comparison β : σ*R_μ ≅ R_μσ*, with its naturality;
+- the composition comparisons of R_μ and σ*.
+
+ρ's transition is DESC_{k+2}'s restriction cell. Then v_τ ∈ D by (LIFT-inv) at R_μ. θ inv, as a mark or by evidence, meets DESC's cocartesian side condition (spec §9.2). κ_v (§32.1) is this cylinder at the constant point.
+
+**(1) β ∈ D.** §32's glue item cited "DESC's restriction cells", R_μ glue(e) ≅ e. That is a different cell; β is the one needed. β : σ*R_μ ≅ R_μσ* compares base change before and after restriction. On each piece it is the canonical comparison between two iterated pullbacks along the same square (DESC-pb), so it is a pasting of the pullback former's comparison cells, which are inv by the head-mark clause of the limit former. Its naturality cells are pastings of the same cells and their whiskerings. So β and its naturality are in D by closure. The glue item's transitions use the same β, so they are covered too.
+
+**(2) Coherence conjugators at higher faces (j ≥ 2).** At a j-face of the cube, the conjugators are cells between two pastings of the level-(j−1) conjugators. Each is the DESC_{k+1+j} filler of an identity relative to those boundaries: the comparison between two lifts of the same cell. So it is inv by (LIFT-inv) at R_μ, because its image under R_μ is a coherence over inv cells, inv by (COH-inv). By induction on j, every conjugator is in D. This is also the "one level up" step for glue and gp.
+
+**(3) Adopted.** §32's DESC item and §32.1's κ_v now read as above. *Status:* sketch. Items (1) and (2) are new and unchecked.
+
+**§34.9 update (S40, PRs 1524 and 1552; `slot-coherence.md` §§2.3–2.4, 4).**
+- *Item 1 done.* The heads are inv (Agda: `kh`, KernelSlotCohExamples).
+- *Item 2 done.* Slot laws inside a slot come from the inv-cell form, and ⟪L, α, R⟫ for inv α is an instance.
+- *Item 3 done for D.* Naturality holds in every slot for derivably inv cells. Tower-only cells are §35.3's item, the marked gluing.
+
+**Item 4 (mine) is unblocked.** Its two inputs are now available along D. Nest is a (SLOT-coh) instance. The slot action on the inv cell p ∘ (η ⊗ η) ≅ η is an instance of the inv-cell form, because that cell is a comparison of the free-object and tensor universal properties, hence inv. So "both composites restrict to the same diagram" holds by cells in D, and §34.9 item 4's contractibility argument (already checked, PR 1503) completes it. *Status:* sketch, at the level of its inputs.
+
+**Still open for route (B):** the (HR) span-translation clause for the (SLOT-coh) heads (S40, in progress).
+
+**§32.4 (1), corrected after the mark thread's reading (2026-12-22).** (2) and (3) passed. In (1), β on a piece x compares (ι^r_x)*σ*E with (γ_τ x)*(ι^{r′}_x)*E. These are pullbacks along the different maps σ ∘ ι^r_x and ι^{r′}_x ∘ γ_τ(x), which agree only up to the cocone cell σι^r ≅ ι^{r′}γ_τ. So β is the iterated-pullback comparisons pasted with the cocartesian transport along that cell. At the unmarked lax cocone cells it is also matched with γ's transition cylinders. Two ingredients are added:
+- (a) *The cocone cell is inv,* by the colimit former's head-mark clause for the induced σ.
+- (b) *Transport along an inv base 2-cell α : f ≅ g, f*E → g*E, is in D by evidence.* Its inverse is the transport along α⁻¹. Its cancellation cells are composites of ℓ^♮'s functoriality cells, the unit and ε^♮, which are all derivably inv.
+
+β's naturality cells use the same two ingredients. With them, (1) is a sketch read by the mark thread.
+
+**(B2) additions (after `reviews/brep-matching-and-nested-gluing-check-2026-12-22.md`, PR 1550).** That check's correction notes for §36.2, the §34.10 follow-up and §34.11 are in place at each section, and their conclusions hold. Two more lines for §33.1's (B2) list:
+- *The heads of (C1)–(C4)* are marked inv by spec §9.3. They re-apply at each vertex as head-mark clauses, and their transition cells are comparison cells of the BREP universal property, in D by the same clause.
+- *The evidence form rel(p; e)* translates componentwise, like `conj` and `can`. Its components are in D by induction, and D is closed under the conjugation it performs.

@@ -15,7 +15,8 @@
 -- Hypotheses beyond the telescope's shape: the chains e, e⁻ of J2 at
 -- each sort are locally closed (at a typed telescope this is
 -- Scoping.tm-lc of their typings, BrepInitTPUniChain), and uY commutes
--- with opening at each non-sort index (the `uYok` of AtomsU).
+-- with opening at each index not below sorts Δ, including indices
+-- ≥ |Δ| since modD's component function is total (the `uYok` of AtomsU).
 ------------------------------------------------------------------------
 
 open import CaTTExp.Prelude

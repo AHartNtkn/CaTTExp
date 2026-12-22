@@ -1,0 +1,193 @@
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List PArith.BinPos Lia.
+From CaTTExp Require Import TypingWith CheckWith Subst GraySupport GrayMarks GrayMarksSubst
+  DesArity DesHeads DesInterfaces Kernel.Rules Kernel.Marks Kernel.Typing Kernel.Substitution Kernel.Presupposition
+  Kernel.Definitions Kernel.Registry.
+Import ListNotations.
+
+(* The kernel's formers. A new former is a constructor here, a case of
+   [primitive_rule], and a case of the two obligations below. *)
+Inductive kernel_name :=
+| primitive (name : des_name)
+| opaque (name : BinNums.positive).
+
+Definition kernel_name_eqb a b :=
+  match a, b with
+  | primitive a, primitive b => des_eqb a b
+  | opaque a, opaque b => Pos.eqb a b
+  | _, _ => false
+  end.
+
+Lemma kernel_name_eqb_sound a b : kernel_name_eqb a b = true -> a = b.
+Proof.
+  destruct a, b; cbn [kernel_name_eqb]; try discriminate; intros equal; f_equal.
+  - now apply des_eqb_sound.
+  - now apply Pos.eqb_eq.
+Qed.
+
+Lemma kernel_name_eqb_refl a : kernel_name_eqb a a = true.
+Proof. destruct a; [apply des_eqb_refl|apply Pos.eqb_refl]. Qed.
+
+Definition kernel_names : Signature :=
+  {| constants := kernel_name; eqb_const := kernel_name_eqb;
+     eqb_const_sound := kernel_name_eqb_sound;
+     const_ty := fun _ => star; valid := fun _ => Empty_set; valid_dec := fun _ => None |}.
+Local Notation K := kernel_name.
+
+Definition primitive_rule (k : K) (ix : Data K) : option (rule K) :=
+  match k, ix with
+  | primitive p, d_nil => Some (des_rule primitive p)
+  | _, _ => None
+  end.
+Definition reserved_name (k : K) := match k with opaque _ => true | _ => false end.
+
+Lemma primitive_unreserved k ix r : primitive_rule k ix = Some r -> reserved_name k = false.
+Proof. destruct k; [reflexivity|discriminate]. Qed.
+
+(* Obligation 1: rules commute with unfolding. *)
+Section Natural.
+Context (defs : definitions kernel_names) (separate : plain kernel_names primitive_rule defs).
+
+Lemma unfold_disk_ty n : unfold_ty kernel_names defs (disk_ty n) = disk_ty n.
+Proof. induction n; [reflexivity|]. cbn [disk_ty unfold_ty unfold_tm]. now rewrite IHn. Qed.
+Lemma unfold_disk n : unfold_ctx kernel_names defs (disk n) = disk n.
+Proof. induction n; [reflexivity|]. cbn [disk unfold_ctx]. now rewrite IHn, !unfold_disk_ty. Qed.
+Lemma unfold_id_sub n : unfold_sub kernel_names defs (id_sub_n K n) = id_sub_n K n.
+Proof. induction n; [reflexivity|]. cbn [id_sub_n unfold_sub unfold_tm]. now rewrite IHn. Qed.
+
+Lemma unfold_des p args : unfold_tm kernel_names defs (apply_des primitive p args) =
+  apply_des primitive p (unfold_sub kernel_names defs args).
+Proof. unfold apply_des. cbn [unfold_tm unfold_data]. now rewrite (separate (primitive p) d_nil _ eq_refl). Qed.
+
+Lemma unfold_arr A x y : unfold_ty kernel_names defs (arr A x y) =
+  arr (unfold_ty kernel_names defs A) (unfold_tm kernel_names defs x) (unfold_tm kernel_names defs y).
+Proof. reflexivity. Qed.
+Lemma unfold_composition_context n :
+  unfold_ctx kernel_names defs (composition_context n) = composition_context n.
+Proof.
+  change (extend (extend (unfold_ctx kernel_names defs (disk (S n))) (unfold_ty kernel_names defs (disk_ty n)))
+    (arr (unfold_ty kernel_names defs (disk_ty n)) (var (S (n + n))) (var (3 + (n + n)))) = composition_context n).
+  now rewrite unfold_disk, unfold_disk_ty.
+Qed.
+Lemma unfold_composition n bd f g alpha h beta :
+  unfold_tm kernel_names defs (composition n bd f g alpha h beta) =
+  composition n (unfold_sub kernel_names defs bd) (unfold_tm kernel_names defs f) (unfold_tm kernel_names defs g)
+    (unfold_tm kernel_names defs alpha) (unfold_tm kernel_names defs h) (unfold_tm kernel_names defs beta).
+Proof.
+  unfold composition. cbn [unfold_tm unfold_ty unfold_sub].
+  now rewrite unfold_composition_context, unfold_disk_ty.
+Qed.
+Lemma unfold_identity n bd f : unfold_tm kernel_names defs (identity n bd f) =
+  identity n (unfold_sub kernel_names defs bd) (unfold_tm kernel_names defs f).
+Proof. unfold identity. cbn [unfold_tm unfold_ty unfold_sub]. now rewrite unfold_disk, unfold_disk_ty. Qed.
+
+Lemma unfold_des_rule p : unfold_rule kernel_names defs (des_rule primitive p) = des_rule primitive p.
+Proof.
+  destruct p as [kind n]. unfold unfold_rule, des_rule. cbn [parameters premises arity arity_marks
+    result declared is_lift shape map]. f_equal; [apply unfold_disk|].
+  destruct kind; unfold des_result; cbn [des_operation des_dimension inverse_result].
+  - unfold inverse_result. cbn [unfold_ty unfold_tm]. now rewrite unfold_disk_ty.
+  - unfold inverse_result. cbn [unfold_ty unfold_tm]. now rewrite unfold_disk_ty.
+  - now rewrite unfold_arr, unfold_composition, unfold_identity, unfold_arr, unfold_disk_ty, unfold_des, !unfold_id_sub.
+  - now rewrite unfold_arr, unfold_composition, unfold_identity, unfold_arr, unfold_disk_ty, unfold_des, !unfold_id_sub.
+Qed.
+End Natural.
+
+Lemma primitive_natural : natural kernel_names primitive_rule.
+Proof.
+  intros defs k ix r separate. destruct k as [p|]; [|discriminate]. destruct ix; try discriminate.
+  intros [= <-]. cbn [unfold_data primitive_rule]. now rewrite unfold_des_rule.
+Qed.
+
+(* Obligation 2: results are well-formed types, in every larger kernel. *)
+Lemma disk_ty_scope n bound : n + n <= bound -> scoped_ty bound (disk_ty (K:=K) n).
+Proof.
+  induction n as [|n IH]; intros enough; cbn [disk_ty scoped_ty scoped_tm]; [exact I|].
+  split; [apply IH; lia|]. split; lia.
+Qed.
+
+Lemma disk_closed n : closed_context (disk (K:=K) n).
+Proof.
+  induction n as [|n IH]; cbn [disk]; [apply closed_context_extend; [intros i A [=]|exact I]|].
+  repeat apply closed_context_extend; [exact IH|apply disk_ty_scope; rewrite disk_len; lia|].
+  apply disk_ty_scope. cbn [len]. rewrite disk_len. lia.
+Qed.
+
+Lemma id_sub_scope n bound : n <= bound -> scoped_sub bound (id_sub_n K n).
+Proof.
+  induction n as [|n IH]; intros enough; [exact I|]. cbn [id_sub_n scoped_sub scoped_tm].
+  split; [apply IH; lia|lia].
+Qed.
+
+Lemma des_scoped p : rule_scoped (des_rule primitive p) = true.
+Proof.
+  unfold rule_scoped, des_rule. cbn [parameters arity result].
+  rewrite !andb_true_iff, Nat.leb_le, ctx_scope_test, (proj1 (scope_test _)).
+  split; [lia|]. split; [apply disk_closed|].
+  destruct p as [kind n]. unfold des_arity, des_result, des_top; cbn [des_dimension des_operation].
+  rewrite disk_len.
+  assert (small : scoped_sub (S (S n + S n)) (id_sub_n K (n + n))) by (apply id_sub_scope; lia).
+  assert (all : scoped_sub (S (S n + S n)) (id_sub_n K (3 + (n + n)))) by (apply id_sub_scope; lia).
+  destruct kind; cbn [inverse_result composition identity apply_des scoped_ty scoped_sub scoped_tm];
+    repeat split; try assumption; try (apply disk_ty_scope; lia); try lia.
+  all: cbn [scoped_tm]; lia.
+Qed.
+
+Lemma primitive_results_typed rules :
+  (forall k ix r, primitive_rule k ix = Some r -> rules k ix = Some r) ->
+  forall k ix r, primitive_rule k ix = Some r -> head rules k ix = Some r ->
+  result_typed kernel_names rules r ix.
+Proof.
+  intros contains k ix r found _. destruct k as [p|]; [|discriminate]. destruct ix; try discriminate.
+  injection found as <-. intros env _ _.
+  assert (present : forall q, head rules (primitive q) d_nil = Some (des_rule primitive q)).
+  { intros q. unfold head. rewrite (contains (primitive q) d_nil _ eq_refl). now rewrite des_scoped. }
+  apply (ok_ty_mono _ _ _ _ _ (des_interfaces_wf kernel_names rules primitive present p)).
+  intros i tag [[= <- <-]|[]]. cbn [des_rule parameters arity_marks]. unfold granted, premise_marks, has_mark.
+  rewrite existsb_app. apply orb_true_iff. right. unfold des_parameters. cbn. now rewrite Nat.eqb_refl.
+Qed.
+
+(* The kernel, with a table of opaque definitions *)
+Definition kernel_definitions := definitions kernel_names.
+Definition no_definitions : kernel_definitions := fun _ => None.
+Definition kernel_rules (defs : kernel_definitions) := rule_with kernel_names primitive_rule defs.
+Definition kernel_typed defs := ok_tm kernel_names (kernel_rules defs).
+Definition infer_term fuel defs := infer_kernel kernel_names (kernel_rules defs) fuel.
+Definition refuted_term fuel defs := refuted kernel_names (kernel_rules defs) fuel.
+Definition judge_term defs := kernel_judge kernel_names (kernel_rules defs).
+Definition define_opaque fuel defs key := define kernel_names primitive_rule reserved_name fuel defs (opaque key).
+Definition kernel_registered := registered kernel_names primitive_rule reserved_name.
+
+Theorem infer_term_sound fuel defs ms G t A :
+  infer_term fuel defs ms G t = Some A -> kernel_typed defs ms G t A.
+Proof. apply infer_kernel_sound. Qed.
+
+Theorem infer_term_complete defs ms G t A : kernel_typed defs ms G t A ->
+  exists enough, forall fuel, enough <= fuel -> infer_term fuel defs ms G t = Some A.
+Proof.
+  intros d. exists (tm_depth kernel_names (kernel_rules defs) ms G t A d).
+  apply infer_kernel_complete, kernel_name_eqb_refl.
+Qed.
+
+Theorem refuted_term_sound fuel defs ms G t A :
+  refuted_term fuel defs ms G t A = true -> kernel_typed defs ms G t A -> False.
+Proof. apply refuted_sound, kernel_name_eqb_refl. Qed.
+
+Theorem kernel_type defs : kernel_registered defs -> forall ms G t A,
+  kernel_typed defs ms G t A -> ok_ty kernel_names (kernel_rules defs) ms G A.
+Proof.
+  apply (registered_type kernel_names primitive_rule reserved_name primitive_natural
+    primitive_results_typed primitive_unreserved).
+Qed.
+
+(* Unfolding every opaque definition gives a term of the kernel without
+   definitions, with the unfolded type and at least the marks. *)
+Theorem kernel_conservative defs : kernel_registered defs -> forall ms G t A,
+  kernel_typed defs ms G t A ->
+  kernel_typed no_definitions ms (unfold_ctx kernel_names defs G)
+    (unfold_tm kernel_names defs t) (unfold_ty kernel_names defs A) *
+  verdict_le (judge_term defs ms G t)
+    (judge_term no_definitions ms (unfold_ctx kernel_names defs G) (unfold_tm kernel_names defs t)).
+Proof.
+  apply (registered_conservative kernel_names primitive_rule reserved_name primitive_natural
+    primitive_results_typed primitive_unreserved).
+Qed.

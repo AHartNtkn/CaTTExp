@@ -54,7 +54,7 @@ Definition candidate_type (G : Ctx K) (t : Tm K) : option (Ty K) :=
   | var i => lookup G i
   | coh _ A s => Some (subst_ty A s)
   | cst k => Some (const_ty sig k)
-  | operation _ _ _ A s => Some (subst_ty A s)
+  | former _ _ _ => None
   end.
 
 Lemma candidate_type_of_derivation G t A :

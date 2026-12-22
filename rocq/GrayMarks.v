@@ -10,7 +10,6 @@ Definition is_ps m := match m with ps_mark => true | _ => false end.
 Definition grpd_le (h : nat) (m : mark) : bool :=
   match m with
   | grpd k => Nat.leb k h
-  | trunc offset => Nat.ltb 0 h && Nat.leb (offset - 1) h
   | _ => false
   end.
 
@@ -124,10 +123,7 @@ Fixpoint judge (ms : marks) (G : Ctx K) (t : Tm K) : verdict :=
       let i := obj_rule ms ty in
       {| jinv := i; jps := i && dim_at_least_two ty |}
   | coh D B s => coherence_verdict ms D B (judge_sub ms G s) s
-  | operation _ _ _ A s =>
-      let ty := Some (subst_ty A s) in
-      let i := obj_rule ms ty in
-      {| jinv := i; jps := i && dim_at_least_two ty |}
+  | former _ _ _ => no_marks
   end
 with judge_sub (ms : marks) (G : Ctx K) (s : Sub K) : list verdict :=
   match s with

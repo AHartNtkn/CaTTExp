@@ -1,5 +1,5 @@
 From Stdlib Require Import Arith.PeanoNat Lia.
-From CaTTExp Require Import TypingWith Weakening Subst DerivedWithBase Pure GraySupport GrayMarks SealedHead.
+From CaTTExp Require Import Syntax Pasting DerivedWithBase.
 
 Section Disks.
 Context {K : Type}.
@@ -53,31 +53,3 @@ Definition inverse_result n : Ty K :=
   arr (disk_ty n) (var (S (n + n))) (var (n + n)).
 
 End Disks.
-
-Section InverseInterface.
-Local Notation K := (constants pure).
-
-(* Left and right inverse heads have the same interface. Their names
-   remain distinct; no equation identifies their applications. *)
-Definition inverse_interface n : head_interface pure :=
-  {| arity := @disk K (S n); result := @inverse_result K n;
-     arity_marks := ((S n + S n, inv) :: nil)%list;
-     result_marks := {| jinv := true; jps := false |} |}.
-
-Theorem inverse_interface_wf n :
-  wf_ctx pure gray_side (arity pure (inverse_interface n)) *
-  wf_ty pure gray_side (arity pure (inverse_interface n)) (result pure (inverse_interface n)).
-Proof.
-  pose proof (pasting_wf pure gray_side (fun k : Empty_set => match k with end)
-    (fun k : Empty_set => match k with end) _ (disk_pasting (K:=K) (S n))) as w.
-  split; [exact w|].
-  cbn [inverse_interface arity result inverse_result].
-  apply wf_arr.
-  - apply wf_var; [exact w|].
-    cbn [disk]. apply lookup_extend.
-    rewrite <- (disk_len (K:=K) n). apply last_lookup.
-  - apply wf_var; [exact w|].
-    cbn [disk]. now apply lookup_extend, lookup_extend, disk_top_lookup.
-Qed.
-
-End InverseInterface.

@@ -1,8 +1,80 @@
-From Stdlib Require Import Arith.PeanoNat Lists.List Lia.
-From CaTTExp Require Import Syntax Weakening Subst DerivedWithBase GrayMarks DesArity DesHeads DesComposition.
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
+From CaTTExp Require Import TypingWith Weakening Subst DerivedWithBase GraySupport GrayMarks
+  DesArity DesHeads DesIdentity DesComposition Kernel.Rules Kernel.Marks Kernel.Typing.
 Import ListNotations.
 
-Local Notation K := des_name.
+(* (DES) as formers. The arity is a disk with its top cell marked inv, and there
+   are no other premises. A side condition reads an application through that cell. *)
+Definition des_rule {K} (des : des_name -> K) (p : des_name) : rule K :=
+  {| parameters := 0; premises := []; arity := des_arity p; arity_marks := des_parameters p;
+     result := des_result des p; declared := des_verdict p; is_lift := false;
+     shape := Some (var (des_top p)) |}.
+
+(* The interfaces are well typed in every kernel that has these formers. *)
+Section Interfaces.
+Context (sig : Signature).
+Local Notation K := (constants sig).
+Context (rule_of : K -> Data K -> option (rule K)) (des : des_name -> K).
+Hypothesis has_des : forall p, head rule_of (des p) d_nil = Some (des_rule des p).
+Local Notation des_ctx := (ok_ctx sig rule_of).
+Local Notation des_ty := (ok_ty sig rule_of).
+Local Notation des_tm := (ok_tm sig rule_of).
+Local Notation des_sub ms G s D := (ok_sub sig rule_of ms G s D []).
+Local Notation des_side := (kernel_side rule_of).
+Local Notation apply_des := (apply_des des).
+Local Notation des_result := (des_result des).
+Local Notation des_extend := (ok_extend sig rule_of).
+Local Notation des_arr := (ok_arr sig rule_of).
+Local Notation des_var := (ok_var sig rule_of).
+Local Notation des_coh := (ok_coh sig rule_of).
+Local Notation identity := (@identity K).
+Local Notation composition := (@composition K).
+
+Definition des_nil ms G (w : des_ctx ms G) : des_sub ms G sub_empty empty :=
+  ok_nil sig rule_of ms G [] w eq_refl.
+Definition des_cons ms G s D t A (ds : des_sub ms G s D) (dt : des_tm ms G t (subst_ty A s)) :
+  des_sub ms G (sub_extend s t) (extend D A) := ok_snoc sig rule_of ms G s D t A [] ds dt eq_refl.
+
+(* Requiring a mark only adds its test. *)
+Lemma add_required ms G s D ns : des_sub ms G s D ->
+  satisfies_marks sig rule_of ms G s ns = true -> ok_sub sig rule_of ms G s D ns.
+Proof. intros d marked. inversion d; subst; now constructor. Qed.
+
+Lemma des_apply ms G p s : des_sub ms G s (des_arity p) ->
+  satisfies_marks sig rule_of ms G s (des_parameters p) = true ->
+  des_tm ms G (apply_des p s) (subst_ty (des_result p) s).
+Proof.
+  intros args marked.
+  exact (ok_former sig rule_of ms G (des p) d_nil (des_rule des p) s (has_des p)
+    (add_required ms G s _ _ args marked) (no_premise sig rule_of _ _ _)).
+Qed.
+
+(* Disks and composition contexts contain only variables, so their shape is themselves. *)
+Lemma shape_disk_ty n : shape_ty rule_of (disk_ty n) = Some (disk_ty n).
+Proof. induction n; [reflexivity|]. cbn [disk_ty shape_ty shape_tm]. now rewrite IHn. Qed.
+
+Lemma shape_disk n : shape_ctx rule_of (disk n) = Some (disk n).
+Proof. induction n; [reflexivity|]. cbn [disk shape_ctx]. now rewrite IHn, !shape_disk_ty. Qed.
+
+Lemma shape_composition_context n :
+  shape_ctx rule_of (composition_context n) = Some (composition_context n).
+Proof.
+  unfold composition_context. cbn [shape_ctx shape_ty shape_tm].
+  now rewrite shape_disk, shape_disk_ty.
+Qed.
+
+Theorem des_side_identity n : des_side (disk n) (disk_ty n) (var (n+n)) (var (n+n)) = true.
+Proof.
+  unfold kernel_side, coherence_case, operation_case, shape_side.
+  rewrite shape_disk, shape_disk_ty. apply disk_identity_side.
+Qed.
+
+Theorem des_side_composition n :
+  des_side (composition_context n) (disk_ty n) (var (n+n)) (var (3+(n+n))) = true.
+Proof.
+  unfold kernel_side, coherence_case, operation_case, shape_side.
+  rewrite shape_composition_context, shape_disk_ty. apply composition_gray_side.
+Qed.
 
 Inductive variables_ty (G : Ctx K) : Ty K -> Type :=
 | variable_star : variables_ty G star
@@ -89,14 +161,14 @@ Proof.
 Qed.
 
 Lemma des_disk_top_mark n :
-  mark_premise [(2+(n+n), inv)] (disk (S n)) (Build_des_name left_inverse n)
-    (id_sub K (disk (S n))) = true.
+  satisfies_marks sig rule_of [(2+(n+n), inv)] (disk (S n)) (id_sub K (disk (S n)))
+    [(2+(n+n), inv)] = true.
 Proof.
-  unfold mark_premise, id_sub, des_top. cbn [des_dimension].
-  rewrite lookup_id_sub. cbn [judge_des judge].
-  assert (direct : has_mark is_inv [(2+(n+n), inv)] (2+(n+n)) = true).
-  { unfold has_mark. cbn [existsb]. now rewrite Nat.eqb_refl. }
-  rewrite direct. reflexivity.
+  unfold satisfies_marks, id_sub. cbn [forallb].
+  rewrite id_sub_len, lookup_id_sub, disk_len, andb_true_r. apply andb_true_iff. split.
+  - apply Nat.ltb_lt. lia.
+  - cbn [satisfies_mark kernel_judge judge jinv]. apply orb_true_iff. left.
+    apply has_mark_at. exists inv. now split; [left|].
 Qed.
 
 Theorem des_inverse_typed n :
@@ -235,7 +307,7 @@ Proof.
 Qed.
 
 Lemma composition_target_lookup n :
-  lookup (composition_context n) (3+(n+n)) = Some (disk_ty n).
+  lookup (composition_context (K:=K) n) (3+(n+n)) = Some (disk_ty n).
 Proof.
   unfold composition_context. apply lookup_extend.
   replace (3+(n+n)) with (len (disk (K:=K) (S n))) by (rewrite disk_len; lia).
@@ -243,7 +315,7 @@ Proof.
 Qed.
 
 Lemma composition_source_lookup n :
-  lookup (composition_context n) (n+n) = Some (disk_ty n).
+  lookup (composition_context (K:=K) n) (n+n) = Some (disk_ty n).
 Proof. unfold composition_context. cbn [disk]. repeat apply lookup_extend. apply disk_top_lookup. Qed.
 
 Lemma des_composition_typed n ms G bd p q a v b :
@@ -325,3 +397,5 @@ Proof.
     + exact (des_identity_typed n ms D base_args _ (des_disk_context [] n)
         (des_side_identity n) same len_base (base_disk_cell ms D _ n base_typed type_f)).
 Qed.
+
+End Interfaces.

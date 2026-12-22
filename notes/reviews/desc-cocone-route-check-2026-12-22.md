@@ -49,6 +49,22 @@ This does not refute (G). It refutes the argument that every invertible loop is 
 
 **A repair to try.** Follow the word conversion factor by factor. A conversion keeps the ordered list of factors that are not ≈ 1 and changes their arguments only by ≈. Each factor of a cone value has a canonical comparison with its strict image over its own pasting scheme. If these comparisons are carried along by each step, the loop is reduced to a loop of conversions of γ(w), null by follow-up §3.1. This is Lemma F of `hss-quotient-cylinders-2026-12-22.md` §4, for cones in place of cylinders. It is not written for cones.
 
+### 4.1 What replaces G1 at an arbitrary γ [plan, partly argued]
+
+Let W be Cone(Γ; c) with γ : Γ → Δ put in. Fix the ends x and y. Consider pairs (t, z) of a cell t of Δ from γ(x) to γ(y) and a cone cell z over t. So the type of z may move with t. A cell w of Γ gives the pair (γ(w), P(w)).
+
+> **(G1_γ) [expected].** The invertible loops at (γ(w), P(w)), with t allowed to move, are equivalent to the invertible loops at w in Γ.
+
+- *Reason.* The cones with apex c over γ are the free extension along γ of the cones over Γ. So a cone cell over t that is equivalent to a value P(w) amounts to a cell w of Γ and an invertible b : γ(w) → t, and pairs (t, b) form a contractible space.
+- *At γ = 1* this is G1: a loop at P(w) with fixed type is null.
+- *Agreement with the example of §4.* With t fixed, the loops are the fibre of (loops at w in Γ) → (loops at γ(w) in Δ). For the 3-globe the first is trivial, so the fibre is the double loop space at a ∗ a, as found there.
+
+**What (G) then needs.** By (G1_γ), the loop λ = p_κ ; q⁻¹ corresponds to a loop at w in Γ, made of κ and of a cell q̃ : w′ → w, the lift of q.
+
+> **(Track).** If q is a word conversion between P(w′) and P(w) over W, its lift q̃ to Γ is a decorated comparison: it is joined to a word conversion of Γ, compatibly with their images in Δ.
+
+If so, the loop in Γ is a loop of word conversions. It is null by follow-up §3.1, by a decorated null-homotopy, and γ carries it to the one used for the types. So λ is null, for Cone, Tr_n and Cocone alike, if (G1_γ) holds for each. (Track) is what the unifier argument tries to show scheme by scheme. Stated this way it needs no scheme and no cutting of chains. It is not proved. A proof would read the word of Γ off a cone value and its boundary, in a way that ≈ respects.
+
 ## 5. The two routes
 
 | | Cocone route (PR 2318) | Cylinder route (PR 2326) |
@@ -65,7 +81,7 @@ They fail at different places. The cocone route needs a version of G1 at γ. The
 
 | Item | Owner |
 |---|---|
-| (G) for Cone, Tr_n and Cocone at an arbitrary γ: Lemma F for cones, or another argument for the loop p_κ ; q⁻¹ | "Settle what the surface may identify" (S66(c)); this thread will try Lemma F for cones |
+| (G) for Cone, Tr_n and Cocone at an arbitrary γ: (G1_γ) and (Track) of §4.1, or another argument for the loop p_κ ; q⁻¹ | this thread, with "Settle what the surface may identify" (S66(c)) |
 | Row 7 of §11: the settled part is generic γ; drop (T-choice); (TR-coh) is (tr-lift) | same |
 | Step 3's wording (§2) | "Review the conservativity reduction proof" |
 | A reading of §4 and of Lemma F | the coordinator to assign |

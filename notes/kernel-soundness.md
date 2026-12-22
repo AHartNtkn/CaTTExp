@@ -2584,7 +2584,7 @@ This replaces §1's table and §17's hypotheses as the statement of record. The 
 | Ordinary mathematics (ch. 9): positive contexts, BREP, INIT, DESC at both variances, (LOC-fib), (FIB-tr), truncation lemmas | S-rows 8, 11–13, 19–23; rows 17–19, 21–31, 35–39, 44–47, 52; P4–P7, P9 |
 
 **Assumptions** (each is a ledger item with an owner; none is a known unsoundness):
-- **A1, the cell match** (G6): DESC_{k+1}, (DESC-cc) and (LIFT-inv) at DESC assume that the kernel's componentwise k-cells of Fib(S) and Desc^μ are the higher cells of the cited mapping objects. Owner: "Finish the universe-free ordinary-math rules" line (S59); this thread for writing it into the kernel's cells if S59's answered round 2 gives it.
+- **A1, the cell match** (G6): DESC_{k+1}, (DESC-cc) and (LIFT-inv) at DESC use that the kernel's componentwise k-cells of Fib(S) and Desc^μ are the higher cells of the cited mapping objects. *Now argued* in `desc-cell-match.md` (PR 2389; §40.1 (G-e)), unread. It rests on the vertical cotensor lemma of the lax-straightening answer (round 1, Response 2), whose induction above degree one is followed but not checked. At a partial μ the kernel's cells of Fib(S) are cc cells by definition, so Part 1 there needs no match.
 - **A2, (E_FULL) in C and in 𝒱^J** (G4): `kernel-coverage.md` §5 proves it, unread.
 - **A3, Theorem 9.5′ items 3′ and 6′** (G8): (S-∀) at computed evidence and certificates in the natural reading. Unread.
 - **A4, the k-core inputs** (G10): `k-core-inputs.md` and the K1–K3 repairs of `k-core-theorem.md`, on which T_k, (O-colim) over an object, and (O-init-g) rest.

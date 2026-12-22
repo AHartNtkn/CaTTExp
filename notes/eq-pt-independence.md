@@ -1,6 +1,6 @@
 # Is (EQ-pt) independent of the other rules? Where a countermodel cannot be, and where the rule is admissible
 
-*2026-12-22, ledger S90. "Prove the whole kernel sound", at the coordinator's request. In-house, by hand, argument level, unchecked. It complements `eq-pt-derivability.md` (Theorem 1: (EQ-pt) adds exactly (CF-1) for v) and the r6 density line (`conjectures/outbox/invertibility-cores-exactness-r6*.md`, where (D)_W is defined).*
+*2026-12-22, ledger S90. "Prove the whole kernel sound", at the coordinator's request. In-house, by hand, argument level. **Checked** in `reviews/eq-pt-independence-check-2026-12-22.md` (PR 2387): correct with fixes N1–N3, applied here. That check's new Theorems 1–3 are second-read in §6. It complements `eq-pt-derivability.md` (Theorem 1: (EQ-pt) adds exactly (CF-1) for v) and the r6 density line (`conjectures/outbox/invertibility-cores-exactness-r6*.md`, where (D)_W is defined).*
 
 > **Checked 2026-12-22** (`reviews/eq-pt-independence-check-2026-12-22.md`): correct with fixes N1–N3, not yet applied here. §1 is about closed terms. In §4 only one direction holds in general: a failure of (EQ-pt) is a failure of (D). The list of remaining cases in §2 shrinks, and it has one common reason.
 
@@ -9,10 +9,10 @@ Write K⁻ for the target kernel K_A without (EQ-pt). (EQ-pt) reads: v : J → W
 ## 0. Outcome
 
 **Not settled; the question is r6's density question, and two of the natural routes to a countermodel are closed.**
-1. *The marked gluing cannot be the countermodel* (§1). Gluing over K⁻ satisfies (EQ-pt) exactly when (EQ-pt) is admissible in K⁻. So it gives no independent information in either direction.
-2. *(EQ-pt) is admissible in K⁻ at every presented W* (§2): when W is syntactically a colimit (colim^μ_Γ[γ]) whose vertices are ⊤, ⟦Dⁿ⟧ or `grpd_1` objects tensored with globes, a derivation produces v's inverse. So a failure in the term model needs W a variable, a limit, a cotensor, FULL, or INIT with sources that are not cells.
+1. *The marked gluing cannot be the countermodel* (§1). Gluing over K⁻ satisfies (EQ-pt) at closed maps exactly when (EQ-pt) is admissible in K⁻ *in the empty context* (N1). For v over a context with object variables, which is the deciding case (§6), the gluing says nothing directly. So it gives no evidence in either direction.
+2. *(EQ-pt) is admissible in K⁻ at every presented W* (§2), and much further (§6, from the check): products, tensors, all colimits of covered objects, every suspension ΣA, and INIT whose point constructors have sources built by ⊔, × and ⊗. What is left (N3): W a variable (equivalent to the whole rule), lax limits, cotensors and homs (closure under them is equivalent to the whole rule), INIT with point constructors whose sources are cotensors or homs of the sort, and FULL sub-objects (open).
 3. *Every model in which groupoid-parametrised globes are dense satisfies (EQ-pt)* (§3). This covers Cat_ω, its diagram categories Cat_ω^J, Cat_ω-valued presheaves and sheaves on any ∞-site, and the gluing. (G-abs) forces the point context to be read internally, so "too few global points" (a sheaf model read at global sections) is not a model of K⁻.
-4. *What remains* (§4): a model of K⁻ with an object that is not a colimit of groupoid-parametrised globes, i.e. a failure of (D) in a structure carrying all of K⁻. That is the main question of `invertibility-cores-exactness-r6.md`, already in the outbox. Per standard 11 no new prompt is written. A short addendum to it is in §4, for when it is next sent.
+4. *What remains* (§4, corrected by N2): a countermodel to (EQ-pt) is a countermodel to (D), but not conversely. (D) for every W gives (EQ-pt); the converse is known only level by level, (EF)^k ⟺ (D)^k, and at a single W the two differ (a failure of (D) at A gives one at ΣA, where (EQ-pt) is derivable). So "W is not a colimit of its globes" is necessary for a failure at W, not sufficient. The sharpest form of the question is the check's §5 (one term, Im(W) → W), which replaces this note's addendum for r6.
 
 ## 1. The gluing over K⁻ does not separate
 
@@ -36,9 +36,9 @@ So **(EQ-pt) holds in Gl⁻ iff (EQ-pt) is admissible in K⁻**. The gluing can 
 5. *The inverse.* The lifted cocone gives u : W → J by the colimit's universal property, with v u ≅ 1_W by colim-uni (both are maps out of W whose cocones agree up to `inv` cells).
 6. *The other composite.* v (u v) ≅ v. By (i) with parameter J, the cell v u v ⇒ v lifts to u v ⇒ 1_J. v reflects invertible cells (`eq-pt-derivability.md` §1, Lemma, last item; its proof uses only (i) and monicity, `collage-rule.md` §4 Proposition 2), so the lift is `inv`. ∎
 
-*Extensions.* The same steps work for nested colimits and for pushouts of these, and for INIT signatures whose operation sources are cells and groupoids (all generators are lifted as in steps 1–4, and rec replaces step 5). They fail for sources such as J × J or a cotensor of a sort, because a map out of J × J into W lifts only along a known generic lift, which is (EQ-pt) again.
+*Extensions.* The same steps work for nested colimits and for pushouts of these, and for INIT signatures whose operation sources are cells and groupoids (all generators are lifted as in steps 1–4, and rec replaces step 5). *(Corrected, N3.)* Sources built by ⊔, × and ⊗ of the sort do not fail: the check's Theorem 2 items 5 and 7 lift them. What remains is sources that are cotensors or homs of the sort, which is the hom case of the check's Theorem 3.
 
-*What it says.* In the term model, a failure of (EQ-pt) needs W outside the presented objects: a variable X : ⋆, a limit, a cotensor, a FULL sub-object, or INIT with non-cellular sources. For W := a variable, no derivation can exist from the presentation, because W has none. So the question is entirely about objects not given as colimits of cells, matching §4.
+*What it says.* In the term model, a failure of (EQ-pt) needs W a variable, a lax limit, a cotensor or hom, a FULL sub-object, or INIT with cotensor or hom sources (N3; the check's table in §4). For W := a variable, no derivation can exist from the presentation, because W has none. So the question is entirely about objects not given as colimits of cells, matching §4.
 
 ## 3. Models with dense groupoid-parametrised globes satisfy (EQ-pt)
 
@@ -58,7 +58,7 @@ So the obvious semantic variations all satisfy (EQ-pt). The two variations found
 
 ## 4. What a countermodel must be
 
-A countermodel is a model 𝓜 of K⁻ with an object W that is not a colimit of its groupoid-parametrised globes, such that a fully faithful mono v : J → W receiving all of them exists and is not an equivalence. By the r6 density note, (D)_W fails exactly then. So (EQ-pt)'s independence from K⁻ **is** the question whether K⁻'s rules force (D), which is the main question of `conjectures/outbox/invertibility-cores-exactness-r6.md`.
+*(Corrected, N2.)* A countermodel is a model 𝓜 of K⁻ with a fully faithful mono v : J → W receiving every groupoid point, which is not an equivalence. Then (D)_W fails. The converse does not hold at a single W: (D) can fail at ΣA while (EQ-pt) holds there. So a countermodel to (EQ-pt) is one to (D), and the question is at least as hard as (D) for models of K⁻, the main question of `conjectures/outbox/invertibility-cores-exactness-r6.md`, but not known to be the same.
 
 *What K⁻ adds to r6's eight items.* The kernel has more than r6's axioms: INIT, BREP, (G-abs), FULL with generic-point tests, the `grpd_k` datum with (GRPD-intro) in (GLB) form, and DESC at every level. Of these, the (GLB) form of (GRPD-intro) is a density statement for the property "cells at level ≥ k invertible": invertibility at the globes U ⊗ 𝔻_n implies it everywhere. This is (D) for one specific class of monos, the inclusions of k-cores, and it is why the k-cores T_k come out of (EQ-pt) and the closure theorem. A countermodel must therefore satisfy (GLB)-detection for cell invertibility while failing (D) for general monos. That is a precise shape:
 
@@ -77,3 +77,26 @@ This is the addendum for the next sending of r6 (as a remark under its main ques
 | §3, density models satisfy (EQ-pt); (G-abs) forces internal points | argued |
 | §4, independence ⟺ (D) in models of K⁻; precise countermodel shape | argued; the question is r6's, in the outbox |
 | Independent check | owed |
+
+## 6. Second reading of the check's Theorems 1–3 (PR 2387, §§2–4) [this thread, 2026-12-22, argument level]
+
+The check proves three new results. I read each step against the spec on main.
+
+**Theorem 1 ((EQ-pt) ⟺ (E): W : ⋆ ⊢ p_W : Im(W) → W `inv`). Agree.**
+- *Legality of Im(W).* Its sources are Core(W), Q(X) = (X × X) ×_{W×W} [I, W] and [I, X]: finite limits and lax cotensors by a fixed object, all allowed `acc` sources (spec §9.3, F acc). Its targets X and [I, X] are `lim` targets (finite lax limits). The base parts are identities. So it is a legal signature over W.
+- *(⇐).* p_W satisfies (i) because a inverts r, with both cells `inv`. It satisfies (ii) because a generic point factors through Core(W) by (CORE-uni), then j.
+- *(⇒).* (G-abs) at G := Core(W) applies to the pair (j, e), since an `inv` cell is a point of the marked cotensor, so the pair is a section over G. With (i)'s inverse, J is an algebra over W, and INIT gives Im(W) → J over W. So p_W `inv` gives v a section u. Then v u v ≅ v lifts by (i) at parameter J, and (i) being an equivalence makes the lifts unique, so u v ≅ 1.
+- Stability under substitution gives every instance from the variable case. "p_W `inv`" is a mark, so 𝒫 can be used in FULL.
+
+**Theorem 2 (closure of 𝒫). Agree with each item.** Two remarks:
+- Item 3 at n ≥ 2 uses K ⊗ ⟦Dⁿ⟧ ≅ (K ⊗ ⟦Dⁿ⁻¹⟧) ⊗ I with the two ends collapsed onto K. This holds because ⊗ preserves colimits in each variable and Dⁿ = ΣDⁿ⁻¹ is that collapse of Dⁿ⁻¹ ⊗ I. Item 4 is the case n = 1, K := A, because ΣA is the collapse of A ⊗ I at both ends (the lax Gray cylinder with collapsed ends is the suspension).
+- Item 5 at A × B needs that v ∘ (the lift) ≅ 1 on A × B, from v ∘ ℓ ∘ κ ≅ κ. This is the uniqueness half of (×-out): maps out of A × B are determined up to `inv` cells by their composite with κ.
+- Item 7: N′ := Full(ℕ; n. X_n ∈ 𝒫) is FULL at an `inv` mark at a point variable, which is legal. ℕ-recursion into the ℕ-algebra N′ gives the section. The total object over ℕ is item 3 over the object ℕ, with the vertices lifted pointwise by item 1's (G-abs) step. The sequential-colimit presentation needs sources that preserve sequential colimits, as the check says.
+
+**Theorem 3 ((EQ-pt) ⟺ 𝒫 closed under homs). Agree.** The step to check is Hom_{ΣA}(s, t) ≃ A in K⁻.
+- DESC₀ glues E → ΣA with fibre ⊤ over s and A over t, with transport along the attached A ⊗ I given by the diagonal.
+- A → Hom_{ΣA}(s, t) is the curried generating family A ⊗ I → ΣA. Hom(s, t) → A is transport of the point over s. The composite on A is 1 by transporting the glued cell.
+- For the other composite, the free fibration s ↓ ΣA → ΣA (DJ-cocart_L, now a certificate instance) has the universal property of maps of fibrations out of it, determined by the image of the generating point (DJ-uni_L). The composite s ↓ ΣA → E → s ↓ ΣA preserves the generating point, so it is the identity up to `inv` cells, and its fibre over t is Hom(s, t) → A → Hom(s, t).
+- None of these steps uses (EQ-pt), (INV-pt) or density. 𝒫 is closed under equivalence (transport of the mark by (S-conj)), so A ∈ 𝒫 for a variable A, which is (E).
+
+**What this means for the line.** The whole question is one sequent, (E), equivalently closure of 𝒫 under homs. Theorem 3 also says that no partial derivation for limits or cotensors can be easier than the full rule, so the next in-house step is a model, not more closure lemmas. The FULL case is with "Check the strict inner interchange proof".

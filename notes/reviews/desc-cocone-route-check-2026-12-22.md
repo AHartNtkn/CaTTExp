@@ -111,7 +111,7 @@ The two values are ≈ after γ. But q matches I(p_{f₂}, 1) with I(p_{f₁}, f
 
 > **Proposition S′.** Suppose some invertible s over Cone(Γ; c), parallel to p_κ, has s[γ] joined to u_w ; d ; u_{w′}⁻¹ with d decorated. Then λ is null.
 
-*Proof.* As for S, p_κ[γ] is joined to s[γ]. By Lemma F's argument (each removal is taken at its own scheme and carried along conversions), q is joined to u_w ; d′ ; u_{w′}⁻¹ with d′ decorated. d and d′ have the same ends, so follow-up §3.1 joins them. ∎
+*Proof.* As for S, p_κ[γ] is joined to s[γ]. By Lemma F's argument (each removal is taken at its own scheme and carried along conversions by (CYL-ind), `lemma-f-scalars-check-2026-12-22.md` F1), q is joined to u_w ; d′ ; u_{w′}⁻¹ with d′ decorated. d and d′ have the same ends, so follow-up §3.1 joins them. ∎
 
 > **(Red).** If w ≈ w′ in Γ and P(w)[γ] ≈ P(w′)[γ], such an s exists.
 
@@ -119,15 +119,78 @@ The two values are ≈ after γ. But q matches I(p_{f₂}, 1) with I(p_{f₁}, f
 1. *Legs.* They are variables of W, so they never disappear. Their order is the reverse of the order of the 2-cells in w, the same for w and w′.
 2. *Interchangers.* Each I(p_f, X) stands directly after the block of legs of X. So equal reduced lists force the same division of the 2-cells that survive γ into blocks, for each f. No two factors that survive are exchanged.
 3. *The path.* So s is made of three kinds of moves: moving a whisker k in or out of an interchanger, splitting I(p_f, X ∗ Y) where γ(X) or γ(Y) is a unit, and moving an interchanger at a unit past another factor. Each is a coherence over its own scheme, which contains p_f and the cells moved, but **not the legs over the collapsed cells**. Putting units into that scheme leaves a pasting context, where HSS joins the move to the comparison made of u's.
+   *Moving past a leg p_a with γ(a) a unit* (raised by "Review the conservativity reduction proof"). Splitting I(p_f, X ∗ Y) does need such moves. In W the leg p_a is then an endo-cell, so the scheme must not name it as a leg. Take instead a disk variable y, with variable boundary, for the factor that is passed. The scheme consists of p_f, the argument θ and y, and units are put only into θ. This stays pasting, and the move is joined to the comparison made of u there. The substitution y ↦ p_a and the collapse of a come afterwards. The same holds if the emptied cell k and the interchanger's own f are the same variable of a looped index: the scheme has one variable per occurrence, k is put to a unit there, and f ↦ γ(f) is substituted afterwards. [argued; to be read with the rest of step 3]
 
 Step 2 is **tested**, not proved: `tools/cone_value_factor_lists.py` runs over words on the line f₁ ; f₂ ; (α ∗ β) ; k₁ ; k₂, five ways of repeating variables, and every choice of units. At nesting depth 6 with at most one interchanger of an identity there are 2,478 values, and diagrams create 234,359 coincidences. Equal reduced lists always come from the same occurrences. Without the reduction this fails in 3,476 classes, of which the example is one. Step 3 is argued, and is the part to read most carefully.
 
-**Open:** (Red) in index dimension ≥ 3; the transfer to Tr_n and Cocone; other choices of Π. On the last point, (C) of spec §9.2 does not fix the order of two legs at a positive cut. That is harmless while words have only binary composites, because (A), (U) and (D₀) keep the cut at which two occurrences meet. If a second head for the same composite were added to the words, with a Π that orders the legs differently, λ could be a braid at a scalar.
+**Open** (for index dimension ≥ 3, step 2 is now argued in §4.4): (Red) in index dimension ≥ 3; the transfer to Tr_n and Cocone; other choices of Π. On the last point, (C) of spec §9.2 does not fix the order of two legs at a positive cut. That is harmless while words have only binary composites, because (A), (U) and (D₀) keep the cut at which two occurrences meet. If a second head for the same composite were added to the words, with a Π that orders the legs differently, λ could be a braid at a scalar.
 
 **Relation to `g-loops-structure-2026-12-22.md`** (PR 2373, unchecked, written at the same time).
 - Its Lemma W is used here in the same way.
 - Its gap (Shape(R)[π] is not Shape(R/π)) is right. Step 3 above avoids it, because each move is taken over its own scheme, where the free legs p_k do not occur. For its smallest instance, f ◃ (α ▹ k) → (f ◃ α) ▹ k at k ↦ 1, the scheme is (p_f, α, k), and it becomes (p_f, α).
 - Its Lemma E is too strong. If Γ has a : 1_x → 1_x and γ(a) is a unit, p_a is an endo-cell of 1_{p_x}, a scalar made of a leg. So legs can braid in W. What excludes it for (G)-loops is the order of the legs, step 1.
+
+### 4.4 The matching step in every index dimension [argued, unread]
+
+**What a value looks like.** Let n be the dimension of the index word w. I assume the following about the usual choices of Π, and have not derived it from the recursion.
+
+> **(N)** Up to ≈, the list of P(w) is built node by node. A top cell a gives its leg p_a. A vertical composite gives the two lists in the reverse order. A whiskering of X by a lower cell b gives the list of X, whiskered, followed by **at most one** extra factor, which is an exchange of a leg of b with X.
+
+- For b a 1-cell f on the left, the extra factor is I(p_f, X). For k on the right there is none.
+- From n = 3 on there is a new kind. In A ∗₁ β, with A a 3-cell and β a 2-cell, A has to be moved past p_β. This is an exchange E(A, p_β) inside a hom. It is an invertible coherence with identity 𝔉-image, but it is not ≈ 1. So it stays in the list, and it is only joined to 1 when A is a unit.
+- When both factors move, A ∗ⱼ B with j ≥ 1, I take the usual choice, which first whiskers A and then B.
+
+Call b the *partner* of the extra factor, and the interval of top cells in X its *block*. In the reduced list, factors whose block has only units are dropped.
+
+> **Lemma B (blocks).** Assume (N). The reduced list of P(w)[γ], without occurrence names, together with the word w up to ≈, determines the partner and the surviving block of each extra factor.
+
+*Proof.*
+1. The legs p_a are never dropped, and their order is that of w. So the position of every factor relative to the legs is known.
+2. Let a be the last surviving cell before a given position. Every extra factor standing between p_a and the next surviving leg has a block that contains a and has a as its last surviving cell. This holds because its block is not empty and the factor stands directly after it.
+3. The partners of a at one cut and on one side are linearly ordered from the inside out, and this order depends only on w up to ≈, since (A), (U), (D₀) keep it. If b is inside b′, the node of b containing a lies inside the node of b′ containing a. So the block of b at a is contained in the block of b′ at a. If the block of b′ ends at a, so does that of b.
+4. So the extra factors of one cut and side after a belong to the first m partners of a, in order, where m is their number. Factors of different cuts or sides have different heads. This fixes the partner of each, even when several partners are the same variable.
+5. A cell lies in exactly one block of each of its partners. So the blocks of one partner divide the cells it whiskers into intervals, and their ends determine them. ∎
+
+If a node whiskers by a composite, its factor has several consecutive partners, and the count in step 4 is a count of their legs.
+
+**Consequence.** If the values of w ≈ w′ agree under γ, then factors matched by q have the same partner and the same surviving block. No two surviving factors are exchanged. This is step 2 of §4.3 for every n, given (N), and in dimension 2 it agrees with the script.
+
+**With the left-first convention (LF)** of spec §5.4.2 (PR 2392), assumed here. Its feasibility for every output of RC is being proved by "Settle what the surface may identify".
+- *It closes* the open point on the choice of Π in §4.3. Two heads for one composite list their legs in one order, so p_κ does not exchange two legs and no braid arises.
+- *It gives part of (N)*: the order of the factors that lie side by side. It should also make the whiskers of matched factors agree, which is the third item below.
+- *It does not give* the rest of (N), that a whiskering adds at most one extra factor, standing directly after its block. For this one has to say what the left-first order is on the words p_s ⊗ ρ of Cone(Q; c), since (LF) is stated on the pasting tree of Q.
+- *It does not bear on* step 3 of §4.3. The moves of s are not chosen cells. The move past a collapsed leg is handled there by a disk variable, with or without (LF).
+
+**What is left for (Red) in dimension ≥ 3:**
+- (N), from the recursion for P;
+- step 3 of §4.3 for the moves with E(A, p_β): the scheme of each move must become pasting when its units are put in;
+- the lower-dimensional whiskers of the factors, which also change from w to w′. I expect an induction on n, since they are faces of values of smaller dimension.
+
+### 4.5 A weaker form of (N) is enough, and it follows from the recursion [argued, unread]
+
+> **(N′)** For each word head h with one moving argument X and a whisker b, the list of Π(h) has the leg p_X once, as a factor whiskered by a word. Before it and after it stand finitely many other factors, which depend only on h.
+
+*Lemma B needs only (N′).*
+- P(h[b, X]) is Π(h) with P(X) put in for p_X. So the list is: the prefix of h, the list of P(X), whiskered by (D₀), and the suffix of h.
+- *Whiskers at cuts j ≥ 1.* (D₀) distributes only whiskers by 1-cells (`g-loops-lemma-o-2026-12-22.md` §5). So for j ≥ 1 the list of P(X) stays inside a node b ∗ⱼ –, and P(w) is a tree and not a list. This makes the matching easier. No rule splits or merges such nodes, so w and w′ have the same ones, and the prefix and suffix of a node are matched with those of the same node. Only 1-cell whiskers need the count of Lemma B, applied inside each node. In §4.4, "list" should be read in this way.
+- *When b becomes a unit* the node itself disappears and its content joins the list around it. Its prefix and suffix stay, since they contain a leg of b. Their place is then found by the order of the legs of the X's, as in step 2 of Lemma B. If several nested nodes disappear, they are matched from the inside out, as in steps 3 and 4.
+- After a surviving cell a, steps 2–4 of Lemma B apply to the suffixes. Before a they apply to the prefixes, read outwards in the same way. Prefix and suffix factors are told apart by their place in Π(h), if no factor of Π(h) is ≈ to another at any arguments. For the usual choices this is clear, since they have different heads.
+
+*Why (N′) holds.*
+1. By `looped-index-gluing-k-mark` §1, the top words of Π(h) are C of the top chain of h. For a left whisker by a 1-cell f this gives p_X and p_f ⊗ X. For a right whisker, and for a whisker at a cut j ≥ 1, it gives p_X alone. The coefficients are 1.
+2. By step 2 of Proposition 1 there, HSS gives a representative made of one whiskered layer for each top word, with coherences where faces have to be matched. It is parallel to any other choice of Π(h) and joined to it. So the choice of Π(h) as such a word is always possible.
+3. For a composite along an (n − 1)-cell, the faces of the two arguments are variables, and the two legs are pasted up to rebracketing only. So no coherence other than ones ≈ 1 is needed.
+4. For A ∗ⱼ B with both moving and j ≥ 1, take Π to be the composite of the two whiskered cells.
+
+So (N′) is a **convention that can always be met**. Like (LF), it is a rule for the algorithm and not a condition on the user. It should be compatible with (LF), but that has not been checked.
+
+**One condition remains for step 3 of §4.3.**
+
+> **(Unit).** When X is put to a unit, each prefix and suffix factor of Π(h) other than p_X has ends that are ≈.
+
+Then it can be removed by itself. The scheme after the collapse is Cone(Q′; c), with Q′ the wedge Q without the top cell of X. It contains no leg over X, because p_X is not an argument of these factors. So HSS applies, and the removal u is unique. For I(p_f, X) and for E(X, p_β) at cut 1, (Unit) is clear: the exchanges are past an identity. At cuts j ≥ 2 the exchanges are nested, and it has not been checked.
+
+**So what is left of (Red) in dimension ≥ 3 is:** (Unit) at cuts j ≥ 2, and the induction on faces. (N) is replaced by (N′).
 
 ## 5. The two routes
 
@@ -145,7 +208,7 @@ They fail at different places. The cocone route needs a version of G1 at γ. The
 
 | Item | Owner |
 |---|---|
-| (G) for Cone, Tr_n and Cocone at an arbitrary γ: (Red) of §4.3, in index dimension ≥ 3 and with a reading of dimension 2; it replaces (G1_γ) and (Track) of §4.1 | this thread, with "Settle what the surface may identify" (S66(c)) |
+| (G) for Cone, Tr_n and Cocone at an arbitrary γ: (Red) of §4.3. In index dimension ≥ 3: (Unit) at cuts j ≥ 2 and the induction on faces (§4.5). In dimension 2: a reading; it replaces (G1_γ) and (Track) of §4.1 | this thread, with "Settle what the surface may identify" (S66(c)) |
 | Row 7 of §11: the settled part is generic γ; drop (T-choice); (TR-coh) is (tr-lift) | same |
 | Step 3's wording (§2) | "Review the conservativity reduction proof" |
 | A reading of §4 and of Lemma F | the coordinator to assign |

@@ -304,7 +304,7 @@ On a k-cell u of Fib(S), R_μ u has components ι_x*u and tr_{ι_v}(u). Naturali
                  and an invertible cell  R_μ(glue^μ_Γ(e), gp^μ_Γ(e)) ≅ e
 (DESC_{k+1}) u, u′ parallel k-cells of Fib(S),   θ : R_μ u → R_μ u′
              (the components of u, u′ on ℓ^♮ and the CF-hom data are the mates of their total-space components;
-              equivalently u, u′ are k-cells over S between the total-space maps;
+              at a full μ, equivalently u, u′ are k-cells over S between the total-space maps;
               if μ leaves some positive-dimensional variable unmarked: u, u′ are k-cells of Fib(S), so they carry `cc` for k ≥ 1,
               and θ is cocartesian, i.e. its components are cocartesian functors and its comparison cells
               along the unmarked variables are inv; θ `inv`, by mark or evidence, meets this)

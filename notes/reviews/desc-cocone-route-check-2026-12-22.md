@@ -172,6 +172,8 @@ If a node whiskers by a composite, its factor has several consecutive partners, 
 
 *Lemma B needs only (N′).*
 - P(h[b, X]) is Π(h) with P(X) put in for p_X. So the list is: the prefix of h, the list of P(X), whiskered by (D₀), and the suffix of h.
+- *Whiskers at cuts j ≥ 1.* (D₀) distributes only whiskers by 1-cells (`g-loops-lemma-o-2026-12-22.md` §5). So for j ≥ 1 the list of P(X) stays inside a node b ∗ⱼ –, and P(w) is a tree and not a list. This makes the matching easier. No rule splits or merges such nodes, so w and w′ have the same ones, and the prefix and suffix of a node are matched with those of the same node. Only 1-cell whiskers need the count of Lemma B, applied inside each node. In §4.4, "list" should be read in this way.
+- *When b becomes a unit* the node itself disappears and its content joins the list around it. Its prefix and suffix stay, since they contain a leg of b. Their place is then found by the order of the legs of the X's, as in step 2 of Lemma B. If several nested nodes disappear, they are matched from the inside out, as in steps 3 and 4.
 - After a surviving cell a, steps 2–4 of Lemma B apply to the suffixes. Before a they apply to the prefixes, read outwards in the same way. Prefix and suffix factors are told apart by their place in Π(h), if no factor of Π(h) is ≈ to another at any arguments. For the usual choices this is clear, since they have different heads.
 
 *Why (N′) holds.*

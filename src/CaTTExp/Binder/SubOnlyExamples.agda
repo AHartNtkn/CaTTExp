@@ -44,7 +44,8 @@
 --     component form does not apply), ⟨β⟩ is (SUB-cons): typed iff β is
 --     inv; εC typed there, ηC rejected. At
 --     k = 2: Sub(L; [], [inv]; ∅) typed iff β inv, Loc(L) for any β, εC
---     there typed and inv.
+--     there typed and inv; Sub(L; [], [inv]; inv) (k ≤ n, inv tail) is
+--     (SUB-cons): typed iff β inv, then marked inv, εC typed.
 --   * components at 1-cells (k = 1, level 2), into Sub(L; [], [inv]; ∅):
 --     ⟨β⟩ from G (grpd_1) for any β, from W (unmarked) only for β inv;
 --     εC typed there, ηC rejected (the hook does not discharge the

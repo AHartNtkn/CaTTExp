@@ -72,7 +72,7 @@
 --     ηC, ηC⁻ and their four inverse laws; ledger S64(c⁗)(ii‴)) is
 --     encoded with a fixed boundary s, t and only in the cases whose
 --     premises are the j = 0 component (a left whisker x ▹ β at a
---     generic point) or β inv (tail inv, all levels ≥ k above n), and,
+--     generic point) or β inv (k > n with tail inv, or (SUB-cons)), and,
 --     at k = 1, the components of β at the 1-cells α of 𝒦(T, W)
 --     (level 2): the lax interchange cell of α and β, Binder.CylTop's
 --     top-reversed component of the whisker α ▹ v with v moved to β.

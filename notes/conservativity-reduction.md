@@ -454,6 +454,19 @@ So (MIX) reduces to (MIX-glue) at general indices and to (MIX-body). Both are op
 
 *What is left of (FU) for these two formers:* only Step 1's dependence on c's action, which reduces to the action of the formers inside c (item 6), and the opaque case O3.
 
+**(G) over looped indices: a reduction (2026-12-22) [argued, unchecked].** (G) asks whether the generator-by-generator comparison of two ≈-related presentations of an index is well defined up to contractible choice, when the index Γ has loops or identity-boundary cells.
+
+*Make every choice at the pasting level.* The chosen terms of Cone, Tr_n and Desc^μ are indexed by accepted pairs (Q, B), Q a pasting context, and enter the shape over Γ only by the substitution Cone(γ). So the comparisons can be chosen in the same way, once per pair of ≈-related heads (Q, B) ≈ (Q, B′), as a decorated path between Π(Q, B) and Π(Q, B′) in V_∞(Cone(Q; c)). Order the choices by the dimension of c₀, and choose each relative to the already chosen paths on P(∂c₀).
+- *The choice is contractible.* Cone(Q; c) is homwise strong Steiner, with an acyclic endpoint graph and face tables equal to atom tables (Theorem HSS, §4). So H → U𝔉 is a weak equivalence there, and so is H → UV_∞ (follow-up §1, conditional on the D₀ input). Hence V_∞ → 𝔉 is a weak equivalence on Cone(Q; c), and 𝔉 has discrete cores. The two Π's have the same 𝔉-image, so the space of paths between them, relative to the chosen face paths, is contractible (follow-up §3.1, relative version (4)).
+- *Gluing is then automatic.* Substitution carries decorations on the nose (follow-up §3.1). A generator of the shape over Γ is either a variable p_v, whose change is the transport of a free generator with one free end (contractible), or a substitution instance of a pasting-level choice. Two generators that share a face get, on that face, the substitution image of one pasting-level choice. The closure of a compound face in Γ is never used. This removes the gap of the 2026-12-22 correction above, which compared at the closure.
+
+*What this proves, and what it does not.* Let p be the change produced by the shape's action and q a word conversion between the same two values.
+- **Upstairs case.** Suppose the ≈-steps that relate the two values are substitution instances of ≈-steps between terms over Cone(Q; c). Then p and q form a loop already over Cone(Q; c). Its image in 𝔉 is constant, 𝔉 has discrete cores there, and V_∞ → 𝔉 is an equivalence, so the loop is null upstairs. The null-homotopy is carried by substitution. **So (G) holds in this case, for every index Γ, looped or not.**
+- **Downstairs case (open).** The values can also become ≈-related only after substitution. For example, an identity boundary in Γ lets a (U) step apply that has no counterpart over Q. Then p and q form a loop only over Γ. Its 𝔉-image is still constant, but V_∞(D) over a looped D need not have discrete cores: the braid ℓ (r6 §3 item 5) is a loop of exactly this kind, a loop only after identity boundaries are substituted. Nothing above rules out such a loop being ℓ.
+- *A test case to decide it.* Find pasting-level heads (Q, B), (Q, B′) with B ≈ B′ only after a substitution γ that sends some cell to an identity, and compute the loop p · q⁻¹ in the S² model of ℓ. If it is the Hopf element for some admissible choice of the Π's, (G) fails for that choice, and Q1 with "every admissible choice" fails artificially, so the choices would need a constraint. If it is null for every such pair, (G) holds.
+
+So (G) reduces to the **downstairs case**. That is r7 Q2 (iv), now narrowed. The first test case to compute is the cone over Θ = (x, f : x → x) with the head coh_{D², (f ; 1) → f} at f := 1_x.
+
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
 
 **10.1 S62 under strictness that is always on: re-check the elaborated term, or trust a proved theorem?**

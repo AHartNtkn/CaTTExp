@@ -262,7 +262,7 @@ A substitution into Desc^μ(Γ; γ) is a Γ-shaped diagram of cocartesian fibrat
 
 A related datum is excluded without the mark: with fibres ⊤ ⊔ ⊤, E_f = 1 and E_g = swap, Desc^μ supplies a cell E_α : 1 ⇒ swap only if one exists, and none does.
 
-*Soundness.* By construction (step 2), relative to the citations of DESC's soundness (Gepner–Heine 2608.02592, Def. 3.3.6, Thms 1.8.1–1.8.2, Cor. 1.8.4; round 2 Q3) and the same cell-match assumption. Fib(colim^μ γ) is the partially lax limit of Fib(γ(−)), lax at the unmarked variables and pseudo at the marked ones. Unstraightened, the component of that limit at a variable v of dimension d ≥ 1 is a lax arrow over B_v from π_v*E_x to γ(v)*E_y, between fibrations over B_v. This is the map E_v. It is pseudo along the top cell of Dᵈ⁻¹, i.e. κ_v is inv, exactly when v is marked. Reading that component in the kernel's directed hom out of E_x would be wrong, because it allows lax naturality at vertical cells. Independently checked: the marked case in `notes/archive/reviews/desc-marked-higher-cells-check-2026-12-22.md`, the construction in `notes/reviews/desc-by-construction-check-2026-12-22.md`.
+*Soundness.* By construction (step 2), relative to the citations of DESC's soundness (Gepner–Heine 2608.02592, Def. 3.3.6, Thms 1.8.1–1.8.2, Cor. 1.8.4; round 2 Q3) and the cell match, proved in `notes/desc-cell-match.md` (argument level, unchecked). Fib(colim^μ γ) is the partially lax limit of Fib(γ(−)), lax at the unmarked variables and pseudo at the marked ones. Unstraightened, the component of that limit at a variable v of dimension d ≥ 1 is a lax arrow over B_v from π_v*E_x to γ(v)*E_y, between fibrations over B_v. This is the map E_v. It is pseudo along the top cell of Dᵈ⁻¹, i.e. κ_v is inv, exactly when v is marked. Reading that component in the kernel's directed hom out of E_x would be wrong, because it allows lax naturality at vertical cells. Independently checked: the marked case in `notes/archive/reviews/desc-marked-higher-cells-check-2026-12-22.md`, the construction in `notes/reviews/desc-by-construction-check-2026-12-22.md`.
 
 *Transport along lax cells (FIB-tr) (ledger E25; `notes/reviews/invertibility-cores-exactness-r6-response-check-2026-12-22.md`, consequence 2).* R_μ is not a derived term at a partial μ. At an unmarked arrow f, R_μ must give a map E_f : E_x → γ(f)*E_y for every fibration over S. The cocone cell at f is a lax cell γ(x) ⊗ D¹ → S, and (CF-1) lifts only families of arrows that factor through the product γ(x) × ⟦D¹⟧, since maps into the marked cotensor are maps out of W × ⟦D¹⟧. So (CF-1), (CF-hom), (CF-wh) and the other formers give the transport point by point but not as a map over γ(x). The check's decorated structure satisfies all of them and has no such map. The kernel therefore has one primitive operation, transport of a cocartesian fibration along a lax cell of its base, in its most general form: any base X, any parameter object B, any lax cell.
 ```
@@ -305,8 +305,8 @@ On a k-cell u of Fib(S), R_μ u has components ι_x*u and tr_{ι_v}(u). Naturali
 (DESC_{k+1}) u, u′ parallel k-cells of Fib(S),   θ : R_μ u → R_μ u′
              (the components of u, u′ on ℓ^♮ and the CF-hom data are the mates of their total-space components;
               equivalently u, u′ are k-cells over S between the total-space maps;
-              if μ leaves some positive-dimensional variable unmarked: θ is cocartesian,
-              i.e. its components are cocartesian functors and its comparison cells
+              if μ leaves some positive-dimensional variable unmarked: u, u′ are k-cells of Fib(S), so they carry `cc` for k ≥ 1,
+              and θ is cocartesian, i.e. its components are cocartesian functors and its comparison cells
               along the unmarked variables are inv; θ `inv`, by mark or evidence, meets this)
              ⟹  a cell  v : u → u′  over S,  and an invertible cell  R_μ v ≅ θ
 (DESC-univ)  μ marks every positive-dimensional variable of Γ
@@ -317,12 +317,12 @@ On a k-cell u of Fib(S), R_μ u has components ι_x*u and tr_{ι_v}(u). Naturali
              with n-truncated fibres, with all maps between them over the base
              (gluing of families, and of maps, with uniqueness at every level)
 ```
-At every marking μ, the filler v of DESC_{k+1} at an invertible θ is `inv` by (LIFT-inv) (chapter 3, §3.3), the R_μ instance. At a partial μ this uses that R_μ is mono. R_μ is the equivalence Fib(S) ≃ Desc^μ_cc of DESC's own soundness, followed by the inclusion of the cocartesian cells. This holds relative to the same citations and the same cell-match assumption (`notes/marks-soundness.md` §11.2 (i), independently checked). The components (mates) of such a v are then `inv` by (INV-fac). One further mark clause holds at a θ that is not invertible:
+At every marking μ, the filler v of DESC_{k+1} at an invertible θ is `inv` by (LIFT-inv) (chapter 3, §3.3), the R_μ instance. At a partial μ this uses that R_μ is mono. R_μ is the equivalence Fib(S) ≃ Desc^μ_cc of DESC's own soundness, followed by the inclusion of the cocartesian cells. This holds relative to the same citations and the cell match (`notes/marks-soundness.md` §11.2 (i), independently checked; the cell match in `notes/desc-cell-match.md`, unchecked). The components (mates) of such a v are then `inv` by (INV-fac). One further mark clause holds at a θ that is not invertible:
 ```
 (DESC-cc)    θ cocartesian (at a partial μ this is DESC_{k+1}'s side condition; at the full μ it is an extra premise)
              ⟹  the components (mates) of the filler v on ℓ^♮, its unit, ε^♮ and the CF-hom data are inv
 ```
-It is sound because v is interpreted as E⁻¹(θ), a cell of Fib(S) under the equivalence E : Fib(S) ≃ Desc^μ_cc, and a cell of Fib(S) is read componentwise with its ℓ^♮-component typed into the marked cotensor: its squares there are pseudo, so its naturality cells are invertible (`notes/marks-soundness.md` §11.2 (ii), same citations and cell match; independently checked, `notes/archive/reviews/desc-partial-marking-check-2026-12-22.md` §3). At the full μ without the premise it is false: θ and v may then be any maps over S. The filler v itself is not `inv` when θ is not invertible.
+It is sound because v is interpreted as E⁻¹(θ), a cell of Fib(S) under the equivalence E : Fib(S) ≃ Desc^μ_cc, and a cell of Fib(S) is read componentwise with its ℓ^♮-component typed into the marked cotensor: its squares there are pseudo, so its naturality cells are invertible (`notes/marks-soundness.md` §11.2 (ii), same citations and cell match (`notes/desc-cell-match.md`); independently checked, `notes/archive/reviews/desc-partial-marking-check-2026-12-22.md` §3). At the full μ without the premise it is false: θ and v may then be any maps over S. The filler v itself is not `inv` when θ is not invertible.
 
 *Fibrewise localisation (LOC-fib) (ledger S64(d′)).* One further mark clause, on the localisation of §9.7:
 ```

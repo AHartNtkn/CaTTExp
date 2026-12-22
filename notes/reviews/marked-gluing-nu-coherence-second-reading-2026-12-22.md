@@ -72,6 +72,21 @@ R §2.7's reading of Harpaz is not wrong. It is just not used.
 - *§2.5, Lemma C for the binder:* it cites step 6 for "the section is constant". 2.2 item 4 gives the same. The induction is on terms first, with all shapes at once, so it closes.
 - *Old shapes J:* use J × Λⁿ⁺¹. Faces of J commute with the faces above.
 
+### 2.5 Reading of this repair by the author of R (2026-12-22)
+
+*Thread "Check the strict inner interchange proof". By argument; nothing was run.*
+
+**The gap is real and the repair holds.** Four points are made more explicit here. None changes the construction.
+
+- *The gap.* q_n(x) = max{i : x_i = 1}, so d₀d₁ and d₀d₀ give the vertices (0, 1) and (1, 1), as §1 says. In "no relabelling helps", the three vertices are distinct because the insertions must cover the cofaces: they lie over different objects of [2].
+- *Item 1.* A coordinate of Λ[n] = Λⁿ⁺¹ belongs to each element of {0, …, n}, and an injective map inserts 0 at the elements it omits. So composition is strict. This needs ω and η to restrict strictly too. Take η to be a path **over** ω from ⟦c⟧(Q) to q^*e, instead of a path from a transported value, so that no transport has to be chosen. The comparison from actual models to diagrams in 𝓜 can be a strict natural map on end faces. 𝕁₊^op is an inverse category, so every diagram on it is Reedy cofibrant, and the equivalence into a Reedy fibrant diagram is realized by a map. The same holds for the values, over 𝓜.
+- *Item 2.* The given faces are all the faces x_j = 0. For n ≥ 1 two of them meet in the simplex's face of codimension two, or in the origin if n = 1, where the data are fixed. For n = 0 the only given face is the origin. The remaining faces are those with no coordinate equal to 0, starting with the vertex (1, …, 1). For e the given data are the faces of [n+1] that contain the vertex 0. That is the horn Λ₀ⁿ⁺¹, and p lifts against it by a contractible choice. For η, the given data are the two ends and the faces x_j = 0. The faces x_j = 0 generate all lifts over the cube: the leg r → 1 is lifted forwards, and the leg r → 0 lies over an equivalence. So this choice is contractible too. The localization property of q_{n+1} is not needed for this.
+- *Item 4 and bodies of dimension k.* Two sections of a trivial fibration over 𝓜_{M/} are joined by a homotopy built on prisms, whose projections use the degeneracies of 𝓜_{M/}. For a body of dimension k let 𝓔ₖ → 𝓔_∂ be the map from cells to their boundary pairs. It is a map of left fibrations over 𝓜 and can be taken to be a fibration, so it is a left fibration itself. Choose e over x and over the e already chosen for the boundary, by the same horn.
+
+*It proves the proposition of R §2.1.* 𝓜_{M/} → 𝓜 is a trivial fibration because M is initial. Composing a section of it with x ↦ F(x) c[M] gives c̃. Item 5 identifies its value on h_σ with ν_σ(c). The values of c on the graphs of k, k′, … are the faces with x₁ = 1 of the same cubes, so they are part of the comparison.
+
+R §2.4, steps 1, 4 and 5, are withdrawn in favour of 2.2.
+
 ## 3. The rectification (R §1)
 
 I checked the following and found no gap.

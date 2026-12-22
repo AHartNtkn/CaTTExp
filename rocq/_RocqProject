@@ -75,6 +75,8 @@ Kernel/Worlds.v
 Kernel/Marks.v
 Kernel/Typing.v
 Kernel/Substitution.v
+Kernel/Dual.v
+Kernel/DualCoh.v
 Kernel/Presupposition.v
 Kernel/Definitions.v
 Kernel/Registry.v

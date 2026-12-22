@@ -439,6 +439,25 @@ _ : is-just (tyOf (cells2Ctx CoreL ιC (minv ∷ [])) (intro2 0 TbC CoreL))
   ∷ mark (cells2Ctx SubR ιR (minv ∷ [])) minv (intro2 2 TbR SubR) ∷ [] ≡ true ∷ true ∷ false ∷ []
 _ = refl
 
+-- (SUB-cons) at k = 2: Sub(L; [], [inv]; inv) (n = 2, tail inv, k ≤ n,
+-- outside the component form): ⟨β⟩ typed iff β inv, then marked inv
+TbX : Ctx
+TbX = ε ▸ tag ⋆ one ▸ tag ⋆ L ▸ tag ⋆ one ▸[ minv ∷ [] ] tag ⋆ one ▸[ minv ∷ [] ] tag ⋆ L
+
+SubX ιX : Tm
+SubX = subOf 2 TbX
+ιX   = iotaOf 2 TbX
+
+_ : tyOf Γ SubX ≡ just ⋆
+_ = refl
+
+_ : is-just (tyOf (cells2Ctx SubX ιX (minv ∷ [])) (intro2 2 TbX SubX))
+  ∷ is-just (tyOf (cells2Ctx SubX ιX []) (intro2 2 TbX SubX))
+  ∷ mark (cells2Ctx SubX ιX (minv ∷ [])) minv (intro2 2 TbX SubX)
+  ∷ is-just (tyOf (cells2Ctx SubX ιX (minv ∷ [])) (introCAt sEpsC 2 TbX W (arr (arr ⋆ W SubX) (var 5) (var 6)) (var 7) (var 8) (var 9)))
+  ∷ [] ≡ true ∷ false ∷ true ∷ true ∷ []
+_ = refl
+
 -- εC at k = 2 (Loc(L)) and its inv mark
 _ : is-just (tyOf (cells2Ctx LocL ιL []) (introCAt sEpsC 1 TbL W (arr (arr ⋆ W LocL) (var 5) (var 6)) (var 7) (var 8) (var 9)))
   ∷ mark (cells2Ctx LocL ιL []) minv (introCAt sEpsC 1 TbL W (arr (arr ⋆ W LocL) (var 5) (var 6)) (var 7) (var 8) (var 9))

@@ -1,6 +1,6 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import TypingWith Subst DerivedWithBase GraySupport GraySupportFacts Pure
-  StrictCell StrictComplex StrictInterpret StrictSubstitution StrictSupports StrictTypedMap.
+  StrictCell StrictComplex StrictInterpret StrictSubstitution StrictSupports StrictTypedMap StrictClosureReconstruct.
 Import ListNotations.
 
 Local Notation K := (constants pure).
@@ -35,19 +35,12 @@ Qed.
 
 Section CoherenceCells.
 
-(* These are the geometric inputs to the interpretation: the total cell of
-   a pasting context and reconstruction of a cell from its closed support. *)
+(* The remaining geometric input is the total cell of a pasting context. *)
 Hypothesis total_cell : forall (D : Ctx K) A x y,
   pasting D -> ends_ok D A = true -> endpoints A = Some (var x, var y) ->
   is_cell (tensor_complex D x y) (tensor_dim (homs D))
     (tensor_tower (homs D) true (tensor_dim (homs D))).
 
-Hypothesis reconstruct : forall (D : Ctx K) x y n X Y,
-  pasting D ->
-  is_cell (tensor_complex D x y) n X ->
-  is_cell (tensor_complex D x y) n Y ->
-  (forall w, In w (down D (flatten X)) <-> In w (down D (flatten Y))) ->
-  tower_eq X Y.
 
 (* Compares the separately presented supports of the two boundary towers. *)
 Lemma closed_boundaries (D : Ctx K) (B : Ty K) a b t u X Y :
@@ -72,7 +65,7 @@ Proof.
   intros pasting_D side ends cell_t cell_u.
   destruct (gray_coherence D (arr B a b) t u) eqn:is_identity.
   - apply coherent_identity_cell; try assumption.
-    eapply reconstruct; [exact pasting_D|exact cell_t|exact cell_u|].
+    eapply pasting_reconstruct; [exact pasting_D|exact cell_t|exact cell_u|].
     eapply closed_boundaries; [apply flat_term_support|apply flat_term_support|].
     unfold gray_coherence, coherence_case in is_identity.
     repeat rewrite andb_true_iff in is_identity. tauto.
@@ -88,14 +81,14 @@ Proof.
     unfold coherence_tower. rewrite is_identity, top_chain_correct, <- grade.
     eapply is_cell_invariant; [|exact total].
     cbn [tower_eq]. split; [|split; [|reflexivity]].
-    + eapply reconstruct; [exact pasting_D|exact src|exact cell_t|].
+    + eapply pasting_reconstruct; [exact pasting_D|exact src|exact cell_t|].
       intros w.
       assert (same : forall v, In v (flatten (tensor_tower (homs D) false (dim K B))) <->
         In v (boundary false (homs D))).
       { intros v. rewrite tensor_tower_support. unfold boundary. rewrite <- grade, Nat.sub_1_r. reflexivity. }
       rewrite (down_congr D _ _ same w), (down_congr D _ _ (flat_term_support B t a b) w).
       symmetry. now apply GraySupportFacts.support_eqb_spec.
-    + eapply reconstruct; [exact pasting_D|exact dst|exact cell_u|].
+    + eapply pasting_reconstruct; [exact pasting_D|exact dst|exact cell_u|].
       intros w.
       assert (same : forall v, In v (flatten (tensor_tower (homs D) true (dim K B))) <->
         In v (boundary true (homs D))).
@@ -111,12 +104,6 @@ Hypothesis total_cell : forall (D : Ctx K) A x y,
   pasting D -> ends_ok D A = true -> endpoints A = Some (var x, var y) ->
   is_cell (tensor_complex D x y) (tensor_dim (homs D))
     (tensor_tower (homs D) true (tensor_dim (homs D))).
-Hypothesis reconstruct : forall (D : Ctx K) x y n X Y,
-  pasting D ->
-  is_cell (tensor_complex D x y) n X ->
-  is_cell (tensor_complex D x y) n Y ->
-  (forall w, In w (down D (flatten X)) <-> In w (down D (flatten Y))) ->
-  tower_eq X Y.
 
 Lemma transport_coherence D G A t u s :
   pasting D -> gray_side D A t u = true -> typed_sub G s D ->
@@ -147,7 +134,7 @@ Proof.
     rewrite endpoints_A in endpoints_A'. injection endpoints_A' as <- <-.
     destruct (object_image D G s cellular_s x lookup_x) as [mapped_x lookup_x'].
     destruct (object_image D G s cellular_s y lookup_y) as [mapped_y lookup_y'].
-    pose proof (local_coherence_cell total_cell reconstruct D B a b t u x y
+    pose proof (local_coherence_cell total_cell D B a b t u x y
       pasting_D allowed endpoints_A cell_t cell_u) as local.
     exists (vertex_image s x), (vertex_image s y).
     split.

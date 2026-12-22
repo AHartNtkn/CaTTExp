@@ -159,6 +159,24 @@ Proof.
     split; [exists z; now split|]. cbn [degree]. lia.
 Qed.
 
+Theorem tensor_face_exists (inv : pasting_invariant G) sign w x y :
+  composable G x y w -> 0 < degree G w -> exists a, In a (tensor_boundary G sign w).
+Proof.
+  revert sign x y.
+  induction w as [|v w IH]; intros sign x y comp grade; [cbn [degree] in grade; lia|].
+  destruct comp as (mid & endpoints_v & comp).
+  cbn [degree] in grade. cbn [tensor_boundary].
+  destruct (hom_degree G v) as [|n] eqn:head_grade.
+  - destruct (IH (flip 0 sign) mid y comp) as [a face]; [lia|].
+    exists (v :: a). apply in_or_app. right. now apply in_map.
+  - destruct (endpoints_lookup G v x mid endpoints_v) as (A & t & u & lookup_v & _).
+    unfold hom_degree in head_grade. rewrite lookup_v in head_grade.
+    destruct A as [|A a b]; [discriminate|].
+    destruct (inv v _ lookup_v) as (l & u' & -> & -> & _ & _).
+    exists ((if sign then u' else l) :: w).
+    apply in_or_app. left. unfold coordinate_face. rewrite lookup_v. now left.
+Qed.
+
 End Faces.
 
 Section ClosedSupport.

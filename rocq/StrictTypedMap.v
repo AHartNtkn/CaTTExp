@@ -100,16 +100,6 @@ Proof.
   now exists w.
 Qed.
 
-Lemma zero_tensor_boundary sign w : degree G w = 0 -> tensor_boundary G sign w = [].
-Proof.
-  revert sign. induction w as [|j w IH]; intros sign grade; [reflexivity|].
-  cbn [degree] in grade. apply Nat.eq_add_0 in grade as [head tail].
-  cbn [tensor_boundary]. rewrite IH by exact tail.
-  unfold coordinate_face, hom_degree in *.
-  destruct (lookup G j) as [[|C p q]|]; try reflexivity.
-  destruct C; [reflexivity|cbn [dim] in head; lia].
-Qed.
-
 Lemma generator_mapping_boundary i x y :
   variable_endpoints D i = Some (x, y) ->
   signed_eq (signed_boundary G (image_tuple (sub_tops s) [i]))

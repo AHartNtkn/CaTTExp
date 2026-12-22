@@ -1,5 +1,6 @@
 """Read an Agda *Data.agda export for the Rocq reference or scheduled checker."""
 import argparse
+from itertools import islice
 from pathlib import Path
 import re
 
@@ -214,9 +215,29 @@ def rocq_action(words):
 
 
 def rocq_list(name, ty, elements):
-    print(f"Definition {name} : list {ty} := [")
-    print(";\n".join(f"  {element}" for element in elements))
-    print("].")
+    # Bound the depth of each parsed list. The final list is right-associated
+    # so computing it traverses each chunk only once.
+    chunk_size = 256
+    elements = iter(elements)
+    first = list(islice(elements, chunk_size))
+
+    def emit_chunk(label, chunk):
+        print(f"Definition {label} : list {ty} := [")
+        print(";\n".join(f"  {element}" for element in chunk))
+        print("].")
+
+    if len(first) < chunk_size:
+        emit_chunk(name, first)
+        return
+
+    parts = []
+    chunk = first
+    while chunk:
+        part = f"{name}_{len(parts)}"
+        emit_chunk(part, chunk)
+        parts.append(part)
+        chunk = list(islice(elements, chunk_size))
+    print(f"Definition {name} : list {ty} := {' ++ '.join(parts)}.")
 
 
 def emit_rocq(query, items, actions=None, external=None):

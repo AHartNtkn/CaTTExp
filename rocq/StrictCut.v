@@ -146,6 +146,18 @@ Proof.
     rewrite !flat_map_app, !count_occ_app in *; rewrite bag_minus_count, count_occ_app. unfold boundary_bag. lia.
 Qed.
 
+Theorem cut_chain_pivot a c s :
+  count (cut_chain a c s) a = count s a + count (boundary_bag K true c) a.
+Proof.
+  pose proof (cut_pivot_count K lt lt_dec trans irrefl earlier_negative later_positive a c)
+    as [zero_negative zero_positive].
+  pose proof (bag_map_congr (boundary_piece K true) _ _ (split_at lt lt_dec a c)) as positive.
+  apply (proj1 (bag_counts _ _)) with (a:=a) in positive.
+  unfold cut_chain, boundary_bag in positive, zero_negative, zero_positive |- *.
+  rewrite flat_map_app, count_occ_app in positive.
+  rewrite bag_minus_count, count_occ_app. unfold boundary_bag. lia.
+Qed.
+
 Theorem cut_chain_keeps_face a c s u w sign :
   chain_equation K c s u ->
   In w c -> In a (boundary_piece K sign w) -> In a (cut_chain a c s).
@@ -177,6 +189,19 @@ Theorem tensor_cut_keeps_face a c s u w sign :
   In w c -> In a (tensor_boundary G sign w) -> In a (tensor_cut a c s).
 Proof.
   unfold tensor_cut. eapply cut_chain_keeps_face.
+  - exact (tensor_lt_trans G order true).
+  - exact (tensor_lt_irrefl G order true).
+  - exact (tensor_face_order G order oriented false).
+  - intros b f face. apply (proj2 (tensor_reverse G order true b f)).
+    exact (tensor_face_order G order oriented true b f face).
+Qed.
+
+Theorem tensor_cut_pivot a c s :
+  count_occ tuple_eq_dec (tensor_cut a c s) a =
+  count_occ tuple_eq_dec s a + count_occ tuple_eq_dec
+    (boundary_bag (tensor_complex G x y) true c) a.
+Proof.
+  unfold tensor_cut. apply cut_chain_pivot.
   - exact (tensor_lt_trans G order true).
   - exact (tensor_lt_irrefl G order true).
   - exact (tensor_face_order G order oriented false).

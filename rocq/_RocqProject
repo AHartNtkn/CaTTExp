@@ -47,3 +47,12 @@ StrictSoundness.v
 StrictOrder.v
 StrictFaces.v
 StrictCut.v
+StrictCutCell.v
+StrictDifferential.v
+StrictRadical.v
+StrictReconstruct.v
+StrictSubtowers.v
+StrictReach.v
+StrictClosureReconstruct.v
+DesIdentity.v
+StrictIntervals.v

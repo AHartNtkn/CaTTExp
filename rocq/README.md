@@ -85,7 +85,9 @@ The producer's claimed typing, mark values, ordering, and query alignment
 are all checked.
 
 The compiled checker accepted DagSmall and the 18,794-item DagMid against
-their separate query tables, and accepted all 66 typed mark exports from the numbered vignettes.
+their separate query tables and accepted all 66 typed mark exports from
+the numbered vignettes. Both certificates also passed inside Rocq with
+the same optimized CaTT checker.
 It rejected mutations to the root type, a typing claim, the query alignment,
 and a mark verdict.
 
@@ -113,21 +115,24 @@ definition and expanding its checked body preserves typing and marks.
 `DesHeads.v` defines the inverse and cancellation operations with closed
 disk arities, checks their marked arguments, and proves checker soundness,
 completeness, and scoping of the result interfaces. The Rocq examples
-verify all four result types through dimension four. A proof of their
-well-formedness in every dimension and parity on the integrated kernel
-remain outstanding.
+verify all four result types through dimension four. `DesIdentity.v`
+proves the directed side condition for the identity head in every
+dimension. Well-formedness of the cancellation interfaces in every
+dimension and parity on the integrated kernel remain outstanding.
 
 `StrictCell.v` defines cells and transport along chain maps.
 `StrictTypedMap.v` proves this transport for cellular substitutions.
-`StrictSoundness.v` proves the derivation induction with two explicit
-geometric premises, construction of the total cell and reconstruction
-from closed support. The port still needs proofs of those premises.
+`StrictClosureReconstruct.v` proves that closed support determines a
+cell in a pasting context. `StrictSoundness.v` uses reconstruction in the
+derivation induction. It still takes construction of the total cell of
+a pasting context as a premise.
 
 `Print Assumptions` reports no global axioms for the core and symbolic
 checkers, mark substitution, the CaTT certificate and typed mark
 checkers, marked sealed expansion, the DES checker and result scoping,
-and the conditional strict interpretation theorem. The two geometric
-premises appear in the last theorem's type. The executable trust is
+closed-support reconstruction, and the conditional strict
+interpretation theorem. The total-cell premise appears in the last
+theorem's type. The executable trust is
 described above.
 
 ## Horiz3 query 2

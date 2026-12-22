@@ -95,4 +95,14 @@ Proof.
     reflexivity.
 Qed.
 
+Lemma zero_tensor_boundary sign w : degree w = 0 -> tensor_boundary sign w = [].
+Proof.
+  revert sign. induction w as [|j w IH]; intros sign grade; [reflexivity|].
+  cbn [degree] in grade. apply Nat.eq_add_0 in grade as [head tail].
+  cbn [tensor_boundary]. rewrite IH by exact tail.
+  unfold coordinate_face, hom_degree in *.
+  destruct (lookup G j) as [[|C p q]|]; try reflexivity.
+  destruct C; [reflexivity|cbn [dim] in head; lia].
+Qed.
+
 End TensorComplex.

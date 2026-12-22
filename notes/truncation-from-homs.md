@@ -8,7 +8,7 @@ Sources: the [partial response](conjectures/answered/truncation-from-homs-at-poi
 
 ## 0. Result
 
-With the test (GLT) of §2:
+With the test (GLT) of §2 (in both orders of ⊗ for item 3). The proofs also use §5.3 of `truncation-of-initial-models.md`: built parameters, Propositions Q and E and Lemma C, and through them (D2).
 
 1. **C is `grpd_{n+1}`.** That is the first half of `trunc n`, for every C.
 2. **Hom_C(x, y) is `trunc (n − 1)` for x : U → C with U a groupoid and y : W → C arbitrary.** Before, both had to come from groupoids.
@@ -44,7 +44,11 @@ So a countermodel to (GLT) needs an object Z with cells in infinitely many dimen
 
 **Proposition 2 (points suffice for cocartesian maps).** Let a : E → F be a *cocartesian* map between cocartesian fibrations over W. If a is an equivalence over every point U → W, U a groupoid, then a is an equivalence.
 
-*Proof.* Let V := ∐_k Core([Dᵏ, W]) × Dᵏ → W, by evaluation. Every map U ⊗ Dᵏ → W with U a groupoid factors through V. By Proposition 1 it is enough that a is an equivalence over each G × Dᵏ, with G := Core([Dᵏ, W]). For k = 0 this is the hypothesis. For k ≥ 1, G × Dᵏ is the pseudo pushout of the lax arrow (G × Dᵏ⁻¹) ⊗ D¹ along its two ends, each collapsed to G. By descent, a cocartesian map over it is an equivalence as soon as its components over the two copies of G are. Those are points of W. ∎
+*Proof.* Let V := ∐_k G_k ⊗ Dᵏ → W with G_k := Core([Dᵏ, W]), by evaluation. Every map U ⊗ Dᵏ → W with U a groupoid factors through V. By Proposition 1 it is enough that a is an equivalence over each G ⊗ Dᵏ, G := G_k. For k = 0 this is the hypothesis. For k ≥ 1, present Dᵏ as Dᵏ⁻¹ ⊗ D¹ with its two ends collapsed to points. The functor G ⊗ – preserves colimits, so G ⊗ Dᵏ is the pseudo pushout of (G ⊗ Dᵏ⁻¹) ⊗ D¹ along its two ends, each collapsed to G. Descent is used twice.
+- *Pushout clause:* a is an equivalence over G ⊗ Dᵏ if it is one over (G ⊗ Dᵏ⁻¹) ⊗ D¹ and over the two copies of G.
+- *Lax colimit clause:* (G ⊗ Dᵏ⁻¹) ⊗ D¹ is the lax colimit of an identity over one arrow. A cocartesian map over it is an equivalence if its components over the two ends are. These are pulled back from the two copies of G.
+
+The copies of G are groupoid-parametrised points of W. ∎
 
 For maps that are not cocartesian the last step fails, and Proposition 1 has to be used with all globes.
 
@@ -64,7 +68,7 @@ So case 1 of the response's §6, a proper cap U → C, does not occur under (GLT
 
 ## 5. The other variable, and the op mirror
 
-The target projections E → C and B → C are cocartesian fibrations as well, and r is a cocartesian map between them. By Proposition 2:
+The target projections E → C and B → C are cocartesian fibrations as well, and r is a cocartesian map between them. For this, write F := [D¹, C] → C for the target projection, the free fibration on 1_C, and A for ∂Dⁿ⁺¹ or Dⁿ⁻¹. The fibrewise cotensor of F by A over C is cocartesian. E and B are its pullbacks along Δ : C → [A, C] in the source, that is, the part where the source is constant along A. The cocartesian cells have an identity as their source component, so they restrict to this part. By Proposition 2:
 
 **Corollary 5.** C is `trunc n` iff r_y : E_y → B_y is an equivalence for every y : U → C with U a groupoid. Here E_y and B_y have a fixed target pole and a source pole that varies over all of C.
 
@@ -74,7 +78,7 @@ E_y → C and B_y → C are *cartesian* fibrations in the source, and r_y is an 
 
 *Proof.* Apply Proposition 4 in the reversed structure. The hypothesis on homs is symmetric in x and y. So r is an equivalence over C × K, which is the condition of Corollary 5. ∎
 
-So a countermodel must violate (GLT) or treat the two variances differently. Cat_ω and Cat_ω(𝒳) do neither.
+So a countermodel must violate (GLT) in one of its two orders, or treat the two variances differently. Cat_ω and Cat_ω(𝒳) do neither.
 
 *Why the dual trick does not replace the op mirror.* Proposition D turns a cartesian fibration X → S into the cocartesian D_Z(X). It needs – ×_S X to preserve colimits. For S = C generic and X = C ↓ y this is not known: – ×_C (C ↓ y) sends q to q ↓ y, and that colimits of free fibrations are computed on underlying objects was shown only over pasting objects and images of ι. It also fails to cover the cotensors E_y for n ≥ 1, as in §5.3 ("What is missing for n ≥ 3").
 

@@ -262,7 +262,7 @@ module BrepConstruction (K B : Set)
   -- sends every INIT former to ∀ at an ill-formed diagram (`badΘ`), so
   -- that a leak would be rejected by `shapeOK`, not accepted.
   open ConstructionT K B (λ _ → inj (brep kAll badΘ)) top? (λ _ → false)
-    using (𝕊c; positive; sorts; srt; mTm; mTy; tgtOK; okBelow; entryTy;
+    using (𝕊c; positive; sorts; srt; mTm; mTy; tgtOK; okBelow; entryTy; basedIn; isTop?; hasInv; invSrc; hdrOK;
            base; marksOKAt; basedOK; goodTy;
            bvPre; bvFrom; ⟪_⟫; allSel; Datum; datum; cylTy)
   import CaTTExp.Binder.Cyl 𝕊c K₁ as Cy
@@ -640,13 +640,50 @@ module BrepConstruction (K B : Set)
     resBody d m ((ε ▸[ _ ] arr ⋆ p _) ▸[ _ ] arr ⋆ c _) ⟨⟩ = not (mTm (suc d) p) ∧ srcK (suc d) m c
     resBody d m _ _ = false
 
+  -- An operation marked inv (kernel-soundness.md §34.5; spec §9.3,
+  -- "Positive contexts", the paragraph on marks; native `limit_src`):
+  -- its source and its target are each ⊤ (a constant), a sort over no
+  -- base, or a finite limit of these (lim_{Θ′} with object components
+  -- again such, arrow components as in `limTel`, so the empty limit is
+  -- ⊤). This is the subset of the spec's condition that INIT's
+  -- `invOK` admits, extended by finite limits; it is stricter than the
+  -- spec for homs, cotensors and sorts over a base (where the spec reads
+  -- the source in the slice over the target's base). Cells marked inv
+  -- and sort marks over a base are INIT's (`invSrc`, `hdrOK`).
+  sortFreeK : Nat → Nat → Ctx → Tm → Bool
+  sortFreeK d m Δ (bvar e j) = ((e ==ℕ d) ∧ (j <ℕ m)) ∧ not (basedIn m Δ j)
+  sortFreeK d m Δ _          = false
+
+  mutual
+    invSrcK : Nat → Nat → Ctx → Tm → Bool
+    invSrcK d m Δ S = (isTop? S ∨ sortFreeK d m Δ S) ∨ limInvK d m Δ S
+
+    limInvK : Nat → Nat → Ctx → Tm → Bool
+    limInvK d m Δ (bnd b zero Tel ⟨⟩) with lim? b
+    ... | just Θ′ = ((b ==B inj (brep kAll Θ′)) ∧ (len Tel ==ℕ P.len Θ′)) ∧ limInvTel d m Δ Tel
+    ... | nothing = false
+    limInvK d m Δ _ = false
+
+    limInvTel : Nat → Nat → Ctx → Ctx → Bool
+    limInvTel d m Δ ε                              = true
+    limInvTel d m Δ (Tel ▸[ _ ] arr ⋆ t _)         = limInvTel d m Δ Tel ∧ invSrcK (suc d) m Δ t
+    limInvTel d m Δ (Tel ▸[ _ ] arr (arr A a b) t _) = limInvTel d m Δ Tel ∧ natK (suc d) m t
+    limInvTel d m Δ (Tel ▸[ _ ] ⋆)                 = false
+
+  invTyK : Nat → Ctx → Ty → Bool
+  invTyK m Δ (arr ⋆ S T₀) = invSrcK 0 m Δ S ∧ invSrcK 0 m Δ T₀
+  invTyK m Δ A            = invSrc m Δ A
+
+  invOKK : Nat → Ctx → List Mark → Ty → Bool
+  invOKK m Δ ms A = not (hasInv ms) ∨ invTyK m Δ A
+
   okBaseK : Nat → Maybe (Tm × Tm) → Bool
   okBaseK m nothing        = false
   okBaseK m (just (S , T)) = srcK 0 m S ∧ tgtOK m T
 
   posFromK : Nat → Ctx → Bool
   posFromK m ε             = true
-  posFromK m (Δ ▸[ ms ] A) = posFromK m Δ ∧ marksOKAt m (len Δ) ms ∧ ((len Δ <ℕ m) ∨ okBaseK m (base A))
+  posFromK m (Δ ▸[ ms ] A) = posFromK m Δ ∧ marksOKAt m (len Δ) ms ∧ (invOKK m Δ ms A ∧ hdrOK m Δ A) ∧ ((len Δ <ℕ m) ∨ okBaseK m (base A))
 
   -- INIT's `positive`, with these sources.
   positiveK : Ctx → Bool

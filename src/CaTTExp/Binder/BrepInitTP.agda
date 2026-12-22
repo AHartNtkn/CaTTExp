@@ -30,10 +30,10 @@ open Signature (cohSig b shape) hiding (K; _==K_; ==K-sound; ty; Valid; valid?)
 open import CaTTExp.Binder.SyntaxLemmas K CF
 open import CaTTExp.Binder.TypingWith (cohSig b shape) side mark
 open CohConstruction K _==K_ ==K-sound top? shape
-  using (parts; Parts; boundOK; shapeOK; tag; srcK; okBaseK; posFromK; positiveK)
+  using (parts; Parts; boundOK; shapeOK; tag; srcK; okBaseK; posFromK; positiveK; invSrcK; sortFreeK; invTyK; invOKK)
 open import CaTTExp.Binder.Init using (module ConstructionT)
 open ConstructionT K CF (λ _ → old (brep kAll badΘ)) top? (λ _ → false)
-  using (positive; sorts; entryTy; srcOK; okBase; posFrom; mTm; marksOKAt; base)
+  using (positive; sorts; entryTy; srcOK; okBase; posFrom; mTm; marksOKAt; invOK; hdrOK; invSrc; invEnd; freeSort; srt; isTop?; hasInv; base)
 
 ------------------------------------------------------------------------
 -- Opening and lookup.
@@ -101,11 +101,35 @@ srcOK-K m (bnd b (suc y) Tl σ) p = ∨-l′ {not (mTm 0 (bnd b (suc y) Tl σ))}
 okBase-K : ∀ m B → T (okBase m B) → T (okBaseK m B)
 okBase-K m (just (S , T′)) p = let (a , b) = T∧ {srcOK m S} p in ∧T (srcOK-K m S a) b
 
+-- INIT's inv-source condition implies BREP's (which adds finite limits).
+freeSort-K : ∀ m Δ t → T (freeSort m Δ (srt m t)) → T (sortFreeK 0 m Δ t)
+freeSort-K m Δ (bvar zero j) p with j <ℕ m
+... | true  = p
+... | false = p
+freeSort-K m Δ (bvar (suc _) _) ()
+freeSort-K m Δ (var _) ()
+freeSort-K m Δ (coh _ _ _) ()
+freeSort-K m Δ (cst _) ()
+freeSort-K m Δ (bnd _ _ _ _) ()
+
+invEnd-K : ∀ m Δ t → T (invEnd m Δ t) → T (invSrcK 0 m Δ t)
+invEnd-K m Δ t p = ∨-l′ {isTop? t ∨ sortFreeK 0 m Δ t} (∨-map {isTop? t} (freeSort-K m Δ t) p)
+
+invOK-K : ∀ m Δ ms A → T (invOK m Δ ms A) → T (invOKK m Δ ms A)
+invOK-K m Δ ms A = ∨-map {not (hasInv ms)} (go A)
+  where
+  go : ∀ A → T (invSrc m Δ A) → T (invTyK m Δ A)
+  go ⋆ p = p
+  go (arr ⋆ S T₀) p = let (a , b) = T∧ {invEnd m Δ S} p in ∧T (invEnd-K m Δ S a) (invEnd-K m Δ T₀ b)
+  go (arr (arr _ _ _) _ _) p = p
+
 posFrom-K : ∀ m Δ → T (posFrom m Δ) → T (posFromK m Δ)
 posFrom-K m ε             _ = tt
 posFrom-K m (Δ ▸[ ms ] A) p =
-  let (a , q) = T∧ {posFrom m Δ} p ; (b , c) = T∧ {marksOKAt m (len Δ) ms} q in
-  ∧T (posFrom-K m Δ a) (∧T b (∨-map (okBase-K m (base A)) c))
+  let (a , q) = T∧ {posFrom m Δ} p ; (b , q′) = T∧ {marksOKAt m (len Δ) ms} q
+      (e , c) = T∧ {invOK m Δ ms A ∧ hdrOK m Δ A} q′
+      (e₁ , e₂) = T∧ {invOK m Δ ms A} e in
+  ∧T (posFrom-K m Δ a) (∧T b (∧T (∧T (invOK-K m Δ ms A e₁) e₂) (∨-map (okBase-K m (base A)) c)))
 
 boundOK-pos : ∀ Δ → T (positive Δ) → T (boundOK Δ)
 boundOK-pos ε             _ = tt

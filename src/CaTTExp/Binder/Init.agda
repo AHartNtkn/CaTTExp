@@ -247,11 +247,93 @@ module ConstructionT (K B : Set) (inj : Former → B) (top? : K → Bool) (topB?
   marksOKAt : Nat → Nat → List Mark → Bool
   marksOKAt m j ms = if j <ℕ m then all isSortMark ms else all isInvMark ms
 
+  -- Marks over bases (kernel-soundness.md §34.5; spec §9.3, "Positive
+  -- contexts", the paragraph on marks). Every mark of Δ must hold
+  -- after replacing each sort by its base and each operation by its
+  -- over-base cell; a sort over no base counts as over ⊤. Without it
+  -- the generic model collapses (CaTTExp.Binder.InitInvSource):
+  --
+  --   (i) an operation d : A → X marked inv with A fixed: in
+  --       (X, d : A → X inv, p : ⊤ → X), rec at (A, id, a) inverts d
+  --       for every point a, joining any two points of A;
+  --  (ii) a sort mark on a sort over B: (X over B, a : B → X with
+  --       a ; p ⇒ 1 inv) with X trunc −2 gives a point of any B, with
+  --       X grpd₁ makes every cell of B invertible;
+  -- (iii) a cell marked inv into a sort over B: its over-base cell t
+  --       (the companion's right-hand side) gets an inverse.
+  --
+  -- This kernel admits a sound subset of the spec's condition:
+  --   * an operation marked inv has source and target each ⊤ or a sort
+  --     over no base (`invSrc`; the spec also admits homs, (lax)
+  --     cotensors by fixed objects and finite limits of these, and over
+  --     a base, sources over the same base, read in the slice);
+  --   * a cell marked inv is not into a sort over a base (`invSrc`; the
+  --     spec admits it when its over-base cell t is inv, which needs
+  --     the mark judgment, not available to `positive`); companions,
+  --     whose target is the base, are unaffected;
+  --   * a sort over a base carries no mark (`hdrOK`, at its structure
+  --     map; the spec admits a mark that the base carries).
+  isJ : Maybe Nat → Nat → Bool
+  isJ nothing  _ = false
+  isJ (just x) y = x ==ℕ y
+
+  -- Is entry A a structure map X_k → B (B X-free)? (B = ⊤ counts too:
+  -- stricter, and stable under substitution as an equation.)
+  hdrIs : Nat → Nat → Ty → Bool
+  hdrIs m k (arr ⋆ S B) = not (mTm 0 B) ∧ isJ (srt m S) k
+  hdrIs m k _           = false
+
+  basedIn : Nat → Ctx → Nat → Bool
+  basedIn m ε             k = false
+  basedIn m (Δ ▸[ _ ] A) k = basedIn m Δ k ∨ hdrIs m k A
+
+  -- A sort over no base, in the entries Δ before it.
+  freeSort : Nat → Ctx → Maybe Nat → Bool
+  freeSort m Δ nothing  = false
+  freeSort m Δ (just k) = not (basedIn m Δ k)
+
+  invEnd : Nat → Ctx → Tm → Bool
+  invEnd m Δ t = isTop? t ∨ freeSort m Δ (srt m t)
+
+  -- A cell's target is not a sort over a base.
+  notBased : Nat → Ctx → Maybe Nat → Bool
+  notBased m Δ nothing  = true
+  notBased m Δ (just k) = not (basedIn m Δ k)
+
+  cellTgt : Nat → Ctx → Maybe (Tm × Tm) → Bool
+  cellTgt m Δ nothing         = true
+  cellTgt m Δ (just (_ , T₀)) = notBased m Δ (srt m T₀)
+
+  invSrc : Nat → Ctx → Ty → Bool
+  invSrc m Δ ⋆                     = true
+  invSrc m Δ (arr ⋆ S T₀)          = invEnd m Δ S ∧ invEnd m Δ T₀
+  invSrc m Δ (arr (arr A a b) _ _) = cellTgt m Δ (base (arr A a b))
+
+  hasInv : List Mark → Bool
+  hasInv []       = false
+  hasInv (k ∷ ks) = isInvMark k ∨ hasInv ks
+
+  invOK : Nat → Ctx → List Mark → Ty → Bool
+  invOK m Δ ms A = not (hasInv ms) ∨ invSrc m Δ A
+
+  -- At a structure map X_k → B: X_k carries no mark.
+  noMarks : List Mark → Bool
+  noMarks []      = true
+  noMarks (_ ∷ _) = false
+
+  unmarked : Ctx → Maybe Nat → Bool
+  unmarked Δ nothing  = true
+  unmarked Δ (just k) = noMarks (marksAt Δ k)
+
+  hdrOK : Nat → Ctx → Ty → Bool
+  hdrOK m Δ (arr ⋆ S B) = mTm 0 B ∨ unmarked Δ (srt m S)
+  hdrOK m Δ _           = true
+
   -- Every entry after the sorts is a map or cell with a good base, and
   -- marks are as above.
   posFrom : Nat → Ctx → Bool
   posFrom m ε             = true
-  posFrom m (Δ ▸[ ms ] A) = posFrom m Δ ∧ marksOKAt m (len Δ) ms ∧ ((len Δ <ℕ m) ∨ entryOK m A)
+  posFrom m (Δ ▸[ ms ] A) = posFrom m Δ ∧ marksOKAt m (len Δ) ms ∧ (invOK m Δ ms A ∧ hdrOK m Δ A) ∧ ((len Δ <ℕ m) ∨ entryOK m A)
 
   -- A variable of the binder at depth 0, other than through a parameter.
   bv0? : Tm → Maybe Nat

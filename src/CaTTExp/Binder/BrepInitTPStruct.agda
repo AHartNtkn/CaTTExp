@@ -194,10 +194,66 @@ marksOKAt-eq m j ms with j <ℕ m
   allI (BM.mgrpd _ ∷ ms)    = refl
   allI (BM.mtrunc _ ∷ ms)   = refl
 
+-- The inv-source condition (kernel-soundness.md §34.5) agrees.
+hasInv-eq : ∀ ms → BC.hasInv ms ≡ IC.hasInv ms
+hasInv-eq []                 = refl
+hasInv-eq (BM.minv ∷ ms)     = refl
+hasInv-eq (BM.mps ∷ ms)      = hasInv-eq ms
+hasInv-eq (BM.mgrpd _ ∷ ms)  = hasInv-eq ms
+hasInv-eq (BM.mtrunc _ ∷ ms) = hasInv-eq ms
+
+hdrIs-tr : ∀ m k A → T (bfTy A) → BC.hdrIs m k (trTy A) ≡ IC.hdrIs m k A
+hdrIs-tr m k I.⋆                       _ = refl
+hdrIs-tr m k (I.arr I.⋆ s b)           p rewrite mTm-tr 0 b (∧-r {bfTm s} p) | srt-tr m s (∧-l {bfTm s} p) = refl
+hdrIs-tr m k (I.arr (I.arr _ _ _) _ _) _ = refl
+
+basedIn-tr : ∀ m Δ k → T (bfCtx Δ) → BC.basedIn m (trCtx Δ) k ≡ IC.basedIn m Δ k
+basedIn-tr m I.ε             k _ = refl
+basedIn-tr m (Δ I.▸[ _ ] A) k p rewrite basedIn-tr m Δ k (∧-l p) | hdrIs-tr m k A (∧-r {bfCtx Δ} p) = refl
+
+freeSort-tr : ∀ m Δ mk → T (bfCtx Δ) → BC.freeSort m (trCtx Δ) mk ≡ IC.freeSort m Δ mk
+freeSort-tr m Δ nothing  _ = refl
+freeSort-tr m Δ (just k) p = cong not (basedIn-tr m Δ k p)
+
+invEnd-tr : ∀ m Δ t → T (bfCtx Δ) → T (bfTm t) → BC.invEnd m (trCtx Δ) (trTm t) ≡ IC.invEnd m Δ t
+invEnd-tr m Δ t pΔ pt rewrite isTop-tr t pt | srt-tr m t pt | freeSort-tr m Δ (IC.srt m t) pΔ = refl
+
+notBased-tr : ∀ m Δ mk → T (bfCtx Δ) → BC.notBased m (trCtx Δ) mk ≡ IC.notBased m Δ mk
+notBased-tr m Δ nothing  _ = refl
+notBased-tr m Δ (just k) p = cong not (basedIn-tr m Δ k p)
+
+cellTgt-tr : ∀ m Δ A → T (bfCtx Δ) → T (bfTy A) → BC.cellTgt m (trCtx Δ) (BC.base (trTy A)) ≡ IC.cellTgt m Δ (IC.base A)
+cellTgt-tr m Δ A pΔ pA rewrite base-tr A with IC.base A in e
+... | nothing = refl
+... | just (S , T′) rewrite srt-tr m T′ (snd (bf-base A pA (S , T′) e)) | notBased-tr m Δ (IC.srt m T′) pΔ = refl
+
+noMarks-eq : ∀ ms → BC.noMarks ms ≡ IC.noMarks ms
+noMarks-eq []      = refl
+noMarks-eq (_ ∷ _) = refl
+
+unmarked-tr : ∀ Δ mk → BC.unmarked (trCtx Δ) mk ≡ IC.unmarked Δ mk
+unmarked-tr Δ nothing  = refl
+unmarked-tr Δ (just k) rewrite marksAt-tr Δ k = noMarks-eq (I.marksAt Δ k)
+
+hdrOK-tr : ∀ m Δ A → T (bfTy A) → BC.hdrOK m (trCtx Δ) (trTy A) ≡ IC.hdrOK m Δ A
+hdrOK-tr m Δ I.⋆                       _ = refl
+hdrOK-tr m Δ (I.arr I.⋆ s b)           p
+  rewrite mTm-tr 0 b (∧-r {bfTm s} p) | srt-tr m s (∧-l {bfTm s} p) | unmarked-tr Δ (IC.srt m s) = refl
+hdrOK-tr m Δ (I.arr (I.arr _ _ _) _ _) _ = refl
+
+invSrc-tr : ∀ m Δ A → T (bfCtx Δ) → T (bfTy A) → BC.invSrc m (trCtx Δ) (trTy A) ≡ IC.invSrc m Δ A
+invSrc-tr m Δ I.⋆                       _  _ = refl
+invSrc-tr m Δ (I.arr I.⋆ s t)           pΔ p
+  rewrite invEnd-tr m Δ s pΔ (∧-l {bfTm s} p) | invEnd-tr m Δ t pΔ (∧-r {bfTm s} p) = refl
+invSrc-tr m Δ (I.arr (I.arr A a b) _ _) pΔ p = cellTgt-tr m Δ (I.arr A a b) pΔ (∧-l p)
+
+invOK-tr : ∀ m Δ ms A → T (bfCtx Δ) → T (bfTy A) → BC.invOK m (trCtx Δ) ms (trTy A) ≡ IC.invOK m Δ ms A
+invOK-tr m Δ ms A pΔ pA rewrite hasInv-eq ms | invSrc-tr m Δ A pΔ pA = refl
+
 posFrom-tr : ∀ m Δ → T (bfCtx Δ) → BC.posFrom m (trCtx Δ) ≡ IC.posFrom m Δ
 posFrom-tr m I.ε             _ = refl
 posFrom-tr m (Δ I.▸[ ms ] A) p
-  rewrite posFrom-tr m Δ (∧-l p) | len-tr Δ | okBase-tr m A (∧-r {bfCtx Δ} p) | marksOKAt-eq m (I.len Δ) ms = refl
+  rewrite posFrom-tr m Δ (∧-l p) | invOK-tr m Δ ms A (∧-l p) (∧-r {bfCtx Δ} p) | hdrOK-tr m Δ A (∧-r {bfCtx Δ} p) | len-tr Δ | okBase-tr m A (∧-r {bfCtx Δ} p) | marksOKAt-eq m (I.len Δ) ms = refl
 
 ------------------------------------------------------------------------
 -- INIT's based-telescope check, through its Info record.

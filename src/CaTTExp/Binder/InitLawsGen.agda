@@ -223,13 +223,6 @@ module _ (σ : Sub) (l : LC σ) where
   entryOK-stable : ∀ m A → T (entryOK m A) → T (entryOK m (A [ σ ]ty))
   entryOK-stable m A p = subst (λ z → T (okBase m z)) (sym (base-[] A)) (okBase-stable m (base A) p)
 
-  posFrom-stable : ∀ m Δ → T (posFrom m Δ) → T (posFrom m (Δ [ σ ]tel))
-  posFrom-stable m ε       _ = tt
-  posFrom-stable m (Δ ▸[ ms ] A) p rewrite len-tel[] Δ σ =
-    let (a , c) = T∧ {posFrom m Δ} p
-        (b , d) = T∧ {marksOKAt m (len Δ) ms} c in
-    ∧T (posFrom-stable m Δ a) (∧T b (∨-mono (len Δ <ℕ m) (entryOK-stable m A) d))
-
   bv0?-[] : ∀ t → bv0? (t [ σ ]tm) ≡ bv0? t
   bv0?-[] (var i)       = bv0?-lc (lookupₛ σ i) (lc-lookup σ i l)
   bv0?-[] (bvar zero _)    = refl
@@ -316,11 +309,74 @@ module _ (σ : Sub) (l : LC σ) where
   isTop-[] (cst _) p = p
   isTop-[] (bnd _ zero ε ⟨⟩) p = p
 
+  -- The inv-source condition (kernel-soundness.md §34.5) is stable:
+  -- ⊤, sorts and structure maps are preserved by σ.
+  hdrIs-[] : ∀ m k A → hdrIs m k (A [ σ ]ty) ≡ hdrIs m k A
+  hdrIs-[] m k ⋆                     = refl
+  hdrIs-[] m k (arr ⋆ S B)           rewrite mTm-[] 0 B | srt-[] m S = refl
+  hdrIs-[] m k (arr (arr _ _ _) _ _) = refl
+
+  basedIn-[] : ∀ m Δ k → basedIn m (Δ [ σ ]tel) k ≡ basedIn m Δ k
+  basedIn-[] m ε            k = refl
+  basedIn-[] m (Δ ▸[ _ ] A) k rewrite basedIn-[] m Δ k | hdrIs-[] m k A = refl
+
+  freeSort-[] : ∀ m Δ mk → freeSort m (Δ [ σ ]tel) mk ≡ freeSort m Δ mk
+  freeSort-[] m Δ nothing  = refl
+  freeSort-[] m Δ (just k) = cong not (basedIn-[] m Δ k)
+
+  invEnd-stable : ∀ m Δ t → T (invEnd m Δ t) → T (invEnd m (Δ [ σ ]tel) (t [ σ ]tm))
+  invEnd-stable m Δ t p rewrite srt-[] m t | freeSort-[] m Δ (srt m t) =
+    ∨-map′ (isTop? t) (isTop-[] t) p
+    where
+    ∨-map′ : ∀ a {a′ b} → (T a → T a′) → T (a ∨ b) → T (a′ ∨ b)
+    ∨-map′ true  {true}  f p = tt
+    ∨-map′ true  {false} f p = ⊥-elim (f tt)
+    ∨-map′ false {true}  f p = tt
+    ∨-map′ false {false} f p = p
+
+  notBased-[] : ∀ m Δ mk → notBased m (Δ [ σ ]tel) mk ≡ notBased m Δ mk
+  notBased-[] m Δ nothing  = refl
+  notBased-[] m Δ (just k) = cong not (basedIn-[] m Δ k)
+
+  cellTgt-stable : ∀ m Δ mb → T (cellTgt m Δ mb) → T (cellTgt m (Δ [ σ ]tel) (mapP mb))
+  cellTgt-stable m Δ nothing         p = p
+  cellTgt-stable m Δ (just (S , T₀)) p rewrite srt-[] m T₀ | notBased-[] m Δ (srt m T₀) = p
+
+  invSrc-stable : ∀ m Δ A → T (invSrc m Δ A) → T (invSrc m (Δ [ σ ]tel) (A [ σ ]ty))
+  invSrc-stable m Δ ⋆ p = p
+  invSrc-stable m Δ (arr ⋆ S T₀) p =
+    let (a , b) = T∧ {invEnd m Δ S} p in ∧T (invEnd-stable m Δ S a) (invEnd-stable m Δ T₀ b)
+  invSrc-stable m Δ (arr (arr A a b) _ _) p =
+    subst (λ z → T (cellTgt m (Δ [ σ ]tel) z)) (sym (base-[] (arr A a b))) (cellTgt-stable m Δ (base (arr A a b)) p)
+
+  invOK-stable : ∀ m Δ ms A → T (invOK m Δ ms A) → T (invOK m (Δ [ σ ]tel) ms (A [ σ ]ty))
+  invOK-stable m Δ ms A = ∨-mono (not (hasInv ms)) (invSrc-stable m Δ A)
+
   marksAt-[] : ∀ Δ j → marksAt (Δ [ σ ]tel) j ≡ marksAt Δ j
   marksAt-[] ε j = refl
   marksAt-[] (Δ ▸[ _ ] A) j rewrite len-tel[] Δ σ with j ==ℕ len Δ
   ... | true  = refl
   ... | false = marksAt-[] Δ j
+
+  unmarked-[] : ∀ Δ mk → unmarked (Δ [ σ ]tel) mk ≡ unmarked Δ mk
+  unmarked-[] Δ nothing  = refl
+  unmarked-[] Δ (just k) = cong noMarks (marksAt-[] Δ k)
+
+  hdrOK-stable : ∀ m Δ A → T (hdrOK m Δ A) → T (hdrOK m (Δ [ σ ]tel) (A [ σ ]ty))
+  hdrOK-stable m Δ ⋆ p = p
+  hdrOK-stable m Δ (arr ⋆ S B) p
+    rewrite mTm-[] 0 B | srt-[] m S | unmarked-[] Δ (srt m S) = p
+  hdrOK-stable m Δ (arr (arr _ _ _) _ _) p = p
+
+  posFrom-stable : ∀ m Δ → T (posFrom m Δ) → T (posFrom m (Δ [ σ ]tel))
+  posFrom-stable m ε       _ = tt
+  posFrom-stable m (Δ ▸[ ms ] A) p rewrite len-tel[] Δ σ =
+    let (a , c) = T∧ {posFrom m Δ} p
+        (b , c′) = T∧ {marksOKAt m (len Δ) ms} c
+        (e , d) = T∧ {invOK m Δ ms A ∧ hdrOK m Δ A} c′
+        (e₁ , e₂) = T∧ {invOK m Δ ms A} e in
+    ∧T (posFrom-stable m Δ a) (∧T b (∧T (∧T (invOK-stable m Δ ms A e₁) (hdrOK-stable m Δ A e₂)) (∨-mono (len Δ <ℕ m) (entryOK-stable m A) d)))
+
 
   info-[] : ∀ Δ → Rel (infoOf Δ) (infoOf (Δ [ σ ]tel))
   info-[] Δ = record

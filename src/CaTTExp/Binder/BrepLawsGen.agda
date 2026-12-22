@@ -61,7 +61,7 @@ open PureEmb K B
 open SrcO src
 open BrepConstruction K B _==K_ ==K-sound _==B_ ==B-sound inj top? shape src
 open ConstructionT K B (λ _ → inj (brep kAll badΘ)) top? (λ _ → false)
-  using (𝕊c; positive; sorts; base; marksOKAt; basedOK; goodTy; srt; mTm; mTy; mTel; mSub; tgtOK; okBelow; entryTy; bvPre; bvFrom; ⟪go⟫; ⟪_⟫; allSel; Datum; datum; cylTy)
+  using (𝕊c; positive; sorts; base; marksOKAt; isTop?; hasInv; hdrOK; basedOK; goodTy; srt; mTm; mTy; mTel; mSub; tgtOK; okBelow; entryTy; bvPre; bvFrom; ⟪go⟫; ⟪_⟫; allSel; Datum; datum; cylTy)
 module IL = ILG K B (λ _ → inj (brep kAll badΘ)) top? (λ _ → false)
 open CLs.ComprehensionLawsGen K B _==K_ ==K-sound ==K-refl _==B_ ==B-sound ==B-refl (inj (brep kAll badΘ))
   using (==Ty-[]; ==Tm-[]; ==Ty-refl; ==Tm-refl)
@@ -527,6 +527,47 @@ module Stab (σ : Sub) (l : LC σ) where
     resBody-st d m ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] arr (arr _ _ _) _ _) _ ()
     resBody-st d m ((ε ▸[ _ ] arr ⋆ _ _) ▸[ _ ] arr ⋆ _ _) (_ ,ₛ _) ()
 
+  -- The inv-source condition (kernel-soundness.md §34.5) is stable.
+  sortFreeK-st : ∀ d m Δ t → T (sortFreeK d m Δ t) → T (sortFreeK d m (Δ [ σ ]tel) (t [ σ ]tm))
+  sortFreeK-st d m Δ (bvar e j) p rewrite IL.basedIn-[] σ l m Δ j = p
+  sortFreeK-st d m Δ (var _) ()
+  sortFreeK-st d m Δ (coh _ _ _) ()
+  sortFreeK-st d m Δ (cst _) ()
+  sortFreeK-st d m Δ (bnd _ _ _ _) ()
+
+  mutual
+    invSrcK-st : ∀ d m Δ S → T (invSrcK d m Δ S) → T (invSrcK d m (Δ [ σ ]tel) (S [ σ ]tm))
+    invSrcK-st d m Δ S =
+      ∨-map (isTop? S ∨ sortFreeK d m Δ S) _
+        (∨-map (isTop? S) _ (IL.isTop-[] σ l S) (sortFreeK-st d m Δ S))
+        (limInvK-st d m Δ S)
+
+    limInvK-st : ∀ d m Δ S → T (limInvK d m Δ S) → T (limInvK d m (Δ [ σ ]tel) (S [ σ ]tm))
+    limInvK-st d m Δ (bnd b zero Tel ⟨⟩) p with lim? b
+    ... | just Θ′ rewrite len-tel[] Tel σ =
+      ∧-map ((b ==B inj (brep kAll Θ′)) ∧ (len Tel ==ℕ P.len Θ′)) (limInvTel d m Δ Tel) (λ x → x) (limInvTel-st d m Δ Tel) p
+    ... | nothing = p
+    limInvK-st d m Δ (bnd b zero Tel (_ ,ₛ _)) ()
+    limInvK-st d m Δ (bnd b (suc _) Tel _) ()
+    limInvK-st d m Δ (var _) ()
+    limInvK-st d m Δ (bvar _ _) ()
+    limInvK-st d m Δ (coh _ _ _) ()
+    limInvK-st d m Δ (cst _) ()
+
+    limInvTel-st : ∀ d m Δ Tel → T (limInvTel d m Δ Tel) → T (limInvTel d m (Δ [ σ ]tel) (Tel [ σ ]tel))
+    limInvTel-st d m Δ ε _ = tt
+    limInvTel-st d m Δ (Tel ▸[ _ ] arr ⋆ t _) = ∧-map (limInvTel d m Δ Tel) _ (limInvTel-st d m Δ Tel) (invSrcK-st (suc d) m Δ t)
+    limInvTel-st d m Δ (Tel ▸[ _ ] arr (arr A a b) t _) = ∧-map (limInvTel d m Δ Tel) _ (limInvTel-st d m Δ Tel) (natK-st (suc d) m t)
+    limInvTel-st d m Δ (Tel ▸[ _ ] ⋆) ()
+
+  invOKK-st : ∀ m Δ ms A → T (invOKK m Δ ms A) → T (invOKK m (Δ [ σ ]tel) ms (A [ σ ]ty))
+  invOKK-st m Δ ms A = IL.∨-mono (not (hasInv ms)) (go A)
+    where
+    go : ∀ A → T (invTyK m Δ A) → T (invTyK m (Δ [ σ ]tel) (A [ σ ]ty))
+    go ⋆ p = p
+    go (arr ⋆ S T₀) = ∧-map (invSrcK 0 m Δ S) _ (invSrcK-st 0 m Δ S) (invSrcK-st 0 m Δ T₀)
+    go (arr (arr A a b) t u) = IL.invSrc-stable σ l m Δ (arr (arr A a b) t u)
+
   okBaseK-st : ∀ m mb → T (okBaseK m mb) → T (okBaseK m (IL.mapP σ l mb))
   okBaseK-st m nothing ()
   okBaseK-st m (just (S , T₀)) p = ∧-map (srcK 0 m S) (tgtOK m T₀) (srcK-st 0 m S) (IL.tgt-stable σ l m T₀) p
@@ -534,11 +575,13 @@ module Stab (σ : Sub) (l : LC σ) where
   posFromK-st : ∀ m Δ → T (posFromK m Δ) → T (posFromK m (Δ [ σ ]tel))
   posFromK-st m ε _ = tt
   posFromK-st m (Δ ▸[ ms ] A) p rewrite len-tel[] Δ σ =
-    ∧-map (posFromK m Δ) (marksOKAt m (len Δ) ms ∧ ((len Δ <ℕ m) ∨ okBaseK m (base A)))
+    ∧-map (posFromK m Δ) (marksOKAt m (len Δ) ms ∧ ((invOKK m Δ ms A ∧ hdrOK m Δ A) ∧ ((len Δ <ℕ m) ∨ okBaseK m (base A))))
       (posFromK-st m Δ)
-      (∧-map (marksOKAt m (len Δ) ms) ((len Δ <ℕ m) ∨ okBaseK m (base A)) (λ x → x)
-        (IL.∨-mono (len Δ <ℕ m)
-          (λ q → T-≡ (cong (okBaseK m) (sym (IL.base-[] σ l A))) (okBaseK-st m (base A) q)))) p
+      (∧-map (marksOKAt m (len Δ) ms) ((invOKK m Δ ms A ∧ hdrOK m Δ A) ∧ ((len Δ <ℕ m) ∨ okBaseK m (base A))) (λ x → x)
+        (∧-map (invOKK m Δ ms A ∧ hdrOK m Δ A) ((len Δ <ℕ m) ∨ okBaseK m (base A))
+          (∧-map (invOKK m Δ ms A) (hdrOK m Δ A) (invOKK-st m Δ ms A) (IL.hdrOK-stable σ l m Δ A))
+          (IL.∨-mono (len Δ <ℕ m)
+            (λ q → T-≡ (cong (okBaseK m) (sym (IL.base-[] σ l A))) (okBaseK-st m (base A) q))))) p
 
   positiveK-st : ∀ Δ → T (positiveK Δ) → T (positiveK (Δ [ σ ]tel))
   positiveK-st Δ p =

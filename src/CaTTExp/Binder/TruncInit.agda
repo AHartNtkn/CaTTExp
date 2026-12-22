@@ -111,9 +111,37 @@ okBase′ m (just (S , T₀)) = srcOK′ m S ∧ IC.tgtOK m T₀
 entryOK′ : Nat → Ty → Bool
 entryOK′ m A = okBase′ m (IC.base A)
 
+-- An operation marked inv needs a source satisfying the target
+-- condition (kernel-soundness.md §34.5; Init's `invOK`): ⊤ or a sort
+-- over no base, or here also a limit source whose arguments are each
+-- such, or the identity on such a sort (a finite limit of sorts; no
+-- X-free object other than ⊤). The target is ⊤ or a sort over no base.
+-- Cells and sort marks over bases: as in Init (`invSrc`, `hdrOK`).
+isIdFree : Nat → Ctx → Tm → Bool
+isIdFree m Δ (coh (ε ▸[ [] ] ⋆) (arr ⋆ (var zero) (var zero)) (⟨⟩ ,ₛ s)) = IC.freeSort m Δ (IC.srt m s)
+isIdFree m Δ _ = false
+
+argInv : Nat → Ctx → Tm → Bool
+argInv m Δ t = IC.invEnd m Δ t ∨ isIdFree m Δ t
+
+allArgsInv : Nat → Ctx → Sub → Bool
+allArgsInv m Δ ⟨⟩       = true
+allArgsInv m Δ (σ ,ₛ t) = allArgsInv m Δ σ ∧ argInv m Δ t
+
+limInvSrc : Nat → Ctx → Tm → Bool
+limInvSrc m Δ (bnd (lu (base (limF Θ))) zero ε σ) = allArgsInv m Δ σ
+limInvSrc m Δ _ = false
+
+invSrc′ : Nat → Ctx → Ty → Bool
+invSrc′ m Δ (arr ⋆ S T₀) = (IC.invEnd m Δ S ∨ limInvSrc m Δ S) ∧ IC.invEnd m Δ T₀
+invSrc′ m Δ A            = IC.invSrc m Δ A
+
+invOK′ : Nat → Ctx → List Mark → Ty → Bool
+invOK′ m Δ ms A = not (IC.hasInv ms) ∨ invSrc′ m Δ A
+
 posFrom′ : Nat → Ctx → Bool
 posFrom′ m ε             = true
-posFrom′ m (Δ ▸[ ms ] A) = posFrom′ m Δ ∧ IC.marksOKAt m (len Δ) ms ∧ ((len Δ <ℕ m) ∨ entryOK′ m A)
+posFrom′ m (Δ ▸[ ms ] A) = posFrom′ m Δ ∧ IC.marksOKAt m (len Δ) ms ∧ (invOK′ m Δ ms A ∧ IC.hdrOK m Δ A) ∧ ((len Δ <ℕ m) ∨ entryOK′ m A)
 
 positive′ : Ctx → Bool
 positive′ Δ = ((0 <ℕ IC.sorts Δ) ∧ posFrom′ (IC.sorts Δ) Δ) ∧ IC.basedOK Δ

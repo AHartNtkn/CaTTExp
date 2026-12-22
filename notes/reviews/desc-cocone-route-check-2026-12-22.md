@@ -218,6 +218,8 @@ In dimension 2 the states are paths of 1-cells and legs, and point 3 is step 3 o
 
 **What has to be proved** is point 2: one statement for each head h, over Cone(Q; c), with units put into some arguments. This also covers (Unit) of §4.5. The faces need no separate induction, because N is defined on them by the same recursion. This is close to the normalization argument (N1)–(N3) of `conservativity-reduction.md` §11, with N as the normalizing comparison.
 
+**Generality.** The statement should be proved once for the sink shapes of `g-loops-all-shapes-2026-12-22.md` (PR 2425): Cone, Tr_n, Cocone and coTr_n, and Desc^μ through the cocone. For Tr_n, N then also splits the distributors D(z; X, Y) described there. I have not checked that note.
+
 ## 5. The two routes
 
 | | Cocone route (PR 2318) | Cylinder route (PR 2326) |

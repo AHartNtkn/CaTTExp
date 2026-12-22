@@ -96,7 +96,7 @@ Cone and Tr_n are **computed** shapes: the cones over (f ; g) ; k and over f ; (
 **(BREP) Representability with a bound context.** The parameters are as follows.
 - A context Γ.
 - A **positive** context Δ over Γ, with finitely many distinguished object variables X₁, …, X_m. Each X_i may have a fixed base, that is a map X_i → B_i with B_i over Γ, and then operations into X_i are taken over B_i.
-  - In the target of each operation, X_i occurs only as X_i itself, or inside homs Hom_{X_i}(x, y), cotensors [K, X_i] by objects K not mentioning the X's, and finite limits of these.
+  - In the target of each operation, X_i occurs only as X_i itself, or inside homs Hom_{X_i}(x, y), cotensors and lax cotensors [K, X_i] by objects K not mentioning the X's, and finite limits of these.
   - In the source of each operation, X_i occurs only inside finite limits, colimits, and cotensors by fixed objects.
   - Nothing is contravariant in X_i.
   - Δ may also contain cell variables between composites of earlier operations, and `inv` marks.

@@ -6,7 +6,7 @@
 
 1. **Marks on D² alone are excluded** (§2).
 2. **Marks on D² ∨ I are excluded** (§3), under the conventions of §1. They pass the test that kills marks on D² and the transition test of `k-core-by-homs.md` §3, but two different fibrations over D² then have the same fibres.
-3. **Density stays open.** This rules out two kinds of mark, not every structure.
+3. **Density stays open.** This rules out three kinds of mark, not every structure. The third is the chain shape of §4, excluded by the same argument (§5).
 4. **What a countermodel with point fibres must look like** (§4): the smallest case (SUSP) holds as soon as one explicit map lifts. So its extra maps must already show on chains s → q → t.
 
 ## 1. The structures tested
@@ -66,8 +66,17 @@ For Q = I the shape is D² with both its boundary arrows factored, s → p → t
 
 One trap: ev₀ : [I, A]^♮ → A is not a cartesian fibration when A has non-invertible 2-cells. Precomposition with a 2-cell f ⇒ f′ gives only a lax triangle, which is not a point of the pseudo cotensor. So V cannot be computed by base change over ΣQ.
 
-## 5. Open items
+## 5. Marks on the chain shape [sketch]
+
+Let T be s → p → t, s → p′ → t with a 2-cell α between the composites. This is the shape §4 asks for at Q = I. Use §3's argument with D² in place of T♭: B = D², and E := D² ↓ B, with x over 0 and a, b, y over 1, and χ : x ⇒ y over β. Let E⁺ be E with one more family of marks: every map T → E with s ↦ x, t ↦ y and α ↦ χ, whatever p and p′ are.
+- *Fibres.* Every new mark uses x, which lies over 0, and y, which lies over 1. So the fibres do not change.
+- *(CF-1).* A pseudo cylinder in B starting under a new mark cannot move s, by naturality at the two composites, and t is already at 1. It may move p and p′ from 0 to 1. The result is again a new mark.
+- So E⁺ is a fibration with the fibres of E, and E ≃ E⁺ by Lemma D⁺. If the map with p = p′ = y was not marked in E, this is a contradiction.
+
+**A lead for a proof of (SUSP) at Q = I.** E⁺ is the largest sub-object of A ↓ A that has the fibres of M ↓ A, among the marks considered. In general let N ⊆ A ↓ A be the largest sub-object whose fibre over t is that of M ↓ A. It exists in every structure, by the relative cone X^◁ of `k-core-by-homs.md` §3. It contains the identity section A, and it is full in A ↓ A. **If N, or a sub-object of it that contains A and M ↓ A, is a fibration, then M ≃ A.** N itself is not closed under pushing along pseudo arrows: a map Z → N can cross over a constant arrow q with a non-constant arrow Z → Q / q. One has to cut N down by the condition that all pushes stay in it. For this, base change along an arrow I → A needs a right adjoint. That is plausible for A = D², and doubtful when Q has non-trivial retracts. I have not carried it out.
+
+## 6. Open items
 
 1. Density for W with non-invertible 2-cells: "Verify coherence for homwise Steiner diagrams". §4 is an entry point.
-2. Marks on the chain shape of §4: this thread, next.
-3. A second reading of §§2–4: coordinator to assign.
+2. The lead of §5, a proof of (SUSP) at Q = I: this thread, next.
+3. A second reading of §§2–5: coordinator to assign.

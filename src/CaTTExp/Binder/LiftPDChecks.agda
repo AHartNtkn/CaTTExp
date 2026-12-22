@@ -41,6 +41,7 @@ open import CaTTExp.Binder.LiftBArgs using (module LC; module CS; U₄; UN; vb; 
 import CaTTExp.Binder.LiftBAmbig as Amb
 import CaTTExp.Binder.LiftBUnique as Uni
 module CaTTExp.Binder.LiftPDChecks where
+open Signature 𝕊 using (_==Tm_)
 
 module LP = LiftPD.Tower 𝕊 (markᶜ headMark)
 import CaTTExp.Binder.Typing LC.liftSig as CT
@@ -137,4 +138,19 @@ middle = pres (CEPo.tyE Γᶜ) (βD 0) ++ pres (CEP.tyE Γᶜ) (βD 0) ++ pres (
 
 middle-ok : middle ≡ true ∷ false ∷ false ∷ true ∷ true ∷ []
 middle-ok = refl
+
+-- The rejection is not a cut-off: the middle-object index is rejected
+-- at higher levels too, and its declaration is well typed with the
+-- erasure of the default head.
+βD0 : CS.Tm
+βD0 = βD 0
+idx0 : CS.Ctx
+idx0 = Pᶜ CS.⧺ (CS.ε CS.▸ entry U₄) CS.⧺ upTel 1 TelL
+
+higher : List Bool
+higher = LP.sideAt 17 (old (brep kBeta pt) , 4 , 1) 0 idx0 ∷ LP.sideAt 24 (old (brep kBeta pt) , 4 , 1) 0 idx0
+  ∷ is-just (CEP.tyE Γᶜ U₄) ∷ (LC.uTm U₄ ==Tm LC.uTm UN) ∷ []
+
+higher-ok : higher ≡ false ∷ false ∷ true ∷ true ∷ []
+higher-ok = refl
 

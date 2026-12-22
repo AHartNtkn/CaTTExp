@@ -18,22 +18,26 @@
 -- well-formed context and the generic output a well-formed type over
 -- it, the heads in it typed by their own signature (boundaries read
 -- from their own labels, never from an outer dictionary). This module
--- adds exactly that check to `LiftP`'s side condition:
+-- adds that check to `LiftP`'s side condition (the equivalence with
+-- §4's equations is the analysis's exactness argument, on paper):
 --
 --   bsideᴰ x y Δᶜ  =  LiftP.bsideᶜ x y Δᶜ  ∧  the closed argument
 --     telescope, opened, is a well-formed context, and the closed
 --     output, opened over it, is a well-formed type,
 --
--- both decided by the kernel's own checker (`CheckErased`) for the
--- closed signature itself. The checker's recursion through the heads
--- of the output is made finite by fuel: the signature is the limit of
--- the tower sigAt n, in which level n + 1 checks outputs with level
--- n's checker, and level 0's guard rejects; a former occurrence uses
--- level `fuel Δᶜ` (fuel grows with the index). The analysis's rank
--- argument (§4, "Finiteness") says that the recursion through
--- generated heads terminates; the fuel bound is not proved to suffice,
--- so a too-small fuel could only reject, never accept wrongly: every
--- level's guard is a genuine check by the kernel's checker.
+-- decided by the kernel's checker (`CheckErased`). The recursion
+-- through the heads of the output is cut by a tower: sigAt n has side
+-- condition sideAt n, whose guard checks with sigAt (n - 1)'s checker,
+-- and sideAt 0's guard rejects. The kernel signature is sigAt N for
+-- one fixed level N = `level` (every occurrence, so no head is checked
+-- at a level other than its own). Soundness: the levels are monotone
+-- (sideAt n implies sideAt (n + 1), by induction on n, since the
+-- checker uses the side condition only as a Boolean premise of the
+-- binder rule; argued, not proved here), so an interface that checks
+-- with sigAt (N - 1) checks with the kernel's sigAt N, and an accepted
+-- former's output is well-formed in the kernel's own signature. The
+-- cost of the cut: a term whose heads must nest more than N levels
+-- deep to check is rejected (never accepted wrongly).
 --
 -- The mark function of the checker is a module parameter, as in
 -- `CheckErased` (for closed BrepCoh: `markᶜ headMark`, as in the
@@ -86,8 +90,9 @@ mutual
   szSub L.⟨⟩       = 1
   szSub (σ L.,ₛ t) = suc (szSub σ + szTm t)
 
-fuel : L.Ctx → Nat
-fuel Δᶜ = szTel Δᶜ
+-- The fixed level of the kernel signature.
+level : Nat
+level = 16
 
 module Tower (mark : L.Ctx → BM.Mark → L.Tm → Bool) where
 
@@ -119,9 +124,8 @@ module Tower (mark : L.Ctx → BM.Mark → L.Tm → Bool) where
     sigAt : Nat → Signature
     sigAt n = sigWith (sideAt n)
 
-  -- Within the tower a level's heads are checked at that level.
   sideᴰ : BL → Nat → L.Ctx → Bool
-  sideᴰ x y Δᶜ = sideAt (fuel Δᶜ) x y Δᶜ
+  sideᴰ x y Δᶜ = sideAt level x y Δᶜ
 
   liftSigD : Signature
   liftSigD = sigWith sideᴰ

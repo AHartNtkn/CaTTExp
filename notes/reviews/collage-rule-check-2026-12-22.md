@@ -12,7 +12,7 @@
 | "(COLL) is density restated, exactly" | **True level by level.** For unbounded W only density ⟹ (EF) is known (§3) |
 | (EQ-pt) ⟹ (D)^k ⟹ T_k has its lifting rule | **Correct.** Nothing else new is assumed, but the plain core is still needed (§4) |
 | "SUB at the k-cores gives (D)^k"; "all three have the same strength" | **Not justified.** Only one direction is known (§5) |
-| (EQ-pt) ⟹ (INV-pt) | **Correct for every k**, by a short argument that also closes a possible circle (§6) |
+| Proposition 3, (EQ-pt) ⟹ (INV-pt) and (FULL-mark) at maps | **Correct for every k**, with no circle and one line to add (§6) |
 | (COLL) sound (§2 Step 2), finite premise (§3) | Correct, relative to the citations (§7) |
 | k-cores can then be dropped from SUB | **Not yet:** `grpd_k` on INIT sorts must move to the cotensor datum first (§4) |
 
@@ -77,7 +77,7 @@ What this rests on:
 - *Rules already in the kernel:* C1′, (GLB), INIT, DESC at both variances.
 - *The groupoid core.* T_1 is Core(Y). So SUB stays at the plain core, or Core_def is used with the extra clauses of `sub-narrowing-plan-check-2026-12-22.md` §3.
 
-**One change must come first.** `grpd_k` on an INIT sort X is an operation X → Sub(X; k-core), and `lim` admits Sub as a target. T_k(X) is an initial-model term, and `lim` does not admit those. So replacing Sub by T_k would make every INIT signature with a `grpd_k` sort illegal for k ≥ 2. The datum of `grpd-datum.md` §7.1.4, s : [Dᵏ, X] → [Dᵏ⁻¹, X], avoids this. With it, the marks need no k-core at all, and T_k is needed only for the closure clauses (O-colim) and (O-init-g).
+**One change must come first.** `grpd_k` on an INIT sort X is an operation X → Sub(X; k-core), and `lim` admits Sub as a target. T_k(X) is an initial-model term, and `lim` does not admit those. So replacing Sub by T_k would make every INIT signature with a `grpd_k` sort illegal for k ≥ 2. The datum of `grpd-datum.md` §7.1.4, s : [Dᵏ, X] → [Dᵏ⁻¹, X], avoids this. With it, the marks need no k-core at all, and T_k is needed only for the closure clauses (O-colim) and (O-init-g). `groupoid-core.md` §1.28 (kernels K_A and K_B) already plans it this way. The note's §5 should mention it.
 
 ## 5. The comparison table
 
@@ -85,16 +85,16 @@ The column for SUB says that the k-cores give (D)^k "by r6's equivalence", and t
 
 So the known relation is one-way: (EQ-pt) gives the k-cores at each finite k. Whether the k-cores give (D)^k is open. (EQ-pt) is a sound principle and a natural one, so this is not an objection to it. But the exchange may strengthen the kernel, and the note should say so.
 
-## 6. (INV-pt) from (EQ-pt)
+## 6. Proposition 3: (INV-pt) and (FULL-mark) at maps from (EQ-pt)
 
-*k = 1.* The key claim is that the identities d : Z → P := [I, Z]^♮ are fully faithful. The note argues with an arrow of P at a point. It has to hold for a family X of any shape, and there "pseudo and invertible at the ends, hence invertible" looks like (INV-pt) itself. It is not, by this argument:
-- An X-family of arrows of P between identities is a pseudo cell β between maps h₀, h₁ : X ⊗ I → Z which is an identity on X ⊗ ∂I.
-- Take the naturality cell of β at the *one* generic 1-cell X ⊗ I of X ⊗ I. It is `inv`, as a cell between maps out of X, because β is ps. Its other two sides are identities. So it is a cell h₀ ≅ h₁, and it is all of β.
-- So the object of such families is [I, Z], by h₀. ∎
+*Read as rewritten in PR 2254, which came in during this check.* **Correct, for every k.**
+- *Step 1.* Correct. The cylinder from β to σ*c has identities below, β⁻ on the target face and a cancellation cell on top.
+- *Step 2.* Correct. After contracting the source face, what is left is a target face with an invertible filler to the identity.
+- *Step 3.* This is where a hidden use of (INV-pt) would sit: "ps, and invertible at the ends" must give invertibility for a family Q of any shape. It does. The cell ã ; α lives over Q ⊗ I, and it is tested on the generators of I with parameters in Q, not at points of Q ⊗ I. The ends are `inv` as cells between maps out of Q, by Step 1. The interchanger a ⊗ α is `inv` in the same sense by (PS-fac), as α is the later factor. I had found the same argument for the k = 1 version, with the naturality cell at the generic 1-cell.
+- *One line to add in Step 3.* "The comparison is monic, because [I, J] → [I, W] is and factors through Q" also needs Q → [I, W] to be monic. (⊤ → S¹ → ⊤ is monic, and its first map is not.) It is, as a base change of v × v.
+- *Steps 4, 5 and the Corollary.* Correct. Nothing uses FULL, (INV-pt), (GLB), (G-abs) or Lemmas D^±, so there is no circle with Proposition 1.
 
-*k ≥ 2.* Let P_k be the object of k-cells with pseudo top, and d_k : [Dᵏ⁻¹, Z] → P_k the degenerate ones. An X-family of arrows of P_k between degenerate cells is a cylinder on Dᵏ. Its two k-dimensional fillers c⁻, c⁺ are joined by a (k+1)-cell, the naturality cell of the top at the generic 1-cell. That cell is `inv`. So the family is a cylinder on Dᵏ⁻¹, up to an `inv` cell, and d_k is fully faithful. The rest is as at k = 1: J := W ×_{P_k} [Dᵏ⁻¹, Z] → W is fully faithful, generic points lift, and (EQ-pt) with (S-conj) makes the cell `inv`. ∎
-
-This uses the ps rules, limits and (S-conj), and not (INV-pt), (GLB), (G-abs) or Lemmas D^±. So there is no circle. (FULL-mark) at maps follows as the note says, and can be dropped if (EQ-pt) is adopted. The effect is that one rule about marks is exchanged for another.
+So the clause at maps can be dropped if (EQ-pt) is adopted.
 
 ## 7. §2 Step 2 and the finite premise
 

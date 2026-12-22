@@ -44,7 +44,19 @@
 --     [U, V] (residual BREP's Λ and β with n = 2), exact types, and a
 --     negative (a body whose apex is not after A); the other evaluation
 --     rows at a nonempty apex are not checked. Goals at levels ≥ 1
---     need Λ/β on cells for residual BREP (S40(e4)): not here.
+--     need Λ/β on cells for residual BREP (S40(e4)), see §6.
+--   * Λ and β on cells for the left residual (§6, formers rl, rb): for
+--     a 2-cell α : u ⇒ v between maps ⟪A, U⟫ → C, Λα : Λu ⇒ Λv (exact
+--     type), Λ on a 3-cell (exact type), and β_α in both directions,
+--     whose type is checked against a hand-built
+--     (⟪A, Λα⟫ ▹ e^ℓ) ∗₁ β_v ⇛ β_u ∗₁ α with well-typed sides.
+--     Negatives: rl at a map body, rb at a 3-cell body, a body over
+--     ⟪U, A⟫ → C in a well-formed context, and a nonempty Δ. These are
+--     the left evaluation row's level-1 goals c and ε in the case where
+--     the faces are Λu, Λv and the collars β_u, β_v (A\C, Δ empty);
+--     arbitrary collars and ε's invertibility are not encoded. The
+--     inner-slot rows' level-1 goals also need the slot laws' action on
+--     cells (S40(e1)).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -561,3 +573,103 @@ module PR = PairRowR (var 0) (var 1) (var 2) (var 3) (var 4)
 pairRowR-c : tyOf Γq PR.b̂ ∷ tyOf Γq PR.c ∷ [] ≡
   just (arr ⋆ PR.UV PR.ZW) ∷ just (arr ⋆ PR.TW (var 3)) ∷ []
 pairRowR-c = refl
+
+------------------------------------------------------------------------
+-- 6. Λ and β on cells for the left residual (formers rl, rb).
+--
+-- Γc = (A C U : ⋆, u v : ⟪A, U⟫ → C, α : u ⇒ v, w : ⟪A, U⟫ → C,
+--       α′ : u ⇒ v, Ξ : α ⇒ α′).
+
+Γc : Ctx
+Γc = ε ▸ ⋆ ▸ ⋆ ▸ ⋆
+       ▸ arr ⋆ (lstT (var 0 ∷ var 2 ∷ [])) (var 1)
+       ▸ arr ⋆ (lstT (var 0 ∷ var 2 ∷ [])) (var 1)
+       ▸ arr (arr ⋆ (lstT (var 0 ∷ var 2 ∷ [])) (var 1)) (var 3) (var 4)
+       ▸ arr (arr ⋆ (lstT (var 0 ∷ var 2 ∷ [])) (var 1)) (var 3) (var 4)
+       ▸ arr (arr (arr ⋆ (lstT (var 0 ∷ var 2 ∷ [])) (var 1)) (var 3) (var 4)) (var 5) (var 6)
+
+XU : Tm
+XU = lstT (var 0 ∷ var 2 ∷ [])
+
+Bc₁ Bc₂ Bc₃ : Ty
+Bc₁ = arr ⋆ XU (var 1)
+Bc₂ = arr Bc₁ (var 3) (var 4)
+Bc₃ = arr Bc₂ (var 5) (var 6)
+
+cTel : Ty → Tm → Ctx
+cTel B t = TθH (var 0) (var 1) ▸ tag ⋆ (var 2) ▸ tag B t
+
+ΛT : Ty → Tm → Tm
+ΛT B t = bnd (mm (rsd rLam shL 1)) 0 (cTel B t) ⟨⟩
+
+ΛC βC βCI : Ty → Tm → Tm
+ΛC  B t = bnd (rl 1) 0 (cTel B t) ⟨⟩
+βC  B t = bnd (rb 1 true) 0 (cTel B t) ⟨⟩
+βCI B t = bnd (rb 1 false) 0 (cTel B t) ⟨⟩
+
+AC : Tm
+AC = lhomT (var 0) (var 1)
+
+-- Λα : Λu ⇒ Λv, and Λ on the 3-cell Ξ : Λα ⇒ Λα′ — exact types.
+lamCell-checks :
+  tyOf Γc (ΛC Bc₂ (var 5)) ∷ tyOf Γc (ΛC Bc₃ (var 7)) ∷ [] ≡
+  just (arr (arr ⋆ (lstT (var 2 ∷ [])) AC) (ΛT Bc₁ (var 3)) (ΛT Bc₁ (var 4))) ∷
+  just (arr (arr (arr ⋆ (lstT (var 2 ∷ [])) AC) (ΛT Bc₁ (var 3)) (ΛT Bc₁ (var 4)))
+            (ΛC Bc₂ (var 5)) (ΛC Bc₂ (var 6))) ∷ []
+lamCell-checks = refl
+
+-- β on the 2-cell α, both directions: well-typed, with well-formed types.
+betaCell-wf : wfTy Γc (βC Bc₂ (var 5)) ∷ wfTy Γc (βCI Bc₂ (var 5)) ∷ [] ≡ true ∷ true ∷ []
+betaCell-wf = refl
+
+-- Negatives: rl at a map body (that is rsd's Λ, not a cell); rb at a
+-- 3-cell body; rl with a body over ⟪U, A⟫ → C (apex before A).
+Γc′ : Ctx
+Γc′ = ε ▸ ⋆ ▸ ⋆ ▸ ⋆
+        ▸ arr ⋆ (lstT (var 2 ∷ var 0 ∷ [])) (var 1)
+        ▸ arr ⋆ (lstT (var 2 ∷ var 0 ∷ [])) (var 1)
+        ▸ arr (arr ⋆ (lstT (var 2 ∷ var 0 ∷ [])) (var 1)) (var 3) (var 4)
+
+cell-negs :
+  tyOf Γc (ΛC Bc₁ (var 3)) ∷ tyOf Γc (βC Bc₃ (var 7)) ∷
+  tyOf Γc′ (ΛC (arr (arr ⋆ (lstT (var 2 ∷ var 0 ∷ [])) (var 1)) (var 3) (var 4)) (var 5)) ∷ [] ≡
+  nothing ∷ nothing ∷ nothing ∷ []
+cell-negs = refl
+
+-- Negative: a telescope with a nonempty bound part Δ (one object before
+-- the tags) is rejected (rl is stated for Δ empty).
+cell-neg-Δ : tyOf Γc (bnd (rl 1) 0 (ε ▸ ⋆ ▸ tag ⋆ (var 0) ▸ tag ⋆ (var 1) ▸ tag ⋆ (var 2) ▸ tag Bc₂ (var 5)) ⟨⟩) ≡ nothing
+cell-neg-Δ = refl
+
+-- The context of the last negative is well formed, so it is rejected by
+-- the former's check of the body against the entry.
+cell-neg-ctx : is-just (V.ctx? (Γc′ ⧺ cTel (arr (arr ⋆ (lstT (var 2 ∷ var 0 ∷ [])) (var 1)) (var 3) (var 4)) (var 5))) ≡ true
+cell-neg-ctx = refl
+
+-- The exact type of β_α, built by hand:
+--   (⟪A, Λα⟫ ▹ e^ℓ) ∗₁ β_v  ⇛  β_u ∗₁ α.
+module BetaCellHand where
+  Λu Λv Λα eℓ XA aU aV cl xu xv wr βu βv l r : Tm
+  Λu = ΛT Bc₁ (var 3)
+  Λv = ΛT Bc₁ (var 4)
+  Λα = ΛC Bc₂ (var 5)
+  eℓ = eLT (var 0) (var 1)
+  XA = lstT (var 0 ∷ AC ∷ [])
+  aU = actT (var 0 ∷ []) (var 2 ∷ []) AC [] Λu
+  aV = actT (var 0 ∷ []) (var 2 ∷ []) AC [] Λv
+  cl = cellActT (var 0 ∷ []) (var 2 ∷ []) AC [] 1 (⟨⟩ ,ₛ Λu ,ₛ Λv ,ₛ Λα)
+  xu = cmp XU XA (var 1) aU eℓ
+  xv = cmp XU XA (var 1) aV eℓ
+  wr = rw XU XA (var 1) aU aV cl eℓ
+  βu = bnd (mm (rsd rBeta shL 1)) 0 (cTel Bc₁ (var 3)) ⟨⟩
+  βv = bnd (mm (rsd rBeta shL 1)) 0 (cTel Bc₁ (var 4)) ⟨⟩
+  l  = vc XU (var 1) xu xv (var 4) wr βv
+  r  = vc XU (var 1) xu (var 3) (var 4) βu (var 5)
+
+betaCell-type : tyOf Γc (βC Bc₂ (var 5)) ≡
+  just (arr (arr (arr ⋆ XU (var 1)) BetaCellHand.xu (var 4)) BetaCellHand.l BetaCellHand.r)
+betaCell-type = refl
+
+-- The pieces are themselves well typed (so the type is not junk).
+betaCell-pieces : wfTy Γc BetaCellHand.l ∷ wfTy Γc BetaCellHand.r ∷ [] ≡ true ∷ true ∷ []
+betaCell-pieces = refl

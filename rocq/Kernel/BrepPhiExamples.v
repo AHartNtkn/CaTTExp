@@ -250,7 +250,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* Λ on cells at a general Φ: a cell of cones α : f ; π ⇛ g ; π gives
    Λα : f ⇒ g. At the product, with f = g = ⟨f, g⟩ and α the identities. *)
 Definition lamc_ P E Θ θ q v W f g a :=
-  former (n_phi (mk_phi g_lam_cell (len P) q 0))
+  former (n_phi (mk_phi g_lam_cell (len P) q (len Θ)))
     (d_ctx P [] (d_ctx E [] (d_ctx Θ [] (d_sub θ (d_sub v (d_tm W (d_tm f (d_tm g (d_sub a d_nil)))))))))
     (id_sub_n name (len P)).
 Definition sndl := leg_ AB two (subs [var 0; var 1]) 2 1 (model PW 2 (subs [var 0; var 1]) AB).

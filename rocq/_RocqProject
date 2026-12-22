@@ -95,6 +95,7 @@ Kernel/Cones.v
 Kernel/BrepPhi.v
 Kernel/BrepPhiNatural.v
 Kernel/BrepPhiTyped.v
+Kernel/BrepPhiFuel.v
 Kernel/BrepPhiExamples.v
 Kernel/HookExamples.v
 Kernel/ObjectGrades.v

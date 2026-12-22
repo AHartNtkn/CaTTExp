@@ -213,7 +213,13 @@ Fixpoint beta_ext_from (cell : nat -> Ty K) n (args : list (Tm K) -> Sub K) (D :
       let ups := map (fun t' => var (len D - t + t')) (seq 0 n) in
       beta_ext_from cell n args (extend D (subst_ty (cell t) (args ups))) (S t) fuel'
   end.
-Definition beta_ext fs Θ args D := beta_ext_from (t_cell fs Θ) (len Θ) args D 0 (len Θ).
+Definition beta_ext fs Θ args D m := beta_ext_from (t_cell fs Θ) (len Θ) args D 0 m.
+
+(* The first j of n heads, padded: entries at or after j are never read by
+   the types that use the list, and leaving them out keeps every premise
+   within the head's rank (Kernel/Fuel.v). *)
+Definition upto (j : nat) (f : nat -> Tm K) (n : nat) : list (Tm K) :=
+  map (fun t => if Nat.ltb t j then f t else var 0) (seq 0 n).
 Definition cell_ext fs Θ args D := beta_ext_from (t_cell2 fs Θ) (len Θ) args D 0 (len Θ).
 
 (* Λ on cells: θs, W, U, f, the legs, n unused slots, the cells, g *)
@@ -243,7 +249,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
       | Some fs =>
           if phi_decl q E ms Θ θ fs && Nat.ltb j (len Θ) then
             let U := all_phi E ms Θ θ fsd q (id_sub_n K q) in
-            let legs := map (fun j' => leg_phi E ms Θ θ fsd q j' (id_sub_n K (len E))) (seq 0 (len Θ)) in
+            let legs := upto j (fun j' => leg_phi E ms Θ θ fsd q j' (id_sub_n K (len E))) (len Θ) in
             let T := subst_ty (cone_entry fs Θ j) (phi_sub Θ θ U legs) in
             Some (plain_rule q E ms T
                     [has_ctx E ms; has_ctx (phi_ext fs Θ θ U E) ms] no_verdict false)
@@ -275,10 +281,10 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
           let ds := ns ++ shift_marks p q ms in
           let md := model P q v E in
           let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) v in
-          let legs := map (fun t => leg_phi E ms Θ θ fsd q t md) (seq 0 n) in
+          let legs := upto n (fun t => leg_phi E ms Θ θ fsd q t md) n in
           let args := lam_cell_args (sub_terms (compose K θ md)) W U f g legs in
           if phi_decl q E ms Θ θ fs && low_dim Θ && t_pure2 fs Θ && Nat.eqb p (len P)
-             && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K a) n then
+             && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K a) n && Nat.eqb j n then
             Some (plain_rule p P ns (arr (arr star W U) f g)
                     [has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;
                      has_item P ns 1 (arr star W U) [] false; has_item P ns 2 (arr star W U) [] false;
@@ -296,14 +302,14 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
           let md := model P q v E in
           let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) v in
           let L := former (phi (mk_phi g_lam p q 0)) ix (id_sub_n K p) in
-          let legs := map (fun t => leg_phi E ms Θ θ fsd q t md) (seq 0 n) in
+          let legs := upto (S j) (fun t => leg_phi E ms Θ θ fsd q t md) n in
           let args := beta_args (sub_terms (compose K θ md)) W U L legs (sub_terms c) in
-          let βs := map (fun t => former (phi (mk_phi g_beta p q t)) ix (id_sub_n K (len D))) (seq 0 n) in
+          let βs := upto j (fun t => former (phi (mk_phi g_beta p q t)) ix (id_sub_n K (len D))) n in
           if phi_decl q E ms Θ θ fs && low_dim Θ && t_pure fs Θ && Nat.ltb j n && Nat.eqb p (len P)
              && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K c) n then
             Some (plain_rule p D ds (subst_ty (t_cell fs Θ j) (args βs))
                     [has_ctx P ns; has_tm P ns L (arr star W U) [];
-                     has_ctx (beta_ext fs Θ args D) ds] inv_verdict false)
+                     has_ctx (beta_ext fs Θ args D (S j)) ds] inv_verdict false)
           else None
       | None => None
       end

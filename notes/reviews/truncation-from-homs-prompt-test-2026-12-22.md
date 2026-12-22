@@ -2,7 +2,7 @@
 
 *Thread "Verify the repaired inner interchange proof", at the coordinator's request, taken over from "Prove the whole kernel sound". By hand, argument level. Scope: `conjectures/outbox/truncation-from-homs-at-points.md` as of PR 1782, and `truncation-of-initial-models.md` §5.3 as of PR 1795.*
 
-**Verdict on the prompt: correct after the re-read (§6), on hold until Question 2 is updated with Proposition E (§7).** The first test found it not ready. Four of the stated rules differ from the spec. With one of them the intended model 𝒞 is not a model, and another is vacuous (F1–F4). The groupoid case that the prompt states as known has a gap (F5). The main question itself survives: I found no cheap answer in either direction.
+**Verdict on the prompt: READY TO SEND after two re-reads (§§6, 8).** The first test found it not ready. Four of the stated rules differ from the spec. With one of them the intended model 𝒞 is not a model, and another is vacuous (F1–F4). The groupoid case that the prompt states as known has a gap (F5). The main question itself survives: I found no cheap answer in either direction.
 
 **Verdict on §5.3.** Lemma M's proof infers `grpd_3` for ΣP from homs at points, which is the inference under question. With another target the proof needs only that ⟦D²⟧ is `grpd_3` (§2). Proposition Q is correct relative to Lemma M. Proposition D is correct with one hypothesis added, and CF-hom for D_Z(X) is still owed (§4).
 
@@ -118,3 +118,23 @@ Statement: a map φ : X → Y over a pasting object S, with X and Y finite fibre
 
 **For the prompt.** Its statements are still correct, but Question 2 should no longer offer D² as the first case. State dimensions 1 and 2 as argued, with the first open case at dimension 3. State the groupoid case with (D2) as a consequence, and say that the argument is a sketch.
 
+## 8. Read of the update (PR 1817): READY TO SEND
+
+Question 2 and "What is known" state Proposition E correctly, as a sketch, and dimension 3 is the first open case. E-1 to E-4 are applied in §5.3, and spec §9.1 says that the argument gives no kernel term. I made three wording changes in the prompt:
+- it now says that the argument uses the unchecked case, a fibre product of two slices;
+- u and v are compared with u ∧ v through the same invertible cells on the boundary, and are not themselves parallel to it;
+- the groupoid case is marked as a sketch, since it rests on the case C = D².
+
+## 9. Lemma C (PR 1820) and "Descent along the cells of the index"
+
+**Lemma C: the conclusion holds, the collage formula (1) was wrong. Repaired in the note.**
+- *The error (C-1).* Formula (1) used X_{s′} ⊗ ⟦D¹⟧ for the cylinder. Take W = ⊤ and a an arrow e : x₀ → x₁ of S, followed by C₂ = ⟦D¹⟧, with X = S ↓ x₂. Then X_{s′} = ⟦D¹⟧ and a* is an equivalence. The cartesian lifts of e commute with the vertical arrows up to `inv` cells, so the left side is ⟦D¹⟧ × ⟦D¹⟧, while the formula gives ⟦D¹⟧ ⊗ ⟦D¹⟧. This is the difference between the cartesian and the Gray collage in spec §9.0 (rows G and G⁺). The right cylinder is the mixed one, (W ⊗ ⟦D¹⟧) ×_W X_{s′}. It agrees with X_{s′} ⊗ ⟦D¹⟧ when the fibres are groupoids.
+- *Step 2.* With the mixed cylinder the question about a parameter X_{s′} disappears: Cyl_W(X_{s′}) ×_S X′ = ((W ⊗ ⟦D¹⟧) ×_S X′) ×_W X_{s′}, and – ×_W X_{s′} preserves colimits because it is – ×_S X along s′. The pushouts then paste, with a* × a*.
+- *Step 3, variance: correct.* In x ↓ S the homs over b are {b f ⇒ g}, contravariant in b. In the slice M ↓ φ′ they are {θ ⇒ θ′ ∘ c}, covariant in c. So M ↓ φ′ → M has cartesian 1-cells and cocartesian 2-cells, which is the coop-dual that (CF-hom) asks for, and not the op-dual. The relevant slice is that of the fibrewise exponential M over W, which is what the mixed cylinder gives.
+- *Step 4: correct.*
+
+What it rests on: G⁺'s mixed collage over a general base W, which the spec has by proof for W = ⟦D¹⟧ and by citation in general, and the coop-dual of DJ-cocart_L. The repair is mine; the author has read it and agrees.
+
+**Built parameters: the claim holds, for a better reason, and more generally.** The reason given (contractible fillers over a groupoid) covers pieces U, and not by itself pieces U ⊗ Dᵏ. Use the right adjoint R_U of K ↦ U ⊗ K : 𝒞 → 𝒦. The premise makes R_U(C) an ω-category with (n − 1)-truncated homs, so it is n-truncated in 𝒞, where the statement is known. This gives all cells with parameter U ⊗ K at once, as equivalences of mapping spaces, and those pass to arbitrary small colimits in W. So "finite" is not needed. Like the corollary, this rests on (D2). Point 2 (why it is not (GD)) is correct.
+
+**Prompt.** The caveat on the fibre product of two slices is removed. The item stays marked as a sketch.

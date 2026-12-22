@@ -14,6 +14,8 @@ Five rules do not fit the record as specified. Each needs a new field, or a chan
 4. **Evidence must travel with substitutions.** As §4 states it, substituting an evidence-`inv` term for a marked variable breaks the occurrences that relied on that mark.
 5. **Tuple results.** Several rules conclude a structure rather than one cell: cone_h, κ, (DESC₀), (DESC_{k+1}). This works if each component is a head numbered in k, whose result type names its siblings at the same index. The note should say so, because the result field holds one type.
 
+The other reading (`rocq-kernel-design-closed-binders-2026-12-22.md`) found a defect of its own: hook tests must read through parameters, or an open derivation has no counterpart. That is a further requirement on the hooks field of item 1, and the two proposals combine: a hook is a field of the record, and its matcher also accepts a parameter whose argument ends in ι⟨I⟩. On (opq-mark) we differ: that reading treats it as handled per head, while here it is one of the cases the `lifts` field cannot state (item 3).
+
 None of these undoes the design. Items 1–3 change what R1 must be generic in, so they should be settled before R1 is built.
 
 ## 1. The rules attempted

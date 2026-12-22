@@ -1750,7 +1750,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 38 | (DESC-tr) as a lift schema (§7) | §40.2 (b) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §3 | DESC-tr in C (cited, verified); §39.7 |
 | 39 | (LOC-fib) with its functoriality line (§7) | §31 (componentwise, with the comparison into G(Loc) `inv` by the rule's own clause); A §5.3 for the transitions | yes: PR 1583 | — |
 | 40 | Multimaps, shape inputs, planar substitution (§8) | A §2, along D | yes: PR 1583 | row 41 |
-| 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (the independent review of the clause, §38.8, PASS WITH FIXES; soundness of the cylinder in `reviews/kernel-soundness-40-check-2026-12-22.md` §4, reread in `reviews/kernel-soundness-40-second-reading-2026-12-22.md` §1); Π with `inv` 2-cells: **no, sketch** (PR 1719) | Lemma Cyl (§41) holds in every dimension for `inv` cells (`reviews/lemma-cyl-check-2026-12-22.md`); the rule's acceptance of the (HR) cell over Cyl(Π): **open**; directed cells on the spine: semantic half argued in §41.1 (Lemma Cyl′ and the directed closed formula), checked with a new proof of the formula, read independently (`reviews/lemma-cyl-directed-check-2026-12-22.md` §2); syntactic form **open** (S40) |
+| 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (the independent review of the clause, §38.8, PASS WITH FIXES; soundness of the cylinder in `reviews/kernel-soundness-40-check-2026-12-22.md` §4, reread in `reviews/kernel-soundness-40-second-reading-2026-12-22.md` §1); Π with `inv` 2-cells: **no, sketch** (PR 1719) | Lemma Cyl (§41) holds in every dimension for `inv` cells (`reviews/lemma-cyl-check-2026-12-22.md`); the rule's acceptance of the (HR) cell over Cyl(Π): **open**; directed cells on the spine: semantic half argued in §41.1 (Lemma Cyl′ and the directed closed formula), checked with a new proof of the formula, read independently (`reviews/lemma-cyl-directed-check-2026-12-22.md` §2); F1–F3 of the second check applied; syntactic form **open** (S40), tested against §41.2 |
 | 42 | (A1), (C1′), (a′) (§8) | A §2; C1′ in C (`gray-cartesian-locality-classes` Thm 1.1), with §39.4's factorisation of displayed `mix` maps; (A1) and (a′): the check, §4 | yes: PRs 1583, 1675; `reviews/kernel-soundness-40-check-2026-12-22.md` §4 | Campion's cube density (cited) |
 | 43 | Gap marks: (declared), (target), (source), (closure), (cells), (MIX-intro) (§8) | §39.4 `mix` row; `marks-soundness.md` §§4.6, 12 | yes: PR 1675 and the mix-evidence review | — |
 | 44 | ⋆^{≤n} as a telescope; the derived (T-fill), (T-inv), (T-ctr), (TRUNC-intro), ‖A‖_n and closure (§9) | derived: glued as their derivations; (d) for `trunc` by Lemma Tr | Lemma Tr: yes (checks in PRs 1725, 1738, 1741) | — |
@@ -1846,25 +1846,56 @@ A target Q is the Gray-monoidal ambient, read the same way: its underlying monoi
 1. *The cotensor.* Q^{[1]} has as objects the arrows of Q. Its hom-object from a → a′ to b → b′ is the pseudo-square object Q(a, b) ×_{Q(a, b′)} Iso(Q(a, b′)) ×_{Q(a, b′)} Q(a′, b′). Here Iso(X) := X^J is the cotensor by the walking `inv` arrow, and the action is pointwise. Pseudo squares compose under the Gray tensor of hom-objects, because the filler is `inv` and the interchange of an `inv` cell is `inv`. Q ↦ Q^{[1]} is accessible and preserves limits, so P ↦ P ⊗ [1] exists, preserves colimits, and satisfies Alg_{P⊗[1]}(Q) ≃ Alg_P(Q^{[1]}).
 2. *Reduction to cells* is as in §41: P_Π is an iterated pushout of free pieces.
 3. *Colours, nodes and `inv` cells* are §41's steps 3 and 4.
-4. *A directed cell.* Let c be a cell of dimension d in a hom-object, presented by K := D^{d−1}, now a free ω-category, attached along ∂K. An algebra gives a functor K → Q(a, b) on the given boundary. An arrow of algebras adds a natural equivalence between e ∘ F₀ and F₁ ∘ e as functors K → Q(a, b′). That is a functor K × J → Q(a, b′), with the cartesian product. Given it on ∂K × J ∪ K × ∂J, an extension to K × J is one `inv` cell of dimension d + 1 between the two whiskered top cells, attached along that boundary. The reason is that K × J is the localisation of K ⊗ J at its mixed cells (C1′, `gray-cartesian-locality-classes` Theorem 1.1). Localisation preserves pushouts, and K ⊗ J relative to that boundary is one cell, the top cell of the Gray cylinder. So the piece added is c₀, c₁ and σ_c `inv`.
+4. *A directed cell.* Let c be a cell of dimension d in a hom-object, presented by K := D^{d−1}, a free ω-category, attached along ∂K. An algebra gives a functor K → Q(a, b) on the given boundary. An arrow of algebras adds a natural equivalence between e ∘ F₀ and F₁ ∘ e as functors K → Q(a, b′), that is, a functor K × J → Q(a, b′). J is a point up to equivalence, so K × J relative to ∂K × J ∪ K × ∂J ≃ K ⊔_{∂K} K is one disk with its top cell inverted. The piece added is c₀, c₁ and σ_c `inv` (`reviews/lemma-cyl-directed-check-2026-12-22.md` §1.2). Only the copies are directed. The transition is not directed in any dimension, so σ_c has no lax or oplax orientation (§1.1 there).
 5. As in §41. ∎
 
 **Proposition (closed formula, directed).** P ⊗ [1] ≃ P × [1]^⊔. Here the right side has colours (x, i), and its hom-object at ((x⃗, i⃗); (y, j)) is 𝓔(x⃗; y) if every iₖ ≤ j and is empty otherwise. So P_{Cyl(Π)} at (x⃗₀; y₁) is 𝓔_Π(x⃗; y).
 
-*Proof.* A map P × [1]^⊔ → Q in this setting consists of:
-- its restrictions F₀ and F₁ to the levels 0 and 1;
-- on the mixed hom-objects, a map of P-bimodules from the regular bimodule 𝓔 to 𝓔_Q(F₀ –; F₁ –).
+*Proof* (`reviews/lemma-cyl-directed-check-2026-12-22.md` §2, with F1–F3 of `reviews/lemma-cyl-directed-closed-formula-check-2026-12-22.md` applied). Encode P as a planar ∞-operad P̂ over BM with spaces of operations:
+- colours x♭ and x♯ for each object, I♯ for the empty word, and ⟦K⟧ for each Gray cube K;
+- P̂(x⃗♭; y♭) = 𝓜(x⃗; y) and P̂(x⃗♭, z♯, ⟦K₁⟧, …, ⟦K_m⟧; y♯) = Map(K₁ ⊗ … ⊗ K_m, 𝓔(x⃗, z; y)), and likewise with I♯;
+- the cubes among themselves form □.
 
-The regular bimodule is free on the identities. So such maps are the enriched natural transformations F₀ ⇒ F₁ with coherently invertible naturality. This is the end formula for enriched natural transformations (Hinich, "Yoneda lemma for enriched ∞-categories", 2020; for operads, Higher Algebra 2.4.3.18 in the form of arXiv:2304.05796, Theorem 2.1.3). By step 1, those are exactly the maps P → Q^{[1]}. So P × [1]^⊔ has the universal property of P ⊗ [1]. ∎
+A ♯ colour is only the last object input, and cube inputs (time slots) come after it, so §2.3's spine restriction is built into the colours. Maps of pairs are maps P̂ → Q̂ that are the identity on □ (Heine, arXiv:2009.02428, for unary homs; the definition otherwise). Then:
+1. Higher Algebra 2.4.3.18 (with arXiv:2304.05796), with the fibre taken over BM, makes arrows of algebras into algebras of P̂ × [1]^⊔.
+2. Being constant on □ is a pushout along □ × [1]^⊔ → □, which is the localisation at the e_K.
+3. Lowering every cube colour to level 0 is that localisation.
+4. What remains has P̂'s operations exactly when every object input level is ≤ j. By the density of cubes (Campion, arXiv:2209.09376, inductive sense), this is 𝓔(x⃗; y) or empty. ∎
 
 **What it gives.** Let h be a head over Π, of either case. The boundary of its (HR) cell lies in the mixed hom-object 𝓔_{Cyl(Π)}(x⃗₀; y₁) ≃ 𝓔_Π(x⃗; y). Under this equivalence e, the squares and the σ's become identities, and h₀ and h₁ both become h. So the identity on h fills the boundary, and the filler is `inv`.
-- *Coherence-case head.* The filler is unique up to contractible choice, by the side condition over Π, as in the check's §2.
-- *Operation-case head.* h is interpreted as the total cell τ_Π, and its (HR) cell as the identity on τ_Π. This is a canonical value, as the head's own is.
+- *Uniqueness, for heads of both cases* (`reviews/lemma-cyl-directed-check-2026-12-22.md` §3). The filler is a path from h to h in the space of cells of 𝓔_Π(x⃗; y) with h's boundary. For contexts that the side condition allows, 𝓔_Π(x⃗; y) is the free Gray device of the collapsed context. Its hom ω-categories are Steiner complexes, whose only invertible cells are identities, so the space of such paths is a point. This uses the soundness of the collapse over Π (`slot-coherence-cells-check-2026-12-22.md` §2), not over Cyl(Π).
 
 In both cases the gluing (marked-gluing analysis §5.3) gets its (HR) cell, `inv`, from the semantic side. S40 still has to show that the rule accepts these cells syntactically.
 
-**Inputs.**
-- C1′ in step 4 (cited, Campion).
-- The end formula in the Proposition (cited). For the Gray-enriched setting it is used only for transformations with invertible naturality, so the Gray tensor enters only through the composition of pseudo squares in step 1.
+**Inputs.** Higher Algebra 2.4.3.18 with its repair (arXiv:2304.05796); Heine's equivalence between enrichment and weak action (arXiv:2009.02428); density of Gray cubes (Campion, arXiv:2209.09376). Neither C1′ nor an end formula is used.
 
-**Status:** argued here, checked with replacements (note at the top), under E20.
+**Status:** the semantic half of E20 is complete at argument level. It was checked twice, the second check reading the closed formula's new proof, and F1–F3 are applied.
+
+### 41.2 What the slot rule must accept, for the gluing (a test list for S40)
+
+The semantic half of E20 is done (§§41–41.1). The syntactic half is a formulation of (SLOT-coh) that accepts the cells below whenever it accepts a planar context Π. Each item is something marked-gluing analysis §5.3, or the span translation, uses. Notation: Cyl(Π) is §41's cylinder, with the boundaries of `reviews/lemma-cyl-check-2026-12-22.md` §3.
+
+**A. Cyl(Π) is a planar context of the rule.**
+1. *Colours and legs.* x₀, x₁ and a unary node e_x : (x₀ ▸ x₁) for every object x. The e_x are not `inv` (§5.3 takes arbitrary object legs).
+2. *Copies.* f₀, f₁ for every node f, including nullary nodes.
+3. *Squares.* An `inv` 2-cell s_f : e_y ∘ f₀ ⇒ f₁ ∘ ⟪e_{x₁}, …, e_{xₙ}⟫ between composites for every node f : (x₁, …, xₙ ▸ y). At n = 0 it is e_y ∘ f₀ ⇒ f₁.
+4. *Copies of cells.* c₀ and c₁ for every cell c. They are `inv` if c is, and directed if c is directed, on the spine nodes f₀ and f₁.
+5. *Fillers.* For every cell c of dimension d, an `inv` cell σ_c of dimension d + 1. Its boundary is the cylinder of c's boundary, defined by recursion on the boundary terms (the check's §3). Its two faces are c₀ whiskered by e_y and c₁ precomposed with the e's, joined through the squares and the σ's of c's faces. At d = 2 this is σ_α : s_g ; (α₀ ▹ e) ⇛ (e ◃ α₁) ; s_h. The cell σ_c is `inv` even when c is directed.
+
+**B. Points of the current form that A tests.**
+6. *Linearity.* Cyl(Π) is not linear when Π has an internal wire x: x₁ is the output of e_x and also of the copy g₁ of the node g that produces x, and x₀ is used by both e_x and g₀'s consumer. §2.3 asks for a linear Π when Π has directed cells. So the combined form must allow this, for example by asking linearity of the directed spine only.
+7. *The spine of Cyl(Π).* c₀ sits on f₀, which is followed by e_y. c₁ sits on f₁, whose inputs carry e's. Both must count as spine nodes: f₀ is in the last (unary) slot of e_y, and f₁'s e's stand to its left. No directed cell may stand in a slot with R nonempty.
+8. *Higher `inv` cells between composites.* A Π with `inv` cells of dimension d has a cylinder with `inv` cells of dimension d + 1 (item 5). So the class must contain all dimensions. This is the case §2.5 leaves open.
+9. *Directed cells next to `inv` fillers.* For two spine nodes f, g with directed cells β, α, Cyl(Π) has the tiles σ_β ⊗ α₁ and β₀ ⊗ σ_α (`reviews/lemma-cyl-directed-check-2026-12-22.md` §1.3). These are Gray tiles with one `inv` factor, so the device must accept an `inv` cell against a directed one on the spine.
+
+**C. The (HR) cells as heads over Cyl(Π).**
+10. *Coherence-case heads.* For every head h : s ⇒ t over Π that the rule accepts, the cell HR_h : h₁ ; S_t ⇛ S_s ; (h₀ ▹ e) over Cyl(Π) is accepted, and it is `inv`. S_s and S_t are the cylinders of the boundary terms.
+11. *Operation-case heads.* The same cell for an operation-case h over Π, for example ⟪L, α⟫, is accepted as an `inv` coherence-case head over Cyl(Π). Both sides have the same image in the device after the squares and σ's are collapsed. Semantically it is the identity on h, and it is unique (§41.1). The current combined form makes a head `inv` "in the coherence case only", so it must classify HR_h as coherence case.
+12. *Variables.* HR_h uses exactly the variables of Cyl(Π) over h's variables: their copies, the e's at their colours, their squares and their σ's. The coherence case needs Var(lhs) = Var(rhs) = Var(context), so the context of HR_h is the cylinder of h's own context, not the whole of Cyl(Π).
+
+**D. Cylinders over the shapes of the span translation.**
+13. *Spans.* The span translation uses powers of the single span Λ = (0 ← r → 1) (Theorem R, second reading). P ⊗ – preserves colimits, so P ⊗ Λ is two cylinders glued along the copy r. The rule must accept that context, with HR cells along each leg.
+14. *Iterates.* P ⊗ (Λ × Λ′) = (P ⊗ Λ) ⊗ Λ′, so the class must be closed under the cylinder construction iterated. That gives the higher (HR) cells: the next dimension, as in row 8 of the tests in `reviews/lemma-cyl-check-2026-12-22.md` §5.
+15. *Composites of transitions.* For two consecutive legs, the HR cell along the composite leg and the paste of the two HR cells are joined by an `inv` head over the cylinder over [2] (two cylinders glued end to end, with the composite leg e′ ∘ e and an `inv` 2-cell e″ ≅ e′ ∘ e). This is the composition law that §38.6's coherence of ν uses.
+
+**What would close E20.** A formulation of (SLOT-coh) for one class of planar contexts containing every kernel context Π, and closed under items 1–9 and 13–15, in which items 10–12 are instances. Soundness is needed over Π only, by §41.1's uniqueness. A test that S40 can run is to check items 10 and 11 in Agda at the smallest new cases: Π = (x, y, f, g, α : f ⇒ g directed), and Π with one `inv` 3-cell.

@@ -125,6 +125,31 @@ Step 1 also closes the dimension-3 gap named in `reviews/r222-square-law-2026-12
 
 **(a) Apex naturality.** x ; T(q) ~ T(x ; q) for x : X′ → X, coherently, and likewise for cells x. Componentwise it is an equal-image coherence, since whiskering by a 1-cell is a strict functor of homs in 𝔉. It needs coherence on J_n(k) with an apex arrow attached. [sketch]
 
+### 3.6 Changes of the bound context Δ (2026-12-22) [sketch, not yet checked]
+
+§3.5 changes the cone target along a cylinder on θ, with the bound part Δ fixed. Here a declaration of Δ changes. Δ and Δ′ have the same sorts and the same declarations in the same order. The type A_d of each declaration d may differ from A′_d by ≈, where A′_d is read over the earlier declarations of Δ′. Both are positive (positivity is a syntactic condition on variance, and ≈ does not change it). The cone target Φ is read over Γ, Δ and Φ′ over Γ, Δ′. Write ∀Δ.Φ and ∀Δ′.Φ′.
+
+**Claim.** If every head occurring in the types of Δ and in θ has an invertible cylinder action (the induction hypothesis of Conjecture 4.1″, at lower rank), then there is an `inv` comparison c : ∀Δ.Φ → ∀Δ′.Φ′.
+
+*Sketch.*
+1. *Transport of declarations.* Induct along Δ. By the hypothesis, A_d ≈ A′_d gives an `inv` comparison κ_d : A_d → A′_d over Γ, X and the earlier declarations, with an inverse κ_d⁻. The comparisons for the earlier declarations are substituted into the later types. This is substitution of terms, so it needs no new structure. The result is a pair of substitutions e : (Γ, X, Δ) → (Γ, X, Δ′) and e⁻ back. Each composite is joined to the identity by `inv` cells, componentwise, and those cells are built from the unit and counit cells of the κ_d.
+2. *Models and strong morphisms.* For a model σ of Δ, put e(σ) := σ followed by κ, a model of Δ′. Over the same objects A, B, a strong morphism h : σ → τ gives e(h): it keeps h and conjugates each operation cell of h by κ[σ] and κ[τ].
+   - This needs κ to be natural along h, coherently. Call that (N_Δ): every term over Γ, X, Δ acts on strong model morphisms. κ is a term over the generic model, so (N_Δ) is the span translation of `binder-representability.md` Proposition B.4 (sketch there), applied to κ.
+   - Conjugation by `inv` cells is essentially bijective on cells by Lemma G. So e is an equivalence between the categories of models with strong morphisms, compatible with the forgetful functors.
+3. *The comparison.* Put c := Λ_{Δ′}(q), where q is a cone over θ′ with apex ∀Δ.Φ, in context Γ, X, Δ′. q is the leg π_{e⁻(X,Δ′)} at the model e⁻ of the generic Δ′-model, transported to θ′ along the cylinder θ[e⁻] ⇒ θ′ by T of §3.5. When Φ = Φ′ up to the renaming, the cylinder comes only from the units of the κ_d.
+4. *Invertibility.* By BREP-β, P_{Δ′}(c ∘ f) ~ T(P_Δ(f)[e⁻]) for every f : W → ∀Δ.Φ, using apex naturality (a) of §3.5.
+   - P_Δ and P_{Δ′} are essentially bijective on every hom, by BREP-intro, β and η.
+   - T is essentially bijective by §3.5.
+   - Substitution along e⁻ is essentially bijective on cones over Γ, X, Δ, because e e⁻ and e⁻ e are joined to the identity by `inv` cells, and cones transport along those cells by T.
+   - So c ∘ − is essentially bijective on homs, and c is `inv`, as in Proposition 3.5. Higher levels are the same with W ⊗ Dᵏ in place of W.
+
+**What it depends on.**
+- (N_Δ): the action of terms over Δ on strong model morphisms, for the particular terms κ_d. That is Proposition B.4's span translation, at sketch level, with its boundary corrections not written out.
+- §3.5 and apex naturality (a), as checked.
+- The marks of BREP-mark: when an operation of Δ carries a mark, κ must preserve it. This holds when the mark is invertibility, because `inv` is closed under conjugation by `inv` cells (INV-fac). For other marks (truncation of a sort), the sort is not changed by κ, so the mark is unaffected.
+
+**Not covered.** Changes that add or remove declarations, or change the sorts, are not conversions and do not arise. (F1) and (F2) for changes of Δ (§4.2) are not treated here.
+
 ## 4. The open statement
 
 **Conjecture 4.1 (sufficiency).** Let T be CaTT_G (variable form, with `inv` marks and DES) extended by heads, each of which has an invertible cylinder action: a term h̃ over Cyl(Γ_h) whose type is the cylinder from h[ι⁰] to h[ι¹], marked `inv`, and which is the identity cylinder up to invertible cells on degenerate cylinders. Then ≈_{A,U} (raw-parallel), closed under all formers, is conservative over T in every finite context and degree, given R222 for the head-free part.
@@ -168,7 +193,7 @@ Then, if e₁ ; e₂ ~ e₃ ; e₄, the two composite comparisons are joined. Th
 Paper steps: that this syntax contains every closed 2-term of the answer's T, and equal weight for the generators that `eqw` admits (for the marked heads (4), the induction over their arguments). Independent honesty review passed 2026-12-22 (PR 1247). `CaTTExp.Surface.DESComposition` (`--safe`, no postulates) checks the first level of Proposition 4.2: (F1) c₁ ; c₂ ~ c₁₂ from the three defining equations (1) and the interchanger of c₂ with e₁, and (F2) in both directions. The 2-cells are a groupoid up to ~, whiskering is functorial and interchange holds up to ~, and Lemma G's injective halves are parameters. Only (tˡ, λ) is treated (not the mirror (tʳ, ρ)), and the comparisons are assumed to exist (existence is the surjective half of Lemma G). Higher levels and changes that move u and v are not encoded. Independent honesty review passed 2026-12-22 (PR 1260).
 
 **In-house next steps (this thread):**
-- (a) the higher cylinder levels: DES done at sketch level by fibre uniqueness (§3.4, checked); BREP's (Nᴸ_inv) at sketch level for every globular diagram with variable faces (§3.5, checked); open: (F2) for BREP from diagram dimension 2 (§4.2), changes of the bound context Δ, apex naturality (a) written out; Agda for Lemma G levels 1–2 and for DES's (F1);
+- (a) the higher cylinder levels: DES done at sketch level by fibre uniqueness (§3.4, checked); BREP's (Nᴸ_inv) at sketch level for every globular diagram with variable faces (§3.5, checked); open: (F2) for BREP from diagram dimension 2 (§4.2; a new argument awaits a second check); changes of the bound context Δ sketched (§3.6, not checked; depends on (N_Δ)); Agda for Lemma G levels 1–2 and for DES's (F1);
 - (b) ~~check that the chapter 5 cone contexts are strong-Steiner~~ done for strongly loop-free diagrams (§3.2); open for other diagrams;
 - (c) try the WST-style translation of §2.3, with heterogeneous cylinder witnesses in place of ≈, using R222 only at pasting-context level.
 

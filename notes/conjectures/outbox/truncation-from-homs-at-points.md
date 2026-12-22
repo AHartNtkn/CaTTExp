@@ -45,7 +45,7 @@ A proof should be finitary if possible: it should use the universal properties f
   - *Monos are detected on points.* Let T be a groupoid and S → T a mono through which all points factor. Then S ≃ T, given (D2). Let P be T × D¹ with its arrow inverted over S. Base change along a point t : ⊤ → T is along a cocartesian fibration, because every cell of T is invertible. So it preserves the colimit P. Every 1-cell of P is invertible, because it lies over a point t of T, and there S_t ≃ ⊤ and the fibre of P is ⊤. Let L be T × D² with its 2-cell inverted over S, and Z := Sub(L; ∅, 3), which is 3-groupoidal. By (D2) the maps T × D² → L and S × D¹ → L factor through Z. So the collapse T × (D¹ ⊗ D¹) → T × D² → Z extends to a map P ⊗ D¹ → Z. By 6 with (p, q) = (2, 1) it inverts the mixed cell, so T × D² → L factors through T × D¹. Hence L ≃ T × D¹ over T. Now compare the homs from the target 1-cell to the source 1-cell. In T × D¹ it is T, over T. In L it is S: by the free fibrations of item 3 and descent along the pushouts that define L and P, Hom_L(0, 1) ≃ P and Hom_P(1, 0) ≃ S. So S ≃ T.
   - *Families over groupoids.* Let g : X → Y be a map over a groupoid B that is an equivalence at every point of B. The object of inverse data for g over B exists by 3, and is a mono into B through which every point factors. So g is an equivalence.
   - Apply this over C × C to the fibrewise (n − 1)-truncation of [D¹, C].
-- Given (D2), the same argument over the groupoid core of C shows, for every C satisfying the hypothesis, that Hom_C(x, y) is (n − 1)-truncated over U for all maps x, y : U → C with **U a groupoid**. What is missing is the passage from groupoids U to arbitrary W. (The follow-up below does this for one of the two variables, under an assumption.)
+- Given (D2), the same argument over U × U shows, for every C satisfying the hypothesis, that Hom_C(x, y) is (n − 1)-truncated over U for all maps x, y : U → C with **U a groupoid**. What is missing is the passage from groupoids U to arbitrary W. (The follow-up below does this for one of the two variables, under an assumption.)
 - The statement holds in every model that consists of ω-categories internal to an ∞-topos. There, objects are determined by maps out of U ⊗ Dᵏ with U a groupoid.
 - In general, objects need not be determined by such maps. Take pairs of an object of 𝒞 and a class of distinguished arrows, containing the equivalences and closed under composition, with maps that preserve the class. This structure appears to satisfy 1, 2, 4, 5 and 6, but it violates 3. Over D² = ΣD¹, the fibres ⊤ and D¹ with the identity action do not glue to a cocartesian fibration, as one sees by restricting along W ⊗ D¹ → D², where W is D¹ with its arrow distinguished. We know no model that satisfies 3 and in which the U ⊗ Dᵏ do not determine objects.
 - Two structures that are not models: the arrow category of 𝒞 violates 6 (take P = (∅ → D¹), which has no cells of its own). Functors from objects of 𝒞 to spaces violate descent over lax colimits.
@@ -83,29 +83,29 @@ Both hold in 𝒞, and neither is among items 1–7. Item 4 does not give (P): t
 
 - (G) implies (P). For bounded Z, (P) implies (G), by downward induction on the dimension of the cell, with item 6 at each step.
 - The following three statements are equivalent across the objects of a model: (G) for bounded targets and parameters W whose cells of positive dimension are all invertible; every 2-groupoidal object Y whose arrows ⊤ ⊗ D¹ → Y are all invertible is a groupoid; for every such Y the suspension ΣY is bounded.
-- A bounded object whose cells of positive dimension are all invertible is 2-groupoidal, by items 5 and 6 alone.
+- A bounded object whose cells of positive dimension are all invertible is 2-groupoidal, by items 5 and 6 and the argument over groupoids under "What is known".
 
 **Detection.** Let V → W be a map through which all U ⊗ Dᵏ → W with U a groupoid factor. Given (G), the pushout (W ⊗ D¹) ⊔_{V ⊗ D¹} V is W. Let a : E′ → F′ be any map over W between cocartesian fibrations that is an equivalence over V. Glue E′ and F′ along a over W ⊗ D¹, and then with E′|_V over the pushout. The result is pulled back from W, so a is an equivalence. If a preserves cocartesian cells, it is enough that a is an equivalence over all U → W, U a groupoid.
 
 **Consequences of (G) and the hypothesis on homs, for every C.**
 1. C is (n + 1)-groupoidal.
-2. r is an equivalence over K × C, where K is the groupoid core of C in the source variable. So Hom_C(x, y) is (n − 1)-truncated for x : U → C with U a groupoid and y : W → C arbitrary.
-3. C is n-truncated as soon as r is an equivalence over C × K. There the objects are cartesian fibrations in the source variable, so item 3 does not apply.
+2. r is an equivalence over U × C for every groupoid U → C in the source variable. So Hom_C(x, y) is (n − 1)-truncated for x : U → C with U a groupoid and y : W → C arbitrary.
+3. C is n-truncated as soon as r is an equivalence over C × U for every groupoid U → C. There the objects are cartesian fibrations in the source variable, so item 3 does not apply.
 4. If item 3 also holds for cartesian fibrations, and (G) also holds with the factors of ⊗ swapped, the answer to the question is yes.
 
 If (P) is available and (G) is not, consequence 1 holds for bounded C. The proof of detection then works only against bounded targets. It still applies when a is a map between monos into W. For a map between fibrations with bounded fibres it needs one more statement:
 
 (Cyl) For every cocartesian fibration E → A, the map E ⊗ D¹ → (A ⊗ D¹) ×_A E is an epimorphism of the (∞,1)-category 𝒦, that is, restriction along it is a mono on spaces of maps.
 
-(Cyl) holds when A = ⊤, when E = A, and when E = A × B. It passes to retracts of E over A.
+(Cyl) holds when A = ⊤, when E = A, and when E = A × B. It passes to retracts of E over A, so by item 3 it is enough to prove it for the free fibrations q ↓ A, with q : Q → A arbitrary.
 
-**The source variable.** Fix y : U → C with U a groupoid and put S = C × U. Let A → S be the restriction of E to the target y, a cartesian fibration over C. Let e be the idempotent of A over S given by restriction to the n-face followed by the section d. Given (G), the answer to the question is yes if, for each y, the functor L ↦ Map(L ×_S A, A) on objects over S is represented by a cocartesian fibration N → S, and the endomorphism of N induced by e preserves cocartesian cells. The case U = Core(C) suffices. The representability needs base change along the cartesian fibration A → S to preserve certain colimits, and item 3 gives this only for cocartesian fibrations.
+**The source variable.** Fix y : U → C with U a groupoid and put S = C × U. Let A → S be the restriction of E to the target y, a cartesian fibration over C. Let e be the idempotent of A over S given by restriction to the n-face followed by the section d. Given (G), the answer to the question is yes if, for each y, the functor L ↦ Map(L ×_S A, A) on objects over S is represented by a cocartesian fibration N → S, and the endomorphism of N induced by e preserves cocartesian cells. The representability needs base change along the cartesian fibration A → S to preserve certain colimits, and item 3 gives this only for cocartesian fibrations.
 
 ### Follow-up questions
 
 The lead question is the first one. Any of the others would also remove an assumption.
 
-1. **The source variable.** Suppose (G) holds in both orders of ⊗. Do items 1–7 then imply that a map of cartesian fibrations over C which preserves cartesian cells, and is an equivalence over every U → C with U a groupoid, is an equivalence? The case of r over C × K would settle the question at the top, given (G). If the answer is no, is there a model of items 1–7 with (G) in both orders in which it fails, and does the question at the top fail there too?
+1. **The source variable.** Suppose (G) holds in both orders of ⊗. Do items 1–7 then imply that a map of cartesian fibrations over C which preserves cartesian cells, and is an equivalence over every U → C with U a groupoid, is an equivalence? The case of r over C × U, for every groupoid U → C, would settle the question at the top, given (G). If the answer is no, is there a model of items 1–7 with (G) in both orders in which it fails, and does the question at the top fail there too?
 2. **The point test.** Does (P) follow from items 1–7? The smallest case we know is this: is every 2-groupoidal object whose arrows ⊤ ⊗ D¹ → Y are all invertible a groupoid? A model where it is not would also be an answer.
 3. **From (P) to (G).** Does (P), for all targets, together with items 1–7 imply (G) for targets that are not bounded? If not, does (Cyl) follow from items 1–7?
 

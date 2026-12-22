@@ -47,7 +47,7 @@ The copies of G are groupoid-parametrised points of W. ∎
 
 For maps that are not cocartesian the last step fails, and Proposition 1 has to be used with all globes.
 
-### 2.1 Detection without (GLT), for bounded fibres [argued; checked 2026-12-22, `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md`: holds for monos. Its repairs are applied, and P3 is reduced to (Cyl), not checked]
+### 2.1 Detection without (GLT), for bounded fibres [argued; checked 2026-12-22, `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md`: holds for monos. Its repairs are applied, and P3 is reduced to (Cyl); the reduction and the role of (P) are checked, `reviews/truncation-followup-request-and-cyl-check-2026-12-22.md`]
 
 Here the kernel's own tests are used: (MIX-intro) at every parameter X, and the point test for pseudo cells. The arguments are in presentable models.
 
@@ -84,7 +84,7 @@ Maps of families are treated in the same way. ∎
 *What is known about (Cyl).* It is weaker than the cylinder formula P3 of the check, which says that the map is the localisation at the vertical mixed cells. The section δ makes the epimorphism sufficient.
 - It holds for a product family E = A × B. The localisation B ⊗ (A ⊗ D¹) → B × (A ⊗ D¹) is an epimorphism and factors through (B × A) ⊗ D¹, so the second factor is one too.
 - It holds for A = ⊤, for E = A, and for fibre products of slices over pasting objects (Lemma C of §5.3).
-- It is closed under retracts over A. By (CF-1), E is a retract over A of the pseudo comma E ↓ A. So it is enough to prove it for free fibrations Q ↓ A, with Q → A arbitrary.
+- It is closed under retracts over A. The lax comma p ↓ A of p : E → A is the free cocartesian fibration on p. The identity of E induces a cocartesian map p ↓ A → E over A that is a retraction of the unit. So E is a retract over A of p ↓ A. So it is enough to prove it for free fibrations Q ↓ A, with Q → A arbitrary.
 - For a generic A I have no proof. A map out of (A ⊗ D¹) ×_A E is a vertical arrow of the fibrewise mapping object, and the question is whether such an arrow is determined by its value at the universal element of E.
 
 **Proposition 1′.** Let V → W receive every groupoid-parametrised globe of W. Let a : E → F be a map over W between cocartesian fibrations that are relatively `grpd_k` over W for some finite k. If a|_V is an equivalence, then a is an equivalence. This does not use (GLT). It uses (P) for bounded targets, through Lemma A. For k ≥ 1, that is when E and F are not monic over W, it uses (Cyl).

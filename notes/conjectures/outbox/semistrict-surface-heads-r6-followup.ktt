@@ -1,0 +1,28 @@
+-- The two simultaneous assignments in the R6 follow-up, section 4.3.
+-- All tests use raw typing. The proposed surface relation is a paper judgment.
+coh e (s t : *) (x : s -> t) : x -> x
+coh mul (s t : *) (x y : s -> t) (p : x -> y) (z : s -> t) (q : y -> z) : x -> z
+coh seq (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q) (r : x -> y) (b : q -> r) : p -> r
+coh wl (s t : *) (x y : s -> t) (p : x -> y) (z : s -> t) (q r : y -> z) (b : q -> r)
+  : mul(p,q) -> mul(p,r)
+coh wr (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q) (z : s -> t) (r : y -> z)
+  : mul(p,r) -> mul(q,r)
+coh left (s t : *) (x y : s -> t) (p : x -> y) : mul(e(x),p) -> p
+coh right (s t : *) (x y : s -> t) (p : x -> y) : mul(p,e(y)) -> p
+coh rl (s t : *) (x : s -> t) : right(e(x)) -> left(e(x))
+coh face (s t : *) (x y : s -> t) (p q : x -> y) (a : p -> q) : a -> a
+
+section Seam (s t : *) (f : s -> t)
+let A (a : e(f) -> e(f)) := wr(a,e(f))
+let B (b : e(f) -> e(f)) := wl(e(f),b)
+check "first left slot" (a : e(f) -> e(f)) : mul(e(f),e(f)) -> mul(e(f),e(f)) := A(a)
+check "first right slot" (b : e(f) -> e(f)) : mul(e(f),e(f)) -> mul(e(f),e(f)) := B(b)
+check "first tuple" (a b : e(f) -> e(f)) : mul(e(f),e(f)) -> mul(e(f),e(f)) := seq(A(a),B(b))
+check "second tuple" (a b : e(f) -> e(f)) : e(f) -> e(f) := seq(a,b)
+fail "first slot alone changed" (a b : e(f) -> e(f)) : e(f) -> mul(e(f),e(f)) := seq(a,B(b))
+fail "second slot alone changed" (a b : e(f) -> e(f)) : mul(e(f),e(f)) -> e(f) := seq(A(a),b)
+check "right unit at seam" : mul(e(f),e(f)) -> e(f) := right(e(f))
+check "left unit at seam" : mul(e(f),e(f)) -> e(f) := left(e(f))
+fail "seam unitors differ literally" : right(e(f)) -> left(e(f)) := face(right(e(f)))
+check "seam unitors are comparable" : right(e(f)) -> left(e(f)) := rl(f)
+end Seam

@@ -63,6 +63,8 @@ The r6 follow-up says the same at the end of its §3.3: "With two prescribed end
 - *Compatible, for the choice of Π in §1:* associativity and units of 1-cells.
 - *Not compatible:* (D₀) in dimension 2. Let f : x → y, and let α : g ⇒ g′, β : g′ ⇒ g″ be 2-cells from y to z. Compare P(f ∗₀ (α ∗₁ β)) with P((f ∗₀ α) ∗₁ (f ∗₀ β)). The first applies p_β, then p_α, then moves p_f past α ∗₁ β. The second applies p_β, moves p_f past β, applies p_α, and moves p_f past α. So p_α and the interchanger of p_f with β come in opposite orders, or the interchangers are not even split in the same way. ≈ keeps the order of the top-dimensional factors and does not contain interchange. So the two values are not ≈, and only p_κ relates them.
 
+> **Correction (2026-12-22, `reviews/shape-unifier-reduction-check-2026-12-22.md` §§2, 6).** The values of this (D₀) step never become ≈, under any substitution, because the numbers of interchangers differ. A step that does collapse is f ◃ (α ▹ k) against (f ◃ α) ▹ k, at k a unit word. Read "such as this one" below with that example.
+
 So what is left of (G) for Desc^μ is confined to index steps in dimension ≥ 2, such as this one, whose two values become ≈ only after a substitution. The question for those is whether p_κ, which then contains an interchanger, can differ from the word conversion by something like ℓ. For Cone, G1 says no.
 
 *For Desc^μ two things are needed:* HSS, or a substitute, for the shape over a pasting R with its marks and its boundary identification; and a replacement for G1 at the incompatible steps. The proposed reduction of Desc^∅ to Cone (§9 of the note) would give both at μ = ∅. It is unchecked.

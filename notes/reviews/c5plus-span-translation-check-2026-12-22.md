@@ -96,7 +96,7 @@ The other cases pass: declared marks, (COH) and its clauses (their premises may 
 
 It holds by the pullback formulas, whose last factor is G of the syntactic object itself:
 - marked limits: lim Sᵢ ×_{lim GXᵢ} G(lim Xᵢ);
-- FULL: Full(S_L) ×_{GL} G(Full_𝓕), with c tested on r/J. A point of G(Full_𝓕) is a closed term, so FULL-mark gives a derivable mark;
+- **[Corrected 2026-12-22: the FULL line is wrong in general, see `homotopy-canonicity-response-sections-1-3-6-2026-12-22.md` §2. The displayed test is not invariant under tower equivalences when an object inside c depends on x.]** FULL: Full(S_L) ×_{GL} G(Full_𝓕), with c tested on r/J. A point of G(Full_𝓕) is a closed term, so FULL-mark gives a derivable mark;
 - SUB: likewise;
 - INIT: the initial displayed algebra over G(μ).
 

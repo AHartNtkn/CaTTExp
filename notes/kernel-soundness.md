@@ -743,7 +743,7 @@ Two further items:
 
 This holds by the pullback formulas, whose last factor is G of the syntactic object itself:
 - marked limits: lim Sᵢ ×_{lim GXᵢ} G(lim Xᵢ);
-- FULL: Full(S_L) ×_{GL} G(Full_𝓕), with c tested on r/J. A point of G(Full_𝓕) is a closed term, so FULL-mark gives a derivable mark;
+- FULL: Full(S_L) ×_{GL} G(Full_𝓕), with c tested on r/J. A point of G(Full_𝓕) is a closed term, so FULL-mark gives a derivable mark; **[Fails in general, already at J = pt (`reviews/homotopy-canonicity-response-sections-1-3-6-2026-12-22.md` §2): the displayed test on c can change between points of L that only a tower identifies, if an object inside c depends on the point. Open, owned here; §3 there gives three ways on.]**
 - SUB: likewise;
 - INIT: the initial displayed algebra over G(μ).
 

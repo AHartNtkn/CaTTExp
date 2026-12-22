@@ -29,3 +29,14 @@ The soundness check (`reviews/`, PR 2166) admits the rule after repairs R1–R4.
 2. **Unfolding.** A neutral nat at (opq-mark) evidence becomes nat at computed evidence once o is unfolded. That is again a well-formed head application, so the unfolding theorem extends (fix 1 covers it).
 3. **A finite bound.** A parameter cylinder of dimension k carries comparison data and the cases (C1)–(C5) up to dimension k, and the proof-relevant clauses of each Q down to the depth at which only property marks remain. Property marks need nothing. If a Q's proof-relevant marks refer back to Q (a cyclic proof-relevant scheme), the cylinder must carry, at those entries, target evidence of the form conj(d|_a; e_a), which needs no comparison. With this, every premise is a finite judgment.
 4. **Joining Q-evidence is checked cells, not an equality.** At the target end, the join is a checked `inv` cell between the projections, carried by the cylinder. The kernel never compares two pieces of evidence.
+
+## 3. Decision on (CYL-ind) (`parametricity-axiom.md` §3)
+
+(CYL-ind) states induction on invertible cylinders instead of naturality. Given Γ, E_δ ⊢ A and d : A[δ, 1], it gives ind(d) : A with an `inv` computation cell ind(d)[δ, 1] ≅ d. **Decision: (CYL-ind) is the target rule, because it is the more general one (standard 4). (S-∀-nat) stays as its instance at A = the cylinders inst(e, δ) ⇝ inst(e, δ′), and it is what the §9 design uses.** It replaces (S-∀-nat) in the spec once the following four conditions are checked.
+
+1. **R1 carries over.** The cells of c must be `inv` by non-tower evidence. Otherwise E_δ is not contractible in C, for the same reason that the soundness check gives.
+2. **A must be invariant.** A may not mention gap marks or the bare object atom. Those do not move along cells (condition C2), so ind(d) would have no meaning there. With formers in A, ind needs exactly (E-act). So (CYL-ind) is sound in the scope where (E-act) is established, and it does not shrink that obligation.
+3. **(C1)–(C5) by repeated induction.** This is argued, not checked. For a composite cylinder d·d′, induct on d′ first. At d′ = 1 both sides are ind(d) up to the computation cells, which gives (C4) at that level. Each higher level is again (CYL-ind) on the next cylinder, using only the computation cells of the levels below. This is the usual J argument for higher coherence. It still has to be checked in every dimension.
+4. **Soundness check.** A fresh check is needed of (CYL-ind) with conditions 1–2, in the natural-section semantics. It goes to "Prove the whole kernel sound" with the next reread.
+
+Lax cylinders are excluded, as the proposal notes: there ind would reverse cells.

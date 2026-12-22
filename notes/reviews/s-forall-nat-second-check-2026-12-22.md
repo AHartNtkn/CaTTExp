@@ -1,6 +1,6 @@
 # (S-∀-nat) after its repairs: second check (2026-12-22, ledger S66)
 
-*Checked: `notes/s-forall-nat-draft.md` as merged in PRs 2161 and 2168. By the independent-review thread that raised the original objections. Method: by hand; nothing here is machine-checked.*
+*Checked: `notes/s-forall-nat-draft.md` §§1–2 as merged in PRs 2161 and 2168 (§3 is treated in F). By the independent-review thread that raised the original objections. Method: by hand; nothing here is machine-checked.*
 
 ## Verdict
 
@@ -71,3 +71,13 @@ With option 1 of B and the fixes of A and C, I find no further failure:
 - *Soundness:* nat at a generated cylinder is a value of a natural section, which is what C and the gluing read a ∀-clause as.
 - *Decidability:* every premise is a finite syntactic check, by fix 3 and E2.
 - *Stability:* nat and can are heads applied to substituted arguments, conj(d; e)[σ] = conj(d[σ]; e[σ]), and unconditional evidence stays unconditional.
+
+## F. What this means for (CYL-ind) (draft §3, added in PR 2173 while this check was under way)
+
+(CYL-ind) (`parametricity-axiom.md` §3) is the better target: it removes C, because no lower comparison is supplied as a face. The higher levels come from repeated induction. A and B carry over, and B needs a change to the rule's form.
+
+- **A carries over.** The telescope E_δ must be contractible. It needs the recursive comparison of A at each proof-relevant entry, ∀-clauses included. With ∃-clauses only, the counterexample of A applies: h′ is then free in E_δ.
+- **B changes the form of the rule.** The conclusion Γ, E_δ ⊢ ind(d) : A has c as *variables* marked `inv`. A substitution can then put a tower-sourced cell there, so condition 1 (R1) can't be kept as a condition on c. State ind as a head with the cylinder as an argument: ind(A; d; δ′, c) : A[δ′, c], with the side condition of option 1 on c. That form is stable. With option 2 (no R1), the rule can stay as written.
+- **D carries over** as its condition 2. The scan for gap marks and the bare object atom must be of A with opaque names tracked, so that unfolding can't bring one in.
+
+This section reads the statement only. The soundness check of (CYL-ind) that condition 4 asks for is still to be done, by "Prove the whole kernel sound".

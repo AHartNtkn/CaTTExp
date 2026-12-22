@@ -240,13 +240,15 @@ LIFT₀ gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t. Standing constraint: no rul
 
 ## 7. Descent (DESC) (ch. 9 §9.2)
 
-**Cocartesian fibrations.** The marked cotensor [⟦D¹⟧, E]^♮ := ⟦D¹⟧\ᵐE has as maps W → [⟦D¹⟧, E]^♮ the maps W × ⟦D¹⟧ → E, and (p ↓ X)^♮ := E ×_X [⟦D¹⟧, X]^♮. For p : E → X, the context Fib(X) consists of E, p and:
+**Cocartesian fibrations.** The marked cotensor [⟦D¹⟧, E]^♮ := ⟦D¹⟧\ᵐE has as maps W → [⟦D¹⟧, E]^♮ the maps W × ⟦D¹⟧ → E, and (p ↓ X)^♮ := E ×_X [⟦D¹⟧, X]^♮. For p : E → X, the context Fib(X) := (E : ⋆, p : E → X cocart) is finite. `cocart` (and its dual `cart`) is a mutually declared proof-relevant scheme, whose clauses are the following. Its data are the projections of p's evidence:
 - **(CF-1)** a left adjoint ℓ^♮ to the restriction r^♮ : [⟦D¹⟧, E]^♮ → (p ↓ X)^♮, with an `inv` unit, a counit ε^♮ whose naturality cells are `inv`, and an `inv` triangle cell τ_ℓ : ε^♮ℓ^♮ ∘ ℓ^♮η ≅ 1. The counit itself is not `inv`.
 - **(CF-hom)** at every level, the dual structure, triangle cell included, on the map of fibred homs Hom_E(x, y) → Hom_X(px, py) at the generic pair x, y : E × E → E. At other pairs it is pulled back.
 - **(CF-wh)** whiskering by cells of E preserves the distinguished cells, which are the cells that the lift structure produces.
 
+The hom maps carry `cart`, and theirs `cocart`, so the tower is the scheme's recursion. `dist` (distinguished families) and `cc` (the k-cells of Fib(X): mixed cells at `dist` cells inv at every level) are property schemes, recursive through the hom maps. DESC₀, (LOC-fib) and DESC^− conclude the mark, with evidence heads whose projections are their outputs at each level. Base change, and maps between groupoids, have certificates.
+
 **Descent data.** Γ is a finite context with a marking μ of some of its variables of positive dimension, γ is a diagram over Γ, and S := colim^μ_Γ[γ]. Desc^μ(Γ; γ) has:
-- for each object variable x, a fibration p_x : E_x → γ(x) with the data of Fib(γ(x));
+- for each object variable x, a fibration (E_x, p_x cocart) : Fib(γ(x));
 - for each variable v of dimension d ≥ 1 with 0-source x and 0-target y, a map E_v : B_v ×_{γ(x)} E_x → E_y over γ(v), where B_v := γ(x) ⊗ Dᵈ⁻¹, with one `inv` cell identifying its restriction to γ(x) ⊗ ∂Dᵈ⁻¹ with the boundary datum assembled from the faces of v and the lower cells (a composite face is read as the pasting of its data);
 - for each marked v, the mark `inv` on κ_v. For d = 1, κ_v is the comparison of E_x with the pullback γ(v)*E_y. For d ≥ 2 it is the comparison of E_v with the transport along the top cell of Dᵈ⁻¹.
 

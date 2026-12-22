@@ -13,7 +13,7 @@
   2. at most one `inv` operation, any arity, any n ≥ 0;
   3. every `inv` operation has source X, any number, any n ≥ 0.
 
-The rule is now restricted to these cases. In the old form it gave a filler that does not exist in spaces, so it was unsound. I found no use of the excluded case in the spec, the notes or the vignettes.
+**Later the same day** (`truncation-of-initial-models.md`): (T-init) is derived when every `inv` operation has source X, and the rule is limited to that. Cases 1 and 2 with several inputs stay true but are no longer part of it. The rule was first restricted to these cases. In the old form it gave a filler that does not exist in spaces, so it was unsound. I found no use of the excluded case in the spec, the notes or the vignettes.
 
 ## 1. The counterexample
 

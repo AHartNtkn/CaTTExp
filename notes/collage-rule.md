@@ -214,6 +214,8 @@ This is easier than a row for (COLL), because no lift has to be chosen: `inv` da
 
 ## 8. The groupoid core without SUB: (MIX-refl) and (MIX-iso) are derivable
 
+> **Checked 2026-12-22 (`reviews/core-without-sub-check-2026-12-22.md`): the result holds for Core(Y), with four repairs still to be applied here.** Lemma 1 is right. Lemma 2 has a proof by (FIB-tr) that avoids DJ_L. The proofs of Lemma 3 and (MIX-iso) fail when an arbitrary input stands between the two cells; row uniqueness and `conj` prove both. The inner-gap case needs the target clause instead of Lemma 1. No circle. For k ≥ 2, the inner-gap reading of (OBJ-k) rested on (SUB-tail) and has to stay a clause for now.
+
 *2026-12-22, answering `groupoid-core.md` §1.28. In-house, argument level, **unchecked**. Notation of §1.6 there: Z/I is the lax cotensor, with maps X ⊗ I → Z; I\ᵐZ is the marked residual; Core(Y) := lim(Y →^{η} (Y ⊗ I)/I ←^{j} I\ᵐ(Y ⊗ I)); t_f := m ∘ (f, 1_I) : (W, I ▸ Y ⊗ I).*
 
 **Result.** Both rules follow from rules already in the spec, **at evidence**, for cells of every level, with lax families of any parameter object. (EQ-pt) is not used and does not have to be widened. So SUB-η and SUB-tail hold for Core(Y), and Core(Y) is `grpd_1` by the cotensor datum. §1.6 there says that SUB-tail does not follow because the gap-mark clauses never eliminate a mark. As clauses of the bare judgment that is right. The row (×-out) does eliminate it.

@@ -62,7 +62,7 @@ The signature is closed to assumptions: users assume things only as context vari
 (BREP-β)     π_σ ∘ Λ_Δ c ≅ c[A/X, σ]                   (BREP-η)      Λ_Δ(π_{X,Δ} ∘ f) ≅ f
 (higher)     Λ on cells via W ⊗ Dᵏ; clauses (C1)–(C4)   (BREP-mark)   at Φ = X_i, the generic model carries Δ's operation marks and the non-unfolded object marks (`linv_p`, based sorts)
 ```
-(C2) and (C4) are rules at invertible levels and hold for every positive Δ. Read at directed levels, and likewise INIT's derived lax-level clause and INIT-lax, they need the side condition (PW) of §9.3. (PW) says: every operation whose source mentions X is `inv`, or has a `grpd` carrier, or has a right-strong source and target. No rule here needs (PW).
+(C2) and (C4) are rules at invertible levels and hold for every positive Δ. Read at directed levels, and likewise INIT's derived lax-level clause and INIT-lax, they need the side condition (PW) of §9.3. (PW) says: Every operation whose source mentions X has a right-strong source (X, X-free, ×, F ⊗ X, pseudo limits, colimits) and a right-strong target (X, ⊤, pseudo limits), or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects), or has only `grpd_1` sorts, or is an entry that an object mark unfolds to (spec §9.3; repaired 2026-12-22, `reviews/spec-collapse-audit-2026-12-22.md` §2). No rule here needs (PW).
 
 Read in the multimap judgment, the apex may be a list (E1) and Δ may have multimap entries (E2). Instances: Δ empty gives the limit rules of ch. 6 (`lim`, universal cone, `uni` in horn form); Φ = X gives μΔ, from which INIT is derived (Prop. B.1); colim_Γ[γ] := μ(Cocone(Γ; X)[γ]), ⟦Γ⟧ := μ(Δ_Γ), U ⊗ V := μ(X, m : (U, V ▸ X)), A\C := ∀().(e : (A, Φ ▸ C)) (ch. 6, 7, 8).
 

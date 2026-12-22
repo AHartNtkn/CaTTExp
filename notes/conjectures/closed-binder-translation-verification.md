@@ -140,7 +140,14 @@ The response ([analysis](answered/closed-binder-stored-outputs-analysis-2026-12-
 
 1. Variables declared `inv`. The response assumes unmarked variables, and its demanded-mark cut stops commuting with substitution otherwise. The review sketches a repair.
 2. FULL, SUB and BREP at general diagrams are outside the response's signature.
-3. Declarations under `LiftP`: encode §4's local equations in place of the erasure test, and add §3's middle-object example as a check.
+3. Declarations: done in `Binder/LiftPD` (below).
 4. The general translation. Encode the factorization lemma and the operations of the translation's §3 over `LiftP`. Its parameter contexts are general (P, ρ), which closed syntax already allows. Only generated heads use prefixes.
 5. Whether closed binders replace the open formers. See the S79 row.
+
+**Declarations [Agda, `Binder/LiftPD`, `Binder/LiftPDChecks`, `Binder/LiftPDExamples`, refl] (2026-12-22, CCB).**
+
+- **§3's counterexample.** Take map β on (Y, y : A → Y) with weight A and body y, at (X, x). Declare only the middle object of the composite to be U₄. The declaration is well typed and has the same erasure. `LiftP` accepts this β at an ill-formed type.
+- **The fix.** `LiftPD` adds §4's exact condition to `LiftP`'s side condition. By the analysis's exactness argument, §4's record equations hold exactly when two things type-check: the generic argument telescope as a context, and the generic output over it. Every head in the output is typed from its own label. So the guard runs the kernel's own checker (`CheckErased`) for the closed signature on the opened interface. The recursion through the output's heads is made finite by a tower: level n + 1 checks with level n's checker, and level 0 rejects. A former occurrence uses the level given by its index's size. The fuel is not proved to suffice (the analysis's rank argument says the recursion is finite), so too little fuel can only reject. Formers are still heads, by `head-laws`.
+- **Checks.** Under `LiftPD` the middle-object β is rejected. The same index with the declaration on an unused later target is accepted with a well-formed type. Every `LiftPChecks` list holds unchanged: the response's §1, K5, `LiftBArgs`, the regression against `Lift`, and the 15-term corpus. The 2-cell β/η example gives the same 35 verdicts.
+- **Cost.** Type-checking takes about 8 minutes for `LiftPDChecks` and 13 for `LiftPDExamples`, against about 3 and 4 under `LiftP`.
 

@@ -143,7 +143,7 @@ f : x → y      p_f : p_y ⇒ p_x ∗₀ f
 
 **Semantics.** For Steiner Γ, the free strict ω-category of Cone(Γ; c) is the Ara–Maltsiniotis join c ⋆ Γ (Prop. 2.5 there; the join's sign convention is cited, not re-checked). The cone is lax at the vertices, in Mikhail's orientation.
 
-**Status.** Well-typedness: **proved** (Lemma 2.2), **Agda-checked** on 12 shapes up to dimension 4 (`CaTTExp.Cones`, `ConesExamples`); a general Agda typing proof is open (B22). It is one of the cones Mikhail's (KE) admits: **proved** and machine-checked. **Source:** `notes/specified-cones.md` §2.
+**Status.** Well-typedness: **proved** (Lemma 2.2), **Agda-checked** on 12 shapes up to dimension 4 (`CaTTExp.Cones`, `ConesExamples`); a general Agda typing proof is not pursued (B22 closed 2026-12-22: every cone is re-checked by the certified checker). It is one of the cones Mikhail's (KE) admits: **proved** and machine-checked. **Source:** `notes/specified-cones.md` §2.
 
 ### 5.4.2 Cones over arbitrary contexts
 

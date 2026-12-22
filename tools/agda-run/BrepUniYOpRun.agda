@@ -11,8 +11,8 @@
 --   agda +RTS -M8G -RTS --compile --compile-dir=/tmp/cattexp-run BrepUniYOpRun.agda
 --   LC_ALL=C.UTF-8 /tmp/cattexp-run/BrepUniYOpRun
 --
--- Output (2026-12-22, about 2 minutes):
---   ℕ z: T  ℕ s: T  E/O z: T  E/O s: T  E/O t: T
+-- Output (2026-12-22, about 2 minutes): T on every line, the five
+-- operation indices and the non-operation ones ℕ 0, 3, 9; E/O 0, 5, 7.
 ------------------------------------------------------------------------
 module BrepUniYOpRun where
 open import CaTTExp.Prelude
@@ -29,6 +29,7 @@ postulate
 {-# FOREIGN GHC import qualified System.IO #-}
 {-# COMPILE GHC putStrLn = \s -> T.hPutStrLn System.IO.stderr s #-}
 {-# COMPILE GHC _>>_ = (>>) #-}
+infixr 0 _>>_
 
 b2s : Bool → String
 b2s true  = "T"
@@ -39,7 +40,14 @@ line n x = putStrLn (primStringAppend n (b2s x))
 
 main : IO ⊤
 main = line "ℕ z: " (uYok 1 (trCtx Δℕ))
-    >> (line "ℕ s: " (uYok 2 (trCtx Δℕ))
-    >> (line "E/O z: " (uYok 2 (trCtx Δeo))
-    >> (line "E/O s: " (uYok 3 (trCtx Δeo))
-    >> line "E/O t: " (uYok 4 (trCtx Δeo)))))
+    >> line "ℕ s: " (uYok 2 (trCtx Δℕ))
+    >> line "E/O z: " (uYok 2 (trCtx Δeo))
+    >> line "E/O s: " (uYok 3 (trCtx Δeo))
+    >> line "E/O t: " (uYok 4 (trCtx Δeo))
+    -- not operations: a sort, or past Δ
+    >> line "ℕ 0: " (uYok 0 (trCtx Δℕ))
+    >> line "ℕ 3: " (uYok 3 (trCtx Δℕ))
+    >> line "ℕ 9: " (uYok 9 (trCtx Δℕ))
+    >> line "E/O 0: " (uYok 0 (trCtx Δeo))
+    >> line "E/O 5: " (uYok 5 (trCtx Δeo))
+    >> line "E/O 7: " (uYok 7 (trCtx Δeo))

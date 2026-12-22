@@ -15,6 +15,8 @@
 -- It prints one line per case (about 25–30 minutes in all, 2026-12-16):
 --   ℕ z: TTTTTTTTT   ℕ s: TTTTTTTTTT
 --   E/O z: TTTTTTTTT  E/O s: TTTTTTTTTT  E/O t: TTTTTTTTTT
+-- Re-run 2026-12-22 after BrepUniYGen switched to TyRead: the same,
+-- and the four parameter cases all T.
 ------------------------------------------------------------------------
 module BrepUniYRun where
 open import CaTTExp.Prelude

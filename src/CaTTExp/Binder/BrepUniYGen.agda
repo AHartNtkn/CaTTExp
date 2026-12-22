@@ -1397,8 +1397,12 @@ sortSource : Bool
 sortSource = maybe′ (λ p → is-just (srtL nΔ (snd p))) false (opShape Δ yE)
 uniYCC : C3
 uniYCC = if sortSource then uniYC else uniYCB
+-- Only at an operation (opShape Δ yE is just): elsewhere, including
+-- an index past Δ, uni_y's image is the closed junk coherence, so the
+-- construction's defaults never leak an ill-scoped term (BrepUniYOp's
+-- uYok holds there trivially).
 uniYTm : Tm
-uniYTm = P3.ct uniYCC
+uniYTm = maybe′ (λ _ → P3.ct uniYCC) junk (opShape Δ yE)
 xU : Tm      -- the hom the cell lives in: W → X_i
 xU = if sortSource then x0 else srcS
 

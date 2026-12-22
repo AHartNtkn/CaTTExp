@@ -90,7 +90,7 @@ The kernel (PR 1965) takes evidence as a parameter: a function from a world, a c
 
 **Form.** A certificate is an ordered list of rows. A row says that its subject has a mark by one step of §3.7, and the step's premises are judged by the kernel with the rows after it. So the list grows at its head, and the definition is a structural recursion. The forms that only feed evidence into the kernel's own rules need no row, because the kernel reads the evidence at every node:
 - `can(coh[γ]; {i ↦ e_i})`: rows for the arguments;
-- dinv(e), dλ(e), dρ(e): the (DES) heads, whose inv premise is judged with the evidence;
+- dinv(e), dλ(e), dρ(e): the (DES) heads t⁻ˡ, t⁻ʳ, λ_t, ρ_t, whose inv premise is judged with the evidence. At inv-intro evidence the spec also takes linv(e) := s, inv by dinv(e); that is not covered: s gets no mark without a row of its own;
 - `!` and the leaf `e_vmark`.
 
 The rows are the forms that conclude a mark from new data:
@@ -102,9 +102,9 @@ A row carries the fuel with which its new terms are type-checked.
 **Proved.**
 - Soundness of the row check and of the evidence (`check_row_sound`, `cert_evidence_sound`). This is the step of the §3.7 judgment, as a Type.
 - Monotonicity of the checker in the world at a fixed fuel (`infer_mono`).
-- Growth: `certificate_le` gives the kernel's `evidence_grows` between a certificate and any longer one.
+- Growth: `certificate_le` gives the kernel's `evidence_grows` between a certificate and any extension of it at the head.
 - Weakening: `cert_weakens` gives the kernel's `evidence_weakens`.
-- Substitution: `cert_evidence_moves` gives the kernel's `evidence_moves`, with the certificate c′ = c[σ] ++ c0. Here c0 ends with c, so the original rows are kept for closed premises, and s is a substitution in c0's kernel. The fuel of the substituted rows is the depth of the substituted derivations. `cert_ok_tm_subst` is the resulting typing substitution theorem.
+- Substitution: `cert_evidence_moves` gives the kernel's `evidence_moves`, with a certificate c′ = new ++ c0, where new is c's rows that are accepted in the source, substituted (the statement shows only the shape). Here c0 ends with c, so the original rows are kept for closed premises, and s is a substitution in c0's kernel. The fuel of the substituted rows is the depth of the substituted derivations. `cert_ok_tm_subst` is the resulting typing substitution theorem.
 
 **Examples.** In (a b : ⋆)(x : a → b)(y : b → a)(l : y ; x ⇒ 1)^inv(r : x ; y ⇒ 1)^inv, x is inv with the row and not without it, which is spec §3.7's saturation example. x⁻ˡ is typed with the certificate and refused without it. f is ps by conjugation along an inv θ : f ⇒ g with g ps. The negative controls are swapped cancellation cells, a wrong mark, and θ without its mark.
 

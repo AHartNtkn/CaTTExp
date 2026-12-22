@@ -54,6 +54,11 @@ Definition bad_row : row K :=
 Example bad_row_rejected : check_row kernel_names plain_kit here gamma bad_row = false.
 Proof. vm_compute. reflexivity. Qed.
 
+(* Negative control: without the marks on l and r, the row is rejected. *)
+Example intro_needs_inv :
+  check_row kernel_names plain_kit (kernel_world [] gamma) gamma intro_row = false.
+Proof. vm_compute. reflexivity. Qed.
+
 (* Negative control: the right claim for the wrong mark. *)
 Example wrong_mark_rejected :
   check_row kernel_names plain_kit here gamma {| subject := var 2; claim := ps_mark;

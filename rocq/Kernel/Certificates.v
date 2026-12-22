@@ -12,8 +12,10 @@
    no row, because the kernel already consults the evidence at every node:
    - can(coh[γ]; {i ↦ e_i}): rows for the arguments, read by the coherence
      rules through [kernel_judges];
-   - dinv(e), dλ(e), dρ(e): the (DES) heads, whose inv premise is judged by
-     the kernel with the evidence;
+   - dinv(e), dλ(e), dρ(e): the (DES) heads t⁻ˡ, t⁻ʳ, λ_t, ρ_t, whose inv
+     premise is judged by the kernel with the evidence. At inv-intro evidence
+     the spec also takes linv(e) := s, inv by dinv(e); here s itself gets no
+     mark unless it has a row of its own (t⁻ˡ is used instead);
    - ! is the judgment itself, and the leaf e_vmark is a marked variable.
    The rows here are the forms that conclude a mark from new data:
    - [g_intro s s' l r]: inv-intro, inv(t; s, s′, l, r; e_l, e_r). The cells
@@ -41,9 +43,10 @@
    - [check_row_subst], [cert_moves], [cert_evidence_moves]: for a source
      context D that is well-formed without evidence, and s a substitution in the
      kernel of a certificate c0 that ends with c, there is a certificate
-     c' = c[σ] ++ c0 for which the kernel's [evidence_moves] holds. The rows of
-     c[σ] are c's rows substituted, with fuel from the depths of the substituted
-     derivations, and c0 keeps the original rows. [cert_ok_tm_subst] is the
+     c' = new ++ c0 for which the kernel's [evidence_moves] holds. In the proof,
+     new is c's rows that are accepted in the source, substituted, with fuel
+     from the depths of the substituted derivations (the statement shows only
+     the shape), and c0 keeps the original rows. [cert_ok_tm_subst] is the
      resulting substitution theorem for typing.
    Examples are in Kernel/CertificateExamples.v.
 
@@ -196,20 +199,21 @@ Proof.
       right. exact typed.
 Qed.
 
-(* The marks that a certificate gives come from accepted rows. *)
+(* The marks that a certificate gives come from accepted rows, each checked by
+   the kernel of the rows after it. *)
 Theorem cert_evidence_sound c w G t : (forall rest, ok_ctx sig (cert_kit rest) w G) ->
   jinv (cert_evidence c w G t) || jps (cert_evidence c w G t) = true ->
-  { r : row K & { rest : certificate K &
-    In r c * (t = subject r) * row_holds (cert_kit rest) w G r }}.
+  { r : row K & { rest : certificate K & { k : certificate K &
+    (c = k ++ r :: rest) * (t = subject r) * row_holds (cert_kit rest) w G r }}}.
 Proof.
   intros ambient. induction c as [|r rest IH]; cbn [cert_evidence no_evidence]; [intros [=]|].
   change (with_evidence base (cert_evidence rest)) with (cert_kit rest).
   destruct (same t (subject r) && check_row (cert_kit rest) w G r) eqn:accepted.
-  - intros _. apply andb_true_iff in accepted as [here checked]. exists r, rest.
-    repeat split; [now left|now apply same_sound|apply check_row_sound; [apply ambient|exact checked]].
+  - intros _. apply andb_true_iff in accepted as [here checked]. exists r, rest, [].
+    repeat split; [now apply same_sound|apply check_row_sound; [apply ambient|exact checked]].
   - intros marked. cbn [join jinv jps no_marks] in marked. rewrite !orb_false_r in marked.
-    destruct (IH marked) as (r' & rest' & (present & ->) & holds). exists r', rest'.
-    repeat split; [now right|exact holds].
+    destruct (IH marked) as (r' & rest' & k & (e & ->) & holds). exists r', rest', (r :: k).
+    repeat split; [now rewrite e|exact holds].
 Qed.
 End Check.
 

@@ -643,7 +643,7 @@ The two-order construction is motivated by the middle-wire example of Response 3
 
 ## Verification (2026-12-22, thread "Settle what the surface may identify")
 
-**Verdict: accepted, with scope qualifications. Q1 is false (wide relation). The fallback holds in the wide form in every finite context and dimension (variable rule), read at construction level. Q2 is answered under the response's two readings, which match the project's definitions (below). Q3: only the generic recursive bound.** An independent check has been requested (ledger S65).
+**Verdict: accepted, with scope qualifications. Q1 is false (wide relation). The fallback holds in the wide form in every finite context and dimension (variable rule), read at construction level. Q2 is answered under the response's two readings, which match the project's definitions (below). Q3: only the generic recursive bound.** Independently checked 2026-12-22 (`../../reviews/semistrict-surface-answers-2026-12-22.md`); originally: an independent check has been requested (ledger S65).
 
 **Reruns (all pass).**
 - `kcheck` (native checker, `checker/`) on `semistrict-surface-gray-kernel-braid.ktt`: 33 items, 0 failed, including both diagonal checks. The braid is a raw two-tier L term `braid(a, a) : seq(a, a) → seq(a, a)` over (s, t : ⋆, x : s → t, a : e(x) → e(x)), every composite binary.

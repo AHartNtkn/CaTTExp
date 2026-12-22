@@ -147,7 +147,7 @@ A weak repair permits dependent arities that the all-identity substitution exclu
 
 ## Verification (2026-12-22, thread "Settle what the surface may identify")
 
-**Verdict: accepted. The prompt's (C2) was ill-typed. Q3 is degenerate (only nullary object heads have the action), the free-parameter binder version is refuted, and Q1 under a corrected (weak) reflexivity condition is open.** An independent check has been requested (ledger S66(c)).
+**Verdict: accepted. The prompt's (C2) was ill-typed. Q3 is degenerate (only nullary object heads have the action), the free-parameter binder version is refuted, and Q1 under a corrected (weak) reflexivity condition is open.** Independently checked 2026-12-22 (`../../reviews/semistrict-surface-answers-2026-12-22.md`); originally: an independent check has been requested (ledger S66(c)).
 
 **Reruns.** `kcheck` on `semistrict-surface-heads-degeneracy.ktt`: 8 items, 0 failed. The identity 1_f has type f → f, and both identities are rejected at the square type mul(f, 1_y) → mul(1_x, f) with the stated mismatches. The coherence `square` fills it. The four heads are included in the Agda cross-check of the companion gray-kernel answer.
 

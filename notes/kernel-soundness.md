@@ -1240,3 +1240,33 @@ The response is `conjectures/outbox/homotopy-canonicity-marked-gluing-analysis.m
 - Move the prompt, correction, analysis and Parts I–III to `conjectures/answered/` with dated names, plus a corrections file.
 - Update §37.1's table with the verdicts.
 - Close the E11 rows the response covers, and keep 37.2's items open with their owners.
+
+## 38. Fold-in: check of §36.2, §32.4 and §35.6–35.7 (`reviews/kernel-soundness-36-2-32-4-35-6-check-2026-12-22.md`, PR 1568)
+
+**§35.7 is withdrawn.** Marks on cores inside 𝒱 fail as stated (review §4). Let g in Z be a cell with derivable inverses at every level and g ∉ D. Every cell of g's tower is a closed term, so it has a displayed cell in S_Z. S_Z is coinductively complete, so the displayed cell of g is invertible. Then ⌜g⌝ and ⌜1_p⌝ are joined by a path in the core of S_A, and σ_A sends that path into P_D A, which would put g in D. This uses nothing about Full. **The displayed objects must live in C, the inductive (∞,ω)-categories,** as the marked-gluing response does (§37). §35.7's limits row is about P_D only and can be reused there. §37.3's fallback plan is withdrawn with it: there is no in-house fallback inside 𝒱.
+
+**§36.2: passes.** The replacement proof holds. Added: for Φ ≠ X, name the comparison of Φ^Λ(Gr π_X) with the graph of Φ(π_X). It is the graph calculation of the response's §6 at a body Φ.
+
+**§32.4: both conclusions hold, and two reasons are replaced.**
+- ε^♮ is not inv. Transport along an inv α is a map between pullbacks, whose cancellation cells are inv by (LAM-inv), not by ε^♮.
+- The conjugators that live in Desc are pullback lifts, not DESC fillers. Their marks come from the limit's induced cells, which is (LAM-inv) again.
+
+**§35.6: three corrections.**
+1. *The failure already occurs at closed points* (W = ⊤). The conflict is between FULL-uni and FULL-mark at two representatives. Testing at one representative loses FULL-mark, and testing at all of them loses FULL-uni.
+2. *SUB-uni and (LAM-inv) are not affected by themselves.* They meet the defect only through a Full inside a term. *The tensor is affected* along cells outside D. Arbitrary BREP bodies are the third case.
+3. *The ambient table was wrong.* In non-saturated complicial sets, inv-intro is unsound (the walking isomorphism with only degenerate 1-simplices thin), so saturation is required. Also, "any repair is the marked gluing" does not follow: restricting bodies, or canonicity at all closed objects together, are other ways.
+
+**§35.6's table, reworked in C** (inductive, saturated, not coinductively complete):
+
+| Former | In C |
+|---|---|
+| Free shapes, core | Street nerves of pasting shapes; no non-identity equivalences |
+| Gray tensor | Campion, Cor. 3.15; Ozornova–Rovelli–Verity 2007.01235 (saturated N-complicial) |
+| Limits, colimits, INIT, Full, Sub | as before |
+| DESC | **known**: the sources (Loubaton, Gepner–Heine) are stated in C (§22.2). The §22 transfer is not needed |
+| (LOC-fib) | proof via C, then transfer (row 23); expected directly |
+| (INV-clock) | **fails in C** (Part II §1's example, checked at the strict level). The response's relative localisation handles it over the syntactic clock |
+
+**F1-dependent steps to redo in C (with "Settle the kernel mark judgment").**
+- `marks-soundness.md` Prop. 11.1 (a) and inv-intro's proof (§5): direct arguments. An equivalence of homs reflects invertible cells, and a cell with two inverses and invertible cancellation cells is invertible by completeness at the finite level, which C has.
+- **Lemma T** and any scheme read through towers need coinductive completeness. In the marked gluing they are used only on the syntactic side (marks are syntactic derivations, §6.2 of the first response), so the displayed side never reads a tower. I'll confirm that with the mark thread.

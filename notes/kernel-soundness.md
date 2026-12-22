@@ -628,3 +628,69 @@ Answers from "Settle the kernel mark judgment" (relayed 2026-12-22):
 - **Theorem K.** This is row 23. Soundness is cited from the two checked proofs. The coinductive transfer goes as in §22 by principle (P). Loc_w(G) is a pushout, so Q of the C-localisation is the D-localisation. The base-change comparison is a base change of units, hence ∞-surjective between complete objects, hence an equivalence. So the clause along *every* map transfers. **[argument]**
 - **C5⁺, gluing.** Loc in Gl is componentwise, on the syntactic side by the rule and on the 𝒱 side by Theorem LOC, with the comparison map into G(Loc). Base change along every glued map is componentwise too, because G preserves pullbacks and both sides satisfy the clause. *The point to check:* the glued comparison map must be inv on the syntactic side, i.e. *derivably*. That is (LOC-fib)'s own mark clause, so it holds.
 - **C5⁺, route (B).** (LOC-fib) joins (B1)'s list of formers needing t^J on cubes. Its mark clause joins (B2).
+
+## 32. Fold-in: fourth reading (`reviews/c5plus-gluing-fourth-reading-2026-12-22.md`), and (B1) for the remaining formers (2026-12-22)
+
+**(B0) settled.** S37(e′) is about fullness of L across objects. The span translation needs only (HR), one marked cell per coherence head, and diagram-parametricity r6 proves (HR) for L's own heads. It uses SSC only as a theorem about CaTT terms in single homs. Spec §9.0 and §9.3's "P-only" label was wrong and is corrected (PR 1450). The graph-cylinder test of §29 is dropped: at a coherence head a graph needs the same cell as a general strong cylinder, and bodies containing [X, X] leave graphs anyway.
+
+**Further points adopted.**
+- (B2) also proves that every *transition cell* of t^J is derivably inv.
+- `ps` is not derivably closed under conjugation by inv cells, so FULL at ms = [ps] does not translate yet. This is with "Settle the kernel mark judgment". **(B6), consumer here.**
+- SUB needs no test at the ends.
+- §26.1 needs one more step. G need not preserve the marked cotensor, but CF-hom replaces a tower filler by a marked one (review §1).
+
+**(B1) covered elsewhere.** Round 2 and r6 cover the coherence heads, DES, marked limits, ⊗, residuals and INIT over bases. BREP's heads are Prop. B.4 (sketch). Chapter 8's slot laws are input (i) (S40 thread).
+
+**(B1) for the remaining formers** [sketch]. Here γ is an evidenced J-point, the transitions of L^J are derivably inv by (B2), and r denotes a vertex with r/J its cosieve.
+- **FULL(L; c; ms)**, for ms without `ps` (see (B6)). At a vertex r, take Full_r := the iterated FULL of L_r at the cells c_r(x) and c_{r′}(τ_{r→r′} x) for r′ ∈ r/J, where τ are L's transitions. Transitions Full_r → Full_{r′} restrict τ. FULL-uni at r′ is applied to the composite, and its premise holds because r′/J ⊂ r/J. The transition cells are L's, hence in D. At an end, r/J = {r}, so the clause is the plain FULL. (E) holds.
+- **SUB(L; π).** At r, Sub_r := Sub(L_r; π). The transition Sub_r → Sub_{r′} comes from SUB-uni at r′ applied to Sub_r → L_r → L_{r′}. Its premise asks that the fresh cells of the profile go to inv cells, and they do: the image of an inv cell under a map is inv (OP-inv, by whiskering). No test at the ends is needed. The transition cells are SUB-uni's comparison cells, which are inv by the head-mark clause.
+- **DESC (glue, gp and the DESC_k fillers).** An evidenced J-point of Desc^μ(Γ; γ) is a J-diagram of descent data whose transitions are cocartesian, with inv comparisons. At r, glue_r := glue of the r-component. The transition glue_r → τ*glue_{r′} is DESC₁ (at cocartesian θ) applied to the transition of descent data. Its comparison cells are DESC's restriction cells, which are inv. gp and the DESC_k fillers translate the same way, one level up.
+- **(LOC-fib).** At r, Loc_r := Loc_{w_r}(G_r). The transition Loc_r → τ*Loc_{r′} is the composite of two pieces:
+  - Loc of the transition G_r → τ*G_{r′}, whose cells are inv, so it is congruence of the Loc head on inv cells;
+  - the base-change comparison Loc(τ*G_{r′}) → τ*Loc(G_{r′}), which is inv by (LOC-fib)'s clause along *every* map.
+  Both are in D.
+
+**Remaining for route (B).** These are (B2) (complete induction, transition cells included), (B3) constant data, (B4) the value over t^J at the apex, (B5) (P) as data, and (B6) `ps`. All are owned here, except that (B6)'s rule question is with the mark-judgment thread.
+
+### 32.1 (B3) constant data [sketch]
+
+There are two options (review §2 item 3). **Adopted: carry the comparison.** The other option, translating relative to the bound variables, breaks strict stability of t^J under substitution: substituting a Δ-variable by a Γ-only term changes which clause applies, and the glued model needs (t[σ])^J = t^J[σ^J] on the nose.
+- **Uniform translation.** Every variable x of Γ goes to the constant diagram c(x), with identity transition cylinders, and t^J is defined uniformly. It is strictly stable under substitution, because each clause is.
+- **Lemma (identity extension up to D).** For t over Γ alone, at a constant point, there is a cell κ_t : t^J ≅ c(t) at every vertex, and κ_t ∈ D. *Induction on t.* For a coherence head, (HR)'s cell at identity cylinders is a coherence with inv arguments, hence inv. For the other formers, κ is the comparison between the former applied to constant data and the constant of the former. It is the universal property's comparison cell, which is inv by the head-mark clause. Composites stay in D.
+- **(B) with the comparison.** In §14.2's proof, replace "⟦W⟧_{J×Λ} ≃ c_Λ⟦W⟧_J" by κ_W, and the constant Γ-point by κ_γ. The apex component c_r then has leg cells to ⟦c⟧(μΔ) and ⟦c⟧(σ) that are conjugated by κ_W and κ_γ. All of these are in D, and D is closed under conjugation (third reading §2). So β holds up to a cell in D. The β matching lemma (second reading, transport along η ∘ (Λκ)⁻¹) already transports along such cells, so it absorbs them.
+
+### 32.2 (B6) `ps` under conjugation: settled (2026-12-22)
+
+"Settle the kernel mark judgment" added the evidence form `t ps by conj(θ; e_θ, e′)` to spec §3.7 (PR 1453). Here θ : t ⇛ t′ goes in either direction, θ is inv by e_θ, and t′ is ps by e′. The form is checked structurally and adds no term. It is accepted at the `ps` premises of (PS-fac) and (OP-ps), through `can`, and at FULL's mark premises. It is sound by repleteness of the ps reading (`marks-soundness.md` §5). So the conjugation case of the D-induction (§30, (B2)) holds for `ps` too, as evidence, and **FULL translates at every mark list, ps included.** (B6) is closed.
+
+**Remaining for route (B):** (B2), the complete induction, transition cells included; (B4), the apex values; and (B5), (P) as data. Input (i), the slot-law coherence, is with the S40 thread.
+
+### 32.3 (B2), (B4), (B5) [sketch, 2026-12-22]
+
+**(B2) Translation preserves D, transition cells included.** By induction on mark derivations. At each vertex, t^J is the same head applied to the translated arguments, so:
+- *Declared marks:* Γ^J declares each `inv` variable at every vertex, and declares its transition cylinders `inv`.
+- *(COH) and its decidable clauses* ((COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg)): these are syntax-directed on the head and its arguments' marks, so they re-apply at each vertex by induction.
+- *Head marks of comparison cells:* the same rule applies at the vertex.
+- *(LAM-inv), (FULL-mark), chapter 8's A1, C1′ and (a′):* each reads marks of sub-terms, which are preserved by induction.
+- *Object marks as data* (grpd_k, linv_p, trunc n datum telescopes): the datum's terms translate, and its ε is inv by induction.
+- *Evidence forms* (spec §3.7, including `conj`): evidence translates componentwise. Conjugation by D-cells stays in D (third reading §2), and so does `ps` (§32.2).
+- *Transition cells:*
+  - for a coherence head, the (HR) cell, inv by r6;
+  - for a former, the comparison cell of its universal property at the transition (§32's (B1) clauses), inv by the head-mark clause;
+  - for composite terms, pastings of these, in D by closure.
+
+**(B5) (P) carried as data.** Lemma P (graphs of strong morphisms are models, along the telescope) must produce *evidenced* points.
+- Gr(rec_σ) has transition cells 1 and rec_σ's structure cells. These are `rec_y inv` by INIT's derived conclusions (spec §9.3).
+- Along the telescope, each entry's transition is built from earlier transitions and the operation's structure cell, so it is in D by (B2)'s closure.
+- Nested binders use the iterated graphs, which are evidenced by the same argument.
+
+**(B4) The apex value is a package point.** M's criterion asks that the syntactic output at the apex lie over a point of the contractible package in Y_𝓕 at J. Row by row:
+- *Limits and colimits* are pointwise in J-diagrams, so the apex limit is the limit of the apex diagram, a syntactic instance.
+- *Residuals:* the apex is the Reynolds-arrow pullback, which is the J-internal hom (§14.1, fact 3).
+- *INIT:* the apex is μ_B(Δ_r), the initial J-model's apex (`parametricity.md` §6.4).
+- *FULL:* the apex is the iterated Full over r/J (§32).
+- *SUB:* the apex is Sub at the apex.
+- *DESC and (LOC-fib):* the apex is the glue of the apex datum, resp. Loc of the apex.
+In each case the apex value is a syntactic instance of the former whose universal property among **evidenced** J-points is the J-diagram universal property. That is the only one M uses. By §26.3's choice, the former structure on S_L(Y_𝓕) is the image of the syntactic one, so these are package points.
+
+**Status of route (B):** (B0)–(B6) all have sketch-level entries. **C5⁺ is now at sketch level modulo input (i) only**, the slot-law coherence (S40 thread). The next step is an independent check of §§32–32.3.

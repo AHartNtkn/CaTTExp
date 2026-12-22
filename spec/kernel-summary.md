@@ -7,7 +7,7 @@ The whole kernel on one page: its syntax, its judgments and its rules, with the 
 ```
 Γ, Δ ::= ε | Γ, x : A^ms                     ms a finite list of marks (§4)
 A, B ::= ⋆ | t →_A u
-t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), head (§5)
+t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), operation (§5)
        | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ | cone_h              BREP (§6)
        | Full(L; x. c ms) | ι | ⟨h⟩ | ε_h | ᾱ | E_α                            FULL (§6)
        | Sub(L; π) | ι | ⟨h⟩ | ε_h | β̄ | E_β | ē                               SUB (§6)
@@ -16,7 +16,7 @@ t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), head 
 β    ::= X₁ … X_m. Δ                         binder: a positive context with its sorts
 Φ    ::= (Θ, θ)                              cone target: a finite diagram
 ```
-The comparison cells β_σ, cone_h, ε_h, E_α and E_β are `inv`, and their inverses are the ones (DES) gives (§4). A constant is a head of empty arity.
+The comparison cells β_σ, cone_h, ε_h, E_α and E_β are `inv`, and their inverses are the ones (DES) gives (§4). A constant is an operation symbol of empty arity.
 
 | Judgment | Reading |
 |---|---|
@@ -30,7 +30,7 @@ Every judgment is decidable. Two terms are equal only if they are syntactically 
 
 **Reading.** An object is an ω-category, a map is a functor, and higher cells are lax transformations. 𝒦(X, C) is the hom of maps X → C, and a level-k cell into C is a k-cell between maps into C. f ; g means f first, and g ∘ f is the same composite. ≅ marks an `inv` cell (ch. 0, §0.1).
 
-**Structural rules.** (ε), (ext), (⋆), (→), (var), (⟨⟩), (ext-sub), and for a valid head h with arity Γ_h and type A_h:
+**Structural rules.** (ε), (ext), (⋆), (→), (var), (⟨⟩), (ext-sub), and for a valid operation symbol h with arity Γ_h and type A_h:
 ```
 (op)    Δ ⊢ σ : Γ_h   ⟹   Δ ⊢ h[σ] : A_h[σ]
 ```
@@ -39,11 +39,11 @@ A substitution must preserve marks: x[σ] has every mark of x, by the judgment o
 ## 2. The coherence rule (ch. 1 §1.4, ch. 2)
 
 ```
-Δ ⊢ps     Δ ⊢ t →_A u     Δ, t →_A u head-free     SC(Δ, t →_A u)     Γ ⊢ σ : Δ
-──────────────────────────────────────────────────────────────────────────────── (coh)
+Δ ⊢ps     Δ ⊢ t →_A u     Δ, t →_A u operation-free     SC(Δ, t →_A u)     Γ ⊢ σ : Δ
+────────────────────────────────────────────────────────────────────────────────────── (coh)
                  Γ ⊢ coh_{Δ, t →_A u}[σ] : (t →_A u)[σ]
 ```
-- **Head-free.** No head of positive arity and no binding former occurs in Δ or in t →_A u, at any depth. The one exception is (DES)'s destructors, which are read through their cell argument. Anything may occur in σ.
+- **Operation-free.** No operation symbol of positive arity and no binding former occurs in Δ or in t →_A u, at any depth. The one exception is (DES)'s destructors, which are read through their cell argument. Anything may occur in σ.
 - **Decision device.** 𝔉(Δ) is the free Gray-enriched category on Δ. For Δ = ΣΘ₁ ∨ … ∨ ΣΘₙ with objects a₀, …, aₙ, its homs are 𝔉(Δ)(aᵢ, aⱼ) = ν(λΘᵢ₊₁ ⊗ … ⊗ λΘⱼ). ⟦t⟧ is the cell of 𝔉(Δ) that t names, and τ_Δ is the total cell.
 - **SC** holds in either of two cases:
   - *coherence:* ⟦t⟧ = ⟦u⟧ and Var(t : A) = Var(u : A) = Var(Δ);
@@ -98,27 +98,27 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 - (LIFT-inv) covers four kinds of lift: BREP's Λ on cells (where it is called (LAM-inv)), FULL's ᾱ (where it is called (FULL-inv)), SUB's β̄ and ē, and the fillers of (DESC_{k+1}). If θ is a tuple of components, θ `inv` means that every component is `inv`.
 - Every comparison cell of a former is `inv`.
 
-**Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for an object mark, where the evidence is the mark's datum. It is checked structurally.
+**Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for an object mark, where the evidence is the mark's datum, and for a declared scheme. It is checked structurally.
 ```
 inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}) | clock(…) | rel(p; e)
 ps:    ! | conj(θ; e_θ, e′)
 mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 ```
-`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above. `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `conj` transports a mark along an invertible cell. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
+`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above. `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `conj` transports a mark along an invertible cell. The same form exists for every declared scheme: (S-conj), below. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
 
-**Schemes.** Inv and Ps are the two built-in instances of a general form: a finite marked extension of a context with a generic cell, read coinductively. A user may declare others. They have the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub) and (S-coh′), and a closure or entailment rule only with a checked certificate.
+**Schemes.** Inv and Ps are the two built-in instances of a general form: a finite marked extension of a context with a generic cell, read coinductively. A user may declare others. They have the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′) and (S-conj), and a closure or entailment rule only with a checked certificate. (S-conj) says that if t has a scheme P by evidence, and c : t ⇝ t′ is a cylinder, i.e. a cell of the lax cotensor [⟦Dⁿ⟧, C], whose side cells are all `inv` by evidence, then t′ has P.
 
-## 5. Heads and opaque definitions (ch. 1 §1.6)
+## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
-A head h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them:
+An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them:
 
-| From | Heads |
+| From | Operation symbols |
 |---|---|
 | ch. 3 | t⁻ˡ, t⁻ʳ, λ_t, ρ_t (DES) |
 | ch. 9 §9.1 | `trinit_Δ`, `trpd_Γ`, the fillers of (T-init) and (O-pd) |
 | ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib) |
 
-A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is a head o whose arity Δ_o, type B_o and marks M_o are those of its body. Its rules are (op) and
+A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is an operation symbol o whose arity Δ_o, type B_o and marks M_o are those of its body. Its rules are (op) and
 ```
 (opq-mark)   Γ ⊢ σ : Δ_o   ⟹   o[σ] m     (m ∈ M_o)
 ```
@@ -249,7 +249,7 @@ Loc_w(G) is the pushout G ⊔_{W×⟦D¹⟧} (W × ⟦J⟧), with J the walking 
 
 ## 8. Multimaps and the closed structure (ch. 8)
 
-A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read as X₁ ⊗ … ⊗ Xₙ → Z. There is one sort of objects, and the unit is ⊤. An input ⟦Dᵏ⟧ is a **time slot**: (B, ⟦Dᵏ⟧ ▸ C) is a lax k-cell between maps B → C, and (⟦Dᵏ⟧, B ▸ C) is an oplax one. A cell at a time slot is `inv` if its full currying, a k-cell of the curried hom, is. (OBJ-k), (T-fill) and (SUB-tail) apply at a time slot in any gap.
+A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read as X₁ ⊗ … ⊗ Xₙ → Z. There is one sort of objects, and the unit is ⊤. An input ⟦Dᵏ⟧ is a **shape input**: (B, ⟦Dᵏ⟧ ▸ C) is a lax k-cell between maps B → C, and (⟦Dᵏ⟧, B ▸ C) is an oplax one. A cell at a shape input is `inv` if its full currying, a k-cell of the curried hom, is. (OBJ-k), (T-fill) and (SUB-tail) apply at a shape input in any gap.
 
 **Planar substitution.** f ∘ ⟪L, g, R⟫ is a term former, and its laws are cells:
 ```
@@ -270,11 +270,11 @@ A planar pasting context has objects, single-output multimaps, and cells of one 
 (target)      every input of P linv_p, every input of Q linv_q,  Z grpd_{p+q}          ⟹  t mix(P|Q)
 (source)      some input of P, or some input of Q, is grpd_1                            ⟹  t mix(P|Q)
 (closure)     t mix(P|Q)                                                                ⟹  so does every cut into L, P, Q or R
-(cells)       for a cell at a time slot, the mark is read on the cell itself
+(cells)       for a cell at a shape input, the mark is read on the cell itself
 (MIX-intro)   inverse data for the square t ∘ (a, b), for generic a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W)   ⟹  t mix(A|W)
 ```
 
-**Derived from BREP and the rules above:** ⊗, I, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, probe pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut).
+**Derived from BREP and the rules above:** ⊗, I, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut).
 
 ## 9. h-levels (ch. 9 §9.1)
 
@@ -288,7 +288,8 @@ Two rules about it are primitive. Each gives a filler u₀ → v₀, and makes t
 (T-init)   n ≥ 0;  every operation of Δ has target X and a source built from coproducts, finite products, parameters with trunc n, and nested μΔ′
            under the same condition;  no cell variables except those of bi-invertibility data and of X's own marks;
            if n ≥ 1, at most one operation is marked inv, or all those marked inv have source X;
-           if X carries grpd_k with k ≤ n, or linv_p, so does every parameter   ⟹  trinit_Δ,  μΔ trunc n
+           the source of an operation marked inv is a finite product of copies of X;
+           if X carries grpd_k with k ≤ n, or linv_p, so does every parameter, nested ones included   ⟹  trinit_Δ,  μΔ trunc n
 (O-pd)     Γ a pasting context of dimension n                                                                       ⟹  trpd_Γ,   ⟦Γ⟧ trunc n
 ```
 (T-fill), (T-inv), (T-ctr), (TRUNC-intro), the truncation ‖A‖_n := μ(X : ⋆^{≤n}, A → X), and closure under limits, homs, residuals and coproducts (n ≥ 0) are derived.

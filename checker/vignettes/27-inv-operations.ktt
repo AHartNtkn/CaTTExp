@@ -1,0 +1,32 @@
+-- Vignette 27. Operations marked inv (spec §9.3, 2026-12-22). The source of an
+-- operation marked inv must preserve limits in X. Before this condition the
+-- first context below was accepted. Its models are the objects A with a chosen
+-- point, which have no initial one. rec at the model (A, id, a) is then the
+-- inverse of d for every a, so any two points of any object A were joined by
+-- an invertible cell (notes/reviews/homotopy-canonicity-init-check-2026-12-22.md
+-- §1 has the derivation).
+import "prelude.ktt"
+
+let top := Lim{ | }
+let prod (A B : *) := Lim{ (a : *) (b : *) | A, B }
+
+fail "a fixed source" (A : *) : Mu{ (X : *) (dX : A -> X)^inv (pX : top -> X) } -> A
+  := rec(Mu{ (X : *) (dX : A -> X)^inv (pX : top -> X) }; A, id(A), id(A))
+fail "a tensor source" (A : *) (d : tensor(A, A) -> A)^inv (a : top -> A)
+  : Mu{ (X : *) (dX : tensor(X, X) -> X)^inv (pX : top -> X) } -> A
+  := rec(Mu{ (X : *) (dX : tensor(X, X) -> X)^inv (pX : top -> X) }; A, d, a)
+
+-- allowed: limit-preserving sources
+check "X itself (ℤ)" (A : *) (s : A -> A)^inv (a : top -> A)
+  : Mu{ (X : *) (sX : X -> X)^inv (pX : top -> X) } -> A
+  := rec(Mu{ (X : *) (sX : X -> X)^inv (pX : top -> X) }; A, s, a)
+check "X × X" (A : *) (d : prod(A, A) -> A)^inv (a : top -> A)
+  : Mu{ (X : *) (dX : prod(X, X) -> X)^inv (pX : top -> X) } -> A
+  := rec(Mu{ (X : *) (dX : prod(X, X) -> X)^inv (pX : top -> X) }; A, d, a)
+-- unmarked operations and marked cells keep the general source condition
+check "a tensor source, unmarked" (A : *) (d : tensor(A, A) -> A) (a : top -> A)
+  : Mu{ (X : *) (dX : tensor(X, X) -> X) (pX : top -> X) } -> A
+  := rec(Mu{ (X : *) (dX : tensor(X, X) -> X) (pX : top -> X) }; A, d, a)
+check "a marked cell over a fixed source" (A B : *) (f g : A -> B) (c : f -> g)^inv
+  : Mu{ (X : *) (fX : A -> X) (gX : A -> X) (cX : fX -> gX)^inv } -> B
+  := rec(Mu{ (X : *) (fX : A -> X) (gX : A -> X) (cX : fX -> gX)^inv }; B, f, g, c)

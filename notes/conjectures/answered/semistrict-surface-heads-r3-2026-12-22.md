@@ -1,6 +1,101 @@
-# A path acting on a pair of parameters
+# Conservativity of semistrict associativity under congruence for heads and binders with coherent cylinder actions
 
-[Question](semistrict-surface-heads-r3.md) · [Finite checks](semistrict-surface-heads-r3-check.py)
+## 1. Setting
+
+**CaTT** is Finster–Mimram's type theory for weak ω-categories (*A type-theoretical definition of weak ω-categories*, LICS 2017, arXiv:1706.02866).
+- Contexts are finite computads, written as lists of typed variables.
+- Types are ⋆ or `t →_A u`.
+- Terms are variables, `coh_{Δ, A}[σ]` (Δ a pasting context, A = `t →_B u` a type over Δ, σ : Γ → Δ a substitution) and, below, operation heads.
+- The `coh` rule has a side condition on (Δ, A) alone.
+- There is no definitional equality: types are compared syntactically, and substitution is the only operation on terms.
+
+**The Gray variant CaTT_G.**
+- Every pasting context decomposes uniquely as Δ = ΣΘ₁ ∨ … ∨ ΣΘₙ. Let 𝔉(Δ) be the free category on Δ enriched in strict ω-categories with the lax Gray tensor, with homs ν(λΘᵢ₊₁ ⊗ … ⊗ λΘⱼ). Here ν, λ are as in Steiner (*Omega-categories and chain complexes*, HHA 6, 2004) and ⊗ is the Ara–Maltsiniotis tensor.
+- A term t over Δ built from variables and coherences has an image ⟦t⟧ ∈ 𝔉(Δ).
+- The head (Δ, t → u) is accepted iff one of:
+  - (operation) ⟦t⟧ = ∂⁻τ_Δ and ⟦u⟧ = ∂⁺τ_Δ, where τ_Δ is the total cell;
+  - (coherence, variable form) ⟦t⟧ = ⟦u⟧, and t and u each use every variable of Δ.
+- t and u must be head-free (they have images).
+- In 𝔉, composition is strictly associative and unital, and interchange inside a hom is strict. The interchanger of cells in adjacent homs is a non-invertible generator.
+
+**Invertibility marks.** Terms carry a judgment `t inv`:
+- a declared variable may be marked `inv`;
+- a coherence is `inv` when its value in 𝔉(Δ), with an inverse adjoined for each `inv` argument, has a two-sided inverse.
+
+For `t : u → v` with `t inv` there are destructor terms t⁻ˡ, t⁻ʳ : v → u, λ_t : t⁻ˡ ; t → 1_v and ρ_t : t ; t⁻ʳ → 1_u. All four are `inv`. There are no equations.
+
+**Operation heads.** A signature is a set of heads h, each with an arity context Γ_h and a type A_h over it. The rule is: from Δ ⊢ σ : Γ_h, conclude Δ ⊢ h[σ] : A_h[σ]. Substitution acts on arguments: h[σ][τ] = h[σ ∘ τ]. A head may declare marks on its value. Write T for CaTT_G with marks, destructors and a signature.
+
+**Words and the relation ≈.**
+- *Words* over a pasting context are terms built from variables, identities, vertical composition and whiskering.
+- Two words are *raw-parallel* if their types are syntactically equal.
+- Let **≈** be the smallest equivalence on raw terms and types that is stable under well-typed substitution (Γ ⊢ σ : Δ), is a congruence for **every** term former (arrow types, coh, destructors, and every head: h[σ] ≈ h[σ′] whenever σ ≈ σ′ componentwise), and contains:
+  - (i) w ≈ w′ for raw-parallel words, each well typed in T itself (not only by conversion), equal in the free algebra satisfying associativity and unit laws (A: (x ∗ₖ y) ∗ₖ z = x ∗ₖ (y ∗ₖ z); U: 1 ∗ₖ x = x = x ∗ₖ 1 and 1_{a ∗ⱼ b} = 1_a ∗ⱼ 1_b);
+  - (ii) coh_{Δ, w → w′}[σ] ≈ 1_{w[σ]} for every such pair whose coherence is accepted and every well-typed σ.
+- Examples. Raw-parallel instances of (i) include rebracketing a top composite, removing a unit factor from a top composite, 1_{f ∗ₖ g} ≈ 1_f ∗ₖ 1_g, and 1ₓ ▷ (a ; b) ≈ (1ₓ ▷ a) ; (1ₓ ▷ b), where 1ₓ ▷ – is whiskering by an identity arrow and both sides equal a ; b by U. The laws (f ; g) ▷ c = f ▷ (g ▷ c) and 1ₓ ▷ c = c for a single whiskering are not raw-parallel, because the two sides have different types.
+
+**Conversion and conservativity.** T_≈ is T plus the rule: from Γ ⊢ t : A and A ≈ B with Γ ⊢ B, conclude Γ ⊢ t : B. T_≈ is *conservative over T* if every T-type over a T-context that is inhabited in T_≈ is inhabited in T.
+
+**Invertible cylinders.** For a context Δ, Cyl(Δ) is the context with two copies Δ⁰, Δ¹ of Δ and, for each variable x of Δ, a cell x̃ marked `inv`:
+- for an object x, x̃ : x⁰ → x¹;
+- for f : x → y, f̃ : f⁰ ; ỹ → x̃ ; f¹;
+- for a higher cell, x̃ fills the square formed by x⁰, x¹ and the cylinder cells of its boundary, whiskered and composed by the standard coherences. This is the construction of path or cylinder types in Benjamin–Markakis–Offord–Sarti–Vicary, *Naturality for higher-dimensional path types* (arXiv:2501.11620), with all cylinder cells marked invertible.
+
+Write ι⁰, ι¹ : Cyl(Δ) → Δ for the two end substitutions (each variable of Δ goes to its copy in Δ⁰, resp. Δ¹).
+
+**Weak reflexivity.** For every context Δ there is a substitution ρ_Δ : Δ → Cyl(Δ), the reflexivity cylinder. It sends x⁰ and x¹ to x, and x̃ to the canonical invertible comparison of its type. For f : x → y this is the unitor comparison f ; 1_y → 1_x ; f, and at higher variables it is the coherence fitting the square (Benjamin–Markakis–Offord–Sarti–Vicary, *Naturality for higher-dimensional path types*, arXiv:2501.11620). It is not an all-identity tuple: 1_f does not have the type f ; 1_y → 1_x ; f, and T has no conversion. For head-free Δ, ρ_Δ is built from coherences. When a type in Δ mentions a head g, the component of ρ_Δ there uses g's (C2′) cell below. So ρ is defined by recursion along the signature (heads in formation order), using the (C2′) cells of earlier heads.
+
+**Actions.** A head h has a **weak invertible cylinder action** if there is a T-term h̃ over Cyl(Γ_h) such that
+- (C1) h̃ has the cylinder type from h[ι⁰] to h[ι¹] (for an object former, h̃ : h[ι⁰] → h[ι¹]) and is `inv`;
+- (C2′) h̃[ρ_{Γ_h}] is joined to the reflexivity cylinder of h at the identity (the component of ρ at the type A_h, applied to h) by an invertible cell of the next dimension.
+
+The term h̃ may use other heads. A signature is **closed under actions** if every head, including those used in the actions, has a weak invertible cylinder action.
+
+**Binders.** A binding head takes, besides its free parameters, a body: a term or type over an extended context Γ, Ξ (for example a representability former ∀Ξ.Φ with factorization Λ and invertible comparisons β, η). Congruence includes bodies: if Φ ≈ Φ′ over Γ, Ξ then B(Φ) ≈ B(Φ′). A binder has a **body action** if for each invertible cylinder between bodies over Γ, Ξ (an invertible cell, or a cylinder over Cyl(Ξ)) there is an invertible cylinder between the binder applications, satisfying (C1)–(C2′) in the body variable.
+
+**Composition of cylinders.** Cylinders compose: for invertible cylinders C : Γ → Cyl(Δ) from σ⁰ to σ¹ and C′ from σ¹ to σ², the composite C ∗ C′ from σ⁰ to σ² is built componentwise from the cylinder cells by the standard coherences (for an object, x̃ ; x̃′; for f, the pasting of the two squares; and so on upwards). Body changes compose in the same way: a cylinder between bodies Φ ⇒ Φ′ and one between Φ′ ⇒ Φ″ give one Φ ⇒ Φ″.
+
+**Coherent actions.** A head h, or a binder with its body action, has a **coherent invertible cylinder action** if it assigns to every cylinder C on its arguments (and on its body) an action h̃[C] satisfying (C1), (C2′) and, in addition:
+- (C3) for composable C, C′ there is an `inv` cell h̃[C] ∗ h̃[C′] ⇒ h̃[C ∗ C′] (the composition comparison);
+- (C4) the action extends to cells between cylinders: if C and C′ have the same ends and Θ : C ⇒ C′ is an `inv` cell between them (componentwise, in the evident sense), there is an `inv` cell h̃[Θ] : h̃[C] ⇒ h̃[C′], and likewise for `inv` cells between such cells, in every dimension;
+- (C5) the cells of (C2′), (C3) and (C4) satisfy the associativity, unit and naturality coherences of a weak functor, and every coherence between them in every higher dimension is witnessed by an `inv` cell.
+
+In short: the action is a coherent functor from the weak ω-groupoid of invertible cylinders on the arity, bodies included, to the cylinders on the output. Two conventions apply.
+- *Boundaries.* If the output type A_h mentions other heads, the two sides of (C2′), (C3) and (C4) have boundaries that agree only up to the corresponding cells of those heads. The displayed cell is then taken after pasting with those cells, by recursion along the signature. Only for an object former are the two sides parallel as they stand.
+- *Substitution.* All the data commute with substitution in the ambient context: h̃[C][τ] = h̃[C[τ]], and the same for the cells of (C2′)–(C5). For a head without a body this is automatic when the data are given by terms over the generic contexts.
+
+The requirement is uniform: it is one law stated for every head of every signature, not a choice of diagrams for one presentation.
+
+## 2. What is known
+
+1. **Head-free case (H0).** For CaTT_G **without marks, destructors or heads**, T_≈ is conservative over T in every finite context and degree, in the variable form (unpublished; rank induction with strict temporal rows, returned along a span of raw globular trivial fibrations). The same holds for the wide relation, in which clause (i) applies to all words equal in the free A,U-algebra, not only raw-parallel ones. Nothing is known for marks and destructors: congruence under t⁻ˡ, t⁻ʳ, λ_t, ρ_t is itself an instance of Q1, with the destructors as heads. *Q1 below takes (H0) only for that bare kernel and treats the destructors as part of the signature.*
+2. **Opaque heads.** If no step of a T_≈ derivation is a congruence step inside a head's arguments or a binder's body, (H0) gives conservativity by abstracting head subterms as variables.
+3. **Generic heads fail.** A head h with arity (x, y : ⋆, f : x → y), type ⋆ and no other rules: over a → b → c → d, the type h[a, d, (f;g);k] → h[a, d, f;(g;k)] is inhabited in T_≈ and not in T. Object terms are coloured by whether they are literally the first application, and every derivable 1-cell preserves the colour (machine-checked).
+4. **A level-wise invertible cylinder action at ≈-related arguments is necessary** for conservativity.
+5. **Literal reflexivity is degenerate.** If (C2′) is replaced by "on the all-identity degenerate cylinder, h̃ is joined to the identity", that tuple types only when Γ_h has object parameters only, and if every head other than the destructors is of this kind, conservativity follows, by rigidity of object trees, from conservativity for the kernel with marks and destructors only (which is not known, see item 1).
+6. **Dimension-raising lemma (signatures without binders).** In this item "head" means a head other than a destructor; the weight argument covers the destructors directly, so they do not supply the head of higher dimension. In a signature without binders: if the actions used on the output boundary of h do not use h, a C1 action of a head of nonempty arity and output dimension m needs a head of nonempty arity and output dimension > m (an invariant weight counting occurrences of h[ι⁰]). So a signature closed under actions, in which the actions are fixed in an earlier part of the signature, has heads of unbounded dimension or only nullary heads. If every head has object type, every head is nullary. The weight argument excludes every non-nullary former of output dimension m + 1, and a binder can be such a former. So with binders the lemma holds only if binders are counted as formers of nonempty arity.
+7. **Free-parameter actions do not suffice for binders.** An object-valued binder whose body is a closed term over the line a → b → c → d (no free parameters, so its free-parameter action is trivially the identity, with all higher coherence) is a counterexample. The bodies (f;g);k and f;(g;k) give a surface arrow and no kernel arrow, by the colouring of item 3.
+8. **Per-change actions do not suffice (round 2 of this problem; answered and checked, unpublished).** With weak reflexivity (C2′), body actions and a signature closed under actions, but no (C3)–(C5), conservativity fails for both the raw-parallel and the wide relation. The example is a 2-type in the empty context. A binder B on closed bodies over one bound point has, as its body action, a free marked constant P_{s,t} : B(s) → B(t) for each pair of bodies. A square of bodies b_{ij} = a_i ; a_j with a₀ = 1ₓ, a₁ = 1ₓ ; 1ₓ gives two composite transports U = P_{00,10} ; P_{10,11} and W = P_{00,01} ; P_{01,11}, and a weight invariant in 𝐅₂² shows that no kernel 2-cell closes the square, although the surface closes it by conversion. One `inv` cell U ⇒ W repairs the example. A coherent action supplies it: (C3) compares U and W with the actions of the two composite body changes, and (C4) compares those two actions, because the composite body changes are joined by an `inv` coherence. (C3) alone does not give it, since an action may depend on the change and not only on its ends. Text: <https://github.com/AHartNtkn/CaTTExp/blob/b6fff8539f6ec105824273f3f86d45d227841e46/notes/conjectures/outbox/semistrict-surface-heads-r2-analysis.md>.
+9. **The same work shows** that, when the prescribed invertible diagrams may be chosen presentation by presentation, there is in general no least sufficient collection of them, and that no condition on which invertible comparisons exist is both necessary and sufficient: an unmarked filler can restore conservativity without making the action coherent. So a coherent action is at best sufficient, not necessary.
+10. **Formers with universal properties.** For the destructors, comparisons given by a universal property (fibre-uniqueness: whiskering by an `inv` 1-cell is essentially ω-surjective and essentially ω-injective on homs, Fujii–Hoshino–Maehara arXiv:2406.13240 Lemma 3.2.7 and Theorem 3.2.14, transferred to the Gray kernel using only interchangers with an `inv` factor) form a coherent action (C1)–(C5). For a representability binder ∀Ξ.Φ with Λ, β, η, the comparisons Λ(transported cone) form a coherent action provided transport of cones along invertible cylinders on the diagram is itself coherently functorial and commutes, up to coherent `inv` cells, with precomposition at the apex. (Unpublished sketches.)
+
+## 3. Questions
+
+**Q1 (main).** Assume (H0) for the bare kernel. Let T be CaTT_G with marks and a signature (the destructors included as heads) of heads and binders in which **every head and binder has a coherent invertible cylinder action (C1)–(C5)**, body changes included, and the heads used in the actions also have such actions. Prove that T_≈, with ≈ a congruence for every former including binder bodies, is conservative over T in every finite context and degree. Or give a counterexample satisfying these hypotheses, with its least failing dimension.
+
+**Q2.** If Q1 holds only with more hypotheses, which uniform hypothesis suffices? For example, actions given by a universal property, as in item 10: heads whose actions are unique up to a contractible space of choices. Prove sufficiency for that class, or give a counterexample within it.
+
+**Q3.** Does the answer change for the wide relation of item 1 in place of the raw-parallel one?
+
+## 4. What counts as an answer
+
+A proof or counterexample covering every finite context, degree and signature that satisfies the hypotheses. A result only for bounded signatures, or only for object-valued heads, is not an answer, by item 6. A counterexample to Q1 must satisfy (C3)–(C5), not only (C1) and (C2′).
+
+## Researcher response (filed 2026-12-22)
+
+### A path acting on a pair of parameters
+
+[Finite checks](semistrict-surface-heads-r3-2026-12-22-check.py)
 
 **Q1.** For the binding rules specified in the question the implication is false. There is a 2-type over a loop separating the theories. One further binding rule gives the least possible failing dimension, **zero**, in the empty context.
 
@@ -14,7 +109,7 @@ I use a binder with a body-indexed family of result types. For each index the ty
 
 This feature matters. The question prescribes a fixed type over a first-order arity for ordinary heads. For binders it specifies a body over an extension, body congruence, the cylinder laws and strict ambient substitution. It does not require that the family of types be given by a single expression with a metavariable for the body, using that metavariable only by instantiating its bound variables. The path computation below uses the freedom to give a family. Thus this refutes the stated general criterion. It does not settle a restriction to that latter syntax of templates, or the particular constructive rules for representability and destructors.
 
-## 1. The signature
+### 1. The signature
 
 Write $i_y=1_y$ and $j_y=1_y;1_y$. The first binder is
 $$
@@ -25,7 +120,7 @@ Bound names are always fresh. For every **closed in the indicated scope** raw lo
 $$
                  u_t(a):a\to B(a;t)
 $$
-of arity $(a:\star)$. The body on the right is weakened. Each $u_t$ is a separate symbol. In particular $u_i$ and $u_j$ have different names. Congruence changes their arguments and can identify their result types. The index in a name is never an argument. This is the ordinary signature convention of [round 2](../answered/semistrict-surface-heads-r2-2026-12-22.md).
+of arity $(a:\star)$. The body on the right is weakened. Each $u_t$ is a separate symbol. In particular $u_i$ and $u_j$ have different names. Congruence changes their arguments and can identify their result types. The index in a name is never an argument. This is the ordinary signature convention of [round 2](semistrict-surface-heads-r2-2026-12-22.md).
 
 Here is the second binder $H$. Its free telescope is
 $$
@@ -63,7 +158,7 @@ The first prescription is a finite truth table on a declaration. For strict subs
 
 This is a set of heads in formation order. Start with the binding rules and globular fillers, adding $u_t$ and the truth-table heads in stages on the already formed data, once per name. Equivalently use finite trees of declarations with earlier names in their indices. The transposition letter $u_i$ is available as soon as $B$ is declared. Take the union. Each finite derivation uses only finitely many earlier declarations. In particular every raw loop in the point scope eventually has its symbol. Membership in the signature is fixed before considering surface typing.
 
-## 2. Well-definedness and the surface derivations
+### 2. Well-definedness and the surface derivations
 
 For every ambient substitution $\theta$,
 $$
@@ -84,7 +179,7 @@ $$
 $$
 Applying $Z$ to (2) gives $\vdash_{\approx} Z(\cdots):\star$. The queried types and contexts are raw. The only additional typing step was conversion at the seam. In particular the rule (1) ran the same permutation calculation it runs on raw terms.
 
-## 3. Raw invariants
+### 3. Raw invariants
 
 The following three facts hold together.
 
@@ -106,7 +201,7 @@ For a pure equal-image 2-coherence the two generic arrow paths have identical su
 
 It follows that (2) has no raw inhabitant. A closed raw object would have to be a $B$ with a smaller closed object parameter or a $Z$ with the impossible body. Induction therefore excludes a closed raw object. This proves the least-dimension assertion.
 
-## 4. Coherent actions with strict substitution
+### 4. Coherent actions with strict substitution
 
 For any raw application of $B$, §3 gives a unique index over the point by strengthening, up to bound renaming. Ambient substitution preserves that very index. This is why the following formulas work even for non-injective substitutions.
 
@@ -156,7 +251,7 @@ Here and in (C2′)–(C5) form the written pastes with the lower comparisons in
 
 All low choices used fixed generic terms with fixed names on the strengthened body indices. Higher choices are applications of a single symbol per dimension to the pasted data. Substitution preserves the indices, the reading of (1), the indicated pastes and the lists of arguments. Induction gives the **literal** substitution equality for all five clauses, including every coherence. In particular (C4) is an action on modifications, even when two different input changes have the same ends.
 
-## 5. Contractible actions (Q2)
+### 5. Contractible actions (Q2)
 
 There are two checks here, uniqueness in a prescribed fibre as in item 10, and comparison of choices even without prescribing that fibre.
 
@@ -176,7 +271,7 @@ Every arrow there from $B(a;s)$ to $B(b;t)$ has bit $|v|$. Give the objects root
 
 For the entire system compare the earlier boundary data first, pasting their comparisons into the later boundaries as in the question. The comparison of two squares, and compatibility of the preceding object comparisons with units, composites and 2-changes, start at dimension three. Use the literal globular fillers. For a sphere of comparisons between systems the lowest new cells likewise have dimension at least three. Induct on dimension with the same boundary convention. This proves contractibility in the all-higher-fillers sense of the question. Thus even uniqueness of the action data does not control (1) on the new loop. No choice of action affects either typing derivation or the raw invariants.
 
-## 6. One sufficient uniform hypothesis
+### 6. One sufficient uniform hypothesis
 
 A positive alternative for Q2 is to require contractible comparisons on **raw representatives of common labels**, and that every result type, including a computed family, respects these labels on its whole domain. This is stronger than contractibility for actions on raw cylinders. Here is a precise version that works for both relations. It need not be minimal.
 
@@ -200,6 +295,35 @@ Induct on typing, allowing a raw telescope on the same variable list with corres
 
 Choose the original raw context and type themselves at the end. This proves return in all finite contexts and degrees under 1–3.
 
-## 7. Verification scope
+### 7. Verification scope
 
-The [script](semistrict-surface-heads-r3-check.py) checks the syntax of the unit pair, raw and converted seams, path permutations, ambient substitutions, the two independent bit calculations and the finite equations for the action comparisons. The unbounded conclusions use the inductions in §§3–6. The counterexample is compatible with (H0). It uses a head in the seam and a binding rule inspecting a path in its own scope. It gives no negative conclusion for the specific kernel operations of S66(c).
+The [script](semistrict-surface-heads-r3-2026-12-22-check.py) checks the syntax of the unit pair, raw and converted seams, path permutations, ambient substitutions, the two independent bit calculations and the finite equations for the action comparisons. The unbounded conclusions use the inductions in §§3–6. The counterexample is compatible with (H0). It uses a head in the seam and a binding rule inspecting a path in its own scope. It gives no negative conclusion for the specific kernel operations of S66(c).
+
+## Verification (thread "Settle what the surface may identify", 2026-12-22)
+
+*Prompt as filed: the outbox version after PR 1246, which added (C4) for cells between changes and (C5). The coordinator noted that Anthony may have sent the version from before that correction. The response refers to (C2′)–(C5), (H0) and item 10, so it answers the corrected version. The finite script runs: 4 seams, 2 raw loops, and both converted cross terms swap; 59,235 raw walks and 1,290 nonempty raw loops, all fixing; 144 reindexed edges; the triangle, unit, composition, change and inverse-square equations.*
+
+**Verdict.** The counterexample holds for the hypotheses as written. The project's kernel lies outside its scope.
+
+- **The gap in the prompt.** The prompt's Binders paragraph says what a body is and that congruence includes bodies. It never says how a binder's result type may depend on the body. The response's binder H uses this freedom. Its result type r₀ ⇒ r_{π_x(s)(0)} is selected by reading the body's syntax: u_i(x) counts as a transposition, everything else as the identity. That is a legitimate reading of the prompt, and the response says so itself (Scope paragraph).
+- **The separation, re-derived.**
+  - π_x commutes with every ambient substitution, because x is fresh.
+  - π_x descends through ≈: object classes of variables are singletons, the A,U laws only reassociate and pad, and S₂ is abelian, so reassociation is harmless anyway.
+  - The surface body s_* = u_i(x) ; u_j(x)^{-l} is typed through the seam B(x; 1_y) ≈ B(x; 1_y ; 1_y). Its permutation is the transposition, so H gives l ⇒ 1_z and Z gives a closed object.
+  - Over the raw theory, every loop at x lies in the tree of B-objects at x and has potential difference 0, so it fixes. The raw composite through P_{i,j} cancels the transposition. Z's body l ⇒ 1_z is excluded by the 𝔽₂ bit invariant (|l| = 1, |1_z| = 0), which every raw 2-term respects: truth-table heads are declared only where the bits agree, and equal-image coherences have equal bit sums.
+  - So there is no closed raw object, and the failure is in dimension 0. I agree.
+- **Coherent, contractible actions (§§4–5).** The object comparisons P_{s,t}(v) = (u_s(a)^{-l} ; v) ; u_t(b), the truth-table heads for (C2′)–(C4), and the globular fillers from dimension 3 give (C1)–(C5) with literal substitution stability. The bit equations in the table are right. The contractibility argument reduces any two choices to the canonical body change, where every arrow B(a;s) → B(b;t) has bit |v|. I agree at argument level. So Q2's example class (actions unique up to contractible choice) does not suffice either, **for computed result families**.
+- **Q3.** The example uses only the raw-parallel unit law 1_y ≈ 1_y ; 1_y, so it works for both relations.
+- **The positive criterion (§6) [argument level, checked here].** Suppose labels are preserved by every constructor and by substitution, contain the wide A,U word identifications and (ii), and are respected by every binder's bound declarations and result type (condition 2). Suppose also that every pair of literally parallel raw terms with equal labels has a marked raw comparison (condition 3). Then T_≈ is conservative, with return.
+  - The proof translates a surface derivation to a raw one at any prescribed raw type of the same label. It corrects faces one dimension at a time with the comparisons of condition 3, by whiskering, and uses tree fullness for generic heads whose faces were written with conversions.
+  - I re-derived the face correction. The corrected faces are literally parallel to the requested ones by the induction, and whiskering by a comparison of identity label keeps the label because labels contain the wide unit laws.
+  - In the counterexample, condition 2 fails for H. B(x;i) and B(x;j) must have equal labels, but H's result type is not determined by the body's label.
+
+**What it means for the project.** The question is whether the kernel's formers fall in §6's safe class.
+- **Condition 2 holds: the kernel's result types are templates.** Every binder of the kernel builds its result types from one fixed expression in which the body occurs only by substitution for its bound variables. BREP's ∀Δ.Φ, π, Λ, β and η are like this (spec §9.3), and so are INIT and Trunc as instances of BREP, FULL's Full(L; x. c ms), ι and η (spec §6.8), and SUB (spec §6.9). DES has no binder: its heads t⁻ˡ, t⁻ʳ, λ, ρ have fixed types. DESC's context Desc^μ(Γ; γ) is computed from the shape Γ, but it depends on the diagram γ only by substitution (spec §9.2). So condition 2 holds for any labelling that is a congruence preserved by substitution. The one extra requirement is that marks respect labels. This holds for coherence marks, which are read off 𝔉-images, and for declared marks.
+- **Condition 1 holds** with labels := the surface relation ≈, or any coarser congruence preserved by substitution.
+- **Condition 3 is the open part.** It asks for a marked raw comparison between **any** two literally parallel raw terms with equal labels, and that comparison must itself have the label of an identity.
+  - The natural proof is by induction on the term: a word layer by raw coherence with opaque heads, heads by their actions (C1), binders by body actions.
+  - Two things are not yet established. First, the label relation is generated on untyped expressions, so a chain between two raw terms may pass through terms that are typed only by conversion. The induction therefore needs normal forms for labels, that is, a confluent rewriting of the label relation. Second, the action cells of the kernel's formers (Λ of a transported cone, DES comparisons) are not ≈ an identity, because there is no definitional β/η. So the labels must be coarsened to make action cells of label-trivial cylinders label-trivial, and condition 3 must then be shown for that coarser relation. Coherence of the actions, (C3)–(C5), which §§4.2–4.3 of `../../r222-full-kernel.md` give at sketch level for DES and BREP, is what that coarsening needs.
+- **What depends on it.** The scope of T₁'s promise and of the surface's conversion rule. That means whether conversion may act inside head arguments, binder bodies and marks (`../../two-tier-redecisions.md` §1.1: "Gaps that need congruence under a head, binder or mark … are not covered (S66(c))"). Until condition 3 is settled for the kernel, T₁ promises only T₀'s core for such gaps.
+- The counterexample is outside the kernel's class, so no rule changes now. Conjecture 4.1″ is **false for computed result families** and **open for template signatures**. For template signatures, §6 reduces it to condition 3.

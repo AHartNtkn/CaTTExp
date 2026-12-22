@@ -92,7 +92,7 @@ Closure rules, each a proved closure theorem:
 - The decision procedure for the first base rule (positive path 2-polygraphs) is **Agda-checked** (`src/CaTTExp/Lim/Hpol.agda`).
 - That the test selects exactly that class is **proved** in the module (`hpol-sound`, `hpol-complete`).
 - The obligation for that rule is **open**. Its homotopicality is cited from Chanavat (Cor. 3.39), not formalized. Plan: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
-- The remaining base rules and the closure rules are **open**: neither their tests nor their obligations are formalized (ledger B25, B26).
+- The remaining base rules and the closure rules are **open**: neither their tests nor their obligations are formalized (ledger B25, B26; both closed 2026-12-22: nothing in the kernel uses the fast path).
 
 **Source.** `notes/design-decisions.md` §2.2, §2.7.
 

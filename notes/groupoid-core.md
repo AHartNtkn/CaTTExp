@@ -516,6 +516,12 @@ The spec states both.
 - The main question is still open.
 - A corrected round 5 waits on the checked repair. It states item 7 in the repaired form. Its collapse test adds this one: compute one colimit from two presentations, here D² as the walking 2-cell and as ΣJ, and compare the descent data. It also checks that the one-object structure is not the only model of the stated rules.
 
+**Round 5 (2026-12-22).** The correction note to r4 went through three test rounds. The last, by "Verify the repaired inner interchange proof", found two more errors:
+- (H1) "invertible" was explained at points and arrows only, which makes every 3-cell invertible;
+- (H2) the parity of the lift at odd d was wrong. The spec had the same error, fixed in PR 1708.
+
+At the coordinator's request the note was retired unsent and replaced by one clean prompt, `conjectures/outbox/invertibility-cores-definability-r5.md`. It states descent only over graphs (objects and arrows, each lax or pseudo). Every partially lax colimit is an iterated colimit of these: Dᵈ is the suspension of Dᵈ⁻¹, and Dᵈ⁻¹ ⊗ I is the lax colimit of the identity over one arrow. So no data over index cells of dimension ≥ 2 have to be stated, which is where every descent defect so far sat. Invertibility of cells between maps is defined once, by factoring through W ⊗ σ_k. The main question is unchanged.
+
 ## 2. The former SUB
 
 ### 2.1 Rules

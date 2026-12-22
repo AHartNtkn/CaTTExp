@@ -1484,10 +1484,14 @@ where (S_{B_r}, B_r, s_{B_r}) is the glued interpretation of the fixed object B_
 
 **Fixes from the check (PR 1669).**
 - *F1, companions.* d° and r° are marked cell entries, glued by A §3. The glued t_Δ is a model because s[t] ≅ d♭ is inv. d_U's second component lies over the glued s, which may be any s, not only S(!); d♭.
-- *F2, ⋆^{≤n} on a sort over B.* This is the §9.1 telescope in the slice, with a relative n-truncation test: U_r → G(M_r) ×_{G(B_r)} S_{B_r} right orthogonal to ∂Dᵐ → Dᵐ for m > n + 1. The class is replete, contains identities, and is closed under limits and base change in the slice. So it is an object mark in the sense of §39.4's lemma, and A §3's existence step goes through with it. Condition (d) is the `trunc` row's datum transport.
-- *F3, `grpd_k` on a unary operation* (S lim, p♭ relatively `grpd_k`). The displayed test is S′(U) → G(SM) ×_{G(TM)} T′(U), k-conservative. k-conservative maps are replete, contain identities, and are closed under limits and base change, since they are the maps right orthogonal to the k-level boundary-to-disk inclusions on invertibles. So this too is a mark in the sense of §39.4's lemma, with (d) from the `grpd_k` row's map-level datum.
+- *F2, ⋆^{≤n} on a sort over B.* This is the §9.1 telescope in the slice, with a relative test on U_r → G(M_r) ×_{G(B_r)} S_{B_r} made of two conditions (corrected, PR 1677):
+  - k-conservative, with k = max(n+1, 1);
+  - right orthogonal to ∂Dᵐ → Dᵐ for m ≥ n + 2.
 
-F2 and F3 are new and unchecked.
+  Orthogonality alone is n-truncation for ∞-groupoids but not in (∞,ω): over ⊤, the walking arrow D¹ passes it at n = 0 and is not trunc 0. The intersection is replete and closed under slice limits and base change, so it is a mark in the sense of §39.4's lemma, and A §3's existence step goes through with it. Condition (d) is the `trunc` row's datum transport.
+- *F3, `grpd_k` on a unary operation* (S lim, p♭ relatively `grpd_k`). The displayed test is that S′(U) → G(SM) ×_{G(TM)} T′(U) is right orthogonal to σ_m : Dᵐ → D^{m−1} for every m ≥ k. That is exactly "u is inv as soon as u ▹ p is", and joint detection makes this comparison the right test. The class is replete, contains identities, and is closed under limits and base change, so this is a mark in the sense of §39.4's lemma, with (d) from the `grpd_k` row's map-level datum.
+
+**Read 2026-12-22** (PR 1677): F2 is corrected as above and F3 is correct. Both take (d) from the `grpd_k` and `trunc` rows of §39.4, which PR 1675 proved from the datum.
 
 **Status:** checked 2026-12-22, correct with fixes (PR 1669); F2 and F3 are new.
 

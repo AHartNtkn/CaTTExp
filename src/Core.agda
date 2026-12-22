@@ -198,6 +198,7 @@ import CaTTExp.Gray.MarkSchemes
 import CaTTExp.Schemes.Tower
 import CaTTExp.Schemes.CertSyntax
 import CaTTExp.Schemes.Evidence
+import CaTTExp.Schemes.EvidenceProj
 import CaTTExp.Gray.MarksSubst
 import CaTTExp.GrayDuality
 import CaTTExp.Surface.SemistrictCounterexampleA

@@ -22,7 +22,12 @@ Import ListNotations.
    (Section hypotheses), as Suspension.v does for the side condition.
 
    Formers map their kind by dk (for DESC, v = + to v = -) and dualize their
-   data entrywise. *)
+   data entrywise. Typing preservation (dual_wf_* ) is for the typing of
+   TypingWith.v, which has rules for variables, coherences and constants only:
+   for formers only the raw map and its substitution law are proved here.
+   The premise coh_dual is the whole coherence case: cd D is pasting, the dual
+   type is well formed, the side condition holds, the reordered arguments
+   typecheck, and the type equation holds. *)
 
 Section Dual.
 Context {K : Type} (dk : K -> K).
@@ -164,13 +169,16 @@ Corollary dual_compose r s : dual_sub (compose K r s) = compose K (dual_sub r) (
 Proof. apply dual_subst. Qed.
 
 (* Involutivity. It needs the coherence duality to be involutive, and the
-   arguments of every coherence to have the length of its context, which
-   typing guarantees. *)
+   coherences of the term to be well formed: a pasting context, a coherence
+   type that is itself well formed in this sense, and as many arguments as
+   entries. Typing guarantees this. The premises on (cd, ct, cq) are asked only
+   there. On arguments of the wrong length reordering loses entries, so
+   ct_invol fails for unrestricted raw types. *)
 
 Fixpoint coh_args_tm (t : Tm K) : Prop :=
   match t with
   | var _ | cst _ => True
-  | coh G _ s => sub_len K s = len G /\ coh_args_sub s
+  | coh G A s => inhabited (pasting G) /\ coh_args_ty A /\ sub_len K s = len G /\ coh_args_sub s
   | former _ ix s => coh_args_data ix /\ coh_args_sub s
   end
 with coh_args_sub (s : Sub K) : Prop :=
@@ -198,11 +206,12 @@ with coh_args_data (d : Data K) : Prop :=
   end.
 
 Hypothesis dk_invol : forall k, dk (dk k) = k.
-Hypothesis cd_invol : forall G, cd (cd G) = G.
-Hypothesis cd_len : forall G, len (cd G) = len G.
-Hypothesis ct_invol : forall G A, ct (cd G) (ct G A) = A.
-Hypothesis cq_range : forall G j, j < len G -> cq G j < len G.
-Hypothesis cq_invol : forall G j, j < len G -> cq G (cq (cd G) j) = j.
+Hypothesis cd_pasting : forall G, inhabited (pasting G) -> inhabited (pasting (cd G)).
+Hypothesis cd_invol : forall G, inhabited (pasting G) -> cd (cd G) = G.
+Hypothesis cd_len : forall G, inhabited (pasting G) -> len (cd G) = len G.
+Hypothesis ct_invol : forall G A, inhabited (pasting G) -> coh_args_ty A -> ct (cd G) (ct G A) = A.
+Hypothesis cq_range : forall G j, inhabited (pasting G) -> j < len G -> cq G j < len G.
+Hypothesis cq_invol : forall G j, inhabited (pasting G) -> j < len G -> cq G (cq (cd G) j) = j.
 
 Lemma sub_eq_lookup (r s : Sub K) :
   sub_len K r = sub_len K s ->
@@ -229,19 +238,19 @@ Proof.
 Qed.
 
 Lemma reorder_invol G r :
-  sub_len K r = len G ->
+  inhabited (pasting G) -> sub_len K r = len G ->
   reorder (cq (cd G)) (reorder (cq G) r) = r.
 Proof.
-  intros same. apply sub_eq_lookup.
+  intros ps same. apply sub_eq_lookup.
   - now rewrite !reorder_len.
   - rewrite !reorder_len. intros j bound.
     unfold reorder at 1. rewrite reorder_len.
     rewrite reorder_upto_lookup by exact bound. rewrite reorder_len.
     assert (inner : cq (cd G) j < sub_len K r).
-    { rewrite same. rewrite <- (cd_len G). apply cq_range. rewrite cd_len. lia. }
+    { rewrite same. rewrite <- (cd_len G ps). apply cq_range; [auto|]. rewrite cd_len by exact ps. lia. }
     rewrite (proj2 (Nat.ltb_lt _ _) inner).
     unfold reorder. rewrite reorder_upto_lookup by exact inner.
-    rewrite cq_invol by lia.
+    rewrite cq_invol by (exact ps || lia).
     now rewrite (proj2 (Nat.ltb_lt _ _) bound).
 Qed.
 
@@ -258,8 +267,8 @@ Proof.
     simpl. destruct (Nat.eqb (dim K A) 0) eqn:low; simpl; rewrite dual_ty_dim, low;
       now rewrite (IA hA), (It ht), (Iu hu).
   - reflexivity.
-  - intros G IG A IA s Is [hs args]. simpl.
-    rewrite cd_invol, ct_invol, dual_reorder, (Is args).
+  - intros G IG A IA s Is [ps [hA [hs args]]]. simpl.
+    rewrite (cd_invol G ps), (ct_invol G A ps hA), dual_reorder, (Is args).
     f_equal. now apply reorder_invol.
   - intros k. simpl. now rewrite dk_invol.
   - intros k ix Iix s Is [hix hs]. simpl. now rewrite dk_invol, (Iix hix), (Is hs).

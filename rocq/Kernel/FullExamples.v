@@ -205,6 +205,39 @@ Proof. split; vm_compute; reflexivity. Qed.
 Example eta_triangle_typed : exists B, infer [] P5 eta_tri5 = Some B.
 Proof. vm_compute. eexists. reflexivity. Qed.
 
+(* η at ms = [inv]: the premise of ⟨f ; ι⟩, (w ; f ; ι) inv, is met by (FULL-mark) *)
+Definition FuI := Fu [inv] (var 0).
+Definition IoI := Io [inv] (var 0).
+Definition P5i := ctx [star; star; arr star (var 1) FuI].
+Definition eta5i := eta_of n_full [inv] P5i [] Q [] (one (var 0)) top_obj (var 0) A0 (var 1) (var 1) (var 2).
+Definition tri5i := eta_triangle_of n_full [inv] P5i [] Q [] (one (var 0)) top_obj (var 0) A0 (var 1) (var 1) (var 2).
+Definition N5i := intro_of n_full [inv] P5i [] Q [] (one (var 0)) top_obj (var 0) A0 (var 1) (var 1) (comp (var 1) FuI (var 2) (var 0) IoI).
+Example eta_marked_typed : infer [] P5i eta5i = Some (arr (arr star (var 1) FuI) N5i (var 2)) /\
+  jinv (judge [] P5i eta5i) = true /\ jinv (judge [] P5i tri5i) = true.
+Proof. repeat split; vm_compute; reflexivity. Qed.
+Example eta_triangle_exact : infer [] P5 eta_tri5 = Some (arr
+  (arr (whisk_ty 1 (var 1) Fu0 (subs [N5; f5]) N5 (var 0) Io0) (whisk 1 (var 1) Fu0 (subs [N5; f5]) N5 (var 0) Io0)
+       (whisk 1 (var 1) Fu0 (subs [N5; f5]) f5 (var 0) Io0))
+  (whisk 2 (var 1) Fu0 (subs [N5; f5]) eta5 (var 0) Io0)
+  (eps_of n_full [] P5 [] Q [] (one (var 0)) top_obj (var 0) A0 (var 1) (var 1) h5)).
+Proof. vm_compute. reflexivity. Qed.
+
+(* (FULL-lift) at k = 2: α : u ▹ ι ⇒ u′ ▹ ι for 2-cells u, u′ : f ⇒ g *)
+Definition cuu := arr (arr star (var 1) Fu0) (var 2) (var 3).
+Definition wu := whisk 2 (var 1) Fu0 (subs [var 2; var 3]) (var 4) (var 0) Io0.
+Definition wu' := whisk 2 (var 1) Fu0 (subs [var 2; var 3]) (var 5) (var 0) Io0.
+Definition wty2 := whisk_ty 2 (var 1) Fu0 (subs [var 2; var 3]) (var 4) (var 0) Io0.
+Definition P6 := ctx [star; star; arr star (var 1) Fu0; arr star (var 1) Fu0; cuu; cuu; arr wty2 wu wu'].
+Definition lift2_ix := over_ix P6 [] Q [] (one (var 0)) top_obj (var 0) A0 (var 1)
+  (d_tm (var 1) (d_sub (subs [var 2; var 3; var 4; var 5]) (d_tm (var 6) d_nil))).
+Definition lift2 := former (n_full (mk_full f_lift [])) lift2_ix (id_sub_n name 7).
+Definition lift2c := former (n_full (mk_full f_lift_cmp [])) lift2_ix (id_sub_n name 7).
+Example lift_level2 : infer [] P6 lift2 = Some (arr cuu (var 4) (var 5)) /\
+  jinv (judge [(6, inv)] P6 lift2) = true /\ jinv (judge [] P6 lift2) = false /\ jinv (judge [] P6 lift2c) = true.
+Proof. repeat split; vm_compute; reflexivity. Qed.
+Example lift_cmp_level2 : exists B, infer [] P6 lift2c = Some B.
+Proof. vm_compute. eexists. reflexivity. Qed.
+
 (* The rule obligations, and both theorems of Kernel/Registry.v for this kernel *)
 Lemma kit_results larger : kernel_le names (without_evidence kit) larger -> hook_stable (hook larger) ->
   evidence_good names larger ->

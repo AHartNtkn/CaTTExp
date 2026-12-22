@@ -54,7 +54,8 @@ Proof.
 Qed.
 
 Ltac free_name k ix :=
-  eapply (separate (mk_sub k _ _) ix); unfold sub_rule, sub_ix, sub_over; cbn [s_kind s_levels s_tail]; cbv beta iota zeta;
+  eapply (separate (mk_sub k _ _) ix); unfold sub_rule, profile_ok, sub_ix, sub_over; cbn [s_kind s_levels s_tail];
+  repeat match goal with H : negb _ = false |- _ => rewrite H end; cbv beta iota zeta;
   repeat match goal with H : _ = true |- _ => rewrite H end; reflexivity.
 
 Ltac finish :=
@@ -72,7 +73,8 @@ Ltac finish :=
 Theorem sub_natural n ix r : sub_rule sub is_top n ix = Some r ->
   sub_rule sub is_top n (udata ix) = Some (unfold_rule sig defs r).
 Proof.
-  destruct n as [kind ls tl]. unfold sub_rule. cbn [s_kind s_levels s_tail].
+  destruct n as [kind ls tl]. unfold sub_rule, profile_ok. cbn [s_kind s_levels s_tail].
+  destruct (negb (forallb entry_ok ls && entry_ok tl)) eqn:pf; [discriminate|].
   destruct ix as [|P ns ix|? ?|? ?|? ?]; try discriminate.
   destruct ix as [|Q qs ix|? ?|T ix|? ?]; try discriminate; rewrite (u_data_ctx sig defs).
   - rewrite (u_data_ctx sig defs). destruct ix as [|? ? ?|? ?|? ?|v ix]; try discriminate. rewrite (u_data_sub sig defs).

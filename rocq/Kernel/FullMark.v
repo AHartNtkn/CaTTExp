@@ -23,7 +23,6 @@ Section Mark.
 Context (sig : Signature).
 Local Abbreviation K := (constants sig).
 Context (full : full_name -> K) (as_full : K -> option full_name) (is_top : Tm K -> bool).
-Hypothesis as_full_sound : forall k n, as_full k = Some n -> k = full n.
 (* A former that has a rule at this index *)
 Context (known : K -> Data K -> bool).
 Hypothesis eqb_refl : forall k, eqb_const sig k k = true.

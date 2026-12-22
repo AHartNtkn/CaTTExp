@@ -25,8 +25,10 @@ Import ListNotations.
    the boundary of u and u′ (u = s_k, u′ = t_k), so k = 1 lifts a cell
    between maps W → Full. It has no premise, and it is a lift of α, so it is
    inv when α is (LIFT-inv). There is no primitive η, ε⁻ or η⁻: η is the
-   lift of ε_{ι∘f} (Kernel/FullDerived.v), and the inverses come from (DES).
-   FULL-mark, the clause of the mark judgment, is Kernel/FullMark.v. *)
+   lift of ε_{ι∘f} (eta_of below), and the inverses come from (DES).
+   FULL-mark, the clause of the mark judgment, is Kernel/FullMark.v.
+   [is_top] must accept only closed terms: the rules use the index's T
+   over P unsubstituted, while the hooks compare with T[s₀]. *)
 
 Inductive full_kind := f_form | f_iota | f_intro | f_eps | f_lift | f_lift_cmp.
 Record full_name := mk_full { f_kind : full_kind; f_marks : list mark }.

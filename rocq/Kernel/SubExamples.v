@@ -99,6 +99,8 @@ Lemma kit_unreserved k ix r : rules k ix = Some r -> no_reserved k = false.
 Proof. reflexivity. Qed.
 Definition kit_conservative := registered_conservative names kit no_reserved
   kit_natural kit_stable kit_hooks_natural kit_results kit_unreserved.
+Definition kit_type := registered_type names kit no_reserved
+  kit_natural kit_stable kit_hooks_natural kit_results kit_unreserved.
 Definition rank_of (k : name) := match k with n_top => 0 | n_sub n => sub_rank (s_kind n) end.
 Lemma kit_ranked : ranked names kit rank_of.
 Proof.
@@ -207,6 +209,58 @@ Proof. split; vm_compute; reflexivity. Qed.
 Example no_tail : jinv (judge [] G7 (var 4)) = false.
 Proof. vm_compute. reflexivity. Qed.
 
+(* Profile entries are ∅ or inv only *)
+Example profiles_refused : rules (n_sub (mk_sub s_form [[ps_mark]] [])) ixS = None /\
+  rules (n_sub (mk_sub s_form [] [ps_mark])) ixS = None /\ rules (n_sub (mk_sub s_form [[grpd 0]] [grpd 3])) ixS = None.
+Proof. repeat split; reflexivity. Qed.
+
+(* η at the groupoid core: ⟨f ; ι⟩'s tail premise is met by the whisker clause *)
+Definition P5g := ctx [star; star; arr star (var 1) Sg].
+Definition eta5g := sub_eta_of n_sub [] [inv] P5g [] Q [] (one (var 0)) top_obj (var 0) (var 1) (var 2).
+Definition tri5g := sub_eta_triangle_of n_sub [] [inv] P5g [] Q [] (one (var 0)) top_obj (var 0) (var 1) (var 2).
+Definition N5g := sub_intro_of n_sub [] [inv] P5g [] Q [] (one (var 0)) top_obj (var 0) (var 1) (comp (var 1) Sg (var 2) (var 0) Ig).
+Example core_eta : infer [] P5g eta5g = Some (arr (arr star (var 1) Sg) N5g (var 2)) /\
+  jinv (judge [] P5g eta5g) = true /\ jinv (judge [] P5g tri5g) = true.
+Proof. repeat split; vm_compute; reflexivity. Qed.
+Example core_triangle : infer [] P5g tri5g = Some (arr
+  (arr (whisk_ty 1 (var 1) Sg (subs [N5g; var 2]) N5g (var 0) Ig) (whisk 1 (var 1) Sg (subs [N5g; var 2]) N5g (var 0) Ig)
+       (whisk 1 (var 1) Sg (subs [N5g; var 2]) (var 2) (var 0) Ig))
+  (whisk 2 (var 1) Sg (subs [N5g; var 2]) eta5g (var 0) Ig)
+  (sub_eps_of n_sub [] [inv] P5g [] Q [] (one (var 0)) top_obj (var 0) (var 1) (comp (var 1) Sg (var 2) (var 0) Ig))).
+Proof. vm_compute. reflexivity. Qed.
+
+(* A two-level profile ([], [inv]; ∅): the level-1 whisker has no mark, the level-2 one is inv,
+   a level-2 cell of 𝒦(⊤, Sub) itself is not (no tail), and ⟨h⟩ needs the level-2 premise *)
+Definition l2 : list (list mark) := [[]; [inv]].
+Definition S2 := Su l2 [] (var 0).
+Definition I2 := Io l2 [] (var 0).
+Definition G9 := ctx [star; arr star top_obj S2; arr star top_obj S2; arr (arr star top_obj S2) (var 1) (var 2)].
+Definition w9 := whisk 2 top_obj S2 (subs [var 1; var 2]) (var 3) (var 0) I2.
+Definition c1 := arr (arr star top_obj S2) (var 1) (var 2).
+Definition G10 := ctx [star; arr star top_obj S2; arr star top_obj S2; c1; c1; arr c1 (var 3) (var 4)].
+Definition w10 := whisk 3 top_obj S2 (subs [var 1; var 2; var 3; var 4]) (var 5) (var 0) I2.
+Example two_levels : jinv (judge [] G9 w9) = false /\ jinv (judge [] G10 w10) = true /\ jinv (judge [] G10 (var 5)) = false.
+Proof. repeat split; vm_compute; reflexivity. Qed.
+Example two_levels_typed : (exists B, infer [] G9 w9 = Some B) /\ (exists B, infer [] G10 w10 = Some B).
+Proof. split; vm_compute; eexists; reflexivity. Qed.
+Definition intro2 := sub_head n_sub s_intro l2 [] intro_ix (id_sub_n name 3).
+Definition P5b := ctx [star; star; arr star (var 1) S2].
+Definition eta5b := sub_eta_of n_sub l2 [] P5b [] Q [] (one (var 0)) top_obj (var 0) (var 1) (var 2).
+Example two_levels_intro : rejected [] P3 intro2 (arr star (var 1) S2) /\ (exists B, infer [] P5b eta5b = Some B).
+Proof. split; [vm_compute; reflexivity|vm_compute; eexists; reflexivity]. Qed.
+
+(* (SUB-cons) at k = 2 *)
+Definition cuu := arr (arr star (var 1) S1) (var 2) (var 3).
+Definition wu := whisk 2 (var 1) S1 (subs [var 2; var 3]) (var 4) (var 0) I1.
+Definition wu' := whisk 2 (var 1) S1 (subs [var 2; var 3]) (var 5) (var 0) I1.
+Definition wty2 := whisk_ty 2 (var 1) S1 (subs [var 2; var 3]) (var 4) (var 0) I1.
+Definition P6 := ctx [star; star; arr star (var 1) S1; arr star (var 1) S1; cuu; cuu; arr wty2 wu wu'].
+Definition c2_ix := sub_over P6 [] Q [] (one (var 0)) top_obj (var 0) (d_tm (var 1) (d_sub (subs [var 2; var 3; var 4; var 5]) (d_tm (var 6) d_nil))).
+Definition cons2 := sub_head n_sub s_cons ls1 [] c2_ix (id_sub_n name 7).
+Example cons_level2 : infer [(6, inv)] P6 cons2 = Some (arr cuu (var 4) (var 5)) /\ rejected [] P6 cons2 (arr cuu (var 4) (var 5)).
+Proof. split; vm_compute; reflexivity. Qed.
+
 Print Assumptions kit_conservative.
+Print Assumptions kit_type.
 Print Assumptions kit_ranked.
 Print Assumptions eta_typed.

@@ -26,6 +26,8 @@ Import ListNotations.
    premise that e : u ▹ ι ⇒ u′ ▹ ι is inv. It is stated as its own rule (spec
    §6.9, groupoid-core §2.2). There is no primitive η, ε⁻, η⁻ or inverse law:
    η_f is (SUB-cons) at e = ε_{f;ι} (below), inverses come from (DES).
+   [is_top] must accept only closed terms: the rules use the index's T
+   over P unsubstituted, while the hooks compare with T[s₀].
    (SUB-lift) for a β that is not inv, with (SUB-uni)'s premises at
    W ⊗ D^{k+1}, is not encoded here. (SUB-mark) and (SUB-tail) are
    Kernel/SubMark.v. *)
@@ -101,9 +103,14 @@ Definition tail_premises (P : Ctx K) ns W X h n (tl : list mark) : list (premise
             (whisk_ty (S n) (var p) W (gen_bnds (S p) n) (var (S p + (n + n))) X h) tl]
   end.
 
+(* Each entry of a profile is ∅ or inv (spec §6.9) *)
+Definition entry_ok (ms : list mark) := match ms with [] | [inv] => true | _ => false end.
+Definition profile_ok (nm : sub_name) := forallb entry_ok (s_levels nm) && entry_ok (s_tail nm).
+
 Definition sub_rule (nm : sub_name) (ix : Data K) : option (rule K) :=
   let ls := s_levels nm in
   let tl := s_tail nm in
+  if negb (profile_ok nm) then None else
   match ix with
   | d_ctx Q qs (d_tm T (d_tm L d_nil)) =>
       let q := len Q in

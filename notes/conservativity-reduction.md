@@ -73,8 +73,43 @@ Then a loop in Γ that mixes coherences and action cells becomes a loop of pure 
 
 **Assessment.** S♭ is safe, and it can plausibly be proved with known tools. But item 1 rules out the algebraic structures that motivate semistrictness in the first place: monads, monoids and rewriting with endomorphisms. A user would notice at once, because ≈ would fail exactly when they write μ ∘ (μ × 1). So S♭ is worth proving as a floor, not as the surface. A larger provable surface needs (GC\*) on contexts with 1-cell loops but no scalars. The check notes that dimension-1 loops are harmless ("homs discrete up to equivalence"). The natural next class is contexts whose cells of dimension ≥ 2 have no identity in their boundaries, with loops allowed. HSS's acyclicity is a convenience of its proof there, not an obstruction. Whether Theorem HSS's proof extends to that class is the next question.
 
+## 5′. Restricting the relation instead of the contexts (2026-12-22) [argued, unchecked]
+
+*At the coordinator's suggestion: keep every context, but let ≈ rewrite only whole words, by instances of rewrites typed over a pasting context, with no congruence through the arguments of a coherence.*
+
+**Definition (≈ᵣ).** ≈ᵣ is the least equivalence relation, closed under congruence for arrow types, heads and binders (bodies and parameters included), but **not** for the arguments of a coherence, that contains:
+- (P) w̄[τ] ≈ᵣ w̄′[τ], for every pasting context Δ, every pair of words w̄ ≈ w̄′ over Δ that are related by A, U and D₀ steps **through words typed over Δ**, and every substitution τ into the ambient context, with arbitrary terms as values;
+- (ii-P) coh_{Δ, w̄ → w̄′}[τ] ≈ᵣ 1_{w̄[τ]} for the same data.
+
+A word over Δ is built from Δ's variables, identities, composition and whiskering. Its rewrites may act at any position inside it, so inner rebracketing such as f ; ((g ; h) ; k) ≈ᵣ f ; (g ; (h ; k)) is one instance of (P). Whether a step is an instance of (P) is decidable: linearise the occurrences of the word as distinct variables and type-check over the pasting scheme.
+
+**Comparisons.** Each (P)-step carries the σ-instance of the comparison over Δ. Over Δ, any two parallel cells built from these comparisons have identity 𝔉-image and use every variable, so the coherence rule joins them, in every dimension. That is §4's first item, which needs no linearisability of the ambient word, because the step is given together with its pasting presentation.
+
+**Which cases break, exactly.** A step fails to be an instance of (P) exactly when the composability of the redex inside the surrounding word uses a coincidence of non-variable boundary terms that the pasting scheme cannot have:
+- *Excluded:* (α ▹ 1_f) ; (1_f ◃ β) ≈ α ; β for α, β : 1_f → 1_f. The scheme would need t(ā) ; 1 = 1 ; s(b̄) over Δ, which forces identities into the boundary of ā (the check's §2). The two U steps can only happen inside the composite, and the intermediate α ; (1_f ◃ β) is not typed. More generally, a unit step is excluded when the identity it deletes is what makes two neighbouring factors composable, which needs cells whose boundary contains an identity, so dimension ≥ 2 on identities.
+- *Not a problem:* α ; α itself. It has no redex, so ≈ᵣ never moves it. The check's failure of Proposition L on α ; α used ℓ conjugated by unit coherences, which is not a step-generated comparison. ℓ is never produced, since steps keep the order of top-dimensional occurrences along each cut (the check's §4).
+- *Answer to "is it enough to stop unit steps from acting on identity boundaries of 2-cells and above?"* That is the right picture, but the decidable criterion is (P) itself. A unit step on such a boundary is still allowed when it is an instance of (P), for instance 1_x ∗₀ α ≈ᵣ α on its own. It is excluded only when the surrounding composite's typing needs the identity.
+
+**What the user keeps.**
+- Every rebracketing of composites of arbitrary terms (heads, coherences, variables), at any depth inside a word, in any context. Loops are fine: (f ; f) ; f ≈ᵣ f ; (f ; f) for f : x → x is an instance of the 3-chain.
+- Unit laws 1 ∗ₖ x ≈ᵣ x and whisker distribution, whenever they are instances of (P). That is every case without the identity-boundary coincidence above.
+- Congruence inside heads and binders. So monoids, monads (μ : TT ⇒ T and its rebracketings), comonads and recursion into s : X → X all keep their semistrict rebracketing.
+
+**What the user loses (examples they would notice).**
+1. *≈ inside the arguments of explicit coherence cells.* An associator applied to (f ; 1, g, h) is not ≈ᵣ to the associator at (f, g, h). The user writes the comparison cell, or rewrites before applying the coherence.
+2. *Unit steps that make composability work through identity boundaries.* The (α ▹ 1_f) ; (1_f ◃ β) family: scalar reasoning, as in Eckmann–Hilton manipulations of 2-loops. Here the user must insert the unitor cylinders by hand.
+3. Clause (ii) only in its instance form, which is no loss in practice, since every coherence has a pasting context.
+
+**Conservativity of ≈ᵣ: route and what it needs.** Theorem R, with 𝒮 the step-generated comparisons, needs the following.
+- **Lemma CR (common refinement).** Two (P)-presentations w̄₁[τ₁] = w̄₂[τ₂] of one word have a common refinement over a pasting context, compatibly with their comparisons. *Idea:* refine each presentation by replacing each top variable a of Δ_i by the pasting scheme of τ_i(a) when that is a word, glued along the boundary variables of Δ_i. The variables mapped to identities stay variables, so the scalar coincidence never has to be linearised. Then take the coarsest common refinement of the two. Not proved. This is the one new lemma.
+- Step (A) of §3, with action cylinders as `inv` variables. Under ≈ᵣ the loops it must kill are step-generated, which avoids the check's counterexample 2, since d(α) is not a step.
+- C (computed shapes). P applied to an instance of a comparison over Δ is an instance over Cone(Δ; c), which is homwise strong Steiner for pasting Δ. So ELid joins there.
+
+If Lemma CR holds, ≈ᵣ is conservative by Theorem R, without (GC\*) in general. So this is a provable surface that keeps the algebra.
+
 ## 6. What is left
 
+- Lemma CR for ≈ᵣ (§5′), and with it a conservative surface that keeps monoids and monads.
 - (GC\*) in general: condition 3 for L* on pure terms. This is Rice's open question for a Gray kernel with D₀, and r6 asks it.
 - Step (A) with `inv` action variables (§3).
 - C: closure of 𝒮 under P, Tr_n and the Desc^μ terms.

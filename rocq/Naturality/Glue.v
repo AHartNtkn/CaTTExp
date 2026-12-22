@@ -106,12 +106,16 @@ Fixpoint of_list (s : Sub) (xs : list Tm) : Sub :=
   end.
 
 (* c₁ ∗ₖ c₂ for c₁ : C₁ of dimension p and c₂ : C₂ of dimension q. *)
+Definition comp_args k (c1 : Tm) (C1 : Ty) (c2 : Tm) (C2 : Ty) : Sub :=
+  of_list sub_empty (bd C1 ++ [c1] ++ [nth (2 * k + 1) (bd C2) (var 0)]
+                       ++ skipn (2 * k + 2) (bd C2) ++ [c2]).
+
 Definition comp k (c1 : Tm) (C1 : Ty) (c2 : Tm) (C2 : Ty) : Tm :=
-  let p := dim K C1 in
-  let q := dim K C2 in
-  let s := of_list sub_empty (bd C1 ++ [c1] ++ [nth (2 * k + 1) (bd C2) (var 0)]
-                                ++ skipn (2 * k + 2) (bd C2) ++ [c2]) in
-  coh (glue p q k) (glue_ty p q k) s.
+  coh (glue (dim K C1) (dim K C2) k) (glue_ty (dim K C1) (dim K C2) k) (comp_args k c1 C1 c2 C2).
+
+(* Its type, as the coherence rule gives it. *)
+Definition comp_type k (c1 : Tm) (C1 : Ty) (c2 : Tm) (C2 : Ty) : Ty :=
+  subst_ty (glue_ty (dim K C1) (dim K C2) k) (comp_args k c1 C1 c2 C2).
 
 (* The type of the i-cells of a type's chain (i ≤ dim A). *)
 Fixpoint cells_ty (i : nat) (A : Ty) : Ty :=
@@ -130,5 +134,11 @@ Definition rw k (c : Tm) (C : Ty) (z h : Tm) : Tm :=
 
 Definition lw k (h x c : Tm) (C : Ty) : Tm :=
   comp k h (arr (cells_ty k C) x (src_at k C)) c C.
+
+Definition rw_type k (c : Tm) (C : Ty) (z h : Tm) : Ty :=
+  comp_type k c C h (arr (cells_ty k C) (tgt_at k C) z).
+
+Definition lw_type k (h x c : Tm) (C : Ty) : Ty :=
+  comp_type k h (arr (cells_ty k C) x (src_at k C)) c C.
 
 End Glue.

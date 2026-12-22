@@ -75,6 +75,11 @@ Kernel/Base.v
 Kernel/Names.v
 DagOperations.v
 Kernel/Examples.v
+Naturality/Glue.v
+Naturality/Cylinder.v
+Naturality/DimOne.v
+Naturality/GlueTest.v
+Naturality/DimOneTest.v
 DagPacked.v
 DagGray.v
 Design/HeadKernel.v

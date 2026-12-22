@@ -211,6 +211,22 @@ ANNOTATIONS...` makes a definition from an earlier interface and body. Each
 annotation is a triple of level, mark kind and grade. Application arguments
 are listed by decreasing level, as for coherence rows.
 
+### Naturality cylinders (port part R4, in progress)
+
+`Naturality/` computes the naturality cylinders that the cone rule at X_i
+needs, as functions on closed data (Agda: `CaTTExp.Naturality`). Nothing here
+is proved yet: the typing theorems are the next step. The `*Test.v` files are
+evaluated checks (`vm_compute`), which the build reruns.
+
+| File | Content |
+|---|---|
+| `Glue.v` | discs, composites of two discs glued along a k-cell (`comp`), the whiskers `rw`, `lw` and their types |
+| `Cylinder.v` | selections, cylinder data, the source actions, `cyl` (t↑), the ends `a_end`, `b_end`, `cyl_ty`, the cylinder context `cyl_ctx Kf Q Y` and the generic datum `gen Y` |
+| `DimOne.v` | the filler family `k1` for coherences of dimension 1: the ladder over a chain, with `fill` between 1-cells of equal path |
+| `GlueTest.v` | composites under the CaTT and Gray side conditions; Q↑Y well formed on discs |
+| `DimOneTest.v` | `k1` accepted with type exactly `cyl_ty` on chains of length ≤ 3 (CaTT) and ≤ 2 (Gray) for every up-closed selection, and t↑ typed for composites in a chain |
+
+
 `StrictCell.v` defines cells and transport along chain maps.
 `StrictTypedMap.v` proves this transport for cellular substitutions.
 `StrictClosureReconstruct.v` proves that closed support determines a

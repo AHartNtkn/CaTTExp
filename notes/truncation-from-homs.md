@@ -106,7 +106,7 @@ Proposition 2 follows for such E and F in the same way.
 | Propositions 3 and 4, Corollary 5 and Theorem 6, for C `grpd_m` for some finite m | those of [D¹, C] and its cotensors, `grpd_m` | no; Proposition 3 needs only Lemma A, the others need (Cyl) |
 | The same for C with no known bound | no bound | yes |
 
-So **the detection steps of the low-cut reduction do not need (GLT), given (P)** (the check read (P) as a kernel rule, and it is not one). The tail clause of the k-cores, (SUB-tail) at every W, is a different instance of (GLT) and is not covered. In the truncation line only an object C that is not known to be `grpd_m` for any m needs (GLT).
+So **the detection steps of the low-cut reduction do not need (GLT), given (P)** (the check read (P) as a kernel rule, and it is not one). The tail clause of the k-cores, (SUB-tail) at every W (SUB is no longer a rule; the k-cores' tail is now the k-core theorem, `k-core-theorem.md`), is a different instance of (GLT) and is not covered. In the truncation line only an object C that is not known to be `grpd_m` for any m needs (GLT).
 
 A rule with that bound as an extra premise would be:
 
@@ -356,7 +356,7 @@ So for detection ours are the more general rules: (SPL) detects split maps, whil
 
 The result, from items 1–7 only, in presentable models:
 - *The smallest case.* (Cyl) holds for every pullback of a cocartesian fibration on a suspension. So a 2-groupoidal object with all ordinary arrows invertible is a groupoid, and T = ⊤.
-- *Bounded objects.* A bounded object with all ordinary positive cells invertible is a groupoid. The core of W is Sub(W; {1}, 2).
+- *Bounded objects.* A bounded object with all ordinary positive cells invertible is a groupoid. The core of W is Core(W) (spec §6.9).
 - *Cosieves.* A monic cocartesian fibration M → W that contains all points is all of W, for every W. This uses a classifier Ω of cosieves.
 - *(P) for every W with target Ω.*
 

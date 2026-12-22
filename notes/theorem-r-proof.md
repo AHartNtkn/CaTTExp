@@ -45,7 +45,7 @@ For values in C itself, (I) is strict as written.
 - **H3** (formers in 𝒱^J). 𝒱^J is presentable, and the formers exist in it:
   - limits, colimits, ⊗ and the residuals;
   - INIT under row 11's corrected hypotheses;
-  - FULL and SUB under row 10's (E_FULL) and (E_SUB);
+  - FULL under row 10's (E_FULL) (SUB is no longer a rule, spec PR 2294; the core and the k-cores are terms, so they need no case);
   - DESC at cocartesian θ at every k, as an equivalence natural in base change (row 12).
 - **H4** (Lemma P along the telescope; first review §4, second reading §4). For an admitted positive Δ, every source and target is a functor of the model built so far, on strong morphisms. Along a factor Λ or 𝔼 with constant parameters it is pointwise. Targets preserve limits and are accessible.
   - *Cell entries:* their boundaries are terms built from earlier entries, by the spec's clause for cell entries (spec §9.3). So they act on strong morphisms along the telescope as well (check T7).
@@ -80,7 +80,7 @@ There are no diagonals, symmetries or connections. Proving everything over this 
 - *Pointwise formers* commute with restriction.
 - *Internal homs:* their value at u is a limit over u/J.
 - *INIT, relative to bases (check T7).* Restriction has the right adjoint N ↦ Ran_U N ×_{Ran_U(B|_U)} B, for sorts over a base B and targets with parameters. It sends models to models: S(Ran N) → T(Ran N) is the adjunct of S(N) → T(N), because S restricts pointwise and T preserves limits over its base. So restriction preserves initial models.
-- *FULL and SUB* are defined through j/J (§4.8).
+- *FULL* is defined through j/J (§4.8).
 - *DESC:* by naturality in base change. ∎
 
 **Lemma 1.3 (projections).** For a projection p, the constant-diagram functor p* preserves every former of H3.
@@ -227,7 +227,7 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
 
 ### 4.8 P8: FULL and SUB
 - *FULL:* x ∈ L(j) lies in Full_J(j) iff ⟦c⟧ at the extension of x to j/J is marked at every object of j/J, and, **at a certified user scheme, carries P-evidence over j/J, in 𝒱^{j/J}** (R1 of `reviews/kernel-soundness-51-52-check-2026-12-22.md`; see §4.11). For the detected marks (`inv`, `ps`, `grpd_k`, `linv_p`, `mix`) the two readings agree. j/J is an end face, so this is strict. At an 𝔼 factor the test does not depend on the end, because marks are invariant. Full_J is the representing object of row 10's (E_FULL), a P2-type package.
-- *SUB:* the same, with the invertibility profile at j.
+- *SUB:* no longer a rule (spec PR 2294). The case was the same, with the invertibility profile at j.
 
 ### 4.9 P9: DESC
 - *Solutions:* the glued fibration with its R_μ-equivalence.

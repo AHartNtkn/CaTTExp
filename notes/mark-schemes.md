@@ -351,6 +351,20 @@ Here cᵢ ranges over the cells of the instantiated clause type, and ⟦Π⟧(x)
    - (S-coh′) is the special case where 𝒮 is the coherence-case cohs of passing schemes, and the recipes are step 2 of its proof.
 7. **Decidability is not used.** The interpretation needs only that evidence terms are finite and well typed. That is what the checker decides. ∎
 
+**Theorem 9.5′ (natural reading; with (S-∀-nat), spec §3.9, after the repairs R1–R4 of `reviews/s-forall-nat-check-2026-12-22.md`)** [in house, 2026-12-22, argument level, unchecked]. Theorem 9.5 also holds with (S-conj) and (S-∀-nat) added to its list of rules, in C and in the coinductively complete model, when the ∀-factor of F(Tow)_P is read as a space of **natural sections** and not as a product.
+
+*The reading.* For a ∀-clause (Π, s, Q) and a carrier x, let Π^≃(M) be the core of the parameter object. Its points are the instances δ, together with Q-towers at the proof-relevant marked entries. Its paths are the invertible cylinders d that carry the Q-comparisons (spec §3.9, parameter cylinders). Over Π^≃(M), the towers Tow_Q(s[x, δ]) form a family of spaces. The transport along a path is (S-conj)'s, which is sound in exactly these two models (Scope, above). The ∀-factor of F(Tow)_P(x) is the space of sections of this family. In the product reading of Theorem 9.5, Π^≃(M) is replaced by its set of points.
+
+*R1.* In C, a cylinder whose cells are `inv` only through tower-sourced evidence ((INV-clock), cyclic fixE, entailments into Inv) need not be a path. So in C, Π^≃(M) has as paths only the cylinders in D, and (S-∀-nat) is restricted to those, as R1 requires. In the coinductively complete model there is no restriction.
+
+*Proof.* As for Theorem 9.5, with these changes and additions to the induction.
+3′. **(S-∀).** The section φ, evaluated at the point given by the instance.
+8. **(S-∀-nat).** ⟦nat_k(e; d)⟧ is the action of φ on the path ⟦d⟧, with its coherences up to dimension k. A section over a space carries this action in every dimension. Its faces are the lower actions, and (C1)–(C5) are functoriality at identities, composites and inverses. The premise is finite by R3. Above dim(d) plus the depth of Q's ∃-clauses, the compatibility cells compare comparisons of `inv` data, and these form a contractible space. That sentence is the part of R3 that still needs its proof.
+9. **Computation cells (R2).** At each computed evidence form, ⟦inst(e, −)⟧ is given by the form's recipe, which is functorial in δ. The computation cell nat_k(e; d) ≅ (computed comparison) is interpreted as the comparison between two actions of one section on d, which is `inv`.
+6′. **Certificates.** The coalgebra R → F(R ⊔ Tow) is now a map of families over the parameter spaces. The unique coalgebra map R ⊔ Tow → Tow is natural automatically. Its transport along a path is again a coalgebra map with the same restriction to Tow, so it equals the original by uniqueness.
+
+*What does not change.* (S-mark), (S-proj), (S-intro), (S-sub) and (S-coh′) are as before. The Agda towers (`Schemes/Tower.agda`) still validate only the product reading, and a natural ∀-component there is S35 work.
+
 **What this does and does not cover.**
 - *(COH) over marked contexts.* By `design-decisions.md` §9.1, a P-marked variable adjoins its clause cells to F(Δ, μ) as generators, unfolded level by level. A tower τ gives an algebra map F(Δ, μ) → M extending γ, sending the adjoined cells to the tower's components. So a head accepted over F(Δ, μ) is interpreted by the image of its forced value, and soundness of (COH) over scheme-marked contexts reduces to soundness of the unmarked rule over the free object, which is assumed.
   - For `inv` the kernel uses the stronger localisation F[M⁻¹, O] (U1), and that needs the Inv-specific fact that an Inv-tower makes the cell invertible in M. This is (COH-inv)'s own soundness, not a generic rule.

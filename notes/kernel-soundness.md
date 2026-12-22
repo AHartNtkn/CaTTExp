@@ -1551,8 +1551,23 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 | `grpd_k` | yes, orthogonality class | yes, relative test (PR 1550) | (c′): datum terms; (O-init-g) with ⊗ at k = 1 by the core coreflection; (T-init) §39.7 | **yes**, from the datum (PR 1675). FULL-uni accepts a datum as evidence (spec §6.8) | covered, (T-init) by §39.7 and §40 row 17 |
 | `trunc n` | yes | yes | (c′) by datum terms for the per-former lemmas; **open for (T-init) and (O-pd)**, §39.7 | yes, from the datum (Lemma Tr) | covered: (T-init) and (O-pd) by §39.7, and (T-init) is also derived (§40, rows 17–18) |
 | `linv_p` | yes | yes | (c′) via its datum terms | **yes**, from the datum (PR 1675) | covered (the carrier clause of S82 D4 is with its owner) |
-| user schemes | automatic in C | per scheme, Theorem 9.5's hypotheses | (c′) per clause | **what can fail**: closure of the scheme's clauses under transport along D | covered exactly when (d) holds for the scheme (PR 1675) |
+| user schemes | automatic in C | per scheme, Theorem 9.5′'s hypotheses (`mark-schemes.md`, the natural reading: the ∀-factor is a space of natural sections over the core of the parameter object, closed under the limits and base changes of A §3) | (c′) per clause and per evidence form, below the table | **what can fail**: closure of the scheme's clauses under transport along D; with (S-∀-nat), conj also carries nat, as the pasting of nat(e; d) with the interchange of the two conjugations | covered exactly when (d) holds for the scheme (PR 1675). In C, cylinders of parameters are restricted to D (R1) |
 | `inv` from towers (entailment certificates into Inv, cyclic fixE projections, (INV-clock)) | — | — | fail in C (§12, Lemma T ⇒) | — | item (h), §38.7: read as Inv-tower marks relative to the syntactic certificate, as A II does for the clock |
+
+**User schemes with (S-∀-nat): (c′) at every evidence form** (drafted against R1–R4 of `reviews/s-forall-nat-check-2026-12-22.md`; in house). For each form, how inst(e, −) and nat(e; d) are given in the gluing:
+- *Neutral:* `!`, hyp(x) of (S-mark), (S-sub), and their (S-proj) and (S-∀) instances. nat is primitive. Its displayed part is the action of the displayed natural section on the glued path.
+- *(opq-mark):* neutral in the syntax. The C5⁺ corollary unfolds it first, with the `inv` unfolding cell of O2.
+- *Computed, each with an `inv` computation cell (R2):*
+  - (S-coh′) and coherence cases: nat is a coherence comparison.
+  - Closure and entailment certificates: nat is the certificate's recipe applied to d (Theorem 9.5′ item 6′).
+  - conj(c; e_c, e): the pasting described in the table row.
+  - (DES) forms inv(…), dinv, dλ and dρ: inverse data, unique up to contractible choice.
+  - Trunc fillers fill_C and ctr: unique up to contractible choice.
+  - (S-intro) witnesses, (GRPD-intro) and (TRUNC-intro) with their (GLB) restrictions, and (GRPD-intro-rel): the witness term's action on d.
+- *Property-valued R:* can, rel(p; e), cut(m; s), intro(e) and the other gap-mark forms. nat is a mark, so nothing is computed.
+- *Tower-sourced:* clock (INV-clock), cyclic fixE, entailments into Inv. These are allowed as the evidence e, read as in item (h) of §38.7. They are not allowed in the cells of a parameter cylinder d in C (R1).
+- *Q-comparisons on d (R4)* are checked `inv` cells, so they are glued as `inv` cells (A §1 item 2). R3 is their finite bound.
+
 
 **Status:** the lemma and table are written. Two inputs are asked of owners: the lemma for transport of `grpd_k` / `trunc` data along D (requested in grpd-datum §4), and (K2) for the map-level use rule. `mix` is covered by spec §8.1's conj evidence. `linv_p` waits on S82 D4. Item (h) is attempted in §39.6.
 

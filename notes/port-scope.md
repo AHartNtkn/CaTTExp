@@ -28,16 +28,21 @@ The design of the kernel with formers is [rocq-kernel-design.md](rocq-kernel-des
 
 | | Part | Owner | Needs | Status |
 |---|---|---|---|---|
-| R0 | Independent reading of the design | "Build comparison cells for closed binders" | | done 2026-12-22 ([review](reviews/rocq-kernel-design-closed-binders-2026-12-22.md)): adopt, with one kernel change (hook tests read through parameters, §4) and `has_ctx P` premises |
-| R1 | Generic kernel: syntax, judgment, checker, metatheory; (DES) and opaque definitions as heads | ROCQ | R0 | prototype only |
-| R2 | BREP at Φ = X_i: form, leg, Λ, β, Λ on cells, derived η; positivity (§9.3) | "Encode BREP β on cells and telescopes" | R1 | |
+| R0 | Independent reading of the design | "Build comparison cells for closed binders" | | done 2026-12-22, and a second reading ([first](reviews/rocq-kernel-design-closed-binders-2026-12-22.md), [second](reviews/rocq-kernel-design-reading-2026-12-22.md)): adopt, with one kernel change (hook tests read through parameters, §4) and `has_ctx P` premises |
+| R1 | Generic kernel: syntax, judgment, checker, metatheory; (DES) and opaque definitions as heads | ROCQ | R0 | done 2026-12-22: `rocq/Kernel/`, described in `rocq/README.md`. It has typing, marks, a sound and complete checker, substitution, well-formed types, and conservativity of opaque definitions with their marks. No axioms, and every native verdict that uses only coherences, marks and (DES) agrees |
+| R1b | The changes both readings ask for that need the mark judgment: object marks and marks that read a composite's last cell, with types available (`rocq-kernel-design.md` §4) | ROCQ, with R5 | R1 | next |
+| R2 | BREP at Φ = X_i: form, leg, Λ, β, Λ on cells, derived η; positivity (§9.3) | "Encode BREP β on cells and telescopes" | R1 | Generic kernel: syntax, judgment, checker, metatheory; (DES) and opaque definitions as heads | ROCQ | R0 | done 2026-12-22: `rocq/Kernel/`, described in `rocq/README.md`. It has typing, marks, a sound and complete checker, substitution, well-formed types, and conservativity of opaque definitions with their marks. No axioms, and every native verdict that uses only coherences, marks and (DES) agrees |
+| R1b | The changes both readings ask for that need the mark judgment: object marks and marks that read a composite's last cell, with types available (`rocq-kernel-design.md` §4) | ROCQ, with R5 | R1 | next |
 | R3 | BREP at a general Φ: cones with composite boundaries, u and w | "Encode BREP at general diagrams and its inverse laws" | R2 | |
 | R4 | Cylinders, source actions and the filler K₁, with typing theorems; the cone rule at X_i | "Mechanize the naturality filler in Agda" | R2 | |
-| R5 | FULL and SUB with their mark hooks | "Get the groupoid core by comprehension" | R1 | |
-| R6 | Evidence, schemes; the DESC symbols | "Settle the kernel mark judgment" | R1 | semantic towers and descent checks can start now |
+| R5 | FULL and SUB with their mark hooks | "Get the groupoid core by comprehension" | R1 | Generic kernel: syntax, judgment, checker, metatheory; (DES) and opaque definitions as heads | ROCQ | R0 | done 2026-12-22: `rocq/Kernel/`, described in `rocq/README.md`. It has typing, marks, a sound and complete checker, substitution, well-formed types, and conservativity of opaque definitions with their marks. No axioms, and every native verdict that uses only coherences, marks and (DES) agrees |
+| R1b | The changes both readings ask for that need the mark judgment: object marks and marks that read a composite's last cell, with types available (`rocq-kernel-design.md` §4) | ROCQ, with R5 | R1 | next |
+| R6 | Evidence, schemes; the DESC symbols | "Settle the kernel mark judgment" | R1 | Generic kernel: syntax, judgment, checker, metatheory; (DES) and opaque definitions as heads | ROCQ | R0 | done 2026-12-22: `rocq/Kernel/`, described in `rocq/README.md`. It has typing, marks, a sound and complete checker, substitution, well-formed types, and conservativity of opaque definitions with their marks. No axioms, and every native verdict that uses only coherences, marks and (DES) agrees |
+| R1b | The changes both readings ask for that need the mark judgment: object marks and marks that read a composite's last cell, with types available (`rocq-kernel-design.md` §4) | ROCQ, with R5 | R1 | next |
 | R7 | Object marks as data; truncation by its witness | "Derive groupoid marks from the core" | R5 | |
-| R8 | Chapter 8: multimap types, planar substitution, (SLOT-coh), gap marks | "Settle chapter 8's multimap judgment" | R1 | |
-| R9 | Shared-term checker on the new syntax; certificates from `kcheck`; the cross-check (`checker/cross-check-rocq.sh` already replays coherences, marks and (DES)) | "Build one integrated Agda kernel", with "Build a runnable kernel checker and dogfood proofs" for the export | R1, then each part | |
+| R8 | Chapter 8: multimap types, planar substitution, (SLOT-coh), gap marks | "Settle chapter 8's multimap judgment" | R1 | Generic kernel: syntax, judgment, checker, metatheory; (DES) and opaque definitions as heads | ROCQ | R0 | done 2026-12-22: `rocq/Kernel/`, described in `rocq/README.md`. It has typing, marks, a sound and complete checker, substitution, well-formed types, and conservativity of opaque definitions with their marks. No axioms, and every native verdict that uses only coherences, marks and (DES) agrees |
+| R1b | The changes both readings ask for that need the mark judgment: object marks and marks that read a composite's last cell, with types available (`rocq-kernel-design.md` §4) | ROCQ, with R5 | R1 | next |
+| R9 | Shared-term checker on the new syntax, with the theorem that a pure derivation is one of the kernel (so the large CaTT certificates count for it); certificates from `kcheck`; the cross-check (`checker/cross-check-rocq.sh` already replays coherences, marks and (DES)) | "Build one integrated Agda kernel", with "Build a runnable kernel checker and dogfood proofs" for the export | R1, then each part | |
 | R10 | Lemma F in dimension 3 and above (`mark-schemes.md` §9.6) | ROCQ | R4, R6 | |
 | R11 | Choice of declarations in the elaborator, and whether closing commutes with substitution | "Build comparison cells for closed binders" | R0 | the conjecture as stated is false at FULL/SUB mark hooks with alternative premises (review §4, argued); restated with the hook fix; proof attempt in [conjectures/closed-binder-declaration-choice.md](conjectures/closed-binder-declaration-choice.md): canonical closing commutes with substitution (L1, L2 argued); left: the per-rule mark factorization (L3, with R7 for (SUB-tail)) and the records beyond BREP at Φ = X_i (L4) |
 
@@ -54,7 +59,7 @@ Notes from each thread on what it learned in Agda are in the project folder `roc
 | Top-level core modules (`Syntax`, `TypingWith`, `Subst`, `Weakening`, `Suspension`, `CheckWith`, `Completeness`, …) | part of 16,466 | Ported |
 | `Gray` side condition and marks for coherences | part of 48,326 | Ported |
 | `Dag` | 5,852 | Ported |
-| `Opaque` | 1,090 | Ported; restated on the new syntax in R1 |
+| `Opaque` | 1,090 | Ported, on the new syntax |
 | `Strict`: soundness of the variable-form side condition | part of 42,651 | Ported |
 | `Binder` (BREP, FULL, SUB, DES, DESC₀, multimap reading), `Kernel` | 73,937 and 1,300 | From the spec, R1 to R8. The per-former substitution laws are not redone, because closed heads do not need them |
 | `Naturality`, `Free/Cylinder` | 8,383 | From the spec for what the cone rule runs (R4); the rest archived |

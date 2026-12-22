@@ -168,6 +168,19 @@ Proof.
   apply infer_kernel_complete, kernel_name_eqb_refl.
 Qed.
 
+(* No former has premises yet, so one unit of fuel decides typing. A former
+   with premises must bound their nesting instead. *)
+Theorem kernel_typed_decided defs ms G t A :
+  (kernel_typed defs ms G t A -> infer_term 1 defs ms G t = Some A) *
+  (infer_term 1 defs ms G t = Some A -> kernel_typed defs ms G t A).
+Proof.
+  split; [|apply infer_term_sound]. intros d. apply (infer_kernel_complete kernel_names (kernel_rules defs)
+    kernel_name_eqb_refl ms G t A d 1). apply tm_flat.
+  intros k ix r found. apply head_rule in found. unfold kernel_rules, rule_with in found.
+  destruct (defs k); [destruct ix; [now injection found as <-|discriminate..]|].
+  destruct k; [|discriminate]. destruct ix; [now injection found as <-|discriminate..].
+Qed.
+
 Theorem refuted_term_sound fuel defs ms G t A :
   refuted_term fuel defs ms G t A = true -> kernel_typed defs ms G t A -> False.
 Proof. apply refuted_sound, kernel_name_eqb_refl. Qed.

@@ -354,4 +354,27 @@ Proof.
   rewrite ctx, ok, type_matches_refl in no by exact name_refl. discriminate.
 Qed.
 End Complete.
+(* Formers without premises never nest, so one unit of fuel decides typing. *)
+Section NoPremises.
+Hypothesis flat : forall k ix r, head k ix = Some r -> premises r = [].
+
+Lemma no_premises_depth env p ix hs (d : ok_premises env p ix hs) :
+  hs = [] -> premises_depth env p ix hs d = 0.
+Proof. destruct d; [reflexivity|discriminate..]. Qed.
+
+Fixpoint ctx_flat ms G (d : ok_ctx ms G) {struct d} : ctx_depth ms G d <= 1
+with ty_flat ms G A (d : ok_ty ms G A) {struct d} : ty_depth ms G A d <= 1
+with tm_flat ms G t A (d : ok_tm ms G t A) {struct d} : tm_depth ms G t A d <= 1
+with sub_flat ms G s D ns (d : ok_sub ms G s D ns) {struct d} : sub_depth ms G s D ns d <= 1.
+Proof.
+  - destruct d as [|G A w a]; cbn [ctx_depth]; [lia|]. apply Nat.max_lub; [apply ctx_flat|apply ty_flat].
+  - destruct d as [G w|G A t u a b]; cbn [ty_depth]; [apply ctx_flat|]. apply Nat.max_lub; apply tm_flat.
+  - destruct d as [G i A w found|G D A t u s past w a test args|G k ix r s found args hs]; cbn [tm_depth].
+    + apply ctx_flat.
+    + repeat apply Nat.max_lub; first [apply ctx_flat|apply ty_flat|apply sub_flat].
+    + apply Nat.max_lub; [apply sub_flat|]. rewrite no_premises_depth; [lia|exact (flat k ix r found)].
+  - destruct d as [G ns w marked|G s D t A ns args term marked]; cbn [sub_depth]; [apply ctx_flat|].
+    apply Nat.max_lub; [apply sub_flat|apply tm_flat].
+Qed.
+End NoPremises.
 End Typing.

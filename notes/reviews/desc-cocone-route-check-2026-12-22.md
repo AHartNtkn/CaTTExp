@@ -188,9 +188,17 @@ So (N′) is a **convention that can always be met**. Like (LF), it is a rule fo
 
 > **(Unit).** When X is put to a unit, each prefix and suffix factor of Π(h) other than p_X has ends that are ≈.
 
-Then it can be removed by itself. The scheme after the collapse is Cone(Q′; c), with Q′ the wedge Q without the top cell of X. It contains no leg over X, because p_X is not an argument of these factors. So HSS applies, and the removal u is unique. For I(p_f, X) and for E(X, p_β) at cut 1, (Unit) is clear: the exchanges are past an identity. At cuts j ≥ 2 the exchanges are nested, and it has not been checked.
+Then it can be removed by itself. The scheme after the collapse is Cone(Q′; c), with Q′ the wedge Q without the top cell of X. It contains no leg over X, because p_X is not an argument of these factors. So HSS applies, and the removal u is unique. For I(p_f, X) and for E(X, p_β) at cut 1, (Unit) is clear: the exchanges are past an identity. At other cuts, a sketch:
+- X and b share their faces below dimension j. So the types of P(X) and P(b) have the same lower legs, and the only thing X must be moved past is p_b.
+- For dim X = n and j = 1 with n = 4, the move is the naturality of E(A, p_β) along X : A → A′. One end is X followed by E(A′, p_β), the other is E(A, p_β) followed by X.
+- With X a unit, each end is E(A, p_β) with a unit, so the ends are ≈ by (U). The same holds one dimension up each time, since each move is the naturality of the previous one along X.
+- I checked this on n = 3 and n = 4 at j = 1 by writing out the types. For j ≥ 2 it is expected, by the first point.
 
-**So what is left of (Red) in dimension ≥ 3 is:** (Unit) at cuts j ≥ 2, and the induction on faces. (N) is replaced by (N′).
+**So what is left of (Red) in dimension ≥ 3 is:**
+- (Unit) at cuts j ≥ 2, written out;
+- the induction on faces. The whiskers of matched factors are pastings of cone values of faces, and not single cone values. So the induction needs (Red) for such pastings. With (LF) the whiskers of matched factors may simply agree, by Proposition C of `g-loops-lemma-o-2026-12-22.md`. This is the first thing to try.
+
+**(OA)** of that note is the matching step for dimension ≥ 3. It follows from §§4.4 and 4.5 where they hold.
 
 ## 5. The two routes
 

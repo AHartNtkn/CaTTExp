@@ -1,4 +1,4 @@
--- Vignette 37. The grpd_2 datum at level 2 (ledger S78(a1′); notes/grpd-datum.md §3).
+-- Vignette 29. The grpd_2 datum at level 2 (ledger S78(a1′); notes/grpd-datum.md §3).
 -- A confidence check of the shapes that §3 reads off the cylinder formula at
 -- j = 2. C carries NO grpd mark: only s : C → Core2(C), Core2(C) the 2-core
 -- Sub{ C ; ^{} ; tail } (level 1 unconstrained, cells above level 1 inv by

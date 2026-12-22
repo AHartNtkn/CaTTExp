@@ -1,4 +1,4 @@
--- Vignette 33. Operations marked inv (spec §9.3, 2026-12-22). The source of an
+-- Vignette 27. Operations marked inv (spec §9.3, 2026-12-22). The source of an
 -- operation marked inv must preserve limits in X. Before this condition the
 -- first context below was accepted. Its models are the objects A with a chosen
 -- point, which have no initial one. rec at the model (A, id, a) is then the

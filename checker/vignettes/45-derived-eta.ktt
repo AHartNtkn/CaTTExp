@@ -1,4 +1,4 @@
--- Vignette 35. η derived, with its triangle (ledger S83; spec §6.8, §6.9,
+-- Vignette 45. η derived, with its triangle (ledger S83; spec §6.8, §6.9,
 -- §9.3; notes/comparison-triangles.md §4). A primitive η chosen apart from
 -- ε (or β) can be twisted by a central automorphism on one substitution
 -- component, which breaks surface conservativity. So η is now a lift:

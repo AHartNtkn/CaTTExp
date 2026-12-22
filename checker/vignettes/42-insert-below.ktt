@@ -1,5 +1,5 @@
 -- kcheck: insert
--- Vignette 31. T₁ below the top boundary (ledger S73; notes/kernel-checker.md
+-- Vignette 42. T₁ below the top boundary (ledger S73; notes/kernel-checker.md
 -- K25): a term whose boundary cells differ from the wanted ones by
 -- coherences one level down is whiskered by inserted heads (Theorem B's
 -- whiskering recursion, at the lowest differing level, at any height), and

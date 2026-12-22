@@ -1,4 +1,4 @@
--- Vignette 30. (T-cum) built from the checked J-replacement (ledger S74(c′);
+-- Vignette 41. (T-cum) built from the checked J-replacement (ledger S74(c′);
 -- notes/kernel-checker.md K24). A declared (C : *)^{trunc d} used where
 -- trunc n (d < n) is needed got the witness atom "lemma T-cum" (K16). With
 -- the J-replacement now a kernel derivation at m = 0 (vignette 18) and m = 1
@@ -9,7 +9,7 @@
 -- grpd_{max(d+1,1)}) and its filler at level d, and whose type is the filler
 -- at level d + 1.
 import "18-trunc-defined.ktt"
-import "29-trunc-m1-unique.ktt"
+import "40-trunc-m1-unique.ktt"
 let P3 (C : *) := Lim{ (x y : *) (f g : x -> y) (a b : f -> g) | C, C, id(C), id(C), id2(id(C)), id2(id(C)) }
 -- kcheck: trunc-cum cumA
 -- kcheck: trunc-cum cumB

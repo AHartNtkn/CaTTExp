@@ -1,5 +1,5 @@
 -- kcheck: insert
--- Vignette 34. T₁ under binders (ledger S73; notes/kernel-checker.md K25).
+-- Vignette 44. T₁ under binders (ledger S73; notes/kernel-checker.md K25).
 -- Λ on cells, Λ(W; γ) : Λ(W; c₁) → Λ(W; c₂), wanted at Λ(W; d₁) → Λ(W; d₂):
 -- the ends Λ(W; d) are opaque to insertion outside, so the gap is closed
 -- inside the former. Over an initial model, γ is coerced to d₁ → d₂ under

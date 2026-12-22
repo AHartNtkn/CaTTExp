@@ -1,5 +1,5 @@
 import "prelude.ktt"
--- 36. Sorts over a base (spec §9.3, rule (BASE); notes/reviews/semistrict-surface-r4-check-2026-12-22.md).
+-- 28. Sorts over a base (spec §9.3, rule (BASE); notes/reviews/semistrict-surface-r4-check-2026-12-22.md).
 -- This checker has no based sorts, so the contexts themselves are rejected for that reason.
 -- The other items take the fields of a generic model as parameters. They show what INIT would
 -- give for an arbitrary B if the contexts were admitted without (BASE).

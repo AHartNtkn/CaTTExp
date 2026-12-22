@@ -212,3 +212,7 @@ Replace "Whether C, or any such mono, contains only cells whose low cells are in
 **14. (Optional) Define H_N(U).**
 In the detection rule, after "with G_all(W) the groupoidal index of all globes", add:
 > and H_N(U) → N the fibrewise fixed-endpoint hom of the suspension of the globe family (in the ambient H(A) ≃ A)
+
+## 5. Disposition
+
+All fourteen fixes were applied verbatim by the prompt author on 2026-12-22. In 10(b) the wording is "marks only in degrees ≥ r for a fixed r > d", which matches the detection note §1. On that basis the prompt is READY.

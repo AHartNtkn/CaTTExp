@@ -482,7 +482,13 @@ The single missing step under the bare reading is therefore *uniform boundary li
 - round 2 gave M_{≥1} and the detection route;
 - round 3 gave class-level theorems, a general lemma, and the separation of the two readings.
 
-The one question whose answer changes the kernel is now sharper. Under the bare comma criterion, which is the kernel's DESC, do both families have terms with provable lifting rules? A positive answer makes SUB redundant for the cut profiles. A negative answer needs a countermodel outside the lattice class. Q2 and Q3 of round 3 are folded in: (DET_d) is named as a route, and the relative necessity criterion is listed as known. The fallback is the low-cut soundness step. The prompt states the bare criterion in full (CF-1, CF-hom over arbitrary T, CF-wh), collapse inside item 6, and the groupoid-point reading of item 4 (F1, F2). It is `conjectures/outbox/invertibility-cores-definability-r4.md`. It is ready once a second reader has run the collapse test (README).
+The one question whose answer changes the kernel is now sharper. Under the bare comma criterion, which is the kernel's DESC, do both families have terms with provable lifting rules? A positive answer makes SUB redundant for the cut profiles. A negative answer needs a countermodel outside the lattice class. Q2 and Q3 of round 3 are folded in: (DET_d) is named as a route, and the relative necessity criterion is listed as known. The fallback is the low-cut soundness step. The prompt states the bare criterion in full (CF-1, CF-hom over arbitrary T, CF-wh), collapse inside item 6, and the groupoid-point reading of item 4 (F1, F2). It is `conjectures/outbox/invertibility-cores-definability-r4.md`. A second reader ran the collapse test (`reviews/invertibility-cores-r4-prompt-2026-12-22.md`). It found four collapses in the wording, all inherited from round 3, so round 3's text had them too:
+- item 5 had no target condition;
+- item 6 asserted collapse for non-groupoidal X;
+- map gluing at lax colimits lacked the cocartesian restriction;
+- "compatible family" was undefined.
+
+It also found that CF-1's counit was misstated. The round-3 answer uses none of these. All fourteen fixes are applied, and the prompt is ready to send.
 
 ## 2. The former SUB
 

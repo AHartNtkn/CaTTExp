@@ -241,6 +241,7 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
   - *Data:* δ and a J-point e of E_δ.
   - *Solutions:* a (J × 𝔼)-point ê of E_δ with ends o and e.
   - *(S-contr):* E_δ(J) is a based path space, contractible by H6b for c and for the q's. The solution space is a path space in it.
+  - *Supplied q* (spec §3.9, X4 of PR 2356). At an entry with a property certificate, q is not a coordinate of E_δ: it is the certificate's instance at (conj(c; e), e′). E_δ(J) stays contractible, because the certificate makes the evidence for one cell contractible at every shape (it is a term, so it is natural in J), so forgetting the supplied q is an equivalence onto the based path space of the remaining coordinates. Free q's (at `trunc n`, `linv_p`, gap marks, uncertified schemes) are as before. *(Added by "Prove the whole kernel sound", G1 of `kernel-coverage.md`.)*
   - *Prescribed:* on the data with e = o, which are closed under faces and projections, ê is the constant point. Extend by the relative Lemma S.
   - **This is the only use of H6b.**
 - **P10b.**

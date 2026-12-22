@@ -35,12 +35,12 @@ A user scheme's ∀-clause can be used at a variable. Such an instance has no bo
 A ranges over types of cells and over cylinders of evidence. This is induction on an invertible cylinder, with a cell for its computation rule.
 
 - **It gives (S-∀-nat).** Take A := the cylinders inst(e, δ) ⇝ inst(e, δ′) over the action of s on c, and d := the reflexive one, corrected by the unit cell of the action.
-- **It gives the higher levels.** Compatibility with composition is induction on the second cylinder, and the unit law is the computation cell. For an invertible cell between cylinders c and c″, use induction once on the cell and once on c. Any other natural family with the same value at (δ, 1) is joined to ind(d) the same way. This is the paper's method, with a contractible E_δ in place of a large C. [argued; (C4) in every dimension is not written out]
+- **It gives the higher levels.** Compatibility with composition is induction on the second cylinder, and the unit law is the computation cell. For an invertible cell between cylinders c and c″, use induction once on the cell and once on c. Any other natural family with the same value at (δ, 1) is joined to ind(d) the same way. This is the paper's method, with a contractible E_δ in place of a large C. [argued in every dimension, `cylinder-induction.md` §3]
 - **It explains the unsoundness.** The counterexample takes Q := ∃ Z : ⋆ with Z := ⊤ at one end and Z := μ(X) at the other. Without a comparison of evidence, Z is free in the telescope, which is then not contractible. With it, the two ends must be equivalent.
 - **Elsewhere it should be admissible.** At a cell type A with ends u and v, ind(d) is d composed with the actions of u and v on c, provided every former acts on inv cylinders. That includes the condition (E-act), which is open.
 - **Soundness scope.** That of (S-conj): models in which an inv cylinder is a path in the space of cells. The ∀-component must be a section over that space, so Theorem 9.5 of `mark-schemes.md` and the Agda towers need the change that the review already asks for.
 
-So one rule could replace (S-∀-nat) and its block of coherences. Status: [open], a candidate with no full proof. Owner: S66.
+So one rule could replace (S-∀-nat) and its block of coherences. Status: [open], the target rule of `s-forall-nat-draft.md` §3, pending its soundness check. Owner: S66.
 
 ## 4. Lax cells
 

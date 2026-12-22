@@ -90,3 +90,32 @@ C5⁺: for every pasting context Θ, every cell of ⟦Θ⟧ in the whole kernel 
 | Row 5: grpd/linv data | "Derive groupoid marks from the core" (S78) |
 | Row 16: sealed definitions | "Build one integrated Agda kernel" (S76) |
 | C5⁺ | this thread, after §3 |
+
+## 6. C″ written out (sketch, 2026-12-22)
+
+**Setting.** X = S_L(Y) is a presheaf on the category of marked kernel contexts that sends context extensions to (strict) pullbacks, with strict substitution. Write y(Γ) for the representable, ⟦Γ⟧_X := X(Γ) for the points of Γ, and γ_Γ ∈ X(Γ) for the **generic point**, i.e. the point corresponding to the identity of Γ under the interpretation of Γ's variables.
+
+*Caveat on γ_Γ.* X is not the syntactic presheaf, so "generic point" means the following. Interpret the variables of Γ as the universal family over the object X(Γ) of 𝒱-diagrams of shape Γ. That is, X(Γ) is itself (the object space of) an (∞,ω)-category, Fun(Free_∞(Γ), 𝒱) on objects, and the generic point is the tautological diagram over it. Terms over Γ are then interpreted as **cells over X(Γ)**, i.e. as natural families, not as functions on a set of points.
+
+**Definition (C″).** By recursion along the rank order of §3, assign to each head or binder instance h with marked arity (Δ, μ) and output type B a cell ⟦h⟧ of type ⟦B⟧ at the generic point of (Δ, μ), i.e. a section over X(Δ, μ) of the family ⟦B⟧. A term h[σ] over Γ is interpreted as ⟦h⟧ ∘ ⟦σ⟧, where ⟦σ⟧ : X(Γ) → X(Δ, μ) is the substitution map.
+
+**Why this repairs C′ for binders.** An open object term t over (Γ, X : ⋆) is now a functor X(Γ, X : ⋆) → X(⋆) over X(Γ). Since X(Γ, X : ⋆) ≃ X(Γ) × 𝒱 (context extension by an object variable is a pullback), t is a functor 𝒱 → 𝒱 in the bound variable, parametrised over Γ. So "covariant", "accessible" and "limit-preserving" are meaningful, and Mod(Δ) is the 𝒱-category of models built from these functors. BREP's interpretation ∀Δ.Φ := lim over Mod(Δ) of Φ (= Φ(μΔ) when an initial model exists) is then a section over X(Γ), as needed.
+
+**What has to be proved.**
+1. *(Sections exist.)* For each head, a section of ⟦B⟧ over X(Δ, μ) with the declared marks. For heads with a universal property (lim, colim, glue, the universal-property fillers), choose the universal object functorially. The universal object is unique up to contractible choice, so a section exists by the usual "contractible fibres admit sections" argument (a trivial fibration has a section). This is where pointwise existence (C′ (a)) is upgraded: **pointwise existence plus contractibility of the space of choices gives a section**. For coherence heads it is S_L's own structure. *Caveat:* fillers that are not unique, such as the DESC_k fillers' choice of inverse, are unique up to contractible choice too (inverses of equivalences). Heads whose fillers are *not* contractible need a section from another source. In the current head table every head's filler is contractible (universal properties and inverses); this should be checked head by head.
+2. *(Strict substitution.)* ⟦h[σ][τ]⟧ = ⟦h⟧ ∘ ⟦σ⟧ ∘ ⟦τ⟧ = ⟦h[σ ∘ τ]⟧, on the nose, since composition of maps is associative. This is C′'s argument with "functions on points" replaced by "maps out of X(Γ)".
+3. *(Marks.)* Theorem M's readings are properties of cells, so they hold for a section iff they hold pointwise. C′ (b) transfers verbatim.
+4. *(Binders.)* Positivity ⇒ the semantic hypotheses (targets limit-preserving, sources accessible), by induction on the positivity derivation, now meaningful because terms are functors. BREP-intro, β and η are the universal property of the limit over Mod(Δ). FULL and SUB are sub-objects defined by properties, so they are sections by step 3.
+5. *(The generic point exists.)* X(Γ) as an (∞,ω)-category with the tautological family: for Γ with only object and cell variables, X(Γ) ≃ Fun(Free_∞(Γ), 𝒱)^{core-on-objects}. Since S_L(Y) is algebraically fibrant with strict substitution, this is a strict presentation (Theorem L, B.3).
+
+**Status.** Sketch. Step 1's "contractible choices" has to be checked for every head (task below), and step 5 needs Theorem L's construction to give X(Γ) as an (∞,ω)-category and not only as a set of points. This is the part an independent check should look at first.
+
+**Head-by-head contractibility (step 1), first pass.**
+- coh: S_L's structure, no choice.
+- Inv projections t⁻ˡ, t⁻ʳ, λ, ρ: the space of inverse data of an equivalence is contractible.
+- trinit_Δ, trpd_{Γ′} (T-init, O-pd witnesses): witnesses of truncatedness, i.e. a filler of a parallel pair in a truncated object. The space of such fillers is contractible precisely because of truncatedness.
+- colim, cocone components, couni: universal, so contractible.
+- glue^μ, gp^μ, CF-L structure, DESC_k fillers: equivalences of fibration categories (§2.1), so contractible.
+- BREP's comparison cells (β, η, cone): universal, so contractible.
+- **Sealed definitions:** no choice, interpreted by their body.
+So every current head has contractible fillers. *Owed:* the same check for chapter 8's corollas (S40).

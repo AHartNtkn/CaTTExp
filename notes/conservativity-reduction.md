@@ -611,7 +611,14 @@ So the only places are opaque definitions and neutral eliminations of user schem
     - Reason: A never collapses, since bracketing survives substitution. A U- or D₀-difference collapses only where σ sends the variables at the difference to identities 1_t.
     - So κ[σ] is a pure coherence applied to the disks of those t, which is a pasting context. There any two parallel coherence terms are joined, by contractibility of the free ω-category on a pasting context.
   - With that, c′[σ] ⇝ c[σ] is an invertible cell. Every former downstream has an action, since nothing is rigid in the unfolding design. So the transport goes through INIT's and BREP's specialized premises: the cone cell, and β at a model.
-  - To check: the case analysis of the collapse lemma for D₀, and the claim that the support of κ[σ] is a pasting context when the substituted terms are arbitrary (loops included).
+  - **Checked** (`reviews/collapse-lemma-check-2026-12-22.md`, PR 2162): the lemma holds in every dimension for **pure** conversions, by a sharper proof.
+    - Every unifier factors through the most general unifier π. So loops and formers sit in the remainder and cannot cause a collapse.
+    - π sends each disagreement variable to an identity. A and D₀ never collapse, because their sides have distinct coh heads at the disagreement. Pure U fails the occurs check.
+    - P/π is again a pasting context, and there a variable-form coherence joins coh_P[π] to the identity.
+    - Step 2 is argued; an enumeration over words would test it.
+  - **Not covered, added to what is left:**
+    - (a) a conversion under a former, where the elaborated comparison is the former's action along κ, and collapsing it needs (C2′) compatible with the join, which is (B′);
+    - (b) conversions in the subjects of proof-relevant evidence, which need conj(κ[σ]; e) ≅ e when κ[σ] ≅ 1. That is reflexivity of (S-conj)'s transport, which spec §3.9 does not state. Property schemes and `inv` are fine.
 
 *What every counterexample used as a generic head.*
 

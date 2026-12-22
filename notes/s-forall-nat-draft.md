@@ -109,7 +109,7 @@ Only the built-in schemes need no comparison: Inv, Ps, and the defined Grpd_k an
 
 These are definitions of terms, as at (S-coh′) evidence, not equalities. comp gives the cell between them and the base at (δ, 1, refl⃗). Projections are heads only at neutral evidence.
 
-**Second introduction rule, (≈-coh)** [proposed; `reviews/cyl-ind-check-2026-12-22.md` §11, PR 2202]. My earlier guess that conversion needs no such rule was wrong. In the r7 counterexample, a₀ (a composite) and a₁ (an identity) are related by clause (ii), and each carries its own (S-coh′) evidence at an entry marked by a proof-relevant Q. refl and ind give conj(c; cohS(a₀)) as evidence for a₁, but nothing compares that with cohS(a₁), so the r7 case would come back.
+**Second introduction rule, (≈-coh)** [**withdrawn, 2026-12-22**: not adopted, per `reviews/approx-coh-check-2026-12-22.md` (PR 2233). Its ∀-clause argument misread (S-coh′), which does not cover ∀-clauses (`mark-schemes.md` §9.1). If ∀-clauses were admitted, it would fail at telescopes that are not pasting contexts, by an Eckmann–Hilton choice. It would also need a version at every level, with a law for its clause cells. Use §5.8 instead. The text below is kept as a record; originally proposed; `reviews/cyl-ind-check-2026-12-22.md` §11, PR 2202]. My earlier guess that conversion needs no such rule was wrong. In the r7 counterexample, a₀ (a composite) and a₁ (an identity) are related by clause (ii), and each carries its own (S-coh′) evidence at an entry marked by a proof-relevant Q. refl and ind give conj(c; cohS(a₀)) as evidence for a₁, but nothing compares that with cohS(a₁), so the r7 case would come back.
 
 *Rule.* Let c : a₀ ⇝ a₁ be a coherence between cells that both pass the generic check for Q. Then (≈-coh) gives cohS(a₀) ≈_c cohS(a₁).
 
@@ -163,7 +163,14 @@ ind at o's name gives o's action along every `inv` cylinder without reading b. F
 
 ### 5.8 Plan: (S-coh′) only at 1_u, with transport elsewhere (`cylinder-induction.md` §5, Theorem 9, PR 2218)
 
-*Held: nothing moves into the spec until "Review the conservativity reduction proof" has checked both versions, (≈-coh) and this one.*
+**Decision (2026-12-22): adopted as the target, replacing (≈-coh)** (`reviews/approx-coh-check-2026-12-22.md`, PR 2233). refl is the only introduction rule for ≈_c. The checker's findings:
+- **Theorem 9 holds at argument level, given (CYL-ind).** One fix to its item 3: the lid uses κ's (DES) inverse. So the lid is joined to the coherence by an `inv` cell through (DES) heads, not by a coherence. Conversion needs only `inv` cells, so nothing breaks.
+- **Item 2 (Inv stays primitive)** is agreed. Ps is out of scope anyway.
+- **Item 3 (scope)** is only nominal. Every conj step is tower-free, so the evidence is sound in C, in the coinductive model and in the gluing. Only models that are not complete are lost.
+- **Counterexamples.** Round 1 is blocked: a₀ and a₁ both carry transports of coh₁(d), and Theorem 9.2 compares them. Rounds 2–4 are unaffected, and (D) still holds.
+- **Nothing on the conservativity side needs (S-coh′) in its present form.**
+
+*Still held for the spec:* the move waits for the owed items of §5.7, above all the gluing case for ind. When it is made, the edits are: spec §3.9 (S-proj) and (S-coh′) text (as (S-coh₁) at 1_u), the canonicity wording, the Agda `cohS` and the Rocq `Tower.v`.
 
 **The change.** (S-coh′)'s generic check stays as it is, but it now concludes evidence only at the generic identity 1_u. For a coherence κ : p ⇒ q of the coherence case, its P-evidence is defined as conj along the cylinder from 1_p to κ (sides 1_p and κ, with the unitor as filler) of the evidence at 1_p. Then refl is the only introduction rule for ≈_c, and (≈-coh) becomes a theorem.
 
@@ -181,7 +188,7 @@ ind at o's name gives o's action along every `inv` cylinder without reading b. F
 7. **Canonicity, §5.3.** "At (S-coh′) evidence, inst is computed" becomes "at conj of evidence at 1_u". That is computed too, so nothing changes.
 8. **spec §3.9, line 327.** There, (S-coh′) does not apply at p = 1_X because a clause cell is former-level. That case is unchanged, since it is already about 1_X.
 
-**Recommendation once both checks are in:** if Theorem 9 holds, take the transport version, because it has fewer rules (refl only) and covers cyclic parameters. Item 2 (Inv stays primitive) and item 3 (narrower scope) are the conditions to state with it. If Theorem 9 fails, keep (≈-coh), and give it the per-level law of `cylinder-induction.md` §5.1.
+**Fallback:** if Theorem 9 fails its full check, there is no adopted alternative, since (≈-coh) is withdrawn. Its per-level form with the clause-cell law (`cylinder-induction.md` §5.1) would then be the thing to attempt, restricted to pasting telescopes.
 
 ### 5.7 Owed
 

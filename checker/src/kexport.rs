@@ -793,6 +793,17 @@ impl KExport {
                 if theta == "pt" {
                     return Err("β on cells over a one-object limit".into());
                 }
+                // S74(a′): at an arrow entry the native rule is K21's
+                // 4-cell; its Agda half (BetaCellLim at arrows) is owned by
+                // the integrated-kernel thread and not yet there
+                if let Brep::Lim(ctx, _) = ck.st.breps.get(b).clone() {
+                    let es = ck.st.ctxs.get(ctx).clone();
+                    if let Some(e) = es.get(g as usize) {
+                        if matches!(ck.st.tyd(e.ty), Ty::Arr(..)) {
+                            return Err("β on cells at an arrow entry (S74(a′), K21: Agda half pending)".into());
+                        }
+                    }
+                }
                 if Self::pseudo_ms(ck, b).is_some() {
                     return Err("β on cells over a pseudo limit (BrepPseudo gives maps only)".into());
                 }

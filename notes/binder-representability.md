@@ -1,6 +1,6 @@
 # One universal-construction schema: representability with a binder (ledger S52)
 
-*Thread "Unify INIT, colimits and ⟦Γ⟧ via representability", 2026-12-15. Anthony (2026-12-15): "What now is standing in the way of unifying/simplifying/defining away complexity in the current design?" `simplification-blockers.md` §2 item 1 listed S52: redo the comparison of `unified-engine.md` §5.5 now that S46 has closed, and settle whether one representability schema with a binder can replace INIT, colim and ⟦Γ⟧ as primitives, or whether the limit form is circular because the span translation is derived from INIT.*
+*Thread "Unify INIT, colimits and ⟦Γ⟧ via representability", 2026-12-15. Anthony (2026-12-15): "What now is standing in the way of unifying/simplifying/defining away complexity in the current design?" `archive/simplification-blockers.md` §2 item 1 listed S52: redo the comparison of `unified-engine.md` §5.5 now that S46 has closed, and settle whether one representability schema with a binder can replace INIT, colim and ⟦Γ⟧ as primitives, or whether the limit form is circular because the span translation is derived from INIT.*
 
 *Markers as in the other notes. **[proved here]** a proof written out here. **[sketch]** steps given, not all checked. **[agda]** machine-checked in `src/`. **[recall]** background, not re-checked.*
 
@@ -17,7 +17,7 @@
 5. **Circularity: none (§3).** The span translation is used only in the direction INIT ⇒ limit form. In the direction BREP ⇒ INIT it is not used. Over a BREP kernel the translation is still admissible, and its clauses for BREP's own heads use only BREP (several sorts), the derived J1/J2 and the cone rule. They never use the translation (Proposition B.4, [sketch]).
 6. **What stays outside (§4).** DESC is not representability and stays independent (F12). There is no copositive dual (final models are unsound in general). Colimits are BREP instances exactly where they are INIT instances today, so S37(e′) still governs colim in uniform L.
 
-So the obstruction that `simplification-blockers.md` §2 item 1 suspected does not exist. The two presentations of the kernel compare as in §5. By the evidence there, BREP is the one schema the kernel states (§6).
+So the obstruction that `archive/simplification-blockers.md` §2 item 1 suspected does not exist. The two presentations of the kernel compare as in §5. By the evidence there, BREP is the one schema the kernel states (§6).
 
 ## 1. The schema
 
@@ -172,4 +172,4 @@ Kernel B. It has one schema instead of two. It derives INIT with an unconditiona
 
 ## 8. Sources
 
-`unified-engine.md` §5.5 (U4.4, the earlier comparison); spec §9.3 (INIT, limit form, impredicative reading); `parametricity.md` §6 (Form R, §6.4); `conjectures/answered/diagram-parametricity-r2-2026-12-14.md` (P_K for direct K), `-r6-2026-12-15.md` ((HR)); `simplification-blockers.md` §2 item 1.
+`unified-engine.md` §5.5 (U4.4, the earlier comparison); spec §9.3 (INIT, limit form, impredicative reading); `parametricity.md` §6 (Form R, §6.4); `conjectures/answered/diagram-parametricity-r2-2026-12-14.md` (P_K for direct K), `-r6-2026-12-15.md` ((HR)); `archive/simplification-blockers.md` §2 item 1.

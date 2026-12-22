@@ -977,7 +977,7 @@ B ⊗ C with C arbitrary needs [C, –]_lax for arbitrary C as an object. Two ro
 
 The colimit route of `internal-hom.md` §6 (B12) remains a third option. **Status:** partly done. The remainder is blocked on F5, or on D11's general criterion. The adjacent derived structure is done (E.4).
 
-**Checked 2026-11-20.** Neither non-PL-ω route is proved for arbitrary objects. F5 supplies object-indexed colimits, not the limit the end formula needs, and the density step it would rest on (F5b) still lacks a realisation rule, with the universal shape family (F5c) only drafted. The colimit route has no proof that the colimit over cells of B and C has the Gray tensor's universal property. So the step that currently needs PL-ω is forming [C, –]_lax for arbitrary C as an object, with evaluation and currying as coherences; the researcher prompt `conjectures/outbox/gray-biclosed-coherence-r3.md` stays in the outbox for it.
+**Checked 2026-11-20.** Neither non-PL-ω route is proved for arbitrary objects. F5 supplies object-indexed colimits, not the limit the end formula needs, and the density step it would rest on (F5b) still lacks a realisation rule, with the universal shape family (F5c) only drafted. The colimit route has no proof that the colimit over cells of B and C has the Gray tensor's universal property. So the step that currently needs PL-ω is forming [C, –]_lax for arbitrary C as an object, with evaluation and currying as coherences; the researcher prompt `conjectures/answered/gray-biclosed-coherence-r3-2026-11-20.md` stays in the outbox for it.
 
 **Update 2026-11-20 (later).** The prompt is answered (`conjectures/answered/gray-biclosed-coherence-r3-2026-11-20.md`, verified). Response 2 gives the PL-ω route in reading (II). The type formers are ⊗, \ and /. The distinguished coherences are pairing, the left and right evaluations, and, at decidable generic sequents, currying c with its comparison ε. The free data model is initial over the lax-grid model. So [C, –]_lax = C\– (and –/C for the oplax side) exists for arbitrary C, and B ⊗ C for two arbitrary factors follows. **Status: done (2026-11-20).** The templates are written into the kernel in **F.7.4**, and E.2/E.4 and (lhom) are derived from them (F.7.4 item 5). What remains is the in-house Lemma GB-ext (D7c, independent check requested) and the Agda module (D7d).
 
@@ -1092,7 +1092,7 @@ The researcher findings on the closed part are listed after the next two bullets
 - the correct component invariant (W is a candidate);
 - the ω-version. Mapping-space biclosedness is too weak there (GHL Rem. 2.20).
 
-Round-2 prompt answered: `conjectures/answered/gray-closed-scheduling-r2-2026-11-18.md` (verified); round 3 was answered too (`conjectures/answered/gray-closed-scheduling-r3-2026-11-18.md`); round 4 was answered too (`conjectures/answered/gray-closed-scheduling-r4-2026-11-18.md`); round 5 is `conjectures/outbox/gray-closed-scheduling-r5.md` (unsent).
+Round-2 prompt answered: `conjectures/answered/gray-closed-scheduling-r2-2026-11-18.md` (verified); round 3 was answered too (`conjectures/answered/gray-closed-scheduling-r3-2026-11-18.md`); round 4 was answered too (`conjectures/answered/gray-closed-scheduling-r4-2026-11-18.md`); round 5 is `conjectures/answered/gray-closed-scheduling-r5-2026-11-18.md` (unsent).
 
 **Round-2 results (verified).**
 1. **A weight model.** The integer-weight model 𝓜 is a Gray-monoidal biclosed 2-category.
@@ -1110,7 +1110,7 @@ Round-2 prompt answered: `conjectures/answered/gray-closed-scheduling-r2-2026-11
 - the 1-cells within a component;
 - thinness of the hom-categories.
 
-Round 3 (answered): `conjectures/answered/gray-closed-scheduling-r3-2026-11-18.md`; round 4 (answered): `conjectures/answered/gray-closed-scheduling-r4-2026-11-18.md`; round 5 (unsent): `conjectures/outbox/gray-closed-scheduling-r5.md`.
+Round 3 (answered): `conjectures/answered/gray-closed-scheduling-r3-2026-11-18.md`; round 4 (answered): `conjectures/answered/gray-closed-scheduling-r4-2026-11-18.md`; round 5 (unsent): `conjectures/answered/gray-closed-scheduling-r5-2026-11-18.md`.
 
 ## F.6 Internal notes toward round 3 (D11, closed part)
 
@@ -1473,7 +1473,7 @@ Everything in this list is now **derived**. None of it is a primitive any more.
 | D10 completeness of UL_I (B.3 generation statement) | CLOSED thread (D10a), in progress |
 | ~~A4 generalization lemma written out in full~~ | done (Lemma A5, D9a closed) |
 | ~~D7 remainder: both factors arbitrary~~ | done (F.7.4). D7c (independent check of Lemma GB-ext) and D7d (Agda, `src/CaTTExp/Gray/Biclosed/`): GBIC thread |
-| D11: event order across residuals; ω-version; soundness/completeness | out to researcher (`conjectures/outbox/gray-pasting-types.md`); internal attempt: CLOSED thread |
-| D12: higher coherence for free cartesian closed (∞,1)/(∞,ω)-categories | `conjectures/outbox/cartesian-closed-higher-coherence.md`, ready to send; internal attempt: CLOSED thread |
+| D11: event order across residuals; ω-version; soundness/completeness | out to researcher (`conjectures/answered/gray-pasting-types-2026-11-18.md`); internal attempt: CLOSED thread |
+| D12: higher coherence for free cartesian closed (∞,1)/(∞,ω)-categories | `conjectures/cartesian-closed-higher-coherence.md`, ready to send; internal attempt: CLOSED thread |
 | ~~D8 for uniform L~~ | done (§D.4–D.5, `GrayDualityUniform.agda`, `Gray/Biclosed/Mirror.agda`) |
 | Implement L_ε in the support checker | L-core thread (E1) |

@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- The unary family (SigP.varOp) in the Gray reading, in every degree,
--- at every positive cut (S50 (b); notes/uniform-checker.md §1.10).
+-- at every positive cut (S50 (b); notes/archive/uniform-checker.md §1.10).
 --
 -- Results, for every cut k = suc c ≥ 1 and every n:
 --

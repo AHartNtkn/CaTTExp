@@ -1,5 +1,7 @@
 # What still blocks simplifying the design (2026-12-15)
 
+> **Archived 2026-12-22.** Snapshot of 2026-12-15. The blockers were settled or have ledger rows; §3 is corrected by `no-go-reexamined.md`.
+
 *Thread "Map what blocks simplifying the design". Anthony (2026-12-15): "What now is standing in the way of unifying/simplifying/defining away complexity in the current design?" This note is a map, not new mathematics. It is compiled from the ledger (`open-issues.md`, sections E and S), `vestigial-review.md`, `grpd-locality.md` §6, `unified-engine.md`, `design-decisions.md` §6–12, and the threads that reported on 2026-12-15. Owners are as in the ledger.*
 
 ## 0. Short answer

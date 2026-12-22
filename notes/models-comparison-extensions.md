@@ -61,7 +61,7 @@ Let e_𝔠 : 𝓛_R A_𝔠 → N F(𝔠) be the adjunct of π_𝔠 (N F(𝔠) ca
 S₀(e_𝔠) ∘ η_{A_𝔠} = π_𝔠.                                                (∗)
 ```
 
-Call 𝔠 **Q-homotopical** when Q U(e_𝔠) is an equivalence. Since 𝓛_R turns generator attachments into homotopy pushouts (Known (VI), filtration), 𝓛_R A_𝔠 presents the free (∞,ω)-category on 𝔠 and e_𝔠 is the canonical comparison c_𝔠 : Free(𝔠) → F(𝔠) of `conjectures/outbox/homotopy-polygraphs.md`. So every homotopy polygraph in the sense of that file is Q-homotopical.
+Call 𝔠 **Q-homotopical** when Q U(e_𝔠) is an equivalence. Since 𝓛_R turns generator attachments into homotopy pushouts (Known (VI), filtration), 𝓛_R A_𝔠 presents the free (∞,ω)-category on 𝔠 and e_𝔠 is the canonical comparison c_𝔠 : Free(𝔠) → F(𝔠) of `homotopy-polygraphs.md`. So every homotopy polygraph in the sense of that file is Q-homotopical.
 
 **Lemma A.4.** S₀(e_𝔠) ∈ W ⟺ 𝔠 is Q-homotopical.
 
@@ -79,7 +79,7 @@ So, for each finite computad, (11)_𝔠 is equivalent to an RC-type statement ex
 
 ### A.5 The classes now covered, beyond torsion-free
 
-By Theorem B, (11)_𝔠 ⟺ RC_id(𝔠) for every finite computad in the known homotopical classes (all listed with sources in `conjectures/outbox/homotopy-polygraphs.md` §3):
+By Theorem B, (11)_𝔠 ⟺ RC_id(𝔠) for every finite computad in the known homotopical classes (all listed with sources in `homotopy-polygraphs.md` §3):
 
 - strongly loop-free Steiner complexes (Campion), the torsion-free case of the response;
 - **positive 2-polygraphs, loops and cycles allowed** (Chanavat, arXiv 2603.22242, Cor. 3.39), e.g. (x; f : x → x; α : f ⇒ f ∗₀ f);

@@ -432,7 +432,7 @@ See `conjectures/answered/finite-fibration-test-higher-base-2026-11-18.md` (PR #
   - **Positivity is not necessary.** Q = (∗; t; η : 1 ⇒ t) is non-positive with Free(Q) ≃ F₂ = BΔ_+^inj, and its suspension is a non-positive homotopical 3-computad. The hypothesis is "homotopical" (§9.3).
   - **Open.** General FT_n: gluing totals gives attaching maps only into the localised category, and lifting them to Free(Ψ) is the missing step. Also open: a decidable homotopicality criterion for 2- and 3-computads.
 - Round 3 (verified, `conjectures/answered/finite-fibration-test-higher-base-r3-2026-11-18.md`): attaching maps lift along δ_r : I → [r], so FT holds over every homotopical base of dimension ≤ 2 with fibres of any finite dimension; an operadic criterion and an obstruction for homotopical 2-computads; a 3-dimensional attachment rule.
-- Round 4: `conjectures/outbox/finite-fibration-test-higher-base-r4.md` (unsent).
+- Round 4: `conjectures/answered/finite-fibration-test-higher-base-r4-2026-11-18.md` (unsent).
 
 ### 9.5 Bases of dimension ≥ 4: which auxiliary generators the checker accepts (FTX, 2026-11-19)
 
@@ -501,7 +501,7 @@ This supersedes the "existence" paragraph above, i.e. the compactness sketch, th
   - **Checker consequence:** for an unaugmented presentation, the certificate is just the attaching expressions. The checker verifies that each has the Gray boundary. No equivalence certificate and no fibrewise comparison step are needed.
   - The Φ_k checks (a)–(d) above remain the rule only for presentations with auxiliary generators (option 2 and Ω).
   - What remains open is pure existence: is it decidable whether positive attachments exist (the pentagon shows they need not), and is there a criterion on the base alone?
-- **Still open: recognising the unaugmented presentation.** Is the plain relative-Gray presentation, with Leibniz attaching expressions and no auxiliary generators, correct for a given (Γ, T)? Once attaching terms are supplied, this is only positively semi-decidable (§10 of the answer). A terminating criterion, or an undecidability proof, was the round-3 prompt `conjectures/answered/fibration-presentations-characterization-r3-2026-11-19.md`; the existence question is now `conjectures/outbox/fibration-presentations-characterization-r4.md`. The pentagon shows the plain presentation can fail. The Agda file shows it fails *as prescribed*.
+- **Still open: recognising the unaugmented presentation.** Is the plain relative-Gray presentation, with Leibniz attaching expressions and no auxiliary generators, correct for a given (Γ, T)? Once attaching terms are supplied, this is only positively semi-decidable (§10 of the answer). A terminating criterion, or an undecidability proof, was the round-3 prompt `conjectures/answered/fibration-presentations-characterization-r3-2026-11-19.md`; the existence question is now `conjectures/answered/fibration-presentations-characterization-r4-2026-11-20.md`. The pentagon shows the plain presentation can fail. The Agda file shows it fails *as prescribed*.
 
 ---
 
@@ -515,4 +515,4 @@ This supersedes the "existence" paragraph above, i.e. the compactness sketch, th
 | 4 | (∞,ω) version of Theorem A for general Γ, matched to the specified shapes. The arrow case is done (researcher, verified). | ledger B17, LMETA |
 | 5 | Composition of transfors over higher generators (B4.2). | C1 / B5 |
 | 6 | Dualities under L: the parity table of §8.3, extended to higher Gray cells. | D8 |
-| 7 | Finite fibration test over higher bases (FT_n). FT₃ is solved for positive bases, and 2-category-valued weights over the walking 2-cell are solved (§9.4). The rule's hypothesis is "homotopical base" (Free ≃ F_n), not positivity; some non-positive bases admit no finite presentation (§9.3). Open: general FT_n lifting step, and a homotopicality criterion. | ledger B14, LMETA; prompt `conjectures/outbox/finite-fibration-test-higher-base-r4.md` ready to send (rounds 1–3 answered; round 3 settles FT over homotopical bases of dimension ≤ 2) |
+| 7 | Finite fibration test over higher bases (FT_n). FT₃ is solved for positive bases, and 2-category-valued weights over the walking 2-cell are solved (§9.4). The rule's hypothesis is "homotopical base" (Free ≃ F_n), not positivity; some non-positive bases admit no finite presentation (§9.3). Open: general FT_n lifting step, and a homotopicality criterion. | ledger B14, LMETA; prompt `conjectures/answered/finite-fibration-test-higher-base-r4-2026-11-18.md` ready to send (rounds 1–3 answered; round 3 settles FT over homotopical bases of dimension ≤ 2) |

@@ -3,7 +3,7 @@
 -- degree four (presP4ω) with the degree-4 operations r, t, ι
 -- trivialized: a dimension-3 analogue of "universally internal-trivial
 -- V-algebras are Gray-enriched" (free-model-invertibility-r4-2026-12-14.md,
--- Part A §1; open-issues E15; plan notes/gray-enrichment-agda.md, D3).
+-- Part A §1; open-issues E15; plan notes/archive/gray-enrichment-agda.md, D3).
 -- It trivializes more than Part A's internal families: r and t sit at
 -- cut 0 (they are the 4-cells a 3-dimensional structure must lack).
 --

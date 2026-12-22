@@ -909,7 +909,7 @@ So dcoh has the same shape as L's rule (`pseudo-vs-gray.md` §3), with the lesso
 
 ### 7.4 One mechanism: the computed context A^lax (S43) [proved here, sketch]
 
-*Added 2026-12-14 by UFREE, answering the design-preference audit (`design-preference-audit.md` §2.6): lax functors came in by two mechanisms, maps out of P^lax for finite loop-free shapes and a context entry F : A ⇝ B with dcoh_S.*
+*Added 2026-12-14 by UFREE, answering the design-preference audit (`archive/design-preference-audit.md` §2.6): lax functors came in by two mechanisms, maps out of P^lax for finite loop-free shapes and a context entry F : A ⇝ B with dcoh_S.*
 
 The two mechanisms have the **same scope**. §7.3's A is a finite category whose nerve has finitely many non-degenerate simplices, and §7.2's P is a finite loop-free shape; in both cases the lax-functor classifier is c_∞N(A), Street's ω-categorical nerve realisation, and Λ(A) is a finite strongly loop-free unital Steiner complex (verified researcher answer, F6a). So there is one construction:
 

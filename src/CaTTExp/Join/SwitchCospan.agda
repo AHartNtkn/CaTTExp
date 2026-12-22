@@ -37,7 +37,7 @@
 -- paper. When the vertices are 4-cells, the
 -- laws enter through the quotient on cells; that the switch map is
 -- then a Switch (5-letters keep their kind) is not mechanized, since
--- there is no raw 5-dimensional syntax yet (joining-completion.md §8).
+-- there is no raw 5-dimensional syntax yet (notes/archive/joining-completion.md §8).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Join.Quiver

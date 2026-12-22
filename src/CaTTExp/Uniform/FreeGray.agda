@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- The Gray model of P (ledger S3a, notes/uniform-checker.md §1.8 Route
+-- The Gray model of P (ledger S3a, notes/archive/uniform-checker.md §1.8 Route
 -- step 1).
 --
 -- A term is read as its Gray table (GrayTab): 0-boundary, the supports

@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- The `ord` coherence rule: marking every object of a head `ord`
 -- computes its side condition in the Gray quotient, which recovers
--- two-tier L from uniform L (notes/ord-recovers-two-tier.md; ledger S16(b)).
+-- two-tier L from uniform L (notes/archive/ord-recovers-two-tier.md; ledger S16(b)).
 --
 -- No checker for the uniform side condition exists yet (ledger S3), so,
 -- as in CaTTExp.Uniform.Marks, the two side-condition procedures are

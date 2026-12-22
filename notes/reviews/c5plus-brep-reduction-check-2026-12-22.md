@@ -46,7 +46,7 @@ Step 2 and its coherence are items 2 and 3 of §34.9's own list. So **item 4 wai
 
 ## 4. Changes to the outbox prompt
 
-`conjectures/outbox/homotopy-canonicity-marked-gluing.md`:
+`conjectures/answered/homotopy-canonicity-marked-gluing-prompt-2026-12-22.md`:
 - Former 3 now says that ⟦Θ⟧ ⊗ ⟦Θ′⟧ ≃ ⟦Θ ⊗ Θ′⟧ is coherent, i.e. that ⟦–⟧ is monoidal on shapes.
 - (UP-inv) now says that for descent it is assumed only over pseudo colimits, as in the rules.
 - Known has the span translation, marked as a sketch.
@@ -63,4 +63,4 @@ The prompt was sent on 2026-12-22, by the coordinator's account most likely in t
 - **Former 8:** W had to be independent of the bound algebra. Otherwise c = 1_X would give a map X → μΔ from every algebra. With that, no collapse found: ∀Δ.Φ is Φ at the initial algebra, and naturality of c in 𝒱 is Theorem R.
 - **Formers 1, 2, 3, 6, 7 and the evidence rules:** no collapse found.
 
-The correction is `conjectures/outbox/homotopy-canonicity-marked-gluing-correction.md`. The prompt on main has the same changes.
+The correction is `conjectures/answered/homotopy-canonicity-marked-gluing-correction-2026-12-22.md`. The prompt on main has the same changes.

@@ -1,6 +1,6 @@
 # Review: verification of the lax-straightening researcher answer (PR 1173)
 
-Independent review, 2026-12-22. Scope: the "Verification" section of `notes/conjectures/answered/lax-straightening-all-functors-2026-12-22.md` and its check script, the spec §9.2 claim for (A), and the rewritten `notes/conjectures/outbox/lax-straightening-all-functors.md`, with the five points the author thread asked about. The script runs (`python3 -I`) and reproduces 5/4, 14/10 and 2/1.
+Independent review, 2026-12-22. Scope: the "Verification" section of `notes/conjectures/answered/lax-straightening-all-functors-2026-12-22.md` and its check script, the spec §9.2 claim for (A), and the rewritten `notes/conjectures/answered/lax-straightening-all-functors-2026-12-22.md`, with the five points the author thread asked about. The script runs (`python3 -I`) and reproduces 5/4, 14/10 and 2/1.
 
 **Verdict.** (1)–(4) hold. Two corrections are needed: R1, the D² bullet's refutation is argued from the wrong example (the conclusion stands), and R2, the outbox prompt overclaims in one sentence and leaves the orientation implicit. Neither changes a conclusion.
 

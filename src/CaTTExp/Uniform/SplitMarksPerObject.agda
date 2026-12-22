@@ -13,7 +13,7 @@
 --              its hom), for a crossing of a composite operand;
 --   mk o       the split marks carried by object o.
 --
--- Since 2026-12-14 (notes/split-marks-review.md, ledger S48) objects
+-- Since 2026-12-14 (notes/archive/split-marks-review.md, ledger S48) objects
 -- carry no split marks. The one use left is the mixed-`ord` decision
 -- device of spec §2.3: there `mk o` is "both splits" when o is `ord` and
 -- "none" otherwise, and these theorems say that the split laws this device

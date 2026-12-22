@@ -1,0 +1,149 @@
+# Notes: what is live, and where to find it
+
+The notes in this folder are **live**: the spec, a proof we rely on, the checker, the Rocq port or an open ledger row still needs them. Everything else is in [`archive/`](archive/README.md), with one line saying what replaced it or why we don't use it. The current rules themselves are in [`../spec/`](../spec/README.md).
+
+## Start here
+
+- [open-issues.md](open-issues.md): the ledger of open items, each with its owner. Closed rows move to [closed-issues.md](closed-issues.md).
+- [conventions.md](conventions.md): composition order, Gray tensor, lax and oplax. This file wins over any other note.
+- [stated-preferences.md](stated-preferences.md): Anthony's preferences P1–P14, which design choices are tested against.
+- [design-decisions.md](design-decisions.md): the main design choices and the evidence for each.
+- [walkthrough-progress.md](walkthrough-progress.md): how far the spec walkthrough has got, with the questions raised.
+
+## The kernel and its core rules
+
+- [kernel-uniform-vs-two-tier.md](kernel-uniform-vs-two-tier.md): why the kernel is two-tier L and not uniform L.
+- [two-tier-redecisions.md](two-tier-redecisions.md): the decisions that changed when two-tier L became the kernel.
+- [pseudo-vs-gray.md](pseudo-vs-gray.md): the Gray-style coherence rule, its soundness theorems, and what it gains over a pseudo ambient.
+- [lax-sc-completeness.md](lax-sc-completeness.md): the lax side condition accepts everything the weak model has.
+- [chosen-cells.md](chosen-cells.md): every cell a rule chooses, and what relates it to other cells with the same boundary. Adding a rule adds a row.
+- [comparison-triangles.md](comparison-triangles.md): why two chosen comparisons need a triangle, and the repair.
+- [primitive-audit.md](primitive-audit.md): which primitives a standard definition could replace; new formers are checked against its §4.
+- [vestigial-review.md](vestigial-review.md): which design elements follow from the aims.
+- [no-go-reexamined.md](no-go-reexamined.md): what the "cannot be removed" results really show, and × as ⊗ plus marks.
+- [catt-aesthetic-audit.md](catt-aesthetic-audit.md): the kernel against CaTT's style, and closed binders (S79).
+- [icatt-and-rice-rules.md](icatt-and-rice-rules.md): the rules of ICaTT and of Rice's strict theories, transcribed.
+- [icatt-rec-admissibility.md](icatt-rec-admissibility.md): ICaTT's recursor is admissible without β/η.
+
+## Marks and invertibility
+
+- [invertibility-markings.md](invertibility-markings.md): the mark rules, their soundness, and pseudo as L plus marks.
+- [marks-soundness.md](marks-soundness.md): soundness of the mark judgment in the weak model.
+- [mark-schemes.md](mark-schemes.md): marks as coinductive schemes, and what is special about invertibility.
+- [marking-alternatives.md](marking-alternatives.md): the other marking systems considered, and why invertibility has no finite certificates.
+- [object-marks.md](object-marks.md): marks on objects (`grpd_k`, `trunc n`) and their closure rules.
+- [uniform-marks.md](uniform-marks.md): which derived constructions need marks (§6), and marks on Gray cells (§9).
+- [full-subobjects.md](full-subobjects.md): FULL-inv is not a marked limit; what (REC-core) needs.
+- [full-any-mark.md](full-any-mark.md): FULL generalised to any mark.
+- [groupoid-core.md](groupoid-core.md): the groupoid core by comprehension on cells (SUB).
+- [grpd-datum.md](grpd-datum.md): `grpd_k` and `linv_p` as data over SUB's cores.
+- [grpd-locality.md](grpd-locality.md): `grpd_k` as locality, and what that cannot remove.
+- [trunc-definable.md](trunc-definable.md): `trunc n` defined by a filler datum.
+
+## Coherence, naturality and contexts
+
+- [relative-coherence.md](relative-coherence.md): relative coherence (RC), and what it gives for Gray contexts and naturality.
+- [rc-generator.md](rc-generator.md): the program that produces RC terms.
+- [dag-certificates.md](dag-certificates.md): certificates with sharing for very large terms.
+- [gray-cylinders.md](gray-cylinders.md): cylinders, vertical composition and the Gray cube in Agda.
+- [parametricity.md](parametricity.md): naturality of every term in its variables.
+- [specified-cones.md](specified-cones.md): specified cones, cocones and transfor shapes.
+- [homotopy-polygraphs.md](homotopy-polygraphs.md): which polygraphs present the same strict and weak category.
+- [hpol-obligations.md](hpol-obligations.md): what must be proved before the ⊢hpol fast path accepts anything.
+
+## Limits, free objects and representability
+
+- [limits-representables.md](limits-representables.md): the limit, colimit and representable rules and their sources.
+- [limits-metatheory.md](limits-metatheory.md): limits over L, their metatheory, and the finite fibration test.
+- [limits-free-soundness.md](limits-free-soundness.md): soundness of limits and free objects.
+- [catt-lim-formalization.md](catt-lim-formalization.md): the defects in CaTT_lim's printed rules, and the repair, in Agda.
+- [free-objects.md](free-objects.md): free ω-categories as objects.
+- [free-objects-proofs.md](free-objects-proofs.md): the proofs behind the free-object rules.
+- [binder-representability.md](binder-representability.md): BREP, the one universal-construction rule.
+- [unified-engine.md](unified-engine.md): the shared principles behind marks and object formers; the open cocone case S37(e′).
+- [brep-type-preservation.md](brep-type-preservation.md): type preservation of the translation of INIT into BREP.
+- [brep-uni-y.md](brep-uni-y.md): the uniqueness cell uni_y built from BREP.
+- [brep-compound-faces.md](brep-compound-faces.md): BREP at generators with compound faces.
+- [opaque-definitions.md](opaque-definitions.md): opaque definitions without postulates.
+- [operation-heads.md](operation-heads.md): operation heads in the Agda kernel.
+
+## Closed structure (chapter 8)
+
+- [closed-structure.md](closed-structure.md): the Gray biclosed rules and their source (F.7.4), and dualities.
+- [internal-hom.md](internal-hom.md): lax and pseudo homs, and the Gray tensor of contexts.
+- [one-sort-closed-structure.md](one-sort-closed-structure.md): why chapter 8 has one sort.
+- [chapter8-brep.md](chapter8-brep.md): chapter 8 read as BREP over the multimap judgment.
+- [chapter8-brep-agda.md](chapter8-brep-agda.md): the Agda encoding of that reading.
+- [residuals-unary.md](residuals-unary.md): the residuals as single-input rules.
+- [slot-coherence.md](slot-coherence.md): (SLOT-coh), the coherence of planar substitution.
+
+## Ordinary mathematics (chapter 9)
+
+- [ordinary-math.md](ordinary-math.md): h-levels, dependent elimination, presentations, object-indexed colimits, lax functors.
+- [universe-free-principles.md](universe-free-principles.md): DESC and INIT, and what they derive without universes.
+- [descent-vs-init.md](descent-vs-init.md): what each of the two rules gives that the other doesn't.
+- [desc-by-construction.md](desc-by-construction.md): descent data by construction, which closes the hole at lax index cells.
+- [desc-marked-higher-cells.md](desc-marked-higher-cells.md): DESC over marked index cells of dimension ≥ 2.
+- [dj-over-l.md](dj-over-l.md): cocartesian fibrations and DJ over L.
+- [collapse-lemma.md](collapse-lemma.md): Lemma 9.0 without marks on identity summands.
+- [higher-inductive.md](higher-inductive.md): higher and directed inductive objects from INIT.
+- [coinductive.md](coinductive.md): which coinductive objects are derivable.
+- [marked-init.md](marked-init.md): INIT with lax model morphisms.
+- [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
+- [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
+- [universe-cost.md](universe-cost.md): what "no universes" costs.
+- [universe-classifiers.md](universe-classifiers.md): small classifiers, maps of fibrations and density without universes.
+- [universe-classifiers-higher.md](universe-classifiers-higher.md): higher classifiers and colimits of fibrations.
+
+## Soundness and models
+
+- [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
+- [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
+- [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).
+- [strict-omega-soundness.md](strict-omega-soundness.md): CaTT is sound in every strict ω-category.
+- [gray-model-formal-plan.md](gray-model-formal-plan.md): the strict Gray model in Agda.
+
+## The surface
+
+- [surface-decisions.md](surface-decisions.md): every surface question, settled, with its evidence.
+- [surface-conservativity.md](surface-conservativity.md): which strictifications are safe over the kernel.
+- [strict-surface-two-tier.md](strict-surface-two-tier.md): what the surface may identify over two-tier L.
+- [wide-au-surface.md](wide-au-surface.md): the per-cut proof route for wide associators and units.
+- [r222-full-kernel.md](r222-full-kernel.md): conservativity under heads and binders.
+- [raw-homotopy-variable-form.md](raw-homotopy-variable-form.md): the homotopy theory those proofs use, for variable-form L.
+- [raw-inner-interchange-gray.md](raw-inner-interchange-gray.md): raw-parallel inner interchange is conservative over L.
+- [surface-producers.md](surface-producers.md): the surface's producers in the native checker.
+- [directed-rewriting.md](directed-rewriting.md): directed rewriting and the goal display.
+
+## Formalization and checkers
+
+- [integrated-kernel.md](integrated-kernel.md): the one Agda kernel that holds all formers.
+- [kernel-checker.md](kernel-checker.md): the native checker, with findings from using it.
+- [trust-policy.md](trust-policy.md): trust comes from the kernel checker.
+- [agda-sketch-findings.md](agda-sketch-findings.md): core CaTT in Agda.
+- [agda-gray-findings.md](agda-gray-findings.md): the two-tier core in Agda.
+- [port-scope.md](port-scope.md): what the Rocq port contains, and its status.
+- [port-comparison.md](port-comparison.md): Agda, Rocq and Lean compared on one slice.
+
+## Subfolders
+
+- [`conjectures/`](conjectures/README.md): problem statements, researcher answers that we rely on, and the outbox of prompts ready to send.
+- `reviews/`: independent checks of live proofs, answers and prompts, named after what they check.
+- [`archive/`](archive/README.md): what we don't use, in the same folder layout.
+
+## When a note is archived
+
+A note stays here while at least one of these still needs its content:
+
+1. a rule, theorem or explanation in `spec/`;
+2. a proof we rely on, in a note, in Agda or in Rocq;
+3. the Agda or native checker, or the tools in `tools/`;
+4. an open row of `open-issues.md`.
+
+A counterexample or failed route that explains why a current rule has its form counts under 1. Age does not matter, and neither does a word like "superseded" in the text. When none of the four holds any more, the thread that notices it archives the note in the same PR:
+
+1. `git mv notes/<path> notes/archive/<path>`, keeping the file name. Nothing is deleted. If only part of a note is dead, move that part to `notes/archive/<name>` and leave its heading with a one-line pointer.
+2. Add a line to `archive/README.md` that says what replaced it or why it is not used, and take its line out of this file.
+3. Run `python3 tools/check_note_links.py --fix`, which rewrites the mentions of the moved file, then fix by hand whatever it still reports.
+
+If an archived note is needed again, move it back the same way. A new note gets a line in this file in the PR that adds it. `python3 tools/check_note_links.py` checks the links, the mentions of notes by name, and both indexes.

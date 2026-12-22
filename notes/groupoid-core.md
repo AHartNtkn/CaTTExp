@@ -407,7 +407,7 @@ Then:
 
 **Where this leaves SUB.** Whether any term has a provable lifting rule is open. In the ambient, Q_S = P_S. M_{≥r} is a candidate structure in which Q_S fails. So the evidence does not make SUB definable with its rule, and S_inv stays (§1.9).
 - If Q_S's rule were provable, the k-cores and p-low cores would be terms, and S_inv could shrink to the core. That would take nesting cost like DENS's (S78(a3)), plus the image's (DES) inverses.
-- The question goes out as one general prompt, `conjectures/outbox/invertibility-cores-definability-r2.md`. It leads with definability for all k and p, and asks about Q_S, M_{≥r}, strengthened descent and the minimal addition.
+- The question goes out as one general prompt, `conjectures/answered/invertibility-cores-definability-r2-prompt-2026-12-22.md`. It leads with definability for all k and p, and asks about Q_S, M_{≥r}, strengthened descent and the minimal addition.
 
 ### 1.13 Round 2 of the cores question, and the detection rule as a primitive [2026-12-22, S64(c⁗)(ix)]
 
@@ -428,7 +428,7 @@ The partial response is filed as `conjectures/answered/invertibility-cores-defin
 
 So S_inv stays. (DET_d) would be preferable only if it, or some term's lifting rule, were *derivable* from items 1–7. Then SUB would be redundant for the cut profiles and could be dropped, which counts as an improvement on its own (Anthony, 2026-12-22).
 
-**Round 3.** That derivability question is the one answer that would change the kernel. It is general: it covers all cuts and both families, and it is the same main question with the route now fixed by the new results. So it went out as `conjectures/outbox/invertibility-cores-definability-r3.md` (checked, PR 1465; answered and filed, §1.14). It leads with the general question: is there a term with a provable lifting rule, or a structure in which none has one? Its second question asks whether (DET_d), with (A1) and (A2), is provable. The check also corrected one claim: density and *suspended* density imply (DET_d), but (R_S) does not, since (R_S) fails in M_{≥1}.
+**Round 3.** That derivability question is the one answer that would change the kernel. It is general: it covers all cuts and both families, and it is the same main question with the route now fixed by the new results. So it went out as `conjectures/answered/invertibility-cores-definability-r3-prompt-2026-12-22.md` (checked, PR 1465; answered and filed, §1.14). It leads with the general question: is there a term with a provable lifting rule, or a structure in which none has one? Its second question asks whether (DET_d), with (A1) and (A2), is provable. The check also corrected one claim: density and *suspended* density imply (DET_d), but (R_S) does not, since (R_S) fails in M_{≥1}.
 - A negative answer leaves the kernel unchanged.
 - A positive answer makes SUB derivable for the profiles in use.
 

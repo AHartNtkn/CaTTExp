@@ -48,7 +48,7 @@ This covers changes of the cone target Φ(θ) along a cylinder on θ. Changes of
 
 ## 5. Successive changes of the body
 
-The [square of closed bodies](../conjectures/outbox/semistrict-surface-heads-r2-analysis.md) shows that an action for each single change does not give conservativity (checked in `semistrict-surface-heads-r2-2026-12-22.md`). §3.5 claims only an action for each single change, so it is not contradicted, and its proof uses no compatibility. It also does not remove the obstruction. For that, the two routes U and W around a square of body changes must be joined by an `inv` cell. For BREP this splits in two.
+The [square of closed bodies](../conjectures/answered/semistrict-surface-heads-r2-2026-12-22.md) shows that an action for each single change does not give conservativity (checked in `semistrict-surface-heads-r2-2026-12-22.md`). §3.5 claims only an action for each single change, so it is not contradicted, and its proof uses no compatibility. It also does not remove the obstruction. For that, the two routes U and W around a square of body changes must be joined by an `inv` cell. For BREP this splits in two.
 
 1. **Composites.** Let C : θ ⇒ θ′ and D : θ′ ⇒ θ″, with stacked composite C·D. Then c_D ∘ c_C ~ c_{C·D}, because both are Λ of transported cones, and T_D T_C ~ T_{C·D} by ELid on the cone glued to two stacked cylinders. That context is homwise strong Steiner by the proof of step 1 with [0,3] in place of [0,2]; it is also tested. [sketch]
 2. **Two routes.** U and W then are the actions of two parallel cylinders between the same bodies, joined by an `inv` modification M. What is needed is T_C ~ T_{C′} from M.

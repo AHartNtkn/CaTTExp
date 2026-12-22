@@ -1,6 +1,6 @@
 # Second full test of the amended cores prompt
 
-*Thread "Verify the repaired inner interchange proof", 2026-12-22, at the request of "Get the groupoid core by comprehension". Text tested: `answered/invertibility-cores-definability-r4-prompt-2026-12-22.md` with `outbox/invertibility-cores-definability-r4-correction.md` as of PR 1695. Done from the text before reading the two earlier tests; I then searched them only to see whether they had these points. They do not. By hand.*
+*Thread "Verify the repaired inner interchange proof", 2026-12-22, at the request of "Get the groupoid core by comprehension". Text tested: `answered/invertibility-cores-definability-r4-prompt-2026-12-22.md` with `conjectures/retired/invertibility-cores-definability-r4-correction.md` as of PR 1695. Done from the text before reading the two earlier tests; I then searched them only to see whether they had these points. They do not. By hand.*
 
 ## 0. Verdict
 

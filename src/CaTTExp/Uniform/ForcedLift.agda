@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- The forced-lift rule for the interpretation of a coherence head in
 -- V + S (spec/02-lax-core.md §2.2–2.3; ledger S11;
--- notes/designated-lift.md).
+-- notes/design-decisions.md §5).
 --
 -- Over a free-object layer (CaTTExp.Uniform.Rule.Layer), a witness of
 -- SC(x, z) is a path of letters x → z with full support.  A cell one

@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- The repaired uniform marks (ledger E14(a); notes/uniform-marks.md §8.2,
--- notes/ord-recovers-two-tier.md §1, §6; spec §3.6).
+-- notes/archive/ord-recovers-two-tier.md §1, §6; spec §3.6).
 --
 -- CaTTExp.Uniform.Marks encodes the first version, (OP-inv_S), whose
 -- premise reads the Gray generator g[γ]. The E13 answer shows that rule
@@ -36,7 +36,7 @@
 --     argument marks only for the positive restatement invU⁺
 --     (MarksRepairedClauses.invU⁺-mono): invU itself branches on allOrd
 --   * sound′ reduces soundness to the paper theorems given as fields of
---     Sem′ (uniform-marks.md 4.3, 4.4, 8.1; ord-recovers-two-tier.md
+--     Sem′ (uniform-marks.md 4.3, 4.4, 8.1; notes/archive/ord-recovers-two-tier.md
 --     2.2/2.3; and `compose` = decomposition of the coherence image into
 --     the letters of its lift plus Lemma 4.1). Inv, LetInv and InnInv
 --     are abstract, so sound′ is a case dispatch over those fields.

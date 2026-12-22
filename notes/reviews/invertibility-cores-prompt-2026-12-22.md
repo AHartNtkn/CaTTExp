@@ -1,6 +1,6 @@
 # Check of the prompt on definable invertibility cores
 
-*2026-12-22, thread "Verify coherence for homwise Steiner diagrams". Object: `conjectures/outbox/invertibility-cores-definability.md`. Everything here is argument level; nothing is formalized.*
+*2026-12-22, thread "Verify coherence for homwise Steiner diagrams". Object: `conjectures/answered/invertibility-cores-definability-prompt-2026-12-22.md`. Everything here is argument level; nothing is formalized.*
 
 **Outcome.** The prompt needed repairs, now made. Its main question stays open, but two natural approaches are settled negatively (§§2–3). They are stated in the prompt as known.
 

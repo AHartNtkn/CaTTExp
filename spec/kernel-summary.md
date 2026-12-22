@@ -114,7 +114,7 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 - (LIFT-inv) covers five kinds of lift: BREP's Λ on cells (where it is called (LAM-inv)), FULL's ᾱ (where it is called (FULL-inv)), the fillers of (DESC_{k+1}), and the lifts of (G-abs) and (tr-lift) at k ≥ 1. If θ is a tuple of components, θ `inv` means that every component is `inv`.
 - Every comparison cell of a former is `inv`.
 
-(OBJ-k) in any gap and (GRPD-intro) with a (GLB)-restricted premise are derived (GT′, §3.3 and §3.9).
+(OBJ-k) at a shape input in any gap (§8), and (GRPD-intro) with its premise restricted as in (GLB), are derived.
 
 **Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for an object mark, where the evidence is the mark's datum, and for a declared scheme. It is checked structurally.
 ```
@@ -166,7 +166,7 @@ It is (EQ-pt) at the pullback J → W of the degenerate cells [⟦Dᵏ⁻¹⟧, 
 - *Comparison of evidence.* For evidence e at a and e′ at b for one scheme Q, and c : a → b `inv`, e ≈_c e′ is a judgment that they correspond along c. A telescope may declare it. Its only introduction rule is refl_e : e ≈_1 e. Two comparisons are compared in the same way, one level up.
   - If Q is a property by (PROP), or is `inv`, `ps` or `grpd_k`, the comparison is not free data. It is supplied as the certificate's instance at the pair (conj(c; e), e′), with conj as in (S-conj) below.
   - At every other scheme, `cocart` and `cart` included unless certified, and at `trunc n`, `linv_p` and the gap marks, the comparison is free data. These are the *compared* marks.
-- For Γ ⊢ a : B, E_a is the telescope (b : B, c : (a → b)^{inv}, q : e ≈_c e′), where q is present only if a and b carry evidence e and e′ for a scheme, and is free data only at a compared mark.
+- For Γ ⊢ a : B, E_a is the telescope (b : B, c : a ⇝ b, q : e ≈_c e′). Here c is an `inv` cylinder over the identity of the boundary of B, that is, a cell a → b up to unitors. q is present only if a and b carry evidence e and e′ for a scheme, or are themselves comparisons, and it is free data only at a compared mark.
 ```
 (CYL-ind)   Γ, E_a ⊢ A,   Γ ⊢ d : A[a, 1, refl],   Γ ⊢ (b, c, q) : E_a
             ⟹  ind(A; d; b, c, q) : A[b, c, q],   comp(A; d) : ind(A; d; a, 1, refl) → d,  inv
@@ -176,7 +176,7 @@ It is (EQ-pt) at the pullback J → W of the degenerate cells [⟦Dᵏ⁻¹⟧, 
             Γ, E_δ ⊢ A,   Γ ⊢ d : A[δ, 1, refl⃗],   Γ ⊢ (δ′, c, q⃗) : E_δ
             ⟹  ind(A; d; δ′, c, q⃗) : A[δ′, c, q⃗],   comp(A; d) : ind(A; d; δ, 1, refl⃗) → d,  inv
 ```
-  When no entry of Π carries a user-declared scheme or a compared mark, this form is derived from the rule at one entry, by induction on the entries. When some entry does, it is part of the rule.
+  This form is derived from the rule at one entry, by induction on the entries, unless some entry of Π carries a gap mark; then it is part of the rule. An object mark in Π is read as the entries of its datum.
 - *What A may be:* a cell type, a mark judgment, a comparison, or a cylinder of these. No part of A that depends on δ′, c or q⃗ may be a gap mark, or an object mark without its datum (`grpd_k`, `linv_p` or `trunc n` given only by its judgment). An object mark moves along c through its datum, and a gap mark moves only by its own `conj`. An opaque definition (§5) records whether its body meets this condition.
 - comp is a comparison over 1 when A is a judgment of evidence, and it is absent when A is a mark that is not compared. ind carries every mark that d has. Nothing reduces.
 - ind binds E_δ in A. Like every binding former, it may occur in the substitution of a coherence, but not in its context or type (§2).

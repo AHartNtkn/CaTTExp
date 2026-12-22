@@ -315,14 +315,14 @@ Trunc_n(C : ⋆)  :=  ∀ u, v parallel cells into C of level ≥ n + 1.  ∃ f 
 **What stays specific to Inv.**
 - *Closure.* Inv's closure rules are (COH-inv), (OP-inv), (INV-fac), (INV-obj), (DES-inv) and (PS-fac). Closure is a theorem about particular schemes, not about all of them: idempotent structure is not closed under composition.
 - *Closure for user schemes.* No decidable closure criterion exists (verified researcher answer, `notes/mark-schemes.md` §8). A user scheme gets a closure rule only through a closure certificate (a finite postfixed family of paste templates with recipes, §9.2 there).
-- *Conjugation for every scheme (S-conj), added 2026-12-22 (`notes/reviews/kernel-soundness-39-1-39-4-check-2026-12-22.md` §3; ledger E11).* Every scheme P has one evidence form beyond those above:
+- *Conjugation for every scheme (S-conj) (`notes/reviews/kernel-soundness-39-1-39-4-check-2026-12-22.md` §3; ledger E11).* Every scheme P has one evidence form beyond those above:
   ```
   Γ ⊢ t′ P by conj(c; e_c, e)      c : t ⇝ t′ a cylinder (a cell of the lax cotensor [⟦Dⁿ⟧, C] from t to t′)
                                     whose side cells are all `inv` by e_c,  and  Γ ⊢ t P by e
   ```
   - Like conj for `ps`, the check is structural and adds no term. The parallel case θ : t ⇛ t′ with θ inv is c with identity sides on the boundary. (The `ps` form above is that case.)
   - *Soundness.* A cylinder with `inv` sides is an invertible 1-cell of the lax cotensor: a strictly invertible lax transformation has invertible naturality cells (`Locality/LaxInvertible`). So t and t′ are equivalent points of the space of n-cells. In C they are joined by a path (check §3). In Cat_ω a scheme denotes a property, or for a proof-relevant scheme a structure, on that space, and it is transported along the equivalence.
-  - *What it is for.* With (S-conj), a user scheme without a closure certificate is still invariant along `inv` cells inside the kernel. So FULL at any property scheme is invariant under equivalence of points, which C5⁺'s span translation needs. The alternative was to exclude such schemes from FULL. That would be less general (standard 4) and is not needed.
+  - *What it is for.* With (S-conj), a user scheme without a closure certificate is still invariant along `inv` cells inside the kernel. So FULL at any property scheme is invariant under equivalence of points, which C5⁺'s span translation needs. Without it, such schemes would have to be excluded from FULL.
   - *What it does not give.* Closure under composition (`notes/mark-schemes.md` §8) still needs a certificate. (S-conj) moves a P-cell along an invertible cylinder. It does not compose two P-cells.
 - *Proof-irrelevance.* Inv is a **property scheme** (its towers are unique up to contractible choice in the intended semantics), so projections may depend on t only. Other schemes are proof-relevant, and their projections take evidence, as in §3.7. LAdj (adjoints at every level, two triangles) is **not** a property; the half-adjoint scheme HAdj (one triangle, η and ε invertible) is, with the support of Inv (`notes/mark-schemes.md` §9.3).
 

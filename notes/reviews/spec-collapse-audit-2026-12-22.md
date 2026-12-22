@@ -130,7 +130,7 @@ The form of (SLOT-coh) that mixes `inv` cells and directed cells is described in
 | Rule | Tests | Verdict | Model argument |
 |---|---|---|---|
 | (T-lim), (T-hom), (T-hom⁻), (T-exp), (T-unit) | n = −2 to 1; lax limits of sets | pass; T-hom⁻'s exclusion of n = 0 is needed | locality; exponential ideal |
-| (T-init) | operations X × X → X marked `inv`, alone and with X³ → X | pass; proof for `inv` operations of several inputs in §7 | Adámek tower in n-types; §7 |
+| (T-init) | operations X × X → X marked `inv`, alone and with X³ → X | **fails** for n ≥ 1 with two `inv` operations, one of several inputs (corrected 2026-12-22; first recorded as a pass) | `../t-init-inv-operations.md` |
 | (O-init) | sorts over D¹ | **D3** | the mark's locality class |
 | (O-colim), (O-init-g) | unmarked index cells excluded | pass | Cat_{k−1} is reflective and coreflective |
 | (O-pd) | generalised cells | pass | ⟦Γ′⟧ is gaunt |
@@ -153,10 +153,12 @@ The form of (SLOT-coh) that mixes `inv` cells and directed cells is described in
 | D1: new text for (–)^♮ in §9.2, Notation, kernel summary §7, `dj-over-l.md` | "Settle the kernel mark judgment" |
 | D2: (PW)'s `inv` case, "pseudo limits", exempt mark data; same change in `marked-init.md` | "Encode BREP at general diagrams" |
 | D3, D4: spec §9.1, §3.2, §9.3 | "Check the strict inner interchange proof" |
-| (T-init) with `inv` operations of several inputs: second reading of §7 | not yet assigned; asked of the coordinator |
+| (T-init) with several `inv` operations: done, false as stated, restricted in the spec (`../t-init-inv-operations.md`); independent check of the counterexample | asked of the coordinator |
 | Re-read of D1–D4's repairs once merged | this thread |
 
 ## 7. (T-init) with `inv` operations of several inputs [argument, not yet checked by anyone else]
+
+**Withdrawn 2026-12-22.** The claim below is false for n ≥ 1 with two `inv` operations, one of them with several inputs. The second reading (`t-init-several-inputs-check-2026-12-22.md`) found the gap in Step 2, and `../t-init-inv-operations.md` has a counterexample and proofs of the cases that hold. The audit's verdict on (T-init) was therefore wrong: it is a fifth defect. Step 1 (sets) stands.
 
 *Why it needs a proof.* The spec says that an `inv` mark is a reflective condition closed under n-types. That shows that n-truncated models are closed under what is needed, not that the initial model among all models is n-truncated. A stage of the localisation can leave the n-types: with X² ≃ X and X³ ≃ X over a parameter A, one stage contains A² ⊔_A A³ along the diagonals. For A = K(ℤ, 2) its fourth homology has rank 3 + 6 − 1 = 8, while a 2-type with the same second homology ℤ⁴ would have rank 10. So that stage is not 2-truncated.
 

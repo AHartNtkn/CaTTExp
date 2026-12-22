@@ -1,0 +1,33 @@
+-- Vignette 30. (T-init) with operations marked inv (spec §9.1, 2026-12-22).
+-- With two binary inv operations over a parameter that is trunc 1, the initial
+-- model is not trunc 1 (notes/t-init-inv-operations.md). The clause is limited
+-- at n >= 1 to at most one inv operation, or to inv operations X -> X only.
+import "prelude.ktt"
+
+let prod (A B : *) := Lim{ (a : *) (b : *) | A, B }
+coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
+coh gpdid (X : *) (Y : *)^{trunc 1} (u : X -> Y) : u -> u
+
+check "sets, two binary operations" (A W : *)^{trunc 0}
+  (u : W -> Mu{ (X : *) (d : prod(X, X) -> X)^inv (e : prod(X, X) -> X)^inv (i : A -> X) }) : u -> u := setid(u)
+check "trunc 1, one binary operation" (A W : *)^{trunc 1}
+  (u : W -> Mu{ (X : *) (d : prod(X, X) -> X)^inv (i : A -> X) }) : u -> u := gpdid(u)
+check "trunc 1, two unary operations" (A W : *)^{trunc 1}
+  (u : W -> Mu{ (X : *) (d : X -> X)^inv (e : X -> X)^inv (i : A -> X) }) : u -> u := gpdid(u)
+check "trunc 1, a second operation without the mark" (A W : *)^{trunc 1}
+  (u : W -> Mu{ (X : *) (d : prod(X, X) -> X)^inv (e : prod(X, X) -> X) (i : A -> X) }) : u -> u := gpdid(u)
+fail "trunc 1, two binary operations" (A W : *)^{trunc 1}
+  (u : W -> Mu{ (X : *) (d : prod(X, X) -> X)^inv (e : prod(X, X) -> X)^inv (i : A -> X) }) : u -> u := gpdid(u)
+fail "trunc 1, one binary and one unary operation" (A W : *)^{trunc 1}
+  (u : W -> Mu{ (X : *) (d : prod(X, X) -> X)^inv (e : X -> X)^inv (i : A -> X) }) : u -> u := gpdid(u)
+
+-- A mark on X that a parameter lacks makes the initial model a localisation
+-- (notes/t-init-inv-operations.md §5).
+fail "the classifying space of a category is not trunc 1" (A W : *)^{trunc 1}
+  (u : W -> Mu{ (X : *)^{grpd 1} (i : A -> X) }) : u -> u := gpdid(u)
+check "groupoid parameter" (A : *)^{trunc 1, grpd 1} (W : *)^{trunc 1}
+  (u : W -> Mu{ (X : *)^{grpd 1} (i : A -> X) }) : u -> u := gpdid(u)
+check "a mark that is no restriction" (A W : *)^{trunc 1}
+  (u : W -> Mu{ (X : *)^{grpd 2} (i : A -> X) }) : u -> u := gpdid(u)
+fail "low cells" (A W : *)^{trunc 1}
+  (u : W -> Mu{ (X : *)^{linv 2} (i : A -> X) }) : u -> u := gpdid(u)

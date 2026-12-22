@@ -8,6 +8,7 @@ import CaTTExp.GroupModel
 import CaTTExp.Sketch.Representables
 import CaTTExp.Sketch.NonDerivable
 import CaTTExp.Free.Reflect
+import CaTTExp.FullTwist
 import CaTTExp.Free.LeftUnitorDepth2
 import CaTTExp.Gray.BiclosedNF
 import CaTTExp.Gray.BiclosedNFData

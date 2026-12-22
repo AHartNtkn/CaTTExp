@@ -6,7 +6,7 @@ Port the stable part of the kernel and its verified checker: about 28,000 of the
 
 |  | What | Agda lines today |
 | --- | --- | --- |
-| Port now (under way in Rocq) | Core theory, side condition, marks, certified checkers, operation heads, soundness in the strict model | about 28,000 |
+| Port now (under way in Rocq) | Core theory, side condition, marks, certified checkers, operation symbols, soundness in the strict model | about 28,000 |
 | Port when the rules settle | Limits and initial models (BREP), full and wide sub-objects (FULL, SUB), descent, chapter 8 | about 21,000 in the integrated kernel, plus separate developments |
 | Leave in Agda | Superseded designs, counterexamples, generators and their output, semantic studies | about 330,000 |
 
@@ -34,7 +34,7 @@ The parts are in dependency order. The trial has plain-CaTT versions of most of 
 | 2. Side condition and marks | The directed side condition in its *variable form*, a fast algorithm proved equal to it, the mark judgment on terms without formers, and its stability under substitution. | `Gray/SupportG`, `Gray/CcV`, `Gray/Fast`, `Gray/MarksG`, `Gray/MarksGSubst` | 2,700 |
 | 3. Shared-term checker | A checker that reads terms as tables with sharing, for any side condition and with marks. Proof that everything it accepts is derivable. The time must depend on the size of the table, not of the expanded terms. | `Dag/SoundWith`, `Dag/MarksCert`, `Dag/QEq` | 3,200 |
 | 4. Runnable program | The checker from part 3 compiled to an executable that reads certificates from files. | `checker/dag_export.py` for the file contents | new |
-| 5. Operation heads | Named operations with closed arity and type, including inverses of invertible cells. Opaque definitions (constants whose type and marks are checked once and whose body no rule can see), with the proof that unfolding them is conservative. They belong to the same syntax and judgments as part 1, so they nest and combine. | `Binder/Heads`, `Binder/Des`, `Opaque/Conservative` | 4,500 |
+| 5. Operation symbols | Named operations with closed arity and type, including inverses of invertible cells. Opaque definitions (constants whose type and marks are checked once and whose body no rule can see), with the proof that unfolding them is conservative. They belong to the same syntax and judgments as part 1, so they nest and combine. | `Binder/Heads`, `Binder/Des`, `Opaque/Conservative` | 4,500 |
 | 6. Strict-model soundness | Every derivable term denotes a cell of the strict model, for the variable form of the side condition. This is the main evidence that the rule is right. | `Gray/CohCaseVarSound`, `Strict/G/Soundness` | 15,800 |
 
 Part 6 is the largest and the least urgent. The checker’s correctness does not depend on it, and the Agda proof stays valid as long as the ported rule is the same rule.
@@ -44,7 +44,7 @@ Two things need care:
 - **Use the variable form of the side condition.** Agda has two versions. `graySide` in `Gray/Support` is an older, stricter one, and the specification’s rule is the one in `Gray/SupportG` with `Gray/CcV`.
 - **The fast algorithm must handle shared terms.** In Agda, `Gray/Fast` is proved only for the older version (ledger S77(t)). The Rocq port has a symbolic algorithm proved equal to the variable form, but its running time doubles with each level of sharing (item 4 under the status of the Rocq port).
 
-Operation heads are a special case of the general binder layer in Agda. In a port they can be defined directly, as one term constructor over a signature of operations, which avoids committing to a binder design now.
+Operation symbols are a special case of the general binder layer in Agda. In a port they can be defined directly, as one term constructor over a signature of operations, which avoids committing to a binder design now.
 
 ## Status of the Rocq port and work still needed
 
@@ -52,7 +52,7 @@ Operation heads are a special case of the general binder layer in Agda. In a por
 
 The port already has code for all six parts above. Its core and its shared-term checker are a good base. Three things need work before it can carry future use:
 
-- Operation heads and marks need to be part of the one term syntax and typing judgment (items 1 and 2).
+- Operation symbols and marks need to be part of the one term syntax and typing judgment (items 1 and 2).
 - Large certificates need a compact way into Rocq (item 3).
 - The side condition needs to be checked on shared terms without expanding them (item 4).
 
@@ -61,17 +61,17 @@ Items 3, 4 and 5 are independent of the rest and can start now. Do items 1 and 2
 ### What already works well
 
 - The core is parametrised by its signature and side condition, so new side conditions plug in without redoing the metatheory.
-- The compiled checker accepts the 779,079-entry Horiz3 query 2 certificate, which the port's README still lists as unverified. In plain CaTT mode it took 51 s and 5.7 GB. The certificate does not need regenerating.
+- The compiled checker accepts the 779,079-entry Horiz3 query 2 certificate, which the port's README still lists as unverified. In plain CaTT mode it took 51 s and 5.7 GB. The certificate does not need regenerating: it is on the branch [`data/horiz3-certificate`](https://github.com/AHartNtkn/CaTTExp/tree/data/horiz3-certificate), with checksums and unpacking steps.
 - Wide contexts are fast under the two-tier side condition. The 128-ary associator takes 0.1 s compiled and 0.8 s with `vm_compute` inside Rocq. Suspended six times, it takes 0.6 s compiled. Heavily shared terms are the problem case (item 4).
 - The proof that the symbolic side condition equals the direct one at the variable form is something the Agda development still lists as open.
 
-### 1. Put operation heads into the core syntax and typing judgment
+### 1. Put operation symbols into the core syntax and typing judgment
 
-**Now.** `Tm` has variables, coherences and closed constants. DES operations are encoded as a coherence over the empty context (`apply_des`), with their own typing (`des_tm`) and mark judgment (`judge_des`). Opaque definitions are a third checker, `SealedHead`, which types one opaque head applied to head-free arguments.
+**Now.** `Tm` has variables, coherences and closed constants. DES operations are encoded as a coherence over the empty context (`apply_des`), with their own typing (`des_tm`) and mark judgment (`judge_des`). Opaque definitions are a third checker, `SealedHead`, which types one opaque definition applied to operation-free arguments.
 
-**Why it matters.** The three do not combine. An opaque head cannot appear inside another term, cannot use an earlier opaque head, and cannot be mixed with an inverse, although spec §1.6 allows opaque bodies to use DES and earlier opaque heads. Every later former (BREP, FULL, SUB) would need yet another copy of the checker.
+**Why it matters.** The three do not combine. An opaque definition cannot appear inside another term, cannot use an earlier opaque definition, and cannot be mixed with an inverse, although spec §1.6 allows opaque bodies to use DES and earlier opaque definitions. Every later former (BREP, FULL, SUB) would need yet another copy of the checker.
 
-**Asked for.** Add one term constructor for an operation: a name, a closed arity context (with marks), a result type, and a substitution. Use one typing judgment and one mark judgment, parametrised by a signature of operations. DES and opaque definitions become two instances. `Opaque/Conservative` in the Agda development shows the target for opaque heads, including unfolding a whole derivation rather than only its root.
+**Asked for.** Add one term constructor for an operation: a name, a closed arity context (with marks), a result type, and a substitution. Use one typing judgment and one mark judgment, parametrised by a signature of operations. DES and opaque definitions become two instances. `Opaque/Conservative` in the Agda development shows the target for opaque definitions, including unfolding a whole derivation rather than only its root.
 
 **Done when:** an opaque definition whose body uses an inverse and an earlier opaque definition checks when nested inside a larger term, and unfolds to a core derivation with the same type and marks.
 
@@ -148,7 +148,7 @@ Some of these rules changed on 2026-12-22, so take them from the current specifi
 - **`ps` marks (chapter 3):** there are new forms of evidence.
 - **Slots (chapter 8):** the (SLOT-coh) rules are new and still being refined.
 
-S79 matters most. If closed binders are adopted, every former becomes an operation head, and part 5 already supplies its substitution laws. If they are not, the port also needs the general binder layer and a set of laws for each former.
+S79 matters most. If closed binders are adopted, every former becomes an operation symbol, and part 5 already supplies its substitution laws. If they are not, the port also needs the general binder layer and a set of laws for each former.
 
 The cone rule of BREP uses the algorithm that builds cylinders in its result type. That algorithm, in `Naturality/` and `GrayCtx/`, is therefore part of the trusted rules and comes with BREP.
 
@@ -174,8 +174,8 @@ The design rules carry over unchanged:
 The port is done when it passes these tests:
 
 - [ ] Someone who did not write the port has compared every definition and theorem statement with the specification.
-- [ ] It agrees with Agda on the coherence heads and marks exported by `checker/cross-check.sh`, including the rejected ones.
-- [ ] It accepts the large certificate Horiz3 query 2 (779,079 table entries), which takes Agda 73.5 minutes. The trial’s Rocq version takes under 2 minutes. This must be a theorem inside Rocq, with the independent query comparison. The port’s compiled checker already accepts it.
+- [ ] It agrees with Agda on the coherences and marks exported by `checker/cross-check.sh`, including the rejected ones.
+- [ ] It accepts the large certificate [Horiz3 query 2](https://github.com/AHartNtkn/CaTTExp/tree/data/horiz3-certificate) (779,079 table entries), which takes Agda 73.5 minutes. The trial’s Rocq version takes under 2 minutes. This must be a theorem inside Rocq, with the independent query comparison. The port’s compiled checker already accepts it.
 - [ ] It rejects the deliberately wrong certificates in the repository.
 - [ ] An opaque definition whose body uses an inverse and an earlier opaque definition checks when nested inside a larger term, and unfolds to a core derivation with the same type and marks.
 - [ ] The 40-level sharing test (item 4) checks in well under a second, with either side condition.

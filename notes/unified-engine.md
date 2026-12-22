@@ -930,6 +930,33 @@ The cases:
   - bases with two or more suspensions, which have crossing words through the middle vertices;
   - the bookkeeping identifying the odd dual of Cocone(Q ⊗ (λDⁿ)°)[π] with spec's Cone((Dⁿ)° ⊗ Γ; c)[π].
 
+**T23 over bases with several suspensions, and the two remaining B23 points (2026-12-22, same thread) [argument level; independent check requested].** These are the open items (a)–(c) of `reviews/t23-hom-identity-2026-12-22.md`.
+
+- **(a) Several suspensions: reduction to the single-suspension case, by induction on the number of suspensions.** Let Q = ΣT₁ ∨ … ∨ ΣT_m, with vertices x₀ < … < x_m.
+  - *Tr side.* By the answer's §3, the hom (x_i, X) is H_i ⊗ D with H_i = C(T_{i+1}) ⊔_{T_{i+1}} (T_{i+1} ⊗ H_{i+1}). It splits as:
+    - the C(T_{i+1})-part tensored with D;
+    - the words t·h with t ∈ T_{i+1} and h a generator of H_{i+1} ⊗ D, with differential d(t·h) = dt·h + (−1)^{|t|} t·dh.
+  - *Cone side.* Take the cocone over K = Q ⊗ D, pulled back along π. Its hom (x_i, X) has the generators p_{x_i⊗y} and p_{t⊗y} (t ∈ T_{i+1}), together with the words t·w, where w runs over the hom (x_{i+1}, X) of the same cocone. Those words include, inductively, the longer crossing words t·u·…·p_{…}.
+  - *The key observation.* Every generator k of K lies in a hom between adjacent vertices. So does its boundary dk: (x_a, y_b) homs for the T_{i+1}-generators, and x⊗y within one column. A cocone generator has differential d p_k = π(q_{dk}) + (−1)^{|k|} π(k·q_{tgt}) − ε(k) π(q_{src}). This involves only:
+    - q of two-factor words of adjacent homs, by formula (1) with two blocks;
+    - legs and generators at x_i and x_{i+1}.
+
+    Words with three or more positive factors, which the reviewer flagged in the crossing homs of K, never occur in a cocone generator's boundary. They occur only as words t·w, whose differential is the Leibniz rule on both sides.
+  - *Induction.* Assume the single-suspension assignment, extended, is a based isomorphism Φ_{i+1} on the hom (x_{i+1}, X). Define Φ_i on (x_i, X) by the single-suspension formulas for T_{i+1}, with "t·q_y" read as t·Φ_{i+1}(−) on all of the hom (x_{i+1}, X), and by t·w ↦ t·Φ_{i+1}(w) on words.
+    - On generators the differentials match, by the single-suspension computation, which used the hom (y, X) only through its leg q_y = p_{y⊗v} and the words t·p_{y⊗y}. Those are matched by Φ_{i+1}.
+    - On words they match by the Leibniz rule and the inductive hypothesis.
+    - Φ_i sends generators to generators with sign +1, so it is a based isomorphism, and it sends atoms to atoms.
+  - The base case i = m − 1 is the single-suspension theorem, checked in `reviews/t23-hom-identity-2026-12-22.md`. **So T23 holds for every pasting Q and every n.**
+- **(b) The odd dual against spec's form.**
+  - Tr_n(Γ; c) = O(coTr_n(Γ^op; c)) (spec §5.4.3). By (a), coTr_n(Γ^op; c) is equivalent to Cocone(Γ^op ⊗ D; c)[π] with D = (λDⁿ)°, relative to the base. O(Cocone(M)) = Cone(O(M)), and O reverses tensor order, (A ⊗ B)^op ≅ B^op ⊗ A^op (odd-dual check (A)). So Tr_n(Γ; c) ≃ Cone(D^op ⊗ Γ; c)[π]. **The parameter is on the left, as in spec's (Dⁿ)° ⊗ Γ.**
+  - D^op and (Dⁿ)° are both duals of the globe. They differ at most by a pole relabelling σ (globe self-duality, as in the odd-dual check's explicit map). A based isomorphism of parameters induces an isomorphism of contexts Cone(D ⊗ Γ; c)[π] ≅ Cone(D′ ⊗ Γ; c)[π] that fixes Γ and c. It only renames which end-cone is which.
+  - So the two forms are base-fixing isomorphic. B23's orientation content, that the transfor runs from p⁻ to p⁺, is the choice of σ. That choice is fixed by `specified-cones.md` §4.4 in the strict model, and every T23 isomorphism is compatible with it, because it descends to the strict quotient.
+- **(c) The literal spec composite against 𝒞_III.**
+  - The literal composite Cone(T(Γ); c)[π_Γ] is CaTT syntax. Its tensor templates (spec §5.3.2) and cone fillers (§5.4.2) are RC fillers across objects, which L accepts only over pasting arities. So in L the cone side is 𝒞_III by definition, with heads by FULL over pasting arities.
+  - In P the two agree up to RC.
+  - This is a definitional point, not an open mathematical step.
+- **Consequence for B23 [argument level, conditional on the check of (a)].** For pasting Q, the generic context of 𝒞_III is Tr_n(Q; c) up to the choice of boundary terms, by T23. So the verified base-fixing answer, §§2–4, gives **Tr_n(Γ; c) ≃ Cone((Dⁿ)° ⊗ Γ; c)[π] in two-tier L for every finite Γ and every n**, relative to Γ and c, with the cone side read as 𝒞_III.
+
 **Lemma U4.5 also settles S23's higher levels.** With Δ = Δ_Γ (B = ⊤), the n-cells of Diag(Γ, C) are Γ ⊗ Dⁿ relative to Γ ⊗ ∂Dⁿ, entry index first, which is chapter 7's description of LIFT_n's premises (spec §7.2, cylinders Γ ⊗ Dᵏ). So LIFT_n is INIT's derived level n for μ(Δ_Γ), for every n, at argument level.
 
 **Finding: chapter 6's lax cotensor is indexed by Θ°.** A cone over the constant diagram at c on Θ with apex W has p_f : p_y ⇒ p_x ∗₀ 1_c ≅ p_x for f : x → y, and p_α : p_g ⇛ p_f for α : f ⇒ g (spec §5.4.1 with the diagram constant). So every direction is reversed: lim_Θ(const c) represents W ↦ Hom(W ⊗ Θ°, c), where ° is the total dual. Hence lim_Θ(const c) ≃ c/⟦Θ°⟧, not c/⟦Θ⟧, and its elements are Θ°-diagrams. For globes, (Dⁿ)° ≅ Dⁿ with source and target swapped at every level, so INIT's levels are unaffected once the ends are named. For a general pasting shape the two differ (D¹ ∨ D² against D² ∨ D¹). Fix (spec §6.5, §6.6): define [⟦Θ⟧, C] := lim_{Θ°}(const C). Θ° is again a pasting context.

@@ -1,0 +1,131 @@
+# Closed binder comparison: verification of the response, and what carries to the kernel
+
+Ledger S79 (b′)/(c′)/(c″). This verifies the external response to the prompt [`answered/closed-binder-comparison-prompt-2026-12-22.md`](answered/closed-binder-comparison-prompt-2026-12-22.md). The response has two parts:
+
+- [`answered/closed-binder-comparison-analysis-2026-12-22.md`](answered/closed-binder-comparison-analysis-2026-12-22.md) covers Q1, Q3 and the low-dimensional clauses.
+- [`answered/closed-binder-comparison-translation-2026-12-22.md`](answered/closed-binder-comparison-translation-2026-12-22.md) covers Q2.
+
+This note says what holds for the signature the prompt displayed, and what carries over to the kernel's signature, closed BrepCoh over `Binder/Lift`'s `liftSig`. Thread CCB, 2026-12-22.
+
+**Status.** The response was read and checked step by step at argument level by CCB. No independent review has been done yet. The kernel counterexample to the transfer, §2, is checked in Agda.
+
+## 1. The response, for the displayed signature
+
+The prompt displayed a smaller signature than the kernel's:
+
+- β and β⁻ are given only on maps;
+- η and η⁻ are given only on maps;
+- Λ is given on bodies of every dimension;
+- Q3's inverse laws are directed 3-cells, with no inverses of the laws;
+- declared targets are allowed.
+
+The response correctly reads the prompt this way. The prompt said "Λ on cells", but gave no β or η on cell bodies.
+
+### Q1: no
+
+**The counts.** Two counts are defined on 2-cells:
+
+- L counts the exposed Λ₂ heads;
+- B_r counts the forward β heads whose parameter context has length r.
+
+Both counts are additive under strict pasting. The response proves that for every derivable 3-cell D : p ⇛ q, L(p) = L(q) and B_r(p) ≥ B_r(q).
+
+I checked the rules of the displayed signature one by one:
+
+- **Pure coherences.** These are the total strict composite of their arity, by the support argument of the response's §1, so both sides carry the same counts.
+- **Λ₃.** Both faces are Λ₂ heads, so L agrees on the two sides and B_r is untouched.
+- **The directed laws β ∗ β⁻ ⇛ id and β⁻ ∗ β ⇛ id.** These only remove heads. That stays true when the two factors are declared with different parameter lengths, as the response notes.
+
+So the invariant holds for this signature.
+
+**The counterexample.** The response builds a family b_r : g ; p ⇒ 1_A over (A). Each b_r is β with a parameter context of length r, with the faces declared fixed. All b_r have literally the same type and the same erasure, and B_r(b_s) = [r = s]. So no 3-cell b₁ ⇛ b_r exists. More generally, no congruence-form comparison exists over any fixed lower data. This refutes the β clause of Q1 for the displayed signature. The argument is sound.
+
+### Q3: no, for κ
+
+κ contains one exposed Λ₂(α), so L(κ) = 1. Any composite of κ with a candidate inverse d then has L ≥ 1, while the identity has L = 0. The argument is sound for the displayed signature, which has no rule relating Λ₂(1) to an identity and no β on 2-cell bodies.
+
+### Q2: yes
+
+The translation `I` inserts a parallel 1-cell comparison J(R, N) only where an instantiated β face R meets the representative N that its typing requires.
+
+- R and N have literally the same type, C_P W → (C_P σ)_j.
+- J is built from two β's that share one declared Λ head (when the target is a variable), or from η followed by η⁻ (when the target is a ∀).
+
+I checked:
+
+- the construction of J, which has type u ⇒ v for parallel u, v with equal erasure;
+- the R = N test (the scan for model-dependent indices) and its stability under renaming;
+- the Λ_n clause, which declares the already translated faces;
+- the repair chain for the prompt's own example, which uses the ∀ branch with parameter lengths 2, 3 and 1.
+
+The proof is clear in each clause I checked.
+
+The response itself names two limits:
+
+- β on higher bodies, where R and N become higher cells;
+- model entries with higher attaching terms.
+
+## 2. Q1's obstruction does not survive the kernel (checked)
+
+In closed BrepCoh the count B_r is not invariant, and the 3-cell b₁ ⇛ b_r exists. This is checked on one instance in `src/CaTTExp/Binder/LiftMixedLaw.agda`, by refl with the certified checker of closed BrepCoh.
+
+**The setting.** Work over Γ := (A, X, x : A → X, Z), with U := ∀(Y, y : A → Y).Y and g := Λ_U(y). Let t₁ and t₂ be two closures of β_g at (X, x):
+
+- t₁ is minimal, with parameters (A);
+- t₂ is closed over all of Γ, with parameters (A, X, x, Z).
+
+Both have literally the type g ; π_{(X,x)} ⇒ x and the same erasure, and they are different closed terms. This is the response's b₁ against b₄, up to substituting the extra parameters.
+
+**Two kernel features break the invariant.**
+
+1. A law former's output occurrences of β and β⁻ are nested occurrences of its result type. `Lift`'s declared targets can therefore give them different heads. `mixR` is lawR with its β declared t₁ and its β⁻ declared t₂, so it has type t₁ ∗ t₂⁻ ⇛ id. The response's directed laws also allow this mixing, and mixing alone only lowers B_r.
+2. (DES) gives inverses of the laws. N₂ := linv(lawL at t₂) : id_x ⇛ t₂⁻ ∗ t₂ raises B₄ by one. The response's signature has no such cell.
+
+**The chain.**
+
+> t₁ ⇛ t₁ ∗ id ⇛ t₁ ∗ (t₂⁻ ∗ t₂) ⇛ (t₁ ∗ t₂⁻) ∗ t₂ ⇛ id ∗ t₂ ⇛ t₂
+
+The steps are: unitor; N₂ whiskered; associator; mixR whiskered; unitor. The chain is built openly over placeholders as a pure CaTT term, then closed and substituted by the closed cells. The closed checker types it at exactly t₁ ⇛ t₂.
+
+**Negatives.**
+
+- The undeclared lawR has a different type.
+- The chain with the undeclared law in place of mixR is rejected.
+
+**The general form (argued, not built).** Let h₁, h₂ be two closures of one head that has an invertible partner and laws. If h₁ and h₂ have literally the same type, then h₁ ⇛ h₂ by the same five steps:
+
+- the mixed law h₁ ∗ h₂⁻ ⇛ id;
+- (DES)'s inverse of h₂'s other law;
+- coherences.
+
+The reverse direction and the laws of these comparisons are built the same way, using mixed laws on both sides.
+
+So in the kernel, at a head with a partner, comparison reduces to a declaration. This covers β, η, the cone cells and the BrepCoh pairs. The heads without a partner (∀, Λ, π) still need φ, θ and the ∀- and Λ-clause comparisons, which are built openly (PRs 1142–1147).
+
+## 3. Q3's obstruction does not survive the kernel (already checked)
+
+In the kernel, Λ respects composition and identities. F : Λα ∗ Λα′ ⇛ Λ(α ∗ α′) and FI : Λ(id) ⇛ id are built in `Binder/BrepLamFunGen` from β on cells, η on 2-cells and Λ on 3-cell bodies, so the count L is not invariant there. The ∀-clause law LAW : cmp ∗ cmpI ⇛ id is already checked in closed form at ℕ (`Binder/LiftForallLawClosed`, PR 1144), with L(cmp) = 1. Openly, θ's laws are checked on two instances (`Binder/LiftLamLawPar`, PR 1147).
+
+These are not κ's laws themselves. κ is (g₁ ◃ β⁻_φ) ∗ assoc⁻ ∗ (θ ▹ π²), and its inverse is the reverse composite. Its laws follow from θ's laws and β's laws by cancellation from the middle out, the same pattern as the checked chains. That is argued here, not built.
+
+## 4. Consequences for (b′) and step B
+
+**Q2's route bypasses step B, if it extends.** The response's Q2 inserts comparisons only between parallel 1-cells R, N with literally equal endpoints. It never compares two closures of a ∀ or of a Λ. If the translation extends to the kernel's signature, then (b′) needs neither the congruence-form comparison (c′) nor step B's closed T₁ ≠ T₂ laws. The comparison cells φ, θ and the coh-clause cylinders, with their laws, then become a second route.
+
+Q1 for the kernel stays open. §2 removes the β obstruction, but no proof is given.
+
+**What the kernel signature adds to Q2.** Each item gives the extension needed (argued, not built).
+
+1. **β on cell bodies of every dimension.** At a higher β the faces R and N are k-cells, closures of the body at the model, and need a parallel comparison J_k.
+   - For k = 2 with target a ∀, J₂ comes from η on 2-cells. For γ = R and for γ = N, both η-cylinders Λ(γ ▹ π) ∗ η_{f₁} ⇛ η_{f₀} ∗ γ are formed with the abstracted 2-cell declared to one shared head Λ₂(R ▹ π). Their erasures are equal, so the declaration is accepted. η is invertible, so R and N are each related to η⁻ ∗ Λ₂(R ▹ π) ∗ η, hence to each other.
+   - For k = 2 with target a variable, J₂ comes from β on 2-cell bodies with a shared declared Λ₂ head, as J₁ does from β on maps.
+   - For higher k the same pattern needs η on k-cells. BREP has η only on maps and 2-cells, and β on cells of every dimension. So whether J_k exists for k ≥ 3 is a real question.
+2. **The BrepCoh law formers.** A law's output mentions the raw β heads. Where the translation replaced β by b ∗ J, the translated law needs a repair: (b ∗ J) ∗ (J′ ∗ b⁻) ⇛ b ∗ (J ∗ J′) ∗ b⁻ ⇛ b ∗ b⁻ ⇛ id. The middle step is the closed loop cancellation J(R, N) ∗ J(N, R) ⇛ id. That uses only same-head laws, since J's β heads pair up by syntax, so it is available in closed syntax.
+3. **(DES) inverses and the cone rule.** These seem to need no new insertion. The cone cells' faces are low terms, which §2 of the response closes exactly. This is not checked.
+
+## 5. Follow-ups (owned by CCB unless noted)
+
+- **Agda for Q2's insertion in the kernel.** J₁ and the response's repair chain for the prompt's example, in closed BrepCoh. Then J₂ by η on 2-cells.
+- **A general prompt for Q2 at the kernel signature.** It covers β on cells of every dimension, η on maps and 2-cells, laws with (DES) inverses and declared targets on law outputs. It is in the outbox as [`outbox/closed-binder-translation-full.md`](outbox/closed-binder-translation-full.md).
+- **Step B.** It is not needed for (b′) if Q2 extends, so it is kept as the second route. It is lowered in priority, not dropped. It is still the route to Q1 for the kernel.
+- **An independent review of this note's §1.**

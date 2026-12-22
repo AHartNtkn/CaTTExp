@@ -1131,6 +1131,7 @@ This replaces §32's DESC item and §32.1's κ_v.
 **(B2) additions (after `reviews/brep-matching-and-nested-gluing-check-2026-12-22.md`, PR 1550).** That check's correction notes for §36.2, the §34.10 follow-up and §34.11 are in place at each section, and their conclusions hold. Two more lines for §33.1's (B2) list:
 - *The heads of (C1)–(C4)* are marked inv by spec §9.3. They re-apply at each vertex as head-mark clauses, and their transition cells are comparison cells of the BREP universal property, in D by the same clause.
 - *The evidence form rel(p; e)* translates componentwise, like `conj` and `can`. Its components are in D by induction, and D is closed under the conjugation it performs.
+- *(T-hom-pt)'s premise* Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1), in an extended context, translates at each vertex in the same way as FULL-uni's premise: the data of the telescope are transported along the transition, and accepted by evidence (confirmed in `reviews/kernel-soundness-40-check-2026-12-22.md` §4; added after the consolidated reading, K4).
 
 ### 35.7 A smaller marked gluing: marks on cores only [in-house proposal, 2026-12-22]
 
@@ -1650,7 +1651,7 @@ So U₀ ≃ μ_C, and it is `trunc n` by step 2. ∎
 
 ## 40. C5⁺ for the kernel as it stands (2026-12-22)
 
-This section puts the argument in one place. It is checked against `spec/kernel-summary.md` at commit 3053fe3d (PR 1731). Every row of the table below names the current form of its rule. Five rule families changed today, and each was reread against the section cited for it:
+This section puts the argument in one place. It is checked against `spec/kernel-summary.md` at commit 1a00ee49 (re-pinned after `reviews/c5plus-consolidated-reading-2026-12-22.md`, PR 1923; first pinned at 3053fe3d, PR 1731). The sheet now lists (SLOT-coh⊗) and the class 𝒮. Every row of the table below names the current form of its rule. Five rule families changed today, and each was reread against the section cited for it:
 - BREP's cone rule, which now has two cases, and Λ;
 - the derived η of FULL and SUB;
 - the descent rule: E_v, κ_v at odd d, (CF-hom) at the generic pair, and DESC-tr as a lift schema;
@@ -1661,11 +1662,11 @@ This section puts the argument in one place. It is checked against `spec/kernel-
 
 ### 40.1 The theorem
 
-**Setting.** Let Θ be a pasting context. F(Θ) is the free CaTT model on Θ. N⟦Θ⟧ is the CaTT model of the closed derivable cells of 𝒦(⊤, ⟦Θ⟧) in the kernel of `spec/kernel-summary.md` without opaque definitions: every other rule of §§1–9 there, with marks, evidence and declared schemes. e_Θ : F(Θ) → N⟦Θ⟧ is the comparison. D is the class of closed derivable cells that are `inv`, by the judgment or by evidence.
+**Setting.** Let Θ be a pasting context. F(Θ) is the free CaTT model on Θ. N⟦Θ⟧ is the CaTT model of the closed derivable cells of 𝒦(⊤, ⟦Θ⟧) in the kernel of `spec/kernel-summary.md` without opaque definitions and **without the rewriting form of (SLOT-coh)** (its `inv` 2-cells between composites, and (SLOT-coh⊗) over a Π that passes only the rewriting test), whose soundness rests on Claim D (`slot-coherence.md` §2.6, open; owner S40): every other rule of §§1–9 there, with marks, evidence and declared schemes. e_Θ : F(Θ) → N⟦Θ⟧ is the comparison. D is the class of closed derivable cells that are `inv`, by the judgment or by evidence.
 
 **Theorem C5⁺ (marked form).** Let k ≥ 0, and let w, w′ be parallel CaTT terms over Θ of dimension k − 1. (At k = 0 there are no ends.) Then every closed derivable k-cell a : e_Θ w → e_Θ w′ of the kernel is joined to e_Θ v by a cell in D, with fixed ends, for some CaTT term v : w → w′ over Θ.
 
-**Corollary (spec §8.5's form).** e_Θ is an ω-weak equivalence. It is essentially surjective at fixed ends by the theorem. It is injective up to equivalence by C5-full (§26.4): a cell in D between e_Θ v and e_Θ v′ gives a CaTT cell between v and v′.
+**Corollary (spec §8.5's form).** e_Θ is an ω-weak equivalence. It is essentially surjective at fixed ends by the theorem. It is injective up to equivalence by C5-full (§10, Theorem K; used in §26.4), which carries the same restriction to the kernel without the rewriting form: a cell in D between e_Θ v and e_Θ v′ gives a CaTT cell between v and v′.
 
 **Corollary (opaque definitions).** Let a : e_Θ w → e_Θ w′ be a closed derivable k-cell that may use opaque definitions, and |a| its unfolding. Then |a| is joined to e_Θ v by a cell in D, for some v : w → w′. It has the same ends, because they contain no opaque symbol. For a itself this is false: with o opaque of type ⊤ → ⟦D¹⟧ and body η_x, no cell of D joins o to η_x or η_y (`reviews/kernel-soundness-40-check-2026-12-22.md` §2). The corollary uses the conservativity of opaque definitions (spec §1.5, S76).
 
@@ -1750,7 +1751,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 38 | (DESC-tr) as a lift schema (§7) | §40.2 (b) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §3 | DESC-tr in C (cited, verified); §39.7 |
 | 39 | (LOC-fib) with its functoriality line (§7) | §31 (componentwise, with the comparison into G(Loc) `inv` by the rule's own clause); A §5.3 for the transitions | yes: PR 1583 | — |
 | 40 | Multimaps, shape inputs, planar substitution (§8) | A §2, along D | yes: PR 1583 | row 41 |
-| 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (the independent review of the clause, §38.8, PASS WITH FIXES; soundness of the cylinder in `reviews/kernel-soundness-40-check-2026-12-22.md` §4, reread in `reviews/kernel-soundness-40-second-reading-2026-12-22.md` §1); Π with `inv` 2-cells: **no, sketch** (PR 1719) | (SLOT-coh⊗) (`slot-coherence.md` §2.7) meets §41.2 (`reviews/slot-tensor-check-2026-12-22.md`), and its Theorem B rests on §§41–41.3, which are checked. **Open:** restrict shapes to the closure of [1], Λ and [2] under ⊠ and gluing (G1/G2 of `reviews/slot-tensor-closed-formula-check-2026-12-22.md`, S40). `inv` cells of dimension ≥ 3 in Π are refused by the base test: sound, but incomplete (S40) |
+| 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (the independent review of the clause, §38.8, PASS WITH FIXES; soundness of the cylinder in `reviews/kernel-soundness-40-check-2026-12-22.md` §4, reread in `reviews/kernel-soundness-40-second-reading-2026-12-22.md` §1); Π with `inv` 2-cells: **no, sketch** (PR 1719) | (SLOT-coh⊗) (`slot-coherence.md` §2.7) meets §41.2 (`reviews/slot-tensor-check-2026-12-22.md`), and its Theorem B rests on §§41–41.3, which are checked. Shapes are restricted to 𝒮 (PRs 1881, 1887, 1895, brute-force recheck passed). Π passing only the rewriting test is excluded until Claim D (K1). `inv` cells of dimension ≥ 3 in Π are refused by the base test: sound, but incomplete (S40) |
 | 42 | (A1), (C1′), (a′) (§8) | A §2; C1′ in C (`gray-cartesian-locality-classes` Thm 1.1), with §39.4's factorisation of displayed `mix` maps; (A1) and (a′): the check, §4 | yes: PRs 1583, 1675; `reviews/kernel-soundness-40-check-2026-12-22.md` §4 | Campion's cube density (cited) |
 | 43 | Gap marks: (declared), (target), (source), (closure), (cells), (MIX-intro) (§8) | §39.4 `mix` row; `marks-soundness.md` §§4.6, 12 | yes: PR 1675 and the mix-evidence review | — |
 | 44 | ⋆^{≤n} as a telescope; the derived (T-fill), (T-inv), (T-ctr), (TRUNC-intro), ‖A‖_n and closure (§9) | derived: glued as their derivations; (d) for `trunc` by Lemma Tr | Lemma Tr: yes (checks in PRs 1725, 1738, 1741) | — |
@@ -1762,14 +1763,15 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 Every row marked **no** is a ledger row:
 - **E17** (rows 30, 35, 36, 38) and **E18** (rows 11, 20). **Closed:** checked, correct with fixes, applied (`reviews/kernel-soundness-40-check-2026-12-22.md`).
 - **E19**: row 15, projections at (S-conj) evidence (`mark-schemes.md` §9.6). **Closed:** checked (PR 1741), fixes G1–G4 applied (PR 1755), Agda shadow merged (PR 1761).
-- **E20**: row 41, (HR) over Π with `inv` 2-cells (sketch, PR 1719: compatibility of the group collapse with the node collapse) and with cells of dimension ≥ 3 (open). Owner: S40, "Settle chapter 8's multimap judgment".
+- **E20**: row 41, (HR) over Π with cells. **Closed:** (SLOT-coh⊗) over (T0) and (T1) contexts gives every (HR) cell the gluing needs (§§41–41.3, checked), with shapes restricted to 𝒮 (PRs 1881, 1887, 1895). The gluing uses no rewriting-form head.
+- **Claim D** (`slot-coherence.md` §2.6; outbox `planar-operad-squier.md`): soundness of the rewriting form of (SLOT-coh), and of (SLOT-coh⊗) over a Π whose only passing base test is the rewriting test. The theorem is stated without these rules until Claim D holds (`reviews/c5plus-consolidated-reading-2026-12-22.md`, K1). Owner: S40.
 - **E21**: rows 25 and 44, the lid lemma over B. **Closed:** the version over B is the lid lemma in the fibre object H_{B′}, and both the lid lemma (PR 1741) and the reduction (PR 1738) are checked.
 
 Two assumptions are already on the ledger and are not gaps in C5⁺. (G-d) is S35, the property criterion. (T-hom-pt) is a primitive rule whose soundness in C is proved relative to the pasting theorem (row 18), and (O-pd) is derived from it.
 
-**Status.** C5⁺ holds at argument level for the kernel as it stands, without opaque definitions, and with them after unfolding. It is relative to E20, and to (G-a)–(G-d) and the cited inputs named in the table.
+**Status.** C5⁺ holds at argument level for the kernel as it stands, without opaque definitions, and with them after unfolding. It is relative to (G-a)–(G-d) and the cited inputs named in the table. With the rewriting form of (SLOT-coh) included, it is conditional on Claim D (consolidated reading, PR 1923, K1).
 
-**Second reading** (`reviews/kernel-soundness-40-second-reading-2026-12-22.md`, PR 1775): the arguments for rows 41, 42 and 46 are correct, the corrected theorem survived seven attempts to break it, and the four citation fixes are applied above. E19 is closed. Only E20 remains.
+**Second reading** (`reviews/kernel-soundness-40-second-reading-2026-12-22.md`, PR 1775): the arguments for rows 41, 42 and 46 are correct, the corrected theorem survived seven attempts to break it, and the four citation fixes are applied above. E19 is closed. E20 is closed since (§40.4).
 
 ## 41. E20: the cylinder of a planar presentation (Lemma Cyl) [in-house, 2026-12-22, argument level]
 
@@ -1900,7 +1902,7 @@ The semantic half of E20 is done (§§41–41.1). The syntactic half is a formul
 
 **What would close E20.** A formulation of (SLOT-coh) for one class of planar contexts containing every kernel context Π, and closed under items 1–9 and 13–15, in which items 10–12 are instances. Soundness is needed over Π only, by §41.1's uniqueness. A test that S40 can run is to check items 10 and 11 in Agda at the smallest new cases: Π = (x, y, f, g, α : f ⇒ g directed), and Π with one `inv` 3-cell.
 
-### 41.3 The closed formula for every shape J [in-house, 2026-12-22, argument level, unchecked]
+### 41.3 The closed formula for every shape J [in-house, 2026-12-22, argument level; checked, `reviews/slot-tensor-closed-formula-check-2026-12-22.md`, PR 1874, fixes applied in PR 1880]
 
 This is the step that `slot-coherence.md` §2.7 (PR 1842) leaves to this thread. Its Theorem B assumes that P ⊗ J ≃ P × |J|^⊔ for every shape J. Here P is P_Π, the pair presented by Π as in §41.1, Π ⊗ J is §2.7's Leibniz tensor, and |J| is the ∞-category that the unary computad J presents.
 

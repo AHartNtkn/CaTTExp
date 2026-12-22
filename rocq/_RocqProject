@@ -64,6 +64,7 @@ StrictHomAttachment.v
 DesComposition.v
 DesInterfaces.v
 Kernel/Rules.v
+Closing/Abstract.v
 Kernel/Worlds.v
 Kernel/Marks.v
 Kernel/Typing.v

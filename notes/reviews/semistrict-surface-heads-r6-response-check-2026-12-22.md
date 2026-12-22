@@ -18,6 +18,8 @@
 
 ## 2. The weak equivalence: inputs, and which of them we have
 
+> **2026-12-22, later.** The D₀ rows below relied on `whisker-distribution-check` §§3–4, whose contractibility step failed a second reading. The replacement is `../whisker-distribution-resolution.md`, not yet checked. For A and U alone nothing changes.
+
 "Paper, checked" means that a project note proves it at argument level and another thread has read it. **None of the inputs is formalized.**
 
 | Input | Where it is proved | Status |
